@@ -15,6 +15,7 @@ export function createPlaces(kit){
     reset(){for(const p of parts)p.reset?.();},
     frame(cam){for(const p of parts)p.frame?.(cam);},
     restore(cam){for(const p of [...parts].reverse())p.restore?.(cam);},
+    sway:at=>fall.sway(at),
     cull:hills.cull,watching:()=>high.watching(),
     name:()=>parts.map(p=>p.name?.()).find(Boolean),
     pins:()=>parts.flatMap(p=>p.pins?.()||[]),

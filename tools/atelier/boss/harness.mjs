@@ -2,9 +2,9 @@
 import { createRequire } from 'module'; const require=createRequire('/opt/node22/lib/node_modules/');
 const { chromium } = require('playwright'); import http from 'http'; import fs from 'fs'; import path from 'path';
 const MT={'.js':'text/javascript','.html':'text/html','.css':'text/css','.png':'image/png','.jpg':'image/jpeg','.json':'application/json','.glb':'model/gltf-binary','.mp3':'audio/mpeg','.svg':'image/svg+xml','.webp':'image/webp','.woff2':'font/woff2'};
-export async function open(dir,q,{w=960,h=540,seed=1}={}){
+export async function open(dir,q,{w=960,h=540,seed=1,patch=null/* (file, bytes) => what the page gets instead */}={}){
   const srv=http.createServer((r,s)=>{const f=path.join(dir,decodeURIComponent(r.url.split('?')[0]).replace(/\/$/,'/index.html'));
-    fs.readFile(f,(e,b)=>{if(e){s.writeHead(404);s.end();return;}s.writeHead(200,{'content-type':MT[path.extname(f)]||'application/octet-stream','cache-control':'no-store'});s.end(b);});});
+    fs.readFile(f,(e,b)=>{if(e){s.writeHead(404);s.end();return;}s.writeHead(200,{'content-type':MT[path.extname(f)]||'application/octet-stream','cache-control':'no-store'});s.end(patch?patch(r.url.split('?')[0],b):b);});});
   await new Promise(r=>srv.listen(0,r));const port=srv.address().port;
   const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--mute-audio']});
   const p=await b.newPage({viewport:{width:w,height:h}});const errs=[];

@@ -32,7 +32,7 @@ function wanted() {
 }
 
 // NEW LOOKS: named foes of the open world wear models of their own: drawn once like the rest, then let go
-const NAMED = ZONE.openVale ? NAMED_MODELS : [];
+const NAMED = ZONE.openVale ? NAMED_MODELS : ZONE.boss === 'hush' ? ['bossTroll'] /* THE HUSH: the Ice Giant falls in her entrance */ : [];
 let acts = null, room = null, left = null, state = IS_TOWN || EDITING || PARAMS.has('nowarm') ? 'done' : 'wait', clear = null, list = null, warmed = null, tried = null;
 const t0 = performance.now(); let calm = 0, both = null, zone = null, dressed = null;
 export const WAIT = 25000;   // give a slow connection this long to bring the models (ms); after that a missing one shows as a simple shape
@@ -45,6 +45,8 @@ function warmWeapon() {
   for (const root of [pivot, fx.world]) root.traverse(o => { o.visible = true; o.frustumCulled = false; });
   blade = () => { pivot.visible = fx.world.visible = false; };
 }
+// How far it is (0 to 1), for the bar of the loading screen (js/ui/loading.js)
+export const warmShare = () => state === 'done' ? 1 : state === 'wait' ? 0 : !tried ? .45 : tried.length ? .7 : .9;
 // one waiting body per model: all of them wear the same paints. No bosses: they are never elite or rare
 const oneOfEach = () => { const by = new Map(); eachWaiting((m, type) => { if (ENEMIES[type]?.boss) return; const k = m.body.userData.modelKey || m.body.uuid; if (!by.has(k)) by.set(k, m.body); }); return [...by.values()]; };
 // Call once per frame, before drawing. True once everything has been drawn (or there is nothing to do).

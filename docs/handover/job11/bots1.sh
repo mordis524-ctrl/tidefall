@@ -1,0 +1,1 @@
+cd /home/claude/work/hush; bash bots.sh --classes ${C:-warrior,ranger,mage} --skills good --tries ${N:-4} --seeds $2 --lvl 10 --out $PWD/$1.json > $1.log 2>&1; python3 by.py $1.json; grep -i error $1.log | head -3

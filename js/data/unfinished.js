@@ -61,7 +61,7 @@ export const UNFIN_KIT = {
 export const UNFIN_HEAT = { heat: [.10, .62, 1.0], chest: [.55, .85, 1.15], cape: [.22, .62, 1.0], blade: [.5, .75, 1.0], crown: [0, .32, 1.0], doors: [0, 16, 74], raw: [0, .5, 1.0] };
 
 export const UNFIN_LOOK = {
-  fire: { deep: [.17, .008, .022], low: [.76, .055, .012], mid: [1.0, .265, .020], hot: [1.02, .60, .105] },
+  fire: { deep: [.17, .008, .022], low: [.76, .055, .012], mid: [1.0, .265, .020], hot: [1.02, .60, .105], core: [1.06, .78, .26] },   // core = the heart of a flame
   steel: { ink: '#120b22', dark: '#262042', mid: '#4a4372', light: '#8580b4', worn: '#c3c2e6', brass: '#c98a3c', gleam: '#ffd98f', rust: '#7c3a2c' },
-  floor: { ink: '#0d0a1c', tile: ['#2b2748', '#332d54', '#3b3560', '#29264a'], light: '#645d92', worn: '#8a84b8', seam: '#120d22', brass: '#8a5f3a', char: '#1a1024' },
+  floor: { ink: '#0d0a1c', tile: ['#1b1a30', '#201e38', '#252342', '#1a192f'], light: '#433f66', worn: '#5b577e', seam: '#120d22', brass: '#8a5f3a', char: '#1a1024' },
 };

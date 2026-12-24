@@ -28,7 +28,7 @@ export const QUESTS=[
   {id:'demo.bosun',name:'The Bosun Regrets',giver:BO,land:V,kind:'side',level:2,needs:{},tale:'He can’t come to supper. He’s having a party.',
     steps:{
       start:{note:'The Bosun is throwing a party of his own at Saffron Mill, in the east. You can hear it from the road.',zone:V,at:BO,talk:'bosun.hello',topic:'Your place card'},
-      fight:{note:'He wants to see you earn it. Break up the party at Saffron Mill.',zone:V,at:[86,53],near:7,fight:{demo:'bosun',name:'The Bosun'},next:'card'},
+      fight:{note:'He wants to see you earn it. Break up the party at Saffron Mill.',zone:V,at:[86,53],near:7,fight:{demo:'bosun'},next:'card'},
       card:{note:'The party is over. Talk to the Bosun.',zone:V,at:BO,talk:'bosun.card'}},
     end:{done:{memory:'The Bosun gave you his place card. His men in the Keep will look the other way when you come in.',reward:{gold:60,xp:220}}}},
   {id:'demo.cook',name:'The Cook Regrets',giver:CO,land:V,kind:'side',level:2,needs:{},tale:'He can’t come to supper. Somebody might ask him to make it.',
@@ -65,7 +65,8 @@ export const SCENES=[
     {who:B,text:'Mind that stone, I just put it back. They came through here with a table. Nine of them, walking sideways.'},
     {who:B,text:'See the bell behind you? It knows you now. Touch every bell you pass, and any of them will carry you back to the others.'},
     {who:B,text:'A few of them stayed up the road. They’re sitting on Hattie’s chairs, eating Hattie’s stew. They didn’t save me any.'}],
-    choices:[{text:'I’ll have a word with them.'},{text:'Anything else out here?',to:'table.else'}]},
+    choices:[{text:'I’ll have a word with them.'},{text:'I haven’t had a fight in a while. Remind me?',to:'table.how'},{text:'Anything else out here?',to:'table.else'}]},
+  {id:'table.how',lines:[{who:B,text:'Click them. Keep clicking, or just hold it down. {key:Q} is that thing you’re good at. {key:S} gets you out of the way. {key:P} is for when you didn’t.'},{who:B,text:'You’ll remember the rest. People do, once somebody’s swinging a chair at them.'}],choices:[{text:'I’ll have a word with them.'}]},
   {id:'table.else',lines:[{who:B,text:'Plenty. If something in the grass looks odd, it is. I never go look. I’ve got a road to do. You don’t.'}]},
   // ---- the Knocker ----
   {id:'table.knock',lines:[

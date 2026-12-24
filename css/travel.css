@@ -22,17 +22,6 @@
 .travelState{font:700 11px Inter,sans-serif;letter-spacing:.025em;color:#a7e9cb}
 .travelCard:disabled .travelState{color:#e3bdba}
 #travelCancel{justify-self:center;min-width:160px}
-#travelFade{position:fixed;inset:0;z-index:60;display:none;overflow:hidden;place-items:center;
-  background:#17142c;color:#fff3d2;isolation:isolate}
-#travelFade.on{display:grid;animation:travelFadeIn .65s ease both}
-#travelFade::before{content:'';position:absolute;inset:-50%;z-index:-1;opacity:.82;
-  background:repeating-conic-gradient(from 30deg,#222249 0deg,#4d26a4 24deg,#247d9c 48deg,#82e6d9 61deg,#222249 80deg);filter:blur(30px);
-  animation:travelSwirl 1.25s linear infinite}
-#travelFade::after{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse,#1a1132b0 4%,#1e153c50 45%,#110c25 100%)}
-#travelArrivalName{font:700 clamp(25px,4vw,45px) Cinzel,serif;text-shadow:0 2px 12px #0b071c;text-align:center}
-@keyframes travelFadeIn{from{opacity:0}to{opacity:1}}
-@keyframes travelSwirl{to{transform:rotate(180deg) scale(1.1)}}
-@media(prefers-reduced-motion:reduce){#travelFade::before{animation:none}}
 #win .travelWin{display:block;margin:14px auto 0}
 #win .travelHint{font-size:12px;margin:11px 0 0;color:#c7b7dc}
 /* SCALING: the Normal / Hard toggle under the destination cards (js/travel.js tierRow) */

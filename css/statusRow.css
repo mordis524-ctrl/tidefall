@@ -1,6 +1,6 @@
 /* BUFFS AND STATUS EFFECTS: the row of pearls (js/hud/statusRow.js). Three places: over the hero's health bar, under the boss bar, under the friend's bar.
    --su = one design unit, the layout is 1920 x 1080 (the same as --u in css/glassTide.css). --p = the size of one pearl. */
-.statusRow{--su:min(calc(100vw/1920),calc(100vh/1080));--p:calc(68*var(--su));--ink:#07122e;pointer-events:none;font-family:Nunito,sans-serif}
+.statusRow{--su:calc(min(calc(100vw/1920),calc(100vh/1080))*var(--fs,1));--p:calc(68*var(--su));--ink:#07122e;pointer-events:none;font-family:Nunito,sans-serif}
 .statusRow>div:not(.srTip){display:flex;flex-wrap:wrap;gap:calc(var(--p)*.09)}
 .sr{position:relative;flex:none;width:var(--p);height:var(--p);pointer-events:auto;cursor:help;animation:srPop .34s cubic-bezier(.3,1.7,.5,1) backwards}
 .sr .glass{position:absolute;inset:-6%;width:112%;height:112%;overflow:visible}
@@ -35,7 +35,7 @@
 .statusRow.srOfBoss>.srGood{justify-content:flex-start;padding-left:calc(56*var(--su))}
 /* under the friend's bar */
 .statusRow.srOfFriend{--p:calc(46*var(--su));position:relative;margin-top:calc(9*var(--su))}
-html.statusLooks .coFeed{bottom:calc(286*min(calc(100vw/1920),calc(100vh/1080)))!important}
+html.statusLooks .coFeed{bottom:calc(286*min(calc(100vw/1920),calc(100vh/1080))*var(--fs,1))!important}
 /* the old look of the bars (?old=glassTide): above the ability buttons */
 html:not(.glassTide) .statusRow.srOfHero{--p:40px}
 html:not(.glassTide) .statusRow.srOfHero>div:not(.srTip){bottom:calc(100% + 14px)}

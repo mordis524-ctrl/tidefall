@@ -108,10 +108,10 @@ function magpie(){
 export const STORY_BODIES={magpie};
 
 export function createStoryProps(env,zone){
-  const {scene,groundY,circles}=env,all=new THREE.Group(),list=[];all.name='demo stories';scene.add(all);let hero=null,quests=null,folk=null,inside=false,due=0,dark=0,glow=null;
+  const {scene,groundY,circles}=env,all=new THREE.Group(),list=[];all.name='demo stories';scene.add(all);let hero=null,quests=null,folk=null,due=0,dark=0,glow=null;
   // night, in a talk only: a blue veil over the world, under the words
   const veil=document.createElement('div');veil.id='demoNight';veil.setAttribute('aria-hidden','true');document.body.append(veil);
-  const NIGHT={'quiet.lamp':.5,'quiet.wait':.5,'quiet.said':.42,'quiet.both':.42,'quiet.night':.62};
+  const NIGHT={'quiet.lamp':.9,'quiet.wait':.9,'quiet.said':.8,'quiet.both':.8,'quiet.night':1};
   const q=(id,s)=>({quest:[id,s]}),pick=(id,a)=>({picked:[id,a]}),won={beat:'drownedKeep'};
   // when = words of js/story/facts.js; r = nobody walks through it while it is there
   const put=(o,[x,z],{yaw=0,y=0,s=1,when=null,r=0,off=[0,0]}={})=>{const g=new THREE.Group();g.add(o);g.position.set(x,(groundY(x,z)||0)+y,z);g.rotation.y=yaw;g.scale.setScalar(s);all.add(g);
@@ -152,6 +152,6 @@ export function createStoryProps(env,zone){
   return {list,meet(h,q,f){hero=h;quests=q;folk=f;look();},update(dt){
     const want=quests?.talking&&NIGHT[quests.talk.state?.scene]||0;if(glow)glow.visible=!want;
     // he is at his window by the time the talk is about it, however fast the hero was: moved while it gets dark
-    const at=quests?.talking&&/^quiet\.(both|night)$/.test(quests.talk.state?.scene);if(at&&!inside){const b=folk?.get('demo.harlan')?.root;if(b){b.position.x=AT.harlanIn[0];b.position.z=AT.harlanIn[1];b.rotation.y=.35;}}inside=at;if(want||dark){dark+=(want-dark)*Math.min(1,dt*2.2);if(!want&&dark<.01)dark=0;veil.style.opacity=dark.toFixed(3);veil.style.display=dark?'block':'none';}
+    const at=quests?.talking&&/^quiet\.(both|night)$/.test(quests.talk.state?.scene);if(at){const b=folk?.get('demo.harlan')?.root;if(b){b.position.x=AT.harlanIn[0];b.position.z=AT.harlanIn[1];b.rotation.y=.35;}}if(want||dark){dark+=(want-dark)*Math.min(1,dt*2.2);if(!want&&dark<.01)dark=0;veil.style.opacity=dark.toFixed(3);veil.style.display=dark?'block':'none';}
     if((due-=dt)>0||!hero)return;due=.3;look();}};
 }

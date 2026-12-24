@@ -1,12 +1,38 @@
 # Side job H: the demo (branch `demo`)
-Start it: `?demo` on the game's link (localhost: `index.html?demo`). Its heroes live in a save drawer of their own (`tf_demo_v1`).
+Start it: add `?demo` to the game's link (localhost: `index.html?demo`). Its heroes live in a save drawer of their own (`tf_demo_v1`); the normal game never sees them.
 
-## Where it stands (keep this true)
-- [x] The switch: `NEW.demo` in js/data/newLooks.js, `?demo` turns it on together with `abilityUnlocks` and `heroMark`. travelURL carries it from land to land.
-- [x] Test tools: `tools/demo/page.mjs` (steps and pictures with a real saved hero), `tools/demo/valebot.mjs` (a bot walks a route through the Vale).
-- [ ] Part 1: docs/design/first-hour.md
+## Where it stands (kept true, newest first)
+| Part | State | Score (mine unless it says blind) |
+|---|---|---|
+| 1 The first hour as a stranger | done: docs/design/first-hour.md | |
+| 2 The golden thread "The Long Table": Hattie, Dob, Marlow, the Knocker, three place cards, the Keep, supper at home | done, played through by `tools/demo/thread.mjs` | |
+| 3 Ten things to find, Lookout Hill, the waterfall and the cave | done | |
+| 4 Fights that build up: camps that call for help, the Bosun's party (up to 33 at once), camps follow the hero's level | done, tuned with bots of all five classes | |
+| 5 Three short stories (docs/design/demo-stories.md) | done | |
+| 6 The closing page, the table in the Captain's yard, supper in Applebell | done | |
+| 7 With a friend (the Keep for two) | running on `demo-coop` | |
+| 8 Little things | open | |
 
-## For the owner
+## How it is built
+- `js/demo/index.js` = everything (G.demo, made in js/game/start.js). People, quests, talks: `js/data/demo/` (people.js, thread.js, stories/). Fights: fights.js. Quests use js/quests/, there is no second system.
+- `js/demo/vale.js` = what the Vale gets on top: finds/ (one file per find), places/ (hill, waterfall, cave). `js/demo/valeTalk.js` = Bellwake's old small talk box is gone in the demo, those people use the one talk window.
+- `js/demo/keep.js` = what the three cards do. `js/demo/closing.js` + css/demo.css = the last page.
+- Lines in shared files are tagged `DEMO:`.
+
+## How to test
+`export THREE_DIR=/home/claude/cdn/node_modules/three`
+- `node tools/demo/thread.mjs [--cls mage] [--shots folder/]` plays the whole thread. `--from bellwake --hero '{json}'` starts later.
+- `node tools/demo/valebot.mjs --classes warrior,mage --skills careful,clumsy --bosun` fights through the Vale.
+- `node tools/demo/check-stories.mjs --read`, `node tools/demo/play-stories.mjs grandfather 0 /tmp/x_`, `node tools/demo/page.mjs <zone> <prefix> '<steps>'` for pictures.
+- Bots in the Keep: `node tools/bots/run.mjs --zones drownedKeep --classes warrior --lvl 5 --q '&demo' --log` (needs BOT_MODULES and BOT_CHROME, tools/lead/BRIEF.md).
+
+## For the owner (what I decided while you slept)
+1. **The Captain sets a table.** The demo needs a reason to go to the Keep. I made one that says nothing about who he is: he sends for chairs and tables, and thirty places are set every night. Nobody knows why, people only guess. If this gets in the way of your real story, tell me and I change the reason.
+2. **The Mage can be picked in the demo.** He is still hidden in the normal game.
+3. **A place card opens the Keep.** One is enough, three make it easier. So nobody walks into the Keep at level 1 by accident.
+4. **When you fall in the Keep you stand up in the room you fell in** (your rule for all dungeons), not at the start.
+5. **The Warrior takes 18% less damage in the demo.** The bots said he is the weakest of the five in the first hour.
+6. The sky ray, the bell squall and the kites are off in the demo: they are the small events that meant nothing.
 
 ## Lines the lead must add
-None: the switch is already in js/data/newLooks.js on this branch.
+None: the switch `demo` (off) is already in js/data/newLooks.js on this branch. After the merge AGENTS.md could get one line: "**The demo (`?demo`, switch `demo`):** docs/handover/side-H.md."

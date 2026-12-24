@@ -15,8 +15,8 @@ def bake(keys, seconds, loop=False, live=None, step=2, left=None):
     return c
 # y in these poses counts from the floor. Shoulders at 1.42, chest 1.24, hips 1.04
 A = dict(two=(1,), at=(-.185,), Lg=(1,), Re=(-1, -.35, -.35), Le=(1, -.35, -.35), wind=(0, 0, 0), fan=(0,), Ly=(0, 12), Ry=(0, 14))
-# rough: bent over, the point of the sword on the floor behind his right side
-ROUGH = dict(A, hip=(-.02, -.095, -.02), hipR=(-16, 10, -3), spine=(-14, 20, -5), head=(24, -12, 5), RH=(-.34, .80, .20), C=(-.62, -.44, -.42), edge=(0, -1, .2), LF=(.05, 0, .13), RF=(-.05, 0, -.13))
+# rough: the sword is too heavy, its point is on the floor beside him; head and shoulders up, so he reads as a man from above
+ROUGH = dict(A, hip=(-.02, -.06, -.02), hipR=(-14, 3, -3), spine=(-12, 4, -5), head=(22, 2, 4), RH=(-.36, .86, .18), C=(-.70, -.50, -.22), edge=(0, -1, .2), LF=(.05, 0, .13), RF=(-.05, 0, -.13))
 # ready: the sword low in front, pointing at you
 READY = dict(A, hip=(0, -.075, 0), hipR=(-16, 6, 0), spine=(-10, 10, 0), head=(22, -4, 0), RH=(-.20, .94, .42), C=(.16, .50, .72), edge=(0, -.8, .55), LF=(.05, 0, .14), RF=(-.05, 0, -.12))
 # finished: upright, the blade straight up beside his helmet
@@ -176,10 +176,10 @@ def blow():       # R: the sword is planted, the doors of the furnace swing open
         (4.4, dict(hip=(0, -.18, .02), hipR=(0, 10, 0), spine=(0, 18, 0), head=(0, 4, 0), fan=(60,), wind=(0, 0, -1))),
         (5.0, R2(fan=(0,)))], 5.0)
 
-KNEEL = dict(hip=(0, -.42, -.02), hipR=(-4, 12, 0), LF=(.08, 0, .32), RF=(-.04, .02, -.34), Ly=(0, 10), Ry=(62, 8))
-def stunned():    # on one knee, holding on to the planted sword, smoke from the open doors
+KNEEL = dict(hip=(0, -.40, -.02), hipR=(6, 0, 0), LF=(.08, 0, .32), RF=(-.04, .02, -.34), Ly=(0, 10), Ry=(62, 8))
+def stunned():    # on one knee, upright, the sword planted BESIDE him: the open furnace is free to see, and to hit
     def live(t): return dict(hip=(.02 * S(t, 2), .012 * S(t, 1, .2), 0), spine=(4 * S(t, 2), 4 * S(t, 1), 4 * S(t, 2, .1)), head=(9 * S(t, 2, .3), 7 * S(t, 1, .2), 10 * S(t, 2, .2)), fan=(5 * S(t, 1, .4),))
-    return bake([(0, R2(**KNEEL, spine=(0, 26, 0), head=(0, 18, 0), RH=(-.03, .86, .50), C=(-.05, -.98, .16), edge=(1, 0, 0), at=(-.20,), Re=(-1, -.1, -.1), Le=(1, -.1, -.1), fan=(58,)))], 2, True, live)
+    return bake([(0, R2(**KNEEL, spine=(10, -6, 4), head=(-4, 16, 12), RH=(-.44, .92, .38), C=(-.10, -.98, .12), edge=(1, 0, 0), at=(-.20,), Re=(-1, -.1, -.1), Le=(1, -.1, .2), fan=(104,)))], 2, True, live)
 
 STAND = dict(two=(0,), hip=(0, -.005, 0), hipR=(0, 0, 0), spine=(0, 3, 0), head=(0, 22, 0), RH=(-.50, .80, .10), C=(0, .2, 1), edge=(0, 0, 0), LH=(.50, .80, .10), LD=(0, -.1, 1), Lg=(.15,), LF=(.0, 0, .0), RF=(-.0, 0, .0), Re=(-1, -.3, -.7), Le=(1, -.3, -.7), Ly=(0, 6), Ry=(0, 6), fan=(0,), wind=(0, 0, 0))
 def rise():       # the entrance. 0 to 2.0: nobody is inside. 2.0 the fire wakes. 2.9: he reaches behind him to the right, 3.3: the sword is off its hook. 4.0 it goes over his head and the cape catches fire
