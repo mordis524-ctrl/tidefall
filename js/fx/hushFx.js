@@ -123,9 +123,19 @@ function wake({ group, s }) {
   const m = shader(group, new T.PlaneGeometry(s.radius * 2, s.radius * 2), s, `vec2 p=(q-.5)*2.; float r=length(p), g=atan(p.y,p.x), pw=k*k, on=smoothstep(0.,.1,k)*(1.-smoothstep(.93,1.,k)); float br=n(vec2(g*3.2,r*3.+t*3.)), ha=n(vec2(g*9.,r*5.+t*5.)); float ray=smoothstep(.07,.0,abs(p.x))*smoothstep(1.,.25,abs(p.y))+.8*smoothstep(.05,.0,abs(p.y))*smoothstep(.95,.2,abs(p.x)); float hole=smoothstep(.22,.44,r), stroke=smoothstep(.45,.75,br*.6+ha*.4)*smoothstep(1.,.35,r)*hole; c=mix(body,lit,clamp(stroke*.7+pw*.4,0.,1.)); c=mix(c,foam,ray*pw*.8); a=on*(stroke*(.05+.24*k)+pow(max(0.,1.-r),2.)*hole*(.20+.6*pw)+ray*pw*.5*hole)*smoothstep(1.,.6,r); a=min(a,.6); if(a<.01) discard;`, { order: 8 });
   m.position.y = s.height; faceCam(group, m, s.anchor); return (k, t) => set(m, k, t);
 }
+// the shadow of her blade: a crescent of cold light that grows out of the real one while she winds up. It looks the way the blade looks
+// (s.anchor = its head, s.hand = the fist that holds it) and is gone the moment she strikes
+const tip = new T.Vector3(), fist = new T.Vector3(), out = new T.Vector3(), side = new T.Vector3(), look = new T.Vector3(), face = new T.Matrix4();
+function loom({ group, s }) {
+  const m = shader(group, new T.PlaneGeometry(2, 2), s, `vec2 p=(q-.5)*2.; float o=length(p-vec2(0.,-.02)), i=length(p-vec2(0.,.42)); float body_=smoothstep(.90,.86,o)*smoothstep(.70,.75,i), lip=smoothstep(.16,.0,i-.72)*body_, back=smoothstep(.10,.0,.88-o)*body_, g=atan(p.x,-p.y), br=n(vec2(g*7.,o*6.-t*1.4)), ha=n(vec2(g*19.,o*9.-t*2.6)); float on=smoothstep(0.,.30,k)*(1.-smoothstep(.965,1.,k)), hot=smoothstep(.45,1.,k); c=mix(body,lit,clamp(br*.55+lip*.9+hot*.25,0.,1.)); c=mix(c,foam,smoothstep(.55,1.,lip)*(.45+.55*hot)); a=body_*(.20+.26*ha+.22*hot+.62*lip+.30*back); float far=1.-smoothstep(.86,1.,length(p)), veil=pow(max(0.,1.-length(p)),1.6)*.22*hot; c=mix(c,body*1.4,veil*(1.-body_)); a=min(.94,max(a,veil*far))*on; if(a<.012) discard;`, { order: 7 });
+  let k_ = 0; m.material.depthTest = true; m.onBeforeRender = (r, sc, cam) => {
+    if (!s.anchor || !s.hand) return; s.anchor.getWorldPosition(tip); s.hand.getWorldPosition(fist); out.copy(tip).sub(fist).normalize(); look.copy(cam.position).sub(tip); look.addScaledVector(out, -look.dot(out)); if (look.lengthSq() < 1e-4) return; look.normalize(); side.crossVectors(out, look);
+    const R_ = s.radius * (.28 + .72 * ease(k_)); tip.addScaledVector(out, R_ * .34).addScaledVector(look, -.5); face.makeBasis(side.multiplyScalar(R_), out.clone().multiplyScalar(R_), look).setPosition(tip); m.matrixWorld.copy(face); m.modelViewMatrix.multiplyMatrices(cam.matrixWorldInverse, m.matrixWorld); };
+  return (k, t) => { k_ = k; set(m, k, t); };
+}
 function maskHit(ctx) {
   const { group, s } = ctx, m = shader(group, new T.PlaneGeometry(s.radius * 2, s.radius * 2), s, `vec2 p=(q-.5)*2.; float r=length(p), g=atan(p.y,p.x)*(17./6.2832), id=floor(g), z=h(vec2(id,2.)), f=abs(fract(g)-.5+.25*(z-.5)), grow=min(1.,k*8.), in0=.12+.55*k, len=(.35+.60*z)*grow; float w=.13*(1.-smoothstep(in0,len,r))*smoothstep(in0-.10,in0+.05,r); float ray=smoothstep(w+.001,.0,f)*step(.004,w); float br=n(vec2(g*2.,r*6.-k*3.)); float ring=smoothstep(.10,.0,abs(r-(.15+.72*(1.-pow(1.-k,2.5)))+.07*(br-.5)))*(1.-k)*smoothstep(.3,.7,br); c=mix(body*1.8,lit,ray*(1.-r)+.3*br); c=mix(c,foam*.95,ray*smoothstep(.55,.12,r)*.8); a=ray*.80*(1.-smoothstep(.35,.85,k))+ring*.7+pow(max(0.,1.-r*1.6),2.)*.35*(1.-smoothstep(.1,.5,k)); if(a<.01) discard;`, { order: 9 });
   m.position.y = s.height; faceCam(group, m, s.anchor); const up = new T.Group(); up.position.y = s.height - .3; group.add(up); const fly = flakes({ group: up, s }); return (k, t) => { set(m, k, t); fly(k, t); };
 }
 
-export const hushFx = { blackIce, frostLane, cutLine, greatCut, bladeSweep, reap, iceFall, puff, wake, maskHit };
+export const hushFx = { blackIce, frostLane, cutLine, greatCut, bladeSweep, reap, iceFall, puff, wake, loom, maskHit };

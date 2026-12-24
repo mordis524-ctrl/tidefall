@@ -2,7 +2,8 @@
 //   pillars   tall blocks of pale ice near the walls, real colliders. Her cuts go through them: the upper part slides off and breaks, the
 //             stump stays until the next phase. Where they stand: ZONE.hushRoom ({ pillars: [[x, z]] }), else HUSH_ROOM in js/data/hush.js
 //   feathers  the feathers of Falling Feathers: they rise off her, hang, fall and stand in the floor. Those near her shine
-//   mantle    five, then nine feathers fanned out behind her shoulders, from phase 2 on. They hang on her chest bone
+//   mantle    nine feathers: a train down her back. In phase 2 five of them stand up behind her shoulders, in phase 3 all nine. On her chest bone
+//   back      the pale light that stands behind her (K.back)
 //   prints    her footprints in the frost
 // Everything of one kind is one mesh (js/boss/oneMesh.js). Rules live in js/boss/hush.js, colors in HUSH_LOOK (js/data/hush.js).
 import * as THREE from 'three';
@@ -19,9 +20,9 @@ const rnd = s => { let a = s; return () => (a = (a * 16807) % 2147483647) / 2147
 let plumeMap = null;
 function paintPlume() {
   if (plumeMap) return plumeMap; const c = document.createElement('canvas'); c.width = 256; c.height = 512; const g = c.getContext('2d'), r = rnd(77), B = LOOK.black; g.lineCap = 'round';
-  const q = g.createLinearGradient(0, 0, 0, 512); for (const [k, v] of [[0, B.root], [.22, '#2b3aa6'], [.52, B.mid], [.76, '#79c0f4'], [.92, B.tip], [1, '#f4fdff']]) q.addColorStop(k, v); g.fillStyle = q; g.fillRect(0, 0, 256, 512);      // top of the picture = quill
-  for (const s of [-1, 1]) for (let i = 0; i < 120; i++) { const y = -120 + i * 5.2 + r() * 5, L = 122, d = 118 + r() * 34; g.strokeStyle = i % 9 === 0 ? 'rgba(16,18,80,.7)' : i % 2 ? 'rgba(206,240,255,.42)' : 'rgba(58,96,214,.5)'; g.lineWidth = i % 9 === 0 ? 4 : 1 + r() * 2.6; g.beginPath(); g.moveTo(128, y); g.quadraticCurveTo(128 + s * L * .62, y + d * .28, 128 + s * L, y + d); g.stroke(); }
-  for (const s of [0, 1]) { const e = g.createLinearGradient(s ? 256 : 0, 0, s ? 226 : 30, 0); e.addColorStop(0, 'rgba(228,248,255,.85)'); e.addColorStop(1, 'rgba(228,248,255,0)'); g.fillStyle = e; g.fillRect(s ? 226 : 0, 0, 30, 512); }
+  const q = g.createLinearGradient(0, 0, 0, 512); for (const [k, v] of [[0, B.root], [.30, '#141656'], [.62, B.mid], [.80, '#2f74d8'], [.93, B.tip], [1, '#d8f8ff']]) q.addColorStop(k, v); g.fillStyle = q; g.fillRect(0, 0, 256, 512);      // top of the picture = quill
+  for (const s of [-1, 1]) for (let i = 0; i < 120; i++) { const y = -120 + i * 5.2 + r() * 5, L = 122, d = 118 + r() * 34; g.strokeStyle = i % 9 === 0 ? 'rgba(16,18,80,.7)' : i % 2 ? 'rgba(96,170,255,.34)' : 'rgba(30,44,140,.6)'; g.lineWidth = i % 9 === 0 ? 4 : 1 + r() * 2.6; g.beginPath(); g.moveTo(128, y); g.quadraticCurveTo(128 + s * L * .62, y + d * .28, 128 + s * L, y + d); g.stroke(); }
+  for (const s of [0, 1]) { const e = g.createLinearGradient(s ? 256 : 0, 0, s ? 226 : 30, 0); e.addColorStop(0, 'rgba(110,210,255,.80)'); e.addColorStop(1, 'rgba(110,210,255,0)'); g.fillStyle = e; g.fillRect(s ? 226 : 0, 0, 30, 512); }
   for (const [w, col] of [[16, 'rgba(70,190,255,.45)'], [8, 'rgba(150,230,255,.9)'], [3, '#f6feff']]) { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(128, 0); g.lineTo(128, 490); g.stroke(); }
   plumeMap = new THREE.CanvasTexture(c); plumeMap.colorSpace = THREE.SRGBColorSpace; return plumeMap;
 }
@@ -69,14 +70,14 @@ function paintMirror() {
   // no hard edge: the pale ice thins out into long strokes of frost, like breath on a window
   const bay = a => .80 + .045 * Math.sin(a * 3 + 1) + .035 * Math.sin(a * 7 + 2) + .02 * Math.sin(a * 13), shape = () => { g.beginPath(); for (let i = 0; i <= 120; i++) { const a = i / 120 * TAU, k = m * bay(a); g.lineTo(Math.cos(a) * k, Math.sin(a) * k); } g.closePath(); };
   const strokes = n => { for (let i = 0; i < n; i++) { const a = r() * TAU, k = bay(a), d0 = m * (k - .16 * r()), d1 = m * Math.min(.99, k + .02 + .20 * r() * r()), w = 3 + r() * 13, q = g.createLinearGradient(Math.cos(a) * d0, Math.sin(a) * d0, Math.cos(a) * d1, Math.sin(a) * d1); q.addColorStop(0, i % 3 ? 'rgba(150,212,252,.75)' : 'rgba(226,247,255,.8)'); q.addColorStop(1, 'rgba(190,232,255,0)'); g.fillStyle = q; const b = a + (r() - .5) * .10; g.beginPath(); g.moveTo(Math.cos(a) * d0 - Math.sin(a) * w, Math.sin(a) * d0 + Math.cos(a) * w); g.lineTo(Math.cos(b) * d1, Math.sin(b) * d1); g.lineTo(Math.cos(a) * d0 + Math.sin(a) * w, Math.sin(a) * d0 - Math.cos(a) * w); g.closePath(); g.fill(); } }; strokes(500);
-  shape(); const q = g.createRadialGradient(0, 0, 30, 0, 0, m * .86); q.addColorStop(0, '#5f97ea'); q.addColorStop(.35, '#78b6f2'); q.addColorStop(.72, '#98d0f8'); q.addColorStop(1, '#c4ebff'); g.fillStyle = q; g.fill(); g.save(); shape(); g.clip();
+  shape(); const q = g.createRadialGradient(0, 0, 30, 0, 0, m * .86); q.addColorStop(0, '#2450c0'); q.addColorStop(.35, '#2f69d2'); q.addColorStop(.70, '#4a8fe4'); q.addColorStop(1, '#a6e0ff'); g.fillStyle = q; g.fill(); g.save(); shape(); g.clip();
   // plates of ice, each its own shade
-  for (let i = 0; i < 190; i++) { const a = r() * TAU, d = Math.sqrt(r()) * m, R = 40 + r() * 130, n = 4 + Math.floor(r() * 3), k = r() * TAU; g.globalAlpha = .07 + r() * .13; g.fillStyle = ['#e4f6ff', '#3f78dc', '#5a9af0', '#bfe8ff'][i % 4]; g.beginPath(); for (let j = 0; j < n; j++) { const b = k + j / n * TAU, e = R * (.6 + r() * .5); g[j ? 'lineTo' : 'moveTo'](Math.cos(a) * d + Math.cos(b) * e, Math.sin(a) * d + Math.sin(b) * e * .8); } g.closePath(); g.fill(); } g.globalAlpha = 1;
+  for (let i = 0; i < 190; i++) { const a = r() * TAU, d = Math.sqrt(r()) * m, R = 40 + r() * 130, n = 4 + Math.floor(r() * 3), k = r() * TAU; g.globalAlpha = .07 + r() * .13; g.fillStyle = ['#8cc8ff', '#1f4fc0', '#3a78e0', '#6fb4f8'][i % 4]; g.beginPath(); for (let j = 0; j < n; j++) { const b = k + j / n * TAU, e = R * (.6 + r() * .5); g[j ? 'lineTo' : 'moveTo'](Math.cos(a) * d + Math.cos(b) * e, Math.sin(a) * d + Math.sin(b) * e * .8); } g.closePath(); g.fill(); } g.globalAlpha = 1;
   // strokes of the brush, outward
-  for (let i = 0; i < 420; i++) { const a = r() * TAU, d = 60 + r() * m * .8, L = 40 + r() * 130, w = 2 + r() * 6, b = a + (r() - .5) * .25, x = Math.cos(a) * d, y = Math.sin(a) * d; g.globalAlpha = .10 + r() * .20; g.fillStyle = r() < .6 ? '#e8f8ff' : '#4f86e0'; g.beginPath(); g.moveTo(x - Math.sin(a) * w, y + Math.cos(a) * w); g.quadraticCurveTo(x + Math.cos(b) * L * .5, y + Math.sin(b) * L * .5, x + Math.cos(b) * L, y + Math.sin(b) * L); g.lineTo(x + Math.sin(a) * w, y - Math.cos(a) * w); g.closePath(); g.fill(); } g.globalAlpha = 1;
+  for (let i = 0; i < 420; i++) { const a = r() * TAU, d = 60 + r() * m * .8, L = 40 + r() * 130, w = 2 + r() * 6, b = a + (r() - .5) * .25, x = Math.cos(a) * d, y = Math.sin(a) * d; g.globalAlpha = .10 + r() * .20; g.fillStyle = r() < .5 ? '#9ad6ff' : '#2a5ccc'; g.beginPath(); g.moveTo(x - Math.sin(a) * w, y + Math.cos(a) * w); g.quadraticCurveTo(x + Math.cos(b) * L * .5, y + Math.sin(b) * L * .5, x + Math.cos(b) * L, y + Math.sin(b) * L); g.lineTo(x + Math.sin(a) * w, y - Math.cos(a) * w); g.closePath(); g.fill(); } g.globalAlpha = 1;
   // twelve great feathers of frost around the middle
-  const feather = (L, W, tone) => { const e = s => { g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(s * W, L * .30, s * W * .75, L * .62); g.quadraticCurveTo(s * W * .4, L * .88, 0, L); g.closePath(); }; for (const s of [-1, 1]) { e(s); const f = g.createLinearGradient(0, 0, 0, L); f.addColorStop(0, s < 0 ? '#5f86d6' : '#4d6fc4'); f.addColorStop(.6, s < 0 ? '#9cc4f0' : '#83aee8'); f.addColorStop(1, '#f4fcff'); g.globalAlpha = tone; g.fillStyle = f; g.fill(); } g.globalAlpha = Math.min(1, tone + .2);
-    for (const s of [-1, 1]) for (let i = 1; i < 15; i++) { const y = L * i / 16, w = W * Math.sin(Math.PI * Math.min(.98, i / 16 + .08)) * .85; g.strokeStyle = i % 4 === 0 ? '#3c58b4' : '#eaf7ff'; g.lineWidth = i % 4 === 0 ? 4 : 2.5; g.beginPath(); g.moveTo(0, y - 10); g.quadraticCurveTo(s * w * .6, y + L * .05, s * w, y + L * .24); g.stroke(); } g.strokeStyle = '#ffffff'; g.lineWidth = 6; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, L * .97); g.stroke(); g.globalAlpha = 1; };
+  const feather = (L, W, tone) => { const e = s => { g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(s * W, L * .30, s * W * .75, L * .62); g.quadraticCurveTo(s * W * .4, L * .88, 0, L); g.closePath(); }; for (const s of [-1, 1]) { e(s); const f = g.createLinearGradient(0, 0, 0, L); f.addColorStop(0, s < 0 ? '#2f5cc8' : '#2348ac'); f.addColorStop(.6, s < 0 ? '#5f9cec' : '#4680dc'); f.addColorStop(1, '#c8f0ff'); g.globalAlpha = tone; g.fillStyle = f; g.fill(); } g.globalAlpha = Math.min(1, tone + .2);
+    for (const s of [-1, 1]) for (let i = 1; i < 15; i++) { const y = L * i / 16, w = W * Math.sin(Math.PI * Math.min(.98, i / 16 + .08)) * .85; g.strokeStyle = i % 4 === 0 ? '#1c3a9c' : '#a8dcff'; g.lineWidth = i % 4 === 0 ? 4 : 2.5; g.beginPath(); g.moveTo(0, y - 10); g.quadraticCurveTo(s * w * .6, y + L * .05, s * w, y + L * .24); g.stroke(); } g.strokeStyle = '#ffffff'; g.lineWidth = 6; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, L * .97); g.stroke(); g.globalAlpha = 1; };
   for (const [n, d, L, W, t, o] of [[12, 330, 330, 74, .62, 0], [12, 190, 210, 50, .72, .5]]) for (let i = 0; i < n; i++) { g.save(); g.rotate((i + o) / n * TAU); g.translate(0, d); feather(L, W, t); g.restore(); }
   // the deep in the middle: dark water under clear ice, fading outward in brush strokes
   const eye = g.createRadialGradient(0, 0, 10, 0, 0, 230); eye.addColorStop(0, 'rgba(24,38,128,.95)'); eye.addColorStop(.55, 'rgba(40,70,180,.80)'); eye.addColorStop(1, 'rgba(70,120,220,0)'); g.fillStyle = eye; g.beginPath(); g.arc(0, 0, 230, 0, 7); g.fill();
@@ -87,21 +88,27 @@ function paintMirror() {
   mirrorMap = new THREE.CanvasTexture(c); mirrorMap.colorSpace = THREE.SRGBColorSpace; mirrorMap.anisotropy = 8; return mirrorMap;
 }
 
-const NMAX = 19, PMAX = 40;
+const NMAX = 19, PMAX = 40, BP = new THREE.Vector3(), BS = new THREE.Vector3();
 export function hushProps({ scene, groundY, circles, burst, sfx, room, K }) {
   const pose = new THREE.Object3D(), pale = new THREE.Color(.85, 1.15, 1.4), pillars = [], falling = [], prints = [], spots = room();
-  let built = false, mirror = null, aura = null, auraOn = 0, whole = null, stump = null, upper = null, bits = null, plumes = null, shine = null, steps = null, mantle = null, t = 0;
+  let built = false, mirror = null, aura = null, back = null, backOn = 0, auraOn = 0, whole = null, stump = null, upper = null, bits = null, plumes = null, shine = null, steps = null, mantle = null, t = 0;
 
   function build() {
     if (built) return; built = true; const n = spots.pillars.length, ice = toon(null, .20);
     whole = herd(scene, blockShape(0, 1), ice, n, .035); stump = herd(scene, blockShape(0, CUT), ice, n, .035); upper = herd(scene, blockShape(CUT, 1), ice, n, .035);
     bits = herd(scene, merged([[new THREE.OctahedronGeometry(.34, 0).scale(.7, 1.25, .8), LOOK.ice.mid]]), toon(null, .22), n * 9, .025);
-    if (spots.floor) { const [x, z, rad] = spots.floor, map = paintMirror(); mirror = new THREE.Mesh(new THREE.PlaneGeometry(rad * 2, rad * 2).rotateX(-Math.PI / 2), toonOf(new THREE.MeshStandardMaterial({ color: '#8fa8e6', map, emissive: '#ffffff', emissiveIntensity: .42, transparent: true, depthWrite: false }))); mirror.material.emissiveMap = map; mirror.position.set(x, groundY(x, z) + .035, z); mirror.renderOrder = -.6; mirror.receiveShadow = true; scene.add(mirror); }
+    if (spots.floor) { const [x, z, rad] = spots.floor, map = paintMirror(); mirror = new THREE.Mesh(new THREE.PlaneGeometry(rad * 2, rad * 2).rotateX(-Math.PI / 2), toonOf(new THREE.MeshStandardMaterial({ color: '#8fa8e6', map, emissive: '#ffffff', emissiveIntensity: .34, transparent: true, depthWrite: false }))); mirror.material.emissiveMap = map; mirror.position.set(x, groundY(x, z) + .035, z); mirror.renderOrder = -.6; mirror.receiveShadow = true; scene.add(mirror); }
     // the cold that runs off her: nothing in phase 1, a thin breath in phase 2, a flood over the floor in phase 3
     aura = new THREE.Mesh(new THREE.PlaneGeometry(9, 9).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, toneMapped: false, uniforms: { t: { value: 0 }, on: { value: 0 } }, vertexShader: 'varying vec2 p; void main(){ p=position.xz/4.5; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
       fragmentShader: `varying vec2 p; uniform float t,on; ${NOISE} void main(){ float r=length(p), g=atan(p.x,p.y), k=min(1.,on), full=clamp(on-1.,0.,1.); float bend=g+.55*sin(r*2.6-t*.35); float a1=n(vec2(bend*3.,r*3.2-t*.9)), a2=n(vec2(bend*9.,r*3.4-t*1.7)), a3=n(vec2(bend*24.,r*7.-t*2.6)); float reach=.56+.38*full, edge=smoothstep(reach,reach-.30,r+.42*(a1-.5)+.16*(a2-.5)); float w=a2*.6+a3*.4, strokes=smoothstep(.54,.70,w)*smoothstep(.10,.26,r); vec3 c=mix(vec3(.008,.012,.10),vec3(.02,.06,.36),a1); c=mix(c,vec3(.24,.66,1.10),strokes*.9); c=mix(c,vec3(.74,.94,1.05),smoothstep(.70,.82,w)*smoothstep(.10,.26,r)); float rimm=smoothstep(.0,.35,edge)*(1.-smoothstep(.35,.8,edge)); c=mix(c,vec3(.50,.86,1.08),rimm*.75); float al=edge*(.70+.25*strokes)*k*(.74+.26*full); if(al<.01) discard; gl_FragColor=vec4(c,al);
         #include <colorspace_fragment>
       }` })); aura.renderOrder = 1.5; aura.visible = false; aura.frustumCulled = false; scene.add(aura);
+    // the light that stands behind her: always on the far side of her as the camera sees it, so her black shape is cut out of it
+    back = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, toneMapped: false, uniforms: { t: { value: 0 }, on: { value: 0 }, wild: { value: 0 } }, vertexShader: 'varying vec2 p; void main(){ p=uv*2.-1.; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+      fragmentShader: `varying vec2 p; uniform float t,on,wild; ${NOISE} void main(){ float r=length(p), g=atan(p.x,p.y); float a1=n(vec2(g*2.2+3.,r*2.4-t*.5)), a2=n(vec2(g*8.+1.,r*3.-t*.9)), a3=n(vec2(g*21.,r*4.-t*1.3)); float reach=.74+.24*(a1-.5)+(.10+.16*wild)*(a2-.5), soft=1.-smoothstep(reach*.25,reach,r); float ray=smoothstep(.50,.72,a2*.6+a3*.4)*(1.-smoothstep(.45,.98,r)); vec3 c=mix(vec3(.20,.62,1.08),vec3(.62,.96,1.12),clamp(soft*.9+ray*.35,0.,1.)); float al=clamp(soft*.80+ray*(.22+.34*wild),0.,1.)*on; if(al<.01) discard; gl_FragColor=vec4(c,al);
+        #include <colorspace_fragment>
+      }` })); back.renderOrder = 1.6; back.visible = false; back.frustumCulled = false; scene.add(back);
+    back.onBeforeRender = (r_, s_, cam) => { BP.set(back.userData.x, back.userData.y, back.userData.z).sub(cam.position); const far = 1 + 1.5 / BP.length(); BP.multiplyScalar(far).add(cam.position); back.matrixWorld.compose(BP, cam.quaternion, BS.set(back.userData.w, back.userData.h, 1)); back.modelViewMatrix.multiplyMatrices(cam.matrixWorldInverse, back.matrixWorld); };
     const shape = featherShape(); plumes = herd(scene, shape, plumePaint(.38), NMAX, .012);
     // the shine around a feather that can be sent back: a tall soft flame of gold and white, one card each that turns to the camera
     shine = new THREE.InstancedMesh(new THREE.PlaneGeometry(1.9, 3.1).translate(0, 1.62, 0), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, toneMapped: false, side: THREE.DoubleSide, uniforms: { t: { value: 0 } },
@@ -176,11 +183,11 @@ export function hushProps({ scene, groundY, circles, burst, sfx, room, K }) {
   function spread(phase) { if (mantle) mantle.goal = phase - 1; }
   function throwMantle(seconds) { if (mantle) { mantle.out = seconds; } }     // they are the ones that fall: gone from her back for a moment
   function moveMantle(dt) {
-    if (!mantle?.all[0].parent) return; const M = mantle; M.on += (M.goal - M.on) * Math.min(1, dt * 2.6); M.out = Math.max(0, M.out - dt); M.seen = (M.seen ?? 1) + ((M.out > 0 ? 0 : 1) - (M.seen ?? 1)) * Math.min(1, dt * (M.out > 0 ? 12 : 3)); const on = M.on > .03 && M.seen > .03; for (const m of M.all) m.visible = on; if (!on) return;
+    if (!mantle?.all[0].parent) return; const M = mantle; M.on += (M.goal - M.on) * Math.min(1, dt * 2.6); M.out = Math.max(0, M.out - dt); M.seen = (M.seen ?? 1) + ((M.out > 0 ? 0 : 1) - (M.seen ?? 1)) * Math.min(1, dt * (M.out > 0 ? 12 : 3)); const on = M.seen > .03; for (const m of M.all) m.visible = on; if (!on) return;
     for (let i = 0; i < 9; i++) {
-      const s = FAN[i], first = Math.abs(s) <= 2, k = first ? sat(M.on) : sat(M.on - 1), wide = .40, a = s * wide * (.25 + .75 * k) + .03 * Math.sin(t * 1.7 + i * 1.9), long = (.58 + .18 * sat(M.on - 1) - Math.abs(s) * .022 + .05 * (i % 2)) * (.2 + .8 * k) * M.seen;
+      const s = FAN[i], first = Math.abs(s) <= 2, k = ease(first ? M.on : M.on - 1), q = Math.abs(s), hung = (s < 0 ? -1 : 1) * (Math.PI - .17 * (q + .2)), wide = .40, a = hung + (s * wide - hung) * k + (.03 + .02 * (1 - k)) * Math.sin(t * 1.7 + i * 1.9), up = .60 + .18 * sat(M.on - 1) - q * .022 + .05 * (i % 2), down = .74 - q * .035 + .04 * (i % 2), long = (down + (up - down) * k) * M.seen;
       // in the space of her chest bone: x = her left, y = up, z = forward
-      pose.position.set(Math.sin(a) * .10, .13 + Math.cos(a) * .05, -.125 - .012 * Math.abs(s)); pose.rotation.set(-.62 + .10 * Math.abs(a) + .05 * Math.sin(t * 1.3 + i), 0, -a, 'YXZ'); pose.scale.set(long * 1.55, k < .02 ? 0 : long, long * 1.6); pose.updateMatrix(); M.put(i, pose.matrix);
+      pose.position.set(Math.sin(a) * .10, .13 + Math.cos(a) * .05, -.125 - .012 * Math.abs(s)); pose.rotation.set((.34 - .03 * q) * (1 - k) + (-.62 + .10 * Math.abs(s * wide)) * k + .05 * Math.sin(t * 1.3 + i), 0, -a, 'YXZ'); pose.scale.set(long * 1.7, long, long * 1.7); pose.updateMatrix(); M.put(i, pose.matrix);
     } M.done();
   }
 
@@ -192,16 +199,20 @@ export function hushProps({ scene, groundY, circles, burst, sfx, room, K }) {
     steps.visible = any; if (any) steps.instanceMatrix.needsUpdate = true;
   }
 
+  function moveBack(dt, at) {
+    const n = mantle ? mantle.goal : 0, goal = at ? K.back.light[n] : 0, size = K.back.sizeM[n]; backOn += (goal - backOn) * Math.min(1, dt * (at ? 4 : 14)); back.visible = backOn > .02; if (!back.visible) return; const u = back.material.uniforms, d = back.userData; u.t.value = t; u.on.value = backOn; u.wild.value += (n * .5 - u.wild.value) * Math.min(1, dt * 2);
+    if (at) { d.x = at.x; d.y = groundY(at.x, at.z) + 3.4; d.z = at.z; } d.w = (d.w || size) + (size - (d.w || size)) * Math.min(1, dt * 2); d.h = d.w * 1.12;
+  }
   // at = where she stands (null = she is not there)
   function moveAura(dt, at) { const goal = at && mantle ? mantle.goal : 0; auraOn += (goal - auraOn) * Math.min(1, dt * (at ? 2.4 : 9)); aura.visible = auraOn > .02; if (!aura.visible) return; if (at) aura.position.set(at.x, groundY(at.x, at.z) + .09, at.z); aura.material.uniforms.t.value = t; aura.material.uniforms.on.value = auraOn; mantle.body.material.emissiveIntensity = .26 + .26 * Math.max(0, auraOn - 1) + .05 * Math.sin(t * 2.3) * Math.min(1, auraOn); }
-  function update(dt, at) { t += dt; if (!built) return; moveAura(dt, at); movePillars(dt); moveFeathers(dt); moveMantle(dt); movePrints(dt); }
+  function update(dt, at) { t += dt; if (!built) return; moveAura(dt, at); moveBack(dt, at); movePillars(dt); moveFeathers(dt); moveMantle(dt); movePrints(dt); }
   // under the loading screen: build it all and let everything be drawn once. Returns what puts it away again
   function warm() {
-    build(); const all = [aura, ...(mirror ? [mirror] : []), ...whole.all, ...stump.all, ...upper.all, ...bits.all, ...plumes.all, shine, steps, ...mantle.all]; for (const m of mantle.all) scene.add(m); const was = all.map(m => m.visible); for (const m of all) m.visible = true;
+    build(); const all = [aura, back, ...(mirror ? [mirror] : []), ...whole.all, ...stump.all, ...upper.all, ...bits.all, ...plumes.all, shine, steps, ...mantle.all]; for (const m of mantle.all) scene.add(m); const was = all.map(m => m.visible); for (const m of all) m.visible = true;
     pose.position.set(0, -60, 0); pose.scale.setScalar(.01); pose.updateMatrix(); for (const h of [whole, stump, upper, bits, plumes, mantle]) { h.put(0, pose.matrix); h.done(); } shine.setMatrixAt(0, pose.matrix); steps.setMatrixAt(0, pose.matrix); shine.instanceMatrix.needsUpdate = steps.instanceMatrix.needsUpdate = true;
     return () => { all.forEach((m, i) => { m.visible = was[i]; }); for (const h of [whole, stump, upper, bits, plumes, mantle]) { h.hide(0); h.done(); } for (const m of mantle.all) if (m.parent === scene) scene.remove(m); };
   }
   function calm() { for (const f of falling) if (f && f.state !== 'gone') breakUp(f); }
-  function clear(keep) { calm(); if (!built) return; prints.length = 0; steps.visible = false; if (mantle && !keep) { mantle.goal = mantle.on = 0; for (const m of mantle.all) { m.visible = false; m.removeFromParent(); } } if (keep) return; for (const p of pillars) drop(p); pillars.length = 0; for (const h of [whole, stump, upper, bits]) h.done(); if (mirror) mirror.visible = false; aura.visible = false; auraOn = 0; }
+  function clear(keep) { calm(); if (!built) return; prints.length = 0; steps.visible = false; if (mantle && !keep) { mantle.goal = mantle.on = 0; for (const m of mantle.all) { m.visible = false; m.removeFromParent(); } } if (keep) return; for (const p of pillars) drop(p); pillars.length = 0; for (const h of [whole, stump, upper, bits]) h.done(); if (mirror) mirror.visible = false; aura.visible = back.visible = false; auraOn = backOn = 0; }
   return { build, warm, pillars, pillarsUp, cut, falling, feather, kickOff, breakUp, wear, spread, throwMantle, print, update, calm, clear, get mantle() { return mantle; } };
 }
