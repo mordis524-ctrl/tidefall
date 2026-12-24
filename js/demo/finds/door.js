@@ -53,9 +53,9 @@ export function make(env,site){
   front.add(hinge,lit,dark,curtains,eyes);
   const lantern=mold(({put,limb})=>{limb('#4a2446',[0,0,0],[0,-.3,0],.02);put('cone','#1f7480',0,-.36,0,.17,.14,.17);put('ball',['+#e8641c','+#ffb14a'],0,-.52,0,.16,.18,.16);put('cone','#1f7480',0,-.72,0,.09,.08,.09,Math.PI);put('bead','#ffd56e',0,-.71,0,.05);});
   lantern.position.set(-1.62,2.3,1.0);lantern.scale.setScalar(1.7);
-  const glow=pool('#ffb050',5.4,4.2,1.7,2.5,.62),paper=mold(({put})=>{put('box',['#ffe7be','#fffdf2'],0,0,0,.5,.015,.36);for(let i=0;i<3;i++)put('box','#9a7a9a',0,.01,-.07+i*.07,.28-i*.05,.006,.018);put('ball','#d64f6d',.13,.015,.1,.03,.01,.03);},{line:.01});
+  const glow=pool('#ff7434',5.6,4.4,1.7,2.4,.15),paper=mold(({put})=>{put('box',['#ffe7be','#fffdf2'],0,0,0,.5,.015,.36);for(let i=0;i<3;i++)put('box','#9a7a9a',0,.01,-.07+i*.07,.28-i*.05,.006,.018);put('ball','#d64f6d',.13,.015,.1,.03,.01,.03);},{line:.01});
   const [,bloom]=orchard(CROWN,125,150),crown=new T.Mesh(bloom,petals);crown.scale.set(1.75,1.3,1.5);crown.position.set(0,0,-4.6);
-  root.add(bed([-2.4,4.6],[8.4,4.9],MOSS,({path,light,petals})=>{path([[0,1.2],[-.1,3],[-1.2,4.9],[-3.6,6.1],[-6.4,6.6],[-10.4,7.4]],1.5);light(1.5,3,3.6,'#ffc874');light(-1.2,4.6,4.2);petals(-2,5.4,6,3,80,['#ff9ab8','#fff3dc','#ffc3d3']);},site),
+  root.add(bed([-3.7,4.6],[9.8,4.9],MOSS,({path,light,petals})=>{path([[0,1.2],[-.1,3],[-1.2,4.9],[-3.6,6.1],[-6.4,6.6],[-10,7.2],[-13.6,7.4]],1.5);light(1.5,3,3.8,'#ffc090');light(-1.2,4.6,4.2);petals(-2,5.4,6,3,80,['#ff9ab8','#fff3dc','#ffc3d3']);},site),
     flora([['rose','bush',3.4,4.5,.75],['sun','tuft',2.3,5.3,1.2],['rose','tuft',1.1,5.7,1.1],['sky','tuft',.6,6.8,1.1],['sun','bush',-3.7,4.0,.6],['rose','tuft',-5.2,4.6,1.2],['sky','tuft',-6.3,5.0,1.1],['rose','bush',-2.4,8.1,.65],['sun','tuft',-4.6,8.2,1.1],['sky','tuft',-1.0,7.6,1.1],['rose','tuft',-7.4,8.2,1.1],['rose','tuft',4.6,4.9,1.1],['sky','tuft',3.9,6.2,1]]),shadeUnder(9,7,.6,-.9),trunk,front,lantern,glow,paper,crown);
   const spot={x:0,z:2.6},over=()=>[site.at[0],3.2,site.at[1]-.1],window_=()=>[site.at[0]+1.36,2.3,site.at[1]+.6];
   let count=0,step='idle',at=0,away=true,shake=0,light=1,bright=1,push=0,later=0,wait=0,sayAt=0;

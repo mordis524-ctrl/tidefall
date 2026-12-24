@@ -14,17 +14,16 @@ export function make(env,site){
     lathe(['#5a568a','#c2bbd2'],[[.24,0],[.27,.04],[.34,.44],[.36,.46],[.33,.46],[.3,.36]],-1.05,0,.6,1,20);put('disc',['#26a5b8','#26a5b8'],-1.05,.37,.6,.31);tube('#8f86ac',[[-1.4,.46,.6],[-1.3,.72,.67],[-.8,.72,.67],[-.7,.46,.6]],.02,14,6);
     limb(['#5d3444','#b98268'],[0,0,-.25],[0,.62,-.25],.055);limb(['#5d3444','#b98268'],[0,.6,-.25],[-.15,.86,-.25],.04);limb(['#5d3444','#b98268'],[0,.6,-.25],[.15,.86,-.25],.04);
     put('box',['#a65a34','#ffce7a'],1.55,.12,1.35,.6,.24,.4,0,.3);put('box','#7a4250',1.55,.25,1.35,.62,.03,.42,0,.3);put('ball',['#c9304f','#ff7a5c'],2.0,.1,1.5,.12);tube('#2f8a5b',[[2.0,.2,1.5],[2.03,.28,1.52]],.012,3,4);
-    limb(['#7a4250','#d39a62'],[-2.35,0,.72],[-2.3,1.15,.62],.075);limb(['#7a4250','#d39a62'],[2.95,0,2.1],[2.95,.95,2.05],.075);
+    limb(['#7a4250','#d39a62'],[-2.35,0,.72],[-2.3,1.15,.62],.075);limb(['#7a4250','#d39a62'],[3.24,0,2.1],[3.24,.95,2.05],.075);
     for(const [x,z,s] of [[-1.75,1.05,.2],[-1.5,1.2,.13],[2.6,1.0,.17]])put('rock',['#6f6b8c','#c9c0da'],x,.06,z,s*1.2,s*.7,s);
   },{line:.013});camp.scale.setScalar(K);
   // reeds: broad green leaves in clumps, with velvety heads. No ink around them, or they turn black
   const reeds=mold(({limb,put,r})=>{for(const [x,z,n] of [[-4.6,-.35,7],[-3.4,-.75,6],[-1.9,-1.05,5],[1.5,-1.75,5],[2.8,-2.25,7],[4.3,-2.75,7]])for(let i=0;i<n;i++){const a=r()*6.28,q=r()*.42,u=x+Math.sin(a)*q,v=z+Math.cos(a)*q*.5,h=1.0+r()*.75,l=(r()-.5)*.7,c=[['#2f8a5b','#c8ee7a'],['#3a9a5e','#e4f79c'],['#2a7f72','#8fe0a4']][i%3];limb(c,[u,-.05,v],[u+l*.35,h*.62,v],.075,.055);limb(c[1],[u+l*.35,h*.6,v],[u+l,h,v+.05],.055,.012);if(i%3===0){limb('#7fbf62',[u,0,v],[u+.05,h+.12,v],.022,.018);put('ball',['#a8482f','#f0a060'],u+.05,h+.2,v,.075,.2,.075);}}});
   const sign=board(['BACK IN','5 MINUTES'],2.0,1.08,{edge:'#a65a34',wear:true});sign.position.set(-3.35,1.78,.92);sign.rotation.set(-.45,.12,.07);
   // and one for everybody who comes along
-  const no=board(['NO FISHING','(signed, the fish)'],2.9,1.2,{edge:'#2784a3'});no.position.set(4.28,1.42,3.05);no.rotation.set(-.45,-.1,-.04);
-  const ground=bed([.6,2.2],[6.4,4.2],MOSS,({g,brush,petals})=>{                      // a small beach where people sit, moss behind it
-      g.save();g.globalAlpha=.95;for(const [x,z,a,b] of [[0,.5,3.8,1.9],[2.2,.7,2.6,1.7],[-2.2,1.0,2.1,1.4],[.4,2.6,1.3,2.2]])brush.oval(x,z,a,b,'#d9b487',-.2);g.globalAlpha=.6;for(const [x,z,a,b] of [[.4,.8,2.9,1.1],[2.2,.6,1.7,1],[.5,2.4,.8,1.7]])brush.oval(x,z,a,b,'#f4d9a8',-.2);g.restore();
-      for(let i=0;i<34;i++){const x=-3.4+i*37%70/10,z=-.6+i*53%36/10,q=.06+.02*(i%5);brush.oval(x+.03,z+.05,q*1.2,q*.8,'#8a6a78');brush.oval(x,z,q,q*.7,['#c9b6b0','#e8d6c4','#a99ab0'][i%3]);}
+  const no=board(['NO FISHING','(signed, the fish)'],2.9,1.2,{edge:'#2784a3'});no.position.set(4.7,1.42,3.05);no.rotation.set(-.45,-.1,-.04);
+  const ground=bed([.6,2.2],[6.4,4.2],MOSS,({sand,petals})=>{                                  // a small beach where people sit, moss behind it
+      sand(.7,1.0,4.3,1.9);sand(.3,2.9,1.5,2.0);
       petals(.6,3.4,5,2.2,46,['#fff3dc','#ffb3d0']);},site),
     flowers=flora([['sky','bush',-5.4,2.1,.8],['rose','tuft',-4.6,3.4,1.2],['sun','tuft',-3.2,4.5,1.1],['sky','tuft',-5.6,3.2,1.1],['sun','bush',5.9,1.5,.8],['rose','tuft',5.7,3.0,1.2],['sky','tuft',5.2,4.4,1.2],['sun','tuft',3.0,5.0,1.1],['rose','bush',-2.0,5.4,.6],['sky','tuft',-1.2,5.6,1]]);
   const guppy=mold(({put})=>{put('ball',['#ff8a3a','#ffd870'],0,.05,0,.13,.11,.16);for(const k of [-1,1]){put('bead','#fffbe8',k*.07,.1,.1,.05);put('bead','#22143a',k*.075,.11,.135,.026);}put('ball','#e0642a',0,.02,.16,.05,.02,.03);},{line:.01});guppy.position.set(-1.05*K,.4*K,.6*K);guppy.scale.setScalar(K);

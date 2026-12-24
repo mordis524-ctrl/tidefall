@@ -8,8 +8,8 @@ const GUESTS=12,S=1.65;                                            // everything
 export function make(env,site){
   const all_=new T.Group(),root=new T.Group(),[ax,az]=site.at;all_.position.set(ax,0,az);root.scale.setScalar(S);
   // along the north side of the road from the east, then up to the arch
-  const way=k=>[5.6*(1-k),k>0?-1.3*k*k:0],head=k=>{const [a,b]=way(k-.01),[c,d]=way(k+.01);return Math.atan2(c-a,d-b);};
-  all_.add(bed([.6,-.3],[7,4.1],MOSS,({light,petals,path})=>{path([[9,.2],[5,-.1],[2,-.9],[0,-2]],1.3);light(0,-.6,5,'#ffd9a0');petals(0,-.2,3.4,2.4,150,['#ff9ab8','#fff3dc','#ffc3d3']);petals(5,0,3.4,.7,50,['#ff9ab8','#fff3dc']);}),
+  const way=k=>[5.6*(1-k),k>0?-1.1*k*k:0],head=k=>{const [a,b]=way(k-.01),[c,d]=way(k+.01);return Math.atan2(c-a,d-b);};
+  all_.add(root,bed([.6,-.3],[7,4.1],MOSS,({light,petals,path})=>{path([[9,.2],[5,-.1],[2,-.9],[0,-2]],1.3);light(0,-.6,5,'#ffd9a0');petals(0,-.2,3.4,2.4,150,['#ff9ab8','#fff3dc','#ffc3d3']);petals(5,0,3.4,.7,50,['#ff9ab8','#fff3dc']);}),
     flora([...ringOf(.4,-.6,6.3,3.6,1.75,5.3,24,['rose','sun','rose'],.45),['rose','bush',-2.6,-3.1,.8],['rose','bush',2.6,-3.3,.85],['sun','tuft',-5.6,1.3,1.2],['rose','tuft',-4.9,2.1,1.1]]));
   const [ex,ez]=way(1);
   const stage=mold(({put,limb,tube,lathe,r})=>{
