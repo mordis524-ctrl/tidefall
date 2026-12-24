@@ -13,16 +13,19 @@ import {deepPaint,bake,hero} from './deepPaint.js';
 import {spotView} from './spotView.js';
 import {createLake} from './lake.js';
 
-const [X0,Z0,X1,Z1]=C.CAVE_BOX,DEEP=C.DEEP,PIT={x:43.4,z:236.8,rx:6.7,rz:9.6,y:-22};
+const [X0,Z0,X1,Z1]=C.CAVE_BOX,DEEP=C.DEEP,PIT={x:43.4,z:236.8,rx:6.7,rz:9.6,y:-20};
 const inBrook=(x,z)=>((x-64.7)/8.7)**2+((z-226.4)/3.7)**2<1,pit=(x,z)=>((x-PIT.x)/PIT.rx)**2+((z-PIT.z)/PIT.rz)**2;
-const open=(x,z)=>{const [d,h]=C.caveFloor(x,z,false);return C.inLake(x,z)&&d>-.2?[-.5,DEEP-1.1]:[d,h];};
+const shoreIn=(x,z)=>(1-Math.hypot((x-C.LAKE.at[0])/C.LAKE.rx,(z-C.LAKE.at[1])/C.LAKE.rz))*C.LAKE.rz;   // meters into the lake, about
+const open=(x,z)=>{const [d,h]=C.caveFloor(x,z,false),out=-shoreIn(x,z);if(out>=0&&out<d)return [out,DEEP-.3];return C.inLake(x,z)&&d>-.2?[-.5,DEEP-.25-1.6*Math.min(1,shoreIn(x,z)/2.6)]:[d,h];};
 // The rock around the way. North of it the wall is high; south of it, where the camera looks over, it stays low.
 function rockAt(x,z){
   if(pit(x,z)<1)return PIT.y;
   if(inBrook(x,z)&&C.caveFloor(x,z)[0]>-3)return -8.75+.3*drift(x,z,2,4);
   const [d,h]=open(x,z);if(d<0)return h+(d>-.5?0:(drift(x,z,2.2,6)-.5)*.12);
+  if(z<189)return h+Math.min(2.2+1.6*drift(x,z,2.4,8),d*2.2);   // behind the lake the rock stays low, the great wall stands there (lake.js)
   const gx=open(x+.8,z)[0]-open(x-.8,z)[0],gz=open(x,z+.8)[0]-open(x,z-.8)[0],k=.5-.5*gz/(Math.hypot(gx,gz)||1),most=1.9+k*k*6.4,rise=.75+k*4.2;   // k = 1: the floor lies south of here
-  return h+Math.min(most+(drift(x,z,3,8)-.5)*1.8*k,d*rise+(drift(x,z,1.7,9)-.5)*Math.min(1,d)*1.2);
+  const cap=z<217&&z>200&&Math.abs(x-78)<15?DEEP+Math.max(.5,(z-205.5)*.55):99;   // nothing stands between the lake's own camera and the lake
+  return Math.min(Math.max(cap,h),h+Math.min(most+(drift(x,z,3,8)-.5)*1.8*k,d*rise+(drift(x,z,1.7,9)-.5)*Math.min(1,d)*1.2));
 }
 const LIGHTS=[
   [45,2.4,281,'#9deeff',13,2.3],[51,.8,262,'#ff8fd0',5.5,1.3],[63,-.6,268,'#ffb45e',5.5,1.3],[73,-2,259,'#7dffd0',6,1.1],
@@ -33,7 +36,7 @@ const dim=(x,y,z,c)=>{const deep=T.MathUtils.smoothstep(-y,8,14);c.setRGB(.10+.0
 const ROCK=['#7d7bbd','#8f86c9','#6a78b0','#a390c4','#6272a8','#9aa0d6'].map(x=>new T.Color(x)),NIGHT=new T.Color('#06050f'),MOSS=new T.Color('#4fae9a');
 function tint(c,x,y,z,ny,n){
   const [,h]=open(x,z),b=y*.9+drift(x,z,5,8)*3;c.copy(ROCK[((Math.floor(b)%6)+6)%6]).multiplyScalar(.75+.45*n);if(ny>.36&&y<h+3)c.lerp(MOSS,.4);
-  c.lerp(NIGHT,T.MathUtils.smoothstep(y-Math.max(h,-99),2.6,7.5));if(pit(x,z)<1.25)c.multiplyScalar(.9);
+  c.lerp(NIGHT,z<190?0:T.MathUtils.smoothstep(y-h,2.6,7.5));if(pit(x,z)<1.25)c.multiplyScalar(.9);
 }
 function floorPicture(){
   const S=12,cv=document.createElement('canvas');cv.width=(X1-X0)*S;cv.height=(Z1-Z0)*S;const g=cv.getContext('2d');g.setTransform(S,0,0,S,-X0*S,-Z0*S);
@@ -56,9 +59,9 @@ export function createCave(kit,hills,fall){
   // ---- rock and floor ----
   {
     const grid={x0:X0,z0:Z0,nx:X1-X0+1,nz:Z1-Z0+1,raw:null};grid.raw=new Float32Array(grid.nx*grid.nz);for(let j=0,k=0;j<grid.nz;j++)for(let i=0;i<grid.nx;i++,k++)grid.raw[k]=rockAt(X0+i,Z0+j);
-    const {flat,rock}=cutGround(grid,{keep:(x,z)=>pit(x,z)<1.6||(open(x,z)[0]<5.5&&!(C.inLake(x,z,-2.4)))||inBrook(x,z),box:C.CAVE_BOX,tint,fine:3});
+    const {flat,rock}=cutGround(grid,{keep:(x,z)=>pit(x,z)<1.6||(open(x,z)[0]<5.5&&!(C.inLake(x,z,z<188?-.4:-2.4)))||inBrook(x,z),box:C.CAVE_BOX,tint,fine:3});
     // light stays in the way: a few steps into the rock it is night
-    const near=(x,yy,z)=>pit(x,z)<1.3||inBrook(x,z)?1:1-T.MathUtils.smoothstep(open(x,z)[0],.7,3.1),side=(x,yy,z)=>pit(x,z)<1.3?1:1-.95*T.MathUtils.smoothstep(open(x,z)[0],1.3,4.2);
+    const near=(x,yy,z)=>pit(x,z)<1.3||inBrook(x,z)?1:C.inLake(x,z)&&open(x,z)[0]===-.5?1-T.MathUtils.smoothstep(shoreIn(x,z),.1,1.9):1-T.MathUtils.smoothstep(open(x,z)[0],.7,3.1),side=(x,yy,z)=>pit(x,z)<1.3||z<190?1:1-.95*T.MathUtils.smoothstep(open(x,z)[0],1.3,4.2);
     add(flat,deepPaint({map:floorPicture()}),near);add(rock[0],plain,side);
   }
   // darkness all around, so nothing of the world outside shows
@@ -66,7 +69,7 @@ export function createCave(kit,hills,fall){
   // ---- roots that came through, with small lights on them; they show the way ----
   add(carve((o,line,lamp,r)=>{
     const root1=(x,z,h,a,l,c)=>{let q=[x,h,z],s=0;const n=9;for(let i=1;i<=n;i++){s=a+.5*Math.sin(i*.8+x*3);const u=i/n,w=.3*(1-u)**1.2+.05,e=[q[0]+Math.cos(s)*l/n,q[1]+.12*Math.sin(i*1.1+z)-.09*i*.6,q[2]+Math.sin(s)*l/n*.8];line(i%3?'#5d4a86':'#77609c',q,e,w);o('puff','#5d4a86',...e,w*1.05);if(i>3&&i%2){o('bud','+'+c,e[0]+.05,e[1]-w-.22,e[2]+.1,.07+.03*r());line('#77609c',[e[0],e[1]-w*.6,e[2]],[e[0]+.05,e[1]-w-.18,e[2]+.1],.018);}q=e;}};
-    for(const [x,yy,z,c] of LIGHTS.slice(1,16)){if(yy<-8.5&&z>228)continue;root1(x-1,z-1.2,yy+.9,.3,2.7,c);root1(x+.4,z-1.3,yy+1.2,2.5,1.9,c);}
+    for(const [x,yy,z,c] of LIGHTS.slice(1,16))for(const [u,v,a,l] of [[-1,-1.6,.25,2.4],[.6,-1.7,2.8,1.9]]){const d=open(x+u,z+v)[0],e=open(x+u+Math.cos(a)*l,z+v+Math.sin(a)*l)[0];if(yy>-9&&d>.45&&d<3&&e>.2)root1(x+u,z+v,yy+1.3,a,l,c);}
     // pebbles and caps along the walls
     for(let i=0;i<260;i++){const x=X0+4+r()*78,z=200+r()*78,[d,h]=C.caveFloor(x,z,false);if(d<-.25||d>.7||inBrook(x,z)||pit(x,z)<1.1||C.inLake(x,z,1))continue;const s=.16+r()*.3;if(i%6===0&&d>.1){o('rod','#d7cfee',x,h+.25,z,.05,.5,.05);o('cap',i%12?'+#ff8fd0':'+#7dffd0',x,h+.55,z,.2,.2,.2);}else o('puff',i%2?'#7f7cc0':'#6a78b0',x,h+s*.3,z,s,s*.7,s*.85,r(),r()*6);}
   },515));
@@ -74,14 +77,15 @@ export function createCave(kit,hills,fall){
   add(carve((o,line)=>{
     const h=-6.7;for(const [x,z,a] of [[51.4,232.7,.1],[51,234.4,-.2],[51.2,238.2,.35]]){line('#94587a',[x,h-.2,z],[x-a*2,h+.95,z],.09);}line('#a9704f',[51.2,h+.8,232.7],[51.4,h+.75,234.4],.05);line('#a9704f',[50.5,h+.8,238.2],[49.6,h-.5,237.4],.05);
     // a small stone island in lit water, and on it one of the chairs of Applebell's long table, with the candle still burning
-    const bx=43.6,bz=233.4,b=PIT.y+.4,s=2.1;for(let i=0;i<9;i++){const a=i*.7;o('puff',i%2?'#8f86c9':'#6a78b0',bx+Math.cos(a)*1.9,b-.1,bz+Math.sin(a)*1.5,1.1,.6,1,.2,i);}
-    o('box','#c9794f',bx,b+1.05*s*.5+.3,bz,.95*s*.5,.12*s*.5,.95*s*.5);for(const [u,v] of [[-1,-1],[1,-1],[-1,1],[1,1]])line('#a85c3c',[bx+u*.4,b+.2,bz+v*.4],[bx+u*.4,b+(v<0?2.9:1.4),bz+v*.4],.08);
-    for(const k of [1.9,2.3,2.75])o('box','#d98d5c',bx,b+k,bz-.42,.9,.16,.08);o('gem','#ff7f8f',bx,b+3.05,bz-.42,.2,.24,.08);
-    o('rod','#fff3d6',bx,b+1.72,bz,.12,.42,.12);o('puff','+#ffb84a',bx,b+2.1,bz,.1,.2,.1);
+    const bx=43.6,bz=233.4,b=PIT.y+.4;for(let i=0;i<9;i++){const a=i*.7;o('puff',i%2?'#8f86c9':'#6a78b0',bx+Math.cos(a)*1.9,b-.1,bz+Math.sin(a)*1.5,1.1,.6,1,.2,i);}
+    const k=1.7,seat=b+.35+1.15*k,box=(c,x,y,z,w,h1,d)=>o('box',c,bx+x*k,b+.35+y*k,bz+z*k,w*k,h1*k,d*k);
+    box('#d98d5c',0,1.15,0,1.1,.13,1);box('#ff7f8f',0,1.26,0,.94,.12,.84);for(const u of [-1,1]){box('#a85c3c',u*.46,.55,.4,.12,1.15,.12);box('#a85c3c',u*.46,1.25,-.42,.12,2.6,.12);o('bud','#e8a13c',bx+u*.46*k,b+.35+2.62*k,bz-.42*k,.16);}
+    for(const y of [1.65,2,2.35])box('#d98d5c',0,y,-.42,.86,.17,.08);
+    o('rod','#fff3d6',bx,seat+.6,bz,.17,.7,.17);o('disc','#e8a13c',bx,seat+.27,bz,.36);o('puff','+#ffb84a',bx,seat+1.2,bz,.13,.27,.13);
   }));
   const pool=new T.Mesh(new T.CircleGeometry(1,40).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:'#2f9fd0',transparent:true,opacity:.75,depthWrite:false}));pool.scale.set(PIT.rx*1.05,1,PIT.rz*1.05);pool.position.set(PIT.x,PIT.y+.35,PIT.z);root.add(pool);
   const halo=(x,h,z,s,c,a)=>{const m=new T.Sprite(new T.SpriteMaterial({map:glowTex,color:c,transparent:true,opacity:a,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false}));m.position.set(x,h,z);m.scale.setScalar(s);root.add(m);return m;};
-  const candle=halo(43.6,PIT.y+2.6,233.6,5.5,'#ffb45e',.8);halo(43.6,PIT.y+1,235,17,'#3fb4ff',.35);
+  const candle=halo(43.6,PIT.y+4.6,233.7,3.6,'#ffb45e',.7);halo(43.6,PIT.y+1,235,17,'#3fb4ff',.35);
   // ---- the stones that ring ----
   const brook=new T.Mesh(new T.CircleGeometry(1,40).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:'#2b8fc4',transparent:true,opacity:.8,depthWrite:false}));brook.scale.set(8.6,1,3.6);brook.position.set(64.7,-8.05,226.4);root.add(brook);
   add(carve((o,line)=>{C.STONES.forEach(([x,z],i)=>{const h=floorY[i];o('rod','#6a6aa8',x,h-.55,z,.95,1,.85);o('rod','#a9a4dc',x,h-.06,z,1.08,.14,.96);o('hoop','#7dffd0',x,h+.02,z,.72,.64,.4,Math.PI/2);});}));
@@ -127,13 +131,13 @@ export function createCave(kit,hills,fall){
     if(u>=1){ride=null;C.play.sliding=false;p1.x=C.SLIDE.at(-1)[0];p1.z=C.SLIDE.at(-1)[1];placeSfx('splash');kit.puff(p1.x,p1.z);}
   }
   // ---- looking ----
-  const view=spotView(hills),GAPVIEW={eye:[50.6,1.5,243.6],to:[43.4,-21,232.6],fog:.006,sway:.25};
+  const view=spotView(hills),GAPVIEW={eye:[49.4,-3.6,242.4],to:[43.8,-19,233.2],fog:.006,sway:.25};
   let blend=0,still=0,px=0,pz=0,drip=1,step=-1,order=0,clock=0,what=null,saw=false;
   function look(dt,x,z){
     const moving=Math.hypot(x-px,z-pz)>.012;px=x;pz=z;
     const atGap=Math.hypot(x-C.GAP.at[0],z-C.GAP.at[1])<2.3,shore=z<212,first=!saw&&shore&&!ride&&Math.hypot(x-C.LOOK.at[0],z-C.LOOK.at[1])<C.LOOK.r;
     if(first&&!moving||first&&z<206.5){saw=true;game.moving=game.held=false;st.target=null;still=.5;placeSfx('lake');kit.found(C.LAKE_SITE);}
-    const at=atGap?GAPVIEW:shore&&Math.hypot(x-76,z-201)<7?lake.VIEW:null,busy=moving||!at||ride||st.jump||st.dodge||st.dead||enemies.some(e=>!e.dead&&!e.calm);
+    const at=atGap?GAPVIEW:shore&&Math.hypot(x-76,z-201)<7?lake.VIEW:null,busy=moving||!at||ride||st.jump||st.dodge||st.dead||enemies.some(e=>!e.dead&&!e.calm&&Math.hypot(e.g.position.x-x,e.g.position.z-z)<18);
     still=busy?0:still+dt;const on=still>.45;if(on&&blend<.02)what=at;
     blend=T.MathUtils.clamp(blend+(on&&what===at?dt/(what===GAPVIEW?1.7:3.4):-dt/.7),0,1);
     document.body.classList.toggle('lookingOut',on&&blend>.15&&what===lake.VIEW);
@@ -149,6 +153,7 @@ export function createCave(kit,hills,fall){
     shade+=((z<212?.45:1)-shade)*Math.min(1,dt*2);hero.at.value.copy(player.position);hero.light.value=shade*(.96+.04*Math.sin(t*3.1));
     if(Math.hypot(x-C.CAVE_BACK[0],z-C.CAVE_BACK[1])<1.75)return leave(false);
     if(Math.hypot(x-C.CAVE_OUT[0],z-C.CAVE_OUT[1])<1.7)return leave(true);
+    kit.trip.state.hint=z<212?'Stand still and look':group&&group.some(e=>!e.dead&&!e.calm)?'They live here':'Something glows further in';
     fight(x,z);sliding(dt);look(dt,x,z);lake.update(t,dt,z<222);
     candle.material.opacity=.7+.12*Math.sin(t*9)+.08*Math.sin(t*23);day.material.opacity=.7+.08*Math.sin(t*2);brook.position.y=-8.05+.03*Math.sin(t*1.4);
     drip-=dt;if(drip<0){drip=1.4+Math.random()*3;if(z>212)placeSfx('drip');}

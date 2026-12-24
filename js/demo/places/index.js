@@ -7,7 +7,9 @@ export {HIGH_SPOT} from '../../data/demo/high.js';
 export {COOK_SPOT} from '../../data/demo/cave.js';
 
 export function createPlaces(kit){
+  const t0=performance.now();
   const hills=createHills(kit),high=createHigh(kit,hills),fall=createFall(kit,()=>cave.enter()),cave=createCave(kit,hills,fall),parts=[high,fall,cave];
+  performance.measure('demo places',{start:t0});
   return {
     update(t,dt){hills.update(dt);for(const p of parts)p.update(t,dt);},
     reset(){for(const p of parts)p.reset?.();},

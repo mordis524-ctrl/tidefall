@@ -21,17 +21,17 @@ export const WAY=[                                     // x, z, height, half wid
   [69.5,246,-5,3],[63,240.5,-5.8,1.6],[56.5,238,-6.4,1.9],[53,233.5,-6.8,1.8],[56,228,-7.2,1.5],[62.5,226,-7.4,1.6],[70,226.5,-7.6,1.7],[76.5,224,-7.9,1.6]];
 export const ROOMS=[{at:[70,247.5],r:6.2,h:-4.8,id:'fight'},{at:[54.6,235.6],r:3.6,h:-6.7,id:'gap'}];
 export const STONES=[[58.4,227.1],[60.6,226],[62.8,226.7],[65,225.7],[67.1,226.8],[69.2,226],[71.4,226.6]];   // stepping stones, each with its own note
-export const BROOK2={from:56.8,to:72.7};               // between these x the way is water with stones in it
+export const BROOK2={from:57.3,to:72.7};               // between these x the way is water with stones in it
 export const SLIDE=[[77.5,223,-8],[82,217.5,-9.4],[82.5,211.5,-11.4],[78,207,-13.2],[74.5,204.5,DEEP]];
 export const LAKE={at:[76,184],rx:33,rz:18.5};         // the water. The shore lies along its south side
 export const SHORE=[[50,201.5],[58,204.8],[67,206.2],[76,206.6],[86,206],[96,203.6],[104,199]];
 export const SHORE_HALF=3.4;
-export const JETTY=[[76,204],[76,196.4]];              // a root you can walk out on
-export const LOOK={at:[76,198],r:9};                   // where the big picture opens the first time
+export const JETTY=[[62,204],[63.4,196.2]];              // a root you can walk out on
+export const LOOK={at:[74.5,201],r:8};                   // where the big picture opens the first time
 export const COOK_SPOT={at:[95.4,205.6],face:-.55};    // the Cook hides here, beside a small fire
 export const CAVE_START=[45,275.6],CAVE_BACK=[45,279.2],CAVE_OUT=[105,197.8];   // where you arrive, the way back, the quick way out
 export const GAP={at:[52,235.4],down:[41.5,229]};      // stand here and look down there
-export const FIGHT={at:[70,247.5],wake:9.5,reach:8.2,foes:['skeleton','crab','crab','skeleton','archer'],tier:2};
+export const FIGHT={at:[70,247.5],wake:9.5,reach:8.2,foes:['skeleton','crab','skeleton','archer'],tier:2};
 export const FALL_SITE={id:'fall',name:'Behind the Falling Water',at:FALL.mouth,line:'Every waterfall should have a cave behind it. This one does.',gift:{gold:[30,45],potions:1}};
 export const LAKE_SITE={id:'lake',name:'The Tree in the Lake',at:FALL.mouth,line:'Up there it hangs. Down there it stands. The lake has the better version.',gift:{gold:[70,100],stones:2}};
 
@@ -55,7 +55,7 @@ export const play={sliding:false};                     // set by js/demo/places/
 // may somebody stand there? undefined = the Vale decides
 export function caveStand(x,z){
   if(near(CAVE_BOX,x,z)){
-    if(x>BROOK2.from&&x<BROOK2.to&&z>222&&z<231)return STONES.some(([a,b])=>Math.hypot(a-x,b-z)<1.5);
+    if(x>BROOK2.from&&x<BROOK2.to&&z>222&&z<231)return STONES.some(([a,b])=>Math.hypot(a-x,b-z)<1.6);
     if(onSlide(x,z))return play.sliding;                 // one way only
     return caveFloor(x,z)[0]<-.35;
   }
