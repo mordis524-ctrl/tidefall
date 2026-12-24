@@ -80,8 +80,7 @@ Scores are from a scorer who had not seen the builder's score, from still pictur
 - **Road and open meadow, 6.5:** nothing to look at, the hero is small in all the green. Needs a focal point, not more flowers.
 - **The Bosun's yard, 7:** a big empty floor.
 - **How swords are held in talks:** the sword sticks out sideways and seems to float beside the hero, it can point into the other person.
-- **Outlines in Applebell:** a dark ghost line around benches, bushes and people up close.
-- **The old tree on Lookout Hill:** its flowers are stretched and jagged at the edge of the picture. The stones of the round floor are still a little soft.
+- **The old tree on Lookout Hill:** its flowers are stretched and jagged at the edge of the picture.
 - **The portal at the landing:** a faint straight seam across the swirl.
 - The signpost at the first camp can hide an enemy.
 

@@ -12,6 +12,7 @@ The owner's go: Dec 24, 7:50 am: five fixes for the demo, the ones that score be
 | Bigger burst with shards where a blow lands | `bigHits` | js/fx/contactBurst.js, sizes in js/data/hitFeel.js |
 | The first camp (tablecloth tent, stew over the fire, candlesticks) and both campfires | (demo) | js/demo/campfire.js, js/demo/scenery.js |
 
+- In talks `composer.closeUp` is on (js/demo/index.js): no dark ghost edges around benches and people.
 - Breeze petals fade out right in front of the camera (js/bellwake/breeze.js), in the normal game too.
 - To see the old look: `&old=fineGround,softShade,closeTalks,spreadOut,bigHits,newWarrior`.
 
