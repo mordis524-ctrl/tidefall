@@ -7,6 +7,7 @@
 // on his body, or in things the scene adds.
 import { hush } from '../audio.js';
 import { swapDice } from '../core.js';
+import { held } from '../fx/enemyGlow.js';
 import { ACTS, endOf, paceAt } from '../data/bossEntrances.js';
 
 const RATE = 120, STEP = 1 / RATE, JUMP = RATE / 10, BUDGET = 24;   // JUMP = steps in 0.1 s, BUDGET = ms per picture for running up to a moment
@@ -42,8 +43,8 @@ export function openViewer(G, bossName) {
   let seed = 1; const roll = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 
   function remember(e) {
-    const body = keepBody(e.g, e.mdl?.mixer), foe = keepFoe(e), me = keepBody(player, hero.mixer), lamps = door?.keep?.(), prints = door?.tracks?.keep?.(), shake = G.shake, air = keepMotes();
-    return () => { clearFx(); brains.emberTyrant?.floor?.clear(); foe(); body(); me(); lamps?.(); prints?.(); air(); G.shake = shake; G.t = t0; };
+    const body = keepBody(e.g, e.mdl?.mixer), foe = keepFoe(e), me = keepBody(player, hero.mixer), lamps = door?.keep?.(), prints = door?.tracks?.keep?.(), shake = G.shake, air = keepMotes(), tiles = brains.emberTyrant?.floor?.keep();
+    return () => { clearFx(); tiles?.(); foe(); body(); me(); lamps?.(); prints?.(); air(); G.shake = shake; G.t = t0; };
   }
   function rewind() { hush(true); n = 0; scenes.again(putBack); }
 
@@ -60,7 +61,7 @@ export function openViewer(G, bossName) {
     aside(f) { const was = seed; f(); seed = was; },   // sounds throw dice too, and not when it is silent
     after() {   // it is over: the clock goes back to the game
       if (G.film !== film) return;
-      G.film = null; film.wait = false; hush(false); name.keep = name.quiet = false; lens.show = false; Math.random = random; swapDice(dice); G.t = Math.max(G.t, newest); ui.shut();
+      G.film = null; film.wait = false; held.at = null; hush(false); name.keep = name.quiet = false; lens.show = false; Math.random = random; swapDice(dice); G.t = Math.max(G.t, newest); ui.shut();
     },
     // once per picture. 'step' = the game runs one whole step and draws it, 'draw' = the same moment is drawn again, null = nothing changes
     turn() {
@@ -80,7 +81,7 @@ export function openViewer(G, bossName) {
       if (playing && n >= last) stop(); ui.show(n, last, playing);
     },
   };
-  function clock() { n++; G.t = t0 + (n - 1) * STEP; newest = Math.max(newest, G.t + STEP); film.roll(); }   // the step itself adds the rest
+  function clock() { n++; G.t = t0 + (n - 1) * STEP; held.at = G.t; newest = Math.max(newest, G.t + STEP); film.roll(); }   // the step itself adds the rest
   scenes.film = film;
 
   // ---------- the buttons ----------
