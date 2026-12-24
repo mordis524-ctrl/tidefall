@@ -15,11 +15,11 @@ Lighter enemy bodies, only the nearest lamps real, one horde test room (about 40
 | Ice Caverns | 883,000 -> 686,000 | 30 -> 9 | 25% less |
 | Ember Depths | 883,000 -> 614,000 | 2 | 16% less |
 
-Checked: with all switches off the Keep and the Ice Caverns look the same as `main` (0.07% of the picture differs, moving things). hitches.mjs with both on: programs 0 (foes of Keep and Ice, Captain, Bellwake). Co-op rules: all good, before the last merge of main. Lamps never jump: at most 7% of their strength per picture. On average one or two faint lamps far from the hero are left out.
+Checked: with all switches off the Keep and the Ice Caverns look the same as `main` (0.07% of the picture differs, moving things). hitches.mjs with both on: programs 0 (foes of Keep and Ice, Captain, Bellwake). Co-op rules: all good. Lamps never jump: at most 7% of their strength per picture. On average one or two faint lamps far from the hero are left out.
 
 ## The horde room: `?play&zone=drownedKeep&horde` (also iceCaverns, emberDepths)
 Mixes and numbers js/data/hordes.js, rules js/game/hordeTest.js, in the boss arena without a boss. Three surges; the next one comes when few are left. A horde enemy has 85% health and, except elites, 65% damage. XP is shared out: 40 enemies give what 12 give. Gold, a Tidestone and potions at the end.
-Bots: `node tools/bots/duel.mjs --horde drownedKeep --lvls 10,40 --classes warrior,mage`. Careful players won 14 of 14 at the right level, clumsy ones 9 of 14, 20 to 47 seconds. At most 15 to 22 enemies at once.
+Bots: `node tools/bots/duel.mjs --horde drownedKeep --lvls 10,40 --classes warrior,mage`. Careful players won 16 of 16 at the right level (Keep 10, Ice 11, Ember 17), clumsy ones 9 of 16, in 20 to 47 seconds. The most enemies at once: 11 to 22. Measured just before the last small change to when surges 2 and 3 start.
 
 ## His decisions about hordes (Dec 24, 0:00 to 0:25 am)
 - About 40 enemies felt like a good amount. He wants a mix of near, far and hard-to-kill, like Diablo but more Path of Exile, and no Dynasty Warriors yet: that power is earned.
