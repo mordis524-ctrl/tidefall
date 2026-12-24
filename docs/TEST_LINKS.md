@@ -25,7 +25,7 @@ Every link was opened on Dec 24, 10 am: no page errors.
 | 12 | The Unfinished, final boss of the Ember Depths | https://mordis524-ctrl.github.io/tidefall/?bossTest=unfinished&cls=warrior&lvl=16 | The whole fight. Does he stand out from the floor? (7.1 blind) | |
 | 13 | The Tollkeeper, final boss of the Keep | https://mordis524-ctrl.github.io/tidefall/?bossTest=tollkeeper&cls=warrior&lvl=3 | The whole fight. Too easy? The bots need about 2 tries, the goal is 3 to 6 | |
 | 14 | Brasscap's and Mistralune's big blows (live) | Brasscap: https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake&valeSpot=brass&lvl=20 Mistralune: https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake&valeSpot=mist&lvl=20 | Do the spikes, slabs and stars look like they really come out of the ground and the sky? | |
-| 15 | Houses in towns | https://mordis524-ctrl.github.io/tidefall/?play&zone=startIsland&island=all | Walk behind a house. **Today** big things like roofs open or fade in front of the hero, in towns too. The Redmoon chat passed on that he wants them whole in towns. Right? Then `openInTowns: false` in js/data/heroMark.js | |
+| 15 | Houses in towns | https://mordis524-ctrl.github.io/tidefall/?play&zone=startIsland&island=all | Once the rule is built: walk behind a house. Does it feel right, or do you lose your hero? | Rule (the owner, Dec 24, 10:09 am): **going into a building, its roof may go away, like in Diablo.** Walking behind a house in a town, the house stays whole. "I just don't want it to feel bad." Not built yet |
 
 ## Everything else
 

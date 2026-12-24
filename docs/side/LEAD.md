@@ -27,4 +27,4 @@ Then: the Warrior's body turns while he spins (same look), one test of everythin
 ## Questions he hasn't answered
 1. Turn on the hero marker (`heroMark`)? The lead says yes.
 2. Abilities by level (`abilityUnlocks`): on for everybody after he tried it?
-3. Did the Redmoon chat get him right: leave Redmoon's short stories (`land/play2`) alone until the script is rewritten, and should big things stay whole in towns? Today they open or fade there too (`openInTowns: true` in js/data/heroMark.js).
+3. Did the Redmoon chat get him right: leave Redmoon's short stories (`land/play2`) alone until the script is rewritten, (The see-through question is answered, Dec 24: in towns a house stays whole when he walks behind it, and its roof goes away when he goes inside. The job is on the board in docs/ONE_WORLD.md.)
