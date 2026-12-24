@@ -44,6 +44,8 @@ Goal: all done by the end of Thursday, Dec 24. This list wins over everything ol
 | 7 | Lighthouse Crab: bots, co-op, handover, blind score | job19-crab | waiting |
 | 8 | Redmoon's short stories, after the other chat's merge | land/play2 | **on hold:** the other chat says the whole script is being rewritten. Asked the owner, 10:06 pm. Don't touch js/data/quests/redmoon until he answers |
 
+**Side chats: C and G are finished and merged. A, B, D, E, F are working.** Another chat of his builds a sixth boss, the Winged One (branch test/meshy-boss), leave it alone.
+
 **Side chats (10:25 pm):** the owner may open extra chats, one job each, briefs in docs/side/. Branches: A n6-toll, B job19-crab, C n9-bars, D n10-speed, E n11-unlock, F n12-giants, G n13-viewer. **Lead: before you start one of these jobs, look whether its branch has fresh pushes. If it has, it is taken.** They push only their own branch, the lead reviews and merges.
 
 **Decided by the owner tonight:**
@@ -57,7 +59,7 @@ Goal: all done by the end of Thursday, Dec 24. This list wins over everything ol
 - **Done, live (11:15 pm):** health bars of their own for the Captain (ship in a bottle), the Frost Troll (his hammer) and the Forge Tyrant (furnace doors). Side chat C, reviewed by the lead: 9, 8.5, 9.
 - **Every boss, mini-bosses too, gets a health bar of his own** (owner, 10:22 pm). Replaces "mini-bosses have the normal bar" further down. He calls Vesperlock one of the coolest bosses in the game (looks, scene, feel): that is the level for the others.
 - **Hiccups:** Vesperlock's closing doors built two shader programs anew on every use. Fixed for the whole game (`ShaderMaterial.dispose` in js/graphics/warmUp.js keeps the first of each). The first use of an effect can still cost a moment: job D of the side chats. **F8 or `&fps` shows an FPS meter** with the last hiccups and their likely cause (js/graphics/fpsMeter.js).
-- **Later, he said not now:** a viewer for boss entrances with play, stop and a slider to go back and forth, so he can stop at a moment, take a picture and say what looks off. How: every scene runs on one clock (`cur.t` in js/boss/entrance.js). Forward is easy; going back = start the act again without sound and run it quickly to that moment. Show the moment as a number, so he can name it.
+- **Done, live on the test links (11:25 pm):** the entrance viewer (side chat G): play, stop, slide, slow motion, save the picture.
 - Don't touch the Warrior's new spin. Normal enemies keep the quick poof. Anything he didn't mention stays as it was.
 
 ## Start of a new chat (Dec 23, 10:50 am)
