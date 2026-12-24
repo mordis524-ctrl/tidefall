@@ -3,7 +3,7 @@
 //   the hero comes to the door (js/runs/runDirector.js) -> openDoor -> black: the room, the boss is made -> his act -> the fight
 //   the boss falls (js/game/combat.js) -> his death scene -> then the kill counts and the chest appears
 import { NEW } from '../data/newLooks.js';
-import { ACTS, DOOR, HIS_DOOR, RETRY, SCENE } from '../data/bossEntrances.js';
+import { ACTS, DOOR, HIS_DOOR, RETRY, SCENE, lasts } from '../data/bossEntrances.js';
 import { VESPER_PLACE } from '../data/vesperlock.js';
 import { createBossDoor } from '../boss/door.js';
 import { createScenes } from '../boss/entrance.js';
@@ -47,7 +47,7 @@ function sceneOver() {
   if (G.hero) { G.hero.metBosses = { ...G.hero.metBosses, [e.type]: (G.hero.metBosses?.[e.type] || 0) + 1 }; G.saveSoon = true; }
   $('bossBar').style.display = 'block'; for (const c of e.g.children) if (c.isSprite) c.visible = false;
   if (coop.guest) { coop.tell('scene', 'done'); if (!e.entering) release(e); return; }
-  over = coop.friend && !friendDone ? SCENE.wait + Math.max(0, (ACTS[e.type]?.seconds || 0) - 4.6) : 0; if (over <= 0) release(e);
+  over = coop.friend && !friendDone ? SCENE.wait + Math.max(0, lasts(e.type) - 4.6) : 0; if (over <= 0) release(e);
 }
 
 export const bossScene = {
@@ -85,6 +85,8 @@ export const bossScene = {
   // CO-OP, the friend's browser: "he is dead" came while his last scene still plays here. true = it waits for the end.
   hold(e, f) { if (!e?.dying || e.buried || !scenes?.active) return false; queued = f; return true; },
   hear(what) { if (what === 'done') { friendDone = true; if (free && G.boss?.entering) release(G.boss); } else if (what === 'free' && G.boss) { G.boss.entering = false; G.boss.roar = 0; } },
+  // the boss test: the hero waits just inside the door, behind the camera of the entrance and with his face to the boss. false = no scenes here
+  stand() { if (!scenes || HIS) return false; standAt(ARENA_IN[0], ARENA_IN[1], heroYaw()); return true; },
   // the boss test panel: play one of them again
   show(what) {
     const type = who(), again = () => { if (!(HIS && what === 'door')) resetBoss(); for (const e of enemies) { clearAim(e); scene.remove(e.g); } enemies.length = 0; if (HIS) { if (what !== 'door') standAt(...atDoor(DOOR.stand), heroYaw()); return this.wake(); } const c = [ARENA_IN[0], ARENA_IN[1]]; standAt(...c, heroYaw()); late = null; spawnBoss(); };
@@ -98,7 +100,7 @@ export const bossScene = {
   clear() { if (!scenes) return; scenes.clear(); free = true; queued = null; over = 0; },
   update(dt) {
     if (!scenes) return; scenes.update(dt);
-    if (scenes.active) standStill();
+    if (scenes.active) standStill(dt);
     if (over > 0 && (over -= dt) <= 0) release(G.boss);
   },
   camera: dt => !!scenes?.camera(dt),
@@ -116,7 +118,11 @@ export const bossScene = {
     scenes.fade(0); setTimeout(() => scenes.fade(1, 2.4), RETRY.seconds * 1000 - 500); setTimeout(backToDoor, RETRY.seconds * 1000); return true;
   },
 };
-function standStill() { st.frozen = Math.max(st.frozen || 0, .06); G.moving = G.held = false; st.target = null; }
+function standStill(dt = 0) {
+  st.frozen = Math.max(st.frozen || 0, .06); G.moving = G.held = false; st.target = null;
+  if (st.jump || st.dodge) { st.jump = st.dodge = null; player.rotation.x = 0; }   // he fell while the hero was in the air: come down, don't hang there for the whole scene
+  const p = player.position, floor = groundY(p.x, p.z); if (p.y > floor) p.y = Math.max(floor, p.y - dt * 16);
+}
 export function backToDoor() {
   const box = $('dead'); if (!st.dead) return;
   for (const gi of [...gLoot]) if (st.inv.length < TREASURE.bagSize) st.inv.push(gi.it);   // nothing left on the ground is lost

@@ -60,6 +60,7 @@ export function animateAttack(e, distance, jumping, time, dt) {
   }
   const model = e.mdl;
   if (!model) return;
+  if (e.def.rig === 'puppet') { model.play?.(e, dt); return; }   // LAND: js/land/foes/
   if (e.def.rig === 'sculpt') { animateSculpt(e, distance, dt); return; }   // NEW LOOKS
   if (e.def.rig === 'troll') { animateTroll(e, dt); return; }
   if (e.def.rig === 'tyrant') { animateTyrant(e, dt); return; }                                   // FIRE

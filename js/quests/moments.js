@@ -22,7 +22,7 @@ export function createMoments({sfx=()=>{},openJournal=()=>{},root=document.body}
   const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const box=el('div');box.id='qMoment';box.setAttribute('role','status');root.append(box);
   const track=el('button');track.id='qTrack';track.type='button';track.hidden=true;root.append(track);
-  track.onclick=e=>{e.stopPropagation();openJournal();};for(const t of ['pointerdown','mousedown'])track.addEventListener(t,e=>e.stopPropagation());
+  let talked=0;track.onclick=e=>{e.stopPropagation();if(performance.now()-talked>700)openJournal();};   // not the last click of a talk that was just overfor(const t of ['pointerdown','mousedown'])track.addEventListener(t,e=>e.stopPropagation());
   const tag=el('div');tag.id='qWho';tag.hidden=true;root.append(tag);
   const list=[];let left=0,who=null;
 
@@ -73,7 +73,7 @@ export function createMoments({sfx=()=>{},openJournal=()=>{},root=document.body}
       if(p)tag.style.transform=`translate(${s[0].toFixed(1)}px,${s[1].toFixed(1)}px) translate(-50%,-100%)`;
     },
     update(dt,{hide}){
-      root.classList.toggle('qQuiet',!!hide);
+      root.classList.toggle('qQuiet',!!hide);if(hide)talked=performance.now();
       if(left>0){if(!hide)left-=dt;if(left<=0){box.classList.remove('on');box.replaceChildren();}}
       else if(list.length&&!hide)show(list.shift());
     },

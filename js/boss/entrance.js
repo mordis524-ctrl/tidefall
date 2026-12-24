@@ -7,7 +7,7 @@
 //   camera  [[seconds, [x, y, z], [x, y, z] to look at, 'cut'?], ...]  from the boss's own spot (S.at), +z = toward the hero's door
 //   events  [[seconds, () => ...], ...]       update(t, dt)  every frame: moves him       end()  put everything where the fight needs it
 import * as THREE from 'three';
-import { ACTS, DOOR, SCENE } from '../data/bossEntrances.js';
+import { ACTS, DOOR, SCENE, endOf, paceAt } from '../data/bossEntrances.js';
 import { glowTex } from '../core.js';
 import { graphics } from '../graphics/preferences.js';
 import { createNameArt } from './nameArt.js';
@@ -91,7 +91,8 @@ export function createScenes(world) {
   function start(kind, e, first, then) {
     const A = spec(e), S = stageFor(e, first), act = FILES[A.act][kind](S), wasDark = cur?.kind === 'wait' && !cur.open, skipped = cur?.skipped;
     const t0 = kind === 'enter' && !first ? A.from : 0; on(true); back = null; e.staged = true; e.spawn = 1; e.g.scale.setScalar(1); for (const c of e.g.children) if (c.isSprite) c.visible = false;
-    cur = { kind, e, S, act, then, first, t: t0, t0, end: kind === 'die' ? A.die : A.seconds, name: kind === 'enter' ? A.name : 1e9, i: 0, skipped };
+    cur = { kind, e, S, act, then, first, t: t0, t0, end: kind === 'die' ? A.die : endOf(e.type, first), name: kind === 'enter' ? A.name : 1e9, i: 0, skipped };
+    if (kind === 'enter') { const last = act.camera.at(-1); last[0] = Math.max(last[0], cur.end); }   // he may stay longer than the act was made for: the camera drifts on
     while (act.events?.[cur.i]?.[0] < t0) cur.i++;
     if (wasDark) { dark = 1; darkTo = 0; darkFast = 5; } else darkTo = 0;
     act.update?.(t0, 0); cameraAt(t0);
@@ -109,7 +110,7 @@ export function createScenes(world) {
   }
   // any key: to the black behind the door, or straight to the fight
   function skip(force) {
-    const c = cur; if (!c || c.skipped && c.kind !== 'enter' && c.kind !== 'die') return false; if (!force && c.first && c.kind !== 'die' && c.t - (c.t0 || 0) < SCENE.noSkip) return false;
+    const c = cur; if (!c || c.skipped && c.kind !== 'enter' && c.kind !== 'die') return false; if (!force && c.first && c.kind !== 'die' && (c.real || 0) < SCENE.noSkip) return false;
     if (c.kind === 'enter' || c.kind === 'die') finish(true); else { c.skipped = true; if (c.kind === 'door') through(); }
     return true;
   }
@@ -143,8 +144,8 @@ export function createScenes(world) {
   function update(dt) {
     name.update(dt); (door ?? world.door?.())?.update(dt);   // before the first scene too: its lamps wake when you may come in
     dark += Math.max(-dt * darkFast, Math.min(dt * darkFast, darkTo - dark)); black.style.opacity = dark.toFixed(3);
-    const c = cur; if (!c) return; c.t += dt;
-    if (!box.classList.contains('may') && c.t - (c.t0 || 0) > (c.first ? 1 : .3)) box.classList.add('may');
+    const c = cur; if (!c) return; c.real = (c.real || 0) + dt; if (c.kind === 'enter') dt *= paceAt(c.e.type, c.t); c.t += dt;   // dt from here on = his own time
+    if (!box.classList.contains('may') && c.real > (c.first ? 1 : .3)) box.classList.add('may');
     if (c.kind === 'door') {
       const T = c.T; if (!c.creak && c.t >= T.push) { c.creak = true; world.sfx('doorOpen'); }
       door.open(smooth((c.t - T.push) / (T.open - T.push)) ** 1.25 * (T.stay ? .07 : 1)); darkFast = 9; darkTo = !T.stay && c.t > T.seconds - .16 ? 1 : 0;

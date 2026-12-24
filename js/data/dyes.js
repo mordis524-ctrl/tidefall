@@ -28,6 +28,9 @@ export const DYES = {
   auroraTide: { name: 'Aurora Tide', hex: '#2fb6a0', hex2: '#7a4fe0', tier: 'rare', finish: 'shift' },
   tollTeal:   { name: 'Toll Teal',  hex: '#18a79c', hex2: '#e0b45a', tier: 'rare', finish: 'shift' },   // only in the Drowned Keep's Drying Room (DUNGEON MAPS)
   quenchBlue: { name: 'Quench Blue', hex: '#2f5fb4', hex2: '#ff8f42', tier: 'rare', finish: 'shift' },   // only in the Ember Depths, in the water of the Quench (DUNGEON MAPS)
+  cornerRed:  { name: 'Corner Red', hex: '#b8242c', hex2: '#ffb04a', tier: 'rare', finish: 'shift' },    // LAND: the Big Ring under the Count House
+  ringChalk:  { name: 'Ring Chalk', hex: '#efe6d2', hex2: '#b8a8d8', tier: 'rare', finish: 'shift' },    // LAND: the Big Ring
+  lowTide:    { name: 'Low Tide',   hex: '#1f4a55', hex2: '#6ff0d8', tier: 'rare', finish: 'shift' },    // LAND: the Big Ring
   emberGlow:  { name: 'Emberglow',  hex: '#e0561e', tier: 'rare', finish: 'glow' },
 };
 

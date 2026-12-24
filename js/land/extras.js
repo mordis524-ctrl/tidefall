@@ -6,9 +6,11 @@ const roll = (a, b = 0) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5
 const buffer = o => { const g = new THREE.BufferGeometry(); for (const k in o) if (k !== 'index') g.setAttribute(k, new THREE.Float32BufferAttribute(o[k][0], o[k][1])); if (o.index) g.setIndex(o.index); return g; };
 
 export function createExtras({ land, H, root }) {
-  const time = { value: 0 }, add = (o, name) => { o.userData.painted = true; o.name = name; root.add(o); return o; };
+  const time = { value: 0 }, away = { value: 0 }, add = (o, name) => { o.userData.painted = true; o.name = name; root.add(o); return o; };
   const yOf = p => (p.y ?? H.groundAt(p.x, p.z)) + (p.up || 0);
   const quads = (attrs, n) => { const g = new THREE.InstancedBufferGeometry(), q = new THREE.PlaneGeometry(1, 1); g.index = q.index; g.setAttribute('position', q.attributes.position); g.setAttribute('uv', q.attributes.uv); for (const [k, a, s] of attrs) g.setAttribute(k, new THREE.InstancedBufferAttribute(new Float32Array(a), s)); g.instanceCount = n; return g; };
+  // away 0 = where they always lie, 1 = all of them gone: each finds the gap beyond the breakwater, and then they go out to sea in one long line
+  const SAIL = `uniform float away; vec2 sail(vec2 p,float k){ float t=clamp(away*2.2-length(p-vec2(66.,152.))*.0052-k*.12,0.,1.2); vec2 gap=vec2(66.+k*5.,152.+k*4.),out_=gap+vec2(.60,.80)*max(0.,t-.42)*520.; float a=smoothstep(0.,.5,t); return mix(mix(p,gap,a),out_,smoothstep(.38,.6,t)); }`;
   if (land.rope) redRope();
   lampBoats(); moths(); mist(); gulls();
 
@@ -34,10 +36,10 @@ export function createExtras({ land, H, root }) {
   }
 
   // ---------- points of light: lamp boats rock slowly, moths can't make up their minds ----------
-  function glowPoints(name, P, D, { size, least, move, tint }) {
+  function glowPoints(name, P, D, { size, least, move, tint, more = '' }) {
     const m = new THREE.ShaderMaterial({
-      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { time },
-      vertexShader: `attribute vec4 d; uniform float time; varying vec3 c; void main(){ vec3 p=position; ${move} vec4 v=modelViewMatrix*vec4(p,1.); gl_Position=projectionMatrix*v;
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { time, away },
+      vertexShader: `attribute vec4 d; uniform float time; varying vec3 c; ${more} void main(){ vec3 p=position; ${move} vec4 v=modelViewMatrix*vec4(p,1.); gl_Position=projectionMatrix*v;
         float f=.82+.18*sin(time*(1.3+d.x)+d.x*50.); c=${tint}; gl_PointSize=max(${least.toFixed(1)},${size.toFixed(3)}*d.w*projectionMatrix[1][1]*400./-v.z); }`,
       fragmentShader: `varying vec3 c; void main(){ float r=length(gl_PointCoord-.5)*2.,a=max(0.,1.-r); gl_FragColor=vec4(c*(a*a*.8+smoothstep(.34,.1,r)*1.1),1.); }`,
     });
@@ -45,11 +47,11 @@ export function createExtras({ land, H, root }) {
   }
   function lampBoats() {
     const boats = (land.dress || []).filter(p => p.lamp); if (!boats.length) return;
-    glowPoints('lampBoats', boats.flatMap(p => [p.x, .32 * p.s, p.z]), boats.flatMap((p, i) => [roll(i), roll(i, 2), roll(i, 3), .8 + .5 * roll(i, 4)]), { size: 1.05, least: 2.4, move: 'p.y+=.05*sin(time*.9+d.x*30.);', tint: 'mix(vec3(1.,.60,.22),vec3(1.,.82,.48),d.y)*f' });
+    glowPoints('lampBoats', boats.flatMap(p => [p.x, .32 * p.s, p.z]), boats.flatMap((p, i) => [roll(i), roll(i, 2), roll(i, 3), .8 + .5 * roll(i, 4)]), { size: 1.05, least: 2.4, move: 'p.y+=.05*sin(time*.9+d.x*30.); p.xz=sail(p.xz,d.x);', more: SAIL, tint: 'mix(vec3(1.,.60,.22),vec3(1.,.82,.48),d.y)*f' });
     // and the long broken light under each one, always toward whoever looks
     const g = quads([['at', boats.flatMap((p, i) => [p.x, p.z, roll(i)]), 3]], boats.length), m = new THREE.ShaderMaterial({
-      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { time },
-      vertexShader: `attribute vec3 at; varying vec2 u; varying float k; void main(){ u=uv; k=at.z; vec2 to=cameraPosition.xz-at.xy; float d=length(to); to/=d; vec2 side=vec2(-to.y,to.x),p=at.xy+to*(uv.y*(1.6+min(9.,d*.05)))+side*position.x*(.5+d*.004); gl_Position=projectionMatrix*modelViewMatrix*vec4(p.x,.05,p.y,1.); }`,
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { time, away },
+      vertexShader: `attribute vec3 at; varying vec2 u; varying float k; ${SAIL} void main(){ u=uv; k=at.z; vec2 a0=sail(at.xy,at.z),to=cameraPosition.xz-a0; float d=length(to); to/=d; vec2 side=vec2(-to.y,to.x),p=a0+to*(uv.y*(1.6+min(9.,d*.05)))+side*position.x*(.5+d*.004); gl_Position=projectionMatrix*modelViewMatrix*vec4(p.x,.05,p.y,1.); }`,
       fragmentShader: `varying vec2 u; varying float k; uniform float time; void main(){ float w=.5+.5*sin(u.y*34.-time*2.2+k*40.+3.*sin(u.x*6.+time)),a=smoothstep(1.,.1,abs(u.x-.5)*2.)*pow(1.-u.y,1.6)*smoothstep(.15,.7,w); gl_FragColor=vec4(vec3(1.,.6,.25)*a*.5,1.); }`,
     });
     const o = add(new THREE.Mesh(g, m), 'lampGlints'); o.frustumCulled = false; o.renderOrder = 2;
@@ -82,5 +84,5 @@ export function createExtras({ land, H, root }) {
     at.forEach(([x, z, y], i) => o.setMatrixAt(i, M.compose(new THREE.Vector3(x, y, z), q.setFromAxisAngle(up, roll(i, 9) * 6.28), big))); o.castShadow = true; o.computeBoundingSphere(); add(o, 'gulls');
   }
 
-  return { update(dt, t) { time.value = t; }, show(name, on) { for (const n of name === 'lampBoats' ? [name, 'lampGlints'] : [name]) { const o = root.getObjectByName(n); if (o) o.visible = on; } } };
+  return { update(dt, t) { time.value = t; }, sail(k) { away.value = k; }, show(name, on) { for (const n of name === 'lampBoats' ? [name, 'lampGlints'] : [name]) { const o = root.getObjectByName(n); if (o) o.visible = on; } } };
 }
