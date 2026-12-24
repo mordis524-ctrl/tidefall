@@ -70,5 +70,5 @@ Branch `job11-hush`, pushed. **State: second and last look try finished (Dec 24,
 
 ## Lines for the lead
 - js/data/newLooks.js: already on this branch, in the block that reads `?new=`: `if (P.get('bossTest') === 'hush') NEW.bossDoor = NEW.glassTide = true;`
-- js/data/coop.js: `build: 17`, already on this branch.
+- js/data/coop.js: `build: 18`, already on this branch.
 - AGENTS.md: "**The Hush:** everything about her is in `js/data/hush.js`; brain `js/boss/hush.js`, room, feathers and the light behind her `js/boss/hushProps.js` (`ZONE.hushRoom`), effects `js/fx/hushFx.js`, mask `js/fx/hushSkin.js`. Model and clips: `tools/atelier/hush` (clip times must match the data). Test: `?bossTest=hush`. All sound off for a moment: `quietWorld` (js/audio.js); no music: `holdMusic` (js/music.js). Which sound plays when in any boss fight: `tools/atelier/boss/sounds.mjs --boss <id>`."
