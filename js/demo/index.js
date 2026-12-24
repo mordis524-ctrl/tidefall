@@ -29,11 +29,11 @@ import {createClosing} from './closing.js';
 
 const TOWN='applebellGreen',VALE='bellwake',KEEP='drownedKeep';
 // the way out of this land to that one
-const EXITS={[TOWN]:{[VALE]:[0,-15.6],[KEEP]:[0,-15.6]},[VALE]:{[TOWN]:[5.2,103.4],[KEEP]:[19,75]},[KEEP]:{}};
+const EXITS={[TOWN]:{[VALE]:[0,-15.6],[KEEP]:[0,-15.6]},[VALE]:{[TOWN]:[-9.5,95.6],[KEEP]:[19,75]},[KEEP]:{}};
 export function createDemo(g){
   const {scene,camera,player,G,st,enemies,circles,walkable,groundY,sfx,toast,banner,saveNow,moveTo,gainXp,ZONE}=g,zone=ZONE.id;
   if(![TOWN,VALE,KEEP].includes(zone))return null;
-  const shout=createShout(),env={...g,shout,menuOpen},data=bookOf(zone,EXITS[zone],keyLabel),ways=createWays({walkable,circles});
+  const shout=createShout(),env={...g,shout,menuOpen},data=bookOf(zone,EXITS[zone],k=>k==='P'?'2':keyLabel(k)),ways=createWays({walkable,circles});
   const dress=Object.fromEntries(data.people.map(p=>[p.id,{wear:p.wear||[],build:p.build,idle:p.idle,poses:p.poses,seat:p.seat}]));
   let hero=null,quests=null,brawls=null,steps=null,tap=0;
   const folk=createPeople({scene,people:data.people.filter(p=>!p.body),dress,know:w=>!!hero&&know(hero,w,{zone})});
@@ -96,6 +96,7 @@ export function createDemo(g){
     get talking(){return !!quests?.talking||!!vale?.talking;},
     update(dt){
       if(!G.hero)return;if(G.hero!==hero)meet(G.hero);if(st.dead&&!dead)book(hero).falls=(hero.demo.falls||0)+1;dead=st.dead;hero.gold=st.gold;hero.lvl=st.lvl;
+      if(zone===VALE&&!g.travel.arenaSpot())g.travel.addArena(-9.5,94,true);   // the way back to Applebell stands at the landing
       const on=G.running&&!G.paused;due=on?dt:0;
       if(api.talking){if(enemies.some(e=>fighting(e)&&near(e,24)))st.invuln=Math.max(st.invuln||0,.3);G.moving=G.held=false;steps=null;}
       if(on){follow(dt);brawls.update(dt);keep?.update(dt);bump();}

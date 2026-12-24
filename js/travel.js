@@ -156,7 +156,7 @@ export function createTravel({zone,base,circles,walkable,collide,groundY,player,
     if(arenaLight)arenaLight.intensity=0;
   }
   if(zone.bossSpawn&&zone.kind!=='town')prepareArena();
-  function addArena(x,z){
+  function addArena(x,z,quiet=false){   // quiet: DEMO, a portal that is simply there
     if(!arena)prepareArena();
     if(opened)return;
     // Offset from the boss's loot. Try several directions so columns/walls never
@@ -171,13 +171,13 @@ export function createTravel({zone,base,circles,walkable,collide,groundY,player,
       });
     };
     // If scenery blocks every offset, open it right where the boss fell: that spot is always reachable.
-    const [px,pz]=candidates.find(safe)||[x,z];
+    const [px,pz]=quiet?[x,z]:candidates.find(safe)||[x,z];
     arenaPiece.x=px;arenaPiece.z=pz;
     arenaRoot.position.set(px,groundY(px,pz)||0,pz);arenaRoot.scale.setScalar(1);
     // the plinth colliders were made at (0,0): move them to the portal
     for(const c of arenaCtx.circles){c.x0??=c.x;c.z0??=c.z;c.x=c.x0+px;c.z=c.z0+pz;if(!circles.includes(c))circles.push(c);}
     opened=true;
-    toast('A portal home to Applebell Green has opened.');
+    if(!quiet)toast('A portal home to Applebell Green has opened.');
   }
   function reset(){
     armed=true;open=false;panel.classList.remove('on');
