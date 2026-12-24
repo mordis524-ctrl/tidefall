@@ -1,8 +1,8 @@
 # Handoff
 
-## 2026-12-24 (late morning) - Claude (Opus 5.6): sharp ground up close, on a test link
-- **`closeGround` (off):** Bellwake and Lookout Hill have a sharp painted grain, real tufts, flowers and stones near the hero, foam at the brook, fitted flagstones on the hilltop. Test: `?play&zone=bellwake&new=closeGround` or `?demo&new=closeGround`.
-- **Scores:** two blind judges, 11 scenes: 7.0 and 7.4, the old ground 4.4 and 4.5. It won every scene, but the owner's bar for going live by itself is over 8, so he decides.
+## 2026-12-24 (late morning) - Claude (Opus 5.6): sharp ground up close, live
+- **`closeGround` (on by the owner's word, 8:12 am):** Bellwake and Lookout Hill have a sharp painted grain, real tufts, flowers and stones near the hero, foam at the brook, fitted flagstones on the hilltop. The old ground: `&old=closeGround`.
+- **Scores:** two blind judges, 11 scenes: 7.0 and 7.4, the old ground 4.4 and 4.5. It won every scene, but not over 8, so the owner decided.
 - **Rule from it:** things that lie on the ground write no depth and get a `renderOrder` below 0.
 - **Not checked:** real frame rate, flicker in motion, two players. Details: docs/handover/ground.md.
 

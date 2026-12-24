@@ -1,5 +1,5 @@
 # Close ground (branch `claude/ground-close`, Dec 24, morning)
-The owner's go: Dec 24, 6:54 am. His rule: live only if it beats the old ground AND a blind judge scores it over 8; otherwise a test link. **It is on main, switched off (`closeGround`).** Try it: `?play&zone=bellwake&new=closeGround`, `?demo&new=closeGround`.
+The owner's go: Dec 24, 6:54 am. His rule: live only if it beats the old ground AND a blind judge scores it over 8; otherwise a test link. It scored 7.4, so it waited behind its switch. **Live since Dec 24, 8:12 am, by the owner's word.** The old ground: `&old=closeGround`.
 
 ## Why
 Bellwake's ground is painted with 16 dots per meter. The normal camera shows it about 3 times bigger, a talk about 12 times.

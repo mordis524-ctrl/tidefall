@@ -5,7 +5,6 @@ The live game asks for the password first.
 
 | What | Link | What to look at | Score |
 |---|---|---|---|
-| **Sharp ground up close in Bellwake** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake&lvl=6&new=closeGround | **Question:** turn it on for everybody? Look at roads, grass, the brook, and whether it runs smoothly on High (F8 shows the frame rate). The same without `&new=closeGround` is the old ground. In talks and on Lookout Hill: https://mordis524-ctrl.github.io/tidefall/?demo&new=closeGround | 7.4 blind (old ground 4.5) |
 | **The new Warrior** (blue, steel and gold) | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&cls=warrior&lvl=8&new=newWarrior | Every move in a fight, and how he looks next to the other heroes. In town: https://mordis524-ctrl.github.io/tidefall/?play&zone=applebellGreen&cls=warrior&new=newWarrior . Greatsword in both hands: https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&cls=warrior&lvl=8&gear=Greatsword&new=newWarrior,twoHands . **Question:** does he replace the old Warrior for everybody? | 8.5 (Claude, from pictures and a video) |
 | The demo, start to finish | https://mordis524-ctrl.github.io/tidefall/?demo | Is it fun, and how long does it take you? **Question:** the Captain has thirty places set for supper every night and nobody knows why. Does that fit your story? | 8.5 for the Keep for two, the rest is for you to say |
 | The demo with a friend | https://mordis524-ctrl.github.io/tidefall/?demo | Only the Keep is for two. Only bots have tried it, never over a real internet line | 8.5 |
@@ -28,7 +27,7 @@ The live game asks for the password first.
 | The start island | https://mordis524-ctrl.github.io/tidefall/?play&zone=startIsland&island=all | The first place a player ever sees. Click Wendell's boat to sail to Bellwake Vale and back | 8 |
 
 ## Live already, worth a look
-The new trees, stone paving and smooth edges in Bellwake Vale (Dec 24: does it still run smoothly on High?), buffs and status effects (icons over the health bar, looks on heroes and enemies; `?play&zone=drownedKeep&lvl=20&status=burn,poison,chill,shield,cry` shows many at once), the Ice Caverns and Ember Depths titles, Bellwake's new ground, the night title screen, health bar and Bag, the new Mage, Rogue and Ranger, the ultimates.
+The sharp ground in Bellwake Vale and on the demo's Lookout Hill (Dec 24: does it run smoothly on High? Does anything flicker while you walk? The old one: `?play&zone=bellwake&old=closeGround`). The new trees, stone paving and smooth edges in Bellwake Vale (Dec 24: does it still run smoothly on High?), buffs and status effects (icons over the health bar, looks on heroes and enemies; `?play&zone=drownedKeep&lvl=20&status=burn,poison,chill,shield,cry` shows many at once), the Ice Caverns and Ember Depths titles, Bellwake's new ground, the night title screen, health bar and Bag, the new Mage, Rogue and Ranger, the ultimates.
 
 ## Crowds and speed (Dec 24, all off in the normal game)
 | What | Link |
