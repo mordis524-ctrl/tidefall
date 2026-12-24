@@ -57,8 +57,8 @@ function sway(m, how) {
 }
 export function materials() {
   const map = art();
-  const cards = seeThrough(sway(leafEdge(new THREE.MeshBasicMaterial({ map, alphaTest: .44, side: THREE.DoubleSide, vertexColors: true, toneMapped: false })), '1.')), solid = seeThrough(sway(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), '1.')), petal = seeThrough(sway(new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, toneMapped: false }), '1.')), stone = new THREE.MeshLambertMaterial({ vertexColors: true });
-  return { map, cards, solid, petal, stone };
+  const cards = seeThrough(sway(leafEdge(new THREE.MeshBasicMaterial({ map, alphaTest: .44, side: THREE.DoubleSide, vertexColors: true, toneMapped: false })), '1.')), solid = seeThrough(sway(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), '1.')), petal = seeThrough(sway(new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, toneMapped: false }), '1.')), stone = new THREE.MeshLambertMaterial({ vertexColors: true }), flat = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, toneMapped: false });
+  return { map, cards, solid, petal, stone, flat };
 }
 // ---------- the shapes: each returns [[material name, geometry], ...] ----------
 const SHAPES = {

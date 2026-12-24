@@ -15,6 +15,9 @@ import { createFlora } from './flora.js';
 import { createCover } from './cover.js';
 import { createSky } from './sky.js';
 import { createWater } from './water.js';
+import { createPlaces } from './places.js';
+import { createFinds } from './finds.js';
+import { createRides } from './rides.js';
 
 const PX = 11, RIM = 4, FAR_PX = 2.4, KEEP = 14;          // the same numbers as in js/land/land.js
 const mark = (name, fn) => { const t = performance.now(), r = fn(); performance.measure('land ' + name, { start: t }); return r; };
@@ -38,7 +41,7 @@ export function createBloomland(env) {
     form(t.top); const top = new THREE.Mesh(t.top, farPaint); top.receiveShadow = top.castShadow = true; top.userData.painted = true; top.matrixAutoUpdate = false;
     root.add(top); tiles.set(t.key, { ...t, top, near: null, asked: false });
   }
-  const bridges = H.bridges.map(b => { const soft = { value: 0 }, m = new THREE.Mesh(buildBridge(b, H), bridgePaint(soft)); m.castShadow = m.receiveShadow = true; m.userData.painted = true; m.name = 'bridge:' + b.id; root.add(m); return { ...b, soft, mesh: m }; });
+  const bridges = H.bridges.map(b => { const soft = { value: 0 }; if (!gray) return { ...b, soft, mesh: null }; const m = new THREE.Mesh(buildBridge(b, H), bridgePaint(soft)); m.castShadow = m.receiveShadow = true; m.userData.painted = true; m.name = 'bridge:' + b.id; root.add(m); return { ...b, soft, mesh: m }; });
 
   // ---- painting near squares, in a worker when the browser has one ----
   let worker = null, busy = 0;
@@ -73,11 +76,13 @@ export function createBloomland(env) {
     env.atlas.vale = { location: () => [player.position.x, player.position.z], survey: (hero, log) => land.spots.filter(s => s.map && log.seen(s.at)).map(s => ({ at: s.at, name: s.name, icon: s.map, color: '#ffda81', small: s.small })), status: () => [regionAt(player.position.x, player.position.z).name, ''], atBell: () => false };
   }
 
+  let places = null; const own = { land, H, root, scene, sunDir, env: { ...env, lift }, lift };
   if (!gray) {
-    const own = { land, H, root, scene, sunDir, env, lift };
-    oldSky.visible = false; parts.push(mark('sky', () => createSky(own)), mark('flora', () => createFlora(own)), mark('cover', () => createCover(own)), mark('water', () => createWater(own)));
+    oldSky.visible = false; const flora = mark('flora', () => createFlora(own)); own.M = flora.M; places = mark('places', () => createPlaces({ ...own, env: { ...env, lift } }));
+    parts.push(mark('sky', () => createSky(own)), flora, mark('cover', () => createCover(own)), mark('water', () => createWater(own)), places);
   }
   const views = createViews({ player, st, enemies, scene, land, lift, toast });
+  if (!gray) { own.views = views; const rides = createRides(own), finds = createFinds(own); parts.push(rides, finds); }
   const camps = createCamps(env, { ...land, camps: gray ? [] : land.camps.filter(c => c.foes.every(f => ENEMIES[f])) }, H, regionAt);
   let last = performance.now(), region = null, soon = 0;
   const kept = { p: new THREE.Vector3(), q: new THREE.Quaternion() }, review = params.has('play') && land.spots.find(s => s.id === params.get('spot'));
@@ -93,7 +98,7 @@ export function createBloomland(env) {
       const now = performance.now(), dt = Math.min(.1, (now - last) / 1000); last = now; clock.value += dt;
       lift.update(dt); seen.value.set(player.position.x, lift.heroY - lift.base, player.position.z); views.update(dt); stream();
       kept.p.copy(cam.position); kept.q.copy(cam.quaternion); views.frame(cam); for (const p of parts) p.frame?.(cam, dt, clock.value);
-      for (const b of bridges) { const p = b.at(player.position.x, player.position.z), below = lift.heroY < b.height(player.position.x, player.position.z) - 2, hide = below && p.along > -3 && p.along < b.long + 3 && !views.far && player.position.z < Math.max(b.a[1], b.b[1]) + 4 && Math.abs(p.off) < 17; b.soft.value += Math.max(-dt * 3, Math.min(dt * 3, (hide ? 1 : 0) - b.soft.value)); }
+      for (const b of bridges) { const p = b.at(player.position.x, player.position.z), below = lift.heroY < b.height(player.position.x, player.position.z) - 2, hide = below && p.along > -3 && p.along < b.long + 3 && !views.far && player.position.z < Math.max(b.a[1], b.b[1]) + 4 && Math.abs(p.off) < 17; b.soft.value += Math.max(-dt * 3, Math.min(dt * 3, (hide ? 1 : 0) - b.soft.value)); if (places) places.soft.value = b.soft.value; }
     },
     restore(cam) { views.restore(cam); cam.position.copy(kept.p); cam.quaternion.copy(kept.q); cam.updateMatrixWorld(); }, cull() {}, pollDoors() {}, stream() {},
     waiting: () => parts.some(p => p.waiting?.()), warm: () => parts.flatMap(p => p.warm?.() || []),

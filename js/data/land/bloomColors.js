@@ -40,3 +40,4 @@ export const AIR = {      // sky, clouds, the sea of clouds (js/land/bloom/sky.j
   sea: ['#ffffff', '#ffeadf', '#c9bcec'],
 };
 export const WATER = { deep: '#0f8fc4', body: '#25c0d8', light: '#8ff4ec', foam: '#ffffff' };
+export const CAVERN = { deep: '#1a1050', body: '#5a48e0', light: '#9ff2ff', crystal: ['#3a24a8', '#6a54f0', '#8f9cff', '#b4f0ff', '#f4ffff'] };
