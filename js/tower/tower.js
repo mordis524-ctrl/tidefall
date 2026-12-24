@@ -18,19 +18,21 @@ import { AT } from '../data/quests/redmoon/places.js';
 import { PROPS, floorOf } from './props.js';
 import { createTowerFoes } from './foes.js';
 import { createWords } from './words.js';
+import { createHabits } from './habits.js';
 
 const PLAN = new Map(FLOORS.map(f => [f.n, f])), OLD = '~';
 export function createTower({ env, rooms, hands, story, lift }) {
   const { scene, player, st, sfx } = env, P = player.position, room = rooms.room('tower'), base = new THREE.Group(), words = createWords(); base.name = 'tower';
   const marks = createMarks(scene, MARKS), bits = createBits(scene), shocks = createShocks(scene), talking = () => !!story.quests?.talking, foes = createTowerFoes({ env, talking });
   room.build = async () => ({ root: base, info: { lights: [], clips: {} }, clips: [] });
+  const habits = createHabits({ st, player, enemies: env.enemies, hero: () => env.hero(), save: () => env.save() });
   let cur = null, clock = 0, was = false, after = [], back = null, waking = false, stoneFor = null, busy = false;
   const hero = () => env.hero(), mine = () => (hero().tower ??= { v: 1, floor: 1, done: {}, bag: [], was: {} }), keep = () => env.save();
   const next = n => ORDER[ORDER.indexOf(n) + 1] || null, before = n => ORDER[ORDER.indexOf(n) - 1] || 0;
 
   // ---------- one floor ----------
   function context(n) {
-    const root = new THREE.Group(), T = { n, root, plan: PLAN.get(n), env, st, player, P, hands, foes, marks, bits, shocks, inside, words, story, rooms, lift, room, sfx: name => sfx(name), tower: towerSfx, giant: giantSfx, save: keep, get mine() { return mine(); }, get again() { return !!mine().done[n]; }, get clock() { return clock; }, get talking() { return talking(); }, dead: false };
+    const root = new THREE.Group(), T = { n, root, plan: PLAN.get(n), env, st, player, P, hands, foes, marks, bits, shocks, inside, words, story, habits, rooms, lift, room, sfx: name => sfx(name), tower: towerSfx, giant: giantSfx, save: keep, get mine() { return mine(); }, get again() { return !!mine().done[n]; }, get clock() { return clock; }, get talking() { return talking(); }, dead: false };
     const jobs = T.jobs = [], signals = T.signals = {}, offers = T.offers = [], people = T.people = new Map(), queue = T.queue = [];
     T.w = (x, z) => [room.x + x, room.z + z]; T.l = () => [P.x - room.x, P.z - room.z]; T.far = (x, z) => Math.hypot(P.x - room.x - x, P.z - room.z - z);
     T.add = (o, x = 0, z = 0, { y = 0, yaw = 0, s = 1 } = {}) => { o.position.set(x, y, z); o.rotation.y = yaw; if (s !== 1) o.scale.setScalar(s); o.traverse(m => { if (m.isMesh) m.userData.painted = true; }); root.add(o); return o; };
@@ -59,23 +61,25 @@ export function createTower({ env, rooms, hands, story, lift }) {
     room.shape.blocks = []; room.shape.heights = null; room.shape.round = 11.4; room.shape.walk = [-11.4, -11.4, 11.4, 11.4]; rooms.focus = null; room.name = 'The Tower Nobody Finished'; cur = null;
   }
   async function load(n) {
-    strip(); room.shape.blocks = []; const T = cur = context(n), L = LOOKS[n]; room.name = PLAN.get(n).name; room.look = L.light; room.open_ = false; room.lean = .12; room.lamps = []; base.add(T.root);
+    strip(); room.shape.blocks = []; const T = cur = context(n), L = LOOKS[n]; room.name = PLAN.get(n).name; room.look = L.light; room.open_ = !!L.high; room.lean = .12; room.lamps = []; room.halo = null; base.add(T.root);
     if (L.shell) {
-      const S = await towerFloor({ look: L.shell, level: n, windows: L.windows || [-1], up: false, down: false, clouds: n > 3, colors: L.colors }), g = S.group; g.scale.set(1.41, 1.16, 1.41); if (L.bricks) g.traverse(o => { if (o.isMesh && o.material.name === 'names') o.material.color.setRGB(...L.bricks); }); T.root.add(g); T.shell = g; T.mixers = S.mixers;
+      const S = await towerFloor({ look: L.shell, level: n, windows: L.windows || [-1], up: false, down: false, clouds: n > 3 && !L.high, colors: L.colors, skip: L.skip }), g = S.group; g.scale.set(1.41, 1.16, 1.41); if (L.bricks) g.traverse(o => { if (o.isMesh && o.material.name === 'names') o.material.color.setRGB(...L.bricks); }); T.root.add(g); T.shell = g; T.mixers = S.mixers;
       room.lamps = S.lights.map(([x, y, z]) => [room.x + x * 1.41, y * 1.16, room.z + z * 1.41]); if (L.floor) T.root.add(floorOf(L.floor));
       T.hatch = T.put('hatch', ...HATCH); if (next(n)) { const o = T.put('way', ...DOOR, L.way || {}); T.way = { o, k: 0, on: false }; T.barrier = T.block(DOOR[0], DOOR[1] - .5, 3.6, 1); if (next(n) !== n + 1) T.put('soon', -3.1, -10.7, { n: next(n) === n + 2 ? n + 1 : `${n + 1} to ${next(n) - 1}`, yaw: .28 }); }
     }
-    T.floor = await (await import(`./floor${n}.js`)).default(T) || {}; return T;
+    T.floor = await (await fetchFloor(n)).default(T) || {}; return T;
   }
+  // A browser remembers a file that didn't arrive and never asks for it again: so a second try needs another name, or the floor stays empty for the rest of the visit
+  async function fetchFloor(n) { for (let i = 0; ; i++) try { return await (i ? import(`./floor${n}.js?again=${Date.now()}`) : import(`./floor${n}.js`)); } catch (e) { if (i > 2) throw e; await new Promise(r => setTimeout(r, 350 * (i + 1))); } }
 
   // ---------- up and down ----------
-  async function goTo(n) { if (!n || rooms.moving || busy) return; busy = true; try { if (rooms.here === room) await rooms.change(async () => { await load(n); env.travelTo(...cur.w(...(cur.floor.arrive || ARRIVE))); player.rotation.y = Math.PI; }, { hold: .3 }); else { await load(n); await rooms.go('tower', { at: cur.w(...(cur.floor.arrive || ARRIVE)) }); player.rotation.y = Math.PI; } cur?.floor.enter?.(); } finally { busy = false; } }
+  async function goTo(n) { if (!n || rooms.moving || busy) return; busy = true; try { if (rooms.here === room) await rooms.change(async () => { await load(n); env.travelTo(...cur.w(...(cur.floor.arrive || ARRIVE))); player.rotation.y = Math.PI; }, { hold: .3 }); else { await load(n); await rooms.go('tower', { at: cur.w(...(cur.floor.arrive || ARRIVE)) }); player.rotation.y = Math.PI; } if (!cur?.floor) throw new Error('floor ' + n + ' is empty'); cur.floor.enter?.(); } catch (e) { console.warn('tower:', e.message); strip(); env.toast('The stairs are stuck. Try again in a moment'); if (rooms.here === room) await rooms.go(null); } finally { busy = false; } }
   async function leave() { await rooms.go(null); }
   function choose() {                                   // at the door: with several floors behind him he may pick one
     const m = mine(), open = ORDER.filter(n => n <= m.floor); if (open.length < 2) return goTo(1); const S = story.quests.book.scenes;
     S.set(OLD, { id: OLD, lines: [{ who: 'sill', text: 'Which floor, dear? It’s the same stairs.' }], choices: [...open].reverse().map(n => ({ text: `${n}. ${PLAN.get(n).name}${m.done[n] ? '' : n === 1 ? '' : ' (new)'}`, do: { signal: 'floor' + n } })) }); story.quests.tell([{ type: 'scene', id: OLD }]);
   }
-  room.start = () => { const n = +new URLSearchParams(location.search).get('floor') || 1, h = hero(); (h.story ??= {}).picks ??= {}; h.story.picks['tower.stone'] ??= 'mine'; const m = mine(); m.floor = Math.max(m.floor, ORDER.includes(n) ? n : 1); goTo(ORDER.includes(n) ? n : 1); };      // test link: &room=tower&floor=4
+  room.start = () => { const n = +new URLSearchParams(location.search).get('floor') || 1, h = hero(); (h.story ??= {}).picks ??= {}; h.story.picks['tower.stone'] ??= 'mine'; const m = mine(); m.floor = Math.max(m.floor, ORDER.includes(n) ? n : 1); for (const f of ORDER) if (f < n) { const c = PLAN.get(f).carry; if (c && !m.bag.includes(c)) m.bag.push(c); } goTo(ORDER.includes(n) ? n : 1); };      // test link: &room=tower&floor=4
   room.exit = { name: 'Down to Mrs. Sill', run: leave };
   rooms.offer('tower', { find(x, z) { if (!cur || st.jump || (hands.held && !cur.floor.held)) return null; let best = null, m = 9; for (const o of cur.offers) { if (o.when && !o.when()) continue; const at = typeof o.at === 'function' ? o.at() : o.at, d = Math.hypot(x - room.x - at[0], z - room.z - at[1]); if (d < (o.r || 1.6) && d < m) { m = d; best = { d, offer: { name: typeof o.name === 'function' ? o.name() : o.name, run: o.run } }; } } return best; } });
 
@@ -90,6 +94,7 @@ export function createTower({ env, rooms, hands, story, lift }) {
   story.guests = {
     greet(p, asking) { if (p.floor === undefined) return null; if (p.floor === 0) return sill(asking); return cur && p.floor === cur.n ? cur.floor?.greet?.(p, asking) || null : null; },
     away: p => p.floor === undefined || p.floor === 0 ? false : !(cur && rooms.here === room && cur.people.has(p.id) && !cur.people.get(p.id).away),
+    seat: () => cur && rooms.here === room ? cur.floor?.seat?.() || 0 : 0,      // he sits, this high above the floor (js/land/story.js)
     hear(e) { if (e.type !== 'signal') return; if (e.name === 'stone') { mine(); keep(); } else if (e.name === 'cookie') { mine().cookie = 1; keep(); } else if (/^floor\d/.test(e.name)) after.push(() => goTo(+e.name.slice(5))); else cur?.signals[e.name]?.(); },
   };
   // the stone on his back, for everybody to see, from the first talk until it's in the wall
@@ -98,7 +103,7 @@ export function createTower({ env, rooms, hands, story, lift }) {
   const api = {
     get on() { return !!cur && rooms.here === room; }, get cur() { return cur; }, get n() { return cur?.n || 0; }, goTo, load, words, foes, leave, choose,
     update(dt) {
-      if (!hero()) return; clock += dt; carryStone(); room.run = picks()['tower.stone'] ? choose : null;
+      if (!hero()) return; clock += dt; habits.update(dt); carryStone(); room.run = picks()['tower.stone'] ? choose : null;
       const now = talking(); if (was && !now) { const list = after; after = []; for (const f of list) f?.(); } was = now;
       if (rooms.here !== room) { if (cur && !rooms.moving && !busy && !back) { back = setTimeout(() => { back = null; if (rooms.here !== room && !rooms.moving && !busy) strip(); }, 600); } return; }
       if (!cur) return; const T = cur; foes.update(dt); marks.update(dt); bits.update(dt); shocks.update(dt);
@@ -112,7 +117,7 @@ export function createTower({ env, rooms, hands, story, lift }) {
     // he went down: nobody dies in here. It gets dark, and he wakes up by the hatch
     fall() {
       if (!cur || rooms.here !== room) return false; if (waking) return true; waking = true; st.hp = 1; st.frozen = 1.6; st.invuln = 6; st.jump = st.dodge = null; sfx('land'); env.shake(.5); const T = cur;
-      setTimeout(async () => { await rooms.change(() => { foes.clear(); marks.clear(); T.jobs.length = T.queue.length = 0; T.floor.lost?.(); const at = T.floor.wake || [HATCH[0] + 1.9, HATCH[1] - .7]; env.travelTo(...T.w(...at)); st.hp = st.maxHp; st.frozen = 0; player.rotation.y = Math.PI; }, { sound: null, hold: .8 }); waking = false; if (!T.dead) T.floor.woke?.(); }, 1100); return true;
+      setTimeout(async () => { await rooms.change(() => { foes.clear(); marks.clear(); words.clear(); T.jobs.length = T.queue.length = 0; T.floor.lost?.(); const at = T.floor.wake || [HATCH[0] + 1.9, HATCH[1] - .7]; env.travelTo(...T.w(...at)); st.hp = st.maxHp; st.frozen = 0; player.rotation.y = Math.PI; }, { sound: null, hold: .8 }); waking = false; if (!T.dead) T.floor.woke?.(); }, 1100); return true;
     },
     reset() { strip(); },
   };

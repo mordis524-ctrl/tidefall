@@ -64,6 +64,7 @@ const lily=carve(o=>{
 const byGate=(x,z)=>DOORS.some(d=>dist(x,z,d.at)<9);
 // One more door (switch `vesperlock`). Off = the forest grows as before.
 const clearing=(x,z,r)=>NEW.vesperlock&&Math.hypot(x-GATE.arena.x,z-GATE.arena.z)<r;
+const nearPrints=(x,z)=>GATE.prints.some(p=>Math.hypot(x-GATE.door[0]-p.side,z-GATE.door[1]-p.at)<1.9);
 const flora=new Map(),crowns=new Set();
 function palette(key){
   if(!flora.has(key)){
@@ -101,7 +102,7 @@ function tile(i,j,clearings,bitmap){
   // TRIM (Dec 22): the wildflowers grow in drifts with clear grass between them, not one by one all over the field.
   const Q=stream(seed^0x5bd1e995),free=(a,b)=>insideTile(a,b)&&inside(a,b)&&!wet(a,b)&&!reserved(a,b)&&!byGate(a,b)&&Math.hypot(a+10,b-105)>=7.25
     &&!path(a,b)&&!near(a,b,posts,5)&&dist(a,b,den)>=16&&!near(a,b,clearings,4);
-  const drifts=[];
+  const drifts=[],duck=[];   // duck = flowers in his circle: they lie down while he fights
   for(let i=0;i<90&&drifts.length<9;i++){
     const a=x+1.5+Q()*(span-3),b=z+1.5+Q()*(span-3),turn=Q()*3.14,r=1.3+Q()*1.2;
     if(free(a,b)&&drifts.every(d=>Math.hypot(d.a-a,d.b-b)>6.2))drifts.push({a,b,c:Math.cos(turn),s:Math.sin(turn),r});
@@ -140,7 +141,8 @@ function tile(i,j,clearings,bitmap){
         u=d.a+m*d.c-n*d.s;v=d.b+m*d.s+n*d.c;size=1.25-.45*q/d.r;
         if(!free(u,v)||trunks.some(([x,z])=>Math.hypot(x-u,z-v)<1))continue;
       }
-      const patch=u===a?pal:palette(region(u,v));add(patch.flowers,u,v,size,yaw);add(patch.bed,u,v,size,yaw);
+      const patch=u===a?pal:palette(region(u,v));if(NEW.vesperlock&&nearPrints(u,v))continue;add(patch.flowers,u,v,size,yaw);add(patch.bed,u,v,size,yaw);
+      if(clearing(u,v,GATE.arena.r+.6))for(const geo of [patch.flowers,patch.bed]){const list=batches.get(geo);duck.push({list,i:list.length-1,mat:list.at(-1)});}
     }
   }
   for(const [geo,list] of batches){
@@ -151,7 +153,7 @@ function tile(i,j,clearings,bitmap){
     batch.receiveShadow=batch.material===finish;
     group.add(batch);
   }
-  return {group,colliders:trunks.map(([x,z,r])=>({x,z,r})),dispose(){
+  return {group,duck,colliders:trunks.map(([x,z,r])=>({x,z,r})),dispose(){
     group.removeFromParent();bitmap?.close();floor.material.map.dispose();floor.material.dispose();
     for(const m of group.children)if(m.isInstancedMesh)m.dispose();
   }};
@@ -160,12 +162,16 @@ function tile(i,j,clearings,bitmap){
 // Keep the nearest tiles warm, with a second, wider eviction boundary to avoid thrashing.
 function terrain({scene,circles,player,enemies},clearings){
   const live=new Map();
-  let queue=[],last='',worker=null;
+  let queue=[],last='',worker=null,low=0;
+  // VESPERLOCK: flowers in his circle sink into the grass, so nothing lies on top of a warning. k = 0 standing, 1 gone
+  const flat=new T.Vector3();
+  function lay(m){for(const d of m.duck)d.list[d.i]=low?d.mat.clone().scale(flat.setScalar(Math.max(.0001,1-low))):d.mat;m.group.userData.clipped=false;}
+  function flowers(k){if(k===low)return;low=k;for(const m of live.values())if(m.duck.length)lay(m);}
   const pending=new Map(),ready=[];
   function install(e,image){
     const m=Object.assign(tile(e.i,e.j,clearings,image),e);
     renderer.initTexture(m.group.children[0].material.map);
-    live.set(e.id,m);scene.add(m.group);circles.push(...m.colliders);
+    live.set(e.id,m);scene.add(m.group);circles.push(...m.colliders);if(low)lay(m);
   }
   function fallback(){
     worker?.terminate();worker=null;pending.clear();last='';
@@ -239,7 +245,7 @@ function terrain({scene,circles,player,enemies},clearings){
       if(needed(i,j,x,z)&&!live.has(i+','+j))return false;
     return true;
   }
-  return {covered,prepare,cancel,update,cull:clipping(live,player,enemies),count:()=>live.size};
+  return {covered,prepare,cancel,update,flowers,cull:clipping(live,player,enemies),count:()=>live.size};
 }
 export function createVale(env){
   const {scene,player}=env;
@@ -255,7 +261,7 @@ export function createVale(env){
   const vista=overlooks(env,trip.state);
   const quest=village(env,trip.state),hamlet=villageLooks(env,trip.state),talk=dialogue({lines:()=>trip.state.note||trip.state.reading||quest.lines(),act:id=>{if(!trip.strange.act(id)&&!roam.act(id))quest.act(id);}});
   const draw=chart(env,trip),music=chorus(env,trip.state);
-  const gate=NEW.vesperlock&&env.bossScene?.his?shutGate(env,trip.state):null;
+  let bowed=0;const gate=NEW.vesperlock&&env.bossScene?.his?shutGate(env,trip.state):null;
   const fx=chimes(env),weather=eventLooks(env,trip.state);
   env.kits.orison=song;env.types.orison=whale;
   env.brains.orison=createOrison(env,trip.state,fx);
@@ -319,7 +325,7 @@ export function createVale(env){
       if(review){env.travelTo(...review);review=null;}
     },
     update(dt,t,boss,won){
-      vista.update(dt);palace(t,vista.watching());gate?.update(dt);
+      vista.update(dt);palace(t,vista.watching());if(gate){gate.update(dt);bowed=Math.max(0,Math.min(1,bowed+(boss?.type==='vesperlock'?dt*1.6:-dt*.8)));land.flowers(bowed);}
       quest.update();trip.update(dt,boss,won);land.update();hamlet(t,dt);doors.update(t);
       birds.update(t,dt);roam.update(dt,t);hidden.update(t,dt);talk();
       weather(t);music(t);wind(t);flight(t,trip.state);dress(t,trip.state);draw(t);fx.preview(t,trip.state);

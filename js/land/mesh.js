@@ -7,7 +7,8 @@ export const TILE = 45;
 export const tileKey = (i, j) => i + ',' + j;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
-// A pile of triangles that becomes one geometry. Corners are not shared: the land is drawn in flat, painted facets.
+// A pile of triangles that becomes one geometry. Corners are not shared: floors are flat, painted facets. A corner with 8 numbers brings its
+// own normal (wild ground), so hills and cliffs are round and the line where rock begins isn't a saw.
 export function pile() {
   const pos = [], nor = [], uv = [], col = [];
   const a = V(), b = V(), n = V();
@@ -16,7 +17,7 @@ export function pile() {
     tri(p, q, r, up, tint) {                       // p, q, r = [x, y, z, u?, v?]
       a.set(q[0] - p[0], q[1] - p[1], q[2] - p[2]); b.set(r[0] - p[0], r[1] - p[1], r[2] - p[2]); n.crossVectors(a, b).normalize();
       if (up && n.y < 0) { [q, r] = [r, q]; n.negate(); }
-      for (const c of [p, q, r]) { pos.push(c[0], c[1], c[2]); nor.push(n.x, n.y, n.z); uv.push(c[3] ?? 0, c[4] ?? 0); if (tint) col.push(tint[0], tint[1], tint[2]); }
+      for (const c of [p, q, r]) { pos.push(c[0], c[1], c[2]); c.length > 7 ? nor.push(c[5], c[6], c[7]) : nor.push(n.x, n.y, n.z); uv.push(c[3] ?? 0, c[4] ?? 0); if (tint) col.push(tint[0], tint[1], tint[2]); }
     },
     quad(p, q, r, s, up, tint) { this.tri(p, q, r, up, tint); this.tri(p, r, s, up, tint); },
     box(cx, cy, cz, w, h, d, yaw, tint) {          // six sides, uv in meters
@@ -85,7 +86,7 @@ export function buildLand(land, H, dressed = false) {      // dressed: real step
       const i = Math.round((x - x0) / H.step), j = Math.round((z - z0) / H.step); return i < 0 || j < 0 || i >= H.nx || j >= H.nz ? -1 : j * H.nx + i;
     };
     const covered = (x, z) => { const k = own(x, z); return k >= 0 && H.owner[k] >= 0; };
-    const corner = (i, j) => { const x = x0 + i * s, z = z0 + j * s, k = own(x, z); let y = H.wild.at(i, j); if (k >= 0 && H.owner[k] >= 0) y = Math.min(y, H.ground[k] - .3); return [x, y, z]; };
+    const corner = (i, j) => { const x = x0 + i * s, z = z0 + j * s, k = own(x, z); let y = H.wild.at(i, j); if (k >= 0 && H.owner[k] >= 0) y = Math.min(y, H.ground[k] - .3); const u = (H.wild.at(i - 1, j) - H.wild.at(i + 1, j)) / 2 / s, v = (H.wild.at(i, j - 1) - H.wild.at(i, j + 1)) / 2 / s, l = Math.hypot(u, 1, v); return [x, y, z, 0, 0, u / l, 1 / l, v / l]; };
     for (let j = 0; j < nj; j++) for (let i = 0; i < ni; i++) {
       const x = x0 + i * s, z = z0 + j * s, e = s / 2, d = s * .98;
       if (covered(x, z) && covered(x + d, z) && covered(x, z + d) && covered(x + d, z + d) && covered(x + e, z + e)) continue;
@@ -95,10 +96,11 @@ export function buildLand(land, H, dressed = false) {      // dressed: real step
     }
   }
   // ---- terraces ----
-  for (const t of land.terraces || []) {
-    pave(t.skin); const shape = t.poly.map(p => new THREE.Vector2(p[0], p[1]));
-    for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(shape, [])) lay(...[a, b, c].map(k => [t.poly[k][0], t.h, t.poly[k][1]]));
-    const edge = stepsAlong(t.poly, 1, true), turn = THREE.ShapeUtils.area(shape) > 0 ? 1 : -1;
+  for (const t of land.terraces || []) {      // show: what is drawn when that isn't the same as where one walks (a model brings its own ground), false = nothing
+    if (t.show === false) continue; const poly = t.show || t.poly;
+    pave(t.skin); const shape = poly.map(p => new THREE.Vector2(p[0], p[1]));
+    for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(shape, [])) lay(...[a, b, c].map(k => [poly[k][0], t.h, poly[k][1]]));
+    const edge = stepsAlong(poly, 1, true), turn = THREE.ShapeUtils.area(shape) > 0 ? 1 : -1;
     side(edge.map(p => [p[0], p[1], t.h]), turn, t, true);
   }
   // ---- stairs, ramps and paths that climb ----

@@ -37,12 +37,16 @@ export function createMapDirector({ map, layout, hooks, looks, colliders, rng, s
     looks.gate(k, open, quiet || first); if (!quiet && !first && !gates[k].path.secret && hyp(me().x - gates[k].x, me().z - gates[k].z) < 30) hooks.sfx(open ? 'gateOpen' : 'gateShut');
   }
 
+  // While the last one stands, a low iron rail shuts the mouth of the room: the way behind you is no dry place to wait in
+  const mouth = endWay ? (() => { const q = endWay.at(endWay.sb), out = []; for (let s = -endWay.w / 2 - .4; s <= endWay.w / 2 + .41; s += .6) out.push({ x: q.x - q.uz * s, z: q.z + q.ux * s, r: .5 }); return out; })() : [];
+  function shutMouth(on) { if (!endWay) return; for (const c of mouth) { const i = colliders.indexOf(c); if (!on && i >= 0) colliders.splice(i, 1); if (on && i < 0) colliders.push(c); } looks.rail?.(endWay, on); }
+
   // ---------- showing S ----------
   function show(quiet) {
     const was = last; last = copy(S);
     for (const g of gates) setGate(g.k, unlocked(g.path) && !locked(g.path) && !byDoor(g.path) && !rules.shut?.(g.path.id, S), quiet);
     if (D) { const inside = S.st[end.i] !== 'ahead'; looks.hideGate(endWay.gate, !inside); if (inside) D.hide(); else if (!S.flags.door) D.ready(!!S.open[endWay.id]); }
-    if (end) hooks.nextBoss(!!S.flags.mini);
+    if (end) { hooks.nextBoss(!!S.flags.mini); shutMouth(S.st[end.i] === 'active'); }
     looks.ways(p => unlocked(p) && !locked(p) && !p.secret, S);
     if (!was || quiet) { for (const k in S.flags) rules.flag?.(k, S.flags[k], true); chests(true); progress(); return; }
     for (const i in S.st) if (S.st[i] !== was.st[i]) {

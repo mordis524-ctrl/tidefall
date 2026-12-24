@@ -1,0 +1,18 @@
+<!doctype html>
+<!-- THE REDMOON COAST'S OWN CREATURES.
+  redmoon-creatures-test.html?look                 all six on one line, no game. &state=wind:.8 (or one per creature: idle,wind:.5) &kinds=stack,strayGate &ink = black outlines &view=close &face=.3 &mood=moor|vines
+  redmoon-creatures-test.html?kind=strayGate       the real game on an empty field with three of them   &n=1 how many  &elite  &rare  &lvl=28  &cls=rogue  &god
+  redmoon-creatures-test.html?camp=moor5           that camp of the land, asleep until you come close -->
+<meta charset=utf-8><title>Redmoon creatures</title>
+<style>body{margin:0;overflow:hidden;background:#1a1030}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script>
+{
+  const P = new URLSearchParams(location.search);
+  if (P.has('look')) { const s = document.createElement('script'); s.type = 'module'; s.src = 'js/land/foes/lookPage.js'; document.head.append(s); }
+  else {
+    const old = P.toString(); if (!P.has('kind') && !P.has('camp')) P.set('kind', 'strayGate'); if (!P.has('play')) P.set('play', ''); if (!P.has('lvl')) P.set('lvl', 28); P.set('zone', 'redmoonField'); if (P.toString() !== old) history.replaceState(0, '', '?' + P);
+    fetch('index.html').then(r => r.text()).then(h => { h = h.replace(/<script type="module"[^>]*src="[^"]*main\.js[^"]*"[^>]*><\/script>/, '<script type="module" src="js/land/foes/fightPage.js"><\/script>'); document.open(); document.write(h); document.close(); });
+  }
+}
+</script>

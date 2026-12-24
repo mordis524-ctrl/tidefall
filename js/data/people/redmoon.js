@@ -81,7 +81,7 @@ const FIRST=[
   {id:'linnet',name:'Linnet',job:'Lights the lamps',at:[4,34.6],face:.2,look:{model:'heroF',hair:'#c06a34',dye:{main:'ember',trim:'snow',metal:'sunGold'},scale:.98,prop:'ladder'},
     spots:[
       {when:{quest:[STEPS,'new']},at:AT.firstLamp},{when:{quest:[STEPS,'lamp']},at:AT.firstLamp},{when:{quest:[STEPS,'line']},at:by(AT.tideLine,-3,-.6)},{when:{quest:[STEPS,'haul']},at:[-3.4,63]},
-      {when:{quest:[STEPS,'lemons']},at:[4.5,60]},{when:{quest:[STEPS,'knife']},at:[-1.4,35.4]},{when:{quest:[STEPS,'gate']},at:by(AT.gate,1.6,-.6)},{when:{quest:['redmoon.wayDown','line']},at:by(AT.tideLine,0,-1.6)},{when:{quest:['redmoon.sayWhen','bell']},at:by(AT.bell,4.4,2)},{when:pick('redmoon.halfStep','twelve'),at:[14.5,15.5]}],
+      {when:{quest:[STEPS,'lemons']},at:[4.5,60]},{when:{quest:[STEPS,'knife']},at:[-1.4,35.4]},{when:{quest:[STEPS,'gate']},at:by(AT.gate,1.6,-.6)},{when:{quest:['redmoon.wayDown','line']},at:[2.4,69.4]},{when:{quest:['redmoon.sayWhen','bell']},at:by(AT.bell,4.4,2)},{when:pick('redmoon.halfStep','twelve'),at:[14.5,15.5]}],
     voice:{pitch:292,sway:.32,pace:9.4,size:.86,breath:.08,buzz:'soft',bounce:.18},lines:[
       {id:'linnet.free1',once:true,weight:6,when:pick('redmoon.moon','free'),text:'It goes dark, and I light them, and it gets light, and I put them OUT! And then I’m DONE! Every DAY! I’ve got a hobby now! It’s whistling! I’m terrible!'},
       {id:'linnet.free2',weight:1,when:pick('redmoon.moon','free'),text:'You can see all the way to your island in the daytime. It’s so small! You live on a CRUMB!'},

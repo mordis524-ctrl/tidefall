@@ -11,6 +11,7 @@ import { PAINTS, SKINS, COLORS, LOOK } from './redmoonColors.js';
 import { PIECES } from './redmoonMade.js';
 import { houseRow, dress, blocksOf, lightsOf, redRope } from './redmoonDress.js';
 import { SPACES } from './redmoonRooms.js';
+import { CHANGES } from './redmoonChanges.js';
 import { REDMOON_SKY } from './redmoonSky.js';
 import { REDMOON_BAY } from './redmoonBay.js';
 
@@ -58,9 +59,9 @@ const terraces = [
   { id: 'fishPier', h: 1, skin: 'quay', rail: 0, poly: [[-30, 94], [-20, 94], [-20, 109], [-30, 109]] },
   { id: 'breakwater', h: 1, skin: 'quay', rail: 0, poly: [[50, 94], [57, 93], [64, 104], [62, 121], [55, 121], [56, 106]] },
   // a low stone causeway from the breakwater to the island of the tower
-  { id: 'causeway', h: 1, skin: 'quay', rail: 0, poly: [[60, 108.6], [70, 111.6], [80, 113.6], [80, 119.8], [69, 118], [60, 115.4]] },
-  { id: 'towerWharf', h: 1, skin: 'quay', rail: 0, poly: [[75.4, 113], [80, 113.6], [83, 124], [90, 130], [90, 134.8], [83.6, 134.8], [78.4, 130.4], [75.4, 123]] },
-  { id: 'towerIsle', h: 1, skin: 'quay', rail: 0, poly: Array.from({ length: 28 }, (_, i) => [+(TOWER[0] + Math.sin(i / 28 * 6.2832) * 16).toFixed(2), +Math.min(134.8, TOWER[1] + Math.cos(i / 28 * 6.2832) * 16).toFixed(2)]) },
+  { id: 'causeway', h: 1, skin: 'quay', rail: 0, poly: [[60, 108.6], [70, 111.6], [80, 113.6], [80, 119.8], [69, 118], [60, 115.4]], show: [[60, 108.6], [70, 111.6], [77.9, 113.2], [77.5, 119.2], [69, 118], [60, 115.4]] },
+  { id: 'towerWharf', h: 1, skin: 'quay', rail: 0, poly: [[75.4, 113], [80, 113.6], [83, 124], [90, 130], [90, 134.8], [83.6, 134.8], [78.4, 130.4], [75.4, 123]], show: [[75.4, 113], [78, 113.4], [77.3, 118], [78.2, 123], [80.7, 127.4], [84.6, 130.7], [87.4, 131.9], [84.6, 134.6], [83.2, 134.4], [78.4, 130.4], [75.4, 123]] },      // the island's own lawn begins where the paving ends
+  { id: 'towerIsle', h: 1, skin: 'quay', rail: 0, show: false, poly: Array.from({ length: 28 }, (_, i) => [+(TOWER[0] + Math.sin(i / 28 * 6.2832) * 16).toFixed(2), +Math.min(134.8, TOWER[1] + Math.cos(i / 28 * 6.2832) * 16).toFixed(2)]) },
   { id: 'quay', name: 'Harbor Row', h: 1, skin: 'quay', rail: 0, poly: [[-61, 68], [62, 68], [61, 97], [-34.6, 97], [-34.6, 86.6], [-43.4, 86.6], [-43.4, 97], [-60, 97]] },
   { id: 'slip', h: -2.4, skin: 'quay', rail: 0, poly: [[-43.4, 86.6], [-34.6, 86.6], [-34.6, 99], [-43.4, 99]] },      // water comes in here, to the door below the tide line
   { id: 'ledge', h: 8, skin: 'garden', poly: [[60, 40], [83, 41], [83.5, 53], [78, 63], [60, 65]] },
@@ -127,8 +128,10 @@ const stairs = [
 // ---------- paths, bridges ----------
 const roads = [
   { skin: 'dirt', w: 4.6, pts: [[-58, 92], [-84, 91.5], [-112, 93], [-150, 91]] },
-  { skin: 'shingle', w: 5, pts: [[58, 90], [82, 89], [gorgeX(74), 74], [gorgeX(50), 50], [gorgeX(20), 20], [gorgeX(-10), -10], [gorgeX(-34), -34], [gorgeX(-60), -60], [gorgeX(-88), -88], [92, -98]] },
-  { skin: 'shingle', w: 3.6, pts: [[gorgeX(80), 80], [113, 88]] },
+  { skin: 'shingle', w: 5, pts: [[58, 90], [79, 92], [91, 90], [98.4, 81], [98, 72], [gorgeX(62), 60], [gorgeX(50), 50], [gorgeX(20), 20], [gorgeX(-10), -10], [gorgeX(-34), -34], [gorgeX(-60), -60], [gorgeX(-88), -88], [92, -98]] },
+  { skin: 'shingle', w: 3.6, pts: [[98.4, 81], [113, 88]] },
+  // worn ground around a place (patch: no lanterns along it): Jo's forge, the house on its side, Marl's yard
+  { skin: 'shingle', w: 8.4, patch: true, pts: [[78.6, 85.4], [87.4, 85.4]] }, { skin: 'shingle', w: 5.4, patch: true, pts: [[84.4, 80], [94.6, 79.6]] }, { skin: 'dirt', w: 9.8, patch: true, over: true, pts: [[-83.4, -16.8], [-80.4, -16.8]] }, { skin: 'dirt', w: 3.4, patch: true, over: true, pts: [[-72, -15], [-79, -15.4]] },
   { skin: 'dirt', w: 4, pts: [[134, 60], [136, 47], [142, 20], [139, 8]] },
   { skin: 'dirt', w: 3.4, pts: [[142, 14], [156, 4], [156, -22], [152, -36]] },
   { skin: 'dirt', w: 3.4, pts: [[126, 47], [136, 47]] },
@@ -195,17 +198,19 @@ const secrets = [
 ];
 
 // ---------- enemies: only outside the city ----------
+// The coast's own creatures (js/data/land/redmoonFoes.js, docs/design/redmoon-creatures.md). Every camp has about the health and the reward it had with
+// the enemies of the first zones. Terraces: grapes and scarecrows. Gorge: waterspouts and gates. Moor and east rim: gates, stones, coats.
+const G = 'sourGrapes', B = 'strawBoss', D = 'downspout', Y = 'strayGate', K = 'stack', T = 'goodCoat';
 const camps = [
-  { id: 'beach', at: [-136, 92], foes: ['crab', 'sailor', 'sailor'] }, { id: 'vines1', at: [-120, 76], foes: ['sailor', 'archer', 'sailor'] }, { id: 'vines2', at: [-112, 54], foes: ['skeleton', 'skeleton', 'archer'] }, { id: 'vines2w', at: [-150, 54], foes: ['crab', 'sailor', 'archer'] },
-  { id: 'vines3', at: [-106, 34], foes: ['skeleton', 'sailor', 'skeleton', 'archer'] }, { id: 'vines4', at: [-140, 2], foes: ['crab', 'archer', 'sailor'] }, { id: 'villaYard', name: 'The villa yard', at: [-132, -26], foes: ['frostTitan', 'skeleton', 'archer', 'skeleton'], chief: true },
-  { id: 'gorge1', at: [gorgeX(66) - 3, 66], foes: ['crab', 'crab', 'sailor'] }, { id: 'gorge2', at: [gorgeX(-34), -34], foes: ['skeleton', 'archer', 'crab', 'skeleton'] }, { id: 'rim1', at: [148, 52], foes: ['sailor', 'archer', 'sailor'] }, { id: 'rim2', at: [158, 6], foes: ['skeleton', 'archer', 'archer', 'skeleton'] }, { id: 'rim3', name: 'The toll thieves', at: [138, -40], foes: ['frostTitan', 'sailor', 'archer', 'sailor'], chief: true },
-  { id: 'moor1', at: [-96, -88], foes: ['skeleton', 'skeleton', 'archer', 'skeleton'] }, { id: 'moor2', at: [2, -122], foes: ['skeleton', 'crab', 'archer'] }, { id: 'moor3', at: [58, -104], foes: ['frostTitan', 'skeleton', 'archer'] }, { id: 'moor4', at: [146, -110], foes: ['frostTitan', 'frostTitan', 'archer'] },
-  { id: 'moor5', at: [128, -156], foes: ['frostTitan', 'skeleton', 'skeleton', 'archer'] }, { id: 'moor6', at: [-136, -140], foes: ['frostTitan', 'archer', 'archer', 'skeleton'] }, { id: 'moor7', name: 'The north cairns', at: [30, -182], foes: ['frostTitan', 'frostTitan', 'skeleton', 'archer'], chief: true }, { id: 'moor8', at: [-24, -176], foes: ['crab', 'frostTitan', 'archer'] },
+  { id: 'beach', at: [-136, 92], foes: [D, G, G, G] }, { id: 'vines1', at: [-120, 76], foes: [G, B, G, G] }, { id: 'vines2', at: [-112, 54], foes: [G, G, B] }, { id: 'vines2w', at: [-150, 54], foes: [B, G, G, G, G] },
+  { id: 'vines3', at: [-106, 34], foes: [G, G, G, B] }, { id: 'vines4', at: [-140, 2], foes: [B, G, G, G, B] }, { id: 'villaYard', name: 'The villa yard', at: [-132, -26], foes: [K, Y, T, Y], chief: true },
+  { id: 'gorge1', at: [gorgeX(66) - 3, 66], foes: [D, D, Y] }, { id: 'gorge2', at: [gorgeX(-34), -34], foes: [Y, Y, D, Y] }, { id: 'rim1', at: [148, 52], foes: [Y, T, Y, Y] }, { id: 'rim2', at: [158, 6], foes: [Y, Y, T, Y] }, { id: 'rim3', name: 'The toll thieves', at: [138, -40], foes: [K, Y, T, Y], chief: true },
+  { id: 'moor1', at: [-96, -88], foes: [Y, Y, T, Y] }, { id: 'moor2', at: [2, -122], foes: [Y, Y, T, Y, Y] }, { id: 'moor3', at: [58, -104], foes: [K, Y, T] }, { id: 'moor4', at: [146, -110], foes: [K, D, T, Y] },
+  { id: 'moor5', at: [128, -156], foes: [K, Y, Y, T] }, { id: 'moor6', at: [-136, -140], foes: [K, T, Y, Y] }, { id: 'moor7', name: 'The north cairns', at: [30, -182], foes: [K, K, Y, T], chief: true }, { id: 'moor8', at: [-24, -176], foes: [K, Y, Y, T, Y] },
 ];
 
 // ---------- everything else that stands on the land (redmoonDress.js), what of it is in the way, and where its lamps throw light ----------
 const rope = redRope(STREET.slice(1, -1));
-solids.push({ kind: 'none', x: 23, z: -52.4, w: 13.4, d: 1, yaw: 0 });          // the carved wall
 solids.push({ kind: 'none', x: 45.2, z: 11.2, w: 1.2, d: 2.8, yaw: 0 });          // a gap between two houses nobody should squeeze into
 solids.push({ kind: 'none', x: TOWER[0], z: TOWER[1], r: 9.7 });
 const bosses = [{ id: 'vinegar', name: 'Old Vinegar', at: VINEGAR, r: 13, level: 20 }, { id: 'longlegs', name: 'The Longlegs Arch', at: LONGLEGS, r: 17, level: 28 }, { id: 'shepherd', name: 'The Shepherd of No Sheep', at: SHEPHERD, r: 26, level: 40 }];
@@ -223,10 +228,10 @@ const inlays = [
 export const brookX = z => gorgeX(z) + 6.4 + 1.5 * Math.sin(z * .16);
 const brooks = [{ w: 3, pts: Array.from({ length: 58 }, (_, i) => { const z = -84 + i * 3; return [+brookX(z).toFixed(2), z]; }) }, { w: 2, pts: [[116, -112], [121, -104], [118, -97], [112, -92], [108, -86], [brookX(-83), -83]] }];
 const placed = dress({ rope, plots, stairs, terraces, solids, bridges, camps, spots, secrets, roads, bosses, overlooks, inlays, brooks, skins: SKINS });
-solids.push(...placed.flatMap(p => p.ghost ? [] : blocksOf(p).map(b => ({ ...b, kind: 'none' }))));
+solids.push(...placed.flatMap(p => p.ghost || p.late ? [] : blocksOf(p).map(b => ({ ...b, kind: 'none' }))));
 const lights = placed.flatMap(lightsOf);
 // lanterns of one piece that hang close together make one pool on the ground, not five on top of each other
-const pools = []; for (const l of lights) { if (l.r <= 1.5) continue; const p = pools.find(q => q.of === l.of && Math.hypot(q.x - l.x, q.z - l.z) < 5); if (p) { p.n++; p.x += (l.x - p.x) / p.n; p.z += (l.z - p.z) / p.n; p.r = Math.max(p.r, l.r); } else pools.push({ ...l, n: 1 }); }
+const pools = []; for (const l of lights) { if (l.r <= 1.5 || l.of.late) continue; const p = pools.find(q => q.of === l.of && Math.hypot(q.x - l.x, q.z - l.z) < 5); if (p) { p.n++; p.x += (l.x - p.x) / p.n; p.z += (l.z - p.z) / p.n; p.r = Math.max(p.r, l.r); } else pools.push({ ...l, n: 1 }); }
 
 const box = (a, b, c, d) => [[a, b], [c, b], [c, d], [a, d]];
 export const REDMOON = {
@@ -235,7 +240,7 @@ export const REDMOON = {
   outline: [[-172, 97], [-60, 98.5], [-31, 98], [-31, 111], [-19, 111], [-19, 98], [15.5, 99], [15.5, 121], [25.5, 121], [25.5, 98], [50, 98], [53, 108], [53, 123], [64, 123], [65, 119], [75.2, 121.4], [75.2, 124], [78, 131], [83, 134.9], [87, 134.9], [97, 134.6], [101, 133], [106.6, 126], [108.6, 118], [104, 107], [92, 102], [81, 106], [77, 112], [66, 109], [66, 102], [80, 99], [140, 97], [172, 88], [172, -198], [90, -202], [0, -199], [-90, -202], [-172, -198]],
   coast: [[-195, 99], [-60, 98], [-31, 98], [-31, 110], [-19, 110], [-19, 97], [16, 98], [16, 121], [25, 121], [25, 98], [50, 98], [55, 122], [63, 122], [64, 117], [77, 120], [79, 127], [84, 132], [92, 133.8], [100, 132], [106, 126], [107, 118], [104, 108], [92, 103], [82, 106], [78, 113], [65, 110], [65, 102], [195, 96], [195, -225], [-195, -225]],
   tall: { house: 6.6, tall: 8.6, cottage: 4.4, shop: 5.4, hall: 8.2, stall: 2.6, palace: 13, tower: 30, villa: 7.4, barn: 5 },   // walls of each kind, without the roof
-  dress: placed, lights, rope, carving: { x: 23, z: -52.4, w: 13, h: 3.1 },
+  dress: placed, lights, rope, changes: CHANGES,
   terraces, stairs, roads, bridges, plots, solids, spots, secrets, camps, rooms: SPACES, giants: true,
   forbidden: [[[80, 98], [114, 98], [114, 118], [92, 118], [82.6, 112.6]], Array.from({ length: 18 }, (_, i) => [TARN.at[0] + Math.sin(i / 18 * 6.2832) * (TARN.r - 1.5), TARN.at[1] + Math.cos(i / 18 * 6.2832) * (TARN.r - 1.5)])],
   bosses,
@@ -256,10 +261,11 @@ export const REDMOON = {
     { id: 'terraces', name: 'The Terraces', level: [16, 24], poly: box(-200, -60, -60, 140) }, { id: 'gorge', name: 'The Broken Aqueduct', level: [20, 30], poly: box(60, -60, 200, 140) },
     { id: 'moor', name: 'Redmoon Moor', level: [28, 40], poly: box(-200, -230, 200, -60) },
   ],
-  // what grows where (js/land/cover.js): by wild paint or by floor. kinds = 0 grass, 1 heather, 2 fern, 3 flowers, 4 tall dry grass, 5 clover, 6 thrift, 7 reeds
+  // what grows where (js/land/cover.js): by wild paint or by floor. kinds = 0 grass, 1 heather, 2 fern, 3 flowers, 4 tall dry grass, 5 clover, 6 thrift, 7 reeds,
+  // 8 cotton grass, 9 bluebells, 10 gorse, 11 wine red grass, 12 moss with stars, 13 red heather, 14 poppies, 15 rust bracken. drifts = patches: [most, some, few]
   cover: {
-    coast: { thick: .8, size: .8, kinds: [4, 0, 6, 3] }, vines: { thick: .8, size: .75, kinds: [0, 5, 3, 4] }, rim: { thick: .85, size: .85, kinds: [4, 0, 6, 1, 3] }, gorge: { thick: .85, size: .85, kinds: [2, 0, 7, 5, 6] },
-    moor: { thick: 1, size: .95, kinds: [1, 1, 0, 4, 2] }, high: { thick: 1, size: 1, kinds: [1, 4, 1, 6] }, garden: { thick: .7, size: .62, kinds: [0, 5, 3, 3, 6] }, farm: { thick: .8, size: .72, kinds: [0, 5, 3, 4] },
+    coast: { thick: .8, size: .8, kinds: [4, 0, 6, 3] }, vines: { thick: .8, size: .75, kinds: [0, 5, 3, 4] }, rim: { thick: .92, size: .85, drifts: [[0, 14, 3], [4, 0, 14], [11, 4, 6], [0, 3, 9], [10, 0, 3], [6, 0, 5], [4, 11, 0]] }, gorge: { thick: .9, size: .85, drifts: [[2, 0, 5], [15, 2, 12], [0, 9, 5], [7, 0, 2], [2, 12, 9], [0, 6, 5]] },
+    moor: { thick: 1, size: .95, drifts: [[1, 13, 2], [8, 0, 12], [11, 4, 13], [13, 1, 8], [10, 4, 12], [9, 0, 2], [0, 12, 9], [15, 11, 4], [1, 4, 9]] }, high: { thick: 1, size: 1, drifts: [[8, 11, 4], [13, 12, 1], [11, 4, 8], [1, 13, 12], [12, 8, 9], [4, 15, 13]] }, garden: { thick: .7, size: .62, kinds: [0, 5, 3, 3, 6] }, farm: { thick: .8, size: .72, kinds: [0, 5, 3, 4] },
   },
   campRules: { place: 34, remove: 52, leash: 27, again: 260, loot: { gold: [14, 24], stones: 1, potions: 1 } },
 };

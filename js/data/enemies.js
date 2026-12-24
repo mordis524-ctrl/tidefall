@@ -2,6 +2,7 @@ import { TOLL_BODY } from './tollkeeper.js';
 import { FAIR } from './bossFair.js';
 import { UNFIN_BODY } from './unfinished.js';
 import { VESPER_BODY, VESPER_LEVEL } from './vesperlock.js';
+import { redmoonFoes } from './land/redmoonFoes.js';   // LAND:
 import { ICE_MOBS, SNAIL, NEW, NEW_BOSS, NEW_ENEMY } from './newLooks.js';
 // One entry per enemy type. Change a value here and every copy of that enemy changes.
 export const ENEMIES={
@@ -53,6 +54,7 @@ export const ENEMIES={
   icicleLobber:{name:'Icicle Lobber',hp:30,hpW:6,spd:[2.4,3],dmg:10,dmgW:2,range:8.5,atkCd:2.4,xp:18,size:1,ranged:true,soulOf:'archer',...ICE_MOBS.lobber},
   // Ember Depths: one in three Lava Beetles is a Cinder Snail, with the beetle's own numbers.
   cinderSnail:{name:'Cinder Snail',hp:22,hpW:5,spd:[3.8,4.8],dmg:5,dmgW:1.2,reach:1.2,atkCd:1,xp:9,size:.9,soulOf:'lavaBeetle',...SNAIL}};
+Object.assign(ENEMIES,redmoonFoes(ENEMIES));   // LAND: the Redmoon Coast's own creatures
 // NEW LOOKS (Dec 22): puts the Blender models on, one switch each in js/data/newLooks.js. Numbers above stay as they are.
 // OLD_LOOKS = the entries as they were, for named foes switched back to their old model (js/bellwake/foes.js).
 export const OLD_LOOKS=Object.fromEntries(Object.entries(ENEMIES).map(([id,d])=>[id,{...d}]));

@@ -1,0 +1,31 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Tidefall · pet battle test</title>
+<!-- One pet battle without the land.  ?mine=pip,bud,kip  ?theirs=zip,kip,bud  ?seed=5  ?none (a hero without pets)  ?look (only the field, for pictures)  ?hand (the clock stands still: step(seconds) moves it) -->
+<link rel="stylesheet" href="css/tideglass.css"><link rel="stylesheet" href="css/petBattle.css">
+<style>@font-face{font-family:Fraunces;src:url(assets/fonts/Fraunces_700Bold.ttf);font-weight:700}html,body{margin:0;height:100%;overflow:hidden;background:#140a2c;font-family:Nunito,system-ui,sans-serif}canvas{position:fixed;inset:0}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<body><script type="module">
+import { renderer } from './js/core.js';
+const Q = new URLSearchParams(location.search), HAND = Q.has('hand');
+if (Q.has('look')) {
+  const { createStage } = await import('./js/battles/stage.js'), { createActor } = await import('./js/battles/actor.js'), stage = await createStage({ renderer });
+  const spots = [[-.72, 0, -1.6], [.42, 0, 1.75], [2.9, 0, 2.7], [-2.9, 0, 1.6]], yaws = [.32, Math.PI + .12, Math.PI + .9, -2.0], ids = (Q.get('mine') || 'pip,zip,bud,kip').split(','); const pets = [];
+  for (const [i, id] of ids.entries()) { const a = await createActor(id); a.place(spots[i], yaws[i]); stage.add(a); pets.push(a); }
+  Object.assign(globalThis, { stage, pets, ready: true, step(s) { for (let q = 0; q < s; q += .05) stage.step(.05); stage.draw(); return stage.bits.count; } });
+  let last = performance.now(); if (HAND) step(.2); else renderer.setAnimationLoop(n => { stage.frame((n - last) / 1000); last = n; }); addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); stage.size(); });
+}
+else {
+  // the whole battle. For tests: ?hand, then `await go(seconds)`, `pick(n)` presses the button with that key, `await turn(n)` = pick and play the round to its end
+  const { petBattle } = await import('./js/battles/battle.js'), { bringPeople } = await import('./js/battles/people.js'), list = k => Q.get(k)?.split(',').map(id => ({ id, name: id[0].toUpperCase() + id.slice(1), own: true })), log = globalThis.results = []; let last = performance.now();
+  const ALL = ['watchThis', 'warmingUp', 'deepBow', 'crowdLovesMe', 'timber', 'underTheCap', 'yawnsAreCatching', 'justSitting', 'happyTail', 'bathTime', 'bigWetEyes', 'comeHere', 'comingThrough', 'honeyForAll', 'whatsInHere', 'caughtYou', 'swap', 'snack', 'nap', 'place'], pets = Q.has('none') ? [] : (list('mine') || []).map(p => ({ ...p, friend: Q.has('friend') }));
+  const start = async () => {
+    const r = await petBattle.start({ renderer, hero: { name: 'Tester', pets, lost: log.filter(r => r.won === false).length }, theirs: list('theirs'), quick: Q.has('quick'), still: HAND, dressUp: S => bringPeople(S, { standIn: 'heroWarrior' }), seen: Q.has('seen') ? ALL : [], seed: Q.has('seed') ? +Q.get('seed') : undefined }); log.push(r); if (r.again) return start();
+    if (!HAND) { const b = document.createElement('button'); b.textContent = 'Play again'; b.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);padding:16px 30px;font:700 20px Nunito,sans-serif;border:0;border-radius:18px;background:#ffcf5a'; b.onclick = () => { b.remove(); start(); }; document.body.append(b); }
+  };
+  const nap = ms => new Promise(r => setTimeout(r, ms)), desk = () => document.querySelector('#petBattle.choosing .pbDesk');
+  Object.assign(globalThis, { petBattle, desk, pick(n) { const b = desk()?.querySelector(`[data-key="${n}"]`); b?.click(); return b?.innerText; },
+    async go(s, draw = true) { for (let i = 0; i < 400 && !petBattle.on; i++) await nap(100); for (let t = 0; t < s && petBattle.on; t += .05) { petBattle.stage.step(.05); await nap(0); } if (draw) petBattle.stage?.draw(); return petBattle.state?.b.round; },
+    async turn(n, most = 60) { const said = pick(n); let t = 0; do { await go(.5, false); t += .5; } while (!desk() && petBattle.on && t < most); petBattle.stage?.draw(); return [said, t, petBattle.state?.b.round]; } });
+  start().catch(e => { console.error('battle', e); throw e; }); addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); petBattle.size(); });
+  if (!HAND) renderer.setAnimationLoop(n => { petBattle.frame((n - last) / 1000); last = n; });
+}
+</script>

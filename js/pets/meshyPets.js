@@ -186,7 +186,7 @@ export async function createMeshyPet(id) {
     holder.position.y=lift+Math.sin(hop*PET_RULES.hopRate)*PET_RULES.hopHeight;
     t += dt;
     unlife();
-    olW.value = Math.min(OL_MAX, Math.max(OL_MIN, OL_NEAR * OL_REF / Math.max(2, camera.position.distanceTo(root.position))));
+    olW.value = Math.min(OL_MAX, Math.max(OL_MIN, OL_NEAR * OL_REF / Math.max(2, (opts?.eye||camera.position)/* PET BATTLES: their own camera */.distanceTo(root.position))));
     if (mixer) {
       if (moving !== wasMoving) {
         const [from, to] = moving ? [idle, walk] : [walk, idle];

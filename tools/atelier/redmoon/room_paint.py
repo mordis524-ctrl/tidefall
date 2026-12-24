@@ -135,7 +135,7 @@ def odds(n=1024,seed=420):
 def school(n=1024,seed=510):
     """The Late Room. Top 1024 x 512: the board with the sentence that stops (SENTENCE: the writer may change it). Below: the chalk circle on the
     floor, the line somebody added, the slate with an A, the star chart."""
-    SENTENCE=['Tonight you will learn','how to hold on,','and after that']
+    SENTENCE=['The one thing you','must always','remember is']
     from PIL import ImageFont
     base='/usr/share/fonts/truetype/google-fonts/';c=[base+'ofl/gelasio/Gelasio-Italic[wght].ttf',base+'Lora-Italic-Variable.ttf','/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf'];fp=[f for f in c if Path(f).exists()][0]
     F=lambda z:ImageFont.truetype(fp,z);st=strokes(n,n,seed,.35,1.8);b=noise(n,n,80,140,seed+1);dust=noise(n,n,1.4,1.4,seed+2);yy,xx=np.mgrid[:n,:n].astype(np.float32)

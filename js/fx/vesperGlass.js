@@ -35,13 +35,15 @@ export const GLASS = `uniform vec3 g_mint,g_teal,g_rose,g_plum,g_amber,g_brass,g
     float seam=smoothstep(.055,.03,abs(p.x))*step(.02,u); c=mix(c,g_ink,seam*step(1.6,lr));
     return vec4(c,mix(.86,1.,max(f,lead))); }`;
 
+// SEE THROUGH: glass between the camera and your hero gives way around him, with an edge as ragged as the pieces. HERO = the middle of his body
+export const HERO = { value: new T.Vector3(0, -999, 0) };
 // a pane that stands on the floor (foot at y = 0), seen from both sides. body: GLSL that sets c and a (p = metres on the pane)
-export function glassPlane(w, h, body, more = {}, { order = 5, flat = false, seg = 1 } = {}) {
-  const geo = new T.PlaneGeometry(w, h, seg, 1); if (flat) geo.rotateX(-Math.PI / 2); else geo.translate(0, h / 2, 0);
+export function glassPlane(w, h, body, more = {}, { order = 5, flat = false, seg = 1, see = 0, shape = null, move = '' } = {}) {   // see = how clear it gets around the hero, shape + move = another shape, and GLSL that moves its corners v
+  const geo = shape || new T.PlaneGeometry(w, h, seg, 1); if (shape); else if (flat) geo.rotateX(-Math.PI / 2); else geo.translate(0, h / 2, 0);
   const extra = Object.entries(more).map(([n, u]) => `uniform ${typeof u.value === 'number' ? 'float' : u.value.isVector2 ? 'vec2' : 'vec3'} ${n};`).join('');
-  const m = new T.Mesh(geo, new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, toneMapped: false, uniforms: { k: { value: 0 }, t: { value: 0 }, ...paints(), ...more },
-    vertexShader: `varying vec2 P; varying vec3 W; void main(){ P=${flat ? 'vec2(position.x,position.z)' : 'position.xy'}; vec4 q=modelMatrix*vec4(position,1.); W=q.xyz; gl_Position=projectionMatrix*viewMatrix*q; }`,
-    fragmentShader: `varying vec2 P; varying vec3 W; uniform float k,t; ${extra} ${GLASS} void main(){ vec2 p=P; vec3 c=vec3(0.); float a=1.; ${body} if(a<.004) discard; gl_FragColor=vec4(c,clamp(a,0.,1.));
+  const m = new T.Mesh(geo, new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, toneMapped: false, uniforms: { k: { value: 0 }, t: { value: 0 }, hero: HERO, ...paints(), ...more },
+    vertexShader: `varying vec2 P; varying vec3 W; uniform float k,t; ${shape ? 'attribute vec3 mid,rnd;' : ''} void main(){ vec3 v=position; ${move} P=${flat ? 'vec2(position.x,position.z)' : 'position.xy'}; vec4 q=modelMatrix*vec4(v,1.); W=q.xyz; gl_Position=projectionMatrix*viewMatrix*q; }`,
+    fragmentShader: `varying vec2 P; varying vec3 W; uniform float k,t; ${more.hero ? '' : 'uniform vec3 hero;'} ${extra} ${GLASS} void main(){ vec2 p=P; vec3 c=vec3(0.); float a=1.; ${body} ${see ? `{ vec3 vR=normalize(W-cameraPosition), vH=hero-cameraPosition; float vL=dot(vH,vR), off=length(vH-vR*vL)+.30*(pieces(vec2(P.x*1.7,P.y*1.7)).x-.5); a*=1.-${see.toFixed(2)}*step(distance(W,cameraPosition),vL+.9)*smoothstep(1.75,1.05,off); }` : ''} if(a<.004) discard; gl_FragColor=vec4(c,clamp(a,0.,1.));
       #include <colorspace_fragment>
     }` }));
   m.frustumCulled = false; m.renderOrder = order; m.userData.painted = true; return m;

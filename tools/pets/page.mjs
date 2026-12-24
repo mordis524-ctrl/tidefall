@@ -1,0 +1,12 @@
+// From the root of the repo, a server on PORT (8783):  turn.sh node tools/pets/page.mjs "pet-battle-test.html?hand&seed=5&quick" tools/pets/lists/evening.js out_ [390 844]
+// Pictures of the pet battle page at any window size; its clock stands still between them (?hand), so nothing is missed on a slow machine.
+// Lists: moves (all sixteen), grands, evening (a whole battle, buttons really pressed), asleep (with ?look&hand). land.js is for tools/dev/play.mjs.
+import { createRequire } from 'module'; const require = createRequire('/home/claude/cdn/'); const { chromium } = require('playwright-core'); import fs from 'fs';
+const [url, file, pre, w = 1280, h = 720] = process.argv.slice(2), list = eval(fs.readFileSync(file, 'utf8')), t0 = Date.now();
+const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--mute-audio'] });
+const p = await b.newPage({ viewport: { width: +w, height: +h }, hasTouch: +w < 600, isMobile: +w < 600 }), bad = new Set(); p.setDefaultTimeout(120000);
+p.on('pageerror', e => bad.add('ERR ' + e.message + ' ' + (e.stack || '').split('\n').slice(1, 4).join(' | '))); p.on('console', m => ['error', 'warning'].includes(m.type()) && bad.add('CON ' + m.text().slice(0, 700)));
+await p.route('https://cdn.jsdelivr.net/npm/three@0.170.0/**', r => r.fulfill({ path: '/home/claude/cdn/node_modules/three/' + r.request().url().split('three@0.170.0/')[1].split('?')[0], contentType: 'text/javascript' })); await p.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
+await p.goto(`http://127.0.0.1:${process.env.PORT || 8783}/` + url, { waitUntil: 'load', timeout: 120000 }); for (let i = 0; i < 100 && !await p.evaluate('!!(globalThis.go||globalThis.ready)'); i++) await p.waitForTimeout(300);
+for (const [n, js, pic = true] of list) { const r = await Promise.race([p.evaluate(js).catch(e => 'FAIL ' + e.message.slice(0, 300)), new Promise(r => setTimeout(() => r('TIMEOUT'), 100000))]); if (pic) { await p.waitForTimeout(120); await p.screenshot({ path: pre + n + '.jpg', type: 'jpeg', quality: 88 }); } console.log(((Date.now() - t0) / 1000).toFixed(0) + 's', n, JSON.stringify(r)?.slice(0, 700)); if ((Date.now() - t0) > 340000) { console.log('time is up'); break; } }
+console.log([...bad].filter(x => !/fonts\.g|ERR_FAILED|404|GPU stall|GL Driver/.test(x)).join('\n') || 'no page errors'); await b.close();

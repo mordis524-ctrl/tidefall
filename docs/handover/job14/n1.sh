@@ -1,0 +1,4 @@
+. /home/claude/work/job14/moves.sh n1; P="64,-59,65,-53.5"
+c="$START;;$(F $P W);;$(T .8 w1);;$(T 1.27 w2);;$(T 1.5 w3);;$(T 1.72 w4);;s:40;;$(F $P melee);;$(T .93 c0);;$(T 1.0 c1);;$(T 1.12 c2);;s:40;;$(F 64,-60,65,-52 E);;$(T 1.1 l1);;$(T 1.62 l2);;$(T 2.0 l3);;s:40;;$(F 62,-46,64,-54 E);;$(T 1.64 l5);;s:40;;js:SET(64,-60.5,65,-49.5);;s:4;;js:tfBossTest.brain.test.setPhase(3);;s:70;;$(F 64,-61,65,-50.5 trick);;$(T 1.3 r1);;$(T 2.4 r2);;js:SET(64,-61,64.6,-54.4);;s:3;;shot:r3;;js:SET(64,-61,65,-50.5);;$(T 2.86 r4);;until:tfBossTest.brain.boss.act?.kind==='caught';;s:2;;shot:t1;;until:tfBossTest.brain.boss.stun>0;;s:6;;shot:t2;;s:34;;shot:t3;;js:SET(64,-55,64.8,-57);;s:20;;shot:shine"
+bash /home/claude/work/heavy.sh timeout 590 node $W/drive.mjs $D "?bossTest=vesperlock&lvl=35" "$c" 1280 720
+bash $W/sheet.sh $D 4 640 w1 w2 w3 w4 c0 c1 c2 l1 l2 l3 l5 r1 r2 r3 r4 t1 t2 t3 shine

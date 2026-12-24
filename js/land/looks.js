@@ -74,11 +74,18 @@ export function groundPaint(land, night = null) {      // night = { WET, nightUn
           else if(floorKind==0){ vec3 t=texture2D(pTurf,tfAt.xz/5.2).rgb*.7+texture2D(pTurf,tfAt.zx/13.7+.31).rgb*.3; float green=smoothstep(-.02,.10,diffuseColor.g-diffuseColor.r),blue=smoothstep(.0,.08,diffuseColor.b-diffuseColor.g); d=vec3(mix(mix(t.g,t.r,green),t.b,blue)); d=.5+(d-.47)*1.5; }
           grain=dot(d,vec3(.34)); diffuseColor.rgb*=mix(vec3(1.),d*2.,floorKind==9?0.:1.); }
         ${steep}
-        if(steep>.01){                                   // a cliff at night: big split blocks in layers, moss on every ledge, dark cracks
-          vec2 q=abs(tfUp.x)>abs(tfUp.z)?tfAt.zy:tfAt.xy; q+=.35*vec2(sin(q.y*.7+q.x*.21),sin(q.x*.33)); vec3 b1=texture2D(pSlabs,q*vec2(.085,.15)).rgb,b2=texture2D(pSlabs,q*vec2(.23,.36)+.37).rgb;
-          float g1=dot(b1,vec3(.34)),g2=dot(b2,vec3(.34)),layer=.5+.5*sin(q.y*2.1+1.3*sin(q.x*.27)+.8*sin(q.x*.9)),crack=smoothstep(.22,.42,g1);
-          vec3 stone=mix(rockLow,rockHigh,clamp(.18+.55*g1+.35*layer*g2,0.,1.))*(.45+.95*g1)*mix(.42,1.,crack)*(.8+.4*g2);
-          float ledge=smoothstep(.80,.97,layer)*smoothstep(.35,.6,g2+.15*sin(q.x*1.7)); stone=mix(stone,vec3(.10,.30,.20)*(.6+g2),ledge*.75);
+        if(steep>.01){                                   // a cliff at night: layers of rock, each its own color and thickness, leaning a little; weather runs down them, moss sits on the ledges
+          float up=tfAt.y+.55*sin(tfAt.x*.11+tfAt.z*.07)+.22*sin(tfAt.x*.31-tfAt.z*.37+1.3)+.08*sin(tfAt.x*1.3+tfAt.z*1.1);
+          float along=abs(tfUp.x)>abs(tfUp.z)?tfAt.z:tfAt.x;
+          vec3 n1=texture2D(rockMap,vec2(along*.085,up*.028)).rgb,n2=texture2D(rockMap,vec2(along*.19,up*.24)+.37).rgb;
+          float L=up*.82+.42*sin(up*1.9)+.5*(n1.g-.66),id=floor(L),f=fract(L),h1=fract(sin(id*78.233+3.1)*43758.5453),h2=fract(sin(id*39.42+1.7)*24634.6345);
+          float grainy=dot(n2,vec3(.34)),streak=smoothstep(.45,.85,n1.r);
+          vec3 stone=mix(rockLow*1.12,rockHigh*1.12,.12+.70*h1+.25*streak)*mix(vec3(1.22,.90,.84),vec3(.88,1.0,1.10),h2)*(.55+.80*grainy);
+          stone*=mix(.42,1.,smoothstep(.0,.20,f))*(1.+.75*smoothstep(.72,.90,f)*(1.-smoothstep(.95,1.,f)));                       // dark under each layer, light on its lip
+          float split=along*(.16+.12*h1)+h2*7.+.10*sin(up*2.6+h1*6.),cell=floor(split),gap=abs(fract(split)-.5);                   // a split here and there, never a grid
+          stone*=1.-.55*step(.52,fract(sin(cell*12.98+id*4.1)*43758.5))*smoothstep(.462,.494,gap)*smoothstep(.05,.3,f);
+          float ledge=smoothstep(.55,.88,f)*smoothstep(.02,.32,.5*sin(along*.42+h2*9.)+.35*sin(along*1.13+id*2.)+(n1.b-.62)),run=smoothstep(.45,.75,.5*sin(along*.9+h1*20.)+.5*n2.g)*smoothstep(.8,.1,f)*step(.5,h2)*.8;
+          stone=mix(stone,vec3(.13,.46,.30)*(.55+1.2*grainy),max(ledge*.9,run*.45)); float g1=grainy;
           diffuseColor.rgb=mix(diffuseColor.rgb,stone,steep); grain=mix(grain,g1,steep); }`)
         .replace('#include <opaque_fragment>', `{ vec2 lamp=lanterns(tfAt); vec3 warm=nLampColor*lamp.x*1.75+vec3(.16,.95,.62)*lamp.y*.8; outgoingLight*=mix(floorKind>0?vec3(.60,.70,.98):vec3(.80,.90,1.)*mix(1.3,1.,smoothstep(.55,.8,tfUp.y)),vec3(.72),min(1.,lamp.x*1.3)); outgoingLight+=diffuseColor.rgb*warm;     // cool night between, gold under the lamps
             float wetness=floorKind>0?smoothstep(.7,.95,tfUp.y):0.; if(wetness>.01) outgoingLight=mix(outgoingLight,wetStone(outgoingLight,diffuseColor.rgb,tfAt,normalize(tfUp),normalize(cameraPosition-tfEye),grain),wetness); }

@@ -1,6 +1,6 @@
 # Polish list: what falls short of a 9
 
-The owner, Dec 23: "we're shooting for a nine. But as long as it's over an eight, you can keep it in the game... keep a list of anything that does fall short of the nine that does go in the game. So maybe we can make another pass later on."
+The owner, Dec 23, 2:08 pm: small things may be a little under 8; the main, really fun stuff should be 8 and above. The owner, earlier: "we're shooting for a nine. But as long as it's over an eight, you can keep it in the game... keep a list of anything that does fall short of the nine that does go in the game. So maybe we can make another pass later on."
 
 Scores are from a scorer who had not seen the builder's score, from still pictures. When a piece reaches 9, take it off this list. Anyone who puts something under 9 in the game adds a line here.
 
@@ -23,6 +23,9 @@ Scores are from a scorer who had not seen the builder's score, from still pictur
 | Drowned Keep title | 8.3 | Hard white strips where the letters meet the water; the crab is cropped | Soft broken foam, crab moved in | zoneTitles |
 | Ice Caverns title | 8.2 | Stray cyan slivers and a dark wedge between the c and e of "Ice"; both creatures small and stuck in the corners | Remove the slivers, bring the creatures inward, bigger, with shadows at their feet | zoneTitles |
 | Row of buffs and status effects | 8.6 | Icons touch, the time rings are thin, the megaphone doesn't say "hit harder" | A little air between them, thicker rings, a sword for War Cry | statusRow |
+| Status looks on the body (two tries, two scorers) | poison 8.1, burning 8, cold 7.8 to 8.3, stunned 7.6 to 8.4, stronger 7.8, frozen 7.2 to 8.4, shield 7.6 to 8.6 | Solid painted ice with an edge (the first version scored better), fire without a flat base, stars that never cross the face, frost flower less like paper | statusLooks |
+| Ember Depths title (second try) | 7.8 | Golem fully in the picture, feet on the ground, light on his edge; lavafalls need a source and a rougher shape; no dark chips in "Depths", drips of different sizes | zoneTitles |
+| Tidemark effects at 8: Bright Spoils, Not Yet, Bad Idea, Cometwick, Bellringer, Pocket Parade | 8 | small flaws each | See the scorer's notes: smaller star and bell, rounder glow, bigger lanterns | OVER8 in js/items/markLooks.js |
 | Weapon glow by rarity | 8.4 | A line 1 or 2 pixels wide from the game camera; common and uncommon look alike | Halo 1.5 times wider from rare up, a little ground light on orange and purple | weaponGlow |
 | New Rogue and Ranger bodies | 8.3 | See job 4 in HANDOFF.md. The Ranger's hands have been fixed since | | heroRogue, heroRanger |
 | New Mage body | 8.2 | See job 4 in HANDOFF.md | | heroMage |
@@ -39,10 +42,9 @@ Scores are from a scorer who had not seen the builder's score, from still pictur
 
 | What | Score | First fix | Link |
 |---|---|---|---|
-| Tidemark effects at 8: Bright Spoils, Not Yet, Bad Idea, Cometwick, Bellringer, Pocket Parade | 8 | See the scorer's notes: smaller star and bell, rounder glow, bigger lanterns | new=markLooks |
-| Ember Depths title (second try) | 7.8 | Golem fully in the picture, feet on the ground, light on his edge; lavafalls need a source and a rougher shape; no dark chips in "Depths", drips of different sizes | zone=emberDepths&title=1 |
-| Status looks on the body (two tries, two scorers) | poison 8.1, burning 8, cold 7.8 to 8.3, stunned 7.6 to 8.4, stronger 7.8, frozen 7.2 to 8.4, shield 7.6 to 8.6 | Solid painted ice with an edge (the first version scored better), fire without a flat base, stars that never cross the face, frost flower less like paper | new=statusLooks |
 | Finding your hero in a big crowd (with or without statuses) | 5.7 to 6.8 | A strong ring or outline for the hero while enemies cover him; fewer bars and names in a pile | any big fight |
+| **The Tollkeeper** (a main thing, needs one more pass before he goes live) | 8.0 | Phases 2 and 3: keep the clean bell of phase 1, widen the crack, remove a chunk or two, pour light out; today it warps into a snout with eyes. Eleven Bells: waiting marks brighter, whole over stones and columns. Water: less pure white, softer foam, real drops. Smeared shoulder and hands. Name off the screen's edge | bossTest=tollkeeper |
+| Vesperlock | 8.2 | The player's trick (7.5): one clear wall into the small door, one bright door out behind him. Bar the Way (7.6): two solid doors meet before they shatter. Death (7.8): head always in sight, the eye sits in the keyhole | bossTest=vesperlock |
 | Two-handed weapons | 7 to 8 | Running: lower the weapon, let the arms sway | new=twoHands |
 | Blacksmith and Gambler | 7 to 8 | Repaint the card backs, line up the buttons, move the Gambler away from the Class Master | new=shops |
 | Boss door, entrances, deaths | 6 to 8.5 | The Frost Troll breaking out of the ice; real pieces of the boss in the death scenes | new=bossDoor |

@@ -1,0 +1,4 @@
+(()=>{const L=[];const J=s=>`(async()=>{${s}})()`;const A=eval(require('fs').readFileSync('tools/pets/lists/moves.js','utf8'));L.push(A[0],['h1',A[1][1].replace("S.shot('home',0);","S.shot('home',0);st.b.sides[side].front=mi;st.b.sides[1-side].front=ti;"),false]);
+const M=[['bigFinish',0,1,0,[2.6,4.0,5.0,5.6,6.3,6.9,7.5,8.6]],['hundredAutumns',1,0,0,[1.1,3.6,5.6,6.6,7.6,8.8]],['everyLantern',2,2,0,[2.6,3.6,4.6,5.6,6.4,7.4]],['midsummer',0,0,1,[3.2,4.2,5.0,6.0,7.0,7.8,8.8]],['yawnsAreCatching',1,1,0,[1.1]],['underTheCap',1,0,0,[.5]],['warmingUp',0,1,0,[1.6,2.0]]];
+for(const [id,a,b,s,T,inf] of M){let t=0;L.push([id+'_s',`run1('${id}',${a},${b},${s},${JSON.stringify(inf||{})})`,false]);T.forEach((x,i)=>{L.push([id+i,`go(${(x-t).toFixed(2)})`]);t=x;});L.push([id+'_e',J(`let t=0;while(busy1===true&&t<9){await go(.5,false);t+=.5}return [busy1,t]`),false]);}
+return L;})()

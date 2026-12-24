@@ -37,15 +37,23 @@ The second boss, Everything on Hold, has no body of its own: it is the room's `c
 
 `grayRoom.js` is still imported as a fallback: `rooms.js` uses `grayRoom` only for a room marked `gray`, and there are none; `grayLoad` only steps in if a room has no `load_<id>` node. It can stay.
 
-## Nodes that wait for code
-| Node | Room | What it should do |
+## Moving parts (all wired, December 23, `js/dungeons/checkNodes.js`)
+| Node | Room | What it does |
 |---|---|---|
-| `tortoise`, `egg` (hidden) | Live Animals | secret 3: he gets up .34 m (`moves.tortoise`), the egg shows |
-| `drawerT` | Under T | slides out .5 m in x; the hat and the ticket are inside |
-| `drawer` | The Big Hoist | the drawer with your name slides out .75 m in z |
-| `signs` in the JSON | several | words for the signs, for example PLEASE DO NOT UNHOOK in Small Items |
+| `tortoise`, `egg` | Live Animals | secret 3: he gets up when he gets his lettuce. The egg is one of the common pets that the hero doesn't own yet, or 150 gold |
+| `drawerT` | Under T | slides out while the drawer is talked about, and in again |
+| `drawer` | The Big Hoist | the drawer with your name slides out during the tug of war |
+| `chest_lid` | both secret rooms | opens and stays open |
+| `signs` in the JSON | Small Items | words on the board |
+| the chest under the bathtub | Heavy Goods | made in code. The tub stands on it from the start, a little crooked; pull it up to get in. After that the tub is a load like the others |
 
-Already working: `gate_*`, `chest_lid`, `rope_*`, `cord_*`, `cracks`, `wall_E/F/G` with `ends_*`, `crane`, `load_arm*`, `web_tight` and `web_slack`.
+**Secret 3, the lettuce:** one Porter of the last wave in Heavy Goods wears the small box on his cap. When he goes home he leaves it on the floor (`mine().box`, saved). Carried through the gates; put down or thrown it is back where he left it.
+
+Also working: `gate_*`, `rope_*`, `cord_*`, `cracks`, `wall_E/F/G` with `ends_*`, `crane`, `load_arm*`, `web_tight` and `web_slack`.
+
+## Played through, December 23
+In the real game with a stepped clock and a hero who walks, hauls, fights and talks: all ten rooms, every wave, the Head Porter with his three phases and the bed, the crane with all four loads and the last rope, all three secrets, both chests in the secret rooms and the one under the tub, the drawer, the four hooks, the talk at the end (`you`), and the way back out to the market. No page errors. Hits were six times as hard as a player's, and nothing could hurt him (see `st.invuln` in tower-status.md), so **nobody has tested how difficult it is**. With real numbers at level 24 the Head Porter fell in nine seconds: the two big ones now take at least 200 and 220 plain blows (`hits` in checkroomFoes.js). A Mage who only stood there and fired needed 61 seconds for the Head Porter and had 14 percent of her health left, and 104 seconds for the crane.
+**Found and mended on the way:** the hero landed outside the Piano Bar and bounced back; in Long-Term enemies could appear behind a shelf where nobody could reach them; coming up from the Piano Bar he stood in the hole; near the lower edge of big rooms he stood behind his own skill bar (`sway` in js/land/rooms.js); and the last fight could go on forever, when a load was beaten by a burn or a poison while it was still falling.
 
 ## Changes to the plan's data
 - Live Animals: the cages at the back are two racks now, they blocked gate E0.
@@ -72,5 +80,5 @@ Needs Python with `bpy` (only for baking the light) and Pillow. A room takes abo
 ## Weak spots
 - Long-Term, Small Items and The Big Hoist have the most triangles. Not measured on a real phone.
 - Under T: from our camera the walls of tags are seen at a steep angle and read as stripes.
-- Not played to the end by hand: the Head Porter's phases 2 and 3 and the last moments were seen on the test page, not in a fight.
-- The plan has a chest under the bathtub in Heavy Goods. It isn't modeled.
+- The endings `self` and `told` were not played, nor losing against either boss.
+- In Under T the drawer that opens is a little behind him while the talk is on.

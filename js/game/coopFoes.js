@@ -76,6 +76,7 @@ export const HOST_HEARS = {
   slow(n, f, s) { const e = known.get(n); if (!e) return; status.set(e, 'chill', { seconds: s, slow: Math.min(.9, f), told: true, from: coop.friend?.name });/* STATUS */ e.baseSpd ??= e.spd; e.slowT = Math.max(e.slowT || 0, s); e.spd = Math.min(e.spd, e.baseSpd * (1 - Math.min(.9, f))); },
   // the friend's Cyclone pulls enemies toward them: on until the next word (or .3 s of silence)
   drag(radius, mps) { dragging = radius > 0 ? { radius, mps, t: .3 } : null; },
+  nudge(n, what) { const e = known.get(n); if (e && !e.dead) G.vale?.foes?.nudge(e, what); },   // LAND: the friend went through a gate, or into a coat (js/land/foes/)
   heal(n, h) { const e = known.get(n); if (e && !e.dead) e.hp = Math.min(e.max, e.hp + h); },
 };
 
@@ -111,6 +112,7 @@ export const GUEST_HEARS = {
   },
   aim(n, ux, uz) { const e = known.get(n); if (!e || e.dead) return; clearAim(e); startAim(e, { x: e.g.position.x + ux * 5, z: e.g.position.z + uz * 5 }); },
   shot(n, ux, uz, x, z) { const e = known.get(n); if (!e || e.dead) return; e.aim = 0; e.ux = ux; e.uz = uz; fireArrow(e); const a = arrows.at(-1); a.m.position.x = x; a.m.position.z = z; },
+  does(n, state, a) { const e = known.get(n); if (e && !e.dead) G.vale?.foes?.hear(e, state, a, foeOf); },   // LAND: what a creature of the coast starts to do
   split(n, size, max) { const e = known.get(n); if (e?.elite) { e.elite.split = true; e.max = max; elites.sizeTo(e, size); } },
   ward(n, left) { const e = known.get(n); if (e?.elite) while (e.elite.shield > left) elites.blocks(e); },
   struck(n, w, dx, dz) { const e = known.get(n); if (e && !e.dead) reactTo(e, weightAt(w), dx, dz); },   // HITFEEL: a hit by the host

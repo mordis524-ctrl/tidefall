@@ -15,7 +15,7 @@ export const VESPER_PLACE = {
   start: 1.5,                              // he comes this far out of the arch when he wakes
   chest: [64, -57],
   // three pairs of prints, from the farthest (smallest) to the sill. at = metres in front of the door, side = to the side, size = metres long, turn = radians
-  prints: [{ at: 9.6, side: -1.7, size: .62, turn: .30 }, { at: 7, side: -.75, size: .76, turn: .16 }, { at: 4.4, side: -.1, size: .90, turn: .03 }],
+  prints: [{ at: 9.6, side: -1.7, size: .84, turn: .30 }, { at: 7, side: -.75, size: .98, turn: .16 }, { at: 4.4, side: -.1, size: 1.12, turn: .03 }],
   step: 1.05,                              // this close to a pair counts as walking over it
   sill: 2.75,                              // this close to the shut door wakes him once all three are lit
   forget: 34,                              // go this far away and the prints go dark again
@@ -51,7 +51,7 @@ export const VESPER_KIT = {
   // W: two doors slam together along a lane around you. The ends of the lane stay open
   W: { name: 'Bar the Way', cooldown: 10, range: 12, windup: 1.25, again: 1.12, halfM: 4.3, lengthM: 8, damage: 72, look: { warn: 'vesperTelegraph', doors: 'vesperBars' } },
   // E, from phase 2: he leaps at you. What he stamps into the floor stays: a threshold that remembers which way you crossed it
-  E: { name: 'Threshold', cooldown: 9.5, range: 15, windup: 1.58, radiusM: 3.2, damage: 104, liftM: 2.2, stuckSeconds: .95, fromPhase: 2, look: { warn: 'vesperTelegraph', land: 'vesperStamp' } },
+  E: { name: 'Threshold', cooldown: 9.5, range: 15, windup: 1.58, radiusM: 3.2, damage: 104, liftM: 2.2, landM: 2.5, stuckSeconds: .95, fromPhase: 2, look: { warn: 'vesperTelegraph', land: 'vesperStamp' } },
   // R, from phase 3: he folds shut and a wall of light bursts out of the lock. aim = seconds in which he still turns after you
   R: { name: 'Last Entry', castAtPhase: [3], cooldown: 17, windup: 2.75, aim: 1.5, backM: 3, widthM: 15, lengthM: 28, speed: 10.5, thickM: 1.1, damage: 116, walls: [1, 2], gap: .95, tiredSeconds: 1.1, dusk: { color: [.035, .03, .16], strength: .36 }, look: { warn: 'vesperRoad', mood: 'arenaTint', burst: 'vesperLatch', safe: 'vesperSafe' } },
   print: { radiusM: 1.5, crossM: .95, armM: 1.65, life: 30, most: 2, facing: .3 },   // crossM: you crossed it, armM: how far away you must have been. facing: how well the arrow must point at him (1 = exactly)

@@ -11,6 +11,7 @@ const patch = (f, s) => { const sub = (a, b) => { if (!s.includes(a)) throw new 
   if (f === '/js/boss/drownedCaptain.js') sub('return { start, think,', 'return { haz: () => ({ K, swings, waves, shots }), start, think,');
   if (f === '/js/boss/iceGiant.js') sub('return { start, think,', 'return { haz: () => ({ K, swings, mists, icicles, chunks, blizzard: () => blizzard, radius: blizzardRadius }), start, think,');
   if (f === '/js/boss/forgeTyrant.js') sub('return { start, think,', 'return { haz: () => ({ K, swings, blobs, puddles, meteors, floor: () => floor }), start, think,');
+  if (f === '/js/boss/tollkeeper.js') sub('return { start, warm, think:', 'return { haz: hazards, start, warm, think:');
   if (f === '/js/elites.js') sub('const patches = [],', 'const patches = globalThis.__patches = [],'); return s; };
 const server = http.createServer((q, r) => { const f = decodeURIComponent(q.url.split('?')[0]), file = f.startsWith('/__three/') ? path.join(three, f.slice(9)) : path.join(root, f);
   try { let b = fs.readFileSync(file); if (f.endsWith('.js') && !f.startsWith('/__')) b = patch(f, b.toString()); if (f === '/index.html') b = b.toString().replaceAll('https://cdn.jsdelivr.net/npm/three@0.170.0/', '/__three/'); r.writeHead(200, { 'content-type': types[path.extname(f)] || 'application/octet-stream' }); r.end(b); } catch (e) { if (e.code !== 'ENOENT') console.error(e.message); r.writeHead(404); r.end(); } }).listen(0);

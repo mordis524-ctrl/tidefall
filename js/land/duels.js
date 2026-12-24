@@ -67,12 +67,14 @@ export function createDuels(env,{folk}){
       }
     });
   }
+  // He left the game between the fight and the last loop: the Hitch still lies there when he comes back.
+  function lay(){if(now)return;now=createHitch(env,{...HITCH_COURT,done(){}});now.finish();}
   function fall(){
     if(!now||now.over)return false;st.hp=1;st.target=null;env.game.G.moving=env.game.G.held=false;st.jump=st.dodge=null;env.sfx('land');env.shake(.5);
     down.t=2.6;now.end(false,1700);return true;
   }
   const down={t:0};
-  return {fight,fall,get boss(){return now?.frameScale?now:null;},get on(){return !!now&&!now.over;},get kneeling(){return down.t>0;},get man(){return now?.man?.me.id||null;},
+  return {fight,fall,lay,get boss(){return now?.frameScale?now:null;},get on(){return !!now&&!now.over;},get kneeling(){return down.t>0;},get man(){return now?.man?.me.id||null;},
     update(dt){now?.update?.(dt);if(down.t>0){down.t-=dt;st.frozen=Math.max(st.frozen,.1);st.invuln=Math.max(st.invuln||0,.4);if(down.t<=0&&st.hp<st.maxHp*.6)st.hp=st.maxHp*.6;}
       if(now&&!now.over&&!now.man&&Math.hypot((now.spec.at||[player.position.x])[0]-player.position.x,(now.spec.at||[0,player.position.z])[1]-player.position.z)>34)now.end(null);},
     stop(){now?.end(null);now?.dispose?.();now=null;down.t=0;}};

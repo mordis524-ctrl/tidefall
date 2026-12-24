@@ -43,7 +43,7 @@ export const KEEP_MAP = {
         [{ count: 5, mix: { skeleton: 3, archer: 1 } }, { count: 6, mix: mixed, elites: 1, eliteMix: { skeleton: 1 } }, { count: 5, mix: { sailor: 1, skeleton: 1 }, elites: 1, eliteMix: { archer: 1 } }]] },
     { id: 'unpaid', name: 'The Unpaid Toll', type: 'treasure', walls: 2.2, at: [-70, -20], r: [7.5, 7.5], y: .7, lump: .04, level: 5, chest: [-2.4, -2.6], bossChest: [2.4, -2.6],
       loot: { gold: [80, 120], coins: 12, stones: 2, potions: 2 } },
-    { id: 'end', name: 'The Great Door', type: 'boss', walls: 3.6, at: [-40, 9], r: [16, 16], y: .7, lump: 0, level: 6, closed: true },
+    { id: 'end', name: 'The Toll House', type: 'boss', walls: 3.6, at: [-40, 9], r: [16.6, 16.6], shape: 'box', corner: 2, y: .7, level: 6, closed: true },
     // the secrets (always last: they are not on the map)
     { id: 'pocket', name: 'The Air Pocket', type: 'treasure', walls: 2.4, at: [-56, 82], r: [4.8, 4.6], y: -1.4, lump: .06, level: 3, secret: true, dry: true, parent: 'causeway', chest: [-1.6, -1.6], loot: { gold: [40, 60], coins: 8, stones: 1, potions: 1 } },
     { id: 'crypt', name: 'Under the Altar', type: 'fight', walls: 2.6, at: [-10, -72], r: [8.5, 7.5], y: -1.8, lump: .05, level: 6, lock: true, secret: true, dry: true, parent: 'chapel', chest: [0, -3.5], loot: { gold: [90, 130], coins: 12, stones: 3, potions: 1 },
@@ -69,10 +69,11 @@ export const KEEP_MAP = {
   ],
 
   // ---------- who waits behind the great door ----------
-  // boss: null = nobody lives there yet: the door stays shut and the way home opens in front of it. With a boss id (js/data/enemies.js)
-  // the door opens once the Captain is down and room 10 is solved. The fight starts in `startLast` in js/runs/mapGame.js, nowhere else.
+  // The Tollkeeper (js/data/tollkeeper.js). His door opens once the Captain is down and room 10 is solved. The fight starts in `startLast` in
+  // js/runs/mapGame.js, nowhere else. boss: null (or &last=none on the link) = nobody lives there: the door stays shut and the way home opens
+  // in front of it. half = how far his water reaches from the middle of the room.
   // at = where the boss stands, seen from the middle of the room. stones, columns = dry places and cover (ZONE.tollRoom, in the zone's meters).
-  last: { room: 'end', boss: null, at: [0, -6], stones: [[-8.6, -6.2], [8.6, -6.2], [-8.6, 6.4], [8.6, 6.4]], columns: [[-5.4, -3.9], [5.4, -3.9], [-5.4, 4.1], [5.4, 4.1]] },
+  last: { room: 'end', boss: 'tollkeeper', at: [0, -6], half: 16.4, stones: [[-9, -6.4], [9, -6.4], [-9, 6.2], [9, 6.2]], columns: [[-5.5, -7.9], [5.5, -7.9], [-5.5, 4], [5.5, 4]] },
 
   // ---------- the tide ----------
   // levels = water height; a hero on ground lower than the water by `wades` or more is slower. It starts when somebody reaches `from`,
