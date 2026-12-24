@@ -50,6 +50,8 @@ Goal: all done by the end of Thursday, Dec 24. This list wins over everything ol
 
 **Side chats (10:25 pm):** the owner may open extra chats, one job each, briefs in docs/side/. Branches: A n6-toll, B job19-crab, C n9-bars, D n10-speed, E n11-unlock, F n12-giants, G n13-viewer. **Lead: before you start one of these jobs, look whether its branch has fresh pushes. If it has, it is taken.** They push only their own branch, the lead reviews and merges.
 
+**Dec 24, 2 am: the list is done** except job 8 (on hold). Everything was tested once at the end (HANDOFF.md, top entry). Left for the lead: review and merge finished parts of `demo`, the 9 AM update.
+
 **Overnight, a second lead (0:35 am):** the demo of the first land, docs/side/H.md, branch `demo`, switch `demo`. We review and merge its finished parts. It leaves css/, menus, hud and our bosses alone.
 
 **Decided by the owner tonight:**
