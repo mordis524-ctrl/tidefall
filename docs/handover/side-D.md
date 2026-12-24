@@ -10,7 +10,7 @@
 | Frost Troll | 6 -> 0 | 0.9 | 3 -> 0 |
 | Forge Tyrant | 0 | 0.5 | 5 -> 1 |
 | Bellwake, a walk with four fights and a world boss | 4 -> 0 | 7.0 -> 1.3 MB | 31 -> 1 |
-| Vesperlock's gate in the meadow | 4 -> 0 | 7.1 -> 1.2 MB | 4 -> 5 (noise) |
+| Vesperlock's gate in the meadow | 4 -> 0 | 7.1 -> 1.2 MB | 4 -> 0 |
 | Elites and rares, Ember Depths | 11 -> 0 | 0.6 | 1 (the finder itself) |
 | Necromancer (lichKing) | 4 -> 0 | 5.8 -> 0.7 MB | 54 -> 1 |
 | Redmoon walk | 10 -> 6 | 13.1 -> 1.2 MB | 11 -> 5 |
@@ -32,6 +32,8 @@ The milliseconds come from a slow machine that ran two tests at once in the "bef
 ## Weak, and not done
 - **There is no graphics card here.** Programs and MB are exact; how it feels on his PC is not tested.
 - Loading: 11 to 17 more programs are built behind the loading screen. Here it made no clear difference; on Windows the first visit may take a second or so longer.
+- The ghost of the mark `leftBehind` (6 programs) is warmed when the hero wears it as the zone loads. Put on in the middle of a run, it still builds them once.
+- In one of five runs with Vesperlock a single small shadow program (a crab in the meadow, after his death) came late. Not found why.
 - Redmoon: the 5 programs left are the pet battle's Bud on the quay (js/battles/actor.js, not touched), 1 is the shadow of the hero's weapon.
 - Not touched, because it is somebody else's: the minimap (js/map/atlas.js `map.update` asks `clientWidth` every time, which makes the page work out its layout; keep the size and ask on resize) and the bars in js/hud. Together they are about a third of the game code in a fight now, the largest part left.
 - Idea, not done: the sky is painted first and then covered by the ground, about 5% of the picture.
