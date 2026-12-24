@@ -40,7 +40,7 @@ export function createSeraph(env, spec, e, mdl, info, b, night) {
       C.blows.forEach((B, i) => {
         const T1 = at[i]; let o = live[i];
         if (!o && t >= T1 - Math.max(.5, B.wind / (name === 'sweep' ? q : 1)) - .001) {
-          const f = G.toHero(), far = G.far(), go = Math.min(B.step, Math.max(0, far - (B.circle ? .2 : name === 'sweep' ? 2.4 : 2.9))), x0 = G.pos.x, z0 = G.pos.z; o = live[i] = { f, go, wind: T1 - t };
+          const f = G.toHero(), far = G.far(), go = Math.min(B.step, Math.max(0, far - (B.circle ? S.chop - .6 : name === 'sweep' ? 2.4 : 2.9))), x0 = G.pos.x, z0 = G.pos.z; o = live[i] = { f, go, wind: T1 - t };
           let x = x0 + Math.sin(f) * go, z = z0 + Math.cos(f) * go; if (!env.canStand(x, z)) { x = x0; z = z0; } Object.assign(o, { x, z }); const lx = B.circle ? x + Math.sin(f) * S.chop : x, lz = B.circle ? z + Math.cos(f) * S.chop : z; Object.assign(o, { lx, lz });
           const d = go + 2.9, half = B.half * (name === 'sweep' ? 1 : 2.9 / d) + .06 * go;   // from under her feet to where the blade will reach: as wide at your place as the blade is
           o.mark = G.warn(B.circle ? { shape: 'circle', x: lx, z: lz, r: B.r, wind: o.wind, share: B.share, push: 2, sound: 'none' } : name === 'sweep' ? { shape: 'cone', x, z, r: B.r, half, face: f - B.lag, wind: o.wind, share: B.share, push: 1.2, sound: 'none' } : { shape: 'cone', x: x0, z: z0, r: B.r + go, half, face: f, wind: o.wind, share: B.share, push: 1.2, sound: 'none' }); }

@@ -41,10 +41,10 @@ def plates(V,Fc,N,A,k=14,deg=24):      # hammered metal becomes smooth plates, r
         w=np.exp(-((1-(N[i]*N[j]).sum(1))/(1-np.cos(np.radians(deg))))**2)+1e-4;M=np.stack([np.bincount(i,w*N[j,q],n) for q in range(3)],1)+N*.6;N=M/(np.linalg.norm(M,axis=1)[:,None]+1e-9)
     return N
 def trimming(V,Fc,A,raw,least=.00006):      # gold only where there is a real rim, a ridge or a spike: one clean line around every patch, and no crumbs
-    on=raw>.60;f=Fc[on[Fc].all(1)];g=coo_matrix((np.ones(len(f)*2),(np.r_[f[:,0],f[:,1]],np.r_[f[:,1],f[:,2]])),shape=(len(V),)*2);_,l=connected_components(g,directed=False);on&=(np.bincount(l,raw>.92)>10)[l];m=spread(A,on.astype(np.float32),7);on=m>.45;area=np.linalg.norm(np.cross(V[Fc[:,1]]-V[Fc[:,0]],V[Fc[:,2]]-V[Fc[:,0]]),axis=1)/2;va=np.bincount(Fc.ravel(),np.repeat(area/3,3),len(V))
+    on=raw>.60;f=Fc[on[Fc].all(1)];g=coo_matrix((np.ones(len(f)*2),(np.r_[f[:,0],f[:,1]],np.r_[f[:,1],f[:,2]])),shape=(len(V),)*2);_,l=connected_components(g,directed=False);on&=(np.bincount(l,raw>.92)>10)[l];m=spread(A,on.astype(np.float32),22);on=m>.44;area=np.linalg.norm(np.cross(V[Fc[:,1]]-V[Fc[:,0]],V[Fc[:,2]]-V[Fc[:,0]]),axis=1)/2;va=np.bincount(Fc.ravel(),np.repeat(area/3,3),len(V))
     for flip in(False,True):
         q=on^flip;f=Fc[q[Fc].all(1)];g=coo_matrix((np.ones(len(f)*2),(np.r_[f[:,0],f[:,1]],np.r_[f[:,1],f[:,2]])),shape=(len(V),)*2);_,l=connected_components(g,directed=False);small=(np.bincount(l,va)<least*(1. if not flip else .8))[l];on=np.where(q&small,flip,on)
-    return step(.38,.62,spread(A,on.astype(np.float32),8))
+    return step(.36,.64,spread(A,on.astype(np.float32),12))
 src={};low={}         # src: detail to bake from (V,N,A = light, second, glow)   low: V,F
 def main():
     Q=pickle.load(open(WK+'parts.pkl','rb'));trim(Q);names=['arm','torso','leg','tas','thigh'];every=np.concatenate([Q[k]['C'].mean(1) for k in names]);lo,hi=np.percentile(every,(8,96));scv=np.percentile(np.abs(np.concatenate([Q[k]['cv'] for k in names])),85);scw=np.percentile(np.abs(np.concatenate([Q[k]['cw'] for k in names])),85)

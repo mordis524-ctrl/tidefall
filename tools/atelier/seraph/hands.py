@@ -37,7 +37,7 @@ def palm(p):
     d=np.maximum.reduce([np.abs(y-c)-w,x-knuckle-.001,-x-.004]);d=smax(d,smax(z-.0062-(.0035-np.abs(y-c)**2*9),-z-.0092,.003),.005);d=smin(d,cone(p,(.012,.010,-.006),(.030,.0215,-.0125),.0085,.0070),.006)      # the ball of the thumb
     d=smin(d,cone(p,(.010,-.011,-.0045),(.034,-.0165,-.0055),.0075,.0065),.005);return smin(d,sphere(p,(0,0,0),.0138),.004)
 def shell(p):          # the plate on the back of her hand: a ridge down the middle, two lines beside it, three points over the knuckles
-    x,y,z=p.T;s=np.abs(y-.0004);w=np.interp(x,[.004,.018,.044],[.0150,.0215,.0262]);top=.0128-.23*s-7.5*np.maximum(s-.011,0)**1.5+.0016*ss_(.0022,.0006,s)-.0009*ss_(.0012,.0004,np.abs(s-.0075));end=.0475+y*.21+.0042*np.abs(((y-.0002)/.0116+.5)%1-.5)*-2+.0040
+    x,y,z=p.T;s=np.abs(y-.0004);w=np.interp(x,[.004,.018,.044],[.0158,.0232,.0278]);top=.0128-.15*s-4.6*np.maximum(s-.014,0)**1.5+.0016*ss_(.0022,.0006,s)-.0009*ss_(.0012,.0004,np.abs(s-.0075));end=.0475+y*.21+.0042*np.abs(((y-.0002)/.0116+.5)%1-.5)*-2+.0040
     d=np.maximum.reduce([(z-top)*.85,(top-.0042-z)*.85,s-w,x-end,.0065-x]);return d
 def bands(p):          # two narrow rings over the wrist
     r=np.sqrt(p[:,1]**2*.92+p[:,2]**2);a=p[:,0];o=None
@@ -52,7 +52,7 @@ def pieces(mesh):      # -> [(name, V, F, N, A, triangles)] in the sculpture's s
     def add(name,fn,paint,lo,hi,h,tris):
         v,f,n=mesh(fn,lo,hi,h);sh,g=paint(v.astype(F),n);A=np.stack([np.clip(sh,0,1),np.clip(g,0,1),sh*0],1);o.append((name,out(v),f,n@R.T,A,tris))
     add('s_hand_palm',palm,lambda p,N:(.15+.10*N[:,2]+.05*N[:,0],p[:,0]*0),(-.018,-.034,-.026),(.058,.036,.018),.0009,230)
-    add('s_hand_back',shell,lambda p,N:(.40+.26*N[:,2]+.22*ss_(.0024,.0008,np.abs(p[:,1]-.0004))-.22*ss_(.0014,.0004,np.abs(np.abs(p[:,1]-.0004)-.0075)),np.maximum(ss_(.0034,.0022,.0475+p[:,1]*.21+.0042*np.abs(((p[:,1]-.0002)/.0116+.5)%1-.5)*-2+.0040-p[:,0]),ss_(.0026,.0016,np.interp(p[:,0],[.004,.018,.044],[.0150,.0215,.0262])-np.abs(p[:,1]-.0004)))),(.004,-.030,-.018),(.060,.030,.018),.0007,340)
+    add('s_hand_back',shell,lambda p,N:(.40+.26*N[:,2]+.22*ss_(.0024,.0008,np.abs(p[:,1]-.0004))-.22*ss_(.0014,.0004,np.abs(np.abs(p[:,1]-.0004)-.0075)),np.maximum(ss_(.0034,.0022,.0475+p[:,1]*.21+.0042*np.abs(((p[:,1]-.0002)/.0116+.5)%1-.5)*-2+.0040-p[:,0]),ss_(.0026,.0016,np.interp(p[:,0],[.004,.018,.044],[.0158,.0232,.0278])-np.abs(p[:,1]-.0004)))),(.004,-.034,-.018),(.060,.034,.018),.0007,560)
     add('s_hand_band',bands,lambda p,N:(.36+.22*N[:,2],ss_(.0011,.0020,np.minimum(np.abs(p[:,0]+.0015),np.abs(p[:,0]-.0055))-.0004)*0+((np.abs(p[:,0]-.0085)<.0016)|(np.abs(p[:,0]-.0015)<.0014))*1.),(-.008,-.021,-.021),(.012,.021,.021),.0008,240)
     add('s_hand_stud',spikes,lambda p,N:(.45+.25*N[:,2],p[:,0]*0+1),(.034,-.026,-.004),(.066,.030,.020),.0007,110)
     for i in range(4):
