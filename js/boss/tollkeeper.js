@@ -71,11 +71,13 @@ export function createTollkeeper(env) {
     hurl(x, z, ang, len, cx, cz, cr) { sfx('chainThrow'); hook = { x, z, ang, len, t: 0, col: cx === null ? null : { x: cx, z: cz, r: cr }, caught: false, stage: 'fly' }; },
     held() { toast('His chain is caught on the column. Hit him'); sfx('chainCatch'); SHOW.expose(K.E.tugSeconds); if (hook) { hook.stage = 'held'; if (hook.col) play(K.E.look.caught, hook.col.x, hook.col.z, { overrides: { radius: 3 } }); } },
     freed() { hook = null; props.stowChain(); },
-    // Eleven Bells: every place with its number, the times are the same for both
-    bells(list, lvl) {
-      const r = K.R; sfx('bellDraw'); skin.charge(r.lightAt); looks.mood.play(r.look.mood, [.01, .045, .075], .34, .6, r.beatAt + r.count * r.beatEvery - 1, 1); banner('Eleven Bells. Go where it has already rung');
-      const [mx, mz] = list.reduce((m, p) => [m[0] + p[0] / list.length, m[1] + p[1] / list.length], [0, 0]); play(r.look.thread, mx, mz, { ground: true, overrides: { spots: list.map(([x, z]) => [x - mx, z - mz]), lightAt: r.lightAt, lightEvery: r.lightEvery, beatAt: r.beatAt, beatEvery: r.beatEvery, duration: r.beatAt + r.count * r.beatEvery } });
-      list.forEach(([x, z], i) => bells.push({ x, z, i, light: r.lightAt + i * r.lightEvery, burst: r.beatAt + i * r.beatEvery, t: 0, lit: false, lvl }));
+    // Eleven Bells: first he gathers, then the places come in two lots (see `lots`), each around the hero as he stands THEN
+    gather() { const r = K.R; sfx('bellDraw'); skin.charge(r.lightAt); looks.mood.play(r.look.mood, [.01, .045, .075], .34, .6, r.beatAt + r.count * r.beatEvery - 1, 1); banner('Eleven Bells. Go where it has already rung'); },
+    // list = the places, first = the number of the first of them, from = the last place of the lot before (the thread of light goes on from it)
+    bells(list, first, from, lvl) {
+      const r = K.R, t0 = lotAt(first), path = from ? [from, ...list] : list, i0 = first - (from ? 1 : 0), [mx, mz] = path.reduce((m, p) => [m[0] + p[0] / path.length, m[1] + p[1] / path.length], [0, 0]);
+      play(r.look.thread, mx, mz, { ground: true, overrides: { spots: path.map(([x, z]) => [x - mx, z - mz]), lightAt: r.lightAt + i0 * r.lightEvery - t0, lightEvery: r.lightEvery, beatAt: r.beatAt + i0 * r.beatEvery - t0, beatEvery: r.beatEvery, duration: r.beatAt + (first + list.length) * r.beatEvery - t0 } });
+      list.forEach(([x, z], i) => bells.push({ x, z, i: first + i, light: r.lightAt + (first + i) * r.lightEvery, burst: r.beatAt + (first + i) * r.beatEvery, t: t0, lit: false, lvl }));
     },
     clang(x, z) {
       const e = boss, c = props.columns.filter(c => !c.gone).sort((a, b) => dist(a.x, a.z, x, z) - dist(b.x, b.z, x, z))[0]; if (c) props.crumble(c);
@@ -85,6 +87,8 @@ export function createTollkeeper(env) {
     tired() { const e = boss; cue(e, null); e.stun = Math.max(e.stun, K.R.tiredSeconds); SHOW.expose(K.R.tiredSeconds); toast('The bell has rung itself out. Now'); },
     bow() { cue(boss, 'bow', 1.15); sfx('bellBow'); },
   };
+  // the second the places are chosen that begin with this number: a breath before the first of them lights up
+  const lotAt = first => K.R.lightAt + first * K.R.lightEvery - .06;
   const share = (name, ...a) => { env.share?.(name, a); return SHOW[name](...a); };
   function mirror(name, a) { if (!boss) return; mirrored = true; SHOW[name]?.(...a); }
 
@@ -124,14 +128,20 @@ export function createTollkeeper(env) {
     } else if (kind === 'E') {
       const q = K.E; share('cue', 'E', q.windup); share('aimChain', r2(x), r2(z), r2(ang), q.lengthM, lvl); e.act = { kind, t: 0, x, z, ang: r2(ang), windup: q.windup, stage: 'windup' }; e.face = ang; e.cds.E = cd(q.cooldown);
     } else if (kind === 'R') {
-      const r = K.R; pendingR = false; share('cue', 'R', r.beatAt);
-      // three around the hero, eight around those; from the outside in, from the inside out in phase 3. Where the round starts is luck
-      const at0 = rand(0, 6.283), way = rand(0, 1) < .5 ? 1 : -1, cl = v => Math.max(-A.half + r.radiusM - 1, Math.min(A.half - r.radiusM + 1, v)), cx = Math.max(-A.half + r.outer, Math.min(A.half - r.outer, p.x)), cz = Math.max(-A.half + r.outer, Math.min(A.half - r.outer, p.z));
-      const round = (n, at, far) => Array.from({ length: n }, (_, i) => [cx + Math.sin(at + way * i / n * 6.283) * far, cz + Math.cos(at + way * i / n * 6.283) * far]), out = round(8, at0, r.outer), mid = round(3, at0, r.inner);
-      // a column must not stand on a bell or in front of it (the camera looks from +z): the bell moves aside
-      const free = ([a, b]) => { for (const c of props.columns) { if (c.gone) continue; const dx = a - c.x, dz = b - c.z + 1.1; if (Math.abs(dx) < 2.4 && Math.abs(dz) < 2.3) a = c.x + (dx < 0 ? -2.4 : 2.4); } return [r2(cl(a)), r2(cl(b))]; };
-      share('bells', (lvl >= 3 ? [...mid, ...out] : [...out, ...mid]).map(free), lvl); e.act = { kind, t: 0, end: r.beatAt + (r.count - 1) * r.beatEvery + .5 }; e.face = ang; e.cds.R = r.cooldown;
+      // three on the hero and eight around him; the eight first, in phase 3 the three first. Where the round starts is luck
+      const r = K.R, lots = lvl >= 3 ? [[3, r.inner], [8, r.outer]] : [[8, r.outer], [3, r.inner]]; pendingR = false; share('cue', 'R', r.beatAt); share('gather');
+      e.act = { kind, t: 0, end: r.beatAt + (r.count - 1) * r.beatEvery + .5, lots, put: [], turn: rand(0, 6.283), way: rand(0, 1) < .5 ? 1 : -1 }; e.face = ang; e.cds.R = r.cooldown;
     } else if (kind === 'bow') { bowed = true; share('bow'); e.act = { kind, t: 0, end: K.bow.seconds }; e.face = ang; }
+  }
+  // THE PLACES OF ELEVEN BELLS: n of them, `far` metres around the hero wherever he stands. A place in a wall, on a column or on another bell
+  // is given up for the nearest free one, so in a corner all of them crowd around him and one always lies on the hero himself.
+  function placeBells(n, far, a) {
+    const p = prey(), hx = p.x, hz = p.z, R = K.R.radiusM, put = [], free = (x, z, gap) => env.canStand(x, z) && [...a.put, ...put].every(q => dist(q[0], q[1], x, z) > gap), want = Array.from({ length: n }, (_, i) => { const q = a.turn + a.way * i / n * 6.283; return [hx + Math.sin(q) * far, hz + Math.cos(q) * far]; });
+    const lost = want.filter(([x, z]) => { const ok = env.canStand(x, z); if (ok) put.push([x, z]); return !ok; }), old = a.put; a = { ...a, put: far < R ? [] : old };   // the three may lie on the eight: he has run there
+    for (const w of lost) { let best = null, bs = 1e9; for (const gap of [R * 1.35, R * .9]) { for (let k = far < R ? .6 : far - 2; k < far + 9; k += 1.1) for (let i = 0; i < 28; i++) { const q = i / 28 * 6.283, x = hx + Math.sin(q) * k, z = hz + Math.cos(q) * k, s = k + .25 * dist(x, z, w[0], w[1]); if (s < bs && free(x, z, gap)) { bs = s; best = [x, z]; } } if (best) break; } if (best) put.push(best); else put.push([hx, hz]); }
+    if (far < R && !put.some(q => dist(q[0], q[1], hx, hz) < R - .4)) put[0] = [hx, hz];
+    const turn = q => { let v = (Math.atan2(q[0] - hx, q[1] - hz) - a.turn) * a.way; v = v % 6.2832; return v < -.01 ? v + 6.2832 : v; };
+    return put.sort((x, y) => turn(x) - turn(y)).map(q => q.map(r2));
   }
   function finish(e, open) { e.act = null; e.face = null; S.over(e, ph(), open); }
   // his club reaches this column
@@ -156,7 +166,8 @@ export function createTollkeeper(env) {
       else if (a.stage === 'held' && a.t >= q.tugSeconds) { share('freed'); finish(e, true); }
       return false;
     }
-    if (a.kind === 'R') { if (a.t >= a.end) { share('tired'); finish(e, true); e.gcd = K.R.tiredSeconds + K.pause[ph()]; } return false; }
+    if (a.kind === 'R') { if (a.lots.length && a.t >= lotAt(a.put.length)) { const [n, far] = a.lots.shift(), first = a.put.length, from = a.put.at(-1) || null, list = placeBells(n, far, a); a.put.push(...list); share('bells', list, first, from, e.phase); }
+      if (a.t >= a.end) { share('tired'); finish(e, true); e.gcd = K.R.tiredSeconds + K.pause[ph()]; } return false; }
     if (a.t >= (a.end ?? 0)) finish(e); return false;
   }
 
@@ -208,7 +219,7 @@ export function createTollkeeper(env) {
       else if (tide.phase === 'drain' && tide.t >= w.drain) tide.phase = null; }
     for (let i = bells.length - 1; i >= 0; i--) {   // Eleven Bells
       const b = bells[i], r = K.R; b.t += dt;
-      if (!b.lit && b.t >= b.light) { b.lit = true; const left = b.burst - b.light; const on = looks.draped(b.x, b.z, r.radiusM + .3); play(r.look.mark, b.x, b.z, { ground: on.ground, overrides: { radius: r.radiusM, duration: left, soon: r.beatEvery * 2, ...(on.drape && { drape: on.drape }) } }); sfx('bellNote' + b.i); skin.flare(.6, .2); }
+      if (!b.lit && b.t >= b.light) { b.lit = true; const left = b.burst - b.light; const on = looks.draped(b.x, b.z, r.radiusM + .3); play(r.look.mark, b.x, b.z, { ground: on.ground, overrides: { radius: r.radiusM, duration: left, soon: r.beatEvery * 2, posts: props.columns.filter(c => !c.gone && dist(c.x, c.z, b.x, b.z) < 9).map(c => [c.x - b.x, c.z - b.z]), ...(on.drape && { drape: on.drape }) } }); sfx('bellNote' + b.i); skin.flare(.6, .2); }
       if (b.t < b.burst) continue; bells.splice(i, 1); play(r.look.burst, b.x, b.z, { level: b.lvl, overrides: { radius: r.radiusM } }); sfx('bellBeat' + b.i); env.shake(.16); skin.ring(.25); if (boss) play(r.look.note, boss.g.position.x, boss.g.position.z);
       if (bellHurt <= 0 && dist(pp.x, pp.z, b.x, b.z) < r.radiusM && !st.jump) { bellHurt = r.grace; env.hurt(dmg(r.damage)); }
     }
