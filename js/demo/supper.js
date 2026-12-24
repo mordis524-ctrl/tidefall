@@ -13,8 +13,8 @@ export function createTableParty(env,root,hero,longTable,chair,{at=TABLE,guests:
     get on(){return on;},group:g,
     show(v){if(v===on)return;on=v;if(v&&!built)build();g.visible=v;for(const c of wall){const i=circles.indexOf(c);if(i>=0)circles.splice(i,1);}wall=[];if(v&&solid)for(let x=-6;x<=6;x+=.8)wall.push({x:at[0]+x,z:at[1],r:1.5});circles.push(...wall);},
     get spot(){return [at[0],at[1]+2.6];},
-    update(dt){if(!on)return;t+=dt;for(const e of guests){if(!e.mdl){if(!MODELS[e.key]?.ready)continue;const m=spawnModel(e.key);if(!m)continue;e.mdl=m;e.root=new THREE.Group();e.skin=new THREE.Group();e.skin.add(m.body);e.root.add(e.skin);e.root.position.set(e.x,0,e.z);e.root.rotation.y=e.yaw;e.s=/hero/.test(e.key)?.88:1;e.skin.scale.setScalar(e.s);g.add(e.root);for(const a of new Set(Object.values(m.acts)))a.stop();const a=m.acts.idle;if(a){a.play();a.time=e.n*.7;}}
-      e.mdl.mixer?.update(dt*(.8+.1*(e.n%4)));settle(e.mdl.body,e.root,'sit',1,SEAT,e.s);e.root.rotation.y=e.yaw+.22*Math.sin(t*.5+e.n*2.1);e.root.position.y=Math.max(0,Math.sin(t*3.1+e.n*1.7)-.93)*.7;}},
+    update(dt){if(!on)return;t+=dt;for(const e of guests){if(!e.mdl){if(!MODELS[e.key]?.ready)continue;const m=spawnModel(e.key);if(!m)continue;e.mdl=m;e.root=new THREE.Group();e.skin=new THREE.Group();e.skin.add(m.body);e.root.add(e.skin);e.root.position.set(e.x,0,e.z);e.root.rotation.y=e.yaw;e.s=/hero/.test(e.key)?1.08:1;e.seat=/hero/.test(e.key)?.8:SEAT;e.skin.scale.setScalar(e.s);g.add(e.root);for(const a of new Set(Object.values(m.acts)))a.stop();const a=m.acts.idle;if(a){a.play();a.time=e.n*.7;}}
+      e.mdl.mixer?.update(dt*(.8+.1*(e.n%4)));settle(e.mdl.body,e.root,'sit',1,e.seat,e.s);e.root.rotation.y=e.yaw+.22*Math.sin(t*.5+e.n*2.1);e.root.position.y=Math.max(0,Math.sin(t*3.1+e.n*1.7)-.93)*.7;}},
     dispose(){this.show(false);root.remove(g);}
   };
 }
