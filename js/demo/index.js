@@ -100,12 +100,16 @@ export function createDemo(g){
   for(const s of Object.values(SCHEMES))if(!s.help.some(h=>h[0]==='Journal'))s.help.push(['Journal','J']);
   addEventListener('keydown',e=>{const page=PAGE_KEYS[e.code];if(!page||page==='guilds'||e.repeat||e.ctrlKey||e.metaKey||e.altKey||!quests||quests.talking||!live()||menuOpen()||e.target.closest?.('input,textarea')||document.querySelector('dialog[open],#inv.open'))return;e.preventDefault();quests.openJournal(page);});
 
-  const sky=zone===KEEP?null:createSky(scene);let calm=1;const keepCam={p:new THREE.Vector3(),q:new THREE.Quaternion(),on:false};let due=0,dead=false;
+  const sky=zone===KEEP?null:createSky(scene);let skyWarm=30;sky?.show(camera);   // drawn behind the loading screen once, so that the first talk doesn't have to build it
+  
+  // Applebell: everything is drawn once behind the loading screen, also what stands out of the picture (8 programs less on the first walk to the gate)
+  let whole=[];if(zone===TOWN)scene.traverse(o=>{if(o.isMesh&&o.frustumCulled){o.frustumCulled=false;whole.push(o);}});
+  let calm=1;const keepCam={p:new THREE.Vector3(),q:new THREE.Quaternion(),on:false};let due=0,dead=false;
   const api={
     zone,env,ways,get quests(){return quests;},get hero(){return hero;},get brawls(){return brawls;},closing,keep,shout,
     get talking(){return !!quests?.talking||!!vale?.talking;},
     update(dt){
-      if(!G.hero)return;if(G.hero!==hero)meet(G.hero);if(st.dead&&!dead)book(hero).falls=(hero.demo.falls||0)+1;dead=st.dead;hero.gold=st.gold;hero.lvl=st.lvl;
+      if(skyWarm&&G.warm&&!--skyWarm){sky?.hide();for(const o of whole)o.frustumCulled=true;whole=[];}if(!G.hero)return;if(G.hero!==hero)meet(G.hero);if(st.dead&&!dead)book(hero).falls=(hero.demo.falls||0)+1;dead=st.dead;hero.gold=st.gold;hero.lvl=st.lvl;
       if(zone===VALE&&!g.travel.arenaSpot())g.travel.addArena(-9.5,94,true);   // the way back to Applebell stands at the landing
       const on=G.running&&!G.paused;due=on?dt:0;
       if(api.talking){if(enemies.some(e=>fighting(e)&&near(e,24)))st.invuln=Math.max(st.invuln||0,.3);G.moving=G.held=false;steps=null;}

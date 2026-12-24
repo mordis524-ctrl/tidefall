@@ -22,6 +22,7 @@ Three rounds with a scorer who only sees pictures and compares with games people
 | 3 (a new judge, same words) | 6.4 | best: octopus hall 8.5, lake 7.5, the Captain's yard 7.5; 7: town, the Knocker, the card table, the stones, bell, frog, closing page, supper, co-op lobby |
 
 **Weakest in round 3:** the Bosun's party in a still 4 (the sign stood on the hero, moved since), candlesticks 5 (smaller since), landing 5.5, wedding 5.5, big fight 5.5. Nobody has scored how it *plays*. Bots and pictures don't show fun.
+**After round 3, not scored again:** all six weak finds rebuilt with a ground of their own (js/demo/finds/beds.js), the sign out of the fight, trees off the village and the wedding, a painted sky behind the talks (js/demo/sky.js).
 **What keeps coming back and is bigger than the demo:** blossom trees look like noisy clumps up close, small heroes get dark jagged outlines, the sky in talk scenes is a flat beige band, weapons have thick black outlines on the closing page.
 
 ## How it is built
@@ -46,6 +47,10 @@ Three rounds with a scorer who only sees pictures and compares with games people
 6. The sky ray, the bell squall and the kites are off in the demo: they are the small events that meant nothing.
 7. **The Keep forgives.** Every time you fall in the same room it hits you 10% softer, three times at most. The game never says so.
 8. **For two players of different levels** both fight with the higher one’s strength. Otherwise a new friend dies in the first room.
+
+## For the lead
+- **The normal Applebell builds 8 shader programs on the first walk to the gate** (a hiccup on Windows). The demo draws the whole town once behind the loading screen instead (`whole` in js/demo/index.js, 5 lines). Worth doing in the normal game too.
+- `closer()` (the camera comes 16% nearer while nobody is around to fight) is one line in js/game/view.js, tag DEMO.
 
 ## Lines the lead must add
 None: the switch `demo` (off) is already in js/data/newLooks.js on this branch. After the merge AGENTS.md could get one line: "**The demo (`?demo`, switch `demo`):** docs/handover/side-H.md."
