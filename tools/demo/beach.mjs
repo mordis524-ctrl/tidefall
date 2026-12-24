@@ -3,7 +3,7 @@
 import { open } from '../speed/harness.mjs';
 const a = process.argv, arg = (k, d) => { const i = a.indexOf('--' + k); return i < 0 ? d : a[i + 1]; }, root = new URL('../..', import.meta.url).pathname, shots = arg('shots', ''), cls = arg('cls', 'warrior'), W = +arg('w', 960), H = +arg('h', 540);
 const ORDER = ['warrior', 'rogue', 'ranger', 'mage', 'summoner'], log = [], t0 = Date.now(); let n = 0, miss = +arg('miss', 0);
-const g = await open(root, '?demo', { w: W, h: H }), p = g.p;
+const g = await open(root, '?demo&new=opening', { w: W, h: H }), p = g.p;
 const note = s => { log.push(s); console.log(((Date.now() - t0) / 1000).toFixed(0) + 's  ' + s); };
 const shot = async name => { if (!shots) return; await g.step(1, true); await p.screenshot({ path: shots + String(n++).padStart(2, '0') + '_' + name + '.png' }); };
 const hook = () => p.evaluate(async () => { const c = await import(location.origin + '/js/core.js'); window.C = c; const r = c.renderer, rr = r.render; window.__draw = true; r.render = function (...x) { if (window.__draw) return rr.apply(r, x); }; r.info.autoReset = false; window.I = await import(location.origin + '/js/game/index.js'); });

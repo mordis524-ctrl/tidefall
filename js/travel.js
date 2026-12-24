@@ -35,7 +35,8 @@ export function travelURL(id,heroId=null){
   if(!NEW.demo/* DEMO: his boat goes one way, to Applebell */&&boatInLink(new URLSearchParams(location.search).get('zone'),id))p.set('boat','1');   // ISLAND: he waits where he brought you
   if(NEW.demo)p.set('demo','');   // DEMO
   if(NEW.opening&&!NEW.demo)p.set('opening','');   // OPENING
-  if(NEW.demo&&!NEW.opening)p.set('old','opening');
+  if(NEW.demo&&NEW.opening)p.set('new','opening');
+  if(NEW.demo&&new URLSearchParams(location.search).has('town'))p.set('town','');   // TOGETHER IN TOWN: the test link stays on
   carryScheme(p);   // WASD: a ?wasd test link stays on
   return '?'+p.toString();
 }

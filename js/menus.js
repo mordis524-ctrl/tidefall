@@ -56,7 +56,7 @@ function openTitle() {
 const beach = NEW.demo && NEW.opening;
 function newOne() {
   if (!beach || listHeroes().length >= MAX_HEROES) return openCreate();   // full: openCreate says so
-  leave('The Island'); location.assign('?' + withScheme(new URLSearchParams({ zone: 'startIsland', demo: '' })));
+  leave('The Island'); location.assign('?' + withScheme(new URLSearchParams({ zone: 'startIsland', demo: '', new: 'opening' })));
 }
 function openCreate() {
   if (listHeroes().length >= MAX_HEROES) { openSelect(); hooks.toast(`You can have up to ${MAX_HEROES} heroes. Delete one to make room.`); return; }
