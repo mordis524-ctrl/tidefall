@@ -13,7 +13,7 @@ Read them aloud: `node tools/demo/check-stories.mjs --read`. Play them by themse
 
 ## The recipe
 ### A. Good Enough (brings the Stonecutter to town)
-1. **Who wants something?** Roz Tully wants to know if she's good enough to open the stone her teacher Gert gave her.
+1. **Who wants something?** Roz Tiller wants to know if she's good enough to open the stone her teacher Gert gave her.
 2. **What's odd?** She has cut nine thousand stones, and not that one. Every winter Gert sends her a card that only says "Well?"
 3. **Where do we go?** Gert's old milestone at Threewinds. Roz says it's cracked. It isn't: it's a lid, and Gert kept her lunch in there for thirty years.
 4. **What turns?** Roz laughs so hard that her own stone goes click. It has the same line around it. She doesn't see it. You do. *The clue is in the first scene:* Gert said "open," never "cut," and she always ate her lunch at that milestone.

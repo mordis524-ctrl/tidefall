@@ -8,9 +8,9 @@ const over={any:[told,won]};
 const voice={pitch:196,sway:.14,pace:7.4,size:1.02,breath:.1,buzz:'reed',bounce:.05};
 const look={model:'heroF',hair:'#3a2a24',dye:{main:'teal',trim:'cream',metal:'slate'},scale:1},wear=[['headscarf','#e8b84a'],['apron','#fff4e0'],'hammer'],build=[.98,1.06,1];
 export const PEOPLE=[
-  {id:R,zone:V,name:'Roz Tully',job:'Cuts stones',when:{not:moved},at:AT.roz,face:.25,color:'#1f7f86',look,wear,build,idle:.8,voice,
+  {id:R,zone:V,name:'Roz Tiller',job:'Cuts stones',when:{not:moved},at:AT.roz,face:.25,color:'#1f7f86',look,wear,build,idle:.8,voice,
     lines:[{id:'demo.roz.a',text:'Shh. I’m getting ready.'}]},
-  {id:RT,zone:T,name:'Roz Tully',job:'Stonecutter',when:moved,at:AT.rozTown,face:.2,color:'#1f7f86',look,wear,build,idle:.95,voice,
+  {id:RT,zone:T,name:'Roz Tiller',job:'Stonecutter',when:moved,at:AT.rozTown,face:.2,color:'#1f7f86',look,wear,build,idle:.95,voice,
     opens:'stones',opensWhen:{quest:[Q,'done']},ask:'Can you look at my stones?',back:'Back to town',
     shopHello:['Put them down here. Gently. The bench is level, and I’d like to keep it that way.','Three alike makes a better one. Two alike makes a sad face.','Let’s see what the grass gave you today.'],
     lines:[
