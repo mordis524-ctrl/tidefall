@@ -19,8 +19,8 @@ const FLAMES = [
 function paintFlames() {
   const W = 96, H = 160, d = new Uint8Array(W * CELLS * H), ss = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
   FLAMES.forEach((list, c) => { for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
-    const x = (i + .5) / W * 2.2 - 1.1, y = (j + .5) / H; let cold = 1; for (const [x0, w, h, lean, curl] of list) { const u = y / h; if (u >= 1) continue; const mid = x0 + lean * u ** 1.5 + curl * Math.sin(u * 5.2 + x0 * 7) * u, wide = w * (1 - u) ** .82 * (.62 + .38 * ss(0, .20, u)) * (1 + .12 * Math.sin(u * 9 + x0 * 11)); const m = Math.max(0, 1 - Math.abs(x - mid) / Math.max(.004, wide)); cold *= 1 - Math.min(1, m * (1.05 - .42 * u)); }
-    { const m = Math.max(0, 1 - Math.hypot(x / .74, (y - .11) / .15)); cold *= 1 - m * .75; }   // one bed that joins their feet
+    const x = (i + .5) / W * 2.2 - 1.1, y = (j + .5) / H; let cold = 1; for (const [x0, w, h, lean, curl] of list) { const u = y / h; if (u >= 1) continue; const mid = x0 + lean * u ** 1.5 + curl * Math.sin(u * 5.2 + x0 * 7) * u, wide = w * (1 - u) ** .62 * (.70 + .30 * ss(0, .20, u)) * (1 + .12 * Math.sin(u * 9 + x0 * 11)); const m = Math.max(0, 1 - Math.abs(x - mid) / Math.max(.004, wide)); cold *= 1 - Math.min(1, m * (1.05 - .42 * u)); }
+    { const m = Math.max(0, 1 - Math.hypot(x / .74, (y - .11) / .15)); cold *= 1 - m * .42; }   // one bed that joins their feet
     d[j * W * CELLS + c * W + i] = Math.round(255 * Math.min(1, (1 - cold) * ss(0, .10, y) * ss(1.1, .9, Math.abs(x)))); } });
   const t = new THREE.DataTexture(d, W * CELLS, H, THREE.RedFormat); t.minFilter = t.magFilter = THREE.LinearFilter; t.unpackAlignment = 1; t.needsUpdate = true; return t;
 }
@@ -43,7 +43,7 @@ export function unfinishedBlaze({ scene, groundY }) {
         if(kind<.5||kind>2.5){ float y=q.y, id=floor(s*16.), cell=floor(id*.5), flip=mod(id,2.)*2.-1.; float x=q.x*flip+(sin(y*5.5-t*8.5+s*41.)*.11+sin(y*12.-t*15.+s*83.)*.045)*y;
           float h=texture2D(tex,vec2((clamp(x/2.2+.5,.01,.99)+cell)/8.,y)).r; h-=(.10+.62*smoothstep(.30,1.,k))*smoothstep(.18,1.,y*.75+k*.55);   // it burns off from its tips
           float foot=smoothstep(.02,kind>2.5?.20:.13,y);
-          if(lay<.5){ c=A; a=smoothstep(.0,.22,h)*.55; } else if(lay<1.5){ c=B; a=smoothstep(.13,.19,h); } else if(lay<2.5){ c=mix(C,D,smoothstep(.40,.72,h)); a=smoothstep(.34,.41,h); } else { c=mix(D,E,smoothstep(.66,.90,h)); a=smoothstep(.60,.70,h); }
+          if(lay<.5){ c=A; a=smoothstep(.0,.16,h)*.60; } else if(lay<1.5){ c=B; a=smoothstep(.09,.14,h); } else if(lay<2.5){ c=mix(C,D,smoothstep(.40,.80,h)); a=smoothstep(.29,.35,h); } else { c=mix(D,E,smoothstep(.78,.97,h)); a=smoothstep(.70,.78,h); }
           a*=foot*(1.-smoothstep(.86,1.,k)); }
         else if(kind<1.5){ float r=length(vec2(q.x,q.y*2.-1.)); a=smoothstep(1.,.35,r)*(1.-k*k); c=mix(D,E,smoothstep(.6,.1,r)); }
         else { float y=q.y*2.-1., r=length(vec2(q.x,y)); float nn=n(vec2(q.x*2.2+s*20.,y*2.2-t*.8)); a=smoothstep(1.,.3,r+.55*(nn-.4))*.62*(1.-k)*smoothstep(0.,.15,k); c=mix(vec3(.020,.013,.034),vec3(.085,.06,.11),smoothstep(.3,.8,nn+.3*y)); }
@@ -59,7 +59,7 @@ export function unfinishedBlaze({ scene, groundY }) {
   // s = size, v = how it moves, sec = how long it lives, tall = height for its width, root(place, direction) = called every frame
   function born(x, y, z, s, vx, vy, vz, sec, kind = 0, tall = 2.3, root = null) {
     const i = next, j = i * 3; next = (next + 1) % N; age[i] = 0; life[i] = sec * (.75 + Math.random() * .5); kinds[i] = kind; roots[i] = root; tallK[i] = 1; P[j] = x; P[j + 1] = y; P[j + 2] = z; vel[j] = vx; vel[j + 1] = vy; vel[j + 2] = vz;
-    const flame = kind === 0 || kind === 3, q = flame ? s * (.62 + Math.random() ** 2.2 * 1.25) : s; S[j] = q; S[j + 1] = kind === 1 ? s * (1 + Math.min(3, Math.hypot(vx, vy, vz) * .22)) : flame ? q * tall * (.75 + Math.random() * .55) : q; S[j + 2] = Math.random() * .98; D[j] = vx * .5 + (flame ? R(.22) : 0); D[j + 1] = vy + .6; D[j + 2] = vz * .5;
+    const flame = kind === 0 || kind === 3, q = flame ? s * (.78 + Math.random() ** 2.2 * 1.45) : s; S[j] = q; S[j + 1] = kind === 1 ? s * (1 + Math.min(3, Math.hypot(vx, vy, vz) * .22)) : flame ? q * tall * (.75 + Math.random() * .55) : q; S[j + 2] = Math.random() * .98; D[j] = vx * .5 + (flame ? R(.22) : 0); D[j + 1] = vy + .6; D[j + 2] = vz * .5;
   }
   // everything alive, sorted into its layers: smoke, the four layers of fire, sparks
   function fill() {
@@ -82,12 +82,12 @@ export function unfinishedBlaze({ scene, groundY }) {
     if (!seen || live < .05) return;
     const on = (o, x, y, z, fx = 0, fz = 0) => (p, d) => { p.set(x, y, z).applyMatrix4(o.matrixWorld); d.set(fx, 1, fz); return 1; };   // holds on to a spot on a bone
     // the cape: fire along its torn edge and up the cloth. It moves with the cloth
-    if (v.cape > .02) for (let i = owes('cape', v.cape > 1 ? 80 * Math.max(0, 1 - (v.cape - 1) / 2.4) : 14 + 70 * v.cape, dt); i > 0; i--) { const c = Math.random() * 2.98, c0 = Math.floor(c), s = Math.random() < .72 ? 4 : 3 - (Math.random() < .3 ? 1 : 0), A = bone(e, `k${c0}${s}`), B = bone(e, `k${c0 + 1}${s}`), A0 = bone(e, `k${c0}${s - 1}`), B0 = bone(e, `k${c0 + 1}${s - 1}`); if (!A || !B || !A0 || !B0) break; const u = c - c0, dn = s === 4 ? .62 + Math.random() * .30 : Math.random(), K = Math.min(1, v.cape);
-      born(0, 0, 0, .22 + .20 * K, 0, 1, 0, .46 + .22 * K, 0, 2.2, (p, d) => { p.setFromMatrixPosition(A.matrixWorld).lerp(a.setFromMatrixPosition(B.matrixWorld), u); b.setFromMatrixPosition(A0.matrixWorld).lerp(a.setFromMatrixPosition(B0.matrixWorld), u); d.subVectors(p, b); p.addScaledVector(d, dn); d.multiplyScalar(-.35); d.y = 1; return 1; }); }
+    if (v.cape > .02) for (let i = owes('cape', v.cape > 1 ? 80 * Math.max(0, 1 - (v.cape - 1) / 2.4) : 16 + 84 * v.cape, dt); i > 0; i--) { const c = Math.random() * 2.98, c0 = Math.floor(c), s = Math.random() < .72 - .22 * Math.min(1, v.cape) ? 4 : 3 - Math.floor(Math.random() * 2.2 * Math.min(1, v.cape)), A = bone(e, `k${c0}${s}`), B = bone(e, `k${c0 + 1}${s}`), A0 = bone(e, `k${c0}${s - 1}`), B0 = bone(e, `k${c0 + 1}${s - 1}`); if (!A || !B || !A0 || !B0) break; const u = c - c0, dn = s === 4 ? .62 + Math.random() * .30 : Math.random(), K = Math.min(1, v.cape);
+      born(0, 0, 0, .22 + .27 * K, 0, 1, 0, .46 + .26 * K, 0, 2.5, (p, d) => { p.setFromMatrixPosition(A.matrixWorld).lerp(a.setFromMatrixPosition(B.matrixWorld), u); b.setFromMatrixPosition(A0.matrixWorld).lerp(a.setFromMatrixPosition(B0.matrixWorld), u); d.subVectors(p, b); p.addScaledVector(d, dn); d.multiplyScalar(-.35); d.y = 1; return 1; }); }
     // the furnace: licks out between the doors
     const ch = Math.max(0, v.chest - .55 + v.doors * .006) + skin.roar * .8; if (ch > .02) { const c = bone(e, 'chest'); if (c) for (let i = owes('chest', Math.min(46, 12 * ch + v.doors * .08), dt); i > 0; i--) { b.set(0, .3, 1).transformDirection(c.matrixWorld); born(0, 0, 0, .15 + .09 * ch, 0, 1, 0, .34, 0, 2.0, on(c, R(.11), .20 + Math.random() * .08, .16, b.x * .5, b.z * .5)); } }
     // the crown burns BEHIND his helmet and between the horns: his face stays free. And his spiked shoulder
-    if (v.crown > .02) { const h = bone(e, 'head'), sh = bone(e, 'shL'); if (h) for (let i = owes('crown', 30 * v.crown, dt); i > 0; i--) born(0, 0, 0, .17 + .13 * v.crown, 0, 1, 0, .44, 0, 2.4, on(h, R(.085), .10 + Math.random() * .08, -.11 - Math.random() * .03)); if (sh) for (let i = owes('shoulder', 17 * v.crown, dt); i > 0; i--) born(0, 0, 0, .17 + .12 * v.crown, 0, 1, 0, .42, 0, 2.2, on(sh, .13 + R(.11), .10 + Math.random() * .06, -.04 + R(.10))); }
+    if (v.crown > .02) { const h = bone(e, 'head'), sh = bone(e, 'shL'); if (h) for (let i = owes('crown', 30 * v.crown, dt); i > 0; i--) born(0, 0, 0, .20 + .17 * v.crown, 0, 1, 0, .48, 0, 2.7, on(h, R(.085), .10 + Math.random() * .08, -.11 - Math.random() * .03)); if (sh) for (let i = owes('shoulder', 17 * v.crown, dt); i > 0; i--) born(0, 0, 0, .17 + .12 * v.crown, 0, 1, 0, .42, 0, 2.2, on(sh, .13 + R(.11), .10 + Math.random() * .06, -.04 + R(.10))); }
     // the stump, while the plate is gone
     const pl = bone(e, 'plate'); if (pl && pl.scale.x < .5) { const s = bone(e, 'armR'); if (s) for (let i = owes('stump', 24, dt); i > 0; i--) born(0, 0, 0, .26, 0, 1, 0, .42, 0, 2.1, on(s, R(.05), .02 + R(.03), R(.05))); }
     // embers drift off him

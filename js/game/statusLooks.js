@@ -41,7 +41,7 @@ function bodyOf(who) {
     h = m ? (MODELS[modelOf(who.type, who.def)]?.height || 1.8) * (m.body.scale.y || 1) : 1.8 * (who.def.size || 1); w = Math.min(1.7, Math.max(.8, (who.def.size || 1) * 1.8 / h));
   }
   if (!root) return null; const p = partsOf(root);
-  return { root, plain, x: at.x, y: at.y, z: at.z, yaw, h, w, seed: p.seed, head: p.head && place(p.head, p.at), hands: p.hands.map((o, i) => place(o, p.hand[i])), arms: p.hands.map((o, i) => o.parent?.isBone ? place(o.parent, p.arm[i]) : null), weapon: who === HERO || who === FRIEND ? bladeOf(root, p.blade) : null };
+  return { root, plain, starsUp: who.def?.starsUp, x: at.x, y: at.y, z: at.z, yaw, h, w, seed: p.seed, head: p.head && place(p.head, p.at), hands: p.hands.map((o, i) => place(o, p.hand[i])), arms: p.hands.map((o, i) => o.parent?.isBone ? place(o.parent, p.arm[i]) : null), weapon: who === HERO || who === FRIEND ? bladeOf(root, p.blade) : null };
 }
 // Called once a frame after every body has moved (js/game/start.js)
 export function updateStatusLooks(dt) {

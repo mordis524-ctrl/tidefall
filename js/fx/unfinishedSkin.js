@@ -29,7 +29,7 @@ export function dressUnfin(o, def, sword) {
       float g=clamp(src*(.72+.42*fl),0.,1.25); float boil=n(vMapUv*38.+vec2(0.,ufTime*.7)); vec3 fire=ufFire(clamp(.10+.62*g+.62*(fl-.5)+.5*(boil-.5),0.,1.))*(.74+.22*g); vec3 dead=vec3(.055,.040,.085)+vec3(.10,.10,.18)*fl; outgoingLight=mix(outgoingLight,mix(fire,dead,cold),smoothstep(.12,.55,ug.r));
       // everything near the furnace takes a warm light along its rim; cold iron loses all of it
       // seen from above he must stand out from his dark floor: cool light on everything that looks up, and a cold bright rim
-      { vec3 upV=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz); float top=smoothstep(.15,.95,dot(normalize(normal),upV)), skyrim=pow(1.-clamp(abs(normal.z),0.,1.),3.); outgoingLight=(outgoingLight*(1.+.42*top)+vec3(.030,.050,.105)*top+vec3(.17,.26,.52)*skyrim)*1.; }
+      { vec3 upV=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz); float top=smoothstep(.15,.95,dot(normalize(normal),upV)), skyrim=pow(1.-clamp(abs(normal.z),0.,1.),4.5); outgoingLight=outgoingLight*(.88+.30*top)+vec3(.006,.014,.038)*top+vec3(.07,.12,.27)*skyrim; }
       float rim=pow(1.-clamp(abs(normal.z),0.,1.),2.4); outgoingLight+=ufLow*rim*(.10+.42*hotness)*live*(1.-ug.r); outgoingLight=mix(outgoingLight,dot(outgoingLight,vec3(.42,.42,.16))*vec3(.50,.52,.80),cold*mix(.55,.92,ug.g)); diffuseColor.rgb*=1.-max(ug.r,ug.g*cold); }
     #include <opaque_fragment>`); };
 }
