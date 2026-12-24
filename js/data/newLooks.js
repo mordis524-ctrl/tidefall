@@ -56,6 +56,7 @@ export const NEW = {
   roundPaving: true,    // Bellwake: the round places where the roads meet are paved with worn stones (js/bellwake/brush.js, colors in js/data/valeGround.js)
   closeGround: true,    // on by the owner's word (Dec 24, 8:12 am). Bellwake: the ground is sharp near the camera: fine grain, real tufts, little flowers and stones (js/bellwake/closeGround.js, numbers in js/data/closeGround.js)
   // fighting
+  mageSplits: false,    // MAGE SPLITS: two versions of Firebolt, Frost Nova and Arc Step to pick from in the skill tree, each with an Apex (rules js/mageTree.js, numbers MAGE_SPLITS in js/data/skillTree.js)
   twoHands: false,      // greatswords and warhammers are held and swung with both hands (numbers in js/data/twoHands.js)
   hitFeel: true,        // enemies flash and lean when hit, heavy hits shake the camera (numbers in js/data/hitFeel.js)
   bigUltimates: true,   // the big ultimates: wind-up, dark moment, blow, mark (looks in js/fx/ultimates.js, numbers in js/data/ultimates.js)

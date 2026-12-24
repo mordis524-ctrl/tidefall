@@ -17,7 +17,7 @@ import { STONEWORDS } from '../data/stonewords.js';
 import { createStoneFx } from '../fx/stoneFx.js';
 import { createTreeCombat } from '../skillTreeCombat.js';
 import { coop } from '../coop/state.js';   // CO-OP
-import { status } from '../status/store.js';   // STATUS
+import { status, HERO } from '../status/store.js';   // STATUS
 import { TOUCH } from '../data/statuses.js';
 import { share } from '../coop/sharedLooks.js';   // CO-OP: the friend sees what our upgrades look like (does nothing in solo)
 import { G, IS_TOWN, PARAMS, addFx, banner, burst, castAgain, companion, damageEnemy, dungeon, enemies, feelHit, heroModel, killEnemy, lastCut, makeEnemy, num, player, st, toast, 
@@ -39,6 +39,12 @@ export const engine = createAbilityEngine({
   slow:(e,f,sec,quiet,from)=>e.prop||slowEnemy(e,f,sec,quiet,from),told:(e,id,o)=>e.prop||status.set(e,id,o),   // STATUS
   canStand:(x,z)=>{const p={x,z};collide(p,.45);return Math.abs(p.x-x)<1e-3&&Math.abs(p.z-z)<1e-3&&walkable(x,z);},
   moveCaster:(x,z)=>{player.position.x=x;player.position.z=z;G.moving=false;st.target=null;},
+  // MAGE SPLITS (js/mageTree.js)
+  caster:()=>({x:player.position.x,z:player.position.z,dead:!!st.dead}),
+  canReturn:(x,z)=>{const p={x,z};collide(p,.45);return Math.hypot(p.x-x,p.z-z)<1e-3&&walkable(x,z)&&!dungeon?.shutOut(x,z);},
+  freeze:(e,sec)=>{if(e.prop||e.def?.boss||e.miniBoss||e.valeThink)return false;status.set(e,'freeze',{seconds:sec,from:nameOf('frostNova')});if(coop.guest)coop.tellFoe('freeze',e,sec);e.stun=Math.max(e.stun||0,sec);return true;},
+  sooner:(id,sec)=>{for(const k in st.cd)if(G.kit[k]?.id===id)st.cd[k]=Math.max(0,st.cd[k]-sec);},
+  self:(id,o)=>status.set(HERO,id,o),
 });
 // MINIONS: skeletons and other summoned fighters (Necromancer kit). Rules js/minions/minionRules.js, looks js/minions/minionView.js.
 export const minions=createMinions({scene,spawnModel,MODELS,groundY,collide,walkable,sfx,player,st,enemies,damageEnemy:(...a)=>damageEnemy(...a),wards:()=>G.wards,toast,isTown:()=>IS_TOWN,kit:()=>G.kit,blocked:(x,z)=>!!dungeon?.shutOut(x,z)});   // MINIONS: blocked = shut out by a sealed run gate (they blink in with the hero)
@@ -47,7 +53,7 @@ const nameOf=id=>Object.values(G.kit).find(a=>a?.id===id)?.name||'';
 function slowEnemy(e,f,sec,quiet,from=G.kit.S?.name){status.set(e,'chill',{seconds:sec,slow:Math.min(.9,f),from});/* STATUS */if(coop.guest)coop.tellFoe('slow',e,f,sec);e.baseSpd??=e.spd;e.slowT=Math.max(e.slowT||0,sec);e.spd=e.baseSpd*(1-Math.min(.9,f));if(quiet)return;/* an ultimate shows it in its own way */const c=new THREE.Color(.5,1.6,2.6);burst(e.g.position.x,1,e.g.position.z,c,6);share.burst(e.g.position.x,1,e.g.position.z,c,6);}
 // SKILLTREE: what the Warrior's Awakenings, Apexes and passives do in a fight (js/skillTreeCombat.js; numbers js/data/skillTree.js)
 export const treeCombat=createTreeCombat({st,enemies,player,kit:()=>G.kit,hero:()=>G.hero,damageEnemy:(...a)=>damageEnemy(...a),slowEnemy,kill:e=>killEnemy(e),
-  engine:{cast:(a,c,aim)=>engine.cast(a,c,aim)},play:(id,at,o={})=>{visuals.play(id,{origin:at.clone?at.clone():new THREE.Vector3(at.x,0,at.z),overrides:o});share.play(id,at,o);},
+  engine:{cast:(a,c,aim)=>engine.cast(a,c,aim),guard:()=>engine.guard()},play:(id,at,o={})=>{visuals.play(id,{origin:at.clone?at.clone():new THREE.Vector3(at.x,0,at.z),overrides:o});share.play(id,at,o);},
   sfx:n=>{sfx(n);share.sound(n);},burst:(...a)=>{burst(...a);share.burst(...a);},num,minions,companion,
   takes:e=>e.def?.boss?bossTakes(e.type,'hit'):1,
   bled:(e,amt)=>{if(coop.guest)coop.sendHit(e,amt,null,0);},pulls:(...a)=>coop.guest&&coop.drag(...a)});   // CO-OP: the host owns health and places, so the guest's bleed and Cyclone go there

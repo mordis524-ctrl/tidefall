@@ -39,7 +39,8 @@ export function heroFence(pp){if(walkable(pp.x,pp.z)){if(!heroSafe)heroSafe={x:p
 // Each ability runs by its effect type (data), not by its key, so any ability can sit on any key or class.
 export function cast(k,at){if(G.vale?.hands?.(k,at||facePoint()))return;/* LAND: hands full, so this throws it or puts it down */if(k==='R'&&nightStep())return;   // ULTIMATES: Nightfall, the key pressed again
   if(!learning.allows(k))return;   // UNLOCK: not remembered yet
-  if(st.dead||st.cd[k]>0||st.jump||st.frozen>0||st.gather>0)return;const a=G.kit[k];const fp=(at||facePoint()).clone();const ang=Math.atan2(fp.x-player.position.x,fp.z-player.position.z);const U=ultimateOf(a);
+  const stuck=st.dead||st.jump||st.frozen>0||st.gather>0;if(engine.waiting(G.kit[k]?.id)){if(!stuck)engine.again(G.kit[k].id);return;}   // MAGE SPLITS: Way Back, the key pressed again
+  if(stuck||st.cd[k]>0)return;const a=G.kit[k];const fp=(at||facePoint()).clone();const ang=Math.atan2(fp.x-player.position.x,fp.z-player.position.z);const U=ultimateOf(a);
   if(U&&beginUltimate(k,a,U,fp,ang))return;   // ULTIMATES: the wind-up first; js/game/ultimates.js calls landAbility after it
   landAbility(k,a,fp,ang);}
 // TIDEMARKS: Echoing Q. The same ability once more, weaker, without touching its cooldown.

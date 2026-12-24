@@ -12,6 +12,8 @@
 //   any other field is read by the game where the effect happens (js/main.js, tagged SKILLTREE:), e.g. bleedFraction.
 // icon: file name in assets/icons/skills/ (owner's painted icons, Dec 20; made in Google Flow).
 
+import { NEW } from './newLooks.js';
+
 export const TREE_RULES = {
   firstPointLevel: 2,        // the first point comes at level 2
   lastPointLevel: 40,        // ...and the last at the level cap
@@ -62,6 +64,44 @@ export const AWAKENINGS = {
   ],
 };
 
+// MAGE SPLITS (Dec 24, switch `mageSplits` in js/data/newLooks.js; rules js/mageTree.js). Same format as the Warrior's.
+// ...Damage = share of the ability's own ranked damage; ...PerTick of Ember Trail = share of the hero's damage.
+// Painted icons don't exist yet, so each wears its ability's picture (a name with a slash is a whole path).
+const pic = id => `assets/icons/${id}.png`;
+export const MAGE_SPLITS = {
+  firebolt: [
+    { id: 'cinderFan', name: 'Cinder Fan', icon: pic('firebolt'), tags: ['projectile', 'area'],
+      text: 'Throws three smaller bolts in a fan.',
+      fanBolts: 3, fanDegrees: 14, fanDamage: .37, fanSplash: .8, fanSplashM: 1.6,
+      apex: { id: 'emberTrail', name: 'Ember Trail', icon: pic('firebolt'), text: 'Each bolt leaves a patch of fire where it lands.', trailSeconds: 2.5, trailRadiusM: 1.2, trailTickSeconds: .5, trailDamagePerTick: .06 } },
+    { id: 'slowFuse', name: 'Slow Fuse', icon: pic('firebolt'), tags: ['projectile', 'area'],
+      text: 'The bolt sticks to an enemy, then blows up.',
+      stickDamage: .25, fuseSeconds: 1.2, fuseRadiusM: 3.2, fuseDamage: .95, fuseOthers: .34,
+      apex: { id: 'passItOn', name: 'Pass It On', icon: pic('firebolt'), text: 'The blast sticks smaller embers to three more enemies.', passCount: 3, passReachM: 7, passFuseSeconds: .8, passDamage: .16, passRadiusM: 1.3 } },
+  ],
+  frostNova: [
+    { id: 'deepFreeze', name: 'Deep Freeze', icon: pic('frostnova'), tags: ['area', 'control'],
+      text: 'Freezes enemies solid for a moment instead of slowing them.',   // bosses can't be frozen: they get the normal slow
+      freezeSeconds: 1.4,
+      apex: { id: 'shatter', name: 'Shatter', icon: pic('frostnova'), text: 'Frozen enemies that die burst and hurt everyone around them.', shatterDamage: .6, shatterRadiusM: 2.6 } },
+    { id: 'walkingWinter', name: 'Walking Winter', icon: pic('frostnova'), tags: ['area', 'control'],
+      text: 'The cold stays around you and moves with you.',
+      firstHit: .5, winterSeconds: 4, winterRadiusM: 3, winterTickSeconds: .5, winterDamagePerTick: .0875,
+      apex: { id: 'snowedIn', name: 'Snowed In', icon: pic('frostnova'), text: 'You take 25% less damage while the cold is around you.', winterGuard: .25 } },
+  ],
+  arcStep: [
+    { id: 'wayBack', name: 'Way Back', icon: pic('arcstep'), tags: ['movement'],
+      text: 'Leaves a spark where you stood. Press again to jump back to it.',
+      backSeconds: 3, backArrive: .85, backDamage: .4, backRadiusM: 2,
+      apex: { id: 'liveWire', name: 'Live Wire', icon: pic('arcstep'), text: 'Jumping back sends lightning through everything between.', wireDamage: .4, wireWidthM: 1.6 } },
+    { id: 'thunderLanding', name: 'Thunder Landing', icon: pic('arcstep'), tags: ['movement', 'area'],
+      text: 'Lightning leaps from where you land to four more enemies.',
+      chainCount: 4, chainReachM: 5, chainDamage: .6, chainGapSeconds: .07,
+      apex: { id: 'quickStorm', name: 'Quick Storm', icon: pic('arcstep'), text: 'Every enemy the lightning hits makes this ready sooner.', soonerSeconds: .5, soonerMax: 2.5 } },
+  ],
+};
+if (NEW.mageSplits) Object.assign(AWAKENINGS, MAGE_SPLITS);
+
 // Passives per class. stat = what it changes (read by js/skillTree.js treeBonus and main.js); per = value at rank 1/2/3.
 export const PASSIVES = {
   warrior: [
@@ -78,7 +118,7 @@ export const PASSIVES = {
 
 // The HUD and tree pictures for each ability (the owner's painted set). Abilities not listed keep their old icon.
 export const SKILL_ICONS = { cleave: 'cleave', spinAttack: 'spin', jumpAttack: 'jump', warCry: 'warcry', dodge: 'dodge' };
-export const skillIconUrl = name => `assets/icons/skills/${name}.webp`;
+export const skillIconUrl = name => name.includes('/') ? name : `assets/icons/skills/${name}.webp`;   // a whole path = a picture from somewhere else (MAGE SPLITS)
 
 // The tree's light color per class line (warm brass for the Warrior, violet for the Mage, jade for the Summoner...).
 export const TREE_COLORS = {

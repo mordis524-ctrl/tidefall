@@ -50,7 +50,7 @@ export function loadout(h){
   // SKILLTREE: tree = the Awakening/Apex fields the game reads where the effect happens (bleedFraction, pullRadiusM, ...);
   // skillIcon = the owner's painted icon (assets/icons/skills/), the Awakening's own once it is picked.
   return Object.fromEntries(Object.entries(slotsFor(h)).map(([k,id])=>{const m=abilityMods(h,id);
-    return [k,{...values(h,id),id,name:m?.awakeningName||ABILITIES[id].name,icon:ABILITIES[id].icon,skillIcon:m?.icon||SKILL_ICONS[id]||null,effect:ABILITIES[id].effect,look:ABILITIES[id].look,weight:ABILITIES[id].weight,rank:h.classProgress.ranks[id]||0,tree:m||null}];}));
+    return [k,{...values(h,id),id,name:m?.awakeningName||ABILITIES[id].name,icon:ABILITIES[id].icon,skillIcon:(m?.icon?.includes('/')?null:m?.icon)||SKILL_ICONS[id]||null/* MAGE SPLITS: not painted yet = the ability's own picture */,effect:ABILITIES[id].effect,look:ABILITIES[id].look,weight:ABILITIES[id].weight,rank:h.classProgress.ranks[id]||0,tree:m||null}];}));
 }
 export function rankUp(h,id){
   const p=syncSkills(h),rank=p.ranks[id];

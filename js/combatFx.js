@@ -13,6 +13,7 @@ import { unfinFx } from './fx/unfinishedFx.js';
 import { auraFx } from './fx/auraFx.js';
 import { comboFx } from './fx/comboFx.js';   // COMBO
 import { ultimateFx } from './fx/ultimates.js';   // ULTIMATES
+import { mageFx } from './fx/mageFx.js';   // MAGE SPLITS
 import * as THREE from 'three';
 import { ANIMATIONS, SLOTS, readAnimations } from './data/animations.js';
 
@@ -597,6 +598,7 @@ function bloom(ctx) {
 const drawings = { slash, spin, impact, potion, dodge, warCry, wave, fire, ice, bolt, trail, heal, smoke, volley, wind, pillar, orb, stars, bloom };
 Object.assign(drawings, {surge,rupture}, bossFx, captainFx, tollFx, hushFx, fireFx, auraFx, comboFx, ultimateFx, vesperFx, valeGiantFx);
 Object.assign(drawings, unfinFx);   // THE UNFINISHED
+Object.assign(drawings, mageFx);   // MAGE SPLITS
 Object.assign(drawings, crabFx);   // the Lighthouse Crab
 const defaults = Object.fromEntries(SLOTS.map(([slot,,id]) => [slot,id]));
 const library = new Map(ANIMATIONS.map(a => [a.id,a]));

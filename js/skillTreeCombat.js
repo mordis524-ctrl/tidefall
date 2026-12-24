@@ -115,7 +115,7 @@ export function createTreeCombat(c) {
 
   const spinFree = () => st.spin > 0 && !!st.spinA?.tree?.spinUnstoppable;              // Unstoppable
   function hurtMul() {
-    let m = 1;
+    let m = c.engine.guard?.() ?? 1;   // MAGE SPLITS: Snowed In
     if (st.spin > 0 && st.spinA?.tree?.spinDamageReduction) m *= 1 - st.spinA.tree.spinDamageReduction;   // Iron Whirl
     const g = passiveDef(c.hero(), 'surroundedDr');                                      // Iron Guard
     if (g && pb('surroundedDr') > 0) {

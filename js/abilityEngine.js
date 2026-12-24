@@ -20,6 +20,8 @@
 // The caster is {x, z, dmg, level}: position, current hero damage, and the ability's rank + 1 (level 1-4 looks).
 // TO ADD AN EFFECT TYPE: write a function with the same shape as bolt() below and list it in EFFECTS.
 
+import { createMageTree } from './mageTree.js';   // MAGE SPLITS: the Mage's Awakenings and Apexes
+
 const DEFAULT_SPEED = 16, DEFAULT_HIT = .6, STEP = .4;
 
 export function createAbilityEngine(world) {
@@ -47,17 +49,17 @@ export function createAbilityEngine(world) {
     while (go > 0 && !p.done) {
       const s = Math.min(STEP, go); go -= s;
       p.x += p.ux * s; p.z += p.uz * s; p.travelled += s;
-      if (world.solid(p.x, p.z)) { if (!p.pierce) burst(p); p.done = true; break; }
+      if (world.solid(p.x, p.z)) { if (!p.pierce) (a.land || burst)(p); p.done = true; break; }
       for (const t of world.targets()) {
         if (p.hits.has(t.ref) || Math.hypot(t.x - p.x, t.z - p.z) > p.r + t.r) continue;
         p.hits.add(t.ref);
-        if (!p.pierce) { burst(p, t.ref); p.done = true; break; }
+        if (!p.pierce) { (a.land || burst)(p, t.ref); p.done = true; break; }
         world.hit(t.ref, c.dmg * (a.damageMultiplier ?? 1), { x: p.x - p.ux, z: p.z - p.uz }, a.knockback ?? 1.5, a.stunSeconds ?? 0, a.weight, a.id);
         if (p.hits.size === 1) world.feel?.(a.weight, t.x, t.z);
         world.look(a.look?.impact, { x: t.x, z: t.z, level: c.level });
         if (--p.left <= 0) { p.done = true; break; }
       }
-      if (!p.done && p.travelled >= p.range) { if (!p.pierce) burst(p); p.done = true; }
+      if (!p.done && p.travelled >= p.range) { if (!p.pierce) (a.land || burst)(p); p.done = true; }
     }
     return p.done;
   }
@@ -128,7 +130,7 @@ export function createAbilityEngine(world) {
     let x = c.x, z = c.z;
     for (let s = .25; s <= go + 1e-6; s += .25) { const nx = c.x + dx * s, nz = c.z + dz * s; if (!world.canStand(nx, nz)) break; x = nx; z = nz; }
     world.look(a.look?.cast, { x: c.x, z: c.z, level: c.level });
-    world.moveCaster(x, z);
+    world.moveCaster(x, z); a.landed?.({ x, z });   // MAGE SPLITS: Thunder Landing starts here
     world.look(a.look?.arrive, { x, z, level: c.level, overrides: { radius: a.radiusM ?? 2 } });
     world.sound(a.look?.sound ?? 'jump');
     blast(a, c, x, z, a.radiusM ?? 2, a.damageMultiplier ?? 1);
@@ -209,10 +211,13 @@ export function createAbilityEngine(world) {
     groundPulseDamage: (a, c, aim) => field(a, c, aim),
   };
 
+  const mage = createMageTree({ world, live, bolt, burst, nova, blink });   // MAGE SPLITS
+
   return {
     handles: effect => Object.hasOwn(EFFECTS, effect),
-    cast: (a, caster, aim) => EFFECTS[a.effect]?.(a, caster, aim) ?? false,
+    cast: (a, caster, aim) => mage.cast(a, caster, aim) ?? EFFECTS[a.effect]?.(a, caster, aim) ?? false,
     update(dt) { for (let i = live.length - 1; i >= 0; i--) if (live[i].update(dt)) live.splice(i, 1); },
-    clear() { for (const x of live) x.stop(); live.length = 0; },
+    clear() { for (const x of live) x.stop(); live.length = 0; mage.clear(); },
+    waiting: id => mage.waiting(id), again: id => mage.again(id), guard: () => mage.guard(),   // MAGE SPLITS: Way Back's second press, Snowed In
   };
 }

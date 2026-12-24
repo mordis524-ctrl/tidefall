@@ -8,7 +8,7 @@ import { createBossBar } from '../hud/bossBar.js';
 import { createStatusRow } from '../hud/statusRow.js';   // STATUS: buffs and status effects (switch statusRow)
 import { status, HERO, FRIEND } from '../status/store.js';
 import { NEW } from '../data/newLooks.js';
-import { G, gLoot, nums, st, tmpV, learning } from './index.js';
+import { G, engine, gLoot, nums, st, tmpV, learning } from './index.js';
 
 const heroBar=GLASS&&createHeroBar();
 export const bossBar=GLASS&&createBossBar();   // skins: js/data/bossBars.js
@@ -28,6 +28,7 @@ export function updateHud(dt){learning.update(dt);   // UNLOCK
   if(rows){rows.hero.update(status.list(HERO),dt);const foe=G.boss||G.barFoe;rows.boss.update(foe?status.list(foe):[],dt);rows.friend.update(status.list(FRIEND),dt);}
   updLowHealth(st,dt);hpI.style.width=(st.hp/st.maxHp*100)+'%';hpS.textContent=Math.ceil(st.hp)+' / '+st.maxHp;xpI.style.width=(st.xp/st.next*100)+'%';
   for(const k in cdEls)cdEls[k].style.setProperty('--p',(st.cd[k]/G.kit[k].cooldownSeconds*100)+'%');potCdEl.style.setProperty('--p',(st.potCd*100)+'%');
+  for(const k in cdEls){const w=engine.waiting(G.kit[k].id),b=cdEls[k].parentNode;if(w||b.classList.contains('again')){b.classList.toggle('again',!!w);b.style.setProperty('--again',w*100+'%');}}   // MAGE SPLITS: Way Back can be pressed again
   for(let i=nums.length-1;i>=0;i--){const n=nums[i];n.t+=dt;n.p.y+=dt*1.6;tmpV.copy(n.p);tmpV.y+=raise(n.p.x,n.p.z);tmpV.project(camera);n.d.style.left=((tmpV.x+1)/2*innerWidth)+'px';n.d.style.top=((1-tmpV.y)/2*innerHeight)+'px';n.d.style.opacity=1-n.t/.9;
     if(n.t>.9){n.d.remove();nums.splice(i,1);}}
   for(const gi of gLoot){gi.gem.rotation.y+=dt*2;gi.gem.position.y=.45+Math.sin(G.t*3)*.06;tmpV.copy(gi.g.position);tmpV.y+=1+raise(tmpV.x,tmpV.z);tmpV.project(camera);

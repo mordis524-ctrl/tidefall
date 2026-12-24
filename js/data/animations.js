@@ -498,3 +498,21 @@ ANIMATIONS.push(
   captain('crabScorch', 'Caught by the light', 'scorch', { ...crabSand, color: [1.2, .62, .16], edge: [1.4, 1.0, .5], hot: [1.5, .30, .07], duration: .8, radius: 1.7, count: 14, spread: 1.7, lift: 2.2, shardSize: .08 }),
   captain('crabGlint', 'The shell throws the light back', 'glint', { ...crabSand, color: [1.0, .55, .72], edge: [1.3, 1.14, .92], foam: [.50, 1.05, 1.0], duration: .75, radius: 3.4, count: 22, spread: 3.4, lift: 3.2, shardSize: .10 }),
 );
+// MAGE SPLITS (js/fx/mageFx.js): the two versions of Firebolt, Frost Nova and Arc Step. Fire deep red to yellow, cold blue to white, lightning violet to white.
+const cinder = { color: [2.6, .34, .03], edge: [3.6, 1.9, .3], glow: 1.1 }, cold = { color: [.09, 1.1, 2.4], edge: [1.5, 2.1, 2.6], glow: .95 }, storm = { color: [.5, .3, 3], edge: white, glow: 1.4 };
+ANIMATIONS.push(
+  { id: 'cinderBolt', name: 'Cinder Fan: a small bolt', draw: 'orb', levels: {}, settings: { ...cinder, size: .22, height: .95, count: 7, flashSize: 4.5, spin: 16, duration: 1 } },
+  { id: 'cinderPop', name: 'Cinder Fan: a small burst', draw: 'fire', levels: {}, settings: { ...cinder, radius: 1.2, duration: .42, count: 11, size: .26, length: 1.1, lift: 1.3 } },
+  { id: 'cinderPatch', name: 'Ember Trail: a patch of fire', draw: 'magePatch', levels: {}, settings: { ...cinder, glow: .9, radius: 1.2, duration: 2.5, count: 13, size: .2, length: .85 } },
+  { id: 'fuseEmber', name: 'Slow Fuse: the ember', draw: 'mageEmber', levels: {}, settings: { ...cinder, glow: 1.25, radius: 1.5, up: 1.35, duration: 1.3, count: 8, size: .27 } },
+  { id: 'fuseEmberSmall', name: 'Pass It On: a small ember', draw: 'mageEmber', levels: {}, settings: { ...cinder, glow: 1.15, radius: .95, up: 1.35, duration: .9, count: 5, size: .17 } },
+  { id: 'fuseBlast', name: 'Slow Fuse: the blast', draw: 'fire', levels: {}, settings: { ...cinder, glow: 1.4, radius: 3.2, duration: .7, count: 30, size: .52, length: 2.5, lift: 3,
+    also: [{ id: 'wave', inherit: 1, overrides: { color: [2.6, .5, .05], edge: [4, 2.4, .6], count: 1, duration: .5 } }] } },
+  { id: 'emberHop', name: 'Pass It On: an ember hops', draw: 'mageHop', levels: {}, settings: { ...cinder, dx: 3, dz: 0, arc: 1.5, duration: .4, count: 9, size: .17 } },
+  { id: 'frostShatter', name: 'Shatter: a frozen enemy bursts', draw: 'ice', levels: {}, settings: { ...cold, glow: 1.1, radius: 2.6, duration: .7, count: 18, thickness: .2, length: 1.5, lift: 1,
+    also: [{ id: 'wave', inherit: 1, overrides: { color: [.09, 1.1, 2.4], edge: white, count: 1, duration: .45 } }] } },
+  { id: 'winterRing', name: 'Walking Winter: the turning ring of snow', draw: 'mageWinter', levels: {}, settings: { ...cold, radius: 3, duration: 4, count: 54, size: .1, shards: 12, streaks: 9, speed: 2.6 } },
+  { id: 'wayBackSpark', name: 'Way Back: the spark that waits', draw: 'mageSpark', levels: {}, settings: { ...storm, radius: 1.15, up: .95, duration: 3, count: 9, size: .42 } },
+  { id: 'liveWire', name: 'Live Wire: lightning along the way back', draw: 'mageLeap', levels: {}, settings: { ...storm, glow: 1.7, dx: 5, dz: 0, height: .7, arc: .2, spread: .42, duration: .5, count: 3, segments: 11, thickness: .075, flashSize: 3 } },
+  { id: 'stormLeap', name: 'Thunder Landing: lightning leaps on', draw: 'mageLeap', levels: {}, settings: { ...storm, glow: 1.6, dx: 3, dz: 0, height: .9, arc: .7, spread: .3, duration: .42, count: 2, segments: 7, thickness: .07, flashSize: 2.6 } },
+);
