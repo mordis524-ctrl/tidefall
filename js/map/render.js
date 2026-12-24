@@ -1,4 +1,5 @@
 import { drawIcon } from '../ui/icons.js';
+import { zoomOf } from '../ui/size.js';
 import { world, ink as c, style } from '../data/worldMap.js';
 import { sheet, landscape, disc, poly, sky, sea, island } from './paint.js';
 
@@ -191,8 +192,8 @@ export function painter(canvas,model,mini=false){
     return {k,center};
   }
   function pick(e){
-    const b=canvas.getBoundingClientRect();
-    return hits.findLast(({x,y})=>Math.hypot(x-e.clientX+b.left,y-e.clientY+b.top)<(mini?12:19))?.p;
+    const b=canvas.getBoundingClientRect(),z=zoomOf(canvas),mx=(e.clientX-b.left)/z,my=(e.clientY-b.top)/z;
+    return hits.findLast(({x,y})=>Math.hypot(x-mx,y-my)<(mini?12:19))?.p;
   }
   return {draw,pick};
 }

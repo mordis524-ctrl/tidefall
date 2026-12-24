@@ -2,9 +2,10 @@
 @property --meet{syntax:'<percentage>';inherits:true;initial-value:50%}
 /* QUESTS: the conversation, the tracker, the big moments, the journal and the guild page (js/quests/). Loaded by js/quests/world.js.
    --u = one design unit of a 1920 x 1080 picture, as in css/glassTide.css. The panels themselves are painted in code (js/quests/paint.js). */
-:is(#qTalk,#qMoment,#qTrack,#qWho,#qBook){--u:min(calc(100vw/1920),calc(100vh/1080));--ink:#07122e;--text:#f4fffd;--soft:#c9f7f0;--gold:#ffe08a;--rim:#a8fff2;--rose:#ff5673;
+:is(#qTalk,#qMoment,#qTrack,#qWho,#qBook){--u0:min(calc(100vw/1920),calc(100vh/1080));--u:calc(var(--u0)*var(--fs,1));--ink:#07122e;--text:#f4fffd;--soft:#c9f7f0;--gold:#ffe08a;--rim:#a8fff2;--rose:#ff5673;
  font-family:Nunito,system-ui,sans-serif;font-weight:700;color:var(--text);box-sizing:border-box}
 :is(#qTalk,#qMoment,#qTrack,#qWho,#qBook) *{box-sizing:border-box}
+:is(#qTalk,#qBook){--u:max(calc(var(--u0)*var(--ws,1)),min(var(--u0),.62px))}   /* windows: Interface size, css/uiSize.css */
 :is(#qTrack,#qWho) :is(b,span),#qMoment :is(h2,small,.qTale,.qGains span),.qName,.qNum{-webkit-text-stroke:calc(7*var(--u)) var(--ink);paint-order:stroke fill;stroke-linejoin:round}
 .crest{display:block;width:100%;height:auto;overflow:visible}
 
@@ -65,7 +66,7 @@ html.qTalking :is(#bottom,#top,#tfMini,#toast,#bossBar,#banner){opacity:0!import
 .qQuiet :is(#qTrack,#qWho,#qMoment){opacity:0;pointer-events:none}
 
 /* ---------- the reminder on the right, under the map ---------- */
-#qTrack{position:fixed;right:15px;top:calc(clamp(172px,25vh,260px) + 78px);width:calc(390*var(--u));min-width:225px;z-index:5;display:block;padding:0;border:0;background:none;text-align:right;cursor:pointer}
+#qTrack{position:fixed;right:15px;top:calc((clamp(172px,25vh,260px) + 78px)*var(--mz,1));width:calc(390*var(--u));min-width:225px;z-index:5;display:block;padding:0;border:0;background:none;text-align:right;cursor:pointer}
 #qTrack::before,#qMoment::before{content:'';position:absolute;z-index:-1;pointer-events:none}
 #qTrack::before{inset:-30px -40px -30px -46px;background:radial-gradient(ellipse at 62% 50%,#07122e99,#07122e55 45%,#07122e00 72%)}
 #qTrack{isolation:isolate}

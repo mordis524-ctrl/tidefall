@@ -45,7 +45,7 @@ function hiss(c) { const b = c.createBuffer(1, c.sampleRate, c.sampleRate), d = 
 function init() {
   if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
   const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-  ctx = new AC(); bus = wire(ctx); noiseBuf = hiss(ctx); loadRecordings(ctx);
+  ctx = probe || new AC(); probe = null; if (ctx.state === 'suspended') ctx.resume(); bus = wire(ctx); noiseBuf = hiss(ctx); if (!recorded.size && !early) loadRecordings(ctx);
 }
 // THE HUSH: all sound in the world goes away. quietWorld([[seconds from now, level 0 to 1], ...]): everything (music, voices, sounds) fades to
 // that level there. quietWorld(null) = sound is back at once. It always comes back by itself after the last entry says 1.
@@ -53,15 +53,28 @@ export function quietWorld(steps) {
   if (!ctx || !bus?.all) return; const g = bus.all.gain, t = ctx.currentTime; g.cancelScheduledValues(t); if (!steps) { g.setTargetAtTime(1, t, .05); return; }
   g.setValueAtTime(g.value, t); for (const [at, level] of steps) g.setTargetAtTime(level, t + Math.max(0, at), level > .5 ? .008 : .09);
 }
+// Before the first click: is sound allowed already (he came from another place in the game)? Then it is switched on right here.
+// `audioContext()` stays empty until sound can really be heard, because many places read it as "there is sound".
+let probe = null, early = false, asked = null;
+export function soundAllowed() {
+  return asked ??= new Promise(done => {
+    const AC = window.AudioContext || window.webkitAudioContext; if (ctx || !AC) { done(true); return; }
+    try { probe = new AC(); } catch { done(true); return; }
+    const p = probe, end = () => { if (!ctx && p.state === 'running') init(); dispatchEvent(new Event('tf-volume')); done(!!ctx || p.state === 'running'); };
+    if (p.state === 'running') end(); else { p.onstatechange = () => { if (!ctx && p.state === 'running') init(); }; setTimeout(end, 350); }
+  });
+}
+// The recordings (under 1 MB in all) come while the game loads, so the first sound after the first click is already the right one.
+export function fetchSounds() { const AC = window.OfflineAudioContext; if (ctx || early || !AC) return; early = true; loadRecordings(new AC(1, 1, 44100), 'low'); }
 function setLevel() { if (bus) bus.master.gain.value = bus.loud.gain.value = vol * .55; }
 
 // ---- recordings ----
 // Only entries marked `here` are ever asked for. Loaded once, after the first click, in the background.
 const recorded = new Map();   // name -> [AudioBuffer]
-function loadRecordings(c) {
+function loadRecordings(c, priority) {
   recorded.clear(); const all = [];
   for (const [name, s] of Object.entries(SOUNDS_DATA)) if (s.here) for (const f of s.files) {
-    all.push(fetch(f).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then(b => c.decodeAudioData(b))
+    all.push(fetch(f, { priority }).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then(b => c.decodeAudioData(b))
       .then(b => { if (!recorded.has(name)) recorded.set(name, []); recorded.get(name).push(b); })
       .catch(() => { /* missing or broken file: the code sound plays */ }));
   }
@@ -93,7 +106,7 @@ function dipOthers() {
 export function duckFor(seconds) { if (!ctx || vol <= 0) return; if (!test) for (const f of listeners) f(seconds); dipOthers(); }
 
 // Browsers only allow sound after the player clicks or presses a key.
-addEventListener('pointerdown', init); addEventListener('keydown', init);
+for (const t of ['pointerdown', 'pointerup', 'keydown', 'tf-begin']) addEventListener(t, init);   // tf-begin: the click on the loading screen (js/ui/loading.js)
 
 // ---- building blocks ----
 function env(g, t, a, peak, dur) {

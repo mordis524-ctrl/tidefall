@@ -45,6 +45,8 @@ function warmWeapon() {
   for (const root of [pivot, fx.world]) root.traverse(o => { o.visible = true; o.frustumCulled = false; });
   blade = () => { pivot.visible = fx.world.visible = false; };
 }
+// How far it is (0 to 1), for the bar of the loading screen (js/ui/loading.js)
+export const warmShare = () => state === 'done' ? 1 : state === 'wait' ? 0 : !tried ? .45 : tried.length ? .7 : .9;
 // one waiting body per model: all of them wear the same paints. No bosses: they are never elite or rare
 const oneOfEach = () => { const by = new Map(); eachWaiting((m, type) => { if (ENEMIES[type]?.boss) return; const k = m.body.userData.modelKey || m.body.uuid; if (!by.has(k)) by.set(k, m.body); }); return [...by.values()]; };
 // Call once per frame, before drawing. True once everything has been drawn (or there is nothing to do).
