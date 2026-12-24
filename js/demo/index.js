@@ -27,6 +27,7 @@ import {createStoryProps,STORY_BODIES} from './storyProps.js';
 import {createKeep} from './keep.js';
 import {createClosing} from './closing.js';
 import {createSpoils} from './spoils.js';
+import {createSky} from './sky.js';
 
 import {ELITE_TITLES} from '../data/elites.js';
 ELITE_TITLES.sailor='Quartermaster';   // there is only one Bosun in the demo
@@ -99,7 +100,7 @@ export function createDemo(g){
   for(const s of Object.values(SCHEMES))if(!s.help.some(h=>h[0]==='Journal'))s.help.push(['Journal','J']);
   addEventListener('keydown',e=>{const page=PAGE_KEYS[e.code];if(!page||page==='guilds'||e.repeat||e.ctrlKey||e.metaKey||e.altKey||!quests||quests.talking||!live()||menuOpen()||e.target.closest?.('input,textarea')||document.querySelector('dialog[open],#inv.open'))return;e.preventDefault();quests.openJournal(page);});
 
-  let calm=1;const keepCam={p:new THREE.Vector3(),q:new THREE.Quaternion(),on:false};let due=0,dead=false;
+  const sky=zone===KEEP?null:createSky(scene);let calm=1;const keepCam={p:new THREE.Vector3(),q:new THREE.Quaternion(),on:false};let due=0,dead=false;
   const api={
     zone,env,ways,get quests(){return quests;},get hero(){return hero;},get brawls(){return brawls;},closing,keep,shout,
     get talking(){return !!quests?.talking||!!vale?.talking;},
@@ -115,8 +116,8 @@ export function createDemo(g){
       folk.update(on?dt:0,player.position.x,player.position.z);
       for(const [id,m] of made){const s=quests.talk.state;m.speak?.(!!s?.speaking&&quests.talking&&quests.book.scenes.get(s.scene)?.lines.find((l,i)=>i===s.n)?.who===id);m.update(dt);}
     },
-    frame(cam){keepCam.on=false;if(!quests||G.hero!==hero)return;if(!quests.focus&&!vale?.focus)return;keepCam.p.copy(cam.position);keepCam.q.copy(cam.quaternion);keepCam.on=true;quests.camera(cam);vale?.camera(cam);},
-    restore(cam){if(!keepCam.on)return;keepCam.on=false;cam.position.copy(keepCam.p);cam.quaternion.copy(keepCam.q);cam.updateMatrixWorld();},
+    frame(cam){keepCam.on=false;if(!quests||G.hero!==hero)return;if(!quests.focus&&!vale?.focus)return;keepCam.p.copy(cam.position);keepCam.q.copy(cam.quaternion);keepCam.on=true;quests.camera(cam);vale?.camera(cam);if(sky&&!(zone===VALE&&inCave(player.position.x,player.position.z)))sky.show(cam);},
+    restore(cam){if(!keepCam.on)return;sky?.hide();keepCam.on=false;cam.position.copy(keepCam.p);cam.quaternion.copy(keepCam.q);cam.updateMatrixWorld();},
     clickAt(p,e){if(!quests||closing.on)return closing.on;return quests.clickAt({x:p.x,z:p.z,sx:e?.clientX,sy:e?.clientY})||!!vale?.clickAt(p,e,walkTo);},
     beaten(c){spoils?.drop(c);},   // js/bellwake/journey.js: a camp has fallen
     walk(x,z){const p=player.position,at=through([p.x,p.z],[x,z])||[x,z];walkTo(...at);},   // tools/demo/clock.mjs
