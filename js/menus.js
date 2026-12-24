@@ -22,7 +22,7 @@ import { initSizeRow } from './ui/size.js';   // INTERFACE SIZE: Small, Medium, 
 import { initFullScreen } from './ui/fullScreen.js';   // FULL SCREEN: the button in Settings and in the pause menu
 import { initControls } from './controls/controlsUi.js';   // WASD: the Movement choice in Settings
 import {CLASSES} from './data/classes.js';
-import {NEW} from './data/newLooks.js';
+import {NEW} from './data/tonight.js';import {drawTiers} from './ui/difficulty.js';   // STORY
 import {CLASS_WORDS} from './data/demo/classes.js';   // DEMO
 import {leave} from './ui/loading.js';import {carryScheme} from './controls/scheme.js';const withScheme=p=>{carryScheme(p);return p;};   // DEMO: off to the beach
 import {openReport} from './ui/report.js';   // REPORT: "Report a problem"
@@ -162,7 +162,14 @@ function openSettings(from) {
 // ---------- play / pause ----------
 function play(hero) { hideAll(); hooks.play(hero); }
 // TRAVEL: return-to-town shortcut only in a combat zone.
-export function openPause() { if (current) return; atStall = false; hooks.setPaused(true); const town = hooks.canReturnTown(); $('pTown').hidden = !town; $('pStone').hidden = town; $('pMaster').hidden = town; show('pause'); }   // STONES + LOOKS: Stonecutter and Class Master in town only
+// STORY: the difficulty in the pause menu. In a town it can be changed at any time; elsewhere it only says what is on.
+let tierBox = null;
+export function difficulty() {
+  if (!NEW.storyMode) return; const d = hooks.difficulty?.();
+  if (!tierBox) { tierBox = document.createElement('div'); tierBox.id = 'pTier'; $('pResume').after(tierBox); }
+  tierBox.hidden = !d; if (d) drawTiers(tierBox, { ...d, pick: d.pick && (id => { d.pick(id); sfx('pickup'); difficulty(); }) });
+}
+export function openPause() { if (current) return; atStall = false; hooks.setPaused(true); const town = hooks.canReturnTown(); $('pTown').hidden = !town; $('pStone').hidden = town; $('pMaster').hidden = town; difficulty(); show('pause'); }   // STONES + LOOKS: Stonecutter and Class Master in town only
 // LOOKS: the Class Master (walk up to them in town, or Pause -> Class Master in town).
 export function openClassMaster() { if (current) return; hooks.setPaused(true); show('classMaster'); hooks.classMaster(); }
 // SHOPS: click the blacksmith or the Gambler in town.

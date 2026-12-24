@@ -52,7 +52,7 @@ export function heroPick(box, params, code) {
     made.name = name; made.cosmetics.wardrobe.dye = { main: dye, trim: null, metal: null }; return made;
   }
   return {
-    hero, returning: !!again && !params.has('auto'),
+    hero, own: () => !!own, returning: !!again && !params.has('auto'),
     ready(say) { if (!own && !input.value.trim()) { say('Your hero needs a name.', true); input.focus(); return false; } coop.heroId = hero().id; return true; },
     keep() { const h = hero(); saveHero(h); coop.heroId = h.id; coop.name = h.name; try { if (coop.guest) sessionStorage.setItem(BACK, JSON.stringify({ code: coop.code, hero: h.id })); } catch (e) { /* storage blocked */ } },
     lock(on) { for (const b of box.querySelectorAll('.coHeroes button, .coFresh button')) b.disabled = on; },
