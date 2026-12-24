@@ -4,9 +4,9 @@
 //   cap   = and whatever happens, no single hit takes more than this part of the hero's own full health
 //   wind  = how long the mark is on the floor before it lands. Later phases are faster, they never hit harder
 export const SERAPH = {
-  id: 'seraph', name: 'The Winged One', base: 'basaltBrute', level: 30, at: [0, 0], face: 0, hp: 30000, xp: 2400, tag: 6, size: 1.28, zoom: 1.5, north: 4.5,
+  id: 'seraph', name: 'The Winged One', base: 'basaltBrute', level: 30, at: [0, 0], face: 0, hp: 30000, xp: 2400, tag: 6, size: 1.42, zoom: 1.68, north: 5.4,
   phases: [.66, .33], leash: 60, wake: 13, mend: .10, pace: 6.4, turn: 7, unit: 1, mercy: .45, cap: .48, slip: { grip: 1, share: 0 }, window: { from: 2.2, open: 1.7 },
-  body: { size: 2.7, height: 3.2 },
+  body: { size: 2.9, height: 3.5 },
   rate: [1, 1.1, 1.2], gap: [.42, .32, .24],                       // how fast her blades are, and the pause between two quick attacks
   cut2: { blows: [{ share: .12, wind: .72, r: 5.6, half: .62, step: 2.6 }, { share: .12, wind: .72, r: 5.6, half: .80, step: 2.0 }], rest: .35 },
   cut3: { blows: [{ share: .12, wind: .72, r: 5.6, half: .62, step: 2.6 }, { share: .12, wind: .72, r: 5.6, half: .80, step: 2.0 }, { share: .22, wind: .84, r: 3.5, circle: true, step: 5.5 }], rest: .75 },
@@ -21,22 +21,22 @@ export const SERAPH = {
   ],
   // colors run from the darkest place to the lightest. The pictures only say how light a place is, so one line here repaints her
   colors: {
-    armor: ['#0a0d2c', '#14285c', '#2a5f98', '#a9e2ee'],
+    armor: ['#0c1038', '#193572', '#3a7cba', '#c2eefa'],
     gold: ['#3a1624', '#8a4a24', '#e0a848', '#fff0b8'],
-    feather: [['#0a0a30', '#1c1c66', '#4a4ab8'], ['#1a1050', '#3b2496', '#7f62e0'], ['#430f66', '#9c2496', '#e25cb0'], ['#74123f', '#dd2c60', '#ff8f7e']],   // from the arm out to the tips: dark, middle, light
+    feather: [['#0a0a30', '#1c1c66', '#4a4ab8'], ['#1a1050', '#3b2496', '#7f62e0'], ['#360848', '#7c1468', '#c83a78'], ['#5a0a28', '#c81c40', '#ff6a50']],   // from the arm out to the tips: dark, middle, light
     fury: [['#0c0312', '#2c0a34', '#74204e'], ['#1e0420', '#6a0e3c', '#cc2e58'], ['#4a0626', '#b81640', '#ff5a54'], ['#8a0a24', '#ff3a3c', '#ffb488']],   // the same wings in the last phase
     cloth: ['#0d0826', '#2a1656', '#5c3a9c', '#c05aa8'], hem: '#ff6a9c',
-    glow: '#ff4f94', white: '#ffe6d8', rim: '#86a8ff', sky: ['#1a1c52', '#5a62c0', '#5a1f58'],
+    glow: '#ff3664', white: '#ffe6d8', rim: '#86a8ff', sky: ['#1a1c52', '#5a62c0', '#5a1f58'],
   },
   cloak: { wind: [0, .4, -2.2] },
   look: {
     marks: { ink: '#0a0524', danger: '#c8123e', edge: '#ffb4c4', safe: '#d69a1e', safeEdge: '#fff0b0' }, pools: { deep: '#0a0524', body: '#2a1050', foam: '#ff7aa8' },
     dust: ['#3f4066', '#2e2d52', '#565a86'], stone: ['#6a6f9a', '#4a4a78', '#383560', '#8088b0'], wisp: ['#ff5f9c', '#ffc2d0', '#b04cff'],
-    trail: { edge: '#ffe9ea', body: '#ff3f86', tail: '#5a2ad0' }, wingTrail: { edge: '#ff9ac0', body: '#7a3ae0', tail: '#1c1060' },
+    trail: { edge: '#ffe4e0', body: '#ff2c58', tail: '#4a1ab0' }, wingTrail: { edge: '#ff7a90', body: '#6a24c8', tail: '#1c1060' },
     floor: [1.04, 1.20, .84],                                          // the stone of the test field: grayer than her wings, so that she stands out
     moon: { disc: '#e9ecff', shade: '#aab0dc', glow: '#6f7ce0' },
     stones: ['#7280b4', '#59639a', '#444c80', '#8c9ac8'],                  // the old stone feathers around the field
-    shadow: { ink: '#04030f', vein: '#e01a5c', edge: '#ff7aa8', moon: '#5c9cff' }, lamp: ['#c44dff', '#ff2f4a'], scar: { hot: '#ff3f7a', deep: '#0a0620' },
+    shadow: { ink: '#04030f', vein: '#e01a5c', edge: '#ff7aa8', moon: '#5c9cff', silhouette: '#000004' }, lamp: ['#b040ff', '#ff2438'], halo: { eyes: '#ff5a50', gem: '#ff2c50' }, scar: { hot: '#ff3f7a', deep: '#0a0620' },
   },
   words: { rise: 'The Winged One', bored: 'She loses interest.', rain: 'Feathers! Stand between the lines', shadow: 'Her shadow. Follow the light!', stuck: 'Her swords are stuck. Hit her!', winded: 'She is out of breath. Hit her!', phase: ['', 'Every feather is awake now.', 'Nothing holds her back.'], fall: 'The wings close.' },
 };

@@ -223,21 +223,21 @@
    "note": "coils 0.9 s, then one sword and one wing go round, low over the floor"
   },
   "cut2": {
-   "seconds": 1.93,
+   "seconds": 2.2,
    "loop": false,
    "hit": [
-    0.567,
-    0.933
+    0.733,
+    1.1
    ],
    "note": "right blade, left blade"
   },
   "cut3": {
-   "seconds": 2.8,
+   "seconds": 3.2,
    "loop": false,
    "hit": [
-    0.567,
-    0.933,
-    1.633
+    0.733,
+    1.1,
+    1.933
    ],
    "note": "right, left, a jump, both at once. Then she hangs low for a second"
   },

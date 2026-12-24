@@ -33,7 +33,7 @@ def wings(lift=0,back=0,close=0,tip=0):   # lift: up, back: swept behind her, cl
 HOVER=.46
 LEGS={'footL.w':(-.05,.78,.62),'footR.w':(.04,.10,.06)}                       # one leg straight, one drawn up behind her
 SW=lambda g,d:{'sword*.w':g,'sword*.d':d}
-STAND=P({'hips.t':(0,0,HOVER),'chest':(5,0,0),'spine':(2,0,0),'neck':(4,0,0),'head':(7,0,0)},LEGS,SW((.04,-.12,HOVER+.16),(.60,-.16,-.78)),wings(8,16,24))
+STAND=P({'hips.t':(0,.10,HOVER),'hips':(8,0,0),'chest':(17,0,0),'spine':(9,0,0),'neck':(2,0,0),'head':(-6,0,0)},LEGS,SW((.06,-.42,HOVER+.12),(.50,-.60,-.62)),wings(20,10,10,-4))
 def beat(f,n,big,ph=0.):   # one stroke of the wings: down is quick and heavy, up is slow. The body answers: it rises after the down stroke
     a=(f/n+ph)%1;y=np.cos(PI*a/.42) if a<.42 else -np.cos(PI*(a-.42)/.58);lag=lambda q:(lambda b:np.cos(PI*b/.42) if b<.42 else -np.cos(PI*(b-.42)/.58))((f/n+ph-q)%1)
     return {'w1*':(5*big*S_(W2*a),-15*big*y,-5*big*y),'w2*':(0,-7*big*lag(.09),3*big*lag(.12)),'w3*':(0,-10*big*lag(.17),6*big*lag(.17))},y
@@ -65,45 +65,45 @@ def wingsof(d): return P(*({n[:-1]+s:tuple(np.array(v)*([1,1,1] if s=='L' else [
 def sided(d): return P({k:v for k,v in d.items() if '*' not in k or k[:3]=='cap'},swordsof(d),wingsof(d))      # the same pose, both sides written out, so one of them can do something else
 ST=sided(STAND)
 def body(yaw=0,lean=0,h=HOVER,y=0,x=0,head=0,nod=0,roll=0): return {'hips.t':(x,y,h),'hips':(lean*.4,roll,yaw*.42),'spine':(lean*.25,0,yaw*.20),'chest':(lean*.35,0,yaw*.38),'neck':(-lean*.25,0,-yaw*.25),'head':(-lean*.35+nod,0,-yaw*.35+head)}
-LEGB={'footL.w':(-.05,.95,.80),'footR.w':(.04,.45,.25)}
+LEGB={'footL.w':(-.05,.95,.80),'footR.w':(.04,.45,.25)};LEGC={'footL.w':(-.05,1.25,1.45),'footR.w':(.04,.95,1.05)}      # LEGC: low over the floor, both legs trailing
 
 # SWEEP: she coils to her right, then the right sword and the whole right wing go round low over the floor
 def sweep():
     A0=P(ST,body(-55,8,.30),LEGS,hold1('R',-62,(-.95,.25,3.05),(-.45,.85,.25),.2),hold1('L',-30,(.75,-.55,3.05),(.45,-.75,-.35),.2),wing1('R',34,34,6,-6),wing1('L',4,34,40))
-    A1=P(ST,body(-74,14,.16),LEGS,hold1('R',-84,(-.90,.45,3.20),(-.35,.90,.32),.05),hold1('L',-40,(.62,-.70,3.05),(.40,-.80,-.30),.1),wing1('R',44,40,-6,-10),wing1('L',2,38,44))
-    B0=P(ST,body(-14,24,-.12),LEGB,hold1('R',-22,(-.80,-.72,2.85),(-.45,-.88,-.16),-.2),hold1('L',0,(.95,.20,2.75),(.60,.55,-.40),0),wing1('R',-34,-16,-22,14),wing1('L',22,30,30))
-    B1=P(ST,body(38,24,-.20),LEGB,hold1('R',42,(-.45,-1.00,2.85),(.10,-.99,-.12),-.2),hold1('L',30,(1.0,.45,2.80),(.50,.75,-.20),0),wing1('R',-46,-48,-24,18),wing1('L',30,24,18))
-    B2=P(ST,body(82,18,-.10),LEGB,hold1('R',92,(-.10,-1.02,2.95),(.55,-.82,.02),-.1),hold1('L',60,(1.0,.50,2.90),(.35,.90,.05),0),wing1('R',-34,-62,-10,12),wing1('L',34,14,6))
+    A1=P(ST,body(-88,22,.02,y=.20),LEGS,hold1('R',-84,(-.90,.45,3.20),(-.35,.90,.32),.05),hold1('L',-40,(.62,-.70,3.05),(.40,-.80,-.30),.1),wing1('R',44,40,-6,-10),wing1('L',2,38,44))
+    B0=P(ST,body(-14,40,-.62),LEGC,hold1('R',-22,(-.80,-.72,2.20),(-.45,-.82,-.36),-.2),hold1('L',0,(.95,.20,2.75),(.60,.55,-.40),0),wing1('R',-34,-16,-22,14),wing1('L',22,30,30))
+    B1=P(ST,body(42,54,-.88,y=.0),LEGC,hold1('R',42,(-.45,-1.00,2.05),(.10,-.92,-.38),-.2),hold1('L',30,(1.0,.45,2.80),(.50,.75,-.20),0),wing1('R',-46,-48,-24,18),wing1('L',30,24,18))
+    B2=P(ST,body(98,42,-.74,y=.0),LEGC,hold1('R',92,(-.10,-1.02,2.25),(.55,-.80,-.18),-.1),hold1('L',60,(1.0,.50,2.90),(.35,.90,.05),0),wing1('R',-34,-62,-10,12),wing1('L',34,14,6))
     B3=P(ST,body(74,10,.10),LEGS,hold1('R',84,(-.12,-.98,2.90),(.60,-.70,-.25),0),hold1('L',52,(1.0,.35,2.80),(.45,.80,-.25),0),wing1('R',-14,-44,16,6),wing1('L',18,18,22))
     return keysof((0,ST),(11,A0),(22,A1),(26,A1),(29,B0),(31,B1),(35,B2),(46,B3),(66,ST))
 clip('sweep',66,sweep(),hit=30,note='coils 0.9 s, then one sword and one wing go round, low over the floor')
 
 # TWO QUICK CUTS and THREE. The second blade is already on its way when the first one lands
 def cuts(three):
-    A=P(ST,body(-34,-6,.42),LEGS,hold1('R',-30,(-.62,.12,4.30),(-.18,.70,.70),.3),hold1('L',-26,(.95,.10,2.85),(.62,.45,-.40),.3),wing1('R',26,30,14),wing1('L',10,36,36))
-    A2=P(ST,body(-42,-10,.46),LEGS,hold1('R',-38,(-.62,.25,4.42),(-.10,.80,.60),.3),hold1('L',-34,(.92,.20,2.90),(.60,.55,-.30),.3),wing1('R',34,32,8),wing1('L',12,38,36))
-    H1=P(ST,body(6,22,.02),LEGB,hold1('R',2,(-.35,-1.02,3.00),(.05,-.92,-.42),0),hold1('L',10,(.98,.30,3.00),(.62,.70,-.05),0),wing1('R',-22,6,10,10),wing1('L',24,34,20))
-    M=P(ST,body(34,18,.0),LEGB,hold1('R',30,(.10,-.98,2.55),(.42,-.55,-.72),0),hold1('L',44,(.92,.42,3.30),(.45,.86,.12),0),wing1('R',-26,14,22,8),wing1('L',36,30,8))
-    H2=P(ST,body(-16,24,-.08),LEGB,hold1('L',-14,(.42,-1.02,2.90),(-.05,-.98,-.18),0),hold1('R',-6,(-.55,-.55,2.55),(-.10,-.50,-.86),0),wing1('L',-30,-10,-6,14),wing1('R',14,34,26))
-    E2=P(ST,body(-52,16,-.04),LEGB,hold1('L',-52,(.05,-1.00,2.85),(-.60,-.78,-.12),0),hold1('R',-40,(-.85,-.10,2.70),(-.55,.20,-.80),0),wing1('L',-20,-26,2,10),wing1('R',20,36,26))
-    if not three: return keysof((0,ST),(9,A),(14,A2),(17,H1),(21,M),(25,M),(28,H2),(33,E2),(42,P(E2,body(-36,8,.14))),(58,ST))
-    U=P(ST,body(0,-16,1.05),LEGS,hold1('R',0,(-.50,.10,4.55),(.16,.80,.58),.75),hold1('L',0,(.50,.10,4.55),(-.16,.80,.58),.75),wing1('R',44,8,-10,-8),wing1('L',44,8,-10,-8))
-    X=P(ST,body(0,38,-.62),LEGB,hold1('R',0,(.22,-1.00,2.75),(.42,-.80,-.42),-.55),hold1('L',0,(-.22,-1.06,2.62),(-.42,-.80,-.42),-.55),wing1('R',-32,-22,-14,16),wing1('L',-32,-22,-14,16))
-    X2=P(X,body(0,42,-.72),hold1('R',0,(.62,-.92,2.45),(.72,-.45,-.50),-.60),hold1('L',0,(-.62,-.98,2.34),(-.72,-.45,-.50),-.60),wing1('R',-24,2,6,12),wing1('L',-24,2,6,12))
-    return keysof((0,ST),(9,A),(14,A2),(17,H1),(21,M),(25,M),(28,H2),(32,E2),(41,U),(46,U),(49,X),(54,X2),(64,X2),(84,ST))
-clip('cut2',58,cuts(False),hit=[17,28],note='right blade, left blade')
-clip('cut3',84,cuts(True),hit=[17,28,49],note='right, left, a jump, both at once. Then she hangs low for a second')
+    A=P(ST,body(-46,-14,.62,y=.22),LEGS,hold1('R',-30,(-.62,.12,4.30),(-.18,.70,.70),.3),hold1('L',-26,(.95,.10,2.85),(.62,.45,-.40),.3),wing1('R',26,30,14),wing1('L',10,36,36))
+    A2=P(ST,body(-66,-24,.74,y=.40,nod=8),LEGS,hold1('R',-38,(-.62,.25,4.42),(-.10,.80,.60),.3),hold1('L',-34,(.92,.20,2.90),(.60,.55,-.30),.3),wing1('R',52,44,-6,-8),wing1('L',6,-18,20,6))
+    H1=P(ST,body(20,60,-.86,y=.10),LEGC,hold1('R',2,(-.35,-1.10,2.05),(.05,-.90,-.44),0),hold1('L',10,(.98,.30,3.00),(.62,.70,-.05),0),wing1('R',-22,6,10,10),wing1('L',24,34,20))
+    M=P(ST,body(58,50,-.90,y=.05),LEGC,hold1('R',30,(.10,-1.02,1.95),(.62,-.62,-.46),0),hold1('L',44,(.92,.42,3.30),(.45,.86,.12),0),wing1('R',-26,14,22,8),wing1('L',36,30,8))
+    H2=P(ST,body(-26,62,-.90,y=.0),LEGC,hold1('L',-14,(.42,-1.10,2.00),(-.05,-.90,-.42),0),hold1('R',-6,(-.55,-.55,2.55),(-.10,-.50,-.86),0),wing1('L',-30,-10,-6,14),wing1('R',14,34,26))
+    E2=P(ST,body(-74,46,-.80,y=.0),LEGC,hold1('L',-52,(.05,-1.02,2.05),(-.70,-.66,-.25),0),hold1('R',-40,(-.85,-.10,2.70),(-.55,.20,-.80),0),wing1('L',-20,-26,2,10),wing1('R',20,36,26))
+    if not three: return keysof((0,ST),(9,A),(14,A2),(19,A2),(22,H1),(26,M),(30,M),(33,H2),(38,E2),(44,E2),(52,P(E2,body(-36,8,.14))),(66,ST))
+    U=P(ST,body(0,-26,.80,y=.30),LEGS,hold1('R',0,(-.50,.10,4.55),(.16,.80,.58),.75),hold1('L',0,(.50,.10,4.55),(-.16,.80,.58),.75),wing1('R',44,8,-10,-8),wing1('L',44,8,-10,-8))
+    X=P(ST,body(0,60,-1.02,y=.1),LEGC,hold1('R',0,(.22,-1.05,2.35),(.42,-.80,-.42),-.55),hold1('L',0,(-.22,-1.11,2.25),(-.42,-.80,-.42),-.55),wing1('R',-32,-22,-14,16),wing1('L',-32,-22,-14,16))
+    X2=P(X,body(0,64,-1.12,y=.1),hold1('R',0,(.62,-.95,2.10),(.76,-.45,-.40),-.60),hold1('L',0,(-.62,-1.0,2.02),(-.76,-.45,-.40),-.60),wing1('R',-24,2,6,12),wing1('L',-24,2,6,12))
+    return keysof((0,ST),(9,A),(14,A2),(19,A2),(22,H1),(26,M),(30,M),(33,H2),(38,E2),(48,U),(55,U),(58,X),(63,X2),(76,X2),(96,ST))
+clip('cut2',66,cuts(False),hit=[22,33],note='right blade, left blade')
+clip('cut3',96,cuts(True),hit=[22,33,58],note='right, left, a jump, both at once. Then she hangs low for a second')
 
 # FEATHERS: she wraps herself up, then throws both wings open. RIP: she reaches out and pulls everything back
 WRAP=P(ST,body(0,30,.02),LEGS,hold1('R',0,(-.50,-.80,2.65),(.30,-.30,-.90),0),hold1('L',0,(.50,-.86,2.60),(-.30,-.30,-.90),0),wing1('R',-14,-58,26,6),wing1('L',-14,-58,26,6))
 WRAP2=P(WRAP,body(0,38,-.10),wing1('R',-22,-70,34,8),wing1('L',-22,-70,34,8))
-OPEN=P(ST,body(0,-26,.95),LEGS,hold1('R',0,(-1.18,.20,4.00),(-.72,.30,.62),.55),hold1('L',0,(1.18,.20,4.00),(.72,.30,.62),.55),wing1('R',36,-6,-24,-8),wing1('L',36,-6,-24,-8),{'capR':(0,24,0),'capL':(0,-24,0)})
-OPEN2=P(OPEN,body(0,-20,.86),wing1('R',24,2,-14,-4),wing1('L',24,2,-14,-4))
-CALL=P(ST,body(0,10,.62,nod=6),LEGS,hold1('R',0,(-.95,-.62,3.45),(-.38,-.90,.12),.3),hold1('L',0,(.95,-.62,3.45),(.38,-.90,.12),.3),wing1('R',26,12,6),wing1('L',26,12,6))
+OPEN=P(ST,body(0,-26,.55),LEGS,hold1('R',0,(-1.18,.20,3.90),(-.80,.10,.50),.25),hold1('L',0,(1.18,.20,3.90),(.80,.10,.50),.25),wing1('R',36,-6,-24,-8),wing1('L',36,-6,-24,-8),{'capR':(0,24,0),'capL':(0,-24,0)})
+OPEN2=P(OPEN,body(0,-20,.48),wing1('R',24,2,-14,-4),wing1('L',24,2,-14,-4))
+CALL=P(ST,body(0,22,.30,nod=-4),LEGS,hold1('R',0,(-.95,-.62,3.45),(-.38,-.90,.12),.3),hold1('L',0,(.95,-.62,3.45),(.38,-.90,.12),.3),wing1('R',26,12,6),wing1('L',26,12,6))
 hang=lambda f,a:{'hips.t':(0,0,.05*S_(f*.12)*a),'w1R':(0,5*S_(f*.12+1)*a,0),'w1L':(0,-5*S_(f*.12+1)*a,0),'w3R':(0,5*S_(f*.12)*a,0),'w3L':(0,-5*S_(f*.12)*a,0),'swordR.w':(0,0,.05*S_(f*.12-.4)*a),'swordL.w':(0,0,.05*S_(f*.12-.4)*a)}
 clip('feathers',150,keysof((0,ST),(12,WRAP),(23,WRAP2),(27,OPEN),(34,OPEN),(48,OPEN2),(66,CALL),(150,CALL)),fn=lambda f:hang(f,ss1(60,72,f)),hit=27,note='wraps herself in her wings, throws them open (0.9 s), then hangs with both blades held out until the rip')
 REACH=P(ST,body(0,24,.50,nod=8),LEGS,hold1('R',0,(-.62,-1.00,3.55),(-.10,-.99,-.05),.25),hold1('L',0,(.62,-1.00,3.55),(.10,-.99,-.05),.25),wing1('R',16,-24,-10,4),wing1('L',16,-24,-10,4))
-YANK=P(ST,body(0,-24,.60),LEGB,hold1('R',0,(-.98,.62,3.00),(-.42,.62,.66),.1),hold1('L',0,(.98,.62,3.00),(.42,.62,.66),.1),wing1('R',4,54,6,-4),wing1('L',4,54,6,-4))
+YANK=P(ST,body(0,-34,.50,y=.35,nod=14),LEGB,hold1('R',0,(-.98,.62,3.00),(-.42,.62,.66),.1),hold1('L',0,(.98,.62,3.00),(.42,.62,.66),.1),wing1('R',4,54,6,-4),wing1('L',4,54,6,-4))
 clip('rip',58,keysof((0,CALL),(14,REACH),(20,REACH),(24,YANK),(34,P(YANK,body(0,-18,.54))),(58,ST)),hit=22,note='reaches out, then pulls')
 
 # UP: one stroke and she is gone. ALOFT: flat on the air, face down, seen from far below
@@ -125,8 +125,8 @@ SG=P(ST,body(16,-34,.10,y=.35,nod=-18),{'footL.w':(-.05,-.10,.45),'footR.w':(.04
 SG2=P(ST,body(-10,26,-.22,y=.30,nod=14),LEGS,hold1('R',0,(-.80,-.45,2.50),(-.30,-.35,-.88),-.2),hold1('L',0,(.92,-.05,2.55),(.50,-.10,-.86),-.2),wing1('R',-24,20,34),wing1('L',-10,24,30))
 clip('stagger',48,keysof((0,ST),(5,SG),(9,SG),(22,SG2),(32,SG2),(48,ST)),hit=5,note='thrown back, wings over her face, then she hangs there bent')
 RC=P(ST,body(0,34,.02,nod=10),LEGS,hold1('R',0,(-.45,-.85,2.75),(.45,-.35,-.80),0),hold1('L',0,(.45,-.92,2.70),(-.45,-.35,-.80),0),wing1('R',6,40,46),wing1('L',6,40,46))
-RO=P(ST,body(0,-30,.82,nod=30),LEGB,hold1('R',0,(-1.15,.35,3.10),(-.78,.35,-.50),.35),hold1('L',0,(1.15,.35,3.10),(.78,.35,-.50),.35),wing1('R',22,-12,-28,-8),wing1('L',22,-12,-28,-8),{'capR':(0,30,0),'capL':(0,-30,0)})
-RO2=P(ST,body(0,16,.62,nod=14),LEGB,hold1('R',0,(-1.12,-.25,3.15),(-.80,-.30,-.50),.2),hold1('L',0,(1.12,-.25,3.15),(.80,-.30,-.50),.2),wing1('R',26,-26,-26,-6),wing1('L',26,-26,-26,-6))
+RO=P(ST,body(0,-24,.50,nod=26),LEGB,hold1('R',0,(-1.15,.35,3.10),(-.78,.35,-.50),.35),hold1('L',0,(1.15,.35,3.10),(.78,.35,-.50),.35),wing1('R',22,-12,-28,-8),wing1('L',22,-12,-28,-8),{'capR':(0,30,0),'capL':(0,-30,0)})
+RO2=P(ST,body(0,30,.30,nod=-10),LEGB,hold1('R',0,(-1.12,-.25,3.15),(-.80,-.30,-.50),.2),hold1('L',0,(1.12,-.25,3.15),(.80,-.30,-.50),.2),wing1('R',26,-26,-26,-6),wing1('L',26,-26,-26,-6))
 clip('roar',84,keysof((0,ST),(12,RC),(19,RC),(24,RO),(34,RO),(42,RO2),(62,RO2),(84,ST)),fn=lambda f:{'head':(1.6*S_(f*2.7)*bump(f,24,64),2.2*S_(f*2.1)*bump(f,24,64),0),'chest':(1.1*S_(f*2.5)*bump(f,24,64),0,0),'w3R':(0,4*S_(f*1.9)*bump(f,24,64),0),'w3L':(0,-4*S_(f*1.9)*bump(f,24,64),0)},hit=24,note='folds up small, then everything at once')
 KD=sided(P(K,wings(-30,-4,16)))
 D_L={'swordL.w':(.35,-.55,-2.47),'swordL.d':(.55,-.83,0.0)};DOWN={'handL.w':(-.52,-.95,-2.45)};LEAN={'handL.w':(-1.33,-1.05,-1.10)}      # her empty left hand: on the floor, then on the other sword

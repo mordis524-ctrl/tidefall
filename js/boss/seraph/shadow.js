@@ -10,10 +10,11 @@ export function createShadow(scene, spec, look) {
         float side=d*l*slant;float saw=.13*abs(fract(l*.62+(side>0.?0.:.5))-.5)*2.+.10*(n(vec2(l*3.,i*7.+sign(side)*3.))-.5);float w=wide-.10;float gap=smoothstep(w+saw+.10,w+saw-.10,m)*smoothstep(core,core+.7,l);
         // the feathers in between: three to a bundle, each with a dark middle line and fine barbs
         float half_=max(.01,step_*.5*l*slant-wide),x=(m-wide)/half_;float f=fract(x*1.5+.0),mid=abs(f-.5)*2.;float seam=smoothstep(.80,1.,mid)*smoothstep(2.,5.,l);float barb=.5+.5*sin((l*1.5-abs(f-.5)*2.6*half_)*3.4+n(p*2.)*2.);float lay=(l-1.5*(1.-mid*mid))/4.6+floor(x*1.5)*.37+i*.21;float fr=fract(lay),row=smoothstep(.10,.0,fr)*smoothstep(3.,5.,l),deep=smoothstep(.0,.9,fr);float quill=smoothstep(.09,.0,abs(f-.5));
-        float body=1.-smoothstep(core-.25,core+.05,l+.18*(n(vec2(atan(p.x,p.y)*5.,1.))-.5));
+        vec2 q=vec2(abs(p.x),p.y);float torso=length(vec2(q.x*1.25,(q.y+.1)*.62))-.62,head=length(q-vec2(0.,1.05))-.30;float crest=max(abs(q.x)-.20*(1.9-q.y),max(1.1-q.y,q.y-1.9));vec2 s0=vec2(.75,.35),sd=normalize(vec2(.62,.78));float t_=clamp(dot(q-s0,sd),0.,3.1);float blade=length(q-s0-sd*t_)-.13*(1.-t_/3.4);float arm=length(q-vec2(.25,.45)-vec2(.5,-.1)*clamp((q.x-.25)*2.,0.,1.))-.17;
+        float legs=max(abs(q.x-.18-.05*q.y)-.13,max(q.y+.4,-2.0-q.y));float her=min(min(min(torso,head),min(crest,blade)),min(arm,legs));float body=smoothstep(.10,-.06,her)*(.92+.08*n(p*3.));float ring_=smoothstep(core+.9,core-.6,l);
         float creep=smoothstep(.0,.25,warn*1.25-abs(1.-l/26.)*0.-(1.-n(p*.9+3.))*.35);float veins=(quill*.8*(.35+.65*deep)+seam*.30+row*.75+barb*.20*deep)*creep*(1.-body);
         vec3 c=ink+vein*(veins*(.25+.75*warn*warn)+seam*.05+row*.07);float rim=smoothstep(.42,.05,m-w-saw)*step(0.,m-w-saw)*smoothstep(core,core+1.,l);c+=mix(vein,edge,.5)*rim*(.45+.75*warn);c+=(vein*(.30+.55*barb*deep)+mix(edge,vec3(1.),.35)*(quill+row*.8+seam*.5)*.95)*hit*(1.-body);
-        float al=.93;float shim=.75+.25*sin(side*2.4+time*1.3)*sin(l*.8-time*.9);float ray=.5+.5*n(vec2(side*3.1+7.,l*.22+time*.25));vec3 mc=moon*(1.0+.45*ray)+edge*.12*smoothstep(.6,1.,m/w);float ma=(.42+.26*ray)*(.55+.45*smoothstep(1.,.2,m/w));ma+=.10*shim;c=mix(c,mc,gap);al=mix(al,ma,gap);
+        float paint=.55+.45*n(p*2.3)+.35*(n(vec2(l*7.,a*31.))-.5);c*=mix(1.,paint*1.35,.75);float al=.86+.08*n(p*.8);float shim=.75+.25*sin(side*2.4+time*1.3)*sin(l*.8-time*.9);float ray=.5+.5*n(vec2(side*3.1+7.,l*.22+time*.25));vec3 mc=moon*(.85+.35*ray)+edge*.10*smoothstep(.6,1.,m/w);float ma=(.13+.17*ray)*(.45+.55*smoothstep(1.,.2,m/w))+.04*shim;c+=vein*(ring_*.10+smoothstep(.55,.0,her)*(1.-body)*(.30+.45*warn));c=mix(c,vec3(0.,0.,.006),body);al=mix(al,.97,body);c=mix(c,mc,gap*(1.-body));al=mix(al,ma,gap*(1.-body));
         float reach=smoothstep(grow*50.,grow*50.-5.,l+3.*n(p*.4));gl_FragColor=vec4(c,al*k*reach);` + END }));
   m.position.y = .055; m.renderOrder = 1; m.frustumCulled = false; m.visible = false; m.userData.painted = true; scene.add(m);
   // the moonlight standing in the gaps: thin walls of light that fade upward
@@ -53,4 +54,15 @@ export function gusts(scene) {
         float v=(front*.95+tail*.75)*pow(1.-k,1.35)*a;vec3 q=mix(c,vec3(1.,.95,.95),front*.55);gl_FragColor=vec4(q*v,v*.35);` + END })); m.position.set(x, .10, z); m.renderOrder = 3; m.userData.painted = true; scene.add(m); live.push({ m, u, r0, r1, life, t: 0 }); },
     update(dt) { for (let i = live.length - 1; i >= 0; i--) { const s = live[i]; s.t += dt; const k = Math.min(1, s.t / s.life), e = 1 - (1 - k) ** 2.4; s.m.scale.setScalar(s.r0 + (s.r1 - s.r0) * e); s.u.k.value = k; if (k >= 1) { s.m.removeFromParent(); s.m.material.dispose(); live.splice(i, 1); } } },
     clear() { for (const s of live) { s.m.removeFromParent(); s.m.material.dispose(); } live.length = 0; } };
+}
+// a light that burns in front of her: her eyes, her gem. Always faces the camera, wide and flat for the eyes
+export function halo(scene, core, rim, wide, tall) {
+  const u = { k: { value: 0 }, a: { value: new T.Color(core) }, b: { value: new T.Color(rim) }, size: { value: new T.Vector2(wide, tall) } }, m = new T.Mesh(new T.PlaneGeometry(1, 1), new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: u, vertexShader: 'varying vec2 p;uniform vec2 size;void main(){p=position.xy*2.;vec4 c=modelViewMatrix*vec4(0.,0.,0.,1.);c.xy+=position.xy*size;c.z+=.35;gl_Position=projectionMatrix*c;}',
+    fragmentShader: 'varying vec2 p;uniform float k;uniform vec3 a,b;void main(){float l=length(p),g=pow(max(0.,1.-l),2.2),c=pow(max(0.,1.-l*1.9),2.5);gl_FragColor=vec4((b*g*.85+a*c*1.1)*k,1.);' + END })); m.frustumCulled = false; m.renderOrder = 7; m.visible = false; m.userData.painted = true; scene.add(m);
+  return { at(v, k) { m.position.copy(v); u.k.value = k; m.visible = k > .02; }, dispose() { m.removeFromParent(); m.geometry.dispose(); m.material.dispose(); } };
+}
+// a soft dark spot right under her: she floats, and this says where she is
+export function blob(scene) {
+  const u = { k: { value: 0 } }, m = new T.Mesh(new T.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), new T.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -6, uniforms: u, vertexShader: 'varying vec2 p;void main(){p=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 p;uniform float k;void main(){float l=length(p);gl_FragColor=vec4(.012,.006,.035,smoothstep(1.,.15,l)*.72*k);}' })); m.renderOrder = 3; m.visible = false; m.userData.painted = true; scene.add(m);
+  return { at(x, z, k, size) { m.position.set(x, .11, z); m.scale.setScalar(1.35 * size); u.k.value = k; m.visible = k > .02; }, dispose() { m.removeFromParent(); m.geometry.dispose(); m.material.dispose(); } };
 }

@@ -41,8 +41,8 @@ function paintOf(kind, map, normal, u, renderer) {
       .replace('#include <roughnessmap_fragment>', kind ? 'float roughnessFactor=.58-.16*gLight;' : 'float roughnessFactor=mix(.50,.30,gGold)-.12*(gLight-.5);')
       .replace('#include <normal_fragment_maps>', 'vec3 mn=texture2D(normalMap,vNormalMapUv).xyz;gAo=mn.z;mn.xy=mn.xy*2.-1.;mn.z=sqrt(max(1.-dot(mn.xy,mn.xy),.04));normal=normalize(tbn*mn);')
       .replace('#include <aomap_fragment>', 'float ao=mix(.14,1.,gAo);reflectedLight.indirectDiffuse*=ao;reflectedLight.indirectSpecular*=ao*ao;reflectedLight.directDiffuse*=mix(.5,1.,gAo);reflectedLight.directSpecular*=mix(.25,1.,gAo);')
-      .replace('#include <emissivemap_fragment>', RIMS + `totalEmissiveRadiance+=uRim*fr*smoothstep(-.25,.75,dot(vN,rl))*mix(.2,1.,gAo)*uRimK*${kind ? '.45' : '.95'};
-        totalEmissiveRadiance+=diffuseColor.rgb*mix(vec3(.16,.10,.22),vec3(.62,.62,.80),clamp(dot(vN,normalize((viewMatrix*vec4(.1,1.,.35,0.)).xyz))*.6+.4,0.,1.))*mix(.3,1.,gAo)*${kind ? '.80' : '.60'};
+      .replace('#include <emissivemap_fragment>', RIMS + `totalEmissiveRadiance+=uRim*fr*smoothstep(-.25,.75,dot(vN,rl))*mix(.2,1.,gAo)*uRimK*${kind ? '.45' : '1.35'};
+        totalEmissiveRadiance+=diffuseColor.rgb*mix(vec3(.16,.10,.22),vec3(.62,.62,.80),clamp(dot(vN,normalize((viewMatrix*vec4(.1,1.,.35,0.)).xyz))*.6+.4,0.,1.))*mix(.3,1.,gAo)*${kind ? '.80' : '.92'};
         ${kind ? 'float tipk=smoothstep(.45,1.,gOut);totalEmissiveRadiance+=mix(diffuseColor.rgb,uGlow,.35)*tipk*(.25+.75*gLight)*.55*uHeat.w+heat(gGlow*1.6*uHeat.w-.15)*.35*tipk+uGlow*max(uHeat.w-1.,0.)*(.15+tipk)*gLight*.9;'
         : 'float on=vPart>1.5?uHeat.y:vPart>.5?uHeat.x:uHeat.z;float hot=gGlow*on;totalEmissiveRadiance*=1.-clamp(gGlow*1.4,0.,1.)*.8;totalEmissiveRadiance+=heat(hot*(vPart>1.5?.72:vPart>.5?1.45:.85))*step(.03,gGlow);'}
         totalEmissiveRadiance+=mix(uGlow,uWhite,.5)*uHit*(.10+fr*.9);`); };
