@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { NOISE } from '../fx/lookKit.js';
 import { UNFIN_LOOK as LOOK } from '../data/unfinished.js';
+import { HERO_SPOT } from '../fx/unfinishedFx.js';
 import { graphics } from '../graphics/preferences.js';
 
 const N = 460, CELLS = 8, F = LOOK.fire, V = a => new THREE.Vector3(...a);
@@ -31,20 +32,21 @@ export function unfinishedBlaze({ scene, groundY }) {
   function build() {
     if (made) return made; const g = new THREE.InstancedBufferGeometry(), q = new THREE.PlaneGeometry(2, 1, 1, 1).translate(0, .5, 0); g.index = q.index; g.attributes.position = q.attributes.position; g.attributes.uv = q.attributes.uv;
     const at = (n, k) => { const x = new THREE.InstancedBufferAttribute(new Float32Array(N * LAYERS * k), k); x.setUsage(THREE.DynamicDrawUsage); g.setAttribute(n, x); return x; }, pos = at('iPos', 3), dat = at('iDat', 4), dir = at('iDir', 4); g.instanceCount = 0;
-    const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, uniforms: { t: { value: 0 }, tex: { value: paintFlames() }, A: { value: V(F.deep) }, B: { value: V(F.low) }, C: { value: V(F.mid) }, D: { value: V(F.hot) }, E: { value: V(F.core) } },
+    const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, uniforms: { heroAt: HERO_SPOT, t: { value: 0 }, tex: { value: paintFlames() }, A: { value: V(F.deep) }, B: { value: V(F.low) }, C: { value: V(F.mid) }, D: { value: V(F.hot) }, E: { value: V(F.core) } },
       // iDat: width, height, how far through its life, kind + random part. iDir: which way it burns, layer
-      vertexShader: `attribute vec3 iPos; attribute vec4 iDat,iDir; varying vec2 q; varying float k,s,kind,lay; void main(){ q=position.xy; k=iDat.z; kind=floor(iDat.w); s=fract(iDat.w); lay=iDir.w;
+      vertexShader: `attribute vec3 iPos; attribute vec4 iDat,iDir; uniform vec3 heroAt; varying vec2 q; varying float k,s,kind,lay,free; void main(){ free=iDat.w<3.?1.:.12+.88*smoothstep(.7,1.6,length(iPos.xz-heroAt.xz));   // fire on the floor is thin around the hero: nobody is ever hidden by it
+        q=position.xy; k=iDat.z; kind=floor(iDat.w); s=fract(iDat.w); lay=iDir.w;
         vec4 c=viewMatrix*vec4(iPos,1.); vec2 up=(viewMatrix*vec4(iDir.xyz,0.)).xy; float l=length(up); up=l>.001?up/l:vec2(0.,1.); vec2 rt=vec2(up.y,-up.x); float w=iDat.x, h=iDat.y;
         if(kind>.5&&kind<2.5){ c.xy+=rt*position.x*w+up*(position.y*2.-1.)*h; } else { float grow=smoothstep(0.,.22,k)*(1.-.30*k); c.xy+=rt*position.x*w*(.7+.3*grow)+up*(position.y-.09)*h*grow*mix(.6,1.,min(l*1.4,1.)); }
         gl_Position=projectionMatrix*c;
         // its foot reaches into what it burns on: for the depth only it stands a little nearer, so the floor never cuts it off straight
         vec4 n=projectionMatrix*(c+vec4(0.,0.,kind>2.5?.62:.16,0.)); gl_Position.z=n.z/n.w*gl_Position.w; }`,
-      fragmentShader: `varying vec2 q; varying float k,s,kind,lay; uniform float t; uniform sampler2D tex; uniform vec3 A,B,C,D,E; ${NOISE} void main(){ vec3 c; float a;
+      fragmentShader: `varying vec2 q; varying float k,s,kind,lay,free; uniform float t; uniform sampler2D tex; uniform vec3 A,B,C,D,E; ${NOISE} void main(){ vec3 c; float a;
         if(kind<.5||kind>2.5){ float y=q.y, id=floor(s*16.), cell=floor(id*.5), flip=mod(id,2.)*2.-1.; float x=q.x*flip+(sin(y*5.5-t*8.5+s*41.)*.11+sin(y*12.-t*15.+s*83.)*.045)*y;
           float h=texture2D(tex,vec2((clamp(x/2.2+.5,.01,.99)+cell)/8.,y)).r; h-=(.10+.62*smoothstep(.30,1.,k))*smoothstep(.18,1.,y*.75+k*.55);   // it burns off from its tips
           float foot=smoothstep(.0,kind>2.5?.20:.17,y-.24*q.x*q.x);
           if(lay<.5){ c=A; a=smoothstep(.0,.16,h)*.60; } else if(lay<1.5){ c=B; a=smoothstep(.09,.14,h); } else if(lay<2.5){ c=mix(C,D,smoothstep(.56,.94,h)); a=smoothstep(.36,.43,h); } else { c=mix(D,E,smoothstep(.88,1.,h)); a=smoothstep(.80,.88,h); }
-          a*=foot*(1.-smoothstep(.86,1.,k)); }
+          a*=foot*free*(1.-smoothstep(.86,1.,k)); }
         else if(kind<1.5){ float r=length(vec2(q.x,q.y*2.-1.)); a=smoothstep(1.,.35,r)*(1.-k*k); c=mix(D,E,smoothstep(.6,.1,r)); }
         else { float y=q.y*2.-1., r=length(vec2(q.x,y)); float nn=n(vec2(q.x*2.2+s*20.,y*2.2-t*.8)); a=smoothstep(1.,.3,r+.55*(nn-.4))*.62*(1.-k)*smoothstep(0.,.15,k); c=mix(vec3(.020,.013,.034),vec3(.085,.06,.11),smoothstep(.3,.8,nn+.3*y)); }
         if(a<.01) discard; gl_FragColor=vec4(c,a);
@@ -86,7 +88,7 @@ export function unfinishedBlaze({ scene, groundY }) {
     if (v.cape > .02) for (let i = owes('cape', v.cape > 1 ? 80 * Math.max(0, 1 - (v.cape - 1) / 2.4) : 16 + 84 * v.cape, dt); i > 0; i--) { const c = Math.random() * 2.98, c0 = Math.floor(c), s = Math.random() < .72 - .22 * Math.min(1, v.cape) ? 4 : 3 - Math.floor(Math.random() * 2.2 * Math.min(1, v.cape)), A = bone(e, `k${c0}${s}`), B = bone(e, `k${c0 + 1}${s}`), A0 = bone(e, `k${c0}${s - 1}`), B0 = bone(e, `k${c0 + 1}${s - 1}`); if (!A || !B || !A0 || !B0) break; const u = c - c0, dn = s === 4 ? .62 + Math.random() * .30 : Math.random(), K = Math.min(1, v.cape);
       born(0, 0, 0, .22 + .27 * K, 0, 1, 0, .46 + .26 * K, 0, 2.5, (p, d) => { p.setFromMatrixPosition(A.matrixWorld).lerp(a.setFromMatrixPosition(B.matrixWorld), u); b.setFromMatrixPosition(A0.matrixWorld).lerp(a.setFromMatrixPosition(B0.matrixWorld), u); d.subVectors(p, b); p.addScaledVector(d, dn); d.multiplyScalar(-.35); d.y = 1; return 1; }); }
     // the furnace: licks out between the doors
-    const ch = Math.max(0, v.chest - .55 + v.doors * .006) + skin.roar * .8; if (ch > .02) { const c = bone(e, 'chest'); if (c) for (let i = owes('chest', Math.min(46, 12 * ch + v.doors * .08), dt); i > 0; i--) { b.set(0, .3, 1).transformDirection(c.matrixWorld); born(0, 0, 0, .15 + .09 * ch, 0, 1, 0, .34, 0, 2.0, on(c, R(.11), .20 + Math.random() * .08, .16, b.x * .5, b.z * .5)); } }
+    const ch = Math.max(0, v.chest - .55 + v.doors * .006) + skin.roar * .8; if (ch > .02) { const c = bone(e, 'chest'); if (c) for (let i = owes('chest', Math.min(46, 12 * ch + v.doors * .08) + 30 * skin.roar, dt); i > 0; i--) { b.set(0, .3, 1).transformDirection(c.matrixWorld); born(0, 0, 0, .15 + .09 * ch + .15 * skin.roar, 0, 1, 0, .34, 0, 2.0, on(c, R(.11), .20 + Math.random() * .08, .16, b.x * .5, b.z * .5)); } }
     // the crown burns BEHIND his helmet and between the horns: his face stays free. And his spiked shoulder
     if (v.crown > .02) { const h = bone(e, 'head'), sh = bone(e, 'shL'); if (h) for (let i = owes('crown', 30 * v.crown, dt); i > 0; i--) born(0, 0, 0, .20 + .17 * v.crown, 0, 1, 0, .48, 0, 2.7, on(h, R(.085), .10 + Math.random() * .08, -.11 - Math.random() * .03)); if (sh) for (let i = owes('shoulder', 17 * v.crown, dt); i > 0; i--) born(0, 0, 0, .17 + .12 * v.crown, 0, 1, 0, .42, 0, 2.2, on(sh, .13 + R(.11), .10 + Math.random() * .06, -.04 + R(.10))); }
     // the stump, while the plate is gone

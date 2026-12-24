@@ -218,8 +218,8 @@ export function createUnfinished(env) {
     for (let i = drops.length - 1; i >= 0; i--) {   // the sword comes down on a spot
       const s = drops[i]; if ((s.t -= dt) > 0) continue; drops.splice(i, 1); const h = K.melee.third.look, y = env.groundY(s.x, s.z);
       if (s.sword) { sfx('unfinQuench'); env.shake(.5); play(K.W.look.land, s.x, s.z, { facing: 0, overrides: { radius: 1.6, length: 1.4 } }); blaze.ring(s.x, s.z, 1.0, 14, .55, .6); }
-      else { const a = Math.atan2(s.x - on.x, s.z - on.z); sfx('unfinSlam'); env.shake(.36); play(h.land, s.x, s.z, { facing: s.ang ?? a, level: boss.phase, overrides: { radius: s.r, length: 4.6 } }); blaze.ring(s.x, s.z, 1.75, 20, .72, .62); }
-      blaze.puff(s.x, y + .2, s.z, 16, { size: .38, speed: 3.4, up: 2.2, wide: .8 }); blaze.puff(s.x, y + .3, s.z, 18, { kind: 1, size: .055, speed: 5, up: 4.4, sec: .9 });
+      else { const a = Math.atan2(s.x - on.x, s.z - on.z); sfx('unfinSlam'); env.shake(.36); play(h.land, s.x, s.z, { facing: s.ang ?? a, level: boss.phase, overrides: { radius: s.r, length: 4.6 } }); blaze.ring(s.x, s.z, 1.9, 18, .48, .62); }
+      blaze.puff(s.x, y + .2, s.z, 7, { size: .30, speed: 3.4, up: 2.2, wide: .8 }); blaze.puff(s.x, y + .3, s.z, 18, { kind: 1, size: .055, speed: 5, up: 4.4, sec: .9 });
       if (dist(pp.x, pp.z, s.x, s.z) < s.r && !safe()) { env.hurt(dmg(s.damage)); env.knock(s.x, s.z, 1.4); ignite(1, dmg(K.R.tickDamage)); }
     }
     for (let i = swipes.length - 1; i >= 0; i--) {   // the wide swing

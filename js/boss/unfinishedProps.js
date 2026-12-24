@@ -108,5 +108,5 @@ export function unfinishedProps({ scene, groundY, circles, burst, sfx, room, K }
   function clear() { U.ufHeat.value = 0; seam = seamTo = 0; stowPlate(); }
   return { build, warm, makeWay, anvils, cold, inTheWay, inRoom, makePlate, placePlate, stowPlate, heat, coolDown, seams(v) { seamTo = v; },
     quiet(on) { hushTo = on ? .30 : 1; },   // while a warning is out the seams of the floor step back: only one thing glows in the color of danger
-    get plate() { return plate; }, update, clear, get floor() { return F; }, get mesh() { return floor; }, get y() { return y0; } };
+    get plate() { return plate; }, plateHot(on) { if (plate) { const m = plate.mesh.material; m.color.set(on ? '#ffb48c' : '#ffffff'); m.emissive.set(on ? '#ff4c0c' : '#4a4a55'); m.emissiveIntensity = on ? 2.1 : .8; } }, update, clear, get floor() { return F; }, get mesh() { return floor; }, get y() { return y0; } };
 }

@@ -83,7 +83,7 @@ export function die(S) {
       [.02, () => { S.sfx('bossFall'); S.sfx('unfinPain'); S.shake(.55); tear('chest', 26); tear('armR'); }], [.38, () => { tear('foreL'); tear('head', 16); S.shake(.2); }], [.75, () => { S.sfx('unfinCough'); tear('hips', 18); tear('shL'); S.shake(.25); }], [1.12, () => { tear('foreR'); tear('chest', 18); }],
       [1.5, () => { S.sfx('unfinSlam'); S.shake(.55); const [x, z] = at(0, 1.4); S.play('unfinCleave', x, z, { facing: yaw, overrides: { radius: 1.6, length: 1.6 } }); blaze?.puff(S.at.x, S.y0 + .3, S.at.z, 26, { kind: 1, size: .055, speed: 6, up: 3, sec: 1 }); soot(S.at.x, S.y0 + .3, S.at.z, 10, { speed: 2.6, up: .5 }); }],
       [2.35, () => S.sfx('unfinRoar')], [3.35, () => S.sfx('unfinCool')],
-      [4.45, () => { S.sfx('unfinCatch'); S.shake(.15); const b = S.bone('plate'); if (b) { b.getWorldPosition(from); b.scale.setScalar(.001); off = !!props?.makePlate(e.mdl.body, e.mdl.body.children[0].scale.x); } }],
+      [4.45, () => { S.sfx('unfinCatch'); S.shake(.15); const b = S.bone('plate'); if (b) { b.getWorldPosition(from); b.scale.setScalar(.001); off = !!props?.makePlate(e.mdl.body, e.mdl.body.children[0].scale.x); props?.plateHot(false); } }],
       [4.92, () => { if (off) { S.sfx('unfinAnvil', { volume: .8 }); S.shake(.18); const [x, z] = at(-.9, 3.4); blaze?.puff(S.at.x + x, S.y0 + .2, S.at.z + z, 14, { kind: 1, size: .04, speed: 3, up: 2, sec: .7 }); } }],
       [6.05, () => S.sfx('unfinLast')],
     ],
@@ -99,6 +99,6 @@ export function die(S) {
       // one ember stays in the dark furnace, and goes out
       bone('chest'); const [x, z] = at(0, .62); q.set(p.x + x, p.y + .05, p.z + z); spark(q, .85, t > 4.2 ? sat((t - 4.2) * 2) * last * .9 : 0);
     },
-    end() { skin.force(null); skin.stage = null; props?.stowPlate(); props?.makeWay?.(0, 0, null); const b = S.bone('plate'); if (b) b.scale.setScalar(1); blaze?.puff(S.at.x, S.y0 + 1.4, S.at.z, 22, { kind: 2, size: 1.3, speed: 1.4, up: 1.2, sec: 1.8, wide: 1 }); e.g.visible = false; e.lift = 0; },
+    end() { skin.force(null); skin.stage = null; props?.stowPlate(); props?.plateHot(true); props?.makeWay?.(0, 0, null); const b = S.bone('plate'); if (b) b.scale.setScalar(1); blaze?.puff(S.at.x, S.y0 + 1.4, S.at.z, 22, { kind: 2, size: 1.3, speed: 1.4, up: 1.2, sec: 1.8, wide: 1 }); e.g.visible = false; e.lift = 0; },
   };
 }
