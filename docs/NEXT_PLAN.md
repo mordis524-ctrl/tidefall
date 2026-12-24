@@ -1,6 +1,16 @@
 # Next plan
 
-## START HERE (updated 2026-12-22, night)
+## START HERE (updated 2026-12-24, evening)
+**Decided by the owner, Dec 24 (evening), newest first. These win over anything older below.**
+- **Goal: Chapter 1 ready for testers.** Mechanics first. Story and cutscenes come last.
+- **Players should not reach level 20 in Chapter 1.** The level 20 classes get a deep dive of their own later.
+- **Bellwake grows by attaching new lands,** one at a time, each about the size of the Redmoon Coast.
+- **Special bosses get symbols** that tell players when to come back.
+- **The castle gets only its gate and its guardian for now.** The inside comes later. The guardian is beatable but brutal.
+- **The first new land** (being built, branch `tonight/new-land`, notes in docs/BLOOMLAND.md): one narrow pass from Bellwake is the only way in. Real hills, bright and whimsical, enemies about level 10 to 18, creatures of its own, two bosses you see from far away (about 17, and about 34: far too strong). Only the entrance of a huge crystal cavern. One high hill stays clear for a giant windmill, which comes in a few days. No story yet, and all names are working names.
+- Three chats build tonight: the jobs are on the message board in docs/ONE_WORLD.md.
+
+## START HERE, older (2026-12-22, night)
 **The big build is planned: docs/TONIGHT.md.** 23 jobs in three waves, with what "done" means, the files each one touches and the questions still open. Anyone building works from that page. This page keeps the decisions.
 
 **Next step: one planning chat.** The owner is closing his other chats. In the new one he talks everything through with Claude, then the two of them decide what can really be built and in what order. No building in that chat until he says go.
