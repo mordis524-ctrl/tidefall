@@ -6,6 +6,7 @@ import { captainFx } from './fx/captainFx.js';
 import { tollFx } from './fx/tollFx.js';
 import { fireFx } from './fx/fireFx.js';
 import { vesperFx } from './fx/vesperFx.js';
+import { valeGiantFx } from './fx/valeGiantFx.js';   // GIANTS
 import { auraFx } from './fx/auraFx.js';
 import { comboFx } from './fx/comboFx.js';   // COMBO
 import { ultimateFx } from './fx/ultimates.js';   // ULTIMATES
@@ -591,7 +592,7 @@ function bloom(ctx) {
 }
 
 const drawings = { slash, spin, impact, potion, dodge, warCry, wave, fire, ice, bolt, trail, heal, smoke, volley, wind, pillar, orb, stars, bloom };
-Object.assign(drawings, {surge,rupture}, bossFx, captainFx, tollFx, fireFx, auraFx, comboFx, ultimateFx, vesperFx);
+Object.assign(drawings, {surge,rupture}, bossFx, captainFx, tollFx, fireFx, auraFx, comboFx, ultimateFx, vesperFx, valeGiantFx);
 const defaults = Object.fromEntries(SLOTS.map(([slot,,id]) => [slot,id]));
 const library = new Map(ANIMATIONS.map(a => [a.id,a]));
 
