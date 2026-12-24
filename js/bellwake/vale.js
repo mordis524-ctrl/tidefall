@@ -20,6 +20,8 @@ import {renderer} from '../core.js';
 import {breeze} from './breeze.js';
 import {clipping,sightline} from './visibility.js';
 import {NEW} from '../data/newLooks.js';
+import {clearings as demoSpots} from '../data/demo/places.js';
+import {createDemoVale} from '../demo/vale.js';   // DEMO
 import {shutGate} from './shutGate.js';
 import {VESPER_PLACE as GATE} from '../data/vesperlock.js';
 import {TREE_ROOM as ROOM} from '../data/petalWindow.js';
@@ -267,7 +269,7 @@ export function createVale(env){
   const {scene,player}=env;
   if(NEW.valeGround)lightZone(scene,lookFor({id:'bellwake'}));else scene.fog.color.set(P.mist);
   sightline(player,petals);
-  const land=terrain(env,[...finds.map(f=>f.at),...clues.map(c=>c.at),...perches,...clearVillage,...clearStops,...camps.map(c=>[c.x,c.z]),mouth,exit,secret,ford,...bridges.flatMap(({at:[a,b],yaw,long})=>[-5.5,-2.7,0,2.7,5.5].map(v=>[a+Math.sin(yaw)*v*long,b+Math.cos(yaw)*v*long])),...kites.map(k=>k.end),[94,37],[-8,104]]);
+  const land=terrain(env,[...finds.map(f=>f.at),...clues.map(c=>c.at),...perches,...clearVillage,...clearStops,...camps.map(c=>[c.x,c.z]),mouth,exit,secret,ford,...bridges.flatMap(({at:[a,b],yaw,long})=>[-5.5,-2.7,0,2.7,5.5].map(v=>[a+Math.sin(yaw)*v*long,b+Math.cos(yaw)*v*long])),...kites.map(k=>k.end),[94,37],[-8,104],...(NEW.demo?demoSpots:[])]);
   const palace=castle(env);
   const dress=landmarks(env),wind=breeze(env),flight=streamers(env);
   const trip=journey(env,land),doors=doorways(env);
@@ -277,6 +279,7 @@ export function createVale(env){
   const vista=overlooks(env,trip.state);
   const quest=village(env,trip.state),hamlet=villageLooks(env,trip.state),talk=dialogue({lines:()=>trip.state.note||trip.state.reading||quest.lines(),act:id=>{if(!trip.strange.act(id)&&!roam.act(id))quest.act(id);}});
   const draw=chart(env,trip),music=chorus(env,trip.state);
+  const demo=trip.demo=NEW.demo?createDemoVale(env,trip,land):null;   // DEMO
   let bowed=0;const gate=NEW.vesperlock&&env.bossScene?.his?shutGate(env,trip.state):null;
   const fx=chimes(env),weather=eventLooks(env,trip.state);
   env.kits.orison=song;env.types.orison=whale;
@@ -306,7 +309,8 @@ export function createVale(env){
   return {
     people:[...folk,...letters].map(n=>({x:n.at[0],z:n.at[1]})), // WASD: a click walks up to them
     gate,waiting:residentsWaiting,warm:warmResidents, // SPEED: js/game/warmFight.js
-    vista:vista.frame,restore:vista.restore,
+    vista(cam){vista.frame(cam);demo?.frame(cam);},restore(cam){demo?.restore(cam);vista.restore(cam);},
+    clickAt:(p,e)=>!!demo?.clickAt(p,e),demo,   // DEMO
     pollDoors:doors.poll,
     cull:camera=>land.cull(camera,trip.state.event?.kind==='sunskip'?trip.state.event:null),covered:land.covered,stream:()=>land.update(),   // ZONE TITLES: the ground keeps loading while the title is up
     
@@ -335,7 +339,7 @@ export function createVale(env){
       return T.MathUtils.lerp(Math.max(zoom,1.69+vista),zoom,w)/zoom;
     },
     reset(){
-      gate?.reset();hidden.reset();roam.reset();birds.reset();vista.reset();quest.reset();
+      demo?.reset();gate?.reset();hidden.reset();roam.reset();birds.reset();vista.reset();quest.reset();
       if(trip.state.won)trip.state.heard.clear();
       land.cancel();trip.reset();
       if(review){env.travelTo(...review);review=null;}
@@ -344,6 +348,7 @@ export function createVale(env){
       vista.update(dt);palace(t,vista.watching());if(gate){gate.update(dt);bowed=Math.max(0,Math.min(1,bowed+(boss?.type==='vesperlock'?dt*1.6:-dt*.8)));land.flowers(bowed);}
       quest.update();trip.update(dt,boss,won);land.update();hamlet(t,dt);doors.update(t);
       birds.update(t,dt);roam.update(dt,t);hidden.update(t,dt);talk();
+      demo?.update(t,dt);   // DEMO
       weather(t);music(t);wind(t);flight(t,trip.state);dress(t,trip.state);draw(t);fx.preview(t,trip.state);
     }
   };

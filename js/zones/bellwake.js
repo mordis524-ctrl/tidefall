@@ -1,8 +1,10 @@
 import {DOORS,VALE_ROUTE} from '../data/bellwakeDoors.js';
+import {NEW} from '../data/newLooks.js';
+import {more} from '../data/demo/places.js';   // DEMO: the cave and the high place. The ground worker has no page address, so there `NEW.demo` is always off
 // All positions are x,z. North is up. The shallows are wadeable up to the white surf.
 export const radius=132, grotto=[-202,0], den=[0,-104], landing=[0,104];
 export function inside(x,z){
-  return Math.hypot(x-grotto[0],z)<17 || Math.hypot(x,z)<radius+3*Math.sin(x*.09)*Math.cos(z*.12);
+  return NEW.demo&&more(x,z) || Math.hypot(x-grotto[0],z)<17 || Math.hypot(x,z)<radius+3*Math.sin(x*.09)*Math.cos(z*.12);
 }
 export const vale={id:VALE_ROUTE.id,name:VALE_ROUTE.name,shape:'bellwake',openVale:(x,z)=>stand(x,z),
   size:radius,playerStart:landing,bossSpawn:den,boss:'orison',enemySpawns:[],pieces:[]};

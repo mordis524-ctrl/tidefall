@@ -58,6 +58,7 @@ export function chart({atlas,player,hud,enemies},trip){
       if(c.title||dist(x,z,at)<atlas.spec.sight)
         add(at,c.title||'Camp','sword',ink.rose,{minor:!c.title,detail:c.title?'Guard bell':''});
     }
+    for(const p of trip.demo?.pins()||[])add(p.at,p.name,p.icon||'gem',p.color||ink.mint,{small:true,...p.extra});   // DEMO
     const e=s.event;
     if(e)add([e.x,e.z],encounters[e.kind].name,'sparkle',ink.gold);
     return pins;
