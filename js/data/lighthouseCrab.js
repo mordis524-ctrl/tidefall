@@ -53,12 +53,17 @@ export const CRAB_KIT = {
 };
 
 // what the phases do to his body (js/boss/crabLight.js): radians the lamp house and the tower lean, how far the lids come down (angry), size of the light around him
-export const CRAB_WOUND = { top: [0, .26, .38], tower: [0, .05, .10], lids: [0, .30, .52], shine: [0, 3.6, 4.2], embers: [0, 32, 60], dim: [0, .17, .34] };   // dim = how much darker the beach is, so that his light stands out
+// lids = how far they come down, brow = how much they slant toward the middle: angry and wide awake, never sleepy
+export const CRAB_WOUND = { top: [0, .26, .38], tower: [0, .05, .10], lids: [0, .20, .30], brow: [0, .50, .70], shine: [0, 3.9, 4.4], embers: [0, 32, 60], dim: [0, .17, .34] };   // dim = how much darker the beach is, so that his light stands out
 export const CRAB_LOOK = {
   // the lamp in the three phases: heart, light, far glow
-  lamp: [{ heart: [1.18, .98, .60], light: [1.05, .62, .16], far: [.80, .34, .05] }, { heart: [1.25, .86, .42], light: [1.18, .46, .07], far: [.95, .24, .03] }, { heart: [1.35, .74, .34], light: [1.30, .26, .05], far: [1.05, .11, .03] }],
-  beam: { core: [1.02, .80, .42], body: [.86, .47, .13], hot: [1.5, .22, .07], ink: [.10, .03, .05], dust: [1.1, .86, .5] },
+  lamp: [{ heart: [1.18, .98, .60], light: [1.05, .62, .16], far: [.80, .34, .05] }, { heart: [1.45, 1.12, .62], light: [1.30, .60, .10], far: [.95, .24, .03] }, { heart: [1.35, .74, .34], light: [1.30, .26, .05], far: [1.05, .11, .03] }],
+  beam: { core: [1.02, .80, .42], body: [.86, .47, .13], hot: [1.5, .22, .07], ink: [.10, .03, .05], dust: [1.1, .86, .5], pearl: [1.25, 1.18, 1.22], mint: [.42, 1.12, 1.02], rose: [1.25, .46, .72] },
   dark: [.010, .016, .055],
+  // the four pearl shells: color over the pearl, how wide, how high, how far each leans
+  shells: [{ tint: [1.35, .62, .74], wide: 1.0, high: 1.0, lean: -.10 }, { tint: [1.45, 1.0, .52], wide: 1.12, high: .90, lean: .13 }, { tint: [.62, 1.22, 1.0], wide: .94, high: 1.06, lean: .08 }, { tint: [1.05, .92, 1.25], wide: 1.05, high: .97, lean: -.15 }],
   sand: { light: '#ecd9cf', mid: '#bfa6b4', dark: '#77648f', wet: '#57527f', ink: '#2a2348' },
+  // the floor of his night beach (js/kit/crabBeach.js): five steps from the violet hollow to the moonlit crest, then wet sand and what lies on it
+  beach: { ramp: ['#5a4a92', '#8d78b4', '#bfa3c2', '#e3c6c8', '#f8e6d6'], cool: '#7f8fd6', rose: '#ecaeb0', tip: '#fff4e4', wet: '#4a5a9e', sea: '#235a9c', sheen: '#b9d2ff', foam: '#f7f2ff', weed: ['#256e63', '#6fc39a'], kelp: ['#6b3f86', '#b98ad0'] },
   pearl: { in1: '#fff2fb', in2: '#ff86c4', in3: '#58e8d6', in4: '#8a66ee', out: '#f0806e', outDark: '#a33f63', outLight: '#ffcf9f', ink: '#2a1838' },
 };

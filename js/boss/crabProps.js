@@ -50,9 +50,10 @@ export function crabProps({ scene, groundY, circles, burst, sfx, room, K }) {
         float gleam=smoothstep(.10,.0,abs(q.x*.8+q.y*.35-fract(t*.16+seed)*2.6+.6))*smoothstep(.15,.4,q.y)*(.35+.65*rib)*(1.-smoothstep(0.,.2,k)); c=mix(c,vec3(.80,.95,1.05),step(k,.01)+(1.-step(k,.01))*gleam); a=max(a,gleam*.55); gl_FragColor=vec4(c,clamp(a,0.,.95));
         #include <colorspace_fragment>
       }` }), n); m.frustumCulled = false; m.renderOrder = 4; m.visible = false; for (let i = 0; i < n; i++) m.setMatrixAt(i, zero); scene.add(m); glow = { m, charge };
-    spots.forEach(([x, z], i) => list.push({ i, x, z, r: T.radiusM, gone: true, t: 0, charge: 0, turn: Math.atan2(room().at[0] - x, room().at[1] - z), y: groundY(x, z) - .02 }));
+    spots.forEach(([x, z], i) => list.push({ i, x, z, r: T.radiusM, gone: true, t: 0, charge: 0, turn: Math.atan2(room().at[0] - x, room().at[1] - z), y: groundY(x, z) - .02, own: LOOK.shells[i % LOOK.shells.length] }));
+    list.forEach(s => herdOf.body.setColorAt(s.i, new THREE.Color(...s.own.tint)));   // same shape in one draw, but no two of the same color, width and lean
   }
-  const place = (s, k, wob = 0) => { pose.position.set(s.x, s.y - (1 - k) * T.heightM * 1.1, s.z); pose.rotation.set(0, s.turn + wob, wob * .6); pose.scale.setScalar(1); pose.updateMatrix(); herdOf.put(s.i, pose.matrix); if (glow) { glow.m.setMatrixAt(s.i, pose.matrix); glow.m.instanceMatrix.needsUpdate = true; } };
+  const place = (s, k, wob = 0) => { pose.position.set(s.x, s.y - (1 - k) * T.heightM * 1.1, s.z); pose.rotation.set(0, s.turn + wob, s.own.lean + wob * .6); pose.scale.set(s.own.wide, s.own.high, 1); pose.updateMatrix(); herdOf.put(s.i, pose.matrix); if (glow) { glow.m.setMatrixAt(s.i, pose.matrix); glow.m.instanceMatrix.needsUpdate = true; } };
   // they push up out of the sand (at the start, and again when a phase begins)
   function up(quiet) { build(); for (const s of list) { if (!s.gone) continue; s.gone = false; s.t = 0; s.charge = 0; s.up = false; s.collider = { x: s.x, z: s.z, r: s.r * .92 }; circles.push(s.collider); if (!quiet) { burst(s.x, .3, s.z, dust, 14); } } if (!quiet) sfx('shellRise'); }
   function shatter(s, soft) { if (!s || s.gone) return; s.gone = true; s.t = 0; s.fly = soft ? .7 : 1; s.charge = 0; const i = circles.indexOf(s.collider); if (i >= 0) circles.splice(i, 1); herdOf.hide(s.i); herdOf.done(); glow.charge.array[s.i] = 0; glow.charge.needsUpdate = true; burst(s.x, 1, s.z, pearl, 24); burst(s.x, .4, s.z, dust, 14); sfx('shellBreak'); }
