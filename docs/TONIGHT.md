@@ -44,7 +44,7 @@ Goal: all done by the end of Thursday, Dec 24. This list wins over everything ol
 | 7 | Lighthouse Crab: bots, co-op, handover, blind score | job19-crab | **done**, merged behind his test link (side chat B). Blind 7 (body 8, stands out 8.5, entrance 7.5, death 7, "I must move" 6.5, beach 6). Second try running on n14-crab2. Bots of 32: Warrior 10, Ranger 11, Mage 15 |
 | 8 | Redmoon's short stories, after the other chat's merge | land/play2 | **on hold:** the other chat says the whole script is being rewritten. Asked the owner, 10:06 pm. Don't touch js/data/quests/redmoon until he answers |
 
-**Side chat D is finished and live (Dec 24, 0:10 am):** 0 programs built in any boss fight or in Bellwake (Vesperlock had 31). Price: loading the Keep takes about a third longer on this machine without a graphics card (17 -> 22 s); to be watched on a real one. Left over: the minimap's `clientWidth` in js/map/atlas.js, the Hush's fallen Troll in her entrance.
+**Side chat D is finished and live (Dec 24, 0:10 am):** 0 programs built in any boss fight or in Bellwake (Vesperlock had 31). Price: loading the Keep takes about a third longer on this machine without a graphics card (17 -> 22 s); to be watched on a real one. Both leftovers are fixed too: the small map no longer asks the page for its size every frame (`sizeOf`, js/map/render.js), and The Hush prepares the fallen Troll.
 
 **Side chats: A, C, E, F and G are finished and merged (C, F, G live; A behind his test link; E off until the owner has tried it: `abilityUnlocks`). B too. All seven are finished.** Job 2 (finding the hero): first blind score 6 (finding 6.6, looks 5.6), second try running, not live. Another chat of his builds a sixth boss, the Winged One (branch test/meshy-boss), leave it alone.
 

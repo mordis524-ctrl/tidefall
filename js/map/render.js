@@ -80,10 +80,19 @@ function floor(g,m,point){
   }
 }
 
+// SPEED: asking clientWidth makes the browser work out the whole page's layout. The size is kept and only asked for again after it changed.
+const sizes=new WeakMap();
+export function sizeOf(el){
+  let s=sizes.get(el);
+  if(!s){s={w:0,h:0,old:true};sizes.set(el,s);new ResizeObserver(()=>{s.old=true;}).observe(el);}
+  if(s.old||!s.w||!s.h){s.w=el.clientWidth;s.h=el.clientHeight;s.old=false;}
+  return s;
+}
+
 export function painter(canvas,model,mini=false){
   let hits=[],w,h,back,fog,clouds,stamp;
   function draw({overall,focus,zoom=1,at,yaw,pins,log,hot}){
-    w=canvas.clientWidth;h=canvas.clientHeight;
+    ({w,h}=mini?sizeOf(canvas):{w:canvas.clientWidth,h:canvas.clientHeight});
     if(!w||!h)return;
     const pixel=mini?2:Math.min(2,Math.max(1,devicePixelRatio));
     if(!back||back.width!==w||back.height!==h){
