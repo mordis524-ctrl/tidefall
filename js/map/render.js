@@ -1,4 +1,5 @@
 import { drawIcon } from '../ui/icons.js';
+import { zoomOf } from '../ui/size.js';
 import { world, ink as c, style } from '../data/worldMap.js';
 import { sheet, landscape, disc, poly, sky, sea, island } from './paint.js';
 
@@ -79,10 +80,19 @@ function floor(g,m,point){
   }
 }
 
+// SPEED: asking clientWidth makes the browser work out the whole page's layout. The size is kept and only asked for again after it changed.
+const sizes=new WeakMap();
+export function sizeOf(el){
+  let s=sizes.get(el);
+  if(!s){s={w:0,h:0,old:true};sizes.set(el,s);new ResizeObserver(()=>{s.old=true;}).observe(el);}
+  if(s.old||!s.w||!s.h){s.w=el.clientWidth;s.h=el.clientHeight;s.old=false;}
+  return s;
+}
+
 export function painter(canvas,model,mini=false){
   let hits=[],w,h,back,fog,clouds,stamp;
   function draw({overall,focus,zoom=1,at,yaw,pins,log,hot}){
-    w=canvas.clientWidth;h=canvas.clientHeight;
+    ({w,h}=mini?sizeOf(canvas):{w:canvas.clientWidth,h:canvas.clientHeight});
     if(!w||!h)return;
     const pixel=mini?2:Math.min(2,Math.max(1,devicePixelRatio));
     if(!back||back.width!==w||back.height!==h){
@@ -191,8 +201,8 @@ export function painter(canvas,model,mini=false){
     return {k,center};
   }
   function pick(e){
-    const b=canvas.getBoundingClientRect();
-    return hits.findLast(({x,y})=>Math.hypot(x-e.clientX+b.left,y-e.clientY+b.top)<(mini?12:19))?.p;
+    const b=canvas.getBoundingClientRect(),z=zoomOf(canvas),mx=(e.clientX-b.left)/z,my=(e.clientY-b.top)/z;
+    return hits.findLast(({x,y})=>Math.hypot(x-mx,y-my)<(mini?12:19))?.p;
   }
   return {draw,pick};
 }

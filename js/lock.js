@@ -26,10 +26,10 @@ export function knows(word, mark, keep) {
 // Waits here until somebody may come in.
 export async function door() {
   if (!LOCKED || home || knows(params.get('pass'), MARK, KEEP) || (await import('./land/gate.js')).knowsKey()) return;
-  const load = document.getElementById('load'), box = document.createElement('div'); if (load) load.hidden = true; box.id = 'door';
+  const load = document.getElementById('load'), box = document.createElement('div'); load?.classList.add('door'); box.id = 'door';   // the door stands in front of the loading screen's picture
   box.innerHTML = `<style>
 #door{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:20px;overflow:auto;color:#eafcff;font:18px/1.5 Nunito,system-ui,sans-serif;
- background:radial-gradient(circle at 78% 20%,#ffe9b8 0 34px,#ffd98a55 36px,#0000 150px),radial-gradient(120% 60% at 50% 112%,#2fa7a0 0,#0000 70%),linear-gradient(#141a44,#2b2a6e 45%,#1c5a78 78%,#0f3650)}
+ background:radial-gradient(ellipse at 50% 50%,#07122ea8,#07122e40 70%)}
 #door form{width:min(420px,100%);text-align:center;padding:34px 26px 28px;border-radius:26px;background:linear-gradient(#123a5ce6,#0b2442e6);border:2px solid #7fe0cf;box-shadow:0 0 0 5px #0a1c36,0 18px 60px #050a1ecc,inset 0 1px 26px #7fe0cf33}
 #door h1{margin:0;font:700 46px/1 Fraunces,Georgia,serif;color:#ffd98a;text-shadow:0 3px 0 #0a1c36}#door p{margin:14px 0 20px}
 #door label{display:block;margin:0 0 6px;font-weight:700}#door input{width:100%;box-sizing:border-box;padding:13px 16px;border-radius:14px;border:2px solid #4d9fb0;background:#071a30;color:#fff;font:inherit;text-align:center}
@@ -38,5 +38,5 @@ export async function door() {
 <form><h1>Tidefall</h1><p>We’re building something new, and it isn’t ready for visitors yet.</p><label for="doorWord">Password</label><input id="doorWord" type="text" autocomplete="off" autocapitalize="none" spellcheck="false"><button>Come in</button><output></output></form>`;
   document.body.append(box); const input = box.querySelector('input'), say = box.querySelector('output'); input.focus();
   await new Promise(done => box.querySelector('form').addEventListener('submit', e => { e.preventDefault(); if (knows(input.value, MARK, KEEP)) done(); else { say.textContent = 'That’s not it. Try again?'; input.select(); } }));
-  box.remove(); if (load) load.hidden = false;
+  box.remove(); load?.classList.remove('door');
 }

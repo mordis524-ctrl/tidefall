@@ -1,7 +1,8 @@
 import { icon } from '../ui/icons.js';
 import {startIsland, style, ink, world } from '../data/worldMap.js';
 import { survey, journal, localPins, knownLands } from './explore.js';
-import { painter } from './render.js';
+import { painter, sizeOf } from './render.js';
+import { zoomOf } from '../ui/size.js';
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
@@ -49,7 +50,8 @@ export function createAtlas({zone,arena,dungeon,hero,player,ready,pause}){
   }
   function fitScale(el,margin){
     const [l,t,r,b]=map.bounds;
-    return Math.min((el.clientWidth-margin*2)/(r-l),(el.clientHeight-margin*2)/(b-t));
+    const {w,h}=el===small?sizeOf(el):{w:el.clientWidth,h:el.clientHeight};
+    return Math.min((w-margin*2)/(r-l),(h-margin*2)/(b-t));
   }
   map.update=t=>{
     if(!ready()){mini.hidden=true;return;}
@@ -59,7 +61,7 @@ export function createAtlas({zone,arena,dungeon,hero,player,ready,pause}){
     if(title.textContent!==name)title.textContent=name;
     if(line.textContent!==text)line.textContent=text;
     const bells=map.vale?.atBell();
-    const mag=bells?1:Math.max(1,small.clientWidth/map.spec.span/fitScale(small,18));
+    const mag=bells?1:Math.max(1,sizeOf(small).w/map.spec.span/fitScale(small,18));
     tiny.draw({at,yaw,pins: bells?pins.filter(p=>p.bell!=null):pins,log,zoom:mag,focus:mag>1?at:null});
   };
   function current(){
@@ -156,7 +158,7 @@ export function createAtlas({zone,arena,dungeon,hero,player,ready,pause}){
     if(overall)return;
     const next=clamp(zoom*factor,1,style.maxZoom);
     const rect=canvas.getBoundingClientRect(),delta=(1-zoom/next)/view.k;
-    const offset=e?[e.clientX-rect.left-rect.width/2,e.clientY-rect.top-rect.height/2]:[0,0];
+    const offset=e?[e.clientX-rect.left-rect.width/2,e.clientY-rect.top-rect.height/2].map(v=>v/zoomOf(canvas)):[0,0];
     focus=next===1?null:view.center.map((v,i)=>v+offset[i]*delta);
     zoom=next;limit();redraw();
   }
@@ -178,7 +180,7 @@ export function createAtlas({zone,arena,dungeon,hero,player,ready,pause}){
       canvas.style.cursor=p&&(!overall||p.id===zone.id)?'pointer':overall?'default':zoom>1?'grab':'zoom-in';
       hover(overall?null:p);return;
     }
-    const dx=drag.x-e.clientX,dy=drag.y-e.clientY;
+    const z=zoomOf(canvas),dx=(drag.x-e.clientX)/z,dy=(drag.y-e.clientY)/z;
     if(Math.hypot(dx,dy)<4||overall)return;
     drag.moved=true;
     focus=[drag.center[0]+dx/view.k,drag.center[1]+dy/view.k];
