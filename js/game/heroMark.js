@@ -55,7 +55,8 @@ function quietBars(dt, off) {
   if (busy) whereIsHe(p);
   for (const e of enemies) {
     if (e.dead || e.def.boss || e.valeThink || !e.fg) continue; const tag = e.elite?.tag || e.rare?.tag;
-    if (tag) { let o = 1; if (busy) { w.set(e.g.position.x, 0, e.g.position.z); headOf(w.x, e.g.position.y + tag.position.y, w.z); if (over(v.x, v.y, .16, .05)) o = .3; } const m = tag.material; if (m.opacity !== o) m.opacity += (o - m.opacity) * Math.min(1, dt * 8); if (Math.abs(m.opacity - o) < .02) m.opacity = o; continue; }
+    if (tag) { let o = 1; if (busy) { w.set(e.g.position.x, 0, e.g.position.z); headOf(w.x, e.g.position.y + tag.position.y, w.z); if (over(v.x, v.y, .16, .05)) o = .3;
+        const q = e.elite?.glow; if (q && Math.abs(e.g.position.x - p.x) < 2.2 && Math.abs(e.g.position.z - p.z) < 3.4) q.material.opacity *= 1 - .75 * me.pile; }   // an elite's light shines behind him, not over the hero const m = tag.material; if (m.opacity !== o) m.opacity += (o - m.opacity) * Math.min(1, dt * 8); if (Math.abs(m.opacity - o) < .02) m.opacity = o; continue; }
     if (e.hp < (e.barHp ?? e.hp) - .5) e.barHit = G.t; e.barHp = e.hp; e.barGoal = 1;
     if (!busy) continue; const d = Math.hypot(e.g.position.x - p.x, e.g.position.z - p.z); if (d > M.bars.near) continue;
     e.barGoal = 0; const aimed = st.target === e; if (!aimed) { headOf(e.g.position.x, e.g.position.y + e.fg.position.y, e.g.position.z); if (over(v.x, v.y, .045)) continue; }

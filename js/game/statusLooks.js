@@ -13,7 +13,7 @@ import { camera, scene } from '../core.js';
 import { coop } from '../coop/state.js';   // CO-OP
 import { heldPivot } from '../stones/weaponLooks.js';
 import * as THREE from 'three';
-import { G, bossScene, enemies, flashOn, heroModel, st, player, stage, tipHeight } from './index.js';
+import { G, bossScene, enemies, flashOn, heroMark, heroModel, st, player, stage, tipHeight } from './index.js';
 
 export const bodies = NEW.statusLooks ? createBodies({ flashOf: flashOn }) : null, pieces = NEW.statusLooks ? createPieces(scene) : null, shine = NEW.statusLooks && !NEW.heroMark /* HERO MARK does it for every crowd */ ? createShine([.35, 1.25, 1.3]) : null;
 const FAR = 25;   // metres from the camera (the hero stands at 16) after which only the tint is left
@@ -54,7 +54,7 @@ export function updateStatusLooks(dt) {
     let top = null; for (const s of list) { const L = BODY[s.def.body]; if (L.rim && (!top || L.rank > BODY[top].rank)) top = s.def.body; }
     bodies.wear(b.root, top, b.plain); if (top) wearing.add(b.root);
     if (Math.hypot(b.x - camera.position.x, b.y - camera.position.y, b.z - camera.position.z) > FAR && !who.def?.boss) continue;
-    const mine = who === HERO, big = mine || who.def?.boss, k = big ? 0 : crowd; now++; b.few = 1 - .7 * k; b.size = 1 - (1 - CROWD.size) * k; let shell = false;
+    const mine = who === HERO, big = mine || who.def?.boss, k = mine ? heroMark.pile * .7 /* HERO MARK: in a pile his own flames and frost don't hide him either */ : big ? 0 : crowd; now++; b.few = 1 - .7 * k; b.size = 1 - (1 - CROWD.size) * k; let shell = false;
     // in a crowd an enemy shows the one that counts most, not three on top of each other
     const main = k > .5 ? list.filter(s => BODY[s.def.body].pieces).sort((a, c) => BODY[c.def.body].rank - BODY[a.def.body].rank)[0] : null;
     for (const s of list) {
