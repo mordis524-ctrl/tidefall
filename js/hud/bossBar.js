@@ -2,10 +2,11 @@
 // What is inside the glass comes from a skin: js/data/bossBars.js. Here: health easing, recent hits, phases, marks.
 import { BOSS_BAR as B, BOSS_BARS, barFor } from '../data/bossBars.js';
 import { tube } from './water.js';
+import { bossUnit } from '../ui/size.js';
 import { surface, pace, still } from './glassTide.js';
 
 export function createBossBar() {
-  const box = document.getElementById('bossBar'), S = surface(B.w, B.h, 'gtBoss'), ready = pace(), T = tube(B.tube), old = box.querySelector('.bb');
+  const box = document.getElementById('bossBar'), S = surface(B.w, B.h, 'gtBoss', bossUnit), ready = pace(), T = tube(B.tube), old = box.querySelector('.bb');
   box.append(S.canvas);
   const forced = BOSS_BARS[new URLSearchParams(location.search).get('bar')];
   let b = null;

@@ -8,7 +8,7 @@ A new player opens one link, makes a hero, and has about an hour that is fun fro
 ## How to run it
 - You are the lead of this job. Up to 3 helpers at once, each with its own worktree, branch and files. Read docs/side/README.md (set up, rules; here helpers ARE allowed), then docs/TONIGHT.md ("Tonight" and "Rules for every job"), docs/ONE_WORLD.md, docs/LOOK_STANDARD.md, docs/design/bellwake-exploration.md, docs/design/bellwake-story.md, docs/research/11-stories-and-surprises.md and 15-quests-and-guilds.md. Open others only when you need them.
 - Everything goes on the branch `demo`, behind one switch `demo` in js/data/newLooks.js (off), opened by `?demo`. Without it the game stays exactly as it is. Commit and push at least every 30 minutes, helper branches too. Never push `main`: when a part is finished and checked, merge main into `demo` and write one line on the board in docs/ONE_WORLD.md on YOUR branch. The build chat reads it, reviews and merges.
-- Keep a wake-up message to yourself waiting at all times (usage can run out; his weekly limit resets Dec 24, 9 AM Central). Keep docs/handover/side-H.md true, so a fresh chat could carry on.
+- Keep a wake-up message to yourself waiting at all times. **Usage will run out in the night and refreshes shortly after 4:10 am Central (his word).** So set two now: 4:20 am and 4:50 am Central, "Carry on with docs/side/H.md", besides your hourly one. The weekly limit resets at 9 am. He looks in around 5:30. Keep docs/handover/side-H.md true, so a fresh chat could carry on.
 - Work in the order below. Each part has to be good by itself. Better four great parts than eight half ones.
 
 ## The parts, in this order

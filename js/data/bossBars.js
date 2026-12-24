@@ -20,6 +20,7 @@
 import { glassBack, glassFront, path, water } from '../hud/water.js';
 import { REDMOON_BARS } from './bossBarsRedmoon.js';   // LAND
 import { MINI_BARS } from './bossBarsMini.js';
+import { FORGE_BAR } from './bossBarForge.js';   // THE UNFINISHED
 
 export const BOSS_BAR = { w: 1000, h: 50, tube: { x: 500, y: 26, len: 900, half: 13, sag: -5 }, mark: '#ffe9b8', markPast: '#8f86b8' };
 
@@ -65,6 +66,44 @@ export const BOSS_BARS = {
       g.fillStyle = glow > .8 ? '#f2fffb' : C.mint; g.beginPath(); g.arc(x, y - 3.6, 5, 0, 7); g.fill(); g.beginPath(); g.moveTo(x - 2.4, y - 2); g.lineTo(x + 2.4, y - 2); g.lineTo(x + 5, y + 10); g.lineTo(x - 5, y + 10); g.closePath(); g.fill();
     },
   },
+  // THE HUSH: a slab of clear ice in a bed of black ice. It cracks where it is hit, chunks break off at the end that is lost, and on the
+  // left sits her mask: it breaks open with her
+  hush: {
+    id: 'hush', name: 'Black Ice',
+    colors: { ink: '#050412', black: ['#4a58b4', '#262a70', '#12103a', '#080618'], frost: '#eaf8ff', hollow: '#0d0e30', ice: ['#f6fdff', '#a8e0ff', '#4f97ee', '#2a55c0'], facet: ['rgba(255,255,255,.24)', 'rgba(210,240,255,.12)', 'rgba(20,50,150,.18)', 'rgba(120,190,255,.14)'], crack: '#17206e', lost: '#cfeaff', light: '#b8f4ff', mask: ['#ffffff', '#cfe0fa', '#7f93d8'] },
+    draw(g, b) {
+      const { T, C } = b, H = T.half, cy = T.mid(T.x), M = b.mem, ramp = (y0, y1, c, at) => { const q = g.createLinearGradient(0, y0, 0, y1); c.forEach((v, i) => q.addColorStop(at ? at[i] : i / (c.length - 1), v)); return q; }, poly = l => { g.beginPath(); l.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](x, y)); g.closePath(); };
+      if (!M.facets) { let a = 5; const R = () => (a = (a * 16807) % 2147483647) / 2147483647; M.facets = []; for (let x = T.x0 - 10; x < T.x1 + 10;) { const w = 16 + R() * 34; M.facets.push([x, w, R() * 26 - 13, R() * 26 - 13, Math.floor(R() * 4)]); x += w; } M.rim = Array.from({ length: 74 }, (_, i) => [i / 73, 3 + R() * 8, 2.5 + R() * 3, R() < .5 ? -1 : 1]); M.cracks = Array.from({ length: 34 }, () => { const x = R(), n = 3 + Math.floor(R() * 3), l = [[0, -14 + R() * 6]]; for (let i = 1; i <= n; i++) l.push([l[i - 1][0] + (R() - .5) * 20, -12 + 25 * i / n]); return [x, l, R()]; }); M.chips = Array.from({ length: 9 }, () => [R(), R(), R(), R()]); }
+      // the bed: rough black ice with needles of frost on it
+      path(g, T); g.lineJoin = 'round'; g.strokeStyle = C.ink; g.lineWidth = 18; g.stroke(); g.strokeStyle = ramp(cy - H - 8, cy + H + 8, C.black); g.lineWidth = 13; g.stroke();
+      for (const [u, h, w, s] of M.rim) { const x = T.at(u), y = T.mid(x) + s * (H + 5); poly([[x - w, y], [x + w * .4, y + s * h], [x + w, y]]); g.fillStyle = C.ink; g.strokeStyle = C.ink; g.lineWidth = 3; g.stroke(); g.fillStyle = s < 0 ? C.black[0] : C.black[1]; g.fill(); }
+      path(g, T); g.fillStyle = C.hollow; g.fill(); g.strokeStyle = C.frost; g.globalAlpha = .75; g.lineWidth = 1.6; path(g, T, 0, 1, -.4); g.stroke(); g.globalAlpha = 1;
+      // the slab, to a broken edge where his health ends
+      const end = T.at(b.hp), lag = T.at(b.lag), jag = [[0, -1], [5, -.55], [-3, -.2], [6, .15], [-2, .5], [4, 1]];
+      g.save(); path(g, T, 0, 1, 1.2); g.clip();
+      if (lag > end + .5) { g.fillStyle = C.lost; g.globalAlpha = .5; g.fillRect(end, cy - H - 6, lag - end, H * 2 + 12); g.globalAlpha = 1; }
+      if (b.hp > .002) {
+        g.save(); g.beginPath(); g.moveTo(T.x0 - 5, 0); jag.forEach(([dx, dy]) => g.lineTo(end + dx, cy + dy * (H + 4))); g.lineTo(T.x0 - 5, 60); g.closePath(); g.clip(); g.fillStyle = ramp(cy - H, cy + H, C.ice, [0, .26, .7, 1]); g.fillRect(T.x0 - 5, 0, end - T.x0 + 14, 60);
+        for (const [x, w, a, c, f] of M.facets) { if (x > end + 10) break; poly([[x + a, cy - 20], [x + w + a * .4, cy - 20], [x + w + c, cy + 20], [x + c * .4, cy + 20]]); g.fillStyle = C.facet[f]; g.fill(); }
+        // cracks: more of them the less is left; new ones near the last hit
+        const many = Math.round((1 - b.hp) * 30 + (b.phase - 1) * 2); g.lineCap = 'round'; for (let i = 0; i < Math.min(many, M.cracks.length); i++) { const [u, l] = M.cracks[i], x = T.x0 + 40 + (end - T.x0 - 46) * u; if (end - T.x0 < 60) break; for (const [col, w, d] of [[C.crack, 2.2, 0], ['rgba(255,255,255,.8)', .9, 1.4]]) { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); l.forEach(([dx, dy], j) => g[j ? 'lineTo' : 'moveTo'](x + dx + d, cy + dy)); g.stroke(); } }
+        if (!b.still) { const gx = T.x0 + ((b.t * 120) % (T.len * 1.8)), q = g.createLinearGradient(gx - 40, 0, gx + 40, 0); q.addColorStop(0, 'rgba(255,255,255,0)'); q.addColorStop(.5, 'rgba(255,255,255,.5)'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; poly([[gx - 30, 0], [gx + 40, 0], [gx + 20, 60], [gx - 50, 60]]); g.fill(); }
+        g.restore(); g.strokeStyle = b.hit > .1 ? '#ffffff' : C.frost; g.lineWidth = 2.6; g.beginPath(); jag.forEach(([dx, dy], i) => g[i ? 'lineTo' : 'moveTo'](end + dx, cy + dy * (H + 4))); g.stroke();
+      }
+      g.restore();
+      // chunks that break off
+      for (const c of b.cuts) { if (c.age > 1 || b.still) continue; const m = Math.min(M.chips.length, 2 + Math.floor((c.to - c.from) * 150)); for (let i = 0; i < m; i++) { const [p, q, r, s] = M.chips[i], u = c.age, x = T.at(c.from + (c.to - c.from) * p) + (q - .5) * 50 * u, y = cy - 6 + 12 * r + 62 * u * u - 18 * u, z = 4 + 6 * s; g.save(); g.globalAlpha = Math.min(1, (1 - u) * 2.5); g.translate(x, y); g.rotate(u * (q - .5) * 11 + p * 6); poly([[-z, -z * .5], [z * .3, -z], [z, z * .2], [-z * .1, z]]); g.strokeStyle = C.ink; g.lineWidth = 3; g.stroke(); g.fillStyle = C.ice[i % 3]; g.fill(); poly([[-z, -z * .5], [z * .3, -z], [0, 0]]); g.fillStyle = 'rgba(255,255,255,.7)'; g.fill(); g.restore(); } }
+      // the far end: a spike of black ice
+      const X = T.x1 - 4; poly([[X - 16, cy - 20], [X + 6, cy - 9], [X + 26, cy + 1], [X + 6, cy + 10], [X - 16, cy + 21], [X - 6, cy]]); g.strokeStyle = C.ink; g.lineWidth = 5; g.stroke(); g.fillStyle = ramp(cy - 20, cy + 20, C.black); g.fill(); poly([[X - 14, cy - 17], [X + 5, cy - 7], [X + 24, cy + 1], [X - 5, cy - 1]]); g.fillStyle = 'rgba(190,225,255,.45)'; g.fill();
+      // her mask: antlers, a pale shield, the crack. Phase 2: shards are missing. Phase 3: open, and the light stands out of it
+      const x = T.x0 + 12, y = 25, beat = b.still ? .7 : .7 + .3 * Math.sin(b.t * (1.4 + b.phase)), p = b.phase + (b.phaseTime < .4 && b.phase > 1 ? -.3 : 0), open = p < 2 ? 1.1 : p < 3 ? 3.2 : 7.2, lit = p < 2 ? .25 + .75 * b.hit : p < 3 ? .75 * beat + .25 : 1; g.lineCap = 'round';
+      for (const [c, w] of [[C.ink, 7.5], [C.black[0], 3.6]]) { g.strokeStyle = c; for (const s of [-1, 1]) for (const l of [[[9, -11], [18, -18], [21, -25]], [[15, -16], [25, -17]], [[18, -18], [15, -25]]]) { g.lineWidth = w; g.beginPath(); l.forEach(([dx, dy], i) => g[i ? 'lineTo' : 'moveTo'](x + s * dx, y + dy)); g.stroke(); } }
+      const face = k => { g.beginPath(); g.moveTo(x, y - 21 * k); g.quadraticCurveTo(x + 17 * k, y - 15 * k, x + 15 * k, y + 1); g.quadraticCurveTo(x + 11 * k, y + 15 * k, x, y + 24 * k); g.quadraticCurveTo(x - 11 * k, y + 15 * k, x - 15 * k, y + 1); g.quadraticCurveTo(x - 17 * k, y - 15 * k, x, y - 21 * k); g.closePath(); }; face(1.14); g.fillStyle = C.ink; g.fill(); face(1); g.fillStyle = ramp(y - 21, y + 24, C.mask); g.fill(); g.save(); face(1); g.clip();
+      if (p >= 2) { const h = g.createRadialGradient(x, y, 0, x, y, 22); h.addColorStop(0, `rgba(120,225,255,${(.8 * lit).toFixed(2)})`); h.addColorStop(1, 'rgba(120,225,255,0)'); g.fillStyle = h; g.fillRect(x - 24, y - 24, 48, 50); }
+      const cr = [[1, -22], [-3, -13], [3, -6], [-2, 2], [3, 10], [0, 24]], sh = [.4, 1, .55, 1.15, .6, .3]; g.beginPath(); cr.forEach(([dx, dy], i) => g[i ? 'lineTo' : 'moveTo'](x + dx - open * sh[i], y + dy)); [...cr].reverse().forEach(([dx, dy], i) => g.lineTo(x + dx + open * sh[5 - i], y + dy)); g.closePath(); g.strokeStyle = C.crack; g.lineWidth = 2.4; g.stroke(); g.fillStyle = C.ink; g.fill(); g.globalAlpha = lit; g.fillStyle = p >= 3 ? '#f4feff' : C.light; g.fill(); g.restore(); g.globalAlpha = 1;
+      if (p >= 3) { g.save(); g.globalCompositeOperation = 'lighter'; const h = g.createRadialGradient(x, y, 2, x, y, 34); h.addColorStop(0, `rgba(110,215,255,${(.55 * beat).toFixed(2)})`); h.addColorStop(1, 'rgba(110,215,255,0)'); g.fillStyle = h; g.fillRect(x - 36, y - 36, 72, 72); g.restore(); }
+    },
+  },
   // THE LIGHTHOUSE CRAB: the lens of a lighthouse lamp. Ribbed glass full of warm light, a gleam runs along it like the beam, white and
   // sea green stripes on both ends. The light he has lost leaves dark glass, and it gets redder and wilder in every phase
   beacon: {
@@ -105,41 +144,12 @@ export const BOSS_BARS = {
       for (const u of [.075, .925]) collar(T.at(u), 8, H + 4.5);
     },
   },
-  // THE UNFINISHED: a bar of glowing metal in an anvil bed. What he loses goes from yellow to red and cools to black iron, from the right
-  forge: {
-    id: 'forge', name: 'Hot Metal',
-    colors: { ink: '#0b0616', bed: ['#8d8ac2', '#4a4576', '#28233f', '#15101f'], hot: ['#fff6c8', '#ffc24a', '#ff7a12', '#c22c08'], cold: ['#4d4866', '#2a2540', '#171226', '#0d0a18'], crack: '#ff6a14', brass: ['#ffe2a0', '#cc8638', '#6d3a1c'], lost: '#ffe9a0' },
-    draw(g, b) {
-      const { T, C } = b, H = T.half, cy = T.mid(T.x), M = b.mem, ramp = (y0, y1, c, at) => { const q = g.createLinearGradient(0, y0, 0, y1); c.forEach((v, i) => q.addColorStop(at ? at[i] : i / (c.length - 1), v)); return q; }, end = T.at(b.hp), t = b.still ? 0 : b.t;
-      if (!M.dents) { let a = 9; const R = () => (a = (a * 16807) % 2147483647) / 2147483647; M.dents = Array.from({ length: 70 }, () => [R(), R() * 2 - 1, 3 + R() * 8, 1.6 + R() * 3, R()]); M.cr = Array.from({ length: 26 }, () => { const l = [[0, -13]]; for (let i = 1; i < 5; i++) l.push([l[i - 1][0] + (R() - .5) * 15, -13 + 26 * i / 4]); return [R(), l, R()]; }); M.sp = []; }
-      // the bed: worn steel, riveted, with a glow from inside
-      path(g, T); g.lineJoin = 'round'; g.strokeStyle = C.ink; g.lineWidth = 19; g.stroke(); g.strokeStyle = ramp(cy - H - 9, cy + H + 9, C.bed); g.lineWidth = 14; g.stroke(); path(g, T, 0, 1, -.8); g.strokeStyle = C.bed[3]; g.lineWidth = 2.6; g.stroke();
-      for (let i = 1; i < 20; i++) { const x = T.at(i / 20); for (const s of [-1, 1]) { const y = T.mid(x) + s * (H + 4.2); g.fillStyle = C.ink; g.beginPath(); g.arc(x, y, 2.3, 0, 7); g.fill(); g.fillStyle = C.brass[i % 2 ? 0 : 1]; g.beginPath(); g.arc(x - .4, y - .5, 1.3, 0, 7); g.fill(); } }
-      // black iron everywhere, with its hammer marks
-      g.save(); path(g, T, 0, 1, .8); g.clip(); g.fillStyle = ramp(cy - H, cy + H, C.cold); g.fillRect(T.x0 - 5, 0, T.len + 10, 60);
-      for (const [u, v, w, h, k] of M.dents) { const x = T.at(u), y = T.mid(x) + v * H * .8; g.globalAlpha = .5; g.fillStyle = C.cold[3]; g.beginPath(); g.ellipse(x, y, w, h, 0, 0, 7); g.fill(); g.globalAlpha = .35; g.strokeStyle = C.cold[0]; g.lineWidth = 1; g.beginPath(); g.ellipse(x, y + 1, w * .9, h * .8, 0, .2, 2.8); g.stroke(); } g.globalAlpha = 1;
-      // what was lost just now still glows in its cracks, and cools
-      for (const c of b.cuts) { const k = Math.max(0, 1 - c.age / 2.6), a = T.at(c.from), z = T.at(c.to), l = Math.min(a, z), r = Math.max(a, z); g.save(); g.beginPath(); g.rect(l, 0, r - l, 60); g.clip(); g.globalAlpha = k * k * .85; g.fillStyle = ramp(cy - H, cy + H, k > .6 ? [C.hot[1], C.hot[2], C.hot[3]] : [C.hot[2], C.hot[3], '#5a1210']); g.fillRect(l, 0, r - l, 60); g.restore(); } g.globalAlpha = 1;
-      if (b.lag > b.hp + .001) { const a = T.at(b.lag); g.globalAlpha = .55; g.fillStyle = C.lost; g.fillRect(end, cy - H - 6, a - end, H * 2 + 12); g.globalAlpha = 1; }
-      // the hot metal: light runs through it, a skin of slag swims on it, brighter in every phase
-      if (b.hp > .002) { g.save(); g.beginPath(); g.moveTo(T.x0 - 6, 0); for (let i = 0; i <= 8; i++) g.lineTo(end + 3.4 * Math.sin(i * 1.9 + t * 1.3) - (i % 2) * 2.5, i * 7.5); g.lineTo(T.x0 - 6, 60); g.closePath(); g.clip(); g.fillStyle = ramp(cy - H, cy + H, C.hot, [0, .26, .68, 1]); g.fillRect(T.x0 - 6, 0, end - T.x0 + 12, 60);
-        for (let i = 0; i < 15; i++) { const u = (i / 15 + t * .012 * (1 + i % 3)) % 1, x = T.at(u), y = T.mid(x) + Math.sin(i * 2.4 + t * .8) * H * .62, w = 26 + (i % 4) * 13; g.globalAlpha = .34 - .07 * b.phase; g.fillStyle = C.hot[3]; g.beginPath(); g.ellipse(x, y, w, 2.2 + (i % 3), .04 * Math.sin(i), 0, 7); g.fill(); g.globalAlpha = .55; g.fillStyle = C.hot[0]; g.beginPath(); g.ellipse(x + 12, y - 3, w * .6, 1.1, 0, 0, 7); g.fill(); }
-        g.globalAlpha = 1; const e = g.createLinearGradient(end - 46, 0, end + 4, 0); e.addColorStop(0, 'rgba(120,16,6,0)'); e.addColorStop(.75, 'rgba(150,22,8,.55)'); e.addColorStop(1, 'rgba(60,10,12,.9)'); g.fillStyle = e; g.fillRect(end - 46, 0, 54, 60); g.restore(); }
-      g.lineCap = 'round'; for (const [u, l, k] of M.cr) { const x = T.at(u), hot = u > b.hp && u < b.hp + .11 + .05 * k; if (!hot) continue; g.globalAlpha = Math.max(0, 1 - (u - b.hp) / (.11 + .05 * k)) * (.7 + .3 * Math.sin(t * 5 + k * 9)); g.strokeStyle = C.crack; g.lineWidth = 1.8; g.beginPath(); l.forEach(([a, y], i) => g[i ? 'lineTo' : 'moveTo'](x + a, T.mid(x) + y)); g.stroke(); } g.globalAlpha = 1; g.restore();
-      // sparks where a blow took something
-      if (!b.still) for (const c of b.cuts) { if (c.age > .7) continue; const m = Math.min(9, 3 + Math.floor((c.to - c.from) * 160)); for (let i = 0; i < m; i++) { const u = c.age, x = T.at(c.from) + ((i * 37) % 11 - 4) * 9 * u, y = cy - 40 * u * ((i * 17) % 7) / 6 + 70 * u * u; g.globalAlpha = 1 - u / .7; g.fillStyle = C.hot[i % 3]; g.beginPath(); g.arc(x, y, 2.4 * (1 - u), 0, 7); g.fill(); } } g.globalAlpha = 1;
-      g.strokeStyle = 'rgba(255,255,255,.42)'; g.lineWidth = 1.7; g.beginPath(); for (let i = 0; i <= 20; i++) { const x = T.at(.06 + .3 * i / 20); g.lineTo(x, T.mid(x) - T.r(x) * .62); } g.stroke();
-      // right: a steel cap. Left: the grate of his furnace, brighter with every phase
-      const cap = (x, w, r) => { const y = T.mid(Math.max(T.x0 + 1, Math.min(T.x1 - 1, x))); g.fillStyle = C.ink; g.beginPath(); g.moveTo(x - w - 3, y - r + 5); g.lineTo(x - w + 5, y - r - 3); g.lineTo(x + w - 5, y - r - 3); g.lineTo(x + w + 3, y - r + 5); g.lineTo(x + w + 3, y + r - 5); g.lineTo(x + w - 5, y + r + 3); g.lineTo(x - w + 5, y + r + 3); g.lineTo(x - w - 3, y + r - 5); g.closePath(); g.fill(); g.fillStyle = ramp(y - r, y + r, C.bed); g.beginPath(); g.moveTo(x - w, y - r + 6); g.lineTo(x - w + 6, y - r); g.lineTo(x + w - 6, y - r); g.lineTo(x + w, y - r + 6); g.lineTo(x + w, y + r - 6); g.lineTo(x + w - 6, y + r); g.lineTo(x - w + 6, y + r); g.lineTo(x - w, y + r - 6); g.closePath(); g.fill(); return y; };
-      { const x = T.x1 - 6, y = cap(x, 12, H + 6); g.fillStyle = C.ink; g.beginPath(); g.arc(x, y, 5.6, 0, 7); g.fill(); g.fillStyle = C.brass[1]; g.beginPath(); g.arc(x, y, 4.2, 0, 7); g.fill(); g.fillStyle = C.brass[0]; g.beginPath(); g.arc(x - 1.2, y - 1.3, 1.8, 0, 7); g.fill(); }
-      const x = T.x0 + 12, y = Math.min(26, cap(x, 21, 20)), lit = Math.min(1, .45 + .18 * b.phase + (b.still ? 0 : .08 * Math.sin(b.t * (3 + b.phase))) + .3 * b.hit), w = 14, h = 14; g.save(); g.beginPath(); g.moveTo(x - w, y + h); g.lineTo(x - w, y - 4); g.quadraticCurveTo(x - w, y - h, x, y - h - 1); g.quadraticCurveTo(x + w, y - h, x + w, y - 4); g.lineTo(x + w, y + h); g.closePath(); g.fillStyle = C.ink; g.strokeStyle = C.ink; g.lineWidth = 4; g.stroke(); g.fill(); g.clip(); const q = g.createRadialGradient(x, y + 6, 1, x, y + 2, 20); q.addColorStop(0, C.hot[0]); q.addColorStop(.35, C.hot[1]); q.addColorStop(.7, C.hot[2]); q.addColorStop(1, '#5a1210'); g.globalAlpha = lit; g.fillStyle = q; g.fillRect(x - 16, y - 18, 32, 36); g.globalAlpha = 1; g.strokeStyle = C.bed[2]; g.lineWidth = 3.6; for (const d of [-9, -3, 3, 9]) { g.beginPath(); g.moveTo(x + d, y - 18); g.lineTo(x + d, y + 18); g.stroke(); } g.strokeStyle = C.bed[0]; g.lineWidth = .9; for (const d of [-10, -4, 2, 8]) { g.beginPath(); g.moveTo(x + d, y - 18); g.lineTo(x + d, y + 18); g.stroke(); } g.restore();
-    },
-  },
+  forge: FORGE_BAR,   // THE UNFINISHED: js/data/bossBarForge.js
 };
 // enemy type (js/data/enemies.js) -> skin id. Not listed = the normal one. A boss that borrows another enemy's type (the world
 // bosses) names its skin itself: `bar: '<id>'` in its def.
 export const BAR_OF = {
-  tollkeeper: 'toll', vesperlock: 'vesper',
+  hush: 'hush', tollkeeper: 'toll', vesperlock: 'vesper',
   captain: 'voyage',
   iceTroll: 'pelt',
   emberTyrant: 'furnace',

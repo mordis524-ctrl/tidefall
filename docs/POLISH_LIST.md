@@ -53,3 +53,14 @@ Scores are from a scorer who had not seen the builder's score, from still pictur
 | Gems on weapons | 7 | Size them to each weapon, sink them into metal rims, a hollow empty socket | new=weaponGems |
 | Rare events in Bellwake | 6.5 to 8 | See job 8 in HANDOFF.md | new=strangeThings |
 - **Bellwake's new ground** (live, about 8.5 from the lead, no blind score): a landmark in each area, the round road squares are plain, Starcap Woods is very blue.
+
+## Screens (blind judge, Dec 24)
+- The hover card in the Bag and the skill tree covers the hero or cuts off the names of the skills beside it. "Lv" labels in the skill tree have the trunk line running through them; the key badges are small.
+- The map: the side panel is mostly empty, the land is a blocky shape.
+- The potion shows "2" twice (its key and how many are left). The "I" next to the Bag button reads as a stray mark.
+- The loading screen shows the castle for every place. A picture per place would be nicer.
+
+## The Unfinished (blind judge, second try, Dec 24: 7.1)
+- Many thin orange edges turn to noise from above: a few broad, bright furnace areas (chest, visor, sword) would read better.
+- The third blow (u05): a yellow scribble, the cape stands straight up. The thrown plate looks like a bowl of fire. In The Last Blow the fire washes over the blue safe places.
+- Entrance: the half-forged name is excellent (u25), but at first it is gray and see-through over the flames (u24). Death: flames swallow the head, the last pose is a dark tangle. Stars on the stunned boss look like a cartoon.

@@ -5,6 +5,8 @@
 // Cheap by design: one loop at ~24 fps that runs only while a glass panel is on screen and stops when none is.
 // Gold corners are CSS backgrounds (always all four, even on scrolling panels), so nothing is injected for them.
 
+import { zoomOf } from './size.js';
+
 const PANELS = '.screen.on .panel, #inv.open > section, #bookAsk[open] .panel, #classMaster.on .cmTalk, #classMaster.on .cmCard, '
   + '#treasure[open] aside, #win > div, #dead > div, #evoScreen.on .evoLine';
 const WATCH = '.screen, #inv, #bookAsk, #treasure, #win, #dead, #evoScreen';   // elements whose open/close we observe
@@ -113,9 +115,9 @@ function ripple(e) {
   if (reduced.matches || e.button > 0) return;
   const b = e.target.closest?.(BUTTONS);
   if (!b || b.disabled || b.matches(NO_RIPPLE)) return;
-  const r = b.getBoundingClientRect(), d = Math.max(r.width, r.height) * 2.2, s = document.createElement('span');
+  const r = b.getBoundingClientRect(), z = zoomOf(b), d = Math.max(r.width, r.height) / z * 2.2, s = document.createElement('span');
   s.className = 'tgRipple'; s.setAttribute('aria-hidden', 'true');
-  s.style.cssText = `left:${e.clientX - r.left}px;top:${e.clientY - r.top}px;width:${d}px;height:${d}px`;
+  s.style.cssText = `left:${(e.clientX - r.left) / z}px;top:${(e.clientY - r.top) / z}px;width:${d}px;height:${d}px`;
   b.append(s); setTimeout(() => s.remove(), 650);
 }
 
