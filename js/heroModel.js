@@ -116,6 +116,7 @@ export function createHero(player) {
     regear() { holdGear(); },
     // the model that plays the animations and holds the gear
     get body() { return hero.mdl?.body || null; },
+    get mixer() { return hero.mdl?.mixer || null; },   // SCENE VIEWER
     // the weapon model in the hero's hand right now (WEAPONS id), for look-alike previews (js/looks/puppet.js)
     get weaponId() { return WEAPONS[hero.gear?.weapon] ? hero.gear.weapon : WEAPONS[hero.look?.weapon] ? hero.look.weapon : 'oathblade'; },
     cast() { hero.castT = GRIPS.cast.seconds; },

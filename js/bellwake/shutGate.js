@@ -53,7 +53,8 @@ export function shutGate(env, state) {
   const blocks = [-3.4, -2.5, -1.6, -.7, .2, 1.1, 2, 2.9, 3.6].map(x => ({ x: DX + x, z: DZ - .25, r: .85 })); let solid = false;
   function wall(on) { if (on === solid) return; solid = on; if (on) circles.push(...blocks); else for (const b of blocks) { const i = circles.indexOf(b); if (i >= 0) circles.splice(i, 1); } }
   const shut = () => { door.show(true); door.leaves(true); door.sink(0); door.open(0); door.ready(done === 3 && !home); wall(true); };
-  door.tracks = { glow(i) { want[i] = 1; }, home() { home = true; done = 3; want.fill(1); lay(); wall(true); } };
+  door.tracks = { glow(i) { want[i] = 1; }, home() { home = true; done = 3; want.fill(1); lay(); wall(true); },
+    keep() { const was = [done, home, [...glow], [...want], t, open, solid, inScene]; return () => { [done, home] = was; was[2].forEach((v, i) => { glow[i] = v; want[i] = was[3][i]; }); [t, open] = [was[4], was[5]]; inScene = was[7]; lay(); wall(was[6]); }; } };   // keep: SCENE VIEWER, puts the prints back to this moment
   function dark(sound) { if (done && sound) sfx('printsOut'); done = 0; want.fill(0); door.ready(false); }
   function reset() { busy = false; home = wins() > 0 && !VESPER_LOOT.again; done = home ? 3 : 0; want.fill(home ? 1 : 0); glow.fill(home ? 1 : 0); born.fill(-9); shut(); lay(); }
   function again() { busy = false; done = 3; want.fill(1); inScene = false; shut(); }
