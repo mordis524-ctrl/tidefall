@@ -21,7 +21,7 @@ js/fx/valeGiantFx.js (new, all drawing), js/boss/valeGiants.js, js/data/valeGian
 **The brief asked for js/fx/giantFx.js. That name was already taken** by the Redmoon giants and the tower, so mine is called valeGiantFx.js. giantFx.js is untouched.
 
 ## Tested
-- Half a minute of each fight, both phases, drawn frame by frame: no page errors, no new shader program from these looks (two appear in the first seconds, the same two with the switch off).
+- Half a minute of each fight, both phases, drawn frame by frame: no page errors, no shader program is built for these looks during the fight (2 to 5 of the land's own appear in the first seconds, before the first blow or with it, also with the switch off).
 - Draw calls in the fight, new against old (middle / busiest frame): Brasscap 107 / 131 against 98 / 111, Mistralune 112 / 156 against 104 / 124. So 8 to 9% more on average, but **18 to 26% more in the busiest frames** (four stars at once). Outside these two fights nothing is drawn.
 - Game code per frame: about 1 to 2 ms, under 3 ms in the frame a blow starts.
 - Leaving in the middle of a blow, killing the giant in the middle of a blow, memorial, rematch: fine for both.
