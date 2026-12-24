@@ -103,6 +103,7 @@ export const BRAINS = { iceTroll: createIceGiant({
 // THE UNFINISHED (js/data/unfinished.js)
 const told=new Set();
 BRAINS.unfinished = createUnfinished({
+  archer:()=>G.hero?.cls==='ranger',
   hint:(id,text)=>{if(told.has(id))return;told.add(id);toast(text);},
   player, st, sfx, banner, toast, groundY, rand:R, ...CO, skin:unfinSkin, blaze:unfinishedBlaze({scene,groundY}),
   looks:bossLooks({scene,groundY,floorY,play:(id,o)=>visuals.play(id,o),burst,ringFx,sfx,glowTex,colors:BOSS_KITS.unfinished.colors,lights:{hemi,sun}}),

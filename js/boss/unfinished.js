@@ -25,7 +25,7 @@ import { HERO_SPOT } from '../fx/unfinishedFx.js';
 const TAU = Math.PI * 2, turnTo = q => Math.atan2(Math.sin(q), Math.cos(q));
 export function createUnfinished(env) {
   const { looks, props, skin, blaze, sfx, banner, toast, rand } = env;
-  let boss = null, ai = true, pendingR = false, mirrored = false, blow = 0, burning = 0, burnTick = 0, burnHurt = 0, standT = 0, farT = 0;
+  let boss = null, ai = true, pendingR = false, mirrored = false, blow = 0, burning = 0, burnTick = 0, burnHurt = 0, standT = 0, glanced = 0;
   skin.room = { props, blaze };   // the scenes use both (js/boss/acts/unfinished.js)
   const swipes = [], drops = [], fires = [], cuts = [];   // wide swings on their way, blows on one spot, burning half rings, lines of Quench
   let throwing = null, roar = null;                       // the plate in the air; the furnace: { x, z, t, blast, done, front, hit }
@@ -97,7 +97,7 @@ export function createUnfinished(env) {
 
   function start(e) {
     boss = e; props.build(); e.phase = 1; e.stance = 1; e.act = null; e.gcd = 1.2; e.rest = 0; e.melee = 0; e.exposed = 0; e.lift = 0; e.face = null; e.exposedMul = K.freeHits.damageTaken; e.warns = true;
-    S.clear(); farT = 0; e.cds = { ...K.firstUse, rush: 4, R: 99 }; pendingR = false; mirrored = false; blow = 0; skin.phase(1); props.seams(0); if (e.mdl) props.makePlate(e.mdl.body, e.mdl.body.children[0].scale.x);
+    S.clear(); glanced = 0; e.cds = { ...K.firstUse, rush: 4, R: 99 }; pendingR = false; mirrored = false; blow = 0; skin.phase(1); props.seams(0); if (e.mdl) props.makePlate(e.mdl.body, e.mdl.body.children[0].scale.x);
     e.afterPose = pose(() => skin.doors, () => !plateAway()); enter(e);
   }
 
@@ -211,7 +211,7 @@ export function createUnfinished(env) {
     looks.update(dt); skin.update(dt); props.update(dt); blaze.update(dt, boss || skin.stage || null, skin);
     if (mirrored && boss) boss.exposed = Math.max(0, boss.exposed - dt);
     if (!boss) return;
-    { const D = K.distance, o = boss.g.position, k = Math.max(0, Math.min(1, (dist(pp.x, pp.z, o.x, o.z) - D.full) / (D.far - D.full))); boss.takes = 1 - (1 - D.least) * k; if (k > .8 && !boss.entering && (farT += dt) > 2.5) env.hint?.('unfinFar', 'His armor turns blows from far away. Get closer'); }   // every browser its own hero
+    { const glance = env.archer?.() && !(boss.exposed > 0); boss.takes = glance ? K.arrows : 1; if (glance && !boss.entering && (glanced += dt) > 4) env.hint?.('unfinArrows', 'Arrows glance off his iron. Save your best for when he is open'); }   // every browser its own hero
     const safe = () => st.jump, on = boss.g.position; let floor = false;
     swings.update(dt, () => dmg(K.melee.damage));
     for (let i = drops.length - 1; i >= 0; i--) {   // the sword comes down on a spot

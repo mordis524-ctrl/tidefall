@@ -191,8 +191,6 @@ export function createBot(cls, skill, sees = () => true, fetch = 1e9) {
     }
     // potions on the ground, when it is quiet
     if (S.kite && st.pots < 5 && D > 5) { const q = potion(fetch); if (q) { walk(q.x, q.z); return; } }
-    // The Unfinished: his armor turns blows from far away, so a careful archer or caster steps in
-    if (S.kite && ranged && foe.type === 'unfinished' && D > (6.2)) { const q = Math.atan2(at.x - pp.x, at.z - pp.z), x = pp.x + Math.sin(q) * 1.2, z = pp.z + Math.cos(q) * 1.2; if (canStand(x, z) && !noted.some(h => h.in(x, z)) && st.atkCd > .12) { walk(x, z); return; } }
     // a careful hero steps back between hits (ranged: keeps its distance; melee: out of a normal enemy's reach, never from the boss)
     if (S.kite && st.atkCd > .12 && !st.spin && (ranged || S.step && !G.boss && !foe.elite)) {
       let ax = 0, az = 0; for (const e of live) { const k = d(e), r = e === G.boss ? 5.2 : (e.def.ranged ? 0 : e.def.reach + (ranged ? 2.2 : .45)); if (k < r) { ax += (pp.x - e.g.position.x) / k * (r - k); az += (pp.z - e.g.position.z) / k * (r - k); } }

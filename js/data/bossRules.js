@@ -13,7 +13,7 @@ export const BOSSES = {
   lanternCrab: { rank: 'mini',  strong: 'poison', weak: 'storm' },
   tollkeeper:  { rank: 'final', strong: 'frost',  weak: 'storm' },
   hush:        { rank: 'final', strong: 'frost',  weak: 'burn' },
-  unfinished:  { rank: 'final', strong: 'burn',   weak: 'poison' },
+  unfinished:  { rank: 'final', strong: 'burn',   weak: 'frost' },
   glimmergut:  { rank: 'final', strong: 'storm',  weak: 'hit' },
   vesperlock:  { rank: 'final', strong: 'poison', weak: 'burn' },
   lighthouseCrab: { rank: 'final', strong: 'storm', weak: 'frost' },
