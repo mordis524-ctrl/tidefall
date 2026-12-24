@@ -123,10 +123,11 @@ export function createElites(ctx) {
   }
 
   // SPEED: things drawn once under the loading screen (js/game/warmFight.js), so the first elite doesn't stutter
-  function warm(body) {
+  function warm(bodies) {
     const color = TRAITS[TRAIT_ORDER[0]].color, out = [new THREE.Mesh(new THREE.SphereGeometry(1, 28, 18), shieldMat()), new THREE.Mesh(new THREE.BoxGeometry(), shapeOutline(color, .05))];
-    let skin = null; body?.traverse(o => { if (!skin && o.isSkinnedMesh) skin = o; });
-    if (skin) { const o = skin.clone(); o.material = skinOutline(color); o.castShadow = false; o.bind(skin.skeleton, skin.bindMatrix); out.push(o); }
+    // the colored line around every kind of body: how a model is built decides which program it needs
+    for (const body of bodies) { const skins = []; body.traverse(o => { if (o.isSkinnedMesh && o.userData.ol) skins.push(o); });
+      for (const skin of skins) { const ud = skin.userData; skin.userData = {}; const o = skin.clone(false); skin.userData = ud; o.material = skinOutline(color); o.castShadow = false; o.bind(skin.skeleton, skin.bindMatrix); out.push(o); } }
     return out;
   }
 

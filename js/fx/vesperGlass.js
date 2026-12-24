@@ -42,7 +42,7 @@ export function glassPlane(w, h, body, more = {}, { order = 5, flat = false, seg
   const geo = shape || new T.PlaneGeometry(w, h, seg, 1); if (shape); else if (flat) geo.rotateX(-Math.PI / 2); else geo.translate(0, h / 2, 0);
   const extra = Object.entries(more).map(([n, u]) => `uniform ${typeof u.value === 'number' ? 'float' : u.value.isVector2 ? 'vec2' : 'vec3'} ${n};`).join('');
   const m = new T.Mesh(geo, new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, toneMapped: false, uniforms: { k: { value: 0 }, t: { value: 0 }, hero: HERO, ...paints(), ...more },
-    vertexShader: `varying vec2 P; varying vec3 W; uniform float k,t; ${shape ? 'attribute vec3 mid,rnd;' : ''} void main(){ vec3 v=position; ${move} P=${flat ? 'vec2(position.x,position.z)' : 'position.xy'}; vec4 q=modelMatrix*vec4(v,1.); W=q.xyz; gl_Position=projectionMatrix*viewMatrix*q; }`,
+    vertexShader: `varying vec2 P; varying vec3 W; uniform float k,t; ${move ? extra : ''} ${shape ? 'attribute vec3 mid,rnd;' : ''} void main(){ vec3 v=position; ${move} P=${flat ? 'vec2(position.x,position.z)' : 'position.xy'}; vec4 q=modelMatrix*vec4(v,1.); W=q.xyz; gl_Position=projectionMatrix*viewMatrix*q; }`,
     fragmentShader: `varying vec2 P; varying vec3 W; uniform float k,t; ${more.hero ? '' : 'uniform vec3 hero;'} ${extra} ${GLASS} void main(){ vec2 p=P; vec3 c=vec3(0.); float a=1.; ${body} ${see ? `{ vec3 vR=normalize(W-cameraPosition), vH=hero-cameraPosition; float vL=dot(vH,vR), off=length(vH-vR*vL)+.30*(pieces(vec2(P.x*1.7,P.y*1.7)).x-.5); a*=1.-${see.toFixed(2)}*step(distance(W,cameraPosition),vL+.9)*smoothstep(1.75,1.05,off); }` : ''} if(a<.004) discard; gl_FragColor=vec4(c,clamp(a,0.,1.));
       #include <colorspace_fragment>
     }` }));

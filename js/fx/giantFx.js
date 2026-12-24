@@ -1,6 +1,7 @@
 // LOOKS of the Redmoon giants (js/boss/longlegsArch.js, oldVinegar.js, shepherd.js): ground warnings, wet ground, flying bits,
 // and the see-through window in a giant that stands over the hero. Drawing only: nothing here hurts anybody.
 import * as T from 'three';
+import { NEW } from '../data/newLooks.js';
 
 const C = c => c instanceof T.Color ? c : new T.Color(c);
 const flat = (w, d = w, n = 14) => new T.PlaneGeometry(w, d, n, n).rotateX(-Math.PI / 2);
@@ -107,6 +108,8 @@ export function createShocks(scene) {
 }
 
 // ---- a window in a giant: what stands between the camera and the hero opens in a ragged circle, and hits make it glow ----
+// Bosses are never see-through (the owner, Dec 23): the hero shows through them instead (js/game/heroMark.js reads overHero). The window opens only with the switch off.
+export const overHero = { v: 0 };
 const patched = new WeakSet();
 export function giantSkin(body, { from = 2.4, open = 2.7, on = true } = {}) {
   const u = { gwHero: { value: new T.Vector3(0, 0, -20) }, gwOpen: { value: 0 }, gwFrom: { value: from }, gwHit: { value: new T.Vector4(0, 0, 0, 0) }, gwGlow: { value: new T.Color('#ffd9a0') }, gwFade: { value: 1 } };
@@ -128,7 +131,7 @@ float gwN(vec3 q){vec3 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);vec4 a=vec4(0.,57.,
   const v = new T.Vector3(); let k = 0, hit = 0;
   return { fade: u.gwFade,
     hit(x, y, z, s = .8) { hit = s; u.gwHit.value.set(x, y, z, 0); this.at = [x, y, z]; },
-    update(dt, camera, hero, cover) {   // cover: is the giant over (or in front of) the hero right now
+    update(dt, camera, hero, cover) { if (cover) overHero.v = 1; if (NEW.heroMark) cover = false;   // cover: is the giant over (or in front of) the hero right now
       k += ((on && cover ? 1 : 0) - k) * Math.min(1, dt * 5); u.gwOpen.value = open * k; v.set(hero.x, 1, hero.z).applyMatrix4(camera.matrixWorldInverse); u.gwHero.value.copy(v);
       hit = Math.max(0, hit - dt * 4.5); if (this.at) { v.set(...this.at).applyMatrix4(camera.matrixWorldInverse); u.gwHit.value.set(v.x, v.y, v.z, hit * hit); }
     } };

@@ -1,6 +1,7 @@
 // GRAPHICS: use shared palettes on every builder, including Creator placements.
 import { lookFor } from './data/zoneLooks.js';
 import { paintGroup, lightZone } from './graphics/materials.js';
+import { rollingSea } from './graphics/seaWaves.js';   // SPEED
 import { FORGE_KIT } from './kit/forgeKit.js';
 import { FIRE_KIT } from './kit/fireKit.js';
 import { EMBER_KIT } from './kit/emberKit.js';   // EMBERLOOK: fire-zone atmosphere and frame pieces
@@ -32,6 +33,7 @@ import { TOWN_KIT } from './kit/townKit.js';
 // TRAVEL: reusable animated zone portal.
 import { PORTAL_KIT } from './kit/portalKit.js';
 import { SHORE_KIT } from './kit/shoreKit.js';   // ISLAND
+import { CRAB_BEACH_KIT } from './kit/crabBeach.js';   // LIGHTHOUSE CRAB: the beach of his test link
 
 const reg = (ctx, piece) => { ctx.boxes.push(...piece.boxes); ctx.circles.push(...piece.circles); };
 
@@ -225,7 +227,7 @@ export const KIT = {
   sea(ctx, { z = 60, color = '#1aa0a6', glow = '#0a3c4a', rough = .1 }) {   // RUNS: rough = less sun glare (the keep's causeway run looks across open water)
     const waterGeo = new THREE.PlaneGeometry(300, 300, 110, 110); waterGeo.rotateX(-Math.PI / 2);
     const wBase = Float32Array.from(waterGeo.attributes.position.array);
-    const water = new THREE.Mesh(waterGeo, new THREE.MeshStandardMaterial({ color, emissive: glow, roughness: rough, metalness: .25, transparent: true, opacity: .86 }));
+    const water = new THREE.Mesh(waterGeo, rollingSea(new THREE.MeshStandardMaterial({ color, emissive: glow, roughness: rough, metalness: .25, transparent: true, opacity: .86 }), 300 / 110, 300 / 110));   // SPEED: js/graphics/seaWaves.js moves it
     water.position.set(0, ctx.waterY, z); ctx.scene.add(water);
     Object.assign(ctx.handles, { water, waterGeo, wBase });
   },
@@ -257,6 +259,7 @@ Object.assign(KIT, KEEP_LOOK);   // KEEPLOOK: keepFloor, keepDusk, keepPuddle, k
 // TRAVEL: expose the portal to world generation and creator mode.
 Object.assign(KIT, PORTAL_KIT);
 Object.assign(KIT, SHORE_KIT);   // ISLAND: the start island
+Object.assign(KIT, CRAB_BEACH_KIT);   // LIGHTHOUSE CRAB
 for (const k in TOWN_KIT) KIT['town' + k[0].toUpperCase() + k.slice(1)] = TOWN_KIT[k];
 
 // ---------- placing pieces ----------

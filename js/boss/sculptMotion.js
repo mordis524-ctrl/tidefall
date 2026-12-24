@@ -21,13 +21,14 @@ export function animateSculpt(e, distance, dt) {
   }
   const play = (name, hitIn, at) => {
     const spec = S.moves[name], a = spec && acts[spec[0]]; if (!a) return;
-    const o = spec[2] || {};
+    const o = spec[2] || {}; let hold = null;
     if (s.old && s.old.a !== a) s.old.a.stop();
     s.old = s.cur && s.cur.a !== a ? s.cur : null;
     const loop = o.walks && !spec[1];
     a.reset(); a.setLoop(loop ? THREE.LoopRepeat : THREE.LoopOnce, loop ? Infinity : 1); a.clampWhenFinished = true;
     a.time = at ?? o.from ?? 0; a.setEffectiveTimeScale(o.rate ?? (hitIn > 0 && spec[1] ? clamp(spec[1] / hitIn, .5, 2.5) : 1)); a.setEffectiveWeight(0); a.play();
-    s.cur = { a, name, hit: spec[1], w: 0, walks: !!o.walks, loop, out: false, sparked: false, age: 0 };
+    if (o.hold && hitIn > spec[1] + .05) { const n = o.hold[1] - o.hold[0]; hold = { from: o.hold[0], to: o.hold[1], rate: n / (n + hitIn - spec[1]) }; a.setEffectiveTimeScale(1); }   // a heavy move: the clip runs as made, only the wound-up pose lasts longer
+    s.cur = { a, name, hold, hit: spec[1], w: 0, walks: !!o.walks, loop, out: false, sparked: false, age: 0 };
   };
 
   // ---------- which move ----------
@@ -46,7 +47,7 @@ export function animateSculpt(e, distance, dt) {
   // ---------- fade moves in and out ----------
   const c = s.cur;
   if (c) {
-    c.age += dt;
+    c.age += dt; if (c.hold) c.a.setEffectiveTimeScale(c.a.time >= c.hold.from && c.a.time < c.hold.to ? c.hold.rate : 1);
     const len = c.a.getClip().duration;
     if (!c.loop && (c.a.time >= len - .02 || !c.a.isRunning())) c.out = true;
     if (e.mv && !c.walks && c.a.time > c.hit + .3 && !(e.act && c.name !== 'melee')) c.out = true;      // off he goes: walk instead of sliding

@@ -9,7 +9,7 @@ The owner opened extra chats so the work is split up. You are one of them. Your 
 ## Rules
 - Usage can run out in the middle of your work. **Commit and `git push origin <your branch>` every 15 minutes,** from the first working step. Order your work so that every push is useful by itself. Schedule one wake-up message to yourself (90 minutes ahead): "Carry on with docs/side/<letter>.md".
 - Push only your own branch, never `main`. Don't edit docs/TONIGHT.md, HANDOFF.md, AGENTS.md, index.html, js/data/newLooks.js or files your page calls someone else's. Lines you need there: write them in your handover note. For your own tests you may add a switch to newLooks.js in a separate commit called "LEAD: switches".
-- No helpers of your own. No paid services.
+- No helpers of your own (only job H may). No paid services.
 - Anything he didn't ask for stays as it was. Never touch the Warrior's spin, Redmoon's quests, dungeon art, pet battles.
 - It must run well on a medium gaming laptop: no new shader programs or big downloads in the middle of a fight.
 - Look at your own pictures before you score yourself. Two tries per problem.

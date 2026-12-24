@@ -1,4 +1,5 @@
 import { TOLL_BODY } from './tollkeeper.js';
+import { CRAB_BODY, CRAB_LEVEL } from './lighthouseCrab.js';
 import { FAIR } from './bossFair.js';
 import { UNFIN_BODY } from './unfinished.js';
 import { VESPER_BODY, VESPER_LEVEL } from './vesperlock.js';
@@ -17,6 +18,8 @@ export const ENEMIES={
   tollkeeper:{name:'The Tollkeeper',hp:8000,hpW:0,spd:[2.7,2.7],dmg:20,dmgW:0,reach:3.4,atkCd:1.6,xp:900,size:2.6,boss:true,kbMul:0,...TOLL_BODY,view:{from:[1.5,9],back:1.42,up:4.2},bossText:{rise:'The Tollkeeper stands up'}},
   // THE UNFINISHED, final boss of the Ember Depths (js/data/unfinished.js, js/boss/unfinished.js). Only by ?bossTest=unfinished for now.
   unfinished:{name:'The Unfinished',hp:10000,hpW:0,spd:[2.6,2.6],dmg:20,dmgW:0,reach:3.6,atkCd:1.6,xp:1300,size:2.7,boss:true,kbMul:0,starsUp:.46,...UNFIN_BODY,view:{from:[1.5,9],back:1.42,up:4.2},bossText:{rise:'The Unfinished takes his sword'}},
+  // THE LIGHTHOUSE CRAB, a secret boss (js/data/lighthouseCrab.js, js/boss/lighthouseCrab.js). Only by ?bossTest=lighthouseCrab for now.
+  lighthouseCrab:{name:'The Lighthouse Crab',hp:12300,hpW:0,spd:[2.8,2.8],dmg:20,dmgW:0,reach:3.7,atkCd:1.6,xp:1400,size:2.7,boss:true,kbMul:0,minLevel:CRAB_LEVEL,...CRAB_BODY,view:{from:[1.5,9],back:1.42,up:4.2},bossText:{rise:'The Lighthouse Crab stands up'}},
   // Ice Caverns boss: a Meshy troll with an ice mace (js/iceMace.js). rig:'troll' = custom animation (js/trollMotion.js).
   // bossText = the lines the fight shows; crew = what the boss calls in when hurt.
   iceTroll:{name:'The Frost Troll',hp:4900,hpW:0,spd:[2.1,2.1],dmg:18,dmgW:0,reach:3.3,atkCd:1.8,xp:450,size:2.4,boss:true,kbMul:0,model:'iceTroll',rig:'troll',

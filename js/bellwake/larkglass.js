@@ -12,9 +12,10 @@ const [cx,cz]=court;
 export const courtFloor=(x,z)=>Math.abs(x-cx)<16.5&&Math.abs(z-cz)<13;
 export const reserved=(x,z)=>courtFloor(x,z)||orchardLights.some(([a,b])=>Math.hypot(x-a,z-b)<4.8);
 let trees;
+export const growLanternTrees=()=>trees??=[orchard(p.blossoms,832,162),orchard(p.blossoms,192,162)];   // SPEED: js/bellwake/vale.js grows them while loading
 export function lanternTrees(inside,add,crowns){
   for(const [x,z,s] of orchardLights)if(inside(x,z)){
-    trees??=[orchard(p.blossoms,832,162),orchard(p.blossoms,192,162)];
+    growLanternTrees();
     const [wood,flowers]=trees[x%2];
     crowns.add(wood);crowns.add(flowers);
     add(wood,x,z,s,x,2.9);add(flowers,x,z,s,x);
@@ -93,7 +94,7 @@ function battlements(o,line,lamp,r){
 }
 
 export function castle({scene,circles,player}){
-  let keep,dial;
+  let keep,dial,near=false;   // SPEED: built while loading (it cost a visible hiccup on the way there), then only shown and put away
   const blocks=[];
   function build(){
     keep=new T.Group();keep.position.set(cx,0,cz);scene.add(keep);
@@ -119,16 +120,17 @@ export function castle({scene,circles,player}){
       for(let i=5;i<=14;i++){block(i*s,11,.7);block(i*s,-11,1);}
       block(s*14,-9,2.8);block(s*14,10,2.45);block(s*5.8,11,2.44);block(s*6.4,-11,3.1);
     }
-    circles.push(...blocks);
+    keep.visible=false;for(const m of keep.children)m.userData.painted=true;   // painted: it keeps its own shaded paint (js/game/start.js turns the rest to toon)
   }
+  build();
   return (t,view=false)=>{
     const {x,z}=player.position,d=dist(x,z,court);
-    if(!keep&&(view||d<55))build();
-    if(!keep)return;
+    if(!near&&(view||d<55)){near=keep.visible=true;circles.push(...blocks);}
+    if(!near)return;
     if(!view&&d>78){
-      keep.removeFromParent();keep.children.forEach(m=>m.geometry.dispose());
+      near=keep.visible=false;
       for(const c of blocks)circles.splice(circles.indexOf(c),1);
-      blocks.length=0;keep=null;return;
+      return;
     }
     dial.rotation.z=t*.24;
   };

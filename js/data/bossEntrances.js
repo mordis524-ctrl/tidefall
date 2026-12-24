@@ -39,6 +39,7 @@ export const ACTS = {
   tollkeeper:  { act: 'tollkeeper', seconds: 6.4, from: 2.75, again: 2.8, name: 3.3, die: 6, pace: [[0, .72], [1.0, .68], [2.4, .8], [2.95, 1]] },   // was close to right (the owner): only a little slower
   emberTyrant: { act: 'forgeTyrant', seconds: 6.25, from: 3, again: 2.6, name: 3.22, die: 5.2, forge: [0, -14.6], pace: [[0, .72], [1.76, .38], [2.66, .6], [3.02, 1]] },   // he stops hammering, and turns around slowly. forge = where the fire behind him is, in the zone
   unfinished:  { act: 'unfinished', seconds: 7.4, from: 3.75, again: 2.7, name: 4.45, die: 6.8, pace: [[0, .72], [1.94, .5], [2.72, .66], [3.2, .72], [4.1, 1]] },   // an empty suit of armor, for a long moment. Then a fire catches in it, and it reaches for its sword
+  lighthouseCrab: { act: 'lighthouseCrab', seconds: 7.25, from: 3.2, again: 2.8, name: 4.26, die: 7.2, pace: [[0, .72], [1.24, .36], [1.95, 1], [2.85, .8], [4.0, 1]] },   // a lamp that can't make up its mind, then the lighthouse TURNS, very slowly, and stops; then he is up in one heave
 };
 // how fast his act runs at the moment t (a short blend, so nobody sees the gear change), and how many real seconds it lasts
 export function paceAt(type, t) {
@@ -51,6 +52,7 @@ export const endOf = (type, first) => { const A = ACTS[type]; return first || !A
 export const NAME_LOOK = {
   vesperlock: { style: 'glass', size: .96, ink: '#0b0418', back: '#1a0834', shade: ['f4', '9c'], fat: 1.2, brass: ['#ffe9ae', '#f0a548', '#8a4a20'], lead: '#16082c', glass: ['#ff5a78', '#d81e4e', '#7a2ba6', '#2fe0c4', '#12a5a0', '#3a1c86', '#ffb04a'], edge: '#fff2c4', dark: '#4a2210', mint: '#7dffe8', small: '#ffdf9c' },
   captain: { style: 'brass', size: 1, ink: '#04161c', back: '#04222a', shade: ['f4', '98'], fat: 2.4, metal: ['#fff3c0', '#e0a83e', '#8a4f16'], edge: '#ffe9a6', dark: '#4a2408', water: ['#9cffe2', '#1fb99c', '#056058'], foam: '#eafff6', small: '#fff0c4' },
+  lighthouseCrab: { style: 'beacon', size: .92, ink: '#120a26', back: '#241238', shade: ['f4', '9c'], fat: 1.6, wall: ['#fff3e2', '#f2dccb', '#b89ab0'], teal: ['#6fe0d6', '#2aa3ac', '#175c78'], brick: '#c5533c', edge: '#ffffff', dark: '#4a2c52', lit: '#ffd98a', heart: '#fff6dc', hot: '#ff9a3c', small: '#ffdca8' },
   tollkeeper: { style: 'bell', size: .92, ink: '#03131c', back: '#03202c', shade: ['f6', 'a0'], fat: 1.6, metal: ['#f4e3a8', '#b88a46', '#4d5a4c'], patina: ['#8fe0cc', '#3a9a8a', '#1b4e55'], edge: '#fff0bd', dark: '#182c33', crack: '#7ffff0', water: '#0d5f6b', foam: '#eafff8', small: '#e8dfb4' },
   iceTroll: { style: 'ice', size: 1, ink: '#0a1748', back: '#1a3a9a', ice: ['#ffffff', '#a9e2ff', '#4a86f0'], facet: '#dff6ff', dark: '#2a4fc0', crack: '#0d2a8a', glow: '#7fe0ff', small: '#dff4ff' },
   emberTyrant: { style: 'iron', size: 1, ink: '#160509', back: '#3a0d10', iron: ['#5a4654', '#2e2029', '#150c12'], hot: ['#fff6cf', '#ffc04a', '#ff5a14'], cool: ['#ffb45a', '#f0661c', '#8e1c0c'], edge: '#ffd98a', small: '#ffcf94' },

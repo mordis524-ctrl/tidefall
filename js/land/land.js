@@ -14,6 +14,7 @@ import { createViews } from './views.js';
 import { createCamps } from './camps.js';
 import { createWildFoes } from './foes/foes.js';
 import { createDress } from './dress.js';
+import { HERO_MARK } from '../data/heroMark.js';
 import { WET, nightUniforms, nearLamps, openNear } from './dressPaint.js';
 import { createExtras } from './extras.js';
 import { createCover } from './cover.js';
@@ -137,23 +138,25 @@ export function createLand(env) {
     // every drawn frame, running or paused: after the walk and the usual camera, before the picture
     vista(cam) {
       const now = performance.now(), dt = Math.min(.1, (now - last) / 1000); last = now; clock.value += dt;
+      const whole = !HERO_MARK.openInTowns && !!ZONE.land.regionAt?.(player.position.x, player.position.z)?.city;   // in the city nothing opens or fades in front of the hero
       const inside = !!rooms?.here; rooms?.frame(dt); house?.frame(dt);
       lift.update(dt); seen.value.set(player.position.x, lift.heroY - lift.base, player.position.z); views.update(dt); if (!inside) stream();
       if (dress && !inside) {
         dress.update(dt, player.position); extras.update(dt, clock.value, player.position); cover.update(player.position); openNear.value = 1 - views.far;
         lampWait -= dt; if (lampWait < 0) { lampWait = .25; nearLamps(lampSpots.filter(l => !l.of.late || !dress.gone(l.of.id)), player.position.x, player.position.z); }
-        const p = player.position, v = dress.soft.value; v.y += Math.max(-dt * 3, Math.min(dt * 3, (p.z < 90.5 && p.z > 74 && Math.abs(p.x - 1) < 15 && !views.far ? 1 : 0) - v.y));      // under the gate and just behind it
+        const p = player.position, v = dress.soft.value; v.y += Math.max(-dt * 3, Math.min(dt * 3, (p.z < 90.5 && p.z > 74 && Math.abs(p.x - 1) < 15 && !views.far && !whole ? 1 : 0) - v.y));      // under the gate and just behind it
       }
-      storyCam.save(cam); story?.lens(cam); views.frame(cam); story?.frame(cam, dt); tower?.frame(cam, dt); ring?.frame(cam, dt);      // the talk's camera first: a look at something far away starts and ends there
+      storyCam.save(cam); story?.lens(cam); if (whole) seen.value.y = -1e5; views.frame(cam); story?.frame(cam, dt); tower?.frame(cam, dt); ring?.frame(cam, dt);      // the talk's camera first: a look at something far away starts and ends there
       moon?.update(dt, cam, inside); if (inside) return;
       if (sky) { cam.getWorldDirection(gaze); sky.root.visible = Math.asin(gaze.y) + cam.fov * .0088 > -.16; sky.update(clock.value, cam); }      // looking down at the hero, nobody sees it
       rope?.update(clock.value, cam, live.ropePull); bay?.update(clock.value);
       for (const b of bridges) {
         const p = b.at(player.position.x, player.position.z), below = lift.heroY < b.height(player.position.x, player.position.z) - 2;
-        const hide = below && p.along > -3 && p.along < b.long + 3 && !views.far && (lift.hero.bridge?.id === b.id || (player.position.z < Math.max(b.a[1], b.b[1]) && Math.abs(p.off) < 17));
+        const hide = !whole && below && p.along > -3 && p.along < b.long + 3 && !views.far && (lift.hero.bridge?.id === b.id || (player.position.z < Math.max(b.a[1], b.b[1]) && Math.abs(p.off) < 17));
         b.soft.value += Math.max(-dt * 3, Math.min(dt * 3, (hide ? 1 : 0) - b.soft.value));
       }
     },
+    waiting: () => !!story?.folk?.waiting(), warm: () => story?.folk?.warm() || [],   // SPEED: js/game/warmFight.js
     restore(cam) { views.restore(cam); storyCam.restore(cam); }, cull() {}, pollDoors() {},
     frameScale: zoom => story?.duels.boss?.frameScale(zoom) ?? (rooms?.here ? 1 : giants?.frameScale(zoom) ?? 1), lookout: () => story?.duels.boss?.lookout() ?? (rooms?.here ? 0 : giants?.lookout() ?? 0), sway: (p, off) => ring?.sway(p, off) || rooms?.sway(p),
     reset() { foes.clear(); camps.reset(); views.reset(); checkroom?.reset(); tower?.reset(); ring?.reset(); hands.clear(); rooms?.reset(); giants?.reset(); region = null; story?.reset(); if (review) { lift.under = !!review.under; env.travelTo(...review.at); } },

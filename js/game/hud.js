@@ -17,6 +17,8 @@ export const bossBar=GLASS&&createBossBar();   // skins: js/data/bossBars.js
 const rows=NEW.statusRow?{hero:createStatusRow({className:'srOfHero',split:true,clearOf:'#abil small,#abil .ab'}),boss:createStatusRow({className:'srOfBoss',foe:true}),friend:createStatusRow({className:'srOfFriend',foe:true,most:6})}:null;
 if(rows){document.documentElement.classList.add('statusLooks');$('bottom').append(rows.hero.el);$('bossBar').append(rows.boss.el);document.querySelector('#coop .coFriend')?.append(rows.friend.el);}
 const hpI=$('hpb').querySelector('i'),hpS=$('hpb').querySelector('span'),xpI=$('xpb').querySelector('i');
+// SPEED: asking the page whether the bar shows makes it work out its whole layout, so it is asked eight times a second and not in every picture
+{const el=$('bottom'),ask=el.checkVisibility.bind(el);let at=-9,is=true;el.checkVisibility=o=>{if(Math.abs(G.t-at)>.12){at=G.t;is=ask(o);}return is;};}
 const potCdEl=$('aP').querySelector('.cd');
 const cdEls={};
 for(const k of ['Q','W','E','R','S'])cdEls[k]=$('a'+k).querySelector('.cd');

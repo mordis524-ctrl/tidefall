@@ -69,7 +69,7 @@ export function createHero(player) {
       if (!o.isSkinnedMesh || o.userData.ol) return;
       o.userData.baseMat ??= o.material;
       o.material = lookMaterial(o.userData.baseMat, look, map);
-      actorMaterial(o.material);   // GRAPHICS
+      actorMaterial(o.material, 'hero');   // GRAPHICS
     });
   }
   function build() {

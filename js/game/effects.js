@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { combatFx } from '../combatFx.js';
 import { groundY } from '../world.js';
 import { later } from '../zoneTitle/zoneTitle.js';
-import { G, player } from './index.js';
+import { G, joinNumber, placeNumber, player } from './index.js';
 
 // ================= effects =================
 export const fx=[];
@@ -28,9 +28,9 @@ export function burst(x,y,z,col,n=14){const g=new THREE.BufferGeometry();const p
 export const dmgLayer=$('dmg'),nums=[];
 export const tmpV=new THREE.Vector3();
 export const numLift={up:0};   // numbers made while this is set stand that much higher (js/game/systems.js)
-export function num(txt,pos,cls='',style=null){const d=document.createElement('div');d.className='num '+cls;
+export function num(txt,pos,cls='',style=null){if(joinNumber(txt,pos,cls,style))return;/* HERO MARK */const d=document.createElement('div');d.className='num '+cls;
   if(style){d.classList.add('combo');d.style.setProperty('--ink',style.color);d.style.setProperty('--line',style.outline);d.style.setProperty('--size',style.size+'px');}   // COMBO: the big hit's number
-  d.textContent=txt;dmgLayer.appendChild(d);nums.push({d,p:pos.clone().add(new THREE.Vector3(R(-.3,.3),2+numLift.up+(style?.lift||0),R(-.3,.3))),t:0});}
+  d.textContent=txt;dmgLayer.appendChild(d);nums.push({d,p:pos.clone().add(new THREE.Vector3(R(-.3,.3),2+numLift.up+(style?.lift||0),R(-.3,.3))),t:0});placeNumber(nums.at(-1),txt,pos,cls,style);}
 export function banner(t,cls='',dur=1.8){if(later(()=>banner(t,cls,dur)))return;   // ZONE TITLES: wait until the lettering is gone
   const b=$('banner');if(G.bannerT>0&&b.className==='victory'&&cls!=='victory'){toast(t);return;}   // nothing covers the victory banner
   b.textContent=t;b.className=cls;b.style.opacity=1;G.bannerT=dur;}

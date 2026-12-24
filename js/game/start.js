@@ -1,6 +1,7 @@
 // Builds the open world if this zone is one, starts the game (js/game/boot.js) and runs the frame loop.
 import { createAtlas } from '../map/atlas.js';
 import { graphics } from '../graphics/preferences.js';
+import { sendOne } from '../graphics/sendSoon.js';   // SPEED
 import { lookFor } from '../data/zoneLooks.js';
 import { actorLight } from '../graphics/actors.js';
 import { breeze } from '../graphics/materials.js';
@@ -25,7 +26,7 @@ import { bossScene, updateOffScreen, BOSS_WAVE, BRAINS, EDITING, G, IS_TOWN, LAB
   elites, enemies, engine, fireFx, fx, heroModel, hurtPlayer, labTick, lens, looks, makeEnemy, marker, minions, 
   petFollow, pickType, player, rares, revealLater, revealTreasure, runTreasure, safeSpot, saveNow, souls, spawnBoss, 
   st, poof, clearAim, startGame, startWave, stones, tickHits, tickStatuses, toast, travel, updBossSys, updateArrows, updateCamera, updateEnemies, updateHero, 
-  gainXp, moveTo, updateHud, updatePickups, updateScenery, driftMotes, keepMotes, updateStatusLooks, updateWarGlow, updateWater, warWeapon, visuals, warmFight, WAIT, folk, weaponLooks, keepShaders, PARAMS } from './index.js';
+  gainXp, moveTo, updateHud, updatePickups, updateScenery, driftMotes, keepMotes, updateStatusLooks, updateHeroMark, updateWarGlow, updateWater, warWeapon, visuals, warmFight, WAIT, folk, weaponLooks, keepShaders, PARAMS } from './index.js';
 
 import * as GAME from './index.js';import * as WORLD from '../world.js';import { createFavors } from '../favors/favors.js'; // FAVORS:
 
@@ -122,11 +123,12 @@ function frame(_,hidden){meter?.begin();   // FPS METER
   updateStatusLooks(G.running&&!G.paused?dt:0);   // STATUS
   updateWarGlow(dt,coop.friend&&coop.friendBody?.());weaponLooks.update(dt,{weapon:bossScene.sheathed?null:st.eq.weapon,boost:st.spin>0,power:warWeapon()});   // STONEFX: on/off live as stones or weapons change
   bossScene.hands();updateCamera(dt);   // BOSS SCENES
+  updateHeroMark(G.running&&!G.paused?dt:0);   // HERO MARK: after the camera
   G.favors.update(dt); // FAVORS: after the camera has moved, before the picture
   G.vale?.vista(camera);
   G.vale?.cull(camera); // OPENWORLD: draw only visible grove instances
   {const at=bossScene.focus||player.position;sun.position.set(at.x,0,at.z).addScaledVector(sunDir,70);sun.target.position.set(at.x,0,at.z);}
-  const warm=warmFight();if(warm)G.warm=true;   // SPEED: one drawn frame of everything a fight needs
+  const warm=warmFight();if(warm){G.warm=true;sendOne();}   // SPEED: one drawn frame of everything a fight needs
   // GRAPHICS: continuous world time, including while the camera moves.
   breeze.value=G.t; actorLight(lookFor(ZONE),G.running);
   if(motes)motes.visible=graphics.high;

@@ -66,6 +66,26 @@ export const BOSS_BARS = {
       g.fillStyle = glow > .8 ? '#f2fffb' : C.mint; g.beginPath(); g.arc(x, y - 3.6, 5, 0, 7); g.fill(); g.beginPath(); g.moveTo(x - 2.4, y - 2); g.lineTo(x + 2.4, y - 2); g.lineTo(x + 5, y + 10); g.lineTo(x - 5, y + 10); g.closePath(); g.fill();
     },
   },
+  // THE LIGHTHOUSE CRAB: the lens of a lighthouse lamp. Ribbed glass full of warm light, a gleam runs along it like the beam, white and
+  // sea green stripes on both ends. The light he has lost leaves dark glass, and it gets redder and wilder in every phase
+  beacon: {
+    id: 'beacon', name: 'The Great Lens',
+    colors: { ink: '#140a24', glass: 'rgba(20,14,48,.90)', brass: ['#fff0b8', '#eaa84a', '#9a5a26', '#4a2618'], wall: ['#fff6ea', '#e2cfd2', '#9d86a8'], teal: ['#7fe8dc', '#28a0aa', '#145066'], light: [['#fff4c8', '#ffc858', '#e07a1c'], ['#ffe9ae', '#ff9f38', '#c94a14'], ['#ffd59a', '#ff6a2a', '#a81f1c']], lost: '#ffdf9a' },
+    draw(g, b) {
+      const { T, C } = b, H = T.half, cy = T.mid(T.x), L = C.light[Math.min(2, b.phase - 1)], ramp = (y0, y1, c) => { const q = g.createLinearGradient(0, y0, 0, y1); c.forEach((v, i) => q.addColorStop(i / (c.length - 1), v)); return q; };
+      path(g, T); g.lineJoin = 'round'; g.strokeStyle = C.ink; g.lineWidth = 14; g.stroke(); g.strokeStyle = ramp(cy - H - 5, cy + H + 5, C.brass); g.lineWidth = 8.5; g.stroke(); path(g, T, 0, 1, -.5); g.strokeStyle = C.brass[3]; g.lineWidth = 2; g.stroke(); path(g, T); g.fillStyle = C.glass; g.fill();
+      if (b.lag > b.hp + .002) { path(g, T, b.hp, b.lag, 1.5); g.fillStyle = C.lost; g.globalAlpha = .75; g.fill(); g.globalAlpha = 1; }
+      g.save(); path(g, T, 0, Math.max(.004, b.hp), 1.2); g.clip(); const x1 = T.at(b.hp); g.fillStyle = ramp(cy - H, cy + H, [L[1], L[0], L[1], L[2]]); g.fillRect(T.x0 - 4, cy - H - 12, x1 - T.x0 + 8, H * 2 + 24);
+      // the gleam: slow in the first phase, twice as fast in the last, with a second one behind it
+      const wide = T.len * .11; for (let i = 0; i < (b.phase > 1 ? 2 : 1); i++) { const u = ((b.still ? .3 : b.t * (.13 + .07 * b.phase)) + i * .5) % 1, x = T.x0 - wide + (T.len + wide * 2) * u, q = g.createLinearGradient(x - wide, 0, x + wide, 0); q.addColorStop(0, 'rgba(255,255,240,0)'); q.addColorStop(.5, 'rgba(255,253,236,.80)'); q.addColorStop(1, 'rgba(255,255,240,0)'); g.fillStyle = q; g.fillRect(x - wide, cy - H - 12, wide * 2, H * 2 + 24); }
+      if (b.hit > .02 && !b.still) { g.globalAlpha = b.hit * .35; g.fillStyle = '#fff'; g.fillRect(T.x0, cy - H - 12, x1 - T.x0, H * 2 + 24); g.globalAlpha = 1; } g.restore();
+      // the ribs of the lens: closer together toward the middle, light on one side and dark on the other
+      for (let i = 1; i < 34; i++) { const v = i / 34, x = T.at(v), y = T.mid(x), r = T.r(x) - 1, bend = (v - .5) * 9; for (const [o, col, w] of [[1.2, 'rgba(70,20,40,.42)', 1.6], [0, 'rgba(255,255,255,.34)', 1.3]]) { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(x + o, y - r); g.quadraticCurveTo(x + bend + o, y, x + o, y + r); g.stroke(); } }
+      g.lineCap = 'round'; g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 2; for (const [a, z] of [[.05, .30], [.32, .35], [.70, .95]]) { g.beginPath(); for (let i = 0; i <= 14; i++) { const x = T.at(a + (z - a) * i / 14); g.lineTo(x, T.mid(x) - T.r(x) * .58); } g.stroke(); }
+      // the ends: a piece of his tower, brass on both sides
+      for (const [x, s] of [[T.x0 + 8, 1], [T.x1 - 8, -1]]) { const y = T.mid(Math.max(T.x0 + 1, Math.min(T.x1 - 1, x))), r = H + 7, box = (a, w, f, m = 0) => { g.fillStyle = f; g.beginPath(); g.roundRect(x + s * a - w / 2, y - r - m, w, r * 2 + m * 2, 4); g.fill(); }; box(0, 35, C.ink, 2.5); box(-9, 12, ramp(y - r, y + r, C.wall)); box(2, 11, ramp(y - r, y + r, C.teal)); box(11, 8, ramp(y - r, y + r, C.brass), 1); g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(x - 13, y - r + 2.6); g.lineTo(x + 13, y - r + 2.6); g.stroke(); g.fillStyle = C.ink; g.fillRect(x + s * -4 - .7, y - r, 1.4, r * 2); }
+    },
+  },
   // THE TOLLKEEPER: sea water in a ship's brass gauge. It runs out of the glass as he loses health, and drips where it was a moment ago
   toll: {
     id: 'toll', name: 'Ship\'s Gauge',
@@ -97,4 +117,5 @@ export const BAR_OF = {
   emberTyrant: 'furnace',
 };
 BAR_OF.unfinished = 'forge';
+BAR_OF.lighthouseCrab = 'beacon';
 export const barFor = foe => BOSS_BARS[foe.def?.bar || BAR_OF[foe.type]] || BOSS_BARS.tide;
