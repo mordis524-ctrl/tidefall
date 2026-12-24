@@ -33,10 +33,13 @@ export const TOLL_KIT = {
     { melee: [['melee', 'melee3', 'Q'], ['melee', 'Q']], Q: [['Q'], ['E', 'melee']], E: [['Q'], ['melee', 'melee3']], W: [['Q', 'melee'], ['E']] },
   ],
   // Q: the club comes down on the spot, a ring of water runs out from it (outrun it, roll through it, jump it or stand high)
-  Q: { name: 'Clapper Slam', cooldown: 7, range: 8, windup: 1.12, reachM: 3.6, nearM: 2.9, radiusM: 2.9, aside: 1.05, damage: 40, stuckSeconds: 1.4,
-    ring: { from: 1.6, speed: 6.2, maxRadius: 9.5, width: .7, damage: 38 }, look: { warn: 'tollTelegraph', land: 'tollCrash', ring: 'tollWave', splash: 'tollCrown' } },
+  Q: { name: 'Clapper Slam', cooldown: 7, range: 8, windup: 1.5, reachM: 3.6, nearM: 2.9, radiusM: 3.2, aside: 1.05, damage: 42, stuckSeconds: 1.4, dread: .30,   // dread = how dark the sky gets while the club is up
+    ring: { from: 1.6, speed: 6.2, maxRadius: 9.5, width: .7, damage: 38 }, look: { warn: 'tollTelegraph', land: 'tollCrash', ring: 'tollWave', splash: 'tollCrown', mood: 'arenaTint', gather: 'tollGather' } },
+  // FAR: his answer to a hero who stays out of his way. After `after` seconds farther off than `metres` he comes faster, throws the chain sooner,
+  // and his slam starts from farther away with a ring that runs farther. It fades as soon as the hero is near again
+  far: { metres: 7.1, after: 1.1, fade: 2.2, stride: 1.8, chain: 2.6, slam: 1.35, slamRange: 12.5, ringRadius: 14 },
   // W: he strikes his own bell, and the water is here after `rise` seconds. Whoever stands low then is swept away. No roll helps.
-  W: { name: 'Toll', cooldown: 19, windup: 1.34, rise: 3, highSeconds: [5, 5.5, 6], drain: 1.4, damage: 78, knockback: 4, hurry: 1.12,
+  W: { name: 'Toll', cooldown: 19, windup: 1.75, rise: 3, highSeconds: [5, 5.5, 6], drain: 1.4, damage: 78, knockback: 4, hurry: 1.12,
     look: { blaze: 'tollBlaze', ring: 'tollRing', safe: 'tollSafe', mood: 'arenaTint', splash: 'tollCrown', surge: 'tollSurge' } },
   // E: a loop of anchor chain down a lane. It drags you to him, unless a column stands between: then he is the one who is caught
   E: { name: 'Chain Drag', cooldown: 11, range: 14, minRange: 4.5, windup: .9, lengthM: 14.5, widthM: 1.7, flight: .34, damage: 46, pullSeconds: .55, pullTo: 2.7, tugSeconds: 2, look: { warn: 'tollTelegraph', caught: 'tollCatch' } },

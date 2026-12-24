@@ -18,7 +18,7 @@ import { FAIR } from '../data/bossFair.js';
 const PLAIN = ['melee', 'melee2'];
 export function createTollkeeper(env) {
   const { looks, props, skin, wounds, sfx, banner, toast, rand } = env, A = K.arena;
-  let boss = null, ai = true, pendingR = false, mirrored = false, blow = 0, bowed = false, bellHurt = 0;
+  let boss = null, ai = true, pendingR = false, mirrored = false, blow = 0, bowed = false, bellHurt = 0, far = 0;   // far = seconds the hero has stayed out of his way (K.far)
   // tide.phase: null, 'rise' (he has rung, it comes), 'high', 'drain'
   const tide = { phase: null, t: 0, hit: false }, rings = [], drops = [], bells = [];
   let hook = null;   // the chain in the air: { x, z, ang, len, t, col, caught, from }
@@ -27,6 +27,7 @@ export function createTollkeeper(env) {
   const dist = (a, b, c, d) => Math.hypot(a - c, b - d), scale = () => boss?.def?.specialScale ?? 1, dmg = v => Math.round(v * scale()), ph = () => (boss ? boss.phase - 1 : 0), r2 = v => Math.round(v * 100) / 100;
   const actorOf = e => ({ get position() { return e.g.position; }, get done() { return e.dead; } }), play = (id, x, z, o) => looks.play(id, x, z, o);
   const S = createStrings(K, rand), swings = createSwings(K, { looks, sfx, shake: env.shake, hurt: env.hurt, me: P, jumping: () => !!env.st.jump, canStand: env.canStand });
+  const away = () => far >= K.far.after;
   const high = () => tide.phase === 'high', dry = (x, z) => props.isDry(x, z);
   const hand = new THREE.Vector3(), tip = new THREE.Vector3();
   const fist = () => { const b = boss?.mdl?.body.getObjectByName('handL'); if (b) b.getWorldPosition(hand); else hand.set(boss.g.position.x, 3, boss.g.position.z); return hand; };
@@ -48,14 +49,15 @@ export function createTollkeeper(env) {
     // the third blow: down on one spot
     drop(x, z, r, t, lvl, damage) { const m = K.melee.third; looks.warnCircle(m.look.warn, x, z, r, t, lvl); drops.push({ x, z, r, t, damage, land: m.look.land }); },
     expose(seconds) { boss.exposed = Math.max(boss.exposed, seconds); looks.shine(K.freeHits.look, actorOf(boss), seconds); },
-    slam(x, z, lvl) {
-      const q = K.Q; looks.warnCircle(q.look.warn, x, z, q.radiusM, q.windup, lvl); sfx('clubLift'); drops.push({ x, z, r: q.radiusM, t: q.windup, damage: q.damage, land: q.look.land, splash: q.look.splash, ring: true, lvl });
-      skin.flare(.5, q.windup);
+    // reach = how far the ring of water runs. The sky darkens and the light runs into the club while it is up: get away from there
+    slam(x, z, lvl, reach) {
+      const q = K.Q, p = boss.g.position; looks.warnCircle(q.look.warn, x, z, q.radiusM, q.windup, lvl); sfx('clubLift'); drops.push({ x, z, r: q.radiusM, t: q.windup, damage: q.damage, land: q.look.land, splash: q.look.splash, ring: true, reach, lvl });
+      skin.flare(.8, q.windup); if (!tide.phase) looks.mood.play(q.look.mood, [.004, .03, .06], q.dread, .7, q.windup - .7, .35); const k = 1.6 / (Math.hypot(x - p.x, z - p.z) || 1); play(q.look.gather, p.x + (p.x - x) * k * .3, p.z + (p.z - z) * k * .3, { overrides: { duration: q.windup } });
     },
     // the crack always blazes before the bell rings: dim to full in the time of the wind-up
     toll() { const p = boss.g.position; play(K.W.look.blaze, p.x, p.z, { overrides: { duration: K.W.windup + .08 } }); sfx('bellDraw'); skin.charge(K.W.windup); looks.mood.play(K.W.look.mood, [.004, .05, .07], .42, .5, K.W.windup + K.W.rise - .6, .8); },
     rung(lvl) {
-      const e = boss, w = K.W; sfx('tollBell'); env.shake(.45); play(w.look.ring, e.g.position.x, e.g.position.z, { level: lvl }); props.ringAt(e.g.position.x, e.g.position.z); skin.ring();
+      const e = boss, w = K.W; sfx('tollBell'); env.shake(.75); play(w.look.ring, e.g.position.x, e.g.position.z, { level: lvl }); props.ringAt(e.g.position.x, e.g.position.z); skin.ring();
       tide.phase = 'rise'; tide.t = 0; tide.hit = false; tide.lvl = lvl; props.tide(1, w.rise); sfx('tideRise');
       for (const s of props.stones) play(w.look.safe, s.x, s.z, { ground: true, overrides: { radius: s.r, lift: s.h, duration: w.rise + .4 } });
       env.hint?.('tollTide', 'The tide is coming. Get up on a stone');
@@ -94,7 +96,7 @@ export function createTollkeeper(env) {
 
   function start(e) {
     boss = e; props.build(); e.phase = 1; e.act = null; e.gcd = 1.2; e.rest = 0; e.melee = 0; e.exposed = 0; e.lift = 0; e.face = null; e.exposedMul = K.freeHits.damageTaken; e.warns = true;
-    S.clear(); e.cds = { ...K.firstUse, R: 99 }; pendingR = false; mirrored = false; blow = 0; bowed = !env.coin?.(); env.st.slowMul = 1; props.columnsUp(); skin.wound(1); enter(e);
+    S.clear(); e.cds = { ...K.firstUse, R: 99 }; pendingR = false; mirrored = false; blow = 0; far = 0; bowed = !env.coin?.(); env.st.slowMul = 1; props.columnsUp(); skin.wound(1); enter(e);
   }
 
   // ---------- phases ----------
@@ -120,9 +122,9 @@ export function createTollkeeper(env) {
       e.act = { kind, t: 0, tx, tz, r: m.radiusM, windup: m.windup, end: m.windup + .55 }; e.face = side; e.melee = K.melee.cooldown;
     } else if (kind === 'Q') {
       // he steps in while the club goes up, so the head of it comes down where you stood
-      const q = K.Q, go = Math.max(0, d - q.reachM), step = Math.min(go, q.range - q.reachM), sx = x + (p.x - x) / d * step, sz = z + (p.z - z) / d * step, ok = env.canStand(sx, sz), bx = ok ? sx : x, bz = ok ? sz : z, k = Math.min(q.reachM, Math.max(q.nearM, dist(bx, bz, p.x, p.z)));
-      const side = ang + beside(q.aside, k), tx = r2(bx + Math.sin(side) * k), tz = r2(bz + Math.cos(side) * k); share('cue', 'Q', q.windup); share('slam', tx, tz, lvl);
-      e.act = { kind, t: 0, x: bx, z: bz, tx, tz, r: q.radiusM, windup: q.windup, end: q.windup + q.stuckSeconds }; e.face = side; e.cds.Q = cd(q.cooldown);
+      const q = K.Q, go = Math.max(0, d - q.reachM), step = Math.min(go, (away() ? K.far.slamRange : q.range) - q.reachM), sx = x + (p.x - x) / d * step, sz = z + (p.z - z) / d * step, ok = env.canStand(sx, sz), bx = ok ? sx : x, bz = ok ? sz : z, k = Math.min(q.reachM, Math.max(q.nearM, dist(bx, bz, p.x, p.z)));
+      const side = ang + beside(q.aside, k), tx = r2(bx + Math.sin(side) * k), tz = r2(bz + Math.cos(side) * k); share('cue', 'Q', q.windup); share('slam', tx, tz, lvl, away() ? K.far.ringRadius : q.ring.maxRadius);
+      e.act = { kind, t: 0, x: bx, z: bz, pace: Math.max(6.5, dist(x, z, bx, bz) / (q.windup * .7)), tx, tz, r: q.radiusM, windup: q.windup, end: q.windup + q.stuckSeconds }; e.face = side; e.cds.Q = cd(q.cooldown);
     } else if (kind === 'W') {
       share('cue', 'W', K.W.windup); share('toll'); e.act = { kind, t: 0, windup: K.W.windup, end: K.W.windup + 1.3 }; e.cds.W = cd(K.W.cooldown);
     } else if (kind === 'E') {
@@ -152,7 +154,7 @@ export function createTollkeeper(env) {
     const a = e.act; a.t += dt;
     if (a.kind === 'melee' || a.kind === 'melee3' || a.kind === 'Q') {
       if (a.kind === 'melee' && a.t < a.windup) swings.walk(a, p, dt);
-      if (a.kind === 'Q' && a.t < a.windup * .8) { const dx = a.x - p.x, dz = a.z - p.z, d = Math.hypot(dx, dz); if (d > .05) { const k = Math.min(1, 6.5 * dt / d); p.x += dx * k; p.z += dz * k; } }
+      if (a.kind === 'Q' && a.t < a.windup * .8) { const dx = a.x - p.x, dz = a.z - p.z, d = Math.hypot(dx, dz); if (d > .05) { const k = Math.min(1, a.pace * dt / d); p.x += dx * k; p.z += dz * k; } }
       if (a.t >= a.windup && !a.landed) { a.landed = true; if (high()) { const c = struck(a); if (c) { clang(c); return false; } } if (a.kind === 'Q') share('expose', K.Q.stuckSeconds); }
       if (a.t >= a.end) finish(e); return false;
     }
@@ -176,13 +178,14 @@ export function createTollkeeper(env) {
     if (pendingR) return null;
     if (c.W <= 0 && !tide.phase) return 'W';
     if (c.E <= 0 && d < K.E.range && d > K.E.minRange) return 'E';
-    if (c.Q <= 0 && d < K.Q.range) return 'Q';
+    if (c.Q <= 0 && d < (away() ? K.far.slamRange : K.Q.range)) return 'Q';
     return null;
   }
   function think(e, d, dx, dz, p, dt) {
     if (e !== boss) start(e);
     if (e.entering) return false;
-    for (const k in e.cds) e.cds[k] -= dt;
+    far = d > K.far.metres ? Math.min(K.far.after + .5, far + dt) : Math.max(0, far - dt * K.far.fade);
+    for (const k in e.cds) e.cds[k] -= dt * (away() ? k === 'E' ? K.far.chain : k === 'Q' ? K.far.slam : 1 : 1);
     e.gcd -= dt; e.melee = Math.max(0, e.melee - dt); e.exposed = Math.max(0, e.exposed - dt); checkPhase();
     if (e.phase >= 3 && e.cds.R <= 0 && !pendingR && !e.act) pendingR = true;
     if (e.act) return runAct(e, p, dt);
@@ -195,7 +198,7 @@ export function createTollkeeper(env) {
     }
     if (prey().jump || S.busy) return false;
     if (d < K.melee.reach && e.melee <= 0 && e.gcd <= 0) { S.lead('melee', ph()); begin('melee'); return false; }
-    if (d > K.melee.reach * .85) { const s = e.spd * K.speed[ph()] * (tide.phase === 'high' ? K.W.hurry : 1); p.x += dx / d * s * dt; p.z += dz / d * s * dt; return true; }
+    if (d > K.melee.reach * .85) { const s = e.spd * K.speed[ph()] * (tide.phase === 'high' ? K.W.hurry : 1) * (away() ? K.far.stride : 1); p.x += dx / d * s * dt; p.z += dz / d * s * dt; return true; }
     return false;
   }
 
@@ -205,12 +208,12 @@ export function createTollkeeper(env) {
     if (!boss) return;
     swings.update(dt, () => dmg(K.melee.damage)); bellHurt = Math.max(0, bellHurt - dt);
     for (let i = drops.length - 1; i >= 0; i--) {   // the club comes down on a spot
-      const s = drops[i]; if ((s.t -= dt) > 0) continue; drops.splice(i, 1); play(s.land, s.x, s.z, { level: boss.phase, overrides: { radius: s.r } }); if (!s.ring) { const h = K.melee.third.look; play(h.splash, s.x, s.z, { overrides: { radius: 1.55, height: 2.5 } }); play(h.ripple, s.x, s.z, { overrides: { from: .8, radius: 4.2, height: .55, duration: .5 } }); props.ringAt(s.x, s.z); } sfx(s.ring ? 'clubSlam' : 'slam'); env.shake(s.ring ? .5 : .28);
+      const s = drops[i]; if ((s.t -= dt) > 0) continue; drops.splice(i, 1); play(s.land, s.x, s.z, { level: boss.phase, overrides: { radius: s.r } }); if (!s.ring) { const h = K.melee.third.look; play(h.splash, s.x, s.z, { overrides: { radius: 1.55, height: 2.5 } }); play(h.ripple, s.x, s.z, { overrides: { from: .8, radius: 4.2, height: .55, duration: .5 } }); props.ringAt(s.x, s.z); } sfx(s.ring ? 'clubSlam' : 'slam'); env.shake(s.ring ? .8 : .28);
       if (dist(pp.x, pp.z, s.x, s.z) < s.r && !st.jump) { env.hurt(dmg(s.damage)); env.knock(s.x, s.z, 1.6); }
-      if (s.ring) { const q = K.Q.ring; play(s.splash, s.x, s.z, { overrides: { radius: 1.9, height: 3 } }); play(K.Q.look.ring, s.x, s.z, { level: s.lvl, overrides: { from: q.from, radius: q.maxRadius, duration: (q.maxRadius - q.from) / q.speed } }); props.ringAt(s.x, s.z); sfx('wave'); rings.push({ x: s.x, z: s.z, r: q.from, hit: false }); }
+      if (s.ring) { const q = K.Q.ring; play(s.splash, s.x, s.z, { overrides: { radius: 1.9, height: 3 } }); play(K.Q.look.ring, s.x, s.z, { level: s.lvl, overrides: { from: q.from, radius: s.reach, duration: (s.reach - q.from) / q.speed } }); props.ringAt(s.x, s.z); sfx('wave'); rings.push({ x: s.x, z: s.z, r: q.from, max: s.reach, hit: false }); }
     }
     for (let i = rings.length - 1; i >= 0; i--) {   // the ring of water
-      const s = rings[i], q = K.Q.ring; s.r += q.speed * dt; if (s.r > q.maxRadius) { rings.splice(i, 1); continue; }
+      const s = rings[i], q = K.Q.ring; s.r += q.speed * dt; if (s.r > s.max) { rings.splice(i, 1); continue; }
       if (!s.hit && Math.abs(dist(pp.x, pp.z, s.x, s.z) - s.r) < q.width / 2 + .25) { if (dry(pp.x, pp.z) || st.jump || st.dodge) { s.hit = true; } else { s.hit = true; env.hurt(dmg(q.damage)); } }
     }
     if (tide.phase) { tide.t += dt; const w = K.W;

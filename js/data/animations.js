@@ -288,6 +288,7 @@ ANIMATIONS.push(
   captain('tollSafe', 'Toll stone, safe', 'dryStone', { color: [1.05, .62, .12], edge: [1.5, 1.22, .55], shadow: [.10, .06, .01], duration: 3.2, radius: 2.35, lift: .72, height: 1.7 }),
   captain('tollRing', 'The bell rings', 'bellRing', { ...tollSea, duration: 1.7, radius: 15, halo: 5, height: 4.7, count: 5 }),
   captain('tollBlaze', 'Light gathers in the crack', 'blaze', { ...tollSea, color: [.02, .62, .56], edge: [.55, 1.25, 1.1], duration: 1.34, radius: 3.1, height: 4.5, count: 15 }),
+  captain('tollGather', 'Light gathers in the raised club', 'blaze', { ...tollSea, color: [.02, .62, .56], edge: [.55, 1.25, 1.1], duration: 1.5, radius: 2.5, height: 6.1, count: 11 }),
   captain('tollNote', 'One stroke of the bell', 'bellRing', { ...tollSea, duration: .6, radius: 3.4, halo: 3.4, height: 4.7, count: 2 }),
   captain('tollThread', 'The order of the bells', 'thread', { ...tollSea, duration: 9.6 }),
   captain('tollMark', 'A circle that will ring', 'bellMark', { ...tollSea, edge: [1.2, .82, .30], hot: [1.5, .30, .08], duration: 3.4, radius: 3, soon: 1.4 }),
