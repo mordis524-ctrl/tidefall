@@ -34,5 +34,16 @@ const table=({tone,noise,boom,crack,vary})=>({
   bellBig(){crack(.25,2600);for(const [r,p,d] of [[.5,.16,3.6],[1,.2,3.2],[1.2,.11,2.6],[1.5,.09,2.2],[2,.10,2],[2.74,.05,1.4],[4.1,.025,.9]])for(const w of [1,1.003])tone({f:262*r*w,dur:d,a:.003,peak:p*.6});},
   pant(){for(const d of [0,.28,.56])noise({dur:.16,a:.05,peak:.08,f:1500,f2:900,q:1.5,delay:.15+d});},
   meep(){tone({f:900,f2:1300,dur:.14,a:.01,peak:.1});tone({f:1300,f2:1000,dur:.18,a:.01,peak:.08,delay:.14});},
+  croak(){for(let i=0;i<9;i++)noise({dur:.03,peak:.2,f:vary(260+i*14,.05),q:6,delay:i*.034});tone({type:'sawtooth',f:82,f2:118,dur:.34,a:.03,peak:.10});},
+  tongue(){tone({type:'triangle',f:300,f2:1200,dur:.09,a:.004,peak:.2});tone({type:'triangle',f:1200,f2:260,dur:.14,peak:.14,delay:.18});noise({dur:.04,peak:.2,f:1500,q:2,delay:.13});},
+  boing(){tone({type:'triangle',f:150,f2:420,dur:.3,a:.01,peak:.24});tone({f:300,f2:840,dur:.28,a:.01,peak:.06});},
+  thump(){boom(80,40,.4,.7);noise({dur:.2,peak:.22,type:'lowpass',f:700,f2:150});},
+  hum(){tone({type:'triangle',f:131,f2:124,dur:1.1,a:.3,peak:.12});tone({f:262,f2:247,dur:1,a:.3,peak:.04});},
+  right(n=1){[0,4,7].forEach((k,i)=>tone({type:'triangle',f:hz(k+(n-1)*2),dur:.5,peak:.1,delay:i*.07}));},
+  wrong(){tone({type:'triangle',f:294,f2:247,dur:.2,peak:.13});tone({type:'triangle',f:233,f2:185,dur:.3,peak:.13,delay:.18});},
+  yawn(){tone({type:'sawtooth',f:92,f2:176,dur:1.0,a:.5,peak:.08});tone({type:'triangle',f:176,f2:78,dur:1.3,a:.1,peak:.16,delay:.9});noise({long:true,dur:2.1,a:.9,peak:.12,f:380,f2:900,q:1});},
+  pop(){tone({f:260,f2:1000,dur:.08,a:.002,peak:.34});noise({dur:.05,peak:.18,f:1700,q:1});},
+  dive(){noise({long:true,dur:1.2,a:.9,peak:.2,type:'lowpass',f:300,f2:1400});[0,3,7,10,14].forEach((n,i)=>tone({f:hz(n,262),dur:1.2,a:.1,peak:.05,delay:i*.13}));},
+  hall(){[0,7,12,16,19].forEach((n,i)=>{tone({type:'triangle',f:hz(n,131),dur:5,a:1.4,peak:.035,delay:i*.5});});for(let i=0;i<9;i++){const f=vary(420,.4);tone({f,f2:f*1.8,dur:.1,peak:.03,delay:1+i*.8+Math.random()*.3});}[2.1,4.3,6.2].forEach(d=>{tone({f:vary(2600,.05),dur:.5,peak:.03,delay:d});});},
 });
 export const demoSfx=soundTable(table,{tip:.05,purr:.8,reel:.1,scatter:.5,tune:.1});

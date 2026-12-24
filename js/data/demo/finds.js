@@ -36,5 +36,12 @@ export const FINDS=[
   {id:'hat',at:[-88,65],seat:[-3.1,-2.4],name:'The hat that ran',
     line:'A crab, running from a hat. He had it on.',
     says:['I wear it now. It stopped chasing me at once.','Keep your friends close, and your hat closer.','You look fast. Has anything ever sat on you?'],
-    gift:{gold:[40,55],coins:8,potions:1},got:'Everything he had hidden in the hay',clear:[...open(-88,62,1,3),[-92,58],[-88,58],[-84,58]]}
+    gift:{gold:[40,55],coins:8,potions:1},got:'Everything he had hidden in the hay',clear:[...open(-88,62,1,3),[-92,58],[-88,58],[-84,58]]},
+  {id:'frog',at:[-4,-40],name:'The frog that repeats everything',asks:'My turn. You repeat.',
+    line:'It has been holding that yawn since somebody left their weapon in its mouth.',
+    weapon:'rare',weaponAt:[1.2,.6],got:'A rare weapon, only slightly wet',clear:open(-4,-40,1,3)},
+  {id:'well',at:[-84,-33],name:'The well with a view',
+    line:'Somebody far below is laying a table for a great many guests. One card is still empty.',
+    letter:['This was in the bucket. “To bring: twelve spoons, twelve forks, eleven knives (nobody can find the other one). Candles that burn under water. Pie.”','“And a table. A LONG one.”'],
+    gift:{gold:[12,18],coins:4,stones:1},got:'A Tidestone, from the bottom of the bucket',clear:open(-84,-33,1,2)}
 ];

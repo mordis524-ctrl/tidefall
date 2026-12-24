@@ -22,8 +22,10 @@ import {make as wedding} from './wedding.js';
 import {make as rod} from './rod.js';
 import {make as bell} from './bell.js';
 import {make as hat} from './hat.js';
+import {make as frog} from './frog.js';
+import {make as well} from './well.js';
 
-const MAKERS={door,cat,egg,race,wedding,rod,bell,hat};
+const MAKERS={door,cat,egg,race,wedding,rod,bell,hat,frog,well};
 const NEAR=45,card=findCard();
 // The one moment for everything that is found in the demo. site = {name, line, got?, letter?}
 export function showFound(site){card.show(site);}
@@ -32,7 +34,9 @@ export function createFinds(kit){
   const {scene,player,circles,st}=kit,bits=bitPool(scene),talk=voices(),struck=new Set();
   let still=0,lx=0,lz=0,wasSwing=0,wasSpin=0,cds={},tick=0;
   const env={...kit,bits,say:talk.say.bind(talk),hush:()=>talk.hush(),get talking(){return talk.busy;},sound:demoSfx,
-    hit(f){struck.add(f);},still:()=>still,
+    hit(f){struck.add(f);},
+    danger:(r=13)=>kit.enemies.some(e=>!e.dead&&!e.calm&&Math.hypot(e.g.position.x-player.position.x,e.g.position.z-player.position.z)<r),   // somebody near is fighting
+    still:()=>still,
     solid(c){if(!circles.includes(c))circles.push(c);},open(c){const i=circles.indexOf(c);if(i>=0)circles.splice(i,1);},
     // swing at something that is not an enemy
     swing(x,z){player.rotation.y=Math.atan2(x-player.position.x,z-player.position.z);st.swing=.25;kit.sfx('swing');},

@@ -16,6 +16,8 @@ export function make(env,site){
     for(let i=0;i<16;i++){const x=-3+i*.42+r()*.2;if(x>-.9&&x<.9)continue;for(let j=0;j<3;j++)limb(j===1?['#2f7a5b','#d0e97a']:['#1f6f63','#8fc65a'],[x+j*.09,0,-.75-r()*.25-x*.41*.0],[x+j*.12+r()*.1-.05,.55+r()*.6,-.85-r()*.2],.03,.012);}
   },{line:.013});
   const sign=board(['BACK IN','5 MINUTES'],1.35,.74,{edge:'#a65a34',wear:true});sign.position.set(-2.28,1.08,.1);sign.rotation.set(-.45,.12,.07);
+  // and one by the road, so you see there is something to fish for
+  const no=board(['NO FISHING','(signed, the fish)'],1.75,.74,{edge:'#2784a3'}),noStick=mold(({limb})=>limb(['#7a4250','#d39a62'],[.9,0,6.0],[.9,.72,6.05],.055),{line:.012});no.position.set(.9,.86,6.1);no.rotation.set(-.45,-.1,-.04);
   const web=mold(({limb})=>{for(let i=0;i<5;i++){const a=.1+i*.36;limb('#ffffff',[-1.66,1.36,.02],[-1.66-Math.cos(a)*.42,1.36-Math.sin(a)*.42,.13],.006);}});web.position.set(0,.05,-.03);
   const guppy=mold(({put})=>{put('ball',['#ff8a3a','#ffd870'],0,.05,0,.13,.11,.16);for(const k of [-1,1]){put('bead','#fffbe8',k*.07,.1,.1,.05);put('bead','#22143a',k*.075,.11,.135,.026);}put('ball','#e0642a',0,.02,.16,.05,.02,.03);},{line:.01});guppy.position.set(-1.25,.4,.55);
   // the rod: three pieces, so it can bend
@@ -38,7 +40,7 @@ export function make(env,site){
   // the big shape under the water before he comes out
   const dim=sheet(2,2.6,96);{const {g,w,h}=dim;g.filter='blur(3px)';g.fillStyle='#0d3a66';g.beginPath();g.ellipse(w/2,h*.45,w*.27,h*.3,0,0,7);g.fill();g.beginPath();g.moveTo(w/2,h*.66);g.lineTo(w*.24,h*.95);g.lineTo(w*.76,h*.95);g.fill();dim.done();}dim.mesh.material.opacity=.5;
   const rings=[0,1,2].map(()=>{const m=new T.Mesh(new T.RingGeometry(.86,1,40).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:'#d8fff6',transparent:true,depthWrite:false}));m.position.y=.04;return m;});
-  root.add(shadeUnder(1.1,1.1,1.05,.5),shadeUnder(1.1,1.1,2.5,.2),shadeUnder(1,1,-1.25,.55),camp,sign,web,guppy,rod,line.mesh,second.mesh,bob,him,dim.mesh,...rings);
+  root.add(shadeUnder(1.1,1.1,1.05,.5),shadeUnder(1.1,1.1,2.5,.2),shadeUnder(1,1,-1.25,.55),camp,sign,no,noStick,web,guppy,rod,line.mesh,second.mesh,bob,him,dim.mesh,...rings);
   const bank=[OUT[0]*.9,OUT[1]*.9],v=new T.Vector3(),w=new T.Vector3(),wp=p=>{p.getWorldPosition(v);return [v.x-ax,v.y,v.z-az];};
   let step='wait',held=0,pull=0,out=DEEP,at=0,tight=0,jerk=0,said=false,fx=0,fz=0,face=0,hushed=0,click=0,away=true;
   const stool=[2.5,.2];

@@ -38,7 +38,7 @@ export function make(env,site){
     reset(){if(!gone){step='nest';px=pz=trust=hat=0;[cx,cz]=HIDE;}},
     update(t,dt,{found,x,z}){
       heart.visible=false;egg.visible=!gone;if(gone){cap.position.set(cx,cy,cz);cap.rotation.set(.25,0,.2);return false;}
-      const d=Math.hypot(x-px,z-pz),home=Math.hypot(x,z),quiet=env.still(),fight=env.enemies.some(e=>!e.dead&&!e.calm);let won=false,sit=0,peek=0;
+      const d=Math.hypot(x-px,z-pz),home=Math.hypot(x,z),quiet=env.still(),fight=env.danger(9);let won=false,sit=0,peek=0;
       at+=dt;let up=0;
       const flee=()=>{if(step!=='flee'&&step!=='hide'){step='flee';env.sound('eep');jump=.3;}};
       if(step==='nest'){                                             // it sits there like any other egg, until you are close enough to notice the legs

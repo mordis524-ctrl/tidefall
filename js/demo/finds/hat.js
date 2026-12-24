@@ -65,7 +65,7 @@ export function make(env,site){
       if(step==='home'){sayAt-=dt;if(d>8)away=true;if(found&&away&&Math.hypot(x-ox,z-oz)<3&&sayAt<0&&!env.talking){away=false;sayAt=10;env.say(site.says[Math.floor(Math.random()*site.says.length)],()=>[ax+ox,1.7,az+oz],{voice:'nim'});}}
       const track=step==='rest'||step==='run';run=track&&step==='run'?run:ease(run,0,9,dt);
       const hx=track?px:ox,hz=track?pz:oz,moving=step==='run'||(step==='walk'&&at>3);
-      face=track?a+dir*1.571:turn(face,step==='walk'&&at>3?Math.atan2(site.seat[0]-ox,site.seat[1]-oz):Math.atan2(x-ox,z-oz),5,dt);
+      face=track?a+dir*1.571:turn(face,step==='walk'&&at>3?Math.atan2(site.seat[0]-ox,site.seat[1]-oz):Math.max(-.75,Math.min(.75,Math.atan2(x-ox,z-oz))),5,dt)   /* he turns to you, but never his back to the camera */;
       him.position.set(hx,moving?Math.abs(Math.sin(t*24))*.08:0,hz);him.rotation.set(0,face,track?-dir*0.16*run*0:0);him.rotation.z=moving?.09*Math.sin(t*24):0;
       feet[0].rotation.x=moving?.5*Math.sin(t*24):0;feet[1].rotation.x=moving?-.5*Math.sin(t*24):0;
       // the hat sits so low that only feet and feather show. When you catch him it tips back

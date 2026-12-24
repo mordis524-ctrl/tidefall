@@ -29,3 +29,5 @@
 @keyframes fdPop{from{transform:scale(.3)}}
 body:has(.screen.on) :is(.fdCard,.fdSay){visibility:hidden}
 @media (prefers-reduced-motion:reduce){.fdCard *,.fdSay *{animation:none!important}}
+.fdIris{position:fixed;inset:0;z-index:4;pointer-events:none;background:radial-gradient(circle at 50% 50%,#1b3f86 0,#0a1440 38%,#040720 78%)}
+.fdIris[hidden]{display:none}
