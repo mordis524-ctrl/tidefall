@@ -108,7 +108,7 @@ function magpie(){
 export const STORY_BODIES={magpie};
 
 export function createStoryProps(env,zone){
-  const {scene,groundY,circles}=env,all=new THREE.Group(),list=[];all.name='demo stories';scene.add(all);let hero=null,quests=null,due=0,dark=0,glow=null;
+  const {scene,groundY,circles}=env,all=new THREE.Group(),list=[];all.name='demo stories';scene.add(all);let hero=null,quests=null,folk=null,inside=false,due=0,dark=0,glow=null;
   // night, in a talk only: a blue veil over the world, under the words
   const veil=document.createElement('div');veil.id='demoNight';veil.setAttribute('aria-hidden','true');document.body.append(veil);
   const NIGHT={'quiet.lamp':.5,'quiet.wait':.5,'quiet.said':.42,'quiet.both':.42,'quiet.night':.62};
@@ -149,7 +149,9 @@ export function createStoryProps(env,zone){
   }
   const look=()=>{for(const e of list){const on=!e.when||!!hero&&know(hero,e.when,{zone});e.g.visible=on;if(e.c)e.c.z=on?e.home:9999;}};
   look();
-  return {list,meet(h,q){hero=h;quests=q;look();},update(dt){
-    const want=quests?.talking&&NIGHT[quests.talk.state?.scene]||0;if(glow)glow.visible=!want;if(want||dark){dark+=(want-dark)*Math.min(1,dt*2.2);if(!want&&dark<.01)dark=0;veil.style.opacity=dark.toFixed(3);veil.style.display=dark?'block':'none';}
+  return {list,meet(h,q,f){hero=h;quests=q;folk=f;look();},update(dt){
+    const want=quests?.talking&&NIGHT[quests.talk.state?.scene]||0;if(glow)glow.visible=!want;
+    // he is at his window by the time the talk is about it, however fast the hero was: moved while it gets dark
+    const at=quests?.talking&&/^quiet\.(both|night)$/.test(quests.talk.state?.scene);if(at&&!inside){const b=folk?.get('demo.harlan')?.root;if(b){b.position.x=AT.harlanIn[0];b.position.z=AT.harlanIn[1];b.rotation.y=.35;}}inside=at;if(want||dark){dark+=(want-dark)*Math.min(1,dt*2.2);if(!want&&dark<.01)dark=0;veil.style.opacity=dark.toFixed(3);veil.style.display=dark?'block':'none';}
     if((due-=dt)>0||!hero)return;due=.3;look();}};
 }
