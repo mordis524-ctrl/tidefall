@@ -7,11 +7,11 @@ import { toonOf } from '../core.js';
 import { PLACES } from '../data/opening.js';
 
 const X = new T.Vector3(), q = new T.Quaternion(), pq = new T.Quaternion(), wq = new T.Quaternion();
-export function createCrab({ scene, enemies, makeEnemy, circles, groundY, sfx, burst, ringFx, poof, G, st }) {
+export function createCrab({ scene, enemies, makeEnemy, player, walkable, groundY, sfx, burst, ringFx, poof, G, st }) {
   const C = PLACES.crab, HP = 1000; needModel('barrelCrab');
   const mark = new T.Group(), ringM = new T.MeshBasicMaterial({ color: '#ff5b3c', transparent: true, opacity: .95, depthWrite: false, toneMapped: false }), fillM = new T.MeshBasicMaterial({ color: '#ff5b3c', transparent: true, opacity: .34, depthWrite: false, toneMapped: false });
   const ring = new T.Mesh(new T.RingGeometry(.93, 1, 56).rotateX(-Math.PI / 2), ringM), fill = new T.Mesh(new T.CircleGeometry(1, 48).rotateX(-Math.PI / 2), fillM); mark.add(ring, fill); mark.visible = false; mark.renderOrder = 4; for (const m of [ring, fill]) m.userData.painted = true; scene.add(mark);
-  let e = null, solid = null, now = '', arm = 0, want = 0, armEase = 9, big = 1, last = HP, shown = 1, mood = 0, tilt = 0, bones = null, gone = false;
+  let e = null, solid = false, now = '', arm = 0, want = 0, armEase = 9, big = 1, last = HP, shown = 1, mood = 0, tilt = 0, bones = null, gone = false;
   // the rock on his back: to anybody watching he is one, until it breaks and the gold shows
   let rock = null; const bits = [], inkMat = new T.MeshBasicMaterial({ color: '#1a0f33', side: T.BackSide }), stoneMat = toonOf(new T.MeshStandardMaterial({ vertexColors: true, roughness: 1 }));
   const stone = (r, seed, n0 = 1) => { let geo = new T.IcosahedronGeometry(1, n0 === 1 ? 1 : 5); const a = geo.attributes.position, col = new Float32Array(a.count * 3), c = new T.Color(), n = new T.Vector3(), cut = [];
@@ -31,7 +31,7 @@ export function createCrab({ scene, enemies, makeEnemy, circles, groundY, sfx, b
       makeEnemy('crab', x, z, def); e = enemies.at(-1); e.spawn = 1; e.staged = true; e.pooled = false; e.g.scale.setScalar(C.scale); e.g.position.set(x, y, z); for (const c of e.g.children) if (c.isSprite) c.visible = false;
       const B = {}; e.g.traverse(o => { if (o.isBone) B[o.name] = o; }); bones = B; api.play('idle'); wearRock(); return e; },
     play(name, speed = 1) { const A = e?.crabMdl?.acts; if (!A?.[name] || now === name) return; const n = A[name], o = A[now]; n.reset(); n.enabled = true; n.setEffectiveWeight(1); n.timeScale = speed; n.play(); if (o && o !== n) o.crossFadeTo(n, .22, false); now = name; },
-    bars(on) { for (const c of e.g.children) if (c.isSprite) c.visible = on; if (on && !solid) circles.push(solid = { x: 0, z: 0, r: C.solid }); },
+    bars(on) { for (const c of e.g.children) if (c.isSprite) c.visible = on; solid = on; },
     // the big claw: 0 = rest, 1 = high up, -1 = down in the sand
     claw(v, speed = 9) { want = v; armEase = speed; }, flinch(k = 1) { mood = k; }, tilt(v) { tilt = v; },
     face(p, k = 1) { const w = Math.atan2(p.x - e.g.position.x, p.z - e.g.position.z); let d = w - e.g.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); e.g.rotation.y += d * k; },
@@ -41,13 +41,15 @@ export function createCrab({ scene, enemies, makeEnemy, circles, groundY, sfx, b
     health(v) { shown = v; },
     // where the big claw is, on the ground
     tip(out = new T.Vector3()) { (bones?.clawR || e.g).getWorldPosition(out); return out; },
-    leave() { gone = true; if (solid) { circles.splice(circles.indexOf(solid), 1); solid = null; } e.staged = true; const i = enemies.indexOf(e); if (i >= 0) enemies.splice(i, 1); if (st.target === e) st.target = null; },
+    leave() { gone = true; solid = false; e.staged = true; const i = enemies.indexOf(e); if (i >= 0) enemies.splice(i, 1); if (st.target === e) st.target = null; },
     remove() { if (e) { if (!gone) api.leave(); scene.remove(e.g); } scene.remove(mark); mark.visible = false; e = null; },
     update(dt) {
       for (let i = bits.length; i--;) { const b = bits[i], p = b.m.position; b.t += dt; b.v.y -= 15 * dt; p.addScaledVector(b.v, dt); const y = groundY(p.x, p.z) + .12; if (p.y < y) { p.y = y; b.v.y *= -.3; b.v.x *= .6; b.v.z *= .6; } else { b.m.rotation.x += dt * 6; b.m.rotation.z += dt * 4; } if (b.t > 2.2) b.m.scale.setScalar(Math.max(.001, 1 - (b.t - 2.2) / .5)); if (b.t > 2.7) { b.m.removeFromParent(); b.m.geometry.dispose(); bits.splice(i, 1); } }
       if (!e) return; const M = e.crabMdl; M?.mixer.update(dt); e.stun = 0; e.flip = 0; e.kb.set(0, 0, 0);
       if (e.hp < last) { api.hits++; api.taken += last - e.hp; mood = Math.max(mood, .7); } e.hp = last = HP; if (e.fg) { e.fg.scale.x += (Math.max(.02, shown) * e.bw - e.fg.scale.x) * (1 - Math.exp(-dt * 8)); }
-      arm += (want - arm) * (1 - Math.exp(-dt * armEase)); mood = Math.max(0, mood - dt * 2.6); if (solid) { solid.x = e.g.position.x; solid.z = e.g.position.z; }
+      arm += (want - arm) * (1 - Math.exp(-dt * armEase)); mood = Math.max(0, mood - dt * 2.6); 
+      // he is solid, but not one of the game's obstacles: those would stop arrows and spells from being aimed at him
+      if (solid && !st.dodge) { const p = player.position, dx = p.x - e.g.position.x, dz = p.z - e.g.position.z, d = Math.hypot(dx, dz) || .01, r = C.solid + .3; if (d < r) { const x = e.g.position.x + dx / d * r, z = e.g.position.z + dz / d * r; if (walkable(x, z)) { p.x = x; p.z = z; } } }
       if (e.crab) { e.crab.rotation.x = -.16 * mood * Math.sin(Math.min(1, mood) * Math.PI) - .13 * Math.max(0, arm) + .10 * Math.max(0, -arm) + tilt; e.crab.position.z = -.16 * mood; }
       if (bones) { X.set(1, 0, 0).applyAxisAngle(T.Object3D.DEFAULT_UP, e.g.rotation.y); const up = arm > 0 ? arm : 0, dn = arm < 0 ? -arm : 0; turn(bones.arm1R, -1.15 * up + .50 * dn); turn(bones.arm2R, -.55 * up + .42 * dn); big += ((Math.abs(arm) > .1 ? 1.75 : 1.2) - big) * (1 - Math.exp(-dt * 6)); bones.clawR?.scale.setScalar(big); }
     } };

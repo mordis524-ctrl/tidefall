@@ -116,13 +116,16 @@ export function createOpening(g) {
     const C = PLACES.crab; await crabReady(); crab.make(...C.sea, groundY(...C.sea) - 1.4); crab.face({ x: C.sea[0], z: 0 }); const g0 = crab.g.position, a = V(g0.x, g0.y, g0.z), b = V(C.rise[0], Math.max(groundY(...C.rise), -1.25), C.rise[1]); crab.play('walking', .7); let k = 0; tick = dt => { k = Math.min(1, k + dt / 3.4); crab.g.position.lerpVectors(a, b, ease(k)); };
     sfx('crabHeave'); await wait(1.5); pool.splash.value = .7; call(WORDS.rock[0]); await wait(3.2); pool.splash.value = 1; G.shake = .12; sfx('giantStep'); call(WORDS.rock[1]); await wait(2.6); tick = null;
   }
+  // the pool is solid, except in the fight: the crab stands on it, and it would stop arrows and spells from being aimed at him
+  const edge = { x: PLACES.pool.at[0], z: PLACES.pool.at[1], r: .95 };
+  function poolSolid(on) { const i = circles.indexOf(edge); if (!on) { if (i >= 0) circles.splice(i, 1); return; } if (i < 0) circles.push(edge); const p = player.position, dx = p.x - edge.x, dz = p.z - edge.z, d = Math.hypot(dx, dz) || .01; if (d < 1.5) { p.x = edge.x + dx / d * 1.5; p.z = edge.z + dz / d * 1.5; } }
   const crabReady = () => { const t0 = clock; return until(() => crab.ready() || clock - t0 > 15); };   // his real body first, never the simple stand-in
   async function fight() {
     const C = PLACES.crab, P = PLACES.pool; await crabReady(); if (!crab.on) crab.make(...C.rise); stand(); kid.to = [PLACES.fire[0] - 1.9, PLACES.fire[1] - 1.6]; girl.play('run');
     // he jumps back over the pool, and we see him for the first time
     pool.on(false); player.visible = true; const a = V(...E(P.stand[0], P.stand[1], 0)), b = V(...E(C.hero[0], C.hero[1], 0)), ca = crab.g.position.clone(), cb = V(...E(C.fight[0], C.fight[1], 0)); let t = 0; crab.play('walking', 1.5); sfx('jump'); sfx('crabRoar');
     tick = dt => { t += dt; const k = Math.min(1, t / .75), m = ease(Math.min(1, t / 2.3)); player.position.lerpVectors(a, b, ease(k)); player.position.y += Math.sin(k * Math.PI) * 1.1; player.rotation.y = 0; crab.g.position.lerpVectors(ca, cb, m); crab.g.position.y = Math.max(groundY(crab.g.position.x, crab.g.position.z), ca.y * (1 - m)); crab.face(player.position, .2); if (k >= 1 && !tick.landed) { tick.landed = 1; sfx('land'); poof(b.x, b.z, .8); } };
-    leanGoal = 1; await release(2.3); await until(() => t >= 2.35); tick = null; crab.g.position.copy(cb); crab.play('idle'); sfx('crabThud'); G.shake = .3; poof(cb.x, cb.z, 2); crab.bars(true); S.fight(true); put(C.hero[0], C.hero[1], 0); hold(false); await wait(.35);
+    leanGoal = 1; await release(2.3); await until(() => t >= 2.35); tick = null; crab.g.position.copy(cb); crab.play('idle'); sfx('crabThud'); G.shake = .3; poof(cb.x, cb.z, 2); crab.bars(true); poolSolid(false); S.fight(true); put(C.hero[0], C.hero[1], 0); hold(false); await wait(.35);
     // 1. attack
     call(WORDS.fight.swing[draft.cls]); S.hint(HINTS.crab); let poke = 2.2; tick = dt => { crab.face(player.position, 1 - Math.exp(-dt * 3)); poke -= dt; if (poke < 0) { poke = 2.8; crab.play('attack'); setTimeout(() => crab.on && crab.play('idle'), 700); } crab.health(1 - Math.min(.35, crab.hits * .08)); };
     await until(() => crab.hits >= 4); S.hint(''); crab.flinch(1.4); sfx('crabRoar'); G.shake = .2; tick = null; await wait(.7);
@@ -147,7 +150,7 @@ export function createOpening(g) {
     crab.claw(0, 6); await wait(.8); return false;
   }
   async function goodbye() {
-    crab?.on && crab.remove(); hold(true); stand(); const p = player.position, sx = p.x + 1.5, sz = p.z - .5; kid.to = [sx, sz]; girl.play('run'); await until(() => !kid.to); faceTo(p.x, p.z); player.rotation.y = Math.atan2(kid.x - p.x, kid.z - p.z);
+    crab?.on && crab.remove(); hold(true); poolSolid(true); stand(); const p = player.position, sx = p.x + 1.5, sz = p.z - .5; kid.to = [sx, sz]; girl.play('run'); await until(() => !kid.to); faceTo(p.x, p.z); player.rotation.y = Math.atan2(kid.x - p.x, kid.z - p.z);
     const mid = [(p.x + kid.x) / 2, groundY(p.x, p.z) + 1.15, (p.z + kid.z) / 2]; cam.pos.copy(camera.position); cam.look.set(p.x, 1, p.z); cam.fov = camera.fov; cam.roll = 0; await shot([mid[0] - .3, mid[1] + 1.5, mid[2] + 5.2], mid, { seconds: 1.5, fov: 42 });
     await speakAll(WORDS.won, null, 'right');
     fly = { b: makeButterfly({ size: .72, glow: .35 }), pos: V(p.x - 5, 3.4, p.z + 9), goal: null, mode: 'come', a: 0, i: 0 }; scene.add(fly.b.root); fly.b.root.position.copy(fly.pos); sfx('sparkles'); await until(() => fly.mode === 'round'); await wait(2.4); fly.mode = 'trail'; kid.face = Math.atan2(PLACES.trail[0][0] - kid.x, PLACES.trail[0][1] - kid.z); await wait(1.3); faceTo(p.x, p.z);
@@ -196,7 +199,7 @@ export function createOpening(g) {
   }
   const api = { wants: wantsOpening,
     begin() {
-      S = createScreen(); for (const c of CLASS_ORDER) needModel(lineOf(c).start.model); pool = createPool({ scene, renderer, groundY, player }); circles.push({ x: PLACES.pool.at[0], z: PLACES.pool.at[1], r: .95 }); crab = createCrab({ scene, enemies, makeEnemy, circles, groundY, sfx, burst, ringFx, poof, G, st });
+      S = createScreen(); for (const c of CLASS_ORDER) needModel(lineOf(c).start.model); pool = createPool({ scene, renderer, groundY, player }); poolSolid(true); crab = createCrab({ scene, enemies, makeEnemy, player, walkable: g.walkable, groundY, sfx, burst, ringFx, poof, G, st });
       wear(); restartRun(); hold(true); put(...PLACES.wake); player.visible = false; if (START[Q.get('at')] > 3) player.visible = true; const [x, z] = PLACES.wake; shot(E(x, z, .34), [kid.x, .6, kid.z], { fov: 46 }); },
     home, update, camera: camera_, get on() { return !!S && !over; },
     clickAt(ray, e) { if (S && !over) return cam.own; if (!over) return false; const s = px(headAt()); if (!s || Math.hypot(player.position.x - kid.x, player.position.z - kid.z) > 5.5 || Math.hypot(s[0] - e.clientX, s[1] - e.clientY) > innerHeight * .07 || talk.on) return false; chat(); return true; },
