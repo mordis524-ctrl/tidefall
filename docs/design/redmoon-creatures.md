@@ -12,14 +12,15 @@ The owner, Dec 23, 11:40 am: "How are the creatures looking? Do we need to make 
 
 | Creature | Lives on | Takes the place of | Outline | Glow |
 |---|---|---|---|---|
-| **Sour Grapes** | Terraces | Sailor (swarm) | A fat bunch on four curly tendrils | wine violet |
+| **Grudge** | Terraces | Sailor (swarm) | A fat bunch on four curly tendrils | wine violet |
 | **The Straw Boss** | Terraces, vineyard edges | Archer | A cross on one leg, with a hat much too large | candle gold |
 | **Downspout** | Gorge, aqueduct, beach | Crab (tank) | A squat stone waterspout, mouth first | bay green |
 | **The Stray Gate** | Moor, east rim | Skeleton | A garden gate walking on its two posts | moon red, on the latch only |
 | **Stack** | Moor, villa yard, cairns | Frost Titan (big one) | Seven round stones, one on top of the other | moon red, in the joints |
 | **The Good Coat** | Moor at night, near farms | the second Archer on the moor | Washing on a line, with a wind of its own | lamp blue |
 
-## 1. Sour Grapes (swarm, 3 to 5)
+## 1. Grudge (swarm, 3 to 5)
+(Called Sour Grapes at first. A known game has villains with nearly that name, so it changed on Dec 23. In the code it is still `sourGrapes`.)
 Harvest was called off a hundred years ago, and they've never gotten over it. A bunch as tall as your knee, on curly tendrils, with a leaf for a collar. The faces are only two darker grapes that frown.
 - **Does:** hurries at you and bumps. Every few seconds one of them jumps (tell: it squashes flat, 0.5 s).
 - **Trick:** when it's beaten, it bursts, and five grapes roll off in a star. Enemies who stand in the juice are slow for 3 s, and so are you. Beat them on top of the big one.
@@ -67,3 +68,11 @@ The budget of a camp stays what it is: each one has the health, damage, experien
 
 ## Checked for lookalikes (Dec 23)
 Searched on the web: a scarecrow who throws something, a walking gate, a pile of stones that loses stones, a waterspout, a bunch of grapes. Stone waterspouts that come alive are in many games and in old stories; ours is a tank with a bucketful of water, not a winged demon that wakes up, so keep it round, wingless and thirsty. Nothing came up for the walking gate or the coat. The builder searches each finished look once more.
+
+## Built (Dec 23)
+All six are in the game and stand in all the camps (js/data/land/redmoon.js `camps`).
+- **Files:** numbers and moves `js/data/land/redmoonFoes.js`, shared part `js/land/foes/foes.js`, one brain each `brains.js`, bodies `bodies.js` (sculpted by `tools/atelier/redmoon/wild_bodies.py`), birds, stones and juice `leftovers.js`.
+- **See them:** `redmoon-creatures-test.html?look` (all six, `&state=wind:.8`, `&ink` for black outlines), `?kind=stack&n=1`, `?elite`, `?rare`, `?camp=moor5`.
+- **Measure them:** `tools/land/foes.mjs` (bots on a fast clock). Heroes of level 20 to 40 hit so hard that a camp with the old numbers fell in 1 second. So health is 2.6 to 8 times that of the enemy each one replaces (`tough`), damage 1 to 1.6 times (`bite`), and elites get less on top (`eliteHp`). Experience and gold are unchanged.
+- **Changed from the plan:** the scarecrow's hat is pushed back and two of his birds sit on his arms, or from above he was only a hat. The gorge camps have no coats, the villa yard has gates and a coat. A dry waterspout with no water within 16 m sits down and fills up slowly by itself.
+- **Lookalikes checked:** a grape plant in Plants vs. Zombies bursts into eight grapes that bounce and hurt. Ours is an enemy, its grapes hurt nobody, and the trick is the sticky juice. Nothing close for the other five.

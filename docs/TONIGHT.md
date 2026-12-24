@@ -29,7 +29,38 @@ Planned by the owner and Claude, Dec 22 2026 (night). Runs through the night and
 - **Models from the owner:** the untouched original goes on the branch `originals` first (its README says how), then a lighter copy is made. Clones for this need `git fetch origin originals`.
 - **Money:** only the owner's ElevenLabs plan, only for sounds in job 6 and job 5, and only after checking that the plan is no longer the free one. No other paid service.
 
+## Tonight, Dec 23 to 24 (the newest plan, the owner's go: Dec 23, 8:46 pm)
+Goal: all done by the end of Thursday, Dec 24. This list wins over everything older on this page. Up to 4 helpers, never two on the same files. Push at least every 30 minutes. One wake-up note always waiting.
+
+| # | Job | Branch | State |
+|---|---|---|---|
+| 1 | Screen fixes: smaller UI and a size choice, full screen, a real loading screen | n1-screen | started |
+| 1b | Boss entrances slower, each at its own speed; the name comes sooner and stays about 3 s | n1-entrances | **done, on main** (test links): Captain 8.2 s, Tollkeeper 7.6, Frost Troll 8.9, Forge Tyrant 8.6, names 3 s. The speed track is `pace` in js/data/bossEntrances.js. Vesperlock unchanged. The Hush, The Unfinished and the Crab get theirs when they are merged |
+| 2 | Finding your hero in a big crowd; see-through only for things like trees, never bosses | n2-hero | started |
+| 3 | Redmoon to main | claude/new-land | **done by the other chat**, 9 pm. COOP.build 11 |
+| 4 | The Hush: bots, sound check, blind score | job11-hush | started |
+| 5 | The Unfinished: bots, co-op, pictures, handover, blind score | job12-unfinished | started |
+| 6 | The Tollkeeper: bell in phases 2 and 3, Eleven Bells, too easy for the Ranger, Eleven Bells comes up away from the fight (owner) | n6-toll | waiting |
+| 7 | Lighthouse Crab: bots, co-op, handover, blind score | job19-crab | waiting |
+| 8 | Redmoon's short stories, after the other chat's merge | land/play2 | **on hold:** the other chat says the whole script is being rewritten. Asked the owner, 10:06 pm. Don't touch js/data/quests/redmoon until he answers |
+
+**Side chats (10:25 pm):** the owner may open extra chats, one job each, briefs in docs/side/. Branches: A n6-toll, B job19-crab, C n9-bars, D n10-speed, E n11-unlock, F n12-giants, G n13-viewer. **Lead: before you start one of these jobs, look whether its branch has fresh pushes. If it has, it is taken.** They push only their own branch, the lead reviews and merges.
+
+**Decided by the owner tonight:**
+- "Slower" bosses means the ENTRANCE: he wants the "what the heck is that?" moment. Slow the scenes we have, build no longer ones now. The Captain's was far too quick, The Tollkeeper's is close. Each boss may differ. The name must come sooner and stay long enough to read.
+- The fight itself keeps its speed. Each boss's few huge attacks get a big, heavy wind-up and a clear warning. Less standing still and trading hits.
+- A document lists every boss entrance with a link. Keep it true whenever one is added: https://claude.ai/artifact/PbK3nC2HCmXenM8sWKo7fV
+- New bosses, their entrances and the gray dungeons stay on test links until he says they go live.
+- Not now: multiplayer in Redmoon, Glimmergut's cave, pet battles, dungeon art, ideas from research 16 to 18.
+- **After the list, only once he says so in this chat:** the Warrior's body should turn while he spins (the other chat passed that on, 9:02 pm). Until then nothing about the spin changes.
+- **New, 9:06 pm:** music has to start right away on the title and on direct links (it waited for a click and only then loaded the file), and no blue or empty screen at the first load. Both belong to job 1: one beautiful loading screen that covers everything and ends in "Click to begin" when the browser still blocks sound.
+- **Noticed by the owner, 10:12 and 10:18 pm:** the Forge Tyrant's health bar looks standard, not like the cool new ones (he first wrote Vesperlock by mistake: **Vesperlock's bar is fine, leave it as it is**). The Tyrant gets a skin of his own after the running jobs (js/data/bossBars.js, `BAR_OF`; not the same idea as The Unfinished, whose bar is hot metal cooling to black iron). The Frost Troll misses his too (owner, 10:19 pm). The Captain has the same plain bar; he is going to look at it. Plan: all three get one, unless he says no.
+- **Later, he said not now:** a viewer for boss entrances with play, stop and a slider to go back and forth, so he can stop at a moment, take a picture and say what looks off. How: every scene runs on one clock (`cur.t` in js/boss/entrance.js). Forward is easy; going back = start the act again without sound and run it quickly to that moment. Show the moment as a number, so he can name it.
+- Don't touch the Warrior's new spin. Normal enemies keep the quick poof. Anything he didn't mention stays as it was.
+
 ## Start of a new chat (Dec 23, 10:50 am)
+**(Old: the pause of Dec 23, 6:14 pm is over, see the plan above.) First go over docs/BUILT_SO_FAR.md with him and collect what he tested. Build nothing until he says go. Then up to four helpers at once: he wants the usage limit used up every 5 hours (Dec 23, 6:35 pm). Commit every 30 minutes and always keep one wake-up note waiting for after the reset. Everything below about restarting jobs 7, 9, 10 and 14 is old: they are done.**
+
 
 1. Read this page, docs/ONE_WORLD.md (answer the board) and the handover notes on the branches. Run `bash tools/lead/setup.sh` once: it puts the test tools in /home/claude/work. Install Blender's Python module if it is missing: `pip install --break-system-packages bpy`. Boss models for the helpers: `git fetch origin claude/final-bosses`, copy assets/models/incoming/bosses/ to /home/claude/work/raw.
 2. No helper is running. All four stopped when usage ran out at about 9 am; everything they had is pushed. **Restart with one helper each,** from the branch and its note:
@@ -56,18 +87,18 @@ Lead: keep this up to date. States: waiting, building, test link, live, stuck.
 | 6 | Boss rules, the door, entrances | 1 | 5 | live in part | door 7.5, names 8 to 8.5, scenes 6 to 8 | two tries used. Live: every hit has a warning, strings of attacks, nothing starts off screen (`fairFights`), 20 recorded sounds. The door, names, entrances and deaths stay on the test link: ?new=bossDoor. Weakest: the Frost Troll breaking out of the ice |
 | 7 | Zone titles | 1 | 3 | live, all five | Vale 8.7, Green 8.6, Keep 8.3, Ice 8.2, Ember 7.8 | two tries used. Ember on by the owner's word about small things. Co-op checked |
 | 8 | Bellwake: trees, living camps, rare events | 2 | 1 | live in part | camps: no new looks | Living camps are live, with rare quarrels and trapped travelers (?camp=quarrel, ?camp=traveler). The petal window (7) is on by the owner's word; bare branches in the gap get polished later. The shout is words only, high on the screen, no slowdown (owner, Dec 23). On test links after two tries: Everyone Stops 8, Lantern Walk 7.5, Honest Thief 7, Rain Going Up 6.5. ?play&zone=bellwake&new=strangeThings&strange=lanternWalk (or rainUp, honestThief, everyoneStops) |
-| 9 | Dungeons as real maps | 2 | 6 | all three on test links | gray, no score | ?play&zone=drownedKeep&map=new, emberDepths, iceCaverns: alone and with two players, old runs unchanged. Ember and Ice are short: 10 to 15 minutes the first time (guess), the plan wants 25 to 30. Waits for the owner's play test. Now: The Tollkeeper goes behind the Keep's door |
+| 9 | Dungeons as real maps | 2 | 6 | done in gray, test links | helper: Keep 8.5, Ice 8.3, Ember 8 | ?play&zone=drownedKeep&map=new (with The Tollkeeper behind the great door, &room=11), emberDepths, iceCaverns: alone and with two players, old runs unchanged, COOP.build 10. Ember and Ice are short: 10 to 15 minutes the first time (guess), the plan wants 25 to 30. Waits for the owner's play test, then job 18 |
 | 10 | The Tollkeeper | 2 | 6, 2 | test link | 8.2, then 8.0 | Tide 8.6, name 8.6, entrance 8.3, body 8.2; phase 3 7.2, phase 2 7.4, Eleven Bells 7.7. Two tries used. He is a main thing: one more pass on his bell in phases 2 and 3 and on Eleven Bells before he goes live with the new Keep. Ranger finds him too easy. COOP.build 9 |
-| 11 | The Hush | 2 | 10 | building | | body and glaive are here |
-| 12 | The Unfinished | 2 | 10 | building | | body and greatsword are here |
-| 13 | Glimmergut and his cave | 2 | 9 (map code) | waiting | | |
+| 11 | The Hush | 2 | 10 | stopped, nearly done | not scored | branch job11-hush, unreviewed. Missing: last bot run, sound check, blind score |
+| 12 | The Unfinished | 2 | 10 | stopped, runs | not scored | branch job12-unfinished, unreviewed. Missing: bots, co-op, handover, pictures |
+| 13 | Glimmergut and his cave | 2 | 9 (map code) | stopped, just begun | | branch job13-cave, unreviewed: painted ground and room list only |
 | 14 | Vesperlock | 2 | 6 | test link, ready | 8.2 twice (name 9, bar 8.8, entrance 8.7; trick 7.5, slam 7.6, death 7.8) | two tries used, the hero is never hidden. Goes live together with the boss doors (`bossDoor`): today his would be the only boss door in the game and give him away. Then `vesperlock: true` |
 | 15 | Tidemarks, oranges, loot tables | 2 | 2, 5 | live in part | marks 7 to 8.5 | two tries used. Live: 24 Tidemarks, 5 oranges, loot tables, the save change. What the marks draw stays on the test link: ?play&zone=drownedKeep&lvl=20&stones&new=markLooks&marks=thirdWave,notYet and ?gear=Bellringer |
 | 16 | Tidestones, stonewords, gems you can see | 2 | 15 | live in part | gems 7, verses 6.5 to 8.5 | two tries used. Live: word levels, spare socket, second verses, song and blend, the new Stonecutter window (7.5). Gems on the weapon stay on the link: ?new=weaponGems |
 | 17 | Mumble voices and boss clips | 2 | 5 | live | not heard yet | voices for everyone who talks, slider in Settings, click skips. A small lantern marks choices that count. Boss video parked (`bossClips` off) |
 | 24 | Two-handed weapons, held in both hands | 2 | 4, 5 | test link | 7 to 8 | two tries used. ?play&zone=drownedKeep&cls=warrior&gear=Greatsword&new=twoHands. Running 7, swings 7.5 to 8, slash 7.5, Bag 8 |
 | 18 | Dungeon art | 3 | 9 and the owner's yes | waiting | | |
-| 19 | Lighthouse Crab moves | 3 | 6 | building | | |
+| 19 | Lighthouse Crab moves | 3 | 6 | stopped, runs | not scored | branch job19-crab, unreviewed. Missing: bots, co-op, handover |
 | 20 | Shops | 3 | 15, 2 | test link | windows 7.5 to 8, town 7 to 8 | two tries used. The blacksmith and the Gambler: ?play&zone=applebellGreen&new=shops,weaponGems |
 | 21 | The game remembers what you did | 3 | 8 | live | no looks | Else first: 19 lines that check what you did, tools/check-lines.mjs, ?story=. Co-op scenes wait for a land with co-op and choices |
 | 22 | The start island | 3 | 3 | done | 8.2 to 8.8 | two tries used, every part over 8. By link until the story opens it: ?play&zone=startIsland, and &island=all for the buildings |

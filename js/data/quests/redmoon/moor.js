@@ -9,7 +9,7 @@ export const QUEST={
   tale:'“Three hundred and ninety-eight. Three hundred and ninety-nine.”',
   needs:{quest:['redmoon.knot','done']},
   steps:{
-    start:{note:'Marl Dunnock has drawn something on a slab in her yard.',at:'marl',talk:'moor.marl',next:'ewan'},
+    start:{note:'Marl Dunnock has drawn something on a slab.',at:'marl',talk:'moor.marl',next:'ewan'},
     ewan:{note:'Find Ewan Marsh at the Moor Gate, behind the Bell Court. He has sheep.',at:'ewan',talk:'moor.ewan',next:'pasture'},
     pasture:{note:'Cross the quiet pasture. Walk while he counts. Stand still when he stops.',at:AT.quietPasture,talk:'moor.pasture',next:'tor'},
     tor:{note:'Climb Bald Tor and look at the rope. All of it.',at:AT.baldTor,talk:'moor.tor',next:'back'},

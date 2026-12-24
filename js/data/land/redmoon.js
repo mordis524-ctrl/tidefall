@@ -198,12 +198,15 @@ const secrets = [
 ];
 
 // ---------- enemies: only outside the city ----------
+// The coast's own creatures (js/data/land/redmoonFoes.js, docs/design/redmoon-creatures.md). Every camp has about the health and the reward it had with
+// the enemies of the first zones. Terraces: grapes and scarecrows. Gorge: waterspouts and gates. Moor and east rim: gates, stones, coats.
+const G = 'sourGrapes', B = 'strawBoss', D = 'downspout', Y = 'strayGate', K = 'stack', T = 'goodCoat';
 const camps = [
-  { id: 'beach', at: [-136, 92], foes: ['crab', 'sailor', 'sailor'] }, { id: 'vines1', at: [-120, 76], foes: ['sailor', 'archer', 'sailor'] }, { id: 'vines2', at: [-112, 54], foes: ['skeleton', 'skeleton', 'archer'] }, { id: 'vines2w', at: [-150, 54], foes: ['crab', 'sailor', 'archer'] },
-  { id: 'vines3', at: [-106, 34], foes: ['skeleton', 'sailor', 'skeleton', 'archer'] }, { id: 'vines4', at: [-140, 2], foes: ['crab', 'archer', 'sailor'] }, { id: 'villaYard', name: 'The villa yard', at: [-132, -26], foes: ['frostTitan', 'skeleton', 'archer', 'skeleton'], chief: true },
-  { id: 'gorge1', at: [gorgeX(66) - 3, 66], foes: ['crab', 'crab', 'sailor'] }, { id: 'gorge2', at: [gorgeX(-34), -34], foes: ['skeleton', 'archer', 'crab', 'skeleton'] }, { id: 'rim1', at: [148, 52], foes: ['sailor', 'archer', 'sailor'] }, { id: 'rim2', at: [158, 6], foes: ['skeleton', 'archer', 'archer', 'skeleton'] }, { id: 'rim3', name: 'The toll thieves', at: [138, -40], foes: ['frostTitan', 'sailor', 'archer', 'sailor'], chief: true },
-  { id: 'moor1', at: [-96, -88], foes: ['skeleton', 'skeleton', 'archer', 'skeleton'] }, { id: 'moor2', at: [2, -122], foes: ['skeleton', 'crab', 'archer'] }, { id: 'moor3', at: [58, -104], foes: ['frostTitan', 'skeleton', 'archer'] }, { id: 'moor4', at: [146, -110], foes: ['frostTitan', 'frostTitan', 'archer'] },
-  { id: 'moor5', at: [128, -156], foes: ['frostTitan', 'skeleton', 'skeleton', 'archer'] }, { id: 'moor6', at: [-136, -140], foes: ['frostTitan', 'archer', 'archer', 'skeleton'] }, { id: 'moor7', name: 'The north cairns', at: [30, -182], foes: ['frostTitan', 'frostTitan', 'skeleton', 'archer'], chief: true }, { id: 'moor8', at: [-24, -176], foes: ['crab', 'frostTitan', 'archer'] },
+  { id: 'beach', at: [-136, 92], foes: [D, G, G, G] }, { id: 'vines1', at: [-120, 76], foes: [G, B, G, G] }, { id: 'vines2', at: [-112, 54], foes: [G, G, B] }, { id: 'vines2w', at: [-150, 54], foes: [B, G, G, G, G] },
+  { id: 'vines3', at: [-106, 34], foes: [G, G, G, B] }, { id: 'vines4', at: [-140, 2], foes: [B, G, G, G, B] }, { id: 'villaYard', name: 'The villa yard', at: [-132, -26], foes: [K, Y, T, Y], chief: true },
+  { id: 'gorge1', at: [gorgeX(66) - 3, 66], foes: [D, D, Y] }, { id: 'gorge2', at: [gorgeX(-34), -34], foes: [Y, Y, D, Y] }, { id: 'rim1', at: [148, 52], foes: [Y, T, Y, Y] }, { id: 'rim2', at: [158, 6], foes: [Y, Y, T, Y] }, { id: 'rim3', name: 'The toll thieves', at: [138, -40], foes: [K, Y, T, Y], chief: true },
+  { id: 'moor1', at: [-96, -88], foes: [Y, Y, T, Y] }, { id: 'moor2', at: [2, -122], foes: [Y, Y, T, Y, Y] }, { id: 'moor3', at: [58, -104], foes: [K, Y, T] }, { id: 'moor4', at: [146, -110], foes: [K, D, T, Y] },
+  { id: 'moor5', at: [128, -156], foes: [K, Y, Y, T] }, { id: 'moor6', at: [-136, -140], foes: [K, T, Y, Y] }, { id: 'moor7', name: 'The north cairns', at: [30, -182], foes: [K, K, Y, T], chief: true }, { id: 'moor8', at: [-24, -176], foes: [K, Y, Y, T, Y] },
 ];
 
 // ---------- everything else that stands on the land (redmoonDress.js), what of it is in the way, and where its lamps throw light ----------

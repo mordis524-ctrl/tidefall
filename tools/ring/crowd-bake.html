@@ -1,0 +1,39 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><base href="../../"><title>Tidefall: paints the crowd of the Big Ring</title>
+<!-- Every person of js/data/ring/crowd.js, dressed as in the land, painted in three poses into one picture. Run: node tools/ring/crowd-bake.mjs -->
+<style>html,body{margin:0;background:#241a40}canvas{max-width:100%}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+import * as T from 'three';import {scene,renderer,sun,hemi} from './js/core.js';import {createPeople} from './js/land/people.js';import {PEOPLE} from './js/data/people/redmoon.js';import {DRESS,SIZE} from './js/data/people/redmoonDress.js';
+import {newZoneContext} from './js/kit.js';import {lightZone} from './js/graphics/materials.js';import {ZONE_LOOKS} from './js/data/zoneLooks.js';import {ROOM_LOOKS} from './js/data/redmoonLook.js';import {GUESTS,LOCALS,BACKS,CELL,WIDE,POSES} from './js/data/ring/crowd.js';
+const Q0=new URLSearchParams(location.search),only=Q0.get('only')?.split(','),part=Q0.get('part')?.split('-').map(Number);
+ZONE_LOOKS.ringBake=ROOM_LOOKS.mendery;const ctx=newZoneContext({id:'ringBake',size:20,pieces:[]},{scene,heightAt:()=>0,shoreZ:()=>999,waterY:-1});lightZone(scene,ctx.look);scene.fog=null;scene.background=null;
+const by=new Map(PEOPLE.map(p=>[p.id,p])),row=[],dress={};
+GUESTS.forEach(([id],i)=>{const p=by.get(id);if(!p)throw Error('nobody called '+id);row.push({id,at:[i*40,0],face:0,look:{...p.look,scale:(p.look.scale||1)*SIZE},yaw:.42});dress[id]={...DRESS[id],poses:[],seat:null,beside:null,wear:(DRESS[id]?.wear||[]).filter(w=>!['fishingRod','netOnShoulder','ladderOnBack','crook','halberd','bellStaff','blankets','lampPole'].includes([].concat(w)[0]))};});
+LOCALS.forEach((l,i)=>{row.push({id:'l'+i,at:[(GUESTS.length+i)*40,0],face:0,look:{...l.look,scale:l.look.scale*SIZE},yaw:.42});dress['l'+i]={wear:l.wear,build:l.build};});
+BACKS.forEach((k,i)=>{const l=LOCALS[k];row.push({id:'b'+i,at:[(GUESTS.length+LOCALS.length+i)*40,0],face:0,look:{...l.look,scale:l.look.scale*SIZE},yaw:Math.PI-.2});dress['b'+i]={wear:l.wear,build:l.build};});
+const list=row.map((r,i)=>({...r,n:i})).filter(r=>(!only||only.includes(r.id))&&(!part||r.n>=part[0]&&r.n<part[1]));
+const [w,h]=CELL,S=2,atlas=document.createElement('canvas');atlas.width=w*WIDE;atlas.height=h*Math.ceil(row.length*POSES/WIDE);document.body.append(atlas);globalThis.ATLAS=atlas;const g=atlas.getContext('2d');g.imageSmoothingQuality='high';
+renderer.setPixelRatio(1);renderer.setSize(w*S,h*S);renderer.setClearColor(0,0);const wide=1.62,tall=wide*h/w,cam=new T.OrthographicCamera(-wide/2,wide/2,tall/2,-tall/2,.1,60),pitch=.66;
+sun.intensity=2.1;sun.color.set('#ffe6c4');hemi.intensity=1.5;const rim=new T.DirectionalLight('#ff9a5a',1.1);scene.add(rim,rim.target);
+const AX=new T.Vector3(),Q=new T.Quaternion(),PQ=new T.Quaternion(),bone=(b,n)=>b.getObjectByName('mixamorig'+n)||b.getObjectByName(n);
+function bend(root,b,x,y,z){if(!b)return;for(const [i,a] of [[0,x],[1,y],[2,z]])if(a){b.parent.updateWorldMatrix(true,false);b.parent.getWorldQuaternion(PQ);AX.set(+(i===0),+(i===1),+(i===2)).applyQuaternion(root.getWorldQuaternion(Q));Q.setFromAxisAngle(AX,a);b.quaternion.premultiply(PQ.clone().invert().multiply(Q.clone()).multiply(PQ));b.updateMatrixWorld(true);}}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+globalThis.READY=false;(async()=>{
+  for(const p of list){
+    const holder=new T.Group();scene.add(holder);let folk=createPeople({scene:holder,people:[{...p,at:[0,0]}],dress,know:()=>false,near:1e6}),me=folk.list[0];for(let i=0;i<400&&!(me.mdl||me.made);i++){folk.update(.016,0,0);await wait(60);}
+    if(me.made)await wait(2500);me.light=null;if(p.id==='agnes')me.skin.scale.multiplyScalar(.66);if(p.id==='seventeen')me.skin.scale.multiplyScalar(.86);
+    for(let k=0;k<POSES;k++){
+      me.root.rotation.y=p.yaw;me.root.userData.stand=k===1?{home:true}:{home:true,pose:'sit',y:.42};me.sit=0;me.pose=null;
+      for(let i=0;i<26;i++){folk.update(.05,0,0);}
+      if(me.mdl){const b=me.mdl.body;if(k!==1)b.position.y+=0;
+        if(k===0){bend(me.root,bone(b,'LeftArm'),-.35,0,0);bend(me.root,bone(b,'RightArm'),-.35,0,0);bend(me.root,bone(b,'LeftForeArm'),-.7,0,0);bend(me.root,bone(b,'RightForeArm'),-.7,0,0);bend(me.root,bone(b,'Head'),-.38,0,(p.n%3-1)*.12);}
+        if(k===1){const r=((p.n*37)%10)/10-.5;bend(me.root,bone(b,'LeftArm'),-.5,0,2.0+r*.5);bend(me.root,bone(b,'RightArm'),-.5,0,-2.1+r*.5);bend(me.root,bone(b,'LeftForeArm'),-.1,0,.35);bend(me.root,bone(b,'RightForeArm'),-.1,0,-.35);bend(me.root,bone(b,'Spine1')||bone(b,'Spine01'),-.1,0,r*.2);bend(me.root,bone(b,'Head'),-.42,0,r*.3);}
+        if(k===2){bend(me.root,bone(b,'Spine')||bone(b,'Spine01'),.2,0,0);bend(me.root,bone(b,'LeftArm'),-.7,0,-.1);bend(me.root,bone(b,'RightArm'),-.7,0,.1);bend(me.root,bone(b,'LeftForeArm'),-1.5,0,-.25);bend(me.root,bone(b,'RightForeArm'),-1.5,0,.25);bend(me.root,bone(b,'Head'),-.55,0,0);}
+      }
+      const y=k===1?.95:.95;holder.updateMatrixWorld(true);cam.position.set(0,y+Math.sin(pitch)*20,Math.cos(pitch)*20);cam.lookAt(0,y,0);cam.updateMatrixWorld();sun.position.set(-8,16,12);sun.target.position.set(0,1,0);sun.target.updateMatrixWorld();sun.castShadow=false;rim.position.set(9,8,-10);
+      renderer.render(scene,cam);const n=p.n*POSES+k,x=(n%WIDE)*w,z=Math.floor(n/WIDE)*h;g.clearRect(x,z,w,h);g.drawImage(renderer.domElement,x,z,w,h);
+    }
+    holder.removeFromParent();document.title=p.n+'';
+  }
+  globalThis.READY=true;})().catch(e=>{console.error(e);globalThis.FAILED=e.message;});
+</script></html>
