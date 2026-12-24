@@ -250,13 +250,12 @@ try{const c=JSON.parse(sessionStorage.getItem('tf_loading')||'null'),l=document.
     <button id="musMute" type="button" class="alt">Music: on</button>
     <label class="lbl" for="voiR">Voices <span id="voiV"></span></label>
     <input id="voiR" type="range" min="0" max="100" step="5">
-    <div class="lbl">Music made with Suno</div>
-    <!-- WASD: js/controls/controlsUi.js fills both from js/data/controls.js -->
-    <div class="lbl">Movement</div>
-    <div class="row" id="moveMode" role="group" aria-label="Movement"></div>
-    <!-- GRAPHICS: js/graphics/settingsRow.js -->
-    <div class="lbl">Graphics</div>
-    <div class="row" id="gfxMode" role="group" aria-label="Graphics"></div>
+    <div class="setPair even">
+      <!-- WASD: js/controls/controlsUi.js fills #moveMode and #keyList from js/data/controls.js -->
+      <div><div class="lbl">Movement</div><div class="row" id="moveMode" role="group" aria-label="Movement"></div></div>
+      <!-- GRAPHICS: js/graphics/settingsRow.js -->
+      <div><div class="lbl">Graphics</div><div class="row" id="gfxMode" role="group" aria-label="Graphics"></div></div>
+    </div>
     <!-- INTERFACE SIZE: js/ui/size.js -->
     <div class="setPair">
       <div><div class="lbl">Interface size</div><div class="row" id="sizeMode" role="group" aria-label="Interface size"></div></div>
@@ -265,6 +264,7 @@ try{const c=JSON.parse(sessionStorage.getItem('tf_loading')||'null'),l=document.
     </div>
     <div class="lbl">Controls</div>
     <div class="keys" id="keyList"></div>
+    <p class="credit">Music made with Suno</p>
     <button id="setBack" type="button">Back</button>
   </div>
 </div>
