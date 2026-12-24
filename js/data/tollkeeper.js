@@ -34,7 +34,7 @@ export const TOLL_KIT = {
   ],
   // Q: the club comes down on the spot, a ring of water runs out from it (outrun it, roll through it, jump it or stand high)
   Q: { name: 'Clapper Slam', cooldown: 7, range: 8, windup: 1.5, reachM: 3.6, nearM: 2.9, radiusM: 3.2, aside: 1.05, damage: 42, stuckSeconds: 1.4, dread: .30,   // dread = how dark the sky gets while the club is up
-    ring: { from: 1.6, speed: 6.2, maxRadius: 9.5, width: .7, damage: 38 }, look: { warn: 'tollTelegraph', land: 'tollCrash', ring: 'tollWave', splash: 'tollCrown', mood: 'arenaTint', gather: 'tollGather' } },
+    ring: { from: 1.6, speed: 6.2, maxRadius: 9.5, width: .7, damage: 38 }, look: { warn: 'tollTelegraph', land: 'tollCrash', ring: 'tollWave', splash: 'tollCrown', mood: 'arenaTint' } },
   // FAR: his answer to a hero who stays out of his way. After `after` seconds farther off than `metres` he comes faster, throws the chain sooner
   // and a second time when it missed, and his slam starts from farther away and sends `waves` rings that run farther. It fades when the hero is near.
   // bite = the chain and the rings of water hurt that much more then; hurry = his rests are that much shorter meanwhile: an opening is for the one who stands beside him
@@ -57,8 +57,8 @@ export const TOLL_KIT = {
 };
 
 // what the phases do to his body (js/boss/tollWounds.js): size of the light behind him and around his club, metres above the head bone,
-// drops of water in phase 3 (two thirds of all this in phase 2), and how far the light reaches out of the holes in his bell
-export const TOLL_WOUND = { shine: 3.0, up: .75, clubGlow: 1.15, drops: 150, beam: .52 };
+// drops of water in phase 3 (two thirds of all this in phase 2), clubLift = how much bigger the light at the club gets before a slam, and how far the light reaches out of the holes in his bell
+export const TOLL_WOUND = { shine: 3.0, up: .75, clubGlow: 1.15, clubLift: 1.0, drops: 150, beam: .52 };
 // what is missing from his bell (js/fx/tollSkin.js), in the model's own space: heights .55 (rim) to .93 (crown).
 // crack = [height, where its middle runs (x), half its width in phase 3]; rim = [angle from the front, half width in radians, height, from, to (of the wound)]
 export const TOLL_BITES = {

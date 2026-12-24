@@ -15,7 +15,8 @@ export function tollWounds({ scene, groundY }) {
       fragmentShader: `varying vec2 q; uniform float t,w,lit; uniform vec3 light,core; ${NOISE} void main(){ float r=length(q), g=atan(q.x,-q.y), a=0.; vec3 c=light; ${body} if(a<.01) discard; gl_FragColor=vec4(c,clamp(a,0.,.95));
       #include <colorspace_fragment>
       }` }));
-    m.onBeforeRender = (rr, sc, cam) => { m.quaternion.copy(cam.quaternion); m.updateMatrixWorld(); if (back) { v.copy(m.position).sub(cam.position).setLength(back); m.matrixWorld.elements[12] += v.x; m.matrixWorld.elements[13] += v.y; m.matrixWorld.elements[14] += v.z; } m.modelViewMatrix.multiplyMatrices(cam.matrixWorldInverse, m.matrixWorld); };
+    m.onBeforeRender = (rr, sc, cam) => { const on = m.userData.on; if (on) { on.getWorldPosition(m.position); m.position.y += m.userData.up || 0; }   // read here, not in update(): his clip moves the bone after that
+      m.quaternion.copy(cam.quaternion); m.updateMatrixWorld(); if (back) { v.copy(m.position).sub(cam.position).setLength(back); m.matrixWorld.elements[12] += v.x; m.matrixWorld.elements[13] += v.y; m.matrixWorld.elements[14] += v.z; } m.modelViewMatrix.multiplyMatrices(cam.matrixWorldInverse, m.matrixWorld); };
     m.frustumCulled = false; m.renderOrder = order; m.visible = false; scene.add(m); return m;
   };
   function build() {
@@ -54,21 +55,24 @@ export function tollWounds({ scene, groundY }) {
       #include <colorspace_fragment>
       }` })); m.frustumCulled = false; m.visible = false; scene.add(m); return m;
   }
+  // light gathers in his club while he lifts it for a slam (every phase)
+  let up = 0, upFor = 0; const lift = seconds => { up = upFor = seconds; };
   function update(dt, e, skin) {
-    const open = skin.open; if (!e || open < .02 || e.dying || !e.g.visible) { if (built) for (const m of parts()) m.visible = false; return; }
+    up = Math.max(0, up - dt); const club = up > 0 ? (1 - up / upFor) ** 1.6 : 0, open = skin.open; if (!e || open < .02 && !club || e.dying || !e.g.visible) { if (built) for (const m of parts()) m.visible = false; return; }
     t += dt; const { pour, ball, run, rays, heart, from } = build(), body = e.mdl?.body, bone = n => body?.getObjectByName(n), lit = Math.min(1, Math.max(0, skin.level - .6) * 1.6);
-    const head = bone('head'); if (head) { head.getWorldPosition(pour.position); pour.position.y += W.up; } pour.visible = !!head;
-    const tip = bone('head_club'); if (tip) tip.getWorldPosition(ball.position); ball.visible = !!tip;
+    const head = bone('head'); pour.userData.on = head; pour.userData.up = W.up; pour.visible = !!head;
+    const tip = bone('head_club'); ball.userData.on = tip; ball.visible = !!tip;
     if (head && rays.parent !== head) head.add(rays, heart); rays.visible = heart.visible = !!head;
-    for (const m of [pour, ball, rays, heart]) { const u = m.material.uniforms; u.t.value = t; u.w.value = open; u.lit.value = lit; }
-    const y0 = groundY(e.g.position.x, e.g.position.z), live = Math.round(N * open); run.visible = true; run.count = live;
+    if (open < .02) pour.visible = rays.visible = heart.visible = false;
+    for (const m of [pour, ball, rays, heart]) { const u = m.material.uniforms; u.t.value = t; u.w.value = m === ball ? Math.max(open, club * 1.15) : open; u.lit.value = lit; } ball.scale.setScalar(1 + club * W.clubLift);
+    const y0 = groundY(e.g.position.x, e.g.position.z), live = Math.round(N * open); run.visible = live > 0; run.count = live;
     for (let i = 0; i < live; i++) {   // drops: they start on him wherever he is just now and fall
       const d = from[i]; d.t += dt; d.vy -= 9 * dt; d.x += d.vx * dt; d.z += d.vz * dt; d.y += d.vy * dt;
       if (d.y < y0 + .04 || d.y > 40) { const b = bone(BONES[(i * 7 + Math.floor(t * 3)) % BONES.length]); if (!b) continue; b.getWorldPosition(v); const a = Math.random() * 6.283, r = .25 + Math.random() * .45; d.x = v.x + Math.sin(a) * r; d.z = v.z + Math.cos(a) * r; d.y = v.y - .1 - Math.random() * .3; d.vx = Math.sin(a) * .35; d.vz = Math.cos(a) * .35; d.vy = -Math.random(); }
       q.position.set(d.x, d.y, d.z); const s = .017 + (i % 4) * .006; q.scale.set(s, s * (1.8 - d.vy * .85), s); q.updateMatrix(); run.setMatrixAt(i, q.matrix);
     } run.instanceMatrix.needsUpdate = true;
   }
-  function warm() { const b = build(), all = parts(); for (const m of all) { m.visible = true; m.position.set(0, -60, 0); if (m.material.uniforms) m.material.uniforms.w.value = 1; } return () => { for (const m of all) m.visible = false; for (const m of [b.run, b.rays, b.heart]) m.position.set(0, 0, 0); }; }
-  const clear = () => { if (built) for (const m of parts()) m.visible = false; };
-  return { update, warm, clear, get parts() { return built; } };
+  function warm() { const b = build(), all = parts(); for (const m of all) { m.userData.on = null; m.visible = true; m.position.set(0, -60, 0); if (m.material.uniforms) m.material.uniforms.w.value = 1; } return () => { for (const m of all) m.visible = false; for (const m of [b.run, b.rays, b.heart]) m.position.set(0, 0, 0); }; }
+  const clear = () => { up = 0; if (built) for (const m of parts()) m.visible = false; };
+  return { update, warm, lift, clear, get parts() { return built; } };
 }

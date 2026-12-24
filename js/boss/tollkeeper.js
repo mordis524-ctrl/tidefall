@@ -49,10 +49,10 @@ export function createTollkeeper(env) {
     // the third blow: down on one spot
     drop(x, z, r, t, lvl, damage) { const m = K.melee.third; looks.warnCircle(m.look.warn, x, z, r, t, lvl); drops.push({ x, z, r, t, damage, land: m.look.land }); },
     expose(seconds) { boss.exposed = Math.max(boss.exposed, seconds); looks.shine(K.freeHits.look, actorOf(boss), seconds); },
-    // reach = how far the rings of water run, waves = how many. The sky darkens and the light runs into the club while it is up: get away from there
+    // reach = how far the rings of water run, waves = how many. The sky darkens and light gathers in the club while it is up: get away from there
     slam(x, z, lvl, reach, waves) {
-      const q = K.Q, p = boss.g.position; looks.warnCircle(q.look.warn, x, z, q.radiusM, q.windup, lvl); sfx('clubLift'); drops.push({ x, z, r: q.radiusM, t: q.windup, damage: q.damage, land: q.look.land, splash: q.look.splash, ring: true, reach, waves, lvl });
-      skin.flare(.8, q.windup); if (!tide.phase) looks.mood.play(q.look.mood, [.004, .03, .06], q.dread, .7, q.windup - .7, .35); const k = 1.6 / (Math.hypot(x - p.x, z - p.z) || 1); play(q.look.gather, p.x + (p.x - x) * k * .3, p.z + (p.z - z) * k * .3, { overrides: { duration: q.windup } });
+      const q = K.Q; looks.warnCircle(q.look.warn, x, z, q.radiusM, q.windup, lvl); sfx('clubLift'); drops.push({ x, z, r: q.radiusM, t: q.windup, damage: q.damage, land: q.look.land, splash: q.look.splash, ring: true, reach, waves, lvl });
+      skin.flare(.8, q.windup); if (!tide.phase) looks.mood.play(q.look.mood, [.004, .03, .06], q.dread, .7, q.windup - .7, .35); wounds.lift(q.windup); for (const at of [.45, .8]) looks.add(null, q.windup * at, null, () => env.shake(.10 + .12 * at));
     },
     // the crack always blazes before the bell rings: dim to full in the time of the wind-up
     toll() { const p = boss.g.position; play(K.W.look.blaze, p.x, p.z, { overrides: { duration: K.W.windup + .08 } }); sfx('bellDraw'); skin.charge(K.W.windup); looks.mood.play(K.W.look.mood, [.004, .05, .07], .42, .5, K.W.windup + K.W.rise - .6, .8); },
