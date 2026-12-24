@@ -266,9 +266,9 @@ function lose(why) {
     saveNow(); friendPet?.setPet(null);
     // the Captain is down: nothing here needs the host any more, so the cards, the page and the walk home stay
     if (G.bossBeaten) { panel.say(name + ' went home. Take your time.'); return; }
-    if (why === 'left') { coop.live = false; lostT = -1; panel.card('gone', name + ' had to go', 'The fight stops here, but everything you earned is yours: levels, gold, stones and weapons.', { label: 'Go home', go: coop.leave }, null); return; }
+    if (why === 'left' && !gate) { coop.live = false; lostT = -1; panel.card('gone', name + ' had to go', 'The fight stops here, but everything you earned is yours: levels, gold, stones and weapons.', { label: 'Go home', go: coop.leave }, null); return; }
   }
-  coop.live = false; lostT = 0; retryT = 1; panel.card('lost', 'Connection lost', 'Trying to reach your friend again…', null, { label: BYE, go: coop.leave });
+  coop.live = false; lostT = 0; retryT = 1; panel.card('lost', gate && why === 'left' ? name + ' left' : 'Connection lost', gate && why === 'left' ? 'Waiting a moment, in case they come right back. Everything you earned is saved.' : 'Trying to reach your friend again…', null, { label: BYE, go: coop.leave });
 }
 // DEMO: what waits in an unopened chest goes into the Bag (too full = it waits behind the Bag's button)
 function keepTreasure() { const t = G.hero?.treasure; if (!t) return; claimOverflow(G.hero, st.inv); t.seen = true; }

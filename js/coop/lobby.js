@@ -4,7 +4,7 @@
 import { COOP } from '../data/coop.js';
 import { coop } from './state.js';
 import { openLink, steadyLink, newCode, cleanCode, LOCAL } from './net.js';
-import { takeTrip } from './trip.js';
+import { note, takeTrip } from './trip.js';
 import { NEW } from '../data/newLooks.js';
 
 const DEMO = NEW.demo;   // DEMO (?demo&coop): real heroes of any class (js/coop/heroPick.js) instead of two test Warriors
@@ -80,6 +80,7 @@ export async function openLobby() {
       const p = new URLSearchParams(location.search);
       p.set('coop', coop.host ? '' : coop.code); p.set('zone', DEMO && NEW.coopTown ? COOP.town : COOP.zone); p.set('seed', coop.seed); if (coop.strong) p.set('strong', ''); else p.delete('strong'); if (coop.guest) { if (coop.map) p.set('map', coop.map); else p.delete('map'); }   // DUNGEON MAPS: the host picks the kind of Keep
       for (const k of ['trip', 'play', 'wave', 'boss', 'lab', 'edit', 'grip', 'pose', 'bossTest', 'travel', 'auto', ...(DEMO ? ['hero', 'from', 'cls', 'name'] : [])]) p.delete(k);
+      if (DEMO && NEW.coopTown && note(COOP.town, coop.seed)) p.set('trip', '');   // TOGETHER IN TOWN: a refresh finds the way back in, for the host too
       history.replaceState(null, '', '?' + p);
       document.body.classList.add('coop');
       box.remove(); done();
