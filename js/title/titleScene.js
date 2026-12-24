@@ -19,7 +19,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { CopyShader } from 'three/addons/shaders/CopyShader.js';
 import { bake } from './mergeStill.js';
 import { NEW } from '../data/newLooks.js';
-import { up as coverUp } from '../ui/loading.js';
+import { coverUntil, up as coverUp } from '../ui/loading.js';
 import { buildNight } from './night/nightScene.js';   // NIGHT TITLE: the new title screen (?old=nightTitle brings this file's dusk back)
 import { restShot } from './night/shot.js';
 import { KIT } from '../kit.js';
@@ -35,7 +35,7 @@ let want = false, S = null;            // S = the built scene (null until the ti
 if (NIGHT_TITLE) document.body.classList.add('nightTitle');   // css/titleScene.css: no panel, the logo up in the sky
 
 // Show or hide the backdrop. Building waits for the next frame (it needs the renderer).
-export function titleBackdrop(on) { want = !!on; document.body.classList.toggle('titleScene', want); }
+export function titleBackdrop(on) { want = !!on; document.body.classList.toggle('titleScene', want); if (want && !S && NIGHT_TITLE) coverUntil(titleShown); }
 
 // LOADING SCREEN: true once the title is really on the canvas (or there is none to wait for)
 let drawn = false;

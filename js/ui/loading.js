@@ -4,6 +4,7 @@
 //   step('models', .4)    40% of that stage is done                     place(name)     the name of the place over the bar
 //   finish({ sound })     the game is ready: the screen leaves, or on a first visit without sound asks for one click (js/game/start.js)
 //   up()                  still covering: nothing in the game may move yet         waiting()   ready, only the click is missing
+//   coverUntil(ready)     from the game back to the title (js/title/titleScene.js)
 //   leave(name)           on the way to another place (js/travel.js)
 // Loaded before everything else: it may import nothing big.
 import { LOADING_LINES } from '../data/loadingLines.js';
@@ -56,11 +57,17 @@ export function finish({ sound = true, ask = true } = {}) {
   };
   for (const t of types) addEventListener(t, stop, true);
 }
+/** Back to the title from inside the game: its still stands there until the live one is drawn. */
+export function coverUntil(ready) {
+  if (!el || up() || state === 'leaving') return; state = 'up'; k = 0;
+  el.className = 'quiet'; el.style.cssText = 'transition:none'; doc.body.append(el); const t0 = Date.now();
+  (function look() { if (state !== 'up') return; if (ready() || Date.now() - t0 > 15000) { el.style.cssText = ''; fade(); } else setTimeout(look, 50); })();
+}
 /** He goes somewhere else: the same screen comes back over this place, and the next page starts with the same words. */
 export function leave(name = '') {
   if (!el) return; const tip = nextLine(); state = 'leaving'; k = 0;
   put('tf_loading', JSON.stringify({ name, tip, t: Date.now() }), sessionStorage);
-  el.classList.remove('go', 'door'); el.classList.add('zone', 'words'); part('.ldPlace').textContent = name; part('.ldTip').textContent = tip;
-  el.style.cssText = 'opacity:0;z-index:60;--k:0;transition:opacity .4s'; addEventListener('pageshow', e => { if (e.persisted) location.reload(); });   // the browser's Back button
+  el.classList.remove('go', 'door', 'quiet'); el.classList.add('zone', 'words'); part('.ldPlace').textContent = name; part('.ldTip').textContent = tip;
+  el.style.cssText = 'opacity:0;--k:0;transition:opacity .4s'; addEventListener('pageshow', e => { if (e.persisted) location.reload(); });   // the browser's Back button
   doc.body.append(el); void el.offsetWidth; el.style.opacity = 1;
 }
