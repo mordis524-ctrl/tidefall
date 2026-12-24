@@ -1,6 +1,7 @@
 // DEMO: a bell that sank in the brook long ago. Only its crown looks out, and it sways. Hit it (from the bank is close enough) and it swings.
 // Hit it again when it comes back, like a child on a swing, and it goes higher each time, until it comes up with the whole brook pouring off it.
 import * as T from 'three';
+import {wet} from '../../zones/bellwake.js';
 import {mold,crowd,shape,halo,smooth,ease} from './tools.js';
 
 const REACH=8.2,TIMES=3;
@@ -34,16 +35,16 @@ export function make(env,site){
   let hits=0,ang=0,vel=.25,rise=0,goal=0,at=0,step='sunk',chime=0,last=-9,now=0,ripple=[],nap=0,far=99,bounce=0;
   const ringOut=(s=1)=>{ripple.push({t:0,s});if(ripple.length>4)ripple.shift();};
   function jumpFish(n,near=1){for(let i=0;i<n;i++){const a=Math.random()*6.283,q=(2.3+Math.random()*1.5),x=Math.cos(a)*q*1.7,z=Math.sin(a)*q*.62;leaps.push({x,z,dx:(Math.random()-.5)*2.6*near,t:-Math.random()*.9,h:1.5+Math.random()*1.4,fell:false});}while(leaps.length>14)leaps.shift();}
-  function strike(){
-    const p=env.player.position;if(!root.visible||Math.hypot(p.x-ax,p.z-az)>REACH||now-last<.45)return;last=now;
+  function strike(shot){
+    const p=env.player.position;if(!root.visible||!shot&&Math.hypot(p.x-ax,p.z-az)>REACH||now-last<.45)return;last=now;
     env.shake(.08);ringOut(1+.3*hits);env.bits.add(ax,.9+rise,az+.6,{n:9,colors:['#d8fff6','#ffe9a8'],up:2.4,out:1.7,g:7,life:.6,size:.07});
     if(step==='up'){vel+=1.6*(ang>0?-1:1);env.sound('bellBig');jumpFish(4);bounce=1;return;}
     if(step!=='sunk')return;
     hits=Math.min(TIMES,hits+1);nap=0;vel=(vel>=0?1:-1)*(1+hits*.75);goal=[0,.34,.8,1][hits];env.sound('bellWet',hits);if(hits>1)jumpFish(hits*2);
     if(hits===TIMES){step='rising';at=0;env.sound('bigSplash');env.shake(.35);}
   }
-  env.hit(strike);
-  return {root,solid:[],
+  env.hit(flies=>{if(!flies)strike();});
+  return {root,solid:[],prop:{prop:true,x:ax,z:az-.1,r:1.35,hit:()=>strike(true)},over:(x,z)=>Math.hypot(x-ax,z-az)<9&&wet(x,z),
     settle(){step='up';rise=goal=1;at=20;hits=TIMES;},
     reset(){if(step!=='up'){step='sunk';hits=0;goal=rise=0;}},
     click(p){const q=env.player.position,dx=p.x-ax,dz=p.z-(az-.6);if(Math.abs(dx)>1.9||Math.abs(dz)>2.4)return false;if(Math.hypot(q.x-ax,q.z-az)>REACH-.6){const [u,v]=site.bank;env.game.moveTo.set(ax+u,0,az+v+.2);env.game.G.moving=true;st_(env);return true;}env.stop();env.swing(ax,az);return true;},

@@ -33,21 +33,24 @@ export function make(env,site){
   let step='nap',at=0,tong=0,hop=0,shut=1,open=0,right=0,seen=new Set(),cue=0,wait=0,no=0,dodged=false,doze=0,swell=0,won=false,wake=0,count=0,flash=0;
   const over=()=>[ax,2.35,az+.6];
   const act=k=>{if(k==='tongue'){tong=.42;env.sound('tongue');}else if(k==='hop'){hop=.62;env.sound('boing');}else{doze=1.25;env.sound('hum');}};
-  function did(k){                                                                     // he struck, jumped aside or stood still
-    if(!root.visible||won)return;const p=env.player.position;if(Math.hypot(p.x-ax,p.z-az)>8.5)return;
+  function did(k,far){                                                                     // he struck, jumped aside or stood still
+    if(!root.visible||won)return;const p=env.player.position;if(!far&&Math.hypot(p.x-ax,p.z-az)>8.5)return;
     if(step==='copy'){wait=Math.max(wait,.35);later.push([.28,k]);if(k!=='doze'){seen.add(k);count++;}else seen.add(k);}
     else if(step==='lead'&&at>.35){
       if(k===CUES[right]){const b=buds[right];right++;b.k=.001;flash=1;env.sound('right',right);env.bits.add(ax+b.g.position.x,.35,az+b.g.position.z,{n:12,colors:['#ffb4c6','#fff0f4','#ffe08a'],up:2.2,out:1.1,g:4,life:.9,size:.07,glow:1.4});at=0;wait=1.15;if(right===3){step='yawn';at=0;}}
       else if(k!=='doze'){no=.7;env.sound('wrong');wait=1.1;}
     }else if(step==='done'){later.push([.28,k]);}
   }
-  const later=[];env.hit(()=>did('tongue'));
-  return {root,solid:[{x:ax,z:az-.3,r:1.72}],
+  const later=[];let struck=-9,now=0;env.hit(()=>{struck=now;did('tongue');});
+  // a shot that arrives belongs to the strike it already saw; one from further away counts by itself
+  const shot=()=>{const old=now-struck<1.6;struck=now;if(!old)did('tongue',true);};
+  return {root,dbg:()=>step==='lead'&&at>.7&&at<3?CUES[right]:'',   // for automated checks: what it is asking for
+    solid:[{x:ax,z:az-.3,r:1.72}],prop:{prop:true,x:ax,z:az-.3,r:1.95,hit:shot},
     settle(){step='done';right=3;open=.0;won=true;buds.forEach(b=>b.k=1);won=false;},
     reset(){if(step!=='done'){step='nap';right=0;seen.clear();count=0;buds.forEach(b=>b.k=0);}},
-    click(p){const q=env.player.position;if(Math.hypot(p.x-ax,p.z-az)>2.1)return false;if(Math.hypot(q.x-ax,q.z-az)>4.6)return false;env.stop();env.swing(ax,az);return true;},
+    click(p){const q=env.player.position;if(Math.hypot(p.x-ax,p.z-az)>2.1)return false;if(Math.hypot(q.x-ax,q.z-az)>(env.shoots()?7.4:4.6)){env.game.moveTo.set(ax,0,az+3.6);env.game.G.moving=true;env.st.target=null;return true;}env.stop();env.swing(ax,az);return true;},
     update(t,dt,{found,x,z,d}){
-      let win=false;at+=dt;const jumping=!!(env.st.dodge||env.st.jump);if(jumping&&!dodged)did('hop');dodged=jumping;
+      let win=false;at+=dt;now=t;const jumping=!!(env.st.dodge||env.st.jump);if(jumping&&!dodged)did('hop');dodged=jumping;
       if(env.still()>1.5&&env.still()-dt<=1.5)did('doze');
       for(let i=later.length-1;i>=0;i--){later[i][0]-=dt;if(later[i][0]<=0){act(later[i][1]);later.splice(i,1);}}
       wait-=dt;
