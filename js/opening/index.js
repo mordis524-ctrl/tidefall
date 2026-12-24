@@ -80,7 +80,7 @@ export function createOpening(g) {
 
   // ---------- scenes ----------
   const E = (x, z, h) => [x, groundY(x, z) + h, z];
-  async function waking() {
+  async function waking() { S.dark(true);
     const [x, z] = PLACES.wake; gray = goalGray = 1; S.eyes('shut', 0); shot(E(x, z, .34), [kid.x, groundY(kid.x, kid.z) + .62, kid.z], { roll: .62, fov: 46 });
     await wait(2.2); draft.want = await speakAll(WORDS.question.lines, WORDS.question.answers); await speakAll([WORDS.question.after[draft.want]]); sfx('wave'); S.dark(false); await wait(1.5);
     S.eyes('half', 1.1); await wait(1.0); S.eyes('shut', .35); await wait(.55); S.eyes('open', 1.3); await wait(1.0);
@@ -174,7 +174,7 @@ export function createOpening(g) {
     if (f.mode === 'gone' && f.pos.y > 16) { scene.remove(f.b.root); f.b.dispose?.(); fly = null; }
   }
   // ---------- somebody who has been here before: she is at her fire, and has a word ----------
-  function home() { S = null; over = true; }
+  function home() { if (S || over) return; over = true; pool = createPool({ scene, renderer, groundY, player }); poolSolid(true); }
   async function chat() { const n = G.hero.fireTalks = (G.hero.fireTalks || 0) + 1; hold(true); faceTo(player.position.x, player.position.z); const s = px(headAt()); draft.name = G.hero.name; await speakAll([['minnow', WORDS.back[Math.min(n, WORDS.back.length) - 1]]], null, s && s[0] > innerWidth / 2 ? 'left' : 'right'); kid.face = PLACES.minnowFace; hold(false); G.saveSoon = true; }
 
   // ---------- input ----------
@@ -185,7 +185,7 @@ export function createOpening(g) {
 
   // ---------- frame ----------
   function update(dt) {
-    if (!running) { if (over) { kidTick(dt); talk.update(dt); } else if (S && !coverUp() && G.warm) { running = true; play().catch(err => { console.error(err); }); } return; }
+    if (!running) { if (over) { kidTick(dt); pool?.update(dt); talk.update(dt); } else if (!S && G.running && G.hero && picked(G.hero, 'opening.done')) home();/* Continue on the title */ else if (S && !coverUp() && G.warm) { running = true; play().catch(err => { console.error(err); }); } return; }
     clock += dt; S.update(dt); tick?.(dt); crab?.update(dt); pool?.update(dt); kidTick(dt); flyTick(dt); talk.update(dt);
     weapons.forEach((w, i) => { const on = i === hover || i === chosen; w.lift += ((on ? 1 : 0) - w.lift) * (1 - Math.exp(-dt * 9)); w.light.material.opacity = (.24 + .10 * Math.sin(G.t * 2.4 + i) + .5 * w.lift) * (w.taken ? 0 : 1); if (w.body) { w.body.position.y = w.base + .22 * w.lift + (w.taken ? (w.taken += dt * 2.2) - 1 : 0); w.body.visible = !w.taken || w.taken < 2.2; } });
     const h = weapons[hover >= 0 ? hover : -1]; S.tag(picking && h && hover !== chosen ? CLASSES[h.cls].name : '', h && px(h.mid.clone().setY(h.y + 1.75)) || [0, 0]);
@@ -203,6 +203,7 @@ export function createOpening(g) {
       wear(); restartRun(); hold(true); put(...PLACES.wake); player.visible = false; if (START[Q.get('at')] > 3) player.visible = true; const [x, z] = PLACES.wake; shot(E(x, z, .34), [kid.x, .6, kid.z], { fov: 46 }); },
     home, update, camera: camera_, get on() { return !!S && !over; },
     clickAt(ray, e) { if (S && !over) return cam.own; if (!over) return false; const s = px(headAt()); if (!s || Math.hypot(player.position.x - kid.x, player.position.z - kid.z) > 5.5 || Math.hypot(s[0] - e.clientX, s[1] - e.clientY) > innerHeight * .07 || talk.on) return false; chat(); return true; },
+    kidAt: () => px(headAt()),
     state: () => ({ on: !!S && !over, clock: +clock.toFixed(2), cls: draft.cls, name: draft.name, want: draft.want, talk: talk.state, open: !!S?.open, picking: !!picking, click: clickable ? px(clickable.at[0]) : null, hint: S?.root.querySelector('.opHint.on')?.textContent || '', say: S?.root.querySelector('.opSay.on span')?.textContent || '', crab: crab?.on ? { hits: crab.hits, at: px(crab.g.position.clone().setY(1)) } : null, fly: fly ? { mode: fly.mode, i: fly.i, at: px(fly.pos) } : null, over, quick: G.quickHero }),
   };
   globalThis.tfOpening = api; return api;

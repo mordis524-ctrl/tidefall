@@ -18,7 +18,7 @@ export function createScreen() {
   const row = (box, title, list, now, pick) => { const s = el('div', 'opSw'); box.append(el('div', 'lbl', title), s);
     for (const [id, color, name] of list) { const b = el('button', id ? '' : 'own'); b.type = 'button'; b.title = name; b.setAttribute('aria-label', title + ': ' + name); if (color) b.style.background = color; b.classList.toggle('on', id === now); b.onclick = () => { for (const x of s.children) x.classList.toggle('on', x === b); pick(id); }; s.append(b); } };
   const api = {
-    root, dark(on) { dark.classList.toggle('off', !on); if (!on) setTimeout(() => dark.remove(), 1800); }, noDark() { dark.remove(); for (const l of [up, low]) l.remove(); },
+    root, dark(on) { dark.classList.toggle('off', !on); document.body.classList.toggle('opDeep', on); if (!on) setTimeout(() => dark.remove(), 1800); }, noDark() { dark.remove(); for (const l of [up, low]) l.remove(); },
     eyes(how, seconds) { for (const l of [up, low]) { l.style.setProperty('--t', seconds + 's'); l.classList.toggle('half', how === 'half'); l.classList.toggle('open', how === 'open'); } },
     say(who, text, voice) { say.replaceChildren(el('b', '', who), el('span', '', text)); say.classList.add('on'); left = 2 + text.length * .055; speak(text, voice, {}); },
     quiet() { left = 0; say.classList.remove('on'); },

@@ -3,6 +3,7 @@
 #op [hidden]{display:none!important}
 body.opening :is(#top,#bottom,#lootL,#bossBar,#banner,#lowhp,#tfMini,#toast,#learn,#sndBtn,#bagBtn,#qTrack){visibility:hidden!important}
 body.opening #qTalk{z-index:40}
+body.opDeep #qTalk :is(.qPanel,.qAnswers){translate:calc(-425*var(--u))}body.opDeep #qTalk .qDim{display:none}   /* nobody is standing beside the words down there: they float in the middle */
 body.opening.opFight #bottom{visibility:visible!important}
 body.opening.opFight #abil>.ab:not(#aS,#aQ){opacity:.25}
 body.opening .abLock b{display:none}
