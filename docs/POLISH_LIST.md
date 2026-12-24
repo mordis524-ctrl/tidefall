@@ -83,3 +83,5 @@ Scores are from a scorer who had not seen the builder's score, from still pictur
 - **Talk framing:** half the picture is empty grass, people can be cut off at the edge.
 - **Fights:** the hero is small, enemies pile up on one spot, hit effects are weak in a still. The camp on the first road is just scattered chairs.
 - The campfire at the party is crude flat shapes. Big pink petals fly too close to the camera in talks.
+## The opening on the beach (blind, Dec 24: 5.5, branch island/batch2)
+Minnow's own model. A fire that holds up close. The first Cleave needs a bigger arc. More in docs/handover/opening.md.

@@ -23,4 +23,4 @@ One connected walkable area with and without the buildings, all twelve places re
 - With two players the boat does nothing yet.
 - Wendell's lines are a first draft, for the owner to change.
 - Weak: steps from high up still look a little flat, the empty plots look bare (idea: half-built frames), flowers are spread too evenly.
-- Batch 2, the opening, waits for his go. Its plan is in the story document, not here: this repo is public.
+- Batch 2, the opening: docs/handover/opening.md.

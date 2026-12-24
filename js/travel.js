@@ -34,6 +34,7 @@ export function travelURL(id,heroId=null){
   {const m=new URLSearchParams(location.search).get('map');if(m)p.set('map',m);}   // DUNGEON MAPS: your own heroes may try the test link too
   if(boatInLink(new URLSearchParams(location.search).get('zone'),id))p.set('boat','1');   // ISLAND: he waits where he brought you
   if(NEW.demo)p.set('demo','');   // DEMO
+  if(NEW.opening)p.set('opening','');   // OPENING
   carryScheme(p);   // WASD: a ?wasd test link stays on
   return '?'+p.toString();
 }
