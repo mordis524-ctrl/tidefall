@@ -94,6 +94,7 @@ export function makeTag(name) {
   g.shadowBlur = 0; g.fillStyle = L.light; g.fillText(name, 320, 66);
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true }));
+  sp.userData.half = g.measureText(name).width / 640 * 1.65;   // MARKS: half as wide as the name (meters)
   sp.scale.set(3.3, .5, 1); sp.renderOrder = 12; sp.userData.rareFx = true; return sp;
 }
 export const barMaterial = () => new THREE.SpriteMaterial({ color: L.color, depthTest: false });

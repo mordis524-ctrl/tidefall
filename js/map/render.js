@@ -188,17 +188,18 @@ export function painter(canvas,model,mini=false){
     // Draw travel targets last and pick them first.
     hits.sort((a,b)=>Number(a.p.bell!=null)-Number(b.p.bell!=null));
     for(const {x,y,p} of hits){
+      if(p.seal){model.marks.draw(g,p,x,y,r,hot===p,mini);if(!mini&&hot!==p)tag(g,w,h,x,y+r*1.95,p.seal.note,p.color,12);continue;}   // MARKS
       badge(g,p,x,y,overall?style.worldPin:p.minor?r*.78:r,hot===p||p.here);
       if(overall)tag(g,w,h,x,y+34,p.name,c.text,15);
     }
     if(!overall)arrow(g,here,yaw,mini?style.smallArrow:style.arrow);
     if(!mini){
       const target=hits.find(hit=>hit.p===hot);
-      if(target)tag(g,w,h,target.x,target.y-34,target.p.name,c.gold);
+      if(target)tag(g,w,h,target.x,target.y-34,target.p.seal?.note||target.p.name,c.gold);
       else if(here[0]>=0&&here[0]<=w&&here[1]>=0&&here[1]<=h)
         tag(g,w,h,here[0],here[1]+(overall?-36:here[1]<50?35:-35),'You are here',c.mint);
     }
-    return {k,center};
+    return {k,center,hits};   // MARKS: hits
   }
   function pick(e){
     const b=canvas.getBoundingClientRect(),z=zoomOf(canvas),mx=(e.clientX-b.left)/z,my=(e.clientY-b.top)/z;
