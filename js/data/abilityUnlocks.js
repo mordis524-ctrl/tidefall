@@ -39,7 +39,7 @@ export const MOMENT = {
   read: 5.2,            // how long the words stay at least, once the light is in; perLetter is added for long lines
   perLetter: .045,
   fade: .7,
-  next: 2.6,            // two abilities at once (a big reward): the second light starts this long after the first one landed
+  next: 3.4,            // two abilities at once (a big reward): the second light starts this long after the first one landed
   glow: 14,             // the new slot keeps glowing until it is used, at most this long
   ribbons: 5, ultRibbons: 8,
 };

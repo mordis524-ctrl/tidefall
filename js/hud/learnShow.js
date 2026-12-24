@@ -18,7 +18,7 @@ export function lockSlot(k, level) {
   const b = $('a' + k); if (!b) return;
   if (!level) { if (locks[k]) { locks[k].remove(); delete locks[k]; b.classList.remove('asleep'); b.removeAttribute('aria-disabled'); b.removeAttribute('title'); b.style.removeProperty('--wake'); } return; }
   if (!locks[k]) { locks[k] = el('span', 'abLock', `<i></i>${icon('lock')}<b></b>`); b.append(locks[k]); b.classList.add('asleep'); b.setAttribute('aria-disabled', 'true'); }
-  const t = 'Level ' + level, w = locks[k].querySelector('b'); if (w.textContent !== t) w.textContent = t;
+  const t = 'Level ' + level, w = locks[k].querySelector('b'); if (w.textContent !== t) w.innerHTML = '<u>Level </u>' + level;
   b.title = 'Opens at level ' + level;
 }
 /** Its key was pressed: the slot stirs, nothing more. */
@@ -46,8 +46,9 @@ export function createLearnShow({ heroAt, sound, woke }) {
   function place() {
     const all = [...document.querySelectorAll('#abil .ab')].map(b => b.getBoundingClientRect()).filter(r => r.width), right = Math.max(...all.map(r => r.right)), top = Math.min(...all.map(r => r.top)), low = Math.max(...all.map(r => r.bottom));
     const u = Math.min(innerWidth / 1920, innerHeight / 1080), room = innerWidth - right - 46 * u - 24 * u, over = room < Math.max(270, 430 * u);
-    words.classList.toggle('over', over);
+    words.classList.toggle('over', over); words.style.setProperty('--fit', 1);
     words.style.cssText += over ? `;left:0;width:${innerWidth}px;top:auto;bottom:${innerHeight - top + 44}px` : `;left:${right + 46 * u}px;width:${room}px;bottom:auto;top:${low}px`;
+    const [key, title] = words.firstChild.children; words.style.setProperty('--fit', Math.min(1, (over ? innerWidth - 24 : room) / ((key.offsetWidth + title.offsetWidth + 14 * u) * 1.2)));   // a long name in a narrow window gets smaller, never cut
   }
   /** a = { slot, key, name, line, colors: { c, c2 }, ult } */
   function play(a) {
