@@ -1,4 +1,5 @@
 // 3D model library: one definition per model, used by every copy in the game.
+import {sendSoon} from './graphics/sendSoon.js';   // SPEED
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
@@ -117,7 +118,7 @@ function loadModel(key,def){
     Promise.allSettled(extra.map(([name,spec])=>{const o=typeof spec==='string'?{url:spec}:spec;return gltfLoader.loadAsync(o.url).then(a=>{const c=a.animations[0];if(!c)return;
       // keep only bone rotations for bones this model has, so each hero keeps its own proportions and hip height
       c.tracks=c.tracks.filter(tr=>tr.name.endsWith('.quaternion')&&sceneM.getObjectByName(tr.name.slice(0,-11))&&!(o.upperOnly&&/Hips|UpLeg|Leg|Foot|Toe/.test(tr.name)));
-      retarget(c,a.scene,sceneM);c.name=name;clips[name]=c;});})).then(()=>def.props&&mountProps(def,sceneM).catch(e=>console.warn('Weapon failed:',def.url,e))).then(()=>{def.ready=true;});
+      retarget(c,a.scene,sceneM);c.name=name;clips[name]=c;});})).then(()=>def.props&&mountProps(def,sceneM).catch(e=>console.warn('Weapon failed:',def.url,e))).then(()=>{def.ready=true;sendSoon(sceneM);});
   },undefined,err=>{def.failed=true;console.warn('Model failed, using fallback shape:',def.url);});}
 for(const key in MODELS)if(!ON_DEMAND.has(key))needModel(key);
 // Rigs made in different places can rest their bones at different angles. Apply each rotation relative to the
