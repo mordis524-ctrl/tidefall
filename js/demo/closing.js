@@ -17,7 +17,7 @@ export function createClosing(env){
   function open(h=G.hero,two={}){   // two = with a friend (js/demo/coop.js): { guest: 28 or 29, home() }
     if(page)return;const d=book(h),t=tally(h);G.paused=true;G.running=false;G.moving=G.held=false;env.heroSnapshot?.();
     page=el('section');page.id='demoEnd';page.setAttribute('role','dialog');page.setAttribute('aria-label','The end of the demo');
-    const hero=el('div','deHero'),side=el('div','deSide'),card=el('div','deCard');
+    page.dataset.cls=h.cls;const hero=el('div','deHero'),side=el('div','deSide'),card=el('div','deCard');
     card.append(el('small','','Guest '+(two.guest||28)),el('b','',h.name),el('span','',formOf(h).title+', level '+h.lvl));
     side.append(el('p','deTop','The Drowned Keep is quiet'),el('h2','','There’s a chair for you now'));
     const rows=el('dl','deRows'),row=(pic,name,value,more)=>{const r=el('div');const i=el('i');i.innerHTML=icon(pic);r.append(i,el('dt','',name),el('dd','',value));if(more)r.append(el('small','',more));rows.append(r);};
