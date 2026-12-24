@@ -40,3 +40,12 @@ Switch off: `node tools/check-splits.mjs --off`. A hero saved with a pick loses 
 - Icons: both versions wear the ability's own picture until the new ones exist. Names tell them apart. Painted ones: change `icon` to the file name in assets/icons/skills/.
 - `build` in js/data/coop.js was NOT raised, although there is a new co-op message (`move`). Raise it when this is merged.
 - Not tested: see the end of this page.
+
+## Checked
+- `node tools/check-splits.mjs` (all six and their Apexes, one enemy and a pack, cleared in the middle, death, walls, a spot that no longer holds the hero) and `--off`.
+- In the browser, wave 3 in the Drowned Keep with real enemies: all six cast with their Apex, no page errors, programs stayed at 283. Skills screen looked at, no missing pictures. Death and restart end the ring and the spark.
+
+## Not checked, open
+- Co-op with two browsers. A real boss (rule only in the node check). The Drowned Keep's dungeon map and shut gates for Way Back. A phone. Nobody has played it by hand yet, so the feel is a guess.
+- Slow Fuse's ember is a plain glowing ball; a little fuse or cracks would make it nicer.
+- Thunder Landing and Way Back both keep the old white bolt on landing, which covers a lot. Pass It On is strong in a pack (173%).
