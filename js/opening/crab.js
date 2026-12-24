@@ -28,7 +28,7 @@ export function createCrab({ scene, enemies, makeEnemy, player, walkable, ground
     ready: () => !!MODELS.barrelCrab?.ready,
     make(x, z, y = groundY(x, z)) {
       const def = { ...ENEMIES.crab, name: 'Crab', model: 'barrelCrab', rig: 'clips', flipY: 1.6, hp: HP, dmg: 0, xp: 0, size: 2, frontArmor: 0, kbMul: 0, steady: true, ownMoves: true, yields: () => { e.hp = 1; return true; } };
-      makeEnemy('crab', x, z, def); e = enemies.at(-1); e.spawn = 1; e.staged = true; e.pooled = false; e.g.scale.setScalar(C.scale); e.g.position.set(x, y, z); for (const c of e.g.children) if (c.isSprite) c.visible = false;
+      makeEnemy('crab', x, z, def); e = enemies.at(-1); e.def.sculpt = { tall: 3.3, wide: 1.3 };/* a click anywhere on him is a click on him, not on the sand behind */ e.spawn = 1; e.staged = true; e.pooled = false; e.g.scale.setScalar(C.scale); e.g.position.set(x, y, z); for (const c of e.g.children) if (c.isSprite) c.visible = false;
       const B = {}; e.g.traverse(o => { if (o.isBone) B[o.name] = o; }); bones = B; api.play('idle'); wearRock(); return e; },
     play(name, speed = 1) { const A = e?.crabMdl?.acts; if (!A?.[name] || now === name) return; const n = A[name], o = A[now]; n.reset(); n.enabled = true; n.setEffectiveWeight(1); n.timeScale = speed; n.play(); if (o && o !== n) o.crossFadeTo(n, .22, false); now = name; },
     bars(on) { for (const c of e.g.children) if (c.isSprite) c.visible = on; solid = on; },

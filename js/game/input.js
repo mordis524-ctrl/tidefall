@@ -31,8 +31,8 @@ export function nearestTo(p,r){let best=null,bd=r;for(const e of enemies){if(e.d
 export function pickEnemy(p){let best=null,bd=1.4;for(const e of enemies){if(e.dead)continue;const d=Math.hypot(e.g.position.x-p.x,e.g.position.z-p.z);if(d<bd){bd=d;best=e;}}return best;}
 // NEW LOOKS: the tall bosses can be clicked anywhere on the body, not only at their feet
 const foot=new THREE.Vector3(),crown=new THREE.Vector3();
-function pickTall(){let best=null,bd=1;for(const e of enemies){if(e.dead||!e.def?.sculpt)continue;const h=MODELS[e.def.model]?.height||4,{x,z}=e.g.position,y=e.g.position.y+raise(x,z)/* LAND: */;
-  const k=ray.ray.distanceSqToSegment(foot.set(x,y+.5,z),crown.set(x,y+h*.8,z))/(h*.26)**2;if(k<bd){bd=k;best=e;}}return best;}
+function pickTall(){let best=null,bd=1;for(const e of enemies){if(e.dead||!e.def?.sculpt)continue;const h=e.def.sculpt.tall/* OPENING */||MODELS[e.def.model]?.height||4,{x,z}=e.g.position,y=e.g.position.y+raise(x,z)/* LAND: */;
+  const k=ray.ray.distanceSqToSegment(foot.set(x,y+.5,z),crown.set(x,y+h*.8,z))/(e.def.sculpt.wide||h*.26)**2;if(k<bd){bd=k;best=e;}}return best;}
 function press(e,first){if(!G.running)return;const p=ground(e);if(!p)return;aim.copy(p);hasAim=true;
   if(first)steer=null;   // STEER: set below, only when this press is about walking or fighting (not a chest or an NPC)
   if(first&&G.opening?.clickAt(ray.ray,e))return;   // OPENING

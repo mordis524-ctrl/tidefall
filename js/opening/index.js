@@ -124,8 +124,8 @@ export function createOpening(g) {
     const C = PLACES.crab, P = PLACES.pool; await crabReady(); if (!crab.on) crab.make(...C.rise); stand(); kid.to = [PLACES.fire[0] - 1.9, PLACES.fire[1] - 1.6]; girl.play('run');
     // he jumps back over the pool, and we see him for the first time
     pool.on(false); player.visible = true; const a = V(...E(P.stand[0], P.stand[1], 0)), b = V(...E(C.hero[0], C.hero[1], 0)), ca = crab.g.position.clone(), cb = V(...E(C.fight[0], C.fight[1], 0)); let t = 0; crab.play('walking', 1.5); sfx('jump'); sfx('crabRoar');
-    tick = dt => { t += dt; const k = Math.min(1, t / .75), m = ease(Math.min(1, t / 2.3)); player.position.lerpVectors(a, b, ease(k)); player.position.y += Math.sin(k * Math.PI) * 1.1; player.rotation.y = 0; crab.g.position.lerpVectors(ca, cb, m); crab.g.position.y = Math.max(groundY(crab.g.position.x, crab.g.position.z), ca.y * (1 - m)); crab.face(player.position, .2); if (k >= 1 && !tick.landed) { tick.landed = 1; sfx('land'); poof(b.x, b.z, .8); } };
-    leanGoal = 1; await release(2.3); await until(() => t >= 2.35); tick = null; crab.g.position.copy(cb); crab.play('idle'); sfx('crabThud'); G.shake = .3; poof(cb.x, cb.z, 2); crab.bars(true); poolSolid(false); S.fight(true); put(C.hero[0], C.hero[1], 0); hold(false); await wait(.35);
+    tick = dt => { t += dt; const k = Math.min(1, t / .75), m = ease(Math.min(1, t / 2.3)); player.position.lerpVectors(a, b, ease(k)); player.position.y += Math.sin(k * Math.PI) * 1.1; player.rotation.y = Math.atan2(cb.x - player.position.x, cb.z - player.position.z); crab.g.position.lerpVectors(ca, cb, m); crab.g.position.y = Math.max(groundY(crab.g.position.x, crab.g.position.z), ca.y * (1 - m)); crab.face(player.position, .2); if (k >= 1 && !tick.landed) { tick.landed = 1; sfx('land'); poof(b.x, b.z, .8); } };
+    leanGoal = 1; await release(2.3); await until(() => t >= 2.35); tick = null; crab.g.position.copy(cb); crab.play('idle'); sfx('crabThud'); G.shake = .3; poof(cb.x, cb.z, 2); crab.bars(true); poolSolid(false); S.fight(true); put(C.hero[0], C.hero[1], Math.atan2(C.fight[0] - C.hero[0], C.fight[1] - C.hero[1])); hold(false); await wait(.35);
     // 1. attack
     call(WORDS.fight.swing[draft.cls]); S.hint(HINTS.crab); let poke = 2.2; tick = dt => { crab.face(player.position, 1 - Math.exp(-dt * 3)); poke -= dt; if (poke < 0) { poke = 2.8; crab.play('attack'); setTimeout(() => crab.on && crab.play('idle'), 700); } crab.health(1 - Math.min(.35, crab.hits * .08)); };
     await until(() => crab.hits >= 4); S.hint(''); crab.flinch(1.4); sfx('crabRoar'); G.shake = .2; tick = null; await wait(.7);
@@ -150,11 +150,13 @@ export function createOpening(g) {
     crab.claw(0, 6); await wait(.8); return false;
   }
   async function goodbye() {
-    crab?.on && crab.remove(); hold(true); poolSolid(true); stand(); const p = player.position, sx = p.x + 1.5, sz = p.z - .5; kid.to = [sx, sz]; girl.play('run'); await until(() => !kid.to); faceTo(p.x, p.z); player.rotation.y = Math.atan2(kid.x - p.x, kid.z - p.z);
+    crab?.on && crab.remove(); hold(true); poolSolid(true); stand(); const p = player.position;
+    // she comes to stand next to him, on whichever side is not the pool
+    const spots = [[1.5, -.5], [1.5, .5], [-1.5, -.5], [-1.5, .5]].map(([a, b]) => [p.x + a, p.z + b]), free = spots.find(([a, b]) => Math.hypot(a - edge.x, b - edge.z) > 1.75 && g.walkable(a, b)) || spots[0], dir = free[0] > p.x ? 1 : -1, side = dir > 0 ? 'right' : 'left'; kid.to = free; girl.play('run'); await until(() => !kid.to); faceTo(p.x, p.z); player.rotation.y = Math.atan2(kid.x - p.x, kid.z - p.z);
     const mid = [(p.x + kid.x) / 2, groundY(p.x, p.z) + 1.15, (p.z + kid.z) / 2]; cam.pos.copy(camera.position); cam.look.set(p.x, 1, p.z); cam.fov = camera.fov; cam.roll = 0; await shot([mid[0] - .3, mid[1] + 1.5, mid[2] + 5.2], mid, { seconds: 1.5, fov: 42 });
-    await speakAll(WORDS.won, null, 'right');
+    await speakAll(WORDS.won, null, side);
     fly = { b: makeButterfly({ size: .72, glow: .35 }), pos: V(p.x - 5, 3.4, p.z + 9), goal: null, mode: 'come', a: 0, i: 0 }; scene.add(fly.b.root); fly.b.root.position.copy(fly.pos); sfx('sparkles'); await until(() => fly.mode === 'round'); await wait(2.4); fly.mode = 'trail'; kid.face = Math.atan2(PLACES.trail[0][0] - kid.x, PLACES.trail[0][1] - kid.z); await wait(1.3); faceTo(p.x, p.z);
-    await speakAll(WORDS.butterfly, null, 'right');
+    await speakAll(WORDS.butterfly, null, side);
     keep(); release(1.6); hold(false); S.hint(HINTS.follow); S.done(); kid.mode = 'wave'; const t0 = clock; tick = () => { faceTo(player.position.x, player.position.z); }; await until(() => player.position.z < 6.2 || clock - t0 > 26); S.hint(''); kid.mode = 'stand'; kid.to = [PLACES.minnow[0], PLACES.minnow[1]]; girl.play('run'); tick = null; await until(() => !kid.to); kid.mode = 'sit'; kid.face = PLACES.minnowFace; over = true;
   }
   let over = false;
@@ -167,7 +169,7 @@ export function createOpening(g) {
     if (!fly) return; const p = player.position, f = fly; f.a += dt * 2.6; let goal = V(0, 0, 0);
     if (f.mode === 'come') { goal.set(p.x + 1.1, p.y + 2.0, p.z); if (f.pos.distanceTo(goal) < .9) { f.mode = 'round'; } } else if (f.mode === 'round') goal.set(p.x + Math.cos(f.a) * 1.15, p.y + 1.7 + .25 * Math.sin(f.a * 1.7), p.z + Math.sin(f.a) * 1.15);
     else { const L = PLACES.trail, c = L[Math.min(f.i, L.length - 1)], ax = c[0] - p.x, az = c[1] - p.z, far = Math.hypot(ax, az) || 1, k = Math.min(1, 4.0 / far), gx = p.x + ax * k, gz = p.z + az * k;   // a few steps ahead of him, never out of the picture
-      if (cam.own && cam.to) goal.set(p.x - 1.15 + .2 * Math.sin(f.a * .8), p.y + 2.0 + .16 * Math.sin(f.a * 1.3), p.z - 1.1); else goal.set(gx + .35 * Math.sin(f.a * .8), groundY(gx, gz) + 1.7 + .22 * Math.sin(f.a * 1.3), gz + .35 * Math.cos(f.a * .6)); if (!cam.own && Math.hypot(p.x - c[0], p.z - c[1]) < 3.4 && f.i < L.length - 1) { f.i++; sfx('sparkles'); } if (f.i === L.length - 1 && G.boatTrip?.busy) { f.mode = 'gone'; } }
+      if (cam.own && cam.to) goal.set(p.x - 1.15 * (kid.x > p.x ? 1 : -1) + .2 * Math.sin(f.a * .8), p.y + 2.0 + .16 * Math.sin(f.a * 1.3), p.z - 1.1); else goal.set(gx + .35 * Math.sin(f.a * .8), groundY(gx, gz) + 1.7 + .22 * Math.sin(f.a * 1.3), gz + .35 * Math.cos(f.a * .6)); if (!cam.own && Math.hypot(p.x - c[0], p.z - c[1]) < 3.4 && f.i < L.length - 1) { f.i++; sfx('sparkles'); } if (f.i === L.length - 1 && G.boatTrip?.busy) { f.mode = 'gone'; } }
     if (f.mode === 'gone') goal.set(f.pos.x + 3, f.pos.y + 2, f.pos.z + 5);
     const way = goal.sub(f.pos), l = way.length(), v = Math.min(l * 2.4, f.mode === 'trail' && G.running ? 7.5 : 6.2); if (l > .01) { const w = Math.atan2(way.x, way.z); f.b.root.rotation.y = w + Math.PI; f.pos.addScaledVector(way, Math.min(1, v * dt / l)); }
     f.size = (f.size || 1) + ((cam.own ? 1 : 2.1) - (f.size || 1)) * (1 - Math.exp(-dt * 2)); f.b.root.scale.setScalar(f.size); f.b.root.position.copy(f.pos); f.b.root.position.y += Math.sin(f.a * 3.1) * .05; f.b.update(dt, { flap: l > .8 ? 7 : 4.5, open: .7 });
