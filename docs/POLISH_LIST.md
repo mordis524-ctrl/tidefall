@@ -44,7 +44,7 @@ Scores are from a scorer who had not seen the builder's score, from still pictur
 | What | Score | First fix | Link |
 |---|---|---|---|
 | Finding your hero in a big crowd (with or without statuses) | 5.7 to 6.8 | A strong ring or outline for the hero while enemies cover him; fewer bars and names in a pile | any big fight |
-| **The Tollkeeper** (a main thing, needs one more pass before he goes live) | 8.0 | Phases 2 and 3: keep the clean bell of phase 1, widen the crack, remove a chunk or two, pour light out; today it warps into a snout with eyes. Eleven Bells: waiting marks brighter, whole over stones and columns. Water: less pure white, softer foam, real drops. Smeared shoulder and hands. Name off the screen's edge | bossTest=tollkeeper |
+| **The Tollkeeper** (side chat A's pass is in) | bell 9, Eleven Bells 8.3, slam 8.5 (lead, not blind) | Water foam less pure white, smeared shoulder and hands; the bell is dark inside in his death scene | bossTest=tollkeeper |
 | Vesperlock | 8.2 | The player's trick (7.5): one clear wall into the small door, one bright door out behind him. Bar the Way (7.6): two solid doors meet before they shatter. Death (7.8): head always in sight, the eye sits in the keyhole | bossTest=vesperlock |
 | Two-handed weapons | 7 to 8 | Running: lower the weapon, let the arms sway | new=twoHands |
 | Blacksmith and Gambler | 7 to 8 | Repaint the card backs, line up the buttons, move the Gambler away from the Class Master | new=shops |
