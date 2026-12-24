@@ -5,7 +5,7 @@ export const PLACES = {
   wake: [-7.0, 16.9], fire: [-3.4, 14.6], minnow: [-5.35, 15.55], minnowFace: -1.05,
   rack: { x: [-18.4, -13.6], z: 16.9, eye: [-16, 21.0] },
   pool: { at: [-8.4, 18.0], r: 1.12, stand: [-8.4, 19.35] },
-  crab: { sea: [-6.0, 26.2], rise: [-6.7, 21.9], fight: [-9.5, 18.0], hero: [-5.3, 18.5]/* side by side: seen from the south, neither hides the other */, scale: 1.55, solid: 1.15 },
+  crab: { sea: [-6.6, 26.2], rise: [-7.25, 21.0], fight: [-9.5, 18.0], hero: [-5.3, 18.5]/* side by side: seen from the south, neither hides the other */, scale: 1.55, solid: 1.15 },
   trail: [[-5.75, 7.4], [-.2, .6], [12.4, 4.4], [16.6, 14.8], [17.4, 22.4]],
 };
 export const MINNOW = {
@@ -37,5 +37,5 @@ export const WORDS = {
   butterfly: [['minnow', 'Look at that. I think it wants you to follow it.'], ['hero', 'You’re not coming?'], ['minnow', 'I can’t. I keep feeling like somebody’s coming back here, and I’m supposed to keep the light on.'], ['hero', 'Then I’ll come back too.'], ['minnow', 'Okay. And if you meet anybody who’s missing a Minnow, tell them I’m down here.']],
   back: ['You came back! I kept the light on.', 'Still here. Still two names and one fire.'],
 };
-export const HINTS = { wreck: 'Click the wreck', weapon: 'Pick a weapon', pool: 'Click the tide pool', crab: 'Click the crab to attack', dodge: k => `Press ${k} to dodge`, first: (k, name) => `Press ${k} for ${name}`, follow: 'Follow the butterfly' };
+export const HINTS = { wreck: 'Click the wreck', weapon: 'Pick a weapon. It is your class.', pool: 'Click the tide pool', crab: 'Click the crab to attack', dodge: k => `Press ${k} to dodge`, first: (k, name) => `Press ${k} for ${name}`, follow: 'Follow the butterfly' };
 export const CLASS_ORDER = ['warrior', 'rogue', 'ranger', 'mage', 'summoner'];

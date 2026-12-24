@@ -93,15 +93,17 @@ export function gamePost(renderer,scene,camera,look) {
     if(grade) grade.uniforms.pixel.value.set(1/composer.readBuffer.width,1/composer.readBuffer.height);
     bloom.enabled=high;
   }
-  return {setSize:resize,render(){
+  // closeUp (OPENING): the soft contact shade is measured for the high play camera; up close it draws ghost edges, so it rests
+  const out={closeUp:false,setSize:resize,render(){
     if(high!==graphics.high) resize();
     if(grade) {
       grade.uniforms.planes.value.set(camera.near,camera.far);
-      grade.uniforms.ao.value=high?look.ao:0;
+      grade.uniforms.ao.value=high&&!out.closeUp?look.ao:0;
       grade.uniforms.rays.value=high?look.rays:0;
     }
     const shadow=renderer.shadowMap.type;
     if(look) renderer.shadowMap.type=T.PCFShadowMap;
     try { composer.render(); } finally { renderer.shadowMap.type=shadow; }
   }};
+  return out;
 }

@@ -17,6 +17,7 @@ export function createScreen() {
   const go = (text, f) => { const b = el('button', 'opGo', text); b.type = 'button'; b.onclick = f; return b; };
   const row = (box, title, list, now, pick) => { const s = el('div', 'opSw'); box.append(el('div', 'lbl', title), s);
     for (const [id, color, name] of list) { const b = el('button', id ? '' : 'own'); b.type = 'button'; b.title = name; b.setAttribute('aria-label', title + ': ' + name); if (color) b.style.background = color; b.classList.toggle('on', id === now); b.onclick = () => { for (const x of s.children) x.classList.toggle('on', x === b); pick(id); }; s.append(b); } };
+  const labels = [];
   const api = {
     root, dark(on) { dark.classList.toggle('off', !on); document.body.classList.toggle('opDeep', on); if (!on) setTimeout(() => dark.remove(), 1800); }, noDark() { dark.remove(); for (const l of [up, low]) l.remove(); },
     eyes(how, seconds) { for (const l of [up, low]) { l.style.setProperty('--t', seconds + 's'); l.classList.toggle('half', how === 'half'); l.classList.toggle('open', how === 'open'); } },
@@ -24,6 +25,8 @@ export function createScreen() {
     quiet() { left = 0; say.classList.remove('on'); },
     hint(text) { hint.textContent = text || hint.textContent; hint.classList.toggle('on', !!text); },
     tag(text, at) { tag.hidden = !text; if (text) { tag.textContent = text; tag.style.transform = `translate(${at[0].toFixed(1)}px,${at[1].toFixed(1)}px) translate(-50%,-50%)`; } },
+    // what stands above it is a Warrior's, a Rogue's ...: always there while he picks
+    names(list) { while (labels.length < list.length) { const b = el('div', 'opKind'); labels.push(b); root.append(b); } labels.forEach((b, i) => { const n = list[i]; b.hidden = !n?.at; if (!n?.at) return; if (b.textContent !== n.text) b.textContent = n.text; b.classList.toggle('on', n.on); b.style.transform = `translate(${n.at[0].toFixed(1)}px,${n.at[1].toFixed(1)}px) translate(-50%,0)`; }); },
     name(done) { const c = window_('opName'), i = el('input'); i.maxLength = 16; i.autocomplete = 'off'; i.setAttribute('aria-label', 'Your name'); const ok = () => { const n = i.value.trim(); if (!n) { i.focus(); i.placeholder = 'Say your name'; return; } api.close(); done(n); };
       for (const k of ['keydown', 'keyup', 'keypress']) i.addEventListener(k, e => { e.stopPropagation(); if (k === 'keydown' && e.key === 'Enter') ok(); }); c.append(el('h2', '', 'What’s your name?'), i, go('That’s my name', ok)); setTimeout(() => i.focus(), 60); },
     weapon(cls, take) { const c = window_('opWeapon'), W = CLASS_WORDS[cls]; c.append(el('h2', '', CLASSES[cls].name), el('small', '', W[0]), el('p', '', W[1]), go('Take it', take)); },
