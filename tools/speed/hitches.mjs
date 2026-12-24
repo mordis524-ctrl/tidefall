@@ -5,7 +5,7 @@
 //          hero:warrior  hero:necromancer ...   the basic attack and every key, on a crowd
 //          foes:drownedKeep ...                 every enemy, elite, rare, soul and drop of a zone, in and out
 //          rage:captain ...  the boss as he really fights      fight:iceCaverns ...  real waves      things:drownedKeep  drops, statuses, marks, level up
-//          bellwake  redmoon                    a walk past groves, camps and world bosses (tools/speed/walks.mjs)
+//          bellwake  redmoon  vesper  events:squall  events:sunskip                    a walk past groves, camps and world bosses (tools/speed/walks.mjs)
 // --profile 60 also lists what the frames whose game code took longer than 60 ms were doing.
 // A program costs 50 to 300 ms on Windows, so that column matters most. Milliseconds here are from a slow machine: only compare them with each other.
 import fs from 'fs';
@@ -49,15 +49,15 @@ const inPage = async () => {
   const end = row => { for (const k of ['texMB', 'bufMB', 'worstMB', 'game', 'draw']) row[k] = +row[k].toFixed(2); window.__rows.push(row); return row; };
   window.__watch = (label, rep, frames, each) => { const row = start(label, rep); for (let i = 0; i < frames; i++) one(row, i, each); return end(row); };
   window.__stroll = async (label, rep, frames, each) => { const row = start(label, rep); for (let i = 0; i < frames; i++) { one(row, i, each); if (i % 3 === 2) { const t = __real(); await new Promise(r => setTimeout(r, 25)); row.gap = Math.max(row.gap || 0, +(__real() - t - 25).toFixed(1)); } } return end(row); };
-  I.G.godMode = true; I.st.invuln = 9999; for (let i = 0; i < 20; i++) __pump(50);
+  I.G.godMode = true; I.st.invuln = 9999; if (!new URLSearchParams(location.search).has('bossTest')) for (let i = 0; i < 20; i++) __pump(50);
 };
 const rowsOf = p => p.evaluate(() => { const r = __rows; __rows = []; return r; });
 
 const plays = {
   async boss(g, id) {
-    await g.p.evaluate(() => { const b = tfBossTest.brain; for (let i = 0; i < 400 && !(b.boss && b.boss.spawn >= 1); i++) __pump(50); for (let i = 0; i < 60; i++) __pump(50); b.test.setAi(false); });
+    await g.p.evaluate(() => { const b = tfBossTest.brain; for (let n = 1; n <= 6; n++) __watch('entrance, part ' + n, 1, 60); for (let i = 0; i < 400 && !(b.boss && b.boss.spawn >= 1); i++) __pump(50); b.test.setAi(false); });
     const keys = await g.p.evaluate(async () => { const { BOSS_KITS } = await import('/js/data/bossKits.js'), K = BOSS_KITS[tfBossTest.brain.boss?.type || I.bossType()]; return [...new Set(['melee', 'Q', 'W', 'E', 'R', ...Object.keys(K).filter(k => /^melee|grab|bait/.test(k))])].filter(k => K[k] || k === 'melee'); });
-    const rows = []; for (const ph of [1, 2, 3]) { for (let rep = 1; rep <= REPS; rep++) { if (rep === 1) { await g.p.evaluate(([ph]) => { __watch('phase ' + ph, 1, 70, i => { if (!i) tfBossTest.brain.test.setPhase(ph); }); }, [ph]); }
+    const rows = await rowsOf(g.p); for (const ph of [1, 2, 3]) { for (let rep = 1; rep <= REPS; rep++) { if (rep === 1) { await g.p.evaluate(([ph]) => { __watch('phase ' + ph, 1, 70, i => { if (!i) tfBossTest.brain.test.setPhase(ph); }); }, [ph]); }
       for (const k of keys) await g.p.evaluate(([ph, k, rep]) => { const b = tfBossTest.brain, p = I.player.position, B = b.boss; B.hp = Math.max(B.hp, 2); I.st.dead = 0;
         if (!k.startsWith('E')) { const x = B.g.position.x, z = B.g.position.z + 4; if (W.walkable(x, z)) p.set(x, p.y, z); }
         try { __watch('P' + ph + ' ' + k, rep, k === 'R' ? 130 : 75, i => { if (!i) b.test.fire(k); }); } catch (e) { console.error('move ' + k + ' ' + e.message); } }, [ph, k, rep]); }
@@ -124,17 +124,20 @@ async function profile(p) {
   const c = await p.context().newCDPSession(p); await c.send('Profiler.enable'); await c.send('Profiler.setSamplingInterval', { interval: 400 }); await c.send('Profiler.start');
   return async () => {
     const { profile: P } = await c.send('Profiler.stop'), N = new Map(P.nodes.map(n => [n.id, n])); for (const n of P.nodes) for (const k of n.children || []) N.get(k).up = n;
-    const nm = n => n.callFrame.functionName + ' ' + n.callFrame.url.split('/').slice(-2).join('/') + ':' + (n.callFrame.lineNumber + 1), total = {}, self = {}; let frames = [], cur = null, last = null;
+    const nm = n => n.callFrame.functionName + ' ' + n.callFrame.url.split('/').slice(-2).join('/') + ':' + (n.callFrame.lineNumber + 1), total = {}, self = {}; let frames = [], cur = null, last = null; const top = (o, k, min) => Object.entries(o).filter(e => !/pump|root|anonymous\)/.test(e[0])).sort((a, b) => b[1] - a[1]).filter(e => e[1] > min).slice(0, k).map(e => '      ' + e[1].toFixed(0).padStart(6) + ' ms  ' + e[0]).join('\n');
     P.samples.forEach((id, i) => { const dt = P.timeDeltas[i] / 1000, n = N.get(id), path = []; let f = null; for (let q = n; q; q = q.up) { path.push(nm(q)); if (q.callFrame.functionName === '__pump' || q.callFrame.functionName === 'window.__pump') f = q; }
       const gc = n.callFrame.functionName === '(garbage collector)'; if (f || gc && cur) { if (!last) { cur = { ms: 0, in: {} }; frames.push(cur); } last = 1; cur.ms += dt; for (const k of new Set(path)) { cur.in[k] = (cur.in[k] || 0) + dt; total[k] = (total[k] || 0) + dt; } self[path[0]] = (self[path[0]] || 0) + dt; } else last = null; });
-    frames = frames.filter(f => f.ms > PROF).sort((a, b) => b.ms - a.ms).slice(0, 14); const top = (o, k, min) => Object.entries(o).filter(e => !/pump|root|anonymous\)/.test(e[0])).sort((a, b) => b[1] - a[1]).filter(e => e[1] > min).slice(0, k).map(e => '      ' + e[1].toFixed(0).padStart(6) + ' ms  ' + e[0]).join('\n');
+    // work between the frames: files that arrive are unpacked there
+    const gaps = []; let g = null; P.samples.forEach((id, i) => { const n = N.get(id), path = []; let inFrame = false; for (let q = n; q; q = q.up) { path.push(nm(q)); if (/__pump/.test(q.callFrame.functionName)) inFrame = true; } if (inFrame || /idle/.test(n.callFrame.functionName) || /^\(program/.test(n.callFrame.functionName)) { g = null; return; } if (!g) gaps.push(g = { ms: 0, in: {} }); const dt = P.timeDeltas[i] / 1000; g.ms += dt; for (const k of new Set(path)) g.in[k] = (g.in[k] || 0) + dt; });
+    for (const f of gaps.filter(f => f.ms > PROF).sort((a, b) => b.ms - a.ms).slice(0, 8)) console.log('   BETWEEN frames, ' + f.ms.toFixed(0) + ' ms\n' + top(f.in, 9, 6));
+    frames = frames.filter(f => f.ms > PROF).sort((a, b) => b.ms - a.ms).slice(0, 14);
     for (const f of frames) console.log('   slow stretch, ' + f.ms.toFixed(0) + ' ms\n' + top(f.in, 26, 4)); console.log('   all together, by itself\n' + top(self, 22, 20)); console.log('   all together, with what it called\n' + top(total, 40, 60));
   };
 }
 const all = {}, t0 = Date.now();
 for (const s of scenes) {
   const [kind, id] = s.split(':');
-  const q = kind === 'boss' || kind === 'rage' ? `?bossTest=${id}&lvl=35&new=${id === 'vesperlock' ? 'vesperlock' : 'none'}` : kind === 'hero' ? `?play&zone=drownedKeep&cls=${id}&lvl=40&seed=5` : kind === 'foes' || kind === 'fight' || kind === 'things' ? `?play&zone=${id}&lvl=20&seed=5` : `?play&zone=${kind}&lvl=20`;
+  const q = kind === 'boss' || kind === 'rage' ? `?bossTest=${id}&lvl=35&new=${id === 'vesperlock' ? 'vesperlock' : 'none'}` : kind === 'hero' ? `?play&zone=drownedKeep&cls=${id}&lvl=40&seed=5` : kind === 'foes' || kind === 'fight' || kind === 'things' ? `?play&zone=${id}&lvl=20&seed=5` : kind === 'vesper' ? '?play&zone=bellwake&lvl=35&new=vesperlock' : kind === 'events' ? '?play&zone=bellwake&lvl=20&event=' + (id || 'squall') : `?play&zone=${kind}&lvl=20`;
   const g = await open(dir, q + EXTRA, { w: 480, h: 270, init: hooks }); let rows = [];
   try { const sec = await g.load(400); await g.p.evaluate(inPage); const stop = PROF && await profile(g.p);
     rows = kind === 'boss' ? await plays.boss(g, id) : plays[kind] ? await plays[kind](g) : await plays.walk(g, (await import('./walks.mjs')).WALKS[kind]);

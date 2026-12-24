@@ -126,6 +126,6 @@ export function createMarkLooks({scene,player,groundY,addFx,body,play,glowTex}){
     dim(){if(NEW.markLooks)dimDrops();},
     // one of each paint for the loading screen (js/game/warmFight.js)
     samples(worn){if(!NEW.markLooks&&!worn)return [];const bone=new T.Bone(),g=new T.BoxGeometry(.1,.1,.1),n=g.attributes.position.count;g.setAttribute('skinIndex',new T.Uint16BufferAttribute(new Uint16Array(n*4),4));g.setAttribute('skinWeight',new T.Float32BufferAttribute(new Float32Array(n*4).fill(.25),4));
-      const ghost=new T.SkinnedMesh(g,ghostPaint(edgeLight()));ghost.add(bone);ghost.bind(new T.Skeleton([bone]));ghost.frustumCulled=false;const rim=new T.SkinnedMesh(g,ghostLine());rim.bind(ghost.skeleton);rim.frustumCulled=false;return [...paintSamplesOf(),ghost,rim];}
+      const ghost=new T.SkinnedMesh(g,ghostPaint(edgeLight()));ghost.add(bone);ghost.bind(new T.Skeleton([bone]));ghost.frustumCulled=false;const rim=new T.SkinnedMesh(g,ghostLine());rim.bind(ghost.skeleton);rim.frustumCulled=false;const hand=new T.BoxGeometry(.1,.1,.1);return [...paintSamplesOf(),ghost,rim,new T.Mesh(hand,ghostPaint(edgeLight())),new T.Mesh(hand,ghostPaint(null))];}   // hand: his weapon, with and without a picture on it
   };
 }
