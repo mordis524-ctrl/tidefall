@@ -58,7 +58,7 @@ Goal: all done by the end of Thursday, Dec 24. This list wins over everything ol
 - A document lists every boss entrance with a link. Keep it true whenever one is added: https://claude.ai/artifact/PbK3nC2HCmXenM8sWKo7fV
 - New bosses, their entrances and the gray dungeons stay on test links until he says they go live.
 - Not now: multiplayer in Redmoon, Glimmergut's cave, pet battles, dungeon art, ideas from research 16 to 18.
-- **When the list is done:** the Warrior's body turns while he spins (he said so in the other chat, 9:02 pm: wanted, but after the unfinished work). The look of the spin stays.
+- **Done, live (Dec 24, 1:45 am):** the Warrior's body turns while he spins, also next to a target (js/game/heroUpdate.js: the target pulled him back every frame). The look of the spin is untouched.
 - **New, 9:06 pm:** music has to start right away on the title and on direct links (it waited for a click and only then loaded the file), and no blue or empty screen at the first load. Both belong to job 1: one beautiful loading screen that covers everything and ends in "Click to begin" when the browser still blocks sound.
 - **Done, live (11:15 pm):** health bars of their own for the Captain (ship in a bottle), the Frost Troll (his hammer) and the Forge Tyrant (furnace doors). Side chat C, reviewed by the lead: 9, 8.5, 9.
 - **Every boss, mini-bosses too, gets a health bar of his own** (owner, 10:22 pm). Replaces "mini-bosses have the normal bar" further down. He calls Vesperlock one of the coolest bosses in the game (looks, scene, feel): that is the level for the others.
