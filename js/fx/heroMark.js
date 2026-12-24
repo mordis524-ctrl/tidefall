@@ -99,7 +99,7 @@ export function createHeroMark({ scene, colors, bit = 0, order = 900 }) {
     update({ body: b, x, y, z, k, cover, far = 16, size = 1, late = true }, t, dt = 0) {
       const on = !!b && (k > .02 || cover > .02), wall = k <= .02;   // wall: only a thing of the place may cover him. Then his line shows just where he is hidden, and no ring
       ground.visible = on && !wall; for (const m of lines) { m.depthTest = wall; m.depthFunc = wall ? T.GreaterDepth : T.LessEqualDepth; }
-      last = on && late;
+      last = on && late; open.transparent = back.transparent = late; under.visible = late;   // the room for his body is always made just before it, in the same list. (Faint strokes over enemies only when he comes last: they would lie on him)
       if (!on) { for (const o of extra) o.visible = false; if (body) body.scale.setScalar(1); if (own.length && !b) drop(); return; }
       if (b !== body || (wait -= dt) <= 0) { wait = .4; dress(b); }
       const F = M.far, off = Math.max(1, far / F.from), kk = wall ? cover * .8 : k;
