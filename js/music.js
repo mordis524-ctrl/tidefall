@@ -50,9 +50,9 @@ async function begin() {
   finally { if (loading === track.name) loading = null; }
 }
 
+export function startMusic(zone) { want = trackFor(zone); if (musicOn) load(want).catch(() => {}); begin(); }
 // A fight without music: the track runs on unheard and swells up again when it is let go.
 export function holdMusic(on) { if (held === !!on) return; held = !!on; apply(false); }
-export function startMusic(zone) { want = trackFor(zone); if (musicOn) load(want).catch(() => {}); begin(); }
 // Fade out quickly (used right before travelling to another zone).
 export function fadeMusic() {
   const ctx = audioContext(); if (!ctx || !gain) return;

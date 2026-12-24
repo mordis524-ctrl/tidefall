@@ -10,6 +10,7 @@ import { seamPath } from '../hexPaths.js';
 
 // the wall his sword hangs on: big dark blocks, a frame of iron, the shape of the sword drawn on it with chalk. It sinks into the floor after
 let picture = null;
+const EYE = [.030, .062, .112];   // where his eyes are, from the bone of his head
 function wall(S) {
   const T = S.THREE, W = 7.4, HI = 8.4; if (!picture) {
     const c = document.createElement('canvas'); c.width = 768; c.height = 872; const g = c.getContext('2d'); let seed = 3; const R = () => (seed = (seed * 16807) % 2147483647) / 2147483647; g.fillStyle = '#120b20'; g.fillRect(0, 0, 768, 872);
@@ -34,15 +35,18 @@ export function enter(S) {
   const real = S.held('sword'), hung = real?.clone(true); if (hung) { hung.userData.borrowed = true; const [x, z] = at(-.62 * k, -.40 * k); hung.position.set(S.at.x + x, S.y0 + 1.18 * k, S.at.z + z); hung.quaternion.setFromAxisAngle(new THREE.Vector3(0, 1, 0), yaw); hung.scale.setScalar(k * UNFIN_MODEL.props[0].length); S.add(hung); hung.visible = first; }
   const spark = ember(S), p = V(), show = on => { if (real) real.visible = on; }; show(!first); skin.stage = S.e; if (first) S.cue('rise', HIT); else S.cue('riseLate');
   const chest = () => { const b = S.bone('chest'); if (b) { b.getWorldPosition(p); p.y += .35; const [x, z] = at(0, .55); p.x += x; p.z += z; } else p.set(S.at.x, S.y0 + 4, S.at.z); return p; };
+  const eyes = [ember(S), ember(S)], FROM = S.y0 + 3.45;   // the light starts at the bottom of his ribs and climbs
   const force = (o) => skin.force({ heat: H.heat[0], chest: H.chest[0], cape: 0, blade: .6, raw: 0, crown: 0, doors: 0, cold: 0, coldB: 0, ...o });
   return {
     camera: [
-      [0, ...cam(1.5, 3.9, 3.5, -.1, 4.5, 0)], [1.95, ...cam(.75, 4.3, 3.1, 0, 4.7, 0)], [2.12, ...cam(.8, 3.8, 3.9, 0, 4.4, 0)], [2.7, ...orbit(20, 7.6, 2.3, -.3, 3.7, 0)],
+      [0, ...cam(1.5, 3.9, 3.5, -.1, 4.5, 0)], [1.95, ...cam(.75, 4.2, 3.6, 0, 4.55, 0)], [2.62, ...cam(.55, 3.9, 4.5, 0, 4.5, 0)], [2.95, ...orbit(20, 7.6, 2.3, -.3, 3.7, 0)],
       [3.35, ...orbit(34, 8.6, 1.9, -.7, 4.1, -.4)], [4.1, ...orbit(37, 9.6, 1.5, -.4, 4.2, 0)], [HIT, ...orbit(36, 10.2, 1.7, -.1, 2.9, 1.2)], [4.6, ...orbit(35, 10.9, 1.9, 0, 2.7, 1.0)], [6.6, ...orbit(27, 10.6, 2.1, 0, 2.9, 0)],
     ],
     events: [
       [.25, () => S.sfx('unfinLast')],
-      [1.98, () => { S.sfx('unfinWake'); S.shake(.3); const c = chest(); blaze?.puff(c.x, c.y, c.z, 26, { size: .42, speed: 2.8, up: 2, wide: .35 }); blaze?.puff(c.x, c.y, c.z, 34, { kind: 1, size: .05, speed: 4, up: 3, sec: 1.2 }); }],
+      [1.98, () => { S.sfx('unfinWake'); S.shake(.3); const c = chest(); blaze?.puff(c.x, c.y - .7, c.z, 26, { kind: 1, size: .045, speed: 3, up: 2, sec: 1.1 }); }],
+      // then it stands behind his shoulders, beside the horns. Never over his face
+      [2.34, () => { S.sfx('unfinHeat'); S.shake(.2); blaze?.cling(26, .52, 1.05, i => { const s = i % 2 ? 1 : -1, w = s * (.62 + Math.random() * 1.0), y = S.y0 + 4.0 + Math.random() * .5, [x, z] = at(w, -.75 - Math.random() * .3), [lx, lz] = at(s * .28, 0); return (p, d) => { p.set(S.at.x + x, y, S.at.z + z); d.set(lx, 1, lz); return 1.15; }; }); }],
       [2.75, () => S.sfx('unfinLift')],
       [3.30, () => { S.sfx('unfinHook'); show(true); if (hung) hung.visible = false; const [x, z] = at(-.62 * k, -.40 * k); blaze?.puff(S.at.x + x, S.y0 + 4.2, S.at.z + z, 18, { kind: 1, size: .05, speed: 3, up: 2, sec: .8 }); }],
       [4.12, () => S.sfx('unfinSwing')],
@@ -56,12 +60,14 @@ export function enter(S) {
     update(t, dt) {
       S.put(0, 0, 0, yaw); S.light(first ? .50 + .50 * smooth((t - 1.9) / 1.6) : 1, 1);
       // cold iron. Then the fire is there, all at once; the cape catches it when the sword comes down
-      const on = first ? ease((t - 1.96) / .5) : 1, over = first ? Math.max(0, 1 - (t - 2) / .9) : 0, c = t < HIT + .05 ? 0 : (t - HIT - .05) / .35; force({ cold: 1 - on, coldB: 0, heat: H.heat[0] + .7 * over * on + .5 * Math.max(0, 1 - Math.abs(t - HIT) * 1.4), chest: H.chest[0] * on + .6 * over * on + .35 * Math.max(0, 1 - Math.abs(t - HIT)), cape: c <= 0 ? 0 : c < 1 ? .95 * ease(c) : .95 - (.95 - H.cape[0]) * smooth((t - HIT - .9) / 1.5), blade: .6 + .5 * Math.max(0, 1 - Math.abs(t - HIT) * 1.2), doors: 0 });
+      const on = first ? sat((t - 1.96) / .12) : 1, far = first ? 3.4 * smooth((t - 1.96) / .72) - .1 : 99; skin.climb(FROM, t > 2.8 ? 99 : far);
+      { const o = S.bone('head'), k = first ? sat((t - 2.42) * 9) * (1 - .45 * sat((t - 2.6) * 3)) * sat((3.2 - t) * 4) : 0; eyes.forEach((e, i) => { if (o) { p.set((i ? 1 : -1) * EYE[0], EYE[1], EYE[2]); o.localToWorld(p); } e(p, .34, k); }); }
+      const over = first ? Math.max(0, 1 - (t - 2) / .9) : 0, c = t < HIT + .05 ? 0 : (t - HIT - .05) / .35; force({ cold: 1 - on, coldB: 0, heat: H.heat[0] + .7 * over * on + .5 * Math.max(0, 1 - Math.abs(t - HIT) * 1.4), chest: H.chest[0] * on + .6 * over * on + .35 * Math.max(0, 1 - Math.abs(t - HIT)), cape: c <= 0 ? 0 : c < 1 ? .95 * ease(c) : .95 - (.95 - H.cape[0]) * smooth((t - HIT - .9) / 1.5), blade: .6 + .5 * Math.max(0, 1 - Math.abs(t - HIT) * 1.2), doors: 0 });
       // one ember drifts in through the grate before it catches
       const u = sat((t - .55) / 1.42); if (first && t < 2.2) { chest(); const [x, z] = at(1.0 * (1 - u) ** 1.5 + .12 * Math.sin(t * 5) * (1 - u), .5 * (1 - u)); p.x += x; p.z += z; p.y += 1.5 * (1 - u) ** 1.3 - .2 * (1 - u); spark(p, .34 + .5 * sat((t - 1.8) * 6), t > .5 ? sat((t - .5) * 4) * sat((2.15 - t) * 6) : 0); } else spark(p, .1, 0);
       if (first && t > 4.5) W.position.y = S.y0 - .1 - 9.5 * smooth((t - 4.5) / 1.5);
     },
-    end() { show(true); skin.force(null); skin.stage = null; S.put(0, 0, 0, yaw); S.cue(null); },
+    end() { show(true); skin.climb(0, 99); skin.force(null); skin.stage = null; S.put(0, 0, 0, yaw); S.cue(null); },
   };
 }
 
@@ -77,7 +83,7 @@ export function die(S) {
       [.02, () => { S.sfx('bossFall'); S.sfx('unfinPain'); S.shake(.55); tear('chest', 26); tear('armR'); }], [.38, () => { tear('foreL'); tear('head', 16); S.shake(.2); }], [.75, () => { S.sfx('unfinCough'); tear('hips', 18); tear('shL'); S.shake(.25); }], [1.12, () => { tear('foreR'); tear('chest', 18); }],
       [1.5, () => { S.sfx('unfinSlam'); S.shake(.55); const [x, z] = at(0, 1.4); S.play('unfinCleave', x, z, { facing: yaw, overrides: { radius: 1.6, length: 1.6 } }); blaze?.puff(S.at.x, S.y0 + .3, S.at.z, 26, { kind: 1, size: .055, speed: 6, up: 3, sec: 1 }); soot(S.at.x, S.y0 + .3, S.at.z, 10, { speed: 2.6, up: .5 }); }],
       [2.35, () => S.sfx('unfinRoar')], [3.35, () => S.sfx('unfinCool')],
-      [4.45, () => { S.sfx('unfinCatch'); S.shake(.15); const b = S.bone('plate'); if (b) { b.getWorldPosition(from); b.scale.setScalar(.001); off = !!props?.makePlate(e.mdl.body, e.mdl.body.children[0].scale.x); } }],
+      [4.45, () => { S.sfx('unfinCatch'); S.shake(.15); const b = S.bone('plate'); if (b) { b.getWorldPosition(from); b.scale.setScalar(.001); off = !!props?.makePlate(e.mdl.body, e.mdl.body.children[0].scale.x); props?.plateHot(false); } }],
       [4.92, () => { if (off) { S.sfx('unfinAnvil', { volume: .8 }); S.shake(.18); const [x, z] = at(-.9, 3.4); blaze?.puff(S.at.x + x, S.y0 + .2, S.at.z + z, 14, { kind: 1, size: .04, speed: 3, up: 2, sec: .7 }); } }],
       [6.05, () => S.sfx('unfinLast')],
     ],
@@ -93,6 +99,6 @@ export function die(S) {
       // one ember stays in the dark furnace, and goes out
       bone('chest'); const [x, z] = at(0, .62); q.set(p.x + x, p.y + .05, p.z + z); spark(q, .85, t > 4.2 ? sat((t - 4.2) * 2) * last * .9 : 0);
     },
-    end() { skin.force(null); skin.stage = null; props?.stowPlate(); props?.makeWay?.(0, 0, null); const b = S.bone('plate'); if (b) b.scale.setScalar(1); blaze?.puff(S.at.x, S.y0 + 1.4, S.at.z, 22, { kind: 2, size: 1.3, speed: 1.4, up: 1.2, sec: 1.8, wide: 1 }); e.g.visible = false; e.lift = 0; },
+    end() { skin.force(null); skin.stage = null; props?.stowPlate(); props?.plateHot(true); props?.makeWay?.(0, 0, null); const b = S.bone('plate'); if (b) b.scale.setScalar(1); blaze?.puff(S.at.x, S.y0 + 1.4, S.at.z, 22, { kind: 2, size: 1.3, speed: 1.4, up: 1.2, sec: 1.8, wide: 1 }); e.g.visible = false; e.lift = 0; },
   };
 }

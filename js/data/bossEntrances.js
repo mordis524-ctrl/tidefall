@@ -39,7 +39,7 @@ export const ACTS = {
   hush:        { act: 'hush', seconds: 7.5, from: 3.8, again: 2.6, name: 4.7, die: 6.4, pace: [[0, .5], [.9, .75], [2.1, 1], [3.74, .58], [4.5, 1]] },   // a long quiet with her back to you, something charges, one swing at full speed; then she turns around slowly
   tollkeeper:  { act: 'tollkeeper', seconds: 6.4, from: 2.75, again: 2.8, name: 3.3, die: 6, pace: [[0, .72], [1.0, .68], [2.4, .8], [2.95, 1]] },   // was close to right (the owner): only a little slower
   emberTyrant: { act: 'forgeTyrant', seconds: 6.25, from: 3, again: 2.6, name: 3.22, die: 5.2, forge: [0, -14.6], pace: [[0, .72], [1.76, .38], [2.66, .6], [3.02, 1]] },   // he stops hammering, and turns around slowly. forge = where the fire behind him is, in the zone
-  unfinished:  { act: 'unfinished', seconds: 7.4, from: 3.75, again: 2.7, name: 4.45, die: 6.8, pace: [[0, .62], [1.94, 1], [2.4, .6], [3.2, .72], [4.1, 1]] },   // an empty suit of armor, for a long moment. Then a fire catches in it, and it reaches for its sword
+  unfinished:  { act: 'unfinished', seconds: 7.4, from: 3.75, again: 2.7, name: 4.45, die: 6.8, pace: [[0, .72], [1.94, .5], [2.72, .66], [3.2, .72], [4.1, 1]] },   // an empty suit of armor, for a long moment. Then a fire catches in it, and it reaches for its sword
   lighthouseCrab: { act: 'lighthouseCrab', seconds: 7.25, from: 3.2, again: 2.8, name: 4.26, die: 7.2, pace: [[0, .72], [1.24, .36], [1.95, 1], [2.85, .8], [4.0, 1]] },   // a lamp that can't make up its mind, then the lighthouse TURNS, very slowly, and stops; then he is up in one heave
 };
 // how fast his act runs at the moment t (a short blend, so nobody sees the gear change), and how many real seconds it lasts
