@@ -30,7 +30,7 @@ export function damageEnemy(e,amt,kbFrom,kbForce=0,stun=0,petHit=false,style=nul
   if(e.takes)d=Math.max(1,Math.round(d*e.takes));   // LAND: somebody wears the Good Coat
   if(e.flip>0)d*=2;else if(df.frontArmor){const fx=Math.sin(e.g.rotation.y),fz=Math.cos(e.g.rotation.y),ax=player.position.x-e.g.position.x,az=player.position.z-e.g.position.z,al=Math.hypot(ax,az)||1;
     if((fx*ax+fz*az)/al>.3){d=Math.round(d*df.frontArmor);blocked=true;}}
-  if(!petHit)d=Math.round(d*treeCombat.hitMul(e)*marks.hitMul(e));   // SKILLTREE: Open Wounds, Crusher, Executioner
+  if(!petHit)d=Math.round(d*treeCombat.hitMul(e)*marks.hitMul(e)*(G.demo?.help?.()||1)/* DEMO: the class that needs it */);   // SKILLTREE: Open Wounds, Crusher, Executioner
   const takes=df.boss?bossTakes(e.type,kind):1;const full=d;if(takes!==1)d=Math.max(1,Math.round(d*takes));const word=df.boss?takesWord(e.type,kind):'';   // BOSS RULES
   e.hp-=d;if(!petHit&&G.demo)G.demo.damage(d);/* DEMO: the hardest hit, for the closing page */if(!petHit){stones.onHit(e,d,crit,full);marks.onHit(e,d,crit);}else marks.onHelper(e);/* TIDEMARKS */   // STONES: on-hit Tidestones (procs come later, through stones.tick)
   num((blocked?'Blocked '+d:String(d))+word,e.g.position,!style&&(crit||d>60)?'big':'',style);sfx(blocked?'block':crit?'crit':'hit');

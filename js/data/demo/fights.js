@@ -33,7 +33,9 @@ export const BOSUN={at:[86,52],r:15,xp:.4,soft:{hp:.6,dmg:.5},   // soft: guests
     {foes:{skeleton:10,sailor:8,crab:2},next:6,wait:22,say:'That’s it. NOBODY goes to supper!'}],
   boss:{type:'sailor',name:'The Bosun',scale:1.62,hp:15,dmg:1.5,speed:.92,say:'Fine! I’ll do it MYSELF!',with:{sailor:5}}};
 // THE KEEP: the champions' room on somebody's first evening. Bots of all classes at level 4: a careful Warrior lost 3.7 of his own health there.
-export const DEMO_ELITES={elite:{hp:.66,dmg:.8},normal:{hp:.85,dmg:.75}};
+export const DEMO_ELITES={elite:{hp:.66,dmg:.72},normal:{hp:.85,dmg:.7}};
 // A little help for the class most people pick first: he stands in the middle of everything, and with one or two abilities he was the weakest of the five
 // (bots, Dec 24). The share of every hit he still feels.
-export const HELP_CLASS={warrior:.74};
+export const HELP_CLASS={warrior:.68};
+// And what his own hits are worth: he needed 100 seconds for the champions' room, everybody else 30 (bots, Dec 24, 10 am).
+export const HELP_HIT={warrior:1.3};

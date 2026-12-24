@@ -16,7 +16,7 @@ import {fighting} from '../bellwake/calm.js';
 import {STALLS} from '../data/stalls.js';
 import {BOOK,bookOf} from '../data/demo/index.js';
 import {createWays} from './ways.js';
-import {HELP_CLASS} from '../data/demo/fights.js';
+import {HELP_CLASS,HELP_HIT} from '../data/demo/fights.js';
 import {createBrawls} from './brawl.js';
 import {book} from './book.js';
 import {CAVE_BACK,CAVE_OUT,FALL,SLIDE,inCave} from '../data/demo/cave.js';
@@ -140,6 +140,7 @@ export function createDemo(g){
     pin(){const g=quests&&!quests.talking&&quests.goal();if(!g)return null;const P=player.position,at=through([P.x,P.z],g.at)||g.at;if(zone===VALE&&inCave(...at))return null;return {at:[...at],name:'Your next step',icon:'star',color:'#ffd25e',detail:document.querySelector('#qTrack b')?.textContent||''};},
     // the camera comes closer while there is nobody to fight (not in the Keep), and steps back before a camp is in reach
     closer(dt,wide){const want=zone===KEEP||wide>1.04||brawls?.on||enemies.some(e=>!e.dead&&near(e,24))?1:.84;calm+=(want-calm)*(1-Math.exp(-dt*(want>calm?2.6:.9)));return calm;},
+    help:()=>HELP_HIT[hero?.cls]||1,
     guard(d){const k=(HELP_CLASS[hero?.cls]||1)*(keep?.ease()||1);return k<1?Math.max(1,Math.round(d*k)):d;},
     cards(){return ['bosun','cook','lookout'].filter(id=>hero?.quests['demo.'+id]?.out==='done');},
     // the Keep opens for guests with a place card (js/travel.js asks; the door in the Vale too)
