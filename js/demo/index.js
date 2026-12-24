@@ -21,6 +21,7 @@ import {book} from './book.js';
 import {knocker} from './props.js';
 import {createValeTalk} from './valeTalk.js';
 import {createScenery} from './scenery.js';
+import {createStoryProps,STORY_BODIES} from './storyProps.js';
 import {createKeep} from './keep.js';
 import {createClosing} from './closing.js';
 
@@ -34,8 +35,8 @@ export function createDemo(g){
   const dress=Object.fromEntries(data.people.map(p=>[p.id,{wear:p.wear||[],build:p.build,idle:p.idle,poses:p.poses,seat:p.seat}]));
   let hero=null,quests=null,brawls=null,steps=null,tap=0;
   const folk=createPeople({scene,people:data.people.filter(p=>!p.body),dress,know:w=>!!hero&&know(hero,w,{zone})});
-  const made=new Map(data.people.filter(p=>p.body).map(p=>{const m={knocker}[p.body]();m.root.name='person:'+p.id;scene.add(m.root);return [p.id,m];}));
-  const extra=createScenery(env,zone),keep=zone===KEEP?createKeep(env):null,closing=createClosing(env),vale=zone===VALE?createValeTalk(env):null;
+  const made=new Map(data.people.filter(p=>p.body).map(p=>{const m={knocker,...STORY_BODIES}[p.body]();m.root.name='person:'+p.id;scene.add(m.root);return [p.id,m];}));
+  const extra=createScenery(env,zone),tales=createStoryProps(env,zone),keep=zone===KEEP?createKeep(env):null,closing=createClosing(env),vale=zone===VALE?createValeTalk(env):null;
   const live=()=>G.running&&!!G.hero&&!st.dead&&G.warm,near=(e,r)=>Math.hypot(e.g.position.x-player.position.x,e.g.position.z-player.position.z)<r;
 
   // ---- on foot: around corners, up to somebody ----
@@ -58,11 +59,11 @@ export function createDemo(g){
       shop,greet:()=>null,onEvent});
     brawls=createBrawls(env,quests);
     for(const p of folk.list)quests.body(p.id,p.root,{walk:p.walk});for(const [id,m] of made)quests.body(id,m.root);
-    extra.meet?.(hero,quests);keep?.meet?.(hero,quests);vale?.meet?.(hero,quests);
+    extra.meet?.(hero,quests);tales.meet(hero,quests);keep?.meet?.(hero,quests);vale?.meet?.(hero,quests);
     invite();
   }
   // Somebody who keeps a shop: `opens` on the person (js/data/demo/stories/), the one shop window of the game
-  function shop(p){if(!p.opens||!know(hero,p.opensWhen,{zone}))return null;const s=STALLS[p.id]||{ask:p.ask||'Show me what you do.',opens:p.opens,hello:p.shopHello||['Take your time.','Look, touch, think about it.'],back:'Back to '+p.name};
+  function shop(p){if(!p.opens||!know(hero,p.opensWhen,{zone}))return null;const s=STALLS[p.id]||{ask:p.ask||'Show me what you do.',opens:p.opens,hello:p.shopHello||['Take your time.','Look, touch, think about it.'],back:p.back||'Back to '+p.name};
     return {ask:s.ask,sign:hero.shopSeen?.['demo.'+p.id]?null:p.opens==='stones'?'stones':p.opens,open:line=>{(hero.shopSeen??={})['demo.'+p.id]=1;import('../game/shops.js').then(m=>m.openStall(p,s,line));}};}
   // The three cards become three stories the moment the Knocker has told him about them.
   function invite(){const m=hero.quests['demo.table'];if(!m||m.out||m.step!=='cards')return;let k=3;for(const id of ['demo.bosun','demo.cook','demo.lookout'])if(!hero.quests[id]){quests.act({type:'start',quest:id});const r=hero.quests[id];if(r)r.t+=k--;}
@@ -92,7 +93,7 @@ export function createDemo(g){
       if(api.talking){if(enemies.some(e=>fighting(e)&&near(e,24)))st.invuln=Math.max(st.invuln||0,.3);G.moving=G.held=false;steps=null;}
       if(on){follow(dt);brawls.update(dt);keep?.update(dt);bump();}
       if(closing.on||g.stage?.on){closing.update(dt);for(const m of folk.list)m.root.visible=false;return;}   // the hero alone on his stage (the Bag, the closing page)
-      extra.update?.(dt);vale?.update(on?dt:0);closing.update(dt);shout.update(dt);
+      extra.update?.(dt);tales.update(dt);vale?.update(on?dt:0);closing.update(dt);shout.update(dt);
       quests.update(on?dt:0);
       folk.update(on?dt:0,player.position.x,player.position.z);
       for(const [id,m] of made){const s=quests.talk.state;m.speak?.(!!s?.speaking&&quests.talking&&quests.book.scenes.get(s.scene)?.lines.find((l,i)=>i===s.n)?.who===id);m.update(dt);}
