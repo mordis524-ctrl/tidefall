@@ -39,11 +39,11 @@ export const CRAB_KIT = {
   Q: { name: 'Claw Grab', cooldown: 6.2, range: 9, windup: 1.45, clawM: 4.6, turn: .065, radiusM: 1.85, damage: 40, stuckSeconds: 1.45, hold: 1.05, squeeze: 82, throwM: 5, look: { warn: 'crabTelegraph', land: 'crabCrash', splash: 'crabPlume' } },
   // His light burns a share of your full health (`burn`), whatever class you are: armor doesn't keep light out. Everything else is damage as usual.
   // W: the lamp looks for you. The beam starts beside you, turns after you and overshoots. Run on, roll through it, or let something take the light
-  W: { name: 'The Lamp', cooldown: 12.5, windup: 1.5, seconds: [3.6, 4.2, 4.8], beams: [1, 2, 2], turn: [.79, .89, 1.0], accel: 1.7, start: 1.15, lengthM: 18, near: .36, widen: .070, burn: .42, grace: .8, look: { hit: 'crabScorch', mood: 'arenaTint' } },
+  W: { name: 'The Lamp', cooldown: 12.5, windup: 1.5, seconds: [3.6, 4.2, 4.8], beams: [1, 2, 2], turn: [.77, .87, .98], accel: 1.7, start: 1.15, lengthM: 18, near: .26, widen: .090, burn: .44, grace: .8, look: { hit: 'crabScorch', mood: 'arenaTint' } },
   // E: everything goes into the shell, he tips over and rolls like a barrel. Later he comes back, once and twice. speed / metres belong to boss_moves.py (ROLL)
   E: { name: 'Barrel Roll', cooldown: 10.5, windup: 1.7, again: .95, rolls: [1, 2, 3], speed: 12.5, beyond: 3.2, minM: 8, maxM: 15, halfM: 2.65, deepM: 1.35, damage: 96, knockback: 3.5, dizzySeconds: 2.4, look: { warn: 'crabLane', dust: 'crabDust', land: 'crabPlume' } },
   // R: dark. Only the lamp is there: spokes of light turn, stop, and turn the other way. Walk with the gap
-  R: { name: 'Lights Out', castAtPhase: [2, 3], cooldown: 40, dim: 1.25, rounds: [3, 3, 4], spokes: [4, 4, 5], warn: .95, turnFor: 1.75, gap: .75, speed: [.64, .64, .70], burn: .47, grace: 1.1, dark: .80, tiredSeconds: 3.2 },
+  R: { name: 'Lights Out', castAtPhase: [2, 3], cooldown: 40, dim: 1.25, rounds: [3, 3, 4], spokes: [4, 4, 5], warn: .95, turnFor: 1.75, gap: .75, speed: [.64, .64, .70], burn: .48, grace: 1.1, dark: .80, tiredSeconds: 3.2 },
   // the pearl shells: solid, they throw a shadow no light gets through, and light that stays on one gathers in it
   shells: { radiusM: 1.25, heightM: 2.3, fullAfter: .85, leak: .6 },
   freeHits: { damageTaken: 1.5, look: 'freeHitShine' },
