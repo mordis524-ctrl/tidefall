@@ -17,7 +17,7 @@ export const SEAL = {
   ink: '#0a1030',
   fair: { light: '#ffffff', body: '#e2f4f7', dark: '#8fc3d4', wave: '#1d5c7a' },
   risky: { light: '#ffd89a', body: '#ff9a2b', dark: '#c4530d', wave: '#5a1c06' },
-  crushing: { light: '#ff9a8c', body: '#ff3046', dark: '#980a2c', wave: '#3b0418' },
+  crushing: { light: '#ffb3a6', body: '#ff3046', dark: '#980a2c', wave: '#3b0418' },
   ready: { light: '#fff3b8', body: '#ffc832', dark: '#c27a10', wave: '#7a4206', seam: '#fffdf0' },
 };
 
@@ -29,7 +29,7 @@ export const SIZES = {
   quietAlpha: .85, near: 9,        // hero this close (meters), or he attacks = quiet
   gap: .1, ease: 6,                // meters between the mark and the name, how fast it changes size
   seen: 40,                        // on your screen and this close (meters) = you have seen him
-  edge: .6,                        // a name above the picture: the seal stays this high (0 = middle, 1 = top edge)
+  edge: .74,                       // a name above the picture: the seal stays this high (0 = middle, 1 = top edge)
   most: 48,                        // marks at the same time
 };
 

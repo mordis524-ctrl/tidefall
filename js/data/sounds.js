@@ -138,7 +138,7 @@ export const SOUNDS_DATA = {
   ...Object.fromEntries(Array.from({ length: 11 }, (_, i) => ['bellBeat' + i, wish('bell_beat_' + (i + 1), 1.4, .8, `Eleven Bells, bell ${i + 1} of 11 ringing out: the same note as its soft one, struck hard, with a deep thud under it.`, { echo: .45, big: true, code: 1.35, pitch: 0 })])),
 
   // ---------- boss scenes (js/boss/entrance.js). Not recorded yet: the sounds made in code play ----------
-  markHeals: wish('mark_heals', 2.4, .75, 'A small crack in glass closing with a soft click, then two warm bell notes, the second one higher. Quiet and happy.', { echo: .45, pitch: 0, code: .95 }),   // MARKS
+  markHeals: wish('mark_heals', 2.4, .75, 'A small crack in glass closing with a soft click, then two warm bell notes, the second one higher. Quiet and happy.', { echo: .45, pitch: 0, code: .6 }),   // MARKS
   doorReady: have('door_ready', 1.2, .7, 'Two ghostly lamps lighting on an old stone gate: a soft whoosh and a low, inviting chime.', { echo: .5, big: true }),
   doorHands: have('door_hands', .5, .9, 'Two gloved hands pushing hard against a huge heavy wooden door, two dull thuds close together.', { echo: .4, big: true, duck: 6 }),
   doorOpen:  have('door_open', 1.8, 1, 'A giant ancient double door with brass fittings swinging open: deep groaning hinges, stone grinding, air rushing into a dark hall.', { echo: .6, big: true }),

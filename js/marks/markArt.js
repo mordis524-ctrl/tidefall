@@ -78,7 +78,10 @@ function paint(g, kind, state, part) {
     if (!part) { g.translate(s * (boss ? .19 : .17), s * (boss ? .05 : .09)); g.rotate(s * (boss ? .13 : .06)); g.scale(.88, .88); } else g.scale(SMALL, SMALL);
     half(g, kind, side);
     if (s > 0 && !part) { const hole = new Path2D(); hole.rect(-2, -2, 4, 4); hole.addPath(path(boss ? 'M.24 .44 L.2 .9 L.8 .9 L.8 .3 L.4 .36 Z' : 'M.34 .02 L.2 .3 L.5 .5 L.9 .2 L.62 -.14 Z')); g.clip(hole, 'evenodd'); }   // the chip that is gone
-    body(g, kind, 'crushing'); g.restore();
+    body(g, kind, 'crushing');
+    // a pale edge inside the ink: to eyes that don't see red he would be a dark shape on a dark floor
+    g.strokeStyle = SEAL.crushing.light; g.lineWidth = .085; g.globalAlpha = .8; for (const d of shapes(kind, 'crushing')) { g.save(); g.clip(path(d)); g.stroke(path(d)); g.restore(); }
+    g.restore();
   }
 }
 

@@ -61,21 +61,21 @@ export function createMarks({ G, st, scene, camera, renderer, enemies, player, a
   // m = what this enemy's mark remembers: its size now, the state it shows, the one before and how long ago it changed
   function put(e, id, boss, dt) {
     const tag = tagOf(e); if (!tag || e.def.boss && e === G.boss) return;   // a boss with the big bar has it there
-    const pos = e.g.position, k = e.g.scale.x, m = e.dangerMark ??= { size: 0, state: '', was: '', t: 9, quiet: 0, shown: 0 };
+    const pos = e.g.position, k = e.g.scale.x, m = e.dangerMark ??= { state: '', was: '', t: 9, quiet: 0, low: 0, shown: 0 };
     p.set(pos.x, pos.y + raise(pos.x, pos.z) + tag.position.y * k, pos.z); const x = p.x, y = p.y, z = p.z;
     p.applyMatrix4(camera.matrixWorldInverse); const deep = -p.z; if (deep < 1) return;
-    p.applyMatrix4(camera.projectionMatrix); const high = p.y; let under = 0;
+    p.applyMatrix4(camera.projectionMatrix); const high = p.y; let low = false;
     // a tall boss whose name is above the picture: as long as you see him, his seal stays at the top edge
-    if (boss && tag.visible && high > Z.edge) { p.set(x, pos.y + raise(pos.x, pos.z) + 1, z).applyMatrix4(camera.matrixWorldInverse); p.applyMatrix4(camera.projectionMatrix); if (p.y < .97) under = (high - Z.edge) * deep * tall; }
-    if (Math.abs(p.x) > 1.25 || Math.abs(high) > 1.25 && !under) return;
+    if (boss && tag.visible && high > .93) { p.set(x, pos.y + raise(pos.x, pos.z) + 1, z).applyMatrix4(camera.matrixWorldInverse); p.applyMatrix4(camera.projectionMatrix); low = p.y < .97; }
+    if (Math.abs(p.x) > 1.25 || Math.abs(high) > 1.25 && !low) return;
     const state = stateOf(id ? hero.bossMarks[id] : null, e.def.level, level); if (m.state !== state) { m.was = m.state || state; m.t = m.state ? 0 : 9; m.state = state; } m.t += dt;
     const near = Math.hypot(player.position.x - pos.x, player.position.z - pos.z), S = boss ? Z.boss : Z.elite, ease = 1 - Math.exp(-dt * Z.ease);
-    m.quiet += ((near < Z.near || attacks(e) ? 1 : 0) - m.quiet) * ease; m.shown += ((e.g.visible ? 1 : 0) - m.shown) * Math.min(1, ease * 1.5);
+    m.low += ((low ? 1 : 0) - m.low) * ease; m.quiet += ((near < Z.near || attacks(e) ? 1 : 0) - m.quiet) * ease; m.shown += ((e.g.visible ? 1 : 0) - m.shown) * Math.min(1, ease * 1.5);
     const view = 2 * deep * tall, size = Math.max(S.meters + (S.quiet - S.meters) * m.quiet, view * (S.least + (S.quietLeast - S.least) * m.quiet)) * (state === 'ready' ? 1.18 : 1);   // the gold one has its rays around it
-    const hop = m.t < .7 ? 1 + .55 * Math.sin(Math.PI * m.t / .7) : 1, i = n++, u = tag.userData, words = tag.visible && !under, spots = at.array, o = off.array, c = cell.array;
+    const hop = m.t < .7 ? 1 + .55 * Math.sin(Math.PI * m.t / .7) : 1, i = n++, u = tag.userData, words = tag.visible, drop = words ? m.low : 0, left = words ? -((u.half ?? tag.scale.x / 2) * k + Z.gap + size * .53) : 0, spots = at.array, o = off.array, c = cell.array;
     spots[i * 3] = x; spots[i * 3 + 1] = y; spots[i * 3 + 2] = z;
     // left of the name while the name is there, else over the head, or beside him if his head is above the picture
-    const half = (u.half ?? tag.scale.x / 2) * k; o[i * 4] = words ? -(half + Z.gap + size * .53) : under ? -(Math.max(1.6, half * .8) + size * .5) : 0; o[i * 4 + 1] = words ? (u.line || 0) * k : -under; o[i * 4 + 2] = size * hop * 1.1; o[i * 4 + 3] = (1 - (1 - Z.quietAlpha) * m.quiet) * m.shown * sats(k * 1.4 - .3);
+    o[i * 4] = left; o[i * 4 + 1] = words ? (u.line || 0) * k - drop * Math.max(0, high - Z.edge) * deep * tall : 0; o[i * 4 + 2] = size * hop * 1.1; o[i * 4 + 3] = (1 - (1 - Z.quietAlpha) * m.quiet) * m.shown * sats(k * 1.4 - .3);
     const cells = CELL[boss ? 'boss' : 'elite']; c[i * 4] = cells[m.was]; c[i * 4 + 1] = cells[state]; c[i * 4 + 2] = m.t < .7 ? sats((m.t - .15) / .25) : 1; c[i * 4 + 3] = m.t < .7 ? .8 * Math.sin(Math.PI * sats(m.t / .7)) : state === 'ready' ? .1 + .1 * Math.sin(G.t * 2.4) : 0;
   }
   // On your screen and close enough: now you have seen him
