@@ -1,7 +1,15 @@
 <!doctype html>
 <!-- THE WINGED ONE, a test. A boss made from a Meshy community sculpture (CC0). She isn't placed anywhere in the world and has no name yet.
+  seraph-test.html          the fight, in the real game on an empty field at night     &god you can't be hurt   &hp=40 she starts with this share   &phase=2 (or 3) starts there   &cls=mage another class
   seraph-test.html?look     only her: drag to turn, wheel to come closer      &cam=front|game|face|back|side|low   &spin   &black her outline -->
 <meta charset=utf-8><title>The Winged One</title>
-<style>body{margin:0;overflow:hidden;background:#1b1d48}canvas{position:fixed;inset:0;touch-action:none}</style>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
-<i id=load></i><script type=module src="js/boss/seraph/look.js"></script>
+<script>
+{
+  const P = new URLSearchParams(location.search);
+  if (P.has('look')) document.write('<style>body{margin:0;overflow:hidden;background:#1b1d48}canvas{position:fixed;inset:0;touch-action:none}</style><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}<\/script><i id=load></i><script type=module src="js/boss/seraph/look.js"><\/script>');
+  else {
+    const old = P.toString(); if (!P.has('play')) P.set('play', ''); if (!P.has('lvl')) P.set('lvl', 30); P.set('zone', 'seraphField'); if (P.toString() !== old) history.replaceState(0, '', '?' + P);
+    fetch('index.html').then(r => r.text()).then(h => { h = h.replace(/<script type="module"[^>]*src="[^"]*main\.js[^"]*"[^>]*><\/script>/, '<script type="module" src="js/boss/seraph/testPage.js"><\/script>'); document.open(); document.write(h); document.close(); });
+  }
+}
+</script>

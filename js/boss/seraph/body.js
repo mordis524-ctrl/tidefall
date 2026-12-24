@@ -1,5 +1,5 @@
 // THE WINGED ONE'S BODY: the model, her paint and light, and the cloak. Drawing and physics only: nothing here hurts anybody.
-//   const b = await seraphBody(scene, renderer);  scene.add(b.root);  each frame: b.mixer.update(dt); b.update(dt)
+//   const b = await seraphBody(scene, renderer, size);  scene.add(b.root);  each frame: b.mixer.update(dt); b.update(dt)
 //   b.glow = { eyes, gem, blades, wings }   0 = out, 1 = as usual, 2 and more = white-hot        b.hit = 1 lights her up for a moment
 //   b.tip('L') where a blade ends, b.sock('chest') where a bone is (world)
 import * as T from 'three';
@@ -57,23 +57,25 @@ function clothOf(map, u, renderer) {
 }
 
 const LIMBS = [['thighL', 'shinL', .19], ['shinL', 'footL', .16], ['thighR', 'shinR', .19], ['shinR', 'footR', .16]];
-export async function seraphBody(scene, renderer) {
-  const f = await loadSeraph(), P = f.info.points, root = new T.Group(); root.name = 'seraph'; const model = SkeletonUtils.clone(f.glb.scene); root.add(model); const u = shared(); u.uGem.value.set(0, 3.55, .40, .42); u.uHead.value.set(P.head[0], P.head[1] + .2, P.head[2], .55);
+export async function seraphBody(scene, renderer, size = 1) {
+  const f = await loadSeraph(), P = f.info.points, root = new T.Group(); root.name = 'seraph'; root.scale.setScalar(size); const model = SkeletonUtils.clone(f.glb.scene); root.add(model); const u = shared(); u.uGem.value.set(0, 3.55, .40, .42); u.uHead.value.set(P.head[0], P.head[1] + .2, P.head[2], .55);
   const bones = {}, meshes = {}; model.traverse(o => { if (o.isBone) bones[o.name] = o; if (o.isMesh) meshes[o.material.name] = o; });
   const mats = { body: paintOf(0, f.bp, f.bn, u, renderer), wing: paintOf(1, f.wp, f.wn, u, renderer) }; for (const k in meshes) { const m = meshes[k]; m.material = mats[k]; m.castShadow = m.receiveShadow = true; m.frustumCulled = false; }
-  const cape = cloakMesh(clothOf(f.cloth, u, renderer)); cape.mesh.name = 'seraphCloak'; scene.add(cape.mesh);     // the cloak lives in the world, not on her: that is why it comes late
+  const cape = cloakMesh(clothOf(f.cloth, u, renderer), size); cape.mesh.name = 'seraphCloak'; scene.add(cape.mesh);     // the cloak lives in the world, not on her: that is why it comes late
   const bind = {}; meshes.body.skeleton.bones.forEach((b, i) => { bind[b.name] = meshes.body.skeleton.boneInverses[i]; }); const m4 = new T.Matrix4(), a = V(), c = V(), d = V(), bars = [], was = V(), vel = V();
   const carried = (bone, p, to = V()) => to.fromArray(p).applyMatrix4(m4.multiplyMatrices(bones[bone].matrixWorld, bind[bone])), sock = (n, to = V()) => to.setFromMatrixPosition(bones[n].matrixWorld);
-  const bar = (n1, n2, r) => { sock(n1, a); sock(n2, c); bars.push([a.x, a.y, a.z, c.x, c.y, c.z, r]); };
+  const bar = (n1, n2, r) => { sock(n1, a); sock(n2, c); bars.push([a.x, a.y, a.z, c.x, c.y, c.z, r * size]); };
   const B = { root, model, bones, meshes, cape, mixer: new T.AnimationMixer(model), acts: {}, info: f.info, uniforms: u, glow: { eyes: 1, gem: 1, blades: 1, wings: 1 }, hit: 0, wind: [...SERAPH.cloak.wind], time: 0, sock, carried, tip: (s, to = V()) => carried('sword' + s, f.info.blade[s], to) };
   for (const k of f.glb.animations) B.acts[k.name] = B.mixer.clipAction(k);
+  // when she moves faster than cloth can follow (a dive), most of the way is given to it, so that it never comes off her back
+  const last = V(), nowAt = V(); let known = false; function carry(dt) { sock('hips', nowAt); if (known && dt > 0) { d.subVectors(nowAt, last); const v = d.length() / dt, k = clamp((v - 5) / 9) * .88; if (k > 0) { const { p, q } = cape.cloth; for (let i = 0; i < p.length; i += 3) { p[i] += d.x * k; q[i] += d.x * k; p[i + 1] += d.y * k; q[i + 1] += d.y * k; p[i + 2] += d.z * k; q[i + 2] += d.z * k; } } } last.copy(nowAt); known = true; }
   function hang() {
     root.updateMatrixWorld(true); const { top, out } = cape.cloth; STRIPS.forEach((o, s) => { carried(o.bone, o.a, a); carried(o.bone, o.b, c); for (let k = 0; k < 3; k++) { d.lerpVectors(a, c, k / 2); top.set([d.x, d.y, d.z], (s * 3 + k) * 3); } d.set(c.z - a.z, 0, a.x - c.x).normalize().negate(); sock('hips', was); const mx = (a.x + c.x) / 2 - was.x, mz = (a.z + c.z) / 2 - was.z; if (d.x * mx + d.z * mz < 0) d.negate(); out.set([d.x, 0, d.z], s * 3); });
     bars.length = 0; bar('hips', 'chest', .29); for (const [x, y, r] of LIMBS) bar(x, y, r);
   }
   // hang the cloak where it would rest, without swinging
   B.settle = () => { hang(); cape.cloth.fresh = true; for (let i = 0; i < 220; i++) cape.cloth.step(1 / 120, B.wind, bars, .03); cape.draw(); };
-  B.update = dt => { B.time += dt; hang(); cape.cloth.update(dt, B.wind, bars); cape.draw(); const g = B.glow, p = 1 + .07 * Math.sin(B.time * 2.1); u.uHeat.value.set(g.eyes * p, g.gem * p, g.blades, g.wings); u.uHit.value = B.hit; B.hit = Math.max(0, B.hit - dt * 5); u.uTime.value = B.time; };
+  B.update = dt => { B.time += dt; root.updateMatrixWorld(true); carry(dt); hang(); cape.cloth.update(dt, B.wind, bars); cape.draw(); const g = B.glow, p = 1 + .07 * Math.sin(B.time * 2.1); u.uHeat.value.set(g.eyes * p, g.gem * p, g.blades, g.wings); u.uHit.value = B.hit; B.hit = Math.max(0, B.hit - dt * 5); u.uTime.value = B.time; };
   B.triangles = () => { let n = 0; for (const o of [...Object.values(meshes), cape.mesh]) n += o.geometry.index.count / 3; return n; };
   B.dispose = () => { root.removeFromParent(); cape.dispose(); cape.mesh.material.dispose(); mats.body.dispose(); mats.wing.dispose(); };
   return B;
