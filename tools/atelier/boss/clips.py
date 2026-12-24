@@ -21,7 +21,7 @@ def eul(yaw, pitch, roll):
 def nrm(a): return a / (np.linalg.norm(a) + 1e-9)
 def arc(a, b):
     a, b = nrm(a), nrm(b); v = np.cross(a, b); c = a @ b
-    if c < -.9995: return -np.eye(3)
+    if c < -.9995: p = nrm(np.cross(a, V(1, 0, 0) if abs(a[0]) < .9 else V(0, 1, 0))); return 2 * np.outer(p, p) - np.eye(3)      # straight back: half a turn (the plain minus was a mirror, not a turn)
     K = np.array([[0, -v[2], v[1]], [v[2], 0, -v[0]], [-v[1], v[0], 0]]); return np.eye(3) + K + K @ K / (1 + c)
 def about(ax, deg):
     x, y, z = nrm(np.asarray(ax, float)); a = np.radians(deg); K = np.array([[0, -z, y], [z, 0, -x], [-y, x, 0]]); return np.eye(3) + np.sin(a) * K + (1 - np.cos(a)) * K @ K

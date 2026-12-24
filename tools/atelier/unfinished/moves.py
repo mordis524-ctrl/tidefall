@@ -105,8 +105,11 @@ def cut3():
         (1.5, R2())], 1.5)
 
 # ---------- Q Rough Cut: one swing all the way around him that drags fire over the floor. The clean one is a full turn ----------
-def rough():      # phase 1: a huge haul from behind his back, 220 degrees, then he staggers
-    return bake([(0, ROUGH),
+def later(keys, *gaps):
+    """his few huge attacks: he winds up and HANGS there. gaps = (after this second, that much longer), in the times written below"""
+    return [(t + sum(more for a, more in gaps if t > a), p) for t, p in keys]
+def rough():      # phase 1: a huge haul from behind his back, 220 degrees, then he staggers. The blow is at 1.3 + .7 = 2.0
+    return bake(later([(0, ROUGH),
         (.50, R1(hip=(-.06, -.17, -.06), hipR=(-60, 12, -5), spine=(-52, 22, -6), head=(78, -14, 8), RH=(-.42, .76, -.20), C=(-.20, -.36, -.90), edge=(-1, 0, .2))),
         (1.10, dict(hip=(-.07, -.19, -.08), hipR=(-68, 12, -6), spine=(-56, 20, -8), head=(88, -12, 10), RH=(-.38, .80, -.26), C=(-.06, -.32, -.94))),
         (1.22, dict(hipR=(-26, 16, 0), spine=(-26, 24, 0), head=(36, -12, 0), RH=(-.42, .80, .36), C=(-.92, -.24, .16), edge=(-.1, 0, 1), LF=(.06, .02, .26))),
@@ -114,9 +117,9 @@ def rough():      # phase 1: a huge haul from behind his back, 220 degrees, then
         (1.42, dict(hip=(.08, -.21, .12), hipR=(44, 16, 6), spine=(48, 24, 8), head=(-52, -12, -4), RH=(.26, .80, .42), C=(.92, -.26, .22), edge=(.1, 0, -1))),
         (1.62, dict(hip=(.14, -.20, .10), hipR=(62, 14, 10), spine=(60, 20, 14), head=(-76, -6, -12), RH=(.34, .84, .16), C=(.62, -.36, -.68), RF=(.0, .04, .16))),
         (1.95, dict(hip=(.16, -.17, .04), hipR=(50, 10, 12), spine=(44, 22, 16), head=(-50, -14, -14), RF=(.04, 0, .10))),
-        (2.6, R1())], 2.6)
-def rough2():     # phase 2 and 3: there and back, two clean cuts at 1.05 and 1.75
-    return bake([(0, READY),
+        (2.9, R1())], (.5, .7)), 3.6)
+def rough2():     # phase 2 and 3: there and back, two clean cuts at 1.05 and 1.75, both + .45
+    return bake(later([(0, READY),
         (.40, R2(hip=(-.05, -.13, -.06), hipR=(-54, 4, -3), spine=(-50, 6, 0), head=(74, -4, 0), RH=(-.42, 1.04, -.14), C=(-.34, .14, -.92), edge=(-1, 0, .3))),
         (.90, dict(hipR=(-60, 4, -3), spine=(-54, 4, 0), head=(84, -2, 0), RH=(-.40, 1.08, -.20), C=(-.22, .18, -.95))),
         (.99, dict(hipR=(-20, 12, 0), spine=(-20, 18, 0), head=(28, -8, 0), RH=(-.40, .88, .38), C=(-.94, -.18, .22), edge=(-.1, 0, 1), LF=(.05, .03, .26))),
@@ -128,18 +131,18 @@ def rough2():     # phase 2 and 3: there and back, two clean cuts at 1.05 and 1.
         (1.75, dict(hip=(0, -.18, .14), hipR=(-8, 14, -2), spine=(-10, 22, 0), head=(12, -12, 0), RH=(-.08, .82, .62), C=(.04, -.28, .96), edge=(-1, 0, 0), RF=(-.05, 0, .30))),
         (1.85, dict(hipR=(-36, 12, -3), spine=(-40, 16, 0), head=(50, -8, 0), RH=(-.40, .86, .42), C=(-.94, -.20, .22), edge=(-.1, 0, -1))),
         (2.10, dict(hipR=(-44, 8, -3), spine=(-46, 8, 0), head=(62, -2, 0), RH=(-.46, .98, .12), C=(-.70, .06, -.66))),
-        (2.7, R2(RF=(-.05, 0, .06)))], 2.7)
+        (2.7, R2(RF=(-.05, 0, .06)))], (.4, .45)), 3.15)
 
 DOWN = dict(hip=(0, -.20, .05), hipR=(0, 14, 0), spine=(0, 22, 0), head=(0, -6, 0), RH=(-.015, .88, .46), C=(0, -1, .06), edge=(1, 0, 0), at=(-.20,), LF=(.09, 0, .16), RF=(-.09, 0, -.04), Re=(-1, .1, -.1), Le=(1, .1, -.1))
-def quench():     # W: he turns the point down, lifts the sword with both hands and drives it into the floor
-    return bake([(0, READY),
+def quench():     # W: he turns the point down, lifts the sword with both hands, hangs there, and drives it into the floor at 1.15 + .35 + .4 = 1.9
+    return bake(later([(0, READY),
         (.42, R2(hip=(0, -.05, -.03), hipR=(0, 0, 0), spine=(0, -4, 0), head=(0, 4, 0), RH=(-.02, 1.34, .44), C=(0, -.96, .20), edge=(1, 0, 0), at=(-.20,), Re=(-1, .2, 0), Le=(1, .2, 0), LF=(.08, 0, .10), RF=(-.08, 0, -.06))),
         (.95, dict(hip=(0, .03, -.05), hipR=(0, -6, 0), spine=(0, -16, 0), head=(0, 14, 0), RH=(-.015, 1.74, .36), C=(0, -.98, .12), Ly=(14, 12), Ry=(14, 14), wind=(0, 3, -2))),
         (1.06, dict(RH=(-.015, 1.77, .35))),
         (1.15, dict(DOWN, Ly=(0, 12), Ry=(0, 14))),
         (1.21, dict(hip=(0, -.23, .05), spine=(0, 25, 0))),
-        (2.0, dict(DOWN)),
-        (2.6, R2())], 2.6)
+        (2.6, dict(DOWN)),
+        (3.2, R2())], (.42, .35), (.95, .4)), 3.95)
 
 HELD = dict(two=(0,), LH=(.46, .86, .16), LD=(.42, -.58, .68), Lg=(1,))      # the sword in his left hand, its point low at his side
 def throw():      # E: the left hand keeps the sword, the right tears the plate off its shoulder and hurls it like a discus. It leaves the hand at 1.05
