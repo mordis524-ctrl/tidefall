@@ -17,7 +17,7 @@ export function createSky(scene){
   return {
     show(cam,high=0){if(!scene.fog)return;if(!mesh){mesh=new THREE.Mesh(new THREE.CylinderGeometry(R,R,H,40,1,true),new THREE.MeshBasicMaterial({map:paint(scene.fog.color),side:THREE.BackSide,depthWrite:false,fog:false}));mesh.renderOrder=-90;far.renderOrder=-100;mesh.frustumCulled=false;mesh.userData.painted=true;scene.add(mesh);}
       mesh.visible=true;// down in the Vale the land ends a little under the horizon; from a high place it reaches all the way there, so the mist has to stand higher
-      const up=high>6?1:0;if(up)mesh.material.color.setRGB(1.05,.83,.98);else mesh.material.color.setRGB(1,1,1);mesh.position.set(cam.position.x,cam.position.y-8*(1-up)+.5*up+H*.215,cam.position.z);},
+      const up=high>6?1:0;if(up)mesh.material.color.setRGB(1.115,.72,.985);else mesh.material.color.setRGB(1,1,1);mesh.position.set(cam.position.x,cam.position.y-8*(1-up)+.5*up+H*.215,cam.position.z);},
     hide(){if(mesh)mesh.visible=false;}
   };
 }

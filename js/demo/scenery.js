@@ -26,7 +26,7 @@ export function createScenery(env,zone){
     // Saffron Mill: the Bosun's party
     // LOOKS: the ground they have danced on since spring, the light of the fire on it, confetti, and flowers around the edge. Painted flat: it hides no warning
     {const H={...MEADOWS.honey},floor=bed([0,5.4],[12.2,8.4],H,({sand,light,petals})=>{sand(0,5.2,9,5.6);light(3.6,3,4.6,'#ffb45a');light(-4.5,7,4,'#ffd98a');light(0,-1,5,'#ffcf7a');
-        petals(0,5.2,9.2,5.8,230,['#ff6f5a','#fff1d6','#4fc0b8','#ffd05a','#ff9ac0']);},null);floor.position.y=.026;
+        petals(0,5.2,9.2,5.8,230,['#ff6f5a','#fff1d6','#4fc0b8','#ffd05a','#ff9ac0']);},null);
       const edge=flora([...ringOf(0,5.6,13.4,8.9,.5,1.35,9,['honey','sun'],.3),...ringOf(0,5.6,13.4,8.9,-1.35,-.5,9,['honey','sun'],.3),...ringOf(0,5.6,13.6,8.6,1.45,2.3,7,['honey','sun','rose'],.6),...ringOf(0,5.6,13.6,8.6,-2.3,-1.45,7,['honey','sun','rose'],.6)]);
       const g=new THREE.Group();g.add(floor,edge);put(g,86,48.6);}
     put(bosunParty(),86,48.6);for(const [x,z,r] of [[-8,0,.5],[-1.9,-4.2,.6],[1.9,-4.2,.6],[0,-4.2,.7],[-5.8,-2.2,.8],[6.3,-2,.8],[3.6,2.6,1],[-9.6,-2.9,.35],[-7.4,-3.4,.25],[7.4,-3.4,.25]])circles.push({x:86+x,z:48.6+z,r});
