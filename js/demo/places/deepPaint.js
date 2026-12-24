@@ -1,20 +1,22 @@
 // DEMO: the paint of the cave. No lamp of the scene reaches it: the light of every glow in there is worked out once, corner by corner
 // (bake), and the hero carries a small warm light of his own. So a hundred glows cost nothing, and no program is ever built twice.
 import * as T from 'three';
+import {threeSided} from './rockPaint.js';
 export const hero={at:{value:new T.Vector3()},light:{value:1}};
-export function deepPaint(o={}){
+export function deepPaint(o={},rock=false){   // rock = wears the painted rock (rockPaint.js)
   const m=new T.MeshBasicMaterial({vertexColors:true,...o});
-  m.customProgramCacheKey=()=>'deep';
+  m.customProgramCacheKey=()=>rock?'deepRock':'deep';
   m.onBeforeCompile=sh=>{
+    if(rock)threeSided(sh);
     sh.uniforms.heroAt=hero.at;sh.uniforms.heroLight=hero.light;
-    sh.vertexShader='attribute vec3 lit;varying vec3 vLit,vSpot;\n'+sh.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
-      vLit=lit;vec4 spotAt=vec4(transformed,1.);
+    sh.vertexShader='attribute vec3 lit;varying vec3 vLit,vSpot,vFace;\n'+sh.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
+      vLit=lit;vFace=normal;vec4 spotAt=vec4(transformed,1.);
       #ifdef USE_INSTANCING
         spotAt=instanceMatrix*spotAt;
       #endif
       vSpot=(modelMatrix*spotAt).xyz;`);
-    sh.fragmentShader='uniform vec3 heroAt;uniform float heroLight;varying vec3 vLit,vSpot;\n'+sh.fragmentShader.replace('#include <opaque_fragment>',`
-      vec3 facet=normalize(cross(dFdx(vSpot),dFdy(vSpot))),way=heroAt+vec3(0.,1.7,0.)-vSpot;float far=length(way);
+    sh.fragmentShader='uniform vec3 heroAt;uniform float heroLight;varying vec3 vLit,vSpot,vFace;\n'+sh.fragmentShader.replace('#include <opaque_fragment>',`
+      vec3 facet=normalize(vFace),way=heroAt+vec3(0.,1.7,0.)-vSpot;float far=length(way);
       float near=heroLight*exp(-far*far/34.)*(.3+.7*max(0.,dot(facet,way/far)));
       outgoingLight*=vLit+vec3(1.12,.86,.56)*near;
       #include <opaque_fragment>`);

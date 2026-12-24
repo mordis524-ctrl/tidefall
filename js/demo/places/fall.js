@@ -83,8 +83,11 @@ export function createFall(kit,enter){
         c*=.86+.2*(1.-vU.y);
         float edge=1.-smoothstep(.52,1.,side+(a.g-.5)*.55+(b.r-.5)*.22);
         float open=smoothstep(gap*1.55-.02,gap*1.55+.5,abs(vX)+(a.g-.5)*.5*step(.01,gap));
-        float al=edge*mix(1.,open,step(.01,gap)*smoothstep(.12,.4,vU.y))*(vO.z*(.8+.4*body)+foam*.5)*(1.-.75*smoothstep(.93,1.,vU.y));
-        c+=vec3(1.,.55,.2)*lamp*exp(-vX*vX*.55-pow((vU.y-.78)*3.2,2.))*(.35+.8*fine);
+        float al=edge*mix(1.,open,step(.01,gap)*smoothstep(.12,.4,vU.y))*(vO.z*(.8+.4*body)+foam*.5);
+        #ifndef SOLID
+          al*=1.-.75*smoothstep(.93,1.,vU.y);
+        #endif
+        c+=vec3(.75,.36,.08)*lamp*exp(-vX*vX*.55-pow((vU.y-.78)*3.2,2.))*(.35+.8*fine);
         #ifdef SOLID
           if(al<.52)discard;al=1.;
         #endif
@@ -95,7 +98,7 @@ export function createFall(kit,enter){
   {
     const xyz=[],uv=[],own=[],idx=[];
     //      middle, half width, out, speed, thickness: the wide back veil first, narrow quick ones in front
-    for(const [q,[mid,w,out,v,thick]] of [[0,3.7,0,.8,1],[-1.5,1.7,.28,1,.8],[1.35,2,.36,1.12,.8],[-.2,1.15,.55,1.35,.62],[2.5,.8,.2,1.2,.7],[-2.75,.75,.16,.95,.7]].entries()){
+    for(const [q,[mid,w,out,v,thick]] of [[0,3.1,0,.8,1],[-1.3,1.5,.3,1,.8],[1.2,1.7,.42,1.12,.8],[-.1,1.1,.65,1.35,.62],[3.05,.85,-.1,1.2,.85],[-3.15,.7,-.05,.95,.85],[2.2,.7,.55,1.3,.6]].entries()){
       const n=12,m=26;for(let j=0;j<=m;j++)for(let i=0;i<=n;i++){
         const a=i/n*2-1,f=j/m,run=Math.min(1,f/.1),drop=Math.max(0,f-.1)/.9,bow=1-.45*a*a;                 // the middle leaps furthest: seen from above the fall is round
         const y=TOPY-.02-.12*run*run-(TOPY-.1)*Math.pow(drop,1.55),z=LZ-1.5+1.75*run+(out+1.95)*Math.pow(drop,.62)*bow+out*.4;
@@ -105,7 +108,7 @@ export function createFall(kit,enter){
     const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(xyz,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setAttribute('own',new T.Float32BufferAttribute(own,4));g.setIndex(idx);
     const m=new T.Mesh(g,paint);m.position.x=LX;m.frustumCulled=false;m.renderOrder=1;root.add(m);
     // behind them all one closed sheet, so the rock never shows through
-    const core=new T.ShaderMaterial({vertexShader:paint.vertexShader,fragmentShader:paint.fragmentShader,uniforms:paint.uniforms,fog:true,side:T.DoubleSide,defines:{SOLID:''}}),b=g.clone();b.setDrawRange(0,12*26*6);const k=new T.Mesh(b,core);k.position.set(LX,0,-.1);k.scale.x=.94;k.frustumCulled=false;root.add(k);
+    const core=new T.ShaderMaterial({vertexShader:paint.vertexShader,fragmentShader:paint.fragmentShader,uniforms:paint.uniforms,fog:true,side:T.DoubleSide,defines:{SOLID:''}}),b=g.clone();b.setDrawRange(0,12*26*6);const k=new T.Mesh(b,core);k.position.set(LX,-.25,-.1);k.scale.x=.8;k.frustumCulled=false;root.add(k);
   }
   // ---- foam on the pool, mist above it ----
   const lace=(()=>{const cv=document.createElement('canvas');cv.width=cv.height=256;const g=cv.getContext('2d');
@@ -146,7 +149,7 @@ export function createFall(kit,enter){
       clock.value=t;
       const near=T.MathUtils.smoothstep(17-d,0,9),want=T.MathUtils.smoothstep(3.4-d,0,2);part+=(want-part)*(1-Math.exp(-dt*7));gap.value=part;
       const flick=.72+.14*Math.sin(t*7.3)+.1*Math.sin(t*12.7+1)+.06*Math.sin(t*23);lamp.value=near*flick*(1-.5*part);          // like a fire far inside
-      inner.material.opacity=near*flick*.34;heart.material.opacity=near*flick*.5;
+      inner.material.opacity=near*flick*.24;heart.material.opacity=near*flick*.24;
       foams.forEach((m,i)=>{const u=(t*.16+i/7)%1,a=(i%3-1)*1.9;m.position.x=LX+a+.5*Math.sin(i*2+t*.2);m.position.z=LZ+2.7+u*1.9;m.scale.set(3.2+u*2.8,1,1.9+u*1.9);m.rotation.y=i*2.1+u*.5;m.material.opacity=.85*Math.sin(Math.min(1,u*1.25+.12)*Math.PI)*(1-part*(i%3===1?.7:0));});
       mist.forEach((m,i)=>{const u=(t*(.075+.02*(i%3))+i/9)%1,far=i>5;m.position.set(LX+(i%6-2.5)*1.35+(far?u*9:0),.5+u*(far?4.6:2.4),LZ+2.9+Math.sin(i*4)*.5);const s=(far?4.2:2.9)+u*(far?4.5:2.6);m.scale.set(s,s*.55,1);m.material.opacity=(far?.3:.5)*Math.sin(u*Math.PI)*(1-.6*part);});
       bow.material.opacity=(.17+.24*T.MathUtils.smoothstep(d,7,17))*(1+.15*Math.sin(t*.7));
@@ -158,6 +161,8 @@ export function createFall(kit,enter){
       wait-=dt;if(wait<0&&Math.hypot(x-FALL.mouth[0],z-FALL.mouth[1])<1.15){wait=2;enter();}
     },
     hold(s){wait=s;},
+    // the camera leans over to the water, so the whole fall is in the picture before you stand under it
+    sway(at){const {x,z}=player.position,d=Math.hypot(x-LX,z-LZ-3),k=T.MathUtils.smoothstep(d,1.5,8)*(1-T.MathUtils.smoothstep(d,20,30))*T.MathUtils.smoothstep(z,2,9);at.x+=T.MathUtils.clamp((LX-x)*.55,-7,3)*k;at.z-=2.2*k;},
     zoom(k){const {x,z}=player.position,d=Math.hypot(x-LX,z-LZ-3);return d<31?T.MathUtils.lerp(Math.max(k,1.45),k,T.MathUtils.smoothstep(d,22,31)):k;}
   };
 }

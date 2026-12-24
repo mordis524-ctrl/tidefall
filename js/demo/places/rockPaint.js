@@ -31,9 +31,17 @@ export function rockMap(){
   for(let i=0;i<420;i++)stroke(i,60,['#fff0dc','#7a6f95','#d5c7d6','#b4a6bf'],.32,46,7);
   g.globalAlpha=1;map=new T.CanvasTexture(cv);map.colorSpace=T.SRGBColorSpace;map.wrapS=map.wrapT=T.RepeatWrapping;map.anisotropy=8;return map;
 }
+// The picture is laid on from three sides and melts at the corners, so no seam shows where a wall turns.
+export function threeSided(sh){
+  sh.vertexShader='varying vec3 vRock,vRockN;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvRock=position/8.;vRockN=normal;');
+  sh.fragmentShader='varying vec3 vRock,vRockN;\n'+sh.fragmentShader.replace('#include <map_fragment>',`
+    vec3 side=pow(abs(normalize(vRockN)),vec3(4.));side/=side.x+side.y+side.z;
+    vec4 rock3=texture2D(map,vec2(vRock.z+.39,vRock.y+vRock.x*.3))*side.x+texture2D(map,vec2(vRock.x,vRock.y+vRock.z*.3))*side.z+texture2D(map,vec2(vRock.x+.17,.5-vRock.z*1.35))*side.y;
+    diffuseColor*=rock3;`);
+}
 let stuff=null;
 // opens for the hero like every wall of the Vale (js/bellwake/visibility.js)
-export function rockStuff(){if(!stuff){stuff=new T.MeshStandardMaterial({map:rockMap(),vertexColors:true,roughness:1,color:new T.Color(1.62,1.5,1.55)});stuff.onBeforeCompile=finish.onBeforeCompile;}return stuff;}
+export function rockStuff(){if(!stuff){stuff=new T.MeshStandardMaterial({map:rockMap(),vertexColors:true,roughness:1,color:new T.Color(1.62,1.5,1.55)});const cut=finish.onBeforeCompile;stuff.onBeforeCompile=(sh,g)=>{cut?.call(stuff,sh,g);threeSided(sh);};stuff.customProgramCacheKey=()=>'demoRock';}return stuff;}
 // a flat, worn stone to step on: round shoulders, no two alike. Top at y = 0. ready for rockStuff or deepPaint
 export function slab(seed,r=1,h=.5,color='#ffffff'){
   const n=22,prof=[[0,0],[.45,.01],[.74,-.01],[.9,-.05],[1,-.16],[1.03,-.4],[.92,-1]],xyz=[],uv=[],rgb=[],idx=[],c=new T.Color(color);

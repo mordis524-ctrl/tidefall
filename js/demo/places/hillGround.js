@@ -55,7 +55,7 @@ const swell=(p,n,big)=>(drift(p.x+p.z*.6+n*9,p.y*1.25+(p.z-p.x)*.35,2.3,n)-.5)*b
 // A grid of heights, one meter apart: gentle ground wears the painted picture, steep ground is painted rock (rockPaint.js) with round edges.
 // grid {x0,z0,nx,nz,raw}  keep(x,z)=part of it  box=[x0,z0,x1,z1] of the picture  part(x,y,z)=which rock mesh
 // tint(color,x,y,z,ny,{lo,hi}) = the color of one corner; lo, hi = the lowest and highest ground close by, so feet are dark and brows are lit
-export function cutGround(grid,{keep,box,tint,part=()=>0,parts=1,steepAt=.56,fine=1.35,loose=1.25}){
+export function cutGround(grid,{keep,box,tint,part=()=>0,parts=1,steepAt=.56,fine=1.35,loose=1.25,single=true}){
   const {nx,nz,raw,x0,z0}=grid,N=nx*nz,at=(i,j)=>j*nx+i,steep=new Uint8Array(N),[X0,Z0,X1,Z1]=box;
   const u=new T.Vector3(),w=new T.Vector3(),slope=(a,b,c)=>u.subVectors(b,a).cross(w.subVectors(c,a)).normalize().y;
   const P=[],kept=new Uint8Array(N);for(let j=0,k=0;j<nz;j++)for(let i=0;i<nx;i++,k++){P.push(new T.Vector3(x0+i,raw[k],z0+j));kept[k]=keep(x0+i,z0+j)?1:0;}
@@ -67,7 +67,7 @@ export function cutGround(grid,{keep,box,tint,part=()=>0,parts=1,steepAt=.56,fin
   }
   const rock=faces.map(([a,b,c])=>slope(P[a],P[b],P[c])<steepAt),count=()=>{const t=Array.from({length:N},()=>[0,0]);faces.forEach((f,n)=>{for(const k of f)t[k][rock[n]?1:0]++;});return t;};
   // a single steep piece in a meadow is a bump, not a rock
-  for(let q=0;q<2;q++){const t=count();faces.forEach((f,n)=>{if(rock[n]&&!f.some(k=>t[k][1]>=5))rock[n]=false;});}
+  if(single){const t=count();faces.forEach((f,n)=>{if(rock[n]&&!f.some(k=>t[k][1]>=3))rock[n]=false;});}
   const touch=count();for(let k=0;k<N;k++)steep[k]=touch[k][1]&&!touch[k][0]?1:0;
   const flat={xyz:[],uv:[],idx:[]},id=new Map(),stones=Array.from({length:parts},()=>[]),c=new T.Color(),soft=new Map(),key=p=>Math.round(p.x*50)+','+Math.round(p.y*50)+','+Math.round(p.z*50);
   const span=(x,z)=>{let lo=1e9,hi=-1e9;for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++){const i=Math.round(x-x0)+a,j=Math.round(z-z0)+b;if(i<0||j<0||i>=nx||j>=nz)continue;const h=raw[at(i,j)];if(h<lo)lo=h;if(h>hi)hi=h;}return {lo,hi};};
@@ -96,7 +96,7 @@ export function cutGround(grid,{keep,box,tint,part=()=>0,parts=1,steepAt=.56,fin
   return {flat:a,rock:stones.map(mesh),brow};
 }
 // The rock of the Vale's edge: cool plum at the foot, rose in the middle, warm on the brow, moss where it is nearly flat
-const RAMP=['#5a4a80','#86699a','#bb8fa4','#eebf9f','#ffe2b4'].map(x=>new T.Color(x)),MOSS=new T.Color('#9dbb58'),DEEPMOSS=new T.Color('#5f8f62');
+const RAMP=['#6d5a78','#9a7890','#c89c9a','#f0c6a2','#ffe8c0'].map(x=>new T.Color(x)),MOSS=new T.Color('#9dbb58'),DEEPMOSS=new T.Color('#5f8f62');
 export function ramp(c,list,k){k=Math.max(0,Math.min(.999,k))*(list.length-1);const i=Math.floor(k);return c.copy(list[i]).lerp(list[i+1],k-i);}
 export function valeRock(c,x,y,z,ny,{lo,hi}){
   const up=(y-lo)/Math.max(1.5,hi-lo),n=drift(x+z*.5,y*1.4,3.1,8);
