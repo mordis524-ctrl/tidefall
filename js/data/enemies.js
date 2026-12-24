@@ -14,7 +14,7 @@ export const ENEMIES={
   vesperlock:{name:'Vesperlock',hp:11000,hpW:0,spd:[2.9,2.9],dmg:26,dmgW:0,reach:3.6,atkCd:1.6,xp:1400,size:2.3,boss:true,kbMul:0,minLevel:VESPER_LEVEL,aside:true,...VESPER_BODY,bossText:{rise:'Vesperlock'}},
   captain:{name:'The Drowned Captain',hp:3000,hpW:0,spd:[2.3,2.3],dmg:16,dmgW:0,reach:2.8,atkCd:1.6,xp:400,size:2,boss:true,kbMul:0,model:'captain'},
   // THE HUSH, final boss of the Ice Caverns (js/data/hush.js, js/boss/hush.js). Only by ?bossTest=hush for now.
-  hush:{name:'The Hush',hp:6600,hpW:0,spd:[3.1,3.1],dmg:20,dmgW:0,reach:3.5,atkCd:1.6,xp:1100,size:2.4,boss:true,kbMul:0,...HUSH_BODY,view:{from:[1.5,9],back:1.52,up:5},bossText:{rise:'The Hush turns around'}},
+  hush:{name:'The Hush',hp:7000,hpW:0,spd:[3.1,3.1],dmg:20,dmgW:0,reach:3.5,atkCd:1.6,xp:1100,size:2.4,boss:true,kbMul:0,...HUSH_BODY,view:{from:[1.5,9],back:1.52,up:5},bossText:{rise:'The Hush turns around'}},
   // THE TOLLKEEPER, final boss of the Drowned Keep (js/data/tollkeeper.js, js/boss/tollkeeper.js). Only by ?bossTest=tollkeeper for now.
   tollkeeper:{name:'The Tollkeeper',hp:8000,hpW:0,spd:[2.7,2.7],dmg:20,dmgW:0,reach:3.4,atkCd:1.6,xp:900,size:2.6,boss:true,kbMul:0,...TOLL_BODY,view:{from:[1.5,9],back:1.42,up:4.2},bossText:{rise:'The Tollkeeper stands up'}},
   // Ice Caverns boss: a Meshy troll with an ice mace (js/iceMace.js). rig:'troll' = custom animation (js/trollMotion.js).
