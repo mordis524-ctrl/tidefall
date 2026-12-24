@@ -1,0 +1,100 @@
+{
+ "clips": {
+  "idle": {
+   "seconds": 3.2,
+   "loop": true,
+   "note": "hovers, pendulum swinging, birds flitting in the cage"
+  },
+  "walk": {
+   "seconds": 1.2,
+   "loop": true,
+   "note": "a glide: leans in, swords trailing"
+  },
+  "attack": {
+   "seconds": 1.27,
+   "loop": false,
+   "hit": 0.53,
+   "note": "a long sweep with the minute hand"
+  },
+  "minute_hands": {
+   "seconds": 2.47,
+   "loop": false,
+   "hit": 1.4,
+   "note": "swords meet at twelve, then drop to a quarter to three: the four-way cross"
+  },
+  "caged_chorus": {
+   "seconds": 2.8,
+   "loop": false,
+   "hit": 1.67,
+   "note": "the cage door swings open, the birds stream out and circle, the dawn inside flares"
+  },
+  "broken_hour": {
+   "seconds": 2.33,
+   "loop": false,
+   "hit": 1.17,
+   "note": "a full spin that stops half an hour late: the slanted cross"
+  },
+  "roar": {
+   "seconds": 2.8,
+   "loop": false,
+   "note": "entrance: bows, then throws both hands to midnight and chimes"
+  },
+  "stunned": {
+   "seconds": 2.13,
+   "loop": true,
+   "note": "run down: the key ticks back and forth, the light fades"
+  },
+  "asleep": {
+   "seconds": 1.0,
+   "loop": true,
+   "note": "a clock that stopped: both swords on the floor, face down, no light"
+  },
+  "wake": {
+   "seconds": 4.47,
+   "loop": false,
+   "hit": 3.2,
+   "note": "the key jerks round, his face comes up in three ticks, the hands meet at twelve and fall open"
+  },
+  "long_hand": {
+   "seconds": 3.07,
+   "loop": false,
+   "hit": 1.3,
+   "note": "the minute hand points down a lane, stabs, then runs on clockwise for a quarter"
+  },
+  "hour_chop": {
+   "seconds": 1.47,
+   "loop": false,
+   "hit": 0.63,
+   "note": "the hour hand comes down from above"
+  },
+  "midnight": {
+   "seconds": 3.33,
+   "loop": false,
+   "hit": 2.4,
+   "note": "he rises, both hands climb round to twelve and stay there"
+  },
+  "toll_l": {
+   "seconds": 1.13,
+   "loop": false,
+   "hit": 0.4,
+   "note": "midnight: the hour hand strikes"
+  },
+  "toll_r": {
+   "seconds": 1.13,
+   "loop": false,
+   "hit": 0.4,
+   "note": "midnight: the minute hand strikes"
+  },
+  "winding": {
+   "seconds": 2.0,
+   "loop": false,
+   "note": "out of breath: he bends and his key turns by itself. Hit him now"
+  },
+  "undone": {
+   "seconds": 6.33,
+   "loop": false,
+   "hit": 2.8,
+   "note": "he runs down, sinks to the floor, the cage falls open and the larks go home"
+  }
+ }
+}
