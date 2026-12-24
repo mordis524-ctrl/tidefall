@@ -34,7 +34,7 @@ Goal: all done by the end of Thursday, Dec 24. This list wins over everything ol
 
 | # | Job | Branch | State |
 |---|---|---|---|
-| 1 | Screen fixes: smaller UI and a size choice, full screen, a real loading screen | n1-screen | started |
+| 1 | Screen fixes: smaller UI and a size choice, full screen, a real loading screen | n1-screen | **done, live** (Dec 24, 1 am). Blind: loading 8.7, fight 6.7 (old 6.3), pause 7.3 (old 6.7), settings 6.3 before the lead's fixes (old 4.7). The smaller Bag scored worse than the old one, so Medium keeps the Bag whole. Loading is about 2.5 s longer on this machine without a graphics card; to be felt on a real one. Not tried: Firefox, Safari, sound by ear |
 | 1b | Boss entrances slower, each at its own speed; the name comes sooner and stays about 3 s | n1-entrances | **done, on main** (test links): Captain 8.2 s, Tollkeeper 7.6, Frost Troll 8.9, Forge Tyrant 8.6, names 3 s. The speed track is `pace` in js/data/bossEntrances.js. Vesperlock unchanged. The Hush, The Unfinished and the Crab get theirs when they are merged |
 | 2 | Finding your hero in a big crowd; see-through only for things like trees, never bosses | n2-hero | merged, switch `heroMark` OFF. Two tries, blind 6, then 6.5 (finding 6.9, looks 6.4). Beside the old game it is night and day: before, nobody could see him at all. **Asked the owner, 0:30 am: turn it on?** Weak: gold line on lava and yellow floors, dark heroes, far camera |
 | 3 | Redmoon to main | claude/new-land | **done by the other chat**, 9 pm. COOP.build 11 |
