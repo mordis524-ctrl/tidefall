@@ -19,18 +19,20 @@ def gather():
             for b,x in w.items(): W.setdefault(b if b in B.ONCE else b+side,[]).append((o,np.asarray(x,float)))
             o+=len(v)
     V,N,Fc,U,M=np.vstack(V),np.vstack(N),np.vstack(Fc),np.vstack(U),np.concatenate(M);m=np.abs(V[:,0])<1e-6;N[m,0]=0;N/=np.linalg.norm(N,axis=1)[:,None]+1e-9;return V,N,Fc,U,M,W
+def reach(k,fr):      # her hands can't reach farther than her arms: the sword comes along. A hand that has let go (handL.h under .5) leaves its sword alone
+    P0={n:np.append(v,1.) for n,_,v in bk.BONES};far=0;fn=bk.CLIPS[k]['fn']
+    for f,D in enumerate(fr):
+        c=fn(f) if fn else {}
+        for s_ in 'RL':
+            h=float(np.clip(c.get(f'hand{s_}.h',(1,))[0],0,1));g=(D['hand'+s_]@P0['hand'+s_]-D['sword'+s_]@P0['hand'+s_])[:3]*h;far=max(far,np.linalg.norm(g));D['sword'+s_]=bk.tr(*g)@D['sword'+s_]
+    print(k,'farthest reach put right by',round(far,2),'m')
 if __name__=='__main__':
     t=time.time();bpy.ops.wm.read_factory_settings(use_empty=True);V,N,Fc,U,M,W=gather();me=bpy.data.meshes.new('seraph');me.from_pydata(V.tolist(),[],Fc.tolist())
     for k in('body','wing'): m=bpy.data.materials.new(k);m.use_nodes=True;me.materials.append(m)
     me.polygons.foreach_set('material_index',M.astype(np.int32));me.polygons.foreach_set('use_smooth',np.ones(len(Fc),bool));uv=me.uv_layers.new(name='UVMap');li=np.empty(len(me.loops),np.int32);me.loops.foreach_get('vertex_index',li);u=U[li].copy();u[:,1]=1-u[:,1];uv.data.foreach_set('uv',u.astype(np.float32).ravel())
     me.normals_split_custom_set_from_vertices(N.tolist());me.update();ob=bpy.data.objects.new('seraph',me);bpy.context.scene.collection.objects.link(ob)
     R={k:bk.solve(c) for k,c in bk.CLIPS.items()};
-    P0={n:np.append(v,1.) for n,_,v in bk.BONES}
-    for k,fr in R.items():      # her hands can't reach farther than her arms: the sword comes along
-        far=0
-        for D in fr:
-            for s_ in 'RL': g=(D['hand'+s_]@P0['hand'+s_]-D['sword'+s_]@P0['hand'+s_])[:3];far=max(far,np.linalg.norm(g));D['sword'+s_]=bk.tr(*g)@D['sword'+s_]
-        print(k,'farthest reach put right by',round(far,2),'m')
+    for k,fr in R.items(): reach(k,fr)
     # is anything stretched? every edge of her against the same edge at rest
     W4=np.zeros((len(V),len(bk.BONES)));ix={n:i for i,(n,_,_) in enumerate(bk.BONES)}
     for b,l in W.items():
@@ -43,7 +45,7 @@ if __name__=='__main__':
     print('clips solved',round(time.time()-t,1),flush=True);S.rig(ob,W,bk.BONES,R);bpy.context.scene.frame_set(0);o=OUT+'seraph.glb'
     bpy.ops.export_scene.gltf(filepath=o,export_format='GLB',export_image_format='NONE',export_animation_mode='ACTIONS',export_optimize_animation_size=True,export_optimize_animation_keep_anim_armature=False,export_force_sampling=True,export_yup=True,export_apply=False,export_skins=True,export_animations=True,export_influence_nb=4,export_tangents=False)
     S.squeeze(o,bk.CLIPS);y=lambda v:[round(float(v[0]),4),round(float(v[2]),4),round(float(-v[1]),4)]
-    json.dump(dict(height=4.3,points={n:y(v) for n,_,v in bk.BONES},blade={k:y(np.array(dict((n,v) for n,_,v in bk.BONES)['sword'+k])+np.array(bk.HELD['sword'+k][0])*2.62) for k in 'RL'},clips={k:{'seconds':round(c['n']/30,2),'loop':c['loop'],**({'hit':round(c['hit']/30,3)} if c['hit'] else {}),'note':c['note']} for k,c in bk.CLIPS.items()}),open(OUT+'seraph.json','w'),indent=1)
+    json.dump(dict(height=4.3,points={n:y(v) for n,_,v in bk.BONES},blade={k:y(np.array(dict((n,v) for n,_,v in bk.BONES)['sword'+k])+np.array(bk.HELD['sword'+k][0])*2.62) for k in 'RL'},clips={k:{'seconds':round(c['n']/30,2),'loop':c['loop'],**({'hit':[round(h/30,3) for h in c['hit']] if isinstance(c['hit'],list) else round(c['hit']/30,3)} if c['hit'] else {}),'note':c['note']} for k,c in bk.CLIPS.items()}),open(OUT+'seraph.json','w'),indent=1)
     if len(sys.argv)>1:
         for p in('body','wing'):
             for n,q in(('paint',88),('normal',86)): cv2.imwrite(OUT+f'{p}_{n}.webp',cv2.imread(WK+f'{p}_{n}.png'),[cv2.IMWRITE_WEBP_QUALITY,q])

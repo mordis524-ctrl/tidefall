@@ -215,6 +215,83 @@
    "loop": false,
    "hit": 1.333,
    "note": "rises, hangs there with everything open (1.1 s), then dives. The swords are stuck until 2.5 s"
+  },
+  "sweep": {
+   "seconds": 2.2,
+   "loop": false,
+   "hit": 1.0,
+   "note": "coils 0.9 s, then one sword and one wing go round, low over the floor"
+  },
+  "cut2": {
+   "seconds": 1.93,
+   "loop": false,
+   "hit": [
+    0.567,
+    0.933
+   ],
+   "note": "right blade, left blade"
+  },
+  "cut3": {
+   "seconds": 2.8,
+   "loop": false,
+   "hit": [
+    0.567,
+    0.933,
+    1.633
+   ],
+   "note": "right, left, a jump, both at once. Then she hangs low for a second"
+  },
+  "feathers": {
+   "seconds": 5.0,
+   "loop": false,
+   "hit": 0.9,
+   "note": "wraps herself in her wings, throws them open (0.9 s), then hangs with both blades held out until the rip"
+  },
+  "rip": {
+   "seconds": 1.93,
+   "loop": false,
+   "hit": 0.733,
+   "note": "reaches out, then pulls"
+  },
+  "rise": {
+   "seconds": 1.73,
+   "loop": false,
+   "hit": 0.567,
+   "note": "crouches in the air, one stroke, gone. The fight carries her up"
+  },
+  "aloft": {
+   "seconds": 2.0,
+   "loop": true,
+   "note": "hangs high up, flat on the air"
+  },
+  "kneel": {
+   "seconds": 3.0,
+   "loop": true,
+   "note": "on one knee, both swords in the stone, pulling. Hit her now"
+  },
+  "free": {
+   "seconds": 1.33,
+   "loop": false,
+   "hit": 0.467,
+   "note": "tears the swords out and is in the air again"
+  },
+  "stagger": {
+   "seconds": 1.6,
+   "loop": false,
+   "hit": 0.167,
+   "note": "thrown back, wings over her face, then she hangs there bent"
+  },
+  "roar": {
+   "seconds": 2.8,
+   "loop": false,
+   "hit": 0.8,
+   "note": "folds up small, then everything at once"
+  },
+  "death": {
+   "seconds": 6.2,
+   "loop": false,
+   "hit": 1.1,
+   "note": "thrown up, one wing gives out, she drops, one sword slides away. She tries to rise, looks at you, and folds her wings over herself"
   }
  }
 }
