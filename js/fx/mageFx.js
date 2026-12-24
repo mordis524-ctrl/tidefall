@@ -42,7 +42,7 @@ function mageEmber(ctx) {
   return (k, t) => {
     const beat = .5 + .5 * Math.sin(tau * t * (2 + 7 * k)), size = s.size * (.75 + .55 * k + .5 * beat * (.4 + .6 * k));
     core(1, o => { o.position.y = s.up; o.rotation.set(t * 5, t * 7, 0); o.scale.setScalar(size); });
-    light(size * 6.5, .55 + .45 * beat);
+    light(size * 5, .3 + .4 * beat);
     chips(1, (o, i, a) => { const f = frac(t * 1.6 + i * .37); o.position.set(Math.sin(a + i) * f * s.size * 2.4, s.up + f * 1.1, Math.cos(a + i) * f * s.size * 2.4); o.scale.setScalar(s.size * .26 * (1 - f)); });
     fuse.scale.setScalar(s.radius * (1 - .8 * k)); fuse.material.opacity = .45 + .55 * k;
   };
