@@ -23,7 +23,9 @@ export function createHigh(kit,hills){
   const y=(x,z)=>hills.H.groundAt(x,z),lights=[[...HIGH_START,2.6],[LAMP_AT[0],LAMP_AT[1],5.5],[103.6,129.5,4],[53.2,117.4,4],[97.6,104.4,4],[60,128,4],[86,119,4],[62,107,4]];
   const body=hillBody(hills.H,lights);root.add(body);
   for(const [x,z,r] of SOLID)kit.circles.push({x,z,r});
-  function solid(draw,seed){const m=new T.Mesh(carve(draw,seed),finish);m.castShadow=m.receiveShadow=true;root.add(m);return m;}
+  // thin things never open up for the hero (js/bellwake/carve.js): half a post is worse than a post in the way
+  const thin=paintFor(flowers(regions.honey));
+  function solid(draw,seed){const m=new T.Mesh(carve(draw,seed),thin);m.castShadow=m.receiveShadow=true;root.add(m);return m;}
 
   // ---- the way: steps of old wood, and a rope on the side where it goes down ----
   solid((o,line)=>{
@@ -103,7 +105,7 @@ export function createHigh(kit,hills){
     rack.forEach(([x,z],i)=>{const g=y(x,z);if(i%2===0){line(p.bark,[x,g-.3,z],[x,g+2.7,z],.085);o('cap',p.roof,x,g+2.82,z,.2,.24,.2);}
       if(i)line(p.wood,[rack[i-1][0],y(...rack[i-1])+2.55,rack[i-1][1]],[x,g+2.55,z],.06);});});
   const glass=['#ff7f9e','#ffb04a','#ffe07a','#9be27a','#5fe3d0','#6cc4ff','#a48bff','#e88bff','#ffd0ea'];
-  const bottles=rack.map(([x,z],i)=>{const m=new T.Mesh(carve((o,line)=>{line(p.cut,[0,0,0],[0,-.42,0],.02);o('rod',glass[i],0,-.52,0,.075,.2,.075);o('puff','+'+glass[i],0,-.86,0,.2,.27+.012*i,.2);o('rod',p.gold,0,-.41,0,.09,.05,.09);}),finish);m.position.set(x,y(x,z)+2.5,z);m.userData={t:9,near:false};root.add(m);return m;});
+  const bottles=rack.map(([x,z],i)=>{const m=new T.Mesh(carve((o,line)=>{line(p.cut,[0,0,0],[0,-.42,0],.02);o('rod',glass[i],0,-.52,0,.075,.2,.075);o('puff','+'+glass[i],0,-.86,0,.2,.27+.012*i,.2);o('rod',p.gold,0,-.41,0,.09,.05,.09);}),thin);m.position.set(x,y(x,z)+2.5,z);m.userData={t:9,near:false};root.add(m);return m;});
 
   // ---- 2: signal flags, and one sock ----
   const sail=n=>carve(o=>{const c=[['#ff5d6c','#fff0c2'],['#3fb9c9','#ffde77'],['#ffde77','#a02468'],['#fff0c2','#32629e']][n];
@@ -111,7 +113,7 @@ export function createHigh(kit,hills){
     for(let i=0;i<6;i++){const h=.86-i*.12;o('box',i%2?c[1]:c[0],0,-.07-i*.145,.0,h,.15,.035);}});
   const line2={n:11,a:[FLAGS.a[0],23.3,FLAGS.a[1]],b:[FLAGS.b[0],25.2,FLAGS.b[1]]},rope=t=>line2.a.map((v,i)=>v+(line2.b[i]-v)*t-(i===1?Math.sin(t*Math.PI)*.7:0));
   solid((o,line)=>{for(const q of [line2.a,line2.b]){line(p.bark,[q[0],q[1]-3.5,q[2]],[q[0],q[1]+.3,q[2]],.1);o('bud',BRASS,q[0],q[1]+.42,q[2],.17);}for(let i=0;i<14;i++)line(p.cut,rope(i/14),rope((i+1)/14),.03);});
-  const cloths=[0,1,2,3].map(n=>{const m=new T.InstancedMesh(sail(n),finish,n===3?1:4);m.frustumCulled=false;m.count=0;root.add(m);return m;}),pose=new T.Matrix4(),turn=new T.Quaternion(),bend=new T.Euler(0,0,0,'YXZ'),one=new T.Vector3(1,1,1),spot=new T.Vector3();
+  const cloths=[0,1,2,3].map(n=>{const m=new T.InstancedMesh(sail(n),thin,n===3?1:4);m.frustumCulled=false;m.count=0;root.add(m);return m;}),pose=new T.Matrix4(),turn=new T.Quaternion(),bend=new T.Euler(0,0,0,'YXZ'),one=new T.Vector3(1,1,1),spot=new T.Vector3();
   const lineYaw=Math.atan2(line2.b[0]-line2.a[0],line2.b[2]-line2.a[2])+Math.PI/2;
   function wave(t){for(const m of cloths)m.count=0;for(let i=0;i<line2.n;i++){const m=cloths[i===7?3:i%3],[a,b,c]=rope((i+.7)/(line2.n+.4));bend.set(.55+.3*Math.sin(t*2.6+i*.9)+.12*Math.sin(t*5.3+i),lineYaw+.12*Math.sin(t*1.7+i),.08*Math.sin(t*3+i*1.7));pose.compose(spot.set(a,b,c),turn.setFromEuler(bend),one);m.setMatrixAt(m.count++,pose);}for(const m of cloths)m.instanceMatrix.needsUpdate=true;}
 
@@ -130,9 +132,11 @@ export function createHigh(kit,hills){
     const x=42+R()*70,z=95+R()*45,g=R();if(!grows(x,z))continue;
     const h=y(x,z),n=Math.abs(y(x+1,z)-y(x-1,z))+Math.abs(y(x,z+1)-y(x,z-1));
     if(z<100.5&&x>52&&x<97)continue;                      // the north face looks down on the Vale: bare rock
-    if(n>5.2){if(g<.12)put(5,x,z,.8+R()*.5);continue;}
+    if(n>4.6)continue;
     if(g<.2)put(h>12?0:1,x,z,.6+R()*.5);else if(g<.62){put(R()<h/26?2:3,x,z,.8+R()*.6);put(4,x,z,.8+R()*.6);}else if(g<.68)put(5,x,z,.5+R()*.4);
   }
+  // tufts and small gardens hang over the brow of every wall, and stand at its foot
+  for(const q of body.userData.brow){if(q.z<100.5&&q.x>52&&q.x<97||onWay(q.x,q.z).d<HALF+.35&&R()<.75)continue;const g=R(),x=q.x+(R()-.5)*.5,z=q.z+(R()-.5)*.5;if(g<.3)put(q.y>12?0:1,x,z,.3+R()*.28);else if(g<.8){put(g<.55?2:3,x,z,.6+R()*.4);put(4,x,z,.7+R()*.5);}}
   for(const k of kinds){const m=new T.InstancedMesh(k.geo,k.mat,k.list.length);k.list.forEach((x,i)=>m.setMatrixAt(i,x));m.computeBoundingSphere();m.receiveShadow=k.mat===finish;root.add(m);}
   // trees stand where they never hide the way or the view: north of a turn, or out on a shoulder
   const TREES=[[49.6,107.8,.8,1],[64.6,127.4,.85,1],[78.5,128.4,1,0],[93.5,127.2,.95,0],[66,116.4,.72,1],[80.5,116.6,.8,0],[91.6,113.6,.7,1],[101.2,113.8,.9,0],[104.6,106,.8,0],[58.4,97.8,.78,1],[88.6,97.6,.6,0]];
