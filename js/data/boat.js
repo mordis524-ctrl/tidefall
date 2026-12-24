@@ -4,7 +4,7 @@
 // the boat's middle; away = how it leaves: meters to the side, meters toward the camera, and the turn (his bow points toward the camera), over `sail` seconds.
 export const BOAT = {
   hop: .6, sail: 2.6, near: .75,
-  startIsland: { to: 'bellwake', step: [17.55, 23.6], arrive: [16.9, 22.6], seat: [-.12, .20, -1.02], away: [2.4, 8.2, .5], sail: 2.9 },
+  startIsland: { to: 'bellwake', step: [17.55, 23.6], arrive: [16.9, 22.6], seat: [-.12, .20, -1.02], away: [2.8, 9.4, .5], sail: 2.9 },
   bellwake: { to: 'startIsland', berth: { x: -7.4, z: 104.2, yaw: .42, water: 0, swell: .35 }, step: [-3.3, 103.1], seat: [-.12, .20, -1.02], away: [.9, 2.3, .15], sail: 1.5 },
 };
 // The first ride, then every other one. {name} = the hero.

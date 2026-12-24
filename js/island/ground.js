@@ -45,8 +45,8 @@ export function makeGround(ctx, { solids }) {
       c=mix(c,way,path);c*=1.-.26*lip;
       // rock under the knoll's face
       float face=smoothstep(-.75,-.45,F.a)*smoothstep(.12,-.05,F.a);c=mix(c,ramp3(kLow*.8,kLow,kMid,clamp(s,0.,1.)),face);
-      c*=mix(.66,1.,smoothstep(-.15,.75,G.r+.25*(mid-.5)));          // where stones and props meet the ground
-      float onGreen=clamp(grass*(1.-path)*(1.-face),0.,1.);sunny=max(sunny,sunSpots(q,1.));c=mix(sandShade(c,shadeC,sunny),leafShade(c,sunny),onGreen);a=1.;` });
+      c*=mix(vec3(.70,.63,.83),vec3(1.),smoothstep(-.15,.75,G.r+.25*(mid-.5)));          // where stones and props meet the ground
+      sunny=mix(sunny,leafyShadow(vec2(d1.g,d3.g)*1.1,vec2(d3.b,d1.b),.0165),clamp(grass*(1.-face),0.,1.));float onGreen=clamp(grass*(1.-path)*(1.-face),0.,1.);sunny=max(sunny,sunSpots(q,1.));c=mix(sandShade(c,mix(shadeC,vec3(.70,.70,.83),path),sunny),leafShade(c,sunny),onGreen);a=1.;` });
   const o = own(new T.Mesh(g, m)); o.name = 'islandGround'; ctx.scene.add(o); return o;
 }
 

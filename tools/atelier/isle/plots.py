@@ -19,8 +19,8 @@ def forge_floor():      # dark, heat proof bricks laid in a herringbone, scorche
             for j in range(m):
                 cx,cz=-(w-.86)/2+(i+.5)*A,-(d-.86)/2+(j+.5)*B
                 for k in (-1,1):
-                    t=(i+j)%2; X,Z=(cx+k*A/4,cz) if t else (cx,cz+k*B/4); hot=np.exp(-(X**2/4+(Z+1.1)**2/1.8)); red=r.random()<.10+.55*hot
-                    box((X,.06+.018*r.random(),Z),((A/2 if t else A)-.035,.11,(B if t else B/2)-.035),'coral' if red else 'ash',(.34 if red else .62)+.18*(r.random()-.5)-.12*hot,.035,.02*(r.random()-.5))
+                    t=(i+j)%2; X,Z=(cx+k*A/4,cz) if t else (cx,cz+k*B/4); hot=np.exp(-(X**2/4+(Z+1.1)**2/1.8)); red=r.random()<.03+.42*hot
+                    box((X,.06+.018*r.random(),Z),((A/2 if t else A)-.035,.11,(B if t else B/2)-.035),'coral' if red else 'ash',(.25 if red else .62)+.18*(r.random()-.5)-.12*hot,.035,.02*(r.random()-.5))
         border(w,d,'ash',2)
 def cutter_floor():     # big pale slabs of every shape, laid right to the border
     from scipy.spatial import Voronoi

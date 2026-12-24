@@ -1,5 +1,5 @@
 // The start island: the first place a player sees. Places and colors: js/data/startIsland.js. Pieces: js/kit/shoreKit.js.
-// Not linked from anywhere yet. Test: ?play&zone=startIsland, and &island=all with its three buildings standing.
+// Only by link until the story opens it. Test: ?play&zone=startIsland, and &island=all with its three buildings standing.
 import { PLAN } from '../data/startIsland.js';
 import { stand, floorAt } from '../island/shape.js';
 import { chart } from '../island/chart.js';

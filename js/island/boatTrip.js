@@ -4,9 +4,11 @@ import * as T from 'three';
 import { BOAT, WENDELL } from '../data/boat.js';
 import { createTalk } from '../quests/talk.js';
 import { personLight } from '../quests/lights.js';
+import { LIGHTS } from '../data/questLook.js';
 import { boat, makeBoat } from './life.js';
 import { time, ready } from './paint.js';
 import { mixers } from './props.js';
+import { hullSpeed } from './sea.js';
 
 if (!document.querySelector('link[href*="css/quests.css"]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('../../css/quests.css', import.meta.url).href; document.head.append(l); }
 const ease = t => t * t * (3 - 2 * t);
@@ -36,7 +38,7 @@ export function createBoatTrip({ zone, scene, player, camera, G, st, moveTo, tra
   }
   function board() { phase = 'hop'; t = 0; from.copy(player.position); boat.play('sail'); sfx('dodge'); }
   const seat = out => out.set(...S.seat).applyMatrix4(boat.root.matrixWorld);
-  function back() { phase = ''; boat.move(0, 0, 0); boat.play('idle_bob'); player.position.copy(from); hold(false); }
+  function back() { phase = ''; hullSpeed.value = 0; boat.move(0, 0, 0); boat.play('idle_bob'); player.position.copy(from); hold(false); }
 
   const api = {
     get busy() { return talk.on || !!phase; },
@@ -51,7 +53,7 @@ export function createBoatTrip({ zone, scene, player, camera, G, st, moveTo, tra
       if (!boat.root) return;
       if (going) { still = G.moving ? 0 : still + dt; if (far() < S.near) greet(); else if (still > .25) { going = false; if (far() < 1.9) greet(); } }
       if (talk.on && face()) { const w = Math.atan2(v.x - player.position.x, v.z - player.position.z); let d = w - player.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); player.rotation.y += d * (1 - Math.exp(-dt * 9)); }
-      light.show(rides() || coop.on ? null : 'blue'); if (face()) light.update(dt, [v.x, v.y + .45, v.z], Math.min(1, Math.max(0, (24 - far()) / 6)), api.busy || !G.hero);
+      light.show(rides() || coop.on ? null : 'blue'); if (face()) light.update(dt, [v.x, v.y - 1.3, v.z], Math.min(1, Math.max(0, (24 - far()) / 6)), api.busy || !G.hero, 1 + 1.75 / LIGHTS.height);   // its glow lies on the deck, the sign floats over his hat
       talk.update(dt);
       if (!phase) return; t += dt;
       boat.root.updateWorldMatrix(true, false);
@@ -59,7 +61,7 @@ export function createBoatTrip({ zone, scene, player, camera, G, st, moveTo, tra
         const k = Math.min(1, t / S.hop), q = ease(k); seat(at); player.position.lerpVectors(from, at, q); player.position.y += Math.sin(k * Math.PI) * .75;
         if (k >= 1) { phase = 'sail'; t = 0; sfx('wave'); }
       } else {
-        const k = t / S.sail, q = k * k * (1.6 - .6 * Math.min(k, 1)), [a, b, c] = S.away; boat.move(a * q * q, b * q, c * ease(Math.min(1, k)));
+        hullSpeed.value = Math.min(1, t / S.sail * 2.2); const k = t / S.sail, q = k * k * (1.6 - .6 * Math.min(k, 1)), [a, b, c] = S.away; boat.move(a * q * q, b * q, c * ease(Math.min(1, k)));
         boat.root.updateWorldMatrix(true, false); seat(at); player.position.copy(at); player.rotation.y = boat.root.rotation.y;
         if (!sent && k > .72) { sent = true; if (G.hero) G.hero.boatRides = rides() + 1; if (!travel.go(S.to)) { if (G.hero) G.hero.boatRides = rides() - 1; sent = false; back(); } }
       }

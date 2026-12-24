@@ -63,7 +63,7 @@ export function makeTurf(ctx, { free, seed = 5 }) {
     code: `vec4 t=texture2D(art,vCell);if(t.a<.5)discard;
       if(vKind.x<3.5){ float big=texture2D(ground,at.xz*.021+.2).b;float k=clamp(t.r*(.32+.78*vT)+(vKind.y-.5)*.22+(vKind.z-.5)*.22+(big-.5)*.5,0.,1.);c=k<.45?mix(tLow,tMid,k/.45):mix(tMid,tSun,(k-.45)/.55);c=mix(c,tTip,smoothstep(.72,1.,k)*.8);c*=.80+.24*smoothstep(0.,.5,vT); }
       else c=t.rgb*(.94+.12*vKind.y);
-      sunny=max(sunny,sunSpots(at.xz,1.));c=leafShade(c,sunny);a=1.;` });
+      {vec3 g1=texture2D(ground,at.xz*.19).rgb,g2=texture2D(ground,at.xz*.31+vec2(.13,.71)).rgb;sunny=leafyShadow(vec2(g1.g,g2.g)*1.1,vec2(g2.b,g1.b),.0165);}sunny=max(sunny,sunSpots(at.xz,1.));c=leafShade(c,sunny);a=1.;` });
   own(o); o.name = 'islandTurf'; ctx.scene.add(o);
 
   // the hanging edge: along the green, and round the top of the knoll
