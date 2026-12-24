@@ -24,7 +24,7 @@ export const ORREN_PLACE = {
 };
 
 // ---------- body ----------
-export const ORREN_MODEL = { url: 'assets/models/blender/bosses/orren_dusk.glb', height: 6.5, alias: { walking: 'walk', running: 'walk', run: 'idle' }, dress: 'orren' };
+export const ORREN_MODEL = { url: 'assets/models/blender/bosses/orren_dusk.glb', height: 6.5, alias: { walking: 'walk', running: 'walk', run: 'idle' }, dress: 'orren', edge: .22 };
 // moves[name] = [clip, second its blow lands, options]: see js/data/newLooks.js
 export const ORREN_BODY = { model: 'bossOrrenDusk', rig: 'sculpt', ownMoves: true, tint: undefined, sculpt: { roar: 1.2, stride: 2.7, melee: { reach: 3.6 }, moves: {
   roar: ['roar', 1.1], melee: ['attack', .533], chop: ['hour_chop', .633], Q: ['long_hand', 1.3], W: ['caged_chorus', 1.667], E: ['minute_hands', 1.4], late: ['broken_hour', 1.167],
@@ -80,7 +80,7 @@ export const ORREN_WORDS = {
 // ---------- colors ----------
 export const ORREN_LOOK = {
   // his paint, darker than it was: night = what the shade turns to, rim = the light on his edges, heat = the light in his cage per phase
-  skin: { night: [.085, .045, .19], rim: [[.75, .30, .16], [.95, .26, .20], [1.15, .16, .12]], heat: [[1.0, .50, .16], [1.08, .34, .12], [1.2, .17, .09]], eyes: [1.5, .20, .08], dim: [.62, .56, .48] },
+  skin: { night: [.085, .045, .19], rim: [[.42, .13, .10], [.55, .10, .10], [.70, .06, .06]], heat: [[.95, .33, .035], [.98, .19, .03], [1.0, .075, .03]], eyes: [1.0, .06, .012], dim: [.42, .34, .37] },   // brighter than 1 turns pale in the picture
   ghost: { body: [.30, .12, .62], rim: [.85, .55, 1.35] },
   dusk: { ember: [1.25, .40, .13], gold: [1.2, .86, .34], rose: [.78, .12, .28], violet: [.40, .16, .82], ink: [.06, .015, .13], light: [1.35, 1.12, .72], teal: [.10, .78, .74] },
 };

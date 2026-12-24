@@ -14,12 +14,14 @@ export function dressOrren(m, name = '') {
   m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, U); sh.vertexShader = 'varying vec3 vOr;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vOr=position;');
     sh.fragmentShader = `${GL} float oh(vec3 p){return fract(sin(dot(p,vec3(41.3,289.1,97.7)))*43758.5);} float on(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(oh(i),oh(i+vec3(1,0,0)),f.x),mix(oh(i+vec3(0,1,0)),oh(i+vec3(1,1,0)),f.x),f.y),mix(mix(oh(i+vec3(0,0,1)),oh(i+vec3(1,0,1)),f.x),mix(oh(i+vec3(0,1,1)),oh(i+1.),f.x),f.y),f.z);}\n` + sh.fragmentShader.replace('#include <opaque_fragment>', part ? `
-      { float pw=clamp(orPower,0.,1.8), f=orFlash; vec3 col=${['', 'orEyes*(.35+.95*pw)', 'mix(orHeat*.95,vec3(1.35,1.05,.62),clamp((pw-1.)*.6+f*.5,0.,.8))*(.10+.95*pw)', 'orHeat*(.08+.75*pw)', 'mix(orHeat,vec3(1.3,.9,.5),.25)*(.12+.8*pw)'][part]}; outgoingLight=mix(vec3(.04,.03,.07),col,smoothstep(0.,.16,pw))+f*.25*orHeat; }
+      { float pw=clamp(orPower,0.,1.8), f=orFlash; vec3 col=${['', 'orEyes*(.30+.70*min(pw,1.15)+.5*f)', 'mix(orHeat,vec3(1.02,.46,.07),clamp((pw-1.)*.7+f*.5,0.,.75))*(.08+.90*min(pw,1.2))', 'orHeat*(.06+.62*min(pw,1.2))', 'mix(orHeat,vec3(1.,.55,.16),.25)*(.10+.75*min(pw,1.2))'][part]}; outgoingLight=mix(vec3(.04,.03,.07),col,smoothstep(0.,.16,pw))+f*.25*orHeat; }
       #include <opaque_fragment>` : `
-      { float pw=clamp(orPower,0.,1.6), lum=dot(outgoingLight,vec3(.3,.55,.15)); vec3 q=outgoingLight*orDim; q=mix(orNight*(.55+1.3*lum),q,smoothstep(.02,.42,lum));
+      { float pw=clamp(orPower,0.,1.6), lum=dot(outgoingLight,vec3(.3,.55,.15)); vec3 q=outgoingLight*orDim; q=mix(orNight*(.55+1.3*lum),q,smoothstep(.02,.50,lum));
         // the lamp in his cage lights him from inside: ribs, chin, sleeves, the inside of his skirt
         float far=distance(vOr,vec3(0.,2.52,0.)); q+=outgoingLight*orHeat*pw*1.25*exp(-far*far*.62); q+=orHeat*pw*.10*exp(-far*far*1.3);
         float te=1.-clamp(abs(dot(normalize(vViewPosition),normal)),0.,1.); q+=orRim*pow(te,2.6)*(.38+.42*pw+.8*orFlash);
+        // the brim of his hat throws its shade over the face: his eyes look out of the dark
+        q*=mix(1.,.26,smoothstep(3.5,4.12,vOr.y)*step(vOr.y,4.74)*step(.0,vOr.z));
         // from the second phase the lacquer cracks, and the evening glows through
         if(orWound>.01){ vec3 w=vOr*vec3(3.1,2.5,3.1); w+=.4*vec3(on(w*2.),on(w*2.+9.),on(w*2.+4.)); float ln=abs(on(w)-on(w+17.)), gr=smoothstep(.15,.6,orWound*1.35-.55*on(vOr*1.3+5.)); float wide=.016+.026*orWound; q*=1.-.5*smoothstep(.16,.0,ln)*gr; q=mix(q,orHeat*(.75+.45*pw)+vec3(.12,.04,0.),smoothstep(wide,wide*.35,ln)*gr); }
         outgoingLight=q*(1.+orFlash*.35); }
