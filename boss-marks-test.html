@@ -36,7 +36,7 @@ for (const [light, bgs] of [['light', ['#a5d46a', '#cfe2f2']], ['dark', ['#241c3
 const moment = await import('./js/marks/markMoment.js').catch(e => (console.warn(e), null)), { sfx } = await import('./js/audio.js');
 if (moment) {
   const M = moment.createMoment({ sfx, host: $('stage') }), stop = new URLSearchParams(location.search).get('at');
-  if (stop) { M.add([{ name: 'Brasscap the Burrower' }]); M.update(0, true); M.show(+stop); } else { let was = performance.now(); (function go(t) { M.update(Math.min(.05, Math.max(0, (t - was) / 1000)), true); was = t; requestAnimationFrame(go); })(was); }
+  globalThis.tfMoment = M; if (stop) { M.add([{ name: 'Brasscap the Burrower' }]); M.update(0, true); M.show(+stop); } else { let was = performance.now(); (function go(t) { M.update(Math.min(.05, Math.max(0, (t - was) / 1000)), true); was = t; requestAnimationFrame(go); })(was); }
   $('one').onclick = () => M.add([{ name: 'Brasscap the Burrower' }]); $('many').onclick = () => M.add(['Old Vinegar', 'Brasscap the Burrower', 'The Longlegs Arch', 'Mistralune', 'The Shepherd of No Sheep'].map(name => ({ name })));
 }
 $('hear').onclick = () => sfx('markHeals');

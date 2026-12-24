@@ -15,10 +15,10 @@ const CSS = `
 #tmReady .tmSeal>*{position:absolute;inset:0;width:100%;height:100%;will-change:transform,opacity}
 #tmReady .tmFlash{inset:-45%;width:190%;height:190%;background:radial-gradient(circle,#fffbe6 0,#ffe48acc 24%,#ffc83244 46%,#ffc83200 66%)}
 #tmReady .tmGlow{inset:-30%;width:160%;height:160%;background:radial-gradient(circle,#ffd75a99 0,#ffc83255 38%,#ffc83200 68%)}
-#tmReady i{inset:auto;left:50%;top:52%;width:calc(11*var(--v));height:calc(11*var(--v));margin:calc(-5.5*var(--v));background:linear-gradient(135deg,#fff8d0,#ffc832 60%,#c27a10);clip-path:polygon(50% 0,100% 42%,60% 100%,0 60%);opacity:0}
+#tmReady .tmSeal>i{inset:auto;left:50%;top:52%;width:calc(11*var(--v));height:calc(11*var(--v));margin:calc(-5.5*var(--v));background:linear-gradient(135deg,#fff8d0,#ffc832 60%,#c27a10);clip-path:polygon(50% 0,100% 42%,60% 100%,0 60%);opacity:0}
 #tmReady p{margin:0;font:700 max(14px,calc(29*var(--v)))/1.15 Nunito,sans-serif;color:#fff;-webkit-text-stroke:calc(7*var(--v)) #07122e;paint-order:stroke fill;stroke-linejoin:round}
-#tmReady b{display:block;font:700 max(19px,calc(47*var(--v)))/1.12 Fraunces,Georgia,serif;color:${SEAL.ready.body};-webkit-text-stroke:calc(9*var(--v)) #07122e}
-#tmReady em{display:block;font-style:normal;color:#ffe9b0}
+#tmReady b{display:block;margin-top:calc(5*var(--v));font:700 max(19px,calc(47*var(--v)))/1.12 Fraunces,Georgia,serif;color:${SEAL.ready.body};-webkit-text-stroke:calc(9*var(--v)) #07122e}
+#tmReady em{display:block;margin-top:calc(9*var(--v));font-style:normal;color:#ffe9b0}
 `;
 const sat = x => Math.max(0, Math.min(1, x)), part = ([a, b], t) => sat((t - a) / (b - a)), soft = k => k * k * (3 - 2 * k), out = k => 1 - (1 - k) ** 3, back = k => 1 + 2.6 * (k - 1) ** 3 + 1.6 * (k - 1) ** 2;
 
@@ -36,8 +36,8 @@ export function createMoment({ sfx, host = document.body }) {
   function show(s) {
     const come = out(part([0, T.in], s)), go = part(T.out, s), shut = soft(part(T.shut, s)), gone = 1 - shut, run = soft(part(T.gold, s)), turn = soft(part(T.turn, s)), after = Math.max(0, s - T.turn[0]), calm = graphics.reduceFlash;
     el.style.opacity = come * (1 - go); el.style.transform = `translate(-50%,${((1 - come) * -46 - go * 24).toFixed(1)}px)`;
-    const shake = s > T.in && s < T.shut[1] && !graphics.reduceShake ? Math.sin(s * 70) * .7 * (s < T.shut[0] ? s / T.shut[0] : gone) : 0;
-    set(left, `translate(${(-12 * gone + shake).toFixed(2)}%,${(-3 * gone).toFixed(2)}%) rotate(${(-9 * gone).toFixed(2)}deg)`, 1 - turn); set(right, `translate(${(12 * gone - shake).toFixed(2)}%,${(4 * gone).toFixed(2)}%) rotate(${(9 * gone).toFixed(2)}deg)`, 1 - turn);
+    const still = 1 - sat(turn * 2 - 1), shake = s > T.in && s < T.shut[1] && !graphics.reduceShake ? Math.sin(s * 70) * .7 * (s < T.shut[0] ? s / T.shut[0] : gone) : 0;
+    set(left, `translate(${(-12 * gone + shake).toFixed(2)}%,${(-3 * gone).toFixed(2)}%) rotate(${(-9 * gone).toFixed(2)}deg)`, still); set(right, `translate(${(12 * gone - shake).toFixed(2)}%,${(4 * gone).toFixed(2)}%) rotate(${(9 * gone).toFixed(2)}deg)`, still);
     seam.style.opacity = run > 0 ? 1 : 0; seam.style.clipPath = `inset(0 0 ${((1 - run) * 88 + (run < 1 ? 6 : -10)).toFixed(1)}% 0)`;
     const pop = turn <= 0 ? .001 : back(part([T.turn[0], T.turn[1] + .22], s));
     set(gold, `scale(${(1 + .1 * Math.sin(Math.PI * part([T.turn[0], T.turn[1] + .3], s))).toFixed(3)})`, turn); set(rays, `scale(${Math.max(.3, pop).toFixed(3)}) rotate(${(after * 5).toFixed(1)}deg)`, turn); set(glow, `scale(${(.8 + .12 * Math.sin(after * 3)).toFixed(3)})`, turn * .9);

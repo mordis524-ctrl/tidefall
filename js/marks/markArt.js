@@ -56,8 +56,8 @@ function body(g, kind, state) {
     g.fillStyle = C.wave; g.beginPath(); g.arc(0, -.04, .25, 0, 7); g.fill(); const P = g.createRadialGradient(-.06, -.11, .01, 0, -.04, .2); P.addColorStop(0, '#ffffff'); P.addColorStop(.5, C.light); P.addColorStop(1, C.body); g.fillStyle = P; g.beginPath(); g.arc(0, -.04, .17, 0, 7); g.fill();
   }
 }
-function seam(g, kind, k = 1) {
-  const pts = CRACK[kind]; g.save(); g.beginPath(); g.rect(-1, -1, 2, 2 * k); g.clip(); const inside = new Path2D(); for (const d of shapes(kind, 'ready')) inside.addPath(path(d)); g.clip(inside);
+function seam(g, kind, state = 'ready') {
+  const pts = CRACK[kind]; g.save(); const inside = new Path2D(); for (const d of shapes(kind, state)) inside.addPath(path(d)); g.clip(inside);
   g.lineJoin = 'miter'; g.strokeStyle = SEAL.ready.wave; g.lineWidth = kind === 'boss' ? .2 : .24; lineTo(g, pts); g.stroke(); g.strokeStyle = SEAL.ready.seam; g.lineWidth = kind === 'boss' ? .115 : .13; lineTo(g, pts); g.stroke(); g.restore();
 }
 // short rays that stand clear of the seal, so the outline reads as a small sun. None where the crown is.
@@ -69,7 +69,7 @@ function rays(g) {
 // One seal's paint. part: see the top.
 function paint(g, kind, state, part) {
   if (part === 'rays') { rays(g); return; }
-  if (part === 'seam' || state === 'ready') { g.save(); if (!part) g.translate(0, -.03); g.scale(SMALL, SMALL); if (part !== 'seam') body(g, kind, 'ready'); if (part !== 'plain') seam(g, kind); g.restore(); if (!part) rays(g); return; }
+  if (part === 'seam' || state === 'ready') { g.save(); if (!part) g.translate(0, -.03); g.scale(SMALL, SMALL); if (part !== 'seam') body(g, kind, 'ready'); seam(g, kind, part === 'seam' ? 'crushing' : 'ready'); g.restore(); if (!part) rays(g); return; }
   if (state !== 'crushing') { body(g, kind, state); return; }
   const boss = kind === 'boss';
   for (const side of ['left', 'right']) {

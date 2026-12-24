@@ -27,7 +27,7 @@ export function named(env,spec,at=spec.at){
   const map=new T.CanvasTexture(cv);map.colorSpace=T.SRGBColorSpace;
   const tag=new T.Sprite(new T.SpriteMaterial({map,depthTest:false,depthWrite:false,toneMapped:false}));
   const width=spec.level?5.85:spec.size?6.7:4.5;
-  tag.scale.set(width,width/8,1);tag.renderOrder=14;tag.position.y=e.fg.position.y+.69;tag.userData.plate=true;/* MARKS: the seal sits on the end of this plate */e.g.add(tag);e.nameTag=tag;
+  tag.scale.set(width,width/8,1);tag.renderOrder=14;tag.position.y=e.fg.position.y+.69;tag.userData.half=Math.min(478,g.measureText(name).width)/1024*width;/* MARKS: half as wide as the name (meters) */e.g.add(tag);e.nameTag=tag;
   e.g.addEventListener('removed',()=>{map.dispose();tag.material.dispose();});
   return e;
 }

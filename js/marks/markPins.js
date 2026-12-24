@@ -17,7 +17,7 @@ export function createPins({ atlas, zone }) {
   if (atlas) {
     document.head.append(Object.assign(document.createElement('style'), { textContent: CSS }));
     // a dungeon boss stands in the boss room of the floor as it lies today
-    const spot = id => zone.lastBoss === id ? zone.lastSpawn : zone.boss === id ? zone.bossSpawn : null;
+    const spot = id => zone.lastBoss === id ? zone.lastSpawn : (zone.boss || 'captain') === id ? zone.bossSpawn : null;
     atlas.marks = {
       // pins = what the map shows already. A place pin with his name, and the skull of his room, make way for his seal.
       pins(who, pins, lvl) {

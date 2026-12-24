@@ -24,11 +24,12 @@ export const SEAL = {
 // ---------- sizes ----------
 // meters: near the camera. least: never smaller than this share of the picture's height, however far he is. quiet: while he fights you.
 export const SIZES = {
-  elite: { meters: .62, least: .034, quiet: .42, quietLeast: .028 },
+  elite: { meters: .64, least: .036, quiet: .46, quietLeast: .03 },
   boss: { meters: 1.06, least: .058, quiet: .62, quietLeast: .04 },
   quietAlpha: .85, near: 9,        // hero this close (meters), or he attacks = quiet
   gap: .1, ease: 6,                // meters between the mark and the name, how fast it changes size
   seen: 40,                        // on your screen and this close (meters) = you have seen him
+  edge: .6,                        // a name above the picture: the seal stays this high (0 = middle, 1 = top edge)
   most: 48,                        // marks at the same time
 };
 

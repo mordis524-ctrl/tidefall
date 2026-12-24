@@ -91,6 +91,6 @@ export function pinsFor(hero, zone, heroLevel, spot = () => null) {
 }
 export function pin(id, name, at, level, record, heroLevel, wins = 0) {
   const state = stateOf(record, level, heroLevel);
-  return { at, name, icon: 'skull', color: PIN[state], detail: levelWord(level) + '. ' + (wins ? beatenWord(wins) : WORDS[state]), seal: { id, state, glows: state === 'ready' && !wins, note: name + ', ' + levelWord(level) } };
+  return { at, name, icon: 'skull', color: PIN[state], detail: levelWord(level) + '. ' + (wins ? beatenWord(wins) : WORDS[state]), seal: { id, state, glows: state === 'ready' && !wins, ink: SEAL[state].light, note: name + ', ' + levelWord(level) } };
 }
 const PIN = Object.fromEntries(['fair', 'risky', 'crushing', 'ready'].map(k => [k, SEAL[k].body]));
