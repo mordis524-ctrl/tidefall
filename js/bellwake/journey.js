@@ -138,7 +138,7 @@ export function journey(env,view){
       hints.add('ford');sfx('sparkles');
       toast('Lantern Ford · Cross to Threewinds');
     }
-    rescue();
+    if(!NEW.demo)rescue();   // DEMO: no tangled kites, their places belong to the things to find
     for(const c of packs)camp(c,dt);
     events.update();strange.update(dt);
     if(!boss&&range(den)<12){state.active=true;env.spawnBoss();}

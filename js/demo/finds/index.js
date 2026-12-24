@@ -83,7 +83,7 @@ export function createFinds(kit){
   globalThis.tfFinds={live,show:showFound,env};
   return {
     update,reset(){bits.clear();talk.hush();for(const l of live)l.part.reset?.();},
-    clickAt:p=>!!p&&!st.dead&&live.some(l=>l.part.root.visible&&l.part.click?.(p)),
+    clickAt:p=>!!p&&!st.dead&&!kit.enemies.some(e=>!e.dead&&Math.hypot(e.g.position.x-p.x,e.g.position.z-p.z)<1.7)&&live.some(l=>l.part.root.visible&&l.part.click?.(p)),
     frame(c){for(const l of live)if(l.part.root.visible)l.part.frame?.(c);},restore(c){for(const l of live)l.part.restore?.(c);},
     pins:()=>FINDS.filter(has).map(({at,name,pin})=>({at:pin||at,name}))
   };

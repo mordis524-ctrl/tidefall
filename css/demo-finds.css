@@ -31,3 +31,7 @@ body:has(.screen.on) :is(.fdCard,.fdSay){visibility:hidden}
 @media (prefers-reduced-motion:reduce){.fdCard *,.fdSay *{animation:none!important}}
 .fdIris{position:fixed;inset:0;z-index:4;pointer-events:none;background:radial-gradient(circle at 50% 50%,#1b3f86 0,#0a1440 38%,#040720 78%)}
 .fdIris[hidden]{display:none}
+/* while you look down the well there is no game around the picture; and "+ a Tidestone" waits below the hero while the card is up */
+body :is(#bottom,#top,#tfMini,.chartNote,#qTrack){transition:opacity .4s}
+html body.fdAway :is(#bottom,#top,#tfMini,.chartNote,#qTrack,#toast,#bossBar){opacity:0!important}
+html body:has(.fdCard:not([hidden])) #toast{top:auto!important;bottom:calc(292*min(calc(100vw/1920),calc(100vh/1080)))!important}

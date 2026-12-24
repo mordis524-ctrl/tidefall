@@ -17,7 +17,7 @@ export function make(env,site){
     // the winner's steps, much too big for him
     const [px,pz]=spot(4.3,0);for(const [b,h,c] of [[0,.62,['#e39a34','#ffe08a']],[-.92,.4,['#8f86ac','#e2dcef']],[.92,.26,['#a65a34','#e9a171']]]){put('box',c,px+side[0]*b,h/2,pz+side[1]*b,.9,h,.8,0,dir);put('box','#fff8e8',px+side[0]*b,h+.012,pz+side[1]*b,.8,.02,.7,0,dir);}
     // a place to drink on the way, with one very small cup knocked over
-    const [wx,wz]=way[4];put('box',['#a65a34','#ffce7a'],wx+1.1,.34,wz-.8,.9,.07,.44);for(const k of [-1,1])put('box','#7a4250',wx+1.1+k*.36,.17,wz-.8,.06,.34,.36);for(let i=0;i<4;i++)put('rod',['#2784a3','#a8fff2'],wx+.8+i*.2,.44,wz-.8+(i%2)*.1,.05,.12,.05);put('rod',['#2784a3','#a8fff2'],wx+.45,.05,wz-.35,.05,.13,.05,0,.7,Math.PI/2);
+    const [wx,wz]=way[6];put('box',['#a65a34','#ffce7a'],wx+1.1,.34,wz-.8,.9,.07,.44);for(const k of [-1,1])put('box','#7a4250',wx+1.1+k*.36,.17,wz-.8,.06,.34,.36);for(let i=0;i<4;i++)put('rod',['#2784a3','#a8fff2'],wx+.8+i*.2,.44,wz-.8+(i%2)*.1,.05,.12,.05);put('rod',['#2784a3','#a8fff2'],wx+.45,.05,wz-.35,.05,.13,.05,0,.7,Math.PI/2);
   },{line:.012});
   root.add(track.mesh,posts);
   const flag=(text,w,h,x,y,z,opts)=>{const m=board(text,w,h,opts);m.position.set(x,y,z);m.rotation.x=-.5;root.add(m);return m;};

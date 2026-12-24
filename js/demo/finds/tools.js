@@ -43,9 +43,11 @@ export function shape(draw,seed=7){
   };
   // a turned shape: points [radius, height] from the bottom up
   const lathe=(col,pts,x=0,y=0,z=0,s=1,n=24,rx=0,ry=0,rz=0)=>{const g=new T.LatheGeometry(pts.map(([a,b])=>new T.Vector2(a,b)),n);geo(g,col,m.compose(new T.Vector3(x,y,z),q.setFromEuler(e.set(rx,ry,rz,'YXZ')),new T.Vector3(s,s,s)));};
+  // the same, but round: the corners between the points are smoothed away
+  const round=(col,pts,...o)=>{const c=new T.CatmullRomCurve3(pts.map(([a,b])=>new T.Vector3(a,b,0)),false,'centripetal');lathe(col,c.getPoints(pts.length*5).map(p=>[Math.max(0,p.x),p.y]),...o);};
   // a bent tube through points
   const tube=(col,pts,r,n=24,k=10)=>geo(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(...p))),n,r,k),col,m.identity());
-  draw({put,limb,lathe,tube,geo,r:stream(seed)});
+  draw({put,limb,lathe,round,tube,geo,r:stream(seed)});
   const g=new T.BufferGeometry();
   g.setAttribute('position',new T.Float32BufferAttribute(xyz,3));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));g.setAttribute('color',new T.Float32BufferAttribute(rgb,3));g.setIndex(idx);
   g.computeBoundingSphere();return g;

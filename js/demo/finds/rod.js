@@ -17,7 +17,7 @@ export function make(env,site){
   },{line:.013});
   const sign=board(['BACK IN','5 MINUTES'],1.35,.74,{edge:'#a65a34',wear:true});sign.position.set(-2.28,1.08,.1);sign.rotation.set(-.45,.12,.07);
   // and one by the road, so you see there is something to fish for
-  const no=board(['NO FISHING','(signed, the fish)'],1.75,.74,{edge:'#2784a3'}),noStick=mold(({limb})=>limb(['#7a4250','#d39a62'],[.9,0,6.0],[.9,.72,6.05],.055),{line:.012});no.position.set(.9,.86,6.1);no.rotation.set(-.45,-.1,-.04);
+  const no=board(['NO FISHING','(signed, the fish)'],2.15,.86,{edge:'#2784a3'}),noStick=mold(({limb})=>limb(['#7a4250','#d39a62'],[.9,0,6.0],[.9,.72,6.05],.055),{line:.012});no.position.set(.9,.86,6.1);no.rotation.set(-.45,-.1,-.04);
   const web=mold(({limb})=>{for(let i=0;i<5;i++){const a=.1+i*.36;limb('#ffffff',[-1.66,1.36,.02],[-1.66-Math.cos(a)*.42,1.36-Math.sin(a)*.42,.13],.006);}});web.position.set(0,.05,-.03);
   const guppy=mold(({put})=>{put('ball',['#ff8a3a','#ffd870'],0,.05,0,.13,.11,.16);for(const k of [-1,1]){put('bead','#fffbe8',k*.07,.1,.1,.05);put('bead','#22143a',k*.075,.11,.135,.026);}put('ball','#e0642a',0,.02,.16,.05,.02,.03);},{line:.01});guppy.position.set(-1.25,.4,.55);
   // the rod: three pieces, so it can bend
@@ -25,8 +25,8 @@ export function make(env,site){
   const tip=new T.Object3D();tip.position.y=.64;parent.add(tip);const bell=mold(({lathe,put})=>{lathe(['#e39a34','#fff0b0'],[[.07,0],[.06,.05],[.03,.1],[0,.11]],0,-.1,0,1,12);put('bead','#7a4250',0,-.11,0,.022);},{line:.007});bell.position.y=.6;parent.add(bell);
   const line=string(18,.016),second=string(18,.016,'#d8fff6'),bob=mold(({put})=>{put('ball',['#ffffff','#ff4a5c'],0,.02,0,.12);put('rod','#4a2446',0,.16,0,.015,.14,.015);},{line:.012});
   // him: a fat old carp in a straw hat, standing on his tail
-  const him=new T.Group(),body=mold(({put,limb,tube,lathe})=>{
-    lathe(['#3a56b0','#7fe6d6'],[[0,.05],[.2,.1],[.42,.4],[.52,.8],[.47,1.2],[.32,1.5],[.12,1.64],[0,1.66]],0,0,0,1,24);put('ball',['#ffd9a8','#fff8ea'],0,.72,.17,.4,.6,.4);
+  const him=new T.Group(),body=mold(({put,limb,tube,lathe,round})=>{
+    round(['#3a56b0','#7fe6d6'],[[0,.05],[.2,.1],[.42,.4],[.52,.8],[.47,1.2],[.32,1.5],[.12,1.64],[0,1.66]],0,0,0,1,24);put('ball',['#ffd9a8','#fff8ea'],0,.72,.17,.4,.6,.4);
     for(let j=0;j<5;j++)for(let i=0;i<7;i++){const a=2+(i+j%2*.5)*.4,y=.45+j*.21,q=.5-Math.abs(j-1.8)*.035;put('ball',(i+j)%3?['#5a6fd0','#8ff0dc']:['#a878ff','#ffb0e0'],Math.sin(a)*q,y,Math.cos(a)*q,.1,.09,.05,0,a);}
     for(const k of [-1,1]){put('ball',['#a878ff','#ffc0e4'],k*.3,.05,.12,.3,.05,.2,0,k*.5);put('ball','#fffdf0',k*.19,1.32,.3,.125,.14,.09);put('ball','#22143a',k*.18,1.31,.375,.055,.07,.035);put('box','#4a5fb8',k*.19,1.46,.33,.2,.035,.06,.2,0,k*-.22);tube('#ffd870',[[k*.1,1.02,.44],[k*.32,.98,.5],[k*.46,.8,.46],[k*.52,.86,.42]],.022,12,6);}
     put('ball',['#e07a8a','#ffb4a8'],0,1.06,.42,.2,.1,.1);put('ball','#7a2a48',0,1.05,.49,.12,.035,.04);
