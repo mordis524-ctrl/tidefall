@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {camera} from '../core.js';
 import {stream,paint as p,regions,region} from '../zones/bellwake.js';
 
 // A small volume follows the player. No emitters are left behind on chunk changes.
@@ -27,7 +28,8 @@ export function breeze({scene,player}){
       pts[i*3+2]=z+wrap(b+Math.cos(c+t*.54)-z,30);
       if(i<n/2){
         m.position.set(x+wrap(a+t*1.18-x,36),((c+6-t*(.54+v*.42))%6+6)%6,z+wrap(b+.55*Math.sin(t+c)-z,30));
-        m.rotation.set(t+c,c+t*2,Math.sin(c+t));m.updateMatrix();petals.setMatrixAt(i,m.matrix);
+        m.rotation.set(t+c,c+t*2,Math.sin(c+t));{const k=T.MathUtils.smoothstep(m.position.distanceTo(camera.position),2.6,4.6);m.scale.set(1.6*k+.0001,.29*k+.0001,.76*k+.0001);}m.updateMatrix();   // none right in front of the camera
+        petals.setMatrixAt(i,m.matrix);
       }
     }
     petals.instanceMatrix.needsUpdate=true;geo.attributes.position.needsUpdate=true;

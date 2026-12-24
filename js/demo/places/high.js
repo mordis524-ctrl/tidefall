@@ -154,7 +154,8 @@ export function createHigh(kit,hills){
     for(const [a,l,u] of [[.2,3.4,2.6],[1.4,3,3],[2.5,3.6,2.4],[3.8,3.2,3],[5,3,2.6]]){const c=Math.cos(a),s=Math.sin(a);limb([[.35,5.2,0],[c*l*.45,6.6,s*l*.45],[c*l,6.4+u*.6,s*l],[c*l*1.5,6.8+u,s*l*1.5]],.5,.2);}
     const L=at(3.3,5.4,1.2);line(p.bark,L,[L[0],TOP.h+8,L[2]],.03);lamp(L[0],L[1]-.4,L[2],1.5);
   },77);
-  {const m=new T.Mesh(crag,finish);m.position.set(OLD[0]-.4,TOP.h-.3,OLD[1]+.6);m.scale.set(2.6,1.6,2.4);m.castShadow=m.receiveShadow=true;root.add(m);}
+  // moss, bushes and flowers between its roots, instead of bare rock
+  for(const [geo,mat,dx,dz,k,w] of [[cushion(pink),petals,-1.5,1.9,.62,0],[cushion(honey),petals,1.2,2.5,.5,2],[cushion(pink),petals,-2.6,.2,.55,4],[meadow(honey),petals,2.4,1.5,1.1,1],[meadow(pink),petals,.1,2.9,1.15,3],[meadow(pink),petals,2.2,-1.3,1,5]]){const m=new T.Mesh(geo,mat);m.position.set(OLD[0]+dx,TOP.h-.12,OLD[1]+dz);m.scale.setScalar(k);m.rotation.y=w;root.add(m);}
   {const [wood,bloom]=orchard(pink,125);void wood;const m=new T.Mesh(bloom,petals);m.position.set(101.8,y(97.5,105)+.3,102.8);m.scale.setScalar(.86);m.rotation.z=-.16;root.add(m);}
   // glow
   const halo=(x,h,z,s,c=p.glow,a=.75)=>{const m=new T.Sprite(new T.SpriteMaterial({map:glowTex,color:c,transparent:true,opacity:a,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false}));m.position.set(x,h,z);m.scale.setScalar(s);root.add(m);return m;};

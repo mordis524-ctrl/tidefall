@@ -8,7 +8,7 @@ export const NEW = {
   heroMage: true,       // the owner's three starting heroes (Dec 22): Starweaver, the Mage
   heroRogue: true,      // Nightstride, the Rogue
   heroRanger: true,     // Verdant, the Ranger
-  newWarrior: false,    // the new Warrior in blue, steel and gold (Dec 24). OFF until the owner says yes; try him with &new=newWarrior on a game link
+  newWarrior: true,     // on by the owner's word (Dec 24, 7:50 am). The new Warrior in blue, steel and gold; the old one: &old=newWarrior on a game link
   // bosses
   captain: true,        // The Drowned Captain, his anchor and lantern
   iceTroll: true,       // The Frost Troll and his hammer
@@ -54,6 +54,9 @@ export const NEW = {
   softPetals: true,     // on by the owner's word (Dec 24, after old and new side by side). Bellwake's trees and bushes: whole flowers turned to the eye, calm colors, lit top and dark belly (js/bellwake/bloom.js, numbers in js/data/petalLooks.js)
   fineInk: true,        // the ink line on weapons is never thicker than the hero's own, however close the camera is (js/weapons.js)
   roundPaving: true,    // Bellwake: the round places where the roads meet are paved with worn stones (js/bellwake/brush.js, colors in js/data/valeGround.js)
+  fineGround: true,     // Bellwake and Lookout Hill: blades, grit and pebbles in the painted ground, sharp when the camera comes close (js/graphics/fineGround.js, numbers in js/data/fineGround.js)
+  softShade: true,      // shadows on High and Low with one smooth edge instead of fine stripes (js/graphics/softShade.js)
+  closeTalks: true,     // DEMO talks: closer, less empty ground, and the camera steps aside when a lamp stands in front of a face (js/quests/world.js, js/demo/talkView.js)
   // fighting
   twoHands: false,      // greatswords and warhammers are held and swung with both hands (numbers in js/data/twoHands.js)
   hitFeel: true,        // enemies flash and lean when hit, heavy hits shake the camera (numbers in js/data/hitFeel.js)

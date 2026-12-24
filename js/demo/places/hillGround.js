@@ -3,6 +3,7 @@ import * as T from 'three';
 import {painter,roll,drift} from '../../kit/groundStrokes.js';
 import {MEADOWS,TRACK,ROUND,LAMP} from '../../data/valeGround.js';
 import {EIGHT,rockStuff} from './rockPaint.js';
+import {fineGround} from '../../graphics/fineGround.js';
 import {HIGH_BOX,TOP,HALF,way,onHill,onWay,shape} from '../../data/demo/high.js';
 
 const PX=15,[X0,Z0,X1,Z1]=HIGH_BOX;
@@ -111,10 +112,14 @@ export function valeRock(c,x,y,z,ny,{lo,hi}){
   if(ny>.3)c.lerp(MOSS,Math.min(.7,(ny-.3)*1.7));
   const foot=1-Math.min(1,Math.max(0,y-lo)/.9);c.lerp(DEEPMOSS,.4*foot);
 }
+// FINE GROUND: the way and the round floor on top are stone and earth, whatever their color
+function floors(){const c=document.createElement('canvas'),k=4;c.width=(X1-X0)*k;c.height=(Z1-Z0)*k;const g=c.getContext('2d');g.setTransform(k,0,0,k,-X0*k,-Z0*k);g.fillStyle='#000';g.fillRect(X0,Z0,X1-X0,Z1-Z0);
+  g.fillStyle='#0f0';g.beginPath();g.ellipse(TOP.x,TOP.z,TOP.rx-.7,TOP.rz-.3,0,0,7);g.fill();g.strokeStyle='#0f0';g.lineWidth=HALF*1.7;g.lineJoin='round';g.beginPath();way.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();
+  const t=new T.CanvasTexture(c);t.flipY=false;t.generateMipmaps=false;t.minFilter=T.LinearFilter;return t;}
 export function hillBody(H,lights){
   const keep=(x,z)=>z<Z1&&(onHill(x,z)||onWay(x,z).d<HALF+1.4);
   const {flat,rock:[stone,north],brow}=cutGround(H,{keep,box:HIGH_BOX,tint:valeRock,parts:2,part:(x,y,z)=>z<100.6&&x>51?1:0}),root=new T.Group();
-  const top=new T.Mesh(flat,new T.MeshLambertMaterial({map:hillPaint(H,lights),alphaTest:.5})),side=new T.Mesh(stone,rockStuff()),back=new T.Mesh(north,rockStuff());
+  const top=new T.Mesh(flat,fineGround(new T.MeshLambertMaterial({map:hillPaint(H,lights),alphaTest:.5}),{still:floors(),box:HIGH_BOX})),side=new T.Mesh(stone,rockStuff()),back=new T.Mesh(north,rockStuff());
   // the treads: earth packed level behind each log, highest at its front edge
   {const xyz=[],uv=[],idx=[],w=HALF*.86;STEPS.forEach(([x,z,h,ux,uz],i)=>{const n=STEPS[i+1];if(!n)return;const [a,b,k,vx,vz]=n,l=Math.hypot(a-x,b-z);if(l>3.2)return;const o=xyz.length/3;
       for(const [px,pz,dx,dz,y] of [[x,z,ux,uz,h+.2],[x+(a-x)*.55,z+(b-z)*.55,(ux+vx)/2,(uz+vz)/2,h+(k-h)*.55+.1],[a,b,vx,vz,k+.01]])for(const s of [-1,1]){xyz.push(px+dz*s*w,y,pz-dx*s*w,px+dz*s*(w+.12),y-.45,pz-dx*s*(w+.12));}
