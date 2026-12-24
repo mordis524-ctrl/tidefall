@@ -1,5 +1,11 @@
 # Handoff
 
+## 2026-12-24 (8:20 am) - Claude (Opus 5.6): the demo starts on the beach
+- **On main, behind `?demo`:** New Hero -> the beach (js/opening/) -> Wendell's boat -> Applebell -> the demo as it was. A second hero may skip the beach; eight heroes are never pushed out. `?demo&old=opening` = as before. In the demo his boat only goes to Applebell (js/data/boat.js, last lines).
+- **Tests:** `node tools/demo/beach.mjs --cls mage` (real clicks from the title to Applebell), `node tools/demo/beach-saves.mjs`. All five classes pass, two of them in a narrow window and missing the dodge.
+- **Being worked on today** by four more windows: docs/side/xmas/README.md. The beach scored 5.5 in the night; Minnow is still the stand-in until window 1 is merged.
+- **Not checked:** a person playing it, sound, real speed.
+
 ## 2026-12-24 (late morning) - Claude (Opus 5.6): sharp ground up close, live
 - **`closeGround` (on by the owner's word, 8:12 am):** Bellwake and Lookout Hill have a sharp painted grain, real tufts, flowers and stones near the hero, foam at the brook, fitted flagstones on the hilltop. The old ground: `&old=closeGround`.
 - **Scores:** two blind judges, 11 scenes: 7.0 and 7.4, the old ground 4.4 and 4.5. It won every scene, but not over 8, so the owner decided.
