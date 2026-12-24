@@ -1,0 +1,24 @@
+/* ABILITY TIP: the bubble over the ability bar (js/hud/abilityTip.js, switch abilityTips). The same glass, rim and letters as .srTip in css/statusRow.css.
+   --su = one design unit, the layout is 1920 x 1080; it follows the interface size (--fs). */
+.abTip{--su:calc(min(calc(100vw/1920),calc(100vh/1080))*var(--fs,1));--ink:#07122e;--rim:max(2px,calc(3*var(--su)));position:fixed;z-index:15;pointer-events:none;box-sizing:border-box;width:max-content;
+ max-width:min(calc(100vw - 16px),max(390px,calc(620*var(--su))));padding:max(10px,calc(16*var(--su))) max(14px,calc(24*var(--su)));border-radius:max(12px,calc(20*var(--su)));color:#f4fffd;text-align:left;font-family:Nunito,sans-serif;
+ background:linear-gradient(160deg,#1c6b7ef5,#0d2a4ffa 55%,#0a1d3dfc);border:var(--rim) solid #a8fff2;box-shadow:0 0 0 var(--rim) var(--ink)}
+.abTip[hidden]{display:none}
+.abTip::after{content:'';position:absolute;left:clamp(18px,var(--at,50%),calc(100% - 18px));top:100%;width:13px;height:13px;transform:translate(calc(-50% - var(--rim)),calc(-50% + var(--rim)/2)) rotate(45deg);background:#0a1d3d;
+ border:solid #a8fff2;border-width:0 var(--rim) var(--rim) 0;box-shadow:var(--rim) var(--rim) 0 var(--ink)}
+.abTip h4{display:flex;align-items:center;justify-content:space-between;gap:.7em;margin:0 0 .25em;font:700 max(18px,calc(32*var(--su)))/1.15 Fraunces,Georgia,serif;color:#ffe08a}
+.abTip kbd{flex:none;min-width:1.5em;box-sizing:border-box;padding:.12em .45em .16em;border-radius:.4em;text-align:center;font:800 .72em/1.15 Nunito,sans-serif;color:var(--ink);background:linear-gradient(#fff,#a8fff2);box-shadow:0 0 0 2px var(--ink)}
+.abTip p{margin:0;font-weight:700;font-size:max(15px,calc(25*var(--su)));line-height:1.32;text-wrap:pretty}
+.abTip dl{display:grid;grid-template-columns:auto 1fr;gap:.18em 1.2em;margin:.6em 0 0;padding-top:.5em;border-top:1px solid #a8fff244;font-size:max(14px,calc(23*var(--su)));line-height:1.3;font-weight:700}
+.abTip dt{color:#b9eee6}
+.abTip dd{margin:0;text-align:right;color:#fff}
+.abTip .abAw{margin-top:.55em;padding-top:.5em;border-top:1px solid #a8fff244}
+.abTip .abAw p{font-size:max(14px,calc(23*var(--su)));color:#d5f6f0}
+.abTip .abAw.now p{color:#ffe08a}
+.abTip h5{margin:0 0 .1em;font:700 max(15.5px,calc(26*var(--su)))/1.2 Fraunces,Georgia,serif;color:#ffc46b}
+.abTip .abAw p+h5{margin-top:.4em}
+.abTip.asleep{border-color:#8fb6d6}
+.abTip.asleep::after{border-color:#8fb6d6}
+.abTip.asleep h4{color:#d5e6f2}
+/* a held finger opens the bubble, not the phone's own menu */
+html.abilityTips #abil .ab{touch-action:manipulation;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
