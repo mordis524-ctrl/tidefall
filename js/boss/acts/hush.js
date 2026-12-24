@@ -4,12 +4,14 @@
 // together with both hands, her back bends for a cry nobody hears, she goes down on her knees, the light goes out, and frost makes a
 // statue of her that stays.   Tools: `S` in js/boss/entrance.js. Times in seconds, places in metres.
 import { hushSkin as skin } from '../../fx/hushSkin.js';
+import { HUSH_MODEL } from '../../data/hush.js';
 import { renderer } from '../../core.js';
 import { spawnModel } from '../../models.js';
 import { pieces } from './shards.js';
 
+const BIG = HUSH_MODEL.height / 6.1;   // the camera places below were made for a body of 6.1 m
 const CUT = 2.35, SLIDE = 2.85, CRASH = 3.62;
-const view = (S, yaw = S.toHero()) => { const c = Math.cos(yaw), s = Math.sin(yaw), at = (side, out) => [side * c + out * s, -side * s + out * c]; return { yaw, at, cam: (side, up, out, ls, lu, lo) => { const [x, z] = at(side, out), [a, b] = at(ls, lo); return [[x, up, z], [a, lu, b]]; } }; };
+const view = (S, yaw = S.toHero()) => { const c = Math.cos(yaw), s = Math.sin(yaw), at = (side, out) => [side * c + out * s, -side * s + out * c]; return { yaw, at, cam: (side, up, out, ls, lu, lo) => { const [x, z] = at(side * BIG, out * BIG), [a, b] = at(ls * BIG, lo * BIG); return [[x, up * BIG, z], [a, lu * BIG, b]]; } }; };
 
 // snow that falls in the scene only: soft flakes near the camera, so it can be seen that nothing makes a sound
 function snow(S, n = 150) {

@@ -21,7 +21,7 @@ import { status, HERO } from '../status/store.js';
 const PLAIN = ['melee', 'melee2'];
 export function createHush(env) {
   const { looks, props, skin, glass, sfx, banner, toast, rand } = env, A = K.arena;
-  let loud = 0, heard = 0, boss = null, ai = true, pendingR = false, mirrored = false, blow = 0, gone = false, hush = 0;
+  let away = 0, loud = 0, heard = 0, boss = null, ai = true, pendingR = false, mirrored = false, blow = 0, gone = false, hush = 0;
   // what outlives a move: cuts = lanes that will be cut, drops = the blow straight down, plumes = feathers, circles = the strike out of nothing, ice = frozen lanes, chill = seconds
   const cuts = [], drops = [], plumes = [], rounds = [], ice = []; let chill = null, kicked = false;
   const P = () => env.player.position, me = { get x() { return P().x; }, get z() { return P().z; }, get jump() { return !!env.st.jump; } };
@@ -210,7 +210,7 @@ export function createHush(env) {
 
   function update(dt) {
     looks.update(dt); skin.update(dt); glass.update(dt); props.update(dt, boss && !gone ? boss.g.position : null); const pp = P(), st = env.st;
-    if (!boss) return; if (mirrored) boss.exposed = Math.max(0, boss.exposed - dt); if (hush > 0) hush -= dt;
+    if (!boss) return; const far = dist(pp.x, pp.z, boss.g.position.x, boss.g.position.z) > K.train.fromM && !(boss.exposed > 0); boss.takes = far ? K.train.takes : 0; if (far && !gone && !boss.entering && (away += dt) > 6) { away = -40; toast('Her feathers turn aside what comes from far away. Get closer'); } if (mirrored) boss.exposed = Math.max(0, boss.exposed - dt); if (hush > 0) hush -= dt;
     if (later > 0 && (later -= dt) <= 0 && !boss.dead && !boss.dying) { S.clear(); share('struck'); boss.gcd = K.E.kick.stun + K.pause[ph()]; boss.rest = 0; if (glass) glass.set(0, .5); env.quiet?.(null); }
     swings.update(dt, () => dmg(K.melee.damage));
     for (let i = drops.length - 1; i >= 0; i--) {   // straight down on one spot
@@ -247,7 +247,7 @@ export function createHush(env) {
   const dangers = () => [];
 
   function calm() { cuts.length = drops.length = plumes.length = rounds.length = ice.length = 0; chill = null; later = 0; swings.clear(); S.clear(); props.calm(); hush = 0; glass.set(0, .4); env.quiet?.(null); }
-  function clear() { const was = boss; if (!was && !hush) { looks.clear(); return; } calm(); looks.clear(); skin.clear(); env.st.slowMul = 1; pendingR = false; body(true); env.music?.(true); if (was) { was.act = null; was.face = null; was.lift = 0; } props.clear(!!was?.dying); if (!was?.dying) skin.wear(null); boss = null; }
+  function clear() { const was = boss; if (!was && !hush) { looks.clear(); return; } calm(); looks.clear(); skin.clear(); env.st.slowMul = 1; pendingR = false; body(true); env.music?.(true); if (was) { was.takes = 0; was.act = null; was.face = null; was.lift = 0; } props.clear(!!was?.dying); if (!was?.dying) skin.wear(null); boss = null; }
 
   const test = {
     setPhase(n) { if (!boss) return; const e = boss; e.hp = Math.max(1, Math.round(e.max * (n === 1 ? 1 : K.phases.at[n - 2] - .01))); if (n === 1) { e.phase = 2; share('phase', 1); pendingR = false; } else { if (e.phase >= n) e.phase = n - 1; enterPhase(n); pendingR = false; } },

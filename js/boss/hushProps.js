@@ -23,7 +23,7 @@ function paintPlume() {
   const q = g.createLinearGradient(0, 0, 0, 512); for (const [k, v] of [[0, B.root], [.30, '#141656'], [.62, B.mid], [.80, '#2f74d8'], [.93, B.tip], [1, '#d8f8ff']]) q.addColorStop(k, v); g.fillStyle = q; g.fillRect(0, 0, 256, 512);      // top of the picture = quill
   for (const s of [-1, 1]) for (let i = 0; i < 120; i++) { const y = -120 + i * 5.2 + r() * 5, L = 122, d = 118 + r() * 34; g.strokeStyle = i % 9 === 0 ? 'rgba(16,18,80,.7)' : i % 2 ? 'rgba(96,170,255,.34)' : 'rgba(30,44,140,.6)'; g.lineWidth = i % 9 === 0 ? 4 : 1 + r() * 2.6; g.beginPath(); g.moveTo(128, y); g.quadraticCurveTo(128 + s * L * .62, y + d * .28, 128 + s * L, y + d); g.stroke(); }
   for (const s of [0, 1]) { const e = g.createLinearGradient(s ? 256 : 0, 0, s ? 226 : 30, 0); e.addColorStop(0, 'rgba(110,210,255,.80)'); e.addColorStop(1, 'rgba(110,210,255,0)'); g.fillStyle = e; g.fillRect(s ? 226 : 0, 0, 30, 512); }
-  for (const [w, col] of [[16, 'rgba(70,190,255,.45)'], [8, 'rgba(150,230,255,.9)'], [3, '#f6feff']]) { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(128, 0); g.lineTo(128, 490); g.stroke(); }
+  for (const [w, col] of [[12, 'rgba(50,150,255,.30)'], [5, 'rgba(110,205,255,.62)'], [1.5, '#c8f2ff']]) { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(128, 0); g.lineTo(128, 490); g.stroke(); }
   plumeMap = new THREE.CanvasTexture(c); plumeMap.colorSpace = THREE.SRGBColorSpace; return plumeMap;
 }
 const plumePaint = glow => { const map = paintPlume(), m = toonOf(new THREE.MeshStandardMaterial({ color: '#ffffff', map, emissive: '#ffffff', emissiveIntensity: glow })); m.emissiveMap = map; return m; };
