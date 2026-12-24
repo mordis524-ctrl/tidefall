@@ -35,6 +35,7 @@ function pickTall(){let best=null,bd=1;for(const e of enemies){if(e.dead||!e.def
   const k=ray.ray.distanceSqToSegment(foot.set(x,y+.5,z),crown.set(x,y+h*.8,z))/(h*.26)**2;if(k<bd){bd=k;best=e;}}return best;}
 function press(e,first){if(!G.running)return;const p=ground(e);if(!p)return;aim.copy(p);hasAim=true;
   if(first)steer=null;   // STEER: set below, only when this press is about walking or fighting (not a chest or an NPC)
+  if(first&&G.opening?.clickAt(ray.ray,e))return;   // OPENING
   if(first&&G.boatTrip?.clickAt(ray.ray))return;   // ISLAND: click Wendell's boat = walk over and talk to him
   if(first&&coop.on&&coop.clickAt(p))return;   // CO-OP: click a friend who is down = walk over and raise them
   if(first&&butterfly?.hitAt(e.clientX,e.clientY,camera))return;   // BUTTERFLY: a click on it only startles it

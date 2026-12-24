@@ -4,7 +4,7 @@
 
 import {CURRENCIES} from './data/treasure.js';
 import { NEW } from './data/newLooks.js';
-const KEY = NEW.demo ? 'tf_demo_v1' : 'tf_save_v1';   // DEMO: its heroes have a drawer of their own
+const KEY = NEW.demo ? 'tf_demo_v1' : NEW.opening ? 'tf_opening_v1'/* OPENING: the same */ : 'tf_save_v1';   // DEMO: its heroes have a drawer of their own
 const VERSION = 1;
 export const MAX_HEROES = 8;
 

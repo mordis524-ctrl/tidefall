@@ -26,6 +26,7 @@ export function gameCam(){const tall=innerHeight>innerWidth,p=player.position;ca
 // The follow camera (or an editor / close-up stage), screen shake, and outline width by distance.
 export function updateCamera(dt){
   if(editorTick){editorTick(dt,G.t);}
+  else if(G.opening?.camera(dt)){/* OPENING: through the hero's eyes */}
   else if(stage.update(dt)){/* hero creation close-up: the stage moves the camera and turns the hero */}
   else if(bossScene.camera(dt)){/* BOSS SCENES: the door, an entrance, a death */}
   else{
