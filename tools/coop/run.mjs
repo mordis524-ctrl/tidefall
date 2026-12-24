@@ -55,7 +55,7 @@ export async function openDuo({ seed = 123, lag = 0, jitter = 0, w = 640, h = 40
     F.host.__v.go(); F.guest.__v.go(); await new Promise(r => setTimeout(r, 400));
     const ch = new MessageChannel(); let done = null; ch.port1.onmessage = () => done(); const turn = () => new Promise(r => { done = r; ch.port2.postMessage(0); });
     // every = (host, guest) => true to stop; scenes: true = let the door, entrances and death scenes play (else both players skip them)
-    window.run = async (seconds, { bots = true, afk = {}, every = null, dt = 1 / 30, scenes = false } = {}) => { for (let t = 0; t < seconds; t += dt) { for (const [k, f] of Object.entries(F)) { if (!scenes) f.tfScene?.skip(true); if (bots) f.duo.tick(dt, { afk: !!afk[k] }); f.__v.step(dt); } await turn(); if (every && every(F.host.duo, F.guest.duo, t)) return t; } return seconds; };
+    window.run = async (seconds, { bots = true, afk = {}, every = null, dt = 1 / 30, scenes = false } = {}) => { for (let t = 0; t < seconds; t += dt) { for (const [k, f] of Object.entries(F)) { if (!scenes) f.tfScene?.skip(true); if (bots) f.duo.tick(dt, { afk: !!afk[k] }); f.__v.step(dt); } await turn(); if (every && every(F.host?.duo, F.guest?.duo, t)) return t; } return seconds; };
     await run(6, { bots: false, every: (a, b) => a.coop.live && b.coop.live });
   }, { seed, lag, jitter, w, h, extra, hostExtra, guestExtra }).catch(e => { console.error(errors.join('\n')); throw e; });
   return { page, errors, close: async () => { await browser.close(); }, state: () => page.evaluate(() => ({ host: F.host.duo.state(), guest: F.guest.duo.state() })) };
