@@ -21,7 +21,7 @@ function many(group, geometry, count, color, options) {
 function glow({ group, texture }, color, y) {
   const l = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, color, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
   l.position.y = y; group.add(l);
-  return (size, alpha) => { l.scale.setScalar(size); l.material.opacity = alpha; };
+  return Object.assign((size, alpha) => { l.scale.setScalar(size); l.material.opacity = alpha; }, { sprite: l });
 }
 // a flat ring on the ground: soft inside, bright lip
 function ring(group, s, width, y) {
@@ -35,8 +35,8 @@ function ring(group, s, width, y) {
 // Slow Fuse: a hot ember that beats faster and faster, with a ring closing in on it like a fuse running down.
 function mageEmber(ctx) {
   const { group, s } = ctx; group.rotation.y = 0;
-  const core = many(group, new THREE.IcosahedronGeometry(1, 1), 1, tint(s.edge, s.glow), { toneMapped: false });
-  const light = glow(ctx, tint(s.color, s.glow), s.up);
+  const core = many(group, new THREE.IcosahedronGeometry(1, 1), 1, tint(s.edge, s.glow), { toneMapped: false, depthTest: false });   // never hidden in a crowd
+  const light = glow(ctx, tint(s.color, s.glow), s.up); light.sprite.material.depthTest = false; group.children.forEach(m => { m.renderOrder = 6; });
   const chips = many(group, new THREE.OctahedronGeometry(), s.count, tint(s.edge, s.glow), {});
   const fuse = ring(group, s, .14, .16);
   return (k, t) => {
@@ -70,7 +70,7 @@ function magePatch(ctx) {
 function mageWinter(ctx) {
   const { group, s, texture } = ctx; group.rotation.y = 0;
   const edge = ring(group, s, .16, .14), floor = ring(group, { ...s, edge: s.color }, .97, .12);   // a sheet of cold light under him
-  const snow = many(group, new THREE.PlaneGeometry(), s.count, tint(s.edge, s.glow), { map: texture });   // soft flakes
+  const snow = many(group, new THREE.PlaneGeometry(), s.count, tint(s.edge, s.glow * 1.9), { map: texture, blending: THREE.AdditiveBlending });   // soft flakes
   const shards = many(group, new THREE.OctahedronGeometry(), s.shards, tint(s.color, s.glow), {});
   const streaks = many(group, new THREE.BoxGeometry(), s.streaks, tint(s.edge, s.glow), ADD);
   return (k, t) => {
@@ -80,7 +80,7 @@ function mageWinter(ctx) {
       const f = frac(i * .618), q = i * 2.399 + t * s.speed * (1.15 - .3 * f), r = R * (.8 + .22 * frac(i * .37));
       o.position.set(Math.sin(q) * r, .25 + 1.35 * frac(f + t * .16), Math.cos(q) * r); o.rotation.x = -.85; o.scale.setScalar(s.size * (.45 + .8 * frac(i * .73)));
     });
-    shards(a, (o, i, q0) => { const q = q0 - t * s.speed * .55; o.position.set(Math.sin(q) * R * .97, .42 + .12 * Math.sin(t * 4 + i), Math.cos(q) * R * .97); o.rotation.set(.35, q, .5, 'YXZ'); o.scale.set(.1, .42, .1).multiplyScalar(.6 + .4 * a); });
+    shards(a, (o, i, q0) => { const q = q0 - t * s.speed * .55; o.position.set(Math.sin(q) * R * .97, .42 + .12 * Math.sin(t * 4 + i), Math.cos(q) * R * .97); o.rotation.set(.35, q, .5, 'YXZ'); o.scale.set(.13, .55, .13).multiplyScalar(.6 + .4 * a); });
     streaks(.5 * a, (o, i, q0) => { const q = q0 + t * s.speed * 1.3; o.position.set(Math.sin(q) * R * .9, .3 + .3 * (i % 3), Math.cos(q) * R * .9); o.rotation.y = q; o.scale.set(R * .2, .035, .05); });
   };
 }
