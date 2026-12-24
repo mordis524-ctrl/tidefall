@@ -17,7 +17,7 @@ import * as THREE from 'three';
 import { G, bossScene, enemies, heroModel, hpBg, nums, player, st, stage } from './index.js';
 
 const on = !!NEW.heroMark, mine = on ? createHeroMark({ scene, colors: M.me }) : null; let friends = null;
-const me = { k: 0, pile: 0, cover: 0, ask: 0, wall: false }, him = { ...me }, v = new THREE.Vector3(), w = new THREE.Vector3(); let warm = false;
+const me = { k: 0, pile: 0, cover: 0, ask: 0, wall: false, mid: 0 }, him = { ...me }, v = new THREE.Vector3(), w = new THREE.Vector3(); let warm = false, lamp = null;
 export const heroMark = { on, get k() { return me.k; }, get pile() { return me.pile; }, get cover() { return me.cover; }, get draws() { return (mine?.draws || 0) + (friends?.draws || 0); } };
 const soft = x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
 
@@ -32,16 +32,18 @@ function behindSomething(p, S, dt) {
   return S.wall;
 }
 function look(at, S, dt) {
-  let n = 0, cover = 0; const C = M.crowd;
+  let n = 0, cover = 0, sx = 0, sz = 0, all = 0; const C = M.crowd;
   for (const e of enemies) {
     if (e.dead || e.dying || e.calm || e.spawn < .5 || e.away || e.giantPart || !e.g.visible) continue; const x = e.g.position.x - at.x, z = e.g.position.z - at.z, size = Math.max(.5, e.def.size || 1);
     if (Math.abs(x) > 9 || Math.abs(z) > 9) continue; const wide = .42 * size;
+    { const d = Math.hypot(x, z) || 1, f = Math.max(0, Math.min(1, C.near + 1 + wide - d)); sx += x / d * f; sz += z / d * f; all += f; }
     n += Math.max(0, Math.min(1, C.near + wide - Math.hypot(x, z))) * Math.min(2, .5 + size * .5);
     if (z > .1 && z < heightOf(e) * M.cover.front + .35) cover = Math.max(cover, Math.min(1, (M.cover.side + wide - Math.abs(x)) / .3));
   }
   const go = 1 - Math.exp(-dt * M.ease), prop = cover < 1 && behindSomething(at, S, dt) ? 1 : 0;
   if (S === me) { if (overHero.v) cover = 1; overHero.v = 0; }   // a world boss says it himself: he is wide, and he moves in his own way
   S.pile += (soft((n - C.from) / (C.full - C.from)) - S.pile) * go; S.cover += (Math.max(cover, prop, S.pile > .3 ? 1 : 0) - S.cover) * go;
+  S.mid += ((all ? soft(1.35 * (1 - Math.hypot(sx, sz) / all)) * S.pile : 0) - S.mid) * go;   // 1 = enemies on all sides, 0 = all on one side: he stands at the rim
   S.k += (Math.max(S.pile, soft(cover) * .9) - S.k) * go;
 }
 const foot = { own: null }, footAt = root => foot.own?.parent === root ? foot.own : foot.own = root.getObjectByName('footRing');
@@ -92,11 +94,12 @@ const feet = p => st.jump ? groundY(p.x, p.z) : p.y - .02;
 export function updateHeroMark(dt) {
   if (!on) return; const p = player.position, off = !warm && (bossScene.active || stage.on || st.dead || !!G.showcase || !G.hero);
   if (off) { me.k = me.pile = me.cover = 0; mine.hide(); } else {
-    look(p, me, dt); mine.update({ body: heroModel.body, x: p.x, y: feet(p), z: p.z, k: warm ? 1 : me.k, cover: warm ? 1 : me.cover, far: camera.position.distanceTo(p) }, graphics.reduceFlash ? 0 : G.t % 600, dt); }
-  const ring = footAt(player); if (ring && ring.material.isMeshBasicMaterial) ring.material.opacity = .6 * (1 - Math.min(1, me.k * 1.6));
+    look(p, me, dt); mine.update({ body: heroModel.body, x: p.x, y: feet(p), z: p.z, k: warm ? 1 : me.k, cover: warm ? 1 : me.cover, far: camera.position.distanceTo(p), size: warm ? 1 : me.mid, late: !(st.spin > 0) /* the Warrior's spin looks as it always did */ }, graphics.reduceFlash ? 0 : G.t % 600, dt); }
+  const ring = footAt(player); if (ring && ring.material.isMeshBasicMaterial) { if (!ring.userData.hm) { ring.userData.hm = true; ring.material.color.set(M.me.foot); } ring.material.opacity = .6 * (1 - Math.min(1, me.k * 1.6)); }
+  if (lamp ??= player.children.find(o => o.isPointLight)) { lamp.userData.full ??= lamp.intensity; lamp.intensity = lamp.userData.full * (1 - .8 * me.k); }   // the blue light he carries would tint him
   camera.updateMatrixWorld(); v.set(p.x, p.y + .95, p.z).applyMatrix4(camera.matrixWorldInverse); dimAt.value.set(v.x, v.y, v.z, me.pile); heroLift.value = M.lift * me.k;
   if (coop.on) {   // CO-OP: the friend has the same, in the friend's own color
-    const b = coop.friendBody?.(), f = coop.friend; if (b?.parent && f && !f.dead && !off) { friends ??= createHeroMark({ scene, colors: M.friend, bit: 3, order: 880 }); const at = b.parent.position; look(at, him, dt); friends.update({ body: b, x: at.x, y: groundY(at.x, at.z), z: at.z, k: him.k, cover: him.cover, far: camera.position.distanceTo(at) }, graphics.reduceFlash ? 0 : G.t % 600, dt); }
+    const b = coop.friendBody?.(), f = coop.friend; if (b?.parent && f && !f.dead && !off) { friends ??= createHeroMark({ scene, colors: M.friend, bit: 3, order: 880 }); const at = b.parent.position; look(at, him, dt); friends.update({ body: b, x: at.x, y: groundY(at.x, at.z), z: at.z, k: him.k, cover: him.cover, far: camera.position.distanceTo(at), size: him.mid, late: !f.spin }, graphics.reduceFlash ? 0 : G.t % 600, dt); }
     else friends?.hide();
   }
   quietBars(dt, off);

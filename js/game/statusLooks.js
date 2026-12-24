@@ -52,6 +52,7 @@ export function updateStatusLooks(dt) {
     if (who.dead) continue; const list = status.list(who).filter(s => s.def.body && s.look); if (!list.length) continue;
     const b = bodyOf(who); if (!b) continue;
     let top = null; for (const s of list) { const L = BODY[s.def.body]; if (L.rim && (!top || L.rank > BODY[top].rank)) top = s.def.body; }
+    if (who === HERO && heroMark.pile > .35) top = null;   // HERO MARK: in a pile he keeps his own colors; the row over his bar still says it
     bodies.wear(b.root, top, b.plain); if (top) wearing.add(b.root);
     if (Math.hypot(b.x - camera.position.x, b.y - camera.position.y, b.z - camera.position.z) > FAR && !who.def?.boss) continue;
     const mine = who === HERO, big = mine || who.def?.boss, k = mine ? heroMark.pile * .7 /* HERO MARK: in a pile his own flames and frost don't hide him either */ : big ? 0 : crowd; now++; b.few = 1 - .7 * k; b.size = 1 - (1 - CROWD.size) * k; let shell = false;
