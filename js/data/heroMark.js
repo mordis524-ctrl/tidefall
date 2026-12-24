@@ -1,10 +1,10 @@
 // FINDING YOUR HERO IN A BIG CROWD (switch `heroMark`): every number and color. Code: js/fx/heroMark.js (what is drawn), js/game/heroMark.js (when).
 // Everything grows with one number, k: 0 = he stands alone and nothing is drawn, 1 = he is covered or in the middle of a pile.
 export const HERO_MARK = {
-  me:     { line: '#f4ffff', ring: '#5fe9ff', pool: '#59d8ff', veil: '#7deeff' },   // your own hero: moonlit water
-  friend: { line: '#fff3e2', ring: '#ffc48a', pool: '#ff9a4d', veil: '#ffb877' },   // CO-OP: your friend: lantern light
+  me:     { line: '#d8f3fb', ring: '#5fe9ff', pool: '#59d8ff', veil: '#7deeff' },   // your own hero: moonlit water. Just under the brightness that glows (js/graphics/post.js), or the glow would wash out his dark line
+  friend: { line: '#ffecd2', ring: '#ffc48a', pool: '#ff9a4d', veil: '#ffb877' },   // CO-OP: your friend: lantern light
   ink: '#120a26',                       // the dark line round the bright one, so it shows on snow and on lava
-  line: { bright: 2.7, ink: 5.0 },      // how far the two lines reach out from the body, in thousandths of half the screen height... x the normal ink line (OL_FULL)
+  line: { bright: 2.7, ink: 6.0 },      // how far the two lines reach out from the body, in thousandths of half the screen height... x the normal ink line (OL_FULL)
   ring: { r: 1.0, through: .8 },       // meters; how much of the ring shows through what stands on it
   // who counts: enemies this near (meters), from how many on it starts, and how many make it full
   crowd: { near: 3.3, from: 2, full: 8 },

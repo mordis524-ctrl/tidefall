@@ -25,7 +25,7 @@ export function actorMaterial(m,who='') {
       .replace('#include <opaque_fragment>',`
         float edgeLight=pow(1.-clamp(abs(dot(normal,normalize(vViewPosition))),0.,1.),2.45);
         outgoingLight+=actorPower*(actorRim*edgeLight*${edge}*(.7+.3*normal.y)+.38*diffuseColor.rgb);
-        ${who==='boss'?'':who==='hero'?'outgoingLight+=actorLift*(diffuseColor.rgb*.9+vec3(.05,.06,.08)+vec3(.35,.45,.5)*edgeLight);'
+        ${who==='boss'?'':who==='hero'?'outgoingLight+=actorLift*(diffuseColor.rgb*1.1+vec3(.02,.025,.035)+vec3(.12,.16,.2)*edgeLight);'
         :`if(actorCrowd.w>.01){float gone=actorCrowd.w*(1.-smoothstep(.6,${HERO_MARK.dim.reach.toFixed(2)},length((-vViewPosition-actorCrowd.xyz)*vec3(1.,1.,.6))));
           outgoingLight*=mix(vec3(1.),actorCool*${(1-HERO_MARK.dim.by).toFixed(2)},gone);}`}
         #include <opaque_fragment>`);

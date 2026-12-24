@@ -26,29 +26,29 @@ export function createHeroMark({ scene, colors, bit = 0, order = 900 }) {
     sh.fragmentShader = 'uniform float hmCover;\n' + sh.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif(fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))>=hmCover)discard;'); };
   open.customProgramCacheKey = () => 'heroMarkOpen';
   // 1b. after his body: a veil of light on the part that was covered, strongest on the edges
-  const veil = new T.MeshBasicMaterial({ color: '#ffffff', toneMapped: false, depthWrite: false, ...solidBlend, stencilWrite: true, stencilFunc: T.EqualStencilFunc, stencilRef: HID, stencilFuncMask: HID });
+  const veil = new T.MeshBasicMaterial({ color: '#ffffff', toneMapped: false, fog: false, depthWrite: false, ...solidBlend, stencilWrite: true, stencilFunc: T.EqualStencilFunc, stencilRef: HID, stencilFuncMask: HID });
   veil.onBeforeCompile = sh => { sh.uniforms.hmVeil = u.hmVeil; sh.uniforms.hmCover = u.hmCover;
     sh.vertexShader = 'varying vec3 hmN,hmV;\n' + sh.vertexShader.replace('#include <project_vertex>', nearer(NEARER + .03) + '\nhmN=normalize(normalMatrix*objectNormal);hmV=normalize(-mvPosition.xyz);');
     // MeshBasicMaterial has the normal only when it needs it: ask for it
     sh.vertexShader = sh.vertexShader.replace(/#if defined \( USE_ENVMAP \) \|\| defined \( USE_SKINNING \)/, '#if 1');
-    sh.fragmentShader = 'varying vec3 hmN,hmV;uniform vec3 hmVeil;uniform float hmCover;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', 'float hmE=pow(1.-abs(dot(normalize(hmN),normalize(hmV))),2.6);outgoingLight=hmVeil;diffuseColor.a=hmCover*(.03+.50*hmE);\n#include <opaque_fragment>').replace('#include <opaque_fragment>', 'gl_FragColor=vec4(outgoingLight,diffuseColor.a);'); };
+    sh.fragmentShader = 'varying vec3 hmN,hmV;uniform vec3 hmVeil;uniform float hmCover;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', 'float hmE=pow(1.-abs(dot(normalize(hmN),normalize(hmV))),2.6);outgoingLight=hmVeil;diffuseColor.a=hmCover*(.02+.34*hmE);\n#include <opaque_fragment>').replace('#include <opaque_fragment>', 'gl_FragColor=vec4(outgoingLight,diffuseColor.a);'); };
   veil.customProgramCacheKey = () => 'heroMarkVeil';
   // 2. the two lines: only where his body is not, whatever stands there
   const line = (color, wide, a, marks) => {
-    const m = new T.MeshBasicMaterial({ color: C(color), side: T.BackSide, toneMapped: false, depthTest: false, depthWrite: false, ...solidBlend, stencilWrite: true, stencilFunc: T.EqualStencilFunc, stencilRef: 0, stencilFuncMask: ALL, stencilWriteMask: LINE, stencilZPass: marks ? T.InvertStencilOp : T.KeepStencilOp });
+    const m = new T.MeshBasicMaterial({ color: C(color), side: T.BackSide, toneMapped: false, fog: false, depthTest: false, depthWrite: false, ...solidBlend, stencilWrite: true, stencilFunc: T.EqualStencilFunc, stencilRef: 0, stencilFuncMask: ALL, stencilWriteMask: LINE, stencilZPass: marks ? T.InvertStencilOp : T.KeepStencilOp });
     m.onBeforeCompile = sh => { sh.uniforms.olW = { get value() { return OL_FULL * wide * u.hmW.value; } }; sh.uniforms.hmK = u.hmK;
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float olW;').replace('#include <project_vertex>', OL_GLSL).replace(/#if defined \( USE_ENVMAP \) \|\| defined \( USE_SKINNING \)/, '#if 1');
       sh.fragmentShader = 'uniform float hmK;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', `gl_FragColor=vec4(outgoingLight,${a.toFixed(2)}*min(1.,hmK*1.6));`); };
     m.customProgramCacheKey = () => 'heroMarkLine' + a; return m;
   };
-  const bright = line(colors.line, M.line.bright, 1, true), dark = line(M.ink, M.line.ink, .8, false);
+  const bright = line(colors.line, M.line.bright, 1, true), dark = line(M.ink, M.line.ink, .88, false);
 
   // 3. the ring and its pool. Two draws: on the ground, and the part hidden behind whoever stands on it
   const R = M.ring.r, size = 2.05, quad = new T.PlaneGeometry(size * 2, size * 2).rotateX(-Math.PI / 2);
   const ringPaint = (through, func, blend) => new T.ShaderMaterial({ depthWrite: false, depthFunc: func, toneMapped: false, ...blend,
-    uniforms: { k: u.hmK, t: u.hmT, amount: { value: through }, ring: { value: C(colors.ring) }, pool: { value: C(colors.pool) }, hot: { value: C(colors.line) }, ink: { value: C(M.ink) } },
+    uniforms: { k: u.hmK, t: u.hmT, amount: { value: through }, lamp: { value: through < 1 ? .3 : 1 }, ring: { value: C(colors.ring) }, pool: { value: C(colors.pool) }, hot: { value: C(colors.line) }, ink: { value: C(M.ink) } },
     vertexShader: 'varying vec2 p;void main(){p=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader: `varying vec2 p;uniform float k,t,amount;uniform vec3 ring,pool,hot,ink;
+    fragmentShader: `varying vec2 p;uniform float k,t,amount,lamp;uniform vec3 ring,pool,hot,ink;
       float h(vec2 q){return fract(sin(dot(q,vec2(41.3,289.1)))*43758.5);}
       float n(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+1.),f.x),f.y);}
       void main(){
@@ -61,10 +61,10 @@ export function createHeroMark({ scene, colors, bit = 0, order = 900 }) {
         float pet=1.-smoothstep(.55,1.,length(vec2(c*6.28318/8.*r/(.055+.035*big)*(1.+1.1*(r-far)/len),(r-far)/len)));
         float petInk=1.-smoothstep(.9,1.5,length(vec2(c*6.28318/8.*r/(.055+.035*big),(r-far)/len)));
         float light=(1.-smoothstep(.0,R*1.25,r))*.34+(1.-smoothstep(R*.2,R*1.7,r))*.20;
-        vec3 col=pool;float al=light;
+        vec3 col=pool;float al=light*lamp;
         float dk=max(edge*.72,petInk*.5);col=mix(col,ink,dk/max(.001,dk+al*(1.-dk)));al=dk+al*(1.-dk);
         col=mix(col,ring,glow*.8*(1.-dk));al=max(al,glow*.55);
-        float li=max(core,pet*.92);col=mix(col,mix(ring,hot,smoothstep(.55,1.,core)*.7+pet*.25)*1.15,li);al=max(al,li);
+        float li=max(core,pet*.92);col=mix(col,mix(ring,hot,smoothstep(.55,1.,core)*.7+pet*.25)*1.02,li);al=max(al,li);
         gl_FragColor=vec4(col,al*amount*min(1.,k*1.5));
         #include <colorspace_fragment>
       }` });
