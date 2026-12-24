@@ -127,8 +127,8 @@ async function profile(p) {
     const nm = n => n.callFrame.functionName + ' ' + n.callFrame.url.split('/').slice(-2).join('/') + ':' + (n.callFrame.lineNumber + 1), total = {}, self = {}; let frames = [], cur = null, last = null;
     P.samples.forEach((id, i) => { const dt = P.timeDeltas[i] / 1000, n = N.get(id), path = []; let f = null; for (let q = n; q; q = q.up) { path.push(nm(q)); if (q.callFrame.functionName === '__pump' || q.callFrame.functionName === 'window.__pump') f = q; }
       const gc = n.callFrame.functionName === '(garbage collector)'; if (f || gc && cur) { if (!last) { cur = { ms: 0, in: {} }; frames.push(cur); } last = 1; cur.ms += dt; for (const k of new Set(path)) { cur.in[k] = (cur.in[k] || 0) + dt; total[k] = (total[k] || 0) + dt; } self[path[0]] = (self[path[0]] || 0) + dt; } else last = null; });
-    frames = frames.filter(f => f.ms > PROF).sort((a, b) => b.ms - a.ms).slice(0, 6); const top = (o, k, min) => Object.entries(o).filter(e => !/pump|root|anonymous\)/.test(e[0])).sort((a, b) => b[1] - a[1]).filter(e => e[1] > min).slice(0, k).map(e => '      ' + e[1].toFixed(0).padStart(6) + ' ms  ' + e[0]).join('\n');
-    for (const f of frames) console.log('   slow stretch, ' + f.ms.toFixed(0) + ' ms\n' + top(f.in, 14, 5)); console.log('   all together, by itself\n' + top(self, 22, 20)); console.log('   all together, with what it called\n' + top(total, 40, 60));
+    frames = frames.filter(f => f.ms > PROF).sort((a, b) => b.ms - a.ms).slice(0, 14); const top = (o, k, min) => Object.entries(o).filter(e => !/pump|root|anonymous\)/.test(e[0])).sort((a, b) => b[1] - a[1]).filter(e => e[1] > min).slice(0, k).map(e => '      ' + e[1].toFixed(0).padStart(6) + ' ms  ' + e[0]).join('\n');
+    for (const f of frames) console.log('   slow stretch, ' + f.ms.toFixed(0) + ' ms\n' + top(f.in, 26, 4)); console.log('   all together, by itself\n' + top(self, 22, 20)); console.log('   all together, with what it called\n' + top(total, 40, 60));
   };
 }
 const all = {}, t0 = Date.now();

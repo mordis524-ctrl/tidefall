@@ -155,7 +155,14 @@ function spawnModel(key,tint){const def=MODELS[key];if(!def||!def.ready){needMod
   if(look.glow)keepTime(inst);addSparkles(body,tObj&&tObj.sparkles?key+JSON.stringify(tObj.sparkles):key,look);   // LOOK
   const mixer=new THREE.AnimationMixer(inst);const acts={};for(const k in def.clips){acts[k]=mixer.clipAction(def.clips[k]);}
   const first=acts.run||Object.values(acts)[0];if(first){first.play();first.time=Math.random()*first.getClip().duration;}
+  roomOf(body);
   return {body,mixer,acts,run:first};}
+// SPEED: how much room an animated body takes, so three.js knows when it is off screen. three.js works that out point by point for every
+// new body, in the frame you first see it (a camp of five cost several frames' worth). One count per model is enough: the copies share it.
+const rooms=new WeakMap();
+function roomOf(body){let fresh=false;body.traverse(o=>{if(!o.isSkinnedMesh||o.boundingSphere)return;let s=rooms.get(o.geometry);
+  if(!s){if(!fresh){body.updateMatrixWorld(true);fresh=true;}o.computeBoundingSphere();s=o.boundingSphere.clone();s.radius*=1.15;rooms.set(o.geometry,s);}
+  o.boundingSphere=s.clone();});}
 
 
 // Attach an object (weapon, shield, prop) to a bone so it follows the animation.
