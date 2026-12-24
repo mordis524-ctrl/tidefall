@@ -18,7 +18,7 @@ async function land(zone, until, max = 400) {
         else {
           const live = I.enemies.filter(e => !e.dead && !e.calm && e.spawn >= 1 && e.g.position.distanceTo(P) < 16).sort((a, b) => a.g.position.distanceTo(P) - b.g.position.distanceTo(P));
           if (live.length) { for (const e of live.slice(0, 2)) I.damageEnemy(e, 60 + e.max * .06, P); }
-          const g = Q.goal(); if (g && !I.G.moving) { const d = Math.hypot(g.at[0] - P.x, g.at[1] - P.z); if (g.person && d < 20) { Q.clickAt({ x: g.at[0], z: g.at[1] }); } else { const w = D.ways.ask('test', [P.x, P.z], g.at), q = w[1] || g.at, l = Math.hypot(q[0] - P.x, q[1] - P.z) || 1; P.x += (q[0] - P.x) / l * Math.min(l, 1.4); P.z += (q[1] - P.z) / l * Math.min(l, 1.4); } }
+          const g = Q.goal(); if (g && !I.G.moving) { const d = Math.hypot(g.at[0] - P.x, g.at[1] - P.z); if (g.person && d < 20) { Q.clickAt({ x: g.at[0], z: g.at[1] }); } else { const C9 = window.__cave || await import('/js/data/demo/cave.js').then(m => window.__cave = m), inC = C9.inCave(P.x, P.z), toC = C9.inCave(...g.at), w = D.ways.ask('test', [P.x, P.z], inC === toC ? g.at : inC ? C9.CAVE_OUT : C9.FALL.mouth), q = w[1] || g.at, l = Math.hypot(q[0] - P.x, q[1] - P.z) || 1; P.x += (q[0] - P.x) / l * Math.min(l, 1.4); P.z += (q[1] - P.z) / l * Math.min(l, 1.4); } }
         }
         __pump();
       }

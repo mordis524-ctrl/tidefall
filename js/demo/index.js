@@ -18,6 +18,7 @@ import {BOOK,bookOf} from '../data/demo/index.js';
 import {createWays} from './ways.js';
 import {createBrawls} from './brawl.js';
 import {book} from './book.js';
+import {CAVE_BACK,FALL,inCave} from '../data/demo/cave.js';
 import {knocker} from './props.js';
 import {createValeTalk} from './valeTalk.js';
 import {createScenery} from './scenery.js';
@@ -46,11 +47,13 @@ export function createDemo(g){
     if(Math.hypot(moveTo.x-x,moveTo.z-z)>.05||st.target){steps=null;return;}
     if(Math.hypot(p.x-x,p.z-z)<(steps.length>1?.7:.2)||!G.moving){if(!G.moving&&Math.hypot(p.x-x,p.z-z)>1.4){steps=null;return;}steps.shift();next();}}
 
+  // the cave behind the waterfall is a pocket of its own: its door on this side
+  const through=(a,b)=>zone!==VALE||inCave(...a)===inCave(...b)?null:inCave(...a)?CAVE_BACK:FALL.ledge[1];
   // ---- the hero of this visit ----
   function meet(h){
     quests?.dispose();hero=h;book(h);h.gold=st.gold;h.lvl=st.lvl;
     quests=createQuests({...data,scene,player,hero,camera,zone,sfx,toast,banner,walkTo,
-      save(){hero.gold=st.gold;hero.lvl=st.lvl;saveNow();},place:(x,z)=>[x,groundY(x,z)||0,z],path:(a,b,who)=>ways.ask(who||'guide',a,b),
+      save(){hero.gold=st.gold;hero.lvl=st.lvl;saveNow();},place:(x,z)=>[x,groundY(x,z)||0,z],through:zone===VALE?through:undefined,path:(a,b,who)=>ways.ask(who||'guide',a,through(a,b)||b),
       free:(x,z)=>ways.free(x,z,.3),fight:(spec)=>{G.moving=false;return brawls.start(spec,spec.who);},
       give(r){if(r.gold){st.gold=Math.max(0,st.gold+r.gold);document.getElementById('gold').textContent=st.gold+' gold';}if(r.xp)gainXp(r.xp);if(r.pots){st.pots+=r.pots;g.updPots();sfx('potion');}if(r.stone)g.runTreasure?.({gold:[0,0],coins:0,stones:r.stone},player.position.x,player.position.z);hero.gold=st.gold;hero.lvl=st.lvl;},
       busy:()=>!live()||!!brawls?.on||closing.on||enemies.some(e=>fighting(e)&&near(e,15)),
