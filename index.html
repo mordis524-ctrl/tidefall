@@ -33,7 +33,7 @@ html{background:#1b1f58}body{margin:0}
 .ldBar{position:relative;height:max(16px,calc(28*var(--u)));border-radius:99px;box-shadow:0 0 0 max(2px,calc(4*var(--u))) #a8fff2,0 0 0 max(5px,calc(9*var(--u))) var(--ink),0 calc(12*var(--u)) calc(30*var(--u)) #0008;background:#0b2348e8;transition:opacity .4s}
 .ldTube{position:absolute;inset:0;border-radius:inherit;overflow:hidden}
 .ldTube i,.ldHead{position:absolute;inset:0;transform:translateX(calc((var(--k) - 1)*100%));transition:transform .7s cubic-bezier(.25,.7,.35,1)}
-.ldTube i{background:linear-gradient(#c9fff5,#54e0d2 22%,#1fa5b4 62%,#13698c)}
+.ldTube i{overflow:hidden;background:linear-gradient(#c9fff5,#54e0d2 22%,#1fa5b4 62%,#13698c)}
 .ldTube i::after{content:'';position:absolute;inset:0 0 0 calc(-340*var(--u));background:linear-gradient(100deg,#fff0 30%,#ffffff8c 50%,#fff0 70%) 0 0/calc(340*var(--u)) 100%;animation:ldRun 2.4s linear infinite}
 @keyframes ldRun{to{transform:translateX(calc(340*var(--u)))}}
 .ldTube::after{content:'';position:absolute;left:1.5%;right:1.5%;top:14%;height:22%;border-radius:99px;background:#ffffff5c}
