@@ -2,11 +2,13 @@
 // closes in from all sides by itself, and nobody waits for a turn. Numbers: js/data/spread.js
 import { NEW } from '../data/newLooks.js';
 import { SPREAD as S } from '../data/spread.js';
-export const ROOM = NEW.spreadOut ? S.room : .4;
+import { ZONE } from '../world.js';
+const ON = NEW.spreadOut && S.lands.includes(ZONE.id);
+export const ROOM = ON ? S.room : .4;
 const way = [0, 0];
 // (ux, uz) = straight at the target, d = how far it is -> the way to walk, one long
 export function wayAround(e, ux, uz, d, enemies, dt) {
-  way[0] = ux; way[1] = uz; if (!NEW.spreadOut) return way;
+  way[0] = ux; way[1] = uz; if (!ON) return way;
   let want = 0;
   if (d < S.from) for (const o of enemies) {
     if (o === e || o.dead || o.calm) continue;

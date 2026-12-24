@@ -59,7 +59,7 @@ export const NEW = {
   closeTalks: true,     // DEMO talks: closer, less empty ground, and the camera steps aside when a lamp stands in front of a face (js/quests/world.js, js/demo/talkView.js)
   // fighting
   twoHands: false,      // greatswords and warhammers are held and swung with both hands (numbers in js/data/twoHands.js)
-  spreadOut: true,      // enemies who can't get past each other walk around you instead of piling up on one spot (js/game/spread.js, numbers in js/data/spread.js)
+  spreadOut: true,      // enemies who can't get past each other walk around you instead of piling up on one spot, Bellwake only (js/game/spread.js, numbers in js/data/spread.js)
   bigHits: true,        // the burst where a blow lands is bigger and throws shards (js/fx/contactBurst.js, sizes in js/data/hitFeel.js)
   hitFeel: true,        // enemies flash and lean when hit, heavy hits shake the camera (numbers in js/data/hitFeel.js)
   bigUltimates: true,   // the big ultimates: wind-up, dark moment, blow, mark (looks in js/fx/ultimates.js, numbers in js/data/ultimates.js)
