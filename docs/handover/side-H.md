@@ -13,6 +13,17 @@ Start it: add `?demo` to the game's link (localhost: `index.html?demo`). Its her
 | 7 With a friend: the Keep for two from the lobby to the closing page (`tools/coop/demo.mjs`). The Vale is solo | done; bots of all classes won it, up to 120 ms lag. Not tried over a real internet line | lobby 8.5, fight 8.5 |
 | 8 Little things: 8 things from the supper table in the camps, they stand on it at the end (js/demo/spoils.js); a portal home at the landing; doors that lead out of the demo say so; a room hits 10% softer each time you fell in it; potions back up to 3 | done | |
 
+### The scores, honestly
+Three rounds with a scorer who only sees pictures and compares with games people pay for (8 = fit for a trailer). **He is stricter than the one for the bosses. The goal was 8 for the main things; most of them are not there in a still picture.**
+| Round | Average | |
+|---|---|---|
+| 1 | 6.4 | empty ground, raw rocks, texts on top of each other |
+| 2 (another judge, stricter) | 6.0 | after the first repairs; then: closer camera, new waterfall and cave, more room around the party, story note on glass |
+| 3 (a new judge, same words) | 6.4 | best: octopus hall 8.5, lake 7.5, the Captain's yard 7.5; 7: town, the Knocker, the card table, the stones, bell, frog, closing page, supper, co-op lobby |
+
+**Weakest in round 3:** the Bosun's party in a still 4 (the sign stood on the hero, moved since), candlesticks 5 (smaller since), landing 5.5, wedding 5.5, big fight 5.5. Nobody has scored how it *plays*. Bots and pictures don't show fun.
+**What keeps coming back and is bigger than the demo:** blossom trees look like noisy clumps up close, small heroes get dark jagged outlines, the sky in talk scenes is a flat beige band, weapons have thick black outlines on the closing page.
+
 ## How it is built
 - `js/demo/index.js` = everything (G.demo, made in js/game/start.js). People, quests, talks: `js/data/demo/` (people.js, thread.js, stories/). Fights: fights.js. Quests use js/quests/, there is no second system.
 - `js/demo/vale.js` = what the Vale gets on top: finds/ (one file per find), places/ (hill, waterfall, cave). `js/demo/valeTalk.js` = Bellwake's old small talk box is gone in the demo, those people use the one talk window.
