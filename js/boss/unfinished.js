@@ -2,6 +2,7 @@
 //  He is learning. In phase 1 his blows are slow and he staggers after them; later they are clean and follow each other.
 //  Q, W and R are his huge ones: a long, heavy wind-up with fire drawn in to him (SHOW.heave), and a real opening after each.
 //  plain hits  a chain of three: from his right, back again, and down over his head
+//  the rush          whoever stands far away gets him running, and the third blow on their own spot
 //  Q Rough Cut       one huge swing around him (later two) that leaves half a ring of fire
 //  W Quench          the sword goes into the floor, and fire runs out between the tiles (later a second and a third time, between the first ways)
 //  E Missing Piece   his unfinished shoulder plate flies out and comes back. An anvil in its way catches it: free hits
@@ -24,7 +25,7 @@ import { HERO_SPOT } from '../fx/unfinishedFx.js';
 const TAU = Math.PI * 2, turnTo = q => Math.atan2(Math.sin(q), Math.cos(q));
 export function createUnfinished(env) {
   const { looks, props, skin, blaze, sfx, banner, toast, rand } = env;
-  let boss = null, ai = true, pendingR = false, mirrored = false, blow = 0, burning = 0, burnTick = 0, burnHurt = 0, standT = 0;
+  let boss = null, ai = true, pendingR = false, mirrored = false, blow = 0, burning = 0, burnTick = 0, burnHurt = 0, standT = 0, farT = 0;
   skin.room = { props, blaze };   // the scenes use both (js/boss/acts/unfinished.js)
   const swipes = [], drops = [], fires = [], cuts = [];   // wide swings on their way, blows on one spot, burning half rings, lines of Quench
   let throwing = null, roar = null;                       // the plate in the air; the furnace: { x, z, t, blast, done, front, hit }
@@ -96,7 +97,7 @@ export function createUnfinished(env) {
 
   function start(e) {
     boss = e; props.build(); e.phase = 1; e.stance = 1; e.act = null; e.gcd = 1.2; e.rest = 0; e.melee = 0; e.exposed = 0; e.lift = 0; e.face = null; e.exposedMul = K.freeHits.damageTaken; e.warns = true;
-    S.clear(); e.cds = { ...K.firstUse, R: 99 }; pendingR = false; mirrored = false; blow = 0; skin.phase(1); props.seams(0); if (e.mdl) props.makePlate(e.mdl.body, e.mdl.body.children[0].scale.x);
+    S.clear(); farT = 0; e.cds = { ...K.firstUse, rush: 4, R: 99 }; pendingR = false; mirrored = false; blow = 0; skin.phase(1); props.seams(0); if (e.mdl) props.makePlate(e.mdl.body, e.mdl.body.children[0].scale.x);
     e.afterPose = pose(() => skin.doors, () => !plateAway()); enter(e);
   }
 
@@ -116,6 +117,9 @@ export function createUnfinished(env) {
     } else if (kind === 'melee3') {
       const m = K.melee.third, k = Math.min(m.ahead, Math.max(m.near, d)), side = ang + beside(m.aside, k), tx = r2(x + Math.sin(side) * k), tz = r2(z + Math.cos(side) * k); blow = 1; share('cue', names()[2], m.windup); share('drop', tx, tz, m.radiusM, m.windup, lvl, m.damage, r2(side));
       e.act = { kind, t: 0, windup: m.windup, end: m.windup + (lvl === 1 ? .85 : .55) }; e.face = side; e.melee = K.melee.cooldown;
+    } else if (kind === 'rush') {
+      const m = K.melee.third, r = K.rush, w = per(r.windup), k = Math.min(r.far, d), tx = r2(x + Math.sin(ang) * k), tz = r2(z + Math.cos(ang) * k), go = Math.max(0, k - r.stop), sx = x + Math.sin(ang) * go, sz = z + Math.cos(ang) * go, ok = env.canStand(sx, sz); blow = 1;
+      share('cue', names()[2], w); share('drop', tx, tz, m.radiusM, w, lvl, r.damage, r2(ang)); e.act = { kind, t: 0, x: ok ? sx : x, z: ok ? sz : z, windup: w, end: w + (lvl === 1 ? .85 : .55) }; e.face = ang; e.cds.rush = per(r.cooldown); e.melee = K.melee.cooldown;
     } else if (kind === 'Q') {
       // he steps in while the sword goes back
       const q = K.Q, rough = lvl === 1, w = rough ? q.windup : q.windup2, go = Math.max(0, d - q.reachM), step = Math.min(go, 3.6), sx = x + (p.x - x) / d * step, sz = z + (p.z - z) / d * step, ok = env.canStand(sx, sz), bx = r2(ok ? sx : x), bz = r2(ok ? sz : z), a = r2(Math.atan2(p.x - bx, p.z - bz));
@@ -136,6 +140,7 @@ export function createUnfinished(env) {
   function runAct(e, p, dt) {
     const a = e.act; a.t += dt;
     if (a.kind === 'melee' || a.kind === 'melee3') { if (a.kind === 'melee' && a.t < a.windup) swings.walk(a, p, dt); if (a.t >= a.end) finish(e); return false; }
+    if (a.kind === 'rush') { if (a.t < a.windup * .82) { const dx = a.x - p.x, dz = a.z - p.z, l = Math.hypot(dx, dz), k = Math.min(1, 9 * dt / (l || 1)); p.x += dx * k; p.z += dz * k; } if (a.t >= a.end) finish(e); return false; }
     if (a.kind === 'Q') {
       if (a.t < a.windup * .8) { const dx = a.x - p.x, dz = a.z - p.z, d = Math.hypot(dx, dz); if (d > .05) { const k = Math.min(1, 5 * dt / d); p.x += dx * k; p.z += dz * k; } }
       if (a.t >= a.land + .12 && !a.open) { a.open = true; share('stagger', K.Q.recover[ph()], a.rough); } if (a.t >= a.end) finish(e, true); return false;
@@ -175,6 +180,7 @@ export function createUnfinished(env) {
   function choose(e, d) {
     const c = e.cds; if (pendingR) return cuts.length || throwing ? null : 'R';
     if (c.W <= 0 && d < K.W.range) return 'W';
+    if (c.rush <= 0 && d > K.rush.from) return 'rush';
     if (c.E <= 0 && d < K.E.range && d > K.E.minRange) return 'E';
     if (c.Q <= 0 && d < K.Q.range) return 'Q';
     return null;
@@ -205,6 +211,7 @@ export function createUnfinished(env) {
     looks.update(dt); skin.update(dt); props.update(dt); blaze.update(dt, boss || skin.stage || null, skin);
     if (mirrored && boss) boss.exposed = Math.max(0, boss.exposed - dt);
     if (!boss) return;
+    { const D = K.distance, o = boss.g.position, k = Math.max(0, Math.min(1, (dist(pp.x, pp.z, o.x, o.z) - D.full) / (D.far - D.full))); boss.takes = 1 - (1 - D.least) * k; if (k > .8 && !boss.entering && (farT += dt) > 2.5) env.hint?.('unfinFar', 'His armor turns blows from far away. Get closer'); }   // every browser its own hero
     const safe = () => st.jump, on = boss.g.position; let floor = false;
     swings.update(dt, () => dmg(K.melee.damage));
     for (let i = drops.length - 1; i >= 0; i--) {   // the sword comes down on a spot

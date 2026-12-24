@@ -110,8 +110,8 @@ def later(keys, *gaps):
     return [(t + sum(more for a, more in gaps if t > a), p) for t, p in keys]
 def rough():      # phase 1: a huge haul from behind his back, 220 degrees, then he staggers. The blow is at 1.3 + .7 = 2.0
     return bake(later([(0, ROUGH),
-        (.50, R1(hip=(-.06, -.17, -.06), hipR=(-60, 12, -5), spine=(-52, 22, -6), head=(78, -14, 8), RH=(-.42, .76, -.20), C=(-.20, -.36, -.90), edge=(-1, 0, .2))),
-        (1.10, dict(hip=(-.07, -.19, -.08), hipR=(-68, 12, -6), spine=(-56, 20, -8), head=(88, -12, 10), RH=(-.38, .80, -.26), C=(-.06, -.32, -.94))),
+        (.50, R1(hip=(-.06, -.17, -.06), hipR=(-44, 6, -5), spine=(-38, 8, -6), head=(62, -6, 8), RH=(-.44, 1.16, -.06), C=(-.52, .68, -.52), edge=(-1, 0, .4))),      # the sword goes up behind his shoulder like a torch: it must be seen from above
+        (1.10, dict(hip=(-.07, -.19, -.08), hipR=(-54, 2, -6), spine=(-46, -2, -8), head=(74, 0, 10), RH=(-.42, 1.30, -.14), C=(-.44, .76, -.48))),
         (1.22, dict(hipR=(-26, 16, 0), spine=(-26, 24, 0), head=(36, -12, 0), RH=(-.42, .80, .36), C=(-.92, -.24, .16), edge=(-.1, 0, 1), LF=(.06, .02, .26))),
         (1.30, dict(hip=(0, -.20, .08), hipR=(8, 18, 2), spine=(8, 28, 0), head=(-8, -16, 0), RH=(-.08, .78, .58), C=(-.10, -.30, .95), edge=(1, 0, .1), LF=(.06, 0, .32))),
         (1.42, dict(hip=(.08, -.21, .12), hipR=(44, 16, 6), spine=(48, 24, 8), head=(-52, -12, -4), RH=(.26, .80, .42), C=(.92, -.26, .22), edge=(.1, 0, -1))),

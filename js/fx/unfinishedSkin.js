@@ -23,7 +23,7 @@ export function dressUnfin(o, def, sword) {
       // the edges of the plates glow, wider and hotter with every phase
       float e=ug.g*live; vec3 edge=ufFire(clamp(.28+.55*hotness*(.45+.7*fl)*ug.g,0.,1.)); outgoingLight=mix(outgoingLight,edge,smoothstep(.62-.52*hotness,.95-.35*hotness,e)*clamp(.25+hotness,0.,1.));
       // the fire itself
-      float g=clamp(src*(.72+.42*fl),0.,1.25); vec3 fire=ufFire(clamp(.26+.62*g+.18*(fl-.5),0.,1.))*(.74+.22*g); vec3 dead=vec3(.055,.040,.085)+vec3(.10,.10,.18)*fl; outgoingLight=mix(outgoingLight,mix(fire,dead,cold),smoothstep(.12,.55,ug.r));
+      float g=clamp(src*(.72+.42*fl),0.,1.25); float boil=n(vMapUv*38.+vec2(0.,ufTime*.7)); vec3 fire=ufFire(clamp(.10+.62*g+.62*(fl-.5)+.5*(boil-.5),0.,1.))*(.74+.22*g); vec3 dead=vec3(.055,.040,.085)+vec3(.10,.10,.18)*fl; outgoingLight=mix(outgoingLight,mix(fire,dead,cold),smoothstep(.12,.55,ug.r));
       // everything near the furnace takes a warm light along its rim; cold iron loses all of it
       float rim=pow(1.-clamp(abs(normal.z),0.,1.),2.4); outgoingLight+=ufLow*rim*(.10+.42*hotness)*live*(1.-ug.r); outgoingLight=mix(outgoingLight,dot(outgoingLight,vec3(.42,.42,.16))*vec3(.50,.52,.80),cold*mix(.55,.92,ug.g)); diffuseColor.rgb*=1.-max(ug.r,ug.g*cold); }
     #include <opaque_fragment>`); };
