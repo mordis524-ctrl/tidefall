@@ -138,7 +138,7 @@ function createShout(){
   function place(){
     const p=at?.(),w=box.offsetWidth,h=box.offsetHeight,W=innerWidth,H=innerHeight;let x=W/2-w/2,y=H*.14,side='';
     if(p&&p[0]>-w*.4&&p[0]<W+w*.4&&p[1]>-H*.25&&p[1]<H*.8){
-      const top=p[1]-h-H*.035;if(top>H*.09){x=p[0]-w/2;y=top;side='down';}else{const right=p[0]+H*.09,fits=right+w<W*.985;x=fits?right:p[0]-H*.09-w;y=Math.max(H*.09,Math.min(p[1]-h*.3,H*.6));side=fits?'left':'right';}
+      const top=p[1]-h-H*.035;if(top>H*.145){x=p[0]-w/2;y=top;side='down';}else{const right=p[0]+H*.09,fits=right+w<W*.985;x=fits?right:p[0]-H*.09-w;y=Math.max(H*.145,Math.min(p[1]-h*.3,H*.6));side=fits?'left':'right';}
       x=Math.max(W*.015,Math.min(W*.985-w,x));}
     box.dataset.tail=side;box.style.translate=`${x.toFixed(0)}px ${y.toFixed(0)}px`;box.style.setProperty('--tail',p?Math.max(12,Math.min(88,(p[0]-x)/w*100)).toFixed(0)+'%':'50%');
   }
