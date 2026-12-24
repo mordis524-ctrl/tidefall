@@ -275,7 +275,7 @@ function keepTreasure() { const t = G.hero?.treasure; if (!t) return; claimOverf
 // DEMO: each goes home to their own Applebell with everything they earned. title = to the title screen instead
 function goHome(title) {
   try { out.push(['bye']); flush(); } catch (e) { /* gone */ } endTrip(); keepTreasure(); saveNow(); coop.left = true;
-  if (title !== true && ZONE.id === TOWN_ID) { cover(ZONE.name); setTimeout(() => { coop.link?.close(); location.assign(travelURL(TOWN_ID, G.hero.id)); }, 400); return; }   // TOGETHER IN TOWN: the same town, on his own
+  if (title !== true && ZONE.id === TOWN_ID) { cover(ZONE.name); setTimeout(() => { coop.link?.close(); location.assign(location.pathname + travelURL(TOWN_ID, G.hero.id)); }, 400); return; }   // TOGETHER IN TOWN: the same town, on his own
   if (title !== true && travel.go(TOWN_ID)) return; setTimeout(() => { coop.link?.close(); location.href = location.pathname + '?demo'; }, 150);
 }
 // TOGETHER IN TOWN: both save, both load the next place, both find each other again there (js/coop/trip.js)

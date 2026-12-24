@@ -12,7 +12,7 @@ export function startTrip(zone, seed) {
   const was = new URLSearchParams(location.search), p = new URLSearchParams({ demo: '', coop: coop.host ? '' : coop.code, trip: '', zone, seed });
   for (const k of ['town', 'new', 'old', 'coopLocal', 'lag', 'jitter', 'peer', 'wasd', 'fps', 'name']) if (was.has(k)) p.set(k, was.get(k));
   try { sessionStorage.setItem(mine(coop.host), JSON.stringify({ zone, seed, code: coop.code, host: coop.host, token: coop.token, hero: coop.heroId, friend: coop.friend?.name || coop.friendName, build: COOP.build })); } catch (e) { return null; }
-  return '?' + p;
+  return location.pathname + '?' + p;
 }
 export const endTrip = () => { try { sessionStorage.removeItem(mine(coop.host)); sessionStorage.removeItem(BACK); } catch (e) { /* storage blocked */ } };
 // The new page: true = this is such a trip, the connection is on its way, and the world can be built right now
