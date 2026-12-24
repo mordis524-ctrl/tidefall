@@ -50,3 +50,6 @@ Each topic file has its own list. These decide the most work, so start here:
 - Topics 1 to 10 have links. For **11, 12 and 13 the web searches had run out**, so what they say about other games is general knowledge and says so.
 - Prices and licenses change. Look again before paying or copying.
 - Only `docs/research/` was changed. Not one line of the game.
+
+## Added later
+- [16](16-two-player-fights.md): who enemies go for with two heroes, and how pets stay alive (Dec 24). Nothing built yet: waits for the owner's go.
