@@ -208,7 +208,7 @@ export function hushProps({ scene, groundY, circles, burst, sfx, room, K }) {
 
   function moveBack(dt, at) {
     const n = mantle ? mantle.goal : 0, goal = at ? K.back.light[n] : 0, size = K.back.sizeM[n]; backOn += (goal - backOn) * Math.min(1, dt * (at ? 4 : 14)); back.visible = backOn > .02; if (!back.visible) return; const u = back.material.uniforms, d = back.userData; u.t.value = t; u.on.value = backOn; if (at) u.floor_.value = groundY(at.x, at.z); u.wild.value += (n * .5 - u.wild.value) * Math.min(1, dt * 2);
-    if (at) { d.x = at.x; d.y = groundY(at.x, at.z) + 4.2; d.z = at.z; } d.w = (d.w || size) + (size - (d.w || size)) * Math.min(1, dt * 2); d.h = d.w * 1.3;
+    if (at) { const b = mantle.all[0].parent; if (b) { b.getWorldPosition(BP); const k = Math.min(1, dt * 10); d.x = (d.x ?? BP.x) + (BP.x - (d.x ?? BP.x)) * k; d.z = (d.z ?? BP.z) + (BP.z - (d.z ?? BP.z)) * k; d.y = (d.y ?? BP.y) + (BP.y - .3 - (d.y ?? BP.y)) * k; if (Math.hypot(d.x - BP.x, d.z - BP.z) > 3) { d.x = BP.x; d.z = BP.z; } } else { d.x = at.x; d.y = groundY(at.x, at.z) + 4.2; d.z = at.z; } }   // it goes with her chest: low when she is low d.w = (d.w || size) + (size - (d.w || size)) * Math.min(1, dt * 2); d.h = d.w * 1.3;
   }
   // at = where she stands (null = she is not there)
   function moveAura(dt, at) { const goal = at && mantle ? mantle.goal : 0; auraOn += (goal - auraOn) * Math.min(1, dt * (at ? 2.4 : 9)); aura.visible = auraOn > .02; if (!aura.visible) return; if (at) aura.position.set(at.x, groundY(at.x, at.z) + .09, at.z); aura.material.uniforms.t.value = t; aura.material.uniforms.on.value = auraOn; mantle.body.material.emissiveIntensity = .26 + .26 * Math.max(0, auraOn - 1) + .05 * Math.sin(t * 2.3) * Math.min(1, auraOn); }
