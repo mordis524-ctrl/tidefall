@@ -7,6 +7,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { graphics } from './preferences.js';
+import { NEW } from '../data/newLooks.js';
 
 const fragmentShader=`
 uniform sampler2D tDiffuse, zMap;
@@ -56,6 +57,8 @@ void main(){
 
 export function gamePost(renderer,scene,camera,look) {
   const composer=new EffectComposer(renderer);
+  // HERO MARK: a stencil beside the depth, so his outline knows where he is (js/fx/heroMark.js). No extra pass.
+  for(const rt of [composer.renderTarget1,composer.renderTarget2]) rt.stencilBuffer=NEW.heroMark;
   composer.addPass(new RenderPass(scene,camera));
   const bloom=new UnrealBloomPass(new T.Vector2(innerWidth,innerHeight),look?.bloom??.6,.55,look ? .94 : .88);
   // One broken (NaN) pixel would spread through the glow's blur and turn the whole world black: drop it before the blur.
@@ -70,6 +73,7 @@ export function gamePost(renderer,scene,camera,look) {
     }
     const rt=composer.readBuffer;
     rt.depthTexture=new T.DepthTexture(rt.width,rt.height);
+    if(NEW.heroMark){rt.depthTexture.format=T.DepthStencilFormat;rt.depthTexture.type=T.UnsignedInt248Type;}
     grade=new ShaderPass({
       uniforms:{tDiffuse:{value:null},zMap:{value:null},planes:{value:new T.Vector2()},pixel:{value:new T.Vector2()},
         ao:{value:0},rays:{value:0},shade:{value:new T.Color(look.grade.shadows)},

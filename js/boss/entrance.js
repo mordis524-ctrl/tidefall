@@ -17,11 +17,13 @@ import * as forgeTyrant from './acts/forgeTyrant.js';
 import * as vesperlock from './acts/vesperlock.js';
 import * as tollkeeper from './acts/tollkeeper.js';
 import * as hush from './acts/hush.js';
+import * as lighthouseCrab from './acts/lighthouseCrab.js';
 
 import * as unfinished from './acts/unfinished.js';
 
 const FILES = { hush, captain, iceGiant, forgeTyrant, tollkeeper, vesperlock };
 FILES.unfinished = unfinished;
+FILES.lighthouseCrab = lighthouseCrab;
 export const sat = x => Math.max(0, Math.min(1, x)), smooth = x => (x = sat(x)) * x * (3 - 2 * x), ease = x => 1 - (1 - sat(x)) ** 3;
 const V = (...a) => new THREE.Vector3(...a);
 

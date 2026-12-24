@@ -1,5 +1,5 @@
 // Wires each boss brain in js/boss/ to the game (BRAINS[enemyType]).
-import { R, glowTex, hemi, scene, sun } from '../core.js';
+import { R, camera, glowTex, hemi, scene, sun } from '../core.js';
 import { sfx } from '../audio.js';
 import * as THREE from 'three';
 import { createIceGiant } from '../boss/iceGiant.js';
@@ -12,6 +12,11 @@ import { vesperProps } from '../boss/vesperProps.js';
 import { VESPER_PLACE } from '../data/vesperlock.js';
 import { createTollkeeper } from '../boss/tollkeeper.js';
 import { tollProps } from '../boss/tollProps.js';
+import { createLighthouseCrab } from '../boss/lighthouseCrab.js';
+import { crabProps } from '../boss/crabProps.js';
+import { crabLight } from '../boss/crabLight.js';
+import { crabSkin } from '../fx/crabSkin.js';
+import { CRAB_ROOM } from '../data/lighthouseCrab.js';
 import { tollSkin } from '../fx/tollSkin.js';
 import { tollWounds } from '../boss/tollWounds.js';
 import { TOLL_ROOM } from '../data/tollkeeper.js';
@@ -43,7 +48,7 @@ const bossFxLooks = bossLooks({scene,groundY,play:(id,o)=>visuals.play(id,o),bur
 function thrownAnchor(){const held=G.boss?.anchor;if(!G.boss?.def.sculpt||!held)return buildAnchor();
   const g=new THREE.Group(),m=held.children[0].clone(true);m.position.set(0,0,0);m.scale.setScalar(held.getWorldScale(new THREE.Vector3()).x/1.6);g.add(m);return g;}   // 1.6 = the size js/boss/captainProps.js gives it
 // VESPERLOCK: your shape shines through his body when he stands in front of you
-const HIS_SHINE=createShine([.35,1.25,1.3]),unveil=k=>{if(k>.02||HIS_SHINE.parts)HIS_SHINE.show(heroModel.body,k);};
+const HIS_SHINE=createShine([.35,1.25,1.3]),unveil=k=>{if(NEW.heroMark)return;/* HERO MARK: js/game/heroMark.js */if(k>.02||HIS_SHINE.parts)HIS_SHINE.show(heroModel.body,k);};
 // for every brain: CO-OP (both players see it, who he goes for) and whether the hero he is after can see him (js/game/inView.js)
 const CO={...(NEW.fairFights?{seen:e=>seenBy(e)}:{}),...(coop.on?{share:(name,a)=>coop.tell('boss',name,...a),prey:e=>coop.prey(e),heroes:()=>coop.heroes(),strike:(e,d)=>coop.strike(e,d)}:{})};
 export const BRAINS = { iceTroll: createIceGiant({
@@ -118,6 +123,19 @@ export const BRAINS = { iceTroll: createIceGiant({
     vents:()=>(ZONE.pieces||[]).filter(p=>p.type==='steamVent').map(p=>({x:p.x,z:p.z})),
     hurt:(d,noRoll)=>hurtPlayer(d,undefined,noRoll),
     shake:v=>{G.shake=Math.max(G.shake,v);},
+    canStand:(x,z)=>{const p={x,z};collide(p,.45);return Math.abs(p.x-x)<1e-3&&Math.abs(p.z-z)<1e-3&&walkable(x,z);},
+  }),
+  lighthouseCrab: createLighthouseCrab({
+    player, st, sfx, banner, toast, groundY, rand:R, ...CO, skin:crabSkin, light:crabLight({scene,camera,groundY}), room:()=>ZONE.crabRoom||CRAB_ROOM, vector:()=>new THREE.Vector3(),
+    looks:bossLooks({scene,groundY,floorY,play:(id,o)=>visuals.play(id,o),burst,ringFx,sfx,glowTex,colors:BOSS_KITS.lighthouseCrab.colors,lights:{hemi,sun}}),
+    props:crabProps({scene,groundY,circles,burst,sfx,K:BOSS_KITS.lighthouseCrab,room:()=>ZONE.crabRoom||CRAB_ROOM}),
+    hurt:(d,noRoll)=>hurtPlayer(d,undefined,noRoll),
+    shake:v=>{G.shake=Math.max(G.shake,v);},
+    knock:(x,z,force)=>BRAIN_KNOCK(x,z,force),
+    hold:sec=>{if(st.invuln>0||st.gather>0||st.dead||treeCombat.spinFree())return;st.frozen=Math.max(st.frozen||0,sec);G.moving=false;},
+    carry:(x,z)=>{const pp=player.position;if(walkable(x,z)){pp.x+=(x-pp.x)*.35;pp.z+=(z-pp.z)*.35;}},   // the hero hangs in his claw
+    burst:(x,y,z,n)=>{burst(x,y,z,new THREE.Color(1.2,.75,.25),n);burst(x,y,z,new THREE.Color(.85,.72,.75),n);},
+    open:(x,z)=>walkable(x,z),
     canStand:(x,z)=>{const p={x,z};collide(p,.45);return Math.abs(p.x-x)<1e-3&&Math.abs(p.z-z)<1e-3&&walkable(x,z);},
   }),
 };

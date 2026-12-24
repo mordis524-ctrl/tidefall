@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {NEW} from '../data/newLooks.js';
 import {paint as p,stream} from '../zones/bellwake.js';
 
 // Bake a little sculpture once. All its parts share one vertex-colour draw per batch.
@@ -40,6 +41,10 @@ export function carve(draw,seed=381){
   return geo;
 }
 export const finish=new T.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:1});
+// The same paint for small things (lamps, posts, stones, signs): they never open up for the hero, only trunks, houses and gates do (js/bellwake/visibility.js).
+const small=finish.clone();
+export function paintFor(geo){if(!NEW.heroMark)return finish;if(!geo.boundingBox)geo.computeBoundingBox();const b=geo.boundingBox;return b.max.y-b.min.y<4.2&&Math.max(b.max.x-b.min.x,b.max.z-b.min.z)<3.2?small:finish;}
+export const isFinish=m=>m===finish||m===small;
 export const sculpture=draw=>new T.Mesh(carve(draw),finish);
 
 export function flowers(pal){

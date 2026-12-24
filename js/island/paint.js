@@ -1,5 +1,6 @@
 // START ISLAND: the paint its surfaces share. Colors are worked out as they appear on screen (no tone mapping), the sun's
 // live shadows fall on them, and anything tall opens a soft hole where it would hide the hero.
+import { HERO_MARK } from '../data/heroMark.js';
 import * as T from 'three';
 import { fields, BOX, look } from './shape.js';
 import { PLAN } from '../data/startIsland.js';
@@ -74,7 +75,7 @@ export function fadeable(root, box, whole = false) {
   const out = { F, firsts, box, whole, list, k: 0 }; faders.push(out); return out;
 }
 export function tickFaders(dt) {
-  const { x, z } = hero.value; for (const f of faders) { const [a, b, c, d] = f.box, on = x > a && x < b && z > c && z < d ? 1 : 0; f.k += Math.sign(on - f.k) * Math.min(Math.abs(on - f.k), dt * 4.5); f.F.k.value = f.k * f.k * (3 - 2 * f.k); const v = f.k > .001;
+  const { x, z } = hero.value; for (const f of faders) { const [a, b, c, d] = f.box, on = x > a && x < b && z > c && z < d && HERO_MARK.openInTowns ? 1 : 0; f.k += Math.sign(on - f.k) * Math.min(Math.abs(on - f.k), dt * 4.5); f.F.k.value = f.k * f.k * (3 - 2 * f.k); const v = f.k > .001;
     if (f.whole) for (const q of f.list) q.material.depthWrite = !v;   // a ghost of a thing leaves no dark contact shading behind
     else for (const q of f.firsts) q.visible = v; }
 }

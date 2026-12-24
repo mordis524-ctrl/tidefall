@@ -9,9 +9,11 @@ import { VESPER_KIT } from './vesperlock.js';
 import { TOLL_KIT } from './tollkeeper.js';
 import { HUSH_KIT } from './hush.js';
 import { UNFIN_KIT } from './unfinished.js';
+import { CRAB_KIT } from './lighthouseCrab.js';
 export const BOSS_KITS = {
   hush: HUSH_KIT,   // The Hush: js/data/hush.js
   unfinished: UNFIN_KIT,   // The Unfinished: js/data/unfinished.js
+  lighthouseCrab: CRAB_KIT,   // js/data/lighthouseCrab.js
   tollkeeper: TOLL_KIT,   // The Tollkeeper has a file of his own: js/data/tollkeeper.js
   vesperlock: VESPER_KIT,   // he has a file of his own: js/data/vesperlock.js
   iceTroll: {

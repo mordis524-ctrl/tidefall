@@ -58,6 +58,7 @@ export const NEW = {
   weaponGems: false,    // your Tidestones are real gems on the weapon in your hand (js/fx/weaponGems.js)
   weaponGlow: true,     // weapons glow in the color of their rarity (js/data/weaponGlow.js)
   fairFights: true,     // every hit has a warning, bosses fight in strings and hit hard, nothing starts off screen (js/data/bossFair.js)
+  heroMark: false,      // finding your hero in a big crowd: his line, his ring, quieter enemies, bars and numbers around him (js/game/heroMark.js, numbers in js/data/heroMark.js)
   statusRow: true,      // buffs and status effects: the row of pearls over the health bar and what each one does (js/hud/statusRow.js). Blind 8.3 and 8.6
   statusLooks: true,    // the same on the body: flames, bubbles, frost, stars, ice, glass (js/data/statuses.js). On by the owner's word (Dec 23, 2:08 pm)
   vesperlock: false,    // a door in Bellwake Vale (js/bellwake/shutGate.js; everything about it in js/data/vesperlock.js)
@@ -69,6 +70,7 @@ export const NEW = {
   const P = new URLSearchParams(typeof location !== 'undefined' ? location.search : ''), q = P.get('old'), on = P.get('new');
   if (P.get('bossTest') === 'vesperlock') NEW.vesperlock = true;
   if (P.get('bossTest') === 'hush') NEW.bossDoor = NEW.glassTide = true;   // THE HUSH: her entrance, her death and her health bar
+  if (P.get('bossTest') === 'lighthouseCrab') NEW.bossDoor = NEW.glassTide = true;   // LIGHTHOUSE CRAB: his waking, his death and his health bar
   if (P.get('bossTest') === 'tollkeeper') NEW.bossDoor = NEW.glassTide = true;   // TOLLKEEPER: his entrance, his death and his health bar
   if (P.get('bossTest') === 'unfinished') NEW.bossDoor = NEW.glassTide = true;   // THE UNFINISHED: his entrance, his death and his health bar
   if (on) for (const k of on.split(',')) if (k in NEW) NEW[k] = true;

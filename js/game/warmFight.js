@@ -14,7 +14,7 @@ import { createWeaponLook } from '../fx/weaponFx.js';
 import { WAR_GLOW } from '../data/ultimates.js';
 import { keepPrograms, paintSamples, solidSamples, stage } from '../graphics/warmUp.js';
 import { stillLoading, wholeZone } from '../graphics/warmZone.js';
-import { BRAINS, bossScene, G, IS_TOWN, PARAMS, EDITING, bossType, bowM, dungeon, elites, fireFx, flashBody, fx, heroModel, lens, statusSamples, tryOn, markLooks, marks, minions, rares, visuals, warmSplash } from './index.js';
+import { BRAINS, bossScene, G, IS_TOWN, PARAMS, EDITING, bossType, bowM, dungeon, elites, fireFx, flashBody, fx, heroModel, lens, statusSamples, tryOn, warmHeroMark, markLooks, marks, minions, rares, visuals, warmSplash } from './index.js';
 
 // enemy type -> how many bodies to have ready: the most one wave can be expected to bring, plus one
 function wanted() {
@@ -79,8 +79,8 @@ export function warmFight() {
   }
   zone?.(); zone = null;
   // STATUS: one frame with every body in the paint of a status (js/status/bodies.js), then off again
-  if (warmed && !tried) { tried = [...warmed, heroModel.body]; tryOn(tried, true); if (acts) { acts.done(); acts = null; } return false; }
-  if (tried?.length) { tryOn(tried, false); tried = []; }
+  if (warmed && !tried) { tried = [...warmed, heroModel.body]; tryOn(tried, true); warmHeroMark(true); if (acts) { acts.done(); acts = null; } return false; }
+  if (tried?.length) { tryOn(tried, false); warmHeroMark(false); tried = []; }
   // RARES: and one frame in the pink of a rare
   if (warmed && !dressed) { dressed = rares.tryOn(oneOfEach()); return false; }
   if (warmed && !both) { both = oneOfEach(); tryOn(both, true); return false; }   // and a rare that is chilled or burning

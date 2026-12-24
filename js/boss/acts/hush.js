@@ -21,7 +21,8 @@ function snow(S, n = 150) {
 
 // ---------- the Ice Giant: his real body twice, each drawn only on its own side of the cut ----------
 function giant(S, V) {
-  const T = S.THREE, parts = [0, 1].map(() => spawnModel('bossTroll')); if (!parts[0] || !parts[1]) return null; renderer.localClippingEnabled = true;
+  const T = S.THREE, parts = [0, 1].map(() => spawnModel('bossTroll')); if (!parts[0] || !parts[1]) return null; renderer.localClippingEnabled = true;   // stays on: it costs nothing where no material asks for it, and his two halves are drawn once under the loading screen (warm in js/boss/entrance.js) with the very programs the scene needs
+ 
   const [nx, nz] = V.at(-.30, 0), n = new T.Vector3(nx, .95, nz).normalize(), slide = new T.Vector3(...(([x, z]) => [x, -.34, z])(V.at(.86, .18))).normalize(), planes = [new T.Plane(), new T.Plane()], mats = [], root = parts.map((p, i) => { const g = new T.Group(); g.add(p.body); S.add(g); for (const k in p.acts) p.acts[k].stop(); return g; });
   parts.forEach((p, i) => p.body.traverse(o => {
     if (!o.isMesh) return; if (o.isInstancedMesh || o.isSprite) { o.visible = false; return; }
@@ -69,7 +70,7 @@ export function enter(S) {
       if (t < 1.95) { if (play !== 'walk') { play = 'walk'; G.play('walk', 0, 2.1); } } else if (play !== 'attack') { play = 'attack'; G.play(play, .16, .75); }
       if (t < CUT + .02) G.update(dt); if (t < CRASH) { const u = Math.max(0, t - SLIDE); G.cut(t < CUT, .06 * smooth((t - CUT) / .3) + 1.6 * u * u * 3.2, Math.max(0, u - .28) ** 2 * 16); G.freeze(smooth((t - CUT) / .55)); }
     },
-    end() { skin.force(null); S.put(0, 0, 0, yaw); S.cue(null); G?.hide(); renderer.localClippingEnabled = false; },
+    end() { skin.force(null); S.put(0, 0, 0, yaw); S.cue(null); G?.hide(); },
   };
 }
 

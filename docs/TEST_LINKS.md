@@ -5,6 +5,9 @@ The live game asks for the password first.
 
 | What | Link | What to look at | Score |
 |---|---|---|---|
+| Finding your hero in a big crowd | https://mordis524-ctrl.github.io/tidefall/?play&wave=8&lvl=30&zone=drownedKeep&new=heroMark | **Question:** turn it on for everybody? The same without `&new=heroMark` is the old way | 6.5 blind |
+| The Lighthouse Crab, secret boss | https://mordis524-ctrl.github.io/tidefall/?bossTest=lighthouseCrab | His entrance: the lighthouse turns. The whole fight | 8.7 (lead) |
+| The Unfinished, final boss of the Ember Depths | https://mordis524-ctrl.github.io/tidefall/?bossTest=unfinished&cls=warrior&lvl=16 | The whole fight. Second round of looks running | 7.5 blind |
 | Learning abilities at levels 1 to 4 | https://mordis524-ctrl.github.io/tidefall/?play&lvl=1&zone=drownedKeep&new=abilityUnlocks | **Question:** turn it on for everybody? Is the first room too hard with one ability? | 8.7 |
 | Fire and poison that last on the hero | https://mordis524-ctrl.github.io/tidefall/?play&zone=emberDepths&lvl=15&new=heroAilments | **Question:** should some enemies be able to set you on fire or poison you for a while? | |
 | Vesperlock, the hidden boss | https://mordis524-ctrl.github.io/tidefall/?bossTest=vesperlock&lvl=35 | The whole fight and his entrance. His door in the meadow: ?play&zone=bellwake&valeSpot=vesper&new=vesperlock&lvl=35 | 8.2 |

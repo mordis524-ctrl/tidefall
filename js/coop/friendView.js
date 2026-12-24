@@ -2,6 +2,8 @@
 // down looks like: lying in a pool that suits the land, with a soul light floating above so friends can find them.
 import * as THREE from 'three';
 import { createHero } from '../heroModel.js';
+import { NEW } from '../data/newLooks.js';
+import { HERO_MARK } from '../data/heroMark.js';
 import { COOP } from '../data/coop.js';
 
 // a hero who is down lies on their back, head to the left of the screen (straight up it looks like standing); x, z = from the feet to the middle of the body
@@ -48,7 +50,7 @@ export function createDownLook({ scene, glowTex, groundY, colors }) {
 
 export function createFriendView({ scene, glowTex, groundY, colors }) {
   const root = new THREE.Group(); root.name = 'friend'; root.visible = false; scene.add(root);
-  const ring = new THREE.Mesh(flat(new THREE.RingGeometry(.58, .7, 40)), new THREE.MeshBasicMaterial({ color: '#ffb27a', transparent: true, opacity: .6, depthWrite: false }));
+  const ring = new THREE.Mesh(flat(new THREE.RingGeometry(.58, .7, 40)), new THREE.MeshBasicMaterial({ color: NEW.heroMark ? HERO_MARK.friend.foot : '#ffb27a', transparent: true, opacity: .6, depthWrite: false }));
   ring.position.y = .04; ring.userData.keep = true; root.add(ring);
   const model = createHero(root), down = createDownLook({ scene, glowTex, groundY, colors });
 
