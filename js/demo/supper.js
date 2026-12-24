@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {createPeople,settle} from '../land/people.js';
 import {MODELS,needModel,spawnModel} from '../models.js';
-export const TABLE=[0,4.6];
+export const TABLE=[0,3];
 const SEAT=.5;
 export function createTableParty(env,root,hero,longTable,chair,{at=TABLE,guests:LIST=null,solid=true}={}){
   const {scene,circles,groundY}=env,g=new THREE.Group();g.visible=false;g.position.set(at[0],groundY(...at)||0,at[1]);root.add(g);let built=false,wall=[],on=false,t=0;const guests=[];

@@ -63,6 +63,8 @@ export function createDemo(g){
       shop,greet:()=>null,away:p=>p.id==='demo.bosun'&&!!brawls?.boss||!!p.guest&&(!!brawls?.on||hero.quests['demo.bosun']?.step==='card'),   // he watches his party, until he steps in himself
       onEvent});
     brawls=createBrawls(env,quests);
+    // where a shouting person's head is: his body on the street, or the enemy he has become
+    shout.find=who=>{const p=data.people.find(x=>x.id===who);if(!p)return null;return ()=>{const b=brawls.boss,at=b?[b.g.position.x,b.g.position.z]:quests.where(who),v=new THREE.Vector3(at[0],1.95*(p.look?.scale||1)+(groundY(...at)||0),at[1]).project(camera);return v.z<1?[(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight]:null;};};
     for(const p of folk.list)quests.body(p.id,p.root,{walk:p.walk});for(const [id,m] of made)quests.body(id,m.root);
     extra.meet?.(hero,quests);tales.meet(hero,quests,folk);keep?.meet?.(hero,quests);vale?.meet?.(hero,quests);
     invite();
@@ -119,9 +121,17 @@ export function createDemo(g){
   };
   return api;
 }
-// Words somebody shouts in the middle of a fight: high on the screen, long enough to read, never over the hero.
+// Words somebody shouts in the middle of a fight: a bubble over the head of the one who shouts, as long as he can be seen, else high on the screen.
+// Long enough to read, never over the hero or the one who speaks. at() = where his head is on the window, or null.
 function createShout(){
-  const box=document.createElement('div');box.id='demoShout';box.setAttribute('role','status');document.body.append(box);const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('../../css/demo.css',import.meta.url).href;document.head.append(css);let left=0;
-  const f=(who,text)=>{const n=BOOK.people.find(p=>p.id===who||p.name===who)?.name||who;box.replaceChildren(Object.assign(document.createElement('b'),{textContent:n}),Object.assign(document.createElement('span'),{textContent:text}));box.classList.remove('on');void box.offsetWidth;box.classList.add('on');left=2.6+text.length*.055;};
-  f.update=dt=>{if(left>0&&(left-=dt)<=0)box.classList.remove('on');};return f;
+  const box=document.createElement('div');box.id='demoShout';box.setAttribute('role','status');document.body.append(box);const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('../../css/demo.css',import.meta.url).href;document.head.append(css);let left=0,at=null;
+  const f=(who,text,where)=>{const n=BOOK.people.find(p=>p.id===who||p.name===who)?.name||who;at=where||f.find?.(who)||null;box.replaceChildren(Object.assign(document.createElement('b'),{textContent:n}),Object.assign(document.createElement('span'),{textContent:text}));box.classList.remove('on');place();void box.offsetWidth;box.classList.add('on');left=2.6+text.length*.055;};
+  function place(){
+    const p=at?.(),w=box.offsetWidth,h=box.offsetHeight,W=innerWidth,H=innerHeight;let x=W/2-w/2,y=H*.14,side='';
+    if(p&&p[0]>-w*.4&&p[0]<W+w*.4&&p[1]>-H*.25&&p[1]<H*.8){
+      const top=p[1]-h-H*.035;if(top>H*.09){x=p[0]-w/2;y=top;side='down';}else{const right=p[0]+H*.09,fits=right+w<W*.985;x=fits?right:p[0]-H*.09-w;y=Math.max(H*.09,Math.min(p[1]-h*.3,H*.6));side=fits?'left':'right';}
+      x=Math.max(W*.015,Math.min(W*.985-w,x));}
+    box.dataset.tail=side;box.style.translate=`${x.toFixed(0)}px ${y.toFixed(0)}px`;box.style.setProperty('--tail',p?Math.max(12,Math.min(88,(p[0]-x)/w*100)).toFixed(0)+'%':'50%');
+  }
+  f.update=dt=>{if(left>0){place();if((left-=dt)<=0)box.classList.remove('on');}};return f;
 }
