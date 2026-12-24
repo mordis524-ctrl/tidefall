@@ -16,6 +16,8 @@ import { rng } from '/js/core.js';
 
 const { G, st, player, enemies, moveTo } = I;
 export const SKILLS = {
+  // almost perfect: sees everything in a fifth of a second and hardly ever fails a roll. For bosses you meet too early
+  perfect: { react: .2, miss: .01, think: .07, drink: .4, hold: .08, dodgeMiss: .02, kite: true, step: true },
   careful: { react: .33, miss: .05, think: .1, drink: .45, hold: .12, dodgeMiss: .08, kite: true, step: true },
   // between the two: sees most warnings, a bit late, rolls a little too often. The measure for a final boss (3 to 6 tries)
   good: { react: .45, miss: .17, think: .15, drink: .4, hold: .4, dodgeMiss: .2, kite: true, step: true },
@@ -50,7 +52,20 @@ function hazards() {
   for (const e of enemies) if (!e.dead && e.aim > 0) line(e.aimM, e.g.position.x, e.g.position.z, Math.atan2(e.ux, e.uz), 0, 16, .7, e.aim + hyp(e.g.position.x - pp.x, e.g.position.z - pp.z) / 20, true);
   for (const a of I.arrows) line(a, a.m.position.x, a.m.position.z, Math.atan2(a.ux, a.uz), 0, 17 - a.dist, .7, Math.max(0, hyp(a.m.position.x - pp.x, a.m.position.z - pp.z) / 20 - .05), true);
   for (const p of globalThis.__patches || []) circle(p, p.x, p.z, 1.05, 0, true);
-  if (b?.type === 'vesperlock') {   // his numbers come straight from js/boss/vesperlock.js
+  if (b?.type === 'orren') {   // the guardian of the castle gate: his numbers come straight from js/boss/orren.js
+    const H = brain.hazards(), K = H.K, Q = K.Q, quarter = (s, x, z) => H.inQuarter(s, x, z, .3);
+    for (const s of H.swings.list) out.push({ key: s, t: s.t, in: (x, z) => H.swings.reaches(s, x, z) });
+    // the long hand: off the lane, and against the clock, not with it
+    for (const s of H.stabs) { out.push({ key: s, t: s.t, in: (x, z) => H.inLane(s, x, z) || hyp(x - s.x, z - s.z) < 1.4 }); out.push({ key: s.ang + s.x, t: s.t + Q.sweep.wait + .1, in: (x, z) => quarter(s, x, z) }); }
+    for (const s of H.sweeps) if (!s.hit) out.push({ key: s, t: Math.max(0, H.past(s, pp.x, pp.z) - H.handAt(s)) / (Q.sweep.spanDeg * Math.PI / 180) * Q.sweep.seconds + Math.max(0, -s.t), in: (x, z) => quarter(s, x, z) && H.past(s, x, z) > H.handAt(s) - .3 });
+    // a ring of larks: into its rest, or roll through
+    for (const r of H.rings) if (!r.hit) { const d = hyp(pp.x - r.x, pp.z - r.z), t = Math.max(0, -r.t) + Math.max(0, d - (r.t > 0 ? r.r : K.W.from) - K.W.thickM / 2 - .2) / r.speed; if (r.t > 0 && r.r > d + K.W.thickM / 2 || t > 1.7) continue;
+      if (H.inRest({ ...r, half: r.half - .1 }, pp.x, pp.z)) continue; const go = [3, 4.5, 6].map(q => ({ x: r.x + Math.sin(r.gap) * q, z: r.z + Math.cos(r.gap) * q })).filter(p => canStand(p.x, p.z)), near = Math.abs(Math.atan2(Math.sin(Math.atan2(pp.x - r.x, pp.z - r.z) - r.gap), Math.cos(Math.atan2(pp.x - r.x, pp.z - r.z) - r.gap))) * d < 4.5 * t + 1;
+      if (near) out.push({ key: r, t, goto: go, in: (x, z) => !H.inRest({ ...r, half: r.half - .1 }, x, z) }); else out.push({ key: r, t, roll: true, in: () => true }); }
+    for (const c of H.crosses) if (c.t < K.E.windup + .05) out.push({ key: c, t: c.t, in: (x, z) => H.inCross(c, x, z) });
+    const n = H.night; if (n && n.i < n.land.length && n.t > .5) { const i = n.i, a = n.at[i]; out.push({ key: 'hour' + i + n.x, t: n.land[i] - n.t, goto: [2.6, 3.4, 4.4].map(q => ({ x: n.x + Math.sin(a) * q, z: n.z + Math.cos(a) * q })), in: (x, z) => !H.safeHour(n, i, x, z) }); }
+    return out;
+  } else if (b?.type === 'vesperlock') {   // his numbers come straight from js/boss/vesperlock.js
     const H = brain.hazards(), K = H.K;
     for (const s of H.swings.list) out.push({ key: s, t: s.t, in: (x, z) => H.swings.reaches(s, x, z) });
     for (const f of H.fans) out.push({ key: f, t: f.t, in: (x, z) => H.inFan(f, x, z) });
@@ -132,7 +147,7 @@ function hazards() {
   }
   return out;
 }
-const canStand = (x, z) => { const p = { x, z }; collide(p, .45); return hyp(p.x - x, p.z - z) < .05 && walkable(x, z); };
+const canStand = (x, z) => { if (G.boss?.type === 'orren' && (Math.abs(x - 49) > 10.8 || z < -99.1 || z > -85.8)) return false; const p = { x, z }; collide(p, .45); return hyp(p.x - x, p.z - z) < .05 && walkable(x, z); };
 
 // the nearest potion that can be reached (one can fall off the floor), given up on after a few seconds
 const given = new WeakMap();

@@ -5,7 +5,7 @@
 // The gate stays shut whatever happens. Four windows over it are lit. When he falls, somebody inside puts them out (dusk.lights, called by his
 // last scene, js/boss/acts/orren.js), and they stay dark for this hero.
 import * as T from 'three';
-import { ORREN_PLACE as AT, ORREN_WORDS as SAY } from '../data/duskGuardian.js';
+import { ORREN_PLACE as AT, ORREN_WORDS as SAY, ORREN_LEVEL } from '../data/duskGuardian.js';
 import { lacquer as p } from '../data/larkglass.js';
 import { spawnModel } from '../models.js';
 import { orrenSkin } from '../fx/orrenSkin.js';
@@ -48,11 +48,19 @@ export function duskGate(env, state) {
   const on = new T.Color(p.lamp).multiplyScalar(2.4), off = new T.Color('#1c1436'), panes = WINDOWS.map(y => { const m = new T.Mesh(new T.PlaneGeometry(.72, .86), new T.MeshBasicMaterial({ color: on.clone(), toneMapped: false })); m.position.set(0, y, .06); m.userData.painted = true; root.add(m); return { m, k: 1, to: 1 }; });
   const under = duskPlane(4.6, 1.5, 'float x=abs(p.x)/2.3, z=(p.y+.75)/1.5; float walk=1.-.75*smoothstep(.20,.05,abs(p.x/2.3-sin(t*.23)*1.7)); c=mix(d_gold,d_light,.3); a=smoothstep(1.,.55,x)*pow(1.-z,2.2)*(.62+.08*sin(t*2.1))*walk;', {}, { order: 2, y: .30 }); under.position.z = 1.5; root.add(under);
   let statue = null, solid = false, busy = false, gone = false, t = 0, light = 4, called = false, test = new URLSearchParams(location.search).get('bossTest') === 'orren';
+  // his name and level over his head while he sleeps, like every world boss. DANGER MARKS (js/marks/marks.js) put the seal beside it
+  let plate = null, told = 0, stand = null; const G0 = () => env.game?.G;
+  function name(yes) {
+    const level = Math.max(ORREN_LEVEL, st.lvl), M = G0()?.dangerMarks;
+    if (yes && told !== level) { told = level; const cv = plate?.material.map.image || Object.assign(document.createElement('canvas'), { width: 640, height: 64 }), g = cv.getContext('2d'); g.clearRect(0, 0, 640, 64); g.fillStyle = p.ink; g.beginPath(); g.roundRect(2, 2, 636, 60, 22); g.fill(); g.font = 'bold 38px Georgia'; g.textAlign = 'center'; g.fillStyle = p.sun; g.fillText('Lv ' + level + '  ' + scenes.nameOf('orren'), 320, 45, 610);
+      if (!plate) { const map = new T.CanvasTexture(cv); map.colorSpace = T.SRGBColorSpace; plate = new T.Sprite(new T.SpriteMaterial({ map, depthTest: false, depthWrite: false, toneMapped: false })); plate.scale.set(7.4, .74, 1); plate.position.y = 7.15; plate.renderOrder = 14; const g2 = new T.Group(); g2.position.set(AT.spot[0], 0, AT.spot[1]); g2.add(plate); scene.add(g2); stand = { type: 'orren', g: g2, def: { name: scenes.nameOf('orren'), level, boss: true }, nameTag: plate, swing: 0, aim: 0 }; } else plate.material.map.needsUpdate = true; stand.def.level = level; }
+    if (stand) { stand.g.visible = yes; M?.stand(stand, yes); }
+  }
   const post = { x: AT.spot[0], z: AT.spot[1], r: 1.35 };
   function wall(yes) { if (yes === solid) return; solid = yes; if (yes) circles.push(post); else { const i = circles.indexOf(post); if (i >= 0) circles.splice(i, 1); } }
   function show(yes) {   // he stands there, stopped, with his own body (the fight has another copy of it)
     if (yes && !statue) { const m = spawnModel('bossOrrenDusk'); if (!m) return; m.mixer.stopAllAction(); m.acts.asleep.reset().play(); m.mixer.update(0); m.body.position.set(AT.spot[0], 0, AT.spot[1]); scene.add(m.body); statue = m; }
-    if (statue) statue.body.visible = yes; wall(yes);
+    if (statue) statue.body.visible = yes; wall(yes); name(yes && !scenes.active);
   }
   const lights = (n, now) => { light = n; panes.forEach((w, i) => { w.to = i >= 4 - n ? 1 : 0; if (now) w.k = w.to; }); };   // they go out from the gate upward: whoever does it is climbing
   function reset() { busy = false; gone = false; called = false; lights(wins() ? 0 : 4, true); }

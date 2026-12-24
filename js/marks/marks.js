@@ -40,6 +40,7 @@ export function createMarks({ G, st, scene, camera, renderer, enemies, player, a
 
   const $bar = document.getElementById('bossBar'), moment = createMoment({ sfx }), pins = createPins({ atlas, zone });
   const p = new THREE.Vector3(), sats = x => Math.max(0, Math.min(1, x));
+  const stands = [];   // somebody who stands there but is no enemy yet (Orren, a clock that stopped: js/bellwake/duskGate.js). Looks like an enemy: { type, g, def: { name, level }, nameTag }
   let n = 0, hero = null, level = 0, look = 0, barState = '', barFoe = null, clear = true, ask = 0, tall = 1, warm = 0;
 
   // ---------- the hero's book ----------
@@ -100,13 +101,14 @@ export function createMarks({ G, st, scene, camera, renderer, enemies, player, a
   }
 
   return {
+    stand(e, on) { const i = stands.indexOf(e); if (on && i < 0) stands.push(e); else if (!on && i >= 0) stands.splice(i, 1); },
     moment, mesh, pins, count: () => n, get hero() { return hero; }, see: (id, lv) => { see(hero.bossMarks, id, zone.id, lv, level); pins.stale(); },   // for checks
     update(dt) {
       if (G.hero !== hero) open(); if (!hero) return; hero.bossMarks ??= openBook(hero); if (st.lvl !== level) grown();
       n = 0; tall = Math.tan(camera.fov * Math.PI / 360); const hide = bossScene.active || G.film, eyes = (look -= dt) <= 0; if (eyes) look = .25;
       if (!hide) { camera.updateMatrixWorld(); let secrets = 0;
-        for (let i = 0; i < enemies.length; i++) {
-          const e = enemies[i]; if (e.dead || e.away || !e.def || e.def.giantPart) continue;
+        for (let i = 0; i < enemies.length + stands.length; i++) {
+          const e = i < enemies.length ? enemies[i] : stands[i - enemies.length]; if (e.dead || e.away || !e.def || e.def.giantPart) continue;
           const special = e.elite || e.rare, id = special ? null : e.markFor === undefined ? e.markFor = bossId(e) : e.markFor; if (!special && !id && !e.nameTag) continue;
           if (id && !awake(e)) continue;
           if (id && eyes && G.running) notice(e, id); if (id && isSecret(e)) { pins.secret(e, id, hero.bossMarks[id], level); secrets++; }
