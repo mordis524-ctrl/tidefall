@@ -29,8 +29,31 @@ Planned by the owner and Claude, Dec 22 2026 (night). Runs through the night and
 - **Models from the owner:** the untouched original goes on the branch `originals` first (its README says how), then a lighter copy is made. Clones for this need `git fetch origin originals`.
 - **Money:** only the owner's ElevenLabs plan, only for sounds in job 6 and job 5, and only after checking that the plan is no longer the free one. No other paid service.
 
+## Tonight, Dec 23 to 24 (the newest plan, the owner's go: Dec 23, 8:46 pm)
+Goal: all done by the end of Thursday, Dec 24. This list wins over everything older on this page. Up to 4 helpers, never two on the same files. Push at least every 30 minutes. One wake-up note always waiting.
+
+| # | Job | Branch | State |
+|---|---|---|---|
+| 1 | Screen fixes: smaller UI and a size choice, full screen, a real loading screen | n1-screen | started |
+| 1b | Boss entrances slower, each at its own speed; the name comes sooner and stays about 3 s | n1-entrances | started |
+| 2 | Finding your hero in a big crowd; see-through only for things like trees, never bosses | n2-hero | started |
+| 3 | Redmoon to main | claude/new-land | **the other chat does this**, not us |
+| 4 | The Hush: bots, sound check, blind score | job11-hush | started |
+| 5 | The Unfinished: bots, co-op, pictures, handover, blind score | job12-unfinished | waiting |
+| 6 | The Tollkeeper: bell in phases 2 and 3, Eleven Bells, too easy for the Ranger | n6-toll | waiting |
+| 7 | Lighthouse Crab: bots, co-op, handover, blind score | job19-crab | waiting |
+| 8 | Redmoon's short stories, after the other chat's merge | land/play2 | waiting, check the last save first |
+
+**Decided by the owner tonight:**
+- "Slower" bosses means the ENTRANCE: he wants the "what the heck is that?" moment. Slow the scenes we have, build no longer ones now. The Captain's was far too quick, The Tollkeeper's is close. Each boss may differ. The name must come sooner and stay long enough to read.
+- The fight itself keeps its speed. Each boss's few huge attacks get a big, heavy wind-up and a clear warning. Less standing still and trading hits.
+- A document lists every boss entrance with a link. Keep it true whenever one is added: https://claude.ai/artifact/PbK3nC2HCmXenM8sWKo7fV
+- New bosses, their entrances and the gray dungeons stay on test links until he says they go live.
+- Not now: multiplayer in Redmoon, Glimmergut's cave, pet battles, dungeon art, ideas from research 16 to 18.
+- Don't touch the Warrior's new spin. Normal enemies keep the quick poof. Anything he didn't mention stays as it was.
+
 ## Start of a new chat (Dec 23, 10:50 am)
-**PAUSED Dec 23, 6:14 pm by the owner. First go over docs/BUILT_SO_FAR.md with him and collect what he tested. Build nothing until he says go. Then up to four helpers at once: he wants the usage limit used up every 5 hours (Dec 23, 6:35 pm). Commit every 30 minutes and always keep one wake-up note waiting for after the reset. Everything below about restarting jobs 7, 9, 10 and 14 is old: they are done.**
+**(Old: the pause of Dec 23, 6:14 pm is over, see the plan above.) First go over docs/BUILT_SO_FAR.md with him and collect what he tested. Build nothing until he says go. Then up to four helpers at once: he wants the usage limit used up every 5 hours (Dec 23, 6:35 pm). Commit every 30 minutes and always keep one wake-up note waiting for after the reset. Everything below about restarting jobs 7, 9, 10 and 14 is old: they are done.**
 
 
 1. Read this page, docs/ONE_WORLD.md (answer the board) and the handover notes on the branches. Run `bash tools/lead/setup.sh` once: it puts the test tools in /home/claude/work. Install Blender's Python module if it is missing: `pip install --break-system-packages bpy`. Boss models for the helpers: `git fetch origin claude/final-bosses`, copy assets/models/incoming/bosses/ to /home/claude/work/raw.
