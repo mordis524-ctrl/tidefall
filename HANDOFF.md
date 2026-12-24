@@ -1,5 +1,14 @@
 # Handoff
 
+## 2026-12-23 to 24 (night) - Claude (Opus 5.6): screens, boss scenes, three new bosses, speed
+- **Live:** interface size (Small, Medium, Large), full screen, loading screen with "Click to begin", settings that fit; health bars of their own for the Captain, the Frost Troll and the Forge Tyrant; Brasscap's and Mistralune's big blows; no more shaders built in fights; FPS meter (F8); the Warrior's body turns while he spins; the small map no longer measures the page every frame. Redmoon came in from the other chat.
+- **On test links:** slower boss entrances (each its own speed, names about 3 s) with a viewer (play, stop, slide, slow motion), The Tollkeeper's last pass, The Unfinished (blind 7.1), The Hush (7.2), the Lighthouse Crab (7.8). All links: the document in docs/TONIGHT.md.
+- **Built, off, waits for the owner:** `heroMark` (finding your hero in a crowd), `abilityUnlocks` (abilities by level).
+- **On hold:** Redmoon's short stories (`land/play2`). **Second lead:** the demo of the first land, branch `demo`, docs/side/H.md.
+- **Tested at the end:** ten pages without page errors, two players through the whole Keep with 60 ms lag, the rules for two players (Keep and Ice Caverns), boss scenes for two, bots through all three dungeons. In the Keep the Warrior bot wins 6 of 6 elite rooms, with 5 potions; on Dec 23 at noon it was 1 of 6.
+- **Known:** The Unfinished builds one shader in the first moment of his entrance (never in the fight). Redmoon asks for hero_m_knight.hair.json and .png, which don't exist (harmless, a missing hair map).
+- **Not checked:** real frame rate, sound by ear, Firefox and Safari, a person playing the new bosses. What is weak in looks: docs/POLISH_LIST.md.
+
 ## 2026-12-23 (morning) - Claude (Opus 5.6): the big build, jobs 3 to 7, 15, 16, 20, 22, 24
 - The owner's new bar: aim for 9, over 8 from a blind scorer goes in the game, everything live under 9 is on `docs/POLISH_LIST.md`.
 - Live: title sky painted from his photos, Glass Tide bars and Bag, three new hero bodies (the Ranger's hands fixed: palm side in `fistOf`), six big ultimates, hit reaction, weapon glow, fair boss fights, 20 boss sounds, Tidemarks, oranges, loot tables, stoneword levels and second verses, place titles for Keep, Vale and Green.

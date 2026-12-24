@@ -3,7 +3,7 @@
 import { HERO_MARK } from '../data/heroMark.js';
 import * as T from 'three';
 import { fields, BOX, look } from './shape.js';
-import { PLAN } from '../data/startIsland.js';
+import { PLAN, PAINT } from '../data/startIsland.js';
 import { SOLID } from '../data/startIslandSolid.js';
 
 export const time = { value: 0 };
@@ -37,6 +37,31 @@ export function landMaps(extra = []) {
   land = { fieldA: { value: make(a) }, fieldB: { value: make(b) } }; return land;
 }
 export const landGLSL = `uniform sampler2D fieldA,fieldB;vec2 landUv(vec2 p){return (p-vec2(${BOX.x0.toFixed(1)},${BOX.z0.toFixed(1)}))/${BOX.step}/vec2(${(BOX.w / BOX.step + 1).toFixed(1)},${(BOX.d / BOX.step + 1).toFixed(1)})+.5/${(BOX.w / BOX.step + 1).toFixed(1)};}\n`;
+
+// ---------- shade ----------
+// Shade on grass and flowers: cool sea green, with round sun spots under the blossom trees that drift with the wind. `sunny` gets the spots,
+// so whatever is drawn after it agrees. Its rim glows a little, the way light bleeds round the edge of a real shadow.
+// The sun's shadow with a leafy rim: the same spot is looked up a little to the side, by the grain of the painted ground, near and far.
+// n = two numbers of grain, 0..1, wide = how far in metres.
+export const rimGLSL = `float leafyShadow(vec2 n,vec2 m,float wide){
+  #if defined(USE_SHADOWMAP)&&NUM_DIR_LIGHT_SHADOWS>0
+    float s=0.;DirectionalLightShadow d=directionalLightShadows[0];
+    for(int i=0;i<3;i++){vec4 k=vDirectionalShadowCoord[0];vec2 o=i==0?(n-.5)*1.5:i==1?(m.yx-.5)*1.7:(vec2(m.x,n.y)-.5)*-1.3;k.xy+=o*wide*k.w;
+      s+=getShadow(directionalShadowMap[0],d.shadowMapSize,d.shadowIntensity,d.shadowBias,d.shadowRadius,k);}
+    return smoothstep(.12,.88,s/3.);
+  #else
+    return 1.;
+  #endif
+}\n`;
+const lift = shown(PAINT.leafLift), leaf = shown(PAINT.leafShade), v3 = c => `vec3(${c.r.toFixed(3)},${c.g.toFixed(3)},${c.b.toFixed(3)})`;
+export const shadeGLSL = `float sunSpots(vec2 q,float up){float m=0.;
+  ${PAINT.crowns.map(([x, z, s]) => `m=max(m,1.-smoothstep(${(3.2 * s).toFixed(2)},${(5.4 * s).toFixed(2)},length(q-vec2(${(x + 3.6 * s).toFixed(2)},${(z - 3.0 * s).toFixed(2)}))));`).join('')}
+  if(m<=0.)return 0.;vec2 w=q+vec2(.10*sin(now*.7+q.y*.8),.08*sin(now*.9+q.x*.7));float s=0.;
+  for(int i=0;i<2;i++){float k=i==0?1.15:1.9;vec2 c=w*k+float(i)*7.3,ce=floor(c),f=fract(c);vec2 h=fract(sin(vec2(dot(ce,vec2(127.1,311.7)),dot(ce,vec2(269.5,183.3))))*43758.5);
+    float r=(.13+.17*h.x)*(.82+.18*sin(now*1.1+h.y*6.28));s=max(s,step(.22,fract(h.x*7.7+h.y*3.1))*(1.-smoothstep(r*.55,r,length((f-.3-.4*h)*vec2(1.,1.25)))));}
+  float herd=sin(q.x*1.13+q.y*.41+1.)*sin(q.y*1.31-q.x*.37)+.35*sin(q.x*2.3+q.y*1.9);return s*m*.84*smoothstep(-.10,.35,herd);}
+vec3 leafShade(vec3 c,float sunny){vec3 d=c*${v3(leaf)}+${v3(lift)};vec3 r=mix(d,c,sunny);return r+vec3(.075,.050,.0)*4.*sunny*(1.-sunny)*.5;}
+vec3 sandShade(vec3 c,vec3 shadeC,float sunny){vec3 r=mix(c*shadeC*1.06+vec3(.012,.0,.03),c,sunny);return r+vec3(.085,.030,.0)*4.*sunny*(1.-sunny)*.5;}\n`;
 
 // ---------- the hole ----------
 // Everything between the camera and the hero, in a rounded window round him, is left out. Low things stay.
@@ -110,9 +135,9 @@ export function painted({ name, uniforms = {}, head = '', vertex = '', vertexHea
       #endif
       vAt=(modelMatrix*q).xyz;vUp=normalize(mat3(modelMatrix)*nn); }
       #include <project_vertex>`);
-    sh.fragmentShader = 'uniform float now;varying vec3 vAt,vUp;\n' + toLinear + holeGLSL + head + '\n' + sh.fragmentShader
+    sh.fragmentShader = 'uniform float now;varying vec3 vAt,vUp;\n' + toLinear + holeGLSL + shadeGLSL + head + '\n' + sh.fragmentShader
       .replace(/void main\(\)\s*{/, hole ? 'void main(){ islandHole(vAt);' : 'void main(){')
-      .replace('#include <shadowmap_pars_fragment>', '#include <shadowmap_pars_fragment>\n#include <shadowmask_pars_fragment>')
+      .replace('#include <shadowmap_pars_fragment>', '#include <shadowmap_pars_fragment>\n#include <shadowmask_pars_fragment>\n' + rimGLSL)
       .replace('#include <opaque_fragment>', `{ vec3 at=vAt,up=normalize(vUp);float sunny=getShadowMask();vec3 c=diffuseColor.rgb;float a=diffuseColor.a;
         ${code}
         outgoingLight=toLinear(c);diffuseColor.a=a; }

@@ -23,7 +23,7 @@ import { G, ailment, bareBody, bossScene, IS_TOWN, banner, burst, clearAim, comp
 // Returns true when the hit did damage. style = a look for the number (COMBO: { color, outline, size }).
 // weight = how heavy it feels (js/data/hitFeel.js); heavy hits and ultimates break off a normal enemy's attack.
 // kind = hit, burn, poison, storm or frost: bosses shrug off some and hate others (js/data/bossRules.js).
-export function damageEnemy(e,amt,kbFrom,kbForce=0,stun=0,petHit=false,style=null,weight=petHit?'none':'light',kind='hit'){if(e.dead||e.spawn<1||e.entering||e.dying)return;   // BOSS SCENES
+export function damageEnemy(e,amt,kbFrom,kbForce=0,stun=0,petHit=false,style=null,weight=petHit?'none':'light',kind='hit'){if(e.dead||e.spawn<1||e.entering||e.dying||e.gone/* THE HUSH: nobody is there */)return;   // BOSS SCENES
   if(e.elite&&elites.blocks(e)){if(coop.on)coop.blocked(e);return;}if(!petHit){souls.onHit(e);minions.heroHit(e);}/* MINIONS: they help on what the hero hits */   // ELITES: Warded blocks the first hits · SOULS: Forge Heat counts hero hits
   const crit=!petHit&&rng()<st.crit+bonus('critChance');let d=petHit?Math.round(amt*(st.petMul||1)):Math.round(amt*(st.buff>0?(st.buffA||G.kit.R).selfDamageMultiplier??1:1)*(crit?st.critMul||1.8:1)*R(.9,1.1));/* BALANCE: class crit damage, Summoner pet power */const df=e.def||ENEMIES.sailor;let blocked=false;
   if(e.exposed>0)d=Math.round(d*(e.exposedMul||1.5));   // free-hits window (gold shine)
@@ -32,7 +32,7 @@ export function damageEnemy(e,amt,kbFrom,kbForce=0,stun=0,petHit=false,style=nul
     if((fx*ax+fz*az)/al>.3){d=Math.round(d*df.frontArmor);blocked=true;}}
   if(!petHit)d=Math.round(d*treeCombat.hitMul(e)*marks.hitMul(e));   // SKILLTREE: Open Wounds, Crusher, Executioner
   const takes=df.boss?bossTakes(e.type,kind):1;const full=d;if(takes!==1)d=Math.max(1,Math.round(d*takes));const word=df.boss?takesWord(e.type,kind):'';   // BOSS RULES
-  e.hp-=d;if(!petHit){stones.onHit(e,d,crit,full);marks.onHit(e,d,crit);}else marks.onHelper(e);/* TIDEMARKS */   // STONES: on-hit Tidestones (procs come later, through stones.tick)
+  e.hp-=d;if(!petHit&&G.demo)G.demo.damage(d);/* DEMO: the hardest hit, for the closing page */if(!petHit){stones.onHit(e,d,crit,full);marks.onHit(e,d,crit);}else marks.onHelper(e);/* TIDEMARKS */   // STONES: on-hit Tidestones (procs come later, through stones.tick)
   num((blocked?'Blocked '+d:String(d))+word,e.g.position,!style&&(crit||d>60)?'big':'',style);sfx(blocked?'block':crit?'crit':'hit');
   if(e.elite&&!coop.guest)elites.afterHit(e);   // ELITES: Splitting at half health
   if(kbFrom&&kbForce){tmpV.set(e.g.position.x-kbFrom.x,0,e.g.position.z-kbFrom.z).normalize().multiplyScalar(kbForce*((e.def&&e.def.kbMul)??1));e.kb.add(tmpV);}
@@ -72,6 +72,6 @@ export function hurtPlayer(d,src,noRoll){if(st.dodge&&!st.dead&&!noRoll){marks.o
   if(IS_TOWN||bossScene.active||st.invuln>0||st.gather>0||st.dead||(st.dodge&&!noRoll))return;d=Math.round(d*treeCombat.hurtMul());   // SKILLTREE: Iron Whirl, Iron Guard
   const whole=d;for(const w of Object.values(G.wards))d=absorb(w,d);d=absorb(companion,d);if(d<whole)marks.broke=true;if(!d)return;d=stones.onHurt(d);if(!d)return;   // STONES: Bulwark, Undertow, Last Watch
   if(st.dr>0)d=Math.max(1,Math.round(d*(1-st.dr)));   // BALANCE: class armor (Warrior, Summoner, Emperor/Frostweaver forms)
-  d=marks.onHurt(d);if(!d)return;   // TIDEMARKS: Grudge, Second Wind, Not Yet
+  if(G.demo)d=G.demo.guard(d);/* DEMO */d=marks.onHurt(d);if(!d)return;   // TIDEMARKS: Grudge, Second Wind, Not Yet
   st.hp-=d;souls.onHurt(d);if(src){elites.onHitPlayer(src,d);ailment(src);/* STATUS: ?new=heroAilments */}   // SOULS: Frost Burst, Undying Tide · ELITES: Frostbound, Bloodthirsty
-  num('-'+d,player.position,'hurt');sfx('hurt');if(st.hp<=0){st.hp=0;if(G.vale?.fall?.())return;/* LAND: a fight that ends on one knee */G.run.died=true;if(coop.on){coop.goDown();return;}/* CO-OP: a friend can raise you */st.dead=true;sfx('death');$('dead').style.display='grid';bossScene.fell()||dungeon?.fell?.();/* BOSS SCENES: back at his door in a moment · DUNGEON MAPS: or at the door of this room */resetStreak(st.streak);/* COMBO */}}
+  num('-'+d,player.position,'hurt');sfx('hurt');if(st.hp<=0){st.hp=0;if(G.vale?.fall?.()||G.demo?.fall())return;/* LAND: a fight that ends on one knee */G.run.died=true;if(coop.on){coop.goDown();return;}/* CO-OP: a friend can raise you */st.dead=true;sfx('death');$('dead').style.display='grid';bossScene.fell()||dungeon?.fell?.();/* BOSS SCENES: back at his door in a moment · DUNGEON MAPS: or at the door of this room */resetStreak(st.streak);/* COMBO */}}

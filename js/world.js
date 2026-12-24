@@ -30,7 +30,7 @@ const PARAMS=new URLSearchParams(location.search);
 const EDIT=PARAMS.has('edit');
 // FINAL BOSSES: until his own room is built, a final boss tries his fight in the courtyard of his dungeon (?bossTest=<id>).
 // One line per boss: the zone, and the pieces that stand in his way there ('*' = only near the middle).
-const TEST_ROOMS={tollkeeper:['drownedKeep','keepFallenColumn','runeDais','harborLantern*','tidePool*']};
+const TEST_ROOMS={hush:['iceCaverns','iceArena','iceLantern*','frozenLantern*','crystalCluster*'],tollkeeper:['drownedKeep','keepFallenColumn','runeDais','harborLantern*','tidePool*']};
 TEST_ROOMS.lighthouseCrab=['drownedKeep','keepFallenColumn','runeDais','harborLantern*','tidePool*'];   // LIGHTHOUSE CRAB: with ?zone= and for the bots
 // a round floor of its own, and nothing of the zone's inside of it
 const ROUND={unfinished:{r:16.2,keep:['caldera','motes','basaltRim','lavaFall']}};

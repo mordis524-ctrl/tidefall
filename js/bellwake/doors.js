@@ -34,11 +34,11 @@ export function doorways({hero,player,st,enter,save,toast,sfx,scene,circles}){
       if(inside)gate.blocked=!enter(d.id);
     }
   }
-  function update(t){
+  function update(t,all=false){   // DEMO: all = seen from the high place
     const {x,z}=player.position;
     for(const {d,look} of gates){
       const dx=x-d.at[0],dz=z-d.at[1];
-      look.root.visible=dx*dx+dz*dz<45*45;
+      look.root.visible=all||dx*dx+dz*dz<45*45;
       if(look.root.visible)look.update(t,lit(hero(),d.id),dx,dz);
     }
   }

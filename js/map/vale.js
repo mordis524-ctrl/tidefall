@@ -4,6 +4,7 @@ import { encounters } from '../bellwake/events.js';
 import { court, avenue } from '../data/larkglass.js';
 import { finds } from '../data/valeFinds.js';
 import { giants, giantRules } from '../data/valeGiants.js';
+import { NEW } from '../data/newLooks.js';
 import { DOORS, lit } from '../data/bellwakeDoors.js';
 import { districts, ink, valeSites as sites } from '../data/worldMap.js';
 
@@ -13,7 +14,7 @@ const terrain={roads:[...roads,...avenue],brook,bridges,inside,tints:(x,z)=>regi
 export function chart({atlas,player,hud,enemies},trip){
   if(!atlas)return ()=>{};
   const s=trip.state;
-  const location=()=>s.cave?mouth:[player.position.x,player.position.z];
+  const location=()=>s.away?s.away:s.cave?mouth:[player.position.x,player.position.z];
   function survey(hero,log){
     const [x,z]=location(), m=log.marks;
     const pins=[];
@@ -41,7 +42,7 @@ export function chart({atlas,player,hud,enemies},trip){
     if(log.seen(square))add(square,sites.village,'flower',ink.blossom);
     if(log.seen(court))add(court,sites.castle,'iceCrown',ink.text);
     if(log.seen(den)&&!s.won)add(den,sites.boss,'skull',ink.rose);
-    if(s.cave)m.vault=true;
+    if(s.cave&&!s.away)m.vault=true;
     if(m.vault)add(mouth,sites.vault,'echo',ink.dusk);
     if(s.found)m.hoard=true;
     if(m.hoard)add(secret,sites.hoard,'chest',ink.gold,{small:true});
@@ -58,6 +59,7 @@ export function chart({atlas,player,hud,enemies},trip){
       if(c.title||dist(x,z,at)<atlas.spec.sight)
         add(at,c.title||'Camp','sword',ink.rose,{minor:!c.title,detail:c.title?'Guard bell':''});
     }
+    for(const p of trip.demo?.pins()||[])add(p.at,p.name,p.icon||'gem',p.color||ink.mint,{small:true,...p.extra});   // DEMO
     const e=s.event;
     if(e)add([e.x,e.z],encounters[e.kind].name,'sparkle',ink.gold);
     return pins;
@@ -65,8 +67,8 @@ export function chart({atlas,player,hud,enemies},trip){
   let label;
   function place(){
     const [x,z]=location(),town=dist(x,z,square)<sites.villageRange;
-    const name=s.cave?sites.vault:dist(x,z,court)<sites.castleRange?sites.castle:town?sites.village:
-      s.near>=0?posts[s.near][2]:districts[region(x,z)];
+    const name=trip.demo?.name()||(s.cave?sites.vault:dist(x,z,court)<sites.castleRange?sites.castle:town?sites.village:
+      s.near>=0?posts[s.near][2]:districts[region(x,z)]);   // DEMO: its places have names
     return {town,name};
   }
   function status(){
@@ -77,10 +79,11 @@ export function chart({atlas,player,hud,enemies},trip){
         'Hold the bell · '+(e.pack?e.wave:e.wave+1)+'/'+def.waves.length;
       return [def.name+' · '+Math.max(0,Math.ceil(e.end-s.time))+'s',task];
     }
-    const hint=s.crossing?'Calling the bell…':s.active&&!s.shut?'Stay inside the crown':s.cave?'South arch to return':
+    const hint=s.crossing?'Calling the bell…':s.active&&!s.shut?'Stay inside the crown':s.away?s.hint||'':s.cave?'South arch to return':
       town&&!s.won?(q.pack?'Defeat the bailiffs':q.ending?'Else is free':q.free?'Return to Else':
         q.read.size>=2&&q.met.size===3?'Ring with Nim':'Talk '+q.met.size+'/3 · Clues '+Math.min(q.read.size,2)+'/2'):
-      s.near>=0&&s.known.size>1?'Click a lit bell to travel':s.won?'The Vale sings again':
+      s.near>=0&&s.known.size>1?'Click a lit bell to travel':NEW.demo&&!s.won?(s.bells===guards.length?'Something sings in the north':''):   // DEMO: no numbers before anybody told him what a guard bell is
+      s.won?'The Vale sings again':
       s.bells===guards.length?'Orison waits north':'Guard bells · '+s.bells+' / '+guards.length;
     return [name,hint];
   }

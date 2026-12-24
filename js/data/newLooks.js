@@ -64,14 +64,17 @@ export const NEW = {
   vesperlock: false,    // a door in Bellwake Vale (js/bellwake/shutGate.js; everything about it in js/data/vesperlock.js)
   heroAilments: false,  // some enemies set the hero on fire or poison him for a while (numbers: AILMENTS in js/data/statuses.js), until the owner says yes
   bossDoor: false,      // the one boss door, boss entrances and death scenes, back at the door after a death (js/boss/entrance.js)
+  demo: false,          // DEMO (?demo): the first hour for new players, js/demo/. Turns on abilityUnlocks and heroMark too. Without it the game stays as it is
   abilityUnlocks: false, // a new hero starts with one ability and remembers the others at levels 2, 3 and 4 (js/data/abilityUnlocks.js)
 };
 {
   const P = new URLSearchParams(typeof location !== 'undefined' ? location.search : ''), q = P.get('old'), on = P.get('new');
   if (P.get('bossTest') === 'vesperlock') NEW.vesperlock = true;
+  if (P.get('bossTest') === 'hush') NEW.bossDoor = NEW.glassTide = true;   // THE HUSH: her entrance, her death and her health bar
   if (P.get('bossTest') === 'lighthouseCrab') NEW.bossDoor = NEW.glassTide = true;   // LIGHTHOUSE CRAB: his waking, his death and his health bar
   if (P.get('bossTest') === 'tollkeeper') NEW.bossDoor = NEW.glassTide = true;   // TOLLKEEPER: his entrance, his death and his health bar
   if (P.get('bossTest') === 'unfinished') NEW.bossDoor = NEW.glassTide = true;   // THE UNFINISHED: his entrance, his death and his health bar
+  if (P.has('demo')) NEW.demo = NEW.abilityUnlocks = NEW.heroMark = true;   // DEMO
   if (on) for (const k of on.split(',')) if (k in NEW) NEW[k] = true;
   if (q) for (const k of q === 'all' ? Object.keys(NEW) : q.split(',')) if (k in NEW) NEW[k] = false;
 }

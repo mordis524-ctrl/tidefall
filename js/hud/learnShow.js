@@ -72,6 +72,7 @@ export function createLearnShow({ heroAt, sound, woke }) {
 
   function drawFlight(s, W) {
     const [x0, y0] = heroAt(), [x1, y1, r] = slotAt(s.a.slot), dx = x1 - x0, dy = y1 - y0, u = Math.min(innerWidth / 1920, innerHeight / 1080), big = s.a.ult ? 1.3 : 1;
+    if (!Number.isFinite(x0 + y0)) return;   // the hero was just carried somewhere else and isn't in the picture yet
     const len = M.flight - .035 * s.ribbons.length;
     // it wakes in him first: a glow where he stands, sinking in as the light leaves
     const warm = Math.sin(Math.PI * clamp(s.t / (M.flight * .7))); g.globalAlpha = .5 * warm; const R0 = 150 * u * big * (.7 + .5 * warm); g.drawImage(s.S.soft, x0 - R0, y0 - R0, 2 * R0, 2 * R0);

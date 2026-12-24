@@ -85,6 +85,12 @@ function hazards() {
       out.push({ key: w, t: Math.max(0, (w.z - pp.z - .9) / K.W.waveSpeed), roll: !c && !K.W.noRoll, goto: c && [{ x: c.x, z: c.z - 1.6 }], in: (px, pz) => !safe(px, pz) });
     }
     for (const s of H.shots) circle(s, s.x, s.z, K.R.radiusM, s.t);
+  } else if (b.type === 'hush') {
+    for (const s of H.drops) circle(s, s.x, s.z, s.r, s.t);
+    for (const l of H.cuts) out.push({ key: l, t: l.t, in: (px, pz) => H.inLane(l, px, pz, .4) });
+    for (const s of H.rounds) circle(s, s.x, s.z, K.W.strike.radiusM, s.t);
+    for (const q of H.plumes) if (!q.down && q.marked && q.land - q.t < 1.1) circle(q, q.x, q.z, K.E.radiusM, q.land - q.t);
+    for (const l of H.ice) out.push({ key: l, t: 0, stay: true, in: (px, pz) => H.inLane(l, px, pz) });
   } else if (b.type === 'unfinished') {
     for (const s of H.drops) circle(s, s.x, s.z, s.r, s.t);
     const fan = (s, r0, r1, t, stay) => out.push({ key: s, t, stay, in: (px, pz) => { const d = hyp(px - s.x, pz - s.z); let q = Math.atan2(px - s.x, pz - s.z) - s.ang; q = Math.atan2(Math.sin(q), Math.cos(q)); return d > r0 && d < r1 && Math.abs(q) < s.half + .12; } });
@@ -177,7 +183,7 @@ export function createBot(cls, skill, sees = () => true, fetch = 1e9) {
       const p = H.prints[0]; if (p && !right && a?.kind !== 'E') { const q = Math.atan2(e.x - p.x, e.z - p.z), off = hyp(p.x - pp.x, p.z - pp.z), behind = (pp.x - p.x) * Math.sin(q) + (pp.z - p.z) * Math.cos(q) < -.9; plan ??= null; if (off > 1.7 && !behind) { walk(p.x - Math.sin(q) * 2.3 + Math.cos(q) * (Math.abs((pp.x - p.x) * Math.cos(q) - (pp.z - p.z) * Math.sin(q)) < 1.2 ? 2 : 0), p.z - Math.cos(q) * 2.3 - Math.sin(q) * (Math.abs((pp.x - p.x) * Math.cos(q) - (pp.z - p.z) * Math.sin(q)) < 1.2 ? 2 : 0)); return; } walk(p.x + Math.sin(q) * 1.2, p.z + Math.cos(q) * 1.2); return; }
     }
     // who to fight: the boss while he is open, else the closest
-    const live = enemies.filter(e => !e.dead && e.spawn >= 1 && sees(e)), d = e => hyp(e.g.position.x - pp.x, e.g.position.z - pp.z);
+    const live = enemies.filter(e => !e.dead && !e.gone && e.spawn >= 1 && sees(e)), d = e => hyp(e.g.position.x - pp.x, e.g.position.z - pp.z);
     let foe = null; for (const e of live) if (!foe || d(e) - (e === G.boss ? 1.5 : 0) < d(foe)) foe = e;
     if (G.boss && !G.boss.dead && G.boss.spawn >= 1 && G.boss.exposed > .4) foe = G.boss;
     if (!foe) { if (goal) walk(goal.x, goal.z); return; }
@@ -190,7 +196,7 @@ export function createBot(cls, skill, sees = () => true, fetch = 1e9) {
     if (hold <= 0 && !st.spin && !st.jump) {
       const use = (k, to) => { if (st.cd[k] > 0 || !isOpen(G.hero, k)) return false; I.cast(k, to); hold = S.hold * (1 + Math.random()); return true; };
       if (cls === 'warrior') {
-        if (((foe === G.boss && D < 6) || (S.kite ? near(7) >= 4 && (st.hp < st.maxHp * .5 || globalThis.tfRun.info().type === 'elite') || foe.elite && D < 4 : near(7) >= 4)) && use('R', at)) return;
+        if (((foe === G.boss && D < 6) || (S.kite ? near(7) >= 4 && (st.hp < st.maxHp * .5 || globalThis.tfRun?.info().type === 'elite') || foe.elite && D < 4 : near(7) >= 4)) && use('R', at)) return;
         if (S.kite && !G.boss && D <= 3 && (near(4) >= 2 || foe.elite) && use('E', at)) return;
         if (D > 3 && D < 8 && (S.kite || Math.random() < .5) && !noted.some(h => !h.arrow && h.in(at.x, at.z)) && use('E', at)) return;
         if ((near(3) >= 2 || (big && D < 2.8)) && use('W', at)) return;
@@ -235,7 +241,7 @@ export async function play({ cls, skill, lvl = 1, weapon, from = 0, only = null,
   if (from === 'boss') for (let i = 0; i < 300 && (run.info().cur < lastRoom || !G.boss || I.bossScene?.active); i++) { if (I.bossScene?.active) I.bossScene.skip(true); V.step(DT); }
   st.hp = st.maxHp; st.pots = pots;
   const bot = createBot(cls, skill), log = [], moves = {}; let rec = null, act = null, hp = st.hp, pn = st.pots, t = 0, bossT = 0, bossUp = false, done = false; let potT = 0, potAt = null; let n = 0; const dbg = []; let lvls = st.lvl, rest = 0; const way = { best: 1e9, t: 0, tries: 0, via: null };
-  const lvl0 = st.lvl, by = {}, big = {};
+  const lvl0 = st.lvl, by = {}, big = {}, dealt = {}; let bossHp;
   globalThis.__hurt = (d, src) => { const k = rec.type[0] + ':' + (src ? (src.elite ? 'elite ' : '') + src.type : G.boss?.act?.kind || 'other'); by[k] = (by[k] || 0) + d / st.maxHp; big[k] = Math.max(big[k] || 0, +(d / st.maxHp).toFixed(2)); };   // big = the heaviest single hit of each kind
   while (t < limit && !st.dead && !done) {
     const inf = run.info(), R = rooms[inf.cur], state = inf.state[inf.cur];
@@ -257,10 +263,11 @@ export async function play({ cls, skill, lvl = 1, weapon, from = 0, only = null,
     if (state === 'active' || R.type === 'boss') rec.t += DT;
     if (globalThis.__dbg && rec.t > 60 && dbg.length < 60 && (n++ % 6 === 0)) dbg.push([G.boss ? [G.boss.act?.kind, +(G.boss.hp / G.boss.max).toFixed(2), G.boss.phase].join() : '', st.hp, P().x, P().z, G.moving, !!st.target, st.atkCd, moveTo.x, moveTo.z, ...enemies.filter(e => !e.dead).map(e => [e.type, e.g.position.x, e.g.position.z, e.hp, e.aim, e.spawn])].map(x => typeof x === 'number' ? +x.toFixed(1) : Array.isArray(x) ? x.map(y => y.toFixed ? +y.toFixed(1) : y).join() : x).join(' '));
     if (st.hp < hp) rec.hurt += (hp - st.hp) / st.maxHp; if (st.pots < pn) rec.pots++; hp = st.hp; pn = st.pots; rec.low = Math.min(rec.low, st.hp / st.maxHp);
-    if (G.boss) { bossUp = true; if (!G.boss.dying && !G.boss.entering) bossT += DT; if (G.boss.act && G.boss.act !== act) { moves[G.boss.act.kind] = (moves[G.boss.act.kind] || 0) + 1; } act = G.boss.act; rec.left = G.boss.hp / G.boss.max; rec.blvl = G.boss.def.level; rec.phase = G.boss.phase; }
+    if (G.boss) { const d = Math.round(hyp(G.boss.g.position.x - P().x, G.boss.g.position.z - P().z)), l = (bossHp ?? G.boss.hp) - G.boss.hp; bossHp = G.boss.hp; if (l > 0) dealt[d] = +((dealt[d] || 0) + l / G.boss.max).toFixed(3);   // dealt = from how far away his health was taken
+      bossUp = true; if (!G.boss.dying && !G.boss.entering) bossT += DT; if (G.boss.act && G.boss.act !== act) { moves[G.boss.act.kind] = (moves[G.boss.act.kind] || 0) + 1; } act = G.boss.act; rec.left = G.boss.hp / G.boss.max; rec.blvl = G.boss.def.level; rec.phase = G.boss.phase; }
     else if (bossUp && G.bossBeaten) { done = true; rec.left = 0; }
   }
-  const out = { cls, skill, lvl: lvl0, end: st.lvl, died: st.dead, won: done, t: +t.toFixed(0), bossT: +bossT.toFixed(1), moves, by, big, dbg, log, potsLeft: st.pots };
+  const out = { cls, skill, lvl: lvl0, end: st.lvl, died: st.dead, won: done, t: +t.toFixed(0), bossT: +bossT.toFixed(1), moves, by, big, dealt, dbg, log, potsLeft: st.pots };
   if (only == null) { I.heroSnapshot(); out.hero = JSON.parse(JSON.stringify(G.hero)); }
   G.boss = null; return out;
 }

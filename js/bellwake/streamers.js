@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {paint as p,kites,bridges,dist} from '../zones/bellwake.js';
 import {sculpture} from './carve.js';
+import {NEW} from '../data/newLooks.js';
 
 // Low, flush planks over the brook. One bridge per road crossing (bridges in js/zones/bellwake.js).
 function crossing(){
@@ -102,7 +103,7 @@ export function streamers({scene,player}){
     const {x,z}=player.position;
     for(const b of spans)b.m.visible=dist(x,z,[b.x,b.z])<48;
     kites.forEach(({start,end,color},i)=>{
-      const m=fish[i],a=t*2.5+i;
+      const m=fish[i],a=t*2.5+i;if(NEW.demo){m.visible=false;return;}   // DEMO: see journey.js
       const age=s.chime?s.time-s.chime.at:10;
       const release=s.freed.has(i)&&s.chime?.x===end[0]&&s.chime.z===end[1]&&age<1.65;
       m.visible=(!s.freed.has(i)||release)&&dist(x,z,end)<34;

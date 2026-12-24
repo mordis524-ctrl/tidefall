@@ -5,7 +5,7 @@ import { DUCK } from './data/sounds.js';
 import { trackFor } from './data/music.js';
 
 const KEY_VOL = 'tf_music', KEY_ON = 'tf_music_on';
-let musicVol = .7, musicOn = true;
+let musicVol = .7, musicOn = true, held = false;   // held = THE HUSH: no music while she says so
 try {
   const v = parseFloat(localStorage.getItem(KEY_VOL)); if (!isNaN(v)) musicVol = Math.max(0, Math.min(1, v));
   if (localStorage.getItem(KEY_ON) === '0') musicOn = false;
@@ -15,16 +15,19 @@ let want = null, gain = null, dip = null, src = null, current = null, loading = 
 const buffers = new Map();
 
 function target() {
-  if (document.hidden || !musicOn || getVolume() <= 0) return 0;
+  if (document.hidden || held || !musicOn || getVolume() <= 0) return 0;
   return musicVol;
 }
 function apply(fast) {
   const ctx = audioContext(); if (!ctx || !gain) return;
   gain.gain.setTargetAtTime(target(), ctx.currentTime, fast ? .12 : 1);
 }
-function load(track, ctx) {
+// Fetched and unpacked while the game loads (an offline context may do that before the first click), so it starts at once later on.
+function load(track) {
   if (!buffers.has(track.file)) {
-    buffers.set(track.file, fetch(track.file).then(r => r.arrayBuffer()).then(b => ctx.decodeAudioData(b)));
+    const off = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(2, 1, 44100);
+    buffers.set(track.file, fetch(track.file, { priority: 'low' }).then(r => r.arrayBuffer()).then(b => off.decodeAudioData(b)));
+    buffers.get(track.file).catch(() => buffers.delete(track.file));
   }
   return buffers.get(track.file);
 }
@@ -33,7 +36,7 @@ async function begin() {
   if (!ctx || !want || current === want.name || loading === want.name) return;
   const track = want; loading = track.name;
   try {
-    const buf = await load(track, ctx);
+    const buf = await load(track);
     if (want !== track) return; // the wanted track changed while loading
     if (src) { try { src.stop(); } catch (e) { /* already stopped */ } }
     if (!gain || ctxFor !== ctx) { gain = ctx.createGain(); dip = ctx.createGain(); gain.connect(dip); dip.connect(mixOut()); ctxFor = ctx; }
@@ -41,13 +44,15 @@ async function begin() {
     src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
     src.loopStart = Math.min(track.loopStart, buf.duration - 1); src.loopEnd = buf.duration;
     src.connect(gain); src.start();
-    current = track.name;
-    apply(false);
+    const first = !current; current = track.name;
+    apply(first);   // the first one is there right away, a change of track comes in slowly
   } catch (e) { /* missing file or no audio: the game plays on without music */ }
   finally { if (loading === track.name) loading = null; }
 }
 
-export function startMusic(zone) { want = trackFor(zone); begin(); }
+export function startMusic(zone) { want = trackFor(zone); if (musicOn) load(want).catch(() => {}); begin(); }
+// A fight without music: the track runs on unheard and swells up again when it is let go.
+export function holdMusic(on) { if (held === !!on) return; held = !!on; apply(false); }
 // Fade out quickly (used right before travelling to another zone).
 export function fadeMusic() {
   const ctx = audioContext(); if (!ctx || !gain) return;
@@ -76,7 +81,7 @@ export function setMusicOn(on) {
 }
 export function musicState() { const ctx = audioContext(); return { want: want?.name, current, gain: gain ? gain.gain.value : null, dip: dip ? dip.gain.value : null, ctx: ctx?.state, time: ctx?.currentTime }; }
 
-addEventListener('pointerdown', () => begin()); addEventListener('keydown', () => begin());
+for (const t of ['pointerdown', 'pointerup', 'keydown', 'tf-begin', 'tf-volume']) addEventListener(t, () => begin());   // tf-volume also comes when sound was allowed from the start (soundAllowed in js/audio.js)
 addEventListener('tf-volume', () => apply(true));
 addEventListener('tf-leave', fadeMusic);
 document.addEventListener('visibilitychange', () => apply(true));

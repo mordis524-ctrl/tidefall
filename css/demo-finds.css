@@ -1,0 +1,37 @@
+/* DEMO: "you found something" (js/demo/finds/card.js) and the small paper bubbles (tools.js). Glass Tide: Fraunces and Nunito with a thick dark
+   outline, right on the picture. --u = one design unit of a 1920 x 1080 picture, as in css/glassTide.css */
+.fdCard,.fdSay{--u:min(calc(100vw/1920),calc(100vh/1080));--ink:#07122e;--gold:#ffe08a;--text:#f4fffd;box-sizing:border-box}
+.fdCard{position:fixed;left:50%;top:calc(66*var(--u));width:calc(1060*var(--u));margin-left:calc(-530*var(--u));z-index:9;pointer-events:none;display:flex;flex-direction:column;align-items:center;text-align:center;color:var(--text)}
+.fdCard[hidden],.fdSay[hidden]{display:none}
+.fdCard::before{content:'';position:absolute;inset:calc(-46*var(--u)) calc(-90*var(--u)) calc(-34*var(--u));z-index:-1;background:radial-gradient(ellipse 50% 50% at 50% 50%,#07122ea8 0,#07122e80 45%,#07122e00 100%)}
+.fdCard :is(h2,.fdLine,.fdGot span){-webkit-text-stroke:calc(8*var(--u)) var(--ink);paint-order:stroke fill;stroke-linejoin:round;margin:0}
+.fdCard h2{font:700 calc(66*var(--u))/1.12 Fraunces,Georgia,serif;color:var(--gold);letter-spacing:.004em;text-wrap:balance}
+.fdCard .fdLine{font:700 max(16px,calc(35*var(--u)))/1.3 Nunito,system-ui,sans-serif;margin-top:calc(6*var(--u));max-width:calc(940*var(--u));text-wrap:balance}
+.fdCard .fdGot{margin:calc(12*var(--u)) 0 0;display:flex;align-items:center;gap:calc(12*var(--u));font:700 max(15px,calc(30*var(--u)))/1.2 Nunito,system-ui,sans-serif;color:#a8fff2}
+.fdCard .fdGot i{width:calc(20*var(--u));height:calc(20*var(--u));transform:rotate(45deg);border-radius:calc(5*var(--u));background:linear-gradient(135deg,#eafffb,#4fe0d0 60%,#0e7f9c);box-shadow:0 0 0 calc(3.5*var(--u)) var(--ink),0 0 calc(18*var(--u)) #5ff5e0}
+.fdPaper{pointer-events:auto;cursor:pointer;position:relative;margin-top:calc(12*var(--u));padding:calc(16*var(--u)) calc(38*var(--u)) calc(18*var(--u));max-width:calc(880*var(--u));color:#3a2246;transform:rotate(-.8deg);
+ background:linear-gradient(174deg,#fff8e4,#ffeccb 70%,#f6d9b0);border-radius:calc(8*var(--u)) calc(26*var(--u)) calc(10*var(--u)) calc(22*var(--u));box-shadow:0 0 0 calc(4*var(--u)) var(--ink),0 calc(10*var(--u)) calc(22*var(--u)) #07122e88}
+.fdPaper p{margin:0;font:700 max(14.5px,calc(29*var(--u)))/1.34 Nunito,system-ui,sans-serif;text-wrap:pretty}
+.fdPaper p+p{margin-top:calc(5*var(--u))}
+.fdCard.on h2{animation:fdIn .5s cubic-bezier(.2,1.35,.4,1) both}
+.fdCard.on .fdLine{animation:fdUp .45s .22s ease-out both}
+.fdCard.on .fdPaper{animation:fdPaper .5s .4s cubic-bezier(.2,1.2,.4,1) both}
+.fdCard.on .fdGot{animation:fdUp .45s .6s ease-out both}
+.fdCard.off{opacity:0;transform:translateY(calc(-14*var(--u)));transition:opacity .4s,transform .4s}
+@keyframes fdIn{from{opacity:0;transform:scale(.8)}}
+@keyframes fdUp{from{opacity:0;transform:translateY(calc(14*var(--u)))}}
+@keyframes fdPaper{from{opacity:0;transform:translateY(calc(-20*var(--u))) rotate(-5deg) scaleY(.4)}}
+.fdSay{position:fixed;left:0;top:0;z-index:7;pointer-events:none;will-change:transform}
+.fdSay p{position:relative;margin:0 0 calc(14*var(--u));max-width:calc(470*var(--u));padding:calc(9*var(--u)) calc(22*var(--u)) calc(11*var(--u));font:700 max(14.5px,calc(29*var(--u)))/1.24 Nunito,system-ui,sans-serif;color:#33204a;text-align:center;text-wrap:balance;
+ background:linear-gradient(#fffaf0,#ffeed2);border-radius:calc(24*var(--u));box-shadow:0 0 0 calc(4*var(--u)) var(--ink)}
+.fdSay p::after{content:'';position:absolute;left:50%;bottom:calc(-13*var(--u));width:calc(20*var(--u));height:calc(20*var(--u));margin-left:calc(-10*var(--u));transform:rotate(45deg);background:#ffeed2;box-shadow:calc(4*var(--u)) calc(4*var(--u)) 0 0 var(--ink);border-radius:0 0 calc(6*var(--u)) 0}
+.fdSay.in p{animation:fdPop .28s cubic-bezier(.2,1.6,.4,1) both;transform-origin:50% 110%}
+@keyframes fdPop{from{transform:scale(.3)}}
+body:has(.screen.on) :is(.fdCard,.fdSay){visibility:hidden}
+@media (prefers-reduced-motion:reduce){.fdCard *,.fdSay *{animation:none!important}}
+.fdIris{position:fixed;inset:0;z-index:4;pointer-events:none;background:radial-gradient(circle at 50% 50%,#1b3f86 0,#0a1440 38%,#040720 78%)}
+.fdIris[hidden]{display:none}
+/* while you look down the well there is no game around the picture; and "+ a Tidestone" waits below the hero while the card is up */
+body :is(#bottom,#top,#tfMini,.chartNote,#qTrack){transition:opacity .4s}
+html body.fdAway :is(#bottom,#top,#tfMini,.chartNote,#qTrack,#toast,#bossBar){opacity:0!important}
+html body:has(.fdCard:not([hidden])) #toast{top:auto!important;bottom:calc(292*min(calc(100vw/1920),calc(100vh/1080)))!important}

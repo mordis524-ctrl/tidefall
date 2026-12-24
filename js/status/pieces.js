@@ -100,7 +100,7 @@ export function createPieces(scene) {
     },
     // a boss wears them smaller and higher, in a flat ring, so his face stays free
     stars(b, s) {
-      const p = b.head || O.set(b.x, b.y + b.h * .92, b.z), boss = s > 2, S = s * b.size * (boss ? .72 : 1), y = p.y + (boss ? 1.02 : .58) * s, r = (boss ? .62 : .56) * s, deep = boss ? .34 : .8, up = min(1, b.age * 6), e = b.few > .6 ? 5 : 3, d = b.few > .6 ? 14 : 0;
+      const p = b.head || O.set(b.x, b.y + b.h * .92, b.z), boss = s > 2, S = s * b.size * (boss ? .72 : 1), y = p.y + (b.starsUp ?? (boss ? 1.02 : .58)) * s, r = (b.starsUp ? .40 : boss ? .62 : .56) * s,   /* starsUp in an enemy's data: how high over the bone of its head */ deep = boss ? .34 : .8, up = min(1, b.age * 6), e = b.few > .6 ? 5 : 3, d = b.few > .6 ? 14 : 0;
       for (let i = 0; i < d; i++) { const q = i / d * TAU + t * 3.2, z = cos(q); put('beam', p.x + sin(q) * r, y, p.z + z * r * deep, .085 * S, r * .46, GOLD, { ax: [cos(q), 0, -sin(q) * deep], a: .55 * up, how: z > 0 ? .8 * s : -.35 * s }); }
       const order = Array.from({ length: e }, (_, i) => i / e * TAU + t * 3.2).sort((a, c) => cos(a) - cos(c)); for (const q of order) { const z = cos(q), k = (.44 + .09 * z) * S * up; put('dizzy', p.x + sin(q) * r, y + .05 * s * sin(q * 2), p.z + z * r * deep, k, k, GOLD, { rot: .35 * sin(t * 5 + q), how: z > 0 ? .8 * s : -.35 * s }); }
     },

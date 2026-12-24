@@ -3,6 +3,8 @@ import {strangeThings} from '../strange/director.js';
 import {NEW} from '../data/newLooks.js';
 import {settle,goHome,fighting} from './calm.js';
 import {pickTrouble,trouble} from './quarrel.js';
+import {callHelp,demoCamp,less} from '../demo/camps.js';   // DEMO
+import {CAMP_XP} from '../data/demo/fights.js';
 import {kites,ford,gifts,camps,posts,fields as F,den,grotto,mouth,exit,secret,firm} from '../zones/bellwake.js';
 
 // Progress belongs to this test visit. A retry keeps discoveries and collected rewards.
@@ -17,7 +19,7 @@ export function journey(env,view){
   let packs=[],gate=0,clock=0;
   function reset(){
     events.reset();strange.reset();for(const c of packs)c.trouble?.stop();
-    packs=camps.map(c=>({...c,group:null,ready:0}));
+    packs=camps.map(c=>({...(NEW.demo?demoCamp(c):c),group:null,ready:0}));
     if(state.won){hints.clear();state.claimed.clear();state.freed.clear();state.bells=0;state.found=state.won=false;state.checkpoint=0;}
     state.chime=null;state.active=false;state.cave=false;clock=0;
     const [x,z]=posts[state.checkpoint];travelTo(x,z+1.8);
@@ -69,12 +71,14 @@ export function journey(env,view){
     if(!c.group){
       // far enough away that nobody sees them arrive, or right after a bell brought the hero here
       if(open&&d<F.place&&clock>=c.ready&&(d>F.place-7||gate>1.4)){
-        c.group=c.foes.map((foe,i)=>spawn(foe,...firm(c.x+Math.sin(i*2.4)*2.2,c.z+Math.cos(i*2.4)*2.2,c.x,c.z),c.tier,!!c.title&&i===0));
+        c.group=c.foes.map((foe,i)=>spawn(foe,...firm(c.x+Math.sin(i*2.4)*2.2,c.z+Math.cos(i*2.4)*2.2,c.x,c.z),NEW.demo?Math.min(2,c.tier):c.tier,!!c.title&&i===0));
+        if(NEW.demo){c.wave=0;for(const e of c.group)less(e,CAMP_XP);}
         settle(c.group,c);c.said=false;
         const kind=pickTrouble(c);if(kind)c.trouble=trouble(kind,c.group,c,env);
       }
       return;
     }
+    if(NEW.demo&&callHelp(c,{spawn,firm,player,sfx}))return;   // DEMO
     if(c.group.every(e=>e.dead)){
       c.trouble?.won();c.group=null;c.ready=clock+F.again;prize(c);
     }else if(d>F.remove||!open){
@@ -112,7 +116,7 @@ export function journey(env,view){
   }
   function update(dt,boss,won){
     clock+=dt;gate-=dt;state.time=clock;state.won=won;state.active=!!boss;
-    state.cave=pos().x<-160;
+    state.cave=pos().x<-160||!!state.away;   // DEMO: away = in a pocket of the demo, [x,z] of its door in the Vale (js/demo/places/cave.js)
     state.near=posts.findIndex(p=>range(p)<F.postRange);
     if(state.near>=0&&state.checkpoint!==state.near){
       const i=state.checkpoint=state.near;
@@ -134,10 +138,10 @@ export function journey(env,view){
       hints.add('ford');sfx('sparkles');
       toast('Lantern Ford · Cross to Threewinds');
     }
-    rescue();
+    if(!NEW.demo)rescue();   // DEMO: no tangled kites, their places belong to the things to find
     for(const c of packs)camp(c,dt);
     events.update();strange.update(dt);
     if(!boss&&range(den)<12){state.active=true;env.spawnBoss();}
   }
-  return {state,visit,reset,update,strange};
+  return {state,visit,reset,update,strange,packs:()=>packs};
 }
