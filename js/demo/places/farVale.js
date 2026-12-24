@@ -96,7 +96,7 @@ export function createFarVale(root,hills){
       for(let i=0;i<glints.n;i++){const k=Math.pow(Math.max(0,Math.sin(t*(1.1+i%7*.17)+i*1.7)),7)*(i<wet.length?.85:.6);glints.rgb.set([k,k*.93,k*.74],i*3);}glints.g.attributes.color.needsUpdate=true;
       if(!view.visible)return;
       CLOUDS.forEach(([x,y,z,s,o],i)=>{const d=((t*.55+i*37)%60-30)*.5;mat.compose(to.set(x+d,y+.6*Math.sin(t*.2+i),z),q.setFromEuler(e.set(0,.32,0)),S.set(s,s*(.62+.1*(i%3)),1));wisps.setMatrixAt(i,mat);void o;});wisps.instanceMatrix.needsUpdate=true;
-      for(let i=0;i<22;i++){const f=i<13?0:1,a=t*(f?.11:.085)+f*2.6-(i%13)*.045,r=f?34:52,row=(i%2?1:-1)*(i>>1)*1.1;to.set((f?66:26)+Math.sin(a)*(r+row),(f?25:20)+Math.sin(t*.7+i)*.5+(i%13)*.12,(f?38:12)+Math.cos(a)*(r+row)*.6);mat.compose(to,q.setFromEuler(e.set(0,a+Math.PI/2,0)),S.set(1.7,.4+1.7*Math.sin(t*7+i*1.3),1.7));birds.setMatrixAt(i,mat);}birds.instanceMatrix.needsUpdate=true;
+      for(let i=0;i<22;i++){const f=i<13?0:1,a=t*(f?.11:.085)+f*2.6-(i%13)*.045,r=f?34:52,row=(i%2?1:-1)*(i>>1)*1.1;to.set((f?66:26)+Math.sin(a)*(r+row),(f?25:20)+Math.sin(t*.7+i)*.5+(i%13)*.12,(f?38:12)+Math.cos(a)*(r+row)*.6);mat.compose(to,q.setFromEuler(e.set(0,a+Math.PI/2,0)),S.set(1.3,.3+1.4*Math.sin(t*7+i*1.3),1.3));birds.setMatrixAt(i,mat);}birds.instanceMatrix.needsUpdate=true;
     },
     frame(camera,blend,hero){
       wake();if(all.visible)sort();

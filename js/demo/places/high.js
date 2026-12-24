@@ -6,20 +6,23 @@ import {carve,finish,paintFor,flowers,crag,torch} from '../../bellwake/carve.js'
 import {orchard,petals,meadow,cushion} from '../../bellwake/bloom.js';
 import {glowTex} from '../../core.js';
 import {placeSfx} from '../../audio/demoPlaces.js';
-import {way,TOP,HALF,EDGE,HIGH_SITE,HIGH_SPOT,HIGH_START,highAt,onWay,onHill} from '../../data/demo/high.js';
+import {way,TOP,HALF,EDGE,HIGH_SITE,HIGH_SPOT,HIGH_START,SOLID,highAt,onWay,onHill} from '../../data/demo/high.js';
 import {hillBody} from './hillGround.js';
 import {createFarVale} from './farVale.js';
 
 const WHITE='#fff3d6',BRASS='#e8a13c';
-const SIGNS=[[43.8,96.6,.28,'LOOKOUT HILL','worth it'],[60.6,129.2,.1,'NEARLY THERE',''],[88.6,117.6,-.12,'THAT WAS A LIE','sorry'],[58.6,105.4,.2,'NEARLY THERE','honest']];
+const SIGNS=[[43.8,96.6,.28,'LOOKOUT HILL','worth it'],[60.6,129.2,.1,'NEARLY THERE',''],[88.6,117.6,-.12,'THAT WAS A LIE','sorry'],[69.2,107.6,.12,'NEARLY THERE','honest']];
 const BOTTLES=Array.from({length:9},(_,i)=>{const k=way[Math.round(way.length*(.375+i*.0076))];return k;});
+const LAMP_AT=[80.6,98.6];
+const OLD=[58.9,102.6];
 const FLAGS={a:[53.2,118.6],b:[57.6,107.6]};
 
 export function createHigh(kit,hills){
   const {scene,player,st,enemies,toast}=kit,root=new T.Group(),far=createFarVale(root,hills);
   hills.lift.addLand(root);
-  const y=(x,z)=>hills.H.groundAt(x,z),lights=[[...HIGH_START,2.6],[TOP.x+8.3,TOP.z-2.3,5.5],[103.6,129.5,4],[53.2,117.4,4],[97.6,104.4,4],[60,128,4],[86,119,4],[62,107,4]];
+  const y=(x,z)=>hills.H.groundAt(x,z),lights=[[...HIGH_START,2.6],[LAMP_AT[0],LAMP_AT[1],5.5],[103.6,129.5,4],[53.2,117.4,4],[97.6,104.4,4],[60,128,4],[86,119,4],[62,107,4]];
   const body=hillBody(hills.H,lights);root.add(body);
+  for(const [x,z,r] of SOLID)kit.circles.push({x,z,r});
   function solid(draw,seed){const m=new T.Mesh(carve(draw,seed),finish);m.castShadow=m.receiveShadow=true;root.add(m);return m;}
 
   // ---- the way: steps of old wood, and a rope on the side where it goes down ----
@@ -65,7 +68,7 @@ export function createHigh(kit,hills){
     const dir=new T.Vector3(-.34,-.12,-.93).normalize(),tube=(c,a,b,r)=>line(c,[tx+dir.x*a,h+1.5+dir.y*a,tz+dir.z*a],[tx+dir.x*b,h+1.5+dir.y*b,tz+dir.z*b],r);
     tube(BRASS,-.75,.35,.13);tube('#9a5a2c',-.35,.2,.145);tube(p.sun,.3,.95,.18);tube(p.sun,.9,1.02,.22);tube('+#9ff2ff',1.0,1.04,.17);tube(p.ink,-.86,-.74,.1);
     // the lantern, on a mast you can see from the road below
-    const [lx,lz]=[TOP.x+8.3,TOP.z-2.3];
+    const [lx,lz]=[LAMP_AT[0],LAMP_AT[1]];
     o('rod',p.stone,lx,h+.2,lz,.5,.4,.5);o('rod',p.gold,lx,h+.43,lz,.42,.08,.42);o('rod',WHITE,lx,h+1.6,lz,.13,2.4,.13);
     for(const v of [.9,1.5,2.1])o('rod','#e4553f',lx,h+v,lz,.142,.26,.142);
     o('rod',p.gold,lx,h+2.82,lz,.42,.1,.42);o('puff','+'+p.glow,lx,h+3.22,lz,.32,.42,.32);for(let i=0;i<4;i++){const a=i*1.571+.78;line(BRASS,[lx+Math.sin(a)*.38,h+2.85,lz+Math.cos(a)*.38],[lx+Math.sin(a)*.38,h+3.62,lz+Math.cos(a)*.38],.035);}
@@ -132,17 +135,26 @@ export function createHigh(kit,hills){
   }
   for(const k of kinds){const m=new T.InstancedMesh(k.geo,k.mat,k.list.length);k.list.forEach((x,i)=>m.setMatrixAt(i,x));m.computeBoundingSphere();m.receiveShadow=k.mat===finish;root.add(m);}
   // trees stand where they never hide the way or the view: north of a turn, or out on a shoulder
-  const TREES=[[51.8,104.4,.95,0],[49.6,107.8,.8,1],[64.6,127.4,.85,1],[78.5,128.4,1,0],[93.5,127.2,.95,0],[66,116.4,.72,1],[80.5,116.6,.8,0],[91.6,113.6,.7,1],[101.2,113.8,.9,0],[104.6,106,.8,0],[58.4,97.8,.78,1],[88.6,97.6,.6,0]];
+  const TREES=[[49.6,107.8,.8,1],[64.6,127.4,.85,1],[78.5,128.4,1,0],[93.5,127.2,.95,0],[66,116.4,.72,1],[80.5,116.6,.8,0],[91.6,113.6,.7,1],[101.2,113.8,.9,0],[104.6,106,.8,0],[58.4,97.8,.78,1],[88.6,97.6,.6,0]];
   for(const [n,pal] of [[0,honey],[1,pink]]){
     const list=TREES.filter(q=>q[3]===n);
     for(const geo of orchard(pal,n?125:7)){const m=new T.InstancedMesh(geo,geo.userData.petals?petals:finish,list.length);list.forEach(([x,z,s],i)=>m.setMatrixAt(i,pose.makeRotationY(i*2.1).scale(spot.set(s,s,s)).setPosition(x,y(x,z)-.12,z)));m.computeBoundingSphere();m.castShadow=!geo.userData.petals;root.add(m);}
   }
   // the old tree beside the bench: its branches hang into the picture when you look out
-  for(const geo of orchard(pink,31,190)){const m=new T.Mesh(geo,geo.userData.petals?petals:finish);m.position.set(60.2,TOP.h-.2,103.4);m.scale.setScalar(2.3);m.rotation.y=.6;m.castShadow=true;root.add(m);}
+  {const geo=orchard(pink,31,300)[1];{const a=geo.attributes.position,b=geo.attributes.mid;for(let i=0;i<a.array.length;i++)a.array[i]=b.array[i]+(a.array[i]-b.array[i])*.6;}   // a giant tree, but flowers of the usual size
+    const m=new T.Mesh(geo,petals);m.position.set(OLD[0],TOP.h+.5,OLD[1]);m.scale.setScalar(2.55);m.rotation.y=.6;root.add(m);}
+  solid((o,line,lamp,r)=>{
+    const at=(x,h,z)=>[OLD[0]+x,TOP.h+h,OLD[1]+z],limb=(pts,r0,r1,c=p.bark)=>pts.slice(1).forEach((q,i)=>{const n=pts.length-1,w=r0+(r1-r0)*(i+.5)/n;line(i%2?p.grain:c,at(...pts[i]),at(...q),w);o('puff',c,...at(...q),(r0+(r1-r0)*(i+1)/n)*1.04);});
+    limb([[0,-.6,0],[.15,.8,.05],[.3,2.2,0],[.15,3.7,-.1],[.45,5.4,0],[.3,7.2,.1]],1.32,.62);
+    for(let i=0;i<10;i++){const a=i*.628+.2,k=.85+r()*.4,c=Math.cos(a),s=Math.sin(a);line(i%2?p.grain:p.bark,at(c*.95,.1,s*.95),at(.2+c*.7,3+r(),s*.7),.24);limb([[c*.7,1.35,s*.7],[c*1.5*k,.55,s*1.5*k],[c*2.4*k,.1,s*2.4*k],[c*3.1*k,-.35,s*3.1*k]],.42,.14);}
+    for(const [a,l,u] of [[.2,3.4,2.6],[1.4,3,3],[2.5,3.6,2.4],[3.8,3.2,3],[5,3,2.6]]){const c=Math.cos(a),s=Math.sin(a);limb([[.35,5.2,0],[c*l*.45,6.6,s*l*.45],[c*l,6.4+u*.6,s*l],[c*l*1.5,6.8+u,s*l*1.5]],.5,.2);}
+    const L=at(3.3,5.4,1.2);line(p.bark,L,[L[0],TOP.h+8,L[2]],.03);lamp(L[0],L[1]-.4,L[2],1.5);
+  },77);
+  {const m=new T.Mesh(crag,finish);m.position.set(OLD[0]-.4,TOP.h-.3,OLD[1]+.6);m.scale.set(2.6,1.6,2.4);m.castShadow=m.receiveShadow=true;root.add(m);}
   {const [wood,bloom]=orchard(pink,125);void wood;const m=new T.Mesh(bloom,petals);m.position.set(101.8,y(97.5,105)+.3,102.8);m.scale.setScalar(.86);m.rotation.z=-.16;root.add(m);}
   // glow
   const halo=(x,h,z,s,c=p.glow,a=.75)=>{const m=new T.Sprite(new T.SpriteMaterial({map:glowTex,color:c,transparent:true,opacity:a,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false}));m.position.set(x,h,z);m.scale.setScalar(s);root.add(m);return m;};
-  const beacon=halo(TOP.x+8.3,TOP.h+3.25,TOP.z-2.3,4.6);for(const [x,z] of gate)halo(x,3.5,z,2.6);
+  const beacon=halo(LAMP_AT[0],TOP.h+3.25,LAMP_AT[1],4.6);for(const [x,z] of gate)halo(x,3.5,z,2.6);
   root.traverse(o=>{o.userData.painted=true;});
 
   // ---- playing ----
@@ -152,6 +164,7 @@ export function createHigh(kit,hills){
   function update(t,dt){
     const {x,z}=player.position,near=hills.awake,h=hills.lift.heroY;
     root.visible=near;if(!near){if(blend)document.body.classList.remove('lookingOut');blend=still=0;far.show(0);return;}
+    body.userData.north.visible=h>2;   // from the meadow in front of it the camera stands inside the hill: that side is not drawn then
     wave(t);beacon.scale.setScalar(4.5+.3*Math.sin(t*5.1)+.2*Math.sin(t*8.3));
     swing.rotation.z=.36*Math.sin(t*1.15);if(Math.hypot(x-97,z-106)<6&&Math.sin(t*1.15)>.985)placeSfx('creak');
     bottles.forEach((m,i)=>{const u=m.userData,d=Math.hypot(x-m.position.x,z-m.position.z);u.t+=dt;if(d<3&&!u.near){u.near=true;u.t=0;placeSfx('bottle',i);}else if(d>3.6)u.near=false;const k=Math.exp(-u.t*1.1);m.rotation.z=.6*k*Math.sin(u.t*7)+.04*Math.sin(t*1.3+i);m.rotation.x=.3*k*Math.cos(u.t*6)+.04*Math.cos(t*1.1+i*2);});

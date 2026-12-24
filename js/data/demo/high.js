@@ -40,11 +40,11 @@ export const onHill=(x,z)=>near(x,z)&&within(x,z);
 export function highStand(x,z){
   if(!near(x,z))return undefined;
   const {d}=onWay(x,z);
-  if(d<HALF||inTop(x,z,-.7))return !SOLID.some(([a,b,r])=>(a-x)**2+(b-z)**2<r*r);
+  if(d<HALF||inTop(x,z,-.7))return true;
   return within(x,z)?false:undefined;
 }
 // telescope, bench, lantern, the old tree: x, z, radius
-export const SOLID=[[76.4,97.9,.7],[63.2,99.3,.95],[79.3,99.9,.55],[60.2,103.4,1.5]];
+export const SOLID=[[76.4,97.9,.75],[62.6,99.5,.7],[63.8,99.1,.7],[80.6,98.6,.6],[58.9,102.6,2.3]];
 
 // The height of any spot: every dot of the way, the top and the foot of the hill pull at it, the nearest ones hardest.
 const pulls=[...way.filter((p,i)=>i%2===0).map(p=>[p[0],p[1],p[2],1]),

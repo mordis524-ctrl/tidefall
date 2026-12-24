@@ -72,7 +72,7 @@ export function hillShape(H){
   for(let k=0;k<N;k++)steep[k]=touch[k][1]&&!touch[k][0]?1:0;
   // rock corners step out of line: ledges and cracks instead of a smooth curtain
   P.forEach((p,k)=>{if(!steep[k])return;const i=k%nx,j=k/nx|0;p.x+=(roll(i,j,1)-.5)*.75;p.z+=(roll(i,j,2)-.5)*.75;p.y+=(roll(i,j,3)-.5)*.9;});
-  const grass={xyz:[],uv:[],idx:[]},id=new Map(),stone={xyz:[],rgb:[]},c=new T.Color(),d=new T.Color();
+  const grass={xyz:[],uv:[],idx:[]},id=new Map(),stones=[{xyz:[],rgb:[]},{xyz:[],rgb:[]}],c=new T.Color(),d=new T.Color();
   const LAYERS=['#8a6a86','#a5809a','#7a6790','#c59a94','#9b7f9c','#d9b295'].map(x=>new T.Color(x)),MOSS=new T.Color('#8c9a63'),SUN=new T.Color('#ffd9a4');
   faces.forEach((f,n)=>{
     if(!rock[n]){for(const k of f){let m=id.get(k);if(m===undefined){m=id.size;id.set(k,m);const p=P[k];grass.xyz.push(p.x,p.y,p.z);grass.uv.push((p.x-X0)/(X1-X0),1-(p.z-Z0)/(Z1-Z0));}grass.idx.push(m);}return;}
@@ -80,14 +80,15 @@ export function hillShape(H){
     c.copy(LAYERS[((Math.floor(band)%6)+6)%6]).lerp(LAYERS[((Math.floor(band)+1)%6+6)%6],Math.min(1,Math.max(0,(band%1-.6)/.4)));
     c.multiplyScalar(.8+.36*roll(Math.round(x*9),Math.round(y*9),7));if(ny>.42)c.lerp(MOSS,.55*(ny-.42)/.2);
     c.lerp(SUN,.16*Math.max(0,Math.min(1,(y-8)/18)));
+    const stone=stones[p.z<100.6&&x>51?1:0];
     for(const v of [p,q,r]){stone.xyz.push(v.x,v.y,v.z);d.copy(c).multiplyScalar(.9+.14*Math.min(1,Math.max(0,(v.y-y)+.5)));stone.rgb.push(d.r,d.g,d.b);}}
   });
   const a=new T.BufferGeometry();a.setAttribute('position',new T.Float32BufferAttribute(grass.xyz,3));a.setAttribute('uv',new T.Float32BufferAttribute(grass.uv,2));a.setIndex(grass.idx);a.computeVertexNormals();
-  const b=new T.BufferGeometry();b.setAttribute('position',new T.Float32BufferAttribute(stone.xyz,3));b.setAttribute('color',new T.Float32BufferAttribute(stone.rgb,3));b.computeVertexNormals();
-  return {grass:a,stone:b};
+  const [b,north]=stones.map(q=>{const b=new T.BufferGeometry();b.setAttribute('position',new T.Float32BufferAttribute(q.xyz,3));b.setAttribute('color',new T.Float32BufferAttribute(q.rgb,3));b.computeVertexNormals();return b;});
+  return {grass:a,stone:b,north};
 }
 export function hillBody(H,lights){
-  const {grass,stone}=hillShape(H),root=new T.Group();
-  const top=new T.Mesh(grass,new T.MeshLambertMaterial({map:hillPaint(H,lights),alphaTest:.5})),side=new T.Mesh(stone,finish);
-  top.receiveShadow=side.receiveShadow=side.castShadow=true;root.add(top,side);return root;
+  const {grass,stone,north}=hillShape(H),root=new T.Group();
+  const top=new T.Mesh(grass,new T.MeshLambertMaterial({map:hillPaint(H,lights),alphaTest:.5})),side=new T.Mesh(stone,finish),back=new T.Mesh(north,finish);
+  top.receiveShadow=side.receiveShadow=side.castShadow=true;back.receiveShadow=true;root.add(top,side,back);root.userData.north=back;return root;
 }
