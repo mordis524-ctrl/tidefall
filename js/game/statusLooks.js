@@ -15,7 +15,7 @@ import { heldPivot } from '../stones/weaponLooks.js';
 import * as THREE from 'three';
 import { G, bossScene, enemies, flashOn, heroModel, st, player, stage, tipHeight } from './index.js';
 
-export const bodies = NEW.statusLooks ? createBodies({ flashOf: flashOn }) : null, pieces = NEW.statusLooks ? createPieces(scene) : null, shine = NEW.statusLooks ? createShine([.35, 1.25, 1.3]) : null;
+export const bodies = NEW.statusLooks ? createBodies({ flashOf: flashOn }) : null, pieces = NEW.statusLooks ? createPieces(scene) : null, shine = NEW.statusLooks && !NEW.heroMark /* HERO MARK does it for every crowd */ ? createShine([.35, 1.25, 1.3]) : null;
 const FAR = 25;   // metres from the camera (the hero stands at 16) after which only the tint is left
 const CROWD = { from: 4, full: 10, size: .6 };   // this many bodies with a status and the enemies' pieces start to shrink, from `full` on only the main ones are left; the hero's and a boss's never do
 const seen = new WeakMap(), iced = new Map(); let busy = 0, crowd = 0, seeds = 0, hidden = 0;
@@ -64,7 +64,7 @@ export function updateStatusLooks(dt) {
       if (L.pieces && (!main || main === s)) pieces.show(L.pieces, b, mine);
     }
   }
-  busy = now; hidden += ((crowd > .2 && !st.dead && inFront() >= 1 ? 1 : 0) - hidden) * Math.min(1, dt * 6); shine.show(heroModel.body, bossScene.active || stage.on ? 0 : hidden * .95);
+  busy = now; if (shine) { hidden += ((crowd > .2 && !st.dead && inFront() >= 1 ? 1 : 0) - hidden) * Math.min(1, dt * 6); shine.show(heroModel.body, bossScene.active || stage.on ? 0 : hidden * .95); }
   for (const [who, b] of iced) if (b.f !== G.t) { iced.delete(who); if (dt > 0) pieces.shatter(b); }
   bodies.keep(wearing); pieces.end();
 }

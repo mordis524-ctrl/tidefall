@@ -25,7 +25,7 @@ import { bossScene, updateOffScreen, BOSS_WAVE, BRAINS, EDITING, G, IS_TOWN, LAB
   elites, enemies, engine, fireFx, fx, heroModel, hurtPlayer, labTick, lens, looks, makeEnemy, marker, minions, 
   petFollow, pickType, player, rares, revealLater, revealTreasure, runTreasure, safeSpot, saveNow, souls, spawnBoss, 
   st, poof, clearAim, startGame, startWave, stones, tickHits, tickStatuses, toast, travel, updBossSys, updateArrows, updateCamera, updateEnemies, updateHero, 
-  gainXp, moveTo, updateHud, updatePickups, updateScenery, updateStatusLooks, updateWarGlow, updateWater, warWeapon, visuals, warmFight, WAIT, folk, weaponLooks, keepShaders } from './index.js';
+  gainXp, moveTo, updateHud, updatePickups, updateScenery, updateStatusLooks, updateHeroMark, updateWarGlow, updateWater, warWeapon, visuals, warmFight, WAIT, folk, weaponLooks, keepShaders } from './index.js';
 
 import * as GAME from './index.js';import * as WORLD from '../world.js';import { createFavors } from '../favors/favors.js'; // FAVORS:
 
@@ -109,6 +109,7 @@ function frame(_,hidden){const dt=Math.min(clock.getDelta(),.05);   // CO-OP: hi
   updateStatusLooks(G.running&&!G.paused?dt:0);   // STATUS
   updateWarGlow(dt,coop.friend&&coop.friendBody?.());weaponLooks.update(dt,{weapon:bossScene.sheathed?null:st.eq.weapon,boost:st.spin>0,power:warWeapon()});   // STONEFX: on/off live as stones or weapons change
   bossScene.hands();updateCamera(dt);   // BOSS SCENES
+  updateHeroMark(G.running&&!G.paused?dt:0);   // HERO MARK: after the camera
   G.favors.update(dt); // FAVORS: after the camera has moved, before the picture
   G.vale?.vista(camera);
   G.vale?.cull(camera); // OPENWORLD: draw only visible grove instances

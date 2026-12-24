@@ -13,7 +13,7 @@ import { warmUltimates } from '../fx/ultimates.js';
 import { createWeaponLook } from '../fx/weaponFx.js';
 import { WAR_GLOW } from '../data/ultimates.js';
 import { keepPrograms, paintSamples, solidSamples, stage } from '../graphics/warmUp.js';
-import { BRAINS, bossScene, G, IS_TOWN, PARAMS, EDITING, bossType, bowM, dungeon, elites, fireFx, flashBody, fx, heroModel, lens, statusSamples, tryOn, markLooks, visuals, warmSplash } from './index.js';
+import { BRAINS, bossScene, G, IS_TOWN, PARAMS, EDITING, bossType, bowM, dungeon, elites, fireFx, flashBody, fx, heroModel, lens, statusSamples, tryOn, warmHeroMark, markLooks, visuals, warmSplash } from './index.js';
 
 // enemy type -> how many bodies to have ready: the most one wave can be expected to bring, plus one
 function wanted() {
@@ -73,8 +73,8 @@ export function warmFight() {
     state = 'shown'; warmed = all; return false;
   }
   // STATUS: one frame with every body in the paint of a status (js/status/bodies.js), then off again
-  if (warmed && !tried) { tried = [...warmed, heroModel.body]; tryOn(tried, true); if (acts) { acts.done(); acts = null; } return false; }
-  if (tried?.length) { tryOn(tried, false); tried = []; }
+  if (warmed && !tried) { tried = [...warmed, heroModel.body]; tryOn(tried, true); warmHeroMark(true); if (acts) { acts.done(); acts = null; } return false; }
+  if (tried?.length) { tryOn(tried, false); warmHeroMark(false); tried = []; }
   // HITFEEL: one more frame with every body in its bright copy (js/game/hitReact.js puts them back by itself)
   if (acts) { acts.done(); acts = null; }
   if (warmed) { for (const b of warmed) flashBody(b, .8, .001); warmed = null; return false; }

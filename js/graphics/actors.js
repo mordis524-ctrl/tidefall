@@ -1,24 +1,33 @@
 // GRAPHICS: add the edge light after enemy glow or wardrobe dye. Keep the existing
 // skinned outline. Disable this extra light during the isolated hero close-ups.
-import { Color } from 'three';
+import { Color, Vector3, Vector4 } from 'three';
+import { HERO_MARK } from '../data/heroMark.js';
 const seen=new WeakSet();
 const light={value:new Color()}, strength={value:0};
+// HERO MARK: in a pile the enemies right around the hero step back a little (darker, cooler) and he gets a light of his own.
+// xyz = the middle of him in the camera's space, w = how much (js/game/heroMark.js). Costs no drawing: it is in the paint everybody wears.
+export const crowd={value:new Vector4(0,0,0,0)}, heroLift={value:0};
+const coolDown={value:new Vector3(...HERO_MARK.dim.tint)};
 export function actorLight(look,playing) {
   strength.value=playing && look ? look.actor.intensity : 0;
   if (look) light.value.set(look.actor.glow);
 }
-export function actorMaterial(m) {
+// who: 'hero' (and the friend) = gets the light, 'boss' = left alone, anybody else steps back
+export function actorMaterial(m,who='') {
   if(!m || seen.has(m) || !(m.isMeshToonMaterial || m.isMeshStandardMaterial)) return;
   seen.add(m);
   const previous=m.onBeforeCompile, key=m.customProgramCacheKey(), edge=(m.userData.edge??1).toFixed(2);   // userData.edge = less of this light for a body whose flat plates would smear it (js/models.js `edge`)
-  m.customProgramCacheKey=()=>key+'-actor'+edge;
+  m.customProgramCacheKey=()=>key+'-actor'+edge+who;
   m.onBeforeCompile=(sh,r)=>{
     previous.call(m,sh,r);
-    Object.assign(sh.uniforms,{actorRim:light,actorPower:strength});
-    sh.fragmentShader='uniform vec3 actorRim; uniform float actorPower;\n'+sh.fragmentShader
+    Object.assign(sh.uniforms,{actorRim:light,actorPower:strength,actorCrowd:crowd,actorLift:heroLift,actorCool:coolDown});
+    sh.fragmentShader='uniform vec3 actorRim,actorCool; uniform float actorPower,actorLift; uniform vec4 actorCrowd;\n'+sh.fragmentShader
       .replace('#include <opaque_fragment>',`
         float edgeLight=pow(1.-clamp(abs(dot(normal,normalize(vViewPosition))),0.,1.),2.45);
         outgoingLight+=actorPower*(actorRim*edgeLight*${edge}*(.7+.3*normal.y)+.38*diffuseColor.rgb);
+        ${who==='boss'?'':who==='hero'?'outgoingLight+=actorLift*(diffuseColor.rgb*.9+vec3(.05,.06,.08)+vec3(.35,.45,.5)*edgeLight);'
+        :`if(actorCrowd.w>.01){float gone=actorCrowd.w*(1.-smoothstep(.6,${HERO_MARK.dim.reach.toFixed(2)},length((-vViewPosition-actorCrowd.xyz)*vec3(1.,1.,.6))));
+          outgoingLight*=mix(vec3(1.),actorCool*${(1-HERO_MARK.dim.by).toFixed(2)},gone);}`}
         #include <opaque_fragment>`);
   };
 }
