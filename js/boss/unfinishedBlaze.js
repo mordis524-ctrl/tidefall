@@ -47,7 +47,7 @@ export function unfinishedBlaze({ scene, groundY }) {
           float foot=smoothstep(.0,kind>2.5?.20:.17,y-.24*q.x*q.x);
           if(lay<.5){ c=A; a=smoothstep(.0,.16,h)*.60; } else if(lay<1.5){ c=B; a=smoothstep(.09,.14,h); } else if(lay<2.5){ c=mix(C,D,smoothstep(.56,.94,h)); a=smoothstep(.36,.43,h); } else { c=mix(D,E,smoothstep(.88,1.,h)); a=smoothstep(.80,.88,h); }
           a*=foot*free*(1.-smoothstep(.86,1.,k)); }
-        else if(kind<1.5){ float r=length(vec2(q.x,q.y*2.-1.)); a=smoothstep(1.,.35,r)*(1.-k*k); c=mix(D,E,smoothstep(.6,.1,r)); }
+        else if(kind<1.5){ float r=length(vec2(q.x,q.y*2.-1.)); a=smoothstep(1.,.35,r)*(1.-k*k); c=mix(C,D,smoothstep(.6,.1,r)); }
         else { float y=q.y*2.-1., r=length(vec2(q.x,y)); float nn=n(vec2(q.x*2.2+s*20.,y*2.2-t*.8)); a=smoothstep(1.,.3,r+.55*(nn-.4))*.62*(1.-k)*smoothstep(0.,.15,k); c=mix(vec3(.020,.013,.034),vec3(.085,.06,.11),smoothstep(.3,.8,nn+.3*y)); }
         if(a<.01) discard; gl_FragColor=vec4(c,a);
         #include <colorspace_fragment>
@@ -74,10 +74,11 @@ export function unfinishedBlaze({ scene, groundY }) {
   function lay(points, o) { floors.push({ points, t: 0, rate: 30, size: .5, seconds: 3, after: 0, ...o }); return floors.at(-1); }
   const bone = (e, n) => e.mdl?.body.getObjectByName(n);
   function burnHim(dt, e, skin) {
-    const v = skin.now, live = skin.live, sword = bone(e, 'prop_sword'), k = skin.blaze * skin.liveB, seen = e.g.visible;
+    const v = skin.now, live = skin.live, sword = bone(e, 'prop_sword'), k = Math.min(1.05, skin.blaze) * skin.liveB, seen = e.g.visible;
     if (sword && sword.visible && seen && k > .02) {   // both edges of the blade burn. The flames hold on to it: in a swing they stream out behind it
       p0.set(0, .20, 0); p1.set(0, .73, 0); sword.localToWorld(p0); sword.localToWorld(p1); if (!was.on) { was.tip.copy(p1); was.on = true; rush.set(0, 0, 0); } a.subVectors(p1, was.tip).divideScalar(Math.max(dt, .004)); rush.lerp(a, Math.min(1, dt * 22)); const fast = Math.min(40, rush.length());
-      for (let i = owes('blade', 34 + 58 * k, dt); i > 0; i--) { const u = Math.random() ** .85, side = (Math.random() < .5 ? -1 : 1) * (.022 + .02 * (1 - u)), y = .20 + .54 * u; born(0, 0, 0, (.20 + .17 * k) * (1.15 - .35 * u), 0, 1, 0, .30 + .16 * k, 0, 2.3, (p, d) => { p.set(side, y, 0); sword.localToWorld(p); d.set(-rush.x * .11 * u, 1 - rush.y * .06 * u, -rush.z * .11 * u); return 1 + Math.min(1.1, fast * .045 * u); }); }
+      const quick = fast > 9 ? .5 : 1;   // in the blow itself the steel must be seen: less and smaller fire, all of it behind the edge
+      for (let i = owes('blade', (34 + 58 * k) * quick, dt); i > 0; i--) { const u = Math.random() ** .85, side = (Math.random() < .5 ? -1 : 1) * (.022 + .02 * (1 - u)), y = .20 + .54 * u; born(0, 0, 0, (.20 + .17 * k) * (1.15 - .35 * u) * (quick < 1 ? .6 : 1), 0, 1, 0, (.30 + .16 * k) * (quick < 1 ? .6 : 1), 0, 2.3, (p, d) => { p.set(side, y, 0); sword.localToWorld(p); d.set(-rush.x * .11 * u, 1 - rush.y * .06 * u, -rush.z * .11 * u); return 1 + Math.min(1.1, fast * .045 * u); }); }
       for (let i = owes('spark', (6 + fast * 1.6) * k, dt); i > 0; i--) { a.lerpVectors(p0, p1, Math.random()); born(a.x, a.y, a.z, .035 + Math.random() * .03, rush.x * .12 + R(1.2), 1.6 + Math.random() * 2, rush.z * .12 + R(1.2), .7, 1); }
       was.tip.copy(p1); made.blade.visible = true; const y = groundY(p1.x, p1.z), mx = (p0.x + p1.x * 2) / 3, mz = (p0.z + p1.z * 2) / 3; made.blade.position.set(mx, y + .10, mz); const far = 2.2 + 1.2 * k; made.blade.scale.set(far, 1, far); made.blade.material.uniforms.k.value = (.26 + .30 * k) * Math.max(.15, 1 - (Math.min(p0.y, p1.y) - y) / 7) * (.92 + .08 * Math.sin(t * 17));
     } else { was.on = false; made.blade.visible = false; }

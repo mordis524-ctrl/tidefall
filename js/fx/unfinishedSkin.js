@@ -26,7 +26,7 @@ export function dressUnfin(o, def, sword) {
       // the edges of the plates glow, wider and hotter with every phase
       float e=ug.g*live; vec3 edge=ufFire(clamp(.28+.55*hotness*(.45+.7*fl)*ug.g,0.,1.)); outgoingLight=mix(outgoingLight,edge,smoothstep(.62-.52*hotness,.95-.35*hotness,e)*clamp(.25+hotness,0.,1.));
       // the fire itself
-      float g=clamp(src*(.72+.42*fl),0.,1.25); float boil=n(vMapUv*38.+vec2(0.,ufTime*.7)); vec3 fire=ufFire(clamp(.10+.62*g+.62*(fl-.5)+.5*(boil-.5),0.,1.))*(.74+.22*g); vec3 dead=vec3(.055,.040,.085)+vec3(.10,.10,.18)*fl; outgoingLight=mix(outgoingLight,mix(fire,dead,cold),smoothstep(.12,.55,ug.r));
+      float g=clamp(src*(.72+.42*fl),0.,1.25); float boil=n(vMapUv*38.+vec2(0.,ufTime*.7)); vec3 fire=ufFire(clamp(.06+.46*g+.70*(fl-.5)+.62*(boil-.5),0.,1.))*(.74+.22*g); vec3 dead=vec3(.055,.040,.085)+vec3(.10,.10,.18)*fl; outgoingLight=mix(outgoingLight,mix(fire,dead,cold),smoothstep(.12,.55,ug.r));
       // everything near the furnace takes a warm light along its rim; cold iron loses all of it
       // seen from above he must stand out from his dark floor: cool light on everything that looks up, and a cold bright rim
       { vec3 upV=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz); float top=smoothstep(.15,.95,dot(normalize(normal),upV)), skyrim=pow(1.-clamp(abs(normal.z),0.,1.),4.5); outgoingLight=outgoingLight*(.88+.30*top)+vec3(.006,.014,.038)*top+vec3(.07,.12,.27)*skyrim; }
