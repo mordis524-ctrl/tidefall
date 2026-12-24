@@ -54,6 +54,7 @@ export const NEW = {
   softPetals: true,     // on by the owner's word (Dec 24, after old and new side by side). Bellwake's trees and bushes: whole flowers turned to the eye, calm colors, lit top and dark belly (js/bellwake/bloom.js, numbers in js/data/petalLooks.js)
   fineInk: true,        // the ink line on weapons is never thicker than the hero's own, however close the camera is (js/weapons.js)
   roundPaving: true,    // Bellwake: the round places where the roads meet are paved with worn stones (js/bellwake/brush.js, colors in js/data/valeGround.js)
+  closeGround: true,    // on by the owner's word (Dec 24, 8:12 am). Bellwake: the ground is sharp near the camera: fine grain, real tufts, little flowers and stones (js/bellwake/closeGround.js, numbers in js/data/closeGround.js)
   // fighting
   twoHands: false,      // greatswords and warhammers are held and swung with both hands (numbers in js/data/twoHands.js)
   hitFeel: true,        // enemies flash and lean when hit, heavy hits shake the camera (numbers in js/data/hitFeel.js)

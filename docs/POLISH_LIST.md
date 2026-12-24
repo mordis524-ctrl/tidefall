@@ -77,7 +77,7 @@ Scores are from a scorer who had not seen the builder's score, from still pictur
 - **Start island, batch 1 (Dec 24, behind its link, whole 8 in the second blind round, small changes after it not scored):** stone steps 6.5, look a little flat from high up; water 7 and tree shade 7, both changed again since; empty plots 7.5, look bare (idea: half-built frames); flowers spread too evenly; Wendell's boat does nothing yet with two players. Notes: docs/handover/island.md
 
 ## The looks pass (two blind judges, Dec 24, branch looks-pass: 7.0 and 6.6)
-- **Ground up close** (talks, Lookout Hill, roads): soft and stretched beside crisp people. The first thing to do: a finer texture near the camera, or fine blades and pebbles as real pieces.
+- **Ground up close:** live (`closeGround`), by the owner's word, blind 7.4 against 4.5 for the old one. What is left: docs/handover/ground.md.
 - **Lookout Hill, 5.5 to 6:** the view is washed out, far trees break into speckles, a thin dark line across the valley, plain rock and roots on the left.
 - **Shadows in talks** are cross-hatched stripes (the shadow filter in js/graphics/post.js uses few samples for its width).
 - **Talk framing:** half the picture is empty grass, people can be cut off at the edge.

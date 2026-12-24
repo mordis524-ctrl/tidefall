@@ -27,7 +27,7 @@ The live game asks for the password first.
 | The start island | https://mordis524-ctrl.github.io/tidefall/?play&zone=startIsland&island=all | The first place a player ever sees. Click Wendell's boat to sail to Bellwake Vale and back | 8 |
 
 ## Live already, worth a look
-The new trees, stone paving and smooth edges in Bellwake Vale (Dec 24: does it still run smoothly on High?), buffs and status effects (icons over the health bar, looks on heroes and enemies; `?play&zone=drownedKeep&lvl=20&status=burn,poison,chill,shield,cry` shows many at once), the Ice Caverns and Ember Depths titles, Bellwake's new ground, the night title screen, health bar and Bag, the new Mage, Rogue and Ranger, the ultimates.
+The sharp ground in Bellwake Vale and on the demo's Lookout Hill (Dec 24: does it run smoothly on High? Does anything flicker while you walk? The old one: `?play&zone=bellwake&old=closeGround`). The new trees, stone paving and smooth edges in Bellwake Vale (Dec 24: does it still run smoothly on High?), buffs and status effects (icons over the health bar, looks on heroes and enemies; `?play&zone=drownedKeep&lvl=20&status=burn,poison,chill,shield,cry` shows many at once), the Ice Caverns and Ember Depths titles, Bellwake's new ground, the night title screen, health bar and Bag, the new Mage, Rogue and Ranger, the ultimates.
 
 ## Crowds and speed (Dec 24, all off in the normal game)
 | What | Link |
