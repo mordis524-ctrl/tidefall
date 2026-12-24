@@ -8,10 +8,11 @@ import {orchard,petals} from '../../bellwake/bloom.js';
 import {roll,drift} from '../../kit/groundStrokes.js';
 import {glowTex} from '../../core.js';
 import {deepPaint} from './deepPaint.js';
+import {rockMap} from './rockPaint.js';
 import {DEEP,LAKE,JETTY,COOK_SPOT,CAVE_OUT} from '../../data/demo/cave.js';
 
 const WL=DEEP-.16,TREE=[77.5,DEEP+15.4,178.5],SIZE=2.12;
-const VIEW={eye:[78.6,DEEP+7,214.8],to:[78,DEEP+.9,178],fog:.0045,sway:.6};
+const VIEW={eye:[78.2,DEEP+8.7,219.6],to:[77.8,DEEP-.1,178],fog:.0045,sway:.6};
 const PALE=['#8fb7ff','#54579f','#ffffff','#7c3fb0','#e564bd','#ff9ed2','#ffe0ee','#fff3c4'];
 export function createLake(kit,root,{add,halo}){
   const R=stream(1207),all=new T.Group(),low=new T.Group();root.add(all);all.add(low);
@@ -39,16 +40,15 @@ export function createLake(kit,root,{add,halo}){
   {const m=add(wood);all.add(m);const b=m.clone();low.add(b);}
   // ---- the wall far behind, and the ceiling: dark, with veins of faint light ----
   {
-    const n=56,k=12,xyz=[],rgb=[],lit=[],idx=[],c=new T.Color(),d=new T.Color();
+    const n=96,k=24,xyz=[],rgb=[],lit=[],idx=[],c=new T.Color(),d=new T.Color(),RAMP=['#3d4f8c','#5f6cab','#8a86c4','#b8a4d6'].map(x=>new T.Color(x));
     for(let j=0;j<=k;j++)for(let i=0;i<=n;i++){
-      const a=(i/n*1.24-.12)*Math.PI,v=j/k,bend=1+.1*drift(i*.5,j*.6,1.4,3)-.22*v*v,x=LAKE.at[0]-Math.cos(a)*(LAKE.rx+2.5)*bend,z=LAKE.at[1]-Math.sin(a)*(LAKE.rz+3)*bend+1,y=DEEP-.8+v*27+(drift(i,j,1.3,5)-.5)*1.5;
-      xyz.push(x,y,z);c.set(['#6d6bad','#5a78b0','#7f76b9','#4f72a8'][(i*7+j*3)%4]);rgb.push(c.r,c.g,c.b);
-      d.set('#2f9fc0').multiplyScalar(.6*Math.exp(-v*4)).add(c.set('#c06ad0').multiplyScalar(.36*Math.exp(-((v-.42)**2)*9)*Math.max(.25,Math.sin(a))));d.r+=.03;d.g+=.035;d.b+=.08;lit.push(d.r,d.g,d.b);
-      if(i<n&&j<k){const q=j*(n+1)+i;idx.push(q,q+1,q+n+1,q+1,q+n+2,q+n+1);}
+      const a=(i/n*1.24-.12)*Math.PI,v=j/k,lump=(drift(i*.28,j*.42,1.5,3)-.5)*.17+(drift(i*.7,j*.9,1.3,5)-.5)*.07,bend=1+lump-.2*v*v,x=LAKE.at[0]-Math.cos(a)*(LAKE.rx+2.5)*bend,z=LAKE.at[1]-Math.sin(a)*(LAKE.rz+3)*bend+1,y=DEEP-.8+v*27;
+      xyz.push(x,y,z);const q=Math.max(0,Math.min(2.999,1.35-lump*9+(drift(i*.5,j*.5,2.2,8)-.5)*1.6)),m=Math.floor(q);c.copy(RAMP[m]).lerp(RAMP[m+1]||RAMP[3],q-m);rgb.push(c.r,c.g,c.b);   // what steps forward is lit
+      d.set('#3fc0d8').multiplyScalar(1.15*Math.exp(-v*4.2)).add(c.set('#d884e0').multiplyScalar(.95*Math.exp(-((v-.4)**2)*9)*Math.max(.3,Math.sin(a))));d.r+=.10;d.g+=.11;d.b+=.24;lit.push(d.r,d.g,d.b);
+      if(i<n&&j<k){const o=j*(n+1)+i;idx.push(o,o+1,o+n+1,o+1,o+n+2,o+n+1);}
     }
-    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(xyz,3));g.setAttribute('color',new T.Float32BufferAttribute(rgb,3));g.setIndex(idx);
-    const f=g.toNonIndexed(),L=new T.Float32BufferAttribute(idx.flatMap(q=>[lit[q*3],lit[q*3+1],lit[q*3+2]]).map((v,i)=>v*(.62+.76*roll(Math.floor(i/9),5))),3);f.computeVertexNormals();
-    const m=add(f);f.setAttribute('lit',L);m.material=deepPaint({side:T.DoubleSide});all.add(m);const b=m.clone();low.add(b);
+    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(xyz,3));g.setAttribute('color',new T.Float32BufferAttribute(rgb,3));g.setIndex(idx);g.computeVertexNormals();
+    const m=add(g);g.setAttribute('lit',new T.Float32BufferAttribute(lit,3));m.material=deepPaint({map:rockMap(),side:T.DoubleSide},true);all.add(m);const b=m.clone();low.add(b);
   }
   // ---- the water ----
   const disc=new T.CircleGeometry(1,72).rotateX(-Math.PI/2);
@@ -85,7 +85,7 @@ export function createLake(kit,root,{add,halo}){
     void b;
   },88));
   // ---- the Cook's kitchen: a fire, a dented pot, and everything that went wrong so far ----
-  const [cx,cz]=COOK_SPOT.at,fx=cx+1.9,fz=cz-1.1;
+  const SX=93,SZ=202.5,[cx,cz]=COOK_SPOT.at,fx=cx+1.9,fz=cz-1.1;
   add(carve((o,line,lamp,r)=>{
     const h=DEEP;
     for(let i=0;i<9;i++){const a=i*.698;o('puff',i%2?'#9aa0d6':'#7f7cc0',fx+Math.cos(a)*.78,h+.12,fz+Math.sin(a)*.72,.24,.2,.22,0,i);}for(let i=0;i<4;i++){const a=i*.785;line('#6b3a35',[fx+Math.cos(a)*.6,h+.1,fz+Math.sin(a)*.6],[fx-Math.cos(a)*.5,h+.28,fz-Math.sin(a)*.5],.09);}
@@ -100,9 +100,11 @@ export function createLake(kit,root,{add,halo}){
     // his box, his hat on it, a list with everything crossed out
     o('box','#a9704f',cx-1.7,h+.34,cz-.7,1.1,.68,.8,0,.3);for(const k of [-.3,.3])o('box','#e8a13c',cx-1.7+k,h+.34,cz-.7-k*.3,.09,.72,.84,0,.3);
     o('rod','#fff6ea',cx-1.75,h+.8,cz-.72,.24,.26,.24);for(let i=0;i<5;i++)o('puff','#fff6ea',cx-1.75+Math.cos(i*1.257)*.15,h+1.02,cz-.72+Math.sin(i*1.257)*.15,.19,.16,.19);
-    line('#8a5a4a',[cx-.3,h,cz-1.5],[cx-.3,h+1.75,cz-1.62],.05);o('box','#f7e6c4',cx-.3,h+1.3,cz-1.5,.95,1,.04,-.12);for(let i=0;i<5;i++){o('box','#8a6a5a',cx-.3,h+1.62-i*.16,cz-1.46+i*.018,.7-.1*(i%3),.04,.02,-.12);o('box','#e4553f',cx-.3,h+1.62-i*.16,cz-1.45+i*.018,.78,.025,.02,-.12,0,.12*(i%2?1:-1));}
+    for(const u of [-1.25,1.25])line('#8a5a4a',[SX+u,h-.1,SZ+.1],[SX+u,h+2.1,SZ-.1],.09);o('box','#a9704f',SX,h+1.6,SZ-.06,3.5,1.5,.12,-.62);
     line('#8a5a4a',[cx+.9,h+.1,cz+.2],[cx+2.2,h+.1,cz+.5],.05);o('box','#7aa0d8',cx-.1,h+.06,cz+.25,1.5,.1,.8,0,.2);
   },31));
+  {const cv=document.createElement('canvas');cv.width=512;cv.height=220;const g=cv.getContext('2d'),f=g.createLinearGradient(0,0,0,220);f.addColorStop(0,'#ffeec6');f.addColorStop(1,'#efc88e');g.fillStyle=f;g.fillRect(0,0,512,220);g.textAlign='center';g.textBaseline='middle';g.fillStyle='#4a2145';g.font='800 98px "Baloo 2",Fredoka,"Trebuchet MS",sans-serif';g.fillText('NO COOK',256,74,480);g.fillStyle='#c23b52';g.fillText('HERE',256,164,480);
+    const t=new T.CanvasTexture(cv);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;const m=new T.Mesh(new T.PlaneGeometry(3.3,1.32),new T.MeshBasicMaterial({map:t,color:'#f2e6e2'}));m.position.set(SX,DEEP+1.66,SZ+.02);m.rotation.x=-.62;all.add(m);}
   const flames=Array.from({length:5},(_,i)=>halo(fx+(i-2)*.13,DEEP+.45,fz+.1,1.1,i%2?'#ffb03a':'#ff6a2a',.9)),warm=halo(fx,DEEP+.8,fz+.3,7.5,'#ff8a3a',.42),smoke=halo(fx,DEEP+2.4,fz,1.6,'#9fd07a',.2);
   // ---- the quick way out: daylight coming down with a little water ----
   const [ox,oz]=CAVE_OUT,ray=(()=>{const cv=document.createElement('canvas');cv.width=64;cv.height=256;const g=cv.getContext('2d'),f=g.createLinearGradient(0,0,64,0);f.addColorStop(0,'#000');f.addColorStop(.5,'#fff');f.addColorStop(1,'#000');g.fillStyle=f;g.fillRect(0,0,64,256);const q=g.createLinearGradient(0,0,0,256);q.addColorStop(0,'#0000');q.addColorStop(.75,'#0000');q.addColorStop(1,'#000');g.fillStyle=q;g.fillRect(0,0,64,256);

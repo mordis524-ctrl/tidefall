@@ -23,7 +23,9 @@ const shapes={
   disc:new T.CircleGeometry(1,28).rotateX(-Math.PI/2),gem:new T.OctahedronGeometry(1),rock:new T.DodecahedronGeometry(1)
 };
 const Y=new T.Vector3(0,1,0);
-export function shape(draw,seed=7){
+const plain={ball:new T.SphereGeometry(1,10,7),bead:new T.SphereGeometry(1,6,4),rod:new T.CylinderGeometry(1,1,1,9),ring:new T.TorusGeometry(1,.12,5,16)};   // for big rooms full of small things
+export function shape(draw,seed=7,low=false){
+  const few=(n,least)=>low?Math.max(least,Math.round(n*.55)):n;
   const xyz=[],nor=[],rgb=[],idx=[],m=new T.Matrix4(),n3=new T.Matrix3(),v=new T.Vector3(),q=new T.Quaternion(),e=new T.Euler(),c1=new T.Color(),c2=new T.Color(),c=new T.Color();
   const tint=(col,out)=>col[0]==='+'?out.set(col.slice(1)).multiplyScalar(2.6):out.set(col);
   function geo(g,col,mat){
@@ -35,26 +37,32 @@ export function shape(draw,seed=7){
     if(g.index)for(const i of g.index.array)idx.push(base+i);else for(let i=0;i<a.count;i++)idx.push(base+i);
   }
   // put('ball', color, x,y,z, w,h,d, turn around x, y, z)
-  const put=(kind,col,x,y,z,w=1,h=w,d=w,rx=0,ry=0,rz=0)=>geo(shapes[kind],col,m.compose(v.set(x,y,z).clone(),q.setFromEuler(e.set(rx,ry,rz,'YXZ')),new T.Vector3(w,h,d)));
+  const put=(kind,col,x,y,z,w=1,h=w,d=w,rx=0,ry=0,rz=0)=>geo(low&&plain[kind]||shapes[kind],col,m.compose(v.set(x,y,z).clone(),q.setFromEuler(e.set(rx,ry,rz,'YXZ')),new T.Vector3(w,h,d)));
   // a limb from a to b, thinner toward its end
   const limb=(col,a,b,r0,r1=r0)=>{
     const p=new T.Vector3(...a),d=new T.Vector3(...b).sub(p),len=d.length();
-    geo(new T.CylinderGeometry(r1,r0,1,12),col,m.compose(p.addScaledVector(d,.5),q.setFromUnitVectors(Y,d.normalize()),new T.Vector3(1,len,1)));
+    geo(new T.CylinderGeometry(r1,r0,1,few(12,6)),col,m.compose(p.addScaledVector(d,.5),q.setFromUnitVectors(Y,d.normalize()),new T.Vector3(1,len,1)));
   };
   // a turned shape: points [radius, height] from the bottom up
-  const lathe=(col,pts,x=0,y=0,z=0,s=1,n=24,rx=0,ry=0,rz=0)=>{const g=new T.LatheGeometry(pts.map(([a,b])=>new T.Vector2(a,b)),n);geo(g,col,m.compose(new T.Vector3(x,y,z),q.setFromEuler(e.set(rx,ry,rz,'YXZ')),new T.Vector3(s,s,s)));};
+  const lathe=(col,pts,x=0,y=0,z=0,s=1,n=24,rx=0,ry=0,rz=0)=>{const g=new T.LatheGeometry(pts.map(([a,b])=>new T.Vector2(a,b)),few(n,7));geo(g,col,m.compose(new T.Vector3(x,y,z),q.setFromEuler(e.set(rx,ry,rz,'YXZ')),new T.Vector3(s,s,s)));};
   // the same, but round: the corners between the points are smoothed away
-  const round=(col,pts,...o)=>{const c=new T.CatmullRomCurve3(pts.map(([a,b])=>new T.Vector3(a,b,0)),false,'centripetal');lathe(col,c.getPoints(pts.length*5).map(p=>[Math.max(0,p.x),p.y]),...o);};
+  const round=(col,pts,...o)=>{const c=new T.CatmullRomCurve3(pts.map(([a,b])=>new T.Vector3(a,b,0)),false,'centripetal');lathe(col,c.getPoints(pts.length*few(5,3)).map(p=>[Math.max(0,p.x),p.y]),...o);};
   // a bent tube through points
-  const tube=(col,pts,r,n=24,k=10)=>geo(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(...p))),n,r,k),col,m.identity());
-  draw({put,limb,lathe,round,tube,geo,r:stream(seed)});
+  const tube=(col,pts,r,n=24,k=10)=>geo(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(...p))),few(n,4),r,few(k,5)),col,m.identity());
+  // a tentacle or a horn: a bent tube that gets thinner, closed at both ends
+  const taper=(col,pts,r0,r1,n=26,k=12)=>{n=few(n,4);k=few(k,5);
+    const c=new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(...p))),g=new T.TubeGeometry(c,n,1,k),a=g.attributes.position,p=new T.Vector3();
+    for(let i=0;i<=n;i++){c.getPointAt(i/n,p);const q=r0+(r1-r0)*i/n;for(let j=0;j<=k;j++){const u=i*(k+1)+j;a.setXYZ(u,p.x+(a.getX(u)-p.x)*q,p.y+(a.getY(u)-p.y)*q,p.z+(a.getZ(u)-p.z)*q);}}
+    geo(g,col,m.identity());const A=pts[0],B=pts.at(-1),t=Array.isArray(col)?col:[col,col];put('ball',t[0],...A,r0);put('ball',t[1],...B,r1);
+  };
+  draw({put,limb,lathe,round,tube,taper,geo,r:stream(seed)});
   const g=new T.BufferGeometry();
   g.setAttribute('position',new T.Float32BufferAttribute(xyz,3));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));g.setAttribute('color',new T.Float32BufferAttribute(rgb,3));g.setIndex(idx);
   g.computeBoundingSphere();return g;
 }
 // line = thickness of the ink line around it (0 = none), glow = unlit paint
-export function mold(draw,{line=0,glow=false,seed=7,cast=false}={}){
-  const m=new T.Mesh(shape(draw,seed),glow?light:paint);if(line)outline(m,line);m.castShadow=cast;return m;
+export function mold(draw,{line=0,glow=false,seed=7,cast=false,low=false}={}){
+  const m=new T.Mesh(shape(draw,seed,low),glow?light:paint);if(line)outline(m,line);m.castShadow=cast;return m;
 }
 export function crowd(geo,n,glow=false){const m=new T.InstancedMesh(geo,glow?light:paint,n);m.frustumCulled=false;return m;}
 export function shadeUnder(w,d=w,x=0,z=0,y=.022){const m=new T.Mesh(flat,soft);m.scale.set(w,1,d);m.position.set(x,y,z);m.renderOrder=1;return m;}

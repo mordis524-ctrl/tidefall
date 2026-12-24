@@ -4,7 +4,7 @@ const seg=(x,z,a,b)=>{const dx=b[0]-a[0],dz=b[1]-a[1],t=Math.min(1,Math.max(0,((
 const inPoly=(x,z,P)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const [a,b]=P[i],[u,v]=P[j];if((b>z)!==(v>z)&&x<(u-a)*(z-b)/(v-b)+a)c=!c;}return c;};
 
 // ---- the waterfall ----
-export const FALL={lip:[-115.6,12.7],top:9.6,wide:6.6,mouth:[-115.6,12.7],out:[-108.8,14.8],   // out = where you land when you come back
+export const FALL={lip:[-115.6,12.7],top:6.2,wide:6.6,mouth:[-115.6,12.7],out:[-108.8,14.8],   // out = where you land when you come back
   ledge:[[-105.5,15.2],[-109.4,14.6],[-112.5,14.15],[-116.6,14]],half:1.35};
 export const CLIFF=[[-107.6,13],[-107.4,7],[-111,.5],[-119,-3],[-130,-2],[-138,6],[-140,19],[-135,28.5],[-127,29],[-122.2,25.5],[-120.8,20],[-120.4,15.4],[-119.6,12.8],[-113,12.4]];
 export const POOL={at:[-115.4,16.4],rx:5.1,rz:3.5};
@@ -33,7 +33,7 @@ export const CAVE_START=[45,275.6],CAVE_BACK=[45,279.2],CAVE_OUT=[105,197.8];   
 export const GAP={at:[52,235.4],down:[41.5,229]};      // stand here and look down there
 export const FIGHT={at:[70,247.5],wake:9.5,reach:8.2,foes:['skeleton','crab','skeleton','archer'],tier:2};
 export const FALL_SITE={id:'fall',name:'Behind the Falling Water',at:FALL.mouth,line:'Every waterfall should have a cave behind it. This one does.',gift:{gold:[30,45],potions:1}};
-export const LAKE_SITE={id:'lake',name:'The Tree in the Lake',at:FALL.mouth,line:'Up there it hangs. Down there it stands. The lake has the better version.',gift:{gold:[70,100],stones:2}};
+export const LAKE_SITE={id:'lake',name:'Lantern Lake',at:FALL.mouth,line:'Up there the tree hangs. Down there it stands. The lake has the better version.',gift:{gold:[70,100],stones:2}};
 
 const near=(b,x,z)=>x>b[0]&&x<b[2]&&z>b[1]&&z<b[3];
 export const inCave=(x,z)=>near(CAVE_BOX,x,z);

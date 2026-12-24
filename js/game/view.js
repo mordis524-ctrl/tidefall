@@ -31,6 +31,7 @@ export function updateCamera(dt){
   else{
   const portrait=innerHeight>innerWidth;camOff.set(0,(portrait?18:12.5)*zoom,(portrait?12.5:9.5)*zoom);
   if(G.vale)camOff.multiplyScalar(G.vale.frameScale(zoom)); // OPENWORLD: keep Orison and the safe bell in view
+  if(G.demo?.closer)camOff.multiplyScalar(G.demo.closer(dt,camOff.length()/(15.7*zoom)));   // DEMO: closer while nobody is around to fight
   camPos.set(player.position.x,0,player.position.z).add(camOff);
   if(G.vale)camPos.z-=G.vale.lookout(); // OPENWORLD: see the crown from the approach road
   G.vale?.sway?.(camPos,camOff); // LAND: inside a room the camera leans toward its middle

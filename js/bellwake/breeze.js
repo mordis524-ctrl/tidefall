@@ -16,7 +16,7 @@ export function breeze({scene,player}){
   petals.frustumCulled=false;scene.add(petals);
   const m=new T.Object3D();m.scale.set(1.6,.29,.76);
   const wrap=(a,w)=>a-Math.floor(a/w)*w-w/2;
-  return function move(t,still=false){petals.visible=!still;   // DEMO: no petals blow underground
+  return function move(t,still=false){petals.visible=motes.visible=!still;   // DEMO: no petals blow underground
     const {x,z}=player.position,key=region(x,z);
     petals.material.color.set(regions[key][5]);
     motes.material.color.set(key==='hollow'?p.aqua:p.sun).multiplyScalar(2.1);

@@ -10,8 +10,8 @@ Start it: add `?demo` to the game's link (localhost: `index.html?demo`). Its her
 | 4 Fights that build up: camps that call for help, the Bosun's party (up to 33 at once), camps follow the hero's level | done, tuned with bots of all five classes | |
 | 5 Three short stories (docs/design/demo-stories.md) | done | |
 | 6 The closing page, the table in the Captain's yard, supper in Applebell | done | |
-| 7 With a friend (the Keep for two) | running on `demo-coop` | |
-| 8 Little things | open | |
+| 7 With a friend: the Keep for two from the lobby to the closing page (`tools/coop/demo.mjs`). The Vale is solo | done; bots of all classes won it, up to 120 ms lag. Not tried over a real internet line | lobby 8.5, fight 8.5 |
+| 8 Little things: 8 things from the supper table in the camps, they stand on it at the end (js/demo/spoils.js); a portal home at the landing; doors that lead out of the demo say so; a room hits 10% softer each time you fell in it; potions back up to 3 | done | |
 
 ## How it is built
 - `js/demo/index.js` = everything (G.demo, made in js/game/start.js). People, quests, talks: `js/data/demo/` (people.js, thread.js, stories/). Fights: fights.js. Quests use js/quests/, there is no second system.
@@ -31,8 +31,10 @@ Start it: add `?demo` to the game's link (localhost: `index.html?demo`). Its her
 2. **The Mage can be picked in the demo.** He is still hidden in the normal game.
 3. **A place card opens the Keep.** One is enough, three make it easier. So nobody walks into the Keep at level 1 by accident.
 4. **When you fall in the Keep you stand up in the room you fell in** (your rule for all dungeons), not at the start.
-5. **The Warrior takes 18% less damage in the demo.** The bots said he is the weakest of the five in the first hour.
+5. **The Warrior takes 26% less damage in the demo.** The bots said he is the weakest of the five in the first hour.
 6. The sky ray, the bell squall and the kites are off in the demo: they are the small events that meant nothing.
+7. **The Keep forgives.** Every time you fall in the same room it hits you 10% softer, three times at most. The game never says so.
+8. **For two players of different levels** both fight with the higher one’s strength. Otherwise a new friend dies in the first room.
 
 ## Lines the lead must add
 None: the switch `demo` (off) is already in js/data/newLooks.js on this branch. After the merge AGENTS.md could get one line: "**The demo (`?demo`, switch `demo`):** docs/handover/side-H.md."

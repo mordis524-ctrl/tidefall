@@ -308,7 +308,7 @@ export function createVale(env){
   globalThis.tfVale={player,gate,chunks:land.count,state:trip.state,giants:roam.brains};
   return {
     people:[...folk,...letters].map(n=>({x:n.at[0],z:n.at[1]})), // WASD: a click walks up to them
-    gate,waiting:residentsWaiting,warm:warmResidents, // SPEED: js/game/warmFight.js
+    gate,waiting:residentsWaiting,warm:()=>[...(warmResidents()||[]),...(demo?.warm?.()||[])]/* DEMO */, // SPEED: js/game/warmFight.js
     vista(cam){vista.frame(cam);demo?.frame(cam);},restore(cam){demo?.restore(cam);vista.restore(cam);},
     clickAt:(p,e)=>!!demo?.clickAt(p,e),demo,   // DEMO
     pollDoors:doors.poll,
@@ -322,6 +322,7 @@ export function createVale(env){
       return approach()*2.25+(3.1+5.2*T.MathUtils.smoothstep(d,12,24))*(1-T.MathUtils.smoothstep(d,32,51))
         *(1-T.MathUtils.smoothstep(Math.abs(x),7,22))*T.MathUtils.smoothstep(z-den[1],1,10);
     },
+    sway(at){demo?.sway(at);},   // DEMO: leans toward the waterfall
     frameScale(zoom){
       {const near=demo?.zoom(zoom);if(near>zoom)return near/zoom;}   // DEMO
       if(env.boss()?.type==='vesperlock')return Math.max(zoom,GATE.view)/zoom;

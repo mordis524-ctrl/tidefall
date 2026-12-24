@@ -1,4 +1,5 @@
 import {DOORS,lit} from '../data/bellwakeDoors.js';
+import {NEW} from '../data/newLooks.js';
 import {doorLook} from './doorLooks.js';
 
 // Discover at the foot of the lighthouse. Only the opening itself starts a run.
@@ -18,6 +19,7 @@ export function doorways({hero,player,st,enter,save,toast,sfx,scene,circles}){
       const {d,look}=gate,dx=player.position.x-d.at[0],dz=player.position.z-d.at[1];
       if(dx*dx+dz*dz>49){gate.blocked=false;continue;}
       const inside=Math.abs(dx)<1.82&&Math.abs(dz)<1.24;
+      if(NEW.demo&&d.id!=='drownedKeep'){if(dx*dx+dz*dz<16&&!gate.blocked){gate.blocked=true;toast(globalThis.tfDemo?.().why(d.id)||'');}continue;}   // DEMO: these doors lead out of it, and say so
       if(gate.blocked){
         if(!inside&&lit(h,d.id))gate.blocked=false;
         continue;

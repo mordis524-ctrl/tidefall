@@ -12,13 +12,18 @@ import { createStoneFx } from '../fx/stoneFx.js';
 import { createMarkLooks } from '../items/markLooks.js';
 import { createWeaponLooks } from '../stones/weaponLooks.js';
 import { COOP } from '../data/coop.js';
+import { ABILITIES } from '../data/abilityUpgrades.js';
+import { claimOverflow } from '../treasure.js';
+import { TOWN_ID } from '../travel.js';
+import { createPetFollow } from '../pets/petFollow.js';
+import { activePet } from '../pets/petProgress.js';
 import { RAR } from '../data/items.js';
 import { modelFor } from '../data/gear.js';
 import { moveDir } from '../controls/moveKeys.js';
 import { resetStreak } from '../comboRules.js';
 import { lookOf } from '../looks/heroLooks.js';
 import { menuOpen } from '../menus.js';
-import { newHero } from '../save.js';
+import { loadHero, newHero } from '../save.js';
 import { $, camera, glowTex, scene } from '../core.js';
 import { sfx } from '../audio.js';
 import { ZONE, collide, groundY, walkable } from '../world.js';
@@ -26,13 +31,14 @@ import { TREASURE } from '../data/treasure.js';
 import * as THREE from 'three';
 import { holds as titleHolds } from '../zoneTitle/zoneTitle.js';
 import { BRAINS, G, STATUS_HEARS, bossScene, GUEST_HEARS, HOST_HEARS, PARAMS, ackHits, addFx, announceAll, applyHero, banner, bossChest, burst, clearRun, dragFoes, dungeon, engine, foePicture, freshHits, friendGathers, friendRallies, friendSound, friendWarWeapon, 
-  forgetFoes, gLoot, heavyLanding, heroModel, heroSnapshot, inv, moveFoes, moveTo, player, st, stones, tellAgain, toast, toggleInv, ultimateOf, updPots, visuals } from './index.js';
+  forgetFoes, gLoot, heavyLanding, heroModel, heroSnapshot, inv, moveFoes, moveTo, petFollow, player, recalcStats, saveNow, st, travel, stones, tellAgain, toast, toggleInv, ultimateOf, updPots, visuals } from './index.js';
 
 const R = COOP.raise, colors = COOP.down[ZONE.id] || COOP.down.drownedKeep, now = () => performance.now() / 1000;
 const r2 = v => Math.round(v * 100) / 100, dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 // A place without dungeon rooms (a town, the start island): nothing to start, clear or win there, the two just stand side by side.
 const rooms = dungeon || { info: () => ({ cur: 0, state: ['cleared'] }), start() { stand(...coop.place(...ZONE.playerStart, 0)); }, follow() {}, won() {} };
 const play = coop.on ? createPlayback() : null, view = coop.on ? createFriendView({ scene, glowTex, groundY, colors }) : null;
+const friendPet = coop.on && coop.demo ? createPetFollow({ scene, getPlayer: () => view.root, groundY }) : null;   // DEMO: the friend's pet walks beside them
 const mine = coop.on ? createDownLook({ scene, glowTex, groundY, colors }) : null, panel = coop.on ? createPanel({ sfx }) : null;
 // the friend's Awakenings, Tidestones and stoneword, drawn from what their browser says (looks only)
 const spot = (x, z) => new THREE.Vector3(x, groundY(x, z), z), looks = coop.on ? createFriendLooks({ burst, sfx, color: (...c) => new THREE.Color(...c),
@@ -41,6 +47,7 @@ const spot = (x, z) => new THREE.Vector3(x, groundY(x, z), z), looks = coop.on ?
   markFx: createMarkLooks({ scene, player: view.root, groundY, addFx, body: () => view.model.body, play: () => {} }),   // TIDEMARKS: the plain effects come as looks already
   power: friendWarWeapon, soundOf: friendSound, weaponLooks: createWeaponLooks({ scene, heroModel: view.model, player: view.root, sfx }) }) : null;
 let out = [], n = 0, sendT = 0, readySaid = false, friendReady = null, heard = 0, ping = null, pingT = 0, lostT = -1, retryT = 0;
+let wish = null, lookKey = '', readyT = 0;   // DEMO: somebody wants to go again { mine, theirs, t, all }, what the friend was last told about our looks
 let want = false, raiseT = 0, tellT = 0, raising = 0, safeT = 0, wipeT = 0, wonT = -1, waitT = 0, waited = 0, remindT = 0, keepT = 5, gear = null;
 
 // ================= messages =================
@@ -53,13 +60,15 @@ function hear(m) {
   heard = now();
   if (m.k === 'e') for (const e of m.e) { if (coop.guest && !NOW.has(e[0]) && coop.live) play.event(m.t, e, heard); else if (coop.host && LATER.has(e[0])) play.event(m.t, e, heard); else act(e); }
   else if (m.k === 's') { if (coop.friend || coop.guest) play.picture(m.t, m.n, { h: m.h, f: new Map((m.f || []).map(r => [r[0], r])), ack: m.ack }, heard); if (coop.friend) latest(m.h); }
-  else if (m.k === 'hello') { if (coop.host) coop.link.send({ k: 'hello', build: COOP.build, name: coop.name, seed: coop.seed, strong: coop.strong, map: PARAMS.get('map') || undefined }); }   // the friend refreshed the page and is in the lobby again
+  else if (m.k === 'hello') { if (coop.host) coop.link.send({ k: 'hello', build: COOP.build, name: coop.name, seed: coop.seed, strong: coop.strong, map: PARAMS.get('map') || undefined, demo: coop.demo, id: coop.heroId || undefined }); }   // the friend refreshed the page and is in the lobby again
   else if (m.k === 'ping') coop.link.quick({ k: 'pong', t: m.t }); else if (m.k === 'pong') { const p = (heard - m.t) * 1000; ping = ping == null ? p : ping + (p - ping) * .3; }
 }
 // The guest plays everything at its moment, except these; the host plays everything at once, except the friend's moves.
+// These the Warrior's own code draws; every other ability runs in the ability engine, which tells the friend what it drew and sounded like by itself.
+const BY_HAND = new Set(['arcDamage', 'movingPulseDamage', 'leapImpact', 'rallyImpact', 'dodge']);
 const NOW = new Set(['go', 'raised', 'raising', 'found', 'down', 'gear', 'bye']), LATER = new Set(['cast', 'gather', 'land', 'fx', 'statuses']);   // STATUS
 const HEAR = {
-  ready(f) { friendReady = f; if (coop.host) freshHits(); },
+  ready(f) { friendReady = f; readyT = 0; if (f.look) view.model.setLook(f.look); if (coop.host) freshHits(); },   // their body starts loading now
   go(o) { begin2(o); },
   restart(room) { again(room); },
   room(what, v) { rooms.follow(what, v); },
@@ -73,6 +82,7 @@ const HEAR = {
   cast(k, ang, id, rank, radiusM, durationSeconds, buffSeconds) {
     const a = { id, rank, radiusM, durationSeconds }, f = coop.friend; if (!f) return;
     if (k === 'R' && ultimateOf({ id, weight: 'ultimate' })) { if (buffSeconds) friendRallies(buffSeconds); return; }
+    if (!BY_HAND.has(ABILITIES[id]?.effect)) { view.model.ability(id, durationSeconds); return; }
     if (k === 'E') sfx('jump'); else visuals.cast(k === 'S' ? 'Space' : k, view.root, a, ang);
     if (k === 'Q') sfx('cleave'); if (k === 'W') sfx('spin'); if (k === 'R') sfx('warcry');
     view.model.ability(a.id, a.durationSeconds);
@@ -81,6 +91,9 @@ const HEAR = {
   fx(...a) { if (coop.friend) looks.hear(...a); },
   ...STATUS_HEARS,   // STATUS: what the friend's hero has, and what they did to an enemy (js/game/statuses.js)
   gear(w) { wear(w); },
+  look(l, pet) { view.model.setLook(l); friendPet?.setPet(pet?.[0] || null, pet?.[1]); },   // DEMO: dyes from the Wardrobe, and the pet
+  demo(...a) { G.demo?.hear?.(...a); },   // DEMO: js/demo/coop.js
+  again() { wants('theirs'); },
   down() { const f = coop.friend; if (!f) return; f.dead = true; f.sure = now() + .7; f.raising = 0; sfx('death'); panel.say(f.name + ' is down! Click them to raise them.'); },
   raising(k) { raising = k; },
   raised() { if (st.dead) { getUp(R.health); panel.say(coop.friend.name + ' raised you.'); } },
@@ -95,7 +108,7 @@ function act(e) { const [what, ...a] = e; (HEAR[what] || (coop.host ? HOST_HEARS
 // ================= the two heroes =================
 // Our own hero, as the friend sees it: x, y, z, turn, flags, health, most health, swing, level, walking speed
 function picture() {
-  const p = player.position, busy = menuOpen() || inv.classList.contains('open') || $('treasure').open;
+  const p = player.position, busy = menuOpen() || inv.classList.contains('open') || $('treasure').open || !!G.demo?.closing?.on;
   const f = (G.heroWalk && !st.dead && !busy ? 1 : 0) | (st.spin > 0 ? 2 : 0) | (st.jump ? 4 : 0) | (st.dodge ? 8 : 0) | (st.dead ? 16 : 0) | (busy ? 32 : 0);
   return [r2(p.x), r2(p.y), r2(p.z), r2(player.rotation.y % 6.2832), f, Math.ceil(st.hp), st.maxHp, r2(st.swing), st.lvl, r2(1.15 * (1 + st.ms))];
 }
@@ -108,14 +121,14 @@ function showFriend(dt) {
   const f = coop.friend, S = play.around(); if (!f) return;
   if (S) {
     const a = S.a.h, b = S.b.h, k = S.k, F = S.now.h[4];
-    if (Math.hypot(a[0] - b[0], a[2] - b[2]) > 6) { f.x = b[0]; f.y = b[1]; f.z = b[2]; } else { f.x = mix(a[0], b[0], k); f.y = mix(a[1], b[1], k); f.z = mix(a[2], b[2], k); }
+    if (Math.hypot(a[0] - b[0], a[2] - b[2]) > 2.8 /* a blink doesn't slide */) { f.x = b[0]; f.y = b[1]; f.z = b[2]; } else { f.x = mix(a[0], b[0], k); f.y = mix(a[1], b[1], k); f.z = mix(a[2], b[2], k); }
     f.rot = mixAngle(a[3], b[3], Math.min(1, k)); f.walk = !!(F & 1); f.spin = !!(F & 2); f.jump = !!(F & 4); f.dodge = !!(F & 8); f.menu = !!(F & 32); f.swing = S.now.h[7]; f.speed = S.now.h[9];
   }
   f.raising = raiseT / R.seconds;
-  view.update(f, dt); looks.update(dt, f.spin && !f.dead);
+  view.update(f, dt); friendPet?.update(dt, true); looks.update(dt, f.spin && !f.dead);
 }
 coop.heroes = () => { const a = []; if (!st.dead) a.push({ x: player.position.x, z: player.position.z, jump: !!st.jump, me: true }); if (coop.friend && !coop.friend.dead) a.push(coop.friend.at); return a; };
-coop.levels = () => coop.friend ? [st.lvl, coop.friend.lvl || st.lvl] : [st.lvl];
+coop.levels = () => coop.demo ? [Math.max(coop.lift, st.lvl)] : coop.friend ? [st.lvl, coop.friend.lvl || st.lvl] : [st.lvl];
 // Two spots side by side at a room's door: the host on the left, the guest on the right.
 coop.place = (x, z, yaw) => {
   const s = coop.host ? -.9 : .9, q = { x: x + Math.cos(yaw) * s, z: z - Math.sin(yaw) * s }, w = { ...q }; collide(w, .45);
@@ -152,6 +165,7 @@ coop.clickAt = p => {
 };
 coop.cast = (k, a, ang) => { want = false; coop.tell('cast', k, r2(ang), a.id, a.rank || 0, a.radiusM, a.durationSeconds, a.selfBuffSeconds); };
 coop.friendBody = () => view.model.body;
+export const friendModel = () => view?.model;   // for automated checks
 function raiseFriend(dt) {
   const f = coop.friend;
   if (want && (!f?.dead || st.dead || moveDir() || st.target)) want = false;
@@ -173,10 +187,11 @@ function wipe(dt) {
 // Start room `room` over (or the whole run): both browsers do this at the same moment of the fight.
 export function coopRestart(room) { coop.tell('restart', room); again(room); }   // also for automated checks
 function again(room, back) {
+  if (coop.demo && room === 0 && G.bossBeaten) keepTreasure(); G.demo?.fresh?.(); wish = null;
   for (const gi of [...gLoot]) if (st.inv.length < TREASURE.bagSize) { st.inv.push(gi.it); coop.found(gi.it); }   // nothing left on the ground is lost
   engine.clear(); clearRun(); forgetFoes(); wonT = -1; panel.card(null); G.runFoe = null;
   standUp(); st.hp = st.maxHp; st.pots = Math.max(st.pots, COOP.wipe.potions); updPots(); if (coop.friend) { coop.friend.dead = false; coop.friend.sure = now() + .7; } raiseT = raising = 0; want = false; waitT = 0;
-  if (room === 0) G.run = { id: G.hero.id + '-' + Date.now(), gold: 0, items: [], kills: 0, test: true, died: false };
+  if (room === 0) G.run = { id: G.hero.id + '-' + Date.now(), gold: 0, items: [], kills: 0, test: G.quickHero, died: false };
   bossScene.clear(); rooms.start(room, { inside: back }); G.running = !menuOpen(); G.paused = !G.running;
 }
 coop.won = () => { wonT = 0; if (st.dead) getUp(1); };
@@ -189,22 +204,33 @@ coop.found = it => {
 };
 
 // ================= starting, losing and finding each other =================
-const KEEP = 'tf_coop_hero', me = () => ({ name: G.hero.name, lvl: st.lvl, look: lookOf(G.hero), gear: gearOf(st.eq.weapon), shield: stones.shieldUp });
+const petOf = () => { const id = petFollow.current(); return id ? [id, activePet(G.hero)?.form] : null; };
+const BYE = coop.demo ? 'Go home' : 'Leave', KEEP = 'tf_coop_hero', me = () => ({ name: G.hero.name, lvl: st.lvl, look: lookOf(G.hero), gear: gearOf(st.eq.weapon), shield: stones.shieldUp, pet: coop.demo ? petOf() : undefined });
 coop.begin = () => {
   document.querySelector('#pause h2').textContent = 'The fight goes on';   // the menu doesn't pause a co-op game
+  if (coop.demo) { beginDemo(); return; }
   let h = null; try { const s = JSON.parse(sessionStorage.getItem(KEEP)); if (coop.guest && s?.code === coop.code) h = s.hero; } catch (e) { /* nothing kept */ }   // the guest refreshed the page
   h ??= Object.assign(newHero({ name: coop.name, cls: COOP.cls }), { lvl: COOP.level, pots: COOP.potions });
   if (PARAMS.has('strong') && h.lvl < COOP.strong.level) strongHero(h, coop.host ? 'host' : 'guest');   // ?coop&strong: test heroes with every upgrade
   const dye = COOP.dye[coop.host ? 'host' : 'guest']; if (dye) h.cosmetics.wardrobe.dye = { ...dye };
   G.quickHero = true; applyHero(h); G.quickHero = true; G.run = { id: h.id, gold: 0, items: [], kills: 0, test: true, died: false }; clearRun(); rooms.start(0); st.hp = st.maxHp; updPots(); G.running = true; G.paused = false;
+  listen();
+};
+// DEMO: his own hero from the demo's drawer, saved like always. His place in his own story stays what it was: only the zone of this visit is the Keep.
+function beginDemo() {
+  document.getElementById('coop').classList.add('demo'); const h = loadHero(coop.heroId), home = h.zone; G.quickHero = false; applyHero(h); h.zone = home; coop.lift = st.lvl;
+  st.pots = Math.max(st.pots, COOP.demo.potions); G.run = { id: h.id + '-' + Date.now(), gold: 0, items: [], kills: 0, test: false, died: false };
+  clearRun(); rooms.start(0); st.hp = st.maxHp; updPots(); G.running = true; G.paused = false; saveNow(); listen();
+}
+function listen() {
   const L = coop.link; L.onMessage = hear; L.onClose = lose; L.onOpen = () => { readySaid = false; heard = now(); };
   for (const m of coop.early || []) hear(m); coop.early = null; if (coop.lostEarly) lose('left');
   addEventListener('pagehide', () => { keepHero(); try { out.push(['bye']); flush(); } catch (e) { /* closing anyway */ } });
 };
-const keepHero = () => { if (!coop.guest || !G.hero) return; try { sessionStorage.setItem(KEEP, JSON.stringify({ code: coop.code, hero: heroSnapshot() })); } catch (e) { /* storage blocked */ } };
+const keepHero = () => { if (coop.demo) { saveNow(); return; } if (!coop.guest || !G.hero) return; try { sessionStorage.setItem(KEEP, JSON.stringify({ code: coop.code, hero: heroSnapshot() })); } catch (e) { /* storage blocked */ } };
 function meet(f) {
   const had = coop.friend; coop.friend = had || { x: player.position.x, y: 0, z: player.position.z, rot: 0, hp: 1, max: 1, at: { friend: true, x: player.position.x, z: player.position.z, jump: false }, sure: 0 };
-  Object.assign(coop.friend, { name: f.name, lvl: f.lvl, dead: false, root: view.root }); view.model.setLook(f.look); wear(f.gear); if (f.shield) looks.hear('stone', 'shield', [true]); view.show(true); play.reset(); heard = now(); lostT = -1; panel.card(null);
+  Object.assign(coop.friend, { name: f.name, lvl: f.lvl, dead: false, root: view.root }); view.model.setLook(f.look); friendPet?.setPet(f.pet?.[0] || null, f.pet?.[1]); lookKey = ''; wear(f.gear); if (f.shield) looks.hear('stone', 'shield', [true]); view.show(true); play.reset(); heard = now(); lostT = -1; panel.card(null);
 }
 // Host: both players have loaded. The first time, the run starts; later (a lost connection, a refresh) the friend drops in where we are.
 function go() {
@@ -223,13 +249,48 @@ function begin2(o) {
   if (o.at) stand(...o.at);
 }
 function lose(why) {
-  if (!coop.friend && !coop.lostEarly) { if (!coop.live && coop.host) panel.card('wait', 'Waiting for your friend', 'They left before the game started. They can join again with the code ' + coop.code + '.', null, { label: 'Leave', go: coop.leave }); if (coop.live || coop.host) return; }
+  if (!coop.friend && !coop.lostEarly) { if (!coop.live && coop.host) panel.card('wait', 'Waiting for your friend', 'They left before the game started. They can join again with the code ' + coop.code + '.', null, { label: BYE, go: coop.leave }); if (coop.live || coop.host) return; }
   coop.lostEarly = false; const name = coop.friend?.name || coop.friendName; coop.friend = null; view.show(false); looks.clear(); share.clear(); out = []; want = false; raiseT = 0; readySaid = false; ping = null;
   coop.link?.drop?.();
   if (coop.host) { panel.say(`${name} ${why === 'left' ? 'left' : 'lost the connection'}. You can keep playing. They can come back with the code ${coop.code}.`); return; }
-  coop.live = false; lostT = 0; retryT = 1; panel.card('lost', 'Connection lost', 'Trying to reach your friend again…', null, { label: 'Leave', go: coop.leave });
+  if (coop.demo) {
+    saveNow(); friendPet?.setPet(null);
+    // the Captain is down: nothing here needs the host any more, so the cards, the page and the walk home stay
+    if (G.bossBeaten) { panel.say(name + ' went home. Take your time.'); return; }
+    if (why === 'left') { coop.live = false; lostT = -1; panel.card('gone', name + ' had to go', 'The fight stops here, but everything you earned is yours: levels, gold, stones and weapons.', { label: 'Go home', go: coop.leave }, null); return; }
+  }
+  coop.live = false; lostT = 0; retryT = 1; panel.card('lost', 'Connection lost', 'Trying to reach your friend again…', null, { label: BYE, go: coop.leave });
 }
-coop.leave = () => { try { out.push(['bye']); flush(); } catch (e) { /* gone */ } sessionStorage.removeItem(KEEP); setTimeout(() => { coop.link?.close(); location.href = location.pathname + '?coop'; }, 150); };
+// DEMO: what waits in an unopened chest goes into the Bag (too full = it waits behind the Bag's button)
+function keepTreasure() { const t = G.hero?.treasure; if (!t) return; claimOverflow(G.hero, st.inv); t.seen = true; }
+// DEMO: each goes home to their own Applebell with everything they earned. title = to the title screen instead
+function goHome(title) {
+  try { out.push(['bye']); flush(); } catch (e) { /* gone */ } sessionStorage.removeItem('tf_coop_demo'); keepTreasure(); saveNow(); coop.left = true;
+  if (title !== true && travel.go(TOWN_ID)) return; setTimeout(() => { coop.link?.close(); location.href = location.pathname + '?demo'; }, 150);
+}
+coop.leave = title => {
+  if (coop.demo) { goHome(title); return; }
+  try { out.push(['bye']); flush(); } catch (e) { /* gone */ } sessionStorage.removeItem(KEEP); setTimeout(() => { coop.link?.close(); location.href = location.pathname + '?coop'; }, 150); };
+
+// ================= DEMO: real heroes =================
+function demoFrame(dt, f) {
+  // both fight with the higher level's strength; it only ever goes up during a run
+  const top = Math.max(coop.lift, st.lvl, f?.lvl || 1);
+  if (top !== coop.lift) { const k = st.hp / st.maxHp, was = st.maxHp; coop.lift = top; recalcStats(); if (!st.dead) st.hp = Math.max(1, Math.round(st.maxHp * k)); if (st.maxHp > was && f?.lvl === top && top > st.lvl) panel.say(`You fight with ${f.name}’s strength: level ${top}.`); }
+  if (f) { const l = lookOf(G.hero), p = petOf(), k = JSON.stringify([l, p]); if (k !== lookKey) { if (lookKey) coop.tell('look', l, p); lookKey = k; } }
+  // again: when both said so, or a while after the other one was free to answer
+  if (wish && coop.host && G.bossBeaten) { wish.all += dt; if (!f?.menu && !G.demo?.closing.on) wish.t += dt; if (!f || wish.mine && wish.theirs || wish.t > COOP.demo.again || wish.all > COOP.demo.again * 3) coopRestart(0); }
+}
+const wants = who => { wish ??= { t: 0, all: 0 }; wish[who] = true; };
+// The small card after the closing page: again together, or home.
+function endCard() {
+  const f = coop.friend, busy = !G.demo?.after || G.demo.closing.on || menuOpen() || inv.classList.contains('open') || $('treasure').open || $('hatch').classList.contains('on');
+  if (busy) { if (panel.cardId === 'end' || panel.cardId === 'wait2') panel.card(null); return; }
+  const home = { label: 'Go home', go: coop.leave };
+  if (wish?.mine) panel.card('wait2', 'Once more', f ? `As soon as ${f.name} is ready.` : 'Here we go.', null, home);
+  else if (coop.guest && !f) panel.card('end', 'You beat the Captain!', 'Look around as long as you like.', null, home);
+  else panel.card('end', 'You beat the Captain!', wish ? `${f.name} wants to go again. You too?` : G.demo.said || 'Everything you earned is saved.', { label: 'Once more', go() { wants('mine'); if (f) coop.tell('again'); } }, home);
+}
 
 // ================= every frame =================
 coop.updateFoes = dt => moveFoes(play, dt);
@@ -238,23 +299,24 @@ coop.update = dt => {
   play.tick(t); for (const e of play.due()) act(e);
   // both ready?
   if (link.open && !readySaid && G.warm && heroModel.ready && !titleHolds()) { readySaid = true; coop.tell('ready', me()); }
-  if (coop.host && friendReady && G.warm && heroModel.ready && !titleHolds()) go();   // ZONE TITLES: nobody fights while a title is up
-  if (!coop.live && lostT < 0 && G.warm && !panel.cardId && !titleHolds()) panel.card('load', 'Almost there', `${coop.friendName || 'Your friend'} is still loading the Keep…`, null, { label: 'Leave', go: coop.leave });
+  if (friendReady && !f) view.model.update(dt, { walking: false });   // their body is built before the fight starts
+  if (coop.host && friendReady && G.warm && heroModel.ready && !titleHolds() && (view.model.ready || (readyT += dt) > 6)) go();   // ZONE TITLES: nobody fights while a title is up
+  if (!coop.live && lostT < 0 && G.warm && !panel.cardId && !titleHolds()) panel.card('load', 'Almost there', `${coop.friendName || 'Your friend'} is still loading the Keep…`, null, { label: BYE, go: coop.leave });
   // lost?
   if (coop.live && f && t - heard > COOP.net.lostAfter) lose('lost');
-  if (coop.guest && lostT >= 0) {
+  if (coop.guest && lostT >= 0 && !coop.left) {
     lostT += dt; if (!link.open && (retryT -= dt) <= 0) { retryT = COOP.net.retryEvery; link.retry(); }
-    if (lostT > COOP.net.retryFor) panel.card('gone', 'Your friend is gone', 'The game could not reach them again.', null, { label: 'Leave', go: coop.leave });
+    if (lostT > COOP.net.retryFor) panel.card('gone', 'Your friend is gone', 'The game could not reach them again.', null, { label: BYE, go: coop.leave });
   }
   if (coop.live) {
-    raiseFriend(dt); if (coop.host) wipe(dt);
+    raiseFriend(dt); if (coop.host) wipe(dt); if (coop.demo) demoFrame(dt, f);
     if (safeT > 0 && (safeT -= dt) <= 0) st.invuln = 0;
     if (waited > 0 && --waited === 0) { waitT = 0; remindT = 0; }
     if (st.dead) { mine.update(dt, player.position.x + LYING.x, player.position.z + LYING.z); mine.progress(raising);
       const both = !coop.friend || coop.friend.dead; panel.down(both ? 'You both fell' : 'You are down', both ? 'This room starts over in a moment.' : raising > 0 ? coop.friend.name + ' is raising you…' : coop.friend.name + ' can raise you.', both ? 0 : raising); if (!coop.friend) panel.down('You fell', 'This room starts over in a moment.'); }
     // after the Captain: once the treasure is open, a small card
-    if (wonT >= 0) { wonT += dt; if (wonT > 4 && !bossChest.waiting && !menuOpen() && !inv.classList.contains('open') && !$('treasure').open && !$('hatch').classList.contains('on') && !panel.cardId)
-      panel.card('end', 'You beat the Captain!', coop.host ? 'Play the Keep again? You both keep your levels and loot.' : 'Your friend can start the Keep again.', coop.host ? { label: 'Play again', go() { coopRestart(0); } } : null, { label: 'Leave', go: coop.leave });
+    if (wonT >= 0 && coop.demo) endCard(); else if (wonT >= 0) { wonT += dt; if (wonT > 4 && !bossChest.waiting && !menuOpen() && !inv.classList.contains('open') && !$('treasure').open && !$('hatch').classList.contains('on') && !panel.cardId)
+      panel.card('end', 'You beat the Captain!', coop.host ? 'Play the Keep again? You both keep your levels and loot.' : 'Your friend can start the Keep again.', coop.host ? { label: 'Play again', go() { coopRestart(0); } } : null, { label: BYE, go: coop.leave });
       else if (panel.cardId === 'end' && (menuOpen() || inv.classList.contains('open') || $('treasure').open)) panel.card(null); }
     const w = gearOf(st.eq.weapon), g = JSON.stringify(w); if (g !== gear) { gear = g; coop.tell('gear', w); }
     if ((keepT -= dt) <= 0) { keepT = 8; keepHero(); }

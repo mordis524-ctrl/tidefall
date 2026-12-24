@@ -39,7 +39,7 @@ export const share = {
   clear() { flying.length = 0; },
 };
 // What the friend needs to show our weapon: its name and the stones in it (a stoneword makes it glow).
-export const gearOf = w => w ? { name: w.name, rar: w.rar, stones: w.stones || [], sockets: w.sockets || 0 } : null;
+export const gearOf = w => w ? { name: w.name, shape: w.shape, rar: w.rar, stones: w.stones || [], sockets: w.sockets || 0 } : null;
 
 export function createFriendLooks({ play, burst, sfx, color, stoneFx, markFx, weaponLooks, power = () => null, soundOf = () => undefined }) {
   const shots = new Map(); let weapon = null;
