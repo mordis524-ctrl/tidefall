@@ -38,7 +38,7 @@ export function createHeroMark({ scene, colors, bit = 0, order = 900 }) {
   const line = (color, wide, a, marks) => {
     const m = new T.MeshBasicMaterial({ color: C(color), side: T.BackSide, toneMapped: false, fog: false, depthTest: false, depthWrite: false, ...solidBlend, stencilWrite: true, stencilFunc: T.EqualStencilFunc, stencilRef: 0, stencilFuncMask: ALL, stencilWriteMask: LINE, stencilZPass: marks ? T.InvertStencilOp : T.KeepStencilOp });
     m.onBeforeCompile = sh => { sh.uniforms.olW = { get value() { return OL_FULL * wide * u.hmW.value; } }; sh.uniforms.hmK = u.hmK;
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float olW;').replace('#include <project_vertex>', OL_GLSL).replace(/#if defined \( USE_ENVMAP \) \|\| defined \( USE_SKINNING \)/, '#if 1');
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float olW;').replace('#include <project_vertex>', OL_GLSL + nearer(NEARER).replace('#include <project_vertex>', '')).replace(/#if defined \( USE_ENVMAP \) \|\| defined \( USE_SKINNING \)/, '#if 1');
       sh.fragmentShader = 'uniform float hmK;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', `gl_FragColor=vec4(outgoingLight,${a.toFixed(2)}*min(1.,hmK*1.6));`); };
     m.customProgramCacheKey = () => 'heroMarkLine' + a; return m;
   };
@@ -98,11 +98,12 @@ export function createHeroMark({ scene, colors, bit = 0, order = 900 }) {
     colors, ground,
     // k = how much of a mark he needs, cover = how much something stands in front of him (both 0 to 1), feet = height of the ground under him
     update({ body: b, x, y, z, k, cover, far = 16 }, t, dt = 0) {
-      const on = !!b && (k > .02 || cover > .02); ground.visible = on && k > .02;
+      const on = !!b && (k > .02 || cover > .02), wall = k <= .02;   // wall: only a thing of the place may cover him. Then his line shows just where he is hidden, and no ring
+      ground.visible = on && !wall; bright.depthTest = dark.depthTest = wall; bright.depthFunc = dark.depthFunc = wall ? T.GreaterDepth : T.LessEqualDepth;
       if (!on) { if (extra.length) for (const o of extra) o.visible = false; if (own.length && !b) drop(); return; }
       if (b !== body || (wait -= dt) <= 0) { wait = .4; dress(b); }
-      u.hmK.value = k; u.hmCover.value = cover; u.hmW.value = Math.min(1, .35 + k) * Math.min(1, Math.max(.6, 18 / far)); u.hmT.value = t;
-      for (const o of extra) o.visible = o.userData.heroMark === 'line' ? k > .02 : cover > .02;
+      u.hmK.value = wall ? cover * .8 : k; u.hmCover.value = cover; u.hmW.value = Math.min(1, .35 + u.hmK.value) * Math.min(1, Math.max(.6, 18 / far)); u.hmT.value = t;
+      for (const o of extra) o.visible = o.userData.heroMark === 'line' ? k > .02 || cover > .02 : cover > .02;
       ground.position.set(x, y + .065, z);
     },
     hide() { ground.visible = false; drop(); },

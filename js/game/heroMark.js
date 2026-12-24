@@ -11,23 +11,24 @@ import { overHero } from '../fx/giantFx.js';
 import { MODELS } from '../models.js';
 import { modelOf } from '../enemyPool.js';
 import { camera, scene } from '../core.js';
-import { boxes, circles, groundY } from '../world.js';
+import { collide, groundY } from '../world.js';
 import { coop } from '../coop/state.js';   // CO-OP
 import * as THREE from 'three';
 import { G, bossScene, enemies, heroModel, hpBg, nums, player, st, stage } from './index.js';
 
 const on = !!NEW.heroMark, mine = on ? createHeroMark({ scene, colors: M.me }) : null; let friends = null;
-const me = { k: 0, pile: 0, cover: 0 }, him = { k: 0, pile: 0, cover: 0 }, v = new THREE.Vector3(), w = new THREE.Vector3(); let warm = false;
+const me = { k: 0, pile: 0, cover: 0, ask: 0, wall: false }, him = { ...me }, v = new THREE.Vector3(), w = new THREE.Vector3(); let warm = false;
 export const heroMark = { on, get k() { return me.k; }, get pile() { return me.pile; }, get cover() { return me.cover; }, get draws() { return (mine?.draws || 0) + (friends?.draws || 0); } };
 const soft = x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
 
 const tall = new Map();   // how tall each kind of enemy stands (meters)
 function heightOf(e) { if (e.def.tall) return e.def.tall * (e.elite?.scale || 1); const id = modelOf(e.type, e.def); let h = tall.get(id); if (!h) { h = MODELS[id]?.height || 0; if (h) tall.set(id, h); else h = 1.8 * (e.def.size || 1); } return h * (e.elite?.scale || 1); }
 // Anything solid of the place close in front of him: then his shape may show through it (only where it really covers him)
-function behindSomething(p) {
-  for (const c of circles) if (Math.abs(c.x - p.x) < c.r + .7 && c.z > p.z - .1 && c.z - c.r - p.z < 3.4) return true;
-  for (const b of boxes) if (b.x0 - .6 < p.x && b.x1 + .6 > p.x && b.z1 > p.z && b.z0 - p.z < 3.4) return true;
-  return false;
+const probe = { x: 0, z: 0 };
+function behindSomething(p, S, dt) {
+  if ((S.ask -= dt) > 0) return S.wall; S.ask = .12; S.wall = false;
+  for (let d = .5; d < 6.6 && !S.wall; d += .55) { probe.x = p.x; probe.z = p.z + d; collide(probe, .3); S.wall = Math.abs(probe.x - p.x) + Math.abs(probe.z - p.z - d) > .01; }
+  return S.wall;
 }
 function look(at, S, dt) {
   let n = 0, cover = 0; const C = M.crowd;
@@ -37,7 +38,7 @@ function look(at, S, dt) {
     n += Math.max(0, Math.min(1, C.near + wide - Math.hypot(x, z))) * Math.min(2, .5 + size * .5);
     if (z > .1 && z < heightOf(e) * M.cover.front + .35) cover = Math.max(cover, Math.min(1, (M.cover.side + wide - Math.abs(x)) / .3));
   }
-  const go = 1 - Math.exp(-dt * M.ease), prop = cover < 1 && behindSomething(at) ? 1 : 0;
+  const go = 1 - Math.exp(-dt * M.ease), prop = cover < 1 && behindSomething(at, S, dt) ? 1 : 0;
   if (S === me) { if (overHero.v) cover = 1; overHero.v = 0; }   // a world boss says it himself: he is wide, and he moves in his own way
   S.pile += (soft((n - C.from) / (C.full - C.from)) - S.pile) * go; S.cover += (Math.max(cover, prop, S.pile > .3 ? 1 : 0) - S.cover) * go;
   S.k += (Math.max(S.pile, soft(cover) * .9) - S.k) * go;

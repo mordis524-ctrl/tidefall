@@ -138,7 +138,7 @@ export function createLand(env) {
     // every drawn frame, running or paused: after the walk and the usual camera, before the picture
     vista(cam) {
       const now = performance.now(), dt = Math.min(.1, (now - last) / 1000); last = now; clock.value += dt;
-      const whole = !HERO_MARK.openInTowns && !!ZONE.regionAt?.(player.position.x, player.position.z)?.city;   // in the city nothing opens or fades in front of the hero
+      const whole = !HERO_MARK.openInTowns && !!ZONE.land.regionAt?.(player.position.x, player.position.z)?.city;   // in the city nothing opens or fades in front of the hero
       const inside = !!rooms?.here; rooms?.frame(dt); house?.frame(dt);
       lift.update(dt); seen.value.set(player.position.x, lift.heroY - lift.base, player.position.z); views.update(dt); if (!inside) stream();
       if (dress && !inside) {
