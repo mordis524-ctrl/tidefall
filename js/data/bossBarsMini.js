@@ -20,9 +20,9 @@ export const MINI_BARS = {
   // every blow drives her back toward the lantern. Behind her it is night ----------
   voyage: {
     id: 'voyage', name: 'The ship in the bottle',
-    colors: { ink: '#080a24', glass: ['#eafff0', '#6fc9ac', '#1f5f74'], sky: ['#ffb338', '#ffd766', '#fff4b8'], sea: ['#ffce4e', '#f39a2e', '#c4502c'], foam: '#fffbe0', night: ['#0d1140', '#1b2566', '#2c3c86'], deep: ['#1c2a72', '#0d1240'], crest: '#5f7fd0', star: '#cfdcff', lost: '#ffb85c', gold: ['#fff0b0', '#f2b13a', '#a35a20'], coat: ['#ff8a72', '#d6304a', '#7a1238'], cork: ['#f0c48a', '#c98a50', '#7c4a34'], rope: ['#ffe6b0', '#d09a58', '#6a3c2c'], sail: ['#fff8e2', '#ffd9c0', '#ff6a5a'], hull: '#3a1a30', jelly: '#6bffd0' },
+    colors: { ink: '#080a24', glass: ['#eafff0', '#6fc9ac', '#1f5f74'], sky: [['#ffb338', '#ffd766', '#fff4b8'], ['#ff9a34', '#ffc24e', '#fff0a4'], ['#ff6a3c', '#ff9f42', '#ffe58c']], sea: [['#ffce4e', '#f39a2e', '#c4502c'], ['#ffbe44', '#ee7f2c', '#b43c34'], ['#ff9a3c', '#e2502e', '#8e1f40']], foam: '#fffbe0', night: ['#0d1140', '#1b2566', '#2c3c86'], deep: ['#1c2a72', '#0d1240'], crest: '#5f7fd0', star: '#cfdcff', lost: '#ffb85c', gold: ['#fff0b0', '#f2b13a', '#a35a20'], coat: ['#ff8a72', '#d6304a', '#7a1238'], cork: ['#f0c48a', '#c98a50', '#7c4a34'], rope: ['#ffe6b0', '#d09a58', '#6a3c2c'], sail: ['#fff8e2', '#ffd9c0', '#ff6a5a'], hull: '#3a1a30', jelly: '#6bffd0' },
     draw(g, b) {
-      const { T, C, t } = b, end = T.at(b.hp), wild = b.phase - 1 + surge(b), amp = 1.5 + wild * .8 + b.hit * 2.2;
+      const { T, C, t } = b, end = T.at(b.hp), wild = b.phase - 1 + surge(b), amp = 1.5 + wild * .8 + b.hit * 2.2, p = Math.min(2, b.phase - 1);   // the evening gets redder with every phase
       const wave = (v, k = 0) => T.mid(v) + 3.5 + k * 4.5 + Math.sin(v * .055 + t * (1.9 + k * .5) + k * 2) * amp + Math.sin(v * .13 - t * 2.6 + k) * amp * .35;
       const sea = (a, z, k) => { g.beginPath(); g.moveTo(a, 50); for (let v = a; v < z; v += 7) g.lineTo(v, wave(v, k)); g.lineTo(z, wave(z, k)); g.lineTo(z, 50); g.closePath(); };
       const crest = (a, z, k, color, w) => { g.strokeStyle = color; g.lineWidth = w; g.beginPath(); for (let v = a; v < z; v += 7) g.lineTo(v, wave(v, k)); g.stroke(); };
@@ -35,15 +35,15 @@ export const MINI_BARS = {
         // the light of the lantern
         if (end > T.x0 + 1) {
           g.save(); g.beginPath(); g.moveTo(T.x0, 0); g.lineTo(end - 2, 0); g.quadraticCurveTo(end + 4, 25, end - 2, 50); g.lineTo(T.x0, 50); g.closePath(); g.clip();
-          g.fillStyle = stop(g, 0, 8, 0, 30, C.sky); g.fillRect(T.x0, 0, end - T.x0 + 5, 50); g.fillStyle = stop(g, 0, 20, 0, 40, C.sea); sea(T.x0, end + 5, 0); g.fill(); crest(T.x0, end + 5, 0, C.foam, 2.6);
+          g.fillStyle = stop(g, 0, 8, 0, 30, C.sky[p]); g.fillRect(T.x0, 0, end - T.x0 + 5, 50); g.fillStyle = stop(g, 0, 20, 0, 40, C.sea[p]); sea(T.x0, end + 5, 0); g.fill(); crest(T.x0, end + 5, 0, C.foam, 2.6);
           g.globalAlpha = .55; crest(T.x0, end + 5, 1.15, C.foam, 1.7); g.globalAlpha = 1; glow(g, T.x0 + 10, 26, 150 + wild * 40, '#fffbe0', .6 + .08 * wild + b.hit * .3 + (b.still ? 0 : Math.sin(t * 2.4) * .07));
           // glowing jellyfish come up to look, more in every phase
-          if (b.phase > 1) for (let i = 0; i < (b.phase - 1) * 5; i++) { const x = T.at(.07 + ((i * .618) % 1) * .9), y = T.mid(x) + 1 + Math.sin(t * 1.3 + i * 2) * 4, p = Math.sin(t * 3 + i) * .5; if (x > end - 26) continue; g.strokeStyle = C.jelly; g.lineWidth = 1.7; g.beginPath(); for (const k of [-3, 0, 3]) { g.moveTo(x + k, y); g.quadraticCurveTo(x + k + p * 3, y + 4, x + k - p * 2, y + 8); } g.stroke(); g.beginPath(); g.arc(x, y, 5.6 + p * .6, Math.PI, 0); g.closePath(); g.fillStyle = C.jelly; g.fill(); g.strokeStyle = C.ink; g.lineWidth = 1.6; g.stroke(); }
+          if (b.phase > 1) for (let i = 0; i < (b.phase - 1) * 5; i++) { const x = T.at(.07 + ((i * .618) % 1) * .9), y = T.mid(x) + 1 + Math.sin(t * 1.3 + i * 2) * 4, o = Math.sin(t * 3 + i) * .5; if (x > end - 26) continue; g.strokeStyle = C.jelly; g.lineWidth = 1.7; g.beginPath(); for (const k of [-3, 0, 3]) { g.moveTo(x + k, y); g.quadraticCurveTo(x + k + o * 3, y + 4, x + k - o * 2, y + 8); } g.stroke(); g.beginPath(); g.arc(x, y, 5.6 + o * .6, Math.PI, 0); g.closePath(); g.fillStyle = C.jelly; g.fill(); g.strokeStyle = C.ink; g.lineWidth = 1.6; g.stroke(); }
           g.restore(); g.strokeStyle = C.foam; g.lineWidth = 2.6 + b.hit * 1.4; g.beginPath(); g.moveTo(end - 2, 4); g.quadraticCurveTo(end + 4, 25, end - 2, 46); g.stroke();
         }
       });
       // the ship
-      if (b.hp > .001) { const x = clamp(end, T.x0 + 36, T.x1 - 50), y = wave(x) + 3, a = b.still ? 0 : Math.sin(t * 2.1) * (.07 + wild * .035) + Math.sin(t * 23) * b.hit * .3, S = C.sail[Math.min(2, b.phase - 1)];
+      if (b.hp > .001) { const x = clamp(end, T.x0 + 36, T.x1 - 50), y = wave(x) + 3, a = b.still ? 0 : Math.sin(t * 2.1) * (.07 + wild * .035) + Math.sin(t * 23) * b.hit * .3, S = C.sail[p];
         g.save(); inside(g, b, () => { g.translate(x, y); g.rotate(a); g.scale(1.14, 1.08); g.lineJoin = 'round'; g.lineCap = 'round'; line(g, C.ink, 2.6, [-7, 0], [-7, -19]); line(g, C.ink, 2.6, [5, 0], [5, -21]);
           for (const [u, w, h, v] of [[-7, 8, 12, -4], [5, 10, 14, -4]]) { g.beginPath(); g.moveTo(u - w * .55, v); g.quadraticCurveTo(u - w * .1, v - h / 2, u - w * .4, v - h); g.lineTo(u + w * .45, v - h); g.quadraticCurveTo(u + w * 1.1, v - h / 2, u + w * .55, v); g.closePath(); g.fillStyle = S; g.fill(); g.strokeStyle = C.ink; g.lineWidth = 2; g.stroke(); }
           g.beginPath(); g.moveTo(-19, -7); g.lineTo(-12, -2.5); g.lineTo(12, -2.5); g.lineTo(21, -6.5); g.quadraticCurveTo(16, 7, 7, 7.5); g.lineTo(-10, 7.5); g.quadraticCurveTo(-18, 4, -19, -7); g.closePath(); g.fillStyle = C.hull; g.fill(); g.strokeStyle = C.ink; g.lineWidth = 2.2; g.stroke(); line(g, C.gold[1], 2.2, [-15, 1], [15, .5]); });
@@ -72,7 +72,7 @@ export const MINI_BARS = {
   // the shaggy pelt bound around the shaft, and the runes under it burn as long as it covers them ----------
   pelt: {
     id: 'pelt', name: 'The hammer',
-    colors: { ink: '#150a24', bark: ['#e9ad6a', '#a5623a', '#542838'], bare: ['#2c1428', '#46232f', '#5e3436'], grain: '#7d4a40', cut: '#1c0b1c', fur: ['#3f7bd8', '#86c6fa', '#f8fdff'], gap: '#234a9e', lost: '#ffd9a0', rune: ['#ffc23a', '#ff8a2a', '#ff4a3c'], ice: ['#d8fbff', '#5fd0f4', '#2380d2', '#173f94'], snow: ['#ffffff', '#b9d6f6'], fish: ['#ffc04a', '#ff7a34', '#c63a3a'], rope: ['#ffe6a8', '#d89c50', '#6e3a30'], ivory: ['#fffbe6', '#f0d09a', '#a8745c'], rag: ['#ff7a68', '#cf3350', '#741648'] },
+    colors: { ink: '#150a24', bark: ['#e9ad6a', '#a5623a', '#542838'], bare: ['#2c1428', '#46232f', '#5e3436'], grain: '#7d4a40', cut: '#1c0b1c', fur: ['#3f7bd8', '#86c6fa', '#f8fdff'], gap: '#234a9e', lost: '#ffd9a0', rune: ['#ffc23a', '#ff8a2a', '#ff4a3c', '#ffeea0'], ice: ['#d8fbff', '#5fd0f4', '#2380d2', '#173f94'], snow: ['#ffffff', '#b9d6f6'], fish: ['#ffc04a', '#ff7a34', '#c63a3a'], rope: ['#ffe6a8', '#d89c50', '#6e3a30'], ivory: ['#fffbe6', '#f0d09a', '#a8745c'], rag: ['#ff7a68', '#cf3350', '#741648'] },
     draw(g, b) {
       const { T, C, t } = b, end = T.at(b.hp), wild = b.phase - 1 + surge(b), hot = C.rune[Math.min(2, b.phase - 1)], N = 9, R = 8.6, low = 1.6;   // low = the runes sit a little under the middle, clear of the snow
      
@@ -97,7 +97,7 @@ export const MINI_BARS = {
         // the runes burn as far as the pelt goes; the light in them walks along
         g.save(); g.beginPath(); g.rect(0, 0, end + 4, 50); g.clip();
         kept(g, b, 'runes' + b.phase, q => { for (let i = 0; i < N; i++) { const x = T.at((i + .5) / N), y = T.mid(x) + low; glow(q, x, y, 21, hot, .4 + .2 * (b.phase - 1)); rune(q, i, x, y, R, C.ink, 7); rune(q, i, x, y, R, hot, 3.8); } });
-        for (let i = 0; i < N; i++) { const x = T.at((i + .5) / N), a = b.still ? .2 : Math.max(b.hit, .5 + .5 * Math.sin(t * (1.6 + wild) - i * .8)) - .35; if (x > end + 10 || a < .05) continue; g.globalAlpha = Math.min(1, a * 1.5); rune(g, i, x, T.mid(x) + low, R, '#fff6d0', 1.9 + b.hit * 1.4); } g.restore();
+        for (let i = 0; i < N; i++) { const x = T.at((i + .5) / N), a = b.still ? .2 : Math.max(b.hit, .5 + .5 * Math.sin(t * (1.6 + wild) - i * .8)) - .35; if (x > end + 10 || a < .05) continue; g.globalAlpha = Math.min(1, a * 1.5); rune(g, i, x, T.mid(x) + low, R, C.rune[3], 1.9 + b.hit * 1.2); } g.restore();
       });
       // phase 3 is his blizzard: it blows over the bare wood
       if (b.phase >= 3 && !b.still) inside(g, b, () => { g.strokeStyle = C.snow[0]; g.lineCap = 'round'; g.lineWidth = 2; g.globalAlpha = .75; g.beginPath(); for (let i = 0; i < 22; i++) { const x = T.at(1 - ((t * (.28 + rnd(i) * .2) + rnd(i + 9)) % 1)); if (x < end) continue; const y = T.mid(x) - 11 + rnd(i + 30) * 22; g.moveTo(x, y); g.lineTo(x + 9, y - 1.6); } g.stroke(); g.globalAlpha = 1; });
