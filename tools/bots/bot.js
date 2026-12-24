@@ -176,7 +176,7 @@ export function createBot(cls, skill, sees = () => true, fetch = 1e9) {
         if (D < 3.1 && use('Q', at)) return;
       } else {
         const melee = live.filter(e => !e.def.ranged && d(e) < e.def.reach + 1.1).length;
-        if (S.kite && melee && st.cd.E <= 0) { const q = Math.atan2(pp.x - at.x, pp.z - at.z); for (const o of [0, .6, -.6, 1.2, -1.2]) { const x = pp.x + Math.sin(q + o) * 5, z = pp.z + Math.cos(q + o) * 5; if (canStand(x, z)) { use('E', v(x, z)); return; } } }
+        if (S.kite && melee && st.cd.E <= 0 && isOpen(G.hero, 'E')) { const q = Math.atan2(pp.x - at.x, pp.z - at.z); for (const o of [0, .6, -.6, 1.2, -1.2]) { const x = pp.x + Math.sin(q + o) * 5, z = pp.z + Math.cos(q + o) * 5; if (canStand(x, z)) { use('E', v(x, z)); return; } } }
         if ((foe === G.boss || near(8) >= 4) && D < 9 && use('R', at)) return;
         if (cls === 'mage' ? near(3.6) >= 1 && use('W', at) : D < 9 && (big || near(9) >= 2) && use('W', at)) return;
         if (D < 9 && use('Q', at)) return;
