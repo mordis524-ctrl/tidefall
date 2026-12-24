@@ -4,7 +4,8 @@
 // of warning; hit = share of dmg; count + gap = repeats, each on the hero's new spot; dive = he goes under and comes up there.
 // GIANTS (switch `giantBlows` in js/data/newLooks.js): what comes out of the ground or the sky with a move. look = its id in js/data/animations.js,
 // size = more settings for it, shake = how hard the camera jumps when it lands, hum = a low tremble before that, after = seconds the look stays
-// after the blow, sound = [when it starts, when it lands, seconds the second one starts early (its own boom comes late)]. warn = the color of the warning. The hit is always r (and inner), never more.
+// after the blow, sound = [when it starts, when it lands, seconds the second one starts early (its own boom comes late)].
+// warn = the color of the warning. The hit is always r (and inner), never more.
 // fury = the second phase from half health: its own move list, shorter pauses.
 export const giants=[
   {id:'brasscap',name:'Brasscap the Burrower',look:'brasscap',base:'basaltBrute',color:'#ffbf58',at:[-62,-7],
