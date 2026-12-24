@@ -22,7 +22,7 @@ import { BOSS_TEST, G, bossScene, LAB, PARAMS, TIER, banner, bossType, burst, dr
 // rules, main.js only lends it these hooks. ?wave=N, ?boss, ?bossTest and the Lab keep the old waves. ?room=3 starts in room 3, ?room=boss at the boss.
 // SHUFFLE (Dec 21): the rooms come from the run's pool, picked by the zone's seed (js/runs/runPicker.js; the zone file used the same
 // seed for its floors). ?seed=123 replays a layout; a zone saved from the builder before shuffling has no seed and plays the classic run.
-const RUN_DEF=!ZONE.map&&!EDIT&&!LAB&&!BOSS_TEST&&!PARAMS.has('boss')&&!PARAMS.has('wave')&&RUNS[ZONE.run]?pickRun(RUNS[ZONE.run],ZONE.runSeed??null):null;
+const RUN_DEF=!ZONE.map&&!EDIT&&!LAB&&!BOSS_TEST&&!PARAMS.has('boss')&&!PARAMS.has('wave')&&!PARAMS.has('horde')/* HORDES */&&RUNS[ZONE.run]?pickRun(RUNS[ZONE.run],ZONE.runSeed??null):null;
 export const START_ROOM=(()=>{const v=PARAMS.get('room');if(ZONE.map)return ZONE.startRoom(v);if(!RUN_DEF||!v)return 0;return v==='boss'?RUN_DEF.rooms.length-1:Math.max(0,(parseInt(v)||1)-1);})();
 // SCALING: treasure-room gold follows the run's enemy level and tier (the last mob killed; no kill yet = the level a mob would spawn at)
 export function runTreasure(L,x,z){const [g0,g1]=L.gold||[60,90],n=L.coins||10,foe=G.runFoe||{level:enemyLevel(st.lvl,ZONE.id),tier:TIER()},total=chestGold(R(g0,g1),foe.level,foe.tier,G.wave);   // SCALING: was x(1 + room x 10%) only

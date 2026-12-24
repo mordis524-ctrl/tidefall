@@ -14,6 +14,7 @@ export * from './offScreen.js';       // Marks on the edge of the picture for da
 export * from './bossBrains.js';      // Wires each boss brain in js/boss/ to the game (BRAINS[enemyType])
 export * from './rarities.js';        // Fire looks, elites, rares and souls
 export * from './dungeon.js';         // Dungeon runs
+export * from './hordeTest.js';       // HORDES: the test room (?horde)
 export * from './systems.js';         // Ability engine, minions, skill tree combat, Tidestone combat, and the Ability Lab dummies
 export * from './combat.js';          // Damage in both directions
 export * from './heroStats.js';       // The hero's numbers
