@@ -33,7 +33,7 @@ export const FINDS=[
   {id:'bell',at:[88,-15.9],bank:[-.4,4.7],name:'The bell in the brook',
     line:'It fell in on a Sunday. The fish have been late for everything since.',
     gift:{gold:[20,30],coins:5,stones:2},got:'Two Tidestones that lay under it',clear:[...open(88,-10,2,2),[84,-22],[88,-22],[92,-22]]},
-  {id:'hat',at:[-85.5,62.5],seat:[-3.1,-2.4],name:'The hat that ran',
+  {id:'hat',at:[-85.5,62.5],seat:[-3.1,-2.4],name:'The hat that ran',hint:'Never look ahead. Only back. Only back!',
     line:'A crab, running from a hat. He had it on.',
     says:['I wear it now. It stopped chasing me at once.','Keep your friends close, and your hat closer.','You look fast. Has anything ever sat on you?'],
     gift:{gold:[40,55],coins:8,potions:1},got:'Everything he had hidden in the hay',clear:[...open(-85.5,60,1,3),[-90,56],[-86,56],[-82,56]]},
