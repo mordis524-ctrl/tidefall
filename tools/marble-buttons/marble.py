@@ -39,5 +39,5 @@ def marble(src,out,shine=1.,px=768,samples=96,H=.56,zoom=1.24,tint=('#f07a1e','#
     s.render.resolution_x=s.render.resolution_y=px;s.view_settings.view_transform='Standard';s.render.filepath=os.path.abspath(out);bpy.ops.render.render(write_still=True)
 if __name__=='__main__':
     C=math.cos;S=math.sin;PI=math.pi;
-    T={'dodge':('#2f7ff0','#1a2a86')};t=next((v for k,v in T.items() if k in sys.argv[1]),('#f07a1e','#5a2a86'))
+    MAGE=('#8f4dff','#2c1866');T={'dodge':('#2f7ff0','#1a2a86'),**{k:MAGE for k in ('firebolt','frostnova','arcstep','stormfall')}};t=next((v for k,v in T.items() if k in sys.argv[1]),('#f07a1e','#5a2a86'))
     marble(sys.argv[1],sys.argv[2],float(sys.argv[3]),*([int(sys.argv[4]),int(sys.argv[5])] if len(sys.argv)>5 else [768,96]),tint=t)
