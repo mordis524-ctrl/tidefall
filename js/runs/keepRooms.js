@@ -101,5 +101,5 @@ export function keepRules(D, looks, seed) {
   function look(p) { for (const r of L.rooms) { const q = r.def.look; if (q && near(p, { x: r.c[0] + q.at[0], z: r.c[1] + q.at[1] }, q.reach || 1.5)) return q.to; } return null; }
   const calm = () => { hold = {}; turnT = washT = seqT = hintT = 0; up = -.3; onBell.clear(); };
   return { host, flag, frame, tide: onTide, level, moveScale, look, sprung: k => { D.S.flags['sprung:' + k] = 1; }, shut: (id, S) => id === 'stair' && !S.flags.stair, reset(S) { calm(); rung = stay = echoT = 0; echo = -1; hooks.coin(!!S.flags.coin); S.flags.stair = 1; west = east = K.empty; humT = 4; hum = -1; looks?.reset?.(); },
-    again(S) { calm(); if (S.st[by.ropes.i] !== 'cleared') for (const k in S.flags) if (k.startsWith('rope:') || k === 'drip') delete S.flags[k]; looks?.reset?.(S); }, spots: { wheel, coat, hand, bells, sand, piles, ropes, wet, tune, door }, pilesOf };
+    again(S) { calm(); hooks.coin(!!S.flags.coin); if (S.st[by.ropes.i] !== 'cleared') for (const k in S.flags) if (k.startsWith('rope:') || k === 'drip') delete S.flags[k]; looks?.reset?.(S); }, spots: { wheel, coat, hand, bells, sand, piles, ropes, wet, tune, door }, pilesOf };
 }
