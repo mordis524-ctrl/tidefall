@@ -28,7 +28,7 @@
 #coopLobby .coHeroes button{display:grid;grid-template-columns:40px 1fr;column-gap:10px;align-items:center;text-align:left;padding:8px 12px}
 #coopLobby .coHeroes i{grid-row:span 2;width:40px;height:40px}
 #coopLobby .coHeroes b{font:700 18px/1.2 Fraunces,Georgia,serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#coopLobby.waiting :is(.coHeroes button:not(.on),.coFresh>:not(.coClasses),.coClasses button:not(.on)){display:none}
+#coopLobby.waiting :is(.coHeroes button:not(.on),.coFresh>:not(.coClasses,input),.coClasses button:not(.on)){display:none}
 #coopLobby.waiting .coClasses{grid-template-columns:120px;justify-content:center}
 #coopLobby.waiting .coHeroes{grid-template-columns:minmax(0,260px);justify-content:center}
 #coopLobby .coHeroes span{white-space:nowrap;font:700 14px/1.2 Nunito,Inter,sans-serif;color:var(--tg-ink-2)}

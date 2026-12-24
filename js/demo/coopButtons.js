@@ -8,5 +8,5 @@ export function addFriendButtons(){
   if(coop.on){const q=document.getElementById('pEdit');if(q)q.hidden=true;return;}
   if(new URLSearchParams(location.search).get('zone')!=='applebellGreen')return;
   // the hero is saved by the page itself on its way out (js/game/menuHooks.js beforeunload)
-  const b=make('pFriend','pResume',()=>{location.href=lobbyURL(lastHero()?.id,'town');});if(b)b.className='alt';
+  const b=make('pFriend','pResume',()=>{location.href=lobbyURL(lastHero()?.id,'town');});if(b){b.className='alt';b.style.gridColumn='1 / -1';}
 }
