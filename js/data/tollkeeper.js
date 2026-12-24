@@ -52,8 +52,15 @@ export const TOLL_KIT = {
   extraMoves: [{ key: 'melee', name: 'Three blows' }, { key: 'clang', name: 'Hits a column' }, { key: 'tug', name: 'Chain caught' }, { key: 'bow', name: 'Bow' }],
 };
 
-// what the phases do to his body (js/boss/tollWounds.js): metres, radians, drops of water in phase 3 (two thirds of all this in phase 2)
-export const TOLL_WOUND = { gap: .20, up: .75, shine: 3.0, clubGlow: 1.15, drops: 150 };
+// what the phases do to his body (js/boss/tollWounds.js): size of the light behind him and around his club, metres above the head bone,
+// drops of water in phase 3 (two thirds of all this in phase 2), and how far the light reaches out of the holes in his bell
+export const TOLL_WOUND = { shine: 3.0, up: .75, clubGlow: 1.15, drops: 150, beam: .52 };
+// what is missing from his bell (js/fx/tollSkin.js), in the model's own space: heights .55 (rim) to .93 (crown).
+// crack = [height, where its middle runs (x), half its width in phase 3]; rim = [angle from the front, half width in radians, height, from, to (of the wound)]
+export const TOLL_BITES = {
+  crack: [[.55, 0, .046], [.60, .002, .034], [.655, .004, .026], [.70, .009, .030], [.745, -.001, .046], [.775, -.003, .048], [.81, -.004, .028], [.86, 0, .014], [.92, 0, -.004]],
+  rim: [[.62, .36, .135, .10, .60], [-1.02, .46, .175, .70, 1.0]],
+};
 
 export const TOLL_LOOK = {
   stone: { light: '#b9b3c9', mid: '#7f7a9c', dark: '#4d4a70', ink: '#201f3c', wet: '#2c3a5c', brass: '#c9934a', gleam: '#ffe3a0', old: '#7c4f2c', verdigris: '#3f9c8c', moss: '#2f7d63', mossLight: '#63b487', shell: '#e9e2cf' },
