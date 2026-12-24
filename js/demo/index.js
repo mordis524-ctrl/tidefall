@@ -59,7 +59,7 @@ export function createDemo(g){
       shop,greet:()=>null,onEvent});
     brawls=createBrawls(env,quests);
     for(const p of folk.list)quests.body(p.id,p.root,{walk:p.walk});for(const [id,m] of made)quests.body(id,m.root);
-    extra.meet?.(hero,quests);tales.meet(hero,quests);keep?.meet?.(hero,quests);vale?.meet?.(hero,quests);
+    extra.meet?.(hero,quests);tales.meet(hero,quests,folk);keep?.meet?.(hero,quests);vale?.meet?.(hero,quests);
     invite();
   }
   // Somebody who keeps a shop: `opens` on the person (js/data/demo/stories/), the one shop window of the game

@@ -45,7 +45,7 @@ await visit('bellwake', async v => {
     if (goal.person) { const who = { back: 'demo.roz', ned: 'demo.ned', table: 'demo.merry', fetch: 'demo.harlan', after: 'demo.harlan' }[r.step]; await v.at(goal.at[0] + 2, goal.at[1] + 5); await v.g.step(150, false); await v.shot(`v${i}_0`); await v.talkTo(who); } else { await v.at(goal.at[0] + .2, goal.at[1] + .6); }
     await v.g.step(12, false); await v.talk('v' + i);
   }
-  const here = { goodEnough: [6.6, -2], grandfather: [-73.5, 50.6], quiet: [8.6, 41.6] }[story]; await v.at(...here); await v.g.step(240, false); await v.shot('v_after');
+  const here = { goodEnough: [6.6, -2], grandfather: [-73.5, 50.6], quiet: [12.1, 53.2] }[story]; await v.at(...here); await v.g.step(240, false); await v.shot('v_after');
 });
 console.log('after the Vale:', step(), JSON.stringify(hero.story.picks));
 if (step() === 'town') await visit('applebellGreen', async v => { await v.talkTo({ goodEnough: 'demo.rozTown', grandfather: 'demo.merryTown' }[story]); await v.g.step(12, false); await v.talk('t1'); await v.g.step(120, false); await v.shot('t_after'); });
