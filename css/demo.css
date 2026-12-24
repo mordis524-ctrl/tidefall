@@ -44,7 +44,7 @@ body.demoEnded :is(#bottom,#top,#tfMini,#toast,#bossBar,#banner,#qTrack,#qWho,#q
 #demoEnd .deBtns button:is(:hover,:focus-visible){transform:translateY(calc(-3*var(--u)));filter:brightness(1.12);outline:none;box-shadow:0 0 0 calc(4*var(--u)) #ffe08a}
 @media (prefers-reduced-motion:reduce){#demoEnd .deRow i.lit{animation:none}}
 /* The short stories: night falls while somebody talks (js/demo/storyProps.js) */
-#demoNight{position:fixed;inset:0;display:none;opacity:0;pointer-events:none;z-index:3;background:radial-gradient(ellipse at 62% 45%,#1b2a6acc,#070b2cf5 78%)}
+#demoNight{position:fixed;inset:0;display:none;opacity:0;pointer-events:none;z-index:3;mix-blend-mode:multiply;background:radial-gradient(ellipse 46% 52% at 58% 56%,#8d9be6,#4657b0 55%,#2a3580)}
 /* the class cards of the demo: who they are, not ten numbers a new player can't read yet */
 body.demo #cClass .cl small{display:none}
 /* guilds belong to a later land */
