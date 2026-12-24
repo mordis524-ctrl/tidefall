@@ -48,5 +48,5 @@ Each is saved on its own branch. The helpers were cut off by the usage limit at 
 ## Nobody has checked
 Sounds and voices by ear, speed on a real graphics card, a person playing the gray maps, Hard mode on the new bosses.
 
-## Lesson about usage
-Four helpers at once used up a 5-hour limit in one afternoon. Two at a time is the default now, unless the owner says more.
+## Usage
+The owner, Dec 23, 6:35 pm: he has no problem with using up the limit every 5 hours, he wants it used. So up to 4 helpers at once. Helpers stop when the limit is hit: commit at least every 30 minutes, and always keep one wake-up note waiting, set for after the reset, so the build carries on by itself.

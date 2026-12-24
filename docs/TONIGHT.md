@@ -30,7 +30,7 @@ Planned by the owner and Claude, Dec 22 2026 (night). Runs through the night and
 - **Money:** only the owner's ElevenLabs plan, only for sounds in job 6 and job 5, and only after checking that the plan is no longer the free one. No other paid service.
 
 ## Start of a new chat (Dec 23, 10:50 am)
-**PAUSED Dec 23, 6:14 pm by the owner. First go over docs/BUILT_SO_FAR.md with him and collect what he tested. Build nothing until he says go. Then two helpers at a time, not four (four used up a whole usage limit). Everything below about restarting jobs 7, 9, 10 and 14 is old: they are done.**
+**PAUSED Dec 23, 6:14 pm by the owner. First go over docs/BUILT_SO_FAR.md with him and collect what he tested. Build nothing until he says go. Then up to four helpers at once: he wants the usage limit used up every 5 hours (Dec 23, 6:35 pm). Commit every 30 minutes and always keep one wake-up note waiting for after the reset. Everything below about restarting jobs 7, 9, 10 and 14 is old: they are done.**
 
 
 1. Read this page, docs/ONE_WORLD.md (answer the board) and the handover notes on the branches. Run `bash tools/lead/setup.sh` once: it puts the test tools in /home/claude/work. Install Blender's Python module if it is missing: `pip install --break-system-packages bpy`. Boss models for the helpers: `git fetch origin claude/final-bosses`, copy assets/models/incoming/bosses/ to /home/claude/work/raw.
