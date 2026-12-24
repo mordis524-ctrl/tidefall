@@ -136,7 +136,7 @@ export function createStoryProps(env,zone){
     glow=put(sculpture(o=>o('puff','+'+p.glow,0,0,0,.13,.15,.13)),[u+1.9,w+1.35],{y:1.72}).g.children[0];                      // the lamp he blows out
     put(boots(),[u-1.85,w+2.15],{yaw:.25,when:{any:[q(Q,'done'),q(Q,'after'),q(Q,'night')]}});
     put(stand(),AT.pickleOut,{yaw:-.2,when:say,r:.3});put(cups(),[AT.harlanPorch[0]-.95,AT.harlanPorch[1]+.1],{when:say,r:.35});
-    put(rug(6.6),[(AT.gate[0]+AT.door[0])/2+.35,38.85],{yaw:.1,when:keep});put(sock(),[u-.95,w+1.98],{y:1.4,when:keep});
+    put(rug(6.6),[(AT.gate[0]+AT.door[0])/2+.35,AT.door[1]-.25],{yaw:.1,when:keep});put(sock(),[u-.95,w+1.98],{y:1.4,when:keep});
   }
   if(zone==='applebellGreen'){
     const told=pick('demo.stone','told'),open={any:[{...told,...gone(A)},{...gone(A),...won}]};

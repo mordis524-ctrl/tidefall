@@ -63,7 +63,7 @@ Each one says it once. Most of it only after the Captain has fallen.
 The Class Master's lines are in `js/data/lines/index.js` (they come from the story files). Nobody without the demo's answers can hear them.
 
 ## Spots used
-Vale: Roz 10,70; her bench 11.4,70.4; the milestone 6.6,-4.6; Merry's table -23,36.6; Otis -21.1,36.2; the Fenns' house and porch -74,45; Harlan -1.2,39.4; his house 12,35; his gate 3.6,39.9.
+Vale: Roz 10,70; her bench 11.4,70.4; the milestone 6.6,-4.6; Merry's table -23,36.6; Otis -21.1,36.2; the Fenns' house and porch -74,45; Harlan .6,45.6; his house 15.5,46.8; his gate 7.1,51.5.
 Applebell: Roz 11.4,.35; her bench 12.75,.7; Gert 14.3,1.05; Merry -6.2,-.2; Otis -8,.55 (not at -4.1,4.4: the long table of the supper stands there after the Captain).
 
 ## Thirteen ideas, ten thrown away
