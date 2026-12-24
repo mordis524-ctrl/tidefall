@@ -42,7 +42,7 @@ Goal: all done by the end of Thursday, Dec 24. This list wins over everything ol
 | 5 | The Unfinished: bots, co-op, pictures, handover, blind score | job12-unfinished | started |
 | 6 | The Tollkeeper: bell in phases 2 and 3, Eleven Bells, too easy for the Ranger, Eleven Bells comes up away from the fight (owner) | n6-toll | waiting |
 | 7 | Lighthouse Crab: bots, co-op, handover, blind score | job19-crab | waiting |
-| 8 | Redmoon's short stories, after the other chat's merge | land/play2 | waiting, check the last save first |
+| 8 | Redmoon's short stories, after the other chat's merge | land/play2 | **on hold:** the other chat says the whole script is being rewritten. Asked the owner, 10:06 pm. Don't touch js/data/quests/redmoon until he answers |
 
 **Decided by the owner tonight:**
 - "Slower" bosses means the ENTRANCE: he wants the "what the heck is that?" moment. Slow the scenes we have, build no longer ones now. The Captain's was far too quick, The Tollkeeper's is close. Each boss may differ. The name must come sooner and stay long enough to read.
