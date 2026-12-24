@@ -3,6 +3,32 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 
 The live game asks for the password first.
 
+## How to test with him (his word, Dec 24, 9:56 am)
+When he says he is home and ready: send **one item at a time**, with its full link and its question, nothing else. He plays, he answers, you write his answer behind the item here, then send the next one. No long lists, no screenshots. Start with the demo (table below), then go down the list from the night. Turn a switch on only when he says yes.
+
+## From the night build chat (Dec 24), in this order
+Every link was opened on Dec 24, 10 am: no page errors.
+
+| # | What | Link | Ask him | His answer |
+|---|---|---|---|---|
+| 1 | Crowd room, as the game is now | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=10&horde&fps | What do Average and low say on the meter after the third wave? About 40 enemies come, about 20 are there at once: enough, or too thin? | |
+| 2 | The same room, speed work on | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=10&horde&fps&new=lightFoes,fewLamps,autoSharp | Average and low again. Does it look worse than 1? Turn it on for everybody? (switches `lightFoes`, `fewLamps`, `autoSharp`) | |
+| 3 | The demo, speed work on, on a laptop if he has one | https://mordis524-ctrl.github.io/tidefall/?demo&fps&new=lightFoes,fewLamps,autoSharp | Average and low? | |
+| 4 | Loading screen, music, screen size, full screen | https://mordis524-ctrl.github.io/tidefall/ | Does the music start after "Click to begin"? Is Medium the right size, and can he read everything (Settings: Small, Medium, Large)? Does full screen work, also after going to another place? Does loading feel too long? | |
+| 5 | The Warrior's spin | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&cls=warrior&lvl=8 | W right next to an enemy: does his body turn the way he wanted? | |
+| 6 | Finding your hero in a crowd | off: https://mordis524-ctrl.github.io/tidefall/?play&wave=8&lvl=30&zone=drownedKeep on: https://mordis524-ctrl.github.io/tidefall/?play&wave=8&lvl=30&zone=drownedKeep&new=heroMark | Turn it on for everybody? (switch `heroMark`, already on in the demo; 6.5 blind) | |
+| 7 | Learning abilities at levels 1 to 4 | https://mordis524-ctrl.github.io/tidefall/?play&lvl=1&zone=drownedKeep&new=abilityUnlocks | Turn it on for everybody? Is the first room too hard with one ability? (switch `abilityUnlocks`, already on in the demo) | |
+| 8 | Slower boss entrances | https://claude.ai/artifact/PbK3nC2HCmXenM8sWKo7fV | Watch the Captain, the Frost Troll, the Forge Tyrant and the Tollkeeper. Is any still too quick, or too slow now? Can he read the names? Turn them on in the normal game? (switch `bossDoor`) | |
+| 9 | Health bars of the three mini-bosses | Captain: https://mordis524-ctrl.github.io/tidefall/?bossTest=captain&new=bossDoor Frost Troll: https://mordis524-ctrl.github.io/tidefall/?bossTest=iceTroll&new=bossDoor Forge Tyrant: https://mordis524-ctrl.github.io/tidefall/?bossTest=emberTyrant&new=bossDoor | Does each one fit its boss? | |
+| 10 | The Hush, final boss of the Ice Caverns | https://mordis524-ctrl.github.io/tidefall/?bossTest=hush&cls=warrior&lvl=10 | The whole fight. Fun? Too hard, too easy? (7.2 blind; her floor was made paler after that) | |
+| 11 | The Lighthouse Crab, secret boss | https://mordis524-ctrl.github.io/tidefall/?bossTest=lighthouseCrab | The whole fight. Fun? His Barrel Roll is the weakest part (7.8 blind) | |
+| 12 | The Unfinished, final boss of the Ember Depths | https://mordis524-ctrl.github.io/tidefall/?bossTest=unfinished&cls=warrior&lvl=16 | The whole fight. Does he stand out from the floor? (7.1 blind) | |
+| 13 | The Tollkeeper, final boss of the Keep | https://mordis524-ctrl.github.io/tidefall/?bossTest=tollkeeper&cls=warrior&lvl=3 | The whole fight. Too easy? The bots need about 2 tries, the goal is 3 to 6 | |
+| 14 | Brasscap's and Mistralune's big blows (live) | Brasscap: https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake&valeSpot=brass&lvl=20 Mistralune: https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake&valeSpot=mist&lvl=20 | Do the spikes, slabs and stars look like they really come out of the ground and the sky? | |
+| 15 | Houses in towns | https://mordis524-ctrl.github.io/tidefall/?play&zone=startIsland&island=all | Once the rule is built: walk behind a house. Does it feel right, or do you lose your hero? | Rule (the owner, Dec 24, 10:09 am): **going into a building, its roof may go away, like in Diablo.** Walking behind a house in a town, the house stays whole. "I just don't want it to feel bad." Not built yet |
+
+## Everything else
+
 | What | Link | What to look at | Score |
 |---|---|---|---|
 | **The new Warrior** (on for everybody since Dec 24, 7:50 am) | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&cls=warrior&lvl=8 | Every move in a fight, and how he looks next to the other heroes. In town: https://mordis524-ctrl.github.io/tidefall/?play&zone=applebellGreen&cls=warrior . Greatsword in both hands: https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&cls=warrior&lvl=8&gear=Greatsword&new=twoHands . | 8.5 (Claude, from pictures and a video) |
@@ -11,13 +37,8 @@ The live game asks for the password first.
 | The beach opening | https://mordis524-ctrl.github.io/tidefall/?demo&new=opening | Not part of the demo. New Hero wakes on the beach | 5.5 blind |
 | The demo, start to finish | https://mordis524-ctrl.github.io/tidefall/?demo | Is it fun, and how long does it take you? **Question:** the Captain has thirty places set for supper every night and nobody knows why. Does that fit your story? | 8.5 for the Keep for two, the rest is for you to say |
 | The demo with a friend | https://mordis524-ctrl.github.io/tidefall/?demo | Only the Keep is for two. Only bots have tried it, never over a real internet line | 8.5 |
-| Finding your hero in a big crowd | https://mordis524-ctrl.github.io/tidefall/?play&wave=8&lvl=30&zone=drownedKeep&new=heroMark | **Question:** turn it on for everybody? The same without `&new=heroMark` is the old way | 6.5 blind |
-| The Lighthouse Crab, secret boss | https://mordis524-ctrl.github.io/tidefall/?bossTest=lighthouseCrab | His entrance: the lighthouse turns. The whole fight | 8.7 (lead) |
-| The Unfinished, final boss of the Ember Depths | https://mordis524-ctrl.github.io/tidefall/?bossTest=unfinished&cls=warrior&lvl=16 | The whole fight. Second round of looks running | 7.5 blind |
-| Learning abilities at levels 1 to 4 | https://mordis524-ctrl.github.io/tidefall/?play&lvl=1&zone=drownedKeep&new=abilityUnlocks | **Question:** turn it on for everybody? Is the first room too hard with one ability? | 8.7 |
 | Fire and poison that last on the hero | https://mordis524-ctrl.github.io/tidefall/?play&zone=emberDepths&lvl=15&new=heroAilments | **Question:** should some enemies be able to set you on fire or poison you for a while? | |
 | Vesperlock, the hidden boss | https://mordis524-ctrl.github.io/tidefall/?bossTest=vesperlock&lvl=35 | The whole fight and his entrance. His door in the meadow: ?play&zone=bellwake&valeSpot=vesper&new=vesperlock&lvl=35 | 8.2 |
-| The Tollkeeper, final boss of the Keep | https://mordis524-ctrl.github.io/tidefall/?bossTest=tollkeeper&cls=warrior&lvl=3 | The whole fight, the entrance, the water rising when he strikes his bell. The panel on the left fires single moves | 8.0 |
 | The Ice Caverns as one map, in gray | https://mordis524-ctrl.github.io/tidefall/?play&zone=iceCaverns&map=new&lvl=8 | The Ice Giant hunts you before his fight, and goes under the ice at 30% | gray, no score |
 | The Ember Depths as one map, in gray | https://mordis524-ctrl.github.io/tidefall/?play&zone=emberDepths&map=new&lvl=15 | Is it fun without art? The lava climbs behind you | gray, no score |
 | The Drowned Keep as one map, in gray | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&map=new | **Question:** more fun than the old Keep, even in gray? The art waits for the yes. The Tollkeeper waits behind the big door at the end (straight to him: add &room=11&lvl=5) | gray, no score |
@@ -31,10 +52,3 @@ The live game asks for the password first.
 
 ## Live already, worth a look
 The new trees, stone paving and smooth edges in Bellwake Vale (Dec 24: does it still run smoothly on High?), buffs and status effects (icons over the health bar, looks on heroes and enemies; `?play&zone=drownedKeep&lvl=20&status=burn,poison,chill,shield,cry` shows many at once), the Ice Caverns and Ember Depths titles, Bellwake's new ground, the night title screen, health bar and Bag, the new Mage, Rogue and Ranger, the ultimates.
-
-## Crowds and speed (Dec 24, all off in the normal game)
-| What | Link |
-|---|---|
-| Crowd room, as the game is now | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=10&horde&fps |
-| Crowd room, speed work on | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=10&horde&fps&new=lightFoes,fewLamps,autoSharp |
-| The demo, speed work on | https://mordis524-ctrl.github.io/tidefall/?demo&fps&new=lightFoes,fewLamps,autoSharp |
