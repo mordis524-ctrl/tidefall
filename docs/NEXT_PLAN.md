@@ -6,6 +6,17 @@
 **Next step: one planning chat.** The owner is closing his other chats. In the new one he talks everything through with Claude, then the two of them decide what can really be built and in what order. No building in that chat until he says go.
 Read first: this section, the top three entries of HANDOFF.md, and the owner's story document: https://claude.ai/artifact/8x7gjs8bn9aREVpqRVaepU
 
+**Going over research 16, 17 and 18 with the owner (Dec 23, 7:50 to 8:35 pm)**
+- **Later:** the bending air (18, effect 1). First try would be War Cry and one slam of the Drowned Captain, behind a switch.
+- **Later:** petals, rain and sparks that stop in the air for half a second (18, effect 9). First try would be the Rogue's ultimate, behind a switch. Only the decoration stops, never the fight. In co-op the friend's petals keep floating, like the other parts of a friend's ultimate that are already softened (`FRIEND_ULT`).
+- **No:** light painted in Blender for boss rooms (17). He is happy with how things look now. **Yes for cutscenes.**
+- **Yes, later:** a cutscene while he has double usage (until about January 3), once the game is in a better spot. A rough moving sketch of the opening movie would come first.
+- **Yes, a job of its own:** the hard boss test. A finished Meshy boss in a wild pose, with its weapon and maybe a cape or robe attached. Claude takes off the cloth, frees the weapon, patches what was hidden, gives it bones and moves, and builds new swinging cloth. It is meant to be hard. He sends the model.
+- **From his playtest, given to the building chat:** a smaller UI with a size choice, a full screen option, a proper loading screen. Only things that badly block the view turn see-through, never bosses.
+- **Put off by him:** multiplayer in Redmoon (co-op is only for the first part of the game for now), and Glimmergut's cave (he wants it much bigger, going deeper and deeper into the earth).
+- **Already decided before this talk:** the game has to run well on a medium gaming laptop or PC. The Warrior's new spinning attack stays. Normal enemies keep the quick poof.
+- **Still to go over with him, one idea at a time:** the rest of 18 (effects 2 to 7, buttons, boss fights; effect 8 changes the spin, so skip it), the rest of 17, all of 16. Build nothing from them before he decides.
+
 **Decided Dec 22 (night): the island and the boat**
 - An island is the main hub of the whole game. You wash up there. It starts almost empty, and story quests every player finishes add its people and places. No upgrade can be missed.
 - There is ONE boat, with one boatman, Old Wendell. It replaces the town teleporter and is the only way off the island.
