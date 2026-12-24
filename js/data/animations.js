@@ -434,7 +434,7 @@ export const FORGE_TILES = {
 };
 
 // THE UNFINISHED (js/fx/unfinishedFx.js). Fire in torn bands of dark red, orange and yellow; warnings in hot rose with a dark rim, never in orange.
-const slag = { color: [.40, .008, .030], edge: [1.25, .26, .20], shadow: [.040, .006, .035], foam: [1.2, .82, .62] };
+const slag = { color: [.40, .008, .030], edge: [1.12, .185, .085], shadow: [.040, .006, .035], foam: [1.1, .66, .36] };
 ANIMATIONS.push(
   captain('unfinTelegraph', 'The Unfinished: a blow is coming', 'unfMark', { ...slag, shape: 'circle', duration: 1, radius: 3, length: 7, width: 2.2, span: 1.45 }),
   captain('unfinShine', 'Free hits on him', 'freeHitShine', { color: [1.0, .42, .06], edge: [1.25, 1.0, .5], shadow: [.2, .06, .01], haloStrength: .16, duration: 3, radius: 2.3, height: 4.4, count: 26, size: .22, pulse: 4, speed: .54, thickness: .07, opacity: .30 }),

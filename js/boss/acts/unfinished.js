@@ -23,10 +23,12 @@ function wall(S) {
 }
 // a warm ember with a soft halo
 function ember(S) { const T = S.THREE, mk = (c, b) => S.add(new T.Sprite(new T.SpriteMaterial({ color: new T.Color(...c), map: S.glow, transparent: true, opacity: 0, depthWrite: false, depthTest: false, blending: b, toneMapped: false }))), halo = mk([.75, .10, .02], T.AdditiveBlending), core = mk([1, .55, .12], T.AdditiveBlending); halo.renderOrder = 8; core.renderOrder = 9; return (p, size, a) => { halo.position.copy(p); core.position.copy(p); halo.scale.setScalar(size * 2.4); core.scale.setScalar(size * .7); halo.material.opacity = a * .7; core.material.opacity = a; }; }
-const frame = S => { const yaw = S.toHero(), c = Math.cos(yaw), s = Math.sin(yaw), at = (side, out) => [side * c + out * s, -side * s + out * c]; const far = Math.max(6.4, Math.hypot(S.hero.x - S.at.x, S.hero.z - S.at.z) - 1.2);   /* the camera stays between him and the hero, however big the room is */ return { yaw, at, cam: (side, up, out, ls, lu, lo) => { const [x, z] = at(side, Math.min(out, far)), [a, b] = at(ls, lo); return [[x, up, z], [a, lu, b]]; } }; };
+// at(side, out) = a place seen from him (out = toward the hero). orbit(degrees, away, up, look side, look up, look out) = the camera walks around
+// him: never straight between him and the hero, who may stand anywhere in front of him
+const frame = S => { const yaw = S.toHero(), c = Math.cos(yaw), s = Math.sin(yaw), at = (side, out) => [side * c + out * s, -side * s + out * c], cam = (side, up, out, ls, lu, lo) => { const [x, z] = at(side, out), [a, b] = at(ls, lo); return [[x, up, z], [a, lu, b]]; }; return { yaw, at, cam, orbit: (deg, away, up, ls, lu, lo) => cam(Math.sin(deg / 57.3) * away, up, Math.cos(deg / 57.3) * away, ls, lu, lo) }; };
 
 export function enter(S) {
-  const { THREE, sat, smooth, ease } = S, { yaw, at, cam } = frame(S), k = UNFIN_MODEL.height / 1.889, first = S.first, HIT = 4.36, V = () => new THREE.Vector3(), room = skin.room, blaze = room?.blaze;
+  const { THREE, sat, smooth, ease } = S, { yaw, at, cam, orbit } = frame(S), k = UNFIN_MODEL.height / 1.889, first = S.first, HIT = 4.36, V = () => new THREE.Vector3(), room = skin.room, blaze = room?.blaze;
   // the wall stands behind his right hand; the sword hangs where that hand will take it
   const W = wall(S), [wx, wz] = at(-.62 * k, -.40 * k - 1.05); W.position.set(S.at.x + wx, S.y0 - .1, S.at.z + wz); W.rotation.y = yaw; if (!first) W.visible = false;
   const real = S.held('sword'), hung = real?.clone(true); if (hung) { hung.userData.borrowed = true; const [x, z] = at(-.62 * k, -.40 * k); hung.position.set(S.at.x + x, S.y0 + 1.18 * k, S.at.z + z); hung.quaternion.setFromAxisAngle(new THREE.Vector3(0, 1, 0), yaw); hung.scale.setScalar(k * UNFIN_MODEL.props[0].length); S.add(hung); hung.visible = first; }
@@ -35,8 +37,8 @@ export function enter(S) {
   const force = (o) => skin.force({ heat: H.heat[0], chest: H.chest[0], cape: 0, blade: .6, raw: 0, crown: 0, doors: 0, cold: 0, coldB: 0, ...o });
   return {
     camera: [
-      [0, ...cam(1.5, 3.9, 3.5, -.1, 4.5, 0)], [1.95, ...cam(.75, 4.3, 3.1, 0, 4.7, 0)], [2.12, ...cam(.8, 3.8, 3.9, 0, 4.4, 0)], [2.7, ...cam(1.8, 2.3, 7.4, -.3, 3.7, 0)],
-      [3.35, ...cam(3.1, 1.9, 7.6, -.9, 4.1, -.4)], [4.1, ...cam(2.0, 1.4, 8.6, -.4, 4.2, 0)], [HIT, ...cam(1.7, 1.6, 9.3, -.1, 2.7, .8)], [4.6, ...cam(1.8, 1.9, 10.0, 0, 2.5, .5)], [6.6, ...cam(1.1, 2.1, 10.4, 0, 2.9, 0)],
+      [0, ...cam(1.5, 3.9, 3.5, -.1, 4.5, 0)], [1.95, ...cam(.75, 4.3, 3.1, 0, 4.7, 0)], [2.12, ...cam(.8, 3.8, 3.9, 0, 4.4, 0)], [2.7, ...orbit(20, 7.6, 2.3, -.3, 3.7, 0)],
+      [3.35, ...orbit(34, 8.6, 1.9, -.7, 4.1, -.4)], [4.1, ...orbit(37, 9.6, 1.5, -.4, 4.2, 0)], [HIT, ...orbit(36, 10.2, 1.7, -.1, 2.9, 1.2)], [4.6, ...orbit(35, 10.9, 1.9, 0, 2.7, 1.0)], [6.6, ...orbit(27, 10.6, 2.1, 0, 2.9, 0)],
     ],
     events: [
       [.25, () => S.sfx('unfinLast')],
@@ -64,19 +66,19 @@ export function enter(S) {
 }
 
 export function die(S) {
-  const { THREE, sat, smooth, ease, e } = S, { yaw, at, cam } = frame(S), room = skin.room, blaze = room?.blaze, props = room?.props, p = new THREE.Vector3(), q = new THREE.Vector3(), from = new THREE.Vector3(), spark = ember(S); let off = false, owe = 0; S.cue('fall', 1.6); skin.stage = e;
+  const { THREE, sat, smooth, ease, e } = S, { yaw, at, orbit } = frame(S), room = skin.room, blaze = room?.blaze, props = room?.props, p = new THREE.Vector3(), q = new THREE.Vector3(), from = new THREE.Vector3(), spark = ember(S); let off = false, owe = 0; S.cue('fall', 1.6); props?.makeWay?.(S.at.x, S.at.z, [[40, 9.4], [60, 9], [78, 8]].map(([d, r]) => { const [x, z] = at(Math.sin(d / 57.3) * r, Math.cos(d / 57.3) * r); return [S.at.x + x, S.at.z + z]; })); skin.stage = e;
   const bone = n => { const b = S.bone(n); if (b) b.getWorldPosition(p); else p.set(S.at.x, S.y0 + 3.6, S.at.z); return p; }, start = { ...skin.now }, tear = (n, k = 12) => { bone(n); blaze?.puff(p.x, p.y, p.z, k, { size: .5, speed: 4.2, up: 2.4, wide: .3 }); blaze?.puff(p.x, p.y, p.z, k, { kind: 1, size: .055, speed: 6, up: 4, sec: 1 }); }, soot = (x, y, z, n, o = {}) => blaze?.puff(x, y, z, n, { kind: 2, size: .9, speed: .7, up: 1.3, sec: 2, wide: .7, ...o });
   return {
     camera: [
-      [0, ...cam(2.7, 2.0, 8.4, 0, 3.3, 0)], [.8, ...cam(1.9, 1.7, 7.6, 0, 3.3, 0)], [1.6, ...cam(1.4, 1.5, 7.2, 0, 2.3, 0)], [2.6, ...cam(.9, 1.3, 6.2, 0, 2.9, 0)], [3.6, ...cam(.4, 1.6, 6.4, 0, 2.9, 0)],
-      [4.6, ...cam(-.5, 1.5, 6.6, -.1, 2.2, 0)], [5.6, ...cam(-.9, 1.15, 5.7, -.15, 2.05, 0)], [6.8, ...cam(-1.05, 1.05, 5.3, -.15, 2.05, 0)],
+      [0, ...orbit(40, 9.4, 2.1, 0, 3.3, 0)], [.8, ...orbit(46, 8.8, 1.8, 0, 3.2, 0)], [1.6, ...orbit(56, 8.6, 1.6, 0, 2.3, .5)], [2.6, ...orbit(64, 8.6, 1.5, 0, 3.0, .5)], [3.6, ...orbit(70, 9.0, 1.8, 0, 3.0, .6)],
+      [4.6, ...orbit(74, 8.6, 1.9, 0, 2.1, .9)], [5.6, ...orbit(77, 7.9, 1.5, 0, 1.95, .8)], [6.8, ...orbit(79, 7.4, 1.3, 0, 1.9, .75)],   // the last picture: from the side, a knight who kneels before his own sword
     ],
     events: [
       [.02, () => { S.sfx('bossFall'); S.sfx('unfinPain'); S.shake(.55); tear('chest', 26); tear('armR'); }], [.38, () => { tear('foreL'); tear('head', 16); S.shake(.2); }], [.75, () => { S.sfx('unfinCough'); tear('hips', 18); tear('shL'); S.shake(.25); }], [1.12, () => { tear('foreR'); tear('chest', 18); }],
       [1.5, () => { S.sfx('unfinSlam'); S.shake(.55); const [x, z] = at(0, 1.4); S.play('unfinCleave', x, z, { facing: yaw, overrides: { radius: 1.6, length: 1.6 } }); blaze?.puff(S.at.x, S.y0 + .3, S.at.z, 26, { kind: 1, size: .055, speed: 6, up: 3, sec: 1 }); soot(S.at.x, S.y0 + .3, S.at.z, 10, { speed: 2.6, up: .5 }); }],
       [2.35, () => S.sfx('unfinRoar')], [3.35, () => S.sfx('unfinCool')],
       [4.45, () => { S.sfx('unfinCatch'); S.shake(.15); const b = S.bone('plate'); if (b) { b.getWorldPosition(from); b.scale.setScalar(.001); off = !!props?.makePlate(e.mdl.body, e.mdl.body.children[0].scale.x); } }],
-      [4.92, () => { if (off) { S.sfx('unfinAnvil', { volume: .8 }); S.shake(.18); const [x, z] = at(-1.7, 1.5); blaze?.puff(S.at.x + x, S.y0 + .2, S.at.z + z, 14, { kind: 1, size: .04, speed: 3, up: 2, sec: .7 }); } }],
+      [4.92, () => { if (off) { S.sfx('unfinAnvil', { volume: .8 }); S.shake(.18); const [x, z] = at(-.9, 3.4); blaze?.puff(S.at.x + x, S.y0 + .2, S.at.z + z, 14, { kind: 1, size: .04, speed: 3, up: 2, sec: .7 }); } }],
       [6.05, () => S.sfx('unfinLast')],
     ],
     update(t, dt) {
@@ -87,10 +89,10 @@ export function die(S) {
       if (leave > .02) { bone('chest'); owe += 90 * leave * dt; const [x, z] = at(0, .5); while (owe > 1) { owe--; blaze?.puff(p.x + x, p.y + .2, p.z + z, 1, { size: .62, speed: .8, up: 5.2, sec: .95, wide: .28 }); } }
       if (t > 3.2 && t < 5.6 && Math.random() < dt * 9) { bone(Math.random() < .5 ? 'chest' : 'shL'); soot(p.x, p.y + .4, p.z, 1, { size: .75 }); } if (t > 3 && t < 4.6 && Math.random() < dt * 26) { const [x, z] = at(Math.random() * 2.4 - 1.2, -.9); blaze?.puff(S.at.x + x, S.y0 + .6 + Math.random() * 2.4, S.at.z + z, 1, { kind: 1, size: .045, speed: .8, up: 1.4, sec: 1.6 }); }
       // the plate that was never finished: it slides off, hits the floor, rocks, and lies there
-      if (off) { const u = t - 4.45, [x, z] = at(-1.75, 1.55), fall = sat(u / .47), hop = u > .47 ? .5 * Math.max(0, Math.sin(Math.min(1, (u - .47) / .34) * 3.1416)) : 0, k = sat(u / .85); props.placePlate(from.x + (S.at.x + x - from.x) * k, S.y0 + .42 + (from.y - S.y0 - .42) * (1 - fall * fall) + hop, from.z + (S.at.z + z - from.z) * k, yaw + 2.6 * (1 - (1 - k) ** 2)); }
+      if (off) { const u = t - 4.45, [x, z] = at(-.9, 3.5), fall = sat(u / .47), hop = u > .47 ? .5 * Math.max(0, Math.sin(Math.min(1, (u - .47) / .34) * 3.1416)) : 0, k = sat(u / .85); props.placePlate(from.x + (S.at.x + x - from.x) * k, S.y0 + .42 + (from.y - S.y0 - .42) * (1 - fall * fall) + hop, from.z + (S.at.z + z - from.z) * k, yaw + 2.6 * (1 - (1 - k) ** 2)); }
       // one ember stays in the dark furnace, and goes out
       bone('chest'); const [x, z] = at(0, .62); q.set(p.x + x, p.y + .05, p.z + z); spark(q, .85, t > 4.2 ? sat((t - 4.2) * 2) * last * .9 : 0);
     },
-    end() { skin.force(null); skin.stage = null; props?.stowPlate(); const b = S.bone('plate'); if (b) b.scale.setScalar(1); blaze?.puff(S.at.x, S.y0 + 1.4, S.at.z, 22, { kind: 2, size: 1.3, speed: 1.4, up: 1.2, sec: 1.8, wide: 1 }); e.g.visible = false; e.lift = 0; },
+    end() { skin.force(null); skin.stage = null; props?.stowPlate(); props?.makeWay?.(0, 0, null); const b = S.bone('plate'); if (b) b.scale.setScalar(1); blaze?.puff(S.at.x, S.y0 + 1.4, S.at.z, 22, { kind: 2, size: 1.3, speed: 1.4, up: 1.2, sec: 1.8, wide: 1 }); e.g.visible = false; e.lift = 0; },
   };
 }

@@ -75,7 +75,7 @@ export function createUnfinished(env) {
     caught() { throwing = null; props.stowPlate(); },
     // The Last Blow. t = seconds until the blast
     open(x, z, t, lvl, first) {
-      roar = { x, z, t: -t, for: t, from: first ? K.R.open : 0, front: -1, hit: false, lvl }; skin.charge(t); sfx('unfinDoors'); looks.add(null, first ? .9 : .05, null, () => { if (roar) sfx('unfinRoar'); }); looks.mood.play(K.R.look.mood, [.10, .015, .03], .46, .7, t - .4, .7);
+      roar = { x, z, t: -t, for: t, from: first ? .5 : 0, front: -1, hit: false, lvl }; skin.charge(t); sfx('unfinDoors'); looks.add(null, first ? .9 : .05, null, () => { if (roar) sfx('unfinRoar'); }); looks.mood.play(K.R.look.mood, [.10, .015, .03], .46, .7, t - .4, .7);
       if (first) banner('The furnace opens. Get behind an anvil'); env.hint?.('unfinChoke', 'Hit the open furnace from the front, and he chokes on it');
     },
     blast(x, z) {

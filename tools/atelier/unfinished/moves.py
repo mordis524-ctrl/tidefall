@@ -205,8 +205,8 @@ def fall():       # the end. The fire tears out of every gap, he goes down on bo
         (2.4, dict(hip=(0, -.50, -.05), spine=(0, 4, 0), head=(0, -16, 0), fan=(95,), wind=(0, 3, -5))),
         (3.1, dict(spine=(0, -4, 0), head=(0, -26, 0), fan=(105,), RH=(-.03, .86, .46))),
         (3.9, dict(hip=(0, -.52, -.05), spine=(0, 16, 0), head=(0, 10, 4), wind=(0, 0, 0))),
-        (4.5, dict(hip=(0, -.55, -.03), spine=(0, 34, 0), head=(0, 38, 6), RH=(-.03, .80, .48), fan=(118,))),
-        (4.75, dict(spine=(0, 33, 0), head=(0, 36, 6), fan=(112,))),
-        (6.0, dict(spine=(0, 34, 0), head=(0, 38, 6), fan=(114,)))], 6.0)
+        (4.5, dict(hip=(0, -.55, -.10), spine=(0, 26, 0), head=(0, 36, 4), RH=(-.03, .82, .52), fan=(118,))),
+        (4.75, dict(spine=(0, 25, 0), head=(0, 33, 4), fan=(112,))),
+        (7.4, dict(spine=(0, 26, 0), head=(0, 36, 4), fan=(114,)))], 7.4)
 
 ALL = dict(idle=idle, idle2=idle2, idle3=idle3, walk=walk, walk2=walk2, walk3=walk3, raw1=raw1, raw2=raw2, raw3=raw3, cut1=cut1, cut2=cut2, cut3=cut3, rough=rough, rough2=rough2, quench=quench, throw=throw, catch=catch, blow=blow, stunned=stunned, rise=rise, fall=fall)
