@@ -24,7 +24,7 @@ html.glassTide:not(#_#__#___#____) body #tip{--u:max(calc(var(--u0)*var(--ws)),m
 /* ---- the small map; its words stay readable ---- */
 #tfMini{zoom:var(--mz)}
 #tfMini button{font-size:max(13px,calc(12.5px/var(--mz)))}
-#tfMini .chartNote b{font-size:max(16px,calc(14px/var(--mz)))}
+#tfMini .chartNote b{font-size:max(16px,calc(12.5px/var(--mz)))}
 #tfMini .chartNote span{font-size:max(13px,calc(12.5px/var(--mz)))}
 
 /* ---- words on the fight screen that would get too small in a small window ---- */
