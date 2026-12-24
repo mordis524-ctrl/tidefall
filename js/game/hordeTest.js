@@ -23,6 +23,7 @@ export const horde = surges ? (() => {
   }
   function spawn(q) {
     const [x, z] = safeSpot(q.x, q.z, 3, 2.4); makeEnemy(q.type, x, z); const e = enemies.at(-1); if (q.elite) elites.makeElite(e);
+    e.max = e.hp = Math.max(1, Math.round(e.max * HORDE.soft.hp)); if (!q.elite) { e.def.dmg = Math.max(1, Math.round(e.def.dmg * HORDE.soft.dmg)); if (e.def.specialScale) e.def.specialScale *= HORDE.soft.dmg; }
     e.def.xp = Math.max(1, Math.round(e.def.xp * share)); burst(x, .6, z, new THREE.Color(2.4, .9, .3), 5);
   }
   function surge(i) { n = i; t = 0; packs = surges[i].map(p => ({ ...p })); sfx('wave'); banner(HORDE.words[i] || '', '', 1.8); $('wave').textContent = `Horde ${i + 1} / ${surges.length}`; }
@@ -38,7 +39,7 @@ export const horde = surges ? (() => {
       if (line.length) { drip -= dt; if (drip <= 0) { spawn(line.shift()); drip = HORDE.gap; } wait = HORDE.breath; return; }
       if (packs.length) { wait = HORDE.breath; return; }
       const left = alive();
-      if (n < surges.length - 1) { if (left <= HORDE.next.left) wait -= dt; if (wait <= 0 || t > HORDE.next.after) surge(n + 1); }
+      if (n < surges.length - 1) { if (left <= HORDE.next.left[n]) wait -= dt; if (wait <= 0 || t > HORDE.next.after) surge(n + 1); }
       else if (!left) { over = true; sfx('victory'); banner(HORDE.done, 'victory', 3); $('wave').textContent = 'Cleared'; runTreasure(HORDE.reward, player.position.x, player.position.z); }
     },
   };

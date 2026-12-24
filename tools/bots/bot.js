@@ -190,7 +190,7 @@ export function createBot(cls, skill, sees = () => true, fetch = 1e9) {
     if (hold <= 0 && !st.spin && !st.jump) {
       const use = (k, to) => { if (st.cd[k] > 0 || !isOpen(G.hero, k)) return false; I.cast(k, to); hold = S.hold * (1 + Math.random()); return true; };
       if (cls === 'warrior') {
-        if (((foe === G.boss && D < 6) || (S.kite ? near(7) >= 4 && (st.hp < st.maxHp * .5 || globalThis.tfRun.info().type === 'elite') || foe.elite && D < 4 : near(7) >= 4)) && use('R', at)) return;
+        if (((foe === G.boss && D < 6) || (S.kite ? near(7) >= 4 && (st.hp < st.maxHp * .5 || globalThis.tfRun?.info().type === 'elite') || foe.elite && D < 4 : near(7) >= 4)) && use('R', at)) return;
         if (S.kite && !G.boss && D <= 3 && (near(4) >= 2 || foe.elite) && use('E', at)) return;
         if (D > 3 && D < 8 && (S.kite || Math.random() < .5) && !noted.some(h => !h.arrow && h.in(at.x, at.z)) && use('E', at)) return;
         if ((near(3) >= 2 || (big && D < 2.8)) && use('W', at)) return;
@@ -264,7 +264,7 @@ export async function play({ cls, skill, lvl = 1, weapon, from = 0, only = null,
   if (only == null) { I.heroSnapshot(); out.hero = JSON.parse(JSON.stringify(G.hero)); }
   G.boss = null; return out;
 }
-// ---------- the horde test room (?horde, js/game/hordeTest.js; tools/bots/horde.mjs) ----------
+// ---------- the horde test room (?horde, js/game/hordeTest.js; node tools/bots/duel.mjs --horde <zone>) ----------
 export async function hordeRun({ cls, skill, lvl = 10, weapon = 'rare', pots = 3, seed = 1, limit = 240 }) {
   let s = seed * 7919 >>> 0; Math.random = () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   for (let i = 0; i < seed * 13; i++) rng();
