@@ -25,7 +25,7 @@ import { bossScene, updateOffScreen, BOSS_WAVE, BRAINS, EDITING, G, IS_TOWN, LAB
   elites, enemies, engine, fireFx, fx, heroModel, hurtPlayer, labTick, lens, looks, makeEnemy, marker, minions, 
   petFollow, pickType, player, rares, revealLater, revealTreasure, runTreasure, safeSpot, saveNow, souls, spawnBoss, 
   st, poof, clearAim, startGame, startWave, stones, tickHits, tickStatuses, toast, travel, updBossSys, updateArrows, updateCamera, updateEnemies, updateHero, 
-  gainXp, moveTo, updateHud, updatePickups, updateScenery, updateStatusLooks, updateWarGlow, updateWater, warWeapon, visuals, warmFight, WAIT, folk, weaponLooks, keepShaders } from './index.js';
+  gainXp, moveTo, updateHud, updatePickups, updateScenery, driftMotes, keepMotes, updateStatusLooks, updateWarGlow, updateWater, warWeapon, visuals, warmFight, WAIT, folk, weaponLooks, keepShaders } from './index.js';
 
 import * as GAME from './index.js';import * as WORLD from '../world.js';import { createFavors } from '../favors/favors.js'; // FAVORS:
 
@@ -62,12 +62,12 @@ if(!G.hero)player.position.set(ZONE.playerStart[0],0,ZONE.playerStart[1]);
 camera.position.set(0,17,21);
 if(G.vale)camera.position.set(player.position.x,12.5,player.position.z+9.5); // OPENWORLD: start on the ferry
 // SCENE VIEWER (js/boss/viewer.js, test links only): one short step of only what a boss scene is made of, undrawn
-function sceneStep(dt){G.t+=dt;G.vale?.update(dt,G.t,G.boss,G.bossBeaten);updBossSys(dt);updateEnemies(dt);bossScene.update(dt);tickFx(dt);
-  heroModel.update(dt,{walking:false,speed:1,swing:0,spin:0});bossScene.hands();updateCamera(dt);lens.render(camera,dt,()=>visuals.render(camera,dt,()=>{}));}
+function sceneStep(dt){G.t+=dt;G.vale?.update(dt,G.t,G.boss,G.bossBeaten);updBossSys(dt);updateEnemies(dt);fireFx.update(dt,G.t,enemies);bossScene.update(dt);tickFx(dt);
+  heroModel.update(dt,{walking:false,speed:1,swing:0,spin:0});bossScene.hands();updateCamera(dt);lens.render(camera,dt,()=>visuals.render(camera,dt,()=>{}));driftMotes(dt*60);}
 const tickFx=dt=>{for(let i=fx.length-1;i>=0;i--){const f=fx[i];f.life-=dt;const k=1-f.life/f.max;f.upd(f,Math.min(k,1),dt);if(f.life<=0)dropFx(i);}};
 const dropFx=i=>{const f=fx[i];scene.remove(f.mesh);f.mesh.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.material)o.material.dispose();if(o.geometry&&!o.isSprite&&!o.userData.shared)o.geometry.dispose();});fx.splice(i,1);};
 const picture=dt=>lens.render(camera,dt,()=>visuals.render(camera,dt,()=>composer.render()));   // GRAPHICS
-G.filmKit={step:sceneStep,clearFx(){while(fx.length)dropFx(0);lens.drop();visuals.calm();},lens,scenes:bossScene.scenes,door:bossScene.door,hero:heroModel,player,brains:BRAINS,canvas:renderer.domElement};
+G.filmKit={step:sceneStep,clearFx(){while(fx.length)dropFx(0);fireFx.clear();lens.drop();visuals.calm();},lens,scenes:bossScene.scenes,door:bossScene.door,hero:heroModel,player,brains:BRAINS,canvas:renderer.domElement,keepMotes};
 function frame(_,hidden){
   if(G.film&&!hidden){const go=G.film.turn();if(go!=='step'){if(go==='draw'){picture(0);G.film.drawn();}clock.getDelta();requestAnimationFrame(frame);return;}}   // SCENE VIEWER: stopped = the picture stays as it is
   const dt=G.film?G.film.dt:Math.min(clock.getDelta(),.05);   // CO-OP: hidden = this tab is in the background; the fight goes on, undrawn

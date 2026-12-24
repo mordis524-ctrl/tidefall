@@ -37,15 +37,15 @@ function keepFoe(e) {
 }
 
 export function openViewer(G, bossName) {
-  const { scenes, step, clearFx, lens, hero, player, brains, door, canvas } = G.filmKit, name = scenes.name, ui = panel();
+  const { scenes, step, clearFx, lens, hero, player, brains, door, canvas, keepMotes } = G.filmKit, name = scenes.name, ui = panel();
   let kind = '', last = 1, n = 0, goal = null, ask = null, playing = false, speed = 1, fresh = false, dirty = false, snap = false, rest = 0, then = 0, t0 = 0, newest = 0, putBack = null, random = null, dice = null;
   let seed = 1; const roll = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 
   function remember(e) {
-    const body = keepBody(e.g, e.mdl?.mixer), foe = keepFoe(e), me = keepBody(player, hero.mixer), lamps = door?.keep?.(), prints = door?.tracks?.keep?.(), shake = G.shake;
-    return () => { clearFx(); brains.emberTyrant?.floor?.clear(); foe(); body(); me(); lamps?.(); prints?.(); G.shake = shake; G.t = t0; };
+    const body = keepBody(e.g, e.mdl?.mixer), foe = keepFoe(e), me = keepBody(player, hero.mixer), lamps = door?.keep?.(), prints = door?.tracks?.keep?.(), shake = G.shake, air = keepMotes();
+    return () => { clearFx(); brains.emberTyrant?.floor?.clear(); foe(); body(); me(); lamps?.(); prints?.(); air(); G.shake = shake; G.t = t0; };
   }
-  function rewind() { hush(true); scenes.again(putBack); n = 0; }
+  function rewind() { hush(true); n = 0; scenes.again(putBack); }
 
   // ---------- what js/boss/entrance.js and the game's frame ask of it ----------
   const film = {
@@ -80,7 +80,7 @@ export function openViewer(G, bossName) {
       if (playing && n >= last) stop(); ui.show(n, last, playing);
     },
   };
-  function clock() { n++; G.t = t0 + (n - 1) * STEP; newest = Math.max(newest, G.t + STEP); }   // the step itself adds the rest
+  function clock() { n++; G.t = t0 + (n - 1) * STEP; newest = Math.max(newest, G.t + STEP); film.roll(); }   // the step itself adds the rest
   scenes.film = film;
 
   // ---------- the buttons ----------
@@ -107,10 +107,10 @@ export function openViewer(G, bossName) {
     const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'css/bossViewer.css'; document.head.append(css);
     const box = document.createElement('div'); box.id = 'bossViewer'; box.hidden = true;
     const sign = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`, PLAY = sign('<path d="M7 4.5v15l12.5-7.5z"/>'), STOP = sign('<path d="M6 5h4.2v14H6zM13.8 5H18v14h-4.2z"/>');
-    box.innerHTML = `<div class="bar"><button data-b="play" class="big"></button><button data-b="back" aria-label="Back 0.1 seconds" title="Back 0.1 seconds (left arrow)">${sign('<path d="M17 5v14L7 12z"/>')}</button>
+    box.innerHTML = `<div class="bvBar"><button data-b="play" class="bvPlay"></button><button data-b="back" aria-label="Back 0.1 seconds" title="Back 0.1 seconds (left arrow)">${sign('<path d="M17 5v14L7 12z"/>')}</button>
       <input type="range" min="1" step="1" aria-label="Moment of the scene"><button data-b="on" aria-label="On 0.1 seconds" title="On 0.1 seconds (right arrow)">${sign('<path d="M7 5v14l10-7z"/>')}</button>
-      <output><b>0.0</b> <span></span></output><span class="speeds" role="group" aria-label="Speed">${SPEEDS.map(s => `<button data-s="${s}" aria-pressed="${s === 1}">${s}x</button>`).join('')}</span>
-      <button data-b="snap" aria-label="Save this picture" title="Save this picture">${sign('<path d="M8.6 5 7.4 7H4.5A1.5 1.5 0 0 0 3 8.5v9A1.5 1.5 0 0 0 4.5 19h15a1.5 1.5 0 0 0 1.5-1.5v-9A1.5 1.5 0 0 0 19.5 7h-2.9l-1.2-2zM12 9a4 4 0 1 1 0 8 4 4 0 0 1 0-8z" fill-rule="evenodd"/>')}</button><button data-b="go" class="go"></button></div>`;
+      <output><b>0.0</b> <span></span></output><span class="bvSpeeds" role="group" aria-label="Speed">${SPEEDS.map(s => `<button data-s="${s}" aria-pressed="${s === 1}">${s}x</button>`).join('')}</span>
+      <button data-b="snap" aria-label="Save this picture" title="Save this picture">${sign('<path d="M8.6 5 7.4 7H4.5A1.5 1.5 0 0 0 3 8.5v9A1.5 1.5 0 0 0 4.5 19h15a1.5 1.5 0 0 0 1.5-1.5v-9A1.5 1.5 0 0 0 19.5 7h-2.9l-1.2-2zM12 9a4 4 0 1 1 0 8 4 4 0 0 1 0-8z" fill-rule="evenodd"/>')}</button><button data-b="go" class="bvGo"></button></div>`;
     document.body.append(box); const $ = s => box.querySelector(s), slider = $('input'), time = $('output b'), all = $('output span'), pp = $('[data-b=play]'), end = $('[data-b=go]'); let shown = null;
     const press = { play: () => playing ? stop() : play(), back: () => by(-1), on: () => by(1), snap: () => { snap = dirty = true; if (playing) stop(); }, go };
     box.addEventListener('click', ev => {
@@ -129,7 +129,7 @@ export function openViewer(G, bossName) {
       open(k, max) { box.hidden = false; document.body.classList.add('bossViewer'); slider.max = max; all.textContent = '/ ' + (max / RATE).toFixed(1) + ' s'; end.textContent = k === 'die' ? 'Go on' : 'Start the fight'; this.show(1, max, true); },
       shut() { box.hidden = true; document.body.classList.remove('bossViewer'); },
       show(at, max, on) { slider.value = at; slider.style.setProperty('--k', at / max); time.textContent = (at / RATE).toFixed(1); if (shown !== on) { shown = on; pp.innerHTML = on ? STOP : PLAY; pp.title = (on ? 'Stop' : 'Play') + ' (space bar)'; pp.setAttribute('aria-label', on ? 'Stop' : 'Play'); } end.classList.toggle('now', at >= max && !on); },
-      saved() { const b = $('[data-b=snap]'); b.classList.add('done'); setTimeout(() => b.classList.remove('done'), 900); },
+      saved() { const b = $('[data-b=snap]'); b.classList.add('bvDone'); setTimeout(() => b.classList.remove('bvDone'), 900); },
     };
   }
   return film;
