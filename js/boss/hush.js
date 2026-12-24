@@ -73,7 +73,7 @@ export function createHush(env) {
     reap(x, z, ang, lvl) { const w = K.W.strike; props.print(x, z, ang, 1); props.print(x, z, ang, -1); sfx('hushStep'); looks.warnCircle(K.W.look.warn, x, z, w.radiusM, w.windup, lvl); rounds.push({ x, z, ang, t: w.windup, there: false, lvl }); sfx('hushTick'); },
     feathers(list, lvl, base = 0) {
       const f = K.E, y = headAt().y - 1.2; if (!base) props.throwMantle(f.first + list.length * f.every[(lvl || 1) - 1]); sfx('hushFeathers'); kicked = false;
-      list.forEach(([x, z, land], i) => { spot.set(boss.g.position.x, y, boss.g.position.z); props.feather(base + i, x, z, spot, base ? .7 : f.hang, land); plumes.push({ i: base + i, x, z, land, t: 0, lvl, down: false, mark: base ? .05 : i * f.shownEvery + .25 }); });
+      list.forEach(([x, z, land], i) => { spot.set(boss.g.position.x, y, boss.g.position.z); props.feather(base + i, x, z, spot, base ? .7 : f.hang, land); plumes.push({ i: base + i, x, z, land, t: 0, lvl, down: false, mark: Math.max(base ? .05 : .25, land - f.shown) }); });
     },
     // her own feather, back into her mask
     kick(i) {

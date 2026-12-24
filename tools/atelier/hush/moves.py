@@ -117,12 +117,12 @@ def rise():       # the entrance, her back to us (the scene turns her): she wait
         (4.55, R(hip=(0, -.03, 0), LF=(-.04, 0, .10), RF=(0, .04, -.06), fan=(22,))), (4.95, R(head=(4, 10, -4), **HUSHED)), (5.9, R(head=(4, 6, -4), **HUSHED)), (6.6, R())], 6.6)
 
 def fall():       # the end: the mask breaks. She holds it together with both hands, goes down on her knees, and it falls anyway
-    face = dict(RH=(-.13, 1.42, .28), LH=(.11, 1.46, .28), LD=(-.8, .5, .1), Lg=(.35,), Re=(-1, -.5, .1), Le=(1, -.5, .1), C=(-.55, .80, -.10))
+    face = dict(RH=(-.54, 1.16, -.04), LH=(.06, 1.44, .28), LD=(-.8, .5, .1), Lg=(.35,), Re=(-1, -.3, -.4), Le=(1, -.5, .1), C=(-.30, .94, -.12))      # one hand on the mask; the glaive stands beside and behind her, never across her face
     return bake([(0, R(hip=(0, -.05, -.10), hipR=(10, -8, 0), spine=(10, -22, 6), head=(-10, -26, 14), RH=(-.50, 1.14, .02), C=(-.60, .55, .3), LH=(.46, 1.24, .08), LF=(0, 0, .02), RF=(-.02, 0, -.20), fan=(30,))),
         (.55, dict(face, hip=(0, -.14, -.02), hipR=(0, 12, 0), spine=(0, 26, 0), head=(0, 20, -8), fan=(10,))),
         (.95, dict(hip=(0, -.10, -.04), spine=(0, 10, 8), head=(0, 6, 16))), (1.30, dict(hip=(0, -.18, -.02), spine=(0, 30, -8), head=(0, 26, -14))),
         (1.62, dict(face, hip=(0, -.06, -.08), hipR=(0, -6, 0), spine=(0, -24, 0), head=(0, -26, 0), fan=(50,))),      # her back bends: the cry nobody hears
-        (2.20, dict(hip=(0, -.05, -.08), hipR=(0, -7, 0), spine=(0, -27, 0), head=(0, -32, 4), RH=(-.44, 1.36, .10), LH=(.42, 1.40, .10), C=(-.75, .60, .2), Lg=(0,), LD=(-.3, .4, .85), fan=(56,))),
+        (2.20, dict(hip=(0, -.05, -.08), hipR=(0, -7, 0), spine=(0, -27, 0), head=(0, -32, 4), RH=(-.56, 1.26, -.06), LH=(.42, 1.40, .10), C=(-.62, .77, -.10), Lg=(0,), LD=(-.3, .4, .85), fan=(56,))),
         (2.75, dict(hip=(0, -.60, .06), hipR=(0, 10, 0), spine=(0, 14, 0), head=(0, 10, 6), LF=(.01, .02, -.40), RF=(-.02, .02, -.44), Ly=(70, 6), Ry=(70, 6), RH=(-.40, .62, .20), C=(-.92, -.10, .36), LH=(.34, .62, .24), LD=(-.2, .2, .95), Lg=(.2,), fan=(26,))),
         (3.1, dict(hip=(0, -.59, .06), spine=(0, 20, 0), head=(0, 22, 8))),
         (4.2, dict(hip=(0, -.61, .04), hipR=(0, 6, 0), spine=(0, 20, 3), head=(0, 26, 12), RH=(-.36, .40, .22), C=(-.96, -.12, .24), LH=(.27, .42, .28), fan=(8,))), (6.4, dict(hip=(0, -.62, .04), spine=(0, 22, 3), head=(0, 28, 12), RH=(-.35, .39, .22), LH=(.26, .41, .28), fan=(6,)))], 6.4)

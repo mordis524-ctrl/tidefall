@@ -44,7 +44,7 @@ function giant(S, V) {
 export function enter(S) {
   const { THREE, sat, smooth, first } = S, V = view(S), { yaw, cam, at } = V, G = first ? giant(S, V) : null, flakes = snow(S), away = yaw + Math.PI, col = new THREE.Color(.95, 1.35, 1.6);
   if (first) S.cue('rise', CUT); else S.cue('riseLate');
-  const R = (a, b) => a + Math.random() * (b - a), [gx, gz] = at(-.4, 4.1), chunks = pieces(S, first ? Array.from({ length: S.low ? 26 : 46 }, (_, i) => { const x = R(-1.6, 1.6), z = R(-1, 1); return { x: S.at.x + gx + x, y: S.y0 + R(.2, 2.6), z: S.at.z + gz + z, vx: x * R(.8, 2.2), vy: R(1, 5), vz: z * R(.8, 2.2), s: [R(.10, .30), R(.12, .40), R(.10, .28)] }; }) : [], ['#d9f2ff', '#9fd4ff', '#6fa9f5'], { glow: '#1a4bb8', sink: 2.2 });
+  const R = (a, b) => a + Math.random() * (b - a), [gx, gz] = at(-.9, 4.1), chunks = pieces(S, first ? Array.from({ length: S.low ? 26 : 46 }, (_, i) => { const x = R(-1.6, 1.6), z = R(-1, 1); return { x: S.at.x + gx + x, y: S.y0 + R(.2, 2.6), z: S.at.z + gz + z, vx: x * R(.8, 2.2), vy: R(1, 5), vz: z * R(.8, 2.2), s: [R(.10, .30), R(.12, .40), R(.10, .28)] }; }) : [], ['#d9f2ff', '#9fd4ff', '#6fa9f5'], { glow: '#1a4bb8', sink: 2.2 });
   // the cut itself: one bright line through the picture, where the blade went
   const line = first ? S.add(new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, depthTest: false, toneMapped: false, side: THREE.DoubleSide, uniforms: { k: { value: 0 } }, vertexShader: 'varying vec2 q; void main(){ q=uv*2.-1.; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'varying vec2 q; uniform float k; void main(){ float w=(1.-abs(q.x))*(1.-k), d=abs(q.y)/max(w,.001), a=smoothstep(1.,.2,d)*smoothstep(1.,.7,k); if(a<.01) discard; gl_FragColor=vec4(mix(vec3(.35,.95,1.35),vec3(1.1,1.25,1.35),smoothstep(.6,.0,d)),a); \n#include <colorspace_fragment>\n}' }))) : null;
   if (line) { line.position.set(S.at.x + gx, S.y0 + 2.6, S.at.z + gz); line.rotation.set(0, yaw, .16); line.scale.set(15, .75, 1); line.renderOrder = 9; line.visible = false; }
@@ -56,7 +56,7 @@ export function enter(S) {
     ] : [[3.8, ...cam(1.5, 1.5, 7.6, 0, 2.7, 0)], [4.7, ...cam(.3, 1.9, 6.7, 0, 3.05, 0)], [5.1, ...cam(-.2, 2.2, 6.1, 0, 3.0, 0)], [6.7, ...cam(-.35, 2.2, 6.7, 0, 2.85, 0)]],
     events: [
       [.05, () => S.sfx('hushWind')], [1.0, () => { S.sfx('iceThud'); S.shake(.3); }], [1.35, () => { S.sfx('iceThud'); S.shake(.22); }], [1.7, () => { S.sfx('boss'); S.shake(.26); }], [2.0, () => { S.sfx('iceThud'); S.shake(.3); }],
-      [CUT - .05, () => S.sfx('hushCut')], [CUT, () => { if (line) line.visible = true; S.shake(.10); S.play('hushSweep', 0, 0, { facing: yaw, overrides: { span: 3.2, radius: 6, height: 3.4 } }); }],
+      [CUT - .05, () => S.sfx('hushCut')], [CUT, () => { if (line) line.visible = true; S.shake(.10); }],
       [SLIDE, () => S.sfx('iceCrack')], [CRASH, () => { G?.hide(); chunks.go(); S.sfx('shatter'); S.sfx('iceBurst'); S.shake(.5); S.burst(S.at.x + gx, S.y0 + 1.6, S.at.z + gz, col, 46); S.play('hushChop', gx, gz, { level: 3, overrides: { radius: 3.4, duration: 2.2 } }); }],
       [4.55, () => S.sfx('hushTick')], [4.95, () => S.sfx('hushStill')],
     ],
@@ -64,7 +64,7 @@ export function enter(S) {
       flakes(t, null); S.light(.72 + .28 * smooth((t - 5.8) / .8)); const turn = smooth((t - 3.85) / .72); S.put(0, 0, 0, away + Math.PI * turn);
       skin.force({ lit: t < 4.5 ? (t > 2.1 && t < 2.7 ? .8 * Math.sin((t - 2.1) / .6 * 3.14) : 0) : smooth((t - 4.5) / .3) * (1 - .9 * smooth((t - 5.9) / .7)), open: .10, vein: t < 4.5 ? .05 : .5 * smooth((t - 4.5) / .4), wide: 0 });
       chunks.update(dt); if (t > 4.05) chunks.m.visible = false; if (line) { line.material.uniforms.k.value = sat((t - CUT) / .5); line.visible = t >= CUT && t < CUT + .5; }
-      if (!G) return; const k = sat((t - 1) / (CUT - 1.05)), out = 17 - (17 - 4.1) * (1 - (1 - k) ** 1.35), [x, z] = at(-3.4 + 3.0 * smooth(k * 1.1), out);
+      if (!G) return; const k = sat((t - 1) / (CUT - 1.05)), out = 17 - (17 - 4.1) * (1 - (1 - k) ** 1.35), [x, z] = at(-3.6 + 2.7 * smooth(k * 1.1), out);
       if (t < CRASH) { for (const g of G.root) g.visible = t > .95; G.put(S.at.x + x, S.at.z + z, yaw + Math.PI, t < CUT ? .10 * Math.abs(Math.sin(t * 9)) : 0); }
       if (t < 1.95) { if (play !== 'walk') { play = 'walk'; G.play('walk', 0, 2.1); } } else if (play !== 'attack') { play = 'attack'; G.play(play, .16, .75); }
       if (t < CUT + .02) G.update(dt); if (t < CRASH) { const u = Math.max(0, t - SLIDE); G.cut(t < CUT, .06 * smooth((t - CUT) / .3) + 1.6 * u * u * 3.2, Math.max(0, u - .28) ** 2 * 16); G.freeze(smooth((t - CUT) / .55)); }
