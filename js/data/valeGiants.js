@@ -30,7 +30,7 @@ export const giants=[
         look:'moonHalo',after:1.35,shake:.5,sound:['haloCall','bloomOpen']}],
     fury:{pause:.8,line:'Mistralune calls down the whole sky!',moves:[
       {name:'Falling stars',shape:'circle',at:'hero',r:3.3,wind:1,hit:.9,count:4,gap:.5,
-        look:'moonStar',size:{size:1.2,stand:.6,lit:.26},after:1.25,shake:.38,sound:['','starHit']},
+        look:'moonStar',size:{size:1.2,stand:.3,lit:.26,puff:.6},after:.95,shake:.38,sound:['','starHit']},
       {name:'Moon halo',shape:'ring',at:'self',inner:3.2,r:10,wind:1.2,hit:1.1,
         look:'moonHalo',after:1.35,shake:.5,sound:['haloCall','bloomOpen']},
       {name:'Starfall',shape:'circle',at:'hero',r:4.4,wind:1.1,hit:1.2,
