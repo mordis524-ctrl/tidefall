@@ -150,7 +150,7 @@ function reach(body, c) {
 
 // ---------- any key skips (caught before the game or a menu sees it) ----------
 if (scenes) {
-  const stop = ev => { if (!scenes.active) return; if (ev.repeat) { ev.stopImmediatePropagation(); ev.preventDefault(); return; } if (ev.type === 'keydown' && /^(Shift|Control|Alt|Meta|F\d+)/.test(ev.key)) return; scenes.skip(); ev.stopImmediatePropagation(); if (ev.type === 'keydown') ev.preventDefault(); };
+  const stop = ev => { if (!scenes.active || G.film) return;   /* SCENE VIEWER: it has the keys */ if (ev.repeat) { ev.stopImmediatePropagation(); ev.preventDefault(); return; } if (ev.type === 'keydown' && /^(Shift|Control|Alt|Meta|F\d+)/.test(ev.key)) return; scenes.skip(); ev.stopImmediatePropagation(); if (ev.type === 'keydown') ev.preventDefault(); };
   addEventListener('keydown', stop, true); addEventListener('pointerdown', stop, true);
 }
 globalThis.tfScene = bossScene;   // for automated checks
