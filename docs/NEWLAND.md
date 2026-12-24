@@ -70,8 +70,8 @@ Four strengths. A level shows over each one, and the land itself warns you first
 | **The Shepherd of No Sheep** | 40 | Redmoon Moor | Nine meters of quiet in a felt coat, with a lantern crook and hundreds of small bells on empty collars. The flock can't be seen, only heard, and the grass bends where it runs. Run from him at first |
 | **What the Bay Is For** | none shown | Out past the boats | Nobody fights it yet. A light under the water as wide as the harbor that turns when you stand on the breakwater too long |
 
-## Status (Dec 23, 6:20 pm, paused by the owner for a fresh chat)
-**On this branch, checked, but NOT live yet:** the six creatures, the Big Ring, and the story fixes of land/play (on `main` main quest 7 cannot be finished). `main` has moved on: merge it first.
+## Status (Dec 23, evening)
+**Everything on this branch is live** (behind the password and the key) by the owner's word, 7:53 pm: the six creatures, the Big Ring, the story fixes. Checked after the merge: all check scripts, six places opened, main quest 7 played to its end, two players through the Keep. **The owner now plays Redmoon for the first time, as a new player: don't tell him the story before he has.**
 
 On a machine of your own: `?play&zone=redmoon&lvl=20`, or `?zone=redmoon&tester` for a level 20 hero that is saved.
 | # | Job | State | Score | Where |
@@ -85,11 +85,11 @@ On a machine of your own: `?play&zone=redmoon&lvl=20`, or `?zone=redmoon&tester`
 | 7 | World bosses | done; the camera steps back further | 9 to 9.5 | nobody has fought them by hand |
 | 8 | Dungeon Just for Now | done, played through with a stepped clock | 8.8 to 9.5 | docs/design/checkroom-models-status.md |
 | 9 | Tower: floors 1, 3, 4, 6, 7, 9, 10, 12 | done | 9.2 to 9.5 | docs/design/tower-status.md |
-| 10 | Pet battle: rules and one battle with Winnie on the quay | done. **Stop: the owner plays it before more is built** | 9 to 9.5 | docs/design/pet-battles.md, `&battle=winnie` |
-| 11 | Six creatures of the land's own, in all 20 camps | done, not live. A hero with every ability still clears many camps in 2 to 5 seconds | 8.8 to 9.2 | docs/design/redmoon-creatures.md, `redmoon-creatures-test.html` |
+| 10 | Pet battle: rules and one battle with Winnie on the quay | done. **Paused by the owner (Dec 23, 7:33 pm).** He found it too complicated and three on three too slow: later one on one, plain words, numbers on the buttons | 9 to 9.5 | docs/design/pet-battles.md, `&battle=winnie` |
+| 11 | Six creatures of the land's own, in all 20 camps | done, live. A hero with every ability still clears many camps in 2 to 5 seconds | 8.8 to 9.2 | docs/design/redmoon-creatures.md, `redmoon-creatures-test.html` |
 | 12 | The Long Arm: is Blender good enough for a menacing boss? | done, live on his test page. **The owner really likes him** (3:12 pm) | 8.5 to 9 | docs/design/long-arm.md, `long-arm-test.html`, `?look` |
-| 13 | The Count's Big Ring, an arena: seven opponents, twelve rules | done, not live | 8 to 9.3 | docs/design/big-ring.md, `&room=ring` |
-| 14 | Redmoon for two players | unfinished, branch land/coop: camps, the three giants and story fights hold; rooms, windows and leaving are not finished. `COOP.build` must become 11 (main uses 10) | | tools/coop/redmoon.mjs |
+| 13 | The Count's Big Ring, an arena: seven opponents, twelve rules | done, live | 8 to 9.3 | docs/design/big-ring.md, `&room=ring` |
+| 14 | Redmoon for two players | unfinished, branch land/coop: camps, the three giants and story fights hold; rooms, windows and leaving are not finished. `COOP.build` is 11 on main: take 12 | | tools/coop/redmoon.mjs |
 | 15 | Candlewhile, the Halloween land | building kit has every piece of the list; no land yet | 8.7 to 9.3 | candlewhile-kit-test.html |
 | 16 | Gods, shrines, a dark zone | private plan, waits for the owner. Nothing about it in this repo | | |
 | 17 | Voices of the main story | recorded, nobody has listened. The owner: voices can wait | ? | assets/audio/voices/redmoon |
@@ -102,10 +102,10 @@ On a machine of your own: `?play&zone=redmoon&lvl=20`, or `?zone=redmoon&tester`
 ## Next, in this order
 Nothing starts before the owner says go in the new chat.
 1. Go over the rundown and what he tested. Find out for each point whether it is ours or the build chat's (docs/ONE_WORLD.md, docs/TONIGHT.md). Look first whether it is already fixed here and only not live.
-2. Merge `main`, `bash tools/dev/safe.sh`, all checks, open the town, Keep, Bellwake and Redmoon once, then live. A line on the ONE_WORLD board.
+2. Done Dec 23, evening: merged and live.
 3. Finish land/coop (two players) and land/play2 (the eight short stories, the difficulty of the story fights, the rumor's body, Thole in his boat). Both stopped in the middle: their last commit is unchecked.
 4. The Long Arm's three minions (docs/design/long-arm.md, second half): the owner's yes is there, nothing is built. Branch land/family is empty.
-5. What he says about the pet battle, then docs/design/pet-battles.md. Nothing more is built before that.
+5. The Long Arm, from the owner: the thumb of his shorter hand is on the wrong side, he clips through himself, he goes see-through in the fight (he shouldn't), and one can stand still and hit him.
 6. Speed on a real graphics card, and somebody has to listen to the sounds.
 
 ## Meshy or Blender for bosses (compared side by side in the same light, Dec 23)

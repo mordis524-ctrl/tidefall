@@ -25,7 +25,7 @@ const hyp = Math.hypot, P = () => player.position;
 const RANGED = c => !!CLASSES[c].basicAttack.bolt;
 
 // A hero of `lvl` with every skill point spent and, above level 1, a rare weapon from about the level before.
-export function makeHero(cls, lvl, weapon) {
+function makeHero(cls, lvl, weapon) {
   const h = newHero({ name: 'Bot', cls }); h.lvl = lvl; spend(h);
   if (weapon ?? lvl > 1) h.eq = { weapon: makeWeapon(rng, { rar: typeof weapon === 'string' ? weapon : 'rare', kinds: CLASSES[cls].weapons, level: Math.max(1, lvl - 2) }) };
   return h;
