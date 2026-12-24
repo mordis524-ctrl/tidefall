@@ -1,0 +1,55 @@
+# The first new land attached to Bellwake Vale: The Dandledown
+
+Working name, and so is every other name here. Id in the code: `bloomland`. Branch `tonight/new-land`, started Dec 24 2026, evening. The owner's decisions: top of docs/NEXT_PLAN.md.
+On your own machine: `?play&zone=bloomland&lvl=14` (`&gray` = the plain shapes, `&spot=<id>` = start at a place). Lines in shared files are tagged `BLOOM:`.
+
+## The idea
+**High, windy, sunny flower hills above a sea of clouds.** Bellwake is a shady candy-colored forest on flat teal grass, Redmoon a red night on honey stone. This land is open sky and big light: butter-yellow and spring-green hills, cliffs in warm coral and peach with cream bands, whole hillsides striped with flowers like ribbons, and instead of round trees **dandelion trees**: giant white-gold puffs that glow and let go of seeds in every gust. Everything here belongs to the wind.
+
+| | Colors |
+|---|---|
+| Grass | spring green `#9fd65a`, butter `#f2e27a`, shade `#4fa56a` (never teal: that is Bellwake) |
+| Cliffs | coral `#f08a6a`, peach `#ffc79a`, cream `#fff0d2`, shade plum-rose `#a8506a` (never violet) |
+| Flowers | poppy red `#ff4f4a`, tangerine `#ff9a3c`, white, cornflower blue `#4f8cff`, magenta `#ff4fa0` |
+| Puffs, seeds | cream white `#fffbe8`, gold heart `#ffcf4a` |
+| Sky, water | clear blue `#4fb4ff`, turquoise `#35d0d8` |
+| The cavern's glow | violet and ice blue `#8a7bff` `#9ff2ff`, only there |
+| The bare hill (the strong boss) | everything warm is gone: ash `#8a8078`, black wine `#2a0f22`, one red `#ff2f4f` |
+
+## The map
+Meters, x east, z south, north is up the hill. Heights in brackets.
+
+| Part | Where | What | Level |
+|---|---|---|---|
+| The Squeeze (14) | x -14 to -2, z 112 to 148 | The narrow pass from Bellwake. You come out on a balcony | |
+| First Look (15) | [-8, 104] | Lookout 1: the whole land at once | |
+| The Ribbons (3 to 8) | z 30 to 95, middle | Striped flower hills, two ways down from the balcony | 10 to 12 |
+| The Dawdle (1 to 2) | from the north-east falls to a small lake in the west | A brook in no hurry, three bridges | |
+| The Puffwoods (4 to 10) | x -170 to -70, z -20 to 80 | Groves of dandelion trees, the lake | 11 to 14 |
+| The Humming Hollow (-6) | [-140, 8] | The sealed way down to the crystal cavern | 13 |
+| The Shelves (6 to 26) | x 75 to 170, z -50 to 80 | Coral cliffs in steps, goat paths, a natural arch, high ledges | 13 to 16 |
+| Millstone Hill (34) | [8, -58] | The highest round hill, clear, seen from everywhere. Gray stand-in for the giant windmill | |
+| Clockmane's Knoll (24) | [-96, -78], r 20 | Boss 1 | 17 |
+| The Brink (28 to 32) | z -200 to -140 | The edge of the world: cliffs over a sea of clouds | 16 to 18 |
+| The Bare Hill (36) | [114, -130], r 24 | Boss 2, on a hill of its own, one land bridge leads there | 34 |
+
+## Creatures (data: js/data/land/bloomFoes.js)
+Made for this land, nobody from another land comes in. Funny in the low meadows, less so on the way up.
+| Id | Name | Place of | What he is and his trick |
+|---|---|---|---|
+| `blowball` | Blowball | swarm, 3 to 5 | A dandelion clock on root legs. Holds its breath, then blows its seeds off in a ring. Then it is bald, embarrassed and runs from you until the fluff grows back |
+| `twolip` | Two-Lips | runner | A closed tulip bud on a springy stem. It opens into a mouth and snaps in a line. Misses: teeth stuck in the ground |
+| `looseKite` | Loose Kite | shooter / diver | A torn kite nobody holds anymore, a stitched face, a long ribbon tail. Circles above you, then dives along a line. If the dive misses, its tail is tangled on the ground: hit it |
+| `haymaker` | Haymaker | big one | A stack of hay with a round bale for each fist. Slow, heavy one-two, then a haymaker. Fire from any hero makes him light up, hurt and dangerous |
+
+## Bosses
+| Id | Name | Level | What he is |
+|---|---|---|---|
+| `clockmane` | Clockmane | 17 | A lion as big as a barn whose mane is a dandelion. First gold petals, then a white clock. Children tell the time by blowing a dandelion: his mane counts. Twelve tufts leave it one by one, and when the last one goes he strikes the hour |
+| `pickmenot` | The Pick-Me-Not | 34 | A black flower, fourteen meters tall, alone on a hill where nothing else grows. It only stands there. When you come too close the stalk bends down, the petals touch the ground, and it gets up and walks on them |
+
+## Shapes shared by everybody
+Everything in docs/NEWLAND.md ("How real heights work", "A model piece") holds. Models: `assets/models/blender/bloomland/<id>.glb` + `.json`, scripts in `tools/atelier/bloomland/`.
+
+## Status
+See the end of this page.
