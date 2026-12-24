@@ -19,7 +19,7 @@ import {createWays} from './ways.js';
 import {HELP_CLASS} from '../data/demo/fights.js';
 import {createBrawls} from './brawl.js';
 import {book} from './book.js';
-import {CAVE_BACK,FALL,inCave} from '../data/demo/cave.js';
+import {CAVE_BACK,CAVE_OUT,FALL,SLIDE,inCave} from '../data/demo/cave.js';
 import {knocker} from './props.js';
 import {createValeTalk} from './valeTalk.js';
 import {createScenery} from './scenery.js';
@@ -49,7 +49,12 @@ export function createDemo(g){
     if(Math.hypot(p.x-x,p.z-z)<(steps.length>1?.7:.2)||!G.moving){if(!G.moving&&Math.hypot(p.x-x,p.z-z)>1.4){steps=null;return;}steps.shift();next();}}
 
   // the cave behind the waterfall is a pocket of its own: its door on this side
-  const through=(a,b)=>zone!==VALE||inCave(...a)===inCave(...b)?null:inCave(...a)?CAVE_BACK:FALL.ledge[1];
+  // (inside, the slide goes down only: above it the way out is back up, on the shore it is the quick one)
+  const upper=a=>a[1]>=215;
+  function through(a,b){if(zone!==VALE)return null;const i=inCave(...a),o=inCave(...b);
+    if(i&&o)return upper(a)&&!upper(b)?SLIDE[0]:null;
+    if(i)return upper(a)?CAVE_BACK:CAVE_OUT;
+    return o?Math.hypot(a[0]-FALL.ledge[1][0],a[1]-FALL.ledge[1][1])<3?FALL.mouth:FALL.ledge[1]:null;}
   // ---- the hero of this visit ----
   function meet(h){
     quests?.dispose();hero=h;book(h);h.gold=st.gold;h.lvl=st.lvl;
