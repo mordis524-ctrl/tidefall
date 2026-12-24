@@ -15,7 +15,9 @@ export const REDMOON_FOES = {
 };
 const NUMBERS = ['hp', 'hpW', 'spd', 'dmg', 'dmgW', 'reach', 'atkCd', 'xp', 'kbMul'];
 /** Their entries for js/data/enemies.js, with the numbers of whoever they replace. */
-export const redmoonFoes = list => Object.fromEntries(Object.entries(REDMOON_FOES).map(([id, d]) => [id, { ...Object.fromEntries(NUMBERS.filter(k => list[d.like][k] !== undefined).map(k => [k, list[d.like][k]])), soulOf: d.like, ...d }]).map(([id, d]) => { for (const k of ['hp', 'hpW']) d[k] *= d.tough; for (const k of ['dmg', 'dmgW']) d[k] *= d.bite; return [id, d]; }));
+export const redmoonFoes = list => foesOf(REDMOON_FOES, list);
+/** BLOOM: the same for any land's table (js/data/land/bloomFoes.js uses it too). */
+export const foesOf = (table, list) => Object.fromEntries(Object.entries(table).map(([id, d]) => [id, { ...Object.fromEntries(NUMBERS.filter(k => list[d.like][k] !== undefined).map(k => [k, list[d.like][k]])), soulOf: d.like, ...d }]).map(([id, d]) => { for (const k of ['hp', 'hpW']) d[k] *= d.tough; for (const k of ['dmg', 'dmgW']) d[k] *= d.bite; return [id, d]; }));
 
 // What they do. Meters and seconds. wind = how long the warning shows. hurt = share of the creature's damage. Everything on the ground grows with an elite's size.
 export const MOVES = {

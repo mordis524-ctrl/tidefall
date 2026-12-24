@@ -12,26 +12,31 @@ import { collide, walkable } from '../../world.js';
 import { coop } from '../../coop/state.js';
 import { createBits, createMarks, createPools, createShocks, inside } from '../../fx/giantFx.js';
 import { REDMOON_FOES } from '../../data/land/redmoonFoes.js';
+import { BLOOM_FOES } from '../../data/land/bloomFoes.js';   // BLOOM:
 import { body, warm } from './bodies.js';
 import { createLeftovers } from './leftovers.js';
-import { BRAINS } from './brains.js';
+import { BRAINS as WILD } from './brains.js';
+import { BLOOM_BRAINS } from './bloomBrains.js';   // BLOOM: two lands, one set of rules
+import { bloomTools } from './bloomLeft.js';   // BLOOM:
+
+const BRAINS = { ...WILD, ...BLOOM_BRAINS }, FOES = { ...REDMOON_FOES, ...BLOOM_FOES };   // BLOOM:
 
 const COLORS = { ink: '#1a1230', danger: '#ff5a4a', edge: '#ffd2a0', safe: '#4ad0b0', safeEdge: '#c9fff0' };   // the warning colors of the whole game
 const r2 = v => typeof v === 'number' ? Math.round(v * 100) / 100 : v, turn = (a, b, m) => a + Math.max(-m, Math.min(m, Math.atan2(Math.sin(b - a), Math.cos(b - a))));
-export function createWildFoes(env, { water = () => null } = {}) {
+export function createWildFoes(env, { water = () => null, land = 'redmoon' } = {}) {   // BLOOM: land = whose creatures: only their pictures are loaded
   const { scene, player, st, enemies, sfx } = env, P = player.position, live = new Map(); let I = null, clock = 0, here = false;
-  import('../../game/index.js').then(m => { I = m; }); warm().then(() => { here = true; });
+  import('../../game/index.js').then(m => { I = m; }); warm(land).then(() => { here = true; });
   const marks = createMarks(scene, COLORS), bits = createBits(scene, 160), shocks = createShocks(scene), pools = createPools(scene, { deep: '#4a1470', body: '#8a35ae', foam: '#f3c4ff' });
   const shoves = [], slows = new Map(), bows = [], strange = new Set();
   const W = { env, st, P, sfx, marks, bits, shocks, pools, enemies, scene, water, body, coop, inside, get I() { return I; }, get clock() { return clock; }, live,
     puff: (x, z) => env.puff(x, z), shake: v => env.shake(v), to, turn, go, sign, strike, blow, hurt, shove, slowHero, nudge: say, far: (f, x, z) => Math.hypot(f.e.g.position.x - x, f.e.g.position.z - z), fits,
     host: () => !coop.guest, start: f => !I || I.mayStart(f.e), minions: () => coop.guest || !I ? [] : I.minions.rules.list.filter(m => !m.dead && !(m.rise > 0)) };
-  const left = W.left = createLeftovers(W);
+  const left = W.left = createLeftovers(W), more = land === 'bloomland' ? bloomTools(W) : null;   // BLOOM: seeds, and nothing new to build in the middle of a fight
 
   // ---------- one creature ----------
   function rec(e) {
     let f = live.get(e); if (f) return f;
-    f = { e, kind: e.type, K: BRAINS[e.type], B: e.mdl.own, state: 'walk', t: 0, k: 0, long: 1, v: 0, cd: .5 + Math.random() * .9, face: e.face ?? e.g.rotation.y, ph: Math.random() * 9, a: {}, base: REDMOON_FOES[e.type].size,
+    f = { e, kind: e.type, K: BRAINS[e.type], B: e.mdl.own, state: 'walk', t: 0, k: 0, long: 1, v: 0, cd: .5 + Math.random() * .9, face: e.face ?? e.g.rotation.y, ph: Math.random() * 9, a: {}, base: FOES[e.type].size,
       get big() { return (e.def.size || 1) / this.base; } };
     f.K.birth?.(f, W); live.set(e, f); return f;
   }
@@ -82,12 +87,12 @@ export function createWildFoes(env, { water = () => null } = {}) {
     for (let i = bows.length - 1; i >= 0; i--) { const q = bows[i]; q.t += dt; if (!q.B.fall(q.t)) { q.B.root.removeFromParent(); q.B.free(); bows.splice(i, 1); } }
     for (let i = shoves.length - 1; i >= 0; i--) { const s = shoves[i], n = { x: P.x + s.x * dt, z: P.z + s.z * dt }; collide(n, .45); if (!st.dead && !st.jump && walkable(n.x, n.z, P.x, P.z)) { P.x = n.x; P.z = n.z; } if ((s.t -= dt) <= 0) shoves.splice(i, 1); }
     for (const [id, s] of slows) if ((s.t -= dt) <= 0) slows.delete(id);
-    left.update(dt); marks.update(dt); bits.update(dt); shocks.update(dt); pools.update(dt);
+    left.update(dt); more?.update(dt); marks.update(dt); bits.update(dt); shocks.update(dt); pools.update(dt);
   }
   return {
     body: make, think, update, live, marks, left, W, ready: () => here, nudge(e, what) { rec(e).K.nudge?.(rec(e), what, W); },
     hear(e, state, a, foeOf) { if (a?.on != null) a.on = foeOf(a.on); apply(rec(e), state, a || {}); },
     pace() { let k = 1; for (const s of slows.values()) k *= 1 - s.share; return Math.max(.45, k); },
-    clear() { for (const f of [...live.values()]) gone(f, false); for (const q of bows.splice(0)) { q.B.root.removeFromParent(); q.B.free(); } shoves.length = 0; slows.clear(); strange.clear(); left.clear(); marks.clear(); bits.clear(); shocks.clear(); pools.clear(); },
+    clear() { for (const f of [...live.values()]) gone(f, false); for (const q of bows.splice(0)) { q.B.root.removeFromParent(); q.B.free(); } shoves.length = 0; slows.clear(); strange.clear(); left.clear(); marks.clear(); bits.clear(); shocks.clear(); pools.clear(); more?.clear(); },
   };
 }
