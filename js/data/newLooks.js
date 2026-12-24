@@ -84,7 +84,7 @@ export const NEW = {
   if (P.get('bossTest') === 'lighthouseCrab') NEW.bossDoor = NEW.glassTide = true;   // LIGHTHOUSE CRAB: his waking, his death and his health bar
   if (P.get('bossTest') === 'tollkeeper') NEW.bossDoor = NEW.glassTide = true;   // TOLLKEEPER: his entrance, his death and his health bar
   if (P.get('bossTest') === 'unfinished') NEW.bossDoor = NEW.glassTide = true;   // THE UNFINISHED: his entrance, his death and his health bar
-  if (P.has('demo')) NEW.demo = NEW.abilityUnlocks = NEW.heroMark = true;   // DEMO
+  if (P.has('demo')) NEW.demo = NEW.abilityUnlocks = NEW.heroMark = NEW.opening = true;   // DEMO: New Hero wakes on the beach. ?demo&old=opening = the class cards, as before
   if (P.has('opening')) NEW.opening = NEW.abilityUnlocks = true;   // OPENING
   if (on) for (const k of on.split(',')) if (k in NEW) NEW[k] = true;
   if (q) for (const k of q === 'all' ? Object.keys(NEW) : q.split(',')) if (k in NEW) NEW[k] = false;

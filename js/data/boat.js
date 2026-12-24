@@ -2,6 +2,7 @@
 // never read "ferry". He shows in Bellwake only for somebody who came by boat, or with &boat=1 on a link, until the story opens the island.
 // berth = middle x, z, turn, height of the water, share of the swell; step = where you stand to talk; seat = where you stand on board, from
 // the boat's middle; away = how it leaves: meters to the side, meters toward the camera, and the turn (his bow points toward the camera), over `sail` seconds.
+import { NEW } from './newLooks.js';
 export const BOAT = {
   hop: .6, sail: 2.6, near: .75,
   startIsland: { to: 'bellwake', step: [17.55, 23.6], arrive: [16.9, 22.6], seat: [-.12, .20, -1.02], away: [2.8, 9.4, .5], sail: 2.9 },
@@ -26,3 +27,11 @@ const P = new URLSearchParams(typeof location !== 'undefined' ? location.search 
 export const byBoat = P.get('boat') === '1';
 export const boatHere = zone => zone === 'startIsland' || (zone === 'bellwake' && byBoat);
 export const boatInLink = (from, to) => byBoat || from === 'startIsland' || to === 'startIsland';
+// DEMO (?demo): the beach comes first, then Applebell, where the story starts. He doesn't go back: the island is only the beginning there.
+if (NEW.demo) {
+  BOAT.startIsland.to = 'applebellGreen';
+  Object.assign(WENDELL.startIsland, {
+    first: ['You’re up. Good. I was running out of things to say to the fish.', 'There’s a village across the water called Applebell Green. Nice people. They had some trouble last night. Want a ride?'],
+    again: ['Back to Applebell? Hop in. Watch the wet spot.'], yes: 'Take me to Applebell Green.',
+  });
+}

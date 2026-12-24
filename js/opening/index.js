@@ -18,6 +18,7 @@ import { keyLabel } from '../controls/scheme.js';
 import { up as coverUp } from '../ui/loading.js';
 import { glowTex } from '../core.js';
 import { BOAT, byBoat } from '../data/boat.js';
+import { NEW } from '../data/newLooks.js';
 import { createScreen } from './screen.js';
 import { createPool } from './pool.js';
 import { createCrab } from './crab.js';
@@ -163,7 +164,7 @@ export function createOpening(g) {
   let over = false;
   // from here on he is a real hero with a save of his own
   function keep() {
-    const old = listHeroes(); for (const h of old.slice(6)) deleteHero(h.id);
+    if (!NEW.demo) for (const h of listHeroes().slice(6)) deleteHero(h.id);   // DEMO: those are heroes somebody plays; the title makes sure there is room
     G.quickHero = false; G.hero.zone = 'startIsland'; choose(G.hero, 'opening.want', draft.want || 'home'); choose(G.hero, 'opening.done', draft.cls); saveNow(); const u = new URL(travelURL('startIsland', G.hero.id), location.href); u.searchParams.delete('travel'); history.replaceState(null, '', u);
   }
   function flyTick(dt) {

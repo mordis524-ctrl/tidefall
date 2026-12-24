@@ -32,9 +32,10 @@ export function travelURL(id,heroId=null){
   const p=new URLSearchParams({zone:id});
   if(heroId)p.set('travel',heroId);else p.set('play','');
   {const m=new URLSearchParams(location.search).get('map');if(m)p.set('map',m);}   // DUNGEON MAPS: your own heroes may try the test link too
-  if(boatInLink(new URLSearchParams(location.search).get('zone'),id))p.set('boat','1');   // ISLAND: he waits where he brought you
+  if(!NEW.demo/* DEMO: his boat goes one way, to Applebell */&&boatInLink(new URLSearchParams(location.search).get('zone'),id))p.set('boat','1');   // ISLAND: he waits where he brought you
   if(NEW.demo)p.set('demo','');   // DEMO
-  if(NEW.opening)p.set('opening','');   // OPENING
+  if(NEW.opening&&!NEW.demo)p.set('opening','');   // OPENING
+  if(NEW.demo&&!NEW.opening)p.set('old','opening');
   carryScheme(p);   // WASD: a ?wasd test link stays on
   return '?'+p.toString();
 }
