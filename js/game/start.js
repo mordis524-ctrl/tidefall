@@ -25,7 +25,7 @@ import { bossScene, updateOffScreen, BOSS_WAVE, BRAINS, EDITING, G, IS_TOWN, LAB
   elites, enemies, engine, fireFx, fx, heroModel, hurtPlayer, labTick, lens, looks, makeEnemy, marker, minions, 
   petFollow, pickType, player, rares, revealLater, revealTreasure, runTreasure, safeSpot, saveNow, souls, spawnBoss, 
   st, poof, clearAim, startGame, startWave, stones, tickHits, tickStatuses, toast, travel, updBossSys, updateArrows, updateCamera, updateEnemies, updateHero, 
-  gainXp, moveTo, updateHud, updatePickups, updateScenery, updateStatusLooks, updateHeroMark, updateWarGlow, updateWater, warWeapon, visuals, warmFight, WAIT, folk, weaponLooks, keepShaders } from './index.js';
+  gainXp, moveTo, updateHud, updatePickups, updateScenery, updateStatusLooks, updateHeroMark, updateWarGlow, updateWater, warWeapon, visuals, warmFight, WAIT, folk, weaponLooks, keepShaders, PARAMS } from './index.js';
 
 import * as GAME from './index.js';import * as WORLD from '../world.js';import { createFavors } from '../favors/favors.js'; // FAVORS:
 
@@ -61,7 +61,12 @@ const clock=new THREE.Clock();
 if(!G.hero)player.position.set(ZONE.playerStart[0],0,ZONE.playerStart[1]);
 camera.position.set(0,17,21);
 if(G.vale)camera.position.set(player.position.x,12.5,player.position.z+9.5); // OPENWORLD: start on the ferry
-function frame(_,hidden){const dt=Math.min(clock.getDelta(),.05);   // CO-OP: hidden = this tab is in the background; the fight goes on, undrawn
+// FPS METER: F8 or ?fps (js/graphics/fpsMeter.js)
+let meter=null;const meterOn=yes=>{try{localStorage.setItem('tf_fps',yes?'1':'0');}catch{/* storage blocked */}if(meter)meter.show(yes);else if(yes)import('../graphics/fpsMeter.js').then(m=>{meter=m.fpsMeter;meter.show(true);});};
+addEventListener('keydown',e=>{if(e.code==='F8'&&!e.repeat){e.preventDefault();meterOn(!meter?.on);}});
+{let was='0';try{was=localStorage.getItem('tf_fps');}catch{/* storage blocked */}if(PARAMS.has('fps')||was==='1')meterOn(true);}
+function frame(_,hidden){meter?.begin();   // FPS METER
+  const dt=Math.min(clock.getDelta(),.05);   // CO-OP: hidden = this tab is in the background; the fight goes on, undrawn
   if(atlas?.isOpen()&&!coop.on){requestAnimationFrame(frame);return;} // MAP: freeze simulation and effects
   G.t+=dt;
   if(titleHolds()&&G.hero)G.vale?.stream();   // ZONE TITLES: Bellwake's ground streams in behind the title
@@ -130,6 +135,7 @@ function frame(_,hidden){const dt=Math.min(clock.getDelta(),.05);   // CO-OP: hi
   if(!hidden)lens.render(camera,dt,()=>visuals.render(camera,dt,()=>composer.render()));   // GRAPHICS
   keepShaders();   // SPEED
   G.vale?.restore(camera);
+  meter?.end();
   if(!hidden)requestAnimationFrame(frame);}
 if(coop.on)coop.keepGoing(()=>frame(0,true));   // CO-OP
 // Keep the loading screen up until the hero's model is ready (no hero to show, or 10 s at most), so no stand-in appears.
