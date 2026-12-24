@@ -26,6 +26,7 @@ function smooth(P,step){                             // a soft curve through the
 }
 export const way=smooth(WAY,.8);
 const foot=smooth([...FOOT,FOOT[0]],1.6),shape=foot.map(p=>[p[0],p[1]]);
+export {shape};
 const inTop=(x,z,m=0)=>((x-TOP.x)/(TOP.rx+m))**2+((z-TOP.z)/(TOP.rz+m))**2<1;
 function within(x,z){let c=false;for(let i=0,j=shape.length-1;i<shape.length;j=i++){const [a,b]=shape[i],[u,v]=shape[j];if((b>z)!==(v>z)&&x<(u-a)*(z-b)/(v-b)+a)c=!c;}return c;}
 export function onWay(x,z){                          // meters to the middle of the way, and its height there
@@ -42,8 +43,8 @@ export function highStand(x,z){
   if(d<HALF||inTop(x,z,-.7))return !SOLID.some(([a,b,r])=>(a-x)**2+(b-z)**2<r*r);
   return within(x,z)?false:undefined;
 }
-// posts, telescope, bench: x, z, radius
-export const SOLID=[[76.4,97.9,.7],[63.2,99.3,.95],[79.3,99.9,.55]];
+// telescope, bench, lantern, the old tree: x, z, radius
+export const SOLID=[[76.4,97.9,.7],[63.2,99.3,.95],[79.3,99.9,.55],[60.2,103.4,1.5]];
 
 // The height of any spot: every dot of the way, the top and the foot of the hill pull at it, the nearest ones hardest.
 const pulls=[...way.filter((p,i)=>i%2===0).map(p=>[p[0],p[1],p[2],1]),
@@ -51,7 +52,7 @@ const pulls=[...way.filter((p,i)=>i%2===0).map(p=>[p[0],p[1],p[2],1]),
   ...foot.filter((p,i)=>i%2===0).map(([x,z])=>[x,z,-.5,.8])];
 export function highAt(x,z){
   if(!near(x,z))return 0;
-  const {d,h}=onWay(x,z);if(!within(x,z))return d<HALF+1?h:Math.min(0,-.4);
+  const {d,h}=onWay(x,z);if(!within(x,z))return d<HALF+1.6?h+.045:-.4;
   if(inTop(x,z))return TOP.h;
   let a=0,w=0;for(const [u,v,y,k] of pulls){const q=(u-x)**2+(v-z)**2+.05,m=k/(q*q*Math.sqrt(q));a+=y*m;w+=m;}
   let y=a/w;

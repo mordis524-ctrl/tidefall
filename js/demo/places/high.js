@@ -13,12 +13,12 @@ import {createFarVale} from './farVale.js';
 const WHITE='#fff3d6',BRASS='#e8a13c';
 const SIGNS=[[43.8,96.6,.28,'LOOKOUT HILL','worth it'],[60.6,129.2,.1,'NEARLY THERE',''],[88.6,117.6,-.12,'THAT WAS A LIE','sorry'],[58.6,105.4,.2,'NEARLY THERE','honest']];
 const BOTTLES=Array.from({length:9},(_,i)=>{const k=way[Math.round(way.length*(.375+i*.0076))];return k;});
-const FLAGS={a:[50.4,120.2],b:[57.2,108.4]};
+const FLAGS={a:[53.2,118.6],b:[57.6,107.6]};
 
 export function createHigh(kit,hills){
   const {scene,player,st,enemies,toast}=kit,root=new T.Group(),far=createFarVale(root,hills);
   hills.lift.addLand(root);
-  const y=(x,z)=>hills.H.groundAt(x,z),lights=[[...HIGH_START,5],[TOP.x+8.3,TOP.z-2.3,5.5],[103.6,129.5,4],[53.2,117.4,4],[97.6,104.4,4],[60,128,4],[86,119,4],[62,107,4]];
+  const y=(x,z)=>hills.H.groundAt(x,z),lights=[[...HIGH_START,2.6],[TOP.x+8.3,TOP.z-2.3,5.5],[103.6,129.5,4],[53.2,117.4,4],[97.6,104.4,4],[60,128,4],[86,119,4],[62,107,4]];
   const body=hillBody(hills.H,lights);root.add(body);
   function solid(draw,seed){const m=new T.Mesh(carve(draw,seed),finish);m.castShadow=m.receiveShadow=true;root.add(m);return m;}
 
@@ -106,7 +106,7 @@ export function createHigh(kit,hills){
   const sail=n=>carve(o=>{const c=[['#ff5d6c','#fff0c2'],['#3fb9c9','#ffde77'],['#ffde77','#a02468'],['#fff0c2','#32629e']][n];
     if(n===3){o('box','#ff8fb0',0,-.34,0,.26,.62,.05);o('box','#ff8fb0',.14,-.62,0,.5,.24,.05);o('box','#fff0c2',0,-.06,0,.28,.14,.06);o('box','#fff0c2',.36,-.62,0,.1,.26,.06);return;}
     for(let i=0;i<6;i++){const h=.86-i*.12;o('box',i%2?c[1]:c[0],0,-.07-i*.145,.0,h,.15,.035);}});
-  const line2={n:11,a:[FLAGS.a[0],y(...FLAGS.a)+3.1,FLAGS.a[1]],b:[FLAGS.b[0],y(...FLAGS.b)+3.1,FLAGS.b[1]]},rope=t=>line2.a.map((v,i)=>v+(line2.b[i]-v)*t-(i===1?Math.sin(t*Math.PI)*.7:0));
+  const line2={n:11,a:[FLAGS.a[0],23.3,FLAGS.a[1]],b:[FLAGS.b[0],25.2,FLAGS.b[1]]},rope=t=>line2.a.map((v,i)=>v+(line2.b[i]-v)*t-(i===1?Math.sin(t*Math.PI)*.7:0));
   solid((o,line)=>{for(const q of [line2.a,line2.b]){line(p.bark,[q[0],q[1]-3.5,q[2]],[q[0],q[1]+.3,q[2]],.1);o('bud',BRASS,q[0],q[1]+.42,q[2],.17);}for(let i=0;i<14;i++)line(p.cut,rope(i/14),rope((i+1)/14),.03);});
   const cloths=[0,1,2,3].map(n=>{const m=new T.InstancedMesh(sail(n),finish,n===3?1:4);m.frustumCulled=false;m.count=0;root.add(m);return m;}),pose=new T.Matrix4(),turn=new T.Quaternion(),bend=new T.Euler(0,0,0,'YXZ'),one=new T.Vector3(1,1,1),spot=new T.Vector3();
   const lineYaw=Math.atan2(line2.b[0]-line2.a[0],line2.b[2]-line2.a[2])+Math.PI/2;
@@ -122,7 +122,7 @@ export function createHigh(kit,hills){
   // ---- what grows here ----
   const honey=regions.honey,pink=regions.orchard,R=stream(4711),kinds=[[cushion(honey),petals],[cushion(pink),petals],[flowers(honey),null],[flowers(pink),null],[meadow(honey),petals],[crag,finish]].map(([geo,mat])=>({geo,mat:mat||paintFor(geo),list:[]}));
   const put=(k,x,z,s,lean=0)=>{bend.set(lean,R()*6.28,0);kinds[k].list.push(new T.Matrix4().compose(new T.Vector3(x,y(x,z)-.06,z),new T.Quaternion().setFromEuler(bend),new T.Vector3(s,s,s)));};
-  const grows=(x,z)=>onHill(x,z)&&onWay(x,z).d>HALF+.75&&((x-TOP.x)/(TOP.rx+.6))**2+((z-TOP.z)/(TOP.rz+.8))**2>1&&y(x,z)>.6;
+  const grows=(x,z)=>onHill(x,z)&&onWay(x,z).d>HALF+.75&&((x-TOP.x)/(TOP.rx+.6))**2+((z-TOP.z)/(TOP.rz+.8))**2>1&&y(x,z)>.6&&!SIGNS.some(([a,b])=>Math.abs(a-x)<2.6&&z>b-1.2&&z<b+3.4);
   for(let i=0;i<900;i++){
     const x=42+R()*70,z=95+R()*45,g=R();if(!grows(x,z))continue;
     const h=y(x,z),n=Math.abs(y(x+1,z)-y(x-1,z))+Math.abs(y(x,z+1)-y(x,z-1));
@@ -137,6 +137,8 @@ export function createHigh(kit,hills){
     const list=TREES.filter(q=>q[3]===n);
     for(const geo of orchard(pal,n?125:7)){const m=new T.InstancedMesh(geo,geo.userData.petals?petals:finish,list.length);list.forEach(([x,z,s],i)=>m.setMatrixAt(i,pose.makeRotationY(i*2.1).scale(spot.set(s,s,s)).setPosition(x,y(x,z)-.12,z)));m.computeBoundingSphere();m.castShadow=!geo.userData.petals;root.add(m);}
   }
+  // the old tree beside the bench: its branches hang into the picture when you look out
+  for(const geo of orchard(pink,31,190)){const m=new T.Mesh(geo,geo.userData.petals?petals:finish);m.position.set(60.2,TOP.h-.2,103.4);m.scale.setScalar(2.3);m.rotation.y=.6;m.castShadow=true;root.add(m);}
   {const [wood,bloom]=orchard(pink,125);void wood;const m=new T.Mesh(bloom,petals);m.position.set(101.8,y(97.5,105)+.3,102.8);m.scale.setScalar(.86);m.rotation.z=-.16;root.add(m);}
   // glow
   const halo=(x,h,z,s,c=p.glow,a=.75)=>{const m=new T.Sprite(new T.SpriteMaterial({map:glowTex,color:c,transparent:true,opacity:a,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false}));m.position.set(x,h,z);m.scale.setScalar(s);root.add(m);return m;};
@@ -159,6 +161,7 @@ export function createHigh(kit,hills){
     // the view
     moving=Math.hypot(x-px,z-pz)>.012;px=x;pz=z;
     const at=Math.hypot(x-EDGE.at[0],z-EDGE.at[1])<EDGE.r&&h>27,busy=moving||!at||st.jump||st.dodge||st.dead||enemies.some(e=>!e.dead&&!e.calm&&Math.hypot(e.g.position.x-x,e.g.position.z-z)<24);
+    if(still>.4){let d=(Math.PI-player.rotation.y)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;player.rotation.y+=d*Math.min(1,dt*3);}   // he looks where you look
     if(at&&!told){told=true;toast('Stand still at the railing');}
     still=busy?0:still+dt;
     if(still>.4&&!seen){seen=true;placeSfx('vista');}if(!at)seen=false;

@@ -3,7 +3,7 @@ import * as T from 'three';
 import {painter,roll,drift} from '../../kit/groundStrokes.js';
 import {MEADOWS,TRACK,ROUND,LAMP} from '../../data/valeGround.js';
 import {finish} from '../../bellwake/carve.js';
-import {HIGH_BOX,TOP,HALF,way,onHill} from '../../data/demo/high.js';
+import {HIGH_BOX,TOP,HALF,way,onHill,onWay,shape} from '../../data/demo/high.js';
 
 const PX=15,[X0,Z0,X1,Z1]=HIGH_BOX;
 const mix=(a,b,k)=>'#'+new T.Color(a).lerp(new T.Color(b),k).getHexString();
@@ -11,9 +11,9 @@ const blend=(p,q,k)=>({base:mix(p.base,q.base,k),deep:mix(p.deep,q.deep,k),mid:m
 export function hillPaint(H,lights){
   const cv=document.createElement('canvas');cv.width=(X1-X0)*PX;cv.height=(Z1-Z0)*PX;const g=cv.getContext('2d');
   g.setTransform(PX,0,0,PX,-X0*PX,-Z0*PX);
-  // greener at the foot, golden above, so every turn of the way looks a little different
+  // the gold of the fields around it, with greener patches
   const mixes=Array.from({length:9},(_,i)=>blend(MEADOWS.orchard,MEADOWS.honey,i/8));
-  const pal=(x,z)=>mixes[Math.max(0,Math.min(8,Math.round(H.groundAt(x,z)/29*7+drift(x,z,7,5)*3-1)))];
+  const pal=(x,z)=>mixes[Math.max(0,Math.min(8,Math.round(8.6-Math.max(0,drift(x,z,8,5)-.42)*13)))];
   const brush=painter(g,[X0,Z0,X1,Z1]);
   g.fillStyle=MEADOWS.honey.base;g.fillRect(X0,Z0,X1-X0,Z1-Z0);brush.meadow(pal);
   // cool shade at the foot of every bank, sun on every edge
@@ -34,6 +34,10 @@ export function hillPaint(H,lights){
   for(let i=0;i<8;i++){g.save();g.rotate(i*Math.PI/4);const l=i%2?1.7:2.65;for(const s of [-1,1]){g.globalAlpha=.95;g.fillStyle=s<0?(i%2?'#ffd98c':'#e4553f'):(i%2?'#d99a4c':'#a52f4c');g.beginPath();g.moveTo(0,-l);g.lineTo(.36*s,-.5);g.lineTo(0,0);g.fill();}g.restore();}
   g.restore();g.globalAlpha=1;
   brush.lamps(lights,LAMP);
+  // where the way leaves the road it lies on the Vale's own grass: a worn, uneven edge
+  g.globalCompositeOperation='destination-in';g.fillStyle='#000';g.beginPath();shape.forEach(([x,z],i)=>i?g.lineTo(x,z):g.moveTo(x,z));g.closePath();
+  for(const [x,z] of way.slice(0,34)){for(let q=0;q<5;q++){const a=roll(x*50,z*50,q)*6.283,r=.8*roll(x*50,z*50,q+9);g.moveTo(x+9,z);g.ellipse(x+Math.cos(a)*r,z+Math.sin(a)*r,1.7+.5*roll(x*50,q),1.6,0,0,6.283);}}
+  g.fill('nonzero');g.globalCompositeOperation='source-over';
   const map=new T.CanvasTexture(cv);map.colorSpace=T.SRGBColorSpace;map.anisotropy=6;return map;
 }
 
@@ -59,7 +63,7 @@ export function hillShape(H){
   const faces=[];
   for(let j=0;j<nz-1;j++)for(let i=0;i<nx-1;i++){
     const a=at(i,j),b=at(i+1,j),c=at(i,j+1),d=at(i+1,j+1);
-    if(![a,b,c,d].some(k=>onHill(P[k].x,P[k].z)||raw[k]>.05))continue;
+    if(![a,b,c,d].some(k=>onHill(P[k].x,P[k].z)||onWay(P[k].x,P[k].z).d<HALF+1.4))continue;
     // cut every square along its flatter side: no saw teeth along the edges
     const f=Math.abs(raw[a]-raw[d])<Math.abs(raw[b]-raw[c])?[[a,c,d],[a,d,b]]:[[a,c,b],[b,c,d]];faces.push(...f);
   }
@@ -84,6 +88,6 @@ export function hillShape(H){
 }
 export function hillBody(H,lights){
   const {grass,stone}=hillShape(H),root=new T.Group();
-  const top=new T.Mesh(grass,new T.MeshLambertMaterial({map:hillPaint(H,lights)})),side=new T.Mesh(stone,finish);
+  const top=new T.Mesh(grass,new T.MeshLambertMaterial({map:hillPaint(H,lights),alphaTest:.5})),side=new T.Mesh(stone,finish);
   top.receiveShadow=side.receiveShadow=side.castShadow=true;root.add(top,side);return root;
 }

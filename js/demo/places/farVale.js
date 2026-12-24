@@ -72,7 +72,7 @@ export function createFarVale(root,hills){
   function wake(){for(const b of bodies)if(!b.mdl&&b.key){const mdl=spawnModel(b.key);if(!mdl)continue;b.mdl=mdl;mdl.body.scale.setScalar(b.scale);mdl.body.traverse(o=>{o.userData.painted=true;o.castShadow=false;});all.add(mdl.body);}}
   // ---- clouds below you ----
   const puff=new T.CanvasTexture(paintPuff());puff.colorSpace=T.SRGBColorSpace;
-  const CLOUDS=[[8,17,66,30,.8],[96,15,56,30,.9],[-30,14,70,40,.9],[126,10,-6,60,1],[-60,9,72,50,.9],[-120,9,10,74,1],[-128,12,-60,80,1],[118,9,-70,70,1],[14,10,-128,90,1],[-60,8,-132,80,1],[78,11,-134,70,1],[30,19,14,26,.55],[-34,16,-40,34,.55]],wisps=new T.InstancedMesh(new T.PlaneGeometry(1,.5),basic({map:puff,transparent:true,depthWrite:false,opacity:.62,color:'#fff2ee'}),CLOUDS.length);
+  const CLOUDS=[[8,17,66,30,.8],[96,15,56,30,.9],[-30,14,70,40,.9],[126,10,-6,60,1],[-60,9,72,50,.9],[-120,9,10,74,1],[-128,12,-60,80,1],[118,9,-70,70,1],[14,10,-128,90,1],[-60,8,-132,80,1],[78,11,-134,70,1],[30,19,14,26,.55],[-34,16,-40,34,.55],[-150,14,-120,110,1],[-90,12,-170,120,1],[0,13,-180,120,1],[80,14,-180,110,1],[150,12,-130,110,1]],wisps=new T.InstancedMesh(new T.PlaneGeometry(1,.5),basic({map:puff,transparent:true,depthWrite:false,opacity:.74,color:'#fff2ee'}),CLOUDS.length);
   wisps.frustumCulled=false;wisps.renderOrder=3;view.add(wisps);
   // ---- birds ----
   const wing=new T.BufferGeometry();wing.setAttribute('position',new T.Float32BufferAttribute([0,0,-.3,0,0,.35,1.5,.5,.1,0,0,-.3,-1.5,.5,.1,0,0,.35],3));
