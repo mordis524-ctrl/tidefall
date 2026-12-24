@@ -96,7 +96,7 @@ export function createDemo(g){
   for(const s of Object.values(SCHEMES))if(!s.help.some(h=>h[0]==='Journal'))s.help.push(['Journal','J']);
   addEventListener('keydown',e=>{const page=PAGE_KEYS[e.code];if(!page||page==='guilds'||e.repeat||e.ctrlKey||e.metaKey||e.altKey||!quests||quests.talking||!live()||menuOpen()||e.target.closest?.('input,textarea')||document.querySelector('dialog[open],#inv.open'))return;e.preventDefault();quests.openJournal(page);});
 
-  const keepCam={p:new THREE.Vector3(),q:new THREE.Quaternion(),on:false};let due=0,dead=false;
+  let calm=1;const keepCam={p:new THREE.Vector3(),q:new THREE.Quaternion(),on:false};let due=0,dead=false;
   const api={
     zone,env,ways,get quests(){return quests;},get hero(){return hero;},get brawls(){return brawls;},closing,keep,shout,
     get talking(){return !!quests?.talking||!!vale?.talking;},
@@ -122,6 +122,8 @@ export function createDemo(g){
     found:s=>import('./finds/index.js').then(m=>m.showFound?m.showFound(s):banner(s.name)),
     // the star on the map: where the next step is (the door of the cave while he is outside of it)
     pin(){const g=quests&&!quests.talking&&quests.goal();if(!g)return null;const P=player.position,at=through([P.x,P.z],g.at)||g.at;if(zone===VALE&&inCave(...at))return null;return {at:[...at],name:'Your next step',icon:'star',color:'#ffd25e',detail:document.querySelector('#qTrack b')?.textContent||''};},
+    // the camera comes closer while there is nobody to fight (not in the Keep), and steps back before a camp is in reach
+    closer(dt,wide){const want=zone===KEEP||wide>1.04||brawls?.on||enemies.some(e=>!e.dead&&near(e,24))?1:.84;calm+=(want-calm)*(1-Math.exp(-dt*(want>calm?2.6:.9)));return calm;},
     guard(d){const k=(HELP_CLASS[hero?.cls]||1)*(keep?.ease()||1);return k<1?Math.max(1,Math.round(d*k)):d;},
     cards(){return ['bosun','cook','lookout'].filter(id=>hero?.quests['demo.'+id]?.out==='done');},
     // the Keep opens for guests with a place card (js/travel.js asks; the door in the Vale too)

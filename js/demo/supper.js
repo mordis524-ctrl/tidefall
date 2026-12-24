@@ -6,7 +6,7 @@ export const TABLE=[0,3];
 const SEAT=.5;
 export function createTableParty(env,root,hero,longTable,chair,{at=TABLE,guests:LIST=null,solid=true}={}){
   const {scene,circles,groundY}=env,g=new THREE.Group();g.visible=false;g.position.set(at[0],groundY(...at)||0,at[1]);root.add(g);let built=false,wall=[],on=false,t=0;const guests=[];
-  const GUESTS=LIST||[['drownedSailor',-1],['heroF',1],['drownedSailor',1],['heroM',-1],['drownedSailor',-1],['rattlingSkeleton',1],['heroMRobe',-1],['drownedSailor',1],['heroFRobe',-1],['drownedSailor',1],['drownedSailor',-1]];
+  const GUESTS=LIST||[['drownedSailor',-1],['heroF',1],['drownedSailor',1],['heroM',-1],['drownedSailor',-1],['heroM',1],['heroMRobe',-1],['drownedSailor',1],['heroFRobe',-1],['drownedSailor',1],['drownedSailor',-1]];
   function build(){built=true;g.add(longTable({length:12,seats:7}));let i=0;for(const side of [-1,1])for(let k=0;k<7;k++){const x=(k-3)*10.8/6,c=chair(['#e2574c','#2f8f96','#e8b84a'][(k+i)%3]);c.position.set(x,0,side*1.28);c.rotation.y=side>0?Math.PI:0;c.scale.setScalar(1.05);g.add(c);const who=GUESTS[(k*2+(side>0))%GUESTS.length];if(!(side>0&&k===3)&&!(side<0&&k===6))guests.push({key:who[0],x,z:side*1.28,yaw:side>0?Math.PI:0,n:i++,mdl:null});}
     for(const e of guests)needModel(e.key);}
   return {

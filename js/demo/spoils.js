@@ -20,17 +20,19 @@ export const spoil=id=>sculpt(LOOK[id],{ink:.012});
 export const spoilsOf=h=>{const s=book(h).spoils||{};return ALL_SPOILS.filter(x=>s[x.id]);};
 export function onTable(table,h,y=.93){const l=[];for(const s of spoilsOf(h)){const m=spoil(s.id);m.position.set(s.at[0],y,s.at[1]);m.scale.setScalar(1.25);table.add(m);l.push(m);}return l;}
 export function createSpoils(env){
+  // a round warm light behind it, always toward the camera
+  let halo=null;const glow=()=>{if(!halo){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),f=g.createRadialGradient(64,64,4,64,64,62);f.addColorStop(0,'#fff3c4dd');f.addColorStop(.35,'#ffc85a88');f.addColorStop(1,'#ff9a3000');g.fillStyle=f;g.fillRect(0,0,128,128);const map=new THREE.CanvasTexture(c);map.colorSpace=THREE.SRGBColorSpace;halo=new THREE.Sprite(new THREE.SpriteMaterial({map,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));halo.scale.setScalar(.95);halo.position.y=.2;halo.renderOrder=-1;}return halo;};
   const {scene,player,groundY,sfx,toast,G}=env;let fly=null;const to=new THREE.Vector3();
   const over=()=>{if(fly)scene.remove(fly.m);fly=null;};
   return {
     // c = a camp that was just beaten
     drop(c){const s=SPOILS[c.id],h=G.hero;if(!s||!h)return;const d=book(h);d.spoils??={};if(d.spoils[s.id])return;d.spoils[s.id]=1;env.saveNow?.();over();
-      const p=player.position,a=Math.atan2(c.x-p.x,c.z-p.z),r=Math.min(3.2,Math.hypot(c.x-p.x,c.z-p.z)+.8),x=p.x+Math.sin(a)*r,z=p.z+Math.cos(a)*r;
-      const m=spoil(s.id);m.position.set(x,groundY(x,z)||0,z);scene.add(m);fly={m,s,t:0,x,z,y:groundY(x,z)||0,told:false};env.poof?.(x,z,.9);sfx('reveal3');},
+      const p=player.position,a=Math.atan2(c.x-p.x,c.z-p.z),r=2.3,x=p.x+Math.sin(a)*r,z=p.z+Math.cos(a)*r;
+      const m=spoil(s.id);m.position.set(x,groundY(x,z)||0,z);m.add(glow());scene.add(m);fly={m,s,t:0,x,z,y:groundY(x,z)||0,told:false};env.poof?.(x,z,.9);sfx('reveal3');},
     update(dt){if(!fly)return;const f=fly,m=f.m;f.t+=dt;const u=f.t;
       if(!f.told&&u>.35){f.told=true;toast(f.s.name+'. '+f.s.line);}
-      if(u<2.1){const k=Math.min(1,u/.5),b=1-(1-k)**3;m.position.y=f.y+b*1.35+Math.sin(u*3)*.05;m.rotation.y=u*2.4;m.scale.setScalar(2.4*Math.min(1,b*1.15));return;}
-      const k=Math.min(1,(u-2.1)/.45),e=k*k;to.copy(player.position);to.y+=1;m.position.set(f.x+(to.x-f.x)*e,f.y+1.35+(to.y-f.y-1.35)*e+Math.sin(k*Math.PI)*.5,f.z+(to.z-f.z)*e);m.scale.setScalar(2.4*(1-.8*e));m.rotation.y+=dt*9;
+      if(u<2.1){const k=Math.min(1,u/.5),b=1-(1-k)**3;m.position.y=f.y+b*1.6+Math.sin(u*3)*.05;m.rotation.y=u*2.4;m.scale.setScalar(3.6*Math.min(1,b*1.15));return;}
+      const k=Math.min(1,(u-2.1)/.45),e=k*k;to.copy(player.position);to.y+=1;m.position.set(f.x+(to.x-f.x)*e,f.y+1.6+(to.y-f.y-1.6)*e+Math.sin(k*Math.PI)*.5,f.z+(to.z-f.z)*e);m.scale.setScalar(3.6*(1-.85*e));m.rotation.y+=dt*9;
       if(k>=1){sfx('coin');over();}},
     clear:over
   };
