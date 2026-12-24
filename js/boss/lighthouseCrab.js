@@ -23,6 +23,8 @@ export function createLighthouseCrab(env) {
   const P = () => env.player.position, me = { get x() { return P().x; }, get z() { return P().z; }, get jump() { return !!env.st.jump; } };
   const prey = () => env.prey?.(boss) || me, heroes = () => env.heroes?.() || [me];
   const dist = (a, b, c, d) => Math.hypot(a - c, b - d), scale = () => boss?.def?.specialScale ?? 1, dmg = v => Math.round(v * scale()), ph = () => (boss ? boss.phase - 1 : 0), r2 = v => Math.round(v * 100) / 100, r3 = v => Math.round(v * 1000) / 1000;
+  // light takes a share of the full bar; a hero far above his level shrugs some of it off
+  const burn = share => Math.round(share * (env.st.maxHp || 100) * Math.min(1, (boss?.def?.level || 1) / Math.max(1, env.st.lvl || 1)));
   const actorOf = e => ({ get position() { return e.g.position; }, get done() { return e.dead; } }), play = (id, x, z, o) => looks.play(id, x, z, o), after = (s, f) => later.push({ t: s, f });
   const S = createStrings(K, rand), swings = createSwings(K, { looks, sfx, shake: env.shake, hurt: env.hurt, me: P, jumping: () => !!env.st.jump, canStand: env.canStand });
   const beamAt = i => beam ? beam.ang + i * TAU / beam.n : 0, inRoom = (x, z, m = 0) => Math.abs(x - A.x) < A.half - m && Math.abs(z - A.z) < A.half - m;
@@ -205,7 +207,7 @@ export function createLighthouseCrab(env) {
     const fade = on ? Math.min(1, (b.t - b.warn) / .10) : 0, aim = Math.min(1, b.t / b.warn);
     for (let i = 0; i < 5; i++) { if (i >= b.n) { light.set(i, 0, 0, 0); continue; } const a = beamAt(i), s = props.covers(b.x, b.z, b.x + Math.sin(a) * K.W.lengthM, b.z + Math.cos(a) * K.W.lengthM); light.set(i, a, fade, on ? Math.max(0, 1 - (b.t - b.warn) * 8) : aim, s ? dist(b.x, b.z, s.x, s.z) : K.W.lengthM); }
     if (!on) return;
-    if (burnt <= 0 && !st.dead && !st.dodge && inLight(pp.x, pp.z, .12)) { const hunt = b.kind === 'hunt'; burnt = hunt ? K.W.grace : K.R.grace; play(K.W.look.hit, pp.x, pp.z, { overrides: { radius: 1.7 } }); sfx('beamHit'); env.shake(.2); env.hurt(dmg(hunt ? K.W.damage : K.R.damage)); }
+    if (burnt <= 0 && !st.dead && !st.dodge && inLight(pp.x, pp.z, .12)) { const hunt = b.kind === 'hunt'; burnt = hunt ? K.W.grace : K.R.grace; play(K.W.look.hit, pp.x, pp.z, { overrides: { radius: 1.7 } }); sfx('beamHit'); env.shake(.2); env.hurt(burn(hunt ? K.W.burn : K.R.burn)); }
     for (const s of props.list) {   // light that stays on a shell gathers in it
       if (s.gone) continue; const a = beamAt(0), dx = s.x - b.x, dz = s.z - b.z, along = dx * Math.sin(a) + dz * Math.cos(a), d = Math.hypot(dx, dz), first = props.covers(b.x, b.z, s.x, s.z), hitOn = b.kind === 'hunt' && along > 0 && Math.abs(dx * Math.cos(a) - dz * Math.sin(a)) < K.W.near + K.W.widen * d + s.r * .35 && (!first || first === s);
       const c = s.charge; s.charge = Math.max(0, Math.min(1, s.charge + (hitOn ? dt / K.shells.fullAfter : -dt * K.shells.leak))); if (hitOn && Math.floor(s.charge * 5) > Math.floor(c * 5)) sfx('shellFill');
