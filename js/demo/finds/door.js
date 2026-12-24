@@ -62,7 +62,7 @@ export function make(env,site){
       const close=Math.hypot(x-spot.x,z-spot.z)<1.15,far=Math.hypot(x,z-1)>4.6;let won=false;
       wait-=dt;
       if(step==='busy'){at+=dt;while(lines.length&&at>=lines[0][0])lines.shift()[1]();}
-      if(step==='idle'&&close&&wait<=0&&!env.st.dead){knock();}
+      if(step==='idle'&&close&&wait<=0&&!env.st.dead&&!env.danger(9))knock();
       if(step==='idle'&&far){wait=0;}
       if(push>0&&push<1)push=Math.min(1,push+dt*.85);
       if(step==='out'&&!found){won=true;step='done';later=9;}

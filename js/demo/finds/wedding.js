@@ -78,7 +78,7 @@ export function make(env,site){
         if(i===0){veil.position.copy(o.position);veil.quaternion.copy(o.quaternion);veil.scale.copy(o.scale);}else if(i===1){groom.position.copy(o.position);groom.quaternion.copy(o.quaternion);groom.scale.copy(o.scale);if(step==='kiss'){const n=smooth(1.2,1.7,at)*(1-smooth(2.3,2.8,at));groom.position.x-=.1*n;veil.position.x+=.1*n;}}
         else guests.setMatrixAt(i-2,o.matrix);
       });guests.instanceMatrix.needsUpdate=true;
-      for(let i=0;i<3;i++){o.position.set(ex-1.75-(i%2)*.35,.02+Math.abs(Math.sin(t*5+i))*(spooked?0:.05),ez+.1+i*.42);o.rotation.set(spooked?.35:-.12,1.1,.08*Math.sin(t*5+i));o.scale.setScalar(1.15);o.updateMatrix();band.setMatrixAt(i,o.matrix);}band.instanceMatrix.needsUpdate=true;
+      for(let i=0;i<3;i++){o.position.set(ex-2.55-(i%2)*.35,.02+Math.abs(Math.sin(t*5+i))*(spooked?0:.05),ez-.35+i*.42);o.rotation.set(spooked?.35:-.12,1.1,.08*Math.sin(t*5+i));o.scale.setScalar(1.15);o.updateMatrix();band.setMatrixAt(i,o.matrix);}band.instanceMatrix.needsUpdate=true;
       vicar.rotation.y=.12*Math.sin(t*.9);vicar.rotation.x=.08*Math.max(0,Math.sin(t*2.2));
       if(step==='toss'){const f=Math.min(1,at/.95),b=all[0];bouquet.position.set(b.x+(x-b.x)*f,.45+(1.25-.45)*f+Math.sin(f*3.14)*1.7,b.z+(z-b.z)*f);bouquet.rotation.set(f*7,f*4,0);bouquet.scale.setScalar(1.6);}
       else{const b=all[0];bouquet.visible=step!=='party';bouquet.position.set(b.x+.02,.36-.42*b.hide,b.z-.3);bouquet.rotation.set(-.3,0,0);bouquet.scale.setScalar(1.25);}

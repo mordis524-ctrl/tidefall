@@ -17,7 +17,7 @@ export function make(env,site){
   },{line:.013});
   const sign=board(['BACK IN','5 MINUTES'],1.35,.74,{edge:'#a65a34',wear:true});sign.position.set(-2.28,1.08,.1);sign.rotation.set(-.45,.12,.07);
   // and one by the road, so you see there is something to fish for
-  const no=board(['NO FISHING','(signed, the fish)'],2.15,.86,{edge:'#2784a3'}),noStick=mold(({limb})=>limb(['#7a4250','#d39a62'],[.9,0,6.0],[.9,.72,6.05],.055),{line:.012});no.position.set(.9,.86,6.1);no.rotation.set(-.45,-.1,-.04);
+  const no=board(['NO FISHING','(signed, the fish)'],2.15,.86,{edge:'#2784a3'}),noStick=mold(({limb})=>limb(['#7a4250','#d39a62'],[3.1,0,5.8],[3.1,.72,5.85],.055),{line:.012});no.position.set(3.1,.86,5.9);no.rotation.set(-.45,-.1,-.04);
   const web=mold(({limb})=>{for(let i=0;i<5;i++){const a=.1+i*.36;limb('#ffffff',[-1.66,1.36,.02],[-1.66-Math.cos(a)*.42,1.36-Math.sin(a)*.42,.13],.006);}});web.position.set(0,.05,-.03);
   const guppy=mold(({put})=>{put('ball',['#ff8a3a','#ffd870'],0,.05,0,.13,.11,.16);for(const k of [-1,1]){put('bead','#fffbe8',k*.07,.1,.1,.05);put('bead','#22143a',k*.075,.11,.135,.026);}put('ball','#e0642a',0,.02,.16,.05,.02,.03);},{line:.01});guppy.position.set(-1.25,.4,.55);
   // the rod: three pieces, so it can bend

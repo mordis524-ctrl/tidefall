@@ -20,7 +20,7 @@ export function make(env,site){
     // the post it blew off, long ago
     limb(['#7a4250','#d39a62'],[-3.9,0,-2.7],[-3.85,1.35,-2.65],.07,.06);put('ball','#ffd56e',-3.85,1.4,-2.65,.09);
   },{line:.016});
-  const note=board(['LOST: ONE HAT','(FAST)'],1.6,.66,{edge:'#c9304f',wear:true});note.position.set(-3.85,.98,-2.52);note.rotation.set(-.45,.1,-.05);
+  const note=board(['LOST: ONE HAT','(FAST)'],2.05,.84,{edge:'#c9304f',wear:true});note.position.set(-3.85,.98,-2.52);note.rotation.set(-.45,.1,-.05);
   // the hat with its feather, the crab under it
   const him=new T.Group(),hat=new T.Group(),brim=mold(({lathe,put,tube,limb})=>{
     lathe(['#8f1f45','#ff5c6e'],[[.86,.06],[.9,.12],[.62,.1],[.43,.12],[.41,.4],[.44,.62],[.36,.74],[.18,.7],[0,.74]],0,0,0,1,28);put('ring',['#ffb347','#ffe9a0'],0,.2,0,.44,.44,.75,Math.PI/2);put('box','#ffe08a',0,.2,.44,.2,.16,.05);put('box','#8f1f45',0,.2,.462,.11,.08,.03);
@@ -31,7 +31,7 @@ export function make(env,site){
   // eyes that look out from under the brim, backwards
   const peep=mold(({put})=>{for(const s of [-1,1]){put('bead','#fffbe8',s*.13,.06,-.78,.085);put('bead','#22143a',s*.13,.07,-.855,.042);}},{glow:true});
   him.add(crab,...feet,hat,peep,shadeUnder(1.7,1.6));him.name='him';root.add(shadeUnder(7,6.6),hay,stack,note,him);
-  let a=.4,dir=1,run=0,step='rest',at=0,look=1,face=0,puff=0,said=0,ox=0,oz=0,hatUp=0,away=true,sayAt=0,dizzy=0;
+  let a=.4,dir=1,run=0,step='rest',at=0,look=1,face=0,puff=0,said=0,ox=0,oz=0,hatUp=0,away=true,sayAt=0,dizzy=0,laps=0;
   const spot=k=>[Math.sin(k)*R,Math.cos(k)*R],wrap=v=>Math.atan2(Math.sin(v),Math.cos(v));
   return {root,solid:[{x:ax,z:az,r:2.25}],
     settle(){step='home';[ox,oz]=site.seat;hatUp=1;at=9;},
@@ -47,7 +47,7 @@ export function make(env,site){
         run=ease(run,1,7,dt);speed=(7.9/R)*run;a+=dir*speed*dt;if(Math.floor(t*13)!==Math.floor((t-dt)*13))env.sound('tip');
         if(Math.random()<dt*12)env.bits.add(ax+px,.12,az+pz,{n:1,colors:['#e9d6a8','#ffe89a'],up:.9,out:.5,g:3,life:.5,size:.09});
         const behind=((-gap*dir)%6.283+6.283)%6.283;                                      // how far you are behind it, 0 to 2 pi
-        if(at>.5&&(behind>2.7&&behind<4.6||d>11)){step='rest';at=0;env.sound('pant');}
+        if(at>.5&&(behind>2.7&&behind<4.6||d>11)){step='rest';at=0;env.sound('pant');if(++laps%3===0&&d<11)env.say(site.hint,()=>[ax+px,1.5,az+pz],{voice:'nim'});}
       }
       if((step==='rest'||step==='run')&&at>.05&&!found){
         const ahead=((gap*dir)%6.283+6.283)%6.283;                                        // it never looks where it is going
