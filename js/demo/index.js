@@ -63,8 +63,8 @@ export function createDemo(g){
     if(i&&o)return upper(a)&&!upper(b)?SLIDE[0]:null;
     if(i)return upper(a)?CAVE_BACK:CAVE_OUT;
     return o?Math.hypot(a[0]-FALL.ledge[1][0],a[1]-FALL.ledge[1][1])<3?FALL.mouth:FALL.ledge[1]:null;}
-  // the paper lanterns of the town hang as high as a head
-  let hung=null;function lamps(){if(!hung){hung=[];const m=new THREE.Matrix4(),v=new THREE.Vector3();if(zone===TOWN)scene.traverse(o=>{if(o.isMesh&&o.userData.part==='lantern')for(let i=0;i<(o.isInstancedMesh?o.count:1);i++){m.copy(o.matrixWorld);if(o.isInstancedMesh){const q=new THREE.Matrix4();o.getMatrixAt(i,q);m.multiply(q);}(o.geometry.boundingBox||(o.geometry.computeBoundingBox(),o.geometry.boundingBox)).getCenter(v).applyMatrix4(m);if(v.y<2.6)hung.push([v.x,v.z]);}});}return hung;}
+  // the paper lanterns of the town hang as high as a head. Counted once at the start: later only those in the picture are in the list
+  let hung=null;function lamps(){if(!hung){hung=[];const m=new THREE.Matrix4(),v=new THREE.Vector3();if(zone===TOWN)scene.traverse(o=>{if(o.isMesh&&o.userData.part==='lantern'&&(o.updateWorldMatrix(true,false),true))for(let i=0;i<(o.isInstancedMesh?o.count:1);i++){m.copy(o.matrixWorld);if(o.isInstancedMesh){const q=new THREE.Matrix4();o.getMatrixAt(i,q);m.multiply(q);}(o.geometry.boundingBox||(o.geometry.computeBoundingBox(),o.geometry.boundingBox)).getCenter(v).applyMatrix4(m);if(v.y<2.6)hung.push([v.x,v.z]);}});}return hung;}
   // ---- the hero of this visit ----
   function meet(h){
     quests?.dispose();hero=h;book(h);h.gold=st.gold;h.lvl=st.lvl;
@@ -105,13 +105,14 @@ export function createDemo(g){
   for(const s of Object.values(SCHEMES))if(!s.help.some(h=>h[0]==='Journal'))s.help.push(['Journal','J']);
   addEventListener('keydown',e=>{const page=PAGE_KEYS[e.code];if(!page||page==='guilds'||e.repeat||e.ctrlKey||e.metaKey||e.altKey||!quests||quests.talking||!live()||menuOpen()||e.target.closest?.('input,textarea')||document.querySelector('dialog[open],#inv.open'))return;e.preventDefault();quests.openJournal(page);});
 
+  lamps();
   const sky=zone===KEEP?null:createSky(scene);let skyWarm=30;sky?.show(camera);   // drawn behind the loading screen once, so that the first talk doesn't have to build it
   
   // Applebell: everything is drawn once behind the loading screen, also what stands out of the picture (8 programs less on the first walk to the gate)
   let whole=[];if(zone===TOWN)scene.traverse(o=>{if(o.isMesh&&o.frustumCulled){o.frustumCulled=false;whole.push(o);}});
   let calm=1;const keepCam={p:new THREE.Vector3(),q:new THREE.Quaternion(),on:false,fog:0};let due=0,dead=false;
   const api={
-    zone,env,ways,get quests(){return quests;},get hero(){return hero;},get brawls(){return brawls;},closing,keep,shout,
+    zone,env,ways,lamps,get quests(){return quests;},get hero(){return hero;},get brawls(){return brawls;},closing,keep,shout,
     get talking(){return !!quests?.talking||!!vale?.talking;},
     update(dt){
       if(skyWarm&&G.warm&&!--skyWarm){sky?.hide();for(const o of whole)o.frustumCulled=true;whole=[];}if(!G.hero)return;if(G.hero!==hero)meet(G.hero);if(st.dead&&!dead)book(hero).falls=(hero.demo.falls||0)+1;dead=st.dead;hero.gold=st.gold;hero.lvl=st.lvl;
