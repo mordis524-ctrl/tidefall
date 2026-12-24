@@ -21,7 +21,8 @@ import { status, HERO } from '../status/store.js';
 const PLAIN = ['melee', 'melee2'];
 export function createHush(env) {
   const { looks, props, skin, glass, sfx, banner, toast, rand } = env, A = K.arena;
-  let away = 0, loud = 0, heard = 0, boss = null, ai = true, pendingR = false, mirrored = false, blow = 0, gone = false, hush = 0;
+  let spare = 0, quiet = [], quietT = 0,   // spare = seconds in which feathers and crossing cuts can't hit this hero again
+     away = 0, loud = 0, heard = 0, boss = null, ai = true, pendingR = false, mirrored = false, blow = 0, gone = false, hush = 0;
   // what outlives a move: cuts = lanes that will be cut, drops = the blow straight down, plumes = feathers, circles = the strike out of nothing, ice = frozen lanes, chill = seconds
   const cuts = [], drops = [], plumes = [], rounds = [], ice = []; let chill = null, kicked = false;
   const P = () => env.player.position, me = { get x() { return P().x; }, get z() { return P().z; }, get jump() { return !!env.st.jump; } };
@@ -32,7 +33,7 @@ export function createHush(env) {
   const bone = n => boss?.mdl?.body.getObjectByName(n), spot = new THREE.Vector3(), headAt = () => { const b = bone('head'); if (b) { b.getWorldPosition(spot); spot.y += .28; } else spot.set(boss.g.position.x, 4.4, boss.g.position.z); return spot; };
   const inLane = (l, x, z, more = 0) => { const ux = Math.sin(l.ang), uz = Math.cos(l.ang), s = (x - l.x) * ux + (z - l.z) * uz; return s > -.2 && s < l.len && Math.abs((x - l.x) * uz - (z - l.z) * ux) < l.wide / 2 + more; };
   // the small crack of ice and the light behind the mask, before every strike
-  function warn(seconds, k = 1) { skin.wake(seconds, k); if (gone || !boss) return; sfx('hushTick'); play('hushWake', boss.g.position.x, boss.g.position.z, { overrides: { duration: seconds + .06, anchor: bone('head') } }); }
+  function warn(seconds, k = 1, late = 0) { skin.wake(seconds, k); if (gone || !boss) return; if (late) looks.add(null, late, null, () => { if (hush > 0) sfx('hushTick'); }); else sfx('hushTick'); play('hushWake', boss.g.position.x, boss.g.position.z, { overrides: { duration: seconds + .06, anchor: bone('head') } }); }
   // before each of her few great blows the shadow of her blade grows over her
   const loom = (seconds, size) => { if (boss && !gone) play('hushLoom', boss.g.position.x, boss.g.position.z, { overrides: { duration: seconds, radius: size, anchor: bone('head_glaive'), hand: bone('weapon') } }); };
   const body = on => { gone = !on; if (!boss) return; boss.gone = !on; if (boss.mdl) boss.mdl.body.visible = on; if (!on) env.unseen?.(boss); };
@@ -56,11 +57,12 @@ export function createHush(env) {
     // Clean Cut. (bx, bz) = where she is after it
     cut(x, z, ang, len, windup, bx, bz, lvl) { const q = K.Q; looks.warnLine(q.look.warn, x, z, ang, len, q.widthM, windup, lvl); warn(windup); loom(windup, q.loom); sfx('hushDraw'); cuts.push({ x, z, ang, len, wide: q.widthM, t: windup, damage: q.damage, look: q.look.cut, to: [bx, bz], lvl }); },
     // Silence: one of the three great cuts
-    great(x, z, ang, seconds, lvl, first) { const r = K.R; looks.warnLine(r.look.warn, x, z, ang, r.lengthM, r.widthM, seconds, lvl); if (first) { warn(seconds); loom(seconds, r.loom); } cuts.push({ x, z, ang, len: r.lengthM, wide: r.widthM, t: seconds, damage: r.damage, look: r.look.cut, great: true, first, lvl }); },
+    great(x, z, ang, seconds, lvl, first, late) { const r = K.R; looks.warnLine(r.look.warn, x, z, ang, r.lengthM, r.widthM, seconds, lvl); if (first) { warn(seconds, 1, late ? r.tick : 0); loom(seconds, r.loom); } cuts.push({ x, z, ang, len: r.lengthM, wide: r.widthM, t: seconds, damage: r.damage, look: r.look.cut, great: true, first, lvl }); },
     silence() {
       const r = K.R, end = r.blows[2] + r.quiet; hush = end; banner('Silence'); sfx('hushStill'); glass.set(1, 1.1); looks.mood.play(r.look.mood, [.006, .012, .060], .44, .9, end - 1.6, .9);
       // nothing can be heard. Only the crack before each cut, and the cut itself, tear a hole in the quiet
-      env.quiet?.([[.75, 0], ...r.blows.flatMap(b => [[b - r.warn, .8], [b - r.warn + .30, 0], [b - .02, 1], [b + .55, 0]]).slice(0, -1), [end, 1]]); env.hint?.('hushSilence', 'No sound will warn you now. Watch the floor');
+      // The cuts follow each other: the crack for the second and the third comes in the pause after the blow before it (K.R.tick).
+      quietT = 0; quiet = [[.75, 0], ...r.blows.flatMap((b, i) => { const c = i ? r.blows[i - 1] + r.tick : b - r.warn; return [[c, .8], [c + .28, 0], [b - .02, 1], [b + .5, 0]]; }).slice(0, -1), [end, 1]]; env.hint?.('hushSilence', 'No sound will warn you now. Watch the floor');
     },
     soundBack() { hush = 0; glass.set(0, .7); sfx('hushBack'); },
     vanish(seconds = K.W.windup) { const p = boss.g.position; warn(seconds, .5); looks.add(null, seconds, null, () => { if (!boss || boss.dead) return; play(K.W.look.puff, p.x, p.z); sfx('hushGone'); body(false); }); },
@@ -164,7 +166,7 @@ export function createHush(env) {
     if (a.kind === 'R') {
       const r = K.R, q = prey();
       if (a.i < 3 && a.t >= r.blows[a.i] - r.warn) {   // the line goes through where he is now, each time from another side; the last one straight from her
-        const i = a.i++, to = Math.atan2(q.x - p.x, q.z - p.z), g = i === 2 ? to : to + (i ? -1 : 1) * rand(.7, 1.25), put = (h, first) => { const back = r.lengthM * .5; share('great', r2(q.x - Math.sin(h) * back), r2(q.z - Math.cos(h) * back), r2(h), r2(r.blows[i] - a.t), e.phase, first); };
+        const i = a.i++, to = Math.atan2(q.x - p.x, q.z - p.z), g = i === 2 ? to : to + (i ? -1 : 1) * rand(.7, 1.25), put = (h, first) => { const back = r.lengthM * .5; share('great', r2(q.x - Math.sin(h) * back), r2(q.z - Math.cos(h) * back), r2(h), r2(r.blows[i] - a.t), e.phase, first, i > 0); };
         put(g, true); if (e.phase >= r.crossFromPhase) put(g + 1.571, false); e.face = to;
       }
       if (a.t >= r.blows[2] + r.quiet && !a.back) { a.back = true; share('soundBack'); }
@@ -211,8 +213,9 @@ export function createHush(env) {
   function update(dt) {
     looks.update(dt); skin.update(dt); glass.update(dt); props.update(dt, boss && !gone ? boss.g.position : null); const pp = P(), st = env.st;
     if (!boss) return; const far = dist(pp.x, pp.z, boss.g.position.x, boss.g.position.z) > K.train.fromM && !(boss.exposed > 0); boss.takes = far ? K.train.takes : 0; if (far && !gone && !boss.entering && (away += dt) > 6) { away = -40; toast('Her feathers turn aside what comes from far away. Get closer'); } if (mirrored) boss.exposed = Math.max(0, boss.exposed - dt); if (hush > 0) hush -= dt;
+    quietT += dt; while (quiet.length && quietT >= quiet[0][0]) env.quiet?.([[0, quiet.shift()[1]]]);   // by the clock of the game: a pause or a slow computer never pulls the silence and the cuts apart
     if (later > 0 && (later -= dt) <= 0 && !boss.dead && !boss.dying) { S.clear(); share('struck'); boss.gcd = K.E.kick.stun + K.pause[ph()]; boss.rest = 0; if (glass) glass.set(0, .5); env.quiet?.(null); }
-    swings.update(dt, () => dmg(K.melee.damage));
+    spare -= dt; swings.update(dt, () => dmg(K.melee.damage));
     for (let i = drops.length - 1; i >= 0; i--) {   // straight down on one spot
       const s = drops[i]; if ((s.t -= dt) > 0) continue; drops.splice(i, 1); play(s.land, s.x, s.z, { level: boss.phase, overrides: { radius: s.r } }); sfx('hushChop'); env.shake(.28);
       if (dist(pp.x, pp.z, s.x, s.z) < s.r && !st.jump) { env.hurt(dmg(s.damage)); env.knock(s.x, s.z, 1.4); }
@@ -220,7 +223,7 @@ export function createHush(env) {
     for (let i = cuts.length - 1; i >= 0; i--) {   // through the whole room
       const c = cuts[i]; if ((c.t -= dt) > 0) continue; cuts.splice(i, 1); if (c.to && !boss.dead) { const g = boss.g.position; play(K.W.look.puff, g.x, g.z, { overrides: { height: 2.2, radius: .9, duration: .5, flakes: 10 } }); g.x = c.to[0]; g.z = c.to[1]; }
       play(c.look, c.x, c.z, { facing: c.ang, level: c.lvl, overrides: { length: c.len } }); if (!c.great || c.first) sfx(c.great ? 'hushGreat' : 'hushCut'); env.shake(c.great ? .5 : .26); props.cut(c.x, c.z, c.ang, c.len, c.wide);
-      if (inLane(c, pp.x, pp.z, .15) && !st.jump) { env.hurt(dmg(c.damage)); if (c.great) slowFor(1.6, .4); }
+      if (inLane(c, pp.x, pp.z, .15) && !st.jump && !(c.great && spare > 0)) { env.hurt(dmg(c.damage)); if (c.great) { spare = .3; slowFor(1.6, .4); } }   // where two great cuts cross, one of them counts
       const f = K.Q.frost; if (c.to && c.lvl >= f.fromPhase) { ice.push({ ...c, t: f.seconds, wide: c.wide * .85 }); play(K.Q.look.frost, c.x, c.z, { facing: c.ang, overrides: { length: c.len, width: c.wide * .85, duration: f.seconds } }); }
     }
     for (let i = rounds.length - 1; i >= 0; i--) {   // out of nothing
@@ -233,7 +236,7 @@ export function createHush(env) {
       if (!q.marked && q.t >= q.mark) { q.marked = true; const on = looks.draped(q.x, q.z, f.radiusM + .4); play(f.look.warn, q.x, q.z, { ground: on.ground, overrides: { radius: f.radiusM, duration: q.land - q.t, ...(on.drape && { drape: on.drape }) } }); }
       if (!q.down && q.t >= q.land) {
         q.down = true; if (m) m.state = 'stands'; play(f.look.land, q.x, q.z, { overrides: { radius: f.radiusM } }); sfx('hushFeather'); env.shake(.1);
-        if (dist(pp.x, pp.z, q.x, q.z) < f.radiusM && !st.jump) { const was = st.hp; env.hurt(dmg(f.damage)); if (st.hp < was) slowFor(f.chill.seconds, f.chill.slow); }
+        if (dist(pp.x, pp.z, q.x, q.z) < f.radiusM && !st.jump && !(spare > 0)) { const was = st.hp; env.hurt(dmg(f.damage)); if (st.hp < was) { spare = f.spare; slowFor(f.chill.seconds, f.chill.slow); } }
       }
       if (q.down) { const near = !kicked && !gone && hush <= 0 && !(boss.stun > .2) && dist(q.x, q.z, boss.g.position.x, boss.g.position.z) < f.kick.near; if (m) m.near = near ? 1 : 0; if (near) env.hint?.('hushKick', 'A feather that shines: roll through it'); if (q.t > q.land + f.stand) { if (m && m.state === 'stands') props.breakUp(m); plumes.splice(i, 1); } }
     }
@@ -246,7 +249,7 @@ export function createHush(env) {
   // a great cut can come from outside the picture (js/hud/edgeMarks.js)
   const dangers = () => [];
 
-  function calm() { cuts.length = drops.length = plumes.length = rounds.length = ice.length = 0; chill = null; later = 0; swings.clear(); S.clear(); props.calm(); hush = 0; glass.set(0, .4); env.quiet?.(null); }
+  function calm() { cuts.length = drops.length = plumes.length = rounds.length = ice.length = 0; chill = null; later = 0; swings.clear(); S.clear(); props.calm(); hush = 0; quiet = []; glass.set(0, .4); env.quiet?.(null); }
   function clear() { const was = boss; if (!was && !hush) { looks.clear(); return; } calm(); looks.clear(); skin.clear(); env.st.slowMul = 1; pendingR = false; body(true); env.music?.(true); if (was) { was.takes = 0; was.act = null; was.face = null; was.lift = 0; } props.clear(!!was?.dying); if (!was?.dying) skin.wear(null); boss = null; }
 
   const test = {

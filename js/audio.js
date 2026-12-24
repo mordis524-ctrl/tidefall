@@ -51,7 +51,7 @@ function init() {
 // that level there. quietWorld(null) = sound is back at once. It always comes back by itself after the last entry says 1.
 export function quietWorld(steps) {
   if (!ctx || !bus?.all) return; const g = bus.all.gain, t = ctx.currentTime; g.cancelScheduledValues(t); if (!steps) { g.setTargetAtTime(1, t, .05); return; }
-  g.setValueAtTime(g.value, t); for (const [at, level] of steps) g.setTargetAtTime(level, t + Math.max(0, at), level > .5 ? .008 : .14);
+  g.setValueAtTime(g.value, t); for (const [at, level] of steps) g.setTargetAtTime(level, t + Math.max(0, at), level > .5 ? .008 : .09);
 }
 function setLevel() { if (bus) bus.master.gain.value = bus.loud.gain.value = vol * .55; }
 
