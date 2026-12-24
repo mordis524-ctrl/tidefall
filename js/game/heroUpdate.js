@@ -58,7 +58,7 @@ export function updateHero(dt){const pp=player.position;
         const B=basicAttack();
         if(d>B.rangeM){dir.set(dx/d,0,dz/d);}
         else if(B.bolt&&!isWasd()&&!clearShot(pp.x,pp.z,e.g.position))stepAside(pp,e,dt,dir);   // CLEAR SHOT (WASD: the player picks the spot)
-        else{player.rotation.y+=da*Math.min(1,dt*18);if(st.atkCd<=0){st.atkCd=B.intervalSeconds/(1+(st.as??st.gb.as??0));/* STONES: weapon attack speed · BALANCE: + class attack speed */st.swing=.25;
+        else{if(st.spin<=0)player.rotation.y+=da*Math.min(1,dt*18);/* a spin turns the body: the target doesn't pull him back */if(st.atkCd<=0){st.atkCd=B.intervalSeconds/(1+(st.as??st.gb.as??0));/* STONES: weapon attack speed · BALANCE: + class attack speed */st.swing=.25;
           if(B.bolt)engine.cast({effect:'projectileSplash',basic:true,...B.bolt,rangeM:B.hitRangeM,damageMultiplier:B.damageMultiplier*attackScale('basic')},{x:pp.x,z:pp.z,dmg:st.dmg,level:1},e.g.position);
           else{heroModel.slashColor=warSwing()?WAR_SLASH:null;const heavy=heroModel.heavyHit(st.atkCd,bigNext());/* TWO HANDS: the hit lands when the blade does */st.hit={e,t:heavy??.1,swoosh:heavy?1:0};if(!heavy)sfx('swing');}}}}}
     else if(G.moving){dir.set(moveTo.x-pp.x,0,moveTo.z-pp.z);const d=dir.length();if(d<.15){G.moving=G.held;dir.set(0,0,0);}else dir.divideScalar(d);}

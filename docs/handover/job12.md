@@ -1,5 +1,5 @@
 # Job 12, The Unfinished: handover (Dec 24, midnight)
-Branch `job12-unfinished`. State: finished behind his test link, waits for a blind score. Nobody but the builder has scored him.
+Branch `job12-unfinished`. State: on main behind his test link. First blind score 7.5. The second and last try on the looks is on the branch and waits for its blind score (pictures: judge12b).
 Test links: `?bossTest=unfinished&cls=warrior&lvl=16` (also ranger, mage, rogue, summoner).
 
 ## Files
@@ -12,7 +12,7 @@ Test links: `?bossTest=unfinished&cls=warrior&lvl=16` (also ranger, mage, rogue,
 | Heat in armor, cape, furnace, sword | `js/fx/unfinishedSkin.js` |
 | Effects | `js/fx/unfinishedFx.js`, settings at the end of `js/data/animations.js` |
 | Entrance, death | `js/boss/acts/unfinished.js`, times and pace in `js/data/bossEntrances.js` |
-| Name `forged`, bar `forge`, sounds `unfin...` | `js/boss/nameArt.js`, `js/data/bossBars.js`, `js/audio.js` + `js/data/sounds.js` |
+| Name `forged`, bar `forge`, sounds `unfin...` | `js/boss/nameArt.js`, `js/data/bossBarForge.js`, `js/audio.js` + `js/data/sounds.js` |
 | Model and clips | `tools/atelier/unfinished` (rig.py = how wide he is, moves.py = clips; times must match the data) |
 
 ## The fight (damage at boss level 1, health 10000, weak to frost, resists burning)
@@ -56,9 +56,19 @@ All 23 sounds: no clipping (peaks .11 to .63), loudest .4 s from -33 to -15 dB; 
 - `arc()` in tools/atelier/boss/clips.py made a mirror instead of a half turn.
 - The short entrance started its clip .2 s behind the picture.
 
+## Second try on the looks (after the blind score 7.5)
+1. **Flames** (`js/boss/unfinishedBlaze.js`, still one draw): eight painted shapes, drawn in four layers of heat over ALL flames, so fires that touch melt into one body. Each flame has a `root`: it holds on to blade, cloth, bone or floor, and `settle` moves it after his clip, never a frame late. Floor fire is thin around the hero.
+2. **Ignition:** the light starts at the bottom of his ribs and climbs (`skin.climb`), then his eyes come on. Fire only behind his shoulders. Pace changed: about 9.6 s in all by the table, not filmed again.
+3. **Stun** (clip `stunned`): one knee, upright, sword beside him, furnace wide open (`skin.gape`), the red mood ends at once, stars close to his head (`starsUp` in js/data/enemies.js, a new field any enemy can use).
+4. **Blows:** the swing is one crescent without a straight edge, less fire on the blade in the blow, real cracks, rings of flames instead of a smooth ring. The plate is bigger, glows, burns, and lies cold in his death.
+5. **Phase 1:** head and shoulders up in idle and walk (`ROUGH`), light from above and a cool rim on the plates.
+6. Seams step back while a warning is out (`props.quiet`). The wave of The Last Blow is twice as thick.
+7. **Bar** `js/data/bossBarForge.js`: his sword, his helmet, and a chalk point that was never forged.
+Hit times, numbers and warnings are untouched, so no new bot run. scenes.mjs was good on the version before the last polish.
+
 ## Weak, or not checked
 - From the game camera his blade is thin when he holds it upright, and in phase 1 he is still a dark figure on a dark floor.
-- In phase 3 the third set of Quench is a lot to read. The big smooth ring of fire at the third blow is plain.
+- In phase 3 the third set of Quench is a lot to read. The knees still have a flat yellow patch close up.
 - He throws with one hand and holds the sword with the other; in the entrance he takes it off the wall with one. Everywhere else both hands are on it.
 - Not checked: ears, Hard, a phone, WASD, a real graphics card, his real room, the choke done by a real player (only through the test panel; bots don't try for it).
 

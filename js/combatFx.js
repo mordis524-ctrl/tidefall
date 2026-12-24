@@ -4,6 +4,7 @@ import { graphics } from './graphics/preferences.js';   // GRAPHICS
 import { bossFx } from './fx/bossFx.js';
 import { captainFx } from './fx/captainFx.js';
 import { tollFx } from './fx/tollFx.js';
+import { hushFx } from './fx/hushFx.js';
 import { crabFx } from './fx/crabFx.js';
 import { fireFx } from './fx/fireFx.js';
 import { vesperFx } from './fx/vesperFx.js';
@@ -594,7 +595,7 @@ function bloom(ctx) {
 }
 
 const drawings = { slash, spin, impact, potion, dodge, warCry, wave, fire, ice, bolt, trail, heal, smoke, volley, wind, pillar, orb, stars, bloom };
-Object.assign(drawings, {surge,rupture}, bossFx, captainFx, tollFx, fireFx, auraFx, comboFx, ultimateFx, vesperFx, valeGiantFx);
+Object.assign(drawings, {surge,rupture}, bossFx, captainFx, tollFx, hushFx, fireFx, auraFx, comboFx, ultimateFx, vesperFx, valeGiantFx);
 Object.assign(drawings, unfinFx);   // THE UNFINISHED
 Object.assign(drawings, crabFx);   // the Lighthouse Crab
 const defaults = Object.fromEntries(SLOTS.map(([slot,,id]) => [slot,id]));

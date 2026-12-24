@@ -1,7 +1,9 @@
 until tfScene.active
 until tfScene.scenes.time>1.0
 shot j_ent1
-until tfScene.scenes.time>2.12
+until tfScene.scenes.time>2.2
+shot k_e1
+until tfScene.scenes.time>2.56
 shot j_ent2
 until tfScene.scenes.time>4.0
 shot j_ent3
@@ -94,7 +96,7 @@ run 20
 fire R
 act 1.8
 fire choke
-run 22
+run 32
 shot j_choke
 run 130
 at 0 3 0 -4
