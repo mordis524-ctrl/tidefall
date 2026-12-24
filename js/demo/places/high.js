@@ -162,7 +162,7 @@ export function createHigh(kit,hills){
   const quiet=document.createElement('style');quiet.textContent='#top,#bottom,#tfMini,#learn{transition:opacity .5s}body.lookingOut :is(#top,#bottom,#tfMini,#learn,#edgeMarks){opacity:0!important}';document.head.append(quiet);
   let blend=0,still=0,seen=false,told=false,air=0,px=0,pz=0,moving=false;const said=new Set();
   function update(t,dt){
-    const {x,z}=player.position,near=hills.awake,h=hills.lift.heroY;
+    const {x,z}=player.position,near=hills.awake&&z<158,h=hills.lift.heroY;
     root.visible=near;if(!near){if(blend)document.body.classList.remove('lookingOut');blend=still=0;far.show(0);return;}
     body.userData.north.visible=h>2;   // from the meadow in front of it the camera stands inside the hill: that side is not drawn then
     wave(t);beacon.scale.setScalar(4.5+.3*Math.sin(t*5.1)+.2*Math.sin(t*8.3));

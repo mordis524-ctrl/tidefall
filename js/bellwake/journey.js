@@ -112,7 +112,7 @@ export function journey(env,view){
   }
   function update(dt,boss,won){
     clock+=dt;gate-=dt;state.time=clock;state.won=won;state.active=!!boss;
-    state.cave=pos().x<-160;
+    state.cave=pos().x<-160||!!state.away;   // DEMO: away = in a pocket of the demo, [x,z] of its door in the Vale (js/demo/places/cave.js)
     state.near=posts.findIndex(p=>range(p)<F.postRange);
     if(state.near>=0&&state.checkpoint!==state.near){
       const i=state.checkpoint=state.near;

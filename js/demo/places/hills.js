@@ -1,12 +1,13 @@
-// DEMO: real heights in one corner of the Vale. The rules stay flat; js/land/lift.js (made for the Redmoon Coast) raises everybody
+// DEMO: real heights in one corner of the Vale, and in the cave that lies south of it. The rules stay flat; js/land/lift.js (made for the Redmoon Coast) raises everybody
 // while a frame is drawn. Everywhere but on Lookout Hill the ground is 0, and the lift sleeps while nobody is near it.
 import {createLift} from '../../land/lift.js';
 import {renderer} from '../../core.js';
 import {HIGH_BOX,highAt} from '../../data/demo/high.js';
+import {CAVE_BOX,caveFloor} from '../../data/demo/cave.js';
 
 export function createHills({scene,player,st}){
-  const [x0,z0,x1,z1]=HIGH_BOX,nx=x1-x0+1,nz=z1-z0+1,raw=new Float32Array(nx*nz),ground=new Float32Array(nx*nz);
-  for(let j=0,k=0;j<nz;j++)for(let i=0;i<nx;i++,k++){raw[k]=highAt(x0+i,z0+j);ground[k]=Math.max(0,raw[k]);}
+  const [x0,z0,x1]=HIGH_BOX,z1=CAVE_BOX[3],nx=x1-x0+1,nz=z1-z0+1,raw=new Float32Array(nx*nz),ground=new Float32Array(nx*nz);
+  for(let j=0,k=0;j<nz;j++)for(let i=0;i<nx;i++,k++){const deep=z0+j>=CAVE_BOX[1];raw[k]=deep?caveFloor(x0+i,z0+j)[1]:highAt(x0+i,z0+j);ground[k]=deep?raw[k]:Math.max(0,raw[k]);}
   // one meter apart, and the same numbers the hill is modeled from: feet never sink in
   function groundAt(x,z){
     const u=x-x0,v=z-z0;if(!(u>0&&v>0&&u<nx-1&&v<nz-1))return 0;
