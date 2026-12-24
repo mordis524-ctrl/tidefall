@@ -3,7 +3,7 @@ import {court,orchardLights,lacquer as p} from '../data/larkglass.js';
 import {carve,finish} from './carve.js';
 import {orchard} from './bloom.js';
 import {dist} from '../zones/bellwake.js';
-import {NEW} from '../data/newLooks.js';
+import {NEW} from '../data/tonightSwitches.js';
 import {VESPER_PLACE} from '../data/vesperlock.js';
 // one lantern tree stands a few steps further north while the switch `vesperlock` is on
 if(NEW.vesperlock){const {from,to}=VESPER_PLACE.lanternTree,l=orchardLights.find(([x,z])=>x===from[0]&&z===from[1]);if(l){l[0]=to[0];l[1]=to[1];}}
@@ -54,13 +54,23 @@ function turret(o,line,x,z,r,h,spire){
     for(let j=0;j<7;j++)o('box',j===6?p.sun:p.silk,x+.26+j*.45,y+.32+Math.sin(j)*.16,z,.53,1.1-j*.11,.11,0,0,-.14);
   }
 }
-function battlements(o,line,lamp,r){
+// THE GUARDIAN: with his fight on, the two gate towers, the arch and the low front walls are a piece of their own (FRONT), which is cut down to
+// its foot while he stands, so nothing ever hides the court. front: null = everything in one piece, false = without the front, true = only the front
+function battlements(o,line,lamp,r,front=null){
+  if(front){
+    for(const s of [-1,1]){
+      turret(o,line,14*s,10,2.17,5.6,4);turret(o,line,5.8*s,11,2.14,5.9,4.4);wallRow(o,lamp,10*s,11,8,false,2.15);
+      for(let i=0;i<10;i++){const a=i*Math.PI/20;o('box',i%3?p.gold:p.sun,s*4.4*Math.cos(a),3.6+3.5*Math.sin(a),11,.53,.88,.69,0,0,s*a);}
+      lamp(s*3.2,3.8,11.6,1.52);
+    }
+    o('gem','+'+p.glass,0,7.1,11,.54,1,.61);return;
+  }
   for(const s of [-1,1]){
     turret(o,line,14*s,-9,2.5,10+(s+1),6);
-    turret(o,line,14*s,10,2.17,5.6,4);
-    turret(o,line,5.8*s,11,2.14,5.9,4.4);
+    if(front===null){turret(o,line,14*s,10,2.17,5.6,4);
+    turret(o,line,5.8*s,11,2.14,5.9,4.4);}
     turret(o,line,6.4*s,-11,2.67,s>0?15:12,7);
-    for(const [x,z,n,side,h] of [[14*s,.5,18,true,3.5],[10*s,11,8,false,2.15],[8*s,-11,12,false,7.5]]){
+    for(const [x,z,n,side,h] of [[14*s,.5,18,true,3.5],[10*s,11,8,false,2.15],[8*s,-11,12,false,7.5]])if(front===null||z!==11){
       const band=(y,w,d,t,c)=>o('box',c,x,y,z,side?d:w,t,side?w:d);
       band(h/2,n,1.15,h,p.face);band(.57,n,1.54,1.14,p.mortar);
       band(h-.38,n,1.35,.24,p.gold);band(h,n,1.53,.29,p.slate);
@@ -76,13 +86,13 @@ function battlements(o,line,lamp,r){
       o('bud',j%3?p.shine:p.silk,x,w*.9,z,.31,.27,.33);
     }
     // Gold ribs sweep up from the two gate towers, leaving the path open.
-    for(let i=0;i<10;i++){
+    if(front===null)for(let i=0;i<10;i++){
       const a=i*Math.PI/20;
       o('box',i%3?p.gold:p.sun,s*4.4*Math.cos(a),3.6+3.5*Math.sin(a),11,.53,.88,.69,0,0,s*a);
     }
-    lamp(s*3.2,3.8,11.6,1.52);
+    if(front===null)lamp(s*3.2,3.8,11.6,1.52);
   }
-  o('gem','+'+p.glass,0,7.1,11,.54,1,.61);
+  if(front===null)o('gem','+'+p.glass,0,7.1,11,.54,1,.61);
   turret(o,line,0,-11,4,17,9);
   // A double astronomical dial, visible between the spires from both overlooks.
   for(const [rad,c] of [[4,p.gold],[3.64,'+'+p.lamp],[2.95,p.jade]])o('hoop',c,0,14,-6.9,rad,rad,rad);
@@ -93,18 +103,28 @@ function battlements(o,line,lamp,r){
   o('hoop',p.gold,0,4,-7,2.73);o('gem','+'+p.glass,0,4,-7,.86,2,.85);
 }
 
-export function castle({scene,circles,player}){
+function wallRow(o,lamp,x,z,n,side,h){
+  const band=(y,w,d,t,c)=>o('box',c,x,y,z,side?d:w,t,side?w:d);
+  band(h/2,n,1.15,h,p.face);band(.57,n,1.54,1.14,p.mortar);band(h-.38,n,1.35,.24,p.gold);band(h,n,1.53,.29,p.slate);
+  for(let i=1;i<n;i+=2){const a=x+(side?0:i-n/2),b=z+(side?i-n/2:0);o('box',p.face,a,h+.43,b,1,.77,1);o('box',p.tile,a,h+.87,b,1.13,.17,1.13);if(i%4===1)lamp(a,h+1.42,b,1.28);}
+}
+// everything above `cut` metres of the front is left out, along a ragged edge
+const CUT={value:99};
+function frontPaint(){const m=finish.clone();m.side=T.DoubleSide;m.customProgramCacheKey=()=>'castleFront';m.onBeforeCompile=sh=>{sh.uniforms.cut=CUT;sh.vertexShader='varying vec3 vCut;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vCut=position;');
+  sh.fragmentShader='uniform float cut; varying vec3 vCut;\n'+sh.fragmentShader.replace('#include <opaque_fragment>','{ float e=cut-vCut.y+.16*sin(vCut.x*5.1)+.12*sin(vCut.x*11.+vCut.z*7.); if(e<0.) discard; outgoingLight=mix(vec3(1.3,.72,.22),outgoingLight,smoothstep(.0,.16,e)); if(!gl_FrontFacing) outgoingLight=vec3(.10,.05,.18); }\n#include <opaque_fragment>');};return m;}
+export function castle({scene,circles,player,boss=()=>null}){
   let keep,dial,near=false;   // SPEED: built while loading (it cost a visible hiccup on the way there), then only shown and put away
-  const blocks=[];
+  const blocks=[];let was=0;
   function build(){
     keep=new T.Group();keep.position.set(cx,0,cz);scene.add(keep);
     // Paint warm reflected light into the shaded faces. Windows carry their own light.
-    const shell=carve(battlements),color=shell.attributes.color;
+    const parts=NEW.duskGuardian?[carve((o,l,a,r)=>battlements(o,l,a,r,false)),carve((o,l,a,r)=>battlements(o,l,a,r,true))]:[carve(battlements)],[shell,front]=parts;
+    for(const {attributes:{color}} of parts)
     for(let i=0;i<color.count;i++){
       const k=Math.max(color.getX(i),color.getY(i),color.getZ(i))>1?3.8:1.5;
       color.setXYZ(i,color.getX(i)*k,color.getY(i)*k,color.getZ(i)*k);
     }
-    keep.add(new T.Mesh(shell,finish));
+    keep.add(new T.Mesh(shell,finish));if(front)keep.add(new T.Mesh(front,frontPaint()));
     dial=new T.Mesh(carve((o,line)=>{
       for(let i=0;i<8;i++){
         const a=i*Math.PI/4;
@@ -133,5 +153,6 @@ export function castle({scene,circles,player}){
       return;
     }
     dial.rotation.z=t*.24;
+    if(NEW.duskGuardian){const low=boss()?.type==='orren'&&!boss().staged?2.15:12.5;CUT.value=Math.min(CUT.value,12.5)+(low-Math.min(CUT.value,12.5))*Math.min(1,Math.min(.1,Math.max(0,t-was))*4);was=t;if(low>12&&CUT.value>12.2)CUT.value=99;}
   };
 }

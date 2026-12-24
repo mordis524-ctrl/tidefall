@@ -7,6 +7,7 @@
 //   big sounds:    sound -> loud   -> a limiter that only stops clipping -> speakers     (big: true in js/data/sounds.js)
 //   echo:          a share of any sound -> the room -> speakers, past the shared compressor
 //   duck:          the music (js/music.js listens with onDuck) and the small sounds step back for a big moment
+import { orrenSounds } from './audio/orrenSounds.js';
 import { DUCK, ECHO, SOUNDS_DATA } from './data/sounds.js';
 
 let ctx = null, noiseBuf = null, bus = null, out = null;   // bus = { master, loud, room, dip }; out = where the sound being made goes
@@ -465,6 +466,8 @@ const SOUNDS = {
   boneArmor: () => { for (let i = 0; i < 6; i++) noise({ dur: .05, peak: .1, f: vary(2600, .3), q: 4, delay: i * .05 }); tone({ type: 'triangle', f: 392, f2: 523, dur: .5, peak: .06, delay: .1 }); },
   armyRise: () => { tone({ type: 'sawtooth', f: 65, f2: 98, dur: 1.4, a: .3, peak: .1 }); tone({ type: 'sawtooth', f: 69, f2: 104, dur: 1.4, a: .3, peak: .08 }); noise({ dur: 1.4, a: .2, peak: .2, type: 'lowpass', f: 250, f2: 1200, q: .6 }); [294, 349, 440].forEach((f, i) => tone({ f, dur: .9, a: .1, peak: .04, delay: .4 + i * .1, detune: 20 })); },
 };
+
+Object.assign(SOUNDS, orrenSounds({ tone, noise, boom, crack, vary }));   // THE GUARDIAN: js/audio/orrenSounds.js
 
 // Throttle: the same sound can't restart faster than this (seconds).
 // MINIONS: boneRise/boneCrumble throttled

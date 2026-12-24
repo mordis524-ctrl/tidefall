@@ -25,6 +25,7 @@ export const BOSS_TABLES={
   emberTyrant:{oranges:['cometwick'],own:null,luck:null},
   unfinished:{oranges:['cometwick'],own:null,luck:null},
   vesperlock:{oranges:['winkBetween','cometwick','bellringer'],own:null,luck:null},
+  orren:{oranges:['lastWatch','cometwick','winkBetween','bellringer','pocketParade'],own:null,luck:null},   // THE GUARDIAN
   glimmergut:{oranges:['pocketParade'],own:null,luck:null},
   lighthouseCrab:{oranges:['lastWatch','winkBetween'],own:null,luck:null}
 };

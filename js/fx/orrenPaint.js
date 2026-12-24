@@ -42,7 +42,7 @@ export function larks(n, move, more = {}, order = 6) {
     // seat = (its place in the row 0 to 1, three dice)
     vertexShader: `attribute float part; attribute vec4 seat; varying float vP,vS,vH; uniform float fade,cold; ${lines(more)} ${HEAD} void main(){ vec3 at=vec3(0.),dir=vec3(0.,0.,1.); float size=1.; ${move}
       dir=normalize(dir); vec3 side=normalize(cross(vec3(0.,1.,0.),dir)), up=cross(dir,side); vec3 v=position; float flap=sin(t*(17.+7.*seat.y)+seat.z*6.28); if(part>.5&&part<1.5){ v.y+=abs(v.x)*flap*.85; v.x*=1.-.25*abs(flap); } vP=part; vS=seat.w; vH=v.y+.12*v.z;
-      vec3 q=at+(side*v.x+up*v.y+dir*v.z)*size; gl_Position=projectionMatrix*modelViewMatrix*vec4(q,1.); }`,
+      vec3 corner=at+(side*v.x+up*v.y+dir*v.z)*size; gl_Position=projectionMatrix*modelViewMatrix*vec4(corner,1.); }`,
     fragmentShader: `varying float vP,vS,vH; uniform float fade,cold; ${HEAD} void main(){ vec3 body=vS<.4?d_gold:vS<.75?d_ember:d_rose*1.6; vec3 c=mix(body*.75,d_light,clamp(vH*2.6+.35,0.,1.)); c=mix(c,vP>1.5?d_rose:vP>.5?mix(d_light,body,.35):c,step(.5,vP)); c=mix(c,mix(d_violet,vec3(.9,.8,1.5),clamp(vH*2.+.5,0.,1.)),cold); if(fade<.01) discard; gl_FragColor=vec4(c,fade);
       #include <colorspace_fragment>
     }` }));

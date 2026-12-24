@@ -6,6 +6,7 @@
 import { NEW } from './newLooks.js';
 import { makeFair } from './bossFair.js';
 import { VESPER_KIT } from './vesperlock.js';
+import { ORREN_KIT } from './duskGuardian.js';
 import { TOLL_KIT } from './tollkeeper.js';
 import { HUSH_KIT } from './hush.js';
 import { UNFIN_KIT } from './unfinished.js';
@@ -15,6 +16,7 @@ export const BOSS_KITS = {
   unfinished: UNFIN_KIT,   // The Unfinished: js/data/unfinished.js
   lighthouseCrab: CRAB_KIT,   // js/data/lighthouseCrab.js
   tollkeeper: TOLL_KIT,   // The Tollkeeper has a file of his own: js/data/tollkeeper.js
+  orren: ORREN_KIT,   // the guardian of the castle gate: js/data/duskGuardian.js
   vesperlock: VESPER_KIT,   // he has a file of his own: js/data/vesperlock.js
   iceTroll: {
     name: 'Ice Giant',

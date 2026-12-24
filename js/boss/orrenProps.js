@@ -122,7 +122,7 @@ export function orrenProps({ scene, groundY, K, room, body, sfx }) {
       const all = [...Object.values(pools).flatMap(p => p.map(o => o.g)), court.g, bars, evening?.g].filter(Boolean), back = all.map(g => [g, g.position.clone()]); for (const g of all) g.traverse(o => { if (!o.userData.ol || g !== evening?.g) o.visible = true; });
       set(bars, { fade: 1 }); if (evening) evening.u.evFade.value = .5; return { objects: all, done() { for (const [g, at] of back) { scene.add(g); g.position.copy(at); g.visible = false; } set(bars, { fade: 0 }); } };
     },
-    get evening() { return evening; },
+    get shape() { return evening; },
   };
   return api;
 }

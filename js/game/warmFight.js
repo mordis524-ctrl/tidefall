@@ -26,6 +26,7 @@ function wanted() {
   } else if (ZONE.openVale) Object.assign(n, NEW.livingCamps ? { sailor: 8, archer: 6, skeleton: 5, crab: 5, frostTitan: 2 } : { sailor: 5, archer: 4, skeleton: 3, crab: 3, frostTitan: 1 });   // its biggest camps (js/zones/bellwake.js)
   else for (const t of ZONE.id === 'emberDepths' ? ['lavaBeetle', 'flameSkull', 'salamander', 'basaltBrute'] : ['sailor', 'archer', 'skeleton', ...(ZONE.id === 'iceCaverns' ? ['frostTitan', 'frostColossus'] : ['crab'])]) more(t, 3);
   if (bossScene.his) more('vesperlock', 1);   // VESPERLOCK
+  if (bossScene.guard) more('orren', 1);   // THE GUARDIAN
   if (horde) { const c = horde.counts(); for (const t in c) more(t, Math.min(12, c[t] + 2)); }   // HORDES
   if (PARAMS.get('enemy')) more(PARAMS.get('enemy'), 3);
   if (!ZONE.openVale) { for (const t of ENEMIES[bossType()]?.crew || []) more(t, 3); more(bossType(), 1); if (ZONE.lastBoss) more(ZONE.lastBoss, 1); }
@@ -69,7 +70,9 @@ export function warmFight() {
     // far under the floor: drawn, never seen
     const his = bossScene.his ? 'vesperlock' : bossType(); let bossMdl = null; eachWaiting(m => { if (m.body.userData.modelKey === modelOf(his, ENEMIES[his])) bossMdl ??= m; }); acts = bossScene.warm(his, bossMdl, ENEMIES[his]);
     if (ZONE.lastBoss && ZONE.lastBoss !== his) { let m2 = null; const id = ZONE.lastBoss; eachWaiting(m => { if (m.body.userData.modelKey === modelOf(id, ENEMIES[id])) m2 ??= m; }); const a = acts, b = bossScene.warm(id, m2, ENEMIES[id]); acts = { objects: [...a.objects, ...b.objects], done() { a.done(); b.done(); } }; }   // DUNGEON MAPS: the one behind the last door too
+    if (bossScene.guard) { let m2 = null; eachWaiting(m => { if (m.body.userData.modelKey === modelOf('orren', ENEMIES.orren)) m2 ??= m; }); const a = acts, b = bossScene.warm('orren', m2, ENEMIES.orren); acts = { objects: [...a.objects, ...b.objects], done() { a.done(); b.done(); } }; }   // THE GUARDIAN
     left = bossScene.his ? BRAINS.vesperlock.props.warm() : { objects: [], done() {} };   // BOSS SCENES
+    if (bossScene.guard) { const a = left, b = BRAINS.orren.props.warm(); left = { objects: [...a.objects, ...b.objects], done() { a.done(); b.done(); } }; }
     clear = stage(scene, new THREE.Vector3(0, -60, 0), [...all, ...acts.objects, ...left.objects, ...elites.warm(oneOfEach()), ...rares.warm(), ...souls.warm(), ...minions.warm(), ...(G.vale?.warm?.() || []), ...warmUltimates(one), ...Object.keys(SHOTS).map(makeShot), ...markLooks.samples(marks.has('leftBehind')), ...statusSamples(), ...paintSamples(glowTex), ...solidSamples(toonOf, glowTex)]);
     // the abilities and boss moves themselves, taken out again before they can play on
     const at = new THREE.Vector3(0, -60, 0), n = fx.length;

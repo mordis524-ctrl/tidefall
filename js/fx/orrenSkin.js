@@ -9,8 +9,8 @@ const L = ORREN_LOOK.skin, C = a => new THREE.Color(...a);
 const U = { orPower: { value: 1 }, orFlash: { value: 0 }, orWound: { value: 0 }, orTime: { value: 0 }, orHeat: { value: C(L.heat[0]) }, orRim: { value: C(L.rim[0]) }, orNight: { value: C(L.night) }, orDim: { value: C(L.dim) }, orEyes: { value: C(L.eyes) } };
 const GL = 'uniform float orPower,orFlash,orWound,orTime; uniform vec3 orHeat,orRim,orNight,orDim,orEyes; varying vec3 vOr;';
 export function dressOrren(m, name = '') {
-  const part = /eye/.test(name) ? 1 : /dawn/.test(name) ? 2 : /dusk/.test(name) ? 3 : /edge/.test(name) ? 4 : 0;
-  m.customProgramCacheKey = () => 'orren' + part;
+  const kind = ['', 'glow_eye', 'glow_dawn', 'glow_dusk', 'glow_edge'].indexOf(name.replace(/[._]\d+$/, ''));
+  const part = Math.max(0, kind); m.customProgramCacheKey = () => 'orren' + part;
   m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, U); sh.vertexShader = 'varying vec3 vOr;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vOr=position;');
     sh.fragmentShader = `${GL} float oh(vec3 p){return fract(sin(dot(p,vec3(41.3,289.1,97.7)))*43758.5);} float on(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(oh(i),oh(i+vec3(1,0,0)),f.x),mix(oh(i+vec3(0,1,0)),oh(i+vec3(1,1,0)),f.x),f.y),mix(mix(oh(i+vec3(0,0,1)),oh(i+vec3(1,0,1)),f.x),mix(oh(i+vec3(0,1,1)),oh(i+1.),f.x),f.y),f.z);}\n` + sh.fragmentShader.replace('#include <opaque_fragment>', part ? `
