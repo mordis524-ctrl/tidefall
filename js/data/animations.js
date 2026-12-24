@@ -305,7 +305,7 @@ const hushIce = { color: [.055, .085, .30], edge: [.42, .92, 1.28], shadow: [.01
 ANIMATIONS.push(
   captain('hushTelegraph', 'The Hush: black ice, a blow is coming', 'blackIce', { ...hushIce, shape: 'circle', duration: 1, radius: 3, length: 7, width: 2.2, span: 1.45 }),
   captain('hushLoom', 'The shadow of her blade grows over her: a great blow is coming', 'loom', { ...hushIce, color: [.05, .30, .95], edge: [.40, .98, 1.32], duration: 1.4, radius: 5, height: 5 }),
-  captain('hushOpen', 'Free hits shine, dim enough to see her black ice', 'freeHitShine', { ...sanctuary, duration: 3, radius: 2.3, height: 5, count: 30, size: .25, pulse: 4, speed: .54, thickness: .085, opacity: .045 }),
+  captain('hushOpen', 'Free hits shine, dim enough to see her black ice', 'freeHitShine', { ...sanctuary, duration: 3, radius: 2.3, height: 5, count: 30, size: .25, pulse: 4, speed: .54, thickness: .085, opacity: .012 }),
   captain('hushMark', 'A feather will fall here', 'blackIce', { ...hushIce, shape: 'circle', duration: 2, radius: 1.6, soon: .6 }),
   captain('hushSweep', 'The glaive passes', 'bladeSweep', { ...hushIce, color: [.10, .26, .72], duration: .46, radius: 5, span: 2.6, height: 1.2, side: 1 }),
   captain('hushChop', 'The glaive comes down', 'iceFall', { ...hushIce, color: [.09, .22, .66], duration: 1.35, radius: 2.5, count: 9, shards: 13, shardSize: 1.0, flakes: 16, flake: .15, spread: 2.8, lift: .55, shake: .2, shakeDuration: .24 }, { count: 11 }, { count: 13, shards: 16 }),

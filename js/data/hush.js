@@ -44,7 +44,7 @@ export const HUSH_KIT = {
     kick: { near: 8.5, reachM: 1.15, flight: .30, stun: 3 }, look: { warn: 'hushMark', land: 'hushShatter', mask: 'hushMaskHit' } },
   // again = from phase 2 on she sends a few more after you, aimed at where you are by then
   // R: a hand before the mask, and there is no sound left. Three cuts as wide as the room. blows = the times of the clip `silence`: change both
-  R: { name: 'Silence', castAtPhase: [2, 3], cooldown: 32, blows: [3, 4.5, 6], warn: 1.5, widthM: 5.4, lengthM: 34, damage: 96, loom: 7.5, crossFromPhase: 2, quiet: .75, tiredSeconds: 3.2,
+  R: { name: 'Silence', castAtPhase: [2, 3], cooldown: 32, blows: [3, 4.5, 6], warn: 1.5, widthM: 5.4, lengthM: 34, damage: 96, loom: 6.2, crossFromPhase: 2, quiet: .75, tiredSeconds: 3.2,
     look: { warn: 'hushTelegraph', cut: 'hushGreat', mood: 'arenaTint' } },
   // she hears whoever hurts her from far away: when that has cost her this share of her health, she is gone and stands beside them, blade drawn
   hears: { fromM: 6, share: [.05, .045, .04], vanish: .4, near: 2.7, windup: .95 },

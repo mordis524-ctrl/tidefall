@@ -35,12 +35,12 @@ Goal: all done by the end of Thursday, Dec 24. This list wins over everything ol
 | # | Job | Branch | State |
 |---|---|---|---|
 | 1 | Screen fixes: smaller UI and a size choice, full screen, a real loading screen | n1-screen | started |
-| 1b | Boss entrances slower, each at its own speed; the name comes sooner and stays about 3 s | n1-entrances | started |
+| 1b | Boss entrances slower, each at its own speed; the name comes sooner and stays about 3 s | n1-entrances | **done, on main** (test links): Captain 8.2 s, Tollkeeper 7.6, Frost Troll 8.9, Forge Tyrant 8.6, names 3 s. The speed track is `pace` in js/data/bossEntrances.js. Vesperlock unchanged. The Hush, The Unfinished and the Crab get theirs when they are merged |
 | 2 | Finding your hero in a big crowd; see-through only for things like trees, never bosses | n2-hero | started |
-| 3 | Redmoon to main | claude/new-land | **the other chat does this**, not us |
+| 3 | Redmoon to main | claude/new-land | **done by the other chat**, 9 pm. COOP.build 11 |
 | 4 | The Hush: bots, sound check, blind score | job11-hush | started |
-| 5 | The Unfinished: bots, co-op, pictures, handover, blind score | job12-unfinished | waiting |
-| 6 | The Tollkeeper: bell in phases 2 and 3, Eleven Bells, too easy for the Ranger | n6-toll | waiting |
+| 5 | The Unfinished: bots, co-op, pictures, handover, blind score | job12-unfinished | started |
+| 6 | The Tollkeeper: bell in phases 2 and 3, Eleven Bells, too easy for the Ranger, Eleven Bells comes up away from the fight (owner) | n6-toll | waiting |
 | 7 | Lighthouse Crab: bots, co-op, handover, blind score | job19-crab | waiting |
 | 8 | Redmoon's short stories, after the other chat's merge | land/play2 | waiting, check the last save first |
 
@@ -50,6 +50,7 @@ Goal: all done by the end of Thursday, Dec 24. This list wins over everything ol
 - A document lists every boss entrance with a link. Keep it true whenever one is added: https://claude.ai/artifact/PbK3nC2HCmXenM8sWKo7fV
 - New bosses, their entrances and the gray dungeons stay on test links until he says they go live.
 - Not now: multiplayer in Redmoon, Glimmergut's cave, pet battles, dungeon art, ideas from research 16 to 18.
+- **After the list, only once he says so in this chat:** the Warrior's body should turn while he spins (the other chat passed that on, 9:02 pm). Until then nothing about the spin changes.
 - Don't touch the Warrior's new spin. Normal enemies keep the quick poof. Anything he didn't mention stays as it was.
 
 ## Start of a new chat (Dec 23, 10:50 am)
