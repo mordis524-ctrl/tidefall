@@ -1,6 +1,8 @@
 // THE DANDLEDOWN (working name): the first land attached to Bellwake Vale, as data. Design: docs/BLOOMLAND.md.
 // Meters: x east, z south, north is uphill. h = height. Its edge is a cliff above a sea of clouds.
 // Change a number here and the ground, the walking, the paint, the map and the checks follow: node tools/land/check.mjs bloomland
+import { brushRibbons, grow } from './bloomPlants.js';
+import { FINDS, RIDES } from './bloomFinds.js';
 import { PAINTS, SKINS, COLORS, LOOK } from './bloomColors.js';
 
 const mix = (a, b, t) => a + (b - a) * t, ease = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); }, line = (a, b, v) => Math.min(1, Math.max(0, (v - a) / (b - a)));
@@ -24,7 +26,7 @@ export const inland = (x, z) => { const u = x + 3.4 * Math.sin(z * .13) + 1.6 * 
 // ---------- the ground ----------
 const SPINE = [[100, 5.5], [84, 5], [60, 5.4], [34, 4.4], [14, 3.2], [-4, 4.6], [-30, 9], [-60, 12.5], [-92, 17], [-104, 18.5], [-200, 21]];
 const shelfX = (n, z) => [80, 106, 133][n] + 5 * Math.sin(z * .055 + n * 1.7) + 2.2 * Math.sin(z * .17 + n);
-function ground(x, z) {
+function hills(x, z) {
   const n1 = noise(x / 27 + 5, z / 27 + 2), n2 = noise(x / 10 + 1, z / 10 + 8);
   let h = slope(SPINE, z) + 6 * (n1 - .42) + 1.1 * (n2 - .5);
   // the Ribbons: long soft waves of hill, so the striped fields bend over them
@@ -55,6 +57,7 @@ function ground(x, z) {
   { const d = Math.hypot(x - 65, z + 25); h = mix(6.2, h, ease(4.5, 9, d)); }
   // the bluff the falls come down from
   { const d = Math.hypot(x - 73, (z + 45) * 1.05) + 1.3 * Math.sin(Math.atan2(x - 73, z + 45) * 4 + 1); h = mix(Math.max(h, 22 + 1.5 * (n1 - .5)), h, ease(10.5, 14, d)); }
+  { const d = Math.hypot(x - 67, (z + 34.4) * .8); h = mix(6.3, h, ease(2.7, 4, d)); }        // the hollow behind the water
   // a headland along the western edge, above the Puffwoods
   { const w = -157 + 3 * Math.sin(z * .09) + 1.4 * Math.sin(z * .23), k = ease(w, w - 3.4, x) * ease(48, 43, z) * ease(-72, -60, z); h = mix(h, Math.max(h, 15 + 1.4 * (n1 - .5)), k); }
   // the Tooth: a needle of rock on the middle shelf, with a way over to it from the top
@@ -69,10 +72,10 @@ function ground(x, z) {
 // ---------- ways that climb: cut into the ground, their ends always meet it ----------
 const way = (id, w, P, more = {}) => {
   const run = [0]; for (let i = 1; i < P.length; i++) run.push(run[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
-  const a = P[0][2] ?? ground(P[0][0], P[0][1]), b = P.at(-1)[2] ?? ground(P.at(-1)[0], P.at(-1)[1]), L = run.at(-1), soft = 2.5;
-  return { id, kind: 'ramp', skin: 'path', w, pts: P.map(([x, z, h], i) => [x, z, h ?? +mix(a, b, line(soft, L - soft, run[i])).toFixed(2)]), ...more };
+  const a = P[0][2] ?? hills(P[0][0], P[0][1]), b = P.at(-1)[2] ?? hills(P.at(-1)[0], P.at(-1)[1]), L = run.at(-1), soft = 2.5;
+  return { id, w, pts: P.map(([x, z, h], i) => [x, z, h ?? +mix(a, b, line(soft, L - soft, run[i])).toFixed(2)]), box: [Math.min(...P.map(p => p[0])) - 6, Math.min(...P.map(p => p[1])) - 6, Math.max(...P.map(p => p[0])) + 6, Math.max(...P.map(p => p[1])) + 6] };
 };
-const stairs = [
+const ramps = [
   way('westWay', 4.6, [[-14, 100], [-24, 95.5], [-38, 91], [-52, 86], [-60, 79]]),
   way('eastWay', 4.6, [[-1, 100], [11, 95.5], [26, 92], [40, 87], [47, 79]]),
   // the Shelves
@@ -83,6 +86,14 @@ const stairs = [
   way('northWay', 4.6, [[-44, -84], [-43, -92], [-37, -101], [-33, -111], [-33, -116]]), way('goatWay', 3.6, [[52, -88], [53, -95], [56, -103], [60, -112], [61, -118]]),
   way('capeWay', 3.6, [[-136, -36], [-144, -42], [-154, -44], [-162, -38], [-166, -32]]), way('shelfNorth', 3.6, [[140, -34], [139, -44], [131, -53], [118, -60], [104, -64], [98, -67]]),
 ];
+
+// the ways are cut into the hills, with natural rock on both sides
+export function ground(x, z) {
+  let h = hills(x, z);
+  for (const w of ramps) { const b = w.box; if (x < b[0] || x > b[2] || z < b[1] || z > b[3]) continue; const [r, y] = along(w.pts, x, z); if (r < w.w / 2 + 2.4) h = mix(y, h, ease(w.w / 2 + .3, w.w / 2 + 2.4, r)); }
+  return h;
+}
+function along(P, x, z) { let m = 1e9, y = 0; for (let i = 1; i < P.length; i++) { const [a, b, p] = P[i - 1], [c, d, q] = P[i], t = line(0, 1, ((x - a) * (c - a) + (z - b) * (d - b)) / ((c - a) ** 2 + (d - b) ** 2)), k = Math.hypot(x - a - (c - a) * t, z - b - (d - b) * t); if (k < m) { m = k; y = p + (q - p) * t; } } return [m, y]; }
 
 // ---------- paths that are only painted ----------
 const spiral = (from, to, turns, a0, n) => Array.from({ length: n + 1 }, (_, i) => { const t = i / n, r = mix(from, to, t), a = a0 + turns * 6.2832 * t; return [+(MILL[0] + Math.sin(a) * r).toFixed(1), +(MILL[1] + Math.cos(a) * r).toFixed(1)]; });
@@ -97,6 +108,7 @@ const roads = [
   { skin: 'path', w: 3, pts: [[98, -67], [80, -74], [62, -82], [52, -88]] },
   { skin: 'path', w: 3.4, pts: [[-33, -116], [-40, -134], [-66, -150], [-92, -166]] }, { skin: 'path', w: 3.4, pts: [[-33, -116], [-10, -126], [14, -140], [34, -132], [50, -124], [62, -124]] }, { skin: 'path', w: 3, pts: [[61, -118], [62, -124]] }, { skin: 'path', w: 3, pts: [[14, -140], [16, -160], [14, -182]] },
 ];
+for (const w of ramps) roads.push({ skin: 'path', w: w.w - .8, pts: w.pts.map(p => [p[0], p[1]]) });
 const bridges = [{ id: 'arch', name: 'The Eyebrow', a: [136, 44], b: [111, 46], ha: 0, hb: 0, w: 3.8, arch: 1.2, thick: 1.6, rail: 0, span: 24, piece: true }];
 for (const b of bridges) { b.ha = +ground(...b.a).toFixed(2); b.hb = +ground(...b.b).toFixed(2); }
 
@@ -129,13 +141,22 @@ const camps = [
   { id: 'brink1', at: [-66, -132], foes: [H, K, T, T] }, { id: 'brink2', at: [-8, -152], foes: [H, H, K] }, { id: 'brink3', name: 'The last haystacks', at: [40, -164], foes: [H, H, K, K], chief: true }, { id: 'brink4', at: [-96, -140], foes: [K, K, K, T] },
 ];
 
-const solids = [];
+// ---------- what grows, and what of it is in the way ----------
+const roadNear = (x, z, r) => roads.some(o => toPath(o.pts, x, z)[0] < o.w / 2 + r);
+function near(x, z, what) {      // no tree near a path, a camp, a boss, a view or anything one can find
+  const t = what === 'tree', d = (p, r) => Math.hypot(p[0] - x, p[1] - z) < r;
+  return bosses.some(b => d(b.at, b.r + (t ? 13 : 2))) || camps.some(c => d(c.at, t ? 8.5 : 5)) || spots.some(s => d(s.at, t ? 5 : 3)) || secrets.some(s => d(s.at, 3.5)) || FINDS.some(f => d(f.at, t ? 6 : f.room || 4)) || overlooks.some(o => d(o.at, t ? 17 : 7) || (t && z < o.at[1] + 2 && o.id === 'look' && Math.abs(x - o.at[0]) < 16 && z > 60))
+    || d(HOLLOW, 19) || d(LAKE.at, LAKE.r + 1) || d(FALLS, t ? 13 : 7) || d(TOOTH, 9) || toPath(BROOK, x, z)[0] < (t ? 6 : 3.4) || roadNear(x, z, t ? 2.6 : .9) || Math.abs(ground(x, z + 3) - ground(x, z)) > (t ? 1.8 : 9) || bridges.some(b => toPath([b.a, b.b], x, z)[0] < 6);
+}
+for (const r of RIDES) spots.push({ id: 'seed.' + r.id, name: 'A giant seed', at: r.from, map: 'wing', small: true }), secrets.push({ id: 'down.' + r.id, at: r.to });
+const { plants, solids } = grow({ land: { mill: { at: MILL } }, ground, inland, near });
+solids.push({ kind: 'mill', x: MILL[0], z: MILL[1], r: 5.4 });
 const box = (a, b, c, d) => [[a, b], [c, b], [c, d], [a, d]];
 export const BLOOMLAND = {
   id: 'bloomland', name: 'The Dandledown', start: [-3, 146], bounds: [-195, -210, 195, 156], mapSize: 200, step: .5, lattice: 1.5,
   sea: -36, water: -30, wild: ground, moon: [-.42, .78, .46], farFog: .0012, bossGround: CLOCK,
   outline: null, coast: EDGE, lake: { ...LAKE, y: 1.55 }, brook: BROOK,
-  terraces: [], stairs, roads, bridges, plots: [], solids, spots, secrets, overlooks, camps, bosses, forbidden: [Array.from({ length: 20 }, (_, i) => [LAKE.at[0] + Math.sin(i / 20 * 6.2832) * (LAKE.r - 3.5), LAKE.at[1] + Math.cos(i / 20 * 6.2832) * (LAKE.r - 3.5) / 1.12])],
+  terraces: [], stairs: [], ramps, roads, bridges, plots: [], solids, plants, finds: FINDS, rides: RIDES, spots, secrets, overlooks, camps, bosses, forbidden: [Array.from({ length: 20 }, (_, i) => [LAKE.at[0] + Math.sin(i / 20 * 6.2832) * (LAKE.r - 3.5), LAKE.at[1] + Math.cos(i / 20 * 6.2832) * (LAKE.r - 3.5) / 1.12])],
   mill: { at: MILL, r: 5.2 },
   regions: [   // first match wins. level = the lowest and highest level its enemies take
     { id: 'pass', name: 'The Squeeze', level: [10, 11], poly: box(-60, 100, 60, 156) }, { id: 'bare', name: 'The Bare Hill', level: [18, 18], poly: box(72, -176, 170, -92) }, { id: 'hollow', name: 'The Humming Hollow', level: [12, 14], poly: box(-158, -8, -122, 26) },
@@ -144,5 +165,5 @@ export const BLOOMLAND = {
   ],
   campRules: { place: 34, remove: 52, leash: 27, again: 260, loot: { gold: [10, 18], stones: 1, potions: 1 } },
   paints: PAINTS, skins: SKINS, ...COLORS, look: LOOK,
-  paintAt: (x, z) => { const u = x + 4 * Math.sin(z * .19), v = z + 4 * Math.sin(x * .17); if (Math.hypot(u - BARE[0], v - BARE[1]) < 34) return 'bare'; if (v < -103) return 'brink'; if (u > 78 && v < 94 && v > -92) return 'shelf'; if (u < -66 && v > -44) return 'puff'; if (v < -14) return 'hill'; return 'ribbon'; },
+  brush: (land, tools) => brushRibbons(land, tools), paintAt: (x, z) => { const u = x + 4 * Math.sin(z * .19), v = z + 4 * Math.sin(x * .17); if (Math.hypot(u - BARE[0], v - BARE[1]) < 34) return 'bare'; if (v < -103) return 'brink'; if (u > 78 && v < 94 && v > -92) return 'shelf'; if (u < -66 && v > -44) return 'puff'; if (v < -14) return 'hill'; return 'ribbon'; },
 };

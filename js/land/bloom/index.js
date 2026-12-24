@@ -1,8 +1,9 @@
 // THE DANDLEDOWN, as the game loop sees it (G.vale). A land with real heights like Redmoon, but with its own loop: js/land/land.js loads the whole
 // city, this one only what a sunny flower land needs. Data: js/data/land/bloomland.js. Shared with Redmoon: heights, lift, mesh, paint, views, camps.
 import * as THREE from 'three';
-import { renderer, sunDir } from '../../core.js';
+import { renderer, sunDir, sky as oldSky } from '../../core.js';
 import { ZONE } from '../../world.js';
+import { ENEMIES } from '../../data/enemies.js';
 import { createLift } from '../lift.js';
 import { buildLand, buildBridge, TILE } from '../mesh.js';
 import { paintGround } from '../paint.js';
@@ -10,6 +11,10 @@ import { bridgePaint, seen } from '../looks.js';
 import { createViews } from '../views.js';
 import { createCamps } from '../camps.js';
 import { groundPaint } from './ground.js';
+import { createFlora } from './flora.js';
+import { createCover } from './cover.js';
+import { createSky } from './sky.js';
+import { createWater } from './water.js';
 
 const PX = 11, RIM = 4, FAR_PX = 2.4, KEEP = 14;          // the same numbers as in js/land/land.js
 const mark = (name, fn) => { const t = performance.now(), r = fn(); performance.measure('land ' + name, { start: t }); return r; };
@@ -24,10 +29,13 @@ export function createBloomland(env) {
   // ---- the ground: every square is always there in the far picture, near ones get their own ----
   const overview = mark('overview', () => paintGround(land, x0, z0, x1 - x0, z1 - z0, FAR_PX, 0, false));
   const wide = new THREE.CanvasTexture(overview); wide.colorSpace = THREE.SRGBColorSpace; wide.channel = 1; wide.anisotropy = 4;
+  // how hollow (below 0) or how proud (above 0) every corner lies: hollows are painted deeper and cooler, crowns of hills sunnier
+  const memo = new Map(), proud = (x, z) => { const k = Math.round(x * 2) * 4096 + Math.round(z * 2); let v = memo.get(k); if (v === undefined) { const y = H.groundAt(x, z); let s = 0, n = 0; for (const [r, w] of [[3, 1], [7, .6], [13, .3]]) for (let i = 0; i < 6; i++) { const a = i * 1.047 + r; s += w * Math.max(-6, Math.min(6, y - H.groundAt(x + Math.sin(a) * r, z + Math.cos(a) * r))); n += w; } memo.set(k, v = Math.max(-1, Math.min(1, s / n / 2.2))); } return v; };
+  const form = g => { const P = g.attributes.position, F = new Float32Array(P.count); for (let i = 0; i < P.count; i++) F[i] = proud(P.getX(i), P.getZ(i)); g.setAttribute('form', new THREE.BufferAttribute(F, 1)); };
   const paint = groundPaint(land, clock), farPaint = paint(wide), tiles = new Map();
   for (const t of mark('shapes', () => buildLand(land, H, true))) {
     if (!t.top) continue;
-    const top = new THREE.Mesh(t.top, farPaint); top.receiveShadow = top.castShadow = true; top.userData.painted = true; top.matrixAutoUpdate = false;
+    form(t.top); const top = new THREE.Mesh(t.top, farPaint); top.receiveShadow = top.castShadow = true; top.userData.painted = true; top.matrixAutoUpdate = false;
     root.add(top); tiles.set(t.key, { ...t, top, near: null, asked: false });
   }
   const bridges = H.bridges.map(b => { const soft = { value: 0 }, m = new THREE.Mesh(buildBridge(b, H), bridgePaint(soft)); m.castShadow = m.receiveShadow = true; m.userData.painted = true; m.name = 'bridge:' + b.id; root.add(m); return { ...b, soft, mesh: m }; });
@@ -65,8 +73,12 @@ export function createBloomland(env) {
     env.atlas.vale = { location: () => [player.position.x, player.position.z], survey: (hero, log) => land.spots.filter(s => s.map && log.seen(s.at)).map(s => ({ at: s.at, name: s.name, icon: s.map, color: '#ffda81', small: s.small })), status: () => [regionAt(player.position.x, player.position.z).name, ''], atBell: () => false };
   }
 
+  if (!gray) {
+    const own = { land, H, root, scene, sunDir, env, lift };
+    oldSky.visible = false; parts.push(mark('sky', () => createSky(own)), mark('flora', () => createFlora(own)), mark('cover', () => createCover(own)), mark('water', () => createWater(own)));
+  }
   const views = createViews({ player, st, enemies, scene, land, lift, toast });
-  const camps = createCamps(env, gray ? { ...land, camps: [] } : land, H, regionAt);
+  const camps = createCamps(env, { ...land, camps: gray ? [] : land.camps.filter(c => c.foes.every(f => ENEMIES[f])) }, H, regionAt);
   let last = performance.now(), region = null, soon = 0;
   const kept = { p: new THREE.Vector3(), q: new THREE.Quaternion() }, review = params.has('play') && land.spots.find(s => s.id === params.get('spot'));
   const live = {

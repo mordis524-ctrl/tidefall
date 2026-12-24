@@ -39,6 +39,7 @@ export function paintGround(land, x, z, w, d, px, rim = 0, fine = true) {
   g.globalAlpha = 1;
   // ---- dirt paths ----
   for (const r of land.roads || []) if (!r.over && near(boxOf(r.pts, r.w))) way(r);
+  if (land.brush) land.brush(land, { cells, oval, roll, g, fine, free: (a, b) => !(land.roads || []).some(r => onWay(r, a, b, r.w / 2 + .35)) });   // BLOOM: striped flower fields
   // ---- terraces, lowest first; each one throws a soft shadow on what lies at its foot ----
   for (const q of land.terraces || []) {
     if (q.show === false) continue; const t = q.show ? { ...q, poly: q.show } : q, b = boxOf(t.poly, 2); if (!near(b)) continue;

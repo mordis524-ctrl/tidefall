@@ -25,13 +25,15 @@ export function groundPaint(land, clock) {
     const m = new THREE.MeshLambertMaterial({ map }); m.customProgramCacheKey = () => 'tf-bloom-ground';
     m.onBeforeCompile = sh => {
       Object.assign(sh.uniforms, C, { grain: { value: map2 }, bTime: clock });
-      sh.vertexShader = 'varying vec3 tfAt,tfUp;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\ntfAt=position; tfUp=normal;');
-      sh.fragmentShader = `varying vec3 tfAt,tfUp; uniform sampler2D grain; uniform float bTime; uniform vec3 ${Object.keys(C).join(',')};\n` + sh.fragmentShader
+      sh.vertexShader = 'attribute float form; varying float tfForm; varying vec3 tfAt,tfUp;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\ntfAt=position; tfUp=normal; tfForm=form;');
+      sh.fragmentShader = `varying float tfForm; varying vec3 tfAt,tfUp; uniform sampler2D grain; uniform float bTime; uniform vec3 ${Object.keys(C).join(',')};\n` + sh.fragmentShader
         .replace('#include <map_fragment>', `#include <map_fragment>
         vec3 up=normalize(tfUp); float g1=texture2D(grain,tfAt.xz/3.1).r,g2=texture2D(grain,tfAt.zx/11.3).g,wind=0.;
         { float green=smoothstep(-.12,.06,diffuseColor.g-diffuseColor.r);                              // blades on grass, a fine sand on the paths
           diffuseColor.rgb*=1.+(g1-.5)*mix(.18,.62,green)+(g2-.5)*.8;
           wind=smoothstep(.55,1.,sin(tfAt.x*.09-bTime*1.1+sin(tfAt.z*.07)*2.)*.5+.5)*green; diffuseColor.rgb*=1.+.10*wind; }    // gusts running over the hills
+        diffuseColor.rgb*=mix(vec3(1.),vec3(.56,.60,.86),smoothstep(0.,-.8,tfForm)*.75); diffuseColor.rgb*=mix(vec3(1.),vec3(1.16,1.10,.86),smoothstep(0.,.7,tfForm));
+        { float shade=smoothstep(.50,.60,texture2D(grain,tfAt.xz/230.+vec2(bTime*.0035,bTime*.001)).g+.5*(texture2D(grain,tfAt.zx/97.+bTime*.004).g-.5)); diffuseColor.rgb*=mix(vec3(1.),vec3(.70,.76,.98),shade*.7); }      // shadows of clouds, traveling
         float lip=.045*sin(tfAt.x*1.7+tfAt.z*1.3)+.05*sin(tfAt.x*4.1-tfAt.z*3.3)+.10*(g1-.5);
         float steep=1.-smoothstep(.66,.74,up.y+lip);
         if(steep>0.){
