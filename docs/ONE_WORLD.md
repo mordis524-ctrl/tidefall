@@ -49,6 +49,7 @@ The owner, Dec 23, 8:29 am: both chats may use anything from each other's land, 
 | Boss door, boss names, world bosses | Drowned Keep (door), Bellwake (world boss) | Everywhere |
 | Rare events and the big shout | Bellwake | Everywhere, each land its own events |
 | Pet battles | Applebell Green: the first handler (default, the new land chat may move it) | A handler in every land, a tournament later |
+| The words "pets" and "minions" (owner, Dec 24) | - | Minions = everything that fights for you and can die (skeletons now, more kinds later). Pets = only the small cute ones. Pet battles are off the table for now |
 | Guilds and factions (G) | Redmoon | Not mentioned before |
 | People who owe you one (C and V) | Redmoon, with the first person you help there | Works in older lands afterward |
 | Fair Chance and its games | Redmoon | Not in Applebell |

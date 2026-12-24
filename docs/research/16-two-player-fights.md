@@ -1,6 +1,8 @@
-# Two-player fights: who enemies go for, and how pets stay alive
+# Two-player fights: who enemies go for, and how minions stay alive
 
 Dec 24 2026. Research only, nothing built. Scores are out of 10, for Tidefall.
+
+**Words (owner, Dec 24):** **minions** are everything that fights for you and can die: the Necromancer's skeletons now, other kinds later. **Pets** are only the small cute ones. When the owner says "pets" about fighting or dying, he usually means minions. Everything about dodging and staying alive below is for minions.
 
 ## The game today
 
@@ -61,7 +63,7 @@ Only while two heroes play. Alone, nothing changes.
 | Plunder Crab | Turns to the hero behind it now and then, since its shell only covers the front | 7 |
 | Puffer Gunner | Shoots at the hero farther away, so nobody stands at the back for free | 7 |
 
-## Pets: the dice idea
+## Minions: the dice idea
 
 **The owner's idea, a dice roll to dodge: 8/10**, with two changes. As a plain dice roll it's a 5: with a 25% chance, three skeletons in one big blow all get hit 4 times out of 10, and that is the moment it looks broken.
 
@@ -69,6 +71,8 @@ Only while two heroes play. Alone, nothing changes.
 2. **Area attacks work like a saving throw in D&D.** Made it: it jumps clear. Missed it: it takes a small part of the damage, not all of it.
 
 Then, for later: **heals when nobody has hit it for a few seconds (8/10)**, and **stands up again by itself (7/10)**. That second one makes the Necromancer's Q less important, so it needs its own look.
+
+**For every kind of minion, not only skeletons:** the rules go into the shared minion code (js/minions/minionRules.js), and each kind gets its own numbers in js/data/minions.js. Small quick ones dodge often and have little health. Big ones hardly dodge and simply take less.
 
 **When:** together with the Necromancer, not for the demo. It matters most on the day bosses' area attacks start to hit skeletons. Today they go right through them.
 
