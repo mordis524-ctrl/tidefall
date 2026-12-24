@@ -3,13 +3,15 @@
 import {createFinds} from './finds/index.js';
 import {createPlaces} from './places/index.js';
 import {book} from './book.js';
-export function createDemoVale(env,trip,land){
+import {firm} from '../zones/bellwake.js';
+export function createDemoVale(env,trip,land,told){
   // found(id, name, line, gift): the one way to say "you found something": saved on the hero, shown long enough to read, on the map from now on
   const found=(site)=>{const b=book(env.hero());if(b.found[site.id])return false;b.found[site.id]=1;env.save();env.game.G.demo?.found(site);
     if(site.gift)env.reward(site.gift,env.player.position.x,env.player.position.z);return true;};
   const has=id=>!!(env.hero()&&book(env.hero()).found[id]);
-  const kit={...env,trip,land,found,has},parts=[createFinds(kit),createPlaces(kit)];
+  const kit={...env,trip,land,found,has,firm},parts=[createFinds(kit),createPlaces(kit)];
   return {
+    kit,told,
     update(t,dt){for(const p of parts)p.update(t,dt);},
     reset(){for(const p of parts)p.reset?.();},
     clickAt(p,e){return parts.some(x=>x.clickAt?.(p,e));},

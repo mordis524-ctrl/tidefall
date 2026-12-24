@@ -40,6 +40,7 @@ function press(e,first){if(!G.running)return;const p=ground(e);if(!p)return;aim.
   if(first&&coop.on&&coop.clickAt(p))return;   // CO-OP: click a friend who is down = walk over and raise them
   if(first&&butterfly?.hitAt(e.clientX,e.clientY,camera))return;   // BUTTERFLY: a click on it only startles it
   if(first){const c=bossChest.clickAt(p);if(c){st.target=null;moveTo.set(c.x,0,c.z);G.moving=true;return;}}   // BOSSCHEST: click the chest = walk up and open it
+  if(first&&G.demo?.clickAt(p,e))return;   // DEMO: people first
   if(first&&G.vale?.clickAt?.(p,e))return;   // LAND: click a person = walk over and talk
   if(first){if(looks.clickAt?.(e.clientX,e.clientY,camera,p)){const n=looks.npcSpot();st.target=null;moveTo.set(n.x,0,n.z);G.moving=true;return;}looks.cancelTalk?.();const shop=folk?.clickAt(e.clientX,e.clientY,camera,p);if(shop){st.target=null;moveTo.set(shop.x,0,shop.z);G.moving=true;return;}/* SHOPS */}   // LOOKS: click the Class Master = walk over and talk (bumping him does nothing)
   if(isWasd()){if(first)wasdPress(p);return;}   // WASD: a click fights or walks to a chest or villager, never to bare ground
