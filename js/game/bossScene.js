@@ -3,7 +3,7 @@
 //   the hero comes to the door (js/runs/runDirector.js) -> openDoor -> black: the room, the boss is made -> his act -> the fight
 //   the boss falls (js/game/combat.js) -> his death scene -> then the kill counts and the chest appears
 import { NEW } from '../data/newLooks.js';
-import { ACTS, DOOR, HIS_DOOR, RETRY, SCENE } from '../data/bossEntrances.js';
+import { ACTS, DOOR, HIS_DOOR, RETRY, SCENE, lasts } from '../data/bossEntrances.js';
 import { VESPER_PLACE } from '../data/vesperlock.js';
 import { createBossDoor } from '../boss/door.js';
 import { createScenes } from '../boss/entrance.js';
@@ -47,7 +47,7 @@ function sceneOver() {
   if (G.hero) { G.hero.metBosses = { ...G.hero.metBosses, [e.type]: (G.hero.metBosses?.[e.type] || 0) + 1 }; G.saveSoon = true; }
   $('bossBar').style.display = 'block'; for (const c of e.g.children) if (c.isSprite) c.visible = false;
   if (coop.guest) { coop.tell('scene', 'done'); if (!e.entering) release(e); return; }
-  over = coop.friend && !friendDone ? SCENE.wait + Math.max(0, (ACTS[e.type]?.seconds || 0) - 4.6) : 0; if (over <= 0) release(e);
+  over = coop.friend && !friendDone ? SCENE.wait + Math.max(0, lasts(e.type) - 4.6) : 0; if (over <= 0) release(e);
 }
 
 export const bossScene = {
