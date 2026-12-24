@@ -68,9 +68,9 @@ function magePatch(ctx) {
 
 // Walking Winter: two rings of snow turning against each other around the hero, a cold lip on the ground under them.
 function mageWinter(ctx) {
-  const { group, s } = ctx; group.rotation.y = 0;
+  const { group, s, texture } = ctx; group.rotation.y = 0;
   const edge = ring(group, s, .16, .14), floor = ring(group, { ...s, edge: s.color }, .97, .12);   // a sheet of cold light under him
-  const snow = many(group, new THREE.OctahedronGeometry(), s.count, tint(s.edge, s.glow), {});
+  const snow = many(group, new THREE.PlaneGeometry(), s.count, tint(s.edge, s.glow), { map: texture });   // soft flakes
   const shards = many(group, new THREE.OctahedronGeometry(), s.shards, tint(s.color, s.glow), {});
   const streaks = many(group, new THREE.BoxGeometry(), s.streaks, tint(s.edge, s.glow), ADD);
   return (k, t) => {
@@ -78,7 +78,7 @@ function mageWinter(ctx) {
     edge.scale.setScalar(R); edge.material.opacity = .8 * a; floor.scale.setScalar(R); floor.material.opacity = .3 * a;
     snow(a, (o, i) => {
       const f = frac(i * .618), q = i * 2.399 + t * s.speed * (1.15 - .3 * f), r = R * (.8 + .22 * frac(i * .37));
-      o.position.set(Math.sin(q) * r, .25 + 1.35 * frac(f + t * .16), Math.cos(q) * r); o.rotation.set(t * 3 + i, i, 0); o.scale.setScalar(s.size * (.55 + .7 * frac(i * .73)));
+      o.position.set(Math.sin(q) * r, .25 + 1.35 * frac(f + t * .16), Math.cos(q) * r); o.rotation.x = -.85; o.scale.setScalar(s.size * (.45 + .8 * frac(i * .73)));
     });
     shards(a, (o, i, q0) => { const q = q0 - t * s.speed * .55; o.position.set(Math.sin(q) * R * .97, .42 + .12 * Math.sin(t * 4 + i), Math.cos(q) * R * .97); o.rotation.set(.35, q, .5, 'YXZ'); o.scale.set(.1, .42, .1).multiplyScalar(.6 + .4 * a); });
     streaks(.5 * a, (o, i, q0) => { const q = q0 + t * s.speed * 1.3; o.position.set(Math.sin(q) * R * .9, .3 + .3 * (i % 3), Math.cos(q) * R * .9); o.rotation.y = q; o.scale.set(R * .2, .035, .05); });

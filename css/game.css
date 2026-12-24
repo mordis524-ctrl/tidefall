@@ -18,9 +18,9 @@ canvas{display:block;touch-action:none}
 .ab .cd{position:absolute;inset:0;z-index:1;border-radius:50%;background:conic-gradient(rgba(0,0,0,.72) var(--p,0%),transparent 0);pointer-events:none}
 .ab.ult{width:66px;height:66px}
 /* MAGE SPLITS: Way Back can be pressed again. The violet ring runs out with the time (--again), the cooldown shade steps aside */
-.ab.again .cd,#bottom .ab.again .cd{background:none;overflow:visible;clip-path:none;inset:-4%}
-.ab.again .cd::before,#bottom .ab.again .cd::before{content:'';position:absolute;inset:0;border-radius:50%;transform:none!important;background:conic-gradient(#d9c6ff var(--again,0%),#6d4bff33 0)!important;-webkit-mask:radial-gradient(closest-side,#0000 82%,#000 85%);mask:radial-gradient(closest-side,#0000 82%,#000 85%);filter:drop-shadow(0 0 6px #9a6bff)}
-.ab.again .cd::after{display:none}.ab.again img{filter:brightness(1.25) saturate(1.2)!important}.ab.again .gtSec{display:none!important}
+.ab.again .cd{background:none!important;overflow:visible!important;clip-path:none!important;inset:-7%!important;z-index:4!important}
+.ab.again .cd::before{content:'';position:absolute;inset:0;border-radius:50%;transform:none!important;background:conic-gradient(#d9c6ff var(--again,0%),#6d4bff33 0)!important;-webkit-mask:radial-gradient(closest-side,#0000 82%,#000 85%);mask:radial-gradient(closest-side,#0000 82%,#000 85%);filter:drop-shadow(0 0 6px #9a6bff)}
+.ab.again .cd::after{display:none!important}.ab.again img{filter:brightness(1.25) saturate(1.2)!important}.ab.again .gtSec{display:none!important}
 .ab .cnt{z-index:2;position:absolute;right:5px;bottom:3px;font:800 13px Inter;text-shadow:0 1px 2px #000}
 .num.heal{color:#7dffa8;font-size:18px}
 .ab:focus-visible{outline:2px solid var(--xp)}
