@@ -308,7 +308,7 @@ ANIMATIONS.push(
   captain('hushOpen', 'Free hits shine, dim enough to see her black ice', 'freeHitShine', { ...sanctuary, duration: 3, radius: 2.3, height: 5, count: 18, size: .25, pulse: 4, speed: .54, thickness: .085, opacity: .012 }),
   captain('hushMark', 'A feather will fall here', 'blackIce', { ...hushIce, shape: 'circle', duration: 2, radius: 1.6, soon: .6 }),
   captain('hushSweep', 'The glaive passes', 'bladeSweep', { ...hushIce, color: [.10, .26, .72], duration: .46, radius: 5, span: 2.6, height: 1.2, side: 1 }),
-  captain('hushChop', 'The glaive comes down', 'iceFall', { ...hushIce, color: [.09, .22, .66], duration: 1.35, radius: 2.5, count: 9, shards: 13, shardSize: 1.0, flakes: 16, flake: .15, spread: 2.8, lift: .55, shake: .2, shakeDuration: .24 }, { count: 11 }, { count: 13, shards: 16 }),
+  captain('hushChop', 'The glaive comes down', 'iceFall', { ...hushIce, color: [.09, .22, .66], duration: 1.5, radius: 2.5, count: 11, shards: 20, shardSize: 1.75, flakes: 34, flake: .22, spread: 4.2, lift: .9, shake: .2, shakeDuration: .24 }, { count: 11 }, { count: 13, shards: 16 }),
   captain('hushCut', 'Clean Cut', 'cutLine', { ...hushIce, color: [.09, .22, .66], duration: 1.25, length: 24, width: 2.2, height: .5, every: .62, shardSize: .85 }),
   captain('hushGreat', 'Silence: a cut as wide as a street', 'greatCut', { ...hushIce, color: [.09, .22, .66], duration: 1.6, length: 34, width: 3.7, height: .6, every: .50, shardSize: 1.25, moon: 8.5 }),
   captain('hushFrost', 'The cut stays frozen', 'frostLane', { ...hushIce, color: [.16, .36, .82], duration: 5, length: 24, width: 2 }),

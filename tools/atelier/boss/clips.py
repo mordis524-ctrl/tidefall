@@ -15,6 +15,7 @@ P, PAR = bones(); NAMES = list(P)
 CLUB, HOLD, BALL = getattr(rig, 'CLUB', 1.24), getattr(rig, 'HOLD', -.27), getattr(rig, 'BALL', .374)  # a boss's own rig.py may bring other numbers       # its length, where the fist holds it, the middle of the ball (both on a club of length 1)
 
 
+CURL = getattr(rig, 'CURL', (62, 82))
 def eul(yaw, pitch, roll):
     a, b, c = np.radians([yaw, pitch, roll]); ca, sa, cb, sb, cc, sc = np.cos(a), np.sin(a), np.cos(b), np.sin(b), np.cos(c), np.sin(c)
     return np.array([[ca, 0, sa], [0, 1, 0], [-sa, 0, ca]]) @ np.array([[1, 0, 0], [0, cb, -sb], [0, sb, cb]]) @ np.array([[cc, sc, 0], [-sc, cc, 0], [0, 0, 1]])
@@ -64,7 +65,7 @@ def solve(o, i):
         X[f] = e; X[h] = wr; R[a] = arc(R['chest'] @ rel(a, f), e - X[a]) @ R['chest']; R[f] = arc(R[a] @ rel(f, h), wr - e) @ R[a]
         # the wrist's twist is shared with the forearm, so no plate wrings
         tw = H @ R[f].T; ang = np.degrees(np.arctan2(V(tw[2, 1] - tw[1, 2], tw[0, 2] - tw[2, 0], tw[1, 0] - tw[0, 1]) @ fa / 2, (np.trace(tw) - 1) / 2)); R[f] = about(fa, np.clip(ang, -150, 150) * .40) @ R[f]
-        R[h] = H; g_ = 1. if s == 'R' else float(g('Lg')[0]); R['fA' + s] = H @ about(V(0, 0, 1), -k * (8 + 62 * g_)); R['fB' + s] = R['fA' + s] @ about(V(0, 0, 1), -k * (6 + 82 * g_)); R['th' + s] = H @ about(V(.3 * k, 0, 1), k * 34 * g_)
+        R[h] = H; g_ = 1. if s == 'R' else float(g('Lg')[0]); R['fA' + s] = H @ about(V(0, 0, 1), -k * (8 + CURL[0] * g_)); R['fB' + s] = R['fA' + s] @ about(V(0, 0, 1), -k * (6 + CURL[1] * g_)); R['th' + s] = H @ about(V(.3 * k, 0, 1), k * 34 * g_)
         X['fA' + s] = X[h] + H @ rel(h, 'fA' + s); X['fB' + s] = X['fA' + s] + R['fA' + s] @ rel('fA' + s, 'fB' + s); X['th' + s] = X[h] + H @ rel(h, 'th' + s)
         # the shoulder plate goes along with half of the arm's lift
         lift = R[a] @ R['chest'].T; c = np.clip((np.trace(lift) - 1) / 2, -1, 1); an = np.degrees(np.arccos(c)); axis = V(lift[2, 1] - lift[1, 2], lift[0, 2] - lift[2, 0], lift[1, 0] - lift[0, 1]); R['sh' + s] = (about(axis, an * .55) if an > .5 else I) @ R['chest']; X['sh' + s] = X['chest'] + R['chest'] @ rel('chest', 'sh' + s)

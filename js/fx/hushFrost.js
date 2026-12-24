@@ -14,5 +14,5 @@ export const hushFrost = {
   warm() { if (!cv) paint(); },
   set(k, seconds = 1) { if (!cv) paint(); goal = k; speed = 1 / Math.max(.05, seconds); },
   clear() { goal = now = 0; if (cv) cv.style.display = 'none'; },
-  update(dt) { if (!cv || (now === goal && !goal)) return; now += Math.max(-speed * dt, Math.min(speed * dt, goal - now)); cv.style.display = now > .003 ? 'block' : 'none'; cv.style.opacity = now.toFixed(3); cv.style.transform = `scale(${(1.16 - .16 * now).toFixed(3)})`; },
+  update(dt) { if (!cv || (now === goal && !goal)) return; now += Math.max(-speed * dt, Math.min(speed * dt, goal - now)); cv.style.display = now > .003 ? 'block' : 'none'; cv.style.opacity = (now * .55).toFixed(3); cv.style.transform = `scale(${(1.16 - .16 * now).toFixed(3)})`; },
 };

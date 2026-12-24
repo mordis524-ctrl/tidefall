@@ -9,7 +9,7 @@ import {doorPaint,prepare} from './boss/doorPaint.js';
 import {VESPER_MODEL} from './data/vesperlock.js';
 import {TOLL_MODEL} from './data/tollkeeper.js';
 import {HUSH_MODEL} from './data/hush.js';
-import {dressHush} from './fx/hushSkin.js';   // THE HUSH: the light behind her mask
+import {dressHush,inkHush} from './fx/hushSkin.js';   // THE HUSH: the light behind her mask
 import {CRAB_MODEL} from './data/lighthouseCrab.js';import {dressCrab} from './fx/crabSkin.js';   // LIGHTHOUSE CRAB
 import {dressToll,dressClub,dressInk} from './fx/tollSkin.js';   // TOLLKEEPER: the light in the crack of his bell
 import {UNFIN_MODEL} from './data/unfinished.js';
@@ -106,7 +106,7 @@ async function mountProps(def,sceneM){
     const g=new THREE.Group();g.name='prop_'+w.name;g.userData.weapon=w.name;g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(X,Y,X.clone().cross(Y)));
     m.position.y=-w.grip;g.add(m);g.scale.setScalar(w.length);
     const head=new THREE.Object3D();head.name='head_'+w.name;head.position.y=.36-w.grip;g.add(head);   // the striking end, for effects
-    sceneM.updateMatrixWorld(true);const bone=sceneM.getObjectByName(w.bone);bone.getWorldPosition(g.position);sceneM.add(g);bone.attach(g);outline(m,w.ink??.012,def.inkBack);if(def.dress==='unfin')m.traverse(o=>{if(o.isMesh&&!o.userData.ol)dressUnfin(o,def,true);});if(def.dress==='toll')m.traverse(o=>{if(o.isMesh&&!o.userData.ol)dressClub(o.material);});});}
+    sceneM.updateMatrixWorld(true);const bone=sceneM.getObjectByName(w.bone);bone.getWorldPosition(g.position);sceneM.add(g);bone.attach(g);outline(m,w.ink??.012,def.inkBack);if(def.dress==='hush')inkHush(m);if(def.dress==='unfin')m.traverse(o=>{if(o.isMesh&&!o.userData.ol)dressUnfin(o,def,true);});if(def.dress==='toll')m.traverse(o=>{if(o.isMesh&&!o.userData.ol)dressClub(o.material);});});}
 function loadModel(key,def){
   gltfLoader.load(def.url,g=>{const sceneM=g.scene;
     sceneM.traverse(o=>{if(o.isMesh){const own=o.material;toonMesh(o,def);if(def.dress==='vesper'&&own.name==='Paint'){o.geometry=prepare(o.geometry).painted;o.material=doorPaint(own,null,true);}/* VESPERLOCK: the paint of the door he is */if(def.opaque){o.material.transparent=false;o.material.depthWrite=true;}applyLook(o.material,def);if(def.edge!=null)o.material.userData.edge=def.edge;if(def.dress==='toll')dressToll(o.material,def);if(def.dress==='unfin')dressUnfin(o,def);if(def.dress==='crab')dressCrab(o.material,own.name);if(def.dress==='hush')dressHush(o.material,def);o.castShadow=true;o.frustumCulled=false;if(def.lean&&!o.material.map){o.castShadow=false;if(!o.material.transparent)o.userData.noOutline=true;}}});   // SPEED: lean = little glowing parts (eyes, lamps) skip the shadow and the ink line: fewer draws per enemy
@@ -161,7 +161,7 @@ function spawnModel(key,tint){const def=MODELS[key];if(!def||!def.ready){needMod
   if(tint){const tk=tObj?JSON.stringify(tObj):tint;inst.traverse(o=>{if(o.isMesh){const ck=o.material.uuid+tk;if(!tintCache.has(ck)){const m=o.material.clone();if(tCol){m.color.set(tCol);m.emissive.set(tCol).multiplyScalar(.45);}applyLook(m,look);tintCache.set(ck,m);}o.material=tintCache.get(ck);}});}
   inst.traverse(o=>{if(o.isSkinnedMesh)actorMaterial(o.material,key.startsWith('boss')||def.height>=4||key==='forgeTyrant'?'boss':/^hero/.test(key)?'hero':'');});  // GRAPHICS
   inst.scale.setScalar(def.scale);inst.position.y=def.lift;
-  const body=new THREE.Group();body.userData.modelKey=key;body.add(inst);outlineSkinned(inst,def.inkBack);if(def.dress==='toll')dressInk(inst);   // inkBack: see outlineMat in js/core.js. modelKey: per-model grips (js/data/grips.js)
+  const body=new THREE.Group();body.userData.modelKey=key;body.add(inst);outlineSkinned(inst,def.inkBack);if(def.dress==='toll')dressInk(inst);if(def.dress==='hush')inkHush(inst);   // inkBack: see outlineMat in js/core.js. modelKey: per-model grips (js/data/grips.js)
   if(look.glow)keepTime(inst);addSparkles(body,tObj&&tObj.sparkles?key+JSON.stringify(tObj.sparkles):key,look);   // LOOK
   const mixer=new THREE.AnimationMixer(inst);const acts={};for(const k in def.clips){acts[k]=mixer.clipAction(def.clips[k]);}
   const first=acts.run||Object.values(acts)[0];if(first){first.play();first.time=Math.random()*first.getClip().duration;}

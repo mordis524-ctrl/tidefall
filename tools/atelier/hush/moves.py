@@ -4,8 +4,8 @@ import numpy as np, rig
 from clips import bake
 S = lambda t, per, ph=0: float(np.sin(2 * np.pi * (t / per + ph)))
 
-# ready: tall, one hip out, the glaive low across her back with the blade out to her right, the left hand open
-READY = dict(hip=(.015, -.030, 0), hipR=(-16, 2, -3), spine=(8, 3, 4), head=(8, 4, 3), RH=(-.43, 1.04, .06), C=(-.80, .12, .44), edge=(0, -.35, 1), LH=(.37, .93, .08), LD=(-.35, .05, .9), Lg=(.25,), two=(0,), at=(-.26,),
+# ready: tall, one hip out, the glaive upright beside her like a gate post, the great blade above her head; nothing crosses her body
+READY = dict(hip=(.015, -.030, 0), hipR=(-16, 2, -3), spine=(8, 3, 4), head=(8, 4, 3), RH=(-.47, 1.06, .10), C=(-.34, .92, .20), edge=(-1, -.2, .5), LH=(.37, .93, .08), LD=(-.35, .05, .9), Lg=(.25,), two=(0,), at=(-.26,),
              LF=(-.01, 0, .09), RF=(-.02, 0, -.09), Ly=(0, 4), Ry=(0, 14), Re=(-1, -.2, -.7), Le=(.5, -.2, -1), up=(0,), wind=(0, 0, -.4), fan=(0,))
 R = lambda **k: dict(READY, **k)
 
@@ -14,7 +14,7 @@ def idle():       # almost nothing: she listens. Now and then the head tips to o
     return bake([(0, READY), (1.3, dict(head=(8, 4, 3))), (1.62, dict(head=(-2, 2, -13))), (2.7, dict(head=(-3, 3, -14))), (3.1, dict(head=(8, 4, 3))), (4, READY)], 4, True, live)
 
 def walk():       # she stalks: long steps on one line, the upper body hardly moves, the blade trails behind
-    T = 1.2; st = .58; base = R(hip=(0, -.055, 0), hipR=(0, 6, 0), spine=(0, 9, 0), head=(0, -10, 0), C=(-.74, .06, -.40), edge=(0, -.6, 1), RH=(-.44, 1.03, -.02), LH=(.36, 1.06, .16), LF=(0, 0, 0), RF=(0, 0, 0), Ry=(0, 6))
+    T = 1.2; st = .58; base = R(hip=(0, -.055, 0), hipR=(0, 6, 0), spine=(0, 9, 0), head=(0, -10, 0), C=(-.52, .16, -.84), edge=(0, -.6, 1), RH=(-.47, 1.03, -.02), LH=(.36, 1.06, .16), LF=(0, 0, 0), RF=(0, 0, 0), Ry=(0, 6))
     def live(t):
         u = t / T; o = dict(hip=(.018 * S(t, T, .02), .018 * np.cos(4 * np.pi * u) - .012, .02), hipR=(13 * np.cos(2 * np.pi * u), 0, 4 * S(t, T, .02)), spine=(-17 * np.cos(2 * np.pi * u), 1.5 * S(t, T / 2), -4 * S(t, T, .02)), head=(4 * np.cos(2 * np.pi * u), 0, 0),
                  RH=(-.01, .012 * S(t, T / 2), .02 - .05 * np.cos(2 * np.pi * u)), C=(.03 * S(t, T), .05 * S(t, T / 2), 0), LH=(.0, .03 + .02 * S(t, T / 2), .13 * np.cos(2 * np.pi * u) - .06), wind=(0, .3, -7), fan=(5 + 4 * S(t, T / 2),))
@@ -65,7 +65,7 @@ def cut():        # Q: low, the glaive drawn back along her hip, further and fur
         (2.55, dict(hip=(0, -.29, .14), hipR=(40, 18, 2), spine=(38, 12, 0), head=(-56, -10, 0), RH=(.20, 1.11, .34), C=(.96, .20, .02), fan=(3,))),
         (3.1, R())], 3.1)
 
-HUSHED = dict(LH=(.0, 1.41, .265), LD=(-1, .0, .05), Lg=(0,), Le=(1, -.55, .25))      # the left hand before the mask: not a word
+HUSHED = dict(LH=(.035, 1.33, .30), LD=(-.25, .05, -1), Lg=(.0,), Le=(1, -.75, .1))      # the left hand upright before her chin, its edge to you: not a word. The mask stays in sight
 def vanish():     # W: she puts a hand to her mask, sinks a little and is gone (the brain hides her at .62)
     return bake([(0, READY), (.34, R(hip=(.01, -.05, -.02), hipR=(-6, 0, 0), spine=(-4, 0, 0), head=(4, 10, -6), **HUSHED)), (.52, dict(hip=(.0, -.06, -.02))), (.70, dict(hip=(0, -.26, 0), hipR=(20, 14, 0), spine=(30, 20, 0), head=(-20, 10, 0), fan=(40,))), (1.2, R())], 1.2)
 

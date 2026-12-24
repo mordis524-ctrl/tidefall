@@ -13,8 +13,8 @@ const ARM = { ...U, hushMap: { value: null } };
 const HEAD = 'uniform sampler2D hushMap; uniform float hushOpen,hushLit,hushVein,hushIce,hushEdge; uniform vec3 hushCore,hushGlow,hushVeinC,hushRim;\n';
 // a cold light along her edge, so black ice stands out on any floor; frost that climbs when she dies
 const ENDS = `
-    float hf=pow(1.-abs(dot(normalize(normal),normalize(vViewPosition))),2.6); outgoingLight+=hushRim*hf*(.55+.35*hushVein)*hushEdge;
-    if(hushIce>0.){ float e=1.42-hushIce*1.5, sn=smoothstep(e,e+.10,1.-SNOW), l=clamp(.30+.42*normal.y+.18*normal.x+.75*dot(diffuseColor.rgb,vec3(.3,.5,.2)),0.,1.); outgoingLight=mix(outgoingLight,mix(mix(vec3(.07,.10,.36),vec3(.30,.48,.86),smoothstep(0.,.58,l)),vec3(.84,.94,1.),smoothstep(.52,1.05,l))*.86,sn); }
+    float hf=pow(1.-abs(dot(normalize(normal),normalize(vViewPosition))),4.2); outgoingLight+=hushRim*hf*(.60+.25*hushVein)*hushEdge;
+    if(hushIce>0.){ float e=1.42-hushIce*1.5, sn=smoothstep(e,e+.10,1.-SNOW), fc=abs(dot(normalize(normal),normalize(vViewPosition))), l=clamp(.34+.34*normal.y+.22*normal.x+.55*(dot(diffuseColor.rgb,vec3(.3,.5,.2))-.2),0.,1.), cap=smoothstep(.50,.80,normal.y+.35*(dot(diffuseColor.rgb,vec3(.4))-.2)); vec3 iceC=mix(vec3(.012,.030,.17),mix(vec3(.05,.20,.62),vec3(.20,.58,.96),smoothstep(.45,.95,l)),smoothstep(.08,.70,l)); iceC+=vec3(.16,.55,.85)*pow(1.-fc,2.4); iceC=mix(iceC,vec3(.80,.92,1.),cap*.85); outgoingLight=mix(outgoingLight,iceC,sn); }   // clear blue ice with a cold edge; snow lies only on what looks up
     #include <opaque_fragment>`;
 // lamps and dark corners: white fur never burns out, black ice never drowns
 const PRESS = 'float pk=max(outgoingLight.r,max(outgoingLight.g,outgoingLight.b)); if(pk>.62) outgoingLight*=(.62+.30*(1.-exp(-(pk-.62)*1.5)))/pk;';
@@ -23,10 +23,17 @@ const BODY = `
     PRESS
     float lens=step(vMapUv.x,.003)*step(vMapUv.y,.003); hg.r=mix(hg.r,.10+.9*pow(abs(dot(normalize(normal),normalize(vViewPosition))),1.6),lens); hon=max(hon,lens);
     outgoingLight=mix(outgoingLight,mix(vec3(.02,.02,.09),mix(hushGlow*.95,hushCore,smoothstep(.16,.62,hg.r)),hushLit),hon); outgoingLight+=hushGlow*spill*hushLit*.42;
-    outgoingLight=mix(outgoingLight,hushVeinC*(.35+1.15*hushVein),smoothstep(.18,.7,hg.g)*(.35+.6*hushVein));` + ENDS.replace('SNOW', '(1.-hg.b)').replace('*.86,sn);', '*.86,sn*(1.-lens));');   // lens = the light behind the mask: when it goes out, only a dark hollow is left
+    outgoingLight=mix(outgoingLight,hushVeinC*(.35+1.15*hushVein),smoothstep(.18,.7,hg.g)*(.35+.6*hushVein));` + ENDS.replace('SNOW', '(1.-hg.b)').replace('iceC,sn);', 'iceC,sn*(1.-lens));');   // lens = the light behind the mask: when it goes out, only a dark hollow is left
 const BLADE = `
     vec3 hg=texture2D(hushMap,vMapUv).rgb; PRESS outgoingLight=mix(outgoingLight,hushCore,smoothstep(.2,.8,hg.r)*hushLit*.9); outgoingLight+=hushGlow*hg.b*(.10*hushVein+.30*hushLit);
     outgoingLight=mix(outgoingLight,hushVeinC*(.35+1.15*hushVein),smoothstep(.18,.7,hg.g)*(.35+.6*hushVein));` + ENDS.replace('SNOW', '.45');
+// her ink line is not black but cold light: on a dark floor that is what cuts her black shape out (js/models.js)
+const INK = new THREE.Color(.16, .50, .92), inked = new Map();
+export function inkHush(root) {
+  root.traverse(o => { if (!o.userData.ol) return; const old = o.material; if (old.userData.hush) return;
+    if (!inked.has(old)) { const m = old.clone(); m.userData.hush = true; if (m.uniforms?.col) m.uniforms.col.value = INK; else { m.color.copy(INK); m.onBeforeCompile = old.onBeforeCompile; m.customProgramCacheKey = old.customProgramCacheKey; } inked.set(old, m); }
+    o.material = inked.get(old); });
+}
 export function dressHush(m, def, arm = false) {
   const u = arm ? ARM : U; if (!u.hushMap.value) { const t = new THREE.TextureLoader().load(arm ? def.armGlow : def.glowMap); t.flipY = false; t.colorSpace = THREE.NoColorSpace; u.hushMap.value = t; }
   m.customProgramCacheKey = () => arm ? 'hushArm' : 'hush';

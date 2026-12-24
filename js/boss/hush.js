@@ -118,7 +118,7 @@ export function createHush(env) {
       e.act = { kind, t: 0, x: a[0], z: a[1], ang: a[2], windup: a[3], end: a[3] + .3 }; e.face = a[2]; e.melee = K.melee.cooldown;
     } else if (kind === 'melee3') {
       const m = K.melee.third, k = Math.min(m.ahead, Math.max(m.near, d)), tx = r2(x + (p.x - x) / d * k), tz = r2(z + (p.z - z) / d * k); blow = 1; share('cue', 'melee3', m.windup); share('drop', tx, tz, m.radiusM, m.windup, lvl, m.damage);
-      e.act = { kind, t: 0, tx, tz, r: m.radiusM, windup: m.windup, end: m.windup + .55 }; e.face = ang + .36 * (rand(0, 1) < .5 ? 1 : -1);   // the blade comes down beside you, not on top of you: you stay in sight
+      e.act = { kind, t: 0, tx, tz, r: m.radiusM, windup: m.windup, end: m.windup + .55 }; e.face = ang + .10 * (rand(0, 1) < .5 ? 1 : -1);   // the blade comes down beside you, not on top of you: you stay in sight
       e.melee = K.melee.cooldown;
     } else if (kind === 'Q') {
       const q = K.Q, w = again ? q.again : q.windup, far = reachOut(x, z, ang, Math.min(q.most, d + q.past)), bx = r2(x + Math.sin(ang) * far), bz = r2(z + Math.cos(ang) * far), sx = r2(x - Math.sin(ang) * 1.6), sz = r2(z - Math.cos(ang) * 1.6);
@@ -217,7 +217,7 @@ export function createHush(env) {
     if (later > 0 && (later -= dt) <= 0 && !boss.dead && !boss.dying) { S.clear(); share('struck'); boss.gcd = K.E.kick.stun + K.pause[ph()]; boss.rest = 0; if (glass) glass.set(0, .5); env.quiet?.(null); }
     spare -= dt; swings.update(dt, () => dmg(K.melee.damage));
     for (let i = drops.length - 1; i >= 0; i--) {   // straight down on one spot
-      const s = drops[i]; if ((s.t -= dt) > 0) continue; drops.splice(i, 1); play(s.land, s.x, s.z, { level: boss.phase, overrides: { radius: s.r } }); sfx('hushChop'); env.shake(.28);
+      const s = drops[i]; if ((s.t -= dt) > 0) continue; drops.splice(i, 1); play(s.land, s.x, s.z, { level: boss.phase, overrides: { radius: s.r } }); sfx('hushChop'); env.shake(.42);
       if (dist(pp.x, pp.z, s.x, s.z) < s.r && !st.jump) { env.hurt(dmg(s.damage)); env.knock(s.x, s.z, 1.4); }
     }
     for (let i = cuts.length - 1; i >= 0; i--) {   // through the whole room
@@ -228,7 +228,7 @@ export function createHush(env) {
     }
     for (let i = rounds.length - 1; i >= 0; i--) {   // out of nothing
       const c = rounds[i], w = K.W.strike; c.t -= dt;
-      if (!c.there && c.t <= w.windup - .22) { c.there = true; body(true); boss.face = c.ang; boss.g.rotation.y = c.ang; if (mirrored) { boss.g.position.x = c.x; boss.g.position.z = c.z; } play(K.W.look.puff, c.x, c.z, { overrides: { way: -1, height: 3 } }); cue(boss, 'reap', c.t); warn(c.t); loom(c.t, w.loom); }
+      if (!c.there && c.t <= w.windup - .22) { c.there = true; body(true); boss.face = c.ang; boss.g.rotation.y = c.ang; if (mirrored) { boss.g.position.x = c.x; boss.g.position.z = c.z; } play(K.W.look.puff, c.x, c.z, { overrides: { way: -1, height: 3 } }); cue(boss, 'reap', c.t); warn(c.t); play('hushWake', c.x, c.z, { overrides: { duration: c.t, radius: w.glow, anchor: bone('head_glaive') } }); }
       if (c.t > 0) continue; rounds.splice(i, 1); play(K.W.look.ring, c.x, c.z, { facing: c.ang + 2.6, level: c.lvl, overrides: { radius: w.radiusM } }); sfx('hushCut'); env.shake(.4); if (dist(pp.x, pp.z, c.x, c.z) < w.radiusM && !st.jump) { env.hurt(dmg(w.damage)); env.knock(c.x, c.z, 2); }
     }
     for (let i = plumes.length - 1; i >= 0; i--) {   // Falling Feathers

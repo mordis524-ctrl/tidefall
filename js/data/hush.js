@@ -27,7 +27,7 @@ export const HUSH_KIT = {
   arena: { x: 0, z: 0, half: 15.6 },
   // the plain chain: a flat cut, a full turn, and one straight down. windup / again: seconds of warning
   melee: { reach: 3.5, damage: 60, cooldown: 1.2, windup: .7, again: .5, arcDeg: 160, range: 5.2, step: 1.9, look: 'hushTelegraph', sweep: 'hushSweep',
-    third: { windup: .75, damage: 96, radiusM: 2.5, ahead: 3.5, near: 2.6, look: { warn: 'hushTelegraph', land: 'hushChop' } } },
+    third: { windup: .75, damage: 96, radiusM: 2.5, ahead: 4.8, near: 3.7, look: { warn: 'hushTelegraph', land: 'hushChop' } } },
   // farQ = a Clean Cut at somebody who keeps away: she comes back through
   strings: [
     { farQ: [['Q']], hears: [['melee', 'melee3']], melee: [['melee', 'melee3'], ['melee'], ['melee', 'melee3']], Q: [['melee'], []], E: [['melee', 'melee3'], ['Q']] },
@@ -38,7 +38,7 @@ export const HUSH_KIT = {
   Q: { name: 'Clean Cut', cooldown: 4.6, range: 13, windup: 1.55, again: 1, lengthM: 27, widthM: 3.6, damage: 110, past: 3.1, most: 14, stuckSeconds: [1.5, 1.35, 1.2], frost: { fromPhase: 2, seconds: 5, slow: .32 },
     loom: 5.2, look: { warn: 'hushTelegraph', cut: 'hushCut', frost: 'hushFrost' } },
   // W: she is gone, and only the prints in the frost show where she walks. Where the two prints stop side by side, she strikes all around her
-  W: { name: 'Footsteps', cooldown: 14, range: 40, windup: .62, every: [.30, .27, .24], stepM: 1.25, seconds: [2.6, 2.0, 1.7], rounds: [1, 2, 3], strike: { windup: 1.4, radiusM: 6.4, damage: 112, loom: 4.4 }, near: 2.9, tired: 1.5,
+  W: { name: 'Footsteps', cooldown: 14, range: 40, windup: .62, every: [.30, .27, .24], stepM: 1.25, seconds: [2.6, 2.0, 1.7], rounds: [1, 2, 3], strike: { windup: 1.4, radiusM: 6.4, damage: 112, glow: 2.4 }, near: 2.9, tired: 1.5,
     look: { puff: 'hushPuff', warn: 'hushTelegraph', ring: 'hushReap' } },
   // E: ice feathers rise off her, hang in the air and fall in a pattern. What stands near her afterward shines: roll through it and it flies back into her mask
   E: { name: 'Falling Feathers', cooldown: 7.2, range: 30, windup: .8, count: [8, 10, 12], hang: 1.05, first: 1.55, every: [.19, .15, .12], shown: 1.2, again: { fromPhase: 2, at: 1.5, count: [0, 5, 6], first: 1.15 }, radiusM: 2.15, damage: 100, spare: .8, stand: 6.5, chill: { seconds: 2, slow: .35 },
@@ -59,7 +59,7 @@ export const HUSH_KIT = {
 };
 
 export const HUSH_LOOK = {
-  ice: { light: '#c9e2f4', mid: '#86b6e4', deep: '#4a70c4', dark: '#2a367e', ink: '#141338' },
+  ice: { light: '#7ea2d2', mid: '#4a72b8', deep: '#28448e', dark: '#16245c', ink: '#141338' },
   black: { root: '#0b0828', mid: '#1c2a86', tip: '#62d4ff', spine: '#c8f6ff' },
   light: { core: [.62, .94, 1.08], glow: [.10, .52, 1.05], vein: [.12, .72, 1.05], rim: [.16, .62, 1.10] },
 };

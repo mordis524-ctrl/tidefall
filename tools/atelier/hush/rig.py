@@ -17,10 +17,11 @@ COLS, SEGS, CX, CY, CZ = 0, 0, [0, 0], [0, 0], {}   # no cloth
 
 # joints. Left side; the right one is the mirror image
 J = dict(hips=V(0, .06, .035), spine=V(0, .17, .058), chest=V(0, .27, .045), head=V(0, .515, .022), bellL=V(.050, .59, .045), bellR=V(-.050, .59, .045),
-         sh=V(.115, .415, -.005), arm=V(.158, .378, .002), fore=V(.220, .165, .006), hand=V(.311, -.004, .060), fA=V(.336, -.068, .082), fB=V(.352, -.106, .082), th=V(.303, -.036, .112),
+         sh=V(.115, .415, -.005), arm=V(.158, .378, .002), fore=V(.220, .165, .006), hand=V(.311, -.004, .060), fA=V(.340, -.090, .085), fB=V(.344, -.124, .092), th=V(.310, -.036, .108),
          leg=V(.082, .035, .032), shin=V(.106, -.350, .036), foot=V(.154, -.800, -.010), toe=V(.165, -.925, .070))
 PARENT = dict(hips=None, spine='hips', chest='spine', head='chest', bellL='head', bellR='head')
-GRIP = V(.322, -.092, .085)      # where a shaft runs through the closed fist, along z
+CURL = (50, 70)                  # how far the two finger joints close around a shaft (degrees)
+GRIP = V(.314, -.088, .085)      # where a shaft runs through the closed fist, along z
 PAN = np.radians([24, 66, 112, 156])                # the feathers: four panels on each side, counted from the front
 PY = (.085, -.050, -.230)                           # where a panel begins, bends and ends
 def around(a, y): r = .060 + .115 * ss(.10, -.10, y) + .010; return V(np.sin(a) * r * .98, y, .022 + np.cos(a) * r * .92)
@@ -46,7 +47,8 @@ def load(path):
 def blade(m):
     """length 1, middle at 0; a wider and thicker blade, so it can be read from above"""
     v = m['v']; k = 1 / np.ptp(v[:, 1]); v = (v - V(0, (v[:, 1].max() + v[:, 1].min()) / 2, 0)) * k; w = ss(.215, .245, v[:, 1]); f = ss(.13, .16, v[:, 1]) * (1 - w); c = -.005
-    v[:, 0] = c + (v[:, 0] - c) * (1 + .42 * w + .35 * f); v[:, 2] *= 1 + 1.0 * w + .35 * f; s = 1 - w - f; v[:, 0] = np.where(s > .5, v[:, 0] * 1.18, v[:, 0]); v[:, 2] = np.where(s > .5, v[:, 2] * 1.18, v[:, 2]); m['v'] = v; return m
+    v[:, 0] = c + (v[:, 0] - c) * (1 + .42 * w + .35 * f); v[:, 2] *= 1 + 1.0 * w + .35 * f; s = 1 - w - f; v[:, 0] = np.where(s > .5, v[:, 0] * 1.18, v[:, 0]); v[:, 2] = np.where(s > .5, v[:, 2] * 1.18, v[:, 2]); # the shaft runs through x = 0, or it floats beside her fist
+    v[:, 0] -= (v[abs(v[:, 1] + .06) < .03][:, 0].max() + v[abs(v[:, 1] + .06) < .03][:, 0].min()) / 2; m['v'] = v; return m
 def read(path):
     j, b, s = read_glb(path); p = j['meshes'][0]['primitives'][0]; at = p['attributes']
     v, uv, n = (accessor(j, b, s, at[k]).astype(float) for k in ('POSITION', 'TEXCOORD_0', 'NORMAL')); t = accessor(j, b, s, p['indices']).astype(int).reshape(-1, 3)
@@ -91,7 +93,7 @@ def skin(m):
         cap = torso & (side == k) & (ax > .125) & (y > .355) & ~fur; W[cap] *= .25; put(cap, 'sh' + s, .75)       # the pointed plate on her shoulder
         inn = 1 - ss(-.02, .30, u1); kf = ss(-.16, .10, u2); kh = ss(.93, 1.05, u2)
         put(a, 'sh' + s, inn * .6); put(a, 'arm' + s, (1 - inn * .6) * (1 - kf)); put(a, 'fore' + s, (1 - inn * .6) * kf * (1 - kh)); H = (1 - inn * .6) * kf * kh
-        yy, xx, zz = p[:, 1], p[:, 0], p[:, 2]; thumb = ss(.100, .112, zz) * ss(-.018, -.034, yy); thumb = np.maximum(thumb, ss(.312, .300, xx) * ss(-.045, -.058, yy)); fA = ss(-.056, -.074, yy) * (1 - thumb); fB = ss(-.098, -.114, yy) * (1 - thumb)
+        yy, xx, zz = p[:, 1], p[:, 0], p[:, 2]; thumb = ss(.100, .112, zz) * ss(-.020, -.040, yy) * ss(.330, .316, xx) * ss(-.114, -.106, yy); fA = ss(-.082, -.098, yy) * (1 - thumb); fB = ss(-.114, -.130, yy) * (1 - thumb)      # three fingers and a thumb: only what stands forward AND inward is thumb
         put(a, 'th' + s, H * thumb); put(a, 'fA' + s, H * fA * (1 - fB)); put(a, 'fB' + s, H * fA * fB); put(a, 'hand' + s, H * (1 - thumb) * (1 - fA))
         # ---- legs
         l = leg & (side == k); hip = ss(-.035, .055, y - .20 * np.clip(ax - .03, 0, .1)); kn = ss(-.300, -.400, y); an = ss(-.770, -.835, y); to = ss(.030, .072, z) * (y < -.84)
