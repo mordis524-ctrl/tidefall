@@ -53,7 +53,7 @@ G.vale=ZONE.openVale?(ZONE.land?(await import("../land/land.js")).createLand:/* 
     b.querySelectorAll('b').forEach((m,i)=>{m.style.left=(marks[i]??2)*100+'%';});},
   spawn(type,x,z,tier,elite,tune){G.wave=tier;makeEnemy(type,x,z);const e=enemies.at(-1);tune?.(e);/* LAND: its region's level */if(elite)elites.makeElite(e);else if(!rares.maybe(e))elites.maybe(e);/* RARES: rare roll first */return e;}, // OPENWORLD:
   reward:runTreasure,spawnBoss(){G.wave=4;spawnBoss();},brains:BRAINS,kits:BOSS_KITS,types:ENEMIES,hurt:d=>hurtPlayer(d),hud:t=>{$("wave").textContent=t;}}):null; // OPENWORLD:
-G.demo=NEW.demo&&!coop.on&&!EDIT?(await import('../demo/index.js')).createDemo({...GAME,...WORLD,scene,camera,sfx,saveNow}):null; // DEMO: the first hour
+G.demo=NEW.demo&&!EDIT?(await import(coop.on?'../demo/coop.js':'../demo/index.js')).createDemo({...GAME,...WORLD,scene,camera,sfx,saveNow}):null; // DEMO: the first hour
 G.favors=createFavors({...GAME,...WORLD}); // FAVORS: the people you helped, once in a fight (js/favors/)
 startGame();
 heroOnIsland.at=player.position;   // ISLAND: so tall things can open a view on the hero

@@ -19,6 +19,35 @@
 #coopLobby .coSay.bad{color:#ffc2b4}
 #coopLobby button:disabled{opacity:.5}
 
+/* DEMO: which hero comes along (js/coop/heroPick.js) */
+#coopLobby.demo{overflow:auto;background-position:center 30%}
+#coopLobby.demo .panel{width:min(660px,calc(100vw - 24px));gap:10px;margin:auto}
+#coopLobby.demo [hidden]{display:none}
+#coopLobby .coHeroes{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;grid-auto-rows:max-content;max-height:206px;overflow:auto;padding:3px}
+#coopLobby .coHeroes button,#coopLobby .coClasses button{margin:0;width:auto;height:auto;min-height:0;color:var(--tg-ink);background:var(--tg-well);border:1.5px solid var(--tg-btn-edge);border-radius:14px;box-shadow:none;cursor:pointer}
+#coopLobby .coHeroes button{display:grid;grid-template-columns:40px 1fr;column-gap:10px;align-items:center;text-align:left;padding:8px 12px}
+#coopLobby .coHeroes i{grid-row:span 2;width:40px;height:40px}
+#coopLobby .coHeroes b{font:700 18px/1.2 Fraunces,Georgia,serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#coopLobby.waiting :is(.coHeroes button:not(.on),.coFresh>:not(.coClasses),.coClasses button:not(.on)){display:none}
+#coopLobby.waiting .coClasses{grid-template-columns:120px;justify-content:center}
+#coopLobby.waiting .coHeroes{grid-template-columns:minmax(0,260px);justify-content:center}
+#coopLobby .coHeroes span{white-space:nowrap;font:700 14px/1.2 Nunito,Inter,sans-serif;color:var(--tg-ink-2)}
+#coopLobby .coFresh{display:grid;gap:9px}
+#coopLobby .coClasses{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+#coopLobby .coClasses button{display:grid;justify-items:center;gap:3px;padding:9px 4px 8px}
+#coopLobby .coClasses i{width:38px;height:38px}
+#coopLobby .coClasses b{font:700 15px/1.15 Nunito,Inter,sans-serif}
+#coopLobby i .ic{width:100%;height:100%}
+#coopLobby :is(.coHeroes,.coClasses) button.on{border-color:var(--tg-gold);background:linear-gradient(#1d6f86,#17466f);box-shadow:0 0 0 2px var(--tg-gold)}
+#coopLobby :is(.coHeroes,.coClasses,.coDyes) button:focus-visible{outline:3px solid var(--tg-aqua);outline-offset:2px}
+#coopLobby .coSays{min-height:20px;font-size:15px;color:var(--tg-ink-2);text-wrap:balance}
+#coopLobby .coDyes{display:flex;justify-content:center;gap:9px}
+#coopLobby .coDyes button{margin:0;padding:0;width:32px;height:32px;min-height:0;border-radius:50%;border:2px solid #fff6;box-shadow:none;cursor:pointer;display:grid;place-items:center}
+#coopLobby .coDyes button.on{border-color:var(--tg-gold);box-shadow:0 0 0 3px var(--tg-gold)}
+#coopLobby.demo .coSay{min-height:22px}
+#coopLobby .coRule{font-size:14px;line-height:1.35;color:var(--tg-ink-2);text-wrap:pretty}
+@media (max-width:560px){#coopLobby .coClasses{grid-template-columns:repeat(3,1fr)}}
+
 #coop{position:fixed;inset:0;pointer-events:none;z-index:7}
 #coop [hidden]{display:none!important}
 #coop .bar i{transition:width .15s}

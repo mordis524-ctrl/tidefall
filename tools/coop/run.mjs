@@ -40,14 +40,14 @@ const clock = () => { if (window === window.top) return; const raf = requestAnim
   window.clearTimeout = i => { timers = timers.filter(t => t.id !== i); cT(i); };
   window.__v = { get on() { return on; }, go() { now = pn(); on = true; }, step(dt) { now += dt * 1000; const due = timers.filter(t => t.at <= now).sort((a, b) => a.at - b.at); timers = timers.filter(t => t.at > now); for (const t of due) t.f(); const f = q; q = []; for (const x of f) x(now); } }; };
 
-export async function openDuo({ seed = 123, lag = 0, jitter = 0, w = 640, h = 400, extra = '', hostExtra = '', init = null } = {}) {   // hostExtra = page options only the host has, init = a function run in every page before the game
+export async function openDuo({ seed = 123, lag = 0, jitter = 0, w = 640, h = 400, extra = '', hostExtra = '', guestExtra = '', init = null } = {}) {   // hostExtra, guestExtra = page options only that one has, init = a function run in every page before the game
   const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio', '--ignore-gpu-blocklist'], executablePath: process.env.BOT_CHROME || undefined });
   const page = await browser.newPage({ viewport: { width: w * 2, height: h } }), errors = [];
   page.on('pageerror', e => errors.push('PAGE ' + e.message + ' ' + (e.stack || '').split('\n').slice(1, 3).join(' '))); page.on('console', m => { if (m.type() === 'error' && !/404|ERR_/.test(m.text())) errors.push(m.text().slice(0, 300)); });
   await page.addInitScript(clock); if (init) await page.addInitScript(init); await page.goto(base + '/duo.html');
-  await page.evaluate(async ({ seed, lag, jitter, w, h, extra, hostExtra }) => {
+  await page.evaluate(async ({ seed, lag, jitter, w, h, extra, hostExtra, guestExtra }) => {
     window.F = {};
-    for (const role of ['host', 'guest']) { const f = document.createElement('iframe'); f.style.cssText = `width:${w}px;height:${h}px;border:0`; f.src = `/index.html?coop=ABCDE&coopLocal&auto=${role}&name=${role === 'host' ? 'Mara' : 'Finn'}&seed=${seed}&lag=${lag}&jitter=${jitter}${extra}${role === 'host' ? hostExtra : ''}`; document.body.append(f); F[role] = f.contentWindow; }
+    for (const role of ['host', 'guest']) { const f = document.createElement('iframe'); f.style.cssText = `width:${w}px;height:${h}px;border:0`; f.src = `/index.html?coop=ABCDE&coopLocal&auto=${role}&name=${role === 'host' ? 'Mara' : 'Finn'}&seed=${seed}&lag=${lag}&jitter=${jitter}${extra}${role === 'host' ? hostExtra : guestExtra}`; document.body.append(f); F[role] = f.contentWindow; }
     const wait = c => new Promise((ok, no) => { const t0 = Date.now(), i = setInterval(() => { if (c()) { clearInterval(i); ok(); } else if (Date.now() - t0 > 240000) { clearInterval(i); no(new Error('loading took too long: ' + [F.host, F.guest].map(f => f.document.body?.innerText.slice(0, 200)).join(' | '))); } }, 200); });
     await wait(() => [F.host, F.guest].every(f => f.tfCoop?.on && f.tfRun && !f.document.getElementById('load')));
     for (const f of [F.host, F.guest]) f.eval("import('/tools/coop/duo.js').then(m=>window.duo=m)");
@@ -57,7 +57,7 @@ export async function openDuo({ seed = 123, lag = 0, jitter = 0, w = 640, h = 40
     // every = (host, guest) => true to stop; scenes: true = let the door, entrances and death scenes play (else both players skip them)
     window.run = async (seconds, { bots = true, afk = {}, every = null, dt = 1 / 30, scenes = false } = {}) => { for (let t = 0; t < seconds; t += dt) { for (const [k, f] of Object.entries(F)) { if (!scenes) f.tfScene?.skip(true); if (bots) f.duo.tick(dt, { afk: !!afk[k] }); f.__v.step(dt); } await turn(); if (every && every(F.host.duo, F.guest.duo, t)) return t; } return seconds; };
     await run(6, { bots: false, every: (a, b) => a.coop.live && b.coop.live });
-  }, { seed, lag, jitter, w, h, extra, hostExtra }).catch(e => { console.error(errors.join('\n')); throw e; });
+  }, { seed, lag, jitter, w, h, extra, hostExtra, guestExtra }).catch(e => { console.error(errors.join('\n')); throw e; });
   return { page, errors, close: async () => { await browser.close(); }, state: () => page.evaluate(() => ({ host: F.host.duo.state(), guest: F.guest.duo.state() })) };
 }
 

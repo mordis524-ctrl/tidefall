@@ -20,6 +20,7 @@ const BACKDROP = new Set(['title', 'classPick', 'select']);   // TITLESCENE: scr
 import { initGraphicsRow } from './graphics/settingsRow.js';   // GRAPHICS: the High / Low choice in Settings
 import { initControls } from './controls/controlsUi.js';   // WASD: the Movement choice in Settings
 import {CLASSES} from './data/classes.js';
+import { NEW } from './data/newLooks.js';   // DEMO
 import {icon} from './ui/icons.js';   // ICONS: drawn glyphs (class cards, swatches)
 // Each class card's drawn glyph (js/ui/icons.js).
 const CLASS_ICON = { warrior: 'sword', rogue: 'daggers', ranger: 'bow', mage: 'staff', summoner: 'orb' };
@@ -175,6 +176,7 @@ export function initMenus(h) {
   hooks = h;
   initTideGlass();   // TIDEGLASS
   initGraphicsRow();
+  if (NEW.demo) import('./demo/coopButtons.js').then(m => m.addFriendButtons(h));   // DEMO: "Play with a friend" on the title and in Applebell's pause menu
   initControls();   // WASD: Movement choice, controls list, ability bar key names
   document.addEventListener('click', e => {
     if (e.target.closest('.screen button:not(.coffer,.relic), #pastTreasure, #treasureBtn')) sfx('ribbon');
