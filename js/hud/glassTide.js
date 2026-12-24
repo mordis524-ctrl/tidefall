@@ -14,11 +14,11 @@ export const unit = fightUnit;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 export const still = () => graphics.reduceFlash || calm.matches;
 
-/** A canvas of w x h design units that stays sharp at any window size. begin() = cleared context in design units. */
-export function surface(w, h, cls) {
+/** A canvas of w x h design units that stays sharp at any window size (scale = pixels per design unit). begin() = cleared context in design units. */
+export function surface(w, h, cls, scale = unit) {
   const canvas = document.createElement('canvas'), g = canvas.getContext('2d'); canvas.className = cls; canvas.setAttribute('aria-hidden', 'true');
   return { canvas, begin() {
-    const k = unit() * Math.min(2, devicePixelRatio || 1), W = Math.round(w * k), H = Math.round(h * k);
+    const k = scale() * Math.min(2, devicePixelRatio || 1), W = Math.round(w * k), H = Math.round(h * k);
     if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
     g.setTransform(W / w, 0, 0, H / h, 0, 0); g.clearRect(0, 0, w, h); return g;
   } };

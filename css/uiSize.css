@@ -1,11 +1,14 @@
-/* INTERFACE SIZE (Settings: Small, Medium, Large). js/ui/size.js sets the four numbers on <html> from js/data/uiSize.js; with 1 everywhere
+/* INTERFACE SIZE (Settings: Small, Medium, Large). js/ui/size.js sets the numbers on <html> from js/data/uiSize.js; with 1 everywhere
    (Large) nothing here changes anything. Loaded last. A new window made in pixels gets its selector in the zoom list below; a new piece laid
    out in design units uses --u and needs nothing. */
-:root{--fs:.8;--ws:.9;--wz:.87;--mz:.8}   /* Medium, until js/ui/size.js runs */
+:root{--fs:.8;--bs:.94;--ws:.9;--wz:.87;--mz:.8}   /* Medium, until js/ui/size.js runs */
+
+/* ---- the boss bar keeps the little things in its frame ---- */
+html.glassTide:not(#_#__#___#____) #bossBar{--u:calc(var(--u0)*var(--bs))}
 
 /* ---- windows laid out in design units: they shrink less, and never so far that small words get hard to read ---- */
 html.glassTide:not(#_#__#___#____) :is(#inv.open,.dragGhost,body:has(#inv.open) #toast){--u:max(calc(var(--u0)*var(--ws)),min(var(--u0),.62px))}
-html.glassTide:not(#_#__#___#____) body #tip{--u:max(calc(var(--u0)*var(--ws)),min(var(--u0),.62px))}
+html.glassTide:not(#_#__#___#____) body #tip{--u:max(calc(var(--u0)*var(--ws)),min(var(--u0),.62px));--body:calc(clamp(20px,1.46vw,25px)*var(--ws))}
 
 /* ---- windows made in pixels ---- */
 .screen:not(#title)>.panel,#win>div,#dead>div,#coop .coCard .panel,#classMaster :is(.cmTalk,.cmCard,.cmClose),#tfAtlas,#treasureBtn,#bookAsk .panel{zoom:var(--wz)}
