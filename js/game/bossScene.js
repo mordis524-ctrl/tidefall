@@ -32,10 +32,10 @@ const door = ON && gate ? createBossDoor({ scene, gate, groundY, zone: ZONE.id }
 if (HIS) { door.his = HIS_DOOR; door.show(true); }
 const who = () => HIS ? 'vesperlock' : ZONE.boss || 'captain';
 
-const ARENA_IN = gate ? [gate.x + gate.ux * 7, gate.z + gate.uz * 7] : [0, 8];   // where you stand when the door is behind you (the boss test)
+const ARENA_IN = gate ? [gate.x + gate.ux * 7, gate.z + gate.uz * 7] : ZONE.bossSpawn ? [ZONE.bossSpawn[0], ZONE.bossSpawn[1] + 8] : [0, 8];   // where you stand when the door is behind you (the boss test)
 let free = true, friendDone = false, over = 0, queued = null, late = null, sheathed = false;   // free = our own scene is over
 const met = type => (G.hero?.metBosses?.[type] || 0) > 0;
-const heroYaw = () => Math.atan2(gate.ux, gate.uz);
+const heroYaw = () => gate ? Math.atan2(gate.ux, gate.uz) : Math.PI;   // a beach has no door: he looks north, where the boss stands
 function standAt(x, z, yaw) { const p = player.position, ox = camera.position.x - p.x, oz = camera.position.z - p.z; p.set(x, groundY(x, z), z); player.rotation.set(0, yaw, 0); camera.position.x = x + ox; camera.position.z = z + oz; G.moving = G.held = false; st.target = st.pick = null; st.jump = st.dodge = null; st.spin = 0; st.gather = 0; }
 // CO-OP: both stand at the door, side by side
 function atDoor(out) { const s = coop.on ? (coop.host ? -.95 : .95) : 0, [x, , z] = door.spot(s, out); return [x, z]; }
