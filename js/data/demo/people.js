@@ -6,7 +6,7 @@ const T='applebellGreen',V='bellwake',done={quest:['demo.table','done']},card=n=
 export const PEOPLE=[
   // ---- Applebell Green ----
   {id:'demo.hattie',zone:T,name:'Hattie Plum',job:'Cooks for everybody',at:[1.75,8.6],face:-.5,color:'#d6426b',
-    look:{model:'heroFRobe',hair:'#8a4a2c',dye:{main:'wine',trim:'cream',metal:'sunGold'},scale:.92},wear:[['apron','#fff4e0'],['headscarf','#e2574c']],build:[.97,1.12,1.04],
+    look:{model:'heroF',hair:'#a8502c',dye:{main:'wine',trim:'cream',metal:'sunGold'},scale:.9},wear:[['apron','#fff4e0'],['bun','#a8502c']],build:[.97,1.14,1.06],
     voice:{pitch:214,sway:.26,pace:8.8,size:1.02,breath:.12,buzz:'round',bounce:.12},
     lines:[
       {id:'demo.hattie.home',when:done,text:'Sit anywhere. Not there, that’s a puddle. There’s a wet fellow coming back to it.'},

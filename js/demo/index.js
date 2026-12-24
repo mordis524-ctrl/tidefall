@@ -84,12 +84,12 @@ export function createDemo(g){
 
   const keepCam={p:new THREE.Vector3(),q:new THREE.Quaternion(),on:false};let due=0;
   const api={
-    zone,env,get quests(){return quests;},get hero(){return hero;},get brawls(){return brawls;},closing,keep,shout,
+    zone,env,ways,get quests(){return quests;},get hero(){return hero;},get brawls(){return brawls;},closing,keep,shout,
     get talking(){return !!quests?.talking||!!vale?.talking;},
     update(dt){
       if(!G.hero)return;if(G.hero!==hero)meet(G.hero);hero.gold=st.gold;hero.lvl=st.lvl;
       const on=G.running&&!G.paused;due=on?dt:0;
-      if(api.talking){st.invuln=Math.max(st.invuln||0,.3);G.moving=G.held=false;steps=null;}
+      if(api.talking){if(enemies.some(e=>fighting(e)&&near(e,24)))st.invuln=Math.max(st.invuln||0,.3);G.moving=G.held=false;steps=null;}
       if(on){follow(dt);brawls.update(dt);keep?.update(dt);bump();}
       extra.update?.(dt);vale?.update(on?dt:0);closing.update(dt);shout.update(dt);
       quests.update(on?dt:0);
