@@ -7,6 +7,12 @@ import * as THREE from 'three';
 import { MODELS, needModel, spawnModel } from './models.js';
 import { addBow } from './enemyMotion.js';
 import { equipWeapon } from './weapons.js';
+import { NEW } from './data/newLooks.js';
+import { lightBody } from './kit/lightBody.js';
+
+// SPEED (switch `lightFoes`): these have a list for a lighter body in assets/models/light/foes/. m.light(true) = the lighter one (js/game/foeBodies.js)
+const LIGHT = new Set(['drownedSailor', 'drownedGunner', 'barrelCrab', 'rattlingSkeleton', 'snowglobeImp', 'icicleLobber', 'frostTitan2', 'frostColossus', 'lavaBeetle', 'flameSkull', 'salamander', 'basaltBrute2', 'cinderSnail', 'lacquerGuard', 'giltRattler', 'roseglassBow']);
+const lighten = mdl => { const key = mdl.body.userData.modelKey; if (NEW.lightFoes && LIGHT.has(key)) { mdl.light = lightBody(mdl.body, 'foes/' + key, true); mdl.light(true); } return mdl; };
 
 const MOST = 12;                 // bodies waiting per type
 const waiting = new Map();       // type -> [body]
@@ -19,7 +25,7 @@ export const bodyReady = (type, def) => { needModel(modelOf(type, def)); const m
 export function buildBody(type, def, bowMaterial) {
   const mdl = type === 'crab' ? spawnModel(modelOf(type, def)) : spawnModel(def.model || 'sailor', def.tint);
   if (!mdl) return null;
-  poolStats.built++;
+  poolStats.built++; lighten(mdl);   // before the bow and the hammer: the lists count the body's own parts
   if (type === 'crab') return mdl;
   mdl.arm = mdl.body.getObjectByName('mixamorigRightArm');
   mdl.rest = mdl.arm?.quaternion.clone(); mdl.arm0 = mdl.rest?.clone();
