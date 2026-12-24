@@ -47,7 +47,7 @@ export function crabInk(root) {
 }
 
 function control() {
-  let wound = 0, woundTo = 0, n = 1, t = 0, up = null, flash = 0, off = 0, offTo = 0, forced = null, level = 1, tired = 0, tiredFor = 0, curl = 0, curlTo = 0, curlIn = 0, tiredWait = 0;
+  let wound = 0, woundTo = 0, n = 1, t = 0, up = null, flash = 0, off = 0, offTo = 0, forced = null, level = 1, tired = 0, tiredFor = 0, curl = 0, curlTo = 0, curlIn = 0, tiredWait = 0, watching = 0, wide = 0, gloom = 0, held = false;
   const mixTo = (u, k, dt) => u.value.lerp(V(k), 1 - Math.exp(-dt * 3));
   return {
     // the phase: how far the light has broken out of him (0, .55, 1)
@@ -55,17 +55,20 @@ function control() {
     charge(seconds) { up = { t: 0, for: seconds }; }, flash(k = 1) { flash = Math.max(flash, k); },
     // open to every blow for so long: his lamp gives out and his lids drop. The one sign of it, whatever tired him
     tire(seconds, wait = 0) { tiredFor = seconds + wait; tiredWait = wait; }, get tired() { return tired; },
+    // how dark a scene makes the beach around him (0 to 1), null = let go: it fades by itself (js/boss/crabLight.js)
+    dim(k) { held = k !== null; if (held) gloom = k; }, get gloom() { return gloom; },
     // the barrel: legs, feelers and eyes drawn in close (0 = as the clip has them, 1 = nothing sticks out)
+    watch(seconds) { watching = seconds; }, get awake() { return wide; },   // eyes up and wide open for so long: his lids would look shut from above
     curl(on, wait = 0) { curlTo = on ? 1 : 0; curlIn = wait; }, get curled() { return curl; }, out(on) { offTo = on ? 1 : 0; }, force(v) { forced = v; },
     get level() { return level; }, get colors() { return U; },
     hero(p, y, on) { const w = U.crabHero.value; if (p) { w.x = p.x; w.y = y + 1; w.z = p.z; } w.w = on; },
-    clear(keep) { up = null; flash = 0; tired = tiredFor = tiredWait = curl = curlTo = 0; off = offTo = 0; U.crabHero.value.w = 0; if (!keep) { wound = woundTo = 0; n = 1; U.crabHeart.value.set(...L[0].heart); U.crabLight.value.set(...L[0].light); U.crabWound.value = 0; } },
+    clear(keep) { up = null; flash = 0; tired = tiredFor = tiredWait = watching = wide = curl = curlTo = 0; off = offTo = 0; U.crabHero.value.w = 0; if (!keep) { wound = woundTo = 0; n = 1; U.crabHeart.value.set(...L[0].heart); U.crabLight.value.set(...L[0].light); U.crabWound.value = 0; } },
     update(dt) {
       t += dt; wound += Math.sign(woundTo - wound) * Math.min(Math.abs(woundTo - wound), dt * .7); off += Math.sign(offTo - off) * Math.min(Math.abs(offTo - off), dt * 4); mixTo(U.crabHeart, L[n - 1].heart, dt); mixTo(U.crabLight, L[n - 1].light, dt);
       const calm = graphics.reduceFlash; let v = .82 + .05 * Math.sin(t * 2.3) + (calm ? 0 : wound * .16 * Math.sin(t * 13) * Math.sin(t * 4.1));
       if (up) { up.t += dt; const k = Math.min(1, up.t / up.for); v += .75 * k * k; if (up.t > up.for + .2) up = null; }
       flash = Math.max(0, flash - dt * 2.4); v += flash * .6; v *= 1 - off * .97; if (forced !== null) v = forced;
-      tiredFor = Math.max(0, tiredFor - dt); tiredWait = Math.max(0, tiredWait - dt); const giveUp = tiredFor > .25 && tiredWait <= 0 ? 1 : 0; tired += Math.sign(giveUp - tired) * Math.min(Math.abs(giveUp - tired), dt * (giveUp ? 3 : 4)); curlIn = Math.max(0, curlIn - dt); const to = curlIn > 0 ? 1 - curlTo : curlTo; curl += Math.sign(to - curl) * Math.min(Math.abs(to - curl), dt * 5);
+      watching = Math.max(0, watching - dt); wide += Math.sign((watching > 0) - wide) * Math.min(Math.abs((watching > 0) - wide), dt * 5); if (!held) gloom = Math.max(0, gloom - dt * 1.6); tiredFor = Math.max(0, tiredFor - dt); tiredWait = Math.max(0, tiredWait - dt); const giveUp = tiredFor > .25 && tiredWait <= 0 ? 1 : 0; tired += Math.sign(giveUp - tired) * Math.min(Math.abs(giveUp - tired), dt * (giveUp ? 3 : 4)); curlIn = Math.max(0, curlIn - dt); const to = curlIn > 0 ? 1 - curlTo : curlTo; curl += Math.sign(to - curl) * Math.min(Math.abs(to - curl), dt * 5);
       if (tired > 0 && forced === null) v *= 1 - tired * (.90 - (calm ? 0 : .16 * Math.max(0, Math.sin(t * 23) * Math.sin(t * 5.3))));
       level = v; U.crabPower.value = v; U.crabWound.value = wound; U.crabTime.value = t;
     },
@@ -77,12 +80,15 @@ export const crabSkin = control();   // there is one Lighthouse Crab at a time
 // bone only when its clip changes it, so what was added a frame ago may still be there. `base` = the bone as the clip left it.
 const kept = new WeakMap(), add = new THREE.Quaternion(), eul = new THREE.Euler();
 const at = (list, w) => w <= 0 ? list[0] : w < .55 ? list[0] + (list[1] - list[0]) * w / .55 : list[1] + (list[2] - list[1]) * (w - .55) / .45;
-const LEGS = ['L1', 'R1', 'L2', 'R2', 'L3', 'R3'].map(n => 'legA' + n), CLOSE = [...LEGS.map(n => [n, .60]), ['ant_L_1', .3], ['ant_R_1', .3], ['eyeL', .35], ['eyeR', .35], ['clawL', .75]];
+const OPEN = new THREE.Quaternion().setFromEuler(new THREE.Euler(-.17, 0, 0));   // a lid at rest
+const LEGS = ['L1', 'R1', 'L2', 'R2', 'L3', 'R3'].map(n => 'legA' + n), CLOSE = [...LEGS.map(n => [n, .40]), ['ant_L_1', .3], ['ant_R_1', .3], ['eyeL', .35], ['eyeR', .35], ['clawL', .75]];
 export function crabPose(e) {
-  const b = e.mdl?.body, w = crabSkin.open; if (!b) return; const P = CRAB_WOUND, tired = crabSkin.tired, calm = (e.stun > 0 && !tired) || e.dying ? 0 : 1 - tired, lid = at(P.lids, w) * calm + tired * .42, brow = at(P.brow, w) * calm;
-  for (const [name, x, y] of [['top', at(P.top, w) * .5, at(P.top, w)], ['shell', at(P.tower, w) * -.4, at(P.tower, w)], ['lidL', lid, -brow], ['lidR', lid, brow]]) {
+  const b = e.mdl?.body, w = crabSkin.open; if (!b) return; const P = CRAB_WOUND, tired = e.dying ? 0 : crabSkin.tired, calm = (e.stun > 0 && !tired) || e.dying || e.staged ? 0 : 1 - tired, lid = at(P.lids, w) * calm, brow = at(P.brow, w) * calm, up = Math.max(at([0, .24, .30], w) * calm, tired * .30, crabSkin.awake * .5);
+  // from the camera above, a lid that is half down looks shut. So whenever his mood should be read, his eyes turn up to you (k = how far his own mood takes the place of the clip's)
+  const k0 = Math.max(tired, crabSkin.awake * calm);
+  for (const [name, x, y, k] of [['top', at(P.top, w) * .5, at(P.top, w), 0], ['shell', at(P.tower, w) * -.4, at(P.tower, w), 0], ['eyeL', -up, 0, 0], ['eyeR', -up, 0, 0], ['lidL', lid + tired * .46, -brow + tired * .34, k0], ['lidR', lid + tired * .46, brow - tired * .34, k0]]) {
     const o = b.getObjectByName(name); if (!o) continue; let m = kept.get(o); if (!m) kept.set(o, m = { base: o.quaternion.clone(), mine: new THREE.Quaternion(9, 9, 9, 9) }); if (!o.quaternion.equals(m.mine)) m.base.copy(o.quaternion);
-    o.quaternion.copy(m.base).multiply(add.setFromEuler(eul.set(x, y, 0))); m.mine.copy(o.quaternion); }
+    o.quaternion.copy(m.base); if (k > 0) o.quaternion.slerp(OPEN, k); o.quaternion.multiply(add.setFromEuler(eul.set(x, y, 0))); m.mine.copy(o.quaternion); }
   // no clip ever changes the size of a bone, so what is set here stays until it is set back
   const k = e.dying ? 0 : crabSkin.curled; if (k > 0 || b.userData.curled) { for (const [n, s] of CLOSE) b.getObjectByName(n)?.scale.setScalar(1 - (1 - s) * k); b.userData.curled = k > 0; }
 }

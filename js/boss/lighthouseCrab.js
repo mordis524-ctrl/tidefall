@@ -59,13 +59,13 @@ export function createLighthouseCrab(env) {
       if (caught) { cue(boss, 'squeeze', 1.05); sfx('clawSqueeze'); } else SHOW.expose(q.stuckSeconds);
     },
     // the lamp. side = where it starts, seen from the hero
-    lamp(x, z, ang, n, lvl) { const w = K.W; sfx('lampDraw'); sfx('crabHeave'); skin.charge(w.windup); beam = { kind: 'hunt', x, z, ang, vel: 0, goal: ang, n, lvl, t: 0, warn: w.windup, for: w.seconds[lvl - 1] }; looks.mood.play(w.look.mood, [.012, .014, .06], .30, .6, w.windup + beam.for - .5, .8); },
+    lamp(x, z, ang, n, lvl) { const w = K.W; sfx('lampDraw'); sfx('crabHeave'); skin.charge(w.windup); skin.watch(w.windup + w.seconds[lvl - 1]); beam = { kind: 'hunt', x, z, ang, vel: 0, goal: ang, n, lvl, t: 0, warn: w.windup, for: w.seconds[lvl - 1] }; looks.mood.play(w.look.mood, [.012, .014, .06], .30, .6, w.windup + beam.for - .5, .8); },
     steer(ang, vel, goal) { if (beam?.kind === 'hunt') { if (mirrored) { beam.ang += wrap(ang - beam.ang) * .5; beam.vel = vel; } beam.goal = goal; } },
-    lampOff() { beam = null; light.off(); sfx('beamOff'); },
+    lampOff() { beam = null; skin.watch(0); light.off(); sfx('beamOff'); },
     // the shell is full: back it goes
     bounce(i) {
       const s = props.list[i], e = boss, B = K.bounce; if (!s || !e) return; const y = env.groundY(s.x, s.z); beam = null; light.off(); light.night(evening(), .3); darkness = 0; swings.clear(); drops.length = 0;
-      light.back(s.x, y + 1.25, s.z); play(B.look, s.x, s.z);   // lamp, shell, eyes: one light (js/boss/crabLight.js)
+      skin.watch(0); light.back(s.x, y + 1.25, s.z); play(B.look, s.x, s.z);   // lamp, shell, eyes: one light (js/boss/crabLight.js)
       sfx('shellRing'); env.shake(.25);
       e.act = null; e.face = null; e.stun = Math.max(e.stun, B.flight + B.seconds);   // from this moment he does nothing more
       after(B.flight, () => { if (!boss) return; cue(e, 'blind', 1); sfx('blinded'); env.shake(.45); skin.flash(1.2); looks.dizzy(B.dizzy, actorOf(e), B.seconds); SHOW.expose(B.seconds); banner('Blinded by his own light!'); });
@@ -81,7 +81,7 @@ export function createLighthouseCrab(env) {
     getUp(x, z) { const q = K.E; barrel = null; skin.curl(false, .62); cue(boss, 'getUp', 1.7); sfx('crabThud'); env.shake(.35); play(q.look.land, x, z, { overrides: { radius: 2.4, height: 1.3 } }); SHOW.expose(q.dizzySeconds); },
     // Lights Out: every round is [angle, turn], decided once
     dark() { const r = K.R; cue(boss, 'rage', 1.5); sfx('lightsOut'); banner('Lights Out. Walk with the gap'); after(.55, () => { skin.out(true); light.night(r.dark, .45); darkness = 1; }); },
-    round(x, z, ang, turn, lvl) { const r = K.R; sfx('lampDraw'); skin.out(false); skin.charge(r.warn); cue(boss, 'spokes', r.warn); beam = { kind: 'spokes', x, z, ang, vel: 0, turn, n: r.spokes[lvl - 1], lvl, t: 0, warn: r.warn, for: r.turnFor }; },
+    round(x, z, ang, turn, lvl) { const r = K.R; sfx('lampDraw'); skin.out(false); skin.watch(r.warn + r.turnFor); skin.charge(r.warn); cue(boss, 'spokes', r.warn); beam = { kind: 'spokes', x, z, ang, vel: 0, turn, n: r.spokes[lvl - 1], lvl, t: 0, warn: r.warn, for: r.turnFor }; },
     roundOver() { beam = null; light.off(); skin.out(true); sfx('beamOff'); },
     dawn() { beam = null; light.off(); skin.out(false); light.night(evening(), 1); darkness = 0; const e = boss; cue(e, null); e.stun = Math.max(e.stun, K.R.tiredSeconds); SHOW.expose(K.R.tiredSeconds); toast('The lamp has to cool down. Now'); },
   };
