@@ -60,9 +60,10 @@ export function createFall(kit,enter){
     const m=new T.Mesh(new T.PlaneGeometry(15,15).rotateX(-Math.PI/2),new T.MeshLambertMaterial({map,transparent:true,depthWrite:false}));m.position.set(x0+7.5,.03,z0+7.5);m.receiveShadow=true;m.renderOrder=-2;root.add(m);
   }
   // ---- the opening, and the light in it ----
-  const dark=new T.Mesh(carve((o,line)=>{o('puff','#150f33',LX,1.4,LZ+.2,1.7,2.3,.42);for(let i=0;i<9;i++){const a=i/8*Math.PI;o('puff',i%2?p.stone:'#4b3f6d',LX+Math.cos(a)*1.95,.4+Math.sin(a)*2.9,LZ+.3,.62,.55,.42,.2,i);}}),finish);dark.castShadow=true;root.add(dark);
+  const dark=new T.Mesh(carve((o,line)=>{for(let i=0;i<11;i++){const a=i/10*Math.PI;o('puff',i%2?p.stone:'#4b3f6d',LX+Math.cos(a)*1.75,.35+Math.sin(a)*2.75,LZ+.75,.55,.5,.4,.2,i);}}),finish);
+  {const m=new T.Mesh(new T.CircleGeometry(1,28),new T.MeshBasicMaterial({color:'#0d0a26'}));m.scale.set(1.75,2.75,1);m.position.set(LX,.3,LZ+.82);root.add(m);}dark.castShadow=true;root.add(dark);
   const glow=(x,y,z,s,c,a)=>{const m=new T.Sprite(new T.SpriteMaterial({map:glowTex,color:c,transparent:true,opacity:a,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false}));m.position.set(x,y,z);m.scale.set(s,s*1.25,1);m.renderOrder=2;root.add(m);return m;};
-  const inner=glow(LX,1.5,LZ+1.35,4.6,'#7dffd9',0),heart=glow(LX,1.35,LZ+1.4,1.9,'#fff2c0',0);
+  const inner=glow(LX,1.5,LZ+2.45,4.6,'#7dffd9',0),heart=glow(LX,1.35,LZ+2.5,1.9,'#fff2c0',0);
   // ---- the water: two curtains that can part, each with a thin fast one before it ----
   const slow=waterPicture(false),fast=waterPicture(true);slow.repeat.set(.5,.8);fast.repeat.set(.5,.7);
   function sheet(side,out,map,o){
@@ -75,7 +76,7 @@ export function createFall(kit,enter){
     const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(xyz,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setAttribute('color',new T.Float32BufferAttribute(rgb,3));g.setIndex(idx);
     const q=new T.Mesh(g,new T.MeshBasicMaterial({map,vertexColors:true,transparent:true,depthWrite:false,side:T.DoubleSide,...o}));q.position.set(LX,0,LZ+.35);q.frustumCulled=false;root.add(q);return q;
   }
-  const curtains=[-1,1].flatMap(s=>[Object.assign(sheet(s,0,slow,{opacity:.95,color:'#9fd0e6'}),{side:s}),Object.assign(sheet(s,.22,fast,{opacity:.62,color:'#e6f6ff'}),{side:s})]);curtains.forEach((c,i)=>{c.renderOrder=1+i%2;});
+  const curtains=[-1,1].flatMap(s=>[Object.assign(sheet(s,0,slow,{opacity:.95,color:'#9fd0e6',depthWrite:true}),{side:s}),Object.assign(sheet(s,.22,fast,{opacity:.62,color:'#e6f6ff'}),{side:s})]);curtains.forEach((c,i)=>{c.renderOrder=1+i%2;});
   // ---- foam and spray ----
   const puffs=new T.InstancedMesh(new T.IcosahedronGeometry(1,1),new T.MeshBasicMaterial({color:'#c4e6ec',transparent:true,opacity:.8,depthWrite:false}),26);puffs.frustumCulled=false;puffs.renderOrder=3;root.add(puffs);
   const mist=Array.from({length:4},(_,i)=>glow(LX+(i-1.5)*1.9,1,LZ+2.9,5,'#c9f6ff',.2));

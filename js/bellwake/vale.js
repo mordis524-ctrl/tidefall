@@ -351,7 +351,7 @@ export function createVale(env){
       quest.update();trip.update(dt,boss,won);if(!trip.state.away)land.update();/* DEMO: the Vale waits as it is while you are in the cave */hamlet(t,dt);doors.update(t,!!demo?.watching());
       birds.update(t,dt);roam.update(dt,t);hidden.update(t,dt);talk();
       demo?.update(t,dt);   // DEMO
-      weather(t);music(t);wind(t);flight(t,trip.state);dress(t,trip.state);draw(t);fx.preview(t,trip.state);
+      weather(t);music(t);wind(t,!!trip.state.away);flight(t,trip.state);dress(t,trip.state);draw(t);fx.preview(t,trip.state);
     }
   };
 }
