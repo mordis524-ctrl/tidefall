@@ -43,7 +43,7 @@ Scores are from a scorer who had not seen the builder's score, from still pictur
 
 | What | Score | First fix | Link |
 |---|---|---|---|
-| Finding your hero in a big crowd (with or without statuses) | 5.7 to 6.8 | A strong ring or outline for the hero while enemies cover him; fewer bars and names in a pile | any big fight |
+| Finding your hero in a big crowd (new=heroMark) | 6.5 (two tries) | Another line color on lava and yellow floors, more light on dark heroes, bigger from far away, numbers and bars calmer at head height | any big fight with new=heroMark |
 | **The Tollkeeper** (side chat A's pass is in) | bell 9, Eleven Bells 8.3, slam 8.5 (lead, not blind) | Water foam less pure white, smeared shoulder and hands; the bell is dark inside in his death scene | bossTest=tollkeeper |
 | Vesperlock | 8.2 | The player's trick (7.5): one clear wall into the small door, one bright door out behind him. Bar the Way (7.6): two solid doors meet before they shatter. Death (7.8): head always in sight, the eye sits in the keyhole | bossTest=vesperlock |
 | Two-handed weapons | 7 to 8 | Running: lower the weapon, let the arms sway | new=twoHands |

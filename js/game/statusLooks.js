@@ -13,9 +13,9 @@ import { camera, scene } from '../core.js';
 import { coop } from '../coop/state.js';   // CO-OP
 import { heldPivot } from '../stones/weaponLooks.js';
 import * as THREE from 'three';
-import { G, bossScene, enemies, flashOn, heroModel, st, player, stage, tipHeight } from './index.js';
+import { G, bossScene, enemies, flashOn, heroMark, heroModel, st, player, stage, tipHeight } from './index.js';
 
-export const bodies = NEW.statusLooks ? createBodies({ flashOf: flashOn }) : null, pieces = NEW.statusLooks ? createPieces(scene) : null, shine = NEW.statusLooks ? createShine([.35, 1.25, 1.3]) : null;
+export const bodies = NEW.statusLooks ? createBodies({ flashOf: flashOn }) : null, pieces = NEW.statusLooks ? createPieces(scene) : null, shine = NEW.statusLooks && !NEW.heroMark /* HERO MARK does it for every crowd */ ? createShine([.35, 1.25, 1.3]) : null;
 const FAR = 25;   // metres from the camera (the hero stands at 16) after which only the tint is left
 const CROWD = { from: 4, full: 10, size: .6 };   // this many bodies with a status and the enemies' pieces start to shrink, from `full` on only the main ones are left; the hero's and a boss's never do
 const seen = new WeakMap(), iced = new Map(); let busy = 0, crowd = 0, seeds = 0, hidden = 0;
@@ -52,9 +52,10 @@ export function updateStatusLooks(dt) {
     if (who.dead) continue; const list = status.list(who).filter(s => s.def.body && s.look); if (!list.length) continue;
     const b = bodyOf(who); if (!b) continue;
     let top = null; for (const s of list) { const L = BODY[s.def.body]; if (L.rim && (!top || L.rank > BODY[top].rank)) top = s.def.body; }
+    if (who === HERO && heroMark.pile > .35) top = null;   // HERO MARK: in a pile he keeps his own colors; the row over his bar still says it
     bodies.wear(b.root, top, b.plain); if (top) wearing.add(b.root);
     if (Math.hypot(b.x - camera.position.x, b.y - camera.position.y, b.z - camera.position.z) > FAR && !who.def?.boss) continue;
-    const mine = who === HERO, big = mine || who.def?.boss, k = big ? 0 : crowd; now++; b.few = 1 - .7 * k; b.size = 1 - (1 - CROWD.size) * k; let shell = false;
+    const mine = who === HERO, big = mine || who.def?.boss, k = mine ? heroMark.pile * .7 /* HERO MARK: in a pile his own flames and frost don't hide him either */ : big ? 0 : crowd; now++; b.few = 1 - .7 * k; b.size = 1 - (1 - CROWD.size) * k; let shell = false;
     // in a crowd an enemy shows the one that counts most, not three on top of each other
     const main = k > .5 ? list.filter(s => BODY[s.def.body].pieces).sort((a, c) => BODY[c.def.body].rank - BODY[a.def.body].rank)[0] : null;
     for (const s of list) {
@@ -64,7 +65,7 @@ export function updateStatusLooks(dt) {
       if (L.pieces && (!main || main === s)) pieces.show(L.pieces, b, mine);
     }
   }
-  busy = now; hidden += ((crowd > .2 && !st.dead && inFront() >= 1 ? 1 : 0) - hidden) * Math.min(1, dt * 6); shine.show(heroModel.body, bossScene.active || stage.on ? 0 : hidden * .95);
+  busy = now; if (shine) { hidden += ((crowd > .2 && !st.dead && inFront() >= 1 ? 1 : 0) - hidden) * Math.min(1, dt * 6); shine.show(heroModel.body, bossScene.active || stage.on ? 0 : hidden * .95); }
   for (const [who, b] of iced) if (b.f !== G.t) { iced.delete(who); if (dt > 0) pieces.shatter(b); }
   bodies.keep(wearing); pieces.end();
 }

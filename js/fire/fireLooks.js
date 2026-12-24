@@ -9,6 +9,7 @@
 //   the enemy's facing (x right, y up, z forward). when: 'move' | 'still' | 'always' (default 'always').
 // createFireLooks(scene) -> { attach(e), update(dt, time, enemies), burst(x, y, z, n, kind) }
 import * as THREE from 'three';
+import { crowd } from '../graphics/actors.js';   // HERO MARK
 import { MODELS } from '../models.js';
 
 const MAX = 2400;
@@ -37,10 +38,13 @@ export function createFireLooks(scene) {
   geo.setAttribute('alpha', new THREE.BufferAttribute(alpha, 1).setUsage(THREE.DynamicDrawUsage));
   const mat = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false,
-    uniforms: { uScale: { value: 1 } },
+    uniforms: { uScale: { value: 1 }, actorCrowd: crowd },
     vertexShader: `attribute float size; attribute float alpha; attribute vec3 color; varying vec3 vC; varying float vA;
-      uniform float uScale;
+      uniform float uScale; uniform vec4 actorCrowd;
       void main(){ vC = color; vA = alpha; vec4 mv = modelViewMatrix * vec4(position, 1.);
+        if (actorCrowd.w > .01) {   // HERO MARK: in a pile, flames never cover the hero, and a heap of them doesn't turn into one white cloud
+          float off = length((mv.xy * actorCrowd.z / min(-.1, mv.z) - actorCrowd.xy) * vec2(1., .8)), all = length(mv.xyz - actorCrowd.xyz);
+          vA *= mix(1., (mv.z > actorCrowd.z - .5 ? .06 + .94 * smoothstep(.55, 1.5, off) : .3 + .7 * smoothstep(.4, 1.3, off)) * (.5 + .5 * smoothstep(1.5, 4., all)), actorCrowd.w); }
         gl_PointSize = size * uScale / max(.1, -mv.z); gl_Position = projectionMatrix * mv; }`,
     fragmentShader: `varying vec3 vC; varying float vA;
       void main(){ vec2 p = gl_PointCoord * 2. - 1.; p.y = -p.y;
