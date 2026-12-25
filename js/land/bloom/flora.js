@@ -1,4 +1,4 @@
-// Everything tall that grows in the Dandledown: dandelion trees, giant poppies, flower cushions, rocks with grass hats. Where: land.plants
+// Everything tall that grows in the Dandledown: giant poppies (dandelions: puffs.js, rocks: rocks.js). Where: land.plants
 // (js/data/land/bloomPlants.js). Made in code like the pink blossom tree (docs/LOOK_STANDARD.md): a crown of many painted cards, turned
 // outward, colored by their place from a deep belly to a white top. One draw per kind and square; far squares wear a lighter crown.
 import * as THREE from 'three';
@@ -97,19 +97,6 @@ const SHAPES = {
     ducks(a, bend, top, 1.5); ducks(b, bend, top, 1.5);
     return [['solid', a.done()], ['petal', b.done()]];
   },
-  cushion(v, near) {
-    const r = stream(60 + v * 17), b = pot(), P = F.cushions[v], n = near ? 74 : 22;
-    for (let i = 0; i < n; i++) { const y = 1 - (i + .5) / n * 1.05, q = i * 2.39996, u = Math.sqrt(Math.max(0, 1 - y * y)), k = .92 + r() * .16, green = i % 4 === 3; const x = u * Math.cos(q) * 1.18 * k, z = u * Math.sin(q) * k; b.card(x, .05 + y * .74 * k, z, (green ? .85 : .62) * (near ? 1 : 1.6) * (.85 + r() * .35), x + (r() - .5) * .4, y + .35, z + (r() - .5) * .4, r() * TAU, ramp(green ? F.leaf : P, .08 + .78 * y + .10 * (z - x) + (r() - .5) * .16), 3); }
-    return [['cards', b.done()]];
-  },
-  rock(v) {
-    const a = pot(), g = new THREE.IcosahedronGeometry(1, 4), P = g.attributes.position, n = V(), k = v * 7.7 + 1, sum = new Map(), key = p => p.map(q => Math.round(q * 200)).join();
-    const f = (x, y, z) => { const flat = [.86, 1.3, .62][v], m = .80 + .17 * Math.sin(x * 2.3 + k) * Math.sin(z * 2.1 + k * 2) + .11 * Math.sin(y * 4.1 + x * 3 + k) + .05 * Math.sin(z * 7 + k), ledge = 1 + .07 * Math.sign(Math.sin(y * 7.5 + k + .6 * Math.sin(x * 2))); return [x * m * ledge * 1.05, Math.max(-.35, Math.min(.86, y * 1.06) * m * flat) + .2, z * m * ledge * .95]; }, T = [];
-    for (let i = 0; i < P.count; i++) T.push(f(P.getX(i), P.getY(i), P.getZ(i)));
-    for (let i = 0; i < T.length; i += 3) { const A = V(...T[i + 1]).sub(V(...T[i])), B = V(...T[i + 2]).sub(V(...T[i])); n.crossVectors(A, B); for (let q = 0; q < 3; q++) { const o = key(T[i + q]); sum.set(o, (sum.get(o) || V(0, 0, 0)).add(n)); } }
-    for (const t of T) { n.copy(sum.get(key(t))).normalize(); const y = t[1] * 3.4 + .5 * Math.sin(t[0] * 2 + k) + v, hat = n.y > .62 + .12 * Math.sin(t[0] * 11 + t[2] * 7) && t[1] > .3, c = hat ? ramp(F.hat, .1 + .5 * n.y + .1 * Math.sin(t[0] * 9 + t[2] * 5)) : ramp(F.rock, .46 + .44 * Math.sin(y * 1.9) + .14 * n.y - .25 * Math.max(0, .35 - t[1])); a.idx.push(a.v(...t, c.multiplyScalar(hat ? .85 : .8), n.x, n.y, n.z)); }
-    return [['stone', a.done()]];
-  },
 };
 export function createFlora({ land, H, root }) {
   const M = materials(), kinds = new Map(), squares = new Map(), m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = V(0, 1, 0);
@@ -124,6 +111,6 @@ export function createFlora({ land, H, root }) {
     }
     s.near.visible = false; root.add(s.near, s.far);
   }
-  const warm = () => [['poppy', 0], ['cushion', 0], ['rock', 0]].flatMap(([k, v]) => shape(k, v, true).map(([mat, geo]) => { const o = new THREE.InstancedMesh(geo, M[mat], 1); o.setMatrixAt(0, m.identity()); o.castShadow = mat !== 'petal'; o.receiveShadow = mat !== 'cards' && mat !== 'petal'; return o; }));
+  const warm = () => [['poppy', 0]].flatMap(([k, v]) => shape(k, v, true).map(([mat, geo]) => { const o = new THREE.InstancedMesh(geo, M[mat], 1); o.setMatrixAt(0, m.identity()); o.castShadow = mat !== 'petal'; o.receiveShadow = mat !== 'cards' && mat !== 'petal'; return o; }));
   return { M, shape, squares, warm, update(dt, t, p) { for (const s of squares.values()) { const n = Math.hypot(s.x - p.x, s.z - p.z + 6) < NEAR; if (n !== s.near.visible) { s.near.visible = n; s.far.visible = !n; } } } };
 }

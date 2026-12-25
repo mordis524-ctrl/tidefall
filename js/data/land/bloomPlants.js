@@ -44,7 +44,7 @@ export function brushPlaces(land, { cells, oval, roll, g, fine, near }) {
     if (fine) for (let i = 0; i < 420; i++) { const a = roll(i, 1, 71) * 6.2832, r = 21 * Math.sqrt(roll(i, 2, 72)); g.globalAlpha = .9; oval(K[0] + Math.sin(a) * r, K[1] + Math.cos(a) * r, .17, .07, i % 3 ? '#ffd23c' : '#ffb01c', roll(i, 3, 73) * 6); } }
   // the bare hill: ash in soft stains, darker toward the flower, and a ring of dry straw where the living grass gives up. Roots and cracks are not painted (js/land/bloom/bareHill.js, ground.js)
   if (box(...B, 40)) { const e = fine ? 1.1 : 2.4; cells(e, (i, j, a, b) => { const x = a + roll(i, j, 74) * e, z = b + roll(i, j, 75) * e, d = Math.hypot(x - B[0], z - B[1]) + 2.4 * Math.sin(x * .31 + z * .22) + 1.4 * Math.sin(z * .7 - x * .2), t = roll(i, j, 76); if (d > 39) return;
-    if (d < 25) { g.globalAlpha = .20; oval(x, z, e * (.8 + t), e * (.4 + .6 * t), d < 9 + 6 * t ? '#2c1826' : t < .5 ? '#6a4a58' : '#44303e', t * 3); } else if (t < 1 - (d - 25) / 14) { g.globalAlpha = .42; oval(x, z, e * (.5 + .7 * t), e * (.3 + .4 * t), ['#c8a860', '#a88850', '#8a6a50', '#d8c070'][t * 97 % 4 | 0], t * 3); } }); }
+    if (d < 25) { g.globalAlpha = .20; oval(x, z, e * (.8 + t), e * (.4 + .6 * t), d < 9 + 6 * t ? '#2c1826' : t < .5 ? '#6a4a58' : '#44303e', t * 3); } else if (t < 1 - (d - 25) / 14) { g.globalAlpha = .55; for (let q = 0; q < (fine ? 9 : 4); q++) oval(x + (roll(i + q * 31, j, 77) - .5) * e * 1.5, z + (roll(i, j + q * 17, 78) - .5) * e * 1.5, e * (fine ? .05 : .12), e * (.16 + .16 * t), ['#c4a05c', '#94744a', '#6e5046', '#d8bc70', '#a8a048'][(q + t * 97 | 0) % 5], (roll(i + q, j, 79) - .5) * 1.4); } }); }
   g.globalAlpha = 1;
 }
 // ---------- everything that stands: { kind, x, z, s = size, a = turn, v = variant } ----------
@@ -81,11 +81,10 @@ export function grow({ land, ground, inland, near, paths = [], open = [] }) {
   // ---- giant poppies ----
   const POP = { puff: 0, shelf: .20, brink: .05, wall: 0, mill: 0, hill: .08, ribbon: .08 };
   for (let j = -30; j < 24; j++) for (let i = -28; i < 28; i++) { const x = (i + .15 + .7 * dice(i, j, 1)) * 6.6, z = (j + .15 + .7 * dice(i, j, 2)) * 6.6, k = area(x, z), q = dice(i, j, 5); if (dice(i, j, 8) > POP[k] * (.35 + 1.5 * wave(z, x)) || inland(x, z) < 6 || near(x, z, 'tree') || taken(x, z, 2) || !flat(x, z, 1.5, 1.1)) continue; put('poppy', x, z, .85 + .45 * dice(i, j, 4), k === 'shelf' ? (q < .5 ? 1 : 3) : (q < .5 ? 0 : 2), 2.4, .34); }
-  for (let j = -44; j < 36; j++) for (let i = -42; i < 42; i++) {           // cushions and rocks: every 4.4 m
+  for (let j = -44; j < 36; j++) for (let i = -42; i < 42; i++) {           // rocks: one try every 4.4 m
     const x = (i + dice(i, j, 11)) * 4.4, z = (j + dice(i, j, 12)) * 4.4, k = area(x, z), q = dice(i, j, 13); if (k === 'mill' || inland(x, z) < 4 || near(x, z, 'low') || taken(x, z, 1.4)) continue;
-    const rocky = k === 'shelf' ? .10 : k === 'brink' ? .07 : k === 'wall' ? .16 : .035, green = k === 'ribbon' ? .05 : k === 'puff' ? .16 : .11;
+    const rocky = k === 'shelf' ? .10 : k === 'brink' ? .07 : k === 'wall' ? .16 : .035;
     if (q < rocky && flat(x, z, 1, .8)) { const s = .7 + 1.1 * dice(i, j, 14) ** 2; put('rock', x, z, s, dice(i, j, 15) * 3 | 0, 1.2 * s, s > .95 ? .95 * s : 0); }
-    else if (q > 1 - green && flat(x, z, 1, 1)) put('cushion', x, z, .8 + .55 * dice(i, j, 14), dice(i, j, 15) * 4 | 0, 1.1, 0);
   }
   return { plants: list, solids };
 }

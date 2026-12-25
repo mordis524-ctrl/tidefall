@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { AIR as A, FLORA as F } from '../../data/land/bloomColors.js';
 import { stream } from './flora.js';
 import { puffArt } from './puffs.js';
+import { ROCKS } from '../../data/land/bloomFar.js';
 
 const SHEET = new URL('../../../assets/models/blender/bloomland/clouds.webp', import.meta.url).href;
 const quad = g => { g.setAttribute('position', new THREE.Float32BufferAttribute([-.5, -.5, 0, .5, -.5, 0, .5, .5, 0, -.5, .5, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]); return g; };
@@ -45,7 +46,9 @@ export function createSky({ land, H, root, scene, sunDir }) {
       }` }));
   floor.position.y = -27; floor.renderOrder = -45; floor.name = 'cloudSea'; root.add(floor);
   const banks = []; const E = land.coast; for (let i = 0; i < E.length; i++) { const [a, b] = E[i], [c, d] = E[(i + 1) % E.length], l = Math.hypot(c - a, d - b); for (let k = 0; k < l; k += 15) { const t = k / l, out = 12 + 60 * r() ** 1.4, x = a + (c - a) * t, z = b + (d - b) * t, q = Math.hypot(x, z + 20), w = 44 + 44 * r(); banks.push({ x: x + x / q * out, z: z + (z + 20) / q * out, y: -31 + w * .17 + 3 * r(), w, h: w * .5, n: [3, 5, 1, 3][r() * 4 | 0], flip: r() < .5, k: 1 }); } }
-  banks.sort((a, b) => a.z - b.z); const near = clouds(banks, .97); near.renderOrder = 3; near.name = 'cloudBanks'; root.add(near);
+  // and round the feet of the great rocks, so they rise out of the clouds and don't stand on anything
+  for (const o of ROCKS) if (o.at[1] < 10) { const R = (o.shape === 'arch' ? 125 : 52) * o.size, c = Math.cos(o.turn || 0), s = Math.sin(o.turn || 0), feet = o.shape === 'arch' ? [-1, 1] : [0], q = Math.hypot(o.at[0], o.at[2] + 20); for (const f of feet) for (let k = 0; k < 9; k++) { const w = 90 + 90 * r(), side = (r() - .5) * 170, near = 30 + 60 * r(); banks.push({ x: o.at[0] + c * f * R * .7 - o.at[0] / q * near + side * (o.at[2] + 20) / q, z: o.at[2] - s * f * R * .7 - (o.at[2] + 20) / q * near - side * o.at[0] / q, y: -36 + w * .20 + 10 * r(), w, h: w * .56, n: [1, 3, 5, 2][k % 4], flip: r() < .5, k: .82 }); } }
+  banks.sort((a, b) => Math.hypot(b.x, b.z) - Math.hypot(a.x, a.z)); const near = clouds(banks, .97); near.renderOrder = 3; near.name = 'cloudBanks'; root.add(near);
   // ---------- seeds on the wind: a box of them that travels with the camera, and the big ones that sail over the land ----------
   const shown = c => ({ value: new THREE.Color(c).convertLinearToSRGB() });
   function seedCloud(N, vertex, name) {

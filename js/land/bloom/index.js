@@ -16,6 +16,7 @@ import { createPuffs } from './puffs.js';
 import { createFarWorld } from './farWorld.js';
 import { createBareHill } from './bareHill.js';
 import { createMood } from './mood.js';
+import { createRocks } from './rocks.js';
 import { createCover } from './cover.js';
 import { createSky } from './sky.js';
 import { createWater } from './water.js';
@@ -87,7 +88,7 @@ export function createBloomland(env) {
   let places = null; const own = { wide, land, H, root, scene, sunDir, env: { ...env, lift }, lift };
   if (!gray) {
     oldSky.visible = false; const flora = mark('flora', () => createFlora(own)); own.M = flora.M; places = mark('places', () => createPlaces({ ...own, env: { ...env, lift } }));
-    parts.push(mark('sky', () => createSky(own)), createFarWorld(own), createBareHill(own), createMood(own), flora, mark('puffs', () => createPuffs(own)), mark('cover', () => createCover(own)), mark('water', () => createWater(own)), places);
+    parts.push(mark('sky', () => createSky(own)), createFarWorld(own), createBareHill(own), createRocks(own), createMood(own), flora, mark('puffs', () => createPuffs(own)), mark('cover', () => createCover(own)), mark('water', () => createWater(own)), places);
   }
   const views = createViews({ player, st, enemies, scene, land, lift, toast });
   if (!gray) { own.views = views; const rides = createRides(own), finds = createFinds(own); parts.push(rides, finds); }
