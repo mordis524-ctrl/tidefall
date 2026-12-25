@@ -2,7 +2,7 @@
 // A form of a class wears the colors of its line. deep = edge of the shadows he leaves, bright = their light, core = the flash; bit = what flies off
 // (a shape of js/fx/paintAtlas.js); flash = how much of him turns to light on the way (0 = he only runs, 1 = nothing but light).
 export const QUICK = {
-  warrior: { deep: '#ff9414', bright: '#ffe06e', core: '#fff6d2', bit: 'ember', flash: .45 },
+  warrior: { deep: '#ff9414', bright: '#ffe06e', core: '#fff6d2', bit: 'shard', flash: .45 },
   rogue: { deep: '#b23cff', bright: '#ff9cf4', core: '#fff0ff', bit: 'shard', flash: .55 },
   ranger: { deep: '#1f9c55', bright: '#b6f06a', core: '#f4ffd8', bit: 'leaf', flash: .45 },
   mage: { deep: '#3d9bff', bright: '#b4f6ff', core: '#ecfdff', bit: 'star', flash: .55 },

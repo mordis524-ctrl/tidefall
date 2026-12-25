@@ -10,7 +10,7 @@ const NOISE = `float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32)
   float fb(vec2 p){return ns(p)*.60+ns(p*2.03+7.1)*.28+ns(p*4.1+3.7)*.12;}`;
 export const FIRE = { edge: '#e8421c', low: '#ff7420', mid: '#ffab30', high: '#ffe27a', core: '#fffbe2', coal: '#ff5a1a', dark: '#5a1430', pool: '#ff9a4a', light: '#ff9d52' };
 // x, depth, width, height, brightness (0 = the red ones behind, 1 = the pale ones in front), its own beat
-const SHEETS = [[-.04, -.24, 1.24, 1.30, 0, 1.3], [.05, .02, 1.08, 1.06, .5, 7.9], [0, .26, .84, .70, 1, 4.4]];
+const SHEETS = [[-.05, -.24, 1.30, 1.34, 0, 1.3], [.06, .02, 1.10, 1.02, .5, 7.9], [0, .26, .86, .66, 1, 4.4]];
 
 export function closeFire(scene, [x, y, z], h = 1.9) {
   const root = new T.Group(), now = { value: 0 }, col = k => ({ value: new T.Color().setStyle(FIRE[k], T.LinearSRGBColorSpace) }), own = (o, order) => { o.frustumCulled = false; o.renderOrder = order; o.userData.painted = o.userData.ol = true; o.castShadow = o.receiveShadow = false; root.add(o); return o; };
@@ -23,18 +23,20 @@ export function closeFire(scene, [x, y, z], h = 1.9) {
       float high=clamp(normalize(eye).y,0.,.86);vec3 up=normalize(vec3(-f.x*high*.75,1.,-f.z*high*.75));vec2 s=vec2(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz));
       vec3 p=b.xyz+r*(lay.x*${h.toFixed(3)}*.5+position.x*s.x)+f*lay.y+up*position.y*s.y;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
     fragmentShader: `uniform float now;uniform vec3 edge,low,mid,high,core;varying vec2 u;flat varying vec2 l;${NOISE}${toLinear}
-      // Many small tongues, each with a life of its own: it is born wide in the coals, climbs, gets thin, bends over and lets go. Where they
-      // touch they flow into one body, so the paint runs through all of them.
-      void main(){float t=now+l.y*3.7,Y=u.y*1.52-.03,b=l.x;vec2 q=vec2(u.x-.5,Y);q.x+=(ns(vec2(q.x*1.9+l.y,Y*2.0-t*1.2))*.8+ns(vec2(q.x*4.+l.y,Y*4.6-t*2.))*.2-.5)*(.05+.36*Y);
-        float base=.22*(1.-smoothstep(.0,.34,Y))+.01,sum=exp(46.*((base-abs(q.x))*.9-.02));
-        for(int i=0;i<15;i++){float f=float(i),r1=h1(vec2(f,l.y)),r2=h1(vec2(l.y+3.,f)),sp=.62+.55*r2,c=t*sp+r1*7.,k=fract(c),n=floor(c);r1=h1(vec2(f+n*.37,l.y+n));
-          float side=(r1-.5)*2.,foot=side*.30*(1.-.18*k),y0=k*k*.62-.04,len=(.30+.34*(1.-abs(side))*(.6+.8*r2))*(.55+.75*k),v=(Y-y0)/len;
-          float bend=(sin(t*3.1+f*2.+v*2.2)*.055+(r2-.5)*.10)*v*v+foot*-.42*v*.6,w=(.040+.060*(1.-abs(side)*.55))*(1.-k*k*.75)*smoothstep(0.,.14,k);
-          float prof=v<.22?sqrt(max(0.,1.-pow(min(1.,(.22-v)/.47),2.))):pow(max(0.,1.-(v-.22)/.80),.86);sum+=exp(46.*(w*prof-abs(q.x-foot-bend)-max(0.,v-.92)*1.6-max(0.,-.12-v)*1.6));}
-        float d=log(sum)/46.;d-=.05*smoothstep(.75,1.35,Y)+.12*smoothstep(.36,.5,abs(u.x-.5));float px=fwidth(d)+.0015,a=smoothstep(0.,px*1.3,d);if(a<.004)discard;
-        float heat=d*9.5+(1.-Y)*.34-.22+b*.26+(ns(vec2(q.x*9.+l.y,Y*4.-t*2.6))-.5)*.22;
-        vec3 c=mix(edge,low,smoothstep(.02,.14,heat));c=mix(c,mid,smoothstep(.24,.36,heat));c=mix(c,high,smoothstep(.48,.62,heat));c=mix(c,core,smoothstep(.80,1.02,heat));
-        a*=mix(.94,1.,smoothstep(.0,.2,heat))*smoothstep(0.,.06,u.y);gl_FragColor=vec4(toLinear(c)*(1.10+.22*b),a);
+      // Tongues, each with its own beat: wide at the foot, leaning over in two bends, always ending in a point. Where they touch they melt into one
+      // body. Now and then a lick lets go of a tip, climbs and is gone.
+      void main(){float t=now+l.y*3.7,Y=u.y*1.52-.03,b=l.x;vec2 q=vec2(u.x-.5,Y);q.x+=(ns(vec2(q.x*2.+l.y,Y*2.2-t*1.5))-.5)*(.02+.12*Y);
+        float sum=exp(44.*(.30*(1.-smoothstep(-.10,.22,Y))-abs(q.x)-.03)),deep=0.;
+        for(int i=0;i<7;i++){float f=float(i),r1=h1(vec2(f+1.7,l.y)),r2=h1(vec2(l.y+3.,f)),r3=h1(vec2(f*2.3,l.y+8.)),side=(f-3.)/3.;
+          float foot=side*.27+(r1-.5)*.07,beat=.5+.5*sin(t*(1.7+1.5*r2)+r1*40.),H=(1.05-.62*abs(side))*(.62+.30*r3+.30*beat),v=Y/H;
+          float bend=(sin(v*3.4-t*(3.0+r2)+r3*20.)*.050+sin(v*7.-t*4.6+r1*30.)*.014)*v*(1.+.4*v)-foot*.62*v+(r2-.5)*.10*v*v;
+          float w=(.052+.040*(1.-abs(side)))*pow(max(0.,1.-v),.72)*(1.-.35*smoothstep(.25,.0,v));
+          sum+=exp(44.*(w-abs(q.x-foot-bend)-max(0.,v-1.)*H-.004*step(1.,v)));}
+        for(int i=0;i<4;i++){float f=float(i),r1=h1(vec2(f+11.,l.y)),c=t*(.55+.25*r1)+r1*9.,k=fract(c),n=h1(vec2(f,floor(c)+l.y));vec2 p=q-vec2((n-.5)*.26+.03*sin(t*4.+f*2.),.62+.72*k);p.x+=p.y*.35*sin(t*3.+f);float s=.058*sin(3.1416*min(1.,k*1.15+.05))*(1.-k*.5);float v=clamp(p.y/.19,0.,1.);sum+=exp(44.*(s*2.3*sqrt(v)*(1.-v)-abs(p.x)-max(0.,-p.y)-max(0.,p.y-.19)));}
+        float d=log(sum)/44.;d-=.10*smoothstep(1.15,1.42,Y)+.12*smoothstep(.40,.5,abs(u.x-.5));float px=fwidth(d)+.0015,a=smoothstep(0.,px*1.6,d);if(a<.004)discard;
+        float heat=d*9.+(.62-Y)*.62+b*.24+(ns(vec2(q.x*9.+l.y,Y*4.-t*2.6))-.5)*.20;
+        vec3 c=mix(edge,low,smoothstep(.02,.16,heat));c=mix(c,mid,smoothstep(.26,.44,heat));c=mix(c,high,smoothstep(.58,.80,heat));c=mix(c,core,smoothstep(.98,1.30,heat)*.75);
+        a*=mix(.90,1.,smoothstep(.0,.2,heat))*smoothstep(0.,.06,u.y);gl_FragColor=vec4(toLinear(c)*(1.08+.14*b),a);
         #include <colorspace_fragment>
       }` }), SHEETS.length);
   SHEETS.forEach(([, , w, t], i) => flames.setMatrixAt(i, M.makeScale(h * w * .86, h * t * 1.36, 1))); g.setAttribute('lay', new T.InstancedBufferAttribute(lay, 4)); own(flames, 5);

@@ -29,7 +29,7 @@ export function createMinnow({ group, G, groundY }) {
   function dress() { if (dressed || !her.body) return; dressed = true; her.body.traverse(o => { if (!o.isMesh || o.userData.ol) return; o.castShadow = true; o.material = o.material.clone(); o.material.color.set(WARM); const was = o.material.onBeforeCompile;
       // her colors are as rich as the island's, and the fire lights the side it can see
       o.material.onBeforeCompile = function (sh, r) { was?.call(this, sh, r); Object.assign(sh.uniforms, { fireAt, beat: t_ }); sh.fragmentShader = 'uniform vec3 fireAt;uniform float beat;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', `{float l=dot(outgoingLight,vec3(.3,.55,.15));outgoingLight=max(vec3(0.),mix(vec3(l),outgoingLight,1.22));outgoingLight*=mix(.90,1.10,smoothstep(.05,.7,l));
-        vec3 P=-vViewPosition,F=(viewMatrix*vec4(fireAt,1.)).xyz-P;float d=length(F);F/=d;vec3 N=normalize(normal),E=normalize(vViewPosition);float side=smoothstep(-.15,.75,dot(N,F)),rim=pow(1.-max(0.,dot(N,E)),1.7);float k=(rim*smoothstep(-.2,.6,dot(N,F))*1.5)*smoothstep(4.6,1.0,d)*(.88+.12*sin(beat*9.1)+.06*sin(beat*14.7));outgoingLight+=vec3(1.,.44,.10)*k*(.45+l);}
+        vec3 P=-vViewPosition,F=(viewMatrix*vec4(fireAt,1.)).xyz-P;float d=length(F);F/=d;vec3 N=normalize(normal),E=normalize(vViewPosition);float side=smoothstep(-.15,.75,dot(N,F)),rim=pow(1.-max(0.,dot(N,E)),1.7);float k=(smoothstep(.30,.95,dot(N,F))*.34+rim*smoothstep(-.2,.6,dot(N,F))*1.5)*smoothstep(4.6,1.0,d)*(.88+.12*sin(beat*9.1)+.06*sin(beat*14.7));outgoingLight+=vec3(1.,.44,.10)*k*(.45+l);}
         #include <opaque_fragment>`); }; const key = o.material.customProgramCacheKey?.() || ''; o.material.customProgramCacheKey = () => key + 'minnow'; }); }
 
   function update(dt) {
@@ -45,7 +45,7 @@ export function createMinnow({ group, G, groundY }) {
     else if (me.mode === 'sit') her.pose({ ...SIT, spine: [.16 + .018 * breath, look[0] * .18, 0], head: near }, 9);
     else if (me.mode === 'wave') { const w = Math.sin(t * 8.5) * .42; her.pose({ ...STAND, RA: [-.95, .34, .28], RF: [-.22 + w, 1, .22], head: near }, 12); }
     else if (me.mode === 'point') her.pose({ ...STAND, RA: [-.62, -.52, .58], RF: [-.30, .10, .95], head: near }, 9);
-    else if (me.mode === 'cheer') { const u = Math.abs(Math.sin(t * 7)); her.g.position.y += .09 * u; her.pose({ ...STAND, RA: [-.80, -.10 + .25 * u, .50], RF: [.10, 1, .50], LA: [.80, -.10 + .25 * u, .50], LF: [-.10, 1, .50], head: near }, 13); }
+    else if (me.mode === 'cheer') { const u = Math.abs(Math.sin(t * 7)); her.g.position.y += .09 * u; her.pose({ ...STAND, RA: [-.85, -.55 + .16 * u, .42], RF: [.10, 1, .34], LA: [.85, -.55 + .16 * u, .42], LF: [-.10, 1, .34], head: near }, 13); }
     else if (me.mode === 'gasp') her.pose({ ...STAND, RA: [-.25, -.9, .42], RF: [.45, .95, .35], LA: [.25, -.9, .42], LF: [-.45, .95, .35], head: near }, 14);
     else her.pose({ ...STAND, head: near, spine: [.015 * breath, look[0] * .15, 0] }, 8);
     her.update(dt); dress();

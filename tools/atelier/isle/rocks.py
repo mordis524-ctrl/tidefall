@@ -52,7 +52,7 @@ def block(c,d,pal,v,seed,yaw=0,front=0,r=.07,fine=.085,rough=.030):
             edge=np.clip(1-n.max(-1)*1.0,0,.3)/.3*(n.max(-1)<.985); line=abs((q[...,0]-cn)*cos(ca)+q[...,2]*sin(ca)+.18*N1+.05*N2); crack=np.exp(-(line/.022)**2)*(g.random()<.45 or ax!=1)*(ax==1)
             q=q+n*(rough*2.0*N1+rough*1.6*N2-.03*edge*np.clip(N1*6,0,1)-.010*crack)[...,None]; q[...,1]+=q[...,0]*tilt[0]+q[...,2]*tilt[1]
             val=v+.10*n[...,1]+.50*N1+.55*N2+.16*edge-(.22 if front<.5 else .10)*crack-.20*(q[...,1]<-h[1]*.4)*(ax!=1); val=val-front*(ax!=1)*np.clip((h[1]-.030-q[...,1])/.035,0,1)+front*.55*np.clip(1-(q[...,2]+h[2])/.13,0,1)*(ax==1)-(front>0)*(ax==1)*.60*np.clip(1-(h[2]-.15-q[...,2])/.17,0,1); val=np.clip(val,.16,.98)
-            if front>.5 and ax==1: val=val-.62*np.clip((q[...,2]-h[2]+.27)/.15,0,1)       # the shadow of the next step on this one
+            if front>.5 and ax==1: val=val-.78*np.clip((q[...,2]-h[2]+.30)/.14,0,1)       # the shadow of the next step on this one
             grid(q,val,pal,False,True,0,(sg>0)==(ax!=1))
 def steps():
     K=PLAN['knoll']
@@ -63,10 +63,15 @@ def steps():
         t=(i+.5)/N; x,z=S['from']+sv*t*1.04; y=K['top']*(i+1)/N+.10; W=2*S['half']*flare(i/N)-.04; m=2+(i%2); cut=np.sort(np.r_[0,(np.arange(1,m)+(q.random(m-1)-.5)*.40)/m,1])*W-W/2
         with kit.at(x,0,z,yaw):
             for k in range(m):
-                a_,b_=cut[k]+.018,cut[k+1]-.018; H=y+.34; lift=.018*(q.random()-.5); block(((a_+b_)/2,y+.012+lift-H/2,.03*(q.random()-.5)),(b_-a_,H,deep+.15),['slab','slab','crag'][(i*2+k)%3],.72+.10*(q.random()-.5),300+i*7+k,0,.74,.08)
+                a_,b_=cut[k]+.018,cut[k+1]-.018; H=y+.34; lift=.018*(q.random()-.5); block(((a_+b_)/2,y+.012+lift-H/2,.03*(q.random()-.5)),(b_-a_,H,deep+.15),['slab','slab','crag'][(i*2+k)%3],.72+.10*(q.random()-.5),300+i*7+k,0,.98,.08)
             for k in range(3+i%2):       # what grows where nobody treads: moss at the foot of a riser, small leaves at the ends
                 e=(-1 if k%2 else 1); leaves((e*(W/2-.10-.18*q.random()),y+.015,deep/2-.02-.08*q.random()),.09+.06*q.random(),9,['ivy','ivy','blossom'][(i+k)%3],880+i*5+k,.06,.60,(1.2,.6,1))
     nx=np.array([su[1],-su[0]])
+    # a landing of flat stones in the grass at the foot, so the steps don't just stop
+    for k,(a,b,w_,d_) in enumerate(((-.95,-.42,1.05,.62),(.12,-.50,1.0,.70),(1.12,-.38,.95,.58),(-.42,-1.12,.92,.55),(.62,-1.20,.98,.56))):
+        x,z=S['from']+su*b+nx*a; g_=float(ground('h',x,z))
+        with kit.at(x,0,z,yaw+.12*sin(k*4)): block((0,g_-.10,0),(w_,.34,d_),['slab','crag','slab'][k%3],.70+.08*sin(k*3),420+k,0,.4,.09)
+        leaves((x+nx[0]*w_*.5,g_+.03,z+nx[1]*w_*.5),.10,10,'ivy',1500+k,.06,.58,(1.2,.6,1))
     for s in (-1,1):
         L=[]
         for i,t in enumerate(np.linspace(-.08,1.06,10)):
