@@ -6,11 +6,11 @@ const go = async (x, z, yaw = 0, pitch = 13, n = 40, under = false) => { await e
 const snap = async f => { await G.step(1, true); await p.screenshot({ path: path.join(out, f), type: 'jpeg', quality: 88 }); };
 const hold = k => p.keyboard.down(k), let_ = k => p.keyboard.up(k);
 async function series(name, n, gap, each) { const L = []; for (let i = 0; i < n; i++) { await each?.(i); if (gap > 1) await G.step(gap - 1, false); const f = `_${name}_${i}.jpg`; await snap(f); L.push(f); } sheets.push([name, L]); }
-if (want.includes('world')) for (const [name, x, z, yaw, pitch, u] of [['01', -8, 101, 0, 12], ['02', -12, 60, 20, 10], ['03', 30, 40, 80, 8], ['04', -46, 40, 200, 8], ['05', -88, 20, 300, 6], ['06', -110, 34, 170, 10], ['07', -139, 14, 340, 10], ['08', 58, -14, 30, 4], ['09', 96, 40, 100, 6], ['10', 158, 10, 270, 12], ['11', 8, -36, 0, -4], ['12', -33, -120, 150, 8], ['13', 14, -184, 0, 8], ['14', 92, -112, 60, 6], ['15', 118, 41, 20, 8, true], ['16', -96, -48, 0, 2]]) { await go(x, z, yaw, pitch, 100, !!u); await snap(`world_${name}.jpg`); console.log('world', name); }
+if (want.includes('world')) for (const [name, x, z, yaw, pitch, u] of [['01', -8, 101, 0, 12], ['02', -12, 60, 20, 10], ['03', 30, 40, 80, 8], ['04', -46, 40, 200, 8], ['05', -88, 20, 300, 6], ['06', -110, 34, 170, 10], ['07', -139, 14, 340, 10], ['08', 58, -14, 30, 4], ['09', 96, 40, 100, 6], ['10', 158, 10, 270, 12], ['11', 8, -36, 0, -4], ['12', -33, -120, 150, 8], ['13', 14, -184, 0, 8], ['14', 92, -112, 60, 6], ['15', 124, 45, 0, 6, true], ['16', -96, -48, 0, 2]]) { await go(x, z, yaw, pitch, 100, !!u); await snap(`world_${name}.jpg`); console.log('world', name); }
 if (want.includes('camera')) {
   await go(20, -30, 200, 13); await hold('KeyW'); await series('camera_1_running_over_a_hill', 8, 9); await let_('KeyW');
   await go(-100, 20, 60, 12); await hold('KeyW'); await series('camera_2_through_the_tall_dandelions', 8, 9, () => ev(() => tfOpen.rig.turn(9, 0))); await let_('KeyW');
-  await go(76, 30, 270, 12); await series('camera_3_turning_with_a_cliff_behind_him', 8, 4, () => ev(() => tfOpen.rig.turn(24, 0)));
+  await go(80, 31, 190, 12); await series('camera_3_turning_with_a_cliff_behind_him', 8, 4, () => ev(() => tfOpen.rig.turn(24, 0)));
   await go(-12, 60, 0, 13); await series('camera_4_looking_up_and_down', 8, 4, i => ev(i => tfOpen.rig.turn(0, i < 4 ? -11 : 24), i));
 }
 if (want.includes('fight')) {
