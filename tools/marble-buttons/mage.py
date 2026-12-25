@@ -178,6 +178,16 @@ def stormfall():
     for i,(x,y0,y1) in enumerate(((-.60,-.06,-.38),(-.42,-.22,-.56),(.52,-.04,-.38),(.42,-.38,-.68),(.68,-.24,-.50))):
         sweep(f'rain{i}',(lambda u,v,x=x,y0=y0,y1=y1:(x-.12*u+(v-.5)*.035,y0+(y1-y0)*u,-.2)),('#efe6ff','#c7a6ff','#8f63ff'),strength=1.0,streak=2,fade=(0,.4,.9,1.0),n=30,hard=.1)
     shards([((px,py,.2),(dx,dy,0),l,.022) for px,py,dx,dy,l in ((-.52,-.70,-1,.8,.14),(.12,-.72,1,.7,.14),(-.32,-.62,-.5,1,.11))],glow('sp','#fff0a8',1.3))
-if __name__=='__main__':
+def mist(name,at,r,cols,dens=.9,seed=0.,sx=1.,rough=.75,s=1.):
+    """a soft puff of smoke, no ink: a card that fades out along a ragged edge"""
+    x,y,z=at;k=N(name);co=k.n('TexCoord').outputs['Object'];p=k.n('VectorMath',operation='SUBTRACT',ins={0:co,1:(x,y,z)}).outputs[0];p=k.n('VectorMath',operation='MULTIPLY',ins={0:p,1:(1/(r*sx),1/r,0)}).outputs[0]
+    q=k.n('VectorMath',operation='ADD',ins={0:p,1:(seed*3.7,seed*1.9,seed)}).outputs[0];no=k.n('TexNoise',ins={'Vector':q,'Scale':1.5,'Detail':4.,'Distortion':.9}).outputs[0]
+    l=k.n('VectorMath',operation='LENGTH',ins={0:p}).outputs['Value'];f=k.math('ADD',l,k.math('MULTIPLY',k.math('SUBTRACT',no,.5),rough*2))
+    u=k.n('SeparateXYZ',ins={0:p});lit=k.math('ADD',k.math('ADD',k.math('MULTIPLY',u.outputs[1],.34),k.math('MULTIPLY',u.outputs[0],-.20)),k.math('ADD',k.math('MULTIPLY',k.math('SUBTRACT',no,.5),1.5),.5))
+    al=k.math('MULTIPLY',k.math('MULTIPLY',k.ramp(f,[(.50,(1,1,1,1)),(.88,(0,0,0,1))],'EASE'),k.ramp(l,[(.80,(1,1,1,1)),(1.,(0,0,0,1))],'EASE')),dens)
+    n=len(cols);m=k.end(k.n('MixShader',ins={0:al,1:k.n('BsdfTransparent').outputs[0],2:k.n('Emission',ins={'Color':k.ramp(lit,[(.12+.76*i/(n-1),c) for i,c in enumerate(cols)]),'Strength':s}).outputs[0]}).outputs[0])
+    o=obj(name,[(x-r*sx,y-r,z),(x+r*sx,y-r,z),(x+r*sx,y+r,z),(x-r*sx,y+r,z)],[(0,1,2,3)],m,line=0);o.visible_shadow=o.visible_diffuse=o.visible_glossy=False;return o
+def run(g):
     a=sys.argv[1:];px=int(a[1]) if len(a)>1 else 512;sm=int(a[2]) if len(a)>2 else 32
-    for n in a[0].split(','):globals()[n]();shoot(n,px,sm);print('done',n,flush=True)
+    for n in a[0].split(','):g[n]();shoot(n,px,sm);print('done',n,flush=True)
+if __name__=='__main__':run(globals())

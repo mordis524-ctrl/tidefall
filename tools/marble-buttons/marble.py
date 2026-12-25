@@ -9,7 +9,7 @@ def marble(src,out,shine=1.,px=768,samples=96,H=.56,zoom=1.24,tint=('#f07a1e','#
     # light gathers low on the far side of a marble, across from the lamp
     q=k.n('VectorMath',operation='LENGTH',ins={0:k.n('VectorMath',operation='SUBTRACT',ins={0:co,1:(-.16,.20,0)}).outputs[0]}).outputs['Value']
     cres=k.math('MULTIPLY',k.ramp(q,[(.84,(0,0,0,1)),(1.0,(1,1,1,1))],'EASE'),k.ramp(k.math('DIVIDE',r,1.2),[(.66,(1,1,1,1)),(.86,(0,0,0,1))],'EASE'))
-    c=k.mix(k.math('MULTIPLY',cres,.62),im.outputs[0],tint[0],'SCREEN')
+    c=k.mix(k.math('MULTIPLY',cres,.86 if tint[0]=='#fff9ea' else .62),im.outputs[0],tint[0],'SCREEN')
     c=k.mix(k.ramp(k.math('DIVIDE',r,1.6),[(.47,(0,0,0,1)),(.60,(1,1,1,1))],'EASE'),c,'#0b0618')
     n=64;obj('floor',[(0,0,0)]+[(2.4*C(2*PI*i/n),2.4*S(2*PI*i/n),0) for i in range(n)],[(0,1+i,1+(i+1)%n) for i in range(n)],k.end(k.n('Emission',ins={'Color':c}).outputs[0]),line=0)
     R=.965;prof=[(.0001,.015),(R*.97,.015),(R,.05)]+[(R*math.cos(a)**.92,.05+H*math.sin(a)) for a in np.linspace(.03,PI/2-.002,60)]
@@ -39,5 +39,7 @@ def marble(src,out,shine=1.,px=768,samples=96,H=.56,zoom=1.24,tint=('#f07a1e','#
     s.render.resolution_x=s.render.resolution_y=px;s.view_settings.view_transform='Standard';s.render.filepath=os.path.abspath(out);bpy.ops.render.render(write_still=True)
 if __name__=='__main__':
     C=math.cos;S=math.sin;PI=math.pi;
-    MAGE=('#8f4dff','#2c1866');T={'dodge':('#2f7ff0','#1a2a86'),**{k:MAGE for k in ('firebolt','frostnova','arcstep','stormfall')}};t=next((v for k,v in T.items() if k in sys.argv[1]),('#f07a1e','#5a2a86'))
+    SETS={('#8f4dff','#2c1866'):'firebolt frostnova arcstep stormfall',('#ff6aa6','#4a1030'):'twinstrike venomcloud shadowstep nightfall',('#86c81e','#284a12'):'piercingshot arrowrain quickstep starvolley',
+        ('#0fc79a','#0c4a33'):'briarlash packsignal guardianbond wildheartbloom',('#fff9ea','#2a3a30'):'raiseskeleton bonerush bonearmor armyofthedead',('#2f7ff0','#1a2a86'):'dodge'}
+    T={n:c for c,v in SETS.items() for n in v.split()};t=next((v for k,v in T.items() if k in sys.argv[1]),('#f07a1e','#5a2a86'))
     marble(sys.argv[1],sys.argv[2],float(sys.argv[3]),*([int(sys.argv[4]),int(sys.argv[5])] if len(sys.argv)>5 else [768,96]),tint=t)

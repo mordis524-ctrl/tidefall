@@ -6,7 +6,7 @@ OUT=os.path.dirname(os.path.abspath(__file__))
 def lin(h,a=1):
     h=h.lstrip('#');c=[int(h[i:i+2],16)/255 for i in (0,2,4)]
     return tuple(x/12.92 if x<=.04045 else ((x+.055)/1.055)**2.4 for x in c)+(a,)
-GLOW={'mage':('#f4eaff','#c7a6ff','#8f63ff'),'warrior':('#ffeaa6','#ffae34','#e8541a'),'shared':('#f4fbff','#9ad2ff','#3a78e8')}
+GLOW={'rogue':('#ffe6f0','#ff8fb8','#e04a86'),'ranger':('#f6ffd8','#b8f07a','#6fc23a'),'summoner':('#e2fff2','#7dffbf','#24d07e'),'necromancer':('#efffe0','#9dff9a','#2fbf5a'),'mage':('#f4eaff','#c7a6ff','#8f63ff'),'warrior':('#ffeaa6','#ffae34','#e8541a'),'shared':('#f4fbff','#9ad2ff','#3a78e8')}
 def reset():
     bpy.ops.wm.read_factory_settings(use_empty=True);random.seed(4);np.random.seed(4)
 
