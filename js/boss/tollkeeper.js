@@ -14,6 +14,9 @@ import { TOLL_KIT as K } from '../data/tollkeeper.js';
 import { cue, enter } from './sculptMotion.js';
 import { createStrings, createSwings } from './strings.js';
 import { FAIR } from '../data/bossFair.js';
+import { NEW } from '../data/newLooks.js';
+import { BOSS_MOVES } from '../data/bossMoves.js';
+import { createDance } from './dance.js';   // THE NEW KEEP: moves that make you move (switch `movingBosses`)
 
 const PLAIN = ['melee', 'melee2'];
 export function createTollkeeper(env) {
@@ -24,9 +27,10 @@ export function createTollkeeper(env) {
   let hook = null;   // the chain in the air: { x, z, ang, len, t, col, caught, from }
   const P = () => env.player.position, me = { get x() { return P().x; }, get z() { return P().z; }, get jump() { return !!env.st.jump; } };
   const prey = () => env.prey?.(boss) || me, heroes = () => env.heroes?.() || [me];
-  const dist = (a, b, c, d) => Math.hypot(a - c, b - d), scale = () => boss?.def?.specialScale ?? 1, dmg = v => Math.round(v * scale()), ph = () => (boss ? boss.phase - 1 : 0), r2 = v => Math.round(v * 100) / 100;
+  const dist = (a, b, c, d) => Math.hypot(a - c, b - d), scale = () => (boss?.def?.specialScale ?? 1) * (NEW.movingBosses ? BOSS_MOVES.tollkeeper.hurt : 1), dmg = v => Math.round(v * scale()), ph = () => (boss ? boss.phase - 1 : 0), r2 = v => Math.round(v * 100) / 100;
   const actorOf = e => ({ get position() { return e.g.position; }, get done() { return e.dead; } }), play = (id, x, z, o) => looks.play(id, x, z, o);
   const S = createStrings(K, rand), swings = createSwings(K, { looks, sfx, shake: env.shake, hurt: env.hurt, me: P, jumping: () => !!env.st.jump, canStand: env.canStand });
+  const D = NEW.movingBosses ? createDance({ id: 'tollkeeper', looks, sfx, toast, shake: env.shake, hurt: env.hurt, knock: env.knock, pull: env.pull, me: P, jumping: () => !!env.st.jump }) : null;
   const away = () => far >= K.far.after;
   const high = () => tide.phase === 'high', dry = (x, z) => props.isDry(x, z);
   const hand = new THREE.Vector3(), tip = new THREE.Vector3();
@@ -42,6 +46,7 @@ export function createTollkeeper(env) {
       props.columnsUp();
       if (!tide.phase) props.tide(n >= K.tide.fromPhase ? K.tide.ankle : 0, 1.6);
     },
+    dance(kind, x, z, ang, lvl) { D?.show(boss, kind, x, z, ang, lvl, scale()); skin.flare(.8, 1.1); },
     swing(x, z, ang, windup, side = 1) {
       swings.show(x, z, ang, windup, boss.phase); skin.flare(.35, windup); const s = swings.list.at(-1);
       looks.add(null, Math.max(.01, windup - .09), null, () => { if (swings.list.includes(s)) play(K.melee.sweep, x, z, { facing: ang, level: boss?.phase, overrides: { side } }); });
@@ -83,7 +88,7 @@ export function createTollkeeper(env) {
     },
     clang(x, z) {
       const e = boss, c = props.columns.filter(c => !c.gone).sort((a, b) => dist(a.x, a.z, x, z) - dist(b.x, b.z, x, z))[0]; if (c) props.crumble(c);
-      swings.clear(); drops.length = 0; e.act = null; e.face = null; cue(e, null); sfx('tollBell'); sfx('bellClang'); env.shake(.55); play(K.W.look.ring, e.g.position.x, e.g.position.z, { level: 3 }); skin.ring(K.clang.seconds);
+      swings.clear(); D?.clear(); drops.length = 0; e.act = null; e.face = null; cue(e, null); sfx('tollBell'); sfx('bellClang'); env.shake(.55); play(K.W.look.ring, e.g.position.x, e.g.position.z, { level: 3 }); skin.ring(K.clang.seconds);
       e.stun = Math.max(e.stun, K.clang.seconds); looks.dizzy(K.clang.dizzy, actorOf(e), K.clang.seconds); SHOW.expose(K.clang.seconds); banner('His own bell stuns him!');
     },
     tired() { const e = boss; cue(e, null); e.stun = Math.max(e.stun, K.R.tiredSeconds); SHOW.expose(K.R.tiredSeconds); toast('The bell has rung itself out. Now'); },
@@ -96,7 +101,7 @@ export function createTollkeeper(env) {
 
   function start(e) {
     boss = e; props.build(); e.phase = 1; e.act = null; e.gcd = 1.2; e.rest = 0; e.melee = 0; e.exposed = 0; e.lift = 0; e.face = null; e.exposedMul = K.freeHits.damageTaken; e.warns = true;
-    S.clear(); e.cds = { ...K.firstUse, R: 99 }; pendingR = false; mirrored = false; blow = 0; far = 0; bowed = !env.coin?.(); env.st.slowMul = 1; props.columnsUp(); skin.wound(1); enter(e);
+    S.clear(); D?.reset(); e.cds = { ...K.firstUse, R: 99 }; pendingR = false; mirrored = false; blow = 0; far = 0; bowed = !env.coin?.(); env.st.slowMul = 1; props.columnsUp(); skin.wound(1); enter(e);
   }
 
   // ---------- phases ----------
@@ -114,6 +119,7 @@ export function createTollkeeper(env) {
   const beside = (metres, k) => Math.asin(Math.min(.6, metres / k)) * (rand(0, 1) < .5 ? -1 : 1);
   function begin(kind, again = false) {
     const e = boss, p = prey(), x = e.g.position.x, z = e.g.position.z, lvl = e.phase, cd = s => s * K.cooldownScale[ph()], d = dist(x, z, p.x, p.z) || 1, ang = Math.atan2(p.x - x, p.z - z);
+    if (D?.has(kind)) { e.act = D.begin(e, kind, r2(ang)); share('dance', kind, r2(x), r2(z), r2(ang), lvl); return; }
     if (kind === 'melee') {
       blow = again ? (blow + 1) % 2 : 0; share('cue', PLAIN[blow], again ? K.melee.again : K.melee.windup); const a = swings.aim(e, p, again).map(r2); share('swing', ...a, blow ? -1 : 1);
       e.act = { kind, t: 0, x: a[0], z: a[1], ang: a[2], windup: a[3], end: a[3] + .3 }; e.face = a[2]; e.melee = K.melee.cooldown;
@@ -151,6 +157,7 @@ export function createTollkeeper(env) {
   function clang(c) { share('clang', r2(c.x), r2(c.z)); S.clear(); boss.act = null; boss.face = null; boss.gcd = boss.rest = 0; boss.gcd = K.clang.seconds + K.pause[ph()]; }
 
   function runAct(e, p, dt) {
+    if (e.act.dance) { if (D.run(e, dt, share)) { const m = e.act.m; if (m.open) share('expose', m.open); finish(e, !!m.open); e.gcd = e.rest = m.open || m.after; S.clear(); } return false; }
     const a = e.act; a.t += dt;
     if (a.kind === 'melee' || a.kind === 'melee3' || a.kind === 'Q') {
       if (a.kind === 'melee' && a.t < a.windup) swings.walk(a, p, dt);
@@ -176,6 +183,7 @@ export function createTollkeeper(env) {
   function choose(e, d) {
     const c = e.cds; if (pendingR && !tide.phase) return 'R';
     if (pendingR) return null;
+    if (D && !tide.phase) { const m = D.pick(ph()); if (m) return m; }
     if (c.W <= 0 && !tide.phase) return 'W';
     if (away() && c.Q <= 0 && d < K.far.slamRange) return 'Q';   // from far off the slam comes first: that brings him close
     if (c.E <= 0 && d < K.E.range && d > K.E.minRange) return 'E';
@@ -188,7 +196,7 @@ export function createTollkeeper(env) {
     far = d > K.far.metres ? Math.min(K.far.after + .5, far + dt) : Math.max(0, far - dt * K.far.fade);
     for (const k in e.cds) e.cds[k] -= dt * (away() ? k === 'E' ? K.far.chain : k === 'Q' ? K.far.slam : 1 : 1);
     if (away()) { e.gcd -= dt * (K.far.hurry - 1); e.rest -= dt * (K.far.hurry - 1); }
-    e.gcd -= dt; e.melee = Math.max(0, e.melee - dt); e.exposed = Math.max(0, e.exposed - dt); checkPhase();
+    D?.tick(dt, d); e.gcd -= dt; e.melee = Math.max(0, e.melee - dt); e.exposed = Math.max(0, e.exposed - dt); checkPhase();
     if (e.phase >= 3 && e.cds.R <= 0 && !pendingR && !e.act) pendingR = true;
     if (e.act) return runAct(e, p, dt);
     if (e.stun > 0 || !ai) return false;
@@ -208,7 +216,7 @@ export function createTollkeeper(env) {
     looks.update(dt); skin.update(dt); wounds.update(dt, boss, skin); const pp = P(), st = env.st; props.update(dt, boss ? [boss.g.position, ...heroes()] : heroes());
     if (mirrored && boss) boss.exposed = Math.max(0, boss.exposed - dt);
     if (!boss) return;
-    swings.update(dt, () => dmg(K.melee.damage)); bellHurt = Math.max(0, bellHurt - dt);
+    swings.update(dt, () => dmg(K.melee.damage)); D?.update(dt); bellHurt = Math.max(0, bellHurt - dt);
     for (let i = drops.length - 1; i >= 0; i--) {   // the club comes down on a spot
       const s = drops[i]; if ((s.t -= dt) > 0) continue; drops.splice(i, 1); play(s.land, s.x, s.z, { level: boss.phase, overrides: { radius: s.r } }); if (!s.ring) { const h = K.melee.third.look; play(h.splash, s.x, s.z, { overrides: { radius: 1.55, height: 2.5 } }); play(h.ripple, s.x, s.z, { overrides: { from: .8, radius: 4.2, height: .55, duration: .5 } }); props.ringAt(s.x, s.z); } sfx(s.ring ? 'clubSlam' : 'slam'); env.shake(s.ring ? .8 : .28);
       if (dist(pp.x, pp.z, s.x, s.z) < s.r && !st.jump) { env.hurt(dmg(s.damage)); env.knock(s.x, s.z, 1.6); }
@@ -249,14 +257,14 @@ export function createTollkeeper(env) {
   // the ring of water can come from outside the picture (js/hud/edgeMarks.js)
   const dangers = () => rings.filter(s => !s.hit && s.r > 0 && s.r < dist(P().x, P().z, s.x, s.z)).map(s => { const d = dist(P().x, P().z, s.x, s.z) || 1; return { key: s, x: s.x + (P().x - s.x) / d * s.r, z: s.z + (P().z - s.z) / d * s.r, sign: 'wave' }; });
 
-  function calm() { rings.length = drops.length = bells.length = 0; hook = null; tide.phase = null; swings.clear(); S.clear(); }
+  function calm() { D?.clear(); rings.length = drops.length = bells.length = 0; hook = null; tide.phase = null; swings.clear(); S.clear(); }
   function clear() { const was = boss; calm(); looks.clear(); skin.clear(was?.dying); wounds.clear(); env.st.slowMul = 1; pendingR = false; if (was) { was.act = null; was.face = null; was.lift = 0; } if (!was?.dying) props.clear(); else { props.tide(.0, 2.4); props.stowChain(); } boss = null; }
 
   const test = {
     setPhase(n) { if (!boss) return; const e = boss; e.hp = Math.max(1, Math.round(e.max * (n === 1 ? 1 : K.phases.at[n - 2] - .01))); if (n === 1) { e.phase = 2; share('phase', 1); pendingR = false; } else { if (e.phase >= n) e.phase = n - 1; enterPhase(n); pendingR = false; } },
     fire(kind) {
       if (!boss || boss.dead) return; const e = boss; if (e.act) { hook = null; props.stowChain(); bells.length = 0; e.act = null; e.face = null; }
-      S.clear(); swings.clear(); drops.length = 0; e.stun = 0; e.gcd = 0; e.rest = 0; e.roar = 0;
+      S.clear(); swings.clear(); D?.clear(); drops.length = 0; e.stun = 0; e.gcd = 0; e.rest = 0; e.roar = 0;
       if (kind === 'clang') { const c = props.columns.find(c => !c.gone); if (c) clang(c); return; }
       if (kind === 'tug') { const x = e.g.position.x, z = e.g.position.z, c = props.columns.filter(c => !c.gone).sort((a, b) => dist(a.x, a.z, x, z) - dist(b.x, b.z, x, z))[0]; if (!c) return; const ang = r2(Math.atan2(c.x - x, c.z - z)); share('cue', 'E', K.E.windup); share('aimChain', r2(x), r2(z), ang, K.E.lengthM, e.phase); e.act = { kind: 'E', t: 0, x, z, ang, windup: K.E.windup, stage: 'windup' }; e.face = ang; return; }
       if (kind === 'melee') { S.lead('melee', 0); begin('melee'); if (!ai) queue = ['melee', 'melee3']; return; } if (ai) S.lead(kind, ph()); begin(kind);
@@ -269,5 +277,5 @@ export function createTollkeeper(env) {
   // js/game/warmFight.js: his room is built and drawn once while the loading screen is up
   const warm = () => { const a = props.warm(), b = wounds.warm(); return () => { a(); b(); }; };
   const hazards = () => ({ K, swings, drops, rings, bells, tide, props, hook });
-  return { start, warm, think: thinkAll, mirror, update, constrain, clear, test, props, dangers, hazards, skin, wounds, get boss() { return boss; } };
+  return { start, warm, think: thinkAll, dance: D, mirror, update, constrain, clear, test, props, dangers, hazards, skin, wounds, get boss() { return boss; } };
 }

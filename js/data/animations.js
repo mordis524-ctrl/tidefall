@@ -508,3 +508,10 @@ ANIMATIONS.push(
   captain('crabScorch', 'Caught by the light', 'scorch', { ...crabSand, color: [1.2, .62, .16], edge: [1.4, 1.0, .5], hot: [1.5, .30, .07], duration: .8, radius: 1.7, count: 14, spread: 1.7, lift: 2.2, shardSize: .08 }),
   captain('crabGlint', 'The shell throws the light back', 'glint', { ...crabSand, color: [1.0, .55, .72], edge: [1.3, 1.14, .92], foam: [.50, 1.05, 1.0], duration: .75, radius: 3.4, count: 22, spread: 3.4, lift: 3.2, shardSize: .10 }),
 );
+
+// MOVES THAT MAKE YOU MOVE (switch `movingBosses`): water out of the floor where a shape has hit (js/fx/bossMoveFx.js, js/data/bossMoves.js).
+// run = how much of the time passes until the last jet starts
+ANIMATIONS.push(
+  captain('tideSurf', 'Water shoots out of the yard', 'waterJets', { color: [.06, .74, .72], foam: [.86, 1.1, 1.02], shadow: [.01, .16, .24], duration: .85, height: 2.1, wide: .62, run: .3 }),
+  captain('tollSurf', 'Water shoots out of the Toll House', 'waterJets', { color: [.05, .56, .66], foam: [.92, 1.02, .82], shadow: [.02, .10, .24], duration: .9, height: 2.5, wide: .66, run: .3 })
+);

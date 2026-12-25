@@ -1,3 +1,4 @@
+import { bossMoveFx } from './fx/bossMoveFx.js';
 import { surge, rupture, keepHeroVisible } from './fx/impact.js';   // GRAPHICS
 import { paintFor } from './data/zoneLooks.js';
 import { graphics } from './graphics/preferences.js';   // GRAPHICS
@@ -599,6 +600,7 @@ function bloom(ctx) {
 const drawings = { slash, spin, impact, potion, dodge, warCry, wave, fire, ice, bolt, trail, heal, smoke, volley, wind, pillar, orb, stars, bloom };
 Object.assign(drawings, {surge,rupture}, bossFx, captainFx, tollFx, hushFx, fireFx, auraFx, comboFx, ultimateFx, vesperFx, valeGiantFx);
 Object.assign(drawings, skillFx);   // SKILLS: the effects that match the marble buttons
+Object.assign(drawings, bossMoveFx);   // THE NEW KEEP: moves that make you move
 Object.assign(drawings, unfinFx);   // THE UNFINISHED
 Object.assign(drawings, crabFx);   // the Lighthouse Crab
 const defaults = Object.fromEntries(SLOTS.map(([slot,,id]) => [slot,id]));
