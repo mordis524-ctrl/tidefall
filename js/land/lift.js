@@ -203,20 +203,22 @@ float tfRead(vec2 w,bool under){
   scene.onAfterRender = function (...a) { down(); after.apply(this, a); };
 
   // ---- the mouse: walk along the ray until it goes into the ground ----
-  const at = new THREE.Vector3();
+  const at = new THREE.Vector3(), seenAt = new THREE.Vector3();
   function pickAt(ray, out) {
     const { origin: o, direction: d } = ray, top = 60, B = base ?? 0;
     const over = t => { at.copy(d).multiplyScalar(t).add(o); return at.y + B - H.heightAt(at.x, at.z, hero.under || (hero.bridge && hero.under)); };
     let a = 0, t = 0;
-    if (NEW.smallFixes) { while (t < 60 && over(t) <= 0) t += .35; if (t >= 60) t = 0; a = t; }   // the camera stands inside a hill: first out of it, or every click lands on the camera and he walks into the rock
+    if (NEW.smallFixes || me.outOfHills) { while (t < 60 && over(t) <= 0) t += .35; if (t >= 60) t = 0; a = t; }   // the camera stands inside a hill: first out of it, or every click lands on the camera and he walks into the rock
     for (; t < 220; a = t, t += .35) if (over(t) <= 0) break;
     if (t >= 220) return null;
     if (d.y > 0 && t > top) return null;
+    // VEIL: a hill that is only mist in the picture lets the click through to the ground behind it (js/land/bloom/veil.js)
+    if (me.through && base !== null) for (let k = 0; k < 3; k++) { over(t); if (!me.through(seenAt.copy(at).setY(at.y + B))) break; let u = t; while (u < 220 && over(u) <= 0) u += .35; let e = u; while (e < 220 && over(e) > 0) e += .35; if (e >= 220) break; a = e - .35; t = e; }
     for (let n = 0, b = t; n < 12; n++) { const m = (a + b) / 2; if (over(m) <= 0) t = b = m; else a = m; }
     over(t); return out.set(at.x, 0, at.z);
   }
   const me = {
-    hero, update, pick: pickAt, H, under: false,     // under: true just before moving the hero = he arrives below the bridge there
+    hero, update, pick: pickAt, H, outOfHills: false, through: null, under: false,     // outOfHills, through: how clicks deal with a hill in front of the camera (js/land/bloom/index.js) · under: true just before moving the hero = he arrives below the bridge there
     get base() { return base ?? 0; }, get heroY() { return heroY; },
     raise: (x, z) => H.heightAt(x, z, hero.under) - (base ?? 0),
     addLand(g) { g.userData.tfLand = true; lands.add(g); g.position.y = -(base ?? 0); scene.add(g); },

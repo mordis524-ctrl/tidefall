@@ -16,7 +16,7 @@ export function createArrival({ land, env, views, params, ahead }) {
   function end() { if (t < 0) return; t = -1; views.drive(null); for (const e of ['keydown', 'pointerdown']) removeEventListener(e, skip, true); document.documentElement.classList.remove('landFilmOn'); const a = ui, b = css; a.classList.add('shut'); a.style.pointerEvents = 'none'; a.lastChild.style.opacity = 0; setTimeout(() => { a.remove(); b.remove(); }, 1200); ui = css = null; const h = env.hero(); if (h) { (h.bloom ??= {}).seen = 1; env.save?.(); } }
   let wide = 0; const LOOK = land.overlooks[0].at;          // on the balcony the game's camera steps back and looks further ahead, so the land below is in the picture
   return {
-    frameScale: () => 1 + .30 * wide, lookout: () => (ahead || 6.5) * wide,
+    frameScale: () => 1 + .30 * wide, lookout: () => (ahead || 3.5) * wide,
     get playing() { return t >= 0; }, start,
     update(dt, clock, p) {
       wide += (Math.max(0, Math.min(1, (11 - Math.hypot(p.x - LOOK[0], p.z - LOOK[1] - 1)) / 5)) - wide) * Math.min(1, dt * 1.6);

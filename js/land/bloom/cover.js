@@ -45,12 +45,13 @@ function plant(cards, heads) {
   for (let h = 0; h < heads; h++) { const q = h * 2.39996, r = .54 * Math.sqrt((h + .4) / heads), y = .62 + .34 * roll(h, 5, 91) - .22 * r, k = P.length / 3; for (const [x, z] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { P.push(x, z, 0); U.push(x * .5 + .5, z * .5 + .5); M.push(Math.cos(q) * r, y, Math.sin(q) * r * .92, 1 + roll(h, 7, 92)); N.push(0, 1, 0); } I.push(k, k + 1, k + 2, k, k + 2, k + 3); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('mid', new THREE.Float32BufferAttribute(M, 4)); g.setIndex(I); return g;
 }
-export function createCover({ land, H, root, wide }) {
+import { VEIL_GLSL } from './veil.js';
+export function createCover({ land, H, root, wide, veil }) {
   const here = new THREE.Vector3(), map = art(), [x0, z0, x1, z1] = land.bounds;
   // what: x = greenery (cell), y = light, z = flower (cell) or -1, w = size of its heads
-  const paint = (far = false) => { const m = leafEdge(new THREE.MeshLambertMaterial({ map, side: THREE.DoubleSide, alphaTest: .4 })); m.customProgramCacheKey = () => 'tf-bloom-cover2' + far; m.onBeforeCompile = sh => {
-    Object.assign(sh.uniforms, { ...shadeUniforms, nTime: breeze, nHero: { value: here }, soil: { value: wide }, field: { value: new THREE.Vector4(x0, z0, x1 - x0, z1 - z0) } });
-    sh.vertexShader = `${shadeFor(land)} attribute vec4 mid,what; uniform float nTime; uniform vec3 nHero; uniform sampler2D soil; uniform vec4 field; varying vec4 vTint; varying float vUp,vBelow;\n` + sh.vertexShader
+  const paint = (far = false) => { const m = leafEdge(new THREE.MeshLambertMaterial({ map, side: THREE.DoubleSide, alphaTest: .4 })); const veiled = veil && !far; m.customProgramCacheKey = () => 'tf-bloom-cover2' + far + (veiled ? '-veil' : ''); m.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, veiled ? veil.uniforms : {}, { ...shadeUniforms, nTime: breeze, nHero: { value: here }, soil: { value: wide }, field: { value: new THREE.Vector4(x0, z0, x1 - x0, z1 - z0) } });
+    sh.vertexShader = `${veiled ? VEIL_GLSL : ''}${shadeFor(land)} attribute vec4 mid,what; uniform float nTime; uniform vec3 nHero; uniform sampler2D soil; uniform vec4 field; varying vec4 vTint; varying float vUp,vBelow;\n` + sh.vertexShader
       .replace('#include <uv_vertex>', `#include <uv_vertex>
         float cell=mid.w>.5?what.z:what.x; vMapUv=(vec2(mod(cell,4.),3.-floor(cell/4.))+uv)*.25;
         { vec3 at=instanceMatrix[3].xyz; vec2 q=(at.xz-field.xy)/field.zw; vec3 g=textureLod(soil,vec2(q.x,1.-q.y),1.).rgb; vUp=uv.y; vTint=mid.w>.5?vec4(vec3(what.y*(.66+.44*(mid.w-1.)+.10*mid.y)),0.):vec4(g*what.y,1.); vTint.rgb*=tfShade(at); vBelow=tfDeep(at.y); }`)
@@ -62,6 +63,7 @@ export function createCover({ land, H, root, wide }) {
         float gust=smoothstep(.2,1.,sin(at.x*.09-nTime*1.1+sin(at.z*.07)*2.)*.5+.5),w=sin(nTime*1.9+at.x*.5+at.z*.35)*.5+.5*sin(nTime*4.1+at.x*2.); transformed.x+=tall*(.06*w+.30*gust); transformed.y*=1.-.10*gust;
         vec2 off=at.xz-nHero.xz; float near=smoothstep(1.15,.3,length(off)); transformed.xz+=normalize(off+vec2(.01))*near*.6*tall; transformed.y*=1.-.5*near;
         transformed*=smoothstep(1.6,4.2,distance(cameraPosition,at));                                 // nothing right in front of the lens
+        ${veiled ? 'transformed*=1.-smoothstep(.05,.6,tfVeil(at));' : ''}          // what grows on a hill of mist draws in its head
         ${far ? 'transformed*=smoothstep(18.,25.,length(off-vec2(0.,-4.)));' : 'transformed*=1.-smoothstep(22.,27.,length((off-vec2(0.,-4.))*vec2(1.,1.12)));'} }`);
     sh.fragmentShader = 'varying vec4 vTint; varying float vUp,vBelow;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
         if(vTint.a>.5){ float k=diffuseColor.r; diffuseColor.rgb=vTint.rgb*mix(1.0,1.27,k*smoothstep(.0,.9,vUp))*mix(vec3(.96,1.,.98),vec3(1.10,1.05,.86),smoothstep(.45,1.,vUp)); } else diffuseColor.rgb*=vTint.rgb*1.06; ${far ? 'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.50,.66,.62),.26*smoothstep(35.,130.,length(vViewPosition)));' : ''}`)
