@@ -1,5 +1,11 @@
 # Handoff
 
+## 2026-12-25 (afternoon) - Claude (Opus 5.6): a camera behind the hero, 3-hit attacks and a jump, off (`openCamera`)
+- **New:** the test the owner asked for, only in the Dandledown, only the Warrior, only alone. What is in, how it hangs together, what it costs and what is next: docs/OPEN_CAMERA.md.
+- **Checked:** real key presses, mouse and a pretend controller (running, menus, edges, 300 jumps, dying, a camp of five, pressing, holding and switching), nothing missing behind hills in 60 views, six pages with the switch off.
+- **Not checked:** real FPS (no graphics card here), sounds by ear, a real controller, a person playing.
+- **Next:** docs/OPEN_CAMERA.md, "Next".
+
 ## 2026-12-25 (afternoon) - Claude (Opus 5.6): looking out over the Dandledown, on main, off (`softHills`, `butterflyView`)
 - **New:** hills between the camera and the hero turn to mist and let clicks through, B carries the camera up with the blue butterfly, a title card, `&tilt` for a slightly lower camera. **Fixed without a switch (the land itself is off):** the seed at the entrance only takes him along after a click, clicks no longer land on the camera when it stands inside a hill, the blinking dandelions, the hero behind the ability bar on the balcony.
 - **Checked:** 80 hidden spots in the game (in sight on all, 1,358 of 1,364 clicks right), the ride, the view up, around and down, coming down when hit, `check.mjs bloomland`.
