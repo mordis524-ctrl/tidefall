@@ -30,7 +30,7 @@ export function createScreen() {
     say(who, text, voice, low = false) { say.classList.toggle('low', low); say.replaceChildren(el('b', '', who), el('span', '', text)); say.classList.add('on'); left = 2 + text.length * .055; speak(text, voice, {}); },
     foe(k) { foe.classList.toggle('on', k != null); if (k != null) life.style.transform = `scaleX(${Math.max(0, k).toFixed(3)})`; },   // the crab's health
     quiet() { left = 0; say.classList.remove('on'); },
-    hint(text) { hint.textContent = text || hint.textContent; hint.classList.toggle('on', !!text); },
+    hint(text) { if (text) hint.replaceChildren(...text.split(/\[(.+?)\]/).map((t, i) => i % 2 ? el('kbd', '', t) : t));/* [Space] = a drawn key */ hint.classList.toggle('on', !!text); },
     tag(text, at) { tag.hidden = !text; if (text) { tag.textContent = text; tag.style.transform = `translate(${at[0].toFixed(1)}px,${at[1].toFixed(1)}px) translate(-50%,-50%)`; } },
     // what stands above it is a Warrior's, a Rogue's ...: always there while he picks
     names(list) { while (labels.length < list.length) { const b = el('div', 'opKind'); labels.push(b); root.append(b); } labels.forEach((b, i) => { const n = list[i]; b.hidden = !n?.at; if (!n?.at) return; if (b.textContent !== n.text) b.textContent = n.text; b.classList.toggle('on', n.on); b.style.transform = `translate(${n.at[0].toFixed(1)}px,${n.at[1].toFixed(1)}px) translate(-50%,0)`; }); },

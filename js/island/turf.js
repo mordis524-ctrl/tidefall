@@ -41,8 +41,8 @@ export function makeTurf(ctx, { free, seed = 5 }) {
   // Flowers grow in families: long drifts of one kind with a second one mixed in, thick in the middle, a few runaways at the edge, and open
   // lawn between them. Where they are: seeded, so the island looks the same every time.
   const own2 = mulberry32(91), beds = [], KIND = [[4, 11], [5, 6], [6, 11], [7, 9], [8, 5], [9, 7], [10, 4], [11, 9]];
-  for (let i = 0; i < 900 && beds.length < 26; i++) { const x = -25 + own2() * 50, z = -24 + own2() * 35, l = look('lawn', x, z), k = look('knoll', x, z); if (l < .5 || Math.abs(k + .4) < 1 || look('path', x, z) < .25 || free(x, z, 0) < .35 || beds.some(b => Math.hypot(b.x - x, b.z - z) < 4.3)) continue;
-    const a = own2() * 3.14, q = KIND[(beds.length * 3 + (own2() * 2 | 0)) % 8]; beds.push({ x, z, c: Math.cos(a), s: Math.sin(a), long: 1.7 + 1.7 * own2(), wide: .75 + .75 * own2(), main: q[0], with: q[1] }); }
+  for (let i = 0; i < 900 && beds.length < 17; i++) { const x = -25 + own2() * 50, z = -24 + own2() * 35, l = look('lawn', x, z), k = look('knoll', x, z); if (l < .5 || Math.abs(k + .4) < 1 || look('path', x, z) < .25 || free(x, z, 0) < .35 || beds.some(b => Math.hypot(b.x - x, b.z - z) < 5.6)) continue;
+    const a = own2() * 3.14, q = KIND[(beds.length * 3 + (own2() * 2 | 0)) % 8]; beds.push({ x, z, c: Math.cos(a), s: Math.sin(a), long: 1.9 + 1.9 * own2(), wide: .75 + .6 * own2(), main: q[0], with: q[1] }); }
   const inBed = (x, z) => { let best = 0, at = null; for (const b of beds) { const dx = x - b.x, dz = z - b.z, u = (dx * b.c + dz * b.s) / b.long, v = (-dx * b.s + dz * b.c + .35 * Math.sin(u * 2.4 + b.x)) / b.wide, d = Math.hypot(u, v) + .22 * Math.sin(x * 2.3 + z * 1.1) * Math.sin(z * 2.7 - x * .8), k = Math.max(0, Math.min(1, (1.12 - d) / .62)); if (k > best) { best = k; at = b; } } return [best, at]; };
   for (let i = 0; i < 34000; i++) {
     const x = -26 + rnd() * 52, z = -26 + rnd() * 38.5, l = look('lawn', x, z), k = look('knoll', x, z), p = look('path', x, z), [t, side] = onSteps(x, z);
@@ -51,8 +51,8 @@ export function makeTurf(ctx, { free, seed = 5 }) {
     const rim = Math.exp(-Math.pow((Math.min(l, room * 1.4) - .35) / .4, 2)), v = drift(x, z);
     // three moods: open lawn (nearly bare), longer grass, and the drifts
     const [bed, family] = inBed(x, z), calm = Math.max(0, Math.min(1, (.10 - v) / .35));
-    if (rnd() > (.10 + .46 * wave(x, z)) * (1 - .86 * calm) * (1 - .5 * bed) + .62 * bed + .40 * rim) continue;
-    const fl = rnd() < .80 * bed ** .8 + .004, kind = fl ? family && bed > 0 ? rnd() < .26 ? family.with : family.main : 11 : Math.floor(rnd() * 4);
+    if (rnd() > (.10 + .46 * wave(x, z)) * (1 - .86 * calm) * (1 - .8 * bed) + .92 * bed + .40 * rim) continue;
+    const fl = rnd() < .90 * bed ** .7 + .0015, kind = fl ? family && bed > 0 ? rnd() < .15 ? family.with : family.main : 11 : Math.floor(rnd() * 4);
     let s = fl ? .42 + rnd() * .22 + .26 * bed : .34 + rnd() * .30 + .20 * wave(x, z); s = Math.min(s, .30 + room * .9);
     spots.push([x, z, kind, s, rnd()]);
   }

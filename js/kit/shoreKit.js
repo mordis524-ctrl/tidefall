@@ -18,7 +18,6 @@ import { makeFlames, heroRing } from '../island/fire.js';
 import { makeBoat, makeSwimmers } from '../island/life.js';
 import { hero, time, own, seeThrough, painted, shown, toLinear, tickFaders } from '../island/paint.js';
 import { glowTex, mulberry32 } from '../core.js';
-import { NEW } from '../data/newLooks.js';
 import { closeFire } from '../opening/flame.js';   // OPENING
 
 const PLOTS = ['forge', 'stonecutter', 'pavilion'];
@@ -42,7 +41,7 @@ export const SHORE_KIT = {
     glow(ctx, PLACES.lamp, 5.5, '#ffcf7a', .45);
     glow(ctx, PLACES.shiplamp, 2.6, '#ffb45e', .55);
   },
-  shoreModel(ctx, { model: id, x, z, yaw = 0, size = 1, y }) { ctx.flames = flames; model(ctx, { model: id, x, y: y ?? floorAt(x, z), z, yaw, size }); },
+  shoreModel(ctx, { model: id, x, z, yaw = 0, size = 1, y }) { ctx.flames = flames; const it = model(ctx, { model: id, x, y: y ?? floorAt(x, z), z, yaw, size }); if (id === 'beachFire') { it.visible = false; const pit = baked(ctx, 'firepit'); pit.position.set(x, floorAt(x, z), z); pit.rotation.y = yaw; } },   // the fire is looked at from close by: a pit of its own (tools/atelier/isle/firepit.py), the model only says what is solid
   shoreDock(ctx) {
     const { x, z0, z1 } = PLAN.dock, W = PLAN.water;
     ['dockStraight', 'dockStraight', 'dockBoard', 'dockEnd'].forEach((m, i) => model(ctx, { model: m, x, y: W, z: z0 + 2.05 + i * 3 }));
@@ -66,7 +65,7 @@ export const SHORE_KIT = {
         float a=t*2.+seed.y*20.,q=t*1.4+seed.x*9.;vec3 p=vec3(position.x*cos(a)-position.y*sin(a)*cos(q),position.y*sin(q)+position.x*.3,position.x*sin(a)+position.y*cos(a)*cos(q));s=seed.x;gl_Position=projectionMatrix*viewMatrix*vec4(b+p,1.);}`,
       fragmentShader: `varying float s;${toLinear}void main(){gl_FragColor=vec4(toLinear(mix(vec3(1.,.55,.76),vec3(1.,.82,.90),fract(s*7.))),1.);\n#include <colorspace_fragment>\n}` });
     own(o, { receive: false }); o.frustumCulled = false; ctx.scene.add(o);
-    const near = NEW.opening && flames.length ? closeFire(ctx.scene, flames.shift(), 1.9) : null;   // OPENING: the beach fire, first in the list, seen from close by
+    const near = flames.length ? closeFire(ctx.scene, flames.shift(), 1.9) : null;   // the beach fire, first in the list, seen from close by
     makeFlames(ctx, flames); for (const [x, y, z, h] of flames) glow(ctx, [x, y + h * .35, z], h * 2.3, '#ff8a34', .34);
     let first = true;
     ctx.handles.islandLife = t => {

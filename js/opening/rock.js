@@ -9,11 +9,12 @@ import { mold } from '../demo/finds/tools.js';
 
 export const ROCK = { deep: '#2f2759', low: '#4f4688', mid: '#8176aa', light: '#b3a2c2', sun: '#f3dccb', mossLow: '#1f7566', moss: '#8fcb62', barnacle: ['#a88fae', '#fff0dc'], hole: '#3a2550', star: ['#d8452e', '#ffa94f'], weed: ['#0f5a55', '#46b06a'], stem: ['#1f8a62', '#8fd45c'], petal: ['#ff7fb0', '#ffd6e6'], eye: '#ffd24a', crack: '#ffc45a' };
 const chipsTex = picture('rock.webp');
+const CALM = { mossLow: '#2a7a6a', moss: '#78b566' };   // the boulders of the pool: quieter, the face in the water comes first
 const lin = c => new T.Vector3(...new T.Color(c).convertLinearToSRGB().toArray());
 
 function paintOf(chipsPicture, wet, crack, fine = 1) {
   const m = new T.MeshBasicMaterial({ color: '#fff' }), sun = new T.Vector3(...ZONE_LOOKS.startIsland.sun.dir).normalize(); m.toneMapped = false;
-  m.onBeforeCompile = sh => { Object.assign(sh.uniforms, pictures(), { chips: { value: chipsPicture }, wet, crack, fine: { value: fine * 1.25 }, sun: { value: sun } }); for (const k of ['deep', 'low', 'mid', 'light', 'sun', 'mossLow', 'moss', 'crack']) sh.uniforms['c_' + k] = { value: lin(ROCK[k]) };
+  m.onBeforeCompile = sh => { Object.assign(sh.uniforms, pictures(), { chips: { value: chipsPicture }, wet, crack, fine: { value: fine * 1.25 }, sun: { value: sun } }); for (const k of ['deep', 'low', 'mid', 'light', 'sun', 'mossLow', 'moss', 'crack']) sh.uniforms['c_' + k] = { value: lin(fine > 1 && CALM[k] || ROCK[k]) };
     sh.vertexShader = 'attribute float shade;varying vec3 vAt,vN,vL;varying float vShade;\n' + sh.vertexShader.replace('#include <project_vertex>', 'vAt=position;vL=normal;vShade=shade;vN=normalize(mat3(modelMatrix)*normal);\n#include <project_vertex>');
     sh.fragmentShader = 'varying vec3 vAt,vN,vL;varying float vShade;uniform sampler2D ground,chips;uniform vec3 sun,c_deep,c_low,c_mid,c_light,c_sun,c_mossLow,c_moss,c_crack;uniform float wet,crack,fine;\n' + toLinear + sh.fragmentShader.replace('#include <color_fragment>', `vec3 fn=normalize(cross(dFdx(vAt),dFdy(vAt))+vec3(1e-7));vec3 N=normalize(vN);if(dot(fn,vL)<0.)fn=-fn;vec3 bw=pow(abs(fn),vec3(5.));bw/=bw.x+bw.y+bw.z;vec3 P=vAt*fine;
       vec3 k=texture2D(chips,P.zy*.34).rgb*bw.x+texture2D(chips,P.xz*.34+.37).rgb*bw.y+texture2D(chips,P.xy*.34+.61).rgb*bw.z;vec3 g=texture2D(ground,P.xz*.36).rgb;

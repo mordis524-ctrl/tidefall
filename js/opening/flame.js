@@ -28,9 +28,9 @@ export function closeFire(scene, [x, y, z], h = 1.9) {
       void main(){float t=now+l.y*3.7,Y=u.y*1.12-.03,b=l.x;vec2 q=vec2(u.x-.5,Y);q.x+=(fb(vec2(q.x*2.3+l.y,Y*1.8-t*1.25))-.5)*(.05+.34*Y);
         float base=.22*(1.-smoothstep(.0,.34,Y))+.01,sum=exp(36.*((base-abs(q.x))*.9-.02));
         for(int i=0;i<15;i++){float f=float(i),r1=h1(vec2(f,l.y)),r2=h1(vec2(l.y+3.,f)),sp=.62+.55*r2,c=t*sp+r1*7.,k=fract(c),n=floor(c);r1=h1(vec2(f+n*.37,l.y+n));
-          float side=(r1-.5)*2.,foot=side*.30*(1.-.18*k),y0=k*k*.62-.04,len=(.30+.34*(1.-abs(side))*(.6+.8*r2))*(.55+.75*k),v=(Y-y0)/len;if(v<-.25||v>1.05)continue;
+          float side=(r1-.5)*2.,foot=side*.30*(1.-.18*k),y0=k*k*.62-.04,len=(.30+.34*(1.-abs(side))*(.6+.8*r2))*(.55+.75*k),v=(Y-y0)/len;
           float bend=(sin(t*3.1+f*2.+v*2.2)*.055+(r2-.5)*.10)*v*v+foot*-.42*v*.6,w=(.026+.054*(1.-abs(side)*.55))*(1.-k*k*.75)*smoothstep(0.,.14,k);
-          float prof=v<.22?sqrt(max(0.,1.-pow((.22-v)/.47,2.))):pow(max(0.,1.-(v-.22)/.80),.86);sum+=exp(36.*(w*prof-abs(q.x-foot-bend)-max(0.,v-1.)*.4));}
+          float prof=v<.22?sqrt(max(0.,1.-pow(min(1.,(.22-v)/.47),2.))):pow(max(0.,1.-(v-.22)/.80),.86);sum+=exp(36.*(w*prof-abs(q.x-foot-bend)-max(0.,v-.92)*1.6-max(0.,-.12-v)*1.6));}
         float d=log(sum)/36.;d-=.05*smoothstep(.75,1.05,Y);float px=fwidth(d)+.0015,a=smoothstep(0.,px*1.3,d);if(a<.004)discard;
         float heat=d*9.5+(1.-Y)*.34-.22+b*.26+(ns(vec2(q.x*9.+l.y,Y*4.-t*2.6))-.5)*.22;
         vec3 c=mix(edge,low,smoothstep(.02,.14,heat));c=mix(c,mid,smoothstep(.24,.36,heat));c=mix(c,high,smoothstep(.48,.62,heat));c=mix(c,core,smoothstep(.80,1.02,heat));
@@ -59,11 +59,5 @@ export function closeFire(scene, [x, y, z], h = 1.9) {
   const pool = new T.Mesh(new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: { now, tint: col('pool') }, vertexShader: 'varying vec2 u;void main(){u=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `uniform float now;uniform vec3 tint;varying vec2 u;void main(){float d=length(u),f=.88+.07*sin(now*9.1)+.05*sin(now*14.7+1.);float a=smoothstep(1.,.0,d);gl_FragColor=vec4(tint*a*a*.42*f,1.);}` }));
   pool.scale.set(h * 3.5, 1, h * 3.3); pool.position.y = -.12; own(pool, 1);
   const light = new T.PointLight(FIRE.light, 20, h * 3.2, 1.5); light.position.set(-.35, h * .42, .75); root.add(light);
-  // the model under it: its glowing dome goes, and the inner logs are black where the fire has them
-  let pit = null; function charred() { const m = scene.getObjectByName('shore:beachFire'); let hit = false; m?.traverse(o => { if (!o.isMesh) return; hit = true; if (/coal/i.test(o.material.name) || o.material.emissiveIntensity > 1.1 && o.material.emissive.r > .9) { o.visible = false; return; }
-      const k = o.material = o.material.clone(), was = k.onBeforeCompile; k.onBeforeCompile = (sh, r) => { was?.call(k, sh, r); sh.uniforms.pit = { value: root.position }; sh.uniforms.now = now; sh.vertexShader = 'varying vec3 vPit;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvPit=(modelMatrix*vec4(transformed,1.)).xyz;');
-        sh.fragmentShader = `varying vec3 vPit;uniform vec3 pit;uniform float now;${NOISE}\n` + sh.fragmentShader.replace('#include <opaque_fragment>', `{vec3 q=vPit-pit;float r=length(q.xz),v=ns(vPit.xz*6.+vPit.y*5.)*.6+ns(vPit.xy*17.)*.4;float black=smoothstep(.66,.30,r+(v-.5)*.34)*step(r,1.05);float near=smoothstep(1.35,.45,r)*(.8+.2*sin(now*9.1));
-          outgoingLight*=mix(vec3(1.),vec3(.88,.70,.58),smoothstep(.95,.6,r));outgoingLight=mix(outgoingLight,vec3(.045,.014,.030)+vec3(.10,.03,.03)*v,black);outgoingLight+=black*vec3(1.35,.26,.03)*smoothstep(.60,.70,v+.10*sin(now*1.9+vPit.y*9.))*.9;outgoingLight+=(1.-black)*near*vec3(.34,.12,.02);}
-          #include <opaque_fragment>`); }; k.customProgramCacheKey = () => 'openingPit'; }); return hit; }
-  return { root, light, update(t) { if (!pit) pit = charred(); now.value = t; light.intensity = 20 * (.86 + .09 * Math.sin(t * 9.1) + .07 * Math.sin(t * 14.7 + 1)); light.position.x = -.35 + .08 * Math.sin(t * 5.3); } };
+  return { root, light, update(t) { now.value = t; light.intensity = 20 * (.86 + .09 * Math.sin(t * 9.1) + .07 * Math.sin(t * 14.7 + 1)); light.position.x = -.35 + .08 * Math.sin(t * 5.3); } };
 }

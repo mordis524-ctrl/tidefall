@@ -8,9 +8,9 @@ import { person } from '../favors/people.js';
 import { glowTex } from '../core.js';
 
 // x = her left, y = up, z = forward
-const SIT = { spine: [.16, 0, 0], RL: [-.16, -.10, 1], RK: [-.02, -1, .10], LL: [.13, -.06, 1], LK: [-.05, -1, -.26], RA: [-.20, -1, .22], RF: [.16, -.30, 1], LA: [.20, -1, .18], LF: [-.12, -.34, 1] };
+const SIT = { spine: [.16, 0, 0], RL: [-.16, -.10, 1], RK: [-.02, -1, .10], LL: [.13, -.06, 1], LK: [-.05, -1, -.26], RA: [-.20, -1, .22], RF: [.17, -.52, .86], LA: [.20, -1, .18], LF: [-.13, -.56, .84] };
 const STAND = { RA: [-.21, -1, .02], RF: [-.02, -1, .20], LA: [.24, -1, -.02], LF: [.02, -1, .18] };
-const WARM = '#ffe6cf';
+const WARM = '#fff0e0', fireAt = { value: new T.Vector3() }, t_ = { value: 0 };
 
 export function createMinnow({ group, G, groundY }) {
   needModel('minnow'); needModel('heroRogue');
@@ -26,10 +26,14 @@ export function createMinnow({ group, G, groundY }) {
     M.clips.calm = c; return true;
   }
   const play = (name, speed = 1) => her.play(name === 'idle' ? 'calm' : name, name === 'idle' ? .7 : speed);
-  function dress() { if (dressed || !her.body) return; dressed = true; her.body.traverse(o => { if (!o.isMesh || o.userData.ol) return; o.castShadow = true; o.material = o.material.clone(); o.material.color.set(WARM); }); }
+  function dress() { if (dressed || !her.body) return; dressed = true; her.body.traverse(o => { if (!o.isMesh || o.userData.ol) return; o.castShadow = true; o.material = o.material.clone(); o.material.color.set(WARM); const was = o.material.onBeforeCompile;
+      // her colors are as rich as the island's, and the fire lights the side it can see
+      o.material.onBeforeCompile = function (sh, r) { was?.call(this, sh, r); Object.assign(sh.uniforms, { fireAt, beat: t_ }); sh.fragmentShader = 'uniform vec3 fireAt;uniform float beat;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', `{float l=dot(outgoingLight,vec3(.3,.55,.15));outgoingLight=max(vec3(0.),mix(vec3(l),outgoingLight,1.22));outgoingLight*=mix(.90,1.10,smoothstep(.05,.7,l));
+        vec3 P=-vViewPosition,F=(viewMatrix*vec4(fireAt,1.)).xyz-P;float d=length(F);F/=d;vec3 N=normalize(normal),E=normalize(vViewPosition);float side=smoothstep(-.15,.75,dot(N,F)),rim=pow(1.-max(0.,dot(N,E)),2.2);float k=(side*.13+rim*smoothstep(-.2,.6,dot(N,F))*1.0)*smoothstep(4.6,1.0,d)*(.88+.12*sin(beat*9.1)+.06*sin(beat*14.7));outgoingLight+=vec3(1.,.44,.10)*k*(.45+l);}
+        #include <opaque_fragment>`); }; const key = o.material.customProgramCacheKey?.() || ''; o.material.customProgramCacheKey = () => key + 'minnow'; }); }
 
   function update(dt) {
-    if (!borrow()) return; t += dt; if (!her.ready) play('idle');
+    if (!borrow()) return; t += dt; t_.value = t; fireAt.value.set(PLACES.fire[0], groundY(...PLACES.fire) + .9, PLACES.fire[1]); if (!her.ready) play('idle');
     if (me.watch && !me.to) me.face = Math.atan2(me.watch.position.x - me.x, me.watch.position.z - me.z);
     if (me.to) { const dx = me.to[0] - me.x, dz = me.to[1] - me.z, d = Math.hypot(dx, dz), s = me.run * dt; me.face = Math.atan2(dx, dz); if (d <= s) { me.to = null; play('idle'); } else { me.x += dx / d * s; me.z += dz / d * s; } }
     sit += ((me.mode === 'sit' ? 1 : 0) - sit) * (1 - Math.exp(-dt * 5)); let d = me.face - her.g.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); her.g.rotation.y += d * (1 - Math.exp(-dt * 7));

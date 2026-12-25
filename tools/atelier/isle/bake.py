@@ -8,8 +8,8 @@ import bpy, kit
 from math import *
 SUN=(-.56,.62,.46)
 SAMPLES=int(sys.argv[2]) if len(sys.argv)>2 else 48; only=sys.argv[3].split(',') if len(sys.argv)>3 else None
-import rocks,light,ship,plots,isles,wendell
-MAKE={'rocks':rocks.build,'light':light.build,'porch':light.porch,'ship':ship.build,'plots':plots.build,'pegs':plots.pegs,'garden':plots.garden,'isles':isles.build,'wendell':wendell.build}
+import rocks,light,ship,plots,isles,wendell,firepit
+MAKE={'rocks':rocks.build,'light':light.build,'porch':light.porch,'ship':ship.build,'plots':plots.build,'pegs':plots.pegs,'garden':plots.garden,'isles':isles.build,'wendell':wendell.build,'firepit':firepit.whole}
 bpy.ops.wm.read_factory_settings(use_empty=True)
 S=bpy.context.scene; S.render.engine='CYCLES'; S.cycles.device='CPU'; S.cycles.samples=SAMPLES; S.cycles.max_bounces=3; S.cycles.diffuse_bounces=2; S.cycles.sample_clamp_indirect=4
 S.render.bake.margin=0; S.render.bake.target='VERTEX_COLORS'; S.render.bake.use_clear=True; S.render.threads_mode='FIXED'; S.render.threads=2
@@ -28,6 +28,7 @@ P={}; SM={}
 for n,f in MAKE.items():
     if only and n not in only: continue
     p=f(); V,Fc,val,pal,glow,sm=kit.collect(p); v=val+.15*(kit.fbm(V*np.array([1.3,2.2,1.3])+5,3)-.5)*(glow<.5); base=kit.ramp(pal,v); SM[n]=sm; o=mesh(n,V,Fc,base,sm,M); P[n]=(p,o,V,Fc,base,glow,pal,v); print(n,len(V),len(Fc),flush=True)
+    if n=='firepit': o.location=(-3.4,-14.6,-.55)   # on the beach, where it stands
     if n=='wendell': o.location=(PLAN['dock']['x']+3,-60,0)   # painted out in the open light, away from everything
 # the ground itself throws and catches light, but is not baked
 st=2; xs=BOX['x0']+np.arange(0,NX,st)*BOX['step']; zs=BOX['z0']+np.arange(0,NZ,st)*BOX['step']; X,Z=np.meshgrid(xs,zs); H=F['h'][::st,::st]; V=np.stack([X,np.maximum(H,PLAN['water'])-.02,Z],-1).reshape(-1,3); n=len(xs); I=np.arange(len(V)).reshape(len(zs),n); Fg=np.r_[np.c_[I[:-1,:-1].ravel(),I[1:,:-1].ravel(),I[1:,1:].ravel()],np.c_[I[:-1,:-1].ravel(),I[1:,1:].ravel(),I[:-1,1:].ravel()]]

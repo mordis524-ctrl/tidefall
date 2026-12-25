@@ -19,7 +19,8 @@ function withoutLid(m) {
   for (let i = 0; i < I.count; i += 3) { const a = find(of[I.getX(i)]); up[find(of[I.getX(i + 1)])] = a; up[find(of[I.getX(i + 2)])] = a; }
   const part = new Map(); for (let i = 0; i < P.count; i++) { let w = 0, b = -1; for (let k = 0; k < 4; k++) if (W.getComponent(i, k) > w) { w = W.getComponent(i, k); b = S.getComponent(i, k); } const r = find(of[i]), c = part.get(r) || { lid: true, z: 9 }; c.lid &&= b === hand; c.z = Math.min(c.z, P.getZ(i)); part.set(r, c); }
   const keep = []; for (let i = 0; i < I.count; i += 3) { const c = part.get(find(of[I.getX(i)])); if (!(c.lid && c.z > .7)) keep.push(I.getX(i), I.getX(i + 1), I.getX(i + 2)); }
-  const o = new T.BufferGeometry(); for (const k in g.attributes) o.setAttribute(k, g.attributes[k]); o.setIndex(keep); o.boundingBox = g.boundingBox; o.boundingSphere = g.boundingSphere; bare.set(g, o); return o;
+  const o = new T.BufferGeometry(); for (const k in g.attributes) o.setAttribute(k, g.attributes[k]); o.setIndex(keep); if (g.attributes.color) { const c = g.attributes.color.clone(), eyes = m.skeleton.bones.map((b, i) => /^eye/.test(b.name) ? i : -1); for (let i = 0; i < c.count; i++) { if (eyes.includes(S.getX(i))) continue; const r = c.getX(i), l = r * .5 + c.getY(i) * .4 + c.getZ(i) * .1, k = Math.max(0, 1 - l * 4.2); if (k > 0) c.setXYZ(i, Math.min(1, r + .20 * k), c.getY(i) + .022 * k, c.getZ(i) + .020 * k); } o.setAttribute('color', c); }   // the darkest paint on him turns deep red
+   o.boundingBox = g.boundingBox; o.boundingSphere = g.boundingSphere; bare.set(g, o); return o;
 }
 
 export function createCrab(g) {
