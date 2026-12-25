@@ -55,8 +55,8 @@ export function createCover({ land, H, root, wide }) {
       .replace('#include <beginnormal_vertex>', 'vec3 objectNormal=vec3(0.,1.,0.);')
       .replace('#include <defaultnormal_vertex>', 'vec3 transformedNormal=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz);')
       .replace('#include <begin_vertex>', `vec3 transformed=position; { vec3 at=(modelMatrix*vec4(instanceMatrix[3].xyz,1.)).xyz; float tall=position.y;
-        if(mid.w>.5){ if(what.z<0.) transformed=vec3(0.); else { tall=mid.y; vec3 up=normalize(vec3(0.,.52,0.)+normalize(cameraPosition-at)*.62), side=normalize(cross(vec3(0.,1.,0.),up)), top=cross(up,side); float s=length(instanceMatrix[0].xyz),a=(mid.w-1.5)*.9; vec2 e=mat2(cos(a),-sin(a),sin(a),cos(a))*position.xy*what.w/s;
-          transformed=mid.xyz+transpose(mat3(instanceMatrix))/(s*s)*(side*e.x+top*e.y)*s; } }
+        if(mid.w>.5){ if(what.z<0.) transformed=vec3(0.); else { tall=mid.y; vec3 up=normalize(vec3(0.,.52,0.)+normalize(cameraPosition-at)*.62), side=normalize(cross(vec3(0.,1.,0.),up)), top=cross(up,side); float a=(mid.w-1.5)*.9; vec2 e=mat2(cos(a),-sin(a),sin(a),cos(a))*position.xy*what.w; mat3 I=mat3(instanceMatrix);
+          transformed=mid.xyz+(transpose(I)*(side*e.x+top*e.y))/vec3(dot(I[0],I[0]),dot(I[1],I[1]),dot(I[2],I[2])); } }
         float gust=smoothstep(.2,1.,sin(at.x*.09-nTime*1.1+sin(at.z*.07)*2.)*.5+.5),w=sin(nTime*1.9+at.x*.5+at.z*.35)*.5+.5*sin(nTime*4.1+at.x*2.); transformed.x+=tall*(.06*w+.30*gust); transformed.y*=1.-.10*gust;
         vec2 off=at.xz-nHero.xz; float near=smoothstep(1.15,.3,length(off)); transformed.xz+=normalize(off+vec2(.01))*near*.6*tall; transformed.y*=1.-.5*near;
         ${far ? 'transformed*=smoothstep(18.,25.,length(off-vec2(0.,-4.)));' : 'transformed*=1.-smoothstep(22.,27.,length((off-vec2(0.,-4.))*vec2(1.,1.12)));'} }`);
@@ -84,7 +84,8 @@ export function createCover({ land, H, root, wide }) {
     if (memo.size > 90000) memo.clear(); memo.set(key, v); return v;
   }
   let ci = 1e9, cj = 1e9; const M = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), p = new THREE.Vector3(), s = new THREE.Vector3();
-  const set = (o, what, n, v) => { o.setMatrixAt(n, M.compose(p.set(v.x, v.y, v.z), q.setFromAxisAngle(up, v.a), s.set(v.s, v.s * v.tall, v.s))); what.setXYZW(n, v.green, v.l, v.f, v.size); };
+  const nor = new THREE.Vector3(), lie = new THREE.Quaternion(), tilt = v => { const e = .8, a = (H.groundAt(v.x - e, v.z) - H.groundAt(v.x + e, v.z)) / (2 * e), b = (H.groundAt(v.x, v.z - e) - H.groundAt(v.x, v.z + e)) / (2 * e); v.nx = a * .85; v.nz = b * .85; };          // plants on a slope lean with it, or half of them stand inside the hill
+  const set = (o, what, n, v) => { if (v.nx === undefined) tilt(v); o.setMatrixAt(n, M.compose(p.set(v.x, v.y, v.z), lie.setFromUnitVectors(up, nor.set(v.nx, 1, v.nz).normalize()).multiply(q.setFromAxisAngle(up, v.a)), s.set(v.s, v.s * v.tall, v.s))); what.setXYZW(n, v.green, v.l, v.f, v.size); };
   function update(dt, t, hero) {
     here.set(hero.x, 0, hero.z); const i0 = Math.round(hero.x / 3), j0 = Math.round((hero.z - 4) / 3); if (i0 === ci && j0 === cj) return; ci = i0; cj = j0; const X = i0 * 3, Z = j0 * 3; grass.n = blooms.n = 0;
     for (let j = Math.floor((Z - REACH) / CELL); j <= (Z + 17) / CELL; j++) for (let i = Math.floor((X - REACH) / CELL); i <= (X + REACH) / CELL; i++) { const v = grows(i, j); if (!v) continue; const L = v.f < 0 ? grass : blooms; if (L.n < (L === grass ? MOST : BLOOMS)) set(L.o, L.what, L.n++, v); }
@@ -92,8 +93,8 @@ export function createCover({ land, H, root, wide }) {
   }
 
   // ---------- the ribbons far away: bigger clumps, in place from the start, one draw per square. They hand over to the real ones near the hero ----------
-  const far = paint(true), STEP = 1.55, squares = new Map(), G = plant(2, 7);
-  for (let j = Math.ceil(z0 / STEP); j < z1 / STEP; j++) for (let i = Math.ceil(x0 / STEP); i < x1 / STEP; i++) { const x = (i + .8 * roll(i, j, 81)) * STEP, z = (j + .8 * roll(i, j, 82)) * STEP, r = ribbonAt(land, x, z), k = r ? KIND_OF[r.i] : driftAt(land.paintAt(x, z), x, z, .45)?.id; if (!k || r?.edge > .9 || bare(x, z) || !flat(x, z)) continue; const key = Math.floor(x / 45) + ',' + Math.floor(z / 45); if (!squares.has(key)) squares.set(key, []); squares.get(key).push({ x, z, y: H.groundAt(x, z) - .08, green: 13, s: 1.75 + .5 * roll(i, j, 83), tall: .42 * SMALL[k].tall, a: (roll(i, j, 84) - .5) * 1.4, l: .94 + .14 * roll(i, j, 85), f: ID[k], size: SMALL[k].size * 1.72 }); }
+  const far = paint(true), STEP = 1.5, squares = new Map(), G = plant(1, 9);
+  for (let j = Math.ceil(z0 / STEP); j < z1 / STEP; j++) for (let i = Math.ceil(x0 / STEP); i < x1 / STEP; i++) { const x = (i + .8 * roll(i, j, 81)) * STEP, z = (j + .8 * roll(i, j, 82)) * STEP, r = ribbonAt(land, x, z), k = r ? KIND_OF[r.i] : driftAt(land.paintAt(x, z), x, z, .45)?.id; if (!k || r?.edge > .9 || bare(x, z) || !flat(x, z)) continue; const key = Math.floor(x / 45) + ',' + Math.floor(z / 45); if (!squares.has(key)) squares.set(key, []); squares.get(key).push({ x, z, y: H.groundAt(x, z) - .08, green: 13, s: 1.75 + .5 * roll(i, j, 83), tall: .42 * SMALL[k].tall, a: (roll(i, j, 84) - .5) * 1.4, l: .94 + .14 * roll(i, j, 85), f: ID[k], size: SMALL[k].size * 2.05 }); }
   for (const list of squares.values()) { const g = G.clone(), w = new THREE.InstancedBufferAttribute(new Float32Array(list.length * 4), 4), o = new THREE.InstancedMesh(g, far, list.length); g.setAttribute('what', w); list.forEach((v, n) => set(o, w, n, v)); o.computeBoundingSphere(); o.boundingSphere.radius += 2; o.userData.painted = true; o.matrixAutoUpdate = false; o.name = 'fields'; root.add(o); }
   return { update, mesh };
 }

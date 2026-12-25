@@ -1,10 +1,10 @@
 // What stands in the distance around the Dandledown (js/land/bloom/farWorld.js). Nobody walks there. at = [x, height, z] like in the land, height 0 = the meadow by the lake,
 // the sea of clouds lies at -27. shape = arch, horn, isleA, isleB, isleC (tools/atelier/bloomland/farworld.py), layers = how thick the rock's layers are.
 export const ROCKS = [
-  { shape: 'arch', at: [235, -8, -430], turn: -.42, size: 1.45, layers: 8 }, { shape: 'horn', at: [-250, -20, -470], turn: .3, size: 1.5, layers: 8 }, { shape: 'horn', at: [470, -30, 10], turn: 2.6, size: 1.35, layers: 8 },
-  { shape: 'isleA', at: [-62, 92, -430], turn: .4, size: 1.25, layers: 4 }, { shape: 'isleC', at: [6, 118, -470], turn: 2, size: 1.2, layers: 3 }, { shape: 'isleB', at: [96, 74, -330], turn: 1, size: .95, layers: 3 }, { shape: 'isleC', at: [58, 48, -290], turn: .2, size: .8, layers: 3 },
-  { shape: 'isleA', at: [330, 70, -160], turn: 1.9, size: 1.1, layers: 4 }, { shape: 'isleC', at: [262, 44, -90], turn: .7, size: 1, layers: 3 }, { shape: 'isleB', at: [-150, 60, -330], turn: 2.2, size: .9, layers: 3 },
-  { shape: 'isleA', at: [120, 78, 330], turn: .9, size: 1.2, layers: 4 }, { shape: 'isleB', at: [-60, 96, 380], turn: 2.8, size: 1.3, layers: 4 }, { shape: 'arch', at: [-300, -20, 400], turn: .7, size: 1.2, layers: 8 }, { shape: 'isleC', at: [30, 60, 280], turn: 1.4, size: 1.1, layers: 3 },
+  { shape: 'arch', at: [235, -8, -430], turn: -.42, size: 1.45, layers: 13 }, { shape: 'horn', at: [-250, -20, -470], turn: .3, size: 1.5, layers: 13 }, { shape: 'horn', at: [470, -30, 10], turn: 2.6, size: 1.35, layers: 13 },
+  { shape: 'isleA', at: [-62, 92, -430], turn: .4, size: 1.25, layers: 6 }, { shape: 'isleC', at: [6, 118, -470], turn: 2, size: 1.2, layers: 5 }, { shape: 'isleB', at: [96, 74, -330], turn: 1, size: .95, layers: 5 }, { shape: 'isleC', at: [58, 48, -290], turn: .2, size: .8, layers: 5 },
+  { shape: 'isleA', at: [330, 70, -160], turn: 1.9, size: 1.1, layers: 6 }, { shape: 'isleC', at: [262, 44, -90], turn: .7, size: 1, layers: 5 }, { shape: 'isleB', at: [-150, 60, -330], turn: 2.2, size: .9, layers: 5 },
+  { shape: 'isleA', at: [120, 78, 330], turn: .9, size: 1.2, layers: 6 }, { shape: 'isleB', at: [-60, 96, 380], turn: 2.8, size: 1.3, layers: 6 }, { shape: 'arch', at: [-300, -20, 400], turn: .7, size: 1.2, layers: 13 }, { shape: 'isleC', at: [30, 60, 280], turn: 1.4, size: 1.1, layers: 5 },
 ];
 // water off an edge: [x, height, z, width, how far it falls]
 export const SPILLS = [[-46, 88, -409, 5, 130], [-88, 90, -412, 2.6, 130], [101, 70, -316, 3, 110], [268, 150, -388, 9, 190], [318, 66, -138, 4.4, 110], [105, 74, 308, 5, 110]];

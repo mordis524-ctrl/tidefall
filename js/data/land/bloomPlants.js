@@ -3,7 +3,7 @@
 const dice = (a, b, n = 0) => { const s = Math.sin(a * 127.1 + b * 311.7 + n * 74.7) * 43758.5453; return s - Math.floor(s); };
 // ---------- the ribbons ----------
 export const RIBBON = ['#ff4438', '#fff6ea', '#ff9326', '#4a7dff', '#ffe03c', '#ff4a9c'];       // poppies, daisies, tulips, cornflowers, buttercups, cosmos
-export const RIBBON_DARK = ['#6a9a3c', '#86c060', '#86a83c', '#4c9a68', '#96b840', '#7a9a58'], RIBBON_SOIL = ['#a87a3c', '#b4d490', '#b89a44', '#5c94a0', '#c4c848', '#a87c70'];      // the ground under the flowers: leaves in their shade, with a breath of their color. Never the color itself, or it lies there like spilled paint
+export const RIBBON_DARK = ['#6a9a3c', '#86c060', '#86a83c', '#4c9a68', '#96b840', '#7a9a58'], RIBBON_FAR = ['#d8583c', '#dce8d0', '#dc983c', '#5c88dc', '#e0d048', '#dc6ca0'], RIBBON_SOIL = ['#a87a3c', '#b4d490', '#b89a44', '#5c94a0', '#c4c848', '#a87c70'];      // the ground under the flowers: leaves in their shade, with a breath of their color. Never the color itself, or it lies there like spilled paint
 export const KIND_OF = ['poppy', 'daisy', 'tulip', 'corn', 'cup', 'cosmos'];                    // which small flower (SMALL in bloomColors.js) grows in which ribbon
 // Between the ribbons there is calm grass, and here and there one large drift of one kind of flower. { id, k = how thick it grows here, 0..1 } or null
 const DRIFTS = { ribbon: ['daisy', 0, 0, 'cup', 0, 0, 0], puff: ['bell', 0, 0, 'daisy', 0, 'clover', 0], shelf: ['ember2', 0, 'cup', 0, 0], hill: ['corn', 0, 0, 'cup', 0, 0], brink: ['cosmos', 0, 'lavender', 0, 0] };
@@ -29,7 +29,7 @@ export function brushRibbons(land, { cells, oval, roll, g, fine, free }) {
   const s = fine ? .46 : 1.5;
   cells(s, (i, j, a, b) => {
     const x = a + roll(i, j, 51) * s, z = b + roll(i, j, 52) * s, r = ribbonAt(land, x, z); if (!r || roll(i, j, 53) < r.edge ** 3 * .8 || !free(x, z)) return;
-    const t = roll(i, j, 54); g.globalAlpha = fine ? .34 : .6; oval(x, z, s * (.55 + .5 * t), s * (.4 + .3 * t), t < .55 ? RIBBON_DARK[r.i] : RIBBON_SOIL[r.i], roll(i, j, 55) * 3);
+    const t = roll(i, j, 54); g.globalAlpha = fine ? .34 : .62; oval(x, z, s * (.55 + .5 * t), s * (.4 + .3 * t), t < (fine ? .55 : .3) ? RIBBON_DARK[r.i] : fine ? RIBBON_SOIL[r.i] : RIBBON_FAR[r.i], roll(i, j, 55) * 3);
   });
   g.globalAlpha = 1;
 }

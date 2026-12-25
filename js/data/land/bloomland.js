@@ -46,8 +46,8 @@ function hills(x, z) {
   { const c = -101 + 5 * Math.sin(x * .05 + 1) + 2 * Math.sin(x * .16), up = ease(c, c - 3.6, z); h = mix(h, 27 + 3.4 * (n1 - .45) + 1.2 * (n2 - .5) + 3 * ease(-150, -190, z), up); }
   // Clockmane's Knoll: a round hill with a flat, sunny top
   { const d = Math.hypot(x - CLOCK[0], z - CLOCK[1]); h = mix(h, LEVELS.clock, 1 - line(23, 23 + 13 + 12 * ease(CLOCK[1] - 26, CLOCK[1] + 6, z), d) ** .9); }
-  // Millstone Hill: the highest round hill
-  { const d = Math.hypot(x - MILL[0], z - MILL[1]) + 1.2 * Math.sin(Math.atan2(x - MILL[0], z - MILL[1]) * 3 + 1) * line(12, 30, Math.hypot(x - MILL[0], z - MILL[1])); h = Math.max(h, mix(LEVELS.mill, 8, line(13, 51, d))); h = mix(h, LEVELS.mill, ease(15, 11, d)); }
+  // Millstone Hill: the highest round hill (min(h, 8): until Dec 25 it lifted the whole land to 8 m, there were no waves in the Ribbons and Napwater lay under the grass)
+  { const d = Math.hypot(x - MILL[0], z - MILL[1]) + 1.2 * Math.sin(Math.atan2(x - MILL[0], z - MILL[1]) * 3 + 1) * line(12, 30, Math.hypot(x - MILL[0], z - MILL[1])); h = Math.max(h, mix(LEVELS.mill, Math.min(h, 8), line(13, 51, d))); h = mix(h, LEVELS.mill, ease(15, 11, d)); }
   // the Bare Hill: a table of rock behind a gap, and one ridge that leads over
   { const d = Math.hypot(x - BARE[0], z - BARE[1]) + 1.6 * Math.sin(Math.atan2(x - BARE[0], z - BARE[1]) * 5), [r, t] = toPath([[62, -124], [74, -122], [89, -125.4]], x, z);
     h = mix(h, 9, ease(46, 41, d)); h = mix(LEVELS.bare, h, ease(27, 30.5, d)); if (d > 23) h = mix(mix(27.5, LEVELS.bare, line(.08, .92, t)), h, ease(3.8, 5.8, r + .8 * (n2 - .5))); }
@@ -66,7 +66,7 @@ function hills(x, z) {
   // the Tooth: a needle of rock on the middle shelf, with a way over to it from the top
   { const d = Math.hypot(x - TOOTH[0], z - TOOTH[1]) + .6 * Math.sin(Math.atan2(x - TOOTH[0], z - TOOTH[1]) * 5); h = mix(27.6, h, ease(4.8, 7.2, d)); }
   // the south wall: the balcony, and the cliff the pass is cut into
-  { const c = 96.5 + 2.6 * Math.sin(x * .07 + .6) + 1.4 * Math.sin(x * .21), wall = ease(c, c + 3.4, z); h = mix(h, mix(15, 27 + 5 * n1, ease(108, 114, z + 2 * Math.sin(x * .2))), wall);
+  { const c = 96.5 + 2.6 * Math.sin(x * .07 + .6) + 1.4 * Math.sin(x * .21), wall = ease(c, c + 3.4, z); const crown = 26 + 5 * n1 + ease(18, 44, Math.abs(x + 8)) * (9 * noise(x / 23 + 9, 3) + 5 * Math.sin(x * .11 + 1)) - 4 * ease(40, 62, Math.abs(x + 4)); h = mix(h, mix(15, crown, ease(108, 114 + 5 * noise(x / 9, 7), z + 2 * Math.sin(x * .2))), wall);        // a broken line against the sky, not a wall with a flat top
     const [d, t] = toPath(PASS, x, z), w = 3.1 + .7 * Math.sin(z * .5) + 9 * ease(116, 106, z); if (z > 99) h = mix(mix(14, 15, t), h, ease(w, w + 3, d)); }
   // the edge of the world
   const e = inland(x, z); return e > 4.6 ? h : Math.max(-42, h - 76 * line(0, 6, 4.6 - e) ** 2.3);      // the lip bends over softly, so the edge is a curve and not a stair
