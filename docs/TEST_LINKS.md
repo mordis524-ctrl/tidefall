@@ -66,6 +66,14 @@ Off for everybody until he says yes. Notes: docs/handover/demo-keep.md.
 | **Straight to the Tollkeeper** | https://mordis524-ctrl.github.io/tidefall/?play&demo&new=demoKeep&zone=drownedKeep&cls=warrior&lvl=7&room=11&fps | Hard and fair, or just hard? | 8.5 | |
 | One new line after the Captain, js/data/demo/thread.js | in the demo | "The Captain is down, and the table is safe. But somebody is still ringing a bell behind the great door." Keep it? | | |
 
+## Connection test for two (Dec 25), do this before the demo for two
+**Link, the same for both:** https://mordis524-ctrl.github.io/tidefall/connection-test.html . No password. Both at home, VPN off, not on the same wifi. One presses "Get a code", the other types it (or opens the copied link). It takes up to half a minute and says: direct works, the relay works, or neither. Each presses "Copy my result" and sends it to the multiplayer chat.
+
+| What | His result |
+|---|---|
+| His own side (he can open it alone first) | |
+| The two of them | |
+
 ## With a second person (planned for Dec 25): the demo for two, quick yes or no
 When he asks what there is to test on Dec 25, start here. He asked for quick yes or no questions, because he plays it with somebody and they look for bugs together. This list may go out as a whole.
 
@@ -78,7 +86,7 @@ When he asks what there is to test on Dec 25, start here. He asked for quick yes
 
 | # | Yes or no | His answer |
 |---|---|---|
-| 1 | Did your friend get in with the code on the first try? | **No** (Dec 25, 1:11 am, his first real try with `?demo&town`). The friend's screen: "Found your friend, but the two networks won't connect" (`slow` in js/coop/lobby.js: 20 seconds without an open link). The code was found, the direct connection never opened. js/coop/net.js sets no servers of its own, so it runs on PeerJS's built-in ones (Google for STUN, turn.peerjs.com as the relay). Likely, not proven: strict routers and a public relay that didn't help. Not known yet: same wifi or two homes. Fix to talk over with him: a relay of our own. Nothing changed |
+| 1 | Did your friend get in with the code on the first try? | **No** (Dec 25, 1:11 am, his first real try with `?demo&town`). The friend's screen: "Found your friend, but the two networks won't connect" (`slow` in js/coop/lobby.js: 20 seconds without an open link). The code was found, the direct connection never opened. js/coop/net.js sets no servers of its own, so it runs on PeerJS's built-in ones (Google for STUN, turn.peerjs.com as the relay). Likely, not proven: strict routers and a public relay that didn't help. Tried again with the VPN off: the same message (his word, Dec 25, 10:22 am). Fix to talk over with him: a relay of our own. Nothing changed |
 | 2 | Did you both show up in town and see each other move smoothly? | |
 | 3 | Did the "Are you ready?" portal take you both in? | |
 | 4 | Did you both see the same enemies in the same spots? | |

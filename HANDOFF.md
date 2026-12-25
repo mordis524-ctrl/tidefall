@@ -1,5 +1,14 @@
 # Handoff
 
+## 2026-12-25 (11 am) - Claude (Opus 5.6): a connection test page for two, and the rule about keys
+- **`connection-test.html`** (no password, nothing of the game on it): two people open it at home and read "Direct works", "The relay works" or "Neither works". It tries a connection without a relay, one through the relay only, and the game's own `openLink`. Alone it already shows whether matchmaking and the relay answer. The copied result holds no address and no code. Code: js/coop/connectionTest.js.
+- **The game itself is unchanged.** One word in js/coop/net.js: `loadPeer` is exported.
+- **Found, not fixed yet:** when WebRTC gives up, PeerJS says so on the connection ("negotiation-failed"), but net.js only listens once a channel is open, so the reason is lost, the guest waits 20 seconds for one general message, and the host sees nothing.
+- **New rule in AGENTS.md: "Keys, passwords and accounts".** Current files searched on Dec 25: no keys or passwords found. **Not searched yet: other branches and the history.** That belongs to the stop sign.
+- **Checked:** `node tools/coop/connection.mjs`, two browsers in two networks: open, direct really blocked, relay off, both, a wrong code.
+- **Not checked:** two real homes, and whether PeerJS's free relay works at all (this workspace can't reach it).
+- **Next:** the results of the owner and his friend. If direct fails: the stop sign, then a relay of our own (Cloudflare) behind a switch that is off, with better messages. Job 2 after that: one friend link that never changes. For later: Steam invites, so all connection code stays in js/coop/net.js.
+
 ## 2026-12-25 (midday) - Claude (Opus 5.6): the pass to the Dandledown, second version, on main, off (`squeeze`)
 - **New:** rock cut out of planes with paint that stays sharp in front of the low camera, plants that grow out of cracks and ledges, a crag with a leaning stone as the gate, a ledge over the drop where the hero stands small, and whole stones that make way for the high camera. Files and rules: docs/BLOOMLAND.md, last chapter.
 - **Blind, three passes, a fresh helper each time: 7.1, 7.2, 7.4** (the first version had 7.2). The 9 was not reached. Best: the ledge from the side 8.2. Weakest: the walls look piled up out of stones of one size, blurry grass and sand at the path. List: docs/POLISH_LIST.md.
