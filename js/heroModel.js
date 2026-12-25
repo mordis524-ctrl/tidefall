@@ -15,6 +15,8 @@ import { createPoser } from './poser.js';
 import { createTwoHands, twoGrip } from './looks/twoHands.js';
 import { RAR } from './data/items.js';
 import { TWO, twoFist, twoHold } from './data/twoHands.js';
+import { DUAL } from './data/dualWield.js';   // DUAL
+import { createDual } from './looks/dualWield.js';
 import { bowString } from './looks/bowString.js';
 import { dyeMap, dyeReady, markHead, lookMaterial, tickDyes } from './looks/dye.js';
 
@@ -55,11 +57,13 @@ export function createHero(player) {
     const w = WEAPONS[hero.gear?.weapon] ? hero.gear.weapon : WEAPONS[hero.look.weapon] ? hero.look.weapon : 'oathblade';
     // TWO HANDS: the weapon decides, not the class. Until the moves are loaded the old ones play.
     const hold = WEAPONS[hero.gear?.off] ? null : twoHold(w, WEAPONS[w].name, hero.key), was = hero.two;
-    hero.two = hold && createTwoHands(body, hero.mdl.mixer, hero.key, hold); was?.stop();
+    // DUAL: a weapon in each hand has moves of its own
+    const pair = hero.gear?.dual && WEAPONS[hero.gear.off] && WEAPONS[hero.gear.off].hold !== 'off' && DUAL.bodies[hero.key] ? { right: w, left: hero.gear.off } : null;
+    hero.two = hold ? createTwoHands(body, hero.mdl.mixer, hero.key, hold) : pair ? createDual(body, hero.mdl.mixer, hero.key, pair) : null; was?.stop();
     if (hero.two) hero.two.onLand = (at, color) => hero.onLand?.(at, color);
     equipWeapon(body, w, 'Right', hold ? { hold, grip: twoGrip(hero.key, 'Right') } : {});
     if (WEAPONS[hero.gear?.off]) equipOffhand(body, hero.gear.off);
-    hero.pair = !WEAPONS[hero.gear?.off] && MODELS[hero.key].pair === typeOf(w) ? w : null;   // the Rogue holds her dagger in both hands
+    hero.pair = !WEAPONS[hero.gear?.off] && !hero.gear?.dual/* DUAL: her left hand is really empty */ && MODELS[hero.key].pair === typeOf(w) ? w : null;   // the Rogue holds her dagger in both hands
     if (hero.pair) equipWeapon(body, w, 'Left');
   }
   // Hair color and dye: every skinned mesh gets its own material patched for this look (cached, js/looks/dye.js).
@@ -133,14 +137,15 @@ export function createHero(player) {
     // gear = { weapon: WEAPONS id or null, off: WEAPONS id or null } from the equipped items (js/data/gear.js modelFor).
     // gear.armor is ignored: armor never changes the hero's body.
     setGear(gear) {
-      const key = (gear.weapon || '') + '|' + (gear.off || '');
-      if (hero.gear && gear.weapon === hero.gear.weapon) hero.gear.rar = gear.rar;
+      const key = (gear.weapon || '') + '|' + (gear.off || '') + (gear.dual ? '|2' : '');
+      if (hero.gear && gear.weapon === hero.gear.weapon) { hero.gear.rar = gear.rar; hero.gear.offRar = gear.offRar; }
       if (key === hero.gearKey) return; hero.gearKey = key; hero.gear = gear;
       holdGear();
     },
     // TWO HANDS: the basic attack asks when the blade will land (js/game/heroUpdate.js). beat = seconds until the next strike.
     // null = not a two-handed weapon: the swing and its hit stay as they are.
-    heavyHit(beat, big) { hero.beat = beat; hero.big = big; return hero.two?.ready ? TWO.hit / Math.min(2.4, Math.max(1, TWO.beat / beat)) : null; },
+    // hand (DUAL) = whose turn it is: right, left or both
+    heavyHit(beat, big, hand) { hero.beat = beat; hero.big = big; hero.hand = hand; return !hero.two?.ready ? null : hero.two.dual ? hero.two.hitIn(beat) : TWO.hit / Math.min(2.4, Math.max(1, TWO.beat / beat)); },
     // the slash of a two-handed weapon has the color of its rarity; a color set here wins (War Cry). onLand(at, color) = the overhead swing comes down
     set slashColor(c) { hero.slash = c; }, set onLand(f) { hero.onLand = f; },
     get two() { return hero.two || null; },
@@ -160,7 +165,7 @@ export function createHero(player) {
       const own = !!MODELS[hero.key]?.ownHold, fresh = own && hero.oneShot?.fresh; if (hero.oneShot) hero.oneShot.fresh = false;   // an ability with its own move doesn't also swing
       if (!caster && swing > hero.swingPrev + .1 && A.slash && !fresh) { if (own) { if (hero.oneShot) hero.oneShot.t = 0; hero.weights.run *= .3; hero.weights.idle *= .3; } A.slash.reset(); A.slash.setEffectiveTimeScale(1.6); A.slash.setEffectiveWeight(1); A.slash.play(); hero.slashT = A.slash.getClip().duration / 1.6; }
       hero.sinceSwing = (hero.sinceSwing ?? 9) + dt;
-      if (two && swing > hero.swingPrev + .1 && !hero.oneShot && spin <= 0) { two.swing(hero.beat || (hero.sinceSwing < 1 ? hero.sinceSwing : undefined), hero.big ? 'over' : undefined); hero.big = false; hero.beat = 0; hero.sinceSwing = 0; }   // (a friend's hero: the beat is the time since their last swing)
+      if (two && swing > hero.swingPrev + .1 && !hero.oneShot && spin <= 0) { two.swing(hero.beat || (hero.sinceSwing < 1 ? hero.sinceSwing : undefined), two.dual ? hero.hand : hero.big ? 'over' : undefined); hero.hand = null; hero.big = false; hero.beat = 0; hero.sinceSwing = 0; }   // (a friend's hero: the beat is the time since their last swing)
       hero.swingPrev = swing;
       if (hero.slashT > 0) hero.slashT -= dt;
       const slashing = hero.slashT > 0 && A.slash;
@@ -193,11 +198,11 @@ export function createHero(player) {
       if (A.idle) idleArms(mdl.body, hero.weights.idle - (A.slash?.getEffectiveWeight() || 0));   // lower Idle_4's half-raised arms
       // close the hands over the grips (the animations keep them open); each item can have its own finger curl
       const wId = WEAPONS[hero.gear?.weapon] ? hero.gear.weapon : hero.look?.weapon || 'oathblade';
-      hero.fist?.apply(two ? twoFist(hero.key) : fistFor(wId, hero.key));
+      hero.fist?.apply(two && !two.dual ? twoFist(hero.key) : fistFor(wId, hero.key));
       const offFist = hero.gear?.off && offFistFor(hero.gear.off, hero.key);
       if (offFist) hero.fistL?.apply(offFist); else if (hero.pair) hero.fistL?.apply(fistFor(hero.pair, hero.key));
       if (caster && !two) pose(mdl.body, dt);
-      if (two) two.color = hero.slash || RAR[hero.gear?.rar]?.c || '#ffffff';
+      if (two) { const c = r => hero.slash || RAR[r]?.c || '#ffffff'; two.color = two.dual ? [c(hero.gear?.rar), c(hero.gear?.offRar)] : c(hero.gear?.rar); }
       two?.lead(hero.paused ? 0 : dt); two?.grab(hero.paused ? 0 : dt, !busy);
       if (WEAPONS[hero.gear?.off]?.shield) guard(mdl.body);
       if (MODELS[hero.key]?.draw) (hero.string ??= bowString(mdl.body, MODELS[hero.key].draw, fistOf(mdl.body, 'Left'))).update(A, dt);

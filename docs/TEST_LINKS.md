@@ -9,6 +9,10 @@ When he says he is home and ready: send **one item at a time**, with its full li
 ## From the evening of Dec 24 (three chats), newest first
 | What | Link | Ask him | Score | His answer |
 |---|---|---|---|---|
+| The new Warrior standing (new pose, Dec 24, 8 pm; live) | https://mordis524-ctrl.github.io/tidefall/?play&zone=applebellGreen&cls=warrior&lvl=8 | Does he hold his sword naturally now? | 8 | |
+| Two daggers (live; smaller, left hand grips them, they stay apart) | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&cls=rogue&lvl=12&stones | Does the clipping look fixed, also in a fight? Size right? | 7.5 | |
+| Gladiator, a weapon in each hand (live) | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&cls=gladiator&lvl=22&stones | Bag: click the left pad, pick a second weapon. How does it feel? | 7.5 | |
+| Story, a third difficulty | https://mordis524-ctrl.github.io/tidefall/?play&zone=applebellGreen&new=storyMode | Esc, or walk into the portal. Turn it on for everybody? | | |
 | Danger marks in Bellwake | https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake&lvl=12&new=dangerMarks&valeSpot=brass | Do you see at a glance who is too strong? | 8 | |
 | All marks on one page, with the moment one turns gold | https://mordis524-ctrl.github.io/tidefall/boss-marks-test.html | Does the healing feel good, sound too? | 8 | |
 | Orren, the castle guardian, only the fight | https://mordis524-ctrl.github.io/tidefall/?bossTest=orren&lvl=30 | Brutal but fair? Try lvl=18 too | 8 to 8.5 | |

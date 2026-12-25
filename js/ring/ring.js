@@ -4,6 +4,7 @@
 //   sway(p,off) his camera · blocks(key) = this key is against the rule · pace() · busy = nobody is asked about doors
 // Losing never costs anything: health, potions and cooldowns are what they were before the gong. Saved in hero.ring, see `mine`.
 // Room for two against two bosses: opponents live in `foes` (js/tower/foes.js), and everything that hurts goes through `hurt` and `struck`.
+import {story,tierOf} from '../scaling.js';   // STORY
 import * as THREE from 'three';
 import {scene,sun,hemi} from '../core.js';
 import {loadPiece,stairLight} from '../kit/stairwater.js';
@@ -103,7 +104,7 @@ export function createRing({env,rooms,story}){
   // a blow for the hero. share = part of his health, for a whole duel
   function hurt(n,{from=null,push=0,pull=0,dodge=true,jump=false}={}){
     if(!F||F.state!=='fight'||st.dead||(dodge&&st.dodge)||(jump&&st.jump)||st.invuln>0)return false;const M=mod(),d=n*M.hurt*(F.kind==='loser'?HARDER:1);burst=Math.max(burst,cl(d*3,.2,.9));
-    if(M.backward){F.fill[1]=Math.min(1,F.fill[1]+d*.95);env.sfx('hurt');env.shake(.2);if(F.fill[1]>=1)later(.01,()=>won(false));}else env.hurt(Math.max(1,Math.round(st.maxHp*d/(1-(st.dr||0)))));
+    if(M.backward){F.fill[1]=Math.min(1,F.fill[1]+d*.95);env.sfx('hurt');env.shake(.2);if(F.fill[1]>=1)later(.01,()=>won(false));}else env.hurt(Math.max(1,Math.round(st.maxHp*d*(story.on()?tierOf('story').dmg:1)/(1-(st.dr||0)))));   // STORY: softer there too
     if(from&&(push||pull)){const a=Math.atan2(P.x-from[0],P.z-from[1]),m=pull?-pull:push;for(let i=0;i<8;i++){const x=P.x+Math.sin(a)*m/8,z=P.z+Math.cos(a)*m/8;if(!free(x,z))break;P.x=x;P.z=z;}G.moving=false;}
     if(d>.1&&Math.random()<.5)react();return true;
   }

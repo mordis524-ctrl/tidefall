@@ -32,6 +32,7 @@ export function heavyTrail(body, pivot, hold) {
         const k = i / STEPS; a.copy(was.grip).lerp(grip, k); b.copy(was.dir).lerp(dir, k).normalize();
         list.unshift({ in: a.clone().addScaledVector(b, lo * m), out: a.clone().addScaledVector(b, hi * m), age: dt * (1 - k) });
       }
+      if (hold.soft && cutting) for (let r = 0; r < 3; r++) for (let i = 1; i < Math.min(list.length - 1, STEPS * 2 + 1); i++) for (const k of ['in', 'out']) list[i][k].lerp(a.copy(list[i - 1][k]).add(list[i + 1][k]).multiplyScalar(.5), .5);   // DUAL: a quick cut has few frames, round off its corners
       if (cutting || was) was = { grip: grip.clone(), dir: dir.clone() };
       while (list.length > N || (list.length && list.at(-1).age > TWO.slash.life)) list.pop();
       if (!warmed) { warmed = mesh.visible = true; return; }   // drawn once, empty, so the first swing doesn't stutter

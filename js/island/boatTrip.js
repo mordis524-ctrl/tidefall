@@ -42,9 +42,10 @@ export function createBoatTrip({ zone, scene, player, camera, G, st, moveTo, tra
 
   const api = {
     get busy() { return talk.on || !!phase; },
+    spot: () => boat.root && G.hero && !api.busy ? [S.step[0], S.step[1], WENDELL.name] : null,   // CONTROLLER
     // a click: a ray from the camera. true = it was for the boat
     clickAt(ray) {
-      if (api.busy) return true; if (!boat.touches(ray)) return false;
+      if (api.busy) return true; if (ray && !boat.touches(ray)) return false;   // CONTROLLER: no ray = he stands next to it
       if (coop.on) return false;   // two players: the boat waits until both can go together
       if (far() < S.near) greet(); else { going = true; still = 0; st.target = null; moveTo.set(S.step[0], 0, S.step[1]); G.moving = true; } return true;
     },

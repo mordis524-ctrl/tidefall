@@ -9,8 +9,11 @@ const MOVE = SCHEMES.wasd.move, held = new Set(), out = { x: 0, z: 0 };
 export const isMoveKey = code => Object.hasOwn(MOVE, code);
 export const pressMove = code => { held.add(code); };
 export const releaseAll = () => { held.clear(); };
+let stick = null;   // CONTROLLER: the left stick as a unit direction, or null (js/controls/padRun.js)
+export const setStick = to => { stick = to; };
 // Unit direction on the ground (diagonals are not faster), or null when no key is down or they cancel out.
 export function moveDir() {
+  if (stick) return stick;
   if (!held.size) return null;
   let x = 0, z = 0;
   for (const code of held) { x += MOVE[code][0]; z += MOVE[code][1]; }

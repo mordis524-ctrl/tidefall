@@ -13,12 +13,12 @@ export function createPanel({ sfx }) {
   const set = (n, v) => { if (n.textContent !== v) n.textContent = v; };
   let cardId = null;
   return {
-    friend(f, ping) {
+    friend(f, ping, tier = '') {   // tier: STORY, the difficulty both play on
       who.hidden = !f; if (!f) return;
       set(who.querySelector('b'), f.name); set(who.querySelector('span'), 'Lv ' + (f.lvl || 1));
       const k = Math.max(0, Math.min(1, f.hp / (f.max || 1))); who.querySelector('i').style.width = k * 100 + '%';
       set(who.querySelector('em'), f.dead ? 'Down' : Math.ceil(f.hp) + ' / ' + Math.round(f.max)); who.classList.toggle('down', !!f.dead);
-      set(who.querySelector('small'), ping == null ? '' : 'Connection: ' + Math.round(ping) + ' ms');
+      set(who.querySelector('small'), [tier && tier + ' difficulty', ping == null ? '' : 'Connection: ' + Math.round(ping) + ' ms'].filter(Boolean).join(', '));
     },
     // parts = [text, { text, rar }, ...]: a rarity colors its piece
     say(...parts) {

@@ -8,6 +8,7 @@ import { leave } from './ui/loading.js';
 import { TIERS } from './data/scaling.js';   // SCALING: the Normal / Hard toggle
 import { DEFAULT_TIER } from './data/scaling.js';
 import { TIER_IDS, tierFor, tierUnlocked, anyTierUnlocked, scalingState } from './scaling.js';
+import { drawTiers } from './ui/difficulty.js';   // STORY
 import { icon as drawIcon } from './ui/icons.js';   // ICONS: each destination's drawn glyph
 
 import { open as landOpen } from './land/gate.js';   // LAND:
@@ -95,6 +96,7 @@ export function createTravel({zone,base,circles,walkable,collide,groundY,player,
   function tierRow(portal,h){
     let row=$('travelTier');
     if(!row){row=document.createElement('div');row.id='travelTier';row.setAttribute('role','group');row.setAttribute('aria-label','Difficulty');cards.after(row);}
+    if(NEW.storyMode){const s=scalingState(h);drawTiers(row,{hero:h,now:s.tier,pick(id){s.tier=id;sfx('pickup');render(portal,h);}});return;}   // STORY
     row.replaceChildren();const lab=document.createElement('span');lab.textContent='Difficulty';row.append(lab);
     const s=scalingState(h);
     for(const id of TIER_IDS){const b=document.createElement('button');b.type='button';b.textContent=TIERS[id].name;
@@ -121,7 +123,7 @@ export function createTravel({zone,base,circles,walkable,collide,groundY,player,
   }
   // SCALING: ' · Hard' when the card's zone plays above Normal, or why it doesn't.
   function tierNote(id,h){
-    if(id===TOWN_ID||id===VALE_ROUTE.id)return ''; // OPENWORLD: no dungeon tier hint for the Vale
+    if(id===TOWN_ID||id===VALE_ROUTE.id&&tierFor(h,id)===DEFAULT_TIER)return ''; // OPENWORLD: no dungeon tier hint for the Vale
     const want=h.scaling?.tier||DEFAULT_TIER,got=tierFor(h,id);
     if(got!==DEFAULT_TIER)return ' · '+TIERS[got].name;
     return want!==DEFAULT_TIER&&!tierUnlocked(h,want,id)?' · '+TIERS[want].name+': beat its boss':'';
