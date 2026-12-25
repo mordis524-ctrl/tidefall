@@ -8,7 +8,7 @@ import sys
 import numpy as np
 from scipy.interpolate import PchipInterpolator, CubicSpline
 from twohands import Holder, load, own_run, write, CORE, ROOT, BODIES
-from body import Body
+from body import Body, about, RAD
 import dualwield_moves as moves
 
 
@@ -37,6 +37,7 @@ class Pair(Holder):
         c = dict(rot={j: v.copy() for j, v in clip['rot'].items()}, n=clip['n'])
         top = back(np.eye(3), np.zeros(3))[0].T; K = back(np.eye(3), np.array([0, 1., 0]))[1] - back(np.eye(3), np.zeros(3))[1]; per = np.linalg.norm(K); up = K / per; zero = back(np.eye(3), np.zeros(3))[1] @ up
         c['rot']['Hips'] = np.array([top @ m for m in clip['rot']['Hips']]); hips = np.tile(self.p['Hips'], (c['n'], 1)); hips[:, 1] = (clip['hips'] @ up - zero) / per; c['hips'] = hips
+        c['rot']['Spine1'] = np.array([m @ about(m.T @ (self.R['Spine1'].T @ np.array([0, 1., 0])), moves.TWIST * RAD * np.cos(2 * np.pi * (f / (c['n'] - 1) - .06))) for f, m in enumerate(c['rot']['Spine1'])])
         for side in ('R', 'L'): c = self.carry(c, side, moves.pump(side, style))
         return dict(c, fps=30, twist=self.twist)
 

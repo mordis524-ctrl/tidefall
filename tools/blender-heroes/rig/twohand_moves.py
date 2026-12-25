@@ -64,7 +64,7 @@ def build(B):
 
 
 # low at the right hip, the blade trailing behind him: the weight hangs from both arms, and they swing with his steps (Dec 24; it was held up at the shoulder)
-CARRY = dict(g=(-.52, -.66, .34), b=(-.50, .16, -.85), Lsh=(2, 14), Rsh=(2, -4), Le=(1, -.7, -.3), Re=(1, -.5, -.8), w=(0, .6, .6))
+CARRY = dict(g=(-.60, -.64, .40), b=(-.74, .10, -.66), Lsh=(2, 14), Rsh=(2, -4), Le=(1, -.7, -.3), Re=(1, -.5, -.8), w=(0, .6, .6))
 
 
 def run(B, clip, rest, parent, back, k):

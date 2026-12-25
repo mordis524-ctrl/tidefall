@@ -259,7 +259,7 @@ def make(key, raw=None, check=False):
     for name, m in moves.build(B).items():
         cl = B.movie(m['keys'], m['seconds'], m.get('loop'), m.get('wave'), m.get('fps', 30)); cl['step'] = m.get('step', 1); clips[name] = cl
         tell(key, name, B); cl['roll'], near = B.turn_weapon(m.get('loop'), cl['fps'], moves.FACE if m.get('loop') else .3); far(name, near, cl['fps'])
-    clips['TwoRun'] = moves.run(B, c, rest, parent, back, k); tell(key, 'TwoRun', B); clips['TwoRun']['roll'], near = B.turn_weapon(True, 30); far('TwoRun', near, 30)
+    clips['TwoRun'] = moves.run(B, c, rest, parent, back, k); tell(key, 'TwoRun', B); [q.update(fwd=np.array([0, .8, .6])) for q in B.poses]; clips['TwoRun']['roll'], near = B.turn_weapon(True, 30, 3.)   # its broad side looks up at the camera; far('TwoRun', near, 30)
     if BODIES[key].get('robe') and raw: import twohand_cloth; twohand_cloth.bake(BODIES[key]['robe'], raw, clips)
     if check: return B, clips
     # back into the file's own space

@@ -66,7 +66,7 @@ export function createDual(body, mixer, key, ids) {   // ids = { right, left } (
       for (const [i, id] of [ids.right, ids.left].entries()) {
         const pivot = hands[i]?.children.find(c => c.userData.weapon && c.children.length); if (!pivot) continue;
         if (trails[i]?.pivot !== pivot) { trails[i]?.dispose(); trails[i] = Object.assign(heavyTrail(body, pivot, { cut: cutOf(id), soft: true }), { pivot }); }
-        const mine = p && (p.name === 'both' || p.name === (i ? 'left' : 'right')); trails[i].update(dt, !!mine && t > DUAL.slash.from && t < DUAL.slash.to, colors[i]);
+        const mine = p && (p.name === 'both' || p.name === (i ? 'left' : 'right')); trails[i].update(dt, !!mine && t > (p.name === 'both' ? DUAL.slash.fromBoth : DUAL.slash.from) && t < DUAL.slash.to, colors[i]);
       }
     },
     grab() {},

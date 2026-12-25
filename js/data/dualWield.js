@@ -19,7 +19,7 @@ export const DUAL = {
   beat: .40, hit: .115, slowest: .7, fastest: 2.4,   // hit = seconds until the blade is there, at `beat` seconds per strike; a faster hero swings faster
   letGo: .12,
   // ---- the slash behind each blade ---- from, to = seconds of the swing in which it is drawn; long = how far past the tip the light reaches
-  slash: { from: .06, to: .205, inner: .22, long: { dagger: 1.7, other: 1.12 } },
+  slash: { from: .072, fromBoth: .085, to: .205, inner: .22, long: { dagger: 1.7, other: 1.12 } },
   // hero bodies (MODELS key) that have the moves
   bodies: { heroRogue: 'heroRogue', heroDawnguard: 'heroDawnguard', heroWarrior: 'heroWarrior' },
   // ---- words ----
