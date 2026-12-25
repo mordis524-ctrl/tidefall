@@ -68,11 +68,13 @@ export function duskGate(env, state) {
   // WAKING HIM BY HAND
   const ray = new T.Raycaster(), foot = new T.Vector3(AT.spot[0], .4, AT.spot[1]), crown = new T.Vector3(AT.spot[0], 6.6, AT.spot[1]), known = () => wins() > 0 || met() > 0 && !sure;
   let picked = 0, strike = false, idle = 0; const reach = () => Math.max(3.1, Math.min(7.5, env.reach?.() || 0));
-  const canWake = () => !!statue?.body.visible && !busy && !gone && known() && !scenes.active && !env.boss() && !st.dead;
+  const guards = () => env.enemies.some(e => !e.dead && !e.calm); let hint = 0;
+  const sleeps = () => !!statue?.body.visible && !busy && !gone && known() && !scenes.active && !env.boss() && !st.dead, canWake = () => sleeps() && !guards();   // his guards first: they'd stand in the middle of his scene
   function rouse() { if (!canWake()) return false; called = true; strike = false; picked = 0; if (range(...AT.center) < AT.near + 6 && !st.jump && !st.dodge) { called = false; wake(); } return true; }   // in the air: he wakes when you land
   // a click on him, anywhere on his body: the first one walks up to him (the choice opens by itself), the second one means it
   function clickAt(e) {
-    if (!canWake() || !e || range(...AT.spot) > 26) return false; ray.setFromCamera({ x: e.clientX / innerWidth * 2 - 1, y: 1 - e.clientY / innerHeight * 2 }, env.camera); if (ray.ray.distanceSqToSegment(foot, crown) > 1.9) { picked = 0; strike = false; return false; }
+    if (!sleeps() || !e || range(...AT.spot) > 26) return false; ray.setFromCamera({ x: e.clientX / innerWidth * 2 - 1, y: 1 - e.clientY / innerHeight * 2 }, env.camera); if (ray.ray.distanceSqToSegment(foot, crown) > 1.9) { picked = 0; strike = false; return false; }
+    if (guards()) { if (t > hint) { hint = t + 9; toast(SAY.guards); } picked = 0; strike = false; return false; }   // the click goes on to whoever is there
     if (picked > 0) { strike = true; } else { sfx('orrenDraw'); toast(SAY.picked); } picked = 8; idle = 0; st.target = null; const a = Math.atan2(player.position.x - AT.spot[0], player.position.z - AT.spot[1]); env.game.moveTo.set(AT.spot[0] + Math.sin(a) * 2.6, 0, AT.spot[1] + Math.cos(a) * 2.6); env.game.G.moving = true; env.game.G.held = false; return true;
   }
   function hand(dt) {

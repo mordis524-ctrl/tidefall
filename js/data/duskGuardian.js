@@ -77,7 +77,7 @@ export const ORREN_LOOT = { aura: 'dawnChorus', orangeFirst: true };
 export const ORREN_WORDS = {
   asleep: 'A clock, taller than the gate behind it. It ticks, very slowly. The hands don’t move.',
   sleeps: 'He stopped where he stood, and went back to sleep. He is still ticking.',
-  wake: { id: 'orren:wake', text: 'Wake him' }, picked: 'Click him again to strike him',
+  wake: { id: 'orren:wake', text: 'Wake him' }, picked: 'Click him again to strike him', guards: 'His guards first',
   echo: 'He left an evening behind. It will do that again',
   trick: 'Struck by his own evening!',
   dawn: 'Not one stroke hit you. His clock stops!',
