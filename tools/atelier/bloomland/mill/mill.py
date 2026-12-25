@@ -94,7 +94,9 @@ def beam(a0, h0, a1, h1, w, d, col, out=.02, n=None):
         t0, t1 = i/n, (i+1)/n; A = on(a0+(a1-a0)*t0, h0+(h1-h0)*t0, out); Z = on(a0+(a1-a0)*t1, h0+(h1-h0)*t1, out); up = (Z.translation-A.translation); L = up.length; up.normalize(); y = ((A.to_3x3() @ V((0, 1, 0)))+(Z.to_3x3() @ V((0, 1, 0)))).normalized(); x = y.cross(up).normalized(); y = up.cross(x)
         T.box(frame((A.translation+Z.translation)/2, x, y, up), (w, d, L+.05), ramp(col, .25+.5*r.random()), b=.05, jit=.015, skip='b')
 P8 = [(i+.5)/8*math.tau for i in range(8)]; H3 = [6.95, 12.0, 18.75]
-for a in P8: beam(a, 6.7, a, TOP, .36, .34, WOOD, .05)
+for i, a in enumerate(P8):
+    if i in (0, 7): beam(a, 6.7, a, 13.0, .36, .34, WOOD, .05); beam(a*.93, 15.95, a*.93, TOP, .36, .34, WOOD, .05)      # the windows stay free
+    else: beam(a, 6.7, a, TOP, .36, .34, WOOD, .05)
 for h_ in H3:
     for i in range(8): beam(P8[i]-math.tau/8, h_, P8[i], h_, .40 if h_ != 12 else .34, .36, WOOD, .07, n=3)
 for i in (2, 3, 4, 5): s_ = 1 if i % 2 else -1; m = P8[i]-math.tau/16; beam(m-s_*.34, 7.2, m+s_*.34, 11.8, .24, .26, WOOD[:3], .0, n=3)
@@ -108,7 +110,7 @@ def flower(a, h_, R, pal, stem=2.0):
 for i, a in enumerate([k/8*math.tau for k in range(8)]): flower(a, 10.0 if i else 10.1, 1.0 if i % 2 == 0 else .82, [('#c84060', '#f0a090'), ('#5a78c8', '#a8c4f0'), ('#d8783c', '#f8cc88')][i % 3], 2.3)
 for i in (1, 2, 4, 5, 7):  flower(i/8*math.tau, 15.6, .72, [('#5a78c8', '#a8c4f0'), ('#d8783c', '#f8cc88'), ('#c84060', '#f0a090')][i % 3], 2.4)
 # places where the plaster came off
-for a, h_, n in ((.95, 13.6, 13), (-1.9, 8.4, 12), (-.62, 16.6, 9), (2.6, 16.4, 12), (2.0, 9.0, 11)):
+for a, h_, n in ((1.3, 12.9, 13), (-1.9, 8.4, 12), (-.30, 16.9, 9), (2.6, 16.4, 12), (2.0, 9.0, 11)):
     for i in range(n):
         row = i//3; col_ = i % 3; T.box(on(a+(col_-1+(row % 2)*.45)*.62/radius(h_)+r.uniform(-.01, .01), h_+row*.32, .0), (.56, .16, .27), ramp(CORAL[1:5], r.random()), b=.05, jit=.02, skip='b')
 # the two round windows: frames
@@ -154,7 +156,7 @@ for j in range(5): T.box(frame((nx+(j-2)*.40, -4.42, 21.15+.12*(2-abs(j-2))), (1
 T.tube([(nx, -4.8, 23.22), (nx, -.8, 23.30)], .15, ramp(GOLD, .5), n=8)
 T.tube([(nx, -3.4, 21.45-.28), HUB+V((0, .9, -.10))], [.55, .50], lambda t, q: ramp(WOOD, .3+.4*t), n=12); T.lathe(frame((nx, -4.56, 21.30), (1, 0, 0), (0, 0, 1), (0, -1, 0)), [(.82, 0), (.86, .12), (.66, .2)], ramp(GOLD, .45), n=18)
 # the brake rope down the right side
-T.tube([hatp(.62, .04, .02), on(.66, 17, .22).translation, on(.70, 12, .30).translation, on(.72, 8.4, 1.7).translation, on(.735, 7.0, 2.62).translation, on(.75, 4, 1.9).translation, on(.76, 2.1, 1.55).translation], .06, lin('#e0c088'), n=5, caps=False)
+T.tube([hatp(1.05, .04, .02), on(1.06, 17, .22).translation, on(1.02, 12, .30).translation, on(.92, 8.4, 1.7).translation, on(.84, 7.0, 2.62).translation, on(.75, 4, 1.9).translation, on(.76, 2.1, 1.55).translation], .06, lin('#e0c088'), n=5, caps=False)
 # a tuft of old dandelions and grass that settled on the hat's brim and the gallery
 def tuft(p, n, s_):
     for i in range(n): a = r.random()*6.28; d = V((math.cos(a)*.4, math.sin(a)*.4, r.uniform(.7, 1.2)))*s_; T.leaf(V(p)+V((math.cos(a), math.sin(a), 0))*.12*s_, d, V((-math.sin(a), math.cos(a), 0))*.09*s_, '#2f7a48', '#b8e060', curl=.25, fold=.1)
@@ -205,8 +207,8 @@ def lid(name, a, h_):
     for k in range(n):
         q0 = -math.pi/2*.97+k/n*math.pi*.98; q1 = q0+math.pi*.98/n*1.06; o = .035*(k % 2); col = ramp(BLUE, .15+.55*L.r.random()); pts = []; F = []; C = []
         for q, rr in ((q0, R+.07+o), (q1, R+.02+o)):
-            for i in range(13): p = -math.pi/2+i/12*math.pi; pts.append(V((math.sin(p)*rr, -math.cos(p)*math.cos(q)*rr*.78, math.cos(p)*math.sin(q)*rr)))
-        for i in range(12): F.append((i, i+1, i+14, i+13)); C.append([tuple(v*.6 for v in col)]*2+[tuple(v*1.25 for v in col)]*2)
+            for i in range(25): p = -math.pi/2+i/24*math.pi; pts.append(V((math.sin(p)*rr, -math.cos(p)*math.cos(q)*rr*.78, math.cos(p)*math.sin(q)*rr)))
+        for i in range(24): F.append((i, i+1, i+26, i+25)); C.append([tuple(v*.6 for v in col)]*2+[tuple(v*1.25 for v in col)]*2)
         L.add(pts, F, C)
     for s_ in (-1, 1): L.lathe(frame((s_*(R+.08), 0, 0), (0, 0, 1), (0, 1, 0), (s_, 0, 0)), [(.16, -.06), (.16, .06), (0, .12)], ramp(GOLD, .6), n=9)
     return L.mesh(name)
@@ -255,7 +257,7 @@ def vine(P, R, seed, leaves=1.0, wind=.30, roots=True):
             b = Q[i]+V((r.uniform(-.2, .2), -.42, .15))
             for k in range(6): q = k/6*6.28; o = len(Vn.v); Vn.leaf(b, V((math.cos(q)*.34, -.10, math.sin(q)*.34)), V((-math.sin(q)*.13, 0, math.cos(q)*.13)), '#ffd860', '#ffffff', curl=.1, rows=2, fold=.1); along.extend([i/(m-1)]*(len(Vn.v)-o))
 def climb(a0, turn, h1, out=.18, R=.26, h0=-.4): return [on(a0+turn*t+.12*math.sin(t*9), h0+(h1-h0)*t, out+(2.5*math.exp(-((h0+(h1-h0)*t-6.9)/.9)**2))) .translation for t in [i/11 for i in range(12)]]
-vine(climb(-1.25, .40, 17.0), .28, 1); vine(climb(1.55, -.45, 15.5), .26, 2, .9); vine(climb(2.5, .7, 18.0), .24, 3, .7); vine(climb(-2.5, -.6, 16.0), .24, 4, .7)
+vine(climb(-1.45, .22, 17.0), .28, 1); vine(climb(1.75, -.30, 15.5), .26, 2, .9); vine(climb(2.5, .7, 18.0), .24, 3, .7); vine(climb(-2.5, -.6, 16.0), .24, 4, .7)
 # three that reach up into the wheel and tie it down (the wheel sleeps with a sail pointing down)
 def spoke(k, d, y=-.35): a = (k+.5)/8*math.tau; p = V((math.sin(a)*d, y, math.cos(a)*d)); return HUB+Matrix.Rotation(-TILT, 3, 'X') @ p
 for k, d, foot, sway in ((4, 13.0, (-3.4, -7.9, -.3), 1.2), (3, 12.6, (4.4, -7.4, -.3), -1.2), (2, 11.0, (7.2, -4.6, -.4), 1.4), (5, 11.4, (-7.0, -4.6, -.4), -1.4)):

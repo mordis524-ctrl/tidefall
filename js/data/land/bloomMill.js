@@ -13,7 +13,7 @@ export const MILL_LOOK = {
 };
 export const MILL_TURN = { speed: .34, gust: .14, rest: Math.PI / 8 };      // radians a second when awake, how much a gust adds; the angle it sleeps at
 export const MILL_NEAR = { from: 27, to: 13, wide: 1.5 };         // in front of the mill the camera steps back this much, so its sails sweep through the picture
-export const MILL_SHADE = { color: '#4a5a86', much: .46, lift: .5 };  // the sails' own shadow on the hill: crisp, turning, over flowers and grass
+export const MILL_SHADE = { color: '#4a5a86', much: .62, lift: .5 };  // the sails' own shadow on the hill: crisp, turning, over flowers and grass
 export const MILL_CUT = { low: 1.12, seconds: .32 };              // when the hero is behind it, everything above this height (meters) opens
 export const MILL_VIEW = { at: [24, -34], r: 3, eye: [4.5, 1.9, 9], to: [6, 60, -58], name: 'Under the windmill' };    // stand here and look up
 export const MILL_WORDS = { stuck: 'The brake won’t move. The vines have the whole wheel.', push: 'You lean on the brake with all your weight.', awake: 'The windmill is awake' };
@@ -23,12 +23,13 @@ export const WAKE = {
   shots: [                                       // cut: jumps there instead of gliding
     { t: 0, from: [11.5, 2.2, 13.5], to: [1.0, 9.5, 0], seconds: 1.7 },
     { t: 2.4, from: [.5, 7.9, 6.9], to: [.1, 14.0, 1.5], seconds: 0, cut: true },              // from the gallery, right under the closed shutters
-    { t: 2.5, from: [0, 8.4, 6.5], to: [0, 14.5, 1.5], seconds: 3.0 },
+    { t: 2.5, from: [0, 8.4, 6.5], to: [0, 14.5, 1.5], seconds: 1.6 },
+    { t: 4.1, from: [0, 12.0, 6.7], to: [0, 14.5, 2.5], seconds: 0, cut: true },               // eye to eye, between the wheel and the wall
     { t: 5.7, from: [-13, 4.0, 25], to: [0, 16.8, 0], seconds: 0, cut: true },
     { t: 5.8, from: [-15, 5.0, 28], to: [0, 17.0, 0], seconds: 2.6 },
     { t: 8.8, from: [-17, 5.0, 33], to: [0, 18.0, 0], seconds: 5.2 },
     { t: 14.4, from: [-13, 1.6, 47], to: [.8, 16.0, 0], seconds: 4.4 },                          // low over the flowers, the mill fills the sky
-    { t: 19.3, from: [10.5, 2.4, 14.5], to: [.6, 12.6, 0], seconds: 0, cut: true },              // beside the hero: it looks down at him and blinks
-    { t: 19.4, from: [9.6, 2.8, 13.4], to: [.5, 12.8, 0], seconds: 3.0 },
+    { t: 19.3, from: [-.6, 11.6, 6.9], to: [0, 14.3, 2.5], seconds: 0, cut: true },              // its face again, wide awake. It blinks
+    { t: 19.4, from: [.3, 12.1, 6.7], to: [0, 14.5, 2.5], seconds: 3.0 },
   ],
 };
