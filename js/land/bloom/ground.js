@@ -43,7 +43,7 @@ export function groundPaint(land, clock) {
           vec3 rock=h1<.30?c_low:h1<.62?c_body:h1<.86?c_light:c_band; rock*=.90+.20*b1+.24*(b2-.5);
           rock*=mix(.62,1.,smoothstep(0.,.10,f))*mix(.92,1.06,f); rock=mix(rock,rock*1.12+.10*c_band,smoothstep(.84,.90,f)*(1.-smoothstep(.97,1.,f)));
           float wide=.16+.10*h1,split=along*wide+h1*7.+.05*sin(y*2.6),cell=floor(split),gap=abs(fract(split)-.5),r1=fract(sin(cell*12.98+id*4.1)*43758.5);      // blocks of different size and light
-          rock*=.93+.14*r1; rock*=1.-.45*smoothstep(.75,1.,steep)*smoothstep(.47,.492,gap)*smoothstep(.02,.12,f);
+          rock*=.93+.14*r1; rock*=1.-.45*smoothstep(.75,1.,steep)*smoothstep(.47,.492,gap)*(1.-smoothstep(.03,.12,fwidth(split)))*smoothstep(.02,.12,f);
                   // on a soft slope the layers fade out, or they draw dark lines over the grass
           float hang=smoothstep(.55,.66,up.y+.34*(b2-.5)+.6*lip); rock=mix(rock,c_moss*(.60+.5*g1)*mix(.7,1.,smoothstep(.53,.62,up.y+.10*(b2-.5)+.6*lip)),hang);       // grass hanging over the lip
           rock=mix(rock,vec3(.80,.90,1.),smoothstep(-6.,-34.,tfAt.y)*.85);                                        // down where the clouds are

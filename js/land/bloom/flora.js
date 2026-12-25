@@ -55,7 +55,8 @@ function sway(m, how) {
     #endif`); };
   return m;
 }
-// a crown between the camera and the hero opens like a flower: whole petals shrink away, nothing is dotted. mid = the middle of each card (or of a whole bloom)
+// Nothing between the camera and the hero is ever dotted. A bush opens petal by petal (mid = the middle of each card). A giant flower ducks as a whole and stands up
+// again behind him (`ducks`: mid = the middle of its crown, 1000 higher as a mark, and in z how wide the crown is)
 function opens(m, wide) {
   const prior = m.onBeforeCompile, key = m.customProgramCacheKey(); m.customProgramCacheKey = () => key + '-opens' + wide;
   m.onBeforeCompile = (sh, r) => { prior.call(m, sh, r); sh.uniforms.tfSeen = seen; sh.vertexShader = 'attribute vec3 mid; uniform vec3 tfSeen;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -64,9 +65,16 @@ function opens(m, wide) {
       c=instanceMatrix*c;
     #endif
       c=modelViewMatrix*c; vec3 h=(viewMatrix*vec4(tfSeen+vec3(0.,.95,0.),1.)).xyz; float ahead=smoothstep(.6,2.2,c.z-h.z), off=length(c.xy*h.z/min(-.01,c.z)-h.xy);
-      float k=1.-ahead*(1.-smoothstep(${wide.toFixed(1)},${(wide + 1.1).toFixed(1)},off)); k*=smoothstep(5.,8.5,-c.z); transformed=mid+(transformed-mid)*k; }`); };
+      float k=1.-ahead*(1.-smoothstep(${wide.toFixed(1)},${(wide + 1.1).toFixed(1)},off)); k*=smoothstep(5.,8.5,-c.z); if(mid.y<500.) transformed=mid+(transformed-mid)*k;
+      else { vec3 top=vec3(mid.x,mid.y-1000.,0.); float kk=1.; for(int i=1;i<5;i++){ float u=float(i)*.25; vec4 q=vec4(top*u,1.);
+        #ifdef USE_INSTANCING
+          q=instanceMatrix*q;
+        #endif
+        q=modelViewMatrix*q; float wide=u>.9?mid.z:.8; kk=min(kk,1.-smoothstep(.6,2.2,q.z-h.z)*(1.-smoothstep(wide,wide+1.1,length(q.xy*h.z/min(-.01,q.z)-h.xy)))); if(i==4) kk*=smoothstep(5.,9.,-q.z); }
+        transformed*=mix(vec3(.42,.2,.42),vec3(1.),kk); } }`); };
   return m;
 }
+const ducks = (b, x, y, wide) => { for (let i = 0; i < b.mid.length; i += 3) { b.mid[i] = x; b.mid[i + 1] = y + 1000; b.mid[i + 2] = wide; } };
 export function materials() {
   const map = art();
   const cards = opens(sway(leafEdge(new THREE.MeshBasicMaterial({ map, alphaTest: .44, side: THREE.DoubleSide, vertexColors: true, toneMapped: false })), '1.'), 2.3), solid = opens(sway(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), '1.'), 2.6), petal = opens(sway(new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, toneMapped: false }), '1.'), 2.6), stone = new THREE.MeshLambertMaterial({ vertexColors: true }), flat = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, toneMapped: false });
@@ -82,13 +90,14 @@ const SHAPES = {
       for (let k = 0; k <= n; k++) { const t = k / n, d = .25 + t * L, y = .10 + Math.sin(t * 2.5) * .62 - t * .18, w = (.12 + .36 * Math.sin(Math.min(1, t * 1.15) * 2.7)) * (k % 2 ? .62 : 1.12) * (1 - t * .55); for (const e of [-1, 0, 1]) a.v(c * d - s * w * e, y + (e ? .05 : -.04), s * d + c * w * e, ramp(F.leaf, .15 + t * .6 + (e ? .12 : -.05) + .1 * r()), 0, 1, 0); }
       for (let k = 0; k < n; k++) for (let e = 0; e < 2; e++) { const o = base + k * 3 + e; a.idx.push(o, o + 1, o + 3, o + 1, o + 4, o + 3); }
     }
-    const heart = new THREE.IcosahedronGeometry(v === 1 ? .9 : .72, 1).attributes.position, hb = a.n; for (let i = 0; i < heart.count; i++) { const y = heart.getY(i); a.v(bend + heart.getX(i), top + .1 + y, heart.getZ(i), ramp(F.heart, .5 + y * .6), heart.getX(i), y, heart.getZ(i)); a.mid.splice(-3, 3, bend, top + .1, 0); a.idx.push(hb + i); }
+    const heart = new THREE.IcosahedronGeometry(v === 1 ? .9 : .72, 1).attributes.position, hb = a.n; for (let i = 0; i < heart.count; i++) { const y = heart.getY(i); a.v(bend + heart.getX(i), top + .1 + y, heart.getZ(i), ramp(F.heart, .5 + y * .6), heart.getX(i), y, heart.getZ(i)); a.idx.push(hb + i); }
     const n = near ? (v === 1 ? 190 : 230) : 62, size = near ? 1 : 1.75;
     for (let i = 0; i < n; i++) {                                      // the crown
       const y = 1 - (i + .5) / n * 2, q = i * 2.39996, u = Math.sqrt(1 - y * y), nx = u * Math.cos(q), nz = u * Math.sin(q); if (v === 2 && nx * .8 + y * .45 + .25 * Math.sin(q * 3) > .42 && r() < .93) continue;
       const inner = i % 4 === 0, k = R * (inner ? .64 : .93 + r() * .12), sun = .47 + .42 * y + .12 * (nz - nx * .7) + (r() - .5) * .10 - (inner ? .2 : 0);
       const flat = v === 1 ? .62 : 1; b.card(bend + nx * k, top + .1 + y * k * flat + (v === 1 ? .25 : 0), nz * k, (v === 1 ? 1.5 : 1.42) * size * (.86 + r() * .3), nx + (r() - .5) * .3, y + (v === 1 ? .55 : .12), nz + (r() - .5) * .3, r() * TAU, inner && v !== 1 ? ramp(F.glow, sun + .35) : ramp(P, sun), v === 1 ? 2 : i % 3 ? 0 : 1);
     }
+    ducks(a, bend, top, R); ducks(b, bend, top, R);
     return [['solid', a.done()], ['cards', b.done()]];
   },
   poppy(v, near) {
@@ -103,7 +112,7 @@ const SHAPES = {
     }
     const h = new THREE.IcosahedronGeometry(.30, 1).attributes.position, hb = b.n; for (let i = 0; i < h.count; i++) { const y = h.getY(i); b.v(bend + h.getX(i), top + .3 + y * .8, .16 + h.getZ(i), ramp(F.pod, .5 + y * 1.5)); b.idx.push(hb + i); }
     for (let i = 0; i < (near ? 22 : 0); i++) { const q = i / 22 * TAU, d = .46 + .12 * (i % 3), y = top + .42 + .1 * (i % 2); for (const [u, w] of [[-.045, 0], [.045, 0], [0, .1]]) b.v(bend + Math.cos(q) * d - Math.sin(q) * u, y + w, .16 + Math.sin(q) * d + Math.cos(q) * u, C.set(i % 2 ? '#ffd84a' : '#4a1838')); const o = b.n - 3; b.idx.push(o, o + 1, o + 2); }
-    for (let i = 0; i < b.mid.length; i += 3) { b.mid[i] = bend; b.mid[i + 1] = top + .2; b.mid[i + 2] = .16; }
+    ducks(a, bend, top, 1.5); ducks(b, bend, top, 1.5);
     return [['solid', a.done()], ['petal', b.done()]];
   },
   cushion(v, near) {
