@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { roll } from '../paint.js';
 import { breeze } from '../../graphics/materials.js';
 import { leafEdge } from '../../graphics/leafEdge.js';
-import { ribbonAt, driftAt, KIND_OF } from '../../data/land/bloomPlants.js';
+import { ribbonAt, driftAt, faceAt, KIND_OF } from '../../data/land/bloomPlants.js';
 import { SMALL } from '../../data/land/bloomColors.js';
 
 const CELL = .78, REACH = 27, MOST = 5200, BLOOMS = 2600, S = 256, TAU = Math.PI * 2;
@@ -70,13 +70,13 @@ export function createCover({ land, H, root, wide }) {
   const no = new Uint8Array(H.nx * H.nz), mark = (P, half, open) => { for (let i = 1; i < P.length; i++) { const [a, b] = P[i - 1], [c, d] = P[i], r = half + .8, l2 = (c - a) ** 2 + (d - b) ** 2 || 1; for (let j = Math.max(0, Math.floor((Math.min(b, d) - r - H.z0) / H.step)); j <= Math.min(H.nz - 1, (Math.max(b, d) + r - H.z0) / H.step); j++) for (let q = Math.max(0, Math.floor((Math.min(a, c) - r - H.x0) / H.step)); q <= Math.min(H.nx - 1, (Math.max(a, c) + r - H.x0) / H.step); q++) { const x = H.x0 + q * H.step, z = H.z0 + j * H.step, t = Math.min(1, Math.max(0, ((x - a) * (c - a) + (z - b) * (d - b)) / l2)); if (Math.hypot(x - a - (c - a) * t, z - b - (d - b) * t) < half + .1 - open * roll(q, j, 71)) no[j * H.nx + q] = 1; } } };
   for (const r of land.roads) mark(r.pts, r.w / 2, .7); mark(land.brook, 2, 0); const L = land.lake; mark([[L.at[0], L.at[1]], [L.at[0] + .01, L.at[1]]], L.r + .4, 0); mark([[65, -25.5], [65.01, -25.5]], 6, 0);
   const at = (x, z) => Math.round((z - H.z0) / H.step) * H.nx + Math.round((x - H.x0) / H.step), memo = new Map();
-  const bare = (x, z) => (z > -42 && z < -29 && Math.abs(x - 66) < 5.2) /* behind the falls */ || no[Math.round((z - H.z0) / H.step) * H.nx + Math.round((x - H.x0) / H.step)] || H.groundAt(x, z) < -20 || H.clearAt(x, z) < .1 || land.bosses.some(b => Math.hypot(b.at[0] - x, b.at[1] - z) < b.r * .8) || land.finds.some(f => Math.hypot(f.at[0] - x, f.at[1] - z) < 1.7) || H.bridges.some(b => b.has(x, z));
+  const bare = (x, z) => (z > -42 && z < -29 && Math.abs(x - 66) < 5.2) /* behind the falls */ || no[Math.round((z - H.z0) / H.step) * H.nx + Math.round((x - H.x0) / H.step)] || H.groundAt(x, z) < -20 || H.clearAt(x, z) < .1 || land.bosses.some((b, i) => Math.hypot(b.at[0] - x, b.at[1] - z) < b.r * (i ? .8 : .62)) || land.finds.some(f => Math.hypot(f.at[0] - x, f.at[1] - z) < 1.7) || H.bridges.some(b => b.has(x, z));
   const flat = (x, z, most = .66) => { const y = H.groundAt(x, z); for (const [a, b] of [[.7, 0], [-.7, 0], [0, .7], [0, -.7]]) if (Math.abs(H.groundAt(x + a, z + b) - y) > most) return false; return true; };        // nothing grows on a wall
   function grows(i, j) {
     const key = i * 65536 + j; let v = memo.get(key); if (v !== undefined) return v; v = null;
     const x = (i + .05 + .9 * roll(i, j, 1)) * CELL, z = (j + .05 + .9 * roll(i, j, 2)) * CELL, e = roll(i, j, 6), q = roll(i, j, 4);
     if (!bare(x, z) && flat(x, z)) {
-      const area = land.paintAt(x, z), r = ribbonAt(land, x, z), wave = .5 + .5 * Math.sin(x * .19 + Math.sin(z * .15) * 2) * Math.sin(z * .17 + 1.3), d = r || area === 'bare' ? null : driftAt(area, x, z), s = .80 + .5 * roll(i, j, 7), l = .92 + .16 * roll(i, j, 9), a = (roll(i, j, 8) - .5) * 1.5, y = H.groundAt(x, z) - .05;
+      const area = land.paintAt(x, z), r = ribbonAt(land, x, z), wave = .5 + .5 * Math.sin(x * .19 + Math.sin(z * .15) * 2) * Math.sin(z * .17 + 1.3), face = r ? null : faceAt(land, x, z), knoll = Math.hypot(x - land.bosses[0].at[0], z - land.bosses[0].at[1]) < 22, d = r || area === 'bare' ? null : face || (knoll ? null : driftAt(area, x, z)), s = .80 + .5 * roll(i, j, 7), l = .92 + .16 * roll(i, j, 9), a = (roll(i, j, 8) - .5) * 1.5, y = H.groundAt(x, z) - .05;
       const flower = r ? (q < 1 - .55 * r.edge ** 5 ? KIND_OF[r.i] : null) : d && q < d.k * .85 ? d.id : null;
       if (flower) { const F = SMALL[flower]; v = { x, z, y, green: 13, s: s * (r ? .98 : .92), tall: F.tall, a, l, f: ID[flower], size: F.size * (.9 + .25 * e) }; }
       else if (area === 'bare') { if (q < .05 + .10 * wave) v = { x, z, y, green: 15, s: s * 1.1, tall: .75, a, l: .55 + .3 * e, f: e < .16 ? ID.ember : -1, size: .15 }; }
@@ -95,7 +95,7 @@ export function createCover({ land, H, root, wide }) {
 
   // ---------- the ribbons far away: bigger clumps, in place from the start, one draw per square. They hand over to the real ones near the hero ----------
   const far = paint(true), STEP = 1.5, squares = new Map(), G = plant(1, 9);
-  for (let j = Math.ceil(z0 / STEP); j < z1 / STEP; j++) for (let i = Math.ceil(x0 / STEP); i < x1 / STEP; i++) { const x = (i + .8 * roll(i, j, 81)) * STEP, z = (j + .8 * roll(i, j, 82)) * STEP, r = ribbonAt(land, x, z), k = r ? KIND_OF[r.i] : driftAt(land.paintAt(x, z), x, z, .45)?.id; if (!k || r?.edge > .9 || bare(x, z) || !flat(x, z)) continue; const key = Math.floor(x / 45) + ',' + Math.floor(z / 45); if (!squares.has(key)) squares.set(key, []); squares.get(key).push({ x, z, y: H.groundAt(x, z) - .08, green: 13, s: 1.75 + .5 * roll(i, j, 83), tall: .42 * SMALL[k].tall, a: (roll(i, j, 84) - .5) * 1.4, l: .94 + .14 * roll(i, j, 85), f: ID[k], size: SMALL[k].size * 2.05 }); }
+  for (let j = Math.ceil(z0 / STEP); j < z1 / STEP; j++) for (let i = Math.ceil(x0 / STEP); i < x1 / STEP; i++) { const x = (i + .8 * roll(i, j, 81)) * STEP, z = (j + .8 * roll(i, j, 82)) * STEP, r = ribbonAt(land, x, z), k = r ? KIND_OF[r.i] : Math.hypot(x - land.bosses[0].at[0], z - land.bosses[0].at[1]) < 22 ? faceAt(land, x, z)?.id : driftAt(land.paintAt(x, z), x, z, .45)?.id; if (!k || r?.edge > .9 || bare(x, z) || !flat(x, z)) continue; const key = Math.floor(x / 45) + ',' + Math.floor(z / 45); if (!squares.has(key)) squares.set(key, []); squares.get(key).push({ x, z, y: H.groundAt(x, z) - .08, green: 13, s: 1.75 + .5 * roll(i, j, 83), tall: .42 * SMALL[k].tall, a: (roll(i, j, 84) - .5) * 1.4, l: .94 + .14 * roll(i, j, 85), f: ID[k], size: SMALL[k].size * 2.05 }); }
   for (const list of squares.values()) { const g = G.clone(), w = new THREE.InstancedBufferAttribute(new Float32Array(list.length * 4), 4), o = new THREE.InstancedMesh(g, far, list.length); g.setAttribute('what', w); list.forEach((v, n) => set(o, w, n, v)); o.computeBoundingSphere(); o.boundingSphere.radius += 2; o.userData.painted = true; o.matrixAutoUpdate = false; o.name = 'fields'; root.add(o); }
   return { update, mesh };
 }

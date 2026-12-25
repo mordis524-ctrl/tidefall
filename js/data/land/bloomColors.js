@@ -21,7 +21,7 @@ export const LOOK = {     // sky, light and grade (js/data/zoneLooks.js explains
   sun: { color: '#fff0c8', strength: 2.5, softness: 2 },
   fill: { sky: '#a8d8ff', ground: '#ffd9a0', strength: 1.25, bounce: '#ffe2ac', intensity: .4 },
   grade: { shadows: '#5a48a0', highlights: '#fff0c0', saturation: 1.1, contrast: 1.05 },
-  bloom: .3, ao: .5, aoFar: 70, rays: .12, wind: 1.5,
+  bloom: .3, ao: .5, aoFar: 34, rays: .12, wind: 1.5,
   actor: { glow: '#fff0c0', intensity: .55 },
   water: { main: '#1fa8d0', accent: '#7ff0e8', glow: '#ffffff', intensity: .9, speed: .6, scale: 1.1 }, ice: { main: '#7fd0ff', accent: '#dff8ff', glow: '#ffffff', intensity: .6 },
   surface: { main: '#f0a070', accent: '#fff0c0', glow: '#ffd890', intensity: .1 }, verge: { main: '#7cbc58', accent: '#dcec78', glow: '#fff0a0', intensity: .12 }, pieces: {},
