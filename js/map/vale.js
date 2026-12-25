@@ -37,7 +37,7 @@ export function chart({atlas,player,hud,enemies},trip){
       if(foe&&dist(x,z,[foe.g.position.x,foe.g.position.z])<giantRules.notice)m[g.id]=true;
       const wins=hero.worldBosses?.[g.id];
       if(wins)add([g.at[0],g.at[1]+giantRules.marker],g.name,'wing',ink.mint,{detail:'Memorial · '+wins+' won'});
-      else if(m[g.id])add(g.at,g.name,'skull',ink.rose,{detail:'World boss · Lv '+g.level});
+      else if(m[g.id]&&!atlas.marks/* MARKS: his seal instead */)add(g.at,g.name,'skull',ink.rose,{detail:'World boss · Lv '+g.level});
     }
     if(log.seen(square))add(square,sites.village,'flower',ink.blossom);
     if(log.seen(court))add(court,sites.castle,'iceCrown',ink.text);

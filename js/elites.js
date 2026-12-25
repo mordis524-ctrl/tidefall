@@ -66,6 +66,7 @@ export function createElites(ctx) {
       if (i < parts.length - 1) { g.fillStyle = '#ffe9b8'; g.strokeText('·', x + w[i] + 10, 120); g.fillText('·', x + w[i] + 10, 120); } x += w[i] + gap; });
     const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true }));
+    g.font = `bold ${fs + 2}px Fraunces, Georgia, serif`; sp.userData.half = g.measureText(name).width / 640 * 1.55; sp.userData.line = .16;   // MARKS: half as wide as the name, and how far it stands over the middle (meters)
     sp.scale.set(3.1, .73, 1); sp.renderOrder = 12; return sp;
   }
 

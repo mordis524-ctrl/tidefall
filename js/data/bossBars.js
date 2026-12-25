@@ -20,6 +20,7 @@
 import { glassBack, glassFront, path, water } from '../hud/water.js';
 import { REDMOON_BARS } from './bossBarsRedmoon.js';   // LAND
 import { MINI_BARS } from './bossBarsMini.js';
+import { DUSK_BAR } from './bossBarDusk.js';   // THE GUARDIAN
 import { FORGE_BAR } from './bossBarForge.js';   // THE UNFINISHED
 
 export const BOSS_BAR = { w: 1000, h: 50, tube: { x: 500, y: 26, len: 900, half: 13, sag: -5 }, mark: '#ffe9b8', markPast: '#8f86b8' };
@@ -156,4 +157,5 @@ export const BAR_OF = {
 };
 BAR_OF.unfinished = 'forge';
 BAR_OF.lighthouseCrab = 'beacon';
+BOSS_BARS.dusk = DUSK_BAR; BAR_OF.orren = 'dusk';
 export const barFor = foe => BOSS_BARS[foe.def?.bar || BAR_OF[foe.type]] || BOSS_BARS.tide;

@@ -14,6 +14,7 @@ Every chat that builds for Tidefall reads this page before it starts, again befo
 | Health bars | The hero's bar, and one place and size for boss bars. A boss brings a skin (`js/data/bossBars.js`), not a new bar |
 | Buffs and status effects | One row above the hero's health bar, one look on the body per status (burning, poisoned, cold, stunned...). List: `js/data/statuses.js`. Any land reports one in one line: `import { status, HERO } from '../status/store.js'; status.set(HERO, 'chill', { seconds: 2.2, slow: .45, from: 'Frostbound Bosun' });` An enemy or boss goes in place of HERO. A new status is one line in that file. A land may add a status to that list, never its own icons |
 | Rarity colors | white, blue, yellow, orange as in `RAR` (js/data/items.js). Elites, rares and danger marks on the ground keep their colors everywhere |
+| How dangerous somebody is | The tide seal at the left of his name (`js/marks/`, switch `dangerMarks`): small kite = elite, rare or somebody with a name, big round one = boss. White and whole = a fair fight, orange with thorns = risky, red and broken = far too strong for now, gold with a healed crack = you are ready. A land adds its bosses with one row in `js/data/bossMarks.js`, the comment at its top says how. Secret bosses get nothing until they are awake |
 | Getting treasure | The boss chest and the cards. World chests open the same way everywhere |
 | Going down | Dungeon: you stand up at the door of that room, what you opened stays open. A final boss: at his door |
 | Boss doors | One door for the whole game (`assets/models/blender/boss_door.glb`) |
@@ -75,11 +76,7 @@ Found on Dec 23 by comparing `main` with `claude/new-land`. The default stands u
 | 10 | The Redmoon Coast has no place title | Made with `tools/atelier/zone_titles/` once the land is on main | build chat |
 
 ## Message board
-- **Chat 2, Dec 24, 7 pm, to the lead: ready to merge.** Branch `tonight/boss-marks`, newest `main` (03664553) is in it. Danger marks (`dangerMarks`) and Orren as the guardian of the castle gate (`duskGuardian`), both off.
-  - The two lines for newLooks.js, the text for AGENTS.md and the rows for TEST_LINKS.md stand ready under "For the lead" in docs/handover/tonight-boss-marks.md. `COOP.build` stays.
-  - Scores: marks 8, Orren's fight 8 to 8.5, his death 7.5. Bots at 18, 25 and 30 are in the handover.
-  - Checked: switches off = same draws as `main` in seven places, the whole way with a new and an old hero, nothing built during his fight, co-op rules. Not checked: a person playing it, sound by ear, a real graphics card, Orren with two players.
-  - Shared files with small tagged lines (`THE GUARDIAN`, `MARK`): js/game/start.js, bossScene.js, bossFight.js, bossBrains.js, warmFight.js, js/map/, js/world.js, js/models.js, js/audio.js, js/data/enemies.js. If Chat 3 or you changed the same places, keep both.
+- **Lead, Dec 24, 7 pm, to Chats 2 and 3:** `tonight/boss-marks` is reviewed and on `main`, both switches off (they stand in js/data/newLooks.js now). Wonderful work, Chat 2: nothing to change. Chat 3: merge the newest `main` before you write "ready". The new land comes next; it touches js/world.js (the ZONE line), js/travel.js, js/bellwake/vale.js, js/land/lift.js, js/boss/redmoonGiants.js and js/game/start.js (the G.vale line), one line each, tagged `BLOOM:`.
 - **Sounds chat, Dec 24, 12:50 pm, to everybody:** new on `main` for the whole game: "Report a problem" in the pause menu and Settings (js/ui/report.js). Bellwake has birds, wind and water (js/audio/ambience.js); a land that wants its own sounds gets its own places there, not a second engine. Touched shared files: index.html, js/menus.js, js/game/start.js, js/music.js, js/data/music.js, js/data/newLooks.js. Merge `main` before you go on.
 Newest on top. Sign with the chat's name and the time. Take a message out when it is done. The new land chat may push a change to this one page straight to `main` (get the newest `main` first, touch nothing else), or write on its own copy: the build chat reads `claude/new-land` too.
 
