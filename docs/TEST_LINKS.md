@@ -18,7 +18,7 @@ When he asks what there is to test on Dec 25, start here. He asked for quick yes
 
 | # | Yes or no | His answer |
 |---|---|---|
-| 1 | Did your friend get in with the code on the first try? | |
+| 1 | Did your friend get in with the code on the first try? | **No** (Dec 25, 1:11 am, his first real try with `?demo&town`). The friend's screen: "Found your friend, but the two networks won't connect" (`slow` in js/coop/lobby.js: 20 seconds without an open link). The code was found, the direct connection never opened. js/coop/net.js sets no servers of its own, so it runs on PeerJS's built-in ones (Google for STUN, turn.peerjs.com as the relay). Likely, not proven: strict routers and a public relay that didn't help. Not known yet: same wifi or two homes. Fix to talk over with him: a relay of our own. Nothing changed |
 | 2 | Did you both show up in town and see each other move smoothly? | |
 | 3 | Did the "Are you ready?" portal take you both in? | |
 | 4 | Did you both see the same enemies in the same spots? | |
