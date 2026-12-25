@@ -9,6 +9,8 @@
 #bossScene.on.may .skip{opacity:.75}
 #bossName{position:fixed;left:50%;bottom:3.5vh;width:min(80vw,142vh);transform:translateX(-50%);transform-origin:50% 60%;z-index:31;pointer-events:none;display:none}
 body.bossScene :is(#top,#bottom,#bossBar,#banner,#toast,#lootL,#dmg,#lowhp,#treasureBtn,#runPips,#wave,#tfMini,#bossTest,.coFriend,.coFeed){visibility:hidden}
+/* THE NEW KEEP (switch bossDeaths): nothing else on the screen during a boss's scenes */
+body.loneDeaths.bossScene :is(#qTrack,#demoShout,#statusRow,#zoneTitle,#qMoment,#learnShow){visibility:hidden!important}
 #edgeMarks{position:fixed;inset:0;z-index:6;pointer-events:none;overflow:hidden}
 #edgeMarks i{position:absolute;left:0;top:0;width:136px;height:112px;visibility:hidden;will-change:transform}
 #edgeMarks svg{display:block;width:100%;height:100%;filter:drop-shadow(0 2px 5px #0009)}

@@ -93,6 +93,9 @@ export const NEW = {
   fewLamps: false,       // SPEED: only the lamps that light something in this picture are real ones (js/graphics/lampPool.js, numbers in js/data/lampPool.js)
   autoSharp: false,      // SPEED: a computer that can't keep up works out fewer dots, a little softer and a lot faster (js/game/sharpen.js, numbers in js/data/sharpness.js)
   demoFix: true,         // DEMO FIXES on by the owner's word (Dec 24, 11:34 pm: 120 FPS on his 3080, it was 24): the hero mark's stencil is no longer copied (24 FPS on Windows, js/graphics/post.js), only trees open for the hero in Bellwake, the lookout has a glow and is easier to use, Mistralune walks in the far view, no yellow trail
+  demoKeep: false,       // THE NEW KEEP (owner, Dec 24, 11:17 pm; waits for his test, ?demo&new=demoKeep): the demo's Drowned Keep is the real map with the Captain and the Tollkeeper (js/data/mapWish.js). Turns on movingBosses and bossDeaths too, and the demo's new fight numbers (js/data/demo/fights.js)
+  movingBosses: false,   // THE NEW KEEP: the Captain and the Tollkeeper make you move, with something new in every phase (numbers in js/data/bossMoves.js)
+  bossDeaths: false,     // THE NEW KEEP: when a boss dies the hero, all effects, numbers and bars are gone and the camera comes close (js/game/bossScene.js, js/boss/deathStage.js)
   smallFixes: false,     // SMALL FIXES (owner, Dec 24, 11:34 pm; waits for his test, ?demo&new=smallFixes): Lookout Hill (camera never inside the rock, clicks go through it, the race trail stays off it), the Bag's moon, birds that fly forward, the Keep's door shut until the story opens it, a hero who doesn't grow in a crowd, bubbles over everything you point at (js/hud/sayTip.js; turns abilityTips on), a cursor you can find (js/ui/cursor.js)
   readyCheck: false,    // "Are you ready?" before a dungeon, alone or for two (js/ui/ready.js, js/coop/gate.js, words in js/data/ready.js). On in the demo
   coopAggro: true,     // two players: packs split up, elites go for whoever hurt them most, bosses take turns, with a mark under the hero whose turn it is (js/coop/aggro.js, turnMark.js, numbers in js/data/coop.js)
@@ -116,6 +119,8 @@ export const NEW = {
   if (P.has('opening')) NEW.opening = NEW.abilityUnlocks = true;   // OPENING
   if (on) for (const k of on.split(',')) if (k in NEW) NEW[k] = true;
   if (NEW.smallFixes) NEW.abilityTips = true;
+  if (P.has('demo') && P.get('map') === 'new') NEW.demoKeep = true;   // THE NEW KEEP: the friend's page only gets `map` from the host (js/coop/lobby.js)
+  if (NEW.demoKeep) NEW.movingBosses = NEW.bossDeaths = true;
   if (q) for (const k of q === 'all' ? Object.keys(NEW) : q.split(',')) if (k in NEW) NEW[k] = false;
 }
 

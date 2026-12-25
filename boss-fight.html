@@ -1,0 +1,36 @@
+<!doctype html>
+<!-- ONE BOSS FIGHT, THEN IT'S OVER (the owner, Dec 25): a link for somebody who only wants to try a boss. Start card, his door, the fight, his chest, an end card.
+  boss-fight.html                 pick a hero, then fight The Tollkeeper in his own room (the new Keep, &map=new&room=11)
+  boss-fight.html?cls=mage        skip the start card    &lvl=6 the hero's level (default 6; the boss follows it)
+  The game itself is not changed: the rules of this page are in js/boss/oneFight.js. Asks for the game's password like every other page. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tidefall: The Tollkeeper</title>
+<style>
+@font-face{font-family:Fraunces;src:url(assets/fonts/Fraunces_700Bold.ttf);font-weight:700}
+@font-face{font-family:Nunito;src:url(assets/fonts/Nunito_700Bold.ttf);font-weight:700}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%}
+body{display:grid;place-items:center;min-height:100vh;padding:24px;color:#eafcff;font:700 18px/1.45 Nunito,system-ui,sans-serif;background:#0b1d3c url(assets/art/tollkeeper-fight.jpg) right center/cover fixed}
+main{width:min(720px,100%);padding:30px 34px;border-radius:26px;background:#0a1f3cde;border:2px solid #7fe0cf;box-shadow:0 0 0 5px #07122e,0 20px 60px #040a1acc}
+h1{margin:0;font:700 clamp(36px,6vw,54px)/1.05 Fraunces,Georgia,serif;color:#ffd98a}p{margin:10px 0 20px}
+.pick{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+button{padding:16px 12px;border-radius:16px;border:2px solid #ffd98a;background:#173a63;color:#fff;font:700 22px Fraunces,Georgia,serif;cursor:pointer}
+button small{display:block;margin-top:4px;font:700 15px/1.3 Nunito,system-ui,sans-serif;color:#bfeef0}
+button:hover,button:focus-visible{background:#24588f;outline:none;box-shadow:0 0 0 4px #ffd98a66}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;margin:24px 0 0}dt{color:#ffd98a}dd{margin:0}
+@media(min-width:1000px){body{justify-items:start;padding-left:4vw}main{width:min(600px,50vw)}}
+@media(max-width:560px){.pick{grid-template-columns:1fr}main{padding:22px}}
+</style></head><body>
+<main><h1>The Tollkeeper</h1><p>One boss fight, about five minutes. Pick a hero.</p>
+<div class="pick"><button data-cls="warrior">Warrior<small>Up close, tough</small></button><button data-cls="mage">Mage<small>Spells from afar</small></button><button data-cls="ranger">Ranger<small>Easiest first try</small></button></div>
+<dl><dt>Click</dt><dd>Walk, or attack what you click</dd><dt>Q W E R</dt><dd>Your abilities. R is the big one</dd><dt>Space</dt><dd>Dodge</dd><dt>2</dt><dd>Drink a potion</dd><dt>Tip</dt><dd>When the water rises, stand on one of the round raised stones</dd></dl></main>
+<script>
+{
+  const P = new URLSearchParams(location.search), HEROES = { warrior: 'Riftbound', mage: 'Voidreaper', ranger: 'Longbow' };
+  const play = cls => {
+    const Q = { play: '', zone: 'drownedKeep', map: 'new', room: '11', cls, gear: HEROES[cls], lvl: P.get('lvl') || '6', oneFight: 'tollkeeper' }; for (const k in Q) P.set(k, Q[k]);
+    history.replaceState(0, '', '?' + P);
+    fetch('index.html').then(r => r.text()).then(h => { h = h.replace(/(<script type="module"[^>]*src="[^"]*main\.js[^"]*"[^>]*><\/script>)/, '$1<script type="module" src="js/boss/oneFight.js"><\/script>'); document.open(); document.write(h); document.close(); });
+  };
+  for (const b of document.querySelectorAll('[data-cls]')) b.onclick = () => play(b.dataset.cls);
+  if (HEROES[P.get('cls')]) play(P.get('cls'));
+}
+</script></body></html>

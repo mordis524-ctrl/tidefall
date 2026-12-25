@@ -9,6 +9,7 @@ import { ORREN_PLACE } from '../data/duskGuardian.js';   // THE GUARDIAN
 import { BOSS_KITS } from '../data/bossKits.js';
 import { createBossDoor } from '../boss/door.js';
 import { createScenes } from '../boss/entrance.js';
+import { createDeathStage } from '../boss/deathStage.js';
 import { cue } from '../boss/sculptMotion.js';
 import { layoutRun } from '../runs/runLayout.js';
 import { pickRun } from '../runs/runPicker.js';
@@ -20,7 +21,7 @@ import { EDIT, ZONE, groundY } from '../world.js';
 import { coop } from '../coop/state.js';   // CO-OP
 import { menuOpen } from '../menus.js';
 import * as THREE from 'three';
-import { resetBoss, spawnBoss, BRAINS, G, IS_TOWN, LAB, arrows, burst, clearAim, clearRun, dungeon, enemies, engine, gLoot, gameCam, heroModel, killEnemy, player, poof, poseEnemy, ringFx, st, toggleInv, updPots, visuals } from './index.js';
+import { fx, resetBoss, spawnBoss, BRAINS, G, IS_TOWN, LAB, arrows, burst, clearAim, clearRun, dungeon, enemies, engine, gLoot, gameCam, heroModel, killEnemy, player, poof, poseEnemy, ringFx, st, toggleInv, updPots, visuals } from './index.js';
 
 const HIS = !!NEW.vesperlock && ZONE.id === 'bellwake' && !!ZONE.openVale && !EDIT && !LAB && typeof document !== 'undefined';   // VESPERLOCK: his door stands in the open Vale, with or without the switch `bossDoor`
 const OPEN = ZONE.id === 'bellwake' && !!ZONE.openVale && !EDIT && !LAB && typeof document !== 'undefined', GUARD = !!NEW.duskGuardian && OPEN, GUARD_TEST = GUARD && new URLSearchParams(location.search).get('bossTest') === 'orren';   // THE GUARDIAN: Orren in front of the castle gate. He has no boss door
@@ -34,6 +35,8 @@ const scenes = ON ? createScenes({ scene, camera, player, groundY, burst, ringFx
 const gate = HIS ? { x: VESPER_PLACE.door[0], z: VESPER_PLACE.door[1], ux: 0, uz: -1 } : GUARD ? null : ON && !ZONE.scenes ? ZONE.map ? ZONE.layout.final : layoutRun(pickRun(RUNS[ZONE.run], ZONE.runSeed ?? null)).gates.at(-1) : null;
 const door = ON && gate && !PLAIN ? createBossDoor({ scene, gate, groundY, zone: ZONE.id }) : null; door?.show(false);
 if (HIS) { door.his = HIS_DOOR; door.show(true); }
+const lone = ON && NEW.bossDeaths ? createDeathStage({ scene, player, fx }) : null;   // THE NEW KEEP: his last scene belongs to him alone
+if (lone && typeof document !== 'undefined') document.body.classList.add('loneDeaths');
 const who = () => GUARD_TEST ? 'orren' : HIS ? 'vesperlock' : ZONE.boss || 'captain';
 
 const ARENA_IN = gate ? [gate.x + gate.ux * 7, gate.z + gate.uz * 7] : ZONE.bossSpawn ? [ZONE.bossSpawn[0], ZONE.bossSpawn[1] + 8] : [0, 8];   // where you stand when the door is behind you (the boss test)
@@ -84,8 +87,8 @@ export const bossScene = {
     for (const b of Object.values(BRAINS)) b.clear();
     for (const o of enemies) if (o !== e && !o.dead) { clearAim(o); poof(o.g.position.x, o.g.position.z, 1); o.dead = .001; }
     for (const a of arrows) scene.remove(a.m); arrows.length = 0;
-    $('bossBar').style.display = 'none'; toggleInv(false); scenes.clear(); queued = null;
-    scenes.die(e, () => { e.buried = true; if (coop.guest) { queued?.(); queued = null; } else killEnemy(e); }); return true;
+    $('bossBar').style.display = 'none'; toggleInv(false); scenes.clear(); queued = null; if (lone) { engine.clear(); st.spin = 0; lone.begin(); }
+    (lone?.act || (f => f()))(() => scenes.die(e, () => { lone?.end(); e.buried = true; if (coop.guest) { queued?.(); queued = null; } else killEnemy(e); })); return true;
   },
   // CO-OP, the friend's browser: "he is dead" came while his last scene still plays here. true = it waits for the end.
   hold(e, f) { if (!e?.dying || e.buried || !scenes?.active) return false; queued = f; return true; },
@@ -102,13 +105,14 @@ export const bossScene = {
   skip(force) { return scenes?.skip(force) || false; },
   get waiting() { return !!door && !door.loaded; },   // the loading screen waits for the door (js/game/warmFight.js)
   warm(type, mdl, def) { if (!scenes) return { objects: [], done() {} }; const w = scenes.warm(type, mdl, def); door?.warm(true); return { objects: w.objects, done() { w.done(); door?.warm(false); } }; },
-  clear() { if (!scenes) return; scenes.clear(); free = true; queued = null; over = 0; },
+  clear() { if (!scenes) return; lone?.end(); scenes.clear(); free = true; queued = null; over = 0; },
   update(dt) {
-    if (!scenes) return; scenes.update(dt);
+    if (!scenes) return; if (lone?.on) lone.act(() => scenes.update(dt)); else scenes.update(dt);
     if (scenes.active) standStill(dt);
     if (over > 0 && (over -= dt) <= 0) release(G.boss);
   },
   camera: dt => !!scenes?.camera(dt),
+  clean: () => lone?.hold(),   // js/game/start.js, right before the picture
   // both hands on the leaves: after the hero's own animation (js/game/start.js)
   hands() {
     const on = scenes?.kind === 'door', body = heroModel.body; if (!body) return;

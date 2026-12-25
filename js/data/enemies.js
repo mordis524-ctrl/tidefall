@@ -2,6 +2,7 @@ import { TOLL_BODY } from './tollkeeper.js';
 import { HUSH_BODY } from './hush.js';
 import { CRAB_BODY, CRAB_LEVEL } from './lighthouseCrab.js';
 import { FAIR } from './bossFair.js';
+import { BOSS_MOVES } from './bossMoves.js';
 import { UNFIN_BODY } from './unfinished.js';
 import { VESPER_BODY, VESPER_LEVEL } from './vesperlock.js';
 import { ORREN_BODY, ORREN_LEVEL, ORREN_HEALTH, ORREN_BLOW } from './duskGuardian.js';   // THE GUARDIAN
@@ -74,4 +75,5 @@ export const OLD_LOOKS=Object.fromEntries(Object.entries(ENEMIES).map(([id,d])=>
 for(const id in NEW_ENEMY)if(NEW[id])Object.assign(ENEMIES[id],NEW_ENEMY[id]);
 for(const id of ['captain','iceTroll','emberTyrant'])if(NEW[id])Object.assign(ENEMIES[id],NEW_BOSS[id]);
 // FAIR FIGHTS: health that fits the new fights (js/data/bossFair.js)
+if(NEW.movingBosses)for(const id in BOSS_MOVES)ENEMIES[id].hp=Math.round(ENEMIES[id].hp*BOSS_MOVES[id].health);   // THE NEW KEEP (js/data/bossMoves.js)
 if(NEW.fairFights)for(const id in FAIR.bosses)if(ENEMIES[id])ENEMIES[id].hp=Math.round(ENEMIES[id].hp*(FAIR.bosses[id].health||1));
