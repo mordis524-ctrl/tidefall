@@ -44,7 +44,7 @@ export function createPuffs({ land, H, root, sunDir, views = () => null }) {
         float z=t.b*2.-1.; vec3 n=normalize(vec3(p,z*.9+.1)); float day=dot(n,sunV)*.5+.5, back=max(0.,-sunV.z), rim=smoothstep(.35,1.,r);
         float v=clamp(day*.80+.55*(t.r-.72)+.10*rim*back,0.,1.); vec3 c=v<.38?mix(c0,c1,v/.38):v<.72?mix(c1,c2,(v-.38)/.34):mix(c2,c3,(v-.72)/.28);
         c=mix(c,mix(h0,h1,clamp(t.r*1.5-.1,0.,1.))*mix(.72,1.08,day),t.g*.95); float core=exp(-r*r*5.5); c=mix(c,glowC*.98,core*.55*(1.-t.g*.9)); c+=glowC*back*pow(rim,1.5)*.22; c=min(c,vec3(.985));
-        float a=clamp(t.a*1.12,0.,1.), ball=sqrt(max(0.,1.-r*r)); vec3 milk=mix(mix(c1,c2,.5+.5*dot(normalize(vec3(p,ball+.05)),sunV)),glowC,.55*core); float m=mix(.40,.72,smoothstep(26.,12.,-mid.z-k.z)*smoothstep(1.2,2.6,k.z))*smoothstep(0.,.8,ball)*(k.x>1.5?.45:1.);      // the soft body between the hairs
+        float a=clamp(t.a*1.12,0.,1.), ball=sqrt(max(0.,1.-r*r)); vec3 milk=mix(mix(c1,c2,.5+.5*dot(normalize(vec3(p,ball+.05)),sunV)),glowC,.55*core); float m=mix(.40,.90,smoothstep(26.,12.,-mid.z-k.z)*smoothstep(1.2,2.6,k.z))*smoothstep(0.,.8,ball)*(k.x>1.5?.45:1.);      // the soft body between the hairs
         vec3 rgb=(c*a+milk*m*(1.-a))*dim; a=a+m*(1.-a);
         float halo=exp(-max(0.,r-.55)*3.4)*smoothstep(1.40,.85,r); rgb+=glowC*halo*(.17+.12*back+.03*sin(gustT*.8+k.y*20.))*(1.-a);       // light around it
         float near=smoothstep(3.2,7.5,-mid.z-k.z*.3), dist=smoothstep(70.,420.,-mid.z); rgb=mix(rgb,haze*a,dist*.62);

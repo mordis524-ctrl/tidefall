@@ -55,7 +55,7 @@ uniform vec3 ${Object.keys(C).join(',')};\n${ROCK}${STONE}\nfloat tfStony=0.;\n`
           rock=mix(rock,vec3(.80,.90,1.),smoothstep(-6.,-34.,tfAt.y)*.85);                                        // down where the clouds are
           diffuseColor.rgb=mix(diffuseColor.rgb,rock,steep); tfStony=steep*(1.-hang); }`)
         .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nif(tfStony>0.) normal=normalize(normal+(viewMatrix*vec4(tfLean3,0.)).xyz*.95*tfStony);')
-        .replace('#include <opaque_fragment>', 'outgoingLight+=bareHot*tfHot*1.25; outgoingLight=mix(outgoingLight,tfAir,tfDeep(tfAt.y));\n#include <opaque_fragment>');
+        .replace('#include <opaque_fragment>', 'outgoingLight+=bareHot*tfHot*1.25; outgoingLight=mix(outgoingLight,tfAir,tfDeep(tfAt.y)*(1.-.75*tfStony));\n#include <opaque_fragment>');
     };
     return m;
   };
