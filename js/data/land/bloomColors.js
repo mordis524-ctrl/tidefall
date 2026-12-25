@@ -30,7 +30,7 @@ export const LOOK = {     // sky, light and grade (js/data/zoneLooks.js explains
 export const FLORA = {
   white: ['#8a68c0', '#b898dc', '#dcc0e0', '#ecdcdc', '#f2ead8', '#f6f0e0'], gold: ['#a83c1c', '#dc6814', '#f49a18', '#f8bc2c', '#f8d858', '#f4e48c'], glow: ['#d08098', '#f0b070', '#f4d080', '#f4e4a8'], heart: ['#a8501c', '#f09a24', '#ffd860'],
   stalk: ['#8a3a5c', '#c8685c', '#d8b060', '#c8dc6c', '#e8f090'], leaf: ['#1f6a4c', '#3c9a4c', '#7cc84a', '#c8e85c'], pod: ['#2c1030', '#5a2048', '#a8c860'],
-  clock: ['#8f7fc4', '#d9c6e6', '#fff3dc', '#fffdf2'], clockGlow: '#ffc65a', clockStalk: ['#7a3350', '#b8605a', '#c8a45c', '#a8cc62', '#d8ec8c'],        // the white clocks (js/land/bloom/puffs.js): shade to light, the light of the heart, the stalk from its foot up
+  clock: ['#8f7fc4', '#d9c6e6', '#fff3dc', '#fffdf2'], clockGlow: '#ffc65a', clockStalk: ['#8a4458', '#b87c58', '#a8b45c', '#a4cc62', '#dcf09a'],        // the white clocks (js/land/bloom/puffs.js): shade to light, the light of the heart, the stalk from its foot up
   poppies: [['#4a0c28', '#b01430', '#f03028', '#ff5a3c', '#ff9468'], ['#6a1c18', '#d8481a', '#ff7a1c', '#ffa83c', '#ffd884'], ['#4a0c40', '#b0186c', '#f03a94', '#ff74b4', '#ffb4d4'], ['#6a4470', '#c08cb0', '#e4c4c4', '#ecdcd0', '#f0e8dc']],
   cushions: [['#7a1430', '#e03028', '#ff6a3c', '#ffb06a'], ['#6a589c', '#b8a4cc', '#e0d4d4', '#ece6dc'], ['#28348c', '#4a74f0', '#7aa8ff', '#c8e0ff'], ['#7a1458', '#e83c90', '#ff80b8', '#ffd0dc']],
   rock: ['#9a3c5c', '#d8685c', '#f8946c', '#ffc090', '#ffecd0'], hat: ['#4a9a48', '#8ccc4c', '#d4ec68'],
@@ -40,7 +40,7 @@ export const AIR = {      // sky, clouds, the sea of clouds (js/land/bloom/sky.j
   cloud: ['#ffffff'], cloudLow: ['#dccfe8', '#a9a4e0'],
   sea: ['#f6f2f4', '#d8d0ee', '#9aa4e4'],
 };
-export const WATER = { deep: '#0f8fc4', body: '#25c0d8', light: '#8ff4ec', foam: '#e6f4f4' };
+export const WATER = { deep: '#1478c4', body: '#1fb4d8', light: '#7ff0e4', foam: '#f2fafa', shore: '#d8f0c8', pads: ['#1f7a4c', '#3fa850', '#8cd45c'], lotus: ['#e04c98', '#ff94c8', '#fff0f4'] };
 export const CAVERN = { deep: '#1a1050', body: '#5a48e0', light: '#9ff2ff', crystal: ['#3a24a8', '#6a54f0', '#8f9cff', '#b4f0ff', '#f4ffff'] };
 
 // The small flowers: which shape (HEADS in js/land/bloom/cover.js), c = [deep, body, light, heart, shaded side, rim of the heart], size of a head and height of the plant in meters. Twelve at most.
