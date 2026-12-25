@@ -21,6 +21,7 @@ import { createDance } from './dance.js';   // THE NEW KEEP: moves that make you
 const PLAIN = ['melee', 'melee2'];
 export function createTollkeeper(env) {
   const { looks, props, skin, wounds, sfx, banner, toast, rand } = env, A = K.arena;
+  if (NEW.movingBosses) K.extraMoves = [...(K.extraMoves || []), { key: 'whirl', name: 'Whirl' }, { key: 'cross', name: 'Cross' }];   // the boss test panel
   let boss = null, ai = true, pendingR = false, mirrored = false, blow = 0, bowed = false, bellHurt = 0, far = 0;   // far = seconds the hero has stayed out of his way (K.far)
   // tide.phase: null, 'rise' (he has rung, it comes), 'high', 'drain'
   const tide = { phase: null, t: 0, hit: false }, rings = [], drops = [], bells = [];

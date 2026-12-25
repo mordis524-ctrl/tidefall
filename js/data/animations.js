@@ -512,6 +512,6 @@ ANIMATIONS.push(
 // MOVES THAT MAKE YOU MOVE (switch `movingBosses`): water out of the floor where a shape has hit (js/fx/bossMoveFx.js, js/data/bossMoves.js).
 // run = how much of the time passes until the last jet starts
 ANIMATIONS.push(
-  captain('tideSurf', 'Water shoots out of the yard', 'waterJets', { color: [.06, .74, .72], foam: [.86, 1.1, 1.02], shadow: [.01, .16, .24], duration: .85, height: 2.1, wide: .62, run: .3 }),
-  captain('tollSurf', 'Water shoots out of the Toll House', 'waterJets', { color: [.05, .56, .66], foam: [.92, 1.02, .82], shadow: [.02, .10, .24], duration: .9, height: 2.5, wide: .66, run: .3 })
+  captain('tideSurf', 'Water shoots out of the yard', 'waterJets', { color: [.06, .74, .72], foam: [.86, 1.1, 1.02], shadow: [.01, .16, .24], duration: .9, height: 2.3, wide: .95, run: .28 }),
+  captain('tollSurf', 'Water shoots out of the Toll House', 'waterJets', { color: [.05, .56, .66], foam: [.92, 1.02, .82], shadow: [.02, .10, .24], duration: .95, height: 2.7, wide: 1, run: .28 })
 );

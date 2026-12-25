@@ -29,7 +29,7 @@ export const BOSS_MOVES = {
       beats: [null, null, [{ disc: 6.2, at: 2.4, warn: 2.4 }]] },
   },
   tollkeeper: {
-    health: 1.2, hurt: 1.45,
+    health: 1.15, hurt: 1.25,
     warn: 'tollTelegraph', surf: 'tollSurf',
     // phase 2: the clapper on its chain, far out first, then right around him: in, and out again
     whirl: { clip: 'melee', clip2: 'melee2', cooldown: [0, 15, 14], first: 5, from: 2, damage: 46, knock: 1.6, turns: 1, after: 1.2, say: 'Get in close, then out again!',

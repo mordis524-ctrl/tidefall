@@ -19,7 +19,7 @@ import { BOSS_MOVES } from '../data/bossMoves.js';
 import { createDance } from './dance.js';   // THE NEW KEEP: moves that make you move (switch `movingBosses`)
 
 export function createDrownedCaptain(env) {
-  const K = BOSS_KITS.captain, A = K.arena;
+  const K = BOSS_KITS.captain, A = K.arena; if (NEW.movingBosses) K.extraMoves = [{ key: 'spin', name: 'Spin' }, { key: 'rake', name: 'Rake' }, { key: 'undertow', name: 'Undertow' }];   // the boss test panel
   const { looks, props, sfx, banner, toast, rand } = env;
   let boss = null, ai = true, pendingR = false, flooded = false;
   const waves = [], shots = [];
