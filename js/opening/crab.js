@@ -45,10 +45,12 @@ export function createCrab(g) {
     hits: 0, taken: 0, sand, rock, get on() { return !!e && !gone; }, get g() { return e?.g; }, get e() { return e; }, want, at, rate, ready: () => !!MODELS.barrelCrab?.ready,
     make(x, z, y = groundY(x, z)) {
       const def = { ...ENEMIES.crab, name: 'Crab', model: 'barrelCrab', rig: 'clips', flipY: 1.6, hp: HP, dmg: 0, xp: 0, size: 2, frontArmor: 0, kbMul: 0, steady: true, ownMoves: true, yields: () => { e.hp = 1; return true; } };
-      makeEnemy('crab', x, z, def); e = enemies.at(-1); e.def.sculpt = { tall: 3.4, wide: 1.4 };/* a click anywhere on him is a click on him, not on the sand behind */ e.spawn = 1; e.staged = true; e.pooled = false; e.g.scale.setScalar(C.scale); e.g.position.set(x, y, z); for (const c of e.g.children) if (c.isSprite) c.visible = false;
+      makeEnemy('crab', x, z, def); e = enemies.at(-1); e.def.sculpt = { tall: 3.4, wide: 1.4 };/* a click anywhere on him is a click on him, not on the sand behind */ gone = false; api.hits = api.taken = 0; last = HP; now = ''; e.spawn = 1; e.staged = true; e.pooled = false; e.g.scale.setScalar(C.scale); e.g.position.set(x, y, z); for (const c of e.g.children) if (c.isSprite) c.visible = false;
       mdl = e.crabMdl; const B = {}; e.g.traverse(o => { if (o.isBone) B[o.name] = o; }); bones = B; api.play('idle'); wear(); return e; },
     play(name, speed = 1) { const A = mdl?.acts; if (!A?.[name] || now === name) { if (A?.[name]) A[name].timeScale = speed; return; } const n = A[name], o = A[now]; n.reset(); n.enabled = true; n.setEffectiveWeight(1); n.timeScale = speed; n.play(); if (o && o !== n) o.crossFadeTo(n, .22, false); now = name; },
     glow(v) { for (const m of skins) m.emissive.setRGB(...C.glow).multiplyScalar(v); }, bars(on, own = on) { for (const c of e.g.children) if (c.isSprite) c.visible = own; solid = on; e.barGoal = 0; }, rear(v) { want.up = v; },
+    // everything he can throw into the air, once, behind the loading screen: nothing has to be built in the fight
+    warm(x, z) { const y = groundY(x, z), p = { x, y: y + 1, z }; sand.mark(x, z, 1, .5); sand.hole(x, z); sand.stars(x, y + 1.5, z); sand.puff(x, y, z, .5, 2); sand.slam(x, z, .3); sand.splash(x, z, .3, y); sand.drip(p, .5, 3); sand.coins(p, 3); throw_(p, .1, 1, 1, .1); rock.crack.value = .3; }, cool() { sand.mark(0, 0, 0, null); sand.fill(); rock.crack.value = 0; },
     // the big claw: 0 = rest, 1 = high up, -1 = down in the sand
     claw(v, speed = 9) { want.arm = v; rate.arm = speed; }, flinch(k = 1) { mood = k; }, tilt(v) { tilt = v; }, blink() { at.blink = 1; }, eyesOn(p) { look = p; },
     // a rock like any other: he sits under it, eyes in. rise() = he gets up

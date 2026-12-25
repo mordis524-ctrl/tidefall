@@ -7,7 +7,7 @@ import { CLASSES } from '../data/classes.js';
 import { lineOf, formOf } from '../data/classLines.js';
 import { createTalk } from '../quests/talk.js';
 import { loadWeaponModel } from '../weapons.js';
-import { needModel } from '../models.js';
+import { needModel, MODELS } from '../models.js';
 import { makeButterfly } from '../fx/butterflyLook.js';
 import { newHero, listHeroes, deleteHero } from '../save.js';
 import { choose, picked } from '../story/facts.js';
@@ -100,7 +100,7 @@ export function createOpening(g) {
     });
   }
   async function wreck() {
-    rack(); const R = PLACES.rack, [x, z] = R.eye; await walk([x, groundY(x, z) + 1.62, z], [x, groundY(x, R.z) + .72, R.z - .4], 3.0); S.hint(HINTS.weapon);
+    for (const w of weapons) w.root.visible = true; const R = PLACES.rack, [x, z] = R.eye; await walk([x, groundY(x, z) + 1.62, z], [x, groundY(x, R.z) + .72, R.z - .4], 3.0); S.hint(HINTS.weapon);
     draft.cls = await new Promise(done => { const pick = i => { if (i < 0 || i >= weapons.length) return; chosen = i; S.hint(''); sfx('cardTick'); S.weapon(weapons[i].cls, () => { S.close(); done(weapons[i].cls); }); }; picking = pick; }); picking = null; hover = -1; S.tag('');
     const w = weapons[chosen]; sfx('latch'); sfx('lootRare'); burst(w.mid.x, w.mid.y, w.mid.z, new T.Color(2.4, 2, .9), 18); w.taken = 1; wear(); goalGray = .10; await wait(.9);
     call(WORDS.took[draft.cls]); await wait(4.0); call(WORDS.seaweed); await wait(1.2);
@@ -227,8 +227,19 @@ export function createOpening(g) {
   addEventListener('pointerdown', down, true); addEventListener('pointermove', e => { if (picking) hover = e.target === canvas ? near(e.clientX, e.clientY) : -1; });
   addEventListener('keydown', e => { if (!running || talk.on || over) return; const n = /^(Digit|Numpad)([1-5])$/.exec(e.code)?.[2]; if (picking && n) { e.preventDefault(); e.stopImmediatePropagation(); picking(n - 1); } else if (clickable && (e.code === 'Enter' || e.code === 'Space')) { e.preventDefault(); clickable.done(); } else if (cam.own) e.stopImmediatePropagation(); }, true);
 
+  // ---------- behind the loading screen: the crab, the pool picture and every effect are drawn once, so the graphics card knows them all ----------
+  let warming = 0, warmT = 0, wing = null, front = null;
+  function warmUp() {
+    const late = performance.now() - warmT > 9000;
+    if (warming === 4) { if (!late && (!crab.ready() || !heroModel.ready || !MODELS.minnow?.ready || weapons.some(w => !w.body))) return; if (!crab.ready()) { warming = 0; return; }
+      crab.make(...HOPS[3]); player.visible = true; wet = true; for (const w of weapons) w.root.visible = true; wing = makeButterfly({ size: .95, glow: .55 }); scene.add(wing.root); front = V(0, 0, -5).applyQuaternion(camera.quaternion).add(camera.position); wing.root.position.copy(front); pool.on(true); pool.peek(1, 99); pool.update(.1); crab.warm(...HOPS[3]); warming = 3; return; }
+    if (warming === 3) { pool.update(.1); crab.g.position.copy(front); crab.warm(front.x, front.z); sparks.update(.05, front, true); sparks.update(.05, V(front.x + 1, front.y, front.z), true); warming = 2; return; }
+    if (warming === 2) { crab.bars(true); crab.sand.mark(front.x, front.z, 1, .5); warming = 1; return; }
+    crab.cool(); crab.remove(); pool.on(false); pool.peek(0, 99); pool.update(.01); player.visible = START[Q.get('at')] > 3; wet = false; weedTick(); for (const w of weapons) w.root.visible = false; scene.remove(wing.root); wing.dispose?.(); wing = null; warming = 0;
+  }
   // ---------- frame ----------
   function update(dt) {
+    if (warming) { if (coverUp()) { warmUp(); } else { warming = 1; warmUp(); } }
     if (!running) { if (over) { kidTick(dt); pool?.update(dt); talk.update(dt); } else if (!S && G.running && G.hero && picked(G.hero, 'opening.done')) home();/* Continue on the title */ else if (S && !coverUp() && G.warm) { running = true; play().catch(err => { console.error(err); }); } return; }
     clock += dt; seaLife.quiet = !over; S.update(dt); tick?.(dt); crab?.update(dt); weedTick(); pool?.update(dt); kidTick(dt); flyTick(dt); fillTick(dt); poolPush(); talk.update(dt);
     weapons.forEach((w, i) => { const on = i === hover || i === chosen; w.lift += ((on ? 1 : 0) - w.lift) * (1 - Math.exp(-dt * 9)); w.light.material.opacity = (.12 + .06 * Math.sin(G.t * 2.4 + i) + .30 * w.lift) * (w.taken ? 0 : 1); w.light.scale.setScalar(1.7 + .5 * w.lift); if (w.body) { w.body.position.y = w.base + .40 * w.lift + (w.taken ? (w.taken += dt * 2.2) - 1 : 0); w.body.visible = !w.taken || w.taken < 2.2; } });
@@ -243,9 +254,9 @@ export function createOpening(g) {
   }
   const api = { wants: wantsOpening,
     begin() {
-      S = createScreen(); for (const c of CLASS_ORDER) needModel(lineOf(c).start.model); pool = createPool({ scene, renderer, groundY, player }); poolSolid(true); crab = createCrab(g); sparks = sparkTrail(scene);
+      S = createScreen(); for (const c of CLASS_ORDER) needModel(lineOf(c).start.model); pool = createPool({ scene, renderer, groundY, player }); poolSolid(true); crab = createCrab(g); sparks = sparkTrail(scene); rack(); for (const w of weapons) w.root.visible = false; warming = 4; warmT = performance.now();
       wear(); restartRun(); hold(true); put(...PLACES.wake); player.visible = false; if (START[Q.get('at')] > 3) player.visible = true; const [x, z] = PLACES.wake; shot(E(x, z, .34), [kid.x, .6, kid.z], { fov: 46 }); },
-    home, update, camera: camera_, get on() { return !!S && !over; },
+    home, update, camera: camera_, get waiting() { return warming > 0; }, get on() { return !!S && !over; },
     get pad() { return S && !over ? { own: cam.own, picking: !!picking, chosen, clickable: !!clickable } : over && G.running && !talk.on && !NEW.demo ? { kid: [kid.x, kid.z, MINNOW.name], chat } : null; },   // CONTROLLER (js/game/pad.js)
     clickAt(ray, e) { if (S && !over) return cam.own; if (!over) return false; const s = px(headAt()); if (!s || Math.hypot(player.position.x - kid.x, player.position.z - kid.z) > 5.5 || Math.hypot(s[0] - e.clientX, s[1] - e.clientY) > innerHeight * .07 || talk.on) return false; chat(); return true; },
     kidAt: () => px(headAt()), kid, get crab() { return crab; }, get pool() { return pool; },

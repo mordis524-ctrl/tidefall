@@ -192,6 +192,7 @@ if(coop.on)coop.keepGoing(()=>frame(0,true));   // CO-OP
     const late=performance.now()-t0,share=G.hero?warmShare():0;if(!first)loadStep('warm',.35+.65*share);first=false;   // .35 = the first picture of the world is drawn, the longest single wait
     const wait=G.vale&&!G.vale.covered()&&late<(ZONE.land?30000:10000)/* LAND: a whole city to load */ // OPENWORLD: wait for the streamed landing
       ||(ZONE.ready||G.boatTrip)&&!(ZONE.ready||G.boatTrip.ready)()&&late<15000 // ISLAND: its models first
+      ||G.opening?.waiting&&late<20000 // OPENING: its crab, its pool and its effects are drawn once
       ||!(EDIT||(G.hero?heroModel.ready&&G.warm:!G.showcase&&titleShown())||late>(G.warm||!G.hero?30000:WAIT+1000));
     if(wait||++calm<2){requestAnimationFrame(lift);return;}   // one quiet picture more, so the last things are on the graphics card
     sound.then(v=>finish({sound:v,ask}));})();}
