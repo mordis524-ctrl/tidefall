@@ -30,10 +30,15 @@ def crack(c, M, q, off, val, grow):                     # a line that wanders, f
                 cv2.line(c, tuple(int(f*16) for f in p+off), tuple(int(f*16) for f in b+off), val, max(1, int(round(w*(1-k/n)+grow))), cv2.LINE_AA, 4); p = b
                 if q.random() < .09 and w > 2.5: todo.append((p, a+q.choice([-1, 1])*q.uniform(.6, 1.1), w*.6, q.integers(4, 9)))
 dark = np.clip(wrapped(lambda c, M: crack(c, M, np.random.default_rng(5), np.array([0., 0.]), 1., 0)), 0, 1); lip = np.clip(wrapped(lambda c, M: crack(c, M, np.random.default_rng(5), np.array([1.5, 4.]), 1., 0)), 0, 1)*(1-dark)
+def flakes(c, M):                                       # where flakes have come off: small angular spots, lit at the lower rim, dark at the upper one
+    q = np.random.default_rng(8)
+    for _ in range(70):
+        x, y = q.uniform(0, N, 2)+M; k = q.uniform(8, 34); n = int(q.integers(4, 7)); a = np.sort(q.uniform(0, 6.28, n)); P = np.stack([x+np.cos(a)*k*q.uniform(.7, 1.3, n), y+np.sin(a)*k*.7*q.uniform(.7, 1.3, n)], 1); P = np.clip(P, 3, N+2*M-4); f = lambda o: ((P+o)*16).astype(np.int32); cv2.fillPoly(c, [f([0, 2.5])], 1.1, cv2.LINE_AA, 4); cv2.fillPoly(c, [f([0, -2.])], -1.3, cv2.LINE_AA, 4); cv2.fillPoly(c, [f([0, 0])], float(q.uniform(-.7, .1)), cv2.LINE_AA, 4)
+chips = wrapped(flakes)
 blur = lambda v, k: cv2.GaussianBlur(np.pad(v.astype(np.float32), 64, mode='wrap'), (0, 0), k)[64:-64, 64:-64]
 big, sml = 1-sm(0, .010, e1), 1-sm(0, .006, e2); up1 = np.roll(big, 5, 0)*(1-big); up2 = np.roll(sml, 3, 0)*(1-sml)
-h2 = -.020*blur(dark, 1.2)+.018*noise(32, 9)+.010*blur(big, 1.5)*-1; gx = 2.0*t1[..., 0]*.55+1.7*t2[..., 0]*.55; gy = 2.0*t1[..., 1]*.55+1.7*t2[..., 1]*.55      # every cut has one direction: no line where two meet, only a change of light
+h2 = .018*noise(32, 9); gx = 2.0*t1[..., 0]*.55+1.7*t2[..., 0]*.55; gy = 2.0*t1[..., 1]*.55+1.7*t2[..., 1]*.55      # every cut has one direction: no line where two meet, only a change of light
 gx = blur(gx, .8)+(np.roll(h2, -1, 1)-np.roll(h2, 1, 1))*N*.5; gy = blur(gy, .8)+(np.roll(h2, -1, 0)-np.roll(h2, 1, 0))*N*.5; l = np.sqrt(gx*gx+gy*gy+1)
 light = np.clip(.5-.42*gy/l-.20*gx/l, 0, 1)            # painted light from above
-tone = .50+.55*(light-.5)+.17*t1[..., 2]+.15*t2[..., 2]+.042*np.clip(soft, -1.6, 1.6)+.026*np.clip(fine, -1.6, 1.6)+.05*blur(up1, 1.)-.05*big-.36*blur(dark, .6)+.17*blur(lip, .6)+.05*(noise(256, 22)-.5)+.08*(noise(8, 23)-.5)
+tone = .50+.55*(light-.5)+.17*t1[..., 2]+.15*t2[..., 2]+.050*np.clip(soft, -1.6, 1.6)+.040*np.clip(fine, -1.6, 1.6)+.10*chips+.05*(noise(256, 22)-.5)+.08*(noise(8, 23)-.5)
 tone = .5+(tone-tone.mean())*1.05; print('tone', tone.min(), tone.max(), tone.std()); out = np.dstack([np.clip(tone, 0, 1), .5+.5*gy/l, .5-.5*gx/l]); cv2.imwrite(sys.argv[1], (out*255).astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, 90]); cv2.imwrite('/tmp/pass/tone.png', (np.clip(tone, 0, 1)*255).astype(np.uint8))
