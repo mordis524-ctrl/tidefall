@@ -15,7 +15,10 @@ import { bossLoot } from '../stones/weaponDrops.js';
 import { award } from '../treasure.js';
 import { unlockAura } from '../looks/heroLooks.js';   // VESPERLOCK
 import { AURAS } from '../data/auras.js';
+import { BOSS_TABLES } from '../data/oranges.js';
 import { VESPER_LOOT, VESPER_PLACE } from '../data/vesperlock.js';
+import { ORREN_LOOT, ORREN_PLACE } from '../data/duskGuardian.js';   // THE GUARDIAN
+const ASIDE={vesperlock:{aura:VESPER_LOOT.aura,chest:VESPER_PLACE.chest},orren:{aura:ORREN_LOOT.aura,chest:ORREN_PLACE.chest}};
 import { markBossBeaten } from '../scaling.js';
 import { coop } from '../coop/state.js';   // CO-OP
 import { BRAINS, G, bossScene, arrows, banner, bossChest, buildAnchor, burst, clearAim, dungeon, eggsFromBoss, enemies, heroSnapshot, 
@@ -79,6 +82,7 @@ export function updBossSys(dt){bossClip.watch(G.boss);const pp=player.position;f
   if(G.boss){const f=Math.max(0,G.boss.hp/G.boss.max);$('bossBar').querySelector('i').style.width=(f*100)+'%';}}
 export function onBossDeath(e){const x=e.g.position.x,z=e.g.position.z;poof(x,z,3);burst(x,2,z,new THREE.Color(2.8,2.2,.8),50);ringFx(x,z,.5,9,new THREE.Color(2.8,2,.6),1);G.shake=.6;
   // STONES: weapons for the hero's class + 1-2 Tidestones (js/stones/weaponDrops.js)
+  if(e.type==='orren'&&ORREN_LOOT.orangeFirst&&G.hero&&!G.hero.worldBosses?.orren)((G.hero.loot??={}).orren??={}).dry=Object.fromEntries((BOSS_TABLES.orren?.oranges||[]).map(id=>[id,99]));   // THE GUARDIAN: the first win gives one of his orange weapons for sure
   const loot=bossLoot(rng,{kinds:CLASSES[G.hero?.cls||'warrior']?.weapons,level:e.def.level||G.wave,/* SCALING: gear at the boss's level */run:G.run,boss:e.type,book:(G.hero?((G.hero.loot??={})[e.type]??={}):{})});
   award(heroSnapshot(),G.run,{zone:ZONE.id,zoneName:ZONE.name,enemy:e.type,level:e.def.level,tier:e.def.tier/* SCALING: treasure gold at the boss's level and tier */},loot.gear,!G.quickHero&&firstBoss(e.type),rng,loot.stones);
   st.inv=G.hero.inv;st.gold=G.hero.gold;$('gold').textContent=st.gold+' gold';
@@ -97,8 +101,8 @@ export function onBossDeath(e){const x=e.g.position.x,z=e.g.position.z;poof(x,z,
 // VESPERLOCK: a boss who is not the end of his zone. Remembered in hero.worldBosses, a chest, no portal, no Hard unlock.
 function asideWon(e){bossClip.won();G.boss=null;$('bossBar').style.display='none';const first=!(G.hero?.worldBosses?.[e.type]>0);
   if(G.hero){(G.hero.worldBosses??={})[e.type]=(G.hero.worldBosses[e.type]||0)+1;G.hero.bossKills=(G.hero.bossKills||0)+1;eggsFromBoss(e);
-    if(first&&unlockAura(G.hero,VESPER_LOOT.aura))setTimeout(()=>toast('New aura in your Wardrobe: '+AURAS[VESPER_LOOT.aura].name),5200);saveNow();}
-  banner('Victory!','victory',4);setTimeout(()=>{if(!st.dead)bossChest.spawn(...VESPER_PLACE.chest);},1500);}
+    const aura=ASIDE[e.type].aura;if(first&&unlockAura(G.hero,aura))setTimeout(()=>toast('New aura in your Wardrobe: '+AURAS[aura].name),e.type==='orren'?7600:5200);saveNow();}
+  banner('Victory!','victory',4);setTimeout(()=>{if(!st.dead)bossChest.spawn(...ASIDE[e.type].chest);},1500);}
 // TRAVEL: retire the temporary victory portal when a run resets.
 export function resetBoss(){bossScene.clear();for(const b of Object.values(BRAINS))b.clear();$('treasureBtn').hidden=true;bossChest.clear();travel.reset();G.boss=null;G.bossBeaten=false;G.shake=0;while(teles.length)clearTele(teles[0]);for(const w of tides)scene.remove(w.m);tides.length=0;$('bossBar').style.display='none';$('win').style.display='none';}
 $('winGo').addEventListener('click',()=>{$('win').style.display='none';});

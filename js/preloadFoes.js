@@ -21,4 +21,5 @@ export function preloadFoes(zone) {
   if (zone.openVale) for (const t of ['sailor', 'archer', 'skeleton', 'crab', 'frostTitan']) types.add(t);
   for (const t of types) for (const id of allFor(t, zone.id)) if (ENEMIES[id]) needModel(modelOf(id, ENEMIES[id]));
   if (zone.openVale) NAMED_MODELS.forEach(needModel);
+  if (zone.id === 'bellwake' && NEW.duskGuardian) needModel('bossOrrenDusk');   // THE GUARDIAN
 }

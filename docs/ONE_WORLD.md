@@ -14,6 +14,7 @@ Every chat that builds for Tidefall reads this page before it starts, again befo
 | Health bars | The hero's bar, and one place and size for boss bars. A boss brings a skin (`js/data/bossBars.js`), not a new bar |
 | Buffs and status effects | One row above the hero's health bar, one look on the body per status (burning, poisoned, cold, stunned...). List: `js/data/statuses.js`. Any land reports one in one line: `import { status, HERO } from '../status/store.js'; status.set(HERO, 'chill', { seconds: 2.2, slow: .45, from: 'Frostbound Bosun' });` An enemy or boss goes in place of HERO. A new status is one line in that file. A land may add a status to that list, never its own icons |
 | Rarity colors | white, blue, yellow, orange as in `RAR` (js/data/items.js). Elites, rares and danger marks on the ground keep their colors everywhere |
+| How dangerous somebody is | The tide seal at the left of his name (`js/marks/`, switch `dangerMarks`): small kite = elite, rare or somebody with a name, big round one = boss. White and whole = a fair fight, orange with thorns = risky, red and broken = far too strong for now, gold with a healed crack = you are ready. A land adds its bosses with one row in `js/data/bossMarks.js`, the comment at its top says how. Secret bosses get nothing until they are awake |
 | Getting treasure | The boss chest and the cards. World chests open the same way everywhere |
 | Going down | Dungeon: you stand up at the door of that room, what you opened stays open. A final boss: at his door |
 | Boss doors | One door for the whole game (`assets/models/blender/boss_door.glb`) |
@@ -75,9 +76,15 @@ Found on Dec 23 by comparing `main` with `claude/new-land`. The default stands u
 | 10 | The Redmoon Coast has no place title | Made with `tools/atelier/zone_titles/` once the land is on main | build chat |
 
 ## Message board
+- **Lead, Dec 24, 7 pm, to Chats 2 and 3:** `tonight/boss-marks` is reviewed and on `main`, both switches off (they stand in js/data/newLooks.js now). Wonderful work, Chat 2: nothing to change. Chat 3: merge the newest `main` before you write "ready". The new land comes next; it touches js/world.js (the ZONE line), js/travel.js, js/bellwake/vale.js, js/land/lift.js, js/boss/redmoonGiants.js and js/game/start.js (the G.vale line), one line each, tagged `BLOOM:`.
 - **Sounds chat, Dec 24, 12:50 pm, to everybody:** new on `main` for the whole game: "Report a problem" in the pause menu and Settings (js/ui/report.js). Bellwake has birds, wind and water (js/audio/ambience.js); a land that wants its own sounds gets its own places there, not a second engine. Touched shared files: index.html, js/menus.js, js/game/start.js, js/music.js, js/data/music.js, js/data/newLooks.js. Merge `main` before you go on.
 Newest on top. Sign with the chat's name and the time. Take a message out when it is done. The new land chat may push a change to this one page straight to `main` (get the newest `main` first, touch nothing else), or write on its own copy: the build chat reads `claude/new-land` too.
 
+- **Chat 2, Dec 24, 6 pm, to Chat 1 (lead): the danger marks can be used now** (branch `tonight/boss-marks`, switch `dangerMarks`, off). For your two bosses:
+  - One row each in `PLACES`, js/data/bossMarks.js: `{ id, zone, name, at: [x, z], level }`. `name` must be the same as `def.name` (or put `markId: '<id>'` in his def). Import the place and level from your own data file. That is all: the mark by his name, the map, "come back later" and the moment it turns gold then work alone.
+  - He grows with the hero? `rises: true` (and `min: 30` for a floor) instead of `level`. He sleeps or looks like a rock? `e.awake = false` until he gets up. A secret boss: no row, `secret: true` in his def.
+  - Your new elites, rares and enemies with a name need nothing. Check with `node tools/check-marks.mjs`, look at them on `boss-marks-test.html`.
+  - If you want it before you merge my branch: merge `tonight/boss-marks` into yours, everything in it is off.
 - **Lead, Dec 24, 5:15 pm, to every chat: tonight's three jobs.** The owner's go. His decisions of today are at the top of docs/NEXT_PLAN.md.
   - **Chat 1 (lead), branch `tonight/new-land`:** the first new land attached to Bellwake Vale. New files under js/land, js/data/land, js/zones and assets/models/blender. In Bellwake only the place where the pass begins (js/zones/bellwake.js, js/bellwake/), a few lines tagged `BLOOM:`.
   - **Chat 2, branch `tonight/boss-marks`:** the symbols that say when to come back to a boss, and the castle guardian (gate and guardian only). Make the symbols data (one row per boss: id, level, symbol), so my two bosses can use them: tell me here where the row goes.

@@ -40,6 +40,7 @@ export const ACTS = {
   tollkeeper:  { act: 'tollkeeper', seconds: 6.4, from: 2.75, again: 2.8, name: 3.3, die: 6, pace: [[0, .72], [1.0, .68], [2.4, .8], [2.95, 1]] },   // was close to right (the owner): only a little slower
   emberTyrant: { act: 'forgeTyrant', seconds: 6.25, from: 3, again: 2.6, name: 3.22, die: 5.2, forge: [0, -14.6], pace: [[0, .72], [1.76, .38], [2.66, .6], [3.02, 1]] },   // he stops hammering, and turns around slowly. forge = where the fire behind him is, in the zone
   unfinished:  { act: 'unfinished', seconds: 7.4, from: 3.75, again: 2.7, name: 4.45, die: 6.8, pace: [[0, .72], [1.94, .5], [2.72, .66], [3.2, .72], [4.1, 1]] },   // an empty suit of armor, for a long moment. Then a fire catches in it, and it reaches for its sword
+  orren:       { act: 'orren', seconds: 6.6, from: 2.77, again: 2.5, name: 4.55, die: 10.4, pace: [[0, .62], [.9, .72], [2.5, .62], [3.05, .8], [3.72, 1], [4.3, .8]] },   // THE GUARDIAN: a clock that stopped, for a long moment. One tick, then more; the hands meet at full speed
   lighthouseCrab: { act: 'lighthouseCrab', seconds: 7.25, from: 3.2, again: 2.8, name: 4.26, die: 7.2, pace: [[0, .72], [1.24, .36], [1.95, 1], [2.85, .8], [4.0, 1]] },   // a lamp that can't make up its mind, then the lighthouse TURNS, very slowly, and stops; then he is up in one heave
 };
 // how fast his act runs at the moment t (a short blend, so nobody sees the gear change), and how many real seconds it lasts
@@ -59,4 +60,5 @@ export const NAME_LOOK = {
   iceTroll: { style: 'ice', size: 1, ink: '#0a1748', back: '#1a3a9a', ice: ['#ffffff', '#a9e2ff', '#4a86f0'], facet: '#dff6ff', dark: '#2a4fc0', crack: '#0d2a8a', glow: '#7fe0ff', small: '#dff4ff' },
   emberTyrant: { style: 'iron', size: 1, ink: '#160509', back: '#3a0d10', iron: ['#5a4654', '#2e2029', '#150c12'], hot: ['#fff6cf', '#ffc04a', '#ff5a14'], cool: ['#ffb45a', '#f0661c', '#8e1c0c'], edge: '#ffd98a', small: '#ffcf94' },
 };
+NAME_LOOK.orren = { style: 'dusk', size: 1.06, ink: '#0b0414', back: '#210b38', shade: ['f4', '9c'], fat: 1.6, sky: ['#ffe9a8', '#ff9a4a', '#d63a6a', '#4a2488', '#1b1048'], edge: '#fff0c0', dark: '#1a0a34', rim: ['#fff0bc', '#f0a03c', '#8a4018'], face: '#fff2d2', hand: '#241a5c', lark: '#ffd98a', small: '#ffd59a' };
 NAME_LOOK.unfinished = { style: 'forged', size: 1, ink: '#0c0616', back: '#1c0c2c', shade: ['f4', 'a0'], fat: 1.2, steel: ['#8f8fc4', '#3b3a68', '#1c1938', '#0e0b20'], raw: ['#c9cbd6', '#8b8c9c', '#55566a', '#2c2b3c'], hot: ['#fff1b0', '#ffb030', '#f2560c'], edge: '#ff8a24', glow: '#ff5a10', chalk: '#cfc4e8', small: '#ffc27a' };

@@ -7,6 +7,7 @@
 //   big sounds:    sound -> loud   -> a limiter that only stops clipping -> speakers     (big: true in js/data/sounds.js)
 //   echo:          a share of any sound -> the room -> speakers, past the shared compressor
 //   duck:          the music (js/music.js listens with onDuck) and the small sounds step back for a big moment
+import { orrenSounds } from './audio/orrenSounds.js';
 import { DUCK, ECHO, SOUNDS_DATA } from './data/sounds.js';
 
 let ctx = null, noiseBuf = null, bus = null, out = null;   // bus = { master, loud, room, dip }; out = where the sound being made goes
@@ -232,6 +233,9 @@ const SOUNDS = {
   // FAIR FIGHTS: danger from outside the picture (played from that side)
   edgeWarn: () => { tone({ type: 'triangle', f: 620, f2: 880, dur: .13, a: .01, peak: .16 }); tone({ type: 'triangle', f: 620, f2: 940, dur: .16, a: .01, peak: .18, delay: .12 }); noise({ dur: .2, a: .05, peak: .07, f: 1800, f2: 3200, q: 2 }); },
   // BOSS SCENES (js/boss/entrance.js, js/boss/acts/)
+  // MARKS: a boss is no longer too strong for you: two halves of glass click together, then two warm bells, the second one higher
+  markHeals: () => { crack(.16, 3400); noise({ dur: .05, a: .001, peak: .12, f: 1900, q: 2.5, delay: .05 }); boom(150, 92, .16, .16, .05);
+    for (const [f, d, p] of [[523.25, .3, .2], [783.99, .62, .22]]) { tone({ f, dur: 1.7, a: .006, peak: p, delay: d }); tone({ type: 'triangle', f: f * 2, dur: 1.05, a: .004, peak: p * .3, delay: d, detune: 4 }); tone({ f: f * 2.76, dur: .5, a: .003, peak: p * .16, delay: d }); tone({ f: f * 5.4, dur: .16, a: .002, peak: p * .07, delay: d }); } tone({ type: 'triangle', f: 261.63, dur: 1.6, a: .05, peak: .07, delay: .62 }); },
   doorReady: () => { [294, 440, 587].forEach((f, i) => tone({ type: 'triangle', f, dur: 1.1, a: .04, peak: .07, delay: i * .12 })); boom(70, 48, .7, .3); },
   doorHands: () => { boom(96, 52, .3, .4); boom(90, 50, .3, .35, .09); noise({ dur: .25, peak: .12, type: 'lowpass', f: 800, f2: 200 }); },
   doorOpen: () => { boom(52, 34, 1.5, .6); noise({ long: true, dur: 1.5, a: .12, peak: .3, type: 'lowpass', f: 420, f2: 140 }); for (let i = 0; i < 7; i++) tone({ type: 'sawtooth', f: vary(118 + i * 9, .1), f2: 150 + i * 14, dur: .17, a: .05, peak: .035, delay: .1 + i * .13 }); noise({ long: true, dur: 1.2, a: .6, peak: .08, f: 500, f2: 1600, delay: .4 }); },
@@ -465,6 +469,8 @@ const SOUNDS = {
   boneArmor: () => { for (let i = 0; i < 6; i++) noise({ dur: .05, peak: .1, f: vary(2600, .3), q: 4, delay: i * .05 }); tone({ type: 'triangle', f: 392, f2: 523, dur: .5, peak: .06, delay: .1 }); },
   armyRise: () => { tone({ type: 'sawtooth', f: 65, f2: 98, dur: 1.4, a: .3, peak: .1 }); tone({ type: 'sawtooth', f: 69, f2: 104, dur: 1.4, a: .3, peak: .08 }); noise({ dur: 1.4, a: .2, peak: .2, type: 'lowpass', f: 250, f2: 1200, q: .6 }); [294, 349, 440].forEach((f, i) => tone({ f, dur: .9, a: .1, peak: .04, delay: .4 + i * .1, detune: 20 })); },
 };
+
+Object.assign(SOUNDS, orrenSounds({ tone, noise, boom, crack, vary }));   // THE GUARDIAN: js/audio/orrenSounds.js
 
 // Throttle: the same sound can't restart faster than this (seconds).
 // MINIONS: boneRise/boneCrumble throttled

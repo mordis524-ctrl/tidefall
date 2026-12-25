@@ -5,6 +5,8 @@ import {resident} from './residents.js';
 import {sculpture} from './carve.js';
 import {named,retire} from './foes.js';
 import {clockFight} from '../boss/larkglass.js';
+import {NEW} from '../data/tonightSwitches.js';
+import {duskGate} from './duskGate.js';   // THE GUARDIAN
 
 function stand(){
   return sculpture((o,line,lamp)=>{
@@ -29,9 +31,11 @@ function flock(){
 export function aviary(env,state){
   const cache=new Map();
   let guards=null,boss=null,clean,cleared=false,won=false,birds;
+  const dusk=NEW.duskGuardian&&env.bossScene?.guard?duskGate(env,state):null;   // THE GUARDIAN: Orren's big fight. His watch before him and Vessa's quest stay here
   function reset(){
     guards?.forEach(retire);guards=null;retire(boss);boss=null;clean?.();clean=null;
-    if(state.won){cleared=won=false;birds?.removeFromParent();}
+    if(state.won&&!dusk){cleared=won=false;birds?.removeFromParent();}
+    dusk?.reset();
     state.reading=null;
   }
   function update(t,dt){
@@ -52,6 +56,17 @@ export function aviary(env,state){
         item.update(dt);item.root.rotation.y=Math.atan2(player.position.x-clue.at[0],player.position.z-clue.at[1]);
       }
       if(distance<3.3&&!enemies.some(e=>!e.dead&&!e.calm))state.reading=[clue.name,won&&clue.after||clue.line,[]];
+    }
+    if(dusk){   // THE GUARDIAN: the quest ends when he is beaten. Then forty larks sing over the court, for good
+      if(dusk.beaten&&!won){won=true;guards?.forEach(retire);guards=null;birds??=flock();birds.position.set(court[0],0,court[1]);if(dusk.fighting||dusk.gone)dusk.fell();}
+      if(dusk.met)cleared=true;   // whoever has stood before him once doesn't fight his watch again
+      dusk.update(t,dt,cleared);
+      if(!won&&!cleared){
+        if(d>18||state.active){if(guards){guards.forEach(retire);guards=null;}}
+        else if(guards?.every(e=>e.dead&&e.hp<=0)){guards=null;cleared=true;env.toast('The clock at the gate ticks once. Step closer');env.sfx('orrenTick');}
+        else if(!guards&&d<9.8&&Math.abs(player.position.x-court[0])<=10&&!enemies.some(e=>!e.dead&&!e.calm)){guards=watch.map(spec=>named(env,spec));env.banner('The Lacquer Watch');}
+      }
+      if(!won)return;
     }
     if(won){
       if(d>36)birds.removeFromParent();
@@ -75,5 +90,5 @@ export function aviary(env,state){
       boss=named(env,warden);clean=clockFight(env,boss);env.banner(warden.name);env.sfx('telegraph');
     }
   }
-  return {update,reset};
+  return {update,reset,dusk,act:id=>!!dusk?.act(id)};
 }

@@ -11,7 +11,7 @@ export const BLOOM_MODELS = {   // edge = how much of the game's rim light he ta
 };
 export const bloomGiants = [
   // ---------------------------------------------------------------- Clockmane. Fair for a level 17 hero who reads the warnings
-  { id: 'clockmane', name: 'Clockmane', model: 'clockmane', bar: 'clockmane', base: 'basaltBrute', level: 17, at: [-96, -78], face: 0,
+  { id: 'clockmane', known: true, name: 'Clockmane', model: 'clockmane', bar: 'clockmane', base: 'basaltBrute', level: 17, at: [-96, -78], face: 0,
     hp: 14000, xp: 950, stone: 'bulwark', rank: 2, tag: 8.2, near: 60, zoom: 1.85, north: 5,
     phases: [.66, .33], leash: 32, field: 22, wake: 7.5, mend: .12, pace: 2.6, turn: 1.9, unit: 1.6,
     slip: { grip: 1, share: 0 }, window: { on: false },
@@ -29,7 +29,7 @@ export const bloomGiants = [
     look: { marks: { ink: '#22060f', danger: '#e23a22', edge: '#fff3cf', safe: '#ffd23a', safeEdge: '#fffbe0', bed: .50 }, pools: { deep: '#000', body: '#000', foam: '#000' }, petal: ['#ffd428', '#ff9a14', '#fff08a'], seed: ['#fffdf2', '#fff0c0'], dust: ['#f2e6b0', '#d8d890', '#fff6d8'], grass: ['#7cc23c', '#f2e27a', '#4fa56a'], dial: { ink: '#2a1408', dim: '#fff3cf', lit: '#ffc81e' } },
     words: { rise: 'Clockmane', bored: 'Clockmane turns his face back to the sun', swipe: 'Swat', pounce: 'Pounce', tail: 'Tail', gust: 'Big Breath', roar: 'Roar! Jump the rings.', dash: 'Stampede', clock: 'His mane is counting', half: 'Six gone, six to go', last: 'One seed left', hour: 'The hour! Stand by the last seed.', rush: 'All at once!', tired: 'He is out of breath!', phase: ['', 'Clockmane goes to seed', 'Not a hair left. He noticed'], fall: 'Clockmane needs a nap.' } },
   // ---------------------------------------------------------------- The Pick-Me-Not. Far too strong for this land, on purpose. Fair for a level 34 hero
-  { id: 'pickmenot', name: 'The Pick-Me-Not', model: 'pickmenot', bar: 'pickmenot', base: 'frostColossus', level: 34, at: [114, -130], face: 0,
+  { id: 'pickmenot', known: true, name: 'The Pick-Me-Not', model: 'pickmenot', bar: 'pickmenot', base: 'frostColossus', level: 34, at: [114, -130], face: 0,
     hp: 44000, xp: 3200, stone: 'echo', rank: 3, tag: 15.4, near: 68, zoom: 2.15, north: 7, asleep: { zoom: 2.6, north: 11 },
     phases: [.66, .33], leash: 38, field: 27, wake: 8.5, mend: .08, pace: 2.5, turn: 1.25, unit: 3.5,
     slip: { grip: 1, share: 0 }, window: { from: 2.6, open: 3.2 },

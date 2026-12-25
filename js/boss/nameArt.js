@@ -6,6 +6,7 @@
 //   hush   The Hush: letters of black ice that are simply there, without a sound; frost grows up them, and one crack of light runs through
 //   forged The Unfinished: the heat runs from the left and finishes one letter after the other. It doesn't get to the end
 //   beacon the Lighthouse Crab: whitewashed letters with a sea green band, chipped to the brick; the I is his lighthouse, and its lamp lights them
+//   dusk   Orren: an evening sky inside the letters. The O is his dial: its hands run round to midnight, and then it gets dark from the right
 //   iron   the Forge Tyrant: black iron that heats to white, then cools to orange
 // Letters: js/data/bossNameLetters.js. Colors: NAME_LOOK in js/data/bossEntrances.js.
 //   const name = createNameArt();  name.show('captain');  name.update(dt);  name.hide()
@@ -79,6 +80,25 @@ export function createNameArt() {
         if (gap) { g.save(); g.beginPath(); jag.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](x - gap - 2, y)); [...jag].reverse().forEach(([x, y]) => g.lineTo(x + gap + 2, y)); g.clip(); g.drawImage(dark, 0, 0, W, H); g.restore(); }
         g.drawImage(small, 0, 0, W, H); for (const s of [-1, 1]) { g.save(); g.translate(s * gap, s * gap * .45); if (gap) { g.translate(W / 2, base); g.rotate(s * -.006 * ease(u / .16)); g.translate(-W / 2, -base); } half(s); g.clip(); g.drawImage(body, 0, 0, W, H); g.restore(); }
         if (u > 0) for (const c of chips) { const j = jag[Math.floor(c.i)], a = sat((1.15 - u) * 4); if (a <= 0) continue; g.save(); g.globalAlpha = a; g.translate(j[0] + c.vx * u, j[1] + c.vy * u + 480 * u * u); g.rotate(c.a + c.w * u); chip(c); g.restore(); }
+      };
+    },
+    dusk(C) {
+      const fat = (q, p) => { q.strokeStyle = q.fillStyle; q.lineWidth = C.fat; q.lineJoin = 'round'; q.stroke(p); }, O = n.L.letters.find(l => l.big), ox = O.x + 52 * O.s, oy = O.y - 50 * O.s, r = 38 * O.s, { top, base, x0, x1 } = n.L;
+      const paint = night => layer(q => each(q, (p, l) => { q.fillStyle = ramp(q, T(), B, !l.big ? C.rim : l === O ? [C.rim[0], C.rim[1], C.rim[2]] : night ? [C.sky[4], C.sky[3], C.sky[3], C.sky[2], C.sky[1]] : [C.sky[3], C.sky[2], C.sky[1], C.sky[0]]); fat(q, p); q.fill(p); bevel(q, p, l === O || !l.big ? C.edge : night ? '#b9a0ff' : C.edge, C.dark, l.big ? 3 : 2.4); }));
+      const day = paint(false), night = paint(true), stars = Array.from({ length: 26 }, () => [x0 + (x1 - x0) * rnd(), top + (base - top) * (.08 + .6 * rnd()), 1.4 + rnd() * 2.2, rnd() * 6]), larks = Array.from({ length: 9 }, (_, i) => ({ at: .5 + i * .11, y: -30 - rnd() * 90, v: 260 + rnd() * 120, s: 9 + rnd() * 6 }));
+      return t => {
+        g.drawImage(day, 0, 0, W, H);
+        // it gets dark: from the right, along a soft slanted edge, while the hands run to twelve
+        const go = smooth((t - .25) / 1.5), edge = x1 + 120 - (x1 - x0 + 260 - O.w) * go; g.save(); g.beginPath(); g.moveTo(edge + 60, 0); g.lineTo(W, 0); g.lineTo(W, H); g.lineTo(edge - 60, H); g.closePath(); g.clip(); g.drawImage(night, 0, 0, W, H); g.restore();
+        g.save(); g.globalCompositeOperation = 'source-atop'; const q = g.createLinearGradient(edge - 40, 0, edge + 50, 14); q.addColorStop(0, 'rgba(255,240,190,0)'); q.addColorStop(.5, `rgba(255,240,190,${(.9 * sat(3 - t * 1.6)).toFixed(2)})`); q.addColorStop(1, 'rgba(255,240,190,0)'); g.fillStyle = q; g.fillRect(edge - 100, 0, 200, H); for (const [x, y, s, p] of stars) { if (x < edge) continue; g.globalAlpha = .5 + .5 * Math.sin(t * 4 + p); g.fillStyle = '#fff6df'; g.beginPath(); g.arc(x, y, s, 0, 7); g.fill(); } g.restore();
+        // the dial and its two hands
+        g.save(); g.translate(ox, oy); g.fillStyle = C.ink; g.beginPath(); g.arc(0, 0, r * 1.03, 0, 7); g.fill(); const f = g.createRadialGradient(-r * .2, -r * .3, r * .1, 0, 0, r); f.addColorStop(0, '#fffdf2'); f.addColorStop(.7, C.face); f.addColorStop(1, '#e0a878'); g.fillStyle = f; g.beginPath(); g.arc(0, 0, r * .93, 0, 7); g.fill();
+        g.strokeStyle = C.hand; for (let i = 0; i < 12; i++) { g.save(); g.rotate(i * Math.PI / 6); g.lineWidth = i % 3 ? 3 : 6; g.beginPath(); g.moveTo(0, -r * .82); g.lineTo(0, -r * (i % 3 ? .72 : .64)); g.stroke(); g.restore(); }
+        const run = 1 - (1 - sat((t - .1) / 1.55)) ** 2.2, hand = (a, len, w) => { g.save(); g.rotate(a); g.fillStyle = C.hand; g.beginPath(); g.moveTo(-w * .5, r * .12); g.lineTo(-w * .34, -len * .55); g.lineTo(-w * 1.1, -len * .66); g.lineTo(0, -len); g.lineTo(w * 1.1, -len * .66); g.lineTo(w * .34, -len * .55); g.lineTo(w * .5, r * .12); g.closePath(); g.fill(); g.restore(); };
+        hand(Math.PI * 2 * (3 + (run - 1) * 3.4), r * .78, 8); hand(Math.PI * 2 * (run - 1) * .283, r * .54, 11); g.fillStyle = C.rim[1]; g.beginPath(); g.arc(0, 0, 7, 0, 7); g.fill();
+        const hit = sat(1 - (t - 1.62) / .5) * (t > 1.62 ? 1 : 0); if (hit) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = hit * .8; const z = g.createRadialGradient(0, 0, 0, 0, 0, r * 2.4); z.addColorStop(0, 'rgba(255,190,90,.9)'); z.addColorStop(1, 'rgba(255,120,60,0)'); g.fillStyle = z; g.fillRect(-r * 3, -r * 3, r * 6, r * 6); } g.restore();
+        // a few larks leave the name
+        for (const b of larks) { const v = t - b.at; if (v <= 0 || v > 2.2) continue; const x = x0 + 120 + b.v * v, y = base - 60 + b.y - 46 * v * v * .6, w = b.s, fl = Math.sin(v * 22 + b.at * 9) * w * .8; g.globalAlpha = sat(v * 5) * sat((2.2 - v) * 2); g.strokeStyle = C.ink; g.lineCap = g.lineJoin = 'round'; for (const [c, lw] of [[C.ink, 9], [C.lark, 4.5]]) { g.strokeStyle = c; g.lineWidth = lw; g.beginPath(); g.moveTo(x - w * 1.3, y - fl); g.quadraticCurveTo(x - w * .5, y - fl * .3 - 3, x, y); g.quadraticCurveTo(x + w * .5, y - fl * .3 - 3, x + w * 1.3, y - fl); g.stroke(); } } g.globalAlpha = 1;
       };
     },
     glass(C) {

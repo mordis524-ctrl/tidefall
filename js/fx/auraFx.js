@@ -5,6 +5,7 @@
 //  - Animation Library preview (combatFx play): finite duration, fades in and out over k.
 //  - Worn aura (js/looks/auras.js): settings.loop = true, runs forever on t (seconds) and fades in once.
 // Every mesh belongs to the group, so the normal teardown frees it.
+import { larks } from './orrenPaint.js';
 import * as T from 'three';
 import { paint, batch, tint, frac, pulse, star } from './bossFx.js';
 import { glassPlane } from './vesperGlass.js';
@@ -167,4 +168,9 @@ function auraWings({ group, s, texture }) {
   };
 }
 
-export const auraFx = { auraWings, auraPetals, auraRunes, auraFrost };
+// THE DAWN CHORUS (js/data/duskGuardian.js): larks of light that circle you, each at its own pace. A dodge scatters them, then they come home
+function auraLarks({ group, s }) {
+  const m = larks(s.count, `float w=seat.x*6.2832+t*(1.1+.5*seat.y), r=${s.radius.toFixed(2)}*(.8+.45*seat.z)*(1.+open*1.6); at=vec3(sin(w)*r,${s.height.toFixed(2)}+(seat.w-.5)*1.1+.12*sin(t*2.3+seat.z*6.)+open*.7,cos(w)*r); dir=vec3(cos(w)+open*sin(w),.12*cos(t*2.3+seat.z*6.)+open*.4,-sin(w)+open*cos(w)); size=(.26+.10*seat.w)*on;`, { open: { value: 0 }, on: { value: 1 } }); group.add(m); let open = 0, hold = 0, was = 0;
+  return (k, t, dodging) => { const dt = Math.min(.05, Math.max(0, t - was)); was = t; if (!s.loop) dodging = t % 2.4 > 1.7; if (dodging) hold = .3; hold = Math.max(0, hold - dt); open += ((hold > 0 ? 1 : 0) - open) * Math.min(1, dt * (hold > 0 ? 16 : 2.6)); const u = m.material.uniforms; u.t.value = t; u.open.value = open; u.on.value = strength(s, k, t); };
+}
+export const auraFx = { auraLarks, auraWings, auraPetals, auraRunes, auraFrost };

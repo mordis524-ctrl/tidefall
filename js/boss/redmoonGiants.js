@@ -24,7 +24,7 @@ const infos = {}, infoOf = async k => infos[k] ??= await (await fetch(MODELS['gi
 function nameTag(spec) {
   const cv = document.createElement('canvas'); cv.width = 512; cv.height = 64; const c = cv.getContext('2d'); c.fillStyle = '#23103ccc'; c.beginPath(); c.roundRect(2, 2, 508, 60, 22); c.fill();
   c.font = 'bold 36px Georgia'; c.textAlign = 'center'; c.fillStyle = '#ffdf9c'; c.fillText('Lv ' + spec.level + '  ·  ' + spec.name, 256, 44, 478);
-  const map = new T.CanvasTexture(cv); map.colorSpace = T.SRGBColorSpace; const s = new T.Sprite(new T.SpriteMaterial({ map, depthTest: false, depthWrite: false, toneMapped: false, transparent: true })); s.scale.set(6, .75, 1); s.position.y = spec.tag; s.renderOrder = 14; return s;
+  const map = new T.CanvasTexture(cv); map.colorSpace = T.SRGBColorSpace; const s = new T.Sprite(new T.SpriteMaterial({ map, depthTest: false, depthWrite: false, toneMapped: false, transparent: true })); s.scale.set(6, .75, 1); s.position.y = spec.tag; s.renderOrder = 14; s.userData.half = Math.min(478, c.measureText('Lv ' + spec.level + '  ·  ' + spec.name).width) / 1024 * 6;/* MARKS: half as wide as the name (meters) */ return s;
 }
 export function redmoonGiants(land, { only = null, at = null, list = LIST, brains = BRAINS, id = 'redmoon', rewards = giantRewards } = {}) {   // BLOOM: another land brings its own list and fights (js/boss/bloomGiants.js)
   const env = { canStand: (x, z) => { const p = { x, z }; collide(p, .45); return Math.abs(p.x - x) < 1e-3 && Math.abs(p.z - z) < 1e-3 && walkable(x, z); }, kill: e => import('../game/index.js').then(m => m.killEnemy(e)), ...land };
@@ -45,7 +45,7 @@ export function redmoonGiants(land, { only = null, at = null, list = LIST, brain
   function update(dt) {
     for (const spec of specs) {
       const G = live.get(spec), d = dist(spec); needModelNear(spec, d);
-      if (G) { G.update(dt); G.tag.visible = G.state === 'waking' || G.state === 'home' || (G.state === 'asleep' && wins(spec) > 0);   // in a fight the big bar says it; the first time nothing gives the ruin away
+      if (G) { G.update(dt); G.tag.visible = G.state === 'waking' || G.state === 'home' || (G.state === 'asleep' && (wins(spec) > 0 || spec.known)/* BLOOM: known = nobody takes him for a rock, so his name and level show from the start */);   // in a fight the big bar says it; the first time nothing gives the ruin away
         if (d > spec.near + 14 && G.state !== 'fight' || env.st.dead && G.state === 'remains') drop(spec); continue; }
       if (d < spec.near && (!wins(spec) || called.has(spec) || env.again)) make(spec);
     }
