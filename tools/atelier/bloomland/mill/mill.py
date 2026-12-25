@@ -280,7 +280,7 @@ down = Matrix.Rotation(-REST, 3, 'Y') @ V((0, 0, -1)); print('down', down)
 UPK = vines.UP.copy(); vines.UP = Matrix.Rotation(-REST, 3, 'Y') @ V((0, 0, 1))      # leaves hang down although the wheel stands turned
 TIES = {5: 11.0, 4: 11.4, 6: 9.0, 3: 10.8}                    # on which sail, how far out a free rope is tied (js/land/bloom/millRopes.js)
 for k, d0, d1, turns, R in ((4, 13.4, 6.4, 4, .16), (5, 13.4, 2.6, 5.5, .17), (3, 13.0, 3.0, 5, .16), (6, 12.0, 3.4, 4.5, .14), (2, 11.0, 3.6, 4, .14), (7, 9.0, 4.4, 2.5, .11), (1, 8.0, 4.6, 2, .10)): Co.vine(coil(k, d0, d1, turns, .42 if R > .13 else .34), R, None, 2, 1.25, (.36, .66), blooms=.10, tip=.45, twist=2.2)
-for k, d in TIES.items(): c = coil(k, d+.35, d-.35, 3.2, .42); Co.vine(c, .15, None, 1, .2, (.3, .5), tip=.8, blooms=0)      # the knots
+for k, d in TIES.items(): c = coil(k, d+.35, d-.35, 3.2, .42); Co.vine(c, .21, None, 1, .5, (.4, .6), tip=.9, blooms=0)      # the knots
 Co.vine([V((math.sin(q)*1.42, -.30-.22*math.sin(q*3), math.cos(q)*1.42)) for q in [i/26*math.tau*1.4 for i in range(27)]], .17, None, 2, 1.6, (.38, .66), blooms=.2)
 vines.UP = UPK
 ANCHOR = {5: (-.62, 7.95), 4: (.75, 7.95), 6: (-1.75, 7.95), 3: (1.35, 7.95)}      # and where on the gallery's rail

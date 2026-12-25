@@ -23,7 +23,7 @@ export const MILL_SHADE = { color: '#93a2dc', much: .70, lift: .5 };  // the sai
 export const MILL_CUT = { low: 1.12, seconds: .32 };              // when the hero is behind it, everything above this height (meters) opens
 // the free vines between the gallery and the wheel (js/land/bloom/millRopes.js). Order as in mill.json, the first one is the one the film looks at
 export const ROPES = {
-  sleeps: 0, front: .42, thick: [.33, .23, .21, .19], slack: [1.045, 1.10, 1.05, 1.03], tear: [.56, .45, .38, .5],      // how thick, how much longer than the way, where each one tears (0 rail .. 1 wheel)
+  sleeps: 0, front: .30, thick: [.33, .23, .21, .19], slack: [1.045, 1.10, 1.05, 1.03], tear: [.56, .45, .38, .5],      // how thick, how much longer than the way, where each one tears (0 rail .. 1 wheel)
   wind: 1.6, twist: 1.25, leaves: 2.7, blooms: .13, whip: 9, fray: .22, fibers: 13,
   bark: ['#7a5444', '#85703f', '#6f9040', '#7fae46', '#a4cc58'], leaf: [['#17603e', '#237844', '#2f8c46'], ['#58ac42', '#84c848', '#b4de5a']], pale: '#e8f27c', core: ['#f8f0a8', '#c8dc60'],
 };

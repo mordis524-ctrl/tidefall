@@ -64,9 +64,9 @@ class Green:
             knots = [(r.uniform(.05, .95)*m, r.uniform(.12, .30)) for _ in range(max(1, int(m*ds/1.3)))] if R > .10 else []; rr = [q*(1+sum(b*math.exp(-((i-c)/1.3)**2) for c, b in knots)) for i, q in enumerate(rr)]
             s.twisted(w, rr, F, [ph+i*ds*twist for i in range(m)] if strands > 1 else None, al, fr, k, 8 if R > .15 else 6)
         if R > .10 and leaves > .6:                            # thin curled tendrils
-            for _ in range(int(m*ds/1.1)):
-                j = r.randrange(2, m-2); t, x, y = F[j]; a = r.random()*6.28; o = x*math.cos(a)+y*math.sin(a); o = (face(Q[j])+o*.5).normalized() if face else o; e = o.cross(t).normalized(); L_ = r.uniform(.35, .75); tw = r.choice([-1, 1]); P_ = [Q[j]+o*(rad(al[j])+L_*q*(1-.35*q))+(e*math.sin(q*q*9)*tw+UP*(1-math.cos(q*q*9))*.6-UP*q*.5)*L_*.32 for q in [i/11 for i in range(12)]]
-                s.tube(P_, [.030*(1-.8*i/11) for i in range(12)], [al[j]]*12, [fr[j]]*12, lambda t, a: ramp(BARK, .65+.35*t), n=4)
+            for _ in range(int(m*ds/3.2)):
+                j = r.randrange(2, m-2); t, x, y = F[j]; a = r.random()*6.28; o = x*math.cos(a)+y*math.sin(a); o = (face(Q[j])+o*.5).normalized() if face else o; e = o.cross(t).normalized(); L_ = r.uniform(.35, .75); tw = r.choice([-1, 1]); P_ = [Q[j]+o*(rad(al[j])+L_*q*(1-.35*q))+(e*math.sin(q*q*9)*tw+UP*(1-math.cos(q*q*9))*.6-UP*q*.5)*L_*.32 for q in [i/15 for i in range(16)]]; o_ = len(s.leaf.v)
+                s.leaf.tube(P_, [.055*(1-.75*i/15) for i in range(16)], lambda t, a: ramp(BARK, .60+.40*t), n=5, caps=False); s.L += [(al[j], fr[j], .0, .2)]*(len(s.leaf.v)-o_)      # with the leaves: no ink line, it would swallow them
         i = 1.0; turn = r.random()*6
         while i < m-1:
             j = int(i); t, x, y = F[j]; turn += 2.4; i += r.uniform(.62, 1.15)/leaves/ds*.24
