@@ -65,7 +65,7 @@ def put(path, name, clip, full):
 
     def acc(a, kind, ct, **more):
         g['bufferViews'].append(dict(buffer=0, byteOffset=0, byteLength=a.nbytes)); fresh.append((len(g['bufferViews']) - 1, a.tobytes())); g['accessors'].append(dict(bufferView=len(g['bufferViews']) - 1, count=len(a), type=kind, componentType=ct, **more)); return len(g['accessors']) - 1
-    keep = np.unique(np.r_[np.arange(0, clip['n'], 4), clip['n'] - 1]); t = (keep / clip['fps']).astype('<f4')[:, None]; time = acc(t, 'SCALAR', 5126, min=[0.], max=[float(t[-1, 0])]); still = acc(np.zeros((1, 1), '<f4'), 'SCALAR', 5126, min=[0.], max=[0.]); an = dict(name=name, channels=[], samplers=[])
+    keep = np.unique(np.r_[np.arange(0, clip['n'], clip.get('every', 4)), clip['n'] - 1]); t = (keep / clip['fps']).astype('<f4')[:, None]; time = acc(t, 'SCALAR', 5126, min=[0.], max=[float(t[-1, 0])]); still = acc(np.zeros((1, 1), '<f4'), 'SCALAR', 5126, min=[0.], max=[0.]); an = dict(name=name, channels=[], samplers=[])
 
     def chan(bone, what, a, kind, ct, eps, **more):
         flat = np.ptp(a.astype(float), axis=0).max() <= eps; an['samplers'].append(dict(input=still if flat else time, output=acc(a[:1] if flat else a, kind, ct, **more))); an['channels'].append(dict(sampler=len(an['samplers']) - 1, target=dict(node=node[full[bone]], path=what)))

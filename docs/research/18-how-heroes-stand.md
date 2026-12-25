@@ -22,3 +22,10 @@ Not found: exact joint angles for Diablo or WoW. Our numbers are our own, set by
 4. A shield hangs on the arm at his side.
 5. Look at it from four sides and from the game camera before it goes in.
 Tried and dropped: a big sword over the shoulder. A wide guard ends up in his face. It could work for a sword with a small guard.
+
+## How they run (Dec 25, morning; tools/blender-heroes/rig/runs.py, switch `heroRuns`)
+Our own numbers again, set by measuring and by eye, no new sources.
+1. The foot that is down goes back at exactly the ground speed of the game divided by the clip speed (6.5 / 1.15). Anything else slides.
+2. Feet land under the hips, not on one line. Knee up in front, heel folded behind, hips and shoulders turning against each other, the head level.
+3. Weapons point ahead and OUT, about 50 degrees. Straight ahead they vanish behind the body from the game camera. When the arm is in front, the chest turns the blade inward, so there it has to point out even more.
+4. A weapon longer than 1.15 m from the fist trails behind. Any other carry goes through the floor.

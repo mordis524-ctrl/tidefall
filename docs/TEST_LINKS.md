@@ -6,7 +6,20 @@ The live game asks for the password first.
 ## How to test with him (his word, Dec 24, 9:56 am)
 When he says he is home and ready: send **one item at a time**, with its full link and its question, nothing else. He plays, he answers, you write his answer behind the item here, then send the next one. No long lists, no screenshots. Start with the demo (table below), then go down the list from the night. Turn a switch on only when he says yes.
 
-## The windmill and the pass (Dec 25, 7 am), newest
+## The new runs (Dec 25, morning), newest
+Off for everybody until he says yes. Under 8 from the blind scorers, but far better than the old ones, so his eye decides.
+
+| What | Link | Ask him | Score | His answer |
+|---|---|---|---|---|
+| **Warrior, one sword, new run** | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&cls=warrior&lvl=12&new=heroRuns | Hold the mouse and run circles, then hit something. Better than before? | 7.5 blind (old 5.5 to 6) | |
+| The old run, to compare | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&cls=warrior&lvl=12 | Which one do you want? | 5.5 to 6 | |
+| **Rogue, two daggers, new run** | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&cls=rogue&lvl=12&new=heroRuns | Fast and light enough? | 7 blind (old 6 to 6.5) | |
+| The old run, to compare | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&cls=rogue&lvl=12 | Which one do you want? | 6 to 6.5 | |
+| **Warrior, a very big sword** | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&cls=warrior&lvl=12&gear=Riftbound&new=heroRuns | It trails behind him now. Does it feel heavy? | 6.5 blind (old 4 to 4.5) | |
+| The same with the Warhammer | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&cls=warrior&lvl=12&gear=Warhammer&new=heroRuns | Does the hammer drag well? | | |
+| New run and new dodge together | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&cls=rogue&lvl=12&new=heroRuns,quickDodge | Do they fit together? | | |
+
+## The windmill and the pass (Dec 25, 7 am)
 
 Two switches, both off: `windmill` and `squeeze`. The scores are blind: a fresh helper each time, who did not know the older scores.
 

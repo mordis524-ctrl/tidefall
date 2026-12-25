@@ -1,5 +1,15 @@
 # Handoff
 
+## 2026-12-25 (morning) - Claude (Opus 5.6): the Rogue and the Warrior run in their own way, on main, off (`heroRuns`)
+- **Before:** both borrowed the Summoner's run with only the arms changed. Feet on one line, upright, the Warrior's hands on his hips, a dagger in front of the Rogue's face, big swords pushed ahead like a lance, and the feet slid.
+- **New:** a run each, made from scratch: `RunOwn` (one weapon), `RunBig` (very big weapons trail behind him), `DualRunOwn` (one in each hand). A foot that is down stays where it is (5.6 m/s against the 5.65 it needs). Every run starts with the same step. All old clips are untouched (compared key by key).
+- **Files:** `tools/blender-heroes/rig/runs.py` (every number, **run it last, after stances.py**, with `--raw`), played by js/looks/stand.js and js/looks/dualWield.js. Checks: `node tools/heroes/run-sheet.mjs` (pictures and foot speed), `node tools/heroes/run-check.mjs` (every weapon, and jumps between stand, run and hit).
+- **Found on the way:** the big hammers, the greatsword and the claymore went up to 30 cm through the floor with an ordinary carry. With the switch on, anything that reaches farther than 1.15 m is carried and held like a very big sword (`LONG` in stand.js). Without the switch the Warhammer's head still stands 14 cm in the floor when he stands (live today); with the switch it is 6 cm, not solved.
+- **Scores, blind, still pictures, a fresh helper each time:** next to the old runs, unlabeled, the new one was chosen 8 times out of 8 (old 4 to 6.5, new 7 to 8). Alone at the end: one sword 7.5, Rogue 7, two swords 7, very big sword 6.5. **Under the bar of 8, so it stays off.** What is weak: docs/POLISH_LIST.md.
+- **Checked:** all 14 Warrior weapons, 5 daggers, the pairs a Gladiator can hold: nothing touches a leg, the face or the floor; hitting while running; the quick dodge with both heroes; running in the Keep and Bellwake; Applebell with the switch off; no page errors.
+- **Not checked:** motion by eye, a person playing, real FPS, two players, the shield while running. **Not touched:** speed, damage, attacks, standing, Mage, Ranger, Summoner, and the two-handed moves behind `twoHands` (their legs are still the old run).
+- **Needs owner review:** he tries it (links in docs/TEST_LINKS.md). Three tries at the arms are used up; next is his eye, then more lean and more weight.
+
 ## 2026-12-25 (7 am) - Claude (Opus 5.6): the real windmill and the pass with real rock, on main, off (`windmill`, `squeeze`)
 - **Windmill on Millstone Hill, blind 7.3** (from far away 8.4): a Blender model, asleep at first, and a 22-second film in which it wakes up. Only on a test link, the quest for it does not exist yet.
 - **The pass from Bellwake, blind 7.2, was about 5:** real rock on both sides, the hero runs on by himself, a loading screen without a cut, and a first look over the land. Six passes each, the 9 was not reached. What is missing stands in docs/POLISH_LIST.md.

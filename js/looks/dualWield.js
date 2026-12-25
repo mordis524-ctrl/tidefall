@@ -7,6 +7,8 @@ import { WEAPONS } from '../weapons.js';
 import { typeOf } from '../data/grips.js';
 import { heavyTrail } from '../fx/heavyTrail.js';
 import { DUAL, dualFile } from '../data/dualWield.js';
+import { NEW } from '../data/newLooks.js';
+import { START } from './stand.js';
 
 const files = new Map(), NAMES = { idle: 'DualIdle', run: 'DualRun', right: 'DualRight', left: 'DualLeft', both: 'DualBoth' };
 const LEGS = /(Hips|UpLeg|Leg|Foot|ToeBase|Toe_End)\.|^x_skirt/, smooth = x => x * x * (3 - 2 * x);
@@ -27,13 +29,14 @@ export function createDual(body, mixer, key, ids) {   // ids = { right, left } (
   const playing = [], trails = [null, null], hands = ['Right', 'Left'].map(s => body.getObjectByName('mixamorig' + s + 'Hand'));
   loadDual(key).then(clips => {
     if (gone) return; acts = {};
-    for (const [k, n] of Object.entries(NAMES)) acts[k] = clips[n].map(c => { const a = mixer.clipAction(c); a.enabled = true; a.setEffectiveWeight(0); if (k !== 'idle' && k !== 'run') { a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = true; } else a.play(); return a; });
+    for (const [k, n] of Object.entries(NAMES)) acts[k] = (k === 'run' && NEW.heroRuns && clips.DualRunOwn/* RUNS */ || clips[n]).map(c => { const a = mixer.clipAction(c); a.enabled = true; a.setEffectiveWeight(0); if (k !== 'idle' && k !== 'run') { a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = true; } else a.play(); return a; });
   }).catch(e => console.warn('Two-weapon moves failed to load:', key, e));
   return {
     dual: true,
     get ready() { return !!acts; },
     get swinging() { return playing.length > 0; },
     acts: () => acts,
+    runClips: () => acts?.run.map(a => a.getClip()),
     hitIn: beat => DUAL.hit / swingRate(beat),
     // hand = right, left or both; without it (a friend's hero) they take turns. Returns the seconds until the blade is there.
     swing(beat = DUAL.beat, hand) {
@@ -58,7 +61,7 @@ export function createDual(body, mixer, key, ids) {   // ids = { right, left } (
       for (const [p, w] of share) { p.pair[0].setEffectiveWeight(w * still * keep); p.pair[1].setEffectiveWeight(w * keep); legs += w * still; }
       acts.run[0].setEffectiveWeight((1 - legs) * run * keep); acts.idle[0].setEffectiveWeight((1 - legs) * still * keep);
       acts.run[1].setEffectiveWeight(left * run * keep); acts.idle[1].setEffectiveWeight(left * still * keep);
-      for (const a of acts.run) a.setEffectiveTimeScale(speed);
+      for (const a of acts.run) { if (NEW.heroRuns && run < .02) a.time = START * a.getClip().duration;/* RUNS: every run starts with the same step */ a.setEffectiveTimeScale(speed); }
     },
     // After mixer.update: the two slashes
     lead(dt) {

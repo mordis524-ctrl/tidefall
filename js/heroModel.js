@@ -7,7 +7,8 @@ import { actorMaterial } from './graphics/actors.js';  // GRAPHICS
 // shows on the hero. Those files stay for reference only.
 import * as THREE from 'three';
 import { idleArms } from './looks/idleArms.js';
-import { stand } from './looks/stand.js';
+import { stand, START } from './looks/stand.js';
+import { NEW } from './data/newLooks.js';
 import { MODELS, needModel, spawnModel } from './models.js';
 import { WEAPONS, equipWeapon, equipOffhand, clearHands, fistOf } from './weapons.js';
 import { GRIPS, rad, fistFor, offFistFor, typeOf } from './data/grips.js';
@@ -192,6 +193,7 @@ export function createHero(player) {
       }
       if (A.run) {
         if (!A.idle) { A.run.setEffectiveWeight(1); A.run.paused = !walking && !spin; if (!walking) A.run.time = .1; }   // no idle clip yet: stand on a run frame
+        if (NEW.heroRuns && mdl.acts.runown && A.idle && hero.weights.run < .02) A.run.time = START * A.run.getClip().duration;   // RUNS: every run starts with the same step
         A.run.setEffectiveTimeScale(walking ? speed : 1);
       }
       if (!hero.poser || hero.poser.root !== mdl.body) { hero.poser = createPoser(mdl.body, () => MODELS[hero.key]?.ownHold || hero.wasTwo ? NO_POSE : POSES.hero); hero.poser.root = mdl.body; }
