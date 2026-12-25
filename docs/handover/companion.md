@@ -14,7 +14,7 @@ Branch `tonight/companion`, merged into `main`. **Everything is off** until the 
 ## 3. Creatures left in peace (`wanderers`)
 - **Any creature can have it:** `peaceful: true` in its enemy row, then `settle(e, herd, home)` from `js/peace/peace.js`. Rules there: only a hero's own hit counts, the whole herd answers, walk far away and they calm down. First click = `js/peace/select.js`. Lines in shared files: `PEACE:`. Check: `node tools/check-peace.mjs`.
 - **Bellwake's two:** data `js/data/wanderers.js` (8 herds), daily life `js/bellwake/herds.js`, fights `js/land/foes/wanderBrains.js`, bodies `wanderBodies.js`, models `python3 tools/atelier/bellwake/wander_bodies.py`. Page: `bellwake-creatures-test.html?look`. They belong to Bellwake: another land gets its own.
-- Co-op: a new message `roused`, so `COOP.build` is 25.
+- Co-op: a new message `roused`, so `COOP.build` is 26.
 
 ## 4. Boss stories (`bossStories`)
 - Words `js/data/bossStories.js` (the owner's, never change one), when `js/stories/bossStories.js`, the page in the pause menu `js/stories/storyScreen.js`. Waits while a chest or window is open or somebody fights, and comes back in the next place if he left. `TELLING.inDemo` is false until the Captain's voice is found.

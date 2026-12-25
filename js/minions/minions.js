@@ -19,7 +19,7 @@ import { CLASSES } from '../data/classes.js';
 import { MINIONS } from '../data/minions.js';
 import { needModel } from '../models.js';
 
-export function createMinions({ scene, spawnModel, MODELS, groundY, collide, walkable, sfx, player, st, enemies, damageEnemy, wards, toast, isTown, kit: heroKit = () => ({}), blocked = () => false }) {
+export function createMinions({ scene, spawnModel, MODELS, groundY, collide, walkable, sfx, player, st, enemies, damageEnemy, wards, toast, isTown, draw = null, kit: heroKit = () => ({}), blocked = () => false }) {
   const V = (x, z) => ({ x, y: 0, z, clone() { return this; } });
   const foes = () => enemies.filter(e => !e.dead && !e.calm && e.spawn >= 1).map(e => ({ ref: e, x: e.g.position.x, z: e.g.position.z,
     r: .45 * ((e.def && e.def.size) || 1), boss: !!e.def?.boss, ranged: !!e.def?.ranged, aiming: e.aim > 0 && !e.mt }));
@@ -39,7 +39,7 @@ export function createMinions({ scene, spawnModel, MODELS, groundY, collide, wal
     free,
     blocked,   // the wrong side of a sealed dungeon gate
   });
-  const view = createMinionView({ scene, spawnModel, MODELS, groundY, sfx, player,
+  const view = createMinionView({ scene, spawnModel, MODELS, groundY, sfx, player, draw,
     enemyPos: e => (e && !e.dead ? e.g.position : null) });
   const kit = createNecroKit({
     rules, targets: foes, free,

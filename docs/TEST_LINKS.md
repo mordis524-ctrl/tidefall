@@ -20,6 +20,27 @@ All switched off in the normal game. Every link was opened: no page errors. No v
 | **Waking him again.** Same link: let him beat you once, come back, clear his guards, then click him twice, or walk up to him and choose | the link above | Does it feel right that he waits for you? | 8.5 | |
 | **The Captain's story**, right away, without the fight | https://mordis524-ctrl.github.io/tidefall/?play&zone=applebellGreen&new=bossStories&bossStory=captain | Long enough to read? Esc, "Boss stories" brings it back | 8 without a voice | |
 | The other four | https://mordis524-ctrl.github.io/tidefall/?play&zone=applebellGreen&new=bossStories&bossStory=orren (also tollkeeper, hush, unfinished) | Same question | 8 without a voice | |
+## Skills that look like their marble buttons (switch `skillEffects`)
+**Live for everybody** since Dec 24, 11:28 pm, by the owner's word: "I really like those abilities... these are all great." A few things could change a tiny bit; he wants to do that when we go over the abilities together.
+
+| What | Link | Ask him | Score | His answer |
+|---|---|---|---|---|
+| Bone Armor (Necromancer, E) | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&cls=necromancer&lvl=24 | The ribs snap shut, then a green outline until the shield is gone, then bones fly off. Is the outline easy to see, and does the snap feel quick enough? | 8.5 | |
+| Bone Rush (Necromancer, W; raise skeletons with Q first) | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&cls=necromancer&lvl=24 | A bone spear flies ahead, the skeletons charge behind it. Big enough? | 8.5 | |
+| Briar Lash (Summoner, Q) | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&cls=summoner&lvl=24 | Does it feel like a whip? Is the new crack sound right? | 8.5 | |
+| The Necromancer's two in a crowd, with the speed meter | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&cls=necromancer&lvl=24&horde&fps | Still smooth? What do Average and low say? | | |
+| Briar Lash in a crowd, with the speed meter | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&cls=summoner&lvl=24&horde&fps | The same | | |
+| The Necromancer's old looks, to compare | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&cls=necromancer&lvl=24&old=skillEffects | | | |
+| Pack Signal (Summoner, W) | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&cls=summoner&lvl=24 | A jade wolf runs, leaps and lands with a big paw print. Do you see the leap, or is it over too fast? | 8.5 | He likes it, live (Dec 24, 11:28 pm) |
+| Piercing Shot (Ranger, Q) | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&cls=ranger&lvl=24 | One long arrow with a bright trail goes through up to three enemies. Does it feel like it punches through? Is the sound right? | 8.5 | He likes it, live (Dec 24, 11:28 pm) |
+| Venom Cloud (Rogue, W) | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&cls=rogue&lvl=24 | A vial breaks, thick green poison rolls out. Is the throw too quick? Do you still see every enemy attack in it? | 8.5 | He likes it, live (Dec 24, 11:28 pm) |
+| Pack Signal in a crowd, with the speed meter | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&cls=summoner&lvl=24&horde&fps | Still smooth? What do Average and low say? |  | |
+| Piercing Shot in a crowd, with the speed meter | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&cls=ranger&lvl=24&horde&fps | The same |  | |
+| Venom Cloud in a crowd, with the speed meter | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&cls=rogue&lvl=24&horde&fps | The same. This one covers the most of the screen |  | |
+| Pack Signal in the Ice Caverns | https://mordis524-ctrl.github.io/tidefall/?play&zone=iceCaverns&cls=summoner&lvl=24 | Is the wolf still green enough there? | 8 | |
+| Old Pack Signal, to compare | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&cls=summoner&lvl=24&old=skillEffects |  |  | |
+| Old Piercing Shot, to compare | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&cls=ranger&lvl=24&old=skillEffects |  |  | |
+| Old Venom Cloud, to compare | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&cls=rogue&lvl=24&old=skillEffects |  |  | |
 
 ## From the evening of Dec 24 (three chats), newest first
 | What | Link | Ask him | Score | His answer |

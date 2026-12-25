@@ -20,7 +20,7 @@ function readHero() {
     const w = G.wards[k]; if (!(w.shield > 0)) continue; const from = WARDS[k]?.() || G.kit[k]?.name || 'Shield', long = w.time > 60;
     const o = { on: () => G.wards[k]?.shield > 0, amount: () => G.wards[k]?.shield || 0 };
     if (!long) o.left = () => G.wards[k]?.shield > 0 ? G.wards[k].time : 0;
-    tell('shield', from, o);
+    tell(NEW.skillEffects && NEW.statusLooks && G.kit[k]?.effect === 'boneArmor' ? 'boneArmor' : 'shield', from, o);   // SKILLS
   }
   if (companion.shield > 0) tell('shield', PETS[G.hero?.pets?.active]?.name || 'Your pet', { on: () => companion.shield > 0, amount: () => companion.shield || 0 });
   if (st.invuln > 0 && st.invuln < 10) tell('safe', '', { left: () => st.invuln });

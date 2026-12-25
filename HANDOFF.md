@@ -2,10 +2,31 @@
 
 ## 2026-12-24 (11:50 pm) - Claude (Opus 5.6): the butterfly, creatures left in peace, the road to Orren, boss stories, on main, all off
 - **Four things, notes in docs/handover/companion.md:** `butterflyFriend` (comes along, warns once about a boss far too strong), `wanderers` (Meadowbacks and Tiptoes in Bellwake, `peaceful: true` for any creature), the last road and waking by hand inside `duskGuardian`, `bossStories` (five, skippable, again in the pause menu).
-- **Without a switch:** `COOP.build` 25; start spots `valeSpot=road` and `meetBrass`; notes in public pages no longer hint at story secrets.
+- **Without a switch:** `COOP.build` 26; start spots `valeSpot=road` and `meetBrass`; notes in public pages no longer hint at story secrets.
 - **Checked:** every link; Orren woken by box, by clicks, by an ability, and after a fall; his story after a real win; first click with the mouse and with WASD; all moves of both creatures; the butterfly at both boats (never closer than 9 m); co-op rules (17 of 17); every zone with all switches off (nothing of it runs); no shader built late on a walk; ad blockers; sounds measured. **Not checked:** the feel, sounds by ear, the frame rate on his PC, two players in Bellwake.
 - **Found on the way:** Orren could be woken while his guards fought, and they stood in his scene. Now they come first.
 - **Next:** his answers in docs/TEST_LINKS.md, then the switches one by one. Voices when he has picked them.
+## 2026-12-24 (11 pm) - Claude (Opus 5.6): skill effects that match the marble buttons, part 2 of 2, live
+- **Same switch `skillEffects` (on since Dec 24, 11:28 pm, by the owner's word; old looks: `&old=skillEffects`), same files:** Pack Signal, Piercing Shot, Venom Cloud. Looks only: `node tools/skills/same.mjs` casts every ability with a `marbleLook` with its old and new look, 48 casts, every hit, push, stun and slow at the same moment with the same number. The ultimates are untouched. `main` of 10 pm is merged in.
+- **Pack Signal:** a jade spirit wolf gallops, leaps at the first enemy in his way, lands with the paw of the button stamped into the floor; the fur ring runs out to the edge of the splash. **Piercing Shot:** one long arrow, a white and lime trail, a burst and splinters at every enemy it goes through. **Venom Cloud:** the vial of the button breaks, rolling green poison fills the damage circle, a wave runs through it at every damage.
+- **The first damage of Venom Cloud lands the moment the key is pressed** (as before), so the vial only flies .17 s (`flick`).
+- **Enemy warnings stay on top of the poison:** it is drawn early (order 1.4) and never written into the depth. Boss warnings are order 2.
+- **Where:** the wolf and the arrow find their way from their own movement (`flight` in js/fx/skillFx.js), so the friend's screen needs nothing extra. `skillWorld` (js/game/statusLooks.js) tells the looks where enemies stand and how high the floor is. `thrown: true` in a look = js/abilityEngine.js also hands over where the caster stands. New sounds `pierceShot`, `vialSmash`.
+- **Cost with 46 enemies, the most at one time, old -> new:** draws +6 -> +10, +7 -> +13, +17 -> +18; triangles +3,300 -> +4,900, +600 -> +1,700, +4,800 -> +6,900 on top of about 830,000. No new programs in the fight because of them (the Ranger builds 1 with the old look too, not looked into).
+- **Checked:** Keep, Ice Caverns, Ember Depths, Bellwake from the game camera, a boss warning inside the poison, `node tools/skills/coop.mjs` (all six on the friend's screen, nothing left behind). Scores are Claude's own, from still pictures: 8.5 each in the Keep, the wolf 8 in the Ice Caverns.
+- **Not checked:** a person playing it, real frame rate (the poison covers the most of the screen), motion by eye, the sounds by ear, Low graphics, steep hills.
+- **On `main` by the owner's word (Dec 24, 11:12 pm).** He tried them and likes them. **For when we go over the abilities together:** a few of the new looks could change a tiny bit (he hasn't said which), and the Rogue's Shadowstep should reach farther as a rank up, not at the start (his idea; today rank 1 already goes from 6 m to 7 m, `shadowstep` in js/data/abilityUpgrades.js, so the question is whether that is enough). Nothing changed there yet.
+
+## 2026-12-24 (night) - Claude (Opus 5.6): skill effects that match the marble buttons, part 1 of 2 (branch skills/effects-match, off)
+- **Switch `skillEffects` (off):** Bone Armor, Bone Rush, Briar Lash. Looks only; damage, range, timing and cooldowns are the same as before (compared by script). The ultimates are untouched.
+- **Bone Armor, the owner's own design (Dec 24):** a see-through rib cage grows out of the hero, snaps shut, melts away; a glowing green outline stays while the shield holds; bones burst off at the end. The outline is a status (`boneArmor` in js/data/statuses.js), so it follows the body and the friend sees it by itself.
+- **Bone Rush:** a bone spear with ghost fire flies ahead, the mark appears where it lands, a tongue of fire on each skeleton's back. The spear does no damage, as before only the skeletons hit. **Briar Lash:** a thorny vine cracks out of the hand, wraps everybody it hits, snaps back. New sound `whipCrack`.
+- **Where:** drawing js/fx/skillFx.js, models js/fx/skillShapes.js, colors and times js/data/animationsSkills.js. An ability's new look is `marbleLook` in js/data/abilityUpgrades.js. A look with `linger` stays after its projectile is gone (js/combatFx.js).
+- **Cost with 40 enemies:** fewer draws than the old looks (cast at its peak: +9, +7, +10 instead of +18, +25, +19), up to 17,000 more triangles for a moment, 0 programs built in the fight.
+- **Checked:** Keep, Ice Caverns and Bellwake from the game camera, `node tools/skills/coop.mjs` (all three on the friend's screen), tools/coop/rules.mjs, shield broken early, run out, death with it up. Pictures: `node tools/skills/frames.mjs`, cost: `node tools/skills/crowd.mjs`. Scores are Claude's own, from still pictures: 8.5 each.
+- **Not checked:** a person playing it, real frame rate, motion by eye, the sound by ear, Ember Depths, Low graphics.
+- **Seen, not changed:** a friend doesn't see the Necromancer's skeletons at all in co-op (it was like that before).
+- **Next:** done, see part 2.
 
 ## 2026-12-24 (11 pm) - Claude (Opus 5.6): why the demo ran at 24 FPS, on main, off (`demoFix`)
 - **Cause:** see the note in js/graphics/post.js. `resolveStencilBuffer=false`; nothing in the game read that copy.

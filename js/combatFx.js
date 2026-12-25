@@ -13,6 +13,8 @@ import { unfinFx } from './fx/unfinishedFx.js';
 import { auraFx } from './fx/auraFx.js';
 import { comboFx } from './fx/comboFx.js';   // COMBO
 import { ultimateFx } from './fx/ultimates.js';   // ULTIMATES
+import { skillFx } from './fx/skillFx.js';   // SKILLS
+import { NEW } from './data/newLooks.js';
 import * as THREE from 'three';
 import { ANIMATIONS, SLOTS, readAnimations } from './data/animations.js';
 
@@ -596,6 +598,7 @@ function bloom(ctx) {
 
 const drawings = { slash, spin, impact, potion, dodge, warCry, wave, fire, ice, bolt, trail, heal, smoke, volley, wind, pillar, orb, stars, bloom };
 Object.assign(drawings, {surge,rupture}, bossFx, captainFx, tollFx, hushFx, fireFx, auraFx, comboFx, ultimateFx, vesperFx, valeGiantFx);
+Object.assign(drawings, skillFx);   // SKILLS: the effects that match the marble buttons
 Object.assign(drawings, unfinFx);   // THE UNFINISHED
 Object.assign(drawings, crabFx);   // the Lighthouse Crab
 const defaults = Object.fromEntries(SLOTS.map(([slot,,id]) => [slot,id]));
@@ -653,6 +656,7 @@ export function combatFx(addFx, texture, impact=()=>{}, focus=null) {
         if(Array.isArray(s[name])) s[name]=rgb(paint.glow);
       if(s.extraSparks) s.extraSparks={...s.extraSparks,color:rgb(paint.glow)};
     }
+    if (s.linger) s.duration += s.linger;   // SKILLS: stays a moment after its projectile is gone (the vine whip pulls back)
     const group = new THREE.Group();
     group.position.copy(origin);
     group.rotation.y = facing;
@@ -664,7 +668,7 @@ export function combatFx(addFx, texture, impact=()=>{}, focus=null) {
     for (const x of s.also ?? []) play(x.id, {origin, facing, actor, overrides: {...(s.paint?{paint:s.paint}:{}),...x.overrides, ...(x.inherit ? {radius: s.radius*x.inherit} : {})}});
     const height = group.position.y-origin.y;
     addFx(group,s.duration,(_,k) => {
-      if (actor?.done) { group.visible = false; return; }   // a projectile that already hit stops drawing
+      if (actor?.done && !s.linger) { group.visible = false; return; }   // a projectile that already hit stops drawing
       if (actor) {
         group.position.copy(actor.position);
         group.position.y += height;
@@ -705,7 +709,7 @@ export function combatFx(addFx, texture, impact=()=>{}, focus=null) {
     camera.updateMatrixWorld();
   }
   // SPEED: one look per way of drawing (js/game/warmFight.js draws each of them once under the loading screen)
-  const samples = () => { const seen = new Map(); for (const a of ANIMATIONS) { const k = a.draw + !!a.settings.clearHero; if (!seen.has(k)) seen.set(k, a.id); } return [...seen.values()]; };
+  const samples = () => { const seen = new Map(); for (const a of ANIMATIONS) { if (!NEW.skillEffects && a.draw in skillFx) continue; /* SKILLS: switched off = not drawn */ const k = a.draw + !!a.settings.clearHero; if (!seen.has(k)) seen.set(k, a.id); } return [...seen.values()]; };
   const feel = (settings, at) => { if (shakeTime <= 0 || settings.shake >= amplitude * (shakeTime / shakeLife) ** 2) shake(settings.shake, settings.shakeDuration); impact(settings, at); };   // HITFEEL: camera and light only
   const calm = () => { shakeTime = 0; };   // SCENE VIEWER
   return {cast,strike,play,render,samples,impact:feel,calm};

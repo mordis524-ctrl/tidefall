@@ -13,7 +13,7 @@ import { bannerSign, cloudSign, spiritSign } from './ultimateSigns.js';
 
 const TAU = Math.PI * 2, hash = n => frac(Math.sin(n * 127.1 + 311.7) * 43758.5453);
 // Zones without a painted look (js/data/zoneLooks.js: Ice Caverns, Ember Depths) glow much more by themselves, so the whites are held back there.
-let zoneLight = 1; export const lightOf = k => { zoneLight = k; };
+let zoneLight = 1; export const lightOf = k => { zoneLight = k; }, lightNow = () => zoneLight;
 const soft = () => (graphics.reduceFlash ? .55 : 1) * zoneLight, whites = calm => (graphics.reduceFlash ? calm : 1) * zoneLight;
 const V = c => new T.Vector3(...c), flat = g => g.rotateX(-Math.PI / 2);
 const ADD = { blending: T.AdditiveBlending, toneMapped: false };

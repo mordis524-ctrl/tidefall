@@ -1,6 +1,7 @@
 import { ABILITIES } from './abilityUpgrades.js';
 import { COMBOS } from './combos.js';
 import { ULTIMATE_ANIMATIONS } from './animationsUltimates.js';
+import { SKILL_ANIMATIONS } from './animationsSkills.js';   // SKILLS
 
 // RGB in linear light (values above one catch bloom). Dimensions in metres, time in seconds.
 const ice = [.16, 1.3, 2.9];
@@ -467,6 +468,7 @@ ANIMATIONS.push(
 
 // ULTIMATES: the big looks of every R (js/data/animationsUltimates.js, drawn by js/fx/ultimates.js)
 ANIMATIONS.push(...ULTIMATE_ANIMATIONS);
+ANIMATIONS.push(...SKILL_ANIMATIONS);   // SKILLS
 
 // GRAPHICS: the animated tile overlay shares the warning and shelter colours
 // between Floor Eruption and Cataclysm. These HDR triples use linear light.
