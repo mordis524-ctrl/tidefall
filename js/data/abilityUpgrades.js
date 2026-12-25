@@ -61,6 +61,7 @@ export const ABILITIES = {
     name: 'Piercing Shot', icon: 'piercingshot', owner: 'ranger', slot: 'Q', effect: 'lineProjectile', weight: 'medium',
     // look = Animation Library ids: travel (the flying part), impact (on each hit). Sounds are optional.
     look: { travel: 'arrowShot', impact: null, sound: 'arrow' },
+    marbleLook: { travel: 'longShot', impact: 'punchThrough', sound: 'pierceShot' },   // SKILLS
     base: { cooldownSeconds: 3, damageMultiplier: 1.65, rangeM: 12, widthM: .9, maxTargets: 3, speedMps: 26, knockback: 1 },
     ranks: [
       { set: { damageMultiplier: 1.85 } },
@@ -154,6 +155,7 @@ export const ABILITIES = {
   venomCloud: {
     name: 'Venom Cloud', icon: 'venomcloud', owner: 'rogue', slot: 'W', effect: 'groundPulseDamage', weight: 'medium',
     look: { area: 'smoke', tick: 'smoke', sound: 'spin' },
+    marbleLook: { area: 'venomVial', thrown: true, sound: 'vialSmash' },   // SKILLS: thrown = the look is told where the caster stands
     base: { cooldownSeconds: 8, castRangeM: 5, radiusM: 3, durationSeconds: 4, tickSeconds: 1, damageMultiplierPerTick: .9, slowFraction: .15, slowSeconds: 1.2 },
     ranks: [
       { set: { damageMultiplierPerTick: 1.05 } },
@@ -196,6 +198,7 @@ export const ABILITIES = {
   packSignal: {
     name: 'Pack Signal', icon: 'packsignal', owner: 'summoner', slot: 'W', effect: 'projectileSplash', weight: 'medium',
     look: { travel: 'packSpirit', impact: 'wave', sound: 'packHowl', impactSound: 'slam' },
+    marbleLook: { travel: 'wolfRun', impact: 'pawStamp', sound: 'packHowl', impactSound: 'slam' },   // SKILLS
     base: { cooldownSeconds: 8, rangeM: 8, splashRadiusM: 3.5, damageMultiplier: 2.4, splashDamageMultiplier: 1.4, speedMps: 13, hitRadiusM: .7, knockback: 2, stunSeconds: .8 },
     ranks: [
       { set: { damageMultiplier: 2.7 } },

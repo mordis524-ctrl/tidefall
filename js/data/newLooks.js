@@ -70,7 +70,7 @@ export const NEW = {
   bigHits: true,        // the burst where a blow lands is bigger and throws shards (js/fx/contactBurst.js, sizes in js/data/hitFeel.js)
   hitFeel: true,        // enemies flash and lean when hit, heavy hits shake the camera (numbers in js/data/hitFeel.js)
   bigUltimates: true,   // the big ultimates: wind-up, dark moment, blow, mark (looks in js/fx/ultimates.js, numbers in js/data/ultimates.js)
-  skillEffects: false,  // SKILLS: skills that look like their marble buttons: Bone Armor, Bone Rush, Briar Lash (js/fx/skillFx.js, numbers in js/data/animationsSkills.js). Try it: &new=skillEffects. Waits for the owner
+  skillEffects: false,  // SKILLS: skills that look like their marble buttons: Bone Armor, Bone Rush, Briar Lash, Pack Signal, Piercing Shot, Venom Cloud (js/fx/skillFx.js, numbers in js/data/animationsSkills.js). Try it: &new=skillEffects. Waits for the owner
   bloomAndStars: true,  // the same for the Summoner's and the Ranger's ultimate only (the two that scored 9)
   markLooks: false,     // what the Tidemarks and orange powers draw; they work and sound either way (js/items/markLooks.js; those that scored over 8 are on by themselves, OVER8)
   shops: false,         // the blacksmith and the Gambler in Applebell Green, on a test link until the story brings them (js/smith/)

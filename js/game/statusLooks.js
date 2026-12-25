@@ -10,10 +10,11 @@ import { graphics } from '../graphics/preferences.js';
 import { MODELS } from '../models.js';
 import { modelOf } from '../enemyPool.js';
 import { camera, scene } from '../core.js';
+import { groundY } from '../world.js';
 import { coop } from '../coop/state.js';   // CO-OP
 import { heldPivot } from '../stones/weaponLooks.js';
 import * as THREE from 'three';
-import { vineHands } from '../fx/skillFx.js';   // SKILLS
+import { skillWorld, vineHands } from '../fx/skillFx.js';   // SKILLS
 import { G, visuals, bossScene, enemies, flashOn, heroMark, heroModel, st, player, stage, tipHeight } from './index.js';
 
 export const bodies = NEW.statusLooks ? createBodies({ flashOf: flashOn }) : null, pieces = NEW.statusLooks ? createPieces(scene) : null, shine = NEW.statusLooks && !NEW.heroMark /* HERO MARK does it for every crowd */ ? createShine([.35, 1.25, 1.3]) : null;
@@ -26,6 +27,7 @@ const inFront = () => { const p = player.position; let n = 0; for (const e of en
 // SKILLS: Bone Armor. When the shield comes up a rib cage snaps shut around the body, when it is gone bones burst off. Your friend's the same.
 const caged = new Map();   // who -> { left, at, f }
 vineHands({ me: () => heroModel.body, friend: () => coop.friend && coop.friendBody?.() });   // Briar Lash cracks out of the hand that threw it
+skillWorld({ ground: groundY, foes: () => enemies.filter(e => !e.dead && !e.away && e.spawn >= 1).map(e => ({ x: e.g.position.x, z: e.g.position.z, r: .45 * (e.def?.size || 1) })) });   // Pack Signal: he leaps at the first enemy in his way
 function cageOf(who, b, left) {
   let c = caged.get(who); const at = who === HERO ? player : b.root.parent;
   if (!c || left > c.left + 1.5) visuals.play('boneCage', { origin: at.position, actor: at });   // new, or cast again

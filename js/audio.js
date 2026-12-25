@@ -465,6 +465,10 @@ const SOUNDS = {
   // MINIONS: necromancy (bones rattling up out of the ground, crumbling, commands, bone armor, the army)
   boneRise: () => { noise({ dur: .45, a: .05, peak: .16, type: 'lowpass', f: 300, f2: 1400, q: .7 }); for (let i = 0; i < 4; i++) noise({ dur: .04, peak: .14, f: vary(2200, .3), q: 4, delay: .15 + i * .06 }); tone({ type: 'sine', f: 196, f2: 294, dur: .5, a: .1, peak: .05, detune: 15 }); },
   boneCrumble: () => { for (let i = 0; i < 5; i++) noise({ dur: .05, peak: .12, f: vary(1800, .4), q: 3, delay: i * .045 }); noise({ dur: .4, peak: .1, type: 'lowpass', f: 900, f2: 200, delay: .05 }); },
+  // SKILLS: Piercing Shot. The string snaps, a long thin whistle flies away
+  pierceShot: () => { tone({ type: 'triangle', f: 420, f2: 210, dur: .10, peak: .14 }); noise({ dur: .04, peak: .16, f: 2600, q: 1 }); noise({ dur: .34, a: .02, peak: .13, f: 5200, f2: 1700, q: 5, delay: .02 }); tone({ f: 1900, f2: 900, dur: .26, a: .02, peak: .025, delay: .02 }); },
+  // SKILLS: Venom Cloud. The flask breaks right away, then the poison hisses and bubbles
+  vialSmash: () => { noise({ dur: .06, peak: .26, f: 3800, q: .8, delay: .13 }); for (let i = 0; i < 5; i++) tone({ type: 'triangle', f: vary(2900, .35), dur: .10, peak: .04, delay: .14 + i * .03 }); noise({ long: true, dur: 1.1, a: .10, peak: .10, f: 2600, f2: 800, q: .8, delay: .16 }); for (let i = 0; i < 5; i++) tone({ f: vary(240, .3), f2: vary(520, .2), dur: .07, peak: .06, delay: .32 + i * .13 }); },
   // SKILLS: Briar Lash. The vine swishes out, cracks at its end
   whipCrack: () => { noise({ dur: .2, a: .07, peak: .12, f: 700, f2: 3200, q: 1.4 }); noise({ dur: .05, peak: .3, f: 3600, f2: 1500, q: .9, delay: .19 }); tone({ type: 'triangle', f: 900, f2: 170, dur: .08, peak: .10, delay: .19 }); for (let i = 0; i < 3; i++) noise({ dur: .05, peak: .07, f: vary(1500, .3), q: 3, delay: .27 + i * .05 }); },
   boneCommand: () => { tone({ type: 'sawtooth', f: 147, f2: 220, dur: .35, a: .02, peak: .07 }); tone({ type: 'sawtooth', f: 156, f2: 233, dur: .35, a: .02, peak: .05 }); noise({ dur: .3, peak: .12, f: 700, f2: 2400, q: 1.2 }); },

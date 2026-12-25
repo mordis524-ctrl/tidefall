@@ -146,7 +146,7 @@ export function createAbilityEngine(world) {
     const lead = a.leadSeconds ?? 0, last = Math.ceil(duration / every - 1e-6) - 1;
     let elapsed = 0, pulse = 0, shown = 0, felt = !!a.quiet;   // quiet = its own pictures shake the camera
     const inside = () => world.targets().filter(t => Math.hypot(t.x - x, t.z - z) <= R + t.r);
-    world.look(a.look?.area, { x, z, level: c.level, overrides: { radius: R, duration, ...(a.quiet ? { every, lead, strikes: last + 1 } : {}) } });
+    world.look(a.look?.area, { x, z, level: c.level, overrides: { radius: R, duration, ...(a.quiet ? { every, lead, strikes: last + 1 } : {}), ...(a.look?.thrown ? { from: [c.x, c.z] } : {}) } });
     world.sound(a.look?.sound ?? 'warcry');
     // what one strike looks like: every enemy at once (strike, last), or one random enemy or spot (tick)
     function show(n) {
