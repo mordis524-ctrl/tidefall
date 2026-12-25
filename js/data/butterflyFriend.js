@@ -4,7 +4,7 @@
 //   Never a secret boss, and never somebody who still looks like a part of the land: it would give them away.
 //   Never at a spot where the boss notices the hero, or where an ability of the hero could reach him. Check: node tools/check-butterfly.mjs
 export const FLUTTER = {
-  size: .62,
+  size: .8,
   beside: [1.3, 2.05, .3],       // meters from the hero: right, up, toward the camera
   drift: [.5, .28, .4],          // how far it wanders about that point
   fight: { at: [-.5, 2.75, -.35], drift: [.1, .07, .1], size: .5, glow: .3, near: 13, after: 2.5 },   // in a fight: small, dim and right over his head. near = an enemy this close who is up for it

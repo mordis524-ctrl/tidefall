@@ -61,7 +61,7 @@ export function duskGate(env, state) {
   const sm = T.MathUtils.smoothstep, onRoad = () => player.position.z > AT.spot[1] ? 1 - sm(Math.abs(player.position.x - AT.spot[0]), ...ROAD.side) : 0;
   let view = 0, tickIn = .4, tock = false;
   function road(dt, there) {
-    const d = range(...AT.spot), want = there ? onRoad() * (1 - sm(d, ROAD.opens[1], ROAD.opens[0])) * sm(d, ROAD.closes[1], ROAD.closes[0]) : 0; view += (want - view) * (1 - Math.exp(-dt * ROAD.ease)); if (view < .001) view = 0;
+    const d = range(...AT.spot), want = there && !env.enemies.some(e => !e.dead && !e.calm && Math.hypot(e.g.position.x - player.position.x, e.g.position.z - player.position.z) < 15) ? onRoad() * (1 - sm(d, ROAD.opens[1], ROAD.opens[0])) * sm(d, ROAD.closes[1], ROAD.closes[0]) : 0; view += (want - view) * (1 - Math.exp(-dt * ROAD.ease)); if (view < .001) view = 0;
     const K = ROAD.tick; if (!there || d > K.from) { tickIn = Math.min(tickIn, .4); return; } if ((tickIn -= dt) > 0) return; tickIn = K.every; tock = !tock;
     const k = 1 - Math.max(0, Math.min(1, (d - K.near) / (K.from - K.near))); sfx(tock && d < K.heavy ? 'orrenTock' : 'orrenTick', { volume: K.soft + (K.loud - K.soft) * k * k });
   }

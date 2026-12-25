@@ -8,14 +8,14 @@
 import { recorded } from '../quests/recorded.js';
 
 const CSS = `
-#spoken{position:fixed;left:50%;bottom:27%;transform:translateX(-50%);width:max-content;max-width:min(80vw,900px);z-index:19;pointer-events:none;text-align:center;opacity:0;transition:opacity .35s}
+#spoken{position:fixed;left:50%;bottom:27%;transform:translateX(-50%);width:max-content;max-width:min(84vw,1080px);z-index:19;pointer-events:none;text-align:center;opacity:0;transition:opacity .35s}
 #spoken.on{opacity:1}#spoken p{margin:0;text-wrap:balance;-webkit-text-stroke:7px #0a1030;paint-order:stroke fill}
 #spoken.butterfly p{font:800 max(23px,min(1.75vw,3.1vh))/1.25 Nunito,sans-serif;color:#d2f4ff;filter:drop-shadow(0 0 12px #2f8dff99)}
 #spoken.story{bottom:25%;padding:14px 46px;background:radial-gradient(closest-side,#070d22c4,#070d2288 62%,#070d2200)}
 #spoken.story p{font:500 max(24px,min(1.85vw,3.3vh))/1.38 Fraunces,Georgia,serif;color:#fff3d4;-webkit-text-stroke-width:5px}
 #spoken p{animation:spokenIn .5s ease-out both}@keyframes spokenIn{from{opacity:0;transform:translateY(8px)}}
 #spoken button{pointer-events:auto;margin:10px auto 0;display:block;font:700 max(14px,min(1vw,1.8vh)) Nunito,sans-serif;color:#cfeef2;background:#082a4ad9;border:2px solid #4fb7b0aa;border-radius:999px;padding:5px 18px;cursor:pointer}
-#spoken button:hover{background:#12486e;color:#fff}#spoken:not(.on) button{pointer-events:none}
+#spoken button[hidden]{display:none}#spoken button:hover{background:#12486e;color:#fff}#spoken:not(.on) button{pointer-events:none}
 body.inMenu #spoken{visibility:hidden}@media (prefers-reduced-motion:reduce){#spoken p{animation:none}}`;
 export const WORDS_A_SECOND = 2.5;
 export const secondsFor = text => Math.max(1.7, text.split(/\s+/).length / WORDS_A_SECOND + .55);

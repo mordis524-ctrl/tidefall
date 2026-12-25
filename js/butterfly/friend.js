@@ -31,12 +31,12 @@ export function createButterflyFriend({ scene, player, G, st, enemies, zone, gro
     const busy = war > 0, line = lineFor(hero.flutter, busy); warned(hero.flutter, w.id, line); G.saveSoon = true;
     act = { ...w, t: 0, first: line.first, seconds: WARN.seconds, over: false }; sit = still = 0; sfx('flutterDanger');
     if (atlas) atlas.blink = { at: [w.x, w.z], left: WARN.blink };
-    say({ look: 'butterfly', parts: line.parts, voice: ['butterfly', line.voice], onDone() { if (act) act.over = true; } });
+    act.line = say({ look: 'butterfly', parts: line.parts, voice: ['butterfly', line.voice], onDone() { if (act) act.over = true; } });   // (the second sentence of the first time it says right beside you)
   }
   // where it wants to be while it warns: out toward the boss and back, trembling
   function warning(dt) {
     act.t += dt; const e = act.e; if (e?.g?.parent && !e.dead) { act.x = e.g.position.x; act.z = e.g.position.z; if (atlas?.blink) atlas.blink.at = [act.x, act.z]; }
-    const dx = act.x - P.x, dz = act.z - P.z, d = Math.hypot(dx, dz) || 1, out = Math.min(WARN.out, d * .4), dart = .55 * Math.max(0, S(act.t * 3.4));
+    const dx = act.x - P.x, dz = act.z - P.z, d = Math.hypot(dx, dz) || 1, out = act.first && act.line.part > 0 ? 1.5 : Math.min(WARN.out, d * .4), dart = .55 * Math.max(0, S(act.t * 3.4));
     to.set(P.x + dx / d * (out + dart), WARN.up + .25 * S(act.t * 5), P.z + dz / d * (out + dart)); to.y += groundY(to.x, to.z);
     if (act.over && act.t > act.seconds || act.t > 16) act = null;
   }
@@ -51,7 +51,7 @@ export function createButterflyFriend({ scene, player, G, st, enemies, zone, gro
       if (!off && !act && (look -= dt) <= 0) { look = .2; const w = whom([...enemies, ...(G.vale?.sleepers?.() || [])], hero, st.lvl, P, { busy: war > 0, fighting: inFight }); if (w) warn(w); }
       // where to: the warning, the ground beside a hero who stands still, right over him in a fight, or beside him
       still = moved || war > 0 || act ? 0 : still + dt; if (sit > 0 && (still < .1 || (sit -= dt) <= 0)) { sit = 0; still = 0; }
-      if (!sit && still > F.rest.after) { for (let i = 0; i < 8 && !sit; i++) { const a = R(-.5, 2.2), x = P.x + C(a) * F.rest.out, z = P.z + S(a) * F.rest.out; if (walkable(x, z)) { aim.set(x, groundY(x, z) + .2, z); sit = R(...F.rest.seconds); } } if (!sit) still = 0; }
+      if (!sit && still > F.rest.after) { for (let i = 0; i < 8 && !sit; i++) { const a = R(-1.1, .45), x = P.x + C(a) * F.rest.out, z = P.z + S(a) * F.rest.out; if (walkable(x, z)) { aim.set(x, groundY(x, z) + .2, z); sit = R(...F.rest.seconds); } } if (!sit) still = 0; }
       if (act) warning(dt); else if (sit) to.copy(aim);
       else { const A = F.beside, B = F.fight.at, D = F.drift, E = F.fight.drift, m = (i, s) => A[i] + (B[i] - A[i]) * tuck + s * (D[i] + (E[i] - D[i]) * tuck); to.set(P.x + m(0, S(t * .9) + .4 * S(t * 2.3)), P.y + m(1, S(t * 1.7)), P.z + m(2, C(t * 1.1))); }
       const waits = clear(to, .3), far = pos.distanceTo(to);
