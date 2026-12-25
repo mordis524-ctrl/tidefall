@@ -51,18 +51,39 @@ Made for this land, nobody from another land comes in. Funny in the low meadows,
 ## Shapes shared by everybody
 Everything in docs/NEWLAND.md ("How real heights work", "A model piece") holds. Models: `assets/models/blender/bloomland/<id>.glb` + `.json`, scripts in `tools/atelier/bloomland/`.
 
+## The look since the night of Dec 25 (branch `night/dandledown`)
+**Built for the feeling of a first step into a land.** Everything below is in js/land/bloom/ unless it says otherwise, colors stand in js/data/land/bloomColors.js.
+
+| What | Where | Good to know |
+|---|---|---|
+| Tall dandelions, yellow flowers, giant poppies, their stalks and leaves | `puffs.js`, places in js/data/land/bloomPlants.js (`grow`) | The white heads are one sorted draw of one picture (assets/models/blender/bloomland/puff.webp, made by tools/atelier/bloomland/puff_art.py), lit in the shader. **Nothing turns see-through:** what hangs between the camera and the hero leans aside on its stalk (`bow`). `hides` keeps heads away from the line between camera and path |
+| Cliffs | `cliffs.js`, shapes tools/atelier/bloomland/cliffs.py, places js/data/land/bloomCliffs.js | Pieces of Blender rock along every steep edge. **The places are baked: after any change to heights, paths, ramps or bridges run `node tools/land/bakeCliffs.mjs`** (`check` says whether they still fit) |
+| Rocks, wet rocks at the falls, the turf lip round the edge of the world | `rocks.js` (`rockPaint`), rocks.py | |
+| Shade | `shade.js` | Cloud shadows, the soft shade of the big white heads and the blue air over deep drops, one rule for ground, grass, flowers and rock. The first steps out of the pass lie in the shade of its wall |
+| Small flowers and grass | `cover.js` | Grass takes its color from the painted ground. Twelve kinds at most (`SMALL`). The ribbons come in chords of three (`CHORDS` in bloomPlants.js) with a wide band of grass between |
+| The far world | `farWorld.js`, js/data/land/bloomFar.js, farworld.py | A stone arch as big as a mountain, islands in the sky with water falling off them |
+| Sky and clouds | `sky.js`, clouds.py | |
+| Water | `water.js` | One surface with real shores; the falls in four sheets with mist |
+| The black flower's hill | `bareHill.js`, the cracks in `ground.js`, bare.py | Seen from far away ash winds up from it, so everybody knows where not to go yet |
+| The light of each place | `mood.js`, `MOODS` | |
+| The first look | `arrival.js` | The first time a hero comes out of the pass, the camera flies out over the land for 13 seconds and its name appears. Once per hero, any key or click ends it. `&arrival` shows it again, `&noarrival` leaves it out |
+| Two more lookouts | `overlooks` in bloomland.js | Into the Puffwoods [-71, 52], over the lake [-95, 71] |
+
+**A mistake found on the way:** the formula of Millstone Hill had pressed the whole land down to 8 meters and filled up Napwater. The heights of the map above hold again, and the lake is there.
+
+**Tools:** `node tools/land/beauty.mjs <folder> [shot,shot]` takes real pictures from the game camera and the lookouts (twenty of them, or any spot as `x_z`). Let somebody who hasn't seen earlier scores judge them.
+
+**Measured (no graphics card here):** 550,000 to 800,000 triangles and 130 to 210 draw calls while playing, up to 1.2 million and 360 at the first look, where nobody fights (Redmoon's city: 830,000). No program is built in play. **Nobody has seen its frame rate on a real computer yet.** If it is slow: the distance in `cliffs.js` (56), `fields` in cover.js, how many flowers are near in puffs.js (27).
+
 ## Status (Dec 24, 9 pm): the whole land stands, switch `bloomland`, off
 **In:** the pass and the way back, the whole land with real heights (about 78,000 square meters to walk on), four lookouts, twelve finds, four seed rides, four creatures in nineteen camps (levels 10 to 18), both bosses, the sealed cavern with its glow and hum, the gray windmill stand-in, names on the map.
 
 **Files:** shape `js/data/land/bloomland.js`, colors `bloomColors.js`, what grows `bloomPlants.js`, finds and rides `bloomFinds.js`, the pass in numbers `bloomPass.js`. Code: `js/land/bloom/` (ground, flora, cover = small plants near the hero and flower fields far away, sky, water, places, finds, rides, sounds) and `js/bellwake/pass.js`. Creatures: `js/data/land/bloomFoes.js`, `js/land/foes/bloom*.js`. Bosses: `js/data/land/bloomGiants.js`, `js/boss/clockmane.js`, `js/boss/pickMeNot.js`.
 
 **Good to know**
-- **Giant flowers duck.** Whatever stands between camera and hero folds down as a whole and stands up again behind him (`ducks` and `opens` in js/land/bloom/flora.js). Bushes open petal by petal. No dotted see-through here.
 - **The windmill:** replace `mill` ("the stand-in") in js/land/bloom/places.js. The hill is free inside r 14, the spot is [8, -58], the lookout beside it is [8, -42].
 - **The cavern:** `HOLLOW` and `cave` in js/land/bloom/places.js, the crystals' colors in `CAVERN` (bloomColors.js). The door is only a picture and a sound; nothing is behind it.
 - **Names** are working names: all of them stand in `spots`, `finds` and the two foe tables.
-- **After a change of the shape** run `node tools/land/check.mjs bloomland`.
-
-**Measured (no graphics card here):** 210,000 to 255,000 triangles and 135 to 232 draw calls in five places (Redmoon's city: 830,000). No program is built in a fight. Biggest step of game code 18 ms.
+- **After a change of the shape** run `node tools/land/bakeCliffs.mjs`, then `node tools/land/check.mjs bloomland`.
 
 **Not there yet:** a place title, music of its own, orange weapons for the two bosses, a loading picture. The pass has a loading screen in its middle, because the land is a page of its own. After a boss win his hill is empty until the rematch.
