@@ -18,7 +18,7 @@ export function driftAt(area, x, z, least = 0) {
   const id = D[(w * D.length) | 0], k = Math.min(1, Math.max(0, (5.6 - m) / 2.6)); return id && k > least ? { id, k } : null;
 }
 // Which ribbon lies at (x, z): -1 = none. edge = 0 in the middle of a stripe, 1 at its rim.
-const CHORDS = [[0, 5, 1], [3, 1, 4], [2, 4, 0], [5, 1, 3]];
+const CHORDS = [[0, 5, 1], [3, 1, 4], [2, 4, 1], [5, 1, 3]];
 export function ribbonAt(land, x, z) {
   const M = land.mill.at, dx = x - M[0], dz = z - M[1], d = Math.hypot(dx, dz);
   let u, w, first; const K = land.bosses?.[0]?.at; if (K) { const a = Math.atan2(x - K[0], z - K[1]), q = Math.hypot(x - K[0], z - K[1]) + 1.2 * Math.sin(a * 5) + .7 * Math.sin(a * 11 + 1), f = (q - 23.6) / 1.9; if (Math.abs(f) < 1) return { i: 4, edge: Math.abs(f) }; if (q < 23) return null; }          // a crown of buttercups round the lion's knoll
@@ -91,6 +91,10 @@ export function grow({ land, ground, inland, near, paths = [], open = [] }) {
   { const [a, b] = land.lion; [-1.45, -1.0, -.62, -.22, .20, .60, 1.02, 1.5].forEach((q, i) => { const r = 24.5 + 1.6 * dice(i, 7, 1), h = 5.4 + 3.6 * dice(i, 7, 2), yellow = i % 3 === 1; flower(a + Math.sin(q) * r, b - Math.cos(q) * r, h, yellow ? 1.0 + .13 * h : 1.2 + .2 * h, i % 2, yellow, 1.7, .30); }); }
   // and giants on the side of the sun, whose long shadows lie across his clock face like hands
   { const [a, b] = land.lion; [[-1.62, 27, 25], [-1.16, 29, 28], [-.82, 28, 26]].forEach(([q, r, h], i) => flower(a + Math.sin(q) * r, b + Math.cos(q) * r, h, 4.3 + .06 * h, i % 2, false, 2.2, .6)); }
+  // flowers that frame the wide views: beside the balcony of the first look, and at the end of the world. [x, z, height, radius, picture, 0 white, 1 yellow, 2.. a poppy (its color + 2)]
+  [[-17.6, 98.8, 5.4, 2.3, 0, 4], [-20.5, 100.4, 3.6, 1.0, 0, 0], [-15.2, 99.4, 2.5, .8, 0, 0], [4.6, 98.4, 4.6, 1.5, 0, 0], [7.2, 99.6, 6.6, 2.0, 1, 0], [2.6, 99.6, 2.3, .7, 0, 1], [6.0, 98.0, 2.2, .75, 0, 0],
+    [1.2, -194.6, 8.8, 2.6, 0, 0], [-1.6, -192.4, 5.6, 1.8, 1, 0], [4.4, -196.2, 4.4, 1.4, 0, 0], [2.8, -192.6, 2.4, .8, 0, 1], [22.6, -186.4, 4.6, 1.9, 0, 3], [21.0, -188.6, 6.2, 1.7, 0, 0], [24.4, -187.4, 3.0, 1.0, 1, 0]]
+    .forEach(([x, z, h, R, v, c]) => { const p = { kind: c > 1 ? 'poppy' : c ? 'gold' : 'clock', x, z, s: 1, a: 0, v: c > 1 ? c - 2 : v, r: 1, h, R, bx: +(.05 * h * (dice(x, z, 3) - .5)).toFixed(2), bz: 0, k: dice(x, z, 4) }; heads.push({ ...p, top: ground(x, z) + h }); list.push(p); if (h > 5) solids.push({ kind: 'clock', x, z, r: .3 }); });
   const MID = { puff: .52, shelf: .05, brink: .26, wall: .30, mill: 0, hill: .13, ribbon: .05 };       // as tall as a tree
   for (let j = -30; j < 24; j++) for (let i = -28; i < 28; i++) { const x = (i + .12 + .76 * dice(i, j, 1)) * 6.8, z = (j + .12 + .76 * dice(i, j, 2)) * 6.8, k = area(x, z); if (dice(i, j, 3) > MID[k] * (.35 + 1.3 * wave(x, z)) || inland(x, z) < 5 || near(x, z, 'tree') || taken(x, z, 1.5) || !flat(x, z, 1.2, k === 'wall' ? 3 : 1.1)) continue; const h = 3.8 + 4.6 * dice(i, j, 4) ** 1.3, yellow = dice(i, j, 6) < .26; flower(x, z, yellow ? h * .8 : h, yellow ? .9 + .12 * h : 1.05 + .19 * h, kind(dice(i, j, 5)), yellow, 1.7, .30); }
   // little ones: a family round every tall one, and families of their own

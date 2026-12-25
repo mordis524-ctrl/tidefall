@@ -14,7 +14,7 @@ const CLIFFS = []; { const STEP = 4.3, clear = (x, z) => !(Math.hypot(x - PASS[3
   const lay = p => { if (!p || p.h < 1.7 || p.y < -6 || crowded(p.x, p.y, p.z, STEP * .62)) return false; const k = cell(p.x, p.z), bare = Math.hypot(p.x - BARE[0], p.z - BARE[1]); if (!used.has(k)) used.set(k, []); used.get(k).push([p.x, p.y, p.z]);
     const s = Math.sin(p.w), c = Math.cos(p.w), free = (x, z) => clear(x, z) && [-2.7, 2.7].every(t => clear(x + c * t, z - s * t)), wide = STEP * (1.42 + .2 * dice(p.x, p.z, 7));
     if (!free(p.x, p.z) || !free((p.x + p.fx) / 2, (p.z + p.fz) / 2)) return true;
-    if (p.fy < -14) { CLIFFS.push([p.x - s * .1, p.y - .24, p.z - c * .1, p.x + s * .3, p.y - 14, p.z + c * .3, p.w, 14, wide, 0]); return true; }          // the edge of the world: down into the clouds
+    if (p.fy < -14) { CLIFFS.push([p.x - s * .1, p.y - 1.0, p.z - c * .1, p.x + s * .3, p.y - 15, p.z + c * .3, p.w, 14, wide, 0]); return true; }          // the edge of the world: down into the clouds
     if (!free(p.fx, p.fz)) return true;
     if (p.h < p.r * 1.5) {          // too gentle for one wall: broad steps, each a slab that covers the slope behind it
       if (p.h < 2.4) return true; const n = Math.max(1, Math.round(p.r / 2.3)), at = t => ground(p.x + s * p.r * t, p.z + c * p.r * t); for (let i = 0; i < n; i++) { const a = at(i / n), b = at((i + 1) / n), t = (i + .92 + .16 * dice(p.x + i, p.z, 8)) / n * p.r; if (a - b > .5) CLIFFS.push([p.x + s * t, a - (i ? .06 : .42) - .25 * dice(p.x, p.z + i, 9), p.z + c * t, p.x + s * (t + .15), b - .7, p.z + c * (t + .15), p.w + (dice(p.x, p.z, 11 + i) - .5) * .3, a - b + .7, wide * 1.05, 1]); } return true; }

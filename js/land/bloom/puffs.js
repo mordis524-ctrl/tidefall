@@ -73,7 +73,7 @@ export function createPuffs({ land, H, root, sunDir, views = () => null }) {
   
   const lAt = fill(lg, 26), LEAF = `vec3 transformed; { float L=1.1+head.x*.58,a=head.w*6.2832; vec3 p=vec3(position.x*cos(a)-position.z*sin(a),position.y,position.x*sin(a)+position.z*cos(a))*L; p.y+=dot(p.xz,head.yz)+.05*L*length(position.xz)*sin(gustT*1.7+a*3.+position.x*5.); transformed=stem.xyz+p*smoothstep(3.,7.,distance(cameraPosition,(modelMatrix*vec4(stem.xyz,1.)).xyz)+L*.0)+vec3(0.,.05,0.); }`;
   const leaves = new THREE.Mesh(lg, onStalk(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), LEAF, 'leaves')); leaves.frustumCulled = false; leaves.receiveShadow = true; leaves.userData.painted = true; leaves.name = 'puffLeaves'; root.add(leaves);
-  for (const p of tall) { const e = 1.2; p.sx = (H.groundAt(p.x + e, p.z) - H.groundAt(p.x - e, p.z)) / (2 * e); p.sz = (H.groundAt(p.x, p.z + e) - H.groundAt(p.x, p.z - e)) / (2 * e); }
+  for (const p of tall) { const e = 1.2; p.sx = (H.groundAt(p.x + e, p.z) - H.groundAt(p.x - e, p.z)) / (2 * e); p.sz = (H.groundAt(p.x, p.z + e) - H.groundAt(p.x, p.z - e)) / (2 * e); const l = Math.hypot(p.sx, p.sz); if (l > .7) { p.sx *= .7 / l; p.sz *= .7 / l; } }
   // ---------- yellow flowers: five wreaths of narrow petals, a flat dome that looks up ----------
   function flowerShape(near) {
     const b = pot(), r = stream(31), P = F.gold, W = near ? [[46, 1, .10], [44, .89, .24], [40, .76, .36], [34, .62, .46], [26, .47, .53], [18, .32, .56], [11, .17, .54]] : [[13, 1, .10], [11, .74, .36], [7, .44, .50]], n = near ? 4 : 2;
