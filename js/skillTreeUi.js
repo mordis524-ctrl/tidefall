@@ -154,7 +154,7 @@ export function renderTree(box, h, { town, slots, act, sfx }) {
       el('circle', { cx: x, cy: y, r: 48 * z, class: 'stHit' }, g);
     } else if (n.kind === 'ult') {
       const open = isOpen(h, 'R'); gem(g, x, y, 42 * z, open, false); icon(g, x, y, 26 * z, abilityPic(n.id), open); if (!open) asleep(g, n);   // UNLOCK
-      if (open) { el('rect', { x: x - 12, y: y - 66 * z, width: 24, height: 20, rx: 6, fill: col.c, stroke: '#07060d', 'stroke-width': 2 }, g); el('text', { x, y: y - 66 * z + 15, class: 'stKey' }, g).textContent = 'R'; }
+      if (open) { el('rect', { x: x - 12, y: y - 66 * z, width: 24, height: 20, rx: 6, fill: col.c, stroke: '#07060d', 'stroke-width': 2 }, g); el('text', { x, y: y - 66 * z + 15, class: 'stKey' }, g).textContent = keyLabel('R'); }
       el('text', { x, y: y + 66 * z, class: 'stLbl' + (open ? '' : ' dim') }, g).textContent = a.name;
       el('circle', { cx: x, cy: y, r: 50 * z, class: 'stHit' }, g);
     } else if (n.kind === 'rank') {
@@ -215,7 +215,7 @@ export function renderTree(box, h, { town, slots, act, sfx }) {
     if (n.kind === 'base' || n.kind === 'ult') {
       const v = values(h, n.id), keys = Object.keys(v).filter(k => FIELDS[k]).slice(0, 4);
       const awName = t.aw[n.id] != null ? AWAKENINGS[n.id]?.[t.aw[n.id]]?.name : null;
-      return { kind: n.kind === 'ult' ? 'Ultimate (R)' : `Ability (${keyLabel(n.key)})`, name: awName || a.name,
+      return { kind: n.kind === 'ult' ? `Ultimate (${keyLabel('R')})` : `Ability (${keyLabel(n.key)})`, name: awName || a.name,
         text: (n.kind === 'ult' ? 'Grows with your class: it Awakens with your class path at level ' + LINE_RULES.advanceLevel + ' and reaches its Apex when you evolve at ' + LINE_RULES.evolveLevel + '.' : 'Rank it up, then pick one of two Awakenings that change how it works.'),
         st: `Rank ${p.ranks[n.id] || 0} of ${R.maxRank}`, stats: keys.map(k => `${FIELDS[k][0]} ${fmt(k, v[k])}`) };
     }

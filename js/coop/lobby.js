@@ -5,7 +5,11 @@ import { COOP } from '../data/coop.js';
 import { coop } from './state.js';
 import { openLink, steadyLink, newCode, cleanCode, LOCAL } from './net.js';
 import { note, takeTrip } from './trip.js';
-import { NEW } from '../data/newLooks.js';
+import { NEW } from '../data/tonight.js';
+import { drawTiers } from '../ui/difficulty.js';   // STORY
+import { TIERS } from '../data/scaling.js';
+import { scalingState, tierFor } from '../scaling.js';
+import { saveHero } from '../save.js';
 
 const DEMO = NEW.demo;   // DEMO (?demo&coop): real heroes of any class (js/coop/heroPick.js) instead of two test Warriors
 
@@ -33,6 +37,7 @@ export async function openLobby() {
     <input id="coName" maxlength="14" autocomplete="off" spellcheck="false" placeholder="Name your Warrior">
     <div class="coStart">
       <button id="coHost" type="button">Host a game</button>
+      <div id="coTier" hidden></div>
       <div class="coOr">or join a friend</div>
       <div class="coJoin"><input id="coCode" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Code" aria-label="Your friend’s code"><button id="coGo" type="button">Join</button></div>
     </div>
@@ -45,9 +50,14 @@ export async function openLobby() {
   </div>`;
   document.body.append(box); coop.demo = DEMO;
   const pick = DEMO ? (await import('./heroPick.js')).heroPick(box, params, given) : null;
+  // STORY: whoever hosts picks the difficulty for both, right under the Host button. A demo hero keeps the choice, a test Warrior has it in the link
+  let tier = params.get('tier'), tierHero = null;
+  const tierRow = () => { if (!NEW.storyMode || given) return; const h = pick?.hero() || {}; if (pick && h !== tierHero) { tierHero = h; tier = tierFor(h, COOP.zone); } if (!TIERS[tier]) tier = 'normal';
+    const row = box.querySelector('#coTier'); row.hidden = false; drawTiers(row, { hero: h, now: tier, only: COOP.zone, pick(id) { tier = id; tierRow(); }, locked: 'The host picks for both of you.' }); };
   const $ = s => box.querySelector(s), say = (t, bad) => { $('.coSay').textContent = t || ''; $('.coSay').classList.toggle('bad', !!bad); };
   if (!pick) $('#coName').value = params.get('name') || store.get('tf_coop_name') || '';
   if (given) { $('#coCode').value = given; box.classList.add('invited'); $('.coOr').textContent = 'or'; say(DEMO ? 'Your friend is waiting. Pick your hero and press Join.' : 'Your friend is waiting. Type your name and press Join.'); }
+  tierRow(); if (pick) box.addEventListener('click', () => setTimeout(tierRow));   // another hero, another choice
   $('#coBack').onclick = () => { coop.link?.close(); location.href = pick ? pick.back() : location.pathname; };
 
   return new Promise(done => {
@@ -78,7 +88,7 @@ export async function openLobby() {
       coop.early = []; link.onMessage = m => { if (m.k !== 'hello') coop.early.push(m); }; link.onOpen = () => {}; link.onClose = () => { coop.lostEarly = true; };
       coop.on = true; pick?.keep();
       const p = new URLSearchParams(location.search);
-      p.set('coop', coop.host ? '' : coop.code); p.set('zone', DEMO && NEW.coopTown ? COOP.town : COOP.zone); p.set('seed', coop.seed); if (coop.strong) p.set('strong', ''); else p.delete('strong'); if (coop.guest) { if (coop.map) p.set('map', coop.map); else p.delete('map'); }   // DUNGEON MAPS: the host picks the kind of Keep
+      p.set('coop', coop.host ? '' : coop.code); p.set('zone', DEMO && NEW.coopTown ? COOP.town : COOP.zone); p.set('seed', coop.seed); if (coop.strong) p.set('strong', ''); else p.delete('strong'); if (NEW.storyMode && !given) { if (coop.host && !pick && tier !== 'normal') p.set('tier', tier); else p.delete('tier'); }/* STORY */ if (coop.guest) { if (coop.map) p.set('map', coop.map); else p.delete('map'); }   // DUNGEON MAPS: the host picks the kind of Keep
       for (const k of ['trip', 'play', 'wave', 'boss', 'lab', 'edit', 'grip', 'pose', 'bossTest', 'travel', 'auto', ...(DEMO ? ['hero', 'from', 'cls', 'name'] : [])]) p.delete(k);
       if (DEMO && NEW.coopTown && note(COOP.town, coop.seed)) p.set('trip', '');   // TOGETHER IN TOWN: a refresh finds the way back in, for the host too
       history.replaceState(null, '', '?' + p);
@@ -86,7 +96,7 @@ export async function openLobby() {
       box.remove(); done();
     }
     async function host() {
-      if (busy || pick && !pick.ready(say)) return; lock(true); coop.host = true; coop.guest = false; coop.name = name(); if (!pick) store.set('tf_coop_name', coop.name);
+      if (busy || pick && !pick.ready(say)) return; lock(true); coop.host = true; coop.guest = false; coop.name = name(); if (pick && NEW.storyMode && !given) { const h = pick.hero(); scalingState(h).tier = tier; if (pick.own()) saveHero(h); }/* STORY */ if (!pick) store.set('tf_coop_name', coop.name);
       coop.seed = params.has('seed') ? +params.get('seed') : Math.floor(Math.random() * 1e9);
       coop.strong = params.has('strong'); coop.code = LOCAL && given ? given : newCode(); coop.token = newCode() + newCode(); say('Making your code…');
       try { coop.link = await openLink(coop.code, true, coop.token); } catch (e) { if (e.why === 'taken' && ++tries < 3) { lock(false); host(); return; } fail(e.why); return; }
