@@ -203,14 +203,21 @@ for j in range(NV):
 S.add(pts, F, C)
 # the shutters: a shell of slats that rolls over the window like an eyelid. Its own middle is the middle of the window
 def lid(name, a, h_):
-    L = Pile(7); R = ER+.10; n = 7
-    for k in range(n):
-        q0 = -math.pi/2*.97+k/n*math.pi*.98; q1 = q0+math.pi*.98/n*1.06; o = .035*(k % 2); col = ramp(BLUE, .15+.55*L.r.random()); pts = []; F = []; C = []
-        for q, rr in ((q0, R+.07+o), (q1, R+.02+o)):
-            for i in range(25): p = -math.pi/2+i/24*math.pi; pts.append(V((math.sin(p)*rr, -math.cos(p)*math.cos(q)*rr*.78, math.cos(p)*math.sin(q)*rr)))
-        for i in range(24): F.append((i, i+1, i+26, i+25)); C.append([tuple(v*.6 for v in col)]*2+[tuple(v*1.25 for v in col)]*2)
+    L = Pile(7); R = ER+.13; n = 8; m = 28; q0, q1 = -math.pi/2*.99, math.pi/2*.86
+    def shell(r_, dep, col, flip):
+        pts = []; F = []; C = []; K_ = n*3
+        for j in range(K_+1):
+            q = q0+(q1-q0)*j/K_; groove = .035*(1 if j % 3 else 0) if not flip else 0
+            for i in range(m+1): p = -math.pi/2+i/m*math.pi; rr = r_+groove; pts.append(V((math.sin(p)*rr, -math.cos(p)*math.cos(q)*rr*dep, math.cos(p)*math.sin(q)*rr)))
+        for j in range(K_):
+            for i in range(m):
+                k = j*(m+1)+i; f = (k, k+1, k+m+2, k+m+1); F.append(f[::-1] if flip else f); c = col(j, i); C.append([c]*4)
         L.add(pts, F, C)
-    for s_ in (-1, 1): L.lathe(frame((s_*(R+.08), 0, 0), (0, 0, 1), (0, 1, 0), (s_, 0, 0)), [(.16, -.06), (.16, .06), (0, .12)], ramp(GOLD, .6), n=9)
+    tone = [L.r.uniform(.25, .75) for _ in range(n)]
+    shell(R, .72, lambda j, i: tuple(v*(.62 if j % 3 == 0 else 1.0+.18*(j % 3 == 2)) for v in ramp(BLUE, tone[min(n-1, j//3)])), False); shell(R-.10, .72, lambda j, i: ramp(['#28305c', '#3c4c88'], j/24), True)
+    for q in (q0, q1):                                        # its lip: a round wooden bow along both edges
+        P = [V((math.sin(p)*(R-.03), -math.cos(p)*math.cos(q)*(R-.03)*.72, math.cos(p)*math.sin(q)*(R-.03))) for p in [-math.pi/2+i/m*math.pi for i in range(m+1)]]; L.tube(P, .085, lambda t, a: ramp(GOLD if q == q0 else WOOD, .55), n=7)
+    for s_ in (-1, 1): L.lathe(frame((s_*(R+.02), 0, 0), (0, 0, 1), (0, 1, 0), (s_, 0, 0)), [(.21, -.08), (.21, .08), (.10, .16), (0, .18)], ramp(GOLD, .6), n=14)
     return L.mesh(name)
 Pn = Pile(2)                                                  # the glass, lit or dark in the game
 for a, h_ in EYE: Pn.lathe(on(a, h_, .05) @ Matrix.Rotation(math.pi/2, 4, 'X'), [(ER+.05, 0), (ER*.5, .02), (0, .03)], (1, 1, 1), n=20)
@@ -222,6 +229,13 @@ for a, h_, w in ((math.pi, 13.8, .55), (1.75, 14.2, .5), (-1.75, 10.4, .5)):
 Fl = Pile(15)
 Fl.lathe(Matrix(), [(5.46, .0), (5.46, 1.13), (4.3, 1.13), (4.3, .62)], lambda t, a: ramp(CORAL[2:6], .4+.3*math.sin(a*70)), n=36); 
 for i in range(13): x = (i-6)*.68; w = math.sqrt(max(.1, 4.4**2-x*x)); Fl.box(frame((x, 0, .55), (1, 0, 0), (0, 1, 0), (0, 0, 1)), (.65, 2*w, .2), ramp(WOOD[1:], Fl.r.random()), b=.03, skip='d')
+for a, d_, s_ in ((.6, 3.3, 1.0), (.95, 3.4, .85), (.75, 2.6, .8), (3.6, 3.4, 1.0), (3.9, 3.2, .8)):
+    M = frame((math.cos(a)*d_, math.sin(a)*d_, .62), (s_, 0, 0), (0, s_, 0), (0, 0, s_*.55)); Fl.lathe(M, [(0, -.05), (.42, 0), (.54, .25), (.52, .6), (.36, .84), (.12, .92)], lambda q, a: mix(lin('#c89464'), lin('#fff0cc'), q*.9+.12*math.sin(a*25)), n=14, wob=.05)
+def gear(x, y, z, R_, n_, c):
+    M = frame((x, y, z), (1, 0, 0), (0, 1, 0), (0, 0, 1)); Fl.lathe(M, [(.12, -.1), (R_, -.1), (R_, .1), (.12, .1)], ramp(c, .5), n=n_)
+    for k in range(n_): Fl.box(M @ rz(k/n_*math.tau) @ Matrix.Translation((R_+.09, 0, 0)), (.24, R_*3.0/n_, .20), ramp(c, .7), b=.03)
+    for k in range(4): Fl.box(M @ rz(k/4*math.tau+.3) @ Matrix.Translation((R_*.52, 0, .10)), (R_*.8, .12, .06), ramp(c, .25), b=.02, skip='d')
+gear(-2.7, -1.6, .80, .95, 14, WOOD); gear(-3.35, .15, .80, .55, 9, GOLD); Fl.box(frame((2.7, -2.3, .85), (.8, .6, 0), (-.6, .8, 0), (0, 0, 1)), (1.1, .9, .55), ramp(WOOD[1:], .6), b=.06)
 KEEP_B, B = B, Fl; stone(frame((0, .3, .92), (1, 0, 0), (0, 1, 0), (0, 0, 1)), 1.9, .5); B = KEEP_B
 # the brake lever by the door
 L = Pile(6); L.box(Matrix.Translation((0, 0, 1.25)), (.26, .22, 3.1), ramp(WOOD[1:], .5), b=.06); L.lathe(Matrix.Translation((0, 0, 2.75)), [(.10, 0), (.24, .08), (.27, .28), (.16, .48), (0, .54)], ramp(['#8a1830', '#e84038'], .8), n=12); L.lathe(Matrix.Translation((0, 0, 2.35)), [(.17, 0), (.21, .05), (.17, .12)], ramp(GOLD, .6), n=10)
@@ -242,28 +256,40 @@ def smooth(P, k_=5):
         for k in range(k_): t = k/k_; Q.append(.5*((2*p1)+(p2-p0)*t+(2*p0-5*p1+4*p2-p3)*t*t+(3*p1-p0-3*p2+p3)*t**3))
     return Q+[P[-1]]
 def vine(P, R, seed, leaves=1.0, wind=.30, roots=True):
-    Q = smooth(P); m = len(Q); T0 = [(Q[min(i+1, m-1)]-Q[max(0, i-1)]).normalized() for i in range(m)]; x = T0[0].cross(V((0, 1, 0))).normalized(); ax = []
+    Q = smooth(P, 3 if len(P) < 24 else 2); m = len(Q); T0 = [(Q[min(i+1, m-1)]-Q[max(0, i-1)]).normalized() for i in range(m)]; x = T0[0].cross(V((0, 1, 0))).normalized(); ax = []
     for t in T0: x = (x-t*x.dot(t)).normalized(); ax.append((x.copy(), t.cross(x)))
-    for s_, thick in ((0, 1), (math.pi, .62)):
-        w = [Q[i]+(ax[i][0]*math.cos(s_+i*.62)+ax[i][1]*math.sin(s_+i*.62))*wind*(1-.6*i/m) for i in range(m)]
-        Vn.tube(w, [R*thick*(1-.72*i/(m-1)) for i in range(m)], lambda t, a: ramp(['#7a5a50', '#6a8a48', '#7cc050', '#b0e060'], .12+.8*t+.18*math.sin(a*6.28)), n=5); along.extend([i//5/(m-1) for i in range(m*5)])
+    for s_, thick in ((0, 1), (2.6, .55)):
+        w = [Q[i]+(ax[i][0]*math.cos(s_+i*.40)+ax[i][1]*math.sin(s_+i*.40))*wind*(1-.5*i/m) for i in range(m)]; k_ = 6 if s_ == 0 else 4
+        Vn.tube(w, [R*thick*(1-.66*i/(m-1))*(1+.10*math.sin(i*1.9+seed)) for i in range(m)], lambda t, a: mix(ramp(['#6a4238', '#7a5a3c', '#6c8a3e', '#8ec24c'], .05+.95*t), lin('#3e2a34'), .55*max(0, math.sin(a*6.28*3+t*40))**2), n=k_); along.extend([i//k_/(m-1) for i in range(m*k_)])
+        for i in range(2, m-1, 5):                              # thorns
+            o = len(Vn.v); d = (ax[i][0]*math.cos(i*2.1)+ax[i][1]*math.sin(i*2.1)); b = w[i]+d*R*thick*.7; Vn.leaf(b, d*R*1.5+T0[i]*R*.8, T0[i]*R*.55, '#8a5a40', '#e0b070', curl=.1, rows=2, fold=.5); along.extend([i/(m-1)]*(len(Vn.v)-o))
     if roots:
-        for k in range(5): q = k/5*6.28+seed; d = V((math.cos(q), math.sin(q), 0)); Vn.tube([Q[0]+V((0, 0, .5)), Q[0]+d*.55+V((0, 0, .32)), Q[0]+d*1.3+V((0, 0, -.12))], [R*.8, R*.55, R*.2], lin('#4a4a3c'), n=5); along.extend([0]*15)
-    for i in range(1, m):
-        for _ in range(int(4.6*leaves+r.random())):
-            a = r.random()*6.28; out = (ax[i][0]*math.cos(a)+ax[i][1]*math.sin(a)); L_ = r.uniform(.42, .86); d = (out+V((0, -.25, r.uniform(-.65, .25)))).normalized()*L_; w = d.cross(V((0, -.5, 1))).normalized()*L_*.40; b = Q[i]+out*wind*.7+T0[i]*r.uniform(-.2, .2); o = len(Vn.v)
-            k = r.random(); Vn.leaf(b, d, w, ['#2f8a50', '#3c9c4c'][k > .5], ['#7cc84a', '#a8dc54', '#dcf078'][int(k*2.99)], curl=-.34, rows=3, fold=.26); along.extend([i/(m-1)]*(len(Vn.v)-o))
-        if i % 9 == 4:
-            b = Q[i]+V((r.uniform(-.2, .2), -.42, .15))
-            for k in range(6): q = k/6*6.28; o = len(Vn.v); Vn.leaf(b, V((math.cos(q)*.34, -.10, math.sin(q)*.34)), V((-math.sin(q)*.13, 0, math.cos(q)*.13)), '#ffd860', '#ffffff', curl=.1, rows=2, fold=.1); along.extend([i/(m-1)]*(len(Vn.v)-o))
+        for k in range(5):
+            q = k/5*6.28+seed; L_ = r.uniform(1.1, 2.1); d = V((math.cos(q), math.sin(q), 0)); e = V((-d.y, d.x, 0))*r.uniform(-.5, .5); P_ = smooth([Q[0]+V((0, 0, .9)), Q[0]+d*L_*.35+V((0, 0, .42)), Q[0]+d*L_*.7+e*.6+V((0, 0, .16)), Q[0]+d*L_+e+V((0, 0, -.25))], 3); o = len(Vn.v)
+            Vn.tube(P_, [R*(1.05-.80*i/(len(P_)-1)) for i in range(len(P_))], lambda t, a: mix(lin('#7a4e40'), lin('#4a3038'), .5*max(0, math.sin(a*18))), n=5); along.extend([0]*(len(Vn.v)-o))
+    i = 1.0
+    while i < m-1:                                              # leaves sit in clumps: one big, some small
+        j = int(i); i += r.uniform(.8, 1.5)/leaves; a0 = r.random()*6.28
+        for n_ in range(r.choice([2, 3, 4])):
+            a = a0+r.uniform(-.9, .9); out = (ax[j][0]*math.cos(a)+ax[j][1]*math.sin(a)); L_ = (r.uniform(.75, 1.0) if n_ == 0 else r.uniform(.36, .62)); d = (out+V((0, -.30, r.uniform(-.75, .15)))).normalized()*L_; w_ = d.cross(V((0, -.5, 1))).normalized()*L_*.40; b = Q[j]+out*wind*.8+T0[j]*r.uniform(-.25, .25); o = len(Vn.v); k = r.random()
+            Vn.leaf(b, d, w_, ['#1f7044', '#2c8448'][k > .5], ['#5cb044', '#86c84c', '#b4dc58'][int(k*2.99)], curl=-.42, rows=3 if n_ == 0 else 2, fold=.30); along.extend([j/(m-1)]*(len(Vn.v)-o))
+        if r.random() < .16:
+            c_ = Q[j]+V((r.uniform(-.2, .2), -.40, .15)); up_ = V((r.uniform(-.3, .3), -1, .35)).normalized(); xx = up_.cross(V((0, 0, 1))).normalized(); yy = xx.cross(up_)
+            for ring_, (nn, sz, bend_) in enumerate(((7, .42, .25), (5, .24, .55))):
+                for k in range(nn): q = k/nn*6.28+ring_*.5; e = xx*math.cos(q)+yy*math.sin(q); f = xx*-math.sin(q)+yy*math.cos(q); o = len(Vn.v); Vn.leaf(c_+up_*.03, (e+up_*bend_).normalized()*sz, f*sz*.34, '#ff8cb0' if ring_ == 0 else '#ffd860', '#ffffff' if ring_ == 0 else '#fff4c0', curl=-.12, rows=2, fold=.12); along.extend([j/(m-1)]*(len(Vn.v)-o))
 def climb(a0, turn, h1, out=.18, R=.26, h0=-.4): return [on(a0+turn*t+.12*math.sin(t*9), h0+(h1-h0)*t, out+(2.5*math.exp(-((h0+(h1-h0)*t-6.9)/.9)**2))) .translation for t in [i/11 for i in range(12)]]
-vine(climb(-1.45, .22, 17.0), .28, 1); vine(climb(1.75, -.30, 15.5), .26, 2, .9); vine(climb(2.5, .7, 18.0), .24, 3, .7); vine(climb(-2.5, -.6, 16.0), .24, 4, .7)
+vine(climb(2.5, .7, 18.0), .26, 3, .55); vine(climb(-2.5, -.6, 16.0), .26, 4, .55)
 # three that reach up into the wheel and tie it down (the wheel sleeps with a sail pointing down)
 def spoke(k, d, y=-.35): a = (k+.5)/8*math.tau; p = V((math.sin(a)*d, y, math.cos(a)*d)); return HUB+Matrix.Rotation(-TILT, 3, 'X') @ p
-for k, d, foot, sway in ((4, 13.0, (-3.4, -7.9, -.3), 1.2), (3, 12.6, (4.4, -7.4, -.3), -1.2), (2, 11.0, (7.2, -4.6, -.4), 1.4), (5, 11.4, (-7.0, -4.6, -.4), -1.4)):
-    Z = spoke(k, d); A = V(foot); D_ = Z-A; vine([A, A+D_*.18+V((sway*.9, -.9, .5)), A+D_*.42+V((-sway*.7, -.5, .3)), A+D_*.66+V((sway*.8, -.2, 0)), A+D_*.88+V((-sway*.3, -.1, 0)), Z, spoke(k, d-1.3)+V((sway*.35, .1, 0)), spoke(k, d-2.8)+V((-sway*.25, -.3, 0)), spoke(k, d-4.2)+V((sway*.2, .1, 0))], .31, k, 1.35, .40)
-for k, d in ((4, 8.0), (3, 7.0), (5, 7.6), (2, 6.5)):                    # and some that hang down from the wheel
-    Z = spoke(k, d); vine([Z, Z+V((.3, -.35, -1.2)), Z+V((-.2, -.45, -2.6)), Z+V((.15, -.4, -3.9))], .10, k+20, 1.1, .12, False)
+TI = Matrix.Rotation(-TILT, 3, 'X')
+def coil(k, d0, d1, turns, R_=.42, n=None):                    # wound around sail k from d0 to d1 meters
+    a = (k+.5)/8*math.tau; n = n or int(abs(d1-d0)/.42); al = V((math.sin(a), 0, math.cos(a))); e1 = V((math.cos(a), 0, -math.sin(a))); return [HUB+TI @ (al*(d0+(d1-d0)*i/n)+e1*math.cos(i/n*turns*6.28)*R_+V((0, 1, 0))*(math.sin(i/n*turns*6.28)*R_-.12)) for i in range(n+1)]
+# four thick ones: out of the hill, up the wall, over the rail of the gallery, then pulled tight to a lower sail and wound around it to the middle of the wheel
+for k, a0, a1, d0, d1 in ((4, -.62, -.42, 12.2, 3.2), (3, .66, .46, 12.0, 3.6), (5, -1.25, -1.30, 9.6, 4.2), (2, 1.30, 1.34, 9.8, 4.0)):
+    up_ = [on(a0+(a1-a0)*t+.06*math.sin(t*8+k), -.5+8.0*t, .30+(2.25*ease(.70, .93, t))).translation for t in [i/9 for i in range(10)]]; C_ = coil(k, d0, d1, 4 if k in (3, 4) else 2.5); top_ = on(a1, 8.25, 2.45).translation; vine(up_+[top_, top_+(C_[0]-top_)*.35+V((0, -.15, -.25)), top_+(C_[0]-top_)*.7+V((0, -.1, -.2))]+C_, .30, k, .95, .20)
+for k, d0, d1 in ((4, 14.2, 11.5), (5, 13.0, 9.0), (2, 13.2, 9.2), (1, 9.0, 4.0), (6, 9.5, 4.5)): vine(coil(k, d0, d1, 1.8, .36), .13, k+20, 1.0, .10, False)
+# and one that has taken the middle of the wheel
+vine([HUB+TI @ V((math.sin(q)*1.45, -.35-.25*math.sin(q*3), math.cos(q)*1.45)) for q in [i/22*6.28*1.35 for i in range(23)]], .20, 41, 1.1, .12, False)
 
 import json
 objs = {n: p.mesh(n) for n, p in dict(Floor=Fl, Base=B, Tower=T, Hub=G, Frame=Fm, Lever=L, Vane=W, Panes=Pn, Vines=Vn).items()}
