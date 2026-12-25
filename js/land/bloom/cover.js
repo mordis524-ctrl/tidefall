@@ -63,7 +63,7 @@ export function createCover({ land, H, root, wide }) {
         transformed*=smoothstep(1.6,4.2,distance(cameraPosition,at));                                 // nothing right in front of the lens
         ${far ? 'transformed*=smoothstep(18.,25.,length(off-vec2(0.,-4.)));' : 'transformed*=1.-smoothstep(22.,27.,length((off-vec2(0.,-4.))*vec2(1.,1.12)));'} }`);
     sh.fragmentShader = 'varying vec4 vTint; varying float vUp,vBelow;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
-        if(vTint.a>.5){ float k=diffuseColor.r; diffuseColor.rgb=vTint.rgb*mix(.90,1.40,k*smoothstep(.0,.9,vUp))*mix(vec3(.96,1.,.98),vec3(1.10,1.05,.86),smoothstep(.45,1.,vUp)); } else diffuseColor.rgb*=vTint.rgb*1.06; ${far ? 'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.50,.66,.62),.26*smoothstep(35.,130.,length(vViewPosition)));' : ''}`)
+        if(vTint.a>.5){ float k=diffuseColor.r; diffuseColor.rgb=vTint.rgb*mix(.92,1.26,k*smoothstep(.0,.9,vUp))*mix(vec3(.96,1.,.98),vec3(1.10,1.05,.86),smoothstep(.45,1.,vUp)); } else diffuseColor.rgb*=vTint.rgb*1.06; ${far ? 'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.50,.66,.62),.26*smoothstep(35.,130.,length(vViewPosition)));' : ''}`)
       .replace('#include <opaque_fragment>', 'outgoingLight=mix(outgoingLight,vec3(.42,.56,.86),vBelow);\n#include <opaque_fragment>')
       .replace('#include <normal_fragment_begin>', 'vec3 normal=normalize(vNormal); vec3 nonPerturbedNormal=normal;');        // both sides of a blade get the light of the meadow, or every second one is a dark sliver
   }; return m; };
@@ -87,7 +87,7 @@ export function createCover({ land, H, root, wide }) {
       const flower = r ? (q < 1 - .55 * r.edge ** 5 ? KIND_OF[r.i] : null) : d && q < d.k * .85 ? d.id : null;
       if (flower) { const F = SMALL[flower]; v = { x, z, y, green: 13, s: s * (r ? .98 : .92), tall: F.tall, a, l, f: ID[flower], size: F.size * (.9 + .25 * e) }; }
       else if (area === 'bare') { if (q < .05 + .10 * wave) v = { x, z, y, green: 15, s: s * 1.1, tall: .75, a, l: .55 + .3 * e, f: e < .16 ? ID.ember : -1, size: .15 }; }
-      else if (q < .74 + .26 * wave) { const long = area === 'brink' || area === 'shelf' ? wave > .60 && e < .5 : wave > .86 && e < .4; v = { x, z, y, green: long ? 14 : e < .72 ? 12 : 13, s: s * (long ? 1.15 : 1.05), tall: long ? 1 : .40 + .34 * wave, a, l: long ? l * 1.12 : l, f: -1, size: 0 }; }
+      else if (q < .74 + .26 * wave) { const isle = knoll || view(x, z) ? 0 : Math.sin(x * .115 + 2 * Math.sin(z * .071)) * Math.sin(z * .135 + 1.7 * Math.sin(x * .052)) + .12 * (e - .5), long = isle > .50, rim = isle > .38; v = { x, z, y, green: long ? (e < .75 ? 14 : 12) : rim ? 12 : e < .72 ? 12 : 13, s: s * (long ? 1.30 : 1.05), tall: long ? 1.0 + .45 * wave : rim ? .72 : .36 + .30 * wave, a, l: long ? l * 1.10 : l, f: -1, size: 0 }; }          // calm lawn with islands of tall grass
     }
     if (memo.size > 90000) memo.clear(); memo.set(key, v); return v;
   }
