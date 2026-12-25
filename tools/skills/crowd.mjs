@@ -1,7 +1,7 @@
 // SKILL EFFECTS, WHAT THEY COST with 40 enemies around: draws, triangles, new programs and the time of the game code, the frames of one cast.
 //   node tools/skills/crowd.mjs <repo> <class> <key> [--old] [more=params]
 import { open } from '/home/claude/work/harness.mjs';
-const A = process.argv, [, , dir, cls, key] = A, old = A.includes('--old'), g = await open(dir, `?play&zone=drownedKeep&cls=${cls}&lvl=24${old ? '' : '&new=skillEffects'}`, { w: 1280, h: 720 }); await g.load(240); await g.step(40, false);
+const A = process.argv, [, , dir, cls, key] = A, old = A.includes('--old'), g = await open(dir, `?play&zone=drownedKeep&cls=${cls}&lvl=24${old ? '&old=skillEffects' : ''}`, { w: 1280, h: 720 }); await g.load(240); await g.step(40, false);
 const r = await g.p.evaluate(async ([cls, key]) => { const I = await import('/js/game/index.js'), p = I.player.position, R = C.renderer.info;
   for (let i = 0; i < 40; i++) { const a = i * 2.4, d = 3 + (i % 5); I.makeEnemy(['sailor', 'skeleton', 'sailor', 'crab'][i % 4], p.x + Math.sin(a) * d, p.z + Math.cos(a) * d); const e = I.enemies.at(-1); e.hp = e.max = 1e7; }
   const run = (n, draw, out) => { window.__draw = draw; for (let i = 0; i < n; i++) { I.st.hp = I.st.maxHp; I.st.invuln = 9; for (const e of I.enemies) e.stun = .5; R.reset(); const t = __real(); __pump(1000 / 60); out?.push([R.render.calls, R.render.triangles, __real() - t, R.programs.length]); } };

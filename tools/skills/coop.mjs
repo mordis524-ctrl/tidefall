@@ -2,7 +2,7 @@
 //   node tools/skills/coop.mjs [picture folder]   (about 2 minutes)     (BOT_MODULES, BOT_CHROME as in tools/coop/run.mjs)
 import fs from 'node:fs'; import { openDuo, server } from '../coop/run.mjs';
 const dir = process.argv[2]; if (dir) fs.mkdirSync(dir, { recursive: true }); let bad = 0; const ok = (n, yes, more = '') => { if (!yes) bad++; console.log((yes ? 'ok    ' : 'WRONG ') + n, yes ? '' : JSON.stringify(more)); };
-const d = await openDuo({ seed: 123, lag: 60, jitter: 30, extra: '&new=skillEffects', w: 960, h: 600 }), P = d.page;
+const d = await openDuo({ seed: 123, lag: 60, jitter: 30, w: 960, h: 600 }), P = d.page;
 const shot = async n => { if (!dir) return; await P.evaluate(async () => { for (const f of Object.values(F)) f.__draw = true; await run(.034, { bots: false, every: () => { hold(); } }); for (const f of Object.values(F)) f.__draw = false; }); await P.screenshot({ path: `${dir}/${n}.png` }); };
 await P.evaluate(async () => {
   window.hold = () => { for (const f of Object.values(F)) { f.duo.I.st.hp = f.duo.I.st.maxHp; f.duo.I.st.crit = 0; } for (const e of F.host.duo.I.enemies) if (!e.dead) { e.stun = 9; e.g.position.y = 0; } };

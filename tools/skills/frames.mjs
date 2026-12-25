@@ -3,7 +3,7 @@
 // Needs bash tools/lead/setup.sh first (it puts harness.mjs into /home/claude/work).
 import { open } from '/home/claude/work/harness.mjs'; import { execFileSync } from 'node:child_process'; import fs from 'node:fs';
 const A = process.argv, arg = (k, d) => { const i = A.indexOf('--' + k); return i < 0 ? d : A[i + 1]; }, [, , dir, out, cls, key, times] = A, W = +arg('w', 1280), H = +arg('h', 720);
-const q = `?play&zone=${arg('zone', 'drownedKeep')}&cls=${cls}&lvl=${arg('lvl', 24)}&${A.includes('--old') ? '' : 'new=skillEffects&'}${arg('query', '')}`, g = await open(dir, q, { w: W, h: H }), files = [];
+const q = `?play&zone=${arg('zone', 'drownedKeep')}&cls=${cls}&lvl=${arg('lvl', 24)}&${A.includes('--old') ? 'old=skillEffects&' : ''}${arg('query', '')}`, g = await open(dir, q, { w: W, h: H }), files = [];
 try {
   console.log('load', (await g.load(240)) ?? 'ok');
   await g.step(40, false);

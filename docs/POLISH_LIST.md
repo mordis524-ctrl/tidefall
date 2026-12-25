@@ -8,6 +8,7 @@ Scores are from a scorer who had not seen the builder's score, from still pictur
 
 | What | Score | What holds it back | First fix | Switch |
 |---|---|---|---|---|
+| Pack Signal, Piercing Shot, Venom Cloud, Bone Armor, Bone Rush, Briar Lash (Dec 24) | 8.5 each, the wolf 8 in the Ice Caverns; the builder's own score, from still pictures | The glow of the Ice Caverns washes the wolf out; motion and sounds judged by nobody but the owner | Go over them with the owner when we do the abilities | skillEffects |
 | The Dandledown, the land as a whole (Dec 24, two tries used) | 6.8, ten pictures by a strict judge, before the last repairs of flowers, waterfall and pass | Scattered small flowers off the ribbons look noisy; blurry stains of paint under the flowers; grass sticks out of the cliff walls; long dark streaks on far cliffs | Bigger, calmer patches of one kind between the ribbons, no tufts where the wall is steeper than 45 degrees | bloomland |
 | The Bare Hill of the black flower | 6.5 | Roots with broken-looking twigs, dull gray ground, black specks like noise | Round the twigs, a warm rim of light, fewer and larger dead tufts | bloomland |
 | The crack in the rim (the Squeeze) | 5 before its rock got brush strokes, not judged since | Smooth folds of rock, a loading screen in the middle | Rocks from Blender along the walls | bloomland |
