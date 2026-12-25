@@ -12,3 +12,4 @@ export const nearPass = (x, z) => { const s = passSide(x, z); return !!s && s[0]
 const NOTE = 'tf_pass';
 export const leaveNote = from => { try { sessionStorage.setItem(NOTE, from); } catch { /* private window */ } };
 export const takeNote = from => { try { const v = sessionStorage.getItem(NOTE); if (v === from) { sessionStorage.removeItem(NOTE); return true; } } catch { /* private window */ } return false; };
+export const hasNote = from => { try { return sessionStorage.getItem(NOTE) === from; } catch { return false; } };

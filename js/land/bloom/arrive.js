@@ -1,20 +1,21 @@
 // COMING OUT INTO THE DANDLEDOWN (switch `squeeze`): the other half of the pass, and the first look over the land. See squeeze.js, numbers bloomSqueeze.js.
 import * as THREE from 'three';
-import { loadRock, wayOf, createLead, createDraft, createGleam, rush, chord, REVEAL as V, LEAD, AIRS } from './squeeze.js';
+import { loadRock, wayOf, createLead, createDraft, createGleam, rush, chord, bare, REVEAL as V, LEAD, AIRS } from './squeeze.js';
 import { PASS as WAY } from '../../data/land/bloomland.js';
-import { PASS, takeNote } from '../../data/land/bloomPass.js';
+import { PASS, takeNote, hasNote } from '../../data/land/bloomPass.js';
 
 const sat = v => Math.min(1, Math.max(0, v)), ease = k => k * k * (3 - 2 * k);
 export function createArrival(own) {
   const { land, H, root, env, lift } = own, way = wayOf(WAY), y = (x, z) => H.groundAt(x, z), rock = loadRock('dandle', root, own.M), lead = createLead(env, way, y), params = new URLSearchParams(location.search);
   land.bare = (x, z) => { if (z < 106 || z > 152 || x < -40 || x > 30) return false; const [s, d] = way.find(x, z); return d > (s > 36 ? 3.4 + (s - 36) * .9 : 2.35); };      // no tufts where the rock stands (cover.js)
   const draft = createDraft(root, way, y, { from: 5, to: 40, n: 60 }), mouth = way.at(38), gleam = createGleam(root, mouth, y(...mouth), { w: 12, h: 13 }); let began = false, t = -1, blow = 0, told = false, sweeping = false;
-  const eye = new THREE.Vector3(), look = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3(), start = { e: new THREE.Vector3(), l: new THREE.Vector3() }, test = params.get('spot') === 'arrive';
+  const eye = new THREE.Vector3(), look = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3(), start = { e: new THREE.Vector3(), l: new THREE.Vector3() }, test = params.get('spot') === 'arrive', early = test || hasNote(PASS.first);
+  if (early) { lead.snap(LEAD.dandle.from); bare(true); }      // while the loading screen leaves, the camera already stands in the crack
   // ---------- petals of the first gust: they fly past the camera and out over the land ----------
   const N = 150, geo = (() => { const g = new THREE.PlaneGeometry(1, 1, 4, 6), P = g.attributes.position; for (let i = 0; i < P.count; i++) { const u = P.getX(i) * 2, v = P.getY(i) * 2, w = .56 * Math.sqrt(Math.max(0, 1 - v * v * .98)) * (1 + .28 * v); P.setXYZ(i, u * w * .5, v * .5 - .06 * (v > .9 ? 1 - Math.abs(u) : 0), .26 * v * v + .20 * u * u * w); } return g; })(), burst = new THREE.InstancedMesh(geo, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, toneMapped: false }), N), M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), P = new THREE.Vector3(), Z = new THREE.Vector3(), col = new THREE.Color(), bit = Array.from({ length: N }, () => [Math.random(), Math.random(), Math.random(), Math.random()]);
   burst.frustumCulled = false; burst.userData.painted = true; burst.name = 'squeeze:burst'; for (let i = 0; i < N; i++) { burst.setMatrixAt(i, M4.makeScale(0, 0, 0)); burst.setColorAt(i, col.set(AIRS.petals[i % 4])); } root.add(burst);
   const skip = e => { if (t > .4 && t < V.end && !(e.type === 'keydown' && (e.repeat || /^(F\d+|Shift|Control|Alt|Meta|Tab)$/.test(e.key)))) done(); }, listen = on => { for (const k of ['keydown', 'pointerdown']) (on ? addEventListener : removeEventListener)(k, skip, true); };
-  function begin() { began = true; const note = takeNote(PASS.first), first = !env.hero()?.bloom?.arrived || params.has('flight'); if (!note && !test) return; const p = way.at(LEAD.dandle.from); env.travelTo(...p); env.player.rotation.y = Math.PI; sweeping = first; lead.snap(); lead.start(1, first ? 46.5 : LEAD.dandle.to); lead.snap(); }
+  function begin() { began = true; const note = takeNote(PASS.first), first = !env.hero()?.bloom?.arrived || params.has('flight'); if (!note && !test) { if (early) { lead.let(); bare(false); } return; } const p = way.at(LEAD.dandle.from); env.travelTo(...p); env.player.rotation.y = Math.PI; sweeping = first; lead.snap(); lead.start(1, first ? 46.5 : LEAD.dandle.to); lead.snap(); }
   function done() { listen(false); if (t < 0) return; t = -1; sweeping = false; own.views.drive(null); lead.stop(); env.st.frozen = 0; env.st.invuln = .6; const h = env.hero(); if (h) { (h.bloom ??= {}).arrived = 1; env.save(); } if (!told) { told = true; env.banner(land.name); } own.views.look({ from: [eye.x, eye.y, eye.z], to: [look.x, look.y, look.z], cut: true }); own.views.look(null, { seconds: 1.6 }); }
   function show(on) { for (const m of rock.over) m.visible = on; }
   return {
