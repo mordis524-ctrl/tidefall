@@ -6,12 +6,12 @@ export const QUICK = {
   rogue: { deep: '#b23cff', bright: '#ff9cf4', core: '#fff0ff', bit: 'shard', flash: .55 },
   ranger: { deep: '#1f9c55', bright: '#b6f06a', core: '#f4ffd8', bit: 'leaf', flash: .45 },
   mage: { deep: '#3d9bff', bright: '#b4f6ff', core: '#ecfdff', bit: 'star', flash: .55 },
-  summoner: { deep: '#12907c', bright: '#8dffcf', core: '#eafff4', bit: 'flameB', flash: .5 },
+  summoner: { deep: '#1fd0a6', bright: '#c6ffe8', core: '#eafff4', bit: 'flameB', flash: .5 },
 };
 export const DASH = {
   ghosts: 3, ghostLife: .26,         // shadows he leaves behind him, seconds each stays
   lean: .62, sink: .13,              // how far he leans into it (radians), how much lower he runs (metres)
   lead: .28,                         // he shoots off: at most this many metres ahead of where the game has him, gone again at the end
-  stretch: .16, settle: .16,         // drawn out along the way; seconds he needs to stand up again (looks only, he can act at once)
+  stretch: .26, settle: .16,         // drawn out along the way; seconds he needs to stand up again (looks only, he can act at once)
   bits: 14, dust: 7,
 };

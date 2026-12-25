@@ -16,7 +16,7 @@ const shader = () => new T.ShaderMaterial({ transparent: true, depthWrite: false
     #include <begin_vertex>
     #include <skinning_vertex>
     vec4 m=modelViewMatrix*vec4(transformed,1.);vN=normalMatrix*objectNormal;vV=-m.xyz;m.xyz*=push;gl_Position=projectionMatrix*m;}`,
-  fragmentShader: `uniform vec3 deep,bright;uniform float a,solid,flat_;varying vec3 vN,vV;float h1(vec2 p){return fract(sin(dot(p,vec2(12.99,78.23)))*43758.5);}void main(){float f=1.-abs(dot(normalize(vN),normalize(vV)));float e=smoothstep(.25,.85,f);vec3 c=mix(mix(deep,bright,.35+.5*solid),mix(bright,vec3(1.6),.3*solid),e);if(flat_>.5){vec2 g=gl_FragCoord.xy/vec2(15.,8.),i=floor(g),q=fract(g);q=q*q*(3.-2.*q);float d=mix(mix(h1(i),h1(i+vec2(1.,0.)),q.x),mix(h1(i+vec2(0.,1.)),h1(i+1.),q.x),q.y);if(d>a*2.3)discard;gl_FragColor=vec4(mix(deep,bright,.18+.82*smoothstep(.45,.80,f))*1.06,min(.80,a*1.5));}else gl_FragColor=vec4(c*(1.05+.5*solid),a*mix(.58+.36*solid,1.,e));
+  fragmentShader: `uniform vec3 deep,bright;uniform float a,solid,flat_;varying vec3 vN,vV;void main(){float f=1.-abs(dot(normalize(vN),normalize(vV)));float e=smoothstep(.25,.85,f);vec3 c=mix(mix(deep,bright,.35+.5*solid),mix(bright,vec3(1.6),.3*solid),e);if(flat_>.5){vec2 g=mod(floor(gl_FragCoord.xy),4.);vec2 h=floor(g*.5),l=mod(g,2.);float d=(4.*mod(l.x*2.+l.y*3.,4.)+mod(h.x*2.+h.y*3.,4.)+.5)/16.;if(d>a)discard;/* a fine sieve: he fades evenly and nothing behind his skin shows */gl_FragColor=vec4(mix(deep,bright,.12+.45*a+.6*smoothstep(.50,.85,f))*1.08,1.);}else gl_FragColor=vec4(c*(1.05+.5*solid),a*mix(.58+.36*solid,1.,e));
     #include <colorspace_fragment>
   }` });
 
@@ -43,11 +43,11 @@ export function createQuickDodge({ scene, player, heroModel, addFx, groundY, lin
   function start(dx, dz, seconds, speed) {
     if (!fit()) return; const c = COL[lineOf()] || COL.warrior, p = player.position, yaw = Math.atan2(dx, dz); let r = yaw - player.rotation.y; r = Math.atan2(Math.sin(r), Math.cos(r)); run = { c, dx, dz, yaw, turn: r, T: seconds, D: seconds * speed, t: 0, n: 0, x0: p.x, z0: p.z, x: p.x, z: p.z, lead: 0, end: 0, next: 0, w: run?.w || 0 };
     const y = groundY(p.x, p.z), { x, z } = p, sin = Math.sin, cos = Math.cos, R = Math.random, D = run.D, me = run;
-    paint.floor({ x, z }, 'burst', c.ink, 1.0, .24, { strength: .8 });
+    paint.floor({ x, z }, 'burst', c.ink, 1.5, .26, { strength: 1 });
     // two long strokes of light beside him, thin at the back; dust and small things that stay behind
-    const side = [0, -1, 1].map((s, i) => [s * (.26 + .10 * R()), [.90, .40, 1.50][i] + .08 * R(), [1.7, .8, 1.1][i]]), bits = Array.from({ length: DASH.bits }, () => [R() * .85, (R() - .5) * .9, .35 + R() * 1.3, (R() - .5) * 1.6, .4 + R() * 1.1, R() * 6, .13 + .13 * R()]), dust = Array.from({ length: DASH.dust }, (_, i) => [i / DASH.dust * .8, (R() - .5) * .7, .20 + .2 * R(), R() * 6]);
+    const side = [0, -1, 1].map((s, i) => [s * (.26 + .10 * R()), [.95, .40, 1.50][i] + .08 * R(), [2.1, .7, .9][i]]), bits = Array.from({ length: DASH.bits }, () => [R() * .85, (R() - .5) * .9, .35 + R() * 1.3, (R() - .5) * 1.6, .4 + R() * 1.1, R() * 6, .13 + .13 * R()]), dust = Array.from({ length: DASH.dust }, (_, i) => [i / DASH.dust * .8, (R() - .5) * .7, .20 + .2 * R(), R() * 6]);
     paint.pieces(39 + DASH.bits + DASH.dust, seconds + .24, (put, _, t) => {
-      const head = me.gone ?? Math.hypot(me.x - me.x0, me.z - me.z0) + me.lead, tail = Math.max(0, D * clamp((t - seconds * .30) / (seconds * .95)) * 1.02), off = clamp((t - seconds) / .2);
+      const head = me.gone ?? Math.hypot(me.x - me.x0, me.z - me.z0) + me.lead + .45, tail = Math.max(0, D * clamp((t - seconds * .30) / (seconds * .95)) * 1.02), off = clamp((t - seconds) / .2);
       for (const [s, h, l] of side) { const a = Math.min(head, tail), len = head - a; if (len > .05 && off < 1) paint.trail(put, Array.from({ length: 13 }, (_, i) => { const m = a + len * i / 12; return [x + dx * m + dz * s, y + h, z + dz * m - dx * s]; }), .13 * l * (1 - off * .6), c.line, .85 * (1 - off), .04); }
       for (const [u, s, h, v, up, w, z0] of bits) { const born = u * seconds, k = (t - born) / .34; if (k <= 0 || k >= 1 || u * D > head) continue; const f = u * D - .5 * k; put(c.bit, x + dx * f + dz * (s + v * k * .4), y + h + up * k * .35, z + dz * f - dx * (s + v * k * .4), z0 * (1 - k * k), z0 * (1 - k * k), c.ink, { rot: w + k * 4, a: 1, glow: .35 }); }
       for (const [u, s, g, w] of dust) { const born = u * seconds, k = (t - born) / .42; if (k <= 0 || k >= 1 || u * D > head) continue; const f = u * D - .25 * k; put('puff', x + dx * f + dz * s, y + .10 + .22 * k, z + dz * f - dx * s, g * (.6 + .9 * k) * (1 - k ** 3), g * (.6 + .9 * k) * (1 - k ** 3), [[.50, .42, .48], [1.0, .95, .92]], { rot: w + k, a: .8 }); }
@@ -68,7 +68,7 @@ export function createQuickDodge({ scene, player, heroModel, addFx, groundY, lin
     // light: strongest at once, gone when he stands
     const glow = on ? r.c.flash * (1 - clamp((k - .30) / .70) ** 1.4 * .8) : r.c.flash * .2 * (1 - back) ** 2; live.m.uniforms.deep.value.copy(r.c.B); live.m.uniforms.bright.value.copy(r.c.C); live.m.uniforms.solid.value = r.c.flash; live.m.uniforms.a.value = glow; if (glow > .01) live.put(); else live.hide();
     if (on && r.n < ghosts.length && k >= r.next) { const g = ghosts[r.n]; g.m.uniforms.deep.value.copy(r.c.D); g.m.uniforms.bright.value.copy(r.c.B); g.m.uniforms.solid.value = .15; g.k = .95 - .06 * r.n; g.t = 0; g.m.uniforms.a.value = 0; g.put(); r.n++; r.next = r.n / ghosts.length; }
-    if (!on && !r.landed) { r.landed = true; paint.floor({ x: p.x, z: p.z }, 'burst', [[.45, .30, .32], [1.0, .86, .74]], .95, .3, { strength: .55 }); }
+    if (!on && !r.landed) { r.landed = true; paint.floor({ x: p.x, z: p.z }, 'burst', [[.45, .30, .32], [1.0, .90, .80]], 1.25, .34, { strength: .8 }); }
     if (back >= 1) { rest(); live.hide(); run = null; }
   }
   return { start, after, get on() { return !!run; }, state: () => ({ a: live?.m.uniforms.a.value, run: !!run, ghosts: ghosts.filter(g => g.t < 1).length }) };

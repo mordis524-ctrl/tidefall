@@ -2,7 +2,7 @@
 // Draft 1 of the script, the owner reads it out loud before it is locked. Heroes made here have a save drawer of their own (js/save.js).
 // Test: &at=wreck, pool, crab or butterfly starts later, with &cls=mage and so on.
 export const PLACES = {
-  wake: [-7.0, 16.9], fire: [-3.4, 14.6], minnow: [-5.16, 15.06], minnowFace: -.95, seat: .36,
+  wake: [-7.0, 16.9], fire: [-3.4, 14.6], minnow: [-5.16, 15.06], minnowFace: -.95, weed: [.235, .055]/* seaweed above the head bone, above the shoulder */, seat: .36,
   rack: { x: [-18.4, -13.6], z: 16.9, eye: [-16, 21.0] },
   pool: { at: [-9.8, 18.1], r: [1.72, 1.16], stand: [-9.8, 19.65] },
   crab: { hops: [[-12.6, 26.2], [-12.1, 24.6], [-11.6, 23.3], [-11.25, 22.25]]/* a rock that is nearer every time you look */, fight: [-5.0, 18.8], hero: [-1.0, 18.5]/* side by side: seen from the south, neither hides the other */, sea: [-4.6, 26.4], scale: 1.8, solid: 1.3, tint: [1.22, 1.12, 1.12], glow: [.13, .022, .016]/* so the shade on him is deep red, not black */ },

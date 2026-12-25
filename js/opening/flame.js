@@ -34,7 +34,7 @@ export function closeFire(scene, [x, y, z], h = 1.9) {
         float d=log(sum)/46.;d-=.05*smoothstep(.75,1.35,Y)+.12*smoothstep(.36,.5,abs(u.x-.5));float px=fwidth(d)+.0015,a=smoothstep(0.,px*1.3,d);if(a<.004)discard;
         float heat=d*9.5+(1.-Y)*.34-.22+b*.26+(ns(vec2(q.x*9.+l.y,Y*4.-t*2.6))-.5)*.22;
         vec3 c=mix(edge,low,smoothstep(.02,.14,heat));c=mix(c,mid,smoothstep(.24,.36,heat));c=mix(c,high,smoothstep(.48,.62,heat));c=mix(c,core,smoothstep(.80,1.02,heat));
-        a*=mix(1.,.82,smoothstep(.7,1.4,Y))*mix(.86,1.,smoothstep(.1,.4,heat))*smoothstep(0.,.06,u.y);gl_FragColor=vec4(toLinear(c)*(1.10+.22*b),a);
+        a*=mix(.94,1.,smoothstep(.0,.2,heat))*smoothstep(0.,.06,u.y);gl_FragColor=vec4(toLinear(c)*(1.10+.22*b),a);
         #include <colorspace_fragment>
       }` }), SHEETS.length);
   SHEETS.forEach(([, , w, t], i) => flames.setMatrixAt(i, M.makeScale(h * w * .86, h * t * 1.36, 1))); g.setAttribute('lay', new T.InstancedBufferAttribute(lay, 4)); own(flames, 5);

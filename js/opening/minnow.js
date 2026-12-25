@@ -8,7 +8,7 @@ import { person } from '../favors/people.js';
 import { glowTex } from '../core.js';
 
 // x = her left, y = up, z = forward
-const SIT = { spine: [.16, 0, 0], RL: [-.16, -.10, 1], RK: [-.02, -1, .10], LL: [.13, -.06, 1], LK: [-.05, -1, -.26], RA: [-.17, -1, .34], RF: [.10, -.44, .90], LA: [.17, -1, .32], LF: [-.07, -.46, .90] };
+const SIT = { spine: [.16, 0, 0], RL: [-.16, -.10, 1], RK: [-.02, -1, .10], LL: [.13, -.06, 1], LK: [-.05, -1, -.26], RA: [-.15, -1, .27], RF: [.16, -.60, .80], LA: [.15, -1, .25], LF: [-.13, -.62, .80] };
 const STAND = { RA: [-.21, -1, .02], RF: [-.02, -1, .20], LA: [.24, -1, -.02], LF: [.02, -1, .18] };
 const WARM = '#fff4ee', fireAt = { value: new T.Vector3() }, t_ = { value: 0 };
 
@@ -45,7 +45,7 @@ export function createMinnow({ group, G, groundY }) {
     else if (me.mode === 'sit') her.pose({ ...SIT, spine: [.16 + .018 * breath, look[0] * .18, 0], head: near }, 9);
     else if (me.mode === 'wave') { const w = Math.sin(t * 8.5) * .42; her.pose({ ...STAND, RA: [-.95, .34, .28], RF: [-.22 + w, 1, .22], head: near }, 12); }
     else if (me.mode === 'point') her.pose({ ...STAND, RA: [-.62, -.52, .58], RF: [-.30, .10, .95], head: near }, 9);
-    else if (me.mode === 'cheer') { const u = Math.abs(Math.sin(t * 7)); her.g.position.y += .09 * u; her.pose({ ...STAND, RA: [-.62, .55, .42], RF: [-.02 - .12 * u, 1, .16], LA: [.62, .55, .42], LF: [.02 + .12 * u, 1, .16], head: near }, 13); }
+    else if (me.mode === 'cheer') { const u = Math.abs(Math.sin(t * 7)); her.g.position.y += .09 * u; her.pose({ ...STAND, RA: [-.80, -.10 + .25 * u, .50], RF: [.10, 1, .50], LA: [.80, -.10 + .25 * u, .50], LF: [-.10, 1, .50], head: near }, 13); }
     else if (me.mode === 'gasp') her.pose({ ...STAND, RA: [-.25, -.9, .42], RF: [.45, .95, .35], LA: [.25, -.9, .42], LF: [-.45, .95, .35], head: near }, 14);
     else her.pose({ ...STAND, head: near, spine: [.015 * breath, look[0] * .15, 0] }, 8);
     her.update(dt); dress();

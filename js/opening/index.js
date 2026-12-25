@@ -24,6 +24,7 @@ import { createCrab } from './crab.js';
 import { sparkTrail } from './trail.js';
 import { heap } from './sand.js';
 import { createMinnow } from './minnow.js';
+import { mold } from '../demo/finds/tools.js';
 import { seaLife } from '../island/life.js';
 
 const Q = new URLSearchParams(location.search), ease = k => k * k * (3 - 2 * k), V = (x, y, z) => new T.Vector3(x, y, z);
@@ -43,7 +44,7 @@ export function createOpening(g) {
   function release(seconds) { const f = { pos: cam.pos.clone(), look: cam.look.clone(), roll: cam.roll, fov: cam.fov }; cam.from = f; cam.to = null; cam.t = 0; cam.d = seconds; return until(() => !cam.own); }
   // in the fight the picture leans toward the crab, so both of them are in it
   let lean = 0, leanGoal = 0; const leanBy = V(0, 0, 0);
-  function fightCam() { const c = gameCam(); if (crab?.g) leanBy.copy(crab.g.position).sub(player.position).setY(0).multiplyScalar(.5).clampLength(0, 2.6); const near = 1 - .15 * lean; leanBy.z -= .75;/* the words at the top stay clear of the crab */ c.pos.sub(c.look).multiplyScalar(near).add(c.look); return { pos: c.pos.addScaledVector(leanBy, lean), look: c.look.addScaledVector(leanBy, lean) }; }
+  let low = -.75; function fightCam() { const c = gameCam(); if (crab?.g) leanBy.copy(crab.g.position).sub(player.position).setY(0).multiplyScalar(.5).clampLength(0, 2.6); const near = 1 - .15 * lean; leanBy.z += low = low + ((crab?.on && crab.stage >= 2 ? .9 : -.75) - low) * .06;/* first the words at the top stay clear of the crab, then the claw stays clear of the bar at the bottom */ c.pos.sub(c.look).multiplyScalar(near).add(c.look); return { pos: c.pos.addScaledVector(leanBy, lean), look: c.look.addScaledVector(leanBy, lean) }; }
   function camera_(dt) {
     if (g.composer) g.composer.closeUp = cam.own; const foot = player.getObjectByName('footRing'); if (foot) foot.visible = !cam.own;   // no fighting ring in a talk
     lean += (leanGoal - lean) * (1 - Math.exp(-dt * 3)); if (!cam.own) { if (lean < .01) return false; const c = fightCam(); camera.position.copy(c.pos); camera.up.set(0, 1, 0); camera.lookAt(c.look); return true; }
@@ -106,10 +107,14 @@ export function createOpening(g) {
     const P = PLACES.pool; await shot([x + .3, groundY(x, z) + 1.6, z], [P.at[0], pool.y + .1, P.at[1]], { seconds: 1.6, fov: 54 }); S.hint(HINTS.pool); await clicked([[P.at[0], pool.y + .1, P.at[1]]], .16); S.hint('');
   }
   let picking = null;
+  // Minnow is right: there is seaweed on his head and his shoulder. He wipes it off when he is done choosing
+  const weed = [mold(({ taper, put }) => { const W = ['#0c4a4a', '#4fbf74']; for (let i = 0; i < 6; i++) { const a = .62 + i * .30, L = .16 + .13 * ((i * .618) % 1), x = Math.sin(a) * .115, z = Math.cos(a) * .115; taper(W, [[x * .2, .025, z * .2], [x, .0, z], [x * 1.25, -L * .55, z * 1.2], [x * 1.18 + .02 * Math.sin(i * 3), -L, z * 1.22]], .021, .008, 8, 5); } put('ball', ['#0f5a55', '#5fd08a'], .055, .025, .01, .072, .026, .080); put('ball', ['#c9307c', '#ff9ec6'], .075, .052, .05, .030, .022, .030); }, { seed: 41, line: .004 }),
+    mold(({ taper }) => { const W = ['#0c4a4a', '#3fae6c']; for (let i = 0; i < 6; i++) { const z = -.09 + i * .036, L = .26 + .20 * ((i * .618) % 1); taper(W, [[-.07, .02, z], [.02, .055, z], [.09, .0, z * 1.1], [.115 + .01 * Math.sin(i * 2), -L * .5, z * 1.15], [.10, -L, z * 1.3]], .024, .008, 9, 5); } }, { seed: 43, line: .004 })]; for (const w of weed) { w.visible = false; scene.add(w); }
+  let wet = false; const Hd = V(0, 0, 0), Sh = V(0, 0, 0); function weedTick() { for (const w of weed) w.visible = wet; if (!wet || !heroModel.body) return; let hb = null, sb = null; heroModel.body.traverse(o => { if (o.isBone) { if (/Head$/.test(o.name)) hb ??= o; if (/LeftArm$/.test(o.name)) sb ??= o; } }); player.updateWorldMatrix(true, true); if (hb) { hb.getWorldPosition(Hd); weed[0].position.set(Hd.x, Hd.y + PLACES.weed[0], Hd.z); weed[0].rotation.y = player.rotation.y; } if (sb) { sb.getWorldPosition(Sh); weed[1].position.set(Sh.x, Sh.y + PLACES.weed[1], Sh.z); weed[1].rotation.y = player.rotation.y; } }
   async function mirror() {
-    const P = PLACES.pool; put(P.stand[0], P.stand[1], Math.PI); player.visible = false; await walk([P.stand[0], groundY(...P.stand) + 1.6, P.stand[1] + .1], [P.at[0], pool.y, P.at[1] - .4], 2.4); pool.on(true); sfx('cardTick');
+    const P = PLACES.pool; put(P.stand[0], P.stand[1], Math.PI); player.visible = false; await walk([P.stand[0], groundY(...P.stand) + 1.6, P.stand[1] + .1], [P.at[0], pool.y, P.at[1] - .4], 2.4); pool.on(true); wet = true; sfx('cardTick');
     const over_ = v => [v[0] + .42, v[1], v[2]]; await shot(over_(pool.eye), over_(pool.aim), { seconds: 1.5, fov: 60 }); goalGray = 0;
-    await new Promise(done => S.look(formOf({ cls: draft.cls, lvl: 1 }).model, draft, () => { wear(); pool.splash.value = .5; sfx('cardTick'); }, done)); S.close(); goalGray = 0; shot(pool.eye, pool.aim, { seconds: .9, fov: 60 }); call(WORDS.face); await wait(3.6);
+    await new Promise(done => S.look(formOf({ cls: draft.cls, lvl: 1 }).model, draft, () => { wear(); pool.splash.value = .5; sfx('cardTick'); }, done)); S.close(); wet = false; pool.splash.value = 1; sfx('seaTake'); goalGray = 0; shot(pool.eye, pool.aim, { seconds: .9, fov: 60 }); call(WORDS.face); await wait(3.6);
     await reveal();
   }
   // ---------- a rock that is nearer every time you look ----------
@@ -128,9 +133,9 @@ export function createOpening(g) {
     // and now with our own eyes: he turns round, and it stands over him
     kid.stand(); kid.mode = 'gasp'; kid.eyes = crab.g; pool.on(false); player.visible = true;  const c = crab.g.position; crab.want.arm = .35; crab.at.arm = .1; crab.want.left = .1; crab.at.low = .35;
     shot([sx - .92, g0 + .66, sz - 1.66], [c.x + .70, g0 + 1.95, c.z], { fov: 62 }); fill.want = 2.1; crab.glow(3.4); c.set(sx - 1.28, c.y, sz + 2.2); let t = 0; const from = player.position.clone(); sfx('crabRoar'); call(WORDS.rock[1], true);
-    crab.rise(5); crab.claw(1, 6); crab.want.left = 1; crab.want.eyes = 1.3; crab.want.lean = -.20; crab.rear(.34); G.shake = .2; for (let i = 0; i < 3; i++) crab.sand.drip(crab.rock.root.getWorldPosition(V(0, 0, 0)), 1.0 + .2 * i, 14);
-    tick = dt => { t += dt; const k = ease(Math.min(1, t / .30)), h = Math.min(1, Math.max(0, t - .16) / .36); player.rotation.y = Math.PI + .62 + (-.52 - Math.PI - .62 + Math.PI * 2 * 0) * k; player.position.z = from.z - .34 * ease(h); player.position.x = from.x + .10 * ease(h); player.position.y = groundY(player.position.x, player.position.z) + .34 * Math.sin(h * Math.PI); player.rotation.x = 0; crab.face(player.position, 1 - Math.exp(-dt * 6)); crab.rock.wet.value = Math.max(.35, 1 - t * .2); };
-    cam.from = { pos: cam.pos.clone(), look: cam.look.clone(), roll: 0, fov: 60 }; cam.to = { pos: cam.pos.clone().add(V(-.10, -.12, -.22)), look: cam.look.clone().add(V(0, .20, 0)), roll: 0, fov: 55 }; cam.t = 0; cam.d = 3.1; await wait(2.9); tick = null; fill.want = 1; crab.glow(1); crab.rear(0);
+    crab.rise(5); crab.claw(1, 6); crab.want.left = 1; crab.want.eyes = 1.3; crab.want.lean = -.10; crab.want.gaze = 1; crab.at.gaze = 1; crab.rear(.20); G.shake = .2; for (let i = 0; i < 3; i++) crab.sand.drip(crab.rock.root.getWorldPosition(V(0, 0, 0)), 1.0 + .2 * i, 14);
+    tick = dt => { t += dt; const k = ease(Math.min(1, t / .30)), h = Math.min(1, Math.max(0, t - .16) / .36); player.rotation.y = Math.PI + .62 + (-.52 - Math.PI - .62 + Math.PI * 2 * 0) * k; player.position.z = from.z - .34 * ease(h); player.position.x = from.x + .10 * ease(h); player.position.y = groundY(player.position.x, player.position.z) + .34 * Math.sin(h * Math.PI); player.rotation.x = -.20 * Math.sin(Math.PI * Math.min(1, h * .62)) * (1 - ease(Math.max(0, Math.min(1, (t - 1.7) / .8))));/* he leans away from it */ crab.face(player.position, 1 - Math.exp(-dt * 6)); crab.rock.wet.value = Math.max(.35, 1 - t * .2); };
+    cam.from = { pos: cam.pos.clone(), look: cam.look.clone(), roll: 0, fov: 60 }; cam.to = { pos: cam.pos.clone().add(V(-.10, -.12, -.22)), look: cam.look.clone().add(V(0, .20, 0)), roll: 0, fov: 55 }; cam.t = 0; cam.d = 3.1; await wait(2.9); tick = null; player.rotation.x = 0; crab.want.gaze = 0; fill.want = 1; crab.glow(1); crab.rear(0);
   }
   // the pool is solid, except in the fight: a round wall there would stop arrows and spells from being aimed at him
   const edges = [-.78, 0, .78].map(d => ({ x: PLACES.pool.at[0] + d, z: PLACES.pool.at[1], r: 1.05 })), nearPool = (x, z, r) => edges.some(e => Math.hypot(x - e.x, z - e.z) < e.r + r);
@@ -225,7 +230,7 @@ export function createOpening(g) {
   // ---------- frame ----------
   function update(dt) {
     if (!running) { if (over) { kidTick(dt); pool?.update(dt); talk.update(dt); } else if (!S && G.running && G.hero && picked(G.hero, 'opening.done')) home();/* Continue on the title */ else if (S && !coverUp() && G.warm) { running = true; play().catch(err => { console.error(err); }); } return; }
-    clock += dt; seaLife.quiet = !over; S.update(dt); tick?.(dt); crab?.update(dt); pool?.update(dt); kidTick(dt); flyTick(dt); fillTick(dt); poolPush(); talk.update(dt);
+    clock += dt; seaLife.quiet = !over; S.update(dt); tick?.(dt); crab?.update(dt); weedTick(); pool?.update(dt); kidTick(dt); flyTick(dt); fillTick(dt); poolPush(); talk.update(dt);
     weapons.forEach((w, i) => { const on = i === hover || i === chosen; w.lift += ((on ? 1 : 0) - w.lift) * (1 - Math.exp(-dt * 9)); w.light.material.opacity = (.12 + .06 * Math.sin(G.t * 2.4 + i) + .30 * w.lift) * (w.taken ? 0 : 1); w.light.scale.setScalar(1.7 + .5 * w.lift); if (w.body) { w.body.position.y = w.base + .40 * w.lift + (w.taken ? (w.taken += dt * 2.2) - 1 : 0); w.body.visible = !w.taken || w.taken < 2.2; } });
     const h = weapons[hover >= 0 ? hover : -1]; S.tag(''); S.names(picking ? weapons.map((w, i) => ({ text: CLASSES[w.cls].name, at: px(V(w.mid.x, w.y - .16, w.mid.z)), on: i === hover || i === chosen })) : []);
     gray += (goalGray - gray) * (1 - Math.exp(-dt * 1.3)); if (Math.abs(gray - shownGray) > .004) { shownGray = gray; canvas.style.filter = gray < .01 ? '' : `saturate(${(1 - .58 * gray).toFixed(3)}) brightness(${(1 - .20 * gray).toFixed(3)}) contrast(${(1 - .06 * gray).toFixed(3)})`; }

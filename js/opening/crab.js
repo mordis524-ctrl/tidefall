@@ -32,7 +32,7 @@ export function createCrab(g) {
   const sand = createSand(g), rock = walkingRock(), broken = [];
   const skins = []; let e = null, bones = null, mdl = null, solid = false, dizzy = false, gone = false, now = '', last = HP, shown = 1, mood = 0, tilt = 0;
   // where every moving part is, and where it wants to be
-  const at = { up: 0, arm: 0, left: 0, low: 0, eyes: 1, big: 1.2, blink: 0, lean: 0 }, want = { up: 0, arm: 0, left: 0, low: 0, eyes: 1, lean: 0 }, rate = { up: 5, arm: 9, left: 7, low: 4, eyes: 10, lean: 6 }; let blinkIn = 2, look = null;
+  const at = { up: 0, arm: 0, left: 0, low: 0, eyes: 1, big: 1.2, blink: 0, lean: 0, gaze: 0 }, want = { up: 0, arm: 0, left: 0, low: 0, eyes: 1, lean: 0, gaze: 0 }, rate = { up: 5, arm: 9, left: 7, low: 4, eyes: 10, lean: 6, gaze: 9 }; let blinkIn = 2, look = null;
   // the game's own enemy, dressed for the part
   function wear() {
     const s = bones.shell || bones.body; e.g.updateMatrixWorld(true); e.g.add(rock.root); rock.root.position.set(0, 1.27, -.235); rock.root.scale.setScalar(.75); rock.root.rotation.set(-.10, .12, .04); rock.root.updateMatrixWorld(true); s.attach(rock.root); rock.root.visible = true;
@@ -73,7 +73,7 @@ export function createCrab(g) {
       if (!bones) return; X.set(1, 0, 0).applyAxisAngle(T.Object3D.DEFAULT_UP, e.g.rotation.y); const up = Math.max(0, at.arm), dn = Math.max(0, -at.arm);
       turn(bones.arm1R, -1.15 * up + .50 * dn); turn(bones.arm2R, -.55 * up - .60 * dn); turn(bones.clawR, .50 * dn); turn(bones.arm1L, -.95 * at.left); turn(bones.arm2L, -.5 * at.left);
       at.big = near(at.big, 1.22 + .55 * Math.min(1, Math.abs(at.arm) * 1.4), 6, dt); bones.clawR?.scale.setScalar(at.big * (1 - .95 * at.low)); bones.clawL?.scale.setScalar(1.7 * (1 - .95 * at.low));
-      const wide = Math.max(.02, at.eyes * 1.2); for (const k of ['eyeL', 'eyeR']) if (bones[k]) { bones[k].scale.set(wide, wide * (1 - .86 * Math.sin(Math.min(1, at.blink) * Math.PI)), wide); if (look) { bones[k].getWorldPosition(V); const w = Math.atan2(look.x - V.x, look.z - V.z) - e.g.rotation.y; bones[k].rotation.y = Math.max(-.7, Math.min(.7, Math.atan2(Math.sin(w), Math.cos(w)))); } }
+      const wide = Math.max(.02, at.eyes * 1.2); for (const k of ['eyeL', 'eyeR']) if (bones[k]) { bones[k].scale.set(wide, wide * (1 - .86 * Math.sin(Math.min(1, at.blink) * Math.PI)), wide); if (look) { bones[k].getWorldPosition(V); const w = Math.atan2(look.x - V.x, look.z - V.z) - e.g.rotation.y; bones[k].rotation.y = Math.max(-.7, Math.min(.7, Math.atan2(Math.sin(w), Math.cos(w)))); if (at.gaze > .01) turn(bones[k], at.gaze * (.62 - e.crab.rotation.x));/* gaze = he looks down at him; 0 = at the sky, where the game's camera is */ } }
     } };
   function turn(b, a) { if (!b || Math.abs(a) < .002) return; b.updateWorldMatrix(true, false); b.getWorldQuaternion(wq); b.parent.getWorldQuaternion(pq); q.setFromAxisAngle(X, a); b.quaternion.copy(pq.invert()).multiply(q).multiply(wq); }
   // ---- pieces of rock that fly, roll and lie there for a while ----
