@@ -54,12 +54,12 @@ function turret(o,line,x,z,r,h,spire){
     for(let j=0;j<7;j++)o('box',j===6?p.sun:p.silk,x+.26+j*.45,y+.32+Math.sin(j)*.16,z,.53,1.1-j*.11,.11,0,0,-.14);
   }
 }
-// THE GUARDIAN: with his fight on, the two gate towers, the arch and the low front walls are a piece of their own (FRONT), which is cut down to
+// THE GUARDIAN: with his fight on, the front towers and the arch are a piece of their own (FRONT), which is cut down to
 // its foot while he stands, so nothing ever hides the court. front: null = everything in one piece, false = without the front, true = only the front
 function battlements(o,line,lamp,r,front=null){
   if(front){
     for(const s of [-1,1]){
-      turret(o,line,14*s,10,2.17,5.6,4);turret(o,line,5.8*s,11,2.14,5.9,4.4);wallRow(o,lamp,10*s,11,8,false,2.15);
+      turret(o,line,14*s,10,2.17,5.6,4);turret(o,line,5.8*s,11,2.14,5.9,4.4);
       for(let i=0;i<10;i++){const a=i*Math.PI/20;o('box',i%3?p.gold:p.sun,s*4.4*Math.cos(a),3.6+3.5*Math.sin(a),11,.53,.88,.69,0,0,s*a);}
       lamp(s*3.2,3.8,11.6,1.52);
     }
@@ -70,7 +70,7 @@ function battlements(o,line,lamp,r,front=null){
     if(front===null){turret(o,line,14*s,10,2.17,5.6,4);
     turret(o,line,5.8*s,11,2.14,5.9,4.4);}
     turret(o,line,6.4*s,-11,2.67,s>0?15:12,7);
-    for(const [x,z,n,side,h] of [[14*s,.5,18,true,3.5],[10*s,11,8,false,2.15],[8*s,-11,12,false,7.5]])if(front===null||z!==11){
+    for(const [x,z,n,side,h] of [[14*s,.5,18,true,3.5],[10*s,11,8,false,2.15],[8*s,-11,12,false,7.5]]){
       const band=(y,w,d,t,c)=>o('box',c,x,y,z,side?d:w,t,side?w:d);
       band(h/2,n,1.15,h,p.face);band(.57,n,1.54,1.14,p.mortar);
       band(h-.38,n,1.35,.24,p.gold);band(h,n,1.53,.29,p.slate);
@@ -103,11 +103,6 @@ function battlements(o,line,lamp,r,front=null){
   o('hoop',p.gold,0,4,-7,2.73);o('gem','+'+p.glass,0,4,-7,.86,2,.85);
 }
 
-function wallRow(o,lamp,x,z,n,side,h){
-  const band=(y,w,d,t,c)=>o('box',c,x,y,z,side?d:w,t,side?w:d);
-  band(h/2,n,1.15,h,p.face);band(.57,n,1.54,1.14,p.mortar);band(h-.38,n,1.35,.24,p.gold);band(h,n,1.53,.29,p.slate);
-  for(let i=1;i<n;i+=2){const a=x+(side?0:i-n/2),b=z+(side?i-n/2:0);o('box',p.face,a,h+.43,b,1,.77,1);o('box',p.tile,a,h+.87,b,1.13,.17,1.13);if(i%4===1)lamp(a,h+1.42,b,1.28);}
-}
 // everything above `cut` metres of the front is left out, along a ragged edge
 const CUT={value:99};
 function frontPaint(){const m=finish.clone();m.side=T.DoubleSide;m.customProgramCacheKey=()=>'castleFront';m.onBeforeCompile=sh=>{sh.uniforms.cut=CUT;sh.vertexShader='varying vec3 vCut;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vCut=position;');

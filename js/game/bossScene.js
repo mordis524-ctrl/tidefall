@@ -132,7 +132,7 @@ export function backToDoor() {
   const box = $('dead'); if (!st.dead) return;
   for (const gi of [...gLoot]) if (st.inv.length < TREASURE.bagSize) st.inv.push(gi.it);   // nothing left on the ground is lost
   engine.clear(); clearRun(); st.hp = st.maxHp; st.pots = Math.max(st.pots, RETRY.potions); updPots();
-  if (fellTo === 'orren') { standAt(...ORREN_PLACE.back, Math.PI); G.vale.dusk?.again(); } else if (HIS) { const spot = door.spot(0, 6.2); standAt(spot[0], spot[2], heroYaw()); G.vale.gate?.again(); } else dungeon.start(dungeon.rooms.length - 1, { wait: true }); scenes?.fade(0, 2.6);
+  if (fellTo === 'orren') { standAt(...ORREN_PLACE.back, Math.PI); G.vale.dusk?.again(); G.bannerT = .001; $('wave').textContent = 'Larkglass Castle'; /* clearRun put the name of the last bell on the screen */ } else if (HIS) { const spot = door.spot(0, 6.2); standAt(spot[0], spot[2], heroYaw()); G.vale.gate?.again(); } else dungeon.start(dungeon.rooms.length - 1, { wait: true }); scenes?.fade(0, 2.6);
   box.style.display = 'none'; box.classList.remove('atDoor'); box.querySelector('p').textContent = 'Your hero keeps their level, gear and gold.';
   G.running = !menuOpen(); G.paused = !G.running;
 }
