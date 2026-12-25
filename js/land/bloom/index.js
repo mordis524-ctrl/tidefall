@@ -26,9 +26,10 @@ import { createFinds } from './finds.js';
 import { createRides } from './rides.js';
 import { createWildFoes } from '../foes/foes.js';
 import { bloomGiants } from '../../boss/bloomGiants.js';
+import { LOOK as BLOOMLOOK } from '../../data/land/bloomColors.js';
 import { leaveNote, takeNote } from '../../data/land/bloomPass.js';
 
-const PX = 11, RIM = 4, FAR_PX = 2.4, KEEP = 14;          // the same numbers as in js/land/land.js
+const PX = 11, RIM = 4, FAR_PX = 2.4, KEEP = 14, AO = BLOOMLOOK.ao;          // the same numbers as in js/land/land.js
 const mark = (name, fn) => { const t = performance.now(), r = fn(); performance.measure('land ' + name, { start: t }); return r; };
 
 export function createBloomland(env) {
@@ -111,7 +112,7 @@ export function createBloomland(env) {
     vista(cam) {                                         // every drawn frame, running or paused
       const now = performance.now(), dt = Math.min(.1, (now - last) / 1000); last = now; clock.value += dt;
       lift.update(dt); seen.value.set(player.position.x, lift.heroY - lift.base, player.position.z); views.update(dt); stream();
-      kept.p.copy(cam.position); kept.q.copy(cam.quaternion); views.frame(cam); for (const p of parts) p.frame?.(cam, dt, clock.value);
+      kept.p.copy(cam.position); kept.q.copy(cam.quaternion); views.frame(cam); land.look.ao = AO * (1 - Math.min(1, views.far * 3)); /* the contact shade is measured for the high camera; in a wide view it would draw lines through the clear heads of the dandelions */ for (const p of parts) p.frame?.(cam, dt, clock.value);
       for (const b of bridges) { const p = b.at(player.position.x, player.position.z), below = lift.heroY < b.height(player.position.x, player.position.z) - 2, hide = below && p.along > -3 && p.along < b.long + 3 && !views.far && player.position.z < Math.max(b.a[1], b.b[1]) + 4 && Math.abs(p.off) < 17; b.soft.value += Math.max(-dt * 3, Math.min(dt * 3, (hide ? 1 : 0) - b.soft.value)); if (places) places.soft.value = b.soft.value; }
     },
     restore(cam) { views.restore(cam); cam.position.copy(kept.p); cam.quaternion.copy(kept.q); cam.updateMatrixWorld(); }, cull() {}, pollDoors() {}, stream() {},

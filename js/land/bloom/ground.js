@@ -27,17 +27,17 @@ export function groundPaint(land, clock) {
     const m = new THREE.MeshLambertMaterial({ map }); m.customProgramCacheKey = () => 'tf-bloom-ground';
     m.onBeforeCompile = sh => {
       Object.assign(sh.uniforms, C, { grain: { value: map2 }, bTime: clock, bareAt: { value: new THREE.Vector2(...land.bosses[1].at) }, bareHot: { value: new THREE.Color(BARE.glow) }, bareDeep: { value: new THREE.Color(BARE.crack) } });
-      sh.vertexShader = 'attribute float form; varying float tfForm; varying vec3 tfAt,tfUp;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\ntfAt=position; tfUp=normal; tfForm=form;');
-      sh.fragmentShader = `varying float tfForm; varying vec3 tfAt,tfUp; uniform sampler2D grain; uniform float bTime; uniform vec2 bareAt; uniform vec3 bareHot,bareDeep; float tfHot=0.; vec2 tfPt(vec2 p){ return fract(sin(vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3))))*43758.5453); }
+      sh.vertexShader = 'attribute float form; varying float tfForm; varying vec3 tfAt,tfUp,tfWo;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\ntfAt=position; tfUp=normal; tfForm=form; tfWo=(modelMatrix*vec4(position,1.)).xyz;');
+      sh.fragmentShader = `varying float tfForm; varying vec3 tfAt,tfUp,tfWo; uniform sampler2D grain; uniform float bTime; uniform vec2 bareAt; uniform vec3 bareHot,bareDeep; float tfHot=0.; vec2 tfPt(vec2 p){ return fract(sin(vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3))))*43758.5453); }
 vec2 tfCrack(vec2 p){ vec2 i=floor(p),f=fract(p),mg,mr; float md=8.; for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){ vec2 g=vec2(x,y),r=g+tfPt(i+g)*.86-f; float d=dot(r,r); if(d<md){ md=d; mr=r; mg=g; } } float e=8.; for(int y=-2;y<3;y++)for(int x=-2;x<3;x++){ vec2 g=mg+vec2(x,y),r=g+tfPt(i+g)*.86-f; if(dot(mr-r,mr-r)>.00001) e=min(e,dot(.5*(mr+r),normalize(r-mr))); } return vec2(e,tfPt(i+mg+.5).x); }
 uniform vec3 ${Object.keys(C).join(',')};\n${ROCK}` + sh.fragmentShader
         .replace('#include <map_fragment>', `#include <map_fragment>
         vec3 up=normalize(tfUp); float g1=texture2D(grain,tfAt.xz/3.1).r,g2=texture2D(grain,tfAt.zx/11.3).g,wind=0.;
         { float green=smoothstep(-.12,.06,diffuseColor.g-diffuseColor.r);                              // blades on grass, a fine sand on the paths
-          diffuseColor.rgb*=1.+(g1-.5)*mix(.18,.62,green)+(g2-.5)*.8;
+          float close=1.-smoothstep(5.,15.,distance(cameraPosition,tfWo)),g0=texture2D(grain,tfAt.xz/.95).r; diffuseColor.rgb*=1.+(g1-.5)*mix(.18,.62,green)+(g2-.5)*.8+(g0-.5)*close*.75;
           wind=smoothstep(.55,1.,sin(tfAt.x*.09-bTime*1.1+sin(tfAt.z*.07)*2.)*.5+.5)*green; diffuseColor.rgb*=1.+.10*wind; }    // gusts running over the hills
         diffuseColor.rgb*=mix(vec3(1.),vec3(.56,.60,.86),smoothstep(0.,-.8,tfForm)*.75); diffuseColor.rgb*=mix(vec3(1.),vec3(1.16,1.10,.86),smoothstep(0.,.7,tfForm));
-        { float shade=smoothstep(.50,.60,texture2D(grain,tfAt.xz/230.+vec2(bTime*.0035,bTime*.001)).g+.5*(texture2D(grain,tfAt.zx/97.+bTime*.004).g-.5)); diffuseColor.rgb*=mix(vec3(1.),vec3(.70,.76,.98),shade*.7); }      // shadows of clouds, traveling
+        { float shade=smoothstep(.50,.60,texture2D(grain,tfAt.xz/230.+vec2(bTime*.0035,bTime*.001)).g+.5*(texture2D(grain,tfAt.zx/97.+bTime*.004).g-.5)); diffuseColor.rgb*=mix(vec3(1.),vec3(.52,.62,.90),shade*.8); }      // shadows of clouds, traveling
         { float bd=length(tfAt.xz-bareAt); if(bd<30.){                                       // the bare hill: dry plates with cracks between them, and something red far down in the cracks that breathes
           float edge=bd+2.2*sin(atan(tfAt.x-bareAt.x,tfAt.z-bareAt.y)*7.)+1.6*(g2-.5)*4.,in_=1.-smoothstep(18.,27.,edge); if(in_>0.){ vec2 q=tfAt.xz+.55*vec2(sin(tfAt.z*.8),sin(tfAt.x*.9)); vec2 A=tfCrack(q/3.1),B2=tfCrack(q/1.05+7.); float big=A.x*3.1,small=B2.x*1.05,wide=.05+.13*smoothstep(16.,3.,bd)*(.5+A.y);
             diffuseColor.rgb*=mix(1.,.86+.30*A.y,in_); diffuseColor.rgb*=1.+.16*in_*smoothstep(wide+.02,wide+.10,big)*(1.-smoothstep(wide+.10,wide+.34,big)); float hole=(1.-smoothstep(wide*.45,wide+.03,big))*in_,fine=(1.-smoothstep(.0,.045,small))*in_*.5; diffuseColor.rgb=mix(diffuseColor.rgb,bareDeep,max(hole,fine));

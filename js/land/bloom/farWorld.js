@@ -13,9 +13,9 @@ export function createFarWorld({ land, root, sunDir }) {
   const m = new THREE.ShaderMaterial({ fog: false, uniforms: { ...C, grain: { value: grain() }, sun: { value: sunDir.clone().normalize() }, haze: col(AIR.low), high: col(AIR.mid), sunC: col(LOOK.sun.color), skyC: col(LOOK.fill.sky), grass0: col('#3f8f52'), grass1: col('#b4dc5c'), size: { value: 1 } },
     vertexShader: 'attribute vec4 color; varying vec3 w,n,own; varying vec4 k; void main(){ k=color; own=position; vec4 p=modelMatrix*vec4(position,1.); w=p.xyz; n=normalize(mat3(modelMatrix)*normal); gl_Position=projectionMatrix*viewMatrix*p; }',
     fragmentShader: `uniform sampler2D grain; uniform vec3 ${Object.keys(C).join(',')},sun,haze,high,sunC,skyC,grass0,grass1; uniform float size; varying vec3 w,n,own; varying vec4 k; ${ROCK}
-      void main(){ vec3 N=normalize(n); float open=k.r; vec3 c=tfRock(own,N,size); c=mix(vec3(dot(c,vec3(.33))),c,1.35)*vec3(1.12,1.03,.94); float blots=texture2D(grain,own.xz*.02).g,g=smoothstep(.35,.65,k.g+.5*(blots-.5)); c=mix(c,mix(grass0,grass1,clamp(.25+.55*N.y*open+.9*(blots-.5),0.,1.)),g);
+      void main(){ vec3 N=normalize(n); float open=k.r; vec3 c=tfRock(own,N,size); c=mix(vec3(dot(c,vec3(.33))),c,1.35)*vec3(1.02,.92,.84); float blots=texture2D(grain,own.xz*.02).g,g=smoothstep(.35,.65,k.g+.5*(blots-.5)); c=mix(c,mix(grass0,grass1,clamp(.25+.55*N.y*open+.9*(blots-.5),0.,1.)),g);
         float day=max(0.,dot(N,sun)*.80+.20); c*=mix(skyC,vec3(1.,.93,.86),.35)*(.40+.36*(N.y*.5+.5))*mix(.40,1.,open)+sunC*day*1.22*smoothstep(.12,.62,open);
-        float d=length(w-cameraPosition),air=1.-exp(-max(0.,d-90.)*.0017),low=smoothstep(26.,-34.,w.y+cameraPosition.y*0.); c=mix(c,mix(haze,high,.42),clamp(air,0.,.66)); c=mix(c,haze,low*.92); gl_FragColor=vec4(c,1.);
+        float d=length(w-cameraPosition),air=1.-exp(-max(0.,d-90.)*.0017),low=smoothstep(26.,-34.,w.y+cameraPosition.y*0.); c=mix(c,mix(haze,high,.42),clamp(air,0.,.52)); c=mix(c,haze,low*.92); gl_FragColor=vec4(c,1.);
 #include <colorspace_fragment>
       }` });
   new GLTFLoader().load(FILE, ({ scene }) => {

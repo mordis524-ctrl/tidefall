@@ -18,8 +18,8 @@ export const COLORS = {
 export const LOOK = {     // sky, light and grade (js/data/zoneLooks.js explains every number): a clear, windy, late morning
   sky: { top: '#2f8cf0', mid: '#6fc4ff', horizon: '#fff0cc', bottom: '#bfe6ff', sunCol: '#fff2c0' },
   fog: { color: '#bfe2f8', density: .0052 },
-  sun: { color: '#fff0c8', strength: 2.5, softness: 2 },
-  fill: { sky: '#a8d8ff', ground: '#ffd9a0', strength: 1.25, bounce: '#ffe2ac', intensity: .4 },
+  sun: { color: '#ffe3ac', strength: 3.0, softness: 2.2 },
+  fill: { sky: '#a4ccff', ground: '#e8c89c', strength: 1.06, bounce: '#ffe2ac', intensity: .34 },
   grade: { shadows: '#5a48a0', highlights: '#fff0c0', saturation: 1.1, contrast: 1.05 },
   bloom: .3, ao: .5, aoFar: 34, rays: .12, wind: 1.5,
   actor: { glow: '#fff0c0', intensity: .55 },
@@ -38,7 +38,7 @@ export const FLORA = {
 export const AIR = {      // sky, clouds, the sea of clouds (js/land/bloom/sky.js), and the haze in front of everything far away
   top: '#1668e0', mid: '#4fb2fb', low: '#cfeafc', warm: '#fff0c0',
   cloud: ['#ffffff'], cloudLow: ['#dccfe8', '#a9a4e0'],
-  sea: ['#f6f2f4', '#d8d0ee', '#9aa4e4'],
+  sea: ['#e8ebf8', '#c8cdf0', '#8c9ce0'],
 };
 export const WATER = { deep: '#1478c4', body: '#1fb4d8', light: '#7ff0e4', foam: '#f2fafa', shore: '#d8f0c8', pads: ['#1f7a4c', '#3fa850', '#8cd45c'], lotus: ['#e04c98', '#ff94c8', '#fff0f4'] };
 export const CAVERN = { deep: '#1a1050', body: '#5a48e0', light: '#9ff2ff', crystal: ['#3a24a8', '#6a54f0', '#8f9cff', '#b4f0ff', '#f4ffff'] };

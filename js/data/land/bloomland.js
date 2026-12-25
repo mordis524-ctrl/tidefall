@@ -55,7 +55,7 @@ function hills(x, z) {
   { const dx = x - HOLLOW[0], dz = z - HOLLOW[1], d = Math.hypot(dx, dz * 1.15), a = Math.atan2(dx, dz), way = ease(1.05, .45, Math.abs(a - .75)), rim = 14 + 1.2 * Math.sin(a * 4);
     h = mix(LEVELS.hollow + .5 * (n2 - .5), mix(Math.max(h, 7.5 * ease(4, -10, dz)), h, way), mix(ease(rim, rim + 3.2, d), line(rim - 3, rim + 22, d), way)); }
   // the brook's bed, and the pool under the falls
-  { const [d, t] = toPath(BROOK, x, z); if (d < 17) { const bed = slope([[1, 6.5], [.9, 6.3], [.7, 5.4], [.45, 4.3], [.2, 2.8], [.08, 1.8], [0, 1.4]], 1 - t); h = mix(bed - .5, mix(Math.min(Math.max(h, bed + 1), bed + 1.6), h, ease(5, 17, d)), ease(1.3, 5, d)); } }
+  { const [d, t] = toPath(BROOK, x, z); if (d < 17) { const bed = slope([[1, 6.5], [.9, 6.3], [.7, 5.4], [.45, 4.3], [.2, 2.8], [.08, 1.8], [0, 1.4]], 1 - t); h = mix(bed - .5, mix(Math.min(Math.max(h, bed + 1 - 4 * ease(LAKE.r + 9, LAKE.r + 1, Math.hypot(x - LAKE.at[0], (z - LAKE.at[1]) * 1.12))), bed + 1.6), h, ease(5, 17, d)), ease(1.3, 5, d)); } }
   for (const [a, b] of FORDS) { const [, t] = toPath(BROOK, a, b), bed = slope([[1, 6.5], [.9, 6.3], [.7, 5.4], [.45, 4.3], [.2, 2.8], [.08, 1.8], [0, 1.4]], 1 - t); h = mix(bed - .06, h, ease(2.3, 4.2, Math.hypot(x - a, z - b))); }
   { const d = Math.hypot(x - 65, z + 25); h = mix(6.2, h, ease(4.5, 9, d)); }
   // the bluff the falls come down from
@@ -156,6 +156,12 @@ function near(x, z, what) {      // no tree near a path, a camp, a boss, a view 
 for (const r of RIDES) spots.push({ id: 'seed.' + r.id, name: 'A giant seed', at: r.from, map: 'wing', small: true }), secrets.push({ id: 'down.' + r.id, at: r.to });
 const { plants, solids } = grow({ land: { mill: { at: MILL } }, ground, inland, near, paths: [...roads.map(r => r.pts), ...ramps.map(r => r.pts)],
   open: [...camps.map(c => [...c.at, 5]), ...spots.map(s => [...s.at, 2.5]), ...FINDS.map(f => [...f.at, 3.5]), ...bosses.map(b => [...b.at, b.r]), ...overlooks.map(o => [...o.at, 3])] });
+// Loose rock along every cliff: on its lip, so no edge is a clean cut, on its face and at its foot (looks only, it lies where nobody can stand): [x, z, height, size, which way it looks]
+export const SCREE = []; { const free = (x, z) => !(Math.hypot(x - PASS[3][0], z - 118) < 22 || Math.hypot(x - HOLLOW[0], z - HOLLOW[1] + 9) < 7 || Math.hypot(x - FALLS[0], z - FALLS[1]) < 7 || ramps.some(w => along(w.pts, x, z)[0] < w.w / 2 + 1.9) || roads.some(o => toPath(o.pts, x, z)[0] < o.w / 2 + 1.6) || bridges.some(b => toPath([b.a, b.b], x, z)[0] < 5));
+  const add = (x, z, h, s, a) => { if (free(x, z) && !SCREE.some(q => Math.hypot(q[0] - x, q[1] - z) < 1.1)) SCREE.push([+x.toFixed(2), +z.toFixed(2), +h.toFixed(2), +s.toFixed(2), +a.toFixed(2)]); };
+  for (let j = -80; j < 45; j++) for (let i = -75; i < 75; i++) { const x = (i + dice(i, j, 91)) * 2.6, z = (j + dice(i, j, 92)) * 2.6, h = ground(x, z), t = dice(i, j, 94); if (h < -8) continue; const e = 1.4, a = (ground(x + e, z) - ground(x - e, z)) / (2 * e), b = (ground(x, z + e) - ground(x, z - e)) / (2 * e), k = Math.hypot(a, b);
+    if (k > 1.25) { if (dice(i, j, 93) < .13) add(x, z, h, .9 + 1.7 * t * t, Math.atan2(a, b)); continue; }
+    let drop = 0, w = 0; for (let q = 0; q < 8; q++) { const d = h - ground(x + Math.sin(q * .785) * 2.6, z + Math.cos(q * .785) * 2.6); if (d > drop) { drop = d; w = q * .785; } } if (drop < 2.4 || dice(i, j, 95) > .42) continue; let far = .4; while (far < 2.6 && h - ground(x + Math.sin(w) * far, z + Math.cos(w) * far) < .7) far += .2; add(x + Math.sin(w) * far, z + Math.cos(w) * far, h - .25, .7 + 1.0 * t * t, w + Math.PI); } }
 solids.push({ kind: 'mill', x: MILL[0], z: MILL[1], r: 5.4 });
 const box = (a, b, c, d) => [[a, b], [c, b], [c, d], [a, d]];
 export const BLOOMLAND = {
