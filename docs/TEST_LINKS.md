@@ -6,6 +6,14 @@ The live game asks for the password first.
 ## How to test with him (his word, Dec 24, 9:56 am)
 When he says he is home and ready: send **one item at a time**, with its full link and its question, nothing else. He plays, he answers, you write his answer behind the item here, then send the next one. No long lists, no screenshots. Start with the demo (table below), then go down the list from the night. Turn a switch on only when he says yes.
 
+## From the evening of Dec 24 (three chats), newest first
+| What | Link | Ask him | Score | His answer |
+|---|---|---|---|---|
+| Danger marks in Bellwake | https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake&lvl=12&new=dangerMarks&valeSpot=brass | Do you see at a glance who is too strong? | 8 | |
+| All marks on one page, with the moment one turns gold | https://mordis524-ctrl.github.io/tidefall/boss-marks-test.html | Does the healing feel good, sound too? | 8 | |
+| Orren, the castle guardian, only the fight | https://mordis524-ctrl.github.io/tidefall/?bossTest=orren&lvl=30 | Brutal but fair? Try lvl=18 too | 8 to 8.5 | |
+| Orren, the real way: his watch, then he wakes | https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake&valeSpot=court&lvl=30&new=duskGuardian,dangerMarks | Is he frightening? | 8 | |
+
 ## From the night build chat (Dec 24), in this order
 Every link was opened on Dec 24, 10 am: no page errors.
 
