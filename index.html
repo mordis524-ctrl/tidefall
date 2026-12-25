@@ -45,7 +45,7 @@ html{background:#1b1f58}body{margin:0}
 #load.go .ldGo{opacity:1}#load.go .ldGo::before{animation:ldGlow 1.9s ease-in-out infinite alternate}
 @keyframes ldGlow{from{opacity:.25}to{opacity:1}}
 /* through the crack in the rock (js/land/bloom/depart.js): its own picture, and the light at the end grows with the bar */
-#load.rock{background:#3a2030}#load.rock .ldLamp,#load.rock .ldLogo{display:none}#load.rock .ldArt{transition:none}#load.rock .ldArt img{filter:brightness(calc(.62 + var(--k)*.5));transform:scale(calc(1.02 + var(--k)*.16));transform-origin:50% 40%;transition:transform 1.2s ease-out,filter 1.2s}
+#load.rock{background:#3a2030}#load.rock :is(.ldLamp,.ldLogo,.ldTip){display:none}#load.rock .ldArt{transition:none}#load.rock .ldArt img{filter:brightness(calc(.80 + var(--k)*.3));transform:scale(calc(1.02 + var(--k)*.16));transform-origin:50% 40%;transition:transform 1.2s ease-out,filter 1.2s}
 #load.rock .ldArt::after{content:'';position:absolute;inset:0;opacity:calc(.12 + var(--k)*.88);transition:opacity 1.2s;background:radial-gradient(ellipse 30% 55% at 50% 38%,#fff6d8,#ffe9b0b0 35%,#ffd98a40 65%,#ffd98a00)}#load.rock .ldShade{background:linear-gradient(#2a102000 50%,#2a1020b0 86%,#2a1020e0)}
 /* the password door stands in front of the same picture */
 #load:is(.door,.quiet) .ldFoot{visibility:hidden}

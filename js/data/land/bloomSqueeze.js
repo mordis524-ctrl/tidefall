@@ -6,12 +6,12 @@ export const ROCK = {
 };
 // s = meters along the way, counted from Bellwake's side in both halves. The hero runs by himself between from and to, the camera sinks behind him.
 export const LEAD = {
-  pace: .74, back: 6.6, high: 2.9, ahead: 10, aim: 3.3, down: 1.5, up: 1.2,        // how fast he goes; the low camera: meters behind and above him, what it looks at; seconds to sink and to rise
+  pace: .74, back: 5.6, high: 3.1, ahead: 10, aim: 3.3, down: 1.5, up: 1.2,        // how fast he goes; the low camera: meters behind and above him, what it looks at; seconds to sink and to rise
   vale: { from: 6, to: 38 }, dandle: { from: 15, to: 44.5, rise: 36 },           // vale: at `to` the next land loads; dandle: `rise` = here the camera lets go when he has seen the view before
 };
 // The first time he comes out: the camera flies on past him and up. t = seconds after he has reached the light. eye and look in the land's meters
 export const REVEAL = {
-  at: 37.2, end: 9.4, title: 3.3, gust: .15, stop: 1.5,
+  at: 36.2, end: 9.4, title: 3.3, gust: .15, stop: 1.5,
   keys: [
     { t: 1.5, eye: [-8.6, 17.4, 113.0], look: [-7.0, 20.5, 60] },
     { t: 3.4, eye: [-11.5, 20.5, 106.0], look: [0, 33, -40] },
@@ -20,5 +20,6 @@ export const REVEAL = {
   ],
 };
 export const AIRS = { seed: '#fffdf0', petals: ['#fff8ea', '#ffeec8', '#ffd2dc', '#ffe08a'], light: '#ffe9b0', dust: '#fff0c8', core: '#f4dc98', gold: '#dc9c48', rose: '#b8543c', 
+  inside: ['#14422c', '#2a7440', '#5aa04c'],
   heaps: [['#a83880', '#e060a4', '#ff9ac8', '#ffd8e4'], ['#d8a4b8', '#f8d8d8', '#fff4e4', '#fffaf0'], ['#b8743c', '#f0b858', '#ffe08c', '#fff6d0']],      // the heaps of blossom on the rock: base, body, light, top
   loading: 'assets/art/loading_pass.webp' };

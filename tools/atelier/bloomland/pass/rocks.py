@@ -30,7 +30,7 @@ def wall(side, seed):
     if VALE: base = 2.95+.16*np.maximum(0, Y)-1.25*smooth(3.5, 9, Y)*smooth(14, 22, SS)+.35*np.sin(SS*.7+side*2)+(1-smooth(4, 9, SS))*2.2
     else:
         T = np.array([q['side'][0 if side < 0 else 1] for q in rows]); T = np.minimum.reduce([np.roll(T, k, 0) if 0 else T[np.clip(np.arange(len(T))+k, 0, len(T)-1)] for k in (-2, -1, 0, 1, 2)]); lv = np.arange(T.shape[1])*.5; fi = (SS-S0[0])/.5; i0 = np.clip(fi.astype(int), 0, len(S0)-2); f = np.clip(fi-i0, 0, 1); hh = np.clip(Y/.5, 0, len(lv)-1.001); j0 = hh.astype(int); g = hh-j0
-        base = (T[i0, j0]*(1-g)+T[i0, j0+1]*g)*(1-f)+(T[i0+1, j0]*(1-g)+T[i0+1, j0+1]*g)*f; base = base-.60-.30*smooth(.8, 2.6, Y)-.75*(1-smooth(-.3, 1.5, Y))+.6*smooth(6, 10, Y); base = np.clip(base, 2.15, 9.5)
+        base = (T[i0, j0]*(1-g)+T[i0, j0+1]*g)*(1-f)+(T[i0+1, j0]*(1-g)+T[i0+1, j0+1]*g)*f; base = base-.60-.30*smooth(.8, 2.6, Y)-.75*(1-smooth(-.3, 1.5, Y))+.6*smooth(6, 10, Y); base = np.clip(base-.30*(1-smooth(2, 4, Y)), 2.35, 9.5)
     # layers and blocks
     warp = .42*np.sin(s*.19+seed)+.18*np.sin(s*.53+2*seed); yb = [-1.2]; kinds = []
     while yb[-1] < 19: thin = r.random() < .27 and kinds and kinds[-1] != 3; yb.append(yb[-1]+(r.uniform(.42, .62) if thin else r.uniform(1.0, 2.15))); kinds.append(3 if thin else r.choice([0, 0, 1, 2]))
@@ -82,13 +82,25 @@ for side in (-1, 1):
         f = foot(side, s); 
         for k in range(rr.integers(1, 4)): z = rr.uniform(.45, 1.25) if k == 0 else rr.uniform(.25, .55); p = place(s+rr.uniform(-.8, .8), side*(f-.05+z*.10-(k > 0)*rr.uniform(.1, .5)), z*.22); stone(St, p, (z*1.25, z, z*.95), T_(.5), s, int(rr.integers(1e6)), (PLUM, PEACH) if rr.random() < .35 else None)
         s += rr.uniform(1.8, 4.0)
+if not VALE:
+    for side in (-1, 1):
+        s = S0[0]+.6
+        while s < 40: z = rr.uniform(.7, 1.5); stone(St, place(s, side*(foot(side, s, .4)+.28), z*.18), (z*1.5, z, z*1.05), T_(.35), s, int(rr.integers(1e6)), (PLUM, ROSE) if rr.random() < .4 else None); s += rr.uniform(.8, 1.5)
+else:                                                         # pebbles where the way begins, and stones across its far end
+    for _ in range(46): s = rr.uniform(.6, 9.5); z = rr.uniform(.10, .30); stone(St, place(s, rr.choice([-1, 1])*rr.uniform(.9, 1.9), z*.2+.03), (z*1.4, z, z*.8), T_(.4), s, int(rr.integers(1e6)))
+    for _ in range(16): z = rr.uniform(.4, 1.1); stone(St, place(E-rr.uniform(.1, 1.2), rr.uniform(-2.6, 2.6), z*.15), (z*1.4, z, z*.8), T_(.4), E, int(rr.integers(1e6)))
 s = S0[0]+1
 while s < E-1:                                                # worn slabs in the path
     for _ in range(rr.integers(1, 3)): z = rr.uniform(.7, 1.45); p = place(s+rr.uniform(-.5, .5), rr.uniform(-1.05, 1.05), .07 if VALE else .015); stone(St, p, (z*1.2, z, .20), Euler((0, 0, rr.uniform(0, 6.28))).to_matrix(), s, int(rr.integers(1e6)), (DUSK, CREAM), flat=True)
     s += rr.uniform(.9, 1.7)
 for _ in range(46): s = rr.uniform(S0[0]+1, E-1); side = rr.choice([-1, 1]); z = rr.uniform(.10, .26); stone(St, place(s, side*rr.uniform(1.1, max(1.2, foot(side, s)-.1)), z*.2), (z*1.3, z, z*.8), T_(.4), s, int(rr.integers(1e6)))
 # the great ones, wedged between the walls high over the path
-def wedge(s, y, size, yaw, roll_, seed): e1 = place(s, 1, 0)-place(s, -1, 0); a = math.atan2(e1.y, e1.x); stone(Ov, place(s, 0, y), size, Euler((rr.uniform(-.2, .2), roll_, a+yaw)).to_matrix(), s, seed)
+def wedge(s, y, size, yaw, roll_, seed):       # not one stone but a jam of them, with moss and grass on its back
+    e1 = place(s, 1, 0)-place(s, -1, 0); a = math.atan2(e1.y, e1.x)+yaw; r = np.random.default_rng(seed); ax = V((math.cos(a), math.sin(a), math.tan(roll_))); acr = V((-math.sin(a), math.cos(a), 0)); L_, W_, H_ = size; c = place(s, 0, y)
+    for k in range(6): u = (k-2.5)/6*L_*.92; z = r.uniform(.8, 1.12); stone(Ov, c+ax*u+acr*r.uniform(-.22, .22)*W_+V((0, 0, r.uniform(-.14, .14)*H_)), (L_*.30*z, W_*.86*z, H_*.80*r.uniform(.75, 1.1)), Euler((r.uniform(-.35, .35), roll_+r.uniform(-.3, .3), a+r.uniform(-.35, .35))).to_matrix(), s+r.uniform(-3, 3), seed*10+k, (PLUM, ROSE) if k % 3 == 1 else None)
+    for k in range(9): u = r.uniform(-.5, .5)*L_; q = r.uniform(.25, .5); stone(Ov, c+ax*u+acr*r.uniform(-.45, .45)*W_+V((0, 0, r.uniform(-.40, .48)*H_)), (q*2, q*1.6, q*1.3), Euler(tuple(r.uniform(-1, 1, 3))).to_matrix(), s, seed*20+k)
+    WG.append((c, ax, acr, L_, W_, H_, s))
+WG = []
 for a in ([(15.5, 9.2, (7.6, 3.0, 2.9), .12, .12, 5), (17.4, 10.8, (5.2, 2.6, 2.4), -.3, -.3, 8), (27, 8.6, (7.2, 3.4, 3.2), -.15, -.16, 21), (29.2, 10.6, (6.0, 2.8, 2.6), .2, .2, 33), (37.5, 9.4, (7.6, 3.2, 3.0), .1, .10, 40)] if VALE else [(9.5, 9.6, (9.4, 3.2, 3.2), .1, .14, 51), (12, 11.6, (7.4, 3.0, 2.6), -.25, -.12, 52), (22, 10.2, (9.8, 3.4, 3.2), -.12, -.14, 54), (32.5, 8.7, (11.0, 3.4, 3.4), .08, .07, 57), (34.2, 10.9, (9.0, 3.0, 2.4), -.16, -.10, 61)]): wedge(*a)
 # ferns and grass on the ledges and at the foot, trailing green from the great stones
 def tuft(p, n, z, g0, g1, out=V((0, 0, 0))):
@@ -101,7 +113,7 @@ for side in (-1, 1):
     while s < E-.6: g = green(s); tuft(place(s, side*(foot(side, s, .1)-rr.uniform(.05, .45)), 0), int(rr.integers(6, 10)), rr.uniform(.55, 1.05), g[0], g[1]); s += rr.uniform(.6, 1.3)
     for _ in range(60):                                       # wherever a ledge sticks out
         i = int(rr.integers(4, len(q)-4)); o = off[i]; ys = Y[i]; j = np.where((np.diff(o) > .035) & (ys[:-1] > 1.6))[0]
-        if len(j): j = int(rr.choice(j)); s = q[i]; g = green(s); p = place(s, side*(o[j]+.02), ys[j]+.02); n_ = place(s, -side, 0)-place(s, 0, 0); tuft(p, 7, rr.uniform(.45, .85), g[0], g[1], n_*.6); rr.random() < .45 and bloom(p+n_*.25+V((0, 0, .25)), rr.uniform(.22, .32), (n_+V((0, 0, .6))).normalized(), g[2], g[3])
+        if len(j): j = int(rr.choice(j)); s = q[i]; g = green(s); p = place(s, side*(o[j]-.10), ys[j]+.03); n_ = place(s, -side, 0)-place(s, 0, 0); tuft(p, 7, rr.uniform(.45, .85), g[0], g[1], n_*.6); rr.random() < .45 and bloom(p+n_*.25+V((0, 0, .25)), rr.uniform(.22, .32), (n_+V((0, 0, .6))).normalized(), g[2], g[3])
 # from here on every leaf is one bent diamond, two triangles: there are thousands
 def diamond(b, d, w, c0, c1, curl=0, rows=0, fold=0):
     b, d, w = V(b), V(d), V(w); n = d.cross(w).normalized()*d.length; m = b+d*.45+n*.06; q0, q1 = lin(c0), lin(c1); mid = mix(q0, q1, .55); Gr.add([b, m-w, b+d-n*.10, m+w], [(0, 1, 2), (0, 2, 3)], [[q0, mid, q1], [q0, q1, tuple(v*.82 for v in mid)]])
@@ -118,6 +130,8 @@ for i_, side in enumerate((-1, 1)):
 if not VALE:
     for _ in range(420): s = rr.uniform(3.6, 41); side = rr.choice([-1, 1]); g = green(s); f_ = foot(side, s, .15); tuft(place(s, side*(f_-rr.uniform(-.05, .55)), .02), int(rr.integers(6, 10)), rr.uniform(.35, .85), g[0], g[1])
 if VALE:
+    for _ in range(60): g = green(E); tuft(place(E-rr.uniform(.0, 1.6), rr.uniform(-3, 3), .02), 8, rr.uniform(.4, .8), g[0], g[1])
+    for _ in range(120): s = rr.uniform(1.5, 10); g = green(s); side = rr.choice([-1, 1]); tuft(place(s, side*rr.uniform(1.15, 1.95 if side > 0 else 2.7), .02), 7, rr.uniform(.22, .48), g[0], g[1])
     for _ in range(330):                                      # grass along the foot, so that the low camera sees blades
         s = rr.uniform(9, E-.4); side = rr.choice([-1, 1]); g = green(s); tuft(place(s, side*rr.uniform(1.25, foot(side, s, .1)), .02), int(rr.integers(6, 10)), rr.uniform(.28, .62), g[0], g[1])
     # an old branch lies across the crack; the curtain of blossom hangs from it
@@ -125,7 +139,11 @@ if VALE:
     for k in range(1, 11): Gr.tube([P_[k]+V((0, 0, .1)), P_[k]+V((rr.uniform(-.5, .5), rr.uniform(-.4, .4), .7)), P_[k]+V((rr.uniform(-.9, .9), rr.uniform(-.7, .7), 1.2))], [.10, .07, .03], lin(bark[1]), n=5)
     for _ in range(60):
         k = rr.uniform(0, 9.99); i = int(k); p = P_[i]*(1-k+i)+P_[i+1]*(k-i)+V((rr.uniform(-.5, .5), rr.uniform(-.5, .5), rr.uniform(.2, .8))); tuft(p, 5, rr.uniform(.4, .7), '#1c6a5c', '#6cc890'); bloom(p+V((0, 0, .3)), rr.uniform(.26, .42), V((rr.uniform(-.5, .5), rr.uniform(-.7, .1), .9)).normalized(), '#e0509a', '#ffd0e4')
-Gr.leaf = full; Gh = Pile(10); Gr2, Gr = Gr, Gh
+Gh = Pile(10); Gr2, Gr = Gr, Gh; Gr.leaf = lambda b, d, w, c0, c1, curl=0, rows=0, fold=0: diamond(b, d, w, c0, c1)
+for c, ax, acr, L_, W_, H_, s in WG:
+    for _ in range(30): g = green(s); tuft(c+ax*rr.uniform(-.48, .48)*L_+acr*rr.uniform(-.45, .45)*W_+V((0, 0, H_*.40)), 6, rr.uniform(.4, .8), g[0], g[1])
+    for _ in range(26): g = green(s); d_ = rr.choice([-1, 1]); b_ = c+ax*rr.uniform(-.48, .48)*L_+acr*d_*.46*W_+V((0, 0, rr.uniform(-.1, .3)*H_)); Gr.leaf(b_, acr*d_*.25+V((0, 0, -rr.uniform(.5, 1.1))), ax*.14, g[0], g[1])
+Gr.leaf = Pile.leaf.__get__(Gr); full = Gr2
 for s, y, wd in ([(15.5, 7.9, 5), (27, 7.2, 4.5), (37.5, 8.1, 5)] if VALE else [(9.5, 8.2, 6.5), (22, 8.8, 6.5), (32.5, 7.2, 7.5)]):
     for _ in range(11):
         o = rr.uniform(-.5, .5)*wd; ln = rr.uniform(1.0, 3.4); g = green(s); p = place(s+rr.uniform(-1.1, 1.1), o, y+.3); P_ = [p+V((.12*math.sin(k*1.3+o), .12*math.cos(k+o), -ln*k/6)) for k in range(7)]; Gr.tube(P_, [.05-.005*k for k in range(7)], lin(g[0]), n=4)
