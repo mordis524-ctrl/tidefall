@@ -43,7 +43,7 @@ Numbers to start from (mine, to be tuned by feel): 6.5 m behind the hero, wheel 
 4. **Soft aim:** the swing turns to the enemy in front of the hero (about 60 degrees to each side, 4 m) and steps up to him, so nobody hits air because of the camera.
 5. Every hit answers: a tiny stop, a flinch, sound, sparks (js/game/hitReact.js and `feelHit` are there).
 6. **Lock on:** the camera keeps hero and target in the picture. Flick = next target. Dead or too far = lets go gently.
-7. Enemies outside the picture wait longer before they strike, and a small mark at the edge of the screen shows where a blow comes from. From behind the hero, circles on the ground read much worse than from above: the wind-up of the body has to tell it too.
+7. Being swarmed from all sides stays (his decision of Dec 22: no taking turns). Because you can't see behind you, a small mark at the edge of the screen shows where a blow comes from. From behind the hero, circles on the ground read much worse than from above: the wind-up of the body has to tell it too.
 8. Damage per second stays what the automatic swing did, so the enemies stay fair.
 
 ## Jump: easier than it sounds, 9 for a small one
@@ -73,3 +73,28 @@ Numbers to start from (mine, to be tuned by feel): 6.5 m behind the hero, wheel 
 
 ## What a yes would mean later (rough, before the test)
 Bellwake and Applebell: backs, near ground, far view. Every hero: combos and clips. Every boss: how you read his blows from behind the hero. Every dungeon: ceilings, higher walls, more room. Redmoon last. The story, items, skills, sounds, quests and saves stay.
+
+## Second round (Dec 25, 1 pm): his wishes for the fighting, and speed
+**Said by him:** Xenoblade is fun because the hero just keeps attacking and you only manage your skills, maybe with dodging. **No parry-heavy game.** Dodging is fine. Hack and slash is still being talked over, so the style is **not decided yet**.
+
+**My suggestion (9.5), waits for his word:** one system for both. Hold the button and the hero runs through his light combo by himself. Skills on top. A heavy hit is optional and gives a different ending. Dodge, no parry button at all; a dodge at the last moment gives a small bonus and is never needed. Built like this from the start, "swings fully by himself near an enemy" is one more setting, not a rebuild.
+**Careful:** he dislikes WASD himself (Dec 23). The new view needs another way to walk with mouse and keyboard, or a controller. Ask him.
+
+**Players, from the web:** no real poll found. Xenoblade's automatic swing divides people: some like the freedom to think, others get bored in long games. Final Fantasy XVI is hack and slash and gives easy rings for one-button combos and automatic dodging. Many complaints about too much parrying in 2025 and 2026, and others who love it.
+
+**Measured, high camera against a camera 2.4 m high and 6.2 m behind the hero, today's code, nothing changed (1280 x 720, High; triangles / drawings):**
+| Place | From above | Low, looking north | Low, looking south |
+|---|---|---|---|
+| Dandledown, balcony (-8, 100) | 894k / 306 | 1,008k / 351 (the land's own overlook camera takes over) | the same |
+| Dandledown, The Ribbons (0, 40) | 554k / 127 | 861k / 284 | 474k / 245 |
+| Bellwake, Rosewater (0, 62) | 245k / 125 | 332k / 148 | 454k / 269 |
+| Bellwake (0, 0) | 178k / 81 | 316k / 125 | 328k / 201 |
+
+So up to twice as much as before, still not a lot for a graphics card. No real FPS measured. The number of drawings is what to watch in a browser. In Bellwake the low picture already looks good as it is: trees, trunks, lanterns and enemies hold up.
+
+**The 24 FPS of Dec 24 was a mistake of ours, not too much beauty:** one buffer was copied through the processor. Fixed, he measured 120.
+
+**What big games do, and we don't yet:** far trees as flat pictures (none here), pictures kept compressed on the graphics card (KTX2, none here), not drawing what stands behind a hill or a house (hardly). What we already do: many copies of one thing in one drawing, simple far ground, lighter enemies.
+**Memory:** all model pictures of all lands together would be 1.24 GB on the card. The new windmill alone is 123 MB, a boss 22. Shrink the mill first.
+
+**His idea, build less because you only see one side:** good for everything nobody can walk behind (far mountains, the rim of a land, the backs of houses against a cliff) and for the tops of trees right above you. Not for things you can walk around, and not for tree tops you can look down on from a hill.
