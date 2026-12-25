@@ -40,8 +40,9 @@ export function createDial(scene, look, r = 9.5) {
         vec3 c=mix(ink,mix(dim,on,o),max(s,rs*.9));float al=max(bed*.62,max(s*mix(.42,.95,o),max(rb*.35,rs*.45)));
         if(hand>=0.){float ht=fract(t-hand+.5)-.5,x=abs(ht)*6.28318*l,hk=min(mix(.42,.05,l/R)-x,min(l-.9,R-.4-l));float hs=smoothstep(0.,.08,hk),hb=smoothstep(-.18,.0,hk),tr=smoothstep(-.12,0.,ht)*step(ht,0.)*step(l,R)*step(.9,l)*.30;c=mix(mix(c,on,tr*(1.-s)),mix(ink,on,hs),hb);al=max(max(al,tr),hb*.95);}
         c+=pop*vec3(.35,.3,.15);if(al*a<.01)discard;gl_FragColor=vec4(c,al*a);}` })); m.renderOrder = 1; m.frustumCulled = false; m.userData.painted = true; scene.add(m);
-  let to = 0; return { mesh: m, at(x, z) { m.position.set(x, .07, z); }, show(on) { to = on ? 1 : 0; }, count(n) { u.lit.value = n; }, hand(k) { u.hand.value = k; }, get shown() { return to > 0; },
-    update(dt) { u.time.value += dt; u.a.value += (to - u.a.value) * Math.min(1, dt * 3); m.visible = u.a.value > .01 || to > 0; }, dispose() { m.removeFromParent(); m.geometry.dispose(); m.material.dispose(); } };
+  let to = 0, first = 4;   // first: drawn (as nothing) in the pictures in which he appears, so its paint is ready long before it is needed
+  return { mesh: m, at(x, z) { m.position.set(x, .07, z); }, show(on) { to = on ? 1 : 0; }, count(n) { u.lit.value = n; }, hand(k) { u.hand.value = k; }, get shown() { return to > 0; },
+    update(dt) { u.time.value += dt; u.a.value += (to - u.a.value) * Math.min(1, dt * 3); m.visible = u.a.value > .01 || to > 0 || first-- > 0; }, dispose() { m.removeFromParent(); m.geometry.dispose(); m.material.dispose(); } };
 }
 // Thorns that come up out of the ground, one after another
 export function createThorns(scene, colors, [hx, hz], most = 150) {
