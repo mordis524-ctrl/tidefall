@@ -30,7 +30,7 @@ def wall(side, seed):
     if VALE: base = 2.95+.16*np.maximum(0, Y)-1.25*smooth(3.5, 9, Y)*smooth(14, 22, SS)+.35*np.sin(SS*.7+side*2)+(1-smooth(4, 9, SS))*2.2
     else:
         T = np.array([q['side'][0 if side < 0 else 1] for q in rows]); T = np.minimum.reduce([np.roll(T, k, 0) if 0 else T[np.clip(np.arange(len(T))+k, 0, len(T)-1)] for k in (-2, -1, 0, 1, 2)]); lv = np.arange(T.shape[1])*.5; fi = (SS-S0[0])/.5; i0 = np.clip(fi.astype(int), 0, len(S0)-2); f = np.clip(fi-i0, 0, 1); hh = np.clip(Y/.5, 0, len(lv)-1.001); j0 = hh.astype(int); g = hh-j0
-        base = (T[i0, j0]*(1-g)+T[i0, j0+1]*g)*(1-f)+(T[i0+1, j0]*(1-g)+T[i0+1, j0+1]*g)*f; base = base-.60-.30*smooth(.8, 2.6, Y)-.75*(1-smooth(-.3, 1.5, Y))+.6*smooth(6, 10, Y); base = base+(.95*smooth(22, 26, SS)*(1-smooth(33, 36.5, SS))*smooth(.8, 2.4, Y) if side < 0 else 0); base = np.clip(base-.30*(1-smooth(2, 4, Y)), 2.35, 9.5)
+        base = (T[i0, j0]*(1-g)+T[i0, j0+1]*g)*(1-f)+(T[i0+1, j0]*(1-g)+T[i0+1, j0+1]*g)*f; base = base-.60-.30*smooth(.8, 2.6, Y)-.75*(1-smooth(-.3, 1.5, Y))+.6*smooth(6, 10, Y); base = base+(.15*smooth(22, 26, SS)*(1-smooth(33, 36.5, SS))*smooth(.8, 2.4, Y) if side < 0 else 0); base = np.clip(base-.30*(1-smooth(2, 4, Y)), 2.35, 9.5)
     # layers and blocks
     warp = .42*np.sin(s*.19+seed)+.18*np.sin(s*.53+2*seed); yb = [-1.2]; kinds = []
     while yb[-1] < 19: thin = r.random() < .27 and kinds and kinds[-1] != 3; yb.append(yb[-1]+(r.uniform(.42, .62) if thin else r.uniform(1.0, 2.15))); kinds.append(3 if thin else r.choice([0, 0, 1, 2]))
