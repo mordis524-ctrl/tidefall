@@ -13,13 +13,13 @@ STEP = [(1.05, .46), (.30, .16), (.85, .30)]          # a broad step for slopes 
 def make(name, W, layers, seed, blades, far=False, back=1.0):
     r = random.Random(seed); H = sum(l[0] for l in layers); P = []; F = []; N = []; K = []; n3 = lambda x, y, z: noise.noise(Vector((x, y, z)))
     def add(v, n, f, k): b = len(P); P.extend(v); N.extend(n); K.extend(k); F.extend(tuple(i + b for i in q) for q in f)
-    big = [((r.random() - .5) * .42, .55 + .5 * r.random(), .15 + .10 * r.random()) for _ in range(2)]; groove = [((r.random() - .5) * .66, .32 + .3 * r.random(), .030 + .02 * r.random()) for _ in range(2)]
+    big = [((r.random() - .5) * .42, .32 + .38 * r.random(), .17 + .12 * r.random()) for _ in range(2)]; groove = [((r.random() - .5) * .66, .32 + .3 * r.random(), .030 + .02 * r.random()) for _ in range(2)]
     def out(x, z, l, f):
         t = x / W; e = max(0, 1 - (abs(t) / .5) ** 6); s = min(1, H / 6)
         a = sum(k * math.exp(-((t - c - .05 * math.sin(z * .5 + seed)) / w) ** 2) for c, k, w in big) * s - (0 if far else sum(k * math.exp(-((t - c - .03 * math.sin(z * .9 + c * 9)) / w) ** 2) for c, k, w in groove) * s)
         q = layers[l]; thin = q[0] < .7; swell = .16 * math.sin(math.pi * min(1, max(0, f))) if not thin else 0
         chunk = (noise.cell(Vector((x * .55 + l * 5.3 + seed, l * 3.1, 0))) - .5) * (.30 if not thin else .12) * s * (.0 if far else 1)
-        return (q[1] + swell + chunk + a * (.6 + .4 * (1 - z / H)) + .22 * n3(x * .8, z * .8, seed)) * e + (q[1] - (.45 if far else .75)) * (1 - e)
+        return (q[1] + swell + chunk + a * (.6 + .4 * (1 - z / H)) + .22 * n3(x * .8, z * .8, seed)) * e + (q[1] - (.20 if far else .34)) * (1 - e)
     rows = []; z = 0
     for l, (h, _) in enumerate(layers):
         for f in ((.1, .9) if far else (.08, .5, .92) if h < .7 else (.05, .30, .62, .86, .97)): rows.append((z + h * f, l, f))
