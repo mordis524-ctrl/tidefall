@@ -17,6 +17,11 @@
   - **A trailer is separate.** If one gets posted online someday, he is willing to spend a full day of rendering to make it perfect. Not now.
   - Research, times and costs: docs/research/19-story-cutscenes.md on branch `claude/research-cutscenes`. Its suggestion to show the hero in live scenes is not approved.
 - Three chats build tonight: the jobs are on the message board in docs/ONE_WORLD.md.
+- **Ideas he wants kept (Dec 24, 11 pm; not now):**
+  - **A buff that makes the hero grow huge,** like Avatar in World of Warcraft: for a little while he is giant and amazing. Claude's suggestion: a Gladiator ultimate that hits harder and shakes the ground. The drawing is there already (`b.scale` in js/fx/heroMark.js).
+  - **Mistralune's laser:** a beam out of the moon in her antlers hits the ground and sweeps slowly in a half moon in front of her, so there is no red outline to learn by heart. Claude's suggestion: the moon glows first, as a fair warning.
+  - **The blue butterfly as the guide:** a button (his idea: 3) and she shows the way to the next step. In the story you get it when you meet her; everywhere else you already have it. The yellow trail is gone for good.
+  - Cursors to unlock: left out for now (a controller has none).
 
 ## START HERE, older (2026-12-22, night)
 **The big build is planned: docs/TONIGHT.md.** 23 jobs in three waves, with what "done" means, the files each one touches and the questions still open. Anyone building works from that page. This page keeps the decisions.

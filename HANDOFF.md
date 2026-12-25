@@ -1,5 +1,11 @@
 # Handoff
 
+## 2026-12-24 (11:50 pm) - Claude (Opus 5.6): small fixes from the owner's first demo run, on main, off (`smallFixes`); `demoFix` is on
+- **Stuck at Lookout Hill:** the camera stood inside the rock, so every click landed on the camera, 10 m behind him, and he walked into the wall (measured: 5 of 5 clicks). Now the camera leans forward there, a click passes through the rock (js/land/lift.js, for Redmoon too), and the race trail no longer runs through the hill.
+- **White box in the Bag:** the moon's paint was built behind the loading screen before it had its picture. Reproduced and fixed (js/hud/pondStage.js).
+- The swallows flew tail first; the Keep's door has two leaves until the story opens it; the hero no longer grows in a crowd; bubbles; a cursor.
+- **Not checked:** by hand, real FPS, two players, Firefox.
+
 ## 2026-12-24 (11 pm) - Claude (Opus 5.6): skill effects that match the marble buttons, part 2 of 2, live
 - **Same switch `skillEffects` (on since Dec 24, 11:28 pm, by the owner's word; old looks: `&old=skillEffects`), same files:** Pack Signal, Piercing Shot, Venom Cloud. Looks only: `node tools/skills/same.mjs` casts every ability with a `marbleLook` with its old and new look, 48 casts, every hit, push, stun and slow at the same moment with the same number. The ultimates are untouched. `main` of 10 pm is merged in.
 - **Pack Signal:** a jade spirit wolf gallops, leaps at the first enemy in his way, lands with the paw of the button stamped into the floor; the fur ring runs out to the edge of the splash. **Piercing Shot:** one long arrow, a white and lime trail, a burst and splinters at every enemy it goes through. **Venom Cloud:** the vial of the button breaks, rolling green poison fills the damage circle, a wave runs through it at every damage.
