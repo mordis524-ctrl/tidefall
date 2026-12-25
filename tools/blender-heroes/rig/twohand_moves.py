@@ -63,7 +63,8 @@ def build(B):
     return dict(TwoIdle=idle, TwoLeft=left, TwoRight=right, TwoOver=over)
 
 
-CARRY = dict(g=(-.46, -.50, .56), b=(-.66, .62, -.42), Lsh=(4, 18), Rsh=(4, 0), Le=(1, -.8, -.4), Re=(1, -.8, -.5), w=(0, .5, .8))
+# low at the right hip, the blade trailing behind him: the weight hangs from both arms, and they swing with his steps (Dec 24; it was held up at the shoulder)
+CARRY = dict(g=(-.60, -.64, .40), b=(-.74, .10, -.66), Lsh=(2, 14), Rsh=(2, -4), Le=(1, -.7, -.3), Re=(1, -.5, -.8), w=(0, .6, .6))
 
 
 def run(B, clip, rest, parent, back, k):
@@ -75,8 +76,9 @@ def run(B, clip, rest, parent, back, k):
         t = f / (n - 1); Rh = top @ clip['rot']['Hips'][f]; turn_ = Rh @ B.R['Hips'].T
         yaw = np.degrees(np.arctan2(turn_[0, 2], turn_[2, 2])); pitch = np.degrees(np.arcsin(np.clip(-turn_[1, 2], -1, 1)))
         bob = np.cos(4 * np.pi * t); sway = np.sin(2 * np.pi * t)
-        q = dict(hip=(0, 0, 0), hipR=(yaw, pitch, 0), spine=(-yaw - 18 - 9 * sway, 10 + 2 * bob, 3 * sway), head=(0, 4, 0), knee=0, Lt=(.1, 0, 0), Rt=(.1, 0, 0), Ly=(0, 0), Ry=(0, 0), **{a: v for a, v in CARRY.items()})
-        q['g'] = np.array(CARRY['g']) + [.035 * sway, .075 * np.cos(4 * np.pi * (t - .06)), .05 * sway]; q['b'] = np.array(CARRY['b']) + [.05 * sway, .10 * np.cos(4 * np.pi * (t - .10)), .05 * sway]; q['Lf'] = q['Rf'] = CURL
+        q = dict(hip=(0, 0, 0), hipR=(yaw, pitch, 0), spine=(-yaw - 20 - 13 * sway, 12 + 2.5 * bob, 3 * sway), head=(0, 4, 0), knee=0, Lt=(.1, 0, 0), Rt=(.1, 0, 0), Ly=(0, 0), Ry=(0, 0), **{a: v for a, v in CARRY.items()})
+        late = np.sin(2 * np.pi * (t - .07))   # the arms follow the shoulders, the heavy end follows the arms
+        q['g'] = np.array(CARRY['g']) + [.05 * late, .060 * np.cos(4 * np.pi * (t - .06)), .13 * late]; q['b'] = np.array(CARRY['b']) + [.16 * np.sin(2 * np.pi * (t - .14)), .11 * np.cos(4 * np.pi * (t - .12)), 0]; q['Lf'] = q['Rf'] = CURL
         frames.append(q); world.append((Rh, yaw, pitch))
     for f, ((loc, _), (Rh, yaw, pitch)) in enumerate(zip(B.play(frames, 30, True), world)):
         for j in B.names:

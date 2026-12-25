@@ -64,6 +64,7 @@ if(boatHere(ZONE.id)&&!EDIT)G.boatTrip=(await import('../island/boatTrip.js')).c
 if(NEW.opening&&ZONE.id==='startIsland'&&!coop.on&&!EDIT)G.opening=(await import('../opening/index.js')).createOpening({...GAME,...WORLD,scene,camera,renderer,sfx});   // OPENING: waking on the beach
 G.dangerMarks=NEW.dangerMarks&&!EDIT&&!EDITING&&!IS_TOWN?(await import('../marks/marks.js')).createMarks({G,st,scene,camera,renderer,enemies,player,atlas,sfx,zone:ZONE,bossScene,menuOpen,busy:()=>titleHolds()||coverUp()}):null;   // MARKS: how dangerous he is for you
 G.ambience=G.vale&&ZONE.openVale&&!ZONE.land&&NEW.valeSounds&&!EDIT?(await import('../audio/ambience.js')).createAmbience({player,foes:()=>enemies,demo:NEW.demo,here:()=>G.hero&&!G.film&&!coverUp()&&!document.body.classList.contains('inMenu')}):null;   // VALE SOUNDS: birds, wind and water
+if(NEW.controller)(await import('../controls/padRun.js')).padRun.join(G.pad=(await import('./pad.js')).createPadPlay());   // CONTROLLER: the buttons in the world
 startGame();
 heroOnIsland.at=player.position;   // ISLAND: so tall things can open a view on the hero
 
@@ -140,7 +141,7 @@ function frame(_,hidden){meter?.begin();   // FPS METER
   looks.update(dt,!!G.hero||!!G.showcase,!!G.hero&&G.running&&!G.paused&&!menuOpen());   // LOOKS: worn aura, Class Master NPC
   heroModel.update(NEW.statusLooks&&G.running&&st.frozen>0&&status.has(HERO,'freeze')?0:dt/* STATUS: stiff in the ice */,{walking:G.heroWalk&&G.running&&!st.dead,speed:1.15*(1+st.ms+bonus('moveSpeed')),swing:st.swing,spin:st.spin});
   updateStatusLooks(G.running&&!G.paused?dt:0);   // STATUS
-  updateWarGlow(dt,coop.friend&&coop.friendBody?.());weaponLooks.update(dt,{weapon:bossScene.sheathed?null:st.eq.weapon,boost:st.spin>0,power:warWeapon()});   // STONEFX: on/off live as stones or weapons change
+  updateWarGlow(dt,coop.friend&&coop.friendBody?.());weaponLooks.update(dt,{weapon:bossScene.sheathed?null:st.eq.weapon,left:st.two&&!bossScene.sheathed?st.eq.left:null/* DUAL */,boost:st.spin>0,power:warWeapon()});   // STONEFX: on/off live as stones or weapons change
   G.opening?.update(dt);   // OPENING
   G.boatTrip?.update(dt);   // ISLAND: before the camera, which follows the hero on board
   bossScene.hands();updateCamera(dt);   // BOSS SCENES

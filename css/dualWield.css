@@ -1,0 +1,31 @@
+/* TWO WEAPONS (js/stones/leftHand.js): two pads side by side in the weapon card, the right hand a little bigger. Units as in glassTide-bag.css */
+html.glassTide:not(#_#__#___#____) #inv .weaponCard.two .hands{order:3;display:flex;align-items:flex-start;justify-content:center;gap:calc(8*var(--u));width:100%;margin-top:calc(2*var(--u))}
+html.glassTide:not(#_#__#___#____) #inv .weaponCard.two .hand{display:flex;flex-direction:column;align-items:center;border-radius:calc(36*var(--u));padding:0 calc(6*var(--u)) calc(4*var(--u))}
+html.glassTide:not(#_#__#___#____) #inv .weaponCard.two .slot.wSlot,html.glassTide:not(#_#__#___#____) #inv .weaponCard.two .slot.lSlot{flex:none;width:calc(318*var(--u));height:calc(232*var(--u));margin:0;padding:0;border:0!important;box-shadow:none!important;border-radius:calc(40*var(--u));position:relative;order:0;background:url(../assets/art/glassTide/pad-weapon.webp) center bottom/calc(318*var(--u)) auto no-repeat}
+html.glassTide:not(#_#__#___#____) #inv .weaponCard.two .slot.lSlot{width:calc(272*var(--u));height:calc(232*var(--u));background-size:calc(272*var(--u)) auto;cursor:pointer}
+html.glassTide:not(#_#__#___#____) #inv .weaponCard.two .slot.lSlot::after{content:'';position:absolute;inset:auto 8% 2% 8%;height:44%;border-radius:50%;z-index:0;box-shadow:none;background:radial-gradient(closest-side,color-mix(in srgb,var(--glint,#0000) 70%,#0000) 10%,color-mix(in srgb,var(--glint,#0000) 35%,#0000) 55%,#0000)}
+html.glassTide:not(#_#__#___#____) #inv .weaponCard.two .slot.wSlot .itemArt{width:calc(232*var(--u));height:calc(224*var(--u));inset:0 0 calc(12*var(--u)) 0;margin:auto}
+html.glassTide:not(#_#__#___#____) #inv .weaponCard.two .slot.lSlot .itemArt{position:absolute;inset:0 0 calc(12*var(--u)) 0;margin:auto;width:calc(196*var(--u));height:calc(190*var(--u));aspect-ratio:auto;z-index:1;transform:scaleX(-1);filter:drop-shadow(0 calc(8*var(--u)) calc(4*var(--u)) #04102a99);transition:transform .15s}
+html.glassTide:not(#_#__#___#____) #inv .weaponCard.two .slot.lSlot .itemArt img{width:100%;height:100%;object-fit:contain}
+html.glassTide:not(#_#__#___#____) #inv .weaponCard.two .slot.lSlot .pips{display:none}
+html.glassTide:not(#_#__#___#____) #inv .weaponCard.two .slot.lSlot:hover .itemArt{transform:scaleX(-1) translateY(calc(-6*var(--u)))}
+html.glassTide:not(#_#__#___#____) #inv .weaponCard.two .slot.lSlot .ghost{position:absolute;inset:0 0 26%;display:grid;place-items:center;font-size:calc(96*var(--u));color:#bff7ee;opacity:.85;animation:lhandCall 2.2s ease-in-out infinite}
+html.glassTide:not(#_#__#___#____) #inv .weaponCard.two .shut .slot.lSlot .ghost{animation:none;opacity:.45}
+html.glassTide:not(#_#__#___#____) #inv .weaponCard.two .slot.lSlot:focus-visible{outline:calc(4*var(--u)) solid var(--gt-gold,#ffe08a);outline-offset:calc(2*var(--u))}
+#inv .weaponCard.two .handCap{order:1;display:flex;flex-direction:column;align-items:center;max-width:calc(290*var(--u));text-align:center;line-height:1.12;margin-top:calc(-2*var(--u))}
+#inv .weaponCard.two .handCap em{font:700 calc(24*var(--u))/1.15 Nunito,sans-serif;color:var(--gt-gold,#ffe08a)}
+#inv .weaponCard.two .handCap b{font:700 calc(27*var(--u))/1.08 Fraunces,Georgia,serif;text-shadow:0 2px 4px #000c}
+#inv .weaponCard.two .handCap small{font:700 calc(23*var(--u))/1.15 Nunito,sans-serif;color:var(--gt-soft,#cfeff0)}
+#inv .weaponCard.two .sockets{order:4}
+#inv .weaponCard.two .handRow{order:2;display:flex;white-space:nowrap;gap:calc(8*var(--u));margin-top:calc(4*var(--u))}
+html.glassTide:not(#_#__#___#____) #inv .weaponCard.two .handRow button{width:auto;min-height:0;margin:0;padding:calc(4*var(--u)) calc(12*var(--u));font:700 calc(21*var(--u))/1.2 Nunito,sans-serif;border-radius:999px;background:var(--tg-well,#0a2240aa);border:1px solid var(--tg-btn-edge,#8ff3ff55);color:#dffcf7;box-shadow:none}
+html.glassTide:not(#_#__#___#____) #inv .weaponCard.two .handRow button:hover{border-color:var(--gt-gold,#ffe08a)}
+#inv .weaponCard.two .handRule{order:6;margin:calc(2*var(--u)) 0 0;font:700 calc(21*var(--u))/1.2 Nunito,sans-serif;color:var(--gt-soft,#cfeff0);text-align:center;opacity:.9}
+/* choosing: the pad glows, and so does everything in the Bag that fits */
+#inv .weaponCard.two .lhand.picking{background:radial-gradient(closest-side,#9ffff033,#0000)}
+html.glassTide:not(#_#__#___#____) #inv .weaponCard.two .lhand.picking .slot.lSlot,html.glassTide:not(#_#__#___#____) #inv .weaponCard.two .lhand:is(.dropCan,.dropOver) .slot.lSlot{filter:drop-shadow(0 0 calc(14*var(--u)) #9ffff0)}
+html.glassTide:not(#_#__#___#____) #inv .weaponCard.two .lhand.dropOver .slot.lSlot{filter:brightness(1.25) drop-shadow(0 0 calc(18*var(--u)) #dffff9)}
+#inv #bag.picking .slot.fitsNot{opacity:.35;filter:saturate(.4)}
+html.glassTide:not(#_#__#___#____) #inv #bag.picking .slot.fits{filter:drop-shadow(0 0 calc(10*var(--u)) #9ffff0);animation:lhandCall 1.6s ease-in-out infinite;cursor:pointer}
+@keyframes lhandCall{50%{opacity:1;translate:0 calc(-4*var(--u))}}
+@media (prefers-reduced-motion:reduce){#inv .weaponCard.two .ghost,#inv #bag.picking .slot.fits{animation:none!important}}

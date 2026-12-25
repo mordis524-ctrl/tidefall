@@ -8,9 +8,10 @@ import { isWasd } from '../controls/scheme.js';
 import { attackScale } from '../data/creatorStats.js';
 import { tickWards } from '../skills.js';
 import { coop } from '../coop/state.js';   // CO-OP
+import { nextHand, nextHandCombo } from '../dualRules.js';   // DUAL
 import { BRAINS, G, IS_TOWN, P, aim, basicAttack, basicHit, bigNext, burst, coins, companion, damageEnemy, dir, dungeon, enemies, engine, feelHit, 
   ground, hasAim, heroFence, heroModel, marks, moveTo, nearestTo, num, player, st, steer, stepHero, stones, stuck, 
-  tickCombo, tickUltimate, treeCombat, visuals, warSwing, wasdStep } from './index.js';
+  hasCombo, tickCombo, tickUltimate, treeCombat, visuals, warSwing, wasdStep } from './index.js';
 
 // CLEAR SHOT: for classes whose basic attack flies. A wall, tree or pillar in the way = step to the nearest spot with a clear
 // shot instead of firing into it (or walking into it) forever.
@@ -60,7 +61,7 @@ export function updateHero(dt){const pp=player.position;
         else if(B.bolt&&!isWasd()&&!clearShot(pp.x,pp.z,e.g.position))stepAside(pp,e,dt,dir);   // CLEAR SHOT (WASD: the player picks the spot)
         else{if(st.spin<=0)player.rotation.y+=da*Math.min(1,dt*18);/* a spin turns the body: the target doesn't pull him back */if(st.atkCd<=0){st.atkCd=B.intervalSeconds/(1+(st.as??st.gb.as??0));/* STONES: weapon attack speed · BALANCE: + class attack speed */st.swing=.25;
           if(B.bolt)engine.cast({effect:'projectileSplash',basic:true,...B.bolt,rangeM:B.hitRangeM,damageMultiplier:B.damageMultiplier*attackScale('basic')},{x:pp.x,z:pp.z,dmg:st.dmg,level:1},e.g.position);
-          else{heroModel.slashColor=warSwing()?WAR_SLASH:null;const heavy=heroModel.heavyHit(st.atkCd,bigNext());/* TWO HANDS: the hit lands when the blade does */st.hit={e,t:heavy??.1,swoosh:heavy?1:0};if(!heavy)sfx('swing');}}}}}
+          else{heroModel.slashColor=warSwing()?WAR_SLASH:null;const big=bigNext(),hand=st.two?(hasCombo()?nextHandCombo:nextHand)(st.hands??={n:0},big,G.t):null;/* DUAL: right, left, both */const heavy=heroModel.heavyHit(st.atkCd,big,hand);/* TWO HANDS: the hit lands when the blade does */st.hit={e,t:heavy??.1,swoosh:heavy?1:0,hand};if(!heavy)sfx('swing');}}}}}
     else if(G.moving){dir.set(moveTo.x-pp.x,0,moveTo.z-pp.z);const d=dir.length();if(d<.15){G.moving=G.held;dir.set(0,0,0);}else dir.divideScalar(d);}
     if(keys)dir.set(keys.x,0,keys.z);   // WASD: the keys steer, the target only gets hit
     if(dir.lengthSq()>0){const sp=(st.spin>0?(st.spinA||G.kit.W).moveSpeedMps:6.5)*(1+st.ms+bonus('moveSpeed'))*(treeCombat.spinFree()?1:(st.slowMul??1)*(dungeon?.moveScale?.()??1)/* DUNGEON MAPS: water */)*treeCombat.moveMul()*marks.moveMul()*(G.vale?.pace?.()??1);/* SKILLTREE: Unstoppable, Momentum */if(G.moving&&!st.target)stuck.want=sp*dt;if(!stepHero(pp,pp.x+dir.x*sp*dt,pp.z+dir.z*sp*dt))G.moving=false;   // LEVEL WALLS: slides along a floor edge instead of stopping dead
@@ -73,7 +74,7 @@ export function updateHero(dt){const pp=player.position;
   // If he makes under a third of his normal progress for 0.3 s, he stops (holding the mouse still steers him).
   if(stuck.want>0){const got=Math.hypot(pp.x-stuck.x,pp.z-stuck.z);stuck.t=got<stuck.want*.33?stuck.t+dt:0;if(stuck.t>.3&&!G.held){G.moving=false;stuck.t=0;}}
   stuck.want=0;stuck.x=pp.x;stuck.z=pp.z;
-  if(st.hit){st.hit.t-=dt;if(st.hit.swoosh&&st.hit.t<=.09){st.hit.swoosh=0;sfx('swing');}if(st.hit.t<=0){const e=st.hit.e;st.hit=null;if(!e.dead&&e.g.position.distanceTo(pp)<basicAttack().hitRangeM)basicHit(e);}}   // COMBO: the hit itself is in js/game/heroCombo.js
+  if(st.hit){st.hit.t-=dt;if(st.hit.swoosh&&st.hit.t<=.09){st.hit.swoosh=0;sfx('swing');}if(st.hit.t<=0){const e=st.hit.e,hand=st.hit.hand;st.hit=null;if(!e.dead&&e.g.position.distanceTo(pp)<basicAttack().hitRangeM)basicHit(e,hand);}}   // COMBO: the hit itself is in js/game/heroCombo.js
   tickCombo(dt);
   if(st.spin>0){st.spin-=dt;player.rotation.y+=dt*18;st.spinTick-=dt;treeCombat.spinFrame(dt);/* SKILLTREE: Cyclone */if(st.spinTick<=0){st.spinTick=(st.spinA||G.kit.W).tickSeconds;sfx('swing');let n=0;const last=st.spin<=st.spinTick,w=last?'heavy':'light';   // HITFEEL: the last turn lands heavy
       for(const e of enemies)if(!e.dead&&e.g.position.distanceTo(pp)<(st.spinA||G.kit.W).radiusM){n++;damageEnemy(e,st.dmg*(st.spinA||G.kit.W).damageMultiplierPerTick,pp,(st.spinA||G.kit.W).knockback,0,false,null,w);}if(n&&(last||!st.spinFelt)){st.spinFelt=true;feelHit(last?'heavy':(st.spinA||G.kit.W).weight,pp);}treeCombat.spinHits(n);}}   // SKILLTREE: Iron Whirl heal

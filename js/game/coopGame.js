@@ -14,7 +14,10 @@ import { SCHEMES } from '../data/controls.js';
 import { createPanel } from '../coop/panel.js';
 import { createGate } from '../coop/gate.js';   // TOGETHER IN TOWN
 import { endTrip, startTrip } from '../coop/trip.js';
-import { NEW } from '../data/newLooks.js';
+import { NEW } from '../data/tonight.js';
+import { TIERS } from '../data/scaling.js';   // STORY
+import { difficulty } from '../menus.js';
+import { canDual } from '../dualRules.js';
 import { leave as cover } from '../ui/loading.js';
 import { createFriendLooks, gearOf, share } from '../coop/sharedLooks.js';
 import { strongHero } from '../coop/strongHero.js';
@@ -40,9 +43,11 @@ import { ZONE, collide, groundY, walkable } from '../world.js';
 import { TREASURE } from '../data/treasure.js';
 import * as THREE from 'three';
 import { holds as titleHolds } from '../zoneTitle/zoneTitle.js';
-import { BRAINS, G, STATUS_HEARS, bossScene, GUEST_HEARS, HOST_HEARS, PARAMS, ackHits, addFx, announceAll, applyHero, banner, bossChest, burst, clearRun, dragFoes, dungeon, engine, foePicture, freshHits, friendGathers, friendRallies, friendSound, friendWarWeapon, 
+import { BRAINS, G, STATUS_HEARS, TIER, bossScene, GUEST_HEARS, HOST_HEARS, PARAMS, ackHits, addFx, announceAll, applyHero, banner, bossChest, burst, clearRun, dragFoes, dungeon, engine, foePicture, freshHits, friendGathers, friendRallies, friendSound, friendWarWeapon, 
   forgetFoes, gLoot, heavyLanding, heroModel, heroSnapshot, inv, moveFoes, moveTo, petFollow, player, recalcStats, saveNow, st, travel, stones, tellAgain, toast, toggleInv, ultimateOf, updPots, visuals, aim, hasAim, refreshAim, enemies, foeOf, num } from './index.js';
 
+// STORY: the host's difficulty counts for both. Told when the friend comes in and whenever it changes in town
+if (coop.host && NEW.storyMode) coop.tierChanged = () => { const id = ZONE.kind === 'town' ? G.hero?.scaling?.tier || 'normal' : TIER(); if (coop.friend) coop.tell('tier', id); };
 const R = COOP.raise, colors = COOP.down[ZONE.id] || COOP.down.drownedKeep, now = () => performance.now() / 1000;
 const r2 = v => Math.round(v * 100) / 100, dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 // A place without dungeon rooms (a town, the start island): nothing to start, clear or win there, the two just stand side by side.
@@ -82,7 +87,7 @@ function hear(m) {
 // The guest plays everything at its moment, except these; the host plays everything at once, except the friend's moves.
 // These the Warrior's own code draws; every other ability runs in the ability engine, which tells the friend what it drew and sounded like by itself.
 const BY_HAND = new Set(['arcDamage', 'movingPulseDamage', 'leapImpact', 'rallyImpact', 'dodge']);
-const NOW = new Set(['ping', 'gate', 'go', 'raised', 'raising', 'found', 'down', 'gear', 'bye']), LATER = new Set(['cast', 'gather', 'land', 'fx', 'statuses']);   // STATUS
+const NOW = new Set(['tier', 'ping', 'gate', 'go', 'raised', 'raising', 'found', 'down', 'gear', 'bye']), LATER = new Set(['cast', 'gather', 'land', 'fx', 'statuses']);   // STATUS
 const HEAR = {
   ready(f) { friendReady = f; readyT = 0; if (f.look) view.model.setLook(f.look); if (coop.host) freshHits(); },   // their body starts loading now
   go(o) { begin2(o); },
@@ -92,6 +97,7 @@ const HEAR = {
   scene(what) { bossScene.hear(what); },   // BOSS SCENES
   standup() { if (st.dead) getUp(1); },
   say(t) { toast(t); },
+  tier(id) { if (!coop.guest || !TIERS[id]) return; const was = coop.tier; coop.tier = id; difficulty(); if (id !== was && (id !== 'normal' || was)) panel.say(`${coop.friend?.name || coop.friendName || 'Your friend'} plays on ${TIERS[id].name}, so you both do.`); },   // STORY
   pull(x, z) { if (!st.dead) stand(x, z); },
   // the size and rank of the friend's ability come along: theirs may be stronger than ours
   gather(id, rank) { if (coop.friend) { friendGathers(id, rank, view.root); view.model.ability(id, 1.2); } },   // ULTIMATES: the wind-up; the blow comes as `cast` and `fx`
@@ -121,7 +127,8 @@ const HEAR = {
   bye() { lose('left'); },
 };
 if(view)view.model.onLand=(at,color)=>heavyLanding(at,color);   // TWO HANDS
-function wear(w) { view.model.setGear({ weapon: modelFor(w?.name, w?.shape), rar: w?.rar, off: null }); looks.wear(w); }
+const worn = () => gearOf(st.eq.weapon, st.two ? st.eq.left : null, canDual(G.hero));   // DUAL
+function wear(w) { view.model.setGear({ weapon: modelFor(w?.name, w?.shape), rar: w?.rar, off: w?.left ? modelFor(w.left.name, w.left.shape) : null, ...(w?.dual && { dual: true, offRar: w.left?.rar }) }); looks.wear(w); }
 function act(e) { const [what, ...a] = e; (HEAR[what] || (coop.host ? HOST_HEARS : GUEST_HEARS)[what])?.(...a); }
 
 // ================= helping and pointing (switch coopTeam) =================
@@ -215,7 +222,7 @@ coop.clickAt = p => {
   want = true; st.target = null; G.held = false; moveTo.set(f.x + LYING.x, 0, f.z + LYING.z); G.moving = dist(player.position, body(f)) > R.stopAt; return true;
 };
 coop.cast = (k, a, ang) => { want = false; coop.tell('cast', k, r2(ang), a.id, a.rank || 0, a.radiusM, a.durationSeconds, a.selfBuffSeconds); };
-coop.friendBody = () => view.model.body;
+coop.friendBody = () => view.model.body; coop.friendModel = () => view.model;   // (for the checks)
 export const friendModel = () => view?.model;   // for automated checks
 function raiseFriend(dt) {
   const f = coop.friend;
@@ -256,7 +263,7 @@ coop.found = it => {
 
 // ================= starting, losing and finding each other =================
 const petOf = () => { const id = petFollow.current(); return id ? [id, activePet(G.hero)?.form] : null; };
-const BYE = coop.demo ? 'Go home' : 'Leave', KEEP = 'tf_coop_hero', me = () => ({ name: G.hero.name, lvl: st.lvl, look: lookOf(G.hero), gear: gearOf(st.eq.weapon), shield: stones.shieldUp, pet: coop.demo ? petOf() : undefined });
+const BYE = coop.demo ? 'Go home' : 'Leave', KEEP = 'tf_coop_hero', me = () => ({ name: G.hero.name, lvl: st.lvl, look: lookOf(G.hero), gear: worn(), shield: stones.shieldUp, pet: coop.demo ? petOf() : undefined });
 coop.begin = () => {
   document.querySelector('#pause h2').textContent = 'The fight goes on';   // the menu doesn't pause a co-op game
   if (coop.demo) { beginDemo(); return; }
@@ -286,6 +293,7 @@ function meet(f) {
 // Host: both players have loaded. The first time, the run starts; later (a lost connection, a refresh) the friend drops in where we are.
 function go() {
   const again1 = coop.live; meet(friendReady); friendReady = null;
+  coop.tierChanged?.();   // STORY
   if (!again1) { coop.live = true; coop.tell('go', { me: me(), room: 0, fresh: true }); again(0); return; }
   const I = rooms.info(), p = player.position;
   coop.tell('go', { me: me(), room: I.cur, cleared: I.state[I.cur] === 'cleared' && !G.bossBeaten, won: G.bossBeaten, at: [r2(p.x), r2(p.z)] });
@@ -379,13 +387,13 @@ coop.update = dt => {
     if (wonT >= 0 && coop.demo) endCard(); else if (wonT >= 0) { wonT += dt; if (wonT > 4 && !bossChest.waiting && !menuOpen() && !inv.classList.contains('open') && !$('treasure').open && !$('hatch').classList.contains('on') && !panel.cardId)
       panel.card('end', 'You beat the Captain!', coop.host ? 'Play the Keep again? You both keep your levels and loot.' : 'Your friend can start the Keep again.', coop.host ? { label: 'Play again', go() { coopRestart(0); } } : null, { label: BYE, go: coop.leave });
       else if (panel.cardId === 'end' && (menuOpen() || inv.classList.contains('open') || $('treasure').open)) panel.card(null); }
-    const w = gearOf(st.eq.weapon), g = JSON.stringify(w); if (g !== gear) { gear = g; coop.tell('gear', w); }
+    const w = worn(), g = JSON.stringify(w); if (g !== gear) { gear = g; coop.tell('gear', w); }
     if ((keepT -= dt) <= 0) { keepT = 8; keepHero(); }
   }
   showFriend(dt);
   if (pings) { coop.team.update(dt); pings.update(dt); pings.friend(f && coop.live && !bossScene.active && !menuOpen() ? f : null); if (coop.live && f && !tipped && (tipT += dt) > 6) { tipped = true; panel.say(COOP.ping.tip.replace('{name}', f.name)); } }
   if (turn) { const b = G.boss, on = !!(b && f && coop.live && !b.dead && !b.dying && !b.entering && !b.staged && !b.gone && b.spawn >= 1 && !f.dead && !st.dead), me = coop.host ? !b?.prey : !!b?.forMe, p = me || !f ? player.position : view.root.position; turn.update(dt, on, me, p.x, p.z); }
-  panel.friend(coop.friend, ping);
+  panel.friend(coop.friend, ping, NEW.storyMode && TIER() !== 'normal' ? TIERS[TIER()].name : '');   // STORY
   // send
   if (coop.host && coop.live && coop.friend) { dragFoes(dt); announceAll(); }
   share.update();

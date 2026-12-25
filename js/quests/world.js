@@ -261,6 +261,8 @@ export function createQuests(o){
       else approach();
       return true;
     },
+    // CONTROLLER: the closest one within r meters who would answer a click {id,name,x,z}, or null (js/game/pad.js)
+    near(r){if(!hero||talk.on||o.busy?.())return null;let best=null,least=r;for(const p of o.people||[]){if(!p.at&&!bodies.has(p.id)||!here(p)||comes(p.id)&&!topics(book,hero,p.id,now()).length)continue;const d=dist(p);if(d<least){least=d;best=p;}}if(!best)return null;const [x,z]=flat(best);return {id:best.id,name:best.name,x,z};},
     talkTo(id){const p=book.people.get(id);if(p&&!talk.on)greet(p);},
     goal:()=>goal(tracked()),                                                // {at:[x,z], person} of the next step, or null
     where(id){return flat(book.people.get(id));},                             // [x,z] of a person right now

@@ -51,7 +51,7 @@ const cv=renderer.domElement;
 // WASD: the hero moves under a still mouse, so the aim point is worked out again from where the cursor is on screen.
 let cursor=null;
 addEventListener('pointermove',e=>{if(e.pointerType==='mouse')cursor={clientX:e.clientX,clientY:e.clientY};},true);
-export function refreshAim(){const p=cursor&&ground(cursor);if(p)aim.copy(p);}
+export function refreshAim(){if(G.pad?.aim(aim))return;/* CONTROLLER */const p=cursor&&ground(cursor);if(p)aim.copy(p);}
 export let zoom=1;
 try{zoom=+localStorage.getItem('tf_zoom')||1;}catch(e){}
 const setZoom=z=>{zoom=Math.min(1.7,Math.max(.55,z));try{localStorage.setItem('tf_zoom',zoom);}catch(e){}};

@@ -39,7 +39,8 @@ export const share = {
   clear() { flying.length = 0; },
 };
 // What the friend needs to show our weapon: its name and the stones in it (a stoneword makes it glow).
-export const gearOf = w => w ? { name: w.name, shape: w.shape, rar: w.rar, stones: w.stones || [], sockets: w.sockets || 0 } : null;
+// left (DUAL) = the weapon in the left hand; dual = this hero could hold one, so an empty left hand is really empty
+export const gearOf = (w, left, dual) => w ? { name: w.name, shape: w.shape, rar: w.rar, stones: w.stones || [], sockets: w.sockets || 0, ...(dual && { dual: 1 }), ...(left && { left: { name: left.name, shape: left.shape, rar: left.rar } }) } : null;
 
 export function createFriendLooks({ play, burst, sfx, color, stoneFx, markFx, weaponLooks, power = () => null, soundOf = () => undefined }) {
   const shots = new Map(); let weapon = null;
@@ -61,7 +62,7 @@ export function createFriendLooks({ play, burst, sfx, color, stoneFx, markFx, we
     wear(gear) { weapon = gear; },
     update(dt, spinning) {
       for (const [n, s] of shots) { s.x += s.vx * dt; s.z += s.vz * dt; if ((s.left -= dt) <= 0) { s.done = true; shots.delete(n); } }
-      weaponLooks.update(dt, { weapon, boost: spinning, power: power() });
+      weaponLooks.update(dt, { weapon, left: weapon?.left, boost: spinning, power: power() });
     },
     clear() { for (const s of shots.values()) s.done = true; shots.clear(); stoneFx.shield(false); weapon = null; weaponLooks.dispose(); },
   };

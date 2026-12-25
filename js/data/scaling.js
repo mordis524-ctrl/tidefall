@@ -2,6 +2,7 @@
 // ONE place to tune them. The math that reads them is js/scaling.js (rules only, no drawing), used by
 // js/data/creatorStats.js (spawnStats), js/main.js (XP, gold) and js/travel.js (the Normal / Hard toggle).
 // Working for the curve (XP per run, hours to 20 and 40) is in HANDOFF.md, "Dec 20 – scaling agent".
+import { NEW } from './tonight.js';   // STORY
 
 // ---------- the hero's XP curve ----------
 // XP needed to go from level L to L+1 = base + perLevel2 x L x L.
@@ -59,10 +60,13 @@ export const KILL_REWARDS = {
 // they pay. unlock: 'always', or 'zoneBoss' = beat that zone's boss once on this hero. `?tier=hard` always works (tests).
 // `after` = the tier you must have beaten this zone's boss on (default: any tier). bossHp / bossDmg (optional) = on top, for
 // dungeon bosses only.
-// Owner (Dec 22, 11:19 pm): Normal first. Hard with its extra boss moves, and Story, come once friends have tried the game.
-// The code is ready for Story: add this row BEFORE normal (order = the order they show). Never call it easy to players.
-//   story: { name: 'Story', hp: .85, dmg: .6, bossHp: .75, bossDmg: .8, xp: 1, gold: 1, unlock: 'always', blurb: 'For the story. Fights forgive mistakes.' },
+// Never call Story easy to players.
+// STORY (owner, Dec 24; switch `storyMode`): for people who want the world and the story without hard fights. Same places, same
+//   bosses, same moves, same warnings; what lands on you hurts far less, and fights are shorter. XP and gold a little smaller.
+//   Always open. A boss beaten on Story counts like any other win, so nothing stays locked behind it. How it was tuned, with bots:
+//   docs/handover/tonight-play.md. Order in this list = order on screen, and Hard falls back to the row before it where it is locked.
 export const TIERS = {
+  ...(NEW.storyMode ? { story: { name: 'Story', hp: .8, dmg: .38, bossHp: .95, bossDmg: .95, xp: .85, gold: .85, unlock: 'always', blurb: 'For the story. Fights forgive mistakes.' } } : {}),
   normal: { name: 'Normal', hp: 1, dmg: 1, xp: 1, gold: 1, unlock: 'always' },
   hard:   { name: 'Hard', hp: 1.6, dmg: 1.3, xp: 1.4, gold: 1.4, unlock: 'zoneBoss' },
 };

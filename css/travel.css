@@ -30,3 +30,14 @@
 #travelTier button{min-width:84px;padding:6px 14px;font:700 14px Inter,sans-serif;border-radius:999px;background:#ffffff10;color:#d9cfe8;border:1px solid #ffffff33;box-shadow:none}
 #travelTier button.on{background:linear-gradient(180deg,#ffe3a0,#d9a64e);color:#2a1d08;border-color:#ffe9b8}
 #travelTier button:disabled{opacity:.45;cursor:not-allowed}
+
+/* STORY: the same row with three names and a line under it (js/ui/difficulty.js): travel screen, pause menu, co-op lobby */
+.tierRow{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 8px}
+.tierRow .tierName{font:700 13px Nunito,Inter,sans-serif;letter-spacing:.02em;color:var(--tg-ink-2,#d9cfe8);text-transform:none}
+html body:not(#_) .tierRow button{width:auto;min-width:88px;min-height:0;margin:0;padding:7px 16px;font:700 15px Nunito,Inter,sans-serif;border-radius:999px;background:var(--tg-well,#ffffff10);color:var(--tg-ink-2,#d9cfe8);border:1px solid var(--tg-btn-edge,#ffffff33);box-shadow:none;opacity:.85}
+html body:not(#_) .tierRow button.on{background:var(--tg-primary,#d9a64e);border-color:var(--tg-gold,#ffe9b8);color:#fff;opacity:1}
+html body:not(#_) .tierRow button:disabled:not(.on){opacity:.45;cursor:not-allowed}
+html body:not(#_) .tierRow button.on:disabled{cursor:default;opacity:1}
+.tierRow .tierLine{flex-basis:100%;text-align:center;font:600 14px/1.35 Nunito,Inter,sans-serif;color:var(--tg-ink-2,#d9cfe8)}
+.tierRow .tierLine:empty{display:none}
+#pTier[hidden],#coTier[hidden]{display:none}

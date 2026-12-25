@@ -40,7 +40,11 @@ export function enemyLevel(heroLevel, zoneId, boss = false) {
 // def: the enemy's entry from js/data/enemies.js (hp, hpW, dmg, dmgW, xp, boss). Optional def.baseHp / def.baseDmg
 // replace hp / dmg (the Creator's Stats Editor overrides). room: run room level (1 = first room) or ?wave=N.
 // Returns { level, tier, hp, dmg, xp, hpMul, dmgMul } (dmgMul also scales bosses' special attacks).
+// STORY: fights that never ask for a tier (Bellwake's camps and giants, duels, the tower...) are softer too while a hero plays on Story.
+// js/game/setup.js says whether he does.
+export const story = { on: () => false };
 export function enemyStats(def, level = 1, tier = DEFAULT_TIER, room = 1) {
+  if (tier === DEFAULT_TIER && TIERS.story && story.on()) tier = 'story';
   const G = ENEMY_GROWTH, t = tierOf(tier), L = Math.max(1, level), step = def.boss ? 0 : Math.max(0, (room || 1) - 1);
   const B = def.boss ? BOSS_GROWTH : G;
   const hpMul = (1 + B.hpPerLevel * (L - 1)) * (1 + G.room.hp * step) * t.hp * (def.boss ? t.bossHp ?? 1 : 1);

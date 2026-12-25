@@ -1,5 +1,5 @@
 // WASD movement mode: ties js/controls/ (keys, rules) to the hero. In click mode every function here does nothing.
-import { scheme, isWasd, onScheme } from '../controls/scheme.js';
+import { scheme, isWasd, onScheme, padKeys } from '../controls/scheme.js';
 import { isMoveKey, moveDir, pressMove } from '../controls/moveKeys.js';
 import { pickInReach } from '../controls/reach.js';
 import { G, aim, basicAttack, cast, dropSteer, dungeon, enemies, folk, looks, moveTo, pickEnemy, player, refreshAim, st } from './index.js';
@@ -25,6 +25,7 @@ export function wasdPress(p){
 
 // Once per frame while the hero can walk: the held direction (or null), and who the basic attack goes for.
 export function wasdStep(){
+  if(G.pad&&padKeys())return G.pad.walk();   // CONTROLLER: the stick (js/game/pad.js)
   if(!isWasd())return null;
   const keys=moveDir(),pp=player.position;
   refreshAim();

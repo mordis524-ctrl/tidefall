@@ -10,9 +10,15 @@ if (trial !== null) id = trial === '0' ? 'click' : 'wasd';
 
 export const schemeId = () => id;
 export const scheme = () => SCHEMES[id];
-export const isWasd = () => id === 'wasd';
+export const isWasd = () => id === 'wasd' || !!pad;
+// CONTROLLER (js/controls/padRun.js, switch `controller`): while one is in use, its pictures stand where the key names stand, and walking works
+// like WASD: the stick steers. pad = { labels, help() } or null; a mouse move or a key takes it away again. Nothing sets it without the switch.
+let pad = null; const hands = [];
+export const padKeys = () => pad;
+export const onPad = fn => { hands.push(fn); };
+export function setPad(next) { pad = next; for (const fn of hands) fn(!!next); }
 // The key that casts an ability slot right now, as the player reads it: 'W' -> 'F' in WASD mode, 'S' -> 'Space'.
-export const keyLabel = slot => SCHEMES[id].labels[slot] ?? slot;
+export const keyLabel = slot => pad?.labels[slot] ?? SCHEMES[id].labels[slot] ?? slot;
 export const onScheme = fn => { listeners.push(fn); };
 // The player picked one in Settings: save it, and drop ?wasd from the address so the pick wins from now on.
 export function setScheme(next) {
@@ -28,5 +34,6 @@ export function setScheme(next) {
 export function carryScheme(params) {
   const v = new URLSearchParams(location.search).get('wasd');
   if (v !== null) params.set('wasd', v);
+  if (/\bcontroller\b/.test(new URLSearchParams(location.search).get('new') || '')) params.set('new', [params.get('new'), 'controller'].filter(Boolean).join());   // CONTROLLER: so does its test link
   return params;
 }

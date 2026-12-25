@@ -16,8 +16,8 @@ def bake(hero, folder, clips):
         tail = cloth.Tail(hero, m, H, np.ones((len(m['u']), len(names))), names) if hero in cloth.TAIL else None
         if tail: tail.head0 = rest['Head']
     for k, c in clips.items():
-        if k == 'TwoRun': continue
-        step = c['fps'] // 30; pick = np.arange(0, c['n'], step); q = dict(rot={n: c['rot'][n][pick] for n in names}, hips=c['hips'][pick], n=len(pick)); FK = cloth.world(q, names, parent, rest); loop = k == 'TwoIdle'
+        if k.endswith('Run'): continue
+        step = c['fps'] // 30; pick = np.arange(0, c['n'], step); q = dict(rot={n: c['rot'][n][pick] for n in names}, hips=c['hips'][pick], n=len(pick)); FK = cloth.world(q, names, parent, rest); loop = k.endswith('Idle')
         skirt.bake(q, FK, cloth.colliders(m, None, names, skirt.cloth, rest, P, H, FK, .015), loop, 0)
         if tail: tail.bake(q, FK, loop, 0)
         for n, r in q['rot'].items():
