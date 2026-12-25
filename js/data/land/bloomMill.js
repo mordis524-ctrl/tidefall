@@ -13,20 +13,21 @@ export const MILL_LOOK = {
 };
 export const MILL_TURN = { speed: .34, gust: .14, rest: 0 };      // radians a second when awake, how much a gust adds; the angle it sleeps at
 // Near the front of the mill the game camera steps back, sinks and looks up, so one sees its face and its wheel and not only the door.
-// from / to: how far from the mill it begins and is complete. back, high: where the camera stands behind the hero. up: how far it looks up, in degrees.
+// from / to: how far from the mill it begins and is complete. high: how high above the hero the camera stands. How far behind him it stands and how far
+// it looks up is worked out every moment, so that `hero` degrees below the middle he stands and `top` degrees above it the roof (close) or the hub (far) ends.
 // side: how much it slides over toward the mill. calm: how much of all that is left while somebody attacks.
-export const MILL_NEAR = { from: 40, to: 25, back: 38, high: 6.2, up: 3.2, side: .42, calm: .25, ease: 1.5 };
+export const MILL_NEAR = { from: 42, to: 29, high: 6.2, hero: 13.6, top: 21.2, roof: 19.4, hub: 22.4, least: 28, most: 52, side: .42, calm: .25, ease: 1.5 };
 // Behind the mill, while the walls are open: the camera steps back and south, so the whole room is in the picture.
-export const MILL_ROOM = { south: 6.6, wide: 1.26, side: .42, light: 1.42, glow: '#ff9a3c' };
+export const MILL_ROOM = { south: 5.4, wide: 1.36, side: .42, light: 1.30, glow: '#ff9a3c' };
 export const MILL_SHADE = { color: '#93a2dc', much: .70, lift: .5 };  // the sails' own shadow on the hill: crisp, turning, over flowers and grass
 export const MILL_CUT = { low: 1.12, seconds: .32 };              // when the hero is behind it, everything above this height (meters) opens
 // the free vines between the gallery and the wheel (js/land/bloom/millRopes.js). Order as in mill.json, the first one is the one the film looks at
 export const ROPES = {
   sleeps: 0, front: .42, thick: [.27, .21, .19, .17], slack: [1.045, 1.10, 1.05, 1.03], tear: [.56, .45, .38, .5],      // how thick, how much longer than the way, where each one tears (0 rail .. 1 wheel)
-  wind: 1.6, twist: 1.25, leaves: 2.7, blooms: .13, whip: 9, fray: .34,
-  bark: ['#4c3040', '#6e4a3c', '#7e6a40', '#6f9444', '#8cb84c'], leaf: [['#17603e', '#237844', '#2f8c46'], ['#58ac42', '#84c848', '#b4de5a']], pale: '#cfe06a',
+  wind: 1.6, twist: 1.25, leaves: 2.7, blooms: .13, whip: 9, fray: .30, fibers: 7,
+  bark: ['#7a5444', '#85703f', '#6f9040', '#7fae46', '#a4cc58'], leaf: [['#17603e', '#237844', '#2f8c46'], ['#58ac42', '#84c848', '#b4de5a']], pale: '#e8f27c', core: ['#f8f0a8', '#c8dc60'],
 };
-export const MILL_VIEW = { at: [24, -34], r: 3, eye: [4.5, 1.9, 9], to: [6, 60, -58], name: 'Under the windmill' };    // stand here and look up
+export const MILL_VIEW = { at: [13, -36], r: 3, eye: [3, 1.9, 9.5], to: [7.4, 58, -58], name: 'Under the windmill' };    // stand here and look up
 export const MILL_WORDS = { stuck: 'The brake won’t move. The vines have the whole wheel.', push: 'You lean on the brake with all your weight.', awake: 'The windmill is awake' };
 // The moment it wakes: when each thing happens, in seconds. Pictures: where the eye is and what it looks at, in meters from the foot of the mill.
 // where its eyes look: [seconds, right, up]. Sleepy to both sides, up at its own wheel, and at last down at the hero
@@ -36,7 +37,7 @@ export const WAKE = {
   slow: [7.86, 8.32, .36],                       // from, to, how fast time runs there: the moment the thick vine tears
   pullBy: .165,                                  // how far the wheel gets, in radians, before the vines tear
   // unseen, at a cut, the wheel gets a new place and speed, so that no spar stands in front of an eye when we look it in the face: t, how far a spar is past straight down, speed
-  wheel: [{ t: 14.6, past: -.16, speed: .15 }, { t: 16.6, past: 0, by: 22.7, speed: .46 }],
+  wheel: [{ t: 14.6, past: -.045, speed: .045 }, { t: 16.6, past: 0, by: 22.7, speed: .318 }],
   shots: [                                       // cut: jumps there instead of gliding
     { t: 0, from: [11.5, 2.2, 15.5], to: [1.0, 10.5, 0], seconds: 1.7 },
     { t: 2.4, from: [2.6, 11.4, 13.4], to: [-.1, 17.0, 3], seconds: 0, cut: true },            // from under the wheel, up to the closed shutters

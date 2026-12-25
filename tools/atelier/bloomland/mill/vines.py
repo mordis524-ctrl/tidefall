@@ -3,7 +3,7 @@
 # wheel are not here: the game builds and swings them itself (js/land/bloom/millRopes.js), it only gets their two ends from mill.json.
 # Every point carries four numbers for the game: how far along its vine, how free it hangs, how much it flutters, and a phase.
 from shapes import *
-BARK = ['#4c3040', '#6e4a3c', '#7e6a40', '#6f9444', '#8cb84c']; DEEP = ['#17603e', '#237844', '#2f8c46']; LIGHT = ['#58ac42', '#84c848', '#b4de5a']
+BARK = ['#7a5444', '#85703f', '#6f9040', '#7fae46', '#a4cc58']; DEEP = ['#17603e', '#237844', '#2f8c46']; LIGHT = ['#58ac42', '#84c848', '#b4de5a']
 UP = V((0, 0, 1))
 def curve(P, ds):                                             # one smooth line through all points, evenly walked
     P = [V(p) for p in P]; Q = []
@@ -22,12 +22,12 @@ def frames(Q):
     for t in T: x = (x-t*x.dot(t)).normalized(); F.append((t, x.copy(), t.cross(x)))
     return F
 # a smooth bent leaf or petal. b base, d to the tip, n the way it faces. heart: lobes beside the stem
-def blade(p, b, d, n, wide, c0, c1, rows=5, cols=4, curl=.25, cup=.12, heart=.20, full=.62, tip=.03):
+def blade(p, b, d, n, wide, c0, c1, rows=5, cols=4, curl=.25, cup=.12, heart=.20, full=.62, tip=.03, dark=False):
     b, d, n = V(b), V(d), V(n); L = d.length; w = d.cross(n).normalized()*L*wide; n = w.cross(d).normalized()*L; pts = []; F = []; C = []; c0, c1 = lin(c0), lin(c1); m = cols+1; fl = []
     for i in range(rows+1):
         t = i/rows; k = math.sin(math.pi*min(1, .10+.90*t**full))**.80 if i < rows else tip
         for j in range(m):
-            u = j/cols*2-1; pts.append(b+d*(t-heart*abs(u)**1.6*(1-t)**2)+w*u*k+n*(-curl*t*t+cup*abs(u)*k*(1-.6*t))); q = mix(c0, c1, .15+.75*t); q = mix(q, c1, .55*max(0, 1-abs(u)*3.2)); q = tuple(v*(1-.18*abs(u)**2) for v in q); C.append(q); fl.append(.12+.88*t)
+            u = (-1, -.82, 0, .82, 1)[j] if cols == 4 else j/cols*2-1; pts.append(b+d*(t-heart*abs(u)**1.6*(1-t)**2)+w*u*k+n*(-curl*t*t+cup*abs(u)*k*(1-.6*t))); q = mix(c0, c1, .15+.75*t); q = mix(q, c1, .55*max(0, 1-abs(u)*3.2)); q = tuple(v*((.46 if dark else .80) if abs(u) > .95 or (dark and i == rows) else 1) for v in q); C.append(q); fl.append(.12+.88*t)
     K = []
     for i in range(rows):
         for j in range(cols): f = (i*m+j, i*m+j+1, i*m+m+j+1, i*m+m+j); F.append(f); K.append([C[q] for q in f])
@@ -43,7 +43,7 @@ class Green:
         for k in range(5): a = a0+k/5*math.tau; e = x*math.cos(a)+y*math.sin(a); s.blade(at, V(c)+n*size*.06, e*size*.24+n*size*.26, n-e, .5, '#f0a020', '#ffe070', rows=2, cols=2, curl=-.1, heart=0)
     def ivy(s, at, c, n, down, size):                          # one leaf on a short stalk, its face to n, its tip along down
         r = s.r; n = (V(n)+V((r.uniform(-.35, .35), r.uniform(-.35, .35), r.uniform(-.1, .45)))).normalized(); d = V(down)+V((r.uniform(-.6, .6), r.uniform(-.6, .6), r.uniform(-.25, .25))); d = (d-n*d.dot(n)*.8).normalized()*size; big = size > .48
-        s.blade(at, c, d, n, r.uniform(.42, .54), DEEP[r.randrange(3)], LIGHT[r.choice([0, 0, 1, 1, 2])], rows=4 if big else 3, cols=4 if big else 2, curl=r.uniform(.12, .34), cup=r.uniform(.06, .16))
+        s.blade(at, c, d, n, r.uniform(.42, .54), DEEP[r.randrange(3)], LIGHT[r.choice([0, 0, 1, 1, 2])], rows=4 if big else 3, cols=4 if big else 2, curl=r.uniform(.12, .34), cup=r.uniform(.16, .30), dark=big)
     # a vine: two or three strands wound around each other, thinner toward its tip, with leaves on the side `face` says (or all around)
     def vine(s, P, R, face=None, strands=2, leaves=1.0, size=(.34, .62), free=0, blooms=.10, ds=.24, tip=.30, twist=1.5, side=1.0, bare=0):
         Q = curve(P, ds); m = len(Q); F = frames(Q); r = s.r; al = [i/(m-1) for i in range(m)]; fr = [free(t) if callable(free) else free for t in al]; ph0 = r.random()*6
@@ -51,7 +51,7 @@ class Green:
         for k in range(strands):
             thick = (1, .72, .55)[k]; wind = .62 if strands > 1 else 0; ph = ph0+k*math.tau/strands
             w = [Q[i]+(F[i][1]*math.cos(ph+i*ds*twist)+F[i][2]*math.sin(ph+i*ds*twist))*rad(al[i])*wind for i in range(m)]; rr = [rad(al[i])*thick*(.62 if strands > 1 else 1)*(1+.07*math.sin(i*1.3+k*2)) for i in range(m)]; rr[-1] *= .12; rr[0] *= .12
-            s.tube(w, rr, al, fr, lambda t, a, k=k: mix(ramp(BARK, .10+.78*t+.12*k), lin('#33202e'), .30*max(0, math.sin(a*math.tau*2+t*30+k))**2), n=8 if R > .15 else 6)
+            s.tube(w, rr, al, fr, lambda t, a, k=k: mix(ramp(BARK, .10+.78*t+.12*k), lin('#4a3a2c'), .20*max(0, math.sin(a*math.tau*2+t*30+k))**2), n=10 if R > .15 else 7)
         i = 1.0; turn = r.random()*6
         while i < m-1:
             j = int(i); t, x, y = F[j]; turn += 2.4; i += r.uniform(.62, 1.15)/leaves/ds*.24

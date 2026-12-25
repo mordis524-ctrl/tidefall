@@ -61,11 +61,11 @@ stone(on(-.78, 1.10, .50) @ Matrix.Rotation(math.pi/2-.30, 4, 'X')); stone(on(-1
 # sacks beside the door, and a barrel
 for a, o, s_ in ((.50, .62, 1), (.64, .95, .86), (.60, .35, .8)):
     M = on(a, 0, o); M = frame(M.translation+V((0, 0, .02 if s_ != .8 else .75)), (s_, 0, 0), (0, s_*.86, 0), (0, 0, s_)) @ rz(a*5)
-    B.lathe(M, [(0, -.05), (.42, 0), (.54, .25), (.52, .6), (.36, .88), (.13, .98), (.20, 1.12), (.10, 1.14)], lambda q, a: mix(lin('#c89464'), lin('#fff0cc'), q*.9+.12*math.sin(a*25)), n=14, wob=.05); B.lathe(M, [(.15, .94), (.19, .97), (.15, 1.01)], lin('#a03050'), n=10)
+    B.lathe(M, [(0, -.05), (.42, 0), (.54, .25), (.52, .6), (.36, .88), (.13, .98), (.20, 1.12), (.10, 1.14), (0, 1.09)], lambda q, a: mix(lin('#c89464'), lin('#fff0cc'), q*.9+.12*math.sin(a*25)), n=14, wob=.05); B.lathe(M, [(.15, .94), (.19, .97), (.15, 1.01)], lin('#a03050'), n=10)
 # boulders at the foot, so it grows out of the hill
 for i in range(22):
     a = i/22*math.tau+r.uniform(-.1, .1); q = (a+math.pi) % math.tau-math.pi
-    if abs(q) < .55: continue
+    if abs(q) < .55 or abs(q) > 1.45: continue                  # none at the back: there the walls are cut open and they would lie around alone
     s_ = r.uniform(.5, 1.05); p = on(a, 0, .25+.3*r.random()).translation; B.box(frame(p+V((0, 0, s_*.22)), (1, 0, 0), (0, 1, 0), (0, 0, 1)) @ rz(r.random()*6) @ Matrix.Rotation(r.uniform(-.3, .3), 4, 'X'), (s_*1.5, s_*1.1, s_*1.0), ramp(CORAL[0:5], .2+.6*r.random()), b=.24*s_, jit=.10*s_, skip='d')
 
 B = KEEP_
@@ -208,7 +208,7 @@ S = Pile(4); NU, NV = 28, 60; furl = []; ST = ['#d4541c', '#ee8c1c', '#ffb428', 
 def cloth(u, v):
     z, k = edge(.02+.96*v); x = (-WL+(WL+WR)*u)*k*.985; w = u*(1-u)*4; y = bend(x, z)-.10-.55*w*k*(.75+.25*math.sin(v*9)); return V((x, y, z+.10*math.sin(u*math.pi*2)*k))
 def rolled(u, v):
-    z, k = edge(.02+.96*v); q = (u-.5)*math.tau*2.1; bunch = .5+.5*abs(math.cos(v*math.pi*7)); R = (.12+.17*abs(u-.5)*2)*(.45+.75*bunch)*(.55+.6*k); return V((math.cos(q)*R*1.15+.05, math.sin(q)*R-.24, z))
+    z, k = edge(.02+.96*v); q = (u-.5)*math.tau*2.1; bunch = .5+.5*abs(math.cos(v*math.pi*7)); R = (.12+.17*abs(u-.5)*2)*(.72+.36*bunch)*(.55+.6*k)*(.12+.88*ease(0, .07, min(v, 1-v))); return V((math.cos(q)*R*1.15+.05, math.sin(q)*R-.24, z))
 PATCH = [(.62, .52, .10, .035, '#e8703c'), (.28, .74, .075, .028, '#e89a3c'), (.70, .30, .07, .024, '#c84a5a')]
 def cc(u, v):
     c = ramp(ST, min(.99, .02+.95*v**.7+.10*math.sin(u*math.pi))); m = abs((u*7) % 1-.5); c = mix(c, lin('#c8481a'), .72*max(0, 1-m*7)); rim_ = max(0, 1-min(u, 1-u)*16)+max(0, 1-(1-v)*14); c = mix(c, lin('#b83c20'), .7*min(1, rim_)); c = mix(c, lin('#ffedb0'), .30*max(0, 1-abs(u-WL/(WL+WR))*7)); b = abs((v*11) % 1-.5)
@@ -224,24 +224,22 @@ for j in range(NV):
     for i in range(NU): q = j*(NU+1)+i; F.append((q, q+1, q+NU+2, q+NU+1)); C.append([cc(a/NU, b/NV) for a, b in ((i, j), (i+1, j), (i+1, j+1), (i, j+1))])
 S.add(pts, F, C)
 # the shutters: a shell of slats that rolls over the window like an eyelid. Its own middle is the middle of the window
+LIP = math.radians(-26)                                       # where the lid ends when it sleeps. The game turns it up by 66 degrees and squashes it flat (`lid` in mill.json)
 def lid(name):
-    L = Pile(7); R = ER+.13; n = 8; m = 28; q0, q1 = -math.pi/2*.99, math.pi/2*.86
-    def shell(r_, dep, col, flip):
-        pts = []; F = []; C = []; K_ = n*3
+    L = Pile(7); R = ER-.05; m = 30; n = 10; K_ = n*3; q1 = LIP+math.radians(140); tone = [L.r.uniform(.15, .85) for _ in range(n)]
+    def shell(r_, col, flip):                                  # part of a ball, from the lip up and over into the wall behind, so no gap opens above it
+        pts = []; F = []; C = []
         for j in range(K_+1):
-            q = q0+(q1-q0)*j/K_; groove = .035*(1 if j % 3 else 0) if not flip else 0
-            for i in range(m+1): p = -math.pi/2+i/m*math.pi; rr = r_+groove; pts.append(V((math.sin(p)*rr, -math.cos(p)*math.cos(q)*rr*dep, math.cos(p)*math.sin(q)*rr)))
+            q = LIP+(q1-LIP)*j/K_; g = 0 if flip else .03*(1 if j % 3 else 0)
+            for i in range(m+1): p = -math.pi/2+i/m*math.pi; pts.append(V((math.sin(p)*(r_+g), -math.cos(p)*math.cos(q)*(r_+g), math.cos(p)*math.sin(q)*(r_+g))))
         for j in range(K_):
-            for i in range(m):
-                k = j*(m+1)+i; f = (k, k+1, k+m+2, k+m+1); F.append(f[::-1] if flip else f); c = col(j, i); C.append([c]*4)
+            for i in range(m): k = j*(m+1)+i; f = (k, k+1, k+m+2, k+m+1); F.append(f[::-1] if flip else f); C.append([col(j)]*4)
         L.add(pts, F, C)
-    tone = [L.r.uniform(.25, .75) for _ in range(n)]
-    shell(R, .56, lambda j, i: tuple(v*(.62 if j % 3 == 0 else 1.0+.18*(j % 3 == 2)) for v in ramp(['#c0504e', '#e27a5c', '#f6a070'], tone[min(n-1, j//3)])), False); shell(R-.10, .56, lambda j, i: ramp(['#4c1c34', '#7c3444'], j/24), True)
-    for q in (q0, q1):                                        # its lip: a round wooden bow along both edges
-        P = [V((math.sin(p)*(R-.03), -math.cos(p)*math.cos(q)*(R-.03)*.56, math.cos(p)*math.sin(q)*(R-.03))) for p in [-math.pi/2+i/m*math.pi for i in range(m+1)]]; L.tube(P, .085, lambda t, a: ramp(GOLD if q == q0 else WOOD, .55), n=7)
-    for i in range(9):                                        # lashes: small pegs along the lip, longer in the middle
-        p = (i-4)*.27; e = V((math.sin(p)*(R-.02), -math.cos(p)*math.cos(q0)*R*.56-.02, math.cos(p)*math.sin(q0)*(R-.03))); d = V((math.sin(p)*.35, -.62, -.55)).normalized()*(.34-.018*abs(i-4)**1.5); L.tube([e, e+d*.5+V((0, 0, -.02)), e+d+V((0, -.02, .03))], [.055, .046, .022], ramp(WOOD, .22), n=6)
-    for s_ in (-1, 1): L.lathe(frame((s_*(R+.02), 0, 0), (0, 0, 1), (0, 1, 0), (s_, 0, 0)), [(.21, -.08), (.21, .08), (.10, .16), (0, .18)], ramp(GOLD, .6), n=14)
+    shell(R, lambda j: tuple(v*(.66 if j % 3 == 0 else 1.0+.14*(j % 3 == 2)) for v in ramp(['#c8584e', '#e47e5c', '#f4a274'], tone[min(n-1, j//3)])), False); shell(R-.10, lambda j: ramp(['#7c3444', '#4c1c34'], j/K_), True)
+    edge_ = lambda p, r_, dq=0: V((math.sin(p)*r_, -math.cos(p)*math.cos(LIP+dq)*r_, math.cos(p)*math.sin(LIP+dq)*r_)); ps = [-math.pi/2+i/m*math.pi for i in range(m+1)]
+    L.tube([edge_(p, R-.01, -.03) for p in ps], [.03+.075*math.cos(p)**.5 for p in ps], ramp(GOLD, .55), n=8); L.tube([edge_(p, R+.02, .06) for p in ps[1:-1]], .035, lin('#6a2438'), n=6)
+    for i in range(9):                                        # lashes, longer in the middle
+        p = (i-4)*.27; e = edge_(p, R, -.05); o = edge_(p, 1, -.5); d = V((o.x*1.1, o.y*1.3, o.z*1.0-.15)).normalized()*(.46-.02*abs(i-4)**1.5); L.tube([e, e+d*.5+V((0, 0, -.05)), e+d+V((0, -.05, .06))], [.075, .06, .02], lin('#4a2030'), n=6)
     return L.mesh(name)
 Pn = Pile(2)                                                  # the glass, lit or dark in the game
 for M_ in EYES: Pn.lathe(M_ @ ERAY @ Matrix.Translation((0, 0, .04)), [(ER+.05, 0), (ER*.75, .06), (ER*.4, .11), (0, .13)], (1, 1, 1), n=28)
