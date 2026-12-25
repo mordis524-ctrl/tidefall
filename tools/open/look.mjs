@@ -13,6 +13,7 @@ const S = {
   async cliff() { await go(74, 30, 90, 8); await shot('cliff'); },
   async up() { await go(-12, 60, 0, -25); await shot('up'); await go(-12, 60, 0, 60); await shot('down'); },
   async brink() { await go(14, -184, 0, 8); await shot('brink'); }, async puffs() { await go(-88, 20, 300, 6); await shot('puffs'); },
+  async bridge() { const B = [124, 45]; await go(B[0], B[1], 90, 14); await shot('bridgeOver'); for (const [n, yaw, q] of [['bridgeUnder', 0, 14], ['bridgeUnder2', 90, 14], ['bridgeUnder3', 0, 50]]) { await p.evaluate(([x, z]) => { tfLand.go(x, z, true); }, B); await G.step(20, false); await p.evaluate(([y, q]) => { tfOpen.rig.look(y, q); tfOpen.rig.reset(); }, [yaw, q]); await G.step(20, false); await shot(n); console.log('   under', await p.evaluate(() => tfOpen.lift.hero.under + ', ' + tfOpen.lift.heroY.toFixed(1) + ' high, arch at ' + tfOpen.H.deckAt(tfOpen.P.x, tfOpen.P.z)?.toFixed(1))); } },
   async fight() { await go(14, 66, 0, 13, 10); await p.evaluate(() => tfLand.camps.reset()); await p.evaluate(() => { tfLand.st.invuln = 0; }); await G.step(60, false); await shot('fight0'); await p.keyboard.down('KeyW'); await G.step(20, false); await p.keyboard.up('KeyW'); await p.evaluate(() => tfOpen.hands.press('light')); for (let i = 0; i < 8; i++) { await G.step(5, false); await shot('fight' + (i + 1)); } await p.evaluate(() => tfOpen.hands.release('light')); },
 };
 for (const w of want) { if (S[w]) await S[w](); else { const [x, z, yaw, pitch] = w.split('_').map(Number); await go(x, z, yaw || 0, pitch || 13); await shot(w); } }

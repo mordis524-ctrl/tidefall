@@ -27,7 +27,7 @@ export function createCombo(rules = C) {
       else idle += dt;
       if (idle > rules.forget) place = lights = 0;
       let next = queue.shift(); if (!next) { const L = down.light > rules.hold ? down.light : -1, H = down.heavy > rules.hold ? down.heavy : -1; if (L > 0 || H > 0) next = { kind: H > 0 && (L < 0 || H < L) ? 'heavy' : 'light', good: false, held: true }; }      // both held: the one pressed last
-      if (next) { place++; now = { name: nameOf(next.kind, lights, place), kind: next.kind, good: next.good, held: !!next.held }; if (next.kind === 'light') lights++; t = Math.min(idle, dt); landed = false; idle = 0; out.push({ swing: now.name, big: !!SWINGS[now.name].big, place, good: now.good }); }
+      if (next) { if (place >= rules.hits) place = lights = 0; /* the third one was broken off by a dodge */ place++; now = { name: nameOf(next.kind, lights, place), kind: next.kind, good: next.good, held: !!next.held }; if (next.kind === 'light') lights++; t = Math.min(idle, dt); landed = false; idle = 0; out.push({ swing: now.name, big: !!SWINGS[now.name].big, place, good: now.good }); }
       return out;
     },
   };

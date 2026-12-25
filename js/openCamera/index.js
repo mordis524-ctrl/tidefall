@@ -25,7 +25,7 @@ import { createHide } from './hide.js';
 const DEG = 180 / Math.PI, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export function createOpen(game) {
   const { G, st, player, enemies, camera, scene, coop, NEW, heroModel, bossScene } = game, lift = G.vale?.lift; if (!lift || coop.on) return null;
-  const { H, land } = lift.H ? { H: lift.H, land: G.vale.land } : {}, solid = createSolid({ land, H, mill: NEW.windmill }), height = (x, z) => solid(x, z, lift.hero.under), rig = createRig(height), P = player.position;
+  const { H, land } = lift.H ? { H: lift.H, land: G.vale.land } : {}, solid = createSolid({ land, H, mill: NEW.windmill }), height = (x, z) => solid(x, z, lift.hero.under), ceiling = (x, z) => { if (!lift.hero.under) return 1e9; const d = H.deckAt(x, z); return d === null || d === undefined ? 1e9 : d - 1.9; }, rig = createRig(height, ceiling), P = player.position;
   const html = document.documentElement, plain = { fov: camera.fov, near: camera.near }, moved = { x: 0, z: 0 };
   let y = null, was = { x: P.x, z: P.z }, v = { x: 0, z: 0 }, free = false, calm = 0, rested = 9, held = 0, dt = .016, ended = false;
 

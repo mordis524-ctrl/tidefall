@@ -10,7 +10,7 @@ import { CAMERA as C } from '../data/openCamera.js';
 const RAD = Math.PI / 180, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, k) => a + (b - a) * k, soft = k => k * k * (3 - 2 * k), toward = (a, b, rate, dt) => a + (b - a) * (1 - Math.exp(-dt * rate));
 const wrap = a => { a %= 360; return a > 180 ? a - 360 : a < -180 ? a + 360 : a; };
 
-export function createRig(height) {
+export function createRig(height, ceiling = () => 1e9) {          // ceiling(x, z) = the underside of a bridge he walks below
   let yaw = 0, pitch = C.start, lift = 0, dist = C.far, back = C.far, fight = 1, hand = 0, fresh = true;
   const out = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0, dist: 0, fov: C.fov, blocked: false };
   // how far a line of sight from (x, y, z) backward gets before it comes too near to the ground or a rock
@@ -19,7 +19,7 @@ export function createRig(height) {
     for (let d = .5; ; d += .3) {
       const last = d >= most; if (last) d = most;
       const X = x + bx * d, Z = z + bz * d, wide = Math.min(1, d / 2.5), need = C.skin * wide, Y = y + up * d;
-      if (Math.max(height(X, Z), height(X + sx * wide, Z + sz * wide), height(X - sx * wide, Z - sz * wide)) + need > Y || height(X + bx * .5, Z + bz * .5) > Y + .5) return Math.max(0, d - .3);      // the last part: a wall is felt half a meter before it
+      if (Math.max(height(X, Z), height(X + sx * wide, Z + sz * wide), height(X - sx * wide, Z - sz * wide)) + need > Y || height(X + bx * .5, Z + bz * .5) > Y + .5 || ceiling(X, Z) < Y + .35) return Math.max(0, d - .3);      // the last part: a wall is felt half a meter before it
       if (last) return most;
     }
   }
