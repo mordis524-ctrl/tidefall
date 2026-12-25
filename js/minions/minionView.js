@@ -6,6 +6,8 @@ import * as THREE from 'three';
 import { glowTex } from '../core.js';
 import { NEW } from '../data/newLooks.js';
 import { MINION_RULES } from '../data/minions.js';
+import { chargeFires, spearSeconds } from '../fx/skillFx.js';   // SKILLS
+import { SKILL_ANIMATIONS } from '../data/animationsSkills.js';
 
 const GREEN = new THREE.Color('#5dff9a');
 const hot = (hex, k = 1.6) => new THREE.Color(hex).multiplyScalar(k);   // above 1 = blooms
@@ -65,8 +67,9 @@ function ringMat(hex) {
   return S.ringMats.get(hex);
 }
 
-export function createMinionView({ scene, spawnModel, MODELS, groundY, sfx, player, enemyPos }) {
+export function createMinionView({ scene, spawnModel, MODELS, groundY, sfx, player, enemyPos, draw = null }) {
   const S = shared();
+  const SPEAR = NEW.skillEffects && draw ? SKILL_ANIMATIONS.find(a => a.id === 'boneThrow').settings : null, charge = SPEAR && chargeFires(scene, SPEAR), backs = [];   // SKILLS: Bone Rush like its button
   const objs = new Map();     // minion id -> view object
   const fx = [];              // {obj, life, max, upd, own: [materials to dispose]}
   let armor = null;           // bone armor orbit around the hero
@@ -192,14 +195,20 @@ export function createMinionView({ scene, spawnModel, MODELS, groundY, sfx, play
   function look(type, d) {
     if (type === 'raiseCircle') { runeCircle(d.x, d.z, 1.4 + d.n * .2, 1.6, .9, '#3dff86', .7); pulseRing(d.x, d.z, .3, 1.8, .5); }
     else if (type === 'command') {
-      streak({ x: player.position.x, z: player.position.z }, d, '#8dffb0');
-      for (const m of d.minions) { const o = objs.get(m.id); if (o) streak({ x: m.x, z: m.z }, d, '#5dff9a'); }
+      let wait = 0;
+      if (SPEAR) {   // SKILLS: a bone spear flies ahead, the mark appears where it lands
+        const from = { x: player.position.x, z: player.position.z }; wait = spearSeconds(SPEAR, Math.hypot(d.x - from.x, d.z - from.z));
+        draw('boneThrow', from, { aim: () => enemyPos(d.ref) }, { to: [+d.x.toFixed(2), +d.z.toFixed(2)] });
+      } else {
+        streak({ x: player.position.x, z: player.position.z }, d, '#8dffb0');
+        for (const m of d.minions) { const o = objs.get(m.id); if (o) streak({ x: m.x, z: m.z }, d, '#5dff9a'); }
+      }
       const mat = S.runeMat.clone(); mat.color = hot('#8dffb0', 1.7);
       const mk = new THREE.Mesh(S.discGeo, mat); mk.userData.ol = true; mk.renderOrder = 3; scene.add(mk);
-      marks.push({ mk, mat, ref: d.ref, t: 0, life: d.seconds });
+      mat.opacity = 0; marks.push({ mk, mat, ref: d.ref, t: 0, life: d.seconds, wait });
       sfx('boneCommand');
     }
-    else if (type === 'boneArmor') { startArmor(d.seconds); for (const m of d.minions) motes(m.x, gy(m.x, m.z) + 1, m.z, new THREE.Color(1, 1, .92), 5, 1.5, .6, .26, .6); sfx('boneArmor'); }
+    else if (type === 'boneArmor') { if (!NEW.skillEffects || !NEW.statusLooks) startArmor(d.seconds); /* SKILLS: else the cage and the outline come with the shield itself (js/game/statusLooks.js) */ for (const m of d.minions) motes(m.x, gy(m.x, m.z) + 1, m.z, new THREE.Color(1, 1, .92), 5, 1.5, .6, .26, .6); sfx('boneArmor'); }
     else if (type === 'armyCircle') {
       if (NEW.bigUltimates) return;   // ULTIMATES: js/fx/ultimates.js draws it, with its own sound
       runeCircle(d.x, d.z, d.radius + .6, 2.4, .5, '#3dff86', .38); pulseRing(d.x, d.z, .5, d.radius + 1.5, .9); pulseRing(d.x, d.z, .2, d.radius * .6, .7, '#b8ffcf');
@@ -266,7 +275,8 @@ export function createMinionView({ scene, spawnModel, MODELS, groundY, sfx, play
       if (m.rush > 0 || m.shield > 0 || m.dead) { if (rm.userData.shared) { o.ring.material = rm.clone(); o.ring.material.userData = {}; } o.ring.material.opacity += (want - o.ring.material.opacity) * Math.min(1, dt * 8); }
       else if (o.ring.material !== ringMat(m.def.ring)) { o.ring.material.dispose(); o.ring.material = ringMat(m.def.ring); }
       o.ring.scale.setScalar(m.rush > 0 ? 1.15 + .1 * Math.sin(performance.now() / 90) : 1);
-      if (m.rush > 0 && m.mv && (o.trailT -= dt) <= 0) { o.trailT = .07; motes(o.root.position.x, y + .5, o.root.position.z, hot('#5dff9a', 1.3), 2, .8, .3, .3, .45); }
+      if (charge) { o.fire = Math.min(1, Math.max(0, (o.fire || 0) + (m.rush > 0 && m.mv && !m.dead && m.rise <= 0 ? dt * 7 : -dt * 5))); if (o.fire > .02) backs.push({ x: o.root.position.x, y, z: o.root.position.z, yaw: o.g.rotation.y, k: o.fire }); }   // SKILLS
+      else if (m.rush > 0 && m.mv && (o.trailT -= dt) <= 0) { o.trailT = .07; motes(o.root.position.x, y + .5, o.root.position.z, hot('#5dff9a', 1.3), 2, .8, .3, .3, .45); }
       if (m.hurtT > .2) o.g.position.y += .04;
       animate(o, m, dt);
     }
@@ -276,12 +286,13 @@ export function createMinionView({ scene, spawnModel, MODELS, groundY, sfx, play
       if (!o.sink) smoke(o.root.position.x, o.root.position.z, 1);
       objs.delete(id);
     }
+    if (charge) { charge.show(backs, dt); backs.length = 0; }
     // command marks over the rushed enemy
     for (let i = marks.length - 1; i >= 0; i--) {
-      const k = marks[i]; k.t += dt; const p = enemyPos(k.ref);
+      const k = marks[i]; k.t += dt; const p = enemyPos(k.ref), on = k.t - k.wait;
       if (!p || k.t > k.life) { scene.remove(k.mk); k.mat.dispose(); marks.splice(i, 1); continue; }
       k.mk.position.set(p.x, gy(p.x, p.z) + .07, p.z); k.mk.rotation.y -= dt * 2.5;
-      const s = 2.1 + .15 * Math.sin(k.t * 8); k.mk.scale.set(s, 1, s); k.mat.opacity = Math.min(1, k.t * 5, (k.life - k.t) * 2);
+      const s = 2.1 + .15 * Math.sin(k.t * 8); k.mk.scale.set(s, 1, s); k.mat.opacity = Math.max(0, Math.min(1, on * 5, (k.life - k.t) * 2)); if (on >= 0 && k.wait) { k.wait = 0; sfx('boneCrumble'); }
     }
     updArmor(dt, shieldUp);
     for (let i = fx.length - 1; i >= 0; i--) {
@@ -292,7 +303,7 @@ export function createMinionView({ scene, spawnModel, MODELS, groundY, sfx, play
   function clear() {
     for (const o of objs.values()) scene.remove(o.root); objs.clear();
     for (const k of marks) { scene.remove(k.mk); k.mat.dispose(); } marks.length = 0;
-    if (armor) armor.grp.visible = false;
+    if (armor) armor.grp.visible = false; charge?.show([], 0);
   }
   // SPEED: one of everything a necromancer draws, for the loading screen
   function warm(defs) {

@@ -41,7 +41,7 @@ export const engine = createAbilityEngine({
   moveCaster:(x,z)=>{player.position.x=x;player.position.z=z;G.moving=false;st.target=null;},
 });
 // MINIONS: skeletons and other summoned fighters (Necromancer kit). Rules js/minions/minionRules.js, looks js/minions/minionView.js.
-export const minions=createMinions({scene,spawnModel,MODELS,groundY,collide,walkable,sfx,player,st,enemies,damageEnemy:(...a)=>damageEnemy(...a),wards:()=>G.wards,toast,isTown:()=>IS_TOWN,kit:()=>G.kit,blocked:(x,z)=>!!dungeon?.shutOut(x,z)});   // MINIONS: blocked = shut out by a sealed run gate (they blink in with the hero)
+export const minions=createMinions({scene,spawnModel,MODELS,groundY,collide,walkable,sfx,player,st,enemies,damageEnemy:(...a)=>damageEnemy(...a),wards:()=>G.wards,toast,isTown:()=>IS_TOWN,draw:(id,at,mine,o)=>{visuals.play(id,{origin:new THREE.Vector3(at.x,groundY(at.x,at.z),at.z),overrides:{...o,...mine}});share.play(id,at,o);}/* SKILLS: the friend sees it too */,kit:()=>G.kit,blocked:(x,z)=>!!dungeon?.shutOut(x,z)});   // MINIONS: blocked = shut out by a sealed run gate (they blink in with the hero)
 // SLOW: an enemy moves slower for a while (Frost Nova, Riptide Roll). The original speed comes back when the timer runs out.
 const nameOf=id=>Object.values(G.kit).find(a=>a?.id===id)?.name||'';
 function slowEnemy(e,f,sec,quiet,from=G.kit.S?.name){status.set(e,'chill',{seconds:sec,slow:Math.min(.9,f),from});/* STATUS */if(coop.guest)coop.tellFoe('slow',e,f,sec);e.baseSpd??=e.spd;e.slowT=Math.max(e.slowT||0,sec);e.spd=e.baseSpd*(1-Math.min(.9,f));if(quiet)return;/* an ultimate shows it in its own way */const c=new THREE.Color(.5,1.6,2.6);burst(e.g.position.x,1,e.g.position.z,c,6);share.burst(e.g.position.x,1,e.g.position.z,c,6);}

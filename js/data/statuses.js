@@ -28,6 +28,7 @@ export const STATUSES = {
   warCry: { name: 'War Cry', good: true, icon: 'horn', color: '#ffc457', weight: 95, best: 'mul', body: 'strong', text: n => `You hit ${pct(n.mul - 1)} harder.`, foe: n => `Hits ${pct(n.mul - 1)} harder.` },
   safe: { name: 'Untouchable', good: true, icon: 'star', color: '#fff0b0', weight: 94, body: 'shield', shell: [1.5, 1.05, .3], text: () => 'Nothing can hurt you.', foe: () => 'Nothing can hurt your friend.' },
   shield: { name: 'Shield', good: true, icon: 'shield', color: '#8ff5e6', weight: 88, sum: 'amount', body: 'shield', shell: [.25, 1.25, 1.1], text: n => `Soaks up the next ${num(n.amount)} damage.`, foe: n => `Soaks up the next ${num(n.amount)} damage.` },
+  boneArmor: { name: 'Bone Armor', good: true, icon: 'shield', color: '#b9f5c4', weight: 89, sum: 'amount', body: 'boneArmor', text: n => `Soaks up the next ${num(n.amount)} damage.`, foe: n => `Soaks up the next ${num(n.amount)} damage.` },   // SKILLS: the Necromancer's shield (switch `skillEffects`)
   undertow: { name: 'Undertow', good: true, icon: 'wave', color: '#7cc8ff', weight: 87, body: 'shield', shell: [.15, .7, 1.5], text: n => `The water shield swallows the next big hit, ${num(n.big)} damage or more.`, foe: () => 'A water shield swallows the next big hit.' },
   swift: { name: 'Swift', good: true, icon: 'wing', color: '#9df7c8', weight: 70, best: 'speed', text: n => `You run ${pct(n.speed)} faster.`, foe: n => `Runs ${pct(n.speed)} faster.` },
   stormCrown: { name: 'Storm', good: true, icon: 'bolt', color: '#c9b2ff', weight: 66, text: n => `Lightning strikes for ${pct(n.damage)} of your damage, ${Math.round(1 / n.every * 10) / 10} times a second.`, foe: () => 'Calls down lightning.' },
@@ -66,6 +67,7 @@ export const BODY = {
   chill: { rank: 60, tint: [[.2, .5, 1.15], .4], rim: [[.2, .62, 1.4], .65], line: [.05, .4, 1.35], wide: 1.8, pieces: 'frost' },
   strong: { rank: 40, pieces: 'strength' },   // no paint on the body: only the arms, the weapon and the sign over the head
   bleed: { rank: 30, pieces: 'drops' },
+  boneArmor: { rank: 50, rim: [[.14, .8, .3], .2], line: [.16, .92, .32], wide: 4.2, pulse: 1.7, cage: true },   // SKILLS: a glowing outline while the shield holds; cage = the ribs that snap shut first and the bones that burst off at the end
   stun: { rank: 20, pieces: 'stars' },
   shield: { rank: 10, shell: true },
 };

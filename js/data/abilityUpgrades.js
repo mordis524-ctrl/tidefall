@@ -5,6 +5,7 @@
 // weight = how heavy its hits feel: light, medium, heavy or ultimate (js/data/hitFeel.js).
 // Each rank's set is an absolute replacement, applied cumulatively in rank order.
 import { CD } from './abilities.js';
+import { NEW } from './newLooks.js';
 
 export const ABILITY_RANK_RULES = {
   rankLevels: [4, 10, 18],
@@ -184,6 +185,7 @@ export const ABILITIES = {
   briarLash: {
     name: 'Briar Lash', icon: 'briarlash', owner: 'summoner', slot: 'Q', effect: 'lineProjectile', weight: 'medium',
     look: { travel: 'briar', impact: 'roots', sound: 'arrow' },
+    marbleLook: { travel: 'vineWhip', impact: 'vineCoil', sound: 'whipCrack' },   // SKILLS: with the switch `skillEffects`
     base: { cooldownSeconds: 3, speedMps: 18, stunSeconds: .55, knockback: 0, rangeM: 8, widthM: 1.2, damageMultiplier: 1.65, maxTargets: 3 },
     ranks: [
       { set: { damageMultiplier: 1.85 } },
@@ -269,6 +271,10 @@ export const ABILITIES = {
     ],
   },
 };
+
+// SKILLS: marbleLook = the look that matches the skill's marble button. One switch for all of them: `skillEffects` in js/data/newLooks.js.
+// The Necromancer's three are drawn by js/minions/minionView.js and js/game/statusLooks.js, with the same switch.
+if (NEW.skillEffects) for (const a of Object.values(ABILITIES)) if (a.marbleLook) a.look = a.marbleLook;
 
 // Convenience view derived from the catalog: do not create another independent rank table.
 export const ABILITY_UPGRADES = Object.fromEntries(
