@@ -2,6 +2,7 @@
 // dandelions and round to the hill, then it comes back. Once per hero (hero.bloom.seen). Any key or click ends it. Test: &arrival on the link plays it every time.
 import { filmPose } from '../film.js';
 import { puff } from './sounds.js';
+import { lettering, wasHere } from '../../zoneTitle/zoneTitle.js';
 
 const FILM = { seconds: 13.2, back: 3.0, title: [5.6, 10.4], keys: [        // [second, x, height, z, which way in degrees (0 = north, + = east), up]
   [0, -7.6, 17.2, 117, 2, 1], [2.2, -8, 18.4, 107, -10, 3], [4.8, -13, 23, 95, -50, 5], [6.6, -10, 26.5, 90, -38, 5], [9.4, 3, 31, 84, 12, 3], [13.2, 6, 32, 82, 20, 2]] };
@@ -12,7 +13,7 @@ const ease = (t, a, b) => { const k = Math.min(1, Math.max(0, (t - a) / (b - a))
 export function createArrival({ land, env, views, params, ahead }) {
   const always = params.has('arrival'), never = params.has('noarrival') || params.has('spot') || params.has('gray'); let t = -1, ui = null, css = null, leave = 0, inPass = false, done = false, gust = 0;
   const seen = () => { const h = env.hero(); return h ? (h.bloom ??= {}).seen : true; }, skip = e => { if (t < .5) return; e.preventDefault(); e.stopPropagation(); if (!leave && t < FILM.seconds - FILM.back) { leave = 1; t = FILM.seconds - FILM.back; } };
-  function start() { done = true; t = 0; leave = 0; gust = 0; css = document.createElement('style'); css.textContent = CSS; ui = document.createElement('div'); ui.className = 'bloomLook shut'; ui.innerHTML = '<i></i><i></i><h1></h1>'; ui.lastChild.textContent = land.name; document.head.append(css); document.body.append(ui); requestAnimationFrame(() => ui?.classList.remove('shut')); document.documentElement.classList.add('landFilmOn'); for (const e of ['keydown', 'pointerdown']) addEventListener(e, skip, true); }
+  function start() { done = true; t = 0; leave = 0; gust = 0; css = document.createElement('style'); css.textContent = CSS; ui = document.createElement('div'); ui.className = 'bloomLook shut'; ui.innerHTML = '<i></i><i></i><h1></h1>'; if (!wasHere()) { ui.lastChild.textContent = land.name; lettering(ui.lastChild, land.id); }          /* the title card has said it a moment ago */ document.head.append(css); document.body.append(ui); requestAnimationFrame(() => ui?.classList.remove('shut')); document.documentElement.classList.add('landFilmOn'); for (const e of ['keydown', 'pointerdown']) addEventListener(e, skip, true); }
   function end() { if (t < 0) return; t = -1; views.drive(null); for (const e of ['keydown', 'pointerdown']) removeEventListener(e, skip, true); document.documentElement.classList.remove('landFilmOn'); const a = ui, b = css; a.classList.add('shut'); a.style.pointerEvents = 'none'; a.lastChild.style.opacity = 0; setTimeout(() => { a.remove(); b.remove(); }, 1200); ui = css = null; const h = env.hero(); if (h) { (h.bloom ??= {}).seen = 1; env.save?.(); } }
   let wide = 0; const LOOK = land.overlooks[0].at;          // on the balcony the game's camera steps back and looks further ahead, so the land below is in the picture
   return {
