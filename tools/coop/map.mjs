@@ -6,7 +6,8 @@ import { openDuo, server } from './run.mjs';
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i < 0 ? d : process.argv[i + 1]; }, seed = +arg('seed', 11);
 const LAST = arg('last') ? arg('last') !== 'none' : arg('zone', 'drownedKeep') === 'drownedKeep';   // somebody lives behind the last door: the map ends with him
 const WHERE = { emberDepths: ['rejects', 'molds', 'drop'], iceCaverns: ['wide', 'slope', 'slope'] }[arg('zone', '')] || ['drying', 'lock', 'ropes'];   // where the friend leaves, where both fall, where the friend falls
-const d = await openDuo({ seed, lag: 60, jitter: 30, w: 320, h: 200, hostExtra: process.argv.includes('--strong') ? '&strong' : '', extra: '&map=new' + (arg('new') ? '&new=' + arg('new') : '') + (arg('last') ? '&last=' + arg('last') : '') }), t0 = Date.now(); let bad = 0;
+const DEMO = process.argv.includes('--demo');   // the new Keep as the demo has it: real heroes, their place cards, the closing page
+const d = await openDuo({ seed, lag: 60, jitter: 30, w: 320, h: 200, ...(DEMO ? { guestExtra: '&cls=mage' } : {}), hostExtra: DEMO ? '&cls=warrior' : process.argv.includes('--strong') ? '&strong' : '', extra: (DEMO ? '&demo' : '&map=new') + (arg('new') ? '&new=' + arg('new') : '') + (arg('last') ? '&last=' + arg('last') : '') }), t0 = Date.now(); let bad = 0;
 const ok = (name, yes, more) => { if (!yes) bad++; console.log((yes ? 'ok    ' : 'WRONG ') + name, more === undefined ? '' : JSON.stringify(more)); };
 if (process.argv.includes('--talk')) d.page.on('console', m => { if (m.text().startsWith('MAP')) console.log(m.text()); });
 const r = await d.page.evaluate(async ({ from, limit, plain, seed, last, where }) => {
