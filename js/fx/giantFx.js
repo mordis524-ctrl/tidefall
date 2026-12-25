@@ -14,10 +14,10 @@ export function createMarks(scene, colors) {
   function add(m) {
     const long = m.shape === 'lane', size = long ? Math.max(m.len, m.width) : m.r * 2;
     const u = { kind: { value: SHAPES[m.shape] }, k: { value: 0 }, dim: { value: 1 }, time: { value: 0 }, r: { value: m.r || 0 }, inner: { value: m.inner || 0 }, half: { value: m.half || 0 }, len: { value: m.len || 0 }, wide: { value: (m.width || 0) / 2 },
-      hole: { value: new T.Vector2(...(m.hole || [0, 0])) }, ink: { value: C(colors.ink) }, fill: { value: C(m.color || (m.shape === 'safe' ? colors.safe : colors.danger)) }, edge: { value: C(m.edge || (m.shape === 'safe' ? colors.safeEdge : colors.edge)) } };
+      hole: { value: new T.Vector2(...(m.hole || [0, 0])) }, ink: { value: C(colors.ink) }, bed: { value: colors.bed ?? .34 } /* BLOOM: bright grass needs a darker bed */, fill: { value: C(m.color || (m.shape === 'safe' ? colors.safe : colors.danger)) }, edge: { value: C(m.edge || (m.shape === 'safe' ? colors.safeEdge : colors.edge)) } };
     const mat = new T.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2,
       vertexShader: 'varying vec2 p;void main(){p=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-      fragmentShader: `varying vec2 p;uniform int kind;uniform float k,dim,time,r,inner,half_,len,wide;uniform vec2 hole;uniform vec3 ink,fill,edge;
+      fragmentShader: `varying vec2 p;uniform int kind;uniform float k,dim,time,r,inner,half_,len,wide,bed;uniform vec2 hole;uniform vec3 ink,fill,edge;
         float h(vec2 q){return fract(sin(dot(q,vec2(12.98,78.23)))*43758.5);}float n(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
         void main(){float l=length(p),d=r-l,g=l/r;                                     // d: metres inside the shape · g: 0..1, which part fills first
           if(kind==1){d=min(d,l-inner);g=(l-inner)/(r-inner);}
@@ -26,8 +26,8 @@ export function createMarks(scene, colors) {
           if(kind==4){vec2 q=abs(p)-hole;d=min(d,length(max(q,0.))+min(max(q.x,q.y),0.));g=1.-clamp(d/6.,0.,1.);}
           float w=.10+.05*n(p*2.+time);if(d<-.10)discard;float rag=.35*(n(p*1.7)-.5)+.18*(n(p*5.)-.5);
           float full=smoothstep(.06,-.06,g+rag*.35-k*1.08),rim=smoothstep(w,w*.45,abs(d)),glow=smoothstep(.9,0.,d)*.5;
-          float stroke=.75+.5*n(vec2(atan(p.x,p.y)*7.,l*3.));vec3 c=mix(ink,fill,clamp(full*stroke*.85+glow,0.,1.));float a=mix(.34,.62,full)+glow*.35;
-          if(kind==5){float s=.5+.5*sin(time*5.-l*2.6);c=mix(ink,fill,.45+.35*s);a=.34+.16*s;}
+          float stroke=.75+.5*n(vec2(atan(p.x,p.y)*7.,l*3.));vec3 c=mix(ink,fill,clamp(full*stroke*.85+glow,0.,1.));float a=mix(bed,max(bed,.62),full)+glow*.35;
+          if(kind==5){float s=.5+.5*sin(time*5.-l*2.6);c=mix(ink,fill,.45+.35*s);a=bed+.16*s;}
           c=mix(c,edge,rim);a=mix(a,.96,rim);float last=smoothstep(.86,1.,k);c=mix(c,vec3(1.,.96,.86),last*.35*(kind==5?0.:1.));
           gl_FragColor=vec4(c,a*smoothstep(-.10,.0,d)*min(1.,k*9.)*dim);}`.replace(/half_/g, 'halfA') });
     u.halfA = u.half;
