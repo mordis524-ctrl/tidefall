@@ -39,6 +39,8 @@ ok('grid: right, down, left, up', nextTo(grid[5], grid, 'right') === 6 && nextTo
 ok('grid: the edge is the edge', nextTo(grid[3], grid, 'right') === -1);
 const mix = [box(0, 0, 400, 40), box(0, 60, 190, 40), box(210, 60, 190, 40), box(100, 120, 200, 40)]; ok('a wide row over two halves over a middle one', nextTo(mix[0], mix, 'down') > 0 && nextTo(mix[1], mix, 'right') === 2 && nextTo(mix[2], mix, 'down') === 3);
 
+const wide = [box(824, 155, 84, 87), box(833, 117, 56, 28), box(262, 190, 180, 155)]; ok('sideways he stays in his row, over a gap too', nextTo(wide[0], wide, 'left') === 2);
+
 ok('every action has a button that exists', Object.keys(PLAY).every(b => b in BUTTONS) && Object.values(SHOWN).every(b => b in BUTTONS));
 ok('the buttons shown are the ones that do it', ['Q', 'W', 'E', 'R'].every(k => PLAY[SHOWN[k]] === k) && PLAY[SHOWN.S] === 'dodge' && PLAY[SHOWN.P] === 'potion' && PLAY[SHOWN.map] === 'map' && PLAY[SHOWN.bag] === 'bag');
 const words = [...HELP.map(h => h[1]), ...SWAPS.map(x => x.to || '')].join(' '); ok('every picture in the words exists', [...words.matchAll(/\{(\w+)\}/g)].every(m => NAMES.includes(m[1])), words);

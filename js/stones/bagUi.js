@@ -167,6 +167,7 @@ export function createBag(deps) {
         if (it) {
           if (left?.picking) { b.classList.toggle('fits', fitsLeft(it)); b.classList.toggle('fitsNot', !fitsLeft(it)); }
           b.addEventListener('click', e => { if (left?.picking) equipFromBag(i, 'left'); else showTip(it, e, true); });   // DRAG: a click only shows the weapon
+          if (left && canDual(hero) && fitsLeft(it)) b.dataset.left = '';   // CONTROLLER: the upper button puts it in the left hand (ITEMS in js/data/controller.js)
           b.addEventListener('dblclick', e => equipFromBag(i, e.shiftKey && canDual(hero) ? 'left' : undefined));
           draggable(b, { kind: 'bagWeapon', picture: () => picture(it), onStart: hideTip, onDrop: spot => { if (spot) equipFromBag(i, spot.classList.contains('lhand') ? 'left' : undefined); } });
           b.addEventListener('contextmenu', e => { e.preventDefault(); st.inv.splice(i, 1); deps.drop(it); render(); hideTip(); });

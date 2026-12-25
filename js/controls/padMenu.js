@@ -84,9 +84,11 @@ export function createPadMenu({ sfx = () => {} } = {}) {
     again.id = nameOf(el); last = boxOf(el);
     if (how === 'none') return; if (how === 'write') return write(el);
     if (how === 'double') el.dispatchEvent(mouse('dblclick', last)); else if (how === 'right') el.dispatchEvent(mouse('contextmenu', last, { button: 2 }));
+    else if (how === 'leftHand') el.dispatchEvent(mouse('dblclick', last, { shiftKey: true }));
     else if (how === 'carry') startCarry(el); else if (how === 'takeOff') takeOff(el);
     else if (how === 'hold') { hold = el; fire(el, point('pointerdown', (last.left + last.right) / 2, (last.top + last.bottom) / 2)); }
     else click(el);
+    if (el.matches('.lSlot')) { const fits = root.querySelector('#bag.picking .slot.fits'); if (fits) { cur = null; choose(fits, { quiet: true }); } }   // the left hand asks for a weapon: over to the first that fits
   }
   function write(el) { if (el.type === 'password') return; const from = { win, root }; board.open(el, () => { win = from.win; root = from.root; cur = null; last = boxOf(el); again.id = nameOf(el); const go = el.closest('.opName')?.querySelector('.opGo'); again(); if (go) choose(go, { quiet: true }); }); }
   function back() {
@@ -130,7 +132,7 @@ export function createPadMenu({ sfx = () => {} } = {}) {
       if (win.tabs && [...root.querySelectorAll(win.tabs)].filter(seen).length > 1) rows.push(['l1', ''], ['r1', L.tabs]);
       if (win.tabs2 && [...root.querySelectorAll(win.tabs2)].filter(seen).length > 1) rows.push(['l2', ''], ['r2', L.tabs2]);
       if (win.map) rows.push(['stickL', L.move], ['r2', L.zoom]);
-      if (win.back ? [...root.querySelectorAll(win.back)].some(seen) : !win.stay) rows.push(['east', L.back]);
+      if (win.back ? [...root.querySelectorAll(win.back)].some(seen) : !win.stay) rows.push(['east', root.querySelector('#bag.picking') ? L.cancel : L.back]);
     }
     const k = rows.join('|'); if (k === legendKey) return; legendKey = k; legend.hidden = !rows.length;
     legend.replaceChildren(...rows.map(([b, t]) => { const n = doc.createElement('span'), i = doc.createElement('i'); i.innerHTML = pic(b); n.append(i, t); n.classList.toggle('tight', !t); return n; }));

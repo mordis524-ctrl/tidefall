@@ -103,6 +103,9 @@ export const REACHABLE = 'button, input, select, textarea, a[href], summary, [ro
 // What the buttons do on some things. go = confirm, other = the left button of the four, lift = the upper one (pick it up and carry it).
 // A plain thing is clicked. double and right are the mouse's double-click and right-click; carry ends on a place that takes it (js/ui/drag.js).
 export const ITEMS = [
+  { on: '#bag.picking .slot.fits', go: 'click', say: { go: 'Left hand' } }, { on: '#bag.picking .slot:not(.empty)', go: 'click', say: { go: 'Too big' } },
+  { on: '#bag .slot[data-left]', go: 'double', other: 'right', lift: 'leftHand', say: { go: 'Equip', other: 'Drop', lift: 'Left hand' } },
+  { on: '.lSlot.empty', go: 'click', say: { go: 'Choose a weapon' } }, { on: '.lSlot', go: 'click', other: 'takeOff', say: { go: 'Choose another', other: 'Take off' } },
   { on: '#bag .slot:not(.empty)', go: 'double', other: 'right', say: { go: 'Equip', other: 'Drop' } },
   { on: '.pouch .slot.stone:not(.bench *):not(.offer *)', go: 'double', lift: 'carry', say: { go: 'Set in your weapon', lift: 'Choose a socket' } },
   { on: '.weaponCard .socket.full', go: 'double', lift: 'carry', say: { go: 'Take out' } },
@@ -160,6 +163,9 @@ export const SWAPS = [
   { on: '#tfAtlas footer span:last-child', to: '{select} or {east} Close map', whole: true },
   { on: '#bossScene .skip', to: 'Press any button to skip' }, { on: '.ldGo', to: 'Press a button to begin' },
   { on: '#aFavor small', to: '{left}' }, { on: '#aFavor2 small', to: '{right}' },
+  { on: '#tip .t', find: /Double-click: right hand\. Shift \+ double-click: left hand\./, to: '{south} right hand, {north} left hand' },
+  { on: '.lhand small', find: /^Empty\. Click, then pick a weapon\.$/, to: 'Empty. {south}, then pick a weapon.' },
+  { on: '#toast', find: /Open your Bag and click the left hand\./, to: 'Open your Bag with {up} and choose the left hand.' },
   { on: '#tip .t', find: /Drag it onto a socket, or double-click, to set it in your weapon/, to: '{south} sets it in your weapon, {north} carries it to a socket' },
   { on: '#tip .t', find: /Drag it to your pouch, or double-click, to take it out/, to: '{south} takes it out' },
   { on: '.stBubble .stHow', find: /Double-click to/, to: '{south} to' }, { on: '.stBubble .stHow', find: /Right-click to/, to: '{west} to' },

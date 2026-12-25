@@ -3,6 +3,9 @@ const mid = b => [(b.left + b.right) / 2, (b.top + b.bottom) / 2];
 // How far apart two stretches are; 0 when they overlap
 const gap = (a0, a1, b0, b1) => Math.max(0, b0 - a1, a0 - b1);
 
+// Sideways he stays in his row as long as anything stands there, however far away
+const sameRow = (a, b) => Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > Math.min(a.bottom - a.top, b.bottom - b.top) * .25;
+
 export function nextTo(from, list, way) {
   const flat = way === 'left' || way === 'right', sign = way === 'right' || way === 'down' ? 1 : -1, [fx, fy] = mid(from); let best = -1, least = Infinity;
   list.forEach((b, i) => {
@@ -11,7 +14,7 @@ export function nextTo(from, list, way) {
     const slip = Math.abs(flat ? y - fy : x - fx);
     // beside each other in the other direction too (a wide row over a small button): fine; far off to the side: last choice
     if (side > 0 && side > along * 2.6) return;
-    const score = edge + along * .22 + side * 2.4 + Math.min(slip, 400) * (side > 0 ? .3 : .12); if (score < least) { least = score; best = i; }
+    const score = edge + along * .22 + side * 2.4 + Math.min(slip, 400) * (side > 0 ? .3 : .12) + (flat && !sameRow(from, b) ? 5000 : 0); if (score < least) { least = score; best = i; }
   });
   return best;
 }
