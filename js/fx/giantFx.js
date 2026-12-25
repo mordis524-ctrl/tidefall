@@ -80,7 +80,7 @@ const KINDS = { chip: () => new T.DodecahedronGeometry(.5, 0), drop: () => new T
 let puffMap = null;   // one soft, lumpy cloud, drawn once
 function puff() { if (puffMap) return puffMap; const cv = document.createElement('canvas'); cv.width = cv.height = 64; const c = cv.getContext('2d'); for (const [x, y, r, a] of [[32, 34, 26, .75], [22, 26, 16, .6], [42, 24, 17, .6], [30, 44, 16, .5], [46, 40, 13, .5]]) { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(255,255,255,${a})`); g.addColorStop(.55, `rgba(255,255,255,${a * .55})`); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, 64, 64); } return puffMap = new T.CanvasTexture(cv); }
 export function createBits(scene, most = 220) {
-  const sets = {}, o = new T.Object3D(), col = new T.Color();
+  const sets = {}, o = new T.Object3D(), col = new T.Color(); let hx = 0, hz = 0;   // BLOOM: where solid bits hang. A land with real heights lifts them by the ground under that point (js/land/lift.js)
   const set = kind => sets[kind] ??= (() => { const soft = kind === 'dust', mat = kind === 'chip' || kind === 'leaf' ? new T.MeshToonMaterial({ color: '#fff' }) : new T.MeshBasicMaterial({ color: '#fff', transparent: true, opacity: soft ? .5 : .9, depthWrite: false, toneMapped: kind !== 'wisp', ...(soft ? { map: puff() } : {}) });
     const m = new T.InstancedMesh(KINDS[kind](), mat, most); m.frustumCulled = false; m.count = 0; m.renderOrder = soft ? 5 : 4; m.setColorAt(0, col.set('#fff')); scene.add(m); return { m, list: [] }; })();
   // spray(kind, x, y, z, how many, colors, { speed, up, size, life, spread, pull, dir: [x, z], drag })
@@ -92,10 +92,10 @@ export function createBits(scene, most = 220) {
   function update(dt) {
     for (const k in sets) { const { m, list } = sets[k];
       for (let i = list.length - 1; i >= 0; i--) { const p = list[i]; p.t += dt; if (p.t > p.life) { list[i] = list.at(-1); list.pop(); continue; } const q = Math.exp(-p.dr * dt); p.vx *= q; p.vz *= q; p.vy = p.vy * q - p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.r += p.vr * dt; if (p.y < p.floor) { p.y = p.floor; p.vy *= -.3; p.vx *= .6; p.vz *= .6; } }
-      m.count = list.length; list.forEach((p, i) => { const v = p.t / p.life, w = p.w * (1 + p.grow * v) * (v > .7 ? (1 - v) / .3 : 1) * Math.min(1, v * 12 + .3); o.position.set(p.x, p.y, p.z); if (k === 'dust') o.rotation.set(-.93, 0, p.r * .3); else o.rotation.set(p.r, p.r * .7, p.r * .4); o.scale.setScalar(Math.max(.001, w)); o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, col.set(p.c)); });
+      if (k === 'chip' || k === 'leaf') m.position.set(hx, 0, hz); m.count = list.length; list.forEach((p, i) => { const v = p.t / p.life, w = p.w * (1 + p.grow * v) * (v > .7 ? (1 - v) / .3 : 1) * Math.min(1, v * 12 + .3); o.position.set(p.x - m.position.x, p.y, p.z - m.position.z); if (k === 'dust') o.rotation.set(-.93, 0, p.r * .3); else o.rotation.set(p.r, p.r * .7, p.r * .4); o.scale.setScalar(Math.max(.001, w)); o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, col.set(p.c)); });
       m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }
   }
-  return { spray, update, clear() { for (const k in sets) { sets[k].list.length = 0; sets[k].m.count = 0; } }, dispose() { for (const k in sets) { sets[k].m.removeFromParent(); sets[k].m.dispose(); } } };
+  return { spray, update, home(x, z) { hx = x; hz = z; }, clear() { for (const k in sets) { sets[k].list.length = 0; sets[k].m.count = 0; } }, dispose() { for (const k in sets) { sets[k].m.removeFromParent(); sets[k].m.dispose(); } } };
 }
 
 // ---- rings that run out over the ground when something heavy lands ----
