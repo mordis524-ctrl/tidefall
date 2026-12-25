@@ -18,6 +18,7 @@ export function driftAt(area, x, z, least = 0) {
   const id = D[(w * D.length) | 0], k = Math.min(1, Math.max(0, (5.6 - m) / 2.6)); return id && k > least ? { id, k } : null;
 }
 // Which ribbon lies at (x, z): -1 = none. edge = 0 in the middle of a stripe, 1 at its rim.
+const CHORDS = [[0, 5, 1], [3, 1, 4], [2, 4, 0], [5, 1, 3]];
 export function ribbonAt(land, x, z) {
   const M = land.mill.at, dx = x - M[0], dz = z - M[1], d = Math.hypot(dx, dz);
   let u, w, first; const K = land.bosses?.[0]?.at; if (K) { const a = Math.atan2(x - K[0], z - K[1]), q = Math.hypot(x - K[0], z - K[1]) + 1.2 * Math.sin(a * 5) + .7 * Math.sin(a * 11 + 1), f = (q - 23.6) / 1.9; if (Math.abs(f) < 1) return { i: 4, edge: Math.abs(f) }; if (q < 23) return null; }          // a crown of buttercups round the lion's knoll
@@ -25,9 +26,9 @@ export function ribbonAt(land, x, z) {
   else if (z > 7 && z < 93 && x > -74 && x < 74) { u = z + 9 * Math.sin(x * .047 + .6) + 3.6 * Math.sin(x * .12 + 2); w = 5.6; first = 0; const field = Math.sin(x * .058 + 1.2) + Math.sin(z * .05 + x * .02 + .4); if (field < -.72) return null; }
   else if (z < -112 && z > -186 && x < 66) { u = x * .5 + z + 7 * Math.sin(x * .05); w = 7.2; first = 4; if (Math.sin(x * .045 + 2) + Math.sin(z * .07 + x * .03) < .35) return null; }
   else return null;
-  const n = Math.floor(u / w), f = u / w - n, k = n + first; if (((k % 4) + 4) % 4 === 3) return null;                                    // every fourth stripe is grass
+  const n = Math.floor(u / w), f = u / w - n, k = n + first, m = ((k % 5) + 5) % 5; if (m > 2) return null;                                    // three stripes that go well together, then a wide calm band of grass
   const e = Math.abs(f - .5) * 2; if (e > .9) return null;
-  return { i: (((k * 5 + Math.floor(k / 4)) % 6) + 6) % 6, edge: e };
+  return { i: CHORDS[((Math.floor(k / 5) % 4) + 4) % 4][m], edge: e };
 }
 // The painter's brush: called once for each square of ground, after the paths (js/land/paint.js).
 export function brushRibbons(land, { cells, oval, roll, g, fine, free }) {
