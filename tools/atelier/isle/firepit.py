@@ -13,7 +13,7 @@ def trunk(a,b,r,seed,sag=.06):
         for j,t in enumerate(A):
             q=np.array([[cos(t)*2.2+o,sin(t)*2.2,u*L*.55]]); ridge=fbm(np.array([[cos(t)*4.6+o,sin(t)*4.6,u*L*.8+.4*sin(t*2)]]),3)[0]-.5; big=fbm(q,2)[0]-.5; k=0
             for ku,kt,kr in knots: e=hypot((u-ku)*L,(((t-kt+pi)%tau)-pi)*r)/kr; k+=.075*np.exp(-(e*2.0)**2)-.10*np.exp(-(e*5.0)**2)
-            rr=R*(1+.26*ridge+.14*big)+k; P[i,j]=c+(side*cos(t)+up*sin(t))*rr; val[i,j]=.50+.72*ridge+.12*sin(t)-1.6*max(0,-k)
+            rr=R*(1+.26*ridge+.14*big)+k; P[i,j]=c+(side*cos(t)+up*sin(t))*rr; val[i,j]=.50+.24*ridge+.10*sin(t)-1.6*max(0,-k)
     moss=np.array([[sin(t)+.55*(fbm(np.array([[cos(t)*2+o,u*L*1.6,sin(t)*2]]),3)[0]-.5)*2 for t in A] for u in U]); grid(P,np.clip(val,.1,.95),'wood',True,True)
     # the moss is a coat of its own, a finger thick, only where it lies on top
     Q=P.copy(); ok=moss>.80
@@ -26,10 +26,10 @@ def trunk(a,b,r,seed,sag=.06):
             if ok[i,j] and ok[i+1,j] and ok[i,k] and ok[i+1,k]: F+=[(I[i,j],I[i,k],I[i+1,k]),(I[i,j],I[i+1,k],I[i+1,j])]
     if F: add(Q.reshape(-1,3),F,np.clip(.50+.9*(moss-.95).ravel(),.25,.9),'ivy',True)
     for e,c0,s in ((0,P[0].mean(0),-1),(n-1,P[-1].mean(0),1)):     # the cut: a pale, even face with rings, set a little into the bark
-        rad=np.linalg.norm(P[e]-c0,axis=1).mean()*.90; K=22; al=A; rows=[]; vv=[]
+        rad=np.linalg.norm(P[e]-c0,axis=1).mean()*.90; K=30; al=A; rows=[]; vv=[]
         for k in range(K+1):
-            q=1-k/K; wob=1+.05*np.sin(al*3+seed)*q+.02*np.sin(al*7)*q; rows.append(np.array([c0+(side*cos(t)+up*sin(t))*rad*q*w_+d*s*(.035 if k else -.02) for t,w_ in zip(al,wob)])); ring=.5+.5*np.sin(q*9.5*tau/2+.5*np.sin(al*2+seed)); vv.append(.84-.07*ring-.16*(q>.93)-.0*np.exp(-(((al-1.2+pi)%tau-pi)*q*7)**2)*(q>.15)*(q<.93))
-        grid(np.array(rows),np.array(vv),'drift',True,True,0,s<0)
+            q=1-k/K; wob=1+.05*np.sin(al*3+seed)*q+.02*np.sin(al*7)*q; groove=.5+.5*np.cos(q*4.5*tau); rows.append(np.array([c0+(side*cos(t)+up*sin(t))*rad*q*w_+d*s*((.035+.012*groove) if k else -.02) for t,w_ in zip(al,wob)])); vv.append(np.full(len(al),.80+.13*groove-.22*(q>.95)-.14*(q<.07))+.05*np.sin(al*2+seed))
+        grid(np.array(rows),np.array(vv),'wood',True,True,0,s>0)
 def branch(p,q,r,seed): tube([p,((p[0]+q[0])/2+.03,(p[1]+q[1])/2+.05,(p[2]+q[2])/2),q],'wood',r,9,.55,r*.62); 
 def build():
     p=start('firepit'); r=np.random.default_rng(3)
@@ -41,7 +41,7 @@ def build():
     return p
 def stones():
     r=np.random.default_rng(5)
-    for i in range(13): a=i*tau/13+.10*r.random(); q=.93+.07*r.random(); s=.17+.07*r.random(); rock((q*sin(a),s*.42,q*cos(a)),(s*1.22,s*.92,s),50+i,3,['crag','slab','crag','cliff'][i%4],.56+.10*r.random(),yaw=a)
+    for i in range(13): a=i*tau/13+.10*r.random(); q=.93+.07*r.random(); s=.17+.07*r.random(); rock((q*sin(a),s*.42,q*cos(a)),(s*1.22,s*.92,s),50+i,4,['crag','slab','crag','cliff'][i%4],.56+.10*r.random(),yaw=a)
     for i in range(16): a=i*2.4; q=1.2+.5*r.random(); s=.03+.035*r.random(); rock((q*sin(a),s*.4,q*cos(a)),(s*1.3,s,s),90+i,1,'slab',.6)
 def burnt():
     """Logs that lean together, pale below, black above, embers in the cracks (glow goes to vertex alpha)."""

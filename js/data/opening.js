@@ -10,7 +10,7 @@ export const PLACES = {
 };
 export const MINNOW = {
   id: 'minnow', name: 'Minnow', color: '#1f8f8a',
-  look: { model: 'minnow' }, body: { url: 'assets/models/minnow.glb', height: 1.74, glow: 0x2e2e2e },   // a grown woman, about as tall as the hero
+  look: { model: 'minnow' }, body: { url: 'assets/models/minnow.glb', height: 1.74, glow: 0x2e2e2e, inkBack: .03 },   // a grown woman, about as tall as the hero
 };
 export const WORDS = {
   question: { lines: ['One question, before you wake.', 'What do you want most?'],

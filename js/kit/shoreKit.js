@@ -65,7 +65,7 @@ export const SHORE_KIT = {
         float a=t*2.+seed.y*20.,q=t*1.4+seed.x*9.;vec3 p=vec3(position.x*cos(a)-position.y*sin(a)*cos(q),position.y*sin(q)+position.x*.3,position.x*sin(a)+position.y*cos(a)*cos(q));s=seed.x;gl_Position=projectionMatrix*viewMatrix*vec4(b+p,1.);}`,
       fragmentShader: `varying float s;${toLinear}void main(){gl_FragColor=vec4(toLinear(mix(vec3(1.,.55,.76),vec3(1.,.82,.90),fract(s*7.))),1.);\n#include <colorspace_fragment>\n}` });
     own(o, { receive: false }); o.frustumCulled = false; ctx.scene.add(o);
-    const near = flames.length ? closeFire(ctx.scene, flames.shift(), 1.9) : null;   // the beach fire, first in the list, seen from close by
+    const near = flames.length ? closeFire(ctx.scene, flames.shift(), 1.5) : null;   // the beach fire, first in the list, seen from close by
     makeFlames(ctx, flames); for (const [x, y, z, h] of flames) glow(ctx, [x, y + h * .35, z], h * 2.3, '#ff8a34', .34);
     let first = true;
     ctx.handles.islandLife = t => {

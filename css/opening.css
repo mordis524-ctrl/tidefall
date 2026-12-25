@@ -10,7 +10,7 @@ body.opening .abLock b{display:none}
 body.opening .ab.opGlow{z-index:3}body.opening .ab.opGlow>img{animation:opCall .6s ease-in-out infinite alternate}
 @keyframes opCall{from{box-shadow:0 0 0 3px #ffd98a,0 0 8px 2px #ffd98a}to{box-shadow:0 0 0 5px #fff,0 0 26px 11px #ffd98a}}
 body.opening:not(.opFight) .opHint{bottom:calc(110*var(--u))}
-body.opFight .opHint{bottom:calc(238*var(--u));font-size:max(20px,calc(46*var(--u)))}
+body.opFight .opHint{bottom:calc(212*var(--u));font-size:max(18px,calc(40*var(--u)))}
 .opHint kbd{display:inline-block;font:800 .82em/1 Nunito,sans-serif;color:#2b1500;-webkit-text-stroke:0;text-shadow:none;background:linear-gradient(#fff6d8,#f3c56b);border:max(2px,calc(3*var(--u))) solid #7a4a14;border-bottom-width:max(4px,calc(8*var(--u)));border-radius:calc(12*var(--u));padding:.18em .5em .16em;margin:0 .12em;vertical-align:.06em}
 .opDark{position:absolute;inset:0;background:radial-gradient(75% 60% at 50% -6%,#2fa3b8 0,#156a8a 26%,#0a3a5e 52%,#0000 100%),linear-gradient(#0a3456,#04142c 58%,#020816);overflow:hidden;opacity:1;transition:opacity 1.6s}
 .opDark.off{opacity:0}
