@@ -7,11 +7,13 @@ import { SWINGS } from '../data/openCombat.js';
 const FILE = new URL('../../assets/models/open/warrior_moves.json', import.meta.url).href, LEGS = /(UpLeg|Leg|Foot|ToeBase)$/, IN = .055, OUT = .2, clamp = k => Math.min(1, Math.max(0, k)), soft = k => k * k * (3 - 2 * k);
 // the painted arc of each swing: span and tilt decide which way it runs. right = his right hand side
 const ARCS = {
-  light1: { radius: 2.35, span: 2.5, rise: -1.5, height: 1.15, sweep: .9, duration: .20 }, light2: { radius: 2.4, span: -2.6, rise: .25, height: 1.12, sweep: -.9, duration: .20 },
-  light3: { radius: 2.95, span: 3.6, rise: -.2, height: 1.0, sweep: 1.5, duration: .30, thickness: .34 }, heavy1: { radius: 2.7, span: .55, rise: 2.7, height: 1.25, sweep: .1, duration: .24, thickness: .36 },
-  heavy2: { radius: 3.0, span: -4.2, rise: .3, height: .95, sweep: -1.9, duration: .32, thickness: .36 }, heavy3: { radius: 2.9, span: .7, rise: 3.1, height: 1.4, sweep: .1, duration: .28, thickness: .42 },
-  airLight: { radius: 2.6, span: 3.0, rise: -.4, height: 1.1, sweep: 1.2, duration: .24, thickness: .30 }, airHeavy: { radius: 2.8, span: .7, rise: 2.8, height: 1.3, sweep: .1, duration: .26, thickness: .40 },
+  light1: { radius: 2.35, span: 2.5, rise: -1.5, height: 1.15, sweep: .9, duration: .26, thickness: .40 }, light2: { radius: 2.4, span: -2.6, rise: .25, height: 1.12, sweep: -.9, duration: .26, thickness: .40 },
+  light3: { radius: 2.95, span: 3.6, rise: -.2, height: 1.0, sweep: 1.5, duration: .40, thickness: .50 }, heavy1: { radius: 2.7, span: .55, rise: 2.7, height: 1.25, sweep: .1, duration: .32, thickness: .50 },
+  heavy2: { radius: 3.0, span: -4.2, rise: .3, height: .95, sweep: -1.9, duration: .42, thickness: .52 }, heavy3: { radius: 2.9, span: .7, rise: 3.1, height: 1.4, sweep: .1, duration: .38, thickness: .60 },
+  airLight: { radius: 2.6, span: 3.0, rise: -.4, height: 1.1, sweep: 1.2, duration: .30, thickness: .42 }, airHeavy: { radius: 2.8, span: .7, rise: 2.8, height: 1.3, sweep: .1, duration: .34, thickness: .55 },
 };
+// light ones are blue, the big ones gold with a white edge: thick enough to stand out against a field of flowers
+const BLUE = { color: [.10, .50, 1.35], edge: [2.6, 2.9, 3.1], glow: 1, echoes: 1, echoWidth: .10 }, GOLD = { color: [1.75, .62, .06], edge: [3.2, 2.9, 2.0], glow: 1, echoes: 2, echoWidth: .14 };
 export function createBody(O) {
   const { game, player } = O, { heroModel, visuals, ringFx, burst, warSwing } = game, clips = {}; let names = null, bones = null, owner = null, run = 0, w = 0, now = null, away = 0, held = null;
   const from = [], base = [], hipBase = new THREE.Vector3(), hipFrom = new THREE.Vector3(), hipNow = new THREE.Vector3(), q = new THREE.Quaternion(), q2 = new THREE.Quaternion(), color = new THREE.Color(); let put = false, dt = .016;
@@ -42,7 +44,7 @@ export function createBody(O) {
     play, clips, get moving() { return now?.name; }, get ready() { return !!names; },
     swing(name, seconds) { held = name; const S = SWINGS[name], c = clips[name]; play(name, (c?.long || S.long) * seconds / S.long); },
     stopSwing() { if (now && now.name === held) { now.end = Math.min(now.end, now.t); now.stay = false; } held = null; }, stay(name, on) { if (on) play(name, 0, { stay: true }); else if (now?.stay) { now.stay = false; now.end = 0; } },
-    cut(name, way) { const A = ARCS[name], p = player.position; if (A) visuals.strike(p, { x: p.x + Math.sin(way), z: p.z + Math.cos(way) }, warSwing() ? 3 : 1, A); },
+    cut(name, way) { const A = ARCS[name], p = player.position; if (A) visuals.strike(p, { x: p.x + Math.sin(way), z: p.z + Math.cos(way) }, warSwing() ? 3 : 1, { ...(SWINGS[name].big || SWINGS[name].feel === 'medium' ? GOLD : BLUE), ...A }); },
     ground(p, r) { const y = game.groundY(p.x, p.z) + .08; ringFx(p.x, p.z, .4, r, '#ffe6a8', .34, y); ringFx(p.x, p.z, .2, r * .6, '#ffffff', .22, y + .02); burst(p.x, .3, p.z, color.setRGB(1.6, 1.35, .9), 20); },
     glint() { const h = bones?.[names.indexOf('mixamorigRightHand')]; if (!h) return; const v = h.getWorldPosition(new THREE.Vector3()); burst(v.x, v.y, v.z, color.setRGB(2.4, 2.2, 1.2), 5); },
     stop() { restore(); heroModel.update = update; },

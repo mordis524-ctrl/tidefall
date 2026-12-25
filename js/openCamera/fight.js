@@ -1,7 +1,7 @@
 // OPEN CAMERA, the fighting: turns the rules of combo.js into hits. Who is meant, the step up to them, what a hit does, lock on, the late dodge.
 // Every hero of a later co-op keeps his own combo; what a hit does to an enemy goes through damageEnemy like every hit of the game.
 import * as THREE from 'three';
-import { AIM, BEHIND, DODGE, PACE, SWINGS } from '../data/openCombat.js';
+import { AIM, BEHIND, DODGE, PACE, SPREAD, SWINGS } from '../data/openCombat.js';
 import { MARK } from '../data/controller.js';
 import { attackScale } from '../data/creatorStats.js';
 import { moveDir } from '../controls/moveKeys.js';
@@ -35,7 +35,7 @@ export function createFight(O) {
     for (const e of O.foes(S.reach + 3)) if (e !== mine && edge(e) < S.reach && (S.wide >= 180 || Math.abs(turnTo(way, angle(e))) * DEG < S.wide || far(e) < .9)) hits.push(e); hits.sort((a, b) => (b === mine) - (a === mine) || far(a) - far(b));
     O.body.cut(name, way); const dmg = st.dmg * (st.basicMul || 1) * attackScale('basic') * power * (late > 0 ? DODGE.bonus : 1); let n = 0;
     for (const e of hits) {
-      const k = n ? S.others : 1, hit = () => damageEnemy(e, dmg * k, P, S.knock * (n ? .6 : 1), 0, false, null, S.feel === 'heavy' && n < 4 ? 'heavy' : S.feel === 'medium' ? 'medium' : 'light'), p = at(e).clone(); if (n ? hit() : marks.strike(hit)) spark(p, e, S); n++;      // Tidemarks count one basic strike, not one for everybody in the arc
+      const k = n ? S.others : 1, hit = () => damageEnemy(e, dmg * k, P, S.knock * (n ? .6 : 1), 0, false, null, S.feel === 'heavy' && n < 4 ? 'heavy' : S.feel === 'medium' || !n ? 'medium' : 'light'), p = at(e).clone(); if (n ? hit() : marks.strike(hit)) spark(p, e, S); n++;      // Tidemarks count one basic strike, not one for everybody in the arc
     }
     if (n) { const p = at(hits[0]); feel(S, p); } else if (S.big) feel(S, null);
     if (S.big && (name === 'heavy3' || name === 'airHeavy')) O.body.ground(P, S.reach);
@@ -45,6 +45,16 @@ export function createFight(O) {
   // a tiny stop for every hit, longer for the third
   function feel(S, p) { if (!p) return; const k = S.big ? 1 : S.feel === 'medium' ? .6 : .35; visuals.impact({ paint: { glow: '#bfe9ff', intensity: 1 }, hold: .018 + .05 * k, punch: 0, light: 14 + 30 * k, flash: 0, shake: S.big ? .10 : .02, shakeDuration: S.big ? .2 : .08, rank: S.big ? 3 : 1 }, new THREE.Vector3(p.x, P.y, p.z)); if (S.big) sfx('hitHeavy'); if (O.hands.pad) G.pad?.rumble(S.big ? { strong: .5, weak: .4, ms: 110 } : { strong: .12, weak: .3, ms: 45 }); }
 
+  // room to see: enemies who only walk about don't stand inside each other or inside him. Whoever is in the middle of a blow stays where he aimed from
+  function room(dt) {
+    const L = O.foes(9).filter(e => !e.calm && !e.def?.boss && !e.valeThink), at2 = new Map(), move = (e, x, z) => { const q = at2.get(e) || { x: 0, z: 0 }; q.x += x; q.z += z; at2.set(e, q); }, free = e => { const f = G.vale.foes?.live?.get(e); return !f || f.state === 'walk' || f.state === 'bald' || e.stun > 0; };
+    for (let i = 0; i < L.length; i++) { const a = L[i], A = at(a), dh = far(a), hold = SPREAD.hero + size(a); if (dh < hold && !O.jump.air) { const u = dh > .05 ? (A.x - P.x) / dh : 1, w = dh > .05 ? (A.z - P.z) / dh : 0, k = Math.min(hold - dh, SPREAD.speed * 2 * dt); move(a, u * k, w * k); }
+      for (let j = i + 1; j < L.length; j++) { const b = L[j], B = at(b), dx = A.x - B.x, dz = A.z - B.z, d = Math.hypot(dx, dz) || .01, want = (size(a) + size(b)) * SPREAD.apart; if (d < want) { const k = Math.min((want - d) / 2, SPREAD.speed * dt); if (free(a)) move(a, dx / d * k, dz / d * k); if (free(b)) move(b, -dx / d * k, -dz / d * k); } } }
+    // taking turns: two may strike at once, whoever else wants to waits for a moment. So every warning on the ground can be read
+    let busy = 0; const eager = []; for (const [e, f] of G.vale.foes?.live || []) { if (e.dead || e.calm || far(e) > 14) continue; if (!QUIET.has(f.state)) busy++; else if (f.state === 'walk' && (f.cd ?? 0) < SPREAD.wait) eager.push(f); }
+    eager.sort((a, b) => (a.cd ?? 0) - (b.cd ?? 0)); for (let i = Math.max(0, SPREAD.turns - busy); i < eager.length; i++) eager[i].cd = SPREAD.wait;
+    for (const [e, q] of at2) { const p = at(e), n = { x: p.x + q.x, z: p.z + q.z }; game.collide(n, .35 * (e.def?.size || 1)); if (game.walkable(n.x, n.z, p.x, p.z, 1)) { p.x = n.x; p.z = n.z; } }
+  }
   const me = {
     combo, get locked() { return lock; }, get target() { return mine; }, get aiming() { return left > 0 && aim !== null || !!lock && O.playing && !moveDir(); }, get late() { return late; },
     press(kind) { if (O.jump.air) { air ??= kind; return; } combo.press(kind); }, release(kind) { combo.release(kind); }, letGo() { combo.letGo(); },
@@ -60,13 +70,14 @@ export function createFight(O) {
     step(dt) {
       if (lock && (!alive(lock) || far(lock) > AIM.drop)) { const w = lock; lock = null; if (!alive(w) && O.foes(8).some(e => !e.calm)) { lock = O.foes(8).filter(e => !e.calm).sort((a, b) => far(a) - far(b))[0]; } }      // he fell: on to the nearest one who still fights
       late = Math.max(0, late - dt); dodgeT += dt; landing = Math.max(0, landing - dt); left = Math.max(0, left - dt);
-      if (!O.playing) { combo.letGo(); return; } if (st.dodge || st.jump || st.frozen > 0 || st.gather > 0) { if (combo.busy) me.breakOff(); return; }
+      if (!O.playing) { combo.letGo(); return; } room(dt); if (st.dodge || st.jump || st.frozen > 0 || st.gather > 0) { if (combo.busy) me.breakOff(); return; }
       if (O.jump.air) { if (combo.busy) me.breakOff(); if (air) { O.jump.strike(air); air = null; } return; } air = null;
       if (st.spin > 0) return; for (const e of combo.step(dt * haste())) { if (e.swing) begin(e.swing); if (e.hit) land(e.hit, e.power, e.good); }
       if (aim !== null && left > 0) { if (mine && alive(mine)) aim = angle(mine); player.rotation.y += turnTo(facing(), aim) * Math.min(1, dt * AIM.turn); } else if (lock && !moveDir()) player.rotation.y += turnTo(facing(), angle(lock)) * Math.min(1, dt * 10); if (left <= 0) aim = null;
       if (lunge) { const k = Math.min(dt, lunge.t) / lunge.long, a = aim ?? facing(); lunge.t -= dt; if (mine && edge(mine) < AIM.gap) lunge = null; else { stepHero(P, P.x + Math.sin(a) * lunge.d * k, P.z + Math.cos(a) * lunge.d * k); if (lunge.t <= 0) lunge = null; } }
     },
-    airHit(name, way) { mine = choose(); aim = mine ? angle(mine) : way; player.rotation.y = aim; land(name, SWINGS[name].power, false); aim = null; if (name === 'airLight') O.jump.target.struck(P, SWINGS[name].reach); },
+    // the heavy one pushes them outward: he lands between them, not inside one
+    airHit(name, way) { mine = choose(); aim = mine ? angle(mine) : way; player.rotation.y = aim; land(name, SWINGS[name].power, false); aim = null; if (name === 'airHeavy') for (const e of O.foes(2.4)) if (!e.def?.boss) { const d = far(e) || .01; e.kb.x += (at(e).x - P.x) / d * 7; e.kb.z += (at(e).z - P.z) / d * 7; } if (name === 'airLight') O.jump.target.struck(P, SWINGS[name].reach); },
     // one frame of his feet (js/game/wasd.js): the way he runs, or null
     walk() { const keys = O.playing ? moveDir() : null; st.target = null; if (keys) { G.moving = false; if (st.pick) st.pick = null; looks.cancelTalk?.(); folk?.cancel(); } G.held = false; return O.jump.air ? null : keys; },          // in the air jump.js carries him, and the rules for feet have no say
     // blows that are coming from outside the picture: js/game/offScreen.js puts the mark on that edge

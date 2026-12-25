@@ -47,7 +47,8 @@ export function createScreen(O) {
     useKey: () => padKeys() ? padIcon('west') : '<kbd>X</kbd>',
     step(dt) { if ((t -= dt) < 0) { t = .1; buttons(); } if (!padKeys()) G.pad?.around?.(dt); keys.style.visibility = O.playing ? 'visible' : 'hidden'; },
     // health bars keep about the same size on the screen: near the camera they shrink
-    bars(cam) { for (const e of enemies) { if (!e.fg || e.dead) continue; const bg = e.g.children.find(c => c.isSprite && c !== e.fg && c.renderOrder === 10); if (!bg) continue; e.ocBar ??= { w: e.bw, h: bg.scale.y }; const p = e.g.position, d = Math.hypot(p.x - cam.position.x, p.z - cam.position.z), k = Math.max(.34, Math.min(1.1, d / 15)); e.bw = e.ocBar.w * k; bg.scale.set(e.bw, e.ocBar.h * k, 1); e.fg.scale.y = .1 * k; e.fg.scale.x = Math.max(0, e.hp / e.max) * e.bw; } },
+    bars(cam) { for (const e of enemies) { if (!e.fg || e.dead) continue; const bg = e.g.children.find(c => c.isSprite && c !== e.fg && c.renderOrder === 10); if (!bg) continue; e.ocBar ??= { w: e.bw, h: bg.scale.y }; const mine = e.hp < e.max - 1 || e === O.fight.locked || e === O.fight.target || e.elite || e.rare; bg.visible = e.fg.visible = mine;          // a full bar says nothing: only whoever was hit, is meant or is special shows his
+      const p = e.g.position, d = Math.hypot(p.x - cam.position.x, p.z - cam.position.z), k = Math.max(.34, Math.min(1.1, d / 15)); e.bw = e.ocBar.w * k; bg.scale.set(e.bw, e.ocBar.h * k, 1); e.fg.scale.y = .1 * k; e.fg.scale.x = Math.max(0, e.hp / e.max) * e.bw; } },
     stop() { keys.remove(); box.remove(); style.remove(); SWAPS.splice(0, 5, ...old); const mode = $('moveMode')?.parentNode; if (mode) mode.hidden = false; },
   };
 }

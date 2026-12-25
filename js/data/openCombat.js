@@ -7,8 +7,8 @@ export const BEAT = .48;
 //   others  the share everybody else in the arc gets      step   how far he steps into it, meters
 //   feel    js/data/hitFeel.js                            clip   which move of his body, and how much of it is played ([start, end] as shares)
 export const SWINGS = {
-  light1: { long: .42, hit: .15, power: .82, wide: 62, reach: 2.7, others: .35, step: .55, knock: 1.2, feel: 'light', sound: .8 },
-  light2: { long: .42, hit: .15, power: .82, wide: 68, reach: 2.7, others: .35, step: .55, knock: 1.2, feel: 'light', sound: .9 },
+  light1: { long: .42, hit: .15, power: .82, wide: 62, reach: 2.7, others: .35, step: .55, knock: 2.0, feel: 'light', sound: .8 },
+  light2: { long: .42, hit: .15, power: .82, wide: 68, reach: 2.7, others: .35, step: .55, knock: 2.0, feel: 'light', sound: .9 },
   light3: { long: .66, hit: .24, power: 1.49, wide: 80, reach: 3.1, others: .5, step: 1.0, knock: 4, feel: 'heavy', sound: 1, big: true },
   heavy1: { long: .80, hit: .36, power: 1.72, wide: 55, reach: 3.0, others: .45, step: .8, knock: 3.5, feel: 'medium', sound: 1 },
   heavy2: { long: .84, hit: .36, power: 1.95, wide: 100, reach: 3.1, others: .6, step: .7, knock: 4, feel: 'heavy', sound: 1, big: true },          // after one light: a wide sweep
@@ -31,6 +31,7 @@ export const AIM = {
   lock: 22, drop: 27,                       // lock on: picked up to this far, let go beyond that
   flick: .75, flickRest: .35, flickMouse: 95,      // next target: stick this far over after it has rested under `flickRest`, or the mouse this far within an eighth of a second
 };
+export const SPREAD = { apart: 2.4, hero: 1.0, speed: 3.6, turns: 2, wait: .35 };      // enemies keep this many times their size between them and this far from him (meters), at most `turns` of them strike at once, the others wait; they make room this fast
 export const PACE = { light: .42, heavy: .22, chargeTurn: 9 };      // how fast he may run while a swing is on, as a share
 export const DODGE = { late: .26, bonus: 1.25, seconds: 2.5, words: 'Just in time!' };      // a dodge this short before a blow lands: his next hits do a quarter more for a moment. Nobody ever needs it
 export const JUMP = {

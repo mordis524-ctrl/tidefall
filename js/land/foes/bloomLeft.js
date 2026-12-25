@@ -2,6 +2,7 @@
 // It also keeps one of every warning, ring and flying bit alive far under the ground, so the graphics card has everything ready
 // before the first fight (see "Hiccups" in AGENTS.md).
 import * as T from 'three';
+import { NEW } from '../../data/newLooks.js';
 const MOST = 170, S = Math.sin, C = Math.cos;
 function seedShape() {                                                       // a stalk and an umbrella of seven rays, in its own colors
   const pos = [], col = [], put = (p, c) => { pos.push(...p); col.push(...c); }, GOLD = [.95, .55, .16], WHITE = [1, .93, .74], SHADE = [.80, .72, .92], N = 7;
@@ -15,7 +16,7 @@ export function bloomTools(W) {
   const add = s => { if (list.length < MOST - 1) list.push({ t: 0, turn: Math.random() * 6.28, spin: 1 + Math.random() * 3, size: .9 + Math.random() * .5, ...s }); };
   W.seeds = {
     // everything at once, all the way around: the front reaches R after `sec`, then the wind takes them up
-    ring(x, z, R, sec, n = 34, y = 1.05) { for (let i = 0; i < n; i++) add({ x, z, y: y + (Math.random() - .5) * .5, a: (i + Math.random() * .6) / n * 6.283, R: R * (.93 + Math.random() * .1), sec, life: sec + .7 + Math.random() * .7, ring: true }); },
+    ring(x, z, R, sec, n = 34, y = 1.05) { for (let i = 0; i < n; i++) add({ x, z, y: y + (Math.random() - .5) * .5, a: (i + Math.random() * .6) / n * 6.283, R: R * (.93 + Math.random() * .1), sec, life: sec + (NEW.openCamera ? .22 + Math.random() * .2 : .7 + Math.random() * .7)/* OPENCAM: they rose right into the lens */, size: (NEW.openCamera ? .65 : .9) + Math.random() * .5, ring: true }); },
     // a few that come loose
     puff(x, y, z, n = 5, speed = 1.2) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283; add({ x, y, z, a, vx: S(a) * speed * Math.random(), vz: C(a) * speed * Math.random(), vy: .5 + Math.random(), life: 1.2 + Math.random() }); } },
     get list() { return list; },
