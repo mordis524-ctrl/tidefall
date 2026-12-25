@@ -16,7 +16,7 @@ export function rockPaint(land, layers = .16, soil = null) {
         vP=(instanceMatrix*vec4(position,1.)).xyz; vU=mat3(instanceMatrix)*normal;
       #endif`);
     sh.fragmentShader = `varying vec4 vK; varying vec3 vP,vU; uniform float layers; uniform vec3 g0,g1; ${soil ? 'uniform sampler2D soil; uniform vec4 field;' : ''} uniform sampler2D grain; uniform vec3 ${Object.keys(C).join(',')};\n${ROCK}` + sh.fragmentShader.replace('#include <map_fragment>', `
-      { vec3 U=normalize(vU); vec3 c=tfRock(vP,U,layers); float b=texture2D(grain,vP.xz*.31).g,bl=texture2D(grain,vP.xz*.6).r,g=smoothstep(.38,.60,vK.g+.55*(b-.5)+.35*(bl-.5)); vec3 lawn=mix(g0,g1,clamp(.45+.9*(b-.5)+.5*(bl-.5)+.25*(U.y-.6),0.,1.)); ${soil ? 'vec2 sq=(vP.xz-field.xy)/field.zw; lawn=textureLod(soil,vec2(sq.x,1.-sq.y),2.).rgb*(.80+.9*(bl-.5)+.55*(b-.5)+.24*U.y);' : ''} c=mix(c,lawn,g); diffuseColor.rgb=c*mix(.46,1.04,vK.r); }`); };
+      { vec3 U=normalize(vU); vec3 c=tfRock(vP,U,layers); float b=texture2D(grain,vP.xz*.31).g,bl=texture2D(grain,vP.xz*.6).r,g=smoothstep(.38,.60,vK.g+.55*(b-.5)+.35*(bl-.5)); vec3 lawn=mix(g0,g1,clamp(.45+.9*(b-.5)+.5*(bl-.5)+.25*(U.y-.6),0.,1.)); ${soil ? 'vec2 sq=(vP.xz-field.xy)/field.zw; lawn=textureLod(soil,vec2(sq.x,1.-sq.y),2.).rgb*(.80+.9*(bl-.5)+.55*(b-.5)+.24*U.y);' : ''} c=mix(c,lawn,g); diffuseColor.rgb=c*mix(.46,1.04,vK.r)${soil ? '*(1.+.38*g)' : ''}; }`); };
   return m;
 }
 export function createRocks({ land, H, root, wide }) {
