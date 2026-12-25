@@ -7,6 +7,7 @@
 // A weapon can override the automatic grip with grip: [x, y, z] and dir: [x, y, z] in its own units.
 import * as THREE from 'three';
 import { gltfLoader } from './models.js';
+import { metalOf } from './fx/metal.js';
 import { toonOf, outline, outlineFine } from './core.js';
 import { GRIPS, rad, placementFor } from './data/grips.js';
 import { ARMOR } from './data/armor.js';
@@ -48,7 +49,7 @@ export const WEAPONS = {
 };
 
 // NEW LOOKS: weapons made in Blender (js/data/newLooks.js): one unit tall, standing up, with the grip height given
-for (const [id, a] of Object.entries(ARMS)) WEAPONS[id] = { name: a.item, url: a.url, length: a.length, grip: [0, a.grip, 0], dir: [0, 1, 0], fxStart: (a.fx - a.grip) / (.5 - a.grip), slim: a.slim, hold: a.hold };
+for (const [id, a] of Object.entries(ARMS)) WEAPONS[id] = { name: a.item, url: a.url, length: a.length, grip: [0, a.grip, 0], dir: [0, 1, 0], fxStart: (a.fx - a.grip) / (.5 - a.grip), slim: a.slim, hold: a.hold, metal: a.metal, square: a.square, turn: a.turn, handle: a.handle, ink: a.ink };
 
 const protos = {};   // id -> Promise of { obj (grip at origin, blade along +Y), length }
 
@@ -77,7 +78,8 @@ function loadProto(id) {
       if (!o.isMesh) return;
       if (!o.geometry.attributes.normal) o.geometry.computeVertexNormals();
       if (o.material.name === 'String') o.userData.string = true;   // a bow's string bends to the drawing hand (js/looks/bowString.js)
-      o.material = toonOf(o.material); if (o.material.map) { o.material.emissiveMap = o.material.map; o.material.emissive.set(def.glow ?? 0x262626); }
+      if (def.metal) o.material = metalOf(o.material, def.metal);   // real steel (js/fx/metal.js)
+      else { o.material = toonOf(o.material); if (o.material.map) { o.material.emissiveMap = o.material.map; o.material.emissive.set(def.glow ?? 0x262626); } }
       o.castShadow = true;
     });
     const G = findGrip(m);
@@ -92,7 +94,7 @@ function loadProto(id) {
     inner.quaternion.setFromUnitVectors(dir, new THREE.Vector3(0, 1, 0));
     norm.scale.setScalar(1 / G.length);
     if (def.slim) { norm.scale.x *= def.slim; norm.scale.z *= def.slim; }   // thinner shaft so it doesn't poke through the fingers
-    ink(norm, .012);
+    ink(norm, def.ink ?? .012);
     return { obj: norm, length: def.length };
   });
   return protos[id];
@@ -186,7 +188,12 @@ export function equipWeapon(root, id, side = 'Right', { hold = null, grip = null
       const y = new THREE.Vector3(...at.thru), x = new THREE.Vector3(...at.along); x.addScaledVector(y, -x.dot(y)).normalize();
       pivot.position.set(...at.at).divideScalar(handScale); pivot.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, x.clone().cross(y)));
     }
-    const adj = adjGroup(id, obj.clone(true), length, at && hold); adj.userData.mirror = !!mirror?.palm; pivot.add(adj);
+    // LEAN: the handle runs a little diagonally through the fist, blade toward the fingertips, as people really hold a sword, so the wrist needn't bend for it
+    const lean = !at && fist.along && placementFor(id, modelKeyOf(pivot)).lean;
+    if (lean) pivot.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3().crossVectors(fist.through, fist.along).normalize(), rad(lean)));
+    // SQUARE: the cutting edge (+X of the model) looks the way the knuckles do, in either hand, whatever hero it is. So one model is enough for a pair.
+    let spin = 0; if (WEAPONS[id].square && !at && fist.along) { const q = pivot.quaternion.clone().invert(), k = fist.along.clone().applyQuaternion(q); spin = Math.atan2(-k.z, k.x) + rad(WEAPONS[id].turn || 0) * (side === 'Left' ? -1 : 1); }
+    const adj = adjGroup(id, obj.clone(true), length, at && hold); adj.userData.mirror = !!mirror?.palm; adj.userData.spin = spin; pivot.add(adj);
     thinHandle(adj, id);
     setAdj(adj);   // FIRE: again now that it hangs under the model, so per-model grips (GRIPS.models) apply at equip time
   }).catch(err => console.warn('Weapon failed to load:', id, err));
@@ -195,11 +202,12 @@ export function equipWeapon(root, id, side = 'Right', { hold = null, grip = null
 
 // THIN HANDLES: the painted weapons have handles as thick as an arm. `thin` in a hero model's grip (js/data/grips.js) narrows
 // just the stretch inside the fist, so the fingers can close around it. One narrowed copy per weapon and thickness.
-const thinned = new Map(), HANDLE = [.075, .11];   // half the narrowed length and where it is back to full width, in weapon lengths
+const modelKeyOf = o => { while (o && !o.userData.modelKey) o = o.parent; return o?.userData.modelKey; };   // which hero model something hangs on
+const thinned = new Map(), HANDLE_ = [.075, .11];   // half the narrowed length and where it is back to full width, in weapon lengths (a weapon's own: `handle` in js/data/newLooks.js)
 function thinHandle(adj, id) {
   let m = adj; while (m && !m.userData.modelKey) m = m.parent;
   const hold = adj.userData.hold, k = hold ? hold.thin : placementFor(id, m?.userData.modelKey).thin; if (!k || k === 1) return;
-  const g = WEAPONS[id].grip || [0, 0, 0], [lo, hi] = hold?.handle || [];
+  const g = WEAPONS[id].grip || [0, 0, 0], [lo, hi] = hold?.handle || [], HANDLE = WEAPONS[id].handle || HANDLE_;
   adj.traverse(o => {
     if (!o.isMesh || o.userData.string || o.parent.userData.string) return;   // (nor the string's ink line)
     const key = o.geometry.uuid + '|' + k + (hold ? 'two' : '');
@@ -228,7 +236,7 @@ export function setAdj(adj) {
   const P = placementFor(adj.userData.item, m?.userData.modelKey), L = adj.userData.length || 1;   // type settings + the item's own
   const m1 = adj.userData.mirror ? -1 : 1;   // a left hand: the same grip in a mirror
   adj.position.set(P.pos[0] / L, P.pos[1] / L, P.pos[2] / L * m1);
-  adj.rotation.set(...rad([P.rot[0] * m1, P.rot[1] * m1, P.rot[2]]));
+  adj.rotation.set(...rad([P.rot[0] * m1, P.rot[1] * m1, P.rot[2]])); adj.rotation.y += adj.userData.spin || 0;
   adj.scale.setScalar(P.size);
 }
 // OFF-HAND MODELS (shields, orbs, tomes, skulls): not gripped like a weapon. Each is centered, sized so its
