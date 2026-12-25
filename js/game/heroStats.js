@@ -3,7 +3,7 @@ import { rng } from '../core.js';
 import { addSoulStats } from '../souls/soulState.js';
 import { modelFor } from '../data/gear.js';
 import { ARMS } from '../data/newLooks.js';
-import { NAMED, SLOTS, TWO_HANDED } from '../data/items.js';
+import { NAMED, RAR, SLOTS, TWO_HANDED, WEAPON } from '../data/items.js';
 import { namedWeapon } from '../stones/weaponDrops.js';
 import { CLASSES } from '../data/classes.js';
 import { gearStats } from '../equip.js';
@@ -20,6 +20,8 @@ import { G, GRIP, PARAMS, enemies, heroModel, marks, player, renderInv, st, ston
 // TEST SHORTCUT ?gear=Runeblade: equips that weapon (by base name) on the throwaway Tester hero (to see models in hand).
 export function testGear(){const name=(PARAMS.get('gear')||'').split(',').map(s=>s.trim()).find(n=>SLOTS.weapon.names.includes(n)||Object.values(ARMS).some(a=>a.item===n)||Object.values(NAMED).some(a=>a.name===n));
   if(name)st.eq.weapon=fitSockets({name,rar:'rare',slot:'weapon',icon:SLOTS.weapon.i,hands:TWO_HANDED.includes(name)?2:1,stats:{dmg:1,as:0}});
+  // THE OWNER'S OWN WEAPONS (later rows with `metal`): no rarity yet, so no colored rim hides the steel. A pair fills both hands of whoever can hold two.
+  {const own=name&&Object.values(ARMS).find(a=>a.metal&&a.item===name);if(own){Object.assign(st.eq.weapon,{rar:'common',stats:{dmg:Math.round((WEAPON.damage.base+WEAPON.damage.perLevel*(G.hero.lvl||1))*RAR.rare.m),as:0}});if(own.pair&&canDual(G.hero)){G.hero.twoWeapons=1;st.eq.left=JSON.parse(JSON.stringify(st.eq.weapon));}}}
   {const id=Object.keys(NAMED).find(k=>NAMED[k].name===name);if(id)st.eq.weapon=namedWeapon(id,G.hero.lvl||1,rng,CLASSES[G.hero.cls]?.weapons?.[0]);}   // the real orange, with its power
   if(PARAMS.has('stones')){stoneTestKit(G.hero,st,PARAMS.get('stones'),{kinds:CLASSES[G.hero.cls]?.weapons,rng});globalThis.tfStones={combat:stones,st,hero:()=>G.hero,enemies,player};}   // ?stones / ?stones=wildfire: test Tidestones
   recalc();renderInv();}

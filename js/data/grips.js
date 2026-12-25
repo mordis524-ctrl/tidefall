@@ -119,7 +119,7 @@ const itemFor = (id, model) => modelGrips(model)?.items?.[id] || GRIPS.items[id]
 // Where an item sits: its type's settings with the item's own added on top (the model's own layer first).
 export function placementFor(id, model) {
   const T = modelGrips(model)?.types?.[typeOf(id)] || ARMS[id]?.hand || typeFor(id, model) || {}, I = itemFor(id, model) || {}, add = (a, b) => [0, 1, 2].map(i => (a?.[i] || 0) + (b?.[i] || 0));
-  return { pos: add(T.pos, I.pos), rot: add(T.rot, I.rot), size: (T.size ?? 1) * (I.size ?? 1), thin: I.thin ?? T.thin ?? 1, lean: I.lean ?? T.lean ?? 0 };
+  return { pos: add(T.pos, I.pos), rot: add(T.rot, I.rot), size: (T.size ?? 1) * (I.size ?? 1), thin: ARMS[id]?.thin ?? I.thin ?? T.thin ?? 1, lean: I.lean ?? T.lean ?? 0 };
 }
 // The finger curl for an item: its own, else its type's, else the default.
 export const fistFor = (id, model) => itemFor(id, model)?.fist || typeFor(id, model)?.fist || GRIPS.fist;
