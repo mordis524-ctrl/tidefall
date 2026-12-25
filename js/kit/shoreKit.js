@@ -37,7 +37,7 @@ export const SHORE_KIT = {
     const box = (x0, x1, z0, z1) => ({ box: [x0, x1, z0, z1] });
     baked(ctx, 'rocks'); baked(ctx, 'light', { fade: box(7, 18, -28, -18.4) }); baked(ctx, 'porch', { fade: { box: [11, 13.8, -17, -14.8], whole: true } }); baked(ctx, 'ship', { fade: box(-25, -8, 2, 13.2) }); baked(ctx, 'plots'); baked(ctx, 'garden');
     if (!buildings) baked(ctx, 'pegs', { fade: box(-20, 20, -22, 0) });
-    for (const k of ['rocks', 'light', 'ship', 'pockets', 'cargo', ...(buildings ? [] : PLOTS)]) for (const [x, z, r] of SOLID[k]) ctx.circles.push({ x, z, r });
+    for (const k of ['rocks', 'steps', 'light', 'ship', 'pockets', 'cargo', ...(buildings ? [] : PLOTS)]) for (const [x, z, r] of SOLID[k]) ctx.circles.push({ x, z, r });
     ctx.circles.push({ x: PLAN.wish.at[0], z: PLAN.wish.at[1], r: PLAN.wish.r + .25 });
     glow(ctx, PLACES.lamp, 5.5, '#ffcf7a', .45);
     glow(ctx, PLACES.shiplamp, 2.6, '#ffb45e', .55);

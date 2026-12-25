@@ -46,4 +46,4 @@ for n,(p,ob,V,Fc,base,glow,pal,v) in P.items():
     if dark.any():
         Fc=Fc.copy(); Fc[dark]=Fc[dark][:,::-1]; old=ob; ob=mesh(n+'2',V,Fc,base,SM[n],M); ob.location=old.location; bpy.data.objects.remove(old); bpy.ops.object.select_all(action='DESELECT'); ob.select_set(True); bpy.context.view_layer.objects.active=ob; bpy.ops.object.bake(type='DIFFUSE'); o=np.maximum(o,read())
     np.savez(RAW/(n+'.npz'),V=V.astype('f'),F=Fc.astype('i4'),base=base.astype('f'),glow=glow.astype('f'),pal=pal.astype('i1'),val=v.astype('f'),light=o.astype('f')); (RAW/(n+'.places.json')).write_text(json.dumps(p.places)); print(n,'baked',round(time.time()-t,1),flush=True)
-q=RAW/'solid.json'; old=json.loads(q.read_text()) if q.exists() else {}; new={'rocks':rocks.SOLID,'light':light.SOL,'ship':ship.SOL,**plots.SOL}; q.write_text(json.dumps({k:v or old.get(k,[]) for k,v in new.items()}))
+q=RAW/'solid.json'; old=json.loads(q.read_text()) if q.exists() else {}; new={'rocks':rocks.SOLID if not only or 'rocks' in only else [],'steps':rocks.STEPS,'light':light.SOL,'ship':ship.SOL,**plots.SOL}; q.write_text(json.dumps({k:v or old.get(k,[]) for k,v in new.items()}))
