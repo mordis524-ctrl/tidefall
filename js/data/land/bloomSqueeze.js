@@ -11,15 +11,15 @@ export const LEAD = {
 };
 // The first time he comes out: the camera flies on past him and up. t = seconds after he has reached the light. eye and look in the land's meters
 export const REVEAL = {
-  at: 36.2, end: 8.8, title: 1.9, gust: .15, stop: 1.5,
+  at: 36.2, end: 9.6, title: 1.9, gust: .15, stop: 1.5,
   keys: [
     { t: 1.3, eye: [-8.2, 17.4, 115.6], look: [-6.5, 19.5, 60] },
-    { t: 4.4, eye: [-9.0, 18.9, 115.0], look: [0, 22.5, -10] },      // he stands on the balcony, small, with the last rocks left and right
-    { t: 6.4, eye: [-7.5, 25.0, 104.0], look: [5, 34, -58] },
-    { t: 8.8, eye: [-2.0, 34.0, 88.0], look: [8, 42, -58] },
+    { t: 5.2, eye: [-9.0, 18.9, 115.0], look: [0, 22.5, -10] },      // he stands on the balcony, small, with the last rocks left and right
+    { t: 7.2, eye: [-7.5, 25.0, 104.0], look: [5, 34, -58] },
+    { t: 9.6, eye: [-2.0, 34.0, 88.0], look: [8, 42, -58] },
   ],
 };
-export const AIRS = { seed: '#fffdf0', petals: ['#fff8ea', '#ffeec8', '#ffd2dc', '#ffe08a'], light: '#ffe9b0', dust: '#fff0c8', core: '#f4dc98', gold: '#dc9c48', rose: '#4c9ae0', 
+export const AIRS = { seed: '#fffdf0', petals: ['#fff8ea', '#ffeec8', '#ffd2dc', '#ffe08a'], light: '#ffe9b0', sand: '#a8764c', dust: '#fff0c8', core: '#f4dc98', gold: '#dc9c48', rose: '#4c9ae0', 
   inside: ['#14422c', '#2a7440', '#5aa04c'],
   heaps: [['#a83880', '#e060a4', '#ff9ac8', '#ffd8e4'], ['#d8a4b8', '#f8d8d8', '#fff4e4', '#fffaf0'], ['#b8743c', '#f0b858', '#ffe08c', '#fff6d0']],      // the heaps of blossom on the rock: base, body, light, top
   loading: 'assets/art/loading_pass.webp' };

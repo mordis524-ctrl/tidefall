@@ -15,7 +15,7 @@ export function createDeparture(env, root, M) {
 #include <colorspace_fragment>
 }` })); glow.position.set(way.at(47)[0], 0, way.at(47)[1]); glow.userData.painted = true; glow.name = 'squeeze:end'; root.add(glow);
   const at = new THREE.Vector3(), turn = new THREE.Quaternion(), warm = new THREE.Color(AIRS.dust), was = new THREE.Color(); let held = false, armed = false, fog = 0, k = 0;
-  const mouth = way.at(5.5), pool = halo('#ffd890', 8, { strength: .34 }); pool.position.set(mouth[0], 1.4, mouth[1]); root.add(pool); let near = 0;      // warm light on the path in front of the curtain: here it goes on
+  const mouth = way.at(5.5), pool = halo('#ffd890', 11, { strength: .42, flat: true }); pool.position.set(mouth[0], .16, mouth[1]); root.add(pool); let near = 0;      // warm light on the path in front of the curtain: here it goes on
   return {
     lookout: () => near * 1.1,      // the camera looks ahead as he comes close, so the whole gate is in the picture
     rock, lead, ready: () => rock.ready || rock.failed, pace: () => lead.on ? LEAD.pace : 1,

@@ -34,7 +34,7 @@ export const WAKE = {
     { t: 10.2, from: [10.5, 24.0, 27], to: [-.4, 19.6, 4], seconds: 3.6 },
     { t: 13.9, from: [-.5, 11.6, 6.8], to: [.2, 14.2, 2.5], seconds: 0, cut: true },              // its face, wide awake. It blinks
     { t: 13.95, from: [.2, 11.9, 6.6], to: [.2, 14.5, 2.5], seconds: 2.0 },
-    { t: 15.9, from: [-13, 1.6, 45], to: [.8, 16.0, 0], seconds: 0, cut: true },                 // the whole thing, low over the flowers, then up and back over the land
-    { t: 15.95, from: [-30, 13, 78], to: [2, 13.0, 0], seconds: 6.2 },
+    { t: 15.9, from: [31, 2.0, 27], to: [.8, 15.6, 1], seconds: 0, cut: true },                 // the whole thing, low over the flowers, then up and back over the land
+    { t: 15.95, from: [-26, 12, 76], to: [2, 13.4, 0], seconds: 6.2 },
   ],
 };

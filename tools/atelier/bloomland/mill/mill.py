@@ -103,10 +103,10 @@ for i in (2, 3, 4, 5): s_ = 1 if i % 2 else -1; m = P8[i]-math.tau/16; beam(m-s_
 # painted flowers in the panels, faded
 def flower(a, h_, R, pal, stem=2.0):
     M = on(a, h_, .045)
-    T.tube([(M @ V((0, 0, -.2*R))), (M @ V((.10, 0, -stem*.5))), (on(a, h_-stem, .045).translation)], .06, lin('#5a9a58'), n=4, squash=.5)
+    T.tube([(M @ V((0, 0, -.90*R))), (M @ V((.10, 0, -stem*.5))), (on(a, h_-stem, .045).translation)], .06, lin('#5a9a58'), n=4, squash=.5)
     for s_ in (-1, 1): b = on(a, h_-stem*.72, .05); q = b.to_3x3(); T.leaf(b.translation, q @ V((s_*.85*R, -.02, .55*R)), q @ V((-.17*s_*R, 0, .24*R)), '#4a8a50', '#94c468', curl=.02, fold=0)
     for k in range(9): q = k/9*math.tau; m = M.to_3x3(); T.leaf(M.translation, m @ V((math.sin(q)*R, -.02, math.cos(q)*R)), m @ V((math.cos(q)*R*.27, 0, -math.sin(q)*R*.27)), pal[0], pal[1], curl=.02, fold=0)
-    T.lathe(M @ Matrix.Rotation(math.pi/2, 4, 'X'), [(.30*R, 0), (.26*R, .05), (0, .09)], ramp(GOLD, .75), n=12)
+    T.lathe(M @ Matrix.Rotation(math.pi/2, 4, 'X'), [(.30*R, 0), (.26*R, .05), (0, .09)], ramp(GOLD, .75), n=24)
 for i, a in enumerate([k/8*math.tau for k in range(8)]): flower(a, 10.0 if i else 10.1, 1.0 if i % 2 == 0 else .82, [('#c84060', '#f0a090'), ('#5a78c8', '#a8c4f0'), ('#d8783c', '#f8cc88')][i % 3], 2.3)
 for i in (1, 2, 4, 5, 7):  flower(i/8*math.tau, 15.6, .72, [('#5a78c8', '#a8c4f0'), ('#d8783c', '#f8cc88'), ('#c84060', '#f0a090')][i % 3], 2.4)
 # places where the plaster came off
@@ -196,7 +196,7 @@ def cloth(u, v):
     z, k = edge(.02+.96*v); x = (-WL+(WL+WR)*u)*k*.985; w = u*(1-u)*4; y = bend(x, z)-.10-.55*w*k*(.75+.25*math.sin(v*9)); return V((x, y, z+.10*math.sin(u*math.pi*2)*k))
 def rolled(u, v):
     z, k = edge(.02+.96*v); q = (u-.5)*math.tau*2.1; bunch = .5+.5*abs(math.cos(v*math.pi*7)); R = (.12+.17*abs(u-.5)*2)*(.45+.75*bunch)*(.55+.6*k); return V((math.cos(q)*R*1.15+.05, math.sin(q)*R-.24, z))
-PATCH = [(.62, .52, .10, .035, '#e8703c'), (.28, .74, .075, .028, '#fff0c0'), (.70, .30, .07, .024, '#c84a5a')]
+PATCH = [(.62, .52, .10, .035, '#e8703c'), (.28, .74, .075, .028, '#e89a3c'), (.70, .30, .07, .024, '#c84a5a')]
 def cc(u, v):
     c = ramp(ST, min(.99, .02+.95*v**.7+.10*math.sin(u*math.pi))); m = abs((u*7) % 1-.5); c = mix(c, lin('#c8481a'), .72*max(0, 1-m*7)); rim_ = max(0, 1-min(u, 1-u)*16)+max(0, 1-(1-v)*14); c = mix(c, lin('#b83c20'), .7*min(1, rim_)); c = mix(c, lin('#ffedb0'), .30*max(0, 1-abs(u-WL/(WL+WR))*7)); b = abs((v*11) % 1-.5)
     c = mix(c, lin('#b8401c'), .55*max(0, 1-b*9));
@@ -243,7 +243,7 @@ Fl.lathe(frame((1.6, 1.4, .62), (1, 0, 0), (0, 1, 0), (0, 0, 1)), [(1.55, 0), (1
 for i in range(16): a = i/16*math.tau; Fl.box(frame((1.6+math.sin(a)*1.62, 1.4-math.cos(a)*1.62, .78), (math.cos(a), math.sin(a), 0), (math.sin(a), -math.cos(a), 0), (0, 0, 1)), (.30, .34, .24), ramp(GOLD, .45), b=.05)
 for i in range(5): Fl.box(frame((-2.9+.05*i, 2.0-.52*i, .70+.14*i), (1, 0, 0), (0, 1, 0), (0, 0, 1)), (1.5, .5, .28), ramp(WOOD[1:], .4+.1*i), b=.04)      # stairs
 
-for i in range(13): x = (i-6)*.68; w = math.sqrt(max(.1, 4.4**2-x*x)); Fl.box(frame((x, 0, .55), (1, 0, 0), (0, 1, 0), (0, 0, 1)), (.65, 2*w, .2), ramp(WOOD[1:], Fl.r.random()), b=.03, skip='d')
+for i in range(13): x = (i-6)*.68; w = math.sqrt(max(.1, 4.4**2-x*x)); Fl.box(frame((x, 0, .55), (1, 0, 0), (0, 1, 0), (0, 0, 1)), (.65, 2*w, .2), ramp(WOOD[2:], Fl.r.random()), b=.03, skip='d')
 for a, d_, s_ in ((.6, 3.3, 1.0), (.95, 3.4, .85), (.75, 2.6, .8), (3.6, 3.4, 1.0), (3.9, 3.2, .8)):
     M = frame((math.cos(a)*d_, math.sin(a)*d_, .62), (s_, 0, 0), (0, s_, 0), (0, 0, s_*.55)); Fl.lathe(M, [(0, -.05), (.42, 0), (.54, .25), (.52, .6), (.36, .84), (.12, .92)], lambda q, a: mix(lin('#c89464'), lin('#fff0cc'), q*.9+.12*math.sin(a*25)), n=14, wob=.05)
 def gear(x, y, z, R_, n_, c):
@@ -275,7 +275,7 @@ def vine(P, R, seed, leaves=1.0, wind=.30, roots=True):
     for t in T0: x = (x-t*x.dot(t)).normalized(); ax.append((x.copy(), t.cross(x)))
     for s_, thick in ((0, 1), (2.6, .55)):
         w = [Q[i]+(ax[i][0]*math.cos(s_+i*.40)+ax[i][1]*math.sin(s_+i*.40))*wind*(1-.5*i/m) for i in range(m)]; k_ = 6 if s_ == 0 else 4
-        Vn.tube(w, [R*thick*(1-.66*i/(m-1))*(1+.10*math.sin(i*1.9+seed)) for i in range(m)], lambda t, a: mix(ramp(['#6a4238', '#7a5a3c', '#6c8a3e', '#8ec24c'], .05+.95*t), lin('#3e2a34'), .55*max(0, math.sin(a*6.28*3+t*40))**2), n=k_); along.extend([i//k_/(m-1) for i in range(m*k_)])
+        Vn.tube(w, [R*thick*(1-.66*i/(m-1))*(1+.10*math.sin(i*1.9+seed)) for i in range(m)], lambda t, a: mix(ramp(['#6a4238', '#7a5a3c', '#5c7a38', '#6f9c42'], .05+.95*t), lin('#3e2a34'), .55*max(0, math.sin(a*6.28*3+t*40))**2), n=k_); along.extend([i//k_/(m-1) for i in range(m*k_)])
         for i in range(2, m-1, 5):                              # thorns
             o = len(Vn.v); d = (ax[i][0]*math.cos(i*2.1)+ax[i][1]*math.sin(i*2.1)); b = w[i]+d*R*thick*.7; Vn.leaf(b, d*R*1.5+T0[i]*R*.8, T0[i]*R*.55, '#8a5a40', '#e0b070', curl=.1, rows=2, fold=.5); along.extend([i/(m-1)]*(len(Vn.v)-o))
     if roots:

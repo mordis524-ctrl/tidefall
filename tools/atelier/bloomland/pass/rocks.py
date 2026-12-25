@@ -30,7 +30,7 @@ def wall(side, seed):
     if VALE: base = 2.95+.16*np.maximum(0, Y)-1.25*smooth(3.5, 9, Y)*smooth(14, 22, SS)+.35*np.sin(SS*.7+side*2)+(1-smooth(4, 9, SS))*2.2
     else:
         T = np.array([q['side'][0 if side < 0 else 1] for q in rows]); T = np.minimum.reduce([np.roll(T, k, 0) if 0 else T[np.clip(np.arange(len(T))+k, 0, len(T)-1)] for k in (-2, -1, 0, 1, 2)]); lv = np.arange(T.shape[1])*.5; fi = (SS-S0[0])/.5; i0 = np.clip(fi.astype(int), 0, len(S0)-2); f = np.clip(fi-i0, 0, 1); hh = np.clip(Y/.5, 0, len(lv)-1.001); j0 = hh.astype(int); g = hh-j0
-        base = (T[i0, j0]*(1-g)+T[i0, j0+1]*g)*(1-f)+(T[i0+1, j0]*(1-g)+T[i0+1, j0+1]*g)*f; base = base-.60-.30*smooth(.8, 2.6, Y)-.75*(1-smooth(-.3, 1.5, Y))+.6*smooth(6, 10, Y); base = base+(.15*smooth(22, 26, SS)*(1-smooth(33, 36.5, SS))*smooth(.8, 2.4, Y) if side < 0 else 0); base = np.clip(base-.30*(1-smooth(2, 4, Y)), 1.95, 9.5)
+        base = (T[i0, j0]*(1-g)+T[i0, j0+1]*g)*(1-f)+(T[i0+1, j0]*(1-g)+T[i0+1, j0+1]*g)*f; base = base-.85-.20*smooth(.8, 2.6, Y)-.75*(1-smooth(-.3, 1.5, Y))+.6*smooth(6, 10, Y); base = base+(.15*smooth(22, 26, SS)*(1-smooth(33, 36.5, SS))*smooth(.8, 2.4, Y) if side < 0 else 0); base = np.clip(base-.30*(1-smooth(2, 4, Y)), 1.95, 9.5)
     # layers and blocks
     warp = .42*np.sin(s*.19+seed)+.18*np.sin(s*.53+2*seed); yb = [-1.2]; kinds = []
     while yb[-1] < 19: thin = r.random() < .27 and kinds and kinds[-1] != 3; yb.append(yb[-1]+(r.uniform(.42, .62) if thin else r.uniform(1.0, 2.15))); kinds.append(3 if thin else r.choice([0, 0, 1, 2]))
@@ -84,13 +84,15 @@ for side in (-1, 1):
         s += rr.uniform(1.8, 4.0)
 UP = []
 if not VALE:
-    for sq in (24.5, 26, 27.4, 28.8, 30.2, 31.6): z = rr.uniform(1.5, 2.1); stone(St, place(sq, foot(1, sq, .8)+.25, .35), (z*1.3, z, z*1.25), T_(.3), sq, int(rr.integers(1e6)))
+    for sq in np.arange(22.5, 32, .9): z = rr.uniform(1.35, 1.7); stone(St, place(sq, 2.95+rr.uniform(-.05, .15), .45), (z*1.3, z, z*1.45), T_(.18), sq, int(rr.integers(1e6)))
+    for side in (-1, 1):                                      # where the slope of the land comes nearer than the wall
+        for sq in np.arange(15, 38, .8): T = min(rows, key=lambda q: abs(q['s']-sq))['side'][0 if side < 0 else 1]; z = rr.uniform(1.05, 1.5); stone(St, place(sq, side*(min(foot(side, sq, .6), T[1])+.42), .25), (z*1.35, z, z*1.25), T_(.3), sq, int(rr.integers(1e6)), (PLUM, ROSE) if rr.random() < .3 else None)
     for side in (-1, 1):
         s = S0[0]+.6
         for _ in range(96):                                   # above the wall the mountain goes on: boulders on its slope, so that no bare back shows
             sq = rr.uniform(17, 42.5); r_ = min(rows, key=lambda q: abs(q['s']-sq)); T = r_['side'][0 if side < 0 else 1]; top_ = float(np.interp(sq, HI[0][1][0], HI[0 if side < 0 else 1][1][2][:, -1])); h_ = rr.uniform(max(1.5, top_-1.5), 16.6); t_ = T[min(len(T)-1, int(h_*2))]
             if t_ > 12: continue
-            z = rr.uniform(1.1, 2.7)*(1.25 if h_ > 10.5 else 1); t_ = max(t_, 4.6+z*.72) if h_ > 6 else t_; p = place(sq, side*(t_+.15), h_); stone(St, p, (z*1.35, z, z*1.0), T_(.45), sq, int(rr.integers(1e6)), (PLUM, ROSE) if rr.random() < .35 else (DUSK, PEACH) if rr.random() < .25 else None); UP.append((sq, side*(t_-z*.35), h_+z*.42))
+            z = rr.uniform(1.1, 2.7)*(1.25 if h_ > 10.5 else 1); t_ = max(t_, (5.4 if h_ > 9.5 else 4.6)+z*.72) if h_ > 6 else t_; p = place(sq, side*(t_+.15), h_); stone(St, p, (z*1.35, z, z*1.0), T_(.45), sq, int(rr.integers(1e6)), (PLUM, ROSE) if rr.random() < .35 else (DUSK, PEACH) if rr.random() < .25 else None); UP.append((sq, side*(t_-z*.35), h_+z*.42))
         while s < 40: z = rr.uniform(.7, 1.5); stone(St, place(s, side*(foot(side, s, .4)+.28), z*.18), (z*1.5, z, z*1.05), T_(.35), s, int(rr.integers(1e6)), (PLUM, ROSE) if rr.random() < .4 else None); s += rr.uniform(.8, 1.5)
 else:
     for side in (-1, 1):                                      # rubble hides where the walls begin
