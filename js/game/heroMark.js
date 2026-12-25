@@ -32,15 +32,16 @@ function behindSomething(p, S, dt) {
   return S.wall;
 }
 function look(at, S, dt) {
-  let n = 0, cover = 0, sx = 0, sz = 0, all = 0; const C = M.crowd;
+  let n = 0, cover = 0, sx = 0, sz = 0, all = 0; const C = M.crowd, eye = NEW.openCamera ? { x: camera.position.x - at.x, z: camera.position.z - at.z } : null; if (eye) eye.l = Math.hypot(eye.x, eye.z) || 1;
   for (const e of enemies) {
     if (e.dead || e.dying || e.calm || e.spawn < .5 || e.away || e.giantPart || !e.g.visible) continue; const x = e.g.position.x - at.x, z = e.g.position.z - at.z, size = Math.max(.5, e.def.size || 1);
     if (Math.abs(x) > 9 || Math.abs(z) > 9) continue; const wide = .42 * size;
     { const d = Math.hypot(x, z) || 1, f = Math.max(0, Math.min(1, C.near + 1 + wide - d)); sx += x / d * f; sz += z / d * f; all += f; }
     n += Math.max(0, Math.min(1, C.near + wide - Math.hypot(x, z))) * Math.min(2, .5 + size * .5);
+    if (eye) { const t = (x * eye.x + z * eye.z) / eye.l, s = Math.abs(x * eye.z - z * eye.x) / eye.l; if (t > .1 && t < eye.l) cover = Math.max(cover, Math.min(1, (M.cover.side + wide * 1.3 - s) / .3)); continue; }          // OPENCAM: covered = between him and the camera, wherever it stands
     if (z > .1 && z < heightOf(e) * M.cover.front + .35) cover = Math.max(cover, Math.min(1, (M.cover.side + wide - Math.abs(x)) / .3));
   }
-  const go = 1 - Math.exp(-dt * M.ease), prop = cover < 1 && behindSomething(at, S, dt) ? 1 : 0;
+  const go = 1 - Math.exp(-dt * M.ease), prop = !eye && cover < 1 && behindSomething(at, S, dt) ? 1 : 0;
   if (S === me) { if (overHero.v) cover = 1; overHero.v = 0; }   // a world boss says it himself: he is wide, and he moves in his own way
   S.pile += (soft((n - C.from) / (C.full - C.from)) - S.pile) * go; S.cover += (Math.max(cover, prop, S.pile > .3 ? 1 : 0) - S.cover) * go;
   S.mid += ((all ? soft(1.35 * (1 - Math.hypot(sx, sz) / all)) * S.pile : 0) - S.mid) * go;   // 1 = enemies on all sides, 0 = all on one side: he stands at the rim
@@ -55,6 +56,7 @@ function whereIsHe(p) { const y = p.y; headOf(p.x - .5, y + 1, p.z); left = v.x;
 const over = (x, y, half, z = 0) => x + half > left && x - half < right && y < top + z && y > low - z;
 const list = [];
 function quietBars(dt, off) {
+  if (NEW.openCamera) return;          // OPENCAM: js/openCamera/screen.js has its own rules for the bars
   const p = player.position, k = off ? 0 : Math.max(me.pile, me.cover > .5 ? me.k * .6 : 0), busy = k > .12; list.length = 0;
   if (busy) whereIsHe(p);
   for (const e of enemies) {
