@@ -166,6 +166,7 @@ function frame(_,hidden){meter?.begin();   // FPS METER
   updateScenery();
   updateHud(dt);
   petFollow.update(dt,!!G.hero&&!G.showcase&&!G.paused);
+  bossScene.clean();   // THE NEW KEEP: a dying boss is alone in the picture
   if(!hidden)lens.render(camera,dt,()=>visuals.render(camera,dt,()=>composer.render()));   // GRAPHICS
   if(!hidden)G.film?.drawn();   // SCENE VIEWER
   keepShaders();   // SPEED

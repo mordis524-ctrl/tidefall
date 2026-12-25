@@ -115,7 +115,7 @@ export function createScenes(world) {
     const c = cur; if (!c) return; if (c.act) film?.after();
     if (c.kind === 'enter' || c.kind === 'die') {
       if (c.kind === 'enter') while (c.act.events?.[c.i]) { const ev = c.act.events[c.i++]; if (ev[2] === 'must') ev[1](); }
-      c.act.end?.(); c.S.clean(); c.e.staged = false;
+      c.act.end?.(); c.S.clean(); c.e.staged = false; if (c.kind === 'enter') c.e.g.visible = true;   // skipped while he was still behind his wall: the fight must not begin with nobody to see
       if (cut && c.kind === 'enter' && c.t < c.name) name.clear(); else name.hide();
       back = { t: 0, for: cut ? .35 : SCENE.back, pos: pos.clone(), look: look.clone() }; if (cut && c.t - c.t0 < .1) back = null;
     }

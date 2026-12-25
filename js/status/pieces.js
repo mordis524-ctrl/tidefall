@@ -64,7 +64,7 @@ const shellMesh = n => { const o = crowd(new T.SphereGeometry(1, 28, 20), new T.
 
 export function createPieces(scene) {
   const { m, g, A } = mesh(MOST), ice = iceMesh(24), shell = shellMesh(16), M = new T.Matrix4(), Q = new T.Quaternion(), S = new T.Vector3(), O = new T.Vector3(), UP = new T.Vector3(0, 1, 0), C = new T.Color(), broken = [];
-  scene.add(m, ice, shell); let n = 0, t = 0, step = 0, calm = false, window1 = false; const clearAt = new T.Vector3();
+  for (const o of [m, ice, shell]) o.userData.company = true; scene.add(m, ice, shell); let n = 0, t = 0, step = 0, calm = false, window1 = false; const clearAt = new T.Vector3();
   function put(name, x, y, z, w, h, [lo, hi], { rot = 0, ax = null, a = 1, glow = 0, how = .7 } = {}) {
     if (window1) { const dx = (x - clearAt.x) / .8, dv = ((y - clearAt.y) * .605 - (z - clearAt.z) * .796) / .95, d = dx * dx + dv * dv; if (d < 1.7) a = min(1, a) * max(.1, (d - .7)); }   // seen from the game's camera
     if (n >= MOST || a <= .01 || !w || !(h > 0)) return;
