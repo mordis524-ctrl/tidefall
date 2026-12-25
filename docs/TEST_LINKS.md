@@ -6,6 +6,18 @@ The live game asks for the password first.
 ## How to test with him (his word, Dec 24, 9:56 am)
 When he says he is home and ready: send **one item at a time**, with its full link and its question, nothing else. He plays, he answers, you write his answer behind the item here, then send the next one. No long lists, no screenshots. Start with the demo (table below), then go down the list from the night. Turn a switch on only when he says yes.
 
+## Skills that look like their marble buttons (branch skills/effects-match, switch `skillEffects`)
+**These links show the new looks only once the branch is on `main`** (the switch stays off, so nobody else sees a change). Part 1 of 2: Pack Signal, Piercing Shot and Venom Cloud come next.
+
+| What | Link | Ask him | Score | His answer |
+|---|---|---|---|---|
+| Bone Armor (Necromancer, E) | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&cls=necromancer&lvl=24&new=skillEffects | The ribs snap shut, then a green outline until the shield is gone, then bones fly off. Is the outline easy to see, and does the snap feel quick enough? | 8.5 | |
+| Bone Rush (Necromancer, W; raise skeletons with Q first) | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&cls=necromancer&lvl=24&new=skillEffects | A bone spear flies ahead, the skeletons charge behind it. Big enough? | 8.5 | |
+| Briar Lash (Summoner, Q) | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&cls=summoner&lvl=24&new=skillEffects | Does it feel like a whip? Is the new crack sound right? | 8.5 | |
+| The Necromancer's two in a crowd, with the speed meter | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&cls=necromancer&lvl=24&new=skillEffects&horde&fps | Still smooth? What do Average and low say? | | |
+| Briar Lash in a crowd, with the speed meter | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&cls=summoner&lvl=24&new=skillEffects&horde&fps | The same | | |
+| The old looks, to compare | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&cls=necromancer&lvl=24 | | | |
+
 ## From the evening of Dec 24 (three chats), newest first
 | What | Link | Ask him | Score | His answer |
 |---|---|---|---|---|

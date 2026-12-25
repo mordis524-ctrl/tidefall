@@ -1,5 +1,16 @@
 # Handoff
 
+## 2026-12-24 (night) - Claude (Opus 5.6): skill effects that match the marble buttons, part 1 of 2 (branch skills/effects-match, off)
+- **Switch `skillEffects` (off):** Bone Armor, Bone Rush, Briar Lash. Looks only; damage, range, timing and cooldowns are the same as before (compared by script). The ultimates are untouched.
+- **Bone Armor, the owner's own design (Dec 24):** a see-through rib cage grows out of the hero, snaps shut, melts away; a glowing green outline stays while the shield holds; bones burst off at the end. The outline is a status (`boneArmor` in js/data/statuses.js), so it follows the body and the friend sees it by itself.
+- **Bone Rush:** a bone spear with ghost fire flies ahead, the mark appears where it lands, a tongue of fire on each skeleton's back. The spear does no damage, as before only the skeletons hit. **Briar Lash:** a thorny vine cracks out of the hand, wraps everybody it hits, snaps back. New sound `whipCrack`.
+- **Where:** drawing js/fx/skillFx.js, models js/fx/skillShapes.js, colors and times js/data/animationsSkills.js. An ability's new look is `marbleLook` in js/data/abilityUpgrades.js. A look with `linger` stays after its projectile is gone (js/combatFx.js).
+- **Cost with 40 enemies:** fewer draws than the old looks (cast at its peak: +9, +7, +10 instead of +18, +25, +19), up to 17,000 more triangles for a moment, 0 programs built in the fight.
+- **Checked:** Keep, Ice Caverns and Bellwake from the game camera, `node tools/skills/coop.mjs` (all three on the friend's screen), tools/coop/rules.mjs, shield broken early, run out, death with it up. Pictures: `node tools/skills/frames.mjs`, cost: `node tools/skills/crowd.mjs`. Scores are Claude's own, from still pictures: 8.5 each.
+- **Not checked:** a person playing it, real frame rate, motion by eye, the sound by ear, Ember Depths, Low graphics.
+- **Seen, not changed:** a friend doesn't see the Necromancer's skeletons at all in co-op (it was like that before).
+- **Next:** Pack Signal (jade wolf), Piercing Shot (one long arrow), Venom Cloud (vial and green poison), same switch, same files.
+
 ## 2026-12-24 (8 pm) - Claude (Opus 5.6): danger marks and the castle guardian, on main, both off
 - **`dangerMarks`:** a small kite by elites and rares, a round seal by bosses: white = a fair fight, orange = risky, red and broken = far too strong for you. When you have grown enough, the crack closes and it turns gold, on the map too. One row per boss in js/data/bossMarks.js.
 - **`duskGuardian`:** Orren in front of the sealed castle gate, level 30 and up. Bots at 18 almost never win, careful ones at 25 to 30 do. Only the gate, nothing behind it.
