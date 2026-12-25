@@ -12,7 +12,7 @@ export const BLOOM_MODELS = {   // edge = how much of the game's rim light he ta
 export const bloomGiants = [
   // ---------------------------------------------------------------- Clockmane. Fair for a level 17 hero who reads the warnings
   { id: 'clockmane', known: true, name: 'Clockmane', model: 'clockmane', bar: 'clockmane', base: 'basaltBrute', level: 17, at: [-96, -78], face: 0,
-    hp: 14000, xp: 950, stone: 'bulwark', rank: 2, tag: 8.2, near: 60, zoom: 1.85, north: 5,
+    hp: 14000, xp: 950, stone: 'bulwark', rank: 2, tag: 8.2, near: 60, zoom: 1.85, north: 5, asleep: { zoom: 2, north: 8.5 },
     phases: [.66, .33], leash: 32, field: 22, wake: 7.5, mend: .12, pace: 2.6, turn: 1.9, unit: 1.6,
     slip: { grip: 1, share: 0 }, window: { on: false },
     gentle: { casts: 1, slower: 1.25 }, mercy: .5,                     // the first cast of every move comes slower, and no two blows land at once

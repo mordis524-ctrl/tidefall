@@ -14,7 +14,7 @@ export function createClockmane(env, spec, e, mdl, info) {
   const G = createGiant(env, spec, e, mdl, info), { clips, marks, bits, shocks } = G, S = spec, C = info.clips, hero = env.player.position, L = S.look, W = S.words, ph = a => Array.isArray(a) ? a[Math.min(G.phase, a.length) - 1] : a;
   const kitSfx = G.sfx; G.sfx = (n, i) => n.startsWith('giant') ? kitSfx(n, i) : n !== 'none' && bloomSfx(n, i);
   const bone = n => mdl.body.getObjectByName(n), petals = [], tufts = []; for (let h = 1; h <= 12; h++) { petals.push(bone('petal' + h)); tufts.push(bone('tuft' + h)); }
-  const seeds = createTufts(env.scene), dial = createDial(env.scene, L.dial); dial.at(S.at[0], S.at[1]);
+  const seeds = createTufts(env.scene, S.at), dial = createDial(env.scene, L.dial); dial.at(S.at[0], S.at[1]);
   let mane = 'gold', count = 0, nextTuft = 0, down = false, purr = 1, step = 0, turnOf = 0, owed = null, struck = false, rushing = false, seedAt = null, nap = -1, loose = 1;
   const gold = Array(12).fill(1), white = Array(12).fill(0), goldTo = Array(12).fill(1), whiteTo = Array(12).fill(0);
   const setMane = (kind, now) => { mane = kind; for (let i = 0; i < 12; i++) { goldTo[i] = kind === 'gold' ? 1 : 0; whiteTo[i] = kind === 'white' ? 1 : 0; if (now) { gold[i] = goldTo[i]; white[i] = whiteTo[i]; } } };
@@ -150,10 +150,11 @@ export function createClockmane(env, spec, e, mdl, info) {
   const fresh = () => { setMane('gold', true); count = 0; e.tufts = null; down = struck = rushing = false; owed = null; dial.show(false); dial.count(0); dial.hand(-1); seeds.clear(); };
   G.onSleep = fresh; { const leave = G.leave; G.leave = () => { leave(); fresh(); clips.play('idle', { fade: .3 }); }; }
   let laid = false; G.onDeath = () => { down = false; dial.show(false); dial.hand(-1); seeds.clear(); e.tufts = null; G.sfx('lionSigh'); }; G.dying = () => { if (!laid && G.deadFor > C.death.hit) { laid = true; G.sfx('lionLand'); G.shake(.4); dust(G.g.position.x, G.g.position.z, 3, 16); env.banner(W.fall); } if (nap < 0 && G.deadFor > 3.4) { nap = 0; } };
-  G.cam = () => ({ zoom: S.zoom, north: S.north });
+  const view = { ...S.asleep }; G.cam = () => view;   // he sits tall while he sleeps
 
   let told = 0; const grow = new T.Vector3();
   G.draw = dt => {
+    bits.home(G.g.position.x, G.g.position.z); { const to = G.state === 'asleep' ? S.asleep : S, k = Math.min(1, dt * 1.4); view.zoom += (to.zoom - view.zoom) * k; view.north += (to.north - view.north) * k; }
     clock(G.state === 'fight' ? dt : 0);
     if (nap >= 0 && nap < 12) { nap += dt * 5; const h = Math.floor(nap); if (h > told && h <= 12) { told = h; goldTo[h - 1] = 1; whiteTo[h - 1] = 0; G.sfx('seedOff', h); } if (nap >= 12) { mane = 'gold'; G.sfx('maneBack'); } }     // he isn't dead, he naps, and it grows back
     for (let i = 0; i < 12; i++) { gold[i] += (goldTo[i] - gold[i]) * Math.min(1, dt * (goldTo[i] ? 5 : 9)); white[i] += (whiteTo[i] - white[i]) * Math.min(1, dt * (whiteTo[i] ? 6 : 12)); petals[i].scale.setScalar(Math.max(HIDE, gold[i])); tufts[i].scale.setScalar(Math.max(HIDE, white[i])); }

@@ -39,7 +39,7 @@ export function createBloomland(env) {
   const memo = new Map(), proud = (x, z) => { const k = Math.round(x * 2) * 4096 + Math.round(z * 2); let v = memo.get(k); if (v === undefined) { const y = H.groundAt(x, z); let s = 0, n = 0; for (const [r, w] of [[3, 1], [7, .6], [13, .3]]) for (let i = 0; i < 6; i++) { const a = i * 1.047 + r; s += w * Math.max(-6, Math.min(6, y - H.groundAt(x + Math.sin(a) * r, z + Math.cos(a) * r))); n += w; } memo.set(k, v = Math.max(-1, Math.min(1, s / n / 2.2))); } return v; };
   const form = g => { const P = g.attributes.position, F = new Float32Array(P.count); for (let i = 0; i < P.count; i++) F[i] = proud(P.getX(i), P.getZ(i)); g.setAttribute('form', new THREE.BufferAttribute(F, 1)); };
   const paint = groundPaint(land, clock), farPaint = paint(wide), tiles = new Map();
-  const shadowPaint = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 4, polygonOffsetUnits: 12 });      // hills throw shadows without thin dark cracks along their folds
+  const shadowPaint = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide }); shadowPaint.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed.y-=.38;'); };      // hills throw shadows without thin dark cracks along their folds
   for (const t of mark('shapes', () => buildLand(land, H, true))) {
     if (!t.top) continue;
     form(t.top); const top = new THREE.Mesh(t.top, farPaint); top.receiveShadow = top.castShadow = true; top.customDepthMaterial = shadowPaint; top.userData.painted = true; top.matrixAutoUpdate = false;

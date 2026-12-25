@@ -17,15 +17,15 @@ function tuftShape(n = 7) {
   }
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('color', new T.Float32BufferAttribute(K, 3)); g.setIndex(idx); return g;
 }
-export function createTufts(scene, most = 13) {
-  const m = new T.InstancedMesh(tuftShape(), new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide, toneMapped: false, color: '#f4f0e4' }), most), o = new T.Object3D(), live = []; m.frustumCulled = false; m.count = 1; o.scale.setScalar(.0001); o.updateMatrix(); m.setMatrixAt(0, o.matrix); scene.add(m);
+export function createTufts(scene, [hx, hz], most = 13) {   // [hx, hz]: his home. A land with real heights lifts them all by the ground there
+  const m = new T.InstancedMesh(tuftShape(), new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide, toneMapped: false, color: '#f4f0e4' }), most), o = new T.Object3D(), live = []; m.frustumCulled = false; m.count = 1; o.scale.setScalar(.0001); o.updateMatrix(); m.setMatrixAt(0, o.matrix); m.position.set(hx, 0, hz); scene.add(m);
   // from [x,y,z] to [x,z] in `time` seconds, drifting up first · stay: seconds it stands in the ground afterwards
   return { live, add(from, to, time, { stay = .5, size = 1.6, rise = 4, land } = {}) { const t = { from, to, time, stay, size, rise, land, t: 0, spin: Math.random() * 6, down: false }; live.push(t); if (live.length > most) live.shift(); return t; },
     update(dt) {
       for (let i = live.length - 1; i >= 0; i--) { const s = live[i]; s.t += dt; if (!s.down && s.t >= s.time) { s.down = true; s.land?.(s); } if (s.t > s.time + s.stay) live.splice(i, 1); }
       m.count = Math.max(1, live.length); if (!live.length) { o.scale.setScalar(.0001); o.updateMatrix(); m.setMatrixAt(0, o.matrix); }
       live.forEach((s, i) => { const k = Math.min(1, s.t / s.time), e = k * k * (3 - 2 * k), y = s.from[1] * (1 - k) ** 1.6 + Math.sin(k * Math.PI) * s.rise * (1 - .3 * k) + .1, sway = Math.sin(s.t * 3 + s.spin) * .35 * Math.sin(k * Math.PI), out = s.down ? Math.min(1, (s.time + s.stay - s.t) / .35) : Math.min(1, s.t * 5);
-        o.position.set(s.from[0] + (s.to[0] - s.from[0]) * e + sway, y, s.from[2] + (s.to[1] - s.from[2]) * e + sway * .6); o.rotation.set(sway * .8, s.spin + s.t * .9 * (s.down ? 0 : 1), sway * .5); o.scale.setScalar(Math.max(.0001, s.size * out)); o.updateMatrix(); m.setMatrixAt(i, o.matrix); });
+        o.position.set(s.from[0] + (s.to[0] - s.from[0]) * e + sway - m.position.x, y, s.from[2] + (s.to[1] - s.from[2]) * e + sway * .6 - m.position.z); o.rotation.set(sway * .8, s.spin + s.t * .9 * (s.down ? 0 : 1), sway * .5); o.scale.setScalar(Math.max(.0001, s.size * out)); o.updateMatrix(); m.setMatrixAt(i, o.matrix); });
       m.instanceMatrix.needsUpdate = true; },
     clear() { live.length = 0; }, dispose() { m.removeFromParent(); m.geometry.dispose(); m.material.dispose(); m.dispose(); } };
 }
@@ -44,14 +44,14 @@ export function createDial(scene, look, r = 9.5) {
     update(dt) { u.time.value += dt; u.a.value += (to - u.a.value) * Math.min(1, dt * 3); m.visible = u.a.value > .01 || to > 0; }, dispose() { m.removeFromParent(); m.geometry.dispose(); m.material.dispose(); } };
 }
 // Thorns that come up out of the ground, one after another
-export function createThorns(scene, colors, most = 150) {
+export function createThorns(scene, colors, [hx, hz], most = 150) {
   const g = new T.ConeGeometry(.34, 1.9, 6, 4), P = g.attributes.position, K = new Float32Array(P.count * 3), [lo, mid, hi] = colors.map(C), c = new T.Color(); g.translate(0, .8, 0);
   for (let i = 0; i < P.count; i++) { const y = P.getY(i) / 1.75; P.setX(i, P.getX(i) + y * y * .42); y < .5 ? c.lerpColors(lo, mid, Math.max(0, y * 2)) : c.lerpColors(mid, hi, y * 2 - 1); K.set([c.r, c.g, c.b], i * 3); } g.setAttribute('color', new T.BufferAttribute(K, 3)); g.computeVertexNormals();
-  const m = new T.InstancedMesh(g, new T.MeshToonMaterial({ vertexColors: true }), most), o = new T.Object3D(), live = []; m.frustumCulled = false; m.castShadow = true; m.count = 1; scene.add(m); o.scale.setScalar(.0001); o.updateMatrix(); m.setMatrixAt(0, o.matrix);
+  const m = new T.InstancedMesh(g, new T.MeshToonMaterial({ vertexColors: true }), most), o = new T.Object3D(), live = []; m.frustumCulled = false; m.castShadow = true; m.count = 1; m.position.set(hx, 0, hz); scene.add(m); o.scale.setScalar(.0001); o.updateMatrix(); m.setMatrixAt(0, o.matrix);
   return { live, add(x, z, wait, stay = .7, size = 1) { if (live.length < most) live.push({ x, z, t: -wait, stay, size: size * (.75 + Math.random() * .5), r: Math.random() * 6.28, tilt: (Math.random() - .5) * .5 }); },
     update(dt, up) { for (let i = live.length - 1; i >= 0; i--) { const s = live[i], was = s.t; s.t += dt; if (was < 0 && s.t >= 0) up?.(s); if (s.t > s.stay + .35) live.splice(i, 1); }
       m.count = Math.max(1, live.length); if (!live.length) { o.scale.setScalar(.0001); o.updateMatrix(); m.setMatrixAt(0, o.matrix); }
-      live.forEach((s, i) => { const k = s.t < 0 ? 0 : s.t < .10 ? s.t / .10 * 1.15 : s.t < .18 ? 1.15 - (s.t - .10) / .08 * .15 : s.t > s.stay ? Math.max(0, 1 - (s.t - s.stay) / .35) : 1; o.position.set(s.x, 0, s.z); o.rotation.set(s.tilt, s.r, s.tilt * .6); o.scale.set(s.size, Math.max(.0001, s.size * k), s.size); if (k <= 0) o.scale.setScalar(.0001); o.updateMatrix(); m.setMatrixAt(i, o.matrix); });
+      live.forEach((s, i) => { const k = s.t < 0 ? 0 : s.t < .10 ? s.t / .10 * 1.15 : s.t < .18 ? 1.15 - (s.t - .10) / .08 * .15 : s.t > s.stay ? Math.max(0, 1 - (s.t - s.stay) / .35) : 1; o.position.set(s.x - m.position.x, 0, s.z - m.position.z); o.rotation.set(s.tilt, s.r, s.tilt * .6); o.scale.set(s.size, Math.max(.0001, s.size * k), s.size); if (k <= 0) o.scale.setScalar(.0001); o.updateMatrix(); m.setMatrixAt(i, o.matrix); });
       m.instanceMatrix.needsUpdate = true; },
     clear() { live.length = 0; }, dispose() { m.removeFromParent(); g.dispose(); m.material.dispose(); m.dispose(); } };
 }

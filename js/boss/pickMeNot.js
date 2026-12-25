@@ -14,7 +14,7 @@ const FINGERS = ['f', 'aL', 'aR', 'bL', 'bR'];
 export function createPickMeNot(env, spec, e, mdl, info) {
   const G = createGiant(env, spec, e, mdl, info), { clips, marks, pools, bits, shocks } = G, S = spec, C = info.clips, hero = env.player.position, L = S.look, W = S.words, ph = a => Array.isArray(a) ? a[Math.min(G.phase, a.length) - 1] : a;
   const kitSfx = G.sfx; G.sfx = (n, i) => n.startsWith('giant') ? kitSfx(n, i) : n !== 'none' && bloomSfx(n, i);
-  const heart = mdl.body.getObjectByName('heart'), glow = light(env.scene, L.light), thorns = createThorns(env.scene, L.thorn), dim = createDim(), clouds = [];
+  const heart = mdl.body.getObjectByName('heart'), glow = light(env.scene, L.light), thorns = createThorns(env.scene, L.thorn, S.at), dim = createDim(), clouds = [];
   let bright = .5, brightTo = .5, open = false, up = true, turnOf = 0, owed = 0, beat = 0, told = false, drag = 0, flash = 0, order = 0, pollenTick = 0, whole = 1;
 
   // ---- places you can hit: under the hand, three fingers, and the light when it is open ----
@@ -106,10 +106,10 @@ export function createPickMeNot(env, spec, e, mdl, info) {
   const fresh = () => { open = false; owed = 0; brightTo = .5; clouds.length = 0; thorns.clear(); dim.to(0); };
   G.onSleep = () => { fresh(); up = true; }; { const leave = G.leave; G.leave = () => { if (open || G.act?.name === 'R') clips.play('idle', { fade: .6 }); leave(); fresh(); up = false; }; }
   let fell = false; G.onDeath = () => { fresh(); up = false; brightTo = 1.2; G.sfx('flowerShriek'); }; G.dying = () => { if (!fell && G.deadFor > C.death.hit) { fell = true; G.sfx('flowerFalls'); G.shake(.5); ash(G.g.position.x, G.g.position.z, 5, 22); bits.spray('leaf', G.g.position.x, 2, G.g.position.z, 30, L.petal, { size: .5, speed: 4, up: 5, pull: 2.4, drag: .8, spread: 3, life: 2.6 }); env.banner(W.fall); } if (G.deadFor > 3.2) brightTo = 0; };
-  const view = { zoom: S.asleep.zoom, north: S.asleep.north }; G.cam = () => view;   // it is taller asleep: the camera stands further back until it has bent down G.covers = () => (G.state === 'fight' || G.state === 'waking') && G.far() < 9;
+  const view = { ...S.asleep }; G.cam = () => view;   // it is taller asleep: the camera stands further back until it has bent down G.covers = () => (G.state === 'fight' || G.state === 'waking') && G.far() < 9;
 
   G.draw = dt => {
-    { const to = G.state === 'asleep' || G.act?.name === 'R' && G.state === 'fight' ? S.asleep : S, k = Math.min(1, dt * 1.1); view.zoom += (to.zoom - view.zoom) * k; view.north += (to.north - view.north) * k; }
+    bits.home(G.g.position.x, G.g.position.z); { const to = G.state === 'asleep' || G.act?.name === 'R' && G.state === 'fight' ? S.asleep : S, k = Math.min(1, dt * 1.1); view.zoom += (to.zoom - view.zoom) * k; view.north += (to.north - view.north) * k; }
     beat -= G.state === 'fight' ? dt : 0; if (G.state === 'fight' && beat < 0) { beat = [1.2, .9, .65][G.phase - 1]; flash = Math.max(flash, .45); }
     bright += (brightTo - bright) * Math.min(1, dt * 3); flash = Math.max(0, flash - dt * 2.4); whole += ((open ? 1.5 : 1) - whole) * Math.min(1, dt * 4); const v = bright + flash * .9, b = G.bone('sock_heart'); heart.scale.setScalar(Math.max(.02, (G.state === 'remains' ? .02 : Math.min(1, bright * 2)) * whole * (1 + flash * .35)));
     glow.position.copy(b); glow.scale.setScalar(Math.max(.01, 4.4 * Math.sqrt(v) * (open ? 1.5 : 1))); glow.material.opacity = Math.min(.8, v * .42); glow.visible = v > .03;
