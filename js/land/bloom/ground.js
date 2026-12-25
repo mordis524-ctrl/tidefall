@@ -42,7 +42,7 @@ export function groundPaint(land, clock) {
           float L=y*.46+.35*sin(y*.9)+.35*(b1-.5),id=floor(L),f=fract(L),h1=fract(sin(id*78.233+3.1)*43758.5453);
           vec3 rock=mix(c_low,c_body,smoothstep(.0,.42,h1)); rock=mix(rock,c_light,smoothstep(.45,.75,h1)); rock=mix(rock,c_band,smoothstep(.80,.86,h1));
           rock*=(.78+.5*b1)*(.82+.36*b2); rock*=mix(.70,1.,smoothstep(0.,.22,f)); rock+=.10*c_band*smoothstep(.74,.9,f)*(1.-smoothstep(.94,1.,f));
-          float split=along*(.09+.07*h1)+h1*7.+.08*sin(y*2.6),gap=abs(fract(split)-.5); rock*=1.-.32*smoothstep(.465,.495,gap)*step(.45,fract(sin(floor(split)*12.98+id*4.1)*43758.5));
+          float split=along*(.09+.07*h1)+h1*7.+.08*sin(y*2.6),gap=abs(fract(split)-.5); rock*=1.-.32*smoothstep(.75,1.,steep)*smoothstep(.465,.495,gap)*step(.45,fract(sin(floor(split)*12.98+id*4.1)*43758.5));
           rock=mix(rock,c_dead*(.7+.7*b1),smoothstep(34.,26.,length(tfAt.xz-vec2(114.,-130.)))*.0);
           float hang=smoothstep(.40,.62,up.y+.16*(b2-.5)+lip); rock=mix(rock,c_moss*(.62+.6*g1),hang*.85);       // grass hanging over the lip
           rock=mix(rock,vec3(.80,.90,1.),smoothstep(-6.,-34.,tfAt.y)*.85);                                        // down where the clouds are

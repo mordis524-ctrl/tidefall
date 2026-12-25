@@ -37,7 +37,7 @@ export const FLORA = {
 export const AIR = {      // sky, clouds, the sea of clouds (js/land/bloom/sky.js)
   top: '#1f7cf0', mid: '#5cc0ff', low: '#d8f0ff', warm: '#fff0b8',
   cloud: ['#fbfaf6', '#f0ecec'], cloudMid: ['#f4eaec', '#e2d8ec'], cloudLow: ['#dccfe8', '#b9b4e6'],
-  sea: ['#eeeaf0', '#d8cfe8', '#a9a8e0'],
+  sea: ['#e4dfea', '#d2c4e8', '#8c93dc'],
 };
 export const WATER = { deep: '#0f8fc4', body: '#25c0d8', light: '#8ff4ec', foam: '#e6f4f4' };
 export const CAVERN = { deep: '#1a1050', body: '#5a48e0', light: '#9ff2ff', crystal: ['#3a24a8', '#6a54f0', '#8f9cff', '#b4f0ff', '#f4ffff'] };

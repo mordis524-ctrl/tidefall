@@ -43,7 +43,7 @@ export function createSky({ land, H, root, scene, sunDir }) {
     vertexShader: 'varying vec3 w; void main(){ w=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
     fragmentShader: `varying vec3 w; uniform float t; uniform vec3 a,b,c,haze; float h2(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
       float puffs(vec2 p){ vec2 i=floor(p),f=fract(p); float m=1.; for(int x=-1;x<2;x++)for(int y=-1;y<2;y++){ vec2 o=vec2(x,y),q=i+o; vec2 k=o+.5+.34*vec2(sin(t*.05+6.3*h2(q)),cos(t*.04+6.3*h2(q+9.)))-f; m=min(m,dot(k,k)/(0.55+.6*h2(q+3.))); } return 1.-clamp(m,0.,1.); }
-      void main(){ vec2 p=w.xz*.028+vec2(t*.006,0.); float n=puffs(p)*.6+puffs(p*2.3+4.)*.28+puffs(p*5.1)*.12; vec3 col=mix(c,b,smoothstep(.25,.55,n)); col=mix(col,a,smoothstep(.55,.8,n)); col=mix(col,haze,smoothstep(120.,400.,length(w.xz))); gl_FragColor=vec4(col,1.);
+      void main(){ vec2 p=w.xz*.05+vec2(t*.010,0.); float n=puffs(p)*.55+puffs(p*2.1+4.)*.30+puffs(p*4.6)*.15,lit=puffs(p+vec2(.10,.14))*.55+puffs(p*2.1+4.+vec2(.16,.2))*.30; vec3 col=mix(c,b,smoothstep(.34,.60,n)); col=mix(col,a,smoothstep(.58,.80,n)); col*=1.+.5*clamp(n-.15*.6-lit,-.22,.12); col=mix(col,haze,smoothstep(120.,400.,length(w.xz))); gl_FragColor=vec4(col,1.);
 #include <colorspace_fragment>
       }` }));
   floor.position.y = -27; floor.renderOrder = -45; floor.name = 'cloudSea'; root.add(floor);
