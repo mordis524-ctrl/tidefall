@@ -10,6 +10,8 @@ html.padOn :is(button,input,select,[tabindex]):focus{outline:none!important}
 #padRing{position:absolute;left:0;top:0;box-sizing:border-box;border:max(3px,calc(5*var(--u))) solid #ffe08a;box-shadow:0 0 0 max(2px,calc(3*var(--u))) var(--ink),inset 0 0 0 max(1.5px,calc(2.5*var(--u))) var(--ink),0 0 calc(34*var(--u)) calc(8*var(--u)) #ffcf6a88;transition:transform .09s ease-out,width .09s ease-out,height .09s ease-out;animation:padBreath 1.5s ease-in-out infinite alternate}
 @keyframes padBreath{from{border-color:#ffd56a}to{border-color:#fff3c8}}
 
+#padRing.soft::after{content:var(--pad-use);position:absolute;left:calc(100% + .5em);top:50%;transform:translateY(-50%);padding:.12em .1em .12em .4em;border-radius:99px;background:#07122ed9;color:#ffe08a;font-size:1.15em}
+
 /* what the buttons do right now */
 #padLegend{position:absolute;left:50%;bottom:max(6px,calc(10*var(--u)));transform:translateX(-50%);display:flex;align-items:center;gap:max(14px,calc(28*var(--u)));padding:max(3px,calc(5*var(--u))) max(14px,calc(26*var(--u)));border-radius:99px;background:#07122ed9;box-shadow:0 0 0 max(1.5px,calc(2.5*var(--u))) #a8fff266;white-space:nowrap}
 #padLegend.high{bottom:auto;top:max(10px,calc(18*var(--u)))}

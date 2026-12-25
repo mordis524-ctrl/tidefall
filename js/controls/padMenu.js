@@ -51,9 +51,12 @@ export function createPadMenu({ sfx = () => {} } = {}) {
       if (/auto|scroll/.test(s.overflowX) && p.scrollWidth > p.clientWidth + 2) { if (r.left < b.left + m) p.scrollLeft -= (b.left + m - r.left) / k; else if (r.right > b.right - m) p.scrollLeft += (r.right - b.right + m) / k; }
     }
   }
+  const wishes = () => (win.at || '').split(/,(?![^(]*\))/).map(q => q.trim()).filter(Boolean); let early = false;   // early = what should be chosen first isn't there yet (cards still being dealt)
   function first(list) {
-    const a = doc.activeElement; if (a && a !== doc.body && list.includes(a) && !a.matches('.close,[aria-label=Close]')) return a;
-    for (const q of (win.at || '').split(/,(?![^(]*\))/).filter(Boolean)) { const hit = list.find(e => e.matches(q.trim())); if (hit) return hit; }
+    const a = doc.activeElement, mine = a && a !== doc.body && list.includes(a) && !a.matches('.close,[aria-label=Close]'), want = wishes(); early = false;
+    if (mine && (!want.length || a.matches(win.at))) return a;                    // the window has chosen by itself
+    for (const [i, q] of want.entries()) { const hit = list.find(e => e.matches(q)); if (hit) { early = i > 0; return hit; } }
+    early = want.length > 0; if (mine) return a;
     const tabs = win.tabs ? list.filter(e => e.matches(win.tabs)) : [];   // nothing but the tabs: the open one
     return list.find(e => !e.matches('.close,[aria-label=Close],[aria-label=Resume]') && !tabs.includes(e)) || tabs.find(isOn) || list[0] || null;
   }
@@ -127,7 +130,7 @@ export function createPadMenu({ sfx = () => {} } = {}) {
       if (win.tabs && [...root.querySelectorAll(win.tabs)].filter(seen).length > 1) rows.push(['l1', ''], ['r1', L.tabs]);
       if (win.tabs2 && [...root.querySelectorAll(win.tabs2)].filter(seen).length > 1) rows.push(['l2', ''], ['r2', L.tabs2]);
       if (win.map) rows.push(['stickL', L.move], ['r2', L.zoom]);
-      if (!win.root.includes('#title') && !win.shown && !win.root.includes('#hatch')) rows.push(['east', L.back]);
+      if (win.back ? [...root.querySelectorAll(win.back)].some(seen) : !win.root.includes('#title') && !win.shown && !win.root.includes('#hatch')) rows.push(['east', L.back]);
     }
     const k = rows.join('|'); if (k === legendKey) return; legendKey = k; legend.hidden = !rows.length;
     legend.replaceChildren(...rows.map(([b, t]) => { const n = doc.createElement('span'), i = doc.createElement('i'); i.innerHTML = pic(b); n.append(i, t); n.classList.toggle('tight', !t); return n; }));
@@ -151,6 +154,7 @@ export function createPadMenu({ sfx = () => {} } = {}) {
       if (carry && !carry.el.isConnected) { carry = null; cur = null; }
       if (cur && (!seen(cur) || cur.disabled || !carry && !root.contains(cur))) cur = null;
       if (!cur) { last ? again() : choose(first(things()), { quiet: true }); if (w.talk && cur) waitT = .35; }
+      if (early && s.any) early = false; if (early && !carry) { const best = [...root.querySelectorAll(wishes()[0])].find(e => seen(e) && !e.disabled); if (best) { early = false; if (best !== cur) choose(best, { quiet: true }); } }
       // steps
       const step = w.map && !s.down.up && !s.down.down && !s.down.left && !s.down.right ? null : s.step;
       if (step && !(scene?.(s, w))) {
@@ -164,7 +168,7 @@ export function createPadMenu({ sfx = () => {} } = {}) {
         if (s.hit.south) {
           if (carry) endCarry(true); else if (w.talk && !cur) { root.click(); } else if (cur) act(cur, r?.go || 'click'); else if (w.tap) root.click();
         } else if (s.hit.east) { carry ? endCarry(false) : back(); }
-        else if (s.hit.west && r?.other && !carry) act(cur, r.other); else if (s.hit.north && r?.lift && !carry) act(cur, r.lift);
+        else if (s.hit.west && r?.other && !carry) act(cur, r.other); else if (s.hit.north && r?.lift && !carry) act(cur, r.lift); else if (s.hit.north && w.north && !carry) { const b = [...root.querySelectorAll(w.north)].find(seen); if (b) click(b); }
         else if (s.hit.start && !carry) back(); else if (s.hit.select && w.map) back();
         else if ((s.hit.l1 || s.hit.r1) && !carry) { if (!scene?.(s, w) && w.tabs) turnPage(w.tabs, s.hit.l1 ? -1 : 1); }
         else if ((s.hit.l2 || s.hit.r2) && !carry && w.tabs2) turnPage(w.tabs2, s.hit.l2 ? -1 : 1);
@@ -196,7 +200,7 @@ export function createPadMenu({ sfx = () => {} } = {}) {
       const r = boxOf(cur), s = getComputedStyle(cur), k = cur.currentCSSZoom || 1, round = cur.matches('.stNode') ? r.width / 2 : Math.min((parseFloat(s.borderTopLeftRadius) || 0) * (s.borderTopLeftRadius.includes('%') ? r.width / 100 : k), r.width / 2, r.height / 2), g = 5;
       ring.hidden = false; ring.style.cssText = `width:${r.width + g * 2}px;height:${r.height + g * 2}px;transform:translate(${r.left - g}px,${r.top - g}px);border-radius:${round + g}px`; last = r;
     }
-    if (soft) legend.hidden = true; else { tell(); if (!legend.hidden) legend.classList.toggle('high', !!win?.talk); }
+    ring.classList.toggle('soft', !!soft); if (soft) legend.hidden = true; else { tell(); if (!legend.hidden) legend.classList.toggle('high', !!win?.talk); }
   }
   return api;
 }

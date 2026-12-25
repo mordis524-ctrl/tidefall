@@ -52,18 +52,18 @@ export const RUMBLE = {                                // strong = the heavy mot
 };
 
 // The mark under the chosen enemy
-export const MARK = { color: '#ffe08a', locked: '#a8fff2', opacity: .95, height: .07, turn: .5 };
+export const MARK = { color: '#ffc02e', locked: '#4ff0e0', opacity: .95, height: .07, turn: .5 };
 
 // ---------- in menus ----------
 // Every window a controller can walk through. The one lying on top is used. at = where it starts, back = what the back button clicks
-// (nothing = the Esc key), tabs = what the bumpers switch, tabs2 = the triggers, soft = the world goes on around it.
+// (nothing = the Esc key), tabs = what the bumpers switch, tabs2 = the triggers, north = what the upper button clicks, soft = the world goes on around it.
 export const WINDOWS = [
   { root: '#padBoard' },
   { root: '#load.go', gate: true },
   { root: '#report.on', at: '.rpAsk, textarea, button' },
   { root: '#evoScreen.on' },
   { root: '#tfAtlas[open]', map: true, at: '.chartList button:not(:disabled), .chartHere', tabs: 'nav button' },
-  { root: '#treasure[open]', at: '.relic, footer button:not([hidden])', back: '[data-bag]' },
+  { root: '#treasure[open]', at: '.relic, footer button:not([hidden])', back: '[data-bag]', north: '[data-all]:not([hidden])' },
   { root: '#qBook[open]', at: '.qList button', tabs: '.qTabs button' },
   { root: 'dialog[open]', at: 'input, button' },
   { root: '#hatch.on', at: '#hEquip, button' },
@@ -153,7 +153,7 @@ export const SWAPS = [
   { on: '#tfMini button kbd', to: '{select}' },
   { on: '#hubTabs kbd', to: '' },
   { on: '#doorAsk i', to: '{south}' },
-  { on: '#treasure footer button', find: / · Space$/, to: ' {south}' },
+  { on: '#treasure footer button', find: / · Space$/, to: ' {north}' },
   { on: '#tfAtlas .chartClose', find: / Esc$/, to: ' {east}' },
   { on: '#tfAtlas footer span:first-child', find: /Drag to pan · Scroll to zoom/, to: '{stickL} looks around, {l2} {r2} zoom' },
   { on: '#tfAtlas footer span:last-child', to: '{select} or {east} Close map', whole: true },

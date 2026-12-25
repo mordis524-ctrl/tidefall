@@ -23,7 +23,7 @@ export function createPadPlay() {
   let on = false, attack = false, look = { x: 0, z: -1 }, busyT = 0, hp = 0, shake = 0, useT = 0, use = null, held = {}, wheel = null;
 
   // ---------- the mark under the chosen enemy: four short arcs that turn slowly ----------
-  const arc = new THREE.RingGeometry(.82, 1, 14, 1, -.46, .92).rotateX(-Math.PI / 2), mat = new THREE.MeshBasicMaterial({ color: MARK.color, transparent: true, opacity: 0, depthWrite: false }), mark = new THREE.Group();
+  const arc = new THREE.RingGeometry(.82, 1, 14, 1, -.46, .92).rotateX(-Math.PI / 2), mat = new THREE.MeshBasicMaterial({ color: MARK.color, transparent: true, opacity: 0, depthWrite: false, toneMapped: false }), mark = new THREE.Group();
   for (let i = 0; i < 4; i++) { const m = new THREE.Mesh(arc, mat); m.rotation.y = i * Math.PI / 2; m.renderOrder = 2; m.userData.painted = true; mark.add(m); } mark.visible = false; mark.userData.keep = true; scene.add(mark);
   function showMark(dt) {
     const e = aimer.target; if (!e || !G.running) { mark.visible = false; return; }
