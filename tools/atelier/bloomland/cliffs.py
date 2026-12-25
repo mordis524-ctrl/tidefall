@@ -49,14 +49,14 @@ def make(name, W, H, seed, tris, layers, blades):
         p = r.choices(top, [q.area for q in top])[0]; a, bb, c = [vs[i] for i in p.vertices[:3]]; u, w = r.random(), r.random()
         if u + w > 1: u, w = 1 - u, 1 - w
         at = a + (bb - a) * u + (c - a) * w; n = p.normal; h = .22 + .30 * r.random(); g = (r.random() - .5) * 1.6; s = Vector((math.cos(g), math.sin(g) * .6, 0)); tip = at + n * h * .55 + Vector((0, -.35 * h, (.75 if n.z > .5 else -.45) * h)) + Vector((r.random() - .5, 0, 0)) * .12
-        k = len(V); three = [at - s * .055, at + s * .055, tip]; V += three + three; Fa += [(k, k + 1, k + 2), (k + 4, k + 3, k + 5)]; nn = (n + Vector((0, -.2, .8))).normalized(); N2 += [nn] * 6; K2 += [(.80, 1, 0, 1), (.80, 1, 0, 1), (1, 1, 0, 1)] * 2
+        k = len(V); three = [at - s * .055, at + s * .055, tip]; V += three + three; Fa += [(k, k + 1, k + 2), (k + 4, k + 3, k + 5)]; nn = (n * .25 + Vector((0, 0, 1))).normalized(); N2 += [nn] * 6; K2 += [(.80, 1, 0, 1), (.80, 1, 0, 1), (1, 1, 0, 1)] * 2
     nm = bpy.data.meshes.new(name); P = [Vector((q.x / W, q.y, q.z / H)) for q in vs + V]; nm.from_pydata(P, [], fs + [tuple(i + n0 for i in f) for f in Fa]); nm.polygons.foreach_set('use_smooth', [True] * len(nm.polygons)); C = nm.color_attributes.new('Color', 'BYTE_COLOR', 'POINT')
     for i, c in enumerate(cols + K2): C.data[i].color_srgb = c
     nm.normals_split_custom_set_from_vertices(ns + N2); nm.color_attributes.active_color = C; o.data = nm; o.name = name; nm.name = name; print(name, len(nm.vertices), len(nm.polygons), flush=True)
 # the same pieces for far away: no blades, a quarter of the corners
 def far(name, tris):
     a = bpy.data.objects[name]; bpy.ops.object.select_all(action='DESELECT'); me = a.data.copy(); o = bpy.data.objects.new(name + 'far', me); bpy.context.collection.objects.link(o); import bmesh; b = bmesh.new(); b.from_mesh(me); loose = [v for v in b.verts if len(v.link_faces) == 1 and all(len(q.verts) == 3 and all(len(w.link_faces) == 1 for w in q.verts) for q in v.link_faces)]; bmesh.ops.delete(b, geom=loose, context='VERTS'); b.to_mesh(me); b.free()
-    bpy.context.view_layer.objects.active = o; o.select_set(True); d = o.modifiers.new('d', 'DECIMATE'); d.ratio = min(1, tris / max(1, len(me.polygons))); bpy.ops.object.modifier_apply(modifier='d'); me = o.data; me.name = name + 'far'; print(o.name, len(me.vertices), len(me.polygons), flush=True)
+    bpy.context.view_layer.objects.active = o; o.select_set(True); d = o.modifiers.new('d', 'DECIMATE'); d.ratio = min(1, tris / max(1, len(me.polygons))); bpy.ops.object.modifier_apply(modifier='d'); me = o.data; me.name = name + 'far'; bpy.ops.mesh.customdata_custom_splitnormals_clear(); bpy.ops.object.shade_smooth(); print(o.name, len(me.vertices), len(me.polygons), flush=True)
 make('cliffA', 6, 6.5, 3, 760, 5, 46)
 make('cliffB', 6, 6.5, 8, 760, 4, 46)
 make('cliffC', 6, 6.5, 15, 760, 6, 46)
