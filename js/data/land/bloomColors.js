@@ -2,9 +2,9 @@
 export const PAINTS = {   // wild ground: base, shade, sunlit, third tone, flower
   ribbon: ['#86cc48', '#46a04e', '#d6e65c', '#a8da50', '#ff5a4c'],
   puff:   ['#74c252', '#3c9458', '#c8e866', '#98d456', '#ffffff'],
-  shelf:  ['#9ed64a', '#58ac4c', '#e6ea64', '#bce258', '#ff9a3c'],
-  hill:   ['#98d24a', '#54a64c', '#ecec62', '#bce054', '#4f8cff'],
-  brink:  ['#a8d850', '#60b050', '#f0ec74', '#c8e45c', '#ff5fa0'],
+  shelf:  ['#88c84c', '#4c9c4e', '#cce064', '#a4d458', '#ff9a3c'],
+  hill:   ['#84c44c', '#48964e', '#d0e064', '#a4d054', '#4f8cff'],
+  brink:  ['#90ca52', '#52a052', '#d6e66e', '#aeda5c', '#ff5fa0'],
   bare:   ['#57404e', '#3e2a3c', '#745464', '#4c3646', '#8a2038'],
 };
 export const SKINS = {

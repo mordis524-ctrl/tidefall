@@ -131,7 +131,7 @@ const overlooks = [
   { id: 'mill', name: 'All of it, from Millstone Hill', at: [8, -42], r: 3, eye: [-1, 5, -6.5], to: [-10, 8, 90] },
   { id: 'puffs', name: 'The first of the tall ones', at: [-71, 52], r: 3, room: 4, eye: [8, 2.0, 4.5], to: [-128, 21, 22] },
   { id: 'napwater', name: 'Napwater', at: [-95, 71], r: 3, room: 4, eye: [3.4, 5.2, 8.5], to: [-122, 5, 30] },
-  { id: 'shelf', name: 'The Shelves', at: [160, 14], r: 3, eye: [6, 5, 7], to: [20, 14, -50] },
+  { id: 'shelf', name: 'The Shelves', at: [160, 14], r: 3, eye: [5, 4.2, 8], to: [122, 25, -110] },
   { id: 'brink', name: 'The end of the world', at: [14, -184], r: 3, eye: [0, 6, 10], to: [10, 10, -400] },
 ];
 const bosses = [{ id: 'clockmane', name: 'Clockmane', at: CLOCK, r: 20, level: 17 }, { id: 'pickmenot', name: 'The Pick-Me-Not', at: BARE, r: 24, level: 34 }];
