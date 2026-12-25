@@ -18,7 +18,7 @@ Written Dec 25, 2026 (night) from the plans and from what is really in the code.
 
 | # | Mechanic | State | Why here |
 |---|---|---|---|
-| 6 | **What to do with loot.** Blacksmith and Gambler open in the story. | Off: both shops are built and work | From level 6 on people play for gear. Gold and scrap need a use by then |
+| 6 | **What to do with loot.** Blacksmith and Gambler open in the story | Off: both shops are built and work | From level 6 on people play for gear. Gold and scrap need a use by then |
 | 7 | **The item rework.** White 0, blue 1, yellow 2, orange 3 special powers; every orange with a look of its own | Half: 24 powers and five oranges exist, 9 powers can be seen. The rule by color still has to be checked item by item | Better before testers fill their bags than after |
 | 8 | **Your first pet from a quest in Applebell.** Hatch it, care for it, it comes along | Half: eggs, pets that follow and pets that help in fights work. Eggs still drop from bosses. No quest, no caring | A warm new thing to do around level 6, right where the gap starts |
 | 9 | **Growing plants.** Learn it in Applebell, take seeds home, a bed on the island | Missing: a design (docs/design/farm.md), numbers, and an empty bed on the island | A reason to come home between two dungeons. Needs 2 |

@@ -30,9 +30,9 @@ export function closeFire(scene, [x, y, z], h = 1.9) {
         for(int i=0;i<7;i++){float f=float(i),r1=h1(vec2(f+1.7,l.y)),r2=h1(vec2(l.y+3.,f)),r3=h1(vec2(f*2.3,l.y+8.)),side=(f-3.)/3.;
           float foot=side*.27+(r1-.5)*.07,beat=.5+.5*sin(t*(1.7+1.5*r2)+r1*40.),H=(1.05-.62*abs(side))*(.62+.30*r3+.30*beat),v=Y/H;
           float bend=(sin(v*3.4-t*(3.0+r2)+r3*20.)*.050+sin(v*7.-t*4.6+r1*30.)*.014)*v*(1.+.4*v)-foot*.62*v+(r2-.5)*.10*v*v;
-          float w=(.052+.040*(1.-abs(side)))*pow(max(0.,1.-v),.72)*(1.-.35*smoothstep(.25,.0,v));
+          float w=(.052+.040*(1.-abs(side)))*pow(max(0.,1.-v),.56)*(1.-.35*smoothstep(.25,.0,v));
           sum+=exp(44.*(w-abs(q.x-foot-bend)-max(0.,v-1.)*H-.004*step(1.,v)));}
-        for(int i=0;i<4;i++){float f=float(i),r1=h1(vec2(f+11.,l.y)),c=t*(.55+.25*r1)+r1*9.,k=fract(c),n=h1(vec2(f,floor(c)+l.y));vec2 p=q-vec2((n-.5)*.26+.03*sin(t*4.+f*2.),.62+.72*k);p.x+=p.y*.35*sin(t*3.+f);float s=.058*sin(3.1416*min(1.,k*1.15+.05))*(1.-k*.5);float v=clamp(p.y/.19,0.,1.);sum+=exp(44.*(s*2.3*sqrt(v)*(1.-v)-abs(p.x)-max(0.,-p.y)-max(0.,p.y-.19)));}
+        for(int i=0;i<4;i++){float f=float(i),r1=h1(vec2(f+11.,l.y)),c=t*(.55+.25*r1)+r1*9.,k=fract(c),n=h1(vec2(f,floor(c)+l.y));vec2 p=q-vec2((n-.5)*.26+.03*sin(t*4.+f*2.),.62+.72*k);p.x+=p.y*.35*sin(t*3.+f);float s=.042*sin(3.1416*min(1.,k*1.15+.05))*(1.-k*.5);float v=clamp(p.y/.19,0.,1.);sum+=exp(44.*(s*2.3*sqrt(v)*(1.-v)-abs(p.x)-max(0.,-p.y)-max(0.,p.y-.19)));}
         float d=log(sum)/44.;d-=.10*smoothstep(1.15,1.42,Y)+.12*smoothstep(.40,.5,abs(u.x-.5));float px=fwidth(d)+.0015,a=smoothstep(0.,px*1.6,d);if(a<.004)discard;
         float heat=d*9.+(.62-Y)*.62+b*.24+(ns(vec2(q.x*9.+l.y,Y*4.-t*2.6))-.5)*.20;
         vec3 c=mix(edge,low,smoothstep(.02,.16,heat));c=mix(c,mid,smoothstep(.26,.44,heat));c=mix(c,high,smoothstep(.58,.80,heat));c=mix(c,core,smoothstep(.98,1.30,heat)*.75);

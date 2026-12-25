@@ -7,7 +7,7 @@ import { picture, pictures, toLinear } from '../island/paint.js';
 import { ZONE_LOOKS } from '../data/zoneLooks.js';
 import { mold } from '../demo/finds/tools.js';
 
-export const ROCK = { deep: '#2f2759', low: '#4f4688', mid: '#8176aa', light: '#b3a2c2', sun: '#f3dccb', mossLow: '#1f7566', moss: '#8fcb62', barnacle: ['#a88fae', '#fff0dc'], hole: '#3a2550', star: ['#d8452e', '#ffa94f'], weed: ['#0f5a55', '#46b06a'], stem: ['#1f8a62', '#8fd45c'], petal: ['#ff7fb0', '#ffd6e6'], eye: '#ffd24a', crack: '#ffc45a' };
+export const ROCK = { deep: '#2f2759', low: '#4f4688', mid: '#8176aa', light: '#b3a2c2', sun: '#f3dccb', mossLow: '#1f7566', moss: '#8fcb62', barnacle: ['#a88fae', '#fff0dc'], hole: '#b59aae', star: ['#d8452e', '#ffa94f'], weed: ['#0f5a55', '#46b06a'], stem: ['#1f8a62', '#8fd45c'], petal: ['#ff7fb0', '#ffd6e6'], eye: '#ffd24a', crack: '#ffc45a' };
 const chipsTex = picture('rock.webp');
 const CALM = { mossLow: '#2a7a6a', moss: '#78b566' };   // the boulders of the pool: quieter, the face in the water comes first
 const lin = c => new T.Vector3(...new T.Color(c).convertLinearToSRGB().toArray());

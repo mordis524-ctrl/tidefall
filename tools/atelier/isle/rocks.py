@@ -60,10 +60,10 @@ def steps():
     # Eight steps, wide at the foot. The front of each is much darker than its worn, pale top: from high above that line is what says "step".
     yaw=atan2(su[0],su[1]); N=8; q=np.random.default_rng(12); deep=sl/N; flare=lambda t:1+.42*np.clip(1-t*1.5,0,1)**2
     for i in range(N):
-        t=(i+.5)/N; x,z=S['from']+sv*t*1.04; y=K['top']*(i+1)/N+.10; W=2*S['half']*flare(i/N)-.04; m=2+(i%2); cut=np.sort(np.r_[0,(np.arange(1,m)+(q.random(m-1)-.5)*.40)/m,1])*W-W/2
+        t=(i+.5)/N; x,z=S['from']+sv*t*1.04; y=K['top']*(i+1)/N+.10; W=2*S['half']*flare(i/N)-.04; m=1+(i%3==1); cut=np.sort(np.r_[0,(np.arange(1,m)+(q.random(m-1)-.5)*.40)/m,1])*W-W/2
         with kit.at(x,0,z,yaw):
             for k in range(m):
-                a_,b_=cut[k]+.018,cut[k+1]-.018; H=y+.34; lift=.018*(q.random()-.5); block(((a_+b_)/2,y+.012+lift-H/2,.03*(q.random()-.5)),(b_-a_,H,deep+.15),['slab','slab','crag'][(i*2+k)%3],.72+.10*(q.random()-.5),300+i*7+k,0,.98,.08)
+                a_,b_=cut[k]+.018,cut[k+1]-.018; H=y+.34; lift=.018*(q.random()-.5); block(((a_+b_)/2,y+.012+lift-H/2,.03*(q.random()-.5)),(b_-a_,H,deep+.15),'slab',.72+.10*(q.random()-.5),300+i*7+k,0,.98,.08)
             for k in range(3+i%2):       # what grows where nobody treads: moss at the foot of a riser, small leaves at the ends
                 e=(-1 if k%2 else 1); leaves((e*(W/2-.10-.18*q.random()),y+.015,deep/2-.02-.08*q.random()),.09+.06*q.random(),9,['ivy','ivy','blossom'][(i+k)%3],880+i*5+k,.06,.60,(1.2,.6,1))
     nx=np.array([su[1],-su[0]])

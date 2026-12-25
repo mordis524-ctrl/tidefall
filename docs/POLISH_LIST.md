@@ -27,7 +27,7 @@ Scores are from a scorer who had not seen the builder's score, from still pictur
 | Next! (Tidemark) | 8.5 | The "+16" sits on the hero | Move it aside | OVER8 in js/items/markLooks.js |
 | Left Behind (Tidemark) | 8.5 | The copy is pale, face and limbs blur | Darker blue outline | OVER8 in js/items/markLooks.js |
 | Off-screen edge mark | 8.5 | Can sit low, near the health bar | Keep it clear of the bottom bar, thin dark rim | fairFights |
-| Start island (by link until the story opens it): hill and dock 8.8, whole 8.5, green with buildings 8.4, green empty 8.2, beach 8.3, water 8.3 | 8.2 to 8.8 | Muddy brown tree shadows; forge shadow is a hard box; stone steps look like metal; a broken pit stays under the finished gem shop; loose lantern parts on the wreck; beige shallows | Shadow colors, stone steps with sides, fill the pit, join or remove the lantern rig, aqua shallows with a second foam line and foam at the rocks | zone=startIsland |
+| Start island (by link until the story opens it): hill and dock 8.8, whole 8.5, green with buildings 8.4, green empty 8.2, beach 8.3, water 8.3 | 8.2 to 8.8 | Muddy brown tree shadows; forge shadow is a hard box; steps from high above (new whole slabs, Dec 25, not scored); lower lawns with single tufts; a broken pit stays under the finished gem shop; loose lantern parts on the wreck; beige shallows | Shadow colors, stone steps with sides, fill the pit, join or remove the lantern rig, aqua shallows with a second foam line and foam at the rocks | zone=startIsland |
 | Bellwake Vale title | 8.7 | A stray red spike behind the B; trees touch the B and the last e | Remove the spike, pull both trees outward | zoneTitles |
 | Applebell Green title | 8.6 | The last l is buried in leaves, so it can read "Applebel" | Clear the right tree off it | zoneTitles |
 | Drowned Keep title | 8.3 | Hard white strips where the letters meet the water; the crab is cropped | Soft broken foam, crab moved in | zoneTitles |
@@ -98,5 +98,8 @@ Scores are from a scorer who had not seen the builder's score, from still pictur
 - **Fights:** the hero is small, enemies pile up on one spot, hit effects are weak in a still.
 
 - **Ground up close:** live (`closeGround`), by the owner's word, blind 7.4 against 4.5 for the old one. What is left: docs/handover/ground.md.
-## The opening on the beach (blind, Dec 24: 5.5, branch island/batch2)
-Minnow's own model. A fire that holds up close. The first Cleave needs a bigger arc. More in docs/handover/opening.md.
+## The opening on the beach (blind, Dec 25: 8, was 5.5; switch `opening`)
+Under 9: waking up 7.5 and the fire 7.5 (Minnow's still face and hands, flames a little like cut paper), dark water, reflection, crab, fight and goodbye 8, weapons 8.5. First fixes in docs/handover/opening.md.
+
+## The quick dodge (blind, Dec 25: 8, the old one 4; switch `quickDodge`)
+Warrior, Ranger, Rogue 8, Mage and Summoner 7.5. First fix: a deeper crouch when he lands. A friend in co-op still sees the old lean (js/coop/ was off limits that night).

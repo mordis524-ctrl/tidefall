@@ -6,7 +6,23 @@ The live game asks for the password first.
 ## How to test with him (his word, Dec 24, 9:56 am)
 When he says he is home and ready: send **one item at a time**, with its full link and its question, nothing else. He plays, he answers, you write his answer behind the item here, then send the next one. No long lists, no screenshots. Start with the demo (table below), then go down the list from the night. Turn a switch on only when he says yes.
 
-## The new Keep in the demo (Dec 25, 2 am), newest
+## The island chat's night (Dec 25, 6 am), newest
+Both switches are off for everybody until he says yes. Notes: docs/handover/opening.md and docs/handover/island.md.
+
+| What | Link | Ask him | Score | His answer |
+|---|---|---|---|---|
+| **The new dodge**, Warrior | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&cls=warrior&lvl=5&new=quickDodge | Press Space a few times. Quick enough, or too much? Same distance, time and safety as before | 8 blind (old one 4) | |
+| The old dodge, to compare | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&cls=warrior&lvl=5 | Which one do you want? | 4 | |
+| The new dodge, Rogue | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&cls=rogue&lvl=5&new=quickDodge | Does the color fit? | | |
+| The new dodge, Ranger | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&cls=ranger&lvl=5&new=quickDodge | Does the color fit? | | |
+| The new dodge, Mage | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&cls=mage&lvl=5&new=quickDodge | Does the color fit? | | |
+| The new dodge, Summoner | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&cls=summoner&lvl=5&new=quickDodge | Does the color fit? | | |
+| **The opening on the beach**, from the start | https://mordis524-ctrl.github.io/tidefall/?zone=startIsland&opening | Is it fun? What FPS do you see (F8)? The words are drafts | 8 blind (was 5.5) | |
+| Straight to the crab in the pool | https://mordis524-ctrl.github.io/tidefall/?zone=startIsland&opening&at=pool&cls=warrior | Does he make you laugh? | | |
+| Straight to the crab fight | https://mordis524-ctrl.github.io/tidefall/?zone=startIsland&opening&at=crab&cls=warrior | Is it clear what to do? | | |
+| **The start island**, half-built plots, new steps and flowers | https://mordis524-ctrl.github.io/tidefall/?play&zone=startIsland | Do the building sites look like somebody will move in? | 8.5 blind (was 8) | |
+
+## The new Keep in the demo (Dec 25, 2 am)
 Off for everybody until he says yes. Notes: docs/handover/demo-keep.md.
 
 | What | Link | Ask him | Score | His answer |
@@ -153,7 +169,7 @@ Live (switch `soulFlames`). Souls drop 50 times as often here.
 | **Town and Keep for two** | https://mordis524-ctrl.github.io/tidefall/?demo&town | Both open this link. Title, Play with a friend, one hosts, the other types the code. Meet in Applebell, talk to Hattie and Dob, step into the portal, "Are you ready?", the Keep, and back to town together. **Question:** turn it on in the demo for everybody? | works in every test, never played by people |
 | **Who the enemies go for, with two** | https://mordis524-ctrl.github.io/tidefall/?demo&town | Two players only. In the Captain fight a red mark on the ground shows who he goes for. He takes at most two strings of attacks on one of you, then the other. Packs split up. An elite goes for whoever hurt it most lately. The old way, to compare: https://mordis524-ctrl.github.io/tidefall/?demo&town&old=coopAggro (both open the same one). **Questions:** do you notice the mark in time? Is he still too easy for two? | on since Dec 24; works in every test, never played by people |
 | **Helping each other, and pointing** | https://mordis524-ctrl.github.io/tidefall/?demo&town | Two players only. War Cry: a friend close by hits 1.5 times as hard. The Summoner's bloom heals both. Tap **T**: mark the spot or the enemy under the mouse (the middle mouse button does the same). Hold **T**: Careful, On my way, Help, Here. A friend off the picture gets a sign on that edge, and both are on the maps. **Questions:** is half the War Cry enough to feel? Is T the right key? | on since Dec 24; works in every test, never played by people |
-| The beach opening | https://mordis524-ctrl.github.io/tidefall/?demo&new=opening | Not part of the demo. New Hero wakes on the beach | 5.5 blind |
+| The beach opening, from the demo's title | https://mordis524-ctrl.github.io/tidefall/?demo&new=opening | Not part of the demo. New Hero wakes on the beach. Newer notes at the top of this page | 8 blind (was 5.5) |
 | The demo, start to finish | https://mordis524-ctrl.github.io/tidefall/?demo | Is it fun, and how long does it take you? **Question:** the Captain has thirty places set for supper every night and nobody knows why. Does that fit your story? | 8.5 for the Keep for two, the rest is for you to say |
 | The demo with a friend | https://mordis524-ctrl.github.io/tidefall/?demo | Only the Keep is for two. Only bots have tried it, never over a real internet line | 8.5 |
 | Fire and poison that last on the hero | https://mordis524-ctrl.github.io/tidefall/?play&zone=emberDepths&lvl=15&new=heroAilments | **Question:** should some enemies be able to set you on fire or poison you for a while? | |
