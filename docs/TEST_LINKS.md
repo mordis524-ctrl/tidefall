@@ -6,12 +6,23 @@ The live game asks for the password first.
 ## How to test with him (his word, Dec 24, 9:56 am)
 When he says he is home and ready: send **one item at a time**, with its full link and its question, nothing else. He plays, he answers, you write his answer behind the item here, then send the next one. No long lists, no screenshots. Start with the demo (table below), then go down the list from the night. Turn a switch on only when he says yes.
 
+## The new Keep in the demo (Dec 25, 2 am), newest
+Off for everybody until he says yes. Notes: docs/handover/demo-keep.md.
+
+| What | Link | Ask him | Score | His answer |
+|---|---|---|---|---|
+| **The demo with the new Keep**, from the start | https://mordis524-ctrl.github.io/tidefall/?demo&new=demoKeep&fps | Yes or no for everybody? What FPS do you see in the Keep? | 8 | |
+| Only the new Keep, level 5 | https://mordis524-ctrl.github.io/tidefall/?play&demo&new=demoKeep&zone=drownedKeep&cls=warrior&lvl=5&fps | Is the way to the Captain fun, or too easy? | 8 | |
+| **Straight to the Captain** | https://mordis524-ctrl.github.io/tidefall/?play&demo&new=demoKeep&zone=drownedKeep&cls=warrior&lvl=6&room=7&fps | Do you have to move now? Fair warnings? Does his end look right? | 8.5 | |
+| **Straight to the Tollkeeper** | https://mordis524-ctrl.github.io/tidefall/?play&demo&new=demoKeep&zone=drownedKeep&cls=warrior&lvl=7&room=11&fps | Hard and fair, or just hard? | 8.5 | |
+| One new line after the Captain, js/data/demo/thread.js | in the demo | "The Captain is down, and the table is safe. But somebody is still ringing a bell behind the great door." Keep it? | | |
+
 ## With a second person (planned for Dec 25): the demo for two, quick yes or no
 When he asks what there is to test on Dec 25, start here. He asked for quick yes or no questions, because he plays it with somebody and they look for bugs together. This list may go out as a whole.
 
 **Before they start:**
-- Is the new Keep with both bosses in the demo for two yet? On Dec 25, 12:35 am it was **not**: the gate still went to the old Keep, only the Captain. Look at the board in docs/ONE_WORLD.md and tell him first.
-- Link, the same for both: https://mordis524-ctrl.github.io/tidefall/?demo&town&fps&new=smallFixes (put the new Keep's link here once it is in). `smallFixes` has not been tried with two players.
+- The new Keep with both bosses is in, for two as well (Dec 25, 2 am, switched off, only on this link). He should play it alone once first.
+- Link, the same for both: https://mordis524-ctrl.github.io/tidefall/?demo&town&fps&new=demoKeep,smallFixes
 - Both need the password, Chrome and the same version, so nobody updates the game while they play. One hosts, the other types the code.
 - Something breaks: Esc, "Report a problem", Copy report, paste it in the test chat.
 - Only the new Keep, both bosses and the small fixes this time. Other new switches stay off, so a bug can be traced.

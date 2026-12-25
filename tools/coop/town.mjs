@@ -1,10 +1,10 @@
 // TOGETHER IN TOWN, CHECKED (?demo&town&coop): lobby -> Applebell for two -> "Are you ready?" -> the Keep -> the Captain -> back to Applebell, both of them.
-//   node tools/coop/town.mjs [--shots dir] [--lag 60 --jitter 30] [--pair mage+rogue] [--keep]     (--keep = with the new Keep, map=new on the link: Captain, his chest, the Tollkeeper, the closing page)
+//   node tools/coop/town.mjs [--shots dir] [--lag 60 --jitter 30] [--pair mage+rogue] [--keep] [--new smallFixes]     (--keep = with the new Keep, map=new on the link: Captain, his chest, the Tollkeeper, the closing page)
 import fs from 'node:fs'; import { openDuo, server } from './run.mjs';
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i < 0 ? d : process.argv[i + 1]; }, dir = arg('shots', ''); if (dir) fs.mkdirSync(dir, { recursive: true });
 const KEEP = process.argv.includes('--keep'); let bad = 0, n = 0; const ok = (name, yes, more = '') => { if (!yes) bad++; console.log((yes ? 'ok    ' : 'WRONG ') + name, yes ? '' : JSON.stringify(more).slice(0, 1200)); };
 const [w, h] = dir ? [960, 600] : [480, 300], [a, b] = arg('pair', 'warrior+mage').split('+');
-const d = await openDuo({ seed: 123, lag: +arg('lag', 60), jitter: +arg('jitter', 30), w, h, extra: '&demo&town' + (KEEP ? '&map=new' : ''), init: () => { localStorage.setItem('tf_drops', '[]'); }, hostExtra: '&cls=' + a, guestExtra: '&cls=' + b }), P = d.page;
+const d = await openDuo({ seed: 123, lag: +arg('lag', 60), jitter: +arg('jitter', 30), w, h, extra: '&demo&town' + (KEEP ? '&map=new' : '') + (arg('new', '') ? '&new=' + arg('new', '') : ''), init: () => { localStorage.setItem('tf_drops', '[]'); }, hostExtra: '&cls=' + a, guestExtra: '&cls=' + b }), P = d.page;
 const shot = async name => { if (!dir) return; await P.evaluate(async () => { for (const f of Object.values(F)) f.__draw = true; await run(.067, { bots: false }); for (const f of Object.values(F)) f.__draw = false; }); await P.screenshot({ path: `${dir}/${String(n++).padStart(2, '0')}_${name}.png` }); };
 await P.evaluate(() => {
   window.wait = (c, ms = 200000) => new Promise((ok, no) => { const t0 = Date.now(), i = setInterval(() => { let r = false; try { r = c(); } catch (e) { /* loading */ } if (r) { clearInterval(i); ok(); } else if (Date.now() - t0 > ms) { clearInterval(i); no(new Error('waited too long: ' + c + ' ' + Object.values(F).map(f => f.location.search + ' ' + f.document.body?.innerText.slice(0, 160)).join(' | '))); } }, 60); });
