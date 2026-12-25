@@ -1,9 +1,10 @@
 // CONTROLLER CHECK: the game played through with a pretend controller, part by part, and what it says afterward.
-//   node tools/pad/check.mjs [fight] [bag] [title] [beach] [town] [talk] [treasure] [dual] [story] [lobby] [gate] [off] [--shots folder] [--w 1280 --h 720]     no names = all of them
+//   node tools/pad/check.mjs [fight] [bag] [title] [beach] [town] [talk] [treasure] [dual] [story] [lobby] [gate] [off] [--shots folder] [--w 1280 --h 720] [--with dualWield,storyMode]     no names = all of them
 // Every part loads the game once or twice (1 to 3 minutes each on a slow machine). A person still has to try it with a real controller.
-import { open } from './open.mjs';
+import { open as start } from './open.mjs';
 const A = process.argv.slice(2), arg = (k, d) => { const i = A.indexOf('--' + k); return i < 0 ? d : A[i + 1]; }, SHOTS = arg('shots', ''), size = { w: +arg('w', 1280), h: +arg('h', 720) };
 const names = A.filter((a, i) => !a.startsWith('--') && !(A[i - 1] || '').startsWith('--')); let bad = 0, part = '';
+const WITH = arg('with', ''), open = (q, o) => start(WITH ? q.replace(/\bcontroller\b/, 'controller,' + WITH) : q, o);   // --with dualWield,storyMode = the same with more switches on
 const ok = (name, yes, more = '') => { if (!yes) bad++; console.log((yes ? 'ok    ' : 'WRONG ') + part + ': ' + name, yes ? '' : JSON.stringify(more)); return yes; };
 const shot = (g, name) => SHOTS ? g.shot(`${SHOTS}/${name}_${size.w}.jpg`) : null;
 
