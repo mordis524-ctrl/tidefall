@@ -77,8 +77,9 @@ Bellwake and Applebell: backs, near ground, far view. Every hero: combos and cli
 ## Second round (Dec 25, 1 pm): his wishes for the fighting, and speed
 **Said by him:** Xenoblade is fun because the hero just keeps attacking and you only manage your skills, maybe with dodging. **No parry-heavy game.** Dodging is fine. Hack and slash is still being talked over, so the style is **not decided yet**.
 
-**My suggestion (9.5), waits for his word:** one system for both. Hold the button and the hero runs through his light combo by himself. Skills on top. A heavy hit is optional and gives a different ending. Dodge, no parry button at all; a dodge at the last moment gives a small bonus and is never needed. Built like this from the start, "swings fully by himself near an enemy" is one more setting, not a rebuild.
-**Careful:** he dislikes WASD himself (Dec 23). The new view needs another way to walk with mouse and keyboard, or a controller. Ask him.
+**Decided (Dec 25, 1:22 pm):** hold the button to keep swinging, manage your skills, dodge, no parry. "Very Fable-ish style, Kingdom of Amalur style, but with potential multiplayer eventually. And a really good story."
+How: one system. Hold the button and the hero runs through his light combo by himself. Skills on top. A heavy hit is optional and gives a different ending. No parry button at all; a dodge at the last moment gives a small bonus and is never needed. "Swings fully by himself near an enemy" is one more setting later, not a rebuild.
+**Controls:** he will play this with a **controller**, so that one comes first. WASD is fine in this kind of game; he only dislikes it in a Diablo style one. T is the ping in co-op and B the butterfly's view, so talking and picking up is X on the keyboard.
 
 **Players, from the web:** no real poll found. Xenoblade's automatic swing divides people: some like the freedom to think, others get bored in long games. Final Fantasy XVI is hack and slash and gives easy rings for one-button combos and automatic dodging. Many complaints about too much parrying in 2025 and 2026, and others who love it.
 
@@ -98,3 +99,11 @@ So up to twice as much as before, still not a lot for a graphics card. No real F
 **Memory:** all model pictures of all lands together would be 1.24 GB on the card. The new windmill alone is 123 MB, a boss 22. Shrink the mill first.
 
 **His idea, build less because you only see one side:** good for everything nobody can walk behind (far mountains, the rim of a land, the backs of houses against a cliff) and for the tops of trees right above you. Not for things you can walk around, and not for tree tops you can look down on from a hill.
+
+## Things that sink into the ground and rise when you come near (his idea, Dec 25, 1:22 pm)
+- Under the ground alone saves little: the card still works on what it can't show. It has to be **switched off** once it is down. Then it saves everything it cost.
+- **Grass, flowers, bushes, small stones: 8.** They may rise softly at the edge of sight.
+- **Trees, houses, camps: 4.** From behind the hero you would watch trees grow in the distance, and the big view he wants would be empty. Better: three versions (whole, simple, flat picture), changed softly, with a little mist far out.
+- **Mountains and the rim: 9.** Always there, a hollow shell without what nobody can see.
+- **Building the land for it: 10.** Hills, bends, gates and passes so that you never see everything at once, and what stands behind them is switched off.
+- Enemies far off: whoever is too small to matter moves less often or not at all.
