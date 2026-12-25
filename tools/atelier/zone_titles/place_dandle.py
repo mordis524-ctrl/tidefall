@@ -77,3 +77,4 @@ def over(c,d,xx,yy,m,k):
 def sweep():
     for n in ('key','back','front'): LIGHTS[n].hide_render=True
     area('beam',(3,3.4,7),(0,-.2,0),'fff4d0',1500,1.5)
+GRADE=dict(q=74)          # so many fine petals: at 84 the picture is over the size limit (tools/check-titles.mjs)
