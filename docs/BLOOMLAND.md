@@ -28,7 +28,7 @@ Meters, x east, z south, north is up the hill. Heights in brackets.
 | The Puffwoods (4 to 10) | x -170 to -70, z -20 to 80 | Groves of dandelion trees, the lake | 11 to 14 |
 | The Humming Hollow (-6) | [-140, 8] | The sealed way down to the crystal cavern | 13 |
 | The Shelves (6 to 26) | x 75 to 170, z -50 to 80 | Coral cliffs in steps, goat paths, a natural arch, high ledges | 13 to 16 |
-| Millstone Hill (34) | [8, -58] | The highest round hill, clear, seen from everywhere. Gray stand-in for the giant windmill | |
+| Millstone Hill (34) | [8, -58] | The highest round hill, clear, seen from everywhere. The giant windmill (switch `windmill`), without the switch a stand-in | |
 | Clockmane's Knoll (24) | [-96, -78], r 20 | Boss 1 | 17 |
 | The Brink (28 to 32) | z -200 to -140 | The edge of the world: cliffs over a sea of clouds | 16 to 18 |
 | The Bare Hill (36) | [114, -130], r 24 | Boss 2, on a hill of its own, one land bridge leads there | 34 |
@@ -82,9 +82,24 @@ Everything in docs/NEWLAND.md ("How real heights work", "A model piece") holds. 
 **Files:** shape `js/data/land/bloomland.js`, colors `bloomColors.js`, what grows `bloomPlants.js`, finds and rides `bloomFinds.js`, the pass in numbers `bloomPass.js`. Code: `js/land/bloom/` (ground, flora, cover = small plants near the hero and flower fields far away, sky, water, places, finds, rides, sounds) and `js/bellwake/pass.js`. Creatures: `js/data/land/bloomFoes.js`, `js/land/foes/bloom*.js`. Bosses: `js/data/land/bloomGiants.js`, `js/boss/clockmane.js`, `js/boss/pickMeNot.js`.
 
 **Good to know**
-- **The windmill:** replace `mill` ("the stand-in") in js/land/bloom/places.js. The hill is free inside r 14, the spot is [8, -58], the lookout beside it is [8, -42].
+- **The windmill stands** (switch `windmill`, off, Dec 25). See "The windmill and the pass" below.
 - **The cavern:** `HOLLOW` and `cave` in js/land/bloom/places.js, the crystals' colors in `CAVERN` (bloomColors.js). The door is only a picture and a sound; nothing is behind it.
 - **Names** are working names: all of them stand in `spots`, `finds` and the two foe tables.
 - **After a change of the shape** run `node tools/land/bakeCliffs.mjs`, then `node tools/land/check.mjs bloomland`.
 
 **Not there yet:** a place title, music of its own, orange weapons for the two bosses, a loading picture. The pass has a loading screen in its middle, because the land is a page of its own. After a boss win his hill is empty until the rematch.
+
+## The windmill and the pass (Dec 25, branch `night/windmill-pass`, switches `windmill` and `squeeze`, both off)
+**The windmill** (blind 7.3). Real model from Blender, 1.3 times bigger than drawn, seen from everywhere. Asleep: sails rolled up, vines hold the wheel, birds sit on it. Awake: eight golden sails, its shadow turns over the hill.
+- Model and paint: `tools/atelier/bloomland/mill/build.sh <folder with @gltf-transform/cli>` (about 5 minutes) -> assets/models/blender/bloomland/mill.glb and .json.
+- Every number, color, word and camera picture: js/data/land/bloomMill.js (`WAKE` = the film second by second, `GAZE` = where its eyes look). What it does: js/land/bloom/mill.js. The film: js/land/bloom/millWake.js, any key skips it.
+- When the hero stands behind it, everything above 1.1 meters opens. The walking circle grew to 7 meters (js/data/land/bloomland.js).
+- Test: `&mill=ready` (walk to the brake with the red knob), `&mill=awake`. **Nothing in the game wakes it yet.** That will be a quest. It is woken with `tfLand.act('mill:wake')` or, in code, the wake's `start()`, and remembered in `hero.bloom.mill`.
+
+**The pass** (blind 7.2, was about 5). Rock walls on both sides, violet turns to coral on the way. In front of the curtain of blossom the hero runs on by himself (js/land/bloom/squeeze.js, `createLead`), the camera sinks behind him, and the next page loads in the light at the end. The loading screen shows the exact picture the game opens with (assets/art/loading_pass.webp), so there is no cut. The first time he comes out, the camera shows him on the balcony and flies over the land (once per hero, `hero.bloom.arrived`, any key ends it). It takes the place of js/land/bloom/arrival.js while `squeeze` is on.
+- Rock: `tools/atelier/bloomland/pass/build.sh <the same folder>` (about 4 minutes, both halves). It reads the heights of the land, so run it again after a change to the ground there. Then make the loading picture new: `&spot=arrive`, first frame, without the hero.
+- Numbers: js/data/land/bloomSqueeze.js. Bellwake's half: js/land/bloom/depart.js, called from js/bellwake/pass.js. The far half: js/land/bloom/arrive.js.
+- Test: `&spot=arrive` with `&flight` (as if for the first time) or `&again` (a later visit).
+
+**Checked:** no new shader is built during the waking, the run or the flight (337, 286 and 340 before and after), `hitches.mjs . bloomland` programs 0, `check.mjs bloomland` all good, ad-blocker check good, the trip from Bellwake over the loading screen, a later visit, and the pages of Bellwake, the Dandledown, the Keep, the demo and the title with everything off: no errors.
+**Not checked:** real frames per second (no graphics card here), sounds by ear, two players in the pass, the way back by hand, touch and pad. New downloads, only with the switches on: windmill 3.7 MB, the pass 4.4 and 4.6 MB.

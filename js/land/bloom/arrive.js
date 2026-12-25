@@ -35,7 +35,7 @@ export function createArrival(own) {
       if (blow) { blow += dt; if (blow > 9) blow = 0; }
     },
     frame(cam, dt, now) {
-      const views = own.views, low = lead.mix, near = env.player.position.z > 88; gleam.mesh.visible = low > .02 && lead.s < 41; gleam.u.k.value = .85 * low * sat((41 - lead.s) / 6); gleam.u.t.value = now; draft.mesh.visible = near; show(low > .45 || t >= 0);
+      const views = own.views, low = lead.mix, near = env.player.position.z > 88; gleam.mesh.visible = t < 0 && low > .02 && lead.s < 41; gleam.u.k.value = .85 * low * sat((41 - lead.s) / 6); gleam.u.t.value = now; draft.mesh.visible = near; rock.group.visible = near || low > 0 || t >= 0 || views?.far > .02; show(low > .45 || t >= 0);
       burst.visible = blow > 0; if (blow) { for (let i = 0; i < N; i++) { const [u, v, w, z] = bit[i], q = blow * (1.2 + .5 * w) - z * 1.6, on = q > 0 ? Math.min(1, q * 3) * sat((8.6 - blow) / 1.5) : 0; P.set(-8 + (u - .5) * 9 * (1 + q * .5) + 2 * Math.sin(q * 1.3 + i), 15.6 + v * 5 + q * (1.4 + 1.6 * u) + .8 * Math.sin(q * 2 + i), 119 - q * (9 + 6 * w)); burst.setMatrixAt(i, M4.compose(P, Q.setFromEuler(E.set(i + q * 2.6, i * 2 + q * 1.8, Math.sin(q * 3 + i))), Z.setScalar(on * (.17 + .17 * z) * sat((P.distanceTo(eye) - 3.5) / 5)))); } burst.instanceMatrix.needsUpdate = true; }
       if (t < 0 && low <= 0) { if (this.held) { views.drive(null); this.held = false; } return; } if (views.filming()) return;
       let k = 0; if (t < 0) { const [e, l] = lead.low(); lean(e, l); eye.copy(e); look.copy(l); k = 1 - low; }

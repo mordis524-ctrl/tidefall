@@ -6,6 +6,18 @@ The live game asks for the password first.
 ## How to test with him (his word, Dec 24, 9:56 am)
 When he says he is home and ready: send **one item at a time**, with its full link and its question, nothing else. He plays, he answers, you write his answer behind the item here, then send the next one. No long lists, no screenshots. Start with the demo (table below), then go down the list from the night. Turn a switch on only when he says yes.
 
+## The windmill and the pass (Dec 25, 7 am), newest
+
+Two switches, both off: `windmill` and `squeeze`. The scores are blind: a fresh helper each time, who did not know the older scores.
+
+| What | Link | What I want to know | Blind score | His answer |
+|---|---|---|---|---|
+| **The whole trip.** You stand in Bellwake a few steps from the crack. Walk north onto the lit path | https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake&new=bloomland,squeeze,windmill&valeSpot=pass&lvl=14 | He runs on by himself and the camera sinks behind him. That is new in our game. Do you like it? | 7.7 the run, 7.2 all of it | |
+| **Only the coming-out** (12 seconds, any key ends it) | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&spot=arrive&new=squeeze,windmill&flight | Is it a big moment? Too long? | 7.7 | |
+| **Wake the windmill** (22 seconds). Walk to the red knob right of the door | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&spot=mill&new=windmill&mill=ready | Windows as eyes: charming, or too much? | 7.0 | |
+| The windmill asleep, as it will stand there at first | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&spot=mill&new=windmill | Do you want to know what is wrong with it? | 7.5 | |
+| The windmill awake. Look back at it from far away too | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&spot=mill&new=windmill&mill=awake | Is it big enough? | 7.9, from far away 8.4 | |
+
 ## The island chat's night (Dec 25, 6 am), newest
 Both switches are off for everybody until he says yes. Notes: docs/handover/opening.md and docs/handover/island.md.
 

@@ -1,5 +1,12 @@
 # Handoff
 
+## 2026-12-25 (7 am) - Claude (Opus 5.6): the real windmill and the pass with real rock, on main, off (`windmill`, `squeeze`)
+- **Windmill on Millstone Hill, blind 7.3** (from far away 8.4): a Blender model, asleep at first, and a 22-second film in which it wakes up. Only on a test link, the quest for it does not exist yet.
+- **The pass from Bellwake, blind 7.2, was about 5:** real rock on both sides, the hero runs on by himself, a loading screen without a cut, and a first look over the land. Six passes each, the 9 was not reached. What is missing stands in docs/POLISH_LIST.md.
+- **Notes:** docs/BLOOMLAND.md, last chapter. Links on top of docs/TEST_LINKS.md. An ideas document for this land is private and with the owner, not in this repo.
+- **Not checked:** real FPS, sounds by ear, two players in the pass, touch and pad.
+- **Next:** his answers, then the switches. For a 9: sharper rock paint for the low camera, blossom that grows out of the cracks, the mill's eyes higher up, a camera that tips up near the mill.
+
 ## 2026-12-25 (6:15 am) - Claude (Opus 5.6): the opening on the beach, a quick dodge, the start island, a list of missing mechanics
 - **`opening` (off), blind 5.5 -> 8:** Minnow's own model and calm poses, a real fire, seaweed in the pool, the crab shows himself and fights in new scenes, key caps in the hints, a sea floor. Nearly everything is now drawn once behind the loading screen (about 47 paint programs were built on the way, now 9). Notes: docs/handover/opening.md.
 - **`quickDodge` (off), blind 4 -> 8:** half a stride of his own run, a flash, three shadows. Position, facing and cooldown are the same as before, frame by frame (checked for the Warrior and the Mage).
