@@ -10,7 +10,7 @@ import { ROCKS, SPILLS } from '../../data/land/bloomFar.js';
 const FILE = new URL('../../../assets/models/blender/bloomland/farworld.glb', import.meta.url).href, col = v => ({ value: new THREE.Color(v) });
 export function createFarWorld({ land, root, sunDir }) {
   let ready = false; const C = rockColors(land), time = { value: 0 };
-  const m = new THREE.ShaderMaterial({ fog: false, uniforms: { ...C, grain: { value: grain() }, sun: { value: sunDir.clone().normalize() }, haze: col(AIR.low), high: col(AIR.mid), sunC: col(LOOK.sun.color), skyC: col(LOOK.fill.sky), grass0: col('#3f8f52'), grass1: col('#b4dc5c'), size: { value: 1 } },
+  const m = new THREE.ShaderMaterial({ fog: false, uniforms: { ...C, grain: { value: grain() }, sun: { value: sunDir.clone().normalize() }, haze: col(AIR.low), high: col(AIR.mid), sunC: col(LOOK.sun.color), skyC: col(LOOK.fill.sky), grass0: col('#6a9a4a'), grass1: col('#d8ec62'), size: { value: 1 } },
     vertexShader: 'attribute vec4 color; varying vec3 w,n,own; varying vec4 k; void main(){ k=color; own=position; vec4 p=modelMatrix*vec4(position,1.); w=p.xyz; n=normalize(mat3(modelMatrix)*normal); gl_Position=projectionMatrix*viewMatrix*p; }',
     fragmentShader: `uniform sampler2D grain; uniform vec3 ${Object.keys(C).join(',')},sun,haze,high,sunC,skyC,grass0,grass1; uniform float size; varying vec3 w,n,own; varying vec4 k; ${ROCK}
       void main(){ vec3 N=normalize(n); float open=k.r; vec3 c=tfRock(own,N,size); c=mix(vec3(dot(c,vec3(.33))),c,1.5)*vec3(1.02,.92,.84); float blots=texture2D(grain,own.xz*.02).g,g=smoothstep(.35,.65,k.g+.7*(blots-.5))*smoothstep(.30,.62,N.y+.35*(texture2D(grain,own.zx*.05).g-.5)); c=mix(c,mix(grass0,grass1,clamp(.25+.55*N.y*open+.9*(blots-.5),0.,1.)),g);

@@ -7,11 +7,11 @@ export const RIBBON_DARK = ['#6a9a3c', '#86c060', '#86a83c', '#4c9a68', '#96b840
 export const KIND_OF = ['poppy', 'daisy', 'tulip', 'corn', 'cup', 'cosmos'];                    // which small flower (SMALL in bloomColors.js) grows in which ribbon
 // The clock face on the lion's knoll, planted: twelve hours of daisies (three, six, nine and twelve are golden and longer) inside a thin wreath of blue. Returns a flower or null
 export function faceAt(land, x, z) {
-  const [a, b] = land.bosses[0].at, u = x - a, v = z - b, d = Math.hypot(u, v); if (d < 13 || d > 22) return null; if (d > 20.3 && d < 21.5) return { id: 'bell', k: 1 };
-  const h = Math.round(Math.atan2(u, -v) / 6.28318 * 12), q = h / 12 * 6.28318, off = Math.abs(u * Math.cos(q) + v * Math.sin(q)), big = ((h % 3) + 3) % 3 === 0; return d < 19.4 && d > (big ? 14.4 : 16.6) && off < (big ? .95 : .55) ? { id: big ? 'cup' : 'daisy', k: 1 } : null;
+  const [a, b] = land.bosses[0].at, u = x - a, v = z - b, d = Math.hypot(u, v); if (d < 12 || d > 22) return null; if (d > 20.3 && d < 21.5) return { id: 'bell', k: 1 };
+  const h = Math.round(Math.atan2(u, -v) / 6.28318 * 12), q = h / 12 * 6.28318, off = Math.abs(u * Math.cos(q) + v * Math.sin(q)), big = ((h % 3) + 3) % 3 === 0; return d < 19.4 && d > (big ? 13.2 : 15.4) + .5 * Math.sin(u * 2.1 + v * 1.7) && off < (big ? 1.5 : 1.0) * Math.min(1, (19.9 - d) / 1.6) ? { id: big ? 'cup' : 'daisy', k: 1 } : null;
 }
 // Between the ribbons there is calm grass, and here and there one large drift of one kind of flower. { id, k = how thick it grows here, 0..1 } or null
-const DRIFTS = { ribbon: ['daisy', 0, 0, 'cup', 0, 0, 0], puff: ['bell', 0, 0, 'daisy', 0, 'clover', 0], shelf: ['ember2', 0, 'cup', 0, 0], hill: ['corn', 0, 0, 'cup', 0, 0], brink: ['cosmos', 0, 'lavender', 0, 0] };
+const DRIFTS = { ribbon: ['daisy', 0, 0, 'cup', 0, 0, 0], puff: ['bell', 0, 'daisy', 0, 'clover', 'cup', 0], shelf: ['ember2', 0, 'cup', 0, 0], hill: ['corn', 0, 0, 'cup', 0, 0], brink: ['cosmos', 0, 'lavender', 0, 0] };
 export function driftAt(area, x, z, least = 0) {
   const D = DRIFTS[area]; if (!D) return null; const c = 15, u = x + 3 * Math.sin(z * .21) + 1.1 * Math.sin(z * .9 + x * .3), v = z + 3 * Math.sin(x * .19 + 1); let m = 1e9, w = 0;
   for (let a = Math.floor(u / c) - 1, n = 0; n < 3; n++) for (let b = Math.floor(v / c) - 1, q = 0; q < 3; q++) { const p = a + n, r = b + q, d = Math.hypot(u - (p + dice(p, r, 31)) * c, (v - (r + dice(p, r, 32)) * c) * 1.25); if (d < m) { m = d; w = dice(p, r, 33); } }
@@ -56,7 +56,7 @@ export function brushPlaces(land, { cells, oval, roll, g, fine, near }) {
   const arc = (x, z, r, a, b, w, c, k) => { g.globalAlpha = k; g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.arc(x, z, r, a, b); g.stroke(); };
   const [K, B] = land.bosses.map(b => b.at);
   // the lion's knoll is a clock face: rings of grass mown one way and the other, and a worn golden middle. The hours are flowers (faceAt)
-  if (box(...K, 25)) { for (const [r0, r1, c, k] of [[0, 4.4, '#e8d070', .30], [4.4, 8.4, '#c8ec70', .34], [8.4, 12.4, '#5cb04c', .30], [12.4, 16.4, '#c8ec70', .34], [16.4, 20.6, '#5cb04c', .26]]) arc(...K, (r0 + r1) / 2, 0, 7, r1 - r0, c, k);
+  if (box(...K, 25)) { for (const [r0, r1, c, k] of [[0, 4.4, '#e8c860', .40], [4.4, 8.4, '#b0dc60', .24], [8.4, 12.4, '#3f9a4c', .34], [12.4, 20.6, '#4aa44c', .30]]) arc(...K, (r0 + r1) / 2, 0, 7, r1 - r0, c, k);
     cells(fine ? .34 : 1.1, (i, j, a, b) => { const x = a + roll(i, j, 71) * .4, z = b + roll(i, j, 72) * .4, d = Math.hypot(x - K[0], z - K[1]); if (d > 20.8) return; const w = Math.floor((d + .4) / 4), t = roll(i, j, 73); g.globalAlpha = .26; oval(x, z, .07, .34, (w % 2 ? ['#d8f488', '#b8e468'] : ['#4ca048', '#74c050'])[t * 2 | 0], Math.atan2(x - K[0], z - K[1]) * -1 + (w % 2 ? 1.57 : 0)); }); }
   // the bare hill: ash in soft stains, darker toward the flower, and a ring of dry straw where the living grass gives up. Roots and cracks are not painted (js/land/bloom/bareHill.js, ground.js)
   if (box(...B, 40)) { const e = fine ? 1.1 : 2.4; cells(e, (i, j, a, b) => { const x = a + roll(i, j, 74) * e, z = b + roll(i, j, 75) * e, d = Math.hypot(x - B[0], z - B[1]) + 2.4 * Math.sin(x * .31 + z * .22) + 1.4 * Math.sin(z * .7 - x * .2), t = roll(i, j, 76); if (d > 39) return;
@@ -88,6 +88,8 @@ export function grow({ land, ground, inland, near, paths = [], open = [] }) {
   for (let j = -20; j < 14; j++) for (let i = -18; i < 16; i++) { const x = (i + .15 + .7 * dice(i, j, 41)) * 11, z = (j + .15 + .7 * dice(i, j, 42)) * 11, k = area(x, z), deep = Math.min(1, Math.max(0, (-66 - x) / 60)); if (dice(i, j, 43) > TALL[k] * (k === 'puff' ? .45 + .7 * deep : 1) || inland(x, z) < 3.5 || near(x, z, 'stalk') || !flat(x, z, .8, k === 'wall' ? 2 : .9)) continue; const u = dice(i, j, 44), h = 17 + 9 * u * (.5 + .8 * deep) + 3 * deep; flower(x, z, h, 3.6 + .13 * h * (.75 + .5 * dice(i, j, 45)), kind(dice(i, j, 46) * .86), false, 2.2, .62); }
   // a crown of tall flowers behind the lion's knoll, so whoever climbs up sees him in front of it
   { const [a, b] = land.lion; [-1.45, -1.0, -.62, -.22, .20, .60, 1.02, 1.5].forEach((q, i) => { const r = 24.5 + 1.6 * dice(i, 7, 1), h = 5.4 + 3.6 * dice(i, 7, 2), yellow = i % 3 === 1; flower(a + Math.sin(q) * r, b - Math.cos(q) * r, h, yellow ? 1.0 + .13 * h : 1.2 + .2 * h, i % 2, yellow, 1.7, .30); }); }
+  // and giants on the side of the sun, whose long shadows lie across his clock face like hands
+  { const [a, b] = land.lion; [[-1.42, 27, 25], [-1.02, 29, 28], [-.60, 27.5, 26], [-.16, 29.5, 29]].forEach(([q, r, h], i) => flower(a + Math.sin(q) * r, b + Math.cos(q) * r, h, 4.3 + .06 * h, i % 2, false, 2.2, .6)); }
   const MID = { puff: .52, shelf: .05, brink: .26, wall: .30, mill: 0, hill: .13, ribbon: .05 };       // as tall as a tree
   for (let j = -30; j < 24; j++) for (let i = -28; i < 28; i++) { const x = (i + .12 + .76 * dice(i, j, 1)) * 6.8, z = (j + .12 + .76 * dice(i, j, 2)) * 6.8, k = area(x, z); if (dice(i, j, 3) > MID[k] * (.35 + 1.3 * wave(x, z)) || inland(x, z) < 5 || near(x, z, 'tree') || taken(x, z, 1.5) || !flat(x, z, 1.2, k === 'wall' ? 3 : 1.1)) continue; const h = 3.8 + 4.6 * dice(i, j, 4) ** 1.3, yellow = dice(i, j, 6) < .26; flower(x, z, yellow ? h * .8 : h, yellow ? .9 + .12 * h : 1.05 + .19 * h, kind(dice(i, j, 5)), yellow, 1.7, .30); }
   // little ones: a family round every tall one, and families of their own

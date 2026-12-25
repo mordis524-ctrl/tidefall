@@ -32,7 +32,7 @@ export function createPuffs({ land, H, root, sunDir, views = () => null }) {
     transparent: true, depthWrite: false, fog: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
     uniforms: { shT: shadeT, map: { value: puffArt() }, gustT: breeze, sunV, haze: col(AIR.low), c0: { value: W[0] }, c1: { value: W[1] }, c2: { value: W[2] }, c3: { value: W[3] }, h0: col(F.heart[0]), h1: col(F.heart[1]), h2: col(F.heart[2]), glowC: col(F.clockGlow) },
     vertexShader: `${LEAN}${shadeFor(land)}
-      attribute vec4 stem,head; varying vec3 dim; varying vec2 u; varying vec3 mid,here; varying vec4 k; void main(){ dim=mix(vec3(1.),tfShade(stem.xz),.8*smoothstep(26.,8.,stem.w));
+      attribute vec4 stem,head; varying vec3 dim; varying vec2 u; varying vec3 mid,here; varying vec4 k; void main(){ dim=min(vec3(1.),mix(vec3(1.),tfShade(stem.xz)*vec3(1.12,1.04,.96),.68*smoothstep(26.,8.,stem.w)));
       vec3 c=stem.xyz+vec3(head.y,stem.w,head.z); vec2 l=tfLean(stem.xz,stem.w); c.xz+=l; float R=head.x; vec4 v=viewMatrix*modelMatrix*vec4(c,1.); mid=v.xyz;
       float turn=l.x*.10/max(1.,R*.4)+.05*sin(gustT*.9+stem.x); vec2 q=position.xy*1.42; v.xy+=q*R; u=mat2(cos(turn),-sin(turn),sin(turn),cos(turn))*q; here=v.xyz; v.z+=R*.55; k=vec4(floor(head.w),fract(head.w)*2.,R,stem.w); gl_Position=projectionMatrix*vec4(here,1.); vec4 nearer=projectionMatrix*v; gl_Position.z=nearer.z/max(.05,nearer.w)*gl_Position.w; }`,        // drawn at the front of the ball, so the stalk ends inside it
     fragmentShader: `uniform sampler2D map; uniform vec3 c0,c1,c2,c3,h0,h1,h2,glowC,haze,sunV; uniform float gustT; varying vec3 dim; varying vec2 u; varying vec3 mid,here; varying vec4 k;
