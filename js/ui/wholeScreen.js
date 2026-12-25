@@ -1,3 +1,5 @@
+// This file must never be called fullscreen.js: ad blockers throw that name away on github.io (scam pages use it), and then the whole game
+// can't start. It happened to the owner on Dec 24. Check names with tools/speed/adblock.mjs.
 // FULL SCREEN: a button in Settings (also from the title) and in the pause menu. F11 does its own thing and still works.
 // Esc: browsers use it to leave full screen. Where they allow it (Chrome, Edge: navigator.keyboard.lock) Esc stays the game's own key,
 // so it closes the Bag or opens the pause menu as always, and holding Esc leaves full screen. Everywhere else the Esc that leaves full

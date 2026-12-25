@@ -93,6 +93,7 @@ globalThis.tfStyles=Promise.all(links.map(l=>new Promise(done=>{l.onload=l.onerr
 </head>
 <body>
 <script src="js/report/errorLog.js"></script><!-- REPORT: remembers errors from the very start, sends nothing -->
+<script src="js/report/rescue.js"></script><!-- never stuck: a file that is missing is fetched again, or he reads why -->
 <div id="load" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100">
   <div class="ldArt"><img src="assets/art/loading.webp" alt="" fetchpriority="high" onload="this.parentNode.classList.add('on')"><div class="ldLamp"></div></div>
   <div class="ldShade"></div><img class="ldLogo" src="assets/art/logo-night.webp" alt="Tidefall" fetchpriority="high">
@@ -219,7 +220,7 @@ try{const c=JSON.parse(sessionStorage.getItem('tf_loading')||'null'),l=document.
     <button id="pWardrobe" type="button" class="alt">Wardrobe</button>
     <button id="pMaster" type="button" class="alt" hidden>Class Master</button>
     <button id="pSettings" type="button" class="alt">Settings</button>
-    <button id="pFull" type="button" class="alt" data-full></button><!-- FULL SCREEN: js/ui/fullScreen.js -->
+    <button id="pFull" type="button" class="alt" data-full></button><!-- FULL SCREEN: js/ui/wholeScreen.js -->
     <button id="pEdit" type="button" class="alt">Creator</button>
     <button id="pReport" type="button" class="alt">Report a problem</button><!-- REPORT: js/ui/report.js -->
     <button id="pQuit" type="button" class="alt">Save and quit to title</button>
@@ -263,7 +264,7 @@ try{const c=JSON.parse(sessionStorage.getItem('tf_loading')||'null'),l=document.
     <!-- INTERFACE SIZE: js/ui/size.js -->
     <div class="setPair">
       <div><div class="lbl">Interface size</div><div class="row" id="sizeMode" role="group" aria-label="Interface size"></div></div>
-      <!-- FULL SCREEN: js/ui/fullScreen.js; hidden where the browser can't -->
+      <!-- FULL SCREEN: js/ui/wholeScreen.js; hidden where the browser can't -->
       <div data-full><div class="lbl">Screen</div><div class="row" id="screenMode"><button id="setFull" type="button"></button></div></div>
     </div>
     <div class="lbl">Controls</div>
