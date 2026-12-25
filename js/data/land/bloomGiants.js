@@ -30,7 +30,7 @@ export const bloomGiants = [
     words: { rise: 'Clockmane', bored: 'Clockmane turns his face back to the sun', swipe: 'Swat', pounce: 'Pounce', tail: 'Tail', gust: 'Big Breath', roar: 'Roar! Jump the rings.', dash: 'Stampede', clock: 'His mane is counting', half: 'Six gone, six to go', last: 'One seed left', hour: 'The hour! Stand by the last seed.', rush: 'All at once!', tired: 'He is out of breath!', phase: ['', 'Clockmane goes to seed', 'Not a hair left. He noticed'], fall: 'Clockmane needs a nap.' } },
   // ---------------------------------------------------------------- The Pick-Me-Not. Far too strong for this land, on purpose. Fair for a level 34 hero
   { id: 'pickmenot', name: 'The Pick-Me-Not', model: 'pickmenot', bar: 'pickmenot', base: 'frostColossus', level: 34, at: [114, -130], face: 0,
-    hp: 44000, xp: 3200, stone: 'echo', rank: 3, tag: 15.4, near: 68, zoom: 2.15, north: 7,
+    hp: 44000, xp: 3200, stone: 'echo', rank: 3, tag: 15.4, near: 68, zoom: 2.15, north: 7, asleep: { zoom: 2.6, north: 11 },
     phases: [.66, .33], leash: 38, field: 27, wake: 8.5, mend: .08, pace: 2.5, turn: 1.25, unit: 3.5,
     slip: { grip: 1, share: 0 }, window: { from: 2.6, open: 3.2 },
     gentle: { casts: 1, slower: 1.2 }, mercy: .55,

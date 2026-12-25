@@ -106,9 +106,10 @@ export function createPickMeNot(env, spec, e, mdl, info) {
   const fresh = () => { open = false; owed = 0; brightTo = .5; clouds.length = 0; thorns.clear(); dim.to(0); };
   G.onSleep = () => { fresh(); up = true; }; { const leave = G.leave; G.leave = () => { if (open || G.act?.name === 'R') clips.play('idle', { fade: .6 }); leave(); fresh(); up = false; }; }
   let fell = false; G.onDeath = () => { fresh(); up = false; brightTo = 1.2; G.sfx('flowerShriek'); }; G.dying = () => { if (!fell && G.deadFor > C.death.hit) { fell = true; G.sfx('flowerFalls'); G.shake(.5); ash(G.g.position.x, G.g.position.z, 5, 22); bits.spray('leaf', G.g.position.x, 2, G.g.position.z, 30, L.petal, { size: .5, speed: 4, up: 5, pull: 2.4, drag: .8, spread: 3, life: 2.6 }); env.banner(W.fall); } if (G.deadFor > 3.2) brightTo = 0; };
-  G.cam = () => ({ zoom: S.zoom, north: S.north }); G.covers = () => (G.state === 'fight' || G.state === 'waking') && G.far() < 9;
+  const view = { zoom: S.asleep.zoom, north: S.asleep.north }; G.cam = () => view;   // it is taller asleep: the camera stands further back until it has bent down G.covers = () => (G.state === 'fight' || G.state === 'waking') && G.far() < 9;
 
   G.draw = dt => {
+    { const to = G.state === 'asleep' || G.act?.name === 'R' && G.state === 'fight' ? S.asleep : S, k = Math.min(1, dt * 1.1); view.zoom += (to.zoom - view.zoom) * k; view.north += (to.north - view.north) * k; }
     beat -= G.state === 'fight' ? dt : 0; if (G.state === 'fight' && beat < 0) { beat = [1.2, .9, .65][G.phase - 1]; flash = Math.max(flash, .45); }
     bright += (brightTo - bright) * Math.min(1, dt * 3); flash = Math.max(0, flash - dt * 2.4); whole += ((open ? 1.5 : 1) - whole) * Math.min(1, dt * 4); const v = bright + flash * .9, b = G.bone('sock_heart'); heart.scale.setScalar(Math.max(.02, (G.state === 'remains' ? .02 : Math.min(1, bright * 2)) * whole * (1 + flash * .35)));
     glow.position.copy(b); glow.scale.setScalar(Math.max(.01, 4.4 * Math.sqrt(v) * (open ? 1.5 : 1))); glow.material.opacity = Math.min(.8, v * .42); glow.visible = v > .03;
@@ -117,6 +118,7 @@ export function createPickMeNot(env, spec, e, mdl, info) {
     if (under && pollenTick <= 0 && !env.st.jump) { pollenTick = S.pollen.tick; G.hurt(S.pollen.share, [hero.x, hero.z], 0); } dim.to(under ? .85 : clouds.length ? .32 : 0); dim.update(dt);
     thorns.update(dt, s => { G.sfx('thornUp'); if (Math.random() < .5) bits.spray('chip', s.x, .2, s.z, 1, L.ash, { size: .22, speed: 1.6, up: 3.4, life: .6 }); });
   };
+  G.display = () => { bright = 1; };   // everything on show at once, for the loading screen
   G.undraw = () => { thorns.dispose(); glow.removeFromParent(); glow.material.dispose(); dim.dispose(); };
   G.moves = { Q: drum, W: hold, E: whip, S: sting, P: cough, R: bloom, shriek: () => shriek(2) };
   G.setPhase = n => { G.hp = S.hp * [1, S.phases[0] - .01, S.phases[1] - .01][n - 1]; e.hp = G.hp; }; G.isOpen = () => open; G.clouds = clouds;

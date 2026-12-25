@@ -110,11 +110,12 @@ export function createShocks(scene) {
 // ---- a window in a giant: what stands between the camera and the hero opens in a ragged circle, and hits make it glow ----
 // Bosses are never see-through (the owner, Dec 23): the hero shows through them instead (js/game/heroMark.js reads overHero). The window opens only with the switch off.
 export const overHero = { v: 0 };
-const patched = new WeakSet();
+const patched = new WeakMap();   // paint -> its switches: the next giant with the same paint uses the same ones
 export function giantSkin(body, { from = 2.4, open = 2.7, on = true } = {}) {
-  const u = { gwHero: { value: new T.Vector3(0, 0, -20) }, gwOpen: { value: 0 }, gwFrom: { value: from }, gwHit: { value: new T.Vector4(0, 0, 0, 0) }, gwGlow: { value: new T.Color('#ffd9a0') }, gwFade: { value: 1 } };
+  let had = null; body.traverse(o => { if (o.isMesh && !had) had = patched.get(o.material); });
+  const u = had || { gwHero: { value: new T.Vector3(0, 0, -20) }, gwOpen: { value: 0 }, gwFrom: { value: from }, gwHit: { value: new T.Vector4(0, 0, 0, 0) }, gwGlow: { value: new T.Color('#ffd9a0') }, gwFade: { value: 1 } }; u.gwFrom.value = from; u.gwFade.value = 1;
   const soften = (m, line) => {
-    if (patched.has(m)) return; patched.add(m); const was = m.onBeforeCompile, key = m.customProgramCacheKey();
+    if (patched.has(m)) return; patched.set(m, u); const was = m.onBeforeCompile, key = m.customProgramCacheKey();
     m.customProgramCacheKey = () => key + '-giant' + (line ? 'L' : ''); m.onBeforeCompile = (sh, r) => {
       was.call(m, sh, r); Object.assign(sh.uniforms, u);
       sh.vertexShader = 'varying vec3 gwP;varying float gwY;\n' + sh.vertexShader.replace(/}\s*$/, 'gwP=mvPosition.xyz;gwY=dot(mvPosition.xyz,(viewMatrix*vec4(0.,1.,0.,0.)).xyz)+cameraPosition.y;}');
