@@ -77,7 +77,7 @@ export function createBloomland(env) {
     const S = ZONE.size, art = document.createElement('canvas'); art.width = art.height = 960; const g = art.getContext('2d'), k = 960 / (S * 2);
     g.beginPath(); land.coast.forEach(([x, z], i) => g[i ? 'lineTo' : 'moveTo']((x + S) * k, (z + S) * k)); g.closePath(); g.save(); g.clip();
     g.drawImage(overview, (x0 + S) * k, (z0 + S) * k, (x1 - x0) * k, (z1 - z0) * k); g.restore(); env.atlas.art = art;
-    env.atlas.vale = { location: () => [player.position.x, player.position.z], survey: (hero, log) => land.spots.filter(s => s.map && log.seen(s.at)).map(s => ({ at: s.at, name: s.name, icon: s.map, color: '#ffda81', small: s.small })), status: () => [regionAt(player.position.x, player.position.z).name, ''], atBell: () => false };
+    env.atlas.vale = { hint: 'No bells here. Hold on to a seed and let the wind carry you.', location: () => [player.position.x, player.position.z], survey: (hero, log) => land.spots.filter(s => s.map && log.seen(s.at)).map(s => ({ at: s.at, name: s.name, icon: s.map, color: '#ffda81', small: s.small })), status: () => [regionAt(player.position.x, player.position.z).name, ''], atBell: () => false };
   }
 
   let places = null; const own = { land, H, root, scene, sunDir, env: { ...env, lift }, lift };

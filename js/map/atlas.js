@@ -112,7 +112,7 @@ export function createAtlas({zone,arena,dungeon,hero,player,ready,pause}){
     get('h3').textContent=wide?'Tidefall':zone.name;
     get('footer span').textContent=wide?'Visit new lands to lift the mist.':'Drag to pan · Scroll to zoom';
     get('p').textContent=wide?items.length+' of '+world.lands.length+' lands charted':
-      map.vale?.atBell()?'Choose a lit bell to travel.':map.vale?'Light bells on foot to travel.':
+      map.vale?.hint?map.vale.hint:map.vale?.atBell()?'Choose a lit bell to travel.':map.vale?'Light bells on foot to travel.':
       dungeon?note()[1]:'Explore to reveal more places.';
     for(const p of items){
       const row=document.createElement('button');

@@ -51,5 +51,18 @@ Made for this land, nobody from another land comes in. Funny in the low meadows,
 ## Shapes shared by everybody
 Everything in docs/NEWLAND.md ("How real heights work", "A model piece") holds. Models: `assets/models/blender/bloomland/<id>.glb` + `.json`, scripts in `tools/atelier/bloomland/`.
 
-## Status
-See the end of this page.
+## Status (Dec 24, 9 pm): the whole land stands, switch `bloomland`, off
+**In:** the pass and the way back, the whole land with real heights (about 78,000 square meters to walk on), four lookouts, twelve finds, four seed rides, four creatures in nineteen camps (levels 10 to 18), both bosses, the sealed cavern with its glow and hum, the gray windmill stand-in, names on the map.
+
+**Files:** shape `js/data/land/bloomland.js`, colors `bloomColors.js`, what grows `bloomPlants.js`, finds and rides `bloomFinds.js`, the pass in numbers `bloomPass.js`. Code: `js/land/bloom/` (ground, flora, cover = small plants near the hero and flower fields far away, sky, water, places, finds, rides, sounds) and `js/bellwake/pass.js`. Creatures: `js/data/land/bloomFoes.js`, `js/land/foes/bloom*.js`. Bosses: `js/data/land/bloomGiants.js`, `js/boss/clockmane.js`, `js/boss/pickMeNot.js`.
+
+**Good to know**
+- **Giant flowers duck.** Whatever stands between camera and hero folds down as a whole and stands up again behind him (`ducks` and `opens` in js/land/bloom/flora.js). Bushes open petal by petal. No dotted see-through here.
+- **The windmill:** replace `mill` ("the stand-in") in js/land/bloom/places.js. The hill is free inside r 14, the spot is [8, -58], the lookout beside it is [8, -42].
+- **The cavern:** `HOLLOW` and `cave` in js/land/bloom/places.js, the crystals' colors in `CAVERN` (bloomColors.js). The door is only a picture and a sound; nothing is behind it.
+- **Names** are working names: all of them stand in `spots`, `finds` and the two foe tables.
+- **After a change of the shape** run `node tools/land/check.mjs bloomland`.
+
+**Measured (no graphics card here):** 210,000 to 255,000 triangles and 135 to 232 draw calls in five places (Redmoon's city: 830,000). No program is built in a fight. Biggest step of game code 18 ms.
+
+**Not there yet:** a place title, music of its own, orange weapons for the two bosses, a loading picture. The pass has a loading screen in its middle, because the land is a page of its own. After a boss win his hill is empty until the rematch.
