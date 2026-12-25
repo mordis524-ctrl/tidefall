@@ -27,7 +27,7 @@ export const ROPES = {
   wind: 1.6, twist: 1.25, leaves: 2.7, blooms: .13, whip: 9, fray: .22, fibers: 13,
   bark: ['#7a5444', '#85703f', '#6f9040', '#7fae46', '#a4cc58'], leaf: [['#17603e', '#237844', '#2f8c46'], ['#58ac42', '#84c848', '#b4de5a']], pale: '#e8f27c', core: ['#f8f0a8', '#c8dc60'],
 };
-export const MILL_VIEW = { at: [13, -36], r: 3, eye: [3, 1.9, 9.5], to: [7.4, 58, -58], name: 'Under the windmill' };    // stand here and look up
+export const MILL_VIEW = { at: [11, -36], r: 3, eye: [3, 5.5, 23], to: [7.4, 55, -58], name: 'Under the windmill' };    // stand here and look up
 export const MILL_WORDS = { stuck: 'The brake won’t move. The vines have the whole wheel.', push: 'You lean on the brake with all your weight.', awake: 'The windmill is awake' };
 // The moment it wakes: when each thing happens, in seconds. Pictures: where the eye is and what it looks at, in meters from the foot of the mill.
 // where its eyes look: [seconds, right, up]. Sleepy to both sides, up at its own wheel, and at last down at the hero

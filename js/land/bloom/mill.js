@@ -42,7 +42,7 @@ export function createMill(own) {
         h=instanceMatrix*h; g=instanceMatrix*g;
       #endif
       tfUp=(modelMatrix*h).y-tfFoot; vec4 v=projectionMatrix*modelViewMatrix*h,w=projectionMatrix*modelViewMatrix*g; vec2 k=vec2(projectionMatrix[1][1]/projectionMatrix[0][0],1.),d=(w.xy/w.w-v.xy/v.w)*k; float l=length(d); gl_Position=l>olW?vec4(v.xy+d/l/k*olW*v.w,w.zw*(v.w/w.w)):w; }`,
-    fragmentShader: `uniform vec3 col; uniform float tfCut; varying float tfUp; void main(){ ${kind.keep ? '' : 'if(tfUp>tfCut) discard;'} ${kind.fall ? 'if(tfUp<-.6) discard;' : ''} gl_FragColor=vec4(col,1.); }` }); inkCache.set(id, m); return m; };
+    fragmentShader: `uniform vec3 col; uniform float tfCut; varying float tfUp; void main(){ ${kind.keep ? '' : 'if(tfCut<39.||tfUp>tfCut) discard;'} ${kind.fall ? 'if(tfUp<-.6) discard;' : ''} gl_FragColor=vec4(col,1.); }` }); inkCache.set(id, m); return m; };
 
   // ---------- the parts ----------
   const lines = [], wheel = new THREE.Group(), turn = new THREE.Group(), lids = [], open = new Float32Array(8), M = new THREE.Matrix4(); let info = null, parts = null, lever = null, vane = null, sails = null, ropes = null, spur = null, runner = null, fire = null, failed = false, panes = null;
