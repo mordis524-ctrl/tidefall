@@ -123,7 +123,7 @@ export function createBloomland(env) {
     },
     restore(cam) { views.restore(cam); cam.position.copy(kept.p); cam.quaternion.copy(kept.q); cam.updateMatrixWorld(); }, cull() {}, pollDoors() {}, stream() {},
     plain: () => parts.flatMap(p => p.plain?.() || []), waiting: () => parts.some(p => p.waiting?.()), warm: () => parts.flatMap(p => p.warm?.() || []),
-    frameScale: zoom => parts.reduce((k, p) => Math.max(k, p.frameScale?.(zoom) ?? 1), 1), lookout: () => parts.reduce((k, p) => k + (p.lookout?.() ?? 0), 0), sway() {},
+    frameScale: zoom => parts.reduce((k, p) => Math.max(k, p.frameScale?.(zoom) ?? 1), 1), lookout: () => parts.reduce((k, p) => k + (p.lookout?.() ?? 0), 0), sway(p, off) { mill?.sway(p, off); },      // near the windmill the camera looks up at it (mill.js)
     reset() { foes.clear(); camps.reset(); views.reset(); region = null; for (const p of parts) p.reset?.(); if (review) { lift.under = !!review.under; env.travelTo(...review.at); } },
   };
   globalThis.tfLand = { ...live, arrival: own.arrival, go: (x, z, under = false) => { lift.under = under; env.travelTo(x, z); }, player, st, renderer, tiles, views, scene, painted: () => [...tiles.values()].filter(t => t.near).length };

@@ -1,8 +1,10 @@
 # THE WINDMILL ON MILLSTONE HILL. python3 mill.py [--quick] : builds it in Blender, paints it, writes assets/models/blender/bloomland/mill.glb
 # Meters, z up, the front looks along -Y (south, toward the camera). Parts by name: Base (never fades), Tower, Frame and Sail (one of eight, the
-# game sets eight around the hub), Hub, LidL LidR (the shutters over the two round windows), Panes, Vines, Lever, Vane.
+# game sets eight around the hub), Hub, LidL LidR (the shutters over the two round windows), Panes, Lever, Vane, Vines (vines.py), Floor Spur Runner (room.py).
 import sys, os, math; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from shapes import *
+import vines, room; from vines import blade, Green, curve
+UPZ = Vector((0, 0, 1))
 bpy.ops.wm.read_factory_settings(use_empty=True)
 CORAL = ['#a8476a', '#d8685c', '#f0866a', '#f8a078', '#ffc090', '#ffe0b8', '#fff0d2']; WOOD = ['#5a2c3c', '#8a4a40', '#b8704a', '#dc9c5c']; OLD = ['#6c4a56', '#96706a', '#bc9884']
 PLASTER = ['#e8c8ac', '#f6e2c4', '#fff4dc']; ROOF = ['#a02848', '#c83c44', '#e8584a', '#f67a50', '#ffa45c']; GOLD = ['#b8641c', '#f0a828', '#ffdc70']; BLUE = ['#2c4aa0', '#4a78e0', '#86b4ff']; MOSS = ['#4a9a48', '#8ccc4c', '#c8e85c']
@@ -27,9 +29,12 @@ while h < 6.3:
         if end-a-w < .16: w = end-a
         m = a+w/2; q = (m+math.pi) % math.tau-math.pi
         half = .27 if h < 2.35 else .27*math.sqrt(max(0, 1-((h-2.1)/1.65)**2)) if h < 3.4 else 0          # the doorway stays free
-        if not (half and abs(q) < half+w*.36):
+        bits = [(q-w/2, q+w/2)] if not half else [(q-w/2, min(q+w/2, -half)), (max(q-w/2, half), q+w/2)] if abs(q) < 1.5 else [(q-w/2, q+w/2)]        # what meets the doorway is cut to fit, no hole beside the frame
+        for lo, hi in bits:
+            w_, m_ = hi-lo, (lo+hi)/2
+            if w_*R < .2: continue
             k = r.random(); pal = CORAL[2:5] if k < .62 else CORAL[4:7] if k < .87 else CORAL[0:3]; c = ramp(pal, r.random()); c = mix(c, lin('#a8476a'), .42*max(0, 1-h/2.0))
-            out = r.uniform(-.02, .13)+(.05 if row % 5 == 0 else 0); B.box(on(m, h+hh/2, out-.2) @ Matrix.Rotation(r.uniform(-.025, .025), 4, 'Y'), (w*R*1.0-.07, .62, hh-.07), c, b=.10, jit=.035, skip='b')
+            out = r.uniform(-.02, .13)+(.05 if row % 5 == 0 else 0); B.box(on(m_, h+hh/2, out-.2) @ Matrix.Rotation(r.uniform(-.025, .025), 4, 'Y'), (w_*R*1.0-.07, .62, hh-.07), c, b=.10, jit=.035, skip='b')
         a += w
     h += hh; row += 1
 for i in range(26):                                           # a cream belt under the gallery
@@ -95,30 +100,35 @@ def beam(a0, h0, a1, h1, w, d, col, out=.02, n=None):
         T.box(frame((A.translation+Z.translation)/2, x, y, up), (w, d, L+.05), ramp(col, .25+.5*r.random()), b=.05, jit=.015, skip='b')
 P8 = [(i+.5)/8*math.tau for i in range(8)]; H3 = [6.95, 12.0, 18.75]
 for i, a in enumerate(P8):
-    if i in (0, 7): beam(a, 6.7, a, 13.0, .36, .34, WOOD, .05); beam(a*.93, 15.95, a*.93, TOP, .36, .34, WOOD, .05)      # the windows stay free
+    if i in (0, 7): beam(a, 6.7, a, 15.5, .36, .34, WOOD, .05)      # these two carry the eyes
     else: beam(a, 6.7, a, TOP, .36, .34, WOOD, .05)
 for h_ in H3:
     for i in range(8): beam(P8[i]-math.tau/8, h_, P8[i], h_, .40 if h_ != 12 else .34, .36, WOOD, .07, n=3)
 for i in (2, 3, 4, 5): s_ = 1 if i % 2 else -1; m = P8[i]-math.tau/16; beam(m-s_*.34, 7.2, m+s_*.34, 11.8, .24, .26, WOOD[:3], .0, n=3)
 # painted flowers in the panels, faded
 def flower(a, h_, R, pal, stem=2.0):
-    M = on(a, h_, .045)
-    T.tube([(M @ V((0, 0, -.90*R))), (M @ V((.10, 0, -stem*.5))), (on(a, h_-stem, .045).translation)], .06, lin('#5a9a58'), n=4, squash=.5)
-    for s_ in (-1, 1): b = on(a, h_-stem*.72, .05); q = b.to_3x3(); T.leaf(b.translation, q @ V((s_*.85*R, -.02, .55*R)), q @ V((-.17*s_*R, 0, .24*R)), '#4a8a50', '#94c468', curl=.02, fold=0)
-    for k in range(9): q = k/9*math.tau; m = M.to_3x3(); T.leaf(M.translation, m @ V((math.sin(q)*R, -.02, math.cos(q)*R)), m @ V((math.cos(q)*R*.27, 0, -math.sin(q)*R*.27)), pal[0], pal[1], curl=.02, fold=0)
-    T.lathe(M @ Matrix.Rotation(math.pi/2, 4, 'X'), [(.30*R, 0), (.26*R, .05), (0, .09)], ramp(GOLD, .75), n=24)
+    M = on(a, h_, .045); m = M.to_3x3(); O = M.translation; out = m @ V((0, -1, 0))
+    T.tube([(M @ V((0, 0, -.90*R))), (M @ V((.10, 0, -stem*.5))), (on(a, h_-stem, .045).translation)], .06, lin('#5a9a58'), n=6, squash=.5)
+    for s_ in (-1, 1): blade(T, on(a, h_-stem*.72, .05).translation, m @ V((s_*.85*R, -.02, .55*R)), out, .34, '#3f8a4c', '#94c468', curl=.02, cup=.03, heart=0)
+    for lay, (n_, r0, r1) in enumerate(((10, 1.0, .5), (10, .70, .5))):
+        for k in range(n_): q = (k+.5*lay)/n_*math.tau; d = m @ V((math.sin(q), 0, math.cos(q))); blade(T, O+d*.18*R+out*(.02+.03*lay), d*R*r0*.86, out, .26 if lay == 0 else .28, pal[0], pal[1] if lay == 0 else '#fff0dc', rows=5, cols=2, curl=.02, cup=.04, heart=0, full=.85)
+    T.lathe(M @ Matrix.Rotation(math.pi/2, 4, 'X'), [(.28*R, .03), (.24*R, .10), (.12*R, .15), (0, .16)], lambda t, a: ramp(GOLD, .45+.5*t), n=24)
 for i, a in enumerate([k/8*math.tau for k in range(8)]): flower(a, 10.0 if i else 10.1, 1.0 if i % 2 == 0 else .82, [('#c84060', '#f0a090'), ('#5a78c8', '#a8c4f0'), ('#d8783c', '#f8cc88')][i % 3], 2.3)
-for i in (1, 2, 4, 5, 7):  flower(i/8*math.tau, 15.6, .72, [('#5a78c8', '#a8c4f0'), ('#d8783c', '#f8cc88'), ('#c84060', '#f0a090')][i % 3], 2.4)
+for i in (0, 1, 2, 4, 5, 7):  flower(i/8*math.tau, 14.1, .74, [('#5a78c8', '#a8c4f0'), ('#d8783c', '#f8cc88'), ('#c84060', '#f0a090')][i % 3], 2.0)
 # places where the plaster came off
-for a, h_, n in ((1.3, 12.9, 13), (-1.9, 8.4, 12), (-.30, 16.9, 9), (2.6, 16.4, 12), (2.0, 9.0, 11)):
+for a, h_, n in ((1.3, 12.9, 13), (-1.9, 8.4, 12), (.66, 8.0, 9), (2.6, 16.4, 12), (2.0, 9.0, 11)):
     for i in range(n):
         row = i//3; col_ = i % 3; T.box(on(a+(col_-1+(row % 2)*.45)*.62/radius(h_)+r.uniform(-.01, .01), h_+row*.32, .0), (.56, .16, .27), ramp(CORAL[1:5], r.random()), b=.05, jit=.02, skip='b')
-# the two round windows: frames
-EYE = [(-.50, 14.45), (.50, 14.45)]; ER = 1.12
-for a, h_ in EYE:
-    M = on(a, h_, .0) @ Matrix.Rotation(math.pi/2, 4, 'X')
-    for k in range(16): q = k/16*math.tau; T.box(M @ rz(q) @ Matrix.Translation((ER+.15, 0, .08)), (.36, .47, .46), ramp(CORAL[4:], .2+.8*r.random()), b=.07, jit=.02, skip='d')
-    for q in (0, math.pi/2): T.box(M @ rz(q) @ Matrix.Translation((0, 0, .26)), (ER*2.06, .055, .10), ramp(WOOD, .3), b=.02, skip='d')
+# the two round windows, its eyes: they stick out like barrels right under the brim of the hat, where only the bare spars of the wheel pass
+ER = 1.44; EH = 17.06; EYAW = .30; EDOWN = .10; EYES = []; ERAY = Matrix.Rotation(math.pi/2, 4, 'X')
+for s_ in (-1, 1):
+    c = center(EH); n = V((math.sin(EYAW*s_)*math.cos(EDOWN), -math.cos(EYAW*s_)*math.cos(EDOWN), -math.sin(EDOWN))); x = V((math.cos(EYAW), math.sin(EYAW)*s_, 0)); EYES.append(frame(c+V((s_*1.755, -2.98, EH)), x, -n, x.cross(-n)))
+for M_ in EYES:
+    M = M_ @ ERAY; T.lathe(M, [(ER+.10, -2.2), (ER+.16, -.9), (ER+.20, .02), (ER+.02, .06)], lambda t, a: mix(ramp(CORAL[1:5], .35+.4*t+.12*math.sin(a*44)), lin('#8a3450'), .4*(1-t)), n=40)
+    for k in range(20): q = k/20*math.tau; T.box(M @ rz(q) @ Matrix.Translation((ER+.13, 0, .10)), (.32, (ER+.13)*math.tau/20*.94, .40), ramp(CORAL[4:], .25+.75*r.random()), b=.07, jit=.012, skip='d')
+    T.lathe(M, [(ER+.01, .14), (ER-.07, .20), (ER-.10, .10)], ramp(GOLD, .45), n=40)
+for s_ in (-1, 1):                                            # what carries them: a bent bracket each, down to the post
+    T.tube(curve([EYES[(s_+1)//2] @ V((0, .10, -ER-.18)), EYES[(s_+1)//2] @ V((0, .35, -ER-.75)), on(s_*math.pi/8, 14.7, .16).translation], .2), .17, lambda t, a: ramp(WOOD, .55-.3*t), n=8)
 # ---------------------------------------------------------------- the roof: a red hat, pulled up to a bent tip
 HB = TOP-.25
 def hat(t):                                                  # t 0 eave .. 1 tip -> middle, radius
@@ -157,7 +167,7 @@ T.tube([(nx, -4.8, 23.22), (nx, -.8, 23.30)], .15, ramp(GOLD, .5), n=8)
 T.tube([(nx, -3.4, 21.45-.28), HUB+V((0, .9, -.10))], [.55, .50], lambda t, q: ramp(WOOD, .3+.4*t), n=12); T.lathe(frame((nx, -4.56, 21.30), (1, 0, 0), (0, 0, 1), (0, -1, 0)), [(.82, 0), (.86, .12), (.66, .2)], ramp(GOLD, .45), n=18)
 # the brake rope down the right side
 LEVER_ = on(.76, 0, 1.35).translation+V((0, 0, .72))
-T.tube([hatp(1.05, .04, .02), on(1.06, 17, .22).translation, on(1.02, 12, .30).translation, on(.92, 8.4, 1.7).translation, on(.84, 7.0, 2.62).translation, on(.75, 4, 1.9).translation, on(.76, 2.6, 1.6).translation, (LEVER_+V((0, 0, .95)))], .06, lin('#e0c088'), n=5, caps=False)
+T.tube([hatp(1.32, .04, .02), on(1.30, 17, .30).translation, on(1.10, 12, .30).translation, on(.92, 8.4, 1.7).translation, on(.84, 7.0, 2.62).translation, on(.75, 4, 1.9).translation, on(.76, 2.6, 1.6).translation, (LEVER_+V((0, 0, .95)))], .06, lin('#e0c088'), n=5, caps=False)
 # a tuft of old dandelions and grass that settled on the hat's brim and the gallery
 def tuft(p, n, s_):
     for i in range(n): a = r.random()*6.28; d = V((math.cos(a)*.4, math.sin(a)*.4, r.uniform(.7, 1.2)))*s_; T.leaf(V(p)+V((math.cos(a), math.sin(a), 0))*.12*s_, d, V((-math.sin(a), math.cos(a), 0))*.09*s_, '#2f7a48', '#b8e060', curl=.25, fold=.1)
@@ -173,19 +183,20 @@ for k, (n, R, z, tilt) in enumerate([(16, 1.25, .70, .30), (13, .98, .84, .65), 
     for i in range(n): a = (i+.5*(k % 2))/n*math.tau; d = face.to_3x3() @ V((math.cos(a)*R, math.sin(a)*R, tilt*R*.5)); G.leaf(face @ V((math.cos(a)*.12, math.sin(a)*.12, z-.05)), d, (face.to_3x3() @ V((-math.sin(a), math.cos(a), 0)))*R*.16, '#ffb428', ['#ffd850', '#ffec80', '#fff6b8'][k], curl=.12, fold=.25)
 G.lathe(face, [(.30, .98), (.24, 1.22), (0, 1.32)], ramp(GOLD, .95), n=12)
 # one frame: a spar with a petal of bent wood around it. The spar runs up along +Z, the sail's wide side is +X
-LONG = 15.2; Fm = Pile(9); r = Fm.r
-def edge(t): z = 2.6+(LONG-.35-2.6)*t; k = math.sin(math.pi*min(1, t*.93+.035)**1.35); return z, k                     # how wide the petal is at t
-WL, WR = 1.55, 3.55
+LONG = 15.4; Z0 = 5.55; Fm = Pile(9); r = Fm.r                      # Z0: where the petal begins, inside of it the spar is bare
+def edge(t): z = Z0+(LONG-.35-Z0)*t; k = math.sin(math.pi*min(1, t*.93+.035)**1.35); return z, k                     # how wide the petal is at t
+WL, WR = 1.75, 3.85
 bend = lambda x, z: -.10*abs(x)-.012*x*z*.35                                                         # it is a little twisted, like a real sail
 Fm.tube([(0, .02*math.sin(z*.9), z) for z in [.6+i*(LONG-.6)/10 for i in range(11)]], [.27-.017*i for i in range(11)], lambda t, a: ramp(WOOD, .30+.5*t+.12*math.sin(t*40)), n=7)
 for s_, W in ((-1, WL), (1, WR)):
-    P = [(0, 0, 2.55)]
+    P = [(0, 0, Z0-.05)]
     for i in range(1, 20): z, k = edge(i/20); P.append((s_*W*k, bend(s_*W*k, z), z))
     P.append((0, 0, LONG-.2)); Fm.tube(P, .085, lambda t, a: ramp(WOOD[1:], .5+.4*math.sin(t*23)), n=5)
-for i in range(1, 11):
-    z, k = edge(i/11); j = r.uniform(-.06, .06); a = V((-WL*k-.05, bend(WL*k, z)+.02, z+j)); b = V((WR*k+.05, bend(WR*k, z)+.02, z-j))
+for i in range(1, 10):
+    z, k = edge(i/10); j = r.uniform(-.06, .06); a = V((-WL*k-.05, bend(WL*k, z)+.02, z+j)); b = V((WR*k+.05, bend(WR*k, z)+.02, z-j))
     Fm.tube([a, (0, .10, z), b], .062, lambda t, a: ramp(WOOD[1:], .35+.5*r.random()*0+.2), n=5)
 for x in (.33, .66): Fm.tube([(WR*x*edge(i/10)[1], bend(WR*x*edge(i/10)[1], edge(i/10)[0])+.05, edge(i/10)[0]) for i in range(1, 10)], .045, ramp(WOOD[1:], .4), n=4)
+for z in (1.55, Z0-.15): Fm.lathe(frame((0, 0, z), (1, 0, 0), (0, 1, 0), (0, 0, 1)), [(.24, 0), (.31, .04), (.31, .20), (.24, .24)], ramp(GOLD, .5), n=10)
 Fm.lathe(frame((0, 0, LONG-.1), (1, 0, 0), (0, 1, 0), (0, 0, 1)), [(.13, 0), (.19, .10), (.13, .30), (0, .42)], ramp(GOLD, .6), n=8)
 for j in range(7):                                             # ropes that tie the roll to the spar
     z, k = edge(.02+.96*(j+.5)/7); R_ = .29*.45*(.55+.6*k)*1.15+.05
@@ -211,7 +222,7 @@ for j in range(NV):
     for i in range(NU): q = j*(NU+1)+i; F.append((q, q+1, q+NU+2, q+NU+1)); C.append([cc(a/NU, b/NV) for a, b in ((i, j), (i+1, j), (i+1, j+1), (i, j+1))])
 S.add(pts, F, C)
 # the shutters: a shell of slats that rolls over the window like an eyelid. Its own middle is the middle of the window
-def lid(name, a, h_):
+def lid(name):
     L = Pile(7); R = ER+.13; n = 8; m = 28; q0, q1 = -math.pi/2*.99, math.pi/2*.86
     def shell(r_, dep, col, flip):
         pts = []; F = []; C = []; K_ = n*3
@@ -223,35 +234,18 @@ def lid(name, a, h_):
                 k = j*(m+1)+i; f = (k, k+1, k+m+2, k+m+1); F.append(f[::-1] if flip else f); c = col(j, i); C.append([c]*4)
         L.add(pts, F, C)
     tone = [L.r.uniform(.25, .75) for _ in range(n)]
-    shell(R, .72, lambda j, i: tuple(v*(.62 if j % 3 == 0 else 1.0+.18*(j % 3 == 2)) for v in ramp(BLUE, tone[min(n-1, j//3)])), False); shell(R-.10, .72, lambda j, i: ramp(['#28305c', '#3c4c88'], j/24), True)
+    shell(R, .56, lambda j, i: tuple(v*(.62 if j % 3 == 0 else 1.0+.18*(j % 3 == 2)) for v in ramp(BLUE, tone[min(n-1, j//3)])), False); shell(R-.10, .56, lambda j, i: ramp(['#28305c', '#3c4c88'], j/24), True)
     for q in (q0, q1):                                        # its lip: a round wooden bow along both edges
-        P = [V((math.sin(p)*(R-.03), -math.cos(p)*math.cos(q)*(R-.03)*.72, math.cos(p)*math.sin(q)*(R-.03))) for p in [-math.pi/2+i/m*math.pi for i in range(m+1)]]; L.tube(P, .085, lambda t, a: ramp(GOLD if q == q0 else WOOD, .55), n=7)
+        P = [V((math.sin(p)*(R-.03), -math.cos(p)*math.cos(q)*(R-.03)*.56, math.cos(p)*math.sin(q)*(R-.03))) for p in [-math.pi/2+i/m*math.pi for i in range(m+1)]]; L.tube(P, .085, lambda t, a: ramp(GOLD if q == q0 else WOOD, .55), n=7)
     for s_ in (-1, 1): L.lathe(frame((s_*(R+.02), 0, 0), (0, 0, 1), (0, 1, 0), (s_, 0, 0)), [(.21, -.08), (.21, .08), (.10, .16), (0, .18)], ramp(GOLD, .6), n=14)
     return L.mesh(name)
 Pn = Pile(2)                                                  # the glass, lit or dark in the game
-for a, h_ in EYE: Pn.lathe(on(a, h_, .13) @ Matrix.Rotation(math.pi/2, 4, 'X'), [(ER+.05, 0), (ER*.75, .06), (ER*.4, .11), (0, .13)], (1, 1, 1), n=28)
+for M_ in EYES: Pn.lathe(M_ @ ERAY @ Matrix.Translation((0, 0, .04)), [(ER+.05, 0), (ER*.75, .06), (ER*.4, .11), (0, .13)], (1, 1, 1), n=28)
 for a, h_, w in ((math.pi, 13.8, .55), (1.75, 14.2, .5), (-1.75, 10.4, .5)): Pn.box(on(a, h_, .02), (w*1.5, .1, w*2.2), (1, 1, 1), b=.03, skip='b')
 for a, h_, w in ((math.pi, 13.8, .55), (1.75, 14.2, .5), (-1.75, 10.4, .5)):
     for s_ in (-1, 1): T.box(on(a+s_*w*.92/radius(h_), h_, .06), (.2, .3, w*2.6), ramp(CORAL[4:], r.random()), b=.05, skip='b'); T.box(on(a, h_+s_*w*1.25, .08), (w*2.3, .34, .22), ramp(CORAL[4:], r.random()), b=.05, skip='b')
     T.box(on(a, h_, .10), (.09, .12, w*2.2), ramp(WOOD, .3), b=.02, skip='b')
-# the room inside, for when the walls open so one can see the hero behind them
-Fl = Pile(15)
-Fl.lathe(Matrix(), [(5.40, .0), (5.40, .98), (4.36, .98), (4.36, .62)], lambda t, a: ramp(CORAL[:3], .3), n=36)
-for row, (R_, w_, n_) in enumerate(((5.12, .62, 34), (4.56, .52, 30))):      # where it is cut open: two rings of bricks with a light upper edge
-    for i in range(n_): a = (i+.5*row)/n_*math.tau; Fl.box(frame((math.sin(a)*R_, -math.cos(a)*R_, .98), (math.cos(a), math.sin(a), 0), (math.sin(a), -math.cos(a), 0), (0, 0, 1)), (R_*math.tau/n_*.93, w_, .36+Fl.r.uniform(-.05, .05)), mix(ramp(CORAL[1:7], Fl.r.random()), lin('#fff0d4'), .12), b=.06, jit=.02, skip='d')
-Fl.lathe(frame((1.6, 1.4, .62), (1, 0, 0), (0, 1, 0), (0, 0, 1)), [(1.55, 0), (1.55, .30), (.30, .30), (.30, .62), (0, .62)], lambda t, a: ramp(WOOD[1:], .45+.3*math.sin(a*40)), n=28)      # the great cogwheel on the floor
-for i in range(16): a = i/16*math.tau; Fl.box(frame((1.6+math.sin(a)*1.62, 1.4-math.cos(a)*1.62, .78), (math.cos(a), math.sin(a), 0), (math.sin(a), -math.cos(a), 0), (0, 0, 1)), (.30, .34, .24), ramp(GOLD, .45), b=.05)
-for i in range(5): Fl.box(frame((-2.9+.05*i, 2.0-.52*i, .70+.14*i), (1, 0, 0), (0, 1, 0), (0, 0, 1)), (1.5, .5, .28), ramp(WOOD[1:], .4+.1*i), b=.04)      # stairs
-
-for i in range(13): x = (i-6)*.68; w = math.sqrt(max(.1, 4.4**2-x*x)); Fl.box(frame((x, 0, .55), (1, 0, 0), (0, 1, 0), (0, 0, 1)), (.65, 2*w, .2), ramp(WOOD[2:], Fl.r.random()), b=.03, skip='d')
-for a, d_, s_ in ((.6, 3.3, 1.0), (.95, 3.4, .85), (.75, 2.6, .8), (3.6, 3.4, 1.0), (3.9, 3.2, .8)):
-    M = frame((math.cos(a)*d_, math.sin(a)*d_, .62), (s_, 0, 0), (0, s_, 0), (0, 0, s_*.55)); Fl.lathe(M, [(0, -.05), (.42, 0), (.54, .25), (.52, .6), (.36, .84), (.12, .92)], lambda q, a: mix(lin('#c89464'), lin('#fff0cc'), q*.9+.12*math.sin(a*25)), n=14, wob=.05)
-def gear(x, y, z, R_, n_, c):
-    M = frame((x, y, z), (1, 0, 0), (0, 1, 0), (0, 0, 1)); Fl.lathe(M, [(.12, -.1), (R_, -.1), (R_, .1), (.12, .1)], ramp(c, .5), n=n_)
-    for k in range(n_): Fl.box(M @ rz(k/n_*math.tau) @ Matrix.Translation((R_+.09, 0, 0)), (.24, R_*3.0/n_, .20), ramp(c, .7), b=.03)
-    for k in range(4): Fl.box(M @ rz(k/4*math.tau+.3) @ Matrix.Translation((R_*.52, 0, .10)), (R_*.8, .12, .06), ramp(c, .25), b=.02, skip='d')
-gear(-2.7, -1.6, .80, .95, 14, WOOD); gear(-3.35, .15, .80, .55, 9, GOLD); Fl.box(frame((2.7, -2.3, .85), (.8, .6, 0), (-.6, .8, 0), (0, 0, 1)), (1.1, .9, .55), ramp(WOOD[1:], .6), b=.06)
-KEEP_B, B = B, Fl; stone(frame((0, .3, .92), (1, 0, 0), (0, 1, 0), (0, 0, 1)), 1.9, .5); B = KEEP_B
+Fl, Sp, Ru = room.build()                                     # the miller's room, for when the walls open so one can see the hero behind them
 # the brake lever by the door
 L = Pile(6); L.box(Matrix.Translation((0, 0, 1.25)), (.26, .22, 3.1), ramp(WOOD[1:], .5), b=.06); L.lathe(Matrix.Translation((0, 0, 2.75)), [(.10, 0), (.24, .08), (.27, .28), (.16, .48), (0, .54)], ramp(['#8a1830', '#e84038'], .8), n=12); L.lathe(Matrix.Translation((0, 0, 2.35)), [(.17, 0), (.21, .05), (.17, .12)], ramp(GOLD, .6), n=10)
 Lb = B; q = on(.76, 0, 1.35).translation
@@ -262,61 +256,48 @@ W.tube([(0, 0, -.5), (0, 0, 1.6)], .06, ramp(GOLD, .5), n=6); W.lathe(Matrix.Tra
 for i in range(9): a = -1.05+i*.2625; W.tube([(-.85, 0, 1.25), V((-.85, 0, 1.25))+V((-math.cos(a)*1.0, 0, math.sin(a)*1.0))], [.03, .015], ramp(GOLD, .9), n=4); W.lathe(Matrix.Translation(V((-.85, 0, 1.25))+V((-math.cos(a)*1.0, 0, math.sin(a)*1.0-.07))), [(0, 0), (.08, .07), (0, .14)], ramp(GOLD, 1), n=6)
 tip = hatp(0, 1); tip = hat(1)[0]+V((0, 0, hat(1)[2]))
 
-# ---------------------------------------------------------------- the vines that hold it (color only; how far along the vine = second UV)
-Vn = Pile(12); r = Vn.r; along = []
-def smooth(P, k_=5):
-    P = [V(p) for p in P]; Q = []
-    for i in range(len(P)-1):
-        p0, p1, p2, p3 = P[max(0, i-1)], P[i], P[i+1], P[min(len(P)-1, i+2)]
-        for k in range(k_): t = k/k_; Q.append(.5*((2*p1)+(p2-p0)*t+(2*p0-5*p1+4*p2-p3)*t*t+(3*p1-p0-3*p2+p3)*t**3))
-    return Q+[P[-1]]
-def vine(P, R, seed, leaves=1.0, wind=.30, roots=True):
-    Q = smooth(P, 3 if len(P) < 24 else 2 if len(P) < 44 else 1); m = len(Q); T0 = [(Q[min(i+1, m-1)]-Q[max(0, i-1)]).normalized() for i in range(m)]; x = T0[0].cross(V((0, 1, 0))).normalized(); ax = []
-    for t in T0: x = (x-t*x.dot(t)).normalized(); ax.append((x.copy(), t.cross(x)))
-    for s_, thick in ((0, 1), (2.6, .55)):
-        w = [Q[i]+(ax[i][0]*math.cos(s_+i*.40)+ax[i][1]*math.sin(s_+i*.40))*wind*(1-.5*i/m) for i in range(m)]; k_ = 6 if s_ == 0 else 4
-        Vn.tube(w, [R*thick*(1-.66*i/(m-1))*(1+.10*math.sin(i*1.9+seed)) for i in range(m)], lambda t, a: mix(ramp(['#6a4238', '#7a5a3c', '#5c7a38', '#6f9c42'], .05+.95*t), lin('#3e2a34'), .55*max(0, math.sin(a*6.28*3+t*40))**2), n=k_); along.extend([i//k_/(m-1) for i in range(m*k_)])
-        for i in range(2, m-1, 5):                              # thorns
-            o = len(Vn.v); d = (ax[i][0]*math.cos(i*2.1)+ax[i][1]*math.sin(i*2.1)); b = w[i]+d*R*thick*.7; Vn.leaf(b, d*R*1.5+T0[i]*R*.8, T0[i]*R*.55, '#8a5a40', '#e0b070', curl=.1, rows=2, fold=.5); along.extend([i/(m-1)]*(len(Vn.v)-o))
-    if roots:
-        for k in range(5):
-            q = k/5*6.28+seed; L_ = r.uniform(1.1, 2.1); d = V((math.cos(q), math.sin(q), 0)); e = V((-d.y, d.x, 0))*r.uniform(-.5, .5); P_ = smooth([Q[0]+V((0, 0, .9)), Q[0]+d*L_*.35+V((0, 0, .42)), Q[0]+d*L_*.7+e*.6+V((0, 0, .16)), Q[0]+d*L_+e+V((0, 0, -.25))], 3); o = len(Vn.v)
-            Vn.tube(P_, [R*(1.05-.80*i/(len(P_)-1)) for i in range(len(P_))], lambda t, a: mix(lin('#7a4e40'), lin('#4a3038'), .5*max(0, math.sin(a*18))), n=5); along.extend([0]*(len(Vn.v)-o))
-    i = 1.0
-    while i < m-1:                                              # leaves sit in clumps: one big, some small
-        j = int(i); i += r.uniform(.8, 1.5)/leaves; a0 = r.random()*6.28
-        for n_ in range(r.choice([2, 3, 4])):
-            a = a0+r.uniform(-.9, .9); out = (ax[j][0]*math.cos(a)+ax[j][1]*math.sin(a)); L_ = (r.uniform(.75, 1.0) if n_ == 0 else r.uniform(.36, .62)); d = (out+V((0, -.30, r.uniform(-.75, .15)))).normalized()*L_; w_ = d.cross(V((0, -.5, 1))).normalized()*L_*.40; b = Q[j]+out*wind*.8+T0[j]*r.uniform(-.25, .25); o = len(Vn.v); k = r.random()
-            Vn.leaf(b, d, w_, ['#1f7044', '#2c8448'][k > .5], ['#5cb044', '#86c84c', '#b4dc58'][int(k*2.99)], curl=-.42, rows=3 if n_ == 0 else 2, fold=.30); along.extend([j/(m-1)]*(len(Vn.v)-o))
-        if r.random() < .16:
-            c_ = Q[j]+V((r.uniform(-.2, .2), -.40, .15)); up_ = V((r.uniform(-.3, .3), -1, .35)).normalized(); xx = up_.cross(V((0, 0, 1))).normalized(); yy = xx.cross(up_)
-            for ring_, (nn, sz, bend_) in enumerate(((7, .42, .25), (5, .24, .55))):
-                for k in range(nn): q = k/nn*6.28+ring_*.5; e = xx*math.cos(q)+yy*math.sin(q); f = xx*-math.sin(q)+yy*math.cos(q); o = len(Vn.v); Vn.leaf(c_+up_*.03, (e+up_*bend_).normalized()*sz, f*sz*.34, '#ff8cb0' if ring_ == 0 else '#ffd860', '#ffffff' if ring_ == 0 else '#fff4c0', curl=-.12, rows=2, fold=.12); along.extend([j/(m-1)]*(len(Vn.v)-o))
-def climb(a0, turn, h1, out=.18, R=.26, h0=-.4): return [on(a0+turn*t+.12*math.sin(t*9), h0+(h1-h0)*t, out+(2.5*math.exp(-((h0+(h1-h0)*t-6.9)/.9)**2))) .translation for t in [i/11 for i in range(12)]]
-vine(climb(2.5, .7, 18.0), .26, 3, .40); vine(climb(-2.5, -.6, 16.0), .26, 4, .40)
-# three that reach up into the wheel and tie it down (the wheel sleeps with a sail pointing down)
-def spoke(k, d, y=-.35): a = (k+.5)/8*math.tau; p = V((math.sin(a)*d, y, math.cos(a)*d)); return HUB+Matrix.Rotation(-TILT, 3, 'X') @ p
-TI = Matrix.Rotation(-TILT, 3, 'X')
-def coil(k, d0, d1, turns, R_=.42, n=None):                    # wound around sail k from d0 to d1 meters
-    a = (k+.5)/8*math.tau; n = n or int(abs(d1-d0)/.42); al = V((math.sin(a), 0, math.cos(a))); e1 = V((math.cos(a), 0, -math.sin(a))); return [HUB+TI @ (al*(d0+(d1-d0)*i/n)+e1*math.cos(i/n*turns*6.28)*R_+V((0, 1, 0))*(math.sin(i/n*turns*6.28)*R_-.12)) for i in range(n+1)]
-# four thick ones: out of the hill, up the wall, over the rail of the gallery, then pulled tight to a lower sail and wound around it to the middle of the wheel
-for k, a0, a1, d0, d1 in ((4, -.62, -.42, 12.2, 3.2), (3, .66, .46, 12.0, 3.6), (5, -1.25, -1.30, 9.6, 4.2), (2, 1.30, 1.34, 9.8, 4.0)):
-    up_ = [on(a0+(a1-a0)*t+.06*math.sin(t*8+k), -.5+8.0*t, .30+(2.25*ease(.70, .93, t))).translation for t in [i/9 for i in range(10)]]; C_ = coil(k, d0, d1, 4 if k in (3, 4) else 2.5); top_ = on(a1, 8.25, 2.45).translation; vine(up_+[top_, *[top_+(C_[0]-top_)*t+V((.62*math.sin(t*8.2+k*2.1)*math.sin(math.pi*t), (.40*math.cos(t*8.2+k*2.1)-.45)*math.sin(math.pi*t), -.55*math.sin(math.pi*t))) for t in [i/16 for i in range(1, 16)]]]+C_, .30, k, .95, .20)
-for k, d0, d1 in ((4, 14.2, 11.5), (5, 13.0, 9.0), (2, 13.2, 9.2), (1, 9.0, 4.0), (6, 9.5, 4.5)): vine(coil(k, d0, d1, 1.8, .36), .13, k+20, 1.0, .10, False)
-# and one that has taken the middle of the wheel
-vine([HUB+TI @ V((math.sin(q)*1.45, -.35-.25*math.sin(q*3), math.cos(q)*1.45)) for q in [i/22*6.28*1.35 for i in range(23)]], .20, 41, 1.1, .12, False)
+# ---------------------------------------------------------------- what grows on it (vines.py)
+out_ = lambda a: V((math.sin(a), -math.cos(a), 0))
+def face(p): c = center(p.z); q = V((p.x-c.x, p.y-c.y, 0)).normalized(); return (q+V((0, 0, .25))).normalized()
+rail = lambda a, z=8.0, o=2.44: center(6.8)+out_(a)*(radius(6.8)+o)+V((0, 0, z))
+Iv = Green(12)                                                # the ivy stays when the mill wakes
+def climb(a0, a1, h0, h1, o=.12, w=.12, n=12): return [on(a0+(a1-a0)*i/n+w*math.sin(i*1.35+a0*3), h0+(h1-h0)*i/n, o).translation for i in range(n+1)]
+def over(a, h1=8.0): return [on(a, 5.2, .35).translation, on(a, 5.75, 1.5).translation, rail(a, 6.35, 2.62), rail(a, 7.1, 2.66), rail(a+.02, h1, 2.50)]      # out under the gallery and up to its rail
+for a0, a1, R in ((-.80, -.66, .27), (.98, .60, .30), (-1.55, -1.42, .24), (1.95, 1.75, .22), (2.9, 2.7, .24), (-2.5, -2.75, .22)):
+    Iv.vine(climb(a0, a1, -.5, 4.6, .16, .07, 8)+over(a1), R, face, 3 if R > .25 else 2, 1.5, (.40, .72), lambda t: .25*max(0, math.sin(t*3.1))**2, tip=.55, blooms=.09)
+    for k in range(4):                                         # roots that hold on to the hill
+        q = a0+(k-1.5)*.16; p = on(a0, .2, .16).translation; e = out_(q+(k-1.5)*.5); L_ = Iv.r.uniform(.9, 1.7); Q_ = curve([p+UPZ*.35, p+e*.35+UPZ*.02, p+e*L_*.7-UPZ*.10, p+e*L_-UPZ*.45], .15); Iv.tube(Q_, [R*(.62-.45*i/len(Q_)) for i in range(len(Q_))], [0]*len(Q_), [0]*len(Q_), lambda t, a: ramp(vines.BARK, .15), n=6)
+for a0, a1, h1 in ((-1.42, -1.25, 13.2), (1.75, 1.45, 11.5), (2.7, 3.1, 17.0), (-2.75, -2.3, 15.5), (-.98, -1.02, 11.0), (2.2, 2.05, 14.4)): Iv.vine(climb(a0, a1, 6.9, h1, .14, .13, 10), .17, face, 2, 1.7, (.42, .78), blooms=.09)      # up the plaster
+for a0, a1 in ((-1.5, -.62), (.42, 1.75)): Iv.vine([rail(a0+(a1-a0)*i/16, 7.98+.16*math.sin(i*1.7)-.05, 2.44+.10*math.cos(i*1.7)) for i in range(17)], .11, lambda p: (out_(math.atan2(p.x-center(6.8).x, -(p.y-center(6.8).y)))+V((0, 0, .4))).normalized(), 2, 1.5, (.34, .58), lambda t: .15, blooms=.14)      # along the rail
+for a in (-1.33, -1.02, .86, 1.22, 1.6, 2.4, -2.1): L_ = Iv.r.uniform(1.0, 2.3); p = rail(a, 6.72, 2.55); Iv.vine([p, p+V((.05, 0, -L_*.35)), p+V((-.08, .04, -L_*.7)), p+V((.05, 0, -L_))], .055, None, 1, 1.5, (.24, .42), lambda t: t, blooms=.12)      # small ones hang from the gallery
+# the ones that hold the wheel, in the wheel's own axes (x right, y inward, z along the sail that stands up). They turn with it and fall off
+Co = Green(30); REST = 0
+def coil(k, d0, d1, turns, R_=.40):
+    a = k/8*math.tau; n = int(abs(d1-d0)/.22); al = V((math.sin(a), 0, math.cos(a))); e1 = V((math.cos(a), 0, -math.sin(a))); return [al*(d0+(d1-d0)*i/n)+e1*math.cos(i/n*turns*math.tau+k)*(R_*(1+.15*math.sin(i*.9)))+V((0, 1, 0))*(math.sin(i/n*turns*math.tau+k)*(R_+.03)-.10) for i in range(n+1)]
+down = Matrix.Rotation(-REST, 3, 'Y') @ V((0, 0, -1)); print('down', down)
+UPK = vines.UP.copy(); vines.UP = Matrix.Rotation(-REST, 3, 'Y') @ V((0, 0, 1))      # leaves hang down although the wheel stands turned
+TIES = {5: 11.0, 4: 11.4, 6: 9.0, 3: 10.8}                    # on which sail, how far out a free rope is tied (js/land/bloom/millRopes.js)
+for k, d0, d1, turns, R in ((4, 13.4, 6.4, 4, .16), (5, 13.4, 2.6, 5.5, .17), (3, 13.0, 3.0, 5, .16), (6, 12.0, 3.4, 4.5, .14), (2, 11.0, 3.6, 4, .14), (7, 9.0, 4.4, 2.5, .11), (1, 8.0, 4.6, 2, .10)): Co.vine(coil(k, d0, d1, turns, .42 if R > .13 else .34), R, None, 2, 1.25, (.36, .66), blooms=.10, tip=.45, twist=2.2)
+for k, d in TIES.items(): c = coil(k, d+.35, d-.35, 3.2, .42); Co.vine(c, .15, None, 1, .2, (.3, .5), tip=.8, blooms=0)      # the knots
+Co.vine([V((math.sin(q)*1.42, -.30-.22*math.sin(q*3), math.cos(q)*1.42)) for q in [i/26*math.tau*1.4 for i in range(27)]], .17, None, 2, 1.6, (.38, .66), blooms=.2)
+vines.UP = UPK
+ANCHOR = {5: (-.62, 7.95), 4: (.75, 7.95), 6: (-1.20, 7.95), 3: (1.35, 7.95)}      # and where on the gallery's rail
+for k, (a, z) in ANCHOR.items():                               # wound around the rail there
+    Q_ = []
+    for i in range(37): q = i/36*math.tau*3.5; b = a+(i/36-.5)*.16; Q_.append(rail(b, z+math.sin(q)*.20, 2.42+math.cos(q)*.20))
+    Iv.vine(Q_, .12, face, 1, .35, (.34, .5), tip=.8, blooms=0)
 
 import json
-objs = {n: p.mesh(n) for n, p in dict(Floor=Fl, Base=B, Tower=T, Hub=G, Frame=Fm, Lever=L, Vane=W, Panes=Pn, Vines=Vn).items()}
-objs['LidL'] = lid('LidL', *EYE[0]); objs['LidR'] = lid('LidR', *EYE[1]); objs['Sail'] = S.mesh('Sail')
+objs = {n: p.mesh(n) for n, p in dict(Floor=Fl, Spur=Sp, Runner=Ru, Base=B, Tower=T, Hub=G, Frame=Fm, Lever=L, Vane=W, Panes=Pn).items()}
+for g_, n in ((Iv, 'Vines'), (Co, 'Coils')): objs[n], objs[n+'Stem'] = g_.mesh(n)
+objs['LidL'] = lid('LidL'); objs['LidR'] = lid('LidR'); objs['Sail'] = S.mesh('Sail')
 # extra corners' data for the game
 def attr(o, name, vals, dim):
     a = o.data.attributes.new(name, 'FLOAT_VECTOR' if dim == 3 else 'FLOAT', 'POINT'); a.data.foreach_set('vector' if dim == 3 else 'value', [x for v in vals for x in v] if dim == 3 else vals)
 attr(objs['Sail'], '_furl', [(p.x, p.z, -p.y) for p in furl], 3)                                      # already in the game's axes (y up)
-uv = objs['Vines'].data.uv_layers.new(name='along')
-for l in objs['Vines'].data.loops: uv.data[l.index].uv = (along[l.vertex_index], 0)
-eyes = [on(a, h_, .10) for a, h_ in EYE]; g = lambda p: [round(p.x, 3), round(p.z, 3), round(-p.y, 3)]
-info = dict(hub=g(HUB), tilt=TILT, sails=8, long=LONG, lever=g(LEVER), vane=g(tip), eyes=[dict(at=g(M.translation), yaw=round(a, 3), lean=round(math.asin((M.to_3x3() @ V((0, 0, 1))).dot(V((math.sin(a), -math.cos(a), 0)))), 3)) for M, (a, _) in zip(eyes, EYE)])
+g = lambda p: [round(p.x, 3), round(p.z, 3), round(-p.y, 3)]
+info = dict(hub=g(HUB), tilt=TILT, sails=8, long=LONG, lever=g(LEVER), vane=g(tip), bare=Z0, wide=[WL, WR], glass=ER, eyes=[dict(at=g(M.translation), yaw=round(EYAW*(i*2-1), 3), lean=EDOWN) for i, M in enumerate(EYES)],
+            ropes=[dict(a=g(rail(a, z)), k=k, d=TIES[k]) for k, (a, z) in ANCHOR.items()], spur=g(V(room.SPUR)), runner=g(V(room.RUN)), stove=g(V(room.STOVE)), cut=room.CUT)
 for n, o in objs.items(): print(n, tris(o))
 print(info); OUT = os.environ.get('MILL_OUT', '/home/claude/work/mill'); os.makedirs(OUT, exist_ok=True); json.dump(info, open(OUT+'/mill.json', 'w'))
 bpy.ops.wm.save_as_mainfile(filepath=OUT+'/mill_raw.blend')

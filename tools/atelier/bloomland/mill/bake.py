@@ -21,24 +21,26 @@ def pick(names):
     bpy.ops.object.select_all(action='DESELECT')
     for n in names: D[n].select_set(True)
     bpy.context.view_layer.objects.active = D[names[0]]
-SETS = {'millA': ['Base', 'Lever', 'Floor'], 'millB': ['Tower', 'Hub', 'Frame', 'Sail', 'LidL', 'LidR', 'Vane']}
-for n in ('Hub', 'Frame', 'Sail', 'LidL', 'LidR', 'Vane', 'Lever', 'Floor'): D[n].location = {'Hub': (60, 0, 5), 'Frame': (90, 0, 5), 'Sail': (120, 0, 5), 'LidL': (150, 0, 5), 'LidR': (160, 0, 5), 'Vane': (170, 0, 5), 'Lever': (180, 0, 5), 'Floor': (200, 0, 5)}[n]
-D['Vines'].hide_render = True; D['Panes'].hide_render = True
+GREEN = ('Vines', 'VinesStem', 'Coils', 'CoilsStem', 'Panes')
+SETS = {'millA': ['Base', 'Lever'], 'millC': ['Floor', 'Spur', 'Runner'], 'millB': ['Tower', 'Hub', 'Frame', 'Sail', 'LidL', 'LidR', 'Vane']}
+for n in ('Hub', 'Frame', 'Sail', 'LidL', 'LidR', 'Vane', 'Lever', 'Floor', 'Spur', 'Runner'): D[n].location = {'Hub': (60, 0, 5), 'Frame': (90, 0, 5), 'Sail': (120, 0, 5), 'LidL': (150, 0, 5), 'LidR': (160, 0, 5), 'Vane': (170, 0, 5), 'Lever': (180, 0, 5), 'Floor': (200, 0, 5), 'Spur': (220, 0, 5), 'Runner': (230, 0, 5)}[n]
+for n in GREEN: D[n].hide_render = True
 for name, parts in SETS.items():
-    t = time.time(); img = bpy.data.images.new(name, SIZE, SIZE); m = mat(name, img)
+    t = time.time(); full = SIZE; size = full*2//3 if name == 'millC' else full; img = bpy.data.images.new(name, size, size); m = mat(name, img)
     for n in parts: o = D[n]; o.data.uv_layers.new(name='UVMap'); o.data.materials.clear(); o.data.materials.append(m)
     pick(parts); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.smart_project(angle_limit=math.radians(58), island_margin=0, area_weight=.4, scale_to_bounds=False)
     # the ground floor stands next to the hero, the wheel and the tower are seen from further away
-    bpy.ops.uv.average_islands_scale(); bpy.ops.uv.pack_islands(margin=5/SIZE, rotate=True, margin_method='FRACTION'); bpy.ops.object.mode_set(mode='OBJECT'); print(name, 'uv', time.time()-t, flush=True)
+    bpy.ops.uv.average_islands_scale(); bpy.ops.uv.pack_islands(margin=5/size, rotate=True, margin_method='FRACTION'); bpy.ops.object.mode_set(mode='OBJECT'); print(name, 'uv', time.time()-t, flush=True)
     for n in parts:
         pick([n]); sc.render.bake.use_clear = n == parts[0]; bpy.ops.object.bake(type='EMIT', use_clear=n == parts[0], margin=2)
     img.filepath_raw = f'{OUT}/{name}.png'; img.file_format = 'PNG'; img.save(); print(name, 'baked', time.time()-t, flush=True)
     f = bpy.data.materials.new(name+'_'); f.use_nodes = True; nt = f.node_tree; ti = nt.nodes.new('ShaderNodeTexImage'); ti.image = img; b = nt.nodes['Principled BSDF']; b.inputs['Roughness'].default_value = 1; nt.links.new(ti.outputs[0], b.inputs['Base Color'])
     for n in parts: D[n].data.materials.clear(); D[n].data.materials.append(f)
     for n in parts: c = D[n].data.color_attributes; c.remove(c['Col'])
-for n in ('Hub', 'Frame', 'Sail', 'LidL', 'LidR', 'Vane', 'Lever', 'Floor'): D[n].location = (0, 0, 0)
-for n in ('Vines', 'Panes'): m = bpy.data.materials.new(n); m.use_nodes = True; D[n].data.materials.clear(); D[n].data.materials.append(m); D[n].hide_render = False
-v = m = bpy.data.materials['Vines']; a = v.node_tree.nodes.new('ShaderNodeVertexColor'); a.layer_name = 'Col'; v.node_tree.links.new(a.outputs[0], v.node_tree.nodes['Principled BSDF'].inputs['Base Color'])
+for n in ('Hub', 'Frame', 'Sail', 'LidL', 'LidR', 'Vane', 'Lever', 'Floor', 'Spur', 'Runner'): D[n].location = (0, 0, 0)
+for n in GREEN:
+    m = bpy.data.materials.new(n); m.use_nodes = True; D[n].data.materials.clear(); D[n].data.materials.append(m); D[n].hide_render = False
+    if n != 'Panes': a = m.node_tree.nodes.new('ShaderNodeVertexColor'); a.layer_name = 'Col'; m.node_tree.links.new(a.outputs[0], m.node_tree.nodes['Principled BSDF'].inputs['Base Color'])
 bpy.ops.wm.save_as_mainfile(filepath=OUT+'/mill_baked.blend')
 bpy.ops.export_scene.gltf(filepath=OUT+'/mill_full.glb', export_format='GLB', export_attributes=True, export_yup=True, export_image_format='WEBP', export_image_quality=88, export_animations=False, export_vertex_color='MATERIAL')
 print('glb', os.path.getsize(OUT+'/mill_full.glb')//1024, 'KB')
