@@ -7,13 +7,13 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { OL_WIDTH, OUTLINE_COL } from '../../core.js';
 import { glow } from './kit.js';
 import { createWake } from './millWake.js';
-import { MILL_LOOK as K, MILL_TURN as TURN, MILL_CUT as CUT, MILL_VIEW as VIEW, MILL_WORDS as WORDS } from '../../data/land/bloomMill.js';
+import { MILL_LOOK as K, MILL_TURN as TURN, MILL_CUT as CUT, MILL_NEAR as NEAR, MILL_SHADE as SHADE, MILL_VIEW as VIEW, MILL_WORDS as WORDS } from '../../data/land/bloomMill.js';
 
 const TAU = Math.PI * 2, sat = v => Math.min(1, Math.max(0, v)), ease = k => k * k * (3 - 2 * k), params = new URLSearchParams(globalThis.location?.search || '');
 export function createMill(own) {
   const BIG = K.size, { land, H, root, scene, env, lift } = own, [X, Z] = land.mill.at, Y = H.groundAt(X, Z) - .12, mill = new THREE.Group(); mill.name = 'windmill'; mill.position.set(X, Y, Z); mill.scale.setScalar(BIG); root.add(mill);
   if (!land.overlooks.some(o => o.id === 'millUp')) land.overlooks.push({ id: 'millUp', ...VIEW });
-  const cut = { value: 99 }, foot = { value: 0 }, time = { value: 0 }, dye = { value: 0 }, vine = { value: 1 }, puffed = { value: 0 }, tint = { value: new THREE.Color(K.asleep.tint) }, gray = { value: K.asleep.gray };
+  const cut = { value: 99 }, foot = { value: 0 }, time = { value: 0 }, dye = { value: 0 }, vine = { value: 1 }, puffed = { value: 0 }, glass = { value: 0 }, tint = { value: new THREE.Color(K.asleep.tint) }, gray = { value: K.asleep.gray };
   // ---------- paints: the baked picture under the land's own sun, and three small tricks in the shader ----------
   // cut: nothing above this height (from the foot of the mill)   sail: rolled <-> open   vine: how far along its stem it still holds on
   const code = {
@@ -60,17 +60,16 @@ export function createMill(own) {
     eight('Frame', null, K.ink.near); sails = eight('Sail', { sail: 1 }); { const f = sails.geometry.attributes._furl; if (f.normalized || !(f.array instanceof Float32Array)) { const F = new Float32Array(f.count * 3); for (let k = 0; k < f.count; k++) F.set([f.getX(k), f.getY(k), f.getZ(k)], k * 3); sails.geometry.setAttribute('_furl', new THREE.BufferAttribute(F, 3)); } }
     sails.geometry.setAttribute('open', new THREE.InstancedBufferAttribute(open, 1)); sails.customDepthMaterial = teach(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide }), { sail: 1 });
     for (const [i, e] of info.eyes.entries()) { const h = new THREE.Group(); h.position.set(...e.at); h.rotation.y = e.yaw; const roll = new THREE.Group(); h.add(roll); mill.add(h); add(i ? 'LidR' : 'LidL', roll, { side: THREE.DoubleSide, ink: K.ink.near }); lids.push(roll); lights[i].position.set(e.at[0] + Math.sin(e.yaw) * .7, e.at[1], e.at[2] + Math.cos(e.yaw) * .7); }
-    panes = new THREE.Mesh(shape('Panes'), teach(new THREE.MeshBasicMaterial({ color: K.glass.dark, toneMapped: false }))); panes.userData.painted = true; mill.add(panes);
+    { const m = new THREE.ShaderMaterial({ uniforms: { ...uniforms, k: glass, a: { value: new THREE.Color(K.glass.dark) }, b: { value: new THREE.Color(K.glass.lit).multiplyScalar(K.glass.shine) }, c: { value: new THREE.Color(K.glass.heart).multiplyScalar(K.glass.shine) }, e: { value: info.eyes.map(e => new THREE.Vector3(...e.at)) } }, vertexShader: 'varying vec3 p; varying float up; uniform float tfFoot; void main(){ p=position; up=(modelMatrix*vec4(position,1.)).y-tfFoot; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'varying vec3 p; varying float up; uniform float k,tfCut; uniform vec3 a,b,c,e[2]; void main(){ if(up>tfCut) discard; float d=min(distance(p,e[0]-vec3(0.,.18,0.)),distance(p,e[1]-vec3(0.,.18,0.))); vec3 q=mix(c,b,smoothstep(.10,.75,d)); q=mix(q,b*vec3(.86,.55,.35),smoothstep(.75,1.15,d)); gl_FragColor=vec4(mix(a,q,k),1.);\n#include <colorspace_fragment>\n}' }); panes = new THREE.Mesh(shape('Panes'), m); } panes.userData.painted = true; mill.add(panes);
     lever = new THREE.Group(); lever.position.set(...info.lever); add('Lever', lever, { ink: K.ink.near }); mill.add(lever); vane = new THREE.Group(); vane.position.set(...info.vane); add('Vane', vane, { ink: K.ink.near }); mill.add(vane);
     if (state.awake || book().mill) wakeNow();
   })().catch(e => { failed = true; console.warn('windmill:', e); });
 
   // ---------- what the waking changes, by hand from millWake.js ----------
-  const dark = new THREE.Color(K.glass.dark), lit = new THREE.Color(K.glass.lit).multiplyScalar(K.glass.shine);
   const api = {
     state, mill, wheel, turn, BIG, get lever() { return lever; }, get info() { return info; }, X, Y, Z,
     lids(k, i = -1) { lids.forEach((l, j) => { if (i < 0 || i === j) l.rotation.x = -1.5 * k; }); },                       // 0 shut, 1 wide open
-    light(k) { panes?.material.color.copy(dark).lerp(lit, k); lights.forEach(l => { l.material.opacity = k; }); },
+    light(k) { glass.value = k; lights.forEach(l => { l.material.opacity = k; }); },
     vines(k) { vine.value = k; if (parts?.vines) parts.vines.visible = k > -.05; },                                             // 1 they hold, 0 they are gone
     sail(i, k) { open[i] = k; if (sails) sails.geometry.attributes.open.needsUpdate = true; }, fill(k) { puffed.value = k; },
     brake(k) { if (lever) lever.rotation.z = -.42 + .95 * k; },
@@ -83,22 +82,27 @@ export function createMill(own) {
     const hx = (p.x - X) / BIG, hz = (p.z - Z) / BIG, hy = (lift.heroY - Y + 1) / BIG; if (Math.hypot(hx, hz) > 22 || own.views?.far > .02 || hy > 9) return false; cam.getWorldPosition(eye); const cx = (eye.x - X) / BIG, cy = (eye.y + lift.base - Y) / BIG, cz = (eye.z - Z) / BIG;
     for (let i = 0; i <= 14; i++) { const t = i / 14, x = hx + (cx - hx) * t, y = hy + (cy - hy) * t, z = hz + (cz - hz) * t, d = Math.hypot(x, z); if (y < 27 && d < (y < 6 ? 5.6 : y < 8.6 ? 7.7 : y < 19 ? 4.9 : 5)) return true; } return false;
   };
-  let hidden = 0, told = 0, lean = 0, last = null; mill.updateWorldMatrix(true, false);
+  // ---------- the sails' shadow: worked out exactly, for every spot of the hill, from where the sun's ray crosses the wheel ----------
+  const shade = (() => { const sun = own.sunDir.clone().normalize(), h = [-.401, 21.45, 5.75].map(v => v * BIG), cx = X + h[0] - sun.x / sun.y * h[1], cz = Z + h[2] - sun.z / sun.y * h[1], R = 26 * BIG / 1.3, n = 60, pos = [], idx = []; for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) { const x = cx + (i / n * 2 - 1) * R, z = cz + (j / n * 2 - 1) * R; pos.push(x, H.groundAt(x, z) + SHADE.lift, z); } for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const a = j * (n + 1) + i; idx.push(a, a + n + 1, a + 1, a + 1, a + n + 1, a + n + 2); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); const u = { sun: { value: sun }, hub: { value: new THREE.Vector3(X + h[0], Y + h[1], Z + h[2]) }, tilt: { value: .12217 }, turn: { value: 0 }, open: { value: 0 }, big: { value: BIG }, c: { value: new THREE.Color(SHADE.color) }, much: { value: SHADE.much } };
+    const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, fog: false, blending: THREE.CustomBlending, blendSrc: THREE.DstColorFactor, blendDst: THREE.ZeroFactor, uniforms: u, vertexShader: 'varying vec3 p; void main(){ p=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+      fragmentShader: `varying vec3 p; uniform vec3 sun,hub,c; uniform float tilt,turn,open,big,much; void main(){ vec3 n=vec3(0.,sin(tilt),cos(tilt)),q=p-hub; float t=-dot(q,n)/dot(sun,n); if(t<0.) discard; q=(q+sun*t)/big; vec2 w=vec2(q.x,q.y*cos(tilt)-q.z*sin(tilt)); float a=atan(w.x,w.y)-turn,s=6.28318/8.; a=mod(a+s*.5,s)-s*.5; float r=length(w),x=r*sin(a),z=r*cos(a),k=clamp((z-2.6)/12.25,0.,1.); float e=sin(3.14159*pow(min(1.,k*.93+.035),1.35))*step(2.6,z)*step(z,14.85); float f=.10+t*.0035; float side=x<0.?1.55:3.55,sail=smoothstep(f,-f,abs(x)-side*e)*open,rim=smoothstep(.10+f,.02,abs(abs(x)-side*e))*step(.02,e); sail=max(sail,rim*.8); sail=max(sail,smoothstep(.22+f,.12,abs(x))*step(.4,z)*step(z,15.)); sail=max(sail,smoothstep(1.2+f,1.1,r)); gl_FragColor=vec4(mix(vec3(1.),c,sail*much),1.); }` })); m.renderOrder = 5; m.userData.painted = true; m.name = 'mill:shade'; m.frustumCulled = false; root.add(m); return { m, u }; })();
+  let near = 0, hidden = 0, told = 0, lean = 0, last = null; mill.updateWorldMatrix(true, false);
   return {
     mill: api, ready: () => failed || !!sails, waiting: () => !failed && !sails, warm: () => [],
     update(dt, t, p) {
       if (!sails) return; time.value = t; told = Math.max(0, told - dt); wake.update(dt, t, p);
       if (state.awake && !wake.playing()) { const want = TURN.speed + TURN.gust * Math.sin(t * .23) * Math.sin(t * .37 + 1); state.speed += (want - state.speed) * Math.min(1, dt * .6); state.angle += state.speed * dt; }
-      turn.rotation.z = -state.angle; vane.rotation.y = .35 * Math.sin(t * .31) + .12 * Math.sin(t * 1.3) + (state.awake ? .1 * Math.sin(t * 3.1) : 0);
+      turn.rotation.z = -state.angle; shade.u.turn.value = state.angle; shade.u.open.value = open.reduce((a, b) => a + b, 0) / 8; { const d = Math.hypot(p.x - X, p.z - Z), w = p.z > Z - 2 ? sat((NEAR.from - d) / (NEAR.from - NEAR.to)) : 0; near += (ease(w) - near) * Math.min(1, dt * 1.6); } vane.rotation.y = .35 * Math.sin(t * .31) + .12 * Math.sin(t * 1.3) + (state.awake ? .1 * Math.sin(t * 3.1) : 0);
       // the brake by the door: lean on it for a moment
       const L = info.lever, d = Math.hypot(p.x - X - L[0] * BIG, p.z - Z - L[2] * BIG - .4); if (wake.playing() || state.awake) { lean = 0; return; }
       if (d < 2.1) { lean += dt; if (lean > .55) { if (state.ready) { lean = 0; env.toast(WORDS.push); wake.start(); } else if (!told) { told = 8; env.toast(WORDS.stuck); wake.creak(.5); lever.userData.k = 1; } } } else lean = 0;
       if (lever.userData.k > 0) { lever.userData.k -= dt * 1.6; api.brake(.10 * Math.max(0, Math.sin(lever.userData.k * 9)) * Math.max(0, lever.userData.k)); }
     },
-    frameScale() { return 1; }, lookout: () => 0,
+    frameScale() { return 1 + (NEAR.wide - 1) * near; }, lookout: () => 0,
     frame(cam, dt, t) {
-      if (!sails) return; const h = behind(env.player.position, cam) ? 1 : 0; hidden += Math.sign(h - hidden) * Math.min(Math.abs(h - hidden), dt / CUT.seconds); cut.value = hidden <= 0 ? 99 : 40 + (CUT.low - 40) * ease(hidden); parts.floor.visible = hidden > .4; for (const l of lines) l.visible = hidden < .4; foot.value = Y - lift.base;
-      for (const l of lights) l.visible = hidden < .5; wake.frame(cam, dt, t);
+      if (!sails) return; const h = behind(env.player.position, cam) ? 1 : 0; if (own.views?.far > .02) hidden = 0; hidden += Math.sign(h - hidden) * Math.min(Math.abs(h - hidden), dt / CUT.seconds); cut.value = hidden <= 0 ? 99 : 40 + (CUT.low - 40) * ease(hidden); parts.floor.visible = hidden > .4; for (const l of lines) l.visible = hidden < .4; foot.value = Y - lift.base;
+      shade.m.visible = Math.hypot(env.player.position.x - X, env.player.position.z - Z) < 75 || own.views?.far > .02; for (const l of lights) l.visible = hidden < .5; wake.frame(cam, dt, t);
     },
     reset() { wake.stop(); }, act: id => id === 'mill:wake' && (wake.start(), true),
   };

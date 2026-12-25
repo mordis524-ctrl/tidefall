@@ -112,10 +112,10 @@ for a, h_, n in ((.95, 13.6, 13), (-1.9, 8.4, 12), (-.62, 16.6, 9), (2.6, 16.4, 
     for i in range(n):
         row = i//3; col_ = i % 3; T.box(on(a+(col_-1+(row % 2)*.45)*.62/radius(h_)+r.uniform(-.01, .01), h_+row*.32, .0), (.56, .16, .27), ramp(CORAL[1:5], r.random()), b=.05, jit=.02, skip='b')
 # the two round windows: frames
-EYE = [(-.43, 14.55), (.43, 14.55)]; ER = .92
+EYE = [(-.50, 14.45), (.50, 14.45)]; ER = 1.12
 for a, h_ in EYE:
     M = on(a, h_, .0) @ Matrix.Rotation(math.pi/2, 4, 'X')
-    for k in range(14): q = k/14*math.tau; T.box(M @ rz(q) @ Matrix.Translation((ER+.14, 0, .08)), (.34, .44, .42), ramp(CORAL[4:], .2+.8*r.random()), b=.07, jit=.02, skip='d')
+    for k in range(16): q = k/16*math.tau; T.box(M @ rz(q) @ Matrix.Translation((ER+.15, 0, .08)), (.36, .47, .46), ramp(CORAL[4:], .2+.8*r.random()), b=.07, jit=.02, skip='d')
     for q in (0, math.pi/2): T.box(M @ rz(q) @ Matrix.Translation((0, 0, .10)), (ER*2, .10, .10), ramp(WOOD, .3), b=.02, skip='d')
 # ---------------------------------------------------------------- the roof: a red hat, pulled up to a bent tip
 HB = TOP-.25
@@ -253,14 +253,14 @@ def vine(P, R, seed, leaves=1.0, wind=.30, roots=True):
             k = r.random(); Vn.leaf(b, d, w, ['#2f8a50', '#3c9c4c'][k > .5], ['#7cc84a', '#a8dc54', '#dcf078'][int(k*2.99)], curl=-.34, rows=3, fold=.26); along.extend([i/(m-1)]*(len(Vn.v)-o))
         if i % 9 == 4:
             b = Q[i]+V((r.uniform(-.2, .2), -.42, .15))
-            for k in range(6): q = k/6*6.28; o = len(Vn.v); Vn.leaf(b, V((math.cos(q)*.34, -.10, math.sin(q)*.34)), V((-math.sin(q)*.13, 0, math.cos(q)*.13)), '#ffc0d4', '#fffaf4', curl=.1, rows=2, fold=.1); along.extend([i/(m-1)]*(len(Vn.v)-o))
+            for k in range(6): q = k/6*6.28; o = len(Vn.v); Vn.leaf(b, V((math.cos(q)*.34, -.10, math.sin(q)*.34)), V((-math.sin(q)*.13, 0, math.cos(q)*.13)), '#ffd860', '#ffffff', curl=.1, rows=2, fold=.1); along.extend([i/(m-1)]*(len(Vn.v)-o))
 def climb(a0, turn, h1, out=.18, R=.26, h0=-.4): return [on(a0+turn*t+.12*math.sin(t*9), h0+(h1-h0)*t, out+(2.5*math.exp(-((h0+(h1-h0)*t-6.9)/.9)**2))) .translation for t in [i/11 for i in range(12)]]
-vine(climb(-1.05, .55, 17.5), .22, 1); vine(climb(1.35, -.55, 15.5), .20, 2, .9); vine(climb(2.5, .7, 18.0), .20, 3, .8); vine(climb(-2.5, -.6, 16.0), .20, 4, .8)
+vine(climb(-1.25, .40, 17.0), .28, 1); vine(climb(1.55, -.45, 15.5), .26, 2, .9); vine(climb(2.5, .7, 18.0), .24, 3, .7); vine(climb(-2.5, -.6, 16.0), .24, 4, .7)
 # three that reach up into the wheel and tie it down (the wheel sleeps with a sail pointing down)
-def spoke(k, d, y=-.35): a = k/8*math.tau; p = V((math.sin(a)*d, y, math.cos(a)*d)); return HUB+Matrix.Rotation(-TILT, 3, 'X') @ p
-for k, d, foot, sway in ((4, 13.6, (-2.3, -8.2, -.3), 1.3), (3, 10.8, (5.6, -5.6, -.4), 1.5), (5, 11.2, (-5.9, -5.4, -.4), -1.5)):
-    Z = spoke(k, d); A = V(foot); D_ = Z-A; vine([A, A+D_*.18+V((sway*.9, -.9, .5)), A+D_*.42+V((-sway*.7, -.5, .3)), A+D_*.66+V((sway*.8, -.2, 0)), A+D_*.88+V((-sway*.3, -.1, 0)), Z, spoke(k, d-1.3)+V((sway*.35, .1, 0)), spoke(k, d-2.8)+V((-sway*.25, -.3, 0)), spoke(k, d-4.2)+V((sway*.2, .1, 0))], .20, k, 1.25, .34)
-for k, d in ((4, 9.0), (3, 7.0), (5, 7.6)):                    # and some that hang down from the wheel
+def spoke(k, d, y=-.35): a = (k+.5)/8*math.tau; p = V((math.sin(a)*d, y, math.cos(a)*d)); return HUB+Matrix.Rotation(-TILT, 3, 'X') @ p
+for k, d, foot, sway in ((4, 13.0, (-3.4, -7.9, -.3), 1.2), (3, 12.6, (4.4, -7.4, -.3), -1.2), (2, 11.0, (7.2, -4.6, -.4), 1.4), (5, 11.4, (-7.0, -4.6, -.4), -1.4)):
+    Z = spoke(k, d); A = V(foot); D_ = Z-A; vine([A, A+D_*.18+V((sway*.9, -.9, .5)), A+D_*.42+V((-sway*.7, -.5, .3)), A+D_*.66+V((sway*.8, -.2, 0)), A+D_*.88+V((-sway*.3, -.1, 0)), Z, spoke(k, d-1.3)+V((sway*.35, .1, 0)), spoke(k, d-2.8)+V((-sway*.25, -.3, 0)), spoke(k, d-4.2)+V((sway*.2, .1, 0))], .31, k, 1.35, .40)
+for k, d in ((4, 8.0), (3, 7.0), (5, 7.6), (2, 6.5)):                    # and some that hang down from the wheel
     Z = spoke(k, d); vine([Z, Z+V((.3, -.35, -1.2)), Z+V((-.2, -.45, -2.6)), Z+V((.15, -.4, -3.9))], .10, k+20, 1.1, .12, False)
 
 import json

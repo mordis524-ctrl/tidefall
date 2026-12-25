@@ -83,9 +83,10 @@ class Pile:
             t = i/rows; k = (.30 if i == 0 and rows > 2 else math.sin(math.pi*(t**.72*.90+.08))**.8) if i < rows else 0; c = b+d*t+n*curl*(t*t-t*.3)
             pts += [c-w*k+n*fold*k*.4, c, c+w*k+n*fold*k*.4]
         g = lambda i: mix(lin(col0), lin(col1), i/rows)
+        def h(i, x): q = g(i); return mix(q, lin(col1), .55) if x % 3 == 1 else tuple(v*.80 for v in q)      # a light vein, darker edges
         for i in range(rows):
             for q in ((0, 1, 4, 3), (1, 2, 5, 4)):
-                F.append(tuple(i*3+x for x in q)); C.append([g(i+(x > 2)) for x in q])
+                F.append(tuple(i*3+x for x in q)); C.append([h(i+(x > 2), x) for x in q])
         s.add(pts, F, C)
     def mesh(s, name, smooth=True, weld=0):
         me = bpy.data.meshes.new(name); me.from_pydata([tuple(p) for p in s.v], [], s.f); me.validate(); 
