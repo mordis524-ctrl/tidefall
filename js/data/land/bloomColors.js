@@ -12,7 +12,7 @@ export const SKINS = {
 };
 export const COLORS = {
   shade: '#5a3a5c', curb: '#ffe0b0', sand: ['#ffe4b4', '#f4cf94', '#d8b07c', '#7cc8b4'], rock: ['#c4566a', '#ffcf9c'],
-  cliffs: { low: '#a8476a', body: '#f0866a', light: '#ffc090', band: '#fff0d2', moss: '#a6d85c', dead: '#4a3a48' },
+  cliffs: { low: '#cf6f72', body: '#f09a74', light: '#ffc492', band: '#ffecca', shade: '#a486b8', moss: '#a6d85c', dead: '#4a3a48' },
   blooms: ['#ff4f4a', '#ff9a3c', '#ffffff', '#4f8cff', '#ff4fa0', '#ffe04a'], lampColor: '#ffe0a0', walls: { tint: [1, .86, .76] },
 };
 export const LOOK = {     // sky, light and grade (js/data/zoneLooks.js explains every number): a clear, windy, late morning
@@ -35,10 +35,10 @@ export const FLORA = {
   cushions: [['#7a1430', '#e03028', '#ff6a3c', '#ffb06a'], ['#6a589c', '#b8a4cc', '#e0d4d4', '#ece6dc'], ['#28348c', '#4a74f0', '#7aa8ff', '#c8e0ff'], ['#7a1458', '#e83c90', '#ff80b8', '#ffd0dc']],
   rock: ['#9a3c5c', '#d8685c', '#f8946c', '#ffc090', '#ffecd0'], hat: ['#4a9a48', '#8ccc4c', '#d4ec68'],
 };
-export const AIR = {      // sky, clouds, the sea of clouds (js/land/bloom/sky.js)
-  top: '#1f7cf0', mid: '#5cc0ff', low: '#d8f0ff', warm: '#fff0b8',
-  cloud: ['#fbfaf6', '#f0ecec'], cloudMid: ['#f4eaec', '#e2d8ec'], cloudLow: ['#dccfe8', '#b9b4e6'],
-  sea: ['#e4dfea', '#d2c4e8', '#8c93dc'],
+export const AIR = {      // sky, clouds, the sea of clouds (js/land/bloom/sky.js), and the haze in front of everything far away
+  top: '#1668e0', mid: '#4fb2fb', low: '#cfeafc', warm: '#fff0c0',
+  cloud: ['#ffffff'], cloudLow: ['#dccfe8', '#a9a4e0'],
+  sea: ['#f6f2f4', '#d8d0ee', '#9aa4e4'],
 };
 export const WATER = { deep: '#0f8fc4', body: '#25c0d8', light: '#8ff4ec', foam: '#e6f4f4' };
 export const CAVERN = { deep: '#1a1050', body: '#5a48e0', light: '#9ff2ff', crystal: ['#3a24a8', '#6a54f0', '#8f9cff', '#b4f0ff', '#f4ffff'] };

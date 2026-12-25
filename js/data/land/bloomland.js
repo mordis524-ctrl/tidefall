@@ -158,7 +158,7 @@ solids.push({ kind: 'mill', x: MILL[0], z: MILL[1], r: 5.4 });
 const box = (a, b, c, d) => [[a, b], [c, b], [c, d], [a, d]];
 export const BLOOMLAND = {
   id: 'bloomland', name: 'The Dandledown', start: [-5, 141.5], bounds: [-195, -210, 195, 156], mapSize: 200, step: .5, lattice: 1.25, dab: 1.1,
-  sea: -36, water: -30, wild: ground, moon: [-.42, .78, .46], farFog: .0012, bossGround: CLOCK,
+  sea: -36, water: -30, wild: ground, moon: [-.58, .66, .42], farFog: .0021, bossGround: CLOCK,
   outline: null, coast: EDGE, lake: { ...LAKE, y: 1.55 }, brook: BROOK,
   terraces: [], stairs: [], ramps, roads, bridges, plots: [], solids, plants, finds: FINDS, rides: RIDES, spots, secrets, overlooks, camps, bosses, forbidden: [Array.from({ length: 20 }, (_, i) => [LAKE.at[0] + Math.sin(i / 20 * 6.2832) * (LAKE.r - 3.5), LAKE.at[1] + Math.cos(i / 20 * 6.2832) * (LAKE.r - 3.5) / 1.12])],
   mill: { at: MILL, r: 5.2 },

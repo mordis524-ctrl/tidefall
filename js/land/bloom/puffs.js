@@ -8,6 +8,7 @@ import { breeze } from '../../graphics/materials.js';
 import { seen } from '../looks.js';
 import { FLORA as F, AIR } from '../../data/land/bloomColors.js';
 import { pot, ramp, stream } from './flora.js';
+import { COLOSSI } from '../../data/land/bloomFar.js';
 
 const TAU = Math.PI * 2, shown = c => new THREE.Color(c).convertLinearToSRGB(), col = v => ({ value: shown(v) }), pal = P => P.map(shown);      // the heads are mixed in the colors of the screen, because light that is laid over half-clear hairs has to add up there
 // how far the top of a stalk leans, in meters: the same gusts as in the grass (cover.js), slow for the big ones
@@ -19,7 +20,7 @@ export function puffArt() { if (!shared) { shared = new THREE.TextureLoader().lo
 export const puffReady = () => !!puffArt().image;
 
 export function createPuffs({ land, H, root, sunDir }) {
-  const all = land.plants.filter(p => p.kind === 'clock' || p.kind === 'gold').map(p => ({ ...p, y: p.y ?? H.groundAt(p.x, p.z) - .06 })), white = all.filter(p => p.kind === 'clock'), gold = all.filter(p => p.kind === 'gold');
+  const all = land.plants.filter(p => p.kind === 'clock' || p.kind === 'gold').map(p => ({ ...p, y: p.y ?? H.groundAt(p.x, p.z) - .06 })).concat(COLOSSI.map(([x, y, z, h, R, v], i) => ({ kind: 'clock', x, y, z, h, R, v, bx: h * .05 * Math.cos(i * 2.4), bz: h * .05 * Math.sin(i * 2.4), k: (i * .37) % 1 }))), white = all.filter(p => p.kind === 'clock'), gold = all.filter(p => p.kind === 'gold');
   const sunV = { value: new THREE.Vector3() }, sun = sunDir.clone().normalize();
   const fill = (g, n) => { const A = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4), B = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4); A.setUsage(THREE.DynamicDrawUsage); B.setUsage(THREE.DynamicDrawUsage); g.setAttribute('stem', A); g.setAttribute('head', B); return [A, B]; };
   const put = (A, B, n, p) => { A.setXYZW(n, p.x, p.y, p.z, p.h); B.setXYZW(n, p.R, p.bx, p.bz, p.v + p.k * .5); };       // v = which picture, k = a dice roll 0..1
@@ -56,7 +57,7 @@ export function createPuffs({ land, H, root, sunDir }) {
     const g = b.done(), I = new THREE.InstancedBufferGeometry(); for (const k of ['position', 'color', 'normal']) I.setAttribute(k, g.attributes[k]); I.setAttribute('own', new THREE.Float32BufferAttribute(own, 2)); I.setIndex(g.index); return I;
   }
   const onStalk = (m, body, key) => { m.customProgramCacheKey = () => 'tf-puff-' + key; m.onBeforeCompile = sh => { sh.uniforms.gustT = breeze; sh.uniforms.tfSeen = seen; sh.vertexShader = `${LEAN}\nattribute vec4 stem,head; attribute vec2 own; uniform vec3 tfSeen;\n` + sh.vertexShader.replace('#include <begin_vertex>', body); }; return m; };
-  const STALK = `vec3 transformed; { float R=head.x,h=stem.w,t=position.y,thick=.030*h*.55+.045*R*.6+.02; thick=min(thick,.62); vec2 l=tfLean(stem.xz,h)*t*t+head.yz*t*t;
+  const STALK = `vec3 transformed; { float R=head.x,h=stem.w,t=position.y,thick=.030*h*.55+.045*R*.6+.02; thick=min(thick,max(.62,h*.013)); vec2 l=tfLean(stem.xz,h)*t*t+head.yz*t*t;
       transformed=stem.xyz+vec3(l.x,t*h,l.y)+(own.x<.5?vec3(position.x*thick,0.,position.z*thick):vec3(position.x*R,own.y*R,position.z*R)); }`;
   const stalkMat = onStalk(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), STALK, 'stalk'), stalkDark = onStalk(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), STALK, 'stalk-dark');
   const stalks = [[14, 10, 9], [6, 5, 0]].map(([a, b, c], i) => { const g = stalkShape(a, b, c), at = fill(g, all.length), o = new THREE.Mesh(g, stalkMat); o.customDepthMaterial = stalkDark; o.castShadow = !i; o.receiveShadow = !i; o.frustumCulled = false; o.userData.painted = true; o.name = 'stalks' + i; g.instanceCount = 0; root.add(o); return { g, at }; });
