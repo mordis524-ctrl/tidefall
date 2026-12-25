@@ -89,7 +89,7 @@ A blind helper scored stills once. After that I changed what was weak and scored
 - World tab of the map shows no marks, only the zone's own page.
 
 ## Checked
-Switches off: Bellwake, the castle, Applebell, Keep, Redmoon, Captain, Vesperlock, demo draw exactly as many calls and triangles as main. The old castle fight itself was not played again. On: the whole way twice (watch, waking, falling twice, winning, sealed gate, calling him back), also with a hero saved on Dec 17. Together with `vesperlock`. 0 programs built in his fight, 110 to 160 draw calls. check-marks, check-loot, check-stones, check-map, check-titles, check-lines and tools/coop/rules.mjs. Sounds measured for loudness.
+Switches off: Bellwake, the castle, Applebell, Keep, Redmoon, Captain, Vesperlock, demo draw exactly as many calls and triangles as main. The old castle fight with the switch off: watch, Orren at your level, dawn, as before. On: the whole way twice (watch, waking, falling twice, winning, sealed gate, calling him back), also with a hero saved on Dec 17. Together with `vesperlock`. 0 programs built in his fight, 110 to 160 draw calls. check-marks, check-loot, check-stones, check-map, check-titles, check-lines and tools/coop/rules.mjs. Sounds measured for loudness.
 
 ## Not checked
 A person playing it. Sound by ear. Real frame rate on a real graphics card. Orren with two players (the open world has no co-op yet). Low graphics and Reduced flashes in his fight. A phone.
