@@ -226,11 +226,19 @@ export function createBot(cls, skill, sees = () => true, fetch = 1e9) {
 }
 
 // ---------- one try: from room `from` (0 = the first) until the boss falls, the hero dies or time runs out ----------
-export async function play({ cls, skill, lvl = 1, weapon, from = 0, only = null, pots = 2, hero = null, seed = 1, limit = 330 }) {
+// arms (DUAL, with --new dualWield): one = nothing in the left hand, two = two weapons just as good, weak = the left one has half the damage,
+//   big = one two-handed weapon. form = a branch form from level 20, for the Gladiator
+function arm(h, arms, form) {
+  if (form) h.line = { branch: form, stage: 1 }; if (!arms) return; h.twoWeapons = 1; const w = h.eq?.weapon; if (!w) return; delete h.eq.left;
+  const base = { ...structuredClone(w), hands: 1, name: w.name.replace(/Greatsword|Claymore/, 'Broadsword').replace('Warhammer', 'Morningstar') }; if (w.hands === 2) { base.stats.dmg = Math.round(w.stats.dmg / 1.6); base.stats.as = (w.stats.as || 0) + .1; }
+  h.eq.weapon = arms === 'big' ? { ...base, name: 'Bot Greatsword', hands: 2, stats: { dmg: Math.round(base.stats.dmg * 1.6), as: (base.stats.as || 0) - .1 } } : base;
+  if (arms === 'two' || arms === 'weak') h.eq.left = { ...structuredClone(base), stones: base.stones?.map(() => null), marks: [], stats: { ...base.stats, dmg: Math.round(base.stats.dmg * (arms === 'weak' ? .5 : 1)) } };
+}
+export async function play({ cls, skill, lvl = 1, weapon, from = 0, only = null, pots = 2, hero = null, seed = 1, limit = 330, arms = '', form = '' }) {
   let s = seed * 7919 >>> 0; Math.random = () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   for (let i = 0; i < seed * 13; i++) rng();
   V.clearTimers(); G.quickHero = true;
-  const h = hero || makeHero(cls, lvl, weapon); h.pots = pots;
+  const h = hero || makeHero(cls, lvl, weapon); h.pots = pots; if (!hero) arm(h, arms, form);
   if (hero) {   // a hero from an earlier dungeon: the strongest weapon it found, and its new skill points
     const best = [h.eq?.weapon, ...(h.inv || []), ...(h.overflow || [])].filter(w => w?.slot === 'weapon' && w.stats).sort((a, b) => b.stats.dmg * (1 + .08 * ((b.marks?.length || 0) + !!b.power)) - a.stats.dmg * (1 + .08 * ((a.marks?.length || 0) + !!a.power)))[0]; if (best) h.eq = { ...h.eq, weapon: best };
     h.inv = []; h.overflow = []; spend(h); }
