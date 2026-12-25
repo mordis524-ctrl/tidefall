@@ -125,7 +125,7 @@ export const NEW = {
   if (P.has('demo') && P.has('town')) NEW.coopTown = true;   // TOGETHER IN TOWN: ?demo&town
   if (P.has('opening')) NEW.opening = NEW.abilityUnlocks = true;   // OPENING
   if (on) for (const k of on.split(',')) if (k in NEW) NEW[k] = true;
-  if (NEW.openCamera) NEW.bloomland = NEW.windmill = NEW.controller = NEW.quickDodge = NEW.heroRuns = true;   // OPENCAM
+  if (NEW.openCamera) NEW.bloomland = NEW.windmill = NEW.controller = NEW.quickDodge = NEW.heroRuns = NEW.heroMark = true;   // OPENCAM
   if (NEW.smallFixes) NEW.abilityTips = true;
   if (P.has('demo') && P.get('map') === 'new') NEW.demoKeep = true;   // THE NEW KEEP: the friend's page only gets `map` from the host (js/coop/lobby.js)
   if (NEW.demoKeep) NEW.movingBosses = NEW.bossDeaths = true;

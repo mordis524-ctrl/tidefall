@@ -1,5 +1,5 @@
 // OPEN CAMERA, the camera itself. Pure: no three.js, no page, runs in node (tools/open/rig.mjs). True heights go in, a place and two angles come out.
-//   const rig = createRig(height);          height(x, z) = how high the ground, or the rock on it, is there
+//   const rig = createRig(height);          height(x, z, y) = how high the ground, or the rock on it, is there; y = where the camera would be (it may stand below an overhang)
 //   rig.turn(yaw, pitch)                    the player's hand, in degrees (right, down)
 //   rig.step(dt, { x, y, z, vx, vz, far, fov, fight })   -> rig.out { x, y, z, yaw, pitch, dist, fov }   once a frame
 // yaw 0 looks north (-z) and grows to the right; pitch grows downward.
@@ -19,7 +19,7 @@ export function createRig(height, ceiling = () => 1e9) {          // ceiling(x, 
     for (let d = .5; ; d += .3) {
       const last = d >= most; if (last) d = most;
       const X = x + bx * d, Z = z + bz * d, wide = Math.min(1, d / 2.5), need = C.skin * wide, Y = y + up * d;
-      if (Math.max(height(X, Z), height(X + sx * wide, Z + sz * wide), height(X - sx * wide, Z - sz * wide)) + need > Y || height(X + bx * .5, Z + bz * .5) > Y + .5 || ceiling(X, Z) < Y + .35) return Math.max(0, d - .3);      // the last part: a wall is felt half a meter before it
+      if (Math.max(height(X, Z, Y), height(X + sx * wide, Z + sz * wide, Y), height(X - sx * wide, Z - sz * wide, Y)) + need > Y || height(X + bx * .5, Z + bz * .5, Y) > Y + .5 || ceiling(X, Z) < Y + .35) return Math.max(0, d - .3);      // the last part: a wall is felt half a meter before it
       if (last) return most;
     }
   }
@@ -42,8 +42,8 @@ export function createRig(height, ceiling = () => 1e9) {          // ceiling(x, 
     look(y, p = pitch) { yaw = wrap(y); pitch = clamp(p, C.up, C.down); lift = 0; },
     ease(y, p, rate, dt) { yaw = wrap(yaw + wrap(y - yaw) * (1 - Math.exp(-dt * rate))); if (p != null) pitch = toward(pitch, clamp(p, C.up, C.down), rate, dt); },
     reset() { fresh = true; },
-    step(dt, { x, y, z, vx = 0, vz = 0, far = C.far, fov = C.fov, fight: fighting = false }) {
-      hand = Math.max(0, hand - dt); fight = toward(fight, fighting ? C.fight : 1, fighting ? C.fightIn : C.fightOut, dt); if (fresh) back = far; back = toward(back, far, 9, dt);
+    step(dt, { x, y, z, vx = 0, vz = 0, far = C.far, fov = C.fov, fight: fighting = false, crowd = 0 }) {
+      hand = Math.max(0, hand - dt); fight = toward(fight, fighting ? C.fight + C.crowd * crowd : 1, fighting ? C.fightIn : C.fightOut, dt); if (fresh) back = far; back = toward(back, far, 9, dt);
       // looking up: closer and wider. Looking down: farther
       const low = soft(clamp((8 - pitch) / (8 - C.up), 0, 1)), high = soft(clamp((pitch - 20) / (C.down - 20), 0, 1)), want = back * fight * mix(1, C.lowNear, low) * mix(1, C.highFar, high);
       const eye = C.eye + C.eyeFar * Math.min(want, dist + 1), py = y + eye;
@@ -55,7 +55,7 @@ export function createRig(height, ceiling = () => 1e9) {          // ceiling(x, 
       // a rise that is already on its way deserves a moment before it comes closer, or it would pump at every bump
       const coming = need > lift + 2 ? .45 : 1;
       dist = fresh ? free : free < dist ? toward(dist, free, C.closer * coming, dt) : toward(dist, free, C.farther, dt); fresh = false;
-      const a = yaw * RAD, f = Math.cos(p * RAD), put = d => { out.x = x - Math.sin(a) * f * d; out.z = z + Math.cos(a) * f * d; out.y = py + Math.sin(p * RAD) * d; return Math.max(height(out.x, out.z), height(out.x + .3, out.z), height(out.x - .3, out.z), height(out.x, out.z + .3), height(out.x, out.z - .3)) + .32 - out.y; };
+      const a = yaw * RAD, f = Math.cos(p * RAD), put = d => { out.x = x - Math.sin(a) * f * d; out.z = z + Math.cos(a) * f * d; out.y = py + Math.sin(p * RAD) * d; return Math.max(height(out.x, out.z, out.y), height(out.x + .3, out.z, out.y), height(out.x - .3, out.z, out.y), height(out.x, out.z + .3, out.y), height(out.x, out.z - .3, out.y)) + .32 - out.y; };
       let deep = put(dist); while (deep > .7 && dist > .05) deep = put(dist = Math.max(.05, dist - .2)); if (deep > 0) out.y += Math.min(deep, 2);      // whatever happens, never inside a hill or a wall
       out.yaw = yaw; out.pitch = p; out.dist = dist; out.lift = lift; out.fov = fov + C.fovLow * low; return out;
     },

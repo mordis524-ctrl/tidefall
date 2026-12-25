@@ -4,12 +4,13 @@
 export const WHERE = { zone: 'bloomland', cls: 'warrior' };          // the test: this land and this hero only, alone
 
 export const CAMERA = {
-  far: 6.5, near: 3.5, most: 12,        // how far behind him: at the start, and as close and as far as the wheel goes
-  steps: [6.5, 9.5, 4.5],               // a click on the left stick goes through these
+  far: 8, near: 4, most: 14,        // how far behind him: at the start, and as close and as far as the wheel goes
+  steps: [8, 10.5, 5.5],               // a click on the left stick goes through these
   eye: 1.35, eyeFar: .11,               // it looks at a spot this high above his feet, and a bit higher for every meter it is away, so he stands in the lower half
   up: -25, down: 65, start: 13,         // how far it turns up and down, and how it begins
   fov: 55, fovLow: 9,                   // width of view, and how much wider when it looks up from the ground
   lowNear: .62, highFar: 1.22,          // looking up it comes closer (share of the distance), looking down it goes farther
+  crowd: .22,                                   // and this much more when many stand around him
   fight: 1.15, fightIn: .8, fightOut: .35,      // a bit farther back in a fight, slowly and once
   mouse: .13,                           // degrees for one step of the mouse
   spike: 260,                           // browsers sometimes report one giant jump of the mouse: more than this at once is thrown away
@@ -30,11 +31,13 @@ export const CAMERA = {
 // Settings the player has (Settings, "Camera"). [least, most, step, start]
 export const SETTINGS = {
   speed: { name: 'Camera speed', range: [.3, 2.5, .1, 1], show: v => Math.round(v * 100) + '%' },
-  far: { name: 'Camera distance', range: [3.5, 12, .5, 6.5], show: v => v.toFixed(1) + ' m' },
+  far: { name: 'Camera distance', range: [4, 14, .5, 8], show: v => v.toFixed(1) + ' m' },
   fov: { name: 'Width of view', range: [45, 80, 1, 55], show: v => v + '°' },
   flip: { name: 'Up and down', words: ['Normal', 'Reversed'] },
+  tap: { name: 'Double tap to dash', words: ['Off', 'On'] },
+  jump: { name: 'Jump', words: ['Off', 'On'] },
 };
-export const SAVED = 'tf_open_camera';
+export const SAVED = 'tf_open_camera2';          // 2: he starts farther back than before
 
 // ---------- keys: by where they sit on the keyboard ----------
 export const KEYS = { KeyQ: 'Q', KeyF: 'W', KeyE: 'E', KeyR: 'R', ShiftLeft: 'dodge', Space: 'jump', KeyX: 'use' };
@@ -46,10 +49,13 @@ export const SCHEME = {
     ['Bag and gear', 'I'], ['Map', 'Tab or M'], ['Pause, free the mouse', 'Esc']],
 };
 // ---------- the controller ----------
-export const PAD = { west: 'light', north: 'heavy', south: 'jump', east: 'dodge', l1: 'potion', l3: 'zoom', r3: 'lock', start: 'pause', select: 'map', up: 'bag', down: 'journal' };
-export const PAD_SKILLS = { hold: 'r1', west: 'Q', north: 'W', south: 'E', east: 'R' };
-export const PAD_HELP = [['Run', '{stickL}'], ['Look around', '{stickR}'], ['Light hit, talk, pick up', '{west}'], ['Heavy hit', '{north}'], ['Jump', '{south}'], ['Dodge', '{east}'],
-  ['Your four skills', '{r1} held, and {west} {north} {south} {east}'], ['Lock on to an enemy', '{r3}'], ['Next enemy while locked on', '{stickR} flick'], ['Potion', '{l1}'], ['Closer or farther', '{l3}'],
+// The owner's own layout (Dec 25, PlayStation words): R2 hits, X does everything one can touch (and jumps where there is nothing), Square Triangle Circle
+// = skills, R1 = the ultimate, potion on the cross. L1 and L2 are extras to try: dash, heavy hit.
+export const PAD = { r2: 'light', south: 'use', west: 'Q', north: 'W', east: 'E', r1: 'R', l1: 'dodge', l2: 'heavy', right: 'potion', l3: 'zoom', r3: 'lock', start: 'pause', select: 'map', up: 'bag', down: 'journal' };
+export const PAD_SKILLS = { Q: 'west', W: 'north', E: 'east', R: 'r1', S: 'l1', P: 'right' };          // which picture stands on which skill
+export const TRIGGER = { r2: [.25, .15], l2: [.25, .15] };          // a trigger counts from this far down, and is let go under that
+export const PAD_HELP = [['Run, or walk with a small push', '{stickL}'], ['Look around', '{stickR}'], ['Hit: press, or hold', '{r2}'], ['Talk, pick up, open. Else: jump', '{south}'], ['Your three skills', '{west} {north} {east}'], ['Ultimate', '{r1}'],
+  ['Dash', '{l1}, or push {stickL} twice'], ['Heavy hit', '{l2}'], ['Potion', '{right}'], ['Lock on to an enemy', '{r3}'], ['Next enemy while locked on', '{stickR} flick'], ['Closer or farther', '{l3}'],
   ['Bag and gear', '{up}'], ['Map', '{select}'], ['Pause', '{start}'], ['In menus: choose, back', '{south} {east}']];
 
-export const WORDS = { title: 'Camera', click: 'Click to look around', light: 'Light', heavy: 'Heavy', jump: 'Jump', dodge: 'Dodge', lock: 'Lock on', skills: 'Skills', use: 'X' };
+export const WORDS = { title: 'Camera', click: 'Click to look around', light: 'Light', heavy: 'Heavy', jump: 'Jump', dodge: 'Dodge', lock: 'Lock on', skills: 'Skills', use: 'X', talk: 'Talk, pick up', ultimate: 'Ultimate', jumpToo: 'Talk or jump', dash: 'Dash' };

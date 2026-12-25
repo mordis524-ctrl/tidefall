@@ -100,7 +100,7 @@ function sceneStep(dt){G.t+=dt;G.vale?.update(dt,G.t,G.boss,G.bossBeaten);updBos
 const tickFx=dt=>{for(let i=fx.length-1;i>=0;i--){const f=fx[i];f.life-=dt;const k=1-f.life/f.max;f.upd(f,Math.min(k,1),dt);if(f.life<=0)dropFx(i);}};
 const dropFx=i=>{const f=fx[i];scene.remove(f.mesh);f.mesh.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.material)o.material.dispose();if(o.geometry&&!o.isSprite&&!o.userData.shared)o.geometry.dispose();});fx.splice(i,1);};
 G.filmKit={step:sceneStep,clearFx(){while(fx.length)dropFx(0);fireFx.clear();lens.drop();visuals.calm();},lens,scenes:bossScene.scenes,door:bossScene.door,hero:heroModel,player,brains:BRAINS,canvas:renderer.domElement,keepMotes};
-function frame(_,hidden){meter?.begin();   // FPS METER
+function frame(_,hidden){if(!coverUp())/* OPENCAM: behind the loading screen things are being built on purpose; that is no hiccup */meter?.begin();   // FPS METER
   if(coverWaits()){clock.getDelta();requestAnimationFrame(frame);return;}   // LOADING SCREEN: "Click to begin", the world stands still behind it
   if(G.film&&!hidden){const go=G.film.turn();if(go!=='step'){if(go==='draw'){lens.render(camera,0,()=>visuals.render(camera,0,()=>composer.render()));G.film.drawn();}clock.getDelta();requestAnimationFrame(frame);return;}}   // SCENE VIEWER: stopped = the picture stays as it is
   const dt=G.film?G.film.dt:Math.min(clock.getDelta(),.05);   // CO-OP: hidden = this tab is in the background; the fight goes on, undrawn

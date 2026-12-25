@@ -11,7 +11,7 @@ import { leafEdge } from '../../graphics/leafEdge.js';
 import { ribbonAt, driftAt, faceAt, KIND_OF } from '../../data/land/bloomPlants.js';
 import { SMALL } from '../../data/land/bloomColors.js';
 import { NEW } from '../../data/newLooks.js';
-const OPEN = NEW.openCamera, AHEAD = OPEN ? 0 : 4; export const cardYaw = { value: 0 };          // OPENCAM: grass turns its flat side to a camera that looks any way (cardYaw, js/openCamera/index.js), and grows as far behind the hero as in front of him
+const OPEN = NEW.openCamera, AHEAD = OPEN ? 0 : 4; export const cardYaw = { value: 0 }, fightLow = { value: 0 }, heroFar = { value: 0 };          // heroFar = how far the camera stands behind him; 0 with the old one          // OPENCAM: grass turns its flat side to a camera that looks any way (cardYaw, js/openCamera/index.js), and grows as far behind the hero as in front of him
 
 const CELL = .78, REACH = 27, MOST = NEW.openCamera ? 6600 : 5200, BLOOMS = NEW.openCamera ? 3300 : 2600, S = 256, TAU = Math.PI * 2;
 // ---------- one picture of 4 x 4: the first twelve are flower heads (SMALL), the last four are greenery in shades of gray ----------
@@ -52,8 +52,8 @@ export function createCover({ land, H, root, wide, veil }) {
   const here = new THREE.Vector3(), map = art(), [x0, z0, x1, z1] = land.bounds;
   // what: x = greenery (cell), y = light, z = flower (cell) or -1, w = size of its heads
   const paint = (far = false) => { const m = leafEdge(new THREE.MeshLambertMaterial({ map, side: THREE.DoubleSide, alphaTest: .4 })); const veiled = veil && !far; m.customProgramCacheKey = () => 'tf-bloom-cover2' + (OPEN ? '-open' : '') + far + (veiled ? '-veil' : ''); m.onBeforeCompile = sh => {
-    Object.assign(sh.uniforms, veiled ? veil.uniforms : {}, { ...shadeUniforms, nTime: breeze, nYaw: cardYaw, nHero: { value: here }, soil: { value: wide }, field: { value: new THREE.Vector4(x0, z0, x1 - x0, z1 - z0) } });
-    sh.vertexShader = `${veiled ? VEIL_GLSL : ''}${shadeFor(land)} attribute vec4 mid,what; uniform float nTime,nYaw; uniform vec3 nHero; uniform sampler2D soil; uniform vec4 field; varying vec4 vTint; varying float vUp,vBelow;\n` + sh.vertexShader
+    Object.assign(sh.uniforms, veiled ? veil.uniforms : {}, { ...shadeUniforms, nTime: breeze, nYaw: cardYaw, nLow: fightLow, nHero: { value: here }, soil: { value: wide }, field: { value: new THREE.Vector4(x0, z0, x1 - x0, z1 - z0) } });
+    sh.vertexShader = `${veiled ? VEIL_GLSL : ''}${shadeFor(land)} attribute vec4 mid,what; uniform float nTime,nYaw,nLow; uniform vec3 nHero; uniform sampler2D soil; uniform vec4 field; varying vec4 vTint; varying float vUp,vBelow;\n` + sh.vertexShader
       .replace('#include <uv_vertex>', `#include <uv_vertex>
         float cell=mid.w>.5?what.z:what.x; vMapUv=(vec2(mod(cell,4.),3.-floor(cell/4.))+uv)*.25;
         { vec3 at=instanceMatrix[3].xyz; vec2 q=(at.xz-field.xy)/field.zw; vec3 g=textureLod(soil,vec2(q.x,1.-q.y),1.).rgb; vUp=uv.y; vTint=mid.w>.5?vec4(vec3(what.y*(.66+.44*(mid.w-1.)+.10*mid.y)),0.):vec4(g*what.y,1.); vTint.rgb*=tfShade(at); vBelow=tfDeep(at.y); }`)
@@ -64,6 +64,7 @@ export function createCover({ land, H, root, wide, veil }) {
           transformed=mid.xyz+(transpose(I)*(side*e.x+top*e.y))/vec3(dot(I[0],I[0]),dot(I[1],I[1]),dot(I[2],I[2])); } }
         float gust=smoothstep(.2,1.,sin(at.x*.09-nTime*1.1+sin(at.z*.07)*2.)*.5+.5),w=sin(nTime*1.9+at.x*.5+at.z*.35)*.5+.5*sin(nTime*4.1+at.x*2.); transformed.x+=tall*(.06*w+.30*gust); transformed.y*=1.-.10*gust;
         vec2 off=at.xz-nHero.xz; float near=smoothstep(1.15,.3,length(off)); transformed.xz+=normalize(off+vec2(.01))*near*.6*tall; transformed.y*=1.-.5*near;
+        ${OPEN ? `{ float hw=max(.05,length(instanceMatrix[1].xyz)); vec2 c=cameraPosition.xz,b=nHero.xz-c,q=at.xz-c; float t=dot(q,b)/max(.01,dot(b,b)),aside=length(q-b*clamp(t,0.,1.)),way=(1.-smoothstep(.75,1.9,aside))*smoothstep(-.1,.05,t)*(1.-smoothstep(.98,1.12,t)); float most=mix(mix(.62,.24,way),.16,nLow*(1.-smoothstep(4.5,8.,length(at.xz-nHero.xz)))); transformed.y*=min(1.,most/hw); }` : '' /* OPENCAM: from behind the hero tall grass is a wall: never higher than his knee, and a lane from the camera to him stays low. In a fight everything around him ducks, so the warnings on the ground can be seen */}
         transformed*=smoothstep(1.6,4.2,distance(cameraPosition,at));                                 // nothing right in front of the lens
         ${veiled ? 'transformed*=1.-smoothstep(.05,.6,tfVeil(at));' : ''}          // what grows on a hill of mist draws in its head
         ${far ? 'transformed*=smoothstep(18.,25.,length(off-vec2(0.,-' + AHEAD + '.)));' : 'transformed*=1.-smoothstep(22.,27.,length((off-vec2(0.,-' + AHEAD + '.))*vec2(1.,1.12)));'} }`);

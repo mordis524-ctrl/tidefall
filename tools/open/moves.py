@@ -93,6 +93,22 @@ def moves(b):
         (.12, dict(hipR=(0, 16, 0), spine=(0, 18, 0), Rh=(.06, .30, .84), Rb=(0, .10, .99), Rsh=(6, 10), Lh=(.14, .26, .78))),
         (.24, dict(hipR=(0, 24, 0), spine=(0, 26, 0), Rh=(.03, -.20, .92), Rb=(0, -.55, .83), Lh=(.16, -.24, .84))), (.60, {})])
     C['slam'] = b.clip([(0, dict(R, hip=(0, -.44, .20), hipR=(2, 28, 0), spine=(4, 44, 0), head=(0, 12, 0), Rh=(0, -.76, .60), Rb=(0, -.28, .96), Rsh=(2, 14), Lh=(.18, -.76, .50), Lsh=(2, 14), Lt=(.21, 0, Z + .44), Rt=(.23, 0, Z - .18), Ly=(12, 0), Ry=(30, 48))), (.22, dict(hip=(0, -.45, .20))), (.50, dict(R))])
+    # ---- on foot: a calm walk (one round = two steps, WALK seconds, for 2.2 m a second) and the short brace when he stops out of a run
+    WALK = .92; F = .47
+    def foot(p):                                    # p = 0 heel down in front .. .5 toe leaves the ground behind .. 1; gives (up, forward, pitch)
+        P = [0, .12, .25, .38, .50, .60, .74, .88, 1]; V = [(0, F, -14), (0, F * .52, 0), (0, 0, 0), (0, -F * .52, 6), (.02, -F, 34), (.12, -F * .72, 46), (.13, F * .10, 14), (.07, F * .86, -10), (0, F, -14)]
+        p %= 1; return tuple(np.interp(p, P, [v[i] for v in V]) for i in range(3))
+    K = []
+    for i in range(9):
+        p = i / 8; L, Q = foot(p), foot(p + .5); w = np.cos(p * 2 * np.pi)          # w = 1: the left foot is in front
+        K.append((p * WALK, dict(R, hip=(.022 * np.sin(p * 2 * np.pi), -.052 + .024 * -np.cos(p * 4 * np.pi), 0), hipR=(5 * w, 3, 0), spine=(-9 * w, 4, 0), head=(4 * w, 0, 0), knee=6,
+            Lt=(.10, L[0], Z + L[1]), Rt=(.10, Q[0], Z + Q[1]), Ly=(6, L[2]), Ry=(8, Q[2]),
+            Lh=(.40, -.80, .16 - .24 * w), Lb=(0, .3, .95), Rh=(.46, -.78, .16 + .20 * w), Rb=(.16, -.30 + .06 * w, .94), Lsh=(0, 0), Rsh=(0, 0))))
+    C['walk'] = b.clip(K, loop=True)
+    C['brace'] = b.clip([
+        (0, dict(R, hip=(0, -.10, 0), hipR=(-6, 6, 0), spine=(0, 6, 0), Rh=(.62, -.62, .10), Rb=(.30, .10, .94), Lh=(.62, -.62, .10), Lt=(.13, 0, Z + .16), Rt=(.14, .05, Z - .20), Ry=(20, 24))),
+        (.09, dict(hip=(0, -.20, -.10), hipR=(-16, -7, 0), spine=(-2, 2, 0), head=(0, -2, 0), Rh=(.72, -.46, .34), Rb=(.42, .34, .84), Lh=(.78, -.34, .30), Lt=(.15, 0, Z + .42), Ly=(8, -6), Rt=(.17, 0, Z - .12), Ry=(34, 0))),
+        (.24, dict(hip=(0, -.15, -.02), hipR=(-18, 5, 0), spine=(3, 9, 0), head=(0, 2, 0), Rh=(.64, -.54, .36), Lh=(.62, -.48, .40), Lt=(.15, 0, Z + .30))), (.42, dict(R))])
     return C
 
 

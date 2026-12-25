@@ -17,7 +17,7 @@ export function createMarks(scene, colors) {
       hole: { value: new T.Vector2(...(m.hole || [0, 0])) }, ink: { value: C(colors.ink) }, bed: { value: colors.bed ?? .34 } /* BLOOM: bright grass needs a darker bed */, fill: { value: C(m.color || (m.shape === 'safe' ? colors.safe : colors.danger)) }, edge: { value: C(m.edge || (m.shape === 'safe' ? colors.safeEdge : colors.edge)) } };
     const mat = new T.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2,
       vertexShader: 'varying vec2 p;void main(){p=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-      fragmentShader: `varying vec2 p;uniform int kind;uniform float k,dim,time,r,inner,half_,len,wide,bed;uniform vec2 hole;uniform vec3 ink,fill,edge;
+      fragmentShader: `varying vec2 p;uniform int kind;uniform float k,dim,time,r,inner,half_,len,wide,bed;uniform vec2 hole;uniform vec3 ink,fill,edge;${NEW.openCamera ? 'float fill_=1.;' : ''}          // OPENCAM: from behind the hero several warnings lie over each other. The one that lands next is bright, the others wait quietly
         float h(vec2 q){return fract(sin(dot(q,vec2(12.98,78.23)))*43758.5);}float n(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
         void main(){float l=length(p),d=r-l,g=l/r;                                     // d: metres inside the shape · g: 0..1, which part fills first
           if(kind==1){d=min(d,l-inner);g=(l-inner)/(r-inner);}
@@ -28,7 +28,8 @@ export function createMarks(scene, colors) {
           float full=smoothstep(.06,-.06,g+rag*.35-k*1.08),rim=smoothstep(w,w*.45,abs(d)),glow=smoothstep(.9,0.,d)*.5;
           float stroke=.75+.5*n(vec2(atan(p.x,p.y)*7.,l*3.));vec3 c=mix(ink,fill,clamp(full*stroke*.85+glow,0.,1.));float a=mix(bed,max(bed,.62),full)+glow*.35;
           if(kind==5){float s=.5+.5*sin(time*5.-l*2.6);c=mix(ink,fill,.45+.35*s);a=bed+.16*s;}
-          c=mix(c,edge,rim);a=mix(a,.96,rim);float last=smoothstep(.86,1.,k);c=mix(c,vec3(1.,.96,.86),last*.35*(kind==5?0.:1.));
+          ${NEW.openCamera ? 'float soon=smoothstep(.45,.88,k); a*=mix(.30,1.,soon); fill_=soon;' : ''}
+          c=mix(c,edge,rim);a=mix(a,${NEW.openCamera ? 'mix(.42,1.,fill_)' : '.96'},rim);float last=smoothstep(.86,1.,k);c=mix(c,vec3(1.,.96,.86),last*.35*(kind==5?0.:1.));
           gl_FragColor=vec4(c,a*smoothstep(-.10,.0,d)*min(1.,k*9.)*dim);}`.replace(/half_/g, 'halfA') });
     u.halfA = u.half;
     const mesh = new T.Mesh(flat(size + .4), mat); mesh.position.set(m.x, .09, m.z); mesh.rotation.y = m.face || 0; mesh.renderOrder = 2; mesh.userData.painted = true;
