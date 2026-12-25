@@ -42,7 +42,7 @@ All tools need `THREE_DIR` or three@0.170.0 in /home/claude/cdn (`npm i three@0.
 | Upland | 719 / 188 | 722 / 188 | 1021 / 265 | 1241 / 391 | 840 / 212 |
 
 ## Next
-1. **Push and merge** (this chat had no write access to the repo on Dec 25; everything was built on a local copy). Then his answers.
+1. On `main` since Dec 25, 4 pm, switch off. His answers come first (docs/TEST_LINKS.md).
 2. Three rounds with a fresh helper who scores the world, the camera and the fighting (pictures and short series).
 3. Not built yet: far trees as flat pictures with a soft change, plants that rise near the hero, a walk through the whole land to fix the worst, a side step of his own (it uses `quickDodge` now), a skirt that follows the new swings.
 4. His two later wishes (docs/research/19-open-camera.md, end): over the bridge is checked, under it is built but nobody has looked at it yet; the plain 1 km land for measuring speed is not.
