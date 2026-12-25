@@ -312,6 +312,7 @@ export function createVale(env){
     ['mist',[giants[1].at[0],giants[1].at[1]+15]],
     ...(gate?[['vesper',[GATE.door[0]-3.5,GATE.door[1]+14]]]:[]),
     ...finds.map(f=>[f.id,[f.at[0],f.at[1]+4]])
+    ,['meetBrass',[giants[0].at[0]+38,giants[0].at[1]+4]],['road',[court[0],court[1]+44]],...(NEW.wanderers?[['meadowbacks',[13,58]],['tiptoes',[22,29]]]:[])   // 38 m from Brasscap, and the road to Orren from its start (FLUTTER) · PEACE
   ]);
   let review=query.has('play')&&starts.get(query.get('valeSpot'));
   if(gate&&query.get('bossTest')==='vesperlock')review=[GATE.door[0],GATE.door[1]+12];

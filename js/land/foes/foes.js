@@ -96,7 +96,7 @@ export function createWildFoes(env, { water = () => null, land = 'redmoon' } = {
     body: make, think, update, live, marks, left, W, ready: () => here, nudge(e, what) { rec(e).K.nudge?.(rec(e), what, W); },
     hear(e, state, a, foeOf) { if (a?.on != null) a.on = foeOf(a.on); apply(rec(e), state, a || {}); },
     // BLOOM: js/game/warmFight.js draws one of each under the loading screen, plain and in the paint of a status, so the first fire in a fight builds nothing
-    plain: () => bodiesOnce, waiting: () => !!OWN[land] && (!here || !I), warm() { if (!OWN[land]) return []; const kinds = Object.keys(OWN[land]), one = kinds.map(k => body(k).root), two = kinds.map(k => body(k).root); I.tryOn(two, true); tried = two; two.t = 1.5; bodiesOnce = one; return [...one, ...two]; },
+    plain: () => bodiesOnce, waiting: () => !!OWN[land] && (!here || !I), warm() { if (!OWN[land]) return []; for (const k of ['leaf', 'chip', 'dust']) bits.spray(k, P.x, -50, P.z, 1, '#fff', { speed: 0, up: 0, pull: 0, life: 6 }); bits.update(0);/* one of each, deep under the ground: the first puff in a walk builds nothing */ const kinds = Object.keys(OWN[land]), one = kinds.map(k => body(k).root), two = kinds.map(k => body(k).root); I.tryOn(two, true); tried = two; two.t = 1.5; bodiesOnce = one; return [...one, ...two]; },
     pace() { let k = 1; for (const s of slows.values()) k *= 1 - s.share; return Math.max(.45, k); },
     clear() { for (const f of [...live.values()]) gone(f, false); for (const q of bows.splice(0)) { q.B.root.removeFromParent(); q.B.free(); } shoves.length = 0; slows.clear(); strange.clear(); left.clear(); marks.clear(); bits.clear(); shocks.clear(); pools.clear(); more?.clear(); },
   };

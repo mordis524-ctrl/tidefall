@@ -18,7 +18,7 @@ export function spotsToAvoid(zone) {
 export function createButterflyFriend({ scene, player, G, st, enemies, zone, groundY, walkable, sfx, atlas, bossScene, boat = () => null, hidden = () => false }) {
   const b = makeButterfly({ size: F.size }), halo = b.root.children.find(o => o.isSprite), P = player.position, avoid = spotsToAvoid(zone);
   const pos = new THREE.Vector3(), vel = new THREE.Vector3(), to = new THREE.Vector3(), aim = new THREE.Vector3(), d3 = new THREE.Vector3(), was = new THREE.Vector3(1e9, 0, 0);
-  let t = R(0, 9), fade = 0, tuck = 0, war = 0, still = 0, sit = 0, look = 0, hero = null, act = null, placed = false, alarm = 0;
+  let t = R(0, 9), fade = 0, tuck = 0, war = 0, still = 0, sit = 0, look = 0, hero = null, act = null, placed = false, alarm = 0, drawn = 0;
   b.root.name = 'butterflyFriend'; scene.add(b.root);
 
   // outside every circle it keeps away from (a spot for it, or itself)
@@ -45,7 +45,7 @@ export function createButterflyFriend({ scene, player, G, st, enemies, zone, gro
     update(dt) {
       if (atlas?.blink && (atlas.blink.left -= dt) <= 0) atlas.blink = null;
       if (G.hero !== hero) { hero = G.hero; placed = false; act = null; if (hero) openFlutter(hero); }
-      const off = !hero || st.dead || hidden() || bossScene.active || !!boat()?.busy || G.showcase; if (!hero) { b.root.visible = false; return; }
+      const off = !hero || st.dead || hidden() || bossScene.active || !!boat()?.busy || G.showcase; if (!hero) { b.root.visible = true; b.root.position.set(P.x, -40, P.z); return; }
       if (Math.hypot(P.x - was.x, P.z - was.z) > F.lost) placed = false; const moved = Math.hypot(P.x - was.x, P.z - was.z) > .02; was.copy(P); if (!placed) put();
       t += dt; war = enemies.some(up) || inFight(G.boss || {}) ? F.fight.after : Math.max(0, war - dt); const ease = k => 1 - Math.exp(-dt * k); tuck += ((war > 0 && !act ? 1 : 0) - tuck) * ease(4); alarm += ((act ? 1 : 0) - alarm) * ease(7);
       if (!off && !act && (look -= dt) <= 0) { look = .2; const w = whom([...enemies, ...(G.vale?.sleepers?.() || [])], hero, st.lvl, P, { busy: war > 0, fighting: inFight }); if (w) warn(w); }
@@ -60,7 +60,7 @@ export function createButterflyFriend({ scene, player, G, st, enemies, zone, gro
       const seated = sit > 0 && far < .12, flap = seated ? 0 : act ? 15 : 8 + Math.min(5, vel.length()); if (!seated) pos.y += S(t * flap * 6.283) * .004;
       clear(pos); const lost = Math.hypot(pos.x - P.x, pos.z - P.z) > (waits ? F.away + 5 : F.lost);
       fade += ((off || lost ? 0 : 1) - fade) * ease(off ? 9 : 3.5); if (lost && fade < .04) put();
-      b.root.visible = fade > .02; if (!b.root.visible) return;
+      b.root.visible = fade > .02 || drawn < 8;/* drawn from the first pictures on, still behind the loading screen, so its wings are ready */ if (!b.root.visible) return; drawn++;
       b.root.position.copy(pos); const face = act ? Math.atan2(-(act.x - pos.x), -(act.z - pos.z)) : vel.lengthSq() > .05 ? Math.atan2(-vel.x, -vel.z) : b.root.rotation.y; let dy = face - b.root.rotation.y; dy = Math.atan2(S(dy), C(dy)); b.root.rotation.y += dy * ease(act ? 12 : 6);
       b.root.rotation.z = S(t * 2.1) * .12 * (1 - tuck); b.root.rotation.x = seated ? 0 : .25; const pulse = graphics.reduceFlash ? .5 : .5 + .5 * S(t * 12);
       b.root.scale.setScalar(Math.max(.01, fade * (1 - (1 - F.fight.size) * tuck) * (1 + alarm * (.55 + .12 * pulse))));

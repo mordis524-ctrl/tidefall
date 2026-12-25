@@ -28,7 +28,7 @@ export const ORREN_ROAD = {
   side: [9, 15],                     // metres left or right of him: the view is whole up to the first, gone at the second
   opens: [31.5, 23.5], closes: [19, 13.6],   // metres to him: where the camera begins to step back and where it is done; the same for coming home, before he wakes
   view: 2.35, north: 9.6, ease: 2.6, // how far back (1 = the normal view), how far it looks north, how softly it gets there. Never while somebody fights you
-  tick: { from: 36, near: 5, every: 1.9, soft: .10, loud: 1.25, heavy: 13 },   // a slow tick from far away. heavy = closer than this every other one is a deep tock
+  tick: { from: 36, near: 5, every: 1.9, soft: .20, loud: 2.2, heavy: 13 },   // a slow tick from far away. heavy = closer than this every other one is a deep tock
 };
 
 // ---------- body ----------

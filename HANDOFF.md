@@ -1,5 +1,12 @@
 # Handoff
 
+## 2026-12-24 (11:50 pm) - Claude (Opus 5.6): the butterfly, creatures left in peace, the road to Orren, boss stories, on main, all off
+- **Four things, notes in docs/handover/companion.md:** `butterflyFriend` (comes along, warns once about a boss far too strong), `wanderers` (Meadowbacks and Tiptoes in Bellwake, `peaceful: true` for any creature), the last road and waking by hand inside `duskGuardian`, `bossStories` (five, skippable, again in the pause menu).
+- **Without a switch:** `COOP.build` 25; start spots `valeSpot=road` and `meetBrass`; notes in public pages no longer hint at story secrets.
+- **Checked:** every link; Orren woken by box, by clicks, by an ability, and after a fall; his story after a real win; first click with the mouse and with WASD; all moves of both creatures; the butterfly at both boats (never closer than 9 m); co-op rules (17 of 17); every zone with all switches off (nothing of it runs); no shader built late on a walk; ad blockers; sounds measured. **Not checked:** the feel, sounds by ear, the frame rate on his PC, two players in Bellwake.
+- **Found on the way:** Orren could be woken while his guards fought, and they stood in his scene. Now they come first.
+- **Next:** his answers in docs/TEST_LINKS.md, then the switches one by one. Voices when he has picked them.
+
 ## 2026-12-24 (11 pm) - Claude (Opus 5.6): why the demo ran at 24 FPS, on main, off (`demoFix`)
 - **Cause:** see the note in js/graphics/post.js. `resolveStencilBuffer=false`; nothing in the game read that copy.
 - **Also behind `demoFix`:** trees open only when a crown really hides somebody (`hidden`, js/bellwake/visibility.js), rocks and signs never; a glow and a wider spot at Lookout Hill's railing; Mistralune walks in the far view (Brasscap may slide, the owner); no yellow trail; two paints that were built late are built while loading.

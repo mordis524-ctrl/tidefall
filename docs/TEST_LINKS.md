@@ -6,6 +6,21 @@ The live game asks for the password first.
 ## How to test with him (his word, Dec 24, 9:56 am)
 When he says he is home and ready: send **one item at a time**, with its full link and its question, nothing else. He plays, he answers, you write his answer behind the item here, then send the next one. No long lists, no screenshots. Start with the demo (table below), then go down the list from the night. Turn a switch on only when he says yes.
 
+## The butterfly, creatures left in peace, the road to Orren, boss stories (Dec 24, 11:50 pm), newest
+All switched off in the normal game. Every link was opened: no page errors. No voices yet, only words and sounds.
+
+| What | Link | Ask him | Score | His answer |
+|---|---|---|---|---|
+| **Everything together**, just walk around Bellwake | https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake&lvl=12&new=butterflyFriend,duskGuardian,dangerMarks,bossStories,wanderers | Does the butterfly feel like a friend, or is it in the way? | | |
+| **The butterfly's first warning.** Walk left (west) toward Brasscap | https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake&valeSpot=meetBrass&lvl=8&new=butterflyFriend,dangerMarks | Early enough? Is the danger sound right? | 8.5 | |
+| **The Meadowback**, the big one with a garden on his back. Click once, then again. Or hit him with an ability | https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake&valeSpot=meadowbacks&lvl=8&new=wanderers | Do you like him? Is the first click clear? Is he too strong when he's angry? | look 8.5, fight 8 | |
+| **The Tiptoes**, long-legged birds. Walk up to them, then stand still | https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake&valeSpot=tiptoes&lvl=8&new=wanderers | Funny? Do they look like Bellwake? | 8.5 | |
+| Both on one page | https://mordis524-ctrl.github.io/tidefall/bellwake-creatures-test.html?look | Which one do you like less? | | |
+| **The road to Orren.** Walk north and clear the camp on the road first: the camera only opens when nobody fights | https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake&valeSpot=road&lvl=30&new=duskGuardian,dangerMarks,butterflyFriend | Do you see all of him in time? Can you hear the clock, and does it get louder? | 9 | |
+| **Waking him again.** Same link: let him beat you once, come back, clear his guards, then click him twice, or walk up to him and choose | the link above | Does it feel right that he waits for you? | 8.5 | |
+| **The Captain's story**, right away, without the fight | https://mordis524-ctrl.github.io/tidefall/?play&zone=applebellGreen&new=bossStories&bossStory=captain | Long enough to read? Esc, "Boss stories" brings it back | 8 without a voice | |
+| The other four | https://mordis524-ctrl.github.io/tidefall/?play&zone=applebellGreen&new=bossStories&bossStory=orren (also tollkeeper, hush, unfinished) | Same question | 8 without a voice | |
+
 ## From the evening of Dec 24 (three chats), newest first
 | What | Link | Ask him | Score | His answer |
 |---|---|---|---|---|

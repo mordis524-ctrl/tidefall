@@ -11,6 +11,10 @@ Scores are from a scorer who had not seen the builder's score, from still pictur
 | The Dandledown, the land as a whole (Dec 24, two tries used) | 6.8, ten pictures by a strict judge, before the last repairs of flowers, waterfall and pass | Scattered small flowers off the ribbons look noisy; blurry stains of paint under the flowers; grass sticks out of the cliff walls; long dark streaks on far cliffs | Bigger, calmer patches of one kind between the ribbons, no tufts where the wall is steeper than 45 degrees | bloomland |
 | The Bare Hill of the black flower | 6.5 | Roots with broken-looking twigs, dull gray ground, black specks like noise | Round the twigs, a warm rim of light, fewer and larger dead tufts | bloomland |
 | The crack in the rim (the Squeeze) | 5 before its rock got brush strokes, not judged since | Smooth folds of rock, a loading screen in the middle | Rocks from Blender along the walls | bloomland |
+| The Tiptoes (Bellwake's birds) | 8.5, own score, not blind | Their line bunches up side by side at turns | More room between them in js/bellwake/herds.js | wanderers |
+| The Meadowback's fight | 8, own score, not blind | Slow and simple: five moves you learn quickly | One more trick with the garden on his back | wanderers |
+| Boss stories | 8, own score | Words only, nobody speaks | The voices, when the owner has picked them | bossStories |
+| The butterfly's warning | 8.5, own score | Words only; hard to see on blue and purple ground | Its voice; a brighter rim there | butterflyFriend |
 | Clockmane's fight | 8.5 | A little pale on the grass, a little hard for his level | Lower `share` of swipe and pounce in js/data/land/bloomGiants.js | bloomland |
 | The Pick-Me-Not's fight | 8.5 | Its way home looks rough; the hill is empty after a win | A sprout that grows back over the day | bloomland |
 | Nightfall (Rogue ultimate) | 8.9 | Slashes pile up until hero and enemies are lost; ragged slash tips; the pool is cut flat at the island's edge | A third fewer center slashes on red, smooth the tips, fade the pool | bigUltimates |

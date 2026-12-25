@@ -7,7 +7,7 @@ HERE=Path(__file__).resolve();ALL=['meadowback','tiptoe'];DO=[a for a in sys.arg
 B_=HERE.parents[1]/'bloomland'/'bloom_bodies.py';src=B_.read_text();cut=src.index('# ================================================================ BLOWBALL')
 sys.argv=[str(B_)];__file__=str(B_);exec(compile(src[:cut],str(B_),'exec'))
 MYOUT=HERE.parents[3]/'assets/models/blender/bellwake';K.OUT=MYOUT;MYOUT.mkdir(parents=True,exist_ok=True)
-pal(fur='16283c 1f5450 3f8458 86b35a c8d878 f2f2b4',umber='2c1444 5c3254 8e5648 c08a5c e4bf8e fff0d0',ivory='4a3050 8c6a70 c8a88c ecd8b0 fbf0d2 ffffff',teal='183084 1f6cc0 26aed0 5fdcd8 b4f6e4 f4fff8',belly='6a5a8c a89ab4 dcd0cc f8eedc fffaf0 ffffff',
+pal(fur='16283c 1f5450 3f8458 86b35a c8d878 f2f2b4',umber='2c1444 5c3254 8e5648 c08a5c e4bf8e fff0d0',ivory='4a3050 8c6a70 c8a88c ecd8b0 fbf0d2 ffffff',teal='1a2a90 0f5cc8 0494cc 12c0cc 52e0d0 b0f6e6',belly='6a5a8c a89ab4 dcd0cc f8eedc fffaf0 ffffff',
     coral='5a1838 a03440 e2583e ff8450 ffb482 ffe6c8',spoon='7a4030 bc7a30 eab23a ffd75c fff0a0 fffce0',hoof='140c28 2a1c3c 48324c 6e4e5c 9c7a78 d0b4a4',nose='3a1a3c 703848 a85c5c d48c7c f0b8a0 ffe2d0',pebble='2a2850 4c4c7a 7a7ca4 a8aac6 d2d6e4 f6faff')
 def finish_(name,h):
     out(name,h);p=MYOUT/f'{name}.glb';b=p.read_bytes();n=struct.unpack('<I',b[12:16])[0];g=json.loads(b[20:20+n]);rest=b[20+n:]
@@ -108,7 +108,7 @@ if 'tiptoe' in DO:
     fresh();seed(72);BY=1.42;HX=.115
     B={'root':((0,0,0),None),'body':((0,BY-.12,0),'root'),'neck':((0,BY+.10,.24),'body'),'neck2':((0,BY+.44,.36),'neck'),'head':((0,BY+.74,.32),'neck2'),'low':((0,BY+.71,.42),'head'),'crest':((0,BY+.86,.28),'head'),'tail':((0,BY+.06,-.32),'body')}
     for nm,sd in(('L',1),('R',-1)):B['wing'+nm]=((sd*.24,BY+.10,.10),'body');B['leg'+nm]=((sd*HX,BY-.20,-.02),'body');B['shin'+nm]=((sd*HX,.70,-.06),'leg'+nm);B['foot'+nm]=((sd*HX,.07,.0),'shin'+nm)
-    bones(B);col=lambda up,s=0:(tint('teal',.44+.34*up+s) if up>-.10 else tint('belly',.66+.35*(up+.1)+s))
+    bones(B);col=lambda up,s=0:(tint('teal',.42+.26*up+s) if up>-.10 else tint('belly',.66+.35*(up+.1)+s))
     with node('body'):
         rw=[(-.40,.06,.03,.03),(-.33,.05,.15,.14),(-.20,.02,.25,.24),(-.02,0,.30,.29),(.16,.01,.27,.28),(.28,.05,.18,.21),(.34,.09,.09,.10)]
         skin([(z,BY+c,rx,ry) for z,c,rx,ry in rw],lambda p,a,t:col(cos(a),.03*sin(p.z*30+a*4)),n=14,reg='petal')

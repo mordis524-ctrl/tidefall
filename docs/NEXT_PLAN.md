@@ -20,7 +20,7 @@
 - **How long Chapter 1 is (Dec 24, 10 pm):** about 20 hours with the side quests. The biggest gap is levels 6 to 20: that is where new things to do are needed first.
 - **Later, giant creatures:** so big and strange that they scare you at first (nothing you would dare to touch), and that you come back to much stronger, to farm them for special drops. Plan only, nothing to build yet.
 - **Later, a mark for endgame bosses:** a glitching black skull and "Lv ??" instead of a number. Only for bosses the owner picks by hand, never worked out by the game. Plan only, nothing to build yet.
-- **Being built now, all switched off** (branch `tonight/companion`, notes in docs/handover/companion.md): the blue butterfly travels with the hero and warns once about a boss who is far too strong (`butterflyFriend`), the last stretch of road to Orren (part of `duskGuardian`), the stories of the big bosses after the first win (`bossStories`), and creatures who never attack first (`wanderers`).
+- **Built, on main, all switched off until he has played them** (notes in docs/handover/companion.md): the blue butterfly travels with the hero and warns once about a boss who is far too strong (`butterflyFriend`), the last stretch of road to Orren (part of `duskGuardian`), the stories of the big bosses after the first win (`bossStories`), and creatures who never attack first (`wanderers`).
 
 ## START HERE, older (2026-12-22, night)
 **The big build is planned: docs/TONIGHT.md.** 23 jobs in three waves, with what "done" means, the files each one touches and the questions still open. Anyone building works from that page. This page keeps the decisions.

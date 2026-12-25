@@ -20,7 +20,7 @@ export const bodyHere = k => done.has(k);
 // what shines gets a paint of its own per creature: it can breathe, flare up and go out
 function creature(kind) {
   const lit = [], b = puppet(FILES[kind], undefined, g => g.traverse(o => {
-    if (o.isMesh && kind in WANDER_FILES && o.material.name === 'paint' && !o.material.userData.sunny) { o.material.userData.sunny = true; o.material.color.multiplyScalar(1.34); }   // PEACE: the Vale's light is soft, so their paint is a little brighter
+    if (o.isMesh && kind in WANDER_FILES && o.material.name === 'paint' && !o.material.userData.sunny) { o.material.userData.sunny = true; o.material.shadowSide = THREE.DoubleSide/* like everybody else's: no shadow program of its own in the middle of a walk */; o.material.color.multiplyScalar(kind === 'tiptoe' ? 1.16 : 1.34); }   // PEACE: the Vale's light is soft, so their paint is a little brighter
     if (!o.isMesh || !/^(ember|ray)$/.test(o.material.name)) return; const ray = o.material.name === 'ray';
     o.material = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false, side: THREE.DoubleSide, fog: !ray, ...(ray ? { transparent: true, blending: THREE.AdditiveBlending, depthWrite: false } : {}) });
     o.castShadow = o.receiveShadow = false; o.userData.noOutline = o.userData.rareFx = true; lit.push([o.material, ray]);
