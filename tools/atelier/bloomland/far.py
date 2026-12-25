@@ -1,5 +1,5 @@
 # THE STILL COPY of a giant, for the land to show from far away: the sleeping pose, few triangles, colors on the points, no bones, no picture.
-#   python3 far.py <boss> <out.glb>      after build.py. What is kept comes from FAR in the boss's file. It is saved in the live model's own
+#   python3 far.py <boss> <out.glb>      after build.py. FAR: triangles kept, or [triangles, color, how much of it]. What is kept comes from FAR in the boss's file. It is saved in the live model's own
 # size and place (feet at the same height), so the host scales it exactly like the live one: `rest` in <boss>.json is the live model's height in units.
 import sys,os,json,struct,pickle,importlib,numpy as np,cv2
 from scipy.spatial import cKDTree
@@ -24,9 +24,9 @@ for pn,how in M_.FAR.items():
             T_,b=bk.P[pn]['inst'][j];v=posed(np.asarray(v0,float)@T_[:3,:3].T+T_[:3,3],{b:np.ones(len(v0))});f=np.asarray(f0);f=f[:,::-1] if np.linalg.det(T_[:3,:3])<0 else f
             t=cKDTree(e['V']);_,k=t.query(v0,k=6);c=col[k].mean(1);c=c if len(how)<4 else c*.35+hexc(how[3])*.65
         else:
-            V=posed(i['V'],i['W']);v,f=dec(V,np.asarray(i['F']).astype(int),how)
+            V=posed(i['V'],i['W']);v,f=dec(V,np.asarray(i['F']).astype(int),how[0] if isinstance(how,list) else how)
             if not len(f): continue
-            _,k=cKDTree(V).query(v,k=8);c=col[k].mean(1)
+            _,k=cKDTree(V).query(v,k=8);c=col[k].mean(1);c=c*(1-how[2])+hexc(how[1])*how[2] if isinstance(how,list) else c
         VV.append(v);NN.append(vn(v,f));CC.append(c);FF.append(f+n0);n0+=len(v);cnt[pn]=cnt.get(pn,0)+len(f)
 V=np.vstack(VV);N=np.vstack(NN);C=np.vstack(CC);Fc=np.vstack(FF)
 if getattr(M_,'FAR_CUT',None) is not None:   # leave out what is under the ground

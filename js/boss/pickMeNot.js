@@ -43,8 +43,8 @@ export function createPickMeNot(env, spec, e, mdl, info) {
   // ---- W: The Hold ----
   function* hold() {
     const H = S.grab, wind = ph(H.wind) * G.soft('W'), rate = C.grab.hit / wind; G.cd.grab = ph(H.every); G.toast(W.grab); clips.play('grab', { rate, fade: .22 }); G.sfx('stemCreak'); brightTo = 1.4; const x0 = G.pos.x, z0 = G.pos.z; let caught = false;
-    const m = G.warn({ shape: 'circle', x: hero.x, z: hero.z, r: H.r, wind, push: 0, land: k => { G.sfx('petalsShut'); G.shake(.55); shocks.add(k.x, k.z, H.r, .6, .35, '#ffc9c0', .9); ash(k.x, k.z, 2.4, 12); if (G.inside(k, hero.x, hero.z) && G.hurt(H.share)) { caught = true; } } });
-    m.move = k => k.age < wind * H.lock && Math.hypot(hero.x - S.at[0], hero.z - S.at[1]) < S.leash - 3 && env.canStand(hero.x, hero.z) ? [hero.x, hero.z] : [k.x, k.z];
+    const m = G.warn({ shape: 'circle', x: hero.x, z: hero.z, r: H.r, wind, push: 0, flee: true, land: k => { G.sfx('petalsShut'); G.shake(.55); shocks.add(k.x, k.z, H.r, .6, .35, '#ffc9c0', .9); ash(k.x, k.z, 2.4, 12); if (G.inside(k, hero.x, hero.z) && G.hurt(H.share)) { caught = true; } } });
+    m.move = k => k.age < wind * ph(H.lock) && Math.hypot(hero.x - S.at[0], hero.z - S.at[1]) < S.field && env.canStand(hero.x, hero.z) ? [hero.x, hero.z] : [k.x, k.z];
     let t = 0; while (t < wind) { t += G.dt; const q = 1 - Math.exp(-G.dt * (2 + 5 * t / wind)), nx = G.pos.x + (m.x - G.pos.x) * q, nz = G.pos.z + (m.z - G.pos.z) * q; if (t > .3 * wind) { if (env.canStand(nx, nz)) { G.pos.x = nx; G.pos.z = nz; } } else G.turn(G.toHero(), S.turn * 1.6); yield; }
     G.pos.x = env.canStand(m.x, m.z) ? m.x : G.pos.x; G.pos.z = env.canStand(m.x, m.z) ? m.z : G.pos.z; clips.rate(1);
     if (caught) { const px = G.pos.x, pz = G.pos.z; t = 0; while (t < H.hold) { t += G.dt; const k = Math.min(1, G.dt * 9); hero.x += (px - hero.x) * k; hero.z += (pz - hero.z) * k; if (Math.random() < .4) petalBits(px, 1.6, pz, 1); yield; } G.push(Math.sin(G.face), Math.cos(G.face), 7); }
@@ -70,8 +70,8 @@ export function createPickMeNot(env, spec, e, mdl, info) {
   // ---- P: black pollen ----
   function* cough() {
     const P = S.pollen, wind = P.wind * G.soft('P'), n = ph(P.spots); G.cd.pollen = ph(P.every); G.toast(W.pollen); yield* aim(.5); clips.play('cough', { rate: C.cough.hit / wind, fade: .2 }); G.sfx('stemCreak'); const spots = [[hero.x, hero.z]], a0 = Math.random() * 6.28;
-    for (let i = 1; i < n; i++) { const a = a0 + i / (n - 1) * 6.283, d = 6.6 + (i % 2) * 2.6, x = hero.x + Math.sin(a) * d, z = hero.z + Math.cos(a) * d; if (env.canStand(x, z) && Math.hypot(x - S.at[0], z - S.at[1]) < S.leash) spots.push([x, z]); }
-    yield* G.wait(wind * .45); spots.forEach(([x, z], i) => G.warn({ shape: 'circle', x, z, r: P.r, wind: wind * .55 + .35, color: '#6a1838', sound: i ? 'none' : 'giantWarn', land: () => { const p = pools.add(x, z, P.r, P.life, .5); clouds.push({ x, z, p, t: 0 }); bits.spray('dust', x, .5, z, 8, L.pollen, { size: 1.8, speed: 2, up: 1.6, pull: .2, drag: 1.4, grow: 1, life: 1.4, spread: 1.4 }); } }));
+    for (let i = 1; i < n; i++) { const a = a0 + i / (n - 1) * 6.283, d = 6.6 + (i % 2) * 2.6, x = hero.x + Math.sin(a) * d, z = hero.z + Math.cos(a) * d; if (env.canStand(x, z) && Math.hypot(x - S.at[0], z - S.at[1]) < S.field) spots.push([x, z]); }
+    yield* G.wait(wind * .45); spots.forEach(([x, z], i) => G.warn({ shape: 'circle', x, z, r: P.r, wind: wind * .55 + .35, color: '#6a1838', flee: true, sound: i ? 'none' : 'giantWarn', land: () => { const p = pools.add(x, z, P.r, P.life, .5); clouds.push({ x, z, p, t: 0 }); bits.spray('dust', x, .5, z, 8, L.pollen, { size: 1.8, speed: 2, up: 1.6, pull: .2, drag: 1.4, grow: 1, life: 1.4, spread: 1.4 }); } }));
     yield* G.wait(wind * .55); G.sfx('flowerCough'); G.shake(.2); const b = G.bone('sock_heart'); for (const [x, z] of spots) for (let i = 0; i < 3; i++) bits.spray('dust', b.x, b.y, b.z, 1, L.pollen, { size: 1.4, speed: .6, up: 5, pull: 9, drag: 0, grow: .6, life: .5, dir: [(x - b.x) * 1.9, (z - b.z) * 1.9] }); clips.rate(1); yield* G.wait(1.2); yield* settle(.7);
   }
   // ---- R: it stands up and blooms ----
@@ -81,7 +81,7 @@ export function createPickMeNot(env, spec, e, mdl, info) {
     let creak = 0; yield* G.wait(wind - .8, (k, dt) => { creak -= dt; if (creak < 0) { creak = .6; G.sfx('stemCreak'); } G.turn(G.toHero(), S.turn * .8); });
     up = true; open = true; G.toast(W.open); clips.then('bloomed', { fade: .25 }); G.open(B.seconds, B.mul); env.looks?.shine?.(G.g, B.seconds);
     yield* G.wait(B.seconds, () => { G.turn(G.toHero(), .8); if (Math.random() < .35) { const b = G.bone('sock_heart'); bits.spray('wisp', b.x, b.y, b.z, 1, ['#ff6a70', '#ffb0a0'], { size: .2, speed: 1.2, up: 1.6, pull: 1.2, spread: .8, life: 1.6 }); } });
-    open = false; up = false; e.exposed = 0; brightTo = .8; const F = B.fold; clips.play('fold', { rate: C.fold.hit / 1.33 / F.wind * 1, fade: .2 }); G.sfx('stemCreak'); const [x, z] = G.at(0, 2.5); G.warn({ shape: 'circle', x, z, r: F.r, wind: F.wind, share: F.share, push: 4, land: m => { G.sfx('petalSlam'); G.sfx('rootTears'); G.shake(.5); ash(m.x, m.z, 5, 18); shocks.add(m.x, m.z, 1, F.r * 1.3, .5, '#ffc9c0', .9); } }); yield* G.wait(F.wind + .1); clips.rate(1.1); yield* G.wait(1.3); yield* settle(.5);
+    open = false; up = false; e.exposed = 0; brightTo = .8; const F = B.fold; clips.play('fold', { rate: C.fold.hit / F.wind * .8, fade: .2 }); G.sfx('stemCreak'); const [x, z] = G.at(0, 2.5); G.warn({ shape: 'circle', x, z, r: F.r, wind: F.wind, share: F.share, push: 4, land: m => { G.sfx('petalSlam'); G.sfx('rootTears'); G.shake(.5); ash(m.x, m.z, 5, 18); shocks.add(m.x, m.z, 1, F.r * 1.3, .5, '#ffc9c0', .9); } }); yield* G.wait(F.wind + .1); clips.rate(1.1); yield* G.wait(1.3); yield* settle(.5);
   }
   function* shriek(n) { env.banner(W.phase[n - 1]); clips.play('shriek', { fade: .2 }); yield* G.wait(C.shriek.hit); G.sfx('flowerShriek'); G.shake(.6); brightTo = 2.2; flash = 1; ash(G.pos.x, G.pos.z, 5, 20); shocks.add(G.pos.x, G.pos.z, 1, 14, .8, '#ff8a80', .8); yield* G.wait(1.3); brightTo = .8; yield* G.wait(.5); G.cd.bloom = 0; }
 

@@ -15,13 +15,13 @@ export function createClockmane(env, spec, e, mdl, info) {
   const kitSfx = G.sfx; G.sfx = (n, i) => n.startsWith('giant') ? kitSfx(n, i) : n !== 'none' && bloomSfx(n, i);
   const bone = n => mdl.body.getObjectByName(n), petals = [], tufts = []; for (let h = 1; h <= 12; h++) { petals.push(bone('petal' + h)); tufts.push(bone('tuft' + h)); }
   const seeds = createTufts(env.scene), dial = createDial(env.scene, L.dial); dial.at(S.at[0], S.at[1]);
-  let mane = 'gold', count = 0, nextTuft = 0, down = false, purr = 1, step = 0, turnOf = 0, owed = null, struck = false, rushing = false, seedAt = null, nap = -1;
+  let mane = 'gold', count = 0, nextTuft = 0, down = false, purr = 1, step = 0, turnOf = 0, owed = null, struck = false, rushing = false, seedAt = null, nap = -1, loose = 1;
   const gold = Array(12).fill(1), white = Array(12).fill(0), goldTo = Array(12).fill(1), whiteTo = Array(12).fill(0);
   const setMane = (kind, now) => { mane = kind; for (let i = 0; i < 12; i++) { goldTo[i] = kind === 'gold' ? 1 : 0; whiteTo[i] = kind === 'white' ? 1 : 0; if (now) { gold[i] = goldTo[i]; white[i] = whiteTo[i]; } } };
   setMane('gold', true); e.tufts = null;                              // e.tufts: how many have left (the health bar shows them, js/data/bossBarsBloom.js)
 
   const flecks = (x, z, a) => { if (mane === 'gold') bits.spray('leaf', x, 2.6, z, 2, L.petal, { size: .3, speed: 2.4, up: 3, pull: 2.4, drag: 1, life: 1.2 }); else if (mane === 'white') bits.spray('wisp', x, 2.8, z, 2, L.seed, { size: .16, speed: 1.6, up: 2, pull: .5, drag: 1, life: 1.2 }); bits.spray('dust', x, 1.8, z, 1, L.dust, { size: .7, speed: 1, up: .8, pull: .3, drag: 1.6, grow: 1, life: .6 }); };
-  for (const [id, P] of [['front', S.front], ['back', S.back]]) G.part(id, { size: P.size, height: P.height, at: () => G.at(0, down ? P.ahead * 1.1 : P.ahead), mul: () => down ? S.tired.mul : 1, hit: () => { G.sfx('lionHit'); const [x, z] = G.at(0, P.ahead), a = Math.atan2(hero.x - x, hero.z - z); flecks(x + Math.sin(a) * 1.5, z + Math.cos(a) * 1.5); } });
+  for (const [id, P] of [['front', S.front], ['back', S.back]]) G.part(id, { size: P.size, height: P.height, at: () => G.at(0, down ? P.ahead * 1.1 : P.ahead), mul: () => down ? S.tired.mul : e.exposed > 0 ? loose : 1, hit: () => { G.sfx('lionHit'); const [x, z] = G.at(0, P.ahead), a = Math.atan2(hero.x - x, hero.z - z); flecks(x + Math.sin(a) * 1.5, z + Math.cos(a) * 1.5); } });
 
   // ---- moving ----
   const settle = function* (s, turn = 1) { clips.play('idle', { keep: true, fade: .25 }); yield* G.wait(s, () => G.turn(G.toHero(), S.turn * turn)); };
@@ -30,11 +30,13 @@ export function createClockmane(env, spec, e, mdl, info) {
   const stroll = function* (seconds, near) { let t = 0; const angry = G.phase === 3; while (t < seconds && G.far() > near) { t += G.dt; G.turn(G.toHero(), S.turn * (angry ? 1.5 : 1)); if (angry) { clips.play('run', { keep: true, rate: .74, fade: .2 }); G.go(6.4 * (G.far() > near + 2 ? 1 : .6)); steps(1, .22); } else { const r = [1, 1.12][G.phase - 1] || 1; clips.play('walk', { keep: true, rate: r * S.pace / 2.04, fade: .25 }); G.go(S.pace * r); steps(r, .34); } yield; } };
   const dust = (x, z, r, n = 12) => { for (let i = 0; i < n; i++) { const a = i / n * 6.283; bits.spray('dust', x + Math.sin(a) * r * .5, .3, z + Math.cos(a) * r * .5, 1, L.dust, { size: 1, speed: 1, up: 1.3, pull: .5, drag: 1.8, grow: 1.3, life: .9, dir: [Math.sin(a) * 4, Math.cos(a) * 4] }); } bits.spray('leaf', x, .2, z, n >> 1, L.grass, { size: .28, speed: 4, up: 5, pull: 6, drag: .8, spread: r * .4, life: 1 }); };
 
+  const winded = function* () { clips.play('idle', { keep: true, fade: .3, rate: 1.6 }); G.open(S.winded.seconds, S.winded.mul); loose = S.winded.mul; yield* G.wait(S.winded.seconds, () => { if (Math.random() < .2) { const [x, z] = G.at(0, 3); bits.spray('wisp', x, 2.4, z, 1, ['#ffd070', '#fff0b0'], { size: .2, speed: 1, up: 1.6, pull: -.6, spread: 1.2, life: .8 }); } }); loose = 1; e.exposed = 0; };   // he missed: free hits for a moment
+
   // ---- Q: Swat ----
   function* swipes() {
     const Q = S.swipe, n = ph(Q.chain), slow = G.soft('Q'); G.toast(W.swipe); yield* aim(); let left = G.local(hero.x, hero.z)[0] > 0;
     for (let i = 0; i < n; i++) {
-      const name = left ? 'swipe_l' : 'swipe_r', wind = ph(Q.wind) * slow * (i ? .86 : 1), face = G.face, s = Math.sin(face), c = Math.cos(face), go = Math.max(0, Math.min(Q.step, G.far() - 4.2)), x0 = G.pos.x, z0 = G.pos.z, x1 = x0 + s * go, z1 = z0 + c * go; clips.play(name, { rate: C[name].hit / wind, fade: i ? .12 : .18 }); const way = left ? -1 : 1;
+      const name = left ? 'swipe_l' : 'swipe_r', wind = ph(Q.wind) * slow * (i ? .94 : 1), face = G.face, s = Math.sin(face), c = Math.cos(face), go = Math.max(0, Math.min(Q.step, G.far() - 4.2)), x0 = G.pos.x, z0 = G.pos.z, x1 = x0 + s * go, z1 = z0 + c * go; clips.play(name, { rate: C[name].hit / wind, fade: i ? .12 : .18 }); const way = left ? -1 : 1;
       G.warn({ shape: 'cone', x: x1, z: z1, r: Q.r, half: Q.half, face, wind, share: Q.share, push: Q.push, land: m => { G.sfx('lionSwipe'); G.shake(.26); for (let q = 0; q < 12; q++) { const a = face + (q / 11 - .5) * 2 * Q.half, x = m.x + Math.sin(a) * Q.r * .74, z = m.z + Math.cos(a) * Q.r * .74; bits.spray('dust', x, .4, z, 1, L.dust, { size: .9, speed: 1.2, up: 1.4, pull: .5, drag: 1.7, grow: 1.2, life: .8, dir: [Math.cos(a) * 6 * way, -Math.sin(a) * 6 * way] }); bits.spray('leaf', x, .2, z, 2, L.grass, { size: .3, speed: 2, up: 4, pull: 5, drag: .8, life: .9, dir: [Math.cos(a) * 4 * way, -Math.sin(a) * 4 * way] }); } } });
       let t = 0; while (t < wind) { t += G.dt; const k = Math.min(1, t / (wind * .95)), q = k * k * k, nx = x0 + (x1 - x0) * q, nz = z0 + (z1 - z0) * q; if (env.canStand(nx, nz)) { G.pos.x = nx; G.pos.z = nz; } yield; }
       yield* G.wait(Q.gap); left = !left; if (i < n - 1) yield* G.wait(.22, () => G.turn(G.toHero(), S.turn * 2.6));
@@ -43,15 +45,15 @@ export function createClockmane(env, spec, e, mdl, info) {
   }
   // ---- W: Pounce ----
   function* pounce() {
-    const P = S.pounce, n = ph(P.times); G.cd.pounce = ph(P.every); G.toast(W.pounce);
+    const P = S.pounce, n = ph(P.times); let missed = true; G.cd.pounce = ph(P.every); G.toast(W.pounce);
     for (let i = 0; i < n; i++) {
       const wind = ph(P.wind) * G.soft('W') * (i ? .82 : 1), rate = C.pounce.hit / wind, lift = 34 / 30 / rate; clips.play('pounce', { rate, fade: .16 }); G.sfx('lionCrouch'); const m = G.warn({ shape: 'circle', x: hero.x, z: hero.z, r: P.r, wind, share: P.share, push: P.push, land: k => { G.sfx('lionLand'); G.shake(.5); shocks.add(k.x, k.z, 1, P.r * 1.6, .5, '#fff3cf', .9); dust(k.x, k.z, P.r, 16); } });
-      let t = 0, x0 = G.pos.x, z0 = G.pos.z, flew = false; m.move = k => { if (k.age < wind * P.lock) { const d = Math.hypot(hero.x - S.at[0], hero.z - S.at[1]); if (d < S.leash - 2 && env.canStand(hero.x, hero.z)) return [hero.x, hero.z]; } return [k.x, k.z]; };
+      let t = 0, x0 = G.pos.x, z0 = G.pos.z, flew = false; const hp = env.st.hp; m.move = k => { if (k.age < wind * ph(P.lock)) { const d = Math.hypot(hero.x - S.at[0], hero.z - S.at[1]); if (d < S.field && env.canStand(hero.x, hero.z)) return [hero.x, hero.z]; } return [k.x, k.z]; };
       while (t < wind) { t += G.dt; if (t < lift) { const to = Math.atan2(m.x - G.pos.x, m.z - G.pos.z); G.turn(to, S.turn * 3); x0 = G.pos.x; z0 = G.pos.z; } else { if (!flew) { flew = true; G.sfx('lionLeap'); dust(x0, z0, 2, 8); } const k = Math.min(1, (t - lift) / (wind - lift)), s = Math.sin(G.face), c = Math.cos(G.face), tx = m.x - s * 1.6, tz = m.z - c * 1.6; G.pos.x = x0 + (tx - x0) * k; G.pos.z = z0 + (tz - z0) * k; G.moving = .1; } yield; }
       if (!env.canStand(G.pos.x, G.pos.z)) { let k = 0; while (k < 1 && !env.canStand(G.pos.x, G.pos.z)) { k += .05; G.pos.x += (x0 - G.pos.x) * k; G.pos.z += (z0 - G.pos.z) * k; } }
-      yield* G.wait(i < n - 1 ? .28 : .55);
+      yield* G.wait(i < n - 1 ? .28 : .3); missed = env.st.hp >= hp - 1;
     }
-    yield* settle([1.2, 1.1, 1.3][G.phase - 1]);
+    if (missed) yield* winded(); yield* settle([.7, .6, .5][G.phase - 1]);
   }
   // ---- Tail: only for who stays behind him ----
   function* tail() {
@@ -62,7 +64,7 @@ export function createClockmane(env, spec, e, mdl, info) {
   // ---- E: Big Breath ----
   function* gust() {
     const B = S.gust, wind = B.wind * G.soft('E'); G.cd.gust = ph(B.every); G.toast(W.gust); yield* aim(.4); clips.play('gust', { rate: C.gust.hit / wind, fade: .2 }); G.sfx('lionBreath');
-    G.warn({ shape: 'cone', x: G.pos.x, z: G.pos.z, r: B.r, half: B.half, face: G.face, wind, stay: B.seconds, move: m => { m.mesh.rotation.y = G.face; m.face = G.face; return [G.pos.x, G.pos.z]; } });
+    G.warn({ shape: 'cone', x: G.pos.x, z: G.pos.z, r: B.r, half: B.half, face: G.face, wind, stay: B.seconds, flee: true, move: m => { m.mesh.rotation.y = G.face; m.face = G.face; return [G.pos.x, G.pos.z]; } });
     yield* G.wait(wind, k => { if (k < .7) G.turn(G.toHero(), S.turn * .7); if (Math.random() < .5) { const a = G.face + (Math.random() - .5) * 1.2, d = 5 + Math.random() * 6; bits.spray('wisp', G.pos.x + Math.sin(a) * d, 1 + Math.random() * 2, G.pos.z + Math.cos(a) * d, 1, L.seed, { size: .12, speed: .2, up: .6, pull: 0, life: .5, dir: [-Math.sin(a) * 11, -Math.cos(a) * 11] }); } });
     clips.rate(1); let t = 0, tick = 0; while (t < B.seconds) { t += G.dt; tick -= G.dt; G.turn(G.toHero(), ph(B.turn)); G.sfx('lionBlow'); const s = Math.sin(G.face), c = Math.cos(G.face), m = { shape: 'cone', x: G.pos.x, z: G.pos.z, r: B.r, half: B.half, face: G.face }, mouth = G.bone('sock_mouth');
       if (Math.random() < G.dt * 60) { const a = G.face + (Math.random() - .5) * 2 * B.half * .8, v = 15 + Math.random() * 5; bits.spray(mane === 'gold' ? 'leaf' : 'wisp', mouth.x, 1.8, mouth.z, 1, mane === 'gold' ? L.petal : L.seed, { size: mane === 'gold' ? .36 : .22, speed: .6, up: .8, pull: 1.4, life: .75, spread: .5, dir: [Math.sin(a) * v, Math.cos(a) * v] }); bits.spray('dust', mouth.x + s * 2, .7, mouth.z + c * 2, 1, L.dust, { size: 1, speed: .8, up: .6, pull: .1, drag: .5, grow: 1.6, life: .8, spread: .6, dir: [Math.sin(a) * v * .8, Math.cos(a) * v * .8] }); }
@@ -77,14 +79,14 @@ export function createClockmane(env, spec, e, mdl, info) {
   }
   // ---- Stampede (bald) ----
   function* dash() {
-    const D = S.dash; G.cd.dash = D.every; G.toast(W.dash);
+    const D = S.dash; let ran = true; G.cd.dash = D.every; G.toast(W.dash);
     for (let i = 0; i < D.times; i++) {
-      yield* aim(.5, 3.4); const face = G.face, s = Math.sin(face), c = Math.cos(face), x = G.pos.x, z = G.pos.z, wind = D.wind * G.soft('D') * (i ? .85 : 1); let long = D.len; for (let d = 2; d <= D.len; d++) if (!env.canStand(x + s * d, z + c * d) || Math.hypot(x + s * d - S.at[0], z + c * d - S.at[1]) > S.leash - 2) { long = Math.max(5, d - 1); break; }
+      yield* aim(.5, 3.4); const face = G.face, s = Math.sin(face), c = Math.cos(face), x = G.pos.x, z = G.pos.z, wind = D.wind * G.soft('D') * (i ? .85 : 1); let long = D.len; for (let d = 2; d <= D.len; d++) if (!env.canStand(x + s * d, z + c * d) || Math.hypot(x + s * d - S.at[0], z + c * d - S.at[1]) > S.field) { long = Math.max(5, d - 1); break; }
       clips.play('pounce', { rate: 1.15 / wind, fade: .15 }); G.sfx('lionCrouch'); G.warn({ shape: 'lane', x, z, len: long, width: D.width, face, wind, stay: long / D.speed * .8 }); yield* G.wait(wind); clips.play('run', { rate: 1.6, fade: .08 }); G.sfx('lionLeap'); let gone = 0, hit = false, puff = 0;
       while (gone < long - 1.5) { const d = D.speed * G.dt; gone += d; G.pos.x = x + s * gone; G.pos.z = z + c * gone; G.moving = .1; steps(1, .13); const [a, b] = G.local(hero.x, hero.z); if (!hit && !env.st.jump && Math.abs(a) < D.width / 2 + .2 && b > -2.4 && b < 2.8 && G.hurt(D.share, [G.pos.x, G.pos.z], D.push)) { hit = true; G.shake(.4); G.sfx('lionLand'); } puff -= d; if (puff < 0) { puff = 1.3; bits.spray('dust', G.pos.x, .3, G.pos.z, 3, L.dust, { size: 1, speed: 1.6, up: 1.4, pull: .4, drag: 2, grow: 1.4, life: .8, spread: 1 }); bits.spray('leaf', G.pos.x, .3, G.pos.z, 2, L.grass, { size: .3, speed: 3, up: 4, pull: 5, drag: .8, life: .9, spread: 1 }); } yield; }
-      clips.play('idle', { fade: .25 }); yield* G.wait(.35, () => G.turn(G.toHero(), S.turn * 2));
+      clips.play('idle', { fade: .25 }); ran &&= !hit; yield* G.wait(.35, () => G.turn(G.toHero(), S.turn * 2));
     }
-    yield* settle(1.2);
+    if (ran) yield* winded(); yield* settle(.6);
   }
 
   // ---- the count: a clock of its own, whatever else he is doing ----

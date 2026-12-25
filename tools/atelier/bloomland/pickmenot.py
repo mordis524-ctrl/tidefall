@@ -140,6 +140,6 @@ def _fr(a,b,pole):
 import bk as _bk
 _bk.solve=solve
 _q=lambda pts,w=1.:np.array(pts,float)
-FAR=dict(stem=150,thorn=None,calyx=30,heart=16,oldleaves=40,sepals=None,spikes=('lod',(np.array([(-.05,0,0),(.05,0,0),(.02,0,.24)],float),np.array([(0,1,2)])),1),**{'petal_'+k:170 for k in FING},**{'claw_'+k:8 for k in FING});FAR_CUT=-.12
+FAR=dict(stem=150,thorn=None,calyx=30,heart=16,oldleaves=[40,'#262a24',.75],sepals=None,spikes=('lod',(np.array([(-.05,0,0),(.05,0,0),(.02,0,.24)],float),np.array([(0,1,2)])),1),**{'petal_'+k:[215,'#1a0a16',.38] for k in FING},**{'claw_'+k:8 for k in FING});FAR_CUT=-.12
 try: from pickmenot_clips import *
 except ImportError as e: print('no clips yet',e)
