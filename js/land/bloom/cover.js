@@ -87,10 +87,12 @@ export function createCover({ land, H, root, wide }) {
   let ci = 1e9, cj = 1e9; const M = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), p = new THREE.Vector3(), s = new THREE.Vector3();
   const nor = new THREE.Vector3(), lie = new THREE.Quaternion(), tilt = v => { const e = .8, a = (H.groundAt(v.x - e, v.z) - H.groundAt(v.x + e, v.z)) / (2 * e), b = (H.groundAt(v.x, v.z - e) - H.groundAt(v.x, v.z + e)) / (2 * e); v.nx = a * .85; v.nz = b * .85; };          // plants on a slope lean with it, or half of them stand inside the hill
   const set = (o, what, n, v) => { if (v.nx === undefined) tilt(v); o.setMatrixAt(n, M.compose(p.set(v.x, v.y, v.z), lie.setFromUnitVectors(up, nor.set(v.nx, 1, v.nz).normalize()).multiply(q.setFromAxisAngle(up, v.a)), s.set(v.s, v.s * v.tall, v.s))); what.setXYZW(n, v.green, v.l, v.f, v.size); };
+  let scan = 0; const WIDE = Math.ceil((REACH + 4) / CELL), HIGH = Math.ceil((REACH + 21) / CELL);          // a few cells of the next steps every frame, so a step has nothing left to work out
+  function ahead(X, Z) { const a = Math.floor(X / CELL) - WIDE, b = Math.floor((Z - REACH - 4) / CELL), n = WIDE * 2 * (HIGH + 5); for (let k = 0, made = 0; k < 500 && made < 34; k++, scan = (scan + 1) % n) { const i = a + scan % (WIDE * 2), j = b + (scan / (WIDE * 2) | 0); if (memo.has(i * 65536 + j)) continue; const v = grows(i, j); if (v && v.nx === undefined) tilt(v); made++; } }
   function update(dt, t, hero) {
-    here.set(hero.x, 0, hero.z); const i0 = Math.round(hero.x / 3), j0 = Math.round((hero.z - 4) / 3); if (i0 === ci && j0 === cj) return; ci = i0; cj = j0; const X = i0 * 3, Z = j0 * 3; grass.n = blooms.n = 0;
+    here.set(hero.x, 0, hero.z); const i0 = Math.round(hero.x / 3), j0 = Math.round((hero.z - 4) / 3); if (i0 === ci && j0 === cj) { ahead(i0 * 3, j0 * 3); return; } ci = i0; cj = j0; const X = i0 * 3, Z = j0 * 3; grass.n = blooms.n = 0;
     for (let j = Math.floor((Z - REACH) / CELL); j <= (Z + 17) / CELL; j++) for (let i = Math.floor((X - REACH) / CELL); i <= (X + REACH) / CELL; i++) { const v = grows(i, j); if (!v) continue; const L = v.f < 0 ? grass : blooms; if (L.n < (L === grass ? MOST : BLOOMS)) set(L.o, L.what, L.n++, v); }
-    for (const L of [grass, blooms]) { L.o.count = L.n; L.o.instanceMatrix.needsUpdate = true; L.what.needsUpdate = true; }
+    for (const L of [grass, blooms]) { L.o.count = L.n; for (const [a, w] of [[L.o.instanceMatrix, 16], [L.what, 4]]) { a.clearUpdateRanges(); a.addUpdateRange(0, Math.max(1, L.n) * w); a.needsUpdate = true; } }
   }
 
   // ---------- the ribbons far away: bigger clumps, in place from the start, one draw per square. They hand over to the real ones near the hero ----------

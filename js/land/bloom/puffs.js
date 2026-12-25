@@ -23,6 +23,7 @@ export function createPuffs({ land, H, root, sunDir, views = () => null }) {
   const all = land.plants.filter(p => p.h).map(p => ({ ...p, y: p.y ?? H.groundAt(p.x, p.z) - .06 })).concat(COLOSSI.map(([x, y, z, h, R, v], i) => ({ kind: 'clock', x, y, z, h, R, v, bx: h * .05 * Math.cos(i * 2.4), bz: h * .05 * Math.sin(i * 2.4), k: (i * .37) % 1 }))), white = all.filter(p => p.kind === 'clock'), KINDS = ['gold', 'poppy0', 'poppy1', 'poppy2', 'poppy3'], kindOf = p => p.kind === 'poppy' ? 'poppy' + p.v : p.kind, count = Object.fromEntries(KINDS.map(k => [k, all.filter(p => kindOf(p) === k).length]));
   const sunV = { value: new THREE.Vector3() }, sun = sunDir.clone().normalize();
   const fill = (g, n) => { const A = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4), B = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4); A.setUsage(THREE.DynamicDrawUsage); B.setUsage(THREE.DynamicDrawUsage); g.setAttribute('stem', A); g.setAttribute('head', B); return [A, B]; };
+  const sent = (list, n) => { for (const a of list) { a.clearUpdateRanges(); a.addUpdateRange(0, Math.max(1, n) * 4); a.needsUpdate = true; } };       // only what is drawn goes to the graphics card
   const put = (A, B, n, p) => { const u = p.push || 0; A.setXYZW(n, p.x, p.y, p.z, u ? Math.sqrt(Math.max(p.h * p.h * .3, p.h * p.h - u * u * .8)) : p.h); B.setXYZW(n, p.R, p.bx + u, p.bz, (p.kind === 'clock' ? p.v : 0) + p.k * .5); };       // v = which picture, k = a dice roll 0..1
   // ---------- the white heads ----------
   const hg = new THREE.InstancedBufferGeometry(); hg.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); hg.setIndex([0, 1, 2, 0, 2, 3]); const [hA, hB] = fill(hg, white.length);
@@ -91,7 +92,7 @@ export function createPuffs({ land, H, root, sunDir, views = () => null }) {
   const shade = new THREE.Mesh(sg, new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false })); shade.customDepthMaterial = sd; shade.castShadow = true; shade.frustumCulled = false; shade.userData.painted = true; shade.name = 'clockShade'; root.add(shade);
 
   // ---------- who is drawn: sorted anew whenever the camera has moved a little ----------
-  const at = new THREE.Vector3(1e9, 0, 0), look = new THREE.Vector3(), d = new THREE.Vector3(), was = new THREE.Vector3(), list = white.map(p => ({ p, d: 0 }));
+  const at = new THREE.Vector3(1e9, 0, 0), look = new THREE.Vector3(), d = new THREE.Vector3(), was = new THREE.Vector3(), rest = new THREE.Vector3(1e9, 0, 0), turned = new THREE.Vector3(), list = white.map(p => ({ p, d: 0 }));
   // bowing aside: who hangs on the line from the camera to the hero (only in the game's own view), and how far to which side
   const near = [], C = new THREE.Vector3(), him = new THREE.Vector3(); let nx = 1e9, nz = 1e9;
   function bow(cam, dt, away) {
@@ -108,10 +109,10 @@ export function createPuffs({ land, H, root, sunDir, views = () => null }) {
     const moved = bow(cam, Math.min(dt, .1), views()?.far > .02);
     cam.getWorldDirection(look); sunV.value.copy(sun).transformDirection(cam.matrixWorldInverse); if (!moved && at.distanceToSquared(cam.position) < .12 && was.dot(look) > .9998) return; at.copy(cam.position); was.copy(look);
     const base = root.position.y, far = p => { d.set(p.x + p.bx + (p.push || 0) - at.x, p.y + p.h + base - at.y, p.z + p.bz - at.z); return d.dot(look); };
-    for (const o of list) o.d = far(o.p); list.sort((a, b) => b.d - a.d); let n = 0; for (const o of list) if (o.d > -o.p.R * 1.4) put(hA, hB, n++, o.p); hg.instanceCount = n; hA.needsUpdate = hB.needsUpdate = true;
-    const k = [0, 0]; for (const f of flowers) for (const q of Object.values(f)) q.n = 0; let s = 0; for (const p of all) { const q = Math.hypot(p.x - at.x, p.z - at.z), front = far(p) > -12, i = q < 42 + p.h ? 0 : 1; if (front) { put(...stalks[i].at, k[i]++, p); if (p.kind !== 'clock') { const f = flowers[i][kindOf(p)]; put(...f.at, f.n++, p); } } if (p.kind === 'clock' && q < 46 && s < 90) put(...sAt, s++, p); }
-    let v = 0; for (const p of tall) { if (v < 44 && Math.hypot(p.x - at.x, p.z - at.z) < 46 && far(p) > -14) { lAt[0].setXYZW(v, p.x, p.y, p.z, p.h); lAt[1].setXYZW(v++, p.R, p.sx, p.sz, p.k); } } lg.instanceCount = v; lAt[0].needsUpdate = lAt[1].needsUpdate = true;
-    for (const i of [0, 1]) { stalks[i].g.instanceCount = k[i]; for (const a of stalks[i].at) a.needsUpdate = true; for (const f of Object.values(flowers[i])) { f.g.instanceCount = f.n; for (const a of f.at) a.needsUpdate = true; } } sg.instanceCount = s; for (const a of sAt) a.needsUpdate = true;
+    for (const o of list) o.d = far(o.p); list.sort((a, b) => b.d - a.d); let n = 0; for (const o of list) if (o.d > -o.p.R * 1.4) put(hA, hB, n++, o.p); hg.instanceCount = n; sent([hA, hB], n); if (!moved && rest.distanceToSquared(cam.position) < 2.2 && turned.dot(look) > .995) return; rest.copy(cam.position); turned.copy(look);          // stalks, leaves and shade need no order, so they change less often
+    const k = [0, 0]; for (const f of flowers) for (const q of Object.values(f)) q.n = 0; let s = 0; for (const p of all) { const q = Math.hypot(p.x - at.x, p.z - at.z), front = far(p) > -16, i = q < 42 + p.h ? 0 : 1; if (front) { put(...stalks[i].at, k[i]++, p); if (p.kind !== 'clock') { const f = flowers[i][kindOf(p)]; put(...f.at, f.n++, p); } } if (p.kind === 'clock' && q < 46 && s < 90) put(...sAt, s++, p); }
+    let v = 0; for (const p of tall) { if (v < 44 && Math.hypot(p.x - at.x, p.z - at.z) < 48 && far(p) > -17) { lAt[0].setXYZW(v, p.x, p.y, p.z, p.h); lAt[1].setXYZW(v++, p.R, p.sx, p.sz, p.k); } } lg.instanceCount = v; sent(lAt, v);
+    for (const i of [0, 1]) { stalks[i].g.instanceCount = k[i]; sent(stalks[i].at, k[i]); for (const f of Object.values(flowers[i])) { f.g.instanceCount = f.n; sent(f.at, f.n); } } sg.instanceCount = s; sent(sAt, s);
   }
   return { all, frame, ready: puffReady };
 }
