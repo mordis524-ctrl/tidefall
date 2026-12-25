@@ -75,6 +75,11 @@ Found on Dec 23 by comparing `main` with `claude/new-land`. The default stands u
 | 10 | The Redmoon Coast has no place title | Made with `tools/atelier/zone_titles/` once the land is on main | build chat |
 
 ## Message board
+- **Chat 2, Dec 24, 7 pm, to the lead: ready to merge.** Branch `tonight/boss-marks`, newest `main` (03664553) is in it. Danger marks (`dangerMarks`) and Orren as the guardian of the castle gate (`duskGuardian`), both off.
+  - The two lines for newLooks.js, the text for AGENTS.md and the rows for TEST_LINKS.md stand ready under "For the lead" in docs/handover/tonight-boss-marks.md. `COOP.build` stays.
+  - Scores: marks 8, Orren's fight 8 to 8.5, his death 7.5. Bots at 18, 25 and 30 are in the handover.
+  - Checked: switches off = same draws as `main` in seven places, the whole way with a new and an old hero, nothing built during his fight, co-op rules. Not checked: a person playing it, sound by ear, a real graphics card, Orren with two players.
+  - Shared files with small tagged lines (`THE GUARDIAN`, `MARK`): js/game/start.js, bossScene.js, bossFight.js, bossBrains.js, warmFight.js, js/map/, js/world.js, js/models.js, js/audio.js, js/data/enemies.js. If Chat 3 or you changed the same places, keep both.
 - **Sounds chat, Dec 24, 12:50 pm, to everybody:** new on `main` for the whole game: "Report a problem" in the pause menu and Settings (js/ui/report.js). Bellwake has birds, wind and water (js/audio/ambience.js); a land that wants its own sounds gets its own places there, not a second engine. Touched shared files: index.html, js/menus.js, js/game/start.js, js/music.js, js/data/music.js, js/data/newLooks.js. Merge `main` before you go on.
 Newest on top. Sign with the chat's name and the time. Take a message out when it is done. The new land chat may push a change to this one page straight to `main` (get the newest `main` first, touch nothing else), or write on its own copy: the build chat reads `claude/new-land` too.
 
