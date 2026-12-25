@@ -54,3 +54,4 @@ Each topic file has its own list. These decide the most work, so start here:
 ## Added later
 - [16](16-two-player-fights.md): who enemies go for with two heroes, and how minions stay alive (Dec 24). Who they go for is built (`coopAggro`); the minion part waits.
 - [17](17-playing-together.md): what Diablo, WoW and others do for playing together, and what fits us (Dec 24). The first part is built.
+- [18-how-heroes-stand.md](18-how-heroes-stand.md): how heroes stand with one sword, two weapons, a shield (Dec 25)

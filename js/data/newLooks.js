@@ -240,7 +240,7 @@ export const NEW_ARMS = {
   // THE OWNER'S OWN WEAPONS (Meshy, Dec 24), as test items: they never drop. Hold one with ?gear=Riftbound. Made ready by tools/atelier/arms/forge.py.
   // metal = real steel instead of cartoon paint (js/fx/metal.js); square = the edge follows the knuckles (turn = degrees away from them, out to the side, so the scythe shows its shape); pair = one for each hand;
   // thin = how slim the handle gets INSIDE THE HAND only (1 = as made), over `handle` (half its length, and where it is full again). The Bag and the cards show it as made.
-  riftbound: { item: 'Riftbound', type: 'sword', url: 'assets/models/arms/riftbound.glb', length: 1.5, grip: -.355, fx: -.13, thin: .62, handle: [.036, .056], metal: { shine: 1.2, glow: 1.5 }, square: true, ink: .006, later: true },
+  riftbound: { item: 'Riftbound', type: 'sword', url: 'assets/models/arms/riftbound.glb', length: 1.5, grip: -.355, fx: -.13, thin: .62, handle: [.036, .056], metal: { shine: 1.2, glow: 1.5 }, square: true, stance: 'big', ink: .006, later: true },
   amethystReaver: { item: 'Amethyst Reaver', type: 'dagger', url: 'assets/models/arms/amethystReaver.glb', length: .84, grip: -.195, fx: .03, thin: .74, handle: [.06, .085], metal: { shine: 1.25, glow: 1.9 }, square: true, pair: true, ink: .007, later: true },
   voidreaper: { item: 'Voidreaper', type: 'staff', url: 'assets/models/arms/voidreaper.glb', length: 1.92, grip: 0, fx: .2, thin: 1, metal: { shine: 1.25, glow: 3 }, square: true, turn: -62, ink: .005, later: true },
 };

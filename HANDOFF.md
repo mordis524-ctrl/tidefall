@@ -1,5 +1,13 @@
 # Handoff
 
+## 2026-12-25 (12:50 am) - Claude (Opus 5.6): how the Warrior and the Rogue stand, live
+- **The owner:** they stand "weirdly bent". The bodies are fine, the pose was wrong. New standing clips: one weapon, two weapons, and `IdleBig` for very big swords (`stance: 'big'` in NEW_ARMS, js/looks/stand.js picks it). Why and by which rules: docs/research/18-how-heroes-stand.md.
+- **`tools/blender-heroes/rig/stances.py`** swaps only the standing clips in finished files. **Order after a rebuild: build.py, dualwield.py, wrists.py, stances.py** (the Warrior with `--raw`, his skirt hangs from his legs; raw model: branch claude/warrior-remake).
+- **Shield:** the raised-arm trick made for the old Warrior held it against the new one's chin. New bodies carry it on the hanging arm (js/heroModel.js).
+- **Checked:** four sides and the game camera; no weapon closer than 8 cm to the middle of a leg or 20 cm to the ground through the whole loop; run, hit and stand in the Keep, the Bag, no page errors. **Scores (Claude):** Rogue 9, one sword 9, Riftbound 9, two swords 8.5.
+- **Not checked:** a person playing, two players, the shield while running and hitting. **Not touched:** run and attack moves, the Mage, Ranger, Summoner. The Grip Editor's arrows and rings still make the three metal weapons jump (`spin` is saved twice); its sliders are fine.
+- To go back: the files of commit 94cf920 for assets/models/hero_rogue.glb, hero_dawnguard.glb and dual/ of both.
+
 ## 2026-12-24 (11:50 pm) - Claude (Opus 5.6): the butterfly, creatures left in peace, the road to Orren, boss stories, on main, all off
 - **Four things, notes in docs/handover/companion.md:** `butterflyFriend` (comes along, warns once about a boss far too strong), `wanderers` (Meadowbacks and Tiptoes in Bellwake, `peaceful: true` for any creature), the last road and waking by hand inside `duskGuardian`, `bossStories` (five, skippable, again in the pause menu).
 - **Without a switch:** `COOP.build` 26; start spots `valeSpot=road` and `meetBrass`; notes in public pages no longer hint at story secrets.

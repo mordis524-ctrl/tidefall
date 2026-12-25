@@ -7,6 +7,7 @@ import { actorMaterial } from './graphics/actors.js';  // GRAPHICS
 // shows on the hero. Those files stay for reference only.
 import * as THREE from 'three';
 import { idleArms } from './looks/idleArms.js';
+import { stand } from './looks/stand.js';
 import { MODELS, needModel, spawnModel } from './models.js';
 import { WEAPONS, equipWeapon, equipOffhand, clearHands, fistOf } from './weapons.js';
 import { GRIPS, rad, fistFor, offFistFor, typeOf } from './data/grips.js';
@@ -154,7 +155,7 @@ export function createHero(player) {
       tickDyes(dt);
       if (hero.pending && hero.look) hero.pending = !build();
       if (!hero.mdl) return;
-      const mdl = hero.mdl, two = hero.two?.ready ? hero.two : null;
+      const mdl = hero.mdl, two = hero.two?.ready ? hero.two : null; stand(mdl, hero.gear?.weapon || hero.look?.weapon);
       const A = two ? { ...mdl.acts, idle: null, run: null, slash: null } : mdl.acts;   // TWO HANDS: its own idle, run and swings
       if (two && !hero.wasTwo) for (const k of ['idle', 'run', 'slash']) mdl.acts[k]?.setEffectiveWeight(0);
       if (hero.wasTwo && !two) for (const k of ['idle', 'run']) mdl.acts[k]?.setEffectiveWeight(hero.weights[k]);
@@ -204,7 +205,7 @@ export function createHero(player) {
       if (caster && !two) pose(mdl.body, dt);
       if (two) { const c = r => hero.slash || RAR[r]?.c || '#ffffff'; two.color = two.dual ? [c(hero.gear?.rar), c(hero.gear?.offRar)] : c(hero.gear?.rar); }
       two?.lead(hero.paused ? 0 : dt); two?.grab(hero.paused ? 0 : dt, !busy);
-      if (WEAPONS[hero.gear?.off]?.shield) guard(mdl.body);
+      if (WEAPONS[hero.gear?.off]?.shield && !MODELS[hero.key]?.ownHold) guard(mdl.body);   // the new bodies carry it on the hanging arm
       if (MODELS[hero.key]?.draw) (hero.string ??= bowString(mdl.body, MODELS[hero.key].draw, fistOf(mdl.body, 'Left'))).update(A, dt);
       hero.poser.after();    // Pose Editor corrections on top of everything
     },
