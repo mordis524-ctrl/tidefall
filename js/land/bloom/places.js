@@ -7,11 +7,12 @@ import { seeThrough } from '../looks.js';
 import { createBeds, note, puff } from './sounds.js';
 import { FLORA as F, CAVERN as K } from '../../data/land/bloomColors.js';
 import { FORDS, HOLLOW, MILL } from '../../data/land/bloomland.js';
+import { NEW } from '../../data/newLooks.js';
 
 export function createPlaces({ land, H, root, env }) {
   // ---------- the stand-in: a plain gray shape as big as the windmill will be ----------
   const G = ['#8c9096', '#a4a8ae', '#b8bcc2'], mill = sculpt(o => { o.rod(G, 5.2, 3.5, 21, 0, 10.5, 0, { n: 20 }); o.rod(G, 4.1, .4, 4.6, 0, 23.3, 0, { n: 20 }); o.rod(G, .5, .5, 3.4, 0, 20.4, 4.2, { turn: [Math.PI / 2, 0, 0] }); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + .5; o.box(G, 2.5, 12.5, .3, Math.sin(a) * 7, 20.4 + Math.cos(a) * 7, 5.9, { turn: [0, 0, -a], r: .1 }); } }, { ink: .07 });
-  mill.position.set(MILL[0], H.groundAt(...MILL) - .2, MILL[1]); mill.name = 'millStandIn'; root.add(mill);
+  mill.position.set(MILL[0], H.groundAt(...MILL) - .2, MILL[1]); mill.name = 'millStandIn'; if (!NEW.windmill) root.add(mill);   // the real one: mill.js, switch `windmill`
   // ---------- the Eyebrow: one bow of rock with a grass path on its back ----------
   const soft = { value: 0 };
   for (const b of H.bridges) {

@@ -18,6 +18,8 @@ import { createWater } from './water.js';
 import { createPlaces } from './places.js';
 import { createFinds } from './finds.js';
 import { createRides } from './rides.js';
+import { createMill } from './mill.js';
+import { NEW } from '../../data/newLooks.js';
 import { createWildFoes } from '../foes/foes.js';
 import { bloomGiants } from '../../boss/bloomGiants.js';
 import { leaveNote, takeNote } from '../../data/land/bloomPass.js';
@@ -85,6 +87,7 @@ export function createBloomland(env) {
     oldSky.visible = false; const flora = mark('flora', () => createFlora(own)); own.M = flora.M; places = mark('places', () => createPlaces({ ...own, env: { ...env, lift } }));
     parts.push(mark('sky', () => createSky(own)), flora, mark('cover', () => createCover(own)), mark('water', () => createWater(own)), places);
   }
+  const mill = NEW.windmill && !gray ? createMill(own) : null; if (mill) parts.push(mill);      // before the views: it brings a place to look up from
   const views = createViews({ player, st, enemies, scene, land, lift, toast });
   if (!gray) { own.views = views; const rides = createRides(own), finds = createFinds(own); parts.push(rides, finds); }
   const foes = createWildFoes(env, { land: 'bloomland', water: () => null });      // the land's own creatures (js/land/foes/)

@@ -153,7 +153,7 @@ function near(x, z, what) {      // no tree near a path, a camp, a boss, a view 
 }
 for (const r of RIDES) spots.push({ id: 'seed.' + r.id, name: 'A giant seed', at: r.from, map: 'wing', small: true }), secrets.push({ id: 'down.' + r.id, at: r.to });
 const { plants, solids } = grow({ land: { mill: { at: MILL } }, ground, inland, near });
-solids.push({ kind: 'mill', x: MILL[0], z: MILL[1], r: 5.4 });
+solids.push({ kind: 'mill', x: MILL[0], z: MILL[1], r: 7 });      // the real windmill (switch `windmill`) is wider than the stand-in
 const box = (a, b, c, d) => [[a, b], [c, b], [c, d], [a, d]];
 export const BLOOMLAND = {
   id: 'bloomland', name: 'The Dandledown', start: [-5, 141.5], bounds: [-195, -210, 195, 156], mapSize: 200, step: .5, lattice: 1.25, dab: 1.1,
