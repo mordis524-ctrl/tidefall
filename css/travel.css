@@ -41,3 +41,6 @@ html body:not(#_) .tierRow button.on:disabled{cursor:default;opacity:1}
 .tierRow .tierLine{flex-basis:100%;text-align:center;font:600 14px/1.35 Nunito,Inter,sans-serif;color:var(--tg-ink-2,#d9cfe8)}
 .tierRow .tierLine:empty{display:none}
 #pTier[hidden],#coTier[hidden]{display:none}
+
+/* SQUEEZE: a scene leads the hero (js/land/bloom/squeeze.js, millWake.js): only the picture and the name of the place */
+body.led :is(#top,#bottom,#bossBar,#lootL,#treasureBtn,#runPips,#tfMini,.coFriend,.coFeed){opacity:0;pointer-events:none;transition:opacity .5s}

@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { audioContext, softOut } from '../../audio.js';
 import { pot, stream } from './flora.js';
 import { note, puff } from './sounds.js';
+import { bare } from './squeeze.js';
 import { WAKE as W, MILL_LOOK as K, MILL_TURN as TURN, MILL_WORDS as WORDS } from '../../data/land/bloomMill.js';
 
 const S = Math.sin, C = Math.cos, TAU = Math.PI * 2, sat = v => Math.min(1, Math.max(0, v)), ease = k => k * k * (3 - 2 * k), out = k => 1 - (1 - k) ** 3, over = k => 1 + 2.2 * (k - 1) ** 3 + 1.2 * (k - 1) ** 2;
@@ -44,8 +45,8 @@ export function createWake(mill, own) {
   const ao = land.look.ao; const once = (id, at, fn) => { if (t >= at && !done.has(id)) { done.add(id); fn(); } };
   const skip = e => { if (t > 1 && t < W.end - 1.2 && !e.repeat) { if (e.type === 'keydown' && /^(F\d+|Shift|Control|Alt|Meta|Tab)$/.test(e.key)) return; finish(true); } };
   const listen = on => { for (const k of ['keydown', 'pointerdown']) (on ? addEventListener : removeEventListener)(k, skip, true); };
-  function start() { if (t >= 0 || mill.state.awake) return; t = 0; done = new Set(); base = mill.state.angle; shot = 0; v = 0; listen(true); }
-  function finish(cut) {
+  function start() { if (t >= 0 || mill.state.awake) return; t = 0; done = new Set(); base = mill.state.angle; shot = 0; v = 0; listen(true); bare(true); }
+  function finish(cut) { bare(false);
     listen(false); t = -1; land.look.ao = ao; const s = mill.state; s.awake = true; s.speed = Math.max(s.speed, TURN.speed); mill.lids(1); mill.light(1); mill.vines(-.2); mill.brake(1); mill.fill(1); for (let i = 0; i < 8; i++) mill.sail(i, 1); gust.material.uniforms.much.value = .5;
     const h = env.hero(); if (h) { (h.bloom ??= {}).mill = 1; env.save(); } env.st.frozen = 0; env.st.invuln = .6; own.views.look(null, { seconds: cut ? .5 : 1.7 }); if (cut || !done.has('title')) env.banner(WORDS.awake);
   }
@@ -53,7 +54,7 @@ export function createWake(mill, own) {
   return {
     start, creak, playing: () => t >= 0, stop() { if (t >= 0) finish(true); },
     update(dt, now, p) {
-      if (t < 0) { if (mill.state.awake && Math.hypot(p.x - X, p.z - Z) < 40 && !(own.views?.far > .02)) { ph += dt * 5; while (ph > 1) { ph--; spill(1, [p.x + (r() - .5) * 26, lift.heroY + 2 + 7 * r(), p.z + 8 + 6 * r()], { pal: K.petals, up: .6, wide: 2, size: .62, wind: .45 }); } } return; } t += dt; const s = mill.state; env.st.frozen = .25; env.st.invuln = Math.max(env.st.invuln || 0, 1);
+      if (t < 0) { if (mill.state.awake && Math.hypot(p.x - X, p.z - Z) < 40 && !(own.views?.far > .02)) { ph += dt * 5; while (ph > 1) { ph--; spill(1, [p.x + (r() - .5) * 26, lift.heroY + 2 + 7 * r(), p.z + 8 + 6 * r()], { pal: K.petals, up: .6, wide: 2, size: .62, wind: .45 }); } } return; } t += dt; const s = mill.state; env.st.frozen = .25; env.st.invuln = Math.max(env.st.invuln || 0, 1); env.st.led = performance.now() + 1300;
       while (shot < W.shots.length && t >= W.shots[shot].t) { const q = W.shots[shot++], f = a => [X + a[0] * B, Y + a[1] * B, Z + a[2] * B]; own.views.look({ from: f(q.from), to: f(q.to), seconds: q.seconds, cut: q.cut }); }
       // the brake
       { const q = t > 2.3 && t < 5.75 || t > 13.85 && t < 15.88; land.look.ao = q ? 0 : ao; } if (t > W.blink) { const q = Math.max(0, S(Math.PI * sat((t - W.blink) / .34))); mill.lids(1 - q); } mill.brake(ease(sat((t - W.pull) / .9)) + .06 * S(t * 30) * sat(1 - Math.abs(t - W.thud) * 3)); once('pull', W.pull, () => creak(1, 1.0, 80)); once('thud', W.thud, () => { thud(1.2); env.shake(.35); spill(26, [X + 5 * B, Y + 6.6 * B, Z + 5 * B], { pal: [K.dust], up: -.6, wide: 7, size: .5 }); });

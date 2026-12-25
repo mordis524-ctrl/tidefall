@@ -37,13 +37,15 @@ export function loadRock(which, parent) {
   }).catch(e => { out.failed = true; console.warn('squeeze:', e); });
   return out;
 }
+// while he is led, the bars and buttons are away (css/travel.css)
+export const bare = on => document.body.classList.toggle('led', on);
 // ---------- leading him through ----------
 // env = the game's hands. way = wayOf(...), y(x, z) = height of the ground, dir = +1 toward the Dandledown
 export function createLead(env, way, y) {
   let on = false, dir = 1, k = 0, want = 0, s = 0, goal = 0, t = 0; const eye = new THREE.Vector3(), look = new THREE.Vector3(), M = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), smooth = { x: 0, z: 0, ready: false };
   function low() { const back = LEAD.back, a = way.at(s - back), b = way.at(s + LEAD.ahead), g = y(...way.at(Math.max(0, s - back * .5))); eye.set(a[0], g + LEAD.high, a[1]); look.set(b[0], g + LEAD.aim, b[1]); return [eye, look]; }
   return {
-    get on() { return on; }, get s() { return s; }, get mix() { return ease(k); }, start(d, to) { on = true; dir = d; goal = to; want = 1; t = 0; }, let() { want = 0; }, stop() { on = false; want = 0; }, snap() { k = want = 1; },
+    get on() { return on; }, get s() { return s; }, get mix() { return ease(k); }, start(d, to) { bare(true); on = true; dir = d; goal = to; want = 1; t = 0; }, let() { if (want) bare(false); want = 0; }, stop() { if (want) bare(false); on = false; want = 0; }, snap() { k = want = 1; },
     update(dt, p) {
       const [at, off] = way.find(p.x, p.z); s = smooth.ready ? s + (at - s) * Math.min(1, dt * 9) : at; smooth.ready = true; k += Math.max(-dt / LEAD.up, Math.min(dt / LEAD.down, want - k)); if (!on) return; t += dt;
       if ((goal - at) * dir < .3) { on = false; return; } const n = way.at(at + dir * 2.6); env.walkTo(n[0], n[1]); env.st.invuln = Math.max(env.st.invuln || 0, .3); env.st.led = performance.now() + 700; return off;
