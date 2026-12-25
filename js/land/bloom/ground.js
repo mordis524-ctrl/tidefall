@@ -1,6 +1,6 @@
 // The painted ground of the Dandledown by daylight: turf with a fine grain near the camera, and cliffs (js/land/bloom/rock.js) with grass hanging
 // over their lips. One program for every square, only the picture differs. Colors: js/data/land/bloomColors.js (cliffs).
-import { shadeT, shadeFor } from './shade.js';
+import { shadeUniforms, shadeFor } from './shade.js';
 import * as THREE from 'three';
 import { roll } from '../paint.js';
 import { ROCK, rockColors } from './rock.js';
@@ -27,7 +27,7 @@ export function groundPaint(land, clock) {
   return map => {
     const m = new THREE.MeshLambertMaterial({ map }); m.customProgramCacheKey = () => 'tf-bloom-ground';
     m.onBeforeCompile = sh => {
-      Object.assign(sh.uniforms, C, { shT: shadeT, grain: { value: map2 }, bTime: clock, bareAt: { value: new THREE.Vector2(...land.bosses[1].at) }, bareHot: { value: new THREE.Color(BARE.glow) }, bareDeep: { value: new THREE.Color(BARE.crack) } });
+      Object.assign(sh.uniforms, C, { ...shadeUniforms, grain: { value: map2 }, bTime: clock, bareAt: { value: new THREE.Vector2(...land.bosses[1].at) }, bareHot: { value: new THREE.Color(BARE.glow) }, bareDeep: { value: new THREE.Color(BARE.crack) } });
       sh.vertexShader = 'attribute float form; varying float tfForm; varying vec3 tfAt,tfUp,tfWo;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\ntfAt=position; tfUp=normal; tfForm=form; tfWo=(modelMatrix*vec4(position,1.)).xyz;');
       sh.fragmentShader = `${shadeFor(land)} varying float tfForm; varying vec3 tfAt,tfUp,tfWo; uniform sampler2D grain; uniform float bTime; uniform vec2 bareAt; uniform vec3 bareHot,bareDeep; float tfHot=0.; vec2 tfPt(vec2 p){ return fract(sin(vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3))))*43758.5453); }
 vec2 tfCrack(vec2 p){ vec2 i=floor(p),f=fract(p),mg,mr; float md=8.; for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){ vec2 g=vec2(x,y),r=g+tfPt(i+g)*.86-f; float d=dot(r,r); if(d<md){ md=d; mr=r; mg=g; } } float e=8.; for(int y=-2;y<3;y++)for(int x=-2;x<3;x++){ vec2 g=mg+vec2(x,y),r=g+tfPt(i+g)*.86-f; if(dot(mr-r,mr-r)>.00001) e=min(e,dot(.5*(mr+r),normalize(r-mr))); } return vec2(e,tfPt(i+mg+.5).x); }
@@ -38,7 +38,7 @@ uniform vec3 ${Object.keys(C).join(',')};\n${ROCK}` + sh.fragmentShader
           float close=1.-smoothstep(5.,15.,distance(cameraPosition,tfWo)),g0=texture2D(grain,tfAt.xz/.95).r; diffuseColor.rgb*=1.+(g1-.5)*mix(.18,.62,green)+(g2-.5)*.8+(g0-.5)*close*.75;
           wind=smoothstep(.55,1.,sin(tfAt.x*.09-bTime*1.1+sin(tfAt.z*.07)*2.)*.5+.5)*green; diffuseColor.rgb*=1.+.10*wind; }    // gusts running over the hills
         diffuseColor.rgb*=mix(vec3(1.),vec3(.56,.60,.86),smoothstep(0.,-.8,tfForm)*.75); diffuseColor.rgb*=mix(vec3(1.),vec3(1.16,1.10,.86),smoothstep(0.,.7,tfForm));
-        diffuseColor.rgb*=tfShade(tfAt.xz);
+        diffuseColor.rgb*=tfShade(tfAt);
         { float sand=smoothstep(.02,.12,diffuseColor.r-diffuseColor.g)*smoothstep(.72,.9,up.y)*(1.-smoothstep(16.,30.,distance(cameraPosition,tfWo)));                  // paths and shores: fine grain and small round stones, sharp because they are worked out here
           if(sand>0.){ float speck=texture2D(grain,tfAt.xz/.55).g+texture2D(grain,tfAt.zx/.31).r-1.; diffuseColor.rgb*=1.+.34*speck*sand; vec2 q=tfAt.xz/.42; vec4 S=tfHewn(q); float d=length(S.xy*vec2(1.,1.25)),size=.13+.24*fract(S.z*7.3),on=step(.66,S.z)*sand; float body=1.-smoothstep(size-.05,size,d),shadeS=(1.-smoothstep(size,size+.16,length((S.xy-vec2(-.07,-.09))*vec2(1.,1.25))))*(1.-body);
             diffuseColor.rgb*=1.-.42*shadeS*on; vec3 stone=mix(vec3(.62,.36,.26),vec3(.98,.80,.62),fract(S.z*31.7))*(.80+.42*smoothstep(-.25,.25,S.y+S.x*.5)); diffuseColor.rgb=mix(diffuseColor.rgb,stone,body*on); } }

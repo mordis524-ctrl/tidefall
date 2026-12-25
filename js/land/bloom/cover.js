@@ -2,7 +2,7 @@
 // itself, so it is the same when you come back. Rules of the stripes and of the drifts between them: js/data/land/bloomPlants.js. Colors: bloomColors.js.
 // Grass has no color of its own: every blade takes the color of the painted ground it stands on, so a tuft never sits on the meadow like a sticker.
 // Flower heads are little pictures that look half up, half to the camera: a clean flower from the game's view and from a lookout.
-import { shadeT, shadeFor } from './shade.js';
+import { shadeUniforms, shadeFor } from './shade.js';
 import * as THREE from 'three';
 import { roll } from '../paint.js';
 import { breeze } from '../../graphics/materials.js';
@@ -48,11 +48,11 @@ export function createCover({ land, H, root, wide }) {
   const here = new THREE.Vector3(), map = art(), [x0, z0, x1, z1] = land.bounds;
   // what: x = greenery (cell), y = light, z = flower (cell) or -1, w = size of its heads
   const paint = (far = false) => { const m = leafEdge(new THREE.MeshLambertMaterial({ map, side: THREE.DoubleSide, alphaTest: .4 })); m.customProgramCacheKey = () => 'tf-bloom-cover2' + far; m.onBeforeCompile = sh => {
-    Object.assign(sh.uniforms, { shT: shadeT, nTime: breeze, nHero: { value: here }, soil: { value: wide }, field: { value: new THREE.Vector4(x0, z0, x1 - x0, z1 - z0) } });
+    Object.assign(sh.uniforms, { ...shadeUniforms, nTime: breeze, nHero: { value: here }, soil: { value: wide }, field: { value: new THREE.Vector4(x0, z0, x1 - x0, z1 - z0) } });
     sh.vertexShader = `${shadeFor(land)} attribute vec4 mid,what; uniform float nTime; uniform vec3 nHero; uniform sampler2D soil; uniform vec4 field; varying vec4 vTint; varying float vUp;\n` + sh.vertexShader
       .replace('#include <uv_vertex>', `#include <uv_vertex>
         float cell=mid.w>.5?what.z:what.x; vMapUv=(vec2(mod(cell,4.),3.-floor(cell/4.))+uv)*.25;
-        { vec3 at=instanceMatrix[3].xyz; vec2 q=(at.xz-field.xy)/field.zw; vec3 g=textureLod(soil,vec2(q.x,1.-q.y),1.).rgb; vUp=uv.y; vTint=mid.w>.5?vec4(vec3(what.y*(.86+.26*(mid.w-1.))),0.):vec4(g*what.y,1.); vTint.rgb*=tfShade(at.xz); }`)
+        { vec3 at=instanceMatrix[3].xyz; vec2 q=(at.xz-field.xy)/field.zw; vec3 g=textureLod(soil,vec2(q.x,1.-q.y),1.).rgb; vUp=uv.y; vTint=mid.w>.5?vec4(vec3(what.y*(.86+.26*(mid.w-1.))),0.):vec4(g*what.y,1.); vTint.rgb*=tfShade(at); }`)
       .replace('#include <beginnormal_vertex>', 'vec3 objectNormal=vec3(0.,1.,0.);')
       .replace('#include <defaultnormal_vertex>', 'vec3 transformedNormal=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz);')
       .replace('#include <begin_vertex>', `vec3 transformed=position; { vec3 at=(modelMatrix*vec4(instanceMatrix[3].xyz,1.)).xyz; float tall=position.y;

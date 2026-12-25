@@ -1,5 +1,5 @@
 // The rocks that lie in the meadows: four shapes made in Blender (tools/atelier/bloomland/rocks.py) in the same layers of color as the cliffs, grass on their heads.
-import { shadeT, shadeFor } from './shade.js';
+import { shadeUniforms, shadeFor } from './shade.js';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { grain } from './ground.js';
@@ -11,14 +11,14 @@ const FILE = new URL('../../../assets/models/blender/bloomland/rocks.glb', impor
 // soil = the painting of the whole land (index.js): grass on this rock then has the color of the ground right there
 export function rockPaint(land, layers = .16, soil = null) {
   const C = rockColors(land), m = new THREE.MeshLambertMaterial(), [x0, z0, x1, z1] = land.bounds; m.customProgramCacheKey = () => 'tf-bloom-rock' + (soil ? '-soil' : '');
-  m.onBeforeCompile = sh => { if (soil) Object.assign(sh.uniforms, { soil: { value: soil }, field: { value: new THREE.Vector4(x0, z0, x1 - x0, z1 - z0) } }); Object.assign(sh.uniforms, C, { shT: shadeT, grain: { value: grain() }, layers: { value: layers }, g0: { value: new THREE.Color(F.hat[0]) }, g1: { value: new THREE.Color(F.hat[2]) } });
+  m.onBeforeCompile = sh => { if (soil) Object.assign(sh.uniforms, { soil: { value: soil }, field: { value: new THREE.Vector4(x0, z0, x1 - x0, z1 - z0) } }); Object.assign(sh.uniforms, C, { ...shadeUniforms, grain: { value: grain() }, layers: { value: layers }, g0: { value: new THREE.Color(F.hat[0]) }, g1: { value: new THREE.Color(F.hat[2]) } });
     sh.vertexShader = 'attribute vec4 color; varying vec4 vK; varying vec3 vP,vU;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
       vK=color; vP=position; vU=normal;
       #ifdef USE_INSTANCING
         vP=(instanceMatrix*vec4(position,1.)).xyz; { mat3 I=mat3(instanceMatrix); vU=I*(normal/vec3(dot(I[0],I[0]),dot(I[1],I[1]),dot(I[2],I[2]))); }
       #endif`);
     sh.fragmentShader = `${shadeFor(land)} varying vec4 vK; varying vec3 vP,vU; uniform float layers; uniform vec3 g0,g1; ${soil ? 'uniform sampler2D soil; uniform vec4 field;' : ''} uniform sampler2D grain; uniform vec3 ${Object.keys(C).join(',')};\n${ROCK}` + sh.fragmentShader.replace('#include <map_fragment>', `
-      { vec3 U=normalize(vU); vec3 c=tfRock(vP,U,layers); float b=texture2D(grain,vP.xz*.31).g,bl=texture2D(grain,vP.xz*.6).r,g=smoothstep(.38,.60,vK.g+.55*(b-.5)+.35*(bl-.5)); vec3 lawn=mix(g0,g1,clamp(.45+.9*(b-.5)+.5*(bl-.5)+.25*(U.y-.6),0.,1.)); ${soil ? 'vec2 sq=(vP.xz-field.xy)/field.zw; lawn=textureLod(soil,vec2(sq.x,1.-sq.y),2.).rgb*(.80+.9*(bl-.5)+.55*(b-.5)+.24*U.y);' : ''} c=mix(c*(1.-.45*smoothstep(.0,.5,g)*(1.-g)),lawn*.90,g); diffuseColor.rgb=c*tfShade(vP.xz)*mix(.46,1.04,vK.r)${soil ? '*(1.+.38*g)' : ''}; }`); };
+      { vec3 U=normalize(vU); vec3 c=tfRock(vP,U,layers); float b=texture2D(grain,vP.xz*.31).g,bl=texture2D(grain,vP.xz*.6).r,g=smoothstep(.38,.60,vK.g+.55*(b-.5)+.35*(bl-.5)); vec3 lawn=mix(g0,g1,clamp(.45+.9*(b-.5)+.5*(bl-.5)+.25*(U.y-.6),0.,1.)); ${soil ? 'vec2 sq=(vP.xz-field.xy)/field.zw; lawn=textureLod(soil,vec2(sq.x,1.-sq.y),2.).rgb*(.80+.9*(bl-.5)+.55*(b-.5)+.24*U.y);' : ''} c=mix(c*(1.-.45*smoothstep(.0,.5,g)*(1.-g)),lawn*.90,g); diffuseColor.rgb=c*tfShade(vP)*mix(.46,1.04,vK.r)${soil ? '*(1.+.38*g)' : ''}; }`); };
   return m;
 }
 export function createRocks({ land, H, root, wide }) {
