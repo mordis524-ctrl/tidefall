@@ -65,6 +65,9 @@ def stone(Pi, at, size, turn, s, seed, tone=None, flat=False):
     bm = bmesh.new(); 
     for p in q*np.array(size)/2: bm.verts.new(p)
     bmesh.ops.convex_hull(bm, input=bm.verts); bmesh.ops.dissolve_limit(bm, angle_limit=.30, verts=bm.verts, edges=bm.edges); g = [v for v in bm.verts if not v.link_faces]; bmesh.ops.delete(bm, geom=g, context='VERTS'); bm.verts.index_update(); bm.faces.index_update(); bm.verts.ensure_lookup_table(); base = {f.index for f in bm.faces}; B_ = min(size)*(.05 if flat else .075); bmesh.ops.bevel(bm, geom=list(bm.edges), offset=B_, segments=1, affect='EDGES', profile=.5); bm.normal_update(); bm.verts.index_update()
+    for v in bm.verts:                                        # chipping an edge can throw a corner far out: back onto the stone
+        k = math.sqrt(sum((v.co[i]*2/size[i])**2 for i in range(3)))
+        if k > 1.03: v.co /= k
     M = turn; w = float(warm(np.array(s))); P1, P2 = (VIOLET, CORAL) if tone is None else tone; k = r.random(); pts = [M @ v.co+V(at) for v in bm.verts]; F = []; Cc = []
     for f in bm.faces:
         nz = (M @ f.normal).z; big = f.calc_area() > B_*max(size)*.55; v = .42+.22*k+.22*nz+(0 if big else .20*(nz > -.1)); c = pal(P1, np.array(v))*(1-w)+pal(P2, np.array(v))*w; F.append([x.index for x in f.verts])
