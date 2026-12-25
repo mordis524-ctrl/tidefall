@@ -57,7 +57,7 @@ export const MARK = { color: '#ffc02e', locked: '#4ff0e0', opacity: .95, height:
 // ---------- in menus ----------
 // Every window a controller can walk through. The one lying on top is used. at = where it starts, back = what the back button clicks
 // (nothing = the Esc key), tabs = what the bumpers switch, tabs2 = the triggers, north = what the upper button clicks, stay = there is no way back out of it,
-// soft = the world goes on around it.
+// soft = the world goes on around it, fresh = when it draws itself anew, start again at `at` (the egg becomes a pet with a line for its name).
 export const WINDOWS = [
   { root: '#padBoard' },
   { root: '#load.go', gate: true },
@@ -67,7 +67,7 @@ export const WINDOWS = [
   { root: '#treasure[open]', at: '.relic, footer button:not([hidden])', back: '[data-bag]', north: '[data-all]:not([hidden])' },
   { root: '#qBook[open]', at: '.qList button', tabs: '.qTabs button' },
   { root: 'dialog[open]', at: 'input, button' },
-  { root: '#hatch.on', at: '#hEquip, button', stay: true },
+  { root: '#hatch.on', at: '#hEquip, button', stay: true, fresh: true },
   { root: '#petBattle', at: '.pbGrand, .pbMove:not(:disabled), .pbWho button, .pbRow button', back: '.pbStop', tap: true },
   { root: '.ringWin', at: 'button.main, .who:not(:disabled), .card', back: '.close', tabs: '.tabs button' },
   { root: '#demoEnd', at: 'button.main', back: 'button:not(.main)' },

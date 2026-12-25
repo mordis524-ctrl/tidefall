@@ -34,6 +34,7 @@ js/main.js, js/controls/{scheme,moveKeys,controlsUi}.js, js/game/{start,input,wa
 - title: new hero, letter board, playing, quit, choose hero, delete asks, beach: the whole opening with nothing but the controller
 - town: Class Master window, blacksmith, Gambler, travel with the difficulty row, "Are you ready?", into a dungeon
 - talk: Bellwake's small box and map, treasure: boss, chest, cards, dual: Rogue and Gladiator, left hand, story: pause menu row, lobby, gate
+- stories: a talk with an answer in the demo's town, the journal, choosing a branch at the Class Master with the evolution (a second press no longer stops it), the Stonecutter's window. egg: hatching one
 - off: switch off = nothing of it is fetched, letters and controls as before
 - duo: walking, hitting, pointing, menu, raising the friend, unplugging in co-op, with WASD chosen in Settings
 - once by hand, not in the checks: a talk with Hattie Plum in the demo's town, the journal, the Stonecutter (a stone set), "Report a problem" (open and close)
@@ -46,6 +47,7 @@ Sizes: everything at 1280x720; fight and Bag at 1600x900 too.
 - Browsers other than Chrome. A controller the browser does not map to the standard layout will have its buttons in the wrong places.
 
 ## Weak
+- Scores by the one who built it, no blind judge: button pictures 8.5, ability bar 8, ring and button line 8.5, letter board 8.5, target mark 8, Settings list 7.5. Nobody can score the feel without a real controller.
 - In the blacksmith's window the weapon card covers part of the window while a weapon is chosen.
 - No slower walk for a half-tilted stick. Casters don't step aside when a wall is in the way (same as WASD).
 - The Creator (level builder) and the password door still need mouse and keyboard.

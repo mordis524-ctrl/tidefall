@@ -63,7 +63,7 @@ export function createPadMenu({ sfx = () => {} } = {}) {
   // The window drew itself again: the same thing if it is still there, else whatever stands where it stood
   const nameOf = el => el.id || el.dataset?.id || '';
   function again() {
-    const list = things(); if (!list.length) return choose(null); if (!last) return choose(first(list), { quiet: true });
+    const list = things(); if (!list.length) return choose(null); if (!last || win.fresh) return choose(first(list), { quiet: true });
     const id = again.id, same = id && list.find(e => nameOf(e) === id); choose(same || list[closest(last, list.map(boxOf))], { quiet: true });
   }
 

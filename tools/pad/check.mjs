@@ -1,5 +1,5 @@
 // CONTROLLER CHECK: the game played through with a pretend controller, part by part, and what it says afterward.
-//   node tools/pad/check.mjs [fight] [bag] [title] [beach] [town] [talk] [stories] [treasure] [dual] [story] [lobby] [gate] [off] [--shots folder] [--w 1280 --h 720] [--with dualWield,storyMode]     no names = all of them
+//   node tools/pad/check.mjs [fight] [bag] [title] [beach] [town] [talk] [stories] [egg] [treasure] [dual] [story] [lobby] [gate] [off] [--shots folder] [--w 1280 --h 720] [--with dualWield,storyMode]     no names = all of them
 // Every part loads the game once or twice (1 to 3 minutes each on a slow machine). A person still has to try it with a real controller.
 import { open as start } from './open.mjs';
 const A = process.argv.slice(2), arg = (k, d) => { const i = A.indexOf('--' + k); return i < 0 ? d : A[i + 1]; }, SHOTS = arg('shots', ''), size = { w: +arg('w', 1280), h: +arg('h', 720) };
@@ -123,6 +123,12 @@ const PARTS = {
     g = await open('?play&zone=applebellGreen&lvl=20&stones&new=controller', size); await g.plug(true); await g.tap('l3'); await g.tap('start', 2, 8); ok('to the Class Master', await goTo(g, '#pMaster')); await g.tap('south', 2, 20); await g.wait(800); await g.step(10); a = await look(g); await shot(g, 'branch');
     const line = () => g.eval(() => I.G.hero.line.branch); await g.tap('south', 2, 12); a = await look(g); await g.tap('south', 2, 6); for (let i = 0; i < 60 && !await line(); i++) { await g.step(8); await g.wait(120); } ok('a branch chosen by the button, and a second press doesn\'t stop it', !!await line(), a); for (let i = 0; i < 40; i++) { a = await look(g); if (a.run) break; await g.wait(150); await g.step(20); if (i % 4 === 3) await g.tap(i % 8 === 3 ? 'south' : 'east', 2, 8); } ok('and back to the town', a.run, a);
     await g.tap('start', 2, 8); ok('to the Stonecutter', await goTo(g, '#pStone')); await g.tap('south', 2, 12); a = await look(g); ok('its window', a.win?.includes('stonecutter'), a); await g.taps('down', 'right', 'down'); await shot(g, 'stonecutter'); ok('something is chosen in it', !!(await look(g)).cur); await g.tap('east', 2, 8); ok('and out', (await look(g)).win !== '#stonecutter.on', await look(g)); return g;
+  },
+  // an egg: hatch it and take the pet along, with nothing but the one button
+  async egg() {
+    const g = await open('?play&zone=drownedKeep&lvl=5&new=controller', size); await g.plug(true); await g.tap('l3'); await g.eval(async () => { const { ENEMIES } = await import('/js/data/enemies.js'), D = await import('/js/data/eggDrops.js'); const r = D.getDrops()[0]; I.G.hero.pets.eggs.push(r.pet); globalThis.__egg = r.pet; });
+    await g.tap('start', 2, 8); await goTo(g, '#pPet'); await g.tap('south', 2, 12); ok('to the egg', await goTo(g, '.eggBtn'), await look(g)); await g.tap('south', 2, 8); let a = await look(g); ok('the egg window', a.win === '#hatch.on', a); await g.tap('south', 2, 4); await g.wait(1100); await g.step(6); a = await look(g); ok('the pet is there, and the choice stands on taking it along', /Take it with me/.test(a.cur), a);
+    await shot(g, 'egg'); await g.tap('south', 2, 12); ok('it comes along', await g.eval(() => I.G.hero.pets.active === __egg), await look(g)); return g;
   },
   async treasure() {
     const g = await open('?play&zone=drownedKeep&boss&lvl=12&new=controller&stones&souls=all', size); await g.plug(true); await g.eval(() => { I.st.invuln = 1e9; }); await g.stick(0, -1, 4); for (let i = 0; i < 60 && !await g.eval(() => !!I.G.boss); i++) await g.step(10); ok('the boss is here', await g.eval(() => !!I.G.boss)); await g.eval(() => { const b = I.G.boss.g.position, p = I.player.position; C.camera.position.z += b.z + 5 - p.z; p.set(b.x, p.y, b.z + 5); }); await g.step(12); let a = await look(g); ok('and he is chosen', /captain/i.test(a.target || ''), a.target); await shot(g, 'boss');
