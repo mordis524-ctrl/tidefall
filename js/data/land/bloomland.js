@@ -115,7 +115,7 @@ for (const b of bridges) { b.ha = +ground(...b.a).toFixed(2); b.hb = +ground(...
 // ---------- names ----------
 const spots = [
   { id: 'pass', name: 'The Squeeze', at: [-4, 126], map: 'arrow' }, { id: 'look', name: 'First Look', at: [-8, 104], map: 'star' }, { id: 'ribbons', name: 'The Ribbons', at: [-12, 60], map: 'flower' }, { id: 'ribbonsEast', name: 'The Ribbons', at: [36, 62] },
-  { id: 'dawdle', name: 'The Dawdle', at: [-9, 20], map: 'drop' }, { id: 'falls', name: 'Spillover Falls', at: [58, -20], map: 'drop' }, { id: 'lake', name: 'Napwater', at: [-92, 56], map: 'drop' }, { id: 'puffwoods', name: 'The Puffwoods', at: [-120, 26], map: 'flower' }, { id: 'hollow', name: 'The Humming Hollow', at: [-139, 9], map: 'sparkle' },
+  { id: 'dawdle', name: 'The Dawdle', at: [-9, 20], map: 'drop' }, { id: 'falls', name: 'Spillover Falls', at: [58, -20], map: 'drop' }, { id: 'lake', name: 'Napwater', at: [-92, 56], map: 'drop' }, { id: 'puffwoods', name: 'The Puffwoods', at: [-120, 26], map: 'flower' }, { id: 'hollow', name: 'Humming Hollow', at: [-139, 9], map: 'sparkle' },
   { id: 'shelfLow', name: 'The Shelves', at: [96, 40], map: 'star' }, { id: 'shelfMid', name: 'The Shelves', at: [120, 40] }, { id: 'shelfTop', name: 'The top shelf', at: [156, 20] }, { id: 'eyebrow', name: 'The Eyebrow', at: [124, 45], map: 'arrow' }, { id: 'tooth', name: 'The Tooth', at: [111, 46], map: 'star', small: true }, { id: 'archUnder', name: 'Under the Eyebrow', at: [122, 45], under: true }, { id: 'cape', name: 'The west cape', at: [-168, -8] }, { id: 'northShelf', name: 'The north shelf', at: [148, -28] },
   { id: 'mill', name: 'Millstone Hill', at: [8, -45], map: 'wheel' }, { id: 'knoll', name: 'A sunny knoll', at: [-90, -57] }, { id: 'upland', name: 'The Brink', at: [-33, -120], map: 'star' }, { id: 'brinkWest', name: 'The Brink', at: [-100, -166] }, { id: 'brinkNorth', name: 'The end of the world', at: [14, -183], map: 'star' }, { id: 'ridge', name: 'The Bare Hill', at: [70, -123], map: 'skull' }, { id: 'bare', name: 'The Bare Hill', at: [94, -126] },
   { id: 'eastRim', name: 'The east meadow', at: [30, -98] }, { id: 'under', name: 'Under the falls', at: [66, -26] },
@@ -153,13 +153,13 @@ const { plants, solids } = grow({ land: { mill: { at: MILL } }, ground, inland, 
 solids.push({ kind: 'mill', x: MILL[0], z: MILL[1], r: 5.4 });
 const box = (a, b, c, d) => [[a, b], [c, b], [c, d], [a, d]];
 export const BLOOMLAND = {
-  id: 'bloomland', name: 'The Dandledown', start: [-3, 146], bounds: [-195, -210, 195, 156], mapSize: 200, step: .5, lattice: 1.5,
+  id: 'bloomland', name: 'The Dandledown', start: [-5, 141.5], bounds: [-195, -210, 195, 156], mapSize: 200, step: .5, lattice: 1.5,
   sea: -36, water: -30, wild: ground, moon: [-.42, .78, .46], farFog: .0012, bossGround: CLOCK,
   outline: null, coast: EDGE, lake: { ...LAKE, y: 1.55 }, brook: BROOK,
   terraces: [], stairs: [], ramps, roads, bridges, plots: [], solids, plants, finds: FINDS, rides: RIDES, spots, secrets, overlooks, camps, bosses, forbidden: [Array.from({ length: 20 }, (_, i) => [LAKE.at[0] + Math.sin(i / 20 * 6.2832) * (LAKE.r - 3.5), LAKE.at[1] + Math.cos(i / 20 * 6.2832) * (LAKE.r - 3.5) / 1.12])],
   mill: { at: MILL, r: 5.2 },
   regions: [   // first match wins. level = the lowest and highest level its enemies take
-    { id: 'pass', name: 'The Squeeze', level: [10, 11], poly: box(-60, 100, 60, 156) }, { id: 'bare', name: 'The Bare Hill', level: [18, 18], poly: box(72, -176, 170, -92) }, { id: 'hollow', name: 'The Humming Hollow', level: [12, 14], poly: box(-158, -8, -122, 26) },
+    { id: 'pass', name: 'The Squeeze', level: [10, 11], poly: box(-60, 100, 60, 156) }, { id: 'bare', name: 'The Bare Hill', level: [18, 18], poly: box(72, -176, 170, -92) }, { id: 'hollow', name: 'Humming Hollow', level: [12, 14], poly: box(-158, -8, -122, 26) },
     { id: 'knoll', name: 'The sunny knoll', level: [14, 16], poly: box(-124, -106, -66, -50) }, { id: 'brink', name: 'The Brink', level: [16, 18], poly: box(-200, -215, 200, -98) }, { id: 'shelves', name: 'The Shelves', level: [13, 16], poly: box(74, -92, 200, 100) },
     { id: 'puffwoods', name: 'The Puffwoods', level: [11, 14], poly: box(-200, -50, -66, 120) }, { id: 'mill', name: 'Millstone Hill', level: [13, 15], poly: box(-66, -98, 74, -12) }, { id: 'ribbons', name: 'The Ribbons', level: [10, 12], poly: box(-200, -215, 200, 160) },
   ],

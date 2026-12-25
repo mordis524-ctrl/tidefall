@@ -99,8 +99,11 @@ const SHAPES = {
     return [['cards', b.done()]];
   },
   rock(v) {
-    const a = pot(), g = new THREE.IcosahedronGeometry(1, 2), P = g.attributes.position, n = V(), k = v * 7.7 + 1, f = (x, y, z) => { const m = .82 + .16 * Math.sin(x * 2.3 + k) * Math.sin(z * 2.1 + k * 2) + .12 * Math.sin(y * 4.1 + x * 3 + k) + .07 * Math.sin(z * 7 + k); return [x * m * (1.05 + .1 * (v === 1)), Math.max(-.35, y * m * [.86, 1.25, .62][v]) + .2, z * m * .95]; };
-    for (let i = 0; i < P.count; i += 3) { const T = [0, 1, 2].map(q => f(P.getX(i + q), P.getY(i + q), P.getZ(i + q))), A = V(...T[1]).sub(V(...T[0])), B = V(...T[2]).sub(V(...T[0])); n.crossVectors(A, B).normalize(); for (const t of T) { const y = t[1] * 3.1 + .5 * Math.sin(t[0] * 2 + k) + v, c = n.y > .74 && t[1] > .35 ? ramp(F.hat, .3 + .4 * n.y + .1 * Math.sin(t[0] * 9)) : ramp(F.rock, .5 + .42 * Math.sin(y * 1.9) + .16 * n.y); a.idx.push(a.v(...t, c, n.x, n.y, n.z)); } }
+    const a = pot(), g = new THREE.IcosahedronGeometry(1, 4), P = g.attributes.position, n = V(), k = v * 7.7 + 1, sum = new Map(), key = p => p.map(q => Math.round(q * 200)).join();
+    const f = (x, y, z) => { const flat = [.86, 1.3, .62][v], m = .80 + .17 * Math.sin(x * 2.3 + k) * Math.sin(z * 2.1 + k * 2) + .11 * Math.sin(y * 4.1 + x * 3 + k) + .05 * Math.sin(z * 7 + k), ledge = 1 + .07 * Math.sign(Math.sin(y * 7.5 + k + .6 * Math.sin(x * 2))); return [x * m * ledge * 1.05, Math.max(-.35, Math.min(.86, y * 1.06) * m * flat) + .2, z * m * ledge * .95]; }, T = [];
+    for (let i = 0; i < P.count; i++) T.push(f(P.getX(i), P.getY(i), P.getZ(i)));
+    for (let i = 0; i < T.length; i += 3) { const A = V(...T[i + 1]).sub(V(...T[i])), B = V(...T[i + 2]).sub(V(...T[i])); n.crossVectors(A, B); for (let q = 0; q < 3; q++) { const o = key(T[i + q]); sum.set(o, (sum.get(o) || V(0, 0, 0)).add(n)); } }
+    for (const t of T) { n.copy(sum.get(key(t))).normalize(); const y = t[1] * 3.4 + .5 * Math.sin(t[0] * 2 + k) + v, hat = n.y > .62 + .12 * Math.sin(t[0] * 11 + t[2] * 7) && t[1] > .3, c = hat ? ramp(F.hat, .1 + .5 * n.y + .1 * Math.sin(t[0] * 9 + t[2] * 5)) : ramp(F.rock, .46 + .44 * Math.sin(y * 1.9) + .14 * n.y - .25 * Math.max(0, .35 - t[1])); a.idx.push(a.v(...t, c.multiplyScalar(hat ? .85 : .8), n.x, n.y, n.z)); }
     return [['stone', a.done()]];
   },
 };

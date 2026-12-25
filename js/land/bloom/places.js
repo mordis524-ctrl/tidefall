@@ -15,14 +15,14 @@ export function createPlaces({ land, H, root, env }) {
   // ---------- the Eyebrow: one bow of rock with a grass path on its back ----------
   const soft = { value: 0 };
   for (const b of H.bridges) {
-    const a = pot(), N = 26, W = 10, yaw = [b.uz, -b.ux], long = b.long + 5;
+    const a = pot(), N = 44, W = 24, yaw = [b.uz, -b.ux], long = b.long + 5;
     for (let k = 0; k <= N; k++) { const s = -2.5 + long * k / N, t = Math.min(1, Math.max(0, s / b.long)), cx = b.a[0] + b.ux * s, cz = b.a[1] + b.uz * s, top = b.height(cx, cz), deep = 1.7 + 6.2 * Math.abs(t * 2 - 1) ** 2.6, w = b.w / 2 + .5 + .25 * Math.sin(s * .9) + 1.6 * Math.abs(t * 2 - 1) ** 3;
-      for (let i = 0; i <= W; i++) { const q = i / W * Math.PI * 2, x = Math.cos(q), y = Math.sin(q), out = w * Math.sign(x) * Math.abs(x) ** .55, up = y > 0 ? .02 - .10 * Math.abs(x) : -deep * Math.abs(y) ** .8, h = top + up, wob = .16 * Math.sin(s * 1.7 + i * 2.1); const c = y > .25 ? ramp(F.hat, .45 + .2 * Math.sin(s * 1.3 + i)) : ramp(F.rock, .5 + .45 * Math.sin(h * 1.7 + s * .12) + .06 * y); a.v(cx + yaw[0] * (out + wob), h, cz + yaw[1] * (out + wob), c); } }
+      for (let i = 0; i <= W; i++) { const q = i / W * Math.PI * 2, x = Math.cos(q), y = Math.sin(q), out = w * Math.sign(x) * Math.abs(x) ** .55, up = y > 0 ? .02 - .10 * Math.abs(x) : -deep * Math.abs(y) ** .8, h = top + up, wob = .16 * Math.sin(s * 1.7 + i * 2.1); const c = y > .25 ? (Math.abs(x) < .62 ? ramp(['#d8984c', '#f0b868', '#f8cc84'], .5 + .3 * Math.sin(s * 2.1 + i * 3)) : ramp(F.hat, .4 + .3 * Math.sin(s * 1.9 + i * 2))) : ramp(F.rock, .5 + .45 * Math.sin(h * 1.7 + s * .12) + .06 * y); a.v(cx + yaw[0] * (out + wob), h, cz + yaw[1] * (out + wob), c); } }
     for (let k = 0; k < N; k++) for (let i = 0; i < W; i++) { const p = k * (W + 1) + i; a.idx.push(p, p + W + 1, p + 1, p + 1, p + W + 1, p + W + 2); }
     const g = a.done(); g.computeVertexNormals(); const m = new THREE.Mesh(g, seeThrough(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), { soft })); m.castShadow = m.receiveShadow = true; m.userData.painted = true; m.name = 'eyebrow'; root.add(m);
   }
   // ---------- the sealed way down ----------
-  const at = [HOLLOW[0] + 1, HOLLOW[1] - 13.2], y = LEVEL(H, HOLLOW), cave = new THREE.Group(); cave.position.set(at[0], y, at[1]); cave.name = 'cavernGate';
+  const at = [HOLLOW[0] + 1, HOLLOW[1] - 9.4], y = LEVEL(H, HOLLOW), cave = new THREE.Group(); cave.position.set(at[0], y, at[1]); cave.name = 'cavernGate'; cave.rotation.x = -.26; cave.scale.setScalar(1.08);
   const rock = sculpt(o => {                                                    // the mouth: a ring of leaning stones round a dark hole
     for (let i = 0; i < 9; i++) { const a = -1.62 + i / 8 * 3.24, r = 5.1, s = 1.9 + .5 * Math.sin(i * 2.3); o.box(F.rock, s, 2.9 + .5 * Math.cos(i * 3), 3.4, Math.sin(a) * r, 1.2 + Math.cos(a) * r * 1.02, -.6 + .3 * Math.sin(i * 5), { turn: [.05 * i % .2, .2 * Math.sin(i * 4), -a], r: .5 }); }
     o.rod(['#1c1238', '#2c1c58'], 4.6, 4.6, .6, 0, 1.5, -1.3, { turn: [Math.PI / 2, 0, 0], n: 28 });
@@ -36,21 +36,23 @@ export function createPlaces({ land, H, root, env }) {
   seal.position.set(0, 2.9, .06); seal.userData.painted = true;
   const gems = sculpt(o => { const C = K.crystal; for (const [r, h, x, yy, z, tx, tz] of [[.62, 3.6, -4.9, -.3, 1.3, .12, .30], [.42, 2.3, -5.9, -.3, 1.9, .2, .55], [.36, 1.5, -4.1, -.3, 2.2, .3, .12], [.7, 4.3, 5, -.3, .9, .08, -.26], [.45, 2.6, 6, -.3, 1.6, .2, -.5], [.32, 1.4, 4.2, -.3, 2.2, .3, -.1], [.5, 2.6, -2.9, 6.6, .2, .3, .45], [.62, 3.4, 0, 7.2, 0, .22, -.05], [.46, 2.4, 2.8, 6.7, .2, .3, -.5], [.3, 1.4, -1.5, 7.2, .5, .45, .25], [.3, 1.3, 1.6, 7.3, .5, .5, -.3]]) o.crystal(C, r, h, x, yy, z, { turn: [tx, r * 9, tz], lit: 1, dark: .3 });
     for (let i = 0; i < 17; i++) { const a = -2.5 + i * .31, d = 9.5 + 3.4 * Math.sin(i * 5.1), x = Math.sin(a) * d * .95, z = 13 - Math.cos(a) * d * .8; if (z < 3 || Math.abs(x) < 3 || Math.hypot(x, z - 13) > 11.6) continue; for (let k = 0; k < 3; k++) o.crystal(C, .13 + .10 * ((i + k) % 3), .5 + .55 * ((i * 3 + k) % 4) / 2, x + k * .34 - .3, -.1, z + .22 * k, { turn: [.3 * Math.sin(i + k * 2), i, .35 * Math.cos(i * 2 + k)], lit: 1, dark: .3 }); } });
-  const halo = glow(K.body, 15, { strength: .55 }), pool = glow(K.light, 17, { flat: true, strength: .42 }); halo.position.set(0, 3.4, 1.4); pool.position.set(0, .16, 5.4); cave.add(rock, seal, gems, halo, pool); root.add(cave);
+  const halo = glow(K.body, 15, { strength: .7 }), pool = glow(K.body, 17, { flat: true, strength: .7 }); halo.position.set(0, 3.4, 1.4); pool.position.set(0, .16, 5.4); cave.add(rock, seal, gems, halo, pool); root.add(cave);
   // rays that climb out of the seams
-  const rays = new THREE.Mesh(new THREE.PlaneGeometry(11, 13, 1, 1).translate(0, 6.5, 0), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { t: seal.material.uniforms.t, c: { value: new THREE.Color(K.light) }, b: { value: new THREE.Color(K.body) } }, vertexShader: 'varying vec2 u; void main(){ u=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: `varying vec2 u; uniform float t; uniform vec3 c,b; void main(){ float x=(u.x-.5)*(1.6-.8*u.y),r=.5+.5*sin(x*23.+t*.4),q=.5+.5*sin(x*41.-t*.27+2.); float a=pow(r*q,1.6)*smoothstep(.5,.1,abs(u.x-.5))*pow(1.-u.y,1.5)*smoothstep(0.,.12,u.y); gl_FragColor=vec4(mix(b,c,r)*a*.55,1.);\n#include <colorspace_fragment>\n}` })); rays.position.set(0, .2, 1.1); rays.renderOrder = 7; cave.add(rays);
+  const rays = new THREE.Mesh(new THREE.PlaneGeometry(11, 13, 1, 1).translate(0, 6.5, 0), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { t: seal.material.uniforms.t, c: { value: new THREE.Color(K.light) }, b: { value: new THREE.Color(K.body) } }, vertexShader: 'varying vec2 u; void main(){ u=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: `varying vec2 u; uniform float t; uniform vec3 c,b; void main(){ float x=(u.x-.5)*(1.6-.8*u.y),r=.5+.5*sin(x*23.+t*.4),q=.5+.5*sin(x*41.-t*.27+2.); float a=pow(r*q,1.6)*smoothstep(.5,.1,abs(u.x-.5))*pow(1.-u.y,1.5)*smoothstep(0.,.12,u.y); gl_FragColor=vec4(mix(b,c,r)*a*.30,1.);\n#include <colorspace_fragment>\n}` })); rays.position.set(0, .2, 1.1); rays.renderOrder = 7; cave.add(rays);
 
   const wet = (x, z) => { let m = Math.max(0, Math.hypot(x - land.lake.at[0], z - land.lake.at[1]) - land.lake.r) + 12; for (const [a, b] of land.brook) m = Math.min(m, Math.hypot(a - x, b - z)); return Math.max(Math.max(0, 1 - m / 22) * .5, Math.max(0, 1 - Math.hypot(x - 66, z + 30) / 48)); };
-  const beds = createBeds(), U = seal.material.uniforms; let knock = 0, away = true, chime = 2;
+  const beds = createBeds(), U = seal.material.uniforms; let wide = 0, knock = 0, away = true, chime = 2;
   return {
     soft, cave, mill,
     update(dt, t, p) {
       const d = Math.hypot(p.x - at[0], p.z - at[1] - 2), close = Math.max(0, 1 - d / 44); beds.update(dt, Math.min(1, Math.max(0, H.groundAt(p.x, p.z) / 34)), close, wet(p.x, p.z));
       U.near.value += (Math.max(0, 1 - d / 12) - U.near.value) * Math.min(1, dt * 2); chime -= dt; if (chime < 0 && close > .35) { chime = 1.6 + Math.random() * 3; note([659, 784, 988, 1175, 1319][Math.random() * 5 | 0], { dur: 2.2, peak: .035 * close }); }
+      wide += (THREE.MathUtils.smoothstep(24 - d, 0, 12) - wide) * Math.min(1, dt * 2);
       if (d < 3.4 && away && knock <= 0) { away = false; knock = 1; puff({ dur: 1.4, peak: .2, from: 160, to: 60 }); for (const [i, f] of [220, 330, 440, 660, 880].entries()) note(f, { dur: 3, peak: .09, delay: .5 + i * .16 }); env.shake(.25); env.toast('Something behind the door hums your note back. It stays shut.'); } if (d > 9) away = true;
       if (knock > 0) knock -= dt / 2.4; U.ring.value = knock > 0 ? 1 - knock : 0;
     },
+    frameScale() { return 1 + .35 * wide; }, lookout: () => 4 * wide,
     frame(cam, dt, t) { U.t.value = t; halo.material.opacity = .75 + .25 * Math.sin(t * 1.1); gems.scale.setScalar(1); pool.material.opacity = .7 + .3 * Math.sin(t * 1.1 + .4); },
   };
 }
-const LEVEL = (H, [x, z]) => H.groundAt(x, z - 6);
+const LEVEL = (H, [x, z]) => H.groundAt(x, z - 4);

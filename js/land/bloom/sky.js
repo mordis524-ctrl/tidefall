@@ -10,7 +10,8 @@ function cloudArt() {                                                  // four c
     const ox = (n % 2) * H, oy = (n >> 1) * H, balls = []; g.save(); g.beginPath(); g.rect(ox, oy, H, H); g.clip();
     for (let i = 0; i < 74; i++) { const u = r() * 2 - 1, top = (1 - u * u) * [230, 170, 270, 130][n] * (.45 + .55 * r()), x = ox + H / 2 + u * 180, y = oy + 400 - top * Math.pow(r(), .6); balls.push([x, y, 26 + 46 * (1 - Math.abs(u)) * (.6 + .5 * r())]); }
     balls.sort((a, b) => a[1] - b[1]);
-    for (const [x, y, q] of balls) { const h = Math.min(1, Math.max(0, (oy + 420 - y) / 290)), f = g.createRadialGradient(x - q * .38, y - q * .45, q * .1, x, y, q); const c = h > .55 ? A.cloud : h > .22 ? A.cloudMid : A.cloudLow; f.addColorStop(0, c[0]); f.addColorStop(.62, c[1]); f.addColorStop(.93, c[2]); f.addColorStop(1, c[2] + '00'); g.fillStyle = f; g.beginPath(); g.arc(x, y, q, 0, 7); g.fill(); }
+    for (const [x, y, q] of balls) { const h = Math.min(1, Math.max(0, (oy + 420 - y) / 290)), f = g.createRadialGradient(x - q * .38, y - q * .45, q * .1, x, y, q); const c = h > .55 ? A.cloud : h > .22 ? A.cloudMid : A.cloudLow; f.addColorStop(0, c[0]); f.addColorStop(.45, c[0]); f.addColorStop(.86, c[1]); f.addColorStop(1, c[1] + '00'); g.fillStyle = f; g.beginPath(); g.arc(x, y, q, 0, 7); g.fill(); }
+    { const f = g.createLinearGradient(0, oy + 90, 0, oy + 440); f.addColorStop(0, '#ffffff00'); f.addColorStop(.6, A.cloudLow[1] + '10'); f.addColorStop(1, A.cloudLow[1] + 'd0'); g.globalCompositeOperation = 'source-atop'; g.fillStyle = f; g.fillRect(ox, oy, H, H); g.globalCompositeOperation = 'source-over'; }
     g.restore();
   }
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
@@ -35,7 +36,7 @@ export function createSky({ land, H, root, scene, sunDir }) {
       }` });
     const o = new THREE.Mesh(g, m); o.frustumCulled = false; return o;
   }
-  const far = []; for (let i = 0; i < 44; i++) { const a = i / 44 * 6.283 + r() * .12, d = 330 + 80 * r(), big = 70 + 110 * r() ** 2; far.push({ x: Math.sin(a) * d, z: Math.cos(a) * d - 20, y: -34 + big * .36 + 26 * r() * (i % 3 === 0), w: big * 1.5, h: big * 1.15, n: i % 4, k: .55 + .4 * r() }); }
+  const far = []; for (let i = 0; i < 44; i++) { const a = i / 44 * 6.283 + r() * .12, d = 330 + 80 * r(), big = 90 + 150 * r() ** 2; far.push({ x: Math.sin(a) * d, z: Math.cos(a) * d - 20, y: -40 + big * .42, w: big * 1.5, h: big * 1.15, n: i % 4, k: .55 + .4 * r() }); }
   far.sort((a, b) => Math.hypot(b.x, b.z) - Math.hypot(a.x, a.z)); const towers = clouds(far, 1); towers.renderOrder = -40; towers.name = 'towers'; root.add(towers);
   // ---------- the sea of clouds: a wide floor of soft waves, and thick banks along the foot of the cliffs ----------
   const floor = new THREE.Mesh(new THREE.RingGeometry(20, 430, 72, 10).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ fog: false, uniforms: { t: time, a: col(A.sea[0]), b: col(A.sea[1]), c: col(A.sea[2]), haze: col(A.low) },

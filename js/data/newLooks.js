@@ -31,6 +31,7 @@ export const NEW = {
   staff: true, crystalstaff: true, moonstaff: true, wand: true, emberwand: true, dagger: true, kris: true, stiletto: true,
   longbow: true, shortbow: true, recurvebow: true, battleaxe: true, cleaver: true, morningstar: true, runeblade: true, claymore: true,   // Dec 22, made by Claude
   owltotem: true, seedtotem: true,
+  bloomland: false,     // BLOOM: the Dandledown, the first land attached to Bellwake Vale, and the crack in the rim that leads there (docs/BLOOMLAND.md). Waits for the owner. Try: ?play&zone=bellwake&new=bloomland&valeSpot=pass&lvl=12
   soulFlames: true,     // on by the owner's word (Dec 24; frozen glass with black marks, 1:28 pm). SOULS: all twelve are flames of glass with their own mark cut in. The old balls: &old=soulFlames (js/data/soulFlames.js)
   tidestones: true,     // the five gem pictures, one per rank
   // extras

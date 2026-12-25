@@ -21,6 +21,7 @@ import {breeze} from './breeze.js';
 import {clipping,sightline} from './visibility.js';
 import {NEW} from '../data/newLooks.js';
 import {clearings as demoSpots} from '../data/demo/places.js';
+import {passHere} from '../zones/bellwake.js';import {createPass} from './pass.js';   // BLOOM
 import {createDemoVale} from '../demo/vale.js';   // DEMO
 import {shutGate} from './shutGate.js';
 import {VESPER_PLACE as GATE} from '../data/vesperlock.js';
@@ -113,7 +114,7 @@ function* tile(i,j,clearings,bitmap,mask){
     if(free(a,b)&&drifts.every(d=>Math.hypot(d.a-a,d.b-b)>6.2))drifts.push({a,b,c:Math.cos(turn),s:Math.sin(turn),r});
   }
   // A tree that lost its spot moves to another one in the same tile, so the forest stays as full. Its own random numbers.
-  const M=stream(seed^0x2f6e2b1),open=(a,b)=>insideTile(a,b)&&inside(a,b)&&!wet(a,b)&&!reserved(a,b)&&!byGate(a,b)&&Math.hypot(a+10,b-105)>=7.25
+  const M=stream(seed^0x2f6e2b1),open=(a,b)=>insideTile(a,b)&&inside(a,b)&&!passHere(a,b)&&!wet(a,b)&&!reserved(a,b)&&!byGate(a,b)&&Math.hypot(a+10,b-105)>=7.25
     &&!path(a,b)&&!path(a-1,b)&&!path(a+1,b)&&dist(a,b,den)>=16&&!near(a,b,clearings,4)&&!near(a,b,posts,9)&&treeRoom(a,b)&&grove(a,b);
   function elsewhere(pal,k,s){
     for(let n=0;n<40;n++){
@@ -128,10 +129,10 @@ function* tile(i,j,clearings,bitmap,mask){
     if(k===22)yield;   // the trees are placed, now the small things
     const a=x+R()*span,b=z+R()*span,s=.66+R()*.66;
     if(!inside(a,b)){
-      if(dist(a,b,grotto)<21||Math.abs(Math.hypot(a,b)-135)<4)add(crag,a,b,s*(a<-160?3.9:1.5),R()*6);
+      if(dist(a,b,grotto)<21||Math.abs(Math.hypot(a,b)-135)<4&&!passHere(a,b)/* BLOOM */)add(crag,a,b,s*(a<-160?3.9:1.5),R()*6);
       continue;
     }
-    if(reserved(a,b)||byGate(a,b)||Math.hypot(a+10,b-105)<7.25||path(a,b)||near(a,b,posts,5)||dist(a,b,den)<16||near(a,b,clearings,4))continue;
+    if(passHere(a,b)||reserved(a,b)||byGate(a,b)||Math.hypot(a+10,b-105)<7.25||path(a,b)||near(a,b,posts,5)||dist(a,b,den)<16||near(a,b,clearings,4))continue;
     if(wet(a,b)){if(k%3===0)add(lily,a,b,s);continue;}
     const key=region(a,b),pal=palette(key),cave=a<-160;
     if(k<22&&!cave&&!near(a,b,posts,9)&&!near(a,b,trunks,5)&&!path(a-1,b)&&!path(a+1,b)&&grove(a,b)&&(treeRoom(a,b)||(elsewhere(pal,k,s),false))){
@@ -283,6 +284,7 @@ export function createVale(env){
   const quest=village(env,trip.state),hamlet=villageLooks(env,trip.state),told={lines:()=>trip.state.note||trip.state.reading||quest.lines(),act:id=>{if(!trip.strange.act(id)&&!roam.act(id))quest.act(id);}},talk=NEW.demo?()=>{}/* DEMO: js/demo/valeTalk.js */:dialogue(told);
   const draw=chart(env,trip),music=chorus(env,trip.state);
   const demo=trip.demo=NEW.demo?createDemoVale(env,trip,land,told):null;   // DEMO
+  const squeeze=NEW.bloomland&&!NEW.demo?createPass(env,trip):null;   // BLOOM: the way to the Dandledown
   let bowed=0;const gate=NEW.vesperlock&&env.bossScene?.his?shutGate(env,trip.state):null;
   const fx=chimes(env),weather=eventLooks(env,trip.state);
   env.kits.orison=song;env.types.orison=whale;
@@ -348,13 +350,14 @@ export function createVale(env){
       demo?.reset();gate?.reset();hidden.reset();roam.reset();birds.reset();vista.reset();quest.reset();
       if(trip.state.won)trip.state.heard.clear();
       land.cancel();trip.reset();
-      if(review){env.travelTo(...review);review=null;}
+      if(review){env.travelTo(...review);review=null;}squeeze?.reset();/* BLOOM */
     },
     update(dt,t,boss,won){
       vista.update(dt);palace(t,vista.watching()||!!demo?.watching());if(gate){gate.update(dt);bowed=Math.max(0,Math.min(1,bowed+(boss?.type==='vesperlock'?dt*1.6:-dt*.8)));land.flowers(bowed);}
       quest.update();trip.update(dt,boss,won);if(turf)turf.group.visible=!trip.state.away;if(!trip.state.away){land.update();turf?.update();}/* DEMO: the Vale waits as it is while you are in the cave */hamlet(t,dt);doors.update(t,!!demo?.watching());
       birds.update(t,dt);roam.update(dt,t);hidden.update(t,dt);talk();
       demo?.update(t,dt);   // DEMO
+      squeeze?.update(dt,t);   // BLOOM
       weather(t);music(t);wind(t,!!trip.state.away);flight(t,trip.state);dress(t,trip.state);draw(t);fx.preview(t,trip.state);
     }
   };

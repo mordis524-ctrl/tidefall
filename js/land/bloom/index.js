@@ -18,6 +18,7 @@ import { createWater } from './water.js';
 import { createPlaces } from './places.js';
 import { createFinds } from './finds.js';
 import { createRides } from './rides.js';
+import { leaveNote, takeNote } from '../../data/land/bloomPass.js';
 
 const PX = 11, RIM = 4, FAR_PX = 2.4, KEEP = 14;          // the same numbers as in js/land/land.js
 const mark = (name, fn) => { const t = performance.now(), r = fn(); performance.measure('land ' + name, { start: t }); return r; };
@@ -84,12 +85,13 @@ export function createBloomland(env) {
   const views = createViews({ player, st, enemies, scene, land, lift, toast });
   if (!gray) { own.views = views; const rides = createRides(own), finds = createFinds(own); parts.push(rides, finds); }
   const camps = createCamps(env, { ...land, camps: gray ? [] : land.camps.filter(c => c.foes.every(f => ENEMIES[f])) }, H, regionAt);
-  let last = performance.now(), region = null, soon = 0;
+  let leaving = true, last = performance.now(), region = null, soon = 0;
   const kept = { p: new THREE.Vector3(), q: new THREE.Quaternion() }, review = params.has('play') && land.spots.find(s => s.id === params.get('spot'));
   const live = {
     land, H, lift, root, camps, parts, covered, bridges, people: [], look: views.look, act: id => parts.some(p => p.act?.(id)), clickAt: (p, e) => parts.some(q => q.clickAt?.(p, e)), pace: () => parts.reduce((k, p) => k * (p.pace?.() ?? 1), 1), fall: () => false, hands: () => false,
     update(dt) {
-      camps.update(dt); for (const p of parts) p.update?.(dt, clock.value, player.position);
+      camps.update(dt); if (player.position.z > 146.5 && !leaving) { leaving = true; leaveNote('bloomland'); if (env.enter('bellwake') === false) leaving = false; } if (player.position.z < 144) leaving = false;      // back through the Squeeze
+      for (const p of parts) p.update?.(dt, clock.value, player.position);
       const r = regionAt(player.position.x, player.position.z);
       if (r !== region) { soon += dt; if (soon > .6) { region = r; soon = 0; banner(r.name); } } else soon = 0;
       env.hud(region?.name || land.name);

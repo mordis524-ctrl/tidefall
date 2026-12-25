@@ -9,7 +9,7 @@ export function sculpt(make, { ink = .035, shadow = true } = {}) {
   const parts = [[], []], M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler();
   function put(geo, pal, x, y, z, { turn = [0, 0, 0], size = [1, 1, 1], lit = 0, up = true, dark = .12 } = {}) {
     let g = geo.index ? geo.toNonIndexed() : geo.clone(); g.deleteAttribute('uv'); g.computeBoundingBox(); const b = g.boundingBox, P = g.attributes.position, C = new Float32Array(P.count * 3), list = Array.isArray(pal) ? pal : [pal, pal];
-    const N = g.attributes.normal; for (let i = 0; i < P.count; i++) { const h = (P.getY(i) - b.min.y) / Math.max(.001, b.max.y - b.min.y), c = ramp(list, up ? h * .85 + .08 + dark * N.getY(i) : .5 + .4 * N.getY(i)); C.set([c.r, c.g, c.b], i * 3); }
+    const N = g.attributes.normal; for (let i = 0; i < P.count; i++) { const h = (P.getY(i) - b.min.y) / Math.max(.001, b.max.y - b.min.y), c = ramp(list, up ? h * .85 + .08 + dark * N.getY(i) : .5 + .4 * N.getY(i)); C.set(lit ? [c.r * .92, c.g * .92, c.b * .92] : [c.r * .62, c.g * .6, c.b * .62], i * 3); }
     g.setAttribute('color', new THREE.BufferAttribute(C, 3)); g.applyMatrix4(M.compose(V(x, y, z), Q.setFromEuler(E.set(...turn)), V(...size))); parts[lit ? 1 : 0].push(g); return api;
   }
   const soft = (w, h, d, r = .12) => { const g = new THREE.BoxGeometry(w, h, d, 4, 4, 4), P = g.attributes.position, c = V(); r = Math.min(r, w / 2.2, h / 2.2, d / 2.2); for (let i = 0; i < P.count; i++) { const p = V(P.getX(i), P.getY(i), P.getZ(i)); c.set(Math.max(-w / 2 + r, Math.min(w / 2 - r, p.x)), Math.max(-h / 2 + r, Math.min(h / 2 - r, p.y)), Math.max(-d / 2 + r, Math.min(d / 2 - r, p.z))); p.sub(c); if (p.lengthSq() > 1e-9) p.setLength(r); p.add(c); P.setXYZ(i, p.x, p.y, p.z); } g.computeVertexNormals(); return g; };
@@ -33,6 +33,6 @@ function join(list) {
 let disc = null;
 export function glow(color, size, { flat = false, strength = 1 } = {}) {
   disc ??= (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), f = g.createRadialGradient(64, 64, 2, 64, 64, 64); for (const [t, a] of [[0, 1], [.25, .55], [.55, .18], [1, 0]]) f.addColorStop(t, `rgba(255,255,255,${a})`); g.fillStyle = f; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); })();
-  const m = { map: disc, color: new THREE.Color(color).multiplyScalar(strength), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false };
+  const m = { map: disc, color: new THREE.Color(color).multiplyScalar(strength * .5), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false };
   const o = flat ? new THREE.Mesh(new THREE.PlaneGeometry(size, size).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial(m)) : new THREE.Sprite(new THREE.SpriteMaterial(m)); if (!flat) o.scale.set(size, size, 1); o.userData.painted = true; return o;
 }
