@@ -24,7 +24,7 @@ export function createArrival(own) {
       if (!began) { if (!own.views || !(rock.ready || rock.failed)) return; begin(); } lead.update(dt, p); draft.update(now);
       if (lead.on && !sweeping && lead.s > LEAD.dandle.rise) lead.let(); if (!lead.on && t < 0) lead.let();
       if (sweeping && t < 0 && lead.s > V.at) { t = 0; blow = .001; listen(true); lead.low(); const [e, l] = lead.low(); start.e.copy(e); start.l.copy(l); rush(); }
-      if (t >= 0) { t += dt; env.st.invuln = Math.max(env.st.invuln || 0, 1); if (!lead.on) env.st.frozen = .2; if (t > V.title && !told) { told = true; env.banner(land.name); chord(); } if (t > V.end) done(); }
+      if (t >= 0) { t += dt; env.st.invuln = Math.max(env.st.invuln || 0, .5); env.st.led = performance.now() + 900; if (!lead.on) env.st.frozen = .2; if (t > V.title && !told) { told = true; env.banner(land.name); chord(); } if (t > V.end) done(); }
       if (blow) { blow += dt; if (blow > 9) blow = 0; }
     },
     frame(cam, dt, now) {

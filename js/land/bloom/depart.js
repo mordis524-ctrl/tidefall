@@ -1,0 +1,31 @@
+// LEAVING BELLWAKE THROUGH THE CRACK (switch `squeeze`): the rock of the Vale's half. A few steps behind the curtain of blossom he runs on by himself, the
+// camera sinks between the walls, warm light grows at the far end, and in that light the next land loads. Used by js/bellwake/pass.js. Numbers: bloomSqueeze.js.
+import * as THREE from 'three';
+import { loadRock, wayOf, createLead, createDraft, createGleam, rush, LEAD, AIRS } from './squeeze.js';
+import { PASS } from '../../data/land/bloomPass.js';
+import { throughRock } from '../../ui/loading.js';
+
+export function createDeparture(env, root) {
+  const way = wayOf(PASS.path), y = () => 0, rock = loadRock('vale', root), lead = createLead(env, way, y), draft = createDraft(root, way, y, { from: 6, to: 41, n: 60 }), end = way.at(41.5), gleam = createGleam(root, end, 0, { w: 13, h: 15 });
+  // the light he runs toward: a warm wall of it behind the last rock, brightest where the way goes on
+  const glow = new THREE.Mesh(new THREE.PlaneGeometry(46, 34).translate(0, 15, 0), new THREE.ShaderMaterial({ side: THREE.DoubleSide, fog: false, uniforms: { a: { value: new THREE.Color(AIRS.core) }, b: { value: new THREE.Color(AIRS.gold) }, c: { value: new THREE.Color(AIRS.rose) } }, vertexShader: 'varying vec2 u; void main(){ u=position.xy; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+    fragmentShader: `varying vec2 u; uniform vec3 a,b,c; void main(){ vec2 q=u-vec2(0.,6.5); float d=length(q*vec2(1.,.8)), w=atan(q.x,q.y), ray=.5+.5*sin(w*13.+1.5*sin(w*5.)), hot=exp(-d*d*.045); vec3 k=mix(b,a,exp(-d*d*.02)); k=mix(k,c,smoothstep(7.,18.,d)); k*=1.+.16*ray*smoothstep(1.,5.,d);
+      float h1=2.9+.5*sin(u.x*.55+1.)+.2*sin(u.x*1.7), h2=1.5+.35*sin(u.x*.8+4.)+.12*sin(u.x*2.9); k=mix(k,mix(b,vec3(.55,.62,.22),.35),.55*smoothstep(h1+.12,h1-.12,u.y)*(1.-hot*.6)); k=mix(k,mix(b,vec3(.42,.58,.16),.6),.6*smoothstep(h2+.1,h2-.1,u.y)); k=mix(k,a,.75*smoothstep(1.1,-.2,u.y)); k+=a*hot*.55; gl_FragColor=vec4(k,1.);
+#include <colorspace_fragment>
+}` })); glow.position.set(way.at(47)[0], 0, way.at(47)[1]); glow.userData.painted = true; glow.name = 'squeeze:end'; root.add(glow);
+  const at = new THREE.Vector3(), turn = new THREE.Quaternion(), warm = new THREE.Color(AIRS.dust), was = new THREE.Color(); let held = false, armed = false, fog = 0, k = 0;
+  return {
+    rock, lead, ready: () => rock.ready || rock.failed, pace: () => lead.on ? LEAD.pace : 1,
+    /** true = the next land may load now */
+    update(dt, t, p, s) {
+      draft.update(t); lead.update(dt, p); gleam.u.t.value = t; k += ((lead.on ? 1 : 0) - k) * Math.min(1, dt * 1.6); const deep = Math.min(1, Math.max(0, (s - 8) / 28)); gleam.u.k.value = .25 * deep * deep; for (const m of rock.over) m.visible = lead.mix > .45;
+      if (s < LEAD.vale.from - 2) armed = true; if (armed && s > LEAD.vale.from && !lead.on) { armed = false; lead.start(1, 40.5); rush(); throughRock(AIRS.loading); }
+      return p.z < PASS.go;
+    },
+    refused() { lead.stop(); throughRock(''); },      // the way is shut (a friend has not said yes): the picture goes back to normal
+    reset() { lead.stop(); armed = false; },
+    // only for the drawing: the follow camera itself stays where it is
+    frame(cam, fogs) { if (lead.mix <= 0) return; held = true; at.copy(cam.position); turn.copy(cam.quaternion); lead.pose(cam); cam.updateMatrixWorld(); if (fogs) { fog = fogs.density; was.copy(fogs.color); fogs.color.lerp(warm, .55 * lead.mix * Math.min(1, lead.s / 38)); fogs.density = fog * (1 - .3 * lead.mix); } },
+    restore(cam, fogs) { if (!held) return; held = false; cam.position.copy(at); cam.quaternion.copy(turn); cam.updateMatrixWorld(); if (fogs) { fogs.density = fog; fogs.color.copy(was); } },
+  };
+}

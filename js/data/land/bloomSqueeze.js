@@ -1,7 +1,7 @@
 // SQUEEZING THROUGH THE PASS between Bellwake and the Dandledown (switch `squeeze`): every number, color and word. Code: js/land/bloom/squeeze.js.
 // Rock: tools/atelier/bloomland/pass (build.sh). The way itself: PATH in bloomPass.js (Bellwake's half) and PASS in bloomland.js (the other half).
 export const ROCK = {
-  vale: { file: 'assets/models/blender/bloomland/pass_vale.glb', at: [98, 0, -98], light: 1.0, green: 1.0 },
+  vale: { file: 'assets/models/blender/bloomland/pass_vale.glb', at: [98, 0, -98], light: 1.2, green: 1.2 },
   dandle: { file: 'assets/models/blender/bloomland/pass_dandle.glb', at: [-6, 14.4, 127], light: .82, green: .95 },
 };
 // s = meters along the way, counted from Bellwake's side in both halves. The hero runs by himself between from and to, the camera sinks behind him.
@@ -19,4 +19,4 @@ export const REVEAL = {
     { t: 9.4, eye: [-2.0, 35.0, 84.0], look: [8, 44, -58] },
   ],
 };
-export const AIRS = { seed: '#fffdf0', petals: ['#fffdf4', '#ffe9a8', '#ff9ac0', '#ffc83c'], light: '#ffe9b0', dust: '#fff0c8', loading: 'assets/art/loading_pass.webp' };
+export const AIRS = { seed: '#fffdf0', petals: ['#fffdf4', '#ffe9a8', '#ff9ac0', '#ffc83c'], light: '#ffe9b0', dust: '#fff0c8', core: '#f4dc98', gold: '#dc9c48', rose: '#b8543c', loading: 'assets/art/loading_pass.webp' };

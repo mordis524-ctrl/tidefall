@@ -44,6 +44,9 @@ html{background:#1b1f58}body{margin:0}
 #load.go{cursor:pointer}#load.go :is(.ldBar,.ldTip){opacity:0}
 #load.go .ldGo{opacity:1}#load.go .ldGo::before{animation:ldGlow 1.9s ease-in-out infinite alternate}
 @keyframes ldGlow{from{opacity:.25}to{opacity:1}}
+/* through the crack in the rock (js/land/bloom/depart.js): its own picture, and the light at the end grows with the bar */
+#load.rock{background:#3a2030}#load.rock .ldLamp,#load.rock .ldLogo{display:none}#load.rock .ldArt{transition:none}#load.rock .ldArt img{filter:brightness(calc(.62 + var(--k)*.5));transform:scale(calc(1.02 + var(--k)*.16));transform-origin:50% 40%;transition:transform 1.2s ease-out,filter 1.2s}
+#load.rock .ldArt::after{content:'';position:absolute;inset:0;opacity:calc(.12 + var(--k)*.88);transition:opacity 1.2s;background:radial-gradient(ellipse 30% 55% at 50% 38%,#fff6d8,#ffe9b0b0 35%,#ffd98a40 65%,#ffd98a00)}#load.rock .ldShade{background:linear-gradient(#2a102000 50%,#2a1020b0 86%,#2a1020e0)}
 /* the password door stands in front of the same picture */
 #load:is(.door,.quiet) .ldFoot{visibility:hidden}
 /* a place with a painted title of its own (js/zoneTitle/): that picture is the screen, only the bar stands on it */
@@ -101,7 +104,7 @@ globalThis.tfStyles=Promise.all(links.map(l=>new Promise(done=>{l.onload=l.onerr
   <div class="ldFoot"><div class="ldPlace"></div><div class="ldTip"></div><div class="ldBar"><div class="ldTube"><i></i></div><div class="ldHead"></div></div><div class="ldGo">Click to begin</div></div>
 </div>
 <script>/* he comes from another place: the name and the words are the ones he was just reading */
-try{const c=JSON.parse(sessionStorage.getItem('tf_loading')||'null'),l=document.getElementById('load');if(c&&Date.now()-c.t<60000){l.classList.add('words','zone');l.querySelector('.ldPlace').textContent=c.name;l.querySelector('.ldTip').textContent=c.tip;}else if(/[?&](play|zone|boss|bossTest|wave|travel)\b/.test(location.search))l.classList.add('zone');}catch(e){}</script>
+try{const c=JSON.parse(sessionStorage.getItem('tf_loading')||'null'),l=document.getElementById('load');if(c&&Date.now()-c.t<60000){l.classList.add('words','zone');l.querySelector('.ldPlace').textContent=c.name;l.querySelector('.ldTip').textContent=c.tip;if(/^assets\/art\/\w+\.webp$/.test(c.art||'')){l.classList.add('rock');l.querySelector('.ldArt img').src=c.art;}}else if(/[?&](play|zone|boss|bossTest|wave|travel)\b/.test(location.search))l.classList.add('zone');}catch(e){}</script>
 <div id="top"><h1>Tidefall</h1><span class="chip" id="heroName"></span><span class="chip" id="wave">Wave 1</span><span class="chip" id="gold">0 gold</span><span class="chip" id="lvl">Lv 1</span><button class="chip" id="bagBtn" type="button">Bag · I</button><button class="chip" id="sndBtn" type="button" title="Sound volume (N)">Sound</button></div>
 <div id="lowhp"></div>
 <div id="bossBar"><div class="nm">The Drowned Captain</div><div class="bb"><i></i><b style="left:50%"></b><b style="left:25%"></b></div></div>

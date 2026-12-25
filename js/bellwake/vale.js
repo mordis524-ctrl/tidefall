@@ -321,9 +321,9 @@ export function createVale(env){
   return {
     people:[...folk,...letters].map(n=>({x:n.at[0],z:n.at[1]})), // WASD: a click walks up to them
     sleepers:()=>birds.dusk?.stand?[birds.dusk.stand]:[],   // FLUTTER: a boss who only stands there
-    gate,dusk:birds.dusk,waiting:()=>residentsWaiting()||!!foes?.waiting(),...(foes?{foes,herds,plain:()=>foes.plain()}:{}),   // PEACE
+    gate,dusk:birds.dusk,waiting:()=>residentsWaiting()||!!foes?.waiting()||!!squeeze?.waiting(),...(squeeze?.half?{pace:()=>squeeze.pace()}:{}),...(foes?{foes,herds,plain:()=>foes.plain()}:{}),   // PEACE
     warm:()=>[...(foes?.warm()||[]),...(birds.dusk?.warm()||[]),...(warmResidents()||[]),...(demo?.warm?.()||[])]/* DEMO */, // SPEED: js/game/warmFight.js
-    vista(cam){vista.frame(cam);demo?.frame(cam);},restore(cam){demo?.restore(cam);vista.restore(cam);},
+    vista(cam){vista.frame(cam);demo?.frame(cam);squeeze?.frame(cam);},restore(cam){squeeze?.restore(cam);demo?.restore(cam);vista.restore(cam);},
     clickAt:(p,e)=>!!demo?.clickAt(p,e)||!!birds.dusk?.clickAt(e),demo,   // DEMO + THE GUARDIAN: a click on him while he sleeps
     struck:()=>birds.dusk?.struck()||[],cast(slot){birds.dusk?.cast(slot);},   // THE GUARDIAN: hitting him wakes him
     pollDoors:doors.poll,

@@ -63,11 +63,13 @@ export function coverUntil(ready) {
   el.className = 'quiet'; el.style.cssText = 'transition:none'; doc.body.append(el); const t0 = Date.now();
   (function look() { if (state !== 'up') return; if (ready() || Date.now() - t0 > 15000) { el.style.cssText = ''; fade(); } else setTimeout(look, 50); })();
 }
+/** The way leads through the crack in the rock (js/land/bloom/depart.js): then its picture stands on this screen, and gets lighter as the bar fills. */
+let rock = ''; export function throughRock(picture) { rock = picture; if (picture) new Image().src = picture; }
 /** He goes somewhere else: the same screen comes back over this place, and the next page starts with the same words. */
 export function leave(name = '') {
   if (!el) return; const tip = nextLine(); state = 'leaving'; k = 0;
-  put('tf_loading', JSON.stringify({ name, tip, t: Date.now() }), sessionStorage);
-  el.classList.remove('go', 'door', 'quiet'); el.classList.add('zone', 'words'); part('.ldPlace').textContent = name; part('.ldTip').textContent = tip;
+  put('tf_loading', JSON.stringify({ name, tip, t: Date.now(), ...(rock && { art: rock }) }), sessionStorage);
+  el.classList.remove('go', 'door', 'quiet'); el.classList.add('zone', 'words'); if (rock) { el.classList.add('rock'); part('.ldArt img').src = rock; } part('.ldPlace').textContent = name; part('.ldTip').textContent = tip;
   el.style.cssText = 'opacity:0;--k:0;transition:opacity .4s'; addEventListener('pageshow', e => { if (e.persisted) location.reload(); });   // the browser's Back button
   doc.body.append(el); void el.offsetWidth; el.style.opacity = 1;
 }

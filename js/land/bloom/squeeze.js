@@ -17,12 +17,20 @@ export function wayOf(P) {
   return { at, find, long };
 }
 // ---------- the rock ----------
+// moss and grass on it get their blades here: the baked picture alone is too coarse for them
+function mossy(m) {
+  m.customProgramCacheKey = () => 'tf-squeeze-moss'; m.onBeforeCompile = sh => { sh.vertexShader = 'varying vec3 tfAt;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\ntfAt=position;');
+    sh.fragmentShader = `varying vec3 tfAt; float h2(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); } float n2(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y); }\n` + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+      { vec3 c=diffuseColor.rgb; float green=smoothstep(1.02,1.35,c.g/max(.001,max(c.r,c.b))); vec2 q=tfAt.xz+tfAt.y*vec2(.3,.8); float b=n2(vec2(q.x*13.+2.5*n2(q*1.9),q.y*3.6)), t=n2(q*2.3+4.), f=n2(vec2(q.x*30.+3.*n2(q*3.),q.y*8.)); diffuseColor.rgb*=mix(1.,(.52+.85*smoothstep(.2,.8,b))*(.72+.5*t)*(.85+.3*f),green); }`); };
+}
+// thin leaves are lit alike from both sides
+const bothSides = m => { m.customProgramCacheKey = () => 'tf-squeeze-leaf'; m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', 'vec3 normal=normalize(vNormal), nonPerturbedNormal=normal;'); }; };
 export function loadRock(which, parent) {
   const K = ROCK[which], group = new THREE.Group(), out = { group, over: [], ready: false, failed: false }; group.position.set(...K.at); group.name = 'squeezeRock'; parent.add(group);
   const gl = new GLTFLoader(); gl.setMeshoptDecoder(MeshoptDecoder); gl.loadAsync(K.file).then(g => {
     let rock = null, green = null; g.scene.updateMatrixWorld(true); g.scene.traverse(o => { if (!o.isMesh) return; const m = o.material, q = o.geometry;
-      if (m.map) { if (!rock) { m.map.anisotropy = 4; rock = new THREE.MeshLambertMaterial({ map: m.map, normalMap: m.normalMap, color: new THREE.Color().setScalar(K.light) }); rock.normalScale.set(1.1, 1.1); } }
-      else green ??= new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, color: new THREE.Color().setScalar(K.green) });
+      if (m.map) { if (!rock) { m.map.anisotropy = 4; rock = new THREE.MeshLambertMaterial({ map: m.map, normalMap: m.normalMap, color: new THREE.Color().setScalar(K.light) }); rock.normalScale.set(1.1, 1.1); mossy(rock); } }
+      else green ??= new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, color: new THREE.Color().setScalar(K.green) }), bothSides(green);
       if (!m.map) { const N = q.attributes.normal, F = new Float32Array(N.count * 3); for (let i = 0; i < N.count; i++) { const x = N.getX(i) * .45, y = Math.abs(N.getY(i)) * .4 + .75, z = N.getZ(i) * .45 + .2, l = Math.hypot(x, y, z); F.set([x / l, y / l, z / l], i * 3); } q.setAttribute('normal', new THREE.BufferAttribute(F, 3)); }
       const n = new THREE.Mesh(q, m.map ? rock : green); n.matrixAutoUpdate = false; n.matrix.copy(o.matrixWorld); n.castShadow = !!m.map; n.receiveShadow = true; n.userData.painted = true; n.name = 'squeeze:' + o.name; group.add(n); if (/^(Over|Hang)/.test(o.name)) { out.over.push(n); n.visible = false; } });
     out.ready = true;
@@ -38,7 +46,7 @@ export function createLead(env, way, y) {
     get on() { return on; }, get s() { return s; }, get mix() { return ease(k); }, start(d, to) { on = true; dir = d; goal = to; want = 1; t = 0; }, let() { want = 0; }, stop() { on = false; want = 0; }, snap() { k = want = 1; },
     update(dt, p) {
       const [at, off] = way.find(p.x, p.z); s = smooth.ready ? s + (at - s) * Math.min(1, dt * 9) : at; smooth.ready = true; k += Math.max(-dt / LEAD.up, Math.min(dt / LEAD.down, want - k)); if (!on) return; t += dt;
-      if ((goal - at) * dir < .3) { on = false; return; } const n = way.at(at + dir * 2.6); env.walkTo(n[0], n[1]); env.st.invuln = Math.max(env.st.invuln || 0, .3); return off;
+      if ((goal - at) * dir < .3) { on = false; return; } const n = way.at(at + dir * 2.6); env.walkTo(n[0], n[1]); env.st.invuln = Math.max(env.st.invuln || 0, .3); env.st.led = performance.now() + 700; return off;
     },
     // the low picture, mixed with the game's own camera
     pose(cam, lift = 0) { if (k <= 0) return false; const [a, b] = low(); M.lookAt(a, b, up); q.setFromRotationMatrix(M); a.y -= lift; const e = ease(k); cam.position.lerp(a, e); cam.quaternion.slerp(q, e); return true; }, low,
