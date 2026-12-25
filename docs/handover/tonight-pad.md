@@ -36,13 +36,13 @@ js/main.js, js/controls/{scheme,moveKeys,controlsUi}.js, js/game/{start,input,wa
 - talk: Bellwake's small box and map, treasure: boss, chest, cards, dual: Rogue and Gladiator, left hand, story: pause menu row, lobby, gate
 - off: switch off = nothing of it is fetched, letters and controls as before
 - duo: walking, hitting, pointing, menu, raising the friend, unplugging in co-op, with WASD chosen in Settings
+- once by hand, not in the checks: a talk with Hattie Plum in the demo's town, the journal, the Stonecutter (a stone set), "Report a problem" (open and close)
 - tools/coop/rules.mjs: all good
 Sizes: everything at 1280x720; fight and Bag at 1600x900 too.
 
 ## Not tested
 - A real controller, real rumble, sound and full screen after only a controller button. If the browser refuses, a line says that it wants a click or a key.
-- Built, never run: the journal, the people who owe you one, Redmoon (doors, ring, card house, tower, pet battles), the boat, the finds in the demo's Vale, choosing a branch at the Class Master and the evolution screen, the Stonecutter's window, "Report a problem", the wheel of words in co-op (hold the right stick's click).
-- Quests: `near()` was written from the code; no talk in the demo's town was started with it.
+- Built, never run: the people who owe you one, Redmoon (doors, ring, card house, tower, pet battles), the boat, the finds in the demo's Vale, choosing a branch at the Class Master and the evolution screen, the wheel of words in co-op (hold the right stick's click).
 - Browsers other than Chrome. A controller the browser does not map to the standard layout will have its buttons in the wrong places.
 
 ## Weak
