@@ -87,7 +87,7 @@ export function createBloomland(env) {
   const views = createViews({ player, st, enemies, scene, land, lift, toast });
   if (!gray) { own.views = views; const rides = createRides(own), finds = createFinds(own); parts.push(rides, finds); }
   const foes = createWildFoes(env, { land: 'bloomland', water: () => null });      // the land's own creatures (js/land/foes/)
-  const KINDS = [...new Set(land.camps.flatMap(c => c.foes))]; parts.push({ waiting: () => !foes.ready(), warm: () => KINDS.map(k => foes.body(k)?.body).filter(Boolean) });      // everybody drawn once under the loading screen
+  parts.push({ waiting: () => foes.waiting(), warm: () => foes.warm() });      // everybody drawn once under the loading screen
   const giants = params.has('nogiants') ? null : bloomGiants(env); if (giants) parts.push({ update: dt => giants.update(dt), frameScale: z => giants.frameScale(z), lookout: () => giants.lookout(), act: id => giants.act(id), reset: () => giants.reset(), waiting: () => !!giants.waiting?.(), warm: () => giants.warm?.() || [] });
   const camps = createCamps(env, { ...land, camps: gray ? [] : land.camps.filter(c => c.foes.every(f => ENEMIES[f])) }, H, regionAt, foes.ready);
   let leaving = true, last = performance.now(), region = null, soon = 0;

@@ -8,7 +8,7 @@ import { ribbonAt, KIND_OF } from '../../data/land/bloomPlants.js';
 
 const CELL = .86, REACH = 26, MOST = 4200, S = 256;
 const DRIFTS = {   // [most of it, some, a few]: 0 meadow grass, 1 butter grass, 2 poppies, 3 tulips, 4 daisies, 5 cornflowers, 6 cosmos, 7 buttercups, 8 small clocks, 9 clover, 10 feather grass, 11 thorns, 12 lavender, 13 ferns, 14 bells, 15 dry stalks
-  ribbon: [[0, 9, 4], [0, 1, 8], [0, 9, 7]], puff: [[0, 13, 8], [9, 8, 4], [13, 14, 0], [0, 12, 8]], shelf: [[1, 10, 3], [0, 1, 7], [10, 12, 1], [1, 0, 2]], hill: [[0, 1, 5], [0, 9, 4], [1, 0, 12]], brink: [[10, 1, 6], [10, 12, 8], [1, 0, 7], [10, 6, 1]], bare: [[15, 11, 11], [11, 15, 15]],
+  ribbon: [[0, 4, 8], [9, 7, 4], [0, 9, 14], [7, 9, 0]], puff: [[0, 13, 8], [9, 8, 4], [13, 14, 0], [14, 9, 8], [0, 12, 8]], shelf: [[1, 10, 3], [3, 0, 7], [10, 12, 1], [1, 2, 0], [7, 1, 9]], hill: [[0, 5, 7], [5, 9, 4], [1, 12, 0], [9, 4, 14]], brink: [[10, 6, 1], [10, 12, 8], [1, 7, 0], [6, 10, 4]], bare: [[15, 11, 11], [11, 15, 15]],
 };
 const TALL = [1, 1.1, 1.12, 1.05, .95, 1, 1.12, .85, 1.15, .6, 1.3, 1.1, 1.05, .95, 1, 1.05];
 function art() {
@@ -63,8 +63,8 @@ export function createCover({ land, H, root }) {
   function grows(i, j) {
     const key = i * 65536 + j; let v = memo.get(key); if (v !== undefined) return v; v = null;
     const x = (i + .05 + .9 * roll(i, j, 1)) * CELL, z = (j + .05 + .9 * roll(i, j, 2)) * CELL, r = ribbonAt(land, x, z), e = roll(i, j, 6), q = roll(i, j, 4);
-    if (r ? q < 1 - .7 * r.edge ** 4 : q < .30 + .42 * (.5 + .5 * Math.sin(x * .21 + Math.sin(z * .17) * 2) * Math.sin(z * .19 + 1.3))) if (!bare(x, z)) {
-      const D = r ? [KIND_OF[r.i], KIND_OF[r.i], 0] : patch(x, z, DRIFTS[land.paintAt(x, z)] || DRIFTS.hill), k = D[e < .64 ? 0 : e < .9 ? 1 : 2];
+    if (r ? q < 1 - .7 * r.edge ** 4 : q < .40 + .44 * (.5 + .5 * Math.sin(x * .21 + Math.sin(z * .17) * 2) * Math.sin(z * .19 + 1.3))) if (!bare(x, z)) {
+      const D = r ? [KIND_OF[r.i], KIND_OF[r.i], 0] : patch(x, z, DRIFTS[land.paintAt(x, z)] || DRIFTS.hill), k = D[e < .58 ? 0 : e < .86 ? 1 : 2];
       v = { x, z, y: H.groundAt(x, z) - .05, k, s: (r ? 1.04 : .92) * TALL[k] * (.75 + .5 * roll(i, j, 7)), a: roll(i, j, 8) * 6.28, l: .88 + .26 * roll(i, j, 9) };
     }
     if (memo.size > 90000) memo.clear(); memo.set(key, v); return v;

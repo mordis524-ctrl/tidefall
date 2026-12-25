@@ -149,7 +149,7 @@ const roadNear = (x, z, r) => roads.some(o => toPath(o.pts, x, z)[0] < o.w / 2 +
 function near(x, z, what) {      // no tree near a path, a camp, a boss, a view or anything one can find
   const t = what === 'tree', d = (p, r) => Math.hypot(p[0] - x, p[1] - z) < r;
   return bosses.some(b => d(b.at, b.r + (t ? 13 : 2))) || camps.some(c => d(c.at, t ? 8.5 : 5)) || spots.some(s => d(s.at, t ? 5 : 3)) || secrets.some(s => d(s.at, 3.5)) || FINDS.some(f => d(f.at, t ? 6 : f.room || 4)) || overlooks.some(o => d(o.at, t ? 17 : 7) || (t && z < o.at[1] + 2 && o.id === 'look' && Math.abs(x - o.at[0]) < 16 && z > 60))
-    || d(HOLLOW, 19) || d(LAKE.at, LAKE.r + 1) || d(FALLS, t ? 13 : 7) || d(TOOTH, 9) || toPath(BROOK, x, z)[0] < (t ? 6 : 3.4) || roadNear(x, z, t ? 2.6 : .9) || Math.abs(ground(x, z + 3) - ground(x, z)) > (t ? 1.8 : 9) || bridges.some(b => toPath([b.a, b.b], x, z)[0] < 6);
+    || d(HOLLOW, 19) || (t && toPath([[56, -124], [74, -122], [90, -126]], x, z)[0] < 11) || d(LAKE.at, LAKE.r + 1) || d(FALLS, t ? 13 : 7) || d(TOOTH, 9) || toPath(BROOK, x, z)[0] < (t ? 6 : 3.4) || roadNear(x, z, t ? 2.6 : .9) || Math.abs(ground(x, z + 3) - ground(x, z)) > (t ? 1.8 : 9) || bridges.some(b => toPath([b.a, b.b], x, z)[0] < 6);
 }
 for (const r of RIDES) spots.push({ id: 'seed.' + r.id, name: 'A giant seed', at: r.from, map: 'wing', small: true }), secrets.push({ id: 'down.' + r.id, at: r.to });
 const { plants, solids } = grow({ land: { mill: { at: MILL } }, ground, inland, near });
