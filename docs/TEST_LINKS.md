@@ -11,8 +11,8 @@ Switch `openCamera`, off for everybody. Dandledown, Warrior, alone. Works once i
 
 | What | Link | Ask him | His answer |
 |---|---|---|---|
-| **Play it** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=openCamera | 1. Does the camera ever bother you? 2. Pressing and holding: do both feel right? 3. Does the third hit feel big? 4. Do you want the whole game like this? | |
-| The same with the FPS meter | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=openCamera&fps | What FPS on the balcony, in the flowers, in a fight? | |
+| **Play it** (second version, Dec 25, evening: his buttons, weight, dummies) | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=openCamera | 1. Is he still clunky? 2. Dash: L1 or the stick twice? 3. Did you miss the jump or the heavy hit? 4. Is the camera far enough? 5. Do you want the whole game like this? | First version, 4:15 pm: "combat felt okay", body clunky, camera a little too close, wants his own buttons, dummies, crystals on the ground |
+| The same with the FPS meter | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=openCamera&fps | A photo after a few minutes: are there still hiccups, and at what time? | First version: 118 on average, 24 hiccups (the meter also counted the loading screen) |
 | The old camera at the same spot, to compare | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=bloomland,windmill&fps | | |
 
 ## Looking out over the Dandledown (Dec 25, afternoon)

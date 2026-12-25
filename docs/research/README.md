@@ -57,3 +57,4 @@ Each topic file has its own list. These decide the most work, so start here:
 - [18-how-heroes-stand.md](18-how-heroes-stand.md): how heroes stand with one sword, two weapons, a shield (Dec 25)
 - [19-open-camera.md](19-open-camera.md): a camera behind the hero, and how fighting changes (Dec 25)
 - [20-big-world-feel.md](20-big-world-feel.md): lands that feel as big as Xenoblade, far trees as pictures, loading that feels good, the land above the treetops (Dec 25)
+- [21. Fast fighting that feels good](21-fast-fighting-feel.md): buttons and body feel of six games, and what to change in ours (Dec 25)
