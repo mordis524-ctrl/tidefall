@@ -46,7 +46,7 @@ uniform vec3 ${Object.keys(C).join(',')};\n${ROCK}` + sh.fragmentShader
             diffuseColor.rgb*=mix(1.,.86+.30*A.y,in_); diffuseColor.rgb*=1.+.16*in_*smoothstep(wide+.02,wide+.10,big)*(1.-smoothstep(wide+.10,wide+.34,big)); float hole=(1.-smoothstep(wide*.45,wide+.03,big))*in_,fine=(1.-smoothstep(.0,.045,small))*in_*.5; diffuseColor.rgb=mix(diffuseColor.rgb,bareDeep,max(hole,fine));
             tfHot=hole*(1.-smoothstep(0.,wide*.75,big))*smoothstep(21.,6.,bd)*(.55+.45*sin(bTime*1.35-bd*.32)); } } }
         float lip=.045*sin(tfAt.x*1.7+tfAt.z*1.3)+.05*sin(tfAt.x*4.1-tfAt.z*3.3)+.10*(g1-.5);
-        float steep=1.-smoothstep(.66,.72,up.y+lip*.8);
+        float steep=1.-smoothstep(.64,.70,up.y+lip*.8+.30*(texture2D(grain,tfAt.xz*.23).g-.5)+.14*(texture2D(grain,tfAt.zx*.71).g-.5));
         if(steep>0.){
           float b2=texture2D(grain,vec2(tfAt.x+tfAt.z,tfAt.y*1.3)*.29).g; vec3 rock=tfRock(tfAt,up,1.);
           float hang=smoothstep(.55,.66,up.y+.34*(b2-.5)+.6*lip); rock=mix(rock,c_moss*(.60+.5*g1)*mix(.7,1.,smoothstep(.53,.62,up.y+.10*(b2-.5)+.6*lip)),hang);       // grass hanging over the lip
