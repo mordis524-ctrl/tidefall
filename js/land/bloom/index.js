@@ -19,6 +19,7 @@ import { createPlaces } from './places.js';
 import { createFinds } from './finds.js';
 import { createRides } from './rides.js';
 import { createMill } from './mill.js';
+import { createArrival } from './arrive.js';
 import { NEW } from '../../data/newLooks.js';
 import { createWildFoes } from '../foes/foes.js';
 import { bloomGiants } from '../../boss/bloomGiants.js';
@@ -82,11 +83,12 @@ export function createBloomland(env) {
     env.atlas.vale = { hint: 'No bells here. Hold on to a seed and let the wind carry you.', location: () => [player.position.x, player.position.z], survey: (hero, log) => land.spots.filter(s => s.map && log.seen(s.at)).map(s => ({ at: s.at, name: s.name, icon: s.map, color: '#ffda81', small: s.small })), status: () => [regionAt(player.position.x, player.position.z).name, ''], atBell: () => false };
   }
 
-  let places = null; const own = { land, H, root, scene, sunDir, env: { ...env, lift }, lift };
+  let places = null, arrival = null; const own = { land, H, root, scene, sunDir, env: { ...env, lift }, lift };
   if (!gray) {
     oldSky.visible = false; const flora = mark('flora', () => createFlora(own)); own.M = flora.M; places = mark('places', () => createPlaces({ ...own, env: { ...env, lift } }));
     parts.push(mark('sky', () => createSky(own)), flora, mark('cover', () => createCover(own)), mark('water', () => createWater(own)), places);
   }
+  if (NEW.squeeze && !gray) parts.push(arrival = createArrival(own));      // the rock of the pass and the first look over the land
   const mill = NEW.windmill && !gray ? createMill(own) : null; if (mill) parts.push(mill);      // before the views: it brings a place to look up from
   const views = createViews({ player, st, enemies, scene, land, lift, toast });
   if (!gray) { own.views = views; const rides = createRides(own), finds = createFinds(own); parts.push(rides, finds); }

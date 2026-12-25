@@ -1,0 +1,22 @@
+// SQUEEZING THROUGH THE PASS between Bellwake and the Dandledown (switch `squeeze`): every number, color and word. Code: js/land/bloom/squeeze.js.
+// Rock: tools/atelier/bloomland/pass (build.sh). The way itself: PATH in bloomPass.js (Bellwake's half) and PASS in bloomland.js (the other half).
+export const ROCK = {
+  vale: { file: 'assets/models/blender/bloomland/pass_vale.glb', at: [98, 0, -98], light: 1.0, green: 1.0 },
+  dandle: { file: 'assets/models/blender/bloomland/pass_dandle.glb', at: [-6, 14.4, 127], light: .82, green: .95 },
+};
+// s = meters along the way, counted from Bellwake's side in both halves. The hero runs by himself between from and to, the camera sinks behind him.
+export const LEAD = {
+  pace: .74, back: 6.6, high: 2.9, ahead: 10, aim: 3.3, down: 1.5, up: 1.2,        // how fast he goes; the low camera: meters behind and above him, what it looks at; seconds to sink and to rise
+  vale: { from: 15, to: 38 }, dandle: { from: 5.5, to: 44.5, rise: 36 },           // vale: at `to` the next land loads; dandle: `rise` = here the camera lets go when he has seen the view before
+};
+// The first time he comes out: the camera flies on past him and up. t = seconds after he has reached the light. eye and look in the land's meters
+export const REVEAL = {
+  at: 37.2, end: 9.4, title: 3.3, gust: .15, stop: 1.5,
+  keys: [
+    { t: 1.5, eye: [-8.6, 17.4, 113.0], look: [-7.0, 20.5, 60] },
+    { t: 3.4, eye: [-11.5, 20.5, 106.0], look: [0, 33, -40] },
+    { t: 6.2, eye: [-9.0, 29.0, 95.0], look: [6, 42, -58] },
+    { t: 9.4, eye: [-2.0, 35.0, 84.0], look: [8, 44, -58] },
+  ],
+};
+export const AIRS = { seed: '#fffdf0', petals: ['#fffdf4', '#ffe9a8', '#ff9ac0', '#ffc83c'], light: '#ffe9b0', dust: '#fff0c8', loading: 'assets/art/loading_pass.webp' };

@@ -32,6 +32,7 @@ export const NEW = {
   longbow: true, shortbow: true, recurvebow: true, battleaxe: true, cleaver: true, morningstar: true, runeblade: true, claymore: true,   // Dec 22, made by Claude
   owltotem: true, seedtotem: true,
   bloomland: false,     // BLOOM: the Dandledown, the first land attached to Bellwake Vale, and the crack in the rim that leads there (docs/BLOOMLAND.md). Waits for the owner. Try: ?play&zone=bellwake&new=bloomland&valeSpot=pass&lvl=12
+  squeeze: false,       // BLOOM: the pass between Bellwake and the Dandledown with real rock: the hero squeezes through, the camera sinks behind him, and the first time he comes out it flies over the land (js/land/bloom/squeeze.js, arrive.js, numbers js/data/land/bloomSqueeze.js). Waits for the owner. &spot=arrive: only the coming out, &flight: the flight every time
   windmill: false,      // BLOOM: the real windmill on Millstone Hill in the Dandledown, asleep (js/land/bloom/mill.js, numbers and words js/data/land/bloomMill.js). Waits for the owner. &mill=ready: the brake by its door wakes it, &mill=awake: it turns
   dangerMarks: false,   // the tide seal by the names of elites, rares and bosses: how dangerous he is for YOU (js/data/bossMarks.js, js/marks/). Waits for the owner
   butterflyFriend: false, // FLUTTER: the blue butterfly comes along and warns once about a boss who is far too strong (js/butterfly/, numbers and words js/data/butterflyFriend.js). Waits for the owner

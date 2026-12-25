@@ -46,6 +46,7 @@ G.vale=ZONE.openVale?(ZONE.land?.make==="bloom"?(await import("../land/bloom/ind
   bossScene,boss:()=>G.boss, // VESPERLOCK: the door scene and whether he is up (js/bellwake/shutGate.js)
   atlas, // MAP: give the chart access to this journey
   hero:()=>G.hero,save:saveNow,enter:travel.enter, // OPENWORLD: door discovery and run transfer
+  walkTo(x,z){moveTo.set(x,0,z);G.moving=true;G.held=false;st.target=st.pick=null;}, // BLOOM: he goes on by himself (js/land/bloom/squeeze.js)
   travelTo(x,z){camera.position.x+=x-player.position.x;camera.position.z+=z-player.position.z;player.position.set(x,.02,z);G.moving=G.held=false;st.target=st.pick=null;}, // OPENWORLD:
   local(type,x,z,def){makeEnemy(type,x,z,def);return enemies.at(-1);}, // Bellwake named encounters
   reach:()=>basicAttack().rangeM, // THE GUARDIAN: from how far the hero strikes
