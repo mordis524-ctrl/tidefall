@@ -59,7 +59,16 @@ BOTS
 - **Moves:** made by numbers on the shared skeleton, the way the two-handed ones were (tools/blender-heroes/rig, Python, no Blender window needed). Bodies: Rogue, both Warriors. The hit lands `DUAL.hit` = .115 s into a .4 s strike and scales with attack speed; a picture of the frame in which the damage is dealt shows the blade in front of the enemy. Each blade draws its own slash along its real path, in the color of its rarity.
 - **The two-handed run** (weakest part, 7): the weapon hangs low at the right hip with the blade trailing, swings with the steps and turns its broad side to the camera. Ranger and Mage bodies keep the old run (their cloth needs the raw models; they never carry a two-hander).
 
-SCORES
+**Scores** (blind, two different judges, still pictures; two tries, as the rule says). Not over 8, so both stay test links until the owner says otherwise.
+
+| | First try | Second try | What is still weak |
+|---|---|---|---|
+| Rogue, two daggers | 6 | 7 (standing 7.5, running 7, swings 7.5, both 7, slash 6) | The slash of the double cut ends in blunt, square pieces: taper it to a point (js/fx/heavyTrail.js). Right after the double cut the blades bunch up |
+| Gladiator, sword and axe | 7 | 7 (standing 6.5, running 6.5, swings 7.5, both 7, slash 7) | The axe stands in front of his face from the side, and sticks out stiffly when he runs: lower and further out |
+| Two-handed run | 6.5 to 7 (the old one) | 7.5 | The big blade rolls a little too much from step to step |
+| Bag with two hands | 7 for clarity, 7 for looks | not scored again | Changed since: the damage number no longer drops when a second weapon goes in, and the left weapon no longer covers his face there |
+
+No hand ever hangs unused; both judges checked for that.
 
 ## Not checked
 - A person playing any of it. Real speed. Sound by ear. The pictures are stills, so nobody has judged the motion.
