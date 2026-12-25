@@ -1,5 +1,12 @@
 # Handoff
 
+## 2026-12-25 (midday) - Claude (Opus 5.6): the windmill, second version, on main, off (`windmill`)
+- **New:** eyes under the roof that both show in the last picture, eyelids with lashes, a camera that sinks and looks up in front of the mill, vines that bend, one that stretches and tears in slow motion, and a furnished miller's room behind the cut walls. Files and rules: docs/BLOOMLAND.md, last chapter.
+- **Blind, three passes, a fresh helper each time: 7.7, 7.8, 7.9** (the first version had 7.3). The 9 was not reached, and the score only crept up at the end, so I stopped. Best: from far away 8.6, the room 8.1. Weakest: the vines 7.1, the game camera near it 7.4. List: docs/POLISH_LIST.md.
+- **Checked:** the film without a new shader, clicks, a walk all the way around, and with the switch off seven pages without errors after merging the newest `main`.
+- **Not checked:** real FPS (more triangles than before near the mill), a person playing, a fight in front of it, sounds by ear, two players.
+- **Next:** his answers on top of docs/TEST_LINKS.md.
+
 ## 2026-12-25 (11 am) - Claude (Opus 5.6): a connection test page for two, and the rule about keys
 - **`connection-test.html`** (no password, nothing of the game on it): two people open it at home and read "Direct works", "The relay works" or "Neither works". It tries a connection without a relay, one through the relay only, and the game's own `openLink`. Alone it already shows whether matchmaking and the relay answer. The copied result holds no address and no code. Code: js/coop/connectionTest.js.
 - **The game itself is unchanged.** One word in js/coop/net.js: `loadPeer` is exported.

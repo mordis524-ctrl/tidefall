@@ -6,7 +6,17 @@ The live game asks for the password first.
 ## How to test with him (his word, Dec 24, 9:56 am)
 When he says he is home and ready: send **one item at a time**, with its full link and its question, nothing else. He plays, he answers, you write his answer behind the item here, then send the next one. No long lists, no screenshots. Start with the demo (table below), then go down the list from the night. Turn a switch on only when he says yes.
 
-## The pass to the Dandledown, second version (Dec 25, midday), newest
+## The windmill, second version (Dec 25, midday), newest
+Switch `windmill`, off for everybody until he says yes. Blind 7.9 (the first version had 7.3), under 8, so his eye decides. Notes: docs/BLOOMLAND.md, last chapter.
+
+| What | Link | Ask him | Score | His answer |
+|---|---|---|---|---|
+| **Wake the windmill** (23 seconds, any key skips it). Walk to the red knob right of the door | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&spot=mill&new=bloomland,windmill&mill=ready&fps | Do you see the thick vine stretch and tear? Do you like its face at the end? | 7.9 | |
+| **Asleep.** Walk up to it, then all the way around | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&spot=mill&new=bloomland,windmill&fps | The camera sinks and looks up in front of it. Good, or does it bother you? | asleep 8.0, camera 7.4 | |
+| **The miller's room.** The same link: walk behind the mill | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&spot=mill&new=bloomland,windmill&fps | Does it look like a real room? | 8.1 | |
+| **Awake.** Walk around it, look back at it from far away | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&spot=mill&new=bloomland,windmill&mill=awake&fps | Too much, or just right? What FPS do you see? | 8.0, from far away 8.6 | |
+
+## The pass to the Dandledown, second version (Dec 25, midday)
 Switch `squeeze`, off for everybody until he says yes. Blind 7.4 (the first version had 7.2), under 8, so his eye decides. Notes: docs/BLOOMLAND.md, last chapter.
 
 | What | Link | Ask him | Score | His answer |
@@ -28,16 +38,6 @@ Off for everybody until he says yes. Under 8 from the blind scorers, but far bet
 | **Warrior, a very big sword** | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&cls=warrior&lvl=12&gear=Riftbound&new=heroRuns | It trails behind him now. Does it feel heavy? | 6.5 blind (old 4 to 4.5) | |
 | The same with the Warhammer | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&cls=warrior&lvl=12&gear=Warhammer&new=heroRuns | Does the hammer drag well? | | |
 | New run and new dodge together | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&cls=rogue&lvl=12&new=heroRuns,quickDodge | Do they fit together? | | |
-
-## The windmill (Dec 25, 7 am)
-
-The switch `windmill`, off. The pass has moved to the top of this list. The scores are blind: a fresh helper each time, who did not know the older scores.
-
-| What | Link | What I want to know | Blind score | His answer |
-|---|---|---|---|---|
-| **Wake the windmill** (22 seconds). Walk to the red knob right of the door | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&spot=mill&new=windmill&mill=ready | Windows as eyes: charming, or too much? | 7.0 | |
-| The windmill asleep, as it will stand there at first | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&spot=mill&new=windmill | Do you want to know what is wrong with it? | 7.5 | |
-| The windmill awake. Look back at it from far away too | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&spot=mill&new=windmill&mill=awake | Is it big enough? | 7.9, from far away 8.4 | |
 
 ## The island chat's night (Dec 25, 6 am), newest
 Both switches are off for everybody until he says yes. Notes: docs/handover/opening.md and docs/handover/island.md.
