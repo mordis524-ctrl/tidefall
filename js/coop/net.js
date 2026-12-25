@@ -52,7 +52,7 @@ function localLink(code, host) {
 
 // ---------- over the internet ----------
 let library = null;
-const loadPeer = () => library ??= new Promise((ok, no) => {
+export const loadPeer = () => library ??= new Promise((ok, no) => {
   const s = document.createElement('script'); s.src = 'js/vendor/peerjs.min.js';
   s.onload = () => ok(globalThis.Peer); s.onerror = () => { library = null; no(new Error('library')); };
   document.head.appendChild(s);

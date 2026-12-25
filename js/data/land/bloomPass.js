@@ -7,6 +7,9 @@ export function passSide(x, z) {      // [meters off the middle line, meters alo
   return [m, at];
 }
 export const inPass = (x, z) => { const s = passSide(x, z); return !!s && s[0] < PASS.half && s[1] > 5 && z > -119.5; };
+// SQUEEZE: the rock left of the crack stands on ground one could walk on before
+const CRAG = [[90.3, -107], [89.1, -99], [88.3, -92.5], [89.3, -87], [92.2, -84.3], [94.7, -84.2], [95.9, -85.6], [95.9, -107]];
+export const inCrag = (x, z) => { let c = false; if (x < 88 || x > 96 || z > -84 || z < -107) return c; for (let i = 0, j = CRAG.length - 1; i < CRAG.length; j = i++) { const [a, b] = CRAG[i], [u, v] = CRAG[j]; if ((b > z) !== (v > z) && x < (u - a) * (z - b) / (v - b) + a) c = !c; } return c; };
 export const nearPass = (x, z) => { const s = passSide(x, z); return !!s && s[0] < 9 && s[1] > 3; };
 // walking through one end puts you at the other: a note for the next page
 const NOTE = 'tf_pass';

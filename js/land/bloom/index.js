@@ -99,7 +99,7 @@ export function createBloomland(env) {
   if (NEW.squeeze && !gray) parts.push(createComingOut(own));      // the rock of the pass and the first look over the land
   const mill = NEW.windmill && !gray ? createMill(own) : null; if (mill) parts.push(mill);      // before the views: it brings a place to look up from
   const views = createViews({ player, st, enemies, scene, land, lift, toast });
-  if (!gray) { own.views = views; const rides = createRides(own), finds = createFinds(own); parts.push(rides, finds, own.arrival = createArrival({ ...own, params: NEW.squeeze ? new URLSearchParams('noarrival') : params })); }
+  if (!gray) { own.views = views; const rides = createRides(own), finds = createFinds(own); parts.push(rides, finds, own.arrival = createArrival({ ...own, params: NEW.squeeze ? new URLSearchParams('noarrival') : params, ahead: NEW.squeeze ? 3.2 : 0 /* SQUEEZE: the hero stays in the picture */ })); }
   const foes = createWildFoes(env, { land: 'bloomland', water: () => null });      // the land's own creatures (js/land/foes/)
   parts.push({ waiting: () => foes.waiting(), warm: () => foes.warm(), plain: () => foes.plain() });      // everybody drawn once under the loading screen
   const giants = params.has('nogiants') ? null : bloomGiants(env); if (giants) parts.push({ update: dt => giants.update(dt), frameScale: z => giants.frameScale(z), lookout: () => giants.lookout(), act: id => giants.act(id), reset: () => giants.reset(), waiting: () => !!giants.waiting?.(), warm: () => giants.warm?.() || [] });

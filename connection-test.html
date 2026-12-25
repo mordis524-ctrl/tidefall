@@ -1,0 +1,41 @@
+<!doctype html>
+<!-- CONNECTION TEST (the owner, Dec 25): can two people play together from their own homes? Direct works, the relay works, or neither.
+  connection-test.html              one presses "Get a code", the other types it
+  connection-test.html?code=ABCDE   the friend's link: only the Connect button is left
+  It loads nothing of the game except its connection code (js/coop/net.js). No password: there is nothing of the game to see here. The code: js/coop/connectionTest.js -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tidefall: connection test</title>
+<style>
+@font-face{font-family:Fraunces;src:url(assets/fonts/Fraunces_700Bold.ttf);font-weight:700}
+@font-face{font-family:Nunito;src:url(assets/fonts/Nunito_700Bold.ttf);font-weight:700}
+*{box-sizing:border-box}html{background:#0e3a54}html,body{margin:0}[hidden]{display:none!important}
+body{display:grid;place-items:start center;min-height:100vh;padding:24px 16px;color:#eafcff;font:700 20px/1.45 Nunito,system-ui,sans-serif;background:linear-gradient(#0b1d3c,#0e3a54) fixed}
+main{width:min(760px,100%);padding:28px 32px;border-radius:26px;background:#0a1f3c;border:2px solid #7fe0cf;box-shadow:0 0 0 5px #07122e}
+h1,h2{margin:0;font:700 clamp(32px,6vw,46px)/1.1 Fraunces,Georgia,serif;color:#ffd98a}h2{font-size:clamp(28px,5vw,40px)}h3{margin:28px 0 8px;font:700 24px/1.2 Fraunces,Georgia,serif;color:#ffd98a}p{margin:10px 0 16px}
+button{padding:14px 22px;border-radius:16px;border:2px solid #ffd98a;background:#173a63;color:#fff;font:700 22px Fraunces,Georgia,serif;cursor:pointer}
+button:hover,button:focus-visible{background:#24588f;outline:none;box-shadow:0 0 0 4px #ffd98a66}button:disabled{opacity:.5;cursor:default}
+input{width:8.5em;padding:12px 14px;border-radius:14px;border:2px solid #7fe0cf;background:#07122e;color:#fff;font:700 24px Nunito,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:14px 0}
+#mine{font:700 56px/1 Nunito,system-ui,sans-serif;letter-spacing:.16em;color:#fff;margin:12px 0}
+ul{list-style:none;margin:0;padding:0}li{display:grid;grid-template-columns:7.2em 1fr;gap:4px 14px;padding:12px 0;border-top:1px solid #7fe0cf55}
+li b{color:#bfd6e6}li[data-is=yes] b{color:#7ff0b8}li[data-is=no] b{color:#ffb08f}small{display:block;font-size:17px;color:#bfeef0}
+#verdict{margin:22px 0;padding:20px 22px;border-radius:18px;background:#12355a;border:2px solid #ffd98a}#verdict p{margin-bottom:0}
+@media(max-width:560px){main{padding:22px 18px}li{grid-template-columns:1fr}#mine{font-size:44px}}
+</style></head><body>
+<main>
+  <h1>Connection test</h1>
+  <p>This checks if two of you can play Tidefall together. Do it from your own homes, with the VPN off. On the same wifi it always works, and that tells us nothing.</p>
+  <section id="verdict" role="status" hidden><h2></h2><p></p></section>
+  <section id="start">
+    <div id="hostPart"><p>One of you gets a code and sends it to the other.</p><div class="row"><button id="host" type="button">Get a code</button></div></div>
+    <p id="or">Did your friend send you a code? Type it here.</p>
+    <div class="row"><input id="code" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Code" aria-label="Your friend’s code"><button id="join" type="button">Connect</button></div>
+  </section>
+  <section id="wait" hidden><p>Your code. Keep this page open.</p><div id="mine"></div><div class="row"><button id="link" type="button">Copy a link for your friend</button></div></section>
+  <p id="say" role="status"></p>
+  <section id="two" hidden><h3>The two of you</h3><ul id="pairList"></ul></section>
+  <h3>Your own side</h3><ul id="soloList"></ul>
+  <div class="row"><button id="copy" type="button" hidden>Copy my result</button><button id="again" type="button" hidden>Test again</button></div>
+  <p id="copied" role="status"></p>
+</main>
+<script type="module" src="js/coop/connectionTest.js"></script>
+</body></html>
