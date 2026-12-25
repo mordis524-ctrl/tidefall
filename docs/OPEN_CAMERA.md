@@ -19,7 +19,7 @@ A camera behind the hero, 3-hit attacks and a jump. Only in the Dandledown, only
 | **3-hit attack**, soft aim, step up to the enemy, tiny stop, sparks, lock on, next target, late dodge, marks for blows from behind | combo.js (rules), fight.js, numbers js/data/openCombat.js | `node tools/open/combo.mjs`, input.mjs |
 | **Jump**, light and heavy hit in the air, over the edge and back, sliding off rocks and roofs, one floating target at (-10, 80) | jump.js | input.mjs: 300 jumps all over the land |
 | **Moves of the Warrior:** 3 light, 3 heavy, 2 in the air, slam, jump, fall, landing. His model is untouched, they are laid over his own | body.js, assets/models/open/warrior_moves.json, made by `python3 tools/open/moves.py` | `node tools/open/swings.mjs <folder>` (picture series) |
-| **Speed:** what stands behind a hill isn't drawn, the windmill's pictures take 50 instead of 122 MB | hide.js, lighter.js | `node tools/open/hidden.mjs <folder>` (dot by dot), cost.mjs, long.mjs |
+| **Speed:** what stands behind a hill isn't drawn, the windmill's pictures take 50 instead of 122 MB, and defeated creatures give back their two bone pictures (75 a minute piled up; the old camera still has this leak in the Dandledown) | hide.js, lighter.js, tidy.js | `node tools/open/hidden.mjs <folder>` (dot by dot), cost.mjs, long.mjs |
 | **Looks from down here:** grass turns to the camera and grows all around him, rock instead of green teeth at the foot of cliffs, smaller health bars up close | cover.js and ground.js of js/land/bloom/, screen.js | `node tools/open/look.mjs <folder>` |
 | **Switch off = nothing loads** | | `node tools/open/off.mjs` |
 
@@ -45,5 +45,5 @@ All tools need `THREE_DIR` or three@0.170.0 in /home/claude/cdn (`npm i three@0.
 1. **Push and merge** (this chat had no write access to the repo on Dec 25; everything was built on a local copy). Then his answers.
 2. Three rounds with a fresh helper who scores the world, the camera and the fighting (pictures and short series).
 3. Not built yet: far trees as flat pictures with a soft change, plants that rise near the hero, a walk through the whole land to fix the worst, a side step of his own (it uses `quickDodge` now), a skirt that follows the new swings.
-4. His two later wishes (docs/research/19-open-camera.md, end): the bridge is in; the plain 1 km land for measuring speed is not.
+4. His two later wishes (docs/research/19-open-camera.md, end): over the bridge is checked, under it is built but nobody has looked at it yet; the plain 1 km land for measuring speed is not.
 5. The closing list for him: buttons, scores, what looks bad, cost for the whole game, browser or engine, settings to add.
