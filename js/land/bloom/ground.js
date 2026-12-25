@@ -53,7 +53,7 @@ uniform vec3 ${Object.keys(C).join(',')};\n${ROCK}` + sh.fragmentShader
           float hang=smoothstep(.55,.66,up.y+.34*(b2-.5)+.6*lip); rock=mix(rock,c_moss*(.60+.5*g1)*mix(.7,1.,smoothstep(.53,.62,up.y+.10*(b2-.5)+.6*lip)),hang);       // grass hanging over the lip
           rock=mix(rock,vec3(.80,.90,1.),smoothstep(-6.,-34.,tfAt.y)*.85);                                        // down where the clouds are
           diffuseColor.rgb=mix(diffuseColor.rgb,rock,steep); }`)
-        .replace('#include <opaque_fragment>', 'outgoingLight+=bareHot*tfHot*1.25;\n#include <opaque_fragment>');
+        .replace('#include <opaque_fragment>', 'outgoingLight+=bareHot*tfHot*1.25; outgoingLight=mix(outgoingLight,tfAir,tfDeep(tfAt.y));\n#include <opaque_fragment>');
     };
     return m;
   };

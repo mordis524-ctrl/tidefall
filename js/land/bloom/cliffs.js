@@ -11,7 +11,7 @@ export function createCliffs({ land, root, wide }) {
   let ready = false; const pairs = [], m = rockPaint(land, .8, wide, true);
   new GLTFLoader().load(FILE, ({ scene }) => {
     const G = {}, sets = new Map(), M = new THREE.Matrix4(); scene.traverse(o => { if (o.isMesh) G[o.name.replace(/\W.*/, '')] = o.geometry; });
-    CLIFFS.forEach((c, i) => { const [x, y, z, , , , , h] = c, k = (h > 12.5 ? ['tallA', 'tallB'][i % 2] : ['cliffA', 'cliffB', 'cliffC'][(i * 7 + (i >> 2)) % 3]) + ':' + Math.floor(x / SQUARE) + ',' + Math.floor(z / SQUARE); if (!sets.has(k)) sets.set(k, []); sets.get(k).push(c); });
+    CLIFFS.forEach((c, i) => { const [x, y, z, , , , , h, , step] = c, k = (step ? ['stepA', 'stepB'][i % 2] : h > 12.5 ? ['tallA', 'tallB'][i % 2] : ['cliffA', 'cliffB', 'cliffC'][(i * 7 + (i >> 2)) % 3]) + ':' + Math.floor(x / SQUARE) + ',' + Math.floor(z / SQUARE); if (!sets.has(k)) sets.set(k, []); sets.get(k).push(c); });
     for (const [k, L] of sets) pairs.push(['', 'far'].map(far => { const o = new THREE.InstancedMesh(G[k.split(':')[0] + far], m, L.length);
       L.forEach(([x, y, z, fx, fy, fz, w, , wide], i) => { const s = Math.sin(w), c = Math.cos(w); M.set(c * wide, x - fx, s, fx, 0, y - fy, 0, fy, -s * wide, z - fz, c, fz, 0, 0, 0, 1); o.setMatrixAt(i, M); });
       o.computeBoundingSphere(); o.castShadow = !far; o.receiveShadow = true; o.userData.painted = true; o.matrixAutoUpdate = false; o.name = 'cliffs' + far; root.add(o); return o; }));

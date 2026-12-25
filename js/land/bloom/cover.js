@@ -49,10 +49,10 @@ export function createCover({ land, H, root, wide }) {
   // what: x = greenery (cell), y = light, z = flower (cell) or -1, w = size of its heads
   const paint = (far = false) => { const m = leafEdge(new THREE.MeshLambertMaterial({ map, side: THREE.DoubleSide, alphaTest: .4 })); m.customProgramCacheKey = () => 'tf-bloom-cover2' + far; m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, { ...shadeUniforms, nTime: breeze, nHero: { value: here }, soil: { value: wide }, field: { value: new THREE.Vector4(x0, z0, x1 - x0, z1 - z0) } });
-    sh.vertexShader = `${shadeFor(land)} attribute vec4 mid,what; uniform float nTime; uniform vec3 nHero; uniform sampler2D soil; uniform vec4 field; varying vec4 vTint; varying float vUp;\n` + sh.vertexShader
+    sh.vertexShader = `${shadeFor(land)} attribute vec4 mid,what; uniform float nTime; uniform vec3 nHero; uniform sampler2D soil; uniform vec4 field; varying vec4 vTint; varying float vUp,vBelow;\n` + sh.vertexShader
       .replace('#include <uv_vertex>', `#include <uv_vertex>
         float cell=mid.w>.5?what.z:what.x; vMapUv=(vec2(mod(cell,4.),3.-floor(cell/4.))+uv)*.25;
-        { vec3 at=instanceMatrix[3].xyz; vec2 q=(at.xz-field.xy)/field.zw; vec3 g=textureLod(soil,vec2(q.x,1.-q.y),1.).rgb; vUp=uv.y; vTint=mid.w>.5?vec4(vec3(what.y*(.86+.26*(mid.w-1.))),0.):vec4(g*what.y,1.); vTint.rgb*=tfShade(at); }`)
+        { vec3 at=instanceMatrix[3].xyz; vec2 q=(at.xz-field.xy)/field.zw; vec3 g=textureLod(soil,vec2(q.x,1.-q.y),1.).rgb; vUp=uv.y; vTint=mid.w>.5?vec4(vec3(what.y*(.86+.26*(mid.w-1.))),0.):vec4(g*what.y,1.); vTint.rgb*=tfShade(at); vBelow=tfDeep(at.y); }`)
       .replace('#include <beginnormal_vertex>', 'vec3 objectNormal=vec3(0.,1.,0.);')
       .replace('#include <defaultnormal_vertex>', 'vec3 transformedNormal=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz);')
       .replace('#include <begin_vertex>', `vec3 transformed=position; { vec3 at=(modelMatrix*vec4(instanceMatrix[3].xyz,1.)).xyz; float tall=position.y;
@@ -62,8 +62,9 @@ export function createCover({ land, H, root, wide }) {
         vec2 off=at.xz-nHero.xz; float near=smoothstep(1.15,.3,length(off)); transformed.xz+=normalize(off+vec2(.01))*near*.6*tall; transformed.y*=1.-.5*near;
         transformed*=smoothstep(1.6,4.2,distance(cameraPosition,at));                                 // nothing right in front of the lens
         ${far ? 'transformed*=smoothstep(18.,25.,length(off-vec2(0.,-4.)));' : 'transformed*=1.-smoothstep(22.,27.,length((off-vec2(0.,-4.))*vec2(1.,1.12)));'} }`);
-    sh.fragmentShader = 'varying vec4 vTint; varying float vUp;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+    sh.fragmentShader = 'varying vec4 vTint; varying float vUp,vBelow;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
         if(vTint.a>.5){ float k=diffuseColor.r; diffuseColor.rgb=vTint.rgb*mix(.90,1.40,k*smoothstep(.0,.9,vUp))*mix(vec3(.96,1.,.98),vec3(1.10,1.05,.86),smoothstep(.45,1.,vUp)); } else diffuseColor.rgb*=vTint.rgb*1.06;`)
+      .replace('#include <opaque_fragment>', 'outgoingLight=mix(outgoingLight,vec3(.42,.56,.86),vBelow);\n#include <opaque_fragment>')
       .replace('#include <normal_fragment_begin>', 'vec3 normal=normalize(vNormal); vec3 nonPerturbedNormal=normal;');        // both sides of a blade get the light of the meadow, or every second one is a dark sliver
   }; return m; };
   const near = paint(), layer = (g, most, name) => { const what = new THREE.InstancedBufferAttribute(new Float32Array(most * 4), 4); what.setUsage(THREE.DynamicDrawUsage); g.setAttribute('what', what); const o = new THREE.InstancedMesh(g, near, most); o.frustumCulled = false; o.receiveShadow = true; o.count = 0; o.userData.painted = true; o.name = name; root.add(o); return { o, what, n: 0 }; };
