@@ -30,6 +30,7 @@ for (const s of land.spots) want('spot ' + s.id, ...s.at, .75, H.bridgeAt(...s.a
 for (const s of land.secrets || []) want('secret ' + s.id, ...s.at, .75);
 for (const o of land.overlooks || []) want('overlook ' + o.id, ...o.at, .75);
 for (const p of land.plots) { if (p.kind === 'stall') continue; const r = p.d / 2 + 1.1; want('door of ' + p.id, p.x + Math.sin(p.yaw) * r, p.z + Math.cos(p.yaw) * r, 1.3); }
+for (const f of land.finds || []) want('find ' + f.id, ...f.at, 1.6);   // BLOOM:
 for (const c of land.camps) { want('camp ' + c.id, ...c.at, .75); for (const b of H.bridges) if (Math.hypot(...['x', 'z'].map((_, k) => c.at[k] - (b.a[k] + b.b[k]) / 2)) < 14) fail(`camp ${c.id} is too close to ${b.id}`); const city = land.regions.find(r => r.city && inside(c.at, r.poly)); if (city) fail(`camp ${c.id} is inside the city (${city.name})`); }
 for (const b of land.bosses || []) { want('boss ground ' + b.id, ...b.at, 1); let blocked = 0, all = 0; for (let a = 0; a < 6.28; a += .2) for (let r = 2; r < b.r; r += 1.5) { all++; if (H.clearAt(b.at[0] + Math.sin(a) * r, b.at[1] + Math.cos(a) * r) < 0) blocked++; } if (blocked / all > .04) fail(`boss ground ${b.id}: ${(blocked / all * 100) | 0}% of it can't be stood on`); }
 if (land.id === 'redmoon') {   // everybody the stories put somewhere (js/data/people/redmoon.js) and every spot of the quests

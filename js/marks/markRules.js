@@ -22,7 +22,7 @@ export function dangerOf(foeLevel, heroLevel) {
 export const isSecret = e => !!(e.secret || e.def?.secret || SECRET.includes(e.def?.markId || e.type));
 const LIES = { asleep: 1, stirring: 1, dying: 1, remains: 1 };   // js/boss/giantKit.js
 // Up and about? Somebody asleep, or still in his entrance, gives nothing away.
-export const awake = e => !e.dead && !e.dying && !e.entering && !e.staged && e.awake !== false && !e.def?.asleep && !LIES[e.brain?.state];
+export const awake = e => !e.dead && !e.dying && !e.entering && !e.staged && e.awake !== false && !e.def?.asleep && (!LIES[e.brain?.state] || !!e.brain.spec?.known);   // BLOOM: known = he sleeps in the open, everybody sees what he is
 // The boss this enemy is: his id, or null (no boss, or nobody we keep a place for)
 export function bossId(e) {
   const d = e.def; if (!d || d.giantPart) return null;

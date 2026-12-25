@@ -88,13 +88,14 @@ export function warmFight() {
   if (warmed && !tried) { tried = [...warmed, heroModel.body]; tryOn(tried, true); warmHeroMark(true); if (acts) { acts.done(); acts = null; } return false; }
   if (tried?.length) { tryOn(tried, false); warmHeroMark(false); tried = []; }
   // RARES: and one frame in the pink of a rare
-  if (warmed && !dressed) { dressed = rares.tryOn(oneOfEach()); return false; }
+  if (warmed && !dressed) { dressed = rares.tryOn([...oneOfEach(), ...(G.vale?.plain?.() || [])]);   // BLOOM: a land with creatures of its own hands them over too
+    return false; }
   if (warmed && !both) { both = oneOfEach(); tryOn(both, true); return false; }   // and a rare that is chilled or burning
   if (both?.length) { tryOn(both, false); both = []; }
   dressed?.(); dressed = () => {};
   // HITFEEL: one more frame with every body in its bright copy (js/game/hitReact.js puts them back by itself)
   if (acts) { acts.done(); acts = null; }
-  if (warmed) { for (const b of warmed) flashBody(b, .8, .001); warmed = null; return false; }
+  if (warmed) { for (const b of [...warmed, ...(G.vale?.plain?.() || [])]) flashBody(b, .8, .001); warmed = null; return false; }
   clear(); clear = null; room?.(); room = null; left.done(); left = null; blade?.(); blade = null; state = 'done'; return true;
 }
 // Programs three.js would throw away with a finished effect are kept for next time.

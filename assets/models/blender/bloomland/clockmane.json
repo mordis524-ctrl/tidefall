@@ -1,0 +1,102 @@
+{
+ "unit": 1.6,
+ "clips": {
+  "asleep": {
+   "seconds": 5.0,
+   "loop": true,
+   "note": "sits on his hill with his eyes shut and his face in the sun, like any other flower"
+  },
+  "wake": {
+   "seconds": 3.4,
+   "loop": false,
+   "hit": 2.13,
+   "note": "one eye, the other eye, gets up, shakes his mane and roars (2.1 s)"
+  },
+  "idle": {
+   "seconds": 3.2,
+   "loop": true,
+   "note": "breathing, tail swaying"
+  },
+  "walk": {
+   "seconds": 1.2,
+   "loop": true,
+   "note": "a heavy, rolling stroll. Covers 2 m a second"
+  },
+  "run": {
+   "seconds": 0.67,
+   "loop": true,
+   "note": "full gallop. Covers 7 m a second"
+  },
+  "swipe_l": {
+   "seconds": 1.8,
+   "loop": false,
+   "hit": 1.0,
+   "note": "winds up his left paw and swats across (1.0 s)"
+  },
+  "swipe_r": {
+   "seconds": 1.8,
+   "loop": false,
+   "hit": 1.0,
+   "note": "the same with his right"
+  },
+  "pounce": {
+   "seconds": 2.8,
+   "loop": false,
+   "hit": 1.8,
+   "note": "crouches, wiggles his behind, leaps at 1.13 s and lands at 1.8 s"
+  },
+  "tail": {
+   "seconds": 1.93,
+   "loop": false,
+   "hit": 1.03,
+   "note": "coils to one side and lashes his tail low across everything behind him (1.03 s)"
+  },
+  "gust": {
+   "seconds": 3.47,
+   "loop": false,
+   "hit": 1.1,
+   "note": "breathes in until he is round, then blows from 1.1 to 2.7 s"
+  },
+  "roar": {
+   "seconds": 3.2,
+   "loop": false,
+   "hit": 0.8,
+   "note": "roars from 0.8 to 2.5 s, one ring after another"
+  },
+  "hour": {
+   "seconds": 5.0,
+   "loop": false,
+   "hit": 3.4,
+   "note": "climbs up on his hind legs, twelve strokes, and comes down at 3.4 s"
+  },
+  "slump": {
+   "seconds": 1.13,
+   "loop": false,
+   "hit": 0.4,
+   "note": "his legs give out"
+  },
+  "slumped": {
+   "seconds": 2.0,
+   "loop": true,
+   "note": "flat on his belly, out of breath: the opening"
+  },
+  "getup": {
+   "seconds": 1.2,
+   "loop": false,
+   "note": "back on his feet"
+  },
+  "bald": {
+   "seconds": 3.73,
+   "loop": false,
+   "hit": 2.47,
+   "note": "feels the top of his head. Nothing there. Then he is furious (2.47 s)"
+  },
+  "death": {
+   "seconds": 4.6,
+   "loop": false,
+   "hit": 2.2,
+   "note": "sways, lies down on his side (2.2 s), yawns, and sleeps"
+  }
+ },
+ "rest": 3.9227
+}

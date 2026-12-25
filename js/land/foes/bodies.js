@@ -6,12 +6,14 @@
 //   await warm(kinds)             all pictures are here, so a new body is complete at once (elites and rares need that)
 import * as THREE from 'three';
 import { fetchBody, puppet } from '../../dungeons/checkBodies.js';
+import { BLOOM_FILES, bloomBodies } from './bloomBodies.js';   // BLOOM:
 
-const FILES = { sourGrapes: 'wild_grapes', strawBoss: 'wild_straw', downspout: 'wild_spout', strayGate: 'wild_gate', stack: 'wild_stack', goodCoat: 'wild_coat', grape: 'wild_grape', bird: 'wild_bird', stone: 'wild_stone' };
+const FILES = { sourGrapes: 'wild_grapes', strawBoss: 'wild_straw', downspout: 'wild_spout', strayGate: 'wild_gate', stack: 'wild_stack', goodCoat: 'wild_coat', grape: 'wild_grape', bird: 'wild_bird', stone: 'wild_stone', ...BLOOM_FILES };
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), step = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); }, S = Math.sin, C = Math.cos, TAU = 6.2832;
-export const bodyIds = Object.keys(FILES);
-let all = null; const done = new Set();
-export const warm = () => all ??= Promise.all(bodyIds.map(k => fetchBody(FILES[k]).then(() => done.add(k)).catch(e => console.warn('creature', k, e.message))));
+const LANDS = { bloomland: Object.keys(BLOOM_FILES) }; LANDS.redmoon = Object.keys(FILES).filter(k => !(k in BLOOM_FILES));   // BLOOM: a land only ever loads its own pictures
+export const bodyIds = LANDS.redmoon;
+const all = {}, done = new Set();
+export const warm = (land = 'redmoon') => all[land] ??= Promise.all((LANDS[land] || LANDS.redmoon).map(k => fetchBody(FILES[k]).then(() => done.add(k)).catch(e => console.warn('creature', k, e.message))));
 export const bodyHere = k => done.has(k);
 
 // what shines gets a paint of its own per creature: it can breathe, flare up and go out
@@ -119,4 +121,5 @@ const MAKE = {
   grape: () => creature('grape'), stone: () => creature('stone'),
   bird() { const b = creature('bird'); return { ...b, fly(t) { b.turn('wingL', 0, 0, Math.sin(t) * .8 + .15); b.turn('wingR', 0, 0, -Math.sin(t) * .8 - .15); } }; },
 };
+Object.assign(MAKE, bloomBodies(creature));   // BLOOM:
 export const body = kind => MAKE[kind]();

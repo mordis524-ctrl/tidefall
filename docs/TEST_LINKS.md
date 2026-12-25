@@ -9,6 +9,13 @@ When he says he is home and ready: send **one item at a time**, with its full li
 ## From the evening of Dec 24 (three chats), newest first
 | What | Link | Ask him | Score | His answer |
 |---|---|---|---|---|
+| **New land: find the way in.** You start in Bellwake near a crack in the north-east rim; walk through | https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake&new=bloomland&valeSpot=pass&lvl=12 | Does it feel like a discovery? Is the loading screen in the middle all right? | 7 | |
+| **New land, just walk around** (working name: the Dandledown) | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14 | Bright and whimsical enough? Clearly another place than Bellwake? Any spot that looks wrong? | 6.8 by a strict judge, before the last repairs | |
+| The four lookouts and the seed rides: up to the top shelf first | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&spot=shelf | Does the camera swing up at the right moment? Is the ride fun? | 8.5 the views | |
+| The four new creatures on one page | https://mordis524-ctrl.github.io/tidefall/bloomland-creatures-test.html?look | Which one do you like least? | 8.5 to 9 | |
+| Clockmane, the level 17 boss, only the fight | https://mordis524-ctrl.github.io/tidefall/bloomland-giants-test.html?boss=clockmane | Too hard at 17, or right? | look 9, fight 8.5 | |
+| The Pick-Me-Not, the level 34 boss, only the fight | https://mordis524-ctrl.github.io/tidefall/bloomland-giants-test.html?boss=pickmenot | Is it frightening when it gets up? | look 9.5, fight 8.5 | |
+| The new land with danger marks on | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=dangerMarks | Do you see from afar that you must come back later for the black flower? | 8 | |
 | The new Warrior standing (new pose, Dec 24, 8 pm; live) | https://mordis524-ctrl.github.io/tidefall/?play&zone=applebellGreen&cls=warrior&lvl=8 | Does he hold his sword naturally now? | 8 | |
 | Two daggers (live; smaller, left hand grips them, they stay apart) | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&cls=rogue&lvl=12&stones | Does the clipping look fixed, also in a fight? Size right? | 7.5 | |
 | Gladiator, a weapon in each hand (live) | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&cls=gladiator&lvl=22&stones | Bag: click the left pad, pick a second weapon. How does it feel? | 7.5 | |

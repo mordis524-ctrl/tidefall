@@ -111,6 +111,7 @@ float tfRead(vec2 w,bool under){
       heroY = far ? hero.h : heroY + Math.max(-CLIMB * dt, Math.min(CLIMB * dt, hero.h - heroY));
       if (far) base = null;
     }
+    if (me.air != null) heroY = me.air;                                    // BLOOM: carried by a seed (js/land/bloom/rides.js): the height is told
     base = base === null ? heroY : base + (heroY - base) * (1 - Math.exp(-dt * 9));
     for (const g of lands) g.position.y = -base;
   }

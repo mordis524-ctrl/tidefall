@@ -24,11 +24,13 @@ export const DESTINATIONS=[
   {id:TOWN_ID,name:'Applebell Green',line:'A welcoming village and a safe place to rest.',icon:'bell'},
   VALE_ROUTE,...DOORS, // OPENWORLD: lamps replace the old Captain gate
   {id:'startIsland',name:'The Island',line:'Home.',icon:'wheel',boat:true} // ISLAND: only Wendell's boat goes there, no portal shows it
+  ,...(NEW.bloomland||new URLSearchParams(globalThis.location?.search||'').get('zone')==='bloomland'?[{id:'bloomland',name:'The Dandledown',line:'Behind the crags in the north-east of the Vale.',icon:'flower',pass:true}]:[]) // BLOOM: only on foot, no portal shows it
 ];
 export const destinationOf=id=>DESTINATIONS.find(d=>d.id===id);
 export const zoneForHero=h=>landOpen?'redmoon'/* LAND: only the test link leads there for now */:destinationOf(h?.zone)?.id||TOWN_ID;
 export function isUnlocked(id,h){
   if(destinationOf(id)?.boat)return boatHere(h?.zone)||h?.zone===id;   // ISLAND
+  if(destinationOf(id)?.pass)return true;   // BLOOM
   return id===TOWN_ID||id===VALE_ROUTE.id||reachable(h,id); // OPENWORLD: hero-specific
 }
 export function travelURL(id,heroId=null){
@@ -36,6 +38,7 @@ export function travelURL(id,heroId=null){
   if(heroId)p.set('travel',heroId);else p.set('play','');
   {const m=new URLSearchParams(location.search).get('map');if(m)p.set('map',m);}   // DUNGEON MAPS: your own heroes may try the test link too
   if(!NEW.demo/* DEMO: his boat goes one way, to Applebell */&&boatInLink(new URLSearchParams(location.search).get('zone'),id))p.set('boat','1');   // ISLAND: he waits where he brought you
+  {const q=new URLSearchParams(location.search);if(id==='bloomland'||q.get('zone')==='bloomland'){p.set('new',q.get('new')||'bloomland');if(!heroId&&q.has('lvl'))p.set('lvl',q.get('lvl'));if(!heroId&&q.has('cls'))p.set('cls',q.get('cls'));}}   // BLOOM: the test link stays on
   if(NEW.demo)p.set('demo','');   // DEMO
   if(NEW.opening&&!NEW.demo)p.set('opening','');   // OPENING
   if(NEW.demo&&NEW.opening)p.set('new','opening');
@@ -104,7 +107,7 @@ export function createTravel({zone,base,circles,walkable,collide,groundY,player,
   function render(portal,h){
     cards.replaceChildren();
     for(const dest of DESTINATIONS){
-      if(dest.boat/* ISLAND */||!isUnlocked(dest.id,h)||dest.id===zone.id)continue;if(NEW.demo&&demo()&&!demo().allows(dest.id))continue;   // DEMO // OPENWORLD: list only discovered routes
+      if(dest.boat/* ISLAND */||dest.pass/* BLOOM */||!isUnlocked(dest.id,h)||dest.id===zone.id)continue;if(NEW.demo&&demo()&&!demo().allows(dest.id))continue;   // DEMO // OPENWORLD: list only discovered routes
       const reason=status(dest,portal),button=document.createElement('button');
       button.type='button';button.className='travelCard '+dest.id;
       button.disabled=!!reason;

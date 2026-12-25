@@ -17,6 +17,7 @@ export const ELITE_RULES = {
 // Elite title for each enemy type: the name over its head is "<trait prefix> <title>" (e.g. "Frenzied Shellback").
 export const ELITE_TITLES = {
   sourGrapes: 'Vintage', strawBoss: 'Foreman', downspout: 'Cloudburst', strayGate: 'Tollgate', stack: 'Monument', goodCoat: 'Sunday Best',   // LAND:
+  blowball: 'Four O’Clock', twolip: 'Prize Tulip', looseKite: 'Box Kite', haymaker: 'Heavyweight',   // BLOOM:
   sailor: 'Bosun', archer: 'Sharpshooter', skeleton: 'Bonecaller', crab: 'Shellback',
   frostTitan: 'Rimeguard', frostColossus: 'Glacierheart',
   lavaBeetle: 'Magmaback', flameSkull: 'Hellfire Skull', salamander: 'Pyrecaller', cinderSnail: 'Kilnlord', snowglobeImp: 'Snowmaster', icicleLobber: 'Hailgunner', basaltBrute: 'Obsidian Crusher',   // FIRE
