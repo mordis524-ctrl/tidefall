@@ -11,11 +11,11 @@ export const ROCK = { deep: '#2f2759', low: '#4f4688', mid: '#8176aa', light: '#
 const chipsTex = picture('rock.webp');
 const lin = c => new T.Vector3(...new T.Color(c).convertLinearToSRGB().toArray());
 
-function paintOf(chipsPicture, wet, crack) {
+function paintOf(chipsPicture, wet, crack, fine = 1) {
   const m = new T.MeshBasicMaterial({ color: '#fff' }), sun = new T.Vector3(...ZONE_LOOKS.startIsland.sun.dir).normalize(); m.toneMapped = false;
-  m.onBeforeCompile = sh => { Object.assign(sh.uniforms, pictures(), { chips: { value: chipsPicture }, wet, crack, sun: { value: sun } }); for (const k of ['deep', 'low', 'mid', 'light', 'sun', 'mossLow', 'moss', 'crack']) sh.uniforms['c_' + k] = { value: lin(ROCK[k]) };
+  m.onBeforeCompile = sh => { Object.assign(sh.uniforms, pictures(), { chips: { value: chipsPicture }, wet, crack, fine: { value: fine * 1.25 }, sun: { value: sun } }); for (const k of ['deep', 'low', 'mid', 'light', 'sun', 'mossLow', 'moss', 'crack']) sh.uniforms['c_' + k] = { value: lin(ROCK[k]) };
     sh.vertexShader = 'attribute float shade;varying vec3 vAt,vN,vL;varying float vShade;\n' + sh.vertexShader.replace('#include <project_vertex>', 'vAt=position;vL=normal;vShade=shade;vN=normalize(mat3(modelMatrix)*normal);\n#include <project_vertex>');
-    sh.fragmentShader = 'varying vec3 vAt,vN,vL;varying float vShade;uniform sampler2D ground,chips;uniform vec3 sun,c_deep,c_low,c_mid,c_light,c_sun,c_mossLow,c_moss,c_crack;uniform float wet,crack;\n' + toLinear + sh.fragmentShader.replace('#include <color_fragment>', `vec3 fn=normalize(cross(dFdx(vAt),dFdy(vAt))+vec3(1e-7));vec3 N=normalize(vN);if(dot(fn,vL)<0.)fn=-fn;vec3 bw=pow(abs(fn),vec3(5.));bw/=bw.x+bw.y+bw.z;vec3 P=vAt*1.25;
+    sh.fragmentShader = 'varying vec3 vAt,vN,vL;varying float vShade;uniform sampler2D ground,chips;uniform vec3 sun,c_deep,c_low,c_mid,c_light,c_sun,c_mossLow,c_moss,c_crack;uniform float wet,crack,fine;\n' + toLinear + sh.fragmentShader.replace('#include <color_fragment>', `vec3 fn=normalize(cross(dFdx(vAt),dFdy(vAt))+vec3(1e-7));vec3 N=normalize(vN);if(dot(fn,vL)<0.)fn=-fn;vec3 bw=pow(abs(fn),vec3(5.));bw/=bw.x+bw.y+bw.z;vec3 P=vAt*fine;
       vec3 k=texture2D(chips,P.zy*.34).rgb*bw.x+texture2D(chips,P.xz*.34+.37).rgb*bw.y+texture2D(chips,P.xy*.34+.61).rgb*bw.z;vec3 g=texture2D(ground,P.xz*.36).rgb;
       float li=dot(N,sun)*.36+.50+.14*N.y;li=li*vShade+(k.r-.5)*.20;li-=.10*k.b;li=clamp(li,0.,1.);
       vec3 c=mix(c_deep,c_low,smoothstep(.02,.22,li));c=mix(c,c_mid,smoothstep(.20,.42,li));c=mix(c,c_light,smoothstep(.42,.64,li));c=mix(c,c_sun,smoothstep(.76,1.0,li));c+=vec3(.17,.13,.10)*k.g*(.35+li)*.7;
@@ -39,7 +39,7 @@ export function boulder(r, seed, detail = 22) {
   for (let i = 0; i < a.count; i++) { const k = key(i), s = sum.get(k) || [0, 0, 0]; s[0] += no.getX(i); s[1] += no.getY(i); s[2] += no.getZ(i); sum.set(k, s); } for (let i = 0; i < a.count; i++) { n.set(...sum.get(key(i))).normalize(); no.setXYZ(i, n.x, n.y, n.z); }
   geo.setAttribute('shade', new T.BufferAttribute(shade, 1)); geo.userData.at = (v, out = new T.Vector3()) => at(v.clone().normalize(), out); return geo;
 }
-const solid = (geo, his) => { const m = new T.Mesh(geo, his ? worn ??= paintOf(chipsTex, wet, crack) : paint ??= paintOf(chipsTex, still, still)); m.castShadow = true; m.userData.painted = true; return m; };
+const solid = (geo, his) => { const m = new T.Mesh(geo, his ? worn ??= paintOf(chipsTex, wet, crack) : paint ??= paintOf(chipsTex, still, still, 2.4)); m.castShadow = true; m.userData.painted = true; return m; };
 
 export function walkingRock() {
   const root = new T.Group(), R = [1.08, 1.10, 1.02], geo = boulder(R, 2), body = solid(geo, true), ink = new T.Mesh(geo, new T.MeshBasicMaterial({ color: '#1a0f33', side: T.BackSide })); ink.scale.setScalar(1.022); ink.userData.ol = ink.userData.painted = true; root.add(body, ink);

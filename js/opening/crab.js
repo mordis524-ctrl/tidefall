@@ -27,10 +27,10 @@ export function createCrab(g) {
   const sand = createSand(g), rock = walkingRock(), broken = [];
   const skins = []; let e = null, bones = null, mdl = null, solid = false, dizzy = false, gone = false, now = '', last = HP, shown = 1, mood = 0, tilt = 0;
   // where every moving part is, and where it wants to be
-  const at = { arm: 0, left: 0, low: 0, eyes: 1, big: 1.2, blink: 0, lean: 0 }, want = { arm: 0, left: 0, low: 0, eyes: 1, lean: 0 }, rate = { arm: 9, left: 7, low: 4, eyes: 10, lean: 6 }; let blinkIn = 2, look = null;
+  const at = { up: 0, arm: 0, left: 0, low: 0, eyes: 1, big: 1.2, blink: 0, lean: 0 }, want = { up: 0, arm: 0, left: 0, low: 0, eyes: 1, lean: 0 }, rate = { up: 5, arm: 9, left: 7, low: 4, eyes: 10, lean: 6 }; let blinkIn = 2, look = null;
   // the game's own enemy, dressed for the part
   function wear() {
-    const s = bones.shell || bones.body; e.g.updateMatrixWorld(true); e.g.add(rock.root); rock.root.position.set(0, 1.20, -.168); rock.root.scale.setScalar(.70); rock.root.rotation.set(-.06, .12, .04); rock.root.updateMatrixWorld(true); s.attach(rock.root); rock.root.visible = true;
+    const s = bones.shell || bones.body; e.g.updateMatrixWorld(true); e.g.add(rock.root); rock.root.position.set(0, 1.27, -.235); rock.root.scale.setScalar(.75); rock.root.rotation.set(-.10, .12, .04); rock.root.updateMatrixWorld(true); s.attach(rock.root); rock.root.visible = true;
     e.g.traverse(o => { if (o.isSkinnedMesh) { const less = withoutLid(o); if (less.index.count < o.geometry.index.count) o.geometry = less; }
       if (o.isSkinnedMesh && !o.userData.ol) { o.material = o.material.clone(); o.material.color.setRGB(...C.tint); o.material.emissive.setRGB(...C.glow); skins.push(o.material); } });
   }
@@ -41,7 +41,7 @@ export function createCrab(g) {
       makeEnemy('crab', x, z, def); e = enemies.at(-1); e.def.sculpt = { tall: 3.4, wide: 1.4 };/* a click anywhere on him is a click on him, not on the sand behind */ e.spawn = 1; e.staged = true; e.pooled = false; e.g.scale.setScalar(C.scale); e.g.position.set(x, y, z); for (const c of e.g.children) if (c.isSprite) c.visible = false;
       mdl = e.crabMdl; const B = {}; e.g.traverse(o => { if (o.isBone) B[o.name] = o; }); bones = B; api.play('idle'); wear(); return e; },
     play(name, speed = 1) { const A = mdl?.acts; if (!A?.[name] || now === name) { if (A?.[name]) A[name].timeScale = speed; return; } const n = A[name], o = A[now]; n.reset(); n.enabled = true; n.setEffectiveWeight(1); n.timeScale = speed; n.play(); if (o && o !== n) o.crossFadeTo(n, .22, false); now = name; },
-    glow(v) { for (const m of skins) m.emissive.setRGB(...C.glow).multiplyScalar(v); }, bars(on) { for (const c of e.g.children) if (c.isSprite) c.visible = on; solid = on; },
+    glow(v) { for (const m of skins) m.emissive.setRGB(...C.glow).multiplyScalar(v); }, bars(on, own = on) { for (const c of e.g.children) if (c.isSprite) c.visible = own; solid = on; e.barGoal = 0; }, rear(v) { want.up = v; },
     // the big claw: 0 = rest, 1 = high up, -1 = down in the sand
     claw(v, speed = 9) { want.arm = v; rate.arm = speed; }, flinch(k = 1) { mood = k; }, tilt(v) { tilt = v; }, blink() { at.blink = 1; }, eyesOn(p) { look = p; },
     // a rock like any other: he sits under it, eyes in. rise() = he gets up
@@ -62,11 +62,11 @@ export function createCrab(g) {
       for (const k in want) at[k] = near(at[k], want[k], rate[k], dt); mood = Math.max(0, mood - dt * 2.6); at.blink = Math.max(0, at.blink - dt * 5); if ((blinkIn -= dt) < 0) { blinkIn = 1.8 + 2.5 * Math.random(); at.blink = 1; }
       // he is solid, but not one of the game's obstacles: those would stop arrows and spells from being aimed at him
       if (solid && !st.dodge) { const h = player.position, dx = h.x - p.x, dz = h.z - p.z, d = Math.hypot(dx, dz) || .01, r = C.solid + .3; if (d < r) { const x = p.x + dx / d * r, z = p.z + dz / d * r; if (walkable(x, z)) { h.x = x; h.z = z; } } }
-      if (e.crab) { const m = Math.sin(Math.min(1, mood) * Math.PI); e.crab.rotation.x = -.18 * mood * m - .15 * Math.max(0, at.arm) + .12 * Math.max(0, -at.arm) + tilt + at.lean; e.crab.position.z = -.18 * mood; e.crab.position.y = -.60 * at.low; e.crab.scale.set(1 + .05 * m, 1 - .07 * m, 1 + .05 * m); }
+      if (e.crab) { const m = Math.sin(Math.min(1, mood) * Math.PI); e.crab.rotation.x = -.18 * mood * m - .15 * Math.max(0, at.arm) + .12 * Math.max(0, -at.arm) + tilt + at.lean; e.crab.position.z = -.18 * mood; e.crab.position.y = -.60 * at.low + at.up; e.crab.scale.set(1 + .05 * m, 1 - .07 * m, 1 + .05 * m); }
       if (!bones) return; X.set(1, 0, 0).applyAxisAngle(T.Object3D.DEFAULT_UP, e.g.rotation.y); const up = Math.max(0, at.arm), dn = Math.max(0, -at.arm);
       turn(bones.arm1R, -1.15 * up + .50 * dn); turn(bones.arm2R, -.55 * up - .60 * dn); turn(bones.clawR, .50 * dn); turn(bones.arm1L, -.95 * at.left); turn(bones.arm2L, -.5 * at.left);
       at.big = near(at.big, 1.22 + .55 * Math.min(1, Math.abs(at.arm) * 1.4), 6, dt); bones.clawR?.scale.setScalar(at.big * (1 - .95 * at.low)); bones.clawL?.scale.setScalar(1.7 * (1 - .95 * at.low));
-      const wide = Math.max(.02, at.eyes); for (const k of ['eyeL', 'eyeR']) if (bones[k]) { bones[k].scale.set(wide, wide * (1 - .86 * Math.sin(Math.min(1, at.blink) * Math.PI)), wide); if (look) { bones[k].getWorldPosition(V); const w = Math.atan2(look.x - V.x, look.z - V.z) - e.g.rotation.y; bones[k].rotation.y = Math.max(-.7, Math.min(.7, Math.atan2(Math.sin(w), Math.cos(w)))); } }
+      const wide = Math.max(.02, at.eyes * 1.2); for (const k of ['eyeL', 'eyeR']) if (bones[k]) { bones[k].scale.set(wide, wide * (1 - .86 * Math.sin(Math.min(1, at.blink) * Math.PI)), wide); if (look) { bones[k].getWorldPosition(V); const w = Math.atan2(look.x - V.x, look.z - V.z) - e.g.rotation.y; bones[k].rotation.y = Math.max(-.7, Math.min(.7, Math.atan2(Math.sin(w), Math.cos(w)))); } }
     } };
   function turn(b, a) { if (!b || Math.abs(a) < .002) return; b.updateWorldMatrix(true, false); b.getWorldQuaternion(wq); b.parent.getWorldQuaternion(pq); q.setFromAxisAngle(X, a); b.quaternion.copy(pq.invert()).multiply(q).multiply(wq); }
   // ---- pieces of rock that fly, roll and lie there for a while ----
