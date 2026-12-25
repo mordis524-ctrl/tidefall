@@ -14,9 +14,12 @@ export function createArrival({ land, env, views, params }) {
   const seen = () => { const h = env.hero(); return h ? (h.bloom ??= {}).seen : true; }, skip = e => { if (t < .5) return; e.preventDefault(); e.stopPropagation(); if (!leave && t < FILM.seconds - FILM.back) { leave = 1; t = FILM.seconds - FILM.back; } };
   function start() { done = true; t = 0; leave = 0; gust = 0; css = document.createElement('style'); css.textContent = CSS; ui = document.createElement('div'); ui.className = 'bloomLook shut'; ui.innerHTML = '<i></i><i></i><h1></h1>'; ui.lastChild.textContent = land.name; document.head.append(css); document.body.append(ui); requestAnimationFrame(() => ui?.classList.remove('shut')); document.documentElement.classList.add('landFilmOn'); for (const e of ['keydown', 'pointerdown']) addEventListener(e, skip, true); }
   function end() { if (t < 0) return; t = -1; views.drive(null); for (const e of ['keydown', 'pointerdown']) removeEventListener(e, skip, true); document.documentElement.classList.remove('landFilmOn'); const a = ui, b = css; a.classList.add('shut'); a.style.pointerEvents = 'none'; a.lastChild.style.opacity = 0; setTimeout(() => { a.remove(); b.remove(); }, 1200); ui = css = null; const h = env.hero(); if (h) { (h.bloom ??= {}).seen = 1; env.save?.(); } }
+  let wide = 0; const LOOK = land.overlooks[0].at;          // on the balcony the game's camera steps back and looks further ahead, so the land below is in the picture
   return {
+    frameScale: () => 1 + .30 * wide, lookout: () => 6.5 * wide,
     get playing() { return t >= 0; }, start,
     update(dt, clock, p) {
+      wide += (Math.max(0, Math.min(1, (11 - Math.hypot(p.x - LOOK[0], p.z - LOOK[1] - 1)) / 5)) - wide) * Math.min(1, dt * 1.6);
       if (t < 0) { if (p.z > 116) inPass = true; if (!never && !done && inPass && p.z < 109 && p.z > 96 && Math.abs(p.x + 8) < 9 && !env.st.dead && (always || !seen())) start(); if (p.z < 90) inPass = false; return; }
       t += dt; env.st.frozen = Math.max(env.st.frozen || 0, .15); env.st.target = null;
       if (gust < 2 && t > [.6, 5.2][gust]) puff([{ dur: 3.4, peak: .20, from: 240, to: 1300 }, { dur: 4, peak: .14, from: 500, to: 1700 }][gust++]);

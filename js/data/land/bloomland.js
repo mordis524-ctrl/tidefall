@@ -1,7 +1,7 @@
 // THE DANDLEDOWN (working name): the first land attached to Bellwake Vale, as data. Design: docs/BLOOMLAND.md.
 // Meters: x east, z south, north is uphill. h = height. Its edge is a cliff above a sea of clouds.
 // Change a number here and the ground, the walking, the paint, the map and the checks follow: node tools/land/check.mjs bloomland
-import { brushRibbons, brushPlaces, grow } from './bloomPlants.js';
+import { brushPaths, brushRibbons, brushPlaces, grow } from './bloomPlants.js';
 import { FINDS, RIDES } from './bloomFinds.js';
 import { PAINTS, SKINS, COLORS, LOOK } from './bloomColors.js';
 
@@ -177,5 +177,5 @@ export const BLOOMLAND = {
   ],
   campRules: { place: 34, remove: 52, leash: 27, again: 260, loot: { gold: [10, 18], stones: 1, potions: 1 } },
   paints: PAINTS, skins: SKINS, ...COLORS, look: LOOK,
-  brush: (land, tools) => { brushRibbons(land, tools); brushPlaces(land, tools); }, paintAt: (x, z) => { const u = x + 4 * Math.sin(z * .19), v = z + 4 * Math.sin(x * .17); if (Math.hypot(u - BARE[0], v - BARE[1]) < 34) return 'bare'; if (v < -103) return 'brink'; if (u > 78 && v < 94 && v > -92) return 'shelf'; if (u < -66 && v > -44) return 'puff'; if (v < -14) return 'hill'; return 'ribbon'; },
+  brush: (land, tools) => { brushPaths(land, tools); brushRibbons(land, tools); brushPlaces(land, tools); }, paintAt: (x, z) => { const u = x + 4 * Math.sin(z * .19), v = z + 4 * Math.sin(x * .17); if (Math.hypot(u - BARE[0], v - BARE[1]) < 34) return 'bare'; if (v < -103) return 'brink'; if (u > 78 && v < 94 && v > -92) return 'shelf'; if (u < -66 && v > -44) return 'puff'; if (v < -14) return 'hill'; return 'ribbon'; },
 };

@@ -38,6 +38,15 @@ export function brushRibbons(land, { cells, oval, roll, g, fine, free }) {
   });
   g.globalAlpha = 1;
 }
+// Paths: grass reaches in from both sides in tongues, the middle is worn pale. The stones on it are drawn sharp by ground.js
+export function brushPaths(land, { cells, oval, roll, g, fine, near }) {
+  const segs = []; for (const r of land.roads) for (let i = 1; i < r.pts.length; i++) { const [a, b] = r.pts[i - 1], [c, d] = r.pts[i]; if (near([Math.min(a, c) - r.w, Math.min(b, d) - r.w, Math.max(a, c) + r.w, Math.max(b, d) + r.w])) segs.push([a, b, c, d, (c - a) ** 2 + (d - b) ** 2 || 1, r.w / 2]); } if (!segs.length) return; const P = land.paints, s = fine ? .30 : 1.1;
+  cells(s, (i, j, a, b) => { const x = a + roll(i, j, 101) * s, z = b + roll(i, j, 102) * s; let m = 9; for (const q of segs) { const t = Math.min(1, Math.max(0, ((x - q[0]) * (q[2] - q[0]) + (z - q[1]) * (q[3] - q[1])) / q[4])), d = Math.hypot(x - q[0] - (q[2] - q[0]) * t, z - q[1] - (q[3] - q[1]) * t) - q[5]; if (d < m) m = d; } if (m > .9 || m < -2.6) return;
+    const t = roll(i, j, 103), edge = m + .42 * Math.sin(x * 1.3 + Math.sin(z * .9) * 1.4) * Math.sin(z * 1.1 + x * .4) + .5 * (t - .5), K = P[land.paintAt(x, z)] || P.ribbon;
+    if (edge > -.28) { if (m < .55) { g.globalAlpha = .82; oval(x, z, s * (.45 + .3 * t), s * (.7 + .4 * t), K[t < .35 ? 1 : t < .75 ? 0 : 3], (roll(i, j, 104) - .5) * 1.1); } } else if (edge > -.50) { g.globalAlpha = .22; oval(x, z, s * .8, s * .6, '#c88a50', t * 3); } else if (m < -.9 && t > .6) { g.globalAlpha = .22; oval(x, z, s * 1.8, s * .9, '#ffe9bc', roll(i, j, 105) * 3); }
+  });
+  g.globalAlpha = 1;
+}
 // Paint for single places: sandy banks along the water, the clock face mown into the lion's knoll, the roots under the bare hill.
 export function brushPlaces(land, { cells, oval, roll, g, fine, near }) {
   const box = (x, z, r) => near([x - r, z - r, x + r, z + r]), L = land.lake, seg = (x, z, P) => { let m = 1e9; for (let i = 1; i < P.length; i++) { const [a, b] = P[i - 1], [c, d] = P[i], t = Math.min(1, Math.max(0, ((x - a) * (c - a) + (z - b) * (d - b)) / ((c - a) ** 2 + (d - b) ** 2))); m = Math.min(m, Math.hypot(x - a - (c - a) * t, z - b - (d - b) * t)); } return m; };
