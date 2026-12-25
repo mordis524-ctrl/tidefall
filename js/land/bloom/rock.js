@@ -26,5 +26,5 @@ uniform sampler2D stone; vec3 tfLean3=vec3(0.);
 float tfSkin(vec3 at,vec3 U){ vec3 W=pow(abs(U),vec3(4.)); W/=W.x+W.y+W.z; vec3 q=at/5.2,x=texture2D(stone,q.zy).rgb,y=texture2D(stone,q.xz+.37).rgb,z=texture2D(stone,q.xy+.61).rgb; vec2 a=x.rg-.5,b=y.rg-.5,c=z.rg-.5;
   tfLean3=(vec3(0.,a.y,a.x)*W.x+vec3(b.x,0.,b.y)*W.y+vec3(c.x,c.y,0.)*W.z)*2.; return x.b*W.x+y.b*W.y+z.b*W.z; }
 // far away the small stones give way to big broken forms, or a wall looks like masonry
-float tfSkinFar(vec3 at,vec3 U,float reach){ float far=smoothstep(26.,80.,reach),big=tfSkin(at*.27+1.3,U); vec3 broad=tfLean3; float t=mix(tfSkin(at,U),big,.14+.86*far); tfLean3=mix(tfLean3+broad*.5,broad*1.3,far); return t; }
+float tfSkinFar(vec3 at,vec3 U,float reach){ float far=smoothstep(26.,80.,reach),big=tfSkin(at*vec3(.125,.23,.125)+1.3,U); vec3 broad=tfLean3; float t=mix(tfSkin(at,U),big,.14+.86*far); tfLean3=mix(tfLean3+broad*.4,broad*1.5,far); return t; }
 `;
