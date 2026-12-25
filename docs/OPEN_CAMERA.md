@@ -41,9 +41,28 @@ All tools need `THREE_DIR` or three@0.170.0 in /home/claude/cdn (`npm i three@0.
 | Shelves | 839 / 207 | 1182 / 278 | 667 / 192 | 733 / 216 | 1221 / 320 |
 | Upland | 719 / 188 | 722 / 188 | 1021 / 265 | 1241 / 391 | 840 / 212 |
 
+(Measured with the camera at 6.5 m. It stands at 8 m since Dec 25, 6 pm, which changes little.)
+
+## Dec 25, evening: his first run, and what came of it
+He played it: 118 FPS on average, 24 hiccups, the worst 938 ms ("building new effects"). **His words:** the body is clunky, camera a bit too close, combat okay, "I'm fine with any redoing if the game looks as beautiful as it did when I could look around". He asked whether jump and the heavy hit are needed at all.
+- **Hiccups:** `node tools/open/late.mjs real` fights in all 19 camps after a slow download: nothing is built late. The FPS meter counted what happens behind the loading screen; it no longer does, and every hiccup says when it was. **Ask him for a new photo.**
+- **His buttons** (PlayStation): R2 hit, X everything one can touch, Square Triangle Circle skills, R1 ultimate, cross right potion. My extras to compare: dash on L1 and by pushing the stick twice, heavy on L2, X jumps where there is nothing to touch. All in `PAD`, js/data/openCamera.js.
+- **Body:** js/openCamera/move.js (weight, walking, faster after a while, leaning) and body.js `gait` (a walk and a brace, made by moves.py). Numbers: `MOVE` in js/data/openCombat.js. Why: docs/research/21-fast-fighting-feel.md. Test: `node tools/open/move.mjs`.
+- **Fights:** two strike at a time, they keep apart, nobody stands between camera and hero (`SPREAD`, fight.js `room`), he shows through whoever does (js/game/heroMark.js), one bright warning at a time (giantFx.js), a pointer over the locked one, more knockback, longer stops.
+- **Also:** practice dummies (dummies.js), crystals on the ground (places.js), the camera knows the true shape of the cliffs (solid.js `learn`), low grass and clear dandelions between camera and hero (cover.js, puffs.js), the first look goes into the land.
+
+## Blind scores (a fresh helper each time, pictures only)
+| Round | World | Camera | Fighting |
+|---|---|---|---|
+| 1 | 7.6 | 5.8 | 5.4 |
+| 2 | 7.4 | 6.6 | 5.8 |
+| 3 | 7.4 | 6.8 | 5.7 |
+
+After round 3 only: less glow on the third hit, heavy arcs that are seen from behind. Not scored again (three rounds were the rule).
+**Still weak:** rock changes color at hard edges · flowers look like stickers up close · enemies and hero in one small knot · pale warnings on white flowers · a bank of grass can hide his legs · a rock close to the lens fills a corner · too much on the screen (bar, buttons, name of the place).
+
 ## Next
-1. On `main` since Dec 25, 4 pm, switch off. His answers come first (docs/TEST_LINKS.md).
-2. Three rounds with a fresh helper who scores the world, the camera and the fighting (pictures and short series).
-3. Not built yet: far trees as flat pictures with a soft change, plants that rise near the hero, a walk through the whole land to fix the worst, a side step of his own (it uses `quickDodge` now), a skirt that follows the new swings.
-4. His two later wishes (docs/research/19-open-camera.md, end): over the bridge is checked, under it is built but nobody has looked at it yet; the plain 1 km land for measuring speed is not.
-5. The closing list for him: buttons, scores, what looks bad, cost for the whole game, browser or engine, settings to add.
+1. His answers to the second version come first (docs/TEST_LINKS.md). Then decide: jump yes or no, heavy yes or no, dash on L1 or by double tap.
+2. Not built: far trees as flat pictures with a soft change (dandelion heads are flat already; "gold far" and the thin stalks are left, about 150k triangles), plants that rise near the hero, a dodge of his own, a skirt that follows the swings, a dummy that hits back, the plain 1 km land for measuring speed.
+3. The inventory for this camera and a controller: his wish, not part of this test. The hero stands too small there.
+4. New hero models for the near view: his wish, part of the plan for the whole game.
