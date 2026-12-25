@@ -1,68 +1,67 @@
-# Pieces of cliff for the Dandledown: a stack of broken ledges with a cushion of turf on top that hangs over the edge. python3 cliffs.py assets/models/blender/bloomland/cliffs.glb
+# Pieces of cliff for the Dandledown: hewn blocks in clear layers, each layer one stone, with a cushion of turf on top that hangs over the edge.
+#   python3 cliffs.py assets/models/blender/bloomland/cliffs.glb
 # Built looking along -y (Blender) = +z in the game. x runs along the cliff from -.5 to .5, up from 0 = foot to 1 = top edge, depth stays in meters: js/land/bloom/cliffs.js stretches each
-# one between the top and the foot of the real slope. Corners: red = open to the sky, green = grass. The colors of the layers come from js/land/bloom/rock.js.
-import bpy, math, random, sys
+# one between the top and the foot of the real slope. All pieces of one height share the same layers, so the layers run on from piece to piece.
+# Corners: red = open to the sky, green = grass, blue = which stone (and a little dice per block), alpha = 1 on the upper edge of a block, 0 at its foot. Paint: cliffPaint in js/land/bloom/cliffs.js.
+import bpy, bmesh, math, random, sys
 from mathutils import Vector, noise, bvhtree
 bpy.ops.wm.read_factory_settings(use_empty=True)
-def make(name, W, H, seed, tris, layers, blades):
-    r = random.Random(seed); bpy.ops.object.select_all(action='DESELECT'); obs = []
-    def block(x, y, z, sx, sy, sz, turn, tilt):
-        bpy.ops.mesh.primitive_cube_add(size=2, location=(x, y, z), rotation=(tilt, tilt * .5, turn)); o = bpy.context.object; o.scale = (sx, sy, sz); m = o.modifiers.new('b', 'BEVEL'); m.width = min(sx, sz) * .30; m.segments = 2; bpy.ops.object.modifier_apply(modifier='b'); obs.append(o)
-    z = -.4; big = [r.random() for _ in range(9)]
-    hs = [(.6 + 1.1 * r.random()) for _ in range(layers)]; f = (H - .1) / sum(hs)
-    for l, h in enumerate(hs):
-        h *= f; x = -W / 2 - .2; t = (z + h * .5) / H; back = .55 * (l % 2) + .35 * r.random()          # every second layer is soft stone and lies further in
-        while x < W / 2 + .1:
-            w = (.9 + 1.6 * r.random()) * (1 if l % 2 else 1.25); mid = x + w / 2; e = abs(mid) / (W / 2); out = 1.05 - back - .7 * e ** 3 + .45 * (big[int((mid / W + .5) * 6) % 9] - .4) + .25 * (r.random() - .5) + .35 * (1 - t) * (1 - t)
-            block(mid, 1.0 - out - .1, z + h / 2, w / 2 * 1.06, 1.1, h / 2 * 1.10, (r.random() - .5) * .34, (r.random() - .5) * .10); x += w * .93
+# from the foot up: (thickness, how far it stands out, which stone: 0 low, 1 body, 2 light, 3 band)
+SMALL = [(1.5, .95, 0), (.55, .45, 2), (1.35, .80, 1), (.40, .35, 3), (1.25, .62, 1), (.55, .22, 2), (.95, .42, 0)]
+TALL = [(2.2, 1.25, 0), (.7, .70, 2), (1.9, 1.10, 1), (.5, .60, 3), (2.0, .98, 0), (.8, .50, 1), (1.7, .86, 2), (.5, .40, 3), (1.9, .74, 1), (.7, .36, 0), (1.6, .60, 1), (.6, .22, 2), (1.3, .44, 0)]
+def make(name, W, layers, seed, blades, far=False):
+    r = random.Random(seed); H = sum(l[0] for l in layers); P = []; F = []; N = []; K = []; z = 0; lumps = [r.random() for _ in range(40)]
+    def add(me_v, me_n, faces, cols): b = len(P); P.extend(me_v); N.extend(me_n); K.extend(cols); F.extend(tuple(i + b for i in f) for f in faces)
+    for l, (h, out, stone) in enumerate(layers):
+        thin = h < 1; x = -W / 2 - .35 * r.random()
+        while x < W / 2:
+            w = (1.1 + 2.9 * r.random() ** 1.3) * (1.5 if thin else 1.1) * (1.7 if far else 1) * (1.25 if H > 12 else 1); mid = x + w / 2; e = min(1, abs(mid) / (W / 2)); o = out + (.42 * (r.random() - .5) if not thin else .16 * (r.random() - .5)) - .35 * e ** 4
+            bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1); far or bmesh.ops.subdivide_edges(bm, edges=[q for q in bm.edges if abs(q.verts[0].co.y - q.verts[1].co.y) < .1 and q.verts[0].co.y < 0], cuts=1, use_grid_fill=True); taper = (r.random() - .5) * .5, (r.random() - .5) * .5; drop = .10 * h * (r.random() - .3) * (0 if thin else 1); lean = .10 * (r.random() - .5); yaw = .30 * (r.random() - .5) * (.4 if thin else 1)
+            for v in bm.verts:
+                sx, sy, sz = v.co.x * 2, v.co.y * 2, v.co.z * 2; px = mid + sx * w * .5 * (1.02 - .05 * r.random()); pz = z + h * .5 + sz * h * (.53 if not thin else .56) - (drop * r.random() if sz > 0 else 0); py = -o + (r.random() - .5) * .10 + sx * yaw * w * .5 + (lean + .05) * sz * -h * .5 + (.10 if sz < 0 else 0) if sy < 0 else (.55 if l > len(layers) - 3 else 1.3)
+                px += (taper[0] if sx < 0 else taper[1] if sx > 0 else .3 * (r.random() - .5) * w) * sz * min(.5, h * .3); wave = Vector((px * .42 + seed, l * .8, 3.3)); lump = Vector((px * .9, pz * 1.1 + seed, l * 7.7))
+                if sy < 0: py += .55 * noise.noise(lump) * (1 if not thin else .5) - (.12 + .16 * r.random() if sx == 0 and sz == 0 else 0); pz += .20 * noise.noise(lump + Vector((9, 0, 0))) * h * (.6 if not thin else .3)
+                v.co = Vector((px, py, pz + .34 * noise.noise(wave)))
+            if not far:
+                bmesh.ops.bevel(bm, geom=[q for q in bm.edges if min(v.co.y for v in q.verts) < .5 and len(q.link_faces) == 2 and q.calc_face_angle(0) > .75], offset=min(.20, h * .24), segments=1, profile=.6, affect='EDGES', clamp_overlap=True)
+            bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bmesh.ops.delete(bm, geom=[f for f in bm.faces if all(v.co.y > .5 for v in f.verts)], context='FACES')
+            bm.normal_update(); bm.verts.index_update(); big = {}
+            for f in bm.faces:                           # hard planes with soft edges: every corner looks the way its largest plane looks
+                for v in f.verts: big[v.index] = big.get(v.index, Vector()) + f.normal * f.calc_area() ** 1.6
+            top, low = z + h * 1.03, z; tone = (stone + .15 + .7 * r.random()) / 4
+            if far:                                      # no shared corners, so every plane stays flat
+                for f in bm.faces: add([v.co.copy() for v in f.verts], [f.normal.copy()] * len(f.verts), [tuple(range(len(f.verts)))], [[1, 0, tone, .35 + .6 * min(1, max(0, (v.co.z - low) / h))] for v in f.verts])
+            else: add([v.co.copy() for v in bm.verts], [big[v.index].normalized() for v in bm.verts], [tuple(v.index for v in f.verts) for f in bm.faces], [[1, 0, tone, min(1, max(0, (v.co.z - low) / h)) ** 1.5] for v in bm.verts])
+            bm.free(); x += w * (.94 if not thin else .98)
         z += h
-    for i in range(3): x = (r.random() - .5) * W * .8; s = .45 + .5 * r.random(); block(x, -.55 - .3 * r.random(), s * .4 - .2, s, s * .8, s * .7, r.random() * 3, .2)          # fallen blocks at the foot
-    for o in obs: o.select_set(True)
-    bpy.context.view_layer.objects.active = obs[0]; bpy.ops.object.join(); o = bpy.context.object; bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
-    m = o.modifiers.new('r', 'REMESH'); m.mode = 'VOXEL'; m.voxel_size = .075 * H / 7 if H < 9 else .12; bpy.ops.object.modifier_apply(modifier='r'); me = o.data; no = [v.normal.copy() for v in me.vertices]
-    for v, n in zip(me.vertices, no):
-        p = v.co.copy(); side = max(0, 1 - abs(n.z) * 1.2); c = noise.cell(Vector((p.x * 1.1 + seed, p.y * .4, p.z * .9))) - .5; crack = noise.voronoi(Vector((p.x * .75, p.y * .75 + seed, p.z * .55)))[0]; edge = max(0, 1 - (crack[1] - crack[0]) * 5)
-        v.co = p + n * (c * .10 * side - edge * .16 * side + noise.noise(p * 1.3 + Vector((0, seed, 0))) * .16 + noise.noise(p * 3.7) * .05)
-    # the turf: a swelling cushion along the top that hangs over in tongues
-    me.update(); no = [v.normal.copy() for v in me.vertices]; hang = lambda x: H - .35 - .75 * max(0, noise.noise(Vector((x * .9, seed, 0))) + .25) - .35 * max(0, noise.noise(Vector((x * 2.6, seed + 3, 0))))
-    G = [1 if (v.co.z > hang(v.co.x) + .12 * noise.noise(v.co * 3) and (n.y < .4)) or (v.co.z > H - .5 and n.z > .3) else 0 for v, n in zip(me.vertices, no)]
-    for v, n, g in zip(me.vertices, no, G):
-        if g: v.co += Vector((n.x * .10, n.y * .22, .10 + n.z * .12 + .05 * noise.noise(v.co * 2.1)))
-    L = me.color_attributes.new('Color', 'BYTE_COLOR', 'POINT')
-    for v, g in zip(me.vertices, G): L.data[v.index].color_srgb = (1, g, 0, 1)
-    # what lies inside the hill is cut away
-    import bmesh; b = bmesh.new(); b.from_mesh(me); bmesh.ops.delete(b, geom=[f for f in b.faces if f.calc_center_median().y > 1.25 or f.calc_center_median().z < -.45], context='FACES'); b.to_mesh(me); b.free()
-    d = o.modifiers.new('d', 'DECIMATE'); d.ratio = min(1, tris / max(1, sum(len(p.vertices) - 2 for p in me.polygons))); bpy.ops.object.modifier_apply(modifier='d'); bpy.ops.object.shade_smooth(); me = o.data; me.update()
-    T = bvhtree.BVHTree.FromObject(o, bpy.context.evaluated_depsgraph_get()); C = me.color_attributes['Color']; D = []
-    for i in range(40): y = 1 - (i + .5) / 40 * 1.1; u = math.sqrt(max(0, 1 - y * y)); D.append(Vector((math.cos(i * 2.39996) * u, math.sin(i * 2.39996) * u, y)))
-    vs = [v.co.copy() for v in me.vertices]; ns = [v.normal.copy() for v in me.vertices]; cols = []
-    for v in me.vertices:
+    # the turf: one soft roll along the top, hanging over in tongues, thinner toward both ends of the piece so that neighbors run into each other
+    n = 9 if far else 26; hang = lambda x: .30 + .42 * max(0, noise.noise(Vector((x * .8, seed * 1.7, 0))) + .30) + .34 * max(0, noise.noise(Vector((x * 2.7, seed + 3, 0)))); fr = lambda x: layers[-1][1] + .16 + .10 * noise.noise(Vector((x * 1.3, seed, 5)))
+    prof = [(.75, -.40), (.35, .04), (-.35, .15), (-.80, .04), (-1.0, -.22), (-.98, -1.0), (-.72, -1.04)] if not far else [(.75, -.35), (-.5, .14), (-1.0, -.15), (-.98, -1)]; b = len(P); V = []
+    for i in range(n + 1):
+        x = (i / n - .5) * (W + .5); d = hang(x); f = fr(x)
+        for q, (y, zz) in enumerate(prof): V.append(Vector((x + (.05 * noise.noise(Vector((x * 5, q, seed))) if q > 2 else 0), y * f if y < 0 else y, H + (zz if zz > -.5 else zz * d) + .05 * noise.noise(Vector((x * 1.1, y, seed))))))
+    m = len(prof); T = [(i * m + q, i * m + q + 1, (i + 1) * m + q + 1, (i + 1) * m + q) for i in range(n) for q in range(m - 1)]; tm = bpy.data.meshes.new('t'); tm.from_pydata(V, [], T); tm.update(); nn = [v.normal.copy() for v in tm.vertices]
+    if nn[m + 1].z < 0: T = [t[::-1] for t in T]; nn = [-q for q in nn]
+    add(V, nn, T, [[1, 1, .5, 1 if q < 4 else .55 if q == 4 else .1] for i in range(n + 1) for q in range(m)])
+    # soft shade: how much of the sky each corner sees, from in front of the cliff
+    tree = bvhtree.BVHTree.FromPolygons(P, F); D = []
+    for i in range(48): y = 1 - (i + .5) / 48 * 1.15; u = math.sqrt(max(0, 1 - y * y)); D.append(Vector((math.cos(i * 2.39996) * u, math.sin(i * 2.39996) * u, y)))
+    for i, (p, q) in enumerate(zip(P, N)):
         got = tot = 0
-        for q in D:
-            if q.y > .2: continue                                    # behind it is the hill
-            w = v.normal.dot(q)
-            if w > .05: tot += w; got += w if T.ray_cast(v.co + v.normal * .03, q, 3.5)[0] is None else 0
-        a = got / tot if tot else .15; cols.append((min(1, .10 + a * 1.0), C.data[v.index].color_srgb[1], 0, 1))
-    fs = [tuple(p.vertices) for p in me.polygons]; n0 = len(vs); V = []; Fa = []; N2 = []; K2 = []
-    top = [p for p in me.polygons if all(cols[i][1] > .5 for i in p.vertices) and p.center.y < .5]
-    for _ in range(blades if top else 0):                            # blades that stand on the edge and fall over it
-        p = r.choices(top, [q.area for q in top])[0]; a, bb, c = [vs[i] for i in p.vertices[:3]]; u, w = r.random(), r.random()
-        if u + w > 1: u, w = 1 - u, 1 - w
-        at = a + (bb - a) * u + (c - a) * w; n = p.normal; h = .22 + .30 * r.random(); g = (r.random() - .5) * 1.6; s = Vector((math.cos(g), math.sin(g) * .6, 0)); tip = at + n * h * .55 + Vector((0, -.35 * h, (.75 if n.z > .5 else -.45) * h)) + Vector((r.random() - .5, 0, 0)) * .12
-        k = len(V); three = [at - s * .055, at + s * .055, tip]; V += three + three; Fa += [(k, k + 1, k + 2), (k + 4, k + 3, k + 5)]; nn = (n * .25 + Vector((0, 0, 1))).normalized(); N2 += [nn] * 6; K2 += [(.80, 1, 0, 1), (.80, 1, 0, 1), (1, 1, 0, 1)] * 2
-    nm = bpy.data.meshes.new(name); P = [Vector((q.x / W, q.y, q.z / H)) for q in vs + V]; nm.from_pydata(P, [], fs + [tuple(i + n0 for i in f) for f in Fa]); nm.polygons.foreach_set('use_smooth', [True] * len(nm.polygons)); C = nm.color_attributes.new('Color', 'BYTE_COLOR', 'POINT')
-    for i, c in enumerate(cols + K2): C.data[i].color_srgb = c
-    nm.normals_split_custom_set_from_vertices(ns + N2); nm.color_attributes.active_color = C; o.data = nm; o.name = name; nm.name = name; print(name, len(nm.vertices), len(nm.polygons), flush=True)
-# the same pieces for far away: no blades, a quarter of the corners
-def far(name, tris):
-    a = bpy.data.objects[name]; bpy.ops.object.select_all(action='DESELECT'); me = a.data.copy(); o = bpy.data.objects.new(name + 'far', me); bpy.context.collection.objects.link(o); import bmesh; b = bmesh.new(); b.from_mesh(me); loose = [v for v in b.verts if len(v.link_faces) == 1 and all(len(q.verts) == 3 and all(len(w.link_faces) == 1 for w in q.verts) for q in v.link_faces)]; bmesh.ops.delete(b, geom=loose, context='VERTS'); b.to_mesh(me); b.free()
-    bpy.context.view_layer.objects.active = o; o.select_set(True); d = o.modifiers.new('d', 'DECIMATE'); d.ratio = min(1, tris / max(1, len(me.polygons))); bpy.ops.object.modifier_apply(modifier='d'); me = o.data; me.name = name + 'far'; bpy.ops.mesh.customdata_custom_splitnormals_clear(); bpy.ops.object.shade_smooth(); print(o.name, len(me.vertices), len(me.polygons), flush=True)
-make('cliffA', 6, 6.5, 3, 760, 5, 46)
-make('cliffB', 6, 6.5, 8, 760, 4, 46)
-make('cliffC', 6, 6.5, 15, 760, 6, 46)
-make('tallA', 7, 19, 21, 1300, 11, 50)
-make('tallB', 7, 19, 27, 1300, 9, 50)
-for n in ('cliffA', 'cliffB', 'cliffC'): far(n, 170)
-for n in ('tallA', 'tallB'): far(n, 330)
+        for d in D:
+            w = q.dot(d)
+            if d.y > .15 or w < .05: continue
+            tot += w; got += w if tree.ray_cast(p + q * .04 + d * .02, d, 2.6)[0] is None else 0
+        K[i][0] = min(1, .12 + .95 * (got / tot if tot else .15))
+    # blades: single triangles that stand on the edge and fall over it, lit from above, seen from both sides
+    for _ in range(blades):
+        i = r.randrange(n); q = r.choice([1, 2, 2, 3, 3, 3, 4, 4]); a, c = V[i * m + q], V[(i + 1) * m + min(q + 1, m - 1)]; at = a.lerp(c, r.random()); h = .20 + .26 * r.random(); g = (r.random() - .5) * 1.4; s = Vector((math.cos(g), math.sin(g) * .6, 0)); tip = at + Vector(((r.random() - .5) * .14, -.55 * h if q > 1 else -.1 * h, (.9 if q < 3 else -.65) * h))
+        k = [at - s * .05, at + s * .05, tip]; up = Vector((0, -.15, 1)).normalized(); add(k + k, [up] * 6, [(0, 1, 2), (4, 3, 5)], [[.9, 1, .5, .6], [.9, 1, .5, .6], [1, 1, .5, 1]] * 2)
+    nm = bpy.data.meshes.new(name); nm.from_pydata([Vector((q.x / W, q.y, q.z / H)) for q in P], [], F); nm.polygons.foreach_set('use_smooth', [True] * len(nm.polygons)); C = nm.color_attributes.new('Color', 'FLOAT_COLOR', 'POINT')
+    for i, c in enumerate(K): C.data[i].color = c
+    nm.normals_split_custom_set_from_vertices(N); nm.color_attributes.active_color = C; o = bpy.data.objects.new(name, nm); bpy.context.collection.objects.link(o); print(name, round(H, 1), len(nm.vertices), sum(len(p.vertices) - 2 for p in nm.polygons), flush=True)
+for f in (False, True):
+    for n, s in (('cliffA', 3), ('cliffB', 8), ('cliffC', 15)): make(n + ('far' if f else ''), 6, SMALL, s, 0 if f else 60, f)
+    for n, s in (('tallA', 21), ('tallB', 27)): make(n + ('far' if f else ''), 7, TALL, s, 0 if f else 60, f)
 for o in bpy.data.objects: o.select_set(True)
 bpy.ops.export_scene.gltf(filepath=sys.argv[1], export_format='GLB', use_selection=True, export_materials='NONE', export_vertex_color='ACTIVE', export_texcoords=False, export_yup=True)

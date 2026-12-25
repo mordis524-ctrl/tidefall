@@ -158,7 +158,7 @@ const { plants, solids } = grow({ land: { mill: { at: MILL }, lion: CLOCK }, gro
   open: [...camps.map(c => [...c.at, 5]), ...spots.map(s => [...s.at, 2.5]), ...FINDS.map(f => [...f.at, 3.5]), ...bosses.map(b => [...b.at, b.r]), ...overlooks.map(o => [...o.at, 3])] });
 solids.push({ kind: 'mill', x: MILL[0], z: MILL[1], r: 5.4 });
 const box = (a, b, c, d) => [[a, b], [c, b], [c, d], [a, d]];
-export const SHAPE = { PASS, HOLLOW, FALLS, ramps, roads, bridges, along, toPath, dice };          // for tools/land/bakeCliffs.mjs
+export const SHAPE = { BARE, PASS, HOLLOW, FALLS, ramps, roads, bridges, along, toPath, dice };          // for tools/land/bakeCliffs.mjs
 export const BLOOMLAND = {
   id: 'bloomland', name: 'The Dandledown', start: [-5, 141.5], bounds: [-195, -210, 195, 156], mapSize: 200, step: .5, lattice: 1.25, dab: 1.1,
   sea: -36, water: -30, wild: ground, moon: [-.58, .66, .42], farFog: .0021, bossGround: CLOCK,
