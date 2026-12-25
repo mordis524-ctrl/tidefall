@@ -59,7 +59,8 @@ export function createLead(env, way, y) {
   return {
     get on() { return on; }, get s() { return s; }, get mix() { return ease(k); }, start(d, to) { bare(true); on = true; dir = d; goal = to; want = 1; t = 0; }, let() { if (want) bare(false); want = 0; }, stop() { if (want) bare(false); on = false; want = 0; }, snap(at) { k = want = 1; if (at) s = at; },
     update(dt, p) {
-      const [at, off] = way.find(p.x, p.z); s = smooth.ready ? s + (at - s) * Math.min(1, dt * 9) : at; smooth.ready = true; k += Math.max(-dt / LEAD.up, Math.min(dt / LEAD.down, want - k)); if (!on) return; t += dt;
+      const [at, off] = way.find(p.x, p.z); s = smooth.ready ? s + (at - s) * Math.min(1, dt * 9) : at; smooth.ready = true; k += Math.max(-dt / LEAD.up, Math.min(dt / LEAD.down, want - k)); if (!on) return; if (off > 7) { this.stop(); return; }      // somebody put him somewhere else
+      t += dt;
       if ((goal - at) * dir < .3) { on = false; return; } const n = way.at(at + dir * 2.6); env.walkTo(n[0], n[1]); env.st.invuln = Math.max(env.st.invuln || 0, .3); env.st.led = performance.now() + 700; return off;
     },
     // the low picture, mixed with the game's own camera
