@@ -28,7 +28,7 @@ while h < 6.3:
         w = r.uniform(.95, 1.9)/R; 
         if end-a-w < .16: w = end-a
         m = a+w/2; q = (m+math.pi) % math.tau-math.pi
-        half = .27 if h < 2.35 else .27*math.sqrt(max(0, 1-((h-2.1)/1.65)**2)) if h < 3.4 else 0          # the doorway stays free
+        mid = h+hh/2; half = .27 if mid < 2.4 else .21 if mid < 3.0 else 0          # the doorway stays free
         bits = [(q-w/2, q+w/2)] if not half else [(q-w/2, min(q+w/2, -half)), (max(q-w/2, half), q+w/2)] if abs(q) < 1.5 else [(q-w/2, q+w/2)]        # what meets the doorway is cut to fit, no hole beside the frame
         for lo, hi in bits:
             w_, m_ = hi-lo, (lo+hi)/2
@@ -51,6 +51,7 @@ for z in (.7, 2.1):
     for x in (-.95, -.45, .05, .55): B.lathe(on(x/radius(z), z, .17) @ Matrix.Rotation(math.pi/2, 4, 'X'), [(.075, 0), (.05, .05), (0, .065)], ramp(GOLD, .9), n=7)
 B.lathe(on(.72/radius(1.5), 1.45, .10) @ Matrix.Rotation(math.pi/2, 4, 'X'), [(.05, 0), (.05, .1), (.13, .13), (.13, .2), (0, .25)], ramp(GOLD, .7), n=10)
 for i, (w, d) in enumerate([(3.5, 1.5), (2.8, .8)]): B.box(frame((0, -radius(0)-.35-d*.25, -.15+i*.24), (1, 0, 0), (0, 1, 0), (0, 0, 1)), (w, d, .34), ramp(CORAL[4:7], .3+.4*i), b=.10, jit=.05)
+Pr = Pile(3); Pr.r = r; KEEP_ = B; B = Pr                       # Props: they stand in front of the wall and stay whole when the walls are cut open
 # millstones: one leans, one lies, one is half sunk in the grass
 def stone(M, R=1.25, t=.42):
     B.lathe(M, [(.26, -t/2), (R*.93, -t/2), (R, -t/2+.09), (R, t/2-.09), (R*.93, t/2), (.26, t/2)], lambda q, a: mix(lin('#c8a0a8'), lin('#fff0e0'), .55+.45*math.sin(a*40)*(q > .7)), n=26)
@@ -67,6 +68,7 @@ for i in range(22):
     if abs(q) < .55: continue
     s_ = r.uniform(.5, 1.05); p = on(a, 0, .25+.3*r.random()).translation; B.box(frame(p+V((0, 0, s_*.22)), (1, 0, 0), (0, 1, 0), (0, 0, 1)) @ rz(r.random()*6) @ Matrix.Rotation(r.uniform(-.3, .3), 4, 'X'), (s_*1.5, s_*1.1, s_*1.0), ramp(CORAL[0:5], .2+.6*r.random()), b=.24*s_, jit=.10*s_, skip='d')
 
+B = KEEP_
 # ---------------------------------------------------------------- the gallery and the tower
 T = Pile(8); r = T.r
 for i in range(16):                                           # struts
@@ -234,9 +236,11 @@ def lid(name):
                 k = j*(m+1)+i; f = (k, k+1, k+m+2, k+m+1); F.append(f[::-1] if flip else f); c = col(j, i); C.append([c]*4)
         L.add(pts, F, C)
     tone = [L.r.uniform(.25, .75) for _ in range(n)]
-    shell(R, .56, lambda j, i: tuple(v*(.62 if j % 3 == 0 else 1.0+.18*(j % 3 == 2)) for v in ramp(BLUE, tone[min(n-1, j//3)])), False); shell(R-.10, .56, lambda j, i: ramp(['#28305c', '#3c4c88'], j/24), True)
+    shell(R, .56, lambda j, i: tuple(v*(.62 if j % 3 == 0 else 1.0+.18*(j % 3 == 2)) for v in ramp(['#c0504e', '#e27a5c', '#f6a070'], tone[min(n-1, j//3)])), False); shell(R-.10, .56, lambda j, i: ramp(['#4c1c34', '#7c3444'], j/24), True)
     for q in (q0, q1):                                        # its lip: a round wooden bow along both edges
         P = [V((math.sin(p)*(R-.03), -math.cos(p)*math.cos(q)*(R-.03)*.56, math.cos(p)*math.sin(q)*(R-.03))) for p in [-math.pi/2+i/m*math.pi for i in range(m+1)]]; L.tube(P, .085, lambda t, a: ramp(GOLD if q == q0 else WOOD, .55), n=7)
+    for i in range(9):                                        # lashes: small pegs along the lip, longer in the middle
+        p = (i-4)*.27; e = V((math.sin(p)*(R-.02), -math.cos(p)*math.cos(q0)*R*.56-.02, math.cos(p)*math.sin(q0)*(R-.03))); d = V((math.sin(p)*.35, -.62, -.55)).normalized()*(.34-.018*abs(i-4)**1.5); L.tube([e, e+d*.5+V((0, 0, -.02)), e+d+V((0, -.02, .03))], [.055, .046, .022], ramp(WOOD, .22), n=6)
     for s_ in (-1, 1): L.lathe(frame((s_*(R+.02), 0, 0), (0, 0, 1), (0, 1, 0), (s_, 0, 0)), [(.21, -.08), (.21, .08), (.10, .16), (0, .18)], ramp(GOLD, .6), n=14)
     return L.mesh(name)
 Pn = Pile(2)                                                  # the glass, lit or dark in the game
@@ -248,7 +252,7 @@ for a, h_, w in ((math.pi, 13.8, .55), (1.75, 14.2, .5), (-1.75, 10.4, .5)):
 Fl, Sp, Ru = room.build()                                     # the miller's room, for when the walls open so one can see the hero behind them
 # the brake lever by the door
 L = Pile(6); L.box(Matrix.Translation((0, 0, 1.25)), (.26, .22, 3.1), ramp(WOOD[1:], .5), b=.06); L.lathe(Matrix.Translation((0, 0, 2.75)), [(.10, 0), (.24, .08), (.27, .28), (.16, .48), (0, .54)], ramp(['#8a1830', '#e84038'], .8), n=12); L.lathe(Matrix.Translation((0, 0, 2.35)), [(.17, 0), (.21, .05), (.17, .12)], ramp(GOLD, .6), n=10)
-Lb = B; q = on(.76, 0, 1.35).translation
+Lb = Pr; q = on(.76, 0, 1.35).translation
 for s_ in (-1, 1): Lb.box(frame(q+V((s_*.30, 0, .42)), (1, 0, 0), (0, 1, 0), (0, 0, 1)), (.26, .85, 1.15), ramp(CORAL[3:6], .5), b=.09, jit=.03)
 Lb.tube([q+V((-.5, 0, .72)), q+V((.5, 0, .72))], .10, ramp(GOLD, .5), n=8); LEVER = q+V((0, 0, .72))
 W = Pile(3)                                                   # the weather vane: a seed with its umbrella
@@ -281,14 +285,14 @@ for k, d0, d1, turns, R in ((4, 13.4, 6.4, 4, .16), (5, 13.4, 2.6, 5.5, .17), (3
 for k, d in TIES.items(): c = coil(k, d+.35, d-.35, 3.2, .42); Co.vine(c, .15, None, 1, .2, (.3, .5), tip=.8, blooms=0)      # the knots
 Co.vine([V((math.sin(q)*1.42, -.30-.22*math.sin(q*3), math.cos(q)*1.42)) for q in [i/26*math.tau*1.4 for i in range(27)]], .17, None, 2, 1.6, (.38, .66), blooms=.2)
 vines.UP = UPK
-ANCHOR = {5: (-.62, 7.95), 4: (.75, 7.95), 6: (-1.20, 7.95), 3: (1.35, 7.95)}      # and where on the gallery's rail
+ANCHOR = {5: (-.62, 7.95), 4: (.75, 7.95), 6: (-1.75, 7.95), 3: (1.35, 7.95)}      # and where on the gallery's rail
 for k, (a, z) in ANCHOR.items():                               # wound around the rail there
     Q_ = []
     for i in range(37): q = i/36*math.tau*3.5; b = a+(i/36-.5)*.16; Q_.append(rail(b, z+math.sin(q)*.20, 2.42+math.cos(q)*.20))
     Iv.vine(Q_, .12, face, 1, .35, (.34, .5), tip=.8, blooms=0)
 
 import json
-objs = {n: p.mesh(n) for n, p in dict(Floor=Fl, Spur=Sp, Runner=Ru, Base=B, Tower=T, Hub=G, Frame=Fm, Lever=L, Vane=W, Panes=Pn).items()}
+objs = {n: p.mesh(n) for n, p in dict(Floor=Fl, Spur=Sp, Runner=Ru, Base=B, Props=Pr, Tower=T, Hub=G, Frame=Fm, Lever=L, Vane=W, Panes=Pn).items()}
 for g_, n in ((Iv, 'Vines'), (Co, 'Coils')): objs[n], objs[n+'Stem'] = g_.mesh(n)
 objs['LidL'] = lid('LidL'); objs['LidR'] = lid('LidR'); objs['Sail'] = S.mesh('Sail')
 # extra corners' data for the game

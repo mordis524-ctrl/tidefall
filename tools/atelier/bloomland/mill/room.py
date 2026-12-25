@@ -42,6 +42,7 @@ def build():
     for i in range(48):
         a = (i+.5)/48*math.tau; q = (a+math.pi) % math.tau-math.pi
         if abs(q) > gap: P.box(inwall(a, RI-.05, F0+.17), (RI*math.tau/48+.01, .08, .20), ramp(WOOD, .18+.2*r.random()), b=.02, skip='b')
+    P.box(at(0, -4.78, F0-.12), (2.62, 1.25, .22), ramp(CORAL[4:], .4), b=.03); [P.box(at(s*1.40, -4.74, (F0+CUT)/2), (.18, 1.0, CUT-F0+.06), ramp(CORAL[4:], .6), b=.03) for s in (-1, 1)]      # the sill of the door and its two cheeks
     # ---- the floor: long planks, worn pale where one walks, dusted with flour around the stones ----
     P.lathe(Matrix(), [(0, F0-.09), (RI+.3, F0-.09)][::-1], lin('#3c1c30'), n=40); n = 19; w = 2*RI/n; dust = V((RUN[0], RUN[1], 0))
     for i in range(n):

@@ -22,7 +22,7 @@ def pick(names):
     for n in names: D[n].select_set(True)
     bpy.context.view_layer.objects.active = D[names[0]]
 GREEN = ('Vines', 'VinesStem', 'Coils', 'CoilsStem', 'Panes')
-SETS = {'millA': ['Base', 'Lever'], 'millC': ['Floor', 'Spur', 'Runner'], 'millB': ['Tower', 'Hub', 'Frame', 'Sail', 'LidL', 'LidR', 'Vane']}
+SETS = {'millA': ['Base', 'Props', 'Lever'], 'millC': ['Floor', 'Spur', 'Runner'], 'millB': ['Tower', 'Hub', 'Frame', 'Sail', 'LidL', 'LidR', 'Vane']}
 for n in ('Hub', 'Frame', 'Sail', 'LidL', 'LidR', 'Vane', 'Lever', 'Floor', 'Spur', 'Runner'): D[n].location = {'Hub': (60, 0, 5), 'Frame': (90, 0, 5), 'Sail': (120, 0, 5), 'LidL': (150, 0, 5), 'LidR': (160, 0, 5), 'Vane': (170, 0, 5), 'Lever': (180, 0, 5), 'Floor': (200, 0, 5), 'Spur': (220, 0, 5), 'Runner': (230, 0, 5)}[n]
 for n in GREEN: D[n].hide_render = True
 for name, parts in SETS.items():

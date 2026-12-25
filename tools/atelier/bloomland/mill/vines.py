@@ -50,7 +50,7 @@ class Green:
         rad = lambda t: R*(tip+(1-tip)*(1-t)**.8)
         for k in range(strands):
             thick = (1, .72, .55)[k]; wind = .62 if strands > 1 else 0; ph = ph0+k*math.tau/strands
-            w = [Q[i]+(F[i][1]*math.cos(ph+i*ds*twist)+F[i][2]*math.sin(ph+i*ds*twist))*rad(al[i])*wind for i in range(m)]; rr = [rad(al[i])*thick*(.62 if strands > 1 else 1)*(1+.07*math.sin(i*1.3+k*2)) for i in range(m)]; rr[-1] *= .2
+            w = [Q[i]+(F[i][1]*math.cos(ph+i*ds*twist)+F[i][2]*math.sin(ph+i*ds*twist))*rad(al[i])*wind for i in range(m)]; rr = [rad(al[i])*thick*(.62 if strands > 1 else 1)*(1+.07*math.sin(i*1.3+k*2)) for i in range(m)]; rr[-1] *= .12; rr[0] *= .12
             s.tube(w, rr, al, fr, lambda t, a, k=k: mix(ramp(BARK, .10+.78*t+.12*k), lin('#33202e'), .30*max(0, math.sin(a*math.tau*2+t*30+k))**2), n=8 if R > .15 else 6)
         i = 1.0; turn = r.random()*6
         while i < m-1:

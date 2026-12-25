@@ -6,7 +6,7 @@ const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const SHOTS = { road: [8, -34], front: [9, -44], door: [9.5, -48.6], brake: [15, -49], left: [-3, -52], right: [20, -56], behind: [8, -68], behindL: [0, -65.5], behindR: [16, -66], back: [8, -80], up: [24, -34, 110] };
 const out = process.argv[2] || '/tmp/mill', want = (process.argv[3] && !process.argv[3].startsWith('--') ? process.argv[3] : Object.keys(SHOTS).join()).split(','), m = arg('mill', 'ready'); fs.mkdirSync(out, { recursive: true });
 const t0 = Date.now(), say = (...a) => console.log(((Date.now() - t0) / 1000).toFixed(0) + 's', ...a), G = await open(REPO, `?play&zone=bloomland&lvl=14&new=bloomland,windmill&noarrival${m === 'asleep' ? '' : '&mill=' + m}${arg('q', '')}`, { w: +arg('w', 1280), h: +arg('h', 720) }); await G.load(600); say('loaded');
-await G.p.evaluate(() => { C.renderer.domElement.classList.add('keepMe'); }); await G.p.addStyleTag({ content: 'body *{visibility:hidden!important} canvas.keepMe{visibility:visible!important}' });
+if (!process.argv.includes('--hud')) { await G.p.evaluate(() => { C.renderer.domElement.classList.add('keepMe'); }); await G.p.addStyleTag({ content: 'body *{visibility:hidden!important} canvas.keepMe{visibility:visible!important}' }); }      // --hud: with the bars and buttons
 const settle = async n => { for (let i = 0; i < 400; i++) { await G.step(2, false); if (await G.p.evaluate(() => tfLand.covered())) break; await G.p.waitForTimeout(60); } await G.step(n, false); };
 const snap = async id => { const r = await G.step(2, true); await G.p.screenshot({ path: path.join(out, id + '.jpg'), type: 'jpeg', quality: 92 }); say(id, 'calls', r.at(-1)[0], 'triangles', r.at(-1)[1], 'programs', r.at(-1)[3]); };
 let film = -1;
