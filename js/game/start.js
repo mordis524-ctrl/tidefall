@@ -68,6 +68,7 @@ if(NEW.opening&&ZONE.id==='startIsland'&&!coop.on&&!EDIT)G.opening=(await import
 G.dangerMarks=NEW.dangerMarks&&!EDIT&&!EDITING&&!IS_TOWN?(await import('../marks/marks.js')).createMarks({G,st,scene,camera,renderer,enemies,player,atlas,sfx,zone:ZONE,bossScene,menuOpen,busy:()=>titleHolds()||coverUp()}):null;   // MARKS: how dangerous he is for you
 G.flutter=NEW.butterflyFriend&&!EDIT&&!EDITING&&!LAB?(await import('../butterfly/friend.js')).createButterflyFriend({scene,player,G,st,enemies,zone:ZONE.id,groundY:WORLD.groundY,walkable:WORLD.walkable,sfx,atlas,bossScene,boat:()=>G.boatTrip,
   hidden:()=>!!G.opening&&!picked(G.hero,'opening.done')||document.documentElement.classList.contains('qTalking')||document.documentElement.classList.contains('landFilmOn')||titleHolds()||coverUp()}):null;   // FLUTTER: the blue butterfly at your side
+G.select=NEW.wanderers&&!EDIT&&!EDITING?(await import('../peace/select.js')).createSelect({scene,camera,player,groundY:WORLD.groundY,sfx}):null;   // PEACE: the first click only picks a peaceful creature
 G.stories=NEW.bossStories&&!EDIT&&!EDITING&&!LAB?(await import('../stories/bossStories.js')).createStories({G,demo:NEW.demo,test:PARAMS.get('bossStory'),
   isFree:()=>G.running&&!G.paused&&!st.dead&&!menuOpen()&&!bossScene.active&&!(G.bannerT>0)&&!titleHolds()&&!coverUp()&&!document.querySelector('dialog[open],#inv.open')&&!document.documentElement.classList.contains('qTalking')&&!enemies.some(e=>!e.dead&&!e.calm&&Math.hypot(e.g.position.x-player.position.x,e.g.position.z-player.position.z)<14)}):null;   // STORIES: who the boss was
 G.ambience=G.vale&&ZONE.openVale&&!ZONE.land&&NEW.valeSounds&&!EDIT?(await import('../audio/ambience.js')).createAmbience({player,foes:()=>enemies,demo:NEW.demo,here:()=>G.hero&&!G.film&&!coverUp()&&!document.body.classList.contains('inMenu')}):null;   // VALE SOUNDS: birds, wind and water
@@ -169,7 +170,7 @@ function frame(_,hidden){meter?.begin();   // FPS METER
   travel.tick(G.t);
   bossChest.update(dt,G.t,player.position,G.running);
   if(revealLater&&G.running&&!titleHolds()&&!menuOpen()&&!$('hatch').classList.contains('on'))revealTreasure();
-  butterfly?.update(G.running?dt:0,player.position);G.flutter?.update(G.running&&!G.paused?dt:0);G.stories?.update(dt);speakOn(dt,G.running&&!G.paused&&!menuOpen()&&!bossScene.active);   // BUTTERFLY + FLUTTER   // BOSSCHEST: glow, walk-up / click to open
+  butterfly?.update(G.running?dt:0,player.position);G.flutter?.update(G.running&&!G.paused?dt:0);G.stories?.update(dt);G.select?.update(G.running&&!G.paused?dt:0);speakOn(dt,G.running&&!G.paused&&!menuOpen()&&!bossScene.active);   // BUTTERFLY + FLUTTER   // BOSSCHEST: glow, walk-up / click to open
   updateScenery();
   updateHud(dt);
   petFollow.update(dt,!!G.hero&&!G.showcase&&!G.paused);

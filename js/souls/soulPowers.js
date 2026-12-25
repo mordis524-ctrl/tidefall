@@ -11,7 +11,7 @@ export function createSoulPowers(ctx) {
   const cd = { ghostShipmate: 0, frostBurst: 0, icicleChunks: 0, undyingTide: 0 };
   const ghosts = [], chunks = [], balls = [];
   let heat = 0, heatGlow = null, guard = 0;   // guard = seconds of Undying Tide protection left
-  const alive = () => enemies.filter(e => !e.dead && e.spawn >= 1);
+  const alive = () => enemies.filter(e => !e.dead && !e.peace/* PEACE */ && e.spawn >= 1);
   const hitEnemy = (e, amt, from, kb = 0, stun = 0, kind = 'hit') => ctx.damageEnemy(e, Math.max(1, Math.round(amt)), from, kb, stun, true, null, 'none', kind);
   const slowEnemy = (e, f, sec) => { if (e.def?.boss) return; e.baseSpd ??= e.spd; e.slowT = Math.max(e.slowT || 0, sec); e.spd = e.baseSpd * (1 - f); status.set(e, 'chill', { seconds: sec, slow: f, from: 'Your souls' }); };
   const nearest = (p, r) => { let best = null, bd = r; for (const e of alive()) { const d = Math.hypot(e.g.position.x - p.x, e.g.position.z - p.z); if (d < bd) { bd = d; best = e; } } return best; };

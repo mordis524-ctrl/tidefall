@@ -20,6 +20,7 @@
 // The caster is {x, z, dmg, level}: position, current hero damage, and the ability's rank + 1 (level 1-4 looks).
 // TO ADD AN EFFECT TYPE: write a function with the same shape as bolt() below and list it in EFFECTS.
 
+import { PEACE } from './data/wanderers.js';
 const DEFAULT_SPEED = 16, DEFAULT_HIT = .6, STEP = .4;
 
 export function createAbilityEngine(world) {
@@ -30,7 +31,7 @@ export function createAbilityEngine(world) {
   function bolt(a, c, aim, pierce) {
     let ux = aim.x - c.x, uz = aim.z - c.z; const d = Math.hypot(ux, uz) || 1; ux /= d; uz /= d;
     const p = {
-      a, c, ux, uz, pierce, x: c.x + ux * .6, z: c.z + uz * .6, travelled: 0,
+      a, c, ux, uz, pierce, aim: { x: aim.x, z: aim.z }, x: c.x + ux * .6, z: c.z + uz * .6, travelled: 0,
       range: a.rangeM ?? 10, speed: a.speedMps ?? DEFAULT_SPEED,
       r: pierce ? (a.widthM ?? 1) / 2 : (a.hitRadiusM ?? DEFAULT_HIT),
       left: pierce ? (a.maxTargets ?? 1) : 1, hits: new Set(), done: false,
@@ -49,6 +50,7 @@ export function createAbilityEngine(world) {
       p.x += p.ux * s; p.z += p.uz * s; p.travelled += s;
       if (world.solid(p.x, p.z)) { if (!p.pierce) burst(p); p.done = true; break; }
       for (const t of world.targets()) {
+        if (t.shy && !p.pierce && (a.basic || Math.hypot(p.aim.x - t.x, p.aim.z - t.z) > PEACE.aimed + t.r)) continue;   // PEACE: only if he points right at it
         if (p.hits.has(t.ref) || Math.hypot(t.x - p.x, t.z - p.z) > p.r + t.r) continue;
         p.hits.add(t.ref);
         if (!p.pierce) { burst(p, t.ref); p.done = true; break; }

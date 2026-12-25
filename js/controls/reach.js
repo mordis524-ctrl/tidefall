@@ -3,6 +3,7 @@
 export function pickInReach(enemies, hero, cursor, reach, cursorReach) {
   let best = null, near = Infinity;
   for (const e of enemies) {
+    if (e.peace) continue;   // PEACE: nobody hits those by accident
     if (e.dead || e.spawn < 1) continue;
     const p = e.g.position, dx = p.x - hero.x, dz = p.z - hero.z;
     if (Math.hypot(dx, dz) > reach) continue;

@@ -9,6 +9,7 @@
 //   duck:          the music (js/music.js listens with onDuck) and the small sounds step back for a big moment
 import { orrenSounds } from './audio/orrenSounds.js';
 import { butterflySounds } from './audio/butterflySounds.js';   // FLUTTER
+import { wanderSounds } from './audio/wanderSounds.js';   // PEACE
 import { DUCK, ECHO, SOUNDS_DATA } from './data/sounds.js';
 
 let ctx = null, noiseBuf = null, bus = null, out = null;   // bus = { master, loud, room, dip }; out = where the sound being made goes
@@ -472,7 +473,7 @@ const SOUNDS = {
 };
 
 Object.assign(SOUNDS, orrenSounds({ tone, noise, boom, crack, vary }));   // THE GUARDIAN: js/audio/orrenSounds.js
-Object.assign(SOUNDS, butterflySounds({ tone, noise, boom, vary }));   // FLUTTER: js/audio/butterflySounds.js
+Object.assign(SOUNDS, butterflySounds({ tone, noise, boom, vary }), wanderSounds({ tone, noise, boom, crack, vary }));   // FLUTTER: js/audio/butterflySounds.js · PEACE: js/audio/wanderSounds.js
 
 // Throttle: the same sound can't restart faster than this (seconds).
 // MINIONS: boneRise/boneCrumble throttled

@@ -36,7 +36,7 @@ export function createButterflyFriend({ scene, player, G, st, enemies, zone, gro
   // where it wants to be while it warns: out toward the boss and back, trembling
   function warning(dt) {
     act.t += dt; const e = act.e; if (e?.g?.parent && !e.dead) { act.x = e.g.position.x; act.z = e.g.position.z; if (atlas?.blink) atlas.blink.at = [act.x, act.z]; }
-    const dx = act.x - P.x, dz = act.z - P.z, d = Math.hypot(dx, dz) || 1, out = act.first && act.line.part > 0 ? 1.5 : Math.min(WARN.out, d * .4), dart = .55 * Math.max(0, S(act.t * 3.4));
+    const dx = act.x - P.x, dz = act.z - P.z, d = Math.hypot(dx, dz) || 1, down = Math.max(0, dz / d), out = act.first && act.line.part > 0 ? 1.5 : Math.min(WARN.out, d * .4) * (1 - .62 * down)/* he is south of you: not down behind the skill bar */, dart = .55 * Math.max(0, S(act.t * 3.4));
     to.set(P.x + dx / d * (out + dart), WARN.up + .25 * S(act.t * 5), P.z + dz / d * (out + dart)); to.y += groundY(to.x, to.z);
     if (act.over && act.t > act.seconds || act.t > 16) act = null;
   }

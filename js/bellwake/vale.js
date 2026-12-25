@@ -25,6 +25,9 @@ import {passHere} from '../zones/bellwake.js';import {createPass} from './pass.j
 import {createDemoVale} from '../demo/vale.js';   // DEMO
 import {shutGate} from './shutGate.js';
 import {VESPER_PLACE as GATE} from '../data/vesperlock.js';
+import {createWildFoes} from '../land/foes/foes.js';
+import {createHerds} from './herds.js';   // PEACE
+import {herdGround} from '../data/wanderers.js';
 import {ORREN_PLACE as ORREN,ORREN_ROAD} from '../data/duskGuardian.js';   // THE GUARDIAN
 import {TREE_ROOM as ROOM} from '../data/petalWindow.js';
 import {createOrison} from '../boss/orison.js';
@@ -272,7 +275,7 @@ export function createVale(env){
   const {scene,player}=env;
   if(NEW.valeGround)lightZone(scene,lookFor({id:'bellwake'}));else scene.fog.color.set(P.mist);
   sightline(player,petals);
-  const land=terrain(env,[...finds.map(f=>f.at),...clues.map(c=>c.at),...perches,...clearVillage,...clearStops,...camps.map(c=>[c.x,c.z]),mouth,exit,secret,ford,...bridges.flatMap(({at:[a,b],yaw,long})=>[-5.5,-2.7,0,2.7,5.5].map(v=>[a+Math.sin(yaw)*v*long,b+Math.cos(yaw)*v*long])),...kites.map(k=>k.end),[94,37],[-8,104],...(NEW.demo?demoSpots:[])]);
+  const land=terrain(env,[...finds.map(f=>f.at),...clues.map(c=>c.at),...perches,...clearVillage,...clearStops,...camps.map(c=>[c.x,c.z]),mouth,exit,secret,ford,...bridges.flatMap(({at:[a,b],yaw,long})=>[-5.5,-2.7,0,2.7,5.5].map(v=>[a+Math.sin(yaw)*v*long,b+Math.cos(yaw)*v*long])),...kites.map(k=>k.end),[94,37],[-8,104],...(NEW.wanderers?herdGround():[])/* PEACE: no trunks in the middle of a herd */,...(NEW.demo?demoSpots:[])]);
   const palace=castle(env);
   // CLOSE GROUND: tufts, flowers and stones around the hero. Not on floors, in front of doors, in arenas or where the bell boat lies
   const turf=CLOSE?carpet(scene,player,(a,b)=>!reserved(a,b)&&!byGate(a,b)&&Math.hypot(a+10,b-105)>=8.2&&!onBridge(a,b)&&!clearing(a,b,GATE.arena.r+.6)):null;land.turf=turf;
@@ -283,6 +286,7 @@ export function createVale(env){
   const birds=aviary(env,trip.state);
   const vista=overlooks(env,trip.state);
   const quest=village(env,trip.state),hamlet=villageLooks(env,trip.state),told={lines:()=>trip.state.note||trip.state.reading||quest.lines(),act:id=>{if(!trip.strange.act(id)&&!roam.act(id)&&!birds.act(id))quest.act(id);}},talk=NEW.demo?()=>{}/* DEMO: js/demo/valeTalk.js */:dialogue(told);
+  const foes=NEW.wanderers?createWildFoes(env,{land:'bellwake'}):null,herds=foes?createHerds(env):null;   // PEACE: creatures who leave you alone
   const draw=chart(env,trip),music=chorus(env,trip.state);
   const demo=trip.demo=NEW.demo?createDemoVale(env,trip,land,told):null;   // DEMO
   const squeeze=NEW.bloomland&&!NEW.demo?createPass(env,trip):null;   // BLOOM: the way to the Dandledown
@@ -316,7 +320,8 @@ export function createVale(env){
   return {
     people:[...folk,...letters].map(n=>({x:n.at[0],z:n.at[1]})), // WASD: a click walks up to them
     sleepers:()=>birds.dusk?.stand?[birds.dusk.stand]:[],   // FLUTTER: a boss who only stands there
-    gate,dusk:birds.dusk,waiting:residentsWaiting,warm:()=>[...(birds.dusk?.warm()||[]),...(warmResidents()||[]),...(demo?.warm?.()||[])]/* DEMO */, // SPEED: js/game/warmFight.js
+    gate,dusk:birds.dusk,waiting:()=>residentsWaiting()||!!foes?.waiting(),...(foes?{foes,herds,plain:()=>foes.plain()}:{}),   // PEACE
+    warm:()=>[...(foes?.warm()||[]),...(birds.dusk?.warm()||[]),...(warmResidents()||[]),...(demo?.warm?.()||[])]/* DEMO */, // SPEED: js/game/warmFight.js
     vista(cam){vista.frame(cam);demo?.frame(cam);},restore(cam){demo?.restore(cam);vista.restore(cam);},
     clickAt:(p,e)=>!!demo?.clickAt(p,e)||!!birds.dusk?.clickAt(e),demo,   // DEMO + THE GUARDIAN: a click on him while he sleeps
     struck:()=>birds.dusk?.struck()||[],cast(slot){birds.dusk?.cast(slot);},   // THE GUARDIAN: hitting him wakes him
@@ -352,7 +357,7 @@ export function createVale(env){
       return T.MathUtils.lerp(Math.max(zoom,1.69+vista),zoom,w)/zoom;
     },
     reset(){
-      demo?.reset();gate?.reset();hidden.reset();roam.reset();birds.reset();vista.reset();quest.reset();
+      foes?.clear();herds?.reset();demo?.reset();gate?.reset();hidden.reset();roam.reset();birds.reset();vista.reset();quest.reset();
       if(trip.state.won)trip.state.heard.clear();
       land.cancel();trip.reset();
       if(review){env.travelTo(...review);review=null;}squeeze?.reset();/* BLOOM */
@@ -363,6 +368,7 @@ export function createVale(env){
       birds.update(t,dt);roam.update(dt,t);hidden.update(t,dt);talk();
       demo?.update(t,dt);   // DEMO
       squeeze?.update(dt,t);   // BLOOM
+      if(foes){herds.update(dt,!!boss||trip.state.cave||!!trip.state.crossing);foes.update(dt);}   // PEACE
       weather(t);music(t);wind(t,!!trip.state.away);flight(t,trip.state);dress(t,trip.state);draw(t);fx.preview(t,trip.state);
     }
   };

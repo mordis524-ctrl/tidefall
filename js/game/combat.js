@@ -15,6 +15,7 @@ import { resetStreak } from '../comboRules.js';
 import { bossTakes, takesWord } from '../data/bossRules.js';
 import { MAX_LEVEL, killGold, petKillXp, xpToNext } from '../scaling.js';
 import { coop } from '../coop/state.js';   // CO-OP
+import { struck } from '../peace/peace.js';   // PEACE
 import { G, ailment, bareBody, bossScene, IS_TOWN, banner, burst, clearAim, companion, dropGold, dropPotion, elites, looks, maybeDropItem, minions, num, 
   dungeon, marks, markLooks, onBossDeath, petFollow, petUi, player, poof, rares, recalcStats, feelHit, interrupt, reactTo, tellHit, ringFx, saveNow, souls, st, stones, tmpV, toast, 
   treeCombat, learning } from './index.js';
@@ -23,7 +24,7 @@ import { G, ailment, bareBody, bossScene, IS_TOWN, banner, burst, clearAim, comp
 // Returns true when the hit did damage. style = a look for the number (COMBO: { color, outline, size }).
 // weight = how heavy it feels (js/data/hitFeel.js); heavy hits and ultimates break off a normal enemy's attack.
 // kind = hit, burn, poison, storm or frost: bosses shrug off some and hate others (js/data/bossRules.js).
-export function damageEnemy(e,amt,kbFrom,kbForce=0,stun=0,petHit=false,style=null,weight=petHit?'none':'light',kind='hit'){if(e.dead||e.spawn<1||e.entering||e.dying||e.gone/* THE HUSH: nobody is there */)return;   // BOSS SCENES
+export function damageEnemy(e,amt,kbFrom,kbForce=0,stun=0,petHit=false,style=null,weight=petHit?'none':'light',kind='hit'){if(e.dead||e.spawn<1||e.entering||e.dying||e.gone/* THE HUSH: nobody is there */)return;if(e.peace&&!struck(e,petHit))return;/* PEACE: helpers leave it alone, a hero's hit wakes its temper */   // BOSS SCENES
   if(e.elite&&elites.blocks(e)){if(coop.on)coop.blocked(e);return;}if(!petHit){souls.onHit(e);minions.heroHit(e);}/* MINIONS: they help on what the hero hits */   // ELITES: Warded blocks the first hits · SOULS: Forge Heat counts hero hits
   if(kind==='burn')e.ablaze?.();/* BLOOM: hay catches fire (js/land/foes/bloomBrains.js) */const crit=!petHit&&rng()<st.crit+bonus('critChance');let d=petHit?Math.round(amt*(st.petMul||1)):Math.round(amt*Math.max(st.buff>0?(st.buffA||G.kit.R).selfDamageMultiplier??1:1,coop.team?.mul||1/* CO-OP: the friend's War Cry */)*(crit?st.critMul||1.8:1)*R(.9,1.1));/* BALANCE: class crit damage, Summoner pet power */const df=e.def||ENEMIES.sailor;let blocked=false;
   if(e.exposed>0)d=Math.round(d*(e.exposedMul||1.5));   // free-hits window (gold shine)

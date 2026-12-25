@@ -20,12 +20,13 @@ import { coop } from '../coop/state.js';   // CO-OP
 import { status } from '../status/store.js';   // STATUS
 import { TOUCH } from '../data/statuses.js';
 import { share } from '../coop/sharedLooks.js';   // CO-OP: the friend sees what our upgrades look like (does nothing in solo)
+import { shy } from '../peace/peace.js';   // PEACE
 import { G, IS_TOWN, PARAMS, addFx, banner, burst, castAgain, companion, damageEnemy, dungeon, enemies, feelHit, heroModel, killEnemy, lastCut, makeEnemy, num, player, st, toast, 
   visuals, numLift } from './index.js';
 
 // ABILITY ENGINE (js/abilityEngine.js): runs every ability whose effect type is not one of the Warrior's hand-built ones below.
 export const engine = createAbilityEngine({
-  targets:()=>enemies.filter(e=>!e.dead&&!e.away&&e.spawn>=1).map(e=>({ref:e,x:e.g.position.x,z:e.g.position.z,r:.45*((e.def&&e.def.size)||1)})).concat(G.vale?.demo?.props?.()||[],G.vale?.struck?.()||[]/* THE GUARDIAN */),   // DEMO: things in the Vale that answer when a bolt or an ability reaches them (e.prop, js/demo/finds/index.js)
+  targets:()=>enemies.filter(e=>!e.dead&&!e.away&&e.spawn>=1).map(e=>({ref:e,x:e.g.position.x,z:e.g.position.z,r:.45*((e.def&&e.def.size)||1),shy:shy(e,st.target)/* PEACE: a bolt meant for somebody else flies past */})).concat(G.vale?.demo?.props?.()||[],G.vale?.struck?.()||[]/* THE GUARDIAN */),   // DEMO: things in the Vale that answer when a bolt or an ability reaches them (e.prop, js/demo/finds/index.js)
   alive:e=>!e.dead&&!e.prop,
   hit:(e,amt,from,kb,stun,weight='light',id,basic)=>{if(e.prop)return e.hit();/* DEMO */const T=TOUCH[id];if(T)status.set(e,T.id,{seconds:T.seconds,from:nameOf(id)});/* STATUS */if(ABILITY_KIND[id]==='burn')e.ablaze?.();/* BLOOM: */const go=()=>damageEnemy(e,amt,from?new THREE.Vector3(from.x,0,from.z):null,kb||0,stun||0,false,null,weight,e.def?.boss?abilityKind(e.type,id):'hit');return basic?marks.strike(go):go();},   // TIDEMARKS: basic = a caster's basic attack
   feel:(weight,x,z)=>feelHit(weight,{x,z}),   // HITFEEL
@@ -54,7 +55,7 @@ export const treeCombat=createTreeCombat({st,enemies,player,kit:()=>G.kit,hero:(
 // STONES: Tidestone effects in combat (rules: js/stones/stoneCombat.js, looks: js/fx/stoneFx.js).
 export const stones=createStoneCombat({st,rng,
   origin:()=>({x:player.position.x,z:player.position.z}),
-  targets:()=>enemies.filter(e=>!e.dead&&!e.away&&e.spawn>=1).map(e=>({ref:e,x:e.g.position.x,z:e.g.position.z,boss:!!e.def?.boss})),
+  targets:()=>enemies.filter(e=>!e.dead&&!e.away&&!e.peace&&e.spawn>=1).map(e=>({ref:e,x:e.g.position.x,z:e.g.position.z,boss:!!e.def?.boss})),
   alive:e=>!e.dead,slowed:e=>e.slowT>0,
   hit:(e,amt,kind)=>damageEnemy(e,amt,null,0,0,true,null,'none',kind),
   push:(e,amt,from,force,kind)=>damageEnemy(e,amt,new THREE.Vector3(from.x,0,from.z),e.def?.boss?0:force,0,true,null,'none',kind),
@@ -70,7 +71,7 @@ export const stones=createStoneCombat({st,rng,
 export const markLooks=createMarkLooks({scene,player,groundY,addFx,glowTex,body:()=>heroModel.body,play:(id,at,o)=>{visuals.play(id,{origin:new THREE.Vector3(at.x,groundY(at.x,at.z)+(at.y||0),at.z),overrides:o});share.play(id,at,o);}});
 export const marks=createMarkCombat({st,rng,test:(PARAMS.get('marks')||'').split(',').filter(Boolean),
   hero:()=>({x:player.position.x,z:player.position.z,yaw:player.rotation.y}),
-  targets:()=>enemies.filter(e=>!e.dead&&!e.away&&e.spawn>=1).map(e=>({ref:e,x:e.g.position.x,z:e.g.position.z,boss:!!e.def?.boss,ordinary:!e.def?.boss&&!e.elite&&!e.rare&&!e.miniBoss,full:e.hp>=e.max})),
+  targets:()=>enemies.filter(e=>!e.dead&&!e.away&&!e.peace&&e.spawn>=1).map(e=>({ref:e,x:e.g.position.x,z:e.g.position.z,boss:!!e.def?.boss,ordinary:!e.def?.boss&&!e.elite&&!e.rare&&!e.miniBoss,full:e.hp>=e.max})),
   // a mark's own number stands a little higher than the blow that set it off
   hit:(e,amt,from,push)=>{numLift.up=.75;try{damageEnemy(e,amt,from?new THREE.Vector3(from.x,0,from.z):null,push||0,0,true);}finally{numLift.up=0;}},
   again:castAgain,free:()=>!st.dead&&!st.jump&&!(st.frozen>0)&&!(st.gather>0)&&G.running,
