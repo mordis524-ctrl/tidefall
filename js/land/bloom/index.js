@@ -11,7 +11,14 @@ import { bridgePaint, seen } from '../looks.js';
 import { createViews } from '../views.js';
 import { createCamps } from '../camps.js';
 import { groundPaint } from './ground.js';
-import { createFlora } from './flora.js';
+import { materials } from './flora.js';
+import { createPuffs } from './puffs.js';
+import { createFarWorld } from './farWorld.js';
+import { createBareHill } from './bareHill.js';
+import { createMood } from './mood.js';
+import { createRocks } from './rocks.js';
+import { createCliffs } from './cliffs.js';
+import { createArrival } from './arrival.js';
 import { createCover } from './cover.js';
 import { createSky } from './sky.js';
 import { createWater } from './water.js';
@@ -20,9 +27,10 @@ import { createFinds } from './finds.js';
 import { createRides } from './rides.js';
 import { createWildFoes } from '../foes/foes.js';
 import { bloomGiants } from '../../boss/bloomGiants.js';
+import { LOOK as BLOOMLOOK } from '../../data/land/bloomColors.js';
 import { leaveNote, takeNote } from '../../data/land/bloomPass.js';
 
-const PX = 11, RIM = 4, FAR_PX = 2.4, KEEP = 14;          // the same numbers as in js/land/land.js
+const PX = 11, RIM = 4, FAR_PX = 2.4, KEEP = 14, AO = BLOOMLOOK.ao;          // the same numbers as in js/land/land.js
 const mark = (name, fn) => { const t = performance.now(), r = fn(); performance.measure('land ' + name, { start: t }); return r; };
 
 export function createBloomland(env) {
@@ -80,13 +88,13 @@ export function createBloomland(env) {
     env.atlas.vale = { hint: 'No bells here. Hold on to a seed and let the wind carry you.', location: () => [player.position.x, player.position.z], survey: (hero, log) => land.spots.filter(s => s.map && log.seen(s.at)).map(s => ({ at: s.at, name: s.name, icon: s.map, color: '#ffda81', small: s.small })), status: () => [regionAt(player.position.x, player.position.z).name, ''], atBell: () => false };
   }
 
-  let places = null; const own = { land, H, root, scene, sunDir, env: { ...env, lift }, lift };
+  let places = null; const own = { wide, land, H, root, scene, sunDir, env: { ...env, lift }, lift };
   if (!gray) {
-    oldSky.visible = false; const flora = mark('flora', () => createFlora(own)); own.M = flora.M; places = mark('places', () => createPlaces({ ...own, env: { ...env, lift } }));
-    parts.push(mark('sky', () => createSky(own)), flora, mark('cover', () => createCover(own)), mark('water', () => createWater(own)), places);
+    oldSky.visible = false; own.M = materials(); places = mark('places', () => createPlaces({ ...own, env: { ...env, lift } }));
+    parts.push(mark('sky', () => createSky(own)), createFarWorld(own), createBareHill(own), createRocks(own), createCliffs(own), createMood(own), mark('puffs', () => createPuffs({ ...own, views: () => own.views })), mark('cover', () => createCover(own)), mark('water', () => createWater(own)), places);
   }
   const views = createViews({ player, st, enemies, scene, land, lift, toast });
-  if (!gray) { own.views = views; const rides = createRides(own), finds = createFinds(own); parts.push(rides, finds); }
+  if (!gray) { own.views = views; const rides = createRides(own), finds = createFinds(own); parts.push(rides, finds, own.arrival = createArrival({ ...own, params })); }
   const foes = createWildFoes(env, { land: 'bloomland', water: () => null });      // the land's own creatures (js/land/foes/)
   parts.push({ waiting: () => foes.waiting(), warm: () => foes.warm(), plain: () => foes.plain() });      // everybody drawn once under the loading screen
   const giants = params.has('nogiants') ? null : bloomGiants(env); if (giants) parts.push({ update: dt => giants.update(dt), frameScale: z => giants.frameScale(z), lookout: () => giants.lookout(), act: id => giants.act(id), reset: () => giants.reset(), waiting: () => !!giants.waiting?.(), warm: () => giants.warm?.() || [] });
@@ -105,7 +113,7 @@ export function createBloomland(env) {
     vista(cam) {                                         // every drawn frame, running or paused
       const now = performance.now(), dt = Math.min(.1, (now - last) / 1000); last = now; clock.value += dt;
       lift.update(dt); seen.value.set(player.position.x, lift.heroY - lift.base, player.position.z); views.update(dt); stream();
-      kept.p.copy(cam.position); kept.q.copy(cam.quaternion); views.frame(cam); for (const p of parts) p.frame?.(cam, dt, clock.value);
+      kept.p.copy(cam.position); kept.q.copy(cam.quaternion); views.frame(cam); land.look.ao = AO * (1 - Math.min(1, views.far * 3)); /* the contact shade is measured for the high camera; in a wide view it would draw lines through the clear heads of the dandelions */ for (const p of parts) p.frame?.(cam, dt, clock.value);
       for (const b of bridges) { const p = b.at(player.position.x, player.position.z), below = lift.heroY < b.height(player.position.x, player.position.z) - 2, hide = below && p.along > -3 && p.along < b.long + 3 && !views.far && player.position.z < Math.max(b.a[1], b.b[1]) + 4 && Math.abs(p.off) < 17; b.soft.value += Math.max(-dt * 3, Math.min(dt * 3, (hide ? 1 : 0) - b.soft.value)); if (places) places.soft.value = b.soft.value; }
     },
     restore(cam) { views.restore(cam); cam.position.copy(kept.p); cam.quaternion.copy(kept.q); cam.updateMatrixWorld(); }, cull() {}, pollDoors() {}, stream() {},
@@ -113,6 +121,6 @@ export function createBloomland(env) {
     frameScale: zoom => parts.reduce((k, p) => Math.max(k, p.frameScale?.(zoom) ?? 1), 1), lookout: () => parts.reduce((k, p) => k + (p.lookout?.() ?? 0), 0), sway() {},
     reset() { foes.clear(); camps.reset(); views.reset(); region = null; for (const p of parts) p.reset?.(); if (review) { lift.under = !!review.under; env.travelTo(...review.at); } },
   };
-  globalThis.tfLand = { ...live, go: (x, z, under = false) => { lift.under = under; env.travelTo(x, z); }, player, st, renderer, tiles, views, scene, painted: () => [...tiles.values()].filter(t => t.near).length };
+  globalThis.tfLand = { ...live, arrival: own.arrival, go: (x, z, under = false) => { lift.under = under; env.travelTo(x, z); }, player, st, renderer, tiles, views, scene, painted: () => [...tiles.values()].filter(t => t.near).length };
   return live;
 }

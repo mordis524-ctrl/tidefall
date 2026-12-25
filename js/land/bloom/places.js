@@ -4,9 +4,10 @@ import * as THREE from 'three';
 import { sculpt, glow } from './kit.js';
 import { pot, ramp } from './flora.js';
 import { seeThrough } from '../looks.js';
+import { rockPaint } from './rocks.js';
 import { createBeds, note, puff } from './sounds.js';
 import { FLORA as F, CAVERN as K } from '../../data/land/bloomColors.js';
-import { FORDS, HOLLOW, MILL } from '../../data/land/bloomland.js';
+import { HOLLOW, MILL } from '../../data/land/bloomland.js';
 
 export function createPlaces({ land, H, root, env }) {
   // ---------- the stand-in: a plain gray shape as big as the windmill will be ----------
@@ -21,29 +22,29 @@ export function createPlaces({ land, H, root, env }) {
     for (let k = 0; k < N; k++) for (let i = 0; i < W; i++) { const p = k * (W + 1) + i; a.idx.push(p, p + W + 1, p + 1, p + 1, p + W + 1, p + W + 2); }
     const g = a.done(); g.computeVertexNormals(); const m = new THREE.Mesh(g, seeThrough(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), { soft })); m.castShadow = m.receiveShadow = true; m.userData.painted = true; m.name = 'eyebrow'; root.add(m);
   }
-  // ---------- stepping stones where a path meets the brook ----------
-  for (const [x, z, turn] of FORDS) { const g = sculpt(o => { for (let i = 0; i < 5; i++) for (const s of [-1, 1]) { const r = .62 + .16 * Math.sin(i * 3 + s * 2); o.rod(['#a85a5c', '#d88c74', '#f0b890'], r * .9, r, .5, s * (.72 + .12 * Math.sin(i * 2)), -.18, (i - 2) * 1.12 + s * .22, { n: 9, turn: [.04 * s, i, .03] }); } }, { ink: .03 }); g.position.set(x, H.groundAt(x, z), z); g.rotation.y = turn; root.add(g); }
   // ---------- the sealed way down ----------
   const at = [HOLLOW[0] + 1, HOLLOW[1] - 9.4], y = LEVEL(H, HOLLOW), cave = new THREE.Group(); cave.position.set(at[0], y, at[1]); cave.name = 'cavernGate'; cave.rotation.x = -.26; cave.scale.setScalar(1.08);
   const rock = sculpt(o => {                                                    // the mouth: a ring of leaning stones round a dark hole
     for (let i = 0; i < 9; i++) { const a = -1.62 + i / 8 * 3.24, r = 5.1, s = 1.9 + .5 * Math.sin(i * 2.3); o.box(F.rock, s, 2.9 + .5 * Math.cos(i * 3), 3.4, Math.sin(a) * r, 1.2 + Math.cos(a) * r * 1.02, -.6 + .3 * Math.sin(i * 5), { turn: [.05 * i % .2, .2 * Math.sin(i * 4), -a], r: .5 }); }
     o.rod(['#1c1238', '#2c1c58'], 4.6, 4.6, .6, 0, 1.5, -1.3, { turn: [Math.PI / 2, 0, 0], n: 28 });
     for (let i = 0; i < 4; i++) o.box(['#c8685c', '#ffc090', '#ffecd0'], 8.6 - i * .9, .34, 1.1, 0, -.1 + i * .22, 2.6 - i * .85, { r: .12 });      // worn steps that lead to it
-  }, { ink: .06 });
+  }, { ink: 0 });
+  { const o = rock.children[0], A = o.geometry.attributes, K = new Float32Array(A.color.count * 4); for (let i = 0; i < A.color.count; i++) { const dark = A.color.getX(i) + A.color.getY(i) < .05, up = A.normal.getY(i); K.set([dark ? .12 : .62 + .38 * Math.min(1, Math.max(0, up + .6)), !dark && up > .55 && A.position.getY(i) > 3 ? 1 : 0, 0, 1], i * 4); } o.geometry.setAttribute('color', new THREE.BufferAttribute(K, 4)); o.material = rockPaint(land, .42); }          // the same rock as the cliffs around it
   // the seal: a round door of old crystal, its veins run in one long spiral
   const seal = new THREE.Mesh(new THREE.CircleGeometry(3.75, 48), new THREE.ShaderMaterial({ fog: false, uniforms: { t: { value: 0 }, near: { value: 0 }, ring: { value: 0 }, a: { value: new THREE.Color(K.deep) }, b: { value: new THREE.Color(K.body) }, c: { value: new THREE.Color(K.light) } },
     vertexShader: 'varying vec2 u; void main(){ u=position.xy/3.75; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
     fragmentShader: `varying vec2 u; uniform float t,near,ring; uniform vec3 a,b,c; void main(){ float r=length(u),q=atan(u.y,u.x)/6.28318; float facet=abs(fract(q*9.+floor(r*4.)*.37)-.5)*2.,step_=fract(r*4.); vec3 k=mix(a,b,.25+.45*facet*(1.-r*.4)+.16*step_); k*=.75+.35*smoothstep(-1.,1.,u.y+u.x*.4);
       float s=fract(r*2.6-q-t*.03),vein=smoothstep(.075,.0,abs(s-.5)*.42); float run=.5+.5*sin(q*6.28318+r*16.-t*1.7); k+=c*vein*(.35+.75*run)*(.55+.8*near); float seam=smoothstep(.018,.0,abs(r-.30))+smoothstep(.016,.0,abs(r-.62)); k+=c*seam*(.5+.4*sin(t*1.1)); k+=c*.9*smoothstep(.10,.0,abs(r-ring*1.15))*step(.001,ring)*(1.-ring); k=mix(k,b*1.1+c*.35,smoothstep(.17,.13,r)*(.7+.3*sin(t*1.7))); gl_FragColor=vec4(k,1.);\n#include <colorspace_fragment>\n}` }));
   seal.position.set(0, 2.9, .06); seal.userData.painted = true;
+  const GEMS = [[-8.4, 5.4, 2.3], [-10.6, 10.2, 1.5], [-7.4, 14.6, 1.0], [-9.4, 18.4, 1.9], [8.0, 6.2, 1.7], [10.4, 9.6, 2.5], [8.6, 14.0, 1.2], [10.0, 18.6, 2.0], [-4.6, 22.2, 1.1], [5.6, 22.0, 1.3]];
   const gems = sculpt(o => { const C = K.crystal; for (const [r, h, x, yy, z, tx, tz] of [[.62, 3.6, -4.9, -.3, 1.3, .12, .30], [.42, 2.3, -5.9, -.3, 1.9, .2, .55], [.36, 1.5, -4.1, -.3, 2.2, .3, .12], [.7, 4.3, 5, -.3, .9, .08, -.26], [.45, 2.6, 6, -.3, 1.6, .2, -.5], [.32, 1.4, 4.2, -.3, 2.2, .3, -.1], [.5, 2.6, -2.9, 6.6, .2, .3, .45], [.62, 3.4, 0, 7.2, 0, .22, -.05], [.46, 2.4, 2.8, 6.7, .2, .3, -.5], [.3, 1.4, -1.5, 7.2, .5, .45, .25], [.3, 1.3, 1.6, 7.3, .5, .5, -.3]]) o.crystal(C, r, h, x, yy, z, { turn: [tx, r * 9, tz], lit: 1, dark: .3 });
-    for (let i = 0; i < 17; i++) { const a = -2.5 + i * .31, d = 9.5 + 3.4 * Math.sin(i * 5.1), x = Math.sin(a) * d * .95, z = 13 - Math.cos(a) * d * .8; if (z < 3 || Math.abs(x) < 3 || Math.hypot(x, z - 13) > 11.6) continue; for (let k = 0; k < 3; k++) o.crystal(C, .13 + .10 * ((i + k) % 3), .5 + .55 * ((i * 3 + k) % 4) / 2, x + k * .34 - .3, -.1, z + .22 * k, { turn: [.3 * Math.sin(i + k * 2), i, .35 * Math.cos(i * 2 + k)], lit: 1, dark: .3 }); } });
-  const halo = glow(K.body, 15, { strength: .7 }), pool = glow(K.body, 17, { flat: true, strength: .7 }); halo.position.set(0, 3.4, 1.4); pool.position.set(0, .16, 5.4); cave.add(rock, seal, gems, halo, pool); root.add(cave);
+    for (const [x, z, big] of GEMS) for (let k = 0; k < 7; k++) { const q = k * 2.4 + x, out = k ? .22 + .13 * k : 0, h = k ? big * (.72 - .075 * k) : big; o.crystal(C, (k ? .10 : .15) + big * .065 * (1 - k * .09), h, x + Math.sin(q) * out * (.6 + big * .3), -.14, z + Math.cos(q) * out * (.6 + big * .3), { turn: [Math.cos(q) * (k ? .34 + .05 * k : .06), q, -Math.sin(q) * (k ? .34 + .05 * k : .05)], lit: 1, dark: .3 }); } });          // families: a tall one with its small ones leaning away from it
+  const halo = glow(K.body, 15, { strength: .7 }), pool = glow(K.body, 17, { flat: true, strength: .7 }); halo.position.set(0, 3.4, 1.4); pool.position.set(0, .16, 5.4); cave.add(rock, seal, gems, halo, pool); for (const [x, z, big] of GEMS) { const g = glow(K.body, 3 + big * 2.2, { flat: true, strength: .55 }); g.position.set(x, .12, z); cave.add(g); } root.add(cave);          // each family of crystals lights the grass round it
   // rays that climb out of the seams
   const rays = new THREE.Mesh(new THREE.PlaneGeometry(11, 13, 1, 1).translate(0, 6.5, 0), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { t: seal.material.uniforms.t, c: { value: new THREE.Color(K.light) }, b: { value: new THREE.Color(K.body) } }, vertexShader: 'varying vec2 u; void main(){ u=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: `varying vec2 u; uniform float t; uniform vec3 c,b; void main(){ float x=(u.x-.5)*(1.6-.8*u.y),r=.5+.5*sin(x*23.+t*.4),q=.5+.5*sin(x*41.-t*.27+2.); float a=pow(r*q,1.6)*smoothstep(.5,.1,abs(u.x-.5))*pow(1.-u.y,1.5)*smoothstep(0.,.12,u.y); gl_FragColor=vec4(mix(b,c,r)*a*.30,1.);\n#include <colorspace_fragment>\n}` })); rays.position.set(0, .2, 1.1); rays.renderOrder = 7; cave.add(rays);
 
   // from far away: gold dust turns over the knoll as long as the lion is there
-  const dust = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: '#ffc93c', transparent: true, opacity: .85, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, fog: false }), 46), lionAt = land.bosses[0].at, lionY = H.groundAt(...lionAt), M4 = new THREE.Matrix4(), Q4 = new THREE.Quaternion(), E4 = new THREE.Euler(), V4 = new THREE.Vector3(), S4 = new THREE.Vector3(), shine = glow('#ffc02c', 34, { strength: .9 }); dust.frustumCulled = false; dust.userData.painted = true; dust.renderOrder = 6; shine.position.set(lionAt[0], lionY + 9, lionAt[1]); root.add(dust, shine);
+  const dust = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: '#ffc93c', transparent: true, opacity: .85, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, fog: false }), 46), lionAt = land.bosses[0].at, lionY = H.groundAt(...lionAt), M4 = new THREE.Matrix4(), Q4 = new THREE.Quaternion(), E4 = new THREE.Euler(), V4 = new THREE.Vector3(), S4 = new THREE.Vector3(), shine = glow('#ffc02c', 28, { strength: .5 }); dust.frustumCulled = false; dust.userData.painted = true; dust.renderOrder = 6; shine.position.set(lionAt[0], lionY + 9, lionAt[1]); root.add(dust, shine);
   const wet = (x, z) => { let m = Math.max(0, Math.hypot(x - land.lake.at[0], z - land.lake.at[1]) - land.lake.r) + 12; for (const [a, b] of land.brook) m = Math.min(m, Math.hypot(a - x, b - z)); return Math.max(Math.max(0, 1 - m / 22) * .5, Math.max(0, 1 - Math.hypot(x - 66, z + 30) / 48)); };
   const beds = createBeds(), U = seal.material.uniforms; let tall = 0, wide = 0, knock = 0, away = true, chime = 2;
   return {

@@ -15,7 +15,7 @@ const fragmentShader=`
 uniform sampler2D tDiffuse, zMap;
 uniform vec2 planes, pixel;
 uniform vec3 shade, light;
-uniform float contrast, saturation, ao, rays;
+uniform float contrast, saturation, ao, aoFar, rays;
 varying vec2 vUv;
 float metres(vec2 p) {
   float d=texture2D(zMap,p).r;
@@ -45,7 +45,7 @@ void main(){
     vec2 at=(floor(vUv/pixel)+.5)*pixel;   // SHARPNESS: the middle of a dot that was really worked out, or a softer picture gets fine stripes
     float occlusion=contact(at,z,tap*vec2(1.,0.))+contact(at,z,tap*vec2(0.,1.))
       +contact(at,z,tap*vec2(1.45,1.45))+contact(at,z,tap*vec2(1.45,-1.45));
-    c*=1.-ao*.20*occlusion;
+    c*=1.-ao*.20*occlusion*(1.-smoothstep(aoFar,aoFar*2.,z));   // BLOOM: a look may say from how far on the contact shade rests (aoFar, meters): on far mountains it draws ink lines
   }
   float l=dot(c,vec3(.24,.67,.09));
   c=mix(vec3(l),c,saturation);
@@ -90,7 +90,7 @@ export function gamePost(renderer,scene,camera,look) {
     if(NEW.heroMark){rt.depthTexture.format=T.DepthStencilFormat;rt.depthTexture.type=T.UnsignedInt248Type;}
     grade=new ShaderPass({
       uniforms:{tDiffuse:{value:null},zMap:{value:null},planes:{value:new T.Vector2()},pixel:{value:new T.Vector2()},
-        ao:{value:0},rays:{value:0},shade:{value:new T.Color(look.grade.shadows)},
+        ao:{value:0},aoFar:{value:look.aoFar??1e6},rays:{value:0},shade:{value:new T.Color(look.grade.shadows)},
         light:{value:new T.Color(look.grade.highlights)},saturation:{value:look.grade.saturation},contrast:{value:look.grade.contrast}},
       vertexShader:'varying vec2 vUv; void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
       fragmentShader
