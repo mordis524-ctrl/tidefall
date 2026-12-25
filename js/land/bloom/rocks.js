@@ -34,7 +34,9 @@ export function createRocks({ land, H, root, wide }) {
       const bare = G.rockD.clone(), K = bare.attributes.color.clone(); for (let i = 0; i < K.count; i++) K.setY(i, 0); bare.setAttribute('color', K); const o = new THREE.InstancedMesh(bare, m, L.length); L.forEach(([x, y, z, a, s], i) => o.setMatrixAt(i, M.compose(new THREE.Vector3(x, y, z), q.setFromAxisAngle(up, a), new THREE.Vector3(s, .62, s)))); o.computeBoundingSphere(); o.castShadow = o.receiveShadow = true; o.userData.painted = true; o.name = 'fords'; root.add(o); }
     ready = true;
   }, undefined, e => { console.warn('rocks:', e.message); ready = true; });
-  return { ready: () => ready };
+  // SPEED: the shadow of a painted creature is a program of its own. One tiny stand-in per kind is drawn under the loading screen, so the first blowball in a fight builds nothing
+  const warm = () => { const g = new THREE.PlaneGeometry(1, 1), n = g.attributes.position.count, bone = new THREE.Bone(), pic = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); pic.needsUpdate = true; g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(new Uint16Array(n * 4), 4)); g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(Float32Array.from({ length: n * 4 }, (_, i) => i % 4 ? 0 : 1), 4)); return [[2, null], [0, null], [2, 0]].flatMap(([side, shadowSide]) => { const o = new THREE.SkinnedMesh(g, new THREE.MeshLambertMaterial({ map: pic, side, shadowSide })), b = bone.clone(); o.add(b); o.bind(new THREE.Skeleton([b])); o.castShadow = true; const plain = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), o.material); plain.castShadow = true; return [plain, o]; /* one without bones before each: three.js only looks for another program when bones come or go */ }); };
+  return { ready: () => ready, warm };
 }
 // THE EDGE OF THE WORLD: the ground is a grid of heights, so where it drops 40 meters its edge would be a stair. A rounded lip of turf over rock runs along the
 // whole rim and round the bare hill and hides it. Worked out from the shape of the land.
