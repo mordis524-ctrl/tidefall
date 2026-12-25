@@ -50,7 +50,7 @@ uniform vec3 ${Object.keys(C).join(',')};\n${ROCK}${STONE}\nfloat tfStony=0.;\n`
         float lip=.045*sin(tfAt.x*1.7+tfAt.z*1.3)+.05*sin(tfAt.x*4.1-tfAt.z*3.3)+.10*(g1-.5);
         float steep=1.-smoothstep(.64,.70,up.y+lip*.8+.30*(texture2D(grain,tfAt.xz*.23).g-.5)+.14*(texture2D(grain,tfAt.zx*.71).g-.5));
         if(steep>0.){
-          float b2=texture2D(grain,vec2(tfAt.x+tfAt.z,tfAt.y*1.3)*.29).g; float tone=tfSkin(tfAt,up); vec3 rock=tfRock(tfAt,up,1.)*(.42+1.05*tone)+c_band*.18*smoothstep(.62,.80,tone);
+          float b2=texture2D(grain,vec2(tfAt.x+tfAt.z,tfAt.y*1.3)*.29).g; float tone=tfSkinFar(tfAt,up,distance(cameraPosition,tfWo)); vec3 rock=tfRock(tfAt,up,1.)*(.42+1.05*tone)+c_band*.18*smoothstep(.62,.80,tone);
           float hang=smoothstep(.55,.66,up.y+.34*(b2-.5)+.6*lip); rock=mix(rock,c_moss*(.60+.5*g1)*mix(.7,1.,smoothstep(.53,.62,up.y+.10*(b2-.5)+.6*lip)),hang);       // grass hanging over the lip
           rock=mix(rock,vec3(.80,.90,1.),smoothstep(-6.,-34.,tfAt.y)*.85);                                        // down where the clouds are
           diffuseColor.rgb=mix(diffuseColor.rgb,rock,steep); tfStony=steep*(1.-hang); }`)
