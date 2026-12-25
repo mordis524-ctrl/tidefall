@@ -21,8 +21,8 @@ import { NEW } from '../data/newLooks.js';
 import { createScreen } from './screen.js';
 import { createPool } from './pool.js';
 import { createCrab } from './crab.js';
-import { mold } from '../demo/finds/tools.js';
 import { sparkTrail } from './trail.js';
+import { heap } from './sand.js';
 import { createMinnow } from './minnow.js';
 import { seaLife } from '../island/life.js';
 
@@ -90,7 +90,7 @@ export function createOpening(g) {
     const R = PLACES.rack; CLASS_ORDER.forEach((c, i) => {
       const x = R.x[0] + (R.x[1] - R.x[0]) * i / (CLASS_ORDER.length - 1), z = R.z + .25 * Math.abs(i - 2), y = groundY(x, z), root = new T.Group(); root.position.set(x, y, z); group.add(root);
       const light = new T.Sprite(new T.SpriteMaterial({ map: glowTex, color: '#ffd98a', transparent: true, opacity: .3, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false })); light.scale.setScalar(2.1); light.position.y = .75; root.add(light);
-      root.add(mold(({ put, r }) => { for (let k = 0; k < 9; k++) { const a = k * .7 + i, q = k ? .19 + .07 * r() : 0, s = k ? .07 + .05 * r() : .20; put('ball', ['#a96f5c', '#dba67c'], Math.sin(a) * q * 1.5, -.02, Math.cos(a) * q, s * 1.35, s * (k ? .8 : .5), s); } }, { seed: 20 + i, cast: true }));   // the sand it is stuck in
+      root.add(heap(i));   // the sand it is stuck in
       const w = { cls: c, root, light, lift: 0, body: null, mid: V(x, y + .75, z), y }; weapons.push(w);
       loadWeaponModel(CLASSES[c].heldWeapon || (c === 'summoner' ? 'owltotem' : 'cutlass')).then(p => {
         const blade = c === 'warrior' || c === 'rogue', all = new T.Group(), one = () => { const o = p.obj.clone(true), h = new T.Group(); h.add(o); if (blade) h.rotation.x = Math.PI; return h; }; const a = one(); all.add(a); if (c === 'rogue') { a.rotation.z = .24; a.position.x = -.16; const b = one(); b.rotation.z = -.24; b.position.x = .16; all.add(b); }
@@ -226,7 +226,7 @@ export function createOpening(g) {
   function update(dt) {
     if (!running) { if (over) { kidTick(dt); pool?.update(dt); talk.update(dt); } else if (!S && G.running && G.hero && picked(G.hero, 'opening.done')) home();/* Continue on the title */ else if (S && !coverUp() && G.warm) { running = true; play().catch(err => { console.error(err); }); } return; }
     clock += dt; seaLife.quiet = !over; S.update(dt); tick?.(dt); crab?.update(dt); pool?.update(dt); kidTick(dt); flyTick(dt); fillTick(dt); poolPush(); talk.update(dt);
-    weapons.forEach((w, i) => { const on = i === hover || i === chosen; w.lift += ((on ? 1 : 0) - w.lift) * (1 - Math.exp(-dt * 9)); w.light.material.opacity = (.24 + .10 * Math.sin(G.t * 2.4 + i) + .42 * w.lift) * (w.taken ? 0 : 1); w.light.scale.setScalar(2.1 + .9 * w.lift); if (w.body) { w.body.position.y = w.base + .40 * w.lift + (w.taken ? (w.taken += dt * 2.2) - 1 : 0); w.body.visible = !w.taken || w.taken < 2.2; } });
+    weapons.forEach((w, i) => { const on = i === hover || i === chosen; w.lift += ((on ? 1 : 0) - w.lift) * (1 - Math.exp(-dt * 9)); w.light.material.opacity = (.12 + .06 * Math.sin(G.t * 2.4 + i) + .30 * w.lift) * (w.taken ? 0 : 1); w.light.scale.setScalar(1.7 + .5 * w.lift); if (w.body) { w.body.position.y = w.base + .40 * w.lift + (w.taken ? (w.taken += dt * 2.2) - 1 : 0); w.body.visible = !w.taken || w.taken < 2.2; } });
     const h = weapons[hover >= 0 ? hover : -1]; S.tag(''); S.names(picking ? weapons.map((w, i) => ({ text: CLASSES[w.cls].name, at: px(V(w.mid.x, w.y - .16, w.mid.z)), on: i === hover || i === chosen })) : []);
     gray += (goalGray - gray) * (1 - Math.exp(-dt * 1.3)); if (Math.abs(gray - shownGray) > .004) { shownGray = gray; canvas.style.filter = gray < .01 ? '' : `saturate(${(1 - .58 * gray).toFixed(3)}) brightness(${(1 - .20 * gray).toFixed(3)}) contrast(${(1 - .06 * gray).toFixed(3)})`; }
     for (let i = waits.length - 1; i >= 0; i--) if (waits[i][0]()) waits.splice(i, 1)[0][1]();

@@ -53,3 +53,15 @@ export function createSand({ scene, groundY, addFx, G }) {
   };
   return api;
 }
+
+// a little heap of sand, thrown up by something that stuck itself into the beach: grainy, steep around the hole, gone at its edge. Painted in the
+// colors of the beach, with the sun from the island's side.
+const heapPaint = new T.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, toneMapped: false });
+export function heap(seed = 0, size = .62) {
+  const A = 64, R = 22, xyz = [], rgb = [], idx = [], c = new T.Color(), lo = new T.Color('#c98d84'), mid = new T.Color('#eebf92'), hi = new T.Color('#ffe6bd'), hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7 + seed * 17.3) * 43758.5; return s - Math.floor(s); };
+  const lump = a => 1 + .16 * Math.sin(a * 3 + seed * 2.1) + .10 * Math.sin(a * 5 + seed) + .05 * Math.sin(a * 11 + seed * 3);
+  const h = (x, z) => { const a = Math.atan2(x, z), q = Math.hypot(x / 1.35, z) / size / lump(a); return .30 * size * Math.exp(-(((q - .22) / .30) ** 2)) * (1 + .25 * Math.sin(a * 4 + seed)) + .012 * Math.sin(x * 31 + seed) * Math.sin(z * 27); };
+  for (let i = 0; i <= R; i++) for (let k = 0; k < A; k++) { const q = i / R * 1.05, a = k / A * 6.2832, x = Math.sin(a) * q * size * 1.35 * lump(a), z = Math.cos(a) * q * size * lump(a), y = h(x, z), e = .02, nx = h(x - e, z) - h(x + e, z), nz = h(x, z - e) - h(x, z + e), l = .56 + 5.2 * nx + 3.2 * nz + (hash(i, k) - .5) * .16 - .22 * Math.exp(-((q / .16) ** 2));
+    c.copy(lo).lerp(mid, Math.min(1, Math.max(0, l * 2))).lerp(hi, Math.min(1, Math.max(0, l * 1.7 - .85))); xyz.push(x, y + .012, z); rgb.push(c.r, c.g, c.b, Math.min(1, Math.max(0, (1.0 - q) * 2.4))); if (i < R) { const p = i * A + k, n = i * A + (k + 1) % A; idx.push(p, p + A, n, n, p + A, n + A); } }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(xyz, 3)); g.setAttribute('color', new T.Float32BufferAttribute(rgb, 4)); g.setIndex(idx); const m = new T.Mesh(g, heapPaint); m.userData.painted = m.userData.ol = true; m.renderOrder = -1; return m;
+}
