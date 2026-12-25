@@ -1,7 +1,7 @@
 // Pictures and short picture series for somebody who scores them without having played.  node tools/open/series.mjs <folder> [world,camera,fight]     THREE_DIR=<node_modules/three>
 import { open } from '../speed/harness.mjs'; import fs from 'fs'; import path from 'path'; import { execFileSync } from 'child_process'; import { fileURLToPath } from 'url';
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'), out = process.argv[2] || '/tmp/series', want = (process.argv[3] || 'world,camera,fight').split(','); fs.mkdirSync(out, { recursive: true });
-const G = await open(REPO, '?play&zone=bloomland&lvl=14&new=openCamera&noarrival', { w: 1280, h: 720 }), p = G.p; await G.load(400); const ev = (f, a) => p.evaluate(f, a), sheets = [];
+const G = await open(REPO, '?play&zone=bloomland&lvl=14&new=openCamera&noarrival', { w: 1280, h: 720 }), p = G.p; await G.load(400); await p.evaluate(() => { try { localStorage.removeItem('tf_open_camera2'); } catch {} }); const ev = (f, a) => p.evaluate(f, a), sheets = [];
 const go = async (x, z, yaw = 0, pitch = 13, n = 40, under = false) => { await ev(([x, z, u]) => { const O = tfOpen; O.fight.reset(); tfLand.go(O.P.x > 0 ? -60 : 60, 60); }, [x, z, under]); await G.step(3, false); await ev(([x, z, u]) => { tfLand.go(x, z, u); tfOpen.st.hp = tfOpen.st.maxHp; }, [x, z, under]); for (let i = 0; i < 300; i++) { await G.step(2, false); if (await ev(() => tfLand.covered())) break; await p.waitForTimeout(30); } await ev(([y, q]) => { tfOpen.rig.look(y, q); tfOpen.rig.reset(); tfOpen.player.rotation.y = Math.PI - y * Math.PI / 180; }, [yaw, pitch]); await G.step(n, false); };
 const snap = async f => { await G.step(1, true); await p.screenshot({ path: path.join(out, f), type: 'jpeg', quality: 88 }); };
 const hold = k => p.keyboard.down(k), let_ = k => p.keyboard.up(k);
@@ -14,7 +14,7 @@ if (want.includes('camera')) {
   await go(-12, 60, 0, 13); await series('camera_4_looking_up_and_down', 8, 4, i => ev(i => tfOpen.rig.turn(0, i < 4 ? -11 : 24), i));
 }
 if (want.includes('fight')) {
-  const camp = async (x, z, yaw) => { await go(x, z, yaw, 13, 6); await ev(() => { tfLand.camps.reset(); tfOpen.st.invuln = 50; }); await G.step(30, false); };
+  const name_ = 'camp', camp = async (x, z, yaw) => { await go(x, z, yaw, 13, 6); await ev(() => { for (const e of tfOpen.enemies) if (!e.lab && !e.dead) { e.g.removeFromParent(); e.dead = 1; } tfLand.camps.reset(); tfOpen.st.invuln = 50; }); await G.step(34, false); console.log(name_ ?? '', 'enemies near', await ev(() => tfOpen.foes(20).length)); };
   await camp(14, 65, 0); await ev(() => tfOpen.hands.press('light')); await series('fight_1_holding_the_light_button', 12, 4); await ev(() => tfOpen.hands.release('light'));
   await camp(-34, 71, 0); await series('fight_2_light_light_heavy', 12, 4, i => ev(i => { const h = tfOpen.hands; if (i === 0 || i === 3) { h.press('light'); h.release('light'); } if (i === 6) { h.press('heavy'); h.release('heavy'); } }, i));
   await camp(36, 39, 0); await series('fight_3_jump_and_heavy_hit_down', 8, 4, i => ev(i => { const h = tfOpen.hands; if (i === 0) h.press('jump'); if (i === 3) h.press('heavy'); if (i === 5) { h.release('heavy'); h.release('jump'); } }, i));

@@ -11,7 +11,7 @@ import { leafEdge } from '../../graphics/leafEdge.js';
 import { ribbonAt, driftAt, faceAt, KIND_OF } from '../../data/land/bloomPlants.js';
 import { SMALL } from '../../data/land/bloomColors.js';
 import { NEW } from '../../data/newLooks.js';
-const OPEN = NEW.openCamera, AHEAD = OPEN ? 0 : 4; export const cardYaw = { value: 0 }, fightLow = { value: 0 };          // OPENCAM: grass turns its flat side to a camera that looks any way (cardYaw, js/openCamera/index.js), and grows as far behind the hero as in front of him
+const OPEN = NEW.openCamera, AHEAD = OPEN ? 0 : 4; export const cardYaw = { value: 0 }, fightLow = { value: 0 }, heroFar = { value: 0 };          // heroFar = how far the camera stands behind him; 0 with the old one          // OPENCAM: grass turns its flat side to a camera that looks any way (cardYaw, js/openCamera/index.js), and grows as far behind the hero as in front of him
 
 const CELL = .78, REACH = 27, MOST = NEW.openCamera ? 6600 : 5200, BLOOMS = NEW.openCamera ? 3300 : 2600, S = 256, TAU = Math.PI * 2;
 // ---------- one picture of 4 x 4: the first twelve are flower heads (SMALL), the last four are greenery in shades of gray ----------

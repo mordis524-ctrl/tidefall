@@ -11,9 +11,12 @@ import { seen } from '../looks.js';
 import { FLORA as F, AIR } from '../../data/land/bloomColors.js';
 import { pot, ramp, stream } from './flora.js';
 import { NEW } from '../../data/newLooks.js';
+import { heroFar } from './cover.js';
 import { VEIL } from '../../data/land/bloomVeil.js';
 import { COLOSSI } from '../../data/land/bloomFar.js';
 
+// OPENCAM: a head that stands right between the camera and him turns almost clear. In the camera's own space he is always in the same place
+const LANE = 'uniform float tfHero; float tfLane(vec3 v,float R){ float d=-v.z; return d>tfHero-.4||d<.1?1.:.10+.90*smoothstep(.15,1.3,length(v.xy-vec2(0.,-.17*d))-R); }';
 const TAU = Math.PI * 2, shown = c => new THREE.Color(c).convertLinearToSRGB(), col = v => ({ value: shown(v) }), pal = P => P.map(shown);      // the heads are mixed in the colors of the screen, because light that is laid over half-clear hairs has to add up there
 // how far the top of a stalk leans, in meters: the same gusts as in the grass (cover.js), slow for the big ones
 export const LEAN = `uniform float gustT;
@@ -35,12 +38,12 @@ export function createPuffs({ land, H, root, sunDir, views = () => null }) {
   const hg = new THREE.InstancedBufferGeometry(); hg.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); hg.setIndex([0, 1, 2, 0, 2, 3]); const [hA, hB] = fill(hg, white.length);
   const W = pal(F.clock), hm = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, fog: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
-    uniforms: { ...shadeUniforms, map: { value: puffArt() }, gustT: breeze, sunV, haze: col(AIR.low), c0: { value: W[0] }, c1: { value: W[1] }, c2: { value: W[2] }, c3: { value: W[3] }, h0: col(F.heart[0]), h1: col(F.heart[1]), h2: col(F.heart[2]), glowC: col(F.clockGlow) },
+    uniforms: { ...shadeUniforms, map: { value: puffArt() }, tfHero: heroFar, gustT: breeze, sunV, haze: col(AIR.low), c0: { value: W[0] }, c1: { value: W[1] }, c2: { value: W[2] }, c3: { value: W[3] }, h0: col(F.heart[0]), h1: col(F.heart[1]), h2: col(F.heart[2]), glowC: col(F.clockGlow) },
     vertexShader: `${LEAN}${shadeFor(land)}
       attribute vec4 stem,head; varying vec3 dim; varying vec2 u; varying vec3 mid,here; varying vec4 k; void main(){ dim=mix(vec3(1.),vec3(.62,.74,1.),tfDeep(stem.y+stem.w)); dim*=min(vec3(1.),mix(vec3(1.),mix(vec3(1.),vec3(.42,.54,.84),.84*tfCloud(stem.xz))*vec3(1.12,1.04,.96),.68*smoothstep(26.,8.,stem.w)));
       vec3 c=stem.xyz+vec3(head.y,stem.w,head.z); vec2 l=tfLean(stem.xz,stem.w); c.xz+=l; float R=head.x; vec4 v=viewMatrix*modelMatrix*vec4(c,1.); mid=v.xyz;
       float turn=l.x*.10/max(1.,R*.4)+.05*sin(gustT*.9+stem.x); vec2 q=position.xy*1.42; v.xy+=q*R; u=mat2(cos(turn),-sin(turn),sin(turn),cos(turn))*q; here=v.xyz; v.z+=R*.55; k=vec4(floor(head.w),fract(head.w)*2.,R,stem.w); gl_Position=projectionMatrix*vec4(here,1.); vec4 nearer=projectionMatrix*v; gl_Position.z=nearer.z/max(.05,nearer.w)*gl_Position.w; }`,        // drawn at the front of the ball, so the stalk ends inside it
-    fragmentShader: `uniform sampler2D map; uniform vec3 c0,c1,c2,c3,h0,h1,h2,glowC,haze,sunV; uniform float gustT; varying vec3 dim; varying vec2 u; varying vec3 mid,here; varying vec4 k;
+    fragmentShader: `${NEW.openCamera ? LANE : ''} uniform sampler2D map; uniform vec3 c0,c1,c2,c3,h0,h1,h2,glowC,haze,sunV; uniform float gustT; varying vec3 dim; varying vec2 u; varying vec3 mid,here; varying vec4 k;
       void main(){ vec2 p=u; float kind=floor(k.x+.5);          // which picture. Rounded: on its way from the corners 2 can arrive as 1.9999, and then the head was gone for one frame (the blinking dandelions, Dec 25)
         float r=length(p); vec4 t=vec4(0.); if(max(abs(p.x),abs(p.y))<.995){ vec2 cell=vec2(mod(kind,2.),1.-floor(kind/2.)); vec2 flip=vec2(k.y<.5?1.:-1.,1.); if(kind>1.5) flip.x=1.; t=texture2D(map,(p*flip*.5+.5+cell)*.5); }
         float z=t.b*2.-1.; vec3 n=normalize(vec3(p,z*.9+.1)); float day=dot(n,sunV)*.5+.5, back=max(0.,-sunV.z), rim=smoothstep(.35,1.,r);
@@ -49,7 +52,7 @@ export function createPuffs({ land, H, root, sunDir, views = () => null }) {
         float a=clamp(t.a*1.12,0.,1.), ball=sqrt(max(0.,1.-r*r)); vec3 milk=mix(mix(c1,c2,.5+.5*dot(normalize(vec3(p,ball+.05)),sunV)),glowC,.55*core); float m=mix(.40,.90,smoothstep(26.,12.,-mid.z-k.z)*smoothstep(1.2,2.6,k.z))*smoothstep(0.,.8,ball)*(kind>1.5?.45:1.);      // the soft body between the hairs
         vec3 rgb=(c*a+milk*m*(1.-a))*dim; a=a+m*(1.-a);
         float halo=exp(-max(0.,r-.55)*3.4)*smoothstep(1.40,.85,r); rgb+=glowC*halo*(.17+.12*back+.03*sin(gustT*.8+k.y*20.))*(1.-a);       // light around it
-        float near=smoothstep(3.2,7.5,-mid.z-k.z*.3), dist=smoothstep(70.,420.,-mid.z); rgb=mix(rgb,haze*a,dist*.62);
+        float near=smoothstep(3.2,7.5,-mid.z-k.z*.3)${NEW.openCamera ? '*tfLane(mid,k.z)' : ''}, dist=smoothstep(70.,420.,-mid.z); rgb=mix(rgb,haze*a,dist*.62);
         a*=near; rgb*=near; if(a<.004&&rgb.r<.004) discard; gl_FragColor=vec4(rgb,a);
       }` });
   const heads = new THREE.Mesh(hg, hm); heads.frustumCulled = false; heads.renderOrder = 4; heads.name = 'clocks'; heads.userData.painted = true; root.add(heads);
@@ -63,13 +66,13 @@ export function createPuffs({ land, H, root, sunDir, views = () => null }) {
     const g = b.done(), I = new THREE.InstancedBufferGeometry(); for (const k of ['position', 'color', 'normal']) I.setAttribute(k, g.attributes[k]); I.setAttribute('own', new THREE.Float32BufferAttribute(own, 2)); I.setIndex(g.index); return I;
   }
   const cloud = { value: new THREE.Color(AIR.sea[0]) };
-  const onStalk = (m, body, key) => { m.customProgramCacheKey = () => 'tf-puff-' + key + (NEW.softHills ? '-lens' : ''); m.onBeforeCompile = sh => { sh.uniforms.gustT = breeze; Object.assign(sh.uniforms, shadeUniforms); if (!key.endsWith('dark')) { sh.vertexShader = shadeFor(land) + 'varying float vBelow;\n' + sh.vertexShader.replace('#include <color_vertex>', '#include <color_vertex>\nvBelow=tfDeep(stem.y+' + (key === 'stalk' ? 'position.y*stem.w' : key === 'leaves' ? '0.' : 'stem.w') + '); vColor.rgb*=mix(vec3(1.),vec3(.42,.54,.84),.84*tfCloud(stem.xz));');  sh.fragmentShader = 'varying float vBelow;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight=mix(outgoingLight,vec3(.42,.56,.86),vBelow);\n#include <opaque_fragment>'); }
+  const onStalk = (m, body, key) => { m.customProgramCacheKey = () => 'tf-puff-' + key + (NEW.softHills ? '-lens' : ''); m.onBeforeCompile = sh => { sh.uniforms.gustT = breeze; sh.uniforms.tfHero = heroFar; Object.assign(sh.uniforms, shadeUniforms); if (!key.endsWith('dark')) { sh.vertexShader = shadeFor(land) + 'varying float vBelow;\n' + sh.vertexShader.replace('#include <color_vertex>', '#include <color_vertex>\nvBelow=tfDeep(stem.y+' + (key === 'stalk' ? 'position.y*stem.w' : key === 'leaves' ? '0.' : 'stem.w') + '); vColor.rgb*=mix(vec3(1.),vec3(.42,.54,.84),.84*tfCloud(stem.xz));');  sh.fragmentShader = 'varying float vBelow;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight=mix(outgoingLight,vec3(.42,.56,.86),vBelow);\n#include <opaque_fragment>'); }
     if (key === 'leaves') { sh.vertexShader = 'varying vec2 lie;\n' + sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\nlie=own;'); sh.fragmentShader = 'varying vec2 lie;\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
       { float e=abs(lie.y),w=fwidth(lie.y)+.02,mid=1.-smoothstep(.05,.05+w,e*(.45+.9*lie.x)),s=lie.x*15.-e*2.1,f=abs(fract(s)-.5)*2.,fw=fwidth(s)*2.+.06,vein=(1.-smoothstep(.10,.10+fw,1.-f))*smoothstep(.98,.55,e)*(1.-smoothstep(.35,.9,fw)); diffuseColor.rgb*=1.-.20*smoothstep(.0,.6,f)*(1.-e*.5)*(1.-smoothstep(.35,.9,fw)); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.62,.86,.30),mid*.75+vein*.34); diffuseColor.rgb+=vec3(.10,.13,.01)*smoothstep(.90,1.,e); }`); }          // a midrib and side veins, sharp because they are worked out here
     if (key === 'stalk') { sh.uniforms.cloudC = cloud; sh.vertexShader = 'varying float vDeep;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvDeep=transformed.y;'); sh.fragmentShader = 'varying float vDeep; uniform vec3 cloudC;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight=mix(outgoingLight,cloudC,(1.-smoothstep(-21.,-5.,vDeep)));\n#include <opaque_fragment>\ngl_FragColor.a=clamp(smoothstep(-27.,-17.,vDeep)*1.30-.08,0.,1.)' + (NEW.softHills ? `*smoothstep(${VEIL.lens.map(v => v.toFixed(1)).join(',')},length(vViewPosition))` : '') + '; if(gl_FragColor.a<.02) discard;'); }          // those rooted down in the clouds melt into them
     sh.vertexShader = `${LEAN}\n${key.endsWith('dark') ? '' : LENS}attribute vec4 stem,head; attribute vec2 own;\n` + sh.vertexShader.replace('#include <begin_vertex>', body); }; return m; };
   // OPENCAM: what comes too close to a camera that stands among them goes away as a whole, stalk and head together, and a thick stalk never fills the picture
-  const LENS = NEW.openCamera ? 'float tfLens(vec3 at,float h,float R,float w){ vec3 c=(modelMatrix*vec4(at+vec3(0.,h,0.),1.)).xyz; float a=smoothstep(3.2,7.5,-(viewMatrix*vec4(c,1.)).z-R*.3),b=smoothstep(w+.7,w+2.3,distance(cameraPosition.xz,c.xz)); return min(a,b); }\n' : '';
+  const LENS = NEW.openCamera ? LANE + '\nfloat tfLens(vec3 at,float h,float R,float w){ vec3 c=(modelMatrix*vec4(at+vec3(0.,h,0.),1.)).xyz; vec4 V=viewMatrix*vec4(c,1.); float v_=-V.z,a=smoothstep(3.2,7.5,v_-R*.3)*tfLane(V.xyz,R),b=smoothstep(w+.7,w+2.3,distance(cameraPosition.xz,c.xz)); return min(a,b); }\n' : '';
   const STALK = `vec3 transformed; { float R=head.x,h=stem.w,t=position.y,thick=.030*h*.55+.045*R*.6+.02; thick=min(thick,max(.62,h*.013)); LENS_STALK vec2 l=tfLean(stem.xz,h)*t*t+head.yz*t*t;
       transformed=stem.xyz+vec3(l.x,t*h,l.y)+(own.x<.5?vec3(position.x*thick,0.,position.z*thick):vec3(position.x*R,own.y*R,position.z*R)); }`;
   const stalkMat = onStalk(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, alphaToCoverage: true }), STALK.replace('LENS_STALK', LENS ? 'float L=tfLens(stem.xyz,h,R,thick); L=L<.3?0.:L; thick*=L; R*=L;' : ''), 'stalk'), stalkDark = onStalk(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), STALK.replace('LENS_STALK', ''), 'stalk-dark');

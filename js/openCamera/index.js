@@ -7,7 +7,7 @@
 //   tidy.js     what the dead leave on the graphics card  lighter.js  smaller pictures for the windmill
 import * as THREE from 'three';
 import { CAMERA as C, WHERE } from '../data/openCamera.js';
-import { cardYaw, fightLow } from '../land/bloom/cover.js';
+import { cardYaw, fightLow, heroFar } from '../land/bloom/cover.js';
 import { lend } from '../controls/scheme.js';
 import { setTurn } from '../controls/moveKeys.js';
 import { menuOpen } from '../menus.js';
@@ -78,7 +78,7 @@ export function createOpen(game) {
   Object.defineProperties(O, Object.getOwnPropertyDescriptors({      // not Object.assign: that would ask `flying` and `aiming` only once
     camera(d) { if (ended || !step(d)) return false; O.place(camera); return true; },
     // the ground moved up or down a little since the camera was placed: put it right before anything is drawn (js/land/bloom/index.js)
-    settle(cam) { if (ended) return; O.place(cam); const hide = rig.out.dist < C.fade && !O.jump.dark; if (hide !== O.hidden) { O.hidden = hide; if (heroModel.body) heroModel.body.visible = !hide; } cardYaw.value = rig.out.yaw / DEG; fightLow.value += ((calm > 0 ? 1 : 0) - fightLow.value) * (1 - Math.exp(-dt * 4)); if (scene.fog) scene.fog.density = land.farFog; O.screen.bars(cam); O.fight.draw(cam); O.screen.step(dt); },
+    settle(cam) { if (ended) return; O.place(cam); const hide = rig.out.dist < C.fade && !O.jump.dark; if (hide !== O.hidden) { O.hidden = hide; if (heroModel.body) heroModel.body.visible = !hide; } cardYaw.value = rig.out.yaw / DEG; heroFar.value = rig.out.dist; fightLow.value += ((calm > 0 ? 1 : 0) - fightLow.value) * (1 - Math.exp(-dt * 4)); if (scene.fog) scene.fog.density = land.farFog; O.screen.bars(cam); O.fight.draw(cam); O.screen.step(dt); },
     walk: () => O.fight.walk(), get flying() { return O.jump.air; }, get aiming() { return O.fight.aiming; },
     pad: (s, d) => O.hands.padStep(s, d), get useKey() { return O.screen.useKey(); }, threat: list => O.fight.threat(list),
     // things to use that the old game only knows by a click: the giant seeds (js/land/bloom/rides.js)

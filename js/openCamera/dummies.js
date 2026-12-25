@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { sculpt } from '../land/bloom/kit.js';
 
-export const YARD = [[-9.6, 106.2, .1], [-4.2, 105.2, -.35], [-2.6, 106.9, -.6], [-5.6, 107.6, -.1]];
+export const YARD = [[-12.4, 101.6, .9], [-2.6, 102.6, -.9], [-1.4, 100.9, -1.0], [-2.9, 104.6, -.8]];
 const STRAW = ['#a8742c', '#d8a03c', '#f4cc64', '#fce89c'], SACK = ['#b08a5c', '#dcb888', '#f6dfb4'], WOOD = ['#5c3824', '#84543a', '#a87450'], ROPE = ['#7c4c2c', '#a87040'], RED = ['#a82c30', '#d84840'], INK = ['#2c1c28', '#3c2834'];
 const look = () => sculpt(o => {
   o.rod(WOOD, .09, .075, 1.0, 0, .45, 0); o.rod(WOOD, .30, .24, .12, 0, .05, 0, { n: 8 });                              // the post and its foot
