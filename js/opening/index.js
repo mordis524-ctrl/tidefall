@@ -6,7 +6,6 @@ import { PLACES, MINNOW, WORDS, HINTS, CLASS_ORDER } from '../data/opening.js';
 import { CLASSES } from '../data/classes.js';
 import { lineOf, formOf } from '../data/classLines.js';
 import { createTalk } from '../quests/talk.js';
-import { person } from '../favors/people.js';
 import { loadWeaponModel } from '../weapons.js';
 import { needModel } from '../models.js';
 import { makeButterfly } from '../fx/butterflyLook.js';
@@ -22,6 +21,7 @@ import { NEW } from '../data/newLooks.js';
 import { createScreen } from './screen.js';
 import { createPool } from './pool.js';
 import { createCrab } from './crab.js';
+import { createMinnow } from './minnow.js';
 
 const Q = new URLSearchParams(location.search), ease = k => k * k * (3 - 2 * k), V = (x, y, z) => new T.Vector3(x, y, z);
 const START = { wreck: 1, pool: 2, crab: 3, butterfly: 4 };
@@ -32,18 +32,7 @@ export function createOpening(g) {
   const canvas = renderer.domElement, talk = createTalk({ sfx }), group = new T.Group(); scene.add(group);
   let S = null, pool = null, crab = null, fly = null, weapons = [], running = false, clickable = null, tick = null, hover = -1, chosen = -1, bob = 0, walkOn = 0, gray = 0, goalGray = 0, shownGray = -1;
   // ---------- Minnow ----------
-  const girl = person(group, { ...MINNOW, build: MINNOW.build, voice: 'minnow', lines: [] }), CROUCH = { spine: [.30, 0, 0], head: [-.62, 0, 0], RL: [-.22, .30, 1], RK: [.05, -1, -.34], LL: [.22, .30, 1], LK: [-.05, -1, -.34], RA: [-.20, -.55, .75], RF: [.45, .02, .8], LA: [.20, -.55, .75], LF: [-.45, .02, .8] }, WAVE = {};
-  const kid = { mode: 'sit', x: PLACES.minnow[0], z: PLACES.minnow[1], face: PLACES.minnowFace, to: null, drop: .40 }; girl.g.visible = true;
-  const headAt = (out = V(0, 0, 0)) => girl.point('head', out).add(V(0, .16, 0));
-  function kidTick(dt) {
-    if (kid.to) { const dx = kid.to[0] - kid.x, dz = kid.to[1] - kid.z, d = Math.hypot(dx, dz), s = 3.6 * dt; kid.face = Math.atan2(dx, dz); if (d <= s) { kid.to = null; girl.play('idle'); } else { kid.x += dx / d * s; kid.z += dz / d * s; } }
-    kid.drop += ((kid.mode === 'sit' ? .40 : 0) - kid.drop) * (1 - Math.exp(-dt * 6)); let d = kid.face - girl.g.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); girl.g.rotation.y += d * (1 - Math.exp(-dt * 7));
-    girl.g.position.set(kid.x, groundY(kid.x, kid.z) - kid.drop, kid.z);
-    if (kid.mode === 'sit') girl.pose(CROUCH, 7); else if (kid.mode === 'wave') { const w = Math.sin(G.t * 9) * .55; WAVE.RA = [-.55 + w * .3, .9, .1]; WAVE.RF = [-.3 + w, 1, .1]; WAVE.LA = [.55 + w * .3, .9, .1]; WAVE.LF = [.3 + w, 1, .1]; girl.pose(WAVE, 14); }
-    else if (kid.mode === 'point') { girl.pose({ RA: [.0, .02, 1], RF: [.0, .06, 1] }, 9); } else girl.pose({}, 8);
-    girl.update(dt);
-  }
-  const stand = (face = null) => { kid.mode = 'stand'; if (face != null) kid.face = face; }, faceTo = (x, z) => { kid.face = Math.atan2(x - kid.x, z - kid.z); };
+  const kid = createMinnow({ group, G, groundY }), headAt = kid.headAt, stand = kid.stand, faceTo = kid.faceTo, kidTick = kid.update, girl = kid;
 
   // ---------- camera ----------
   const cam = { own: false, pos: V(0, 0, 0), look: V(0, 0, 0), roll: 0, fov: 50, base: camera.fov, from: null, to: null, t: 1, d: 1 };
@@ -208,7 +197,7 @@ export function createOpening(g) {
     home, update, camera: camera_, get on() { return !!S && !over; },
     get pad() { return S && !over ? { own: cam.own, picking: !!picking, chosen, clickable: !!clickable } : over && G.running && !talk.on && !NEW.demo ? { kid: [kid.x, kid.z, MINNOW.name], chat } : null; },   // CONTROLLER (js/game/pad.js)
     clickAt(ray, e) { if (S && !over) return cam.own; if (!over) return false; const s = px(headAt()); if (!s || Math.hypot(player.position.x - kid.x, player.position.z - kid.z) > 5.5 || Math.hypot(s[0] - e.clientX, s[1] - e.clientY) > innerHeight * .07 || talk.on) return false; chat(); return true; },
-    kidAt: () => px(headAt()),
+    kidAt: () => px(headAt()), kid, get crab() { return crab; }, get pool() { return pool; },
     state: () => ({ on: !!S && !over, clock: +clock.toFixed(2), cls: draft.cls, name: draft.name, want: draft.want, talk: talk.state, open: !!S?.open, picking: !!picking, click: clickable ? px(clickable.at[0]) : null, hint: S?.root.querySelector('.opHint.on')?.textContent || '', say: S?.root.querySelector('.opSay.on span')?.textContent || '', crab: crab?.on ? { hits: crab.hits, at: px(crab.g.position.clone().setY(1)) } : null, fly: fly ? { mode: fly.mode, i: fly.i, at: px(fly.pos) } : null, over, quick: G.quickHero }),
   };
   globalThis.tfOpening = api; return api;

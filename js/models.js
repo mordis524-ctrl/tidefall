@@ -12,6 +12,7 @@ import {TOLL_MODEL} from './data/tollkeeper.js';
 import {HUSH_MODEL} from './data/hush.js';
 import {dressHush,inkHush} from './fx/hushSkin.js';   // THE HUSH: the light behind her mask
 import {CRAB_MODEL} from './data/lighthouseCrab.js';import {dressCrab} from './fx/crabSkin.js';   // LIGHTHOUSE CRAB
+import {MINNOW} from './data/opening.js';   // OPENING
 import {dressToll,dressClub,dressInk} from './fx/tollSkin.js';   // TOLLKEEPER: the light in the crack of his bell
 import {UNFIN_MODEL} from './data/unfinished.js';
 import {dressUnfin} from './fx/unfinishedSkin.js';   // THE UNFINISHED: the heat in his armor, his cape and his sword
@@ -97,6 +98,7 @@ Object.assign(MODELS,{bossHush:HUSH_MODEL,bossUnfinished:UNFIN_MODEL});
 // SPEED: enemy and boss models are only downloaded in the zones that use them. needModel(key) starts a download; the warm-up
 // (js/game/warmFight.js) asks for everything its zone can spawn while the loading screen is up, spawnModel asks for a missing one.
 const ON_DEMAND=new Set([...(NEW.mage?[]:['heroMage']),'heroRogue','heroRanger','heroStarweaver','heroDawnguard',...Object.keys(NEW_MODELS),'bossTollkeeper','bossVesperlock','captain','iceTroll','forgeTyrant','crimsonCrab','basaltBrute','salamander','lavaBeetle','flameSkull','frostTitan','frostColossus']);
+MODELS.minnow=MINNOW.body;ON_DEMAND.add('minnow');   // OPENING
 ON_DEMAND.add('bossHush');ON_DEMAND.add('bossUnfinished');
 ON_DEMAND.add('bossLighthouseCrab');ON_DEMAND.add('bossOrrenDusk');
 const gltfLoader=new GLTFLoader();
