@@ -51,9 +51,10 @@ export function makeTurf(ctx, { free, seed = 5 }) {
     const rim = Math.exp(-Math.pow((Math.min(l, room * 1.4) - .35) / .4, 2)), v = drift(x, z);
     // three moods: open lawn (nearly bare), longer grass, and the drifts
     const [bed, family] = inBed(x, z), calm = Math.max(0, Math.min(1, (.10 - v) / .35));
-    if (rnd() > (.10 + .46 * wave(x, z)) * (1 - .86 * calm) * (1 - .8 * bed) + .92 * bed + .40 * rim) continue;
+    const clump = Math.max(0, .5 + .8 * Math.sin(x * 1.7 + z * .6 + 2 * Math.sin(z * .5)) * Math.sin(z * 1.5 - x * .45));   // tufts stand in families, with bare lawn between them
+    if (rnd() > (.03 + .50 * wave(x, z)) * clump * (1 - .86 * calm) * (1 - .8 * bed) + .92 * bed + .40 * rim) continue;
     const fl = rnd() < .90 * bed ** .7 + .0015, kind = fl ? family && bed > 0 ? rnd() < .15 ? family.with : family.main : 11 : Math.floor(rnd() * 4);
-    let s = fl ? .42 + rnd() * .22 + .26 * bed : .34 + rnd() * .30 + .20 * wave(x, z); s = Math.min(s, .30 + room * .9);
+    let s = fl ? .42 + rnd() * .22 + .26 * bed : .22 + .50 * rnd() ** 1.7 + .24 * wave(x, z) * clump; s = Math.min(s, .30 + room * .9);
     spots.push([x, z, kind, s, rnd()]);
   }
   // a few tufts and sea oats in the sand just below the green

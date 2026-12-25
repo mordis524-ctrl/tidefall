@@ -23,11 +23,12 @@ def build():
     n=30
     for i in range(n):
         a=i*tau/n+r.random()*.10; c,s=cos(a),sin(a); q=1/hypot(c/K['r'][0],s/K['r'][1])*(1+.05*sin(a*3+1)+.035*sin(a*5)); 
-        for lay,(off,h,sz) in enumerate(((.05,K['top']+.02,(1.02,1.3)),(.85,.55+r.random()*.55,(.5,.85)))):
+        for lay,(off,h,sz) in enumerate(((.05,K['top']+.02,(1.02,1.3)),(.72,.80+r.random()*.50,(.72,1.02)),(1.38,.22+r.random()*.32,(.34,.60)))):
             x,z=K['at'][0]+c*(q+off),K['at'][1]+s*(q+off); t,side=step(x,z); siz=sz[0]+(sz[1]-sz[0])*r.random()
             if -.3<t<1.4 and side<S['half']+siz*.85: continue
-            if lay and r.random()<.35: continue
-            one(x,z,siz,h-(.0 if lay else .22*r.random()),200+i*2+lay,3,.5,yaw=a,wide=1.1)
+            if lay==2 and r.random()<.30: continue
+            one(x,z,siz,h-(.0 if lay else .22*r.random()),200+i*3+lay,3,.5,yaw=a,wide=1.1)
+            if lay==2 and i%2: leaves((x+c*.35,float(ground('h',x+c*.35,z+s*.35))+.06,z+s*.35),.24,24,'ivy' if i%4==1 else 'blossom',1300+i,.10,.55)
     # the north shore: big stones under the turf, smaller ones down to the water
     P,r=spread(9000,lambda x,z:sandy(x,z)<.55 and -1.5<ground('lawn',x,z)<-.45 and ground('knoll',x,z)<-1.6,1.35,5)
     for i,(x,z) in enumerate(P): one(x,z,.95+.5*r.random(),-.16-.25*r.random(),400+i,2 if z<-12 else 3,.5,yaw=r.random()*6,wide=1.1)

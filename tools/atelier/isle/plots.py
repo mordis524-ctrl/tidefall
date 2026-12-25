@@ -147,7 +147,13 @@ def forge_frame(x,z):
         for j in range(5): course(-1.05,1.05,j*.17,-2.02,.17,.42,'ash' if j%2 else 'coral',20+j,.50,.17*(j%2))
         for e in (-1,1):
             for j in range(4-(e>0)): box((e*.90,j*.17+.085,-1.35),(.36,.15,.92-.16*j),'ash' if (j+e)%2 else 'coral',.52+.08*sin(j*3+e),.03)
-        disc(.03,.62,'ash',.12,16); 
+        # the pit for the first fire: a ring of bricks, ash in the hollow, charred ends of wood
+        for i in range(15):
+            a=i*tau/15
+            with kit.at(.72*sin(a),0,.72*cos(a),a): box((0,.10,0),(.27,.24+.05*sin(i*5),.21),'coral' if i%3 else 'slab',.50+.12*sin(i*3.1),.04,.05*sin(i*7))
+        lathe([(.17,.62,.14),(.09,.50,.24),(.05,.30,.34),(.10,.14,.52),(.13,.01,.60)],'ash',22)
+        for i in range(5): a=i*tau/5+.4; tube([(.44*sin(a),.12,.44*cos(a)),(.06*sin(a+.6),.24+.03*i,.06*cos(a+.6))],'ash',.055,7,.20)
+        for i in range(9): a=i*2.4; q=.16+.036*i; ball((q*sin(a),.11+.02*sin(i),q*cos(a)),(.05,.035,.05),'coral',.42+.05*(i%3),6,4)
         for j in range(4): course(-.55+.04*j,.42-.13*j,.85+j*.17,-2.05,.17,.36,'coral' if j%2 else 'ash',60+j,.56,.15*(j%2))
         # posts, plates and the first rafters. The right side has no roof yet
         X,Z0,Z1,H=2.42,-2.28,.25,2.25
@@ -166,7 +172,7 @@ def forge_frame(x,z):
                 if k<upto: b=(Z0-.34 if side<0 else Z1+.40); y=H+.34+(top-.18-H)*u; zc=b+(zm-b)*u; box((-1.15+.06*sin(k*3),y,zc),(2.95-.22*(k%2),.05,.34),['coral','coral','wood'][k%3],.52+.10*sin(k*5),.015,pitch=.66*(-side))
         timber((X,H+.3,zm-.2),(X+.02,H+1.0,zm-.2),.12,.6)
         ladder((1.45,-.02,1.05),(1.38,H+.42,Z1+.12))
-        planks(1.55,.02,-.55,1.5,3,.18,4)
+        planks(1.62,.02,-1.12,1.3,3,.10,4)
     for a,b in ((-X,Z0),(X,Z0),(-X,Z1),(X,Z1)): solid('forge',x+a,z+b,.17)
     for a in (-.75,0,.75): solid('forge',x+a,z-1.75,.62)
     solid('forge',x+1.45,z+1.0,.22)
@@ -187,6 +193,21 @@ def cutter_frame(x,z):
         timber((W-.05,-.02,Z),(W-.05,2.55,Z),.18,.62,seed=5); timber((W-.05,-.02,.35),(W-.05,2.55,.35),.18,.62,seed=6); timber((W-.05,2.62,Z-.35),(W-.05,2.62,.75),.17,.70,seed=7); timber((W-.05,1.95,.30),(W-.05,2.55,-.35),.10,.74)
         ladder((-1.95,-.02,-1.02),(-2.0,1.95,Z+.10),.40,6)
         tub(-.55,.25,.95)
+        # a bench with a gem half cut on it, and the blocks that are ready, stacked to dry
+        with kit.at(.30,.0,1.72,.16):
+            for a in (-.62,.62):
+                for b in (-.20,.20): timber((a*1.05,-.02,b*1.3),(a,.64,b),.09,.60,seed=int(a*9+b*7))
+            planks(0,.64,0,1.55,3,0,8); timber((-.60,.20,0),(.60,.20,0),.08,.66)
+            for k in range(6):
+                t=k*tau/6; u=(k+1)*tau/6; q=.19; V=[(q*sin(t)-.30,.80,q*cos(t)),(q*sin(u)-.30,.80,q*cos(u)),(.10*sin(t)-.30,.93,.10*cos(t)),(.10*sin(u)-.30,.93,.10*cos(u)),(-.30,.70,0),(-.30,.93,0)]; add(np.array(V),[(0,1,3),(0,3,2),(2,3,5),(1,0,4)],[.55+.1*(k%2),.6,.85,.8,.35,.95],'teal' if k%3 else 'blossom')
+            box((.28,.76,.02),(.26,.15,.14),'iron',.55,.03,.4); tube([(.20,.76,-.02),(.62,.74,.16)],'wood',.024,6,.75); tube([(.02,.72,.14),(.16,.73,-.14)],'iron',.020,6,.8)
+            for k in range(7): ball((-.55+.17*k,.715,.16*sin(k*3)),(.035,.022,.035),['slab','blossom','teal'][k%3],.75,5,4)
+        with kit.at(2.15,.0,1.62,-.14):
+            for j,(m,off) in enumerate(((3,0),(2,.24),(1,.52))):
+                for i in range(m):
+                    for b in ((-.25,.25) if j==0 else (0,)): box((-.52+.50*i+off,.19+.35*j,b),(.47,.33,.46 if j==0 else .60),['slab','crag','slab'][(i+j)%3],.66+.10*sin(i*3+j*5+b),.05,.05*sin(i*4+j))
+            leaves((-.80,.06,.45),.16,18,'ivy',611,.08,.55)
+    solid('stonecutter',x-.10,z+1.80,.36); solid('stonecutter',x+.72,z+1.66,.36); solid('stonecutter',x+1.85,z+1.58,.46); solid('stonecutter',x+2.40,z+1.66,.42)
     for a in (-2.2,-1.75,-1.3,.35,.8,1.25,1.7,2.15): solid('stonecutter',x+a,z-2.05,.34)
     for b in (-1.55,-1.05,-.55,-.1): solid('stonecutter',x-2.42,z+b,.32)
     solid('stonecutter',x+2.40,z+.35,.17); solid('stonecutter',x-.55,z+.25,.36)
