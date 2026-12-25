@@ -30,7 +30,7 @@ def wall(side, seed):
     if VALE: base = 2.95+.16*np.maximum(0, Y)-1.25*smooth(3.5, 9, Y)*smooth(14, 22, SS)+.35*np.sin(SS*.7+side*2)+(1-smooth(4, 9, SS))*2.2
     else:
         T = np.array([q['side'][0 if side < 0 else 1] for q in rows]); T = np.minimum.reduce([np.roll(T, k, 0) if 0 else T[np.clip(np.arange(len(T))+k, 0, len(T)-1)] for k in (-2, -1, 0, 1, 2)]); lv = np.arange(T.shape[1])*.5; fi = (SS-S0[0])/.5; i0 = np.clip(fi.astype(int), 0, len(S0)-2); f = np.clip(fi-i0, 0, 1); hh = np.clip(Y/.5, 0, len(lv)-1.001); j0 = hh.astype(int); g = hh-j0
-        base = (T[i0, j0]*(1-g)+T[i0, j0+1]*g)*(1-f)+(T[i0+1, j0]*(1-g)+T[i0+1, j0+1]*g)*f; base = base-.55-.30*smooth(.8, 2.6, Y)+.6*smooth(6, 10, Y); base = np.minimum(base, 9.5)
+        base = (T[i0, j0]*(1-g)+T[i0, j0+1]*g)*(1-f)+(T[i0+1, j0]*(1-g)+T[i0+1, j0+1]*g)*f; base = base-.60-.30*smooth(.8, 2.6, Y)-.75*(1-smooth(-.3, 1.5, Y))+.6*smooth(6, 10, Y); base = np.clip(base, 2.15, 9.5)
     # layers and blocks
     warp = .42*np.sin(s*.19+seed)+.18*np.sin(s*.53+2*seed); yb = [-1.2]; kinds = []
     while yb[-1] < 19: thin = r.random() < .27 and kinds and kinds[-1] != 3; yb.append(yb[-1]+(r.uniform(.42, .62) if thin else r.uniform(1.0, 2.15))); kinds.append(3 if thin else r.choice([0, 0, 1, 2]))
@@ -46,9 +46,9 @@ def wall(side, seed):
         cor = np.hypot(np.maximum(0, bv[i]*1.5-du), np.maximum(0, bv[i]*1.5-dt)); e = np.where(cor > 0, np.minimum(e, bv[i]*1.5-cor), e); x_ = np.clip(e/bv[i], 0, 1); out[m] = O[i]+A[i]*(u-.5)-Bt[i]*(t-.5)-.52*(1-np.sqrt(1-(1-x_)**2)); d[m] = e; rnd[m] = r.random(n)[i]; vv[m] = t; up[m] = (1-t)*(yb[q+1]-yb[q])
     c1, e1 = cells(SS, Y*1.15, 1.25, seed+5); c2, e2 = cells(SS+7, Y+3, .52, seed+6); out += .62*c1+.40*c2+.05*(vnoise(SS*2.2, Y*5, seed)-.5); off = base-out
     # paint: every block its own tone, light on the upper edges, deep in the joints
-    v_ = .43+.36*rnd+.38*np.exp(-up/.15)-.16*smooth(.75, 1, 1-vv)+.10*np.exp(-np.abs(d-.10)/.06)-.60*np.exp(-np.maximum(0, d)/.045)+.05*np.exp(-e1/.05)+.10*(vnoise(SS*1.1, Y*7, seed+1)-.5)+.09*(vnoise(SS*4, Y*15, seed+2)-.5)+.30*c1+.10*(Y/12-.4); v_ -= .26*(1-smooth(-.2, 2.6, Y))
-    P1 = np.stack([pal(VIOLET, v_), pal(PLUM, v_), pal(VIOLET, v_*1.05-.06), pal(DUSK, v_+.12)]); P2 = np.stack([pal(CORAL, v_), pal(ROSE, v_), pal(PEACH, v_), pal(CREAM, v_+.10)]); wm = warm(SS+5.5*(vnoise(SS*.5, Y*.5, seed+8)-.5)); I, J = np.indices(kind.shape); a = P1[kind, I, J]; b = P2[kind, I, J]; f = wm[..., None]; col = a*(1-f)+b*f; col = np.where((np.abs(f-.5) < .5), col*(1+.10*(1-np.abs(2*f-1))), col)
-    ms = np.exp(-up/.22)*smooth(.42, .62, vnoise(SS*.55, Y*.8, seed+3))*smooth(1.5, 4, Y); mv = .30+.55*vnoise(SS*3, Y*6, seed+4)+.2*np.exp(-up/.08); mc = pal(MOSS1, mv)*(1-f)+pal(MOSS2, mv)*f; col = col*(1-ms[..., None])+mc*ms[..., None]
+    v_ = .43+.36*rnd+.38*np.exp(-up/.15)-.16*smooth(.75, 1, 1-vv)+.10*np.exp(-np.abs(d-.10)/.06)-.60*np.exp(-np.maximum(0, d)/.045)+.05*np.exp(-e1/.05)+.10*(vnoise(SS*1.6, Y*3.4, seed+1)-.5)+.08*(vnoise(SS*6, Y*9, seed+2)-.5)+.30*c1+.10*(Y/12-.4); v_ -= .26*(1-smooth(-.2, 2.6, Y))
+    P1 = np.stack([pal(VIOLET, v_), pal(PLUM, v_), pal(VIOLET, v_*1.05-.06), pal(DUSK, v_*.8+.02)]); P2 = np.stack([pal(CORAL, v_), pal(ROSE, v_), pal(PEACH, v_), pal(PEACH, v_*.85+.16)]); wm = warm(SS+5.5*(vnoise(SS*.5, Y*.5, seed+8)-.5)); I, J = np.indices(kind.shape); a = P1[kind, I, J]; b = P2[kind, I, J]; f = wm[..., None]; col = a*(1-f)+b*f; col = np.where((np.abs(f-.5) < .5), col*(1+.10*(1-np.abs(2*f-1))), col)
+    ms = np.exp(-up/.13)*smooth(.42, .62, vnoise(SS*.55, Y*.8, seed+3))*smooth(1.5, 4, Y); mv = .30+.55*vnoise(SS*3, Y*6, seed+4)+.2*np.exp(-up/.08); mc = pal(MOSS1, mv)*(1-f)+pal(MOSS2, mv)*f; col = col*(1-ms[..., None])+mc*ms[..., None]
     pts = np.stack([off, Y], -1)
     # the top: a lumpy green roof that runs back from the edge
     o1 = off[:, -1:]; h1 = Y[:, -1:]; W_ = np.repeat(w[None], len(s), 0)*6.5; s2 = np.repeat(s[:, None], nw, 1); lump = .75*vnoise(s2*.8, W_*.8, seed+9)+.35*vnoise(s2*2, W_*2, seed+10); o2 = o1+W_; h2 = h1+.05+lump*smooth(0, 1.2, W_)-.10*W_-.9*smooth(4.5, 6.5, W_); f2 = warm(s2)[..., None]; mv = .15+.7*lump+.25*(vnoise(s2*5, W_*5, seed+11)-.5); c2_ = pal(MOSS1, mv)*(1-f2)+pal(MOSS2, mv)*f2
@@ -86,16 +86,15 @@ s = S0[0]+1
 while s < E-1:                                                # worn slabs in the path
     for _ in range(rr.integers(1, 3)): z = rr.uniform(.7, 1.45); p = place(s+rr.uniform(-.5, .5), rr.uniform(-1.05, 1.05), .07 if VALE else .015); stone(St, p, (z*1.2, z, .20), Euler((0, 0, rr.uniform(0, 6.28))).to_matrix(), s, int(rr.integers(1e6)), (DUSK, CREAM), flat=True)
     s += rr.uniform(.9, 1.7)
-for _ in range(46): s = rr.uniform(S0[0]+1, E-1); side = rr.choice([-1, 1]); z = rr.uniform(.10, .26); stone(St, place(s, side*rr.uniform(1.1, foot(side, s)-.1), z*.2), (z*1.3, z, z*.8), T_(.4), s, int(rr.integers(1e6)))
+for _ in range(46): s = rr.uniform(S0[0]+1, E-1); side = rr.choice([-1, 1]); z = rr.uniform(.10, .26); stone(St, place(s, side*rr.uniform(1.1, max(1.2, foot(side, s)-.1)), z*.2), (z*1.3, z, z*.8), T_(.4), s, int(rr.integers(1e6)))
 # the great ones, wedged between the walls high over the path
 def wedge(s, y, size, yaw, roll_, seed): e1 = place(s, 1, 0)-place(s, -1, 0); a = math.atan2(e1.y, e1.x); stone(Ov, place(s, 0, y), size, Euler((rr.uniform(-.2, .2), roll_, a+yaw)).to_matrix(), s, seed)
 for a in ([(15.5, 9.2, (7.6, 3.0, 2.9), .12, .12, 5), (17.4, 10.8, (5.2, 2.6, 2.4), -.3, -.3, 8), (27, 8.6, (7.2, 3.4, 3.2), -.15, -.16, 21), (29.2, 10.6, (6.0, 2.8, 2.6), .2, .2, 33), (37.5, 9.4, (7.6, 3.2, 3.0), .1, .10, 40)] if VALE else [(9.5, 9.6, (9.4, 3.2, 3.2), .1, .14, 51), (12, 11.6, (7.4, 3.0, 2.6), -.25, -.12, 52), (22, 10.2, (9.8, 3.4, 3.2), -.12, -.14, 54), (32.5, 8.7, (11.0, 3.4, 3.4), .08, .07, 57), (34.2, 10.9, (9.0, 3.0, 2.4), -.16, -.10, 61)]): wedge(*a)
 # ferns and grass on the ledges and at the foot, trailing green from the great stones
 def tuft(p, n, z, g0, g1, out=V((0, 0, 0))):
     for i in range(n): a = i/n*6.28+rr.uniform(-.3, .3); d = (V((math.cos(a)*.75, math.sin(a)*.75, rr.uniform(.45, 1.1)))+out).normalized()*z*rr.uniform(.7, 1.15); Gr.leaf(p, d, V((-math.sin(a), math.cos(a), 0))*z*.13, g0, g1, curl=-.35, rows=3, fold=.2)
-def bloom(p, z, up, c0, c1):
-    x = up.cross(V((0, 0, 1))); x = x.normalized() if x.length > .1 else V((1, 0, 0)); y = x.cross(up)
-    for k in range(6): q = k/6*6.28; e = x*math.cos(q)+y*math.sin(q); Gr.leaf(p, (e+up*.35).normalized()*z, (y*math.cos(q)-x*math.sin(q))*z*.36, c0, c1, curl=-.1, rows=2, fold=.1)
+FL = []
+def bloom(p, z, up, c0, c1): FL.append([round(float(v), 2) for v in (p.x, p.z, -p.y, z, up.x, up.z, -up.y)]+[1]*(Gr is globals().get('Gh')))      # where a painted blossom goes (squeeze.js), in the game's axes
 def green(s): w = float(warm(np.array(s))); m = lambda a, b: '#%02x%02x%02x' % tuple(int(int(a[i:i+2], 16)*(1-w)+int(b[i:i+2], 16)*w) for i in (1, 3, 5)); return m('#17665c', '#2c8448'), m('#62c08c', '#b8e058'), m('#e060a0', '#ffffff'), m('#ffc0dc', '#ffe890')
 for side in (-1, 1):
     (q, off, Y) = HI[0 if side < 0 else 1][1]; s = S0[0]+.8
@@ -110,28 +109,31 @@ full, Gr.leaf = Gr.leaf, diamond
 # what grows on the tops, thick at the edge; from above it hides where the rock ends
 for i_, side in enumerate((-1, 1)):
     q, off, Y = HI[i_][1]; ed = off[:, -1]; top = Y[:, -1]
-    for _ in range(620 if VALE else 420):
-        i = int(rr.integers(2, len(q)-2)); w_ = rr.uniform(0, 1)**1.7*4.6; s = q[i]
+    for _ in range(900 if VALE else 420):
+        i = int(rr.integers(2, len(q)-2)); w_ = rr.uniform(0, 1)**1.35*6.2; s = q[i]
         if not VALE and s > 40: continue
-        g = green(s); y = top[i]+.12-.10*w_; p = place(s, side*(ed[i]+w_-.1), y); v = rr.uniform(-.18, .22); tuft(p, int(rr.integers(5, 8)), rr.uniform(.6, 1.15), g[0], g[1], place(s, -side, 0)*.5-place(s, 0, 0)*.5 if w_ < .5 else V((0, 0, 0)))
-        if rr.random() < .55:
-            for k in range(int(rr.integers(2, 5))): bloom(p+V((rr.uniform(-.5, .5), rr.uniform(-.5, .5), rr.uniform(.35, .6))), rr.uniform(.2, .36), V((rr.uniform(-.4, .4), rr.uniform(-.5, .1), 1)).normalized(), g[2], g[3])
+        g = green(s); y = top[i]+.12-.10*w_; p = place(s, side*(ed[i]+w_-.1), y); v = rr.uniform(-.18, .22); tuft(p, int(rr.integers(5, 8)), rr.uniform(.6, 1.15)*(1 if VALE else .6), g[0], g[1], place(s, -side, 0)*.5-place(s, 0, 0)*.5 if w_ < .5 else V((0, 0, 0)))
+        if rr.random() < .42:
+            for k in range(1): bloom(p+V((rr.uniform(-.5, .5), rr.uniform(-.5, .5), rr.uniform(.35, .6))), rr.uniform(.2, .36), V((rr.uniform(-.4, .4), rr.uniform(-.5, .1), 1)).normalized(), g[2], g[3])
+if not VALE:
+    for _ in range(420): s = rr.uniform(3.6, 41); side = rr.choice([-1, 1]); g = green(s); f_ = foot(side, s, .15); tuft(place(s, side*(f_-rr.uniform(-.05, .55)), .02), int(rr.integers(6, 10)), rr.uniform(.35, .85), g[0], g[1])
 if VALE:
     for _ in range(330):                                      # grass along the foot, so that the low camera sees blades
         s = rr.uniform(9, E-.4); side = rr.choice([-1, 1]); g = green(s); tuft(place(s, side*rr.uniform(1.25, foot(side, s, .1)), .02), int(rr.integers(6, 10)), rr.uniform(.28, .62), g[0], g[1])
     # an old branch lies across the crack; the curtain of blossom hangs from it
-    P_ = [place(8.9+.35*math.sin(k*1.1), -5.0+k*1.0, 6.35+.35*math.sin(k*.75+.4)) for k in range(11)]; bark = ('#7a5078', '#94648c'); Gr.tube(P_, [.44-.018*k+.05*math.sin(k*2.3) for k in range(11)], lin(bark[0]), n=8)
+    P_ = [place(8.9+.35*math.sin(k*1.1), -5.0+k*1.0, 6.35+.35*math.sin(k*.75+.4)) for k in range(11)]; bark = ('#7a5078', '#94648c'); bk = [np.array(lin(c)) for c in ('#3c2438', '#6a4458', '#a0788a', '#d0aeb4')]; Q_ = [P_[min(9, k//4)]*(1-k%4/4)+P_[min(10, k//4+1)]*(k%4/4) for k in range(41)]; St.tube(Q_, [.36-.004*k+.05*math.sin(k*.9)+.03*math.sin(k*2.1) for k in range(41)], lambda t, a: tuple(bk[int(2+1.4*math.sin(a*5+t*9)+.9*math.sin(a*11-t*23)) % 4]*(.55+.45*max(0, math.cos(a-1.57)))), n=14)
     for k in range(1, 11): Gr.tube([P_[k]+V((0, 0, .1)), P_[k]+V((rr.uniform(-.5, .5), rr.uniform(-.4, .4), .7)), P_[k]+V((rr.uniform(-.9, .9), rr.uniform(-.7, .7), 1.2))], [.10, .07, .03], lin(bark[1]), n=5)
-    for _ in range(48):
+    for _ in range(60):
         k = rr.uniform(0, 9.99); i = int(k); p = P_[i]*(1-k+i)+P_[i+1]*(k-i)+V((rr.uniform(-.5, .5), rr.uniform(-.5, .5), rr.uniform(.2, .8))); tuft(p, 5, rr.uniform(.4, .7), '#1c6a5c', '#6cc890'); bloom(p+V((0, 0, .3)), rr.uniform(.26, .42), V((rr.uniform(-.5, .5), rr.uniform(-.7, .1), .9)).normalized(), '#e0509a', '#ffd0e4')
 Gr.leaf = full; Gh = Pile(10); Gr2, Gr = Gr, Gh
 for s, y, wd in ([(15.5, 7.9, 5), (27, 7.2, 4.5), (37.5, 8.1, 5)] if VALE else [(9.5, 8.2, 6.5), (22, 8.8, 6.5), (32.5, 7.2, 7.5)]):
     for _ in range(11):
         o = rr.uniform(-.5, .5)*wd; ln = rr.uniform(1.0, 3.4); g = green(s); p = place(s+rr.uniform(-1.1, 1.1), o, y+.3); P_ = [p+V((.12*math.sin(k*1.3+o), .12*math.cos(k+o), -ln*k/6)) for k in range(7)]; Gr.tube(P_, [.05-.005*k for k in range(7)], lin(g[0]), n=4)
-        for k in range(1, 7):
+        for k in range(0, 7):
             for _ in range(3): a = rr.uniform(0, 6.28); Gr.leaf(P_[k], V((math.cos(a)*.4, math.sin(a)*.4, -.18)), V((-math.sin(a), math.cos(a), 0))*.13, g[0], g[1], curl=-.3, rows=2, fold=.2)
         rr.random() < .7 and bloom(P_[-1], .30, V((0, -.6, -.8)).normalized(), g[2], g[3])
 Gr = Gr2
+json.dump(FL, open(f'{DIR}/{WHO}_flowers.json', 'w'), separators=(',', ':')); print('flowers', len(FL))
 low = []
 for i, (o, _) in enumerate(HI):
     c = o.copy(); c.data = o.data.copy(); bpy.context.scene.collection.objects.link(c); bpy.context.view_layer.objects.active = c; m = c.modifiers.new('d', 'DECIMATE'); m.ratio = 11000/tris(o); bpy.ops.object.select_all(action='DESELECT'); c.select_set(True); bpy.ops.object.modifier_apply(modifier='d'); c.name = f'low{i}'; low.append(c)

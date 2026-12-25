@@ -6,6 +6,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { ROCK, LEAD, REVEAL, AIRS } from '../../data/land/bloomSqueeze.js';
 import { note, puff } from './sounds.js';
+import { pot, ramp } from './flora.js';
 
 const sat = v => Math.min(1, Math.max(0, v)), ease = k => k * k * (3 - 2 * k), S = Math.sin, C = Math.cos;
 // ---------- the way as a line one can walk along: at(s) -> [x, z], find(x, z) -> s ----------
@@ -21,11 +22,11 @@ export function wayOf(P) {
 function mossy(m) {
   m.customProgramCacheKey = () => 'tf-squeeze-moss'; m.onBeforeCompile = sh => { sh.vertexShader = 'varying vec3 tfAt;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\ntfAt=position;');
     sh.fragmentShader = `varying vec3 tfAt; float h2(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); } float n2(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y); }\n` + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
-      { vec3 c=diffuseColor.rgb; float green=smoothstep(1.02,1.35,c.g/max(.001,max(c.r,c.b))); vec2 q=tfAt.xz+tfAt.y*vec2(.3,.8); float b=n2(vec2(q.x*13.+2.5*n2(q*1.9),q.y*3.6)), t=n2(q*2.3+4.), f=n2(vec2(q.x*30.+3.*n2(q*3.),q.y*8.)); diffuseColor.rgb*=mix(1.,(.52+.85*smoothstep(.2,.8,b))*(.72+.5*t)*(.85+.3*f),green); }`); };
+      { vec3 c=diffuseColor.rgb; float green=smoothstep(1.02,1.35,c.g/max(.001,max(c.r,c.b))); vec2 q=tfAt.xz+tfAt.y*vec2(.3,.8); float b=n2(vec2(q.x*13.+2.5*n2(q*1.9),q.y*3.6)), t=n2(q*2.3+4.), f=n2(vec2(q.x*30.+3.*n2(q*3.),q.y*8.)); vec3 w=abs(normalize(cross(dFdx(tfAt),dFdy(tfAt)))); vec2 g=w.x>w.z?tfAt.zy:tfAt.xy; if(w.y>.75) g=tfAt.xz; float st=n2(vec2(g.x*2.2+n2(g*1.3)*1.5,g.y*11.)), fi=n2(g*17.), cr=abs(n2(g*1.9+7.)-.5), hair=smoothstep(.030,.006,cr)*smoothstep(.45,.65,n2(g*.7+3.)); vec3 stone=c*(.86+.20*st+.12*fi)*(1.-.34*hair); diffuseColor.rgb=mix(stone,c,green); diffuseColor.rgb*=mix(1.,(.62+1.05*smoothstep(.2,.8,b))*(.82+.6*t)*(.85+.3*f),green); }`); };
 }
 // thin leaves are lit alike from both sides
 const bothSides = m => { m.customProgramCacheKey = () => 'tf-squeeze-leaf'; m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', 'vec3 normal=normalize(vNormal), nonPerturbedNormal=normal;'); }; };
-export function loadRock(which, parent) {
+export function loadRock(which, parent, M) {
   const K = ROCK[which], group = new THREE.Group(), out = { group, over: [], ready: false, failed: false }; group.position.set(...K.at); group.name = 'squeezeRock'; parent.add(group);
   const gl = new GLTFLoader(); gl.setMeshoptDecoder(MeshoptDecoder); gl.loadAsync(K.file).then(g => {
     let rock = null, green = null; g.scene.updateMatrixWorld(true); g.scene.traverse(o => { if (!o.isMesh) return; const m = o.material, q = o.geometry;
@@ -33,12 +34,20 @@ export function loadRock(which, parent) {
       else green ??= new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, color: new THREE.Color().setScalar(K.green) }), bothSides(green);
       if (!m.map) { const N = q.attributes.normal, F = new Float32Array(N.count * 3); for (let i = 0; i < N.count; i++) { const x = N.getX(i) * .45, y = Math.abs(N.getY(i)) * .4 + .75, z = N.getZ(i) * .45 + .2, l = Math.hypot(x, y, z); F.set([x / l, y / l, z / l], i * 3); } q.setAttribute('normal', new THREE.BufferAttribute(F, 3)); }
       const n = new THREE.Mesh(q, m.map ? rock : green); n.matrixAutoUpdate = false; n.matrix.copy(o.matrixWorld); n.castShadow = !!m.map; n.receiveShadow = true; n.userData.painted = true; n.name = 'squeeze:' + o.name; group.add(n); if (/^(Over|Hang)/.test(o.name)) { out.over.push(n); n.visible = false; } });
-    out.ready = true;
+    if (!M) { out.ready = true; return; } return fetch(K.file.replace('.glb', '.json')).then(r => r.json()).then(L => { const loose = blossoms(L.filter(b => b[7]), M), firm = blossoms(L.filter(b => !b[7]), M); for (const b of loose) b.visible = false; out.over.push(...loose); group.add(...firm, ...loose); out.ready = true; });
   }).catch(e => { out.failed = true; console.warn('squeeze:', e); });
   return out;
 }
 // while he is led, the bars and buttons are away (css/travel.css)
 export const bare = on => document.body.classList.toggle('led', on);
+// the painted leaves and flowers of the land shrink away in front of the high camera; the low one goes right past them, so here they stay until it touches them
+const near = new Map();
+export function closeUp(m, a = 1, b = 2.4) { const id = m.uuid + a; if (near.has(id)) return near.get(id); const c = m.clone(), prior = m.onBeforeCompile, key = m.customProgramCacheKey(); c.customProgramCacheKey = () => key + '-close' + a; c.onBeforeCompile = (sh, r) => { prior.call(c, sh, r); sh.vertexShader = sh.vertexShader.replace('k*=smoothstep(5.,8.5,-c.z)', `k*=smoothstep(${a.toFixed(1)},${b.toFixed(1)},-c.z)`); }; near.set(id, c); return c; }
+// painted blossoms in small heaps, wherever the rock has a place for them: [x, y, z, size, and the way it faces]. warm = how far the land has turned from pink to white and gold
+function blossoms(L, M) {
+  const heap = P => { const b = pot(); for (let i = 0; i < 11; i++) { const y = 1 - (i + .5) / 11 * .95, q = i * 2.39996, u = Math.sqrt(1 - y * y); b.card(u * C(q) * .62, y * .42, u * S(q) * .62, .56 + .16 * S(i * 5), u * C(q), y + .5, u * S(q), q * 3, ramp(P, .12 + .8 * y), 3); } return b.done(); }, up = new THREE.Vector3(0, 1, 0), n = new THREE.Vector3(), at = new THREE.Vector3(), q = new THREE.Quaternion(), big = new THREE.Vector3(), m = new THREE.Matrix4();
+  return AIRS.heaps.map((P, k) => { const cards = closeUp(M.cards, 2, 4.2), mine = L.filter((_, i) => (i * 7 + (i >> 2)) % AIRS.heaps.length === k), o = new THREE.InstancedMesh(heap(P), cards, mine.length); mine.forEach(([x, y, z, s, a, b, c], i) => o.setMatrixAt(i, m.compose(at.set(x, y - .12, z), q.setFromUnitVectors(up, n.set(a, b, c).normalize()), big.setScalar(s * 3.1 * (.8 + .4 * ((i * 13) % 7) / 7))))); o.computeBoundingSphere(); o.userData.painted = true; o.name = 'squeeze:blossoms'; return o; });
+}
 // ---------- leading him through ----------
 // env = the game's hands. way = wayOf(...), y(x, z) = height of the ground, dir = +1 toward the Dandledown
 export function createLead(env, way, y) {
@@ -57,8 +66,8 @@ export function createLead(env, way, y) {
 // ---------- seeds and petals that the wind carries along the way, toward whoever comes ----------
 export function createDraft(parent, way, y, { from, to, n = 70 }) {
   const g = new THREE.InstancedBufferGeometry(), ph = new Float32Array(n * 4); g.setAttribute('position', new THREE.Float32BufferAttribute([-.5, -.5, 0, .5, -.5, 0, .5, .5, 0, -.5, .5, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]); const at = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4); at.setUsage(THREE.DynamicDrawUsage); g.setAttribute('at', at); for (let i = 0; i < n * 4; i++) ph[i] = Math.random();
-  g.instanceCount = n; const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, fog: false, vertexShader: `attribute vec4 at; varying vec2 u; varying float o; void main(){ vec4 v=modelViewMatrix*vec4(at.xyz,1.); float r=at.x*2.+at.z,s=.34; v.xy+=mat2(cos(r),-sin(r),sin(r),cos(r))*position.xy*s; u=position.xy*2.; o=at.w; gl_Position=projectionMatrix*v; }`,
-    fragmentShader: `varying vec2 u; varying float o; void main(){ vec2 p=u-vec2(0.,.15); float d=length(p),a=atan(p.x,p.y),f=smoothstep(.62,.95,cos(a*11.)*.5+.5)*smoothstep(.80,.55,d)*smoothstep(-.45,.1,p.y); f=max(f,.5*smoothstep(.75,.0,d)*smoothstep(-.4,.2,p.y)); float seed=smoothstep(.15,.09,length((u+vec2(0.,.72))*vec2(1.6,.8))); f=max(f,seed); gl_FragColor=vec4(mix(vec3(1.,.985,.92),vec3(.85,.52,.18),seed),f*o);\n#include <colorspace_fragment>\n}` })); m.frustumCulled = false; m.renderOrder = 7; m.userData.painted = true; m.name = 'squeeze:draft'; parent.add(m);
+  g.instanceCount = n; const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, fog: false, vertexShader: `attribute vec4 at; varying vec2 u; varying float o; void main(){ vec4 v=modelViewMatrix*vec4(at.xyz,1.); float r=at.x*2.+at.z,s=.23; v.xy+=mat2(cos(r),-sin(r),sin(r),cos(r))*position.xy*s; u=position.xy*2.; o=at.w*smoothstep(3.,6.5,-v.z)*.9; gl_Position=projectionMatrix*v; }`,
+    fragmentShader: `varying vec2 u; varying float o; void main(){ vec2 p=u-vec2(0.,.15); float d=length(p),a=atan(p.x,p.y),f=smoothstep(.62,.95,cos(a*11.)*.5+.5)*smoothstep(.80,.55,d)*smoothstep(-.45,.1,p.y); f=max(f,.5*smoothstep(.75,.0,d)*smoothstep(-.4,.2,p.y)); float seed=smoothstep(.13,.08,length((u+vec2(0.,.80))*vec2(1.7,.8))); f=max(f*.9,smoothstep(.05,.02,abs(u.x))*step(-.75,u.y)*step(u.y,.15)); f=max(f,seed); gl_FragColor=vec4(mix(vec3(.98,.90,.74),vec3(.62,.34,.14),seed),f*o);\n#include <colorspace_fragment>\n}` })); m.frustumCulled = false; m.renderOrder = 7; m.userData.painted = true; m.name = 'squeeze:draft'; parent.add(m);
   return { mesh: m, update(t) { for (let i = 0; i < n; i++) { const a = ph[i * 4], u = (t * (.05 + .05 * ph[i * 4 + 1]) + a) % 1, s = to + (from - to) * u, c = way.at(s), w = (ph[i * 4 + 2] - .5) * 4.2 + .5 * S(t * .8 + i), h = .6 + 3.6 * ph[i * 4 + 3] + .5 * S(t * .6 + i * 2); at.setXYZW(i, c[0] + w, y(...c) + h, c[1] + C(i) * .4, Math.min(1, u * 8) * Math.min(1, (1 - u) * 6)); } at.needsUpdate = true; } };
 }
 // light that stands at the end of the crack

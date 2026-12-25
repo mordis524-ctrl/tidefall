@@ -5,8 +5,8 @@ import { loadRock, wayOf, createLead, createDraft, createGleam, rush, LEAD, AIRS
 import { PASS } from '../../data/land/bloomPass.js';
 import { throughRock } from '../../ui/loading.js';
 
-export function createDeparture(env, root) {
-  const way = wayOf(PASS.path), y = () => 0, rock = loadRock('vale', root), lead = createLead(env, way, y), draft = createDraft(root, way, y, { from: 6, to: 41, n: 60 }), end = way.at(41.5), gleam = createGleam(root, end, 0, { w: 13, h: 15 });
+export function createDeparture(env, root, M) {
+  const way = wayOf(PASS.path), y = () => 0, rock = loadRock('vale', root, M), lead = createLead(env, way, y), draft = createDraft(root, way, y, { from: 6, to: 41, n: 60 }), end = way.at(41.5), gleam = createGleam(root, end, 0, { w: 13, h: 15 });
   // the light he runs toward: a warm wall of it behind the last rock, brightest where the way goes on
   const glow = new THREE.Mesh(new THREE.PlaneGeometry(46, 34).translate(0, 15, 0), new THREE.ShaderMaterial({ side: THREE.DoubleSide, fog: false, uniforms: { a: { value: new THREE.Color(AIRS.core) }, b: { value: new THREE.Color(AIRS.gold) }, c: { value: new THREE.Color(AIRS.rose) } }, vertexShader: 'varying vec2 u; void main(){ u=position.xy; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
     fragmentShader: `varying vec2 u; uniform vec3 a,b,c; void main(){ vec2 q=u-vec2(0.,6.5); float d=length(q*vec2(1.,.8)), w=atan(q.x,q.y), ray=.5+.5*sin(w*13.+1.5*sin(w*5.)), hot=exp(-d*d*.045); vec3 k=mix(b,a,exp(-d*d*.02)); k=mix(k,c,smoothstep(7.,18.,d)); k*=1.+.16*ray*smoothstep(1.,5.,d);
