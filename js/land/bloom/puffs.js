@@ -2,7 +2,7 @@
 // A white clock is a ball and looks the same from every side, so it is one picture that faces the camera, and all of them together are one draw, sorted from
 // the back to the front. The picture (assets/models/blender/bloomland/puff.webp, made by tools/atelier/bloomland/puff_art.py) holds no colors: this shader
 // lights every hair with the real sun and lets the golden heart shine through. Stalks and yellow flowers are real shapes.
-// Nothing here ever turns invisible: where a clock hangs between the camera and the hero, its hairs are pushed aside like in a wind and close again behind him.
+// Nothing here ever turns invisible or breaks open: a flower that hangs between the camera and the hero bows aside on its stalk, and straightens up again behind him.
 import * as THREE from 'three';
 import { breeze } from '../../graphics/materials.js';
 import { seen } from '../looks.js';
@@ -19,24 +19,22 @@ let shared = null;
 export function puffArt() { if (!shared) { shared = new THREE.TextureLoader().load(URL_); shared.colorSpace = THREE.NoColorSpace; shared.anisotropy = 8; shared.premultiplyAlpha = false; } return shared; }
 export const puffReady = () => !!puffArt().image;
 
-export function createPuffs({ land, H, root, sunDir }) {
-  const all = land.plants.filter(p => p.kind === 'clock' || p.kind === 'gold').map(p => ({ ...p, y: p.y ?? H.groundAt(p.x, p.z) - .06 })).concat(COLOSSI.map(([x, y, z, h, R, v], i) => ({ kind: 'clock', x, y, z, h, R, v, bx: h * .05 * Math.cos(i * 2.4), bz: h * .05 * Math.sin(i * 2.4), k: (i * .37) % 1 }))), white = all.filter(p => p.kind === 'clock'), gold = all.filter(p => p.kind === 'gold');
+export function createPuffs({ land, H, root, sunDir, views = () => null }) {
+  const all = land.plants.filter(p => p.h).map(p => ({ ...p, y: p.y ?? H.groundAt(p.x, p.z) - .06 })).concat(COLOSSI.map(([x, y, z, h, R, v], i) => ({ kind: 'clock', x, y, z, h, R, v, bx: h * .05 * Math.cos(i * 2.4), bz: h * .05 * Math.sin(i * 2.4), k: (i * .37) % 1 }))), white = all.filter(p => p.kind === 'clock'), KINDS = ['gold', 'poppy0', 'poppy1', 'poppy2', 'poppy3'], kindOf = p => p.kind === 'poppy' ? 'poppy' + p.v : p.kind, count = Object.fromEntries(KINDS.map(k => [k, all.filter(p => kindOf(p) === k).length]));
   const sunV = { value: new THREE.Vector3() }, sun = sunDir.clone().normalize();
   const fill = (g, n) => { const A = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4), B = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4); A.setUsage(THREE.DynamicDrawUsage); B.setUsage(THREE.DynamicDrawUsage); g.setAttribute('stem', A); g.setAttribute('head', B); return [A, B]; };
-  const put = (A, B, n, p) => { A.setXYZW(n, p.x, p.y, p.z, p.h); B.setXYZW(n, p.R, p.bx, p.bz, p.v + p.k * .5); };       // v = which picture, k = a dice roll 0..1
+  const put = (A, B, n, p) => { const u = p.push || 0; A.setXYZW(n, p.x, p.y, p.z, u ? Math.sqrt(Math.max(p.h * p.h * .3, p.h * p.h - u * u * .8)) : p.h); B.setXYZW(n, p.R, p.bx + u, p.bz, (p.kind === 'clock' ? p.v : 0) + p.k * .5); };       // v = which picture, k = a dice roll 0..1
   // ---------- the white heads ----------
   const hg = new THREE.InstancedBufferGeometry(); hg.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); hg.setIndex([0, 1, 2, 0, 2, 3]); const [hA, hB] = fill(hg, white.length);
   const W = pal(F.clock), hm = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, fog: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
-    uniforms: { map: { value: puffArt() }, gustT: breeze, tfSeen: seen, sunV, haze: col(AIR.low), c0: { value: W[0] }, c1: { value: W[1] }, c2: { value: W[2] }, c3: { value: W[3] }, h0: col(F.heart[0]), h1: col(F.heart[1]), h2: col(F.heart[2]), glowC: col(F.clockGlow) },
+    uniforms: { map: { value: puffArt() }, gustT: breeze, sunV, haze: col(AIR.low), c0: { value: W[0] }, c1: { value: W[1] }, c2: { value: W[2] }, c3: { value: W[3] }, h0: col(F.heart[0]), h1: col(F.heart[1]), h2: col(F.heart[2]), glowC: col(F.clockGlow) },
     vertexShader: `${LEAN}
       attribute vec4 stem,head; varying vec2 u; varying vec3 mid,here; varying vec4 k; void main(){
       vec3 c=stem.xyz+vec3(head.y,stem.w,head.z); vec2 l=tfLean(stem.xz,stem.w); c.xz+=l; float R=head.x; vec4 v=viewMatrix*modelMatrix*vec4(c,1.); mid=v.xyz;
       float turn=l.x*.10/max(1.,R*.4)+.05*sin(gustT*.9+stem.x); vec2 q=position.xy*1.42; v.xy+=q*R; u=mat2(cos(turn),-sin(turn),sin(turn),cos(turn))*q; here=v.xyz; v.z+=R*.55; k=vec4(floor(head.w),fract(head.w)*2.,R,stem.w); gl_Position=projectionMatrix*vec4(here,1.); vec4 nearer=projectionMatrix*v; gl_Position.z=nearer.z/max(.05,nearer.w)*gl_Position.w; }`,        // drawn at the front of the ball, so the stalk ends inside it
-    fragmentShader: `uniform sampler2D map; uniform vec3 c0,c1,c2,c3,h0,h1,h2,glowC,haze,sunV,tfSeen; uniform float gustT; varying vec2 u; varying vec3 mid,here; varying vec4 k;
-      void main(){ vec2 p=u; float open=1.;
-        { vec3 him=(viewMatrix*vec4(tfSeen+vec3(0.,1.,0.),1.)).xyz; float s=mid.z/min(-.01,him.z),ahead=smoothstep(.8,2.6,mid.z-him.z);          // the hairs part around the hero
-          if(ahead>0.){ vec2 q=him.xy*s,d=here.xy-q; float L=length(d),rr=1.55*s*ahead,far=rr*2.6; open=mix(1.,.10+.90*smoothstep(rr*.62,rr*1.08,L),ahead); if(L<far){ float to=max(0.,L-rr)*far/(far-rr); p+=d/max(L,.001)*(to-L)/k.z; } } }
+    fragmentShader: `uniform sampler2D map; uniform vec3 c0,c1,c2,c3,h0,h1,h2,glowC,haze,sunV; uniform float gustT; varying vec2 u; varying vec3 mid,here; varying vec4 k;
+      void main(){ vec2 p=u;
         float r=length(p); vec4 t=vec4(0.); if(max(abs(p.x),abs(p.y))<.995){ vec2 cell=vec2(mod(k.x,2.),1.-floor(k.x/2.)); vec2 flip=vec2(k.y<.5?1.:-1.,1.); if(k.x>1.5) flip.x=1.; t=texture2D(map,(p*flip*.5+.5+cell)*.5); }
         float z=t.b*2.-1.; vec3 n=normalize(vec3(p,z*.9+.1)); float day=dot(n,sunV)*.5+.5, back=max(0.,-sunV.z), rim=smoothstep(.35,1.,r);
         float v=clamp(day*.80+.55*(t.r-.72)+.10*rim*back,0.,1.); vec3 c=v<.38?mix(c0,c1,v/.38):v<.72?mix(c1,c2,(v-.38)/.34):mix(c2,c3,(v-.72)/.28);
@@ -45,7 +43,7 @@ export function createPuffs({ land, H, root, sunDir }) {
         vec3 rgb=c*a+milk*m*(1.-a); a=a+m*(1.-a);
         float halo=exp(-max(0.,r-.55)*3.4)*smoothstep(1.40,.85,r); rgb+=glowC*halo*(.17+.12*back+.03*sin(gustT*.8+k.y*20.))*(1.-a);       // light around it
         float near=smoothstep(3.2,7.5,-mid.z-k.z*.3), dist=smoothstep(70.,420.,-mid.z); rgb=mix(rgb,haze*a,dist*.62);
-        a*=open*near; rgb*=open*near; if(a<.004&&rgb.r<.004) discard; gl_FragColor=vec4(rgb,a);
+        a*=near; rgb*=near; if(a<.004&&rgb.r<.004) discard; gl_FragColor=vec4(rgb,a);
       }` });
   const heads = new THREE.Mesh(hg, hm); heads.frustumCulled = false; heads.renderOrder = 4; heads.name = 'clocks'; heads.userData.painted = true; root.add(heads);
   // ---------- stalks: a unit tube, `own` = (0: thick as the stalk, 1: as big as the head, how high above the head) ----------
@@ -56,7 +54,7 @@ export function createPuffs({ land, H, root, sunDir }) {
     for (let i = 0; i < leaves; i++) { const a = i / leaves * TAU, c = Math.cos(a), s = Math.sin(a), B = b.n, n = 4; for (let q = 0; q <= n; q++) { const t = q / n, out = .06 + .20 * Math.sin(t * 2.0), y = -.10 - .30 * t * t, w = .05 * (1 - t) + .004; for (const e of [-1, 1]) v(c * out - s * w * e, 1, s * out + c * w * e, ramp(F.leaf, .25 + t * .6), c, .4, s, 1, y); } for (let q = 0; q < n; q++) { const o = B + q * 2; b.idx.push(o, o + 1, o + 2, o + 1, o + 3, o + 2); } }        // the green collar under the head, bent down
     const g = b.done(), I = new THREE.InstancedBufferGeometry(); for (const k of ['position', 'color', 'normal']) I.setAttribute(k, g.attributes[k]); I.setAttribute('own', new THREE.Float32BufferAttribute(own, 2)); I.setIndex(g.index); return I;
   }
-  const onStalk = (m, body, key) => { m.customProgramCacheKey = () => 'tf-puff-' + key; m.onBeforeCompile = sh => { sh.uniforms.gustT = breeze; sh.uniforms.tfSeen = seen; sh.vertexShader = `${LEAN}\nattribute vec4 stem,head; attribute vec2 own; uniform vec3 tfSeen;\n` + sh.vertexShader.replace('#include <begin_vertex>', body); }; return m; };
+  const onStalk = (m, body, key) => { m.customProgramCacheKey = () => 'tf-puff-' + key; m.onBeforeCompile = sh => { sh.uniforms.gustT = breeze; sh.vertexShader = `${LEAN}\nattribute vec4 stem,head; attribute vec2 own;\n` + sh.vertexShader.replace('#include <begin_vertex>', body); }; return m; };
   const STALK = `vec3 transformed; { float R=head.x,h=stem.w,t=position.y,thick=.030*h*.55+.045*R*.6+.02; thick=min(thick,max(.62,h*.013)); vec2 l=tfLean(stem.xz,h)*t*t+head.yz*t*t;
       transformed=stem.xyz+vec3(l.x,t*h,l.y)+(own.x<.5?vec3(position.x*thick,0.,position.z*thick):vec3(position.x*R,own.y*R,position.z*R)); }`;
   const stalkMat = onStalk(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), STALK, 'stalk'), stalkDark = onStalk(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), STALK, 'stalk-dark');
@@ -73,10 +71,20 @@ export function createPuffs({ land, H, root, sunDir }) {
     W.forEach(([k, L, up], w) => { for (let i = 0; i < k; i++) { const a = (i + r() * .5) / k * TAU + w, c = Math.cos(a), s = Math.sin(a), l = L * (.92 + r() * .14), B = b.n, wide = (near ? 1.9 : 2.5) * L / k * 1.45, sunny = .10 * (s - c * .8); for (let q = 0; q <= n; q++) { const t = q / n, d = .06 + (l - .06) * t, y = up * .62 * Math.sin(t * 1.9) + .05 * r() - (w ? 0 : .16 * t * t), e0 = wide * (.55 + .75 * Math.sin(Math.min(1, t * 1.05) * 2.5)) * (q === n ? .62 : 1); for (const e of [-1, 0, 1]) b.v(c * d - s * e0 * e, y + (e ? 0 : .03), s * d + c * e0 * e, ramp(P, .10 + .09 * w + .52 * t * (1 - .06 * w) + sunny + (e ? 0 : .07)), 0, 1, 0); } for (let q = 0; q < n; q++) for (const e of [0, 1]) { const o = B + q * 3 + e; b.idx.push(o, o + 1, o + 3, o + 1, o + 4, o + 3); } } });
     const g = b.done(), I = new THREE.InstancedBufferGeometry(); for (const k of ['position', 'color', 'normal']) I.setAttribute(k, g.attributes[k]); I.setIndex(g.index); return I;
   }
+  // giant poppies: two rings of wide, ruffled petals round a green pod
+  function poppyShape(v, near) {
+    const b = pot(), P = F.poppies[v], N = near ? 9 : 4, W = near ? 8 : 4, Q = .667;
+    for (let ring = 0; ring < 2; ring++) for (let i = 0; i < 4; i++) { const q0 = i / 4 * TAU + ring * .79 + .2, B = b.n, L = ring ? 1.18 : 1.5, up = ring ? .95 : .52;
+      for (let k = 0; k <= N; k++) for (let w = 0; w <= W; w++) { const t = k / N, e = w / W * 2 - 1, q = q0 + e * .92 * Math.sin(Math.min(1, t * 1.25 + .1) * 1.62), edge = 1 - .13 * e * e, d = Math.sin(t * 1.5) * L * edge, y = .1 + (t ** 1.7) * up * L + .10 * Math.sin(e * 7 + i * 2 + ring) * t * t; b.v(Math.cos(q) * d * Q, y * Q, Math.sin(q) * d * Q, ramp(P, .06 + t * .9 + .07 * Math.sin(e * 16) * t + (ring ? .05 : 0) - .10 * Math.sin(q)), 0, 1, 0); }
+      for (let k = 0; k < N; k++) for (let w = 0; w < W; w++) { const o = B + k * (W + 1) + w; b.idx.push(o, o + 1, o + W + 1, o + 1, o + W + 2, o + W + 1); } }
+    const h = new THREE.IcosahedronGeometry(.30, 1).attributes.position, hb = b.n; for (let i = 0; i < h.count; i++) { const y = h.getY(i); b.v(h.getX(i) * Q, (.3 + y * .8) * Q, h.getZ(i) * Q, ramp(F.pod, .5 + y * 1.5)); b.idx.push(hb + i); }
+    for (let i = 0; i < (near ? 22 : 0); i++) { const q = i / 22 * TAU, d = .46 + .12 * (i % 3), y = .42 + .1 * (i % 2), c = new THREE.Color(i % 2 ? '#ffd84a' : '#4a1838'), o = b.n; for (const [u, w] of [[-.045, 0], [.045, 0], [0, .1]]) b.v((Math.cos(q) * d - Math.sin(q) * u) * Q, (y + w) * Q, (Math.sin(q) * d + Math.cos(q) * u) * Q, c); b.idx.push(o, o + 1, o + 2); }
+    const g = b.done(), I = new THREE.InstancedBufferGeometry(); for (const k of ['position', 'color', 'normal']) I.setAttribute(k, g.attributes[k]); I.setIndex(g.index); return I;
+  }
   const FLOWER = `vec3 transformed; { float R=head.x,h=stem.w,a=fract(head.w)*12.; vec2 l=tfLean(stem.xz,h); vec3 p=vec3(position.x*cos(a)-position.z*sin(a),position.y,position.x*sin(a)+position.z*cos(a)); vec2 tip=(l+head.yz)*.9/h+vec2(-.10,.16);
       p.y-=dot(p.xz,tip); p.xz+=tip*p.y*.6; p.y+=.03*sin(gustT*2.6+a+p.x*4.)*length(p.xz); transformed=stem.xyz+vec3(head.y+l.x,h,head.z+l.y)+p*R; }`;
   const flowerMat = onStalk(new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, toneMapped: false }), FLOWER, 'flower'), flowerDark = onStalk(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide }), FLOWER, 'flower-dark');
-  const flowers = [true, false].map(near => { const g = flowerShape(near), at = fill(g, Math.max(1, gold.length)), o = new THREE.Mesh(g, flowerMat); o.customDepthMaterial = flowerDark; o.castShadow = near; o.frustumCulled = false; o.userData.painted = true; o.name = 'gold' + near; g.instanceCount = 0; root.add(o); return { g, at }; });
+  const flowers = [true, false].map(near => Object.fromEntries(KINDS.filter(k => count[k]).map(k => { const g = k === 'gold' ? flowerShape(near) : poppyShape(+k[5], near), at = fill(g, count[k]), o = new THREE.Mesh(g, flowerMat); o.customDepthMaterial = flowerDark; o.castShadow = near; o.frustumCulled = false; o.userData.painted = true; o.name = k + (near ? '' : ' far'); g.instanceCount = 0; root.add(o); return [k, { g, at, n: 0 }]; })));
   // ---------- the shade of a white clock: light falls through, so it is never quite dark. Half of its points are left out in an even pattern, the soft edge of the shadows melts the rest together ----------
   const sg = new THREE.InstancedBufferGeometry(), ball = new THREE.IcosahedronGeometry(1, 2); sg.setAttribute('position', ball.attributes.position); const sAt = fill(sg, 90); sg.instanceCount = 0;
   const sd = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }); sd.customProgramCacheKey = () => 'tf-puff-shade'; sd.onBeforeCompile = sh => { sh.uniforms.gustT = breeze; sh.vertexShader = `${LEAN}\nattribute vec4 stem,head; varying vec3 at;\n` + sh.vertexShader.replace('#include <begin_vertex>', 'at=position*(2.+head.x*4.5); vec2 l=tfLean(stem.xz,stem.w); vec3 transformed=stem.xyz+vec3(head.y+l.x,stem.w,head.z+l.y)+position*head.x*.93;'); sh.fragmentShader = 'varying vec3 at;\n' + sh.fragmentShader.replace('#include <clipping_planes_fragment>', 'ivec2 q=ivec2(gl_FragCoord.xy)&3; int b=(q.x^q.y)*8+q.y*4; b=(((q.x^q.y)&1)*8)+((q.y&1)*4)+((((q.x^q.y)>>1)&1)*2)+((q.y>>1)&1); if(float(b)>8.2+2.2*sin(at.x*.7+at.y*1.1)*sin(at.z*.8-at.y*.6)) discard;\n#include <clipping_planes_fragment>'); };
@@ -84,13 +92,26 @@ export function createPuffs({ land, H, root, sunDir }) {
 
   // ---------- who is drawn: sorted anew whenever the camera has moved a little ----------
   const at = new THREE.Vector3(1e9, 0, 0), look = new THREE.Vector3(), d = new THREE.Vector3(), was = new THREE.Vector3(), list = white.map(p => ({ p, d: 0 }));
-  function frame(cam) {
-    cam.getWorldDirection(look); sunV.value.copy(sun).transformDirection(cam.matrixWorldInverse); if (at.distanceToSquared(cam.position) < .12 && was.dot(look) > .9998) return; at.copy(cam.position); was.copy(look);
-    const base = root.position.y, far = p => { d.set(p.x + p.bx - at.x, p.y + p.h + base - at.y, p.z + p.bz - at.z); return d.dot(look); };
+  // bowing aside: who hangs on the line from the camera to the hero (only in the game's own view), and how far to which side
+  const near = [], C = new THREE.Vector3(), him = new THREE.Vector3(); let nx = 1e9, nz = 1e9;
+  function bow(cam, dt, away) {
+    const h = seen.value, base = root.position.y; if (Math.hypot(h.x - nx, h.z - nz) > 3) { nx = h.x; nz = h.z; const was = near.splice(0); for (const p of all) if (Math.hypot(p.x - h.x, p.z - h.z - 6) < 19 + p.R || (p.push && was.includes(p))) near.push(p); }
+    him.set(h.x, h.y + 1, h.z).sub(cam.position); const l2 = him.lengthSq(); let moved = false;
+    for (const p of near) {
+      C.set(p.x + p.bx, p.y + p.h + base, p.z + p.bz).sub(cam.position); const u = C.dot(him) / l2, dx = C.x - him.x * u, dy = C.y - him.y * u, dz = C.z - him.z * u, off = Math.hypot(dy, dz), rr = p.R * .92 + 1.25 * Math.max(.2, u), inWay = !away && u > .08 && u < .965 && off < rr; let goal = 0;
+      if (inWay) { const need = Math.sqrt(rr * rr - off * off); if (!p.side) { if (Math.abs(dx) < need) p.side = dx < 0 ? -1 : 1; } if (p.side) goal = p.side * dx >= need ? 0 : p.side * need - dx; goal = Math.max(-1, Math.min(1, goal / (p.h * .86))) * p.h * .86; } else if (Math.abs(p.push || 0) < .06) p.side = 0;
+      const d = goal - (p.push || 0); if (Math.abs(d) > .004) { p.push = (p.push || 0) + d * (1 - Math.exp(-dt * (goal ? 6.5 : 2.6))); moved = true; } else if (!goal) p.push = 0;
+    }
+    return moved;
+  }
+  function frame(cam, dt = 0) {
+    const moved = bow(cam, Math.min(dt, .1), views()?.far > .02);
+    cam.getWorldDirection(look); sunV.value.copy(sun).transformDirection(cam.matrixWorldInverse); if (!moved && at.distanceToSquared(cam.position) < .12 && was.dot(look) > .9998) return; at.copy(cam.position); was.copy(look);
+    const base = root.position.y, far = p => { d.set(p.x + p.bx + (p.push || 0) - at.x, p.y + p.h + base - at.y, p.z + p.bz - at.z); return d.dot(look); };
     for (const o of list) o.d = far(o.p); list.sort((a, b) => b.d - a.d); let n = 0; for (const o of list) if (o.d > -o.p.R * 1.4) put(hA, hB, n++, o.p); hg.instanceCount = n; hA.needsUpdate = hB.needsUpdate = true;
-    const k = [0, 0], f = [0, 0]; let s = 0; for (const p of all) { const q = Math.hypot(p.x - at.x, p.z - at.z), front = far(p) > -12, i = q < 42 + p.h ? 0 : 1; if (front) { put(...stalks[i].at, k[i]++, p); if (p.kind === 'gold') put(...flowers[i].at, f[i]++, p); } if (p.kind === 'clock' && q < 46 && s < 90) put(...sAt, s++, p); }
+    const k = [0, 0]; for (const f of flowers) for (const q of Object.values(f)) q.n = 0; let s = 0; for (const p of all) { const q = Math.hypot(p.x - at.x, p.z - at.z), front = far(p) > -12, i = q < 42 + p.h ? 0 : 1; if (front) { put(...stalks[i].at, k[i]++, p); if (p.kind !== 'clock') { const f = flowers[i][kindOf(p)]; put(...f.at, f.n++, p); } } if (p.kind === 'clock' && q < 46 && s < 90) put(...sAt, s++, p); }
     let v = 0; for (const p of tall) { if (v < 44 && Math.hypot(p.x - at.x, p.z - at.z) < 46 && far(p) > -14) { lAt[0].setXYZW(v, p.x, p.y, p.z, p.h); lAt[1].setXYZW(v++, p.R, p.sx, p.sz, p.k); } } lg.instanceCount = v; lAt[0].needsUpdate = lAt[1].needsUpdate = true;
-    for (const i of [0, 1]) { stalks[i].g.instanceCount = k[i]; flowers[i].g.instanceCount = f[i]; for (const a of [...stalks[i].at, ...flowers[i].at]) a.needsUpdate = true; } sg.instanceCount = s; for (const a of sAt) a.needsUpdate = true;
+    for (const i of [0, 1]) { stalks[i].g.instanceCount = k[i]; for (const a of stalks[i].at) a.needsUpdate = true; for (const f of Object.values(flowers[i])) { f.g.instanceCount = f.n; for (const a of f.at) a.needsUpdate = true; } } sg.instanceCount = s; for (const a of sAt) a.needsUpdate = true;
   }
   return { all, frame, ready: puffReady };
 }
