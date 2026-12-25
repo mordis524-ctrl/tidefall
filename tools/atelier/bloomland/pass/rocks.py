@@ -84,12 +84,13 @@ for side in (-1, 1):
         s += rr.uniform(1.8, 4.0)
 UP = []
 if not VALE:
+    for sq in (24.5, 26, 27.4, 28.8, 30.2, 31.6): z = rr.uniform(1.5, 2.1); stone(St, place(sq, foot(1, sq, .8)+.25, .35), (z*1.3, z, z*1.25), T_(.3), sq, int(rr.integers(1e6)))
     for side in (-1, 1):
         s = S0[0]+.6
         for _ in range(96):                                   # above the wall the mountain goes on: boulders on its slope, so that no bare back shows
             sq = rr.uniform(17, 42.5); r_ = min(rows, key=lambda q: abs(q['s']-sq)); T = r_['side'][0 if side < 0 else 1]; top_ = float(np.interp(sq, HI[0][1][0], HI[0 if side < 0 else 1][1][2][:, -1])); h_ = rr.uniform(max(1.5, top_-1.5), 16.6); t_ = T[min(len(T)-1, int(h_*2))]
             if t_ > 12: continue
-            z = rr.uniform(1.1, 2.7)*(1.25 if h_ > 10.5 else 1); p = place(sq, side*(t_+.15), h_); stone(St, p, (z*1.35, z, z*1.0), T_(.45), sq, int(rr.integers(1e6)), (PLUM, ROSE) if rr.random() < .35 else (DUSK, PEACH) if rr.random() < .25 else None); UP.append((sq, side*(t_-z*.35), h_+z*.42))
+            z = rr.uniform(1.1, 2.7)*(1.25 if h_ > 10.5 else 1); t_ = max(t_, 4.6+z*.72) if h_ > 6 else t_; p = place(sq, side*(t_+.15), h_); stone(St, p, (z*1.35, z, z*1.0), T_(.45), sq, int(rr.integers(1e6)), (PLUM, ROSE) if rr.random() < .35 else (DUSK, PEACH) if rr.random() < .25 else None); UP.append((sq, side*(t_-z*.35), h_+z*.42))
         while s < 40: z = rr.uniform(.7, 1.5); stone(St, place(s, side*(foot(side, s, .4)+.28), z*.18), (z*1.5, z, z*1.05), T_(.35), s, int(rr.integers(1e6)), (PLUM, ROSE) if rr.random() < .4 else None); s += rr.uniform(.8, 1.5)
 else:
     for side in (-1, 1):                                      # rubble hides where the walls begin
@@ -169,6 +170,7 @@ json.dump(FL, open(f'{DIR}/{WHO}_flowers.json', 'w'), separators=(',', ':')); pr
 low = []
 for i, (o, _) in enumerate(HI):
     c = o.copy(); c.data = o.data.copy(); bpy.context.scene.collection.objects.link(c); bpy.context.view_layer.objects.active = c; m = c.modifiers.new('d', 'DECIMATE'); m.ratio = 17000/tris(o); bpy.ops.object.select_all(action='DESELECT'); c.select_set(True); bpy.ops.object.modifier_apply(modifier='d'); c.name = f'low{i}'; low.append(c)
+    b_ = bmesh.new(); b_.from_mesh(c.data); long_ = lambda f: max(e.calc_length() for e in f.edges); bad = [f for f in b_.faces if long_(f) > 3.4 and f.calc_area() < .16*long_(f)**2]; print([round(long_(f), 1) for f in bad][:12]); print('splinters:', len(bad), flush=True); bmesh.ops.delete(b_, geom=bad, context='FACES'); b_.to_mesh(c.data); b_.free()      # making it light sometimes leaves a splinter across the way
 stones = St.mesh('Stones'); over = Ov.mesh('Over'); gre = Gr.mesh('Green', smooth=False); hang = Gh.mesh('Hang', smooth=False); print('low', [tris(o) for o in low], 'stones', tris(stones), 'over', tris(over), 'green', tris(gre), tris(hang), round(time.time()-t0), flush=True)
 # ---------------------------------------------------------------- pictures
 sc = bpy.context.scene; sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = 16; sc.cycles.use_denoising = False
