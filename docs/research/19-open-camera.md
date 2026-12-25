@@ -78,6 +78,7 @@ Bellwake and Applebell: backs, near ground, far view. Every hero: combos and cli
 **Said by him:** Xenoblade is fun because the hero just keeps attacking and you only manage your skills, maybe with dodging. **No parry-heavy game.** Dodging is fine. Hack and slash is still being talked over, so the style is **not decided yet**.
 
 **Decided (Dec 25, 1:22 pm):** hold the button to keep swinging, manage your skills, dodge, no parry. "Very Fable-ish style, Kingdom of Amalur style, but with potential multiplayer eventually. And a really good story."
+**Both ways must work (1:25 pm):** pressing by hand, one press = one swing, three in a row = a real 3-hit attack with a strong third hit; and holding the button, which plays the same 3 hits over and over. Holding is only an option. Both do about the same damage.
 How: one system. Hold the button and the hero runs through his light combo by himself. Skills on top. A heavy hit is optional and gives a different ending. No parry button at all; a dodge at the last moment gives a small bonus and is never needed. "Swings fully by himself near an enemy" is one more setting later, not a rebuild.
 **Controls:** he will play this with a **controller**, so that one comes first. WASD is fine in this kind of game; he only dislikes it in a Diablo style one. T is the ping in co-op and B the butterfly's view, so talking and picking up is X on the keyboard.
 
