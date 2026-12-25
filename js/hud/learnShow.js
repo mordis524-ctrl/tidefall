@@ -37,7 +37,7 @@ const petal = color => { const c = document.createElement('canvas'); c.width = 2
 export function createLearnShow({ heroAt, sound, woke }) {
   const box = el('div', '', '<canvas aria-hidden="true"></canvas>'), words = el('div', 'lnWords', '<h3><kbd></kbd><span></span></h3><p><em>You remember:</em> <span></span></p>');
   box.id = 'learn'; box.append(words); words.setAttribute('role', 'status'); document.body.append(box);
-  const cv = box.firstChild, g = cv.getContext('2d'), scale = .75;
+  const cv = box.firstChild, g = cv.getContext('2d'), scale = .75; cv.hidden = true;
   let show = null, tail = [], glow = {};   // show = the light on its way and the words; tail = landed bursts still fading
   const sprites = {};
   const spriteFor = (c, c2) => sprites[c] ??= { core: dot('#ffffff', c), soft: dot(c, c2), petal: petal(c) };
@@ -125,6 +125,7 @@ export function createLearnShow({ heroAt, sound, woke }) {
           if (t > end + M.fade) { show = null; words.classList.remove('in'); words.style.opacity = 0; }
         }
       }
+      if (cv.hidden === !!lit) cv.hidden = !lit;   // SPEED: a see-through sheet over the whole window only while there is light on it
       if (!lit) return;
       const W = Math.round(innerWidth * scale), H = Math.round(innerHeight * scale); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
       g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.clearRect(0, 0, W, H); g.setTransform(scale, 0, 0, scale, 0, 0);

@@ -1,8 +1,9 @@
 import * as T from 'three';
-import {finish} from './carve.js';
+import {bark,finish} from './carve.js';
 import {NEW} from '../data/newLooks.js';
 import {coop} from '../coop/state.js';
-import {WINDOW as W} from '../data/petalWindow.js';
+import {CROWN,WINDOW as W} from '../data/petalWindow.js';
+import {highAt} from '../data/demo/high.js';
 
 // THE PETAL WINDOW (switch `petalWindow`): trees never shrink. A crown that covers someone who matters loses whole petal
 // cards around them, most near them and fewer toward the rim, and the rest of the tree stays. It is decided on the
@@ -37,9 +38,23 @@ function crownWindow(petals){
 // Who gets a window: the hero, the friend, the event under way, and enemies that are fighting (never the ones still
 // minding their own business: finding them is half the fun). Windows open and close softly.
 const guests=Array(SLOTS).fill(null);
-function watch(player,enemies,ray,dt){
+// DEMO FIXES (the owner: see-through is for big trees that hide him, nothing else): does the crown of a tree really stand between the camera
+// and this person? A crown is a flat ball. Bushes never open. `open` = it is open already: then a little further out still counts, so it can't flicker
+const eye=new T.Vector3();
+function hidden(at,live,camera,open){
+  if(NEW.demo&&highAt(at.x,at.z)>1)return false;   // on Lookout Hill every tree stands beside or below the way
+  eye.copy(camera.position);const y=(at.y||0)+.95,dx=at.x-eye.x,dy=y-eye.y,dz=at.z-eye.z;
+  for(const {group} of live.values())for(const m of group.children){if(!m.userData.tree)continue;
+    for(const mat of m.userData.list){const e=mat.elements,s=Math.hypot(e[0],e[1],e[2]),cx=e[12]-eye.x,cz=e[14]-eye.z;
+      if(Math.abs(e[12]-at.x)>9||Math.abs(e[14]-at.z)>12)continue;
+      const r=1/(CROWN.wide*s+(open?.9:.35)),q=1/(CROWN.tall*s+(open?.7:.25)),ax=dx*r,ay=dy*q,az=dz*r,bx=cx*r,by=(CROWN.up*s-eye.y)*q,bz=cz*r;
+      const k=Math.min(1,Math.max(0,(ax*bx+ay*by+az*bz)/(ax*ax+ay*ay+az*az)));   // the nearest point of the line to the middle of the crown
+      if((ax*k-bx)**2+(ay*k-by)**2+(az*k-bz)**2<1)return true;}}
+  return false;
+}
+function watch(player,enemies,ray,dt,live,camera){
   const put=(i,at,size=1)=>{
-    const v=seen.value[i],goal=at?1:0;
+    const v=seen.value[i],goal=at&&(!NEW.demoFix||hidden(at,live,camera,v.w>.5))?1:0;
     if(at){v.x=at.x;v.y=at.y||0;v.z=at.z;wide.value[i]=size;}
     v.w+=Math.sign(goal-v.w)*Math.min(Math.abs(goal-v.w),dt/W.ease);
   };
@@ -85,7 +100,7 @@ export function sightline(player,petals){
         if(edge<2.15 || ${NEW.petalWindow?'edge<2.9':'stipple>smoothstep(2.15,4.4,edge)'}) discard;
       }`);
   };
-  finish.onBeforeCompile=cut;
+  (NEW.demoFix?bark:finish).onBeforeCompile=cut;   // DEMO FIXES (the owner): see-through is for trees, nothing else
   if(!NEW.petalWindow)petals.onBeforeCompile=cut;
 }
 
@@ -97,7 +112,7 @@ export function clipping(live,player,enemies){
   const size=new T.Vector3(),last=new T.Matrix4(),short=new T.Matrix4();
   return function cull(camera,ray){
     if(NEW.petalWindow){
-      const now=performance.now();watch(player,enemies,ray,Math.min(.1,(now-then)/1000));then=now;
+      const now=performance.now();watch(player,enemies,ray,Math.min(.1,(now-then)/1000),live,camera);then=now;
       ray=null;   // no tree moves any more
     }
     camera.updateMatrixWorld();

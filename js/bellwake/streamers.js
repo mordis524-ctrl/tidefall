@@ -79,6 +79,7 @@ function wings(scene,n){
   const flock=new T.InstancedMesh(geo,new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true}),2*n);
   const tmp=new T.Object3D(),tint=new T.Color();
   flock.frustumCulled=false;scene.add(flock);
+  if(NEW.demoFix)flock.setColorAt(0,tint.set('#fff'));   // SPEED: it has colors from the start, so its paint is built behind the loading screen and not at the first bird
   let count=0;
   return {
     pair(x,y,z,s,a,flap,col){

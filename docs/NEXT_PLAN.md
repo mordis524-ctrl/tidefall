@@ -350,3 +350,5 @@ Mood: purple night, warm orange glow, green light, crooked shapes, brighter than
 - **The Ghost Waltz (8.5):** friendly ghosts dance around a glowing fountain and freeze when you get close.
 - **Candle Lane (7.5):** a short crooked street of little shops with candles in the windows.
 The owner has not picked one.
+
+- **Item compendium** (the owner, Dec 24, 9:55 pm, idea for later): a page where you look at items like in Meshy: turn them, move them, zoom in. At least for the super rare ones.

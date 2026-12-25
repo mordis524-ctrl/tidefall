@@ -14,3 +14,5 @@ export const TREE_ROOM={
   camps:9,       // a clearing around every camp
   south:[2,7]    // and none this far south of a bell, a door or a find: that is where a crown would cover it
 };
+// How big a crown is on a tree of size 1 (js/bellwake/bloom.js, orchard): half its width, half its height, and the height of its middle.
+export const CROWN={wide:3.1,tall:1.9,up:4.1};

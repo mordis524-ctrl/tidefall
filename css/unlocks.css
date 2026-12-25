@@ -18,6 +18,7 @@
 /* ---------- the light and the words ---------- */
 #learn{position:fixed;inset:0;z-index:4;pointer-events:none;overflow:hidden}
 #learn canvas{position:absolute;inset:0;width:100%;height:100%}
+#learn canvas[hidden]{display:none}
 .lnWords{position:absolute;visibility:hidden;translate:0 -100%;color:#fff;-webkit-text-stroke:max(4px,calc(9*var(--lu))) #07122e;paint-order:stroke fill;stroke-linejoin:round}
 .lnWords.in{visibility:visible}
 .lnWords h3{margin:0;display:flex;align-items:center;gap:calc(14*var(--lu));font:700 calc(max(23px,56*var(--lu))*var(--fit,1))/1.05 Fraunces,Georgia,serif;color:var(--c,#fff);white-space:nowrap;transform-origin:0 60%;transform:scale(calc(1 + .2*var(--big,0)))}

@@ -90,6 +90,7 @@ export const NEW = {
   lightFoes: false,      // SPEED: enemies are drawn with a third to a half of their triangles from the game's camera (js/game/foeBodies.js)
   fewLamps: false,       // SPEED: only the lamps that light something in this picture are real ones (js/graphics/lampPool.js, numbers in js/data/lampPool.js)
   autoSharp: false,      // SPEED: a computer that can't keep up works out fewer dots, a little softer and a lot faster (js/game/sharpen.js, numbers in js/data/sharpness.js)
+  demoFix: false,        // DEMO FIXES (owner, Dec 24, 9:49 pm; waits for his test, ?demo&new=demoFix&fps): the hero mark's stencil is no longer copied (24 FPS on Windows, js/graphics/post.js), only trees open for the hero in Bellwake, the lookout has a glow and is easier to use, Mistralune walks in the far view, no yellow trail
   readyCheck: false,    // "Are you ready?" before a dungeon, alone or for two (js/ui/ready.js, js/coop/gate.js, words in js/data/ready.js). On in the demo
   coopAggro: true,     // two players: packs split up, elites go for whoever hurt them most, bosses take turns, with a mark under the hero whose turn it is (js/coop/aggro.js, turnMark.js, numbers in js/data/coop.js)
   coopTeam: true,       // two players: War Cry and Wildheart Bloom reach the friend too (js/coop/teamHelp.js), pings on T and a sign for a friend off the picture (js/coop/pings.js)
@@ -232,6 +233,12 @@ export const NEW_ARMS = {
   cometwick: { item: 'Cometwick', type: 'wand', url: W + 'cometwick.glb', length: .88, grip: -.305, fx: .037, later: true },
   winkBetween: { item: 'The Wink Between', type: 'dagger', url: W + 'the_wink_between.glb', length: .65, grip: -.299, fx: -.007, slim: 1.25, later: true },
   pocketParade: { item: 'Pocket Parade', type: 'totem', url: W + 'pocket_parade.glb', length: 1.675, grip: -.121, fx: .18, later: true },
+  // THE OWNER'S OWN WEAPONS (Meshy, Dec 24), as test items: they never drop. Hold one with ?gear=Riftbound. Made ready by tools/atelier/arms/forge.py.
+  // metal = real steel instead of cartoon paint (js/fx/metal.js); square = the edge follows the knuckles (turn = degrees away from them, out to the side, so the scythe shows its shape); pair = one for each hand;
+  // thin = how slim the handle gets INSIDE THE HAND only (1 = as made), over `handle` (half its length, and where it is full again). The Bag and the cards show it as made.
+  riftbound: { item: 'Riftbound', type: 'sword', url: 'assets/models/arms/riftbound.glb', length: 1.5, grip: -.355, fx: -.13, thin: .62, handle: [.036, .056], metal: { shine: 1.2, glow: 1.5 }, square: true, ink: .006, later: true },
+  amethystReaver: { item: 'Amethyst Reaver', type: 'dagger', url: 'assets/models/arms/amethystReaver.glb', length: .84, grip: -.195, fx: .03, thin: .74, handle: [.06, .085], metal: { shine: 1.25, glow: 1.9 }, square: true, pair: true, ink: .007, later: true },
+  voidreaper: { item: 'Voidreaper', type: 'staff', url: 'assets/models/arms/voidreaper.glb', length: 1.92, grip: 0, fx: .2, thin: 1, metal: { shine: 1.25, glow: 3 }, square: true, turn: -62, ink: .005, later: true },
 };
 // the ones in use: id -> row
 export const ARMS = Object.fromEntries(Object.entries(NEW_ARMS).filter(([id, a]) => a.later || NEW[id]));
