@@ -33,7 +33,7 @@ export function createOrren(env) {
   const past = (s, x, z) => wrap(s.ang - Math.atan2(x - s.x, z - s.z)), handAt = s => K.Q.sweep.spanDeg * RAD * smooth(s.t / K.Q.sweep.seconds);
   const inQuarter = (s, x, z, more = 0) => { const d = dist(x, z, s.x, s.z), q = past(s, x, z), m = .45 / Math.max(.9, d); return d < K.Q.sweep.radiusM + more && (d < 1.1 || q > -m && q < K.Q.sweep.spanDeg * RAD + m); };
   const inCross = (c, x, z) => { const dx = x - c.x, dz = z - c.z, s = Math.sin(c.ang), k = Math.cos(c.ang), a = Math.abs(dx * k - dz * s), b = Math.abs(dx * s + dz * k); return Math.min(a, b) < K.E.armM && Math.max(a, b) < K.E.lengthM; };
-  const inRest = (r, x, z) => Math.abs(wrap(Math.atan2(x - r.x, z - r.z) - r.gap)) < r.half;
+  const inRest = (r, x, z) => Math.abs(wrap(Math.atan2(x - r.x, z - r.z) - r.gap)) < r.half + K.W.slackM / Math.max(1, dist(x, z, r.x, r.z));
   const safeHour = (n, i, x, z) => { const d = dist(x, z, n.x, n.z); return d > K.R.coreM && Math.abs(wrap(Math.atan2(x - n.x, z - n.z) - n.at[i])) < K.R.safeDeg * RAD / 2; };
 
   // ---------- what both players see. `by` = 1: an evening does it, in its own cold color ----------

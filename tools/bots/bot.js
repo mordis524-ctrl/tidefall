@@ -60,8 +60,8 @@ function hazards() {
     for (const s of H.sweeps) if (!s.hit) out.push({ key: s, t: Math.max(0, H.past(s, pp.x, pp.z) - H.handAt(s)) / (Q.sweep.spanDeg * Math.PI / 180) * Q.sweep.seconds + Math.max(0, -s.t), in: (x, z) => quarter(s, x, z) && H.past(s, x, z) > H.handAt(s) - .3 });
     // a ring of larks: into its rest, or roll through
     for (const r of H.rings) if (!r.hit) { const d = hyp(pp.x - r.x, pp.z - r.z), t = Math.max(0, -r.t) + Math.max(0, d - (r.t > 0 ? r.r : K.W.from) - K.W.thickM / 2 - .2) / r.speed; if (r.t > 0 && r.r > d + K.W.thickM / 2 || t > 1.7) continue;
-      if (H.inRest({ ...r, half: r.half - .1 }, pp.x, pp.z)) continue; const go = [3, 4.5, 6].map(q => ({ x: r.x + Math.sin(r.gap) * q, z: r.z + Math.cos(r.gap) * q })).filter(p => canStand(p.x, p.z)), near = Math.abs(Math.atan2(Math.sin(Math.atan2(pp.x - r.x, pp.z - r.z) - r.gap), Math.cos(Math.atan2(pp.x - r.x, pp.z - r.z) - r.gap))) * d < 4.5 * t + 1;
-      if (near) out.push({ key: r, t, goto: go, in: (x, z) => !H.inRest({ ...r, half: r.half - .1 }, x, z) }); else out.push({ key: r, t, roll: true, in: () => true }); }
+      if (H.inRest({ ...r, half: r.half - .16 }, pp.x, pp.z)) continue; const go = [1.9, 3, 4.5, 6].map(q => ({ x: r.x + Math.sin(r.gap) * q, z: r.z + Math.cos(r.gap) * q })).filter(p => canStand(p.x, p.z)), near = Math.abs(Math.atan2(Math.sin(Math.atan2(pp.x - r.x, pp.z - r.z) - r.gap), Math.cos(Math.atan2(pp.x - r.x, pp.z - r.z) - r.gap))) * d < 4.5 * t + 1;
+      if (near) out.push({ key: r, t, goto: go, in: (x, z) => !H.inRest({ ...r, half: r.half - .16 }, x, z) }); else out.push({ key: r, t, roll: true, in: () => true }); }
     for (const c of H.crosses) if (c.t < K.E.windup + .05) out.push({ key: c, t: c.t, in: (x, z) => H.inCross(c, x, z) });
     const n = H.night; if (n && n.i < n.land.length && n.t > .5) { const i = n.i, a = n.at[i]; out.push({ key: 'hour' + i + n.x, t: n.land[i] - n.t, goto: [2.6, 3.4, 4.4].map(q => ({ x: n.x + Math.sin(a) * q, z: n.z + Math.cos(a) * q })), in: (x, z) => !H.safeHour(n, i, x, z) }); }
     return out;

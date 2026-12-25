@@ -6,7 +6,7 @@
 
 // ---------- how strong he is: THE THREE NUMBERS ----------
 export const ORREN_LEVEL = 30;                       // he stands at the hero's level, but never under this: he does not shrink
-export const ORREN_HEALTH = 14500, ORREN_BLOW = 24;   // at boss level 1 (js/data/bossRules.js makes them grow)
+export const ORREN_HEALTH = 15500, ORREN_BLOW = 24;   // at boss level 1 (js/data/bossRules.js makes them grow)
 // no single blow ever takes more than this share of a hero's full health, however low his level: brutal, but never cheap
 export const ORREN_MERCY = .62;
 
@@ -38,7 +38,7 @@ export const ORREN_KIT = {
   phases: { at: [.66, .33], banners: ['', 'The same evening, again', 'Midnight'] },
   speed: [1, 1.12, 1.25], cooldownScale: [1, .9, .8], pause: [.62, .5, .42], rest: [1.7, 1.55, 1.45],
   firstUse: { Q: 1.6, W: 5.5, E: 99 },
-  melee: { reach: 3.9, damage: 40, cooldown: 1.05, windup: .74, again: .56, late: 1.02, arcDeg: 128, range: 5.3, step: 2.1, look: 'duskTelegraph' },
+  melee: { reach: 3.9, damage: 43, cooldown: 1.05, windup: .74, again: .56, late: 1.02, arcDeg: 128, range: 5.3, step: 2.1, look: 'duskTelegraph' },
   // what follows a move, one row per phase, one of the lists by chance. 'chop' = the hour hand: later than you think
   strings: [
     { melee: [['melee'], ['chop'], ['melee', 'chop']], Q: [[], ['chop']], W: [['melee'], []] },
@@ -46,11 +46,11 @@ export const ORREN_KIT = {
     { melee: [['melee', 'melee', 'chop'], ['chop', 'Q'], ['melee', 'E']], Q: [['E'], ['melee', 'melee', 'chop']], W: [['Q', 'chop'], ['E']], E: [['Q'], ['melee', 'chop']] },
   ],
   // Q: the minute hand stabs down a lane, then runs on clockwise (as seen from above) for a quarter of an hour. Go against the clock
-  Q: { name: 'The Long Hand', cooldown: 6.5, range: 10, windup: 1.3, again: 1.12, lengthM: 10.5, widthM: 2.3, damage: 88, sweep: { wait: .16, seconds: .56, spanDeg: 90, radiusM: 9.2, damage: 78 } },
-  // W: the cage opens. Rings of stolen song run outward, each with one rest in it. Stand in the rest, or roll through the birds
-  W: { name: 'Forty Stolen Songs', cooldown: 11.5, range: 14, windup: 1.67, again: 1.5, waves: [2, 3, 3], every: [1.25, 1.12, 1.0], speed: [5.6, 6.1, 6.8], thickM: 1.05, gapDeg: [58, 50, 44], drift: 54, from: 1.6, to: 13.5, damage: 58 },
+  Q: { name: 'The Long Hand', cooldown: 6.5, range: 10, windup: 1.3, again: 1.12, lengthM: 10.5, widthM: 2.3, damage: 86, sweep: { wait: .16, seconds: .56, spanDeg: 90, radiusM: 9.2, damage: 78 } },
+  // W: the cage opens. Rings of stolen song run outward, each with one rest in it. Stand in the rest, or roll through the birds. slackM: the rest is this much wider than it looks, close to him it would be too narrow
+  W: { name: 'Forty Stolen Songs', cooldown: 13.5, range: 14, windup: 1.67, again: 1.5, waves: [2, 3, 3], every: [1.25, 1.12, 1.0], speed: [5.6, 6.1, 6.8], thickM: 1.05, gapDeg: [62, 56, 50], slackM: .42, drift: 54, from: 1.6, to: 13.5, damage: 54 },
   // E, from phase 2: four hands on the floor, then half an hour later between them. `beats` = how often
-  E: { name: 'Half Past', cooldown: 10.5, range: 11, windup: 1.4, again: 1.2, every: .98, beats: [2, 2, 3], armM: 1.28, lengthM: 11, damage: 98, dashM: 4, fromPhase: 2 },
+  E: { name: 'Half Past', cooldown: 10.5, range: 11, windup: 1.4, again: 1.2, every: .98, beats: [2, 2, 3], armM: 1.28, lengthM: 11, damage: 94, dashM: 4, fromPhase: 2 },
   // R, at the start of phase 3 and again after a while: twelve strikes. Every stroke hits the whole court but the hours where a lark sings
   R: { name: 'Midnight', castAtPhase: [3], cooldown: 34, windup: 2.4, beat: 1.12, lastBeats: .98, hours: [3, 2, 2, 2, -2, -2, -3, 2], safeDeg: 74, coreM: 1.75, larkM: 5.4, damage: 76, look: { mood: 'arenaTint' }, dusk: { color: [.10, .02, .16], strength: .30 } },
   // THE SAME EVENING, AGAIN (from phase 2): he leaves an evening behind where he cast. It does the same thing once more, from the same place
