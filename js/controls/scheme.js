@@ -9,8 +9,10 @@ const trial = new URLSearchParams(location.search).get('wasd');
 if (trial !== null) id = trial === '0' ? 'click' : 'wasd';
 
 export const schemeId = () => id;
-export const scheme = () => SCHEMES[id];
-export const isWasd = () => id === 'wasd' || !!pad;
+let lent = null;   // OPENCAM: the open camera brings its own keys for as long as it runs; nothing is saved
+export const lend = s => { lent = s; for (const fn of listeners) fn(id); };
+export const scheme = () => lent || SCHEMES[id];
+export const isWasd = () => id === 'wasd' || !!pad || !!lent;
 // CONTROLLER (js/controls/padRun.js, switch `controller`): while one is in use, its pictures stand where the key names stand, and walking works
 // like WASD: the stick steers. pad = { labels, help() } or null; a mouse move or a key takes it away again. Nothing sets it without the switch.
 let pad = null; const hands = [];
@@ -18,7 +20,7 @@ export const padKeys = () => pad;
 export const onPad = fn => { hands.push(fn); };
 export function setPad(next) { pad = next; for (const fn of hands) fn(!!next); }
 // The key that casts an ability slot right now, as the player reads it: 'W' -> 'F' in WASD mode, 'S' -> 'Space'.
-export const keyLabel = slot => pad?.labels[slot] ?? SCHEMES[id].labels[slot] ?? slot;
+export const keyLabel = slot => pad?.labels[slot] ?? scheme().labels[slot] ?? slot;
 export const onScheme = fn => { listeners.push(fn); };
 // The player picked one in Settings: save it, and drop ?wasd from the address so the pick wins from now on.
 export function setScheme(next) {

@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { roll } from '../paint.js';
 import { ROCK, STONE, stoneSkin, rockColors } from './rock.js';
 import { BARE } from '../../data/land/bloomColors.js';
+import { NEW } from '../../data/newLooks.js';
 
 function picture(S, draw) { const c = document.createElement('canvas'); c.width = c.height = S; draw(c.getContext('2d'), S); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t; }
 // red = blades of grass, green = soft blots, blue = brushed rock. All tile without a seam.
@@ -25,7 +26,7 @@ let one = null; export const grain = () => one ??= picture(512, (g, S) => {
 export function groundPaint(land, clock) {
   const map2 = grain(), C = rockColors(land);
   return map => {
-    const m = new THREE.MeshLambertMaterial({ map }); m.customProgramCacheKey = () => 'tf-bloom-ground';
+    const m = new THREE.MeshLambertMaterial({ map }); m.customProgramCacheKey = () => 'tf-bloom-ground' + (NEW.openCamera ? '-open' : '');
     m.onBeforeCompile = sh => {
       Object.assign(sh.uniforms, C, { ...shadeUniforms, stone: { value: stoneSkin() }, grain: { value: map2 }, bTime: clock, bareAt: { value: new THREE.Vector2(...land.bosses[1].at) }, bareHot: { value: new THREE.Color(BARE.glow) }, bareDeep: { value: new THREE.Color(BARE.crack) } });
       sh.vertexShader = 'attribute float form; varying float tfForm; varying vec3 tfAt,tfUp,tfWo;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\ntfAt=position; tfUp=normal; tfForm=form; tfWo=(modelMatrix*vec4(position,1.)).xyz;');
@@ -47,6 +48,7 @@ uniform vec3 ${Object.keys(C).join(',')};\n${ROCK}${STONE}\nfloat tfStony=0.;\n`
             { vec2 lift=tfCrack((q+vec2(-.36,.26))/3.1); float side=clamp((lift.x-A.x)*3.1/.45,-1.,1.); diffuseColor.rgb*=mix(1.,(.70+.62*A.y)*(1.+.42*side*smoothstep(.9,.15,big)),in_); }          // plates of earth, tipped a little: the edge toward the sun is lit, the other one lies in shade
              diffuseColor.rgb*=1.+.16*in_*smoothstep(wide+.02,wide+.10,big)*(1.-smoothstep(wide+.10,wide+.34,big)); float hole=(1.-smoothstep(wide*.45,wide+.03,big))*in_,fine=(1.-smoothstep(.0,.045,small))*in_*.5; diffuseColor.rgb=mix(diffuseColor.rgb,bareDeep,max(hole,fine));
             tfHot=hole*(1.-smoothstep(0.,wide*.75,big))*smoothstep(24.,5.,bd)*(.75+.45*sin(bTime*1.35-bd*.32)); diffuseColor.rgb+=bareHot*in_*.16*smoothstep(15.,2.,bd)*(1.-smoothstep(0.,1.1,big)); } } }
+        ${NEW.openCamera ? 'up.y=min(up.y,abs(normalize(cross(dFdx(tfAt),dFdy(tfAt))).y)+.10);' : '' /* OPENCAM: seen from below, the lawn climbed up the foot of every cliff in dark teeth */}
         float lip=.045*sin(tfAt.x*1.7+tfAt.z*1.3)+.05*sin(tfAt.x*4.1-tfAt.z*3.3)+.10*(g1-.5);
         float steep=1.-smoothstep(.64,.70,up.y+lip*.8+.30*(texture2D(grain,tfAt.xz*.23).g-.5)+.14*(texture2D(grain,tfAt.zx*.71).g-.5));
         if(steep>0.){

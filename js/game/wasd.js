@@ -25,6 +25,7 @@ export function wasdPress(p){
 
 // Once per frame while the hero can walk: the held direction (or null), and who the basic attack goes for.
 export function wasdStep(){
+  if(G.open)return G.open.walk();   // OPENCAM
   if(G.pad&&padKeys())return G.pad.walk();   // CONTROLLER: the stick (js/game/pad.js)
   if(!isWasd())return null;
   const keys=moveDir(),pp=player.position;

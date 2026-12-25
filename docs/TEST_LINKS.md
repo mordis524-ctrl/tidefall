@@ -6,7 +6,16 @@ The live game asks for the password first.
 ## How to test with him (his word, Dec 24, 9:56 am)
 When he says he is home and ready: send **one item at a time**, with its full link and its question, nothing else. He plays, he answers, you write his answer behind the item here, then send the next one. No long lists, no screenshots. Start with the demo (table below), then go down the list from the night. Turn a switch on only when he says yes.
 
-## Looking out over the Dandledown (Dec 25, afternoon), newest
+## The camera behind the hero (Dec 25, afternoon), newest
+Switch `openCamera`, off for everybody. Dandledown, Warrior, alone. Works once it is on `main`. Notes: docs/OPEN_CAMERA.md.
+
+| What | Link | Ask him | His answer |
+|---|---|---|---|
+| **Play it** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=openCamera | 1. Does the camera ever bother you? 2. Pressing and holding: do both feel right? 3. Does the third hit feel big? 4. Do you want the whole game like this? | |
+| The same with the FPS meter | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=openCamera&fps | What FPS on the balcony, in the flowers, in a fight? | |
+| The old camera at the same spot, to compare | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=bloomland,windmill&fps | | |
+
+## Looking out over the Dandledown (Dec 25, afternoon)
 From his first walk there (Dec 25, 12:17 and 12:23 pm). Switches `softHills` and `butterflyView`, off for everybody until he says yes. No scores yet: his eye decides. Notes: docs/BLOOMLAND.md, last chapter.
 
 | What | Link | Ask him | His answer |

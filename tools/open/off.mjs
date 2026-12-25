@@ -1,0 +1,11 @@
+// With the switch off nothing of the open camera may load or run.  node tools/open/off.mjs     THREE_DIR=<node_modules/three>
+import { open } from '../speed/harness.mjs'; import path from 'path'; import { fileURLToPath } from 'url';
+const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'); let bad = 0;
+for (const [q, name] of [['', 'the title'], ['?play&zone=applebellGreen&lvl=5', 'Applebell'], ['?play&zone=drownedKeep&lvl=5', 'the Keep'], ['?play&zone=bellwake&lvl=10', 'Bellwake'], ['?play&zone=bloomland&lvl=14&new=bloomland&noarrival', 'the Dandledown, old camera'], ['?play&zone=applebellGreen&lvl=5&new=openCamera', 'Applebell with the switch on']]) {
+  let files = []; const G = await open(REPO, q, { w: 960, h: 540 }).catch(e => ({ fail: e })); if (G.fail) { console.log('WRONG', name, String(G.fail).slice(0, 200)); bad++; continue; }
+  try { await G.load(300); } catch (e) { console.log('WRONG', name, 'does not load', String(e).slice(0, 300)); bad++; } await G.step(20, false);
+  files = await G.p.evaluate(() => performance.getEntriesByType('resource').map(r => r.name).filter(n => /openCamera|openCombat|models\/open/.test(n))); const alive = await G.p.evaluate(() => !!globalThis.tfOpen), errs = [...new Set(G.errs)].filter(e => !/value of undefined|KHR_parallel/.test(e)); let ran = '';
+  if (q.includes('play')) { const a = await G.p.evaluate(async () => { const I = await import('/js/game/index.js'); const p = I.player.position; I.moveTo.set(p.x + 3, 0, p.z); I.G.moving = true; return [p.x, p.z]; }); await G.step(30, false); const b = await G.p.evaluate(async () => { const I = await import('/js/game/index.js'); return [I.player.position.x, I.player.position.z, I.G.open ?? null, C.camera.position.y]; }); ran = `click to move ${(b[0] - a[0]).toFixed(1)} m, camera ${b[3].toFixed(1)} m high`; if (Math.abs(b[0] - a[0]) < 1 && !/bloom/.test(q)) { bad++; ran += '  WRONG'; } if (b[2]) { bad++; ran += '  WRONG: it runs'; } }
+  const r = await G.step(2, true); if (files.length || alive || errs.length) bad++; console.log(files.length || alive || errs.length ? 'WRONG' : 'ok   ', name, files.length + ' of its files', ran, `${r.at(-1)[0]} drawings, ${r.at(-1)[1]} triangles`, errs.slice(0, 3).join(' | ')); await G.close();
+}
+console.log(bad ? 'WRONG' : 'all good'); process.exit(bad ? 1 : 0);

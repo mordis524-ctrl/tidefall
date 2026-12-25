@@ -6,7 +6,7 @@ import { FAIR } from '../data/bossFair.js';
 import { groundY } from '../world.js';
 import * as THREE from 'three';
 import { coop } from '../coop/state.js';   // CO-OP
-import { player } from './index.js';
+import { G, player } from './index.js';
 
 const p = new THREE.Vector3(), EDGE = .96;
 const inside = (cam, x, y, z) => { p.set(x, y, z).project(cam); return p.z < 1 && Math.abs(p.x) < EDGE && Math.abs(p.y) < EDGE; };
@@ -29,4 +29,4 @@ export function windUp(e, d, dt) {
   e.up = e.stun > 0 || lead > FAIR.windup ? 0 : (e.up || 0) + dt;
 }
 export const ready = e => !FAIR_FIGHTS || (e.up || 0) >= FAIR.windup - .02;
-export const mayStart = e => !FAIR_FIGHTS || !!e.mt || seenBy(e);
+export const mayStart = e => !FAIR_FIGHTS || !!G.open/* OPENCAM: from all sides, with a mark on the edge */ || !!e.mt || seenBy(e);

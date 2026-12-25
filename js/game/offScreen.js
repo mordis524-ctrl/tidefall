@@ -23,6 +23,7 @@ export function updateOffScreen(dt) {
     camera.updateMatrixWorld();
     for (const e of enemies) if (!e.dead && e.aim > 0 && comesAt(e.g.position.x, e.g.position.z, e.ux, e.uz)) add(e, e.g.position.x, e.g.position.z);
     for (const a of arrows) if (comesAt(a.m.position.x, a.m.position.z, a.ux, a.uz)) add(a, a.m.position.x, a.m.position.z);
+    G.open?.threat(add);   // OPENCAM: blows from behind
     const b = G.boss; if (b && !b.dead) { if (b.act && b.act.kind !== 'busy' && !(b.exposed > 0)) add(b, b.g.position.x, b.g.position.z); for (const d of BRAINS[b.type]?.dangers?.() || []) add(d.key, d.x, d.z, d.sign); }
   }
   marks.update(list, dt);
