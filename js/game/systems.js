@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { createAbilityEngine } from '../abilityEngine.js';
 import { createMinions } from '../minions/minions.js';
 import { MODELS, spawnModel } from '../models.js';
-import { abilityKind, bossTakes } from '../data/bossRules.js';
+import { ABILITY_KIND, abilityKind, bossTakes } from '../data/bossRules.js';
 import { collide, groundY, walkable } from '../world.js';
 import { createMarkCombat } from '../items/markCombat.js';
 import { glowTex } from '../core.js';
@@ -27,7 +27,7 @@ import { G, IS_TOWN, PARAMS, addFx, banner, burst, castAgain, companion, damageE
 export const engine = createAbilityEngine({
   targets:()=>enemies.filter(e=>!e.dead&&!e.away&&e.spawn>=1).map(e=>({ref:e,x:e.g.position.x,z:e.g.position.z,r:.45*((e.def&&e.def.size)||1)})).concat(G.vale?.demo?.props?.()||[]),   // DEMO: things in the Vale that answer when a bolt or an ability reaches them (e.prop, js/demo/finds/index.js)
   alive:e=>!e.dead&&!e.prop,
-  hit:(e,amt,from,kb,stun,weight='light',id,basic)=>{if(e.prop)return e.hit();/* DEMO */const T=TOUCH[id];if(T)status.set(e,T.id,{seconds:T.seconds,from:nameOf(id)});/* STATUS */const go=()=>damageEnemy(e,amt,from?new THREE.Vector3(from.x,0,from.z):null,kb||0,stun||0,false,null,weight,e.def?.boss?abilityKind(e.type,id):'hit');return basic?marks.strike(go):go();},   // TIDEMARKS: basic = a caster's basic attack
+  hit:(e,amt,from,kb,stun,weight='light',id,basic)=>{if(e.prop)return e.hit();/* DEMO */const T=TOUCH[id];if(T)status.set(e,T.id,{seconds:T.seconds,from:nameOf(id)});/* STATUS */if(ABILITY_KIND[id]==='burn')e.ablaze?.();/* BLOOM: */const go=()=>damageEnemy(e,amt,from?new THREE.Vector3(from.x,0,from.z):null,kb||0,stun||0,false,null,weight,e.def?.boss?abilityKind(e.type,id):'hit');return basic?marks.strike(go):go();},   // TIDEMARKS: basic = a caster's basic attack
   feel:(weight,x,z)=>feelHit(weight,{x,z}),   // HITFEEL
   ended:(a,refs)=>lastCut(a,refs.filter(e=>!e.prop)),   // ULTIMATES: Nightfall
   solid:(x,z)=>{if(G.vale?.demo?.over?.(x,z))return false;/* DEMO: a shot may cross the brook to the bell */const p={x,z};collide(p,.05);return p.x!==x||p.z!==z||!walkable(x,z);},

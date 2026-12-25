@@ -1,0 +1,18 @@
+<!doctype html>
+<!-- THE WINDY FLOWER HILLS' OWN CREATURES.
+  bloomland-creatures-test.html?look                 all four on one line, no game. &state=wind:.8 (or one per creature: idle,wind:.5) &kinds=twolip,haymaker &ink = black outlines &view=close &face=.3 &lit = the haymaker burns
+  bloomland-creatures-test.html?kind=haymaker        the real game on an empty meadow with three of them   &n=1 how many  &elite  &rare  &lvl=14  &cls=rogue  &god
+  bloomland-creatures-test.html?mix=blowball,blowball,twolip   a camp of your own, asleep until you come close -->
+<meta charset=utf-8><title>Flower hills creatures</title>
+<style>body{margin:0;overflow:hidden;background:#4fb4ff}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script>
+{
+  const P = new URLSearchParams(location.search); window.CREATURES = 'bloomland';
+  if (P.has('look')) { const s = document.createElement('script'); s.type = 'module'; s.src = 'js/land/foes/lookPage.js'; document.head.append(s); }
+  else {
+    const old = P.toString(); if (!P.has('kind') && !P.has('mix')) P.set('kind', 'blowball'); if (!P.has('play')) P.set('play', ''); if (!P.has('lvl')) P.set('lvl', 14); P.set('zone', 'bloomField'); if (P.toString() !== old) history.replaceState(0, '', '?' + P);
+    fetch('index.html').then(r => r.text()).then(h => { h = h.replace(/<script type="module"[^>]*src="[^"]*main\.js[^"]*"[^>]*><\/script>/, '<script type="module" src="js/land/foes/fightPage.js"><\/script>'); document.open(); document.write(h); document.close(); });
+  }
+}
+</script>
