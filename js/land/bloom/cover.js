@@ -40,7 +40,7 @@ function art() {
 // the shape of one plant: greenery on crossed cards, and `heads` flower heads above it. middle = the middle of a head, role 1 = head
 function plant(cards, heads) {
   const P = [], U = [], M = [], I = [], N = [];
-  for (let c = 0; c < cards; c++) { const a = [0, 1.15, -1.1][c], u = Math.cos(a), w = Math.sin(a), k = P.length / 3; for (const [x, y] of [[-.5, 0], [.5, 0], [.5, 1], [-.5, 1]]) { P.push(x * u - y * .16 * w, y, -x * w - y * .22); U.push(x + .5, y); M.push(0, 0, 0, 0); N.push(0, 1, 0); } I.push(k, k + 1, k + 2, k, k + 2, k + 3); }
+  for (let c = 0; c < cards; c++) { const a = [0, .46, -.46][c], u = Math.cos(a), w = Math.sin(a), k = P.length / 3; for (const [x, y] of [[-.5, 0], [.5, 0], [.5, 1], [-.5, 1]]) { P.push(x * u - y * .16 * w, y, -x * w - y * .22); U.push(x + .5, y); M.push(0, 0, 0, 0); N.push(0, 1, 0); } I.push(k, k + 1, k + 2, k, k + 2, k + 3); }
   for (let h = 0; h < heads; h++) { const q = h * 2.39996, r = .54 * Math.sqrt((h + .4) / heads), y = .62 + .34 * roll(h, 5, 91) - .22 * r, k = P.length / 3; for (const [x, z] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { P.push(x, z, 0); U.push(x * .5 + .5, z * .5 + .5); M.push(Math.cos(q) * r, y, Math.sin(q) * r * .92, 1 + roll(h, 7, 92)); N.push(0, 1, 0); } I.push(k, k + 1, k + 2, k, k + 2, k + 3); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('mid', new THREE.Float32BufferAttribute(M, 4)); g.setIndex(I); return g;
 }
@@ -52,11 +52,11 @@ export function createCover({ land, H, root, wide }) {
     sh.vertexShader = `${shadeFor(land)} attribute vec4 mid,what; uniform float nTime; uniform vec3 nHero; uniform sampler2D soil; uniform vec4 field; varying vec4 vTint; varying float vUp,vBelow;\n` + sh.vertexShader
       .replace('#include <uv_vertex>', `#include <uv_vertex>
         float cell=mid.w>.5?what.z:what.x; vMapUv=(vec2(mod(cell,4.),3.-floor(cell/4.))+uv)*.25;
-        { vec3 at=instanceMatrix[3].xyz; vec2 q=(at.xz-field.xy)/field.zw; vec3 g=textureLod(soil,vec2(q.x,1.-q.y),1.).rgb; vUp=uv.y; vTint=mid.w>.5?vec4(vec3(what.y*(.86+.26*(mid.w-1.))),0.):vec4(g*what.y,1.); vTint.rgb*=tfShade(at); vBelow=tfDeep(at.y); }`)
+        { vec3 at=instanceMatrix[3].xyz; vec2 q=(at.xz-field.xy)/field.zw; vec3 g=textureLod(soil,vec2(q.x,1.-q.y),1.).rgb; vUp=uv.y; vTint=mid.w>.5?vec4(vec3(what.y*(.66+.44*(mid.w-1.)+.10*mid.y)),0.):vec4(g*what.y,1.); vTint.rgb*=tfShade(at); vBelow=tfDeep(at.y); }`)
       .replace('#include <beginnormal_vertex>', 'vec3 objectNormal=vec3(0.,1.,0.);')
       .replace('#include <defaultnormal_vertex>', 'vec3 transformedNormal=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz);')
       .replace('#include <begin_vertex>', `vec3 transformed=position; { vec3 at=(modelMatrix*vec4(instanceMatrix[3].xyz,1.)).xyz; float tall=position.y;
-        if(mid.w>.5){ if(what.z<0.) transformed=vec3(0.); else { tall=mid.y; vec3 up=normalize(vec3(0.,.52,0.)+normalize(cameraPosition-at)*.62), side=normalize(cross(vec3(0.,1.,0.),up)), top=cross(up,side); float a=(mid.w-1.5)*.9; vec2 e=mat2(cos(a),-sin(a),sin(a),cos(a))*position.xy*what.w*(.78+.44*fract(mid.w*7.3+at.x)); mat3 I=mat3(instanceMatrix);
+        if(mid.w>.5){ if(what.z<0.) transformed=vec3(0.); else { tall=mid.y; vec3 up=normalize(vec3((fract(mid.w*13.7+at.z)-.5)*.75,.52,(fract(mid.w*9.1+at.x)-.5)*.75)+normalize(cameraPosition-at)*.62), side=normalize(cross(vec3(0.,1.,0.),up)), top=cross(up,side); float a=(mid.w-1.5)*.9; vec2 e=mat2(cos(a),-sin(a),sin(a),cos(a))*position.xy*what.w*(.78+.44*fract(mid.w*7.3+at.x)); mat3 I=mat3(instanceMatrix);
           transformed=mid.xyz+(transpose(I)*(side*e.x+top*e.y))/vec3(dot(I[0],I[0]),dot(I[1],I[1]),dot(I[2],I[2])); } }
         float gust=smoothstep(.2,1.,sin(at.x*.09-nTime*1.1+sin(at.z*.07)*2.)*.5+.5),w=sin(nTime*1.9+at.x*.5+at.z*.35)*.5+.5*sin(nTime*4.1+at.x*2.); transformed.x+=tall*(.06*w+.30*gust); transformed.y*=1.-.10*gust;
         vec2 off=at.xz-nHero.xz; float near=smoothstep(1.15,.3,length(off)); transformed.xz+=normalize(off+vec2(.01))*near*.6*tall; transformed.y*=1.-.5*near;
