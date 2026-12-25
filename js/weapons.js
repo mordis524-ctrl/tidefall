@@ -186,6 +186,9 @@ export function equipWeapon(root, id, side = 'Right', { hold = null, grip = null
       const y = new THREE.Vector3(...at.thru), x = new THREE.Vector3(...at.along); x.addScaledVector(y, -x.dot(y)).normalize();
       pivot.position.set(...at.at).divideScalar(handScale); pivot.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, x.clone().cross(y)));
     }
+    // LEAN: the handle runs a little diagonally through the fist, blade toward the fingertips, as people really hold a sword, so the wrist needn't bend for it
+    const lean = !at && fist.along && placementFor(id, modelKeyOf(pivot)).lean;
+    if (lean) pivot.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3().crossVectors(fist.through, fist.along).normalize(), rad(lean)));
     const adj = adjGroup(id, obj.clone(true), length, at && hold); adj.userData.mirror = !!mirror?.palm; pivot.add(adj);
     thinHandle(adj, id);
     setAdj(adj);   // FIRE: again now that it hangs under the model, so per-model grips (GRIPS.models) apply at equip time
@@ -195,6 +198,7 @@ export function equipWeapon(root, id, side = 'Right', { hold = null, grip = null
 
 // THIN HANDLES: the painted weapons have handles as thick as an arm. `thin` in a hero model's grip (js/data/grips.js) narrows
 // just the stretch inside the fist, so the fingers can close around it. One narrowed copy per weapon and thickness.
+const modelKeyOf = o => { while (o && !o.userData.modelKey) o = o.parent; return o?.userData.modelKey; };   // which hero model something hangs on
 const thinned = new Map(), HANDLE = [.075, .11];   // half the narrowed length and where it is back to full width, in weapon lengths
 function thinHandle(adj, id) {
   let m = adj; while (m && !m.userData.modelKey) m = m.parent;
