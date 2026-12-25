@@ -62,5 +62,4 @@ function createLips({ land, H, root, wide }) {
   { const L = [], C = [0, -20]; for (let i = 0; i < 1150; i++) { const a = -i / 1150 * 6.28318, s = Math.sin(a), c = Math.cos(a); let r = 236; while (r > 20 && inland(C[0] + s * r, C[1] + c * r) < 4.0) r -= .35; L.push([C[0] + s * r, C[1] + c * r]); } rim(face(smooth(smooth(L)))); }
   { const L = [], C = land.bosses[1].at, top = ground(...C); for (let i = 0; i < 170; i++) { const a = -i / 170 * 6.28318, s = Math.sin(a), c = Math.cos(a); let r = 20; while (r < 34 && top - ground(C[0] + s * r, C[1] + c * r) < 1.1) r += .15; L.push([C[0] + s * r, C[1] + c * r, r < 31 && !CLIFFS.some(q => Math.hypot(q[0] - C[0] - s * r, q[2] - C[1] - c * r) < 3) && !(s < -.75 && Math.abs(C[1] + c * r + 125) < 8.5)]);      // open where the ridge arrives
     } rim(face(smooth(L))); }
-  { const L = []; for (let x = -30; x < 22; x += .7) { let z = 106; while (z > 88 && ground(x, z) - ground(x, z - .8) < 1.0) z -= .1; L.push([x, z - .15, z > 88.5]); } rim(face(smooth(smooth(L)))); }          // the balcony of the first look: turf over rock, not a paper edge
 }
