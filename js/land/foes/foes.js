@@ -81,7 +81,7 @@ export function createWildFoes(env, { water = () => null, land = 'redmoon' } = {
     const r = f.B.root, g = f.e.g, s = r.scale.clone(); r.position.copy(g.position); r.position.y = 0; r.rotation.y = f.face ?? g.rotation.y; r.scale.copy(s); scene.add(r); f.B.fall(0); bows.push({ B: f.B, t: 0 });
   }
   function gone(f, died) { live.delete(f.e); if (f.m && !f.m.gone) f.m.stop(); f.K.off?.[f.state]?.(f, W); f.K.last?.(f, W, died); if (died && f.B.fall && Math.hypot(f.e.g.position.x - P.x, f.e.g.position.z - P.z) < 40) bow(f); else f.B.free(); }
-  let tried = null;                                                                 // BLOOM:
+  let tried = null, bodiesOnce = [];                                                                 // BLOOM:
   function update(dt) {
     clock += dt; if (tried && (tried.t -= dt) < 0) { I.tryOn(tried, false); tried = null; }
     for (const [e, f] of live) if (e.dead) gone(f, true); else if (!enemies.includes(e)) gone(f, false);
@@ -94,7 +94,7 @@ export function createWildFoes(env, { water = () => null, land = 'redmoon' } = {
     body: make, think, update, live, marks, left, W, ready: () => here, nudge(e, what) { rec(e).K.nudge?.(rec(e), what, W); },
     hear(e, state, a, foeOf) { if (a?.on != null) a.on = foeOf(a.on); apply(rec(e), state, a || {}); },
     // BLOOM: js/game/warmFight.js draws one of each under the loading screen, plain and in the paint of a status, so the first fire in a fight builds nothing
-    waiting: () => land === 'bloomland' && (!here || !I), warm() { if (land !== 'bloomland') return []; const kinds = Object.keys(BLOOM_FOES), one = kinds.map(k => body(k).root), two = kinds.map(k => body(k).root); I.tryOn(two, true); tried = two; two.t = 1.5; return [...one, ...two]; },
+    plain: () => bodiesOnce, waiting: () => land === 'bloomland' && (!here || !I), warm() { if (land !== 'bloomland') return []; const kinds = Object.keys(BLOOM_FOES), one = kinds.map(k => body(k).root), two = kinds.map(k => body(k).root); I.tryOn(two, true); tried = two; two.t = 1.5; bodiesOnce = one; return [...one, ...two]; },
     pace() { let k = 1; for (const s of slows.values()) k *= 1 - s.share; return Math.max(.45, k); },
     clear() { for (const f of [...live.values()]) gone(f, false); for (const q of bows.splice(0)) { q.B.root.removeFromParent(); q.B.free(); } shoves.length = 0; slows.clear(); strange.clear(); left.clear(); marks.clear(); bits.clear(); shocks.clear(); pools.clear(); more?.clear(); },
   };
