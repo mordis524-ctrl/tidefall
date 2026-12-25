@@ -62,7 +62,8 @@ export function createCover({ land, H, root, wide }) {
         transformed*=smoothstep(1.6,4.2,distance(cameraPosition,at));                                 // nothing right in front of the lens
         ${far ? 'transformed*=smoothstep(18.,25.,length(off-vec2(0.,-4.)));' : 'transformed*=1.-smoothstep(22.,27.,length((off-vec2(0.,-4.))*vec2(1.,1.12)));'} }`);
     sh.fragmentShader = 'varying vec4 vTint; varying float vUp;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
-        if(vTint.a>.5){ float k=diffuseColor.r; diffuseColor.rgb=vTint.rgb*mix(.90,1.40,k*smoothstep(.0,.9,vUp))*mix(vec3(.96,1.,.98),vec3(1.10,1.05,.86),smoothstep(.45,1.,vUp)); } else diffuseColor.rgb*=vTint.rgb*1.06;`);
+        if(vTint.a>.5){ float k=diffuseColor.r; diffuseColor.rgb=vTint.rgb*mix(.90,1.40,k*smoothstep(.0,.9,vUp))*mix(vec3(.96,1.,.98),vec3(1.10,1.05,.86),smoothstep(.45,1.,vUp)); } else diffuseColor.rgb*=vTint.rgb*1.06;`)
+      .replace('#include <normal_fragment_begin>', 'vec3 normal=normalize(vNormal); vec3 nonPerturbedNormal=normal;');        // both sides of a blade get the light of the meadow, or every second one is a dark sliver
   }; return m; };
   const near = paint(), layer = (g, most, name) => { const what = new THREE.InstancedBufferAttribute(new Float32Array(most * 4), 4); what.setUsage(THREE.DynamicDrawUsage); g.setAttribute('what', what); const o = new THREE.InstancedMesh(g, near, most); o.frustumCulled = false; o.receiveShadow = true; o.count = 0; o.userData.painted = true; o.name = name; root.add(o); return { o, what, n: 0 }; };
   const grass = layer(plant(3, 0), MOST, 'grass'), blooms = layer(plant(2, 9), BLOOMS, 'blooms'), mesh = grass.o, KINDS = Object.values(SMALL), ID = Object.fromEntries(Object.keys(SMALL).map((k, i) => [k, i]));
@@ -75,7 +76,9 @@ export function createCover({ land, H, root, wide }) {
   function grows(i, j) {
     const key = i * 65536 + j; let v = memo.get(key); if (v !== undefined) return v; v = null;
     const x = (i + .05 + .9 * roll(i, j, 1)) * CELL, z = (j + .05 + .9 * roll(i, j, 2)) * CELL, e = roll(i, j, 6), q = roll(i, j, 4);
-    if (!bare(x, z) && flat(x, z)) {
+    if (!bare(x, z) && flat(x, z, 1.1)) {
+      { let drop = 0, ox = 0, oz = 0; const g = H.groundAt(x, z); for (let q = 0; q < 8; q++) { const u = Math.sin(q * .785), w = Math.cos(q * .785), d = g - H.groundAt(x + u * .95, z + w * .95); if (d > .8) { drop++; ox += u; oz += w; } } if (drop) { const l = Math.hypot(ox, oz) || 1; if (q < .92 && land.paintAt(x, z) !== 'bare') { memo.set(key, v = { x: x + ox / l * .15, z: z + oz / l * .15, y: g - .04, green: e < .7 ? 12 : 14, s: 1.25 + .5 * e, tall: .62 + .3 * roll(i, j, 7), a: Math.atan2(ox, oz) + (e - .5) * .8, l: .96 + .1 * e, f: -1, size: 0, nx: ox / l * .85, nz: oz / l * .85 }); return v; } } }          // thick grass hangs out over every edge
+      if (!flat(x, z)) { memo.set(key, null); return null; }
       const area = land.paintAt(x, z), r = ribbonAt(land, x, z), wave = .5 + .5 * Math.sin(x * .19 + Math.sin(z * .15) * 2) * Math.sin(z * .17 + 1.3), face = r ? null : faceAt(land, x, z), knoll = Math.hypot(x - land.bosses[0].at[0], z - land.bosses[0].at[1]) < 22, d = r || area === 'bare' ? null : face || (knoll ? null : driftAt(area, x, z)), s = .80 + .5 * roll(i, j, 7), l = .92 + .16 * roll(i, j, 9), a = (roll(i, j, 8) - .5) * 1.5, y = H.groundAt(x, z) - .05;
       const flower = r ? (q < 1 - .55 * r.edge ** 5 ? KIND_OF[r.i] : null) : d && q < d.k * .85 ? d.id : null;
       if (flower) { const F = SMALL[flower]; v = { x, z, y, green: 13, s: s * (r ? .98 : .92), tall: F.tall, a, l, f: ID[flower], size: F.size * (.9 + .25 * e) }; }

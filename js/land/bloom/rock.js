@@ -13,7 +13,7 @@ vec3 tfRock(vec3 at,vec3 up,float s){
   float y=q.y+1.4*sin(q.x*.035+q.z*.027)+.30*sin(q.x*.21-q.z*.17+1.3),L=y*.30+.26*sin(y*.31)+.22*(b2-.5)+.8*(b3-.5),id=floor(L),f=fract(L),h=tfH(id);
   vec3 c=mix(tfTone(h),tfTone(tfH(id+1.)),smoothstep(.90,1.,f)); c=mix(c,c_body,.22);
   float far=smoothstep(.12,.7,fwidth(u)); vec4 A=tfHewn(vec2(u*.36+id*3.3,y*.62+.25*sin(u*.6))),B=tfHewn(vec2(u*1.05,y*1.55)+7.);                                  // big blocks, and smaller cuts in them
-  float big=.86+.26*A.z-.26*A.y,small=mix(.93+.16*B.z-.16*B.y,1.,far); c*=big*small; c*=1.-.15*(1.-smoothstep(.0,.13+far*.1,A.w+.10*(b1-.5)))*(1.-far*.6);
+  float big=.92+.16*A.z-.17*A.y,small=mix(.96+.08*B.z-.09*B.y,1.,far); c*=big*small; c*=1.-.07*(1.-smoothstep(.0,.13+far*.1,A.w+.10*(b1-.5)))*(1.-far*.6);
   c+=c_band*.10*smoothstep(.05,.45,-A.y)*smoothstep(.06,.2,A.w);
   c*=mix(.70,1.04,smoothstep(0.,.26,f)); c+=c_band*.15*smoothstep(.66,.84,f)*(1.-smoothstep(.90,.99,f)); c*=.86+.30*b1;
   return mix(c,c*c_shade*1.9,.40*(1.-smoothstep(.25,.62,b3+.12*b2))); }
