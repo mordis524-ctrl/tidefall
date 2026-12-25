@@ -11,7 +11,7 @@ async function go(q) { const G = await open(REPO, q + arg('q', ''), size); await
 const snap = async (G, id) => { const r = await G.step(2, true); await G.p.screenshot({ path: path.join(out, id + '.jpg'), type: 'jpeg', quality: 93 }); say(id, 'calls', r.at(-1)[0], 'triangles', r.at(-1)[1], 'programs', r.at(-1)[3]); };
 if (side !== 'dandle') {
   const G = await go('?play&zone=bellwake&new=bloomland,squeeze&valeSpot=pass&lvl=14'), z = () => G.p.evaluate(() => tfVale.player.position.z);
-  for (const id of list || ALL.vale) {
+  for (const id of (list || ALL.vale).filter(k => FAR[k] || /^(run|at:)/.test(k))) {
     if (FAR[id] || id.startsWith('at:')) { const at = FAR[id] || id.slice(3).split('_').map(Number); await G.p.evaluate(([x, z]) => tfWorld.travel ? tfWorld.travel(x, z) : (tfVale.player.position.x = x, tfVale.player.position.z = z), at); await G.step(75, false); }
     else if (id.startsWith('run')) { const to = +id.slice(3); if (await z() < to) { await G.p.evaluate(() => { tfVale.player.position.x = 97; tfVale.player.position.z = -79; }); await G.step(20, false); } if (await z() > -87) { await G.p.evaluate(() => { tfVale.player.position.x = 98.5; tfVale.player.position.z = -82; }); await G.step(4, false); await G.p.evaluate(() => { tfVale.player.position.x = 99.3; tfVale.player.position.z = -87; }); } for (let i = 0; i < 400 && await z() > to; i++) await G.step(1, false); }
     await snap(G, 'vale_' + id);
@@ -20,7 +20,7 @@ if (side !== 'dandle') {
 }
 if (side !== 'vale') {
   const G = await go('?play&zone=bloomland&lvl=14&spot=arrive&new=bloomland,squeeze,windmill&flight&nogiants'), z = () => G.p.evaluate(() => tfLand.player.position.z); let film = -1;
-  for (const id of list || ALL.dandle) {
+  for (const id of (list || ALL.dandle).filter(k => /^(in\d|film\d|-?[\d.]+_)/.test(k))) {
     if (id.startsWith('in')) { const to = +id.slice(2); for (let i = 0; i < 600 && await z() > to; i++) await G.step(1, false); }
     else if (id.startsWith('film')) { if (film < 0) { for (let i = 0; i < 900; i++) { await G.step(1, false); if (await G.p.evaluate(() => !!document.querySelector('.comingOut'))) break; } film = 0; } const n = Math.round((+id.slice(4) / 10) * 30); await G.step(Math.max(1, n - film), false); film = n; }
     else { const at = id.split('_').map(Number); await G.p.evaluate(() => { tfLand.arrival?.reset?.(); dispatchEvent(new KeyboardEvent('keydown', { key: 'x' })); }); await G.step(4, false); await G.p.evaluate(([x, z]) => { tfLand.go(x, z); tfLand.st.hp = 1e9; }, at); for (let i = 0; i < 300; i++) { await G.step(2, false); if (await G.p.evaluate(() => tfLand.covered())) break; await G.p.waitForTimeout(50); } await G.step(70, false); }
