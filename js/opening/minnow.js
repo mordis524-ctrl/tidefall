@@ -30,6 +30,7 @@ export function createMinnow({ group, G, groundY }) {
 
   function update(dt) {
     if (!borrow()) return; t += dt; if (!her.ready) play('idle');
+    if (me.watch && !me.to) me.face = Math.atan2(me.watch.x - me.x, me.watch.z - me.z);
     if (me.to) { const dx = me.to[0] - me.x, dz = me.to[1] - me.z, d = Math.hypot(dx, dz), s = me.run * dt; me.face = Math.atan2(dx, dz); if (d <= s) { me.to = null; play('idle'); } else { me.x += dx / d * s; me.z += dz / d * s; } }
     sit += ((me.mode === 'sit' ? 1 : 0) - sit) * (1 - Math.exp(-dt * 5)); let d = me.face - her.g.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); her.g.rotation.y += d * (1 - Math.exp(-dt * 7));
     her.g.position.set(me.x, groundY(me.x, me.z) - PLACES.seat * sit, me.z);

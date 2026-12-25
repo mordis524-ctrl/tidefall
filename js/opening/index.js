@@ -40,7 +40,7 @@ export function createOpening(g) {
   function release(seconds) { const f = { pos: cam.pos.clone(), look: cam.look.clone(), roll: cam.roll, fov: cam.fov }; cam.from = f; cam.to = null; cam.t = 0; cam.d = seconds; return until(() => !cam.own); }
   // in the fight the picture leans toward the crab, so both of them are in it
   let lean = 0, leanGoal = 0; const leanBy = V(0, 0, 0);
-  function fightCam() { const c = gameCam(); if (crab?.on) leanBy.copy(crab.g.position).sub(player.position).setY(0).multiplyScalar(.46).clampLength(0, 2.4); return { pos: c.pos.addScaledVector(leanBy, lean), look: c.look.addScaledVector(leanBy, lean) }; }
+  function fightCam() { const c = gameCam(); if (crab?.g) leanBy.copy(crab.g.position).sub(player.position).setY(0).multiplyScalar(.5).clampLength(0, 2.6); const near = 1 - .24 * lean; c.pos.sub(c.look).multiplyScalar(near).add(c.look); return { pos: c.pos.addScaledVector(leanBy, lean), look: c.look.addScaledVector(leanBy, lean) }; }
   function camera_(dt) {
     if (g.composer) g.composer.closeUp = cam.own; const foot = player.getObjectByName('footRing'); if (foot) foot.visible = !cam.own;   // no fighting ring in a talk
     lean += (leanGoal - lean) * (1 - Math.exp(-dt * 3)); if (!cam.own) { if (lean < .01) return false; const c = fightCam(); camera.position.copy(c.pos); camera.up.set(0, 1, 0); camera.lookAt(c.look); return true; }
@@ -51,6 +51,9 @@ export function createOpening(g) {
   }
   // a walk through his own eyes, with steps
   async function walk(pos, look, seconds) { walkOn = 1; let n = 0; const every = .34, t0 = clock; const step = () => { if (clock - t0 > n * every) { n++; sfx('step'); } }; tick = step; await shot(pos, look, { seconds, fov: 54 }); tick = null; walkOn = 0; }
+
+  // faces against the sun get some light back from the sand
+  const fill = { want: 1, now: 1, was: 1, lamps: null }; function fillTick(dt) { fill.now += (fill.want - fill.now) * (1 - Math.exp(-dt * 6)); if (!fill.lamps) { fill.lamps = []; scene.traverse(o => { if (o.isHemisphereLight) fill.lamps.push([o, o.intensity]); }); } if (Math.abs(fill.now - fill.was) < .002) return; fill.was = fill.now; for (const [o, i] of fill.lamps) o.intensity = i * fill.now; }
 
   // ---------- waiting ----------
   let clock = 0; const waits = [];
@@ -103,47 +106,76 @@ export function createOpening(g) {
     const P = PLACES.pool; put(P.stand[0], P.stand[1], Math.PI); player.visible = false; await walk([P.stand[0], groundY(...P.stand) + 1.6, P.stand[1] + .1], [P.at[0], pool.y, P.at[1] - .4], 2.4); pool.on(true); sfx('cardTick');
     const over_ = v => [v[0] + .42, v[1], v[2]]; await shot(over_(pool.eye), over_(pool.aim), { seconds: 1.5, fov: 60 }); goalGray = .1;
     await new Promise(done => S.look(formOf({ cls: draft.cls, lvl: 1 }).model, draft, () => { wear(); pool.splash.value = .5; sfx('cardTick'); }, done)); S.close(); goalGray = 0; shot(pool.eye, pool.aim, { seconds: .9, fov: 60 }); call(WORDS.face); await wait(3.6);
-    // something comes up out of the sea behind him: seen only in the water
-    const C = PLACES.crab; await crabReady(); crab.make(...C.sea, groundY(...C.sea) - 1.4); crab.face({ x: C.sea[0], z: 0 }); const g0 = crab.g.position, a = V(g0.x, g0.y, g0.z), b = V(C.rise[0], Math.max(groundY(...C.rise), -1.25), C.rise[1]); crab.play('walking', .7); let k = 0; tick = dt => { k = Math.min(1, k + dt / 3.4); crab.g.position.lerpVectors(a, b, ease(k)); };
-    sfx('crabHeave'); await wait(1.5); pool.splash.value = .7; call(WORDS.rock[0]); pool.peek(1); await wait(3.2); pool.splash.value = 1; G.shake = .12; sfx('giantStep'); crab.claw(1, 3.2); sfx('clawLift'); call(WORDS.rock[1]); await wait(2.6); tick = null;
+    await reveal();
   }
-  // the pool is solid, except in the fight: the crab stands on it, and it would stop arrows and spells from being aimed at him
-  const edge = { x: PLACES.pool.at[0], z: PLACES.pool.at[1], r: .95 };
-  function poolSolid(on) { const i = circles.indexOf(edge); if (!on) { if (i >= 0) circles.splice(i, 1); return; } if (i < 0) circles.push(edge); const p = player.position, dx = p.x - edge.x, dz = p.z - edge.z, d = Math.hypot(dx, dz) || .01; if (d < 1.5) { p.x = edge.x + dx / d * 1.5; p.z = edge.z + dz / d * 1.5; } }
+  // ---------- a rock that is nearer every time you look ----------
+  const deep = (x, z) => Math.max(groundY(x, z), -2.35), HOPS = PLACES.crab.hops;
+  async function hop(i, seconds = .34) {
+    const f = crab.g.position.clone(), [x, z] = HOPS[i], to = V(x, deep(x, z), z); let k = 0; sfx('jump');
+    tick = dt => { k = Math.min(1, k + dt / seconds); const p = crab.g.position; p.lerpVectors(f, to, ease(k)); p.y += Math.sin(k * Math.PI) * .42; crab.face(player.position); }; await until(() => k >= 1); tick = null;
+    sfx('giantStep'); G.shake = .05 + .04 * i; pool.splash.value = .7 + .1 * i; if (groundY(x, z) < -1.2) crab.sand.splash(x, z, .9, -1.2); else crab.sand.puff(x, to.y + .1, z, 1.7, 9);
+  }
+  async function reveal() {
+    const P = PLACES.pool, [sx, sz] = P.stand, g0 = groundY(sx, sz); await crabReady(); crab.make(HOPS[0][0], HOPS[0][1], deep(...HOPS[0])); crab.hide(); crab.rock.wet.value = 1; crab.face({ x: sx, z: sz }); crab.eyesOn(player.position); pool.peek(1, 1.5);
+    await wait(1.0); await hop(1); await wait(.75); await hop(2); call(WORDS.rock[0]); await wait(1.7); await hop(3); await wait(.9);
+    // two eyes come out from under it, blink, and look at him
+    sfx('clawLift'); crab.rate.eyes = 13; crab.want.eyes = 1.15; crab.want.low = .72; await wait(.65); crab.blink(); await wait(.45); crab.blink(); await wait(.75);
+    sfx('crabHeave'); crab.rise(3.2); crab.want.left = .5; crab.claw(.75, 4); crab.sand.drip(crab.rock.root.getWorldPosition(V(0, 0, 0)), 1.2, 14); await wait(.95);
+    // and now with our own eyes: he turns round, and it stands over him
+    kid.stand(); kid.mode = 'gasp'; kid.eyes = crab.g.position; pool.on(false); player.visible = true; player.rotation.y = Math.PI; heroModel?.play?.('idle'); const c = crab.g.position; crab.want.arm = .35; crab.at.arm = .1; crab.want.left = .1; crab.at.low = .35;
+    shot([sx - .95, g0 + .74, sz - 1.95], [c.x + 1.0, g0 + 1.95, c.z], { fov: 60 }); fill.want = 1.9; let t = 0; const from = player.position.clone(); sfx('crabRoar'); call(WORDS.rock[1]);
+    crab.rise(5); crab.claw(1, 6); crab.want.left = 1; crab.want.eyes = 1.3; crab.want.lean = -.14; G.shake = .2; for (let i = 0; i < 3; i++) crab.sand.drip(crab.rock.root.getWorldPosition(V(0, 0, 0)), 1.0 + .2 * i, 14); crab.sand.puff(c.x, c.y + .1, c.z, 1.7, 14);
+    tick = dt => { t += dt; const k = ease(Math.min(1, t / .42)); player.rotation.y = Math.PI * (1 - k); player.position.z = from.z - .32 * ease(Math.min(1, Math.max(0, t - .3) / .5)); player.position.y = groundY(player.position.x, player.position.z); crab.face(player.position, 1 - Math.exp(-dt * 6)); crab.rock.wet.value = Math.max(.35, 1 - t * .2); };
+    cam.from = { pos: cam.pos.clone(), look: cam.look.clone(), roll: 0, fov: 60 }; cam.to = { pos: cam.pos.clone().add(V(-.10, -.12, -.22)), look: cam.look.clone().add(V(0, .20, 0)), roll: 0, fov: 55 }; cam.t = 0; cam.d = 3.1; await wait(2.9); tick = null; fill.want = 1;
+  }
+  // the pool is solid, except in the fight: a round wall there would stop arrows and spells from being aimed at him
+  const edges = [-.78, 0, .78].map(d => ({ x: PLACES.pool.at[0] + d, z: PLACES.pool.at[1], r: 1.05 })), nearPool = (x, z, r) => edges.some(e => Math.hypot(x - e.x, z - e.z) < e.r + r);
+  function poolSolid(on) { for (const e of edges) { const i = circles.indexOf(e); if (!on && i >= 0) circles.splice(i, 1); else if (on && i < 0) circles.push(e); } wade = !on; if (!on) return; const p = player.position; for (let n = 0; n < 40 && nearPool(p.x, p.z, .45); n++) p.z += .08; }
+  let wade = false; function poolPush() { if (!wade) return; const p = player.position; for (const e of edges) { const dx = p.x - e.x, dz = p.z - e.z, d = Math.hypot(dx, dz) || .01, r = e.r + .42; if (d < r && !st.dodge) { const x = e.x + dx / d * r, z = e.z + dz / d * r; if (g.walkable(x, z)) { p.x = x; p.z = z; } } } }   // in the fight he is only pushed out of it
   const crabReady = () => { const t0 = clock; return until(() => crab.ready() || clock - t0 > 15); };   // his real body first, never the simple stand-in
+  const toCrab = () => { const a = player.position, b = crab.g.position; return Math.atan2(b.x - a.x, b.z - a.z); };
   async function fight() {
-    const C = PLACES.crab, P = PLACES.pool; await crabReady(); if (!crab.on) crab.make(...C.rise); stand(); kid.to = [PLACES.fire[0] - 1.9, PLACES.fire[1] - 1.6]; girl.play('run');
-    // he jumps back over the pool, and we see him for the first time
-    pool.on(false); const a = V(...E(P.stand[0], P.stand[1], 0)), b = V(...E(C.hero[0], C.hero[1], 0)), ca = crab.g.position.clone(), cb = V(...E(C.fight[0], C.fight[1], 0)); let t = 0; crab.play('walking', 1.5); sfx('jump'); sfx('crabRoar');
-    tick = dt => { t += dt; player.visible = t > .3;/* not across his own eyes */ const k = Math.min(1, t / .75), m = ease(Math.min(1, t / 2.3)); player.position.lerpVectors(a, b, ease(k)); player.position.y += Math.sin(k * Math.PI) * 1.1; player.rotation.y = Math.atan2(cb.x - player.position.x, cb.z - player.position.z); crab.g.position.lerpVectors(ca, cb, m); crab.g.position.y = Math.max(groundY(crab.g.position.x, crab.g.position.z), ca.y * (1 - m)); crab.face(player.position, .2); if (k >= 1 && !tick.landed) { tick.landed = 1; sfx('land'); poof(b.x, b.z, .8); } };
-    leanGoal = 1; await release(2.3); await until(() => t >= 2.35); tick = null; crab.g.position.copy(cb); crab.play('idle'); sfx('crabThud'); G.shake = .3; poof(cb.x, cb.z, 2); crab.claw(0, 8); crab.bars(true); poolSolid(false); S.fight(true); put(C.hero[0], C.hero[1], Math.atan2(C.fight[0] - C.hero[0], C.fight[1] - C.hero[1])); hold(false); await wait(.35);
+    const C = PLACES.crab, P = PLACES.pool; await crabReady(); if (!crab.on) { crab.make(HOPS[3][0], HOPS[3][1]); crab.eyesOn(player.position); player.visible = true; } stand(); kid.eyes = kid.watch = player.position; kid.to = [PLACES.fire[0] - 1.9, PLACES.fire[1] - .9]; kid.play('run'); kid.mode = 'gasp';
+    // the claw comes down where he stood; he dives past it to the open sand
+    pool.on(false); const a = player.position.clone(), b = V(...E(...C.hero, 0)), ca = crab.g.position.clone(), cb = V(...E(...C.fight, 0)); let t = 0, hit = 0; crab.claw(-1, 24); crab.want.left = 0; crab.want.lean = 0; crab.want.eyes = 1; crab.play('running', 1.4); sfx('jump');
+    tick = dt => { t += dt; const k = Math.min(1, t / .85), m = ease(Math.min(1, Math.max(0, t - .15) / 1.25)), p = player.position; p.lerpVectors(a, b, ease(k)); p.z -= Math.sin(k * Math.PI) * .9; p.y = groundY(p.x, p.z) + Math.sin(k * Math.PI) * 1.25; player.rotation.y = k < .8 ? Math.atan2(b.x - a.x, b.z - a.z) : toCrab(); if (!hit && t > .16) { hit = 1; crab.sand.slam(a.x, a.z, .9); sfx('crabThud'); sfx('slam'); G.shake = .45; } if (hit < 2 && t > .5) { hit = 2; crab.claw(0, 6); } if (hit < 3 && k >= 1) { hit = 3; sfx('land'); crab.sand.puff(b.x, b.y + .1, b.z, 1.4, 9); }
+      crab.g.position.lerpVectors(ca, cb, m); crab.g.position.y = Math.max(groundY(crab.g.position.x, crab.g.position.z), ca.y * (1 - m)); crab.face(p, 1 - Math.exp(-dt * 7)); };
+    leanGoal = 1; await release(1.35); await until(() => t >= 1.45); tick = null; crab.g.position.copy(cb); crab.play('idle'); sfx('crabThud'); G.shake = .22; crab.sand.puff(cb.x, cb.y + .1, cb.z, 2.2, 12); crab.bars(true); poolSolid(false); S.fight(true); put(...C.hero, toCrab()); hold(false); crab.onHit = () => { const p = crab.g.position; crab.chip(crab.stage === 3 ? 3 : 1); burst(p.x, 1.6, p.z, new T.Color(1.9, 1.5, 1.0), 8); }; await wait(.35);
     // 1. attack
-    call(WORDS.fight.swing[draft.cls]); S.hint(HINTS.crab); let poke = 2.2; tick = dt => { crab.face(player.position, 1 - Math.exp(-dt * 3)); poke -= dt; if (poke < 0) { poke = 2.8; crab.play('attack'); setTimeout(() => crab.on && crab.play('idle'), 700); } crab.health(1 - Math.min(.35, crab.hits * .08)); };
+    crab.stage = 1; call(WORDS.fight.swing[draft.cls]); S.hint(HINTS.crab); let poke = 2.2; tick = dt => { crab.face(player.position, 1 - Math.exp(-dt * 3)); poke -= dt; if (poke < 0) { poke = 2.8; crab.play('attack'); setTimeout(() => crab.on && crab.play('idle'), 700); } crab.health(1 - Math.min(.35, crab.hits * .08)); };
     await until(() => crab.hits >= 4); S.hint(''); crab.flinch(1.4); sfx('crabRoar'); G.shake = .2; tick = null; await wait(.7);
-    // 2. the big claw comes down: only a roll gets out of it, and he tries again until it works
-    for (let n = 0; ; n++) { const ok = await slam(n); if (ok) break; }
+    // 2. the big claw comes down: only a dodge gets out of it, and he tries again until it works
+    crab.stage = 2; for (let n = 0; ; n++) { const ok = await slam(n); if (ok) break; }
     // 3. it is stuck: the first ability
-    const key = keyLabel('Q'), name = G.kit.Q.name; call(WORDS.fight.stuck); S.hint(HINTS.first(key, name)); const btn = document.getElementById('aQ'); btn?.classList.add('opGlow'); let was = 0, hitsAt = 0, armed = 0, nag = 9; st.cd.Q = 0;
-    tick = dt => { crab.tilt(.05 * Math.sin(G.t * 17)); crab.health(.45); if (st.cd.Q > was + .05) { armed = 1.8; hitsAt = crab.hits; } was = st.cd.Q; if (armed > 0) armed -= dt; else if (st.cd.Q > .6) st.cd.Q = .6; nag -= dt; if (nag < 0) { nag = 9; call(WORDS.fight.remind); } };
-    await until(() => armed > 0 && crab.hits > hitsAt); tick = null; btn?.classList.remove('opGlow'); S.hint(''); crab.tilt(0);
-    // 4. the shell cracks, the sea takes it back
-    const p = crab.g.position; sfx('shatter'); sfx('crabRoar'); G.shake = .55; crab.health(0); burst(p.x, 1.6, p.z, new T.Color(2.6, 2, .8), 46); burst(p.x, 1.2, p.z, new T.Color(2.2, .8, .5), 30); ringFx(p.x, p.z, .6, 6, new T.Color(2.6, 2, .7), .8); crab.stuck(false); crab.crack(); crab.leave(); crab.claw(0, 14); crab.flinch(1.5); crab.play('flipped', .8);
-    await wait(.8); hold(true); const f = p.clone(), to = V(...PLACES.crab.sea); to.set(PLACES.crab.sea[0], -3.2, PLACES.crab.sea[1]); let k = 0; sfx('seaTake'); crab.bars(false); tick = dt => { k = Math.min(1, k + dt / 2.8); const m = k * k; crab.g.position.lerpVectors(f, to, m); crab.g.position.y = Math.min(f.y, groundY(crab.g.position.x, crab.g.position.z)) - (k > .7 ? (k - .7) * 5 : 0); crab.g.rotation.y += dt * .7; }; await wait(2.8); tick = null; ringFx(to.x, to.z - 2.2, .5, 4, new T.Color(1.2, 1.8, 1.9), 1); crab.remove(); S.fight(false); leanGoal = 0;
+    crab.stage = 3; const key = keyLabel('Q'), name = G.kit.Q.name; call(WORDS.fight.stuck); S.hint(HINTS.first(key, name)); const btn = document.getElementById('aQ'); btn?.classList.add('opGlow'); let was = 0, hitsAt = 0, armed = 0, nag = 9; st.cd.Q = 0;
+    tick = dt => { crab.tilt(.06 * Math.sin(G.t * 17)); crab.health(.45); if (st.cd.Q > was + .05) { armed = 1.8; hitsAt = crab.hits; } was = st.cd.Q; if (armed > 0) armed -= dt; else if (st.cd.Q > .6) st.cd.Q = .6; nag -= dt; if (nag < 0) { nag = 9; call(WORDS.fight.remind); } };
+    await until(() => armed > 0 && crab.hits > hitsAt); tick = null; btn?.classList.remove('opGlow'); S.hint(''); crab.tilt(0); crab.onHit = null;
+    // 4. his rock breaks. Without it he is only a crab with somebody's barrel, and he knows it
+    const p = crab.g.position; sfx('shatter'); sfx('crabRoar'); G.shake = .6; crab.health(0); burst(p.x, 2.2, p.z, new T.Color(2.6, 2, .8), 40); burst(p.x, 1.6, p.z, new T.Color(2.2, .8, .5), 24); ringFx(p.x, p.z, .6, 6, new T.Color(2.6, 2, .7), .8); crab.stuck(false); crab.crack(); crab.leave(); crab.claw(0, 14); crab.flinch(1.5); crab.want.eyes = 1.45; crab.play('idle'); crab.bars(false);
+    await wait(.5); hold(true); S.fight(false); crab.want.low = .25; await wait(.45); crab.blink(); await wait(.4); crab.blink(); await wait(.35);
+    // off he goes, sideways, the way crabs do
+    const f = p.clone(), [ex, ez] = C.sea; let k = 0, dust = 0; crab.want.low = 0; crab.play('running', 2.4); crab.want.left = 1; crab.claw(.8, 10); sfx('clawLift'); tick = dt => { k = Math.min(1, k + dt / 1.7); const m = k * k * (1.6 - .6 * k); p.set(f.x + (ex - f.x) * m, 0, f.z + (ez - f.z) * m); p.y = groundY(p.x, p.z) < -3.1 ? -3.1 : groundY(p.x, p.z); const w = Math.atan2(ex - f.x, ez - f.z) - Math.PI / 2; crab.face({ x: p.x + Math.sin(w), z: p.z + Math.cos(w) }, 1 - Math.exp(-dt * 12)); if ((dust -= dt) < 0) { dust = .11; if (groundY(p.x, p.z) > -1.2) crab.sand.puff(p.x, p.y + .1, p.z, 1.1, 4); else crab.sand.splash(p.x, p.z, .6, -1.2); } };
+    await until(() => k >= 1); tick = null; sfx('seaTake'); crab.sand.splash(ex, ez, 1.7, -1.2); ringFx(ex, ez, .5, 4, new T.Color(1.2, 1.8, 1.9), 1, -1.1); crab.remove(); leanGoal = 0; kid.mode = 'wave'; await wait(1.1);
   }
   async function slam(n) {
-    call(n ? WORDS.fight.again : WORDS.fight.claw); S.hint(HINTS.dodge(keyLabel('S'))); crab.play('idle'); crab.claw(1, 5); sfx('clawLift'); const at = V(0, 0, 0), R = 1.75; let t = 0, rolled = false; const LONG = n ? 3.4 : 5.5;
-    tick = dt => { t += dt; if (!rolled) crab.face(player.position, 1 - Math.exp(-dt * 6)); if (!rolled) { const p = player.position; if (st.dodge) { rolled = true; at.set(p.x, 0, p.z); } else at.set(p.x, 0, p.z); } crab.mark(at.x, at.z, R, Math.min(1, t / LONG)); };
-    await until(() => rolled || t >= LONG); tick = dt => { crab.mark(at.x, at.z, R, 1); }; await wait(rolled ? .30 : .12); crab.claw(-1, 26); await wait(.14); tick = null; crab.mark(0, 0, 0, null); S.hint('');
-    sfx('crabThud'); sfx('slam'); G.shake = .5; poof(at.x, at.z, 2.2); ringFx(at.x, at.z, .4, 3.4, new T.Color(2.2, 1.7, 1.1), .5); const p = player.position, d = Math.hypot(p.x - at.x, p.z - at.z);
-    if (rolled) { crab.stuck(true, at.x, at.z); burst(at.x, .4, at.z, new T.Color(1.7, 1.25, .8), 34); await wait(.35); return true; }
+    call(n ? WORDS.fight.again : WORDS.fight.claw); S.hint(HINTS.dodge(keyLabel('S'))); crab.play('idle'); crab.claw(1, 5); crab.want.lean = -.10; sfx('clawLift'); const at = V(0, 0, 0), R = 1.85, REACH = 2.7, SIDE = .55; let t = 0, rolled = false; const LONG = n ? 3.4 : 5.5, c = crab.g.position;
+    // he comes close enough to hit, and turns so that the claw, not his nose, points at the hero
+    const stalk = dt => { const p = player.position, dx = p.x - c.x, dz = p.z - c.z, d = Math.hypot(dx, dz) || 1, go = Math.max(0, Math.min(1, d - 3.9)) * 2.2 * dt, x = c.x + dx / d * go, z = c.z + dz / d * go; if (g.walkable(x, z)) c.set(x, groundY(x, z), z); crab.face(p, 1 - Math.exp(-dt * 6)); };
+    tick = dt => { t += dt; if (!rolled) { stalk(dt); const p = player.position; if (st.dodge) rolled = true; at.set(p.x, 0, p.z); } crab.mark(at.x, at.z, R, Math.min(1, t / LONG)); };
+    await until(() => rolled || t >= LONG);
+    // the blow: he throws himself forward, the claw lands in the middle of the mark
+    const f = c.clone(), w = Math.atan2(at.x - c.x, at.z - c.z), to = V(at.x - Math.sin(w) * REACH + Math.cos(w) * SIDE, 0, at.z - Math.cos(w) * REACH - Math.sin(w) * SIDE); to.y = groundY(to.x, to.z); let k = 0; const T0 = rolled ? .30 : .14; crab.want.lean = 0;
+    tick = dt => { k = Math.min(1, k + dt / T0); const m = k * k; c.lerpVectors(f, to, m); c.y += Math.sin(k * Math.PI) * .35; crab.face({ x: c.x + Math.sin(w), z: c.z + Math.cos(w) }, 1 - Math.exp(-dt * 14)); crab.mark(at.x, at.z, R, 1); if (k > .55) crab.claw(-1, 30); }; await until(() => k >= 1); c.copy(to); await wait(.05); tick = null; crab.mark(0, 0, 0, null); S.hint('');
+    sfx('crabThud'); sfx('slam'); G.shake = .6; crab.sand.slam(at.x, at.z); const p = player.position, d = Math.hypot(p.x - at.x, p.z - at.z);
+    if (rolled) { crab.stuck(true, at.x, at.z); await wait(.35); return true; }
     // not in time: it shoves him over, nothing worse
-    if (d < R + .4) { sfx('hurt'); burst(p.x, 1, p.z, new T.Color(2, 1.6, 1.1), 12); hold(true); const g0 = crab.g.position, ux = (p.x - g0.x) || .01, uz = p.z - g0.z, l = Math.hypot(ux, uz) || 1, a = p.clone(); let k = 0; tick = dt => { k = Math.min(1, k + dt / .4); const x = a.x + ux / l * 1.6 * ease(k), z = a.z + uz / l * 1.6 * ease(k); if (g.walkable(x, z)) { p.x = x; p.z = z; p.y = groundY(x, z) + Math.sin(k * Math.PI) * .5; } }; await wait(.45); tick = null; hold(false); }
+    if (d < R + .4) { sfx('hurt'); burst(p.x, 1, p.z, new T.Color(2, 1.6, 1.1), 12); hold(true); const ux = (p.x - c.x) || .01, uz = p.z - c.z, l = Math.hypot(ux, uz) || 1, a = p.clone(); let k = 0; tick = dt => { k = Math.min(1, k + dt / .4); const x = a.x + ux / l * 1.6 * ease(k), z = a.z + uz / l * 1.6 * ease(k); if (g.walkable(x, z)) { p.x = x; p.z = z; p.y = groundY(x, z) + Math.sin(k * Math.PI) * .5; } }; await wait(.45); tick = null; hold(false); }
     crab.claw(0, 6); await wait(.8); return false;
   }
   async function goodbye() {
-    crab?.on && crab.remove(); hold(true); poolSolid(true); stand(); const p = player.position;
+    crab?.on && crab.remove(); kid.watch = null; kid.eyes = player.position; hold(true); poolSolid(true); stand(); const p = player.position;
     // she comes to stand next to him, on whichever side is not the pool
-    const spots = [[1.5, -.5], [1.5, .5], [-1.5, -.5], [-1.5, .5]].map(([a, b]) => [p.x + a, p.z + b]), free = spots.find(([a, b]) => Math.hypot(a - edge.x, b - edge.z) > 1.75 && g.walkable(a, b)) || spots[0], dir = free[0] > p.x ? 1 : -1, side = dir > 0 ? 'right' : 'left'; kid.to = free; girl.play('run'); await until(() => !kid.to); faceTo(p.x, p.z); player.rotation.y = Math.atan2(kid.x - p.x, kid.z - p.z);
+    const spots = [[1.5, -.5], [1.5, .5], [-1.5, -.5], [-1.5, .5]].map(([a, b]) => [p.x + a, p.z + b]), free = spots.find(([a, b]) => !nearPool(a, b, .7) && g.walkable(a, b)) || spots[0], dir = free[0] > p.x ? 1 : -1, side = dir > 0 ? 'right' : 'left'; kid.to = free; girl.play('run'); await until(() => !kid.to); faceTo(p.x, p.z); player.rotation.y = Math.atan2(kid.x - p.x, kid.z - p.z);
     const mid = [(p.x + kid.x) / 2, groundY(p.x, p.z) + 1.15, (p.z + kid.z) / 2]; cam.pos.copy(camera.position); cam.look.set(p.x, 1, p.z); cam.fov = camera.fov; cam.roll = 0; await shot([mid[0] - .3, mid[1] + 1.5, mid[2] + 5.2], mid, { seconds: 1.5, fov: 42 });
     await speakAll(WORDS.won, null, side);
     fly = { b: makeButterfly({ size: .72, glow: .35 }), pos: V(p.x - 5, 3.4, p.z + 9), goal: null, mode: 'come', a: 0, i: 0 }; scene.add(fly.b.root); fly.b.root.position.copy(fly.pos); sfx('sparkles'); await until(() => fly.mode === 'round'); await wait(2.4); fly.mode = 'trail'; kid.face = Math.atan2(PLACES.trail[0][0] - kid.x, PLACES.trail[0][1] - kid.z); await wait(1.3); faceTo(p.x, p.z);
@@ -179,7 +211,7 @@ export function createOpening(g) {
   // ---------- frame ----------
   function update(dt) {
     if (!running) { if (over) { kidTick(dt); pool?.update(dt); talk.update(dt); } else if (!S && G.running && G.hero && picked(G.hero, 'opening.done')) home();/* Continue on the title */ else if (S && !coverUp() && G.warm) { running = true; play().catch(err => { console.error(err); }); } return; }
-    clock += dt; S.update(dt); tick?.(dt); crab?.update(dt); pool?.update(dt); kidTick(dt); flyTick(dt); talk.update(dt);
+    clock += dt; S.update(dt); tick?.(dt); crab?.update(dt); pool?.update(dt); kidTick(dt); flyTick(dt); fillTick(dt); poolPush(); talk.update(dt);
     weapons.forEach((w, i) => { const on = i === hover || i === chosen; w.lift += ((on ? 1 : 0) - w.lift) * (1 - Math.exp(-dt * 9)); w.light.material.opacity = (.24 + .10 * Math.sin(G.t * 2.4 + i) + .5 * w.lift) * (w.taken ? 0 : 1); if (w.body) { w.body.position.y = w.base + .22 * w.lift + (w.taken ? (w.taken += dt * 2.2) - 1 : 0); w.body.visible = !w.taken || w.taken < 2.2; } });
     const h = weapons[hover >= 0 ? hover : -1]; S.tag(''); S.names(picking ? weapons.map((w, i) => ({ text: CLASSES[w.cls].name, at: px(V(w.mid.x, w.y - .16, w.mid.z)), on: i === hover || i === chosen })) : []);
     gray += (goalGray - gray) * (1 - Math.exp(-dt * .8)); if (Math.abs(gray - shownGray) > .004) { shownGray = gray; canvas.style.filter = gray < .01 ? '' : `saturate(${(1 - .58 * gray).toFixed(3)}) brightness(${(1 - .20 * gray).toFixed(3)}) contrast(${(1 - .06 * gray).toFixed(3)})`; }
@@ -192,7 +224,7 @@ export function createOpening(g) {
   }
   const api = { wants: wantsOpening,
     begin() {
-      S = createScreen(); for (const c of CLASS_ORDER) needModel(lineOf(c).start.model); pool = createPool({ scene, renderer, groundY, player }); poolSolid(true); crab = createCrab({ scene, enemies, makeEnemy, player, walkable: g.walkable, groundY, sfx, burst, ringFx, poof, G, st });
+      S = createScreen(); for (const c of CLASS_ORDER) needModel(lineOf(c).start.model); pool = createPool({ scene, renderer, groundY, player }); poolSolid(true); crab = createCrab(g);
       wear(); restartRun(); hold(true); put(...PLACES.wake); player.visible = false; if (START[Q.get('at')] > 3) player.visible = true; const [x, z] = PLACES.wake; shot(E(x, z, .34), [kid.x, .6, kid.z], { fov: 46 }); },
     home, update, camera: camera_, get on() { return !!S && !over; },
     get pad() { return S && !over ? { own: cam.own, picking: !!picking, chosen, clickable: !!clickable } : over && G.running && !talk.on && !NEW.demo ? { kid: [kid.x, kid.z, MINNOW.name], chat } : null; },   // CONTROLLER (js/game/pad.js)
