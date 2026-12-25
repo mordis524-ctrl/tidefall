@@ -159,6 +159,7 @@ export function createClockmane(env, spec, e, mdl, info) {
     for (let i = 0; i < 12; i++) { gold[i] += (goldTo[i] - gold[i]) * Math.min(1, dt * (goldTo[i] ? 5 : 9)); white[i] += (whiteTo[i] - white[i]) * Math.min(1, dt * (whiteTo[i] ? 6 : 12)); petals[i].scale.setScalar(Math.max(HIDE, gold[i])); tufts[i].scale.setScalar(Math.max(HIDE, white[i])); }
     seeds.update(dt); dial.update(dt);
   };
+  G.display = () => { dial.show(true); };   // everything on show at once, for the loading screen
   G.undraw = () => { seeds.dispose(); dial.dispose(); };
   G.moves = { Q: swipes, W: pounce, E: gust, R: roar, T: tail, D: dash, hour, seed: toSeed, bald: noHair, tired: tiredOut };
   G.setPhase = n => { G.hp = S.hp * [1, S.phases[0] - .01, S.phases[1] - .01][n - 1]; e.hp = G.hp; }; G.mane = () => ({ mane, count, rushing, struck, seedAt }); G.setMane = setMane; G.tuft = tuftLeaves;
