@@ -1,5 +1,13 @@
 # Handoff
 
+## 2026-12-25 (midday) - Claude (Opus 5.6): the pass to the Dandledown, second version, on main, off (`squeeze`)
+- **New:** rock cut out of planes with paint that stays sharp in front of the low camera, plants that grow out of cracks and ledges, a crag with a leaning stone as the gate, a ledge over the drop where the hero stands small, and whole stones that make way for the high camera. Files and rules: docs/BLOOMLAND.md, last chapter.
+- **Blind, three passes, a fresh helper each time: 7.1, 7.2, 7.4** (the first version had 7.2). The 9 was not reached. Best: the ledge from the side 8.2. Weakest: the walls look piled up out of stones of one size, blurry grass and sand at the path. List: docs/POLISH_LIST.md.
+- **Found on the way:** the first film ended with a jump to the middle of the world. Fixed.
+- **Checked:** the whole trip, the film to its end, the ledge on foot, no program built in play, and with the switch off six pages side by side with the old `main`: the same.
+- **Not checked:** real FPS (up to 60% more triangles in front of the crack than before), a person playing, sounds by ear, two players. What can go wrong for two: message board in docs/ONE_WORLD.md.
+- **Next:** his answers on top of docs/TEST_LINKS.md.
+
 ## 2026-12-25 (morning) - Claude (Opus 5.6): the Rogue and the Warrior run in their own way, on main, off (`heroRuns`)
 - **Before:** both borrowed the Summoner's run with only the arms changed. Feet on one line, upright, the Warrior's hands on his hips, a dagger in front of the Rogue's face, big swords pushed ahead like a lance, and the feet slid.
 - **New:** a run each, made from scratch: `RunOwn` (one weapon), `RunBig` (very big weapons trail behind him), `DualRunOwn` (one in each hand). A foot that is down stays where it is (5.6 m/s against the 5.65 it needs). Every run starts with the same step. All old clips are untouched (compared key by key).

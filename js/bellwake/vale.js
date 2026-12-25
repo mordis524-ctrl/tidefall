@@ -344,6 +344,7 @@ export function createVale(env){
       {const near=demo?.zoom(zoom);if(near>zoom)return near/zoom;}   // DEMO
       if(env.boss()?.type==='vesperlock')return Math.max(zoom,GATE.view)/zoom;
       if(trip.state.event)return Math.max(zoom,1.44)/zoom;
+      {const k=squeeze?.wide()||1;if(k>1.001)return k;}   // SQUEEZE: the whole gate in the picture
       // Fit the whole silhouette and warning before either giant can engage.
       for(const giant of giants){
         if(!roam.brains().some(b=>b.spec===giant))continue; // beaten and resting: keep the normal view

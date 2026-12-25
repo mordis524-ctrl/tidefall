@@ -1,4 +1,5 @@
 #!/bin/bash
-# The rock of the pass, both halves: bash build.sh <folder that holds node_modules/@gltf-transform/cli> . Needs: pip install bpy
-set -e; cd "$(dirname "$0")"; W=${PASS_OUT:-/tmp/pass}; mkdir -p "$W"; node dump.mjs "$W" | head -1
-for h in vale dandle; do python3 rocks.py "$W" $h 3072 2>&1 | grep -E "^low|baked|glb |Error|error"; G="$1/node_modules/.bin/gltf-transform"; "$G" resize "$W/$h.glb" "$W/$h.a.glb" --pattern "*norm*" --width 1536 --height 1536 >/dev/null 2>&1; "$G" webp "$W/$h.a.glb" "$W/$h.b.glb" --quality 78 >/dev/null 2>&1; "$G" meshopt "$W/$h.b.glb" ../../../../assets/models/blender/bloomland/pass_$h.glb --level high 2>&1 | tail -1; cp "$W/${h}_flowers.json" ../../../../assets/models/blender/bloomland/pass_$h.json; done
+# The rock of the pass, both halves: bash build.sh <folder that holds node_modules/@gltf-transform/cli> [vale|dandle] . Needs: pip install bpy scipy. Half a minute.
+set -eo pipefail; cd "$(dirname "$0")"; W=${PASS_OUT:-/tmp/pass}; O=../../../../assets/models/blender/bloomland; mkdir -p "$W"; node dump.mjs "$W" >/dev/null
+[ -f "$O/pass_stone.webp" ] || python3 stone_paint.py "$O/pass_stone.webp"
+for h in ${2:-vale dandle}; do python3 crag.py "$W" $h 2>&1 | grep -vi warning | grep -E "s$|Error|error"; "$1/node_modules/.bin/gltf-transform" meshopt "$W/$h.raw.glb" "$O/pass_$h.glb" --level medium 2>&1 | tail -1; cp "$W/$h.json.out" "$O/pass_$h.json"; done; ls -la "$O"/pass_*

@@ -2,7 +2,10 @@
 import { BLOOMLAND as land } from '../data/land/bloomland.js';
 import { bakeHeights, inPoly } from '../land/heights.js';
 import { ZONE_LOOKS } from '../data/zoneLooks.js';
+import { NEW } from '../data/newLooks.js';
+import { LEDGE } from '../data/land/bloomSqueeze.js';
 
+if (NEW.squeeze && !land.bridges.includes(LEDGE)) land.bridges.push(LEDGE);      // SQUEEZE: the ledge in front of the balcony
 const H = bakeHeights(land), me = { hero: null };
 ZONE_LOOKS.bloomland = land.look;
 const regionAt = (x, z) => land.regions.find(r => inPoly(x, z, r.poly)) || land.regions.at(-1);

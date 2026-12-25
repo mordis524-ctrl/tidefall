@@ -6,7 +6,17 @@ The live game asks for the password first.
 ## How to test with him (his word, Dec 24, 9:56 am)
 When he says he is home and ready: send **one item at a time**, with its full link and its question, nothing else. He plays, he answers, you write his answer behind the item here, then send the next one. No long lists, no screenshots. Start with the demo (table below), then go down the list from the night. Turn a switch on only when he says yes.
 
-## The new runs (Dec 25, morning), newest
+## The pass to the Dandledown, second version (Dec 25, midday), newest
+Switch `squeeze`, off for everybody until he says yes. Blind 7.4 (the first version had 7.2), under 8, so his eye decides. Notes: docs/BLOOMLAND.md, last chapter.
+
+| What | Link | Ask him | Score | His answer |
+|---|---|---|---|---|
+| **The whole trip.** You stand in Bellwake a few steps from the crack. Walk north onto the lit path | https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake&new=bloomland,squeeze,windmill&valeSpot=pass&lvl=14&fps | Do you see from the meadow where to go? Is the rock sharp enough? What FPS do you see? | gate 7.5, run 7.3 | |
+| **Only the coming-out** (about 16 seconds, any key ends it) | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&spot=arrive&new=bloomland,squeeze,windmill&flight&fps | Does it feel high up now? Too long? | 7.5, from the side 8.2 | |
+| **The ledge.** Walk north, out to its tip, and look around | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&spot=look&new=bloomland,squeeze,windmill&fps | Is it nice to stand there? | not scored alone | |
+| **The way back.** Walk south into the crack | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&spot=look&new=bloomland,squeeze,windmill&fps | Stones in front of the camera go away. Does that bother you? | 7.0 | |
+
+## The new runs (Dec 25, morning)
 Off for everybody until he says yes. Under 8 from the blind scorers, but far better than the old ones, so his eye decides.
 
 | What | Link | Ask him | Score | His answer |
@@ -19,14 +29,12 @@ Off for everybody until he says yes. Under 8 from the blind scorers, but far bet
 | The same with the Warhammer | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&cls=warrior&lvl=12&gear=Warhammer&new=heroRuns | Does the hammer drag well? | | |
 | New run and new dodge together | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&cls=rogue&lvl=12&new=heroRuns,quickDodge | Do they fit together? | | |
 
-## The windmill and the pass (Dec 25, 7 am)
+## The windmill (Dec 25, 7 am)
 
-Two switches, both off: `windmill` and `squeeze`. The scores are blind: a fresh helper each time, who did not know the older scores.
+The switch `windmill`, off. The pass has moved to the top of this list. The scores are blind: a fresh helper each time, who did not know the older scores.
 
 | What | Link | What I want to know | Blind score | His answer |
 |---|---|---|---|---|
-| **The whole trip.** You stand in Bellwake a few steps from the crack. Walk north onto the lit path | https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake&new=bloomland,squeeze,windmill&valeSpot=pass&lvl=14 | He runs on by himself and the camera sinks behind him. That is new in our game. Do you like it? | 7.7 the run, 7.2 all of it | |
-| **Only the coming-out** (12 seconds, any key ends it) | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&spot=arrive&new=squeeze,windmill&flight | Is it a big moment? Too long? | 7.7 | |
 | **Wake the windmill** (22 seconds). Walk to the red knob right of the door | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&spot=mill&new=windmill&mill=ready | Windows as eyes: charming, or too much? | 7.0 | |
 | The windmill asleep, as it will stand there at first | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&spot=mill&new=windmill | Do you want to know what is wrong with it? | 7.5 | |
 | The windmill awake. Look back at it from far away too | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&spot=mill&new=windmill&mill=awake | Is it big enough? | 7.9, from far away 8.4 | |

@@ -96,10 +96,41 @@ Everything in docs/NEWLAND.md ("How real heights work", "A model piece") holds. 
 - When the hero stands behind it, everything above 1.1 meters opens. The walking circle grew to 7 meters (js/data/land/bloomland.js).
 - Test: `&mill=ready` (walk to the brake with the red knob), `&mill=awake`. **Nothing in the game wakes it yet.** That will be a quest. It is woken with `tfLand.act('mill:wake')` or, in code, the wake's `start()`, and remembered in `hero.bloom.mill`.
 
-**The pass** (blind 7.2, was about 5). Rock walls on both sides, violet turns to coral on the way. In front of the curtain of blossom the hero runs on by himself (js/land/bloom/squeeze.js, `createLead`), the camera sinks behind him, and the next page loads in the light at the end. The loading screen shows the exact picture the game opens with (assets/art/loading_pass.webp), so there is no cut. The first time he comes out, the camera shows him on the balcony and flies over the land (once per hero, `hero.bloom.arrived`, any key ends it). It takes the place of js/land/bloom/arrival.js while `squeeze` is on.
-- Rock: `tools/atelier/bloomland/pass/build.sh <the same folder>` (about 4 minutes, both halves). It reads the heights of the land, so run it again after a change to the ground there. Then make the loading picture new: `&spot=arrive`, first frame, without the hero.
-- Numbers: js/data/land/bloomSqueeze.js. Bellwake's half: js/land/bloom/depart.js, called from js/bellwake/pass.js. The far half: js/land/bloom/arrive.js.
-- Test: `&spot=arrive` with `&flight` (as if for the first time) or `&again` (a later visit).
+**The pass** is in the next chapter.
 
 **Checked:** no new shader is built during the waking, the run or the flight (337, 286 and 340 before and after), `hitches.mjs . bloomland` programs 0, `check.mjs bloomland` all good, ad-blocker check good, the trip from Bellwake over the loading screen, a later visit, and the pages of Bellwake, the Dandledown, the Keep, the demo and the title with everything off: no errors.
 **Not checked:** real frames per second (no graphics card here), sounds by ear, two players in the pass, the way back by hand, touch and pad. New downloads, only with the switches on: windmill 3.7 MB, the pass 4.4 and 4.6 MB.
+
+## The pass, second version (Dec 25, midday, branch `pass-2`, switch `squeeze`, off)
+Rock walls on both sides, violet turns to coral on the way. In front of the crack the hero runs on by himself (js/land/bloom/squeeze.js, `createLead`), the camera sinks behind him, and the next page loads in the light at the end. The loading screen shows the exact picture the game opens with (assets/art/loading_pass.webp), so there is no cut. The first time he comes out he runs out onto a ledge, and the camera flies out beside him over the drop (11 seconds, once per hero, `hero.bloom.arrived`, any key ends it).
+
+**Blind scores, a fresh helper for each of the three passes, the same 14 places:** 7.1, 7.2, 7.4. The 9 was not reached.
+| | Pass 1 | Pass 2 | Pass 3 |
+|---|---|---|---|
+| Rock | 7.2 | 7.5 | 7.2 |
+| Plants | 7.0 | 7.7 | 7.6 |
+| The way in | 7.0 | 7.7 | 7.5 |
+| The run | 7.2 | 7.7 | 7.3 |
+| Coming out | 7.2 | 6.9 | 7.5 (the ledge from the side 8.1 and 8.2) |
+| Game camera in the pass | 6.4 | 5.7 | 7.0 |
+
+Different judges, so half a point up or down is noise. The helper of pass 2 said that his start text had named the older score (7.2) and the goal. After pass 3 a few small faults were repaired (loose buds, leaves in front of the lens, the hard line where the path ends, pebbles); nobody has scored that.
+
+**What is new**
+- **Rock, crag.py:** every stone is a solid cut out of planes with a narrow side along each edge. Great masses share one face and are split into smaller stones. No baked pictures any more: corners carry the color and how dark it is there, js/land/bloom/crag.js lays one painted square (pass_stone.webp, made by stone_paint.py) on from three sides, large and small, so it is sharp at any distance. The bright worn edge is found by the shader: where two planes meet, the mixed normal is shorter than 1.
+- **Plants:** groups sit on real ledges and in real gaps (the script measures the wall for them): a cushion of leaves, stems that follow the rock down, big blossoms in the middle, small ones and buds at the ends. Blossoms have real petals (`petals` in crag.js). Colors: `BLOSSOM`. `lane` in crag.py keeps them out of the camera's way.
+- **The way in:** a crag with a leaning stone over the crack, the light lies behind it, old slabs lead there from the meadow, and the game camera steps back and looks north as he comes near (`GATE`). The crag can't be walked through (`inCrag` in bloomPass.js).
+- **The ledge** (`LEDGE` in bloomSqueeze.js): for the walking rules a bridge that leads nowhere, only added while `squeeze` is on (js/zones/bloomland.js). The ground itself is unchanged.
+- **High camera in the pass:** whole stones between camera and hero go away (`mid` = the middle of the stone a corner belongs to), never cut through.
+- **Found and fixed:** at the end of the film the camera jumped to the middle of the world for a moment. That was in the first version too.
+
+**How to work on it**
+- `bash tools/atelier/bloomland/pass/build.sh <folder with @gltf-transform/cli> [vale|dandle]`, about a minute for both. Run it again after a change to the ground there. It needs `pip install bpy scipy`.
+- Pictures: `node tools/land/pass.mjs <folder> [vale|dandle|both]`. Numbers of the film, camera and colors: js/data/land/bloomSqueeze.js.
+- A new loading picture after changes to the rock: `&spot=arrive`, first frame, without the hero, 1600 x 900.
+- Test: `&spot=arrive` with `&flight` (as if for the first time) or `&again` (a later visit).
+
+**Cost:** downloads 6.1 MB instead of 9 for both halves. Triangles: about 735,000 in front of the crack (456,000 before), 530,000 to 690,000 in the run (350,000 to 430,000), 1.3 to 1.9 million coming out (1.0 to 1.6). No program is built during the run or the film. If it is slow on his PC: fewer small stones (`throw` in crag.py), fewer leaves (`group`).
+**Checked:** the whole trip from Bellwake over the loading screen, the film to its end, walking out onto the ledge and back (nobody falls off, nothing else on the map changed), `check.mjs bloomland`, `hitches.mjs . bloomland` programs 0, ad blocker lists, and with the switch off the title, Bellwake, the old pass, the Dandledown, the Keep and the demo side by side with `main`: the same pictures, no errors.
+**Not checked:** real frames per second (no graphics card here), sounds by ear, a person playing, touch and pad, two players (read only, see the message board).
+**What is missing for more:** docs/POLISH_LIST.md.
