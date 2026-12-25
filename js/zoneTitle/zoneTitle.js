@@ -22,7 +22,7 @@ let up = null, left = -99, queued = null, allowed = false;
 const picture = (id, kind) => ART + id + kind + '.webp';
 
 const LINKED = /[?&]new=[^&]*zoneTitles/.test(location.search);
-export const titled = zone => !!(NEW.zoneTitles && ZONE_TITLES[zone] && (!ZONE_TITLES[zone].link || LINKED) && (!TEST || ASKED !== null));
+export const titled = zone => !!(NEW.zoneTitles && ZONE_TITLES[zone] && (!ZONE_TITLES[zone].link || LINKED) && !ZONE_TITLES[zone].skip?.() && (!TEST || ASKED !== null));
 
 function pick(src, cls) { const i = new Image(); i.className = cls; i.alt = ''; i.decoding = 'async'; i.draggable = false; i.src = src; return i; }
 function make(cls, ...kids) { const d = document.createElement('div'); d.className = cls; d.append(...kids); return d; }
@@ -120,6 +120,9 @@ export function nameShown(zone) {
 }
 // Banners wait until the lettering is gone (js/game/effects.js); the newest one wins.
 export function later(show) { if (!up) return false; queued = show; return true; }
+// For a film that says the name itself: has the picture just been there, and the letters alone as an image (js/land/bloom/).
+export const wasHere = () => !!up || left > 0;
+export function lettering(box, zone) { if (!NEW.zoneTitles || !ZONE_TITLES[zone]) return; const i = pick(picture(zone, '-small'), 'lettering'); i.alt = ZONE_TITLES[zone].name; i.style.cssText = 'width:min(60vw,980px);height:auto'; i.onload = () => box.replaceChildren(i); }
 // Fetch the pictures early: the place a new hero will start in, or where a portal leads.
 export function preloadTitle(zone, big = true) { if (!titled(zone)) return; for (const k of big ? ['', '-light'] : ['-small']) new Image().src = picture(zone, k); }
 globalThis.tfZoneTitle = { state: () => up && { zone: up.zone, kind: up.kind, state: up.state, frames: up.frames, shown: up.shown }, holds };   // for automated checks

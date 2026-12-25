@@ -4,6 +4,7 @@ import { loadRock, openRock, wayOf, createLead, createDraft, createGleam, rush, 
 import { PASS as WAY } from '../../data/land/bloomland.js';
 import { LEDGE } from '../../data/land/bloomSqueeze.js';
 import { PASS, takeNote, hasNote } from '../../data/land/bloomPass.js';
+import { lettering } from '../../zoneTitle/zoneTitle.js';
 
 const S0 = Math.sin, sat = v => Math.min(1, Math.max(0, v)), ease = k => k * k * (3 - 2 * k);
 export function createArrival(own) {
@@ -21,7 +22,7 @@ export function createArrival(own) {
   function begin() { began = true; const note = takeNote(PASS.first), first = !params.has('again') && (!env.hero()?.bloom?.arrived || params.has('flight')); if (!note && !test) { if (early) { lead.let(); bare(false); } return; } const p = way.at(LEAD.dandle.from); env.travelTo(...p); env.player.rotation.y = Math.PI; sweeping = first; lead.snap(); lead.start(1, first ? LEAD.dandle.stand : LEAD.dandle.to); lead.snap(); }
   const lean = (e, l) => { const q = ease(sat((lead.s - 30) / 5)); e.x -= .8 * q; l.x += 1.0 * q; };      // toward the left wall, so that the windmill stays in sight past the right one
   // two dark bars and the name of the land, as in the game's other films (css/travel.css)
-  const ui = document.createElement('div'), big = document.createElement('h1'); ui.className = 'comingOut'; ui.append(document.createElement('i'), document.createElement('i'), big); big.textContent = land.name; const sign = on => { if (on) { document.body.append(ui); void ui.offsetWidth; } ui.classList.toggle('on', on); if (!on) { big.classList.remove('on'); setTimeout(() => { if (!ui.classList.contains('on')) ui.remove(); }, 1200); } };
+  const ui = document.createElement('div'), big = document.createElement('h1'); ui.className = 'comingOut'; ui.append(document.createElement('i'), document.createElement('i'), big); big.textContent = land.name; lettering(big, land.id); const sign = on => { if (on) { document.body.append(ui); void ui.offsetWidth; } ui.classList.toggle('on', on); if (!on) { big.classList.remove('on'); setTimeout(() => { if (!ui.classList.contains('on')) ui.remove(); }, 1200); } };
   function done() { listen(false); if (t < 0) return; t = -1; sweeping = false; own.views.drive(null); lead.stop(); env.st.frozen = 0; env.st.invuln = .6; const h = env.hero(); if (h) { (h.bloom ??= {}).arrived = 1; env.save(); } sign(false); told = true; own.views.look({ from: [eye.x, eye.y, eye.z], to: [look.x, look.y, look.z], cut: true }); home = 2; }
   function show(on) { for (const m of rock.over) m.visible = on; }
   return {

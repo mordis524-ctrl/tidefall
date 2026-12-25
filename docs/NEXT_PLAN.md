@@ -1,5 +1,8 @@
 # Next plan
 
+## ON PAUSE (the owner, Dec 25, 1:17 pm): first the deep dive on reworking the game
+Nothing extra gets built until he and Claude have done it. The question: does Tidefall leave the click and run view from above, so players can look at the world and see where they could go? Not decided. Start with docs/research/19-open-camera.md on the branch `open-camera`: his answers, what other games do, what a yes would cost. The plans below stay as they are until then.
+
 ## START HERE (updated 2026-12-24, evening)
 **Decided by the owner, Dec 24 (evening), newest first. These win over anything older below.**
 - **Goal: Chapter 1 ready for testers.** Mechanics first. Story and cutscenes come last.

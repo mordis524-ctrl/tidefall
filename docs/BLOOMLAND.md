@@ -87,7 +87,7 @@ Everything in docs/NEWLAND.md ("How real heights work", "A model piece") holds. 
 - **Names** are working names: all of them stand in `spots`, `finds` and the two foe tables.
 - **After a change of the shape** run `node tools/land/bakeCliffs.mjs`, then `node tools/land/check.mjs bloomland`.
 
-**Not there yet:** a place title, music of its own, orange weapons for the two bosses, a loading picture. The pass has a loading screen in its middle, because the land is a page of its own. After a boss win his hill is empty until the rematch.
+**Not there yet:** music of its own, orange weapons for the two bosses, a loading picture. The pass has a loading screen in its middle, because the land is a page of its own. After a boss win his hill is empty until the rematch.
 
 ## The windmill and the pass (Dec 25, branch `night/windmill-pass`, switches `windmill` and `squeeze`, both off)
 **The windmill** has a chapter of its own at the end: "The windmill, second version".
@@ -161,3 +161,22 @@ Different judges, so a few tenths up or down are noise. After pass 3 three small
 **Checked:** no new shader during the film (353 before and after), clicks on the ground, the door and into the sky, one walk all the way around, `check.mjs bloomland` all good, ad-blocker check good, and with the switch off, after merging the newest `main`: title, Applebell, Keep, Bellwake, Redmoon, demo, Dandledown, no errors, none of the mill's files loaded.
 **Not checked:** real FPS, a person playing, a fight right in front of the mill, sounds by ear, two players, touch and pad.
 **Good to know:** near the mill the game draws 1.1 to 1.2 million triangles (first version up to 1.0, here on High). If it is slow: `cast` of the vines in mill.js, then the leaves in vines.py. The model grew from 3.7 to 5.3 MB, only loaded with the switch on. With the camera low the upper half of the picture is sky: a click there does nothing.
+
+## Looking out, hills that give way, a title card (Dec 25, afternoon, branch `dandle/look-out`, switches `softHills` and `butterflyView`, both off)
+From the owner's first walk: the seed at the entrance took him along at once, the mountain on the left hid everything and swallowed his clicks, some dandelions blinked, and one can't look ahead.
+
+| What was wrong | Why | Now |
+|---|---|---|
+| The entrance seed takes him along | Walking within a meter was enough | Only a click on it does (`clickAt` in rides.js) |
+| The mountain on the left | On the south shelf the camera stood **inside** the hill: a white hole in the picture, and every click landed on the camera | Clicks leave the hill first (`outOfHills` in js/land/lift.js, always on here). With `softHills` the hill turns to mist around him and the ground goes on inside it (veil.js, numbers js/data/land/bloomVeil.js) |
+| Blinking dandelions | One of the head pictures is number 2. On its way through the graphics card it sometimes arrived as 1.9999, and then the head was gone for one frame | Rounded, puffs.js |
+| He stood behind the ability bar on the balcony | The camera looked 6.5 m ahead | 3.5 m |
+
+- **The mist** (`softHills`): the land is drawn with a soft hole and a thin second picture of the same hill lies in it (22%). Every spot works out for itself, from the real heights, whether open ground is hidden behind it. Nothing pops, nothing is dotted, tall dandelions, enemies and everything north of him are never touched. What is mist lets clicks through. New rock in this land goes through `veil.paint(material, 'hole')` and `veil.twin`.
+- **Where it is needed:** `node tools/land/blocked.mjs bloomland` (about 1,550 of 77,800 square meters, nearly all along the south wall, at the entrance). **Does it work:** `node tools/land/veil.mjs 80`: hero in sight on 80 of 80 hidden spots, 1,358 of 1,364 clicks right.
+- **The butterfly's view** (`butterflyView`, B or the button under the small map): butterflyView.js, numbers and words js/data/land/bloomView.js. Drag turns, the wheel goes higher, B, Esc or any ability key comes down, a hit brings him down at once, never in a fight. In the forest it rises over the heads. `met` is the place for "only after he has met the butterfly".
+- **A lower camera, to try:** `&tilt` (45 degrees instead of 52.8) or `&tilt=48`.
+- **Title card:** tools/atelier/zone_titles/place_dandle.py. The word is one dandelion: yellow petals, then white down, and at the end the seeds fly off.
+- **Viewpoints (his idea, not built):** finding all of a zone's viewpoints unlocks something that belongs to that zone, a cosmetic or a menu look, once for all heroes. They never make the butterfly better, because nobody should have to do them again on every hero.
+- **Cost:** in the game's own view up to 12 more draws and 30,000 more triangles while a hill gives way, nothing otherwise. Up with the butterfly 0.5 to 1.0 million triangles, like the lookouts. Nothing new is built in play.
+- **Not checked:** real FPS (no graphics card here), sounds by ear, two players, the ad-blocker lists (not reachable from here; new files: veil.js, butterflyView.js, bloomVeil.js, bloomView.js, lookOut.css), touch and pad (a controller can't click a seed yet), a long fight beside a hill of mist.

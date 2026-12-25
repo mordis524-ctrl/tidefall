@@ -3,14 +3,14 @@
   <id>-light.webp  the same picture under a second light: the game slides a soft window over it, so light travels across the letters
   <id>-small.webp  the letters alone (later visits)
   python3 tools/atelier/zone_titles/make.py <place> <raw folder> [--w 1920] [--samples 64] [--only full,light,small,depth] [--grade] [--out folder] (grade = no rendering, only the paint-over; out = write the pictures somewhere else, for drafts)
-places: keep ice ember vale green. About ten minutes a place on two slow cores."""
+places: keep ice ember vale green dandle. About ten minutes a place on two slow cores."""
 import sys,importlib,time,json
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from stage import *
 import stage
 A=sys.argv; arg=lambda k,d:A[A.index('--'+k)+1] if '--'+k in A else d
-IDS=dict(keep='drownedKeep',ice='iceCaverns',ember='emberDepths',vale='bellwake',green='applebellGreen')
+IDS=dict(dandle='bloomland',keep='drownedKeep',ice='iceCaverns',ember='emberDepths',vale='bellwake',green='applebellGreen')
 name=A[1]; RAW=Path(A[2]); RAW.mkdir(parents=True,exist_ok=True); W=int(arg('w',1920)); mod=importlib.import_module('place_'+name); only=arg('only','full,light,small,depth').split(','); t0=time.time(); guard(float(arg('mem',1.5)))
 if '--grade' not in A:
     P=mod.build(int(arg('samples',64))); print('built',round(time.time()-t0),flush=True); S=stage.S

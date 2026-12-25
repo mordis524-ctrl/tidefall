@@ -72,5 +72,5 @@ export function createViews({ player, st, enemies, scene, land, lift, toast }) {
     if (fog === undefined) return;
     camera.position.copy(pos); camera.quaternion.copy(rot); camera.updateMatrixWorld(); if (scene.fog) scene.fog.density = fog; fog = undefined;
   }
-  return { look, drive, lift, H, update, frame, restore, reset() { spot = null; blend = still = 0; shot = null; back?.(); back = null; }, get far() { return Math.max(blend, shot || driven ? 1 : 0); }, filming: () => !!shot };
+  return { look, drive, lift, H, update, frame, restore, reset() { spot = null; blend = still = 0; shot = null; back?.(); back = null; }, get far() { return Math.max(blend, shot ? 1 : driven ? 1 - driven.k : 0); }, filming: () => !!shot };
 }
