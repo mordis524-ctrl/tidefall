@@ -68,7 +68,7 @@ export function createFight(O) {
     },
     airHit(name, way) { mine = choose(); aim = mine ? angle(mine) : way; player.rotation.y = aim; land(name, SWINGS[name].power, false); aim = null; if (name === 'airLight') O.jump.target.struck(P, SWINGS[name].reach); },
     // one frame of his feet (js/game/wasd.js): the way he runs, or null
-    walk() { const keys = O.playing ? moveDir() : null; st.target = null; if (keys) { G.moving = false; if (st.pick) st.pick = null; looks.cancelTalk?.(); folk?.cancel(); } G.held = false; return keys; },
+    walk() { const keys = O.playing ? moveDir() : null; st.target = null; if (keys) { G.moving = false; if (st.pick) st.pick = null; looks.cancelTalk?.(); folk?.cancel(); } G.held = false; return O.jump.air ? null : keys; },          // in the air jump.js carries him, and the rules for feet have no say
     // blows that are coming from outside the picture: js/game/offScreen.js puts the mark on that edge
     threat(add) { for (const [e, f] of G.vale.foes?.live || []) if (!e.dead && !e.calm && !QUIET.has(f.state) && far(e) < BEHIND.near) add(e, at(e).x, at(e).z); },
     nearMiss, draw,

@@ -57,13 +57,16 @@ export function createHands(O) {
     const cam = O.camera, p = new THREE.Vector3(seed.r.from[0], seed.g.position.y - O.base + 2, seed.r.from[1]).project(cam); if (p.z < 1) O.G.vale.clickAt({ x: seed.r.from[0], y: 0, z: seed.r.from[1] }, { clientX: (p.x + 1) / 2 * innerWidth, clientY: (1 - p.y) / 2 * innerHeight }); return true;
   }
 
+  // The Bag and the map stop the game's own pictures, so this looks by itself whether the mouse belongs to him or to the game
+  let going = true; (function watch() {
+    if (!going) return; requestAnimationFrame(watch); const play = O.playing, now = performance.now(); if (caught && (!play || padKeys())) letGo(); else if (!caught && play && !padKeys() && !document.hidden && document.hasFocus() && now > again) { again = now + 600; if (navigator.userActivation?.hasBeenActive !== false) grab(); }
+    const h = !play || caught || !!padKeys(); if (hint.hidden !== h) hint.hidden = h;
+  })();
   const api = {
     get caught() { return caught; }, get rest() { return rest; }, get side() { return side; }, get pad() { return !!padKeys(); }, press, release, keys, use,
     // once a frame: the picture turns by what the hand did since the last one
     look(dt) {
       if (stage?.active) return; const S = O.screen.settings, play = O.playing; rest += dt;
-      if (caught && (!play || padKeys())) letGo(); else if (!caught && play && !padKeys() && !document.hidden && document.hasFocus() && (again -= dt) < 0) { again = .6; if (navigator.userActivation?.hasBeenActive !== false) grab(); }
-      hint.hidden = !play || caught || !!padKeys();
       if (mx || my) { if (play) { const k = C.mouse * S.speed; rig.turn(mx * k, my * k * (S.flip ? -1 : 1)); rest = 0; if (O.fight.locked) { flickX += mx; if (Math.abs(flickX) > AIM.flickMouse) { O.fight.next(Math.sign(flickX)); flickX = 0; } } } mx = my = 0; }
       if ((flickT -= dt) < 0) { flickT = .125; flickX *= .3; }
       if (!padKeys()) side = 0;
@@ -86,7 +89,7 @@ export function createHands(O) {
         if (s.up[b]) { if (!skillHeld[b]) release(what); skillHeld[b] = false; }
       }
     },
-    stop() { off.abort(); letGo(); hint.remove(); },
+    stop() { going = false; off.abort(); letGo(); hint.remove(); },
   };
   return api;
 }

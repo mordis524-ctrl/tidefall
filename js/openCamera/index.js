@@ -60,16 +60,16 @@ export function createOpen(game) {
     const S = O.screen.settings; rig.step(d, { x: P.x, z: P.z, y, vx: O.jump.air ? 0 : v.x, vz: O.jump.air ? 0 : v.z, far: S.far, fov: S.fov, fight: calm > 0 }); return true;
   }
   O.place = cam => { const o = rig.out; cam.position.set(o.x, o.y - lift.base, o.z); cam.rotation.set(-o.pitch / DEG, -o.yaw / DEG, 0, 'YXZ'); if (Math.abs(cam.fov - o.fov) > .02) { cam.fov = o.fov; cam.updateProjectionMatrix(); } };
-  Object.assign(O, {
+  Object.defineProperties(O, Object.getOwnPropertyDescriptors({      // not Object.assign: that would ask `flying` and `aiming` only once
     camera(d) { if (ended || !step(d)) return false; O.place(camera); return true; },
     // the ground moved up or down a little since the camera was placed: put it right before anything is drawn (js/land/bloom/index.js)
     settle(cam) { if (ended) return; O.place(cam); const hide = rig.out.dist < C.fade && !O.jump.dark; if (hide !== O.hidden) { O.hidden = hide; if (heroModel.body) heroModel.body.visible = !hide; } if (scene.fog) scene.fog.density = land.farFog; O.screen.bars(cam); O.fight.draw(cam); O.screen.step(dt); },
-    walk: () => O.fight.walk(), get flying() { return O.jump.air; }, get aiming() { return O.fight.aiming; }, get height() { return 0; },
+    walk: () => O.fight.walk(), get flying() { return O.jump.air; }, get aiming() { return O.fight.aiming; },
     pad: (s, d) => O.hands.padStep(s, d), get useKey() { return O.screen.useKey(); }, threat: list => O.fight.threat(list),
     // things to use that the old game only knows by a click: the giant seeds (js/land/bloom/rides.js)
     *things() { for (const s of G.vale.parts.find(p => Array.isArray(p.seeds) && p.clickAt)?.seeds || []) if (s.k > .6) yield { x: s.r.from[0], z: s.r.from[1], up: 1.6, far: 4, text: 'Hold on to the seed', run: () => O.hands.use(true) }; },
     stop(why) { ended = true; lend(null); setTurn(null); html.classList.remove('openCam'); O.hands.stop(); O.screen.stop(); O.body.stop(); camera.fov = plain.fov; camera.updateProjectionMatrix(); G.vale.lookFar = false; G.open = null; if (why) game.toast(why); },
-  });
+  }));
   globalThis.tfOpen = O;      // for automated checks
   return O;
 }

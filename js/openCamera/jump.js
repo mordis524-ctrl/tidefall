@@ -7,17 +7,22 @@ import { moveDir } from '../controls/moveKeys.js';
 export const TARGET = { at: [-10, 80], high: 3.1, r: .62, back: 4 };      // the floating target near the start
 export function createJump(O) {
   const { G, st, game, P, player, lift, H } = O, { sfx, walkable, burst, heroModel } = game, UP = 2 * J.high / J.up ** 2, DOWN = 2 * J.high / J.down ** 2;
-  let air = false, y = 0, vy = 0, vx = 0, vz = 0, floor = 0, start = 0, held = false, early = 9, safe = null, hit = false, slam = false, fall = 0, slide = 0, hang = 0, goal = null, since = 9;
+  let air = false, y = 0, vy = 0, vx = 0, vz = 0, floor = 0, start = 0, held = false, early = 9, safe = null, hit = false, slam = false, fall = 0, slide = 0, hang = 0, goal = null, since = 9, scrape = 0;
   const cover = document.createElement('div'); cover.id = 'ocDark'; document.body.append(cover);
   const ok = (x, z) => walkable(x, z) && H.clearAt(x, z) > .05, can = () => O.playing && !st.jump && !st.dodge && !(st.frozen > 0) && !(st.gather > 0) && st.spin <= 0 && lift.air == null && !lift.hero.under;
   function off() {
-    O.fight.breakOff(); const s = moveDir(), v = 6.5 * (1 + (st.ms || 0)); air = true; hit = slam = false; hang = slide = 0; goal = null; y = floor = start = lift.heroY; vy = UP * J.up; vx = s ? s.x * v : 0; vz = s ? s.z * v : 0; G.moving = false; G.vale.clearSeat?.(); O.body.play('jump', .6, { stay: true }); sfx('jump', { volume: .55 });
+    O.fight.breakOff(); const s = moveDir(), v = 6.5 * (1 + (st.ms || 0)); air = true; hit = slam = false; hang = slide = scrape = 0; goal = null; if (!safe || Math.hypot(safe.x - P.x, safe.z - P.z) > 10) safe = { x: P.x, z: P.z }; y = floor = start = lift.heroY; vy = UP * J.up; vx = s ? s.x * v : 0; vz = s ? s.z * v : 0; G.moving = false; G.vale.clearSeat?.(); O.body.play('jump', .6, { stay: true }); sfx('jump', { volume: .55 });
   }
   // the nearest place he can stand, a little lower or as high as he is now
   function nearest(x, z, top) { for (let r = .4; r < 9; r += .5) { let best = null, low = 1e9; for (let i = 0; i < 16; i++) { const a = i * .3927 + r, X = x + Math.sin(a) * r, Z = z + Math.cos(a) * r, g = H.groundAt(X, Z); if (ok(X, Z) && H.clearAt(X, Z) > .3 && g < top + .6 && g < low) { low = g; best = [X, Z]; } } if (best) return best; } return null; }
   function down() {
     air = false; lift.air = null; since = 0; P.y = game.groundY(P.x, P.z); if (slam) { O.fight.airHit('airHeavy', player.rotation.y); O.body.play('slam', .5); G.shake = Math.max(G.shake, .12); sfx('land'); }
     else { O.body.play('land', .3); sfx('land', { volume: .4 }); } burst(P.x, .15, P.z, new THREE.Color(1.2, 1.1, .9), slam ? 12 : 6); slam = false; if (early < J.early && can()) off();
+  }
+  // is there a drop where he is heading? Then he is helped over the lip and nothing holds him
+  function over() {
+    let ux = vx, uz = vz, l = Math.hypot(ux, uz); if (l < 1.5) { ux = H.groundAt(P.x - .6, P.z) - H.groundAt(P.x + .6, P.z); uz = H.groundAt(P.x, P.z - .6) - H.groundAt(P.x, P.z + .6); l = Math.hypot(ux, uz); if (l < .3) return false; } ux /= l; uz /= l; let low = 1e9; for (let d = 1; d <= 5; d += 1) low = Math.min(low, H.groundAt(P.x + ux * d, P.z + uz * d));
+    if (low > y - 3.5) return false; if (Math.hypot(vx, vz) < 5) { vx = ux * 5; vz = uz * 5; } return true;
   }
   const me = {
     get air() { return air; }, get y() { return y; }, get floor() { return floor; }, get dark() { return fall > 0; }, get safe() { return safe; },
@@ -26,8 +31,8 @@ export function createJump(O) {
     reset() { air = false; lift.air = null; fall = 0; cover.style.opacity = 0; safe = null; },
     step(dt) {
       early += dt; since += dt; soon(dt); target(dt);
-      if (fall > 0) return dropped(dt); if (!air) { if (!st.jump && !st.dodge && ok(P.x, P.z) && H.clearAt(P.x, P.z) > .7) safe = { x: P.x, z: P.z }; if (held && early < J.late && can()) off(); return; }
-      if (st.dead) return down(); P.x += 0;
+      if (fall > 0) return dropped(dt); if (!air) { if (!st.jump && !st.dodge && ok(P.x, P.z) && H.clearAt(P.x, P.z) > .5) safe = { x: P.x, z: P.z }; if (held && early < J.late && can()) off(); return; }
+      if (st.dead) return down();
       if (hang > 0) { hang -= dt; vy = slam ? 0 : Math.max(vy, .6); if (hang <= 0 && slam) vy = -J.slam; } else vy = slam ? -J.slam : Math.max(-22, vy - (vy > 0 ? UP : DOWN) * dt); y += vy * dt;
       // steering in the air
       const s = moveDir(), v = 6.5 * (1 + (st.ms || 0)), k = 1 - Math.exp(-dt * 7 * J.steer); if (!slam && !goal) { vx += ((s ? s.x * v : 0) - vx) * k; vz += ((s ? s.z * v : 0) - vz) * k; if (s) { const a = Math.atan2(s.x, s.z), d = Math.atan2(Math.sin(a - player.rotation.y), Math.cos(a - player.rotation.y)); player.rotation.y += d * Math.min(1, dt * 9); } } else if (slam) { vx *= 1 - Math.min(1, dt * 8); vz *= 1 - Math.min(1, dt * 8); }
@@ -36,7 +41,8 @@ export function createJump(O) {
       if (vy <= 0 && y <= top + .02) {
         if (ok(P.x, P.z) && top - g < .35) { y = g; lift.air = y; return down(); }
         // a rock, a roof, a steep wall: he slides off to the nearest place where he can stand
-        if (!goal) { const n = nearest(P.x, P.z, y); if (!n) return drop(); goal = n; slide = 0; if (slam) slam = false; O.body.play('fall', 0, { stay: true }); } y = Math.max(y, Math.min(top, y + .4)); vy = Math.min(vy, -2);
+        scrape += dt; if (!goal && scrape < .6 && over()) { y = Math.max(y, g + .05); vy = Math.min(vy, -3); }          // the lip at the edge of the land, or the top of a cliff: over it he goes
+        else { if (!goal) { const n = nearest(P.x, P.z, y); if (!n) return drop(); goal = n; slide = 0; if (slam) slam = false; O.body.play('fall', 0, { stay: true }); } y = Math.max(y, top); vy = -2; }
       }
       if (goal) { slide += dt; const dx = goal[0] - P.x, dz = goal[1] - P.z, d = Math.hypot(dx, dz) || 1, q = Math.min(d, J.slide * dt); P.x += dx / d * q; P.z += dz / d * q; vx = vz = 0; if (d < .3 && y <= H.groundAt(P.x, P.z) + .5 || slide > 2) { P.x = goal[0]; P.z = goal[1]; y = H.groundAt(P.x, P.z); lift.air = y; return down(); } }
       else if (y < start - J.deep && !ok(P.x, P.z) && g < start - J.deep) return drop();

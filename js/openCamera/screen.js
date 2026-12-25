@@ -5,7 +5,7 @@ import { onPad, padKeys } from '../controls/scheme.js';
 import { glyph, padIcon, withGlyphs } from '../ui/padIcons.js';
 
 const $ = id => document.getElementById(id), el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
-const CSS = `#ocKeys{position:fixed;right:max(14px,2vw);bottom:max(14px,2.4vh);z-index:12;display:grid;grid-template-columns:auto auto;gap:5px 14px;pointer-events:none;color:#f4fffd;font:700 max(14px,min(1.05vw,20px))/1.2 Nunito,system-ui,sans-serif;text-shadow:0 0 4px #07122e,0 1px 3px #07122e,0 0 2px #07122e}
+const CSS = `#ocKeys{position:fixed;right:max(14px,2vw);bottom:max(48px,7.5vh);z-index:12;display:grid;grid-template-columns:auto auto;gap:5px 14px;pointer-events:none;color:#f4fffd;font:700 max(14px,min(1.05vw,20px))/1.2 Nunito,system-ui,sans-serif;text-shadow:0 0 4px #07122e,0 1px 3px #07122e,0 0 2px #07122e}
 #ocKeys div{display:flex;align-items:center;gap:7px}#ocKeys .pad-ic{width:1.9em;height:1.9em}#ocKeys b{min-width:2.2em;padding:.1em .45em;border-radius:7px;background:#07122ed9;color:#ffe08a;text-align:center;font-weight:800}#ocKeys .on span{color:#ffe08a}
 .inMenu #ocKeys,.led #ocKeys,.landFilmOn #ocKeys,.qTalking #ocKeys{display:none}
 #ocCatch{position:fixed;left:50%;top:62%;transform:translate(-50%,-50%);z-index:30;padding:.5em 1.3em;border-radius:99px;background:#07122ed9;color:#ffe08a;font:800 max(17px,1.5vw)/1.3 Nunito,system-ui,sans-serif;pointer-events:none}
