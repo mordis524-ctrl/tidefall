@@ -75,7 +75,7 @@ All switched off in the normal game. Every link was opened: no page errors. No v
 |---|---|---|---|---|
 | **How they stand now (live, Dec 25)**: Warrior, Riftbound | https://mordis524-ctrl.github.io/tidefall/?play&zone=applebellGreen&lvl=12&cls=warrior&gear=Riftbound | Open the Bag (I) for a close look. Does anything still look bent? | 9 | |
 | Warrior, his normal sword | https://mordis524-ctrl.github.io/tidefall/?play&zone=applebellGreen&lvl=12&cls=warrior | The same | 9 | |
-| Rogue, two blades | https://mordis524-ctrl.github.io/tidefall/?play&zone=applebellGreen&lvl=12&cls=rogue&gear=Amethyst%20Reaver | The same | 9 | |
+| Rogue, two blades | https://mordis524-ctrl.github.io/tidefall/?play&zone=applebellGreen&lvl=12&cls=rogue&gear=Amethyst%20Reaver | Do her legs look straight now? | 9 | "Bow-legged, like she's riding a horse" (Dec 25, 12:32 am). Fixed Dec 25: knees in line, feet closer. The Warrior had it a little too, also fixed. Shields: not needed for now, maybe for a juggernaut some day |
 | **Riftbound, the Warrior's sword** (his Meshy model, real metal, a test item) | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=12&cls=warrior&gear=Riftbound | Badass enough? Right size? Open the Bag (I) and point at it, too | 9 | |
 | **Amethyst Reavers, the Rogue's pair** | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=12&cls=rogue&gear=Amethyst%20Reaver | Do both sit right in her hands? Still too big for daggers? | 8.5 | |
 | **Voidreaper, the Mage's scythe** | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=12&cls=mage&gear=Voidreaper | Only the look for now: he carries it like a staff. Blade out to the side, or pointing ahead? | look 9, hold 7 | |
