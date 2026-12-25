@@ -12,7 +12,7 @@ smooth = lambda a, b, v: (lambda t: t*t*(3-2*t))(np.clip((v-a)/(b-a), 0, 1)); L 
 VIOLET = L(['#1d1236', '#3a2660', '#5f4689', '#8f74b4', '#c3aad6']); PLUM = L(['#2a1238', '#54265c', '#84447c', '#b87aa4', '#e2b4cc']); CORAL = L(['#6a2446', '#b04658', '#ea7862', '#fba078', '#ffd0a0']); ROSE = L(['#5a1c48', '#94345a', '#cc5464', '#ee8272', '#ffb894']); PEACH = L(['#94485a', '#d47c68', '#fbb082', '#ffd0a0', '#ffecca']); CREAM = L(['#b47470', '#e2ac8c', '#ffdcac', '#fff0d0', '#fffaf0']); DUSK = L(['#2a1c50', '#4c3a80', '#7c68ac', '#b0a0d0', '#e0d4ec'])
 MOSS1 = L(['#0f4a44', '#1f7a5c', '#4fb070', '#a4dc84']); MOSS2 = L(['#2c7040', '#58a848', '#a4d850', '#e0f070'])
 def pal(P, v): v = np.clip(v, 0, .9999)*(len(P)-1); i = v.astype(int); f = (v-i)[..., None]; return P[i]*(1-f)+P[i+1]*f
-warm = (lambda s: smooth(17, 37, s)) if VALE else (lambda s: .82+.18*smooth(5, 22, s))         # how far the stone has turned from violet to coral
+warm = (lambda s: smooth(17, 37, s)) if VALE else (lambda s: .97+.03*smooth(5, 22, s))         # how far the stone has turned from violet to coral
 def vnoise(x, y, seed):                                                                        # soft noise on a grid
     r = np.random.default_rng(seed); G = r.random((256, 256)); xi, yi = np.floor(x).astype(int), np.floor(y).astype(int); u, v = x-xi, y-yi; u = u*u*(3-2*u); v = v*v*(3-2*v); g = lambda a, b: G[a % 256, b % 256]; return (g(xi, yi)*(1-u)+g(xi+1, yi)*u)*(1-v)+(g(xi, yi+1)*(1-u)+g(xi+1, yi+1)*u)*v
 def cells(x, y, size, seed):                                                                   # flat chips: every point belongs to the nearest seed
@@ -24,13 +24,13 @@ def cells(x, y, size, seed):                                                    
 def wall(side, seed):
     r = np.random.default_rng(seed); st = .085; s = np.arange(S0[0], S0[-1], st); high = (11.6 if VALE else 10.9)+1.5*np.sin(s*.33+side)+.9*np.sin(s*.9+seed); 
     if VALE: high = (6.6+(high-11.6)*.45+(high-6.6-(high-11.6)*.45)*smooth(17, 27, s))*smooth(3.2, 9, s)+1.2*(1-smooth(3.2, 9, s))
-    else: high = high+1.2-(6.7)*smooth(34, 42, s)
+    else: high = high+1.2-(6.7)*smooth(31, 39, s)
     ny, nw = 150, 34; v = np.linspace(0, 1, ny); w = np.linspace(0, 1, nw+1)[1:]; SS = np.repeat(s[:, None], ny, 1); Y = -.7+(high[:, None]+.7)*v[None]
     # the line the rock follows
     if VALE: base = 2.95+.16*np.maximum(0, Y)-1.25*smooth(3.5, 9, Y)*smooth(14, 22, SS)+.35*np.sin(SS*.7+side*2)+(1-smooth(4, 9, SS))*2.2
     else:
         T = np.array([q['side'][0 if side < 0 else 1] for q in rows]); T = np.minimum.reduce([np.roll(T, k, 0) if 0 else T[np.clip(np.arange(len(T))+k, 0, len(T)-1)] for k in (-2, -1, 0, 1, 2)]); lv = np.arange(T.shape[1])*.5; fi = (SS-S0[0])/.5; i0 = np.clip(fi.astype(int), 0, len(S0)-2); f = np.clip(fi-i0, 0, 1); hh = np.clip(Y/.5, 0, len(lv)-1.001); j0 = hh.astype(int); g = hh-j0
-        base = (T[i0, j0]*(1-g)+T[i0, j0+1]*g)*(1-f)+(T[i0+1, j0]*(1-g)+T[i0+1, j0+1]*g)*f; base = base-.60-.30*smooth(.8, 2.6, Y)-.75*(1-smooth(-.3, 1.5, Y))+.6*smooth(6, 10, Y); base = np.clip(base-.30*(1-smooth(2, 4, Y)), 2.35, 9.5)
+        base = (T[i0, j0]*(1-g)+T[i0, j0+1]*g)*(1-f)+(T[i0+1, j0]*(1-g)+T[i0+1, j0+1]*g)*f; base = base-.60-.30*smooth(.8, 2.6, Y)-.75*(1-smooth(-.3, 1.5, Y))+.6*smooth(6, 10, Y); base = base+(.95*smooth(22, 26, SS)*(1-smooth(33, 36.5, SS))*smooth(.8, 2.4, Y) if side < 0 else 0); base = np.clip(base-.30*(1-smooth(2, 4, Y)), 2.35, 9.5)
     # layers and blocks
     warp = .42*np.sin(s*.19+seed)+.18*np.sin(s*.53+2*seed); yb = [-1.2]; kinds = []
     while yb[-1] < 19: thin = r.random() < .27 and kinds and kinds[-1] != 3; yb.append(yb[-1]+(r.uniform(.42, .62) if thin else r.uniform(1.0, 2.15))); kinds.append(3 if thin else r.choice([0, 0, 1, 2]))
@@ -86,7 +86,10 @@ if not VALE:
     for side in (-1, 1):
         s = S0[0]+.6
         while s < 40: z = rr.uniform(.7, 1.5); stone(St, place(s, side*(foot(side, s, .4)+.28), z*.18), (z*1.5, z, z*1.05), T_(.35), s, int(rr.integers(1e6)), (PLUM, ROSE) if rr.random() < .4 else None); s += rr.uniform(.8, 1.5)
-else:                                                         # pebbles where the way begins, and stones across its far end
+else:
+    for side in (-1, 1):                                      # rubble hides where the walls begin
+        for _ in range(22): s = rr.uniform(-.2, 5.5); z = rr.uniform(.4, 1.7)*(1-.06*s); stone(St, place(s, side*(foot(side, max(s, .3), .3)+rr.uniform(-.35, 1.9)), z*.12), (z*1.4, z, z*.95), T_(.4), s, int(rr.integers(1e6)), (PLUM, PEACH) if rr.random() < .4 else None)
+if VALE:                                                      # pebbles where the way begins, and stones across its far end
     for _ in range(46): s = rr.uniform(.6, 9.5); z = rr.uniform(.10, .30); stone(St, place(s, rr.choice([-1, 1])*rr.uniform(.9, 1.9), z*.2+.03), (z*1.4, z, z*.8), T_(.4), s, int(rr.integers(1e6)))
     for _ in range(16): z = rr.uniform(.4, 1.1); stone(St, place(E-rr.uniform(.1, 1.2), rr.uniform(-2.6, 2.6), z*.15), (z*1.4, z, z*.8), T_(.4), E, int(rr.integers(1e6)))
 s = S0[0]+1
@@ -134,6 +137,10 @@ if VALE:
     for _ in range(120): s = rr.uniform(1.5, 10); g = green(s); side = rr.choice([-1, 1]); tuft(place(s, side*rr.uniform(1.15, 1.95 if side > 0 else 2.7), .02), 7, rr.uniform(.22, .48), g[0], g[1])
     for _ in range(330):                                      # grass along the foot, so that the low camera sees blades
         s = rr.uniform(9, E-.4); side = rr.choice([-1, 1]); g = green(s); tuft(place(s, side*rr.uniform(1.25, foot(side, s, .1)), .02), int(rr.integers(6, 10)), rr.uniform(.28, .62), g[0], g[1])
+    for _ in range(26):                                       # thin shoots with real leaves hang between the strings of blossom
+        o = rr.uniform(-3.3, 3.3); ln = rr.uniform(1.2, 3.4); P_ = [place(8.9+rr.uniform(-.25, .25), o, 6.2)+V((.10*math.sin(k*1.2+o), 0, -ln*k/6)) for k in range(7)]; Gr.tube(P_, [.035-.003*k for k in range(7)], lin('#1c5c44'), n=4)
+        for k in range(1, 7):
+            for q in range(2): a = rr.uniform(0, 6.28); Gr.leaf(P_[k], V((math.cos(a)*.30, math.sin(a)*.30, -.22)), V((-math.sin(a), math.cos(a), 0))*.10, '#1f6e4c', '#7cc870')
     # an old branch lies across the crack; the curtain of blossom hangs from it
     P_ = [place(8.9+.35*math.sin(k*1.1), -5.0+k*1.0, 6.35+.35*math.sin(k*.75+.4)) for k in range(11)]; bark = ('#7a5078', '#94648c'); bk = [np.array(lin(c)) for c in ('#3c2438', '#6a4458', '#a0788a', '#d0aeb4')]; Q_ = [P_[min(9, k//4)]*(1-k%4/4)+P_[min(10, k//4+1)]*(k%4/4) for k in range(41)]; St.tube(Q_, [.36-.004*k+.05*math.sin(k*.9)+.03*math.sin(k*2.1) for k in range(41)], lambda t, a: tuple(bk[int(2+1.4*math.sin(a*5+t*9)+.9*math.sin(a*11-t*23)) % 4]*(.55+.45*max(0, math.cos(a-1.57)))), n=14)
     for k in range(1, 11): Gr.tube([P_[k]+V((0, 0, .1)), P_[k]+V((rr.uniform(-.5, .5), rr.uniform(-.4, .4), .7)), P_[k]+V((rr.uniform(-.9, .9), rr.uniform(-.7, .7), 1.2))], [.10, .07, .03], lin(bark[1]), n=5)
@@ -154,7 +161,7 @@ Gr = Gr2
 json.dump(FL, open(f'{DIR}/{WHO}_flowers.json', 'w'), separators=(',', ':')); print('flowers', len(FL))
 low = []
 for i, (o, _) in enumerate(HI):
-    c = o.copy(); c.data = o.data.copy(); bpy.context.scene.collection.objects.link(c); bpy.context.view_layer.objects.active = c; m = c.modifiers.new('d', 'DECIMATE'); m.ratio = 11000/tris(o); bpy.ops.object.select_all(action='DESELECT'); c.select_set(True); bpy.ops.object.modifier_apply(modifier='d'); c.name = f'low{i}'; low.append(c)
+    c = o.copy(); c.data = o.data.copy(); bpy.context.scene.collection.objects.link(c); bpy.context.view_layer.objects.active = c; m = c.modifiers.new('d', 'DECIMATE'); m.ratio = 17000/tris(o); bpy.ops.object.select_all(action='DESELECT'); c.select_set(True); bpy.ops.object.modifier_apply(modifier='d'); c.name = f'low{i}'; low.append(c)
 stones = St.mesh('Stones'); over = Ov.mesh('Over'); gre = Gr.mesh('Green', smooth=False); hang = Gh.mesh('Hang', smooth=False); print('low', [tris(o) for o in low], 'stones', tris(stones), 'over', tris(over), 'green', tris(gre), tris(hang), round(time.time()-t0), flush=True)
 # ---------------------------------------------------------------- pictures
 sc = bpy.context.scene; sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = 16; sc.cycles.use_denoising = False

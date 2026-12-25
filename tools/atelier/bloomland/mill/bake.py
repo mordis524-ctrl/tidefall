@@ -3,7 +3,7 @@
 import bpy, sys, os, math, time
 OUT = os.environ.get('MILL_OUT', '/home/claude/work/mill'); SIZE = int(sys.argv[1]) if len(sys.argv) > 1 else 2048
 bpy.ops.wm.open_mainfile(filepath=OUT+'/mill_raw.blend'); D = bpy.data.objects; sc = bpy.context.scene
-sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = 20; sc.render.bake.margin = 6; sc.cycles.use_denoising = False
+sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = 20; sc.render.bake.margin = 2; sc.cycles.use_denoising = False
 def mat(name, img):
     m = bpy.data.materials.new(name); m.use_nodes = True; t = m.node_tree; t.nodes.clear(); N = t.nodes.new; L = t.links.new
     col = N('ShaderNodeVertexColor'); col.layer_name = 'Col'; geo = N('ShaderNodeNewGeometry')
@@ -29,9 +29,9 @@ for name, parts in SETS.items():
     for n in parts: o = D[n]; o.data.uv_layers.new(name='UVMap'); o.data.materials.clear(); o.data.materials.append(m)
     pick(parts); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.smart_project(angle_limit=math.radians(58), island_margin=0, area_weight=.4, scale_to_bounds=False)
     # the ground floor stands next to the hero, the wheel and the tower are seen from further away
-    bpy.ops.uv.average_islands_scale(); bpy.ops.uv.pack_islands(margin=1.6/SIZE, rotate=True, margin_method='FRACTION'); bpy.ops.object.mode_set(mode='OBJECT'); print(name, 'uv', time.time()-t, flush=True)
+    bpy.ops.uv.average_islands_scale(); bpy.ops.uv.pack_islands(margin=5/SIZE, rotate=True, margin_method='FRACTION'); bpy.ops.object.mode_set(mode='OBJECT'); print(name, 'uv', time.time()-t, flush=True)
     for n in parts:
-        pick([n]); sc.render.bake.use_clear = n == parts[0]; bpy.ops.object.bake(type='EMIT', use_clear=n == parts[0], margin=6)
+        pick([n]); sc.render.bake.use_clear = n == parts[0]; bpy.ops.object.bake(type='EMIT', use_clear=n == parts[0], margin=2)
     img.filepath_raw = f'{OUT}/{name}.png'; img.file_format = 'PNG'; img.save(); print(name, 'baked', time.time()-t, flush=True)
     f = bpy.data.materials.new(name+'_'); f.use_nodes = True; nt = f.node_tree; ti = nt.nodes.new('ShaderNodeTexImage'); ti.image = img; b = nt.nodes['Principled BSDF']; b.inputs['Roughness'].default_value = 1; nt.links.new(ti.outputs[0], b.inputs['Base Color'])
     for n in parts: D[n].data.materials.clear(); D[n].data.materials.append(f)
