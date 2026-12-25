@@ -40,7 +40,7 @@ import * as GAME from './index.js';import * as WORLD from '../world.js';import {
 const atlas=EDIT||EDITING||LAB?null:createAtlas({zone:ZONE,arena:ARENA,dungeon,player,hero:()=>G.hero, // MAP:
   ready:()=>G.running&&!!G.hero&&!st.dead&&!menuOpen()&&!$('treasure').open&&!$('hatch').classList.contains('on'), // MAP:
   pause:on=>{G.paused=on;G.running=!on&&!!G.hero&&!st.dead;if(on)saveNow();}}); // MAP:
-G.vale=ZONE.openVale?(ZONE.land?(await import("../land/land.js")).createLand:/* LAND: */(await import("../bellwake/vale.js")).createVale)({told:ZONE.land?await (await import("../land/story.js")).tells(ZONE.id):null,/* LAND: its people and quests */scene,player,camera,circles,st,enemies,banner,toast,sfx, // OPENWORLD:
+G.vale=ZONE.openVale?(ZONE.land?.make==="bloom"?(await import("../land/bloom/index.js")).createBloomland:/* BLOOM: */ZONE.land?(await import("../land/land.js")).createLand:/* LAND: */(await import("../bellwake/vale.js")).createVale)({told:ZONE.land?await (await import("../land/story.js")).tells(ZONE.id):null,/* LAND: its people and quests */scene,player,camera,circles,st,enemies,banner,toast,sfx, // OPENWORLD:
   bossScene,boss:()=>G.boss, // VESPERLOCK: the door scene and whether he is up (js/bellwake/shutGate.js)
   atlas, // MAP: give the chart access to this journey
   hero:()=>G.hero,save:saveNow,enter:travel.enter, // OPENWORLD: door discovery and run transfer

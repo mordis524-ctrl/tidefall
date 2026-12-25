@@ -22,7 +22,7 @@ export function paintGround(land, x, z, w, d, px, rim = 0, fine = true) {
   const dab = fine ? 1.05 : 2.2;
   cells(dab, (i, j, a, b) => {
     const u = a + roll(i, j, 1) * dab, v = b + roll(i, j, 2) * dab, p = kind(u, v), s = roll(i, j, 3) ** 3;
-    g.globalAlpha = .2 + .3 * roll(i, j, 4); oval(u, v, .25 + s * 2.1, .13 + s * .8, p[1 + (roll(i, j, 5) * 3 | 0)], roll(i, j, 6) * 1.4 - .7);
+    g.globalAlpha = .2 + .3 * roll(i, j, 4); oval(u, v, .25 + s * (land.dab ?? 2.1), .13 + s * (land.dab ? land.dab * .5 : .8), p[1 + (roll(i, j, 5) * 3 | 0)], roll(i, j, 6) * 1.4 - .7);
   });
   if (fine) cells(.62, (i, j, a, b) => {
     const u = a + roll(i, j, 11) * .62, v = b + roll(i, j, 12) * .62, p = kind(u, v), k = roll(i, j, 13);
@@ -39,6 +39,7 @@ export function paintGround(land, x, z, w, d, px, rim = 0, fine = true) {
   g.globalAlpha = 1;
   // ---- dirt paths ----
   for (const r of land.roads || []) if (!r.over && near(boxOf(r.pts, r.w))) way(r);
+  if (land.brush) land.brush(land, { cells, oval, roll, g, fine, near, free: (a, b) => !(land.roads || []).some(r => onWay(r, a, b, r.w / 2 + .35)) });   // BLOOM: striped flower fields
   // ---- terraces, lowest first; each one throws a soft shadow on what lies at its foot ----
   for (const q of land.terraces || []) {
     if (q.show === false) continue; const t = q.show ? { ...q, poly: q.show } : q, b = boxOf(t.poly, 2); if (!near(b)) continue;

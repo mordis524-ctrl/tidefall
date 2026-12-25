@@ -19,6 +19,7 @@ export const RARE_RULES = {
 // Rare title for each enemy type: the name over its head is "Rare <title>" (e.g. "Rare Tidecaller").
 export const RARE_TITLES = {
   sourGrapes: 'Grand Reserve', strawBoss: 'Scare Baron', downspout: 'Old Cistern', strayGate: 'Castle Gate', stack: 'Lost Milestone', goodCoat: 'Heirloom Coat',   // LAND:
+  blowball: 'Last Wish', twolip: 'Black Tulip', looseKite: 'Sunday Kite', haymaker: 'Golden Harvest',   // BLOOM:
   sailor: 'Tidecaller', archer: 'Wraith Gunner', skeleton: 'Grave Lord', crab: 'Pearlback',
   frostTitan: 'Frost Warden', frostColossus: 'Crystal Colossus',
   lavaBeetle: 'Cinder Scarab', flameSkull: 'Wailing Skull', salamander: 'Flame Oracle', cinderSnail: 'Hearthkeeper', snowglobeImp: 'Blizzard Imp', icicleLobber: 'Glacier Gunner', basaltBrute: 'Basalt Warlord',

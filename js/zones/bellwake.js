@@ -1,5 +1,6 @@
 import {DOORS,VALE_ROUTE} from '../data/bellwakeDoors.js';
 import {NEW} from '../data/newLooks.js';
+import {inPass,nearPass} from '../data/land/bloomPass.js';   // BLOOM: the way out in the north-east
 import {more,rule} from '../data/demo/places.js';   // DEMO: the cave and the high place. The ground worker has no page address, so there `NEW.demo` is always off
 // All positions are x,z. North is up. The shallows are wadeable up to the white surf.
 export const radius=132, grotto=[-202,0], den=[0,-104], landing=[0,104];
@@ -57,7 +58,8 @@ export function wet(x,z){
   if(((dx*c+dz*s)/pool.rx)**2+((dz*c-dx*s)/pool.rz)**2<1)return true;
   return x>-160&&water.some(([a,b])=>Math.abs(a-x)<bank&&(a-x)**2+(b-z)**2<bank*bank)&&!onBridge(x,z);
 }
-export function stand(x,z){const own=NEW.demo?rule(x,z):undefined;if(own!==undefined)return own;return inside(x,z)&&!wet(x,z);}   // DEMO: rule = the hill and the cave have ground of their own
+export const passHere=(x,z)=>NEW.bloomland&&nearPass(x,z);   // BLOOM: no crags and no trees grow in the way
+export function stand(x,z){if(NEW.bloomland&&inPass(x,z))return true;/* BLOOM */const own=NEW.demo?rule(x,z):undefined;if(own!==undefined)return own;return inside(x,z)&&!wet(x,z);}   // DEMO: rule = the hill and the cave have ground of their own
 // The nearest dry spot on the way from (x, z) back to (a, b), for anything that is spawned near a bank.
 export function firm(x,z,a,b){
   for(let k=0;k<=1;k+=.1)if(stand(x+(a-x)*k,z+(b-z)*k))return [x+(a-x)*k,z+(b-z)*k];

@@ -8,6 +8,7 @@
 //   6. Elites and rares need nothing. Somebody with a name of his own: e.nameTag = his name sprite. Check: node tools/check-marks.mjs
 import { giants } from './valeGiants.js';
 import { redmoonGiants } from './land/redmoonGiants.js';
+import { bloomGiants } from './land/bloomGiants.js';   // BLOOM
 
 // ---------- how dangerous: his level minus the hero's ----------
 export const GAPS = { fair: 2, risky: 5 };   // up to 2 above you = a fair fight, 3 to 5 = risky, 6 and more = he crushes you
@@ -59,6 +60,7 @@ export const PLACES = [
   { id: 'orison', zone: 'bellwake', name: 'Orison, the Bellwhale', short: 'Orison', rises: true },
   { id: 'orren', zone: 'bellwake', name: 'Orren, Keeper of Dusk', at: [49, -97], rises: true, min: 30, on: 'duskGuardian' },
   ...redmoonGiants.map(g => ({ id: g.id, zone: 'redmoon', name: g.name, at: g.at, level: g.level })),
+  ...bloomGiants.map(g => ({ id: g.id, zone: 'bloomland', name: g.name, at: g.at, level: g.level })),   // BLOOM
   { id: 'captain', zone: 'drownedKeep', name: 'The Drowned Captain', rises: true },
   { id: 'tollkeeper', zone: 'drownedKeep', name: 'The Tollkeeper', rises: true },
   { id: 'iceTroll', zone: 'iceCaverns', name: 'The Frost Troll', rises: true },

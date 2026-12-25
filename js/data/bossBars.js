@@ -19,6 +19,7 @@
 //   path(g, b.T, from, to, inset) = the shape of the tube between two shares, to fill, stroke or clip.
 import { glassBack, glassFront, path, water } from '../hud/water.js';
 import { REDMOON_BARS } from './bossBarsRedmoon.js';   // LAND
+import { BLOOM_BARS } from './bossBarsBloom.js';   // BLOOM
 import { MINI_BARS } from './bossBarsMini.js';
 import { DUSK_BAR } from './bossBarDusk.js';   // THE GUARDIAN
 import { FORGE_BAR } from './bossBarForge.js';   // THE UNFINISHED
@@ -33,6 +34,7 @@ export const BOSS_BARS = {
     draw(g, b) { glassBack(g, b.T, b.C, 3.5); water(g, b.T, b.hp, b.C, { t: b.t * .7, wave: 1.8 + b.hit * 3, lag: b.lag, still: b.still }); glassFront(g, b.T, b.C, 3.5); },
   },
   ...REDMOON_BARS,   // LAND: Longlegs Arch, Old Vinegar, the Shepherd of No Sheep, the Hitch
+  ...BLOOM_BARS,   // BLOOM: Clockmane, the Pick-Me-Not
   ...MINI_BARS,   // the Drowned Captain, the Frost Troll, the Forge Tyrant
   // VESPERLOCK: a bar of dark wood with brass ends. In it panes of mint glass with a light behind them, one after another put out; on the
   // left his lock, whose keyhole burns brighter in every phase

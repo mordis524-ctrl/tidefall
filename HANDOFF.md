@@ -11,6 +11,12 @@
 - **Seen, not changed:** a friend doesn't see the Necromancer's skeletons at all in co-op (it was like that before).
 - **Next:** Pack Signal (jade wolf), Piercing Shot (one long arrow), Venom Cloud (vial and green poison), same switch, same files.
 
+## 2026-12-24 (9 pm) - Claude (Opus 5.6), lead: the first land attached to Bellwake, on main, off
+- **`bloomland`:** the Dandledown (working name), windy flower hills above a sea of clouds, about as big as the Redmoon Coast, levels 10 to 18. One way in: a crack behind a curtain of blossom in Bellwake's north-east rim. Four lookouts, twelve finds, four rides on seeds, four creatures of its own, Clockmane (17) and the Pick-Me-Not (34), a sealed cavern door, a gray windmill stand-in on the highest round hill.
+- **Scores:** creatures 8.5 to 9, bosses 9 and 9.5 to look at, 8.5 to fight, views from the lookouts 7 to 8.5, the land as a whole 6.8 from a strict judge (5.8 the first time). After that the giant flowers, the waterfall and the rock in the pass were repaired and not judged again. What is weak: docs/POLISH_LIST.md.
+- **Checked:** every place can be reached, 20 to 60 walkers never stuck, the way there and back, all finds and rides, no page errors, no program built in a fight, the normal game with the switch off (title, Bellwake, Applebell, Keep). **Not checked:** a person playing, a real graphics card, sound by ear, two players in the new land, other browsers.
+- **Next:** the owner walks through it and says yes or what to change. Then a place title, music, orange weapons for the two bosses, the real windmill.
+
 ## 2026-12-24 (8 pm) - Claude (Opus 5.6): danger marks and the castle guardian, on main, both off
 - **`dangerMarks`:** a small kite by elites and rares, a round seal by bosses: white = a fair fight, orange = risky, red and broken = far too strong for you. When you have grown enough, the crack closes and it turns gold, on the map too. One row per boss in js/data/bossMarks.js.
 - **`duskGuardian`:** Orren in front of the sealed castle gate, level 30 and up. Bots at 18 almost never win, careful ones at 25 to 30 do. Only the gate, nothing behind it.

@@ -14,10 +14,10 @@ export function createMarks(scene, colors) {
   function add(m) {
     const long = m.shape === 'lane', size = long ? Math.max(m.len, m.width) : m.r * 2;
     const u = { kind: { value: SHAPES[m.shape] }, k: { value: 0 }, dim: { value: 1 }, time: { value: 0 }, r: { value: m.r || 0 }, inner: { value: m.inner || 0 }, half: { value: m.half || 0 }, len: { value: m.len || 0 }, wide: { value: (m.width || 0) / 2 },
-      hole: { value: new T.Vector2(...(m.hole || [0, 0])) }, ink: { value: C(colors.ink) }, fill: { value: C(m.color || (m.shape === 'safe' ? colors.safe : colors.danger)) }, edge: { value: C(m.edge || (m.shape === 'safe' ? colors.safeEdge : colors.edge)) } };
+      hole: { value: new T.Vector2(...(m.hole || [0, 0])) }, ink: { value: C(colors.ink) }, bed: { value: colors.bed ?? .34 } /* BLOOM: bright grass needs a darker bed */, fill: { value: C(m.color || (m.shape === 'safe' ? colors.safe : colors.danger)) }, edge: { value: C(m.edge || (m.shape === 'safe' ? colors.safeEdge : colors.edge)) } };
     const mat = new T.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2,
       vertexShader: 'varying vec2 p;void main(){p=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-      fragmentShader: `varying vec2 p;uniform int kind;uniform float k,dim,time,r,inner,half_,len,wide;uniform vec2 hole;uniform vec3 ink,fill,edge;
+      fragmentShader: `varying vec2 p;uniform int kind;uniform float k,dim,time,r,inner,half_,len,wide,bed;uniform vec2 hole;uniform vec3 ink,fill,edge;
         float h(vec2 q){return fract(sin(dot(q,vec2(12.98,78.23)))*43758.5);}float n(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
         void main(){float l=length(p),d=r-l,g=l/r;                                     // d: metres inside the shape · g: 0..1, which part fills first
           if(kind==1){d=min(d,l-inner);g=(l-inner)/(r-inner);}
@@ -26,8 +26,8 @@ export function createMarks(scene, colors) {
           if(kind==4){vec2 q=abs(p)-hole;d=min(d,length(max(q,0.))+min(max(q.x,q.y),0.));g=1.-clamp(d/6.,0.,1.);}
           float w=.10+.05*n(p*2.+time);if(d<-.10)discard;float rag=.35*(n(p*1.7)-.5)+.18*(n(p*5.)-.5);
           float full=smoothstep(.06,-.06,g+rag*.35-k*1.08),rim=smoothstep(w,w*.45,abs(d)),glow=smoothstep(.9,0.,d)*.5;
-          float stroke=.75+.5*n(vec2(atan(p.x,p.y)*7.,l*3.));vec3 c=mix(ink,fill,clamp(full*stroke*.85+glow,0.,1.));float a=mix(.34,.62,full)+glow*.35;
-          if(kind==5){float s=.5+.5*sin(time*5.-l*2.6);c=mix(ink,fill,.45+.35*s);a=.34+.16*s;}
+          float stroke=.75+.5*n(vec2(atan(p.x,p.y)*7.,l*3.));vec3 c=mix(ink,fill,clamp(full*stroke*.85+glow,0.,1.));float a=mix(bed,max(bed,.62),full)+glow*.35;
+          if(kind==5){float s=.5+.5*sin(time*5.-l*2.6);c=mix(ink,fill,.45+.35*s);a=bed+.16*s;}
           c=mix(c,edge,rim);a=mix(a,.96,rim);float last=smoothstep(.86,1.,k);c=mix(c,vec3(1.,.96,.86),last*.35*(kind==5?0.:1.));
           gl_FragColor=vec4(c,a*smoothstep(-.10,.0,d)*min(1.,k*9.)*dim);}`.replace(/half_/g, 'halfA') });
     u.halfA = u.half;
@@ -80,7 +80,7 @@ const KINDS = { chip: () => new T.DodecahedronGeometry(.5, 0), drop: () => new T
 let puffMap = null;   // one soft, lumpy cloud, drawn once
 function puff() { if (puffMap) return puffMap; const cv = document.createElement('canvas'); cv.width = cv.height = 64; const c = cv.getContext('2d'); for (const [x, y, r, a] of [[32, 34, 26, .75], [22, 26, 16, .6], [42, 24, 17, .6], [30, 44, 16, .5], [46, 40, 13, .5]]) { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(255,255,255,${a})`); g.addColorStop(.55, `rgba(255,255,255,${a * .55})`); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, 64, 64); } return puffMap = new T.CanvasTexture(cv); }
 export function createBits(scene, most = 220) {
-  const sets = {}, o = new T.Object3D(), col = new T.Color();
+  const sets = {}, o = new T.Object3D(), col = new T.Color(); let hx = 0, hz = 0;   // BLOOM: where solid bits hang. A land with real heights lifts them by the ground under that point (js/land/lift.js)
   const set = kind => sets[kind] ??= (() => { const soft = kind === 'dust', mat = kind === 'chip' || kind === 'leaf' ? new T.MeshToonMaterial({ color: '#fff' }) : new T.MeshBasicMaterial({ color: '#fff', transparent: true, opacity: soft ? .5 : .9, depthWrite: false, toneMapped: kind !== 'wisp', ...(soft ? { map: puff() } : {}) });
     const m = new T.InstancedMesh(KINDS[kind](), mat, most); m.frustumCulled = false; m.count = 0; m.renderOrder = soft ? 5 : 4; m.setColorAt(0, col.set('#fff')); scene.add(m); return { m, list: [] }; })();
   // spray(kind, x, y, z, how many, colors, { speed, up, size, life, spread, pull, dir: [x, z], drag })
@@ -92,10 +92,10 @@ export function createBits(scene, most = 220) {
   function update(dt) {
     for (const k in sets) { const { m, list } = sets[k];
       for (let i = list.length - 1; i >= 0; i--) { const p = list[i]; p.t += dt; if (p.t > p.life) { list[i] = list.at(-1); list.pop(); continue; } const q = Math.exp(-p.dr * dt); p.vx *= q; p.vz *= q; p.vy = p.vy * q - p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.r += p.vr * dt; if (p.y < p.floor) { p.y = p.floor; p.vy *= -.3; p.vx *= .6; p.vz *= .6; } }
-      m.count = list.length; list.forEach((p, i) => { const v = p.t / p.life, w = p.w * (1 + p.grow * v) * (v > .7 ? (1 - v) / .3 : 1) * Math.min(1, v * 12 + .3); o.position.set(p.x, p.y, p.z); if (k === 'dust') o.rotation.set(-.93, 0, p.r * .3); else o.rotation.set(p.r, p.r * .7, p.r * .4); o.scale.setScalar(Math.max(.001, w)); o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, col.set(p.c)); });
+      if (k === 'chip' || k === 'leaf') m.position.set(hx, 0, hz); m.count = list.length; list.forEach((p, i) => { const v = p.t / p.life, w = p.w * (1 + p.grow * v) * (v > .7 ? (1 - v) / .3 : 1) * Math.min(1, v * 12 + .3); o.position.set(p.x - m.position.x, p.y, p.z - m.position.z); if (k === 'dust') o.rotation.set(-.93, 0, p.r * .3); else o.rotation.set(p.r, p.r * .7, p.r * .4); o.scale.setScalar(Math.max(.001, w)); o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, col.set(p.c)); });
       m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }
   }
-  return { spray, update, clear() { for (const k in sets) { sets[k].list.length = 0; sets[k].m.count = 0; } }, dispose() { for (const k in sets) { sets[k].m.removeFromParent(); sets[k].m.dispose(); } } };
+  return { spray, update, home(x, z) { hx = x; hz = z; }, clear() { for (const k in sets) { sets[k].list.length = 0; sets[k].m.count = 0; } }, dispose() { for (const k in sets) { sets[k].m.removeFromParent(); sets[k].m.dispose(); } } };
 }
 
 // ---- rings that run out over the ground when something heavy lands ----
@@ -110,11 +110,12 @@ export function createShocks(scene) {
 // ---- a window in a giant: what stands between the camera and the hero opens in a ragged circle, and hits make it glow ----
 // Bosses are never see-through (the owner, Dec 23): the hero shows through them instead (js/game/heroMark.js reads overHero). The window opens only with the switch off.
 export const overHero = { v: 0 };
-const patched = new WeakSet();
+const patched = new WeakMap();   // paint -> its switches: the next giant with the same paint uses the same ones
 export function giantSkin(body, { from = 2.4, open = 2.7, on = true } = {}) {
-  const u = { gwHero: { value: new T.Vector3(0, 0, -20) }, gwOpen: { value: 0 }, gwFrom: { value: from }, gwHit: { value: new T.Vector4(0, 0, 0, 0) }, gwGlow: { value: new T.Color('#ffd9a0') }, gwFade: { value: 1 } };
+  let had = null; body.traverse(o => { if (o.isMesh && !had) had = patched.get(o.material); });
+  const u = had || { gwHero: { value: new T.Vector3(0, 0, -20) }, gwOpen: { value: 0 }, gwFrom: { value: from }, gwHit: { value: new T.Vector4(0, 0, 0, 0) }, gwGlow: { value: new T.Color('#ffd9a0') }, gwFade: { value: 1 } }; u.gwFrom.value = from; u.gwFade.value = 1;
   const soften = (m, line) => {
-    if (patched.has(m)) return; patched.add(m); const was = m.onBeforeCompile, key = m.customProgramCacheKey();
+    if (patched.has(m)) return; patched.set(m, u); const was = m.onBeforeCompile, key = m.customProgramCacheKey();
     m.customProgramCacheKey = () => key + '-giant' + (line ? 'L' : ''); m.onBeforeCompile = (sh, r) => {
       was.call(m, sh, r); Object.assign(sh.uniforms, u);
       sh.vertexShader = 'varying vec3 gwP;varying float gwY;\n' + sh.vertexShader.replace(/}\s*$/, 'gwP=mvPosition.xyz;gwY=dot(mvPosition.xyz,(viewMatrix*vec4(0.,1.,0.,0.)).xyz)+cameraPosition.y;}');
