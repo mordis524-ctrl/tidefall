@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {paint as p} from '../zones/bellwake.js';
-import {carve,sculpture} from './carve.js';
+import {carve,finish,sculpture} from './carve.js';
 import {drawIcon} from '../ui/icons.js';
 
 function paint(w,h,draw){
@@ -186,8 +186,18 @@ export function doorLook(d){
   });
   const name=new T.Sprite(new T.SpriteMaterial({map:plate,depthTest:false,depthWrite:false,toneMapped:false}));
   name.scale.set(7.8,1.22,1);name.position.set(0,7.6,1.05);name.renderOrder=5;root.add(name);
-  return {root,ignite:beacon.ignite,update(t,on,dx,dz){
+  // Two bronze-bound leaves in front of the light while a story keeps this door shut. They sink into the ground when it opens.
+  let leaves=null,sunk=0,shut=false,last=0;
+  function makeLeaves(){
+    leaves=new T.Mesh(carve(o=>{
+      for(let i=-4;i<=4;i++){const a=i*.47,h=3.2+Math.sqrt(Math.max(0,2.12**2-a*a));o('box',d.stone[i%2?1:2],a,h/2,0,.45,h,.22);o('box',d.stone[0],a+.235,h/2,.02,.04,h,.24);}
+      for(const y of [.9,3.1]){o('box',p.gold,0,y,.14,4.2,.3,.12);for(let i=-4;i<=4;i++)o('gem',d.accent,i*.47,y,.23,.1,.1,.06);}
+      for(const s of [-1,1]){o('hoop',p.gold,s*.42,2.05,.26,.24,.24,.24);o('gem',p.gold,s*.42,2.32,.24,.12,.14,.08);}
+    }),finish);leaves.position.set(0,0,.72);leaves.castShadow=leaves.receiveShadow=true;leaves.userData.painted=true;root.add(leaves);
+  }
+  return {root,ignite:beacon.ignite,shut(yes){if(yes===shut)return;shut=yes;if(yes&&!leaves)makeLeaves();},update(t,on,dx,dz){
     beacon.tick(t,on);
+    if(leaves){const dt=Math.min(.1,Math.max(0,t-last));sunk+=((shut?0:1)-sunk)*(1-Math.exp(-dt*2.2));leaves.position.y=-6*sunk*sunk;leaves.visible=sunk<.97;}last=t;
     // Keep the hero visible when approaching from behind the arch.
     curtain.visible=dz>=0||Math.abs(dx)>3;
     name.visible=dz>-3&&dz<20&&Math.abs(dx)<17;

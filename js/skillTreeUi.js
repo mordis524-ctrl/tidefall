@@ -11,6 +11,8 @@ import { AWAKENINGS, TREE_RULES, TREE_COLORS, SKILL_ICONS, skillIconUrl } from '
 import { nodeState, passivesFor, tree } from './skillTree.js';
 import { values } from './skills.js';
 import { isOpen, opensAt } from './abilityUnlocks.js';   // UNLOCK
+import { tipText } from './hud/abilityTip.js';   // ABILITY TIP
+import { NEW } from './data/newLooks.js';
 import { iconInner } from './ui/icons.js';
 import { lineOf, formOf, LINE_RULES } from './data/classLines.js';
 import { nextStep } from './looks/heroLooks.js';
@@ -216,7 +218,7 @@ export function renderTree(box, h, { town, slots, act, sfx }) {
       const v = values(h, n.id), keys = Object.keys(v).filter(k => FIELDS[k]).slice(0, 4);
       const awName = t.aw[n.id] != null ? AWAKENINGS[n.id]?.[t.aw[n.id]]?.name : null;
       return { kind: n.kind === 'ult' ? `Ultimate (${keyLabel('R')})` : `Ability (${keyLabel(n.key)})`, name: awName || a.name,
-        text: (n.kind === 'ult' ? 'Grows with your class: it Awakens with your class path at level ' + LINE_RULES.advanceLevel + ' and reaches its Apex when you evolve at ' + LINE_RULES.evolveLevel + '.' : 'Rank it up, then pick one of two Awakenings that change how it works.'),
+        text: (NEW.abilityTips ? tipText(n.id, v) : /* ABILITY TIP: what it does, not how the tree works */ n.kind === 'ult' ? 'Grows with your class: it Awakens with your class path at level ' + LINE_RULES.advanceLevel + ' and reaches its Apex when you evolve at ' + LINE_RULES.evolveLevel + '.' : 'Rank it up, then pick one of two Awakenings that change how it works.'),
         st: `Rank ${p.ranks[n.id] || 0} of ${R.maxRank}`, stats: keys.map(k => `${FIELDS[k][0]} ${fmt(k, v[k])}`) };
     }
     if (n.kind === 'rank') {

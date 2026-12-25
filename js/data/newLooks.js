@@ -79,6 +79,7 @@ export const NEW = {
   fairFights: true,     // every hit has a warning, bosses fight in strings and hit hard, nothing starts off screen (js/data/bossFair.js)
   heroMark: false,      // finding your hero in a big crowd: his line, his ring, quieter enemies, bars and numbers around him (js/game/heroMark.js, numbers in js/data/heroMark.js)
   statusRow: true,      // buffs and status effects: the row of pearls over the health bar and what each one does (js/hud/statusRow.js). Blind 8.3 and 8.6
+  abilityTips: false,   // ABILITY TIP: point at an ability button (or hold a finger on it) and a bubble says what it does, with your own numbers (js/hud/abilityTip.js, words in js/data/abilityTips.js). OFF until the owner says yes; try it with &new=abilityTips
   statusLooks: true,    // the same on the body: flames, bubbles, frost, stars, ice, glass (js/data/statuses.js). On by the owner's word (Dec 23, 2:08 pm)
   vesperlock: false,    // a door in Bellwake Vale (js/bellwake/shutGate.js; everything about it in js/data/vesperlock.js)
   heroAilments: false,  // some enemies set the hero on fire or poison him for a while (numbers: AILMENTS in js/data/statuses.js), until the owner says yes
@@ -88,7 +89,8 @@ export const NEW = {
   lightFoes: false,      // SPEED: enemies are drawn with a third to a half of their triangles from the game's camera (js/game/foeBodies.js)
   fewLamps: false,       // SPEED: only the lamps that light something in this picture are real ones (js/graphics/lampPool.js, numbers in js/data/lampPool.js)
   autoSharp: false,      // SPEED: a computer that can't keep up works out fewer dots, a little softer and a lot faster (js/game/sharpen.js, numbers in js/data/sharpness.js)
-  demoFix: false,        // DEMO FIXES (owner, Dec 24, 9:49 pm; waits for his test, ?demo&new=demoFix&fps): the hero mark's stencil is no longer copied (24 FPS on Windows, js/graphics/post.js), only trees open for the hero in Bellwake, the lookout has a glow and is easier to use, Mistralune walks in the far view, no yellow trail
+  demoFix: true,         // DEMO FIXES on by the owner's word (Dec 24, 11:34 pm: 120 FPS on his 3080, it was 24): the hero mark's stencil is no longer copied (24 FPS on Windows, js/graphics/post.js), only trees open for the hero in Bellwake, the lookout has a glow and is easier to use, Mistralune walks in the far view, no yellow trail
+  smallFixes: false,     // SMALL FIXES (owner, Dec 24, 11:34 pm; waits for his test, ?demo&new=smallFixes): Lookout Hill (camera never inside the rock, clicks go through it, the race trail stays off it), the Bag's moon, birds that fly forward, the Keep's door shut until the story opens it, a hero who doesn't grow in a crowd, bubbles over everything you point at (js/hud/sayTip.js; turns abilityTips on), a cursor you can find (js/ui/cursor.js)
   readyCheck: false,    // "Are you ready?" before a dungeon, alone or for two (js/ui/ready.js, js/coop/gate.js, words in js/data/ready.js). On in the demo
   coopAggro: true,     // two players: packs split up, elites go for whoever hurt them most, bosses take turns, with a mark under the hero whose turn it is (js/coop/aggro.js, turnMark.js, numbers in js/data/coop.js)
   coopTeam: true,       // two players: War Cry and Wildheart Bloom reach the friend too (js/coop/teamHelp.js), pings on T and a sign for a friend off the picture (js/coop/pings.js)
@@ -110,6 +112,7 @@ export const NEW = {
   if (P.has('demo') && P.has('town')) NEW.coopTown = true;   // TOGETHER IN TOWN: ?demo&town
   if (P.has('opening')) NEW.opening = NEW.abilityUnlocks = true;   // OPENING
   if (on) for (const k of on.split(',')) if (k in NEW) NEW[k] = true;
+  if (NEW.smallFixes) NEW.abilityTips = true;
   if (q) for (const k of q === 'all' ? Object.keys(NEW) : q.split(',')) if (k in NEW) NEW[k] = false;
 }
 

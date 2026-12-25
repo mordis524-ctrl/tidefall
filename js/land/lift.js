@@ -12,6 +12,7 @@
 // The note for the graphics card travels in a corner of the object's own matrix that is always exactly 1 (row 4, column 4):
 // 1 + note x 2^-20. That is less than a quarter millimeter of error across the whole land, it needs no second set of
 // materials, and any new effect, whoever writes it, is lifted without knowing about heights.
+import { NEW } from '../data/newLooks.js';
 import * as THREE from 'three';
 
 let live = null;                                  // the lift of this page's land; stays null in every flat zone
@@ -207,6 +208,7 @@ float tfRead(vec2 w,bool under){
     const { origin: o, direction: d } = ray, top = 60, B = base ?? 0;
     const over = t => { at.copy(d).multiplyScalar(t).add(o); return at.y + B - H.heightAt(at.x, at.z, hero.under || (hero.bridge && hero.under)); };
     let a = 0, t = 0;
+    if (NEW.smallFixes) { while (t < 60 && over(t) <= 0) t += .35; if (t >= 60) t = 0; a = t; }   // the camera stands inside a hill: first out of it, or every click lands on the camera and he walks into the rock
     for (; t < 220; a = t, t += .35) if (over(t) <= 0) break;
     if (t >= 220) return null;
     if (d.y > 0 && t > top) return null;

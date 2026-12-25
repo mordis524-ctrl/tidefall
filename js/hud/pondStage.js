@@ -5,6 +5,7 @@
 //   place(p, camera, w)  every frame: p = his feet; w = how wide a pet standing alone is (null = the hero)
 import * as THREE from 'three';
 import { POND as P } from '../data/glassTide.js';
+import { NEW } from '../data/newLooks.js';
 
 const HERO = 1.9, load = f => { const im = new Image(); im.decoding = 'async'; im.src = P.art + f; return im; };
 const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
@@ -36,7 +37,7 @@ export function createPond() {
   function fetchArt() {   // asked for a moment after the game starts, so the first Bag opens on a finished picture
     if (art) return; art = load(P.back); padArt = load(P.pad); art.onload = () => { made = ''; };
     padArt.onload = () => { pad.material.map = padTexture(padArt); pad.material.needsUpdate = true; pad.visible = true; };
-    moon.material.map = moonTexture(); moon.visible = true;
+    moon.material.map = moonTexture(); if (NEW.smallFixes) moon.material.needsUpdate = true;   /* its paint may have been built behind the loading screen, without a picture: then it stayed a white box */ moon.visible = true;
   }
   // stands `far` meters behind him but looks as if it were right where he is, so it can never cut into him
   const behind = (m, camera, x, y, z, w, h, far) => { v.set(x, y, z).sub(camera.position); const k = 1 + far / Math.max(.5, -v.z); m.position.copy(camera.position).addScaledVector(v, k); m.scale.set(w * k, h * k, 1); };

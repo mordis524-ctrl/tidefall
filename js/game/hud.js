@@ -8,7 +8,11 @@ import { createBossBar } from '../hud/bossBar.js';
 import { createStatusRow } from '../hud/statusRow.js';   // STATUS: buffs and status effects (switch statusRow)
 import { status, HERO, FRIEND } from '../status/store.js';
 import { NEW } from '../data/newLooks.js';
-import { G, gLoot, nums, st, tmpV, learning } from './index.js';
+import { createSayTips } from '../hud/sayTip.js';   // SAY IT (switch smallFixes)
+import { createAbilityTips } from '../hud/abilityTip.js';   // ABILITY TIP (switch abilityTips)
+import { treeBonus } from '../skillTree.js';
+import { menuOpen } from '../menus.js';
+import { G, bossScene, gLoot, inv, nums, potionHeal, st, stones, tmpV, learning } from './index.js';
 
 const heroBar=GLASS&&createHeroBar();
 export const bossBar=GLASS&&createBossBar();   // skins: js/data/bossBars.js
@@ -19,6 +23,14 @@ if(rows){document.documentElement.classList.add('statusLooks');$('bottom').appen
 const hpI=$('hpb').querySelector('i'),hpS=$('hpb').querySelector('span'),xpI=$('xpb').querySelector('i');
 // SPEED: asking the page whether the bar shows makes it work out its whole layout, so it is asked eight times a second and not in every picture
 {const el=$('bottom'),ask=el.checkVisibility.bind(el);let at=-9,is=true;el.checkVisibility=o=>{if(Math.abs(G.t-at)>.12){at=G.t;is=ask(o);}return is;};}
+// ABILITY TIP: what an ability does, over its button. Works only while it is open
+if(NEW.abilityTips)createAbilityTips({now:()=>({hero:G.hero,kit:G.kit,st,quick:stones.cdMul()*(1-treeBonus(G.hero,'cdr')),heal:potionHeal()}),
+  blocked:()=>{const l=$('load');return !G.hero||!G.running||st.dead||menuOpen()||bossScene.active||inv.classList.contains('open')||(l&&l.style.opacity!=='0');}});
+// SAY IT: big bubbles for everything else you point at (js/hud/sayTip.js)
+if(NEW.smallFixes)createSayTips({blocked:()=>!G.hero||!G.running||menuOpen()||bossScene.active||inv.classList.contains('open'),spots:[
+  ['.gtPearl',()=>['Level '+st.lvl,`${Math.floor(st.xp).toLocaleString('en-US')} of ${Math.round(st.next).toLocaleString('en-US')} experience to level ${st.lvl+1}. The beads under your health fill up as you fight and finish stories.`]],
+  ['.gtGold',()=>['Gold','Enemies and chests drop it. Spend it with the shopkeepers.']],
+  ['.gtLife',()=>['Health',`${Math.ceil(st.hp)} of ${Math.round(st.maxHp)}. Press ${$('aP').querySelector('small')?.textContent||'2'} to drink a potion. You have ${st.pots}.`]]]});
 const potCdEl=$('aP').querySelector('.cd');
 const cdEls={};
 for(const k of ['Q','W','E','R','S'])cdEls[k]=$('a'+k).querySelector('.cd');

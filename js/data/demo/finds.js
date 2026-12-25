@@ -1,3 +1,4 @@
+import {NEW} from '../newLooks.js';
 // DEMO: the things to find in the Vale. One line per find; what it does is in js/demo/finds/<id>.js.
 //   { id, at:[x,z], name, line, gift, clear:[[x,z],...] }   name and line are shown when it is found, `gift` as in js/data/valeFinds.js,
 //   clear = more spots where no tree or flower may stand (4 m around each)
@@ -17,11 +18,12 @@ export const FINDS=[
     line:'It has been waiting for somebody who can sit still. It has decided that you are home.',
     egg:'pip',got:'A pet egg. It hatches in Pets',gotElse:'A Tidestone. It kept one for you',clear:open(-39,60,1,3)},
   {id:'race',at:[95,75],near:78,name:'The great race',
-    way:[[48.6,79.4],[52.4,82.8],[54.2,88],[57.5,92.5],[63.5,92],[67,96.5],[73.5,97],[78,91.5],[84,91.5],[88.5,86],[92,80.5],[93.4,76.6]],
-    days:[['DAY 9',61,89.9],['DAY 88',70.4,94.8],['DAY 214',81,88.8],['DAY 303',91.6,84.6]],
+    // the old way ran into the foot of Lookout Hill between the third and the ninth point
+    way:NEW.smallFixes?[[48.6,79.4],[52.4,82.8],[54.2,86.5],[57.5,90],[63.5,89.2],[67.5,86],[73,85.6],[77.5,89],[83.5,89],[88.5,85],[92,80.5],[93.4,76.6]]:[[48.6,79.4],[52.4,82.8],[54.2,88],[57.5,92.5],[63.5,92],[67,96.5],[73.5,97],[78,91.5],[84,91.5],[88.5,86],[92,80.5],[93.4,76.6]],
+    days:NEW.smallFixes?[['DAY 9',61,87.4],['DAY 88',70.4,83.4],['DAY 214',80.6,86.6],['DAY 303',91.6,84.6]]:[['DAY 9',61,89.9],['DAY 88',70.4,94.8],['DAY 214',81,88.8],['DAY 303',91.6,84.6]],
     line:'He set off on a Tuesday, before there was a road here. Nobody else turned up.',
     gift:{gold:[24,34],coins:6,stones:1},got:'The cup, with a Tidestone in it',
-    clear:[[49,79],[49,83],[54,88],[54,92],[58,92],[62,92],[62,88],[66,95],[70,95],[70,99],[74,97],[78,93],[82,91],[82,87],[86,89],[88,86],[92,84],[92,80],...open(94,74,1,2)]},
+    clear:[...(NEW.smallFixes?[[66,88],[70,85],[74,85],[78,88],[73,82]]:[]),[49,79],[49,83],[54,88],[54,92],[58,92],[62,92],[62,88],[66,95],[70,95],[70,99],[74,97],[78,93],[82,91],[82,87],[86,89],[88,86],[92,84],[92,80],...open(94,74,1,2)]},
   {id:'wedding',at:[-33.5,.1],name:'A small wedding',
     line:'You stood still, so you were a guest. From now on you are invited to every birthday.',
     again:'They had to begin again, and the cake is flatter than planned. You are invited all the same.',
