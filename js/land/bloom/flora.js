@@ -69,7 +69,7 @@ function opens(m, wide) {
 }
 export function materials() {
   const map = art();
-  const cards = opens(sway(leafEdge(new THREE.MeshBasicMaterial({ map, alphaTest: .44, side: THREE.DoubleSide, vertexColors: true, toneMapped: false })), '1.'), 2.3), solid = sway(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), '1.'), petal = opens(sway(new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, toneMapped: false }), '1.'), 2.6), stone = new THREE.MeshLambertMaterial({ vertexColors: true }), flat = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, toneMapped: false });
+  const cards = opens(sway(leafEdge(new THREE.MeshBasicMaterial({ map, alphaTest: .44, side: THREE.DoubleSide, vertexColors: true, toneMapped: false })), '1.'), 2.3), solid = opens(sway(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), '1.'), 2.6), petal = opens(sway(new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, toneMapped: false }), '1.'), 2.6), stone = new THREE.MeshLambertMaterial({ vertexColors: true }), flat = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, toneMapped: false });
   return { map, cards, solid, petal, stone, flat };
 }
 // ---------- the shapes: each returns [[material name, geometry], ...] ----------
@@ -82,7 +82,7 @@ const SHAPES = {
       for (let k = 0; k <= n; k++) { const t = k / n, d = .25 + t * L, y = .10 + Math.sin(t * 2.5) * .62 - t * .18, w = (.12 + .36 * Math.sin(Math.min(1, t * 1.15) * 2.7)) * (k % 2 ? .62 : 1.12) * (1 - t * .55); for (const e of [-1, 0, 1]) a.v(c * d - s * w * e, y + (e ? .05 : -.04), s * d + c * w * e, ramp(F.leaf, .15 + t * .6 + (e ? .12 : -.05) + .1 * r()), 0, 1, 0); }
       for (let k = 0; k < n; k++) for (let e = 0; e < 2; e++) { const o = base + k * 3 + e; a.idx.push(o, o + 1, o + 3, o + 1, o + 4, o + 3); }
     }
-    const heart = new THREE.IcosahedronGeometry(v === 1 ? .9 : .72, 1).attributes.position, hb = a.n; for (let i = 0; i < heart.count; i++) { const y = heart.getY(i); a.v(bend + heart.getX(i), top + .1 + y, heart.getZ(i), ramp(F.heart, .5 + y * .6), heart.getX(i), y, heart.getZ(i)); a.idx.push(hb + i); }
+    const heart = new THREE.IcosahedronGeometry(v === 1 ? .9 : .72, 1).attributes.position, hb = a.n; for (let i = 0; i < heart.count; i++) { const y = heart.getY(i); a.v(bend + heart.getX(i), top + .1 + y, heart.getZ(i), ramp(F.heart, .5 + y * .6), heart.getX(i), y, heart.getZ(i)); a.mid.splice(-3, 3, bend, top + .1, 0); a.idx.push(hb + i); }
     const n = near ? (v === 1 ? 190 : 230) : 62, size = near ? 1 : 1.75;
     for (let i = 0; i < n; i++) {                                      // the crown
       const y = 1 - (i + .5) / n * 2, q = i * 2.39996, u = Math.sqrt(1 - y * y), nx = u * Math.cos(q), nz = u * Math.sin(q); if (v === 2 && nx * .8 + y * .45 + .25 * Math.sin(q * 3) > .42 && r() < .93) continue;
