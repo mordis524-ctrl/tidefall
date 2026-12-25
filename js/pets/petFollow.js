@@ -33,7 +33,7 @@ export function createPetFollow({scene, getPlayer, groundY = () => 0}) {
       if (mine !== token) { p.dispose(); return; }   // the choice changed while it loaded
       const o = getPlayer().position;
       x = o.x - GAP; z = o.z; yaw = 0; moving = false;
-      pet = p; pet.form(currentForm); pet.root.position.set(x, groundY(x, z), z); scene.add(pet.root);
+      pet = p; pet.form(currentForm); pet.root.position.set(x, groundY(x, z), z); pet.root.userData.company = true; scene.add(pet.root);
     } catch (err) { console.warn('Pet failed to load', next, err); id = null; }
   }
   function update(dt, active = true) {

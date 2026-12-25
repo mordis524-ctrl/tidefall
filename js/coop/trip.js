@@ -3,6 +3,7 @@
 import { COOP } from '../data/coop.js';
 import { coop } from './state.js';
 import { loadHero } from '../save.js';
+import { NEW } from '../data/newLooks.js';
 
 const KEY = 'tf_coop_trip', BACK = 'tf_coop_demo';
 const mine = host => KEY + (host ? '_host' : '_guest');
@@ -15,6 +16,7 @@ export function note(zone, seed) {
 export function startTrip(zone, seed) {
   const was = new URLSearchParams(location.search), p = new URLSearchParams({ demo: '', coop: coop.host ? '' : coop.code, trip: '', zone, seed });
   for (const k of ['town', 'new', 'old', 'coopLocal', 'lag', 'jitter', 'peer', 'wasd', 'fps', 'name', 'captain']) if (was.has(k)) p.set(k, was.get(k));
+  if (NEW.demoKeep && !/\bdemoKeep\b/.test(p.get('new') || '')) p.set('new', [p.get('new'), 'demoKeep'].filter(Boolean).join(','));   // THE NEW KEEP goes along, also from a link with map=new
   return note(zone, seed) ? location.pathname + '?' + p : null;
 }
 export const endTrip = () => { try { sessionStorage.removeItem(mine(coop.host)); sessionStorage.removeItem(BACK); } catch (e) { /* storage blocked */ } };
