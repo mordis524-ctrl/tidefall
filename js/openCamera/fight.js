@@ -1,0 +1,85 @@
+// OPEN CAMERA, the fighting: turns the rules of combo.js into hits. Who is meant, the step up to them, what a hit does, lock on, the late dodge.
+// Every hero of a later co-op keeps his own combo; what a hit does to an enemy goes through damageEnemy like every hit of the game.
+import * as THREE from 'three';
+import { AIM, BEHIND, DODGE, PACE, SWINGS } from '../data/openCombat.js';
+import { MARK } from '../data/controller.js';
+import { attackScale } from '../data/creatorStats.js';
+import { moveDir } from '../controls/moveKeys.js';
+import { createCombo } from './combo.js';
+
+const DEG = 180 / Math.PI, QUIET = new Set(['walk', 'idle', 'bald', 'grow', 'stuck', 'tangled', 'spent', 'back', 'rise']), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), turnTo = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
+export function createFight(O) {
+  const { G, st, game, P, player, enemies } = O, { damageEnemy, marks, visuals, sfx, burst, looks, folk, stepHero, feelHit, spinHits } = game, combo = createCombo(), front = new THREE.Vector3(), to = new THREE.Vector3(), color = new THREE.Color();
+  let mine = null, lock = null, aim = null, left = 0, lunge = null, late = 0, dodgeT = 9, air = null, landing = 0;
+  const at = e => e.g.position, far = e => Math.hypot(at(e).x - P.x, at(e).z - P.z), size = e => .5 * (e.def?.size || 1), edge = e => far(e) - size(e), alive = e => e && !e.dead && !(e.spawn < 1) && enemies.includes(e);
+  const angle = e => Math.atan2(at(e).x - P.x, at(e).z - P.z), facing = () => player.rotation.y;
+
+  // ---------- who is meant: the one he locked on, else whoever stands where the stick points, else where he looks ----------
+  function choose() {
+    if (lock) return edge(lock) < AIM.range + 2 ? lock : null; const s = moveDir(), way = s ? Math.atan2(s.x, s.z) : facing(); let best = null, least = 1e9;
+    for (const e of O.foes(AIM.range + 2)) {
+      const d = Math.max(0, edge(e)), a = Math.abs(turnTo(way, angle(e))) * DEG; if (d > AIM.range || a > AIM.cone && d > AIM.near) continue;
+      const v = d / AIM.range + a / AIM.cone * (d < AIM.near ? .35 : .8) - (e === mine ? AIM.hold : 0) + (e.calm ? .3 : 0); if (v < least) { least = v; best = e; }
+    }
+    return best;
+  }
+  function begin(name) {
+    const S = SWINGS[name]; mine = choose(); left = S.long; const s = moveDir(); aim = mine ? angle(mine) : s ? Math.atan2(s.x, s.z) : facing(); O.body.swing(name, S.long / haste());
+    const gap = mine ? clamp(far(mine) - size(mine) - AIM.gap, 0, AIM.lunge) : S.step * .5; lunge = S.step && gap > .05 ? { d: gap, t: S.hit * .95, long: S.hit * .95 } : null;
+    sfx('swing', { volume: S.sound * .7, pitch: S.big ? .8 : 1 });
+  }
+  const haste = () => 1 + (st.as ?? st.gb.as ?? 0);
+  // ---------- the blade meets whoever stands in its way ----------
+  function land(name, power, good) {
+    const S = SWINGS[name], hits = [], way = aim ?? facing(); if (mine && alive(mine) && edge(mine) < S.reach) hits.push(mine);
+    for (const e of O.foes(S.reach + 3)) if (e !== mine && edge(e) < S.reach && (S.wide >= 180 || Math.abs(turnTo(way, angle(e))) * DEG < S.wide || far(e) < .9)) hits.push(e); hits.sort((a, b) => (b === mine) - (a === mine) || far(a) - far(b));
+    O.body.cut(name, way); const dmg = st.dmg * (st.basicMul || 1) * attackScale('basic') * power * (late > 0 ? DODGE.bonus : 1); let n = 0;
+    for (const e of hits) {
+      const k = n ? S.others : 1, hit = () => damageEnemy(e, dmg * k, P, S.knock * (n ? .6 : 1), 0, false, null, S.feel === 'heavy' && n < 4 ? 'heavy' : S.feel === 'medium' ? 'medium' : 'light'), p = at(e).clone(); if (n ? hit() : marks.strike(hit)) spark(p, e, S); n++;      // Tidemarks count one basic strike, not one for everybody in the arc
+    }
+    if (n) { const p = at(hits[0]); feel(S, p); } else if (S.big) feel(S, null);
+    if (S.big && (name === 'heavy3' || name === 'airHeavy')) O.body.ground(P, S.reach);
+    if (good && n) O.body.glint();
+  }
+  function spark(p, e, S) { const y = Math.min(2.2, 1.05 * (e.def?.size || 1)); color.setRGB(2.6, 2, .9); burst(p.x, y, p.z, color, S.big ? 16 : 8); }
+  // a tiny stop for every hit, longer for the third
+  function feel(S, p) { if (!p) return; const k = S.big ? 1 : S.feel === 'medium' ? .6 : .35; visuals.impact({ paint: { glow: '#bfe9ff', intensity: 1 }, hold: .018 + .05 * k, punch: 0, light: 14 + 30 * k, flash: 0, shake: S.big ? .10 : .02, shakeDuration: S.big ? .2 : .08, rank: S.big ? 3 : 1 }, new THREE.Vector3(p.x, P.y, p.z)); if (S.big) sfx('hitHeavy'); if (O.hands.pad) G.pad?.rumble(S.big ? { strong: .5, weak: .4, ms: 110 } : { strong: .12, weak: .3, ms: 45 }); }
+
+  const me = {
+    combo, get locked() { return lock; }, get target() { return mine; }, get aiming() { return left > 0 && aim !== null || !!lock && O.playing && !moveDir(); }, get late() { return late; },
+    press(kind) { if (O.jump.air) { air ??= kind; return; } combo.press(kind); }, release(kind) { combo.release(kind); }, letGo() { combo.letGo(); },
+    // a dodge or a skill: the swing ends here, whatever it was
+    breakOff() { combo.stop(); left = 0; lunge = null; O.body.stopSwing(); }, reset() { combo.reset(); me.breakOff(); lock = mine = air = null; },
+    dodged() { dodgeT = 0; },
+    pace: () => left > 0 && !O.jump.air ? PACE[combo.swing?.kind] ?? 1 : 1,
+    front() { const s = moveDir(), a = s ? Math.atan2(s.x, s.z) : facing(); return front.set(P.x + Math.sin(a) * 4, 0, P.z + Math.cos(a) * 4); },
+    // where a skill goes: to whoever is meant, else ahead of the camera
+    spot(a) { const e = lock || choose(), reach = clamp(a?.rangeM || a?.castRangeM || 5, 2.5, 12); if (e) return to.set(at(e).x, 0, at(e).z); const s = moveDir() || O.ahead(); return to.set(P.x + s.x * reach, 0, P.z + s.z * reach); },
+    lock() { if (lock) { lock = null; return; } const w = O.ahead(), way = Math.atan2(w.x, w.z); let best = null, least = 1e9; for (const e of O.foes(AIM.lock)) { const a = Math.abs(turnTo(way, angle(e))) * DEG, v = a / 40 + far(e) / AIM.lock; if (a < 70 && v < least) { least = v; best = e; } } lock = best; if (best) sfx('cardTick', { volume: .8 }); else { const h = facing(); O.rig.look(Math.atan2(Math.sin(h), -Math.cos(h)) * DEG); } },      // nobody there: the camera swings behind him
+    next(side) { if (!lock) return; const now = O.yawTo(at(lock).x, at(lock).z); let best = null, least = 1e9; for (const e of O.foes(AIM.drop)) { if (e === lock) continue; const a = O.wrap(O.yawTo(at(e).x, at(e).z) - now), v = side ? (a * side > 0 ? Math.abs(a) + far(e) : 1e8) : far(e); if (v < least) { least = v; best = e; } } if (best && least < 1e8) { lock = best; sfx('cardTick', { volume: .8 }); } },
+    step(dt) {
+      if (lock && (!alive(lock) || far(lock) > AIM.drop)) { const w = lock; lock = null; if (!alive(w) && O.foes(8).some(e => !e.calm)) { lock = O.foes(8).filter(e => !e.calm).sort((a, b) => far(a) - far(b))[0]; } }      // he fell: on to the nearest one who still fights
+      late = Math.max(0, late - dt); dodgeT += dt; landing = Math.max(0, landing - dt); left = Math.max(0, left - dt);
+      if (!O.playing) { combo.letGo(); return; } if (st.dodge || st.jump || st.frozen > 0 || st.gather > 0) { if (combo.busy) me.breakOff(); return; }
+      if (O.jump.air) { if (combo.busy) me.breakOff(); if (air) { O.jump.strike(air); air = null; } return; } air = null;
+      if (st.spin > 0) return; for (const e of combo.step(dt * haste())) { if (e.swing) begin(e.swing); if (e.hit) land(e.hit, e.power, e.good); }
+      if (aim !== null && left > 0) { if (mine && alive(mine)) aim = angle(mine); player.rotation.y += turnTo(facing(), aim) * Math.min(1, dt * AIM.turn); } else if (lock && !moveDir()) player.rotation.y += turnTo(facing(), angle(lock)) * Math.min(1, dt * 10); if (left <= 0) aim = null;
+      if (lunge) { const k = Math.min(dt, lunge.t) / lunge.long, a = aim ?? facing(); lunge.t -= dt; if (mine && edge(mine) < AIM.gap) lunge = null; else { stepHero(P, P.x + Math.sin(a) * lunge.d * k, P.z + Math.cos(a) * lunge.d * k); if (lunge.t <= 0) lunge = null; } }
+    },
+    airHit(name, way) { mine = choose(); aim = mine ? angle(mine) : way; player.rotation.y = aim; land(name, SWINGS[name].power, false); aim = null; if (name === 'airLight') O.jump.target.struck(P, SWINGS[name].reach); },
+    // one frame of his feet (js/game/wasd.js): the way he runs, or null
+    walk() { const keys = O.playing ? moveDir() : null; st.target = null; if (keys) { G.moving = false; if (st.pick) st.pick = null; looks.cancelTalk?.(); folk?.cancel(); } G.held = false; return keys; },
+    // blows that are coming from outside the picture: js/game/offScreen.js puts the mark on that edge
+    threat(add) { for (const [e, f] of G.vale.foes?.live || []) if (!e.dead && !e.calm && !QUIET.has(f.state) && far(e) < BEHIND.near) add(e, at(e).x, at(e).z); },
+    nearMiss, draw,
+  };
+  // a blow would have landed while he slipped away: js/game/combat.js asks nobody, so it is worked out from who is striking right now
+  function nearMiss() { if (late > DODGE.seconds - .5) return; late = DODGE.seconds; game.num(DODGE.words, P, 'big'); sfx('comboReady'); O.body.glint(); }
+  { const was = marks.onDodged; marks.onDodged = (...a) => { if (dodgeT < DODGE.late + .02) nearMiss(); return was?.apply(marks, a); }; }      // called whenever a blow meets a dodging hero
+
+  // ---------- the mark under the one he is locked on ----------
+  const arc = new THREE.RingGeometry(.82, 1, 14, 1, -.46, .92).rotateX(-Math.PI / 2), mat = new THREE.MeshBasicMaterial({ color: MARK.locked, transparent: true, opacity: 0, depthWrite: false, toneMapped: false }), ring = new THREE.Group();
+  for (let i = 0; i < 4; i++) { const m = new THREE.Mesh(arc, mat); m.rotation.y = i * Math.PI / 2; m.renderOrder = 2; m.userData.painted = true; ring.add(m); } ring.userData.keep = true; ring.position.set(0, -60, 0); O.scene.add(ring);
+  function draw() { mat.opacity += ((lock ? .95 : 0) - mat.opacity) * .25; if (!lock) { if (mat.opacity < .02) ring.position.y = -60; return; } const p = at(lock); ring.position.set(p.x, .09, p.z); ring.scale.setScalar(Math.max(.8, (lock.def?.size || 1) * .8)); ring.rotation.y += O.dt * MARK.turn * 2; }
+  return me;
+}

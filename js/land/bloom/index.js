@@ -102,7 +102,8 @@ export function createBloomland(env) {
   }
   if (NEW.squeeze && !gray) parts.push(createComingOut(own));      // the rock of the pass and the first look over the land
   const mill = NEW.windmill && !gray ? createMill(own) : null; if (mill) parts.push(mill);      // before the views: it brings a place to look up from
-  views = createViews({ player, st, enemies, scene, land, lift, toast });
+  views = createViews({ player, st, enemies, scene, land: NEW.openCamera ? { ...land, overlooks: [] } : land/* OPENCAM: his own hand turns the camera */, lift, toast });
+  if (NEW.openCamera) { const far = Object.getOwnPropertyDescriptor(views, 'far').get; Object.defineProperty(views, 'far', { get: () => env.game.G.open ? 1 : far() }); }   // OPENCAM: everything that waits for a wide view (js/land/bloom/puffs.js) has one all the time
   if (!gray) { own.views = views; const rides = createRides(own), finds = createFinds(own); parts.push(rides, finds, own.arrival = createArrival({ ...own, params: NEW.squeeze ? new URLSearchParams('noarrival') : params, ahead: NEW.squeeze ? 3.2 : 0 /* SQUEEZE: the hero stays in the picture */ })); }
   if (NEW.butterflyView && !gray) parts.push(own.sight = createButterflyView({ ...own, views: () => views }));      // B: the butterfly carries the camera up
   const foes = createWildFoes(env, { land: 'bloomland', water: () => null });      // the land's own creatures (js/land/foes/)
@@ -123,6 +124,7 @@ export function createBloomland(env) {
     vista(cam) {                                         // every drawn frame, running or paused
       const now = performance.now(), dt = Math.min(.1, (now - last) / 1000); last = now; clock.value += dt;
       lift.update(dt); seen.value.set(player.position.x, lift.heroY - lift.base, player.position.z); views.update(dt); stream();
+      env.game.G.open?.settle(cam);   // OPENCAM: the ground may have moved since the camera was placed
       kept.p.copy(cam.position); kept.q.copy(cam.quaternion); views.frame(cam); land.look.ao = AO * (1 - Math.min(1, views.far * 3)); /* the contact shade is measured for the high camera; in a wide view it would draw lines through the clear heads of the dandelions */ veil?.frame(cam, dt); for (const p of parts) p.frame?.(cam, dt, clock.value);
       for (const b of bridges) { const p = b.at(player.position.x, player.position.z), below = lift.heroY < b.height(player.position.x, player.position.z) - 2, hide = below && p.along > -3 && p.along < b.long + 3 && !views.far && player.position.z < Math.max(b.a[1], b.b[1]) + 4 && Math.abs(p.off) < 17; b.soft.value += Math.max(-dt * 3, Math.min(dt * 3, (hide ? 1 : 0) - b.soft.value)); if (places) places.soft.value = b.soft.value; }
     },

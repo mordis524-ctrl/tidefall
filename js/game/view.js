@@ -29,6 +29,7 @@ export function updateCamera(dt){
   else if(G.opening?.camera(dt)){/* OPENING: through the hero's eyes */}
   else if(stage.update(dt)){/* hero creation close-up: the stage moves the camera and turns the hero */}
   else if(bossScene.camera(dt)){/* BOSS SCENES: the door, an entrance, a death */}
+  else if(G.open?.camera(dt)){/* OPENCAM: behind the hero */}
   else{
   const portrait=innerHeight>innerWidth;camOff.set(0,(portrait?18:12.5)*zoom,(portrait?12.5:9.5)*zoom);
   if(G.vale)camOff.multiplyScalar(G.vale.frameScale(zoom)); // OPENWORLD: keep Orison and the safe bell in view

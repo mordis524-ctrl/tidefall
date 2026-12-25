@@ -35,7 +35,7 @@ function stepTo(pp,x,z){const x0=pp.x,z0=pp.z;let edge=false;
 const SLIDE=[.45,-.45,.85,-.85,1.22,-1.22];
 // Last safety net: if anything put the hero off the walkable floor, put them back where they last stood on it.
 let heroSafe=null;
-export function heroFence(pp){if(walkable(pp.x,pp.z)){if(!heroSafe)heroSafe={x:pp.x,z:pp.z};else{heroSafe.x=pp.x;heroSafe.z=pp.z;}}else if(heroSafe&&!st.jump){pp.x=heroSafe.x;pp.z=heroSafe.z;}}
+export function heroFence(pp){if(walkable(pp.x,pp.z)){if(!heroSafe)heroSafe={x:pp.x,z:pp.z};else{heroSafe.x=pp.x;heroSafe.z=pp.z;}}else if(heroSafe&&!st.jump&&!G.open?.flying/* OPENCAM */){pp.x=heroSafe.x;pp.z=heroSafe.z;}}
 // Each ability runs by its effect type (data), not by its key, so any ability can sit on any key or class.
 export function cast(k,at){if(G.vale?.hands?.(k,at||facePoint()))return;/* LAND: hands full, so this throws it or puts it down */if(k==='R'&&nightStep())return;   // ULTIMATES: Nightfall, the key pressed again
   if(!learning.allows(k))return;   // UNLOCK: not remembered yet

@@ -11,9 +11,11 @@ export const pressMove = code => { held.add(code); };
 export const releaseAll = () => { held.clear(); };
 let stick = null;   // CONTROLLER: the left stick as a unit direction, or null (js/controls/padRun.js)
 export const setStick = to => { stick = to; };
+let turn = null; const bent = { x: 0, z: 0 };   // OPENCAM: up = where the camera looks. turn(x, z, to) or null
+export const setTurn = f => { turn = f; };
 // Unit direction on the ground (diagonals are not faster), or null when no key is down or they cancel out.
 export function moveDir() {
-  if (stick) return stick;
+  if (stick) return turn ? turn(stick.x, stick.z, bent) : stick;
   if (!held.size) return null;
   let x = 0, z = 0;
   for (const code of held) { x += MOVE[code][0]; z += MOVE[code][1]; }
@@ -21,7 +23,7 @@ export function moveDir() {
   const d = Math.hypot(x, z);
   if (!d) return null;
   out.x = x / d; out.z = z / d;
-  return out;
+  return turn ? turn(out.x, out.z, bent) : out;
 }
 
 onScheme(releaseAll);

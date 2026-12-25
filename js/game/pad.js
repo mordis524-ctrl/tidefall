@@ -44,6 +44,7 @@ export function createPadPlay() {
   // Every way the mouse has of clicking on something in the world, by name: { x, z, up, d, icon?, text, run }
   const walk = (x, z) => { st.target = null; moveTo.set(x, 0, z); G.moving = true; };
   function* near() {
+    if (G.open) yield* G.open.things();   // OPENCAM
     for (const gi of gLoot) { const p = gi.g.position; yield { x: p.x, z: p.z, up: 1, loot: gi, text: W.loot.replace('{what}', gi.it.name), run() { if (dist(p.x, p.z) < 1.5) pickUp(gi); else { st.pick = gi; walk(p.x, p.z); } } }; }
     if (bossChest.waiting) { const c = bossChest.spot; yield { x: c.x, z: c.z, far: 4, text: W.chest, run() { bossChest.clickAt(c); walk(c.x, c.z); } }; }
     if (coop.friend?.dead && !st.dead) { const f = coop.friend; yield { x: f.x, z: f.z, far: 4, first: true, text: W.raise.replace('{what}', f.name || 'your friend'), run() { coop.clickAt({ x: f.x, z: f.z }); } }; }
@@ -64,7 +65,7 @@ export function createPadPlay() {
       if (lit !== (use?.loot?.l || null)) { lit?.classList.remove('padNear'); lit = use?.loot?.l || null; lit?.classList.add('padNear'); }
     }
     line.hidden = !use || !!button(); if (line.hidden) return;
-    if (use.text !== said) { said = use.text; line.innerHTML = padIcon(PLAY.south === 'attack' ? 'south' : 'south'); line.append(said); }
+    if (use.text !== said) { said = use.text; line.innerHTML = G.open ? G.open.useKey/* OPENCAM */ : padIcon(PLAY.south === 'attack' ? 'south' : 'south'); line.append(said); }
     v.set(use.x, groundY(use.x, use.z) + raise(use.x, use.z) + (use.up ?? -.1), use.z).project(camera); const w = line.offsetWidth / 2 + 8;
     line.style.transform = `translate(${Math.max(w, Math.min(innerWidth - w, (v.x + 1) / 2 * innerWidth)).toFixed(1)}px,${Math.max(30, Math.min(innerHeight * .74, (1 - v.y) / 2 * innerHeight)).toFixed(1)}px) translate(-50%,${use.up ? '-50%' : '20%'})`;
   }
@@ -91,6 +92,7 @@ export function createPadPlay() {
       const O = G.opening?.pad; if (O?.own) { api.idle(true); if (s.any && !api.scene(s)) { if (O.clickable || !O.picking) key('Enter', 'Enter', {}, document.body); } return; }
       if (!G.hero || bossScene.scenes?.active || titleHolds() || !G.running && !st.dead) { api.idle(true); if (s.any) key('Enter', 'Enter', {}, document.body); return; }
       if (st.dead) { api.idle(true); return; }
+      if (G.open) { G.open.pad(s, dt); if (G.running) { lookAround(dt); feel(); } return; }   // OPENCAM: its own buttons
       const f = s.left.far; setStick(f > 0 ? { x: s.left.x / f, z: s.left.y / f } : null);
       const d = moveDir(); look = d ? { x: d.x, z: d.z } : { x: Math.sin(player.rotation.y), z: Math.cos(player.rotation.y) };
       const right = wheel ? { x: 0, z: 0, far: 0 } : { x: s.right.x, z: s.right.y, far: s.right.far };
@@ -126,6 +128,7 @@ export function createPadPlay() {
       if (G.hub?.tab === 'skills' && G.hero) showSkills(); hp = st.hp; shake = G.shake;
     },
     lost() { api.idle(); const pause = G.running && !st.dead && !coop.on; if (pause) openPause(); padRun.say(coop.on || !pause ? WORDS.lostTogether : WORDS.lost, 7); },
+    do: DO, around: lookAround, rumble: r => padRun.rumble(r), useIt() { const b = button(); if (b && quiet()) { b.click(); return true; } if (!use) return false; use.run(); useT = 0; return true; },   // OPENCAM
     tryRumble() { padRun.rumble(RUMBLE.try); },
     get target() { return aimer.target; }, get use() { return use; },   // for automated checks
   };
