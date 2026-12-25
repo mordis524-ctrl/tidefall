@@ -90,7 +90,7 @@ export function createPadMenu({ sfx = () => {} } = {}) {
   }
   function write(el) { if (el.type === 'password') return; const from = { win, root }; board.open(el, () => { win = from.win; root = from.root; cur = null; last = boxOf(el); again.id = nameOf(el); const go = el.closest('.opName')?.querySelector('.opGo'); again(); if (go) choose(go, { quiet: true }); }); }
   function back() {
-    sfx('ribbon');
+    if (win.stay && !board.on) return; sfx('ribbon');
     if (board.on) return board.close();
     if (win.back) { const b = [...root.querySelectorAll(win.back)].find(e => seen(e) && !e.disabled); if (b) click(b); return; }
     if (root.localName === 'dialog') { const e = new Event('cancel', { cancelable: true }); if (root.dispatchEvent(e) && root.open) root.close(); return; }
@@ -130,7 +130,7 @@ export function createPadMenu({ sfx = () => {} } = {}) {
       if (win.tabs && [...root.querySelectorAll(win.tabs)].filter(seen).length > 1) rows.push(['l1', ''], ['r1', L.tabs]);
       if (win.tabs2 && [...root.querySelectorAll(win.tabs2)].filter(seen).length > 1) rows.push(['l2', ''], ['r2', L.tabs2]);
       if (win.map) rows.push(['stickL', L.move], ['r2', L.zoom]);
-      if (win.back ? [...root.querySelectorAll(win.back)].some(seen) : !win.root.includes('#title') && !win.shown && !win.root.includes('#hatch')) rows.push(['east', L.back]);
+      if (win.back ? [...root.querySelectorAll(win.back)].some(seen) : !win.stay) rows.push(['east', L.back]);
     }
     const k = rows.join('|'); if (k === legendKey) return; legendKey = k; legend.hidden = !rows.length;
     legend.replaceChildren(...rows.map(([b, t]) => { const n = doc.createElement('span'), i = doc.createElement('i'); i.innerHTML = pic(b); n.append(i, t); n.classList.toggle('tight', !t); return n; }));
@@ -197,7 +197,7 @@ export function createPadMenu({ sfx = () => {} } = {}) {
   // the ring follows the thing, also while it grows or the page scrolls
   function frame(soft) {
     if (!cur || !seen(cur)) { ring.hidden = true; } else {
-      const r = boxOf(cur), s = getComputedStyle(cur), k = cur.currentCSSZoom || 1, round = cur.matches('.stNode') ? r.width / 2 : Math.min((parseFloat(s.borderTopLeftRadius) || 0) * (s.borderTopLeftRadius.includes('%') ? r.width / 100 : k), r.width / 2, r.height / 2), g = 5;
+      const r = boxOf(cur), s = getComputedStyle(cur), slim = cur.type === 'range' ? 12 : 0, k = cur.currentCSSZoom || 1, round = cur.matches('.stNode') ? r.width / 2 : Math.min(Math.max(slim, (parseFloat(s.borderTopLeftRadius) || 0) * (s.borderTopLeftRadius.includes('%') ? r.width / 100 : k)), r.width / 2, r.height / 2), g = 5;
       ring.hidden = false; ring.style.cssText = `width:${r.width + g * 2}px;height:${r.height + g * 2}px;transform:translate(${r.left - g}px,${r.top - g}px);border-radius:${round + g}px`; last = r;
     }
     ring.classList.toggle('soft', !!soft); if (soft) legend.hidden = true; else { tell(); if (!legend.hidden) legend.classList.toggle('high', !!win?.talk); }

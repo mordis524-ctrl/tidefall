@@ -29,6 +29,8 @@ html.padOn #inv .stFoot .stHint{visibility:hidden}
 #padBox{display:grid;gap:6px}#padBox [hidden]{display:none!important}
 #settings #padList{grid-template-columns:1fr 1fr;column-gap:36px}#settings #padList div{display:flex;justify-content:space-between;gap:12px}#settings #padList b{white-space:nowrap}
 
+html.padOn #settings #keyList b,#settings #padList b{font-size:1.35em;line-height:.9}
+
 /* ability bar: the pictures sit where the letters sat, a little bigger */
 html.padOn #abil .ab small:has(.pad-ic){line-height:0;background:none;padding:0}
 html.padOn #abil .ab small .pad-ic{width:30px;height:30px}

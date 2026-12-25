@@ -56,7 +56,8 @@ export const MARK = { color: '#ffc02e', locked: '#4ff0e0', opacity: .95, height:
 
 // ---------- in menus ----------
 // Every window a controller can walk through. The one lying on top is used. at = where it starts, back = what the back button clicks
-// (nothing = the Esc key), tabs = what the bumpers switch, tabs2 = the triggers, north = what the upper button clicks, soft = the world goes on around it.
+// (nothing = the Esc key), tabs = what the bumpers switch, tabs2 = the triggers, north = what the upper button clicks, stay = there is no way back out of it,
+// soft = the world goes on around it.
 export const WINDOWS = [
   { root: '#padBoard' },
   { root: '#load.go', gate: true },
@@ -66,21 +67,21 @@ export const WINDOWS = [
   { root: '#treasure[open]', at: '.relic, footer button:not([hidden])', back: '[data-bag]', north: '[data-all]:not([hidden])' },
   { root: '#qBook[open]', at: '.qList button', tabs: '.qTabs button' },
   { root: 'dialog[open]', at: 'input, button' },
-  { root: '#hatch.on', at: '#hEquip, button' },
+  { root: '#hatch.on', at: '#hEquip, button', stay: true },
   { root: '#petBattle', at: '.pbGrand, .pbMove:not(:disabled), .pbWho button, .pbRow button', back: '.pbStop', tap: true },
   { root: '.ringWin', at: 'button.main, .who:not(:disabled), .card', back: '.close', tabs: '.tabs button' },
   { root: '#demoEnd', at: 'button.main', back: 'button:not(.main)' },
   { root: '#favorPage', at: '.fvCard button', back: '.fvClose' },
   { root: '#fair:not([hidden])', at: '.body button', back: '.close' },
   { root: '#coopLobby', at: '#coHost, button', back: '#coBack' },
-  { root: '#qTalk:not([hidden])', talk: true, at: '.qAnswer' },
+  { root: 'html.qTalking #qTalk', talk: true, at: '.qAnswer' },
   { root: '#coop .coCard:not([hidden])', at: 'button' },
   { root: '#readyAsk.on', at: '.rdYes:not([hidden]), .rdNo' },
   { root: '#travelPanel.on', at: '.travelCard:not(:disabled)' },
   { root: '#classMaster.on', at: '.cmCard button.go, .cmCard button, .cmClose' },
   { root: '#stonecutter.on', at: '.cutPouch .slot.stone' },
   { root: '#smith.on, #gambler.on', at: '.slot, .cut.go, .cut', tabs: '.smithTabs button, [role=tab]' },
-  { root: '#title.on', at: '#tContinue, #tNew' },
+  { root: '#title.on', stay: true, at: '#tContinue, #tNew' },
   { root: '#classPick.on', at: '#cClass button' },
   { root: '#create.on', at: '#cName', turn: '#create' },
   { root: '#select.on', at: '.hero .go, #sNew' },
@@ -89,9 +90,9 @@ export const WINDOWS = [
   { root: '#confirm.on', at: '#cfNo' },
   { root: '.screen.on:not(.hubPage)' },
   { root: '#inv.open', at: '#bag .slot:not(.empty), #weaponCard .slot, .hubPage .stNode, .hubPage button', tabs: '#hubTabs button', tabs2: '#packTabs button, .hubPage [data-tab]', turn: '#heroWin' },
-  { root: '.opCard' },
-  { root: '#win', shown: 'grid', at: '#winGo' },
-  { root: '#dead', shown: 'grid', at: '#again' },
+  { root: '.opCard', stay: true },
+  { root: '#win', stay: true, shown: 'grid', at: '#winGo' },
+  { root: '#dead', stay: true, shown: 'grid', at: '#again' },
   // these stand on the fight screen; the game goes on
   { root: 'section[aria-label="Bellwake conversation"]:not([hidden])', soft: true },
   { root: '#towerBelt:not([hidden])', soft: true },

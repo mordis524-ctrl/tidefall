@@ -32,7 +32,7 @@ export function createPadPlay() {
   }
 
   // ---------- who and where ----------
-  const foes = () => enemies.filter(e => !e.dead && !(e.spawn < 1) && !e.away && !e.entering && !e.staged).map(e => ({ x: e.g.position.x, z: e.g.position.z, r: .5 * (e.def.size || 1), ref: e }));
+  const foes = () => enemies.filter(e => !e.dead && !(e.spawn < 1) && !e.away && !e.entering).map(e => ({ x: e.g.position.x, z: e.g.position.z, r: .5 * (e.def.size || 1), ref: e }));
   const quiet = () => !enemies.some(e => !e.dead && !e.calm && !(e.spawn < 1) && dist(e.g.position.x, e.g.position.z) < USE.quiet);
   function place(a) {   // where an ability goes
     const e = aimer.target, reach = a ? Math.max(2.5, Math.min(12, a.rangeM || a.castRangeM || AIM.ahead)) : AIM.ahead;
