@@ -131,7 +131,7 @@ export function streamers({scene,player}){
       for(let j=0;j<3;j++){
         const u=pass-j*1.42;
         flock.pair(u,4.9+.38*Math.sin(t*2+j),bank+Math.sin(.16*u)*2+j*1.38,
-          .62,-1.57,.72*Math.sin(t*9+j),j===1?p.roof:p.paper);
+          .62,NEW.smallFixes?1.57:-1.57/* the way they fly: +x. They flew tail first */,.72*Math.sin(t*9+j),j===1?p.roof:p.paper);
       }
     }
     flock.flush();

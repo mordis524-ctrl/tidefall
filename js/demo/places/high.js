@@ -176,7 +176,7 @@ export function createHigh(kit,hills){
   function update(t,dt){
     const {x,z}=player.position,near=hills.awake&&z<158,h=hills.lift.heroY;
     root.visible=near;if(!near){if(blend)document.body.classList.remove('lookingOut');blend=still=0;far.show(0);return;}
-    body.userData.north.visible=h>2;   // from the meadow in front of it the camera stands inside the hill: that side is not drawn then
+    body.userData.north.visible=h>2||NEW.smallFixes/* the camera stays outside now */;   // from the meadow in front of it the camera stands inside the hill: that side is not drawn then
     wave(t);beacon.scale.setScalar(4.5+.3*Math.sin(t*5.1)+.2*Math.sin(t*8.3));
     swing.rotation.z=.36*Math.sin(t*1.15);if(Math.hypot(x-97,z-106)<6&&Math.sin(t*1.15)>.985)placeSfx('creak');
     bottles.forEach((m,i)=>{const u=m.userData,d=Math.hypot(x-m.position.x,z-m.position.z);u.t+=dt;if(d<3&&!u.near){u.near=true;u.t=0;placeSfx('bottle',i);}else if(d>3.6)u.near=false;const k=Math.exp(-u.t*1.1);m.rotation.z=.6*k*Math.sin(u.t*7)+.04*Math.sin(t*1.3+i);m.rotation.x=.3*k*Math.cos(u.t*6)+.04*Math.cos(t*1.1+i*2);});
@@ -195,8 +195,15 @@ export function createHigh(kit,hills){
     if(pool)pool.material.opacity=(.5+.14*Math.sin(t*2.1))*(1-blend);
     far.show(h>17?1:0,blend);far.update(t,dt);
   }
+  // SMALL FIXES: at the foot of the hill the camera would stand inside the rock. It comes forward and looks more from above instead
+  let lean=0,then=0;
+  function sway(at,off){
+    if(!NEW.smallFixes||!off)return;const now=performance.now(),dt=Math.min(.1,(now-then)/1000);then=now;let want=0;
+    if(hills.awake){const y=at.y+hills.lift.base,inside=z=>[-.4,.5,1.4].some(d=>[-1,0,1].some(e=>hills.H.groundAt(at.x+e,z+d)+.9>y));while(want<off.z-1.4&&inside(at.z-want))want+=.25;}
+    lean+=(want-lean)*(1-Math.exp(-dt*7));if(lean<.01&&!want)lean=0;at.z-=lean;at.y+=lean*.3;off.z-=lean;off.y+=lean*.3;
+  }
   return {
-    update,watching:()=>blend>0,
+    update,sway,watching:()=>blend>0,
     frame:cam=>far.frame(cam,blend,player.position),restore:cam=>far.restore(cam),
     reset(){blend=still=0;document.body.classList.remove('lookingOut');},
     name:()=>hills.lift.heroY>.8?'Lookout Hill':'',

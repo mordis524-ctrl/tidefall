@@ -8,6 +8,7 @@
 // bit = 0 for your hero, 3 for a friend's (each needs three stencil bits of his own). Numbers: js/data/heroMark.js
 import * as T from 'three';
 import { HERO_MARK as M } from '../data/heroMark.js';
+import { NEW } from '../data/newLooks.js';
 import { OL_FULL, OL_GLSL, skinOlMat } from '../core.js';
 
 const C = c => new T.Color(c);
@@ -104,7 +105,7 @@ export function createHeroMark({ scene, colors, bit = 0, order = 900 }) {
       if (b !== body || (wait -= dt) <= 0) { wait = .4; dress(b); }
       const F = M.far, off = Math.max(1, far / F.from), kk = wall ? cover * .8 : k;
       u.hmK.value = kk; u.hmCover.value = cover; u.hmW.value = Math.min(1, .35 + kk) * Math.max(F.thin, off ** -1.25); u.hmT.value = t;
-      b.scale.setScalar(1 + (Math.min(F.body, off) - 1) * Math.min(1, k * 1.2));
+      b.scale.setScalar(NEW.smallFixes ? 1 /* the owner: growing in a crowd looks like a bug. Kept for a buff one day (docs/NEXT_PLAN.md) */ : 1 + (Math.min(F.body, off) - 1) * Math.min(1, k * 1.2));
       for (const o of extra) o.visible = o.userData.heroMark === 'line' ? true : cover > .02;
       ground.position.set(x, y + .065, z); ground.scale.setScalar(M.ring.r * (M.ring.edge + (1 - M.ring.edge) * size) * Math.min(F.ring, off));
     },

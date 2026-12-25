@@ -2,13 +2,18 @@
 // The Bag itself (dragging, cards, tabs) is js/stones/bagUi.js; places and looks are css/glassTide-bag.css.
 import { formOf } from '../data/classLines.js';
 import { icon } from '../ui/icons.js';
+import { NEW } from '../data/newLooks.js';
 import { el, put } from './glassTide.js';
 
 export const TAB_ICONS = { bag: 'chest', skills: 'bolt', souls: 'essence', pets: 'egg', minions: 'skull', looks: 'sparkle' };
 // stat key (js/stats/statsPanel.js) -> sign and a short name
 export const STAT_SIGNS = { dmg: ['sword', 'Damage'], hp: ['heart', 'Health'], as: ['daggers', 'Attack speed'], def: ['shield', 'Defense'], crit: ['claws', 'Crit chance'], critDmg: ['bolt', 'Crit damage'],
   ms: ['wing', 'Move speed'], regen: ['drop', 'Regen'], cdr: ['echo', 'Cooldowns'], heal: ['flower', 'Healing'], gold: ['coin', 'Gold find'], leech: ['fangHeart', 'Life steal'], pet: ['egg', 'Pet damage'] };
-export const statCell = (key, label, note, value, delta) => { const [sign, name] = STAT_SIGNS[key] || ['star', label]; return `<div class="gtStat" title="${note || label}">${icon(sign)}<b>${value}${delta}</b><span>${name}</span></div>`; };
+// SAY IT (switch smallFixes): what each number does for you, in plain words
+const STAT_SAY = { dmg: 'How hard you hit. Your abilities grow with it too.', hp: 'How much you can take before you fall.', as: 'How much faster your basic attacks come.', def: 'How much of every hit you don’t feel.',
+  crit: 'How often a hit lands extra hard.', critDmg: 'How hard those extra hard hits are. 200% is twice a normal hit.', ms: 'How much faster you run.', regen: 'Health you get back every second.', cdr: 'How much sooner your abilities are ready again.',
+  heal: 'How much more every heal gives you, potions too.', gold: 'How much more gold you find.', leech: 'The part of your damage that comes back as health.', pet: 'How much harder your pets and summons hit.' };
+export const statCell = (key, label, note, value, delta) => { if (NEW.smallFixes) note = STAT_SAY[key] || note; const [sign, name] = STAT_SIGNS[key] || ['star', label]; return `<div class="gtStat" title="${note || label}">${icon(sign)}<b>${value}${delta}</b><span>${name}</span></div>`; };
 
 let who = null, gold = null;
 export function drawWho(hero, st) {

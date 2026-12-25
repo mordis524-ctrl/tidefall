@@ -6,6 +6,8 @@ import { menuOpen, openPause } from '../menus.js';
 import { $, camera, renderer, scene } from '../core.js';
 import { MODELS } from '../models.js';
 import { cycleVolume } from '../audio.js';
+import { startCursor } from '../ui/cursor.js';
+import { NEW } from '../data/newLooks.js';
 import * as THREE from 'three';
 import { pick, raise } from '../land/lift.js';   // LAND: the mouse on hills
 import { ZONE, groundY } from '../world.js';
@@ -58,6 +60,9 @@ export let zoom=1;
 try{zoom=+localStorage.getItem('tf_zoom')||1;}catch(e){}
 const setZoom=z=>{zoom=Math.min(1.7,Math.max(.55,z));try{localStorage.setItem('tf_zoom',zoom);}catch(e){}};
 cv.addEventListener('wheel',e=>{e.preventDefault();if(EDITING)return;setZoom(zoom*(1+e.deltaY*.0012));},{passive:false});
+// CURSOR (switch smallFixes): big and bright, a sword over an enemy, a bubble over somebody to talk to (js/ui/cursor.js)
+if(NEW.smallFixes&&!EDITING)startCursor({canvas:cv,over(){if(!cursor||!G.running||!G.hero||st.dead)return null;const p=ground(cursor);if(!p)return null;
+  if(G.demo?.quests?.under?.({x:p.x,z:p.z,sx:cursor.clientX,sy:cursor.clientY}))return 'talk';const e=pickEnemy(p)||pickTall();return e&&!(e.spawn<.5)?'foe':null;}});
 const touches=new Map();
 let pinchD=0;
 cv.addEventListener('pointerdown',e=>{if(EDITING)return;touches.set(e.pointerId,[e.clientX,e.clientY]);if(touches.size===2){const [a,b]=[...touches.values()];pinchD=Math.hypot(a[0]-b[0],a[1]-b[1]);G.held=false;G.moving=false;return;}if(e.button===1&&coop.pointAt){e.preventDefault();coop.pointAt();return;}/* CO-OP: the middle button points at something */if(st.dead||(isWasd()&&e.button))return;/* WASD: left button only */G.held=true;cv.setPointerCapture(e.pointerId);press(e,true);});

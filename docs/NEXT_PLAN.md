@@ -21,6 +21,11 @@
 - **Later, giant creatures:** so big and strange that they scare you at first (nothing you would dare to touch), and that you come back to much stronger, to farm them for special drops. Plan only, nothing to build yet.
 - **Later, a mark for endgame bosses:** a glitching black skull and "Lv ??" instead of a number. Only for bosses the owner picks by hand, never worked out by the game. Plan only, nothing to build yet.
 - **Built, on main, all switched off until he has played them** (notes in docs/handover/companion.md): the blue butterfly travels with the hero and warns once about a boss who is far too strong (`butterflyFriend`), the last stretch of road to Orren (part of `duskGuardian`), the stories of the big bosses after the first win (`bossStories`), and creatures who never attack first (`wanderers`).
+- **Ideas he wants kept (Dec 24, 11 pm; not now):**
+  - **A buff that makes the hero grow huge,** like Avatar in World of Warcraft: for a little while he is giant and amazing. Claude's suggestion: a Gladiator ultimate that hits harder and shakes the ground. The drawing is there already (`b.scale` in js/fx/heroMark.js).
+  - **Mistralune's laser:** a beam out of the moon in her antlers hits the ground and sweeps slowly in a half moon in front of her, so there is no red outline to learn by heart. Claude's suggestion: the moon glows first, as a fair warning.
+  - **The blue butterfly as the guide:** a button (his idea: 3) and it shows the way to the next step. In the story you get it when you first meet it; everywhere else you already have it. The yellow trail is gone for good.
+  - Cursors to unlock: left out for now (a controller has none).
 
 ## START HERE, older (2026-12-22, night)
 **The big build is planned: docs/TONIGHT.md.** 23 jobs in three waves, with what "done" means, the files each one touches and the questions still open. Anyone building works from that page. This page keeps the decisions.
