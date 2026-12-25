@@ -1,7 +1,7 @@
 // Checks the open camera without a browser: it runs him over the whole Dandledown and looks at every step.  node tools/open/rig.mjs
 import { BLOOMLAND as land } from '../../js/data/land/bloomland.js'; import { bakeHeights } from '../../js/land/heights.js';
 import { createRig } from '../../js/openCamera/rig.js'; import { createSolid } from '../../js/openCamera/solid.js'; import { CAMERA as C } from '../../js/data/openCamera.js';
-const H = bakeHeights(land), height = createSolid({ land, H, mill: true }), dt = 1 / 60; let seed = 7; const R = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const H = bakeHeights(land), solid = createSolid({ land, H, mill: true }), height = (x, z, y) => solid(x, z, false, y), dt = 1 / 60; let seed = 7; const R = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 let inside = 0, hidden = 0, steps = 0, close = 0, jumps = 0, worst = 0, pumps = 0, sum = 0;
 for (let n = 0; n < 160; n++) {
   let x, z; do { x = -175 + 350 * R(); z = -195 + 330 * R(); } while (!H.walk(x, z, null, null) || H.clearAt(x, z) < 1);

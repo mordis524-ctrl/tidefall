@@ -27,8 +27,15 @@ import { createTidy } from './tidy.js';
 const DEG = 180 / Math.PI, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export function createOpen(game) {
   const { G, st, player, enemies, camera, scene, coop, NEW, heroModel, bossScene } = game, lift = G.vale?.lift; if (!lift || coop.on) return null;
-  const { H, land } = lift.H ? { H: lift.H, land: G.vale.land } : {}, solid = createSolid({ land, H, mill: NEW.windmill }), height = (x, z) => solid(x, z, lift.hero.under), ceiling = (x, z) => { if (!lift.hero.under) return 1e9; const d = H.deckAt(x, z); return d === null || d === undefined ? 1e9 : d - 1.9; }, rig = createRig(height, ceiling), P = player.position;
+  const { H, land } = lift.H ? { H: lift.H, land: G.vale.land } : {}, solid = createSolid({ land, H, mill: NEW.windmill }), height = (x, z, y) => solid(x, z, lift.hero.under, y), ceiling = (x, z) => { if (!lift.hero.under) return 1e9; const d = H.deckAt(x, z); return d === null || d === undefined ? 1e9 : d - 1.9; }, rig = createRig(height, ceiling), P = player.position;
   const html = document.documentElement, plain = { fov: camera.fov, near: camera.near }, moved = { x: 0, z: 0 };
+  // the real shape of the cliffs, for the camera: a few pieces per frame, so nobody waits for it
+  const ROCK = new Set(['cliffsfar', 'scree']); let rock = null;
+  function learnRock() {
+    if (!rock) { rock = []; for (const r of scene.children) if (r.userData.tfLand) r.traverse(o => { if (o.isInstancedMesh && ROCK.has(o.name)) for (let i = 0; i < o.count; i++) rock.push([o, i]); }); if (!rock.length) { rock = null; return; } rock.sort(([a, i], [b, j]) => gap(b, j) - gap(a, i)); }
+    for (const end = performance.now() + 2; rock.length && performance.now() < end;) { const [o, i] = rock.pop(), g = o.geometry; solid.learn(g.attributes.position.array, g.index.array, o.instanceMatrix.array.subarray(i * 16, i * 16 + 16)); }
+  }
+  const gap = (o, i) => Math.hypot(o.instanceMatrix.array[i * 16 + 12] - P.x, o.instanceMatrix.array[i * 16 + 14] - P.z);
   let y = null, was = { x: P.x, z: P.z }, v = { x: 0, z: 0 }, free = false, calm = 0, rested = 9, held = 0, dt = .016, ended = false;
 
   const O = {
@@ -54,7 +61,7 @@ export function createOpen(game) {
   // ---------- one frame of the camera, instead of the high one (js/game/view.js) ----------
   function step(d) {
     if (G.hero && (G.hero.cls || 'warrior') !== WHERE.cls && !ended) { O.stop('The open camera test is made for the Warrior.'); return false; }
-    O.hands.look(d);
+    O.hands.look(d); learnRock();
     const far = Math.hypot(P.x - was.x, P.z - was.z), jumped = far > 6; if (jumped) { rig.reset(); y = null; }
     if (d > 0 && !jumped) { const k = 1 - Math.exp(-d * 10); v.x += ((P.x - was.x) / d - v.x) * k; v.z += ((P.z - was.z) / d - v.z) * k; } was.x = P.x; was.z = P.z;
     // his height, calmly: the ground he runs on, and only a part of a jump
