@@ -11,7 +11,7 @@ When he says he is home and ready: send **one item at a time**, with its full li
 |---|---|---|---|---|
 | **New land: find the way in.** You start in Bellwake near a crack in the north-east rim; walk through | https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake&new=bloomland&valeSpot=pass&lvl=12 | Does it feel like a discovery? Is the loading screen in the middle all right? | 7 | |
 | **New land, just walk around** (working name: the Dandledown) | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14 | Bright and whimsical enough? Clearly another place than Bellwake? Any spot that looks wrong? | 6.8 by a strict judge, before the last repairs | |
-| The four lookouts and the seed rides: up to the top shelf first | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&spot=shelf | Does the camera swing up at the right moment? Is the ride fun? | 8.5 the views | |
+| The four lookouts and the seed rides: up to the top shelf first | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&spot=shelfTop | Does the camera swing up at the right moment? Is the ride fun? | 8.5 the views | |
 | The four new creatures on one page | https://mordis524-ctrl.github.io/tidefall/bloomland-creatures-test.html?look | Which one do you like least? | 8.5 to 9 | |
 | Clockmane, the level 17 boss, only the fight | https://mordis524-ctrl.github.io/tidefall/bloomland-giants-test.html?boss=clockmane | Too hard at 17, or right? | look 9, fight 8.5 | |
 | The Pick-Me-Not, the level 34 boss, only the fight | https://mordis524-ctrl.github.io/tidefall/bloomland-giants-test.html?boss=pickmenot | Is it frightening when it gets up? | look 9.5, fight 8.5 | |
