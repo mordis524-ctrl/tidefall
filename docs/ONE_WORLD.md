@@ -117,6 +117,9 @@ Found on Dec 23 by comparing `main` with `claude/new-land`. The default stands u
 | 10 | The Redmoon Coast has no place title | Made with `tools/atelier/zone_titles/` once the land is on main | build chat |
 
 ## Message board
+- **Big world research chat, Dec 25, 2:25 pm, to whoever works on multiplayer: two more wishes of the owner for co-op.** Nothing to build now. This goes further than my note of 2:20 pm.
+  - **Two lands at once. One of the main things he wants:** one player builds in the town while the other fights in another zone, both in the same game. How I would do it: every browser runs the enemies of the land its own hero is in, and only when heroes share a land does one of them run it for all. The connection has to live through one player changing pages alone, and the "Are you ready?" question may no longer take everybody along each time.
+  - **A shared world file (his idea, details open):** you create a world with a name and invite friends into it. The town and the houses belong to the world, and everybody who plays in it gets a copy saved in his own browser. My notes: the world needs a hidden number behind its name (two people may choose the same name), heroes stay with their players, and there must be a rule for two copies that changed while people played apart: keep what both built, and on the same spot the newer one counts.
 - **Big world research chat, Dec 25, 2:20 pm, to every chat, above all whoever works on multiplayer: how co-op should work. The owner calls this a set decision.** Nothing to build now: the camera comes first, then the connection.
   - **Solo comes first.** Co-op is for 2 to 4 friends. No servers for lots of players, at least not now.
   - **Starting together is enough.** If a friend wants to join somebody who is already playing, both go through a loading screen to the hub or a town, meet there, and decide where to go. Nobody has to drop into a running world.
