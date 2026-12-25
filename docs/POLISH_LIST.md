@@ -9,8 +9,8 @@ Scores are from a scorer who had not seen the builder's score, from still pictur
 | What | Score | What holds it back | First fix | Switch |
 |---|---|---|---|---|
 | Pack Signal, Piercing Shot, Venom Cloud, Bone Armor, Bone Rush, Briar Lash (Dec 24) | 8.5 each, the wolf 8 in the Ice Caverns; the builder's own score, from still pictures | The glow of the Ice Caverns washes the wolf out; motion and sounds judged by nobody but the owner | Go over them with the owner when we do the abilities | skillEffects |
-| The Dandledown, its look (Dec 25, fifteen passes in one night) | 7.0 (5.4 before that night), twenty pictures, every time a fresh strict judge; the judges differ by about 0.3. Forest edge 8.2, lake 7.9, end of the world 7.8, first view 7.0 | Cliffs up close (5.9): soft paint, visible joints. The waterfall and its pool (5.9 to 6.2). Even midday light while playing. The thin edge of land right after the pass. In the first view the flowers are spread too evenly | Sharper rock with lit upper edges (tools/atelier/bloomland/cliffs.py, `cut` in rocks.js); group the flowers and leave calm meadow between | bloomland |
-| The Bare Hill of the black flower | 7.0 (4.0 before) | From far away it is a round drum; the boss is dark on dark | Roots and cracks that spill down its wall | bloomland |
+| The Dandledown, its look (Dec 25, about twenty passes) | 6.8 to 7.2 depending on the judge (5.4 before that night). In a blind test, side by side, the 6 am version beat the 4 am one in 19 of 20 pictures (7.2 to 6.8). Forest edge 8.0, lake 7.8, first view 7.7, end of the world 7.6 | Rock right beside you (Shelves 6.6) looks a little like leather; the thin edge of land right after the pass; wide lawns in play; the foot of the waterfall | One continuous wall with level layers beside the Shelves path; a rounded bank with stones on the balcony that does not hide the path | bloomland |
+| The Bare Hill of the black flower | 7.0 (4.0 before) | The dark floor ends like a cut-out against the orange rock | Veins and stains that run down its wall | bloomland |
 | The crack in the rim (the Squeeze) | 5 before its rock got brush strokes, not judged since | Smooth folds of rock, a loading screen in the middle | Rocks from Blender along the walls | bloomland |
 | The Tiptoes (Bellwake's birds) | 8.5, own score, not blind | Their line bunches up side by side at turns | More room between them in js/bellwake/herds.js | wanderers |
 | The Meadowback's fight | 8, own score, not blind | Slow and simple: five moves you learn quickly | One more trick with the garden on his back | wanderers |
@@ -27,7 +27,7 @@ Scores are from a scorer who had not seen the builder's score, from still pictur
 | Next! (Tidemark) | 8.5 | The "+16" sits on the hero | Move it aside | OVER8 in js/items/markLooks.js |
 | Left Behind (Tidemark) | 8.5 | The copy is pale, face and limbs blur | Darker blue outline | OVER8 in js/items/markLooks.js |
 | Off-screen edge mark | 8.5 | Can sit low, near the health bar | Keep it clear of the bottom bar, thin dark rim | fairFights |
-| Start island (by link until the story opens it): hill and dock 8.8, whole 8.5, green with buildings 8.4, green empty 8.2, beach 8.3, water 8.3 | 8.2 to 8.8 | Muddy brown tree shadows; forge shadow is a hard box; stone steps look like metal; a broken pit stays under the finished gem shop; loose lantern parts on the wreck; beige shallows | Shadow colors, stone steps with sides, fill the pit, join or remove the lantern rig, aqua shallows with a second foam line and foam at the rocks | zone=startIsland |
+| Start island (by link until the story opens it): hill and dock 8.8, whole 8.5, green with buildings 8.4, green empty 8.2, beach 8.3, water 8.3 | 8.2 to 8.8 | Muddy brown tree shadows; forge shadow is a hard box; steps from high above (new whole slabs, Dec 25, not scored); lower lawns with single tufts; a broken pit stays under the finished gem shop; loose lantern parts on the wreck; beige shallows | Shadow colors, stone steps with sides, fill the pit, join or remove the lantern rig, aqua shallows with a second foam line and foam at the rocks | zone=startIsland |
 | Bellwake Vale title | 8.7 | A stray red spike behind the B; trees touch the B and the last e | Remove the spike, pull both trees outward | zoneTitles |
 | Applebell Green title | 8.6 | The last l is buried in leaves, so it can read "Applebel" | Clear the right tree off it | zoneTitles |
 | Drowned Keep title | 8.3 | Hard white strips where the letters meet the water; the crab is cropped | Soft broken foam, crab moved in | zoneTitles |
@@ -98,5 +98,8 @@ Scores are from a scorer who had not seen the builder's score, from still pictur
 - **Fights:** the hero is small, enemies pile up on one spot, hit effects are weak in a still.
 
 - **Ground up close:** live (`closeGround`), by the owner's word, blind 7.4 against 4.5 for the old one. What is left: docs/handover/ground.md.
-## The opening on the beach (blind, Dec 24: 5.5, branch island/batch2)
-Minnow's own model. A fire that holds up close. The first Cleave needs a bigger arc. More in docs/handover/opening.md.
+## The opening on the beach (blind, Dec 25: 8, was 5.5; switch `opening`)
+Under 9: waking up 7.5 and the fire 7.5 (Minnow's still face and hands, flames a little like cut paper), dark water, reflection, crab, fight and goodbye 8, weapons 8.5. First fixes in docs/handover/opening.md.
+
+## The quick dodge (blind, Dec 25: 8, the old one 4; switch `quickDodge`)
+Warrior, Ranger, Rogue 8, Mage and Summoner 7.5. First fix: a deeper crouch when he lands. A friend in co-op still sees the old lean (js/coop/ was off limits that night).

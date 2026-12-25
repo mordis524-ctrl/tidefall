@@ -37,6 +37,7 @@ export function makeBoat(ctx, { x, z, yaw = 0, water = PLAN.water, swell: much =
 // ---------- creatures ----------
 // Each way: from, by, to. All of them stay out where the water is deep.
 const WAYS = [[[-31,21],[-21,26],[-9,25.4]], [[1.5,23.2],[9,24.4],[13.2,22.6]], [[3,27],[14,30.6],[29,28.5]], [[32,22],[29.4,11],[36,-4]], [[36,-7],[32.5,5],[29.5,18]], [[-30.5,22],[-31,11],[-39,1]], [[-34,-12],[-39,2],[-31,17]], [[-24,-27],[-8,-28],[4,-30.5]]];
+export const seaLife = { quiet: false };   // true = nobody swims by (the opening: only one creature may take the eye)
 export function makeSwimmers(ctx) {
   const ids = Object.keys(SWIMMERS), kept = {}; let now = null, wait = 9, last = '', then = 0, turn = 0;
   const path = (W, t) => { const s = 1 - t; return [0, 1].map(i => s * s * W[0][i] + 2 * s * t * W[1][i] + t * t * W[2][i]); };
@@ -48,7 +49,7 @@ export function makeSwimmers(ctx) {
   const nearest = () => { const h = hero.value, d = WAYS.map((W, i) => [Math.hypot(W[1][0] - h.x, W[1][1] - h.z - 3) + (i === turn ? 6 : 0), i]).sort((x, y) => x[0] - y[0]); return d[0][1]; };
   const api = { send, get now() { return now; } };
   api.tick = t => {
-    const dt = Math.min(.1, Math.max(0, t - then)); then = t;
+    const dt = Math.min(.1, Math.max(0, t - then)); then = t; if (seaLife.quiet) { if (now?.on) { ctx.scene.remove(now.g); now = null; } wait = 8; return; }
     if (!now) { wait -= dt; if (wait <= 0) { const pick = ids.filter(i => i !== last), w = nearest(); last = pick[Math.floor(Math.random() * pick.length)]; turn = w; send(last, w).catch(e => { console.warn('Swimmer', e.message); now = null; wait = 40; }); } return; }
     if (!now.on) return; const D = SWIMMERS[now.id]; now.t += dt * D.speed / now.len;
     if (now.t >= 1) { ctx.scene.remove(now.g); now = null; wait = 14 + Math.random() * 16; return; }

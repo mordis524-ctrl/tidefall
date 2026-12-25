@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { CLIFFS } from '../../data/land/bloomCliffs.js';
-import { rockPaint } from './rocks.js';
+import { rockPaint, stoneSkin } from './rocks.js';
 
 const FILE = new URL('../../../assets/models/blender/bloomland/cliffs.glb', import.meta.url).href, SQUARE = 44;
 export function createCliffs({ land, root, wide }) {
@@ -17,5 +17,5 @@ export function createCliffs({ land, root, wide }) {
       o.computeBoundingSphere(); o.receiveShadow = true;          /* SPEED: they cast none, the slope behind them does */ o.userData.painted = true; o.matrixAutoUpdate = false; o.name = 'cliffs' + far; root.add(o); return o; }));
     ready = true;
   }, undefined, e => { console.warn('cliffs:', e.message); ready = true; });
-  return { ready: () => ready, frame(cam) { for (const [a, b] of pairs) { const c = a.boundingSphere.center; a.visible = !(b.visible = Math.hypot(c.x - cam.position.x, c.z - cam.position.z) > 56); } } };          // far away a simpler one stands in
+  return { ready: () => ready && !!stoneSkin().image, frame(cam) { for (const [a, b] of pairs) { const c = a.boundingSphere.center; a.visible = !(b.visible = Math.hypot(c.x - cam.position.x, c.z - cam.position.z) > 56); } } };          // far away a simpler one stands in
 }

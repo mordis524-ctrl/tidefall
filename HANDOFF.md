@@ -1,8 +1,17 @@
 # Handoff
 
+## 2026-12-25 (6:15 am) - Claude (Opus 5.6): the opening on the beach, a quick dodge, the start island, a list of missing mechanics
+- **`opening` (off), blind 5.5 -> 8:** Minnow's own model and calm poses, a real fire, seaweed in the pool, the crab shows himself and fights in new scenes, key caps in the hints, a sea floor. Nearly everything is now drawn once behind the loading screen (about 47 paint programs were built on the way, now 9). Notes: docs/handover/opening.md.
+- **`quickDodge` (off), blind 4 -> 8:** half a stride of his own run, a flash, three shadows. Position, facing and cooldown are the same as before, frame by frame (checked for the Warrior and the Mage).
+- **Start island (no switch, only by link), whole 8 -> 8.5:** half-built frames on the three plots, whole steps with a landing, stones under the lighthouse, flowers in drifts. Notes: docs/handover/island.md.
+- **docs/MECHANICS_LEFT.md:** 22 mechanics Chapter 1 still needs, in building order. Only a list.
+- **Checked:** the opening from start to end as Mage, Ranger and Rogue, with a missed dodge, saved and continued; every place on the island can be reached; title, town, Keep, Bellwake with the switches off, no errors.
+- **Not checked:** a person playing, real FPS, sounds by ear, WASD, touch, two players in the opening (it is for one). Co-op rules: 17 of 17.
+- **Next:** his answers on top of docs/TEST_LINKS.md, then the switches. The words of the opening wait for the story chat.
+
 ## 2026-12-25 (4 am) - Claude (Opus 5.6): the Dandledown gets its look, on main, off (`bloomland`)
 - **New:** tall glowing dandelions that lean aside for you (nothing turns see-through), a 13 second first look out of the pass, a stone arch and islands on the horizon, clouds, a lake (a wrong formula had buried it and pressed the whole land flat), a real waterfall, sculpted cliffs, shade of clouds over the hills, blue air over deep drops, the black flower's hill with roots and glowing cracks. Files and rules: docs/BLOOMLAND.md, "The look".
-- **Scores, twenty pictures, a fresh helper each time:** 5.4 before, 7.0 now. Weakest: cliffs up close, the waterfall, even light while playing.
+- **Scores, twenty pictures, a fresh helper each time:** 5.4 before, 6.8 to 7.2 at 6 am (side by side the 6 am pictures beat the 4 am ones 19 to 1). Weakest: rock right beside you, wide lawns, the edge of land after the pass.
 - **Checked:** every place can be reached, 60 walkers never stuck, no program built in play, no page errors, the normal game with the switch off (title, Bellwake, the pass, the Keep, Redmoon), both boss pages, ad blocker lists.
 - **Not checked:** the real frame rate, a person playing, two players, sound.
 - **After any change to heights or paths:** `node tools/land/bakeCliffs.mjs`.

@@ -11,7 +11,7 @@ const at = (model, x, z, yaw = 0, more = {}) => ({ type: 'shoreModel', model, x,
 const tree = (x, z, seed, scale) => ({ type: 'blossomTree', x, z, seed, vines: false, skipRng: 0, petals: 130, scale });
 const props = [
   // the beach
-  at('beachFire', -3.4, 14.6, -.25), at('upturnedBoat', 2.6, 15.0, .95), at('netRack', 7.4, 13.4, -.12), at('giantShell', -24.0, 11.6, .5, { size: .9 }),
+  at('beachFire', -3.4, 14.6, -.25), at('upturnedBoat', 3.0, 11.7, .55), at('netRack', 7.4, 13.4, -.12), at('giantShell', -24.0, 11.6, .5, { size: .9 }),
   at('crate', -9.0, 9.3, .5, { size: .8 }),
   at('arch', -5.75, 8.35, .10),
   // blossom trees where the green ends

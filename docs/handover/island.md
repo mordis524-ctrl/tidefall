@@ -19,8 +19,16 @@ First 7.5, second 8 for the whole. Second round: beach 8, water 7, wreck 8, step
 One connected walkable area with and without the buildings, all twelve places reachable, no traps. Saved mage to Bellwake and back. "Not yet" gives the controls back. Normal Bellwake, town and Keep load as before. tools/coop/rules.mjs all good. Draw calls unchanged, about 8% more triangles.
 **Not checked:** motion and sound by ear and eye, real frame rate, WASD, a phone.
 
+## Night of Dec 25: steps, plots, flowers (on `main`, no switch, the island is only reached by link)
+- **Steps:** eight worn stones with dark fronts, the shadow of each step on the one below, a landing at the foot. They are in `rocks.py` (`steps()`) but are baked with **`plots`**, not with `rocks`.
+- **Plots:** half-built frames in `plots.py` (`forge_frame`, `cutter_frame`, `pavilion_frame`), baked as **`pegs`**. They go away when the finished building stands there (`&island=all`).
+- **Hill:** a second and third row of stones at the foot of the lighthouse hill.
+- **Flowers:** long drifts with one main color each, grass in clumps, open lawn between (`beds`, `inBed`, `clump` in js/island/turf.js).
+- **The boat on the beach** moved north, out of the crab's fight. **The beach fire** has a pit of its own (`firepit.py`).
+- **Checked:** every place can still be reached, with and without the buildings.
+- **Scores (blind, a fresh helper each time):** half-built plots 8, 8.5, 8, 9, last 8.5 (empty plots before: 7.5 for the green around them). Flowers and grass 8.5. The whole 8.5 (before 8). Steps 6.5 before, then 8.5, 8.5, 8.5, 8 and last 7.5 ("a tilted brick wall"); after that every step became one whole slab, which is not scored yet.
+
 ## Open
 - With two players the boat does nothing yet.
 - Wendell's lines are a first draft, for the owner to change.
-- Weak: steps from high up still look a little flat, the empty plots look bare (idea: half-built frames), flowers are spread too evenly.
 - Batch 2, the opening: docs/handover/opening.md.

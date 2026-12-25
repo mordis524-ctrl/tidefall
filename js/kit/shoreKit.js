@@ -18,6 +18,7 @@ import { makeFlames, heroRing } from '../island/fire.js';
 import { makeBoat, makeSwimmers } from '../island/life.js';
 import { hero, time, own, seeThrough, painted, shown, toLinear, tickFaders } from '../island/paint.js';
 import { glowTex, mulberry32 } from '../core.js';
+import { closeFire } from '../opening/flame.js';   // OPENING
 
 const PLOTS = ['forge', 'stonecutter', 'pavilion'];
 export const heroOnIsland = { at: null };   // js/game/start.js hands over the hero's position once
@@ -35,12 +36,12 @@ export const SHORE_KIT = {
     const box = (x0, x1, z0, z1) => ({ box: [x0, x1, z0, z1] });
     baked(ctx, 'rocks'); baked(ctx, 'light', { fade: box(7, 18, -28, -18.4) }); baked(ctx, 'porch', { fade: { box: [11, 13.8, -17, -14.8], whole: true } }); baked(ctx, 'ship', { fade: box(-25, -8, 2, 13.2) }); baked(ctx, 'plots'); baked(ctx, 'garden');
     if (!buildings) baked(ctx, 'pegs', { fade: box(-20, 20, -22, 0) });
-    for (const k of ['rocks', 'light', 'ship', 'pockets', 'cargo', ...(buildings ? [] : PLOTS)]) for (const [x, z, r] of SOLID[k]) ctx.circles.push({ x, z, r });
+    for (const k of ['rocks', 'steps', 'light', 'ship', 'pockets', 'cargo', ...(buildings ? [] : PLOTS)]) for (const [x, z, r] of SOLID[k]) ctx.circles.push({ x, z, r });
     ctx.circles.push({ x: PLAN.wish.at[0], z: PLAN.wish.at[1], r: PLAN.wish.r + .25 });
     glow(ctx, PLACES.lamp, 5.5, '#ffcf7a', .45);
     glow(ctx, PLACES.shiplamp, 2.6, '#ffb45e', .55);
   },
-  shoreModel(ctx, { model: id, x, z, yaw = 0, size = 1, y }) { ctx.flames = flames; model(ctx, { model: id, x, y: y ?? floorAt(x, z), z, yaw, size }); },
+  shoreModel(ctx, { model: id, x, z, yaw = 0, size = 1, y }) { ctx.flames = flames; const it = model(ctx, { model: id, x, y: y ?? floorAt(x, z), z, yaw, size }); if (id === 'beachFire') { it.visible = false; const pit = baked(ctx, 'firepit'); pit.position.set(x, floorAt(x, z), z); pit.rotation.y = yaw; } },   // the fire is looked at from close by: a pit of its own (tools/atelier/isle/firepit.py), the model only says what is solid
   shoreDock(ctx) {
     const { x, z0, z1 } = PLAN.dock, W = PLAN.water;
     ['dockStraight', 'dockStraight', 'dockBoard', 'dockEnd'].forEach((m, i) => model(ctx, { model: m, x, y: W, z: z0 + 2.05 + i * 3 }));
@@ -64,10 +65,11 @@ export const SHORE_KIT = {
         float a=t*2.+seed.y*20.,q=t*1.4+seed.x*9.;vec3 p=vec3(position.x*cos(a)-position.y*sin(a)*cos(q),position.y*sin(q)+position.x*.3,position.x*sin(a)+position.y*cos(a)*cos(q));s=seed.x;gl_Position=projectionMatrix*viewMatrix*vec4(b+p,1.);}`,
       fragmentShader: `varying float s;${toLinear}void main(){gl_FragColor=vec4(toLinear(mix(vec3(1.,.55,.76),vec3(1.,.82,.90),fract(s*7.))),1.);\n#include <colorspace_fragment>\n}` });
     own(o, { receive: false }); o.frustumCulled = false; ctx.scene.add(o);
+    const near = flames.length ? closeFire(ctx.scene, flames.shift(), 1.5) : null;   // the beach fire, first in the list, seen from close by
     makeFlames(ctx, flames); for (const [x, y, z, h] of flames) glow(ctx, [x, y + h * .35, z], h * 2.3, '#ff8a34', .34);
     let first = true;
     ctx.handles.islandLife = t => {
-      const dt = Math.min(.1, Math.max(0, t - then)); then = t; time.value = t; for (const m of mixers) m.update(dt); swim.tick(t);
+      const dt = Math.min(.1, Math.max(0, t - then)); then = t; time.value = t; for (const m of mixers) m.update(dt); swim.tick(t); near?.update(t);
       const p = heroOnIsland.at; if (p) hero.value.set(p.x, p.y + .95, p.z, HERO_MARK.openInTowns ? 1 : 0);
       tickFaders(dt);
       if (first) { first = false; heroRing(ctx.scene); ctx.scene.traverse(q => { if (q.isMesh && !Array.isArray(q.material) && ['leaves', 'trunk', 'lanterns'].includes(q.userData.part)) seeThrough(q.material, q.isInstancedMesh && q.userData.part === 'leaves'); }); }   // the blossom trees

@@ -3,17 +3,17 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { grain } from './ground.js';
-import { ROCK, rockColors } from './rock.js';
+import { ROCK, STONE, stoneSkin, rockColors } from './rock.js';
 import { AIR, WATER, LOOK, COLORS } from '../../data/land/bloomColors.js';
 import { ROCKS, SPILLS } from '../../data/land/bloomFar.js';
 
 const FILE = new URL('../../../assets/models/blender/bloomland/farworld.glb', import.meta.url).href, col = v => ({ value: new THREE.Color(v) });
 export function createFarWorld({ land, root, sunDir }) {
   let ready = false; const C = rockColors(land), time = { value: 0 };
-  const m = new THREE.ShaderMaterial({ fog: false, uniforms: { ...C, grain: { value: grain() }, sun: { value: sunDir.clone().normalize() }, haze: col(AIR.low), high: col(AIR.mid), sunC: col(LOOK.sun.color), skyC: col(LOOK.fill.sky), grass0: col('#6a9a4a'), grass1: col('#d8ec62'), size: { value: 1 } },
+  const m = new THREE.ShaderMaterial({ fog: false, uniforms: { ...C, grain: { value: grain() }, stone: { value: stoneSkin() }, sun: { value: sunDir.clone().normalize() }, haze: col(AIR.low), high: col(AIR.mid), sunC: col(LOOK.sun.color), skyC: col(LOOK.fill.sky), grass0: col('#6a9a4a'), grass1: col('#d8ec62'), size: { value: 1 } },
     vertexShader: 'attribute vec4 color; varying vec3 w,n,own; varying vec4 k; void main(){ k=color; own=position; vec4 p=modelMatrix*vec4(position,1.); w=p.xyz; n=normalize(mat3(modelMatrix)*normal); gl_Position=projectionMatrix*viewMatrix*p; }',
-    fragmentShader: `uniform sampler2D grain; uniform vec3 ${Object.keys(C).join(',')},sun,haze,high,sunC,skyC,grass0,grass1; uniform float size; varying vec3 w,n,own; varying vec4 k; ${ROCK}
-      void main(){ vec3 N=normalize(n); float open=k.r; vec3 c=tfRock(own,N,size); c=mix(vec3(dot(c,vec3(.33))),c,1.5)*vec3(1.02,.92,.84); float blots=texture2D(grain,own.xz*.02).g,g=smoothstep(.35,.65,k.g+.7*(blots-.5))*smoothstep(.30,.62,N.y+.35*(texture2D(grain,own.zx*.05).g-.5)); c=mix(c,mix(grass0,grass1,clamp(.25+.55*N.y*open+.9*(blots-.5),0.,1.)),g);
+    fragmentShader: `uniform sampler2D grain; uniform vec3 ${Object.keys(C).join(',')},sun,haze,high,sunC,skyC,grass0,grass1; uniform float size; varying vec3 w,n,own; varying vec4 k; ${ROCK}${STONE}
+      void main(){ vec3 N=normalize(n); float open=k.r; float tone=tfSkin(own/size*.62,N); vec3 lean=tfLean3; float t2=tfSkin(own/size*2.1+3.,N); N=normalize(N+(lean*1.15+tfLean3*.45)*(1.-smoothstep(.4,.8,k.g))); vec3 c=tfRock(own,N,size)*(.36+.78*tone+.42*t2); c=mix(vec3(dot(c,vec3(.33))),c,1.5)*vec3(1.02,.92,.84); float blots=texture2D(grain,own.xz*.02).g,g=smoothstep(.35,.65,k.g+.7*(blots-.5))*smoothstep(.30,.62,N.y+.35*(texture2D(grain,own.zx*.05).g-.5)); c=mix(c,mix(grass0,grass1,clamp(.25+.55*N.y*open+.9*(blots-.5),0.,1.)),g);
         float day=max(0.,dot(N,sun)*.80+.20); c*=mix(skyC,vec3(1.,.93,.86),.35)*(.22+.32*(N.y*.5+.5))*mix(.26,1.,open)+sunC*day*1.0*smoothstep(.16,.70,open);
         float d=length(w-cameraPosition),air=1.-exp(-max(0.,d-90.)*.0017),low=smoothstep(26.,-34.,w.y+cameraPosition.y*0.); c=mix(c,mix(haze,high,.42),clamp(air*.9,0.,.40)); c=mix(c,haze,low*.92); gl_FragColor=vec4(c,1.);
 #include <colorspace_fragment>

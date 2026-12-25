@@ -3,18 +3,26 @@
 #op [hidden]{display:none!important}
 body.opening :is(#top,#bottom,#lootL,#bossBar,#banner,#lowhp,#tfMini,#toast,#learn,#sndBtn,#bagBtn,#qTrack){visibility:hidden!important}
 body.opening #qTalk{z-index:40}
-body.opDeep #qTalk :is(.qPanel,.qAnswers){translate:calc(-425*var(--u))}body.opDeep #qTalk .qDim{display:none}   /* nobody is standing beside the words down there: they float in the middle */
+body.opDeep #qTalk :is(.qPanel,.qAnswers){translate:calc(-425*var(--u))}body.opDeep #qTalk .qPanel{filter:hue-rotate(-52deg) saturate(1.15)}body.opDeep #qTalk .qDim{display:none}   /* nobody is standing beside the words down there: they float in the middle */
 body.opening.opFight #bottom{visibility:visible!important}
 body.opening.opFight #abil>.ab:not(#aS,#aQ){opacity:.25}
 body.opening .abLock b{display:none}
 body.opening .ab.opGlow{z-index:3}body.opening .ab.opGlow>img{animation:opCall .6s ease-in-out infinite alternate}
 @keyframes opCall{from{box-shadow:0 0 0 3px #ffd98a,0 0 8px 2px #ffd98a}to{box-shadow:0 0 0 5px #fff,0 0 26px 11px #ffd98a}}
 body.opening:not(.opFight) .opHint{bottom:calc(110*var(--u))}
-body.opFight .opHint{bottom:auto;top:calc(140*var(--u) + 1.1*max(14px,27*var(--u)) + 1.16*max(20px,44*var(--u)))}
-.opDark{position:absolute;inset:0;background:#020812;overflow:hidden;opacity:1;transition:opacity 1.6s}
+body.opFight .opHint{bottom:calc(212*var(--u));font-size:max(18px,calc(40*var(--u)))}
+.opHint kbd{display:inline-block;font:800 .82em/1 Nunito,sans-serif;color:#2b1500;-webkit-text-stroke:0;text-shadow:none;background:linear-gradient(#fff6d8,#f3c56b);border:max(2px,calc(3*var(--u))) solid #7a4a14;border-bottom-width:max(4px,calc(8*var(--u)));border-radius:calc(12*var(--u));padding:.18em .5em .16em;margin:0 .12em;vertical-align:.06em}
+.opDark{position:absolute;inset:0;background:radial-gradient(75% 60% at 50% -6%,#2fa3b8 0,#156a8a 26%,#0a3a5e 52%,#0000 100%),linear-gradient(#0a3456,#04142c 58%,#020816);overflow:hidden;opacity:1;transition:opacity 1.6s}
 .opDark.off{opacity:0}
 .opDark::before,.opDark::after{content:'';position:absolute;inset:-30%;background:radial-gradient(42% 30% at 50% 8%,#2f8fb455,#0000 70%),radial-gradient(18% 60% at 38% 20%,#58c8d822,#0000 70%),radial-gradient(14% 70% at 62% 16%,#58c8d81c,#0000 70%);animation:opSway 11s ease-in-out infinite alternate}
 .opDark::after{animation-duration:17s;animation-direction:alternate-reverse;opacity:.7}
+.opSun{position:absolute;left:50%;top:-13vh;width:46vh;height:30vh;margin-left:-23vh;border-radius:50%;background:radial-gradient(closest-side,#f4fff2 0,#c9fff0cc 26%,#6fe4e066 58%,#0000);animation:opGlim 4.5s ease-in-out infinite alternate}
+.opRays{position:absolute;left:-20%;right:-20%;top:-20%;height:125%;background:repeating-conic-gradient(from 150deg at 50% 0,#0000 0 3.2deg,#a9fff01c 5deg 6.4deg,#0000 9deg 13deg,#a9fff014 15deg,#0000 18deg);-webkit-mask:radial-gradient(70% 88% at 50% 0,#000 20%,#0000);mask:radial-gradient(70% 88% at 50% 0,#000 20%,#0000);animation:opSway 13s ease-in-out infinite alternate}
+.opKelp{position:absolute;bottom:-4vh;width:min(34vw,64vh);height:86vh;transform-origin:50% 100%;animation:opLean 9s ease-in-out infinite alternate}.opKelp svg{width:100%;height:100%;display:block}.opKelp .rib{fill:none;stroke:#5fd0d6;stroke-opacity:.20;stroke-width:1.6}
+.opBed{position:absolute;left:0;right:0;bottom:0;height:30vh;opacity:.85;filter:blur(calc(1.2*var(--u)))}.opBed svg{width:100%;height:100%;display:block}
+.opKelp.left{left:-6vw}.opKelp.right{right:-6vw;scale:-1 1}.opKelp.far{height:66vh;width:min(38vw,70vh);animation-duration:13s}.opKelp.far svg{opacity:.8}.opKelp.left.far{left:5vw}.opKelp.right.far{right:4vw}
+body.opDeep #qTalk .qPanel{text-align:center;margin-top:calc(110*var(--u))}body.opDeep #qTalk .qAnswers{margin-top:calc(150*var(--u));margin-left:calc(-20*var(--u))}body.opDeep #qTalk .qAnswers{width:calc(790*var(--u))}body.opDeep #qTalk .qAnswer{align-self:center}
+@keyframes opLean{from{transform:skewX(-2.6deg)}to{transform:skewX(3deg)}}@keyframes opGlim{to{transform:scale(1.14,1.06);opacity:.82}}
 .opDark i{position:absolute;bottom:-4%;width:var(--s);height:var(--s);border-radius:50%;border:1.5px solid #9fe8f055;background:radial-gradient(circle at 32% 30%,#dffbff66,#0000 45%);animation:opRise var(--d) linear infinite;animation-delay:var(--w)}
 @keyframes opSway{from{transform:translateX(-4%) rotate(-3deg)}to{transform:translateX(4%) rotate(3deg) scale(1.08)}}
 @keyframes opRise{from{transform:translate(0,0)}50%{transform:translate(var(--x),-55vh)}to{transform:translate(0,-112vh);opacity:0}}
@@ -23,13 +31,17 @@ body.opFight .opHint{bottom:auto;top:calc(140*var(--u) + 1.1*max(14px,27*var(--u
 .opLid.up.open{transform:translateY(-112%)}.opLid.low.open{transform:translateY(112%)}
 .opLid.up.half{transform:translateY(-34%)}.opLid.low.half{transform:translateY(34%)}
 .opSay{position:absolute;left:50%;top:calc(120*var(--u));transform:translate(-50%,calc(-14*var(--u)));opacity:0;transition:opacity .25s,transform .25s;text-align:center;width:min(92vw,max(560px,calc(1180*var(--u))))}
-.opSay.on{opacity:1;transform:translate(-50%,0)}
+.opSay.on{opacity:1;transform:translate(-50%,0)}.opSay.low{top:calc(100vh - 190*var(--u))}
 .opSay b{display:block;font:700 max(14px,calc(27*var(--u)))/1.1 Fraunces,Georgia,serif;color:#9ff0df}
 .opSay span{display:block;font:700 max(20px,calc(44*var(--u)))/1.16 Fraunces,Georgia,serif;text-wrap:balance}
 .opSay :is(b,span),.opHint{-webkit-text-stroke:calc(9*var(--u)) var(--ink);paint-order:stroke fill;stroke-linejoin:round;text-shadow:0 calc(4*var(--u)) calc(14*var(--u)) #0008}
-.opHint{position:absolute;left:50%;bottom:calc(236*var(--u));transform:translateX(-50%);font-size:max(17px,calc(34*var(--u)));color:#ffe9a8;opacity:0;transition:opacity .3s;white-space:nowrap;animation:opPulse 1.5s ease-in-out infinite alternate}
+.opHint{position:absolute;left:50%;bottom:calc(236*var(--u));transform:translateX(-50%);font-size:max(18px,calc(40*var(--u)));color:#ffe9a8;opacity:0;transition:opacity .3s;white-space:nowrap;animation:opPulse 1.5s ease-in-out infinite alternate}
 .opHint.on{opacity:1}@keyframes opPulse{to{color:#fff}}
-.opKind{position:absolute;left:0;top:0;padding:calc(5*var(--u)) calc(18*var(--u));border-radius:99px;background:#07122ed0;border:max(1.5px,calc(2*var(--u))) solid #9ff0df88;font-size:max(13px,calc(27*var(--u)));white-space:nowrap}.opKind.on{color:#2b1500;background:#ffd98a;border-color:#fff}
+.opFoe{position:absolute;left:50%;top:max(calc(222*var(--u)),calc(134*var(--u) + 1.1*max(14px,27*var(--u)) + 1.16*max(20px,44*var(--u))));transform:translate(-50%,calc(-10*var(--u)));opacity:0;transition:opacity .3s,transform .3s;display:flex;align-items:center;gap:calc(14*var(--u))}.opFoe.on{opacity:1;transform:translate(-50%,0)}
+.opFoe b{font:700 max(16px,calc(34*var(--u)))/1 Fraunces,Georgia,serif;color:#ffe08a;-webkit-text-stroke:calc(8*var(--u)) var(--ink);paint-order:stroke fill;stroke-linejoin:round}
+.opFoe span{display:block;width:calc(430*var(--u));box-sizing:content-box;height:max(9px,calc(18*var(--u)));padding:max(2px,calc(4*var(--u)));border-radius:99px;background:#07122ee8;border:max(2px,calc(3*var(--u))) solid #e9c67a;box-shadow:0 calc(5*var(--u)) calc(16*var(--u)) #0006}
+.opFoe i{display:block;height:100%;border-radius:99px;background:linear-gradient(#ffb0a0,#f0503e 45%,#b3202f);transform-origin:0 50%;transition:transform .28s cubic-bezier(.2,1.2,.4,1)}
+.opKind{position:absolute;left:0;top:0;padding:calc(5*var(--u)) calc(18*var(--u));border-radius:calc(16*var(--u));background:linear-gradient(160deg,#164a68f2,#0a2142f5 70%);border:max(2px,calc(3*var(--u))) solid #e9c67a;box-shadow:0 calc(4*var(--u)) calc(12*var(--u)) #0007;color:#ffe9b8;font:700 max(14px,calc(31*var(--u)))/1.1 Fraunces,Georgia,serif;white-space:nowrap}.opKind.on{color:#2b1500;background:#ffd98a;border-color:#fff}
 .opTag{position:absolute;left:0;top:0;padding:calc(6*var(--u)) calc(20*var(--u));border-radius:99px;background:#07122edd;border:max(1.5px,calc(2*var(--u))) solid #ffd98a;font-size:max(15px,calc(25*var(--u)));white-space:nowrap}
 .opCard{position:absolute;pointer-events:auto;box-sizing:border-box;border-radius:calc(30*var(--u));padding:calc(30*var(--u)) calc(36*var(--u));background:linear-gradient(160deg,#164a68f2,#0a2142f5 70%);border:max(2px,calc(3*var(--u))) solid #e9c67a;box-shadow:0 calc(12*var(--u)) calc(44*var(--u)) #0009,inset 0 0 calc(50*var(--u)) #4fd6d633;animation:opIn .32s cubic-bezier(.2,1.3,.4,1)}
 @keyframes opIn{from{opacity:0;transform:translateY(calc(22*var(--u)))}}
@@ -44,11 +56,11 @@ body.opFight .opHint{bottom:auto;top:calc(140*var(--u) + 1.1*max(14px,27*var(--u
 .opSw button:hover{transform:scale(1.1)}.opSw button.on{border-color:#ffe08a;box-shadow:0 0 0 calc(4*var(--u)) #ffe08a66;transform:scale(1.1)}
 .opSw button.own{background:repeating-linear-gradient(45deg,#e9dcc0 0 7px,#b99f78 7px 14px)}
 .opCard{max-height:94vh;overflow:auto;translate:0 -50%}
-.opWeapon{right:calc(80*var(--u));top:50%;width:min(86vw,calc(520*var(--u)))}
+.opWeapon{left:50%;top:calc(44*var(--u));translate:-50% 0;width:min(94vw,calc(1180*var(--u)));display:grid;grid-template-columns:1fr auto;column-gap:calc(34*var(--u));align-items:center;padding:calc(24*var(--u)) calc(40*var(--u))}.opWeapon :is(h2,small,p){grid-column:1}.opWeapon p{margin:calc(4*var(--u)) 0 0}.opWeapon .opGo{grid-column:2;grid-row:1/4}   /* over the hull: it hides none of the five */
 .opName{left:50%;top:50%;translate:-50% -50%;width:max(300px,calc(660*var(--u)));text-align:center}
 .opName input{box-sizing:border-box;width:100%;margin:calc(20*var(--u)) 0;padding:calc(16*var(--u));font:700 max(20px,calc(42*var(--u)))/1 Fraunces,Georgia,serif;text-align:center;color:#fff;background:#04102699;border:max(2px,calc(3*var(--u))) solid #5fd6d0;border-radius:calc(18*var(--u))}
 .opLook{right:calc(70*var(--u));top:50%;width:max(236px,min(88vw,calc(470*var(--u))));animation:none}
 .opLook .opGo{margin-top:calc(28*var(--u));width:100%}
 @media(max-aspect-ratio:1/1){.opWeapon,.opLook{right:4vw;left:4vw;width:auto;top:auto;bottom:3vh;translate:none}.opName{width:88vw}}
 @media(max-height:480px){.opCard{padding:10px 16px}.opCard h2{font-size:20px}.opCard .lbl{margin:5px 0 3px;font-size:12px}.opSw{gap:5px}.opSw button{width:26px;height:26px}.opCard p{margin:6px 0 10px;font-size:14px;line-height:1.25}.opCard small{margin:3px 0;font-size:13px}.opGo{padding:9px 20px;font-size:15px}.opLook .opGo{margin-top:9px}}
-@media(prefers-reduced-motion:reduce){.opDark::before,.opDark::after,.opDark i,.opHint{animation:none}}
+@media(prefers-reduced-motion:reduce){.opDark::before,.opDark::after,.opDark i,.opSun,.opRays,.opKelp,.opHint{animation:none}}

@@ -3,7 +3,7 @@
 import { shadeUniforms, shadeFor } from './shade.js';
 import * as THREE from 'three';
 import { roll } from '../paint.js';
-import { ROCK, rockColors } from './rock.js';
+import { ROCK, STONE, stoneSkin, rockColors } from './rock.js';
 import { BARE } from '../../data/land/bloomColors.js';
 
 function picture(S, draw) { const c = document.createElement('canvas'); c.width = c.height = S; draw(c.getContext('2d'), S); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t; }
@@ -27,11 +27,11 @@ export function groundPaint(land, clock) {
   return map => {
     const m = new THREE.MeshLambertMaterial({ map }); m.customProgramCacheKey = () => 'tf-bloom-ground';
     m.onBeforeCompile = sh => {
-      Object.assign(sh.uniforms, C, { ...shadeUniforms, grain: { value: map2 }, bTime: clock, bareAt: { value: new THREE.Vector2(...land.bosses[1].at) }, bareHot: { value: new THREE.Color(BARE.glow) }, bareDeep: { value: new THREE.Color(BARE.crack) } });
+      Object.assign(sh.uniforms, C, { ...shadeUniforms, stone: { value: stoneSkin() }, grain: { value: map2 }, bTime: clock, bareAt: { value: new THREE.Vector2(...land.bosses[1].at) }, bareHot: { value: new THREE.Color(BARE.glow) }, bareDeep: { value: new THREE.Color(BARE.crack) } });
       sh.vertexShader = 'attribute float form; varying float tfForm; varying vec3 tfAt,tfUp,tfWo;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\ntfAt=position; tfUp=normal; tfForm=form; tfWo=(modelMatrix*vec4(position,1.)).xyz;');
       sh.fragmentShader = `${shadeFor(land)} varying float tfForm; varying vec3 tfAt,tfUp,tfWo; uniform sampler2D grain; uniform float bTime; uniform vec2 bareAt; uniform vec3 bareHot,bareDeep; float tfHot=0.; vec2 tfPt(vec2 p){ return fract(sin(vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3))))*43758.5453); }
 vec2 tfCrack(vec2 p){ vec2 i=floor(p),f=fract(p),mg,mr; float md=8.; for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){ vec2 g=vec2(x,y),r=g+tfPt(i+g)*.86-f; float d=dot(r,r); if(d<md){ md=d; mr=r; mg=g; } } float e=8.; for(int y=-2;y<3;y++)for(int x=-2;x<3;x++){ vec2 g=mg+vec2(x,y),r=g+tfPt(i+g)*.86-f; if(dot(mr-r,mr-r)>.00001) e=min(e,dot(.5*(mr+r),normalize(r-mr))); } return vec2(e,tfPt(i+mg+.5).x); }
-uniform vec3 ${Object.keys(C).join(',')};\n${ROCK}` + sh.fragmentShader
+uniform vec3 ${Object.keys(C).join(',')};\n${ROCK}${STONE}\nfloat tfStony=0.;\n` + sh.fragmentShader
         .replace('#include <map_fragment>', `#include <map_fragment>
         vec3 up=normalize(tfUp); float g1=texture2D(grain,tfAt.xz/3.1).r,g2=texture2D(grain,tfAt.zx/11.3).g,wind=0.;
         { float green=smoothstep(-.12,.06,diffuseColor.g-diffuseColor.r);                              // blades on grass, a fine sand on the paths
@@ -50,11 +50,12 @@ uniform vec3 ${Object.keys(C).join(',')};\n${ROCK}` + sh.fragmentShader
         float lip=.045*sin(tfAt.x*1.7+tfAt.z*1.3)+.05*sin(tfAt.x*4.1-tfAt.z*3.3)+.10*(g1-.5);
         float steep=1.-smoothstep(.64,.70,up.y+lip*.8+.30*(texture2D(grain,tfAt.xz*.23).g-.5)+.14*(texture2D(grain,tfAt.zx*.71).g-.5));
         if(steep>0.){
-          float b2=texture2D(grain,vec2(tfAt.x+tfAt.z,tfAt.y*1.3)*.29).g; vec3 rock=tfRock(tfAt,up,1.);
+          float b2=texture2D(grain,vec2(tfAt.x+tfAt.z,tfAt.y*1.3)*.29).g; float tone=tfSkinFar(tfAt,up,distance(cameraPosition,tfWo)); vec3 rock=tfRock(tfAt,up,1.)*(.42+1.05*tone)+c_band*.18*smoothstep(.62,.80,tone);
           float hang=smoothstep(.55,.66,up.y+.34*(b2-.5)+.6*lip); rock=mix(rock,c_moss*(.60+.5*g1)*mix(.7,1.,smoothstep(.53,.62,up.y+.10*(b2-.5)+.6*lip)),hang);       // grass hanging over the lip
           rock=mix(rock,vec3(.80,.90,1.),smoothstep(-6.,-34.,tfAt.y)*.85);                                        // down where the clouds are
-          diffuseColor.rgb=mix(diffuseColor.rgb,rock,steep); }`)
-        .replace('#include <opaque_fragment>', 'outgoingLight+=bareHot*tfHot*1.25; outgoingLight=mix(outgoingLight,tfAir,tfDeep(tfAt.y));\n#include <opaque_fragment>');
+          diffuseColor.rgb=mix(diffuseColor.rgb,rock,steep); tfStony=steep*(1.-hang); }`)
+        .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nif(tfStony>0.) normal=normalize(normal+(viewMatrix*vec4(tfLean3,0.)).xyz*.95*tfStony);')
+        .replace('#include <opaque_fragment>', 'outgoingLight+=bareHot*tfHot*1.25; outgoingLight=mix(outgoingLight,tfAir,tfDeep(tfAt.y)*(1.-.75*tfStony));\n#include <opaque_fragment>');
     };
     return m;
   };

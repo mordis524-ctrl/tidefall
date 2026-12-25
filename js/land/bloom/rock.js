@@ -10,11 +10,21 @@ vec4 tfHewn(vec2 p){ vec2 i=floor(p),f=fract(p),b=vec2(0.),id=vec2(0.); float m=
 vec3 tfRock(vec3 at,vec3 up,float s){
   vec2 face=abs(up.xz); face/=max(.001,face.x+face.y); float al=face.x+.16*(texture2D(grain,at.xz*.031).g-.5)>.5?at.z:at.x; vec3 q=at/s; float u=al/s;
   float b2=texture2D(grain,vec2(u,q.y*1.1)*.17).g,b3=texture2D(grain,vec2(u*.021,q.y*.05)).g,b1=texture2D(grain,vec2(u,q.y)*.37).g;
-  float y=q.y+1.4*sin(q.x*.035+q.z*.027)+.30*sin(q.x*.21-q.z*.17+1.3),L=y*.30+.26*sin(y*.31)+.22*(b2-.5)+.8*(b3-.5),id=floor(L),f=fract(L),h=tfH(id);
+  float y=q.y+2.2*sin(q.x*.035+q.z*.027+1.4*sin(q.z*.021-q.x*.013))+.75*sin(q.x*.13-q.z*.11+1.3+sin(q.x*.05)),L=y*.30+.26*sin(y*.31)+.22*(b2-.5)+.8*(b3-.5),id=floor(L),f=fract(L),h=tfH(id);
   vec3 c=mix(tfTone(h),tfTone(tfH(id+1.)),smoothstep(.90,1.,f)); c=mix(c,c_body,.22);
   float far=smoothstep(.12,.7,fwidth(u)); vec4 A=tfHewn(vec2(u*.36+id*3.3,y*.62+.25*sin(u*.6))),B=tfHewn(vec2(u*1.05,y*1.55)+7.);                                  // big blocks, and smaller cuts in them
   float big=.90+.22*A.z-.24*A.y,small=mix(.96+.08*B.z-.09*B.y,1.,far); c*=big*small; c*=1.-.17*(1.-smoothstep(.0,.13+far*.1,A.w+.10*(b1-.5)))*(1.-far*.6);
   c+=c_band*.10*smoothstep(.05,.45,-A.y)*smoothstep(.06,.2,A.w);
   c*=mix(.70,1.04,smoothstep(0.,.26,f)); c+=c_band*.15*smoothstep(.66,.84,f)*(1.-smoothstep(.90,.99,f)); c*=.86+.30*b1;
   return mix(c,c*c_shade*1.9,.40*(1.-smoothstep(.25,.62,b3+.12*b2))); }
+`;
+let skin = null; const SKIN = new URL('../../../assets/models/blender/bloomland/stone.webp', import.meta.url).href;
+export function stoneSkin() { if (!skin) { skin = new THREE.TextureLoader().load(SKIN); skin.wrapS = skin.wrapT = THREE.RepeatWrapping; skin.colorSpace = THREE.NoColorSpace; skin.anisotropy = 8; } return skin; }          // hewn stone with relief, made by tools/atelier/bloomland/stone_tex.py
+// the same stone from three sides, so nothing stretches: gives back light and dark, and leaves in tfLean3 how the surface leans (add it to the normal). Needs the picture `stone`
+export const STONE = `
+uniform sampler2D stone; vec3 tfLean3=vec3(0.);
+float tfSkin(vec3 at,vec3 U){ vec3 W=pow(abs(U),vec3(4.)); W/=W.x+W.y+W.z; vec3 q=at/5.2,x=texture2D(stone,q.zy).rgb,y=texture2D(stone,q.xz+.37).rgb,z=texture2D(stone,q.xy+.61).rgb; vec2 a=x.rg-.5,b=y.rg-.5,c=z.rg-.5;
+  tfLean3=(vec3(0.,a.y,a.x)*W.x+vec3(b.x,0.,b.y)*W.y+vec3(c.x,c.y,0.)*W.z)*2.; return x.b*W.x+y.b*W.y+z.b*W.z; }
+// far away the small stones give way to big broken forms, or a wall looks like masonry
+float tfSkinFar(vec3 at,vec3 U,float reach){ float far=smoothstep(26.,80.,reach),big=tfSkin(at*vec3(.125,.23,.125)+1.3,U); vec3 broad=tfLean3; float t=mix(tfSkin(at,U),big,.14+.86*far); tfLean3=mix(tfLean3+broad*.4,broad*1.5,far); return t; }
 `;

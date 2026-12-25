@@ -11,7 +11,7 @@ import { coop } from '../coop/state.js';   // CO-OP
 import { nextHand, nextHandCombo } from '../dualRules.js';   // DUAL
 import { BRAINS, G, IS_TOWN, P, aim, basicAttack, basicHit, bigNext, burst, coins, companion, damageEnemy, dir, dungeon, enemies, engine, feelHit, 
   ground, hasAim, heroFence, heroModel, marks, moveTo, nearestTo, num, player, st, steer, stepHero, stones, stuck, 
-  hasCombo, tickCombo, tickUltimate, treeCombat, visuals, warSwing, wasdStep } from './index.js';
+  hasCombo, tickCombo, tickUltimate, treeCombat, visuals, warSwing, wasdStep, quickDodge } from './index.js';
 
 // CLEAR SHOT: for classes whose basic attack flies. A wall, tree or pillar in the way = step to the nearest spot with a clear
 // shot instead of firing into it (or walking into it) forever.
@@ -47,7 +47,7 @@ export function updateHero(dt){const pp=player.position;
       sfx('land');visuals.cast('E',player,(st.jumpA||G.kit.E));if(coop.on)coop.tell('land',(st.jumpA||G.kit.E).rank||0,(st.jumpA||G.kit.E).radiusM);for(const e of enemies)if(!e.dead&&e.g.position.distanceTo(pp)<(st.jumpA||G.kit.E).radiusM){if(e.type==='crab'){e.flip=(st.jumpA||G.kit.E).crabFlipSeconds;e.stun=Math.max(e.stun,e.flip);if(coop.guest)coop.tellFoe('flip',e,e.flip);num('Flipped!',e.g.position,'big');}damageEnemy(e,st.dmg*(st.jumpA||G.kit.E).damageMultiplier,pp,(st.jumpA||G.kit.E).knockback,(st.jumpA||G.kit.E).stunSeconds,false,null,(st.jumpA||G.kit.E).weight);}feelHit((st.jumpA||G.kit.E).weight,pp);/* HITFEEL */}}
   else if(st.dodge){const d=st.dodge;d.t+=dt;treeCombat.dodgeFrame(d);   // SKILLTREE: Riptide Roll
     stepHero(pp,pp.x+d.dx*G.kit.S.moveSpeedMps*dt,pp.z+d.dz*G.kit.S.moveSpeedMps*dt);   // LEVEL WALLS: slides along the edge
-    player.rotation.x=.5*Math.sin(Math.min(d.t/G.kit.S.durationSeconds,1)*Math.PI);if(d.t>=G.kit.S.durationSeconds){st.dodge=null;player.rotation.x=0;}}
+    if(!quickDodge)/* DODGE */player.rotation.x=.5*Math.sin(Math.min(d.t/G.kit.S.durationSeconds,1)*Math.PI);if(d.t>=G.kit.S.durationSeconds){st.dodge=null;player.rotation.x=0;}}
   else{
     // STEER: the mouse button is held: keep running toward the cursor even when the mouse itself is still
     // (the target used to update only when the mouse moved, so the hero caught up with it and stopped)
