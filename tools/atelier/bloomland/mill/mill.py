@@ -218,7 +218,7 @@ for a, h_, w in ((math.pi, 13.8, .55), (1.75, 14.2, .5), (-1.75, 10.4, .5)):
     T.box(on(a, h_, .10), (.09, .12, w*2.2), ramp(WOOD, .3), b=.02, skip='b')
 # the room inside, for when the walls open so one can see the hero behind them
 Fl = Pile(15)
-Fl.lathe(Matrix(), [(4.95, .0), (4.95, 1.0), (4.3, 1.0), (4.3, .62)], lambda t, a: ramp(CORAL[2:6], .4+.3*math.sin(a*70)), n=36); 
+Fl.lathe(Matrix(), [(5.46, .0), (5.46, 1.13), (4.3, 1.13), (4.3, .62)], lambda t, a: ramp(CORAL[2:6], .4+.3*math.sin(a*70)), n=36); 
 for i in range(13): x = (i-6)*.68; w = math.sqrt(max(.1, 4.4**2-x*x)); Fl.box(frame((x, 0, .55), (1, 0, 0), (0, 1, 0), (0, 0, 1)), (.65, 2*w, .2), ramp(WOOD[1:], Fl.r.random()), b=.03, skip='d')
 KEEP_B, B = B, Fl; stone(frame((0, .3, .92), (1, 0, 0), (0, 1, 0), (0, 0, 1)), 1.9, .5); B = KEEP_B
 # the brake lever by the door
@@ -248,9 +248,9 @@ def vine(P, R, seed, leaves=1.0, wind=.30, roots=True):
     if roots:
         for k in range(5): q = k/5*6.28+seed; d = V((math.cos(q), math.sin(q), 0)); Vn.tube([Q[0]+V((0, 0, .5)), Q[0]+d*.55+V((0, 0, .32)), Q[0]+d*1.3+V((0, 0, -.12))], [R*.8, R*.55, R*.2], lin('#4a4a3c'), n=5); along.extend([0]*15)
     for i in range(1, m):
-        for _ in range(int(3.4*leaves+r.random())):
-            a = r.random()*6.28; out = (ax[i][0]*math.cos(a)+ax[i][1]*math.sin(a)); L_ = r.uniform(.55, 1.05); d = (out+V((0, -.25, r.uniform(-.65, .25)))).normalized()*L_; w = d.cross(V((0, -.5, 1))).normalized()*L_*.44; b = Q[i]+out*wind*.7+T0[i]*r.uniform(-.2, .2); o = len(Vn.v)
-            k = r.random(); Vn.leaf(b, d, w, ['#2f8a50', '#3c9c4c'][k > .5], ['#7cc84a', '#a8dc54', '#dcf078'][int(k*2.99)], curl=-.28, rows=2, fold=.22); along.extend([i/(m-1)]*(len(Vn.v)-o))
+        for _ in range(int(4.6*leaves+r.random())):
+            a = r.random()*6.28; out = (ax[i][0]*math.cos(a)+ax[i][1]*math.sin(a)); L_ = r.uniform(.42, .86); d = (out+V((0, -.25, r.uniform(-.65, .25)))).normalized()*L_; w = d.cross(V((0, -.5, 1))).normalized()*L_*.40; b = Q[i]+out*wind*.7+T0[i]*r.uniform(-.2, .2); o = len(Vn.v)
+            k = r.random(); Vn.leaf(b, d, w, ['#2f8a50', '#3c9c4c'][k > .5], ['#7cc84a', '#a8dc54', '#dcf078'][int(k*2.99)], curl=-.34, rows=3, fold=.26); along.extend([i/(m-1)]*(len(Vn.v)-o))
         if i % 9 == 4:
             b = Q[i]+V((r.uniform(-.2, .2), -.42, .15))
             for k in range(6): q = k/6*6.28; o = len(Vn.v); Vn.leaf(b, V((math.cos(q)*.34, -.10, math.sin(q)*.34)), V((-math.sin(q)*.13, 0, math.cos(q)*.13)), '#ffc0d4', '#fffaf4', curl=.1, rows=2, fold=.1); along.extend([i/(m-1)]*(len(Vn.v)-o))

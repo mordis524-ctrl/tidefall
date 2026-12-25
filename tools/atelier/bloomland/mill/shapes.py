@@ -80,7 +80,7 @@ class Pile:
     def leaf(s, b, d, w, col0, col1, curl=.2, rows=3, fold=.15):
         b, d, w = V(b), V(d), V(w); n = d.cross(w).normalized()*d.length; pts = []; F = []; C = []
         for i in range(rows+1):
-            t = i/rows; k = math.sin(math.pi*(t*.86+.10))**.8 if i < rows else 0; c = b+d*t+n*curl*(t*t-t*.3)
+            t = i/rows; k = (.30 if i == 0 and rows > 2 else math.sin(math.pi*(t**.72*.90+.08))**.8) if i < rows else 0; c = b+d*t+n*curl*(t*t-t*.3)
             pts += [c-w*k+n*fold*k*.4, c, c+w*k+n*fold*k*.4]
         g = lambda i: mix(lin(col0), lin(col1), i/rows)
         for i in range(rows):

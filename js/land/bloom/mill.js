@@ -29,7 +29,7 @@ export function createMill(own) {
       const own = `${kind.sail ? code.sail : ''}${kind.vine ? code.vine : ''} { vec4 w=vec4(transformed,1.);\n#ifdef USE_INSTANCING\n w=instanceMatrix*w;\n#endif\n tfUp=(modelMatrix*w).y-tfFoot; }`;
       sh.vertexShader = code.vHead(kind) + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n' + own);
       sh.fragmentShader = `uniform float tfCut,tfDye,tfGray,tfHold; uniform vec3 tfTint; varying float tfUp; ${kind.sail ? 'varying float tfOpen;' : ''} ${kind.vine ? 'varying float tfT;' : ''}\n` + sh.fragmentShader.replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\n if(tfUp>tfCut) discard; ${kind.vine ? 'if(tfT>tfHold+.10) discard;' : ''}`)
-        .replace('#include <map_fragment>', `#include <map_fragment>\n ${kind.sail ? 'float tfOld=1.-tfOpen; vec3 tfPale=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.3,.55,.15))),tfGray)*tfTint*1.25; diffuseColor.rgb=mix(diffuseColor.rgb,tfPale,tfOld);' : ''}`);
+        .replace('#include <map_fragment>', `#include <map_fragment>\n ${kind.sail ? 'float tfOld=1.-tfOpen; vec3 tfPale=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.3,.55,.15))),tfGray)*tfTint*1.25; diffuseColor.rgb=mix(diffuseColor.rgb*1.22,tfPale,tfOld);' : ''}`);
     }; return m;
   }
   const inkCache = new Map(), ink = (th, kind = {}) => { const id = th + JSON.stringify(kind); if (inkCache.has(id)) return inkCache.get(id); const m = new THREE.ShaderMaterial({ side: THREE.BackSide, uniforms: { ...uniforms, th: { value: th }, olW: OL_WIDTH, col: { value: OUTLINE_COL } },
@@ -41,7 +41,7 @@ export function createMill(own) {
     fragmentShader: `uniform vec3 col; uniform float tfCut,tfHold; varying float tfUp; ${kind.vine ? 'varying float tfT;' : ''} void main(){ if(tfUp>tfCut) discard; ${kind.vine ? 'if(tfT>tfHold+.10) discard;' : ''} gl_FragColor=vec4(col,1.); }` }); inkCache.set(id, m); return m; };
 
   // ---------- the parts ----------
-  const wheel = new THREE.Group(), turn = new THREE.Group(), lids = [], open = new Float32Array(8), M = new THREE.Matrix4(); let info = null, parts = null, lever = null, vane = null, sails = null, failed = false, panes = null;
+  const lines = [], wheel = new THREE.Group(), turn = new THREE.Group(), lids = [], open = new Float32Array(8), M = new THREE.Matrix4(); let info = null, parts = null, lever = null, vane = null, sails = null, failed = false, panes = null;
   const book = () => { const h = env.hero(); return h ? (h.bloom ??= {}) : {}; };
   const state = { awake: params.get('mill') === 'awake', ready: params.get('mill') === 'ready', speed: 0, angle: TURN.rest, gust: 0 };
   const lights = [0, 1].map(() => { const l = glow(K.glass.lit, 5.5, { strength: .9 }); l.material.opacity = 0; mill.add(l); return l; });
@@ -51,7 +51,7 @@ export function createMill(own) {
     const pics = new Map(), paint = (o, kind = {}, side = THREE.FrontSide) => { const id = (o.material.map?.uuid || '-') + JSON.stringify(kind) + side; if (!pics.has(id)) { const map = o.material.map; if (map) map.anisotropy = 4; pics.set(id, teach(new THREE.MeshLambertMaterial({ map, side, vertexColors: !!kind.vine, color: new THREE.Color().setScalar(kind.vine ? K.vines : K.light) }), kind)); } return pics.get(id); };
     // shape as the file has it (it is stored small and stretched): bring it to meters once
     const shape = n => { const o = parts[n], q = o.geometry; if (!q.userData.real) { const w = o.matrixWorld; for (const a of ['position', 'normal']) { const A = q.attributes[a], v = new THREE.Vector3(), F = new Float32Array(A.count * 3); for (let k = 0; k < A.count; k++) { v.fromBufferAttribute(A, k); a === 'position' ? v.applyMatrix4(w) : v.transformDirection(w); v.toArray(F, k * 3); } q.setAttribute(a, new THREE.BufferAttribute(F, 3)); } q.computeBoundingSphere(); q.userData.real = true; } return q; };
-    const add = (n, to, { kind, side, ink: line, cast = true } = {}) => { const m = new THREE.Mesh(shape(n), paint(parts[n], kind, side)); m.castShadow = cast; m.receiveShadow = true; m.userData.painted = true; m.name = 'mill:' + n; to.add(m); if (line) { const s = new THREE.Mesh(m.geometry, ink(line, kind)); s.userData.ol = s.userData.painted = true; s.raycast = () => {}; m.add(s); } return m; };
+    const add = (n, to, { kind, side, ink: line, cast = true } = {}) => { const m = new THREE.Mesh(shape(n), paint(parts[n], kind, side)); m.castShadow = cast; m.receiveShadow = true; m.userData.painted = true; m.name = 'mill:' + n; to.add(m); if (line) { const s = new THREE.Mesh(m.geometry, ink(line, kind)); s.userData.ol = s.userData.painted = true; s.raycast = () => {}; m.add(s); if (to === mill) lines.push(s); } return m; };
     add('Base', mill, { ink: K.ink.near }); add('Tower', mill, { ink: K.ink.far, side: THREE.DoubleSide }); const floor = add('Floor', mill, { cast: false }); floor.visible = false; parts.floor = floor;
     { const q = shape('Vines'), A = q.attributes.position, N = q.attributes.normal, n = new THREE.Vector3(); for (let k = 0; k < A.count; k++) { const x = A.getX(k), z = A.getZ(k), d = Math.hypot(x, z) || 1; n.fromBufferAttribute(N, k).multiplyScalar(.45); n.x += x / d * .45; n.z += z / d * .45 + .15; n.y += .55; n.normalize(); N.setXYZ(k, n.x, n.y, n.z); } }      // soft light on the leaves, as on a bush
     const v = add('Vines', mill, { kind: { vine: 1 }, side: THREE.DoubleSide }); parts.vines = v; v.customDepthMaterial = teach(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide }), { vine: 1 });
@@ -69,7 +69,7 @@ export function createMill(own) {
   const dark = new THREE.Color(K.glass.dark), lit = new THREE.Color(K.glass.lit).multiplyScalar(K.glass.shine);
   const api = {
     state, mill, wheel, turn, BIG, get lever() { return lever; }, get info() { return info; }, X, Y, Z,
-    lids(k, i = -1) { lids.forEach((l, j) => { if (i < 0 || i === j) l.rotation.x = -1.22 * k; }); },                       // 0 shut, 1 wide open
+    lids(k, i = -1) { lids.forEach((l, j) => { if (i < 0 || i === j) l.rotation.x = -1.5 * k; }); },                       // 0 shut, 1 wide open
     light(k) { panes?.material.color.copy(dark).lerp(lit, k); lights.forEach(l => { l.material.opacity = k; }); },
     vines(k) { vine.value = k; if (parts?.vines) parts.vines.visible = k > -.05; },                                             // 1 they hold, 0 they are gone
     sail(i, k) { open[i] = k; if (sails) sails.geometry.attributes.open.needsUpdate = true; }, fill(k) { puffed.value = k; },
@@ -97,7 +97,7 @@ export function createMill(own) {
     },
     frameScale() { return 1; }, lookout: () => 0,
     frame(cam, dt, t) {
-      if (!sails) return; const h = behind(env.player.position, cam) ? 1 : 0; hidden += Math.sign(h - hidden) * Math.min(Math.abs(h - hidden), dt / CUT.seconds); cut.value = hidden <= 0 ? 99 : 40 + (CUT.low - 40) * ease(hidden); parts.floor.visible = hidden > .4; foot.value = Y - lift.base;
+      if (!sails) return; const h = behind(env.player.position, cam) ? 1 : 0; hidden += Math.sign(h - hidden) * Math.min(Math.abs(h - hidden), dt / CUT.seconds); cut.value = hidden <= 0 ? 99 : 40 + (CUT.low - 40) * ease(hidden); parts.floor.visible = hidden > .4; for (const l of lines) l.visible = hidden < .4; foot.value = Y - lift.base;
       for (const l of lights) l.visible = hidden < .5; wake.frame(cam, dt, t);
     },
     reset() { wake.stop(); }, act: id => id === 'mill:wake' && (wake.start(), true),
