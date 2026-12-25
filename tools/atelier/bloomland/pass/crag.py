@@ -96,26 +96,27 @@ def wall(line, high, front, seed, floor=-.5, dense=1.):      # great masses with
                 z = size*r.uniform(1-spread, 1+spread)
                 if all((u-a)**2+((y-c)*K)**2 > (thick*(z+w))**2 for (a, c), w in zip(P, W)): P.append((u, y)); W.append(z)
         return np.array(P), np.array(W)
-    M, MW = throw(((3.6, 160), (2.5, 400), (1.7, 500)), .52, .1); m_ = len(M); mo = r.uniform(-.38, .40, m_)+.22*(MW > 3); mt = np.c_[r.normal(0, .20, m_)+tilt, r.normal(.10, .20, m_)]
-    P, W = throw(((1.9, 260), (1.35, 900), (.95, 1500)), .50, .16); Z = P*[1, K]; n = len(P); own = np.array([int(np.argmin(((M-p)*[1, K]*np.array([1, 1])/1.)**2 @ np.ones(2)-MW**2*.22)) for p in P]); loose = r.random(n)
+    M, MW = throw(((3.3, 160), (2.4, 400), (1.6, 600)), .52, .1); m_ = len(M); mo = r.uniform(-.38, .40, m_)+.22*(MW > 3); mt = np.c_[r.normal(0, .20, m_)+tilt, r.normal(.10, .20, m_)]
+    P, W = throw(((1.75, 200), (1.2, 900), (.8, 2600)), .50, .2); Z = P*[1, K]; n = len(P); own = np.array([int(np.argmin(((M-p)*[1, K]*np.array([1, 1])/1.)**2 @ np.ones(2)-MW**2*.22)) for p in P]); loose = r.random(n)
     for i in range(n):
         u, y = P[i]; o = own[i]; top = high(min(line.long, max(0, u))); near = [j for j in range(n) if j != i and abs(P[j]-P[i]).max() < 4]; A = []; b = []
         for j in near: e = (Z[j]-Z[i])*[1, K]; h = (Z[j] @ Z[j]-Z[i] @ Z[i]-W[j]**2*.25+W[i]**2*.25)/2; l = np.hypot(*e); A.append([e[0]/l, e[1]/l, 0]); b.append(h/l-(r.uniform(.05, .13) if own[j] != o else r.uniform(.004, .03)))
-        c = M[o]; g = float(front(c[0], c[1]+.6)-front(c[0], c[1]-.6))/1.2; gu = float(front(c[0]+.6, c[1])-front(c[0]-.6, c[1]))/1.2; a = np.array([mt[o, 0]-gu, mt[o, 1]-g, 1.]); d = float(front(c[0], c[1]))+mo[o]-a[0]*(u-c[0])-a[1]*(y-c[1]); d = min(d, float(front(u, y))+.62); d = max(d, float(front(u, y))-.75); d += r.normal(0, .05)+(-.30 if loose[i] < .10 else .22 if loose[i] > .93 else 0)
+        c = M[o]; g = float(front(c[0], c[1]+.6)-front(c[0], c[1]-.6))/1.2; gu = float(front(c[0]+.6, c[1])-front(c[0]-.6, c[1]))/1.2; a = np.array([mt[o, 0]-gu, mt[o, 1]-g*(.9 if VALE else .30), 1.]); d = float(front(c[0], c[1]))+mo[o]-a[0]*(u-c[0])-a[1]*(y-c[1]); d = min(d, float(front(u, y))+.62); d = max(d, float(front(u, y))-.75); d += r.normal(0, .05)+(-.30 if loose[i] < .10 else .22 if loose[i] > .93 else 0)
         a = a+np.r_[r.normal(0, .07, 2), 0]; a /= np.linalg.norm(a); A.append(a); b.append(a @ [u, y, d]); depth = 1.7; A.append([0, 0, -1]); b.append(-(d-depth))
         A += [[0, 1, 0], [0, -1, 0], [1, 0, 0], [-1, 0, 0]]; b += [max(y+.2, top+mo[o]*1.2+.2), -(floor-.6), u+2.4, 2.4-u]
         A = np.array(A, float); b = np.array(b); mid = np.array([u, y, d-.4])
         if (A @ mid-b).max() > -.03: mid = np.array([u, y, d-.8])
         if (A @ mid-b).max() > -.02: continue
-        edge = [j for j in near if own[j] != o]; A, b = breaks(A, b, mid, (int(r.integers(3, 7)) if W[i] > 1.2 else int(r.integers(2, 4))), W[i]*(.62 if edge else .30), r, front=1)      # corners break where a mass ends
+        edge = [j for j in near if own[j] != o]; A, b = breaks(A, b, mid, (int(r.integers(4, 8)) if W[i] > 1.2 else int(r.integers(2, 5))), W[i]*(.66 if edge else .40), r, front=1)      # corners break where a mass ends
         try: Q, F = solid(A, b, mid); pts, nor, fs = chipped(Q, F, .042+.022*(W[i] > 1.5), .17 if W[i] > 1.2 else 9)
         except Exception as ex: continue
+        if min(np.ptp(Q[:, 0]), np.ptp(Q[:, 1])) < .42: continue          # a plank: a dark gap is better
         cr = np.random.default_rng(seed*100+int(o)); col = stonecolor(cr if r.random() < .8 else r, float(line.s(M[o][0]))); own_t = r.uniform(-.05, .05); lo, hi = pts[:, 1].min(), pts[:, 1].max(); w = line.world(pts[:, 0], pts[:, 2], pts[:, 1]); N = line.g(line.N, pts[:, 0]); D = np.stack([N[:, 1], 0*N[:, 0], -N[:, 0]], 1); flip = np.sign(np.einsum('ij,ij->i', D, line.world(pts[:, 0]+.1, pts[:, 2], pts[:, 1])-w))[:, None]
         wn = D*flip*nor[:, :1]+np.array([0, 1, 0])*nor[:, 1:2]+np.stack([N[:, 0], 0*N[:, 0], N[:, 1]], 1)*nor[:, 2:3]; wn /= np.maximum(1e-6, np.linalg.norm(wn, axis=1))[:, None]
-        C = np.array([col(.40+own_t+.16*(q[1]-lo)/(hi-lo)+.14*m[1]+.12*min(1, max(0, q[1]/9))) for q, m in zip(pts, wn)]); back = [sum(nor[k][2] for k in f)/len(f) < -.5 for f in fs]; fs = [f if flip[0, 0]*1 > 0 else f[::-1] for f, q in zip(fs, back) if not q]; ROCK.add(w, wn, C, fs)
+        C = np.array([col(.40+own_t+.16*(q[1]-lo)/(hi-lo)+.14*m[1]+.12*min(1, max(0, q[1]/9))) for q, m in zip(pts, wn)]); back = [sum(nor[k][2] for k in f)/len(f) < -.5 and floor > -1 for f in fs]; fs = [f if flip[0, 0]*1 > 0 else f[::-1] for f, q in zip(fs, back) if not q]; ROCK.add(w, wn, C, fs)
     us = np.arange(0, line.long+.01, .7); m = 14; Pp = []; Cc = []                                                      # behind the stones it is dark, never sky
     for u in us:
-        for j in range(m): y = floor-.3+(high(u)-.5-floor)*j/(m-1); Pp.append(line.world(np.array(u), float(front(u, y))-1.05, y)); Cc.append(stonecolor(np.random.default_rng(5), float(line.s(u)))(.15))
+        for j in range(m): y = floor-.3+(high(u)-.5-floor)*j/(m-1); Pp.append(line.world(np.array(u), float(front(u, y))-1.05, y)); Cc.append(stonecolor(np.random.default_rng(5), float(line.s(u)))(.24))
     F = [(i*m+j, i*m+m+j, i*m+m+j+1, i*m+j+1) for i in range(len(us)-1) for j in range(m-1)]; Pp = np.array(Pp); k = np.cross(Pp[m]-Pp[0], Pp[1]-Pp[0]); nn = line.g(line.N, np.array(us[0])); fl = k[0]*nn[0]+k[2]*nn[1] > 0; Nn = np.repeat(line.g(line.N, us), m, 0); ROCK.add(Pp, np.stack([Nn[:, 0], 0*Nn[:, 0], Nn[:, 1]], 1), Cc, [f if fl else f[::-1] for f in F])
     say('wall', m_, 'masses', n, 'stones')
 def boulder(*a, **k):
@@ -138,7 +139,7 @@ LINES = []; ledgeline = None
 if VALE:
     out = {-1: [(90.6, -107), (89.4, -99), (88.6, -92.5), (89.6, -87.2), (92.4, -84.7), (95.0, -84.6)], 1: [(110.5, -99), (110, -91), (107.8, -85.6), (105, -83.3), (102.7, -83.6)]}
     for side in (-1, 1):
-        foot = lambda s: 2.95+.30*wob(s, side*2)-.25*float(sm(14, 24, s)); pts = [(*p, 0, 0) for p in out[side]]+[(*at(s, side*foot(s))[[0, 2]], 0, s) for s in np.arange(6.6, E-.5, 1.6)]; ln = Line(pts, 1 if side < 0 else -1); corner = float(np.interp(6.6, ln.P[:, 3], np.arange(len(ln.P))*.1)); LINES.append((side, ln, corner))
+        foot = lambda s: 2.95+.30*wob(s, side*2)-.25*float(sm(14, 24, s))-.38*float(1-sm(9, 14, s)); pts = [(*p, 0, 0) for p in out[side]]+[(*at(s, side*foot(s))[[0, 2]], 0, s) for s in np.arange(6.6, E-.5, 1.6)]; ln = Line(pts, 1 if side < 0 else -1); corner = float(np.interp(6.6, ln.P[:, 3], np.arange(len(ln.P))*.1)); LINES.append((side, ln, corner))
     def high(ln, corner, k): return lambda u: (3.0+5.2*float(sm(-15, -1, u-corner))+(.6*wob(u, k))+4.6*float(sm(14, 25, ln.s(u))))
     def front(ln, corner): return lambda u, y: -.10*y+(.85*sm(3.8, 9, y)*sm(12, 20, ln.s(u)) if u > corner else 0)
 else:
@@ -150,7 +151,7 @@ else:
     def front(ln, corner): side = -1 if ln is LINES[0][1] else 1; return lambda u, y: min(.45, base(side, float(ln.s(u)), 1.)-base(side, float(ln.s(u)), max(0, y)))+.12
 for (side, ln, corner), k in zip(LINES, (3, 8)): wall(ln, high(ln, corner, k), front(ln, corner), k*7+SEED)
 def tree(*bags): p = [np.concatenate(b.p) for b in bags]; off = np.cumsum([0]+[len(q) for q in p]); return BVHTree.FromPolygons(np.concatenate(p).tolist(), [tuple(i+int(o) for i in f) for b, o in zip(bags, off) for f in b.f])
-WALLS = tree(ROCK); r = np.random.default_rng(77+SEED)
+WALLS = tree(ROCK); r = np.random.default_rng(77+SEED); GAPS = []
 def reach(ln, u, y, far=2.6):                               # how far out the rock comes there (None = no rock)
     a = ln.world(np.array(u), far, y); n = ln.g(ln.N, np.array(u)); h = WALLS.ray_cast(V(a), V((-n[0], 0, -n[1])), 7); return None if h[0] is None else far-h[3]
 # stones at the foot: a few big ones, each with small ones beside it
@@ -167,6 +168,9 @@ if VALE:
     for t in np.linspace(0, 1, 12): z = r.uniform(.8, 1.25); x = 92.6+(98.6-92.6)*t**.8; zz = -74.2-9.6*t; boulder(ROCK, (x+r.uniform(-.55, .55), .035, zz+r.uniform(-.2, .2)), (z*1.35, .17, z), r, 0, flat=True, kind=2)
 while s < E-1: z = r.uniform(.75, 1.35); boulder(ROCK, at(s, r.uniform(-.85, .85), .02), (z*1.25, .17, z), r, s, flat=True, kind=2); s += r.uniform(.9, 1.9)
 # great stones jammed between the walls, high over the way
+if VALE:                                                     # the gate: one long stone has slipped and leans across the crack, smaller ones hold it up. The curtain hangs from it
+    q = np.random.default_rng(4); e = at(8.4, 1)-at(8.4, -1); yaw = math.atan2(-e[2], e[0])
+    for o, y, s, size, ro in ((-.2, 7.25, 6.3, (8.4, 1.8, 2.1), .15), (-3.3, 6.3, 6.4, (2.6, 2.3, 2.2), -.1), (3.4, 7.2, 6.6, (2.4, 2.9, 2.2), .15), (1.3, 8.5, 7.0, (2.8, 1.3, 1.7), .3), (-1.7, 7.9, 7.1, (2.0, 1.2, 1.5), -.2)): boulder(ROCK, at(s, o, y), size, q, s, tilted(yaw+q.uniform(-.1, .1), ro, q.uniform(-.2, .2)), kind=int(q.integers(2)), edge=.08)
 JAM = [(15.5, 9.3, 5), (26.5, 8.7, 21), (37, 9.3, 40)] if VALE else [(9.5, 9.6, 51), (22, 9.4, 54), (33, 9.0, 57)]
 for s, y, k in JAM:
     q = np.random.default_rng(k); e = at(s, 1)-at(s, -1); yaw = math.atan2(-e[2], e[0])
@@ -174,16 +178,17 @@ for s, y, k in JAM:
     for _ in range(4): z = q.uniform(.6, 1.2); boulder(OVER, at(s+q.uniform(-1.6, 1.6), q.uniform(-2.6, 2.6), y+1.3), (z*1.3, z*.8, z), q, s)
 if not VALE:                                                 # THE LEDGE: it sticks out of the balcony over the drop. Walkable: LEDGE in js/data/land/bloomSqueeze.js, same numbers
     (ax, az), (bx, bz), ha, hb, wide = (-8, 99.6), (-8, 91.2), 15.0, 15.7, 4.6; top = lambda z: ha+(hb-ha)*np.clip((az-z)/(az-bz), -.2, 1.2)
-    ledgeline = Line([(-13.6, 98.6, 5.4, 60), (-11.9, 96.4, 5.4, 60), (-10.2, 94.6, 5.6, 60), (-8, 93.9, 5.8, 60), (-5.8, 94.6, 5.8, 60), (-4.2, 96.4, 5.8, 60), (-2.6, 98.4, 5.8, 60)], -1)
-    wall(ledgeline, lambda u: 8.7, lambda u, y: .13*y, 90+SEED, floor=-1.2, dense=2.6)
-    q = np.random.default_rng(9)
-    for z0, z1, w0, w1, x0, th in ((103.2, 97.9, 5.6, 5.9, 0, 1.3), (98.0, 94.4, 5.7, 5.0, .1, 1.5), (94.5, 90.5, 4.9, 3.0, -.1, 1.15)):   # three slabs, one behind the other, one even back to walk on
-        Pn = [(0, 1, (z0-z1)*0), ]; sl = (hb-ha)/(az-bz); A = [np.array([0, 1, sl]), np.array([0, -1, .22]), np.array([0, 0, 1.]), np.array([.05, 0, -1.]), np.array([1, -.28, (w1-w0)/2/(z0-z1)*-1]), np.array([-1, -.24, (w1-w0)/2/(z0-z1)*-1])]; m = np.array([-8+x0, float(top((z0+z1)/2))-th*.5, (z0+z1)/2]); zc = (z0+z1)/2; Wm = (w0+w1)/4
-        pts_ = [np.array([-8, float(top(zc))-.0, zc]), np.array([-8, float(top(zc))-th, zc]), np.array([-8, 14, z0]), np.array([-8, 14, z1]), np.array([-8+x0+Wm, 15, zc]), np.array([-8+x0-Wm, 15, zc])]
-        for (cx, cz, a_) in ((1, z1, .8), (-1, z1, 1.0)): A.append(np.array([cx*a_, -.15, -.9])); pts_.append(np.array([-8+x0+cx*(w1/2-.35), 14.6, z1+.2]))
-        A = np.array([a/np.linalg.norm(a) for a in A]); b = np.array([a @ p for a, p in zip(A, pts_)])
-        for _ in range(4): a = q.normal(size=3); a[1] = -abs(a[1])*.9-.25; a /= np.linalg.norm(a); Q_, _f = solid(A, b, m); A = np.r_[A, a[None]]; b = np.r_[b, max((Q_ @ a).max()-q.uniform(.15, .5), a @ m+.3)]
-        Q_, F_ = solid(A, b, m); p_, n_, f_ = chipped(Q_, F_, .07, .22); col = stonecolor(q, 60, int(q.integers(3))); ROCK.add(p_, n_, np.array([col(.46+.18*g[1]) for g in n_]), f_)
+    ledgeline = Line([(-17.4, 95.6, 5.2, 60), (-16.0, 94.8, 5.2, 60), (-13.2, 95.0, 5.4, 60), (-11.4, 94.6, 5.4, 60), (-9.6, 93.7, 5.6, 60), (-7.4, 93.5, 5.8, 60), (-5.2, 94.3, 5.8, 60), (-3.2, 95.2, 5.8, 60), (-1.2, 95.0, 5.8, 60), (.6, 95.6, 6, 60)], -1)
+    wall(ledgeline, lambda u: 8.55-.4*abs(math.sin(u*.9)), lambda u, y: .07*y, 90+SEED, floor=-1.2, dense=1.7)
+    q = np.random.default_rng(9); sl = (hb-ha)/(az-bz)
+    def tongue(z0, z1, w0, w1, x0, th0, th1, low=0.):        # a thick slab, even on top to walk on, thinner toward its end, its underside broken
+        m = np.array([-8+x0, float(top((z0+z1)/2))-min(th0, th1)*.5-low, (z0+z1)/2]); zc = (z0+z1)/2; Wm = (w0+w1)/4; under = (th0-th1)/(z0-z1); T = float(top(zc))-low; A = [[0, 1, sl], [0, -1, under-sl], [0, 0, 1.], [q.uniform(-.2, .2), .1, -1.], [1, -.30, -(w1-w0)/2/(z0-z1)*-1], [-1, -.34, -(w1-w0)/2/(z0-z1)*-1]]; B = [[-8, T, zc], [-8, T-(th0+th1)/2, zc], [-8, 14, z0], [-8, T, z1], [-8+x0+Wm, T, zc], [-8+x0-Wm, T, zc]]
+        for cx, c2 in ((1, q.uniform(.5, 1.1)), (-1, q.uniform(.5, 1.1))): A.append([cx*c2, -.25, -.9]); B.append([-8+x0+cx*w1*.36, T, z1+.15])
+        if z0 > 100: A += [[.9, 0, 1.], [-.6, 0, 1.]]; B += [[-8+w0*.22, T, z0-.1], [-8-w0*.05, T, z0-.05]]      # no square corner lies in the lawn
+        A = np.array([np.array(a)/np.linalg.norm(a) for a in A]); b = np.array([a @ np.array(p) for a, p in zip(A, B)])
+        for _ in range(7): a = q.normal(size=3); a[1] = -abs(a[1])*.8-.2; a /= np.linalg.norm(a); Q_, _f = solid(A, b, m); A = np.r_[A, a[None]]; b = np.r_[b, max((Q_ @ a).max()-q.uniform(.2, .8), a @ m+.35)]
+        Q_, F_ = solid(A, b, m); p_, n_, f_ = chipped(Q_, F_, .08, .24); col = stonecolor(q, 60, 0); ROCK.add(p_, n_, np.array([col(.50+.16*g[1]) for g in n_]), f_)
+    tongue(101.6, 96.2, 4.6, 6.6, .05, 2.6, 3.4); tongue(97.6, 90.6, 6.2, 3.1, -.05, 3.3, 1.35, .012); tongue(97.0, 92.6, 4.6, 2.6, .35, 5.2, 2.5, 1.2); tongue(97.4, 93.6, 5.2, 3.4, -.6, 6.4, 3.9, 2.2)
 WALLS = tree(ROCK); JAMS = tree(OVER); say('stones', ROCK.k, OVER.k)
 # ---------------------------------------------------------------- what grows
 GREEN, HANG, FL = Bag(), Bag(), []; UP = np.array([0, 1., 0]); unit = lambda v: v/max(1e-9, np.linalg.norm(v))
@@ -215,6 +220,7 @@ def group(bag, spot, normal, along, R, s, c, over=0, trail=1., follow=None, cast
             d = unit(d+down*.34+along*r.normal(0, .10)); p = P[-1]+d*.17; h = follow(p, True) if follow else None
             if h is not None: p, nn = h; d = unit(p-P[-1])
             else: nn = NN[-1]
+            if np.hypot(C0[:, 0]-p[0], C0[:, 1]-p[2]).min() < 1.45 and p[1]-floor_y(p) < 5.6 and not (p[2] < 100 and not VALE): break      # never across the way
             P.append(p); NN.append(nn)
             if p[1] < floor_y(p)+.12: break
         if len(P) < 4: continue
@@ -261,6 +267,8 @@ for w_, (side, ln, corner) in enumerate(LINES+([(0, ledgeline, -9)] if ledgeline
         if all(math.hypot(u-a, (y-b)*1.1) > need for a, b in kept): kept.append((u, y)); sites.append((w_, u, y, big))
     for k, (u, y) in enumerate(kept):
         s = float(ln.s(u)); n = ln.g(ln.N, np.array(u)); n = np.array([n[0], 0, n[1]]); a = np.array([n[2], 0, -n[0]]); d = reach(ln, u, y-.1) or 0; R = r.uniform(.85, 1.25) if k % 3 != 2 else r.uniform(.40, .6); group(GREEN, ln.world(np.array(u), d-.05, y+.04), n, a, R, s if s < 50 else 30, COLOR(s, k), follow=f, trail=1.25 if y > 2 else .5)
+    for q, u, y, d in cand[3::max(1, len(cand)//46)]:        # small stones caught in the gaps, against the big ones
+        if all(math.hypot(u-a, y-b) > 1.0 for a, b in kept): z = r.uniform(.28, .75); boulder(ROCK, ln.world(np.array(u), d-z*.12, y+z*.22), (z*1.2, z*.85, z), r, float(ln.s(u)), edge=.04)
     # grass in the other gaps and at the foot
     for q, u, y, d in cand[::max(1, len(cand)//(70 if w_ < 2 else 25))]:
         if all(math.hypot(u-a, y-b) > 1.2 for a, b in kept): s = float(ln.s(u)); n = ln.g(ln.N, np.array(u)); tuft(GREEN, ln.world(np.array(u), d-.08, y), 6, r.uniform(.2, .38), greens(s), np.array([n[0], 0, n[1]])*.5)
@@ -281,11 +289,13 @@ for s, y, k in JAM:                                          # on the great ston
         group(HANG, np.array(h[0]), unit(back+UP*.4), e, R, s, COLOR(s, int(k)+int(o > 0)), over=1, trail=1.3, follow=f)
 if not VALE:                                                 # the ledge: grass in its joints and along its rims, and what hangs over its sides
     for _ in range(90):
-        z = r.uniform(91.6, 98.6); e = r.choice([-1, 1]); w = np.interp(z, [90.5, 94.5, 98], [1.5, 2.45, 2.9]); x = -8+e*(w-r.uniform(-.05, .30)); h = WALLS.ray_cast(V((x, 18, z)), V((0, -1, 0)), 6)
+        z = r.uniform(91.6, 98.6); e = r.choice([-1, 1]); w = np.interp(z, [90.5, 94, 97.6], [1.3, 2.3, 3.05]); x = -8+e*(w-r.uniform(-.05, .30)); h = WALLS.ray_cast(V((x, 18, z)), V((0, -1, 0)), 6)
         if h[0] is not None and h[0][1] > 14.2: tuft(GREEN, np.array(h[0])-UP*.03, 6, r.uniform(.22, .5), greens(60), np.array([e*.7, 0, 0]))
-    for z in (97.95, 94.45):
+    for a in np.arange(0, 3.15, .07):                         # grass closes over its end on the lawn
+        x, z = -8+2.7*math.cos(a), 99.6+2.1*math.sin(a); tuft(GREEN, np.array([x+r.uniform(-.2, .2), 14.97, z+r.uniform(-.25, .25)]), 6, r.uniform(.2, .42), greens(60))
+    for z in (97.5,):
         for x in np.arange(-10.4, -5.6, .28): r.random() < .8 and tuft(GREEN, np.array([x, 15+.7*np.clip((99.6-z)/8.4, 0, 1)-.05, z+r.uniform(-.08, .08)]), 5, r.uniform(.16, .36), greens(60))
-    for x, z, e, R in ((-10.45, 93.6, -1, .75), (-5.5, 95.4, 1, .95), (-10.9, 96.6, -1, .9), (-8.9, 91.0, 0, .55)):
+    for x, z, e, R in ((-10.2, 93.8, -1, .8), (-5.4, 95.6, 1, 1.0), (-11.0, 96.8, -1, 1.0), (-7.2, 91.0, 0, .5)):
         n = np.array([e, 0, 0.]) if e else np.array([0, 0, -1.]); a_ = np.array([0, 0, 1.]) if e else np.array([1., 0, 0])
         def f(p, loose=False, n=n):
             h = WALLS.ray_cast(V(p+n*(.4 if loose else .9)+UP*(0 if loose else .5)), V(-n-UP*(0 if loose else .7)), .6 if loose else 2.4); return None if h[0] is None else (np.array(h[0]), unit(n+UP*.6))
@@ -293,11 +303,31 @@ if not VALE:                                                 # the ledge: grass 
 if VALE:                                                     # the lips of the crack carry the most: here it starts, and one must see it from the meadow
     for side, ln, corner in LINES:
         f = follower(WALLS, ln, 0)
-        for du, y, R in ((-1.2, 6.2, 1.5), (.9, 7.0, 1.2), (-4.2, 4.6, 1.25)):
+        for du, y, R in ((-1.8, 5.6, 1.5), (-4.4, 4.4, 1.25)):
             u = corner+du; d = reach(ln, u, y)
             while d is None and y > 2: y -= .2; d = reach(ln, u, y)
             n = ln.g(ln.N, np.array(u)); n = np.array([n[0], 0, n[1]]); group(GREEN, ln.world(np.array(u), d, y+.1), n, np.array([n[2], 0, -n[0]]), R, 5, 0, follow=f, trail=1.6)
-say('sites', len(sites), 'flowers', len(FL))
+nfr = 0
+P_, N_, C_, F_ = ROCK.arrays()
+for f in F_:                                                 # short green hairs along the upper edge of whatever lies flat enough to carry moss: no straight line between green and stone
+    pts = P_[list(f)]; k = np.cross(pts[1]-pts[0], pts[2]-pts[0]); l = np.linalg.norm(k)
+    if l < .10 or k[1]/l < .72 or pts[:, 1].min() < (.5 if VALE else 14.9): continue
+    c = pts.mean(0); far_ = np.hypot(C0[:, 0]-c[0], C0[:, 1]-c[2]).min()
+    if far_ > 6.5 and not (VALE and c[2] > -93): continue
+    g = greens(float(S0[np.argmin(np.hypot(C0[:, 0]-c[0], C0[:, 1]-c[2]))]) if c[2] > (99 if not VALE else -999) else 60)
+    for i in range(len(f)):
+        a, b = pts[i], pts[(i+1) % len(f)]; e = b-a; le = np.linalg.norm(e); o = unit(np.cross(e, UP)); o = o if (c-a) @ o < 0 else -o
+        for _ in range(int(le/.13*r.uniform(.2, 1.0))): q = a+e*r.uniform(); z = r.uniform(.07, .20); w = unit(e)*z*.26; q = q-o*.03+UP*.012; d = o*.75+UP*r.uniform(-.9, .35); GREEN.add([q-w, q+w, q+d*z], [unit(UP+o*.5)]*3, np.array([g[1]*.9, g[1], g[2]*.8+g[3]*.2]), [(0, 1, 2)]); nfr += 1
+if VALE:                                                     # blossom on the back of the leaning stone, hanging over its front
+    e = unit(at(6.4, 1)-at(6.4, -1)); back = unit(at(4)-at(8)); 
+    for o, R in ((-2.3, 1.0), (1.9, 1.15)):
+        h = next((h for h in (WALLS.ray_cast(V(at(s_, o, 12)), V((0, -1, 0)), 7) for s_ in (5.7, 5.9, 6.1, 6.3)) if h[0] is not None), None)
+        if h is None: continue
+        def f(p, loose=False):
+            if loose: return None
+            k = WALLS.ray_cast(V(p+UP*.9+back*.2), V((0, -1, 0)), 2.2); return None if k[0] is None else (np.array(k[0]), unit(UP*.8+back*.6))
+        group(GREEN, np.array(h[0]), unit(back+UP*.5), e, R, 5, 0, follow=f, trail=.9)
+say('sites', len(sites), 'flowers', len(FL), 'fringe', nfr)
 # ---------------------------------------------------------------- the green back of it all, behind the upper edge
 MOUND = Bag()
 for side, ln, corner in LINES:
@@ -323,7 +353,12 @@ def shade(bag, blocks, near=1.5, rays=26, green=False):
             all_ += k; h = T.ray_cast(o, V(d), near); free += k*(1 if h[0] is None else .55*(h[3]/near)**1.0)
         A[i] = free/max(all_, 1e-6)
     return A
-ALL = tree(ROCK, OVER, MOUND); aR = shade(ROCK, ALL); aO = shade(OVER, ALL); say('shade')
+if ledgeline:                                                # the cliff's upper side, back to the lawn
+    LAWN = np.array(json.load(open(f'{DIR}/lawn.json'))); lawn = lambda x, z: float(LAWN[int(np.clip(round((z-86)*2), 0, 48)), int(np.clip(round((x+26)*2), 0, 72))])
+    us = np.arange(0, ledgeline.long+.01, .5); m = 12; P = np.array([ledgeline.world(np.array(u), .62-5.2*j/(m-1), 8.45+.3*wob(u*2+j, 3)+.75*j/(m-1)) for u in us for j in range(m)]); 
+    for i, q in enumerate(P): j = i % m; g_ = lawn(q[0], q[2]); q[1] = min(q[1], 14.95) if g_ < 13.4 and j < m-1 else g_-.12      # it dives under the lawn where that begins
+    F = [(i*m+j, i*m+j+1, i*m+m+j+1, i*m+m+j) for i in range(len(us)-1) for j in range(m-1)]; k = np.cross(P[1]-P[0], P[m+1]-P[0]); F = F if k[1] > 0 else [q[::-1] for q in F]; MOUND.add(P, np.repeat([[0, 1., 0]], len(P), 0), np.full((len(P), 3), 9.), F)
+P_, N_, C_, F_ = MOUND.arrays(); lawn_ = greens(60)[2]; ROCK.add(P_, N_, np.array([lawn_ if c[0] > 8 else stonecolor(np.random.default_rng(2), 0 if VALE else 40)(.5) for c in C_]), F_); ALL = tree(ROCK, OVER); aR = shade(ROCK, ALL); aO = shade(OVER, ALL); say('shade')
 def tidy(bag, A):                                            # what nobody can see goes away
     P, N, C, F = bag.arrays(); F = [f for f in F if max(A[list(f)]) > .10]; use = np.unique([i for f in F for i in f]); m = np.full(len(P), -1); m[use] = np.arange(len(use)); return P[use], N[use], np.c_[C[use], A[use]], [tuple(m[list(f)]) for f in F]
 ORG = np.array([98., 0., -98.]) if VALE else np.array([-6., 14.4, 127.])
@@ -334,5 +369,13 @@ def pack(parts, file):                                       # a plain .glb
         I = np.array([t for f in F for t in ((f[0], f[i], f[i+1]) for i in range(1, len(f)-1))], np.uint32); C = np.c_[C, np.ones(len(C))] if C.shape[1] == 3 else C
         at_ = dict(POSITION=put((P-ORG).astype('<f4'), 34962, 'VEC3', 5126), NORMAL=put(N.astype('<f4'), 34962, 'VEC3', 5126), COLOR_0=put((np.clip(C, 0, 1)*65535).astype('<u2'), 34962, 'VEC4', 5123, True)); meshes.append(dict(name=name, primitives=[dict(attributes=at_, indices=put(I.ravel(), 34963, 'SCALAR', 5125))])); nodes.append(dict(name=name, mesh=len(meshes)-1)); say(name, 'corners', len(P), 'triangles', len(I))
     j = json.dumps(dict(asset=dict(version='2.0'), scene=0, scenes=[dict(nodes=list(range(len(nodes))))], nodes=nodes, meshes=meshes, buffers=[dict(byteLength=len(blob))], bufferViews=views, accessors=acc)).encode(); j += b' '*(-len(j) % 4); open(file, 'wb').write(struct.pack('<III', 0x46546C67, 2, 28+len(j)+len(blob))+struct.pack('<II', len(j), 0x4E4F534A)+j+struct.pack('<II', len(blob), 0x004E4942)+blob)
-plain = lambda b: b.arrays(); pack({'Rock': tidy(ROCK, aR), 'Over': tidy(OVER, aO), 'Green': plain(GREEN), 'Hang': plain(HANG), 'Mound': plain(MOUND)}, f'{DIR}/{WHO}.raw.glb')
+def cut(name, X, cuts):                                      # pieces along the way, so what lies behind the camera isn't drawn
+    P, N, C, F = X; mid = np.array([P[f[0]] for f in F]); s = np.array([S0[np.argmin((C0[:, 0]-m[0])**2+(C0[:, 1]-m[2])**2)] if VALE or m[2] > 100 else 99 for m in mid[::1]]); k = np.searchsorted(cuts, s); out = {}
+    for j in range(len(cuts)+1):
+        G = [f for f, q in zip(F, k) if q == j]
+        if not G: continue
+        use = np.unique([i for f in G for i in f]); m = np.full(len(P), -1); m[use] = np.arange(len(use)); out[f'{name}{j}'] = (P[use], N[use], C[use], [tuple(m[list(f)]) for f in G])
+    return out
+CUTS = [10, 19, 28] if VALE else [13, 22, 31, 60]
+plain = lambda b: b.arrays(); pack({**cut('Rock', tidy(ROCK, aR), CUTS), 'Over': tidy(OVER, aO), **cut('Green', plain(GREEN), CUTS), 'Hang': plain(HANG)}, f'{DIR}/{WHO}.raw.glb')
 o = ORG; json.dump([[round(f[0]-o[0], 2), round(f[1]-o[1], 2), round(f[2]-o[2], 2)]+f[3:] for f in FL], open(f'{DIR}/{WHO}.json.out', 'w'), separators=(',', ':')); say('done')

@@ -19,23 +19,24 @@ float tfAway(vec3 v){ vec3 h=(viewMatrix*vec4(tfSeen+vec3(0.,1.,0.),1.)).xyz; re
 const color = c => ({ value: new THREE.Color(c) });
 function rockPaint(K) {
   const m = new THREE.MeshLambertMaterial({ vertexColors: true, color: new THREE.Color().setScalar(K.light) }); m.customProgramCacheKey = () => 'tf-crag';
-  m.onBeforeCompile = sh => { Object.assign(sh.uniforms, { stone: { value: picture() }, tfSeen: seen, tfOpen: open, m0: color(K.moss[0]), m1: color(K.moss[1]), m2: color(K.moss[2]), n0: color(K.moss2[0]), n1: color(K.moss2[1]), n2: color(K.moss2[2]), turn: { value: new THREE.Vector2(...K.turn) }, foot: { value: K.foot } });
+  m.onBeforeCompile = sh => { Object.assign(sh.uniforms, { stone: { value: picture() }, tfSeen: seen, tfOpen: open, m0: color(K.moss[0]), m1: color(K.moss[1]), m2: color(K.moss[2]), n0: color(K.moss2[0]), n1: color(K.moss2[1]), n2: color(K.moss2[2]), turn: { value: new THREE.Vector2(...K.turn) }, foot: { value: K.foot }, deep: { value: K.deep || 0 }, inner: { value: new THREE.Vector2(...(K.inner || [0, -1])) } });
     sh.vertexShader = 'varying vec3 vP,vU;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvP=position; vU=normal;');
-    sh.fragmentShader = `varying vec3 vP,vU; uniform sampler2D stone; uniform vec3 m0,m1,m2,n0,n1,n2; uniform vec2 turn; uniform float foot; ${CUT}
+    sh.fragmentShader = `varying vec3 vP,vU; uniform sampler2D stone; uniform vec3 m0,m1,m2,n0,n1,n2; uniform vec2 turn; uniform float foot,deep; uniform vec2 inner; ${CUT}
 vec3 tfLean=vec3(0.);
 float tfLay(vec3 q,vec3 U,float k){ vec3 W=pow(abs(U),vec3(6.)); W/=W.x+W.y+W.z; vec3 x=texture2D(stone,q.zy).rgb,y=texture2D(stone,q.xz+.37).rgb,z=texture2D(stone,q.xy+.61).rgb; vec2 a=x.rg-.5,b=y.rg-.5,c=z.rg-.5; tfLean+=(vec3(0.,a.y,a.x)*W.x+vec3(b.x,0.,b.y)*W.y+vec3(c.x,c.y,0.)*W.z)*2.*k; return x.b*W.x+y.b*W.y+z.b*W.z; }
 ` + sh.fragmentShader.replace('#include <color_fragment>', `{ vec3 v=-vViewPosition; if(tfAway(v)>.5) discard;
   float reach=length(v),near=smoothstep(12.,4.,reach),worn=1.-length(vU); vec3 U=normalize(vU),own=vColor.rgb;
   float big=tfLay(vP/${CRAG.large.toFixed(2)},U,1.),small=tfLay(vP.zxy/${CRAG.small.toFixed(2)}+.21,U.zxy,.0),t=big+(small-.5)*(.14+.46*near),soft=texture2D(stone,vP.xz*.045+vP.y*.021).b;
   float bed=vP.y*1.15+.9*(soft-.5)+.25*(big-.5)+.35*sin(vP.x*.21+vP.z*.17),line=smoothstep(.10,.0,abs(fract(bed*.5)-.5)-.02);
-  own*=1.+.13*sin(bed*2.1)-.13*line; own=mix(own,own*vec3(1.13,1.0,.88),smoothstep(-.2,.8,sin(bed*1.3+1.))*.6);
+  own*=1.+.13*sin(bed*2.1)-.13*line*(1.-smoothstep(.25,.6,abs(U.y))); own=mix(own,own*vec3(1.13,1.0,.88),smoothstep(-.2,.8,sin(bed*1.3+1.))*.6);
   vec3 dark=own*mix(vec3(.56,.48,.76),vec3(.68,.44,.50),smoothstep(-.05,.12,own.r-own.b)),light=own*1.28+vec3(.055,.045,.03);
-  vec3 c=mix(dark,own,smoothstep(.14,.50,t)); c=mix(c,light,smoothstep(.52,.86,t)*.9);
+  vec3 c=mix(dark,own,smoothstep(.06,.44,t)); c=mix(c,light,smoothstep(.52,.86,t)*.9);
   float edge=smoothstep(.010,.075,worn)*smoothstep(.22,.58,big+.35*(small-.5)); c=mix(c,own*1.6+vec3(.12,.10,.08),edge*.8);
   float ao=smoothstep(.10,.92,vColor.a); c*=mix(mix(vec3(.20,.15,.33),vec3(.40,.18,.24),smoothstep(-.05,.12,own.r-own.b)),vec3(1.),ao);
-  float go=smoothstep(turn.x,turn.y,vP.z),g=smoothstep(.62,.80,U.y+.55*(big-.5)+.6*(soft-.5))*smoothstep(foot,foot+.5,vP.y+.6*(soft-.5)),blade=texture2D(stone,vP.xz*vec2(1.9,.8)+vP.y*.7).b;
-  float lo=.35+.65*smoothstep(.25,.62,soft+.5*(blade-.5)),hi=.55*smoothstep(.45,.9,soft+.9*(blade-.5)); vec3 moss=mix(mix(m0,m1,lo),m2,hi),mos2=mix(mix(n0,n1,lo),n2,hi);
-  c=mix(c*(1.-.35*g*(1.-g)*4.),mix(moss,mos2,go)*(.35+.65*ao),g); tfLean*=1.-.6*g; diffuseColor.rgb*=c; }`)
+  vec3 W=pow(abs(U),vec3(6.)); W/=W.x+W.y+W.z; float tuftA=texture2D(stone,vP.xz*.21).b*W.y+texture2D(stone,vP.zy*.21).b*W.x+texture2D(stone,vP.xy*.21).b*W.z,hair=texture2D(stone,vP.xz*2.3+.4).b*W.y+texture2D(stone,vP.zy*vec2(2.6,.9)).b*W.x+texture2D(stone,vP.xy*vec2(2.6,.9)).b*W.z;
+  float go=smoothstep(turn.x,turn.y,vP.z),rag=1.5*(tuftA-.5)+1.1*(hair-.5)+.5*(soft-.5),g=smoothstep(.66,.78,U.y+rag)*smoothstep(.35,.62,U.y)*smoothstep(foot,foot+.5,vP.y+.6*(soft-.5));
+  float lo=smoothstep(.25,.65,tuftA+.7*(hair-.5)),hi=.6*smoothstep(.5,.85,hair+.6*(tuftA-.5)); vec3 moss=mix(mix(m0,m1,lo),m2,hi),mos2=mix(mix(n0,n1,lo),n2,hi);
+  c*=1.-.45*smoothstep(.0,.5,g)*(1.-smoothstep(.5,1.,g)); c=mix(c,mix(moss,mos2,go)*(.35+.65*ao),g); c*=1.-deep*tfOpen*smoothstep(inner.x,inner.y,vP.z)*(1.-smoothstep(5.5,8.5,vP.y)*.8); tfLean*=1.-.6*g; diffuseColor.rgb*=c; }`)
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal=normalize(normal+(viewMatrix*vec4(tfLean,0.)).xyz*.62);'); };
   return m;
 }
@@ -77,8 +78,8 @@ function blossoms(L) {                                     // L = [x, y, z, norm
 export function strand(long, pal, rnd) {
   const o = pile(), M = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), d = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1), way = u => new THREE.Vector3(.16 * Math.sin(u * 5 + long * 3), -u * long, .14 * Math.cos(u * 4 + long * 7)), G = CRAG.vine, col = v => tone(G, v).clone(), n = Math.round(long * 5);
   for (let k = 0; k <= n; k++) { const u = k / n, a = way(u), w = .026 - .016 * u, c = col(.2 + .3 * u), b = o.p.length / 3; for (let j = 0; j < 3; j++) { const x = Math.cos(j * 2.094), z = Math.sin(j * 2.094); o.p.push(a.x + x * w, a.y, a.z + z * w); o.n.push(x, 0, z); o.c.push(c.r, c.g, c.b); } if (k) for (let j = 0; j < 3; j++) { const e = (j + 1) % 3; o.i.push(b - 3 + j, b - 3 + e, b + j, b - 3 + e, b + e, b + j); }
-    for (let e = 0; e < 2; e++) { const t = k * 2.1 + e * Math.PI + rnd(), l = (.34 - .16 * u) * (.8 + .4 * rnd()), x = Math.cos(t), z = Math.sin(t), s = l * .33, i = o.p.length / 3; for (const [f, g, h, v] of [[0, 0, 0, .1], [.4, -1, -.10, .45], [.75, -.6, -.32, .6], [1, 0, -.62, .95], [.75, .6, -.32, .75], [.4, 1, -.10, .6], [.5, 0, -.2, .4]]) { const c2 = col(v * (.95 - .15 * e)); o.p.push(a.x + x * l * f - z * s * g, a.y + h * l, a.z + z * l * f + x * s * g); o.n.push(x * .4, .85, z * .4); o.c.push(c2.r, c2.g, c2.b); } for (let h = 0; h < 6; h++) o.i.push(i + h, i + 6, i + (h + 1) % 6); } }
-  const many = Math.round(long * 4.6); for (let k = 0; k < many; k++) { const u = (k + rnd() * .8) / many, a = way(u), t = k * 2.4 + rnd(), big = u < .72 && k % 3 === 0, s = big ? .40 - .12 * u + .08 * rnd() : (.25 - .11 * u) * (.8 + .5 * rnd()), r = big ? .16 : .13; d.set(Math.cos(t) * .8, .35 - .5 * u, Math.abs(Math.sin(t)) * .9 + .25).normalize(); q.setFromUnitVectors(up, d); a.addScaledVector(d, r); M.compose(a, q, one); petals(o, pal, big ? 0 : u > .9 ? 2 : 1, M, s, k); }
+    for (let e = 0; e < 2; e++) { const t = k * 2.1 + e * Math.PI + rnd(), l = (.27 - .12 * u) * (.8 + .4 * rnd()), x = Math.cos(t), z = Math.sin(t), s = l * .33, i = o.p.length / 3; for (const [f, g, h, v] of [[0, 0, 0, .1], [.4, -1, -.10, .45], [.75, -.6, -.32, .6], [1, 0, -.62, .95], [.75, .6, -.32, .75], [.4, 1, -.10, .6], [.5, 0, -.2, .4]]) { const c2 = col(v * (.95 - .15 * e)); o.p.push(a.x + x * l * f - z * s * g, a.y + h * l, a.z + z * l * f + x * s * g); o.n.push(x * .4, .85, z * .4); o.c.push(c2.r, c2.g, c2.b); } for (let h = 0; h < 6; h++) o.i.push(i + h, i + 6, i + (h + 1) % 6); } }
+  const many = Math.round(long * 5.5); for (let k = 0; k < many; k++) { const u = Math.min(1, (k + rnd()) / many), a = way(u), t = k * 2.4 + 2 * rnd(), big = u < .5 && k % 4 === 0, s = big ? .46 - .16 * u + .08 * rnd() : (.23 - .11 * u) * (.7 + .7 * rnd()), r = big ? .16 : .12; d.set(Math.cos(t), .55 - 1.2 * u * rnd(), Math.sin(t) * .8 + .3).normalize(); q.setFromUnitVectors(up, d); a.addScaledVector(d, r); M.compose(a, q, one); petals(o, pal, big ? 0 : u > .72 || k % 5 === 2 ? 2 : 1, M, s, k); }
   return shape(o);
 }
 // ---------- the whole half ----------
@@ -88,7 +89,7 @@ const flat = (o, m) => {                                    // packed corners ba
 export function loadRock(which, parent) {
   const K = ROCK[which], group = new THREE.Group(), out = { group, over: [], ready: false, failed: false }; group.position.set(...K.at); group.name = 'squeezeRock'; parent.add(group); picture();
   const gl = new GLTFLoader(); gl.setMeshoptDecoder(MeshoptDecoder); Promise.all([gl.loadAsync(K.file), fetch(K.file.replace('.glb', '.json')).then(r => r.json())]).then(([g, L]) => {
-    const rock = rockPaint(K), leaf = leafPaint(K), mound = leafPaint(K, true); g.scene.updateMatrixWorld(true); g.scene.traverse(o => { if (!o.isMesh) return; const what = /^(Rock|Over|Green|Hang|Mound)/.exec(o.name)?.[1] || 'Rock', m = flat(o, { Rock: rock, Over: rock, Green: leaf, Hang: leaf, Mound: mound }[what]); m.castShadow = what === 'Rock' || what === 'Over'; m.name = 'squeeze:' + what; group.add(m); if (what === 'Over' || what === 'Hang') out.over.push(m); });
+    const rock = rockPaint(K), leaf = leafPaint(K); g.scene.updateMatrixWorld(true); g.scene.traverse(o => { if (!o.isMesh) return; const what = /^(Rock|Over|Green|Hang)/.exec(o.name)?.[1] || 'Rock', m = flat(o, { Rock: rock, Over: rock, Green: leaf, Hang: leaf }[what]); m.castShadow = what === 'Rock' || what === 'Over'; m.name = 'squeeze:' + what; group.add(m); if (what === 'Over' || what === 'Hang') out.over.push(m); });
     const loose = blossoms(L.filter(f => f[9])); out.over.push(...loose); group.add(...blossoms(L.filter(f => !f[9])), ...loose); for (const m of out.over) m.visible = false; out.ready = true;
   }).catch(e => { out.failed = true; console.warn('squeeze:', e); });
   return out;

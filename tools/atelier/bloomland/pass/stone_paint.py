@@ -20,7 +20,7 @@ def strokes(n, lo, hi, w, seed):                        # brush strokes, each cu
     return wrapped(d)
 soft = strokes(2600, 40, 110, (7, 16), 1); fine = strokes(5200, 14, 46, (2, 6), 2)
 def crack(c, M, q, off, val, grow):                     # a line that wanders, forks, and gets thin
-    for _ in range(4):
+    for _ in range(3):
         p = q.uniform(0, N, 2)+M; a = q.uniform(0, 6.28); w = q.uniform(3.4, 5.4); todo = [(p, a, w, q.integers(9, 17))]
         while todo:
             p, a, w, n = todo.pop()
@@ -32,7 +32,8 @@ def crack(c, M, q, off, val, grow):                     # a line that wanders, f
 dark = np.clip(wrapped(lambda c, M: crack(c, M, np.random.default_rng(5), np.array([0., 0.]), 1., 0)), 0, 1); lip = np.clip(wrapped(lambda c, M: crack(c, M, np.random.default_rng(5), np.array([1.5, 4.]), 1., 0)), 0, 1)*(1-dark)
 blur = lambda v, k: cv2.GaussianBlur(np.pad(v.astype(np.float32), 64, mode='wrap'), (0, 0), k)[64:-64, 64:-64]
 big, sml = 1-sm(0, .010, e1), 1-sm(0, .006, e2); up1 = np.roll(big, 5, 0)*(1-big); up2 = np.roll(sml, 3, 0)*(1-sml)
-h2 = blur(h, 1.2)-.020*blur(dark, 1.2); gx = (np.roll(h2, -1, 1)-np.roll(h2, 1, 1))*N*.5; gy = (np.roll(h2, -1, 0)-np.roll(h2, 1, 0))*N*.5; l = np.sqrt(gx*gx+gy*gy+1)
+h2 = -.020*blur(dark, 1.2)+.018*noise(32, 9)+.010*blur(big, 1.5)*-1; gx = 2.0*t1[..., 0]*.55+1.7*t2[..., 0]*.55; gy = 2.0*t1[..., 1]*.55+1.7*t2[..., 1]*.55      # every cut has one direction: no line where two meet, only a change of light
+gx = blur(gx, .8)+(np.roll(h2, -1, 1)-np.roll(h2, 1, 1))*N*.5; gy = blur(gy, .8)+(np.roll(h2, -1, 0)-np.roll(h2, 1, 0))*N*.5; l = np.sqrt(gx*gx+gy*gy+1)
 light = np.clip(.5-.42*gy/l-.20*gx/l, 0, 1)            # painted light from above
-tone = .50+.55*(light-.5)+.17*t1[..., 2]+.15*t2[..., 2]+.042*np.clip(soft, -1.6, 1.6)+.026*np.clip(fine, -1.6, 1.6)+.13*blur(up1, .8)+.09*blur(up2, .7)-.16*big-.09*sml-.36*blur(dark, .6)+.17*blur(lip, .6)+.05*(noise(256, 22)-.5)+.08*(noise(8, 23)-.5)
+tone = .50+.55*(light-.5)+.17*t1[..., 2]+.15*t2[..., 2]+.042*np.clip(soft, -1.6, 1.6)+.026*np.clip(fine, -1.6, 1.6)+.05*blur(up1, 1.)-.05*big-.36*blur(dark, .6)+.17*blur(lip, .6)+.05*(noise(256, 22)-.5)+.08*(noise(8, 23)-.5)
 tone = .5+(tone-tone.mean())*1.05; print('tone', tone.min(), tone.max(), tone.std()); out = np.dstack([np.clip(tone, 0, 1), .5+.5*gy/l, .5-.5*gx/l]); cv2.imwrite(sys.argv[1], (out*255).astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, 90]); cv2.imwrite('/tmp/pass/tone.png', (np.clip(tone, 0, 1)*255).astype(np.uint8))

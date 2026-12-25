@@ -10,4 +10,5 @@ function rows(P, from, to, ground) {
   return out;
 }
 const dir = process.argv[2]; fs.writeFileSync(dir + '/vale.json', JSON.stringify(rows(PASS.path, 4.5, 46))); fs.writeFileSync(dir + '/dandle.json', JSON.stringify(rows(OUT, 0, 41, land.wild)));
+{ const g = []; for (let z = 86; z <= 110; z += .5) g.push(Array.from({ length: 73 }, (_, i) => +land.wild(-26 + i * .5, z).toFixed(2))); fs.writeFileSync(dir + '/lawn.json', JSON.stringify(g)); }      // the ground around the ledge
 const w = JSON.parse(fs.readFileSync(dir + '/dandle.json')); console.log(w.length, w.filter((_, i) => i % 8 === 0).map(r => [r.s, r.c.map(v => +v.toFixed(1)), +r.y.toFixed(1), r.side.map(q => [q[0], q[6], q[12], q[20], q[30]])].join(' | ')).join('\n'));
