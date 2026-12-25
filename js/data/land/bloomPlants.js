@@ -90,7 +90,7 @@ export function grow({ land, ground, inland, near, paths = [], open = [] }) {
   // a crown of tall flowers behind the lion's knoll, so whoever climbs up sees him in front of it
   { const [a, b] = land.lion; [-1.45, -1.0, -.62, -.22, .20, .60, 1.02, 1.5].forEach((q, i) => { const r = 24.5 + 1.6 * dice(i, 7, 1), h = 5.4 + 3.6 * dice(i, 7, 2), yellow = i % 3 === 1; flower(a + Math.sin(q) * r, b - Math.cos(q) * r, h, yellow ? 1.0 + .13 * h : 1.2 + .2 * h, i % 2, yellow, 1.7, .30); }); }
   // and giants on the side of the sun, whose long shadows lie across his clock face like hands
-  { const [a, b] = land.lion; [[-1.42, 27, 25], [-1.02, 29, 28], [-.60, 27.5, 26], [-.16, 29.5, 29]].forEach(([q, r, h], i) => flower(a + Math.sin(q) * r, b + Math.cos(q) * r, h, 4.3 + .06 * h, i % 2, false, 2.2, .6)); }
+  { const [a, b] = land.lion; [[-1.62, 27, 25], [-1.16, 29, 28], [-.82, 28, 26]].forEach(([q, r, h], i) => flower(a + Math.sin(q) * r, b + Math.cos(q) * r, h, 4.3 + .06 * h, i % 2, false, 2.2, .6)); }
   const MID = { puff: .52, shelf: .05, brink: .26, wall: .30, mill: 0, hill: .13, ribbon: .05 };       // as tall as a tree
   for (let j = -30; j < 24; j++) for (let i = -28; i < 28; i++) { const x = (i + .12 + .76 * dice(i, j, 1)) * 6.8, z = (j + .12 + .76 * dice(i, j, 2)) * 6.8, k = area(x, z); if (dice(i, j, 3) > MID[k] * (.35 + 1.3 * wave(x, z)) || inland(x, z) < 5 || near(x, z, 'tree') || taken(x, z, 1.5) || !flat(x, z, 1.2, k === 'wall' ? 3 : 1.1)) continue; const h = 3.8 + 4.6 * dice(i, j, 4) ** 1.3, yellow = dice(i, j, 6) < .26; flower(x, z, yellow ? h * .8 : h, yellow ? .9 + .12 * h : 1.05 + .19 * h, kind(dice(i, j, 5)), yellow, 1.7, .30); }
   // little ones: a family round every tall one, and families of their own

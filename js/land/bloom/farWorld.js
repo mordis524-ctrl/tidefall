@@ -14,7 +14,7 @@ export function createFarWorld({ land, root, sunDir }) {
     vertexShader: 'attribute vec4 color; varying vec3 w,n,own; varying vec4 k; void main(){ k=color; own=position; vec4 p=modelMatrix*vec4(position,1.); w=p.xyz; n=normalize(mat3(modelMatrix)*normal); gl_Position=projectionMatrix*viewMatrix*p; }',
     fragmentShader: `uniform sampler2D grain; uniform vec3 ${Object.keys(C).join(',')},sun,haze,high,sunC,skyC,grass0,grass1; uniform float size; varying vec3 w,n,own; varying vec4 k; ${ROCK}
       void main(){ vec3 N=normalize(n); float open=k.r; vec3 c=tfRock(own,N,size); c=mix(vec3(dot(c,vec3(.33))),c,1.5)*vec3(1.02,.92,.84); float blots=texture2D(grain,own.xz*.02).g,g=smoothstep(.35,.65,k.g+.7*(blots-.5))*smoothstep(.30,.62,N.y+.35*(texture2D(grain,own.zx*.05).g-.5)); c=mix(c,mix(grass0,grass1,clamp(.25+.55*N.y*open+.9*(blots-.5),0.,1.)),g);
-        float day=max(0.,dot(N,sun)*.80+.20); c*=mix(skyC,vec3(1.,.93,.86),.35)*(.40+.36*(N.y*.5+.5))*mix(.40,1.,open)+sunC*day*1.22*smoothstep(.12,.62,open);
+        float day=max(0.,dot(N,sun)*.80+.20); c*=mix(skyC,vec3(1.,.93,.86),.35)*(.30+.34*(N.y*.5+.5))*mix(.34,1.,open)+sunC*day*.86*smoothstep(.16,.70,open);
         float d=length(w-cameraPosition),air=1.-exp(-max(0.,d-90.)*.0017),low=smoothstep(26.,-34.,w.y+cameraPosition.y*0.); c=mix(c,mix(haze,high,.42),clamp(air,0.,.44)); c=mix(c,haze,low*.92); gl_FragColor=vec4(c,1.);
 #include <colorspace_fragment>
       }` });

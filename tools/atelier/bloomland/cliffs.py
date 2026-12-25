@@ -53,10 +53,16 @@ def make(name, W, H, seed, tris, layers, blades):
     nm = bpy.data.meshes.new(name); P = [Vector((q.x / W, q.y, q.z / H)) for q in vs + V]; nm.from_pydata(P, [], fs + [tuple(i + n0 for i in f) for f in Fa]); nm.polygons.foreach_set('use_smooth', [True] * len(nm.polygons)); C = nm.color_attributes.new('Color', 'BYTE_COLOR', 'POINT')
     for i, c in enumerate(cols + K2): C.data[i].color_srgb = c
     nm.normals_split_custom_set_from_vertices(ns + N2); nm.color_attributes.active_color = C; o.data = nm; o.name = name; nm.name = name; print(name, len(nm.vertices), len(nm.polygons), flush=True)
+# the same pieces for far away: no blades, a quarter of the corners
+def far(name, tris):
+    a = bpy.data.objects[name]; bpy.ops.object.select_all(action='DESELECT'); me = a.data.copy(); o = bpy.data.objects.new(name + 'far', me); bpy.context.collection.objects.link(o); import bmesh; b = bmesh.new(); b.from_mesh(me); loose = [v for v in b.verts if len(v.link_faces) == 1 and all(len(q.verts) == 3 and all(len(w.link_faces) == 1 for w in q.verts) for q in v.link_faces)]; bmesh.ops.delete(b, geom=loose, context='VERTS'); b.to_mesh(me); b.free()
+    bpy.context.view_layer.objects.active = o; o.select_set(True); d = o.modifiers.new('d', 'DECIMATE'); d.ratio = min(1, tris / max(1, len(me.polygons))); bpy.ops.object.modifier_apply(modifier='d'); me = o.data; me.name = name + 'far'; print(o.name, len(me.vertices), len(me.polygons), flush=True)
 make('cliffA', 6, 6.5, 3, 760, 5, 46)
 make('cliffB', 6, 6.5, 8, 760, 4, 46)
 make('cliffC', 6, 6.5, 15, 760, 6, 46)
 make('tallA', 7, 19, 21, 1300, 11, 50)
 make('tallB', 7, 19, 27, 1300, 9, 50)
+for n in ('cliffA', 'cliffB', 'cliffC'): far(n, 170)
+for n in ('tallA', 'tallB'): far(n, 330)
 for o in bpy.data.objects: o.select_set(True)
 bpy.ops.export_scene.gltf(filepath=sys.argv[1], export_format='GLB', use_selection=True, export_materials='NONE', export_vertex_color='ACTIVE', export_texcoords=False, export_yup=True)
