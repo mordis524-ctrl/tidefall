@@ -42,8 +42,8 @@ export function createRig(height, ceiling = () => 1e9) {          // ceiling(x, 
     look(y, p = pitch) { yaw = wrap(y); pitch = clamp(p, C.up, C.down); lift = 0; },
     ease(y, p, rate, dt) { yaw = wrap(yaw + wrap(y - yaw) * (1 - Math.exp(-dt * rate))); if (p != null) pitch = toward(pitch, clamp(p, C.up, C.down), rate, dt); },
     reset() { fresh = true; },
-    step(dt, { x, y, z, vx = 0, vz = 0, far = C.far, fov = C.fov, fight: fighting = false }) {
-      hand = Math.max(0, hand - dt); fight = toward(fight, fighting ? C.fight : 1, fighting ? C.fightIn : C.fightOut, dt); if (fresh) back = far; back = toward(back, far, 9, dt);
+    step(dt, { x, y, z, vx = 0, vz = 0, far = C.far, fov = C.fov, fight: fighting = false, crowd = 0 }) {
+      hand = Math.max(0, hand - dt); fight = toward(fight, fighting ? C.fight + C.crowd * crowd : 1, fighting ? C.fightIn : C.fightOut, dt); if (fresh) back = far; back = toward(back, far, 9, dt);
       // looking up: closer and wider. Looking down: farther
       const low = soft(clamp((8 - pitch) / (8 - C.up), 0, 1)), high = soft(clamp((pitch - 20) / (C.down - 20), 0, 1)), want = back * fight * mix(1, C.lowNear, low) * mix(1, C.highFar, high);
       const eye = C.eye + C.eyeFar * Math.min(want, dist + 1), py = y + eye;

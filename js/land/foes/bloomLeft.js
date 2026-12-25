@@ -11,7 +11,7 @@ function seedShape() {                                                       // 
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); return g;
 }
 export function bloomTools(W) {
-  const mesh = new T.InstancedMesh(seedShape(), new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide, toneMapped: false }), MOST), list = [], o = new T.Object3D(); o.rotation.order = 'YXZ';
+  const mesh = new T.InstancedMesh(seedShape(), new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide, toneMapped: false, ...(NEW.openCamera ? { transparent: true, depthWrite: false } : {}) /* OPENCAM: this sort of thing is raised by the ground under each seed; the other sort by the ground at the middle of the map, so the seeds flew high in the sky (js/land/lift.js) */ }), MOST), list = [], o = new T.Object3D(); o.rotation.order = 'YXZ';
   mesh.frustumCulled = false; mesh.castShadow = false; mesh.userData.painted = mesh.userData.noOutline = true; W.scene.add(mesh); const DEEP = -70;
   const add = s => { if (list.length < MOST - 1) list.push({ t: 0, turn: Math.random() * 6.28, spin: 1 + Math.random() * 3, size: .9 + Math.random() * .5, ...s }); };
   W.seeds = {

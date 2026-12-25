@@ -31,7 +31,7 @@ export const AIM = {
   lock: 22, drop: 27,                       // lock on: picked up to this far, let go beyond that
   flick: .75, flickRest: .35, flickMouse: 95,      // next target: stick this far over after it has rested under `flickRest`, or the mouse this far within an eighth of a second
 };
-export const SPREAD = { apart: 2.4, hero: 1.0, speed: 3.6, turns: 2, wait: .35 };      // enemies keep this many times their size between them and this far from him (meters), at most `turns` of them strike at once, the others wait; they make room this fast
+export const SPREAD = { apart: 2.4, hero: 1.0, speed: 3.6, lens: 1.5, turns: 2, wait: .35 };      // enemies keep this many times their size between them and this far from him (meters), at most `turns` of them strike at once, the others wait; `lens`: how wide the lane from the camera to him stays free; they make room this fast
 export const PACE = { light: .42, heavy: .22, chargeTurn: 9 };      // how fast he may run while a swing is on, as a share
 export const DODGE = { late: .26, bonus: 1.25, seconds: 2.5, words: 'Just in time!' };      // a dodge this short before a blow lands: his next hits do a quarter more for a moment. Nobody ever needs it
 export const JUMP = {

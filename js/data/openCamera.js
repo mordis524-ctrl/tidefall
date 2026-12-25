@@ -10,6 +10,7 @@ export const CAMERA = {
   up: -25, down: 65, start: 13,         // how far it turns up and down, and how it begins
   fov: 55, fovLow: 9,                   // width of view, and how much wider when it looks up from the ground
   lowNear: .62, highFar: 1.22,          // looking up it comes closer (share of the distance), looking down it goes farther
+  crowd: .22,                                   // and this much more when many stand around him
   fight: 1.15, fightIn: .8, fightOut: .35,      // a bit farther back in a fight, slowly and once
   mouse: .13,                           // degrees for one step of the mouse
   spike: 260,                           // browsers sometimes report one giant jump of the mouse: more than this at once is thrown away
