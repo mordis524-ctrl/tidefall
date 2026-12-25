@@ -155,7 +155,8 @@ export function fistOf(root, side = 'Right') {
   const center = pts.reduce((a, p) => a.add(p), new THREE.Vector3()).multiplyScalar(1 / pts.length);
   hand.worldToLocal(center);
   for (const J of joints) J.b.quaternion.copy(J.rest); root.updateMatrixWorld(true);
-  const f = { hand, center, through, apply };
+  // the two other directions of this fist, in the hand's own space: toward the fingertips, and out of the palm
+  const inv = hand.getWorldQuaternion(new THREE.Quaternion()).invert(), f = { hand, center, through, apply, along: along.clone().applyQuaternion(inv), palm: palm.clone().applyQuaternion(inv) };
   hand.userData.fist = f; return f;
 }
 
@@ -174,11 +175,18 @@ export function equipWeapon(root, id, side = 'Right', { hold = null, grip = null
     pivot.position.copy(fist.center);
     pivot.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), fist.through);
     pivot.scale.setScalar(length / handScale);
+    // LEFT HAND: the grips are set on the right hand, so a left weapon sits as the mirror picture of a right one (setAdj turns the rest around)
+    const mirror = side === 'Left' && !at && WEAPONS[id].hold !== 'middle' && fist.palm && fistOf(root, 'Right');
+    if (mirror?.palm) {
+      const x = new THREE.Vector3(1, 0, 0).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), mirror.through)), y = fist.through.clone().normalize();
+      const X = fist.along.clone().multiplyScalar(x.dot(mirror.along)).addScaledVector(fist.palm, x.dot(mirror.palm)); X.addScaledVector(y, -X.dot(y)).normalize();
+      pivot.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(X, y, X.clone().cross(y)));
+    }
     if (at) {
       const y = new THREE.Vector3(...at.thru), x = new THREE.Vector3(...at.along); x.addScaledVector(y, -x.dot(y)).normalize();
       pivot.position.set(...at.at).divideScalar(handScale); pivot.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, x.clone().cross(y)));
     }
-    const adj = adjGroup(id, obj.clone(true), length, at && hold); pivot.add(adj);
+    const adj = adjGroup(id, obj.clone(true), length, at && hold); adj.userData.mirror = !!mirror?.palm; pivot.add(adj);
     thinHandle(adj, id);
     setAdj(adj);   // FIRE: again now that it hangs under the model, so per-model grips (GRIPS.models) apply at equip time
   }).catch(err => console.warn('Weapon failed to load:', id, err));
@@ -218,8 +226,9 @@ export function setAdj(adj) {
   let m = adj; while (m && !m.userData.modelKey) m = m.parent;   // which hero model holds it (per-model grips)
   if (adj.userData.hold) { adj.position.set(0, -adj.userData.hold.up / adj.userData.length, 0); return; }   // TWO HANDS
   const P = placementFor(adj.userData.item, m?.userData.modelKey), L = adj.userData.length || 1;   // type settings + the item's own
-  adj.position.set(...P.pos.map(v => v / L));
-  adj.rotation.set(...rad(P.rot));
+  const m1 = adj.userData.mirror ? -1 : 1;   // a left hand: the same grip in a mirror
+  adj.position.set(P.pos[0] / L, P.pos[1] / L, P.pos[2] / L * m1);
+  adj.rotation.set(...rad([P.rot[0] * m1, P.rot[1] * m1, P.rot[2]]));
   adj.scale.setScalar(P.size);
 }
 // OFF-HAND MODELS (shields, orbs, tomes, skulls): not gripped like a weapon. Each is centered, sized so its

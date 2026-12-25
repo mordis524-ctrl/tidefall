@@ -1,7 +1,7 @@
 // CO-OP TEST: every number, color and line of text for two players (rules in js/coop/ and js/game/coop*.js).
 // Owner's rules: the story document, "Co-op rules".
 export const COOP = {
-  build: 23,                 // both players must have the same number: raise it when messages or numbers here change. 17 = The Hush (new boss, her messages and damage); 18 = her numbers of the second pass; 20 = real heroes of the demo; 22 = who enemies go for; 23 = War Cry and the bloom help the friend, pings
+  build: 24,                 // 24 = two weapons, the difficulty of the host (tonight/play), smaller weapons. both players must have the same number: raise it when messages or numbers here change. 17 = The Hush (new boss, her messages and damage); 18 = her numbers of the second pass; 20 = real heroes of the demo; 22 = who enemies go for; 23 = War Cry and the bloom help the friend, pings
   zone: 'drownedKeep', town: 'applebellGreen',   // town = where two friends meet first (coopTown)
   cls: 'warrior', level: 1, potions: 3,
   dye: { host: null, guest: { main: 'crimson', trim: null, metal: null } },   // so the two Warriors can be told apart

@@ -1,5 +1,4 @@
-// THE NIGHT OF DEC 24, branch tonight/play: three switches that js/data/newLooks.js does not know yet. As soon as the lead writes
-// them in there, those lines win and this file only passes NEW on. Import NEW from here in anything that asks for one of the three.
+// THE NIGHT OF DEC 24: three switches. They stand in js/data/newLooks.js since 8 pm, those lines win and this file only passes NEW on. Import NEW from here in anything that asks for one of the three.
 //   storyMode    a third difficulty, Story (numbers: TIERS in js/data/scaling.js)
 //   dualWield    a real weapon in each hand (numbers: js/data/dualWield.js)
 //   controller   play with a controller (buttons: js/data/controller.js)

@@ -49,7 +49,7 @@ export const GRIP_DEFAULTS = {
     heroMage: { types: { staff: { pos: [0.0641, -0.0885, -0.0169], rot: [0, 0, 0], size: 1 } }, items: {} },   // same skeleton as the Summoner
     // The owner's Dec 22 heroes: their clips point the fist, so a weapon only needs to sit in it. The hand is a little more open
     // than the default, because the painted weapons have thick handles.
-    heroRogue: { types: { dagger: { pos: [0.03, 0, 0], rot: [0, 0, 0], size: 1, thin: .62, fist: CLOSED } }, items: {} },
+    heroRogue: { types: { dagger: { pos: [0.03, 0, 0], rot: [0, 0, 0], size: 1, thin: .78, fist: CLOSED } }, items: {} },
     heroRanger: { types: { bow: { pos: [0.045, 0, -0.01], rot: [0, 180, 0], size: .88, thin: .55, fist: { Thumb: [4, 26, 22], Index: [52, 74, 56], Middle: [54, 76, 56], Ring: [56, 76, 56], Pinky: [58, 76, 56], thumbSpread: 30 } } }, items: {} },
     heroDawnguard: { types: Object.fromEntries(['sword', 'sword2h', 'axe', 'mace', 'dagger'].map(t => [t, { pos: [.045, 0, 0], rot: [0, 0, 0], size: 1, thin: .72, fist: CLOSED }])), items: {} },
     heroStarweaver: { types: { staff: { pos: [0.052, 0, 0], rot: [0, 0, 0], size: 1, fist: WRAP }, wand: { pos: [0.045, 0, 0], rot: [0, 0, 0], size: 1, fist: WRAP } }, items: {} },

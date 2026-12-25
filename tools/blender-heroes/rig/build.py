@@ -1,5 +1,5 @@
 """python3 tools/blender-heroes/rig/build.py <folder with the raw models> rogue|ranger|mage|dawnguard <out.glb> [-v]
-Raw models: branch `originals` (full quality) or claude/new-heroes. Needs bpy, numpy, scipy, Pillow."""
+Raw models: branch `originals` (full quality); the Dawnguard: branch claude/warrior-remake, assets/models/incoming/heroes. Needs bpy, numpy, scipy, Pillow."""
 import sys
 from pathlib import Path
 import numpy as np

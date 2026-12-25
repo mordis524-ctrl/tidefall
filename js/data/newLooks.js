@@ -89,6 +89,9 @@ export const NEW = {
   readyCheck: false,    // "Are you ready?" before a dungeon, alone or for two (js/ui/ready.js, js/coop/gate.js, words in js/data/ready.js). On in the demo
   coopAggro: true,     // two players: packs split up, elites go for whoever hurt them most, bosses take turns, with a mark under the hero whose turn it is (js/coop/aggro.js, turnMark.js, numbers in js/data/coop.js)
   coopTeam: true,       // two players: War Cry and Wildheart Bloom reach the friend too (js/coop/teamHelp.js), pings on T and a sign for a friend off the picture (js/coop/pings.js)
+  dualWield: true,      // on by the owner's word (Dec 24, 7:38 pm): a real weapon in each hand for the Rogue, and for the Gladiator from level 20 (js/data/dualWield.js)
+  storyMode: false,     // a third difficulty, Story (numbers: TIERS in js/data/scaling.js; the buttons: js/ui/difficulty.js)
+  controller: false,    // play with a controller (js/data/controller.js, js/controls/pad*.js)
   coopTown: false,      // two players start side by side in Applebell and go to the Keep and back together (js/coop/gate.js, js/demo/coopTown.js). Try it: ?demo&town
   opening: false,       // OPENING (?zone=startIsland&opening): waking on the beach, js/opening/. Turns on abilityUnlocks too
   abilityUnlocks: false, // a new hero starts with one ability and remembers the others at levels 2, 3 and 4 (js/data/abilityUnlocks.js)
@@ -187,41 +190,43 @@ export const NEW_GUARD = {
 // ---- weapons: item name -> the model in the hand (js/weapons.js) and the card picture. grip = the hand's height on the 1-unit
 // model; fx = the lowest point a stoneword's fire, frost or lightning covers, so the handle stays plain;
 // slim = width (above 1 = broader: the sabre's blade got lost next to its ink line).
+// length = metres in the hand. Dec 24, the owner: "the daggers are just too large", some others "a bit oversized": daggers -22%, weapons for
+// one hand -10%. The two-handed ones stay big, he wants them big.
 const W = 'assets/models/blender/';
 const BOW = { pos: [-0.04, 0.0, -0.01], rot: [-130.0, 55.0, -180.0], size: 1 };
 const AXE = { pos: [.0395, -.1, -.0027], rot: [0, 0, 0], size: 1 }, TOTEM = { pos: [.064, .05, -.03], rot: [-42, 0, 0], size: 1 };
 export const NEW_ARMS = {
-  cutlass: { item: 'Cutlass', type: 'sword', url: W + 'cutlass.glb', length: 1.04, grip: -.335, fx: -.141 },
-  broadsword: { item: 'Broadsword', type: 'sword', url: W + 'broadsword.glb', length: 1.23, grip: -.343, fx: -.106 },
-  sabre: { item: 'Sabre', type: 'sword', url: W + 'sabre.glb', length: 1.28, grip: -.355, fx: -.1945, slim: 1.3 },
+  cutlass: { item: 'Cutlass', type: 'sword', url: W + 'cutlass.glb', length: .96, grip: -.335, fx: -.141 },
+  broadsword: { item: 'Broadsword', type: 'sword', url: W + 'broadsword.glb', length: 1.1, grip: -.343, fx: -.106 },
+  sabre: { item: 'Sabre', type: 'sword', url: W + 'sabre.glb', length: 1.14, grip: -.355, fx: -.1945, slim: 1.3 },
   greatsword: { item: 'Greatsword', type: 'sword2h', url: W + 'greatsword.glb', length: 1.69, grip: -.313, fx: -.058 },
   warhammer: { item: 'Warhammer', type: 'mace', url: W + 'warhammer.glb', length: 1.46, grip: -.36, fx: .231 },
-  lastWatch: { item: 'Last Watch', type: 'sword', url: W + 'last_watch.glb', length: 1.26, grip: -.341, fx: -.042 },
+  lastWatch: { item: 'Last Watch', type: 'sword', url: W + 'last_watch.glb', length: 1.14, grip: -.341, fx: -.042 },
   // Same ids as the older Meshy models in js/weapons.js, so switching one off brings its old model back.
   staff: { item: 'Staff', type: 'staff', url: W + 'staff.glb', length: 1.5, grip: -.12, fx: .1 },
   crystalstaff: { item: 'Crystal Staff', type: 'staff', url: W + 'crystal_staff.glb', length: 1.68, grip: -.12, fx: .12 },
   moonstaff: { item: 'Moon Staff', type: 'staff', url: W + 'moon_staff.glb', length: 1.68, grip: -.12, fx: .14 },
   wand: { item: 'Wand', type: 'wand', url: W + 'wand.glb', length: .82, grip: -.284, fx: .07 },
   emberwand: { item: 'Ember Wand', type: 'wand', url: W + 'ember_wand.glb', length: .86, grip: -.291, fx: .06 },
-  dagger: { item: 'Dagger', type: 'dagger', url: W + 'dagger.glb', length: .79, grip: -.32, fx: -.05 },
-  kris: { item: 'Kris', type: 'dagger', url: W + 'kris.glb', length: .86, grip: -.321, fx: -.051 },
-  stiletto: { item: 'Stiletto', type: 'dagger', url: W + 'stiletto.glb', length: .89, grip: -.324, fx: -.03 },
+  dagger: { item: 'Dagger', type: 'dagger', url: W + 'dagger.glb', length: .62, grip: -.32, fx: -.05 },
+  kris: { item: 'Kris', type: 'dagger', url: W + 'kris.glb', length: .67, grip: -.321, fx: -.051 },
+  stiletto: { item: 'Stiletto', type: 'dagger', url: W + 'stiletto.glb', length: .69, grip: -.324, fx: -.03 },
   // Dec 22, made by Claude. hold 'middle' = held in the middle, both limbs count for stoneword effects.
   // hand = where it sits in the fist (metres, degrees), used instead of its type's numbers (js/data/grips.js), which were tuned for the old models.
   longbow: { item: 'Longbow', type: 'bow', hold: 'middle', url: W + 'longbow.glb', length: 1.42, grip: 0, fx: .12, hand: BOW },
   shortbow: { item: 'Shortbow', type: 'bow', hold: 'middle', url: W + 'shortbow.glb', length: 1.15, grip: 0, fx: .13, hand: BOW },
   recurvebow: { item: 'Recurve Bow', type: 'bow', hold: 'middle', url: W + 'recurvebow.glb', length: 1.35, grip: 0, fx: .12, hand: BOW },
-  battleaxe: { item: 'Battle Axe', type: 'axe', url: W + 'battleaxe.glb', length: 1.22, grip: -.36, fx: 0, hand: AXE },
-  cleaver: { item: 'Hand Axe', type: 'axe', url: W + 'cleaver.glb', length: 1.13, grip: -.36, fx: .05, hand: AXE },
-  morningstar: { item: 'Morningstar', type: 'mace', url: W + 'morningstar.glb', length: 1.15, grip: -.36, fx: .09 },
-  runeblade: { item: 'Runeblade', type: 'sword', url: W + 'runeblade.glb', length: 1.22, grip: -.345, fx: -.105 },
+  battleaxe: { item: 'Battle Axe', type: 'axe', url: W + 'battleaxe.glb', length: 1.1, grip: -.36, fx: 0, hand: AXE },
+  cleaver: { item: 'Hand Axe', type: 'axe', url: W + 'cleaver.glb', length: 1, grip: -.36, fx: .05, hand: AXE },
+  morningstar: { item: 'Morningstar', type: 'mace', url: W + 'morningstar.glb', length: 1.04, grip: -.36, fx: .09 },
+  runeblade: { item: 'Runeblade', type: 'sword', url: W + 'runeblade.glb', length: 1.1, grip: -.345, fx: -.105 },
   claymore: { item: 'Claymore', type: 'sword2h', url: W + 'claymore.glb', length: 1.66, grip: -.34, fx: -.005 },
   owltotem: { item: 'Owl Totem', type: 'totem', url: W + 'owltotem.glb', length: 1.52, grip: -.12, fx: .07, hand: TOTEM },
   seedtotem: { item: 'Seed Totem', type: 'totem', url: W + 'seedtotem.glb', length: 1.6, grip: -.12, fx: .06, hand: TOTEM },
   // Future quest rewards (docs/EPIC_ITEMS.md): they never drop. Hold one with ?gear=Bellringer.
   bellringer: { item: 'Bellringer', type: 'mace', url: W + 'bellringer.glb', length: 1.43, grip: -.36, fx: .034, later: true },
   cometwick: { item: 'Cometwick', type: 'wand', url: W + 'cometwick.glb', length: .88, grip: -.305, fx: .037, later: true },
-  winkBetween: { item: 'The Wink Between', type: 'dagger', url: W + 'the_wink_between.glb', length: .836, grip: -.299, fx: -.007, slim: 1.25, later: true },
+  winkBetween: { item: 'The Wink Between', type: 'dagger', url: W + 'the_wink_between.glb', length: .65, grip: -.299, fx: -.007, slim: 1.25, later: true },
   pocketParade: { item: 'Pocket Parade', type: 'totem', url: W + 'pocket_parade.glb', length: 1.675, grip: -.121, fx: .18, later: true },
 };
 // the ones in use: id -> row

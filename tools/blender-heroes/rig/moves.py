@@ -120,10 +120,11 @@ def mage(b):
 
 
 def dawnguard(b):
-    """the Warrior: wide and planted, everything comes from the hips. His spin is the old Warrior's own (BORROW), the owner likes it."""
+    """the Warrior: wide and planted, everything comes from the hips. At rest his arms hang close, the sword low beside him
+    with its point ahead and a little out (Dec 24: they stood far out from the body, the owner called it odd). His spin is the old Warrior's own (BORROW), the owner likes it."""
     z = -.060
     ready = dict(hip=(0, -.045, 0), hipR=(-20, 3, 0), spine=(4, 5, 0), head=(0, 3, 0), Lsh=(0, 4), Rsh=(0, 0), frame=0, knee=8, bend=46,
-                 Rh=(.66, -.68, .30), Re=(1, -.35, -.8), Rb=(.10, .05, 1), Rf=FIST, Lh=(.80, -.66, .26), Le=(1, -.30, -.8), Lb=(-.30, .35, .9), Lf=FIST,
+                 Rh=(.56, -.80, .20), Re=(.75, -.20, -1), Rb=(.34, -.42, .84), Rf=FIST, Lh=(.52, -.80, .20), Le=(.75, -.20, -1), Lb=(-.10, .10, .98), Lf=FIST,
                  Lt=(.165, 0, z + .13), Rt=(.185, 0, z - .15), Ly=(12, 0), Ry=(38, 0))
     # steady as a wall: a deep breath lifts chest and sword, and once in a while his eyes sweep the field
     def alive(t):
