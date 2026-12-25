@@ -113,6 +113,7 @@ export const ITEMS = [
   { on: '#weaponCard .wSlot:not(.empty)', go: 'none', other: 'takeOff', say: { other: 'Take off' } },
   { on: '.stNode', go: 'double', other: 'right', say: { go: 'Learn', other: 'Take back' } },
   { on: 'button.hold', go: 'hold', say: { go: 'Hold' } },
+  { on: '.evoStop', go: 'none', say: {} },   // only the back button stops an evolution: a second press of the choice must not
   { on: 'input[type=range]', go: 'none', say: { side: 'Change' } },
   { on: 'select', go: 'none', say: { side: 'Change' } },
   { on: 'input[type=text], input:not([type]), textarea', go: 'write', say: { go: 'Write' } },
