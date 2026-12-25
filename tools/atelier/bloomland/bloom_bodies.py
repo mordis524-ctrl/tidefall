@@ -227,7 +227,7 @@ if 'haymaker' in TODO:
         with node('leg'+nm):
             turn([(0,.36,.18),(.10,.33,.36),(.32,.22,.46),(.46,.27,.44),(.72,.34,.40)],pal='hay',n=9,at=(sd*.38,0,.02),reg='straw',caps=(True,False),wob=.07);tube([(sd*.38+sin(a)*.235,.34,.02+cos(a)*.235) for a in np.linspace(0,tau,9)],.040,pal='poppy',v=.42,n=4,caps=False,reg='weave')
             tuftring(.17,.28,.18,6,'hay',.44,(sd*.38,.02),flare=.9)
-    def rows_(R,at=(0,0),n=14,wob=.05):
+    def rows_(R,at=(0,0),n=12,wob=.05):
         out_=[]
         for y,rx,rz,z,v in R:out_.append([(Vector((at[0]+sin(tau*k/n)*rx*(1+J(wob)),y,z+cos(tau*k/n)*rz*(1+J(wob)))),tint('hay',v+.08*sin(-tau*k/n)+J(.03))) for k in range(n)])
         return out_
@@ -263,23 +263,23 @@ if 'haymaker' in TODO:
         with node('arm'+nm):                                            # arms of twisted straw
             tube([(sd*.60,1.76,.04,.24),(sd*.86,1.66,.08,.235),(sd*1.06,1.44,.12,.20),(sd*1.18,1.24,.16,.18)],.2,pal='hay',v=.50,n=7,reg='straw')
             for t in(.34,.70):p=Vector((sd*.66,1.74,.05)).lerp(Vector((sd*1.17,1.28,.16)),t);ax=Vector((sd*.55,-.6,.12)).normalized();s=ax.orthogonal().normalized();u=ax.cross(s);tube([p+(s*cos(a)+u*sin(a))*(.245-.03*t) for a in np.linspace(0,tau,8)],.030,pal='hay',v=.22,n=4,caps=False,reg='weave')
-            tuftring(1.86,.20,.34,6,'hay',.66,(sd*.72,.05),flare=.8)
+            tuftring(1.86,.20,.34,5,'hay',.66,(sd*.72,.05),flare=.8,w=1.2)
         with node('fore'+nm):tube([(sd*1.17,1.30,.15,.18),(sd*1.26,1.04,.24,.165),(sd*FX,.80,FZ,.16)],.17,pal='hay',v=.46,n=8,reg='straw');straws((sd*1.24,1.22,.10),(sd*.8,.2,-.6),5,.22,.08)
         with node('fist'+nm):                                           # a round bale for each fist: rolled up, you can count the turns
             R,W=.47,.62;n=12;rim=lambda x,r_,v:[(Vector((sd*FX+x,FY+cos(tau*k/n)*r_,FZ+sin(tau*k/n)*r_)),tint('hay',v+.20*cos(tau*k/n)+.05*(k%2))) for k in range(n)]
             hloft([rim(-W/2,R*.90,.44),rim(-W/2+.06,R,.56),rim(0,R*1.02,.52),rim(W/2-.06,R,.56),rim(W/2,R*.90,.44)])
             for e in(-1,1):
-                for j,(r0,r1,v) in enumerate(((.90,.70,.68),(.70,.50,.34),(.50,.30,.72),(.30,.0,.36))):
+                for j,(r0,r1,v) in enumerate(((.90,.62,.70),(.62,.34,.34),(.34,.0,.72))):
                     for k in range(n):
                         a,b=tau*k/n,tau*(k+1)/n;q=lambda r_,t,dx=0:Vector((sd*FX+e*(W/2+.02*(j%2==0)),FY+cos(t)*R*r_,FZ+sin(t)*R*r_));tw=.0;P=[q(r0,a),q(r0,b),q(r1,b),q(r1,a)] if r1 else [q(r0,a),q(r0,b),q(0,0)]
-                        if j==3 and k%2:continue
-                        if j==3:P=[q(r0,a),q(r0,b),q(r0,tau*(k+2)/n),q(0,0)]
+                        if j==2 and k%2:continue
+                        if j==2:P=[q(r0,a),q(r0,b),q(r0,tau*(k+2)/n),q(0,0)]
                         face(P,tint('hay',v+.12*cos(a)),(e,0,0),reg='straw',ao=0)
             for x in(-.15,.15):tube([(sd*FX+x,FY+cos(a)*R*1.03,FZ+sin(a)*R*1.03) for a in np.linspace(0,tau,n+1)],.030,pal='poppy',v=.42,n=3,caps=False,reg='weave')
         with node('hot'+nm):                                            # when he burns: flames out of the bale (scaled to nothing until then)
             k0=len(faces)
-            for i in range(6):
-                a=tau*i/6;x=(-.2,.02,.22)[i%3];c=Vector((sd*FX+x,FY+cos(a)*R*.86,FZ+sin(a)*R*.86));o=Vector((0,cos(a),sin(a)));l=.34+.16*(i%2)+.18*max(0,cos(a));t=Vector((0,-sin(a),cos(a)));T=c+(o*.7+UP*.6).normalized()*l;s=Vector((1,0,0))*.13;b=[c-s,c+t*.13,c+s,c-t*.13]
+            for i in range(5):
+                a=tau*i/5;x=(-.2,.02,.22)[i%3];c=Vector((sd*FX+x,FY+cos(a)*R*.86,FZ+sin(a)*R*.86));o=Vector((0,cos(a),sin(a)));l=.34+.16*(i%2)+.18*max(0,cos(a));t=Vector((0,-sin(a),cos(a)));T=c+(o*.7+UP*.6).normalized()*l;s=Vector((1,0,0))*.13;b=[c-s,c+t*.13,c+s,c-t*.13]
                 for j in range(4):p,q=b[j],b[(j+1)%4];m_=(p+q)/2+(T-c)*.45+((p+q)/2-c)*.7;face([p,q,m_],[C('ffd84a')]*3,(p+q)/2-c,reg='plain',ao=0);face([p,m_,T],[C('ffd84a')]*3,(p+q)/2-c,reg='plain',ao=0);face([m_,q,T],[C('ffd84a')]*3,(p+q)/2-c,reg='plain',ao=0)
             cc=Vector((sd*FX,FY,FZ));shine(k0,'ember',lambda p,cc=cc:C('ffc23a') if (p-cc).length<.53 else C('ff7a1c') if (p-cc).length<.70 else C('dc220e'))
     out('bloom_haymaker',2.7)

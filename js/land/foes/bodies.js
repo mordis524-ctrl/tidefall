@@ -13,7 +13,7 @@ const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), step = (a, b, x)
 const LANDS = { bloomland: Object.keys(BLOOM_FILES) }; LANDS.redmoon = Object.keys(FILES).filter(k => !(k in BLOOM_FILES));   // BLOOM: a land only ever loads its own pictures
 export const bodyIds = LANDS.redmoon;
 const all = {}, done = new Set();
-export const warm = (land = 'redmoon') => all[land] ??= Promise.all(LANDS[land].map(k => fetchBody(FILES[k]).then(() => done.add(k)).catch(e => console.warn('creature', k, e.message))));
+export const warm = (land = 'redmoon') => all[land] ??= Promise.all((LANDS[land] || LANDS.redmoon).map(k => fetchBody(FILES[k]).then(() => done.add(k)).catch(e => console.warn('creature', k, e.message))));
 export const bodyHere = k => done.has(k);
 
 // what shines gets a paint of its own per creature: it can breathe, flare up and go out
