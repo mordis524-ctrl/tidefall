@@ -3,8 +3,15 @@
 const dice = (a, b, n = 0) => { const s = Math.sin(a * 127.1 + b * 311.7 + n * 74.7) * 43758.5453; return s - Math.floor(s); };
 // ---------- the ribbons ----------
 export const RIBBON = ['#ff4438', '#fff6ea', '#ff9326', '#4a7dff', '#ffe03c', '#ff4a9c'];       // poppies, daisies, tulips, cornflowers, buttercups, cosmos
-export const RIBBON_DARK = ['#c8402c', '#cfd8b0', '#d8902c', '#3c78a0', '#d8c02c', '#c84a80'];
-export const KIND_OF = [2, 4, 3, 5, 7, 6];                                                      // which tuft of cover.js grows in which ribbon
+export const RIBBON_DARK = ['#6a9a3c', '#86c060', '#86a83c', '#4c9a68', '#96b840', '#7a9a58'], RIBBON_SOIL = ['#a87a3c', '#b4d490', '#b89a44', '#5c94a0', '#c4c848', '#a87c70'];      // the ground under the flowers: leaves in their shade, with a breath of their color. Never the color itself, or it lies there like spilled paint
+export const KIND_OF = ['poppy', 'daisy', 'tulip', 'corn', 'cup', 'cosmos'];                    // which small flower (SMALL in bloomColors.js) grows in which ribbon
+// Between the ribbons there is calm grass, and here and there one large drift of one kind of flower. { id, k = how thick it grows here, 0..1 } or null
+const DRIFTS = { ribbon: ['daisy', 0, 0, 'cup', 0, 0, 0], puff: ['bell', 0, 0, 'daisy', 0, 'clover', 0], shelf: ['ember2', 0, 'cup', 0, 0], hill: ['corn', 0, 0, 'cup', 0, 0], brink: ['cosmos', 0, 'lavender', 0, 0] };
+export function driftAt(area, x, z, least = 0) {
+  const D = DRIFTS[area]; if (!D) return null; const c = 15, u = x + 3 * Math.sin(z * .21) + 1.1 * Math.sin(z * .9 + x * .3), v = z + 3 * Math.sin(x * .19 + 1); let m = 1e9, w = 0;
+  for (let a = Math.floor(u / c) - 1, n = 0; n < 3; n++) for (let b = Math.floor(v / c) - 1, q = 0; q < 3; q++) { const p = a + n, r = b + q, d = Math.hypot(u - (p + dice(p, r, 31)) * c, (v - (r + dice(p, r, 32)) * c) * 1.25); if (d < m) { m = d; w = dice(p, r, 33); } }
+  const id = D[(w * D.length) | 0], k = Math.min(1, Math.max(0, (5.6 - m) / 2.6)); return id && k > least ? { id, k } : null;
+}
 // Which ribbon lies at (x, z): -1 = none. edge = 0 in the middle of a stripe, 1 at its rim.
 export function ribbonAt(land, x, z) {
   const M = land.mill.at, dx = x - M[0], dz = z - M[1], d = Math.hypot(dx, dz);
@@ -22,7 +29,7 @@ export function brushRibbons(land, { cells, oval, roll, g, fine, free }) {
   const s = fine ? .46 : 1.5;
   cells(s, (i, j, a, b) => {
     const x = a + roll(i, j, 51) * s, z = b + roll(i, j, 52) * s, r = ribbonAt(land, x, z); if (!r || roll(i, j, 53) < r.edge ** 3 * .8 || !free(x, z)) return;
-    const t = roll(i, j, 54); g.globalAlpha = fine ? .5 : .75; oval(x, z, s * (.55 + .5 * t), s * (.4 + .3 * t), t < .34 ? RIBBON_DARK[r.i] : RIBBON[r.i], roll(i, j, 55) * 3);
+    const t = roll(i, j, 54); g.globalAlpha = fine ? .34 : .6; oval(x, z, s * (.55 + .5 * t), s * (.4 + .3 * t), t < .55 ? RIBBON_DARK[r.i] : RIBBON_SOIL[r.i], roll(i, j, 55) * 3);
   });
   g.globalAlpha = 1;
 }
@@ -38,22 +45,40 @@ export function brushPlaces(land, { cells, oval, roll, g, fine, near }) {
   if (box(...B, 34)) { g.lineCap = 'round'; for (let q = 0; q < 15; q++) { let x = B[0], z = B[1], a = q / 15 * 6.2832 + .3 * roll(q, 1, 74); for (let k = 0; k < 19; k++) { a += (roll(q, k, 75) - .5) * .75; const l = 1.5, u = x + Math.sin(a) * l, v = z + Math.cos(a) * l, w = 1.15 * (1 - k / 20); for (const [m, c, o] of [[1.9, '#2a1a24', .28], [1, '#3a1626', .75], [.35, '#8a2438', .55]]) { g.globalAlpha = o; g.strokeStyle = c; g.lineWidth = Math.max(.06, w * m); g.beginPath(); g.moveTo(x, z); g.lineTo(u, v); g.stroke(); } if (k % 4 === 2) { const e = a + (roll(q, k, 76) < .5 ? 1 : -1) * .9; g.globalAlpha = .6; g.strokeStyle = '#3a1626'; g.lineWidth = w * .5; g.beginPath(); g.moveTo(u, v); g.lineTo(u + Math.sin(e) * 2.2, v + Math.cos(e) * 2.2); g.lineTo(u + Math.sin(e + .4) * 3.6, v + Math.cos(e + .4) * 3.6); g.stroke(); } x = u; z = v; } } }
   g.globalAlpha = 1;
 }
-// ---------- everything that stands: [kind, x, z, size, turn, variant] ----------
-// puff = dandelion tree (variant 0 white clock, 1 golden flower, 2 half blown away), poppy = giant poppy (0 red, 1 orange, 2 magenta, 3 white), cushion, rock
-export function grow({ land, ground, inland, near }) {
+// ---------- everything that stands: { kind, x, z, s = size, a = turn, v = variant } ----------
+// clock = a white dandelion (v 0, 1 full, 2 half blown away), gold = a yellow one. They have h = how high the middle of the head is, R = its radius, bx, bz = how far the stalk bends.
+// poppy = giant poppy (0 red, 1 orange, 2 magenta, 3 white), cushion, rock
+const CAM = [12.5, 9.5];          // the game camera stands this high above the hero and this far south of him (js/game/view.js)
+export function grow({ land, ground, inland, near, paths = [], open = [] }) {
   const list = [], solids = [];
   const taken = (x, z, r) => list.some(p => Math.hypot(p.x - x, p.z - z) < r + (p.r || 0));
   const flat = (x, z, r, most) => { const h = ground(x, z); return [[r, 0], [-r, 0], [0, r], [0, -r]].every(([a, b]) => Math.abs(ground(x + a, z + b) - h) < most); };
   function put(kind, x, z, s, v, r, solid) { list.push({ kind, x: +x.toFixed(2), z: +z.toFixed(2), s: +s.toFixed(2), a: +(dice(x, z, 9) * 6.28).toFixed(2), v, r }); if (solid) solids.push({ kind, x: +x.toFixed(2), z: +z.toFixed(2), r: solid }); }
   const M = land.mill.at, area = (x, z) => x < -62 && z > -46 ? 'puff' : x > 76 && z > -92 && z < 96 ? 'shelf' : z < -102 ? 'brink' : z > 96 ? 'wall' : Math.hypot(x - M[0], z - M[1]) < 53 ? 'mill' : z < -14 ? 'hill' : 'ribbon';
-  const CH = { puff: .50, shelf: .20, brink: .20, wall: .5, mill: 0, hill: .14, ribbon: .10 };
-  for (let j = -30; j < 24; j++) for (let i = -28; i < 28; i++) {           // trees: one try in every square of 6.6 m
-    const x = (i + .15 + .7 * dice(i, j, 1)) * 6.6, z = (j + .15 + .7 * dice(i, j, 2)) * 6.6, k = area(x, z), clump = .5 + .5 * Math.sin(x * .083 + 1) * Math.sin(z * .071 + 2);
-    if (dice(i, j, 3) > CH[k] * (.35 + 1.5 * clump) || inland(x, z) < 6 || near(x, z, 'tree') || !flat(x, z, 1.5, k === 'wall' ? 3 : 1.1)) continue;
-    const s = .82 + .5 * dice(i, j, 4), q = dice(i, j, 5);
-    if (k === 'shelf' || ((k === 'ribbon' || k === 'hill') && q < .55)) put('poppy', x, z, .85 + .45 * dice(i, j, 4), k === 'shelf' ? (q < .5 ? 1 : 3) : (q < .3 ? 0 : 2), 2.4, .34);
-    else put('puff', x, z, s, q < .62 ? 0 : q < .86 ? 1 : 2, 3.2, .55);
+  const wave = (x, z) => .5 + .5 * Math.sin(x * .083 + 1) * Math.sin(z * .071 + 2);
+  // ---- the dandelions ----
+  // A head hides the hero when it hangs on the line from the camera to him. Paths, camps and everything worth standing at are asked, every 2 m
+  const feet = []; for (const P of paths) for (let i = 1; i < P.length; i++) { const [a, b] = P[i - 1], [c, d] = P[i], l = Math.hypot(c - a, d - b), n = Math.max(1, Math.ceil(l / 2)); for (let k = 0; k <= n; k++) { const x = a + (c - a) * k / n, z = b + (d - b) * k / n; feet.push([x, z, ground(x, z), .8]); } } for (const [x, z, r] of open) feet.push([x, z, ground(x, z), r]);
+  const hides = (x, z, y, R) => feet.some(([a, b, g, r]) => { const up = y - g; if (up < -1 || up > CAM[0] + R * .9 || Math.abs(b - z) > 24) return false; const t = Math.min(1, Math.max(0, up) / CAM[0]); return Math.hypot(a - x, b + CAM[1] * t - z) < R * .82 + r * (1 - t * .6); });
+  const heads = []; function flower(x, z, h, R, v, gold, room, solid) {
+    const q = dice(x, z, 31), a = dice(x, z, 32) * 6.283, lean = h * (.05 + .07 * dice(x, z, 33)), bx = Math.cos(a) * lean, bz = Math.sin(a) * lean, y = ground(x, z); if (hides(x + bx, z + bz, y + h, R)) return false;
+    for (const o of heads) if (Math.hypot(o.x + o.bx - x - bx, o.z + o.bz - z - bz, o.top - y - h) < (o.R + R) * .80) return false;
+    const p = { kind: gold ? 'gold' : 'clock', x: +x.toFixed(2), z: +z.toFixed(2), s: 1, a: 0, v, r: room, h: +h.toFixed(2), R: +R.toFixed(2), bx: +bx.toFixed(2), bz: +bz.toFixed(2), k: q }; heads.push({ ...p, top: y + h }); list.push(p); if (solid) solids.push({ kind: 'clock', x: p.x, z: p.z, r: solid }); return true;
   }
+  const kind = q => q < .44 ? 0 : q < .80 ? 1 : 2;
+  const TALL = { puff: .80, shelf: 0, brink: .10, wall: .16, mill: 0, hill: 0, ribbon: 0 };          // giants: one try in every square of 11 m. The middle of the head is far above the game camera, only the stalk stands in the picture
+  for (let j = -20; j < 14; j++) for (let i = -18; i < 16; i++) { const x = (i + .15 + .7 * dice(i, j, 41)) * 11, z = (j + .15 + .7 * dice(i, j, 42)) * 11, k = area(x, z), deep = Math.min(1, Math.max(0, (-66 - x) / 60)); if (dice(i, j, 43) > TALL[k] * (k === 'puff' ? .45 + .7 * deep : 1) || inland(x, z) < 3.5 || near(x, z, 'stalk') || !flat(x, z, .8, k === 'wall' ? 2 : .9)) continue; const u = dice(i, j, 44), h = 17 + 9 * u * (.5 + .8 * deep) + 3 * deep; flower(x, z, h, 3.6 + .13 * h * (.75 + .5 * dice(i, j, 45)), kind(dice(i, j, 46) * .86), false, 2.2, .62); }
+  const MID = { puff: .52, shelf: .05, brink: .26, wall: .30, mill: 0, hill: .13, ribbon: .05 };       // as tall as a tree
+  for (let j = -30; j < 24; j++) for (let i = -28; i < 28; i++) { const x = (i + .12 + .76 * dice(i, j, 1)) * 6.8, z = (j + .12 + .76 * dice(i, j, 2)) * 6.8, k = area(x, z); if (dice(i, j, 3) > MID[k] * (.35 + 1.3 * wave(x, z)) || inland(x, z) < 5 || near(x, z, 'tree') || taken(x, z, 1.5) || !flat(x, z, 1.2, k === 'wall' ? 3 : 1.1)) continue; const h = 3.8 + 4.6 * dice(i, j, 4) ** 1.3, yellow = dice(i, j, 6) < .26; flower(x, z, yellow ? h * .8 : h, yellow ? .9 + .12 * h : 1.05 + .19 * h, kind(dice(i, j, 5)), yellow, 1.7, .30); }
+  // little ones: a family round every tall one, and families of their own
+  const family = (x, z, n, wide, id) => { for (let q = 0; q < n; q++) { const a = dice(id, q, 51) * 6.283, d = wide * (.35 + .65 * dice(id, q, 52)), u = x + Math.cos(a) * d, v = z + Math.sin(a) * d * .9, s = dice(id, q, 53); if (inland(u, v) < 3 || near(u, v, 'low') || taken(u, v, .35)) continue; const yellow = dice(id, q, 54) < .30, h = .9 + 2.3 * s * s; flower(u, v, yellow ? h * .75 : h, yellow ? .30 + .16 * h : .36 + .20 * h, kind(dice(id, q, 55)), yellow, .3, 0); } };
+  heads.slice().forEach((p, n) => { const k = area(p.x, p.z); family(p.x, p.z, k === 'puff' ? 5 : 3, 3.2 + p.R * .3, n + 1); });
+  for (let j = -14; j < 11; j++) for (let i = -13; i < 13; i++) { const x = (i + .1 + .8 * dice(i, j, 56)) * 14, z = (j + .1 + .8 * dice(i, j, 57)) * 14, k = area(x, z); if (k === 'mill' || dice(i, j, 58) > (k === 'puff' ? .5 : .34)) continue; family(x, z, 4 + 4 * dice(i, j, 59) | 0, 2.6, 900 + i * 31 + j * 977); }
+  // the wood goes on where nobody can walk: giants rooted down in the clouds west of the edge, their heads as high as the others
+  for (let j = -8; j < 14; j++) for (let i = 0; i < 6; i++) { const x = -168 - i * 13 - 9 * dice(i, j, 61), z = (j + dice(i, j, 62)) * 12.5 - 6, d = inland(x, z); if (d > -7 || d < -62) continue; const up = 17 + 20 * dice(i, j, 63) + i * 2.2, R = 5.4 + 3.6 * dice(i, j, 64), a = dice(i, j, 65) * 6.283; list.push({ kind: 'clock', x, z, s: 1, a: 0, v: kind(dice(i, j, 66) * .9), r: 0, y: -34, h: 34 + up, R, bx: Math.cos(a) * 3, bz: Math.sin(a) * 3, k: dice(i, j, 67) }); }
+  // ---- giant poppies ----
+  const POP = { puff: 0, shelf: .20, brink: .05, wall: 0, mill: 0, hill: .08, ribbon: .08 };
+  for (let j = -30; j < 24; j++) for (let i = -28; i < 28; i++) { const x = (i + .15 + .7 * dice(i, j, 1)) * 6.6, z = (j + .15 + .7 * dice(i, j, 2)) * 6.6, k = area(x, z), q = dice(i, j, 5); if (dice(i, j, 8) > POP[k] * (.35 + 1.5 * wave(z, x)) || inland(x, z) < 6 || near(x, z, 'tree') || taken(x, z, 2) || !flat(x, z, 1.5, 1.1)) continue; put('poppy', x, z, .85 + .45 * dice(i, j, 4), k === 'shelf' ? (q < .5 ? 1 : 3) : (q < .5 ? 0 : 2), 2.4, .34); }
   for (let j = -44; j < 36; j++) for (let i = -42; i < 42; i++) {           // cushions and rocks: every 4.4 m
     const x = (i + dice(i, j, 11)) * 4.4, z = (j + dice(i, j, 12)) * 4.4, k = area(x, z), q = dice(i, j, 13); if (k === 'mill' || inland(x, z) < 4 || near(x, z, 'low') || taken(x, z, 1.4)) continue;
     const rocky = k === 'shelf' ? .10 : k === 'brink' ? .07 : k === 'wall' ? .16 : .035, green = k === 'ribbon' ? .05 : k === 'puff' ? .16 : .11;

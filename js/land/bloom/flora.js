@@ -82,24 +82,6 @@ export function materials() {
 }
 // ---------- the shapes: each returns [[material name, geometry], ...] ----------
 const SHAPES = {
-  puff(v, near) {
-    const r = stream(9 + v * 31), a = pot(), b = pot(), top = 6.1, bend = [.5, -.35, .7][v], R = v === 1 ? 2.35 : 2.75, P = v === 1 ? F.gold : F.white;
-    a.tube([[0, -.5, 0], [bend * .3, 1.6, .1], [bend * 1.05, 3.8, -.08], [bend, top, 0]], .40, .25, near ? 14 : 6, near ? 10 : 6, (t, q) => ramp(F.stalk, .12 + t * .8 + .13 * Math.cos(q * 5) + .1 * Math.cos(q + 2)), .10);
-    for (let i = 0; i < 9; i++) {                                     // a rosette of toothed leaves round its foot
-      const q = i / 9 * TAU + r() * .4, L = 1.7 + r() * .9, n = near ? 9 : 4, base = a.n, c = Math.cos(q), s = Math.sin(q);
-      for (let k = 0; k <= n; k++) { const t = k / n, d = .25 + t * L, y = .10 + Math.sin(t * 2.5) * .62 - t * .18, w = (.12 + .36 * Math.sin(Math.min(1, t * 1.15) * 2.7)) * (k % 2 ? .62 : 1.12) * (1 - t * .55); for (const e of [-1, 0, 1]) a.v(c * d - s * w * e, y + (e ? .05 : -.04), s * d + c * w * e, ramp(F.leaf, .15 + t * .6 + (e ? .12 : -.05) + .1 * r()), 0, 1, 0); }
-      for (let k = 0; k < n; k++) for (let e = 0; e < 2; e++) { const o = base + k * 3 + e; a.idx.push(o, o + 1, o + 3, o + 1, o + 4, o + 3); }
-    }
-    const heart = new THREE.IcosahedronGeometry(v === 1 ? .9 : .72, 1).attributes.position, hb = a.n; for (let i = 0; i < heart.count; i++) { const y = heart.getY(i); a.v(bend + heart.getX(i), top + .1 + y, heart.getZ(i), ramp(F.heart, .5 + y * .6), heart.getX(i), y, heart.getZ(i)); a.idx.push(hb + i); }
-    const n = near ? (v === 1 ? 190 : 230) : 62, size = near ? 1 : 1.75;
-    for (let i = 0; i < n; i++) {                                      // the crown
-      const y = 1 - (i + .5) / n * 2, q = i * 2.39996, u = Math.sqrt(1 - y * y), nx = u * Math.cos(q), nz = u * Math.sin(q); if (v === 2 && nx * .8 + y * .45 + .25 * Math.sin(q * 3) > .42 && r() < .93) continue;
-      const inner = i % 4 === 0, k = R * (inner ? .64 : .93 + r() * .12), sun = .47 + .42 * y + .12 * (nz - nx * .7) + (r() - .5) * .10 - (inner ? .2 : 0);
-      const flat = v === 1 ? .62 : 1; b.card(bend + nx * k, top + .1 + y * k * flat + (v === 1 ? .25 : 0), nz * k, (v === 1 ? 1.5 : 1.42) * size * (.86 + r() * .3), nx + (r() - .5) * .3, y + (v === 1 ? .55 : .12), nz + (r() - .5) * .3, r() * TAU, inner && v !== 1 ? ramp(F.glow, sun + .35) : ramp(P, sun), v === 1 ? 2 : i % 3 ? 0 : 1);
-    }
-    ducks(a, bend, top, R); ducks(b, bend, top, R);
-    return [['solid', a.done()], ['cards', b.done()]];
-  },
   poppy(v, near) {
     const r = stream(40 + v * 13), a = pot(), b = pot(), P = F.poppies[v], top = 3.5, bend = [.35, -.3, .5, -.45][v];
     a.tube([[0, -.4, 0], [bend * .1, 1.2, 0], [bend * 1.2, 2.6, .1], [bend, top, .16]], .17, .10, near ? 10 : 5, 6, (t, q) => ramp(F.stalk, .1 + t * .5 + .14 * Math.cos(q * 3)), .12);
@@ -131,7 +113,7 @@ const SHAPES = {
 };
 export function createFlora({ land, H, root }) {
   const M = materials(), kinds = new Map(), squares = new Map(), m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = V(0, 1, 0);
-  for (const p of land.plants) { const k = Math.floor(p.x / SQUARE) + ',' + Math.floor(p.z / SQUARE); if (!squares.has(k)) squares.set(k, { x: (Math.floor(p.x / SQUARE) + .5) * SQUARE, z: (Math.floor(p.z / SQUARE) + .5) * SQUARE, list: new Map() }); const s = squares.get(k), id = p.kind + p.v; if (!s.list.has(id)) s.list.set(id, []); s.list.get(id).push(p); }
+  for (const p of land.plants) { if (!SHAPES[p.kind]) continue; const k = Math.floor(p.x / SQUARE) + ',' + Math.floor(p.z / SQUARE); if (!squares.has(k)) squares.set(k, { x: (Math.floor(p.x / SQUARE) + .5) * SQUARE, z: (Math.floor(p.z / SQUARE) + .5) * SQUARE, list: new Map() }); const s = squares.get(k), id = p.kind + p.v; if (!s.list.has(id)) s.list.set(id, []); s.list.get(id).push(p); }
   const shape = (kind, v, near) => { const id = kind + v + near; if (!kinds.has(id)) kinds.set(id, SHAPES[kind](v, near)); return kinds.get(id); };
   for (const s of squares.values()) {
     s.near = new THREE.Group(); s.far = new THREE.Group();
@@ -142,6 +124,6 @@ export function createFlora({ land, H, root }) {
     }
     s.near.visible = false; root.add(s.near, s.far);
   }
-  const warm = () => [['puff', 0], ['poppy', 0], ['rock', 0]].flatMap(([k, v]) => shape(k, v, true).map(([mat, geo]) => { const o = new THREE.InstancedMesh(geo, M[mat], 1); o.setMatrixAt(0, m.identity()); o.castShadow = mat !== 'petal'; o.receiveShadow = mat !== 'cards' && mat !== 'petal'; return o; }));
+  const warm = () => [['poppy', 0], ['cushion', 0], ['rock', 0]].flatMap(([k, v]) => shape(k, v, true).map(([mat, geo]) => { const o = new THREE.InstancedMesh(geo, M[mat], 1); o.setMatrixAt(0, m.identity()); o.castShadow = mat !== 'petal'; o.receiveShadow = mat !== 'cards' && mat !== 'petal'; return o; }));
   return { M, shape, squares, warm, update(dt, t, p) { for (const s of squares.values()) { const n = Math.hypot(s.x - p.x, s.z - p.z + 6) < NEAR; if (n !== s.near.visible) { s.near.visible = n; s.far.visible = !n; } } } };
 }

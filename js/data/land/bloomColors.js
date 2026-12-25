@@ -30,6 +30,7 @@ export const LOOK = {     // sky, light and grade (js/data/zoneLooks.js explains
 export const FLORA = {
   white: ['#8a68c0', '#b898dc', '#dcc0e0', '#ecdcdc', '#f2ead8', '#f6f0e0'], gold: ['#a83c1c', '#dc6814', '#f49a18', '#f8bc2c', '#f8d858', '#f4e48c'], glow: ['#d08098', '#f0b070', '#f4d080', '#f4e4a8'], heart: ['#a8501c', '#f09a24', '#ffd860'],
   stalk: ['#8a3a5c', '#c8685c', '#d8b060', '#c8dc6c', '#e8f090'], leaf: ['#1f6a4c', '#3c9a4c', '#7cc84a', '#c8e85c'], pod: ['#2c1030', '#5a2048', '#a8c860'],
+  clock: ['#8f7fc4', '#d9c6e6', '#fff3dc', '#fffdf2'], clockGlow: '#ffc65a', clockStalk: ['#7a3350', '#b8605a', '#c8a45c', '#a8cc62', '#d8ec8c'],        // the white clocks (js/land/bloom/puffs.js): shade to light, the light of the heart, the stalk from its foot up
   poppies: [['#4a0c28', '#b01430', '#f03028', '#ff5a3c', '#ff9468'], ['#6a1c18', '#d8481a', '#ff7a1c', '#ffa83c', '#ffd884'], ['#4a0c40', '#b0186c', '#f03a94', '#ff74b4', '#ffb4d4'], ['#6a4470', '#c08cb0', '#e4c4c4', '#ecdcd0', '#f0e8dc']],
   cushions: [['#7a1430', '#e03028', '#ff6a3c', '#ffb06a'], ['#6a589c', '#b8a4cc', '#e0d4d4', '#ece6dc'], ['#28348c', '#4a74f0', '#7aa8ff', '#c8e0ff'], ['#7a1458', '#e83c90', '#ff80b8', '#ffd0dc']],
   rock: ['#9a3c5c', '#d8685c', '#f8946c', '#ffc090', '#ffecd0'], hat: ['#4a9a48', '#8ccc4c', '#d4ec68'],
@@ -41,3 +42,13 @@ export const AIR = {      // sky, clouds, the sea of clouds (js/land/bloom/sky.j
 };
 export const WATER = { deep: '#0f8fc4', body: '#25c0d8', light: '#8ff4ec', foam: '#e6f4f4' };
 export const CAVERN = { deep: '#1a1050', body: '#5a48e0', light: '#9ff2ff', crystal: ['#3a24a8', '#6a54f0', '#8f9cff', '#b4f0ff', '#f4ffff'] };
+
+// The small flowers: which shape (HEADS in js/land/bloom/cover.js), c = [deep, body, light, heart, shaded side, rim of the heart], size of a head and height of the plant in meters. Twelve at most.
+export const SMALL = {
+  poppy: { shape: 'poppy', size: .27, tall: .80, c: ['#a01024', '#f0382c', '#ff6a48', '#30102c', '#cc2028'] }, daisy: { shape: 'daisy', size: .20, tall: .66, c: ['#b8a8d8', '#f0eaf6', '#ffffff', '#ffc62c', '#d8cce8', '#e89818'] },
+  tulip: { shape: 'tulip', size: .23, tall: .84, c: ['#c8400c', '#ff8a1c', '#ffc860', '#ffe07a', '#ec6a10'] }, corn: { shape: 'corn', size: .22, tall: .76, c: ['#2430a8', '#4676ff', '#8cb4ff', '#f4e0ff', '#3450d8', '#8a50d0'] },
+  cup: { shape: 'cup', size: .16, tall: .60, c: ['#e89808', '#ffd428', '#fff07a', '#f0a010', '#f8b814', '#c87808'] }, cosmos: { shape: 'cosmos', size: .24, tall: .84, c: ['#b0186c', '#ff62b0', '#ffb0d8', '#ffe05a', '#e03c90', '#d88818'] },
+  lavender: { shape: 'spike', size: .24, tall: .92, c: ['#6a3cc0', '#9468ec', '#c8a4ff', '#fff'] }, clock: { shape: 'clock', size: .24, tall: .8, c: ['#c0a8dc', '#e8dcec', '#fffaf0', '#ffc850', '#d8c8e4', '#c87818'] },
+  clover: { shape: 'clover', size: .16, tall: .46, c: ['#f088b8', '#ffb8d8', '#fff0f8', '#fff'] }, bell: { shape: 'spike', size: .20, tall: .74, c: ['#3c6ce0', '#6ea0ff', '#b4d4ff', '#fff'] },
+  ember2: { shape: 'cosmos', size: .22, tall: .78, c: ['#d84810', '#ff9038', '#ffc88a', '#fff0a0', '#f06a1c', '#c86010'] }, ember: { shape: 'ember', size: .16, tall: .5, c: ['#5a0c24', '#c81c3c', '#ff5a5c', '#ffb060', '#8a1430', '#d8401c'] },
+};

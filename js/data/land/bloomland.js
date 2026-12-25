@@ -152,7 +152,8 @@ function near(x, z, what) {      // no tree near a path, a camp, a boss, a view 
     || d(HOLLOW, 19) || (t && toPath([[56, -124], [74, -122], [90, -126]], x, z)[0] < 11) || d(LAKE.at, LAKE.r + 1) || d(FALLS, t ? 13 : 7) || d(TOOTH, 9) || toPath(BROOK, x, z)[0] < (t ? 6 : 3.4) || roadNear(x, z, t ? 2.6 : .9) || Math.abs(ground(x, z + 3) - ground(x, z)) > (t ? 1.8 : 9) || bridges.some(b => toPath([b.a, b.b], x, z)[0] < 6);
 }
 for (const r of RIDES) spots.push({ id: 'seed.' + r.id, name: 'A giant seed', at: r.from, map: 'wing', small: true }), secrets.push({ id: 'down.' + r.id, at: r.to });
-const { plants, solids } = grow({ land: { mill: { at: MILL } }, ground, inland, near });
+const { plants, solids } = grow({ land: { mill: { at: MILL } }, ground, inland, near, paths: [...roads.map(r => r.pts), ...ramps.map(r => r.pts)],
+  open: [...camps.map(c => [...c.at, 5]), ...spots.map(s => [...s.at, 2.5]), ...FINDS.map(f => [...f.at, 3.5]), ...bosses.map(b => [...b.at, b.r]), ...overlooks.map(o => [...o.at, 3])] });
 solids.push({ kind: 'mill', x: MILL[0], z: MILL[1], r: 5.4 });
 const box = (a, b, c, d) => [[a, b], [c, b], [c, d], [a, d]];
 export const BLOOMLAND = {

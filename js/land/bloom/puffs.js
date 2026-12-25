@@ -1,0 +1,88 @@
+// THE TALL DANDELIONS of the Dandledown, from knee-high clocks to giants as tall as towers. Where: land.plants, kind 'clock' and 'gold' (js/data/land/bloomPlants.js).
+// A white clock is a ball and looks the same from every side, so it is one picture that faces the camera, and all of them together are one draw, sorted from
+// the back to the front. The picture (assets/models/blender/bloomland/puff.webp, made by tools/atelier/bloomland/puff_art.py) holds no colors: this shader
+// lights every hair with the real sun and lets the golden heart shine through. Stalks and yellow flowers are real shapes.
+// Nothing here ever turns invisible: where a clock hangs between the camera and the hero, its hairs are pushed aside like in a wind and close again behind him.
+import * as THREE from 'three';
+import { breeze } from '../../graphics/materials.js';
+import { seen } from '../looks.js';
+import { FLORA as F, AIR } from '../../data/land/bloomColors.js';
+import { pot, ramp, stream } from './flora.js';
+
+const TAU = Math.PI * 2, shown = c => new THREE.Color(c).convertLinearToSRGB(), col = v => ({ value: shown(v) }), pal = P => P.map(shown);      // the heads are mixed in the colors of the screen, because light that is laid over half-clear hairs has to add up there
+// how far the top of a stalk leans, in meters: the same gusts as in the grass (cover.js), slow for the big ones
+export const LEAN = `uniform float gustT;
+vec2 tfLean(vec2 at,float h){ float gust=smoothstep(.2,1.,sin(at.x*.09-gustT*1.1+sin(at.y*.07)*2.)*.5+.5),slow=1./(1.+h*.05),w=sin(gustT*1.5*slow+at.x*.7+at.y*.4); return h*vec2(.030*gust+.012*w,.010*sin(gustT*1.1*slow+at.x*.3+at.y*.9)); }`;
+const URL_ = new URL('../../../assets/models/blender/bloomland/puff.webp', import.meta.url).href;
+let shared = null;
+export function puffArt() { if (!shared) { shared = new THREE.TextureLoader().load(URL_); shared.colorSpace = THREE.NoColorSpace; shared.anisotropy = 8; shared.premultiplyAlpha = false; } return shared; }
+export const puffReady = () => !!puffArt().image;
+
+export function createPuffs({ land, H, root, sunDir }) {
+  const all = land.plants.filter(p => p.kind === 'clock' || p.kind === 'gold').map(p => ({ ...p, y: p.y ?? H.groundAt(p.x, p.z) - .06 })), white = all.filter(p => p.kind === 'clock'), gold = all.filter(p => p.kind === 'gold');
+  const sunV = { value: new THREE.Vector3() }, sun = sunDir.clone().normalize();
+  const fill = (g, n) => { const A = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4), B = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4); A.setUsage(THREE.DynamicDrawUsage); B.setUsage(THREE.DynamicDrawUsage); g.setAttribute('stem', A); g.setAttribute('head', B); return [A, B]; };
+  const put = (A, B, n, p) => { A.setXYZW(n, p.x, p.y, p.z, p.h); B.setXYZW(n, p.R, p.bx, p.bz, p.v + p.k * .5); };       // v = which picture, k = a dice roll 0..1
+  // ---------- the white heads ----------
+  const hg = new THREE.InstancedBufferGeometry(); hg.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); hg.setIndex([0, 1, 2, 0, 2, 3]); const [hA, hB] = fill(hg, white.length);
+  const W = pal(F.clock), hm = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, fog: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
+    uniforms: { map: { value: puffArt() }, gustT: breeze, tfSeen: seen, sunV, haze: col(AIR.low), c0: { value: W[0] }, c1: { value: W[1] }, c2: { value: W[2] }, c3: { value: W[3] }, h0: col(F.heart[0]), h1: col(F.heart[1]), h2: col(F.heart[2]), glowC: col(F.clockGlow) },
+    vertexShader: `${LEAN}
+      attribute vec4 stem,head; varying vec2 u; varying vec3 mid,here; varying vec4 k; void main(){
+      vec3 c=stem.xyz+vec3(head.y,stem.w,head.z); vec2 l=tfLean(stem.xz,stem.w); c.xz+=l; float R=head.x; vec4 v=viewMatrix*modelMatrix*vec4(c,1.); mid=v.xyz;
+      float turn=l.x*.10/max(1.,R*.4)+.05*sin(gustT*.9+stem.x); vec2 q=position.xy*1.42; v.xy+=q*R; u=mat2(cos(turn),-sin(turn),sin(turn),cos(turn))*q; here=v.xyz; v.z+=R*.55; k=vec4(floor(head.w),fract(head.w)*2.,R,stem.w); gl_Position=projectionMatrix*vec4(here,1.); vec4 nearer=projectionMatrix*v; gl_Position.z=nearer.z/max(.05,nearer.w)*gl_Position.w; }`,        // drawn at the front of the ball, so the stalk ends inside it
+    fragmentShader: `uniform sampler2D map; uniform vec3 c0,c1,c2,c3,h0,h1,h2,glowC,haze,sunV,tfSeen; uniform float gustT; varying vec2 u; varying vec3 mid,here; varying vec4 k;
+      void main(){ vec2 p=u; float open=1.;
+        { vec3 him=(viewMatrix*vec4(tfSeen+vec3(0.,1.,0.),1.)).xyz; float s=mid.z/min(-.01,him.z),ahead=smoothstep(.8,2.6,mid.z-him.z);          // the hairs part around the hero
+          if(ahead>0.){ vec2 q=him.xy*s,d=here.xy-q; float L=length(d),rr=1.55*s*ahead,far=rr*2.6; open=mix(1.,.10+.90*smoothstep(rr*.62,rr*1.08,L),ahead); if(L<far){ float to=max(0.,L-rr)*far/(far-rr); p+=d/max(L,.001)*(to-L)/k.z; } } }
+        float r=length(p); vec4 t=vec4(0.); if(max(abs(p.x),abs(p.y))<.995){ vec2 cell=vec2(mod(k.x,2.),1.-floor(k.x/2.)); vec2 flip=vec2(k.y<.5?1.:-1.,1.); if(k.x>1.5) flip.x=1.; t=texture2D(map,(p*flip*.5+.5+cell)*.5); }
+        float z=t.b*2.-1.; vec3 n=normalize(vec3(p,z*.9+.1)); float day=dot(n,sunV)*.5+.5, back=max(0.,-sunV.z), rim=smoothstep(.35,1.,r);
+        float v=clamp(day*.80+.55*(t.r-.72)+.10*rim*back,0.,1.); vec3 c=v<.38?mix(c0,c1,v/.38):v<.72?mix(c1,c2,(v-.38)/.34):mix(c2,c3,(v-.72)/.28);
+        c=mix(c,(t.r>.5?h1:mix(h0,h1,t.r*2.))*mix(.8,1.25,day),t.g*.92); float core=exp(-r*r*5.5); c=mix(c,glowC*1.12,core*.62*(1.-t.g*.5)); c+=glowC*back*pow(rim,1.5)*.22; c=min(c,vec3(.985));
+        float a=clamp(t.a*1.12,0.,1.), ball=sqrt(max(0.,1.-r*r)); vec3 milk=mix(mix(c1,c2,.5+.5*dot(normalize(vec3(p,ball+.05)),sunV)),glowC,.55*core); float m=.24*smoothstep(0.,.8,ball)*(k.x>1.5?.45:1.);      // the soft body between the hairs
+        vec3 rgb=c*a+milk*m*(1.-a); a=a+m*(1.-a);
+        float halo=exp(-max(0.,r-.55)*3.4)*smoothstep(1.40,.85,r); rgb+=glowC*halo*(.17+.12*back+.03*sin(gustT*.8+k.y*20.))*(1.-a);       // light around it
+        float near=smoothstep(3.2,7.5,-mid.z-k.z*.3), dist=smoothstep(70.,420.,-mid.z); rgb=mix(rgb,haze*a,dist*.62);
+        a*=open*near; rgb*=open*near; if(a<.004&&rgb.r<.004) discard; gl_FragColor=vec4(rgb,a);
+      }` });
+  const heads = new THREE.Mesh(hg, hm); heads.frustumCulled = false; heads.renderOrder = 4; heads.name = 'clocks'; heads.userData.painted = true; root.add(heads);
+  // ---------- stalks: a unit tube, `own` = (0: thick as the stalk, 1: as big as the head, how high above the head) ----------
+  function stalkShape(rings, sides, leaves) {
+    const b = pot(), own = [], P = F.clockStalk, v = (x, y, z, c, nx, ny, nz, o, up) => { own.push(o, up); return b.v(x, y, z, c, nx, ny, nz); };
+    for (let i = 0; i <= rings; i++) { const t = i / rings; for (let j = 0; j <= sides; j++) { const a = j / sides * TAU, k = (1.25 - .55 * t + .9 * Math.exp(-t * 26)) * (sides > 6 ? 1 + .07 * Math.cos(a * 6) : 1); v(Math.cos(a) * k, t, Math.sin(a) * k, ramp(P, Math.min(1, t * 2.2) ** .55 * .75 + t * .25 + (sides > 6 ? .06 * Math.cos(a * 6) : 0)), Math.cos(a), 0, Math.sin(a), 0, 0); } }
+    for (let i = 0; i < rings; i++) for (let j = 0; j < sides; j++) { const k = i * (sides + 1) + j; b.idx.push(k, k + sides + 1, k + 1, k + 1, k + sides + 1, k + sides + 2); }
+    for (let i = 0; i < leaves; i++) { const a = i / leaves * TAU, c = Math.cos(a), s = Math.sin(a), B = b.n, n = 4; for (let q = 0; q <= n; q++) { const t = q / n, out = .06 + .20 * Math.sin(t * 2.0), y = -.10 - .30 * t * t, w = .05 * (1 - t) + .004; for (const e of [-1, 1]) v(c * out - s * w * e, 1, s * out + c * w * e, ramp(F.leaf, .25 + t * .6), c, .4, s, 1, y); } for (let q = 0; q < n; q++) { const o = B + q * 2; b.idx.push(o, o + 1, o + 2, o + 1, o + 3, o + 2); } }        // the green collar under the head, bent down
+    const g = b.done(), I = new THREE.InstancedBufferGeometry(); for (const k of ['position', 'color', 'normal']) I.setAttribute(k, g.attributes[k]); I.setAttribute('own', new THREE.Float32BufferAttribute(own, 2)); I.setIndex(g.index); return I;
+  }
+  const onStalk = (m, body, key) => { m.customProgramCacheKey = () => 'tf-puff-' + key; m.onBeforeCompile = sh => { sh.uniforms.gustT = breeze; sh.uniforms.tfSeen = seen; sh.vertexShader = `${LEAN}\nattribute vec4 stem,head; attribute vec2 own; uniform vec3 tfSeen;\n` + sh.vertexShader.replace('#include <begin_vertex>', body); }; return m; };
+  const STALK = `vec3 transformed; { float R=head.x,h=stem.w,t=position.y,thick=.030*h*.55+.045*R*.6+.02; thick=min(thick,.62); vec2 l=tfLean(stem.xz,h)*t*t+head.yz*t*t;
+      transformed=stem.xyz+vec3(l.x,t*h,l.y)+(own.x<.5?vec3(position.x*thick,0.,position.z*thick):vec3(position.x*R,own.y*R,position.z*R)); }`;
+  const stalkMat = onStalk(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), STALK, 'stalk'), stalkDark = onStalk(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), STALK, 'stalk-dark');
+  const stalks = [[14, 10, 9], [6, 5, 0]].map(([a, b, c], i) => { const g = stalkShape(a, b, c), at = fill(g, all.length), o = new THREE.Mesh(g, stalkMat); o.customDepthMaterial = stalkDark; o.castShadow = !i; o.receiveShadow = !i; o.frustumCulled = false; o.userData.painted = true; o.name = 'stalks' + i; g.instanceCount = 0; root.add(o); return { g, at }; });
+  // ---------- yellow flowers: five wreaths of narrow petals, a flat dome that looks up ----------
+  function flowerShape(near) {
+    const b = pot(), r = stream(31), P = F.gold, W = near ? [[34, 1, .10], [32, .86, .26], [28, .70, .40], [22, .52, .50], [16, .34, .54], [9, .17, .50]] : [[13, 1, .10], [11, .74, .36], [7, .44, .50]], n = near ? 4 : 2;
+    W.forEach(([k, L, up], w) => { for (let i = 0; i < k; i++) { const a = (i + r() * .5) / k * TAU + w, c = Math.cos(a), s = Math.sin(a), l = L * (.92 + r() * .14), B = b.n, wide = (near ? 1.9 : 2.5) * L / k * 1.45, sunny = .10 * (s - c * .8); for (let q = 0; q <= n; q++) { const t = q / n, d = .06 + (l - .06) * t, y = up * .62 * Math.sin(t * 1.9) + .05 * r() - (w ? 0 : .16 * t * t), e0 = wide * (.55 + .75 * Math.sin(Math.min(1, t * 1.05) * 2.5)) * (q === n ? .62 : 1); for (const e of [-1, 0, 1]) b.v(c * d - s * e0 * e, y + (e ? 0 : .03), s * d + c * e0 * e, ramp(P, .10 + .09 * w + .52 * t * (1 - .06 * w) + sunny + (e ? 0 : .07)), 0, 1, 0); } for (let q = 0; q < n; q++) for (const e of [0, 1]) { const o = B + q * 3 + e; b.idx.push(o, o + 1, o + 3, o + 1, o + 4, o + 3); } } });
+    const g = b.done(), I = new THREE.InstancedBufferGeometry(); for (const k of ['position', 'color', 'normal']) I.setAttribute(k, g.attributes[k]); I.setIndex(g.index); return I;
+  }
+  const FLOWER = `vec3 transformed; { float R=head.x,h=stem.w,a=fract(head.w)*12.; vec2 l=tfLean(stem.xz,h); vec3 p=vec3(position.x*cos(a)-position.z*sin(a),position.y,position.x*sin(a)+position.z*cos(a)); vec2 tip=(l+head.yz)*.9/h+vec2(-.10,.16);
+      p.y-=dot(p.xz,tip); p.xz+=tip*p.y*.6; p.y+=.03*sin(gustT*2.6+a+p.x*4.)*length(p.xz); transformed=stem.xyz+vec3(head.y+l.x,h,head.z+l.y)+p*R; }`;
+  const flowerMat = onStalk(new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, toneMapped: false }), FLOWER, 'flower'), flowerDark = onStalk(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide }), FLOWER, 'flower-dark');
+  const flowers = [true, false].map(near => { const g = flowerShape(near), at = fill(g, Math.max(1, gold.length)), o = new THREE.Mesh(g, flowerMat); o.customDepthMaterial = flowerDark; o.castShadow = near; o.frustumCulled = false; o.userData.painted = true; o.name = 'gold' + near; g.instanceCount = 0; root.add(o); return { g, at }; });
+  // ---------- the shade of a white clock: light falls through, so it is made of dots and is never quite dark ----------
+  const sg = new THREE.InstancedBufferGeometry(), ball = new THREE.IcosahedronGeometry(1, 2); sg.setAttribute('position', ball.attributes.position); const sAt = fill(sg, 90); sg.instanceCount = 0;
+  const sd = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }); sd.customProgramCacheKey = () => 'tf-puff-shade'; sd.onBeforeCompile = sh => { sh.uniforms.gustT = breeze; sh.vertexShader = `${LEAN}\nattribute vec4 stem,head; varying vec3 at;\n` + sh.vertexShader.replace('#include <begin_vertex>', 'at=position*(2.+head.x*4.5); vec2 l=tfLean(stem.xz,stem.w); vec3 transformed=stem.xyz+vec3(head.y+l.x,stem.w,head.z+l.y)+position*head.x*.93;'); sh.fragmentShader = 'varying vec3 at;\n' + sh.fragmentShader.replace('#include <clipping_planes_fragment>', 'vec3 q=floor(at*2.6); float h=fract(sin(dot(q,vec3(12.98,78.23,37.72)))*43758.5); if(h+.35*sin(at.x*.9+1.3*at.y)*sin(at.z*1.1-at.y)>.52) discard;\n#include <clipping_planes_fragment>'); };
+  const shade = new THREE.Mesh(sg, new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false })); shade.customDepthMaterial = sd; shade.castShadow = true; shade.frustumCulled = false; shade.userData.painted = true; shade.name = 'clockShade'; root.add(shade);
+
+  // ---------- who is drawn: sorted anew whenever the camera has moved a little ----------
+  const at = new THREE.Vector3(1e9, 0, 0), look = new THREE.Vector3(), d = new THREE.Vector3(), was = new THREE.Vector3(), list = white.map(p => ({ p, d: 0 }));
+  function frame(cam) {
+    cam.getWorldDirection(look); sunV.value.copy(sun).transformDirection(cam.matrixWorldInverse); if (at.distanceToSquared(cam.position) < .12 && was.dot(look) > .9998) return; at.copy(cam.position); was.copy(look);
+    const base = root.position.y, far = p => { d.set(p.x + p.bx - at.x, p.y + p.h + base - at.y, p.z + p.bz - at.z); return d.dot(look); };
+    for (const o of list) o.d = far(o.p); list.sort((a, b) => b.d - a.d); let n = 0; for (const o of list) if (o.d > -o.p.R * 1.4) put(hA, hB, n++, o.p); hg.instanceCount = n; hA.needsUpdate = hB.needsUpdate = true;
+    const k = [0, 0], f = [0, 0]; let s = 0; for (const p of all) { const q = Math.hypot(p.x - at.x, p.z - at.z), front = far(p) > -12, i = q < 42 + p.h ? 0 : 1; if (front) { put(...stalks[i].at, k[i]++, p); if (p.kind === 'gold') put(...flowers[i].at, f[i]++, p); } if (p.kind === 'clock' && q < 46 && s < 90) put(...sAt, s++, p); }
+    for (const i of [0, 1]) { stalks[i].g.instanceCount = k[i]; flowers[i].g.instanceCount = f[i]; for (const a of [...stalks[i].at, ...flowers[i].at]) a.needsUpdate = true; } sg.instanceCount = s; for (const a of sAt) a.needsUpdate = true;
+  }
+  return { all, frame, ready: puffReady };
+}
