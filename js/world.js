@@ -2,6 +2,7 @@
 // The actual pieces live in js/kit.js; the layout lives in js/zones/*.js.
 import './data/tonightSwitches.js';   // the switches dangerMarks and duskGuardian
 import * as THREE from 'three';
+import { mapFor } from './data/mapWish.js';   // DUNGEON MAPS
 // TRAVEL: hub lighting uses the existing shared lights.
 import { scene, H, hemi, sun, sunDir } from './core.js';
 import { preloadFoes } from './preloadFoes.js';
@@ -54,7 +55,7 @@ const DUSK=!EDIT&&PARAMS.get('bossTest')==='orren'&&!PARAMS.get('zone');   // TH
 const CRAB=!EDIT&&PARAMS.get('bossTest')==='lighthouseCrab'&&!PARAMS.get('zone');   // LIGHTHOUSE CRAB: his test link opens a beach at night
 let ZONE=CRAB?(await import('./zones/crabBeach.js')).CRAB_BEACH:DUSK?{...(await import('./zones/bellwake.js')).vale,boss:'orren',bossSpawn:[49,-98.3]}:VESPER?{...(await import('./zones/bellwake.js')).vale,boss:'vesperlock',bossSpawn:[64,-64.5]}:!EDIT&&PARAMS.get('zone')==='bellwake' ? (await import('./zones/bellwake.js')).vale : !EDIT&&PARAMS.get('zone')==='bloomland' ? (await import('./zones/bloomland.js')).bloomland /* BLOOM: js/zones/bloomland.js */: !EDIT&&landOpen ? (await import('./zones/redmoon.js')).redmoon /* LAND: */ : pickZone(); // OPENWORLD: saved arrivals, Continue and quick play
 // DUNGEON MAPS: &map=new = this dungeon as a real map (js/zones/maps/). Without it nothing of it is loaded.
-if(!EDIT&&PARAMS.has('map')&&ZONE.run&&!['boss','bossTest','wave','lab','grip','pose'].some(k=>PARAMS.has(k)))ZONE=(await import('./zones/maps/index.js')).mapZone(ZONE,PARAMS.get('map'))||ZONE;
+if(!EDIT&&mapFor(ZONE.id)&&ZONE.run&&!['boss','bossTest','wave','lab','grip','pose'].some(k=>PARAMS.has(k)))ZONE=(await import('./zones/maps/index.js')).mapZone(ZONE,mapFor(ZONE.id))||ZONE;
 if(!EDIT)preloadFoes(ZONE);   // SPEED: the enemies download while the world is being built
 // TRAVEL: warm, welcoming town light; the combat lighting stays unchanged.
 if(ZONE.kind==='town'){hemi.color.set('#fff3da');hemi.groundColor.set('#9585b5');hemi.intensity=1.42;sun.color.set('#ffda99');sun.intensity=2.24;scene.fog.color.set('#e9bbba');}

@@ -2,6 +2,7 @@
 // need the same rooms: the host's seed goes to the friend, and then both browsers build the same Keep.
 // A link with the code in it (?coop=ABCDE) opens straight on Join.
 import { COOP } from '../data/coop.js';
+import { mapFor } from '../data/mapWish.js';   // DUNGEON MAPS
 import { coop } from './state.js';
 import { openLink, steadyLink, newCode, cleanCode, LOCAL } from './net.js';
 import { note, takeTrip } from './trip.js';
@@ -69,12 +70,16 @@ export async function openLobby() {
     // Both sides greet each other; the host's greeting carries the seed.
     function shake(link) {
       let said = false;
-      const hello = () => { if (said) return; said = true; link.send({ k: 'hello', build: COOP.build, name: coop.name, seed: coop.seed, strong: coop.strong, map: params.get('map') || undefined, demo: DEMO, id: coop.heroId || undefined }); };
+      const hello = () => { if (said) return; said = true; link.send({ k: 'hello', build: COOP.build, name: coop.name, seed: coop.seed, strong: coop.strong, map: mapFor(COOP.zone) || undefined, demo: DEMO, id: coop.heroId || undefined }); };
       link.onMessage = m => {
         if (m.k === 'full') { fail('full'); return; }
         if (m.k !== 'hello') return;
         if (m.build !== COOP.build) { fail('build'); return; }
         if (!!m.demo !== DEMO) { if (coop.guest) { link.close(); location.replace(location.pathname + (m.demo ? '?demo&coop=' : '?coop=') + coop.code); } else hello(); return; }   // DEMO: the friend typed the code on the other page: over to the right one
+        if (DEMO && coop.guest && (m.map === 'new') !== !!NEW.demoKeep) {   // THE NEW KEEP: the host's page has the other Keep. Over to the same one, the code stays
+          const p = new URLSearchParams(location.search), l = k => (p.get(k) || '').split(',').filter(x => x && x !== 'demoKeep'), put = (k, v) => v.length ? p.set(k, v.join(',')) : p.delete(k);
+          put('new', m.map === 'new' ? [...l('new'), 'demoKeep'] : l('new')); put('old', m.map === 'new' ? l('old') : [...l('old'), 'demoKeep']); p.delete('map'); p.set('coop', coop.code); link.close(); location.replace(location.pathname + '?' + p); return;
+        }
         if (DEMO && m.id === coop.heroId) { if (coop.guest) fail('same'); else { hello(); said = false; } return; }
         if (coop.guest) { coop.seed = m.seed; coop.strong = !!m.strong; coop.map = m.map; }   // the host picks the rooms and the kind of test heroes
         coop.friendName = String(m.name || 'Friend').slice(0, 14);

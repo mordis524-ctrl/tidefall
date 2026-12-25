@@ -12,7 +12,7 @@ const flat = g => g.rotateX(-Math.PI / 2);
 
 // The pool, ripples, soul light and the ring that fills while someone raises you. colors = COOP.down[zone].
 export function createDownLook({ scene, glowTex, groundY, colors }) {
-  const root = new THREE.Group(); root.visible = false; root.userData.coop = true; scene.add(root);
+  const root = new THREE.Group(); root.visible = false; root.userData.coop = root.userData.company = true; scene.add(root);
   const add = (color, opacity, extra = {}) => new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false, toneMapped: false, ...extra });
   const pool = new THREE.Mesh(flat(new THREE.CircleGeometry(1.55, 48)), new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, uniforms: { col: { value: new THREE.Color(colors.pool) }, rim: { value: new THREE.Color(colors.ring) }, t: { value: 0 }, a: { value: 0 } },
@@ -55,7 +55,7 @@ export function createFriendView({ scene, glowTex, groundY, colors }) {
   const model = createHero(root), down = createDownLook({ scene, glowTex, groundY, colors });
 
   // name and health over the head (its own group, so it stays upright when the hero lies down)
-  const head = new THREE.Group(); head.visible = false; scene.add(head);
+  const head = new THREE.Group(); head.visible = false; head.userData.company = true; scene.add(head);
   const c = document.createElement('canvas'); c.width = 512; c.height = 128; const g = c.getContext('2d'), tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
   const tag = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true })); tag.scale.set(3, .75, 1); tag.position.y = .33; tag.renderOrder = 12;
   const bar = (color, order) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ color, depthTest: false })); s.scale.set(1.2, .1, 1); s.renderOrder = order; return s; };

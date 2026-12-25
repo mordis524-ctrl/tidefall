@@ -76,6 +76,7 @@ function hazards() {
   }
   for (const q of globalThis.__mapHaz?.() || []) out.push(q);   // a dungeon map's own dangers (tools/bots/mapBot.js)
   out.push(...globalThis.__more?.() || []);   // warnings of other fights: tools/land/foes.mjs
+  for (const h of brain?.dance?.hazards() || []) out.push(h);   // moves that make you move (js/boss/dance.js)
   if (!brain?.haz) return out;
   const H = brain.haz(), a = b.act, K = H.K, x = b.g.position.x, z = b.g.position.z, ph = b.phase - 1;
   for (const s of H.swings.list) out.push({ key: s, t: s.t, in: (px, pz) => H.swings.reaches(s, px, pz) });   // the plain hit

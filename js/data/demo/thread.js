@@ -20,7 +20,7 @@ export const QUESTS=[
         meanwhile:{[B]:'Drag marks, huh? They go right across my road. East, toward the old Keep. I just did that stretch. And whoever’s camping out here has the good candlesticks.'}},
       cards:{note:[{when:three,text:'You have three place cards. The Knocker at the Drowned Keep is waiting.'},{when:any,text:'You have a place card. One is enough for the Knocker, but two more chairs stay empty.'},
           {text:'The Keep only opens for guests with a place card. The Bosun, the Cook and the Lookout each have one.'}],zone:V,at:N,talk:'table.count',topic:'About those cards'},
-      keep:{note:[{when:{zone:K},text:'Hattie’s table is somewhere in here. So is the one who sent for it.'},{text:'The door is open. The table is somewhere in the Drowned Keep.'}],zone:K,lead:[19,74],when:{beat:K},next:'home',
+      keep:{note:[{when:{zone:K,done:'demo.captain'},text:'The Captain is down, and the table is safe. But somebody is still ringing a bell behind the great door.'},{when:{zone:K},text:'Hattie’s table is somewhere in here. So is the one who sent for it.'},{text:'The door is open. The table is somewhere in the Drowned Keep.'}],zone:K,lead:[19,74],when:{beat:K},next:'home',
         meanwhile:{[N]:'You’re on the list. Wipe your feet.',[H]:'The KEEP? Our table’s in the Keep? That thing’s going to need so much polish.'}},
       home:{note:'The Captain won’t be sending for any more tables. Tell Hattie, back in Applebell Green.',zone:T,at:H,talk:'table.home',next:'done'}
     },

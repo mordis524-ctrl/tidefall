@@ -94,7 +94,7 @@ export function onBossDeath(e){G.stories?.won(e.type);   // STORIES: who he was,
   checkDeed(e.type);   // SHOPS: what a sleeping orange wanted
   souls.onBossKill(e);   // SOULS: one boss token per boss kill + boss soul / legendary roll
   if(e.def.aside)return asideWon(e);   // VESPERLOCK: the Vale goes on
-  bossClip.won();G.boss=null;G.bossBeaten=true;if(G.hero){G.hero.bossKills=(G.hero.bossKills||0)+1;markBossBeaten(G.hero,ZONE.id,e.def.tier);/* SCALING: unlocks Hard here */eggsFromBoss(e);saveNow();}$('bossBar').style.display='none';
+  bossClip.won();G.boss=null;G.bossBeaten=true;if(G.hero){G.hero.bossKills=(G.hero.bossKills||0)+1;if(!(ZONE.map?.last?.boss&&e.type!==ZONE.map.last.boss))/* THE NEW KEEP: the Captain is only halfway */markBossBeaten(G.hero,ZONE.id,e.def.tier);/* SCALING: unlocks Hard here */eggsFromBoss(e);saveNow();}$('bossBar').style.display='none';
   if(dungeon?.miniDown?.(e))return;   // DUNGEON MAPS: halfway through a map, the dungeon goes on
   banner('Victory!','victory',4);dungeon?.won();/* RUNS: boss pip done */$('wave').textContent='Cleared';
   if(coop.on)coop.won();   // CO-OP: a hero who was down gets up for the treasure; no portal home, the end card takes its place

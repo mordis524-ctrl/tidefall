@@ -99,7 +99,7 @@ export function createScenes(world) {
   function start(kind, e, first, then, again = null) {   // again = SCENE VIEWER: { dark } = the same scene from its first moment
     if (!again && !cur?.skipped) film?.before(kind, e, first); film?.roll();
     const A = spec(e), S = stageFor(e, first), act = FILES[A.act][kind](S), wasDark = again ? again.dark : cur?.kind === 'wait' && !cur.open, skipped = cur?.skipped;
-    const t0 = kind === 'enter' && !first ? A.from : 0; on(true); back = null; e.staged = true; e.spawn = 1; e.g.scale.setScalar(1); for (const c of e.g.children) if (c.isSprite) c.visible = false;
+    const t0 = kind === 'enter' && !first ? A.from : 0; on(true); back = null; e.staged = true; if (kind === 'die') e.g.visible = true; e.spawn = 1; e.g.scale.setScalar(1); for (const c of e.g.children) if (c.isSprite) c.visible = false;
     cur = { kind, e, S, act, then, first, t: t0, t0, end: kind === 'die' ? A.die : endOf(e.type, first), name: kind === 'enter' ? A.name : 1e9, i: 0, skipped, dark: wasDark };
     if (kind === 'enter') { const last = act.camera.at(-1); last[0] = Math.max(last[0], cur.end); }   // he may stay longer than the act was made for: the camera drifts on
     while (act.events?.[cur.i]?.[0] < t0) cur.i++;
@@ -115,7 +115,7 @@ export function createScenes(world) {
     const c = cur; if (!c) return; if (c.act) film?.after();
     if (c.kind === 'enter' || c.kind === 'die') {
       if (c.kind === 'enter') while (c.act.events?.[c.i]) { const ev = c.act.events[c.i++]; if (ev[2] === 'must') ev[1](); }
-      c.act.end?.(); c.S.clean(); c.e.staged = false;
+      c.act.end?.(); c.S.clean(); c.e.staged = false; if (c.kind === 'enter') c.e.g.visible = true;   // skipped while he was still behind his wall: the fight must not begin with nobody to see
       if (cut && c.kind === 'enter' && c.t < c.name) name.clear(); else name.hide();
       back = { t: 0, for: cut ? .35 : SCENE.back, pos: pos.clone(), look: look.clone() }; if (cut && c.t - c.t0 < .1) back = null;
     }
