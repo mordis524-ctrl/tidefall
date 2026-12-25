@@ -63,7 +63,7 @@ const twolip = {
       const k = Math.min(1, f.t / N.fly), L = (f.bit ? Math.min(N.len * f.big * .8, Math.max(.6, f.far ?? 9)) : N.len * f.big * .82) * (k * (2 - k)); p.x = f.a.x + S(f.a.face) * L; p.z = f.a.z + C(f.a.face) * L;
       if (f.t > N.fly + .05) W.go(f, f.bit ? 'back' : 'stuck'); return false;
     }
-    if (f.state === 'back') { if (f.t > TL.back) { f.cd = slot(f) * N.rest; W.go(f, 'walk'); } return false; }
+    if (f.state === 'back') { const s = -3.4 * dt; p.x += S(f.face) * s; p.z += C(f.face) * s; if (f.t > TL.back) { f.cd = slot(f) * N.rest; W.go(f, 'walk'); } return false; }
     if (f.t > TL.stuck.seconds) { f.cd = .6; W.go(f, 'walk', { pop: 1 }); } return false;
   },
   on: {
