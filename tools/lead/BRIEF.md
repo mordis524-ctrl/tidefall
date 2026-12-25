@@ -3,7 +3,7 @@ Tidefall is a browser action RPG: Three.js 0.170, plain ES modules, no build ste
 - Work ONLY in your own worktree and branch. Commit there often, with clear messages. Do NOT push, do NOT touch main, other worktrees or /home/claude/tidefall. The lead merges.
 - Read AGENTS.md first and follow it. Then in docs/TONIGHT.md read "Rules for every job" and your own job. Those rules are hard rules.
 - Do not edit docs/TONIGHT.md, HANDOFF.md, AGENTS.md, index.html or js/data/newLooks.js: say in your report the exact lines you need there. While you test you may add your switch to NEW in your own copy of newLooks.js; keep that in a separate commit called "LEAD: switches", and name it in the report. The same goes for index.html.
-- Data in js/data/, small files (split at about 1,000 lines), no emoji, no "·" in new player text, plain American English, never "ferry" or "ferryman", ability keys through keyLabel(slot). Nothing in player text or comments may explain why Old Wendell or the blue butterfly are where they are (the repo is public).
+- Data in js/data/, small files (split at about 1,000 lines), no emoji, no "·" in new player text, plain American English, never "ferry" or "ferryman", ability keys through keyLabel(slot). The repo is public: no story secrets in player text or comments.
 - No paid services, no ElevenLabs, no Meshy.
 - docs/ONE_WORLD.md says what must look and work the same in every land (windows, shops, talking, signs, bars, doors). Never make a second version of any of those.
 ## Testing

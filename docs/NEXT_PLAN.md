@@ -17,6 +17,10 @@
   - **A trailer is separate.** If one gets posted online someday, he is willing to spend a full day of rendering to make it perfect. Not now.
   - Research, times and costs: docs/research/19-story-cutscenes.md on branch `claude/research-cutscenes`. Its suggestion to show the hero in live scenes is not approved.
 - Three chats build tonight: the jobs are on the message board in docs/ONE_WORLD.md.
+- **How long Chapter 1 is (Dec 24, 10 pm):** about 20 hours with the side quests. The biggest gap is levels 6 to 20: that is where new things to do are needed first.
+- **Later, giant creatures:** so big and strange that they scare you at first (nothing you would dare to touch), and that you come back to much stronger, to farm them for special drops. Plan only, nothing to build yet.
+- **Later, a mark for endgame bosses:** a glitching black skull and "Lv ??" instead of a number. Only for bosses the owner picks by hand, never worked out by the game. Plan only, nothing to build yet.
+- **Being built now, all switched off** (branch `tonight/companion`, notes in docs/handover/companion.md): the blue butterfly travels with the hero and warns once about a boss who is far too strong (`butterflyFriend`), the last stretch of road to Orren (part of `duskGuardian`), the stories of the big bosses after the first win (`bossStories`), and creatures who never attack first (`wanderers`).
 
 ## START HERE, older (2026-12-22, night)
 **The big build is planned: docs/TONIGHT.md.** 23 jobs in three waves, with what "done" means, the files each one touches and the questions still open. Anyone building works from that page. This page keeps the decisions.
@@ -27,9 +31,8 @@ Read first: this section, the top three entries of HANDOFF.md, and the owner's s
 **Decided Dec 22 (night): the island and the boat**
 - An island is the main hub of the whole game. You wash up there. It starts almost empty, and story quests every player finishes add its people and places. No upgrade can be missed.
 - There is ONE boat, with one boatman, Old Wendell. It replaces the town teleporter and is the only way off the island.
-- **Never say "ferry" or "ferryman" to players.** They would guess who Wendell is. Say "boat", "Wendell's boat" or "boatman". File names like `wendell_ferry.glb` can stay: players don't see them.
+- **Never say "ferry" or "ferryman" to players.** Say "boat", "Wendell's boat" or "boatman". File names like `wendell_ferry.glb` can stay: players don't see them.
   - Two places in the game say it today: the place name Petal Ferry (js/zones/bellwake.js) and the find "The ferryman's back pay" (js/data/valeFinds.js). New names are picked: Petal Landing and "The toll keeper's back pay".
-  - Claude's suggestion, not decided: he also never asks for a coin, which is the other thing people know about the boatman of the dead.
 - Applebell Green, the town built now, moves into one of the open lands and becomes a town you discover. Which land is not decided.
 - The boat, dock, beach props and sea creatures are made and reviewed (scores and fixes: "shore kit" entry in HANDOFF.md). Nothing is placed yet.
 

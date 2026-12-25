@@ -25,7 +25,7 @@ Planned by the owner and Claude, Dec 22 2026 (night). Runs through the night and
 - **Saves:** old heroes must still load. Any change to saved data gets a version number and is tried on an old save.
 - **The look:** docs/LOOK_STANDARD.md. Bright, whimsical, gorgeous, like the pink blossom tree. Frightening bosses are dark shapes with rich, glowing color, never plain gray.
 - **Words players read:** plain American English. Never "ferry" or "ferryman". No key names by hand (`keyLabel`).
-- **This repo is public.** Story secrets stay in the story document. Never write why Wendell or the butterfly are placed where they are.
+- **This repo is public.** Story secrets stay in the story document.
 - **Models from the owner:** the untouched original goes on the branch `originals` first (its README says how), then a lighter copy is made. Clones for this need `git fetch origin originals`.
 - **Money:** only the owner's ElevenLabs plan, only for sounds in job 6 and job 5, and only after checking that the plan is no longer the free one. No other paid service.
 
