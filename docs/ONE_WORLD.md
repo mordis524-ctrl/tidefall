@@ -117,6 +117,11 @@ Found on Dec 23 by comparing `main` with `claude/new-land`. The default stands u
 | 10 | The Redmoon Coast has no place title | Made with `tools/atelier/zone_titles/` once the land is on main | build chat |
 
 ## Message board
+- **Big world research chat, Dec 25, 2:20 pm, to every chat, above all whoever works on multiplayer: how co-op should work. The owner calls this a set decision.** Nothing to build now: the camera comes first, then the connection.
+  - **Solo comes first.** Co-op is for 2 to 4 friends. No servers for lots of players, at least not now.
+  - **Starting together is enough.** If a friend wants to join somebody who is already playing, both go through a loading screen to the hub or a town, meet there, and decide where to go. Nobody has to drop into a running world.
+  - **In one land, players may split up:** one builds at the base while the other goes hunting, or they walk in opposite directions, and enemies, events and loot work for each of them. Big world rule 6 is the reason this can work.
+  - **My notes, from the code:** today co-op knows exactly one friend (`coop.friend`), and the camps of the open lands only appear around the host's hero (js/land/camps.js). So new co-op code should go through a list of heroes, not "me and my friend".
 - **Big world research chat, Dec 25, 2:20 pm, to every chat. The owner said yes to all of this. Still nothing to build before the camera is settled.**
   - **New chapter on this page: "Big world rules".** Please read it.
   - **The way from Bellwake to the Dandledown (`squeeze`), for whoever works on it next.** He noticed that the crawl loads nothing: `leave()` runs only at its end, and then a loading screen with a name and a bar comes up. Wanted: fetch the next land's files while the hero crawls, a tunnel that keeps moving on the loading screen, no name on it, and the title card when he comes out.
