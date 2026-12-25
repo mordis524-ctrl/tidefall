@@ -222,7 +222,7 @@ coop.clickAt = p => {
   want = true; st.target = null; G.held = false; moveTo.set(f.x + LYING.x, 0, f.z + LYING.z); G.moving = dist(player.position, body(f)) > R.stopAt; return true;
 };
 coop.cast = (k, a, ang) => { want = false; coop.tell('cast', k, r2(ang), a.id, a.rank || 0, a.radiusM, a.durationSeconds, a.selfBuffSeconds); };
-coop.friendBody = () => view.model.body;
+coop.friendBody = () => view.model.body; coop.friendModel = () => view.model;   // (for the checks)
 export const friendModel = () => view?.model;   // for automated checks
 function raiseFriend(dt) {
   const f = coop.friend;
