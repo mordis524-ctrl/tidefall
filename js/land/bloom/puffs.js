@@ -3,6 +3,7 @@
 // the back to the front. The picture (assets/models/blender/bloomland/puff.webp, made by tools/atelier/bloomland/puff_art.py) holds no colors: this shader
 // lights every hair with the real sun and lets the golden heart shine through. Stalks and yellow flowers are real shapes.
 // Nothing here ever turns invisible or breaks open: a flower that hangs between the camera and the hero bows aside on its stalk, and straightens up again behind him.
+import { CLIFFS } from '../../data/land/bloomCliffs.js';
 import { shadeUniforms, shadePuffs, shadeK, shadeSun, PUFFS, shadeFor } from './shade.js';
 import * as THREE from 'three';
 import { breeze } from '../../graphics/materials.js';
@@ -21,7 +22,8 @@ export function puffArt() { if (!shared) { shared = new THREE.TextureLoader().lo
 export const puffReady = () => !!puffArt().image;
 
 export function createPuffs({ land, H, root, sunDir, views = () => null }) {
-  const all = land.plants.filter(p => p.h).map(p => ({ ...p, y: p.y ?? H.groundAt(p.x, p.z) - .06 })).concat(COLOSSI.map(([x, y, z, h, R, v], i) => ({ kind: 'clock', x, y, z, h, R, v, bx: h * .05 * Math.cos(i * 2.4), bz: h * .05 * Math.sin(i * 2.4), k: (i * .37) % 1 }))), white = all.filter(p => p.kind === 'clock'), KINDS = ['gold', 'poppy0', 'poppy1', 'poppy2', 'poppy3'], kindOf = p => p.kind === 'poppy' ? 'poppy' + p.v : p.kind, count = Object.fromEntries(KINDS.map(k => [k, all.filter(p => kindOf(p) === k).length]));
+  const inRock = p => p.h < 4 && CLIFFS.some(([x, , z, u, , v]) => { const a = u - x, b = v - z, t = Math.min(1, Math.max(0, ((p.x - x) * a + (p.z - z) * b) / (a * a + b * b))); return Math.hypot(p.x - x - a * t, p.z - z - b * t) < 1.5 + p.R; });          // no little flower grows out of a wall
+  const all = land.plants.filter(p => p.h && !inRock(p)).map(p => ({ ...p, y: p.y ?? H.groundAt(p.x, p.z) - .06 })).concat(COLOSSI.map(([x, y, z, h, R, v], i) => ({ kind: 'clock', x, y, z, h, R, v, bx: h * .05 * Math.cos(i * 2.4), bz: h * .05 * Math.sin(i * 2.4), k: (i * .37) % 1 }))), white = all.filter(p => p.kind === 'clock'), KINDS = ['gold', 'poppy0', 'poppy1', 'poppy2', 'poppy3'], kindOf = p => p.kind === 'poppy' ? 'poppy' + p.v : p.kind, count = Object.fromEntries(KINDS.map(k => [k, all.filter(p => kindOf(p) === k).length]));
   shadeSun.value.copy(sunDir).normalize();
   const sunV = { value: new THREE.Vector3() }, sun = sunDir.clone().normalize();
   const fill = (g, n) => { const A = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4), B = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4); A.setUsage(THREE.DynamicDrawUsage); B.setUsage(THREE.DynamicDrawUsage); g.setAttribute('stem', A); g.setAttribute('head', B); return [A, B]; };

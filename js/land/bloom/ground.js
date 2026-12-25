@@ -44,8 +44,9 @@ uniform vec3 ${Object.keys(C).join(',')};\n${ROCK}` + sh.fragmentShader
             diffuseColor.rgb*=1.-.42*shadeS*on; vec3 stone=mix(vec3(.62,.36,.26),vec3(.98,.80,.62),fract(S.z*31.7))*(.80+.42*smoothstep(-.25,.25,S.y+S.x*.5)); diffuseColor.rgb=mix(diffuseColor.rgb,stone,body*on); } }
         { float bd=length(tfAt.xz-bareAt); if(bd<30.){                                       // the bare hill: dry plates with cracks between them, and something red far down in the cracks that breathes
           float edge=bd+2.2*sin(atan(tfAt.x-bareAt.x,tfAt.z-bareAt.y)*7.)+1.6*(g2-.5)*4.,in_=1.-smoothstep(18.,27.,edge); if(in_>0.){ vec2 q=tfAt.xz+.55*vec2(sin(tfAt.z*.8),sin(tfAt.x*.9)); vec2 A=tfCrack(q/3.1),B2=tfCrack(q/1.05+7.); float big=A.x*3.1,small=B2.x*1.05,wide=.05+.13*smoothstep(16.,3.,bd)*(.5+A.y);
-            diffuseColor.rgb*=mix(1.,.86+.30*A.y,in_); diffuseColor.rgb*=1.+.16*in_*smoothstep(wide+.02,wide+.10,big)*(1.-smoothstep(wide+.10,wide+.34,big)); float hole=(1.-smoothstep(wide*.45,wide+.03,big))*in_,fine=(1.-smoothstep(.0,.045,small))*in_*.5; diffuseColor.rgb=mix(diffuseColor.rgb,bareDeep,max(hole,fine));
-            tfHot=hole*(1.-smoothstep(0.,wide*.75,big))*smoothstep(21.,6.,bd)*(.55+.45*sin(bTime*1.35-bd*.32)); } } }
+            { vec2 lift=tfCrack((q+vec2(-.36,.26))/3.1); float side=clamp((lift.x-A.x)*3.1/.45,-1.,1.); diffuseColor.rgb*=mix(1.,(.70+.62*A.y)*(1.+.42*side*smoothstep(.9,.15,big)),in_); }          // plates of earth, tipped a little: the edge toward the sun is lit, the other one lies in shade
+             diffuseColor.rgb*=1.+.16*in_*smoothstep(wide+.02,wide+.10,big)*(1.-smoothstep(wide+.10,wide+.34,big)); float hole=(1.-smoothstep(wide*.45,wide+.03,big))*in_,fine=(1.-smoothstep(.0,.045,small))*in_*.5; diffuseColor.rgb=mix(diffuseColor.rgb,bareDeep,max(hole,fine));
+            tfHot=hole*(1.-smoothstep(0.,wide*.75,big))*smoothstep(24.,5.,bd)*(.75+.45*sin(bTime*1.35-bd*.32)); diffuseColor.rgb+=bareHot*in_*.16*smoothstep(15.,2.,bd)*(1.-smoothstep(0.,1.1,big)); } } }
         float lip=.045*sin(tfAt.x*1.7+tfAt.z*1.3)+.05*sin(tfAt.x*4.1-tfAt.z*3.3)+.10*(g1-.5);
         float steep=1.-smoothstep(.64,.70,up.y+lip*.8+.30*(texture2D(grain,tfAt.xz*.23).g-.5)+.14*(texture2D(grain,tfAt.zx*.71).g-.5));
         if(steep>0.){

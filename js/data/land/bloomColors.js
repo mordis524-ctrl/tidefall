@@ -19,7 +19,7 @@ export const LOOK = {     // sky, light and grade (js/data/zoneLooks.js explains
   sky: { top: '#2f8cf0', mid: '#6fc4ff', horizon: '#fff0cc', bottom: '#bfe6ff', sunCol: '#fff2c0' },
   fog: { color: '#bfe2f8', density: .0052 },
   sun: { color: '#ffe3ac', strength: 3.0, softness: 2.2 },
-  fill: { sky: '#a4ccff', ground: '#e8c89c', strength: 1.06, bounce: '#ffe2ac', intensity: .34 },
+  fill: { sky: '#a4ccff', ground: '#e8c89c', strength: 1.24, bounce: '#ffe2ac', intensity: .34 },
   grade: { shadows: '#5a48a0', highlights: '#fff0c0', saturation: 1.1, contrast: 1.05 },
   bloom: .3, ao: .30, aoFar: 34, rays: .12, wind: 1.5,
   actor: { glow: '#fff0c0', intensity: .55 },

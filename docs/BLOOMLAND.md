@@ -73,7 +73,7 @@ Everything in docs/NEWLAND.md ("How real heights work", "A model piece") holds. 
 
 **Tools:** `node tools/land/beauty.mjs <folder> [shot,shot]` takes real pictures from the game camera and the lookouts (twenty of them, or any spot as `x_z`). Let somebody who hasn't seen earlier scores judge them.
 
-**Measured (no graphics card here):** 550,000 to 800,000 triangles and 130 to 210 draw calls while playing, up to 1.2 million and 360 at the first look, where nobody fights (Redmoon's city: 830,000). No program is built in play. **Nobody has seen its frame rate on a real computer yet.** If it is slow: the distance in `cliffs.js` (56), `fields` in cover.js, how many flowers are near in puffs.js (27).
+**Measured (no graphics card here):** 550,000 to 850,000 triangles and 130 to 200 draw calls while playing, up to 1.1 million and 350 at the first look, where nobody fights (Redmoon's city: 830,000). No program is built in play. **Nobody has seen its frame rate on a real computer yet.** If it is slow: the distance in `cliffs.js` (56), `fields` in cover.js, how many flowers are near in puffs.js (27).
 
 ## Status (Dec 24, 9 pm): the whole land stands, switch `bloomland`, off
 **In:** the pass and the way back, the whole land with real heights (about 78,000 square meters to walk on), four lookouts, twelve finds, four seed rides, four creatures in nineteen camps (levels 10 to 18), both bosses, the sealed cavern with its glow and hum, the gray windmill stand-in, names on the map.

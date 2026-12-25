@@ -84,7 +84,7 @@ for side in (-1, 1):
         s += rr.uniform(1.8, 4.0)
 UP = []
 if not VALE:
-    for sq in np.arange(22.5, 32, .9): z = rr.uniform(1.35, 1.7); stone(St, place(sq, 2.95+rr.uniform(-.05, .15), .45), (z*1.3, z, z*1.45), T_(.18), sq, int(rr.integers(1e6)))
+    for sq in np.arange(22.5, 32, .9): z = rr.uniform(1.35, 1.7); stone(St, place(sq, 2.62+rr.uniform(-.05, .15), .45), (z*1.3, z, z*1.45), T_(.18), sq, int(rr.integers(1e6)))
     for side in (-1, 1):                                      # where the slope of the land comes nearer than the wall
         for sq in np.arange(15, 38, .8): T = min(rows, key=lambda q: abs(q['s']-sq))['side'][0 if side < 0 else 1]; z = rr.uniform(1.05, 1.5); stone(St, place(sq, side*(min(foot(side, sq, .6), T[1])+.42), .25), (z*1.35, z, z*1.25), T_(.3), sq, int(rr.integers(1e6)), (PLUM, ROSE) if rr.random() < .3 else None)
     for side in (-1, 1):
@@ -172,7 +172,7 @@ json.dump(FL, open(f'{DIR}/{WHO}_flowers.json', 'w'), separators=(',', ':')); pr
 low = []
 for i, (o, _) in enumerate(HI):
     c = o.copy(); c.data = o.data.copy(); bpy.context.scene.collection.objects.link(c); bpy.context.view_layer.objects.active = c; m = c.modifiers.new('d', 'DECIMATE'); m.ratio = 17000/tris(o); bpy.ops.object.select_all(action='DESELECT'); c.select_set(True); bpy.ops.object.modifier_apply(modifier='d'); c.name = f'low{i}'; low.append(c)
-    b_ = bmesh.new(); b_.from_mesh(c.data); long_ = lambda f: max(e.calc_length() for e in f.edges); bad = [f for f in b_.faces if long_(f) > 3.4 and f.calc_area() < .16*long_(f)**2]; print([round(long_(f), 1) for f in bad][:12]); print('splinters:', len(bad), flush=True); bmesh.ops.delete(b_, geom=bad, context='FACES'); b_.to_mesh(c.data); b_.free()      # making it light sometimes leaves a splinter across the way
+    b_ = bmesh.new(); b_.from_mesh(c.data); long_ = lambda f: max(e.calc_length() for e in f.edges); bad = [f for f in b_.faces if long_(f) > 3.4 and f.calc_area() < .16*long_(f)**2 or long_(f) > 1.1 and f.calc_area() < .035*long_(f)**2]; print([round(long_(f), 1) for f in bad][:12]); print('splinters:', len(bad), flush=True); bmesh.ops.delete(b_, geom=bad, context='FACES'); b_.to_mesh(c.data); b_.free()      # making it light sometimes leaves a splinter across the way
 stones = St.mesh('Stones'); over = Ov.mesh('Over'); gre = Gr.mesh('Green', smooth=False); hang = Gh.mesh('Hang', smooth=False); print('low', [tris(o) for o in low], 'stones', tris(stones), 'over', tris(over), 'green', tris(gre), tris(hang), round(time.time()-t0), flush=True)
 # ---------------------------------------------------------------- pictures
 sc = bpy.context.scene; sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = 16; sc.cycles.use_denoising = False
