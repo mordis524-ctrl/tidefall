@@ -45,15 +45,16 @@ export function createScenery(env,zone){
     put(bosunParty(),86,48.6);{const fire=campfire({size:1.28,seed:5});put(fire.root,89.6,51.2,0,1.28);fires.push(fire);}for(const [x,z,r] of [[-8,0,.5],[-1.9,-4.2,.6],[1.9,-4.2,.6],[0,-4.2,.7],[-5.8,-2.2,.8],[6.3,-2,.8],[3.6,2.6,1],[-9.6,-2.9,.35],[-7.4,-3.4,.25],[7.4,-3.4,.25]])circles.push({x:86+x,z:48.6+z,r});
   }
   // THE KEEP: when the Captain has fallen, the table he sent for stands in his yard, and his crew sits down. One chair is empty
+  const MAP=env.ZONE.map,SUPPER=MAP?[-9.4,9.2]:[-1,-12.6];   // the new Keep: his yard has a way out where the table used to stand
   let shown=0;const CREW=[['drownedSailor',1],['drownedSailor',1],['rattlingSkeleton',1],['drownedSailor',1],['drownedGunner',1],['drownedSailor',1]];
   return {
-    meet(h,q){hero=h;quests=q;party?.dispose();party=zone==='applebellGreen'?createTableParty(env,all,h,longTable,chair):zone==='drownedKeep'?createTableParty(env,all,h,longTable,chair,{at:[-1,-12.6],guests:CREW}):null;shown=0;this.look();},
+    meet(h,q){hero=h;quests=q;party?.dispose();party=zone==='applebellGreen'?createTableParty(env,all,h,longTable,chair):zone==='drownedKeep'?createTableParty(env,all,h,longTable,chair,{at:SUPPER,guests:CREW}):null;shown=0;this.look();},
     look(){if(puddles)puddles.visible=!['done','home'].includes(step());if(zone!=='drownedKeep'){const on=['home','done'].includes(step());party?.show(on);if(on&&party&&!party.laid){party.laid=true;onTable(party.group,hero);}}},
     spoils:()=>spoilsOf(hero),
     hear(e){if(e.type==='step'||e.type==='end')this.look();},
     update(dt){
       for(const f of fires){const p=f.root.position;if(Math.abs(p.x-env.player.position.x)<34&&Math.abs(p.z-env.player.position.z)<30)f.update(dt);}
-      if(zone==='drownedKeep'&&party){const won=G.bossBeaten&&!G.boss;if(!won){shown=0;party.show(false);}else if((shown+=dt)>2.4&&!party.on){party.show(true);env.sfx('reveal5');for(const x of [-4.5,-1.5,1.5,4.5])env.poof(x,-12.6,1.6);const p=env.player.position;if(Math.abs(p.x)<7&&Math.abs(p.z+12.6)<2.4)p.z=-9.2;}}
+      if(zone==='drownedKeep'&&party){const won=MAP?!!env.dungeon?.info?.()?.S?.flags.mini:G.bossBeaten&&!G.boss;if(!won){shown=0;party.show(false);}else if((shown+=dt)>2.4&&!party.on){party.show(true);env.sfx('reveal5');for(const x of [-4.5,-1.5,1.5,4.5])env.poof(SUPPER[0]+1+x,SUPPER[1],1.6);const p=env.player.position;if(Math.abs(p.x-SUPPER[0]-1)<7&&Math.abs(p.z-SUPPER[1])<2.4)p.z=SUPPER[1]+(MAP?-3.4:3.4);}}
       party?.update(dt);}
   };
 }
