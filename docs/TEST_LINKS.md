@@ -6,6 +6,34 @@ The live game asks for the password first.
 ## How to test with him (his word, Dec 24, 9:56 am)
 When he says he is home and ready: send **one item at a time**, with its full link and its question, nothing else. He plays, he answers, you write his answer behind the item here, then send the next one. No long lists, no screenshots. Start with the demo (table below), then go down the list from the night. Turn a switch on only when he says yes.
 
+## With a second person (planned for Dec 25): the demo for two, quick yes or no
+When he asks what there is to test on Dec 25, start here. He asked for quick yes or no questions, because he plays it with somebody and they look for bugs together. This list may go out as a whole.
+
+**Before they start:**
+- Is the new Keep with both bosses in the demo for two yet? On Dec 25, 12:35 am it was **not**: the gate still went to the old Keep, only the Captain. Look at the board in docs/ONE_WORLD.md and tell him first.
+- Link, the same for both: https://mordis524-ctrl.github.io/tidefall/?demo&town&fps&new=smallFixes (put the new Keep's link here once it is in). `smallFixes` has not been tried with two players.
+- Both need the password, Chrome and the same version, so nobody updates the game while they play. One hosts, the other types the code.
+- Something breaks: Esc, "Report a problem", Copy report, paste it in the test chat.
+- Only the new Keep, both bosses and the small fixes this time. Other new switches stay off, so a bug can be traced.
+
+| # | Yes or no | His answer |
+|---|---|---|
+| 1 | Did your friend get in with the code on the first try? | |
+| 2 | Did you both show up in town and see each other move smoothly? | |
+| 3 | Did the "Are you ready?" portal take you both in? | |
+| 4 | Did you both see the same enemies in the same spots? | |
+| 5 | Could you raise each other after dying? | |
+| 6 | Did the Captain switch between you two? | |
+| 7 | Was the Captain too easy? | |
+| 8 | Did the Tollkeeper's door and entrance play for both of you? | |
+| 9 | Was the Tollkeeper too hard? | |
+| 10 | Did you each get your own loot? | |
+| 11 | Did you both make it back to town? | |
+| 12 | Did it stay smooth on both computers? | |
+| 13 | Would your friend play it again? | |
+
+**Alone, still open:** the small fixes from his first demo run (row "Small fixes" under "Everything else"). Sent to him on Dec 25, 12:15 am, not played yet. Turn them on for everybody, yes or no?
+
 ## The butterfly, creatures left in peace, the road to Orren, boss stories (Dec 24, 11:50 pm), newest
 All switched off in the normal game. Every link was opened: no page errors. No voices yet, only words and sounds.
 
