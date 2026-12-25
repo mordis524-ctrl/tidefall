@@ -1,0 +1,21 @@
+// THE CLIFFS of the Dandledown: sculpted ledges with turf hanging over them, set like bricks along every steep edge. The land itself is a grid of heights and can only be a smooth slope there.
+// Each piece is stretched between the top and the foot of the real slope, so nothing stands where one can walk. Where: CLIFFS in js/data/land/bloomCliffs.js, worked out from the shape of the land by tools/land/bakeCliffs.mjs.
+// Shapes: tools/atelier/bloomland/cliffs.py (Blender). Paint: rockPaint in rocks.js. Looks only.
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { CLIFFS } from '../../data/land/bloomCliffs.js';
+import { rockPaint } from './rocks.js';
+
+const FILE = new URL('../../../assets/models/blender/bloomland/cliffs.glb', import.meta.url).href, SQUARE = 44;
+export function createCliffs({ land, root, wide }) {
+  let ready = false; const m = rockPaint(land, .8, wide);
+  new GLTFLoader().load(FILE, ({ scene }) => {
+    const G = {}, sets = new Map(), M = new THREE.Matrix4(); scene.traverse(o => { if (o.isMesh) G[o.name.replace(/\W.*/, '')] = o.geometry; });
+    CLIFFS.forEach((c, i) => { const [x, y, z, , , , , h] = c, k = (h > 12.5 ? ['tallA', 'tallB'][i % 2] : ['cliffA', 'cliffB', 'cliffC'][(i * 7 + (i >> 2)) % 3]) + ':' + Math.floor(x / SQUARE) + ',' + Math.floor(z / SQUARE); if (!sets.has(k)) sets.set(k, []); sets.get(k).push(c); });
+    for (const [k, L] of sets) { const o = new THREE.InstancedMesh(G[k.split(':')[0]], m, L.length);
+      L.forEach(([x, y, z, fx, fy, fz, w, , wide], i) => { const s = Math.sin(w), c = Math.cos(w); M.set(c * wide, x - fx, s, fx, 0, y - fy, 0, fy, -s * wide, z - fz, c, fz, 0, 0, 0, 1); o.setMatrixAt(i, M); });
+      o.computeBoundingSphere(); o.castShadow = o.receiveShadow = true; o.userData.painted = true; o.matrixAutoUpdate = false; o.name = 'cliffs'; root.add(o); }
+    ready = true;
+  }, undefined, e => { console.warn('cliffs:', e.message); ready = true; });
+  return { ready: () => ready };
+}

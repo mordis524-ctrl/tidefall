@@ -156,14 +156,9 @@ function near(x, z, what) {      // no tree near a path, a camp, a boss, a view 
 for (const r of RIDES) spots.push({ id: 'seed.' + r.id, name: 'A giant seed', at: r.from, map: 'wing', small: true }), secrets.push({ id: 'down.' + r.id, at: r.to });
 const { plants, solids } = grow({ land: { mill: { at: MILL }, lion: CLOCK }, ground, inland, near, paths: [...roads.map(r => r.pts), ...ramps.map(r => r.pts)],
   open: [...camps.map(c => [...c.at, 5]), ...spots.map(s => [...s.at, 2.5]), ...FINDS.map(f => [...f.at, 3.5]), ...bosses.map(b => [...b.at, b.r]), ...overlooks.map(o => [...o.at, 3])] });
-// Loose rock along every cliff: on its lip, so no edge is a clean cut, on its face and at its foot (looks only, it lies where nobody can stand): [x, z, height, size, which way it looks]
-export const SCREE = []; { const free = (x, z) => !(Math.hypot(x - PASS[3][0], z - 118) < 22 || Math.hypot(x - HOLLOW[0], z - HOLLOW[1] + 9) < 7 || Math.hypot(x - FALLS[0], z - FALLS[1]) < 7 || ramps.some(w => along(w.pts, x, z)[0] < w.w / 2 + 1.9) || roads.some(o => toPath(o.pts, x, z)[0] < o.w / 2 + 1.6) || bridges.some(b => toPath([b.a, b.b], x, z)[0] < 5));
-  const add = (x, z, h, s, a) => { if (free(x, z) && !SCREE.some(q => Math.hypot(q[0] - x, q[1] - z) < 1.1)) SCREE.push([+x.toFixed(2), +z.toFixed(2), +h.toFixed(2), +s.toFixed(2), +a.toFixed(2)]); };
-  for (let j = -80; j < 45; j++) for (let i = -75; i < 75; i++) { const x = (i + dice(i, j, 91)) * 2.6, z = (j + dice(i, j, 92)) * 2.6, h = ground(x, z), t = dice(i, j, 94); if (h < -8) continue; const e = 1.4, a = (ground(x + e, z) - ground(x - e, z)) / (2 * e), b = (ground(x, z + e) - ground(x, z - e)) / (2 * e), k = Math.hypot(a, b);
-    if (k > 1.25) { const ci = Math.floor(x / 11), cj = Math.floor(z / 11), cx = (ci + .25 + .5 * dice(ci, cj, 96)) * 11, cz = (cj + .25 + .5 * dice(ci, cj, 97)) * 11, l = Math.hypot(x - cx, z - cz) / 5.5; if (dice(ci, cj, 98) < .62 && l < 1 && dice(i, j, 93) < .95 - .45 * l) add(x, z, h, Math.max(.7, 3.1 - 2.6 * l) * (.8 + .35 * t), Math.atan2(a, b)); continue; }
-    let drop = 0, w = 0; for (let q = 0; q < 8; q++) { const d = h - ground(x + Math.sin(q * .785) * 2.6, z + Math.cos(q * .785) * 2.6); if (d > drop) { drop = d; w = q * .785; } } if (drop < 2.4 || dice(i, j, 95) > .42) continue; let far = .4; while (far < 2.6 && h - ground(x + Math.sin(w) * far, z + Math.cos(w) * far) < .7) far += .2; add(x + Math.sin(w) * far, z + Math.cos(w) * far, h - .25, .7 + 1.0 * t * t, w + Math.PI); } }
 solids.push({ kind: 'mill', x: MILL[0], z: MILL[1], r: 5.4 });
 const box = (a, b, c, d) => [[a, b], [c, b], [c, d], [a, d]];
+export const SHAPE = { PASS, HOLLOW, FALLS, ramps, roads, bridges, along, toPath, dice };          // for tools/land/bakeCliffs.mjs
 export const BLOOMLAND = {
   id: 'bloomland', name: 'The Dandledown', start: [-5, 141.5], bounds: [-195, -210, 195, 156], mapSize: 200, step: .5, lattice: 1.25, dab: 1.1,
   sea: -36, water: -30, wild: ground, moon: [-.58, .66, .42], farFog: .0021, bossGround: CLOCK,

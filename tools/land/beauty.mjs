@@ -7,7 +7,7 @@ export const SHOTS = {
   first: { at: [-8, 101.6], look: true }, mill: { at: [8, -42], look: true }, shelf: { at: [160, 14], look: true }, brink: { at: [14, -184], look: true },
   puffs: { at: [-71, 52], look: true }, napwater: { at: [-95, 71], look: true },
   arrive: { at: [-8, 107] }, ribbons: { at: [-12, 60] }, ribbons2: { at: [30, 40] }, puff: { at: [-120, 26] }, puff2: { at: [-88, 20] }, puffEdge: { at: [-68, 50] }, lake: { at: [-92, 56] },
-  falls: { at: [58, -20] }, shelves: { at: [96, 40] }, bare: { at: [94, -126] }, bare2: { at: [112, -118] }, upland: { at: [-33, -120] }, hollow: { at: [-139, 9] }, knoll: { at: [-90, -57] },
+  falls: { at: [58, -20] }, shelves: { at: [96, 40] }, bare: { at: [94, -126] }, bare2: { at: [112, -118] }, upland: { at: [-33, -120] }, cape: { at: [-168, -8] }, hollow: { at: [-139, 9] }, knoll: { at: [-96, -60] },
   tree: { at: [-120, 26], cam: [[6, 4, 13], [0, 5, 0]] },
 };
 const out = process.argv[2] || '/tmp/beauty', want = (process.argv[3] && !process.argv[3].startsWith('--') ? process.argv[3].split(',') : Object.keys(SHOTS).filter(k => !SHOTS[k].cam)); fs.mkdirSync(out, { recursive: true });

@@ -5,7 +5,8 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { grain } from './ground.js';
 import { ROCK, rockColors } from './rock.js';
 import { FLORA as F } from '../../data/land/bloomColors.js';
-import { ground, inland, FORDS, SCREE } from '../../data/land/bloomland.js';
+import { ground, inland, FORDS } from '../../data/land/bloomland.js';
+import { SCREE } from '../../data/land/bloomCliffs.js';
 const FILE = new URL('../../../assets/models/blender/bloomland/rocks.glb', import.meta.url).href, SQUARE = 60;
 // soil = the painting of the whole land (index.js): grass on this rock then has the color of the ground right there
 export function rockPaint(land, layers = .16, soil = null) {
@@ -14,7 +15,7 @@ export function rockPaint(land, layers = .16, soil = null) {
     sh.vertexShader = 'attribute vec4 color; varying vec4 vK; varying vec3 vP,vU;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
       vK=color; vP=position; vU=normal;
       #ifdef USE_INSTANCING
-        vP=(instanceMatrix*vec4(position,1.)).xyz; vU=mat3(instanceMatrix)*normal;
+        vP=(instanceMatrix*vec4(position,1.)).xyz; { mat3 I=mat3(instanceMatrix); vU=I*(normal/vec3(dot(I[0],I[0]),dot(I[1],I[1]),dot(I[2],I[2]))); }
       #endif`);
     sh.fragmentShader = `${shadeFor(land)} varying vec4 vK; varying vec3 vP,vU; uniform float layers; uniform vec3 g0,g1; ${soil ? 'uniform sampler2D soil; uniform vec4 field;' : ''} uniform sampler2D grain; uniform vec3 ${Object.keys(C).join(',')};\n${ROCK}` + sh.fragmentShader.replace('#include <map_fragment>', `
       { vec3 U=normalize(vU); vec3 c=tfRock(vP,U,layers); float b=texture2D(grain,vP.xz*.31).g,bl=texture2D(grain,vP.xz*.6).r,g=smoothstep(.38,.60,vK.g+.55*(b-.5)+.35*(bl-.5)); vec3 lawn=mix(g0,g1,clamp(.45+.9*(b-.5)+.5*(bl-.5)+.25*(U.y-.6),0.,1.)); ${soil ? 'vec2 sq=(vP.xz-field.xy)/field.zw; lawn=textureLod(soil,vec2(sq.x,1.-sq.y),2.).rgb*(.80+.9*(bl-.5)+.55*(b-.5)+.24*U.y);' : ''} c=mix(c,lawn,g); diffuseColor.rgb=c*tfShade(vP.xz)*mix(.46,1.04,vK.r)${soil ? '*(1.+.38*g)' : ''}; }`); };

@@ -69,7 +69,7 @@ export function brushPlaces(land, { cells, oval, roll, g, fine, near }) {
 const CAM = [12.5, 9.5];          // the game camera stands this high above the hero and this far south of him (js/game/view.js)
 export function grow({ land, ground, inland, near, paths = [], open = [] }) {
   const list = [], solids = [];
-  const taken = (x, z, r) => list.some(p => Math.hypot(p.x - x, p.z - z) < r + (p.r || 0));
+  const taken = (x, z, r) => { for (const p of list) { const a = p.x - x, b = p.z - z, m = r + (p.r || 0); if (a < m && a > -m && b < m && b > -m && a * a + b * b < m * m) return true; } return false; };
   const flat = (x, z, r, most) => { const h = ground(x, z); return [[r, 0], [-r, 0], [0, r], [0, -r]].every(([a, b]) => Math.abs(ground(x + a, z + b) - h) < most); };
   function put(kind, x, z, s, v, r, solid) { list.push({ kind, x: +x.toFixed(2), z: +z.toFixed(2), s: +s.toFixed(2), a: +(dice(x, z, 9) * 6.28).toFixed(2), v, r }); if (solid) solids.push({ kind, x: +x.toFixed(2), z: +z.toFixed(2), r: solid }); }
   const M = land.mill.at, area = (x, z) => x < -62 && z > -46 ? 'puff' : x > 76 && z > -92 && z < 96 ? 'shelf' : z < -102 ? 'brink' : z > 96 ? 'wall' : Math.hypot(x - M[0], z - M[1]) < 53 ? 'mill' : z < -14 ? 'hill' : 'ribbon';
@@ -77,7 +77,8 @@ export function grow({ land, ground, inland, near, paths = [], open = [] }) {
   // ---- the dandelions ----
   // A head hides the hero when it hangs on the line from the camera to him. Paths, camps and everything worth standing at are asked, every 2 m
   const feet = []; for (const P of paths) for (let i = 1; i < P.length; i++) { const [a, b] = P[i - 1], [c, d] = P[i], l = Math.hypot(c - a, d - b), n = Math.max(1, Math.ceil(l / 2)); for (let k = 0; k <= n; k++) { const x = a + (c - a) * k / n, z = b + (d - b) * k / n; feet.push([x, z, ground(x, z), .8]); } } for (const [x, z, r] of open) feet.push([x, z, ground(x, z), r]);
-  const hides = (x, z, y, R) => feet.some(([a, b, g, r]) => { const up = y - g; if (up < -1 || up > CAM[0] + R * .9 || Math.abs(b - z) > 24) return false; const t = Math.min(1, Math.max(0, up) / CAM[0]); return Math.hypot(a - x, b + CAM[1] * t - z) < R * .82 + r * (1 - t * .6); });
+  const near8 = new Map(); for (const f of feet) { const n = Math.ceil((f[3] + 11) / 8); for (let a = -n; a <= n; a++) for (let b = -n; b <= n + 1; b++) { const k = (Math.floor(f[0] / 8) + a) * 1000 + Math.floor(f[1] / 8) + b; if (!near8.has(k)) near8.set(k, []); near8.get(k).push(f); } }
+  const hides = (x, z, y, R) => (near8.get(Math.floor(x / 8) * 1000 + Math.floor(z / 8)) || []).some(([a, b, g, r]) => { const up = y - g; if (up < -1 || up > CAM[0] + R * .9 || Math.abs(b - z) > 24) return false; const t = Math.min(1, Math.max(0, up) / CAM[0]); return Math.hypot(a - x, b + CAM[1] * t - z) < R * .82 + r * (1 - t * .6); });
   const heads = []; function flower(x, z, h, R, v, gold, room, solid) {
     const q = dice(x, z, 31), a = dice(x, z, 32) * 6.283, lean = h * (.05 + .07 * dice(x, z, 33)), bx = Math.cos(a) * lean, bz = Math.sin(a) * lean, y = ground(x, z); if (hides(x + bx, z + bz, y + h, R)) return false;
     for (const o of heads) if (Math.hypot(o.x + o.bx - x - bx, o.z + o.bz - z - bz, o.top - y - h) < (o.R + R) * .80) return false;
