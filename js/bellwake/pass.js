@@ -51,7 +51,7 @@ export function createPass(env, trip) {
   const sb = pot(); for (let i = 0; i < line; i++) { const u = i / (line - 1), x = from[0] + (P[0][0] - from[0]) * u + S(i * 2.7) * (1.5 - u), z = from[1] + (P[0][1] - from[1]) * u + C(i * 1.9) * 1.1; sb.tube([[x, 0, z], [x, .4, z + .03], [x, .72, z]], .03, .02, 2, 4, () => ramp(F.stalk, .8)); } const stalks = new T.Mesh(sb.done(), new T.MeshLambertMaterial({ vertexColors: true })); root.add(stalks);
   let gone = false, told = false, t0 = 0, rung = 0, first = true; const spot = new URLSearchParams(location.search).get('valeSpot') === 'pass';
   return {
-    waiting: () => !!half && !half.ready(), pace: () => half ? half.pace() : 1, frame(cam) { half?.frame(cam, scene.fog); }, restore(cam) { half?.restore(cam, scene.fog); }, half,   // SQUEEZE
+    waiting: () => !!half && !half.ready(), pace: () => half ? half.pace() : 1, lookout: () => half ? half.lookout() : 0, frame(cam) { half?.frame(cam, scene.fog); }, restore(cam) { half?.restore(cam, scene.fog); }, half,   // SQUEEZE
     reset() { half?.reset(); gone = false; if (first && takeNote(PASS.land)) env.travelTo(...PASS.back); else if (first && spot) env.travelTo(96.5, -82); first = false; },
     update(dt, t) {
       const p = player.position, near = Math.hypot(p.x - 99, p.z + 98) < 58; root.visible = near && !trip.state.away; if (!root.visible) return; t0 += dt; seen.value.set(p.x, 0, p.z);

@@ -332,6 +332,7 @@ export function createVale(env){
     
     // Open a view down the last stretch of road, easing back to combat framing before aggro.
     lookout(){
+      {const k=squeeze?.lookout()||0;if(k>.01)return k;}   // SQUEEZE
       if(env.boss()?.type==='orren')return ORREN.north;   // THE GUARDIAN
       if(env.boss()?.type==='vesperlock')return GATE.north;
       const {x,z}=player.position,d=dist(x,z,den),road=birds.dusk?.view||0;   // THE GUARDIAN: all of him, before you are near

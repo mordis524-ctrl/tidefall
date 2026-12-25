@@ -7,16 +7,16 @@ export const ROCK = {
 // s = meters along the way, counted from Bellwake's side in both halves. The hero runs by himself between from and to, the camera sinks behind him.
 export const LEAD = {
   pace: .74, back: 5.6, high: 3.1, ahead: 10, aim: 3.3, down: 1.5, up: 1.2,        // how fast he goes; the low camera: meters behind and above him, what it looks at; seconds to sink and to rise
-  vale: { from: 6, to: 38 }, dandle: { from: 18.5, to: 44.5, rise: 36 },           // vale: at `to` the next land loads; dandle: `rise` = here the camera lets go when he has seen the view before
+  vale: { from: 6, to: 38 }, dandle: { from: 18.5, to: 44.5, stand: 48, rise: 36 },           // vale: at `to` the next land loads; dandle: `rise` = here the camera lets go when he has seen the view before
 };
 // The first time he comes out: the camera flies on past him and up. t = seconds after he has reached the light. eye and look in the land's meters
 export const REVEAL = {
-  at: 36.2, end: 9.4, title: 3.3, gust: .15, stop: 1.5,
+  at: 36.2, end: 8.8, title: 1.9, gust: .15, stop: 1.5,
   keys: [
-    { t: 1.5, eye: [-8.6, 17.4, 113.0], look: [-7.0, 20.5, 60] },
-    { t: 3.4, eye: [-11.5, 20.5, 106.0], look: [0, 33, -40] },
-    { t: 6.2, eye: [-9.0, 29.0, 95.0], look: [6, 42, -58] },
-    { t: 9.4, eye: [-2.0, 35.0, 84.0], look: [8, 44, -58] },
+    { t: 1.3, eye: [-8.2, 17.4, 115.6], look: [-6.5, 19.5, 60] },
+    { t: 4.4, eye: [-9.0, 18.9, 115.0], look: [0, 22.5, -10] },      // he stands on the balcony, small, with the last rocks left and right
+    { t: 6.4, eye: [-7.5, 25.0, 104.0], look: [5, 34, -58] },
+    { t: 8.8, eye: [-2.0, 34.0, 88.0], look: [8, 42, -58] },
   ],
 };
 export const AIRS = { seed: '#fffdf0', petals: ['#fff8ea', '#ffeec8', '#ffd2dc', '#ffe08a'], light: '#ffe9b0', dust: '#fff0c8', core: '#f4dc98', gold: '#dc9c48', rose: '#4c9ae0', 

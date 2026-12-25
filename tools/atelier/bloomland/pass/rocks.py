@@ -24,13 +24,13 @@ def cells(x, y, size, seed):                                                    
 def wall(side, seed):
     r = np.random.default_rng(seed); st = .085; s = np.arange(S0[0], S0[-1], st); high = (11.6 if VALE else 10.9)+1.5*np.sin(s*.33+side)+.9*np.sin(s*.9+seed); 
     if VALE: high = (6.6+(high-11.6)*.45+(high-6.6-(high-11.6)*.45)*smooth(17, 27, s))*smooth(3.2, 9, s)+1.2*(1-smooth(3.2, 9, s))
-    else: high = high+1.2-(6.7)*smooth(31, 39, s)
+    else: high = high+1.2-(6.7)*smooth(34, 41, s)
     ny, nw = 150, 34; v = np.linspace(0, 1, ny); w = np.linspace(0, 1, nw+1)[1:]; SS = np.repeat(s[:, None], ny, 1); Y = -.7+(high[:, None]+.7)*v[None]
     # the line the rock follows
     if VALE: base = 2.95+.16*np.maximum(0, Y)-1.25*smooth(3.5, 9, Y)*smooth(14, 22, SS)+.35*np.sin(SS*.7+side*2)+(1-smooth(4, 9, SS))*2.2
     else:
         T = np.array([q['side'][0 if side < 0 else 1] for q in rows]); T = np.minimum.reduce([np.roll(T, k, 0) if 0 else T[np.clip(np.arange(len(T))+k, 0, len(T)-1)] for k in (-2, -1, 0, 1, 2)]); lv = np.arange(T.shape[1])*.5; fi = (SS-S0[0])/.5; i0 = np.clip(fi.astype(int), 0, len(S0)-2); f = np.clip(fi-i0, 0, 1); hh = np.clip(Y/.5, 0, len(lv)-1.001); j0 = hh.astype(int); g = hh-j0
-        base = (T[i0, j0]*(1-g)+T[i0, j0+1]*g)*(1-f)+(T[i0+1, j0]*(1-g)+T[i0+1, j0+1]*g)*f; base = base-.60-.30*smooth(.8, 2.6, Y)-.75*(1-smooth(-.3, 1.5, Y))+.6*smooth(6, 10, Y); base = base+(.15*smooth(22, 26, SS)*(1-smooth(33, 36.5, SS))*smooth(.8, 2.4, Y) if side < 0 else 0); base = np.clip(base-.30*(1-smooth(2, 4, Y)), 2.35, 9.5)
+        base = (T[i0, j0]*(1-g)+T[i0, j0+1]*g)*(1-f)+(T[i0+1, j0]*(1-g)+T[i0+1, j0+1]*g)*f; base = base-.60-.30*smooth(.8, 2.6, Y)-.75*(1-smooth(-.3, 1.5, Y))+.6*smooth(6, 10, Y); base = base+(.15*smooth(22, 26, SS)*(1-smooth(33, 36.5, SS))*smooth(.8, 2.4, Y) if side < 0 else 0); base = np.clip(base-.30*(1-smooth(2, 4, Y)), 1.95, 9.5)
     # layers and blocks
     warp = .42*np.sin(s*.19+seed)+.18*np.sin(s*.53+2*seed); yb = [-1.2]; kinds = []
     while yb[-1] < 19: thin = r.random() < .27 and kinds and kinds[-1] != 3; yb.append(yb[-1]+(r.uniform(.42, .62) if thin else r.uniform(1.0, 2.15))); kinds.append(3 if thin else r.choice([0, 0, 1, 2]))
@@ -82,9 +82,14 @@ for side in (-1, 1):
         f = foot(side, s); 
         for k in range(rr.integers(1, 4)): z = rr.uniform(.45, 1.25) if k == 0 else rr.uniform(.25, .55); p = place(s+rr.uniform(-.8, .8), side*(f-.05+z*.10-(k > 0)*rr.uniform(.1, .5)), z*.22); stone(St, p, (z*1.25, z, z*.95), T_(.5), s, int(rr.integers(1e6)), (PLUM, PEACH) if rr.random() < .35 else None)
         s += rr.uniform(1.8, 4.0)
+UP = []
 if not VALE:
     for side in (-1, 1):
         s = S0[0]+.6
+        for _ in range(96):                                   # above the wall the mountain goes on: boulders on its slope, so that no bare back shows
+            sq = rr.uniform(17, 42.5); r_ = min(rows, key=lambda q: abs(q['s']-sq)); T = r_['side'][0 if side < 0 else 1]; top_ = float(np.interp(sq, HI[0][1][0], HI[0 if side < 0 else 1][1][2][:, -1])); h_ = rr.uniform(max(1.5, top_-1.5), 16.6); t_ = T[min(len(T)-1, int(h_*2))]
+            if t_ > 12: continue
+            z = rr.uniform(1.1, 2.7)*(1.25 if h_ > 10.5 else 1); p = place(sq, side*(t_+.15), h_); stone(St, p, (z*1.35, z, z*1.0), T_(.45), sq, int(rr.integers(1e6)), (PLUM, ROSE) if rr.random() < .35 else (DUSK, PEACH) if rr.random() < .25 else None); UP.append((sq, side*(t_-z*.35), h_+z*.42))
         while s < 40: z = rr.uniform(.7, 1.5); stone(St, place(s, side*(foot(side, s, .4)+.28), z*.18), (z*1.5, z, z*1.05), T_(.35), s, int(rr.integers(1e6)), (PLUM, ROSE) if rr.random() < .4 else None); s += rr.uniform(.8, 1.5)
 else:
     for side in (-1, 1):                                      # rubble hides where the walls begin
@@ -131,6 +136,8 @@ for i_, side in enumerate((-1, 1)):
         if rr.random() < .42:
             for k in range(1): bloom(p+V((rr.uniform(-.5, .5), rr.uniform(-.5, .5), rr.uniform(.35, .6))), rr.uniform(.2, .36), V((rr.uniform(-.4, .4), rr.uniform(-.5, .1), 1)).normalized(), g[2], g[3])
 if not VALE:
+    for sq, o_, h_ in UP:
+        g = green(sq); p = place(sq, o_, h_); tuft(p, 7, rr.uniform(.5, .9), g[0], g[1]); rr.random() < .5 and bloom(p+V((0, 0, .2)), rr.uniform(.22, .36), V((0, 0, 1)), g[2], g[3])
     for _ in range(420): s = rr.uniform(3.6, 41); side = rr.choice([-1, 1]); g = green(s); f_ = foot(side, s, .15); tuft(place(s, side*(f_-rr.uniform(-.05, .55)), .02), int(rr.integers(6, 10)), rr.uniform(.35, .85), g[0], g[1])
 if VALE:
     for _ in range(60): g = green(E); tuft(place(E-rr.uniform(.0, 1.6), rr.uniform(-3, 3), .02), 8, rr.uniform(.4, .8), g[0], g[1])
@@ -138,7 +145,7 @@ if VALE:
     for _ in range(330):                                      # grass along the foot, so that the low camera sees blades
         s = rr.uniform(9, E-.4); side = rr.choice([-1, 1]); g = green(s); tuft(place(s, side*rr.uniform(1.25, foot(side, s, .1)), .02), int(rr.integers(6, 10)), rr.uniform(.28, .62), g[0], g[1])
     for _ in range(26):                                       # thin shoots with real leaves hang between the strings of blossom
-        o = rr.uniform(-3.3, 3.3); ln = rr.uniform(1.2, 3.4); P_ = [place(8.9+rr.uniform(-.25, .25), o, 6.2)+V((.10*math.sin(k*1.2+o), 0, -ln*k/6)) for k in range(7)]; Gr.tube(P_, [.035-.003*k for k in range(7)], lin('#1c5c44'), n=4)
+        o = rr.choice([-1, 1])*rr.uniform(1.3, 3.4); ln = rr.uniform(1.2, 3.4); P_ = [place(8.9+rr.uniform(-.25, .25), o, 6.2)+V((.10*math.sin(k*1.2+o), 0, -ln*k/6)) for k in range(7)]; Gr.tube(P_, [.035-.003*k for k in range(7)], lin('#1c5c44'), n=4)
         for k in range(1, 7):
             for q in range(2): a = rr.uniform(0, 6.28); Gr.leaf(P_[k], V((math.cos(a)*.30, math.sin(a)*.30, -.22)), V((-math.sin(a), math.cos(a), 0))*.10, '#1f6e4c', '#7cc870')
     # an old branch lies across the crack; the curtain of blossom hangs from it

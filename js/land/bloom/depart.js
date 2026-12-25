@@ -2,6 +2,7 @@
 // camera sinks between the walls, warm light grows at the far end, and in that light the next land loads. Used by js/bellwake/pass.js. Numbers: bloomSqueeze.js.
 import * as THREE from 'three';
 import { loadRock, wayOf, createLead, createDraft, createGleam, rush, LEAD, AIRS } from './squeeze.js';
+import { glow as halo } from './kit.js';
 import { PASS } from '../../data/land/bloomPass.js';
 import { throughRock } from '../../ui/loading.js';
 
@@ -14,11 +15,13 @@ export function createDeparture(env, root, M) {
 #include <colorspace_fragment>
 }` })); glow.position.set(way.at(47)[0], 0, way.at(47)[1]); glow.userData.painted = true; glow.name = 'squeeze:end'; root.add(glow);
   const at = new THREE.Vector3(), turn = new THREE.Quaternion(), warm = new THREE.Color(AIRS.dust), was = new THREE.Color(); let held = false, armed = false, fog = 0, k = 0;
+  const mouth = way.at(5.5), pool = halo('#ffd890', 9, { strength: .55 }); pool.position.set(mouth[0], 1.4, mouth[1]); root.add(pool); let near = 0;      // warm light on the path in front of the curtain: here it goes on
   return {
+    lookout: () => near * 4.2,      // the camera looks ahead as he comes close, so the whole gate is in the picture
     rock, lead, ready: () => rock.ready || rock.failed, pace: () => lead.on ? LEAD.pace : 1,
     /** true = the next land may load now */
     update(dt, t, p, s) {
-      draft.update(t); lead.update(dt, p); gleam.u.t.value = t; k += ((lead.on ? 1 : 0) - k) * Math.min(1, dt * 1.6); const deep = Math.min(1, Math.max(0, (s - 8) / 28)); gleam.u.k.value = .25 * deep * deep; for (const m of rock.over) m.visible = lead.mix > .45;
+      draft.update(t); lead.update(dt, p); { const d = Math.hypot(p.x - 97.5, p.z + 80), want = lead.on || s > 9 ? 0 : 1 - Math.min(1, Math.max(0, (d - 5) / 11)); near += (want - near) * Math.min(1, dt * 1.8); } gleam.u.t.value = t; k += ((lead.on ? 1 : 0) - k) * Math.min(1, dt * 1.6); const deep = Math.min(1, Math.max(0, (s - 8) / 28)); gleam.u.k.value = .25 * deep * deep; for (const m of rock.over) m.visible = lead.mix > .45;
       if (s < LEAD.vale.from - 2) armed = true; if (armed && s > LEAD.vale.from && !lead.on) { armed = false; lead.start(1, 40.5); rush(); throughRock(AIRS.loading); }
       return p.z < PASS.go;
     },

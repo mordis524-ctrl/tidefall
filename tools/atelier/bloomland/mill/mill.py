@@ -118,7 +118,7 @@ EYE = [(-.50, 14.45), (.50, 14.45)]; ER = 1.12
 for a, h_ in EYE:
     M = on(a, h_, .0) @ Matrix.Rotation(math.pi/2, 4, 'X')
     for k in range(16): q = k/16*math.tau; T.box(M @ rz(q) @ Matrix.Translation((ER+.15, 0, .08)), (.36, .47, .46), ramp(CORAL[4:], .2+.8*r.random()), b=.07, jit=.02, skip='d')
-    for q in (0, math.pi/2): T.box(M @ rz(q) @ Matrix.Translation((0, 0, .26)), (ER*2.06, .10, .12), ramp(WOOD, .3), b=.02, skip='d')
+    for q in (0, math.pi/2): T.box(M @ rz(q) @ Matrix.Translation((0, 0, .26)), (ER*2.06, .055, .10), ramp(WOOD, .3), b=.02, skip='d')
 # ---------------------------------------------------------------- the roof: a red hat, pulled up to a bent tip
 HB = TOP-.25
 def hat(t):                                                  # t 0 eave .. 1 tip -> middle, radius
@@ -156,7 +156,8 @@ for j in range(5): T.box(frame((nx+(j-2)*.40, -4.42, 21.15+.12*(2-abs(j-2))), (1
 T.tube([(nx, -4.8, 23.22), (nx, -.8, 23.30)], .15, ramp(GOLD, .5), n=8)
 T.tube([(nx, -3.4, 21.45-.28), HUB+V((0, .9, -.10))], [.55, .50], lambda t, q: ramp(WOOD, .3+.4*t), n=12); T.lathe(frame((nx, -4.56, 21.30), (1, 0, 0), (0, 0, 1), (0, -1, 0)), [(.82, 0), (.86, .12), (.66, .2)], ramp(GOLD, .45), n=18)
 # the brake rope down the right side
-T.tube([hatp(1.05, .04, .02), on(1.06, 17, .22).translation, on(1.02, 12, .30).translation, on(.92, 8.4, 1.7).translation, on(.84, 7.0, 2.62).translation, on(.75, 4, 1.9).translation, on(.76, 2.1, 1.55).translation], .06, lin('#e0c088'), n=5, caps=False)
+LEVER_ = on(.76, 0, 1.35).translation+V((0, 0, .72))
+T.tube([hatp(1.05, .04, .02), on(1.06, 17, .22).translation, on(1.02, 12, .30).translation, on(.92, 8.4, 1.7).translation, on(.84, 7.0, 2.62).translation, on(.75, 4, 1.9).translation, on(.76, 2.6, 1.6).translation, (LEVER_+V((0, 0, .95)))], .06, lin('#e0c088'), n=5, caps=False)
 # a tuft of old dandelions and grass that settled on the hat's brim and the gallery
 def tuft(p, n, s_):
     for i in range(n): a = r.random()*6.28; d = V((math.cos(a)*.4, math.sin(a)*.4, r.uniform(.7, 1.2)))*s_; T.leaf(V(p)+V((math.cos(a), math.sin(a), 0))*.12*s_, d, V((-math.sin(a), math.cos(a), 0))*.09*s_, '#2f7a48', '#b8e060', curl=.25, fold=.1)
@@ -190,14 +191,19 @@ for j in range(7):                                             # ropes that tie 
     z, k = edge(.02+.96*(j+.5)/7); R_ = .29*.45*(.55+.6*k)*1.15+.05
     for dz in (-.05, .05): Fm.tube([(math.cos(q)*R_+.03, math.sin(q)*R_-.22, z+dz+.03*math.sin(q*2)) for q in [i/12*math.tau for i in range(13)]], .035, ramp(GOLD, .75), n=5)
 # its cloth: a grid. `open` is the petal, `furl` the roll it sleeps in, tied to the spar
-S = Pile(4); NU, NV = 14, 30; furl = []; ST = ['#d4541c', '#ee8c1c', '#ffb428', '#ffcc44', '#ffe08a']
+S = Pile(4); NU, NV = 28, 60; furl = []; ST = ['#d4541c', '#ee8c1c', '#ffb428', '#ffcc44', '#ffe08a']
 def cloth(u, v):
     z, k = edge(.02+.96*v); x = (-WL+(WL+WR)*u)*k*.985; w = u*(1-u)*4; y = bend(x, z)-.10-.55*w*k*(.75+.25*math.sin(v*9)); return V((x, y, z+.10*math.sin(u*math.pi*2)*k))
 def rolled(u, v):
     z, k = edge(.02+.96*v); q = (u-.5)*math.tau*2.1; bunch = .5+.5*abs(math.cos(v*math.pi*7)); R = (.12+.17*abs(u-.5)*2)*(.45+.75*bunch)*(.55+.6*k); return V((math.cos(q)*R*1.15+.05, math.sin(q)*R-.24, z))
+PATCH = [(.62, .52, .10, .035, '#e8703c'), (.28, .74, .075, .028, '#fff0c0'), (.70, .30, .07, .024, '#c84a5a')]
 def cc(u, v):
     c = ramp(ST, min(.99, .02+.95*v**.7+.10*math.sin(u*math.pi))); m = abs((u*7) % 1-.5); c = mix(c, lin('#c8481a'), .72*max(0, 1-m*7)); rim_ = max(0, 1-min(u, 1-u)*16)+max(0, 1-(1-v)*14); c = mix(c, lin('#b83c20'), .7*min(1, rim_)); c = mix(c, lin('#ffedb0'), .30*max(0, 1-abs(u-WL/(WL+WR))*7)); b = abs((v*11) % 1-.5)
-    return mix(c, lin('#b8401c'), .55*max(0, 1-b*9))
+    c = mix(c, lin('#b8401c'), .55*max(0, 1-b*9));
+    for pu, pv, pw, ph, pc in PATCH:
+        du, dv = abs(u-pu)/pw, abs(v-pv)/ph
+        if max(du, dv) < 1: c = mix(c, lin(pc), .85); c = mix(c, lin('#8a3418'), .55) if max(du, dv) > .72 else c
+    return c
 pts = []; F = []; C = []
 for j in range(NV+1):
     for i in range(NU+1): pts.append(cloth(i/NU, j/NV)); furl.append(rolled(i/NU, j/NV))
@@ -230,7 +236,13 @@ for a, h_, w in ((math.pi, 13.8, .55), (1.75, 14.2, .5), (-1.75, 10.4, .5)):
     T.box(on(a, h_, .10), (.09, .12, w*2.2), ramp(WOOD, .3), b=.02, skip='b')
 # the room inside, for when the walls open so one can see the hero behind them
 Fl = Pile(15)
-Fl.lathe(Matrix(), [(5.46, .0), (5.46, 1.13), (4.3, 1.13), (4.3, .62)], lambda t, a: ramp(CORAL[2:6], .4+.3*math.sin(a*70)), n=36); 
+Fl.lathe(Matrix(), [(5.40, .0), (5.40, .98), (4.36, .98), (4.36, .62)], lambda t, a: ramp(CORAL[:3], .3), n=36)
+for row, (R_, w_, n_) in enumerate(((5.12, .62, 34), (4.56, .52, 30))):      # where it is cut open: two rings of bricks with a light upper edge
+    for i in range(n_): a = (i+.5*row)/n_*math.tau; Fl.box(frame((math.sin(a)*R_, -math.cos(a)*R_, .98), (math.cos(a), math.sin(a), 0), (math.sin(a), -math.cos(a), 0), (0, 0, 1)), (R_*math.tau/n_*.93, w_, .36+Fl.r.uniform(-.05, .05)), mix(ramp(CORAL[1:7], Fl.r.random()), lin('#fff0d4'), .12), b=.06, jit=.02, skip='d')
+Fl.lathe(frame((1.6, 1.4, .62), (1, 0, 0), (0, 1, 0), (0, 0, 1)), [(1.55, 0), (1.55, .30), (.30, .30), (.30, .62), (0, .62)], lambda t, a: ramp(WOOD[1:], .45+.3*math.sin(a*40)), n=28)      # the great cogwheel on the floor
+for i in range(16): a = i/16*math.tau; Fl.box(frame((1.6+math.sin(a)*1.62, 1.4-math.cos(a)*1.62, .78), (math.cos(a), math.sin(a), 0), (math.sin(a), -math.cos(a), 0), (0, 0, 1)), (.30, .34, .24), ramp(GOLD, .45), b=.05)
+for i in range(5): Fl.box(frame((-2.9+.05*i, 2.0-.52*i, .70+.14*i), (1, 0, 0), (0, 1, 0), (0, 0, 1)), (1.5, .5, .28), ramp(WOOD[1:], .4+.1*i), b=.04)      # stairs
+
 for i in range(13): x = (i-6)*.68; w = math.sqrt(max(.1, 4.4**2-x*x)); Fl.box(frame((x, 0, .55), (1, 0, 0), (0, 1, 0), (0, 0, 1)), (.65, 2*w, .2), ramp(WOOD[1:], Fl.r.random()), b=.03, skip='d')
 for a, d_, s_ in ((.6, 3.3, 1.0), (.95, 3.4, .85), (.75, 2.6, .8), (3.6, 3.4, 1.0), (3.9, 3.2, .8)):
     M = frame((math.cos(a)*d_, math.sin(a)*d_, .62), (s_, 0, 0), (0, s_, 0), (0, 0, s_*.55)); Fl.lathe(M, [(0, -.05), (.42, 0), (.54, .25), (.52, .6), (.36, .84), (.12, .92)], lambda q, a: mix(lin('#c89464'), lin('#fff0cc'), q*.9+.12*math.sin(a*25)), n=14, wob=.05)
@@ -259,7 +271,7 @@ def smooth(P, k_=5):
         for k in range(k_): t = k/k_; Q.append(.5*((2*p1)+(p2-p0)*t+(2*p0-5*p1+4*p2-p3)*t*t+(3*p1-p0-3*p2+p3)*t**3))
     return Q+[P[-1]]
 def vine(P, R, seed, leaves=1.0, wind=.30, roots=True):
-    Q = smooth(P, 3 if len(P) < 24 else 2); m = len(Q); T0 = [(Q[min(i+1, m-1)]-Q[max(0, i-1)]).normalized() for i in range(m)]; x = T0[0].cross(V((0, 1, 0))).normalized(); ax = []
+    Q = smooth(P, 3 if len(P) < 24 else 2 if len(P) < 44 else 1); m = len(Q); T0 = [(Q[min(i+1, m-1)]-Q[max(0, i-1)]).normalized() for i in range(m)]; x = T0[0].cross(V((0, 1, 0))).normalized(); ax = []
     for t in T0: x = (x-t*x.dot(t)).normalized(); ax.append((x.copy(), t.cross(x)))
     for s_, thick in ((0, 1), (2.6, .55)):
         w = [Q[i]+(ax[i][0]*math.cos(s_+i*.40)+ax[i][1]*math.sin(s_+i*.40))*wind*(1-.5*i/m) for i in range(m)]; k_ = 6 if s_ == 0 else 4
@@ -281,7 +293,7 @@ def vine(P, R, seed, leaves=1.0, wind=.30, roots=True):
             for ring_, (nn, sz, bend_) in enumerate(((7, .42, .25), (5, .24, .55))):
                 for k in range(nn): q = k/nn*6.28+ring_*.5; e = xx*math.cos(q)+yy*math.sin(q); f = xx*-math.sin(q)+yy*math.cos(q); o = len(Vn.v); Vn.leaf(c_+up_*.03, (e+up_*bend_).normalized()*sz, f*sz*.34, '#ff8cb0' if ring_ == 0 else '#ffd860', '#ffffff' if ring_ == 0 else '#fff4c0', curl=-.12, rows=2, fold=.12); along.extend([j/(m-1)]*(len(Vn.v)-o))
 def climb(a0, turn, h1, out=.18, R=.26, h0=-.4): return [on(a0+turn*t+.12*math.sin(t*9), h0+(h1-h0)*t, out+(2.5*math.exp(-((h0+(h1-h0)*t-6.9)/.9)**2))) .translation for t in [i/11 for i in range(12)]]
-vine(climb(2.5, .7, 18.0), .26, 3, .55); vine(climb(-2.5, -.6, 16.0), .26, 4, .55)
+vine(climb(2.5, .7, 18.0), .26, 3, .40); vine(climb(-2.5, -.6, 16.0), .26, 4, .40)
 # three that reach up into the wheel and tie it down (the wheel sleeps with a sail pointing down)
 def spoke(k, d, y=-.35): a = (k+.5)/8*math.tau; p = V((math.sin(a)*d, y, math.cos(a)*d)); return HUB+Matrix.Rotation(-TILT, 3, 'X') @ p
 TI = Matrix.Rotation(-TILT, 3, 'X')
@@ -289,7 +301,7 @@ def coil(k, d0, d1, turns, R_=.42, n=None):                    # wound around sa
     a = (k+.5)/8*math.tau; n = n or int(abs(d1-d0)/.42); al = V((math.sin(a), 0, math.cos(a))); e1 = V((math.cos(a), 0, -math.sin(a))); return [HUB+TI @ (al*(d0+(d1-d0)*i/n)+e1*math.cos(i/n*turns*6.28)*R_+V((0, 1, 0))*(math.sin(i/n*turns*6.28)*R_-.12)) for i in range(n+1)]
 # four thick ones: out of the hill, up the wall, over the rail of the gallery, then pulled tight to a lower sail and wound around it to the middle of the wheel
 for k, a0, a1, d0, d1 in ((4, -.62, -.42, 12.2, 3.2), (3, .66, .46, 12.0, 3.6), (5, -1.25, -1.30, 9.6, 4.2), (2, 1.30, 1.34, 9.8, 4.0)):
-    up_ = [on(a0+(a1-a0)*t+.06*math.sin(t*8+k), -.5+8.0*t, .30+(2.25*ease(.70, .93, t))).translation for t in [i/9 for i in range(10)]]; C_ = coil(k, d0, d1, 4 if k in (3, 4) else 2.5); top_ = on(a1, 8.25, 2.45).translation; vine(up_+[top_, top_+(C_[0]-top_)*.18+V((.55*math.sin(k*2.1+1), -.45, .1)), top_+(C_[0]-top_)*.40+V((-.75*math.sin(k*2.1+1), -.35, -.35)), top_+(C_[0]-top_)*.62+V((.60*math.sin(k*2.1+1), -.55, -.30)), top_+(C_[0]-top_)*.82+V((-.35*math.sin(k*2.1+1), -.25, -.25))]+C_, .30, k, .95, .20)
+    up_ = [on(a0+(a1-a0)*t+.06*math.sin(t*8+k), -.5+8.0*t, .30+(2.25*ease(.70, .93, t))).translation for t in [i/9 for i in range(10)]]; C_ = coil(k, d0, d1, 4 if k in (3, 4) else 2.5); top_ = on(a1, 8.25, 2.45).translation; vine(up_+[top_, *[top_+(C_[0]-top_)*t+V((.62*math.sin(t*8.2+k*2.1)*math.sin(math.pi*t), (.40*math.cos(t*8.2+k*2.1)-.45)*math.sin(math.pi*t), -.55*math.sin(math.pi*t))) for t in [i/16 for i in range(1, 16)]]]+C_, .30, k, .95, .20)
 for k, d0, d1 in ((4, 14.2, 11.5), (5, 13.0, 9.0), (2, 13.2, 9.2), (1, 9.0, 4.0), (6, 9.5, 4.5)): vine(coil(k, d0, d1, 1.8, .36), .13, k+20, 1.0, .10, False)
 # and one that has taken the middle of the wheel
 vine([HUB+TI @ V((math.sin(q)*1.45, -.35-.25*math.sin(q*3), math.cos(q)*1.45)) for q in [i/22*6.28*1.35 for i in range(23)]], .20, 41, 1.1, .12, False)

@@ -112,7 +112,7 @@ export function createBloomland(env) {
       camps.update(dt); foes.update(dt); if (player.position.z > 144.7 && !leaving) { leaving = true; leaveNote('bloomland'); if (env.enter('bellwake') === false) leaving = false; } if (player.position.z < 143) leaving = false;      // back through the Squeeze
       for (const p of parts) p.update?.(dt, clock.value, player.position);
       const r = regionAt(player.position.x, player.position.z);
-      if (r !== region) { soon += dt; if (soon > .6) { region = r; soon = 0; banner(r.name); } } else soon = 0;
+      if (r !== region) { soon += dt; if (soon > .6) { region = r; soon = 0; if (!document.body.classList.contains('led')) banner(r.name); } } else soon = 0;
       env.hud(region?.name || land.name);
     },
     vista(cam) {                                         // every drawn frame, running or paused

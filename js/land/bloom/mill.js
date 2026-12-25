@@ -45,7 +45,7 @@ export function createMill(own) {
   const book = () => { const h = env.hero(); return h ? (h.bloom ??= {}) : {}; };
   const state = { awake: params.get('mill') === 'awake', ready: params.get('mill') === 'ready', speed: 0, angle: TURN.rest, gust: 0 };
   const door = glow('#ffc060', 9, { flat: true, strength: .16 }); door.position.set(0, .55, 7.2); door.material.opacity = 0; mill.add(door);
-  const lights = [0, 1].map(() => { const l = glow(K.glass.lit, 6.5, { strength: .8 }); l.userData.k = 0; l.material.opacity = 0; mill.add(l); return l; });
+  const lights = [0, 1].map(() => { const l = glow(K.glass.lit, 6.0, { strength: .62 }); l.userData.k = 0; l.material.opacity = 0; l.material.depthTest = false; l.renderOrder = 9; mill.add(l); return l; });
   (async () => {
     const gl = new GLTFLoader(); gl.setMeshoptDecoder(MeshoptDecoder); const [g, i] = await Promise.all([gl.loadAsync(K.file), fetch(K.info).then(r => r.json())]); info = i; parts = {};
     g.scene.updateMatrixWorld(true); g.scene.traverse(o => { if (!o.isMesh) return; const n = o.name.replace(/_\d+$/, ''); parts[n] = o; });
@@ -103,7 +103,7 @@ export function createMill(own) {
     frameScale() { return 1 + (NEAR.wide - 1) * near; }, lookout: () => NEAR.ahead * near,
     frame(cam, dt, t) {
       if (!sails) return; const h = behind(env.player.position, cam) ? 1 : 0; if (own.views?.far > .02) hidden = 0; hidden += Math.sign(h - hidden) * Math.min(Math.abs(h - hidden), dt / CUT.seconds); cut.value = hidden <= 0 ? 99 : 40 + (CUT.low - 40) * ease(hidden); parts.floor.visible = hidden > .4; for (const l of lines) l.visible = hidden < .4; foot.value = Y - lift.base;
-      shade.m.visible = Math.hypot(env.player.position.x - X, env.player.position.z - Z) < 75 || own.views?.far > .02; { const [a, b, c] = cam.position.toArray(), d = Math.hypot(a - X, b + lift.base - Y - 18, c - Z), far = sat((d - 16) / 16); for (const l of lights) { l.visible = hidden < .5 && far > 0; l.material.opacity = l.userData.k * far; } } wake.frame(cam, dt, t);
+      shade.m.visible = Math.hypot(env.player.position.x - X, env.player.position.z - Z) < 75 || own.views?.far > .02; { const [a, b, c] = cam.position.toArray(), d = Math.hypot(a - X, b + lift.base - Y - 18, c - Z), far = sat((d - 16) / 16); for (const [i, l] of lights.entries()) { const w = i ? .5 : -.5, face = ((a - X) * Math.sin(w) + (c - Z) * Math.cos(w)) / Math.max(1, d), on = far * sat((face - .12) * 3); l.visible = hidden < .5 && on > 0; l.material.opacity = l.userData.k * on; }      /* its eyes shine through the cloth of the sails, only toward the side they look at */ } wake.frame(cam, dt, t);
     },
     reset() { wake.stop(); }, act: id => id === 'mill:wake' && (wake.start(), true),
   };
