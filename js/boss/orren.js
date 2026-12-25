@@ -9,7 +9,8 @@
 //  scratch: then his clock stops by itself.
 // Rules only. Looks go through `looks` (js/boss/bossStandIns.js), what stands in the court through `props` (js/boss/orrenProps.js), his own
 // light through `skin` (js/fx/orrenSkin.js). share() / mirror() as in js/boss/vesperlock.js: every browser checks its own hero.
-import { ORREN_KIT as K, ORREN_MERCY as MERCY, ORREN_WORDS as SAY } from '../data/duskGuardian.js';
+import { Quaternion, Vector3 } from 'three';
+import { ORREN_KIT as K, ORREN_LOOK, ORREN_MERCY as MERCY, ORREN_WORDS as SAY } from '../data/duskGuardian.js';
 import { cue, enter } from './sculptMotion.js';
 import { createStrings, createSwings } from './strings.js';
 import { FAIR } from '../data/bossFair.js';
@@ -65,7 +66,7 @@ export function createOrren(env) {
     },
     // his clock stops: everything he had on the way is gone, and he is open
     stop(seconds, why) {
-      const e = boss; quiet(); e.act = null; e.face = null; e.lift = 0; cue(e, null); e.stun = Math.max(e.stun, seconds); skin.stop(seconds); sfx('orrenStop'); env.shake(.55); props.wave(e.g.position.x, e.g.position.z);
+      const e = boss; quiet(); e.act = null; e.face = null; e.lift = 0; cue(e, null); e.stun = Math.max(e.stun, seconds); skin.stop(seconds); props.open(e.g.position.x, e.g.position.z, seconds); sfx('orrenStop'); env.shake(.55); props.wave(e.g.position.x, e.g.position.z);
       looks.dizzy(K.trick.dizzy, actorOf(e), seconds); SHOW.expose(seconds); later.push({ t: .5, f: () => env.toast(SAY[why]) });
     },
   };
@@ -143,10 +144,18 @@ export function createOrren(env) {
     return false;
   }
 
+  // his face turned up a little, on top of what his clip does (js/boss/sculptMotion.js moved him just before this)
+  let face = null; const up = new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), -ORREN_LOOK.skin.tilt * RAD), base = new Quaternion(), last = new Quaternion();
+  function look() {
+    const e = boss; if (e.entering || e.dying || e.stun > 0) return; if (face?.of !== e) { const bone = e.g.getObjectByName('head'); face = { of: e, bone }; last.set(0, 0, 0, 0); } if (!face.bone) return;
+    if (!face.bone.quaternion.equals(last)) base.copy(face.bone.quaternion); last.copy(face.bone.quaternion.copy(base).multiply(up));
+  }
+
   function update(dt) {
     looks.update(dt); skin.update(dt); const pp = P(), st = env.st; props.update(dt, pp, boss && !boss.dying ? boss.g.position : null); if (!boss) return;
     // he is tall: when he stands between the camera and you, your shape shines through him
     { const q = boss.g.position, dx = Math.abs(pp.x - q.x), dz = q.z - pp.z, on = !boss.dying && !boss.entering && dx < 2.4 && dz > -.7 && dz < 5.6 ? 1 : 0; veil += (on - veil) * Math.min(1, dt * 7); env.unveil?.(veil * .95); }
+    look();
     if (mirrored) boss.exposed = Math.max(0, boss.exposed - dt);
     swings.update(dt, () => blow(K.melee.damage));
     for (let i = later.length - 1; i >= 0; i--) if (later[i] && (later[i].t -= dt) <= 0) { const f = later.splice(i, 1)[0].f; f(); }

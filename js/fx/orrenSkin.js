@@ -12,11 +12,11 @@ export function dressOrren(m, name = '') {
   const kind = ['', 'glow_eye', 'glow_dawn', 'glow_dusk', 'glow_edge'].indexOf(name.replace(/[._]\d+$/, ''));
   const part = Math.max(0, kind); m.customProgramCacheKey = () => 'orren' + part;
   m.onBeforeCompile = sh => {
-    Object.assign(sh.uniforms, U); sh.vertexShader = 'varying vec3 vOr;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vOr=position;');
+    Object.assign(sh.uniforms, U); sh.vertexShader = 'varying vec3 vOr;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vOr=position;' + (kind === 1 ? ' transformed+=normal*.03;' : ''));
     sh.fragmentShader = `${GL} float oh(vec3 p){return fract(sin(dot(p,vec3(41.3,289.1,97.7)))*43758.5);} float on(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(oh(i),oh(i+vec3(1,0,0)),f.x),mix(oh(i+vec3(0,1,0)),oh(i+vec3(1,1,0)),f.x),f.y),mix(mix(oh(i+vec3(0,0,1)),oh(i+vec3(1,0,1)),f.x),mix(oh(i+vec3(0,1,1)),oh(i+1.),f.x),f.y),f.z);}\n` + sh.fragmentShader.replace('#include <opaque_fragment>', part ? `
-      { float pw=clamp(orPower,0.,1.8), f=orFlash; vec3 col=${['', 'orEyes*(.30+.70*min(pw,1.15)+.5*f)', 'mix(orHeat,vec3(1.02,.46,.07),clamp((pw-1.)*.7+f*.5,0.,.75))*(.08+.90*min(pw,1.2))', 'orHeat*(.06+.62*min(pw,1.2))', 'mix(orHeat,vec3(1.,.55,.16),.25)*(.10+.75*min(pw,1.2))'][part]}; outgoingLight=mix(vec3(.04,.03,.07),col,smoothstep(0.,.16,pw))+f*.25*orHeat; }
+      { ${kind === 1 ? 'if(vOr.y>4.195+.62*(abs(vOr.x)-.19)) discard; /* cut like angry brows */' : ''} float pw=clamp(orPower,0.,1.8), f=orFlash; vec3 col=${['', 'orEyes*(.30+.70*min(pw,1.15)+.5*f)', 'mix(orHeat,vec3(1.02,.46,.07),clamp((pw-1.)*.7+f*.5,0.,.75))*(.08+.90*min(pw,1.2))', 'orHeat*(.06+.62*min(pw,1.2))', 'mix(orHeat,vec3(1.,.55,.16),.25)*(.10+.75*min(pw,1.2))'][part]}; outgoingLight=mix(vec3(.04,.03,.07),col,smoothstep(0.,.16,pw))+f*.25*orHeat; }
       #include <opaque_fragment>` : `
-      { float pw=clamp(orPower,0.,1.6), lum=dot(outgoingLight,vec3(.3,.55,.15)); vec3 q=outgoingLight*orDim; q=mix(orNight*(.55+1.3*lum),q,smoothstep(.02,.50,lum));
+      { float pw=clamp(orPower,0.,1.6), lum=dot(outgoingLight,vec3(.3,.55,.15)); float face=smoothstep(3.5,3.7,vOr.y)*step(vOr.y,4.74)*step(.0,vOr.z); vec3 paint=outgoingLight; float pink=clamp((paint.r-paint.g*1.12)*3.,0.,1.)*step(paint.g*.9,paint.b); paint=mix(paint,dot(paint,vec3(.3,.55,.15))*vec3(1.02,.96,.80),face*pink); /* no rosy cheeks anymore */ vec3 q=paint*orDim; q=mix(orNight*(.55+1.3*lum),q,smoothstep(.02,.50,lum));
         // the lamp in his cage lights him from inside: ribs, chin, sleeves, the inside of his skirt
         float far=distance(vOr,vec3(0.,2.52,0.)); q+=outgoingLight*orHeat*pw*1.25*exp(-far*far*.62); q+=orHeat*pw*.10*exp(-far*far*1.3);
         float te=1.-clamp(abs(dot(normalize(vViewPosition),normal)),0.,1.); q+=orRim*pow(te,2.6)*(.38+.42*pw+.8*orFlash);
@@ -39,7 +39,7 @@ function control() {
     update(dt) {
       t += dt; const calm = graphics.reduceFlash; stop = Math.max(0, stop - dt); to = stop > .2 ? .14 : 1 + (calm ? 0 : .06 * Math.sin(t * 3.1) + .05 * Math.sin(t * 7.7) * wound); if (up) { up.t += dt; to += .55 * Math.min(1, up.t / up.for); if (up.t > up.for) up = null; }
       power += (to - power) * Math.min(1, dt * (stop > .2 ? 5 : 3)); if (forced !== null) power = forced; flash = Math.max(0, flash - dt * 2.2); wound += Math.sign(woundTo - wound) * Math.min(Math.abs(woundTo - wound), dt * .8);
-      U.orHeat.value.lerp(goal.set(...L.heat[n - 1]), Math.min(1, dt * 2.5)); U.orRim.value.lerp(goal.set(...L.rim[n - 1]), Math.min(1, dt * 2.5)); U.orPower.value = power; U.orFlash.value = calm ? flash * .3 : flash; U.orWound.value = wound; U.orTime.value = t;
+      U.orHeat.value.lerp(goal.set(...L.heat[n - 1]), Math.min(1, dt * 2.5)); U.orRim.value.lerp(goal.set(...(stop > .2 ? L.open : L.rim[n - 1])), Math.min(1, dt * 2.5)); U.orPower.value = power; U.orFlash.value = calm ? flash * .3 : flash; U.orWound.value = wound; U.orTime.value = t;
     },
   };
 }

@@ -72,7 +72,7 @@ export function createMarks({ G, st, scene, camera, renderer, enemies, player, a
     if (Math.abs(p.x) > 1.25 || Math.abs(high) > 1.25 && !low) return;
     const state = stateOf(id ? hero.bossMarks[id] : null, e.def.level, level); if (m.state !== state) { m.was = m.state || state; m.t = m.state ? 0 : 9; m.state = state; } m.t += dt;
     const near = Math.hypot(player.position.x - pos.x, player.position.z - pos.z), S = boss ? Z.boss : Z.elite, ease = 1 - Math.exp(-dt * Z.ease);
-    m.low += ((low ? 1 : 0) - m.low) * ease; m.quiet += ((near < Z.near || attacks(e) ? 1 : 0) - m.quiet) * ease; m.shown += ((e.g.visible ? 1 : 0) - m.shown) * Math.min(1, ease * 1.5);
+    m.low += ((low ? 1 : 0) - m.low) * ease; m.quiet += (((near < Z.near && !stands.includes(e)) || attacks(e) ? 1 : 0) - m.quiet) * ease; m.shown += ((e.g.visible ? 1 : 0) - m.shown) * Math.min(1, ease * 1.5);
     const view = 2 * deep * tall, size = Math.max(S.meters + (S.quiet - S.meters) * m.quiet, view * (S.least + (S.quietLeast - S.least) * m.quiet)) * (state === 'ready' ? 1.18 : 1);   // the gold one has its rays around it
     const hop = m.t < .7 ? 1 + .55 * Math.sin(Math.PI * m.t / .7) : 1, i = n++, u = tag.userData, words = tag.visible, drop = words ? m.low : 0, left = words ? -((u.half ?? tag.scale.x / 2) * k + Z.gap + size * .53) : 0, spots = at.array, o = off.array, c = cell.array;
     spots[i * 3] = x; spots[i * 3 + 1] = y; spots[i * 3 + 2] = z;

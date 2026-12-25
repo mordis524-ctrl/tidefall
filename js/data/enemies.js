@@ -16,7 +16,7 @@ export const ENEMIES={
   // js/data/vesperlock.js, js/boss/vesperlock.js. minLevel = he is never below it. aside = beating him ends nothing: the Vale goes on
   vesperlock:{name:'Vesperlock',hp:11000,hpW:0,spd:[2.9,2.9],dmg:26,dmgW:0,reach:3.6,atkCd:1.6,xp:1400,size:2.3,boss:true,kbMul:0,minLevel:VESPER_LEVEL,aside:true,...VESPER_BODY,bossText:{rise:'Vesperlock'}},
   // ORREN, the guardian of the castle gate (js/data/duskGuardian.js, js/boss/orren.js). Never under his level: a boss to come back for
-  orren:{name:'Orren, Keeper of Dusk',hp:ORREN_HEALTH,hpW:0,spd:[2.8,2.8],dmg:ORREN_BLOW,dmgW:0,reach:3.9,atkCd:1.6,xp:1300,size:2.5,boss:true,kbMul:0,minLevel:ORREN_LEVEL,aside:true,...ORREN_BODY,bossText:{rise:'Orren wakes'}},
+  orren:{name:'Orren, Keeper of Dusk',hp:ORREN_HEALTH,hpW:0,spd:[2.8,2.8],dmg:ORREN_BLOW,dmgW:0,reach:3.9,atkCd:1.6,xp:1300,size:2.5,boss:true,kbMul:0,minLevel:ORREN_LEVEL,aside:true,starsUp:.6,...ORREN_BODY,bossText:{rise:'Orren wakes'}},
   captain:{name:'The Drowned Captain',hp:3000,hpW:0,spd:[2.3,2.3],dmg:16,dmgW:0,reach:2.8,atkCd:1.6,xp:400,size:2,boss:true,kbMul:0,model:'captain'},
   // THE HUSH, final boss of the Ice Caverns (js/data/hush.js, js/boss/hush.js). Only by ?bossTest=hush for now.
   hush:{name:'The Hush',hp:7000,hpW:0,spd:[3.1,3.1],dmg:20,dmgW:0,reach:3.5,atkCd:1.6,xp:1100,size:2.4,boss:true,kbMul:0,...HUSH_BODY,view:{from:[1.5,8],back:1.6,up:5},bossText:{rise:'The Hush turns around'}},
