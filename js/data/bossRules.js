@@ -16,6 +16,7 @@ export const BOSSES = {
   unfinished:  { rank: 'final', strong: 'burn',   weak: 'frost' },
   glimmergut:  { rank: 'final', strong: 'storm',  weak: 'hit' },
   vesperlock:  { rank: 'final', strong: 'poison', weak: 'burn' },
+  orren:       { rank: 'final', strong: 'burn',   weak: 'frost' },   // clockwork: cold makes him stiff
   lighthouseCrab: { rank: 'final', strong: 'storm', weak: 'frost' },
 };
 // resist = share of every kind of damage a boss of this rank shrugs off. strong adds to it, weak takes away.

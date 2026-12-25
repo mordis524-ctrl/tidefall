@@ -385,6 +385,14 @@ ANIMATIONS.push(
   captain('vesperStamp', 'The ground splits', 'vesperCracks', { duration: 4.2, radius: 3.2, count: 9 }, { count: 9 }, { count: 11 })
 );
 
+// ORREN, the guardian of the castle gate (js/data/duskGuardian.js): the shared warnings in the colors of a sunset on a violet floor. The second
+// one belongs to the evenings he leaves behind: cold violet, so nobody mixes the two up.
+ANIMATIONS.push(
+  captain('duskTelegraph', 'Orren ground warning', 'bossTelegraph', { color: [.80, .16, .05], edge: [1.45, .92, .36], shadow: [.05, .008, .09], hot: [1.5, .10, .05], shape: 'circle', duration: 1.2, radius: 3, innerRadius: 2, length: 7, width: 2.2, span: 1.45, thickness: .15, opacity: .84, pulse: 8, ticks: 12 }),
+  captain('eveningTelegraph', 'Warning of an evening left behind', 'bossTelegraph', { color: [.34, .13, .95], edge: [1.05, .86, 1.6], shadow: [.03, .006, .12], hot: [.80, .22, 1.5], shape: 'circle', duration: 1.2, radius: 3, innerRadius: 2, length: 7, width: 2.2, span: 1.45, thickness: .15, opacity: .84, pulse: 5, ticks: 12 }),
+  captain('auraDawnChorus', 'Aura: The Dawn Chorus', 'auraLarks', { duration: 6, glow: 1, color: [1.2, .8, .3], edge: [1.3, 1.1, .7], count: 7, radius: .95, height: 1.15 })
+);
+
 // AURAS (js/fx/auraFx.js, worn through js/looks/auras.js; catalog in js/data/auras.js). Looping cosmetic looks around
 // the hero. `duration` is only for previews in the Animation Library; worn auras loop forever.
 ANIMATIONS.push(

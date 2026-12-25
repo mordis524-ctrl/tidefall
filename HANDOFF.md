@@ -1,5 +1,10 @@
 # Handoff
 
+## 2026-12-24 (8 pm) - Claude (Opus 5.6): danger marks and the castle guardian, on main, both off
+- **`dangerMarks`:** a small kite by elites and rares, a round seal by bosses: white = a fair fight, orange = risky, red and broken = far too strong for you. When you have grown enough, the crack closes and it turns gold, on the map too. One row per boss in js/data/bossMarks.js.
+- **`duskGuardian`:** Orren in front of the sealed castle gate, level 30 and up. Bots at 18 almost never win, careful ones at 25 to 30 do. Only the gate, nothing behind it.
+- **Checked by the lead after the merge:** all check scripts, the rules for two players, Orren's fight, Bellwake and the Keep open without page errors. **Not checked:** a person playing it, sound by ear, a real graphics card, Orren with two players. His death is the weakest part (7.5). Details: docs/handover/tonight-boss-marks.md.
+
 ## 2026-12-24 (2 pm) - Claude (Opus 5.6): all twelve souls are frozen glass with black marks, live
 - **The owner decided (1:28 pm):** frozen glass, black marks, for every soul; the color stays the rarity. He worries about cost, so: on the ground only the little fire inside flickers, the pages show still pictures and nothing moves there.
 - **`soulFlames` (on):** three shapes (small, boss, wild for Heart of the Tide), twelve marks. The glass is one Blender picture per shape, not real glass. Solid crystals and silver marks are gone (they are in the history, 411b1efa). The old balls: `&old=soulFlames`.

@@ -23,6 +23,7 @@ import { CLASSES } from '../data/classes.js';
 import { makeWeapon, landOrange } from '../stones/weaponDrops.js';
 import { status, HERO } from '../status/store.js';   // STATUS
 import { NEW } from '../data/newLooks.js';
+import '../data/tonightSwitches.js';   // MARKS + ORREN: puts tonight's switches into NEW
 import { coop } from '../coop/state.js';   // CO-OP
 import { holds as titleHolds, tick as titleTick } from '../zoneTitle/zoneTitle.js';   // ZONE TITLES
 import { bossScene, updateOffScreen, BOSS_WAVE, BRAINS, EDITING, G, IS_TOWN, LAB, SPAWNS, banner, bossChest, butterfly, composer, dropItem, dungeon, 
@@ -61,6 +62,7 @@ G.demo=NEW.demo&&!EDIT?(await import(coop.on?'../demo/coop.js':'../demo/index.js
 G.favors=createFavors({...GAME,...WORLD}); // FAVORS: the people you helped, once in a fight (js/favors/)
 if(boatHere(ZONE.id)&&!EDIT)G.boatTrip=(await import('../island/boatTrip.js')).createBoatTrip({zone:ZONE.id,scene,player,camera,G,st,moveTo,travel,sfx,coop,groundY:WORLD.groundY});   // ISLAND: Wendell and his boat, where he is
 if(NEW.opening&&ZONE.id==='startIsland'&&!coop.on&&!EDIT)G.opening=(await import('../opening/index.js')).createOpening({...GAME,...WORLD,scene,camera,renderer,sfx});   // OPENING: waking on the beach
+G.dangerMarks=NEW.dangerMarks&&!EDIT&&!EDITING&&!IS_TOWN?(await import('../marks/marks.js')).createMarks({G,st,scene,camera,renderer,enemies,player,atlas,sfx,zone:ZONE,bossScene,menuOpen,busy:()=>titleHolds()||coverUp()}):null;   // MARKS: how dangerous he is for you
 G.ambience=G.vale&&ZONE.openVale&&!ZONE.land&&NEW.valeSounds&&!EDIT?(await import('../audio/ambience.js')).createAmbience({player,foes:()=>enemies,demo:NEW.demo,here:()=>G.hero&&!G.film&&!coverUp()&&!document.body.classList.contains('inMenu')}):null;   // VALE SOUNDS: birds, wind and water
 if(NEW.controller)(await import('../controls/padRun.js')).padRun.join(G.pad=(await import('./pad.js')).createPadPlay());   // CONTROLLER: the buttons in the world
 startGame();
@@ -148,6 +150,7 @@ function frame(_,hidden){meter?.begin();   // FPS METER
   G.demo?.update(dt);G.demo?.frame(camera); // DEMO: people, quests, the talk's camera
   G.vale?.vista(camera);
   G.vale?.cull(camera); // OPENWORLD: draw only visible grove instances
+  G.dangerMarks?.update(dt);   // MARKS: after the camera
   {const at=bossScene.focus||player.position;sun.position.set(at.x,0,at.z).addScaledVector(sunDir,70);sun.target.position.set(at.x,0,at.z);}
   updateSharpness();updateCrowd(dt);   // SPEED: lighter bodies and the lamps that matter, after the camera
   const warm=warmFight();if(warm){G.warm=true;sendOne();}   // SPEED: one drawn frame of everything a fight needs

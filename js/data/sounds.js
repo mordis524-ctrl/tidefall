@@ -13,11 +13,13 @@
 //   echo     0 to 1: how much of the big-room echo      big    true = its own way to the speakers, past the shared compressor,
 //                                                            so a huge sound is not the one that gets pushed down most
 //   duck     seconds the music (and, for the first half second, every other sound) steps back for it
+import { ORREN_WISHES } from '../audio/orrenSounds.js';
 const DIR = 'assets/audio/sfx/';
 const wish = (id, seconds, volume, want, more = {}) => ({ files: Array.from({ length: more.takes || 1 }, (_, i) => DIR + id + (more.takes ? '_' + (i + 1) : '') + '.mp3'), here: false, seconds, volume, want, pitch: .03, ...more });
 const have = (...a) => ({ ...wish(...a), here: true });
 
 export const SOUNDS_DATA = {
+  ...ORREN_WISHES(wish),   // THE GUARDIAN: js/audio/orrenSounds.js
   // ---------- the ultimates: recorded Dec 22 (assets/audio/sfx/CREDITS.md). Chosen by measuring, nobody has listened to them yet ----------
   ultGather: have('ult_gather', .5, .75, 'A fast rising rush of air and light being pulled inward, cut off sharply at the end. Fantasy game.', { echo: .15, big: true, duck: .9, code: 0.8 }),
   ultWar:    have('ult_war', 2.6, 1, 'A deep war drum hit and a huge brass horn call at the same moment, a low thump, then the echo rolling away over stone walls. No voice.', { echo: .5, big: true, duck: 1.6, code: 1 }),
@@ -138,6 +140,7 @@ export const SOUNDS_DATA = {
   ...Object.fromEntries(Array.from({ length: 11 }, (_, i) => ['bellBeat' + i, wish('bell_beat_' + (i + 1), 1.4, .8, `Eleven Bells, bell ${i + 1} of 11 ringing out: the same note as its soft one, struck hard, with a deep thud under it.`, { echo: .45, big: true, code: 1.35, pitch: 0 })])),
 
   // ---------- boss scenes (js/boss/entrance.js). Not recorded yet: the sounds made in code play ----------
+  markHeals: wish('mark_heals', 2.4, .75, 'A small crack in glass closing with a soft click, then two warm bell notes, the second one higher. Quiet and happy.', { echo: .45, pitch: 0, code: .6 }),   // MARKS
   doorReady: have('door_ready', 1.2, .7, 'Two ghostly lamps lighting on an old stone gate: a soft whoosh and a low, inviting chime.', { echo: .5, big: true }),
   doorHands: have('door_hands', .5, .9, 'Two gloved hands pushing hard against a huge heavy wooden door, two dull thuds close together.', { echo: .4, big: true, duck: 6 }),
   doorOpen:  have('door_open', 1.8, 1, 'A giant ancient double door with brass fittings swinging open: deep groaning hinges, stone grinding, air rushing into a dark hall.', { echo: .6, big: true }),

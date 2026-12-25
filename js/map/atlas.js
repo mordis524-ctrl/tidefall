@@ -39,6 +39,7 @@ export function createAtlas({zone,arena,dungeon,hero,player,ready,pause}){
     log.trace(at);
     pins=map.vale?.survey(owner,log)||localPins(map,log);
     {const next=globalThis.tfDemo?.().pin();if(next)pins=[...pins,next];}   // DEMO: a star on the next step
+    if(map.marks)pins=map.marks.pins(owner,pins,owner?.lvl||1);   // MARKS: bosses he has seen (js/marks/markPins.js)
     if(coop.pins)pins=[...pins,...coop.pins()];   // CO-OP: the friend, and what the two of you point at
   }
   function note(){
@@ -72,6 +73,7 @@ export function createAtlas({zone,arena,dungeon,hero,player,ready,pause}){
   function redraw(){
     const pos=current()||at;
     view=full.draw({overall,at:pos,yaw,pins:overall?knownLands(owner):pins,log,focus,zoom,hot});
+    map.marks?.halo(get('.chartArea'),view?.hits||[]);   // MARKS
     less.disabled=zoom<=1;more.disabled=zoom>=style.maxZoom;
   }
   function center(point){
@@ -115,7 +117,7 @@ export function createAtlas({zone,arena,dungeon,hero,player,ready,pause}){
     for(const p of items){
       const row=document.createElement('button');
       row.pin=p;row.style.setProperty('--pin',p.color||ink.gold);
-      row.innerHTML=icon(p.icon)+'<span></span>';
+      row.innerHTML=(p.seal?'':icon(p.icon))+'<span></span>';if(p.seal)row.prepend(map.marks.chip(p));   // MARKS
       const name=row.lastChild;
       name.textContent=p.name;
       const detail=p.detail||(p.bell!=null?(p.here?'Current bell':'Lit bell'):wide&&p.id===zone.id?'Current zone':'');

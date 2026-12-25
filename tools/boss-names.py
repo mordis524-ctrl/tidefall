@@ -27,7 +27,14 @@ def tower():
     m=lambda R:[(31+x,y) for x,y in R]+[(31-x,y) for x,y in reversed(R)]
     return [m([(30,0),(30,-7),(22,-10),(16,-74),(27,-78),(27,-85),(17,-85),(17,-88)])[::1]+[],m([(17,-88),(17,-106),(20,-106),(18,-113),(10,-121),(3,-124),(2,-134)]),m([(10,-90),(10,-104)])[::-1]]
 NAMES['lighthouseCrab']=(F+'Fraunces_700Bold.ttf','THE LIGHTHOUSE CRAB','swash',7)
-DRAWN={('tollkeeper','O'):(bell,108),('vesperlock','O'):(lock,100)}
+# the O of Orren is his dial: a toothed rim. js/boss/nameArt.js puts the hands into it
+def dial():
+    N=16;rim=[]
+    for i in range(N):
+        for a,r in((-.30,50),(-.20,56),(.20,56),(.30,50)):t=(i+a)/N*6.2832;rim.append((52+r*math.sin(t),-50-r*math.cos(t)))
+    return [rim,[(52+38*math.sin(-i/36*6.2832),-50-38*math.cos(i/36*6.2832)) for i in range(36)]]
+NAMES['orren']=(F+'Fraunces_700Bold.ttf','KEEPER_OF_DUSK ORREN','swash',14)
+DRAWN={('tollkeeper','O'):(bell,108),('vesperlock','O'):(lock,100),('orren','O'):(dial,106)}
 DRAWN['lighthouseCrab','I']=(tower,62)
 def flat(font,ch,steps):
     gs=font.getGlyphSet();n=font.getBestCmap()[ord(ch)];p=DecomposingRecordingPen(gs);gs[n].draw(p);out=[];cur=[]
@@ -74,7 +81,7 @@ for id,(file,text,style,track) in NAMES.items():
             if style=='carved':cs=[simple(c,2.1) for c in cs]
             elif style=='forged':cs=[knock(simple(c,1.1),5) for c in cs]
             else:cs=[simple(c,.25) for c in cs]
-            if (id,ch) in DRAWN:cs,wide=DRAWN[id,ch][0](),DRAWN[id,ch][1];adv=wide/s
+            if (id,ch) in DRAWN and not(id=='orren' and '_' in word):cs,wide=DRAWN[id,ch][0](),DRAWN[id,ch][1];adv=wide/s
             let.append({'x':round(x,1),'w':round(adv*s,1),'d':''.join('M'+'L'.join(f'{a:.1f} {b:.1f}' for a,b in c)+'Z' for c in cs if len(c)>2)});x+=adv*s+track
         words.append({'w':round(x-track,1),'letters':let})
     res[id]={'style':style,'words':words}

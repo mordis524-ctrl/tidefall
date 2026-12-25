@@ -1,6 +1,24 @@
 # Next plan
 
-## START HERE (updated 2026-12-22, night)
+## START HERE (updated 2026-12-24, evening)
+**Decided by the owner, Dec 24 (evening), newest first. These win over anything older below.**
+- **Goal: Chapter 1 ready for testers.** Mechanics first. Story and cutscenes come last.
+- **Players should not reach level 20 in Chapter 1.** The level 20 classes get a deep dive of their own later.
+- **Bellwake grows by attaching new lands,** one at a time, each about the size of the Redmoon Coast.
+- **Special bosses get symbols** that tell players when to come back.
+- **The castle gets only its gate and its guardian for now.** The inside comes later. The guardian is beatable but brutal.
+- **The first new land** (being built, branch `tonight/new-land`, notes in docs/BLOOMLAND.md): one narrow pass from Bellwake is the only way in. Real hills, bright and whimsical, enemies about level 10 to 18, creatures of its own, two bosses you see from far away (about 17, and about 34: far too strong). Only the entrance of a huge crystal cavern. One high hill stays clear for a giant windmill, which comes in a few days. No story yet, and all names are working names.
+- **Cutscenes (Dec 24, 6:30 pm; plan only, nothing to build yet, it comes after the demo):**
+  - **Story scenes play live in the game,** the same way the boss entrances do. He is very happy with that quality.
+  - **Scenes are seen through the hero's eyes, and the hero is not shown.** This is the default for everything.
+  - **Never show the hero in a movie** (anything filmed or rendered ahead of time). This one is firm.
+  - **Not decided: whether a live scene may ever show the hero.** Maybe never, because later hero looks get wilder and may not fit the scene. If one scene really needs it, try a stand-in that the game swaps for the player's own hero (class, hair, colors), and check it with all five classes. Ask him first.
+  - **No Blender cutscenes for now** (Dec 24, 6:35 pm). They take too much time and usage, and polishing the game comes first. Maybe later, only if it is really needed: one at the end of each big story, no more. This replaces the earlier "2 or 3 big movies". A team fight may never happen.
+  - **A trailer is separate.** If one gets posted online someday, he is willing to spend a full day of rendering to make it perfect. Not now.
+  - Research, times and costs: docs/research/19-story-cutscenes.md on branch `claude/research-cutscenes`. Its suggestion to show the hero in live scenes is not approved.
+- Three chats build tonight: the jobs are on the message board in docs/ONE_WORLD.md.
+
+## START HERE, older (2026-12-22, night)
 **The big build is planned: docs/TONIGHT.md.** 23 jobs in three waves, with what "done" means, the files each one touches and the questions still open. Anyone building works from that page. This page keeps the decisions.
 
 **Next step: one planning chat.** The owner is closing his other chats. In the new one he talks everything through with Claude, then the two of them decide what can really be built and in what order. No building in that chat until he says go.

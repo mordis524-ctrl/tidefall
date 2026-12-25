@@ -19,7 +19,7 @@ const BACKDROP = new Set(['title', 'classPick', 'select']);   // TITLESCENE: scr
 // Class list (js/data/classes.js); each class is the start of a class line (js/data/classLines.js).
 import { initGraphicsRow } from './graphics/settingsRow.js';   // GRAPHICS: the High / Low choice in Settings
 import { initSizeRow } from './ui/size.js';   // INTERFACE SIZE: Small, Medium, Large in Settings
-import { initFullScreen } from './ui/fullScreen.js';   // FULL SCREEN: the button in Settings and in the pause menu
+import { initFullScreen } from './ui/wholeScreen.js';   // FULL SCREEN: the button in Settings and in the pause menu
 import { initControls } from './controls/controlsUi.js';   // WASD: the Movement choice in Settings
 import {CLASSES} from './data/classes.js';
 import {NEW} from './data/tonight.js';import {drawTiers} from './ui/difficulty.js';   // STORY

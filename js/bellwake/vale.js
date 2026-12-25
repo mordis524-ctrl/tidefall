@@ -24,6 +24,7 @@ import {clearings as demoSpots} from '../data/demo/places.js';
 import {createDemoVale} from '../demo/vale.js';   // DEMO
 import {shutGate} from './shutGate.js';
 import {VESPER_PLACE as GATE} from '../data/vesperlock.js';
+import {ORREN_PLACE as ORREN} from '../data/duskGuardian.js';   // THE GUARDIAN
 import {TREE_ROOM as ROOM} from '../data/petalWindow.js';
 import {createOrison} from '../boss/orison.js';
 import {whale,song} from './orisonKit.js';
@@ -280,7 +281,7 @@ export function createVale(env){
   const roam=wanderers(env,trip.state);
   const birds=aviary(env,trip.state);
   const vista=overlooks(env,trip.state);
-  const quest=village(env,trip.state),hamlet=villageLooks(env,trip.state),told={lines:()=>trip.state.note||trip.state.reading||quest.lines(),act:id=>{if(!trip.strange.act(id)&&!roam.act(id))quest.act(id);}},talk=NEW.demo?()=>{}/* DEMO: js/demo/valeTalk.js */:dialogue(told);
+  const quest=village(env,trip.state),hamlet=villageLooks(env,trip.state),told={lines:()=>trip.state.note||trip.state.reading||quest.lines(),act:id=>{if(!trip.strange.act(id)&&!roam.act(id)&&!birds.act(id))quest.act(id);}},talk=NEW.demo?()=>{}/* DEMO: js/demo/valeTalk.js */:dialogue(told);
   const draw=chart(env,trip),music=chorus(env,trip.state);
   const demo=trip.demo=NEW.demo?createDemoVale(env,trip,land,told):null;   // DEMO
   let bowed=0;const gate=NEW.vesperlock&&env.bossScene?.his?shutGate(env,trip.state):null;
@@ -308,10 +309,11 @@ export function createVale(env){
   ]);
   let review=query.has('play')&&starts.get(query.get('valeSpot'));
   if(gate&&query.get('bossTest')==='vesperlock')review=[GATE.door[0],GATE.door[1]+12];
-  globalThis.tfVale={player,gate,chunks:land.count,state:trip.state,giants:roam.brains};
+  if(birds.dusk&&query.get('bossTest')==='orren')review=ORREN.back;
+  globalThis.tfVale={player,gate,dusk:birds.dusk,chunks:land.count,state:trip.state,giants:roam.brains};
   return {
     people:[...folk,...letters].map(n=>({x:n.at[0],z:n.at[1]})), // WASD: a click walks up to them
-    gate,waiting:residentsWaiting,warm:()=>[...(warmResidents()||[]),...(demo?.warm?.()||[])]/* DEMO */, // SPEED: js/game/warmFight.js
+    gate,dusk:birds.dusk,waiting:residentsWaiting,warm:()=>[...(birds.dusk?.warm()||[]),...(warmResidents()||[]),...(demo?.warm?.()||[])]/* DEMO */, // SPEED: js/game/warmFight.js
     vista(cam){vista.frame(cam);demo?.frame(cam);},restore(cam){demo?.restore(cam);vista.restore(cam);},
     clickAt:(p,e)=>!!demo?.clickAt(p,e),demo,   // DEMO
     pollDoors:doors.poll,
@@ -320,6 +322,7 @@ export function createVale(env){
     
     // Open a view down the last stretch of road, easing back to combat framing before aggro.
     lookout(){
+      if(env.boss()?.type==='orren')return ORREN.north;   // THE GUARDIAN
       if(env.boss()?.type==='vesperlock')return GATE.north;
       const {x,z}=player.position,d=dist(x,z,den);
       return approach()*2.25+(3.1+5.2*T.MathUtils.smoothstep(d,12,24))*(1-T.MathUtils.smoothstep(d,32,51))

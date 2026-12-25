@@ -7,6 +7,8 @@
 export const AURAS = {
   homewardWings: { name: 'Homeward Wings', look: 'auraHomewardWings', earned: true, color: '#5dffe0',
     blurb: 'Folded wings of stained glass. They open when you dodge.' },
+  dawnChorus: { name: 'The Dawn Chorus', look: 'auraDawnChorus', earned: true, color: '#ffc860',
+    blurb: 'A few of the forty larks stay with you. They scatter when you dodge, and always come back.' },
   petalDrift: { name: 'Petal Drift', look: 'auraPetalDrift', starter: true, color: '#ff9ccf',
     blurb: 'Blossom petals drift around you on a soft breeze.' },
   runeOrbit:  { name: 'Rune Orbit', look: 'auraRuneOrbit', starter: true, color: '#8fd8ff',
