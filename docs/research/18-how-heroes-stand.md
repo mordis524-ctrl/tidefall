@@ -17,7 +17,7 @@ Not found: exact joint angles for Diablo or WoW. Our numbers are our own, set by
 
 ## Our rules (tools/blender-heroes/rig/stances.py)
 1. Arms hang from the shoulder, elbow 15 to 55 degrees, never behind the back. The wrist stays straight.
-2. One nearly straight leg carries the weight, the other is soft, its foot turned out.
+2. One nearly straight leg carries the weight, the other is soft, its foot turned out. The knees stay in line between hip and ankle: pushed outward they make bow legs.
 3. One sword: point ahead and low. A very big sword: arm wider, tip near the ground beside him. Two: arms open like a gate, points low and outward, one hand a little ahead.
 4. A shield hangs on the arm at his side.
 5. Look at it from four sides and from the game camera before it goes in.

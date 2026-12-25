@@ -8,7 +8,8 @@ What the owner saw (Dec 25): "weirdly bent". The elbows were winged out behind t
 The rules, from game animators and motion capture (docs/research/18-how-heroes-stand.md):
   arms hang from the shoulder and stay clear of the body, elbows soft (15 to 40 degrees), never behind the back
   the forearm carries the weapon, the wrist stays straight
-  one leg carries the weight and is nearly straight, the other is soft, its foot turned out; hips and shoulders tilt against each other
+  one leg carries the weight and is nearly straight, the other is soft, its foot turned out; the knees stay in line between hip and ankle
+  (Lk, Rk = where each knee points): pushed out they make bow legs (the owner, Dec 25, 12:32 am); hips and shoulders tilt against each other
   nothing is the same left and right; from above both weapons lie outside the body"""
 import json, struct, sys
 from pathlib import Path
@@ -40,16 +41,16 @@ Zr, Zd = -.054, -.060
 # THE WARRIOR, one sword: tall and calm, weight on his right leg, the sword hangs from a loose arm, point ahead of him and low
 WAR = dict(hip=(-.028, -.016, 0), hipR=(-14, 0, -2.5), spine=(9, -1, 4), head=(3, 2, -1), Lsh=(0, -2), Rsh=(-2, 0), frame=0, knee=6, bend=BEND,
            Rh=(.62, -.90, .10), Re=(.55, -.1, -1), Rb=(.36, -.50, .79), Rf=FIST, Lh=(.58, -.92, .06), Le=(.6, -.1, -1), Lb=(-.30, .05, .95), Lf=EASY,
-           Lt=(.150, 0, Zd + .13), Rt=(.130, 0, Zd - .07), Ly=(20, 0), Ry=(24, 0))
+           Lt=(.140, 0, Zd + .12), Rt=(.125, 0, Zd - .06), Ly=(14, 0), Ry=(20, 0), Lk=0, Rk=4)
 # a very big sword: the same calm body, the arm a little wider so guard and leg stay apart, the tip just above the ground beside him.
 # (Over the shoulder was tried on Dec 25: a wide guard ends up in his face.)
 BIG = dict(WAR, hipR=(-10, 0, -3), spine=(6, -2, 5), Rsh=(-3, 0), Rh=(.76, -.84, .06), Re=(.5, 0, -1), Rb=(.62, -.36, .70), Rt=(.150, 0, Zd - .08), Ry=(30, 0))
 # the Gladiator, one in each hand: arms open like a gate, points low and outward
 GLAD = dict(WAR, hip=(-.010, -.030, 0), hipR=(-12, 1, -1), spine=(8, 0, 2), Rh=(.80, -.80, .08), Rb=(.44, -.42, .79), Lh=(.76, -.76, .22), Le=(.55, -.2, -1), Lb=(.34, -.24, .91), Lf=FIST, Lt=(.170, 0, Zd + .14), Rt=(.165, 0, Zd - .10), Ry=(30, 0))
 # THE ROGUE: light, side on, front knee soft, blades low and open. The front one leads, the back one waits
-ROG = dict(hip=(-.022, -.014, -.012), hipR=(-20, 1, -2.5), spine=(9, 2, 4), head=(2, 2, 0), Lsh=(0, 4), Rsh=(-1, -4), frame=0, knee=6, bend=BEND,
+ROG = dict(hip=(-.020, -.006, -.010), hipR=(-20, 1, -2.5), spine=(9, 2, 4), head=(2, 2, 0), Lsh=(0, 4), Rsh=(-1, -4), frame=0, knee=6, bend=BEND,
            Lh=(.70, -.80, .36), Le=(.6, -.3, -1), Lb=(.16, -.02, .98), Lf=FIST, Rh=(.80, -.88, .00), Re=(.55, -.1, -1), Rb=(.42, -.36, .83), Rf=FIST,
-           Lt=(.115, 0, Zr + .13), Rt=(.115, 0, Zr - .08), Ly=(12, 0), Ry=(34, 0))
+           Lt=(.075, 0, Zr + .10), Rt=(.085, 0, Zr - .05), Ly=(6, 0), Ry=(20, 0), Lk=-2, Rk=2)
 STANCES = {
     'heroDawnguard': [('hero_dawnguard.glb', 'Idle', look(WAR, (1.8, (3, 2, -1)), (2.6, (18, 1, 0)), (3.6, (16, 1, 0)), (4.6, (-8, 2, -1)), seconds=6), 6, breathe(6)),
                       ('hero_dawnguard.glb', 'IdleBig', look(BIG, (1.8, (3, 2, -1)), (2.6, (18, 1, 0)), (3.6, (16, 1, 0)), (4.6, (-8, 2, -1)), seconds=6), 6, breathe(6, arms=.7)),

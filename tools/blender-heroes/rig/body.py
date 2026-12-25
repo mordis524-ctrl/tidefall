@@ -52,7 +52,7 @@ class Body:
             U, L, T = s + 'UpLeg', s + 'Leg', s + 'Foot'
             root = p['Hips'] + R['Hips'] @ off[U]; ft = np.array(k[a + 't']); yaw, pitch = k[a + 'y']
             goal = self.p[T] * [0, 1, 0] + [m * ft[0], ft[1], ft[2]]; face = about(np.array([0, 1., 0]), m * yaw * RAD) @ about(np.array([1., 0, 0]), pitch * RAD)
-            kn, an = ik(root, goal, np.linalg.norm(off[L]), np.linalg.norm(off[T]), about(np.array([0, 1., 0]), m * (yaw * .8 + k['knee']) * RAD) @ np.array([0, 0, 1.]))
+            kn, an = ik(root, goal, np.linalg.norm(off[L]), np.linalg.norm(off[T]), about(np.array([0, 1., 0]), m * float(np.ravel(k[a + 'k'])[0] if a + 'k' in k else yaw * .8 + k['knee']) * RAD) @ np.array([0, 0, 1.]))
             b0 = R['Hips'] @ self.R['Hips'].T; ru = turn(b0 @ (self.p[L] - self.p[U]), kn - root) @ b0 @ self.R[U]; put(U, ru); b1 = ru @ self.R[U].T
             put(L, turn(b1 @ (self.p[T] - self.p[L]), an - kn) @ b1 @ self.R[L]); own = np.arctan2(*(self.p[s + 'ToeBase'] - self.p[T])[[0, 2]])
             put(T, face @ about(np.array([0, 1., 0]), -own) @ self.R[T])
