@@ -7,7 +7,7 @@ The live game asks for the password first.
 When he says he is home and ready: send **one item at a time**, with its full link and its question, nothing else. He plays, he answers, you write his answer behind the item here, then send the next one. No long lists, no screenshots. Start with the demo (table below), then go down the list from the night. Turn a switch on only when he says yes.
 
 ## Skills that look like their marble buttons (branch skills/effects-match, switch `skillEffects`)
-**These links show the new looks only once the branch is on `main`** (the switch stays off, so nobody else sees a change). Part 1 of 2: Pack Signal, Piercing Shot and Venom Cloud come next.
+**These links show the new looks only once the branch is on `main`** (the switch stays off, so nobody else sees a change). All six are done.
 
 | What | Link | Ask him | Score | His answer |
 |---|---|---|---|---|
@@ -16,7 +16,17 @@ When he says he is home and ready: send **one item at a time**, with its full li
 | Briar Lash (Summoner, Q) | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&cls=summoner&lvl=24&new=skillEffects | Does it feel like a whip? Is the new crack sound right? | 8.5 | |
 | The Necromancer's two in a crowd, with the speed meter | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&cls=necromancer&lvl=24&new=skillEffects&horde&fps | Still smooth? What do Average and low say? | | |
 | Briar Lash in a crowd, with the speed meter | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&cls=summoner&lvl=24&new=skillEffects&horde&fps | The same | | |
-| The old looks, to compare | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&cls=necromancer&lvl=24 | | | |
+| The Necromancer's old looks, to compare | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&cls=necromancer&lvl=24 | | | |
+| Pack Signal (Summoner, W) | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&cls=summoner&lvl=24&new=skillEffects | A jade wolf runs, leaps and lands with a big paw print. Do you see the leap, or is it over too fast? | 8.5 | |
+| Piercing Shot (Ranger, Q) | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&cls=ranger&lvl=24&new=skillEffects | One long arrow with a bright trail goes through up to three enemies. Does it feel like it punches through? Is the sound right? | 8.5 | |
+| Venom Cloud (Rogue, W) | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&cls=rogue&lvl=24&new=skillEffects | A vial breaks, thick green poison rolls out. Is the throw too quick? Do you still see every enemy attack in it? | 8.5 | |
+| Pack Signal in a crowd, with the speed meter | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&cls=summoner&lvl=24&new=skillEffects&horde&fps | Still smooth? What do Average and low say? |  | |
+| Piercing Shot in a crowd, with the speed meter | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&cls=ranger&lvl=24&new=skillEffects&horde&fps | The same |  | |
+| Venom Cloud in a crowd, with the speed meter | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&cls=rogue&lvl=24&new=skillEffects&horde&fps | The same. This one covers the most of the screen |  | |
+| Pack Signal in the Ice Caverns | https://mordis524-ctrl.github.io/tidefall/?play&zone=iceCaverns&cls=summoner&lvl=24&new=skillEffects | Is the wolf still green enough there? | 8 | |
+| Old Pack Signal, to compare | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&cls=summoner&lvl=24 |  |  | |
+| Old Piercing Shot, to compare | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&cls=ranger&lvl=24 |  |  | |
+| Old Venom Cloud, to compare | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&cls=rogue&lvl=24 |  |  | |
 
 ## From the evening of Dec 24 (three chats), newest first
 | What | Link | Ask him | Score | His answer |

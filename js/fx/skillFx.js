@@ -162,6 +162,8 @@ function flight({ group, actor, origin }, speed) {
     world.position.copy(group.position).negate(); if (actor) { const a = actor.position; if (out.end < 0) { out.x = a.x; out.y = a.y; out.z = a.z; } if (actor.done && out.end < 0) out.end = t; } else { out.z = origin.z + speed * Math.min(t, .5); if (t > .5 && out.end < 0) out.end = .5; }
     const dx = out.x - origin.x, dz = out.z - origin.z; out.far = Math.hypot(dx, dz); if (out.far > .02) { out.ux = dx / out.far; out.uz = dz / out.far; } out.done = out.end >= 0; out.after = out.done ? t - out.end : 0; return out; } };
 }
+// lands that glow by themselves (Ice Caverns, Ember Depths) wash light paint out: there the model's own colors are deeper
+const deeper = () => ({ value: Math.min(1, (1 - lightNow()) / .36) }), DEEPER = 'c=pow(c,vec3(1.+.75*far))*(1.-.22*far);', dimmed = (s, k = lightNow()) => ({ ...s, fire: s.fire.map(c => c.map(v => v * k)) });
 // a flat picture on the floor (or in the air) painted by a small shader; q = -1 to 1 across it, y = forward
 let sheet = null; const flat = () => sheet ??= new T.PlaneGeometry(2, 2).rotateX(-Math.PI / 2).rotateY(Math.PI);
 const picture = (uniforms, code) => new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, toneMapped: false, uniforms: { t: { value: 0 }, k: { value: 0 }, alpha: { value: 1 }, ...uniforms },
@@ -187,17 +189,17 @@ const PAW = `uniform vec3 pale,jade,ink;
 
 // ---------- PACK SIGNAL ----------
 // run = the beat of the gallop, leap = 0 on the ground, 1 stretched out in the air, fall = the front paws come down on the enemy
-const WOLF = [`float kind=aux.x;
+const WOLF = [`${DEEPER}float kind=aux.x;
   if(kind>.5&&kind<2.5){bool front=kind<1.5;float ph=run+aux.z,s=sin(front?ph:ph+2.5),up=max(0.,cos(front?ph:ph+2.5));
     float a=front?mix(.20+.95*s,1.35-fall*.8,leap):mix(-.15+.95*s,-1.25,leap),b=front?mix(-1.25*up,-.35,leap):mix(-.9*up,-.25,leap);
     vec3 hip=vec3(0.,.86,front?.40:-.56),knee=vec3(0.,.44,front?.36:-.52);float w=smoothstep(.56,.36,position.y)*b,c=cos(w),d=sin(w);
     vec3 r=P-knee;P=knee+vec3(r.x,r.y*c+r.z*d,r.z*c-r.y*d);N=vec3(N.x,N.y*c+N.z*d,N.z*c-N.y*d);w=a*smoothstep(1.02,.74,position.y);c=cos(w);d=sin(w);r=P-hip;P=hip+vec3(r.x,r.y*c+r.z*d,r.z*c-r.y*d);N=vec3(N.x,N.y*c+N.z*d,N.z*c-N.y*d);}
   else if(kind>2.5&&kind<3.5)P+=vec3(sin(t*17.+aux.z),sin(t*21.+aux.z*1.7),.0)*.055*aux.y;
   else if(kind>3.5){P.x+=sin(t*13.-aux.y*3.)*.20*aux.y;P.y+=(sin(run-aux.y*1.5)*.16+leap*.12)*aux.y;}
-  float z=P.z-.05,g=sin(run+.9)*(1.-leap);P.y+=g*.13*(z*z-.35)+(1.-leap)*.05*cos(run);P.z*=1.+.07*g+.10*leap;`, 'uniform float run,leap,fall,t;'];
+  float z=P.z-.05,g=sin(run+.9)*(1.-leap);P.y+=g*.13*(z*z-.35)+(1.-leap)*.05*cos(run);P.z*=1.+.07*g+.10*leap;`, 'uniform float run,leap,fall,t,far;'];
 function wolfRun(ctx) {
-  const { group, s, origin } = ctx, fly = flight(ctx, s.speed), u = { alpha: { value: 1 }, hot: { value: 0 }, rim: { value: .85 }, glow: { value: lit(s.glow) }, run: { value: 0 }, leap: { value: 0 }, fall: { value: 0 }, t: { value: 0 } };
-  const holder = new T.Group(); fly.world.add(holder); holder.rotation.order = 'YXZ'; put(holder, wolf(), paint(u, ...WOLF), 5); const flame = put(holder, flamePlane(), fire(s), 4.5), F = flame.material.uniforms, flash = light({ group: fly.world, texture: ctx.texture }, s.glow);
+  const { group, s, origin } = ctx, fly = flight(ctx, s.speed), u = { alpha: { value: 1 }, hot: { value: 0 }, rim: { value: .85 }, glow: { value: lit(s.glow) }, run: { value: 0 }, leap: { value: 0 }, fall: { value: 0 }, t: { value: 0 }, far: deeper() };
+  const holder = new T.Group(); fly.world.add(holder); holder.rotation.order = 'YXZ'; put(holder, wolf(), paint(u, ...WOLF), 5); const flame = put(holder, flamePlane(), fire(dimmed(s)), 4.5), F = flame.material.uniforms, flash = light({ group: fly.world, texture: ctx.texture }, s.glow);
   const prints = put(fly.world, flat(), picture({ pale: { value: lit(s.pale) }, jade: { value: C(s.jade) }, ink: { value: C(s.ink) } }, `${PAW}void main(){vec4 c=pawPaint(q*.98);if(c.a*a<.01)discard;gl_FragColor=vec4(c.rgb,c.a*a*alpha);`), 2.2, s.prints), o = new T.Object3D(), steps = []; prints.instanceMatrix.setUsage(T.DynamicDrawUsage); prints.count = 0;
   const range = Math.max(1, (s.duration - (s.linger || 0) - .25) * s.speed); let goal = range, from = -1, last = 0;
   return (_, t) => {
@@ -237,8 +239,8 @@ function pawStamp(ctx) {
 // ---------- PIERCING SHOT ----------
 const shots = [];   // the newest arrows: { x, z, ux, uz } so a hit knows which way it went through
 function longShot(ctx) {
-  const { group, s, origin } = ctx, fly = flight(ctx, s.speed), u = { alpha: { value: 1 }, hot: { value: 0 }, rim: { value: .45 }, glow: { value: lit(s.glow) } }, me = { x: origin.x, z: origin.z, ux: 0, uz: 1 }; shots.unshift(me); shots.length = Math.min(4, shots.length);
-  const holder = new T.Group(), arrow = put(holder, longArrow(), paint(u), 5); fly.world.add(holder); holder.rotation.order = 'YXZ';
+  const { group, s, origin } = ctx, fly = flight(ctx, s.speed), u = { alpha: { value: 1 }, hot: { value: 0 }, rim: { value: .45 }, glow: { value: lit(s.glow) }, far: deeper() }, me = { x: origin.x, z: origin.z, ux: 0, uz: 1 }; shots.unshift(me); shots.length = Math.min(4, shots.length);
+  const holder = new T.Group(), arrow = put(holder, longArrow(), paint(u, DEEPER, 'uniform float far;'), 5); fly.world.add(holder); holder.rotation.order = 'YXZ';
   // the trail: a white heart in lime, torn at its end, with thin lines of wind at both sides
   const trail = put(fly.world, flat(), picture({ hotC: { value: lit(s.white) }, lime: { value: lit(s.lime) }, deep: { value: C(s.deep) }, tail: { value: 0 }, L: { value: 1 } }, `uniform vec3 hotC,lime,deep;uniform float tail,L;
     void main(){float u=.5-.5*q.y,x=q.x,m=u*L;   // u = 0 at the arrow, 1 at the end; m in meters

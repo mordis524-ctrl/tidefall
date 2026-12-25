@@ -1,5 +1,5 @@
 // SKILL EFFECTS WITH A FRIEND: the host casts, the guest's screen must draw it on the right body, hit nothing, and break nothing.
-//   node tools/skills/coop.mjs [picture folder]     (BOT_MODULES, BOT_CHROME as in tools/coop/run.mjs)
+//   node tools/skills/coop.mjs [picture folder]   (about 2 minutes)     (BOT_MODULES, BOT_CHROME as in tools/coop/run.mjs)
 import fs from 'node:fs'; import { openDuo, server } from '../coop/run.mjs';
 const dir = process.argv[2]; if (dir) fs.mkdirSync(dir, { recursive: true }); let bad = 0; const ok = (n, yes, more = '') => { if (!yes) bad++; console.log((yes ? 'ok    ' : 'WRONG ') + n, yes ? '' : JSON.stringify(more)); };
 const d = await openDuo({ seed: 123, lag: 60, jitter: 30, extra: '&new=skillEffects', w: 960, h: 600 }), P = d.page;
@@ -21,4 +21,12 @@ ok('bones burst off once at the end, and the ribs came only once', r.more.filter
 await P.evaluate(async () => { saw.length = 0; press('W'); await wait(.2); }); await shot('spear'); r = await P.evaluate(async () => { await wait(1); return saw.slice(); }); ok('the spear flies on the friend\'s screen', r.filter(x => x[0] === 'boneThrow').length === 1, r);
 await P.evaluate(async () => { await become('summoner'); press('Q'); await wait(.3); }); await shot('vine'); r = await P.evaluate(async () => { await wait(1.5); return saw.slice(); });
 ok('the vine cracks and wraps on the friend\'s screen', r.some(x => x[0] === 'vineWhip') && r.some(x => x[0] === 'vineCoil'), r); ok('the friend\'s screen hits nothing by itself', await P.evaluate(() => sent) === 0);
+// part 2: the wolf, the arrow, the vial. Each must show once, start at the caster and end on both screens
+const bodies = () => P.evaluate(() => { let n = 0; F.guest.duo.I.fx.forEach(f => f.mesh.traverse(o => { if (o.userData.shared) n++; })); return n; });
+await P.evaluate(async () => { saw.length = 0; press('W'); await wait(.22); }); ok('the friend sees the wolf itself', await bodies() > 0); await shot('wolf'); r = await P.evaluate(async () => { await wait(1.8); return saw.slice(); });
+ok('the wolf runs and lands on the friend\'s screen', r.filter(x => x[0] === 'wolfRun').length === 1 && r.filter(x => x[0] === 'pawStamp').length === 1, r); ok('nothing of it stays behind', await bodies() === 0, await bodies());
+await P.evaluate(async () => { await become('ranger'); press('Q'); await wait(.2); }); await shot('arrow'); r = await P.evaluate(async () => { await wait(1.6); return saw.slice(); });
+ok('the long arrow flies and punches through on the friend\'s screen', r.filter(x => x[0] === 'longShot').length === 1 && r.some(x => x[0] === 'punchThrough'), r); ok('nothing of it stays behind', await bodies() === 0, await bodies());
+await P.evaluate(async () => { await become('rogue'); press('W'); await wait(.12); }); await shot('vial'); await P.evaluate(() => wait(.9)); await shot('poison'); r = await P.evaluate(async () => { await wait(5); return saw.slice(); });
+ok('one vial and one cloud on the friend\'s screen', r.filter(x => x[0] === 'venomVial').length === 1, r); ok('nothing of it stays behind', await bodies() === 0, await bodies()); ok('still nothing hit by the friend\'s screen', await P.evaluate(() => sent) === 0);
 console.log(d.errors.length ? 'ERRORS\n' + [...new Set(d.errors)].join('\n') : 'no page errors'); if (d.errors.length) bad++; console.log(bad ? bad + ' wrong' : 'all good'); await d.close(); server.close();
