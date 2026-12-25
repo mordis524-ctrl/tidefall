@@ -19,7 +19,7 @@ function spotAt(p){const c=dungeon?.info().chest;
   return [...(c&&!c.open?[c]:[]),...(G.vale?.people||[])].find(s=>Math.hypot(s.x-p.x,s.z-p.z)<scheme().clickSpotM);}
 // The mouse button goes down on the world: fight, walk to a chest or villager, or nothing on bare ground.
 export function wasdPress(p){
-  const foe=pickEnemy(p),spot=!foe&&spotAt(p);
+  const foe=pickEnemy(p);if(G.select?.first(foe)){G.held=false;return;}/* PEACE: the first click only picks it */const spot=!foe&&spotAt(p);
   st.target=foe;G.moving=!!spot;chase=!!foe&&!moveDir();
   if(spot)moveTo.set(spot.x,0,spot.z);}
 

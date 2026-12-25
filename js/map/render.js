@@ -89,9 +89,17 @@ export function sizeOf(el){
   return s;
 }
 
+// A soft red light that breathes, twice in three seconds. Outside the small map it sits on its edge, on that side.
+function alarm(g,[x,y],w,h){
+  const m=15,cx=w/2,cy=h/2,dx=x-cx,dy=y-cy,k=Math.min(1,(w/2-m)/Math.max(1e-3,Math.abs(dx)),(h/2-m)/Math.max(1e-3,Math.abs(dy)));
+  x=cx+dx*k;y=cy+dy*k;const beat=.5-.5*Math.cos(performance.now()/1000*Math.PI*1.33),r=9+9*beat,f=g.createRadialGradient(x,y,1,x,y,r);
+  f.addColorStop(0,'#ff3046');f.addColorStop(.35,'#ff3046bb');f.addColorStop(1,'#ff304600');
+  g.save();g.globalAlpha=.35+.65*beat;g.fillStyle=f;g.beginPath();g.arc(x,y,r,0,7);g.fill();
+  g.globalAlpha=.6+.4*beat;g.fillStyle='#ffe3dc';g.beginPath();g.arc(x,y,3.2,0,7);g.fill();g.restore();
+}
 export function painter(canvas,model,mini=false){
   let hits=[],w,h,back,fog,clouds,stamp;
-  function draw({overall,focus,zoom=1,at,yaw,pins,log,hot}){
+  function draw({blink,overall,focus,zoom=1,at,yaw,pins,log,hot}){
     ({w,h}=mini?sizeOf(canvas):{w:canvas.clientWidth,h:canvas.clientHeight});
     if(!w||!h)return;
     const pixel=mini?2:Math.min(2,Math.max(1,devicePixelRatio));
@@ -192,6 +200,7 @@ export function painter(canvas,model,mini=false){
       badge(g,p,x,y,overall?style.worldPin:p.minor?r*.78:r,hot===p||p.here);
       if(overall)tag(g,w,h,x,y+34,p.name,c.text,15);
     }
+    if(blink&&mini)alarm(g,point(blink.at),w,h);   // FLUTTER: a boss far too strong, for a few seconds
     if(!overall)arrow(g,here,yaw,mini?style.smallArrow:style.arrow);
     if(!mini){
       const target=hits.find(hit=>hit.p===hot);

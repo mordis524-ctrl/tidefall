@@ -10,6 +10,8 @@ import { finish, step as loadStep, up as coverUp, waiting as coverWaits } from '
 import { titleFrame, titleShown } from '../title/titleScene.js';
 import { $, camera, renderer, rng, scene, sun, sunDir, toonOf } from '../core.js';
 import { bossMusic } from '../music.js';
+import { picked } from '../story/facts.js';
+import { update as speakOn } from '../ui/spoken.js';   // FLUTTER + STORIES: words while the game goes on
 import { reportFacts } from '../ui/report.js';   // REPORT
 import { fetchSounds, getVolume, sfx, soundAllowed } from '../audio.js';
 import { bonus } from '../pets/petBonuses.js';
@@ -26,7 +28,7 @@ import { NEW } from '../data/newLooks.js';
 import '../data/tonightSwitches.js';   // MARKS + ORREN: puts tonight's switches into NEW
 import { coop } from '../coop/state.js';   // CO-OP
 import { holds as titleHolds, tick as titleTick } from '../zoneTitle/zoneTitle.js';   // ZONE TITLES
-import { bossScene, updateOffScreen, BOSS_WAVE, BRAINS, EDITING, G, IS_TOWN, LAB, SPAWNS, banner, bossChest, butterfly, composer, dropItem, dungeon, 
+import { basicAttack, bossScene, updateOffScreen, BOSS_WAVE, BRAINS, EDITING, G, IS_TOWN, LAB, SPAWNS, banner, bossChest, butterfly, composer, dropItem, dungeon, 
   elites, enemies, engine, fireFx, fx, heroModel, hurtPlayer, labTick, lens, looks, makeEnemy, marker, minions, 
   petFollow, pickType, player, rares, revealLater, revealTreasure, runTreasure, safeSpot, saveNow, souls, spawnBoss, 
   st, poof, clearAim, startGame, startWave, stones, tickHits, tickStatuses, toast, travel, updBossSys, updateArrows, updateCamera, updateEnemies, updateHero, 
@@ -46,6 +48,7 @@ G.vale=ZONE.openVale?(ZONE.land?.make==="bloom"?(await import("../land/bloom/ind
   hero:()=>G.hero,save:saveNow,enter:travel.enter, // OPENWORLD: door discovery and run transfer
   travelTo(x,z){camera.position.x+=x-player.position.x;camera.position.z+=z-player.position.z;player.position.set(x,.02,z);G.moving=G.held=false;st.target=st.pick=null;}, // OPENWORLD:
   local(type,x,z,def){makeEnemy(type,x,z,def);return enemies.at(-1);}, // Bellwake named encounters
+  reach:()=>basicAttack().rangeM, // THE GUARDIAN: from how far the hero strikes
   look:(id,o)=>visuals.play(id,o), // GIANTS: big looks of the world bosses (js/fx/valeGiantFx.js)
   shake(v){G.shake=Math.max(G.shake,v);},puff:(x,z)=>poof(x,z,1),clearAim, // STRANGE:
   gold(n=0){if(n){st.gold=Math.max(0,st.gold+n);$('gold').textContent=st.gold+' gold';G.saveSoon=true;}return st.gold;}, // STRANGE: the honest thief
@@ -63,6 +66,11 @@ G.favors=createFavors({...GAME,...WORLD}); // FAVORS: the people you helped, onc
 if(boatHere(ZONE.id)&&!EDIT)G.boatTrip=(await import('../island/boatTrip.js')).createBoatTrip({zone:ZONE.id,scene,player,camera,G,st,moveTo,travel,sfx,coop,groundY:WORLD.groundY});   // ISLAND: Wendell and his boat, where he is
 if(NEW.opening&&ZONE.id==='startIsland'&&!coop.on&&!EDIT)G.opening=(await import('../opening/index.js')).createOpening({...GAME,...WORLD,scene,camera,renderer,sfx});   // OPENING: waking on the beach
 G.dangerMarks=NEW.dangerMarks&&!EDIT&&!EDITING&&!IS_TOWN?(await import('../marks/marks.js')).createMarks({G,st,scene,camera,renderer,enemies,player,atlas,sfx,zone:ZONE,bossScene,menuOpen,busy:()=>titleHolds()||coverUp()}):null;   // MARKS: how dangerous he is for you
+G.flutter=NEW.butterflyFriend&&!EDIT&&!EDITING&&!LAB?(await import('../butterfly/friend.js')).createButterflyFriend({scene,player,G,st,enemies,zone:ZONE.id,groundY:WORLD.groundY,walkable:WORLD.walkable,sfx,atlas,bossScene,boat:()=>G.boatTrip,
+  hidden:()=>!!G.opening&&!picked(G.hero,'opening.done')||document.documentElement.classList.contains('qTalking')||document.documentElement.classList.contains('landFilmOn')||titleHolds()||coverUp()}):null;   // FLUTTER: the blue butterfly at your side
+G.select=NEW.wanderers&&!EDIT&&!EDITING?(await import('../peace/select.js')).createSelect({scene,camera,player,groundY:WORLD.groundY,sfx}):null;   // PEACE: the first click only picks a peaceful creature
+G.stories=NEW.bossStories&&!EDIT&&!EDITING&&!LAB?(await import('../stories/bossStories.js')).createStories({G,demo:NEW.demo,test:PARAMS.get('bossStory'),
+  isFree:()=>G.running&&!G.paused&&!st.dead&&!menuOpen()&&!bossScene.active&&!(G.bannerT>0)&&!titleHolds()&&!coverUp()&&!document.querySelector('dialog[open],#inv.open')&&!document.documentElement.classList.contains('qTalking')&&!enemies.some(e=>!e.dead&&!e.calm&&Math.hypot(e.g.position.x-player.position.x,e.g.position.z-player.position.z)<14)}):null;   // STORIES: who the boss was
 G.ambience=G.vale&&ZONE.openVale&&!ZONE.land&&NEW.valeSounds&&!EDIT?(await import('../audio/ambience.js')).createAmbience({player,foes:()=>enemies,demo:NEW.demo,here:()=>G.hero&&!G.film&&!coverUp()&&!document.body.classList.contains('inMenu')}):null;   // VALE SOUNDS: birds, wind and water
 if(NEW.controller)(await import('../controls/padRun.js')).padRun.join(G.pad=(await import('./pad.js')).createPadPlay());   // CONTROLLER: the buttons in the world
 startGame();
@@ -162,7 +170,7 @@ function frame(_,hidden){meter?.begin();   // FPS METER
   travel.tick(G.t);
   bossChest.update(dt,G.t,player.position,G.running);
   if(revealLater&&G.running&&!titleHolds()&&!menuOpen()&&!$('hatch').classList.contains('on'))revealTreasure();
-  butterfly?.update(G.running?dt:0,player.position);   // BUTTERFLY   // BOSSCHEST: glow, walk-up / click to open
+  butterfly?.update(G.running?dt:0,player.position);G.flutter?.update(G.running&&!G.paused?dt:0);G.stories?.update(dt);G.select?.update(G.running&&!G.paused?dt:0);speakOn(dt,G.running&&!G.paused&&!menuOpen()&&!bossScene.active);   // BUTTERFLY + FLUTTER   // BOSSCHEST: glow, walk-up / click to open
   updateScenery();
   updateHud(dt);
   petFollow.update(dt,!!G.hero&&!G.showcase&&!G.paused);

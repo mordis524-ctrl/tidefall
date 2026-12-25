@@ -1,11 +1,12 @@
 // THE GATE OF LARKGLASS AND WHO GUARDS IT (switch `duskGuardian`): a sealed gate at the foot of the great tower, and Orren in front of it, a
 // clock that stopped. js/bellwake/aviary.js runs Vessa's little quest and asks this file about him. Numbers and words: js/data/duskGuardian.js.
 //   const dusk = duskGate(env, state);   dusk.update(t, dt, ready)   ready = his watch is beaten, so he may wake
+//   The first time he wakes by himself. Once you have met him he only wakes if you want it: click him and choose, click twice to strike him, or hit him with an ability.
 //   dusk.beaten   this hero has beaten him     dusk.again()   you fell: he waits for you, no watch before him     dusk.act(id)   the choice in the box
 // The gate stays shut whatever happens. Four windows over it are lit. When he falls, somebody inside puts them out (dusk.lights, called by his
 // last scene, js/boss/acts/orren.js), and they stay dark for this hero.
 import * as T from 'three';
-import { ORREN_PLACE as AT, ORREN_WORDS as SAY, ORREN_LEVEL } from '../data/duskGuardian.js';
+import { ORREN_PLACE as AT, ORREN_ROAD as ROAD, ORREN_WORDS as SAY, ORREN_LEVEL } from '../data/duskGuardian.js';
 import { lacquer as p } from '../data/larkglass.js';
 import { spawnModel } from '../models.js';
 import { orrenSkin } from '../fx/orrenSkin.js';
@@ -47,7 +48,7 @@ export function duskGate(env, state) {
   // the light of the rooms behind: four panes and the line under the gate
   const on = new T.Color(p.lamp).multiplyScalar(2.4), off = new T.Color('#1c1436'), panes = WINDOWS.map(y => { const m = new T.Mesh(new T.PlaneGeometry(.72, .86), new T.MeshBasicMaterial({ color: on.clone(), toneMapped: false })); m.position.set(0, y, .06); m.userData.painted = true; root.add(m); return { m, k: 1, to: 1 }; });
   const under = duskPlane(4.6, 1.5, 'float x=abs(p.x)/2.3, z=(p.y+.75)/1.5; float walk=1.-.75*smoothstep(.20,.05,abs(p.x/2.3-sin(t*.23)*1.7)); c=mix(d_gold,d_light,.3); a=smoothstep(1.,.55,x)*pow(1.-z,2.2)*(.62+.08*sin(t*2.1))*walk;', {}, { order: 2, y: .30 }); under.position.z = 1.5; root.add(under);
-  let statue = null, solid = false, busy = false, gone = false, t = 0, light = 4, called = false, test = new URLSearchParams(location.search).get('bossTest') === 'orren';
+  let statue = null, solid = false, busy = false, gone = false, t = 0, light = 4, called = false, test = new URLSearchParams(location.search).get('bossTest') === 'orren'; const sure = test;   // sure = his test page: there he wakes by himself every time
   // his name and level over his head while he sleeps, like every world boss. DANGER MARKS (js/marks/marks.js) put the seal beside it
   let plate = null, told = 0, stand = null; const G0 = () => env.game?.G;
   function name(yes) {
@@ -55,6 +56,30 @@ export function duskGate(env, state) {
     if (yes && told !== level) { told = level; const cv = plate?.material.map.image || Object.assign(document.createElement('canvas'), { width: 640, height: 64 }), g = cv.getContext('2d'); g.clearRect(0, 0, 640, 64); g.fillStyle = p.ink; g.beginPath(); g.roundRect(2, 2, 636, 60, 22); g.fill(); g.font = 'bold 38px Georgia'; g.textAlign = 'center'; g.fillStyle = p.sun; g.fillText('Lv ' + level + '  ' + scenes.nameOf('orren'), 320, 45, 610);
       if (!plate) { const map = new T.CanvasTexture(cv); map.colorSpace = T.SRGBColorSpace; plate = new T.Sprite(new T.SpriteMaterial({ map, depthTest: false, depthWrite: false, toneMapped: false })); plate.scale.set(7.4, .74, 1); plate.position.y = 7.15; plate.renderOrder = 14; const g2 = new T.Group(); g2.position.set(AT.spot[0], 0, AT.spot[1]); g2.add(plate); scene.add(g2); stand = { type: 'orren', g: g2, def: { name: scenes.nameOf('orren'), level, boss: true }, nameTag: plate, swing: 0, aim: 0 }; } else plate.material.map.needsUpdate = true; stand.def.level = level; }
     if (stand) { stand.g.visible = yes; M?.stand(stand, yes); }
+  }
+  // THE ROAD TO HIM: the camera steps back until all of him is in the picture, and comes home before he can wake (js/bellwake/vale.js reads `view`)
+  const sm = T.MathUtils.smoothstep, onRoad = () => player.position.z > AT.spot[1] ? 1 - sm(Math.abs(player.position.x - AT.spot[0]), ...ROAD.side) : 0;
+  let view = 0, tickIn = .4, tock = false;
+  function road(dt, there) {
+    const d = range(...AT.spot), want = there && !env.enemies.some(e => !e.dead && !e.calm && Math.hypot(e.g.position.x - player.position.x, e.g.position.z - player.position.z) < 15) ? onRoad() * (1 - sm(d, ROAD.opens[1], ROAD.opens[0])) * sm(d, ROAD.closes[1], ROAD.closes[0]) : 0; view += (want - view) * (1 - Math.exp(-dt * ROAD.ease)); if (view < .001) view = 0;
+    const K = ROAD.tick; if (!there || d > K.from) { tickIn = Math.min(tickIn, .4); return; } if ((tickIn -= dt) > 0) return; tickIn = K.every; tock = !tock;
+    const k = 1 - Math.max(0, Math.min(1, (d - K.near) / (K.from - K.near))); sfx(tock && d < K.heavy ? 'orrenTock' : 'orrenTick', { volume: K.soft + (K.loud - K.soft) * k * k });
+  }
+  // WAKING HIM BY HAND
+  const ray = new T.Raycaster(), foot = new T.Vector3(AT.spot[0], .4, AT.spot[1]), crown = new T.Vector3(AT.spot[0], 6.6, AT.spot[1]), known = () => wins() > 0 || met() > 0 && !sure;
+  let picked = 0, strike = false, idle = 0; const reach = () => Math.max(3.1, Math.min(7.5, env.reach?.() || 0));
+  const guards = () => env.enemies.some(e => !e.dead && !e.calm); let hint = 0;
+  const sleeps = () => !!statue?.body.visible && !busy && !gone && known() && !scenes.active && !env.boss() && !st.dead, canWake = () => sleeps() && !guards();   // his guards first: they'd stand in the middle of his scene
+  function rouse() { if (!canWake()) return false; called = true; strike = false; picked = 0; if (range(...AT.center) < AT.near + 6 && !st.jump && !st.dodge) { called = false; wake(); } return true; }   // in the air: he wakes when you land
+  // a click on him, anywhere on his body: the first one walks up to him (the choice opens by itself), the second one means it
+  function clickAt(e) {
+    if (!sleeps() || !e || range(...AT.spot) > 26) return false; ray.setFromCamera({ x: e.clientX / innerWidth * 2 - 1, y: 1 - e.clientY / innerHeight * 2 }, env.camera); if (ray.ray.distanceSqToSegment(foot, crown) > 1.9) { picked = 0; strike = false; return false; }
+    if (guards()) { if (t > hint) { hint = t + 9; toast(SAY.guards); } picked = 0; strike = false; return false; }   // the click goes on to whoever is there
+    if (picked > 0) { strike = true; } else { sfx('orrenDraw'); toast(SAY.picked); } picked = 8; idle = 0; st.target = null; const a = Math.atan2(player.position.x - AT.spot[0], player.position.z - AT.spot[1]); env.game.moveTo.set(AT.spot[0] + Math.sin(a) * 2.6, 0, AT.spot[1] + Math.cos(a) * 2.6); env.game.G.moving = true; env.game.G.held = false; return true;
+  }
+  function hand(dt) {
+    if (picked > 0) picked -= dt; if (!strike) return; idle = env.game.G.moving ? 0 : idle + dt;
+    if (range(...AT.spot) < reach()) { player.rotation.y = Math.atan2(AT.spot[0] - player.position.x, AT.spot[1] - player.position.z); st.swing = .25; sfx('swing'); sfx('block'); env.game.G.moving = false; rouse(); } else if (idle > .4) strike = false;
   }
   const post = { x: AT.spot[0], z: AT.spot[1], r: 1.35 };
   function wall(yes) { if (yes === solid) return; solid = yes; if (yes) circles.push(post); else { const i = circles.indexOf(post); if (i >= 0) circles.splice(i, 1); } }
@@ -65,9 +90,9 @@ export function duskGate(env, state) {
   const lights = (n, now) => { light = n; panes.forEach((w, i) => { w.to = i >= 4 - n ? 1 : 0; if (now) w.k = w.to; }); };   // they go out from the gate upward: whoever does it is climbing
   function reset() { busy = false; gone = false; called = false; lights(wins() ? 0 : 4, true); }
   function wake() { if (busy) return; busy = true; show(false); scenes.wakeOrren(); }
-  const near = () => range(...AT.spot) < 4.2;
+  const near = () => range(...AT.spot) < 4.2, self = { prop: true, hit() { rouse(); } };
   function update(time, dt, ready) {
-    t += dt; const far = range(...AT.gate), G = env.boss(), his = G?.type === 'orren', close = far < 62; if (his) state.shut = true; else if (busy) state.shut = false; root.visible = close; if (!close) { if (!his && !scenes.active) gone = false; show(false); return; }
+    t += dt; road(dt, !!statue?.body.visible && !busy && !gone && !scenes.active && !st.dead); hand(dt); const far = range(...AT.gate), G = env.boss(), his = G?.type === 'orren', close = far < 62; if (his) state.shut = true; else if (busy) state.shut = false; root.visible = close; if (!close) { if (!his && !scenes.active) gone = false; show(false); return; }
     for (const w of panes) { w.k += Math.sign(w.to - w.k) * Math.min(Math.abs(w.to - w.k), dt * 5); w.m.material.color.lerpColors(off, on, w.k * (.93 + .07 * Math.sin(t * 5 + w.m.position.y * 9))); }
     set(under, { t, fade: light ? 1 : Math.max(0, under.material.uniforms.fade.value - dt * .8) });
     if (test && !G && !scenes.active && !gone) { test = false; wake(); return; }
@@ -75,16 +100,20 @@ export function duskGate(env, state) {
     if (gone) { if (light && wins()) lights(0); if (range(...AT.center) > 40) gone = false; return; }
     show(true); if (statue) orrenSkin.force(.10);
     if (st.dead || scenes.active || G) return;
-    if ((wins() ? called : ready) && !st.jump && !st.dodge && range(...AT.center) < AT.near && !env.enemies.some(e => !e.dead && !e.calm)) { called = false; wake(); return; }
-    if (near() && !state.reading && !env.enemies.some(e => !e.dead && !e.calm)) state.reading = wins() ? [scenes.nameOf('orren'), SAY.later, [[SAY.again.text, SAY.again.id]]] : ready ? null : [scenes.nameOf('orren'), SAY.asleep, []];
+    if ((known() ? called : ready) && !st.jump && !st.dodge && range(...AT.center) < AT.near && !env.enemies.some(e => !e.dead && !e.calm)) { called = false; wake(); return; }
+    if (near() && !state.reading && !env.enemies.some(e => !e.dead && !e.calm)) state.reading = wins() ? [scenes.nameOf('orren'), SAY.later, [[SAY.again.text, SAY.again.id]]] : known() ? [scenes.nameOf('orren'), SAY.sleeps, [[SAY.wake.text, SAY.wake.id]]] : ready ? null : [scenes.nameOf('orren'), SAY.asleep, []];
   }
   reset();
   return {
     update, reset, lights, wake,
+    get stand() { return stand?.g.visible ? stand : null; },   // FLUTTER: he stands there and is no enemy yet
     get beaten() { return wins() > 0; }, get met() { return met() > 0; }, get fighting() { return busy; }, get gone() { return gone; },
     // you fell: he waits. Beaten before and called back = he wakes again as well
-    again() { busy = false; gone = false; called = wins() > 0; show(true); },
-    act(id) { if (id !== SAY.again.id || !near() || busy) return false; called = true; sfx('orrenWind'); if (range(...AT.center) < AT.near + 6) { called = false; wake(); } return true; },
+    again() { busy = false; gone = false; called = false; show(true); },
+    act(id) { if (id !== SAY.again.id && id !== SAY.wake.id || !near() || busy) return false; sfx('orrenWind'); return rouse(); },
+    clickAt, get view() { return view; },
+    // an ability that reaches him counts as hitting him: `struck` for everything the ability engine flies (js/game/systems.js), `cast` for the Warrior's own
+    struck: () => canWake() ? [{ ref: self, x: AT.spot[0], z: AT.spot[1], r: 1.5 }] : [], cast(slot) { if (slot !== 'S' && slot !== 'P' && canWake() && range(...AT.spot) < 5.2) rouse(); },
     fell() { toast(SAY.won); setTimeout(() => toast(SAY.sealed), 3400); },
     warm: () => { show(true); const b = statue?.body; if (b) b.visible = true; return []; },
   };

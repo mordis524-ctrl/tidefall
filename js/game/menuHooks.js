@@ -11,6 +11,7 @@ import { G, IS_TOWN, TIER, applyLook, bag, clearRun, heroSnapshot, looks, openHu
   setBarIcons, showShop, showSkills, showTip, sndLabel, soulUi, st, stage, toast, travel } from './index.js';
 
 initMenus({
+  hero:()=>G.hero,   // STORIES
   openHub,   // HUB: pause menu Skills / Pets / Souls / Wardrobe open the hub on that tab
   souls:()=>soulUi.open(),   // SOULS: Pause menu > Souls
   play:playSaved,

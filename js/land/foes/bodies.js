@@ -7,10 +7,11 @@
 import * as THREE from 'three';
 import { fetchBody, puppet } from '../../dungeons/checkBodies.js';
 import { BLOOM_FILES, bloomBodies } from './bloomBodies.js';   // BLOOM:
+import { WANDER_FILES, wanderBodies } from './wanderBodies.js';   // PEACE: Bellwake's
 
-const FILES = { sourGrapes: 'wild_grapes', strawBoss: 'wild_straw', downspout: 'wild_spout', strayGate: 'wild_gate', stack: 'wild_stack', goodCoat: 'wild_coat', grape: 'wild_grape', bird: 'wild_bird', stone: 'wild_stone', ...BLOOM_FILES };
+const FILES = { sourGrapes: 'wild_grapes', strawBoss: 'wild_straw', downspout: 'wild_spout', strayGate: 'wild_gate', stack: 'wild_stack', goodCoat: 'wild_coat', grape: 'wild_grape', bird: 'wild_bird', stone: 'wild_stone', ...BLOOM_FILES, ...WANDER_FILES };
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), step = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); }, S = Math.sin, C = Math.cos, TAU = 6.2832;
-const LANDS = { bloomland: Object.keys(BLOOM_FILES) }; LANDS.redmoon = Object.keys(FILES).filter(k => !(k in BLOOM_FILES));   // BLOOM: a land only ever loads its own pictures
+const LANDS = { bloomland: Object.keys(BLOOM_FILES), bellwake: Object.keys(WANDER_FILES) }; LANDS.redmoon = Object.keys(FILES).filter(k => !(k in BLOOM_FILES) && !(k in WANDER_FILES));   // BLOOM: a land only ever loads its own pictures
 export const bodyIds = LANDS.redmoon;
 const all = {}, done = new Set();
 export const warm = (land = 'redmoon') => all[land] ??= Promise.all((LANDS[land] || LANDS.redmoon).map(k => fetchBody(FILES[k]).then(() => done.add(k)).catch(e => console.warn('creature', k, e.message))));
@@ -19,6 +20,7 @@ export const bodyHere = k => done.has(k);
 // what shines gets a paint of its own per creature: it can breathe, flare up and go out
 function creature(kind) {
   const lit = [], b = puppet(FILES[kind], undefined, g => g.traverse(o => {
+    if (o.isMesh && kind in WANDER_FILES && o.material.name === 'paint' && !o.material.userData.sunny) { o.material.userData.sunny = true; o.material.shadowSide = THREE.DoubleSide/* like everybody else's: no shadow program of its own in the middle of a walk */; o.material.color.multiplyScalar(kind === 'tiptoe' ? 1.16 : 1.34); }   // PEACE: the Vale's light is soft, so their paint is a little brighter
     if (!o.isMesh || !/^(ember|ray)$/.test(o.material.name)) return; const ray = o.material.name === 'ray';
     o.material = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false, side: THREE.DoubleSide, fog: !ray, ...(ray ? { transparent: true, blending: THREE.AdditiveBlending, depthWrite: false } : {}) });
     o.castShadow = o.receiveShadow = false; o.userData.noOutline = o.userData.rareFx = true; lit.push([o.material, ray]);
@@ -121,5 +123,5 @@ const MAKE = {
   grape: () => creature('grape'), stone: () => creature('stone'),
   bird() { const b = creature('bird'); return { ...b, fly(t) { b.turn('wingL', 0, 0, Math.sin(t) * .8 + .15); b.turn('wingR', 0, 0, -Math.sin(t) * .8 - .15); } }; },
 };
-Object.assign(MAKE, bloomBodies(creature));   // BLOOM:
+Object.assign(MAKE, bloomBodies(creature), wanderBodies(creature));   // BLOOM: PEACE:
 export const body = kind => MAKE[kind]();

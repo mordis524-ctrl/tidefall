@@ -8,6 +8,7 @@ import { COOP } from '../data/coop.js';
 import { WEIGHTS } from '../data/hitFeel.js';
 import { status } from '../status/store.js';   // STATUS
 import * as THREE from 'three';
+import { onRouse, rouse } from '../peace/peace.js';   // PEACE
 import { G, bossScene, arrows, burst, clearAim, comeAndGo, elites, enemies, fireArrow, hurtPlayer, interrupt, killEnemy, makeEnemy, player, poseEnemy, 
   rares, reactTo, spawnBoss, st, startAim, treeCombat, updAim, weightAt } from './index.js';
 
@@ -65,10 +66,12 @@ coop.fell = e => {
   coop.tellFoe('kill', e); return false;
 };
 
+onRouse(e => { if (coop.host) coop.tellFoe('roused', e); });   // PEACE
 // What the guest did to an enemy, arriving at the host.
 export const HOST_HEARS = {
   hit(n, d, kx, kz, stun, seq, w) {
     hits = Math.max(hits, seq); const e = known.get(n); if (!e || e.dead || e.entering || e.dying || !(d >= 0)) return;
+    rouse(e);   // PEACE: the friend's blow counts like the host's
     e.hp -= d; coop.blame(e, d, true); e.kb.x += kx; e.kb.z += kz; if (stun) e.stun = Math.max(e.stun, e.def.boss ? Math.min(stun, .35) : stun);
     if (e.elite) elites.afterHit(e);
     const f = coop.friend?.at, how = weightAt(w); if (f) reactTo(e, how, e.g.position.x - f.x, e.g.position.z - f.z);   // HITFEEL
@@ -98,6 +101,7 @@ coop.sendHit = (e, d, kb, stun, weight = 'none') => {
   coop.tell('hit', e.nid, d, kb ? r2(kb.x) : 0, kb ? r2(kb.z) : 0, r2(stun || 0), hits, WEIGHTS.indexOf(weight));
 };
 export const GUEST_HEARS = {
+  roused(n) { const e = known.get(n); if (e) rouse(e, true); },   // PEACE: the host's hero hit it
   foe(r) {
     if (known.has(r.n)) return;
     let e;

@@ -163,13 +163,13 @@ function openSettings(from) {
 function play(hero) { hideAll(); hooks.play(hero); }
 // TRAVEL: return-to-town shortcut only in a combat zone.
 // STORY: the difficulty in the pause menu. In a town it can be changed at any time; elsewhere it only says what is on.
-let tierBox = null;
+let tierBox = null, stories = null;   // STORIES: "Boss stories" (js/stories/storyScreen.js)
 export function difficulty() {
   if (!NEW.storyMode) return; const d = hooks.difficulty?.();
   if (!tierBox) { tierBox = document.createElement('div'); tierBox.id = 'pTier'; $('pResume').after(tierBox); }
   tierBox.hidden = !d; if (d) drawTiers(tierBox, { ...d, pick: d.pick && (id => { d.pick(id); sfx('pickup'); difficulty(); }) });
 }
-export function openPause() { if (current) return; atStall = false; hooks.setPaused(true); const town = hooks.canReturnTown(); $('pTown').hidden = !town; $('pStone').hidden = town; $('pMaster').hidden = town; difficulty(); show('pause'); }   // STONES + LOOKS: Stonecutter and Class Master in town only
+export function openPause() { if (current) return; atStall = false; hooks.setPaused(true); const town = hooks.canReturnTown(); $('pTown').hidden = !town; $('pStone').hidden = town; $('pMaster').hidden = town; difficulty(); stories?.refresh(); show('pause'); }   // STONES + LOOKS: Stonecutter and Class Master in town only
 // LOOKS: the Class Master (walk up to them in town, or Pause -> Class Master in town).
 export function openClassMaster() { if (current) return; hooks.setPaused(true); show('classMaster'); hooks.classMaster(); }
 // SHOPS: click the blacksmith or the Gambler in town.
@@ -184,7 +184,7 @@ export function toTitle() { openTitle(); }
 // Esc inside menus: step back one screen.
 function onEsc() {
   if (current === 'pause' || current === 'classMaster' || current === 'smith' || current === 'gambler' || atStall && current === 'stonecutter') resume();
-  else if (current === 'pets' || current === 'skills' || current === 'wardrobe' || current === 'stonecutter' || current === 'souls') show('pause');   // STONES + SOULS + LOOKS
+  else if (current === 'pets' || current === 'skills' || current === 'wardrobe' || current === 'stonecutter' || current === 'souls' || current === 'bossStories') show('pause');   // STONES + SOULS + LOOKS
   else if (current === 'settings' || current === 'confirm') (back === 'pause' ? show('pause') : back === 'select' ? openSelect() : openTitle());
   else if (current === 'create') show('classPick');
   else if (current === 'classPick' || current === 'select') openTitle();
@@ -195,6 +195,7 @@ export function initMenus(h) {
   initTideGlass();   // TIDEGLASS
   initGraphicsRow();
   if (NEW.demo) import('./demo/coopButtons.js').then(m => m.addFriendButtons(h));   // DEMO: "Play with a friend" on the title and in Applebell's pause menu
+  if (NEW.bossStories) import('./stories/storyScreen.js').then(m => { stories = m.addStoryScreen({ screens: SCREENS, show, hero: () => hooks.hero?.() }); });   // STORIES
   initSizeRow();
   initFullScreen();
   initControls();   // WASD: Movement choice, controls list, ability bar key names

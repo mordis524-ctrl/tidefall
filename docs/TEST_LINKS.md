@@ -6,6 +6,48 @@ The live game asks for the password first.
 ## How to test with him (his word, Dec 24, 9:56 am)
 When he says he is home and ready: send **one item at a time**, with its full link and its question, nothing else. He plays, he answers, you write his answer behind the item here, then send the next one. No long lists, no screenshots. Start with the demo (table below), then go down the list from the night. Turn a switch on only when he says yes.
 
+## With a second person (planned for Dec 25): the demo for two, quick yes or no
+When he asks what there is to test on Dec 25, start here. He asked for quick yes or no questions, because he plays it with somebody and they look for bugs together. This list may go out as a whole.
+
+**Before they start:**
+- Is the new Keep with both bosses in the demo for two yet? On Dec 25, 12:35 am it was **not**: the gate still went to the old Keep, only the Captain. Look at the board in docs/ONE_WORLD.md and tell him first.
+- Link, the same for both: https://mordis524-ctrl.github.io/tidefall/?demo&town&fps&new=smallFixes (put the new Keep's link here once it is in). `smallFixes` has not been tried with two players.
+- Both need the password, Chrome and the same version, so nobody updates the game while they play. One hosts, the other types the code.
+- Something breaks: Esc, "Report a problem", Copy report, paste it in the test chat.
+- Only the new Keep, both bosses and the small fixes this time. Other new switches stay off, so a bug can be traced.
+
+| # | Yes or no | His answer |
+|---|---|---|
+| 1 | Did your friend get in with the code on the first try? | **No** (Dec 25, 1:11 am, his first real try with `?demo&town`). The friend's screen: "Found your friend, but the two networks won't connect" (`slow` in js/coop/lobby.js: 20 seconds without an open link). The code was found, the direct connection never opened. js/coop/net.js sets no servers of its own, so it runs on PeerJS's built-in ones (Google for STUN, turn.peerjs.com as the relay). Likely, not proven: strict routers and a public relay that didn't help. Not known yet: same wifi or two homes. Fix to talk over with him: a relay of our own. Nothing changed |
+| 2 | Did you both show up in town and see each other move smoothly? | |
+| 3 | Did the "Are you ready?" portal take you both in? | |
+| 4 | Did you both see the same enemies in the same spots? | |
+| 5 | Could you raise each other after dying? | |
+| 6 | Did the Captain switch between you two? | |
+| 7 | Was the Captain too easy? | |
+| 8 | Did the Tollkeeper's door and entrance play for both of you? | |
+| 9 | Was the Tollkeeper too hard? | |
+| 10 | Did you each get your own loot? | |
+| 11 | Did you both make it back to town? | |
+| 12 | Did it stay smooth on both computers? | |
+| 13 | Would your friend play it again? | |
+
+**Alone, still open:** the small fixes from his first demo run (row "Small fixes" under "Everything else"). Sent to him on Dec 25, 12:15 am, not played yet. Turn them on for everybody, yes or no?
+
+## The butterfly, creatures left in peace, the road to Orren, boss stories (Dec 24, 11:50 pm), newest
+All switched off in the normal game. Every link was opened: no page errors. No voices yet, only words and sounds.
+
+| What | Link | Ask him | Score | His answer |
+|---|---|---|---|---|
+| **Everything together**, just walk around Bellwake | https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake&lvl=12&new=butterflyFriend,duskGuardian,dangerMarks,bossStories,wanderers | Does the butterfly feel like a friend, or is it in the way? | | |
+| **The butterfly's first warning.** Walk left (west) toward Brasscap | https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake&valeSpot=meetBrass&lvl=8&new=butterflyFriend,dangerMarks | Early enough? Is the danger sound right? | 8.5 | |
+| **The Meadowback**, the big one with a garden on his back. Click once, then again. Or hit him with an ability | https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake&valeSpot=meadowbacks&lvl=8&new=wanderers | Do you like him? Is the first click clear? Is he too strong when he's angry? | look 8.5, fight 8 | |
+| **The Tiptoes**, long-legged birds. Walk up to them, then stand still | https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake&valeSpot=tiptoes&lvl=8&new=wanderers | Funny? Do they look like Bellwake? | 8.5 | |
+| Both on one page | https://mordis524-ctrl.github.io/tidefall/bellwake-creatures-test.html?look | Which one do you like less? | | |
+| **The road to Orren.** Walk north and clear the camp on the road first: the camera only opens when nobody fights | https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake&valeSpot=road&lvl=30&new=duskGuardian,dangerMarks,butterflyFriend | Do you see all of him in time? Can you hear the clock, and does it get louder? | 9 | |
+| **Waking him again.** Same link: let him beat you once, come back, clear his guards, then click him twice, or walk up to him and choose | the link above | Does it feel right that he waits for you? | 8.5 | |
+| **The Captain's story**, right away, without the fight | https://mordis524-ctrl.github.io/tidefall/?play&zone=applebellGreen&new=bossStories&bossStory=captain | Long enough to read? Esc, "Boss stories" brings it back | 8 without a voice | |
+| The other four | https://mordis524-ctrl.github.io/tidefall/?play&zone=applebellGreen&new=bossStories&bossStory=orren (also tollkeeper, hush, unfinished) | Same question | 8 without a voice | |
 ## Skills that look like their marble buttons (switch `skillEffects`)
 **Live for everybody** since Dec 24, 11:28 pm, by the owner's word: "I really like those abilities... these are all great." A few things could change a tiny bit; he wants to do that when we go over the abilities together.
 
@@ -31,6 +73,9 @@ When he says he is home and ready: send **one item at a time**, with its full li
 ## From the evening of Dec 24 (three chats), newest first
 | What | Link | Ask him | Score | His answer |
 |---|---|---|---|---|
+| **How they stand now (live, Dec 25)**: Warrior, Riftbound | https://mordis524-ctrl.github.io/tidefall/?play&zone=applebellGreen&lvl=12&cls=warrior&gear=Riftbound | Open the Bag (I) for a close look. Does anything still look bent? | 9 | |
+| Warrior, his normal sword | https://mordis524-ctrl.github.io/tidefall/?play&zone=applebellGreen&lvl=12&cls=warrior | The same | 9 | |
+| Rogue, two blades | https://mordis524-ctrl.github.io/tidefall/?play&zone=applebellGreen&lvl=12&cls=rogue&gear=Amethyst%20Reaver | Do her legs look straight now? | 9 | "Bow-legged, like she's riding a horse" (Dec 25, 12:32 am). Fixed Dec 25: knees in line, feet closer. The Warrior had it a little too, also fixed. Shields: not needed for now, maybe for a juggernaut some day |
 | **Riftbound, the Warrior's sword** (his Meshy model, real metal, a test item) | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=12&cls=warrior&gear=Riftbound | Badass enough? Right size? Open the Bag (I) and point at it, too | 9 | |
 | **Amethyst Reavers, the Rogue's pair** | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=12&cls=rogue&gear=Amethyst%20Reaver | Do both sit right in her hands? Still too big for daggers? | 8.5 | |
 | **Voidreaper, the Mage's scythe** | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=12&cls=mage&gear=Voidreaper | Only the look for now: he carries it like a staff. Blade out to the side, or pointing ahead? | look 9, hold 7 | |

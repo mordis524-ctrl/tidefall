@@ -14,12 +14,16 @@
 //                                                            so a huge sound is not the one that gets pushed down most
 //   duck     seconds the music (and, for the first half second, every other sound) steps back for it
 import { ORREN_WISHES } from '../audio/orrenSounds.js';
+import { BUTTERFLY_WISHES } from '../audio/butterflySounds.js';
+import { WANDER_WISHES } from '../audio/wanderSounds.js';
 const DIR = 'assets/audio/sfx/';
 const wish = (id, seconds, volume, want, more = {}) => ({ files: Array.from({ length: more.takes || 1 }, (_, i) => DIR + id + (more.takes ? '_' + (i + 1) : '') + '.mp3'), here: false, seconds, volume, want, pitch: .03, ...more });
 const have = (...a) => ({ ...wish(...a), here: true });
 
 export const SOUNDS_DATA = {
   ...ORREN_WISHES(wish),   // THE GUARDIAN: js/audio/orrenSounds.js
+  ...BUTTERFLY_WISHES(wish),   // FLUTTER: js/audio/butterflySounds.js
+  ...WANDER_WISHES(wish),   // PEACE: js/audio/wanderSounds.js
   // ---------- the ultimates: recorded Dec 22 (assets/audio/sfx/CREDITS.md). Chosen by measuring, nobody has listened to them yet ----------
   ultGather: have('ult_gather', .5, .75, 'A fast rising rush of air and light being pulled inward, cut off sharply at the end. Fantasy game.', { echo: .15, big: true, duck: .9, code: 0.8 }),
   ultWar:    have('ult_war', 2.6, 1, 'A deep war drum hit and a huge brass horn call at the same moment, a low thump, then the echo rolling away over stone walls. No voice.', { echo: .5, big: true, duck: 1.6, code: 1 }),

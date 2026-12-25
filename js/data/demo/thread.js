@@ -1,6 +1,6 @@
 // DEMO: the golden thread, "The Long Table". Shapes: js/quests/rules.js. A step may carry zone = the land where it happens (js/demo/index.js leads
 // the player there from the other one). {key:Q} in a text becomes the key this player uses.
-// Nobody here knows why the Captain sets a table, and nobody should ever explain it. They may guess, and guess wrong.
+// Nobody here knows why the Captain sets a table. They may guess, and guess wrong. What really happened he tells after he is beaten (js/data/bossStories.js), not in the demo yet.
 const T='applebellGreen',V='bellwake',K='drownedKeep',M='demo.table';
 const H='demo.hattie',D='demo.dob',B='demo.marlow',N='demo.knocker',BO='demo.bosun',CO='demo.cook',LO='demo.lookout';
 const card=n=>({quest:['demo.'+n]}),any={any:[card('bosun'),card('cook'),card('lookout')]};

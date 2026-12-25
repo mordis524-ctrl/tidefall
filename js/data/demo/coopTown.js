@@ -1,5 +1,5 @@
 // APPLEBELL FOR TWO: who stands there, and what they say to two friends (js/demo/coopTown.js). First drafts, for the owner to change.
-// A LINE as in js/story/facts.js: `when`, `once`, `weight`. Nobody here may explain why the Captain sets a table.
+// A LINE as in js/story/facts.js: `when`, `once`, `weight`. Nobody here knows why the Captain sets a table (his story: js/data/bossStories.js).
 const beaten={beat:'drownedKeep'};
 export const WHO=['demo.hattie','demo.dob'];
 export const LINES={

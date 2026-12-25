@@ -1,5 +1,21 @@
 # Handoff
 
+## 2026-12-25 (12:50 am) - Claude (Opus 5.6): how the Warrior and the Rogue stand, live
+- **The owner:** they stand "weirdly bent". The bodies are fine, the pose was wrong. New standing clips: one weapon, two weapons, and `IdleBig` for very big swords (`stance: 'big'` in NEW_ARMS, js/looks/stand.js picks it). Why and by which rules: docs/research/18-how-heroes-stand.md.
+- **`tools/blender-heroes/rig/stances.py`** swaps only the standing clips in finished files. **Order after a rebuild: build.py, dualwield.py, wrists.py, stances.py** (the Warrior with `--raw`, his skirt hangs from his legs; raw model: branch claude/warrior-remake).
+- **Knees (the owner, 12:32 am: "bow-legged, she's riding a horse"):** fixed 12:50 am, both heroes. The knees stood 3 to 5 cm outside the line from hip to ankle, now under 1 (`Lk`, `Rk` in stances.py say where each knee points); the Rogue's feet are 16 cm apart instead of 23.
+- **No shields (the owner, same message):** heroes don't need one, unless a juggernaut class comes some day. Don't spend work on shields; the models stay where they are.
+- **Shield:** the raised-arm trick made for the old Warrior held it against the new one's chin. New bodies carry it on the hanging arm (js/heroModel.js).
+- **Checked:** four sides and the game camera; no weapon closer than 8 cm to the middle of a leg or 20 cm to the ground through the whole loop; run, hit and stand in the Keep, the Bag, no page errors. **Scores (Claude):** Rogue 9, one sword 9, Riftbound 9, two swords 8.5.
+- **Not checked:** a person playing, two players, the shield while running and hitting. **Not touched:** run and attack moves, the Mage, Ranger, Summoner. The Grip Editor's arrows and rings still make the three metal weapons jump (`spin` is saved twice); its sliders are fine.
+- To go back: the files of commit 94cf920 for assets/models/hero_rogue.glb, hero_dawnguard.glb and dual/ of both.
+
+## 2026-12-24 (11:50 pm) - Claude (Opus 5.6): the butterfly, creatures left in peace, the road to Orren, boss stories, on main, all off
+- **Four things, notes in docs/handover/companion.md:** `butterflyFriend` (comes along, warns once about a boss far too strong), `wanderers` (Meadowbacks and Tiptoes in Bellwake, `peaceful: true` for any creature), the last road and waking by hand inside `duskGuardian`, `bossStories` (five, skippable, again in the pause menu).
+- **Without a switch:** `COOP.build` 26; start spots `valeSpot=road` and `meetBrass`; notes in public pages no longer hint at story secrets.
+- **Checked:** every link; Orren woken by box, by clicks, by an ability, and after a fall; his story after a real win; first click with the mouse and with WASD; all moves of both creatures; the butterfly at both boats (never closer than 9 m); co-op rules (17 of 17); every zone with all switches off (nothing of it runs); no shader built late on a walk; ad blockers; sounds measured. **Not checked:** the feel, sounds by ear, the frame rate on his PC, two players in Bellwake.
+- **Found on the way:** Orren could be woken while his guards fought, and they stood in his scene. Now they come first.
+- **Next:** his answers in docs/TEST_LINKS.md, then the switches one by one. Voices when he has picked them.
 ## 2026-12-24 (11:50 pm) - Claude (Opus 5.6): small fixes from the owner's first demo run, on main, off (`smallFixes`); `demoFix` is on
 - **Stuck at Lookout Hill:** the camera stood inside the rock, so every click landed on the camera, 10 m behind him, and he walked into the wall (measured: 5 of 5 clicks). Now the camera leans forward there, a click passes through the rock (js/land/lift.js, for Redmoon too), and the race trail no longer runs through the hill.
 - **White box in the Bag:** the moon's paint was built behind the loading screen before it had its picture. Reproduced and fixed (js/hud/pondStage.js).

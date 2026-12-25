@@ -18,8 +18,10 @@ import { createLeftovers } from './leftovers.js';
 import { BRAINS as WILD } from './brains.js';
 import { BLOOM_BRAINS } from './bloomBrains.js';   // BLOOM: two lands, one set of rules
 import { bloomTools } from './bloomLeft.js';   // BLOOM:
+import { WANDER_BRAINS } from './wanderBrains.js';   // PEACE: Bellwake's, who only fight back
+import { WANDER_FOES } from '../../data/wanderers.js';
 
-const BRAINS = { ...WILD, ...BLOOM_BRAINS }, FOES = { ...REDMOON_FOES, ...BLOOM_FOES };   // BLOOM:
+const BRAINS = { ...WILD, ...BLOOM_BRAINS, ...WANDER_BRAINS }, FOES = { ...REDMOON_FOES, ...BLOOM_FOES, ...WANDER_FOES }, OWN = { bloomland: BLOOM_FOES, bellwake: WANDER_FOES };   // BLOOM: PEACE: OWN = lands whose creatures are drawn once under the loading screen
 
 const COLORS = { ink: '#1a1230', danger: '#ff5a4a', edge: '#ffd2a0', safe: '#4ad0b0', safeEdge: '#c9fff0' };   // the warning colors of the whole game
 const r2 = v => typeof v === 'number' ? Math.round(v * 100) / 100 : v, turn = (a, b, m) => a + Math.max(-m, Math.min(m, Math.atan2(Math.sin(b - a), Math.cos(b - a))));
@@ -54,7 +56,7 @@ export function createWildFoes(env, { water = () => null, land = 'redmoon' } = {
     const f = rec(e); if (e.calm && f.state !== 'walk') apply(f, 'walk'); if (e.calm) { f.K.calm?.(f, dt, W); f.face = e.face; }
     f.t += dt; f.k = Math.min(1, f.t / f.long); f.K.tick?.(f, dt, W);
     f.v += ((e.mv && !(e.stun > 0) ? Math.min(1.25, (e.spd || 2) / 2.6 + .15) : 0) - f.v) * Math.min(1, dt * 9);
-    f.B.pose(f.state === 'walk' && f.v < .04 ? 'idle' : f.state, f.k, f.v, clock + f.ph, f); if (e.stun > .5 && !f.K.firm?.(f)) f.B.man.rotation.z += Math.sin(clock * 9) * .10;
+    const mood = e.calm?.mood;/* PEACE: what it does while nobody bothers it */ f.B.pose(mood || (f.state === 'walk' && f.v < .04 ? 'idle' : f.state), mood ? e.calm.k ?? f.k : f.k, f.v, clock + f.ph, f); if (e.stun > .5 && !f.K.firm?.(f)) f.B.man.rotation.z += Math.sin(clock * 9) * .10;
   }
   // the host's brain. mt = who it goes for (js/game/enemyUpdate.js): a copy, a minion, the friend, or null = our own hero
   function think(e, p, dt, mt) {
@@ -94,7 +96,7 @@ export function createWildFoes(env, { water = () => null, land = 'redmoon' } = {
     body: make, think, update, live, marks, left, W, ready: () => here, nudge(e, what) { rec(e).K.nudge?.(rec(e), what, W); },
     hear(e, state, a, foeOf) { if (a?.on != null) a.on = foeOf(a.on); apply(rec(e), state, a || {}); },
     // BLOOM: js/game/warmFight.js draws one of each under the loading screen, plain and in the paint of a status, so the first fire in a fight builds nothing
-    plain: () => bodiesOnce, waiting: () => land === 'bloomland' && (!here || !I), warm() { if (land !== 'bloomland') return []; const kinds = Object.keys(BLOOM_FOES), one = kinds.map(k => body(k).root), two = kinds.map(k => body(k).root); I.tryOn(two, true); tried = two; two.t = 1.5; bodiesOnce = one; return [...one, ...two]; },
+    plain: () => bodiesOnce, waiting: () => !!OWN[land] && (!here || !I), warm() { if (!OWN[land]) return []; for (const k of ['leaf', 'chip', 'dust']) bits.spray(k, P.x, -50, P.z, 1, '#fff', { speed: 0, up: 0, pull: 0, life: 6 }); bits.update(0);/* one of each, deep under the ground: the first puff in a walk builds nothing */ const kinds = Object.keys(OWN[land]), one = kinds.map(k => body(k).root), two = kinds.map(k => body(k).root); I.tryOn(two, true); tried = two; two.t = 1.5; bodiesOnce = one; return [...one, ...two]; },
     pace() { let k = 1; for (const s of slows.values()) k *= 1 - s.share; return Math.max(.45, k); },
     clear() { for (const f of [...live.values()]) gone(f, false); for (const q of bows.splice(0)) { q.B.root.removeFromParent(); q.B.free(); } shoves.length = 0; slows.clear(); strange.clear(); left.clear(); marks.clear(); bits.clear(); shocks.clear(); pools.clear(); more?.clear(); },
   };

@@ -62,5 +62,6 @@ export function landAbility(k,a,fp,ang){const eff=a.effect;
   if(eff==='rallyImpact'||eff==='leapImpact'||(eff==='blinkImpact'&&a.selfShieldDamageMultiplier>0))afterBlow(a.delaySeconds,()=>{ward(G.wards,eff==='blinkImpact'?'E':k,st,a);if(a.id==='wildheartBloom')coop.team?.cast('bloom',a,st.dmg);/* CO-OP */});
   if(coop.on)coop.cast(k,a,ang);   // CO-OP: the friend sees it
   if(!a.quiet)heroModel.ability(a.id,a.durationSeconds);   // HEROCLIPS: the class model's own move for this ability (if it has one)
+  G.vale?.cast?.(k);   // THE GUARDIAN: an ability right in front of him while he sleeps
   souls.onCast(k,eff,fp);   // SOULS: Ghost Cannon Salvo (R), Icicle Chunks (area abilities)
   st.cd[k]=a.cooldownSeconds*stones.cdMul();stones.onCast(k,a);treeCombat.afterCast(k,a);marks.onCast(k,a,fp);if(k==='R')G.run.ultimateAt=G.t;}   // TIDEMARKS   // SKILLTREE: Momentum, Battle Rhythm, Double Step   // STONES: Echo, Thunderspin, Stormcaller's Crown

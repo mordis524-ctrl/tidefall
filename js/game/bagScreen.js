@@ -18,6 +18,7 @@ import { openTreasure, wallet } from '../treasureUi.js';
 import { coop } from '../coop/state.js';   // CO-OP
 import { ENEMIES } from '../data/enemies.js';
 import { CLASSES } from '../data/classes.js';
+import { NEW } from '../data/newLooks.js';
 import { G, IS_TOWN, banner, bossType, burst, dropItem, player, recalc, ringFx, saveNow, soulDot, st, stage, toast, travel } from './index.js';
 
 // STONES: the Bag (character sheet + weapon sockets + stone pouch + Stonewords book) lives in js/stones/bagUi.js.
@@ -61,7 +62,7 @@ $('treasureBtn').onclick=$('pastTreasure').onclick=revealTreasure;
 // BOSSCHEST: the chest a boss leaves (js/bossChest.js); opening it plays the treasure reveal
 // BUTTERFLY: always somewhere quiet in town, sometimes in a combat zone (?butterfly forces one). It does nothing yet:
 // clicking it only startles it; touched() is the hook for the secret the owner will decide later.
-export const butterfly=EDIT?null:createBlueButterfly({scene,groundY,walkable,zone:ZONE,isTown:IS_TOWN,hooks:{touched(){}}});
+export const butterfly=EDIT||NEW.butterflyFriend/* FLUTTER: it comes along, so nobody else sits in town */?null:createBlueButterfly({scene,groundY,walkable,zone:ZONE,isTown:IS_TOWN,hooks:{touched(){}}});
 globalThis.tfButterfly=butterfly;
 export const bossChest=createBossChest({scene,groundY,burst,ringFx,sfx,walkable,collide,onOpen:()=>revealTreasure()});
 globalThis.tfBossChest=bossChest;   // for automated checks

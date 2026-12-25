@@ -49,7 +49,7 @@ export const WEAPONS = {
 };
 
 // NEW LOOKS: weapons made in Blender (js/data/newLooks.js): one unit tall, standing up, with the grip height given
-for (const [id, a] of Object.entries(ARMS)) WEAPONS[id] = { name: a.item, url: a.url, length: a.length, grip: [0, a.grip, 0], dir: [0, 1, 0], fxStart: (a.fx - a.grip) / (.5 - a.grip), slim: a.slim, hold: a.hold, metal: a.metal, square: a.square, turn: a.turn, handle: a.handle, ink: a.ink };
+for (const [id, a] of Object.entries(ARMS)) WEAPONS[id] = { name: a.item, url: a.url, length: a.length, grip: [0, a.grip, 0], dir: [0, 1, 0], fxStart: (a.fx - a.grip) / (.5 - a.grip), slim: a.slim, hold: a.hold, metal: a.metal, square: a.square, turn: a.turn, handle: a.handle, ink: a.ink, stance: a.stance };
 
 const protos = {};   // id -> Promise of { obj (grip at origin, blade along +Y), length }
 
