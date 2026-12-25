@@ -11,6 +11,7 @@ import { collide, groundY, walkable } from '../world.js';
 import { createMarkCombat } from '../items/markCombat.js';
 import { glowTex } from '../core.js';
 import { createMarkLooks } from '../items/markLooks.js';
+import { createQuickDodge } from '../fx/quickDodge.js';import { NEW } from '../data/newLooks.js';import { RENAMED_CLASSES } from '../data/classLines.js';   // DODGE
 import { createStoneCombat } from '../stones/stoneCombat.js';
 import { learnVerse } from '../stones/stoneRules.js';
 import { STONEWORDS } from '../data/stonewords.js';
@@ -68,6 +69,7 @@ export const stones=createStoneCombat({st,rng,
   freeze:(e,sec)=>{status.set(e,'freeze',{seconds:sec,from:STONEWORDS.frostbiteEdge.name});if(coop.guest)coop.tellFoe('freeze',e,sec);e.stun=Math.max(e.stun,sec);sfx('freeze');share.sound('freeze');},
   look:share.stones(createStoneFx({play:(id,o)=>visuals.play(id,o),addFx,groundY,player})),toast,sfx:n=>{sfx(n);share.sound(n);}});
 // TIDEMARKS + ORANGES: what the weapon's magic does (rules js/items/markCombat.js, looks js/items/markLooks.js, numbers js/data/tidemarks.js).
+export const quickDodge=NEW.quickDodge?createQuickDodge({scene,player,heroModel,addFx,groundY,st,lineOf:()=>RENAMED_CLASSES[G.hero?.cls]||G.hero?.cls}):null;   // DODGE
 export const markLooks=createMarkLooks({scene,player,groundY,addFx,glowTex,body:()=>heroModel.body,play:(id,at,o)=>{visuals.play(id,{origin:new THREE.Vector3(at.x,groundY(at.x,at.z)+(at.y||0),at.z),overrides:o});share.play(id,at,o);}});
 export const marks=createMarkCombat({st,rng,test:(PARAMS.get('marks')||'').split(',').filter(Boolean),
   hero:()=>({x:player.position.x,z:player.position.z,yaw:player.rotation.y}),

@@ -173,6 +173,7 @@ const SOUNDS = {
     tone({ type: 'sine', f: 70, f2: 40, dur: .7, peak: .5 }); noise({ dur: .6, peak: .15, type: 'lowpass', f: 700, f2: 150 });
   },
   dodge: () => noise({ dur: .22, peak: .2, f: 1500, f2: 4500, q: 2 }),
+  quickDash: () => { noise({ dur: .13, peak: .30, f: 700, f2: 5200, q: 1.3 }); noise({ dur: .26, peak: .12, f: 3800, f2: 900, q: 1.1, delay: .07 }); tone({ type: 'sine', f: vary(210, .05), f2: 74, dur: .16, peak: .20 }); tone({ type: 'triangle', f: vary(1320, .03), f2: 1980, dur: .12, peak: .035, delay: .02 }); },   // DODGE: a snap, then the air closing behind him
   potion: () => {
     for (let i = 0; i < 4; i++) tone({ type: 'sine', f: vary(300 + i * 90, .05), f2: 520 + i * 90, dur: .08, peak: .18, delay: i * .07 });
     tone({ type: 'sine', f: 1046, dur: .5, peak: .1, delay: .3 }); tone({ type: 'sine', f: 1568, dur: .6, peak: .07, delay: .36 });

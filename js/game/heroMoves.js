@@ -9,7 +9,7 @@ import { moveDir } from '../controls/moveKeys.js';
 import { status, HERO } from '../status/store.js';   // STATUS
 import { coop } from '../coop/state.js';   // CO-OP
 import { G, afterBlow, aim, banner, beginUltimate, damageEnemy, enemies, engine, feelHit, hasAim, heroModel, marks, minions, moveTo, nightStep, player, refreshAim, souls, st, stones, tmpV, 
-  toast, treeCombat, ultimateOf, visuals, learning } from './index.js';
+  quickDodge, toast, treeCombat, ultimateOf, visuals, learning } from './index.js';
 
 function facePoint(){if(hasAim&&!isTouch){if(isWasd())refreshAim();return aim;}let best=null,bd=12;for(const e of enemies){if(e.dead)continue;const d=e.g.position.distanceTo(player.position);if(d<bd){bd=d;best=e;}}
   if(best)return best.g.position;return tmpV.set(player.position.x+Math.sin(player.rotation.y)*3,0,player.position.z+Math.cos(player.rotation.y)*3);}
@@ -55,7 +55,7 @@ export function landAbility(k,a,fp,ang){const eff=a.effect;
   else if(eff==='rallyImpact'){st.buffA=a;const p=player.position;if(!a.quiet){sfx('warcry');visuals.cast('R',player,a);}
     for(const e of enemies)if(!e.dead&&e.g.position.distanceTo(p)<a.radiusM)damageEnemy(e,st.dmg*a.damageMultiplier,p,a.knockback,a.stunSeconds,false,null,a.weight);st.buff=a.selfBuffSeconds;status.set(HERO,'warCry',{left:()=>st.buff,mul:a.selfDamageMultiplier??1,from:a.name});/* STATUS */coop.team?.cast('cry',a,st.dmg);/* CO-OP */if(!a.quiet)banner('War Cry!');}
   else if(eff==='dodge'){let dx=Math.sin(player.rotation.y),dz=Math.cos(player.rotation.y);const keys=isWasd()&&moveDir();if(keys){dx=keys.x;dz=keys.z;}/* WASD: dodge the way the keys point */else if(G.moving){const v=tmpV.set(moveTo.x-player.position.x,0,moveTo.z-player.position.z);if(v.lengthSq()>.01){v.normalize();dx=v.x;dz=v.z;}}
-    sfx('dodge');visuals.cast('Space',player,a,Math.atan2(dx,dz));st.dodge={dx,dz,t:0};G.moving=false;}
+    if(quickDodge){sfx('quickDash');quickDodge.start(dx,dz,a.durationSeconds,a.moveSpeedMps);}/* DODGE */else{sfx('dodge');visuals.cast('Space',player,a,Math.atan2(dx,dz));}st.dodge={dx,dz,t:0};G.moving=false;}
   else if(minions.handles(eff)){if(!minions.cast(a,fp))return;player.rotation.y=ang;st.swing=.25;}   // MINIONS: Necromancer kit
   else if(engine.handles(eff)){player.rotation.y=ang;st.swing=.25;engine.cast(a,{x:player.position.x,z:player.position.z,dmg:st.dmg,level:a.rank+1},fp);}
   else{toast(a.name+' is not built yet');return;}

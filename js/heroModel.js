@@ -121,6 +121,7 @@ export function createHero(player) {
     regear() { holdGear(); },
     // the model that plays the animations and holds the gear
     get body() { return hero.mdl?.body || null; },
+    runClip() { return hero.mdl?.acts.run?.getClip() || null; },   // DODGE: the lunge is a stride of his own run
     get mixer() { return hero.mdl?.mixer || null; },   // SCENE VIEWER
     // the weapon model in the hero's hand right now (WEAPONS id), for look-alike previews (js/looks/puppet.js)
     get weaponId() { return WEAPONS[hero.gear?.weapon] ? hero.gear.weapon : WEAPONS[hero.look?.weapon] ? hero.look.weapon : 'oathblade'; },
