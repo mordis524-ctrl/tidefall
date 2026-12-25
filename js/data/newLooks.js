@@ -87,6 +87,7 @@ export const NEW = {
   lightFoes: false,      // SPEED: enemies are drawn with a third to a half of their triangles from the game's camera (js/game/foeBodies.js)
   fewLamps: false,       // SPEED: only the lamps that light something in this picture are real ones (js/graphics/lampPool.js, numbers in js/data/lampPool.js)
   autoSharp: false,      // SPEED: a computer that can't keep up works out fewer dots, a little softer and a lot faster (js/game/sharpen.js, numbers in js/data/sharpness.js)
+  demoFix: false,        // DEMO FIXES (owner, Dec 24, 9:49 pm; waits for his test, ?demo&new=demoFix&fps): the hero mark's stencil is no longer copied (24 FPS on Windows, js/graphics/post.js), only trees open for the hero in Bellwake, the lookout has a glow and is easier to use, Mistralune walks in the far view, no yellow trail
   readyCheck: false,    // "Are you ready?" before a dungeon, alone or for two (js/ui/ready.js, js/coop/gate.js, words in js/data/ready.js). On in the demo
   coopAggro: true,     // two players: packs split up, elites go for whoever hurt them most, bosses take turns, with a mark under the hero whose turn it is (js/coop/aggro.js, turnMark.js, numbers in js/data/coop.js)
   coopTeam: true,       // two players: War Cry and Wildheart Bloom reach the friend too (js/coop/teamHelp.js), pings on T and a sign for a friend off the picture (js/coop/pings.js)

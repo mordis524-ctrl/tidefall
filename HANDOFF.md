@@ -1,5 +1,12 @@
 # Handoff
 
+## 2026-12-24 (11 pm) - Claude (Opus 5.6): why the demo ran at 24 FPS, on main, off (`demoFix`)
+- **Cause:** see the note in js/graphics/post.js. `resolveStencilBuffer=false`; nothing in the game read that copy.
+- **Also behind `demoFix`:** trees open only when a crown really hides somebody (`hidden`, js/bellwake/visibility.js), rocks and signs never; a glow and a wider spot at Lookout Hill's railing; Mistralune walks in the far view (Brasscap may slide, the owner); no yellow trail; two paints that were built late are built while loading.
+- **Without the switch:** test links keep `new` and `old` through the title and portals; the empty sheet of the ability moment is hidden while nothing is on it.
+- **Checked:** pictures old and new at 16 spots, 0 programs built late on a walk through the Vale, the story up to the Keep's door. **Not checked:** the real frame rate (no graphics card here), two players.
+- **Next:** his number. Then the blue butterfly as the guide (a key, his idea: 3).
+
 ## 2026-12-24 (9 pm) - Claude (Opus 5.6), lead: the first land attached to Bellwake, on main, off
 - **`bloomland`:** the Dandledown (working name), windy flower hills above a sea of clouds, about as big as the Redmoon Coast, levels 10 to 18. One way in: a crack behind a curtain of blossom in Bellwake's north-east rim. Four lookouts, twelve finds, four rides on seeds, four creatures of its own, Clockmane (17) and the Pick-Me-Not (34), a sealed cavern door, a gray windmill stand-in on the highest round hill.
 - **Scores:** creatures 8.5 to 9, bosses 9 and 9.5 to look at, 8.5 to fight, views from the lookouts 7 to 8.5, the land as a whole 6.8 from a strict judge (5.8 the first time). After that the giant flowers, the waterfall and the rock in the pass were repaired and not judged again. What is weak: docs/POLISH_LIST.md.

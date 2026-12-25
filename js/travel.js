@@ -44,6 +44,7 @@ export function travelURL(id,heroId=null){
   if(NEW.demo&&NEW.opening)p.set('new','opening');
   if(NEW.demo&&new URLSearchParams(location.search).has('town'))p.set('town','');   // TOGETHER IN TOWN: the test link stays on
   if(NEW.demo&&new URLSearchParams(location.search).has('captain'))p.set('captain',new URLSearchParams(location.search).get('captain'));   // DEMO: a harder Captain to try
+  {const q=new URLSearchParams(location.search);for(const k of ['new','old'])if(q.has(k))p.set(k,[...new Set([...(p.get(k)||'').split(','),...q.get(k).split(',')])].filter(Boolean).join(','));}   // a test link keeps its switches from the title into the game and through every portal
   carryScheme(p);   // WASD: a ?wasd test link stays on
   return '?'+p.toString();
 }

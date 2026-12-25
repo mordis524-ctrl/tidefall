@@ -9,7 +9,7 @@ import {petals} from '../../bellwake/bloom.js';
 import {DOORS} from '../../data/bellwakeDoors.js';
 import {orchardLights,lacquer,avenue,court} from '../../data/larkglass.js';
 import {giants,patrol} from '../../data/valeGiants.js';
-import {NEW_BOSS} from '../../data/newLooks.js';
+import {NEW,NEW_BOSS} from '../../data/newLooks.js';
 import {spawnModel} from '../../models.js';
 import {glowTex,scene} from '../../core.js';
 import {VALE_TREES} from '../../data/demo/valeTrees.js';
@@ -70,7 +70,7 @@ export function createFarVale(root,hills){
   const glints=dots(wet.length+sea.length,2.6,i=>i<wet.length?wet[i]:sea[i-wet.length]);
   // ---- the two you should think twice about, walking their rounds. A little bigger than life, so you can tell what they are ----
   const bodies=giants.map(spec=>({spec,key:NEW_BOSS[spec.look]?.model,mdl:null,scale:spec.id==='brasscap'?2:1.35}));
-  function wake(){for(const b of bodies)if(!b.mdl&&b.key){const mdl=spawnModel(b.key);if(!mdl)continue;b.mdl=mdl;mdl.body.scale.setScalar(b.scale);mdl.body.traverse(o=>{o.userData.painted=true;o.castShadow=false;});all.add(mdl.body);}}
+  function wake(){for(const b of bodies)if(!b.mdl&&b.key){const mdl=spawnModel(b.key);if(!mdl)continue;b.mdl=mdl;mdl.body.scale.setScalar(b.scale);if(NEW.demoFix&&b.spec.id==='mistralune'&&mdl.acts.walk){mdl.run?.stop();b.walk=mdl.acts.walk.play();b.stride=NEW_BOSS.mistralune.sculpt.stride*b.scale;}/* she really walks. Brasscap may slide: he is far away (the owner) */mdl.body.traverse(o=>{o.userData.painted=true;o.castShadow=false;});all.add(mdl.body);}}
   // ---- clouds below you ----
   const puff=new T.CanvasTexture(paintPuff());puff.colorSpace=T.SRGBColorSpace;
   const CLOUDS=[[8,17,66,30,.8],[96,15,56,30,.9],[-30,14,70,40,.9],[126,10,-6,60,1],[-60,9,72,50,.9],[-120,9,10,74,1],[-128,12,-60,80,1],[118,9,-70,70,1],[14,10,-128,90,1],[-60,8,-132,80,1],[78,11,-134,70,1],[30,19,14,26,.55],[-34,16,-40,34,.55],[-150,14,-120,110,1],[-90,12,-170,120,1],[0,13,-180,120,1],[80,14,-180,110,1],[150,12,-130,110,1]],wisps=new T.InstancedMesh(new T.PlaneGeometry(1,.5),basic({map:puff,transparent:true,depthWrite:false,opacity:.74,color:'#fff2ee'}),CLOUDS.length);
@@ -92,7 +92,7 @@ export function createFarVale(root,hills){
     show(on,k=0){all.visible=!!on;view.visible=k>0;open=k;},
     update(t,dt){
       clock=t;if(!all.visible)return;
-      for(const b of bodies)if(b.mdl){const [x,z]=patrol(b.spec,t),[u,v]=patrol(b.spec,t+.3);b.mdl.body.position.set(x,0,z);b.mdl.body.rotation.y=Math.atan2(u-x,v-z);b.mdl.mixer.update(dt);}
+      for(const b of bodies)if(b.mdl){const [x,z]=patrol(b.spec,t),[u,v]=patrol(b.spec,t+.3);b.mdl.body.position.set(x,0,z);b.mdl.body.rotation.y=Math.atan2(u-x,v-z);if(b.walk)b.walk.timeScale=Math.max(.75,Math.hypot(u-x,v-z)/.3/b.stride);b.mdl.mixer.update(dt);}
       const warm=.55+.12*Math.sin(t*2);for(let i=0;i<lampDots.n;i++){const k=warm*(.8+.2*Math.sin(t*3+i*2.1));lampDots.rgb.set([k,k*.62,k*.24],i*3);}lampDots.g.attributes.color.needsUpdate=true;
       for(let i=0;i<glints.n;i++){const k=Math.pow(Math.max(0,Math.sin(t*(1.1+i%7*.17)+i*1.7)),7)*(i<wet.length?.85:.6);glints.rgb.set([k,k*.93,k*.74],i*3);}glints.g.attributes.color.needsUpdate=true;
       if(!view.visible)return;

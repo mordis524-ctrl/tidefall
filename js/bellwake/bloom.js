@@ -97,7 +97,7 @@ export function orchard(pal,seed,density=108){
       if(i%3===0){line(p.bark,[x,y,z],[x,y-1.28,z],.024);lamp(x,y-1.52,z,1.07);}
     });
   },seed);
-  return [wood,sprays.bake()];
+  wood.userData.trunk=true;return [wood,sprays.bake()];
 }
 export function meadow(pal){
   const bed=cards(),r=stream(761);

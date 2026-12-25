@@ -70,7 +70,9 @@ void main(){
 export function gamePost(renderer,scene,camera,look) {
   const composer=new EffectComposer(renderer);
   // HERO MARK: a stencil beside the depth, so his outline knows where he is (js/fx/heroMark.js). No extra pass.
-  for(const rt of [composer.renderTarget1,composer.renderTarget2]) rt.stencilBuffer=NEW.heroMark;
+  // SPEED: with smooth edges the picture is copied out of its 4-sample buffer twice a frame. three.js would copy the stencil too, and on Windows (Direct3D)
+  // Chrome does that on the processor, dot by dot: 40 ms a picture at 2560 x 1305. Nobody reads that copy: the mark is finished within the first pass.
+  for(const rt of [composer.renderTarget1,composer.renderTarget2]){rt.stencilBuffer=NEW.heroMark;if(NEW.demoFix)rt.resolveStencilBuffer=false;}
   composer.addPass(new RenderPass(scene,camera));
   const bloom=new UnrealBloomPass(new T.Vector2(innerWidth,innerHeight),look?.bloom??.6,.55,look ? .94 : .88);
   // One broken (NaN) pixel would spread through the glow's blur and turn the whole world black: drop it before the blur.
