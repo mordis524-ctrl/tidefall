@@ -9,14 +9,14 @@ const CSS = `.bloomLook{position:fixed;inset:0;z-index:60;cursor:pointer;color:#
   .bloomLook i:first-child{top:0}.bloomLook i:nth-child(2){bottom:0}.bloomLook.shut i:first-child{transform:translateY(-100%)}.bloomLook.shut i:nth-child(2){transform:translateY(100%)}
   .bloomLook h1{position:absolute;left:0;right:0;top:15%;margin:0;text-align:center;font-weight:700;font-size:clamp(46px,7.4vw,118px);letter-spacing:.01em;opacity:0;color:#fffdf2;text-shadow:0 2px 0 #c98a2c,0 0 34px #ffd98a,0 6px 26px #0d3a6cb0}`;
 const ease = (t, a, b) => { const k = Math.min(1, Math.max(0, (t - a) / (b - a))); return k * k * (3 - 2 * k); };
-export function createArrival({ land, env, views, params }) {
+export function createArrival({ land, env, views, params, ahead }) {
   const always = params.has('arrival'), never = params.has('noarrival') || params.has('spot') || params.has('gray'); let t = -1, ui = null, css = null, leave = 0, inPass = false, done = false, gust = 0;
   const seen = () => { const h = env.hero(); return h ? (h.bloom ??= {}).seen : true; }, skip = e => { if (t < .5) return; e.preventDefault(); e.stopPropagation(); if (!leave && t < FILM.seconds - FILM.back) { leave = 1; t = FILM.seconds - FILM.back; } };
   function start() { done = true; t = 0; leave = 0; gust = 0; css = document.createElement('style'); css.textContent = CSS; ui = document.createElement('div'); ui.className = 'bloomLook shut'; ui.innerHTML = '<i></i><i></i><h1></h1>'; ui.lastChild.textContent = land.name; document.head.append(css); document.body.append(ui); requestAnimationFrame(() => ui?.classList.remove('shut')); document.documentElement.classList.add('landFilmOn'); for (const e of ['keydown', 'pointerdown']) addEventListener(e, skip, true); }
   function end() { if (t < 0) return; t = -1; views.drive(null); for (const e of ['keydown', 'pointerdown']) removeEventListener(e, skip, true); document.documentElement.classList.remove('landFilmOn'); const a = ui, b = css; a.classList.add('shut'); a.style.pointerEvents = 'none'; a.lastChild.style.opacity = 0; setTimeout(() => { a.remove(); b.remove(); }, 1200); ui = css = null; const h = env.hero(); if (h) { (h.bloom ??= {}).seen = 1; env.save?.(); } }
   let wide = 0; const LOOK = land.overlooks[0].at;          // on the balcony the game's camera steps back and looks further ahead, so the land below is in the picture
   return {
-    frameScale: () => 1 + .30 * wide, lookout: () => 6.5 * wide,
+    frameScale: () => 1 + .30 * wide, lookout: () => (ahead || 6.5) * wide,
     get playing() { return t >= 0; }, start,
     update(dt, clock, p) {
       wide += (Math.max(0, Math.min(1, (11 - Math.hypot(p.x - LOOK[0], p.z - LOOK[1] - 1)) / 5)) - wide) * Math.min(1, dt * 1.6);

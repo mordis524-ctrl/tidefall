@@ -16,7 +16,7 @@ export function createPlaces({ land, H, root, env }) {
   mill.position.set(MILL[0], H.groundAt(...MILL) - .2, MILL[1]); mill.name = 'millStandIn'; if (!NEW.windmill) root.add(mill);   // the real one: mill.js, switch `windmill`
   // ---------- the Eyebrow: one bow of rock with a grass path on its back ----------
   const soft = { value: 0 };
-  for (const b of H.bridges) {
+  for (const b of H.bridges) { if (b.made) continue;      // SQUEEZE: the ledge brings its own rock
     const a = pot(), N = 44, W = 24, yaw = [b.uz, -b.ux], long = b.long + 5;
     for (let k = 0; k <= N; k++) { const s = -2.5 + long * k / N, t = Math.min(1, Math.max(0, s / b.long)), cx = b.a[0] + b.ux * s, cz = b.a[1] + b.uz * s, top = b.height(cx, cz), deep = 1.7 + 6.2 * Math.abs(t * 2 - 1) ** 2.6, w = b.w / 2 + .5 + .25 * Math.sin(s * .9) + 1.6 * Math.abs(t * 2 - 1) ** 3;
       for (let i = 0; i <= W; i++) { const q = i / W * Math.PI * 2, x = Math.cos(q), y = Math.sin(q), out = w * Math.sign(x) * Math.abs(x) ** .55, up = y > 0 ? .02 - .10 * Math.abs(x) : -deep * Math.abs(y) ** .8, h = top + up, wob = .16 * Math.sin(s * 1.7 + i * 2.1); const c = y > .25 ? (Math.abs(x) < .62 ? ramp(['#d8984c', '#f0b868', '#f8cc84'], .5 + .3 * Math.sin(s * 2.1 + i * 3)) : ramp(F.hat, .4 + .3 * Math.sin(s * 1.9 + i * 2))) : ramp(F.rock, .5 + .45 * Math.sin(h * 1.7 + s * .12) + .06 * y); a.v(cx + yaw[0] * (out + wob), h, cz + yaw[1] * (out + wob), c); } }

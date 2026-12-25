@@ -1,7 +1,7 @@
 // LEAVING BELLWAKE THROUGH THE CRACK (switch `squeeze`): the rock of the Vale's half. A few steps behind the curtain of blossom he runs on by himself, the
 // camera sinks between the walls, warm light grows at the far end, and in that light the next land loads. Used by js/bellwake/pass.js. Numbers: bloomSqueeze.js.
 import * as THREE from 'three';
-import { loadRock, wayOf, createLead, createDraft, createGleam, rush, LEAD, AIRS } from './squeeze.js';
+import { loadRock, openRock, wayOf, createLead, createDraft, createGleam, rush, LEAD, AIRS, GATE } from './squeeze.js';
 import { glow as halo } from './kit.js';
 import { PASS } from '../../data/land/bloomPass.js';
 import { throughRock } from '../../ui/loading.js';
@@ -14,21 +14,21 @@ export function createDeparture(env, root, M) {
       float h1=2.9+.5*sin(u.x*.55+1.)+.2*sin(u.x*1.7), h2=1.5+.35*sin(u.x*.8+4.)+.12*sin(u.x*2.9); k=mix(k,mix(b,vec3(.62,.60,.24),.6),.75*smoothstep(h1+.12,h1-.12,u.y)*(1.-hot*.6)); k=mix(k,mix(b,vec3(.44,.56,.18),.8),.8*smoothstep(h2+.1,h2-.1,u.y)); k=mix(k,a,.45*smoothstep(.9,-.2,u.y)); k+=a*hot*.22; gl_FragColor=vec4(k,1.);
 #include <colorspace_fragment>
 }` })); glow.position.set(way.at(47)[0], 0, way.at(47)[1]); glow.userData.painted = true; glow.name = 'squeeze:end'; root.add(glow);
-  const at = new THREE.Vector3(), turn = new THREE.Quaternion(), warm = new THREE.Color(AIRS.dust), was = new THREE.Color(); let held = false, armed = false, fog = 0, k = 0;
-  const mouth = way.at(5.5), pool = halo('#ffd890', 11, { strength: .42, flat: true }); pool.position.set(mouth[0], .16, mouth[1]); root.add(pool); let near = 0;      // warm light on the path in front of the curtain: here it goes on
+  const at = new THREE.Vector3(), turn = new THREE.Quaternion(), warm = new THREE.Color(AIRS.dust), was = new THREE.Color(); let drift = null, held = false, armed = false, fog = 0, k = 0;
+  const mouth = way.at(5.5), pool = halo('#ffd890', 12, { strength: .26, flat: true }); pool.position.set(mouth[0], .16, mouth[1]); root.add(pool); let near = 0;      // warm light on the path in front of the curtain: here it goes on
   return {
-    lookout: () => near * 1.1,      // the camera looks ahead as he comes close, so the whole gate is in the picture
+    lookout: () => near * GATE.ahead, wide: () => 1 + (GATE.wide - 1) * near,      // the camera steps back and looks ahead as he comes close, so the whole gate is in the picture
     rock, lead, ready: () => rock.ready || rock.failed, pace: () => lead.on ? LEAD.pace : 1,
     /** true = the next land may load now */
     update(dt, t, p, s) {
-      draft.update(t); lead.update(dt, p); { const d = Math.hypot(p.x - 97.5, p.z + 80), want = lead.on || s > 9 ? 0 : 1 - Math.min(1, Math.max(0, (d - 5) / 11)); near += (want - near) * Math.min(1, dt * 1.8); } gleam.u.t.value = t; k += ((lead.on ? 1 : 0) - k) * Math.min(1, dt * 1.6); const deep = Math.min(1, Math.max(0, (s - 8) / 28)); gleam.u.k.value = .25 * deep * deep; for (const m of rock.over) m.visible = lead.mix > .45;
+      draft.update(t); lead.update(dt, p); { const d = Math.hypot(p.x - 97.5, p.z + 80), want = lead.on || s > 9 ? 0 : 1 - Math.min(1, Math.max(0, (d - GATE.near) / (GATE.far - GATE.near))); near += (want - near) * Math.min(1, dt * 1.8); } gleam.u.t.value = t; k += ((lead.on ? 1 : 0) - k) * Math.min(1, dt * 1.6); const deep = Math.min(1, Math.max(0, (s - 8) / 28)); gleam.u.k.value = .25 * deep * deep; for (const m of rock.over) m.visible = lead.mix > .45;
       if (s < LEAD.vale.from - 2) armed = true; if (armed && s > LEAD.vale.from && !lead.on) { armed = false; lead.start(1, 40.5); rush(); throughRock(AIRS.loading); }
       return p.z < PASS.go;
     },
     refused() { lead.stop(); throughRock(''); },      // the way is shut (a friend has not said yes): the picture goes back to normal
     reset() { lead.stop(); armed = false; },
     // only for the drawing: the follow camera itself stays where it is
-    frame(cam, fogs) { if (lead.mix <= 0) return; held = true; at.copy(cam.position); turn.copy(cam.quaternion); lead.pose(cam); cam.updateMatrixWorld(); if (fogs) { fog = fogs.density; was.copy(fogs.color); fogs.color.lerp(warm, .55 * lead.mix * Math.min(1, lead.s / 38)); fogs.density = fog * (1 - .3 * lead.mix); } },
-    restore(cam, fogs) { if (!held) return; held = false; cam.position.copy(at); cam.quaternion.copy(turn); cam.updateMatrixWorld(); if (fogs) { fogs.density = fog; fogs.color.copy(was); } },
+    frame(cam, fogs) { openRock(lead.mix > 0 ? 0 : 1); if (lead.mix <= 0) return; held = true; drift ??= env.scene.children.filter(o => o.isInstancedMesh && o.geometry.type === 'OctahedronGeometry'); for (const o of drift) o.visible = lead.mix < .3;      /* the Vale's petals are plain chips, too near for this camera */ at.copy(cam.position); turn.copy(cam.quaternion); lead.pose(cam); cam.updateMatrixWorld(); if (fogs) { fog = fogs.density; was.copy(fogs.color); fogs.color.lerp(warm, .55 * lead.mix * Math.min(1, lead.s / 38)); fogs.density = fog * (1 - .3 * lead.mix); } },
+    restore(cam, fogs) { if (!held) return; held = false; for (const o of drift) o.visible = true; cam.position.copy(at); cam.quaternion.copy(turn); cam.updateMatrixWorld(); if (fogs) { fogs.density = fog; fogs.color.copy(was); } },
   };
 }
