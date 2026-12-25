@@ -16,7 +16,7 @@ export function createMinnow({ group, G, groundY }) {
   needModel('minnow'); needModel('heroRogue');
   const her = person(group, { ...MINNOW, voice: 'minnow', lines: [] }), head = new T.Vector3(), a = new T.Vector3(), b = new T.Vector3(); her.g.visible = true;
   const me = { mode: 'sit', x: PLACES.minnow[0], z: PLACES.minnow[1], face: PLACES.minnowFace, to: null, drop: PLACES.seat, eyes: null, g: her.g, run: 3.9 };
-  let sit = 1, look = [0, 0], t = 0, dressed = false;
+  const slip = [0, 0]; let sit = 1, look = [0, 0], t = 0, dressed = false;
 
   // the Rogue's quiet stance on her bones: every turn is measured from the resting pose of each body
   function borrow() {
@@ -30,12 +30,12 @@ export function createMinnow({ group, G, groundY }) {
 
   function update(dt) {
     if (!borrow()) return; t += dt; if (!her.ready) play('idle');
-    if (me.watch && !me.to) me.face = Math.atan2(me.watch.x - me.x, me.watch.z - me.z);
+    if (me.watch && !me.to) me.face = Math.atan2(me.watch.position.x - me.x, me.watch.position.z - me.z);
     if (me.to) { const dx = me.to[0] - me.x, dz = me.to[1] - me.z, d = Math.hypot(dx, dz), s = me.run * dt; me.face = Math.atan2(dx, dz); if (d <= s) { me.to = null; play('idle'); } else { me.x += dx / d * s; me.z += dz / d * s; } }
     sit += ((me.mode === 'sit' ? 1 : 0) - sit) * (1 - Math.exp(-dt * 5)); let d = me.face - her.g.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); her.g.rotation.y += d * (1 - Math.exp(-dt * 7));
-    her.g.position.set(me.x, groundY(me.x, me.z) - PLACES.seat * sit, me.z);
+    slip[0] *= Math.exp(-dt * 5); slip[1] *= Math.exp(-dt * 5); her.g.position.set(me.x + slip[0], groundY(me.x, me.z) - PLACES.seat * sit, me.z + slip[1]);
     // she turns her head to whoever she talks to, and never farther than a neck goes
-    let yaw = 0, nod = 0; if (me.eyes && !me.to) { her.point('head', a); b.copy(me.eyes).sub(a); yaw = Math.atan2(b.x, b.z) - her.g.rotation.y; yaw = Math.atan2(Math.sin(yaw), Math.cos(yaw)); yaw = Math.max(-1, Math.min(1, yaw)); nod = Math.max(-.5, Math.min(.5, -Math.atan2(b.y, Math.hypot(b.x, b.z)))); }
+    let yaw = 0, nod = 0; if (me.eyes && !me.to) { her.point('head', a); b.copy(me.eyes.isObject3D ? me.eyes.position : me.eyes).sub(a); if (me.eyes.isObject3D) b.y += me.eyes.userData.eyeY ?? 1.62; yaw = Math.atan2(b.x, b.z) - her.g.rotation.y; yaw = Math.atan2(Math.sin(yaw), Math.cos(yaw)); yaw = Math.max(-1, Math.min(1, yaw)); nod = Math.max(-.5, Math.min(.5, -Math.atan2(b.y, Math.hypot(b.x, b.z)))); }
     const f = 1 - Math.exp(-dt * 5); look[0] += (yaw - look[0]) * f; look[1] += (nod - look[1]) * f; const breath = Math.sin(t * 1.7), near = [look[1] * .8 + .03 * Math.sin(t * .9), look[0] * .75, .05 * Math.sin(t * .7)];
     if (me.to) her.pose({}, 12);
     else if (me.mode === 'sit') her.pose({ ...SIT, spine: [.16 + .018 * breath, look[0] * .18, 0], head: near }, 9);
@@ -45,5 +45,5 @@ export function createMinnow({ group, G, groundY }) {
     else her.pose({ ...STAND, head: near, spine: [.015 * breath, look[0] * .15, 0] }, 8);
     her.update(dt); dress();
   }
-  return Object.assign(me, { play, update, headAt: (out = head) => her.point('head', out).add(b.set(0, .10, 0)), stand(face = null) { me.mode = 'stand'; if (face != null) me.face = face; }, faceTo(x, z) { me.face = Math.atan2(x - me.x, z - me.z); } });
+  return Object.assign(me, { play, update, headAt: (out = head) => her.point('head', out).add(b.set(0, .10, 0)), stand(face = null) { if (me.mode === 'sit') { const a = PLACES.minnowFace, x = Math.sin(a) * .62, z = Math.cos(a) * .62; me.x += x; me.z += z; slip[0] -= x; slip[1] -= z; }/* a step away from the log */ me.mode = 'stand'; if (face != null) me.face = face; }, faceTo(x, z) { me.face = Math.atan2(x - me.x, z - me.z); } });
 }

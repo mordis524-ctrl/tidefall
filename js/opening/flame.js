@@ -29,7 +29,7 @@ export function closeFire(scene, [x, y, z], h = 1.9) {
         float w=.36*pow(max(0.,1.-Y),.92)*smoothstep(-.16,.20,Y)+.02;
         // tongues: ridges that stand side by side and climb, each with a point of its own; torn-off licks above them
         float n=fb(vec2(q.x*7.2+l.y*1.9,Y*1.05-t*1.45)),m=ns(vec2(q.x*11.+l.y,Y*3.0-t*2.9)),tear=ns(vec2(q.x*3.+l.y*2.3,Y*3.6-t*2.3));
-        float d=(w-abs(q.x))/.36;d+=(n-.50)*(.25+1.75*Y)*smoothstep(.02,.40,Y)+(m-.5)*.16*Y;d-=smoothstep(.50,.80,tear)*.42*smoothstep(.45,.8,Y);d*=smoothstep(1.,.90,Y);
+        float d=(w-abs(q.x))/.36;d+=(n-.50)*(.25+1.75*Y)*smoothstep(.02,.40,Y)+(m-.5)*.16*Y;d-=smoothstep(.50,.80,tear)*.42*smoothstep(.45,.8,Y);d-=.95*smoothstep(.66,1.,Y);
         float px=fwidth(d)*1.2+.004,a=smoothstep(0.,px+.012,d);if(a<.004)discard;
         // painted steps with soft shoulders, hottest low in the middle
         float k=d*1.10+(1.-Y)*.34-.20+b*.20+(n-.5)*.30;

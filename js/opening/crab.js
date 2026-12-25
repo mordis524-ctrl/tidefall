@@ -25,14 +25,14 @@ function withoutLid(m) {
 export function createCrab(g) {
   const { scene, enemies, makeEnemy, player, walkable, groundY, sfx, G, st } = g, C = PLACES.crab, HP = 1000; needModel('barrelCrab');
   const sand = createSand(g), rock = walkingRock(), broken = [];
-  let e = null, bones = null, mdl = null, solid = false, dizzy = false, gone = false, now = '', last = HP, shown = 1, mood = 0, tilt = 0;
+  const skins = []; let e = null, bones = null, mdl = null, solid = false, dizzy = false, gone = false, now = '', last = HP, shown = 1, mood = 0, tilt = 0;
   // where every moving part is, and where it wants to be
   const at = { arm: 0, left: 0, low: 0, eyes: 1, big: 1.2, blink: 0, lean: 0 }, want = { arm: 0, left: 0, low: 0, eyes: 1, lean: 0 }, rate = { arm: 9, left: 7, low: 4, eyes: 10, lean: 6 }; let blinkIn = 2, look = null;
   // the game's own enemy, dressed for the part
   function wear() {
     const s = bones.shell || bones.body; e.g.updateMatrixWorld(true); e.g.add(rock.root); rock.root.position.set(0, 1.20, -.168); rock.root.scale.setScalar(.70); rock.root.rotation.set(-.06, .12, .04); rock.root.updateMatrixWorld(true); s.attach(rock.root); rock.root.visible = true;
     e.g.traverse(o => { if (o.isSkinnedMesh) { const less = withoutLid(o); if (less.index.count < o.geometry.index.count) o.geometry = less; }
-      if (o.isSkinnedMesh && !o.userData.ol) { o.material = o.material.clone(); o.material.color.setRGB(...C.tint); } });
+      if (o.isSkinnedMesh && !o.userData.ol) { o.material = o.material.clone(); o.material.color.setRGB(...C.tint); o.material.emissive.setRGB(...C.glow); skins.push(o.material); } });
   }
   const api = {
     hits: 0, taken: 0, sand, rock, get on() { return !!e && !gone; }, get g() { return e?.g; }, get e() { return e; }, want, at, rate, ready: () => !!MODELS.barrelCrab?.ready,
@@ -41,7 +41,7 @@ export function createCrab(g) {
       makeEnemy('crab', x, z, def); e = enemies.at(-1); e.def.sculpt = { tall: 3.4, wide: 1.4 };/* a click anywhere on him is a click on him, not on the sand behind */ e.spawn = 1; e.staged = true; e.pooled = false; e.g.scale.setScalar(C.scale); e.g.position.set(x, y, z); for (const c of e.g.children) if (c.isSprite) c.visible = false;
       mdl = e.crabMdl; const B = {}; e.g.traverse(o => { if (o.isBone) B[o.name] = o; }); bones = B; api.play('idle'); wear(); return e; },
     play(name, speed = 1) { const A = mdl?.acts; if (!A?.[name] || now === name) { if (A?.[name]) A[name].timeScale = speed; return; } const n = A[name], o = A[now]; n.reset(); n.enabled = true; n.setEffectiveWeight(1); n.timeScale = speed; n.play(); if (o && o !== n) o.crossFadeTo(n, .22, false); now = name; },
-    bars(on) { for (const c of e.g.children) if (c.isSprite) c.visible = on; solid = on; },
+    glow(v) { for (const m of skins) m.emissive.setRGB(...C.glow).multiplyScalar(v); }, bars(on) { for (const c of e.g.children) if (c.isSprite) c.visible = on; solid = on; },
     // the big claw: 0 = rest, 1 = high up, -1 = down in the sand
     claw(v, speed = 9) { want.arm = v; rate.arm = speed; }, flinch(k = 1) { mood = k; }, tilt(v) { tilt = v; }, blink() { at.blink = 1; }, eyesOn(p) { look = p; },
     // a rock like any other: he sits under it, eyes in. rise() = he gets up
