@@ -66,7 +66,7 @@ export function createCover({ land, H, root, wide, veil }) {
         vec2 off=at.xz-nHero.xz; float near=smoothstep(1.15,.3,length(off)); transformed.xz+=normalize(off+vec2(.01))*near*.6*tall; transformed.y*=1.-.5*near;
         transformed*=smoothstep(1.6,4.2,distance(cameraPosition,at));                                 // nothing right in front of the lens
         ${veiled ? 'transformed*=1.-smoothstep(.05,.6,tfVeil(at));' : ''}          // what grows on a hill of mist draws in its head
-        ${far ? 'transformed*=smoothstep(18.,25.,length(off-vec2(0.,-${AHEAD}.)));' : 'transformed*=1.-smoothstep(22.,27.,length((off-vec2(0.,-${AHEAD}.))*vec2(1.,1.12)));'} }`);
+        ${far ? 'transformed*=smoothstep(18.,25.,length(off-vec2(0.,-' + AHEAD + '.)));' : 'transformed*=1.-smoothstep(22.,27.,length((off-vec2(0.,-' + AHEAD + '.))*vec2(1.,1.12)));'} }`);
     sh.fragmentShader = 'varying vec4 vTint; varying float vUp,vBelow;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
         if(vTint.a>.5){ float k=diffuseColor.r; diffuseColor.rgb=vTint.rgb*mix(1.0,1.27,k*smoothstep(.0,.9,vUp))*mix(vec3(.96,1.,.98),vec3(1.10,1.05,.86),smoothstep(.45,1.,vUp)); } else diffuseColor.rgb*=vTint.rgb*1.06; ${far ? 'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.50,.66,.62),.26*smoothstep(35.,130.,length(vViewPosition)));' : ''}`)
       .replace('#include <opaque_fragment>', 'outgoingLight=mix(outgoingLight,vec3(.42,.56,.86),vBelow);\n#include <opaque_fragment>')
