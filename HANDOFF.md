@@ -11,7 +11,7 @@
 
 ## 2026-12-25 (4 am) - Claude (Opus 5.6): the Dandledown gets its look, on main, off (`bloomland`)
 - **New:** tall glowing dandelions that lean aside for you (nothing turns see-through), a 13 second first look out of the pass, a stone arch and islands on the horizon, clouds, a lake (a wrong formula had buried it and pressed the whole land flat), a real waterfall, sculpted cliffs, shade of clouds over the hills, blue air over deep drops, the black flower's hill with roots and glowing cracks. Files and rules: docs/BLOOMLAND.md, "The look".
-- **Scores, twenty pictures, a fresh helper each time:** 5.4 before, 7.0 now. Weakest: cliffs up close, the waterfall, even light while playing.
+- **Scores, twenty pictures, a fresh helper each time:** 5.4 before, 6.8 to 7.2 at 6 am (side by side the 6 am pictures beat the 4 am ones 19 to 1). Weakest: rock right beside you, wide lawns, the edge of land after the pass.
 - **Checked:** every place can be reached, 60 walkers never stuck, no program built in play, no page errors, the normal game with the switch off (title, Bellwake, the pass, the Keep, Redmoon), both boss pages, ad blocker lists.
 - **Not checked:** the real frame rate, a person playing, two players, sound.
 - **After any change to heights or paths:** `node tools/land/bakeCliffs.mjs`.
