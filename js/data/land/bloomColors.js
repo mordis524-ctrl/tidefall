@@ -5,7 +5,7 @@ export const PAINTS = {   // wild ground: base, shade, sunlit, third tone, flowe
   shelf:  ['#b0d04a', '#6ca848', '#f6e462', '#ccdc54', '#ff9a3c'],
   hill:   ['#98d24a', '#54a64c', '#ecec62', '#bce054', '#4f8cff'],
   brink:  ['#ccd050', '#88ac48', '#ffe87a', '#e6d65a', '#ff5fa0'],
-  bare:   ['#8a8078', '#5e5058', '#a89a8c', '#73666a', '#5a1a30'],
+  bare:   ['#57404e', '#3e2a3c', '#745464', '#4c3646', '#8a2038'],
 };
 export const SKINS = {
   path: { style: 'dirt', base: '#f7b868', edge: '#a86a3c', tones: ['#ffd48c', '#dc9450', '#ffc880', '#eca45c'] },
@@ -52,3 +52,7 @@ export const SMALL = {
   clover: { shape: 'clover', size: .16, tall: .46, c: ['#f088b8', '#ffb8d8', '#fff0f8', '#fff'] }, bell: { shape: 'spike', size: .20, tall: .74, c: ['#3c6ce0', '#6ea0ff', '#b4d4ff', '#fff'] },
   ember2: { shape: 'cosmos', size: .22, tall: .78, c: ['#d84810', '#ff9038', '#ffc88a', '#fff0a0', '#f06a1c', '#c86010'] }, ember: { shape: 'ember', size: .16, tall: .5, c: ['#5a0c24', '#c81c3c', '#ff5a5c', '#ffb060', '#8a1430', '#d8401c'] },
 };
+// The black flower's hill (js/land/bloom/bareHill.js, the cracks in ground.js)
+export const BARE = { root: ['#1c0f1c', '#4a2436', '#a8586a'], glow: '#ff2c48', crack: '#1e0f1c', straw: '#b89a5c' };
+// How the light changes with the place (js/land/bloom/mood.js). The names are the paints of PAINTS, open = everywhere else
+export const MOODS = { open: { sun: 1, sky: 1, tint: '#ffffff', fog: '#bfe2f8' }, puff: { sun: .96, sky: .88, tint: '#fff6dc', fog: '#c4e6e4' }, bare: { sun: .74, sky: .84, tint: '#ffd8c8', fog: '#c8a8c0' } };

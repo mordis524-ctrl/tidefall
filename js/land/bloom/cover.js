@@ -78,7 +78,7 @@ export function createCover({ land, H, root, wide }) {
       const area = land.paintAt(x, z), r = ribbonAt(land, x, z), wave = .5 + .5 * Math.sin(x * .19 + Math.sin(z * .15) * 2) * Math.sin(z * .17 + 1.3), d = r || area === 'bare' ? null : driftAt(area, x, z), s = .80 + .5 * roll(i, j, 7), l = .92 + .16 * roll(i, j, 9), a = (roll(i, j, 8) - .5) * 1.5, y = H.groundAt(x, z) - .05;
       const flower = r ? (q < 1 - .55 * r.edge ** 5 ? KIND_OF[r.i] : null) : d && q < d.k * .85 ? d.id : null;
       if (flower) { const F = SMALL[flower]; v = { x, z, y, green: 13, s: s * (r ? .98 : .92), tall: F.tall, a, l, f: ID[flower], size: F.size * (.9 + .25 * e) }; }
-      else if (area === 'bare') { if (q < .10 + .16 * wave) v = { x, z, y, green: 15, s: s * 1.1, tall: .75, a, l: .55 + .3 * e, f: e < .16 ? ID.ember : -1, size: .15 }; }
+      else if (area === 'bare') { if (q < .05 + .10 * wave) v = { x, z, y, green: 15, s: s * 1.1, tall: .75, a, l: .55 + .3 * e, f: e < .16 ? ID.ember : -1, size: .15 }; }
       else if (q < .74 + .26 * wave) { const long = area === 'brink' || area === 'shelf' ? wave > .60 && e < .5 : wave > .86 && e < .4; v = { x, z, y, green: long ? 14 : e < .72 ? 12 : 13, s: s * (long ? 1.15 : 1.05), tall: long ? 1 : .40 + .34 * wave, a, l: long ? l * 1.12 : l, f: -1, size: 0 }; }
     }
     if (memo.size > 90000) memo.clear(); memo.set(key, v); return v;
