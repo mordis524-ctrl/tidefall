@@ -6,7 +6,7 @@ import { pot, ramp } from './flora.js';
 import { seeThrough } from '../looks.js';
 import { createBeds, note, puff } from './sounds.js';
 import { FLORA as F, CAVERN as K } from '../../data/land/bloomColors.js';
-import { ground, HOLLOW, MILL } from '../../data/land/bloomland.js';
+import { FORDS, HOLLOW, MILL } from '../../data/land/bloomland.js';
 
 export function createPlaces({ land, H, root, env }) {
   // ---------- the stand-in: a plain gray shape as big as the windmill will be ----------
@@ -21,6 +21,8 @@ export function createPlaces({ land, H, root, env }) {
     for (let k = 0; k < N; k++) for (let i = 0; i < W; i++) { const p = k * (W + 1) + i; a.idx.push(p, p + W + 1, p + 1, p + 1, p + W + 1, p + W + 2); }
     const g = a.done(); g.computeVertexNormals(); const m = new THREE.Mesh(g, seeThrough(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), { soft })); m.castShadow = m.receiveShadow = true; m.userData.painted = true; m.name = 'eyebrow'; root.add(m);
   }
+  // ---------- stepping stones where a path meets the brook ----------
+  for (const [x, z, turn] of FORDS) { const g = sculpt(o => { for (let i = 0; i < 5; i++) for (const s of [-1, 1]) { const r = .62 + .16 * Math.sin(i * 3 + s * 2); o.rod(F.rock, r * .9, r, .5, s * (.72 + .12 * Math.sin(i * 2)), -.18, (i - 2) * 1.12 + s * .22, { n: 9, turn: [.04 * s, i, .03] }); } }, { ink: .03 }); g.position.set(x, H.groundAt(x, z), z); g.rotation.y = turn; root.add(g); }
   // ---------- the sealed way down ----------
   const at = [HOLLOW[0] + 1, HOLLOW[1] - 9.4], y = LEVEL(H, HOLLOW), cave = new THREE.Group(); cave.position.set(at[0], y, at[1]); cave.name = 'cavernGate'; cave.rotation.x = -.26; cave.scale.setScalar(1.08);
   const rock = sculpt(o => {                                                    // the mouth: a ring of leaning stones round a dark hole

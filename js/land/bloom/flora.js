@@ -123,5 +123,6 @@ export function createFlora({ land, H, root }) {
     }
     s.near.visible = false; root.add(s.near, s.far);
   }
-  return { M, shape, squares, update(dt, t, p) { for (const s of squares.values()) { const n = Math.hypot(s.x - p.x, s.z - p.z + 6) < NEAR; if (n !== s.near.visible) { s.near.visible = n; s.far.visible = !n; } } } };
+  const warm = () => [['puff', 0], ['poppy', 0], ['rock', 0]].flatMap(([k, v]) => shape(k, v, true).map(([mat, geo]) => { const o = new THREE.InstancedMesh(geo, M[mat], 1); o.setMatrixAt(0, m.identity()); o.castShadow = mat !== 'petal'; o.receiveShadow = mat !== 'cards' && mat !== 'petal'; return o; }));
+  return { M, shape, squares, warm, update(dt, t, p) { for (const s of squares.values()) { const n = Math.hypot(s.x - p.x, s.z - p.z + 6) < NEAR; if (n !== s.near.visible) { s.near.visible = n; s.far.visible = !n; } } } };
 }

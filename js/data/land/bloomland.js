@@ -23,6 +23,8 @@ const inEdge = (x, z) => { let c = false; for (let i = 0, j = EDGE.length - 1; i
 const CLOSED = [...EDGE, EDGE[0]];
 export const inland = (x, z) => { const u = x + 3.4 * Math.sin(z * .13) + 1.6 * Math.sin(z * .37 + x * .1), v = z + 3 * Math.sin(x * .12 + 2) + 1.4 * Math.sin(x * .41); const d = toPath(CLOSED, u, v)[0]; return inEdge(u, v) ? d : -d; };
 
+// where a path crosses the brook, flat stones lie in the water: [x, z, direction of the path]
+export const FORDS = [[-9.2, 14.7, .15], [-25.5, 15.9, -1.0]];
 // ---------- the ground ----------
 const SPINE = [[100, 5.5], [84, 5], [60, 5.4], [34, 4.4], [14, 3.2], [-4, 4.6], [-30, 9], [-60, 12.5], [-92, 17], [-104, 18.5], [-200, 21]];
 const shelfX = (n, z) => [80, 106, 133][n] + 5 * Math.sin(z * .055 + n * 1.7) + 2.2 * Math.sin(z * .17 + n);
@@ -54,6 +56,7 @@ function hills(x, z) {
     h = mix(LEVELS.hollow + .5 * (n2 - .5), mix(Math.max(h, 7.5 * ease(4, -10, dz)), h, way), mix(ease(rim, rim + 3.2, d), line(rim - 3, rim + 22, d), way)); }
   // the brook's bed, and the pool under the falls
   { const [d, t] = toPath(BROOK, x, z); if (d < 17) { const bed = slope([[1, 7.6], [.9, 7], [.7, 5.6], [.45, 4.3], [.2, 2.8], [.08, 1.8], [0, 1.4]], 1 - t); h = mix(bed - .5, mix(Math.min(h, bed + 1.6), h, ease(5, 17, d)), ease(1.3, 5, d)); } }
+  for (const [a, b] of FORDS) { const [, t] = toPath(BROOK, a, b), bed = slope([[1, 7.6], [.9, 7], [.7, 5.6], [.45, 4.3], [.2, 2.8], [.08, 1.8], [0, 1.4]], 1 - t); h = mix(bed + .06, h, ease(2.3, 4.2, Math.hypot(x - a, z - b))); }
   { const d = Math.hypot(x - 65, z + 25); h = mix(6.2, h, ease(4.5, 9, d)); }
   // the bluff the falls come down from
   { const d = Math.hypot(x - 73, (z + 45) * 1.05) + 1.3 * Math.sin(Math.atan2(x - 73, z + 45) * 4 + 1); h = mix(Math.max(h, 22 + 1.5 * (n1 - .5)), h, ease(10.5, 14, d)); }
