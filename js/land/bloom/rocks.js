@@ -4,21 +4,23 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { grain } from './ground.js';
 import { ROCK, rockColors } from './rock.js';
 import { FLORA as F } from '../../data/land/bloomColors.js';
-import { FORDS, SCREE } from '../../data/land/bloomland.js';
+import { ground, inland, FORDS, SCREE } from '../../data/land/bloomland.js';
 const FILE = new URL('../../../assets/models/blender/bloomland/rocks.glb', import.meta.url).href, SQUARE = 60;
-export function rockPaint(land, layers = .16) {
-  const C = rockColors(land), m = new THREE.MeshLambertMaterial(); m.customProgramCacheKey = () => 'tf-bloom-rock';
-  m.onBeforeCompile = sh => { Object.assign(sh.uniforms, C, { grain: { value: grain() }, layers: { value: layers }, g0: { value: new THREE.Color(F.hat[0]) }, g1: { value: new THREE.Color(F.hat[2]) } });
+// soil = the painting of the whole land (index.js): grass on this rock then has the color of the ground right there
+export function rockPaint(land, layers = .16, soil = null) {
+  const C = rockColors(land), m = new THREE.MeshLambertMaterial(), [x0, z0, x1, z1] = land.bounds; m.customProgramCacheKey = () => 'tf-bloom-rock' + (soil ? '-soil' : '');
+  m.onBeforeCompile = sh => { if (soil) Object.assign(sh.uniforms, { soil: { value: soil }, field: { value: new THREE.Vector4(x0, z0, x1 - x0, z1 - z0) } }); Object.assign(sh.uniforms, C, { grain: { value: grain() }, layers: { value: layers }, g0: { value: new THREE.Color(F.hat[0]) }, g1: { value: new THREE.Color(F.hat[2]) } });
     sh.vertexShader = 'attribute vec4 color; varying vec4 vK; varying vec3 vP,vU;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
       vK=color; vP=position; vU=normal;
       #ifdef USE_INSTANCING
         vP=(instanceMatrix*vec4(position,1.)).xyz; vU=mat3(instanceMatrix)*normal;
       #endif`);
-    sh.fragmentShader = `varying vec4 vK; varying vec3 vP,vU; uniform float layers; uniform vec3 g0,g1; uniform sampler2D grain; uniform vec3 ${Object.keys(C).join(',')};\n${ROCK}` + sh.fragmentShader.replace('#include <map_fragment>', `
-      { vec3 U=normalize(vU); vec3 c=tfRock(vP,U,layers); float b=texture2D(grain,vP.xz*.31).g,bl=texture2D(grain,vP.xz*.6).r,g=smoothstep(.38,.60,vK.g+.55*(b-.5)+.35*(bl-.5)); c=mix(c,mix(g0,g1,clamp(.45+.9*(b-.5)+.5*(bl-.5)+.25*(U.y-.6),0.,1.)),g); diffuseColor.rgb=c*mix(.46,1.04,vK.r); }`); };
+    sh.fragmentShader = `varying vec4 vK; varying vec3 vP,vU; uniform float layers; uniform vec3 g0,g1; ${soil ? 'uniform sampler2D soil; uniform vec4 field;' : ''} uniform sampler2D grain; uniform vec3 ${Object.keys(C).join(',')};\n${ROCK}` + sh.fragmentShader.replace('#include <map_fragment>', `
+      { vec3 U=normalize(vU); vec3 c=tfRock(vP,U,layers); float b=texture2D(grain,vP.xz*.31).g,bl=texture2D(grain,vP.xz*.6).r,g=smoothstep(.38,.60,vK.g+.55*(b-.5)+.35*(bl-.5)); vec3 lawn=mix(g0,g1,clamp(.45+.9*(b-.5)+.5*(bl-.5)+.25*(U.y-.6),0.,1.)); ${soil ? 'vec2 sq=(vP.xz-field.xy)/field.zw; lawn=textureLod(soil,vec2(sq.x,1.-sq.y),2.).rgb*(.80+.9*(bl-.5)+.55*(b-.5)+.24*U.y);' : ''} c=mix(c,lawn,g); diffuseColor.rgb=c*mix(.46,1.04,vK.r); }`); };
   return m;
 }
-export function createRocks({ land, H, root }) {
+export function createRocks({ land, H, root, wide }) {
+  createLips({ land, H, root, wide });
   let ready = false; const m = rockPaint(land), list = land.plants.filter(p => p.kind === 'rock');
   new GLTFLoader().load(FILE, ({ scene }) => {
     const G = {}; scene.traverse(o => { if (o.isMesh) G[o.name.replace(/\W.*/, '')] = o.geometry; }); const M = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), sets = new Map();
@@ -33,4 +35,20 @@ export function createRocks({ land, H, root }) {
     ready = true;
   }, undefined, e => { console.warn('rocks:', e.message); ready = true; });
   return { ready: () => ready };
+}
+// THE EDGE OF THE WORLD: the ground is a grid of heights, so where it drops 40 meters its edge would be a stair. A rounded lip of turf over rock runs along the
+// whole rim and round the bare hill and hides it. Worked out from the shape of the land.
+function createLips({ land, H, root, wide }) {
+  const m = rockPaint(land, .8, wide), wob = (a, b) => .5 * Math.sin(a * .83 + b) + .3 * Math.sin(a * 2.1 + b * 2) + .2 * Math.sin(a * 4.7 + b), SHAPE = [[-1.7, .02, 1, 1], [-.7, .11, 1, 1], [.15, .10, 1, 1], [.62, -.16, 1, .95], [.80, -.62, 1, .5], [.62, -1.5, .92, 0], [.35, -2.8, .84, 0], [-.5, -5.2, .72, 0]];
+  function rim(points) {                                 // points = [x, z, outward x, outward z] all the way round
+    const N = points.length, W = SHAPE.length; let P = [], K = [], I = []; const flush = () => { if (I.length) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(K, 4)); g.setIndex(I); g.computeVertexNormals(); g.computeBoundingSphere(); const o = new THREE.Mesh(g, m); o.castShadow = o.receiveShadow = true; o.userData.painted = true; o.matrixAutoUpdate = false; o.name = 'lip'; root.add(o); } P = []; K = []; I = []; };
+    let was = null; for (let i = 0; i <= N; i++) { const [x, z, u, v] = points[i % N], y = H.groundAt(x - u * 1.5, z - v * 1.5), near = H.groundAt(x - u * .6, z - v * .6), ok = points[i % N][4] && y > -6 && Math.abs(near - y) < 1.4 && was && Math.hypot(was[0] - x, was[1] - z) < 3.4 && Math.abs(was[2] - y) < 1.6, b = P.length / 3;
+      SHAPE.forEach(([o, d, a, g], q) => { const w = o + (q > 1 ? .42 * wob(i * 1.3, q * .5) : 0), top = q < 2 ? H.groundAt(x + u * w, z + v * w) : y; P.push(x + u * w, (q < 2 ? Math.max(top, y - .4) : y) + d + (q > 3 ? .3 * wob(i * .9, q) : 0), z + v * w); K.push(a, g, 0, 1); }); if (ok && b) for (let q = 0; q < W - 1; q++) { const A = b - W + q, B = b + q; I.push(A, A + 1, B, B, A + 1, B + 1); }
+      was = [x, z, y]; }
+    flush();
+  }
+  const face = L => L.map(([x, z], i) => { const a = L[(i + L.length - 2) % L.length], b = L[(i + 2) % L.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [x, z, (b[1] - a[1]) / l, -(b[0] - a[0]) / l, L[i][2] ?? true]; });
+  const smooth = L => L.map(([x, z], i) => { const a = L[(i + L.length - 1) % L.length], b = L[(i + 1) % L.length]; return [(a[0] + 2 * x + b[0]) / 4, (a[1] + 2 * z + b[1]) / 4, L[i][2] ?? true]; });
+  { const L = [], C = [0, -20]; for (let i = 0; i < 1150; i++) { const a = -i / 1150 * 6.28318, s = Math.sin(a), c = Math.cos(a); let r = 236; while (r > 20 && inland(C[0] + s * r, C[1] + c * r) < 4.0) r -= .35; L.push([C[0] + s * r, C[1] + c * r]); } rim(face(smooth(smooth(L)))); }
+  { const L = [], C = land.bosses[1].at, top = ground(...C); for (let i = 0; i < 170; i++) { const a = -i / 170 * 6.28318, s = Math.sin(a), c = Math.cos(a); let r = 20; while (r < 34 && top - ground(C[0] + s * r, C[1] + c * r) < 1.1) r += .15; L.push([C[0] + s * r, C[1] + c * r, r < 31]); } rim(face(smooth(L))); }
 }
