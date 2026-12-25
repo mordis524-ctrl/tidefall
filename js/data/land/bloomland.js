@@ -56,7 +56,7 @@ function hills(x, z) {
     h = mix(LEVELS.hollow + .5 * (n2 - .5), mix(Math.max(h, 7.5 * ease(4, -10, dz)), h, way), mix(ease(rim, rim + 3.2, d), line(rim - 3, rim + 22, d), way)); }
   // the brook's bed, and the pool under the falls
   { const [d, t] = toPath(BROOK, x, z); if (d < 17) { const bed = slope([[1, 6.5], [.9, 6.3], [.7, 5.4], [.45, 4.3], [.2, 2.8], [.08, 1.8], [0, 1.4]], 1 - t); h = mix(bed - .5, mix(Math.min(Math.max(h, bed + 1), bed + 1.6), h, ease(5, 17, d)), ease(1.3, 5, d)); } }
-  for (const [a, b] of FORDS) { const [, t] = toPath(BROOK, a, b), bed = slope([[1, 6.5], [.9, 6.3], [.7, 5.4], [.45, 4.3], [.2, 2.8], [.08, 1.8], [0, 1.4]], 1 - t); h = mix(bed + .06, h, ease(2.3, 4.2, Math.hypot(x - a, z - b))); }
+  for (const [a, b] of FORDS) { const [, t] = toPath(BROOK, a, b), bed = slope([[1, 6.5], [.9, 6.3], [.7, 5.4], [.45, 4.3], [.2, 2.8], [.08, 1.8], [0, 1.4]], 1 - t); h = mix(bed - .06, h, ease(2.3, 4.2, Math.hypot(x - a, z - b))); }
   { const d = Math.hypot(x - 65, z + 25); h = mix(6.2, h, ease(4.5, 9, d)); }
   // the bluff the falls come down from
   { const d = Math.hypot(x - 73, (z + 45) * 1.05) + 1.3 * Math.sin(Math.atan2(x - 73, z + 45) * 4 + 1); h = mix(Math.max(h, 22 + 1.5 * (n1 - .5)), h, ease(10.5, 14, d)); }
@@ -129,6 +129,8 @@ const secrets = [
 const overlooks = [
   { id: 'look', name: 'First Look', at: [-8, 101.6], r: 3, eye: [0, 7.5, 10], to: [0, 13, -90] },
   { id: 'mill', name: 'All of it, from Millstone Hill', at: [8, -42], r: 3, eye: [-1, 5, -6.5], to: [-10, 8, 90] },
+  { id: 'puffs', name: 'The first of the tall ones', at: [-71, 52], r: 3, room: 4, eye: [8, 2.0, 4.5], to: [-128, 21, 22] },
+  { id: 'napwater', name: 'Napwater', at: [-95, 71], r: 3, room: 4, eye: [5.5, 3.4, 8.5], to: [-124, 9, 26] },
   { id: 'shelf', name: 'The Shelves', at: [160, 14], r: 3, eye: [6, 5, 7], to: [20, 14, -50] },
   { id: 'brink', name: 'The end of the world', at: [14, -184], r: 3, eye: [0, 6, 10], to: [10, 10, -400] },
 ];
@@ -148,7 +150,7 @@ const camps = [
 const roadNear = (x, z, r) => roads.some(o => toPath(o.pts, x, z)[0] < o.w / 2 + r);
 function near(x, z, what) {      // no tree near a path, a camp, a boss, a view or anything one can find
   const t = what === 'tree', d = (p, r) => Math.hypot(p[0] - x, p[1] - z) < r;
-  return bosses.some(b => d(b.at, b.r + (t ? 13 : 2))) || camps.some(c => d(c.at, t ? 8.5 : 5)) || spots.some(s => d(s.at, t ? 5 : 3)) || secrets.some(s => d(s.at, 3.5)) || FINDS.some(f => d(f.at, t ? 6 : f.room || 4)) || overlooks.some(o => d(o.at, t ? 17 : 7) || (t && z < o.at[1] + 2 && o.id === 'look' && Math.abs(x - o.at[0]) < 16 && z > 60))
+  return bosses.some(b => d(b.at, b.r + (t ? 13 : 2))) || camps.some(c => d(c.at, t ? 8.5 : 5)) || spots.some(s => d(s.at, t ? 5 : 3)) || secrets.some(s => d(s.at, 3.5)) || FINDS.some(f => d(f.at, t ? 6 : f.room || 4)) || overlooks.some(o => d(o.at, o.room ?? (t ? 17 : 7)) || (t && z < o.at[1] + 2 && o.id === 'look' && Math.abs(x - o.at[0]) < 16 && z > 60))
     || d(HOLLOW, 19) || (t && toPath([[56, -124], [74, -122], [90, -126]], x, z)[0] < 11) || d(LAKE.at, LAKE.r + 1) || d(FALLS, t ? 13 : 7) || d(TOOTH, 9) || toPath(BROOK, x, z)[0] < (t ? 6 : 3.4) || roadNear(x, z, t ? 2.6 : .9) || Math.abs(ground(x, z + 3) - ground(x, z)) > (t ? 1.8 : 9) || bridges.some(b => toPath([b.a, b.b], x, z)[0] < 6);
 }
 for (const r of RIDES) spots.push({ id: 'seed.' + r.id, name: 'A giant seed', at: r.from, map: 'wing', small: true }), secrets.push({ id: 'down.' + r.id, at: r.to });

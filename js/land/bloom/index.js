@@ -17,6 +17,7 @@ import { createFarWorld } from './farWorld.js';
 import { createBareHill } from './bareHill.js';
 import { createMood } from './mood.js';
 import { createRocks } from './rocks.js';
+import { createArrival } from './arrival.js';
 import { createCover } from './cover.js';
 import { createSky } from './sky.js';
 import { createWater } from './water.js';
@@ -91,7 +92,7 @@ export function createBloomland(env) {
     parts.push(mark('sky', () => createSky(own)), createFarWorld(own), createBareHill(own), createRocks(own), createMood(own), flora, mark('puffs', () => createPuffs(own)), mark('cover', () => createCover(own)), mark('water', () => createWater(own)), places);
   }
   const views = createViews({ player, st, enemies, scene, land, lift, toast });
-  if (!gray) { own.views = views; const rides = createRides(own), finds = createFinds(own); parts.push(rides, finds); }
+  if (!gray) { own.views = views; const rides = createRides(own), finds = createFinds(own); parts.push(rides, finds, own.arrival = createArrival({ ...own, params })); }
   const foes = createWildFoes(env, { land: 'bloomland', water: () => null });      // the land's own creatures (js/land/foes/)
   parts.push({ waiting: () => foes.waiting(), warm: () => foes.warm(), plain: () => foes.plain() });      // everybody drawn once under the loading screen
   const giants = params.has('nogiants') ? null : bloomGiants(env); if (giants) parts.push({ update: dt => giants.update(dt), frameScale: z => giants.frameScale(z), lookout: () => giants.lookout(), act: id => giants.act(id), reset: () => giants.reset(), waiting: () => !!giants.waiting?.(), warm: () => giants.warm?.() || [] });
@@ -118,6 +119,6 @@ export function createBloomland(env) {
     frameScale: zoom => parts.reduce((k, p) => Math.max(k, p.frameScale?.(zoom) ?? 1), 1), lookout: () => parts.reduce((k, p) => k + (p.lookout?.() ?? 0), 0), sway() {},
     reset() { foes.clear(); camps.reset(); views.reset(); region = null; for (const p of parts) p.reset?.(); if (review) { lift.under = !!review.under; env.travelTo(...review.at); } },
   };
-  globalThis.tfLand = { ...live, go: (x, z, under = false) => { lift.under = under; env.travelTo(x, z); }, player, st, renderer, tiles, views, scene, painted: () => [...tiles.values()].filter(t => t.near).length };
+  globalThis.tfLand = { ...live, arrival: own.arrival, go: (x, z, under = false) => { lift.under = under; env.travelTo(x, z); }, player, st, renderer, tiles, views, scene, painted: () => [...tiles.values()].filter(t => t.near).length };
   return live;
 }
