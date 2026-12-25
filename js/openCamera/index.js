@@ -4,6 +4,7 @@
 //   combo.js    the 3-hit attack (pure)                 fight.js   who is hit, stepping up, lock on, late dodges
 //   jump.js     jumping and never being stuck           body.js    how the Warrior's body moves in all of this
 //   hands.js    mouse, keys and controller              screen.js  buttons on the screen, settings          hide.js   what stands behind a hill isn't drawn
+//   tidy.js     what the dead leave on the graphics card  lighter.js  smaller pictures for the windmill
 import * as THREE from 'three';
 import { CAMERA as C, WHERE } from '../data/openCamera.js';
 import { cardYaw } from '../land/bloom/cover.js';
@@ -21,6 +22,7 @@ import { createBody } from './body.js';
 import { createHands } from './hands.js';
 import { createScreen } from './screen.js';
 import { createHide } from './hide.js';
+import { createTidy } from './tidy.js';
 
 const DEG = 180 / Math.PI, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export function createOpen(game) {
@@ -40,11 +42,11 @@ export function createOpen(game) {
     yawTo: (x, z) => Math.atan2(x - P.x, -(z - P.z)) * DEG,
     foes: r => enemies.filter(e => !e.dead && !e.peace && !(e.spawn < 1) && !e.away && !e.entering && Math.hypot(e.g.position.x - P.x, e.g.position.z - P.z) < r),
   };
-  O.body = createBody(O); O.jump = createJump(O); O.fight = createFight(O); O.hands = createHands(O); O.screen = createScreen(O); O.hide = createHide(O, G.vale.root);
+  O.body = createBody(O); O.jump = createJump(O); O.fight = createFight(O); O.hands = createHands(O); O.screen = createScreen(O); O.hide = createHide(O, G.vale.root); O.tidy = createTidy(O);
   lend(SCHEME); setTurn((x, z, to) => turned(x, z, rig.yaw, to)); html.classList.add('openCam');
   { const F = Math.sin(player.rotation.y), Z = Math.cos(player.rotation.y); rig.look(Math.atan2(F, -Z) * DEG); }
   // once a frame while the world runs, before the hero moves (js/land/bloom/index.js updates its parts then)
-  G.vale.parts.push({ update(d) { dt = d; O.hands.keys(); O.fight.step(d); O.jump.step(d); }, reset() { O.jump.reset(); O.fight.reset(); rig.reset(); y = null; } });
+  G.vale.parts.push({ update(d) { dt = d; O.hands.keys(); O.fight.step(d); O.jump.step(d); O.tidy.step(d); }, reset() { O.jump.reset(); O.fight.reset(); rig.reset(); y = null; } });
   G.vale.parts.push({ frame(cam) { if (!ended) O.hide.frame(cam); } });          // last of all, after everybody has decided what shows
   { const pace = G.vale.pace; G.vale.pace = () => pace() * O.fight.pace(); }
   G.vale.lookFar = true;
