@@ -108,3 +108,10 @@ So up to twice as much as before, still not a lot for a graphics card. No real F
 - **Mountains and the rim: 9.** Always there, a hollow shell without what nobody can see.
 - **Building the land for it: 10.** Hills, bends, gates and passes so that you never see everything at once, and what stands behind them is switched off.
 - Enemies far off: whoever is too small to matter moves less often or not at all.
+
+## Added to the test (owner, Dec 25, 1:43 pm and 1:53 pm)
+He said yes to two more things in the test. He doesn't need zones as big as Xenoblade's, he wants the feel, and loading between lands is fine for him.
+1. **A bridge you cross over and under.** No need to build one: The Eyebrow in the Dandledown has 8 m of room below and both ways work (js/land/heights.js). Look at what the camera does underneath.
+2. **A land about 1 km wide,** plain ground and many trees, only to measure speed. Real lands stay smaller, about 400 to 600 m.
+
+Why, and everything about far views, loading and flat trees: [topic 20](20-big-world-feel.md). Consoles are not a goal, so the browser stays.
