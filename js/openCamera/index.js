@@ -3,9 +3,10 @@
 //   rig.js      where the camera stands (pure)          solid.js   what it must not go through (pure)
 //   combo.js    the 3-hit attack (pure)                 fight.js   who is hit, stepping up, lock on, late dodges
 //   jump.js     jumping and never being stuck           body.js    how the Warrior's body moves in all of this
-//   hands.js    mouse, keys and controller              screen.js  buttons on the screen, settings
+//   hands.js    mouse, keys and controller              screen.js  buttons on the screen, settings          hide.js   what stands behind a hill isn't drawn
 import * as THREE from 'three';
 import { CAMERA as C, WHERE } from '../data/openCamera.js';
+import { cardYaw } from '../land/bloom/cover.js';
 import { lend } from '../controls/scheme.js';
 import { setTurn } from '../controls/moveKeys.js';
 import { menuOpen } from '../menus.js';
@@ -19,6 +20,7 @@ import { createJump } from './jump.js';
 import { createBody } from './body.js';
 import { createHands } from './hands.js';
 import { createScreen } from './screen.js';
+import { createHide } from './hide.js';
 
 const DEG = 180 / Math.PI, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export function createOpen(game) {
@@ -28,7 +30,7 @@ export function createOpen(game) {
   let y = null, was = { x: P.x, z: P.z }, v = { x: 0, z: 0 }, free = false, calm = 0, rested = 9, held = 0, dt = .016, ended = false;
 
   const O = {
-    game, G, st, player, P, enemies, camera, scene, rig, H, land, lift, height, solid, coop, NEW, wrap, turned,
+    game, G, st, player, P, enemies, eye: camera, scene, rig, H, land, lift, height, solid, coop, NEW, wrap, turned,
     get dt() { return dt; }, get base() { return lift.base; }, ground: (x, z) => H.heightAt(x, z, lift.hero.under),
     // who may turn the camera and fight right now: nobody while a window, a film, a talk or a loading screen is up
     get playing() { return !!G.hero && G.running && !G.paused && !st.dead && !O.busy; },
@@ -38,11 +40,12 @@ export function createOpen(game) {
     yawTo: (x, z) => Math.atan2(x - P.x, -(z - P.z)) * DEG,
     foes: r => enemies.filter(e => !e.dead && !e.peace && !(e.spawn < 1) && !e.away && !e.entering && Math.hypot(e.g.position.x - P.x, e.g.position.z - P.z) < r),
   };
-  O.body = createBody(O); O.jump = createJump(O); O.fight = createFight(O); O.hands = createHands(O); O.screen = createScreen(O);
+  O.body = createBody(O); O.jump = createJump(O); O.fight = createFight(O); O.hands = createHands(O); O.screen = createScreen(O); O.hide = createHide(O, G.vale.root);
   lend(SCHEME); setTurn((x, z, to) => turned(x, z, rig.yaw, to)); html.classList.add('openCam');
   { const F = Math.sin(player.rotation.y), Z = Math.cos(player.rotation.y); rig.look(Math.atan2(F, -Z) * DEG); }
   // once a frame while the world runs, before the hero moves (js/land/bloom/index.js updates its parts then)
   G.vale.parts.push({ update(d) { dt = d; O.hands.keys(); O.fight.step(d); O.jump.step(d); }, reset() { O.jump.reset(); O.fight.reset(); rig.reset(); y = null; } });
+  G.vale.parts.push({ frame(cam) { if (!ended) O.hide.frame(cam); } });          // last of all, after everybody has decided what shows
   { const pace = G.vale.pace; G.vale.pace = () => pace() * O.fight.pace(); }
   G.vale.lookFar = true;
 
@@ -63,12 +66,12 @@ export function createOpen(game) {
   Object.defineProperties(O, Object.getOwnPropertyDescriptors({      // not Object.assign: that would ask `flying` and `aiming` only once
     camera(d) { if (ended || !step(d)) return false; O.place(camera); return true; },
     // the ground moved up or down a little since the camera was placed: put it right before anything is drawn (js/land/bloom/index.js)
-    settle(cam) { if (ended) return; O.place(cam); const hide = rig.out.dist < C.fade && !O.jump.dark; if (hide !== O.hidden) { O.hidden = hide; if (heroModel.body) heroModel.body.visible = !hide; } if (scene.fog) scene.fog.density = land.farFog; O.screen.bars(cam); O.fight.draw(cam); O.screen.step(dt); },
+    settle(cam) { if (ended) return; O.place(cam); const hide = rig.out.dist < C.fade && !O.jump.dark; if (hide !== O.hidden) { O.hidden = hide; if (heroModel.body) heroModel.body.visible = !hide; } cardYaw.value = rig.out.yaw / DEG; if (scene.fog) scene.fog.density = land.farFog; O.screen.bars(cam); O.fight.draw(cam); O.screen.step(dt); },
     walk: () => O.fight.walk(), get flying() { return O.jump.air; }, get aiming() { return O.fight.aiming; },
     pad: (s, d) => O.hands.padStep(s, d), get useKey() { return O.screen.useKey(); }, threat: list => O.fight.threat(list),
     // things to use that the old game only knows by a click: the giant seeds (js/land/bloom/rides.js)
     *things() { for (const s of G.vale.parts.find(p => Array.isArray(p.seeds) && p.clickAt)?.seeds || []) if (s.k > .6) yield { x: s.r.from[0], z: s.r.from[1], up: 1.6, far: 4, text: 'Hold on to the seed', run: () => O.hands.use(true) }; },
-    stop(why) { ended = true; lend(null); setTurn(null); html.classList.remove('openCam'); O.hands.stop(); O.screen.stop(); O.body.stop(); camera.fov = plain.fov; camera.updateProjectionMatrix(); G.vale.lookFar = false; G.open = null; if (why) game.toast(why); },
+    stop(why) { ended = true; lend(null); setTurn(null); html.classList.remove('openCam'); O.hands.stop(); O.screen.stop(); O.body.stop(); O.hide.stop(); camera.fov = plain.fov; camera.updateProjectionMatrix(); G.vale.lookFar = false; G.open = null; if (why) game.toast(why); },
   }));
   globalThis.tfOpen = O;      // for automated checks
   return O;
