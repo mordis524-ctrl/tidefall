@@ -22,7 +22,9 @@ import { createScreen } from './screen.js';
 import { createPool } from './pool.js';
 import { createCrab } from './crab.js';
 import { mold } from '../demo/finds/tools.js';
+import { sparkTrail } from './trail.js';
 import { createMinnow } from './minnow.js';
+import { seaLife } from '../island/life.js';
 
 const Q = new URLSearchParams(location.search), ease = k => k * k * (3 - 2 * k), V = (x, y, z) => new T.Vector3(x, y, z);
 const START = { wreck: 1, pool: 2, crab: 3, butterfly: 4 };
@@ -31,7 +33,7 @@ export const wantsOpening = () => !byBoat && !Q.has('travel');
 export function createOpening(g) {
   const { scene, camera, renderer, player, G, st, heroModel, applyHero, restartRun, moveTo, groundY, circles, enemies, makeEnemy, sfx, burst, ringFx, poof, saveNow, gameCam } = g;
   const canvas = renderer.domElement, talk = createTalk({ sfx }), group = new T.Group(); scene.add(group);
-  let S = null, pool = null, crab = null, fly = null, weapons = [], running = false, clickable = null, tick = null, hover = -1, chosen = -1, bob = 0, walkOn = 0, gray = 0, goalGray = 0, shownGray = -1;
+  let S = null, sparks = null, pool = null, crab = null, fly = null, weapons = [], running = false, clickable = null, tick = null, hover = -1, chosen = -1, bob = 0, walkOn = 0, gray = 0, goalGray = 0, shownGray = -1;
   // ---------- Minnow ----------
   const kid = createMinnow({ group, G, groundY }), headAt = kid.headAt, stand = kid.stand, faceTo = kid.faceTo, kidTick = kid.update, girl = kid;
 
@@ -160,16 +162,20 @@ export function createOpening(g) {
     const f = p.clone(), [ex, ez] = C.sea; let k = 0, dust = 0; crab.want.low = 0; crab.play('running', 2.4); crab.want.left = 1; crab.claw(.8, 10); sfx('clawLift'); tick = dt => { k = Math.min(1, k + dt / 1.7); const m = k * k * (1.6 - .6 * k); p.set(f.x + (ex - f.x) * m, 0, f.z + (ez - f.z) * m); p.y = groundY(p.x, p.z) < -3.1 ? -3.1 : groundY(p.x, p.z); const w = Math.atan2(ex - f.x, ez - f.z) - Math.PI / 2; crab.face({ x: p.x + Math.sin(w), z: p.z + Math.cos(w) }, 1 - Math.exp(-dt * 12)); if ((dust -= dt) < 0) { dust = .11; crab.sand.coins({ x: p.x, y: p.y + 2.2, z: p.z }, 3); if (groundY(p.x, p.z) > -1.2) crab.sand.puff(p.x, p.y + .1, p.z, 1.1, 4); else crab.sand.splash(p.x, p.z, .6, -1.2); } };
     await until(() => k >= 1); tick = null; sfx('seaTake'); crab.sand.splash(ex, ez, 1.7, -1.2); ringFx(ex, ez, .5, 4, new T.Color(1.2, 1.8, 1.9), 1, -1.1); crab.remove(); leanGoal = 0; kid.mode = 'cheer'; kid.watch = player; await wait(1.1);
   }
-  // he hops back a little first, so nobody stands hidden behind the claw
-  async function hopBack() { const c = crab.g.position, f = c.clone(), p = player.position, dx = f.x - p.x, dz = f.z - p.z, d = Math.hypot(dx, dz) || 1, go = Math.max(0, 4.5 - d); let to = f.clone(); for (let q = go; q > 0; q -= .4) { const x = f.x + dx / d * q, z = f.z + dz / d * q; if (g.walkable(x, z) && !nearPool(x, z, 1.2)) { to = V(x, groundY(x, z), z); break; } } if (to.distanceTo(f) < .2) return; let k = 0; tick = dt => { k = Math.min(1, k + dt / .34); c.lerpVectors(f, to, ease(k)); c.y += Math.sin(k * Math.PI) * .5; }; await until(() => k >= 1); tick = null; crab.sand.puff(c.x, c.y + .1, c.z, 1.6, 9); sfx('giantStep'); G.shake = .12; }
+  const crowd = (x, z) => Math.max(0, 3.6 - Math.hypot(x - PLACES.fire[0], z - PLACES.fire[1])) * 5 + Math.max(0, 2.6 - Math.hypot(x - kid.x, z - kid.z)) * 5;   // not onto the fire, the logs or Minnow
+  // he hops back first, to the nearest open sand that leaves the hero in full view: never between him and the camera, never into the pool
+  async function hopBack() { const c = crab.g.position, f = c.clone(), p = player.position, D = 4.4; let to = null, best = 1e9; for (let i = 0; i < 24; i++) { const w = i / 24 * Math.PI * 2, x = p.x + Math.sin(w) * D, z = p.z + Math.cos(w) * D, d = Math.hypot(x - f.x, z - f.z) + Math.max(0, Math.cos(w) - .10) * 9 + crowd(x, z); if (d < best && g.walkable(x, z) && !nearPool(x, z, 1.7)) { best = d; to = V(x, groundY(x, z), z); } } if (!to || to.distanceTo(f) < .3) return; let k = 0; const T1 = .30 + .03 * to.distanceTo(f); tick = dt => { k = Math.min(1, k + dt / T1); c.lerpVectors(f, to, ease(k)); c.y += Math.sin(k * Math.PI) * .7; crab.face(south(2.2), 1 - Math.exp(-dt * 9)); }; await until(() => k >= 1); tick = null; crab.sand.puff(c.x, c.y + .1, c.z, 1.8, 11); sfx('giantStep'); G.shake = .16; }
   async function slam(n) {
     call(n ? WORDS.fight.again : WORDS.fight.claw); S.hint(HINTS.dodge(keyLabel('S'))); crab.play('idle'); crab.claw(1, 5); crab.want.lean = -.10; sfx('clawLift'); await hopBack(); const at = V(0, 0, 0), R = 1.85, REACH = 2.7, SIDE = .55; let t = 0, rolled = false; const LONG = n ? 3.4 : 5.5, c = crab.g.position;
     // he comes close enough to hit, and turns so that the claw, not his nose, points at the hero
     const stalk = dt => { const p = player.position, dx = p.x - c.x, dz = p.z - c.z, d = Math.hypot(dx, dz) || 1, go = Math.max(0, Math.min(1, d - 3.9)) * 2.2 * dt, x = c.x + dx / d * go, z = c.z + dz / d * go; if (g.walkable(x, z)) c.set(x, groundY(x, z), z); crab.face(south(2.2), 1 - Math.exp(-dt * 6)); };
-    tick = dt => { t += dt; if (!rolled) { stalk(dt); const p = player.position; if (st.dodge) rolled = true; at.set(p.x, 0, p.z); } crab.mark(at.x, at.z, R, Math.min(1, t / LONG)); };
+    tick = dt => { t += dt; if (!rolled) { stalk(dt); const p = player.position; if (st.dodge) { rolled = true; S.hint(''); } at.set(p.x, 0, p.z); } crab.mark(at.x, at.z, R, Math.min(1, t / LONG)); };
     await until(() => rolled || t >= LONG);
     // the blow: he throws himself forward, the claw lands in the middle of the mark
-    const f = c.clone(), w = Math.atan2(at.x - c.x, at.z - c.z), to = V(at.x - Math.sin(w) * REACH + Math.cos(w) * SIDE, 0, at.z - Math.cos(w) * REACH - Math.sin(w) * SIDE); to.y = groundY(to.x, to.z); let k = 0; const T0 = rolled ? .30 : .14; crab.want.lean = 0;
+    const f = c.clone(), w0 = Math.atan2(at.x - c.x, at.z - c.z), spot = w => V(at.x - Math.sin(w) * REACH + Math.cos(w) * SIDE, 0, at.z - Math.cos(w) * REACH - Math.sin(w) * SIDE); let w = w0, best = 1e9;
+    // most people dodge the way they look, straight past him: he lands where he hides nobody (the camera looks from the south)
+    if (rolled && st.dodge) { const S = G.kit.S, far = S.durationSeconds * S.moveSpeedMps, ex = player.position.x + st.dodge.dx * far, ez = player.position.z + st.dodge.dz * far; for (let i = 0; i < 24; i++) { const q = w0 + i / 24 * Math.PI * 2, s = spot(q), dx = ex - s.x, dz = s.z - ez, turn = Math.abs(Math.atan2(Math.sin(q - w0), Math.cos(q - w0))), cost = turn * 1.1 + crowd(s.x, s.z) + (g.walkable(s.x, s.z) ? 0 : 20) + (nearPool(s.x, s.z, .7) ? 3 : 0) + Math.max(0, 2.6 - Math.hypot(dx, dz)) * 4 + (dz > -.4 && dz < 4 && Math.abs(dx) < 2.3 ? 6 : 0); if (cost < best) { best = cost; w = q; } } }
+    const to = spot(w); to.y = groundY(to.x, to.z); let k = 0; const T0 = rolled ? .30 : .14; crab.want.lean = 0;
     tick = dt => { k = Math.min(1, k + dt / T0); const m = k * k; c.lerpVectors(f, to, m); c.y += Math.sin(k * Math.PI) * .35; crab.face({ x: c.x + Math.sin(w), z: c.z + Math.cos(w) }, 1 - Math.exp(-dt * 14)); crab.mark(at.x, at.z, R, 1); if (k > .55) crab.claw(-1, 30); }; await until(() => k >= 1); c.copy(to); await wait(.05); tick = null; crab.mark(0, 0, 0, null); S.hint('');
     sfx('crabThud'); sfx('slam'); G.shake = .6; crab.sand.slam(at.x, at.z); const p = player.position, d = Math.hypot(p.x - at.x, p.z - at.z);
     if (rolled) { crab.stuck(true, at.x, at.z); await wait(.35); return true; }
@@ -197,13 +203,13 @@ export function createOpening(g) {
     G.quickHero = false; G.hero.zone = 'startIsland'; choose(G.hero, 'opening.want', draft.want || 'home'); choose(G.hero, 'opening.done', draft.cls); saveNow(); const u = new URL(travelURL('startIsland', G.hero.id), location.href); u.searchParams.delete('travel'); history.replaceState(null, '', u);
   }
   function flyTick(dt) {
-    if (!fly) return; const p = player.position, f = fly; f.a += dt * 2.6; let goal = V(0, 0, 0);
+    sparks?.update(dt, fly?.b.root.position, !!fly); if (!fly) return; const p = player.position, f = fly; f.a += dt * 2.6; let goal = V(0, 0, 0);
     if (f.mode === 'come') { goal.set(p.x + 1.1, p.y + 2.0, p.z); if (f.pos.distanceTo(goal) < .9) { f.mode = 'round'; } } else if (f.mode === 'round') goal.set(p.x + Math.cos(f.a) * 1.15, p.y + 1.7 + .25 * Math.sin(f.a * 1.7), p.z + Math.sin(f.a) * 1.15);
     else { const L = PLACES.trail, c = L[Math.min(f.i, L.length - 1)], ax = c[0] - p.x, az = c[1] - p.z, far = Math.hypot(ax, az) || 1, k = Math.min(1, 4.0 / far), gx = p.x + ax * k, gz = p.z + az * k;   // a few steps ahead of him, never out of the picture
       if (cam.own && cam.to) goal.set(p.x - 1.15 * (kid.x > p.x ? 1 : -1) + .2 * Math.sin(f.a * .8), p.y + 2.0 + .16 * Math.sin(f.a * 1.3), p.z - 1.1); else goal.set(gx + .35 * Math.sin(f.a * .8), groundY(gx, gz) + 1.7 + .22 * Math.sin(f.a * 1.3), gz + .35 * Math.cos(f.a * .6)); if (!cam.own && Math.hypot(p.x - c[0], p.z - c[1]) < 3.4 && f.i < L.length - 1) { f.i++; sfx('sparkles'); } if (f.i === L.length - 1 && G.boatTrip?.busy) { f.mode = 'gone'; } }
     if (f.mode === 'gone') goal.set(f.pos.x + 3, f.pos.y + 2, f.pos.z + 5);
     const way = goal.sub(f.pos), l = way.length(), v = Math.min(l * 2.4, f.mode === 'trail' && G.running ? 7.5 : 6.2); if (l > .01) { const w = Math.atan2(way.x, way.z); f.b.root.rotation.y = w + Math.PI; f.pos.addScaledVector(way, Math.min(1, v * dt / l)); }
-    f.size = (f.size || 1) + ((cam.own ? 1 : 2.6) - (f.size || 1)) * (1 - Math.exp(-dt * 2)); f.b.root.scale.setScalar(f.size); if ((f.dust = (f.dust || 0) - dt) < 0) { f.dust = cam.own ? .22 : .14; burst(f.pos.x, f.pos.y, f.pos.z, new T.Color(.5, 1.3, 2.6), cam.own ? 1 : 2); } f.b.root.position.copy(f.pos); f.b.root.position.y += Math.sin(f.a * 3.1) * .05; f.b.root.rotation.order = 'YXZ'; f.tilt = (f.tilt || 0) + ((cam.own ? 1.05 : .35) - (f.tilt || 0)) * (1 - Math.exp(-dt * 3)); if (cam.own) { const w = Math.atan2(camera.position.x - f.pos.x, camera.position.z - f.pos.z) + Math.PI + .5 * Math.sin(f.a * .7); let d = w - f.b.root.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); f.b.root.rotation.y += d * .8; }/* its back to us, so the open wings are seen */ f.b.root.rotation.x = f.tilt; f.b.update(dt, { flap: l > .8 ? 5 : 2.6, open: .12 });
+    f.size = (f.size || 1) + ((cam.own ? 1 : 2.6) - (f.size || 1)) * (1 - Math.exp(-dt * 2)); f.b.root.scale.setScalar(f.size); f.b.root.position.copy(f.pos); f.b.root.position.y += Math.sin(f.a * 3.1) * .05; f.b.root.rotation.order = 'YXZ'; f.tilt = (f.tilt || 0) + ((cam.own ? 1.05 : .35) - (f.tilt || 0)) * (1 - Math.exp(-dt * 3)); if (cam.own) { const w = Math.atan2(camera.position.x - f.pos.x, camera.position.z - f.pos.z) + Math.PI + .5 * Math.sin(f.a * .7); let d = w - f.b.root.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); f.b.root.rotation.y += d * .8; }/* its back to us, so the open wings are seen */ f.b.root.rotation.x = f.tilt; f.b.update(dt, { flap: l > .8 ? 5 : 2.6, open: .12 });
     if (f.mode === 'gone' && f.pos.y > 16) { scene.remove(f.b.root); f.b.dispose?.(); fly = null; }
   }
   // ---------- somebody who has been here before: she is at her fire, and has a word ----------
@@ -219,7 +225,7 @@ export function createOpening(g) {
   // ---------- frame ----------
   function update(dt) {
     if (!running) { if (over) { kidTick(dt); pool?.update(dt); talk.update(dt); } else if (!S && G.running && G.hero && picked(G.hero, 'opening.done')) home();/* Continue on the title */ else if (S && !coverUp() && G.warm) { running = true; play().catch(err => { console.error(err); }); } return; }
-    clock += dt; S.update(dt); tick?.(dt); crab?.update(dt); pool?.update(dt); kidTick(dt); flyTick(dt); fillTick(dt); poolPush(); talk.update(dt);
+    clock += dt; seaLife.quiet = !over; S.update(dt); tick?.(dt); crab?.update(dt); pool?.update(dt); kidTick(dt); flyTick(dt); fillTick(dt); poolPush(); talk.update(dt);
     weapons.forEach((w, i) => { const on = i === hover || i === chosen; w.lift += ((on ? 1 : 0) - w.lift) * (1 - Math.exp(-dt * 9)); w.light.material.opacity = (.24 + .10 * Math.sin(G.t * 2.4 + i) + .42 * w.lift) * (w.taken ? 0 : 1); w.light.scale.setScalar(2.1 + .9 * w.lift); if (w.body) { w.body.position.y = w.base + .40 * w.lift + (w.taken ? (w.taken += dt * 2.2) - 1 : 0); w.body.visible = !w.taken || w.taken < 2.2; } });
     const h = weapons[hover >= 0 ? hover : -1]; S.tag(''); S.names(picking ? weapons.map((w, i) => ({ text: CLASSES[w.cls].name, at: px(V(w.mid.x, w.y - .16, w.mid.z)), on: i === hover || i === chosen })) : []);
     gray += (goalGray - gray) * (1 - Math.exp(-dt * 1.3)); if (Math.abs(gray - shownGray) > .004) { shownGray = gray; canvas.style.filter = gray < .01 ? '' : `saturate(${(1 - .58 * gray).toFixed(3)}) brightness(${(1 - .20 * gray).toFixed(3)}) contrast(${(1 - .06 * gray).toFixed(3)})`; }
@@ -232,7 +238,7 @@ export function createOpening(g) {
   }
   const api = { wants: wantsOpening,
     begin() {
-      S = createScreen(); for (const c of CLASS_ORDER) needModel(lineOf(c).start.model); pool = createPool({ scene, renderer, groundY, player }); poolSolid(true); crab = createCrab(g);
+      S = createScreen(); for (const c of CLASS_ORDER) needModel(lineOf(c).start.model); pool = createPool({ scene, renderer, groundY, player }); poolSolid(true); crab = createCrab(g); sparks = sparkTrail(scene);
       wear(); restartRun(); hold(true); put(...PLACES.wake); player.visible = false; if (START[Q.get('at')] > 3) player.visible = true; const [x, z] = PLACES.wake; shot(E(x, z, .34), [kid.x, .6, kid.z], { fov: 46 }); },
     home, update, camera: camera_, get on() { return !!S && !over; },
     get pad() { return S && !over ? { own: cam.own, picking: !!picking, chosen, clickable: !!clickable } : over && G.running && !talk.on && !NEW.demo ? { kid: [kid.x, kid.z, MINNOW.name], chat } : null; },   // CONTROLLER (js/game/pad.js)

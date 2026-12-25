@@ -29,7 +29,7 @@ export function createMinnow({ group, G, groundY }) {
   function dress() { if (dressed || !her.body) return; dressed = true; her.body.traverse(o => { if (!o.isMesh || o.userData.ol) return; o.castShadow = true; o.material = o.material.clone(); o.material.color.set(WARM); const was = o.material.onBeforeCompile;
       // her colors are as rich as the island's, and the fire lights the side it can see
       o.material.onBeforeCompile = function (sh, r) { was?.call(this, sh, r); Object.assign(sh.uniforms, { fireAt, beat: t_ }); sh.fragmentShader = 'uniform vec3 fireAt;uniform float beat;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', `{float l=dot(outgoingLight,vec3(.3,.55,.15));outgoingLight=max(vec3(0.),mix(vec3(l),outgoingLight,1.22));outgoingLight*=mix(.90,1.10,smoothstep(.05,.7,l));
-        vec3 P=-vViewPosition,F=(viewMatrix*vec4(fireAt,1.)).xyz-P;float d=length(F);F/=d;vec3 N=normalize(normal),E=normalize(vViewPosition);float side=smoothstep(-.15,.75,dot(N,F)),rim=pow(1.-max(0.,dot(N,E)),2.2);float k=(side*.13+rim*smoothstep(-.2,.6,dot(N,F))*1.0)*smoothstep(4.6,1.0,d)*(.88+.12*sin(beat*9.1)+.06*sin(beat*14.7));outgoingLight+=vec3(1.,.44,.10)*k*(.45+l);}
+        vec3 P=-vViewPosition,F=(viewMatrix*vec4(fireAt,1.)).xyz-P;float d=length(F);F/=d;vec3 N=normalize(normal),E=normalize(vViewPosition);float side=smoothstep(-.15,.75,dot(N,F)),rim=pow(1.-max(0.,dot(N,E)),2.2);float k=(side*.03+rim*smoothstep(-.2,.6,dot(N,F))*1.0)*smoothstep(4.6,1.0,d)*(.88+.12*sin(beat*9.1)+.06*sin(beat*14.7));outgoingLight+=vec3(1.,.44,.10)*k*(.45+l);}
         #include <opaque_fragment>`); }; const key = o.material.customProgramCacheKey?.() || ''; o.material.customProgramCacheKey = () => key + 'minnow'; }); }
 
   function update(dt) {

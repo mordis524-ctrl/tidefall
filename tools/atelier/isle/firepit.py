@@ -28,7 +28,7 @@ def trunk(a,b,r,seed,sag=.06):
     for e,c0,s in ((0,P[0].mean(0),-1),(n-1,P[-1].mean(0),1)):     # the cut: a pale, even face with rings, set a little into the bark
         rad=np.linalg.norm(P[e]-c0,axis=1).mean()*.90; K=22; al=A; rows=[]; vv=[]
         for k in range(K+1):
-            q=1-k/K; wob=1+.05*np.sin(al*3+seed)*q+.02*np.sin(al*7)*q; rows.append(np.array([c0+(side*cos(t)+up*sin(t))*rad*q*w_+d*s*(.035 if k else -.02) for t,w_ in zip(al,wob)])); ring=.5+.5*np.sin(q*9.5*tau/2+.5*np.sin(al*2+seed)); vv.append(.92-.34*ring**3-.20*(q>.94)-.18*(q<.10)-.40*np.exp(-(((al-1.2+pi)%tau-pi)*q*7)**2)*(q>.15)*(q<.93))
+            q=1-k/K; wob=1+.05*np.sin(al*3+seed)*q+.02*np.sin(al*7)*q; rows.append(np.array([c0+(side*cos(t)+up*sin(t))*rad*q*w_+d*s*(.035 if k else -.02) for t,w_ in zip(al,wob)])); ring=.5+.5*np.sin(q*9.5*tau/2+.5*np.sin(al*2+seed)); vv.append(.84-.07*ring-.16*(q>.93)-.0*np.exp(-(((al-1.2+pi)%tau-pi)*q*7)**2)*(q>.15)*(q<.93))
         grid(np.array(rows),np.array(vv),'drift',True,True,0,s<0)
 def branch(p,q,r,seed): tube([p,((p[0]+q[0])/2+.03,(p[1]+q[1])/2+.05,(p[2]+q[2])/2),q],'wood',r,9,.55,r*.62); 
 def build():
@@ -47,11 +47,11 @@ def burnt():
     """Logs that lean together, pale below, black above, embers in the cracks (glow goes to vertex alpha)."""
     r=np.random.default_rng(8)
     for i in range(7):
-        a=i*tau/7+.35+.2*r.random(); lo=np.array([.80*sin(a),.10,.80*cos(a)]); hi=np.array([.09*sin(a+2.6),.80+.10*r.random(),.09*cos(a+2.6)]); n,m=30,18; R=.098+.018*r.random(); d=hi-lo; d/=np.linalg.norm(d); s=np.cross(d,[0,1.,0]); s/=np.linalg.norm(s); w=np.cross(s,d); P=np.zeros((n,m,3)); T=np.zeros((n,m)); B=np.zeros((n,m)); 
+        a=i*tau/7+.35+.2*r.random(); lo=np.array([.80*sin(a),.10,.80*cos(a)]); hi=np.array([.115*sin(a+.5),.60+.09*r.random(),.115*cos(a+.5)]); n,m=30,18; R=.098+.018*r.random(); d=hi-lo; d/=np.linalg.norm(d); s=np.cross(d,[0,1.,0]); s/=np.linalg.norm(s); w=np.cross(s,d); P=np.zeros((n,m,3)); T=np.zeros((n,m)); B=np.zeros((n,m)); 
         for k in range(n):
             u=k/(n-1); c=lo+(hi-lo)*u
             for j in range(m):
-                t=j*tau/m; g=fbm(np.array([[cos(t)*3+i*5,sin(t)*3,u*2.6]]),3)[0]-.5; P[k,j]=c+(s*cos(t)+w*sin(t))*R*(1-.22*u)*(1+.42*g); T[k,j]=g; B[k,j]=u+.40*(fbm(np.array([[cos(t)*1.6+i*3,sin(t)*1.6,u*3]]),2)[0]-.5)
+                t=j*tau/m; g=fbm(np.array([[cos(t)*3+i*5,sin(t)*3,u*2.6]]),3)[0]-.5; P[k,j]=c+(s*cos(t)+w*sin(t))*R*(1-.42*u**1.6)*(1+.42*g); T[k,j]=g; B[k,j]=u+.40*(fbm(np.array([[cos(t)*1.6+i*3,sin(t)*1.6,u*3]]),2)[0]-.5)
         I=np.arange(n*m).reshape(n,m)
         for name,lo_,hi_ in (('wood',-9,.40),('ash',.40,9)):
             F=[]

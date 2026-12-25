@@ -31,10 +31,10 @@ export function closeFire(scene, [x, y, z], h = 1.9) {
           float side=(r1-.5)*2.,foot=side*.30*(1.-.18*k),y0=k*k*.62-.04,len=(.30+.34*(1.-abs(side))*(.6+.8*r2))*(.55+.75*k),v=(Y-y0)/len;
           float bend=(sin(t*3.1+f*2.+v*2.2)*.055+(r2-.5)*.10)*v*v+foot*-.42*v*.6,w=(.026+.054*(1.-abs(side)*.55))*(1.-k*k*.75)*smoothstep(0.,.14,k);
           float prof=v<.22?sqrt(max(0.,1.-pow(min(1.,(.22-v)/.47),2.))):pow(max(0.,1.-(v-.22)/.80),.86);sum+=exp(36.*(w*prof-abs(q.x-foot-bend)-max(0.,v-.92)*1.6-max(0.,-.12-v)*1.6));}
-        float d=log(sum)/36.;d-=.05*smoothstep(.75,1.05,Y);float px=fwidth(d)+.0015,a=smoothstep(0.,px*1.3,d);if(a<.004)discard;
+        float d=log(sum)/36.;d-=.05*smoothstep(.75,1.05,Y)+.12*smoothstep(.36,.5,abs(u.x-.5));float px=fwidth(d)+.0015,a=smoothstep(0.,px*1.3,d);if(a<.004)discard;
         float heat=d*9.5+(1.-Y)*.34-.22+b*.26+(ns(vec2(q.x*9.+l.y,Y*4.-t*2.6))-.5)*.22;
         vec3 c=mix(edge,low,smoothstep(.02,.14,heat));c=mix(c,mid,smoothstep(.24,.36,heat));c=mix(c,high,smoothstep(.48,.62,heat));c=mix(c,core,smoothstep(.80,1.02,heat));
-        a*=mix(1.,.55,smoothstep(.45,1.,Y))*mix(.86,1.,smoothstep(.1,.4,heat))*smoothstep(0.,.06,u.y);gl_FragColor=vec4(toLinear(c)*(1.10+.22*b),a);
+        a*=mix(1.,.82,smoothstep(.45,1.,Y))*mix(.86,1.,smoothstep(.1,.4,heat))*smoothstep(0.,.06,u.y);gl_FragColor=vec4(toLinear(c)*(1.10+.22*b),a);
         #include <colorspace_fragment>
       }` }), SHEETS.length);
   SHEETS.forEach(([, , w, t], i) => flames.setMatrixAt(i, M.makeScale(h * w * .86, h * t, 1))); g.setAttribute('lay', new T.InstancedBufferAttribute(lay, 4)); own(flames, 5);
@@ -58,6 +58,6 @@ export function closeFire(scene, [x, y, z], h = 1.9) {
   // ---- the warm pool on the sand, and the light on the faces ----
   const pool = new T.Mesh(new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: { now, tint: col('pool') }, vertexShader: 'varying vec2 u;void main(){u=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `uniform float now;uniform vec3 tint;varying vec2 u;void main(){float d=length(u),f=.88+.07*sin(now*9.1)+.05*sin(now*14.7+1.);float a=smoothstep(1.,.0,d);gl_FragColor=vec4(tint*a*a*.42*f,1.);}` }));
   pool.scale.set(h * 3.5, 1, h * 3.3); pool.position.y = -.12; own(pool, 1);
-  const light = new T.PointLight(FIRE.light, 20, h * 3.2, 1.5); light.position.set(-.35, h * .42, .75); root.add(light);
-  return { root, light, update(t) { now.value = t; light.intensity = 20 * (.86 + .09 * Math.sin(t * 9.1) + .07 * Math.sin(t * 14.7 + 1)); light.position.x = -.35 + .08 * Math.sin(t * 5.3); } };
+  const light = new T.PointLight(FIRE.light, 9, h * 3.2, 1.5); light.position.set(-.35, h * .42, .75); root.add(light);
+  return { root, light, update(t) { now.value = t; light.intensity = 9 * (.86 + .09 * Math.sin(t * 9.1) + .07 * Math.sin(t * 14.7 + 1)); light.position.x = -.35 + .08 * Math.sin(t * 5.3); } };
 }
