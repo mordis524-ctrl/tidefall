@@ -23,6 +23,14 @@ export const ORREN_PLACE = {
   view: 1.5, north: 1.2,             // the camera in this fight: how much further back, how far it looks north
 };
 
+// ---------- the last stretch of road to him: no spot to find, nothing to click ----------
+export const ORREN_ROAD = {
+  side: [9, 15],                     // metres left or right of him: the view is whole up to the first, gone at the second
+  opens: [31.5, 23.5], closes: [15.5, 12.4],   // metres to him: where the camera begins to step back and where it is done; the same for coming home, before he wakes
+  view: 2.25, north: 9.6, ease: 2.6, // how far back (1 = the normal view), how far it looks north, how softly it gets there
+  tick: { from: 36, near: 5, every: 1.9, soft: .10, loud: 1.25, heavy: 13 },   // a slow tick from far away. heavy = closer than this every other one is a deep tock
+};
+
 // ---------- body ----------
 export const ORREN_MODEL = { url: 'assets/models/blender/bosses/orren_dusk.glb', height: 7.2, alias: { walking: 'walk', running: 'walk', run: 'idle' }, dress: 'orren', edge: .22 };
 // moves[name] = [clip, second its blow lands, options]: see js/data/newLooks.js
@@ -67,7 +75,9 @@ export const ORREN_LOOT = { aura: 'dawnChorus', orangeFirst: true };
 
 // ---------- words a player reads ----------
 export const ORREN_WORDS = {
-  asleep: 'A clock that stopped. It is taller than the gate behind it.',
+  asleep: 'A clock, taller than the gate behind it. It ticks, very slowly. The hands don’t move.',
+  sleeps: 'He stopped where he stood, and went back to sleep. He is still ticking.',
+  wake: { id: 'orren:wake', text: 'Wake him' }, picked: 'Click him again to strike him',
   echo: 'He left an evening behind. It will do that again',
   trick: 'Struck by his own evening!',
   dawn: 'Not one stroke hit you. His clock stops!',

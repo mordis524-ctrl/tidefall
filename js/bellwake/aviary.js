@@ -63,7 +63,7 @@ export function aviary(env,state){
       dusk.update(t,dt,cleared);
       if(!won&&!cleared){
         if(d>18||state.active){if(guards){guards.forEach(retire);guards=null;}}
-        else if(guards?.every(e=>e.dead&&e.hp<=0)){guards=null;cleared=true;env.toast('The clock at the gate ticks once. Step closer');env.sfx('orrenTick');}
+        else if(guards?.every(e=>e.dead&&e.hp<=0)){guards=null;cleared=true;env.toast('The clock at the gate ticks louder. Step closer');env.sfx('orrenTick');}
         else if(!guards&&d<9.8&&Math.abs(player.position.x-court[0])<=10&&!enemies.some(e=>!e.dead&&!e.calm)){guards=watch.map(spec=>named(env,spec));env.banner('The Lacquer Watch');}
       }
       if(!won)return;

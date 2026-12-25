@@ -25,7 +25,7 @@ import {passHere} from '../zones/bellwake.js';import {createPass} from './pass.j
 import {createDemoVale} from '../demo/vale.js';   // DEMO
 import {shutGate} from './shutGate.js';
 import {VESPER_PLACE as GATE} from '../data/vesperlock.js';
-import {ORREN_PLACE as ORREN} from '../data/duskGuardian.js';   // THE GUARDIAN
+import {ORREN_PLACE as ORREN,ORREN_ROAD} from '../data/duskGuardian.js';   // THE GUARDIAN
 import {TREE_ROOM as ROOM} from '../data/petalWindow.js';
 import {createOrison} from '../boss/orison.js';
 import {whale,song} from './orisonKit.js';
@@ -315,9 +315,11 @@ export function createVale(env){
   globalThis.tfVale={player,gate,dusk:birds.dusk,chunks:land.count,state:trip.state,giants:roam.brains};
   return {
     people:[...folk,...letters].map(n=>({x:n.at[0],z:n.at[1]})), // WASD: a click walks up to them
+    sleepers:()=>birds.dusk?.stand?[birds.dusk.stand]:[],   // FLUTTER: a boss who only stands there
     gate,dusk:birds.dusk,waiting:residentsWaiting,warm:()=>[...(birds.dusk?.warm()||[]),...(warmResidents()||[]),...(demo?.warm?.()||[])]/* DEMO */, // SPEED: js/game/warmFight.js
     vista(cam){vista.frame(cam);demo?.frame(cam);},restore(cam){demo?.restore(cam);vista.restore(cam);},
-    clickAt:(p,e)=>!!demo?.clickAt(p,e),demo,   // DEMO
+    clickAt:(p,e)=>!!demo?.clickAt(p,e)||!!birds.dusk?.clickAt(e),demo,   // DEMO + THE GUARDIAN: a click on him while he sleeps
+    struck:()=>birds.dusk?.struck()||[],cast(slot){birds.dusk?.cast(slot);},   // THE GUARDIAN: hitting him wakes him
     pollDoors:doors.poll,
     cull(camera){demo?.cull(camera,true);land.cull(camera,trip.state.event?.kind==='sunskip'?trip.state.event:null);demo?.cull(camera,false);},   // DEMO: the hill
     covered:land.covered,stream(){land.update();turf?.update();},   // ZONE TITLES: the ground keeps loading while the title is up
@@ -326,8 +328,8 @@ export function createVale(env){
     lookout(){
       if(env.boss()?.type==='orren')return ORREN.north;   // THE GUARDIAN
       if(env.boss()?.type==='vesperlock')return GATE.north;
-      const {x,z}=player.position,d=dist(x,z,den);
-      return approach()*2.25+(3.1+5.2*T.MathUtils.smoothstep(d,12,24))*(1-T.MathUtils.smoothstep(d,32,51))
+      const {x,z}=player.position,d=dist(x,z,den),road=birds.dusk?.view||0;   // THE GUARDIAN: all of him, before you are near
+      return road*ORREN_ROAD.north+(1-road)*approach()*2.25+(3.1+5.2*T.MathUtils.smoothstep(d,12,24))*(1-T.MathUtils.smoothstep(d,32,51))
         *(1-T.MathUtils.smoothstep(Math.abs(x),7,22))*T.MathUtils.smoothstep(z-den[1],1,10);
     },
     sway(at){demo?.sway(at);},   // DEMO: leans toward the waterfall
@@ -341,8 +343,8 @@ export function createVale(env){
         const d=dist(player.position.x,player.position.z,giant.at);
         if(d<26)return T.MathUtils.lerp(Math.max(zoom,1.9),zoom,T.MathUtils.smoothstep(d,13,26))/zoom;
       }
-      const range=dist(player.position.x,player.position.z,court);
-      if(range<32)return T.MathUtils.lerp(Math.max(zoom,1.72),zoom,T.MathUtils.smoothstep(range,14,32))/zoom;
+      const range=dist(player.position.x,player.position.z,court),road=birds.dusk?.view||0;
+      if(range<32){const near=T.MathUtils.lerp(Math.max(zoom,1.72),zoom,T.MathUtils.smoothstep(range,14,32));return T.MathUtils.lerp(near,Math.max(zoom,ORREN_ROAD.view),road)/zoom;}
       const gate=approach();
       if(gate)return T.MathUtils.lerp(zoom,Math.max(zoom,1.57),gate)/zoom;
       const {x,z}=player.position,d=dist(x,z,den),w=T.MathUtils.smoothstep(d,32,54);

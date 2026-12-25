@@ -65,7 +65,7 @@ export function createAtlas({zone,arena,dungeon,hero,player,ready,pause}){
     if(line.textContent!==text)line.textContent=text;
     const bells=map.vale?.atBell();
     const mag=bells?1:Math.max(1,sizeOf(small).w/map.spec.span/fitScale(small,18));
-    tiny.draw({at,yaw,pins: bells?pins.filter(p=>p.bell!=null):pins,log,zoom:mag,focus:mag>1?at:null});
+    tiny.draw({blink:map.blink,at,yaw,pins: bells?pins.filter(p=>p.bell!=null):pins,log,zoom:mag,focus:mag>1?at:null});
   };
   function current(){
     return overall?world.lands.find(p=>p.id===zone.id)?.at:at;
