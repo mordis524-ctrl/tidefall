@@ -8,7 +8,7 @@ import { person } from '../favors/people.js';
 import { glowTex } from '../core.js';
 
 // x = her left, y = up, z = forward
-const SIT = { spine: [.16, 0, 0], RL: [-.16, -.10, 1], RK: [-.02, -1, .10], LL: [.13, -.06, 1], LK: [-.05, -1, -.26], RA: [-.20, -1, .22], RF: [.13, -.66, .74], LA: [.20, -1, .18], LF: [-.10, -.70, .70] };
+const SIT = { spine: [.16, 0, 0], RL: [-.16, -.10, 1], RK: [-.02, -1, .10], LL: [.13, -.06, 1], LK: [-.05, -1, -.26], RA: [-.17, -1, .34], RF: [.10, -.44, .90], LA: [.17, -1, .32], LF: [-.07, -.46, .90] };
 const STAND = { RA: [-.21, -1, .02], RF: [-.02, -1, .20], LA: [.24, -1, -.02], LF: [.02, -1, .18] };
 const WARM = '#fff4ee', fireAt = { value: new T.Vector3() }, t_ = { value: 0 };
 
@@ -29,7 +29,7 @@ export function createMinnow({ group, G, groundY }) {
   function dress() { if (dressed || !her.body) return; dressed = true; her.body.traverse(o => { if (!o.isMesh || o.userData.ol) return; o.castShadow = true; o.material = o.material.clone(); o.material.color.set(WARM); const was = o.material.onBeforeCompile;
       // her colors are as rich as the island's, and the fire lights the side it can see
       o.material.onBeforeCompile = function (sh, r) { was?.call(this, sh, r); Object.assign(sh.uniforms, { fireAt, beat: t_ }); sh.fragmentShader = 'uniform vec3 fireAt;uniform float beat;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', `{float l=dot(outgoingLight,vec3(.3,.55,.15));outgoingLight=max(vec3(0.),mix(vec3(l),outgoingLight,1.22));outgoingLight*=mix(.90,1.10,smoothstep(.05,.7,l));
-        vec3 P=-vViewPosition,F=(viewMatrix*vec4(fireAt,1.)).xyz-P;float d=length(F);F/=d;vec3 N=normalize(normal),E=normalize(vViewPosition);float side=smoothstep(-.15,.75,dot(N,F)),rim=pow(1.-max(0.,dot(N,E)),2.2);float k=(rim*smoothstep(-.2,.6,dot(N,F))*1.0)*smoothstep(4.6,1.0,d)*(.88+.12*sin(beat*9.1)+.06*sin(beat*14.7));outgoingLight+=vec3(1.,.44,.10)*k*(.45+l);}
+        vec3 P=-vViewPosition,F=(viewMatrix*vec4(fireAt,1.)).xyz-P;float d=length(F);F/=d;vec3 N=normalize(normal),E=normalize(vViewPosition);float side=smoothstep(-.15,.75,dot(N,F)),rim=pow(1.-max(0.,dot(N,E)),1.7);float k=(rim*smoothstep(-.2,.6,dot(N,F))*1.5)*smoothstep(4.6,1.0,d)*(.88+.12*sin(beat*9.1)+.06*sin(beat*14.7));outgoingLight+=vec3(1.,.44,.10)*k*(.45+l);}
         #include <opaque_fragment>`); }; const key = o.material.customProgramCacheKey?.() || ''; o.material.customProgramCacheKey = () => key + 'minnow'; }); }
 
   function update(dt) {

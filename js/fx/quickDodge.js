@@ -6,7 +6,7 @@ import { QUICK, DASH } from '../data/quickDodge.js';
 import { createPaint } from './paintKit.js';
 
 const BONES = /(Hips|Spine|Spine1|Spine2|UpLeg|(Left|Right)Leg|Foot|ToeBase)$/, ARMS = /(Shoulder|Arm|ForeArm)$/, ease = k => 1 - (1 - k) ** 3, clamp = k => Math.min(1, Math.max(0, k));
-const shader = () => new T.ShaderMaterial({ transparent: true, depthWrite: false, toneMapped: false, uniforms: { deep: { value: new T.Color() }, bright: { value: new T.Color() }, a: { value: 0 }, solid: { value: 0 }, push: { value: 1 } },
+const shader = () => new T.ShaderMaterial({ transparent: true, depthWrite: false, toneMapped: false, uniforms: { deep: { value: new T.Color() }, bright: { value: new T.Color() }, a: { value: 0 }, solid: { value: 0 }, push: { value: 1 }, flat_: { value: 0 } },
   vertexShader: `#include <common>
     #include <skinning_pars_vertex>
     uniform float push;varying vec3 vN,vV;void main(){
@@ -16,7 +16,7 @@ const shader = () => new T.ShaderMaterial({ transparent: true, depthWrite: false
     #include <begin_vertex>
     #include <skinning_vertex>
     vec4 m=modelViewMatrix*vec4(transformed,1.);vN=normalMatrix*objectNormal;vV=-m.xyz;m.xyz*=push;gl_Position=projectionMatrix*m;}`,
-  fragmentShader: `uniform vec3 deep,bright;uniform float a,solid;varying vec3 vN,vV;void main(){float f=1.-abs(dot(normalize(vN),normalize(vV)));float e=smoothstep(.25,.85,f);vec3 c=mix(mix(deep,bright,.35+.5*solid),mix(bright,vec3(1.6),.3*solid),e);gl_FragColor=vec4(c*(1.05+.5*solid),a*mix(.58+.36*solid,1.,e));
+  fragmentShader: `uniform vec3 deep,bright;uniform float a,solid,flat_;varying vec3 vN,vV;float h1(vec2 p){return fract(sin(dot(p,vec2(12.99,78.23)))*43758.5);}void main(){float f=1.-abs(dot(normalize(vN),normalize(vV)));float e=smoothstep(.25,.85,f);vec3 c=mix(mix(deep,bright,.35+.5*solid),mix(bright,vec3(1.6),.3*solid),e);if(flat_>.5){vec2 g=gl_FragCoord.xy/vec2(15.,8.),i=floor(g),q=fract(g);q=q*q*(3.-2.*q);float d=mix(mix(h1(i),h1(i+vec2(1.,0.)),q.x),mix(h1(i+vec2(0.,1.)),h1(i+1.),q.x),q.y);if(d>a*2.3)discard;gl_FragColor=vec4(mix(deep,bright,.18+.82*smoothstep(.45,.80,f))*1.06,min(.80,a*1.5));}else gl_FragColor=vec4(c*(1.05+.5*solid),a*mix(.58+.36*solid,1.,e));
     #include <colorspace_fragment>
   }` });
 
@@ -29,14 +29,14 @@ export function createQuickDodge({ scene, player, heroModel, addFx, groundY, lin
     return { m, parts, t: 9, put() { for (const [g, o] of parts) { o.updateWorldMatrix(true, false); g.matrix.copy(o.matrixWorld); g.matrixWorldNeedsUpdate = true; g.visible = o.visible; if (o.isSkinnedMesh) { o.skeleton.update(); g.skeleton.boneMatrices.set(o.skeleton.boneMatrices); g.skeleton.boneTexture.needsUpdate = true; } } }, hide() { for (const [g] of parts) g.visible = false; }, drop() { for (const [g] of parts) { scene.remove(g); if (g.isSkinnedMesh) g.skeleton.dispose(); } m.dispose(); } };
   }
   let worn = ''; const meshes = b => { let n = 0; b.traverse(o => { if (o.isMesh && !o.userData.ol) n++; }); return n; };
-  function fit() { const b = heroModel.body; if (!b) return false; const n = heroModel.weaponId + '|' + meshes(b); if (b === body && n === worn) return true; for (const g of [...ghosts, ...(live ? [live] : [])]) g.drop(); if (b !== body) pose = null; body = b; worn = n; ghosts = Array.from({ length: DASH.ghosts }, () => copyOf(b)); live = copyOf(b); live.m.uniforms.push.value = .992;/* a hand's width nearer to the camera than his own skin, or the two fight and it flickers */ warm = 3; return true; }
+  function fit() { const b = heroModel.body; if (!b) return false; const n = heroModel.weaponId + '|' + meshes(b); if (b === body && n === worn) return true; for (const g of [...ghosts, ...(live ? [live] : [])]) g.drop(); if (b !== body) pose = null; body = b; worn = n; ghosts = Array.from({ length: DASH.ghosts }, () => { const g = copyOf(b); g.m.uniforms.flat_.value = 1; g.m.depthWrite = true; return g; });/* a clean cut-out that crumbles, never glass with his insides showing */ live = copyOf(b); live.m.uniforms.push.value = .992;/* a hand's width nearer to the camera than his own skin, or the two fight and it flickers */ warm = 3; return true; }
   // the longest stride of his own run: that is the lunge
   function lunge() {
     if (pose) return pose; const out = pose = new Map(); let clip = null; const acts = heroModel.runClip?.(); if (acts) clip = acts; if (!clip) return out; const feet = ['LeftFoot', 'RightFoot'].map(n => { let f = null; body.traverse(o => { if (!f && o.isBone && o.name.endsWith(n)) f = o; }); return f; });
     const all = []; body.traverse(o => { if (o.isBone) all.push(o); }); const was = all.map(o => o.quaternion.clone()), tracks = clip.tracks.filter(t => t.name.endsWith('.quaternion')).map(t => [all.find(o => o.name === t.name.slice(0, -11)), t.createInterpolant()]).filter(x => x[0]); let best = 0, far = -1, a = new T.Vector3(), b = new T.Vector3();
     const set = time => { for (const [o, i] of tracks) o.quaternion.fromArray(i.evaluate(time)); body.updateMatrixWorld(true); };
     if (feet[0] && feet[1]) for (let i = 0; i < 24; i++) { set(clip.duration * i / 24); const d = feet[0].getWorldPosition(a).distanceTo(feet[1].getWorldPosition(b)); if (d > far) { far = d; best = i; } } set(clip.duration * best / 24);
-    for (const [o] of tracks) if (BONES.test(o.name) || ARMS.test(o.name)) out.set(o, o.quaternion.clone()); all.forEach((o, i) => o.quaternion.copy(was[i])); body.updateMatrixWorld(true); return out;
+    for (const [o, i] of tracks) if (BONES.test(o.name) || ARMS.test(o.name)) out.set(o, i); out.at = clip.duration * best / 24; out.D = clip.duration; all.forEach((o, i) => o.quaternion.copy(was[i])); body.updateMatrixWorld(true); return out;
   }
   // ---- one dodge ----
   let run = null; const to = new T.Vector3(), q0 = new Map();
@@ -45,7 +45,7 @@ export function createQuickDodge({ scene, player, heroModel, addFx, groundY, lin
     const y = groundY(p.x, p.z), { x, z } = p, sin = Math.sin, cos = Math.cos, R = Math.random, D = run.D, me = run;
     paint.floor({ x, z }, 'burst', c.ink, 1.0, .24, { strength: .8 });
     // two long strokes of light beside him, thin at the back; dust and small things that stay behind
-    const side = [0, -1, 1].map((s, i) => [s * (.26 + .10 * R()), [.95, .45, 1.45][i] + .08 * R(), [1.9, 1.1, 1.0][i]]), bits = Array.from({ length: DASH.bits }, () => [R() * .85, (R() - .5) * .9, .35 + R() * 1.3, (R() - .5) * 1.6, .4 + R() * 1.1, R() * 6, .13 + .13 * R()]), dust = Array.from({ length: DASH.dust }, (_, i) => [i / DASH.dust * .8, (R() - .5) * .7, .20 + .2 * R(), R() * 6]);
+    const side = [0, -1, 1].map((s, i) => [s * (.26 + .10 * R()), [.90, .40, 1.50][i] + .08 * R(), [1.7, .8, 1.1][i]]), bits = Array.from({ length: DASH.bits }, () => [R() * .85, (R() - .5) * .9, .35 + R() * 1.3, (R() - .5) * 1.6, .4 + R() * 1.1, R() * 6, .13 + .13 * R()]), dust = Array.from({ length: DASH.dust }, (_, i) => [i / DASH.dust * .8, (R() - .5) * .7, .20 + .2 * R(), R() * 6]);
     paint.pieces(39 + DASH.bits + DASH.dust, seconds + .24, (put, _, t) => {
       const head = me.gone ?? Math.hypot(me.x - me.x0, me.z - me.z0) + me.lead, tail = Math.max(0, D * clamp((t - seconds * .30) / (seconds * .95)) * 1.02), off = clamp((t - seconds) / .2);
       for (const [s, h, l] of side) { const a = Math.min(head, tail), len = head - a; if (len > .05 && off < 1) paint.trail(put, Array.from({ length: 13 }, (_, i) => { const m = a + len * i / 12; return [x + dx * m + dz * s, y + h, z + dz * m - dx * s]; }), .13 * l * (1 - off * .6), c.line, .85 * (1 - off), .04); }
@@ -53,7 +53,7 @@ export function createQuickDodge({ scene, player, heroModel, addFx, groundY, lin
       for (const [u, s, g, w] of dust) { const born = u * seconds, k = (t - born) / .42; if (k <= 0 || k >= 1 || u * D > head) continue; const f = u * D - .25 * k; put('puff', x + dx * f + dz * s, y + .10 + .22 * k, z + dz * f - dx * s, g * (.6 + .9 * k) * (1 - k ** 3), g * (.6 + .9 * k) * (1 - k ** 3), [[.50, .42, .48], [1.0, .95, .92]], { rot: w + k, a: .8 }); }
     });
   }
-  function bend(w) { for (const [o, q] of lunge()) { if (ARMS.test(o.name) && heroModel.two) continue; const u = q0.get(o) || { from: new T.Quaternion(), to: new T.Quaternion(9, 9, 9, 9) }; q0.set(o, u); if (o.quaternion.equals(u.to)) o.quaternion.copy(u.from); u.from.copy(o.quaternion); o.quaternion.slerp(q, w); u.to.copy(o.quaternion); } }
+  const Q = new T.Quaternion(); function bend(w, k) { const L = lunge(); for (const [o, i] of L) { const q = Q.fromArray(i.evaluate((L.at + L.D * .5 * k) % L.D));/* half a stride of his own run: off the one foot, down onto the other */ if (ARMS.test(o.name) && heroModel.two) continue; const u = q0.get(o) || { from: new T.Quaternion(), to: new T.Quaternion(9, 9, 9, 9) }; q0.set(o, u); if (o.quaternion.equals(u.to)) o.quaternion.copy(u.from); u.from.copy(o.quaternion); o.quaternion.slerp(q, w); u.to.copy(o.quaternion); } }
   function rest() { if (!body) return; body.rotation.set(0, 0, 0); body.position.set(0, 0, 0); if (body.userData.dashScale) { body.scale.copy(body.userData.dashScale); body.userData.dashScale = null; } for (const [o, u] of q0) if (o.quaternion.equals(u.to)) o.quaternion.copy(u.from); }
   function after(dt) {
     for (const g of ghosts) { if (g.t > 1) continue; g.t += dt / DASH.ghostLife; if (g.t >= 1) { g.t = 9; g.hide(); } else g.m.uniforms.a.value = g.k * clamp((g.t - .06) / .16) * (1 - g.t) ** 1.2;/* he has to be gone from the spot first, or he would blink */ }
@@ -63,8 +63,8 @@ export function createQuickDodge({ scene, player, heroModel, addFx, groundY, lin
     const back = clamp(r.end / DASH.settle), w = on ? clamp(r.t / .05) : 1 - ease(back), wall = r.lead > 0 && !free; r.lead = wall ? r.lead * .5 : on ? DASH.lead * Math.sin(Math.PI * Math.min(1, k * 1.02)) ** .8 * (1 - k * .5) : 0;
     // the way he faces is only a look: the game's own direction of the hero is not touched
     const yaw = r.turn * w, c = Math.cos(yaw), s = Math.sin(yaw), lean = DASH.lean * w * (on ? 1 - .35 * k : 1) - (on ? 0 : .16 * Math.sin(back * Math.PI));
-    body.rotation.order = 'YXZ'; body.rotation.set(lean, yaw, 0); const ly = player.rotation.y; body.position.set((r.dx * Math.cos(ly) - r.dz * Math.sin(ly)) * r.lead - s * Math.sin(lean) * .55, -DASH.sink * w, (r.dx * Math.sin(ly) + r.dz * Math.cos(ly)) * r.lead - c * Math.sin(lean) * .55);
-    body.userData.dashScale ??= body.scale.clone(); const S = body.userData.dashScale, e = DASH.stretch * w * (on ? Math.sin(k * Math.PI) : 0); body.scale.set(S.x * (1 - e * .5), S.y * (1 - e * .4), S.z * (1 + e)); bend(w * .94); body.updateMatrixWorld(true);
+    body.rotation.order = 'YXZ'; body.rotation.set(lean, yaw, 0); const ly = player.rotation.y; body.position.set((r.dx * Math.cos(ly) - r.dz * Math.sin(ly)) * r.lead - s * Math.sin(lean) * .55, -(DASH.sink * w * (.35 + 1.5 * Math.sin(Math.PI * Math.min(1, k * 1.1))) + (on ? 0 : .20 * Math.sin(Math.PI * Math.min(1, back * 1.3)))), (r.dx * Math.sin(ly) + r.dz * Math.cos(ly)) * r.lead - c * Math.sin(lean) * .55);
+    body.userData.dashScale ??= body.scale.clone(); const S = body.userData.dashScale, e = DASH.stretch * w * (on ? Math.sin(k * Math.PI) : 0); body.scale.set(S.x * (1 - e * .5), S.y * (1 - e * .4), S.z * (1 + e)); bend(w * .94, k); body.updateMatrixWorld(true);
     // light: strongest at once, gone when he stands
     const glow = on ? r.c.flash * (1 - clamp((k - .30) / .70) ** 1.4 * .8) : r.c.flash * .2 * (1 - back) ** 2; live.m.uniforms.deep.value.copy(r.c.B); live.m.uniforms.bright.value.copy(r.c.C); live.m.uniforms.solid.value = r.c.flash; live.m.uniforms.a.value = glow; if (glow > .01) live.put(); else live.hide();
     if (on && r.n < ghosts.length && k >= r.next) { const g = ghosts[r.n]; g.m.uniforms.deep.value.copy(r.c.D); g.m.uniforms.bright.value.copy(r.c.B); g.m.uniforms.solid.value = .15; g.k = .95 - .06 * r.n; g.t = 0; g.m.uniforms.a.value = 0; g.put(); r.n++; r.next = r.n / ghosts.length; }

@@ -25,13 +25,13 @@ export function closeFire(scene, [x, y, z], h = 1.9) {
     fragmentShader: `uniform float now;uniform vec3 edge,low,mid,high,core;varying vec2 u;flat varying vec2 l;${NOISE}${toLinear}
       // Many small tongues, each with a life of its own: it is born wide in the coals, climbs, gets thin, bends over and lets go. Where they
       // touch they flow into one body, so the paint runs through all of them.
-      void main(){float t=now+l.y*3.7,Y=u.y*1.52-.03,b=l.x;vec2 q=vec2(u.x-.5,Y);q.x+=(fb(vec2(q.x*2.3+l.y,Y*1.8-t*1.25))-.5)*(.05+.34*Y);
-        float base=.22*(1.-smoothstep(.0,.34,Y))+.01,sum=exp(36.*((base-abs(q.x))*.9-.02));
+      void main(){float t=now+l.y*3.7,Y=u.y*1.52-.03,b=l.x;vec2 q=vec2(u.x-.5,Y);q.x+=(ns(vec2(q.x*1.9+l.y,Y*2.0-t*1.2))*.8+ns(vec2(q.x*4.+l.y,Y*4.6-t*2.))*.2-.5)*(.05+.36*Y);
+        float base=.22*(1.-smoothstep(.0,.34,Y))+.01,sum=exp(46.*((base-abs(q.x))*.9-.02));
         for(int i=0;i<15;i++){float f=float(i),r1=h1(vec2(f,l.y)),r2=h1(vec2(l.y+3.,f)),sp=.62+.55*r2,c=t*sp+r1*7.,k=fract(c),n=floor(c);r1=h1(vec2(f+n*.37,l.y+n));
           float side=(r1-.5)*2.,foot=side*.30*(1.-.18*k),y0=k*k*.62-.04,len=(.30+.34*(1.-abs(side))*(.6+.8*r2))*(.55+.75*k),v=(Y-y0)/len;
-          float bend=(sin(t*3.1+f*2.+v*2.2)*.055+(r2-.5)*.10)*v*v+foot*-.42*v*.6,w=(.026+.054*(1.-abs(side)*.55))*(1.-k*k*.75)*smoothstep(0.,.14,k);
-          float prof=v<.22?sqrt(max(0.,1.-pow(min(1.,(.22-v)/.47),2.))):pow(max(0.,1.-(v-.22)/.80),.86);sum+=exp(36.*(w*prof-abs(q.x-foot-bend)-max(0.,v-.92)*1.6-max(0.,-.12-v)*1.6));}
-        float d=log(sum)/36.;d-=.05*smoothstep(.75,1.35,Y)+.12*smoothstep(.36,.5,abs(u.x-.5));float px=fwidth(d)+.0015,a=smoothstep(0.,px*1.3,d);if(a<.004)discard;
+          float bend=(sin(t*3.1+f*2.+v*2.2)*.055+(r2-.5)*.10)*v*v+foot*-.42*v*.6,w=(.040+.060*(1.-abs(side)*.55))*(1.-k*k*.75)*smoothstep(0.,.14,k);
+          float prof=v<.22?sqrt(max(0.,1.-pow(min(1.,(.22-v)/.47),2.))):pow(max(0.,1.-(v-.22)/.80),.86);sum+=exp(46.*(w*prof-abs(q.x-foot-bend)-max(0.,v-.92)*1.6-max(0.,-.12-v)*1.6));}
+        float d=log(sum)/46.;d-=.05*smoothstep(.75,1.35,Y)+.12*smoothstep(.36,.5,abs(u.x-.5));float px=fwidth(d)+.0015,a=smoothstep(0.,px*1.3,d);if(a<.004)discard;
         float heat=d*9.5+(1.-Y)*.34-.22+b*.26+(ns(vec2(q.x*9.+l.y,Y*4.-t*2.6))-.5)*.22;
         vec3 c=mix(edge,low,smoothstep(.02,.14,heat));c=mix(c,mid,smoothstep(.24,.36,heat));c=mix(c,high,smoothstep(.48,.62,heat));c=mix(c,core,smoothstep(.80,1.02,heat));
         a*=mix(1.,.82,smoothstep(.7,1.4,Y))*mix(.86,1.,smoothstep(.1,.4,heat))*smoothstep(0.,.06,u.y);gl_FragColor=vec4(toLinear(c)*(1.10+.22*b),a);
@@ -39,12 +39,12 @@ export function closeFire(scene, [x, y, z], h = 1.9) {
       }` }), SHEETS.length);
   SHEETS.forEach(([, , w, t], i) => flames.setMatrixAt(i, M.makeScale(h * w * .86, h * t * 1.36, 1))); g.setAttribute('lay', new T.InstancedBufferAttribute(lay, 4)); own(flames, 5);
   // ---- the coals ----
-  const cg = new T.IcosahedronGeometry(1, 1), N = 34, coals = new T.InstancedMesh(cg, new T.ShaderMaterial({ uniforms: { now, coal: col('coal'), dark: col('dark'), high: col('high') },
+  const cg = new T.IcosahedronGeometry(1, 2), N = 44, coals = new T.InstancedMesh(cg, new T.ShaderMaterial({ uniforms: { now, coal: col('coal'), dark: col('dark'), high: col('high') },
     vertexShader: 'attribute float seed;varying float s;varying vec3 n;varying vec3 p;void main(){s=seed;n=normalize(mat3(modelMatrix*instanceMatrix)*normal);vec4 w=modelMatrix*instanceMatrix*vec4(position,1.);p=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
-    fragmentShader: `uniform float now;uniform vec3 coal,dark,high;varying float s;varying vec3 n;varying vec3 p;${NOISE}${toLinear}void main(){float v=ns(p.xz*9.+vec2(p.y*7.,now*.22))*.8+.2*ns(p.xy*21.),beat=.5+.5*sin(now*1.6+s*20.);float k=smoothstep(.30,.72,v+.20*beat-.22*n.y);vec3 c=mix(dark,coal,k);c=mix(c,high,smoothstep(.80,1.05,k+.35*beat*v));gl_FragColor=vec4(toLinear(c)*1.25,1.);
+    fragmentShader: `uniform float now;uniform vec3 coal,dark,high;varying float s;varying vec3 n;varying vec3 p;${NOISE}${toLinear}void main(){float v=ns(p.xz*9.+vec2(p.y*7.,now*.22))*.8+.2*ns(p.xy*21.),beat=.5+.5*sin(now*1.6+s*20.);float k=smoothstep(.42,.80,v+.20*beat-.26*n.y);vec3 c=mix(dark,coal,k);c=mix(c,high,smoothstep(.96,1.22,k*.8+.42*beat*v));c*=.62+.38*smoothstep(-.5,.9,n.y+.6*v);gl_FragColor=vec4(toLinear(c)*1.12,1.);
       #include <colorspace_fragment>
       }` }), N), seed = new Float32Array(N), Q = new T.Quaternion(), E = new T.Euler();
-  for (let i = 0; i < N; i++) { const a = i * 2.4, r = .56 * Math.sqrt((i + .5) / N), s = .065 + .05 * ((i * .618) % 1); seed[i] = (i * .618) % 1; M.compose(new T.Vector3(Math.sin(a) * r, .02 + .05 * (1 - r) + .03 * seed[i], Math.cos(a) * r), Q.setFromEuler(E.set(i, i * 2, 0)), new T.Vector3(s * 1.25, s * .8, s)); coals.setMatrixAt(i, M); } cg.setAttribute('seed', new T.InstancedBufferAttribute(seed, 1)); own(coals, 0);
+  for (let i = 0; i < N; i++) { const a = i * 2.4, r = .56 * Math.sqrt((i + .5) / N), s = .050 + .042 * ((i * .618) % 1); seed[i] = (i * .618) % 1; M.compose(new T.Vector3(Math.sin(a) * r, .02 + .05 * (1 - r) + .03 * seed[i], Math.cos(a) * r), Q.setFromEuler(E.set(i, i * 2, 0)), new T.Vector3(s * 1.25, s * .8, s)); coals.setMatrixAt(i, M); } cg.setAttribute('seed', new T.InstancedBufferAttribute(seed, 1)); own(coals, 0);
   // ---- sparks ----
   const S = 54, sg = new T.PlaneGeometry(1, 1), way = new Float32Array(S * 3).map((_, i) => (i * .7548776662) % 1), sparks = new T.InstancedMesh(sg, new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: { now }, vertexShader: `attribute vec3 way;uniform float now;varying vec2 u;varying float k;
       vec3 at(float q){float a=way.x*40.+q*(3.+4.*way.y);return ${h.toFixed(3)}*vec3((way.x-.5)*.42+sin(a)*(.04+.20*q),.16+q*(1.05+.85*way.z),(way.y-.5)*.34+cos(a*.8)*(.04+.14*q));}
@@ -56,8 +56,9 @@ export function closeFire(scene, [x, y, z], h = 1.9) {
       #include <colorspace_fragment>
       }` }), K); kg.setAttribute('way', new T.InstancedBufferAttribute(ks, 2)); own(smoke, 4);
   // ---- the warm pool on the sand, and the light on the faces ----
-  const pool = new T.Mesh(new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: { now, tint: col('pool') }, vertexShader: 'varying vec2 u;void main(){u=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `uniform float now;uniform vec3 tint;varying vec2 u;void main(){float d=length(u),f=.88+.07*sin(now*9.1)+.05*sin(now*14.7+1.);float a=smoothstep(1.,.0,d);gl_FragColor=vec4(tint*a*a*.42*f,1.);}` }));
+  const pool = new T.Mesh(new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { now, tint: col('pool') }, vertexShader: 'varying vec2 u;void main(){u=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `uniform float now;uniform vec3 tint;varying vec2 u;void main(){float d=length(u),f=.88+.07*sin(now*9.1)+.05*sin(now*14.7+1.);float a=smoothstep(1.,.0,d);gl_FragColor=vec4(mix(tint,vec3(1.,.86,.52),a*a),a*a*.62*f);}` }));
   pool.scale.set(h * 3.5, 1, h * 3.3); pool.position.y = -.12; own(pool, 1);
+  const aura = new T.Mesh(new T.PlaneGeometry(1, 1), new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { now, tint: col('low') }, vertexShader: `varying vec2 u;void main(){u=uv*2.-1.;vec4 p=viewMatrix*modelMatrix*vec4(0.,${(h * .52).toFixed(3)},0.,1.);p.xy+=position.xy*vec2(${(h * 1.9).toFixed(3)},${(h * 2.3).toFixed(3)});p.xyz*=1.02;gl_Position=projectionMatrix*p;}`, fragmentShader: 'uniform float now;uniform vec3 tint;varying vec2 u;void main(){float a=smoothstep(1.,.05,length(u));gl_FragColor=vec4(mix(tint,vec3(1.,.72,.34),a),a*a*.34*(.92+.08*sin(now*8.3)));}' })); own(aura, 3);
   const light = new T.PointLight(FIRE.light, 5, h * 3.2, 1.5); light.position.set(-.35, h * .42, .75); root.add(light);
   return { root, light, update(t) { now.value = t; light.intensity = 5 * (.86 + .09 * Math.sin(t * 9.1) + .07 * Math.sin(t * 14.7 + 1)); light.position.x = -.35 + .08 * Math.sin(t * 5.3); } };
 }

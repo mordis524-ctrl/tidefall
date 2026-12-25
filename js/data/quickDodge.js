@@ -5,7 +5,7 @@ export const QUICK = {
   warrior: { deep: '#ff9414', bright: '#ffe06e', core: '#fff6d2', bit: 'ember', flash: .45 },
   rogue: { deep: '#b23cff', bright: '#ff9cf4', core: '#fff0ff', bit: 'shard', flash: .55 },
   ranger: { deep: '#1f9c55', bright: '#b6f06a', core: '#f4ffd8', bit: 'leaf', flash: .45 },
-  mage: { deep: '#1f6cf0', bright: '#7fe6ff', core: '#ecfdff', bit: 'star', flash: .55 },
+  mage: { deep: '#3d9bff', bright: '#b4f6ff', core: '#ecfdff', bit: 'star', flash: .55 },
   summoner: { deep: '#12907c', bright: '#8dffcf', core: '#eafff4', bit: 'flameB', flash: .5 },
 };
 export const DASH = {

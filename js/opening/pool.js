@@ -21,8 +21,8 @@ export function createPool({ scene, renderer, groundY, player }) {
       float h(vec2 q){return fract(sin(dot(q,vec2(41.3,289.1)))*43758.5);}float n(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
       float net(vec2 q){q*=3.4;q+=.55*vec2(n(q+time*.35),n(q.yx-time*.3+9.));vec2 i=floor(q),f=fract(q);float a=9.,b=9.;for(int k=0;k<9;k++){vec2 o=vec2(float(k%3-1),float(k/3-1)),c=o+vec2(h(i+o),h(i+o+7.3))-f;float d=dot(c,c);if(d<a){b=a;a=d;}else if(d<b)b=d;}return smoothstep(.16,.0,sqrt(b)-sqrt(a));}
       void main(){float d=length(p);vec2 w=vec2(sin(p.y*9.+time*1.1)+.6*sin(p.x*13.-time*.9),cos(p.x*8.-time*.8)+.6*sin(p.y*15.+time*1.3))*.0046;
-        float ring=sin(d*30.-time*9.)*splash*.010*smoothstep(1.05,.2,d);w+=normalize(p+1e-4)*ring;
-        vec2 uv=clamp(vec2(.5-p.x*.47,.5+p.y*.47)+w,0.,1.);vec3 seen=texture2D(pic,uv).rgb;seen=mix(seen,seen*vec3(.80,1.02,1.05)+vec3(.0,.020,.030),.6);
+        float ring=sin(d*30.-time*9.)*splash*.010*smoothstep(1.05,.2,d);w*=1.+2.6*smoothstep(.0,.85,p.y);w+=normalize(p+1e-4)*ring;
+        vec2 uv=clamp(vec2(.5-p.x*.47,.5+p.y*.47)+w,0.,1.);vec3 seen=texture2D(pic,uv).rgb;seen=mix(seen,seen*vec3(.74,1.02,1.07)+vec3(.0,.028,.042),.6+.4*smoothstep(-.1,.9,p.y));
         float vig=smoothstep(.35,1.05,d);seen*=mix(vec3(1.),vec3(.40,.62,.78),vig*.75);
         // the hollow itself: sand under clear water, light nets on it, dark weed at the rim
         vec2 q=p*vec2(1.5,1.);float peb=smoothstep(.62,.70,n(q*9.));vec3 bed=mix(vec3(.93,.80,.62),vec3(.72,.60,.70),peb*.6)*(.86+.2*n(q*4.));vec3 deep=mix(bed*vec3(.30,.84,.84),vec3(.05,.45,.58),smoothstep(.95,.05,d)*.80);deep+=vec3(.55,.75,.62)*net(q)*.42*smoothstep(1.,.5,d);

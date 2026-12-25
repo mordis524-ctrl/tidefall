@@ -191,6 +191,12 @@ def cutter_frame(x,z):
         for a in (-1.02,.12): peg((a,2.21,Z+.12))
         # one corner post and a plate, so you can see how high it will be
         timber((W-.05,-.02,Z),(W-.05,2.55,Z),.18,.62,seed=5); timber((W-.05,-.02,.35),(W-.05,2.55,.35),.18,.62,seed=6); timber((W-.05,2.62,Z-.35),(W-.05,2.62,.75),.17,.70,seed=7); timber((W-.05,1.95,.30),(W-.05,2.55,-.35),.10,.74)
+        # the first ribs of the roof: they lean from the door frame and the corner plate to one ridge that is still short
+        ridge=3.25; timber((-.95,ridge,Z+1.05),(W+.10,ridge,Z+1.05),.15,.72,seed=11)
+        for i,a in enumerate((-.80,.10,1.05,2.0)): timber((a,2.24 if a<.5 else 2.58,Z-.12),(a,ridge+.05,Z+1.10),(.10,.15),.72+.05*sin(i*4),seed=i+30)
+        for i,a in enumerate((1.05,2.0,)): timber((a,2.24,Z+2.35),(a,ridge+.05,Z+1.0),(.10,.15),.70,seed=i+40)
+        timber((.80,2.18,Z+2.33),(W+.15,2.18,Z+2.33),.15,.66,seed=12); timber((W-.05,2.55,Z+1.05),(W-.05,ridge,Z+1.05),.12,.62); timber((-.86,2.21,Z+.02),(-.86,ridge,Z+1.02),.09,.66)
+        for k in range(4): u=.10+.19*k; box((1.42+.05*sin(k*3),2.60+(ridge-2.50)*u,Z-.12+1.14*u),(1.95-.25*(k%2),.05,.30),['teal','teal','wood','teal'][k],.55+.10*sin(k*5),.015,pitch=-.52)
         ladder((-1.95,-.02,-1.02),(-2.0,1.95,Z+.10),.40,6)
         tub(-.55,.25,.95)
         # a bench with a gem half cut on it, and the blocks that are ready, stacked to dry
