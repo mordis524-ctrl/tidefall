@@ -45,17 +45,18 @@ export function createPlaces({ land, H, root, env }) {
   // from far away: gold dust turns over the knoll as long as the lion is there
   const dust = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: '#ffc93c', transparent: true, opacity: .85, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, fog: false }), 46), lionAt = land.bosses[0].at, lionY = H.groundAt(...lionAt), M4 = new THREE.Matrix4(), Q4 = new THREE.Quaternion(), E4 = new THREE.Euler(), V4 = new THREE.Vector3(), S4 = new THREE.Vector3(), shine = glow('#ffc02c', 34, { strength: .9 }); dust.frustumCulled = false; dust.userData.painted = true; dust.renderOrder = 6; shine.position.set(lionAt[0], lionY + 9, lionAt[1]); root.add(dust, shine);
   const wet = (x, z) => { let m = Math.max(0, Math.hypot(x - land.lake.at[0], z - land.lake.at[1]) - land.lake.r) + 12; for (const [a, b] of land.brook) m = Math.min(m, Math.hypot(a - x, b - z)); return Math.max(Math.max(0, 1 - m / 22) * .5, Math.max(0, 1 - Math.hypot(x - 66, z + 30) / 48)); };
-  const beds = createBeds(), U = seal.material.uniforms; let wide = 0, knock = 0, away = true, chime = 2;
+  const beds = createBeds(), U = seal.material.uniforms; let tall = 0, wide = 0, knock = 0, away = true, chime = 2;
   return {
     soft, cave, mill,
     update(dt, t, p) {
       const d = Math.hypot(p.x - at[0], p.z - at[1] - 2), close = Math.max(0, 1 - d / 44); beds.update(dt, Math.min(1, Math.max(0, H.groundAt(p.x, p.z) / 34)), close, wet(p.x, p.z));
       U.near.value += (Math.max(0, 1 - d / 12) - U.near.value) * Math.min(1, dt * 2); chime -= dt; if (chime < 0 && close > .35) { chime = 1.6 + Math.random() * 3; note([659, 784, 988, 1175, 1319][Math.random() * 5 | 0], { dur: 2.2, peak: .035 * close }); }
+      tall += (THREE.MathUtils.smoothstep(30 - Math.hypot(p.x - 62, p.z + 18), 0, 16) * THREE.MathUtils.smoothstep(p.z, -33, -26) - tall) * Math.min(1, dt * 2);
       wide += (THREE.MathUtils.smoothstep(24 - d, 0, 12) - wide) * Math.min(1, dt * 2);
       if (d < 3.4 && away && knock <= 0) { away = false; knock = 1; puff({ dur: 1.4, peak: .2, from: 160, to: 60 }); for (const [i, f] of [220, 330, 440, 660, 880].entries()) note(f, { dur: 3, peak: .09, delay: .5 + i * .16 }); env.shake(.25); env.toast('Something behind the door hums your note back. It stays shut.'); } if (d > 9) away = true;
       if (knock > 0) knock -= dt / 2.4; U.ring.value = knock > 0 ? 1 - knock : 0;
     },
-    frameScale() { return 1 + .35 * wide; }, lookout: () => 4 * wide,
+    frameScale() { return 1 + .35 * Math.max(wide, tall); }, lookout: () => 4 * wide + 6 * tall,
     frame(cam, dt, t) {
       const here = !env.hero()?.worldBosses?.clockmane, d = Math.hypot(cam.position.x - lionAt[0], cam.position.z - lionAt[1]), k = here ? THREE.MathUtils.smoothstep(d, 34, 70) : 0; dust.visible = shine.visible = k > 0;
       if (k) { shine.material.opacity = k * .55; for (let i = 0; i < 46; i++) { const u = (t * .05 + i / 46) % 1, a = i * 2.4 + t * .5 + u * 5, r = 4 + 7 * u; dust.setMatrixAt(i, M4.compose(V4.set(lionAt[0] + Math.sin(a) * r, lionY + 3 + u * 26, lionAt[1] + Math.cos(a) * r), Q4.setFromEuler(E4.set(t + i, i, t * .7)), S4.setScalar(k * (1.1 + i % 3 * .5) * Math.sin(u * Math.PI)))); } dust.instanceMatrix.needsUpdate = true; }

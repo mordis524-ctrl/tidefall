@@ -26,7 +26,7 @@ function art() {
     n => { grass(n, 12, 60, 120, 5, '#2a7a48', ['#6cc04c', '#8cd454']); stems(n, 14, 80, 214, (x, y) => petals(x, y, 11, 30, 8, '#c0b0dc', '#f0ecf0', '#ffc62c', 10)); },
     n => { grass(n, 12, 70, 130, 4.5, '#2a7060', ['#5cb47c', '#7ccc74']); stems(n, 12, 90, 214, (x, y, i) => petals(x, y, 9, 28, 11, '#2834a4', ['#4c80ff', '#6e9cff', '#3c68f0'][i % 3], '#fff0a8', 7), '#469a6c'); },
     n => { grass(n, 11, 80, 140, 4, '#2a7a50', ['#6cc060', '#8cd060']); stems(n, 10, 100, 218, (x, y, i) => petals(x, y, 7, 31, 16, '#b01868', ['#ff5aa8', '#ff8cc4', '#f43c94'][i % 3], '#ffe05a', 9)); },
-    n => { grass(n, 14, 50, 100, 5, '#2f8248', ['#7ccc4c', '#a4dc54']); stems(n, 19, 70, 212, (x, y) => petals(x, y, 5, 23, 16, '#f0a010', '#ffe83c', '#fff8b0', 6)); },
+    n => { grass(n, 14, 50, 100, 5, '#2f8248', ['#7ccc4c', '#a4dc54']); stems(n, 19, 70, 212, (x, y) => petals(x, y, 5, 23, 16, '#ffb81c', '#ffee48', '#fff8b0', 7)); },
     n => { grass(n, 11, 50, 110, 6, '#2f8248', ['#6cc04c', '#94d850']); stems(n, 7, 120, 214, (x, y) => { for (let i = 0; i < 22; i++) { const a = i * 2.4, r = 27; g.strokeStyle = i % 2 ? '#f0ecee' : '#dccce0'; g.lineWidth = 3.4; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r * .92); g.stroke(); dot(x + Math.cos(a) * r, y + Math.sin(a) * r * .92, 5.4, i % 3 ? '#f4f0ee' : '#f4e6c8'); } dot(x, y, 8, '#f4b23c'); }); },
     n => { for (let i = 0; i < 34; i++) { const x = 22 + 212 * roll(i, n, 1), y = S - 12 - 80 * roll(i, n, 2), c = ['#3c9a50', '#5cb84c', '#8cd454'][i % 3]; for (let q = 0; q < 3; q++) dot(x + Math.cos(q * 2.1 + i) * 11, y + Math.sin(q * 2.1 + i) * 8, 11, c); } for (let i = 0; i < 7; i++) dot(30 + 196 * roll(i, n, 7), S - 50 - 60 * roll(i, n, 8), 12, i % 2 ? '#fff0f6' : '#ffc8e0'); },
     n => { for (let i = 0; i < 13; i++) { const x = 34 + 188 * roll(i, n, 1), h = 150 + 90 * roll(i, n, 2), l = 18 + 50 * roll(i, n, 3); blade(x, h, l, 3.4, '#94ac44', '#ecdc80'); for (let q = 0; q < 8; q++) { const t = .62 + q / 8 * .4; g.fillStyle = ['#f0e2bc', '#f0d08c', '#f0ead8'][q % 3]; g.beginPath(); g.ellipse(x + l * t * t, S - 6 - h * t, 9 - q * .6, 13, .4, 0, 7); g.fill(); } } },
@@ -52,22 +52,23 @@ export function createCover({ land, H, root }) {
       if(gl_VertexID>11&&(what.x<1.5||(what.x>8.5&&what.x<11.5)||what.x>12.5)) transformed=vec3(0.);      // only flowers wear the crown card, blades would lie there like slats
       { vec3 at=instanceMatrix[3].xyz; float gust=smoothstep(.2,1.,sin(at.x*.09-nTime*1.1+sin(at.z*.07)*2.)*.5+.5); float w=sin(nTime*1.9+at.x*.5+at.z*.35)*.5+.5*sin(nTime*4.1+at.x*2.); transformed.x+=position.y*(.07*w+.34*gust); transformed.y*=1.-.12*gust;
         vec2 off=at.xz-nHero.xz; float near=smoothstep(1.15,.3,length(off)); transformed.xz+=normalize(off+vec2(.01))*near*.6*position.y; transformed.y*=1.-.5*near; }`);
-    sh.fragmentShader = 'varying float vShade,vLit;\n' + sh.fragmentShader.replace('#include <alphatest_fragment>', '#include <alphatest_fragment>\ndiffuseColor.rgb*=(.60+.62*vShade)*vLit;');
+    sh.fragmentShader = 'varying float vShade,vLit;\n' + sh.fragmentShader.replace('#include <alphatest_fragment>', '#include <alphatest_fragment>\ndiffuseColor.rgb*=(.66+.50*vShade)*vLit;');
   };
   mat.customProgramCacheKey = () => 'tf-bloom-cover';
   const mesh = new THREE.InstancedMesh(geo, mat, MOST); mesh.frustumCulled = false; mesh.count = 0; mesh.userData.painted = true; mesh.name = 'cover'; root.add(mesh);
   // where nothing grows, worked out once for the whole land: paths and water (asking every path for every tuft took longer than drawing them)
   const no = new Uint8Array(H.nx * H.nz), mark = (P, half, open) => { for (let i = 1; i < P.length; i++) { const [a, b] = P[i - 1], [c, d] = P[i], r = half + .8, l2 = (c - a) ** 2 + (d - b) ** 2 || 1; for (let j = Math.max(0, Math.floor((Math.min(b, d) - r - H.z0) / H.step)); j <= Math.min(H.nz - 1, (Math.max(b, d) + r - H.z0) / H.step); j++) for (let q = Math.max(0, Math.floor((Math.min(a, c) - r - H.x0) / H.step)); q <= Math.min(H.nx - 1, (Math.max(a, c) + r - H.x0) / H.step); q++) { const x = H.x0 + q * H.step, z = H.z0 + j * H.step, t = Math.min(1, Math.max(0, ((x - a) * (c - a) + (z - b) * (d - b)) / l2)); if (Math.hypot(x - a - (c - a) * t, z - b - (d - b) * t) < half + .1 - open * roll(q, j, 71)) no[j * H.nx + q] = 1; } } };
   for (const r of land.roads) mark(r.pts, r.w / 2, .7); mark(land.brook, 2, 0); const L = land.lake; mark([[L.at[0], L.at[1]], [L.at[0] + .01, L.at[1]]], L.r + .4, 0); mark([[65, -25.5], [65.01, -25.5]], 6, 0);
-  const memo = new Map();
+  const at = (x, z) => Math.round((z - H.z0) / H.step) * H.nx + Math.round((x - H.x0) / H.step), memo = new Map();
   const bare = (x, z) => no[Math.round((z - H.z0) / H.step) * H.nx + Math.round((x - H.x0) / H.step)] || H.groundAt(x, z) < -20 || H.clearAt(x, z) < .1 || land.bosses.some(b => Math.hypot(b.at[0] - x, b.at[1] - z) < b.r * .8) || land.finds.some(f => Math.hypot(f.at[0] - x, f.at[1] - z) < 1.7) || H.bridges.some(b => b.has(x, z));
   function patch(x, z, D) { const c = 9, u = x + 2.4 * Math.sin(z * .43) + 1.2 * Math.sin(z * 1.7 + x), v = z + 2.4 * Math.sin(x * .39 + 1); let m = 1e9, w = 0; for (let a = Math.floor(u / c) - 1, n = 0; n < 3; n++) for (let b = Math.floor(v / c) - 1, q = 0; q < 3; q++) { const p = a + n, r = b + q, d = (u - (p + roll(p, r, 31)) * c) ** 2 + (v - (r + roll(p, r, 32)) * c) ** 2; if (d < m) { m = d; w = roll(p, r, 33); } } return D[(w * D.length) | 0]; }
   function grows(i, j) {
     const key = i * 65536 + j; let v = memo.get(key); if (v !== undefined) return v; v = null;
-    const x = (i + .05 + .9 * roll(i, j, 1)) * CELL, z = (j + .05 + .9 * roll(i, j, 2)) * CELL, r = ribbonAt(land, x, z), e = roll(i, j, 6), q = roll(i, j, 4);
-    if (r ? q < 1 - .7 * r.edge ** 4 : q < .40 + .44 * (.5 + .5 * Math.sin(x * .21 + Math.sin(z * .17) * 2) * Math.sin(z * .19 + 1.3))) if (!bare(x, z)) {
+    const x = (i + .05 + .9 * roll(i, j, 1)) * CELL, z = (j + .05 + .9 * roll(i, j, 2)) * CELL, r = ribbonAt(land, x, z), e = roll(i, j, 6), q = roll(i, j, 4), rim = H.clearAt(x, z), hem = rim > -.75 && rim < .95 && H.groundAt(x, z) > -20 && !no[at(x, z)];
+    if (hem) { const kind = land.paintAt(x, z), k = kind === 'bare' ? 15 : e < .55 ? 0 : e < .75 ? 13 : e < .9 ? 9 : 8; v = { x, z, y: H.groundAt(x, z) - .08, k, s: 1.25 * TALL[k] * (.75 + .5 * roll(i, j, 7)), a: roll(i, j, 8) * 6.28, l: .84 + .24 * roll(i, j, 9) }; }        // thick grass hangs over every edge and grows at every foot
+    else if (r ? q < 1 - .7 * r.edge ** 4 : q < .40 + .44 * (.5 + .5 * Math.sin(x * .21 + Math.sin(z * .17) * 2) * Math.sin(z * .19 + 1.3))) if (!bare(x, z)) {
       const D = r ? [KIND_OF[r.i], KIND_OF[r.i], 0] : patch(x, z, DRIFTS[land.paintAt(x, z)] || DRIFTS.hill), k = D[e < .58 ? 0 : e < .86 ? 1 : 2];
-      v = { x, z, y: H.groundAt(x, z) - .05, k, s: (r ? 1.04 : .92) * TALL[k] * (.75 + .5 * roll(i, j, 7)), a: roll(i, j, 8) * 6.28, l: .88 + .26 * roll(i, j, 9) };
+      v = { x, z, y: H.groundAt(x, z) - .05, k, s: (r ? 1.02 : .92) * TALL[k] * (.62 + .78 * roll(i, j, 7)), a: roll(i, j, 8) * 6.28, l: .84 + .34 * roll(i, j, 9) };
     }
     if (memo.size > 90000) memo.clear(); memo.set(key, v); return v;
   }
@@ -77,5 +78,11 @@ export function createCover({ land, H, root }) {
     for (let j = Math.floor((Z - REACH) / CELL); j <= (Z + 15) / CELL && n < MOST; j++) for (let i = Math.floor((X - REACH) / CELL); i <= (X + REACH) / CELL && n < MOST; i++) { const v = grows(i, j); if (!v) continue; mesh.setMatrixAt(n, M.compose(p.set(v.x, v.y, v.z), q.setFromAxisAngle(up, Math.sin(v.a) * .5), s.set(v.s, v.s * .84, v.s))); what.setXY(n++, v.k, v.l); }
     mesh.count = n; mesh.instanceMatrix.needsUpdate = true; what.needsUpdate = true;
   }
+
+  // ---------- the ribbons far away: raised clumps over the painted stripes, in place from the start, one draw per square. They hand over to the real tufts near the hero ----------
+  const far = mat.clone(), was = mat.onBeforeCompile; far.onBeforeCompile = sh => { was(sh); sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>', '{ float d=length(instanceMatrix[3].xz-nHero.xz-vec2(0.,-4.)); transformed*=smoothstep(17.,24.,d); }\n#include <project_vertex>'); }; far.customProgramCacheKey = () => 'tf-bloom-fields';
+  const STEP = 1.75, squares = new Map(), [x0, z0, x1, z1] = land.bounds;
+  for (let j = Math.ceil(z0 / STEP); j < z1 / STEP; j++) for (let i = Math.ceil(x0 / STEP); i < x1 / STEP; i++) { const x = (i + .8 * roll(i, j, 81)) * STEP, z = (j + .8 * roll(i, j, 82)) * STEP, r = ribbonAt(land, x, z); if (!r || r.edge > .84 || bare(x, z)) continue; const key = Math.floor(x / 45) + ',' + Math.floor(z / 45); if (!squares.has(key)) squares.set(key, []); squares.get(key).push([x, z, KIND_OF[r.i], 1.9 + .7 * roll(i, j, 83), roll(i, j, 84) - .5, .86 + .3 * roll(i, j, 85)]); }
+  for (const list of squares.values()) { const g = geo.clone(), w = new THREE.InstancedBufferAttribute(new Float32Array(list.length * 2), 2), o = new THREE.InstancedMesh(g, far, list.length); g.setAttribute('what', w); list.forEach(([x, z, k, size, a, l], n) => { o.setMatrixAt(n, M.compose(p.set(x, H.groundAt(x, z) - .08, z), q.setFromAxisAngle(up, a), s.set(size, size * .55, size))); w.setXY(n, k, l); }); o.computeBoundingSphere(); o.boundingSphere.radius += 2; o.userData.painted = true; o.matrixAutoUpdate = false; o.name = 'fields'; root.add(o); }
   return { update, mesh };
 }

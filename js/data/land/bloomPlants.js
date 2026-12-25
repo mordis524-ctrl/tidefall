@@ -3,7 +3,7 @@
 const dice = (a, b, n = 0) => { const s = Math.sin(a * 127.1 + b * 311.7 + n * 74.7) * 43758.5453; return s - Math.floor(s); };
 // ---------- the ribbons ----------
 export const RIBBON = ['#ff4438', '#fff6ea', '#ff9326', '#4a7dff', '#ffe03c', '#ff4a9c'];       // poppies, daisies, tulips, cornflowers, buttercups, cosmos
-export const RIBBON_DARK = ['#b81c3c', '#c9b6dc', '#d2501c', '#3040b4', '#e08a18', '#b41c78'];
+export const RIBBON_DARK = ['#c8402c', '#cfd8b0', '#d8902c', '#3c78a0', '#d8c02c', '#c84a80'];
 export const KIND_OF = [2, 4, 3, 5, 7, 6];                                                      // which tuft of cover.js grows in which ribbon
 // Which ribbon lies at (x, z): -1 = none. edge = 0 in the middle of a stripe, 1 at its rim.
 export function ribbonAt(land, x, z) {
@@ -22,8 +22,20 @@ export function brushRibbons(land, { cells, oval, roll, g, fine, free }) {
   const s = fine ? .46 : 1.5;
   cells(s, (i, j, a, b) => {
     const x = a + roll(i, j, 51) * s, z = b + roll(i, j, 52) * s, r = ribbonAt(land, x, z); if (!r || roll(i, j, 53) < r.edge ** 3 * .8 || !free(x, z)) return;
-    const t = roll(i, j, 54); g.globalAlpha = fine ? .8 : .85; oval(x, z, s * (.55 + .5 * t), s * (.4 + .3 * t), t < .34 ? RIBBON_DARK[r.i] : RIBBON[r.i], roll(i, j, 55) * 3);
+    const t = roll(i, j, 54); g.globalAlpha = fine ? .5 : .75; oval(x, z, s * (.55 + .5 * t), s * (.4 + .3 * t), t < .34 ? RIBBON_DARK[r.i] : RIBBON[r.i], roll(i, j, 55) * 3);
   });
+  g.globalAlpha = 1;
+}
+// Paint for single places: sandy banks along the water, the clock face mown into the lion's knoll, the roots under the bare hill.
+export function brushPlaces(land, { cells, oval, roll, g, fine, near }) {
+  const box = (x, z, r) => near([x - r, z - r, x + r, z + r]), L = land.lake, seg = (x, z, P) => { let m = 1e9; for (let i = 1; i < P.length; i++) { const [a, b] = P[i - 1], [c, d] = P[i], t = Math.min(1, Math.max(0, ((x - a) * (c - a) + (z - b) * (d - b)) / ((c - a) ** 2 + (d - b) ** 2))); m = Math.min(m, Math.hypot(x - a - (c - a) * t, z - b - (d - b) * t)); } return m; };
+  const s = fine ? .5 : 1.4, bank = (x, z) => Math.min(Math.hypot(x - L.at[0], (z - L.at[1]) * 1.12) - L.r - .4, Math.hypot(x - 65.4, z + 26) - 5.6, seg(x, z, land.brook) - 1.7);
+  if (box(L.at[0], L.at[1], L.r + 5) || box(65, -26, 11) || land.brook.some(([a, b]) => box(a, b, 16))) cells(s, (i, j, a, b) => { const x = a + roll(i, j, 61) * s, z = b + roll(i, j, 62) * s, d = bank(x, z) + .5 * (roll(i, j, 63) - .5) + .35 * Math.sin(x * .9 + z * .7); if (d > 1.3 || d < -3) return; const t = roll(i, j, 64); g.globalAlpha = .85; oval(x, z, s * (.6 + .4 * t), s * (.4 + .3 * t), d < .1 ? ['#c89858', '#b88850'][t < .5 ? 0 : 1] : d < .8 ? ['#f4d08c', '#ffe0a4', '#e8bc74'][t * 3 | 0] : ['#a8c860', '#d8d880'][t < .6 ? 0 : 1], t * 3); });
+  const arc = (x, z, r, a, b, w, c, k) => { g.globalAlpha = k; g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.arc(x, z, r, a, b); g.stroke(); };
+  const [K, B] = land.bosses.map(b => b.at);
+  if (box(...K, 24)) { arc(...K, 19.4, 0, 7, 1.1, '#e6ee7c', .55); arc(...K, 13.2, 0, 7, .45, '#eef28c', .5); arc(...K, 4.6, 0, 7, .4, '#eef28c', .5); for (let h = 0; h < 12; h++) { const a = h / 12 * 6.2832, big = h % 3 === 0; g.globalAlpha = .6; g.strokeStyle = big ? '#fff2a0' : '#e6ee7c'; g.lineWidth = big ? 1.3 : .7; g.beginPath(); g.moveTo(K[0] + Math.sin(a) * (big ? 14.6 : 16), K[1] - Math.cos(a) * (big ? 14.6 : 16)); g.lineTo(K[0] + Math.sin(a) * 18.4, K[1] - Math.cos(a) * 18.4); g.stroke(); }
+    if (fine) for (let i = 0; i < 420; i++) { const a = roll(i, 1, 71) * 6.2832, r = 21 * Math.sqrt(roll(i, 2, 72)); g.globalAlpha = .9; oval(K[0] + Math.sin(a) * r, K[1] + Math.cos(a) * r, .17, .07, i % 3 ? '#ffd23c' : '#ffb01c', roll(i, 3, 73) * 6); } }
+  if (box(...B, 34)) { g.lineCap = 'round'; for (let q = 0; q < 15; q++) { let x = B[0], z = B[1], a = q / 15 * 6.2832 + .3 * roll(q, 1, 74); for (let k = 0; k < 19; k++) { a += (roll(q, k, 75) - .5) * .75; const l = 1.5, u = x + Math.sin(a) * l, v = z + Math.cos(a) * l, w = 1.15 * (1 - k / 20); for (const [m, c, o] of [[1.9, '#2a1a24', .28], [1, '#3a1626', .75], [.35, '#8a2438', .55]]) { g.globalAlpha = o; g.strokeStyle = c; g.lineWidth = Math.max(.06, w * m); g.beginPath(); g.moveTo(x, z); g.lineTo(u, v); g.stroke(); } if (k % 4 === 2) { const e = a + (roll(q, k, 76) < .5 ? 1 : -1) * .9; g.globalAlpha = .6; g.strokeStyle = '#3a1626'; g.lineWidth = w * .5; g.beginPath(); g.moveTo(u, v); g.lineTo(u + Math.sin(e) * 2.2, v + Math.cos(e) * 2.2); g.lineTo(u + Math.sin(e + .4) * 3.6, v + Math.cos(e + .4) * 3.6); g.stroke(); } x = u; z = v; } } }
   g.globalAlpha = 1;
 }
 // ---------- everything that stands: [kind, x, z, size, turn, variant] ----------

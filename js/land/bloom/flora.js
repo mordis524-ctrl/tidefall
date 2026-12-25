@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { breeze } from '../../graphics/materials.js';
 import { leafEdge } from '../../graphics/leafEdge.js';
-import { seeThrough } from '../looks.js';
+import { seen } from '../looks.js';
 import { FLORA as F } from '../../data/land/bloomColors.js';
 
 const SQUARE = 48, NEAR = 58, TAU = Math.PI * 2;
@@ -13,13 +13,13 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z), C = new THREE.Color(), D = ne
 export function ramp(pal, v) { const t = Math.min(.999, Math.max(0, v)) * (pal.length - 1), i = t | 0, k = t - i; return C.set(pal[i]).lerp(D.set(pal[i + 1]), k * k * (3 - 2 * k)); }
 // ---------- a pile of corners ----------
 export function pot() {
-  const pos = [], col = [], uv = [], nor = [], idx = [], Q = new THREE.Quaternion(), T = new THREE.Quaternion(), UP = V(0, 1, 0), p = V(), n = V();
+  const pos = [], col = [], uv = [], nor = [], idx = [], mid = [], Q = new THREE.Quaternion(), T = new THREE.Quaternion(), UP = V(0, 1, 0), p = V(), n = V();
   return {
-    pos, col, idx, get n() { return pos.length / 3; },
-    v(x, y, z, c, nx = 0, ny = 1, nz = 0, u = 0, w = 0) { pos.push(x, y, z); col.push(c.r, c.g, c.b); nor.push(nx, ny, nz); uv.push(u, w); return pos.length / 3 - 1; },
+    pos, col, idx, mid, get n() { return pos.length / 3; },
+    v(x, y, z, c, nx = 0, ny = 1, nz = 0, u = 0, w = 0) { pos.push(x, y, z); col.push(c.r, c.g, c.b); nor.push(nx, ny, nz); uv.push(u, w); mid.push(x, y, z); return pos.length / 3 - 1; },
     card(x, y, z, size, nx, ny, nz, turn, c, cell = 0) {              // a flat picture that looks along n. cell = which of four pictures
       Q.setFromUnitVectors(UP, n.set(nx, ny, nz).normalize()).multiply(T.setFromAxisAngle(UP, turn)); const b = this.n;
-      for (let i = 0; i < 4; i++) { const a = i % 2, k = i >> 1; p.set((a - .5) * size, 0, (k - .5) * size).applyQuaternion(Q); this.v(x + p.x, y + p.y, z + p.z, c, n.x, n.y, n.z, (a + cell % 2) / 2, (k + (cell >> 1)) / 2); }
+      for (let i = 0; i < 4; i++) { const a = i % 2, k = i >> 1; p.set((a - .5) * size, 0, (k - .5) * size).applyQuaternion(Q); this.v(x + p.x, y + p.y, z + p.z, c, n.x, n.y, n.z, (a + cell % 2) / 2, (k + (cell >> 1)) / 2); mid.splice(-3, 3, x, y, z); }
       idx.push(b, b + 2, b + 1, b + 2, b + 3, b + 1);
     },
     tube(path, r0, r1, rings, sides, paint, rib = 0) {                // paint(t, a) = color
@@ -27,7 +27,7 @@ export function pot() {
       for (let i = 0; i <= rings; i++) { const t = i / rings, o = c.getPoint(t), r = r0 + (r1 - r0) * t; for (let j = 0; j <= sides; j++) { const a = j / sides * TAU, k = r * (1 + rib * Math.cos(a * 5)); m.copy(f.normals[i]).multiplyScalar(Math.cos(a)).addScaledVector(f.binormals[i], Math.sin(a)); const q = paint(t, a, m); this.v(o.x + m.x * k, o.y + m.y * k, o.z + m.z * k, q, m.x, m.y, m.z); } }
       for (let i = 0; i < rings; i++) for (let j = 0; j < sides; j++) { const k = b + i * (sides + 1) + j; idx.push(k, k + 1, k + sides + 1, k + 1, k + sides + 2, k + sides + 1); }
     },
-    done() { const g = new THREE.BufferGeometry(); g.setIndex(idx); for (const [n, a, k] of [['position', pos, 3], ['color', col, 3], ['uv', uv, 2], ['normal', nor, 3]]) g.setAttribute(n, new THREE.Float32BufferAttribute(a, k)); g.computeBoundingSphere(); return g; },
+    done() { const g = new THREE.BufferGeometry(); g.setIndex(idx); for (const [n, a, k] of [['position', pos, 3], ['color', col, 3], ['uv', uv, 2], ['normal', nor, 3], ['mid', mid, 3]]) g.setAttribute(n, new THREE.Float32BufferAttribute(a, k)); g.computeBoundingSphere(); return g; },
   };
 }
 // ---------- the painted cards: [seed star, half-open star / ray petals, round flower] ----------
@@ -52,15 +52,24 @@ function sway(m, how) {
   m.onBeforeCompile = (sh, r) => { prior.call(m, sh, r); sh.uniforms.gustT = breeze; sh.vertexShader = 'uniform float gustT;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
     #ifdef USE_INSTANCING
     { vec3 at=instanceMatrix[3].xyz; float w=sin(gustT*.9-at.x*.10+at.z*.05)*.6+sin(gustT*2.1+at.x*.3+at.z*.2)*.25+.35,h=max(0.,position.y); transformed.x+=${how}*w*h*h*.011; transformed.z+=${how}*.4*w*h*h*.006; transformed.y+=${how}*.012*sin(gustT*3.+position.x*2.+position.z*2.)*min(1.,h); }
-    #endif`);
-    // a crown the camera flies into dissolves, or it would fill the whole picture
-    sh.fragmentShader = sh.fragmentShader.replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
-    { float depth=1./gl_FragCoord.w; if(depth<11. && fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))>smoothstep(6.5,10.5,depth)) discard; }`); };
+    #endif`); };
+  return m;
+}
+// a crown between the camera and the hero opens like a flower: whole petals shrink away, nothing is dotted. mid = the middle of each card (or of a whole bloom)
+function opens(m, wide) {
+  const prior = m.onBeforeCompile, key = m.customProgramCacheKey(); m.customProgramCacheKey = () => key + '-opens' + wide;
+  m.onBeforeCompile = (sh, r) => { prior.call(m, sh, r); sh.uniforms.tfSeen = seen; sh.vertexShader = 'attribute vec3 mid; uniform vec3 tfSeen;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+    { vec4 c=vec4(mid,1.);
+    #ifdef USE_INSTANCING
+      c=instanceMatrix*c;
+    #endif
+      c=modelViewMatrix*c; vec3 h=(viewMatrix*vec4(tfSeen+vec3(0.,.95,0.),1.)).xyz; float ahead=smoothstep(.6,2.2,c.z-h.z), off=length(c.xy*h.z/min(-.01,c.z)-h.xy);
+      float k=1.-ahead*(1.-smoothstep(${wide.toFixed(1)},${(wide + 1.1).toFixed(1)},off)); k*=smoothstep(5.,8.5,-c.z); transformed=mid+(transformed-mid)*k; }`); };
   return m;
 }
 export function materials() {
   const map = art();
-  const wide = { wide: 3.5 }, cards = seeThrough(sway(leafEdge(new THREE.MeshBasicMaterial({ map, alphaTest: .44, side: THREE.DoubleSide, vertexColors: true, toneMapped: false })), '1.'), wide), solid = seeThrough(sway(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), '1.'), wide), petal = seeThrough(sway(new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, toneMapped: false }), '1.'), wide), stone = new THREE.MeshLambertMaterial({ vertexColors: true }), flat = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, toneMapped: false });
+  const cards = opens(sway(leafEdge(new THREE.MeshBasicMaterial({ map, alphaTest: .44, side: THREE.DoubleSide, vertexColors: true, toneMapped: false })), '1.'), 2.3), solid = sway(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), '1.'), petal = opens(sway(new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, toneMapped: false }), '1.'), 2.6), stone = new THREE.MeshLambertMaterial({ vertexColors: true }), flat = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, toneMapped: false });
   return { map, cards, solid, petal, stone, flat };
 }
 // ---------- the shapes: each returns [[material name, geometry], ...] ----------
@@ -94,6 +103,7 @@ const SHAPES = {
     }
     const h = new THREE.IcosahedronGeometry(.30, 1).attributes.position, hb = b.n; for (let i = 0; i < h.count; i++) { const y = h.getY(i); b.v(bend + h.getX(i), top + .3 + y * .8, .16 + h.getZ(i), ramp(F.pod, .5 + y * 1.5)); b.idx.push(hb + i); }
     for (let i = 0; i < (near ? 22 : 0); i++) { const q = i / 22 * TAU, d = .46 + .12 * (i % 3), y = top + .42 + .1 * (i % 2); for (const [u, w] of [[-.045, 0], [.045, 0], [0, .1]]) b.v(bend + Math.cos(q) * d - Math.sin(q) * u, y + w, .16 + Math.sin(q) * d + Math.cos(q) * u, C.set(i % 2 ? '#ffd84a' : '#4a1838')); const o = b.n - 3; b.idx.push(o, o + 1, o + 2); }
+    for (let i = 0; i < b.mid.length; i += 3) { b.mid[i] = bend; b.mid[i + 1] = top + .2; b.mid[i + 2] = .16; }
     return [['solid', a.done()], ['petal', b.done()]];
   },
   cushion(v, near) {

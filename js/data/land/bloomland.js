@@ -1,7 +1,7 @@
 // THE DANDLEDOWN (working name): the first land attached to Bellwake Vale, as data. Design: docs/BLOOMLAND.md.
 // Meters: x east, z south, north is uphill. h = height. Its edge is a cliff above a sea of clouds.
 // Change a number here and the ground, the walking, the paint, the map and the checks follow: node tools/land/check.mjs bloomland
-import { brushRibbons, grow } from './bloomPlants.js';
+import { brushRibbons, brushPlaces, grow } from './bloomPlants.js';
 import { FINDS, RIDES } from './bloomFinds.js';
 import { PAINTS, SKINS, COLORS, LOOK } from './bloomColors.js';
 
@@ -55,8 +55,8 @@ function hills(x, z) {
   { const dx = x - HOLLOW[0], dz = z - HOLLOW[1], d = Math.hypot(dx, dz * 1.15), a = Math.atan2(dx, dz), way = ease(1.05, .45, Math.abs(a - .75)), rim = 14 + 1.2 * Math.sin(a * 4);
     h = mix(LEVELS.hollow + .5 * (n2 - .5), mix(Math.max(h, 7.5 * ease(4, -10, dz)), h, way), mix(ease(rim, rim + 3.2, d), line(rim - 3, rim + 22, d), way)); }
   // the brook's bed, and the pool under the falls
-  { const [d, t] = toPath(BROOK, x, z); if (d < 17) { const bed = slope([[1, 7.6], [.9, 7], [.7, 5.6], [.45, 4.3], [.2, 2.8], [.08, 1.8], [0, 1.4]], 1 - t); h = mix(bed - .5, mix(Math.min(h, bed + 1.6), h, ease(5, 17, d)), ease(1.3, 5, d)); } }
-  for (const [a, b] of FORDS) { const [, t] = toPath(BROOK, a, b), bed = slope([[1, 7.6], [.9, 7], [.7, 5.6], [.45, 4.3], [.2, 2.8], [.08, 1.8], [0, 1.4]], 1 - t); h = mix(bed + .06, h, ease(2.3, 4.2, Math.hypot(x - a, z - b))); }
+  { const [d, t] = toPath(BROOK, x, z); if (d < 17) { const bed = slope([[1, 6.5], [.9, 6.3], [.7, 5.4], [.45, 4.3], [.2, 2.8], [.08, 1.8], [0, 1.4]], 1 - t); h = mix(bed - .5, mix(Math.min(h, bed + 1.6), h, ease(5, 17, d)), ease(1.3, 5, d)); } }
+  for (const [a, b] of FORDS) { const [, t] = toPath(BROOK, a, b), bed = slope([[1, 6.5], [.9, 6.3], [.7, 5.4], [.45, 4.3], [.2, 2.8], [.08, 1.8], [0, 1.4]], 1 - t); h = mix(bed + .06, h, ease(2.3, 4.2, Math.hypot(x - a, z - b))); }
   { const d = Math.hypot(x - 65, z + 25); h = mix(6.2, h, ease(4.5, 9, d)); }
   // the bluff the falls come down from
   { const d = Math.hypot(x - 73, (z + 45) * 1.05) + 1.3 * Math.sin(Math.atan2(x - 73, z + 45) * 4 + 1); h = mix(Math.max(h, 22 + 1.5 * (n1 - .5)), h, ease(10.5, 14, d)); }
@@ -69,7 +69,7 @@ function hills(x, z) {
   { const c = 96.5 + 2.6 * Math.sin(x * .07 + .6) + 1.4 * Math.sin(x * .21), wall = ease(c, c + 3.4, z); h = mix(h, mix(15, 27 + 5 * n1, ease(108, 114, z + 2 * Math.sin(x * .2))), wall);
     const [d, t] = toPath(PASS, x, z), w = 3.1 + .7 * Math.sin(z * .5) + 9 * ease(116, 106, z); if (z > 99) h = mix(mix(14, 15, t), h, ease(w, w + 3, d)); }
   // the edge of the world
-  const e = inland(x, z); return e > 3.4 ? h : mix(-42, h, ease(-1.2, 3.4, e) ** .8);
+  const e = inland(x, z); return e > 4.6 ? h : Math.max(-42, h - 76 * line(0, 6, 4.6 - e) ** 2.3);      // the lip bends over softly, so the edge is a curve and not a stair
 }
 
 // ---------- ways that climb: cut into the ground, their ends always meet it ----------
@@ -156,7 +156,7 @@ const { plants, solids } = grow({ land: { mill: { at: MILL } }, ground, inland, 
 solids.push({ kind: 'mill', x: MILL[0], z: MILL[1], r: 5.4 });
 const box = (a, b, c, d) => [[a, b], [c, b], [c, d], [a, d]];
 export const BLOOMLAND = {
-  id: 'bloomland', name: 'The Dandledown', start: [-5, 141.5], bounds: [-195, -210, 195, 156], mapSize: 200, step: .5, lattice: 1.5,
+  id: 'bloomland', name: 'The Dandledown', start: [-5, 141.5], bounds: [-195, -210, 195, 156], mapSize: 200, step: .5, lattice: 1.25, dab: 1.1,
   sea: -36, water: -30, wild: ground, moon: [-.42, .78, .46], farFog: .0012, bossGround: CLOCK,
   outline: null, coast: EDGE, lake: { ...LAKE, y: 1.55 }, brook: BROOK,
   terraces: [], stairs: [], ramps, roads, bridges, plots: [], solids, plants, finds: FINDS, rides: RIDES, spots, secrets, overlooks, camps, bosses, forbidden: [Array.from({ length: 20 }, (_, i) => [LAKE.at[0] + Math.sin(i / 20 * 6.2832) * (LAKE.r - 3.5), LAKE.at[1] + Math.cos(i / 20 * 6.2832) * (LAKE.r - 3.5) / 1.12])],
@@ -168,5 +168,5 @@ export const BLOOMLAND = {
   ],
   campRules: { place: 34, remove: 52, leash: 27, again: 260, loot: { gold: [10, 18], stones: 1, potions: 1 } },
   paints: PAINTS, skins: SKINS, ...COLORS, look: LOOK,
-  brush: (land, tools) => brushRibbons(land, tools), paintAt: (x, z) => { const u = x + 4 * Math.sin(z * .19), v = z + 4 * Math.sin(x * .17); if (Math.hypot(u - BARE[0], v - BARE[1]) < 34) return 'bare'; if (v < -103) return 'brink'; if (u > 78 && v < 94 && v > -92) return 'shelf'; if (u < -66 && v > -44) return 'puff'; if (v < -14) return 'hill'; return 'ribbon'; },
+  brush: (land, tools) => { brushRibbons(land, tools); brushPlaces(land, tools); }, paintAt: (x, z) => { const u = x + 4 * Math.sin(z * .19), v = z + 4 * Math.sin(x * .17); if (Math.hypot(u - BARE[0], v - BARE[1]) < 34) return 'bare'; if (v < -103) return 'brink'; if (u > 78 && v < 94 && v > -92) return 'shelf'; if (u < -66 && v > -44) return 'puff'; if (v < -14) return 'hill'; return 'ribbon'; },
 };
