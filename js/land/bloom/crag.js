@@ -41,10 +41,10 @@ float tfLay(vec3 q,vec3 U,float k){ vec3 W=pow(abs(U),vec3(6.)); W/=W.x+W.y+W.z;
   return m;
 }
 // leaves and stems: lit alike from both sides, and never a blade right across the lens
-function leafPaint(K, solid = false) {
-  const m = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, color: new THREE.Color().setScalar(K.green) }); m.customProgramCacheKey = () => 'tf-crag-leaf' + solid;
-  m.onBeforeCompile = sh => { Object.assign(sh.uniforms, { tfSeen: seen, tfOpen: open, gustT: breeze }); sh.vertexShader = 'uniform float gustT;\n' + sh.vertexShader.replace('#include <begin_vertex>', solid ? '#include <begin_vertex>' : '#include <begin_vertex>\n{ float w=sin(gustT*1.3+position.x*.9+position.z*.7+position.y*1.7); transformed+=vec3(.6,.25,.5)*w*.022; }');
-    sh.fragmentShader = CUT + sh.fragmentShader.replace('#include <normal_fragment_begin>', 'vec3 normal=normalize(vNormal), nonPerturbedNormal=normal;').replace('#include <color_fragment>', `#include <color_fragment>\nif(tfAway(-vViewPosition)>.5${solid ? '' : '||length(vViewPosition)<1.5'}) discard;`).replace('#include <opaque_fragment>', 'outgoingLight+=diffuseColor.rgb*.10;\n#include <opaque_fragment>'); };
+function leafPaint(K) {
+  const m = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, color: new THREE.Color().setScalar(K.green) }); m.customProgramCacheKey = () => 'tf-crag-leaf';
+  m.onBeforeCompile = sh => { Object.assign(sh.uniforms, { tfSeen: seen, tfOpen: open, gustT: breeze }); sh.vertexShader = 'uniform float gustT;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n{ float w=sin(gustT*1.3+position.x*.9+position.z*.7+position.y*1.7); transformed+=vec3(.6,.25,.5)*w*.022; }');
+    sh.fragmentShader = CUT + sh.fragmentShader.replace('#include <normal_fragment_begin>', 'vec3 normal=normalize(vNormal), nonPerturbedNormal=normal;').replace('#include <color_fragment>', `#include <color_fragment>\nif(tfAway(-vViewPosition)>.5||length(vViewPosition)<1.6) discard;`).replace('#include <opaque_fragment>', 'outgoingLight+=diffuseColor.rgb*.10;\n#include <opaque_fragment>'); };
   return m;
 }
 // ---------- blossoms with real petals ----------
@@ -54,7 +54,7 @@ export function petals(o, pal, kind, M = null, size = 1, seed = 0) {
   const { base, heart } = BLOSSOM[pal], v = new THREE.Vector3(), nn = new THREE.Vector3(), put = (x, y, z, c, nx, ny, nz) => { v.set(x, y, z).multiplyScalar(size); nn.set(nx, ny, nz); if (M) { v.applyMatrix4(M); nn.transformDirection(M); } o.p.push(v.x, v.y, v.z); o.n.push(nn.x, nn.y, nn.z); o.c.push(c.r, c.g, c.b); return o.p.length / 3 - 1; };
   const ring = (n, r, w, low, high, turn, k0, k1) => { for (let i = 0; i < n; i++) { const a = (i + turn) / n * TAU + .12 * Math.sin(i * 3.7 + seed), l = r * (1 + .08 * Math.sin(i * 5.1 + seed)), C = Math.cos(a), S = Math.sin(a), at = (u, s, y, q) => put(C * u - S * s, y, S * u + C * s, tone(base, q), -C * .35 + S * s * .5, .9, -S * .35 - C * s * .5);
     const b = at(.05, 0, low, k0), l1 = at(l * .55, -w * .92, low + high * .62, k0 + (k1 - k0) * .55), r1 = at(l * .55, w * .92, low + high * .62, k0 + (k1 - k0) * .62), m = at(l * .60, 0, low + high * .42, k0 + (k1 - k0) * .42), l2 = at(l * .93, -w * .62, low + high * 1.02, k1), r2 = at(l * .93, w * .62, low + high * 1.02, k1), t = at(l * .97, 0, low + high * .84, k1 - .06); if (kind === 1) o.i.push(b, l1, m, b, m, r1, l1, l2, m, m, l2, r2, m, r2, r1); else o.i.push(b, l1, m, b, m, r1, l1, l2, m, l2, t, m, m, t, r2, m, r2, r1); } };
-  if (kind === 2) { for (let i = 0; i < 4; i++) { const a = i / 4 * TAU, b = (i + 1) / 4 * TAU, x = Math.cos, y = Math.sin; const p0 = put(0, -.1, 0, tone(base, .0), x(a), .2, y(a)), p1 = put(x(a) * .30, .30, y(a) * .30, tone(base, .45), x(a), .4, y(a)), p2 = put(x(b) * .30, .30, y(b) * .30, tone(base, .5), x(b), .4, y(b)), p3 = put(0, .95, 0, tone(base, .9), 0, 1, 0); o.i.push(p0, p1, p2, p1, p3, p2); } return; }
+  if (kind === 2) { for (let i = 0; i < 4; i++) { const a = i / 4 * TAU, b = (i + 1) / 4 * TAU, x = Math.cos, y = Math.sin; const p0 = put(0, -.1, 0, A.set(CRAG.vine[1]), x(a), .2, y(a)), p1 = put(x(a) * .30, .30, y(a) * .30, A.set(CRAG.vine[2]).lerp(B.set(base[1]), .55), x(a), .4, y(a)), p2 = put(x(b) * .30, .30, y(b) * .30, A.set(CRAG.vine[2]).lerp(B.set(base[1]), .7), x(b), .4, y(b)), p3 = put(0, .95, 0, tone(base, .9), 0, 1, 0); o.i.push(p0, p1, p2, p1, p3, p2); } return; }
   if (kind) ring(5, .5, .24, 0, .16, 0, .12, .95); else { ring(6, .5, .225, 0, .12, 0, .05, .80); ring(5, .34, .16, .05, .20, .4, .30, 1); }
   const h = tone(heart, .8).clone(), d = tone(heart, .1).clone(), n = kind ? 4 : 6, w = kind ? .11 : .10, y = kind ? .07 : .13, top = put(0, y + .07, 0, h, 0, 1, 0), first = o.p.length / 3; for (let i = 0; i < n; i++) put(Math.cos(i / n * TAU) * w, y - .03, Math.sin(i / n * TAU) * w, d, Math.cos(i / n * TAU), .6, Math.sin(i / n * TAU)); for (let i = 0; i < n; i++) o.i.push(top, first + (i + 1) % n, first + i);
 }
@@ -65,7 +65,7 @@ export function petalPaint() {
   if (bloomMat) return bloomMat; const m = bloomMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }); m.customProgramCacheKey = () => 'tf-crag-petal';
   m.onBeforeCompile = sh => { Object.assign(sh.uniforms, { tfSeen: seen, tfOpen: open, gustT: breeze }); sh.vertexShader = 'uniform float gustT;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
     #ifdef USE_INSTANCING
-    { vec4 at=modelViewMatrix*instanceMatrix[3]; transformed*=smoothstep(.9,2.2,-at.z); vec3 w=instanceMatrix[3].xyz; transformed.xz+=.06*sin(gustT*1.6+w.x*1.1+w.z*.8+w.y); }
+    { vec4 at=modelViewMatrix*instanceMatrix[3]; transformed*=smoothstep(1.1,2.4,-at.z); vec3 w=instanceMatrix[3].xyz; transformed.xz+=.06*sin(gustT*1.6+w.x*1.1+w.z*.8+w.y); }
     #endif`);
     sh.fragmentShader = CUT + sh.fragmentShader.replace('#include <normal_fragment_begin>', 'vec3 normal=normalize(vNormal), nonPerturbedNormal=normal;').replace('#include <color_fragment>', '#include <color_fragment>\nif(tfAway(-vViewPosition)>.5) discard;').replace('#include <opaque_fragment>', 'outgoingLight+=diffuseColor.rgb*.16;\n#include <opaque_fragment>'); };
   return m;

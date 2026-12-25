@@ -15,6 +15,8 @@ export function createDeparture(env, root, M) {
        gl_FragColor=vec4(k,1.);
 #include <colorspace_fragment>
 }` })); glow.position.set(way.at(47)[0], 0, way.at(47)[1]); glow.userData.painted = true; glow.name = 'squeeze:end'; root.add(glow);
+  // warm mist over the place where the path ends
+  { const m = new THREE.Mesh(new THREE.PlaneGeometry(16, 4.4).translate(0, 2.0, 0), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide, uniforms: { c: { value: new THREE.Color(AIRS.core) }, t: gleam.u.t }, vertexShader: 'varying vec2 u; void main(){ u=position.xy; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'varying vec2 u; uniform vec3 c; uniform float t; void main(){ float top=.9+.3*sin(u.x*.9+t*.25)+.18*sin(u.x*2.1-t*.18),a=smoothstep(top+2.,top-1.,u.y)*.9; gl_FragColor=vec4(c,a);\n#include <colorspace_fragment>\n}' })), q = way.at(43.2); m.position.set(q[0], 0, q[1]); m.renderOrder = 5; m.userData.painted = true; m.name = 'squeeze:mist'; root.add(m); }
   const at = new THREE.Vector3(), turn = new THREE.Quaternion(), warm = new THREE.Color(AIRS.dust), was = new THREE.Color(); let drift = null, held = false, armed = false, fog = 0, k = 0;
   const mouth = way.at(12), pool = halo('#ffd890', 13, { strength: .30, flat: true }); pool.position.set(mouth[0], .16, mouth[1]); root.add(pool); let near = 0;      // warm light on the path in front of the curtain: here it goes on
   return {

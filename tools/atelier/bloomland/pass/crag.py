@@ -174,6 +174,7 @@ if not VALE:
             for y in (.7, 1.5, 2.3, 3.2):
                 j = np.clip((s-S0[0])/.5, 0, len(S0)-1); land_ = min(T_[int(j), 0 if side < 0 else 1][int(y*2)], T_[min(len(T_)-1, int(j)+1), 0 if side < 0 else 1][int(y*2)]); d = reach(ln, u, y)
                 if s < 40 and (d is None or land_ < o0-d+.12) and land_ < 5: k = r.uniform(.9, 1.4); boulder(ROCK, ln.world(np.array(u), o0-land_+.12-k*.30, y-.2), (k*1.1, k, k*1.15), r, s)
+for _ in range(70): s = r.uniform(S0[0]+(6 if VALE else 1), E-1); k = r.uniform(.07, .20); boulder(ROCK, at(s, r.choice([-1, 1])*r.uniform(.95, 1.9), k*.12), (k*1.3, k*.8, k), r, s, n=1, edge=.012)      # pebbles where the sand meets the grass
 # great stones jammed between the walls, high over the way
 if VALE:                                                     # the gate: one long stone has slipped and leans across the crack, smaller ones hold it up. The curtain hangs from it
     q = np.random.default_rng(4); e = at(8.4, 1)-at(8.4, -1); yaw = math.atan2(-e[2], e[0])
@@ -226,7 +227,10 @@ WALLS = tree(ROCK); JAMS = tree(OVER); say('stones', ROCK.k, OVER.k)
 GREEN, HANG, FL = Bag(), Bag(), []; UP = np.array([0, 1., 0]); unit = lambda v: v/max(1e-9, np.linalg.norm(v))
 G1, G2 = L('#1a4a44', '#2f8062', '#66b874', '#bce894'), L('#1f4f30', '#3f8a40', '#86c04c', '#d6ea7c')
 def greens(s): w = warm(s); return [a*(1-w)+b*w for a, b in zip(G1, G2)]
+def lane(p):                                                 # the low camera comes through here: nothing grows into its way
+    h = p[1]-(0 if VALE else 14.4); return (VALE or p[2] > 104) and 1.2 < h < 5.2 and np.hypot(C0[:, 0]-p[0], C0[:, 1]-p[2]).min() < 1.95
 def leaf(bag, p, d, side, wide, g, dim=1.):                  # a leaf with a fold in the middle, its left half in the shade of the right one
+    if lane(p) or lane(p+d): return
     n = unit(np.cross(side, d)); n = n if n[1] > 0 else -n; l = np.linalg.norm(d); w = side*wide; P = [p, p+d*.36-w+n*l*.05, p+d*.72-w*.72-n*l*.02, p+d-n*l*.16, p+d*.72+w*.72-n*l*.02, p+d*.36+w+n*l*.05, p+d*.5-n*l*.05]; c = [g[0], g[1]*.85, g[1], g[2], g[3]*.55+g[2]*.5, g[2], g[1]]; bag.add(P, [unit(n+UP*.6)]*7, np.array(c)*dim, [(0, 6, 1), (1, 6, 2), (2, 6, 3), (3, 6, 4), (4, 6, 5), (5, 6, 0)])
 def stem(bag, P, w0, w1, c0, c1):                            # three sides are enough
     P = np.array(P); n = len(P); pts, nor, col, f = [], [], [], []
@@ -238,7 +242,7 @@ def stem(bag, P, w0, w1, c0, c1):                            # three sides are e
 def tuft(bag, p, n, z, g, lean=np.zeros(3)):                 # grass: long blades that bend over
     for i in range(n):
         a = r.uniform(0, 6.28); o = np.array([math.cos(a), 0, math.sin(a)]); h = z*r.uniform(.6, 1.15); q = unit(o*r.uniform(.25, .8)+UP+lean); s_ = np.array([-o[2], 0, o[0]])*h*.042; a1 = p+o*.05; b1 = a1+q*h*.55; c1 = b1+unit(q+o*.9-UP*.35)*h*.5; nn = unit(UP+o*.4); bag.add([a1-s_, a1+s_, b1-s_*.8, b1+s_*.8, c1], [nn]*5, [g[0], g[0], g[1], g[2]*.9, g[3]], [(0, 1, 3, 2), (2, 3, 4)])
-def flower(p, n, size, c, k, over=0): FL.append([*(round(float(v), 2) for v in p), *(round(float(v), 2) for v in unit(n)), round(float(size), 2), int(c), int(k), over])
+def flower(p, n, size, c, k, over=0): lane(p) or FL.append([*(round(float(v), 2) for v in p), *(round(float(v), 2) for v in unit(n)), round(float(size), 2), int(c), int(k), over])
 def group(bag, spot, normal, along, R, s, c, over=0, trail=1., follow=None, cast=None):
     """One plant that grows out of the rock at `spot`. follow(p) puts a point back on the rock: (point, normal) or None"""
     g = greens(s); down = np.array([0, -1., 0]); tilt = unit(normal*.8+UP*.75)
@@ -260,8 +264,8 @@ def group(bag, spot, normal, along, R, s, c, over=0, trail=1., follow=None, cast
         for k in range(1, m):
             t = k/(m-1); z = (.34-.17*t)*r.uniform(.75, 1.2); d = unit(P[k]-P[k-1])
             for e in ((-1, 1)[k % 2],): o = unit(np.cross(d, NN[k])*e*.9+d*.55+NN[k]*.35); leaf(bag, P[k], o*z, unit(np.cross(o, NN[k])), z*.30, g, .95+.15*t)
-            if k > 1 and r.random() < .13+.16*t: flower(P[k]+NN[k]*.07, unit(NN[k]+UP*.25+r.normal(0, .25, 3)), r.uniform(.13, .20)*(1.15-.35*t), c, 1, over)
-        for e in range(3): flower(P[-1]+r.normal(0, .05, 3)+NN[-1]*.05, unit(d+NN[-1]*.6), r.uniform(.07, .11), c, 2, over)
+            if k > 1 and r.random() < .13+.16*t: flower(P[k]+NN[k]*.045, unit(NN[k]+UP*.25+r.normal(0, .25, 3)), r.uniform(.13, .20)*(1.15-.35*t), c, 1, over)
+        for e in range(3): flower(P[-1-e]+r.normal(0, .02, 3)+NN[-1]*.02, unit(d+NN[-1]*.6), r.uniform(.07, .11), c, 2, over)
     pts = []                                                # blossoms: a few big ones in the middle, then smaller ones, buds at the rim; none on top of another
     for lo, hi, n, q0, q1, k in ((.40, .54, int(2+3*R), 0, .5, 0), (.24, .33, int(6+9*R), .15, .85, 0), (.13, .18, int(9+13*R), .5, 1.15, 1), (.07, .10, int(6+8*R), .8, 1.3, 2)):
         for _ in range(n*3):
@@ -387,7 +391,7 @@ def shade(bag, blocks, near=1.5, rays=26, green=False):
     return A
 P_, N_, C_, F_ = MOUND.arrays(); lawn_ = greens(60)[2]; ROCK.add(P_, N_, np.array([lawn_ if c[0] > 8 else stonecolor(np.random.default_rng(2), 0 if VALE else 40)(.5) for c in C_]), F_, True); ALL = tree(ROCK, OVER); aR = shade(ROCK, ALL); aO = shade(OVER, ALL); say('shade')
 def tidy(bag, A):                                            # what nobody can see goes away
-    P, N, C, F = bag.arrays(); F = [f for f in F if max(A[list(f)]) > (.10 if VALE else .0)]; use = np.unique([i for f in F for i in f]); m = np.full(len(P), -1); m[use] = np.arange(len(use)); return P[use], N[use], np.c_[C[use], A[use]], [tuple(m[list(f)]) for f in F], np.concatenate(bag.m)[use]
+    P, N, C, F = bag.arrays(); F = [f for f in F if max(A[list(f)]) > (.10 if VALE or P[f[0]][1] < 16.6 else .0)]; use = np.unique([i for f in F for i in f]); m = np.full(len(P), -1); m[use] = np.arange(len(use)); return P[use], N[use], np.c_[C[use], A[use]], [tuple(m[list(f)]) for f in F], np.concatenate(bag.m)[use]
 ORG = np.array([98., 0., -98.]) if VALE else np.array([-6., 14.4, 127.])
 def pack(parts, file):                                       # a plain .glb
     blob = b''; views = []; acc = []; meshes = []; nodes = []
