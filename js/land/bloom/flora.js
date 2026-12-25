@@ -52,12 +52,15 @@ function sway(m, how) {
   m.onBeforeCompile = (sh, r) => { prior.call(m, sh, r); sh.uniforms.gustT = breeze; sh.vertexShader = 'uniform float gustT;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
     #ifdef USE_INSTANCING
     { vec3 at=instanceMatrix[3].xyz; float w=sin(gustT*.9-at.x*.10+at.z*.05)*.6+sin(gustT*2.1+at.x*.3+at.z*.2)*.25+.35,h=max(0.,position.y); transformed.x+=${how}*w*h*h*.011; transformed.z+=${how}*.4*w*h*h*.006; transformed.y+=${how}*.012*sin(gustT*3.+position.x*2.+position.z*2.)*min(1.,h); }
-    #endif`); };
+    #endif`);
+    // a crown the camera flies into dissolves, or it would fill the whole picture
+    sh.fragmentShader = sh.fragmentShader.replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+    { float depth=1./gl_FragCoord.w; if(depth<11. && fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))>smoothstep(6.5,10.5,depth)) discard; }`); };
   return m;
 }
 export function materials() {
   const map = art();
-  const cards = seeThrough(sway(leafEdge(new THREE.MeshBasicMaterial({ map, alphaTest: .44, side: THREE.DoubleSide, vertexColors: true, toneMapped: false })), '1.')), solid = seeThrough(sway(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), '1.')), petal = seeThrough(sway(new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, toneMapped: false }), '1.')), stone = new THREE.MeshLambertMaterial({ vertexColors: true }), flat = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, toneMapped: false });
+  const wide = { wide: 3.5 }, cards = seeThrough(sway(leafEdge(new THREE.MeshBasicMaterial({ map, alphaTest: .44, side: THREE.DoubleSide, vertexColors: true, toneMapped: false })), '1.'), wide), solid = seeThrough(sway(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), '1.'), wide), petal = seeThrough(sway(new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, toneMapped: false }), '1.'), wide), stone = new THREE.MeshLambertMaterial({ vertexColors: true }), flat = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, toneMapped: false });
   return { map, cards, solid, petal, stone, flat };
 }
 // ---------- the shapes: each returns [[material name, geometry], ...] ----------

@@ -18,6 +18,8 @@ import { createWater } from './water.js';
 import { createPlaces } from './places.js';
 import { createFinds } from './finds.js';
 import { createRides } from './rides.js';
+import { createWildFoes } from '../foes/foes.js';
+import { bloomGiants } from '../../boss/bloomGiants.js';
 import { leaveNote, takeNote } from '../../data/land/bloomPass.js';
 
 const PX = 11, RIM = 4, FAR_PX = 2.4, KEEP = 14;          // the same numbers as in js/land/land.js
@@ -84,13 +86,15 @@ export function createBloomland(env) {
   }
   const views = createViews({ player, st, enemies, scene, land, lift, toast });
   if (!gray) { own.views = views; const rides = createRides(own), finds = createFinds(own); parts.push(rides, finds); }
-  const camps = createCamps(env, { ...land, camps: gray ? [] : land.camps.filter(c => c.foes.every(f => ENEMIES[f])) }, H, regionAt);
+  const foes = createWildFoes(env, { land: 'bloomland', water: () => null });      // the land's own creatures (js/land/foes/)
+  const giants = params.has('nogiants') ? null : bloomGiants(env); if (giants) parts.push({ update: dt => giants.update(dt), frameScale: z => giants.frameScale(z), lookout: () => giants.lookout(), act: id => giants.act(id), reset: () => giants.reset() });
+  const camps = createCamps(env, { ...land, camps: gray ? [] : land.camps.filter(c => c.foes.every(f => ENEMIES[f])) }, H, regionAt, foes.ready);
   let leaving = true, last = performance.now(), region = null, soon = 0;
   const kept = { p: new THREE.Vector3(), q: new THREE.Quaternion() }, review = params.has('play') && land.spots.find(s => s.id === params.get('spot'));
   const live = {
-    land, H, lift, root, camps, parts, covered, bridges, people: [], look: views.look, act: id => parts.some(p => p.act?.(id)), clickAt: (p, e) => parts.some(q => q.clickAt?.(p, e)), pace: () => parts.reduce((k, p) => k * (p.pace?.() ?? 1), 1), fall: () => false, hands: () => false,
+    land, H, lift, root, camps, parts, foes, giants, covered, bridges, people: [], look: views.look, act: id => parts.some(p => p.act?.(id)), clickAt: (p, e) => parts.some(q => q.clickAt?.(p, e)), pace: () => parts.reduce((k, p) => k * (p.pace?.() ?? 1), foes.pace()), fall: () => false, hands: () => false,
     update(dt) {
-      camps.update(dt); if (player.position.z > 146.5 && !leaving) { leaving = true; leaveNote('bloomland'); if (env.enter('bellwake') === false) leaving = false; } if (player.position.z < 144) leaving = false;      // back through the Squeeze
+      camps.update(dt); foes.update(dt); if (player.position.z > 146.5 && !leaving) { leaving = true; leaveNote('bloomland'); if (env.enter('bellwake') === false) leaving = false; } if (player.position.z < 144) leaving = false;      // back through the Squeeze
       for (const p of parts) p.update?.(dt, clock.value, player.position);
       const r = regionAt(player.position.x, player.position.z);
       if (r !== region) { soon += dt; if (soon > .6) { region = r; soon = 0; banner(r.name); } } else soon = 0;
@@ -105,7 +109,7 @@ export function createBloomland(env) {
     restore(cam) { views.restore(cam); cam.position.copy(kept.p); cam.quaternion.copy(kept.q); cam.updateMatrixWorld(); }, cull() {}, pollDoors() {}, stream() {},
     waiting: () => parts.some(p => p.waiting?.()), warm: () => parts.flatMap(p => p.warm?.() || []),
     frameScale: zoom => parts.reduce((k, p) => Math.max(k, p.frameScale?.(zoom) ?? 1), 1), lookout: () => parts.reduce((k, p) => k + (p.lookout?.() ?? 0), 0), sway() {},
-    reset() { camps.reset(); views.reset(); region = null; for (const p of parts) p.reset?.(); if (review) { lift.under = !!review.under; env.travelTo(...review.at); } },
+    reset() { foes.clear(); camps.reset(); views.reset(); region = null; for (const p of parts) p.reset?.(); if (review) { lift.under = !!review.under; env.travelTo(...review.at); } },
   };
   globalThis.tfLand = { ...live, go: (x, z, under = false) => { lift.under = under; env.travelTo(x, z); }, player, st, renderer, tiles, views, scene, painted: () => [...tiles.values()].filter(t => t.near).length };
   return live;

@@ -117,7 +117,7 @@ const spots = [
   { id: 'pass', name: 'The Squeeze', at: [-4, 126], map: 'arrow' }, { id: 'look', name: 'First Look', at: [-8, 104], map: 'star' }, { id: 'ribbons', name: 'The Ribbons', at: [-12, 60], map: 'flower' }, { id: 'ribbonsEast', name: 'The Ribbons', at: [36, 62] },
   { id: 'dawdle', name: 'The Dawdle', at: [-9, 20], map: 'drop' }, { id: 'falls', name: 'Spillover Falls', at: [58, -20], map: 'drop' }, { id: 'lake', name: 'Napwater', at: [-92, 56], map: 'drop' }, { id: 'puffwoods', name: 'The Puffwoods', at: [-120, 26], map: 'flower' }, { id: 'hollow', name: 'Humming Hollow', at: [-139, 9], map: 'sparkle' },
   { id: 'shelfLow', name: 'The Shelves', at: [96, 40], map: 'star' }, { id: 'shelfMid', name: 'The Shelves', at: [120, 40] }, { id: 'shelfTop', name: 'The top shelf', at: [156, 20] }, { id: 'eyebrow', name: 'The Eyebrow', at: [124, 45], map: 'arrow' }, { id: 'tooth', name: 'The Tooth', at: [111, 46], map: 'star', small: true }, { id: 'archUnder', name: 'Under the Eyebrow', at: [122, 45], under: true }, { id: 'cape', name: 'The west cape', at: [-168, -8] }, { id: 'northShelf', name: 'The north shelf', at: [148, -28] },
-  { id: 'mill', name: 'Millstone Hill', at: [8, -45], map: 'wheel' }, { id: 'knoll', name: 'A sunny knoll', at: [-90, -57] }, { id: 'upland', name: 'The Brink', at: [-33, -120], map: 'star' }, { id: 'brinkWest', name: 'The Brink', at: [-100, -166] }, { id: 'brinkNorth', name: 'The end of the world', at: [14, -183], map: 'star' }, { id: 'ridge', name: 'The Bare Hill', at: [70, -123], map: 'skull' }, { id: 'bare', name: 'The Bare Hill', at: [94, -126] },
+  { id: 'mill', name: 'Millstone Hill', at: [8, -43], map: 'wheel' }, { id: 'knoll', name: 'A sunny knoll', at: [-90, -57] }, { id: 'upland', name: 'The Brink', at: [-33, -120], map: 'star' }, { id: 'brinkWest', name: 'The Brink', at: [-100, -166] }, { id: 'brinkNorth', name: 'The end of the world', at: [14, -183], map: 'star' }, { id: 'ridge', name: 'The Bare Hill', at: [70, -123], map: 'skull' }, { id: 'bare', name: 'The Bare Hill', at: [94, -126] },
   { id: 'eastRim', name: 'The east meadow', at: [30, -98] }, { id: 'under', name: 'Under the falls', at: [66, -26] },
 ];
 const secrets = [
@@ -125,7 +125,7 @@ const secrets = [
 ];
 const overlooks = [
   { id: 'look', name: 'First Look', at: [-8, 101.6], r: 3, eye: [0, 7.5, 10], to: [0, 13, -90] },
-  { id: 'mill', name: 'All of it, from Millstone Hill', at: [8, -46], r: 3, eye: [-1, 6, -9], to: [-10, 8, 90] },
+  { id: 'mill', name: 'All of it, from Millstone Hill', at: [8, -42], r: 3, eye: [-1, 5, -6.5], to: [-10, 8, 90] },
   { id: 'shelf', name: 'The Shelves', at: [160, 14], r: 3, eye: [6, 5, 7], to: [20, 14, -50] },
   { id: 'brink', name: 'The end of the world', at: [14, -184], r: 3, eye: [0, 6, 10], to: [10, 10, -400] },
 ];

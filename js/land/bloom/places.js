@@ -40,6 +40,8 @@ export function createPlaces({ land, H, root, env }) {
   // rays that climb out of the seams
   const rays = new THREE.Mesh(new THREE.PlaneGeometry(11, 13, 1, 1).translate(0, 6.5, 0), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { t: seal.material.uniforms.t, c: { value: new THREE.Color(K.light) }, b: { value: new THREE.Color(K.body) } }, vertexShader: 'varying vec2 u; void main(){ u=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: `varying vec2 u; uniform float t; uniform vec3 c,b; void main(){ float x=(u.x-.5)*(1.6-.8*u.y),r=.5+.5*sin(x*23.+t*.4),q=.5+.5*sin(x*41.-t*.27+2.); float a=pow(r*q,1.6)*smoothstep(.5,.1,abs(u.x-.5))*pow(1.-u.y,1.5)*smoothstep(0.,.12,u.y); gl_FragColor=vec4(mix(b,c,r)*a*.30,1.);\n#include <colorspace_fragment>\n}` })); rays.position.set(0, .2, 1.1); rays.renderOrder = 7; cave.add(rays);
 
+  // from far away: gold dust turns over the knoll as long as the lion is there
+  const dust = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: '#ffc93c', transparent: true, opacity: .85, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, fog: false }), 46), lionAt = land.bosses[0].at, lionY = H.groundAt(...lionAt), M4 = new THREE.Matrix4(), Q4 = new THREE.Quaternion(), E4 = new THREE.Euler(), V4 = new THREE.Vector3(), S4 = new THREE.Vector3(), shine = glow('#ffc02c', 34, { strength: .9 }); dust.frustumCulled = false; dust.userData.painted = true; dust.renderOrder = 6; shine.position.set(lionAt[0], lionY + 9, lionAt[1]); root.add(dust, shine);
   const wet = (x, z) => { let m = Math.max(0, Math.hypot(x - land.lake.at[0], z - land.lake.at[1]) - land.lake.r) + 12; for (const [a, b] of land.brook) m = Math.min(m, Math.hypot(a - x, b - z)); return Math.max(Math.max(0, 1 - m / 22) * .5, Math.max(0, 1 - Math.hypot(x - 66, z + 30) / 48)); };
   const beds = createBeds(), U = seal.material.uniforms; let wide = 0, knock = 0, away = true, chime = 2;
   return {
@@ -52,7 +54,10 @@ export function createPlaces({ land, H, root, env }) {
       if (knock > 0) knock -= dt / 2.4; U.ring.value = knock > 0 ? 1 - knock : 0;
     },
     frameScale() { return 1 + .35 * wide; }, lookout: () => 4 * wide,
-    frame(cam, dt, t) { U.t.value = t; halo.material.opacity = .75 + .25 * Math.sin(t * 1.1); gems.scale.setScalar(1); pool.material.opacity = .7 + .3 * Math.sin(t * 1.1 + .4); },
+    frame(cam, dt, t) {
+      const here = !env.hero()?.worldBosses?.clockmane, d = Math.hypot(cam.position.x - lionAt[0], cam.position.z - lionAt[1]), k = here ? THREE.MathUtils.smoothstep(d, 34, 70) : 0; dust.visible = shine.visible = k > 0;
+      if (k) { shine.material.opacity = k * .55; for (let i = 0; i < 46; i++) { const u = (t * .05 + i / 46) % 1, a = i * 2.4 + t * .5 + u * 5, r = 4 + 7 * u; dust.setMatrixAt(i, M4.compose(V4.set(lionAt[0] + Math.sin(a) * r, lionY + 3 + u * 26, lionAt[1] + Math.cos(a) * r), Q4.setFromEuler(E4.set(t + i, i, t * .7)), S4.setScalar(k * (1.1 + i % 3 * .5) * Math.sin(u * Math.PI)))); } dust.instanceMatrix.needsUpdate = true; }
+      U.t.value = t; halo.material.opacity = .75 + .25 * Math.sin(t * 1.1); gems.scale.setScalar(1); pool.material.opacity = .7 + .3 * Math.sin(t * 1.1 + .4); },
   };
 }
 const LEVEL = (H, [x, z]) => H.groundAt(x, z - 4);
