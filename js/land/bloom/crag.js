@@ -33,8 +33,8 @@ float tfLay(vec3 q,vec3 U,float k){ vec3 W=pow(abs(U),vec3(6.)); W/=W.x+W.y+W.z;
   vec3 c=mix(dark,own,smoothstep(.14,.50,t)); c=mix(c,light,smoothstep(.52,.86,t)*.9);
   float edge=smoothstep(.010,.075,worn)*smoothstep(.22,.58,big+.35*(small-.5)); c=mix(c,own*1.6+vec3(.12,.10,.08),edge*.8);
   float ao=smoothstep(.10,.92,vColor.a); c*=mix(mix(vec3(.20,.15,.33),vec3(.40,.18,.24),smoothstep(-.05,.12,own.r-own.b)),vec3(1.),ao);
-  float go=smoothstep(turn.x,turn.y,vP.z),g=smoothstep(.62,.80,U.y+.55*(big-.5)+.6*(soft-.5))*smoothstep(foot,foot+.5,vP.y+.6*(soft-.5)),blade=texture2D(stone,vP.xz*vec2(1.9,.8)+vP.y*.7).b,lump=texture2D(stone,vP.xz*.33).b;
-  vec3 moss=mix(mix(m0,m1,smoothstep(.25,.62,lump+.25*(blade-.5))),m2,smoothstep(.45,.85,lump+.55*(blade-.5))*.8),mos2=mix(mix(n0,n1,smoothstep(.25,.62,lump+.25*(blade-.5))),n2,smoothstep(.45,.85,lump+.55*(blade-.5))*.8);
+  float go=smoothstep(turn.x,turn.y,vP.z),g=smoothstep(.62,.80,U.y+.55*(big-.5)+.6*(soft-.5))*smoothstep(foot,foot+.5,vP.y+.6*(soft-.5)),blade=texture2D(stone,vP.xz*vec2(1.9,.8)+vP.y*.7).b;
+  float lo=.35+.65*smoothstep(.25,.62,soft+.5*(blade-.5)),hi=.55*smoothstep(.45,.9,soft+.9*(blade-.5)); vec3 moss=mix(mix(m0,m1,lo),m2,hi),mos2=mix(mix(n0,n1,lo),n2,hi);
   c=mix(c*(1.-.35*g*(1.-g)*4.),mix(moss,mos2,go)*(.35+.65*ao),g); tfLean*=1.-.6*g; diffuseColor.rgb*=c; }`)
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal=normalize(normal+(viewMatrix*vec4(tfLean,0.)).xyz*.62);'); };
   return m;

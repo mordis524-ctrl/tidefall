@@ -200,7 +200,7 @@ def stem(bag, P, w0, w1, c0, c1):                            # three sides are e
     bag.add(pts, nor, col, f)
 def tuft(bag, p, n, z, g, lean=np.zeros(3)):                 # grass: long blades that bend over
     for i in range(n):
-        a = r.uniform(0, 6.28); o = np.array([math.cos(a), 0, math.sin(a)]); h = z*r.uniform(.6, 1.15); q = unit(o*r.uniform(.25, .8)+UP+lean); s_ = np.array([-o[2], 0, o[0]])*h*.055; a1 = p+o*.05; b1 = a1+q*h*.55; c1 = b1+unit(q+o*.9-UP*.35)*h*.5; nn = unit(UP+o*.4); bag.add([a1-s_, a1+s_, b1-s_*.8, b1+s_*.8, c1], [nn]*5, [g[0], g[0], g[1], g[2]*.9, g[3]], [(0, 1, 3, 2), (2, 3, 4)])
+        a = r.uniform(0, 6.28); o = np.array([math.cos(a), 0, math.sin(a)]); h = z*r.uniform(.6, 1.15); q = unit(o*r.uniform(.25, .8)+UP+lean); s_ = np.array([-o[2], 0, o[0]])*h*.042; a1 = p+o*.05; b1 = a1+q*h*.55; c1 = b1+unit(q+o*.9-UP*.35)*h*.5; nn = unit(UP+o*.4); bag.add([a1-s_, a1+s_, b1-s_*.8, b1+s_*.8, c1], [nn]*5, [g[0], g[0], g[1], g[2]*.9, g[3]], [(0, 1, 3, 2), (2, 3, 4)])
 def flower(p, n, size, c, k, over=0): FL.append([*(round(float(v), 2) for v in p), *(round(float(v), 2) for v in unit(n)), round(float(size), 2), int(c), int(k), over])
 def group(bag, spot, normal, along, R, s, c, over=0, trail=1., follow=None, cast=None):
     """One plant that grows out of the rock at `spot`. follow(p) puts a point back on the rock: (point, normal) or None"""
@@ -263,7 +263,7 @@ for w_, (side, ln, corner) in enumerate(LINES+([(0, ledgeline, -9)] if ledgeline
         s = float(ln.s(u)); n = ln.g(ln.N, np.array(u)); n = np.array([n[0], 0, n[1]]); a = np.array([n[2], 0, -n[0]]); d = reach(ln, u, y-.1) or 0; R = r.uniform(.85, 1.25) if k % 3 != 2 else r.uniform(.40, .6); group(GREEN, ln.world(np.array(u), d-.05, y+.04), n, a, R, s if s < 50 else 30, COLOR(s, k), follow=f, trail=1.25 if y > 2 else .5)
     # grass in the other gaps and at the foot
     for q, u, y, d in cand[::max(1, len(cand)//(70 if w_ < 2 else 25))]:
-        if all(math.hypot(u-a, y-b) > 1.2 for a, b in kept): s = float(ln.s(u)); n = ln.g(ln.N, np.array(u)); tuft(GREEN, ln.world(np.array(u), d-.08, y), 6, r.uniform(.3, .55), greens(s), np.array([n[0], 0, n[1]])*.5)
+        if all(math.hypot(u-a, y-b) > 1.2 for a, b in kept): s = float(ln.s(u)); n = ln.g(ln.N, np.array(u)); tuft(GREEN, ln.world(np.array(u), d-.08, y), 6, r.uniform(.2, .38), greens(s), np.array([n[0], 0, n[1]])*.5)
     if w_ < 2:
         u = .5
         while u < ln.long-.5:
@@ -279,6 +279,17 @@ for s, y, k in JAM:                                          # on the great ston
             if loose: return None
             h = T.ray_cast(V(p+UP*.9+back*.3), V((0, -1, 0)), 2.2); return None if h[0] is None else (np.array(h[0]), unit(np.array(h[1])*np.sign(h[1][1] or 1)+back*.3))
         group(HANG, np.array(h[0]), unit(back+UP*.4), e, R, s, COLOR(s, int(k)+int(o > 0)), over=1, trail=1.3, follow=f)
+if not VALE:                                                 # the ledge: grass in its joints and along its rims, and what hangs over its sides
+    for _ in range(90):
+        z = r.uniform(91.6, 98.6); e = r.choice([-1, 1]); w = np.interp(z, [90.5, 94.5, 98], [1.5, 2.45, 2.9]); x = -8+e*(w-r.uniform(-.05, .30)); h = WALLS.ray_cast(V((x, 18, z)), V((0, -1, 0)), 6)
+        if h[0] is not None and h[0][1] > 14.2: tuft(GREEN, np.array(h[0])-UP*.03, 6, r.uniform(.22, .5), greens(60), np.array([e*.7, 0, 0]))
+    for z in (97.95, 94.45):
+        for x in np.arange(-10.4, -5.6, .28): r.random() < .8 and tuft(GREEN, np.array([x, 15+.7*np.clip((99.6-z)/8.4, 0, 1)-.05, z+r.uniform(-.08, .08)]), 5, r.uniform(.16, .36), greens(60))
+    for x, z, e, R in ((-10.45, 93.6, -1, .75), (-5.5, 95.4, 1, .95), (-10.9, 96.6, -1, .9), (-8.9, 91.0, 0, .55)):
+        n = np.array([e, 0, 0.]) if e else np.array([0, 0, -1.]); a_ = np.array([0, 0, 1.]) if e else np.array([1., 0, 0])
+        def f(p, loose=False, n=n):
+            h = WALLS.ray_cast(V(p+n*(.4 if loose else .9)+UP*(0 if loose else .5)), V(-n-UP*(0 if loose else .7)), .6 if loose else 2.4); return None if h[0] is None else (np.array(h[0]), unit(n+UP*.6))
+        h = WALLS.ray_cast(V((x-n[0]*.5, 18, z-n[2]*.5)), V((0, -1, 0)), 6); y = h[0][1] if h[0] is not None else 15.3; group(GREEN, np.array([x-n[0]*.25, y-.02, z-n[2]*.25]), n, a_, R, 30, 1 if e < 1 else 2, follow=f, trail=1.6)
 if VALE:                                                     # the lips of the crack carry the most: here it starts, and one must see it from the meadow
     for side, ln, corner in LINES:
         f = follower(WALLS, ln, 0)
