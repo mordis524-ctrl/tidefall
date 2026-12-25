@@ -13,7 +13,7 @@
   - **Scenes are seen through the hero's eyes, and the hero is not shown.** This is the default for everything.
   - **Never show the hero in a movie** (anything filmed or rendered ahead of time). This one is firm.
   - **Not decided: whether a live scene may ever show the hero.** Maybe never, because later hero looks get wilder and may not fit the scene. If one scene really needs it, try a stand-in that the game swaps for the player's own hero (class, hair, colors), and check it with all five classes. Ask him first.
-  - **Big, highest-quality movies: 2 or 3 at most, someday,** and only where the live version isn't good enough. Only what the story calls for. A team fight may never happen (he said so at 6:32 pm).
+  - **No Blender cutscenes for now** (Dec 24, 6:35 pm). They take too much time and usage, and polishing the game comes first. Maybe later, only if it is really needed: one at the end of each big story, no more. This replaces the earlier "2 or 3 big movies". A team fight may never happen.
   - **A trailer is separate.** If one gets posted online someday, he is willing to spend a full day of rendering to make it perfect. Not now.
   - Research, times and costs: docs/research/19-story-cutscenes.md on branch `claude/research-cutscenes`. Its suggestion to show the hero in live scenes is not approved.
 - Three chats build tonight: the jobs are on the message board in docs/ONE_WORLD.md.
