@@ -43,7 +43,7 @@ Sizes: everything at 1280x720; fight and Bag at 1600x900 too.
 
 ## Not tested
 - A real controller, real rumble, sound and full screen after only a controller button. If the browser refuses, a line says that it wants a click or a key.
-- Built, never run: the people who owe you one, Redmoon (doors, ring, card house, tower, pet battles), the boat, the finds in the demo's Vale,  the wheel of words in co-op (hold the right stick's click).
+- Built, never run: the people who owe you one, Redmoon (doors, ring, card house, tower, pet battles), the boat, the finds in the demo's Vale, the wheel of words in co-op (hold the right stick's click).
 - Browsers other than Chrome. A controller the browser does not map to the standard layout will have its buttons in the wrong places.
 
 ## Weak
