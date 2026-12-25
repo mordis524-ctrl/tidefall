@@ -7,7 +7,7 @@ CORAL = ['#a8476a', '#d8685c', '#f0866a', '#f8a078', '#ffc090', '#ffe0b8', '#fff
 CUT = 1.12; F0 = .22; RI = 4.32; RO = 5.22; X, Y, Z = V((1, 0, 0)), V((0, 1, 0)), V((0, 0, 1)); rz = lambda a: Matrix.Rotation(a, 4, 'Z'); rx = lambda a: Matrix.Rotation(a, 4, 'X'); at = lambda x, y, z=0, a=0: Matrix.Translation((x, y, z)) @ rz(a)
 SPUR = (.20, -1.05, 1.42); RUN = (-1.52, -1.55, 1.02)              # where the great wheel and the turning stone have their middles
 def wall(a, r=RI, z=0): return V((math.sin(a)*r, -math.cos(a)*r, z)), V((math.sin(a), -math.cos(a), 0)), V((math.cos(a), math.sin(a), 0))
-def inwall(a, r, z): p, n, x = wall(a, r, z); return frame(p, x, n, Z)                                # y looks out of the room
+def inwall(a, r, z): p, n, x = wall(a, r, z); return frame(p, -x, n, Z)                                # y looks out of the room
 def cog(P, M, R, n, wood, arms=6, thick=.18, teeth=.20, hub=.26):       # an open wooden wheel with pegs, one sees through it
     prof = [(R-.24, -thick/2), (R, -thick/2), (R, thick/2), (R-.24, thick/2), (R-.24, -thick/2)]; P.lathe(M, prof, lambda t, a: ramp(wood, .35+.3*math.sin(a*37)**2+.15*t), n=max(24, n))
     for k in range(n): P.box(M @ rz(k/n*math.tau) @ at(R+teeth*.45, 0), (teeth, R*math.tau/n*.46, thick*.72), ramp(GOLD, .30+.3*P.r.random()), b=.03)
@@ -44,7 +44,7 @@ def build():
         if abs(q) > gap: P.box(inwall(a, RI-.05, F0+.17), (RI*math.tau/48+.01, .08, .20), ramp(WOOD, .18+.2*r.random()), b=.02, skip='b')
     P.box(at(0, -4.80, F0-.09), (2.70, 1.60, .24), ramp(CORAL[4:], .4), b=.03); [P.box(at(s*1.40, -4.74, (F0+CUT)/2), (.18, 1.0, CUT-F0+.06), ramp(CORAL[4:], .6), b=.03) for s in (-1, 1)]      # the sill of the door and its two cheeks
     # ---- the floor: long planks, worn pale where one walks, dusted with flour around the stones ----
-    P.lathe(Matrix(), [(0, F0-.09), (RI+.3, F0-.09)][::-1], lin('#3c1c30'), n=40); n = 19; w = 2*RI/n; dust = V((RUN[0], RUN[1], 0))
+    P.lathe(Matrix(), [(0, F0-.09), (RI+.3, F0-.09)][::-1], lin('#5e3634'), n=40); n = 19; w = 2*RI/n; dust = V((RUN[0], RUN[1], 0))
     for i in range(n):
         x = -RI+w*(i+.5); L = math.sqrt(max(.05, (RI+.05)**2-min(abs(x)+w/2, RI)**2)); y = -L; base = mix(ramp(WOOD[:4], .30+.40*r.random()), lin('#7a5650'), .30)
         while y < L-.02:
@@ -59,12 +59,13 @@ def build():
             for u in (x0+.09, x1-.09): P.lathe(at(u, y+.12, z), [(.022, 0), (.018, .012), (0, .014)], ramp(IRON, .4), n=6)
             y += l
     # ---- the rug ----
-    M = at(.95, 1.72, F0+.012) @ Matrix.Diagonal((.90, .90, 1, 1)); ring = ['#ffe8c0', '#d8485c', '#ffc448', '#d8485c', '#3f66c8', '#ffe8c0', '#e86850', '#ffc448', '#b03a5c']
+    M = at(.95, 1.72, F0+.012) @ Matrix.Diagonal((.90, .90, 1, 1)); ring = ['#e8d0b0', '#b86a62', '#d8ac68', '#b86a62', '#6a7cac', '#e8d0b0', '#c07a62', '#d8ac68', '#8c4a58']
     for k in range(9): r0, r1 = 1.32*(k+1)/9, 1.32*k/9; c = lin(ring[k]); P.lathe(M, [(r0, .030), (r0-.05, .050), ((r0+r1)/2, .056), (r1+.04, .050), (r1, .030)], lambda t, a, c=c, k=k: tuple(v*(.86+.22*abs(math.sin(a*math.pi*(6+k*6)))*(1-abs(t*2-1))) for v in c), n=max(18, 16+k*8))
-    P.lathe(M, [(1.32, 0), (1.32, .045)], lin('#a83a50'), n=48)
+    P.lathe(M, [(1.32, 0), (1.32, .045)], lin('#84485a'), n=48)
     for k in range(52): a = k/52*math.tau; P.tube([M @ V((math.cos(a)*1.30, math.sin(a)*1.30, .03)), M @ V((math.cos(a+.02)*1.46, math.sin(a+.02)*1.46, .008))], .018, lin('#ffe8c0'), n=4)
+    SHELL, P = P, Pile(18); r = P.r                                # from here on: the furniture, it gets a thin ink line in the game
     # ---- the bed, along the wall at the back right, with a patchwork blanket and a cat ----
-    B = at(2.88, 1.20, F0, -.32)
+    B = at(2.98, 1.22, F0, -.32) @ Matrix.Scale(.88, 4)
     for sx in (-.52, .52):
         P.box(B @ at(sx, 0, .32), (.12, 2.1, .26), ramp(WOOD, .45), b=.035)
         for sy in (-1.03, 1.03): h = 1.06 if sy > 0 else .72; P.box(B @ at(sx, sy, h/2), (.16, .16, h), ramp(WOOD, .35), b=.04); P.lathe(B @ at(sx, sy, h), [(.07, 0), (.10, .06), (.07, .14), (0, .17)], ramp(GOLD, .7), n=10)
@@ -89,7 +90,7 @@ def build():
     for x, y in ((.05, -.45), (-.10, .42)): pot(P, *(T @ V((x, y, .83))), .085, .17, BLUE)
     for x, y in ((-1.72, 2.05), (.18, 3.02)): P.lathe(at(x, y, F0+.42), [(0, 0), (.25, 0), (.27, .04), (.24, .09), (0, .085)], lambda t, a: ramp(WOOD[1:], .5+.3*math.sin(a*22)), n=18); [P.tube([V((x, y, F0+.43))+V((math.cos(a)*.13, math.sin(a)*.13, 0)), V((x, y, F0))+V((math.cos(a)*.22, math.sin(a)*.22, 0))], [.035, .045], ramp(WOOD, .4), n=6) for a in (.3, 2.4, 4.5)]
     # ---- the stove at the left, a fire in it, a kettle on top, wood beside it ----
-    S = at(-3.25, .95, F0, .95)                                    # it opens to the front right
+    S = at(-3.30, .95, F0, .95) @ Matrix.Scale(.86, 4)                                    # it opens to the front right
     for sx, sy in ((-.28, -.24), (.28, -.24), (-.28, .24), (.28, .24)): P.lathe(S @ at(sx, sy), [(.05, 0), (.07, .05), (.05, .16)], ramp(IRON, .3), n=8)
     P.box(S @ at(0, 0, .52), (.92, .78, .74), ramp(IRON, .45), b=.07); P.box(S @ at(0, 0, .92), (1.04, .90, .09), ramp(IRON, .75), b=.03); P.box(S @ at(0, -.395, .50), (.56, .03, .44), lin('#ff8a28'), b=.01, top=1, low=1); P.box(S @ at(0, -.41, .43), (.40, .02, .22), lin('#ffe070'), b=.01, top=1, low=1)
     for x in (-.20, 0, .20): P.box(S @ at(x, -.43, .50), (.035, .03, .46), ramp(IRON, .2), b=.01)
@@ -126,11 +127,11 @@ def build():
         a = -1.28+.115*i; z = F0+.20*(i+1); p, n_, xx = wall(a, 3.62); P.box(frame(p+Z*(z-.05), xx, n_, Z), (.47, 1.12, .10), ramp(WOOD[1:], .30+.45*r.random()), b=.03); P.box(frame(p+Z*(z-.18)+xx*.0, xx, n_, Z), (.06, 1.0, .18), ramp(WOOD, .25), b=.01)
     for rr in (3.12, 4.14): P.tube([wall(-1.34+.115*i, rr, F0+.20*i+.02)[0] for i in range(9)], .075, ramp(WOOD, .4), n=6)
     # a broom at the wall
-    p, n_, xx = wall(1.55, 4.1, F0); P.tube([p-n_*.35, p-n_*.06+Z*1.25], .03, ramp(WOOD[2:], .6), n=6); P.lathe(frame(p-n_*.36, xx, n_, Z), [(.20, 0), (.15, .22), (.05, .36), (0, .38)], lambda t, a: ramp(GOLD, .3+.5*abs(math.sin(a*30))), n=14)
+    p, n_, xx = wall(1.55, 4.1, F0); P.tube([p-n_*.35, p-n_*.06+Z*1.25], .03, ramp(WOOD[2:], .6), n=6); P.lathe(frame(p-n_*.36, -xx, n_, Z), [(.20, 0), (.15, .22), (.05, .36), (0, .38)], lambda t, a: ramp(GOLD, .3+.5*abs(math.sin(a*30))), n=14)
     # ---------------- what turns when the mill is awake: each around its own middle ----------------
     G = Pile(16); cog(G, Matrix(), 1.08, 22, ['#4c2838', '#74404a', '#94584e'], 6, .20, .22, .28); G.lathe(at(0, 0, F0+.16-SPUR[2]), [(.21, 0), (.21, 1.95), (.17, 1.97), (0, 1.97)], lambda t, a: ramp(WOOD, .30+.35*abs(math.sin(a*12))), n=12); [G.lathe(at(0, 0, h), [(.21, 0), (.25, .01), (.25, .10), (.21, .11)], ramp(IRON, .6), n=12) for h in (-.9, -.35, .30)]
     R = Pile(17); prof = [(.17, -.14), (.86, -.14), (.92, -.10), (.92, .08), (.86, .14), (.17, .12), (.17, -.14)]; R.lathe(Matrix(), prof, lambda t, a: ramp(STONE, .45+.35*math.sin(a*41)*math.sin(a*13)+.15*(t > .5)), n=36)
     for i in range(10): R.box(rz(i/10*math.tau) @ at(.52, .05, .137, .32), (.62, .05, .02), lin('#8a6478'), b=.008, skip='d')
     R.lathe(Matrix(), [(.06, .1), (.06, SPUR[2]-RUN[2]+.30), (0, SPUR[2]-RUN[2]+.31)], ramp(IRON, .7), n=10); R.box(at(0, 0, .16), (.46, .10, .07), ramp(IRON, .6), b=.02); d = math.hypot(SPUR[0]-RUN[0], SPUR[1]-RUN[1])-1.08-.16; cog(R, at(0, 0, SPUR[2]-RUN[2]), d-.05, 11, ['#74404a', '#94584e', '#b8704a'], 4, .24, .20, .12)
-    return P, G, R
+    return SHELL, P, G, R
 STOVE = (-2.98, .72, .75)                                      # where the fire's glow comes from

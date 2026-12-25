@@ -209,7 +209,7 @@ def cloth(u, v):
     z, k = edge(.02+.96*v); x = (-WL+(WL+WR)*u)*k*.985; w = u*(1-u)*4; y = bend(x, z)-.10-.55*w*k*(.75+.25*math.sin(v*9)); return V((x, y, z+.10*math.sin(u*math.pi*2)*k))
 def rolled(u, v):
     z, k = edge(.02+.96*v); q = (u-.5)*math.tau*2.1; bunch = .5+.5*abs(math.cos(v*math.pi*7)); R = (.12+.17*abs(u-.5)*2)*(.72+.36*bunch)*(.55+.6*k)*(.12+.88*ease(0, .07, min(v, 1-v))); return V((math.cos(q)*R*1.15+.05, math.sin(q)*R-.24, z))
-PATCH = [(.62, .52, .10, .035, '#e8703c'), (.28, .74, .075, .028, '#e89a3c'), (.70, .30, .07, .024, '#c84a5a')]
+PATCH = []                                                    # the patches are drawn in the game (sails in js/land/bloom/mill.js), crisp and different on every sail
 def cc(u, v):
     c = ramp(ST, min(.99, .02+.95*v**.7+.10*math.sin(u*math.pi))); m = abs((u*7) % 1-.5); c = mix(c, lin('#c8481a'), .72*max(0, 1-m*7)); rim_ = max(0, 1-min(u, 1-u)*16)+max(0, 1-(1-v)*14); c = mix(c, lin('#b83c20'), .7*min(1, rim_)); c = mix(c, lin('#ffedb0'), .30*max(0, 1-abs(u-WL/(WL+WR))*7)); b = abs((v*11) % 1-.5)
     c = mix(c, lin('#b8401c'), .55*max(0, 1-b*9));
@@ -239,7 +239,7 @@ def lid(name):
     edge_ = lambda p, r_, dq=0: V((math.sin(p)*r_, -math.cos(p)*math.cos(LIP+dq)*r_, math.cos(p)*math.sin(LIP+dq)*r_)); ps = [-math.pi/2+i/m*math.pi for i in range(m+1)]
     L.tube([edge_(p, R-.01, -.03) for p in ps], [.03+.075*math.cos(p)**.5 for p in ps], ramp(GOLD, .55), n=8); L.tube([edge_(p, R+.02, .06) for p in ps[1:-1]], .035, lin('#6a2438'), n=6)
     for i in range(9):                                        # lashes, longer in the middle
-        p = (i-4)*.27; e = edge_(p, R, -.05); o = edge_(p, 1, -.5); d = V((o.x*1.1, o.y*1.3, o.z*1.0-.15)).normalized()*(.46-.02*abs(i-4)**1.5); L.tube([e, e+d*.5+V((0, 0, -.05)), e+d+V((0, -.05, .06))], [.075, .06, .02], lin('#4a2030'), n=6)
+        p = (i-4)*.27; e = edge_(p, R, -.05); o = edge_(p, 1, -.5); d = V((o.x*1.1, o.y*1.1, o.z*1.0-.30)).normalized()*(.36-.02*abs(i-4)**1.5); L.tube([e, e+d*.5+V((0, 0, -.05)), e+d+V((0, -.05, .06))], [.085, .06, .016], lin('#5a2a34'), n=6)
     return L.mesh(name)
 Pn = Pile(2)                                                  # the glass, lit or dark in the game
 for M_ in EYES: Pn.lathe(M_ @ ERAY @ Matrix.Translation((0, 0, .04)), [(ER+.05, 0), (ER*.75, .06), (ER*.4, .11), (0, .13)], (1, 1, 1), n=28)
@@ -247,7 +247,7 @@ for a, h_, w in ((math.pi, 13.8, .55), (1.75, 14.2, .5), (-1.75, 10.4, .5)): Pn.
 for a, h_, w in ((math.pi, 13.8, .55), (1.75, 14.2, .5), (-1.75, 10.4, .5)):
     for s_ in (-1, 1): T.box(on(a+s_*w*.92/radius(h_), h_, .06), (.2, .3, w*2.6), ramp(CORAL[4:], r.random()), b=.05, skip='b'); T.box(on(a, h_+s_*w*1.25, .08), (w*2.3, .34, .22), ramp(CORAL[4:], r.random()), b=.05, skip='b')
     T.box(on(a, h_, .10), (.09, .12, w*2.2), ramp(WOOD, .3), b=.02, skip='b')
-Fl, Sp, Ru = room.build()                                     # the miller's room, for when the walls open so one can see the hero behind them
+Fl, Gd, Sp, Ru = room.build()                                     # the miller's room, for when the walls open so one can see the hero behind them
 # the brake lever by the door
 L = Pile(6); L.box(Matrix.Translation((0, 0, 1.25)), (.26, .22, 3.1), ramp(WOOD[1:], .5), b=.06); L.lathe(Matrix.Translation((0, 0, 2.75)), [(.10, 0), (.24, .08), (.27, .28), (.16, .48), (0, .54)], ramp(['#8a1830', '#e84038'], .8), n=12); L.lathe(Matrix.Translation((0, 0, 2.35)), [(.17, 0), (.21, .05), (.17, .12)], ramp(GOLD, .6), n=10)
 Lb = Pr; q = on(.76, 0, 1.35).translation
@@ -290,7 +290,7 @@ for k, (a, z) in ANCHOR.items():                               # wound around th
     Iv.vine(Q_, .12, face, 1, .35, (.34, .5), tip=.8, blooms=0)
 
 import json
-objs = {n: p.mesh(n) for n, p in dict(Floor=Fl, Spur=Sp, Runner=Ru, Base=B, Props=Pr, Tower=T, Hub=G, Frame=Fm, Lever=L, Vane=W, Panes=Pn).items()}
+objs = {n: p.mesh(n) for n, p in dict(Floor=Fl, Goods=Gd, Spur=Sp, Runner=Ru, Base=B, Props=Pr, Tower=T, Hub=G, Frame=Fm, Lever=L, Vane=W, Panes=Pn).items()}
 for g_, n in ((Iv, 'Vines'), (Co, 'Coils')): objs[n], objs[n+'Stem'] = g_.mesh(n)
 objs['LidL'] = lid('LidL'); objs['LidR'] = lid('LidR'); objs['Sail'] = S.mesh('Sail')
 # extra corners' data for the game

@@ -22,8 +22,8 @@ def pick(names):
     for n in names: D[n].select_set(True)
     bpy.context.view_layer.objects.active = D[names[0]]
 GREEN = ('Vines', 'VinesStem', 'Coils', 'CoilsStem', 'Panes')
-SETS = {'millA': ['Base', 'Props', 'Lever'], 'millC': ['Floor', 'Spur', 'Runner'], 'millB': ['Tower', 'Hub', 'Frame', 'Sail', 'LidL', 'LidR', 'Vane']}
-for n in ('Hub', 'Frame', 'Sail', 'LidL', 'LidR', 'Vane', 'Lever', 'Floor', 'Spur', 'Runner'): D[n].location = {'Hub': (60, 0, 5), 'Frame': (90, 0, 5), 'Sail': (120, 0, 5), 'LidL': (150, 0, 5), 'LidR': (160, 0, 5), 'Vane': (170, 0, 5), 'Lever': (180, 0, 5), 'Floor': (200, 0, 5), 'Spur': (220, 0, 5), 'Runner': (230, 0, 5)}[n]
+SETS = {'millA': ['Base', 'Props', 'Lever'], 'millC': ['Floor', 'Goods', 'Spur', 'Runner'], 'millB': ['Tower', 'Hub', 'Frame', 'Sail', 'LidL', 'LidR', 'Vane']}
+for n in ('Hub', 'Frame', 'Sail', 'LidL', 'LidR', 'Vane', 'Lever', 'Floor', 'Goods', 'Spur', 'Runner'): D[n].location = {'Hub': (60, 0, 5), 'Frame': (90, 0, 5), 'Sail': (120, 0, 5), 'LidL': (150, 0, 5), 'LidR': (160, 0, 5), 'Vane': (170, 0, 5), 'Lever': (180, 0, 5), 'Floor': (200, 0, 5), 'Goods': (200, 0, 5), 'Spur': (220, 0, 5), 'Runner': (230, 0, 5)}[n]
 for n in GREEN: D[n].hide_render = True
 for name, parts in SETS.items():
     t = time.time(); full = SIZE; size = full*2//3 if name == 'millC' else full; img = bpy.data.images.new(name, size, size); m = mat(name, img)
@@ -37,7 +37,7 @@ for name, parts in SETS.items():
     f = bpy.data.materials.new(name+'_'); f.use_nodes = True; nt = f.node_tree; ti = nt.nodes.new('ShaderNodeTexImage'); ti.image = img; b = nt.nodes['Principled BSDF']; b.inputs['Roughness'].default_value = 1; nt.links.new(ti.outputs[0], b.inputs['Base Color'])
     for n in parts: D[n].data.materials.clear(); D[n].data.materials.append(f)
     for n in parts: c = D[n].data.color_attributes; c.remove(c['Col'])
-for n in ('Hub', 'Frame', 'Sail', 'LidL', 'LidR', 'Vane', 'Lever', 'Floor', 'Spur', 'Runner'): D[n].location = (0, 0, 0)
+for n in ('Hub', 'Frame', 'Sail', 'LidL', 'LidR', 'Vane', 'Lever', 'Floor', 'Goods', 'Spur', 'Runner'): D[n].location = (0, 0, 0)
 for n in GREEN:
     m = bpy.data.materials.new(n); m.use_nodes = True; D[n].data.materials.clear(); D[n].data.materials.append(m); D[n].hide_render = False
     if n != 'Panes': a = m.node_tree.nodes.new('ShaderNodeVertexColor'); a.layer_name = 'Col'; m.node_tree.links.new(a.outputs[0], m.node_tree.nodes['Principled BSDF'].inputs['Base Color'])

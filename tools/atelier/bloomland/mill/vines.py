@@ -36,6 +36,16 @@ class Green:
     def __init__(s, seed): s.leaf = Pile(seed); s.stem = Pile(seed+1); s.r = s.leaf.r; s.L = []; s.S = []      # numbers per point: (along, free, flutter, phase)
     def tube(s, P, R, along, free, col, n=8):
         o = len(s.stem.v); s.stem.tube(P, R, col, n=n, caps=False); s.S += [(along[i//n], free[i//n], 0, 0) for i in range(len(s.stem.v)-o)]
+    # one strand: rings that know where the middle of the vine is, so the crease between the strands gets dark and the outer side catches light
+    def twisted(s, w, rr, F, ph, al, fr, k, n):
+        pts = []; f = []; C = []; m = len(w); kol = []
+        for i in range(m):
+            t, x, y = F[i]
+            for j in range(n):
+                a = j/n*math.tau; d = (x*math.cos(a)+y*math.sin(a)); pts.append(w[i]+d*rr[i]); out = .5+.5*math.cos(a-ph[i]) if ph else .8; c = ramp(BARK, max(0, min(1, .10+.78*al[i]+.12*k+.10*math.sin(i*.9+j*2.3)))); c = mix(lin('#3a3a22'), c, .28+.72*min(1, out*1.5)); kol.append(tuple(v*(.90+.30*max(0, out-.6)+.07*math.sin(j*2.7+i*.35)) for v in c))
+        for i in range(m-1):
+            for j in range(n): q = (i*n+j, i*n+(j+1) % n, (i+1)*n+(j+1) % n, (i+1)*n+j); f.append(q); C.append([kol[v] for v in q])
+        s.stem.add(pts, f, C); s.S += [(al[i], fr[i], 0, 0) for i in range(m) for _ in range(n)]
     def blade(s, at, *a, **k): fl = blade(s.leaf, *a, **k); ph = s.r.random(); s.L += [(at[0], at[1], f, ph) for f in fl]
     def bloom(s, at, c, n, size=.36, pal=('#ffd2dc', '#fffdf6')):
         n = V(n).normalized(); x = n.cross(V((.3, .1, 1))).normalized(); y = n.cross(x); a0 = s.r.random()*6
@@ -45,13 +55,18 @@ class Green:
         r = s.r; n = (V(n)+V((r.uniform(-.35, .35), r.uniform(-.35, .35), r.uniform(-.1, .45)))).normalized(); d = V(down)+V((r.uniform(-.6, .6), r.uniform(-.6, .6), r.uniform(-.25, .25))); d = (d-n*d.dot(n)*.8).normalized()*size; big = size > .48
         s.blade(at, c, d, n, r.uniform(.42, .54), DEEP[r.randrange(3)], LIGHT[r.choice([0, 0, 1, 1, 2])], rows=4 if big else 3, cols=4 if big else 2, curl=r.uniform(.12, .34), cup=r.uniform(.16, .30), dark=big)
     # a vine: two or three strands wound around each other, thinner toward its tip, with leaves on the side `face` says (or all around)
-    def vine(s, P, R, face=None, strands=2, leaves=1.0, size=(.34, .62), free=0, blooms=.10, ds=.24, tip=.30, twist=1.5, side=1.0, bare=0):
+    def vine(s, P, R, face=None, strands=2, leaves=1.0, size=(.34, .62), free=0, blooms=.10, ds=.30, tip=.30, twist=1.5, side=1.0, bare=0):
         Q = curve(P, ds); m = len(Q); F = frames(Q); r = s.r; al = [i/(m-1) for i in range(m)]; fr = [free(t) if callable(free) else free for t in al]; ph0 = r.random()*6
         rad = lambda t: R*(tip+(1-tip)*(1-t)**.8)
         for k in range(strands):
             thick = (1, .72, .55)[k]; wind = .62 if strands > 1 else 0; ph = ph0+k*math.tau/strands
             w = [Q[i]+(F[i][1]*math.cos(ph+i*ds*twist)+F[i][2]*math.sin(ph+i*ds*twist))*rad(al[i])*wind for i in range(m)]; rr = [rad(al[i])*thick*(.62 if strands > 1 else 1)*(1+.07*math.sin(i*1.3+k*2)) for i in range(m)]; rr[-1] *= .12; rr[0] *= .12
-            s.tube(w, rr, al, fr, lambda t, a, k=k: mix(ramp(BARK, .10+.78*t+.12*k), lin('#4a3a2c'), .20*max(0, math.sin(a*math.tau*2+t*30+k))**2), n=10 if R > .15 else 7)
+            knots = [(r.uniform(.05, .95)*m, r.uniform(.12, .30)) for _ in range(max(1, int(m*ds/1.3)))] if R > .10 else []; rr = [q*(1+sum(b*math.exp(-((i-c)/1.3)**2) for c, b in knots)) for i, q in enumerate(rr)]
+            s.twisted(w, rr, F, [ph+i*ds*twist for i in range(m)] if strands > 1 else None, al, fr, k, 8 if R > .15 else 6)
+        if R > .10 and leaves > .6:                            # thin curled tendrils
+            for _ in range(int(m*ds/1.1)):
+                j = r.randrange(2, m-2); t, x, y = F[j]; a = r.random()*6.28; o = x*math.cos(a)+y*math.sin(a); o = (face(Q[j])+o*.5).normalized() if face else o; e = o.cross(t).normalized(); L_ = r.uniform(.35, .75); tw = r.choice([-1, 1]); P_ = [Q[j]+o*(rad(al[j])+L_*q*(1-.35*q))+(e*math.sin(q*q*9)*tw+UP*(1-math.cos(q*q*9))*.6-UP*q*.5)*L_*.32 for q in [i/11 for i in range(12)]]
+                s.tube(P_, [.030*(1-.8*i/11) for i in range(12)], [al[j]]*12, [fr[j]]*12, lambda t, a: ramp(BARK, .65+.35*t), n=4)
         i = 1.0; turn = r.random()*6
         while i < m-1:
             j = int(i); t, x, y = F[j]; turn += 2.4; i += r.uniform(.62, 1.15)/leaves/ds*.24
