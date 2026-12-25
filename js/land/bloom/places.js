@@ -4,9 +4,10 @@ import * as THREE from 'three';
 import { sculpt, glow } from './kit.js';
 import { pot, ramp } from './flora.js';
 import { seeThrough } from '../looks.js';
+import { rockPaint } from './rocks.js';
 import { createBeds, note, puff } from './sounds.js';
 import { FLORA as F, CAVERN as K } from '../../data/land/bloomColors.js';
-import { FORDS, HOLLOW, MILL } from '../../data/land/bloomland.js';
+import { HOLLOW, MILL } from '../../data/land/bloomland.js';
 import { NEW } from '../../data/newLooks.js';
 
 export function createPlaces({ land, H, root, env }) {
@@ -22,15 +23,14 @@ export function createPlaces({ land, H, root, env }) {
     for (let k = 0; k < N; k++) for (let i = 0; i < W; i++) { const p = k * (W + 1) + i; a.idx.push(p, p + W + 1, p + 1, p + 1, p + W + 1, p + W + 2); }
     const g = a.done(); g.computeVertexNormals(); const m = new THREE.Mesh(g, seeThrough(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), { soft })); m.castShadow = m.receiveShadow = true; m.userData.painted = true; m.name = 'eyebrow'; root.add(m);
   }
-  // ---------- stepping stones where a path meets the brook ----------
-  for (const [x, z, turn] of FORDS) { const g = sculpt(o => { for (let i = 0; i < 5; i++) for (const s of [-1, 1]) { const r = .62 + .16 * Math.sin(i * 3 + s * 2); o.rod(['#a85a5c', '#d88c74', '#f0b890'], r * .9, r, .5, s * (.72 + .12 * Math.sin(i * 2)), -.18, (i - 2) * 1.12 + s * .22, { n: 9, turn: [.04 * s, i, .03] }); } }, { ink: .03 }); g.position.set(x, H.groundAt(x, z), z); g.rotation.y = turn; root.add(g); }
   // ---------- the sealed way down ----------
   const at = [HOLLOW[0] + 1, HOLLOW[1] - 9.4], y = LEVEL(H, HOLLOW), cave = new THREE.Group(); cave.position.set(at[0], y, at[1]); cave.name = 'cavernGate'; cave.rotation.x = -.26; cave.scale.setScalar(1.08);
   const rock = sculpt(o => {                                                    // the mouth: a ring of leaning stones round a dark hole
     for (let i = 0; i < 9; i++) { const a = -1.62 + i / 8 * 3.24, r = 5.1, s = 1.9 + .5 * Math.sin(i * 2.3); o.box(F.rock, s, 2.9 + .5 * Math.cos(i * 3), 3.4, Math.sin(a) * r, 1.2 + Math.cos(a) * r * 1.02, -.6 + .3 * Math.sin(i * 5), { turn: [.05 * i % .2, .2 * Math.sin(i * 4), -a], r: .5 }); }
     o.rod(['#1c1238', '#2c1c58'], 4.6, 4.6, .6, 0, 1.5, -1.3, { turn: [Math.PI / 2, 0, 0], n: 28 });
     for (let i = 0; i < 4; i++) o.box(['#c8685c', '#ffc090', '#ffecd0'], 8.6 - i * .9, .34, 1.1, 0, -.1 + i * .22, 2.6 - i * .85, { r: .12 });      // worn steps that lead to it
-  }, { ink: .06 });
+  }, { ink: 0 });
+  { const o = rock.children[0], A = o.geometry.attributes, K = new Float32Array(A.color.count * 4); for (let i = 0; i < A.color.count; i++) { const dark = A.color.getX(i) + A.color.getY(i) < .05, up = A.normal.getY(i); K.set([dark ? .12 : .62 + .38 * Math.min(1, Math.max(0, up + .6)), !dark && up > .55 && A.position.getY(i) > 3 ? 1 : 0, 0, 1], i * 4); } o.geometry.setAttribute('color', new THREE.BufferAttribute(K, 4)); o.material = rockPaint(land, .42); }          // the same rock as the cliffs around it
   // the seal: a round door of old crystal, its veins run in one long spiral
   const seal = new THREE.Mesh(new THREE.CircleGeometry(3.75, 48), new THREE.ShaderMaterial({ fog: false, uniforms: { t: { value: 0 }, near: { value: 0 }, ring: { value: 0 }, a: { value: new THREE.Color(K.deep) }, b: { value: new THREE.Color(K.body) }, c: { value: new THREE.Color(K.light) } },
     vertexShader: 'varying vec2 u; void main(){ u=position.xy/3.75; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',

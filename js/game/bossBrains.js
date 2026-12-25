@@ -44,6 +44,7 @@ import { createShine } from '../status/shineThrough.js';
 import { status, HERO } from '../status/store.js';   // STATUS
 import { coop } from '../coop/state.js';   // CO-OP
 import { NEW } from '../data/newLooks.js';
+import { MOST } from '../data/bossMoves.js';   // THE NEW KEEP: no blow takes more than half of you
 import { G, seenBy, banner, buildAnchor, burst, enemies, heroModel, hurtPlayer, makeEnemy, player, ringFx, st, toast, treeCombat, visuals } from './index.js';
 
 // ICE GIANT and future bosses with their own brain (js/boss/). BRAINS[enemyType] replaces the generic bossThink below.
@@ -55,6 +56,7 @@ function thrownAnchor(){const held=G.boss?.anchor;if(!G.boss?.def.sculpt||!held)
 // VESPERLOCK: your shape shines through his body when he stands in front of you
 const HIS_SHINE=createShine([.35,1.25,1.3]),unveil=k=>{if(NEW.heroMark)return;/* HERO MARK: js/game/heroMark.js */if(k>.02||HIS_SHINE.parts)HIS_SHINE.show(heroModel.body,k);};
 // for every brain: CO-OP (both players see it, who he goes for) and whether the hero he is after can see him (js/game/inView.js)
+const cap=d=>NEW.movingBosses?Math.min(d,Math.max(1,Math.round(st.maxHp*MOST))):d;
 const CO={...(NEW.fairFights?{seen:e=>seenBy(e)}:{}),...(coop.on?{share:(name,a)=>coop.tell('boss',name,...a),prey:e=>coop.prey(e),heroes:()=>coop.heroes(),strike:(e,d)=>coop.strike(e,d)}:{})};
 export const BRAINS = { iceTroll: createIceGiant({
   player, st, looks:bossFxLooks, sfx, banner, toast, groundY, rand:R,
@@ -83,7 +85,7 @@ export const BRAINS = { iceTroll: createIceGiant({
     player, st, sfx, banner, toast, groundY, rand:R,
     looks:bossLooks({scene,groundY,play:(id,o)=>visuals.play(id,o),burst,ringFx,sfx,glowTex,colors:BOSS_KITS.captain.colors,lights:{hemi,sun}}),
     props:captainProps({scene,groundY,circles,burst,sfx,makeAnchor:thrownAnchor}),
-    hurt:(d,noRoll)=>hurtPlayer(d,undefined,noRoll),
+    hurt:(d,noRoll)=>hurtPlayer(cap(d),undefined,noRoll),
     shake:v=>{G.shake=Math.max(G.shake,v);},
     knock:(x,z,force)=>BRAIN_KNOCK(x,z,force),
     push:(dx,dz)=>{if(st.dead)return;const pp=player.position;for(let i=0;i<6;i++){const q={x:pp.x+dx/6,z:pp.z+dz/6};collide(q,.45);if(!walkable(q.x,q.z))break;pp.x=q.x;pp.z=q.z;}},
@@ -98,7 +100,7 @@ export const BRAINS = { iceTroll: createIceGiant({
     player, st, sfx, banner, toast, groundY, rand:R, ...CO, skin:tollSkin, wounds:tollWounds({scene,groundY}),
     looks:bossLooks({scene,groundY,floorY,lifted,play:(id,o)=>visuals.play(id,o),burst,ringFx,sfx,glowTex,colors:BOSS_KITS.tollkeeper.colors,lights:{hemi,sun}}),
     props:tollProps({scene,groundY,circles,raised,burst,sfx,K:BOSS_KITS.tollkeeper,room:()=>ZONE.tollRoom||TOLL_ROOM}),
-    hurt:(d,noRoll)=>hurtPlayer(d,undefined,noRoll),
+    hurt:(d,noRoll)=>hurtPlayer(cap(d),undefined,noRoll),
     shake:v=>{G.shake=Math.max(G.shake,v);},
     knock:(x,z,force)=>BRAIN_KNOCK(x,z,force),
     pull:(dx,dz)=>{if(st.dead)return;const pp=player.position,q={x:pp.x+dx,z:pp.z+dz};collide(q,.45);if(walkable(q.x,q.z)){pp.x=q.x;pp.z=q.z;}},

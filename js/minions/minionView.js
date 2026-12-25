@@ -75,7 +75,7 @@ export function createMinionView({ scene, spawnModel, MODELS, groundY, sfx, play
   let armor = null;           // bone armor orbit around the hero
   const marks = [];           // command marks following an enemy
 
-  const addFx = (obj, life, upd, own = []) => { obj.traverse(o => { o.userData.ol = true; }); scene.add(obj); fx.push({ obj, life, max: life, upd, own }); };
+  const addFx = (obj, life, upd, own = []) => { obj.traverse(o => { o.userData.ol = true; }); obj.userData.company = true; scene.add(obj); fx.push({ obj, life, max: life, upd, own }); };
   const gy = (x, z) => groundY(x, z);
 
   // ---------- small effects ----------
@@ -142,7 +142,7 @@ export function createMinionView({ scene, spawnModel, MODELS, groundY, sfx, play
     const bar = new THREE.Group(); bar.add(bg, fg, sh);
     const root = new THREE.Group(); root.add(g, ring, bar);
     root.position.set(m.x, gy(m.x, m.z), m.z); g.rotation.y = m.face;
-    scene.add(root);
+    root.userData.company = true; scene.add(root);
     const { mixer, acts } = body; mixer.stopAllAction();
     return { root, g, body, mixer, acts, ring, bar, fg, sh, h, now: null, atkT: 0, trailT: 0, sink: 0 };
   }
@@ -204,7 +204,7 @@ export function createMinionView({ scene, spawnModel, MODELS, groundY, sfx, play
         for (const m of d.minions) { const o = objs.get(m.id); if (o) streak({ x: m.x, z: m.z }, d, '#5dff9a'); }
       }
       const mat = S.runeMat.clone(); mat.color = hot('#8dffb0', 1.7);
-      const mk = new THREE.Mesh(S.discGeo, mat); mk.userData.ol = true; mk.renderOrder = 3; scene.add(mk);
+      const mk = new THREE.Mesh(S.discGeo, mat); mk.userData.ol = true; mk.renderOrder = 3; mk.userData.company = true; scene.add(mk);
       mat.opacity = 0; marks.push({ mk, mat, ref: d.ref, t: 0, life: d.seconds, wait });
       sfx('boneCommand');
     }
@@ -224,7 +224,7 @@ export function createMinionView({ scene, spawnModel, MODELS, groundY, sfx, play
       for (let i = 0; i < 9; i++) { const s = new THREE.Mesh(S.shardGeo, S.shardMat); s.userData.ol = true; grp.add(s); shards.push(s); }
       const shell = new THREE.Mesh(new THREE.SphereGeometry(.95, 20, 14), S.shellMat);
       shell.scale.y = 1.25; shell.position.y = 1; shell.userData.ol = true; grp.add(shell);
-      scene.add(grp); armor = { grp, shards, shell, t: 0, on: 0, wasUp: false };
+      grp.userData.company = true; scene.add(grp); armor = { grp, shards, shell, t: 0, on: 0, wasUp: false };
     }
     armor.on = seconds; armor.t = 0; armor.grp.visible = true;
     motes(player.position.x, player.position.y + 1, player.position.z, new THREE.Color(1, 1, .9), 14, 2, 1.4, .3, .7);

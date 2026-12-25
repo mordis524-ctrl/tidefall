@@ -6,19 +6,30 @@ The live game asks for the password first.
 ## How to test with him (his word, Dec 24, 9:56 am)
 When he says he is home and ready: send **one item at a time**, with its full link and its question, nothing else. He plays, he answers, you write his answer behind the item here, then send the next one. No long lists, no screenshots. Start with the demo (table below), then go down the list from the night. Turn a switch on only when he says yes.
 
+## The new Keep in the demo (Dec 25, 2 am), newest
+Off for everybody until he says yes. Notes: docs/handover/demo-keep.md.
+
+| What | Link | Ask him | Score | His answer |
+|---|---|---|---|---|
+| **The demo with the new Keep**, from the start | https://mordis524-ctrl.github.io/tidefall/?demo&new=demoKeep&fps | Yes or no for everybody? What FPS do you see in the Keep? | 8 | |
+| Only the new Keep, level 5 | https://mordis524-ctrl.github.io/tidefall/?play&demo&new=demoKeep&zone=drownedKeep&cls=warrior&lvl=5&fps | Is the way to the Captain fun, or too easy? | 8 | |
+| **Straight to the Captain** | https://mordis524-ctrl.github.io/tidefall/?play&demo&new=demoKeep&zone=drownedKeep&cls=warrior&lvl=6&room=7&fps | Do you have to move now? Fair warnings? Does his end look right? | 8.5 | |
+| **Straight to the Tollkeeper** | https://mordis524-ctrl.github.io/tidefall/?play&demo&new=demoKeep&zone=drownedKeep&cls=warrior&lvl=7&room=11&fps | Hard and fair, or just hard? | 8.5 | |
+| One new line after the Captain, js/data/demo/thread.js | in the demo | "The Captain is down, and the table is safe. But somebody is still ringing a bell behind the great door." Keep it? | | |
+
 ## With a second person (planned for Dec 25): the demo for two, quick yes or no
 When he asks what there is to test on Dec 25, start here. He asked for quick yes or no questions, because he plays it with somebody and they look for bugs together. This list may go out as a whole.
 
 **Before they start:**
-- Is the new Keep with both bosses in the demo for two yet? On Dec 25, 12:35 am it was **not**: the gate still went to the old Keep, only the Captain. Look at the board in docs/ONE_WORLD.md and tell him first.
-- Link, the same for both: https://mordis524-ctrl.github.io/tidefall/?demo&town&fps&new=smallFixes (put the new Keep's link here once it is in). `smallFixes` has not been tried with two players.
+- The new Keep with both bosses is in, for two as well (Dec 25, 2 am, switched off, only on this link). He should play it alone once first.
+- Link, the same for both: https://mordis524-ctrl.github.io/tidefall/?demo&town&fps&new=demoKeep,smallFixes
 - Both need the password, Chrome and the same version, so nobody updates the game while they play. One hosts, the other types the code.
 - Something breaks: Esc, "Report a problem", Copy report, paste it in the test chat.
 - Only the new Keep, both bosses and the small fixes this time. Other new switches stay off, so a bug can be traced.
 
 | # | Yes or no | His answer |
 |---|---|---|
-| 1 | Did your friend get in with the code on the first try? | |
+| 1 | Did your friend get in with the code on the first try? | **No** (Dec 25, 1:11 am, his first real try with `?demo&town`). The friend's screen: "Found your friend, but the two networks won't connect" (`slow` in js/coop/lobby.js: 20 seconds without an open link). The code was found, the direct connection never opened. js/coop/net.js sets no servers of its own, so it runs on PeerJS's built-in ones (Google for STUN, turn.peerjs.com as the relay). Likely, not proven: strict routers and a public relay that didn't help. Not known yet: same wifi or two homes. Fix to talk over with him: a relay of our own. Nothing changed |
 | 2 | Did you both show up in town and see each other move smoothly? | |
 | 3 | Did the "Are you ready?" portal take you both in? | |
 | 4 | Did you both see the same enemies in the same spots? | |
@@ -81,7 +92,10 @@ All switched off in the normal game. Every link was opened: no page errors. No v
 | **Voidreaper, the Mage's scythe** | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=12&cls=mage&gear=Voidreaper | Only the look for now: he carries it like a staff. Blade out to the side, or pointing ahead? | look 9, hold 7 | |
 | **The wrists and her eyebrows (live)**, with the normal weapons | Rogue: https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=12&cls=rogue Warrior: https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=12&cls=warrior | Do the wrists look natural now, standing, running and hitting? | 8.5 | |
 | **New land: find the way in.** You start in Bellwake near a crack in the north-east rim; walk through | https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake&new=bloomland&valeSpot=pass&lvl=12 | Does it feel like a discovery? Is the loading screen in the middle all right? | 7 | |
-| **New land, just walk around** (working name: the Dandledown) | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14 | Bright and whimsical enough? Clearly another place than Bellwake? Any spot that looks wrong? | 6.8 by a strict judge, before the last repairs | |
+| **The Dandledown, new look: come out of the pass** (13 seconds of film, any key ends it) | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&arrival | Does it make you stop? Too long, too short? | 7.2 | |
+| **The Dandledown, new look: just walk around** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&noarrival | Any spot that looks wrong? Does it run smoothly on your computer? | 6.8 to 7.0 | |
+| The edge of the dandelion forest. Stand still for a moment and the camera swings down | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&noarrival&spot=puffwoods | Do the tall ones feel huge? Does one ever hide you? | 8.4 | |
+| The hill of the black flower | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&noarrival&spot=bare | Is it a place you don't want to be? | 6.2 to 6.8 | |
 | The four lookouts and the seed rides: up to the top shelf first | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&spot=shelfTop | Does the camera swing up at the right moment? Is the ride fun? | 8.5 the views | |
 | The four new creatures on one page | https://mordis524-ctrl.github.io/tidefall/bloomland-creatures-test.html?look | Which one do you like least? | 8.5 to 9 | |
 | Clockmane, the level 17 boss, only the fight | https://mordis524-ctrl.github.io/tidefall/bloomland-giants-test.html?boss=clockmane | Too hard at 17, or right? | look 9, fight 8.5 | |
@@ -146,6 +160,7 @@ Live (switch `soulFlames`). Souls drop 50 times as often here.
 | Vesperlock, the hidden boss | https://mordis524-ctrl.github.io/tidefall/?bossTest=vesperlock&lvl=35 | The whole fight and his entrance. His door in the meadow: ?play&zone=bellwake&valeSpot=vesper&new=vesperlock&lvl=35 | 8.2 |
 | The Ice Caverns as one map, in gray | https://mordis524-ctrl.github.io/tidefall/?play&zone=iceCaverns&map=new&lvl=8 | The Ice Giant hunts you before his fight, and goes under the ice at 30% | gray, no score |
 | The Ember Depths as one map, in gray | https://mordis524-ctrl.github.io/tidefall/?play&zone=emberDepths&map=new&lvl=15 | Is it fun without art? The lava climbs behind you | gray, no score |
+| **One boss fight, then it is over** (made for a friend, Dec 25) | https://mordis524-ctrl.github.io/tidefall/boss-fight.html | Pick a hero, The Tollkeeper, his chest, an end card. About right for somebody new, too easy, too hard? | bots win at level 6; never played by a person |
 | The Drowned Keep as one map, in gray | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&map=new | **Question:** more fun than the old Keep, even in gray? The art waits for the yes. The Tollkeeper waits behind the big door at the end (straight to him: add &room=11&lvl=5) | gray, no score |
 | Two-handed weapons | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&cls=warrior&gear=Greatsword&new=twoHands | Holding and swinging with both hands | 7 to 8 |
 | The blacksmith and the Gambler | https://mordis524-ctrl.github.io/tidefall/?play&zone=applebellGreen&new=shops,weaponGems | Click the people in town | 7 to 8 |

@@ -17,7 +17,9 @@ export function createArrival(own) {
   const skip = e => { if (t > .4 && t < V.end && !(e.type === 'keydown' && (e.repeat || /^(F\d+|Shift|Control|Alt|Meta|Tab)$/.test(e.key)))) done(); }, listen = on => { for (const k of ['keydown', 'pointerdown']) (on ? addEventListener : removeEventListener)(k, skip, true); };
   function begin() { began = true; const note = takeNote(PASS.first), first = !env.hero()?.bloom?.arrived || params.has('flight'); if (!note && !test) { if (early) { lead.let(); bare(false); } return; } const p = way.at(LEAD.dandle.from); env.travelTo(...p); env.player.rotation.y = Math.PI; sweeping = first; lead.snap(); lead.start(1, first ? 46.5 : LEAD.dandle.to); lead.snap(); }
   const lean = (e, l) => { const q = ease(sat((lead.s - 30) / 5)); e.x -= .8 * q; l.x += 1.0 * q; };      // toward the left wall, so that the windmill stays in sight past the right one
-  function done() { listen(false); if (t < 0) return; t = -1; sweeping = false; own.views.drive(null); lead.stop(); env.st.frozen = 0; env.st.invuln = .6; const h = env.hero(); if (h) { (h.bloom ??= {}).arrived = 1; env.save(); } if (!told) { told = true; env.banner(land.name); } own.views.look({ from: [eye.x, eye.y, eye.z], to: [look.x, look.y, look.z], cut: true }); own.views.look(null, { seconds: 1.6 }); }
+  // two dark bars and the name of the land, as in the game's other films (css/travel.css)
+  const ui = document.createElement('div'), big = document.createElement('h1'); ui.className = 'comingOut'; ui.append(document.createElement('i'), document.createElement('i'), big); big.textContent = land.name; const sign = on => { if (on) { document.body.append(ui); void ui.offsetWidth; } ui.classList.toggle('on', on); if (!on) { big.classList.remove('on'); setTimeout(() => { if (!ui.classList.contains('on')) ui.remove(); }, 1200); } };
+  function done() { listen(false); if (t < 0) return; t = -1; sweeping = false; own.views.drive(null); lead.stop(); env.st.frozen = 0; env.st.invuln = .6; const h = env.hero(); if (h) { (h.bloom ??= {}).arrived = 1; env.save(); } sign(false); told = true; own.views.look({ from: [eye.x, eye.y, eye.z], to: [look.x, look.y, look.z], cut: true }); own.views.look(null, { seconds: 1.6 }); }
   function show(on) { for (const m of rock.over) m.visible = on; }
   return {
     ready: () => rock.ready || rock.failed, waiting: () => !(rock.ready || rock.failed), lead,
@@ -26,8 +28,8 @@ export function createArrival(own) {
       if (!began) { if (!own.views || !(rock.ready || rock.failed)) return; begin(); } lead.update(dt, p); draft.update(now);
       if (p.z > 107 && p.z < 150) { const [s, d] = way.find(p.x, p.z); if (s > 1 && s < 37 && d > 2.05 && d < 6) { const c = way.at(s), k = 2.05 / d; p.x = c[0] + (p.x - c[0]) * k; p.z = c[1] + (p.z - c[1]) * k; } }      // the rock stands closer than the slope behind it
       if (lead.on && !sweeping && lead.s > LEAD.dandle.rise) lead.let(); if (!lead.on && t < 0) lead.let();
-      if (sweeping && t < 0 && lead.s > V.at) { t = 0; blow = .001; listen(true); lead.low(); const [e, l] = lead.low(); lean(e, l); start.e.copy(e); start.l.copy(l); rush(); }
-      if (t >= 0) { t += dt; env.st.invuln = Math.max(env.st.invuln || 0, .5); env.st.led = performance.now() + 900; if (!lead.on) env.st.frozen = .2; if (t > V.title && !told) { told = true; env.banner(land.name); chord(); } if (t > V.end) done(); }
+      if (sweeping && t < 0 && lead.s > V.at) { t = 0; blow = .001; listen(true); lead.low(); const [e, l] = lead.low(); lean(e, l); start.e.copy(e); start.l.copy(l); rush(); sign(true); }
+      if (t >= 0) { t += dt; env.st.invuln = Math.max(env.st.invuln || 0, .5); env.st.led = performance.now() + 900; if (!lead.on) env.st.frozen = .2; if (t > V.title && !told) { told = true; big.classList.add('on'); chord(); } if (t > V.title + 4.6) big.classList.remove('on'); if (t > V.end) done(); }
       if (blow) { blow += dt; if (blow > 9) blow = 0; }
     },
     frame(cam, dt, now) {

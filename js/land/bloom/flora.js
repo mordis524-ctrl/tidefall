@@ -1,13 +1,11 @@
-// Everything tall that grows in the Dandledown: dandelion trees, giant poppies, flower cushions, rocks with grass hats. Where: land.plants
-// (js/data/land/bloomPlants.js). Made in code like the pink blossom tree (docs/LOOK_STANDARD.md): a crown of many painted cards, turned
-// outward, colored by their place from a deep belly to a white top. One draw per kind and square; far squares wear a lighter crown.
+// Shared tools for everything that grows in the Dandledown: a pile of corners (pot), a ramp of colors, and the painted cards that finds, rides and the pass use.
+// The dandelions and poppies: puffs.js. Grass and small flowers: cover.js. Rocks: rocks.js. Where: land.plants (js/data/land/bloomPlants.js).
 import * as THREE from 'three';
 import { breeze } from '../../graphics/materials.js';
 import { leafEdge } from '../../graphics/leafEdge.js';
 import { seen } from '../looks.js';
-import { FLORA as F } from '../../data/land/bloomColors.js';
 
-const SQUARE = 48, NEAR = 58, TAU = Math.PI * 2;
+const TAU = Math.PI * 2;
 export const stream = n => () => ((n = Math.imul(1664525, n) + 1013904223 | 0) >>> 0) / 4294967296;
 const V = (x, y, z) => new THREE.Vector3(x, y, z), C = new THREE.Color(), D = new THREE.Color();
 export function ramp(pal, v) { const t = Math.min(.999, Math.max(0, v)) * (pal.length - 1), i = t | 0, k = t - i; return C.set(pal[i]).lerp(D.set(pal[i + 1]), k * k * (3 - 2 * k)); }
@@ -79,69 +77,4 @@ export function materials() {
   const map = art();
   const cards = opens(sway(leafEdge(new THREE.MeshBasicMaterial({ map, alphaTest: .44, side: THREE.DoubleSide, vertexColors: true, toneMapped: false })), '1.'), 2.3), solid = opens(sway(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), '1.'), 2.6), petal = opens(sway(new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, toneMapped: false }), '1.'), 2.6), stone = new THREE.MeshLambertMaterial({ vertexColors: true }), flat = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, toneMapped: false });
   return { map, cards, solid, petal, stone, flat };
-}
-// ---------- the shapes: each returns [[material name, geometry], ...] ----------
-const SHAPES = {
-  puff(v, near) {
-    const r = stream(9 + v * 31), a = pot(), b = pot(), top = 6.1, bend = [.5, -.35, .7][v], R = v === 1 ? 2.35 : 2.75, P = v === 1 ? F.gold : F.white;
-    a.tube([[0, -.5, 0], [bend * .3, 1.6, .1], [bend * 1.05, 3.8, -.08], [bend, top, 0]], .40, .25, near ? 14 : 6, near ? 10 : 6, (t, q) => ramp(F.stalk, .12 + t * .8 + .13 * Math.cos(q * 5) + .1 * Math.cos(q + 2)), .10);
-    for (let i = 0; i < 9; i++) {                                     // a rosette of toothed leaves round its foot
-      const q = i / 9 * TAU + r() * .4, L = 1.7 + r() * .9, n = near ? 9 : 4, base = a.n, c = Math.cos(q), s = Math.sin(q);
-      for (let k = 0; k <= n; k++) { const t = k / n, d = .25 + t * L, y = .10 + Math.sin(t * 2.5) * .62 - t * .18, w = (.12 + .36 * Math.sin(Math.min(1, t * 1.15) * 2.7)) * (k % 2 ? .62 : 1.12) * (1 - t * .55); for (const e of [-1, 0, 1]) a.v(c * d - s * w * e, y + (e ? .05 : -.04), s * d + c * w * e, ramp(F.leaf, .15 + t * .6 + (e ? .12 : -.05) + .1 * r()), 0, 1, 0); }
-      for (let k = 0; k < n; k++) for (let e = 0; e < 2; e++) { const o = base + k * 3 + e; a.idx.push(o, o + 1, o + 3, o + 1, o + 4, o + 3); }
-    }
-    const heart = new THREE.IcosahedronGeometry(v === 1 ? .9 : .72, 1).attributes.position, hb = a.n; for (let i = 0; i < heart.count; i++) { const y = heart.getY(i); a.v(bend + heart.getX(i), top + .1 + y, heart.getZ(i), ramp(F.heart, .5 + y * .6), heart.getX(i), y, heart.getZ(i)); a.idx.push(hb + i); }
-    const n = near ? (v === 1 ? 190 : 230) : 62, size = near ? 1 : 1.75;
-    for (let i = 0; i < n; i++) {                                      // the crown
-      const y = 1 - (i + .5) / n * 2, q = i * 2.39996, u = Math.sqrt(1 - y * y), nx = u * Math.cos(q), nz = u * Math.sin(q); if (v === 2 && nx * .8 + y * .45 + .25 * Math.sin(q * 3) > .42 && r() < .93) continue;
-      const inner = i % 4 === 0, k = R * (inner ? .64 : .93 + r() * .12), sun = .47 + .42 * y + .12 * (nz - nx * .7) + (r() - .5) * .10 - (inner ? .2 : 0);
-      const flat = v === 1 ? .62 : 1; b.card(bend + nx * k, top + .1 + y * k * flat + (v === 1 ? .25 : 0), nz * k, (v === 1 ? 1.5 : 1.42) * size * (.86 + r() * .3), nx + (r() - .5) * .3, y + (v === 1 ? .55 : .12), nz + (r() - .5) * .3, r() * TAU, inner && v !== 1 ? ramp(F.glow, sun + .35) : ramp(P, sun), v === 1 ? 2 : i % 3 ? 0 : 1);
-    }
-    ducks(a, bend, top, R); ducks(b, bend, top, R);
-    return [['solid', a.done()], ['cards', b.done()]];
-  },
-  poppy(v, near) {
-    const r = stream(40 + v * 13), a = pot(), b = pot(), P = F.poppies[v], top = 3.5, bend = [.35, -.3, .5, -.45][v];
-    a.tube([[0, -.4, 0], [bend * .1, 1.2, 0], [bend * 1.2, 2.6, .1], [bend, top, .16]], .17, .10, near ? 10 : 5, 6, (t, q) => ramp(F.stalk, .1 + t * .5 + .14 * Math.cos(q * 3)), .12);
-    for (let i = 0; i < 6; i++) { const q = i / 6 * TAU + r(), L = 1.0 + r() * .5, base = a.n, c = Math.cos(q), s = Math.sin(q); for (let k = 0; k <= 5; k++) { const t = k / 5, w = .22 * Math.sin(Math.min(1, t * 1.2) * 2.8) * (k % 2 ? .7 : 1.15) + .02; for (const e of [-1, 1]) a.v(c * (t * L + .1) - s * w * e, .1 + Math.sin(t * 2.7) * .55, s * (t * L + .1) + c * w * e, ramp(F.leaf, .2 + t * .6 + e * .08), 0, 1, 0); } for (let k = 0; k < 5; k++) { const o = base + k * 2; a.idx.push(o, o + 1, o + 2, o + 1, o + 3, o + 2); } }
-    const N = near ? 9 : 4, W = near ? 8 : 4;                          // two rings of wide, ruffled petals, open to the sky
-    for (let ring = 0; ring < 2; ring++) for (let i = 0; i < 4; i++) {
-      const q0 = i / 4 * TAU + ring * .79 + .2, base = b.n, L = ring ? 1.18 : 1.5, up = ring ? .95 : .52;
-      for (let k = 0; k <= N; k++) for (let w = 0; w <= W; w++) { const t = k / N, e = w / W * 2 - 1, q = q0 + e * .92 * Math.sin(Math.min(1, t * 1.25 + .1) * 1.62), edge = 1 - .13 * e * e, d = Math.sin(t * 1.5) * L * edge, y = top + .1 + (t ** 1.7) * up * L + .10 * Math.sin(e * 7 + i * 2 + ring) * t * t; b.v(bend + Math.cos(q) * d, y, .16 + Math.sin(q) * d, ramp(P, .06 + t * .9 + .07 * Math.sin(e * 16) * t + (ring ? .05 : 0) - .10 * Math.sin(q))); }
-      for (let k = 0; k < N; k++) for (let w = 0; w < W; w++) { const o = base + k * (W + 1) + w; b.idx.push(o, o + 1, o + W + 1, o + 1, o + W + 2, o + W + 1); }
-    }
-    const h = new THREE.IcosahedronGeometry(.30, 1).attributes.position, hb = b.n; for (let i = 0; i < h.count; i++) { const y = h.getY(i); b.v(bend + h.getX(i), top + .3 + y * .8, .16 + h.getZ(i), ramp(F.pod, .5 + y * 1.5)); b.idx.push(hb + i); }
-    for (let i = 0; i < (near ? 22 : 0); i++) { const q = i / 22 * TAU, d = .46 + .12 * (i % 3), y = top + .42 + .1 * (i % 2); for (const [u, w] of [[-.045, 0], [.045, 0], [0, .1]]) b.v(bend + Math.cos(q) * d - Math.sin(q) * u, y + w, .16 + Math.sin(q) * d + Math.cos(q) * u, C.set(i % 2 ? '#ffd84a' : '#4a1838')); const o = b.n - 3; b.idx.push(o, o + 1, o + 2); }
-    ducks(a, bend, top, 1.5); ducks(b, bend, top, 1.5);
-    return [['solid', a.done()], ['petal', b.done()]];
-  },
-  cushion(v, near) {
-    const r = stream(60 + v * 17), b = pot(), P = F.cushions[v], n = near ? 74 : 22;
-    for (let i = 0; i < n; i++) { const y = 1 - (i + .5) / n * 1.05, q = i * 2.39996, u = Math.sqrt(Math.max(0, 1 - y * y)), k = .92 + r() * .16, green = i % 4 === 3; const x = u * Math.cos(q) * 1.18 * k, z = u * Math.sin(q) * k; b.card(x, .05 + y * .74 * k, z, (green ? .85 : .62) * (near ? 1 : 1.6) * (.85 + r() * .35), x + (r() - .5) * .4, y + .35, z + (r() - .5) * .4, r() * TAU, ramp(green ? F.leaf : P, .08 + .78 * y + .10 * (z - x) + (r() - .5) * .16), 3); }
-    return [['cards', b.done()]];
-  },
-  rock(v) {
-    const a = pot(), g = new THREE.IcosahedronGeometry(1, 4), P = g.attributes.position, n = V(), k = v * 7.7 + 1, sum = new Map(), key = p => p.map(q => Math.round(q * 200)).join();
-    const f = (x, y, z) => { const flat = [.86, 1.3, .62][v], m = .80 + .17 * Math.sin(x * 2.3 + k) * Math.sin(z * 2.1 + k * 2) + .11 * Math.sin(y * 4.1 + x * 3 + k) + .05 * Math.sin(z * 7 + k), ledge = 1 + .07 * Math.sign(Math.sin(y * 7.5 + k + .6 * Math.sin(x * 2))); return [x * m * ledge * 1.05, Math.max(-.35, Math.min(.86, y * 1.06) * m * flat) + .2, z * m * ledge * .95]; }, T = [];
-    for (let i = 0; i < P.count; i++) T.push(f(P.getX(i), P.getY(i), P.getZ(i)));
-    for (let i = 0; i < T.length; i += 3) { const A = V(...T[i + 1]).sub(V(...T[i])), B = V(...T[i + 2]).sub(V(...T[i])); n.crossVectors(A, B); for (let q = 0; q < 3; q++) { const o = key(T[i + q]); sum.set(o, (sum.get(o) || V(0, 0, 0)).add(n)); } }
-    for (const t of T) { n.copy(sum.get(key(t))).normalize(); const y = t[1] * 3.4 + .5 * Math.sin(t[0] * 2 + k) + v, hat = n.y > .62 + .12 * Math.sin(t[0] * 11 + t[2] * 7) && t[1] > .3, c = hat ? ramp(F.hat, .1 + .5 * n.y + .1 * Math.sin(t[0] * 9 + t[2] * 5)) : ramp(F.rock, .46 + .44 * Math.sin(y * 1.9) + .14 * n.y - .25 * Math.max(0, .35 - t[1])); a.idx.push(a.v(...t, c.multiplyScalar(hat ? .85 : .8), n.x, n.y, n.z)); }
-    return [['stone', a.done()]];
-  },
-};
-export function createFlora({ land, H, root }) {
-  const M = materials(), kinds = new Map(), squares = new Map(), m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = V(0, 1, 0);
-  for (const p of land.plants) { const k = Math.floor(p.x / SQUARE) + ',' + Math.floor(p.z / SQUARE); if (!squares.has(k)) squares.set(k, { x: (Math.floor(p.x / SQUARE) + .5) * SQUARE, z: (Math.floor(p.z / SQUARE) + .5) * SQUARE, list: new Map() }); const s = squares.get(k), id = p.kind + p.v; if (!s.list.has(id)) s.list.set(id, []); s.list.get(id).push(p); }
-  const shape = (kind, v, near) => { const id = kind + v + near; if (!kinds.has(id)) kinds.set(id, SHAPES[kind](v, near)); return kinds.get(id); };
-  for (const s of squares.values()) {
-    s.near = new THREE.Group(); s.far = new THREE.Group();
-    for (const [, list] of s.list) for (const [g, near] of [[s.near, true], [s.far, false]]) for (const [mat, geo] of shape(list[0].kind, list[0].v, near)) {
-      if (!near && (list[0].kind === 'cushion' && list[0].v % 2)) continue;
-      const o = new THREE.InstancedMesh(geo, M[mat], list.length); list.forEach((p, i) => o.setMatrixAt(i, m.compose(V(p.x, H.groundAt(p.x, p.z) - .05, p.z), q.setFromAxisAngle(up, p.a), V(p.s, p.s, p.s))));
-      o.computeBoundingSphere(); o.boundingSphere.radius += 1; o.castShadow = near && mat !== 'petal'; o.receiveShadow = near && mat !== 'cards' && mat !== 'petal'; o.userData.painted = true; o.matrixAutoUpdate = false; g.add(o);
-    }
-    s.near.visible = false; root.add(s.near, s.far);
-  }
-  const warm = () => [['puff', 0], ['poppy', 0], ['rock', 0]].flatMap(([k, v]) => shape(k, v, true).map(([mat, geo]) => { const o = new THREE.InstancedMesh(geo, M[mat], 1); o.setMatrixAt(0, m.identity()); o.castShadow = mat !== 'petal'; o.receiveShadow = mat !== 'cards' && mat !== 'petal'; return o; }));
-  return { M, shape, squares, warm, update(dt, t, p) { for (const s of squares.values()) { const n = Math.hypot(s.x - p.x, s.z - p.z + 6) < NEAR; if (n !== s.near.visible) { s.near.visible = n; s.far.visible = !n; } } } };
 }

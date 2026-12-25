@@ -1,5 +1,7 @@
 // DUNGEON MAPS IN PLAIN GRAY (js/kit/mapKit.js, js/runs/keepLooks.js): the colors of the test look. Art comes later (job 18).
 // Low ground is cool and dark, high ground is light and warm, so you can read where the water will not reach.
+import { NEW } from './newLooks.js';
+import { KEEP_PAINT } from './keepArt.js';
 export const MAP_GRAY = {
   low: '#8a97ad', high: '#e2dccf', deep: '#6f7d99', side: '#4a5068', edge: '#cdbf9c', sand: '#b7a27c',
   // plain blocks lie in full sun: anything lighter than this turns white
@@ -9,6 +11,7 @@ export const MAP_GRAY = {
   seaTop: '#2f9fb0', seaDeep: '#0d4a68', foam: '#a9ece4', bed: '#123a55', roof: '#4f7488', look: '#5fd0cc', window: '#ffb85a',
   wet: '#2f6f8f', drip: '#7fe6ff', dry: '#a08f78', coat: '#25b5ac', gold: '#ffc650', tag: '#ffe2ab',
 };
+if (NEW.demoKeep) Object.assign(MAP_GRAY, KEEP_PAINT);   // THE NEW KEEP: the demo's only dungeon is painted; everything that moves in it (js/runs/keepLooks.js, mapLooks.js) takes its colors from here
 // The same plain shapes in the other two dungeons (`look` in a map file)
 export const MAP_LOOKS = {
   gray: MAP_GRAY,

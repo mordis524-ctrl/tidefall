@@ -1,7 +1,7 @@
 // THE DANDLEDOWN (working name): the first land attached to Bellwake Vale, as data. Design: docs/BLOOMLAND.md.
 // Meters: x east, z south, north is uphill. h = height. Its edge is a cliff above a sea of clouds.
 // Change a number here and the ground, the walking, the paint, the map and the checks follow: node tools/land/check.mjs bloomland
-import { brushRibbons, brushPlaces, grow } from './bloomPlants.js';
+import { brushPaths, brushRibbons, brushPlaces, grow } from './bloomPlants.js';
 import { FINDS, RIDES } from './bloomFinds.js';
 import { PAINTS, SKINS, COLORS, LOOK } from './bloomColors.js';
 
@@ -46,8 +46,8 @@ function hills(x, z) {
   { const c = -101 + 5 * Math.sin(x * .05 + 1) + 2 * Math.sin(x * .16), up = ease(c, c - 3.6, z); h = mix(h, 27 + 3.4 * (n1 - .45) + 1.2 * (n2 - .5) + 3 * ease(-150, -190, z), up); }
   // Clockmane's Knoll: a round hill with a flat, sunny top
   { const d = Math.hypot(x - CLOCK[0], z - CLOCK[1]); h = mix(h, LEVELS.clock, 1 - line(23, 23 + 13 + 12 * ease(CLOCK[1] - 26, CLOCK[1] + 6, z), d) ** .9); }
-  // Millstone Hill: the highest round hill
-  { const d = Math.hypot(x - MILL[0], z - MILL[1]) + 1.2 * Math.sin(Math.atan2(x - MILL[0], z - MILL[1]) * 3 + 1) * line(12, 30, Math.hypot(x - MILL[0], z - MILL[1])); h = Math.max(h, mix(LEVELS.mill, 8, line(13, 51, d))); h = mix(h, LEVELS.mill, ease(15, 11, d)); }
+  // Millstone Hill: the highest round hill (min(h, 8): until Dec 25 it lifted the whole land to 8 m, there were no waves in the Ribbons and Napwater lay under the grass)
+  { const d = Math.hypot(x - MILL[0], z - MILL[1]) + 1.2 * Math.sin(Math.atan2(x - MILL[0], z - MILL[1]) * 3 + 1) * line(12, 30, Math.hypot(x - MILL[0], z - MILL[1])); h = Math.max(h, mix(LEVELS.mill, Math.min(h, 8), line(13, 51, d))); h = mix(h, LEVELS.mill, ease(15, 11, d)); }
   // the Bare Hill: a table of rock behind a gap, and one ridge that leads over
   { const d = Math.hypot(x - BARE[0], z - BARE[1]) + 1.6 * Math.sin(Math.atan2(x - BARE[0], z - BARE[1]) * 5), [r, t] = toPath([[62, -124], [74, -122], [89, -125.4]], x, z);
     h = mix(h, 9, ease(46, 41, d)); h = mix(LEVELS.bare, h, ease(27, 30.5, d)); if (d > 23) h = mix(mix(27.5, LEVELS.bare, line(.08, .92, t)), h, ease(3.8, 5.8, r + .8 * (n2 - .5))); }
@@ -55,8 +55,8 @@ function hills(x, z) {
   { const dx = x - HOLLOW[0], dz = z - HOLLOW[1], d = Math.hypot(dx, dz * 1.15), a = Math.atan2(dx, dz), way = ease(1.05, .45, Math.abs(a - .75)), rim = 14 + 1.2 * Math.sin(a * 4);
     h = mix(LEVELS.hollow + .5 * (n2 - .5), mix(Math.max(h, 7.5 * ease(4, -10, dz)), h, way), mix(ease(rim, rim + 3.2, d), line(rim - 3, rim + 22, d), way)); }
   // the brook's bed, and the pool under the falls
-  { const [d, t] = toPath(BROOK, x, z); if (d < 17) { const bed = slope([[1, 6.5], [.9, 6.3], [.7, 5.4], [.45, 4.3], [.2, 2.8], [.08, 1.8], [0, 1.4]], 1 - t); h = mix(bed - .5, mix(Math.min(h, bed + 1.6), h, ease(5, 17, d)), ease(1.3, 5, d)); } }
-  for (const [a, b] of FORDS) { const [, t] = toPath(BROOK, a, b), bed = slope([[1, 6.5], [.9, 6.3], [.7, 5.4], [.45, 4.3], [.2, 2.8], [.08, 1.8], [0, 1.4]], 1 - t); h = mix(bed + .06, h, ease(2.3, 4.2, Math.hypot(x - a, z - b))); }
+  { const [d, t] = toPath(BROOK, x, z); if (d < 17) { const bed = slope([[1, 6.5], [.9, 6.3], [.7, 5.4], [.45, 4.3], [.2, 2.8], [.08, 1.8], [0, 1.4]], 1 - t); h = mix(bed - .5, mix(Math.min(Math.max(h, bed + 1 - 4 * ease(LAKE.r + 9, LAKE.r + 1, Math.hypot(x - LAKE.at[0], (z - LAKE.at[1]) * 1.12))), bed + 1.6), h, ease(5, 17, d)), ease(1.3, 5, d)); } }
+  for (const [a, b] of FORDS) { const [, t] = toPath(BROOK, a, b), bed = slope([[1, 6.5], [.9, 6.3], [.7, 5.4], [.45, 4.3], [.2, 2.8], [.08, 1.8], [0, 1.4]], 1 - t); h = mix(bed - .06, h, ease(2.3, 4.2, Math.hypot(x - a, z - b))); }
   { const d = Math.hypot(x - 65, z + 25); h = mix(6.2, h, ease(4.5, 9, d)); }
   // the bluff the falls come down from
   { const d = Math.hypot(x - 73, (z + 45) * 1.05) + 1.3 * Math.sin(Math.atan2(x - 73, z + 45) * 4 + 1); h = mix(Math.max(h, 22 + 1.5 * (n1 - .5)), h, ease(10.5, 14, d)); }
@@ -66,7 +66,7 @@ function hills(x, z) {
   // the Tooth: a needle of rock on the middle shelf, with a way over to it from the top
   { const d = Math.hypot(x - TOOTH[0], z - TOOTH[1]) + .6 * Math.sin(Math.atan2(x - TOOTH[0], z - TOOTH[1]) * 5); h = mix(27.6, h, ease(4.8, 7.2, d)); }
   // the south wall: the balcony, and the cliff the pass is cut into
-  { const c = 96.5 + 2.6 * Math.sin(x * .07 + .6) + 1.4 * Math.sin(x * .21), wall = ease(c, c + 3.4, z); h = mix(h, mix(15, 27 + 5 * n1, ease(108, 114, z + 2 * Math.sin(x * .2))), wall);
+  { const c = 96.5 + 2.6 * Math.sin(x * .07 + .6) + 1.4 * Math.sin(x * .21), wall = ease(c, c + 3.4, z); const crown = 26 + 5 * n1 + ease(18, 44, Math.abs(x + 8)) * (9 * noise(x / 23 + 9, 3) + 5 * Math.sin(x * .11 + 1)) - 4 * ease(40, 62, Math.abs(x + 4)); h = mix(h, mix(15, crown, ease(108, 114 + 5 * noise(x / 9, 7), z + 2 * Math.sin(x * .2))), wall);        // a broken line against the sky, not a wall with a flat top
     const [d, t] = toPath(PASS, x, z), w = 3.1 + .7 * Math.sin(z * .5) + 9 * ease(116, 106, z); if (z > 99) h = mix(mix(14, 15, t), h, ease(w, w + 3, d)); }
   // the edge of the world
   const e = inland(x, z); return e > 4.6 ? h : Math.max(-42, h - 76 * line(0, 6, 4.6 - e) ** 2.3);      // the lip bends over softly, so the edge is a curve and not a stair
@@ -129,7 +129,9 @@ const secrets = [
 const overlooks = [
   { id: 'look', name: 'First Look', at: [-8, 101.6], r: 3, eye: [0, 7.5, 10], to: [0, 13, -90] },
   { id: 'mill', name: 'All of it, from Millstone Hill', at: [8, -42], r: 3, eye: [-1, 5, -6.5], to: [-10, 8, 90] },
-  { id: 'shelf', name: 'The Shelves', at: [160, 14], r: 3, eye: [6, 5, 7], to: [20, 14, -50] },
+  { id: 'puffs', name: 'The first of the tall ones', at: [-71, 52], r: 3, room: 4, eye: [8, 2.0, 4.5], to: [-128, 21, 22] },
+  { id: 'napwater', name: 'Napwater', at: [-95, 71], r: 3, room: 4, eye: [3.4, 5.2, 8.5], to: [-122, 5, 30] },
+  { id: 'shelf', name: 'The Shelves', at: [160, 14], r: 3, eye: [5, 4.2, 8], to: [122, 25, -110] },
   { id: 'brink', name: 'The end of the world', at: [14, -184], r: 3, eye: [0, 6, 10], to: [10, 10, -400] },
 ];
 const bosses = [{ id: 'clockmane', name: 'Clockmane', at: CLOCK, r: 20, level: 17 }, { id: 'pickmenot', name: 'The Pick-Me-Not', at: BARE, r: 24, level: 34 }];
@@ -148,16 +150,18 @@ const camps = [
 const roadNear = (x, z, r) => roads.some(o => toPath(o.pts, x, z)[0] < o.w / 2 + r);
 function near(x, z, what) {      // no tree near a path, a camp, a boss, a view or anything one can find
   const t = what === 'tree', d = (p, r) => Math.hypot(p[0] - x, p[1] - z) < r;
-  return bosses.some(b => d(b.at, b.r + (t ? 13 : 2))) || camps.some(c => d(c.at, t ? 8.5 : 5)) || spots.some(s => d(s.at, t ? 5 : 3)) || secrets.some(s => d(s.at, 3.5)) || FINDS.some(f => d(f.at, t ? 6 : f.room || 4)) || overlooks.some(o => d(o.at, t ? 17 : 7) || (t && z < o.at[1] + 2 && o.id === 'look' && Math.abs(x - o.at[0]) < 16 && z > 60))
+  return bosses.some(b => d(b.at, b.r + (t ? 13 : 2))) || camps.some(c => d(c.at, t ? 8.5 : 5)) || spots.some(s => d(s.at, t ? 5 : 3)) || secrets.some(s => d(s.at, 3.5)) || FINDS.some(f => d(f.at, t ? 6 : f.room || 4)) || overlooks.some(o => d(o.at, o.room ?? (t ? 17 : 7)) || (t && z < o.at[1] + 2 && o.id === 'look' && Math.abs(x - o.at[0]) < 16 && z > 60))
     || d(HOLLOW, 19) || (t && toPath([[56, -124], [74, -122], [90, -126]], x, z)[0] < 11) || d(LAKE.at, LAKE.r + 1) || d(FALLS, t ? 13 : 7) || d(TOOTH, 9) || toPath(BROOK, x, z)[0] < (t ? 6 : 3.4) || roadNear(x, z, t ? 2.6 : .9) || Math.abs(ground(x, z + 3) - ground(x, z)) > (t ? 1.8 : 9) || bridges.some(b => toPath([b.a, b.b], x, z)[0] < 6);
 }
 for (const r of RIDES) spots.push({ id: 'seed.' + r.id, name: 'A giant seed', at: r.from, map: 'wing', small: true }), secrets.push({ id: 'down.' + r.id, at: r.to });
-const { plants, solids } = grow({ land: { mill: { at: MILL } }, ground, inland, near });
+const { plants, solids } = grow({ land: { mill: { at: MILL }, lion: CLOCK }, ground, inland, near, paths: [...roads.map(r => r.pts), ...ramps.map(r => r.pts)],
+  open: [...camps.map(c => [...c.at, 5]), ...spots.map(s => [...s.at, 2.5]), ...FINDS.map(f => [...f.at, 3.5]), ...bosses.map(b => [...b.at, b.r]), ...overlooks.map(o => [...o.at, 3])] });
 solids.push({ kind: 'mill', x: MILL[0], z: MILL[1], r: 7 });      // the real windmill (switch `windmill`) is wider than the stand-in
 const box = (a, b, c, d) => [[a, b], [c, b], [c, d], [a, d]];
+export const SHAPE = { BARE, PASS, HOLLOW, FALLS, ramps, roads, bridges, along, toPath, dice };          // for tools/land/bakeCliffs.mjs
 export const BLOOMLAND = {
   id: 'bloomland', name: 'The Dandledown', start: [-5, 141.5], bounds: [-195, -210, 195, 156], mapSize: 200, step: .5, lattice: 1.25, dab: 1.1,
-  sea: -36, water: -30, wild: ground, moon: [-.42, .78, .46], farFog: .0012, bossGround: CLOCK,
+  sea: -36, water: -30, wild: ground, moon: [-.58, .66, .42], farFog: .0021, bossGround: CLOCK,
   outline: null, coast: EDGE, lake: { ...LAKE, y: 1.55 }, brook: BROOK,
   terraces: [], stairs: [], ramps, roads, bridges, plots: [], solids, plants, finds: FINDS, rides: RIDES, spots, secrets, overlooks, camps, bosses, forbidden: [Array.from({ length: 20 }, (_, i) => [LAKE.at[0] + Math.sin(i / 20 * 6.2832) * (LAKE.r - 3.5), LAKE.at[1] + Math.cos(i / 20 * 6.2832) * (LAKE.r - 3.5) / 1.12])],
   mill: { at: MILL, r: 5.2 },
@@ -168,5 +172,5 @@ export const BLOOMLAND = {
   ],
   campRules: { place: 34, remove: 52, leash: 27, again: 260, loot: { gold: [10, 18], stones: 1, potions: 1 } },
   paints: PAINTS, skins: SKINS, ...COLORS, look: LOOK,
-  brush: (land, tools) => { brushRibbons(land, tools); brushPlaces(land, tools); }, paintAt: (x, z) => { const u = x + 4 * Math.sin(z * .19), v = z + 4 * Math.sin(x * .17); if (Math.hypot(u - BARE[0], v - BARE[1]) < 34) return 'bare'; if (v < -103) return 'brink'; if (u > 78 && v < 94 && v > -92) return 'shelf'; if (u < -66 && v > -44) return 'puff'; if (v < -14) return 'hill'; return 'ribbon'; },
+  brush: (land, tools) => { brushPaths(land, tools); brushRibbons(land, tools); brushPlaces(land, tools); }, paintAt: (x, z) => { const u = x + 4 * Math.sin(z * .19), v = z + 4 * Math.sin(x * .17); if (Math.hypot(u - BARE[0], v - BARE[1]) < 34) return 'bare'; if (v < -103) return 'brink'; if (u > 78 && v < 94 && v > -92) return 'shelf'; if (u < -66 && v > -44) return 'puff'; if (v < -14) return 'hill'; return 'ribbon'; },
 };

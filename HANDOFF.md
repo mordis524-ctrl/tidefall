@@ -1,5 +1,18 @@
 # Handoff
 
+## 2026-12-25 (4 am) - Claude (Opus 5.6): the Dandledown gets its look, on main, off (`bloomland`)
+- **New:** tall glowing dandelions that lean aside for you (nothing turns see-through), a 13 second first look out of the pass, a stone arch and islands on the horizon, clouds, a lake (a wrong formula had buried it and pressed the whole land flat), a real waterfall, sculpted cliffs, shade of clouds over the hills, blue air over deep drops, the black flower's hill with roots and glowing cracks. Files and rules: docs/BLOOMLAND.md, "The look".
+- **Scores, twenty pictures, a fresh helper each time:** 5.4 before, 6.8 to 7.0 now. Weakest: cliffs seen from above, empty lawns.
+- **Checked:** every place can be reached, 60 walkers never stuck, no program built in play, no page errors, the normal game with the switch off (title, Bellwake, the pass, the Keep, Redmoon), both boss pages, ad blocker lists.
+- **Not checked:** the real frame rate, a person playing, two players, sound.
+- **After any change to heights or paths:** `node tools/land/bakeCliffs.mjs`.
+
+## 2026-12-25 (2 am) - Claude (Opus 5.6): the new Keep in the demo, bosses that make you move, boss deaths, on main, all off
+- **Three switches:** `demoKeep` (turns on the other two), `movingBosses`, `bossDeaths`. Everything about them, with the bot numbers: docs/handover/demo-keep.md.
+- **Without a switch:** a boss whose entrance was skipped early is no longer invisible; the second boss of a run gives his treasure; `COOP.build` 27.
+- **Not checked:** a person playing, real FPS, sounds by ear, two real computers.
+- **Next:** his answers in docs/TEST_LINKS.md, his FPS number, then `demoKeep: true`.
+
 ## 2026-12-25 (12:50 am) - Claude (Opus 5.6): how the Warrior and the Rogue stand, live
 - **The owner:** they stand "weirdly bent". The bodies are fine, the pose was wrong. New standing clips: one weapon, two weapons, and `IdleBig` for very big swords (`stance: 'big'` in NEW_ARMS, js/looks/stand.js picks it). Why and by which rules: docs/research/18-how-heroes-stand.md.
 - **`tools/blender-heroes/rig/stances.py`** swaps only the standing clips in finished files. **Order after a rebuild: build.py, dualwield.py, wrists.py, stances.py** (the Warrior with `--raw`, his skirt hangs from his legs; raw model: branch claude/warrior-remake).

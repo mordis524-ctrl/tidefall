@@ -5,14 +5,18 @@ import { glowTex, toonRamp } from '../core.js';
 import { MAP_GRAY as C } from '../data/mapLooks.js';
 import { sheet, waterMat } from './mapLooks.js';
 import { grayDoor } from './mapDoor.js';
+import { NEW } from '../data/newLooks.js';
+import { bellGeo } from '../kit/keepArt.js';
+import { campfire } from '../demo/campfire.js';   // THE NEW KEEP
 
 export function createKeepLooks({ scene, layout: L, groundY, burst, realDoor }) {
   const mats = {}, toon = c => mats[c] ??= new T.MeshToonMaterial({ color: c, gradientMap: toonRamp }), light = c => mats['!' + c] ??= new T.MeshBasicMaterial({ color: c, toneMapped: false });
   const add = (g, m, x, y, z, to = scene) => { const o = new T.Mesh(g, m); o.position.set(x, y, z); o.castShadow = m.isMeshToonMaterial; o.userData.painted = true; to.add(o); return o; };
   const halo = (x, y, z, c, s, flat) => { const m = new T.MeshBasicMaterial({ map: glowTex, color: c, transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false }), o = add(new T.PlaneGeometry(s, s).rotateX(flat ? -Math.PI / 2 : -.7), m, x, y, z); return o; };
   let P = null, wheel = null, wheelTo = 0, basins = [], tower = null, ropes = [], bells = { sand: [], bells: [] }, coat = null, piles = [], coin = null, altar = null, slid = 0, slideTo = 0, door = null, hung = [], wetUp = false;
-  const bellG = new T.ConeGeometry(1, 1.6, 12, 1, true), ringT = [];
-  function bell(p, k, big) { const s = [.55, .8, 1.1][k] * (big ? 1 : .55), y = groundY(p.x, p.z), g = new T.Group(); g.position.set(p.x, y + (big ? 2.3 : .3) * (big ? 1 : 1), p.z); scene.add(g); add(bellG, mats.bell ??= new T.MeshToonMaterial({ color: C.bell, gradientMap: toonRamp, side: T.DoubleSide }), 0, big ? 0 : s * .5, 0, g).scale.setScalar(s * .7); if (big) { for (const e of [-1, 1]) add(new T.BoxGeometry(.14, 3.4, .14), toon(C.dark), p.x + e * 1, y + 1.7, p.z - .2); add(new T.BoxGeometry(2.3, .16, .16), toon(C.dark), p.x, y + 3.35, p.z - .2); }
+  const ART = NEW.demoKeep, bellG = ART ? bellGeo().translate(0, -.5, 0) : new T.ConeGeometry(1, 1.6, 12, 1, true), ringT = [];
+  let fire = null; if (ART) { const c = L.by.cross.c; fire = campfire({ size: .95, seed: 4 }); fire.root.position.set(c[0], groundY(c[0], c[1]), c[1]); scene.add(fire.root); }
+  function bell(p, k, big) { const s = [.55, .8, 1.1][k] * (big ? 1 : .55), y = groundY(p.x, p.z), g = new T.Group(); g.position.set(p.x, y + (big ? 2.3 : .3) * (big ? 1 : 1), p.z); scene.add(g); add(bellG, mats.bell ??= new T.MeshToonMaterial({ color: ART ? '#ffffff' : C.bell, vertexColors: ART, gradientMap: toonRamp, side: T.DoubleSide }), 0, big ? 0 : s * .5, 0, g).scale.setScalar(s * (ART ? 1.05 : .7)); if (big) { for (const e of [-1, 1]) add(new T.BoxGeometry(.14, 3.4, .14), toon(C.dark), p.x + e * 1, y + 1.7, p.z - .2); add(new T.BoxGeometry(2.3, .16, .16), toon(C.dark), p.x, y + 3.35, p.z - .2); }
     return { g, glow: halo(p.x, y + .1, p.z, '#ffd98a', big ? 4.6 : 3.4, true), up: halo(p.x, y + (big ? 2.2 : .7), p.z + .5, '#ffe6b0', big ? 2.6 : 2, false), t: 9 }; }
 
   function build(spots) {
@@ -49,7 +53,7 @@ export function createKeepLooks({ scene, layout: L, groundY, burst, realDoor }) 
       basins.forEach((b, i) => { b.o.position.y = i ? w.east : w.west; b.o.visible = b.o.position.y > .02; b.m.uniforms.t.value = t; }); tower.o.position.y = w.up; tower.o.visible = w.up > .02; tower.m.uniforms.t.value = t;
       for (const r of ropes) { r.y += ((r.pulled ? -1 : 0) - r.y) * Math.min(1, dt * 5); r.g.position.y = groundY(r.x, r.z) + r.y * .5; r.drops.forEach((d, i) => { const k = (t * (wetUp ? 1.4 : .7) + i / 3) % 1; d.position.y = 2.6 * (1 - k * k); d.visible = !r.pulled && (wetUp || i === 0); }); if (r.drops.length) r.pool.material.opacity = r.pulled ? .1 : wetUp ? .8 : .4; }
       for (const set of [bells.sand, bells.bells]) for (const b of set) { b.t += dt; const k = Math.max(0, 1 - b.t / 1.3); b.glow.material.opacity = k * .9; b.up.material.opacity = k * .8; b.g.rotation.z = Math.sin(b.t * 14) * .3 * k; }
-      door?.move(S.open.final && S.st[L.by.end.i] !== 'active', dt);
+      fire?.update(dt); door?.move(S.open.final && S.st[L.by.end.i] !== 'active', dt);
       slideTo = S.open.altar ? 1 : 0; slid += (slideTo - slid) * Math.min(1, dt * 1.4); altar.position.x = L.by.chapel.c[0] + slid * 5.6;
     },
   };

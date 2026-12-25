@@ -11,7 +11,7 @@ export function claimOverflow(h,bag){
 // event = {zone, zoneName, enemy, level, tier}: level and tier = the boss's (js/scaling.js chestGold).
 // stones = [{stone, rank}] (1-2 Tidestones per boss): they go straight into the hero's stone pouch and show as treasure cards.
 export function award(h,run,event,gear,first,random=Math.random,stones=[]){
-  if(h.treasure?.id===run.id)return null;
+  if(h.treasure?.id===run.id&&h.treasure.enemy===event.enemy)return null;   // two bosses in one dungeon: each has his own treasure (what the first one left unopened is in h.overflow already)
   const gold=chestGold(Array.from({length:t.goldRolls},()=>t.min+Math.floor(random()*(t.max-t.min))).reduce((a,b)=>a+b,0),event.level,event.tier);   // SCALING: x boss level and tier
   const sigils=run.test?0:(first?t.first:t.repeat)+(run.died?0:t.flawless);
   h.currency.bossSigils+=sigils;
