@@ -68,7 +68,7 @@ When he asks what there is to test on Dec 25, start here. He asked for quick yes
 | 9 | Was the Tollkeeper too hard? | |
 | 10 | Did you each get your own loot? | |
 | 11 | Did you both make it back to town? | |
-| 12 | Did it stay smooth on both computers? | |
+| 12 | Did it stay smooth on both computers? | **Not on her laptop, on High** (Dec 25, 1:19 am, her problem report, alone in Applebell in the demo): 16 FPS. Intel Iris Xe, Windows, Chrome 159, 1707 x 906 at 1.5. **On Low: 60 FPS** (his word, 6:45 am), so Low is enough for a laptop without a graphics card. Not known: whether `lightFoes,fewLamps,autoSharp` were on when she got 60. The game starts everybody on High (js/graphics/preferences.js), but the owner's rule is that nobody should have to touch a setting: suggested to him, not decided, that the game picks Low by itself on such computers |
 | 13 | Would your friend play it again? | |
 
 **Alone, still open:** the small fixes from his first demo run (row "Small fixes" under "Everything else"). Sent to him on Dec 25, 12:15 am, not played yet. Turn them on for everybody, yes or no?
