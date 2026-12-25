@@ -43,8 +43,10 @@ export function carve(draw,seed=381){
 export const finish=new T.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:1});
 // The same paint for small things (lamps, posts, stones, signs): they never open up for the hero, only trunks, houses and gates do (js/bellwake/visibility.js).
 const small=finish.clone();
-export function paintFor(geo){if(!NEW.heroMark)return finish;if(!geo.boundingBox)geo.computeBoundingBox();const b=geo.boundingBox;return b.max.y-b.min.y<4.2&&Math.max(b.max.x-b.min.x,b.max.z-b.min.z)<3.2?small:finish;}
-export const isFinish=m=>m===finish||m===small;
+// DEMO FIXES: the trunks have a paint of their own, the only one in the Vale that opens for the hero (js/bellwake/visibility.js). Rocks, signs, walls and rails stay whole
+export const bark=finish.clone();
+export function paintFor(geo){if(NEW.demoFix)return geo.userData.trunk?bark:finish;if(!NEW.heroMark)return finish;if(!geo.boundingBox)geo.computeBoundingBox();const b=geo.boundingBox;return b.max.y-b.min.y<4.2&&Math.max(b.max.x-b.min.x,b.max.z-b.min.z)<3.2?small:finish;}
+export const isFinish=m=>m===finish||m===small||m===bark;
 export const sculpture=draw=>new T.Mesh(carve(draw),finish);
 
 export function flowers(pal){

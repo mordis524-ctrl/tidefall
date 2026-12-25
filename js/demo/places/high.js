@@ -5,11 +5,14 @@ import {paint as p,regions,stream} from '../../zones/bellwake.js';
 import {carve,finish,paintFor,flowers,crag,torch} from '../../bellwake/carve.js';
 import {orchard,petals,meadow,cushion} from '../../bellwake/bloom.js';
 import {glowTex} from '../../core.js';
+import {NEW} from '../../data/newLooks.js';
 import {placeSfx} from '../../audio/demoPlaces.js';
 import {way,TOP,HALF,EDGE,HIGH_SITE,HIGH_SPOT,HIGH_START,SOLID,highAt,onWay,onHill} from '../../data/demo/high.js';
 import {hillBody} from './hillGround.js';
 import {createFarVale} from './farVale.js';
 
+// how close to the railing he has to stand, and how near a fighting enemy may be (on the flat map: the ones far below him count too)
+const VIEW=NEW.demoFix?{r:3.2,foes:7,wait:.25}:{r:EDGE.r,foes:24,wait:.4};
 const WHITE='#fff3d6',BRASS='#e8a13c';
 const SIGNS=[[43.8,96.6,.28,'LOOKOUT HILL','worth it'],[60.6,129.2,.1,'NEARLY THERE',''],[88.6,117.6,-.12,'THAT WAS A LIE','sorry'],[69.2,107.6,.12,'NEARLY THERE','honest']];
 const BOTTLES=Array.from({length:9},(_,i)=>{const k=way[Math.round(way.length*(.375+i*.0076))];return k;});
@@ -161,6 +164,9 @@ export function createHigh(kit,hills){
   // glow
   const halo=(x,h,z,s,c=p.glow,a=.75)=>{const m=new T.Sprite(new T.SpriteMaterial({map:glowTex,color:c,transparent:true,opacity:a,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false}));m.position.set(x,h,z);m.scale.setScalar(s);root.add(m);return m;};
   const beacon=halo(LAMP_AT[0],TOP.h+3.25,LAMP_AT[1],4.6);for(const [x,z] of gate)halo(x,3.5,z,2.6);
+  // DEMO FIXES: a soft pool of light at the railing says "stand here". It fades while he looks, and comes back
+  const pool=NEW.demoFix?new T.Mesh(new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),new T.MeshBasicMaterial({map:glowTex,color:'#ffd98a',transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false,fog:false})):null;
+  if(pool){pool.position.set(EDGE.at[0],TOP.h+.05,EDGE.at[1]+.35);pool.scale.set(VIEW.r*2.5,1,VIEW.r*2);pool.renderOrder=2;root.add(pool);}
   root.traverse(o=>{o.userData.painted=true;});
 
   // ---- playing ----
@@ -179,13 +185,14 @@ export function createHigh(kit,hills){
     if(!kit.has('high')&&h>27&&Math.hypot(x-HIGH_SITE.at[0],z-HIGH_SITE.at[1])<1.9){placeSfx('telescope');kit.found(HIGH_SITE);}
     // the view
     moving=Math.hypot(x-px,z-pz)>.012;px=x;pz=z;
-    const at=Math.hypot(x-EDGE.at[0],z-EDGE.at[1])<EDGE.r&&h>27,busy=moving||!at||st.jump||st.dodge||st.dead||enemies.some(e=>!e.dead&&!e.calm&&Math.hypot(e.g.position.x-x,e.g.position.z-z)<24);
-    if(still>.4){let d=(Math.PI-player.rotation.y)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;player.rotation.y+=d*Math.min(1,dt*3);}   // he looks where you look
+    const at=Math.hypot(x-EDGE.at[0],z-EDGE.at[1])<VIEW.r&&h>27,busy=moving||!at||st.jump||st.dodge||st.dead||enemies.some(e=>!e.dead&&!e.calm&&Math.hypot(e.g.position.x-x,e.g.position.z-z)<VIEW.foes);
+    if(still>VIEW.wait){let d=(Math.PI-player.rotation.y)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;player.rotation.y+=d*Math.min(1,dt*3);}   // he looks where you look
     if(at&&!told){told=true;toast('Stand still at the railing');}
     still=busy?0:still+dt;
-    if(still>.4&&!seen){seen=true;placeSfx('vista');}if(!at)seen=false;
-    blend=T.MathUtils.clamp(blend+(still>.4?dt/2.6:-dt/.8),0,1);
-    document.body.classList.toggle('lookingOut',still>.4&&blend>.12);
+    if(still>VIEW.wait&&!seen){seen=true;placeSfx('vista');}if(!at)seen=false;
+    blend=T.MathUtils.clamp(blend+(still>VIEW.wait?dt/2.6:-dt/.8),0,1);
+    document.body.classList.toggle('lookingOut',still>VIEW.wait&&blend>.12);
+    if(pool)pool.material.opacity=(.5+.14*Math.sin(t*2.1))*(1-blend);
     far.show(h>17?1:0,blend);far.update(t,dt);
   }
   return {

@@ -1,6 +1,6 @@
 # Handoff
 
-## 2026-12-24 (11 pm) - Claude (Opus 5.6): skill effects that match the marble buttons, part 2 of 2 (branch skills/effects-match, off)
+## 2026-12-24 (11 pm) - Claude (Opus 5.6): skill effects that match the marble buttons, part 2 of 2 (on main, off)
 - **Same switch `skillEffects` (off), same files:** Pack Signal, Piercing Shot, Venom Cloud. Looks only: `node tools/skills/same.mjs` casts every ability with a `marbleLook` with its old and new look, 48 casts, every hit, push, stun and slow at the same moment with the same number. The ultimates are untouched. `main` of 10 pm is merged in.
 - **Pack Signal:** a jade spirit wolf gallops, leaps at the first enemy in his way, lands with the paw of the button stamped into the floor; the fur ring runs out to the edge of the splash. **Piercing Shot:** one long arrow, a white and lime trail, a burst and splinters at every enemy it goes through. **Venom Cloud:** the vial of the button breaks, rolling green poison fills the damage circle, a wave runs through it at every damage.
 - **The first damage of Venom Cloud lands the moment the key is pressed** (as before), so the vial only flies .17 s (`flick`).
@@ -9,7 +9,7 @@
 - **Cost with 46 enemies, the most at one time, old -> new:** draws +6 -> +10, +7 -> +13, +17 -> +18; triangles +3,300 -> +4,900, +600 -> +1,700, +4,800 -> +6,900 on top of about 830,000. No new programs in the fight because of them (the Ranger builds 1 with the old look too, not looked into).
 - **Checked:** Keep, Ice Caverns, Ember Depths, Bellwake from the game camera, a boss warning inside the poison, `node tools/skills/coop.mjs` (all six on the friend's screen, nothing left behind). Scores are Claude's own, from still pictures: 8.5 each in the Keep, the wolf 8 in the Ice Caverns.
 - **Not checked:** a person playing it, real frame rate (the poison covers the most of the screen), motion by eye, the sounds by ear, Low graphics, steep hills.
-- **Next:** the owner says when this goes on `main`, then he tries the links in docs/TEST_LINKS.md.
+- **On `main` by the owner's word (Dec 24, 11:12 pm).** Next: he tries the links in docs/TEST_LINKS.md and says when the switch goes on.
 
 ## 2026-12-24 (night) - Claude (Opus 5.6): skill effects that match the marble buttons, part 1 of 2 (branch skills/effects-match, off)
 - **Switch `skillEffects` (off):** Bone Armor, Bone Rush, Briar Lash. Looks only; damage, range, timing and cooldowns are the same as before (compared by script). The ultimates are untouched.
@@ -21,6 +21,21 @@
 - **Not checked:** a person playing it, real frame rate, motion by eye, the sound by ear, Ember Depths, Low graphics.
 - **Seen, not changed:** a friend doesn't see the Necromancer's skeletons at all in co-op (it was like that before).
 - **Next:** done, see part 2.
+
+## 2026-12-24 (11 pm) - Claude (Opus 5.6): why the demo ran at 24 FPS, on main, off (`demoFix`)
+- **Cause:** see the note in js/graphics/post.js. `resolveStencilBuffer=false`; nothing in the game read that copy.
+- **Also behind `demoFix`:** trees open only when a crown really hides somebody (`hidden`, js/bellwake/visibility.js), rocks and signs never; a glow and a wider spot at Lookout Hill's railing; Mistralune walks in the far view (Brasscap may slide, the owner); no yellow trail; two paints that were built late are built while loading.
+- **Without the switch:** test links keep `new` and `old` through the title and portals; the empty sheet of the ability moment is hidden while nothing is on it.
+- **Checked:** pictures old and new at 16 spots, 0 programs built late on a walk through the Vale, the story up to the Keep's door. **Not checked:** the real frame rate (no graphics card here), two players.
+- **Next:** his number. Then the blue butterfly as the guide (a key, his idea: 3).
+## 2026-12-24 (10:15 pm) - Claude (Opus 5.6): calm wrists, the line between her eyebrows, three weapons of real metal
+- **Wrists, live (Rogue and new Warrior):** the sword hands were bent up to 50 degrees sideways (the Warrior stood at 46 all the time, his empty hand at 37). Now never more than 22, the empty hand 12, in every clip, two weapons too. `tools/blender-heroes/rig/wrists.py` turns the hands back inside the finished files: **run it again after build.py or dualwield.py.** The blades keep their aim: `lean` in js/data/grips.js, the handle runs a little diagonally through the fist.
+- **The Rogue's face, live:** the leather patch next to her face leaked into its edge. `tools/blender-heroes/rig/face_seams.py`, run it again after build.py rogue.
+- **Three of the owner's Meshy weapons as test items, they never drop:** `?gear=Riftbound` (Warrior), `?gear=Amethyst Reaver` (Rogue, one in each hand by itself), `?gear=Voidreaper` (Mage, a scythe held like a staff). Raw files: branch `originals`, assets/models/originals/arms. Made ready by `tools/atelier/arms/forge.py` (19 to 27 MB and 363,000 to 590,000 triangles -> 1.2 to 1.5 MB and 8,500 to 12,500; `--paint` = only the colors again).
+- **Real metal:** `metal` in a NEW_ARMS row (js/data/newLooks.js) gives a weapon js/fx/metal.js instead of the cartoon paint. `square` = the edge follows the knuckles on any hero and in either hand, `thin` + `handle` = the grip gets slimmer in the hand only (the owner's wish: the Bag keeps the real shape), `pair`, `turn`. New weapon: a row in ARMS in forge.py, one in NEW_ARMS, a picture with tools/item-pictures.mjs.
+- **Checked:** close-ups of idle, run, swing and every ability of both heroes; the three in a Keep fight, in the Bag and on the turning card, no page errors; tools/check-dual.mjs. **Scores (Claude, not blind):** wrists 8.5, face 9, Riftbound 9, Amethyst Reavers 8.5, Voidreaper 9 to look at and 7 in the hand (he needs a real scythe hold and swing).
+- **Not checked:** a person playing, a real graphics card, two players with these weapons, both hands on Riftbound (`twoHands` has no row for it). The wrists of the Mage (up to 68 for a moment while casting) and the Ranger were not touched.
+- **Open:** their rarity, power and where they come from. **The owner's idea for later:** an item compendium where you turn, move and zoom rare items like in Meshy.
 
 ## 2026-12-24 (9 pm) - Claude (Opus 5.6), lead: the first land attached to Bellwake, on main, off
 - **`bloomland`:** the Dandledown (working name), windy flower hills above a sea of clouds, about as big as the Redmoon Coast, levels 10 to 18. One way in: a crack behind a curtain of blossom in Bellwake's north-east rim. Four lookouts, twelve finds, four rides on seeds, four creatures of its own, Clockmane (17) and the Pick-Me-Not (34), a sealed cavern door, a gray windmill stand-in on the highest round hill.

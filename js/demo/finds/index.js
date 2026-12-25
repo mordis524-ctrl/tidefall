@@ -8,6 +8,7 @@
 //   prop {x,z,r,hit()}   something a bolt or an ability can hit (js/abilityEngine.js).  over(x,z) -> true   a shot may cross this spot
 //   frame(cam), restore(cam)   the camera for a moment, may be left out }
 // env = the kit of js/demo/vale.js and: bits, say, sound, hit(fn(flies)) (he struck; flies = a bolt or an ability is on its way and will hit `prop` by itself), still() (seconds he has been standing still), local(x,z)
+import {NEW} from '../../data/newLooks.js';
 import {FINDS} from '../../data/demo/finds.js';
 import {DYES} from '../../data/dyes.js';
 import {unlockDye} from '../../looks/heroLooks.js';
@@ -95,7 +96,9 @@ export function createFinds(kit){
   // three.js picks the paint for shadows again only when the kind of thing changes, so this pair is what the hero's own weapon needs later.
   function warm(){
     const g=new T.BoxGeometry(),many=new T.InstancedMesh(g,toonOf(new T.MeshStandardMaterial()),1);many.setMatrixAt(0,new T.Matrix4());
-    const one=new T.Mesh(g,toonOf(new T.MeshStandardMaterial({map:glowTex,side:T.DoubleSide})));many.castShadow=one.castShadow=true;return [many,one];
+    const one=new T.Mesh(g,toonOf(new T.MeshStandardMaterial({map:glowTex,side:T.DoubleSide})));many.castShadow=one.castShadow=true;if(!NEW.demoFix)return [many,one];
+    // and the same pair seen from its front only: the shadow of Lookout Hill
+    const more=many.clone(),front=new T.Mesh(g,toonOf(new T.MeshStandardMaterial({map:glowTex})));more.castShadow=front.castShadow=true;return [many,one,more,front];
   }
   return {
     warm,update,reset(){bits.clear();talk.hush();for(const l of live)l.part.reset?.();},

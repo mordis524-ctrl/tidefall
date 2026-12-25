@@ -11,6 +11,7 @@
 //               pos  = slide [x, y, z] in metres, in the grip's own frame (y runs along the blade or shaft)
 //               rot  = turn [x, y, z] in degrees, size = scale multiplier,
 //               thin = how thick the handle is inside the fist (1 = as painted; a hero model's type or item only),
+//               lean = degrees the blade tips toward the fingertips: the handle runs diagonally through the fist, so the wrist stays calm
 //               fist = this item's own finger curl (same shape as fist above), used instead of the default
 //   models[key] PER-MODEL GRIPS (Dec 19): { types, items } for one hero model (MODELS key, e.g. heroWarrior). A type
 //               or item set here REPLACES the shared one above for that model only, so tuning a dagger on the Rogue
@@ -49,9 +50,9 @@ export const GRIP_DEFAULTS = {
     heroMage: { types: { staff: { pos: [0.0641, -0.0885, -0.0169], rot: [0, 0, 0], size: 1 } }, items: {} },   // same skeleton as the Summoner
     // The owner's Dec 22 heroes: their clips point the fist, so a weapon only needs to sit in it. The hand is a little more open
     // than the default, because the painted weapons have thick handles.
-    heroRogue: { types: { dagger: { pos: [0.03, 0, 0], rot: [0, 0, 0], size: 1, thin: .78, fist: CLOSED } }, items: {} },
+    heroRogue: { types: { dagger: { pos: [0.03, 0, 0], rot: [0, 0, 0], size: 1, thin: .78, lean: 17, fist: CLOSED } }, items: {} },
     heroRanger: { types: { bow: { pos: [0.045, 0, -0.01], rot: [0, 180, 0], size: .88, thin: .55, fist: { Thumb: [4, 26, 22], Index: [52, 74, 56], Middle: [54, 76, 56], Ring: [56, 76, 56], Pinky: [58, 76, 56], thumbSpread: 30 } } }, items: {} },
-    heroDawnguard: { types: Object.fromEntries(['sword', 'sword2h', 'axe', 'mace', 'dagger'].map(t => [t, { pos: [.045, 0, 0], rot: [0, 0, 0], size: 1, thin: .72, fist: CLOSED }])), items: {} },
+    heroDawnguard: { types: Object.fromEntries(['sword', 'sword2h', 'axe', 'mace', 'dagger'].map(t => [t, { pos: [.045, 0, 0], rot: [0, 0, 0], size: 1, thin: .72, lean: 17, fist: CLOSED }])), items: {} },
     heroStarweaver: { types: { staff: { pos: [0.052, 0, 0], rot: [0, 0, 0], size: 1, fist: WRAP }, wand: { pos: [0.045, 0, 0], rot: [0, 0, 0], size: 1, fist: WRAP } }, items: {} },
     forgeTyrant: { types: {}, items: { forgeHammer: { pos: [0, 0, 0], rot: [0, 0, 90], size: 1.45 } } },
     basaltBrute: { types: {}, items: { forgeHammer: { pos: [0, 0, 0], rot: [0, 0, 90], size: 1.15 } } } },
@@ -118,7 +119,7 @@ const itemFor = (id, model) => modelGrips(model)?.items?.[id] || GRIPS.items[id]
 // Where an item sits: its type's settings with the item's own added on top (the model's own layer first).
 export function placementFor(id, model) {
   const T = modelGrips(model)?.types?.[typeOf(id)] || ARMS[id]?.hand || typeFor(id, model) || {}, I = itemFor(id, model) || {}, add = (a, b) => [0, 1, 2].map(i => (a?.[i] || 0) + (b?.[i] || 0));
-  return { pos: add(T.pos, I.pos), rot: add(T.rot, I.rot), size: (T.size ?? 1) * (I.size ?? 1), thin: I.thin ?? T.thin ?? 1 };
+  return { pos: add(T.pos, I.pos), rot: add(T.rot, I.rot), size: (T.size ?? 1) * (I.size ?? 1), thin: ARMS[id]?.thin ?? I.thin ?? T.thin ?? 1, lean: I.lean ?? T.lean ?? 0 };
 }
 // The finger curl for an item: its own, else its type's, else the default.
 export const fistFor = (id, model) => itemFor(id, model)?.fist || typeFor(id, model)?.fist || GRIPS.fist;

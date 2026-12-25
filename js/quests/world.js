@@ -41,6 +41,7 @@
 //   quests.openJournal(page), quests.state(), quests.talking, quests.dispose()
 import * as THREE from 'three';
 import {LIGHTS,MOMENTS,TALK} from '../data/questLook.js';
+import {NEW} from '../data/newLooks.js';
 import {hasNews,heard,know,lineFor} from '../story/facts.js';
 import {act,active,available,makeBook,meanwhile,questState,record,sceneFor,settle,standsAt,stepOf,topics,words} from './rules.js';
 import {createTalk} from './talk.js';
@@ -282,7 +283,7 @@ export function createQuests(o){
       people(dt);
       for(const x of o.people||[])lights.get(x.id).update(dt,spot(x),Math.min(1,Math.max(0,(LIGHTS.near-dist(x))/6)),talk.on,tall(x));
       if(talk.on&&with_&&o.turn){const w=spot(with_);o.turn(Math.atan2(w[0]-p.x,w[2]-p.z),dt);}
-      const way=g&&!talk.on&&!busy?(o.path?o.path([p.x,p.z],g.at,'guide'):[[p.x,p.z],g.at]):null;
+      const way=g&&!talk.on&&!busy&&!NEW.demoFix/* the owner: no yellow trail, the blue butterfly will show the way */?(o.path?o.path([p.x,p.z],g.at,'guide'):[[p.x,p.z],g.at]):null;
       guide.update(dt,way,place,!!way);const door=g&&o.through?.([p.x,p.z],g.at);ring.update(dt,g&&door!==false&&(door||!g.person)&&!busy&&!talk.on?place(...(door||g.at)):null);
       let close=null,least=REACH+.9;if(!talk.on&&!busy)for(const x of o.people||[])if(here(x)&&dist(x)<least){least=dist(x);close=x;}
       if(close){const h=heads(close.id),s=onScreen(h[0],h[1]+(lights.get(close.id).kind?(LIGHTS.height-HEAD)*tall(close)+.85:.95),h[2]);moments.name(close,s);}else moments.name(null);
