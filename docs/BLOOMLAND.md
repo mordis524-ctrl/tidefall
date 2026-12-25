@@ -90,11 +90,7 @@ Everything in docs/NEWLAND.md ("How real heights work", "A model piece") holds. 
 **Not there yet:** a place title, music of its own, orange weapons for the two bosses, a loading picture. The pass has a loading screen in its middle, because the land is a page of its own. After a boss win his hill is empty until the rematch.
 
 ## The windmill and the pass (Dec 25, branch `night/windmill-pass`, switches `windmill` and `squeeze`, both off)
-**The windmill** (blind 7.3). Real model from Blender, 1.3 times bigger than drawn, seen from everywhere. Asleep: sails rolled up, vines hold the wheel, birds sit on it. Awake: eight golden sails, its shadow turns over the hill.
-- Model and paint: `tools/atelier/bloomland/mill/build.sh <folder with @gltf-transform/cli>` (about 5 minutes) -> assets/models/blender/bloomland/mill.glb and .json.
-- Every number, color, word and camera picture: js/data/land/bloomMill.js (`WAKE` = the film second by second, `GAZE` = where its eyes look). What it does: js/land/bloom/mill.js. The film: js/land/bloom/millWake.js, any key skips it.
-- When the hero stands behind it, everything above 1.1 meters opens. The walking circle grew to 7 meters (js/data/land/bloomland.js).
-- Test: `&mill=ready` (walk to the brake with the red knob), `&mill=awake`. **Nothing in the game wakes it yet.** That will be a quest. It is woken with `tfLand.act('mill:wake')` or, in code, the wake's `start()`, and remembered in `hero.bloom.mill`.
+**The windmill** has a chapter of its own at the end: "The windmill, second version".
 
 **The pass** is in the next chapter.
 
@@ -134,3 +130,34 @@ Different judges, so half a point up or down is noise. The helper of pass 2 said
 **Checked:** the whole trip from Bellwake over the loading screen, the film to its end, walking out onto the ledge and back (nobody falls off, nothing else on the map changed), `check.mjs bloomland`, `hitches.mjs . bloomland` programs 0, ad blocker lists, and with the switch off the title, Bellwake, the old pass, the Dandledown, the Keep and the demo side by side with `main`: the same pictures, no errors.
 **Not checked:** real frames per second (no graphics card here), sounds by ear, a person playing, touch and pad, two players (read only, see the message board).
 **What is missing for more:** docs/POLISH_LIST.md.
+
+## The windmill, second version (Dec 25, midday, branch `windmill-2`, switch `windmill`, off)
+A Blender model, 1.3 times bigger than drawn, seen from everywhere. Asleep: closed eyelids with lashes, rolled sails, vines hold the wheel. Awake: eight golden sails, big eyes, ivy that stays on the walls, its shadow turns over the hill.
+
+**Blind scores, a fresh helper for each of the three passes, the same 25 pictures, nobody was told an older score:** 7.7, 7.8, 7.9 (the first version had 7.3). **The 9 was not reached.** It went up by a tenth each time, so I stopped.
+| | First version | Pass 1 | Pass 2 | Pass 3 |
+|---|---|---|---|---|
+| Asleep | 7.5 | 7.6 | 7.9 | 8.0 |
+| Awake | 7.9 | 8.0 | 7.9 | 8.0 |
+| From far away | 8.4 | 8.8 | 8.6 | 8.6 |
+| The waking film | 7.0 | 7.7 | 7.7 | 7.9 |
+| Game camera near it | 6.3 | 7.0 | 7.3 | 7.4 |
+| The cut-open room | not scored alone | 7.6 | 7.7 | 8.1 |
+| The vines | not scored alone | 6.6 | 7.2 | 7.1 |
+
+Different judges, so a few tenths up or down are noise. After pass 3 three small faults were repaired that nobody has scored: tendrils that looked like black scribble, the sails' shadow on the floor of the room, and the loose upper end of the thick vine.
+
+**What is new**
+- **The eyes** stick out like barrels right under the roof. The petals of the sails begin further out (`bare` in mill.json), so only thin spars pass there. In the last picture both eyes show, the lowest spar hangs between them like a nose. `wheel` in `WAKE` places the wheel at two cuts of the film, where nobody can see it jump.
+- **The camera** (`MILL_NEAR`): in front of the mill it sinks, steps back and looks up. How far is worked out every moment, so that the hero stands 14.6 degrees below the middle and the hub or the roof 21.6 above it. It is the game's real camera (`sway` in mill.js, called by js/game/view.js), so clicks stay true. A click on the wall sends him to the foot of the wall. While somebody attacks, only a quarter of it is left (`calm`).
+- **The vines:** ivy, wound stems and small tendrils (tools/atelier/bloomland/mill/vines.py). Four free ropes between the rail and the wheel are simulated in the game (js/land/bloom/millRopes.js, `ROPES`): in the film the thick one is pulled straight, gets thin and pale, loses two strands and tears into fibers, in slow motion (`slow`), while the mill squints.
+- **The room** (room.py): bed with a sleeping cat, table with bread and cheese, stove, shelf, sacks, steps, and a machine that turns while the mill is awake. The camera steps back so the whole room is in the picture (`MILL_ROOM`).
+
+**How to work on it**
+- `bash tools/atelier/bloomland/mill/build.sh <folder with @gltf-transform/cli>`, about 6 minutes (`pip install bpy`). Every number, color, word and camera picture: js/data/land/bloomMill.js.
+- Pictures: `node tools/land/mill.mjs <folder> [front,behind,t7.2,...] [--mill ready|awake|asleep] [--hud]`.
+- Test: `&mill=ready` (walk to the brake with the red knob), `&mill=awake`. **Nothing in the game wakes it yet**, that will be a quest: `tfLand.act('mill:wake')` or the wake's `start()`, remembered in `hero.bloom.mill`. Any key after the first second skips the film.
+
+**Checked:** no new shader during the film (353 before and after), clicks on the ground, the door and into the sky, one walk all the way around, `check.mjs bloomland` all good, ad-blocker check good, and with the switch off, after merging the newest `main`: title, Applebell, Keep, Bellwake, Redmoon, demo, Dandledown, no errors, none of the mill's files loaded.
+**Not checked:** real FPS, a person playing, a fight right in front of the mill, sounds by ear, two players, touch and pad.
+**Good to know:** near the mill the game draws 1.1 to 1.2 million triangles (first version up to 1.0, here on High). If it is slow: `cast` of the vines in mill.js, then the leaves in vines.py. The model grew from 3.7 to 5.3 MB, only loaded with the switch on. With the camera low the upper half of the picture is sky: a click there does nothing.
