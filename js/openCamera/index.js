@@ -17,6 +17,8 @@ import { SCHEME } from '../data/openCamera.js';
 import { createRig, turned, wrap } from './rig.js';
 import { createSolid } from './solid.js';
 import { createFight } from './fight.js';
+import { createMove } from './move.js';
+import { createDummies } from './dummies.js';
 import { createJump } from './jump.js';
 import { createBody } from './body.js';
 import { createHands } from './hands.js';
@@ -49,13 +51,14 @@ export function createOpen(game) {
     yawTo: (x, z) => Math.atan2(x - P.x, -(z - P.z)) * DEG,
     foes: r => enemies.filter(e => !e.dead && !e.peace && !(e.spawn < 1) && !e.away && !e.entering && Math.hypot(e.g.position.x - P.x, e.g.position.z - P.z) < r),
   };
-  O.body = createBody(O); O.jump = createJump(O); O.fight = createFight(O); O.hands = createHands(O); O.screen = createScreen(O); O.hide = createHide(O, G.vale.root); O.tidy = createTidy(O);
+  O.run = createMove(); O.body = createBody(O); O.jump = createJump(O); O.fight = createFight(O); O.hands = createHands(O); O.screen = createScreen(O); O.hide = createHide(O, G.vale.root); O.tidy = createTidy(O); O.dummies = createDummies(O);
   lend(SCHEME); setTurn((x, z, to) => turned(x, z, rig.yaw, to)); html.classList.add('openCam');
-  { const F = Math.sin(player.rotation.y), Z = Math.cos(player.rotation.y); rig.look(Math.atan2(F, -Z) * DEG); }
+  // the first look is into the land, at the windmill. (He stood with his back to it, three meters from the way out, and a few swings carried him through it)
+  { const m = land.solids.find(s => s.kind === 'mill'); if (m && Math.hypot(m.x - P.x, m.z - P.z) > 30) player.rotation.y = Math.atan2(m.x - P.x, m.z - P.z); const F = Math.sin(player.rotation.y), Z = Math.cos(player.rotation.y); rig.look(Math.atan2(F, -Z) * DEG); }
   // once a frame while the world runs, before the hero moves (js/land/bloom/index.js updates its parts then)
-  G.vale.parts.push({ update(d) { dt = d; O.hands.keys(); O.fight.step(d); O.jump.step(d); O.tidy.step(d); }, reset() { O.jump.reset(); O.fight.reset(); rig.reset(); y = null; } });
+  G.vale.parts.push({ update(d) { dt = d; O.hands.keys(); O.fight.step(d); O.jump.step(d); O.tidy.step(d); O.dummies.step(d); }, reset() { O.jump.reset(); O.fight.reset(); rig.reset(); y = null; } });
   G.vale.parts.push({ frame(cam) { if (!ended) O.hide.frame(cam); } });          // last of all, after everybody has decided what shows
-  { const pace = G.vale.pace; G.vale.pace = () => pace() * O.fight.pace(); }
+  { const pace = G.vale.pace; G.vale.pace = () => pace() * O.fight.pace() * (O.run.dir ? O.run.pace : 1); }
   G.vale.lookFar = true;
 
   // ---------- one frame of the camera, instead of the high one (js/game/view.js) ----------
@@ -66,7 +69,7 @@ export function createOpen(game) {
     if (d > 0 && !jumped) { const k = 1 - Math.exp(-d * 10); v.x += ((P.x - was.x) / d - v.x) * k; v.z += ((P.z - was.z) / d - v.z) * k; } was.x = P.x; was.z = P.z;
     // his height, calmly: the ground he runs on, and only a part of a jump
     const floor = O.jump.air ? O.jump.floor + (O.jump.y - O.jump.floor) * .45 : lift.air != null ? lift.air : lift.heroY; y = y === null ? floor : y + (floor - y) * (1 - Math.exp(-d * (O.jump.air ? 12 : 9)));
-    const foe = O.fight.locked, near = O.foes(13).filter(e => !e.calm).length, close = near > 0; calm = close ? 1.5 : Math.max(0, calm - d);
+    const foe = O.fight.locked, near = O.near = O.foes(13).filter(e => !e.calm && !e.lab).length, close = near > 0; calm = close ? 1.5 : Math.max(0, calm - d);
     if (foe && rig.hand <= 0 && O.hands.rest > .12) { const p = foe.g.position, m = Math.hypot(p.x - P.x, p.z - P.z), h = O.ground(p.x, p.z) - y; rig.ease(O.yawTo(p.x, p.z), clamp(17 - Math.atan2(h, Math.max(3, m)) * DEG * .6 - (foe.def?.boss ? 6 : 0), -8, 40), 5.5, d); }
     else if (O.hands.pad && O.hands.rest > C.swingWait && O.hands.side) rig.drift(O.hands.side * C.swing * d);
     const S = O.screen.settings; rig.step(d, { x: P.x, z: P.z, y, vx: O.jump.air ? 0 : v.x, vz: O.jump.air ? 0 : v.z, far: S.far, fov: S.fov, fight: calm > 0, crowd: Math.min(1, Math.max(0, near - 3) / 5) }); return true;

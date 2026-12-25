@@ -33,13 +33,24 @@ export function createBody(O) {
     now = { c, name, t: start, rate: seconds ? c.long / seconds : 1, end: seconds || c.long, stay };
   }
   function restore() { if (!put || !bones) return; bones.forEach((b, i) => b && b.quaternion.copy(base[i])); bones[0].position.copy(hipBase); put = false; }
+  // On foot: a slow step lays the walk over his run, and out of a run he braces when he stops. The whole body leans from the feet (move.js says how far)
+  let slow = 0, step = 0, ranAt = 0, fast = 0; const tilt = new THREE.Euler(0, 0, 0, 'YXZ');
+  function gait(d, walking) {
+    const r = O.run, v = walking && !O.jump.air ? r.pace : 0, moving = v > .02; ranAt = moving && v > .85 ? ranAt + d : moving ? ranAt : 0;
+    if (!moving && fast > .3 && !now && !O.st.dodge && !O.jump.air) play('brace', .42); fast = moving ? (v > .85 ? fast + d : 0) : 0; if (moving && now?.name === 'brace') { now.end = Math.min(now.end, now.t); }
+    const c = clips.walk; slow += ((moving && v < .62 ? 1 : 0) - slow) * (1 - Math.exp(-d * 11)); step = (step + d * Math.max(.55, v / .34)) % (c?.long || 1);
+    if (c && slow > .01) { if (!put) keep(); bones.forEach((b, i) => { if (b) b.quaternion.slerp(read(c, step, i, q), slow); }); bones[0].position.lerp(hips(c, step, hipNow), slow); }
+    if (!O.st.dodge && !O.st.jump) { const k = O.jump.air ? .3 : 1, u = Math.PI / 180, B = heroModel.body; tilt.set(r.lean.ahead * u * k, 0, -r.lean.side * u * k); B.quaternion.setFromEuler(tilt); leaned = true; } else if (leaned) leaned = false;
+  }
+  let leaned = false;
+  function keep() { bones.forEach((b, i) => b && base[i].copy(b.quaternion)); hipBase.copy(bones[0].position); put = true; }
   function bend(d, walking) {
-    if (!own()) return; if (now) { now.t += d; away = Math.min(1, away + d / IN); } const on = now && (now.stay || now.t < now.end); w = clamp(w + (on ? d / IN : -d / OUT)); run += ((walking && !O.jump.air ? 1 : 0) - run) * (1 - Math.exp(-d * 12)); if (w <= 0) { now = null; return; } if (!now) return;
-    bones.forEach((b, i) => b && base[i].copy(b.quaternion)); hipBase.copy(bones[0].position); put = true; const t = Math.min(now.t * now.rate, now.c.long), k = soft(w), leg = k * (1 - .92 * run), a = soft(away);
+    if (!own()) return; gait(d, walking); if (now) { now.t += d; away = Math.min(1, away + d / IN); } const on = now && (now.stay || now.t < now.end); w = clamp(w + (on ? d / IN : -d / OUT)); run += ((walking && !O.jump.air ? 1 : 0) - run) * (1 - Math.exp(-d * 12)); if (w <= 0) { now = null; return; } if (!now) return;
+    if (!put) keep(); const t = Math.min(now.t * now.rate, now.c.long), k = soft(w), leg = k * (1 - .92 * run), a = soft(away);
     bones.forEach((b, i) => { if (!b) return; read(now.c, t, i, q); if (a < 1) q.copy(q2.copy(from[i]).slerp(q, a)); b.quaternion.slerp(q, i === 0 ? k * (1 - .7 * run) : LEGS.test(names[i]) ? leg : k); });
     hips(now.c, t, hipNow); if (a < 1) hipNow.lerpVectors(hipFrom, hipNow.clone(), a); bones[0].position.lerp(hipNow, leg);
   }
-  const update = heroModel.update; heroModel.update = function (d, o) { restore(); dt = d; update.call(heroModel, d, now ? { ...o, swing: 0 } : o); bend(d, o.walking); };
+  const update = heroModel.update; heroModel.update = function (d, o) { restore(); dt = d; update.call(heroModel, d, { ...o, ...(now ? { swing: 0 } : {}), speed: o.speed * (O.run.dir ? Math.max(.5, O.run.pace) : 1) }); bend(d, o.walking); };
   return {
     play, clips, get moving() { return now?.name; }, get ready() { return !!names; },
     swing(name, seconds) { held = name; const S = SWINGS[name], c = clips[name]; play(name, (c?.long || S.long) * seconds / S.long); },

@@ -1,0 +1,10 @@
+// The rules of his running (js/openCamera/move.js), without a page:  node tools/open/move.mjs
+import { createMove } from '../../js/openCamera/move.js';
+let bad = 0; const ok = (w, y, m = '') => { if (!y) bad++; console.log((y ? 'ok    ' : 'WRONG ') + w + '   ' + m); }, dt = 1 / 60, N = { x: 0, z: -1 };
+const run = (r, s, want, o) => { for (let i = 0; i < Math.round(s / dt); i++) r.step(dt, want, o); return r; };
+{ const r = createMove(); r.step(dt, N); ok('the first moment already moves him', r.pace >= .35, r.pace.toFixed(2)); run(r, .13, N); ok('full speed soon', r.pace > .99, r.pace.toFixed(2)); run(r, 2, N); ok('nobody near: faster', r.pace > 1.2, r.pace.toFixed(2)); run(r, .14, null); ok('stands', r.pace === 0 && !r.dir); }
+{ const r = createMove(); run(r, 2, N, { calm: false }); ok('enemies near: not faster', Math.abs(r.pace - 1) < .01, r.pace.toFixed(2)); }
+{ const r = createMove(); run(r, .5, N); let t = 0, least = 9; while (!(r.dir?.z > .5 && r.pace > .95) && t < 2) { r.step(dt, { x: 0, z: 1 }); least = Math.min(least, r.pace); t += dt; } ok('turns right around in under .35 s, over a short stop', t < .35 && least < .3, t.toFixed(2) + ' s, slowest ' + least.toFixed(2)); }
+{ const r = createMove(); run(r, .5, N); let most = 0; for (let i = 0; i < 30; i++) { const a = i / 30 * 1.5; r.step(dt, { x: Math.sin(a), z: -Math.cos(a) }); most = Math.max(most, Math.abs(r.lean.side)); } ok('leans into a bend, never over 8 degrees', most > 2 && most <= 8, most.toFixed(1)); run(r, 1, { x: 1, z: 0 }); ok('and stands straight after it', Math.abs(r.lean.side) < .2); }
+{ const r = createMove(); let worst = 0; for (let k = 0; k < 20000; k++) { const a = Math.random() * 6.3; r.step(Math.random() * .06, Math.random() < .2 ? null : { x: Math.sin(a), z: Math.cos(a) }, { share: Math.random(), calm: Math.random() < .5 }); if (!(r.pace >= 0 && r.pace < 1.24) || !Number.isFinite(r.lean.side + r.lean.ahead) || r.dir && Math.abs(Math.hypot(r.dir.x, r.dir.z) - 1) > 1e-6) worst++; } ok('20,000 wild moments', worst === 0); }
+console.log(bad ? bad + ' WRONG' : 'all good'); process.exit(bad ? 1 : 0);

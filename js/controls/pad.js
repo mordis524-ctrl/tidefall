@@ -6,6 +6,7 @@
 //     s.step   'up' | 'down' | 'left' | 'right' | null   one step in a menu, from the cross or the left stick, with repeat
 import { BUTTONS, PRESSED, STICK } from '../data/controller.js';
 
+export const LIMITS = {};          // OPENCAM: a trigger may count earlier: { r2: [down from, up under] }. Empty = as always
 const NAMES = Object.keys(BUTTONS), WAYS = ['up', 'down', 'left', 'right'];
 
 // A stick with its dead zone taken out: 0 at the edge of the zone, 1 at the rim, the direction as it is.
@@ -39,7 +40,7 @@ export function createPad(list = all) {
       if (!mine) { was = {}; return null; }
       const s = { down: {}, hit: {}, up: {}, left: stick(mine.axes[0], mine.axes[1]), right: stick(mine.axes[2], mine.axes[3]), busy: touched(mine), any: null };
       for (const n of NAMES) {
-        const b = mine.buttons[BUTTONS[n]], on = b ? (typeof b === 'number' ? b > PRESSED : b.pressed && !(b.value > 0 && b.value < PRESSED) || b.value > PRESSED) : false;
+        const b = mine.buttons[BUTTONS[n]], L = LIMITS[n], on = L && b && typeof b !== 'number' ? b.value > L[was[n] ? 1 : 0] || b.pressed && !b.value : b ? (typeof b === 'number' ? b > PRESSED : b.pressed && !(b.value > 0 && b.value < PRESSED) || b.value > PRESSED) : false;
         s.down[n] = on; s.hit[n] = on && !was[n]; s.up[n] = !on && !!was[n]; if (s.hit[n]) s.any ??= n;
       }
       was = s.down; s.step = repeat(WAYS.find(w => s.down[w]) || way(s.left), now); return s;
