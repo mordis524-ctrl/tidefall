@@ -30,7 +30,15 @@ Three switches, all off: `storyMode`, `dualWield`, `controller`. Until they stan
 - **For two:** the host's choice counts for both. The friend gets a line when it starts, reads it under the host's name, and in the pause menu.
 - **Old saves:** nothing changes. If the switch goes off again, a hero on Story plays Normal.
 
-BOTS
+**The clumsy bots** (slow, miss almost half of the warnings, drink late), wins at the first try, all five classes, 8 tries each, at the level a new hero has there. "Whole run" = every room and the boss in one life; the real game lets you stand up again at the room's door.
+
+| | Normal, whole run | Story, whole run | Normal, only the boss | Story, only the boss |
+|---|---|---|---|---|
+| Drowned Keep | 1 of 60 | 35 of 40 | 23 of 40 | 40 of 40 |
+| Ice Caverns | 1 of 60 | 39 of 40 | 13 of 40 | 40 of 40 |
+| Ember Depths | 0 of 54 | 38 of 40 | 3 of 40 | 39 of 40 |
+
+By class on Story, whole run in the Keep: Warrior 6, Ranger 7, Mage 6, Rogue 8, Summoner 8 of 8. A boss takes 32 to 81 seconds. If real people find it too soft: `dmg` .42 instead of .38 gave 35, 34 and 36 of 40.
 
 ## Two weapons
 **How it plays:** right, left, then both at once. The Gladiator's third, big hit is always the one with both.
