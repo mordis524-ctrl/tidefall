@@ -54,6 +54,9 @@ He played it: 118 FPS on average, 24 hiccups, the worst 938 ms ("building new ef
 - **Fights:** two strike at a time, they keep apart, nobody stands between camera and hero (`SPREAD`, fight.js `room`), he shows through whoever does (js/game/heroMark.js), one bright warning at a time (giantFx.js), a pointer over the locked one, more knockback, longer stops.
 - **Also:** practice dummies (dummies.js), crystals on the ground (places.js), the camera knows the true shape of the cliffs (solid.js `learn`), low grass and clear dandelions between camera and hero (cover.js, puffs.js), the first look goes into the land.
 
+- **First dash:** two paints were built in that moment (js/fx/quickDodge.js); now they wait ready. The dash also carried him out of the land at the start, because he stood with his back to it: fixed (index.js `lookIn`).
+- **Open:** in one of six tours of late.mjs four paints of the hero himself (his see-through copy for a crowd, js/fx/heroMark.js) were built in a fight. Not caught again; late.mjs now prints what differs when it happens (`SEED=7 node tools/open/late.mjs`).
+
 ## Blind scores (a fresh helper each time, pictures only)
 | Round | World | Camera | Fighting |
 |---|---|---|---|

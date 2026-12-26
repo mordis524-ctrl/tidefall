@@ -57,7 +57,8 @@ export function createOpen(game) {
   O.run = createMove(); O.body = createBody(O); O.jump = createJump(O); O.fight = createFight(O); O.hands = createHands(O); O.screen = createScreen(O); O.hide = createHide(O, G.vale.root); O.tidy = createTidy(O); O.dummies = createDummies(O);
   lend(SCHEME); setTurn((x, z, to) => turned(x, z, rig.yaw, to)); html.classList.add('openCam');
   // the first look is into the land, at the windmill. (He stood with his back to it, three meters from the way out, and a few swings carried him through it)
-  { const m = land.solids.find(s => s.kind === 'mill'); if (m && Math.hypot(m.x - P.x, m.z - P.z) > 30) player.rotation.y = Math.atan2(m.x - P.x, m.z - P.z); const F = Math.sin(player.rotation.y), Z = Math.cos(player.rotation.y); rig.look(Math.atan2(F, -Z) * DEG); }
+  function lookIn() { const m = land.solids.find(s => s.kind === 'mill'); if (m && Math.hypot(m.x - P.x, m.z - P.z) > 30) player.rotation.y = Math.atan2(m.x - P.x, m.z - P.z); const F = Math.sin(player.rotation.y), Z = Math.cos(player.rotation.y); rig.look(Math.atan2(F, -Z) * DEG); }
+  lookIn(); let begun = false;
   // once a frame while the world runs, before the hero moves (js/land/bloom/index.js updates its parts then)
   G.vale.parts.push({ update(d) { dt = d; O.hands.keys(); O.fight.step(d); O.jump.step(d); O.tidy.step(d); O.dummies.step(d); }, reset() { O.jump.reset(); O.fight.reset(); rig.reset(); y = null; } });
   G.vale.parts.push({ frame(cam) { if (!ended) O.hide.frame(cam); } });          // last of all, after everybody has decided what shows
@@ -67,6 +68,7 @@ export function createOpen(game) {
   // ---------- one frame of the camera, instead of the high one (js/game/view.js) ----------
   function step(d) {
     if (G.hero && (G.hero.cls || 'warrior') !== WHERE.cls && !ended) { O.stop('The open camera test is made for the Warrior.'); return false; }
+    if (!begun && O.playing) { begun = true; lookIn(); }          // the film of the arrival and the start of the game turn him around again: once more, when he may move
     O.hands.look(d); learnRock(d);
     const far = Math.hypot(P.x - was.x, P.z - was.z), jumped = far > 6; if (jumped) { rig.reset(); y = null; }
     if (d > 0 && !jumped) { const k = 1 - Math.exp(-d * 10); v.x += ((P.x - was.x) / d - v.x) * k; v.z += ((P.z - was.z) / d - v.z) * k; } was.x = P.x; was.z = P.z;
