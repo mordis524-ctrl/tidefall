@@ -1,7 +1,7 @@
 // FOES SEEN FROM CLOSE BY (switch nearFoes, numbers and reasons: js/data/nearFoes.js). One place for both:
 //   nearGiant(o, def)    a mesh of a giant whose model says `near`: called once while the model loads (js/models.js). Later paint (edge light, hit flash) lies on top as before
 //   nearWait(def)        a promise: his second picture is here
-//   softLine(root)       small creatures: the line around them in their own dark color (js/land/foes/bodies.js). As many drawings as before
+//   softLine(root)       small creatures: the line around them in their own dark color, and calmer paint (js/land/foes/bodies.js). As many drawings as before
 import * as THREE from 'three';
 import { OL_GLSL, OL_WIDTH } from '../core.js';
 import { NEAR_FOES } from '../data/nearFoes.js';
@@ -51,7 +51,19 @@ function ink(map, colored) {
   };
   inks.set(id, m); return m;
 }
+const paints = new Map(); let step = null;
+function softPaint(src) {   // the same paint, calmer: from close by its hard steps and strong strokes looked like cut-out paper
+  if (!src.isMeshToonMaterial) return src; if (paints.has(src)) return paints.get(src); const S = NEAR_FOES.small, m = src.clone(); m.name = src.name; m.gradientMap = step ??= ramp(S.shade);
+  const U = { spCalm: { value: new THREE.Vector4(...S.calm, S.brush) }, spEdge: { value: new THREE.Vector4(...S.edge, S.own) }, spDark: { value: new THREE.Vector3(...S.edgeColor) } }, key = src.customProgramCacheKey(); m.customProgramCacheKey = () => key + '-soft';
+  m.onBeforeCompile = (sh, r) => {
+    src.onBeforeCompile.call(m, sh, r); Object.assign(sh.uniforms, U);
+    sh.fragmentShader = 'uniform vec4 spCalm, spEdge; uniform vec3 spDark;\n' + sh.fragmentShader.replace('#include <map_fragment>', '#ifdef USE_MAP\n vec4 sp = texture2D(map, vMapUv); diffuseColor *= vec4(mix(spCalm.rgb * spCalm.rgb, sp.rgb, spCalm.w), sp.a);\n#endif').replace('#include <opaque_fragment>', `{
+      outgoingLight += diffuseColor.rgb * spEdge.w; outgoingLight *= mix(vec3(1.), spDark, smoothstep(spEdge.x, spEdge.y, abs(dot(normalize(normal), normalize(vViewPosition)))) * spEdge.z); }
+      #include <opaque_fragment>`);
+  };
+  paints.set(src, m); return m;
+}
 export function softLine(root) {
   const list = []; root.traverse(o => { if (o.isSkinnedMesh && !o.userData.ol && !o.userData.noOutline) list.push(o); });
-  for (const s of list) { const o = s.clone(); o.material = ink(s.material.map, !!s.geometry.attributes.color); o.userData.ol = true; o.castShadow = false; o.raycast = () => {}; o.bind(s.skeleton, s.bindMatrix); s.parent.add(o); s.userData.noOutline = true; }
+  for (const s of list) { s.material = softPaint(s.material); const o = s.clone(); o.material = ink(s.material.map, !!s.geometry.attributes.color); o.userData.ol = true; o.castShadow = false; o.raycast = () => {}; o.bind(s.skeleton, s.bindMatrix); s.parent.add(o); s.userData.noOutline = true; }
 }

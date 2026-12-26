@@ -29,6 +29,10 @@ def owners():
             else:
                 lo,hi=np.array(p['bb'][0])-.05,np.array(p['bb'][1])+.05;ok=((q>lo)&(q<hi)).all(1);d=np.full(len(c),1e9);d[ok]=np.abs(p['f'](q[ok].astype(F)))*scl(M)+.012   # a hair behind meshes: those are exact
             u=d<best;best[u]=d[u];who[u]=(k,m)
+    # triangles that hang together belong together: where an arm goes into the body a single one could be given to the wrong part
+    from scipy.sparse import coo_matrix;from scipy.sparse.csgraph import connected_components
+    n=len(V);_,lab=connected_components(coo_matrix((np.ones(len(TR)*2),(np.r_[TR[:,0],TR[:,1]],np.r_[TR[:,1],TR[:,2]])),(n,n)),directed=False);lab=lab[TR[:,0]];key=who[:,0]*1000+who[:,1]
+    for L in np.unique(lab): m=lab==L;v,c=np.unique(key[m],return_counts=True);who[m]=divmod(v[c.argmax()],1000)
     return names,who,best
 # ---- paint. L = how light a spot is; the folds get a color of their own instead of gray
 COAT=('#742a18','#b34d1c','#dd7f2a','#f2a040','#fac874');CREAM=('#8f5340','#c48e68','#e6be8e','#f6deb4','#fff2d8');FOLD='#7c2f1e';LEAF=('#0f3a2a','#23683a','#4f9a3c','#8fc24a','#d6e88a');CLAW=('#4a2a26','#8a5a44','#d8b48c');GOLD=('#a63c08','#d86a0a','#f29a12','#fdc426','#ffe560','#fff3a0')

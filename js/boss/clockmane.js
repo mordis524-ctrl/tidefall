@@ -155,7 +155,7 @@ export function createClockmane(env, spec, e, mdl, info) {
   const view = { ...S.asleep }; G.cam = () => view;   // he sits tall while he sleeps
 
   // NEARFOES: asleep his face looks up at the sun. The camera behind the hero stands far below it, so there he bows his head a little
-  const bow = NEW.nearFoes && NEAR_FOES.giants.clockmane.face, neck = bone('neck'), head = bone('head'); let bowed = bow ? 1 : 0;
+  const bow = NEW.nearFoes && NEAR_FOES.giants.clockmane.face, neck = bone('neck'), head = bone('head'); let bowed = 0;
   let told = 0; const grow = new T.Vector3();
   G.draw = dt => {
     bits.home(G.g.position.x, G.g.position.z); { const to = G.state === 'asleep' ? S.asleep : S, k = Math.min(1, dt * 1.4); view.zoom += (to.zoom - view.zoom) * k; view.north += (to.north - view.north) * k; }

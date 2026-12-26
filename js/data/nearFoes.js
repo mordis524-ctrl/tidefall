@@ -14,5 +14,6 @@ export const NEAR_FOES = {
       seed: { middle: [0, 2.46, 1.10], from: .62, to: 1.42, root: '#e79a3c', half: '#cdb6d8', tip: '#fff6e4', shade: .30, strong: .92 } },   // seed: his white mane, from the middle outward, like the big dandelion clocks around him. face: asleep he looks at the sun; from down here one saw only his chin, so neck and head bow a little (radians)
     pickmenot: {},                                                     // only the line goes
   },
-  small: { near: .62, far: 1, from: 9, to: 22, depth: .20, warm: [.42, .16, .16] },   // from, to = metres from the camera between near and far
+  small: { near: .62, far: 1, from: 9, to: 22, depth: .20, warm: [.42, .16, .16],
+    shade: [[0, .36], [.36, .48], [.66, .84], [1, 1]], brush: .55, calm: [.93, .86, .80], own: .13, edge: [.45, .04, .38], edgeColor: [.55, .28, .22] },   // the paint: soft steps, brush strokes at half strength (calm = the color between them), a little light of its own, a darker warm band at the edge   // from, to = metres from the camera between near and far
 };
