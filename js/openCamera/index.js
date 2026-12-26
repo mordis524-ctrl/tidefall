@@ -45,12 +45,15 @@ export function createOpen(game) {
   }
   let swing = 0, y = null, was = { x: P.x, z: P.z }, v = { x: 0, z: 0 }, free = false, calm = 0, rested = 9, held = 0, dt = .016, ended = false;
 
+  let asked = -1, busy = false;
   const O = {
     game, G, st, player, P, enemies, eye: camera, scene, rig, H, land, lift, height, solid, coop, NEW, wrap, turned,
     get dt() { return dt; }, get rockLeft() { return jobs.length || !again ? jobs.length : 0; }, get base() { return lift.base; }, ground: (x, z) => H.heightAt(x, z, lift.hero.under),
     // who may turn the camera and fight right now: nobody while a window, a film, a talk or a loading screen is up
     get playing() { return !!G.hero && G.running && !G.paused && !st.dead && !O.busy; },
-    get busy() { return menuOpen() || titleHolds() || coverUp() || !!bossScene?.active || !!G.film || html.classList.contains('qTalking') || html.classList.contains('landFilmOn') || document.body.classList.contains('led') || !!document.querySelector('dialog[open],#inv.open,#hatch.on') || G.vale.views?.filming(); },
+    // asked by many, several times in every picture: worked out once (looking through the page for open windows took more time than anything else in this folder)
+    get busy() { if (asked !== G.t) { asked = G.t; busy = O.reallyBusy; } return busy; },
+    get reallyBusy() { return menuOpen() || titleHolds() || coverUp() || !!bossScene?.active || !!G.film || html.classList.contains('qTalking') || html.classList.contains('landFilmOn') || document.body.classList.contains('led') || !!document.querySelector('dialog[open],#inv.open,#hatch.on') || G.vale.views?.filming(); },
     // the way he looks, as he would walk it: [x, z]
     ahead(o = {}) { return turned(0, -1, rig.yaw, o); },
     yawTo: (x, z) => Math.atan2(x - P.x, -(z - P.z)) * DEG,
