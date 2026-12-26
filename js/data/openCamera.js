@@ -22,7 +22,7 @@ export const CAMERA = {
   lift: 34, liftUp: 7, liftDown: 1.5,   // over a hill it rises, at most this much · how quickly up and back down
   skin: .55,                            // stays this far off the ground
   side: .45,                            // feels this far to both sides
-  closer: 16, farther: 1.7,             // coming closer is quick, going back is slow
+  closer: 14, farther: 1.7,             // coming closer is quick, going back is slow
   least: 1.5,                           // never closer than this
   fade: 1.15,                           // closer than this he isn't drawn, so nobody looks into his helmet
   hands: .45,                           // this long after his hand moved the view, the camera has no ideas of its own about up and down
@@ -34,6 +34,8 @@ export const SETTINGS = {
   far: { name: 'Camera distance', range: [4, 14, .5, 8], show: v => v.toFixed(1) + ' m' },
   fov: { name: 'Width of view', range: [45, 80, 1, 55], show: v => v + '°' },
   flip: { name: 'Up and down', words: ['Normal', 'Reversed'] },
+  follow: { name: 'Camera swings in behind him by itself', words: ['Off', 'On'] },
+  pad: { name: 'Play with', words: ['What I touch last', 'Controller only'] },
   tap: { name: 'Double tap to dash', words: ['Off', 'On'] },
   jump: { name: 'Jump', words: ['Off', 'On'] },
 };

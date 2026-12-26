@@ -23,7 +23,7 @@ export function createHands(O) {
     mine = false;
   }, { signal: off.signal });
   on('pointerdown', e => {
-    if (e.pointerType && e.pointerType !== 'mouse' || !world(e) || !O.playing) return; eat(e);
+    if (e.pointerType && e.pointerType !== 'mouse' || !world(e) || !O.playing) return; eat(e); if (padKeys()) return;
     if (!caught) { grab(); if (document.pointerLockElement === undefined || cv.requestPointerLock) return; }      // the first click only catches the mouse
     press(MOUSE[e.button]);
   });
