@@ -2,6 +2,13 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2026-12-26 (afternoon) - Claude (Opus 5.6): the new Bellwake Vale, step 1 of 3, the shape, on main, off (`newBellwake`)
+- **A land of its own beside the old one**, for the camera behind the hero: four levels from the beach to a castle, a forest slope in the east, stream with three falls, a cave that connects beach and high shelf, Mistralune's clearing and his free walk. Stand-ins for castle, Keep, mill, village gate. No enemies. **Read docs/NEWBELLWAKE.md.**
+- **New for every land:** js/land/tunnels.js (a floor under the ground). The camera asks a land for its own rules (`vale.near`).
+- **New rule from the owner:** everything is made for the camera behind the hero and its way of playing (docs/ONE_WORLD.md, AGENTS.md).
+- **Checked:** `tools/land/newvale.mjs`, `tools/open/newvalewalk.mjs` (roads, cave, 540 jumps), built.mjs 0, old Bellwake and Dandledown load nothing of it, Dandledown cliffs test. **Not checked:** a person, real FPS, controller, adblock.mjs (its module is missing here).
+- **Next:** his answers (top of docs/TEST_LINKS.md), his pick for the grotto, then step 2, the beauty, in a new chat.
+
 ## 2026-12-26 (1:15 pm) - Claude (Opus 5.6): Mistralune for the close camera, with a death of his own, on main, off (`mistraluneNear`)
 - **ChatGPT's finer sculpt** (24,620 triangles, was 12,472), same bones and moves. Source and script: assets/models/blender/bosses/source/mistralune_near.blend and .py. In the game: 27,428 triangles, 2.4 MB.
 - **Fixed on top:** the mane pointed at the sky when his neck went down. It lies along the neck now in every clip, and three more clumps cover the bare neck.

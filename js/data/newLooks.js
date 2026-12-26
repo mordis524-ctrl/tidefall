@@ -35,6 +35,7 @@ export const NEW = {
   staff: true, crystalstaff: true, moonstaff: true, wand: true, emberwand: true, dagger: true, kris: true, stiletto: true,
   longbow: true, shortbow: true, recurvebow: true, battleaxe: true, cleaver: true, morningstar: true, runeblade: true, claymore: true,   // Dec 22, made by Claude
   owltotem: true, seedtotem: true,
+  newBellwake: false,   // NEWVALE: the redesigned Bellwake Vale for the camera behind the hero, a land of its own beside the old one (docs/NEWBELLWAKE.md). Waits for the owner. Try: ?play&zone=newBellwake&lvl=10&new=nearAll,newBellwake
   bloomland: false,     // BLOOM: the Dandledown, the first land attached to Bellwake Vale, and the crack in the rim that leads there (docs/BLOOMLAND.md). Waits for the owner. Try: ?play&zone=bellwake&new=bloomland&valeSpot=pass&lvl=12
   softHills: false,     // BLOOM: a hill between the camera and the hero turns to thin mist, and clicks go through it (js/land/bloom/veil.js, numbers js/data/land/bloomVeil.js). Waits for the owner: &new=bloomland,softHills
   butterflyView: false, // BLOOM: B or the button under the small map: the blue butterfly carries the camera up, and one looks out over the Dandledown (js/land/bloom/butterflyView.js, numbers js/data/land/bloomView.js). Waits for the owner: &new=bloomland,butterflyView

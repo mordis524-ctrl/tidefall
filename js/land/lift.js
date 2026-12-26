@@ -76,7 +76,7 @@ float tfRead(vec2 w,bool under){
   {
     const px = new Float32Array(H.nx * H.nz * 2);
     for (let j = 0, k = 0; j < H.nz; j++) for (let i = 0; i < H.nx; i++, k++) {
-      px[k * 2] = H.ground[k]; px[k * 2 + 1] = H.bridges.length ? H.deckAt(H.x0 + i * H.step, H.z0 + j * H.step) ?? H.ground[k] : H.ground[k];
+      px[k * 2] = (H.low || H.ground)[k] /* NEWVALE: the floors of caves, js/land/tunnels.js */; px[k * 2 + 1] = H.bridges.length ? H.deckAt(H.x0 + i * H.step, H.z0 + j * H.step) ?? H.ground[k] : H.ground[k];
     }
     const was = gl.getParameter(gl.ACTIVE_TEXTURE), tex = gl.createTexture();
     gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, tex);

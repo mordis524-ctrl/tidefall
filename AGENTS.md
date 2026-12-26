@@ -43,6 +43,7 @@ Always, also when the repo is private: no key ever goes into the repo, the game'
 - **Characters (owner, Dec 25 2026):** make them in Meshy if needed. Rig and animate in Blender first (`pip install bpy`, examples in `tools/blender-heroes/rig/`): it costs no credits, and special parts can move on their own (a drill that spins, a jaw, a tail). Use Meshy's rig only when it honestly comes out better, and note the credits you spent.
 
 ## Always true
+- **Everything is made for the camera behind the hero and its way of playing** (the owner, Dec 26): "The game is played from behind the hero" in docs/ONE_WORLD.md.
 - **No real money inside the game, ever.** Selling the game itself once is fine.
 - **Look:** magical dusk, bright and whimsical. Don't change the art direction, controls or ability list without the owner asking.
 - **New looks go behind a switch that is off** until the owner says yes. If a change makes something look worse, tell him, and ask before you put the old one back.

@@ -10,10 +10,10 @@ export const TARGET = { at: [-10, 80], high: 3.1, r: .62, back: 4 };      // the
 // meters down -> the share of his health it costs, 1 = dead
 export const hurtBy = down => down <= F.free ? 0 : down >= F.dead ? 1 : F.hurt * ((down - F.free) / (F.dead - F.free)) ** F.bend;
 export function createJump(O) {
-  const { G, st, game, P, player, lift, H } = O, { sfx, walkable, burst, heroModel } = game, UP = 2 * J.high / J.up ** 2, DOWN = 2 * J.high / J.down ** 2;
+  const { G, st, game, P, player, lift, H: W } = O, rock = W.forHero ? (x, z) => O.solid(x, z, lift.hero.under) : O.solid, H = W.forHero ? W.forHero(lift) : W /* NEWVALE: in a cave its floor counts, not the hill above */, { sfx, walkable, burst, heroModel } = game, UP = 2 * J.high / J.up ** 2, DOWN = 2 * J.high / J.down ** 2;
   let air = false, y = 0, vy = 0, vx = 0, vz = 0, floor = 0, start = 0, held = false, early = 9, safe = null, hit = false, fall = 0, slide = 0, hang = 0, goal = null, since = 9, scrape = 0, edge = 0, lying = null, bath = null;
   const cover = document.createElement('div'); cover.id = 'ocDark'; document.body.append(cover);
-  const ok = (x, z) => walkable(x, z) && H.clearAt(x, z) > .05, can = () => O.playing && !st.jump && !st.dodge && !(st.frozen > 0) && !(st.gather > 0) && st.spin <= 0 && lift.air == null && !lift.hero.under;
+  const ok = (x, z) => walkable(x, z) && H.clearAt(x, z) > .05, can = () => O.playing && !st.jump && !st.dodge && !(st.frozen > 0) && !(st.gather > 0) && st.spin <= 0 && lift.air == null && (!lift.hero.under || !!W.tunnels);
   function begin() { O.fight.breakOff(); air = true; hit = false; hang = slide = scrape = edge = 0; goal = null; if (!safe || Math.hypot(safe.x - P.x, safe.z - P.z) > 10) safe = { x: P.x, z: P.z }; y = floor = start = lift.heroY; G.moving = false; O.vale.clearSeat?.(); }
   function off() { begin(); const s = moveDir(), v = 6.5 * (1 + (st.ms || 0)); vy = UP * J.up; vx = s ? s.x * v : 0; vz = s ? s.z * v : 0; O.body.play('jump', .6, { stay: true }); sfx('jump', { volume: .55 }); }
   // the nearest place he can stand: lower than here and the way he is going, if there is one; never one that lifts him back up
@@ -31,7 +31,7 @@ export function createJump(O) {
     const d = Math.max(1, Math.round(st.maxHp * share)); if (d >= st.hp) { st.dodge = null; st.invuln = 0; game.hurtPlayer(st.maxHp * 99, null, true); return; } st.hp -= d; game.num('-' + d, P, 'hurt'); sfx('hurt'); if (O.hands.pad) G.pad?.rumble({ strong: .7, weak: .4, ms: 160 });
   }
   // how much lower it is, the way (ux, uz)
-  function drop(ux, uz, from) { let low = 1e9; for (let d = .5; d <= F.ahead; d += .5) { const g = H.groundAt(P.x + ux * d, P.z + uz * d); if (O.solid(P.x + ux * d, P.z + uz * d) > from + .5) break; low = Math.min(low, g); } return from - low; }
+  function drop(ux, uz, from) { let low = 1e9; for (let d = .5; d <= F.ahead; d += .5) { const g = H.groundAt(P.x + ux * d, P.z + uz * d); if (rock(P.x + ux * d, P.z + uz * d) > from + .5) break; low = Math.min(low, g); } return from - low; }
   // is there an edge where he is heading? Then he is helped over the lip and nothing holds him
   function over() {
     let ux = vx, uz = vz, l = Math.hypot(ux, uz); if (l < 1.5) { ux = H.groundAt(P.x - .6, P.z) - H.groundAt(P.x + .6, P.z); uz = H.groundAt(P.x, P.z - .6) - H.groundAt(P.x, P.z + .6); l = Math.hypot(ux, uz); if (l < .3) return false; } ux /= l; uz /= l;
@@ -56,8 +56,8 @@ export function createJump(O) {
       if (hang > 0) { hang -= dt; vy = Math.max(vy, .6); } else vy = Math.max(F.most, vy - (vy > 0 ? UP : DOWN) * dt); y += vy * dt;
       // steering in the air
       const s = moveDir(), v = 6.5 * (1 + (st.ms || 0)), k = 1 - Math.exp(-dt * 7 * J.steer); if (!goal && !(scrape > 0)) { vx += ((s ? s.x * v : 0) - vx) * k; vz += ((s ? s.z * v : 0) - vz) * k; if (s) { const a = Math.atan2(s.x, s.z), d = Math.atan2(Math.sin(a - player.rotation.y), Math.cos(a - player.rotation.y)); player.rotation.y += d * Math.min(1, dt * 9); } }
-      const free = (x, z) => O.keep && O.solid(x, z) > 2 ? walkable(x, z) : O.solid(x, z) <= y + (scrape > .6 ? 1 : .3); for (const [X, Z] of [[P.x + vx * dt, P.z + vz * dt], [P.x + vx * dt, P.z], [P.x, P.z + vz * dt]]) if (free(X, Z) || goal) { P.x = X; P.z = Z; if (O.keep) game.collide(P, .4); break; }
-      const top = O.keep && O.solid(P.x, P.z) > 2 ? H.heightAt(P.x, P.z) : goal ? Math.max(H.groundAt(P.x, P.z), Math.min(y, O.solid(P.x, P.z))) : O.solid(P.x, P.z), g = H.heightAt(P.x, P.z); floor = Math.max(g, y - 7);
+      const free = (x, z) => O.keep && rock(x, z) > 2 ? walkable(x, z) : rock(x, z) <= y + (scrape > .6 ? 1 : .3); for (const [X, Z] of [[P.x + vx * dt, P.z + vz * dt], [P.x + vx * dt, P.z], [P.x, P.z + vz * dt]]) if (free(X, Z) || goal) { P.x = X; P.z = Z; if (O.keep) game.collide(P, .4); break; }
+      const top = O.keep && rock(P.x, P.z) > 2 ? H.heightAt(P.x, P.z) : goal ? Math.max(H.groundAt(P.x, P.z), Math.min(y, rock(P.x, P.z))) : rock(P.x, P.z), g = H.heightAt(P.x, P.z); floor = Math.max(g, y - 7);
       if (O.keep && y <= O.keep.sea && O.keep.wet(P.x, P.z)) { bath = { t: 0, x: P.x, z: P.z }; return splash(); }
       if (y > top + .4) scrape = 0;
       if (vy <= 0 && y <= top + .02) {
@@ -95,8 +95,8 @@ export function createJump(O) {
 
   // ---------- one floating target to try the hit in the air: a straw disc on a rope of nothing ----------
   const disc = new THREE.Group(), straw = (r, c, z) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, .12, 28).rotateX(Math.PI / 2), new THREE.MeshLambertMaterial({ color: c })); m.position.z = z; m.castShadow = true; m.userData.painted = true; return m; };
-  disc.add(straw(TARGET.r, '#d8a650', 0), straw(TARGET.r * .68, '#f6ead0', .02), straw(TARGET.r * .36, '#d8503c', .04), straw(TARGET.r * .68, '#f6ead0', -.02), straw(TARGET.r * .36, '#d8503c', -.04)); disc.position.set(TARGET.at[0], TARGET.high, TARGET.at[1]); if (!O.keep) O.scene.add(disc); let gone = 0, spun = 0, clock = 0;
-  function target(dt) { if (O.keep) return; clock += dt; if (gone > 0) { gone -= dt; disc.scale.setScalar(Math.max(.01, 1 - (TARGET.back - gone) * 6)); if (gone <= 0) disc.scale.setScalar(.01); } else if (disc.scale.x < 1) disc.scale.setScalar(Math.min(1, disc.scale.x + dt * 3)); spun *= 1 - dt * 2; disc.rotation.y = clock * .5 + spun; disc.visible = disc.position.distanceToSquared(O.eye.position) > 9; disc.position.y = TARGET.high + .12 * Math.sin(clock * 1.6); }
-  me.target = { disc, struck(p, reach) { if (O.keep) return false; const d = Math.hypot(disc.position.x - p.x, disc.position.z - p.z), over = y - H.groundAt(P.x, P.z) + 1.2; if (gone > 0 || disc.scale.x < .9 || d > reach + .6 || Math.abs(over + .6 - disc.position.y) > 1.6) return false; gone = TARGET.back; spun = 20; burst(disc.position.x, disc.position.y, disc.position.z, new THREE.Color(2.4, 1.8, .8), 26); sfx('crit'); game.num('Hit!', disc.position, 'big'); return true; } };
+  disc.add(straw(TARGET.r, '#d8a650', 0), straw(TARGET.r * .68, '#f6ead0', .02), straw(TARGET.r * .36, '#d8503c', .04), straw(TARGET.r * .68, '#f6ead0', -.02), straw(TARGET.r * .36, '#d8503c', -.04)); disc.position.set(TARGET.at[0], TARGET.high, TARGET.at[1]); if (!O.keep && !O.vale.near) O.scene.add(disc); let gone = 0, spun = 0, clock = 0;
+  function target(dt) { if (O.keep || O.vale.near) return; clock += dt; if (gone > 0) { gone -= dt; disc.scale.setScalar(Math.max(.01, 1 - (TARGET.back - gone) * 6)); if (gone <= 0) disc.scale.setScalar(.01); } else if (disc.scale.x < 1) disc.scale.setScalar(Math.min(1, disc.scale.x + dt * 3)); spun *= 1 - dt * 2; disc.rotation.y = clock * .5 + spun; disc.visible = disc.position.distanceToSquared(O.eye.position) > 9; disc.position.y = TARGET.high + .12 * Math.sin(clock * 1.6); }
+  me.target = { disc, struck(p, reach) { if (O.keep || O.vale.near) return false; const d = Math.hypot(disc.position.x - p.x, disc.position.z - p.z), over = y - H.groundAt(P.x, P.z) + 1.2; if (gone > 0 || disc.scale.x < .9 || d > reach + .6 || Math.abs(over + .6 - disc.position.y) > 1.6) return false; gone = TARGET.back; spun = 20; burst(disc.position.x, disc.position.y, disc.position.z, new THREE.Color(2.4, 1.8, .8), 26); sfx('crit'); game.num('Hit!', disc.position, 'big'); return true; } };
   return me;
 }

@@ -1,0 +1,89 @@
+// THE NEW BELLWAKE VALE, as the game loop sees it (G.vale). Switch `newBellwake`, off. Notes and map: docs/NEWBELLWAKE.md. Data: js/data/land/newvale/.
+// Built like the Dandledown (js/land/bloom/index.js), but only for the camera behind the hero, and with a floor under the ground (js/land/tunnels.js).
+//   ground.js  grass, sand, rock     water.js  sea, stream, falls     cave.js  the inside of the hill     forest.js  every tree
+//   buildings.js  stand-ins for castle, Keep, mill, village gate, bridges, pier     sky.js  sky and Orison     solid.js  what the camera must not go through
+import * as THREE from 'three';
+import { renderer, sunDir, sky as oldSky } from '../../core.js';
+import { ZONE } from '../../world.js';
+import { createLift } from '../lift.js';
+import { buildLand, TILE } from '../mesh.js';
+import { paintGround } from '../paint.js';
+import { behindHill } from '../behind.js';
+import { groundPaint } from './ground.js';
+import { createWater } from './water.js';
+import { createCave } from './cave.js';
+import { createForest } from './forest.js';
+import { createBuildings } from './buildings.js';
+import { createSky } from './sky.js';
+import { createNear } from './solid.js';
+
+const PX = 11, RIM = 4, FAR_PX = 2, KEEP = 14;
+const mark = (name, fn) => { const t = performance.now(), r = fn(); performance.measure('land ' + name, { start: t }); return r; };
+
+export function createNewVale(env) {
+  const { scene, player, st, banner } = env, { land, H, me, regionAt } = ZONE.land, params = new URLSearchParams(location.search), [x0, z0, x1, z1] = land.bounds, clock = { value: 0 };
+  sunDir.set(...land.moon).normalize(); oldSky.visible = false;
+  const lift = createLift({ renderer, scene, heights: H, player, st }); me.hero = lift.hero; lift.outOfHills = true;
+  const root = new THREE.Group(); root.name = 'land'; lift.addLand(root);
+
+  // ---- the ground: every square is always there in the far picture, near ones get their own ----
+  const overview = mark('overview', () => paintGround(land, x0, z0, x1 - x0, z1 - z0, FAR_PX, 0, false)), wide = new THREE.CanvasTexture(overview); wide.colorSpace = THREE.SRGBColorSpace; wide.channel = 1; wide.anisotropy = 12;
+  const memo = new Map(), proud = (x, z) => { const k = Math.round(x * 2) * 4096 + Math.round(z * 2); let v = memo.get(k); if (v === undefined) { const y = H.groundAt(x, z); let s = 0, n = 0; for (const [r, w] of [[3, 1], [8, .6]]) for (let i = 0; i < 5; i++) { const a = i * 1.257 + r; s += w * Math.max(-6, Math.min(6, y - H.groundAt(x + Math.sin(a) * r, z + Math.cos(a) * r))); n += w; } memo.set(k, v = Math.max(-1, Math.min(1, s / n / 2.2))); } return v; };
+  // how much of a cliff every corner is: the rise within a step around it. Soft from corner to corner, so grass and rock meet in a line and not in teeth
+  const steepness = (x, z) => { const k = -1 - (Math.round(x * 2 + 2000) * 4096 + Math.round(z * 2 + 2000)); let v = memo.get(k); if (v === undefined) { let lo = 1e9, hi = -1e9; for (const r of [.7, 1.5]) for (let i = 0; i < 8; i++) { const y = H.groundAt(x + Math.sin(i * .785) * r, z + Math.cos(i * .785) * r); if (y < lo) lo = y; if (y > hi) hi = y; } memo.set(k, v = (hi - lo) / 3); } return v; };
+  const skin = groundPaint(land, H, clock), farPaint = skin.paint(wide), tiles = new Map();
+  for (const t of mark('shapes', () => buildLand(land, H, true))) {
+    if (!t.top) continue; const P = t.top.attributes.position, F = new Float32Array(P.count * 2); let high = -99; for (let i = 0; i < P.count; i++) { F[i * 2] = proud(P.getX(i), P.getZ(i)); F[i * 2 + 1] = steepness(P.getX(i), P.getZ(i)); high = Math.max(high, P.getY(i)); } t.top.setAttribute('form', new THREE.BufferAttribute(F, 2));
+    const top = new THREE.Mesh(t.top, farPaint); top.receiveShadow = top.castShadow = true; top.customDepthMaterial = skin.shadow; top.userData.painted = true; top.matrixAutoUpdate = false; top.name = 'nv:ground'; root.add(top); tiles.set(t.key, { ...t, top, high, near: null, asked: false, off: false });
+  }
+  memo.clear();
+  // ---- painting near squares, in a worker when the browser has one ----
+  let worker = null, busy = 0;
+  if (typeof Worker === 'function' && typeof OffscreenCanvas === 'function') try {
+    worker = new Worker(new URL('./paintWorker.js', import.meta.url), { type: 'module' });
+    worker.onerror = () => { worker = null; busy = 0; for (const t of tiles.values()) t.asked = !!t.near; };
+    worker.onmessage = ({ data }) => { busy--; const t = tiles.get(data.key); if (!data.image) { console.warn('land painter:', data.error); worker = null; return; } if (t?.asked && !t.near) wear(t, data.image); else data.image.close(); };
+  } catch { worker = null; }
+  function wear(t, picture) { const map = new THREE.CanvasTexture(picture), n = TILE * PX, full = n + RIM * 2; map.colorSpace = THREE.SRGBColorSpace; map.repeat.setScalar(n / full); map.offset.setScalar(RIM / full); map.anisotropy = 12; renderer.initTexture(map); t.near = skin.paint(map); t.top.material = t.near; }
+  function strip(t) { if (t.near) { t.top.material = farPaint; t.near.map.dispose(); t.near.map.image?.close?.(); t.near.dispose(); t.near = null; } t.asked = false; }
+  const gap = (t, x, z) => Math.hypot(Math.max(t.x - x, 0, x - t.x - TILE), Math.max(t.z - z, 0, z - t.z - TILE));
+  function stream() {
+    const { x, z } = player.position; for (const t of tiles.values()) if (t.asked && gap(t, x, z) > 62) strip(t);
+    for (const t of [...tiles.values()].filter(t => gap(t, x, z) < 34).sort((a, b) => gap(a, x, z) - gap(b, x, z)).slice(0, KEEP)) { if (t.asked) continue; if (worker) { if (busy > 1) break; t.asked = true; busy++; worker.postMessage({ key: t.key, x: t.x, z: t.z, size: TILE, px: PX, rim: RIM }); } else { t.asked = true; wear(t, paintGround(land, t.x, t.z, TILE, TILE, PX, RIM)); break; } }
+  }
+  const covered = () => { const { x, z } = player.position; for (const t of tiles.values()) if (!t.near && gap(t, x, z) < 14) return false; return true; };
+
+  // ---- the map window gets the same painting ----
+  if (env.atlas) {
+    const S = ZONE.size, art = document.createElement('canvas'); art.width = art.height = 960; const g = art.getContext('2d'), k = 960 / (S * 2);
+    g.beginPath(); land.coast.forEach(([x, z], i) => g[i ? 'lineTo' : 'moveTo']((x + S) * k, (z + S) * k)); g.closePath(); g.clip(); g.drawImage(overview, (x0 + S) * k, (z0 + S) * k, (x1 - x0) * k, (z1 - z0) * k); env.atlas.art = art;
+    env.atlas.vale = { hint: 'The road leads up to the castle. There are other ways.', location: () => [player.position.x, player.position.z], survey: (hero, log) => land.spots.filter(s => s.map && log.seen(s.at)).map(s => ({ at: s.at, name: s.name, icon: s.map, color: '#ffda81', small: s.small })), status: () => [regionAt(player.position.x, player.position.z).name, ''], atBell: () => false };
+  }
+
+  const own = { land, H, root, scene, sunDir, clock, lift, player }, parts = [mark('sky', () => createSky(own)), mark('water', () => createWater(own)), mark('cave', () => createCave(own)), mark('forest', () => createForest(own)), mark('buildings', () => createBuildings(own))];
+  // SPEED: what a hill hides isn't drawn. A few pieces per picture, looked at from above and from both sides (js/land/behind.js)
+  const pieces = [...tiles.values()].map(t => ({ o: t.top, x: t.x + TILE / 2, z: t.z + TILE / 2, r: 32, top: t.high + .8, off: false })), hidden = behindHill(H); let turn = 0;
+  for (const m of parts.at(-1).meshes || []) { m.geometry.computeBoundingSphere(); const s = m.geometry.boundingSphere; if (!/sails|castle/.test(m.name)) pieces.push({ o: m, x: s.center.x + m.position.x, z: s.center.z + m.position.z, r: s.radius, top: s.center.y + m.position.y + s.radius, off: false }); }
+  function hide(cam) {
+    const ex = cam.position.x, ey = cam.position.y + lift.base, ez = cam.position.z; turn = (turn + 1) % 8;
+    for (let i = turn; i < pieces.length; i += 8) { const q = pieces[i], dx = q.x - ex, dz = q.z - ez, L = Math.hypot(dx, dz) || 1, sx = -dz / L * q.r, sz = dx / L * q.r; q.off = L - q.r > 45 && hidden(ex, ey, ez, q.x, q.top, q.z, q.r) && hidden(ex, ey, ez, q.x + sx, q.top, q.z + sz, q.r) && hidden(ex, ey, ez, q.x - sx, q.top, q.z - sz, q.r); q.o.visible = !q.off; }
+  }
+
+  const CAVE = { name: 'The cave' }, BEACH = land.regions.at(-1), none = { live: [], update() {}, clear() {}, pace: () => 1, waiting: () => false, warm: () => [], plain: () => [], ready: () => true }, near = createNear({ land, H, lift });
+  const views = { far: 1, filming: () => false, look: () => Promise.resolve(), update() {}, frame() {}, restore() {}, reset() {} };
+  let last = performance.now(), region = null, soon = 0; const review = params.has('play') && land.spots.find(s => s.id === params.get('spot'));
+  const live = {
+    land, H, lift, root, near, views, parts, foes: none, camps: { update() {}, reset() {} }, giants: null, covered, bridges: [], people: [], look: views.look, act: () => false, clickAt: () => false, pace: () => 1, fall: () => false, hands: () => false,
+    update(dt) {
+      for (const p of parts) p.update?.(dt, clock.value, player.position);
+      const { x, z } = player.position, r = lift.hero.under && H.groundAt(x, z) > lift.heroY + 2 ? CAVE : lift.heroY < 6 ? BEACH : regionAt(x, z); if (!region) region = r; /* no words over the first look at the castle */ else if (r !== region) { soon += dt; if (soon > .6) { region = r; soon = 0; if (!document.body.classList.contains('led')) banner(r.name); } } else soon = 0; env.hud(region?.name || land.name);
+    },
+    vista(cam) {                                         // every drawn frame, running or paused
+      const now = performance.now(), dt = Math.min(.1, (now - last) / 1000); last = now; clock.value += dt; lift.update(dt); stream(); env.game.G.open?.settle(cam); hide(cam); for (const p of parts) p.frame?.(cam, dt, clock.value);
+    },
+    restore() {}, cull() {}, pollDoors() {}, stream() {}, plain: () => [], waiting: () => false, warm: () => [], frameScale: () => 1, lookout: () => 0, sway() {},
+    reset() { region = null; for (const p of parts) p.reset?.(); if (review) { lift.under = !!review.under; env.travelTo(...review.at); } },
+  };
+  globalThis.tfLand = { ...live, tiles, player, st, renderer, scene, go: (x, z, under = false) => { lift.under = under; env.travelTo(x, z); }, painted: () => [...tiles.values()].filter(t => t.near).length };
+  return live;
+}

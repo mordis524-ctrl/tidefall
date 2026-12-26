@@ -32,7 +32,7 @@ import { keepPlace } from './keep.js';
 const DEG = 180 / Math.PI, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export function createOpen(game) {
   const { G, st, player, enemies, camera, scene, coop, NEW, heroModel, bossScene } = game, keep = !G.vale && NEW.openKeep && game.ZONE.map && game.dungeon ? keepPlace(game) : null /* KEEP: js/openCamera/keep.js */, vale = keep?.vale || G.vale, lift = vale?.lift; if (!lift || coop.on) return null;
-  const { H, land } = keep || (lift.H ? { H: lift.H, land: vale.land } : {}), solid = keep?.solid || createSolid({ land, H, mill: NEW.windmill }), height = (x, z, y) => solid(x, z, lift.hero.under, y), ceiling = keep?.ceiling || ((x, z) => { if (!lift.hero.under) return 1e9; const d = H.deckAt(x, z); return d === null || d === undefined ? 1e9 : d - 1.9; }), rig = createRig(height, ceiling, keep?.rig), P = player.position;
+  const { H, land } = keep || (lift.H ? { H: lift.H, land: vale.land } : {}), solid = keep?.solid || vale.near?.solid /* NEWVALE: a land that brings its own */ || createSolid({ land, H, mill: NEW.windmill }), height = (x, z, y) => solid(x, z, lift.hero.under, y), ceiling = keep?.ceiling || ((x, z) => { if (!lift.hero.under) return 1e9; const d = H.deckAt(x, z); return d === null || d === undefined ? 1e9 : d - 1.9; }), rig = createRig(height, ceiling, keep?.rig || vale.near?.own), P = player.position;
   const html = document.documentElement, plain = { fov: camera.fov, near: camera.near }, moved = { x: 0, z: 0 };
   // the real shape of all the rock, for the camera: a few pieces per frame, the nearest first, so nobody waits for it. Looked for again now and then, because some models arrive late
   const ROCK = /^(cliffsfar|scree|rocks|wetRocks|eyebrow|lip|thorn[AB]|squeeze:(Rock|Over)|cavernGate|find:(boots|mouse|swing|bed|mountain))$/, known = new WeakSet(), jobs = []; let again = 0, shape = null;
@@ -60,10 +60,10 @@ export function createOpen(game) {
     yawTo: (x, z) => Math.atan2(x - P.x, -(z - P.z)) * DEG,
     foes: r => enemies.filter(e => !e.dead && !e.peace && !(e.spawn < 1) && !e.away && !e.entering && Math.hypot(e.g.position.x - P.x, e.g.position.z - P.z) < r),
   };
-  O.run = createMove(); O.body = createBody(O); O.jump = createJump(O); O.fight = createFight(O); O.hands = createHands(O); O.screen = createScreen(O); O.hide = keep ? { frame() {}, stop() {} } : createHide(O, vale.root); O.dummies = keep ? { step() {} } : createDummies(O);
+  O.run = createMove(); O.body = createBody(O); O.jump = createJump(O); O.fight = createFight(O); O.hands = createHands(O); O.screen = createScreen(O); O.hide = keep ? { frame() {}, stop() {} } : createHide(O, vale.root); O.dummies = keep || vale.near ? { step() {} } : createDummies(O);
   lend(SCHEME); setTurn((x, z, to) => turned(x, z, rig.yaw, to)); html.classList.add('openCam');
   // the first look is into the land, at the windmill. (He stood with his back to it, three meters from the way out, and a few swings carried him through it)
-  function lookIn() { if (keep) return rig.look(keep.look()); const m = land.solids.find(s => s.kind === 'mill'); if (m && Math.hypot(m.x - P.x, m.z - P.z) > 30) player.rotation.y = Math.atan2(m.x - P.x, m.z - P.z); const F = Math.sin(player.rotation.y), Z = Math.cos(player.rotation.y); rig.look(Math.atan2(F, -Z) * DEG); }
+  function lookIn() { if (keep) return rig.look(keep.look()); if (vale.near) { const a = vale.near.look(P); player.rotation.y = Math.atan2(Math.sin(a / DEG), -Math.cos(a / DEG)); return rig.look(a, vale.near.pitch); } const m = land.solids.find(s => s.kind === 'mill'); if (m && Math.hypot(m.x - P.x, m.z - P.z) > 30) player.rotation.y = Math.atan2(m.x - P.x, m.z - P.z); const F = Math.sin(player.rotation.y), Z = Math.cos(player.rotation.y); rig.look(Math.atan2(F, -Z) * DEG); }
   lookIn(); let begun = false;
   // once a frame while the world runs, before the hero moves (js/land/bloom/index.js updates its parts then)
   vale.parts.push({ update(d) { dt = d; O.hands.keys(); O.fight.step(d); O.jump.step(d); O.dummies.step(d); }, reset() { O.jump.reset(); O.fight.reset(); rig.reset(); y = null; } });
@@ -79,7 +79,7 @@ export function createOpen(game) {
     // while a boss makes his entrance the view behind the hero turns to him, so the fight begins with him in the picture and not behind the camera
     const star = bossScene?.active && G.boss && !G.boss.dead && !G.boss.dying ? G.boss.g.position : null; if (star || shown) { const q = star || shown; if (Math.hypot(q.x - P.x, q.z - P.z) > .5) { rig.look(O.yawTo(q.x, q.z), 10); rig.reset(); } shown = star ? { x: star.x, z: star.z } : null; }
     O.hands.look(d); if (!keep) learnRock(d);
-    const far = Math.hypot(P.x - was.x, P.z - was.z), jumped = far > 6; if (jumped) { if (keep) rig.look(keep.look()); rig.reset(); y = null; }
+    const far = Math.hypot(P.x - was.x, P.z - was.z), jumped = far > 6; if (jumped) { if (keep) rig.look(keep.look()); else if (vale.near) lookIn(); rig.reset(); y = null; }
     if (d > 0 && !jumped) { const k = 1 - Math.exp(-d * 10); v.x += ((P.x - was.x) / d - v.x) * k; v.z += ((P.z - was.z) / d - v.z) * k; } was.x = P.x; was.z = P.z;
     // his height, calmly: the ground he runs on, and only a part of a jump
     const floor = O.jump.air ? O.jump.floor + (O.jump.y - O.jump.floor) * .45 : lift.air != null ? lift.air : lift.heroY; y = y === null ? floor : y + (floor - y) * (1 - Math.exp(-d * (O.jump.air ? 12 : 9)));

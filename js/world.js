@@ -1,5 +1,6 @@
 // World builder: ground shape, collision, and building the current zone from its zone file using the world kit.
 // The actual pieces live in js/kit.js; the layout lives in js/zones/*.js.
+import {NEW} from './data/newLooks.js';   // NEWVALE
 import './data/tonightSwitches.js';   // the switches dangerMarks and duskGuardian
 import * as THREE from 'three';
 import { mapFor } from './data/mapWish.js';   // DUNGEON MAPS
@@ -53,7 +54,8 @@ function pickZone(){
 const VESPER=!EDIT&&PARAMS.get('bossTest')==='vesperlock'&&!PARAMS.get('zone');   // VESPERLOCK: his test link opens the Vale at his door
 const DUSK=!EDIT&&PARAMS.get('bossTest')==='orren'&&!PARAMS.get('zone');   // THE GUARDIAN: his test link opens the Vale in the castle court
 const CRAB=!EDIT&&PARAMS.get('bossTest')==='lighthouseCrab'&&!PARAMS.get('zone');   // LIGHTHOUSE CRAB: his test link opens a beach at night
-let ZONE=CRAB?(await import('./zones/crabBeach.js')).CRAB_BEACH:DUSK?{...(await import('./zones/bellwake.js')).vale,boss:'orren',bossSpawn:[49,-98.3]}:VESPER?{...(await import('./zones/bellwake.js')).vale,boss:'vesperlock',bossSpawn:[64,-64.5]}:!EDIT&&PARAMS.get('zone')==='bellwake' ? (await import('./zones/bellwake.js')).vale : !EDIT&&PARAMS.get('zone')==='bloomland' ? (await import('./zones/bloomland.js')).bloomland /* BLOOM: js/zones/bloomland.js */: !EDIT&&landOpen ? (await import('./zones/redmoon.js')).redmoon /* LAND: */ : pickZone(); // OPENWORLD: saved arrivals, Continue and quick play
+const NEW_LAND=PARAMS.get('zone')==='newBellwake'&&NEW.newBellwake;   // NEWVALE: the redesigned Bellwake Vale, only with its switch
+let ZONE=CRAB?(await import('./zones/crabBeach.js')).CRAB_BEACH:DUSK?{...(await import('./zones/bellwake.js')).vale,boss:'orren',bossSpawn:[49,-98.3]}:VESPER?{...(await import('./zones/bellwake.js')).vale,boss:'vesperlock',bossSpawn:[64,-64.5]}:!EDIT&&PARAMS.get('zone')==='bellwake' ? (await import('./zones/bellwake.js')).vale : !EDIT&&PARAMS.get('zone')==='bloomland' ? (await import('./zones/bloomland.js')).bloomland /* BLOOM: js/zones/bloomland.js */: !EDIT&&NEW_LAND?(await import('./zones/newBellwake.js')).newBellwake /* NEWVALE: docs/NEWBELLWAKE.md */: !EDIT&&landOpen ? (await import('./zones/redmoon.js')).redmoon /* LAND: */ : pickZone(); // OPENWORLD: saved arrivals, Continue and quick play
 // DUNGEON MAPS: &map=new = this dungeon as a real map (js/zones/maps/). Without it nothing of it is loaded.
 if(!EDIT&&mapFor(ZONE.id)&&ZONE.run&&!['boss','bossTest','wave','lab','grip','pose'].some(k=>PARAMS.has(k)))ZONE=(await import('./zones/maps/index.js')).mapZone(ZONE,mapFor(ZONE.id))||ZONE;
 if(!EDIT)preloadFoes(ZONE);   // SPEED: the enemies download while the world is being built

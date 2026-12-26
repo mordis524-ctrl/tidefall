@@ -6,7 +6,14 @@ The live game asks for the password first.
 ## How to test with him (his word, Dec 24, 9:56 am)
 When he says he is home and ready: send **one item at a time**, with its full link and its question, nothing else. He plays, he answers, you write his answer behind the item here, then send the next one. No long lists, no screenshots. **Changed by him, Dec 26, 9:43 am, to go faster: about four questions at a time as bullet points, and an answer from you only where one is needed.** For weapons and gear: one link with everything already in the Bag, so he can switch himself. Start with the demo (table below), then go down the list from the night. Turn a switch on only when he says yes.
 
-## Mistralune up close, and his death (Dec 26, 1:15 pm), newest
+## The new Bellwake Vale, step 1: the shape (Dec 26, afternoon), newest
+Switch `newBellwake`, off for everybody. Plain stand-ins, no enemies, on purpose. Run from the boat to the castle, then come back down another way: the forest is on the right side, the cave is on the western beach, north of the village.
+
+| What | Link | Ask him | Claude's score | His answer |
+|---|---|---|---|---|
+| **From the boat to the castle** | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=10&new=nearAll,newBellwake&fps | 1. Does it feel large and in charge? 2. Is any part empty or too long to run? 3. Does the camera ever annoy you in the forest or the cave? 4. FPS | 8 | |
+
+## Mistralune up close, and his death (Dec 26, 1:15 pm)
 Switch `mistraluneNear`, off for everybody. `&weak` = he starts almost beaten, so his death comes quickly.
 
 | What | Link | Ask him | Claude's score | His answer |
