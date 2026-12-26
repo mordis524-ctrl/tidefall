@@ -1,0 +1,35 @@
+// CLEAR BLOWS (switch `clearBlows`, off): how an enemy says "now I strike" when the camera stands behind the hero, and what a hit does to him.
+// Red shapes flat on the ground are hard to see from down there, so the body has to say it, a flash says when, and the shapes get a low wall.
+// Code: js/land/foes/tells.js (body and flash), js/fx/markWalls.js (walls). Seconds, meters, degrees.
+
+// ---------- winding up: one row for each kind and each state that ends in a blow ----------
+//   back   he leans away from you by this much        pull   and moves back this far
+//   low    he ducks by this share of his height       swell  and grows by this share, so you see it over the others
+//   strike [seconds, degrees forward, meters forward]: the first moment of the blow itself
+//   up     where the flash sits: share of his height
+export const WIND = {
+  blowball: { bump: { back: 24, pull: .30, low: .10, swell: 0, up: .75 }, wind: { back: 10, pull: 0, low: 0, swell: .22, up: .85 } },
+  twolip: { wind: { back: 14, pull: .28, low: .06, swell: .10, up: .95 } },
+  looseKite: { wind: { back: 16, pull: .35, low: 0, swell: .12, up: .80 } },
+  haymaker: { one: { back: 8, pull: .15, low: 0, swell: .04, up: .95 }, two: { back: 8, pull: .15, low: 0, swell: .04, up: .95 }, wind: { back: 14, pull: .25, low: .08, swell: .08, up: 1.0 } },
+};
+export const STRIKE = { blowball: { bump: [.12, 30, .35] }, haymaker: { hit1: [.14, 12, .25], hit2: [.14, 12, .25], swing: [.18, 10, .2] } };
+export const TIMES = { in: .38, shake: .72, tremble: 1.6 };          // leaned back after this share of the wait, trembling from here on (degrees)
+
+// ---------- the flash: this long before the blow. It is the same moment from which a dodge counts as "Just in time" (DODGE.late, js/data/openCombat.js) ----------
+export const FLASH = { before: .27, seconds: .24, size: .95, near: 16, color: '#fff6d2', core: '#ffffff', most: 4, sound: .55 };
+export const SLOWER = { blowball: { bump: .52 } };                   // too quick to see from here: the wait before this blow lasts this long instead
+
+// ---------- being hit: he gives way and springs back ----------
+export const GIVE = {
+  lean: 17, big: 34,                    // degrees away from the blow: an ordinary hit, the third one
+  beats: 3.4, loose: .32,               // how fast he springs back, and how soon he is quiet (1 = at once)
+  squash: .12,
+  kind: { haymaker: .35, looseKite: 1.25, blowball: 1, twolip: 1.15 },          // heavy ones hardly move
+  elite: .5,
+};
+// a blow that was knocked out of his hands
+export const BROKEN = { rest: 1.0, bits: 9, sound: .8 };
+
+// ---------- walls around the shapes on the ground ----------
+export const WALL = { high: .42, color: '#ff3a1c', top: '#ffe2b0', soft: .34, full: .92, most: 10, points: 56, near: 26 };
