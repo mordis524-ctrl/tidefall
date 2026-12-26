@@ -3,7 +3,7 @@
 ## 2026-12-26 (just after midnight) - Claude (Opus 5.6): the Dandledown for the camera behind the hero, on main, all off (`nearAll` = everything at once)
 - **Clockmane's defeat, fixed for both cameras, no switch:** his paws had been sent behind his back, so he looked as if he had no legs. He flops on his side with all four in sight, and naps, breathing (tools/atelier/bloomland/reclip.py).
 - **`nearFoes`:** no black line on the two giants, new paint and light for Clockmane (clockmane_near.webp), thin colored lines and calmer paint on the small creatures.
-- **`nearBloom`:** flowers with depth and stems, layered grass, calm rock faces (js/land/bloom/coverNear.js). Still being finished on night/bloom-near.
+- **`nearBloom`:** flowers with depth and stems, layered grass, calm rock faces (js/land/bloom/coverNear.js). At most 2.6% more triangles, the same draw calls. Notes: last chapter of docs/BLOOMLAND.md.
 - **`clearBlows`:** js/land/foes/tells.js, js/fx/markWalls.js, numbers js/data/blows.js. The Blowball's bump waits .52 s instead of .32 s with it.
 - **`dangerMarks`:** js/marks/sight.js, new.
 - **Checked:** off.mjs (all good), rig, combo, move, falls; pictures of every kind of enemy winding up and being hit; no page errors. **Not checked:** a person playing, real FPS, sound by ear, co-op.

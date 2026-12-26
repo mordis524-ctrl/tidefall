@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { BROKEN, FLASH, GIVE, SLOWER, STRIKE, TIMES, WIND } from '../../data/blows.js';
 import { createMarkWalls } from '../../fx/markWalls.js';
 import { LIVE_MARKS } from '../../fx/giantFx.js';
+import { graphics } from '../../graphics/preferences.js';
 
 const RAD = Math.PI / 180, soft = x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
 function star() {          // four long points and a round heart: reads as "now" at 12 pixels
@@ -57,7 +58,7 @@ export function createTells(W) {
     broken(f) { const p = f.e.g.position; f.cd = Math.max(f.cd, BROKEN.rest); W.bits.spray('dust', p.x, tall(f) * .7, p.z, BROKEN.bits, ['#fff6d2', '#ffd76a'], { speed: 2.6, up: 1.6, size: .34, life: .45, pull: .6 }); W.sfx('comboReady', { volume: BROKEN.sound }); for (const q of stars) if (q.f === f && f) q.t = 9; },
     update(dt) {
       walls.update(); giants(); for (const q of stars) { q.t += dt; const k = q.t / FLASH.seconds; if (k >= 1 || !q.bone && (!q.f || q.f.e.dead)) { if (q.s.position.y > -50) q.s.position.y = -60; q.f = q.bone = null; continue; }
-        if (q.bone) q.bone.getWorldPosition(v); const p = q.bone ? v : q.f.e.g.position, big = q.bone ? FLASH.giant : 1, y = q.bone ? .5 : tall(q.f) * q.up, cam = W.eye?.position, dx = cam ? cam.x - p.x : 0, dz = cam ? cam.z - p.z : 1, l = Math.hypot(dx, dz) || 1, out = q.bone ? 2.2 : .55 * q.f.big; q.s.position.set(p.x + dx / l * out, p.y + y, p.z + dz / l * out); const far = cam ? Math.hypot(dx, dz) : 9, s = big * FLASH.size * Math.max(1, far / 9) * (k < .3 ? .35 + k / .3 * .9 : 1.25 * (1 - (k - .3) / .7) + .05); q.s.scale.set(s, s, 1); q.s.material.rotation = k * .5; }
+        if (q.bone) q.bone.getWorldPosition(v); const p = q.bone ? v : q.f.e.g.position, big = q.bone ? FLASH.giant : 1, y = q.bone ? .9 : tall(q.f) * q.up, cam = W.eye?.position, dx = cam ? cam.x - p.x : 0, dz = cam ? cam.z - p.z : 1, l = Math.hypot(dx, dz) || 1, out = q.bone ? 2.2 : .55 * q.f.big; q.s.position.set(p.x + dx / l * out, p.y + y, p.z + dz / l * out); const far = cam ? Math.hypot(dx, dz) : 9, s = big * FLASH.size * Math.max(1, far / 9) * (k < .3 ? .35 + k / .3 * .9 : 1.25 * (1 - (k - .3) / .7) + .05); q.s.scale.set(s, s, 1); q.s.material.rotation = k * .5; q.s.material.opacity = (q.bone ? .75 : 1) * (graphics.reduceFlash ? .45 : 1); }
     },
     clear() { walls.clear(); for (const q of stars) { q.t = 9; q.f = null; q.s.position.y = -60; } },
   };
