@@ -21,6 +21,7 @@ import { iceRules } from './iceRooms.js';
 import { duckMusic } from '../music.js';
 import { owns, petState } from '../pets/eggs.js';
 // what the rooms of a map do, and how that looks (`rules` in the map file)
+const DEEP = ZONE.deep ? await import('./deep/rules.js') : null;   // NEWKEEP
 const RULES = { keep: [createKeepLooks, keepRules], ember: [createEmberLooks, emberRules], ice: [createIceLooks, iceRules] };
 
 // What a hero opened for good: hero.dungeonMaps = { <map id>: { v: 1, open: [way ids], secrets: [names] } }. Only made when a map is played.
@@ -30,7 +31,10 @@ export function playMap(game) {
   const { map, layout, runSeed: seed } = ZONE;
   const { G, st, player, enemies } = game, P = new URLSearchParams(location.search), hyp = Math.hypot, book = () => map.test ? { open: [], secrets: [] } : mapBook(G.hero, map.id);
   ZONE.size = 400;   // the portal home may open anywhere on the map (js/travel.js keeps it inside the zone's size)
-  const looks = createMapLooks({ scene, layout, groundY, burst: game.burst, ringFx: game.ringFx, sfx, gateLook: map.gates, sea: map.tide, under: map.under });
+  // NEWKEEP: gates and chests stand at their true height, as a part of the building (js/zones/maps/newKeep.js)
+  const deep = ZONE.deep, high = (x, z) => { let best = null, d = 6; for (const g of layout.gates) { const q = hyp(g.x - x, g.z - z); if (q < g.w / 2 + 1.2 && q < d) { d = q; best = g.y; } } return best ?? layout.lowest(x, z)?.h(x, z) ?? 0; };
+  const looks = createMapLooks({ scene: deep ? deep.root : scene, layout, groundY: deep ? high : groundY, burst: deep ? (x, y, z, ...a) => game.burst(x, y - high(x, z), z, ...a) : game.burst, ringFx: deep ? (x, z, a, b, c, d) => game.ringFx(x, z, a, b, c, d) : game.ringFx, sfx, gateLook: map.gates, sea: map.tide, under: map.under });
+  if (deep) { looks.ways = looks.arrive = () => {}; looks.at = () => {}; }
   const splashCol = new T.Color(.5, 1.6, 1.7), first = { boss: ZONE.boss, spawn: ZONE.bossSpawn, end: ZONE.lastSpawn, gone: false }, realDoor = game.bossScene.on, visit2 = P.get('visit') === '2';
   const say = t => { game.toast(t); if (coop.on) coop.tell('room', 'say', t); };
   // a point both can walk to near (x, z), off every solid thing
@@ -50,7 +54,7 @@ export function playMap(game) {
     door: realDoor ? { near: h => game.bossScene.near(h), outside: () => game.bossScene.outside(), yaw: () => game.bossScene.yaw(), ready: on => game.bossScene.ready(on), hide: () => game.bossScene.hide(), open: f => game.bossScene.openDoor(f) } : null,
     coin(v) { G.run.coin = v; },   // a coin lies in the stone hand: the one behind the great door will know
     treasure: (r, x, z) => game.runTreasure(r.def.loot || {}, x, z),
-    teleport(x, z, yaw) { const ox = camera.position.x - player.position.x, oz = camera.position.z - player.position.z; if (coop.on) [x, z] = coop.place(x, z, yaw); player.position.set(x, groundY(x, z), z); player.rotation.set(0, yaw, 0); if (hyp(ox, oz) > 24) camera.position.copy(game.gameCam().pos); else { camera.position.x = x + ox; camera.position.z = z + oz; } G.moving = false; st.target = null; },
+    teleport(x, z, yaw, y) { if (deep) deep.hint = y !== undefined ? { x, z, y } : null; const ox = camera.position.x - player.position.x, oz = camera.position.z - player.position.z; if (coop.on) [x, z] = coop.place(x, z, yaw); player.position.set(x, groundY(x, z), z); player.rotation.set(0, yaw, 0); if (hyp(ox, oz) > 24) camera.position.copy(game.gameCam().pos); else { camera.position.x = x + ox; camera.position.z = z + oz; } G.moving = false; st.target = null; },
     gold: () => st.gold, pay(n) { st.gold = Math.max(0, st.gold - n); $('gold').textContent = st.gold + ' gold'; G.saveSoon = true; }, pile(x, z) { for (let i = 0; i < 4; i++) game.dropGold(x + (i % 2 - .5) * .6, z + (i > 1 ? .4 : -.4), 5); },
     potions(x, z) { game.runTreasure({ gold: [30, 50], coins: 6, potions: 2 }, x, z); },
     dye(id, text) { const fresh = G.hero && unlockDye(G.hero, id); game.toast(fresh ? `${text} New dye: ${DYES[id].name}` : text); sfx('rareDrop'); G.saveSoon = true; },
@@ -72,7 +76,7 @@ export function playMap(game) {
   const actor = () => { game.makeEnemy(first.boss, 0, -400); const e = enemies.pop(); e.spawn = 1; e.fg.visible = false; for (const c of e.g.children) if (c.isSprite) c.visible = false; e.g.visible = false; return e; };
   actor.pose = (e, dt) => game.poseEnemy(e, e.def, 9, 0, 1, false, dt);
   const [makeLooks, makeRules] = RULES[map.rules] || [], roomLooks = makeLooks?.({ scene, layout, groundY, burst: game.burst, ringFx: game.ringFx, realDoor, actor });
-  const d = createMapDirector({ map, layout, hooks, looks, colliders: circles, rng, seed, makeRules: makeRules ? D => makeRules(D, roomLooks, seed) : null });
+  const d = createMapDirector({ map, layout, hooks, looks, colliders: deep ? deep.gates : circles, rng, seed, makeRules: deep ? D => DEEP.deepRules(D, DEEP.deepLooks({ deep, layout })) : makeRules ? D => makeRules(D, roomLooks, seed) : null });
   // js/game/start.js calls looks.update on both browsers, every frame, also while a hero is down
   d.looks = { update(dt, t) { d.frame(dt, t); looks.at(player.position.x, player.position.z); } };
   if (realDoor) { game.bossScene.door?.show(true); game.bossScene.door?.ready(false); }

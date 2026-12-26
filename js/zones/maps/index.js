@@ -16,6 +16,8 @@ import { KEEP_ART } from '../../kit/keepArt.js';   // THE NEW KEEP, painted (swi
 import { KEEP_NEAR } from '../../kit/keepNear.js';   // the same rooms seen from inside (switch `openKeep`)
 import { keepPieces } from './drownedKeep.js';
 import { emberPieces } from './emberDepths.js';
+import { NEW } from '../../data/newLooks.js';
+const DEEP = NEW.newKeep ? await import('./newKeep.js') : null;   // NEWKEEP: the new Drowned Keep, one deep shaft (docs/NEWKEEP.md)
 Object.assign(KIT, KEEP_ART, KEEP_NEAR, MAP_KIT, EMBER_MAP_KIT, ICE_MAP_KIT);
 // ?room=7 starts at the door of room 7 (rooms before it are done), ?room=boss at the great door
 function startRoom(layout, v) { if (!v) return 0; const n = layout.shown.length; return v === 'boss' ? n - 1 : Math.max(0, Math.min(n - 1, (parseInt(v) || 1) - 1)); }
@@ -29,6 +31,7 @@ function withLast(map) {
 }
 // zone = the zone as it is today. Returns the same zone with the map's floors and rooms, or null.
 export function mapZone(zone, which) {
+  if (which === 'deep') return DEEP.newKeepZone(zone, startRoom);   // NEWKEEP
   const found = MAPS[zone.id]?.[which || 'new']; if (!found) return null;
   const [plain, pieces] = found, map = withLast(plain), layout = layoutMap(map), seed = runSeed(), first = layout.entry(0), mini = layout.rooms.find(r => r.def.boss);
   const end = map.last && layout.by[map.last.room], kit = BOSS_KITS[map.last?.boss];

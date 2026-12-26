@@ -26,7 +26,7 @@ export function createMapDirector({ map, layout, hooks, looks, colliders, rng, s
     make: (type, x, z, o) => { hooks.setWave(o.level); const e = hooks.make(type, x, z, o); if (e) e.place = o.room; return e; } } });
 
   // ---------- gates ----------
-  const circles = gates.map(g => { const out = []; for (let s = -g.w / 2 - .5; s <= g.w / 2 + .51; s += .6) out.push({ x: g.x + g.nx * s, z: g.z + g.nz * s, r: .5 }); return out; });
+  const circles = gates.map(g => { const out = []; for (let s = -g.w / 2 - .5; s <= g.w / 2 + .51; s += .6) out.push({ x: g.x + g.nx * s, z: g.z + g.nz * s, r: .5, y: g.path.def.stair ? g.y : undefined /* NEWKEEP: on a stair above other floors */ }); return out; });
   const unlocked = p => !p.def.opens || !!S.open[p.id];
   const locked = p => [p.from, p.to].some(i => rooms[i].def.lock && S.st[i] === 'active');
   const byDoor = p => !!D && p === endWay;   // the real boss door: nobody walks through it, its scene takes you in
@@ -153,7 +153,7 @@ export function createMapDirector({ map, layout, hooks, looks, colliders, rng, s
   function shutOut(x, z) { if (!S) return false; const a = layout.sideOf(me().x, me().z), b = layout.sideOf(x, z); return a >= 0 && b >= 0 && a !== b && !layout.reach(a, passable).has(b); }
 
   // ---------- starting, and starting a room again ----------
-  function putAt(i) { const [ox, oz] = D && i === end.i ? D.outside() : [], e = ox === undefined ? layout.entry(i) : { x: ox, z: oz, yaw: D.yaw() }; lastGood = null; hooks.teleport(e.x, e.z, e.yaw); }
+  function putAt(i) { const [ox, oz] = D && i === end.i ? D.outside() : [], e = ox === undefined ? layout.entry(i) : { x: ox, z: oz, yaw: D.yaw() }; lastGood = null; hooks.teleport(e.x, e.z, e.yaw, e.y /* NEWKEEP */); }
   function local() { wait = 0; wave = -1; queue = []; bossT = -1; lostT = new Map(); named = -1; }
   function fresh(i) {
     S = { cur: parentOf(i), st: rooms.map(() => 'ahead'), open: {}, tide: null, flags: {}, seed }; for (const id of hooks.kept()) if (paths.some(p => p.id === id && p.def.keep)) S.open[id] = 1;

@@ -1,0 +1,21 @@
+// THE NEW DROWNED KEEP, its shape, without a browser: node tools/deep/check.mjs
+// Every way is walked in small steps, both directions; nothing hangs too low; no two rooms cut into each other. Fails with a list.
+import { NEWKEEP_MAP as M, SHAFT } from '../../js/data/dungeons/newKeep.js'; import { deepLayout, WALL } from '../../js/runs/deep/floors.js';
+const me = { y: 47 }, L = deepLayout(M, me), bad = [], say = t => bad.push(t), f = v => v.toFixed(1);
+// 1 the ways: floor under every step, no step too high, room to both sides
+let steepest = 0, total = 0; for (const p of L.paths) for (const back of [false, true]) {
+  const P = back ? [...p.line].reverse() : p.line; let y = P[0][2], x0 = P[0][0], z0 = P[0][1], tight = 9, where = null; for (let i = 0; i < P.length; i++) { const a = P[Math.max(0, i - 1)], b = P[i], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / .22)); for (let k = 1; k <= n; k++) {
+    const x = a[0] + (b[0] - a[0]) * k / n, z = a[1] + (b[1] - a[1]) * k / n, s = L.pick(x, z, y), h = s?.h(x, z) ?? -99, d = Math.hypot(x - x0, z - z0); if (Math.abs(h - y) > .55 + 1.1 * d) { say(`${p.id}${back ? ' back' : ''}: step of ${f(h - y)} m at ${f(x)}, ${f(z)} (${s?.id})`); }
+    if (d > .1 && Math.abs(h - y) / d > .8) say(`${p.id}${back ? ' back' : ''}: a jolt of ${(h - y).toFixed(2)} m at ${f(x)}, ${f(z)} (${s?.id})`); if (d > .1) steepest = Math.max(steepest, Math.abs(h - y) / d); const c = L.clear(x, z, h); if (c < tight) { tight = c; where = `${f(x)}, ${f(z)}, ${f(h)}`; } if (!back) total += d; y = h; x0 = x; z0 = z; } }
+  if (tight < 1.1) say(`${p.id}: only ${f(tight)} m to the edge at ${where}`); const end = L.rooms[back ? p.from : p.to]; if (Math.abs(y - end.y) > .2 && !(back && ['nookWay', 'behindWay'].includes(p.id))) say(`${p.id}: ends at ${f(y)}, not at ${end.id} ${end.y}`); }
+// 2 over the head: everywhere somebody can stand
+let least = 99, at = ''; const [X0, Z0, X1, Z1] = L.box; for (let x = X0; x < X1; x += .7) for (let z = Z0; z < Z1; z += .7) for (const s of L.around4(x, z)) { if (s.inside(x, z) < .4 || s.id === 'ropes' && L.filled(x, z)) continue; const h = s.h(x, z), top = L.ceiling(x, z, h + .1) - h; if (top < least && !(s.kind === 'way')) { least = top; at = `${s.id} ${f(x)}, ${f(z)}`; } if (top < 4) say(`${s.id}: ${f(top)} m over the head at ${f(x)}, ${f(z)}`); }
+// 3 rock between closed rooms that don't belong together
+const joined = new Set(L.paths.flatMap(p => [`${p.id} ${L.rooms[p.from].id}`, `${p.id} ${L.rooms[p.to].id}`])), kin = (a, b) => a.id === b.id || joined.has(`${a.id} ${b.id}`) || joined.has(`${b.id} ${a.id}`) || ['look1 nookWay', 'nookWay look1', 'wet1 behindWay', 'behindWay wet1', 'look1 table', 'table look1', 'look1 look2', 'look2 look1'].includes(`${a.id} ${b.id}`), cut = new Map();
+for (let x = X0; x < X1; x += .5) for (let z = Z0; z < Z1; z += .5) { const S = L.around4(x, z).filter(s => !s.open && s.id !== 'ropes' && s.inside(x, z) > -.3); for (const a of S) { if (L.inShaft(x, z) && a.kind === 'room') cut.set(a.id + ' shaft', `${f(x)}, ${f(z)}`); for (const b of S) { if (a.id >= b.id || kin(a, b)) continue; const ya = a.h(x, z), yb = b.h(x, z); if (ya - .5 < yb + b.roof && yb - .5 < ya + a.roof) cut.set(`${a.id} ${b.id}`, `${f(x)}, ${f(z)} heights ${f(ya)} ${f(yb)}`); } } }
+for (const [k, v] of cut) say(`cut into each other: ${k} at ${v}`);
+// 4 the shaft: from the middle one falls to the bottom, and rock is rock
+if (L.solid(SHAFT.at[0], 9, 30) !== SHAFT.bottom) say('the middle of the shaft is not free'); if (L.solid(SHAFT.at[0] + 19.5, 5, 35) !== WALL) say('the wall of the shaft is open');
+const area = n => { let a = 0; for (const s of L.list) if (n(s)) for (let x = s.box[0]; x < s.box[2]; x += .5) for (let z = s.box[1]; z < s.box[3]; z += .5) if (s.inside(x, z) > 0) a += .25; return Math.round(a); };
+console.log(`${L.list.length} surfaces, all ways ${total.toFixed(0)} m, steepest ${steepest.toFixed(2)}, least headroom off the passages ${f(least)} (${at}); floor: halls ${area(s => s.kind === 'room')} m², shaft stairs and landings ${area(s => s.open)} m², passages ${area(s => s.kind === 'way')} m²`);
+console.log(bad.length ? [...new Set(bad)].slice(0, 40).join('\n') + '\nNOT OK' : 'OK'); process.exit(bad.length ? 1 : 0);

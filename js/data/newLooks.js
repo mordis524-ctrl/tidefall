@@ -121,6 +121,7 @@ export const NEW = {
   softBuild: false,     // SPEED: effects are built beside the game instead of stopping it, and side by side behind the loading screen (js/graphics/softBuild.js). Comes on with openCamera. For the whole game after the owner's test: &new=softBuild
   lightLand: false,     // SPEED: far dandelions of the Dandledown as flat pictures, and nothing of them or the windmill is drawn that is out of the picture or behind a hill (js/land/bloom/puffs.js, js/openCamera/hide.js). Comes on with openCamera. Without it: &old=lightLand
   openKeep: false,      // OPENCAM IN A DUNGEON: the same camera in the new Drowned Keep, alone, only the Warrior (js/openCamera/keep.js, rooms seen from inside js/kit/keepNear.js). Turns on openCamera and demoKeep, and opens the map by itself. Waits for the owner: ?play&zone=drownedKeep&new=openKeep
+  newKeep: false,       // NEWKEEP: the redesigned Drowned Keep, one deep shaft with halls around it (docs/NEWKEEP.md). Step 1, the shape in plain gray. Alone, only the Warrior. Turns on openKeep. Waits for the owner: ?play&zone=drownedKeep&lvl=6&new=nearAll,newKeep
   captainNear: false,   // THE CAPTAIN FROM BEHIND THE HERO: slower to read, four blows with four answers, a second half that changes the yard (js/data/captainNear.js, js/boss/captainNear.js). Turns on movingBosses and bossDeaths. Waits for the owner: together with openKeep
   nearAll: false,       // everything made for the camera behind the hero at once, for the owner's test: &new=nearAll. A single one off again: &new=nearAll&old=nearWarrior
   nearFoes: false,      // NEARFOES: Clockmane, the Pick-Me-Not and the small creatures of the Dandledown for the camera behind the hero: no black line around the big ones, new paint for Clockmane, a thin line in their own dark color around the small ones (js/fx/nearFoes.js, numbers js/data/nearFoes.js). Waits for the owner: &new=openCamera,nearFoes
@@ -147,6 +148,7 @@ export const NEW = {
   if (NEW.nearAll) NEW.openCamera = NEW.nearWarrior = NEW.nearFoes = NEW.nearBloom = NEW.clearBlows = NEW.dangerMarks = NEW.openKeep = NEW.captainNear = true;
   if (NEW.newBellwake) NEW.openCamera = NEW.nearBloom = true;   // NEWVALE: made for the camera behind the hero, and with the finer grass, flowers and stone
   if (P.has('coop')) NEW.openKeep = NEW.captainNear = false;   // OPENCAM IN A DUNGEON: alone only. With the high camera its high walls would hide the rooms
+  if (P.has('coop') || P.has('demo') || P.has('edit') || P.has('horde')) NEW.newKeep = false; if (NEW.newKeep) NEW.openKeep = true;   // NEWKEEP
   if (NEW.openKeep) NEW.openCamera = NEW.demoKeep = true;
   if (NEW.openCamera) NEW.bloomland = NEW.windmill = NEW.controller = NEW.quickDodge = NEW.heroRuns = NEW.heroMark = NEW.softBuild = NEW.lightLand = NEW.autoSharp = true;   // OPENCAM
   if (NEW.smallFixes) NEW.abilityTips = true;

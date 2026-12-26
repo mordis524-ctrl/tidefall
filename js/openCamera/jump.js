@@ -14,7 +14,7 @@ export function createJump(O) {
   let air = false, y = 0, vy = 0, vx = 0, vz = 0, floor = 0, start = 0, held = false, early = 9, safe = null, hit = false, fall = 0, slide = 0, hang = 0, goal = null, since = 9, scrape = 0, edge = 0, lying = null, bath = null;
   const cover = document.createElement('div'); cover.id = 'ocDark'; document.body.append(cover);
   const ok = (x, z) => walkable(x, z) && H.clearAt(x, z) > .05, can = () => O.playing && !st.jump && !st.dodge && !(st.frozen > 0) && !(st.gather > 0) && st.spin <= 0 && lift.air == null && (!lift.hero.under || !!W.tunnels);
-  function begin() { O.fight.breakOff(); air = true; hit = false; hang = slide = scrape = edge = 0; goal = null; if (!safe || Math.hypot(safe.x - P.x, safe.z - P.z) > 10) safe = { x: P.x, z: P.z }; y = floor = start = lift.heroY; G.moving = false; O.vale.clearSeat?.(); }
+  function begin() { O.fight.breakOff(); air = true; hit = false; hang = slide = scrape = edge = 0; goal = null; if (!safe || Math.hypot(safe.x - P.x, safe.z - P.z) > 10) safe = { x: P.x, z: P.z, y: lift.heroY }; y = floor = start = lift.heroY; G.moving = false; O.vale.clearSeat?.(); if (O.keep?.deep) O.keep.leave(); }
   function off() { begin(); const s = moveDir(), v = 6.5 * (1 + (st.ms || 0)); vy = UP * J.up; vx = s ? s.x * v : 0; vz = s ? s.z * v : 0; O.body.play('jump', .6, { stay: true }); sfx('jump', { volume: .55 }); }
   // the nearest place he can stand: lower than here and the way he is going, if there is one; never one that lifts him back up
   function nearest(x, z, top) {
@@ -22,6 +22,7 @@ export function createJump(O) {
     return Math.hypot(vx, vz) > 1 && look(7, true) || look(9, false);
   }
   function down() {
+    if (O.keep?.deep && !st.dead && (O.keep.fallsBack(start - y) || !O.keep.allowed())) return pulled();   // NEWKEEP
     const far = start - y, cost = hurtBy(far); air = false; lift.air = null; since = 0; P.y = game.groundY(P.x, P.z); O.body.play('land', far > F.free ? .5 : .3); sfx('land', { volume: far > F.free ? .9 : .4 }); burst(P.x, .15, P.z, new THREE.Color(1.2, 1.1, .9), far > F.free ? 16 : 6);
     if (far > F.free) G.shake = Math.max(G.shake, .10 + .25 * cost); if (cost && !st.dead) harm(cost); if (early < J.early && can()) off();
   }
@@ -47,17 +48,17 @@ export function createJump(O) {
     get air() { return air; }, get y() { return y; }, get floor() { return floor; }, get dark() { return fall > 0; }, get safe() { return safe; }, get fell() { return start - y; },
     press() { held = true; early = 0; if (!air && can()) off(); }, release() { held = false; if (air && vy > 0) vy *= J.short; },
     strike() { if (hit || fall) return; hit = true; hang = J.hang; O.body.swing('airLight', .46); setTimeoutGame(.12, () => air && O.fight.airHit('airLight', player.rotation.y)); sfx('swing'); },
-    reset() { air = false; lift.air = bath = null; fall = edge = 0; lying = null; cover.style.opacity = 0; safe = null; },
+    reset() { pull = 0; air = false; lift.air = bath = null; fall = edge = 0; lying = null; cover.style.opacity = 0; safe = null; },
     step(dt) {
       early += dt; since += dt; soon(dt); target(dt);
       if (lying !== null) { if (st.dead) { lift.air = lying; return; } lying = null; lift.air = null; }
-      if (fall > 0) return sink(dt); if (!air) { if (!st.jump && !st.dodge && ok(P.x, P.z) && H.clearAt(P.x, P.z) > .5) safe = { x: P.x, z: P.z }; if (held && early < J.late && can()) off(); else walkOff(dt); return; }
+      if (pull > 0) { pulling(dt); if (air) return; } if (fall > 0) return sink(dt); if (!air) { if (!st.jump && !st.dodge && ok(P.x, P.z) && H.clearAt(P.x, P.z) > .5) safe = { x: P.x, z: P.z, y: lift.heroY }; if (held && early < J.late && can()) off(); else walkOff(dt); return; }
       if (bath) return swim(dt); if (st.dead) return down();
       if (hang > 0) { hang -= dt; vy = Math.max(vy, .6); } else vy = Math.max(F.most, vy - (vy > 0 ? UP : DOWN) * dt); y += vy * dt;
       // steering in the air
       const s = moveDir(), v = 6.5 * (1 + (st.ms || 0)), k = 1 - Math.exp(-dt * 7 * J.steer); if (!goal && !(scrape > 0)) { vx += ((s ? s.x * v : 0) - vx) * k; vz += ((s ? s.z * v : 0) - vz) * k; if (s) { const a = Math.atan2(s.x, s.z), d = Math.atan2(Math.sin(a - player.rotation.y), Math.cos(a - player.rotation.y)); player.rotation.y += d * Math.min(1, dt * 9); } }
-      const free = (x, z) => O.keep && rock(x, z) > 2 ? walkable(x, z) : rock(x, z) <= y + (scrape > .6 ? 1 : .3); for (const [X, Z] of [[P.x + vx * dt, P.z + vz * dt], [P.x + vx * dt, P.z], [P.x, P.z + vz * dt]]) if (free(X, Z) || goal) { P.x = X; P.z = Z; if (O.keep) game.collide(P, .4); break; }
-      const top = O.keep && rock(P.x, P.z) > 2 ? H.heightAt(P.x, P.z) : goal ? Math.max(H.groundAt(P.x, P.z), Math.min(y, rock(P.x, P.z))) : rock(P.x, P.z), g = H.heightAt(P.x, P.z); floor = Math.max(g, y - 7);
+      const deep = O.keep?.deep /* NEWKEEP: true heights */, free = (x, z) => O.keep && !deep && rock(x, z) > 2 ? walkable(x, z) : rock(x, z) <= y + (scrape > .6 ? 1 : .3); for (const [X, Z] of [[P.x + vx * dt, P.z + vz * dt], [P.x + vx * dt, P.z], [P.x, P.z + vz * dt]]) if (free(X, Z) || goal) { P.x = X; P.z = Z; if (O.keep) game.collide(P, .4); break; }
+      const top = O.keep && !deep && rock(P.x, P.z) > 2 ? H.heightAt(P.x, P.z) : goal ? Math.max(H.groundAt(P.x, P.z), Math.min(y, rock(P.x, P.z))) : rock(P.x, P.z), g = H.heightAt(P.x, P.z); floor = Math.max(g, y - 7);
       if (O.keep && y <= O.keep.sea && O.keep.wet(P.x, P.z)) { bath = { t: 0, x: P.x, z: P.z }; return splash(); }
       if (y > top + .4) scrape = 0;
       if (vy <= 0 && y <= top + .02) {
@@ -72,13 +73,16 @@ export function createJump(O) {
     },
   };
   // KEEP: the water beside the floors. He goes under, and climbs out where he last stood. It costs a little, never his life
-  function splash() { sfx('wave', { volume: .7 }); sfx('land', { volume: .5 }); burst(P.x, O.keep.sea + .3, P.z, new THREE.Color(.5, 1.6, 1.7), 26); }
+  function splash() { sfx('wave', { volume: .7 }); sfx('land', { volume: .5 }); burst(P.x, O.keep.deep ? .3 : O.keep.sea + .3, P.z, new THREE.Color(.5, 1.6, 1.7), 26); }
   function swim(dt) {
     const b = bath, s = safe || { x: b.x, z: b.z }, k = Math.max(0, Math.min(1, ((b.t += dt) - F.under) / F.climb)), u = k * k * (3 - 2 * k), top = game.groundY(s.x, s.z), low = O.keep.sea - 1.5;
     P.x = b.x + (s.x - b.x) * u; P.z = b.z + (s.z - b.z) * u; y = k <= 0 ? O.keep.sea - 1.5 * Math.min(1, b.t / .16) : low + (top - low) * Math.min(1, u * 1.35) + .55 * Math.sin(Math.PI * k) * k; floor = Math.max(O.keep.sea, y - 1); lift.air = y; vx = vz = 0;
     if (k > 0 && !b.up) { b.up = true; splash(); O.body.play('jump', .5, { stay: true }); } if (k < 1) return;
     bath = null; y = top; start = y; const d = Math.round(st.maxHp * F.sea); if (!G.godMode && !st.dead && st.hp > d) { st.hp -= d; game.num('-' + d, P, 'hurt'); } vy = 0; down();
   }
+  // NEWKEEP: down the whole shaft, or past a shut gate. The picture goes dark, and he stands again where he last stood safely. It costs a little, never his life
+  let pull = 0; function pulled() { pull = .001; vx = vz = vy = 0; splash(P.x, P.z); }
+  function pulling(dt) { const was = pull; pull += dt; const T = F.back; if (was < T && pull >= T) { const s = safe; air = false; lift.air = null; P.x = s.x; P.z = s.z; P.y = game.groundY(P.x, P.z); O.keep.arrive(s); lift.hero.h = null; O.rig.reset(); start = y = s.y; const d = Math.round(st.maxHp * F.sea); if (!G.godMode && st.hp > d) { st.hp -= d; game.num('-' + d, P, 'hurt'); } O.body.play('land', .5); } cover.style.opacity = pull < T ? Math.min(1, pull / T * 1.4) : Math.max(0, 1 - (pull - T) / T); if (pull >= T * 2) { pull = 0; cover.style.opacity = 0; } }
   // outside of the land there are slopes nobody can stand on: he slides down them, and at their end there is nothing
   function tumble(dt, top) {
     let ux = H.groundAt(P.x - 1, P.z) - H.groundAt(P.x + 1, P.z), uz = H.groundAt(P.x, P.z - 1) - H.groundAt(P.x, P.z + 1); const l = Math.hypot(ux, uz); if (l > .1) { ux /= l; uz /= l; } else { const v = Math.hypot(vx, vz) || 1; ux = vx / v; uz = vz / v; }

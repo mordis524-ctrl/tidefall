@@ -2,6 +2,14 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2026-12-26 (6 pm) - Claude (Opus 5.6): the new Drowned Keep, step 1 of 3, the shape in plain gray, on main, off (`newKeep`)
+- **New:** one shaft 36 m wide and 75 m deep, seven halls around it, cells, Lookout, flooded cellar, three secrets, doors, both bosses, today's enemies. Alone, only the Warrior. **Read docs/NEWKEEP.md**, "Step 1, as it is built".
+- **New for every dungeon:** js/runs/deep/floors.js, floors above each other.
+- **Not too heavy:** the building has 30,600 triangles, a picture 350,000 at most (today's Keep 843,000).
+- **Checked:** tools/deep/ (real keys from the tower to the Tollkeeper, both side paths, falls, no holes, falling in a fight), built.mjs 0, adblock.mjs all good. Old Keep and new Bellwake still pass their own walks, nobody loads the new files without the switch. **Not checked:** a person, real FPS, a controller.
+- **My picks, ask him:** what a fall down the shaft does; the Captain can be met before the Lock past the Lookout.
+- **Next:** his answers (top of docs/TEST_LINKS.md), first the strip of beach. Then step 2, the beauty, in a new chat.
+
 ## 2026-12-26 (4:30 pm) - Claude (Opus 5.6): the boatbuilder's house (ChatGPT's sculpt) is a village piece, on main, off (`boatbuilder`)
 - **New:** `V.make('boatbuilder')`, 315 KB (was 3.5 MB), every color changeable, doors on hinges, solid walls, one can walk around the boat inside. Test piece in the Dandledown behind the switch. Details and how the next house goes in: docs/PACKS.md, "A sculpted house". Score 9.
 - **Cottages:** their wood is warmer now, to match (js/data/packVillage.js). They are in no land yet.
@@ -224,19 +232,3 @@
 - **Not checked:** real FPS, sounds by ear, two players in the pass, touch and pad.
 - **Next:** his answers, then the switches. For a 9: sharper rock paint for the low camera, blossom that grows out of the cracks, the mill's eyes higher up, a camera that tips up near the mill.
 
-## 2026-12-25 (6:15 am) - Claude (Opus 5.6): the opening on the beach, a quick dodge, the start island, a list of missing mechanics
-- **`opening` (off), blind 5.5 -> 8:** Minnow's own model and calm poses, a real fire, seaweed in the pool, the crab shows himself and fights in new scenes, key caps in the hints, a sea floor. Nearly everything is now drawn once behind the loading screen (about 47 paint programs were built on the way, now 9). Notes: docs/handover/opening.md.
-- **`quickDodge` (off), blind 4 -> 8:** half a stride of his own run, a flash, three shadows. Position, facing and cooldown are the same as before, frame by frame (checked for the Warrior and the Mage).
-- **Start island (no switch, only by link), whole 8 -> 8.5:** half-built frames on the three plots, whole steps with a landing, stones under the lighthouse, flowers in drifts. Notes: docs/handover/island.md.
-- **docs/MECHANICS_LEFT.md:** 22 mechanics Chapter 1 still needs, in building order. Only a list.
-- **Checked:** the opening from start to end as Mage, Ranger and Rogue, with a missed dodge, saved and continued; every place on the island can be reached; title, town, Keep, Bellwake with the switches off, no errors.
-- **Not checked:** a person playing, real FPS, sounds by ear, WASD, touch, two players in the opening (it is for one). Co-op rules: 17 of 17.
-- **Next:** his answers on top of docs/TEST_LINKS.md, then the switches. The words of the opening wait for the story chat.
-
-## 2026-12-25 (4 am) - Claude (Opus 5.6): the Dandledown gets its look, on main, off (`bloomland`)
-- **New:** tall glowing dandelions that lean aside for you (nothing turns see-through), a 13 second first look out of the pass, a stone arch and islands on the horizon, clouds, a lake (a wrong formula had buried it and pressed the whole land flat), a real waterfall, sculpted cliffs, shade of clouds over the hills, blue air over deep drops, the black flower's hill with roots and glowing cracks. Files and rules: docs/BLOOMLAND.md, "The look".
-- **Scores, twenty pictures, a fresh helper each time:** 5.4 before, 6.8 to 7.2 at 6 am (side by side the 6 am pictures beat the 4 am ones 19 to 1). Weakest: rock right beside you, wide lawns, the edge of land after the pass.
-- **Checked:** every place can be reached, 60 walkers never stuck, no program built in play, no page errors, the normal game with the switch off (title, Bellwake, the pass, the Keep, Redmoon), both boss pages, ad blocker lists.
-- **Not checked:** the real frame rate, a person playing, two players, sound.
-- **After any change to heights or paths:** `node tools/land/bakeCliffs.mjs`.
-- **For the owner:** may the camera in this land rise and look up a little while nobody is near? The horizon is its best part, and while playing one never sees it. Is the 13 second film the right length?

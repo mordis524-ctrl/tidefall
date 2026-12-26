@@ -14,6 +14,8 @@ export const KEEP = {
   roof: { drying: 5.3, chapel: 8.2, crypt: 4.9, pocket: 4.5 },      // rooms with something overhead: the camera stays below, meters above their floor (js/kit/keepNear.js builds it)
   rig: { lift: 26, boss: 1.16, wide: [6.5, 17], closer: 9, fast: 16, leadMore: .8, feel: [[8, .7], [18, 1.6], [30, 2.8], [45, 4.2]], turning: [[.06, .2], [.12, .6], [.2, 1.2], [.3, 2.2]] },      // boss = so much farther back while he is locked on to a boss · wide = [closer than this, so many degrees more]: with a wall in his back he still stands small in the picture · turning = [seconds ahead while the view turns, the same] · fast = never faster than this, meters a second · lift = it may rise only a little: in a room it comes closer instead · closer = how quickly · feel = [degrees aside, how much longer than the way to the wall there it may be]
 };
+// the new Drowned Keep (switch `newKeep`, js/openCamera/deepKeep.js): rig = what differs from KEEP.rig · doors = a room behind this many doors and passages isn't drawn
+export const DEEP = { doors: 4, post: 5.4 /* so high the columns of a boss reach for the camera */, rig: {} };
 export const CAMERA = {
   far: 8, near: 4, most: 14,        // how far behind him: at the start, and as close and as far as the wheel goes
   steps: [8, 10.5, 5.5],               // a click on the left stick goes through these

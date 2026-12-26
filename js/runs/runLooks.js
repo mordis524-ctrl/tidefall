@@ -56,7 +56,7 @@ export function createRunLooks({ scene, layout, groundY, burst, ringFx, sfx, gat
     }
     for (let b = 0; b < BARS; b++) {
       const off = (b - (BARS - 1) / 2) * (g.w / BARS), x = g.x + g.nx * off, z = g.z + g.nz * off, by = y - e * 3.1 - (b % 2) * .08;
-      o.position.set(x, by, z); o.rotation.set(0, 0, 0); o.scale.set(1, 1, 1); o.updateMatrix(); bars.setMatrixAt(k * BARS + b, o.matrix); tips.setMatrixAt(k * BARS + b, o.matrix);
+      o.position.set(x, by, z); o.rotation.set(0, 0, 0); o.scale.set(1, 1, 1); if (g.path?.def.stair && e > .95) o.position.y = -400; /* NEWKEEP: bars that sank into a stair would hang out of its underside */ o.updateMatrix(); bars.setMatrixAt(k * BARS + b, o.matrix); tips.setMatrixAt(k * BARS + b, o.matrix);
       o.scale.set(1.5, 1.01, 1.5); o.updateMatrix(); barInk.setMatrixAt(k * BARS + b, o.matrix);
     }
     o.position.set(g.x, y + .03, g.z); o.rotation.set(0, yaw, 0); const sv = 1 - e; o.scale.set(Math.max(.001, (g.w + 1.4) * (.6 + .4 * sv)), 1, Math.max(.001, 1.3 * sv)); o.updateMatrix(); seal.setMatrixAt(k, o.matrix);
