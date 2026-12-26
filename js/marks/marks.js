@@ -64,7 +64,7 @@ export function createMarks({ G, st, scene, camera, renderer, enemies, player, a
   const attacks = e => e.swing > 0 || e.aim > 0 || !!e.act || e.valeThink && e.def.giant && e.brain?.state === 'fight';
   // m = what this enemy's mark remembers: its size now, the state it shows, the one before and how long ago it changed
   function put(e, id, boss, dt) {
-    const tag = tagOf(e) || sight.plain(e); if (!tag || e.def.boss && e === G.boss) return;   // a boss with the big bar has it there
+    const tag = tagOf(e) || sight.plain(e); if (!tag || e.def.boss && e === G.boss || G.open && e === G.barFoe) return;   // a boss with the big bar has it there
     const seen = sight.of(e, tag, boss, dt); if (seen < .01) return;
     const pos = e.g.position, k = e.g.scale.x, m = e.dangerMark ??= { state: '', was: '', t: 9, quiet: 0, low: 0, shown: 0 };
     p.set(pos.x, pos.y + raise(pos.x, pos.z) + tag.position.y * k, pos.z); const x = p.x, y = p.y, z = p.z;
