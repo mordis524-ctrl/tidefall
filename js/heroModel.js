@@ -21,6 +21,7 @@ import { TWO, twoFist, twoHold } from './data/twoHands.js';
 import { DUAL } from './data/dualWield.js';   // DUAL
 import { createDual } from './looks/dualWield.js';
 import { bowString } from './looks/bowString.js';
+import { twoHanded } from './equip.js'; import { ONE } from './data/oneHand.js';   // ONEHAND
 import { createBothHands } from './looks/bothHands.js';   // NEAR: every weapon is swung with both hands
 import { createDrag } from './looks/drag.js';   // NEAR: a giant sword drags behind the new Warrior
 import { dyeMap, dyeReady, markHead, lookMaterial, tickDyes } from './looks/dye.js';
@@ -66,7 +67,8 @@ export function createHero(player) {
     const pair = hero.gear?.dual && WEAPONS[hero.gear.off] && WEAPONS[hero.gear.off].hold !== 'off' && DUAL.bodies[hero.key] ? { right: w, left: hero.gear.off } : null;
     hero.drag?.gone(); hero.drag = null;
     hero.two = hold ? createTwoHands(body, hero.mdl.mixer, hero.key, hold) : pair ? createDual(body, hero.mdl.mixer, hero.key, pair) : null; was?.stop();
-    hero.both = MODELS[hero.key].both && !hero.gear?.dual && !WEAPONS[hero.gear?.off] ? createBothHands(body) : null;
+    const both = MODELS[hero.key].both && !hero.gear?.dual && !WEAPONS[hero.gear?.off]; hero.one = !!both && NEW.oneHand && NEW.openCamera && !hold && WEAPONS[w].length <= ONE.most && !twoHanded({ slot: 'weapon', name: WEAPONS[w].name });          // ONEHAND: a small weapon, the other arm keeps its place (js/looks/freeArm.js)
+    hero.both = both && !hero.one ? createBothHands(body) : null;
     if (hero.two) hero.two.onLand = (at, color) => hero.onLand?.(at, color);
     equipWeapon(body, w, 'Right', hold ? { hold, grip: twoGrip(hero.key, 'Right') } : {});
     if (WEAPONS[hero.gear?.off]) equipOffhand(body, hero.gear.off);
@@ -162,7 +164,7 @@ export function createHero(player) {
     set slashColor(c) { hero.slash = c; }, set onLand(f) { hero.onLand = f; },
     get two() { return hero.two || null; },
     // NEAR: puts the left hand on the handle (js/looks/bothHands.js). grip = how much of it he needs right now for what this file plays: an ability, or a weapon he always holds with both
-    get both() { return hero.both || null; }, get grip() { return hero.grip || 0; },
+    get one() { return !!hero.one; }, get both() { return hero.both || null; }, get grip() { return hero.grip || 0; },
     // TRUEHOLD: the ability he is showing right now: its clip, how far it is (0 to 1), how much of him it moves
     get showing() { const o = hero.oneShot; return o ? { clip: o.A.getClip().name, at: Math.min(1, (o.long - o.t) / o.long), k: o.A.getEffectiveWeight(), on: o.t > 0 } : null; },
     get ready() { return !!hero.mdl || !!hero.fallback; },

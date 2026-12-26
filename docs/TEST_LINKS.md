@@ -14,7 +14,15 @@ Switch `mistraluneNear`, off for everybody. `&weak` = he starts almost beaten, s
 | **The new Mistralune, almost beaten** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake&valeSpot=mist&lvl=20&new=mistraluneNear&weak | 1. Does he look better? 2. Is his death right, too slow or too quick? 3. Turn him on for everybody? | 8.5 | |
 | The old one, to compare | https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake&valeSpot=mist&lvl=20&weak | | | |
 
-## The new Warrior, fifth version: human hands (Dec 26, 1 pm), newest
+## The new Warrior: small weapons in one hand (Dec 26, 2 pm), newest
+Switch `oneHand`, off for everybody and not in `nearAll`. One hand: Levy, Hook, Court, Cutlass, Broadsword, Sabre, Runeblade, Last Watch, Battle Axe, Hand Axe, Morningstar. Big ones keep both.
+
+| What | Link | Ask him | His answer |
+|---|---|---|---|
+| **One hand, with the anime third hit** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll,oneHand,animeSwing&noarrival&gear=all&fps | 1. Does it still feel as smooth? 2. Does the free arm look right, standing, running and hitting? 3. Is the pull against the swing too much, too little or right? 4. FPS | |
+| **The same with the other third hit** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll,oneHand&noarrival&gear=all&fps | Which third hit do you want? | |
+
+## The new Warrior, fifth version: human hands (Dec 26, 1 pm)
 Switch `trueHold`, off for everybody and not in `nearAll`. Swap in the Bag: Hook, Riftbound, Second Pulse, Warhammer.
 
 | What | Link | Ask him | His answer |
