@@ -1,9 +1,21 @@
 # Next plan
 
-## ON PAUSE (the owner, Dec 25, 1:17 pm): first the deep dive on reworking the game
-Nothing extra gets built until he and Claude have done it. The question: does Tidefall leave the click and run view from above, so players can look at the world and see where they could go? Not decided. Start with docs/research/19-open-camera.md on the branch `open-camera`: his answers, what other games do, what a yes would cost. The plans below stay as they are until then.
+## THE GAME NOW (the owner, Dec 25, evening). This wins over every older line on this page and in the other plans
+**The pause is over. The camera goes behind the hero.** He tried it and exploring feels "a million times better".
+- **Tidefall is no longer a Diablo-style game.** Closest: Xenoblade Chronicles, with faster fights. Also Kingdoms of Amalur and Wukong. Don't plan from, compare with, or research Diablo-type games for it. Faster than Dark Souls, more RPG than Wukong.
+- **First the game has to feel right, then everything else.** Order: hero and fights, the look from the new camera, the dungeons, then story, then new lands.
+- **Fights:** a 3-hit attack, no heavy attack, dodge, 4 abilities. PlayStation controller first. Buttons and state: docs/OPEN_CAMERA.md.
+- **Falling is real** inside a land. Nobody can fall off the outer edge of the world.
+- **Dungeons are fixed.** No shuffled rooms anywhere. Each one is simply what it is, with secrets and hidden places that reward exploring.
+- **Every open land needs its own wow moment** and more than one level of height. Some lands get a giant far too strong for you that walks through.
+- **Weapons:** high fantasy, never like a Saturday cartoon. Early ones are simpler but never plain, and the really cool ones mostly come from bosses.
+- **Black outline (Dec 25, 11 pm):** bright big bosses lose it from the new camera, small enemies keep a thin line. The lands never had one.
+- **Classes, the skill screen and souls are being rethought.** Build nothing on the old skill tree. Details are in his private story document.
+- **Bellwake and Applebell Green** both get a big rework later. Don't polish them for the old camera.
+- **Later, he asked for it himself:** go through all special events in all lands with him, what each is for, how you finish it, and which ones to cut. The crab wedding stays for sure, with a better gift. Money has no use yet.
+- docs/TONIGHT.md is the build list of Dec 22 to 24, for the old camera. Take nothing from it without asking.
 
-## START HERE (updated 2026-12-24, evening)
+## START HERE (updated 2026-12-24, evening; read THE GAME NOW above first)
 **Decided by the owner, Dec 24 (evening), newest first. These win over anything older below.**
 - **Goal: Chapter 1 ready for testers.** Mechanics first. Story and cutscenes come last.
 - **Players should not reach level 20 in Chapter 1.** The level 20 classes get a deep dive of their own later.

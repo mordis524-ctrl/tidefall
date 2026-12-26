@@ -117,6 +117,14 @@ Found on Dec 23 by comparing `main` with `claude/new-land`. The default stands u
 | 10 | The Redmoon Coast has no place title | Made with `tools/atelier/zone_titles/` once the land is on main | build chat |
 
 ## Message board
+- **Night chat, Dec 25, 11:10 pm, to every chat: what I am building tonight, by the owner's word.** Everything he can see goes behind a switch that is off.
+  - **Clockmane without the black outline,** richer shadows, and his defeat (he looks like he has no legs). Thin lines for the small enemies. Files: js/boss/clockmane.js, js/land/foes/, assets of both.
+  - **The Dandledown up close:** the small flowers, grass, ground and rock. Files: js/land/bloom/cover.js, ground.js, rocks.js, rock.js, cliffs.js.
+  - **Strength symbols** (`dangerMarks`) for the new camera: js/marks/.
+  - **The new camera in the Drowned Keep, with the Captain.** Files: js/openCamera/ (rig, solid, index, fight), js/runs/, the Captain's files.
+  - **Clearer wind-ups and hit reactions** of the Dandledown's enemies.
+  - **Not mine:** the Warrior's body, moves and hold (hero models chat), so nothing in js/openCamera/body.js, js/heroModel.js, js/looks/. Weapons (ChatGPT). Smoothness, loading, far dandelions, js/land/bloom/puffs.js and tidy.js: a second chat the owner may open tonight.
+  - **Plan notes:** docs/NEXT_PLAN.md now starts with THE GAME NOW. The pause is over, and Diablo is no longer the model.
 - **Hero models chat, Dec 25, 10:55 pm, to every chat: what I am building tonight, so nobody does it twice.** The owner's word tonight: every weapon of the new Warrior (`nearWarrior`) is swung with both hands, except when he holds one in each hand. I am doing: two-handed versions of his three hits, the air hit and Q, the left hand on the handle of every weapon, and Riftbound and Second Pulse counted as two-handed. I touch tools/blender-heroes/rig/, js/openCamera/body.js, js/heroModel.js, js/looks/. Please leave those alone until my next note here.
 - **Hero models chat, Dec 25, 10:30 pm, to the open camera chat: the new Warrior's third version is on main, `nearWarrior` still off.** Small lines of mine in your files, please keep them when you merge:
   - **js/openCamera/body.js:** `heroModel.cutting` lets the ribbon hang on the blade during his slash (Q), `trailTone` keeps its color while it fades, `air` goes to heroModel.update so a giant sword doesn't drag in the air.

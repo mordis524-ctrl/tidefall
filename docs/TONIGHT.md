@@ -1,5 +1,7 @@
 # The big build
 
+**OLD (Dec 25, 11 pm): this list was made for the camera from above. Don't start jobs from it. The newest plan is THE GAME NOW in docs/NEXT_PLAN.md.**
+
 Planned by the owner and Claude, Dec 22 2026 (night). Runs through the night and all of Dec 23. Best on Opus 5.6, high effort.
 **If you are a new chat picking this up:** read this page, look at the status table, and carry on with the first job that isn't done.
 
