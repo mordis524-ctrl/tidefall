@@ -6,14 +6,6 @@ The live game asks for the password first.
 ## How to test with him (his word, Dec 24, 9:56 am)
 When he says he is home and ready: send **one item at a time**, with its full link and its question, nothing else. He plays, he answers, you write his answer behind the item here, then send the next one. No long lists, no screenshots. **Changed by him, Dec 26, 9:43 am, to go faster: about four questions at a time as bullet points, and an answer from you only where one is needed.** For weapons and gear: one link with everything already in the Bag, so he can switch himself. Start with the demo (table below), then go down the list from the night. Turn a switch on only when he says yes.
 
-## Mistralune up close, and his death (Dec 26, 1:15 pm), newest
-Switch `mistraluneNear`, off for everybody. `&weak` = he starts almost beaten, so his death comes quickly.
-
-| What | Link | Ask him | Claude's score | His answer |
-|---|---|---|---|---|
-| **The new Mistralune, almost beaten** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake&valeSpot=mist&lvl=20&new=mistraluneNear&weak | 1. Does he look better? 2. Is his death right, too slow or too quick? 3. Turn him on for everybody? | 8.5 | |
-| The old one, to compare | https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake&valeSpot=mist&lvl=20&weak | | | |
-
 ## The free asset packs (Dec 26, afternoon), newest
 Nothing of this is in the game, these are pages of their own. Drag = look around, mouse wheel = nearer. Scores and sizes: docs/PACKS.md.
 
@@ -22,6 +14,22 @@ Nothing of this is in the game, these are pages of their own. Drag = look around
 | **All six background people** | https://mordis524-ctrl.github.io/tidefall/pack-people-test.html | 1. Good enough for the crowd in a town? 2. Which one doesn't fit? 3. Do the old ones look old? | |
 | **The village pieces** | https://mordis524-ctrl.github.io/tidefall/pack-village-test.html | 1. Do the cottages fit Bellwake? 2. Which colors? 3. Go for building the village by the docks? | |
 | **The three sword combos** | https://mordis524-ctrl.github.io/tidefall/pack-combos-test.html | Which one feels most like what you want for the Warrior? | |
+
+## Mistralune up close, and his death (Dec 26, 1:15 pm)
+Switch `mistraluneNear`, off for everybody. `&weak` = he starts almost beaten, so his death comes quickly.
+
+| What | Link | Ask him | Claude's score | His answer |
+|---|---|---|---|---|
+| **The new Mistralune, almost beaten** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake&valeSpot=mist&lvl=20&new=mistraluneNear&weak | 1. Does he look better? 2. Is his death right, too slow or too quick? 3. Turn him on for everybody? | 8.5 | |
+| The old one, to compare | https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake&valeSpot=mist&lvl=20&weak | | | |
+
+## The new Warrior: small weapons in one hand (Dec 26, 2 pm)
+Switch `oneHand`, off for everybody and not in `nearAll`. One hand: Levy, Hook, Court, Cutlass, Broadsword, Sabre, Runeblade, Last Watch, Battle Axe, Hand Axe, Morningstar. Big ones keep both.
+
+| What | Link | Ask him | His answer |
+|---|---|---|---|
+| **One hand, with the anime third hit** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll,oneHand,animeSwing&noarrival&gear=all&fps | 1. Does it still feel as smooth? 2. Does the free arm look right, standing, running and hitting? 3. Is the pull against the swing too much, too little or right? 4. FPS | |
+| **The same with the other third hit** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll,oneHand&noarrival&gear=all&fps | Which third hit do you want? | |
 
 ## The new Warrior, fifth version: human hands (Dec 26, 1 pm)
 Switch `trueHold`, off for everybody and not in `nearAll`. Swap in the Bag: Hook, Riftbound, Second Pulse, Warhammer.
@@ -41,7 +49,7 @@ Switch `animeSwing`, off for everybody. Only the third hit is new, hits one and 
 | **The new third hit, every weapon in the Bag** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll,animeSwing&noarrival&gear=all | 1. Is this the style? 2. Does it still feel as fast? 3. Is the finishing pose held too long, too short or right? | |
 | The old third hit, to compare | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll&noarrival&gear=all | | |
 
-## Weapons: one link, everything in the Bag (Dec 26, midday), newest
+## Weapons: one link, everything in the Bag (Dec 26, midday)
 On the controller: cross up = Bag, cross right, X = take it, Circle = back. Order from plain to best. The frames' colors are stand-ins.
 
 | What | Link | Ask him | Claude's score | His answer |
@@ -62,7 +70,7 @@ Claude has no graphics card, so **no real FPS was measured**. Ask for a photo of
 | **5. A long evening** | the first link | After an hour: does it still run like in the first minute? | |
 | 6. The new way of building effects, for the whole game (off for everybody) | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&new=softBuild&fps | Any flicker, anything missing for a moment? If all is well: may it go on for everybody? | |
 
-## The night of Dec 25 to 26, all for the camera behind the hero, newest
+## The night of Dec 25 to 26, all for the camera behind the hero
 Every switch is off for everybody. `nearAll` turns all of them on together, so one link shows the whole night.
 
 | What | Link | Ask him | Score | His answer |
@@ -154,7 +162,7 @@ Off for everybody until he says yes. Under 8 from the blind scorers, but far bet
 | The same with the Warhammer | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&cls=warrior&lvl=12&gear=Warhammer&new=heroRuns | Does the hammer drag well? | | |
 | New run and new dodge together | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&cls=rogue&lvl=12&new=heroRuns,quickDodge | Do they fit together? | | |
 
-## The island chat's night (Dec 25, 6 am), newest
+## The island chat's night (Dec 25, 6 am)
 Both switches are off for everybody until he says yes. Notes: docs/handover/opening.md and docs/handover/island.md.
 
 | What | Link | Ask him | Score | His answer |
@@ -217,7 +225,7 @@ When he asks what there is to test on Dec 25, start here. He asked for quick yes
 
 **Alone, still open:** the small fixes from his first demo run (row "Small fixes" under "Everything else"). Sent to him on Dec 25, 12:15 am, not played yet. Turn them on for everybody, yes or no?
 
-## The butterfly, creatures left in peace, the road to Orren, boss stories (Dec 24, 11:50 pm), newest
+## The butterfly, creatures left in peace, the road to Orren, boss stories (Dec 24, 11:50 pm)
 All switched off in the normal game. Every link was opened: no page errors. No voices yet, only words and sounds.
 
 | What | Link | Ask him | Score | His answer |
@@ -253,7 +261,7 @@ All switched off in the normal game. Every link was opened: no page errors. No v
 | Old Piercing Shot, to compare | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&cls=ranger&lvl=24&old=skillEffects |  |  | |
 | Old Venom Cloud, to compare | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&cls=rogue&lvl=24&old=skillEffects |  |  | |
 
-## From the evening of Dec 24 (three chats), newest first
+## From the evening of Dec 24 (three chats) first
 | What | Link | Ask him | Score | His answer |
 |---|---|---|---|---|
 | **How they stand now (live, Dec 25)**: Warrior, Riftbound | https://mordis524-ctrl.github.io/tidefall/?play&zone=applebellGreen&lvl=12&cls=warrior&gear=Riftbound | Open the Bag (I) for a close look. Does anything still look bent? | 9 | |

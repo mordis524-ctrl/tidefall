@@ -1,11 +1,11 @@
 // HOW FAR HIS WRISTS, ELBOWS AND KNEES BEND in every move of the new Warrior, smallest..largest in degrees (Dec 26). Only measures, changes nothing.
-//   node tools/heroes/joint-check.mjs Hook idle run combo Q W E       (TRUE=1 in front: with the switch trueHold; tools/lead/setup.sh first)
+//   node tools/heroes/joint-check.mjs Hook idle run combo Q W E       (TRUE=1 in front: with the switch trueHold; MORE=oneHand,animeSwing: with others; tools/lead/setup.sh first)
 // Wrists count from the model's own rest pose, elbows and knees from straight. A real wrist: sideways about 20 to the thumb and 30 to the little finger, fold about 60.
 const ROOT = new URL('../..', import.meta.url).pathname.replace(/\/$/, '');
 
 const { open } = await import('../speed/harness.mjs');
 const gear = process.argv[2], moves = process.argv.slice(3);
-const g = await open(ROOT, `?play&zone=bloomland&lvl=14&noarrival&nogiants&new=openCamera,nearWarrior${process.env.TRUE ? ',trueHold' : ''}&gear=${gear}`, { w: 460, h: 320 }), p = g.p;
+const g = await open(ROOT, `?play&zone=bloomland&lvl=14&noarrival&nogiants&new=openCamera,nearWarrior${process.env.TRUE ? ',trueHold' : ''}${process.env.MORE ? ',' + process.env.MORE : ''}&gear=${gear}`, { w: 460, h: 320 }), p = g.p;
 try {
   await g.load(400); await p.evaluate(() => { tfLand.go(-10, 74); }); for (let i = 0; i < 40; i++) { await g.step(3, false); await p.waitForTimeout(30); }
   await p.evaluate(async () => { window.I = await import('/js/game/index.js'); window.T = await import('three'); });
