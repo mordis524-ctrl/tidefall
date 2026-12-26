@@ -4,12 +4,23 @@
 //   place.solid(x, z, _, y) how high the floor, a kerb or a wall is there. A wall of a room has no top for the camera: it never looks over it
 //   place.ceiling(x, z)     the underside of a vault
 //   place.vale              what the parts of the open camera hang themselves onto: { parts, pace, ... }
+import * as THREE from 'three';
 import { KEEP } from '../data/openCamera.js';
 import { bankPieces } from '../kit/runKit.js';
 
 const WALL = 90;
+// SPEED: small things far away are not drawn. Who is small is measured once; only what this file has hidden is shown again by it, so nobody's own rules get in the way
+function createFar(scene, player, enemies) {
+  const known = new Map(), box = new THREE.Box3(), one = new THREE.Box3(), size = new THREE.Vector3(), mid = new THREE.Vector3(); let again = 0, turn = 0;
+  const measure = r => { box.makeEmpty(); r.updateWorldMatrix(true, true); r.traverse(o => { if (!o.isMesh || !o.geometry.attributes.position?.count) return; if (o.isInstancedMesh) { o.computeBoundingBox(); one.copy(o.boundingBox); } else { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); one.copy(o.geometry.boundingBox); } box.union(one.applyMatrix4(o.matrixWorld)); }); return box.isEmpty() ? null : { x: box.getCenter(mid).x, z: mid.z, r: box.getSize(size).length() / 2, off: false }; };
+  return cam => {
+    if (again-- <= 0) { again = 240; for (const r of scene.children) if (!known.has(r) && r !== player && r.visible && !r.isLight && !r.isPoints && !r.isSprite && !r.userData.company && !r.userData.keep && !enemies.some(e => e.g === r)) known.set(r, measure(r)); for (const r of known.keys()) if (r.parent !== scene) known.delete(r); }
+    turn = (turn + 1) % 5; let i = 0; for (const [r, q] of known) { if (!q || i++ % 5 !== turn) continue; const far = Math.hypot(q.x - cam.x, q.z - cam.z), off = far > (q.off ? KEEP.far - 2 : KEEP.far) + q.r * KEEP.farMore; if (off) { if (r.visible) { r.visible = false; q.off = true; } } else if (q.off) { q.off = false; r.visible = true; } }
+    for (const e of enemies) { if (e.dead) continue; const off = Math.hypot(e.g.position.x - cam.x, e.g.position.z - cam.z) > KEEP.foes; if (off && e.g.visible) { e.g.visible = false; e.farOff = true; } else if (!off && e.farOff) { e.farOff = false; e.g.visible = true; } }
+  };
+}
 export function keepPlace(game) {
-  const { ZONE, collide, player, dungeon, circles, groundY, walkable } = game, L = ZONE.layout, P = player.position, K = KEEP;
+  const { ZONE, collide, scene, enemies, player, dungeon, circles, groundY, walkable } = game, L = ZONE.layout, P = player.position, K = KEEP;
 
   // ---------- a map of the whole dungeon from above, one number every quarter meter: how high something solid stands there ----------
   const S = K.cell, all = [...L.rooms.map(r => r.poly), ...L.paths.flatMap(p => p.polys)], xs = all.flat().map(p => p[0]), zs = all.flat().map(p => p[1]);
@@ -45,7 +56,8 @@ export function keepPlace(game) {
   const scale = dungeon.moveScale; dungeon.moveScale = () => (scale?.() ?? 1) * vale.pace();
   const again = dungeon.start; dungeon.start = (...a) => { for (const p of vale.parts) p.reset?.(); return again(...a); };
 
-  return { vale, lift, H, land, solid, ceiling, dungeon: true, rig: K.rig, look: () => Math.atan2(Math.sin(player.rotation.y), -Math.cos(player.rotation.y)) * 180 / Math.PI, tall, L,
+  const far = createFar(scene, player, enemies);
+  return { vale, lift, frame: cam => far(cam.position), H, land, solid, ceiling, dungeon: true, rig: K.rig, look: () => Math.atan2(Math.sin(player.rotation.y), -Math.cos(player.rotation.y)) * 180 / Math.PI, tall, L,
     // does a wall stand between the camera and this spot? js/marks/ asks, so no name shows through stone (G.open.hidden)
     hidden(eye, x, y, z) { const dx = x - eye.x, dy = y - eye.y, dz = z - eye.z, l = Math.hypot(dx, dz), n = Math.ceil(l / .4); for (let i = 1; i < n; i++) { const k = i / n, c = cell(eye.x + dx * k, eye.z + dz * k); if (c >= 0 && top[c] > eye.y + dy * k) return true; } return false; },
     // the sea around the floors: whoever jumps over a kerb falls in and climbs out where he last stood

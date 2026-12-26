@@ -7,6 +7,7 @@ export const WHERE = { zone: 'bloomland', cls: 'warrior' };          // the test
 export const KEEP = {
   zone: 'drownedKeep', cell: .25,       // the map of its walls: one number every quarter meter
   thick: 2.2,                           // behind the wall of a room nothing exists for the camera, this many meters deep
+  far: 24, farMore: 7, foes: 46,        // small things farther than `far` + `farMore` times their own size are not drawn, enemies beyond `foes`
   sea: -.75,                            // the camera never dives
   roof: { drying: 5.3, chapel: 8.2, crypt: 4.9, pocket: 4.5 },      // rooms with something overhead: the camera stays below, meters above their floor (js/kit/keepNear.js builds it)
   rig: { lift: 14, closer: 9, fast: 16, leadMore: .8, feel: [[8, .7], [18, 1.6], [30, 2.8], [45, 4.2]], turning: [[.06, .2], [.12, .6], [.2, 1.2], [.3, 2.2]] },      // turning = [seconds ahead while the view turns, the same] · fast = never faster than this, meters a second · lift = it may rise only a little: in a room it comes closer instead · closer = how quickly · feel = [degrees aside, how much longer than the way to the wall there it may be]
