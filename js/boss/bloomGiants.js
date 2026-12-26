@@ -9,6 +9,8 @@ import { toonOf } from '../core.js';
 import { bloomGiants as LIST, bloomRewards, BLOOM_MODELS } from '../data/land/bloomGiants.js';
 import { redmoonGiants } from './redmoonGiants.js';
 import { bareFoe } from './giantKit.js';
+import { NEW } from '../data/newLooks.js';
+import { nearStill } from '../fx/nearFoes.js';
 import { createClockmane } from './clockmane.js';
 import { createPickMeNot } from './pickMeNot.js';
 
@@ -25,9 +27,9 @@ export function bloomGiants(env, opts = {}) {
   const specs = LIST.filter(s => !opts.only || opts.only.includes(s.id));
   let landed = 0; const ready = s => { const m = MODELS['giant_' + s.model]; return m.failed || m.ready && !!host.info(host.spec(s.id)); }; host.fetch();
   for (const s of specs) {
-    const M = BLOOM_MODELS[s.model], at = opts.at || s.at;
-    Promise.all([gltfLoader.loadAsync(M.far), fetch(M.info).then(r => r.json())]).then(([g, info]) => {
-      if (gone.v) return; const o = g.scene; o.traverse(m => { if (m.isMesh) { m.material = farPaint(m.material); m.castShadow = true; m.frustumCulled = false; } });
+    const M = BLOOM_MODELS[s.model], twin = NEW.nearFoes && NEW.openCamera && M.farNear/* NEARFOES: his new colors and his bowed head */, at = opts.at || s.at;
+    Promise.all([gltfLoader.loadAsync(twin || M.far), fetch(M.info).then(r => r.json())]).then(([g, info]) => {
+      if (gone.v) return; const o = g.scene; o.traverse(m => { if (m.isMesh) { m.material = twin ? nearStill(toonOf(m.material), M.near2) : farPaint(m.material); m.castShadow = true; m.frustumCulled = false; } });
       o.name = 'far:' + s.id; o.scale.setScalar(M.height / info.rest); o.position.set(at[0], 0, at[1]); o.rotation.y = s.face || 0; o.visible = false; env.scene.add(o); far.set(s, o);
     }).catch(e => console.warn('No still copy of', s.id, e)).finally(() => { landed++; });
   }

@@ -156,7 +156,7 @@ export function createClockmane(env, spec, e, mdl, info) {
 
   // NEARFOES: asleep his face looks up at the sun. The camera behind the hero stands far below it, so there he bows his head a little.
   // The clip only writes a bone when it moves, so the bow of the last picture is taken off by hand first
-  const bow = NEW.nearFoes && NEW.openCamera ? NEAR_FOES.giants.clockmane.face.map((v, i) => { const o = bone(['neck', 'head'][i]); return { o, v, own: o.quaternion.clone(), mine: new T.Quaternion(2, 0, 0, 0) }; }) : null; let bowed = 0;
+  const bow = NEW.nearFoes && NEW.openCamera ? NEAR_FOES.giants.clockmane.face.map((v, i) => { const o = bone(['neck', 'head'][i]); return { o, v, own: o.quaternion.clone(), mine: new T.Quaternion(2, 0, 0, 0) }; }) : null; let bowed = 1;   // he comes in asleep and bowed, like his still copy
   const nod = dt => { bowed += ((G.state === 'asleep' ? 1 : 0) - bowed) * Math.min(1, dt * 1.6); for (const b of bow) { const q = b.o.quaternion; if (q.equals(b.mine)) q.copy(b.own); b.own.copy(q); if (bowed > .002) b.o.rotateX(b.v * bowed); b.mine.copy(q); } };
   let told = 0; const grow = new T.Vector3();
   G.draw = dt => {
