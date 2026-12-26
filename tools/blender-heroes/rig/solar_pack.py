@@ -28,7 +28,7 @@ NEXT = dict(Arm='ForeArm', ForeArm='Hand', UpLeg='Leg', Leg='Foot')          # l
 TIME = {'light1': ('cutA', [(0, .08), (.045, .152), (.092, .170), (.15, .246), (.187, .300), (.23, .318), (.50, .420)]),
         'light2': ('cutB', [(0, .050), (.045, .135), (.094, .182), (.15, .254), (.187, .306), (.23, .336), (.50, .450)])}
 HIT = {'light1': .15, 'light2': .15, 'light3': .24}
-FLIP = {'light1': ((0, 0), (.08, 1), (.25, 1), (.42, 0)), 'light2': ((0, 0), (.08, 1), (.25, 1), (.42, 0)), 'light3': ((0, 0), (.14, 1), (.36, 1), (.60, 0))}
+FLIP = {'light1': ((0, 0), (.08, 1), (.25, 1), (.42, 0)), 'light2': ((0, 0), (.08, 1), (.25, 1), (.42, 0))}          # not for light3: it flipped over and back in his fist, "your sword does a spin" (the owner, Dec 26, 5 pm). His word: keep it without turning, a weapon that looks backwards is turned in the Grip Editor
 # hit three, his free hand [his left, up, ahead], seen from where he faces as a whole: from the MIDDLE OF HIS CHEST, in lengths of his arm (his shoulder is .37 out and turns with the chest). b = his thumb.
 # It points at the enemy while he is wound up, sweeps around with the cut and ends low beside his hip, a little behind him, elbow bent. (Straight out behind him, it pointed right at the camera: the owner, Dec 26, "out weird")
 LEFT = [
@@ -55,8 +55,8 @@ SLASH = [          # a wrist lays a blade 38 to 81 degrees off the forearm, and 
     (.29, dict(h=(-.66, -.36, .78), b=(-.95, -.28, .14), e=(-.1, .2, 1), sh=(0, 18))),
     (.38, dict(h=(-.70, -.42, .66), b=(-.93, -.30, -.20))),
     (.56, dict(h=(-.68, -.44, .66), b=(-.94, -.28, -.16))),
-    (.766, dict(h=(-.10, -.68, .58), b=(-.30, -.36, .88), e=(.7, -.2, -1), sh=(0, 6)))]
-SEARCH = {'light3': dict(path=.45, swing=(-80, 0, 80))}          # posed by hand, not recorded: his arm may look for its place farther around
+    (.766, dict(h=(-.52, -.60, .66), b=(-.86, -.36, .10), sh=(0, 12)))]          # he comes out of it slowly here, the rest of the way is melted into standing by the game
+SEARCH = {'light3': dict(path=.45, rho=8, swing=(-80, 0, 80))}          # posed by hand, not recorded: his arm may look for its place farther around
 U = T.unit
 
 
@@ -93,13 +93,13 @@ def write(n, q, h, **more):
 
 def arms(name, data):
     """the sword arm, as in solar_one.py"""
-    c = T.Clip(name, HIT[name], data=data); z = np.zeros((c.n, T.NV)); ONE.tell(c, z, 'before'); X = SEARCH.get(name, {}); W = dict(edge=1.6, rho=1.2, two=1, path=X.get('path', 1.)); best = None
+    c = T.Clip(name, HIT[name], data=data); z = np.zeros((c.n, T.NV)); ONE.tell(c, z, 'before'); X = SEARCH.get(name, {}); W = dict(edge=1.6, rho=X.get('rho', 1.2), two=1, path=X.get('path', 1.)); best = None
     if '--check' in sys.argv: return None
     for a, f, g in [(a, f, g) for a, f in ONE.STARTS for g in X.get('swing', (0,))]:
         v = z.copy(); v[:, 5], v[:, 10], v[:, 6] = a, f, g; v, k = T.solve(c, v, W, 12); best = min(best or (1e18,), (k, v.tolist()), key=lambda x: x[0])
     v, k = T.solve(c, np.array(best[1]), W, 90); ONE.tell(c, v, f'after, cost {k:.0f}'); g = T.GAPS; T.GAPS = (.112, .19); o = T.bake(c, v); T.GAPS = g; q = {**c.q, **{b: x for b, x in o.items() if b.startswith('Right')}}
     a_, _ = T.edgeang(c, T.pose(c, v)); behind = abs(T.wrap(a_[int(round(HIT[name] * 60))])) > 90; more = dict(roll=[round(float(x), 1) for x in v[:, 10]]); print('      its back would lead:', behind)
-    if behind: t, y = zip(*FLIP[name]); x = np.interp(c.t, t, y); more['flip'] = [round(float(i * i * (3 - 2 * i)), 3) for i in x]
+    if behind and name in FLIP: t, y = zip(*FLIP[name]); x = np.interp(c.t, t, y); more['flip'] = [round(float(i * i * (3 - 2 * i)), 3) for i in x]
     return write(c.n, q, c.h, **more)
 
 
