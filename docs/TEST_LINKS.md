@@ -43,8 +43,8 @@ Switch `oneHand`, off for everybody and not in `nearAll`. One hand: Levy, Hook, 
 
 | What | Link | Ask him | His answer |
 |---|---|---|---|
-| **One hand, with the anime third hit** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll,oneHand,animeSwing&noarrival&gear=all&fps | 1. Does it still feel as smooth? 2. Does the free arm look right, standing, running and hitting? 3. Is the pull against the swing too much, too little or right? 4. FPS | |
-| **The same with the other third hit** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll,oneHand&noarrival&gear=all&fps | Which third hit do you want? | |
+| **One hand, with the anime third hit** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll,oneHand,animeSwing&noarrival&gear=all&fps | 1. Does it still feel as smooth? 2. Does the free arm look right, standing, running and hitting? 3. Is the pull against the swing too much, too little or right? 4. FPS || **Dec 26, 2:22 pm, by voice:** 1. "The attack looks good. It feels good. It hits good." 2. No: "The arm still looks stupid, just being held in off to the side." He doesn't know the fix himself. 3. Not answered. 4. Not answered. His wrists: not answered. |
+| **The same with the other third hit** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll,oneHand&noarrival&gear=all&fps | Which third hit do you want? || **The anime one** (Dec 26, 2:22 pm) |
 
 ## The new Warrior, fifth version: human hands (Dec 26, 1 pm)
 Switch `trueHold`, off for everybody and not in `nearAll`. Swap in the Bag: Hook, Riftbound, Second Pulse, Warhammer.
