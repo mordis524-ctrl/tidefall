@@ -89,9 +89,19 @@ class Hero:
         c['hips'] = gaussian_filter1d(c['hips'], k, axis=0, mode='nearest'); return c
 
 
+# THE SWORD WHILE HE RUNS (the owner, Dec 25, 8:35 pm: "he's holding his sword really weird": it stuck straight out to the side). His free arm pumps, the
+# sword arm hardly does: the hand stays low beside the hip, the blade trails behind him, clear of legs and floor. [out, up, ahead], h = where his hand is
+CARRY, CARRY_AT = .72, 0            # how much of the pump is taken out of the sword arm, and which picture of the run it is held to (hand beside the hip)
+RUN_BLADE = lambda h: (.52, -.44, -.73 + .5 * h[2])
+
+
 def run(H, name='Run_03', long=.80, speed=4.7):
-    """the run: his own legs, hips and chest. The sword points out and back, and lags a little behind the hand"""
-    T = long * speed / SPEED; c = H.take(name, [(0, 0), (long, T)], fps=60, loop=True); c = H.ground(c, 'under'); c = H.aim(c, 'R', lambda t, h: (.95, -.28, -.10 + .75 * h[2])); c = H.fist(c, 'L', LOOSE); c = H.look(c, 15); c['every'] = 2; return c
+    """the run: his own legs, hips, chest and left arm"""
+    from scipy.spatial.transform import Rotation as Q
+    T = long * speed / SPEED; c = H.take(name, [(0, 0), (long, T)], fps=60, loop=True); c = H.ground(c, 'under')
+    for n in ('RightShoulder', 'RightArm', 'RightForeArm'):
+        r = c['rot'][n]; to = Q.from_matrix(r[CARRY_AT]); c['rot'][n] = (to * Q.from_rotvec((to.inv() * Q.from_matrix(r)).as_rotvec() * (1 - CARRY))).as_matrix()
+    c = H.aim(c, 'R', lambda t, h: RUN_BLADE(h)); c = H.fist(c, 'L', LOOSE); c = H.look(c, 15); c['every'] = 2; return c
 
 
 def spin(H):
@@ -139,7 +149,7 @@ def main(raw):
     import importlib.util as iu; spec = iu.spec_from_file_location('open_moves', R_ / 'tools/open/moves.py'); open_moves = iu.module_from_spec(spec); spec.loader.exec_module(open_moves)
     keep = [n for n in H.body if n in CORE or n.endswith('Hand')]; B = Body(H.body, H.B.parent, H.rest, H.P); C = {k: v for k, v in open_moves.moves(B).items()}      # what has no recording stays as it was, on his own bones
     for n in ('light1', 'light2', 'light3'): C[n] = swing(H, n)
-    walk = H.take('Walking', [(0, 0), (1.03, .933)], fps=60, loop=True); C['walk'] = H.aim(H.ground(walk, 'under'), 'R', lambda t, h: (.70, -.62, .35), bend=20)
+    walk = H.take('Walking', [(0, 0), (1.03, .933)], fps=60, loop=True); C['walk'] = H.aim(H.ground(walk, 'under'), 'R', lambda t, h: (.48, -.74, .40), bend=20)
     for n in ('light1', 'light2', 'light3'):          # hips, chest, shoulder, arm, blade: when is each one fastest? They have to come one after the other
         R, _ = H.fk(C[n]); w = lambda b: gaussian_filter1d(np.array([np.degrees(np.arccos(np.clip((np.trace(R[b][i + 1] @ R[b][i].T) - 1) / 2, -1, 1))) for i in range(C[n]['n'] - 1)]) * 60, 1.5)[:27]
         print(n, ' '.join(f"{b} {w(b).argmax() / 60:.2f}s {w(b).max():.0f}" for b in ('Hips', 'Spine2', 'RightShoulder', 'RightArm', 'RightHand')))

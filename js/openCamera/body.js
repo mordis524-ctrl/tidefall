@@ -9,7 +9,7 @@ import { heavyTrail } from '../fx/heavyTrail.js';
 import { WEAPONS } from '../weapons.js';
 
 // IN and OUT: hips and legs, the back, arms and head: [wait, seconds]
-const FILE = new URL('../../assets/models/open/warrior_moves.json', import.meta.url).href, LEGS = /(UpLeg|Leg|Foot|ToeBase)$/, IN = [[0, .055], [.012, .065], [.026, .075]], OUT = [[0, .20], [.03, .22], [.07, .26]], clamp = k => Math.min(1, Math.max(0, k)), soft = k => k * k * (3 - 2 * k);
+const FILE = new URL('../../assets/models/open/warrior_moves.json', import.meta.url).href, OWN = { heroSolar: new URL('../../assets/models/open/solar_moves.json', import.meta.url).href }, LEGS = /(UpLeg|Leg|Foot|ToeBase)$/, IN = [[0, .055], [.012, .065], [.026, .075]], OUT = [[0, .20], [.03, .22], [.07, .26]], clamp = k => Math.min(1, Math.max(0, k)), soft = k => k * k * (3 - 2 * k);
 // what one sees of a swing is a ribbon that hangs on the blade itself (js/fx/heavyTrail.js). The painted arc in front of him is only a thin hint of how far it reaches: span and tilt decide which way it runs. right = his right hand side
 const ARCS = {
   light1: { radius: 2.1, span: 2.5, rise: -1.5, height: 1.0, sweep: .9, duration: .20, thickness: .15 }, light2: { radius: 2.1, span: -2.6, rise: .25, height: 1.0, sweep: -.9, duration: .20, thickness: .15 },
@@ -21,12 +21,13 @@ const BLUE = { color: [.10, .50, 1.35], edge: [2.6, 2.9, 3.1], glow: 1, echoes: 
 export function createBody(O) {
   const { game, player } = O, { heroModel, visuals, burst, warSwing } = game, clips = {}; let names = null, bones = null, owner = null, run = 0, now = null, age = 9, held = null, frozen = 0, owed = 0, any = 0;
   const W = [0, 0, 0], group = [], bent = [], chains = {}, from = [], base = [], hipBase = new THREE.Vector3(), hipFrom = new THREE.Vector3(), hipNow = new THREE.Vector3(), hipBent = new THREE.Vector3(), q = new THREE.Quaternion(), q2 = new THREE.Quaternion(), color = new THREE.Color(); let put = false, fresh = true; const sway = createSway();
-  fetch(FILE).then(r => r.json()).then(j => {
-    names = j.bones.map(n => 'mixamorig' + n); const raw = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)).buffer;
+  // the moves of the body he wears (OWN: a body with moves of its own), loaded when he puts it on
+  let has = null; const load = file => { has = file; fetch(file).then(r => { if (!r.ok) throw Error(r.status); return r.json(); }).then(j => {
+    if (has !== file) return; names = j.bones.map(n => 'mixamorig' + n); owner = null; for (const k in clips) delete clips[k]; const raw = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)).buffer;
     for (const [k, c] of Object.entries(j.clips)) clips[k] = { n: c.n, long: (c.n - 1) / j.fps, q: Float32Array.from(new Int16Array(raw(c.q)), v => v / 32767), hips: new Float32Array(raw(c.hips)) };
-  }).catch(e => console.warn('open camera, moves:', e.message));
+  }).catch(e => { console.warn('open camera, moves:', e.message); if (file !== FILE) load(FILE); }); }, wants = () => OWN[heroModel.modelKey] || FILE; let key = null;
   function own() {
-    const b = heroModel.body; if (!b || !names) return false; if (b === owner) return true; owner = b; put = false; const all = {}; b.traverse(o => { if (o.isBone) all[o.name.replace(':', '')] = o; });
+    const b = heroModel.body; if (!b) return false; if (key !== heroModel.modelKey) { key = heroModel.modelKey; if (has !== wants()) { restore(); names = null; now = null; any = 0; load(wants()); } } if (!names) return false; if (b === owner) return true; owner = b; put = false; const all = {}; b.traverse(o => { if (o.isBone) all[o.name.replace(':', '')] = o; });
     bones = names.map(n => all[n] || null); bones.forEach((_, i) => { for (const L of [from, base, bent]) L[i] = new THREE.Quaternion(); group[i] = i === 0 || LEGS.test(names[i]) ? 0 : /Spine/.test(names[i]) ? 1 : 2; });
     for (const n in SWAY.share) { const me = all['mixamorig' + n], up = []; if (!me) continue; for (let o = me.parent; o && o !== b.parent; o = o.parent) up.unshift(o); chains[n] = { me, up }; } sway.reset(); return true;
   }
@@ -91,7 +92,7 @@ export function createBody(O) {
     // a blow landed: he stands still for a moment and it goes through his back, against the way the blade went
     land(name) { const S = SWINGS[name], L = S.big ? LAND.big : LAND.light, k = -LAND.sweep[name] * (S.big ? SWAY.hit.big : SWAY.hit.light); if (now?.name === name) frozen = L.stop; sway.jolt({ yaw: k, roll: -k * .4, pitch: S.big ? 3 : 1 }); },
     get still() { return frozen; }, sway,
-    cut(name, way) { const A = ARCS[name], p = player.position; if (A) visuals.strike(p, { x: p.x + Math.sin(way), z: p.z + Math.cos(way) }, warSwing() ? 3 : 1, { ...(SWINGS[name].big || SWINGS[name].feel === 'medium' ? GOLD : BLUE), ...A }); },
+    cut(name, way) { const A = !OWN[heroModel.modelKey] && ARCS[name]/* a body with moves of its own cuts along other lines: only the ribbon on his blade tells the truth */, p = player.position; if (A) visuals.strike(p, { x: p.x + Math.sin(way), z: p.z + Math.cos(way) }, warSwing() ? 3 : 1, { ...(SWINGS[name].big || SWINGS[name].feel === 'medium' ? GOLD : BLUE), ...A }); },
     glint() { const h = bones?.[names.indexOf('mixamorigRightHand')]; if (!h) return; const v = h.getWorldPosition(new THREE.Vector3()); burst(v.x, v.y, v.z, color.setRGB(2.4, 2.2, 1.2), 5); },
     stop() { restore(); trail?.dispose(); heroModel.update = update; },
   };

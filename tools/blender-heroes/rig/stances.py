@@ -52,10 +52,11 @@ ROG = dict(hip=(-.020, -.006, -.010), hipR=(-20, 1, -2.5), spine=(9, 2, 4), head
            Lh=(.70, -.80, .36), Le=(.6, -.3, -1), Lb=(.16, -.02, .98), Lf=FIST, Rh=(.80, -.88, .00), Re=(.55, -.1, -1), Rb=(.42, -.36, .83), Rf=FIST,
            Lt=(.075, 0, Zr + .10), Rt=(.085, 0, Zr - .05), Ly=(6, 0), Ry=(20, 0), Lk=-2, Rk=2)
 # THE WARRIOR SEEN FROM BEHIND (heroSolar, Dec 25): the same calm man, but alive. His weight goes slowly from the right leg to the left and
-# back, hips and shoulders tilt against each other, and the sword points out to his side, so the camera behind him sees all of it.
-SOL = dict(WAR, hip=(-.040, -.016, 0), hipR=(-12, 0, -3.6), spine=(9, -1, 5.8), head=(3, 2, -1.5), Rh=(.74, -.84, .10), Re=(.7, -.1, -1), Rb=(.78, -.46, .42), Lh=(.68, -.88, .10), Le=(.8, -.1, -1), Lt=(.165, 0, Zd + .12), Rt=(.150, 0, Zd - .06), Ly=(18, 0), Ry=(26, 0))
+# back, hips and shoulders tilt against each other. The sword hangs from a loose arm: tip low, a little ahead and a little out, clear of the skirt
+# (first version: straight out to his side, so the camera saw all of it. The owner, Dec 25, 8:35 pm: "he's holding his sword really weird").
+SOL = dict(WAR, hip=(-.040, -.016, 0), hipR=(-12, 0, -3.6), spine=(9, -1, 5.8), head=(3, 2, -1.5), Rh=(.72, -.86, .04), Re=(.6, -.1, -1), Rb=(.46, -.68, .57), Lh=(.68, -.88, .10), Le=(.8, -.1, -1), Lt=(.165, 0, Zd + .12), Rt=(.150, 0, Zd - .06), Ly=(18, 0), Ry=(26, 0))
 SOL_B = dict(hip=(.022, -.026, .006), hipR=(-7, 1, 2.2), spine=(4, 1, -3.0), Rh=(.76, -.83, .14), Lh=(.66, -.88, .06), Lsh=(1, -2), Rsh=(-1, 2))
-SOL_BIG = dict(SOL, Rsh=(-3, 0), Rh=(.80, -.82, .06), Re=(.5, 0, -1), Rb=(.80, -.30, .52), Rt=(.165, 0, Zd - .08), Ry=(32, 0))
+SOL_BIG = dict(SOL, Rsh=(-3, 0), Rh=(.80, -.82, .02), Re=(.5, 0, -1), Rb=(.58, -.52, .63), Rt=(.165, 0, Zd - .08), Ry=(32, 0))
 
 
 def shift(a, b, seconds):

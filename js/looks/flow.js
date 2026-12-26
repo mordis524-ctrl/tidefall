@@ -17,7 +17,7 @@ function hook(sk, F) {
   for (const p of F.panels) p.forEach((c, i) => { if (chains[c]) chains[c].near = [chains[p[i - 1]], chains[p[i + 1]]].filter(Boolean); });
   const hair = []; for (let c = 0; bone('x_hair' + c); c++) hair.push(chain([bone('x_hair' + c)], head));
   const legs = ['Left', 'Right'].map(s => [bone(s + 'UpLeg'), bone(s + 'Leg'), bone(s + 'Foot')]), J = legs.map(() => [V(), V(), V()]);
-  const spots = [{ at: V(), q: new THREE.Quaternion() }, { at: V(), q: new THREE.Quaternion() }]; let last = 0, fresh = true, clock = 0; const update = sk.update;
+  const spots = [{ at: V(), q: new THREE.Quaternion() }, { at: V(), q: new THREE.Quaternion() }]; let last = 0, fresh = true, clock = 0, soft = 1; const update = sk.update;
 
   // rest = the bones' own places, seen from the bone they hang on
   function chain(row, on) {
@@ -36,7 +36,7 @@ function hook(sk, F) {
     clock += dt; const scale = hips.getWorldScale(one).x;
     for (const [i, o] of [hips, head].entries()) { const s = spots[i]; s.was ??= { at: V(), q: new THREE.Quaternion() }; s.was.at.copy(s.at); s.was.q.copy(s.q); o.matrixWorld.decompose(s.at, s.q, a); if (fresh || s.at.distanceToSquared(s.was.at) > 4) { s.was.at.copy(s.at); s.was.q.copy(s.q); s.jump = true; } }
     legs.forEach((l, i) => l.forEach((o, k) => o && J[i][k].setFromMatrixPosition(o.matrixWorld)));
-    const n2 = dt > .02 ? 3 : 2, h = dt / n2;
+    const n2 = clamp(Math.ceil(dt * 200), 1, 8), h = dt / n2;      // small steps of the same size, so 30 and 120 pictures a second look the same
     for (const [list, s, C] of [[chains, spots[0], F], [hair, spots[1], F.hair]]) {
       q.copy(s.was.q).invert().premultiply(s.q);          // what he has turned since the last picture, q = now * was^-1
       q2.identity().slerp(q, C.turn);
@@ -50,16 +50,18 @@ function hook(sk, F) {
       for (let k = 0; k < n2; k++) {
         for (const c of list) c.p.forEach((p, i) => {
           const v = c.v[i], pull = Array.isArray(C.pull) ? C.pull[i] : C.pull, L = c.len[i] * scale; a.copy(p);
-          v.multiplyScalar(Math.exp(-C.drag * h)); if (C === F) { v.y -= F.weight * h * .35; v.addScaledVector(c.side, F.air * Math.sin(clock * 2.1 + c.out.x * 3 + c.out.z * 2) * h * 4); }
+          v.multiplyScalar(Math.exp(-C.drag * h)); if (C === F) { v.y -= F.weight * h * .35; if (F.air) v.addScaledVector(c.side, F.air * Math.sin(clock * 2.1 + c.out.x * 3 + c.out.z * 2) * h * 4); }
           v.addScaledVector(b.subVectors(c.goal[i], p), pull * pull * h * .55); p.addScaledVector(v, h);
           const o = i ? c.p[i - 1] : c.top;
-          hold(p, o, c, i, L, s, C); if (C === F) push(p, o, c, L, s, i); v.subVectors(p, a).divideScalar(h); const f = v.length(); if (f > 7) v.multiplyScalar(7 / f);
+          hold(p, o, c, i, L, s, C); v.subVectors(p, a).divideScalar(h); const f = v.length(), fast = C === F ? F.fast : 7; if (f > fast) v.multiplyScalar(fast / f);
+          // a leg moves the cloth, but it doesn't throw it: the cloth keeps no speed that points into the leg and gets none from being pushed out
+          if (C === F && (b2.copy(p), push(p, o, c, L, s, i))) { b2.subVectors(p, b2).normalize(); const into = v.dot(b2); if (into < 0) v.addScaledVector(b2, -into); }
         });
-        if (C === F) for (let i = 0; i < 2; i++) { for (const c of list) { const g = c.g ??= [V(), V()]; g[i].subVectors(c.p[i], c.goal[i]); } for (const c of list) { if (!c.near.length || !c.p[i]) continue; a.set(0, 0, 0); for (const o of c.near) a.add(o.g[i]); a.divideScalar(c.near.length).sub(c.g[i]); c.p[i].addScaledVector(a, F.share); d.subVectors(c.p[i], i ? c.p[i - 1] : c.top).setLength(c.len[i] * scale); c.p[i].copy(i ? c.p[i - 1] : c.top).add(d); } }
+        if (C === F) for (let i = 0; i < 2; i++) { for (const c of list) { const g = c.g ??= [V(), V()]; g[i].subVectors(c.p[i], c.goal[i]); } for (const c of list) { if (!c.near.length || !c.p[i]) continue; a.set(0, 0, 0); for (const o of c.near) a.add(o.g[i]); a.divideScalar(c.near.length).sub(c.g[i]); c.p[i].addScaledVector(a, 1 - Math.exp(-F.share * h)); d.subVectors(c.p[i], i ? c.p[i - 1] : c.top).setLength(c.len[i] * scale); c.p[i].copy(i ? c.p[i - 1] : c.top).add(d); } }
       }
     }
-    fresh = false;
-    for (const c of chains) pose(c, spots[0]); for (const c of hair) pose(c, spots[1]);
+    soft = fresh ? 1 : 1 - Math.exp(-dt * F.soft); fresh = false;
+    for (const c of chains) { c.seen ??= c.p.map(V); pose(c, spots[0]); } for (const c of hair) pose(c, spots[1]);
   }
   // the right length, and not farther from its own shape than it may
   function hold(p, o, c, i, L, s, C) {
@@ -71,13 +73,14 @@ function hook(sk, F) {
     for (const [A, B, C] of J) for (const t of i ? [1, .5] : [1, .55]) { b.lerpVectors(o, p, t); n.copy(b); const x = b.x, y = b.y, z = b.z; let h = seg(b, A, B, T.thigh, T.knee, c.side); h = seg(b, B, C, T.knee, T.shin, c.side) || h; if (h) { hit = true; p.x += (b.x - x) / t; p.y += (b.y - y) / t; p.z += (b.z - z) / t; } }
     // never inside the hips: at least as far out as it hangs at rest
     if (!i) { a_.subVectors(p, c.goal[0]); const inn = a_.dot(c.side); if (inn < 0) p.addScaledVector(c.side, -inn * .9); }
-    if (hit) { d.subVectors(p, o).setLength(L); p.copy(o).add(d); }
+    if (hit) { d.subVectors(p, o).setLength(L); p.copy(o).add(d); } return hit;
   }
-  const a_ = V(), up = new THREE.Quaternion(), was = V(), now = V();
+  const a_ = V(), b2 = V(), up = new THREE.Quaternion(), was = V(), now = V();
   function pose(c, s) {
     up.copy(s.q);
     c.row.forEach((bone, i) => {
-      was.copy(c.dir[i]).applyQuaternion(s.q); now.subVectors(c.p[i], i ? c.p[i - 1] : c.top).normalize(); q.setFromUnitVectors(was, now).multiply(q2.copy(s.q).multiply(c.rest[i].q));       // q = its new turn in the world
+      was.copy(c.dir[i]).applyQuaternion(s.q); now.subVectors(c.p[i], i ? c.p[i - 1] : c.top).normalize();
+      if (c.seen) { const e = c.seen[i]; if (soft >= 1) e.copy(now).applyQuaternion(q2.copy(s.q).invert()); else { now.applyQuaternion(q2.copy(s.q).invert()); now.copy(e.lerp(now, soft * Math.min(1, e.distanceTo(now) / F.calm)).normalize()); } if (soft < 1) now.applyQuaternion(s.q); } q.setFromUnitVectors(was, now).multiply(q2.copy(s.q).multiply(c.rest[i].q));       // q = its new turn in the world
       bone.quaternion.copy(up).invert().multiply(q); bone.updateMatrix(); bone.matrixWorld.multiplyMatrices(bone.parent.matrixWorld, bone.matrix); up.copy(q);
     });
   }

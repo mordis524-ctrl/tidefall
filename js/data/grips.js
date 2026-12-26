@@ -22,7 +22,7 @@
 //   shield      shield strap on the left forearm: along = elbow (0) to wrist (1), out = push in forearm
 //               lengths [x, y, z], rot = turn of the shield face in degrees
 
-const FINGER = [26, 26, 33], TIGHT = [44, 46, 40], CLOSED = { Thumb: [4, 24, 20], Index: TIGHT, Middle: TIGHT, Ring: TIGHT, Pinky: TIGHT, thumbSpread: 26 }, WRAP = { Thumb: [-4, 12, -5], Index: FINGER, Middle: FINGER, Ring: FINGER, Pinky: FINGER, thumbSpread: 20 };
+const FINGER = [26, 26, 33], TIGHT = [44, 46, 40], CLOSED = { Thumb: [4, 24, 20], Index: TIGHT, Middle: TIGHT, Ring: TIGHT, Pinky: TIGHT, thumbSpread: 26 }, SNUG = { Thumb: [6, 28, 24], Index: [26, 58, 50], Middle: [28, 58, 50], Ring: [29, 58, 50], Pinky: [30, 58, 50], thumbSpread: 14 }, WRAP = { Thumb: [-4, 12, -5], Index: FINGER, Middle: FINGER, Ring: FINGER, Pinky: FINGER, thumbSpread: 20 };
 export const GRIP_DEFAULTS = {
   // The owner's grips, set in the Grip Editor (2026-12-18; updated 2026-12-19 for the Blue Tide Knight Warrior model).
   fist: {"Thumb": [-4, 19, -5], "Index": [33, 28, 44], "Middle": [33, 28, 44], "Ring": [33, 28, 44], "Pinky": [33, 28, 44], "thumbSpread": 26},
@@ -52,7 +52,8 @@ export const GRIP_DEFAULTS = {
     // than the default, because the painted weapons have thick handles.
     heroRogue: { types: { dagger: { pos: [0.03, 0, 0], rot: [0, 0, 0], size: 1, thin: .78, lean: 17, fist: CLOSED } }, items: {} },
     heroRanger: { types: { bow: { pos: [0.045, 0, -0.01], rot: [0, 180, 0], size: .88, thin: .55, fist: { Thumb: [4, 26, 22], Index: [52, 74, 56], Middle: [54, 76, 56], Ring: [56, 76, 56], Pinky: [58, 76, 56], thumbSpread: 30 } } }, items: {} },
-    heroSolar: { types: Object.fromEntries(['sword', 'sword2h', 'axe', 'mace', 'dagger'].map(t => [t, { pos: [.045, 0, 0], rot: [0, 0, 0], size: 1, thin: .72, lean: 17, fist: CLOSED }])), items: {} },
+    heroSolar: { types: Object.fromEntries(['sword', 'sword2h', 'axe', 'mace', 'dagger'].map(t => [t, { pos: [.045, 0, 0], rot: [0, 0, 0], size: 1, thin: .72, lean: 17, fist: CLOSED }])),
+      items: { hook: { pos: [-.0113, 0, .0015], fist: SNUG }, secondPulse: { pos: [-.0113, 0, .0015], fist: SNUG } } },
     heroDawnguard: { types: Object.fromEntries(['sword', 'sword2h', 'axe', 'mace', 'dagger'].map(t => [t, { pos: [.045, 0, 0], rot: [0, 0, 0], size: 1, thin: .72, lean: 17, fist: CLOSED }])), items: {} },
     heroStarweaver: { types: { staff: { pos: [0.052, 0, 0], rot: [0, 0, 0], size: 1, fist: WRAP }, wand: { pos: [0.045, 0, 0], rot: [0, 0, 0], size: 1, fist: WRAP } }, items: {} },
     forgeTyrant: { types: {}, items: { forgeHammer: { pos: [0, 0, 0], rot: [0, 0, 90], size: 1.45 } } },

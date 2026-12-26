@@ -1,5 +1,15 @@
 # Handoff
 
+## 2026-12-25 (night, 9 pm) - Claude (Opus 5.6): the new Warrior after the owner's first try: real swords, a natural hold, a calm skirt, on main, off (`nearWarrior`)
+- **The owner (8:35 pm):** "he's holding his sword really weird", "his skirt kind of glitches out and just keeps moving constantly".
+- **Hold:** standing, running and walking he pointed the blade straight out to his side. Now it hangs low and a little ahead, and trails behind him when he runs; the sword arm hardly pumps any more. Numbers: `SOL`, `SOL_BIG` in tools/blender-heroes/rig/stances.py, `CARRY`, `RUN_BLADE` in solar_moves.py. After stances.py run solar_moves.py and wrists.py again.
+- **His own swings are in:** js/openCamera/body.js loads `open/solar_moves.json` for `heroSolar` (`OWN`), every other body keeps `warrior_moves.json`. The painted arcs are left out for him, they ran across his real cuts; the ribbon on the blade stays.
+- **Skirt (js/looks/flow.js, js/data/heroFlow.js):** pushed by a leg it took over that speed and was thrown, and there was wind all the time. Turning measured at 120 pictures a second: standing 5 degrees a second -> 1, running 387 -> 161 on average, the front 850 -> 343 at most, the back about 200 -> 60. Nearly the same at 30, 60 and 120.
+- **Two of ChatGPT's swords (branch `chat/tidefall-armory`):** Hook and Second Pulse, test items that never drop (`?gear=Hook`, `?gear=Second Pulse`), with their effects in js/fx/aliveArms.js. Carrion's Debt waits for the Necromancer; "levy" and "court" exist only as Blender files.
+- **Checked:** close pictures standing, running, three swings and the spin with both swords, `tools/open/off.mjs`, `combo.mjs`, `move.mjs`, no page errors.
+- **Not checked:** a person playing, real FPS, two swords at once with the new stand, co-op, no blind score for the swords.
+- **Next:** his answers on top of docs/TEST_LINKS.md. If the skirt still bothers him: a stiff armored one that only follows the legs (his skirt stays, he must not look naked).
+
 ## 2026-12-25 (night) - Claude (Opus 5.6): new Warrior for the camera behind the hero, on main, off (`nearWarrior`)
 - **New:** body `heroSolar` from the owner's own Meshy model (31,000 triangles, 2.3 MB), same bone names plus 24 extra ones for skirt and hair. Skirt and hair swing for real (`js/looks/flow.js`, numbers `js/data/heroFlow.js`), soft shading with shiny steel and a thin colored line (`js/looks/nearPaint.js`, numbers `js/data/nearPaint.js`), a spin that winds up and settles (`js/looks/whirl.js`). Run, swings, jump and cry are real human motion he put on the model in Meshy. Rebuild all of it: `bash tools/blender-heroes/rig/solar.sh <folder with warrior_solar.glb and solar_moves.glb>` (both on the branch `originals`, heroes/).
 - **Scores (fresh helper who did not know which is new, still pictures):** new against old: from behind 8 / 5.5, movement 7.5 / 4.5, fits the world 8 / 6, face 7 / 7. Not a 9: see docs/POLISH_LIST.md.

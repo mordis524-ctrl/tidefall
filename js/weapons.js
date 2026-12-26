@@ -8,6 +8,7 @@
 import * as THREE from 'three';
 import { gltfLoader } from './models.js';
 import { metalOf } from './fx/metal.js';
+import { awaken } from './fx/aliveArms.js';
 import { toonOf, outline, outlineFine } from './core.js';
 import { GRIPS, rad, placementFor } from './data/grips.js';
 import { ARMOR } from './data/armor.js';
@@ -49,7 +50,7 @@ export const WEAPONS = {
 };
 
 // NEW LOOKS: weapons made in Blender (js/data/newLooks.js): one unit tall, standing up, with the grip height given
-for (const [id, a] of Object.entries(ARMS)) WEAPONS[id] = { name: a.item, url: a.url, length: a.length, grip: [0, a.grip, 0], dir: [0, 1, 0], fxStart: (a.fx - a.grip) / (.5 - a.grip), slim: a.slim, hold: a.hold, metal: a.metal, square: a.square, turn: a.turn, handle: a.handle, ink: a.ink, stance: a.stance };
+for (const [id, a] of Object.entries(ARMS)) WEAPONS[id] = { name: a.item, url: a.url, length: a.length, grip: [0, a.grip, 0], dir: [0, 1, 0], fxStart: (a.fx - a.grip) / (.5 - a.grip), slim: a.slim, hold: a.hold, metal: a.metal, square: a.square, turn: a.turn, handle: a.handle, ink: a.ink, stance: a.stance, alive: a.alive };
 
 const protos = {};   // id -> Promise of { obj (grip at origin, blade along +Y), length }
 
@@ -194,7 +195,7 @@ export function equipWeapon(root, id, side = 'Right', { hold = null, grip = null
     // SQUARE: the cutting edge (+X of the model) looks the way the knuckles do, in either hand, whatever hero it is. So one model is enough for a pair.
     let spin = 0; if (WEAPONS[id].square && !at && fist.along) { const q = pivot.quaternion.clone().invert(), k = fist.along.clone().applyQuaternion(q); spin = Math.atan2(-k.z, k.x) + rad(WEAPONS[id].turn || 0) * (side === 'Left' ? -1 : 1); }
     const adj = adjGroup(id, obj.clone(true), length, at && hold); adj.userData.mirror = !!mirror?.palm; adj.userData.spin = spin; pivot.add(adj);
-    thinHandle(adj, id);
+    thinHandle(adj, id); if (WEAPONS[id].alive) awaken(WEAPONS[id].alive, adj);
     setAdj(adj);   // FIRE: again now that it hangs under the model, so per-model grips (GRIPS.models) apply at equip time
   }).catch(err => console.warn('Weapon failed to load:', id, err));
   return pivot;

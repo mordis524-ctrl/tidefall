@@ -82,7 +82,7 @@ After round 3 only: less glow on the third hit, heavy arcs that are seen from be
 
 ## Next
 1. His answers to the third version (docs/TEST_LINKS.md).
-2. **Weapons for this camera:** ChatGPT makes three swords (branch `chat/closeup-weapons`): starter, middle, boss drop, real metal. The owner's own Riftbound is the top end. Our Broadsword's blade is 19 cm wide, a real one about 5. Claude reviews them and puts them in.
+2. **Weapons for this camera:** two of ChatGPT's swords are in as test items, Hook and Second Pulse (branch `chat/tidefall-armory`), the owner picks. First plan: starter, middle, boss drop, real metal. The owner's own Riftbound is the top end. Our Broadsword's blade is 19 cm wide, a real one about 5. Claude reviews them and puts them in.
 3. New Warrior body and moves: branch `hero-models`. The order of the swing (hips, chest, shoulder, arm, blade) goes for those too.
 4. A fight beside a cliff where a push can throw him down: his idea, for later.
 5. Not built: far trees as flat pictures with a soft change (dandelion heads are flat already; "gold far" and the thin stalks are left, about 150k triangles), plants that rise near the hero, a skirt that follows the swings, a dummy that hits back, the plain 1 km land for measuring speed.
