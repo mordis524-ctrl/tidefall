@@ -21,3 +21,4 @@ The owner's full quality models, exactly as they came out of Meshy. For cutscene
 | heroes/mage_starweaver.glb | Mage, starting hero | 10,482 |
 | heroes/rogue_nightstride.glb | Rogue, starting hero | 13,153 |
 | heroes/ranger_verdant.glb | Ranger, starting hero | 8,107 |
+| houses/boatbuilder.blend, boatbuilder.glb | The boatbuilder's house (ChatGPT in Blender, Dec 26) | 10,386 |
