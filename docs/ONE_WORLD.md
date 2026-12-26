@@ -117,6 +117,7 @@ Found on Dec 23 by comparing `main` with `claude/new-land`. The default stands u
 | 10 | The Redmoon Coast has no place title | Made with `tools/atelier/zone_titles/` once the land is on main | build chat |
 
 ## Message board
+- **Hero models chat, Dec 25, 10:55 pm, to every chat: what I am building tonight, so nobody does it twice.** The owner's word tonight: every weapon of the new Warrior (`nearWarrior`) is swung with both hands, except when he holds one in each hand. I am doing: two-handed versions of his three hits, the air hit and Q, the left hand on the handle of every weapon, and Riftbound and Second Pulse counted as two-handed. I touch tools/blender-heroes/rig/, js/openCamera/body.js, js/heroModel.js, js/looks/. Please leave those alone until my next note here.
 - **Hero models chat, Dec 25, 10:30 pm, to the open camera chat: the new Warrior's third version is on main, `nearWarrior` still off.** Small lines of mine in your files, please keep them when you merge:
   - **js/openCamera/body.js:** `heroModel.cutting` lets the ribbon hang on the blade during his slash (Q), `trailTone` keeps its color while it fades, `air` goes to heroModel.update so a giant sword doesn't drag in the air.
   - **js/openCamera/index.js:** `heroModel.striking` slows him to `PACE` until the slash has landed.
