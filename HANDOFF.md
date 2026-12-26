@@ -36,7 +36,7 @@
 - **Fixed on the way (`trueHold`):** weapons sank up to 29 cm in after the jump attack on a slope, now 2 to 3 (`ground.give`).
 - **Checked:** every weapon in the Bag (new: tools/heroes/free-arm.mjs), both-hands, built.mjs 0, no errors. **Not checked:** a person, real FPS, co-op, adblock.mjs (its module is missing).
 - **Weak:** in hit 2 the sword forearm turns about 100 degrees (real: 80 to 90).
-- **Next:** his answers (top of docs/TEST_LINKS.md). When hits one and two change, run solar_one.py again. Then weight for heavy weapons.
+- **His answer (2:22 pm):** the attack is good, the anime third hit it is, the free arm still looks bad held at one spot. **Next:** the free arm. When hits one and two change, run solar_one.py again. Then weight for heavy weapons.
 
 ## 2026-12-26 (1:15 pm) - Claude (Opus 5.6): Mistralune for the close camera, with a death of his own, on main, off (`mistraluneNear`)
 - **ChatGPT's finer sculpt** (24,620 triangles, was 12,472), same bones and moves. Source and script: assets/models/blender/bosses/source/mistralune_near.blend and .py. In the game: 27,428 triangles, 2.4 MB.
