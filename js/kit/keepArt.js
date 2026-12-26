@@ -8,6 +8,7 @@ import { shape } from '../demo/finds/tools.js';
 import { part } from './pieces.js';
 import { BAND, COATS, DECALS, EDGES, KEEP_PAINT as C, PIECES, WALL_PAINT as W } from '../data/keepArt.js';
 import { TIDE_KIT } from './tideKit.js';
+import { stoneWork, wallHigh } from './keepNear.js';   // OPENCAM IN A DUNGEON: the rooms from inside
 
 const tau = Math.PI * 2;
 const rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${n >> 8 & 255},${n & 255},${a})`; };
@@ -53,17 +54,19 @@ export function keepWalls(ctx, L, bank, skip = []) {
   for (const b of bank) {
     const r = L.rooms[b.poly]; if (r && skip.includes(r.id)) continue;
     const y = ctx.heightAt(b.mx - b.nx * .4, b.mz - b.nz * .4), walled = r?.def.walls || 0, far = b.nz < -.35, near = b.nz > .35, wave = .5 + .5 * Math.sin(b.mx * .9 + b.mz * .7);
-    const h = walled ? far ? walled * (.94 + .1 * wave) : near ? .38 : (r.def.sides || walled * .5) * (.92 + .12 * wave) : .24, tx = (b.x1 - b.x0) / b.len, tz = (b.z1 - b.z0) / b.len, o = .12, deep = .62, low = y - 3.1;
+    const tall = r ? wallHigh(r.id, b.mx, b.mz) : 0, h = tall || (walled ? far ? walled * (.94 + .1 * wave) : near ? .38 : (r.def.sides || walled * .5) * (.92 + .12 * wave) : .24), tx = (b.x1 - b.x0) / b.len, tz = (b.z1 - b.z0) / b.len, o = .12, deep = .62, low = y - 3.1;
     const x0 = b.x0 - tx * o, z0 = b.z0 - tz * o, x1 = b.x1 + tx * o, z1 = b.z1 + tz * o, u0 = run / METERS, u1 = (run + b.len) / METERS; run += b.len;
     const at = (x, z, d) => [x + b.nx * d, z + b.nz * d], top = y + h, k0 = Math.max(0, 1 - (h + .05) / MAX) * 0, k1 = Math.min(1, (h + .05) / MAX), side = .86 + .14 * Math.abs(b.nz);
     const [ax, az] = at(x0, z0, .02), [bx, bz] = at(x1, z1, .02), [cx, cz] = at(x0, z0, deep), [dx, dz] = at(x1, z1, deep), [ex, ez] = at(x0, z0, -.07), [fx, fz] = at(x1, z1, -.07), [gx, gz] = at(x0, z0, deep + .07), [hx, hz] = at(x1, z1, deep + .07);
-    quad(v(ax, top, az, u0, 'wall', k0, side), v(bx, top, bz, u1, 'wall', k0, side), v(ax, y - .05, az, u0, 'wall', k1, side * .9), v(bx, y - .05, bz, u1, 'wall', k1, side * .9));      // the face you see from inside
+    if (tall > MAX) { for (let t1 = top; t1 > y + .01; t1 -= MAX) { const t0 = Math.max(y - .05, t1 - MAX), k = (t1 - t0) / MAX; quad(v(ax, t1, az, u0, 'wall', 0, side), v(bx, t1, bz, u1, 'wall', 0, side), v(ax, t0, az, u0, 'wall', k, side * .9), v(bx, t0, bz, u1, 'wall', k, side * .9)); if (t0 > y) { const L0 = at(x0, z0, -.16), L1 = at(x1, z1, -.16); quad(v(ax, t0 + .16, az, u0, 'cap', .1), v(bx, t0 + .16, bz, u1, 'cap', .1), v(L0[0], t0 + .1, L0[1], u0, 'cap', .6), v(L1[0], t0 + .1, L1[1], u1, 'cap', .6)); quad(v(L0[0], t0 + .1, L0[1], u0, 'cap', .6, .95), v(L1[0], t0 + .1, L1[1], u1, 'cap', .6, .95), v(ax, t0 - .14, az, u0, 'cap', 1, .6), v(bx, t0 - .14, bz, u1, 'cap', 1, .6)); } } }          // a high wall: its courses again, with a ledge between them
+    else quad(v(ax, top, az, u0, 'wall', k0, side), v(bx, top, bz, u1, 'wall', k0, side), v(ax, y - .05, az, u0, 'wall', k1, side * .9), v(bx, y - .05, bz, u1, 'wall', k1, side * .9));      // the face you see from inside
     const t = top + .11; quad(v(gx, t, gz, u0, 'cap', .02), v(hx, t, hz, u1, 'cap', .02), v(ex, t, ez, u0, 'cap', .9), v(fx, t, fz, u1, 'cap', .9));                                         // its top, a little wider
     quad(v(ex, t, ez, u0, 'cap', .9, .82), v(fx, t, fz, u1, 'cap', .9, .82), v(ex, t - .15, ez, u0, 'cap', 1, .62), v(fx, t - .15, fz, u1, 'cap', 1, .62));
     quad(v(gx, t, gz, u0, 'cap', .1, .82), v(hx, t, hz, u1, 'cap', .1, .82), v(cx, top - .04, cz, u0, 'cap', 0, .6), v(dx, top - .04, dz, u1, 'cap', 0, .6));
     quad(v(cx, top - .04, cz, u0, 'under', 0, .95), v(dx, top - .04, dz, u1, 'under', 0, .95), v(cx, low, cz, u0, 'under', 1, .9), v(dx, low, dz, u1, 'under', 1, .9));                    // outside, down into the sea
     for (const [x, z, X, Z] of [[ax, az, cx, cz], [bx, bz, dx, dz]]) quad(v(x, top, z, u0, 'wall', 0, .8), v(X, top, Z, u0 + .1, 'wall', 0, .8), v(x, y - .05, z, u0, 'wall', k1, .7), v(X, y - .05, Z, u0 + .1, 'wall', k1, .7));   // the ends, where a way begins
   }
+  stoneWork(ctx, L, { v, quad, MAX, METERS });
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); g.setAttribute('color', new T.Float32BufferAttribute(K, 3)); g.setIndex(I); g.computeVertexNormals();
   // cut in squares of 48 m, so that only what is near is drawn
   split(g, 48).forEach(q => { const m = new T.Mesh(q, wallMat ??= new T.MeshToonMaterial({ map: wallPicture(), vertexColors: true, gradientMap: toonRamp, side: T.DoubleSide })); m.castShadow = m.receiveShadow = true; m.userData.part = 'stone'; ctx.scene.add(m); });

@@ -8,7 +8,7 @@ export const KEEP = {
   zone: 'drownedKeep', cell: .25,       // the map of its walls: one number every quarter meter
   thick: 2.2,                           // behind the wall of a room nothing exists for the camera, this many meters deep
   sea: -.75,                            // the camera never dives
-  roof: { drying: 5.4, chapel: 6.6, crypt: 5.2, pocket: 4.4, ropes: 9, end: 9 },      // rooms with a vault, meters above their floor (js/kit/keepNear.js builds them)
+  roof: { drying: 5.3, chapel: 8.2, crypt: 4.9, pocket: 4.5 },      // rooms with something overhead: the camera stays below, meters above their floor (js/kit/keepNear.js builds it)
   rig: { lift: 14, closer: 9, fast: 16, leadMore: .8, feel: [[8, .7], [18, 1.6], [30, 2.8], [45, 4.2]], turning: [[.06, .2], [.12, .6], [.2, 1.2], [.3, 2.2]] },      // turning = [seconds ahead while the view turns, the same] · fast = never faster than this, meters a second · lift = it may rise only a little: in a room it comes closer instead · closer = how quickly · feel = [degrees aside, how much longer than the way to the wall there it may be]
 };
 export const CAMERA = {

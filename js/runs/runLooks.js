@@ -51,7 +51,7 @@ export function createRunLooks({ scene, layout, groundY, burst, ringFx, sfx, gat
       for (const m of still) m.setMatrixAt(k * 2 + s, o.matrix);
       o.scale.set(inkScale, 1.02, inkScale); o.updateMatrix(); for (const m of blown) m.setMatrixAt(k * 2 + s, o.matrix);
       // rune on the camera side of the post, near the top
-      o.position.set(x + g.ux * 0 + 0, y + (carved ? 2.3 : 2.6), z + .64); o.scale.set(1, 1, 1); o.rotation.set(0, 0, 0); o.updateMatrix(); runes.setMatrixAt(k * 2 + s, o.matrix);
+      o.position.set(x + g.ux * 0 + 0, y + (carved ? 2.3 : 2.6), z + .64); o.scale.set(1, 1, 1); o.rotation.set(0, 0, 0); if (NEW.openKeep) { o.position.set(x, y + (carved ? 2.3 : 2.6), z); o.scale.set(1, 1, 5.6); o.rotation.set(0, Math.atan2(g.ux, g.uz), 0); }/* OPENCAM: seen from both sides of the gate */ o.updateMatrix(); runes.setMatrixAt(k * 2 + s, o.matrix);
       runes.setColorAt(k * 2 + s, col.copy(RED).lerp(GOLD, e));
     }
     for (let b = 0; b < BARS; b++) {
