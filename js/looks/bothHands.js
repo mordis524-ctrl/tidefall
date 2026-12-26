@@ -23,16 +23,17 @@ export function createBothHands(body) {
     const pivot = right?.children.find(c => c.userData.weapon && c.children.length); if (!pivot) return null; right.updateWorldMatrix(true, false); pivot.updateWorldMatrix(false, true);
     const adj = pivot.children[0], m = right.getWorldScale(scale).x / handScale(right, body), down = v().set(0, -1, 0).applyQuaternion(adj.getWorldQuaternion(q1)), place = adj.getWorldPosition(v()); place.addScaledVector(down, pivot.getWorldPosition(v()).sub(place).dot(down)); return { place, down, m, id: pivot.userData.weapon };
   }
-  function goal(H) {
-    const L = at.Left, to = H.place.clone().addScaledVector(H.down, spread(H.id) * H.m); hand.updateWorldMatrix(true, false);
-    const thru = v().set(...L.thru).applyQuaternion(hand.getWorldQuaternion(q1)).negate(), want = new THREE.Quaternion().setFromUnitVectors(thru, H.down).multiply(q1); return { to, want, wrist: to.clone().sub(v().set(...L.at).multiplyScalar(H.m).applyQuaternion(want)) };
+  function goal(H, slant = 0, most = 1) {
+    const L = at.Left, to = H.place.clone().addScaledVector(H.down, Math.min(most, spread(H.id)) * H.m); hand.updateWorldMatrix(true, false);
+    const thru = v().set(...L.thru).applyQuaternion(hand.getWorldQuaternion(q1)).negate(), turn = new THREE.Quaternion().setFromUnitVectors(thru, H.down), an = 2 * Math.acos(Math.min(1, Math.abs(turn.w))); if (slant) turn.slerp(new THREE.Quaternion(), an > 1e-3 ? Math.min(1, slant / an) : 1); const want = turn.multiply(q1); return { to, want, wrist: to.clone().sub(v().set(...L.at).multiplyScalar(H.m).applyQuaternion(want)) };
   }
   return {
     get ready() { return !!at && !!arm && !!fore && !!hand; },
-    take(k) {
+    // slant: the handle may lie this far slanted in his left fist (radians), as people hold a sword. 0 = straight through it. most: the fists are never further apart than this (meters)
+    take(k, slant = 0, most = 1) {
       if (!(k > .001) || !at || !arm || !fore || !hand) return; const H = handle(); if (!H) return;
       for (const [b, was] of fingers) was.copy(b.quaternion); fist?.apply(shape); if (k < 1) for (const [b, was] of fingers) b.quaternion.copy(q1.copy(was).slerp(b.quaternion, k));          // the fingers close as the hand arrives
-      const { want, wrist } = goal(H), a = arm.getWorldPosition(v()), e = fore.getWorldPosition(v()), h = hand.getWorldPosition(v()), l1 = a.distanceTo(e), l2 = e.distanceTo(h);
+      const { want, wrist } = goal(H, slant, most), a = arm.getWorldPosition(v()), e = fore.getWorldPosition(v()), h = hand.getWorldPosition(v()), l1 = a.distanceTo(e), l2 = e.distanceTo(h);
       const to = wrist.clone().sub(a), d = Math.max(Math.abs(l1 - l2) * 1.05, Math.min(to.length(), (l1 + l2) * .998)), x = (l1 * l1 - l2 * l2 + d * d) / (2 * d), y = Math.sqrt(Math.max(0, l1 * l1 - x * x)); to.normalize();
       const out = e.clone().sub(a); out.addScaledVector(to, -out.dot(to)).normalize(); const elbow = a.clone().addScaledVector(to, x).addScaledVector(out, y), end = a.clone().addScaledVector(to, d);
       aim(arm, e.clone().sub(a), elbow.sub(a), k); const e2 = fore.getWorldPosition(v()); hand.updateWorldMatrix(true, false); aim(fore, hand.getWorldPosition(v()).sub(e2), end.sub(e2), k);

@@ -2,6 +2,16 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2026-12-26 (1 pm) - Claude (Opus 5.6): the new Warrior with human wrists, sharp side first, nothing through the ground, on main, off (`trueHold`)
+- **Arms worked out again**, blade's way and seconds nearly the same: `solar_true.py` -> assets/models/open/solar_true.json. The fourth version stays. In the game: js/looks/trueHold.js, numbers js/data/trueHold.js.
+- **Cause:** wrists.py never opened solar_moves.json, and the forearms were rolled past 180 degrees (a real one: about 80).
+- **Measured, old -> new:** right wrist sideways 58/41 -> 20/22; left up to 51 -> about 35, 40 for a moment (hammer, Q). Sharp side at the three hits: 74 to 100 degrees off -> 11 at most. Warhammer in the ground: up to 86 cm, even standing -> 3 (10 at most).
+- **One-sided blades** turn over before hit 2: a new one goes into `oneSided`.
+- **Tools fixed:** edge-check and joint-check held the attack button (their Q was the combo) and measured against the wrong ground. `TRUE=1` = with the switch.
+- **Checked:** off, combo, move, falls, both-hands, every weapon in the Bag, the Keep, no page errors. **Not checked:** a person, real FPS.
+- **Weak:** hits 1 and 3 end a little higher than before; the snap when he gets up from the jump attack (old) is a bit bigger with the hammer.
+- **Next, the owner said yes:** small weapons in ONE hand, the free arm bent, fist closed near chest or hip, pulling back against each swing, no lantern. Then weight for heavy ones (thud and stop first, slower only after that).
+
 ## 2026-12-26 (midday) - Claude (Opus 5.6): ChatGPT's six weapons are in, one link with every weapon in the Bag
 - **`&gear=all`** on any test link: the hero starts with every weapon his class can hold, plainest first (list js/data/testBag.js, rules js/testBag.js). **The owner's rule: gear is tested this way, not with a link each.** A new weapon to try gets one row there.
 - **Test items, never dropped:** Levy, Court, Walking Kiln, Carrion's Debt are new, Hook and Second Pulse have their newer models. The rarity in the test Bag is only a stand-in, the owner hasn't decided any.

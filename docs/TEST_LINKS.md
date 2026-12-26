@@ -6,7 +6,15 @@ The live game asks for the password first.
 ## How to test with him (his word, Dec 24, 9:56 am)
 When he says he is home and ready: send **one item at a time**, with its full link and its question, nothing else. He plays, he answers, you write his answer behind the item here, then send the next one. No long lists, no screenshots. **Changed by him, Dec 26, 9:43 am, to go faster: about four questions at a time as bullet points, and an answer from you only where one is needed.** For weapons and gear: one link with everything already in the Bag, so he can switch himself. Start with the demo (table below), then go down the list from the night. Turn a switch on only when he says yes.
 
-## Weapons: one link, everything in the Bag (Dec 26, midday), newest
+## The new Warrior, fifth version: human hands (Dec 26, 1 pm), newest
+Switch `trueHold`, off for everybody and not in `nearAll`. Swap in the Bag: Hook, Riftbound, Second Pulse, Warhammer.
+
+| What | Link | Ask him | His answer |
+|---|---|---|---|
+| **Fifth version, every weapon in the Bag** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll,trueHold&noarrival&gear=all&fps | 1. Does it still feel as smooth? 2. Do his wrists look human? 3. Does the big hammer look right on the ground, running and landing? 4. Is Hook better, or still backwards? 5. FPS | |
+| The fourth version, to compare | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll&noarrival&gear=all&fps | Which one do you want? | |
+
+## Weapons: one link, everything in the Bag (Dec 26, midday)
 On the controller: cross up = Bag, cross right, X = take it, Circle = back. Order from plain to best. The frames' colors are stand-ins.
 
 | What | Link | Ask him | Claude's score | His answer |
@@ -45,7 +53,7 @@ Every switch is off for everybody. `nearAll` turns all of them on together, so o
 | **The cliffs** (the same link, walk east) | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll&noarrival | Are the old rain stains good, or do you want cleaner rock? | 8.2 | |
 | The flowers as they were, to compare | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll&old=nearBloom&noarrival | | | |
 
-## The new Warrior, fourth version: both hands (Dec 25, 11:50 pm), newest
+## The new Warrior, fourth version: both hands (Dec 25, 11:50 pm)
 Switch `nearWarrior`, off for everybody. What he said about the third one is in the table below this one. New: every weapon is swung with both hands, the left one lets go when he stands or runs. Dual wield is as before.
 
 | What | Link | Ask him | His answer |

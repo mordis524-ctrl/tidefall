@@ -163,6 +163,8 @@ export function createHero(player) {
     get two() { return hero.two || null; },
     // NEAR: puts the left hand on the handle (js/looks/bothHands.js). grip = how much of it he needs right now for what this file plays: an ability, or a weapon he always holds with both
     get both() { return hero.both || null; }, get grip() { return hero.grip || 0; },
+    // TRUEHOLD: the ability he is showing right now: its clip, how far it is (0 to 1), how much of him it moves
+    get showing() { const o = hero.oneShot; return o ? { clip: o.A.getClip().name, at: Math.min(1, (o.long - o.t) / o.long), k: o.A.getEffectiveWeight(), on: o.t > 0 } : null; },
     get ready() { return !!hero.mdl || !!hero.fallback; },
     update(dt, { walking, speed = 1, swing = 0, spin = 0, air = false }) {
       tickDyes(dt);
