@@ -48,7 +48,7 @@ export function nearPaint({ land, veil, wide, field, here, cardYaw, fightLow, ah
         else {
           tall=mid.y*(.80+.40*dice3); vec3 bud=vec3(mid.x,tall*press,mid.z); float spike=(abs(what.z-6.)<.5||abs(what.z-9.)<.5)?1.:0.,ball=abs(what.z-7.)<.5?1.:0.,cup=abs(what.z-2.)<.5?1.:0.;
           vec3 V=normalize(toCam+vec3(0.,-hw,0.)),A=normalize(vec3((dice-.5)*mix(1.15,.34,spike),${far ? '.62' : '.86'},(dice2-.5)*mix(1.15,.34,spike))+V*mix(${far ? '.62' : f(N.face)},.05,spike));
-          float size=what.w*${far ? '1.10' : f(N.size)}*(.70+.46*dice3)*mix(1.,.80,lane),c=clamp(dot(A,V),0.,1.); vec3 T=A-V*c; T=normalize(T+vec3(0.,.0001,.0001)); vec3 R=cross(T,V);
+          float size=what.w*${far ? '1.16' : f(N.size)}*(.70+.46*dice3)*mix(1.,.80,lane),c=clamp(dot(A,V),0.,1.); vec3 T=A-V*c; T=normalize(T+vec3(0.,.0001,.0001)); vec3 R=cross(T,V);
           if(stem){ vec3 foot=vec3(mid.x*.42,-.05,mid.z*.42),line=I*(bud-foot); vec3 side=normalize(cross(line,V)); float wide=max(${f(N.stem)},away*.0010)*mix(1.25,.8,position.y); transformed=mix(foot,bud,position.y)+(side*position.x*wide*step(away,24.))*I/I2; tall*=position.y; vTint.rgb=mix(${v3(N.stemLow)},${v3(N.stemTop)},position.y)*(.80+.35*dice)*what.y; }
           else { float g=acos(c)/.392699,g0=min(3.,floor(g)); vMix=smoothstep(.18,.82,g-g0)+.0001; vMapUv=tfCell(what.z*5.+g0,uv); vUvB=tfCell(what.z*5.+g0+1.,uv);
             vec3 world=A*size*(spike*.98+ball*.62+cup*.46+.19*(1.-max(spike,max(ball,cup))))+(R*position.x+T*position.y)*size; transformed=bud+world*I/I2;

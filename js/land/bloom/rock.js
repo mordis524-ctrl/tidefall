@@ -38,6 +38,6 @@ vec3 tfCalm(vec3 at,vec3 U,float tone,float reach){
   float low=texture2D(grain,at.xz*.019).g-.5,mid=texture2D(grain,vec2(at.x+at.z,at.y*1.6)*.047).g-.5; float w=(at.y+1.5*sin(at.x*.061+1.6*sin(at.z*.043+1.))+1.2*sin(at.z*.077+1.2*sin(at.x*.037))+5.*low+2.2*mid)/${R.layer.toFixed(2)};
   float id=floor(w),f=fract(w); vec3 a=tfTone(.12+.86*tfH(id)),b=tfTone(.12+.86*tfH(id+1.)); vec3 c=mix(a,b,smoothstep(.45,1.,f)); c=mix(c,c_body,${R.calm.toFixed(2)});
   c*=mix(1.,.90+.22*smoothstep(.0,.6,f),${R.ledge.toFixed(2)});
-  float lit=smoothstep(.38,.70,tone); c*=mix(vec3(.70,.52,.56),vec3(1.24,1.17,1.08),lit); c=mix(c,c_band*1.05,.34*smoothstep(.70,.92,tone));          // shade is rose, never gray, and a worn edge is cream
+  float lit=smoothstep(.38,.70,tone); c*=mix(vec3(.84,.57,.55),vec3(1.24,1.17,1.08),lit); c=mix(c,c_band*1.05,.34*smoothstep(.70,.92,tone));          // shade is rose, never gray, and a worn edge is cream
   c=mix(c,c_band,.16*smoothstep(.35,.9,U.y)); c*=1.+.30*mid; return c; }
 `;
