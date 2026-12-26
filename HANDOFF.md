@@ -1,5 +1,11 @@
 # Handoff
 
+## 2026-12-25 — ChatGPT • Armory selection, Parts 1 and 2 only
+- Review-only files in `tools/atelier/armory/`. Open `review.html` for nine Cycles views of three modeled swords and six numbered weapon concepts. No game changes.
+- Checked the three Blender scenes for open edges and self-intersections within each mesh, triangle counts and longitudinal bounds. All 15 images loaded in the standalone review. The small views estimate open-camera size. No in-game test or grip fitting.
+- Next step is the owner's selection, then Claude review before integration. No Part 3 work yet.
+
+
 ## 2026-12-25 (afternoon) - Claude (Opus 5.6): a camera behind the hero, 3-hit attacks and a jump, off (`openCamera`)
 - **New:** the test the owner asked for, only in the Dandledown, only the Warrior, only alone. What is in, how it hangs together, what it costs and what is next: docs/OPEN_CAMERA.md.
 - **Checked:** real key presses, mouse and a pretend controller (running, menus, edges, 300 jumps, dying, a camp of five, pressing, holding and switching), nothing missing behind hills in 60 views, six pages with the switch off.
