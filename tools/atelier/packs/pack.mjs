@@ -1,5 +1,5 @@
 // Shrink what people.py, village.py and moves.py made, into the game's folder (EXT_meshopt_compression + WebP; three.js ships the reader).
-//   node tools/atelier/packs/pack.mjs people|moves|village <raw folder> <folder that holds node_modules>      needs @gltf-transform/core, extensions, functions, meshoptimizer, sharp
+//   node tools/atelier/packs/pack.mjs people|moves|figure|village <raw folder> <folder that holds node_modules>      needs @gltf-transform/core, extensions, functions, meshoptimizer, sharp
 import fs from 'fs'; import path from 'path'; import { pathToFileURL, fileURLToPath } from 'url'; import { createRequire } from 'module';
 const [, , WHAT, RAW, MODS] = process.argv, req = createRequire(path.join(path.resolve(MODS), 'x.js')), need = async n => import(pathToFileURL(req.resolve(n)));
 const { NodeIO } = await need('@gltf-transform/core'), X = await need('@gltf-transform/extensions'), F = await need('@gltf-transform/functions'), { MeshoptEncoder, MeshoptDecoder, MeshoptSimplifier } = await need('meshoptimizer'), sharp = (await need('sharp')).default;
@@ -28,7 +28,7 @@ if (WHAT === 'moves') for (const [name, clips] of Object.entries(JSON.parse(fs.r
   for (const a of root.listAnimations()) { const c = keep.get(a.getName()); if (!c || c.file !== clips[0].file) { for (const x of a.listChannels()) x.dispose(); for (const x of a.listSamplers()) x.dispose(); a.dispose(); } else a.setName(c.as); }
   for (const c of clips) if (c.file !== clips[0].file) { const e = await io.read(path.join(RAW, c.file)), src = e.getRoot().listAnimations().find(a => a.getName() === c.clip), a = d.createAnimation(c.as), B = root.listBuffers()[0], by = new Map(root.listNodes().map(n => [n.getName(), n]));
     for (const ch of src.listChannels()) { const s = ch.getSampler(), n = by.get(ch.getTargetNode().getName()); if (!n) continue; const cp = x => d.createAccessor().setType(x.getType()).setArray(x.getArray().slice()).setBuffer(B), sm = d.createAnimationSampler().setInput(cp(s.getInput())).setOutput(cp(s.getOutput())).setInterpolation(s.getInterpolation()); a.addSampler(sm).addChannel(d.createAnimationChannel().setSampler(sm).setTargetNode(n).setTargetPath(ch.getTargetPath())); } }
-  for (const a of root.listAnimations()) for (const c of a.listChannels()) { const n = c.getTargetNode().getName(), p = c.getTargetPath(); if (p === 'scale' || (p === 'translation' && n !== 'pelvis') || /leaf/.test(n)) { const s = c.getSampler(); c.dispose(); s.dispose(); } }
+  for (const a of root.listAnimations()) for (const c of a.listChannels()) { const n = c.getTargetNode().getName(), p = c.getTargetPath(); if (p === 'scale' || (p === 'translation' && n !== 'pelvis' && n !== 'root') || /leaf/.test(n)) { const s = c.getSampler(); c.dispose(); s.dispose(); } }
   // the pack's people stand and walk with fists: they get the open hands of the one who talks
   const talk = clips.find(c => c.hands), from = talk && root.listAnimations().find(a => a.getName() === talk.as), open = new Map(); if (from) for (const c of from.listChannels()) if (/^(thumb|index|middle|ring|pinky)/.test(c.getTargetNode().getName())) open.set(c.getTargetNode().getName(), c.getSampler().getOutput().getElement(0, []));
   if (from) for (const a of root.listAnimations()) if (/^(stand|walk|stroll)$/.test(a.getName())) for (const c of a.listChannels()) { const q = open.get(c.getTargetNode().getName()); if (!q) continue; const s = c.getSampler(), o = s.getOutput().clone(), t = s.getInput(); for (let i = 0; i < o.getCount(); i++) o.setElement(i, q); s.setOutput(o); }
@@ -36,6 +36,10 @@ if (WHAT === 'moves') for (const [name, clips] of Object.entries(JSON.parse(fs.r
   d.createExtension(X.EXTMeshoptCompression).setRequired(true).setEncoderOptions({ method: 'filter' }); await F.reorder({ encoder: MeshoptEncoder })(d);
   await io.write(path.join(OUT, name + '.glb'), d); say(path.join(OUT, name + '.glb'));
 }
+// The plain figure that shows the sword moves (the pack's mannequin, without its moves).
+if (WHAT === 'figure') { const d = await io.read(path.join(RAW, 'u2.glb')); for (const a of d.getRoot().listAnimations()) { for (const x of [...a.listChannels(), ...a.listSamplers()]) x.dispose(); a.dispose(); } for (const t of d.getRoot().listTextures()) t.dispose();
+  await d.transform(F.prune({ keepLeaves: true }), F.weld(), F.simplify({ simplifier: MeshoptSimplifier, ratio: .5, error: .003 }), F.meshopt({ encoder: MeshoptEncoder, level: 'medium' })); await io.write(path.join(OUT, 'test_figure.glb'), d); say(path.join(OUT, 'test_figure.glb')); }
+
 // Houses and props: no pictures in the files, the paint lies beside them and is shared.
 if (WHAT === 'village') { const o = path.join(OUT, 'village'); fs.mkdirSync(o, { recursive: true });
   for (const f of fs.readdirSync(RAW).filter(f => f.endsWith('.png'))) { const to = path.join(o, f.replace('.png', '.webp')); await sharp(path.join(RAW, f)).webp({ quality: 74, effort: 6 }).toFile(to); say(to); }
