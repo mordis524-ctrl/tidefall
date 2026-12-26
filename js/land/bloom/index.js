@@ -48,7 +48,7 @@ export function createBloomland(env) {
 
   // ---- the ground: every square is always there in the far picture, near ones get their own ----
   const overview = mark('overview', () => paintGround(land, x0, z0, x1 - x0, z1 - z0, FAR_PX, 0, false));
-  const wide = new THREE.CanvasTexture(overview); wide.colorSpace = THREE.SRGBColorSpace; wide.channel = 1; wide.anisotropy = 4;
+  const wide = new THREE.CanvasTexture(overview); wide.colorSpace = THREE.SRGBColorSpace; wide.channel = 1; wide.anisotropy = NEW.nearBloom ? 12 : 4;
   const veil = NEW.softHills && !gray ? createVeil({ H, lift, player, camera: env.camera, root, land, soil: wide, views: () => views }) : null;          // hills in front of the hero turn to mist (veil.js)
   // how hollow (below 0) or how proud (above 0) every corner lies: hollows are painted deeper and cooler, crowns of hills sunnier
   const memo = new Map(), proud = (x, z) => { const k = Math.round(x * 2) * 4096 + Math.round(z * 2); let v = memo.get(k); if (v === undefined) { const y = H.groundAt(x, z); let s = 0, n = 0; for (const [r, w] of [[3, 1], [7, .6], [13, .3]]) for (let i = 0; i < 6; i++) { const a = i * 1.047 + r; s += w * Math.max(-6, Math.min(6, y - H.groundAt(x + Math.sin(a) * r, z + Math.cos(a) * r))); n += w; } memo.set(k, v = Math.max(-1, Math.min(1, s / n / 2.2))); } return v; };
@@ -71,7 +71,7 @@ export function createBloomland(env) {
   } catch { worker = null; }
   function wear(t, picture) {
     const map = new THREE.CanvasTexture(picture), n = TILE * PX, full = n + RIM * 2;
-    map.colorSpace = THREE.SRGBColorSpace; map.repeat.setScalar(n / full); map.offset.setScalar(RIM / full); map.anisotropy = 4;
+    map.colorSpace = THREE.SRGBColorSpace; map.repeat.setScalar(n / full); map.offset.setScalar(RIM / full); map.anisotropy = NEW.nearBloom ? 12 : 4;
     renderer.initTexture(map); t.near = paint(map); t.top.material = t.near; if (veil) t.mist = veil.twin(t.top, veil.paint(plainPaint(map), 'mist'), p => gap(t, p.x, p.z) < 13);
   }
   function strip(t) { if (t.mist) { veil.drop(t.mist); t.mist = null; } if (t.near) { t.top.material = farPaint; t.near.map.dispose(); t.near.map.image?.close?.(); t.near.dispose(); t.near = null; } t.asked = false; }
