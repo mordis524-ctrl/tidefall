@@ -6,7 +6,8 @@ python3 tools/blender-heroes/rig/solar_pack.py /tmp/arms.json <folder with solar
 light1 = cutA (Sword_Regular_A), light2 = cutB (Sword_Regular_B), Quaternius' Universal Animation Library, CC0: hips, chest, legs, both arms.
   Every bone of his turns in the world as the plain figure's bone does, from its own resting pose (T pose there, his own here), so his proportions stay his.
   The sword arm is then worked out again with the rules of solar_true.py: a human wrist and forearm, the blade's way kept, the sharp side in front.
-light3 = his anime third hit as it is in solar_one.json (one_ani_light3), untouched but for the LEFT arm, which gets a way of its own (LEFT).
+light3 = the body of his anime third hit (solar_anime.py: the twist, the deep lunge, the times) with both arms posed here: SLASH = the sword arm, LEFT = the free one.
+  (Before Dec 26, 4 pm its sword arm came from solar_one.json: the blade stood straight up and the fist went straight ahead, "more like a punch", the owner.)
 TIME = [(second in his hit, second in the pack's clip)...]: wind-up held, a cut of about 6 pictures, end pose held. The blow stays where the game has it.
 Writes assets/models/open/solar_pack.json, nothing else. Played by js/openCamera/body.js."""
 import base64, json, sys
@@ -26,8 +27,8 @@ BONES = {'Hips': 'pelvis', 'Spine': 'spine_01', 'Spine1': 'spine_02', 'Spine2': 
 NEXT = dict(Arm='ForeArm', ForeArm='Hand', UpLeg='Leg', Leg='Foot')          # limbs: their direction at rest is matched, everything else stands the same in both
 TIME = {'light1': ('cutA', [(0, .08), (.045, .152), (.092, .170), (.15, .246), (.187, .300), (.23, .318), (.50, .420)]),
         'light2': ('cutB', [(0, .050), (.045, .135), (.094, .182), (.15, .254), (.187, .306), (.23, .336), (.50, .450)])}
-HIT = {'light1': .15, 'light2': .15}
-FLIP = {'light1': ((0, 0), (.08, 1), (.25, 1), (.42, 0)), 'light2': ((0, 0), (.08, 1), (.25, 1), (.42, 0))}
+HIT = {'light1': .15, 'light2': .15, 'light3': .24}
+FLIP = {'light1': ((0, 0), (.08, 1), (.25, 1), (.42, 0)), 'light2': ((0, 0), (.08, 1), (.25, 1), (.42, 0)), 'light3': ((0, 0), (.14, 1), (.36, 1), (.60, 0))}
 # hit three, his free hand [his left, up, ahead], seen from where he faces as a whole: from the MIDDLE OF HIS CHEST, in lengths of his arm (his shoulder is .37 out and turns with the chest). b = his thumb.
 # It points at the enemy while he is wound up, sweeps around with the cut and ends low beside his hip, a little behind him, elbow bent. (Straight out behind him, it pointed right at the camera: the owner, Dec 26, "out weird")
 LEFT = [
@@ -42,6 +43,20 @@ LEFT = [
     (.766, dict(h=(.43, -.88, -.08), e=(-.4, -.1, -1), sh=(0, 0)))]
 # and how far his forearm is rolled (degrees, 0 = thumb toward the upper arm, + = palm down): set by hand, so the palm never faces an odd way and never spins around
 ROLL = ((0, -26), (.10, -26), (.175, -28), (.26, -8), (.34, 6), (.56, 4), (.766, -10))
+# hit three, his sword hand [his RIGHT, up, ahead], measured like LEFT, b = where the blade points: laid back over his right shoulder, then one cut from high right to low left ACROSS whoever stands there, the hand goes around with it, never straight ahead
+SLASH = [          # a wrist lays a blade 38 to 81 degrees off the forearm, and never away from the upper arm: so he winds up with the arm stretched back, as hit two ends, not folded beside his head
+    (0, dict(h=(.62, .30, -.60), b=(.90, .36, -.25), e=(.5, -.8, .4), sh=(4, -6))),
+    (.08, dict(h=(.46, .56, -.98), b=(.86, .42, -.28), sh=(10, -14))),
+    (.175, dict(h=(.42, .62, -1.02), b=(.84, .44, -.32), sh=(12, -18))),
+    (.205, dict(h=(1.02, .48, -.45), b=(.90, .40, -.15), e=(.6, -.8, .1), sh=(8, -4))),
+    (.225, dict(h=(.78, .24, .55), b=(.86, .28, .42), e=(.7, -.7, -.2), sh=(5, 8))),
+    (.24, dict(h=(.14, .02, .95), b=(.38, .10, .92), e=(.7, -.7, .1), sh=(2, 16))),
+    (.262, dict(h=(-.40, -.22, .95), b=(-.55, -.12, .82), e=(.2, -.5, .8), sh=(0, 18))),
+    (.29, dict(h=(-.66, -.36, .78), b=(-.95, -.28, .14), e=(-.1, .2, 1), sh=(0, 18))),
+    (.38, dict(h=(-.70, -.42, .66), b=(-.93, -.30, -.20))),
+    (.56, dict(h=(-.68, -.44, .66), b=(-.94, -.28, -.16))),
+    (.766, dict(h=(-.10, -.68, .58), b=(-.30, -.36, .88), e=(.7, -.2, -1), sh=(0, 6)))]
+SEARCH = {'light3': dict(path=.45, swing=(-80, 0, 80))}          # posed by hand, not recorded: his arm may look for its place farther around
 U = T.unit
 
 
@@ -78,10 +93,10 @@ def write(n, q, h, **more):
 
 def arms(name, data):
     """the sword arm, as in solar_one.py"""
-    c = T.Clip(name, HIT[name], data=data); z = np.zeros((c.n, T.NV)); ONE.tell(c, z, 'before'); W = dict(edge=1.6, rho=1.2, two=1, path=1.); best = None
+    c = T.Clip(name, HIT[name], data=data); z = np.zeros((c.n, T.NV)); ONE.tell(c, z, 'before'); X = SEARCH.get(name, {}); W = dict(edge=1.6, rho=1.2, two=1, path=X.get('path', 1.)); best = None
     if '--check' in sys.argv: return None
-    for a, f in ONE.STARTS:
-        v = z.copy(); v[:, 5], v[:, 10] = a, f; v, k = T.solve(c, v, W, 12); best = min(best or (1e18,), (k, v.tolist()), key=lambda x: x[0])
+    for a, f, g in [(a, f, g) for a, f in ONE.STARTS for g in X.get('swing', (0,))]:
+        v = z.copy(); v[:, 5], v[:, 10], v[:, 6] = a, f, g; v, k = T.solve(c, v, W, 12); best = min(best or (1e18,), (k, v.tolist()), key=lambda x: x[0])
     v, k = T.solve(c, np.array(best[1]), W, 90); ONE.tell(c, v, f'after, cost {k:.0f}'); g = T.GAPS; T.GAPS = (.112, .19); o = T.bake(c, v); T.GAPS = g; q = {**c.q, **{b: x for b, x in o.items() if b.startswith('Right')}}
     a_, _ = T.edgeang(c, T.pose(c, v)); behind = abs(T.wrap(a_[int(round(HIT[name] * 60))])) > 90; more = dict(roll=[round(float(x), 1) for x in v[:, 10]]); print('      its back would lead:', behind)
     if behind: t, y = zip(*FLIP[name]); x = np.interp(c.t, t, y); more['flip'] = [round(float(i * i * (3 - 2 * i)), 3) for i in x]
@@ -100,19 +115,17 @@ def rolled(H, c):
 
 
 def third(H, raw):
-    """his third hit as he has it, with a left arm that swings along"""
+    """his third hit: the anime body, a real slash with the sword arm, a left arm that swings along"""
     import solar_anime as A
-    clip, keys = CUTS['light3']; c = A.pose(H, H.ground(H.take(clip, keys, fps=60))); c = H.arm(c, 'L', rolled(H, c), world=True, bend=40); n, q, h = packed(H, c); J = json.loads((T.OPEN / 'solar_one.json').read_text()); o = J['clips']['ani_light3']; assert o['n'] == n and J['bones'] == T.NM
-    A = np.frombuffer(base64.b64decode(o['q']), '<i2').reshape(n, len(T.NM), 4) / 32767.; was = {b: A[:, i] for i, b in enumerate(T.NM)}; new = {**was, **{b: q[b] for b in T.NM if b.startswith('Left') and b.endswith(('Shoulder', 'Arm', 'Hand'))}}
-    return write(n, new, np.frombuffer(base64.b64decode(o['hips']), '<f4').reshape(n, 3), **{k: o[k] for k in ('roll', 'flip') if k in o})
+    clip, keys = CUTS['light3']; c = A.pose(H, H.ground(H.take(clip, keys, fps=60))); c = H.arm(c, 'R', SLASH, world=True, bend=56); c = H.arm(c, 'L', rolled(H, c), world=True, bend=40); return arms('light3', packed(H, c))
 
 
 def main():
     raw, D = sys.argv[2], json.loads(Path(sys.argv[3]).read_text()); H = Hero(raw); f = T.OPEN / 'solar_pack.json'; out = json.loads(f.read_text())['clips'] if f.exists() else {}; T.GAPS = (); only = [a[7:].split(',') for a in sys.argv if a.startswith('--only=')]; only = only[0] if only else ['light1', 'light2', 'light3']
-    for n in HIT:
+    for n in TIME:
         if n in only: x = arms(n, packed(H, take(H, D, n))); out[n] = x or out.get(n)
+    if 'light3' in only: out['light3'] = third(H, raw) or out.get('light3')
     if '--check' in sys.argv: return
-    if 'light3' in only: out['light3'] = third(H, raw)
     f.write_text(json.dumps(dict(fps=60, bones=T.NM, edge=[round(float(x), 5) for x in T.ed], clips={k: out[k] for k in ('light1', 'light2', 'light3')}))); print(f, f.stat().st_size // 1024, 'KB')
 
 
