@@ -21,7 +21,7 @@ A full redesign of the first land, made for the camera behind the hero. Switch `
 - **The stream:** pond by the castle, three falls, past the mill, into the sea. Three bridges.
 - **Mistralune's walk** (`ROUTE`): 680 m, no trunk nearer than 8 m to his middle.
 - **Four hiding places** (`hideWest`, `hideNorth`, `hideEast`, `hideSouth`): only the ground is shaped, chests come in step 3.
-- **The grotto** [138, -122]: an empty hollow with a narrow way in from the forest. **Don't build it before he has picked one of the two ideas.**
+- **The grotto** [138, -122]: an empty hollow with a narrow way in from the forest. **Don't build it before he has picked one of the two ideas.** Both were given to him on Dec 26 when step 1 was done: **(A) the hanging pool,** 9 out of 10: the water runs up the walls and gathers in a still pool on the ceiling, fish swim over your head, the floor is dry. Reason: a boat piece is stuck up there, and he brings it down with a jump attack. **(B) the white quarry,** 7.5 out of 10: bare chalk white, where the castle's stone was cut, with a giant king lying half carved in the rock. Reason: his closed stone hand holds a soul.
 - **Village gate:** the village's own street, hoisted upright on ropes. It folds down one day and one walks over it. Shut.
 
 ## How it hangs together
