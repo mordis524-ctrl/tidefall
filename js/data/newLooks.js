@@ -142,6 +142,7 @@ export const NEW = {
   if (on) for (const k of on.split(',')) if (k in NEW) NEW[k] = true;
   if (NEW.oneHand) NEW.trueHold = true;
   if (NEW.nearAll) NEW.openCamera = NEW.nearWarrior = NEW.nearFoes = NEW.nearBloom = NEW.clearBlows = NEW.dangerMarks = NEW.openKeep = NEW.captainNear = true;
+  if (NEW.newBellwake) NEW.openCamera = NEW.nearBloom = true;   // NEWVALE: made for the camera behind the hero, and with the finer grass, flowers and stone
   if (P.has('coop')) NEW.openKeep = NEW.captainNear = false;   // OPENCAM IN A DUNGEON: alone only. With the high camera its high walls would hide the rooms
   if (NEW.openKeep) NEW.openCamera = NEW.demoKeep = true;
   if (NEW.openCamera) NEW.bloomland = NEW.windmill = NEW.controller = NEW.quickDodge = NEW.heroRuns = NEW.heroMark = NEW.softBuild = NEW.lightLand = NEW.autoSharp = true;   // OPENCAM

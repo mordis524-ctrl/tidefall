@@ -3,6 +3,9 @@
 import { ground, inland, inForest, toPath, dice, ease, COAST, RAMPS, STREAM, POND, BASINS, TUNNELS, COVE, CLEARING, ARENA, COURT, GROTTO } from './shape.js';
 import { PAINTS, SKINS, LOOK } from './colors.js';
 import { SOLIDS, BRIDGES, PIER } from './buildings.js';
+import { thingSolids } from './things.js';
+import { brushVale } from './flora.js';
+import { SHADE } from '../../../land/newvale/shade.js';
 
 // ---------- roads (painted). Where they climb they follow RAMPS ----------
 const on = id => RAMPS.find(r => r.id === id).pts.map(p => [p[0], p[1]]), road = (pts, w = 4.6) => ({ skin: 'path', w, pts });
@@ -31,7 +34,7 @@ const spots = [      // `&spot=<id>` starts there
 ];
 
 // ---------- the forest: where every tree stands ----------
-const ways = roads.map(r => r.pts), plants = [], solids = [...SOLIDS];
+const ways = roads.map(r => r.pts), plants = [], solids = [...SOLIDS, ...thingSolids(ground)];
 const steep = (x, z) => Math.hypot(ground(x + 1, z) - ground(x - 1, z), ground(x, z + 1) - ground(x, z - 1)) / 2;
 const free = (x, z, r) => ways.every((p, i) => toPath(p, x, z)[0] > roads[i].w / 2 + r) && RAMPS.every(w => toPath(w.pts, x, z)[0] > w.w / 2 + r) && toPath(ROUTE, x, z)[0] > GIANT + r && spots.every(s => Math.hypot(s.at[0] - x, s.at[1] - z) > 3.5 + r) && STREAM.every(s => toPath(s.pts, x, z)[0] > s.w / 2 + 1.5 + r)
   && Math.hypot(x - ARENA.at[0], z - ARENA.at[1]) > ARENA.r + 8 && Math.hypot(x - COURT.at[0], z - COURT.at[1]) > COURT.r + 8 && Math.hypot(x - GROTTO.at[0], z - GROTTO.at[1]) > GROTTO.r + 2 && SOLIDS.every(s => Math.hypot(x - s.x, z - s.z) > (s.r || Math.hypot(s.w, s.d) / 2) + 3 + r);
@@ -60,5 +63,5 @@ export const NEWVALE = {
     { id: 'shelf', name: 'The high shelf', level: [1, 8], poly: box(-226, -160, 126, 14) }, { id: 'mill', name: 'Saffron Mill', level: [1, 8], poly: box(-110, 30, -44, 100) }, { id: 'meadow', name: 'The meadow', level: [1, 8], poly: box(-240, 0, 130, 140) }, { id: 'beach', name: 'The beach', level: [1, 8], poly: box(-320, -320, 320, 320) },
   ],
   campRules: { place: 34, remove: 52, leash: 27, again: 260, loot: { gold: [10, 18], stones: 1, potions: 1 } },
-  paints: PAINTS, skins: SKINS, shade: '#4a3a6c', curb: '#ffe0b0', sand: ['#ffeec2', '#f2d9a4', '#d8b98a', '#6cc8c0'], blooms: ['#fa6679', '#ffde77', '#fff0bc', '#ffc7ee'], lampColor: '#ffe0a0', walls: { tint: [1, .9, .9] }, look: LOOK, paintAt,
+  paints: PAINTS, skins: SKINS, shade: '#4a3a6c', curb: '#ffe0b0', sand: ['#ffeec2', '#f2d9a4', '#d8b98a', '#6cc8c0'], blooms: ['#fa6679', '#ffde77', '#fff0bc', '#ffc7ee'], lampColor: '#ffe0a0', walls: { tint: [1, .9, .9] }, look: LOOK, paintAt, brush: brushVale, shadeGLSL: SHADE,
 };

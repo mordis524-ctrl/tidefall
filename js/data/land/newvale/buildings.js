@@ -17,6 +17,11 @@ export const PLACES = {
   crossing: { at: [136, -182], h: 68, yaw: 0 },
 };
 
+// Which model stands at which place: near = whole, far = simple (beyond `lod` meters, and what throws the shadow), wet = below this height in its own meters it is dark from the sea
+export const MODELS = [
+  { file: 'castle', place: 'castle', near: 'castle', far: 'castleFar', lod: 150 }, { file: 'keep', place: 'keep', near: 'keep', far: 'keepFar', lod: 125, wet: -41 }, { file: 'mill', place: 'mill', near: 'mill', far: 'millFar', sails: 'sails', lod: 95 },
+  { file: 'gate', place: 'gate', near: 'gate', far: 'gateFar', lod: 90 }, { file: 'crossing', place: 'crossing', near: 'crossing' },
+];
 // a and b = the two ends, h = the height at each end, w = width
 export const BRIDGES = [
   { id: 'beach', a: [-97, 166.4], b: [-116, 163.7], h: [3.95, 3.7], w: 7 },

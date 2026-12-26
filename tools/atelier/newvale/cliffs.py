@@ -1,0 +1,82 @@
+# Pieces of cliff for the new Bellwake Vale: tall rounded buttresses with deep clefts between them, broad ledges with tufts of turf on them, and a cushion of grass that hangs over the edge.
+#   python3 tools/atelier/newvale/cliffs.py assets/models/blender/newvale/cliffs.glb
+# The way of the Dandledown's pieces (tools/atelier/bloomland/cliffs.py, read the notes there), other forms and three heights. x from -.5 to .5 along the cliff, y 0 = foot to 1 = top edge, depth in meters.
+import bpy, math, random, sys
+from mathutils import Vector, noise, bvhtree
+bpy.ops.wm.read_factory_settings(use_empty=True)
+# from the foot up: (thickness, how far it stands out). Every second one is a thin soft layer that lies further in
+SMALL = [(2.0, 1.15), (.5, .55), (2.3, .85), (.45, .36), (1.9, .50)]
+TALL = [(2.9, 1.75), (.6, 1.05), (3.6, 1.45), (.6, .85), (3.1, 1.10), (.6, .45), (2.4, .62)]
+HUGE = [(3.6, 2.3), (.7, 1.55), (4.6, 1.95), (.7, 1.30), (4.8, 1.60), (.7, .95), (3.6, 1.10), (.6, .42), (2.7, .60)]
+STEP = [(1.05, .46), (.30, .16), (.85, .30)]          # a broad step for slopes that are too gentle for a wall: it reaches 3 m back
+def make(name, W, layers, seed, blades, far=False, back=1.0):
+    r = random.Random(seed); H = sum(l[0] for l in layers); P = []; F = []; N = []; K = []; n3 = lambda x, y, z: noise.noise(Vector((x, y, z)))
+    def add(v, n, f, k): b = len(P); P.extend(v); N.extend(n); K.extend(k); F.extend(tuple(i + b for i in q) for q in f)
+    big = [((q + .5) / 3 - .5 + (r.random() - .5) * .10, .55 + .75 * r.random(), .10 + .05 * r.random()) for q in range(3)]; groove = [((q + 1) / 3 - .5 + (r.random() - .5) * .10, .35 + .45 * r.random(), .028 + .02 * r.random()) for q in range(2)]; lean = [r.uniform(-.09, .09) for _ in layers]
+    def out(x, z, l, f):
+        t = x / W; e = max(0, 1 - (abs(t) / .5) ** 6); s = min(1, H / 6)
+        a = sum(k * math.exp(-((t - c - lean[l] - .035 * math.sin(z * .4 + seed)) / w) ** 2) for c, k, w in big) * s - (0 if far else sum(k * math.exp(-((t - c - lean[l] - .03 * math.sin(z * .9 + c * 9)) / w) ** 2) for c, k, w in groove) * s)
+        q = layers[l]; thin = q[0] < .7; swell = .16 * math.sin(math.pi * min(1, max(0, f))) if not thin else 0
+        chunk = (noise.cell(Vector((x * .42 + l * 5.3 + seed, l * 3.1, 0))) - .5) * (.42 if not thin else .12) * s * (.0 if far else 1)
+        return (q[1] + swell + chunk + a * (.6 + .4 * (1 - z / H)) + .22 * n3(x * .8, z * .8, seed)) * e + (q[1] - (.20 if far else .34)) * (1 - e)
+    rows = []; z = 0
+    for l, (h, _) in enumerate(layers):
+        for f in ((.1, .9) if far else (.08, .5, .92) if h < .7 else (.05, .30, .62, .86, .97)): rows.append((z + h * f, l, f))
+        z += h
+    rows = [(-.9, 0, 0)] + rows; nx = 9 if far else 24; G = []
+    for zz, l, f in rows:
+        for i in range(nx + 1):
+            x = (i / nx - .5) * W; wave = .30 * n3(x * .42, l * .9, seed) * (1 - abs(2 * i / nx - 1) ** 4); G.append(Vector((x, -out(x, zz, l, f), zz + wave * min(1, H / 6) + (.10 * n3(x * 1.7, l * 2.2, seed) if f > .8 else 0))))
+    m = nx + 1; T = [(j * m + i, j * m + i + 1, (j + 1) * m + i + 1, (j + 1) * m + i) for j in range(len(rows) - 1) for i in range(nx)]
+    me = bpy.data.meshes.new('t'); me.from_pydata(G, [], T); me.update(); nn = [v.normal.copy() for v in me.vertices]
+    if sum(v.y for v in nn) > 0: T = [t[::-1] for t in T]; nn = [-v for v in nn]
+    add(G, nn, T, [[1, 0, (l + f) / 16, 1] for zz, l, f in rows for i in range(m)])
+    # the turf: one soft roll along the top, hanging over in tongues, thinner toward both ends of the piece so that neighbors run into each other
+    n = 9 if far else 26; hang = lambda x: .34 + .55 * max(0, n3(x * .8, seed * 1.7, 0) + .30) + .45 * max(0, n3(x * 2.7, seed + 3, 0)); top = len(layers) - 1; fr = lambda x: max(.18, out(x, H - .1, top, .9)) + .13 + .30 * n3(x * 1.3, seed, 5) + .22 * n3(x * 3.7, seed, 9)
+    prof = [(.75, -.22), (.30, -.02), (-.35, .03), (-.80, -.05), (-1.0, -.24), (-.98, -1.0), (-.72, -1.04)] if not far else [(.75, -.35), (-.5, .12), (-1.0, -.15), (-.98, -1)]
+    if back > 2: prof = [(back, -.30), (1.6, .05)] + prof[1:]
+    b = len(P); V = []
+    for i in range(n + 1):
+        x = (i / n - .5) * (W + .3); d = hang(x); f = fr(x)
+        for q, (y, zz) in enumerate(prof): V.append(Vector((x + (.05 * n3(x * 5, q, seed) if q > 2 else 0), y * f if y < 0 else y, H + (zz if zz > -.5 else zz * d) + .05 * n3(x * 1.1, y, seed))))
+    m = len(prof); T = [(i * m + q, i * m + q + 1, (i + 1) * m + q + 1, (i + 1) * m + q) for i in range(n) for q in range(m - 1)]; me = bpy.data.meshes.new('t'); me.from_pydata(V, [], T); me.update(); nn = [v.normal.copy() for v in me.vertices]
+    if nn[m + 1].z < 0: T = [t[::-1] for t in T]; nn = [-q for q in nn]
+    add(V, nn, T, [[1, 1, .9, 1] for _ in V])
+    # tufts of turf on some of the ledges
+    if not far:
+        z = 0
+        for l, (h, _) in enumerate(layers[:-1]):
+            z += h
+            if h < .8 or r.random() < .35: continue
+            for _ in range(r.choice([1, 2, 2])):
+                c = (r.random() - .5) * W * .6; w = 1.0 + 1.3 * r.random(); k = 7; Q = []
+                for i in range(k + 1):
+                    u = i / k * 2 - 1; x = c + u * w; e = max(0, 1 - u * u) ** .5; o0 = out(max(-W / 2, min(W / 2, x)), z - .1, l, .95); o1 = out(max(-W / 2, min(W / 2, x)), z + .3, l + 1, .5)
+                    for y, zz in ((-(o1 - .25), .30 * e + .02), (-(o0 * .6 + o1 * .4), .30 * e), (-(o0 + .10 * e), .06 * e), (-(o0 + .16 * e), -(.25 + .5 * r.random()) * e)): Q.append(Vector((x, y, z + zz)))
+                b0 = [(i * 4 + q, i * 4 + q + 1, (i + 1) * 4 + q + 1, (i + 1) * 4 + q) for i in range(k) for q in range(3)]; me = bpy.data.meshes.new('t'); me.from_pydata(Q, [], b0); me.update(); nn = [v.normal.copy() for v in me.vertices]
+                if sum(v.z for v in nn) < 0: b0 = [q[::-1] for q in b0]; nn = [-v for v in nn]
+                add(Q, nn, b0, [[1, 1, .9, 1] for _ in Q])
+    # soft shade: how much of the sky each corner sees, from in front of the cliff
+    tree = bvhtree.BVHTree.FromPolygons(P, F); D = []
+    for i in range(48): y = 1 - (i + .5) / 48 * 1.15; u = math.sqrt(max(0, 1 - y * y)); D.append(Vector((math.cos(i * 2.39996) * u, math.sin(i * 2.39996) * u, y)))
+    for i, (p, q) in enumerate(zip(P, N)):
+        got = tot = 0
+        for d in D:
+            w = q.dot(d)
+            if d.y > .15 or w < .05: continue
+            tot += w; got += w if tree.ray_cast(p + q * .05 + d * .02, d, 2.6)[0] is None else 0
+        K[i][0] = min(1, .10 + 1.0 * (got / tot if tot else .15))
+    # blades: single triangles that stand on the edge and fall over it, lit from above, seen from both sides
+    for _ in range(blades):
+        i = r.randrange(n); q = r.choice([1, 2, 2, 3, 3, 3, 4, 4]) + (1 if back > 2 else 0); a, c = V[i * m + q], V[(i + 1) * m + min(q + 1, m - 1)]; at = a.lerp(c, r.random()); h = .26 + .46 * r.random(); g = (r.random() - .5) * 1.4; s = Vector((math.cos(g), math.sin(g) * .6, 0)); tip = at + Vector(((r.random() - .5) * .18, -.60 * h if q > 1 else -.1 * h, (.62 if q < 3 else -.65) * h))
+        k = [at - s * .05, at + s * .05, tip]; up = Vector((0, -.15, 1)).normalized(); add(k + k, [up] * 6, [(0, 1, 2), (4, 3, 5)], [[.9, 1, .9, 1], [.9, 1, .9, 1], [1, 1, .9, 1]] * 2)
+    nm = bpy.data.meshes.new(name); nm.from_pydata([Vector((q.x / W, q.y, q.z / H)) for q in P], [], F); nm.polygons.foreach_set('use_smooth', [True] * len(nm.polygons)); C = nm.color_attributes.new('Color', 'FLOAT_COLOR', 'POINT')
+    for i, c in enumerate(K): C.data[i].color = c
+    nm.normals_split_custom_set_from_vertices(N); nm.color_attributes.active_color = C; o = bpy.data.objects.new(name, nm); bpy.context.collection.objects.link(o); print(name, round(H, 1), len(nm.vertices), sum(len(p.vertices) - 2 for p in nm.polygons), flush=True)
+for f in (False, True):
+    for n, s in (('cliffA', 3), ('cliffB', 8), ('cliffC', 15)): make(n + ('far' if f else ''), 6, SMALL, s, 0 if f else 190, f)
+    for n, s in (('tallA', 21), ('tallB', 27), ('tallC', 52)): make(n + ('far' if f else ''), 8.6, TALL, s, 0 if f else 150, f)
+    for n, s in (('hugeA', 5), ('hugeB', 12), ('hugeC', 63)): make(n + ('far' if f else ''), 8.6, HUGE, s, 0 if f else 150, f)
+    for n, s in (('stepA', 33), ('stepB', 41)): make(n + ('far' if f else ''), 6, STEP, s, 0 if f else 40, f, 3.0)
+for o in bpy.data.objects: o.select_set(True)
+bpy.ops.export_scene.gltf(filepath=sys.argv[1], export_format='GLB', use_selection=True, export_materials='NONE', export_vertex_color='ACTIVE', export_texcoords=False, export_yup=True)

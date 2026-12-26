@@ -13,4 +13,4 @@ float tfPuffs(vec3 p){ float s=1.; for(int i=0;i<14;i++){ if(shK[i]<=0.) continu
 vec3 tfShade(vec3 at){ vec2 p=at.xz; float m=sin(p.x*.083+1.9*sin(p.y*.041+1.))*sin(p.y*.097+1.7*sin(p.x*.037+2.))+.45*sin(p.x*.23+p.y*.11+2.*sin(p.y*.13))*sin(p.y*.26-p.x*.07); vec3 lawn=mix(vec3(.80,.92,.96),vec3(1.12,1.05,.88),smoothstep(-.65,.65,m));          /* broad cool and warm patches, so no meadow is one flat green */
   return lawn*mix(vec3(1.05,1.03,.97),vec3(.50,.62,.92),.90*tfCloud(p))*mix(vec3(.30,.44,.62),vec3(1.),tfPuffs(at)); }
 `;
-export const shadeFor = land => SHADE.replace('MX', land.mill.at[0].toFixed(1)).replace('MZ', land.mill.at[1].toFixed(1)).replace('BX', land.bosses[1].at[0].toFixed(1)).replace('BZ', land.bosses[1].at[1].toFixed(1));
+export const shadeFor = land => land.shadeGLSL /* NEWVALE: a land may bring its own rule, js/land/newvale/shade.js */ || SHADE.replace('MX', land.mill.at[0].toFixed(1)).replace('MZ', land.mill.at[1].toFixed(1)).replace('BX', land.bosses[1].at[0].toFixed(1)).replace('BZ', land.bosses[1].at[1].toFixed(1));

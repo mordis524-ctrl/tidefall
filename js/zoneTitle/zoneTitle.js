@@ -19,7 +19,7 @@ const now = () => performance.now() / 1000;
 let styled = null;   // the styles come along with the first title
 const styles = () => styled ??= new Promise(done => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.onload = l.onerror = done; l.href = new URL('../../css/zoneTitle.css', import.meta.url).href; document.head.append(l); });
 let up = null, left = -99, queued = null, allowed = false;
-const picture = (id, kind) => ART + id + kind + '.webp';
+const picture = (id, kind) => ART + (ZONE_TITLES[id]?.art || id) + kind + '.webp';   // NEWVALE: a land may wear another one's card (`art`)
 
 const LINKED = /[?&]new=[^&]*zoneTitles/.test(location.search);
 export const titled = zone => !!(NEW.zoneTitles && ZONE_TITLES[zone] && (!ZONE_TITLES[zone].link || LINKED) && !ZONE_TITLES[zone].skip?.() && (!TEST || ASKED !== null));
