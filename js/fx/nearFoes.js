@@ -40,6 +40,9 @@ function down(m, D) {
       #include <opaque_fragment>`);
   };
 }
+// what shines on a small creature: buttons and embers take the picture, the seeds of the Blowball are drawn as soft layers on top of each other (the picture's alpha), so nothing in them has a hard edge
+export const softSeeds = (map, kind) => ({ map, ...(kind === 'blowball' ? { transparent: true, depthWrite: false } : {}) });
+const CUT = (map, line = '') => `#ifdef USE_MAP\n if (texture2D(map, vMapUv).a < ${map?.name.includes('bloom_near') ? '.42' : '-1.'}) discard;\n#endif\n` + line;   // loose ends of hay and frayed cloth. Not `alphaTest`: that would need a shadow program of its own
 // ---- small creatures: their corners carry their colors, so the line can be the same color, only much darker
 const inks = new Map();
 function ink(map, colored) {
@@ -47,17 +50,17 @@ function ink(map, colored) {
   m.onBeforeCompile = sh => {
     sh.uniforms.olW = OL_WIDTH; sh.uniforms.slS = { value: new THREE.Vector4(S.near, S.far, S.from, S.to) }; sh.uniforms.slD = { value: new THREE.Vector4(...S.warm, S.depth) };
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float olW; uniform vec4 slS;').replace('#include <project_vertex>', OL_GLSL.replace('*olW*', '*olW*mix(slS.x,slS.y,smoothstep(slS.z,slS.w,gl_Position.w))*'));
-    sh.fragmentShader = 'uniform vec4 slD;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight = outgoingLight * slD.w + slD.xyz * .10 * dot(outgoingLight, vec3(.33));\n#include <opaque_fragment>');
+    sh.fragmentShader = 'uniform vec4 slD;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', CUT(map) + 'outgoingLight = outgoingLight * slD.w + slD.xyz * .10 * dot(outgoingLight, vec3(.33));\n#include <opaque_fragment>');
   };
   inks.set(id, m); return m;
 }
 const paints = new Map(); let step = null;
 function softPaint(src) {   // the same paint, calmer: from close by its hard steps and strong strokes looked like cut-out paper
   if (!src.isMeshToonMaterial) return src; if (paints.has(src)) return paints.get(src); const S = NEAR_FOES.small, m = src.clone(); m.name = src.name; m.gradientMap = step ??= ramp(S.shade);
-  const U = { spCalm: { value: new THREE.Vector4(...S.calm, S.brush) }, spEdge: { value: new THREE.Vector4(...S.edge, S.own) }, spDark: { value: new THREE.Vector3(...S.edgeColor) } }, key = src.customProgramCacheKey(); m.customProgramCacheKey = () => key + '-soft';
+  const U = { spCalm: { value: new THREE.Vector4(...S.calm, src.map?.name.includes('bloom_near') ? S.drawn : S.brush) }, spEdge: { value: new THREE.Vector4(...S.edge, S.own) }, spDark: { value: new THREE.Vector3(...S.edgeColor) } }, key = src.customProgramCacheKey(); m.customProgramCacheKey = () => key + '-soft';
   m.onBeforeCompile = (sh, r) => {
     src.onBeforeCompile.call(m, sh, r); Object.assign(sh.uniforms, U);
-    sh.fragmentShader = 'uniform vec4 spCalm, spEdge; uniform vec3 spDark;\n' + sh.fragmentShader.replace('#include <map_fragment>', '#ifdef USE_MAP\n vec4 sp = texture2D(map, vMapUv); diffuseColor *= vec4(mix(spCalm.rgb * spCalm.rgb, sp.rgb, spCalm.w), sp.a);\n#endif').replace('#include <opaque_fragment>', `{
+    sh.fragmentShader = 'uniform vec4 spCalm, spEdge; uniform vec3 spDark;\n' + sh.fragmentShader.replace('#include <map_fragment>', '#ifdef USE_MAP\n vec4 sp = texture2D(map, vMapUv); diffuseColor *= vec4(mix(spCalm.rgb * spCalm.rgb, sp.rgb, spCalm.w), 1.);\n#endif\n' + CUT(src.map)).replace('#include <opaque_fragment>', `{
       outgoingLight += diffuseColor.rgb * spEdge.w; outgoingLight *= mix(vec3(1.), spDark, smoothstep(spEdge.x, spEdge.y, abs(dot(normalize(normal), normalize(vViewPosition)))) * spEdge.z); }
       #include <opaque_fragment>`);
   };
