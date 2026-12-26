@@ -15,7 +15,7 @@ export const NEW = {
   animeSwing: false,    // ANIME: the new Warrior's third hit with a twisted wind-up, a very quick cut and a deep lunge (js/data/animeSwing.js). Only with both hands on one weapon. Waits for the owner: &new=openCamera,nearWarrior,animeSwing
   // bosses
   captain: true,        // The Drowned Captain, his anchor and lantern
-  captainFine: false,   // THE CAPTAIN UP CLOSE: ChatGPT's finer sculpt of him, his anchor and his lantern (Dec 26). Same bones, moves and seconds. Looks only, his fight for the close camera is `captainNear`. Waits for the owner: &new=captainFine
+  captainFine: true,    // on by the owner's word (Dec 26, 2:25 pm: "I think he's perfect"). THE CAPTAIN UP CLOSE: ChatGPT's finer sculpt of him, his anchor and his lantern (Dec 26). Same bones, moves and seconds. Looks only, his fight for the close camera is `captainNear`. The one before: &old=captainFine on a game link
   iceTroll: true,       // The Frost Troll and his hammer
   emberTyrant: true,    // The Forge Tyrant and his hammer
   brasscap: true,       // world boss
