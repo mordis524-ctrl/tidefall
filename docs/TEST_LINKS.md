@@ -6,6 +6,14 @@ The live game asks for the password first.
 ## How to test with him (his word, Dec 24, 9:56 am)
 When he says he is home and ready: send **one item at a time**, with its full link and its question, nothing else. He plays, he answers, you write his answer behind the item here, then send the next one. No long lists, no screenshots. **Changed by him, Dec 26, 9:43 am, to go faster: about four questions at a time as bullet points, and an answer from you only where one is needed.** For weapons and gear: one link with everything already in the Bag, so he can switch himself. Start with the demo (table below), then go down the list from the night. Turn a switch on only when he says yes.
 
+## The Warrior's third hit, anime style (Dec 26, midday), newest
+Switch `animeSwing`, off for everybody. Only the third hit is new, hits one and two are as before. Same speed, same damage.
+
+| What | Link | Ask him | His answer |
+|---|---|---|---|
+| **The new third hit, every weapon in the Bag** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll,animeSwing&noarrival&gear=all | 1. Is this the style? 2. Does it still feel as fast? 3. Is the finishing pose held too long, too short or right? | |
+| The old third hit, to compare | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll&noarrival&gear=all | | |
+
 ## Weapons: one link, everything in the Bag (Dec 26, midday), newest
 On the controller: cross up = Bag, cross right, X = take it, Circle = back. Order from plain to best. The frames' colors are stand-ins.
 
