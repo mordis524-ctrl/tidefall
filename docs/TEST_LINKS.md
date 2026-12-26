@@ -4,14 +4,14 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 The live game asks for the password first.
 
 ## How to test with him (his word, Dec 24, 9:56 am)
-When he says he is home and ready: send **one item at a time**, with its full link and its question, nothing else. He plays, he answers, you write his answer behind the item here, then send the next one. No long lists, no screenshots. Start with the demo (table below), then go down the list from the night. Turn a switch on only when he says yes.
+When he says he is home and ready: send **one item at a time**, with its full link and its question, nothing else. He plays, he answers, you write his answer behind the item here, then send the next one. No long lists, no screenshots. **Changed by him, Dec 26, 9:43 am, to go faster: about four questions at a time as bullet points, and an answer from you only where one is needed.** For weapons and gear: one link with everything already in the Bag, so he can switch himself. Start with the demo (table below), then go down the list from the night. Turn a switch on only when he says yes.
 
 ## Smoothness (night of Dec 25 to 26), only his PC can answer these
 Claude has no graphics card, so **no real FPS was measured**. Ask for a photo of the meter in the corner at the end of the first one.
 
 | What | Link | Ask him | His answer |
 |---|---|---|---|
-| **1. The Dandledown with the meter, ten minutes of running and fighting** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll&fps | Did it ever stop for a moment? Send a photo of the meter (FPS, hiccups, the worst one and when). Before: 118 FPS, worst hiccup 938 ms | |
+| **1. The Dandledown with the meter, ten minutes of running and fighting** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll&fps | Did it ever stop for a moment? Send a photo of the meter (FPS, hiccups, the worst one and when). Before: 118 FPS, worst hiccup 938 ms | Dec 26, 9:43 am: "All of it felt great." FPS above 100 the whole time, steady every time he looked, fights included. Played about 3 minutes, not ten. One tiny pause on the meter (about 32 ms, he wasn't sure of the number), he didn't feel it. **Good** |
 | **2. The far flowers** (the same link: look over the land from the start, then walk toward a far golden flower) | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll&noarrival | Do you see a flower change as you come closer? | |
 | 2b. The same with the full far flowers, to compare | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll&old=lightLand&noarrival&fps | Does it look any different? Is the FPS lower? | |
 | **3. Applebell Green, the land with the pink trees** (normal game, live for everybody) | https://mordis524-ctrl.github.io/tidefall/?play&zone=applebellGreen&fps | Open the Bag, look at every page, walk around. Is the one-second stop gone? | |
