@@ -4,11 +4,11 @@
 
 ## 2026-12-26 (3:45 pm) - Claude (Opus 5.6): hits one and two from the free move pack, and a free arm that swings along, on main, off (`packHits`)
 - **His word:** he really likes the pack's sword moves; anime third hit stays; the free arm must not be held at his chest.
-- **New:** hit one = cutA, hit two = cutB, whole body (tools/blender-heroes/rig/solar_pack.py -> assets/models/open/solar_pack.json). Hit three = his anime one, only the left arm is new (`LEFT`): points at the enemy, sweeps around, held out behind him. Standing and running the arm is his own again. Numbers: js/data/packHits.js.
+- **New:** hit one = cutA, hit two = cutB, whole body (tools/blender-heroes/rig/solar_pack.py -> assets/models/open/solar_pack.json). Hit three = his anime one, only the left arm is new (`LEFT`): points at the enemy, sweeps around, ends low by his hip. Standing and running the arm is his own again. Numbers: js/data/packHits.js.
 - **Same as before:** seconds, moment of the blow, reach, damage, dodge, run. Big weapons: untouched, two hands. Turns oneHand, trueHold, animeSwing on. Version before: `oneHand,animeSwing`.
 - **Measured:** every weapon in the Bag (new: tools/heroes/pack-hits.mjs), wrists within 28 degrees, sharp side leads at each blow, back to standing without a jump, combat numbers ok (combo.mjs), built.mjs 0, no errors. **Not checked:** a person, real FPS, co-op, adblock.mjs (its module is missing).
 - **Weak:** out of a run he dips about 20 cm in hits one and two (`keep`). On a slope Hook's tip can go 7 cm in for one picture. Air hit and Q: the free arm of the old recordings.
-- **Next:** his answer (top of docs/TEST_LINKS.md).
+- **His answer (3:29 pm):** the hand in hit three "looked like it was out weird" (it pointed straight at the camera, forearm twisted). Fixed at 3:45 pm (`LEFT`, `ROLL` in solar_pack.py). **Next:** his answer to that.
 
 ## 2026-12-26 (afternoon) - Claude (Opus 5.6): the new Bellwake Vale, step 1 of 3, the shape, on main, off (`newBellwake`)
 - **A land of its own beside the old one**, for the camera behind the hero: four levels from the beach to a castle, a forest slope in the east, stream with three falls, a cave that connects beach and high shelf, Mistralune's clearing and his free walk. Stand-ins for castle, Keep, mill, village gate. No enemies. **Read docs/NEWBELLWAKE.md.**

@@ -29,17 +29,19 @@ TIME = {'light1': ('cutA', [(0, .08), (.045, .152), (.092, .170), (.15, .246), (
 HIT = {'light1': .15, 'light2': .15}
 FLIP = {'light1': ((0, 0), (.08, 1), (.25, 1), (.42, 0)), 'light2': ((0, 0), (.08, 1), (.25, 1), (.42, 0))}
 # hit three, his free hand [his left, up, ahead], seen from where he faces as a whole: from the MIDDLE OF HIS CHEST, in lengths of his arm (his shoulder is .37 out and turns with the chest). b = his thumb.
-# It points at the enemy while he is wound up, sweeps around with the cut and is thrown out behind him
+# It points at the enemy while he is wound up, sweeps around with the cut and ends low beside his hip, a little behind him, elbow bent. (Straight out behind him, it pointed right at the camera: the owner, Dec 26, "out weird")
 LEFT = [
     (0, dict(h=(.55, -.60, .85), b=(-.4, .8, .3), e=(1, -.5, -.3), sh=(0, 6))),
     (.08, dict(h=(.12, 0, 1.28), b=(-.5, .85, 0), e=(1, -.7, -.2), sh=(3, 12))),
     (.175, dict(h=(.12, .06, 1.28), b=(-.5, .85, 0), sh=(4, 14))),
-    (.215, dict(h=(1.08, -.10, .65), b=(-.2, .8, .4), e=(.8, -.6, -.6), sh=(4, 4))),
-    (.26, dict(h=(1.06, -.20, -.60), b=(.1, .6, .7), e=(.5, -.8, -.6), sh=(6, -6))),
-    (.31, dict(h=(.39, -.28, -1.17), b=(.6, .5, .3), e=(.3, -1, -.3), sh=(6, -10))),
-    (.40, dict(h=(.30, -.30, -1.20), b=(.6, .5, .3), sh=(6, -10))),
-    (.56, dict(h=(.36, -.42, -1.08), b=(.6, .4, .4), sh=(4, -8))),
-    (.766, dict(h=(.43, -.85, -.08), b=(-.1, .1, 1), e=(.4, -.1, -1), sh=(0, 0)))]
+    (.215, dict(h=(1.08, -.10, .65), e=(.6, -.7, -.7), sh=(4, 4))),
+    (.26, dict(h=(.98, -.45, -.50), e=(-.5, -.5, -.8), sh=(3, -4))),
+    (.31, dict(h=(.28, -.68, -.92), e=(-1, -.2, -.3), sh=(2, -8))),
+    (.38, dict(h=(-.06, -.74, -.88), e=(-1, 0, -.2), sh=(2, -10))),
+    (.56, dict(h=(-.02, -.80, -.80), sh=(1, -7))),
+    (.766, dict(h=(.43, -.88, -.08), e=(-.4, -.1, -1), sh=(0, 0)))]
+# and how far his forearm is rolled (degrees, 0 = thumb toward the upper arm, + = palm down): set by hand, so the palm never faces an odd way and never spins around
+ROLL = ((0, -26), (.10, -26), (.175, -28), (.26, -8), (.34, 6), (.56, 4), (.766, -10))
 U = T.unit
 
 
@@ -86,10 +88,21 @@ def arms(name, data):
     return write(c.n, q, c.h, **more)
 
 
+def rolled(H, c):
+    """LEFT, with the thumb where ROLL wants it: the arm is laid once, then each picture gets its own thumb"""
+    n = c['n']; t = np.arange(n) / 60; keys, cur, ts = [], {}, []
+    for s, d in LEFT: cur = {**cur, **d}; keys.append(cur); ts.append(s)
+    way = {k: PchipInterpolator(ts, np.array([np.array(x[k], float) for x in keys]))(t) for k in ('h', 'b', 'e', 'sh')}; r = np.radians(PchipInterpolator(*zip(*ROLL))(t))
+    for _ in range(3):
+        d = {**c, 'rot': {k: v.copy() for k, v in c['rot'].items()}}; d = H.arm(d, 'L', [(x, {k: way[k][i] for k in way}) for i, x in enumerate(t)], world=True, bend=40); _, p = H.fk(d)
+        F = U(p['LeftHand'] - p['LeftForeArm']); u = p['LeftArm'] - p['LeftForeArm']; u = U(u - (u * F).sum(1, keepdims=True) * F); way['b'] = u * np.cos(r)[:, None] + np.cross(F, u) * np.sin(r)[:, None]
+    return [(x, {k: way[k][i] for k in way}) for i, x in enumerate(t)]
+
+
 def third(H, raw):
     """his third hit as he has it, with a left arm that swings along"""
     import solar_anime as A
-    clip, keys = CUTS['light3']; c = A.pose(H, H.ground(H.take(clip, keys, fps=60))); c = H.arm(c, 'L', LEFT, world=True, bend=40); n, q, h = packed(H, c); J = json.loads((T.OPEN / 'solar_one.json').read_text()); o = J['clips']['ani_light3']; assert o['n'] == n and J['bones'] == T.NM
+    clip, keys = CUTS['light3']; c = A.pose(H, H.ground(H.take(clip, keys, fps=60))); c = H.arm(c, 'L', rolled(H, c), world=True, bend=40); n, q, h = packed(H, c); J = json.loads((T.OPEN / 'solar_one.json').read_text()); o = J['clips']['ani_light3']; assert o['n'] == n and J['bones'] == T.NM
     A = np.frombuffer(base64.b64decode(o['q']), '<i2').reshape(n, len(T.NM), 4) / 32767.; was = {b: A[:, i] for i, b in enumerate(T.NM)}; new = {**was, **{b: q[b] for b in T.NM if b.startswith('Left') and b.endswith(('Shoulder', 'Arm', 'Hand'))}}
     return write(n, new, np.frombuffer(base64.b64decode(o['hips']), '<f4').reshape(n, 3), **{k: o[k] for k in ('roll', 'flip') if k in o})
 
