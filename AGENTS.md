@@ -20,7 +20,7 @@ Reading everything used to cost more than the work itself.
 
 ## Who does what
 - **Claude** builds, fits, tests, reviews and merges.
-- **ChatGPT only sculpts** (the owner, Dec 26): one piece per chat, from the sheet the owner pastes (`docs/SCULPT_SHEET.md`), without this repo. If you are ChatGPT and landed here for a sculpting job: stop reading, the sheet is all you need. The owner hands the files to Claude.
+- **ChatGPT only sculpts** (the owner, Dec 26): one piece per chat, from the sheet the owner pastes (weapons `docs/SCULPT_SHEET.md`, houses `docs/SCULPT_HOUSE.md`), without this repo. **No prompt for ChatGPT may name a file, a branch or a link of this project:** searching it eats its usage. Put everything it needs into the prompt itself. If you are ChatGPT and landed here for a sculpting job: stop reading, the sheet is all you need. The owner hands the files to Claude.
 
 ## Keys, passwords and accounts (the owner, Dec 25, 2026): a stop sign for every chat
 This repo is public, and strangers' bots search public GitHub projects for keys and passwords. So **before the first real key, password, token or account secret comes anywhere near this project** (first case: Cloudflare for the two-player relay), stop, tell the owner in chat **"We are at that point"**, and do this in order:

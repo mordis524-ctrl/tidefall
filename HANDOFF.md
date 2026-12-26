@@ -2,6 +2,14 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2026-12-26 (4:30 pm) - Claude (Opus 5.6): the boatbuilder's house (ChatGPT's sculpt) is a village piece, on main, off (`boatbuilder`)
+- **New:** `V.make('boatbuilder')`, 315 KB (was 3.5 MB), every color changeable, doors on hinges, solid walls, one can walk around the boat inside. Test piece in the Dandledown behind the switch. Details and how the next house goes in: docs/PACKS.md, "A sculpted house". Score 9.
+- **Cottages:** their wood is warmer now, to match (js/data/packVillage.js). They are in no land yet.
+- **ChatGPT:** new sheet for houses, docs/SCULPT_HOUSE.md. His rule: no prompt for ChatGPT may send it into this repo (AGENTS.md). docs/CHATGPT_JOB.md is out of date.
+- **Checked:** tools/open/house.mjs (in, around the boat, out, 47 runs at the walls, camera), nothing of it loads with the switch off except two small data files. **Not checked:** a person, real FPS, adblock.mjs (its module is missing).
+- **Weak:** the big doors can't shut. built.mjs says 2 with the switch on, but the same without the house: it comes from starting at another place in the Dandledown (the hero's skin), not from the house.
+- **Next:** his answers (docs/TEST_LINKS.md), then ChatGPT's next house.
+
 ## 2026-12-26 (3:40 pm) - Claude (Opus 5.6): the new Drowned Keep is planned, no game file changed
 - **The owner likes the layout.** One deep shaft inside Bellwake's northwest cliff with halls around it. Sizes, heights, his words, what is open: docs/NEWKEEP.md.
 - **Found on the way:** the game knows one floor per spot, so the halls stand around the shaft, not above each other. Only the shaft needs several floors.
@@ -232,10 +240,3 @@
 - **Not checked:** the real frame rate, a person playing, two players, sound.
 - **After any change to heights or paths:** `node tools/land/bakeCliffs.mjs`.
 - **For the owner:** may the camera in this land rise and look up a little while nobody is near? The horizon is its best part, and while playing one never sees it. Is the 13 second film the right length?
-
-## 2026-12-25 (2 am) - Claude (Opus 5.6): the new Keep in the demo, bosses that make you move, boss deaths, on main, all off
-- **Three switches:** `demoKeep` (turns on the other two), `movingBosses`, `bossDeaths`. Everything about them, with the bot numbers: docs/handover/demo-keep.md.
-- **Without a switch:** a boss whose entrance was skipped early is no longer invisible; the second boss of a run gives his treasure; `COOP.build` 27.
-- **Not checked:** a person playing, real FPS, sounds by ear, two real computers.
-- **Next:** his answers in docs/TEST_LINKS.md, his FPS number, then `demoKeep: true`.
-

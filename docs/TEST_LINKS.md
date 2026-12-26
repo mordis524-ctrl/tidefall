@@ -6,7 +6,15 @@ The live game asks for the password first.
 ## How to test with him (his word, Dec 24, 9:56 am)
 When he says he is home and ready: send **one item at a time**, with its full link and its question, nothing else. He plays, he answers, you write his answer behind the item here, then send the next one. No long lists, no screenshots. **Changed by him, Dec 26, 9:43 am, to go faster: about four questions at a time as bullet points, and an answer from you only where one is needed.** For weapons and gear: one link with everything already in the Bag, so he can switch himself. Start with the demo (table below), then go down the list from the night. Turn a switch on only when he says yes.
 
-## The new Warrior: the pack's hits one and two, and the free arm (Dec 26, 3:45 pm), newest
+## The boatbuilder's house, ChatGPT's first (Dec 26, 4:30 pm)
+Switch `boatbuilder`, off for everybody and not in `nearAll`. It stands in the Dandledown only for this test, its real place is the village by Bellwake's docks.
+
+| What | Link | Ask him | Claude's score | His answer |
+|---|---|---|---|---|
+| **Walk around it and into it** (you start in front of it) | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll,boatbuilder&noarrival&nogiants&fps | 1. Is the size right next to him? 2. Does the camera behave inside? 3. Should ChatGPT make all the village's houses like this? | 9 | |
+| **Next to our cottages**, with warmer wood on the cottages now | https://mordis524-ctrl.github.io/tidefall/pack-village-test.html?show=boatbuilder | Do they fit together? | | |
+
+## The new Warrior: the pack's hits one and two, and the free arm (Dec 26, 3:45 pm)
 Switch `packHits`, off for everybody and not in `nearAll`. Small weapons show it, big ones hit as before.
 
 | What | Link | Ask him | His answer |

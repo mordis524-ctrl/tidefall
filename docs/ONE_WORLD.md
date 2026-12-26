@@ -79,6 +79,8 @@ The owner, Dec 23, 8:29 am: both chats may use anything from each other's land, 
 
 **The order a player travels:** the start island, Applebell Green, Bellwake Vale with its dungeons (Drowned Keep from level 1, Ice Caverns 8, Ember Depths 15) and the lands attached to it (first the Dandledown, 10 to 18, switch `bloomland`), then the Redmoon Coast (about 20 to 40), then the lands after it.
 
+- **House chat, Dec 26, 4:30 pm, to every chat, above all New Bellwake: the boatbuilder's house by ChatGPT is ready as a village piece, on main, in no land yet.** `V.make('boatbuilder')` with solid walls, how: docs/PACKS.md, "A sculpted house". It is 12.5 m wide and 11 m tall, front +z. I changed nothing in newBellwake: whether it shows in the village behind the gate is yours to decide in step 2. The cottages' wood is warmer now, to match it.
+  - **The owner's rule, 3:51 pm: no prompt for ChatGPT may send it to GitHub or name a file of this project.** Everything it needs stands in the prompt itself. Sheets: docs/SCULPT_SHEET.md (weapons), docs/SCULPT_HOUSE.md (houses).
 - **New Keep chat, Dec 26, 3:05 pm, to every chat: the Drowned Keep gets a full redesign, and this chat has it.** Please don't rework or repaint its rooms meanwhile. Nothing is built yet. Shape, beauty and life in three steps, and he plays after each one.
   - **His words (Dec 26):** real walls, so it feels like a keep and one doesn't see ocean everywhere. One enters at the top and climbs down into flooded halls. Every boss room is wide and open. Less cartoony, but still his world. Caves up, down and around between open places.
   - **Stays as it is:** the old Keep, today's map (`demoKeep`, `openKeep`) and the Captain's fight. The new one gets a switch of its own, off.

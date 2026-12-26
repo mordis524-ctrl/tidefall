@@ -64,4 +64,10 @@ Village: yes, a lot. People for the crowd: yes. Sword moves: yes, as a base for 
 ## Using a piece
 - **People:** `createPackPeople` in js/packs/people.js. A new villager = one more color set in js/data/packPeople.js. Before it goes live: build it behind the loading screen (`node tools/speed/built.mjs`), and let people far away move less often.
 - **Village:** `loadVillage` in js/packs/village.js, colors js/data/packVillage.js. Houses have no walls to bump into yet: whoever places them adds that.
+- **A sculpted house** (first one: the boatbuilder's, ChatGPT, Dec 26, **9 out of 10**, 10,386 triangles, 315 KB with its picture, was 3.5 MB):
+  - `V.make('boatbuilder', { colors: { roofA: '#a33' }, lit: true })` like any other piece. Every square of its color picture can take another color. All its numbers: `HOUSES` in js/data/packVillage.js, paint js/packs/houses.js.
+  - **Solid:** `houseWalls(name, [x, z], yaw)` in js/packs/houseWalls.js, for `land.solids` or `H.block`. The camera learns the walls from the house's name (`ROCK` in js/openCamera/index.js). Example: `boatbuilder` in js/zones/bloomland.js and js/land/bloom/house.js.
+  - **Changed on ChatGPT's file:** curves shaded soft, the two big doors cut apart, all three doors turn on their hinges, the boat moved 1.6 m back so one can walk all around it.
+  - **Weak:** the big doors are too short to shut (1.5 m each, the way in is 5.8 m), so the shop stands open. Nobody can climb the stairs, and behind the red door is only wall.
+  - **The next one:** `python3 -I tools/atelier/packs/house.py`, then `node tools/atelier/packs/pack.mjs house:<name>`, both explain themselves at the top. The prompt for ChatGPT: docs/SCULPT_HOUSE.md. Its .blend goes to the branch `originals`, folder houses/.
 - **Made again with:** tools/atelier/packs/ (people.py, village.py, moves.json, pack.mjs; how to call them stands at the top of each).

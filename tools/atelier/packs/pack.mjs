@@ -47,3 +47,10 @@ if (WHAT === 'village') { const o = path.join(OUT, 'village'); fs.mkdirSync(o, {
     await d.transform(F.weld(), F.dedup({ propertyTypes: ['Accessor'] }), F.prune({ keepAttributes: true, propertyTypes: ['Accessor', 'BufferView'] }), F.meshopt({ encoder: MeshoptEncoder, level: 'medium', quantizePosition: 14, quantizeNormal: 8, quantizeTexcoord: 12, quantizeColor: 8 }));
     await io.write(path.join(o, f), d); say(path.join(o, f)); } }
 export { };
+
+// A sculpted house made by house.py: <raw folder>/<name>.glb and its color picture <name>.png. Shapes stay exactly as they are, only the numbers get smaller.
+//   node tools/atelier/packs/pack.mjs house:<name> <raw folder> <folder that holds node_modules>
+if (WHAT.startsWith('house:')) { const id = WHAT.slice(6), d = await io.read(path.join(RAW, id + '.glb')), root = d.getRoot(), full = tris(d), o = path.join(OUT, 'village');
+  for (const n of root.listNodes()) { const m = n.getMesh(); if (m) { n.setMesh(null); n.addChild(d.createNode(n.getName() + '_shape').setMesh(m)); } }      // the smaller numbers move a shape's own node: the hinge of a door has to stay where it is
+  for (const m of root.listMaterials()) m.setName('atlas').setBaseColorFactor([1, 1, 1, 1]); await d.transform(F.weld(), F.dedup(), F.prune({ keepLeaves: true, keepAttributes: true }), F.meshopt({ encoder: MeshoptEncoder, level: 'medium', quantizePosition: 14, quantizeNormal: 10, quantizeTexcoord: 12 }));
+  await io.write(path.join(o, id + '.glb'), d); await sharp(path.join(RAW, id + '.png')).webp({ quality: 90, effort: 6 }).toFile(path.join(o, id + '.webp')); console.log(full, '->', tris(d), 'triangles'); say(path.join(o, id + '.glb')); say(path.join(o, id + '.webp')); }

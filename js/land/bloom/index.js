@@ -27,7 +27,7 @@ import { createSky } from './sky.js';
 import { createWater } from './water.js';
 import { createPlaces } from './places.js';
 import { createFinds } from './finds.js';
-import { createRides } from './rides.js';
+import { createRides } from './rides.js'; import { createHouse } from './house.js';
 import { createMill } from './mill.js';
 import { createArrival as createComingOut } from './arrive.js';
 import { NEW } from '../../data/newLooks.js';
@@ -105,6 +105,7 @@ export function createBloomland(env) {
   views = createViews({ player, st, enemies, scene, land: NEW.openCamera ? { ...land, overlooks: [] } : land/* OPENCAM: his own hand turns the camera */, lift, toast });
   if (NEW.openCamera) { const far = Object.getOwnPropertyDescriptor(views, 'far').get; Object.defineProperty(views, 'far', { get: () => env.game.G.open ? 1 : far() }); }   // OPENCAM: everything that waits for a wide view (js/land/bloom/puffs.js) has one all the time
   if (!gray) { own.views = views; const rides = createRides(own), finds = createFinds(own); parts.push(rides, finds, own.arrival = createArrival({ ...own, params: NEW.squeeze ? new URLSearchParams('noarrival') : params, ahead: NEW.squeeze ? 3.2 : 0 /* SQUEEZE: the hero stays in the picture */ })); }
+  if (NEW.boatbuilder && !gray) parts.push(createHouse(own));      // HOUSE: the boatbuilder's house, to walk around it
   if (NEW.butterflyView && !gray) parts.push(own.sight = createButterflyView({ ...own, views: () => views }));      // B: the butterfly carries the camera up
   const foes = createWildFoes(env, { land: 'bloomland', water: () => null });      // the land's own creatures (js/land/foes/)
   parts.push({ waiting: () => foes.waiting(), warm: () => foes.warm(), plain: () => foes.plain() });      // everybody drawn once under the loading screen
