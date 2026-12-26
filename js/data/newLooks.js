@@ -110,6 +110,8 @@ export const NEW = {
   dualWield: true,      // on by the owner's word (Dec 24, 7:38 pm): a real weapon in each hand for the Rogue, and for the Gladiator from level 20 (js/data/dualWield.js)
   storyMode: false,     // a third difficulty, Story (numbers: TIERS in js/data/scaling.js; the buttons: js/ui/difficulty.js)
   openCamera: false,    // OPENCAM: a camera behind the hero, 3-hit attacks and a jump, only in the Dandledown, only the Warrior, only alone (js/openCamera/, numbers js/data/openCamera.js, docs/OPEN_CAMERA.md). Turns on what it needs, see below. Waits for the owner: &new=openCamera
+  openKeep: false,      // OPENCAM IN A DUNGEON: the same camera in the new Drowned Keep, alone, only the Warrior (js/openCamera/keep.js, rooms seen from inside js/kit/keepNear.js). Turns on openCamera and demoKeep, and opens the map by itself. Waits for the owner: ?play&zone=drownedKeep&new=openKeep
+  captainNear: false,   // THE CAPTAIN FROM BEHIND THE HERO: slower to read, four blows with four answers, a second half that changes the yard (js/data/captainNear.js, js/boss/captainNear.js). Turns on movingBosses and bossDeaths. Waits for the owner: together with openKeep
   nearAll: false,       // everything made for the camera behind the hero at once, for the owner's test: &new=nearAll. A single one off again: &new=nearAll&old=nearWarrior
   nearFoes: false,      // NEARFOES: Clockmane, the Pick-Me-Not and the small creatures of the Dandledown for the camera behind the hero: no black line around the big ones, new paint for Clockmane, a thin line in their own dark color around the small ones (js/fx/nearFoes.js, numbers js/data/nearFoes.js). Waits for the owner: &new=openCamera,nearFoes
   controller: false,    // play with a controller (js/data/controller.js, js/controls/pad*.js)
@@ -130,11 +132,13 @@ export const NEW = {
   if (P.has('demo') && P.has('town')) NEW.coopTown = true;   // TOGETHER IN TOWN: ?demo&town
   if (P.has('opening')) NEW.opening = NEW.abilityUnlocks = true;   // OPENING
   if (on) for (const k of on.split(',')) if (k in NEW) NEW[k] = true;
-  if (NEW.nearAll) NEW.openCamera = NEW.nearWarrior = NEW.nearFoes = NEW.nearBloom = NEW.clearBlows = NEW.dangerMarks = true;
+  if (NEW.nearAll) NEW.openCamera = NEW.nearWarrior = NEW.nearFoes = NEW.nearBloom = NEW.clearBlows = NEW.dangerMarks = NEW.openKeep = NEW.captainNear = true;
+  if (P.has('coop')) NEW.openKeep = NEW.captainNear = false;   // OPENCAM IN A DUNGEON: alone only. With the high camera its high walls would hide the rooms
+  if (NEW.openKeep) NEW.openCamera = NEW.demoKeep = true;
   if (NEW.openCamera) NEW.bloomland = NEW.windmill = NEW.controller = NEW.quickDodge = NEW.heroRuns = NEW.heroMark = true;   // OPENCAM
   if (NEW.smallFixes) NEW.abilityTips = true;
   if (P.has('demo') && P.get('map') === 'new') NEW.demoKeep = true;   // THE NEW KEEP: the friend's page only gets `map` from the host (js/coop/lobby.js)
-  if (NEW.demoKeep) NEW.movingBosses = NEW.bossDeaths = true;
+  if (NEW.demoKeep || NEW.captainNear) NEW.movingBosses = NEW.bossDeaths = true;
   if (q) for (const k of q === 'all' ? Object.keys(NEW) : q.split(',')) if (k in NEW) NEW[k] = false;
 }
 
@@ -179,7 +183,8 @@ const sculpt = (model, o) => ({ ...off, model, rig: 'sculpt', ownMoves: true, sc
 export const NEW_BOSS = {
   captain: sculpt('bossCaptain', { stride: 1.2, melee: { reach: 2.8 }, moves: {
     roar: ['roar', 1], melee: ['attack', .57], Q: ['anchor_throw', .8], yank: ['anchor_yank', 0, { walks: true }], wrench: ['anchor_wrench', 1.8, { rate: 1 }],
-    W: ['tide_surge', 2.4], E: ['call_the_crew', .53], R: ['broadside', 1.8], salute: ['salute', 0] } }),
+    W: ['tide_surge', 2.4], E: ['call_the_crew', .53], R: ['broadside', 1.8], salute: ['salute', 0],
+    sweep: ['attack', .57, { hold: [.20, .34] }], chop: ['anchor_throw', 1.0, { hold: [.56, .70] }], turn: ['attack', .57, { hold: [.16, .30] }], rise: ['tide_surge', 2.4], chopDown: ['anchor_throw', 1.0, { from: .64 }], pull: ['anchor_wrench', 1.8, { rate: 1.15 }] /* CAPTAIN NEAR (js/boss/captainNear.js): hold = the wound-up pose lasts longer */ } }),
   iceTroll: sculpt('bossTroll', { stride: 1.3, melee: { reach: 3.3 }, head: 'hammer', moves: {
     roar: ['roar', 1], melee: ['attack', .6], Q: ['spike_trail', .9], W: ['hammer_slam', 1.2], E: ['icefall', .8], R: ['avalanche', 2.8], charge: ['charge', .73, { walks: true }] } }),
   emberTyrant: sculpt('bossTyrant', { stride: 1.2, melee: { reach: 3.2 }, mouth: [2.5, 1.5], moves: {

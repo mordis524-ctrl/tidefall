@@ -13,9 +13,10 @@ import { ICE_MAP } from '../../data/dungeons/iceCaverns.js';
 import { ICE_MAP_KIT } from '../../kit/mapKitIce.js';
 import { icePieces } from './iceCaverns.js';
 import { KEEP_ART } from '../../kit/keepArt.js';   // THE NEW KEEP, painted (switch `demoKeep`)
+import { KEEP_NEAR } from '../../kit/keepNear.js';   // the same rooms seen from inside (switch `openKeep`)
 import { keepPieces } from './drownedKeep.js';
 import { emberPieces } from './emberDepths.js';
-Object.assign(KIT, KEEP_ART, MAP_KIT, EMBER_MAP_KIT, ICE_MAP_KIT);
+Object.assign(KIT, KEEP_ART, KEEP_NEAR, MAP_KIT, EMBER_MAP_KIT, ICE_MAP_KIT);
 // ?room=7 starts at the door of room 7 (rooms before it are done), ?room=boss at the great door
 function startRoom(layout, v) { if (!v) return 0; const n = layout.shown.length; return v === 'boss' ? n - 1 : Math.max(0, Math.min(n - 1, (parseInt(v) || 1) - 1)); }
 

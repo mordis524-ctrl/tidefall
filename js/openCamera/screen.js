@@ -8,7 +8,7 @@ import { padIcon } from '../ui/padIcons.js';
 const $ = id => document.getElementById(id), el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
 const CSS = `#ocKeys{position:fixed;right:max(14px,2vw);bottom:max(48px,7.5vh);z-index:12;display:grid;grid-template-columns:auto auto;gap:5px 14px;pointer-events:none;color:#f4fffd;font:700 max(14px,min(1.05vw,20px))/1.2 Nunito,system-ui,sans-serif;text-shadow:0 0 4px #07122e,0 1px 3px #07122e,0 0 2px #07122e}
 #ocKeys div{display:flex;align-items:center;gap:7px}#ocKeys .pad-ic{width:1.9em;height:1.9em}#ocKeys b{min-width:2.2em;padding:.1em .45em;border-radius:7px;background:#07122ed9;color:#ffe08a;text-align:center;font-weight:800}#ocKeys .on span{color:#ffe08a}
-.inMenu #ocKeys,.led #ocKeys,.landFilmOn #ocKeys,.qTalking #ocKeys{display:none}
+.bossScene #ocKeys,.bossScene #ocMore,.inMenu #ocKeys,.led #ocKeys,.landFilmOn #ocKeys,.qTalking #ocKeys{display:none}
 #ocKeys .pad-two,#ocMap .pad-two{width:1.55em;height:1.55em}html.openCam #abil .ab small:has(.pad-two){white-space:nowrap}html.openCam.padOn #bottom #abil .ab small .pad-two{width:calc(50*var(--u,.43px));height:calc(50*var(--u,.43px))}
 #ocMore{position:fixed;right:max(22px,3vw);bottom:max(64px,10vh);transform:translateY(8px);z-index:13;display:flex;gap:clamp(14px,1.6vw,30px);opacity:0;transition:opacity .09s,transform .09s;pointer-events:none;color:#f4fffd;font:800 max(16px,min(1.2vw,23px))/1.15 Nunito,system-ui,sans-serif;text-shadow:0 0 4px #07122e,0 1px 3px #07122e,0 0 2px #07122e}
 #ocMore.on{opacity:1;transform:none}.ocHold #ocKeys{opacity:0!important}#abil .ab{transition:scale .1s,opacity .1s}.ocHold #abil .ab:not(.ocNow){opacity:.4}.ocHold #abil .ab.ocNow{scale:1.28;z-index:4}
@@ -17,6 +17,7 @@ const CSS = `#ocKeys{position:fixed;right:max(14px,2vw);bottom:max(48px,7.5vh);z
 .inMenu #ocMore,.led #ocMore,.landFilmOn #ocMore,.qTalking #ocMore{display:none}
 #ocCatch{position:fixed;left:50%;top:62%;transform:translate(-50%,-50%);z-index:30;padding:.5em 1.3em;border-radius:99px;background:#07122ed9;color:#ffe08a;font:800 max(17px,1.5vw)/1.3 Nunito,system-ui,sans-serif;pointer-events:none}
 html.openCam .num{font-size:20px;-webkit-text-stroke:4px #1c1030;paint-order:stroke fill}html.openCam .num.big{font-size:28px}
+html.openCam #tfMini .chartNote b{white-space:normal;overflow:visible;text-overflow:clip;text-wrap:balance;font-size:clamp(13px,1.05vw,16px);line-height:1.15}
 #ocDark{position:fixed;inset:0;background:#05070f;opacity:0;pointer-events:none;z-index:11}
 #ocSet{display:grid;gap:6px;margin-top:8px}#ocSet .ocRow{display:grid;grid-template-columns:1fr 1fr;gap:6px 22px}#ocMap{margin-top:14px}.ocTip{margin:4px 0 8px}.ocMapRows{display:grid;grid-template-columns:1fr minmax(84px,auto) minmax(110px,auto);gap:6px 10px;align-items:center}.ocMapRows button{min-height:40px;scroll-margin:110px}.ocMapRows .pad-ic{width:1.8em;height:1.8em;vertical-align:middle}.ocAsk{outline:3px solid #ffe08a}#ocMap>button{margin-top:10px}#padUse kbd{display:inline-block;margin-right:.4em;padding:.02em .5em;border-radius:7px;background:#07122e;color:#ffe08a;font:inherit}`;
 const KEYS_FOR = 75;          // seconds of playing the list of buttons stays

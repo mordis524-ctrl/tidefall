@@ -40,3 +40,13 @@ export const PIECES = [
   ['tidePool', 'toll', -8.6, 5.4], ['tidePool', 'cross', 7.2, 6], ['tidePool', 'cross', -7.4, -5.4], ['tidePool', 'chapel', -7.6, 9.4], ['tidePool', 'ropes', 8, -5.6], ['tidePool', 'unpaid', 4, 4.6], ['tidePool', 'end', 13, 10.4], ['tidePool', 'end', -13, -8.6],
   ['reefGarden', 'toll', 1.6, -8], ['reefGarden', 'lock', -9.2, -9.9], ['reefGarden', 'chapel', 7.4, 10.8], ['reefGarden', 'ropes', 0, -10.4], ['reefGarden', 'end', 13.6, -15.2],
 ];
+// THE SAME KEEP FROM INSIDE (switch `openKeep`, js/kit/keepNear.js). Heights in meters above the floor of the room
+export const NEAR = {
+  walls: { drying: 5.2, lock: 2.8, chapel: 6.6, ropes: 7.2, unpaid: 4.4, end: 7, pocket: 4.3, crypt: 4.7 }, ragged: .07,      // on every side now; ragged = how much the crown of a wall goes up and down
+  vault: { pocket: .8, crypt: 1.1 },                                          // these two have a roof: how far it rises in the middle
+  arch: { from: 4, spring: 3.7, apex: 5, deep: .8, pier: .8 },                // doorways: rooms with walls at least `from` high get one
+  ribs: [{ room: 'chapel', at: [-9.6, -4.4, .8, 6, 10.6], spring: 4.7, apex: 8.6, wide: .55, deep: .5, roof: [[-12.2, -9.6, -1, 1], [-9.6, -4.4, -1, 1], [-4.4, .8, -1, -.24], [6, 10.6, .24, 1]] }],      // roof = [from, to, left, right]: what is left of it
+  beams: 5.35, ropes: 6.75, end: 6.1,
+  wood: { beam: '#9a6a4c', dark: '#5a3f58', gold: '#ffc650' }, stone: { side: '#8f86ae', cap: '#d9cbe0' },
+  light: '#9a5a20', glow: 2.1, flame: [.62, .92], foot: -1.15,          // flame = width and height of the fire on a post · foot = no wall goes deeper into the sea than this
+};

@@ -22,7 +22,7 @@ function bossRoom(dt){const b=G.boss,far=b&&!b.dead?player.position.z-b.g.positi
   room+=(k*k*(3-2*k)-room)*(1-Math.exp(-dt*V.ease));return room;}
 // Where the game's own camera wants to be right now: the boss scenes ease back to it (js/boss/entrance.js)
 const camLook=new THREE.Vector3();
-export function gameCam(){const tall=innerHeight>innerWidth,p=player.position;camPos.set(p.x,(tall?18:12.5)*zoom,p.z+(tall?12.5:9.5)*zoom);return{pos:camPos,look:camLook.set(p.x,1,p.z)};}
+export function gameCam(){const own=G.open?.spot?.(camPos,camLook);if(own)return own;/* OPENCAM: a boss scene eases back behind the hero */const tall=innerHeight>innerWidth,p=player.position;camPos.set(p.x,(tall?18:12.5)*zoom,p.z+(tall?12.5:9.5)*zoom);return{pos:camPos,look:camLook.set(p.x,1,p.z)};}
 // The follow camera (or an editor / close-up stage), screen shake, and outline width by distance.
 export function updateCamera(dt){
   if(editorTick){editorTick(dt,G.t);}

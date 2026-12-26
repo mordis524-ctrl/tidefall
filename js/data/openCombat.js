@@ -74,6 +74,7 @@ export const FALL = {
   lean: .16,                                // running against an edge this long and he goes over it, so nobody slips off by accident in a fight
   ahead: 5,                                 // that far out he looks for the drop
   most: -26,                                // never faster than this
+  sea: .08, under: .34, climb: .42,         // in the Keep: over the kerb into the water costs this share of his health; so long he is under, so long he climbs out
   dark: .5,                                 // falling into nothing: this long until the picture is dark
 };
 export const BEHIND = { near: 7 };          // blows from outside the picture are marked if they start this close

@@ -62,8 +62,8 @@ export function createHands(O) {
   }
   // the nearest thing one can use: talk, pick up, open. The giant seeds and the windmill's brake wait for a click in the old game, so they get one
   function use(seedOnly) {
-    if (!seedOnly && G.pad?.useIt?.()) return true; const seed = (O.G.vale.parts.find(p => Array.isArray(p.seeds) && p.clickAt)?.seeds || []).find(s => s.k > .6 && Math.hypot(s.r.from[0] - O.P.x, s.r.from[1] - O.P.z) < 5); if (!seed) return false;
-    const cam = O.eye, p = new THREE.Vector3(seed.r.from[0], seed.g.position.y - O.base + 2, seed.r.from[1]).project(cam); if (p.z < 1) O.G.vale.clickAt({ x: seed.r.from[0], y: 0, z: seed.r.from[1] }, { clientX: (p.x + 1) / 2 * innerWidth, clientY: (1 - p.y) / 2 * innerHeight }); return true;
+    if (!seedOnly && G.pad?.useIt?.()) return true; const seed = (O.vale.parts.find(p => Array.isArray(p.seeds) && p.clickAt)?.seeds || []).find(s => s.k > .6 && Math.hypot(s.r.from[0] - O.P.x, s.r.from[1] - O.P.z) < 5); if (!seed) return false;
+    const cam = O.eye, p = new THREE.Vector3(seed.r.from[0], seed.g.position.y - O.base + 2, seed.r.from[1]).project(cam); if (p.z < 1) O.vale.clickAt({ x: seed.r.from[0], y: 0, z: seed.r.from[1] }, { clientX: (p.x + 1) / 2 * innerWidth, clientY: (1 - p.y) / 2 * innerHeight }); return true;
   }
 
   // The Bag and the map stop the game's own pictures, so this looks by itself whether the mouse belongs to him or to the game
