@@ -92,6 +92,7 @@ ROG = dict(T=.5333, down=.225, land=.29, strike=-3, push=56, track=.075, toes=4,
            air=[(.16, .29, -.56, 82), (.36, .45, -.37, 86), (.56, .40, .04, 55), (.74, .27, .34, 18), (.90, .085, .33, -4)])
 KNIVES = dict(R=swing(((.60, -.38, .67), (.84, .24, .54)), ((.82, -.49, -.46), (.84, .16, .48)), (.25, -.4, -1), (12, -12), tuck=.015), L=swing(((.58, -.36, .69), (.84, .28, .54)), ((.82, -.47, -.46), (.88, .18, .38)), (.25, -.4, -1), (12, -12), tuck=.015))
 RUNS = {'heroDawnguard': [('hero_dawnguard.glb', 'RunOwn', WAR, ONE), ('hero_dawnguard.glb', 'RunBig', BIGW, BIG), ('dual/heroDawnguard.glb', 'DualRunOwn', GLAD, TWO)],
+        'heroSolar': [('hero_solar.glb', 'RunOwn', WAR, ONE), ('hero_solar.glb', 'RunBig', BIGW, BIG), ('dual/heroSolar.glb', 'DualRunOwn', GLAD, TWO)],
         'heroRogue': [('hero_rogue.glb', 'RunOwn', ROG, KNIVES), ('dual/heroRogue.glb', 'DualRunOwn', ROG, KNIVES)]}
 
 

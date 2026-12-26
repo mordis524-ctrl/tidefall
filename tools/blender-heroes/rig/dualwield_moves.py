@@ -9,7 +9,7 @@ from body import FIST
 S = lambda t, per, ph=0: np.sin(2 * np.pi * (t / per + ph))
 BEAT, HIT = .40, .13
 
-STYLES = dict(heroRogue='rogue', heroDawnguard='arena', heroWarrior='arena')
+STYLES = dict(heroRogue='rogue', heroDawnguard='arena', heroSolar='arena', heroWarrior='arena')
 Z = -.055
 # rogue: low, narrow and quick. arena (the Gladiator): wide and planted, bigger circles, for swords, axes and maces.
 STYLE = dict(

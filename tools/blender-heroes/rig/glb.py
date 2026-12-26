@@ -9,8 +9,8 @@ ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT / 'tools'))
 from dyemap import read_glb, accessor, base_texture   # noqa: E402
 
-FILES = {'rogue': 'rogue_nightstride', 'mage': 'mage_starweaver', 'ranger': 'ranger_verdant', 'dawnguard': 'warrior_dawnguard'}
-UNIT = {'dawnguard'}      # raw models that are not exactly one unit tall: scaled so the soles are at -.5 and the hair at .5
+FILES = {'rogue': 'rogue_nightstride', 'mage': 'mage_starweaver', 'ranger': 'ranger_verdant', 'dawnguard': 'warrior_dawnguard', 'solar': 'warrior_solar'}
+UNIT = {'dawnguard', 'solar'}      # raw models that are not exactly one unit tall: scaled so the soles are at -.5 and the hair at .5
 MODELS = ROOT / 'assets/models'
 
 
@@ -85,7 +85,7 @@ def skeleton(name):
     return names, parent, world, clips
 
 
-def write(path, mesh, joints, parent, rest, clips, texture, name):
+def write(path, mesh, joints, parent, rest, clips, texture, name, size=1024, quality=92):
     """mesh: v, n, uv, t, J (4 joint ids), W (4 weights). rest: name -> 4x4 world. clips: name -> dict(rot, hips, n, step)."""
     data = bytearray(); doc = dict(asset=dict(version='2.0', generator='Tidefall tools/blender-heroes/rig'), bufferViews=[], accessors=[], extensionsUsed=['EXT_texture_webp'], extensionsRequired=['EXT_texture_webp'])
 
@@ -114,7 +114,7 @@ def write(path, mesh, joints, parent, rest, clips, texture, name):
                                 JOINTS_0=acc(mesh['J'], 'VEC4', 'u1'), WEIGHTS_0=acc(mesh['W'], 'VEC4')), indices=acc(mesh['t'].reshape(-1, 1), 'SCALAR', '<u2'), material=0)
     doc['meshes'] = [dict(name=name, primitives=[prim])]
     doc['materials'] = [dict(name=name, doubleSided=True, pbrMetallicRoughness=dict(baseColorTexture=dict(index=0), metallicFactor=0, roughnessFactor=.8))]
-    buf = io.BytesIO(); texture.resize((1024, 1024), Image.LANCZOS).save(buf, 'WEBP', quality=92, method=6)
+    buf = io.BytesIO(); texture.resize((size, size), Image.LANCZOS).save(buf, 'WEBP', quality=quality, method=6)
     doc['images'] = [dict(mimeType='image/webp', bufferView=view(buf.getvalue()))]; doc['textures'] = [dict(extensions=dict(EXT_texture_webp=dict(source=0)))]
     doc['animations'] = []; times = {}
     for cn, c in clips.items():

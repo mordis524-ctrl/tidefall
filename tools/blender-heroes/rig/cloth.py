@@ -12,6 +12,7 @@ SKIRTS = {
     'mage': dict(top=.022, cut=-.095, chains=[13], rows=3, stiff=.035, wind=4.0, even=6, back=.42),
     'ranger': dict(top=.055, cut=-.045, chains=[5, 4, 4, 3], rows=2, stiff=.05, wind=5.0, seams=[(1, 1, 3, 0), (3, 1, 2, 0)]),
     'dawnguard': dict(top=.046, cut=.012, chains=[11], rows=2, stiff=.05, wind=4.0, even=5, back=.42),
+    'solar': dict(top=.047, cut=.029, chains=[3, 2, 2, 3, 5], rows=2, stiff=.05, wind=4.0, even=3, back=.42),      # moved live in the game (js/looks/flow.js), not baked
 }
 TAIL = {'ranger': [(0, .452, -.072), (0, .408, -.090), (0, .362, -.092), (0, .322, -.084)]}     # the ponytail, from its tie to its tip
 

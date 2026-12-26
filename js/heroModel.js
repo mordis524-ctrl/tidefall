@@ -8,6 +8,7 @@ import { actorMaterial } from './graphics/actors.js';  // GRAPHICS
 import * as THREE from 'three';
 import { idleArms } from './looks/idleArms.js';
 import { stand, START } from './looks/stand.js';
+import { whirl } from './looks/whirl.js';   // NEAR: his spin winds up and settles
 import { NEW } from './data/newLooks.js';
 import { MODELS, needModel, spawnModel } from './models.js';
 import { WEAPONS, equipWeapon, equipOffhand, clearHands, fistOf } from './weapons.js';
@@ -174,7 +175,7 @@ export function createHero(player) {
       const slashing = hero.slashT > 0 && A.slash;
       // HEROCLIPS: a playing ability move or the spin loop takes over the body
       if (hero.oneShot) { hero.oneShot.t -= dt; if (hero.oneShot.t <= 0) { const o = hero.oneShot.A; o.setEffectiveWeight(Math.max(0, o.getEffectiveWeight() - dt * 8)); if (o.getEffectiveWeight() <= 0) { o.stop(); hero.oneShot = null; } } }
-      const spinning = spin > 0 && A.ab_spin;
+      const spinning = spin > 0 && A.ab_spin; if (MODELS[hero.key]?.near) whirl(mdl, spin, hero.paused ? 0 : dt);
       if (spinning) { if (!A.ab_spin.isRunning()) { A.ab_spin.reset(); A.ab_spin.play(); } A.ab_spin.setEffectiveWeight(1); }
       else if (A.ab_spin?.isRunning()) { const w = A.ab_spin.getEffectiveWeight() - dt * 8; if (w <= 0) A.ab_spin.stop(); else A.ab_spin.setEffectiveWeight(w); }
       const busy = spinning || (hero.oneShot && hero.oneShot.t > 0);

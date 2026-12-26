@@ -1,0 +1,85 @@
+// CLOTH AND HAIR THAT MOVE BY THEMSELVES: a skirt that swings with every step, spin and stop, and is pushed by the real legs, whatever animation
+// plays. Nothing is baked into the clips. It runs right before the body is drawn (Skeleton.update), so it also follows bones that somebody bent
+// after the animation (js/openCamera/body.js). Looks only: no game rule reads it. Numbers: js/data/heroFlow.js.
+import * as THREE from 'three';
+import { FLOW } from '../data/heroFlow.js';
+
+const V = () => new THREE.Vector3(), a = V(), b = V(), d = V(), n = V(), q = new THREE.Quaternion(), q2 = new THREE.Quaternion(), m = new THREE.Matrix4(), one = V(), clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), RAD = Math.PI / 180;
+
+export function addFlow(root, name) {
+  const F = FLOW[name]; if (!F) return;
+  root.traverse(o => { if (o.isSkinnedMesh && !o.userData.ol && !o.skeleton.userData_flow) { o.skeleton.userData_flow = true; hook(o.skeleton, F); } });
+}
+
+function hook(sk, F) {
+  const bone = n => sk.bones.find(b => b.name.replace('mixamorig', '').replace(':', '') === n), hips = bone('Hips'), head = bone('Head'), chains = [];
+  for (let c = 0; bone(`x_skirt${c}_0`); c++) { const row = []; for (let r = 0; bone(`x_skirt${c}_${r}`); r++) row.push(bone(`x_skirt${c}_${r}`)); chains.push(chain(row, hips)); }
+  for (const p of F.panels) p.forEach((c, i) => { if (chains[c]) chains[c].near = [chains[p[i - 1]], chains[p[i + 1]]].filter(Boolean); });
+  const hair = []; for (let c = 0; bone('x_hair' + c); c++) hair.push(chain([bone('x_hair' + c)], head));
+  const legs = ['Left', 'Right'].map(s => [bone(s + 'UpLeg'), bone(s + 'Leg'), bone(s + 'Foot')]), J = legs.map(() => [V(), V(), V()]);
+  const spots = [{ at: V(), q: new THREE.Quaternion() }, { at: V(), q: new THREE.Quaternion() }]; let last = 0, fresh = true, clock = 0; const update = sk.update;
+
+  // rest = the bones' own places, seen from the bone they hang on
+  function chain(row, on) {
+    const c = { row, on, rest: [], len: [], p: [], v: [], out: V(), near: [] }; m.identity(); const at = V(), s = V(), e = V();
+    for (const b of row) { m.multiply(new THREE.Matrix4().compose(b.position, b.quaternion, one.set(1, 1, 1))); m.decompose(at, q, s); c.rest.push({ at: at.clone(), q: q.clone() }); }
+    // where the last bone ends: as long as the one before it, or a hand's width
+    const L = c.rest, l = row.length > 1 ? L[1].at.distanceTo(L[0].at) : .10; e.copy(L.at(-1).at).add(d.set(0, l, 0).applyQuaternion(L.at(-1).q)); L.push({ at: e.clone() });
+    for (let i = 1; i < L.length; i++) { c.len.push(L[i].at.distanceTo(L[i - 1].at)); c.p.push(V()); c.v.push(V()); }
+    c.dir = c.len.map((_, i) => V().subVectors(L[i + 1].at, L[i].at).normalize()); c.out.copy(L[0].at).setY(0).normalize(); c.goal = c.p.map(V); return c;
+  }
+  const seg = (p, a, b, ra, rb, out) => {       // out of a leg: a tapered tube from a to b
+    d.subVectors(b, a); const l2 = d.lengthSq(), t = clamp(n.subVectors(p, a).dot(d) / l2, 0, 1), r = ra + (rb - ra) * t; n.copy(p).sub(a).addScaledVector(d, -t); const x = n.length(); if (x >= r) return false;
+    n.divideScalar(x || 1).addScaledVector(out, 1.1).normalize(); p.addScaledVector(n, (r - x) * .9); return true;
+  };
+  function step(dt) {
+    clock += dt; const scale = hips.getWorldScale(one).x;
+    for (const [i, o] of [hips, head].entries()) { const s = spots[i]; s.was ??= { at: V(), q: new THREE.Quaternion() }; s.was.at.copy(s.at); s.was.q.copy(s.q); o.matrixWorld.decompose(s.at, s.q, a); if (fresh || s.at.distanceToSquared(s.was.at) > 4) { s.was.at.copy(s.at); s.was.q.copy(s.q); s.jump = true; } }
+    legs.forEach((l, i) => l.forEach((o, k) => o && J[i][k].setFromMatrixPosition(o.matrixWorld)));
+    const n2 = dt > .02 ? 3 : 2, h = dt / n2;
+    for (const [list, s, C] of [[chains, spots[0], F], [hair, spots[1], F.hair]]) {
+      q.copy(s.was.q).invert().premultiply(s.q);          // what he has turned since the last picture, q = now * was^-1
+      q2.identity().slerp(q, C.turn);
+      for (const c of list) {
+        c.top = (c.top || V()).copy(c.rest[0].at).multiplyScalar(scale).applyQuaternion(s.q).add(s.at); c.side = (c.side || V()).copy(c.out).applyQuaternion(s.q);
+        c.goal.forEach((g, i) => g.copy(c.rest[i + 1].at).multiplyScalar(scale).applyQuaternion(s.q).add(s.at));
+        if (fresh || s.jump) { c.p.forEach((p, i) => { p.copy(c.goal[i]); c.v[i].set(0, 0, 0); }); continue; }
+        c.p.forEach(p => { p.sub(s.was.at).applyQuaternion(q2).add(s.was.at); p.addScaledVector(a.subVectors(s.at, s.was.at), C.follow); });
+      }
+      s.jump = false; if (fresh) continue;
+      for (let k = 0; k < n2; k++) {
+        for (const c of list) c.p.forEach((p, i) => {
+          const v = c.v[i], pull = Array.isArray(C.pull) ? C.pull[i] : C.pull, L = c.len[i] * scale; a.copy(p);
+          v.multiplyScalar(Math.exp(-C.drag * h)); if (C === F) { v.y -= F.weight * h * .35; v.addScaledVector(c.side, F.air * Math.sin(clock * 2.1 + c.out.x * 3 + c.out.z * 2) * h * 4); }
+          v.addScaledVector(b.subVectors(c.goal[i], p), pull * pull * h * .55); p.addScaledVector(v, h);
+          const o = i ? c.p[i - 1] : c.top;
+          hold(p, o, c, i, L, s, C); if (C === F) push(p, o, c, L, s, i); v.subVectors(p, a).divideScalar(h); const f = v.length(); if (f > 7) v.multiplyScalar(7 / f);
+        });
+        if (C === F) for (let i = 0; i < 2; i++) { for (const c of list) { const g = c.g ??= [V(), V()]; g[i].subVectors(c.p[i], c.goal[i]); } for (const c of list) { if (!c.near.length || !c.p[i]) continue; a.set(0, 0, 0); for (const o of c.near) a.add(o.g[i]); a.divideScalar(c.near.length).sub(c.g[i]); c.p[i].addScaledVector(a, F.share); d.subVectors(c.p[i], i ? c.p[i - 1] : c.top).setLength(c.len[i] * scale); c.p[i].copy(i ? c.p[i - 1] : c.top).add(d); } }
+      }
+    }
+    fresh = false;
+    for (const c of chains) pose(c, spots[0]); for (const c of hair) pose(c, spots[1]);
+  }
+  // the right length, and not farther from its own shape than it may
+  function hold(p, o, c, i, L, s, C) {
+    d.subVectors(p, o).normalize(); b.copy(c.dir[i]).applyQuaternion(s.q); const most = (Array.isArray(C.most) ? C.most[i] : C.most) * RAD, ang = d.angleTo(b); if (ang > most) { n.crossVectors(b, d).normalize(); d.copy(b).applyAxisAngle(n, most); }
+    p.copy(o).addScaledVector(d, L);
+  }
+  function push(p, o, c, L, s, i) {
+    const T = F.legs; let hit = false;
+    for (const [A, B, C] of J) for (const t of i ? [1, .5] : [1, .55]) { b.lerpVectors(o, p, t); n.copy(b); const x = b.x, y = b.y, z = b.z; let h = seg(b, A, B, T.thigh, T.knee, c.side); h = seg(b, B, C, T.knee, T.shin, c.side) || h; if (h) { hit = true; p.x += (b.x - x) / t; p.y += (b.y - y) / t; p.z += (b.z - z) / t; } }
+    // never inside the hips: at least as far out as it hangs at rest
+    if (!i) { a_.subVectors(p, c.goal[0]); const inn = a_.dot(c.side); if (inn < 0) p.addScaledVector(c.side, -inn * .9); }
+    if (hit) { d.subVectors(p, o).setLength(L); p.copy(o).add(d); }
+  }
+  const a_ = V(), up = new THREE.Quaternion(), was = V(), now = V();
+  function pose(c, s) {
+    up.copy(s.q);
+    c.row.forEach((bone, i) => {
+      was.copy(c.dir[i]).applyQuaternion(s.q); now.subVectors(c.p[i], i ? c.p[i - 1] : c.top).normalize(); q.setFromUnitVectors(was, now).multiply(q2.copy(s.q).multiply(c.rest[i].q));       // q = its new turn in the world
+      bone.quaternion.copy(up).invert().multiply(q); bone.updateMatrix(); bone.matrixWorld.multiplyMatrices(bone.parent.matrixWorld, bone.matrix); up.copy(q);
+    });
+  }
+  sk.update = function () { const t = performance.now() / 1000, dt = t - last; if (dt > .0005) { last = t; step(clamp(dt, .001, .05)); } update.call(sk); };
+}

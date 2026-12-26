@@ -52,6 +52,7 @@ export const GRIP_DEFAULTS = {
     // than the default, because the painted weapons have thick handles.
     heroRogue: { types: { dagger: { pos: [0.03, 0, 0], rot: [0, 0, 0], size: 1, thin: .78, lean: 17, fist: CLOSED } }, items: {} },
     heroRanger: { types: { bow: { pos: [0.045, 0, -0.01], rot: [0, 180, 0], size: .88, thin: .55, fist: { Thumb: [4, 26, 22], Index: [52, 74, 56], Middle: [54, 76, 56], Ring: [56, 76, 56], Pinky: [58, 76, 56], thumbSpread: 30 } } }, items: {} },
+    heroSolar: { types: Object.fromEntries(['sword', 'sword2h', 'axe', 'mace', 'dagger'].map(t => [t, { pos: [.045, 0, 0], rot: [0, 0, 0], size: 1, thin: .72, lean: 17, fist: CLOSED }])), items: {} },
     heroDawnguard: { types: Object.fromEntries(['sword', 'sword2h', 'axe', 'mace', 'dagger'].map(t => [t, { pos: [.045, 0, 0], rot: [0, 0, 0], size: 1, thin: .72, lean: 17, fist: CLOSED }])), items: {} },
     heroStarweaver: { types: { staff: { pos: [0.052, 0, 0], rot: [0, 0, 0], size: 1, fist: WRAP }, wand: { pos: [0.045, 0, 0], rot: [0, 0, 0], size: 1, fist: WRAP } }, items: {} },
     forgeTyrant: { types: {}, items: { forgeHammer: { pos: [0, 0, 0], rot: [0, 0, 90], size: 1.45 } } },

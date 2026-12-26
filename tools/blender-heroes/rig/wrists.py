@@ -16,7 +16,8 @@ LITTLE, THUMB = 22, 18                       # degrees: toward the little finger
 # file -> (the file with that body's bones, {side: its own limit toward the little finger})
 EMPTY = dict(Left=12)                        # the Warrior's left hand holds nothing in these clips
 FILES = {'hero_rogue.glb': ('hero_rogue.glb', {}), 'dual/heroRogue.glb': ('hero_rogue.glb', {}),
-         'hero_dawnguard.glb': ('hero_dawnguard.glb', EMPTY), 'dual/heroDawnguard.glb': ('hero_dawnguard.glb', {})}
+         'hero_dawnguard.glb': ('hero_dawnguard.glb', EMPTY), 'dual/heroDawnguard.glb': ('hero_dawnguard.glb', {}),
+         'hero_solar.glb': ('hero_solar.glb', EMPTY), 'dual/heroSolar.glb': ('hero_solar.glb', {})}
 KIND = {5120: 'i1', 5121: 'u1', 5122: '<i2', 5123: '<u2', 5125: '<u4', 5126: '<f4'}
 unit = lambda v: v / np.linalg.norm(v)
 

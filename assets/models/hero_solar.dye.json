@@ -1,0 +1,22 @@
+{
+ "model": "hero_solar.glb",
+ "size": 1024,
+ "zones": {
+  "main": {
+   "lum": 0.02228,
+   "share": 0.246,
+   "color": "#102759"
+  },
+  "trim": {
+   "lum": 0.35441,
+   "share": 0.279,
+   "color": "#c49a57"
+  },
+  "metal": {
+   "lum": 0.43119,
+   "share": 0.122,
+   "color": "#adacb2"
+  }
+ },
+ "note": "made by tools/blender-heroes/rig/maps.py; red = main, green = trim, blue = metal"
+}

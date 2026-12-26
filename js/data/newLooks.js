@@ -9,6 +9,7 @@ export const NEW = {
   heroRogue: true,      // Nightstride, the Rogue
   heroRanger: true,     // Verdant, the Ranger
   newWarrior: true,     // on by the owner's word (Dec 24, 7:50 am). The new Warrior in blue, steel and gold; the old one: &old=newWarrior on a game link
+  nearWarrior: false,   // the Warrior made for the camera behind the hero (the owner's Meshy model, Dec 25): sun on his back, live skirt and hair, shining steel. Waits for the owner: &new=nearWarrior, together with the test: &new=openCamera,nearWarrior
   // bosses
   captain: true,        // The Drowned Captain, his anchor and lantern
   iceTroll: true,       // The Frost Troll and his hammer

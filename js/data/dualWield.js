@@ -21,7 +21,7 @@ export const DUAL = {
   // ---- the slash behind each blade ---- from, to = seconds of the swing in which it is drawn; long = how far past the tip the light reaches
   slash: { from: .072, fromBoth: .085, to: .205, inner: .22, long: { dagger: 1.7, other: 1.12 } },
   // hero bodies (MODELS key) that have the moves
-  bodies: { heroRogue: 'heroRogue', heroDawnguard: 'heroDawnguard', heroWarrior: 'heroWarrior' },
+  bodies: { heroRogue: 'heroRogue', heroDawnguard: 'heroDawnguard', heroSolar: 'heroSolar', heroWarrior: 'heroWarrior' },
   // ---- words ----
   words: {
     right: 'Right hand', left: 'Left hand',

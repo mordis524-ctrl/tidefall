@@ -166,8 +166,8 @@ def dawnguard(b):
     return dict(Idle=idle, Slash=slash, Cleave=cleave, Jump=jump, Cry=cry)
 
 
-BORROW = {h: dict(Running=('hero_summoner', 'Running', 0, 0)) for h in ('rogue', 'ranger', 'mage', 'dawnguard')}
-BORROW['dawnguard']['Spin'] = ('hero_warrior', 'Double_Blade_Spin', .5, 1.8)
+BORROW = {h: dict(Running=('hero_summoner', 'Running', 0, 0)) for h in ('rogue', 'ranger', 'mage', 'dawnguard', 'solar')}
+BORROW['dawnguard']['Spin'] = BORROW['solar']['Spin'] = ('hero_warrior', 'Double_Blade_Spin', .5, 1.8)
 def running(hero, b, clip):
     """the shared run, with the bow or the staff carried steadily instead of whirling around with the arm"""
     sw = lambda t, k: k * np.sin(2 * np.pi * (t + .12))
@@ -175,7 +175,7 @@ def running(hero, b, clip):
         for side, k in (('R', 1), ('L', -1)):
             c = lambda t, k=k: k * np.cos(2 * np.pi * (t - .06))
             clip = b.carry(clip, side, lambda t, a=side: {a + 'sh': (1, 7 * c(t)), a + 'h': (.54 - .10 * c(t), -.56 + .10 * c(t), .16 + .42 * c(t)), a + 'e': (.8, -.25, -1), a + 'b': (-.12, .28 + .1 * c(t), .95), a + 'f': FIST, 'bend': 50})
-    if hero == 'dawnguard':   # the sword low at his side, ahead of him; the left fist pumps
+    if hero in ('dawnguard', 'solar'):   # the sword low at his side, ahead of him; the left fist pumps
         clip = b.carry(clip, 'R', lambda t: dict(Rsh=(1, 2 + sw(t, 5)), Rh=(.68, -.62 + sw(2 * t, .02), .20 + sw(t, .16)), Re=(1, -.2, -1), Rb=(.16, .34 + sw(t, .10), .92), Rf=FIST, bend=50))
         c = lambda t: -np.cos(2 * np.pi * (t - .06)); return b.carry(clip, 'L', lambda t: dict(Lsh=(1, 7 * c(t)), Lh=(.70 - .10 * c(t), -.52 + .13 * c(t), .16 + .42 * c(t)), Le=(1, -.25, -1), Lb=(-.15, .45 + .15 * c(t), .9), Lf=FIST, bend=40))
     if hero == 'ranger': return b.carry(clip, 'R', lambda t: dict(Rsh=(0, 2 + sw(t, 4)), Rh=(.64, -.68 + sw(2 * t, .015), .16 + sw(t, .13)), Re=(.8, -.2, -1), Rb=(.05, .55, .85), Rf=FIST, bend=50))
@@ -183,4 +183,4 @@ def running(hero, b, clip):
     return clip
 
 
-MOVES = dict(rogue=rogue, ranger=ranger, mage=mage, dawnguard=dawnguard)
+MOVES = dict(rogue=rogue, ranger=ranger, mage=mage, dawnguard=dawnguard, solar=dawnguard)

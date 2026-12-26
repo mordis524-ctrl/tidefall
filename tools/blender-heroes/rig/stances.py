@@ -51,7 +51,27 @@ GLAD = dict(WAR, hip=(-.010, -.030, 0), hipR=(-12, 1, -1), spine=(8, 0, 2), Rh=(
 ROG = dict(hip=(-.020, -.006, -.010), hipR=(-20, 1, -2.5), spine=(9, 2, 4), head=(2, 2, 0), Lsh=(0, 4), Rsh=(-1, -4), frame=0, knee=6, bend=BEND,
            Lh=(.70, -.80, .36), Le=(.6, -.3, -1), Lb=(.16, -.02, .98), Lf=FIST, Rh=(.80, -.88, .00), Re=(.55, -.1, -1), Rb=(.42, -.36, .83), Rf=FIST,
            Lt=(.075, 0, Zr + .10), Rt=(.085, 0, Zr - .05), Ly=(6, 0), Ry=(20, 0), Lk=-2, Rk=2)
+# THE WARRIOR SEEN FROM BEHIND (heroSolar, Dec 25): the same calm man, but alive. His weight goes slowly from the right leg to the left and
+# back, hips and shoulders tilt against each other, and the sword points out to his side, so the camera behind him sees all of it.
+SOL = dict(WAR, hip=(-.040, -.016, 0), hipR=(-12, 0, -3.6), spine=(9, -1, 5.8), head=(3, 2, -1.5), Rh=(.74, -.84, .10), Re=(.7, -.1, -1), Rb=(.78, -.46, .42), Lh=(.68, -.88, .10), Le=(.8, -.1, -1), Lt=(.165, 0, Zd + .12), Rt=(.150, 0, Zd - .06), Ly=(18, 0), Ry=(26, 0))
+SOL_B = dict(hip=(.022, -.026, .006), hipR=(-7, 1, 2.2), spine=(4, 1, -3.0), Rh=(.76, -.83, .14), Lh=(.66, -.88, .06), Lsh=(1, -2), Rsh=(-1, 2))
+SOL_BIG = dict(SOL, Rsh=(-3, 0), Rh=(.80, -.82, .06), Re=(.5, 0, -1), Rb=(.80, -.30, .52), Rt=(.165, 0, Zd - .08), Ry=(32, 0))
+
+
+def shift(a, b, seconds):
+    k = seconds / 7; back = {n: a[n] for n in b}
+    return [(0, a), (1.7 * k, dict(head=(15, 2, -1))), (3.5 * k, dict(b, head=(9, 2, 1))), (5.0 * k, dict(head=(-9, 1, 1))), (seconds, dict(back, head=a['head']))]
+
+
+def deep(per, arms=1.):
+    """a breath you can see from ten meters: chest and shoulders rise, the arms follow a moment later"""
+    return lambda t: dict(hip=(0, .005 * S(t, per / 2, .12), 0), hipR=(1.2 * S(t, per, .1), 0, 0), spine=(-1.0 * S(t, per, .1), 2.4 * S(t, per / 2, .2), 0), head=(0, -1.0 * S(t, per / 2, .27), 0), Lsh=(3.0 * S(t, per / 2, .2), 1.5 * S(t, per / 2, .3)), Rsh=(2.6 * S(t, per / 2, .22), 1.2 * S(t, per / 2, .3)),
+                          Lh=(.012 * arms * S(t, per / 2, .33), .016 * arms * S(t, per / 2, .33), .022 * arms * S(t, per, .2)), Rh=(.010 * arms * S(t, per / 2, .38), .014 * arms * S(t, per / 2, .38), .016 * arms * S(t, per, .65)), Rb=(.03 * S(t, per / 2, .45), .035 * S(t, per, .4), 0))
+
+
 STANCES = {
+    'heroSolar': [('hero_solar.glb', 'Idle', shift(SOL, SOL_B, 7), 7, deep(7)), ('hero_solar.glb', 'IdleBig', shift(SOL_BIG, dict(SOL_B, Rh=(.80, -.81, .10)), 7), 7, deep(7, .7)),
+                  ('dual/heroSolar.glb', 'DualIdle', shift(GLAD, dict(hip=(.024, -.040, .006), hipR=(-7, 2, 2), spine=(4, 2, -2)), 6), 6, deep(6))],
     'heroDawnguard': [('hero_dawnguard.glb', 'Idle', look(WAR, (1.8, (3, 2, -1)), (2.6, (18, 1, 0)), (3.6, (16, 1, 0)), (4.6, (-8, 2, -1)), seconds=6), 6, breathe(6)),
                       ('hero_dawnguard.glb', 'IdleBig', look(BIG, (1.8, (3, 2, -1)), (2.6, (18, 1, 0)), (3.6, (16, 1, 0)), (4.6, (-8, 2, -1)), seconds=6), 6, breathe(6, arms=.7)),
                       ('dual/heroDawnguard.glb', 'DualIdle', look(GLAD, (1.7, (3, 2, -1)), (2.4, (16, 1, 0)), (3.2, (14, 1, 0)), seconds=5), 5, breathe(5))],

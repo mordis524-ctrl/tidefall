@@ -1,4 +1,4 @@
-"""python3 tools/blender-heroes/rig/maps.py rogue|ranger|mage|dawnguard   (needs assets/models/hero_<name>.glb)
+"""python3 tools/blender-heroes/rig/maps.py rogue|ranger|mage|dawnguard|solar   (needs assets/models/hero_<name>.glb)
 Writes the dye map (red main, green trim, blue metal) and the hair map (red hair, green second hair color) of the three
 heroes. Same files and numbers as tools/dyemap.py and tools/hairmap.py, but the zones are chosen by hand: by color and by
 where on the body a texel sits. (dyemap.py's color groups mixed her maroon vest with her brown belts.)"""
@@ -59,6 +59,12 @@ def main(hero):
         trim = clean(gold & ~flesh & (main_ < .5), 1) * 1.; metal = clean(body & (steel | (C < 17) & (L > 38)) & ~flesh & (trim < .5) & (main_ < .5), 1) * 1.
         eye = (np.abs(ax - .024) < .019) & (np.abs(y - .3895) < .017) & (z > .03); top = (y > .315) & (ax < .11) & ~((ax > .066) & (y < .345)); streak = top & (y > .36) & (hue > 235) & (hue < 300) & (C > 14) & ~eye & (x < .02)
         hd = top & (hue > 62) & (hue < 95) & (C > 24) & ~eye & ((y > .338) | (z < -.02)) & (main_ < .5) & (trim < .5); face = (z > .018) & (ax < .047) & (y < np.where(ax < .03, .418, .405)) & (y > .325); lock = face & (y > .368) & ((hue > 65) & (C > 36) | (hue > 240) & (hue < 295) & (C > 20) & (x < -.034)) & ~((ax < .0405) & (y < .4) & (z < .068)); streak |= lock & (hue > 200); hd = (ndimage.binary_closing((hd & ~face) | streak, iterations=2) & ~face | ndimage.binary_closing(lock)) & ~(eye & ~lock) & ~((hue < 60) & (L > 62)); tips = ndimage.gaussian_filter(ndimage.binary_dilation(streak) * 1., .7) * hd; hair = hd * (1 - tips)
+    elif hero == 'solar':           # his hair is a piece of its own, so are his eyes: what belongs to the head is known by the mesh, not guessed by color
+        from heroes import pieces; u, inv = np.unique(np.round(pos, 5), axis=0, return_inverse=True); inv = inv.ravel(); T = inv[idx]; lb = pieces(dict(u=u, T=T)); side = lb[T[:, 0]]; order = np.argsort(-np.bincount(side)); mid = np.array([u[lb == k, 1].mean() for k in side])
+        onhead = where(pos, uv, idx[(mid > .33)])[1]; hairs_ = where(pos, uv, idx[side == order[1]])[1]; body = used & ~onhead
+        flesh = body & (hue < 62) & (C > 12) & (L > 48) & (ax > .27) & (y < .035); blue = (hue > 235) & (hue < 312) & (C > 9); gold = (hue > 58) & (hue < 95) & (C > 22) & (L > 30); steel = (C < 15) & (L > 42)
+        main_ = clean(body & blue & ~steel & (L > 9), 1) * 1.; trim = clean(body & gold & ~flesh & (main_ < .5), 1) * 1.; metal = clean(body & steel & ~flesh & (main_ < .5) & (trim < .5), 1) * 1.
+        t = soft(8, 20, C) * soft(225, 240, hue) * soft(315, 300, hue) * hairs_; tips = ndimage.gaussian_filter(t, .6) * hairs_; hair = hairs_ * (1 - tips)
     else:
         gold = (hue > 62) & (hue < 98) & (C > 17) & (L > 36); body = y < .335; boots = y < -.31
         gold &= body & ~boots; star = gold & (y < -.05) & (y > -.232) & (ndimage.uniform_filter(gold * 1., 23) < .45); robe = body & (y > -.265) & ~gold & ~skin & ~((hue > 25) & (hue < 60) & (C > 14) & (L > 40))

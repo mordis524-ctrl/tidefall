@@ -32,7 +32,7 @@ export const TWO = {
     bellringer: { cut: [.6, 1.08], left: .235, up: .2, thin: .66, handle: [-.445, -.21] },
   },
   bodies: { heroWarrior: 'heroWarrior', heroSummoner: 'heroSummoner', heroMage: 'heroSummoner', heroRogue: 'heroRogue', heroRanger: 'heroRanger',
-    heroStarweaver: 'heroStarweaver', heroDawnguard: 'heroDawnguard', heroF: 'heroF', heroM: 'heroM', heroFRobe: 'heroFRobe', heroMRobe: 'heroMRobe' },
+    heroStarweaver: 'heroStarweaver', heroDawnguard: 'heroDawnguard', heroSolar: 'heroSolar', heroF: 'heroF', heroM: 'heroM', heroFRobe: 'heroFRobe', heroMRobe: 'heroMRobe' },
 };
 export const twoFist = body => TWO.fists[body] || TWO.fist;
 export const twoFile = body => 'assets/models/twohands/' + TWO.bodies[body] + '.glb';

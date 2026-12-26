@@ -25,7 +25,7 @@ const form = (id, title, model, extra = {}) => ({ id, title, model, ultimate: nu
 
 // NEW LOOKS: switches in js/data/newLooks.js. The owner's Starweaver replaces the Comet Mage (`mage`) as soon as he is on.
 const MAGE_BODY = NEW.heroMage ? 'heroStarweaver' : NEW.mage ? 'heroMage' : 'heroMRobe';
-const WARRIOR_BODY = NEW.newWarrior ? 'heroDawnguard' : 'heroWarrior';
+const WARRIOR_BODY = NEW.nearWarrior ? 'heroSolar' : NEW.newWarrior ? 'heroDawnguard' : 'heroWarrior';
 const ROGUE_BODY = NEW.heroRogue ? 'heroRogue' : 'heroF', RANGER_BODY = NEW.heroRanger ? 'heroRanger' : 'heroF';
 export const CLASS_LINES = {
   warrior: {
