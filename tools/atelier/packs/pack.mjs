@@ -36,4 +36,10 @@ if (WHAT === 'moves') for (const [name, clips] of Object.entries(JSON.parse(fs.r
   d.createExtension(X.EXTMeshoptCompression).setRequired(true).setEncoderOptions({ method: 'filter' }); await F.reorder({ encoder: MeshoptEncoder })(d);
   await io.write(path.join(OUT, name + '.glb'), d); say(path.join(OUT, name + '.glb'));
 }
+// Houses and props: no pictures in the files, the paint lies beside them and is shared.
+if (WHAT === 'village') { const o = path.join(OUT, 'village'); fs.mkdirSync(o, { recursive: true });
+  for (const f of fs.readdirSync(RAW).filter(f => f.endsWith('.png'))) { const to = path.join(o, f.replace('.png', '.webp')); await sharp(path.join(RAW, f)).webp({ quality: 74, effort: 6 }).toFile(to); say(to); }
+  for (const f of fs.readdirSync(RAW).filter(f => f.endsWith('.glb'))) { const d = await io.read(path.join(RAW, f));
+    await d.transform(F.weld(), F.dedup({ propertyTypes: ['Accessor'] }), F.prune({ keepAttributes: true, propertyTypes: ['Accessor', 'BufferView'] }), F.meshopt({ encoder: MeshoptEncoder, level: 'medium', quantizePosition: 14, quantizeNormal: 8, quantizeTexcoord: 12, quantizeColor: 8 }));
+    await io.write(path.join(o, f), d); say(path.join(o, f)); } }
 export { };
