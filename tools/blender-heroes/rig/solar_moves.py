@@ -29,7 +29,9 @@ CUTS = {
     'jump': ('Regular_Jump', [(.44, 0), (.64, .20), (.84, .60)]), 'fall': ('Regular_Jump', [(.86, 0), (1.08, .70)]), 'land': ('Regular_Jump', [(1.14, 0), (1.33, .10), (1.66, .333)]),
     'brace': ('Sprint_and_Sudden_Stop', None),
 }
-FACE = dict(light1=0, light2=0, light3=0, heavy1=0, heavy2=0, heavy3=0)
+# after the hit the recording lets the blade stand up in front of his face: from this second to that one it is laid out to the side instead.
+# The direction is seen from where he faces: [his left, up, ahead]
+OUT_OF_FACE = {'light3': (.31, .44, (.90, -.22, -.10)), 'heavy3': (.60, .80, (.45, -.40, .80)), 'heavy1': (.50, .66, (.70, -.34, .62))}
 
 
 class Hero:
@@ -51,14 +53,15 @@ class Hero:
         R, p = self.fk(c); low = np.minimum(*[np.minimum((p[s + 'Foot'] + R[s + 'Foot'] @ self.B.R[s + 'Foot'].T @ np.array(v))[:, 1], (p[s + 'ToeBase'] + R[s + 'ToeBase'] @ self.B.R[s + 'ToeBase'].T @ np.array(w))[:, 1]) for s, v, w in ((s, [0, -self.P[s + 'Foot'][1], -.06], [0, -self.P[s + 'ToeBase'][1], .09]) for s in ('Left', 'Right'))])
         c['hips'] = c['hips'].copy(); d = gaussian_filter1d(low, 1.2) if most is None else np.minimum(low, 0) if most == 'under' else low; c['hips'][:, 1] -= d; return c
 
-    def aim(self, c, side, blade, fist=FIST, bend=34, k=1.):
+    def aim(self, c, side, blade, fist=FIST, bend=34, k=1., world=False):
         """his arm swings as it did, only the hand turns: blade(t 0..1, place of the hand seen from the chest) says where the weapon points, in the
         chest's own directions [out, up, forward]. The wrist bends `bend` degrees at most, the forearm takes over 60% of the turning. k = how much"""
         s, m = ('Left', 1) if side == 'L' else ('Right', -1); B = self.B; R, p = self.fk(c); H_, F, A = s + 'Hand', s + 'ForeArm', s + 'Arm'; n = c['n']; last = 0
         along = unit(B.p[H_ + 'Middle1'] - B.p[H_]); across = B.p[H_ + 'Index1'] - B.p[H_ + 'Pinky1']; f0 = frame(along, across); W = {}
         for f in range(n):
-            ch = R['Spine2'][f] @ B.R['Spine2'].T; at = ch.T @ (p[H_][f] - p['Spine2'][f]) * [m, 1, 1]; d = unit(p[H_][f] - p[F][f]); want = unit(ch @ (np.array(blade(f / (n - 1), at), float) * [m, 1, 1]))
-            if k < 1: own = unit(R[H_][f] @ B.R[H_].T @ frame(along, across)[:, 0]); want = unit(own * (1 - k) + want * k)
+            ch = R['Spine2'][f] @ B.R['Spine2'].T; at = ch.T @ (p[H_][f] - p['Spine2'][f]) * [m, 1, 1]; d = unit(p[H_][f] - p[F][f]); want = unit(np.array(blade(f / (n - 1), at), float)) if world else unit(ch @ (np.array(blade(f / (n - 1), at), float) * [m, 1, 1]))
+            kk = k(f / (n - 1)) if callable(k) else k
+            if kk < 1: own = unit(R[H_][f] @ B.R[H_].T @ frame(along, across)[:, 0]); want = unit(own * (1 - kk) + want * kk)
             w = d - (d @ want) * want; w = unit(w) if np.linalg.norm(w) > .05 else unit(d + 1e-3); now = np.arccos(np.clip(w @ d, -1, 1)); most = np.radians(bend)
             if now > most: w = unit(np.cos(most) * d + np.sin(most) * unit(w - (w @ d) * d))
             rh = frame(w, want) @ f0.T @ B.R[H_]; b2 = turn(b_ := R[A][f] @ B.R[A].T @ (B.p[H_] - B.p[F]), d) @ R[A][f] @ B.R[A].T; rf = b2 @ B.R[F]            # the forearm without any turn of its own
@@ -108,7 +111,9 @@ def spin(H):
 
 def swing(H, name, fps=30):
     """a swing from his recording. The blade follows the hand: it lies back at the start, points ahead at the contact and runs out behind it"""
-    clip, keys = CUTS[name]; c = H.take(clip, keys, fps=fps); c = H.ground(c); return H.fist(c, 'L', LOOSE)
+    clip, keys = CUTS[name]; c = H.take(clip, keys, fps=fps); c = H.ground(c)
+    if name in OUT_OF_FACE: a, z, b = OUT_OF_FACE[name]; T = keys[-1][1]; c = H.aim(c, 'R', lambda t, h: b, bend=55, world=True, k=lambda t: float(np.clip((t * T - a) / (z - a), 0, 1)))
+    return H.fist(c, 'L', LOOSE)
 
 
 LOOSE = dict(Thumb=(2, 16, 10), Index=(24, 40, 30), Middle=(28, 42, 32), Ring=(32, 44, 34), Pinky=(36, 46, 34), spread=14)

@@ -1,6 +1,6 @@
 """Calm wrists: no hand bends further sideways than a real one.
 
-python3 tools/blender-heroes/rig/wrists.py            every body in FILES, in place (safe to run twice)
+python3 tools/blender-heroes/rig/wrists.py            every body in FILES, in place (safe to run twice); a word after it = only files with that word
 python3 tools/blender-heroes/rig/wrists.py --check    only prints the largest bends
 
 The arm solver (body.py) lets the blade win and bends the hand sideways up to 50 degrees for it. A real wrist does about 30 toward the
@@ -64,4 +64,7 @@ def calm(path, body, limit, check=False):
 
 
 if __name__ == '__main__':
-    for f, (body, limit) in FILES.items(): calm(M / f, M / body, limit, '--check' in sys.argv)
+    only = [x for x in sys.argv[1:] if not x.startswith('-')]                 # e.g. solar = only the files with that word in their name
+    for f, (body, limit) in FILES.items():
+        if only and not any(x.lower() in f.lower() for x in only): continue
+        calm(M / f, M / body, limit, '--check' in sys.argv)

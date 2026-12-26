@@ -19,6 +19,9 @@ def shape(m):
     r = np.hypot(u[:, 0], u[:, 2] - zc); band = cloth & (y > .036); a = np.arctan2(u[:, 0], u[:, 2] - zc); o = np.argsort(a[band]); A = a[band][o]; R = nd.uniform_filter1d(r[band][o], 25, mode='wrap')
     at_belt = np.interp(a, np.r_[A - 2 * np.pi, A, A + 2 * np.pi], np.r_[R, R, R]); extra = np.maximum(0, r - at_belt); k = np.where(cloth, 1 - SKIRT_IN * extra / np.maximum(r, 1e-6) * smooth(top, .0, y), 1.)
     for key, kk in (('u', k), ('v', k[m['inv']])): m[key] = m[key].copy(); m[key][:, 0] *= kk; m[key][:, 2] = (m[key][:, 2] - zc) * kk + zc
+    # the trousers under it get slimmer where nobody sees them, so a thigh never shows through the cloth
+    leg = ~cloth & (np.abs(u[:, 0]) < .135) & (np.hypot(np.abs(u[:, 0]) - .06, u[:, 2] - .006) < .075) & (y < .042) & (y > -.125); s = .16 * leg * smooth(.042, .018, y) * smooth(-.122, -.085, y); mid = np.sign(u[:, 0]) * .055
+    for key, i in (('u', slice(None)), ('v', m['inv'])): q = m[key]; q[:, 0] += (mid[i] - q[:, 0]) * s[i]; q[:, 2] += (.006 - q[:, 2]) * s[i]
     print('solar: skirt hem was', np.abs(u[cloth, 0]).max().round(3), 'wide, now', np.abs(m['u'][cloth, 0]).max().round(3))
 
 
@@ -107,6 +110,8 @@ def paint(m, S=2048):
     far = cv2.distanceTransform(255 - big, cv2.DIST_L2, 5) / G * .24; fx = np.clip(((x + .12) / .24 * G), 0, G - 1).astype(int); fy = np.clip(((y - .14) / .24 * G), 0, G - 1).astype(int); near = np.where(plate, far[fy, fx], 1.); steel = steel * (1 - .46 * np.exp(-(near / .0042) ** 2) - .10 * np.exp(-(near / .012) ** 2))
     im = im * (1 - k[..., None]) + k[..., None] * steel[..., None] * np.array([.955, .975, 1.03])
     # his hair stays exactly as Meshy painted it (the owner, Dec 25: blue at the back looked splotchy)
+    P, N, used = where(m, S, side == order[1]); r, g, b = np.moveaxis(im, -1, 0); blue = used & (b > r * 1.35); lum = im @ [.3, .59, .11]; mid = np.median(lum[blue]); k = nd.gaussian_filter(blue * 1., .8)[..., None]      # the lock in front: the same blue, its strands a little clearer
+    im = im * (1 - k) + k * im * (1.22 * np.clip(lum / mid, .5, 2) ** .7)[..., None]
     # a border around every used island, so no wrong color bleeds in when the game makes it small
     return Image.fromarray(im.clip(0, 255).astype(np.uint8))
 
@@ -142,7 +147,7 @@ def skin(m, W, names, lab):
         if q[:, 1].min() < .30 and q[:, 1].max() > .42:                                              # head and neck in one: the face never bends
             t = smooth(.312, .350, y[who])[:, None]; n = smooth(.278, .318, y[who])[:, None]; W[who] = (E[I('Spine2')] * (1 - n) + E[I('Neck')] * n) * (1 - t) + E[I('Head')] * t; continue
         if mid[1] > .33: stiff(who, Head=1.)                                                         # eyes
-        elif mid[1] > .20 and abs(mid[0]) > .09: stiff(who, Spine2=.12, **S(Shoulder=.50, Arm=.38))  # shoulder plates: half shoulder, half arm
+        elif mid[1] > .20 and abs(mid[0]) > .09: stiff(who, Spine2=.30, **S(Shoulder=.42, Arm=.28))  # shoulder plates: half shoulder, half arm
         elif mid[1] > .25: stiff(who, Spine2=1.)                                                     # the clasps of the breastplate
         elif mid[1] > .02 and abs(mid[0]) < .03 and mid[2] > .08: stiff(who, Hips=.62, Spine=.38)    # belt buckle
         elif mid[1] > .02 and abs(mid[0]) > .28: stiff(who, **S(Hand=1.))                            # plate on the hand

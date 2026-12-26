@@ -11,7 +11,7 @@ export const FLOW = {
     turn: .55,              // the same for turning around: less = a spin throws it out more
     share: .30,             // how much neighbors in one piece move together
     most: [46, 58],         // a row never swings farther than this from its own shape (a leg may push it farther)
-    legs: { thigh: .112, knee: .098, shin: .085 },      // how thick his legs are for the cloth
+    legs: { thigh: .126, knee: .118, shin: .09 },      // how thick his legs are for the cloth
     air: .10,               // it is never quite still
     hair: { pull: 62, drag: 9, most: 11, follow: .93, turn: .72 },
   },

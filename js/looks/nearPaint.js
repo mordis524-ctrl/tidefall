@@ -13,11 +13,11 @@ function ramp(name) {
 }
 // called by js/looks/dye.js for a material whose model has `near`: runs after the dye, so dyed steel shines too
 export function nearPaint(m, name, map) {
-  const N = NEAR[name]; if (!N) return; m.gradientMap = ramp(name); const before = m.onBeforeCompile, key = m.customProgramCacheKey(), tex = map?.tex || null;
+  const N = NEAR[name]; if (!N) return; m.gradientMap = ramp(name); m.userData.edge = N.edge; const before = m.onBeforeCompile, key = m.customProgramCacheKey(), tex = map?.tex || null;
   m.customProgramCacheKey = () => key + '-near' + name + (tex ? 'T' : '');
   m.onBeforeCompile = (sh, r) => {
-    before.call(m, sh, r); Object.assign(sh.uniforms, { nearMask: { value: tex }, nearSteel: { value: new THREE.Vector4(...N.steel) }, nearGold: { value: new THREE.Vector4(...N.gold) }, nearEnd: { value: new THREE.Vector3(...N.shoulder) }, nearCool: { value: new THREE.Vector3(...N.tintSteel) }, nearWarm: { value: new THREE.Vector3(...N.tintGold) }, nearTone: { value: new THREE.Vector3(N.color, N.lift, N.depth) } });
-    sh.fragmentShader = 'uniform sampler2D nearMask; uniform vec4 nearSteel, nearGold; uniform vec3 nearTone, nearEnd, nearCool, nearWarm;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', `{
+    before.call(m, sh, r); Object.assign(sh.uniforms, { nearMask: { value: tex }, nearSteel: { value: new THREE.Vector4(...N.steel) }, nearGold: { value: new THREE.Vector4(...N.gold) }, nearEnd: { value: new THREE.Vector3(...N.shoulder) }, nearCool: { value: new THREE.Vector3(...N.tintSteel) }, nearBare: { value: new THREE.Vector3(...N.tintBare) }, nearWarm: { value: new THREE.Vector3(...N.tintGold) }, nearTone: { value: new THREE.Vector3(N.color, N.lift, N.depth) } });
+    sh.fragmentShader = 'uniform sampler2D nearMask; uniform vec4 nearSteel, nearGold; uniform vec3 nearTone, nearEnd, nearCool, nearWarm, nearBare;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', `{
       vec3 nN = normalize(normal), nV = normalize(vViewPosition); vec3 zone = ${tex ? 'texture2D(nearMask, vMapUv).rgb' : 'vec3(0.)'};
       float up = nN.y * .5 + .5, lit = 0.;
       #if NUM_DIR_LIGHTS > 0
@@ -28,7 +28,7 @@ export function nearPaint(m, name, map) {
       vec3 paint = diffuseColor.rgb;
       outgoingLight += zone.b * paint * (nearSteel.x * smoothstep(.90, .985, lit) + nearSteel.y * sky - nearSteel.z * band) * vec3(.93, .98, 1.08);
       outgoingLight += zone.g * paint * (nearGold.x * smoothstep(.90, .985, lit) + nearGold.y * sky - nearGold.z * band) * vec3(1.10, 1., .80);
-      outgoingLight *= mix(vec3(1.), nearCool, zone.b) * mix(vec3(1.), nearWarm, zone.g);
+      outgoingLight *= mix(vec3(1.), nearCool, zone.b) * mix(vec3(1.), nearWarm, zone.g) * mix(vec3(1.), nearBare, (1. - clamp(zone.r + zone.g + zone.b, 0., 1.)) * smoothstep(.10, .42, dot(paint, vec3(.2126, .7152, .0722))));
       float g = dot(outgoingLight, vec3(.2126, .7152, .0722)); outgoingLight = max(vec3(0.), mix(vec3(g), outgoingLight, nearTone.x)) * (1. + nearTone.y); outgoingLight *= mix(1. - nearTone.z, 1., up) * (1. - nearEnd.z * smoothstep(nearEnd.x, nearEnd.y, g));
       }
       #include <opaque_fragment>`);
