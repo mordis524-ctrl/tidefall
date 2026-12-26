@@ -16,6 +16,8 @@ import { NEW } from '../data/newLooks.js';
 import * as THREE from 'three';
 
 let live = null;                                  // the lift of this page's land; stays null in every flat zone
+export const onLand = g => { if (live) live.addLand(g); return !!live; };           // something modeled at true heights, like the land itself
+export const heightOn = (x, z) => live ? live.H.heightAt(x, z, live.hero.under) : 0; // the true height there
 export const raise = (x, z) => live ? live.raise(x, z) : 0;                 // for names and numbers drawn over the 3D
 export const pick = (ray, out) => live ? live.pick(ray, out) : undefined;   // for the mouse
 

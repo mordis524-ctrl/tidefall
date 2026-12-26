@@ -7,7 +7,7 @@ import { actorMaterial } from './graphics/actors.js';  // GRAPHICS
 // shows on the hero. Those files stay for reference only.
 import * as THREE from 'three';
 import { idleArms } from './looks/idleArms.js';
-import { stand, START } from './looks/stand.js';
+import { stand, bigOne, START } from './looks/stand.js';
 import { whirl, fit } from './looks/whirl.js';   // NEAR: his spin winds up and settles
 import { NEW } from './data/newLooks.js';
 import { MODELS, needModel, spawnModel } from './models.js';
@@ -21,6 +21,7 @@ import { TWO, twoFist, twoHold } from './data/twoHands.js';
 import { DUAL } from './data/dualWield.js';   // DUAL
 import { createDual } from './looks/dualWield.js';
 import { bowString } from './looks/bowString.js';
+import { createBothHands } from './looks/bothHands.js';   // NEAR: every weapon is swung with both hands
 import { createDrag } from './looks/drag.js';   // NEAR: a giant sword drags behind the new Warrior
 import { dyeMap, dyeReady, markHead, lookMaterial, tickDyes } from './looks/dye.js';
 
@@ -65,6 +66,7 @@ export function createHero(player) {
     const pair = hero.gear?.dual && WEAPONS[hero.gear.off] && WEAPONS[hero.gear.off].hold !== 'off' && DUAL.bodies[hero.key] ? { right: w, left: hero.gear.off } : null;
     hero.drag?.gone(); hero.drag = null;
     hero.two = hold ? createTwoHands(body, hero.mdl.mixer, hero.key, hold) : pair ? createDual(body, hero.mdl.mixer, hero.key, pair) : null; was?.stop();
+    hero.both = MODELS[hero.key].both && !hero.gear?.dual && !WEAPONS[hero.gear?.off] ? createBothHands(body) : null;
     if (hero.two) hero.two.onLand = (at, color) => hero.onLand?.(at, color);
     equipWeapon(body, w, 'Right', hold ? { hold, grip: twoGrip(hero.key, 'Right') } : {});
     if (WEAPONS[hero.gear?.off]) equipOffhand(body, hero.gear.off);
@@ -138,11 +140,11 @@ export function createHero(player) {
     // Cry). seconds = the ability's own duration, used when the model doesn't set one. Spin loops while spinning.
     ability(id, seconds) {
       const mdl = hero.mdl, spec = MODELS[hero.key]?.abilities?.[id]; if (!mdl || !spec) return;
-      const A = mdl.acts[spec[0]]; if (!A || spec[0] === 'ab_spin') return;
+      const own2 = hero.both && mdl.acts[spec[0] + '2'], A = own2 || mdl.acts[spec[0]]; if (!A || spec[0] === 'ab_spin') return;
       const dur = spec[1] || seconds || A.getClip().duration;
       if (hero.oneShot && hero.oneShot.A !== A) hero.oneShot.A.stop();
       A.reset(); A.setEffectiveTimeScale(A.getClip().duration / dur); A.setEffectiveWeight(1); A.play();
-      hero.oneShot = { A, t: dur, long: dur, blow: this.blowIn(id), fresh: true };
+      hero.oneShot = { A, t: dur, long: dur, blow: this.blowIn(id), both: !!own2, fresh: true };
     },
     // gear = { weapon: WEAPONS id or null, off: WEAPONS id or null } from the equipped items (js/data/gear.js modelFor).
     // gear.armor is ignored: armor never changes the hero's body.
@@ -159,6 +161,8 @@ export function createHero(player) {
     // the slash of a two-handed weapon has the color of its rarity; a color set here wins (War Cry). onLand(at, color) = the overhead swing comes down
     set slashColor(c) { hero.slash = c; }, set onLand(f) { hero.onLand = f; },
     get two() { return hero.two || null; },
+    // NEAR: puts the left hand on the handle (js/looks/bothHands.js). grip = how much of it he needs right now for what this file plays: an ability, or a weapon he always holds with both
+    get both() { return hero.both || null; }, get grip() { return hero.grip || 0; },
     get ready() { return !!hero.mdl || !!hero.fallback; },
     update(dt, { walking, speed = 1, swing = 0, spin = 0, air = false }) {
       tickDyes(dt);
@@ -217,12 +221,13 @@ export function createHero(player) {
       two?.lead(hero.paused ? 0 : dt); two?.grab(hero.paused ? 0 : dt, !busy);
       if (WEAPONS[hero.gear?.off]?.shield && !MODELS[hero.key]?.ownHold) guard(mdl.body);   // the new bodies carry it on the hanging arm
       if (MODELS[hero.key]?.draw) (hero.string ??= bowString(mdl.body, MODELS[hero.key].draw, fistOf(mdl.body, 'Left'))).update(A, dt);
-      if (MODELS[hero.key]?.drag && !hero.two && WEAPONS[wId]?.stance === 'big') {   // NEAR: only once the sword's model is in his hand
+      if (MODELS[hero.key]?.drag && !hero.two && bigOne(wId)) {   // NEAR: only once the sword's model is in his hand
         const at = mdl.body.getObjectByName('mixamorigRightHand')?.children.find(c => c.userData.weapon && c.children.length);
         if (at && !hero.drag) hero.drag = createDrag(mdl.body, at, WEAPONS[wId]);
         hero.dragOn = (hero.dragOn || 0) + ((walking && !air && !busy && !slashing ? hero.weights.run : 0) - (hero.dragOn || 0)) * (1 - Math.exp(-dt * 14)); hero.drag?.update(hero.paused ? 0 : dt, hero.dragOn, player.position.y);
       }
       hero.poser.after();    // Pose Editor corrections on top of everything
+      if (hero.both) { const o = hero.oneShot, want = o?.both ? (o.t > .2 ? 1 : 0) : two && !two.dual && !busy ? 1 : 0; hero.gripT = Math.max(0, Math.min(1, (hero.gripT || 0) + (want ? dt / .08 : -dt / .2))); hero.grip = hero.gripT * hero.gripT * (3 - 2 * hero.gripT); hero.both.take(hero.grip); }
     },
   };
 }

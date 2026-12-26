@@ -89,7 +89,7 @@ export function createTwoHands(body, mixer, key, hold) {
       roll += d * (1 - Math.exp(-dt * (still ? 9 : 45)));
       pivot.quaternion.copy(rest.q).multiply(q1.setFromAxisAngle(UP, roll));
       // the slash: a ribbon along the weapon's real path
-      trail ??= heavyTrail(body, pivot, hold);
+      trail ??= heavyTrail(body, pivot, { ...hold, up: null });          // hold.up is where the hand sits, not the trail's own `up`
       const cut = !still && p.t * p.rate; trail.update(dt, cut !== false && cut > TWO.slash.from && cut < TWO.slash.to, color);
       if (p && !p.landed && p.name === 'over' && p.t * p.rate >= TWO.slash.land) { p.landed = true; onLand?.(trail.tip, color); }
     },

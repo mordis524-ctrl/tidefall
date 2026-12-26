@@ -13,3 +13,8 @@ Files: `clockmane.py`, `pickmenot.py` (body, bones, paint), a `*_clips.py` for e
 - The Pick-Me-Not has a solver of its own at the end of `pickmenot.py`: petals are fingers with a target on the ground or in the flower, stalk and root are one line through five points.
 - Clip times (`hit`) are read from the json by the fights. After changing `drum` look at the 11 frames between two fingers in js/boss/pickMeNot.js.
 - Look at it: `assets/models/blender/bosses/blender-creature-test.html?f=../bloomland/clockmane.glb:6.28&hero=1&clip=pounce`. Fight it: `bloomland-giants-test.html?boss=clockmane` (`pickmenot`).
+
+## Without sculpting him again (Dec 25, 2026, no xatlas needed)
+- **Only a clip changed:** `python3 tools/atelier/bloomland/reclip.py clockmane death nap` puts the clips of `clockmane_clips.py` into the finished glb and their times into the json. Body, picture and other clips stay as they are. `--check` compares a clip in the file with a fresh one.
+- **Lying poses:** `put` places a paw in the world, `_eu(toes, top)` turns it, and `after=fold` bends petals back that would stick in the ground. Paw places are world places: after a roll or a turn check that they are still on the belly side. That was the bug of the first defeat.
+- **His second picture, for the camera behind the hero** (switch `nearFoes`): `python3 tools/atelier/bloomland/clockmane_near.py`, 15 seconds, writes `clockmane_near.webp`. It gives every triangle back to its part and paints it anew at the same place in the picture. After a full rebuild of the glb run it again. The light that goes with it: js/fx/nearFoes.js, numbers js/data/nearFoes.js.

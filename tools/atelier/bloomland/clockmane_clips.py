@@ -54,5 +54,38 @@ clip('getup',36,keysof((0,FLAT),(10,P_(ANGRY,FLAT,{'neck':(6,0,0),'lid*':(20,0,0
 clip('bald',112,keysof((0,P_(UP,{'hips.t':(0,0,-.05)})),(14,P_(UP,{'lid*':(-6,0,0),'brow*':(0,20,0),'neck':(6,0,0),'head':(4,0,0),'ear*':(0,-10,0)})),(28,P_({'hips.t':(0,.44,-.62),'hips':(-30,0,0),'chest':(-22,0,0),'neck':(34,0,0),'head':(16,0,-6),'pawR.w':(.1,.5,0),'pawL.w':(-.20,.10,1.95),'pawL':(-150,0,-30),'foot*.w':(.12,-.3,0),'lid*':(-8,0,0),'brow*':(0,22,0),'jaw':(2,0,0)})),
  (52,P_({'hips.t':(0,.44,-.62),'hips':(-30,0,0),'chest':(-22,0,0),'neck':(34,0,0),'head':(16,0,6),'pawR.w':(.1,.5,0),'pawL.w':(-.26,.12,2.0),'pawL':(-150,0,-30),'foot*.w':(.12,-.3,0),'lid*':(-8,0,0),'brow*':(0,22,0),'jaw':(6,0,0)})),(64,P_(ANGRY,{'hips.t':(0,.1,-.24),'neck':(20,0,0),'head':(16,0,0),'jaw':(-4,0,0),'brow*':(0,-26,0)})),(74,P_(ANGRY,{'hips.t':(0,-.12,.05),'hips':(-9,0,0),'chest':(-10,0,0),'neck':(-14,0,0),'head':(-12,0,0),'jaw':(40,0,0),'brow*':(0,-28,0),'tail1':(34,0,0),'tail3':(26,0,0)})),(98,P_(ANGRY,{'hips.t':(0,-.12,.03),'hips':(-8,0,0),'chest':(-9,0,0),'neck':(-12,0,0),'head':(-10,0,0),'jaw':(36,0,0),'brow*':(0,-28,0),'tail1':(30,0,0),'tail3':(20,0,0)})),(112,UP)),
  fn=lambda f:{'pawL.w':(.12*np.sin(f*.7)*bump(f,28,56),0,.05*np.sin(f*1.4)*bump(f,28,56)),'jaw':(3*np.sin(f*1.9)*(74<f<98),0,0),'head':(2.5*np.sin(f*2.2)*(74<f<98),0,0)},hit=74,note='feels the top of his head. Nothing there. Then he is furious (2.47 s)')
-SIDE={'hips.t':(.35,0,-1.02),'hips':(0,58,0),'chest':(0,14,0),'neck':(20,6,0),'head':(10,0,-8),'jaw':(6,0,0),'lid*':(SHUT,0,0),'brow*':(0,10,0),'pawL.w':(.55,-.25,.05),'pawR.w':(1.35,-.42,.28),'footL.w':(.55,-.05,.05),'footR.w':(1.45,.0,.30),'pawR':(0,30,0),'footR':(0,30,0),'tail1':(-30,0,-20),'tail2':(10,0,-20),'tail3':(0,0,-20)}
-clip('death',138,keysof((0,UP),(14,P_({'hips.t':(0,0,-.1),'chest':(-8,0,0),'neck':(-16,0,0),'head':(-14,0,0),'jaw':(30,0,0),'lid*':(-4,0,0),'brow*':(0,18,0)})),(34,P_({'hips.t':(.1,0,-.30),'hips':(0,10,0),'neck':(14,0,0),'head':(10,8,0),'jaw':(10,0,0),'lid*':(40,0,0),'brow*':(0,16,0)})),(48,P_({'hips.t':(-.05,0,-.34),'hips':(0,-7,0),'neck':(18,0,0),'head':(14,-6,0),'jaw':(6,0,0),'lid*':(50,0,0),'brow*':(0,16,0)})),(66,P_(SIDE,{'hips.t':(.35,0,-1.06),'lid*':(50,0,0)})),(72,P_(SIDE,{'hips.t':(.35,0,-.96),'neck':(10,6,0),'lid*':(56,0,0)})),(82,P_(SIDE,{'lid*':(56,0,0)})),(104,P_(SIDE,{'jaw':(20,0,0),'lid*':(60,0,0),'chest':(-3,14,0)})),(120,P_(SIDE,{'jaw':(-6,0,0)})),(138,P_(SIDE,{'jaw':(-6,0,0)}))),hit=66,note='sways, lies down on his side (2.2 s), yawns, and sleeps')
+# ---- beaten. He turns as he staggers, so that he lies ACROSS the way he looked: whoever stood before him sees belly, face and all four paws.
+# (Until Dec 25 he rolled to one side while his paws were sent to the other: the legs lay folded behind his back, and he looked as if he had none.)
+from scipy.spatial.transform import Rotation as _Ro
+def _eu(toe,top):   # a paw: where its toes point and where its upper side looks -> degrees
+    t=np.array(toe,float);t/=np.linalg.norm(t);z=np.array(top,float);z=z-t*(z@t);z/=np.linalg.norm(z);return tuple(_Ro.from_matrix(np.stack([np.cross(-t,z),-t,z],1)).as_euler('xyz',degrees=True))
+_PV={n:np.array(v) for n,_,v in BONES};PAWS=('pawL','pawR','footL','footR')
+def stand(yaw,x=0.,y=0.,z=0.,feet=None):   # all of him turned on the spot. feet: how far each paw has turned already
+    r=lambda a,p:(rot('z',a)@np.array([*p,1.]))[:3];h=_PV['hips'];o={'hips.t':tuple(r(yaw,h)-h+(x,y,z)),'hips':(0,0,yaw)}
+    for k in PAWS: a=(feet or {}).get(k,yaw);p=_PV[k];o[k+'.w']=tuple(r(a,p)-p+((x,y,0) if a else (0,0,0)));o[k]=(0,0,a)
+    return o
+def put(k,at): return {k+'.w':tuple(np.array(at,float)-_PV[k])}
+LIE=P_({'hips.t':(-1.00,-.74,-.75),'hips':(0,78,102),'chest':(14,7,2),'neck':(34,-14,-8),'head':(28,-14,-14),'jaw':(-7,0,0),'lid*':(SHUT+16,0,0),'brow*':(0,10,0),'tail1':(-6,0,-24),'tail2':(-24,0,10),'tail3':(-30,0,16),'tail4':(-34,0,14),'tail5':(-34,0,10)},
+ put('pawL',(.86,-1.02,.30)),put('pawR',(.30,-.92,.36)),put('footL',(-1.30,-.98,.28)),put('footR',(-.72,-.92,.34)),
+ {'pawL':_eu((.30,-1,.10),(.8,.2,.62)),'pawR':_eu((.10,-1,.02),(.75,.1,.75)),'footL':_eu((.15,-1,.12),(.8,.2,.62)),'footR':_eu((.25,-1,.05),(.75,.1,.75))})
+def fold(out,low=.05):   # petals that would stick in the ground bend back along it
+    m=_PV['sock_mane'];n0=np.cross(_PV['petal3']-m,_PV['petal12']-m);n0/=np.linalg.norm(n0);A=np.zeros((len(out),13));tips={}
+    for h in range(1,13): b=np.array(_PV[f'petal{h}']);d=b-m;d/=np.linalg.norm(d);t=np.cross(n0,d);tips[h]=(b,d,t,[b+d*l+t*w for l,w in((.84,0),(.80,.30),(.80,-.30),(.4,.34),(.4,-.34),(.02,.2),(.02,-.2))])
+    for f,D in enumerate(out):
+        for h,(b,d,t,q) in tips.items():
+            M=D[f'petal{h}'];a=0
+            while a<104 and min((M@about(b,raa(t,np.radians(a)))@np.array([*x,1.]))[2] for x in q)<low: a+=4
+            A[f,h]=a
+    from scipy.ndimage import gaussian_filter1d,maximum_filter1d
+    A=gaussian_filter1d(maximum_filter1d(A,3,0),1.6,axis=0) if len(out)>6 else A
+    for f,D in enumerate(out):
+        for h,(b,d,t,q) in tips.items(): D[f'petal{h}']=D[f'petal{h}']@about(b,raa(t,np.radians(A[f,h])))
+    return out
+DIZZY={'jaw':(8,0,0),'brow*':(0,16,0)}
+clip('death',138,keysof((0,P_(UP,stand(0))),(12,P_(stand(0,0,.06,-.06),{'chest':(-8,0,0),'neck':(-16,0,0),'head':(-14,0,0),'jaw':(32,0,0),'lid*':(-4,0,0),'brow*':(0,18,0)})),
+ (22,P_(DIZZY,stand(12,.06,0,-.18,dict(pawL=26,pawR=0,footL=0,footR=14)),{'neck':(12,0,10),'head':(10,10,6),'lid*':(34,0,0)})),(34,P_(DIZZY,stand(30,-.05,0,-.24,dict(pawL=26,pawR=40,footL=34,footR=14)),{'neck':(16,0,-10),'head':(12,-10,-8),'lid*':(46,0,0)})),(46,P_(DIZZY,stand(44,.08,0,-.30,dict(pawL=52,pawR=40,footL=34,footR=46)),{'chest':(4,8,0),'neck':(18,0,8),'head':(14,8,6),'lid*':(56,0,0),'tail1':(16,0,0)})),
+ (66,P_(LIE,{'lid*':(52,0,0)})),(72,P_(LIE,{'hips.t':(-1.00,-.74,-.66),'neck':(24,-12,-4),'lid*':(58,0,0)})),(82,P_(LIE,{'lid*':(56,0,0)})),(104,P_(LIE,{'jaw':(24,0,0),'neck':(26,-14,-12),'lid*':(62,0,0)})),(120,LIE),(138,LIE)),
+ fn=lambda f:{'pawL.w':(0,0,.22*bump(f,13,22)+.2*bump(f,35,46)),'footR.w':(0,0,.16*bump(f,13,22)+.16*bump(f,35,46)),'pawR.w':(0,0,.22*bump(f,23,34)+.5*bump(f,48,66)),'footL.w':(0,0,.16*bump(f,23,34)),'tail2':(0,0,8*np.sin(f*.3)*(f<48))},hit=66,note='staggers and turns, flops down on his side (2.2 s) with all four legs stretched out, yawns, and sleeps')
+def doze(f): w=W2*f/132;b=np.sin(w);return {'chest':(-1.6*b,0,0),'neck':(1.4*np.sin(w-.5),0,0),'jaw':(3*max(0,b),0,0),'pawR.w':(0,0,.02*b),'tail5':(0,0,6*np.sin(w)),'earR':(0,0,14*bump(f,70,80)),'pawR':(7*bump(f,88,98)+7*bump(f,98,108),0,0)}
+clip('nap',132,keysof((0,LIE)),fn=doze,loop=True,note='fast asleep on his side: breathes, an ear twitches, a paw dreams')
+for k in('death','nap'): CLIPS[k]['after']=fold

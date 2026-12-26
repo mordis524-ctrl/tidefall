@@ -52,6 +52,11 @@ export const SMALL = {
   clover: { shape: 'clover', size: .16, tall: .46, c: ['#f088b8', '#ffb8d8', '#fff0f8', '#fff'] }, bell: { shape: 'spike', size: .20, tall: .74, c: ['#3c6ce0', '#6ea0ff', '#b4d4ff', '#fff'] },
   ember2: { shape: 'cosmos', size: .22, tall: .78, c: ['#d84810', '#ff9038', '#ffc88a', '#fff0a0', '#f06a1c', '#c86010'] }, ember: { shape: 'ember', size: .16, tall: .5, c: ['#5a0c24', '#c81c3c', '#ff5a5c', '#ffb060', '#8a1430', '#d8401c'] },
 };
+// The same flowers and the grass seen from right behind the hero (switch nearBloom, js/land/bloom/coverNear.js). Meters: how high they may stand anywhere, between camera and hero, round him in a fight; half a stem's width.
+// size = times the size above, face = how much a head turns to the camera (0 = not at all). cool and warm = what single blades lean to, foot and tip = what the ground's color is multiplied with (gray = nothing, lighter = lighter), farRich = how much stronger the colors of the bands far away are
+export const NEARCOVER = { tall: .72, lane: .30, fight: .16, stem: .008, size: .86, face: .42, bright: 1.14, stemLow: '#2f6a2e', stemTop: '#86c04a', cool: '#a8c0a8', warm: '#d0c890', foot: '#98aa9c', tip: '#d8d498', farRich: 1.38 };
+// Rock for the same camera (js/land/bloom/rock.js). tile = how many meters the painted square covers, layer = how thick a layer of color is, calm = how near all layers come to the main color (1 = one color), ledge = how much each layer darkens at its foot
+export const NEARROCK = { tile: 7.6, layer: 4.2, calm: .50, ledge: .5 };
 // The black flower's hill (js/land/bloom/bareHill.js, the cracks in ground.js)
 export const BARE = { root: ['#1c0f1c', '#4a2436', '#a8586a'], glow: '#ff2c48', crack: '#1e0f1c', straw: '#b89a5c' };
 // How the light changes with the place (js/land/bloom/mood.js). The names are the paints of PAINTS, open = everywhere else
