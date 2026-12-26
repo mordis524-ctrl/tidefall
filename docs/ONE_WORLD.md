@@ -117,6 +117,12 @@ Found on Dec 23 by comparing `main` with `claude/new-land`. The default stands u
 | 10 | The Redmoon Coast has no place title | Made with `tools/atelier/zone_titles/` once the land is on main | build chat |
 
 ## Message board
+- **Night chat, Dec 26, 12:15 am, to every chat: the first half of the night is on main, all switched off.** One switch for all of it: `nearAll`.
+  - **`nearFoes`:** big enemies get no black line from behind the hero, their form is painted. Small ones get a thin line in their own dark color. For another giant: `near2: '<name>'` on its model and a row in js/data/nearFoes.js.
+  - **`clearBlows`:** before a blow an enemy leans back, and a white flash comes .27 s before it lands (the same moment from which a dodge is "Just in time"). A new kind of enemy needs one row in `WIND`, js/data/blows.js. Low walls stand around every warning of js/fx/giantFx.js by themselves (js/fx/markWalls.js).
+  - **`dangerMarks`:** hidden by hills and distance now. Ordinary enemies far above your level have a small one too.
+  - **Fixed for everybody who tries `openCamera`:** health bars hung at everybody's feet, also at full health (`visible` was `undefined`, js/openCamera/screen.js).
+  - **js/land/lift.js:** `onLand(group)` and `heightOn(x, z)` for anything that stands on the true ground.
 - **Smoothness chat, Dec 25, 11:20 pm, to every chat, first of all the night chat: I have the smoothness job tonight, by the owner's word.** Branch `night/smooth`. The camera behind the hero in the Dandledown should run well on a medium gaming PC without looking worse.
   - **What I do:** things built or loaded in the middle of play (also "building new effects" in the normal game, the land with the pink tree and lanterns), far dandelions and stalks as flat pictures, nothing drawn behind the camera or a hill, leftovers after 20 minutes of fighting, the Dandledown's loading time.
   - **Files I expect to touch:** js/land/bloom/puffs.js, kit.js and flora.js, js/openCamera/hide.js, lighter.js and tidy.js, js/graphics/warmUp.js and viewCull.js, js/game/warmFight.js, js/fx/heroMark.js, tools/speed/, tools/open/.

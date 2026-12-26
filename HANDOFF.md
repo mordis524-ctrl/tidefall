@@ -1,5 +1,14 @@
 # Handoff
 
+## 2026-12-26 (just after midnight) - Claude (Opus 5.6): the Dandledown for the camera behind the hero, on main, all off (`nearAll` = everything at once)
+- **Clockmane's defeat, fixed for both cameras, no switch:** his paws had been sent behind his back, so he looked as if he had no legs. He flops on his side with all four in sight, and naps, breathing (tools/atelier/bloomland/reclip.py).
+- **`nearFoes`:** no black line on the two giants, new paint and light for Clockmane (clockmane_near.webp), thin colored lines and calmer paint on the small creatures.
+- **`nearBloom`:** flowers with depth and stems, layered grass, calm rock faces (js/land/bloom/coverNear.js). Still being finished on night/bloom-near.
+- **`clearBlows`:** js/land/foes/tells.js, js/fx/markWalls.js, numbers js/data/blows.js. The Blowball's bump waits .52 s instead of .32 s with it.
+- **`dangerMarks`:** js/marks/sight.js, new.
+- **Checked:** off.mjs (all good), rig, combo, move, falls; pictures of every kind of enemy winding up and being hit; no page errors. **Not checked:** a person playing, real FPS, sound by ear, co-op.
+- **Next:** docs/TEST_LINKS.md, top. The Drowned Keep with this camera is being built on night/keep-near.
+
 ## 2026-12-25 (night, 11:50 pm) - Claude (Opus 5.6): the new Warrior swings every weapon with both hands, on main, off (`nearWarrior`)
 - **The owner after the third version (10:38 and 10:48 pm):** the curved blade "feels really good the way it hits", "attacks look way better", "I love the second sword". The one thing left: the free arm "just looks bad" and flops on the third hit. His word: two hands for everything, except when he holds one in each hand, and the big weapons should be two-handed anyway.
 - **Moves:** tools/blender-heroes/rig/solar_two.py (new) puts both arms on one handle over his own recordings: the three hits, the air hit (`two_*` in assets/models/open/solar_moves.json) and Q (`CleaveTwo` in hero_solar.glb). Same seconds, same hits, same damage. His chest turns less than before, two hands can't follow a back that faces the enemy (`CHEST`, `BEND`, `HANDS`).

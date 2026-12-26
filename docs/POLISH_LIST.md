@@ -8,6 +8,10 @@ Scores are from a scorer who had not seen the builder's score, from still pictur
 
 | What | Score | What holds it back | First fix | Switch |
 |---|---|---|---|---|
+| Small enemies of the Dandledown up close (Dec 26) | 7.8 (7.2 before) | The Blowball's fluff looks like paper stars, faces and limbs are simple shapes | Finer models | nearFoes |
+| Clockmane from behind the hero (Dec 26) | awake 8.8, asleep 8.7, white mane 8.0 (5.5 before) | The still copy of him beyond 60 m has the old colors; the seed tufts he throws are papery | A new far copy from the new picture | nearFoes |
+| Clear blows: leaning back, flash, walls around red shapes (Dec 26) | 8 | Clockmane has the walls but no flash yet | A flash on his paw and head | clearBlows |
+| Strength symbols from behind the hero (Dec 26) | 8 | The orange one is hard to see in front of orange rock | A dark plate behind it | dangerMarks |
 | **New Warrior for the camera behind the hero** (Dec 25, night, three rounds) | 7.5 (the old one 5.5): from behind 8, movement 7.5, fits the world 8, face 7 | (Skirt redone at 9 pm; hold, grip, run, spin, slash and the three hits at 10:30 pm, both hands on every weapon at 11:50 pm, not scored again. In high flowers the slash's wave is half hidden.) Shin plates stand off the boots and the shoulder plates look boxy from the side; hair is one pale shape from far away and the blue streak looks stuck on | Plates closer to the leg, darker strands painted into the hair | nearWarrior |
 | Hook and Second Pulse, ChatGPT's swords (Dec 25) | 8.3 and 8.0, ChatGPT's own scores, not blind | Hook is nearly black in the shade; the ribs of Second Pulse are angular from close by | A lighter flat for Hook; more triangles in the ribs | test items, ?gear= |
 | Pack Signal, Piercing Shot, Venom Cloud, Bone Armor, Bone Rush, Briar Lash (Dec 24) | 8.5 each, the wolf 8 in the Ice Caverns; the builder's own score, from still pictures | The glow of the Ice Caverns washes the wolf out; motion and sounds judged by nobody but the owner | Go over them with the owner when we do the abilities | skillEffects |
