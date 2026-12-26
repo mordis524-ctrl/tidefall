@@ -57,7 +57,7 @@ export function keepPlace(game) {
   const again = dungeon.start; dungeon.start = (...a) => { for (const p of vale.parts) p.reset?.(); return again(...a); };
 
   const far = createFar(scene, player, enemies);
-  return { vale, lift, frame: cam => far(cam.position), H, land, solid, ceiling, dungeon: true, rig: K.rig, look: () => Math.atan2(Math.sin(player.rotation.y), -Math.cos(player.rotation.y)) * 180 / Math.PI, tall, L,
+  return { vale, lift, frame: cam => far(cam.position), H, land, solid, ceiling, dungeon: true, rig: K.rig, look: () => Math.atan2(Math.sin(player.rotation.y), -Math.cos(player.rotation.y)) * 180 / Math.PI, tall, L, sea: K.sea,
     // does a wall stand between the camera and this spot? js/marks/ asks, so no name shows through stone (G.open.hidden)
     hidden(eye, x, y, z) { const dx = x - eye.x, dy = y - eye.y, dz = z - eye.z, l = Math.hypot(dx, dz), n = Math.ceil(l / .4); for (let i = 1; i < n; i++) { const k = i / n, c = cell(eye.x + dx * k, eye.z + dz * k); if (c >= 0 && top[c] > eye.y + dy * k) return true; } return false; },
     // the sea around the floors: whoever jumps over a kerb falls in and climbs out where he last stood
