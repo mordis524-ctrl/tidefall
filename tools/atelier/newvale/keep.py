@@ -133,6 +133,7 @@ def hall(k):          # the lowest hall, half in the water: three great arches, 
         a, b = sorted((s * 5, s * 13.5)); y1 = -33 if s < 0 else -35.6
         k.bay(a, b, FOOT, y1, z, (s * 9.1, FOOT + .02, 5.3, 11.2), 1.5, 'deep', back=None, frame='shade', fw=.6, fd=.34, n=10, sill=False, reveal='slate', sharp=.95)
         with k.at(s * 13.5, 0, 10.6, s * 90): k.bay(-4.2, 4.2, FOOT, y1, 0, (0, -48.4, 3.4, 9.6), .5, 'deep', frame='shade', fw=.4, fd=.28, sill=False)
+        with k.at(s * 12.9, 0, 11.8, -s * 90): k.bay(-2.4, 2.4, FOOT, y1 - .9, 0, None, slot='slate')          # the inner face of the side wall
     # inside: a second row of arches, then darkness
     for c, w, h in ((0, 5.4, 11), (-9.1, 3.9, 9.2), (9.1, 3.9, 9.2)): k.bay(c - 4.6 - (abs(c) > 1) * .1, c + 4.6 + (abs(c) > 1) * .1, FOOT, -34, z - 4.6, (c, FOOT + .02, w, h), 1.6, 'slate', back='dark', reveal='deep', sill=False, frame='deep', fw=.4, fd=.25)
     k.bay(5, 13.6, FOOT, -32.9, 6.5, slot='deep'); k.bay(-13.6, -5, FOOT, -34, 6.5, slot='deep')
