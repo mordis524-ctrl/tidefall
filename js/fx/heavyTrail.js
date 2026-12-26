@@ -26,7 +26,7 @@ export function heavyTrail(body, pivot, hold) {
     update(dt, cutting, color) {
       if (!scene) { let o = body; while (o.parent) o = o.parent; if (!o.isScene) return; scene = o; scene.add(mesh); }
       pivot.updateWorldMatrix(true, false); const m = body.getWorldScale(s).x;
-      pivot.getWorldPosition(grip); dir.set(0, 1, 0).transformDirection(pivot.matrixWorld); tip.copy(grip).addScaledVector(dir, hi * m);
+      pivot.getWorldPosition(grip); if (hold.up) grip.y += hold.up();/* OPENCAM: how high he is off the ground right now */ dir.set(0, 1, 0).transformDirection(pivot.matrixWorld); tip.copy(grip).addScaledVector(dir, hi * m);
       for (const h of list) h.age += dt;
       if (cutting && was && dt > 0) for (let i = 1; i <= STEPS; i++) {   // the arc between two frames, not a straight line
         const k = i / STEPS; a.copy(was.grip).lerp(grip, k); b.copy(was.dir).lerp(dir, k).normalize();

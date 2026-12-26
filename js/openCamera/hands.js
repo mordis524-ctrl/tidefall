@@ -3,13 +3,15 @@
 import { CAMERA as C, KEYS, PAD, TRIGGER, WORDS } from '../data/openCamera.js';
 import { AIM, MOVE } from '../data/openCombat.js';
 import * as THREE from 'three';
+import { BUTTONS } from '../data/controller.js';
 import { padKeys } from '../controls/scheme.js';
 import { LIMITS } from '../controls/pad.js';
 import { pressMove, isMoveKey, setStick } from '../controls/moveKeys.js';
 
+const NAMES = Object.keys(BUTTONS);
 export function createHands(O) {
   const { G, st, game, rig } = O, { renderer, drink, cast, stage } = game, cv = renderer.domElement, typing = e => !!e.target?.closest?.('input,textarea,select,[contenteditable]'), off = new AbortController(), on = (t, f) => addEventListener(t, f, { capture: true, passive: false, signal: off.signal });
-  let caught = false, mine = false, asked = 0, mx = 0, my = 0, flickX = 0, flickT = 0, rest = 9, side = 0, want = null, wantT = 0, push = 1, stickRested = true, again = 0, tapped = '', tapT = 9, flicked = null, flickAge = 9, out = false, row = 9; const down = new Set();
+  let caught = false, mine = false, asked = 0, mx = 0, my = 0, flickX = 0, flickT = 0, rest = 9, side = 0, want = null, wantT = 0, push = 1, stickRested = true, again = 0, tapped = '', tapT = 9, flicked = null, flickAge = 9, out = false, row = 9, holding = false; const down = new Set();
   Object.assign(LIMITS, TRIGGER);
   const hint = document.createElement('div'); hint.id = 'ocCatch'; hint.textContent = WORDS.click; hint.hidden = true; document.body.append(hint);
   const world = e => e.target === cv || e.target === document.body || e.target === hint, eat = e => { e.preventDefault(); e.stopImmediatePropagation(); };
@@ -48,10 +50,10 @@ export function createHands(O) {
   // ---------- one press, wherever it came from ----------
   function press(what) {
     if (!what || !O.playing) return;
-    if (what === 'light' || what === 'heavy') O.fight.press(what); else if (what === 'jump') { if (O.screen.settings.jump) O.jump.press(); } else if (what === 'dodge') remember('dodge'); else if (what === 'lock') O.fight.lock();
+    if (what === 'light') O.fight.press(); else if (what === 'jump') { if (O.screen.settings.jump) O.jump.press(); } else if (what === 'dodge') remember('dodge'); else if (what === 'lock') O.fight.lock();
     else if (what === 'use') use(); else if (what === 'potion') drink(); else if ('QWER'.includes(what)) remember(what); else return false; return true;
   }
-  function release(what) { if (what === 'light' || what === 'heavy') O.fight.release(what); else if (what === 'jump') O.jump.release(); }
+  function release(what) { if (what === 'light') O.fight.release(); else if (what === 'jump') O.jump.release(); }
   // a dodge or a skill pressed a moment too early is played as soon as it can be
   function remember(what) { want = what; wantT = .22; keys(); }
   function keys() {
@@ -70,7 +72,7 @@ export function createHands(O) {
     const h = !play || caught || !!padKeys(); if (hint.hidden !== h) hint.hidden = h;
   })();
   const api = {
-    get caught() { return caught; }, get rest() { return rest; }, get side() { return side; }, get pad() { return !!padKeys(); }, get push() { return padKeys() ? push : 1; }, press, release, keys, use,
+    get caught() { return caught; }, get rest() { return rest; }, get side() { return side; }, get pad() { return !!padKeys(); }, get push() { return padKeys() ? push : 1; }, get holding() { return holding && !!padKeys(); }, press, release, keys, use,
     // once a frame: the picture turns by what the hand did since the last one
     look(dt) {
       if (stage?.active) return; const S = O.screen.settings, play = O.playing; rest += dt; row += dt;
@@ -87,9 +89,11 @@ export function createHands(O) {
         else if (!O.fight.locked) { const k = r.far ** C.curve / r.far; rig.turn(r.x * k * C.stick[0] * S.speed * dt, r.y * k * C.stick[1] * S.speed * dt * (S.flip ? -1 : 1)); rest = 0; }
       } if (r.far < AIM.flickRest) stickRested = true;
       push = f; if (S.tap) flick(s.left, f, dt);
-      for (const [b, what] of Object.entries(PAD)) {
-        if (s.hit[b]) { if (what === 'zoom') O.screen.nextZoom(); else if (what === 'use') { if (!use() && S.jump && !Object.values(PAD).includes('jump')) press('jump'); } else if (!press(what)) G.pad.do[what]?.(s); }
-        if (s.up[b]) release(what === 'use' ? 'jump' : what);
+      // with `more` held a button that has a second job does that one. What went down with it is let go with it too
+      const more = Object.keys(PAD).find(b => PAD[b] === 'more'); holding = !!(more && s.down[more]);
+      for (const b of NAMES) {
+        const what = holding && PAD['more+' + b] || PAD[b]; if (s.hit[b] && what && what !== 'more') { if (what === 'zoom') O.screen.nextZoom(); else if (what === 'use') { if (!use() && S.jump && !Object.values(PAD).includes('jump')) press('jump'); } else if (!press(what)) G.pad.do[what]?.(s); }
+        if (s.up[b]) for (const w of new Set([PAD[b], PAD['more+' + b]])) if (w) release(w === 'use' ? 'jump' : w);
       }
     },
     stop() { going = false; for (const k in TRIGGER) delete LIMITS[k]; off.abort(); letGo(); hint.remove(); },

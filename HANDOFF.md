@@ -1,5 +1,11 @@
 # Handoff
 
+## 2026-12-25 (night) - Claude (Opus 5.6): open camera, third version, on main, off (`openCamera`)
+- **New:** a looser Warrior (hips, chest, shoulder, arm and blade one after the other, springs on top), the owner's new buttons with L2 held for two more abilities, no heavy attack, real falling (hurts from 4 m, dead from 14 m), hits that land (only hero and enemy stop, pushed along the cut, the third throws small ones up). Details: docs/OPEN_CAMERA.md, "Dec 25, night".
+- **Checked:** `node tools/open/combo.mjs, move.mjs, falls.mjs`, `input.mjs` (all parts), `late.mjs` (nothing built late in 19 camps), `off.mjs` (six pages with the switch off load none of it).
+- **Not checked:** a real controller, a person playing, real FPS, sounds by ear, a blind score.
+- **Next:** his answers on top of docs/TEST_LINKS.md, then ChatGPT's three swords (`chat/closeup-weapons`).
+
 ## 2026-12-25 (afternoon) - Claude (Opus 5.6): a camera behind the hero, 3-hit attacks and a jump, off (`openCamera`)
 - **New:** the test the owner asked for, only in the Dandledown, only the Warrior, only alone. What is in, how it hangs together, what it costs and what is next: docs/OPEN_CAMERA.md.
 - **Checked:** real key presses, mouse and a pretend controller (running, menus, edges, 300 jumps, dying, a camp of five, pressing, holding and switching), nothing missing behind hills in 60 views, six pages with the switch off.

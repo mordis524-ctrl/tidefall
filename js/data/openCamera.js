@@ -43,19 +43,21 @@ export const SAVED = 'tf_open_camera2';          // 2: he starts farther back th
 
 // ---------- keys: by where they sit on the keyboard ----------
 // What everybody starts with. In Settings each can be changed (js/openCamera/buttons.js)
-export const KEYS = { Mouse0: 'light', Mouse2: 'heavy', Mouse1: 'lock', KeyX: 'use', Space: 'jump', KeyQ: 'Q', KeyF: 'W', KeyE: 'E', KeyR: 'R', Digit2: 'potion', ShiftLeft: 'dodge' };
+export const KEYS = { Mouse0: 'light', Mouse1: 'lock', KeyX: 'use', Space: 'jump', KeyQ: 'Q', KeyF: 'W', KeyE: 'E', KeyR: 'R', Digit2: 'potion', ShiftLeft: 'dodge' };
 export const KEY_WORDS = { Mouse0: 'Left click', Mouse1: 'Middle click', Mouse2: 'Right click', Mouse3: 'Mouse 4', Mouse4: 'Mouse 5', Space: 'Space', ShiftLeft: 'Shift', ShiftRight: 'Right Shift', ControlLeft: 'Ctrl', AltLeft: 'Alt', CapsLock: 'Caps', Backquote: '`', Minus: '-', Equal: '=', Comma: ',', Period: '.', Slash: '/', Semicolon: ';', Quote: "'", BracketLeft: '[', BracketRight: ']', Backslash: '\\' };
 export const KEEP_KEYS = /^(Key[WASDIMJ]|Arrow|Tab|Escape|F\d|Meta|Enter|Alt|Control)/;          // running, the windows and the browser need these
-export const BUTTONS_SAVED = 'tf_open_buttons';
+export const BUTTONS_SAVED = 'tf_open_buttons2';          // 2: the layout of Dec 25, 7:30 pm. Older choices don't fit it any more
 // [what, its name, 'pad' = only a controller has it]
-export const ACTIONS = [['light', 'Attack'], ['Q', ''], ['W', ''], ['E', ''], ['R', ''], ['dodge', 'Dash'], ['potion', 'Potion'], ['use', 'Talk, pick up, open'], ['jump', 'Jump'], ['heavy', 'Heavy hit'], ['lock', 'Lock on to an enemy'], ['zoom', 'Camera distance', 'pad']];
+export const ACTIONS = [['light', 'Attack'], ['Q', ''], ['W', ''], ['E', ''], ['R', ''], ['dodge', 'Dash'], ['potion', 'Potion'], ['use', 'Talk, pick up, open'], ['jump', 'Jump'], ['lock', 'Lock on to an enemy'], ['more', 'Hold for more abilities', 'pad'], ['zoom', 'Camera distance', 'pad']];
 export const SCHEME = {
   name: 'Open camera', labels: { Q: 'Q', W: 'F', E: 'E', R: 'R', S: 'Shift' }, abilities: {}, cursorReachM: 5, clickSpotM: 1.6,
   help: [],          // buttons.js writes it
 };
 // ---------- the controller ----------
-// The owner's own layout (Dec 25, 6 pm, PlayStation words): Square hits, X does everything one can touch and jumps where there is nothing, Triangle, Circle
-// and R2 = three abilities, R1 = the ultimate, potion on the cross. L1 and L2 are extras to try: dash, heavy hit.
-export const PAD = { west: 'light', south: 'use', north: 'Q', east: 'W', r2: 'E', r1: 'R', l1: 'dodge', l2: 'heavy', right: 'potion', l3: 'zoom', r3: 'lock', start: 'pause', select: 'map', up: 'bag', down: 'journal' };
-export const TRIGGER = { r2: [.25, .15], l2: [.25, .15] };          // a trigger counts from this far down, and is let go under that
-export const WORDS = { title: 'Camera', click: 'Click to look around', light: 'Light', heavy: 'Heavy', jump: 'Jump', dodge: 'Dodge', lock: 'Lock on', skills: 'Skills', use: 'X', talk: 'Talk, pick up', ultimate: 'Ultimate', jumpToo: 'Talk or jump', dash: 'Dash' };
+// The owner's own layout (Dec 25, 7:33 pm, PlayStation words): Square hits, X does everything one can touch and jumps where there is nothing, Circle dashes,
+// Triangle = his favorite ability, R1 = potion, R2 = the ultimate, and with L2 held Triangle and Circle are the other two abilities. 'more+north' = the button that
+// is called `more` is held and north is pressed. Everything else works as always while it is held. L2 with X or Square is free for later, so are L1 and the cross
+// to the right.
+export const PAD = { west: 'light', south: 'use', east: 'dodge', north: 'Q', r1: 'potion', r2: 'R', l2: 'more', 'more+north': 'W', 'more+east': 'E', l3: 'zoom', r3: 'lock', start: 'pause', select: 'map', up: 'bag', down: 'journal' };
+export const TRIGGER = { r2: [.45, .2], l2: [.25, .15] };          // a trigger counts from this far down, and is let go under that. R2 a bit deeper: nobody wants to lose the ultimate to a tight grip
+export const WORDS = { title: 'Camera', click: 'Click to look around', light: 'Attack', more: 'Hold: more abilities', jump: 'Jump', dodge: 'Dodge', lock: 'Lock on', skills: 'Skills', use: 'X', talk: 'Talk, pick up', ultimate: 'Ultimate', jumpToo: 'Talk or jump', dash: 'Dash' };

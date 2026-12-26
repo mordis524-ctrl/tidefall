@@ -16,9 +16,8 @@ if (want.includes('camera')) {
 if (want.includes('fight')) {
   const name_ = 'camp', camp = async (x, z, yaw) => { await go(x, z, yaw, 13, 6); await ev(() => { for (const e of tfOpen.enemies) if (!e.lab && !e.dead) { e.g.removeFromParent(); e.dead = 1; } tfLand.camps.reset(); tfOpen.st.invuln = 50; }); await G.step(34, false); console.log(name_ ?? '', 'enemies near', await ev(() => tfOpen.foes(20).length)); };
   await camp(14, 65, 0); await ev(() => tfOpen.hands.press('light')); await series('fight_1_holding_the_light_button', 12, 4); await ev(() => tfOpen.hands.release('light'));
-  await camp(-34, 71, 0); await series('fight_2_light_light_heavy', 12, 4, i => ev(i => { const h = tfOpen.hands; if (i === 0 || i === 3) { h.press('light'); h.release('light'); } if (i === 6) { h.press('heavy'); h.release('heavy'); } }, i));
-  await camp(36, 39, 0); await series('fight_3_jump_and_heavy_hit_down', 8, 4, i => ev(i => { const h = tfOpen.hands; if (i === 0) h.press('jump'); if (i === 3) h.press('heavy'); if (i === 5) { h.release('heavy'); h.release('jump'); } }, i));
-  await camp(-46, 39, 0); await ev(() => { tfOpen.fight.lock(); }); await hold('KeyD'); await series('fight_4_locked_on_and_running_around_him', 8, 7); await let_('KeyD');
+  await camp(36, 39, 0); await series('fight_2_jump_and_hit', 8, 4, i => ev(i => { const h = tfOpen.hands; if (i === 0) h.press('jump'); if (i === 2) h.press('light'); if (i === 4) { h.release('light'); h.release('jump'); } }, i));
+  await camp(-46, 39, 0); await ev(() => { tfOpen.fight.lock(); }); await hold('KeyD'); await series('fight_3_locked_on_and_running_around_him', 8, 7); await let_('KeyD');
 }
 console.log([...new Set(G.errs)].filter(e => !/value of undefined/.test(e)).slice(0, 6).join('\n') || 'no errors'); await G.close();
 const py = `import sys,json\nfrom PIL import Image\nout,S=sys.argv[1],json.loads(sys.argv[2])\nfor n,L in S:\n  W=Image.new('RGB',(4*480,((len(L)+3)//4)*270))\n  for i,f in enumerate(L): W.paste(Image.open(out+'/'+f).resize((480,270)),((i%4)*480,(i//4)*270))\n  W.save(out+'/'+n+'.jpg',quality=90)`; execFileSync('python3', ['-c', py, out, JSON.stringify(sheets)]); for (const [, L] of sheets) for (const f of L) fs.unlinkSync(path.join(out, f));
