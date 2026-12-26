@@ -33,7 +33,8 @@ export function nearPaint({ land, veil, wide, field, here, cardYaw, fightLow, ah
       vec2 tfCell(float c,vec2 q){ return (vec2(mod(c,8.),7.-floor(c/8.))+q)*.125; }\n` + sh.vertexShader
       .replace('#include <uv_vertex>', `#include <uv_vertex>
         float role=floor(mid.w+.001),own=fract(mid.w); bool head=role==1.,stem=role==2.; vec3 at=(modelMatrix*vec4(instanceMatrix[3].xyz,1.)).xyz; float hw=max(.05,length(instanceMatrix[1].xyz)); vMix=0.; vUvB=vec2(0.); vUp=vec3(uv.y,own,hw);
-        { vec2 q=(at.xz-field.xy)/field.zw; vec3 g=textureLod(soil,vec2(q.x,1.-q.y),1.).rgb; vTint=vec4(g*what.y,stem?2.:1.); if(!stem&&!head) vMapUv=vUvB=tfCell(${GREEN0}.+what.x-12.,uv); vBelow=tfDeep(at.y); }`)
+        { vec2 q=(at.xz-field.xy)/field.zw; vec3 g=textureLod(soil,vec2(q.x,1.-q.y),1.).rgb; vTint=vec4(g*what.y,stem?2.:1.); if(!stem&&!head) vMapUv=vUvB=tfCell(${GREEN0}.+what.x-12.,uv); vBelow=tfDeep(instanceMatrix[3].y); }          // shade and depth are measured in the land's own heights: the land moves up and down with the hero
+`)
       .replace('#include <beginnormal_vertex>', 'vec3 objectNormal=vec3(0.,1.,0.);')
       .replace('#include <defaultnormal_vertex>', 'vec3 transformedNormal=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz);')
       .replace('#include <begin_vertex>', `vec3 transformed=position; {
@@ -52,7 +53,7 @@ export function nearPaint({ land, veil, wide, field, here, cardYaw, fightLow, ah
           else { float g=acos(c)/.392699,g0=min(3.,floor(g)); vMix=smoothstep(.18,.82,g-g0)+.0001; vMapUv=tfCell(what.z*5.+g0,uv); vUvB=tfCell(what.z*5.+g0+1.,uv);
             vec3 world=A*size*(spike*.98+ball*.62+cup*.46+.19*(1.-max(spike,max(ball,cup))))+(R*position.x+T*position.y)*size; transformed=bud+world*I/I2;
             float sun=max(0.,dot(A,shL)),through=pow(max(0.,dot(-V,shL)),2.); vTint=vec4(vec3(what.y*(.74+.20*sun+.24*dice2)*mix(.80,1.06,clamp((tall-.5)*1.7,0.,1.)))+through*vec3(.34,.26,.12),0.); } }
-        { vec3 sh=tfShade(at); if(head) sh=mix(vec3(dot(sh,vec3(.34))),sh,.55)*.72+.30; vTint.rgb*=sh; }          // petals let light through: they never go as dark and blue as the lawn
+        { vec3 sh=tfShade(instanceMatrix[3].xyz); if(head) sh=mix(vec3(dot(sh,vec3(.34))),sh,.55)*.72+.30; vTint.rgb*=sh; }          // petals let light through: they never go as dark and blue as the lawn
         if(role<.5){ transformed.y*=press; transformed.xz-=toCam.xz/away*position.y*press*hw*.85*clamp(toCam.y/away,0.,.8)/max(.05,length(instanceMatrix[0].xyz)); }          // seen from higher up the blades lean away, so one looks at them and not between them
         float w=sin(nTime*1.9+at.x*.5+at.z*.35+own*1.7)*.5+.5*sin(nTime*4.1+at.x*2.+own*5.); tall*=low; transformed.x+=tall*(.05*w+.24*gust); transformed.z+=tall*.03*sin(nTime*2.3+at.z*.9+own*4.); transformed.xz+=normalize(off+vec2(.01))*near*.6*tall;
         transformed*=smoothstep(1.4,3.6,away);                                 // nothing right in front of the lens
@@ -62,7 +63,7 @@ export function nearPaint({ land, veil, wide, field, here, cardYaw, fightLow, ah
         { vec4 a=texture2D(map,vMapUv),b=texture2D(map,vUvB); vec4 K=mix(a,b,vMix);
         if(vTint.a>1.5) diffuseColor=vec4(vTint.rgb,1.);
         else if(vTint.a>.5){ float up=smoothstep(.0,.85,vUp.x),k=a.r; vec3 g=vTint.rgb; g=mix(g,g*mix(${v3(N.cool)},${v3(N.warm)},a.g)*1.9,.50); diffuseColor.a*=a.a; diffuseColor.rgb=g*mix(${v3(N.foot)}*2.,${v3(N.tip)}*2.,up)*(.74+.40*k); }          // from the color of the ground at the foot, a little darker, to a tip the sun shines through
-        else { diffuseColor.a*=K.a; diffuseColor.rgb*=K.rgb*vTint.rgb*${f(N.bright)}; } }
+        else { diffuseColor.a*=K.a; vec3 p=K.rgb*vTint.rgb*${f(N.bright)}; diffuseColor.rgb*=max(vec3(0.),mix(vec3(dot(p,vec3(.3,.55,.15))),p,${far ? f(N.farRich) : '1.08'})); } }
         ${far ? 'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.50,.66,.62),.26*smoothstep(35.,130.,length(vViewPosition)));' : ''}`)
       .replace('#include <opaque_fragment>', 'outgoingLight=mix(outgoingLight,vec3(.42,.56,.86),vBelow);\n#include <opaque_fragment>')
       .replace('#include <normal_fragment_begin>', 'vec3 normal=normalize(vNormal); vec3 nonPerturbedNormal=normal;');
