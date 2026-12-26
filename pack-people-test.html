@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Tidefall: background people from the free packs</title>
+<!-- Six bodies, three color sets each. Drag = look around, wheel = nearer. ?do=walk|talk|arms  ?set=0..2  ?far=2  ?only=man  ?hero = the Warrior beside them -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=Nunito:wght@700&display=swap">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+import { stage, bar, tags, scene, camera, T } from './js/packs/stage.js'; import { createPackPeople } from './js/packs/people.js'; import { PACK_PEOPLE } from './js/data/packPeople.js';
+const q = new URLSearchParams(location.search), ids = Object.keys(PACK_PEOPLE).filter(i => !q.get('only') || q.get('only').split(',').includes(i)), S = stage({ at: [0, +(q.get('y') || .95), 0], far: +(q.get('far') || 7), turn: +(q.get('turn') || 0), up: +(q.get('up') || .16) });
+let doing = q.get('do') || '', set = +(q.get('set') || 0), folk = null, hero = null; const X = i => (i - (ids.length - 1) / 2) * 1.35;
+async function dress(n) { set = n; const next = await createPackPeople({ scene, people: ids.map((look, i) => ({ look, set: n, at: [X(i), 0] })) }); folk?.dispose(); folk = next; act(doing); }
+function act(n) { doing = n; for (const m of folk.list) m.play(n || m.def.idle); }
+await dress(set);
+const ui = bar('Background people', 'Drag to look around, mouse wheel to go nearer. These are for the crowd, not for people who matter to the story.');
+ui.row('Moves', [['Standing', () => act('')], ['Walking', () => act('walk')], ['Talking', () => act('talk')], ['Arms crossed', () => act('arms')]], ['', 'walk', 'talk', 'arms'].indexOf(doing));
+ui.row('Clothes', [0, 1, 2].map(n => ['Colors ' + (n + 1), () => dress(n)]), set);
+async function warrior() { if (hero) { hero.visible = !hero.visible; return; } const { needModel, spawnModel, MODELS } = await import('./js/models.js'); hero = new T.Group(); hero.position.set(X(ids.length), 0, 0); scene.add(hero); await needModel('heroSolar'); const b = spawnModel('heroSolar'); if (b) { hero.add(b.group || b.g || b.root || b); globalThis.heroBody = b; } }
+ui.row('How near', [['The whole row', () => { S.cam.far = 7; S.cam.at.y = .95; }], ['Like in the game', () => { S.cam.far = 4.2; S.cam.at.y = 1.1; S.cam.up = .2; }], ['Face to face', () => { S.cam.far = 1.7; S.cam.at.set(X(0), 1.45, 0); S.cam.up = .02; }]], null);
+const names = tags(ids.map((id, i) => [PACK_PEOPLE[id].say, () => new T.Vector3(X(i), -.06, .2)]));
+globalThis.page = { S, act, dress, get folk() { return folk; } }; S.run(dt => { folk.update(dt); names(); });
+</script></html>
