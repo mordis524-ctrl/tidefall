@@ -19,7 +19,7 @@ export function createDummies(O) {
   const { game, enemies } = O, all = []; let wait = 0;
   function put(k) {
     const [x, z, turn] = YARD[k]; game.makeEnemy('sailor', x, z); const e = enemies[enemies.length - 1]; if (e.mdl?.body) e.mdl.body.visible = false;
-    for (const c of e.g.children) if (c.isSprite) c.visible = false; const body = look(), hang = new THREE.Group(); hang.add(body); e.g.add(hang); Object.assign(e, { lab: true, hp: 99999, max: 99999, spd: 0, baseSpd: 0, elite: null });
+    for (const c of e.g.children) if (c.isSprite) c.visible = false; const body = all[k]?.body || look() /* SPEED: he keeps his straw when he is put up again */, hang = new THREE.Group(); hang.add(body); e.g.add(hang); Object.assign(e, { lab: true, hp: 99999, max: 99999, spd: 0, baseSpd: 0, elite: null });
     all[k] = { e, x, z, turn, body, hang, a: 0, b: 0, va: 0, vb: 0 };
   }
   return {

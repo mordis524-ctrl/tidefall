@@ -3,6 +3,7 @@ import { createAtlas } from '../map/atlas.js';
 import { graphics } from '../graphics/preferences.js';
 import { sendOne } from '../graphics/sendSoon.js';   // SPEED
 import { softBuild } from '../graphics/softBuild.js';   // SPEED
+import { boneTidy } from '../graphics/boneTidy.js';   // SPEED: long play
 import { lookFor } from '../data/zoneLooks.js';
 import { actorLight } from '../graphics/actors.js';
 import { breeze } from '../graphics/materials.js';
@@ -185,7 +186,7 @@ function frame(_,hidden){if(!coverUp())/* OPENCAM: behind the loading screen thi
   updateHud(dt);
   petFollow.update(dt,!!G.hero&&!G.showcase&&!G.paused);
   bossScene.clean();   // THE NEW KEEP: a dying boss is alone in the picture
-  if(!hidden)picture(dt);   // GRAPHICS
+  if(!hidden)picture(dt);boneTidy(dt);   // GRAPHICS
   if(!hidden)G.film?.drawn();   // SCENE VIEWER
   keepShaders();   // SPEED
   G.vale?.restore(camera);G.demo?.restore(camera);

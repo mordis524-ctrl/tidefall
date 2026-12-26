@@ -6,7 +6,9 @@ import { soulBonus } from '../souls/soulState.js';
 import { G, coins, gLoot, num, pickUp, player, pots, st, stones, updPots } from './index.js';
 
 // Coins fly to the hero, picked gear is collected on arrival, potions on touch.
-export function updatePickups(dt){const pp=player.position;
+const LONG=240,FAR=70;let look=0;   // SPEED, long play: in a big open land, coins and potions that have been lying around for four minutes and are far behind him go away, or they pile up all evening
+function sweep(dt){if((look-=dt)>0)return;look=3;const pp=player.position;for(const [L,m] of [[coins,c=>c.m],[pots,q=>q.g]])for(let i=L.length-1;i>=0;i--){const o=m(L[i]);if(L[i].t>LONG&&Math.hypot(o.position.x-pp.x,o.position.z-pp.z)>FAR){scene.remove(o);L.splice(i,1);}}}
+export function updatePickups(dt){const pp=player.position;if(G.vale)sweep(dt);
   for(let i=coins.length-1;i>=0;i--){const c=coins[i];c.t+=dt;c.m.rotation.z+=dt*5;
     if(c.vy>-9&&c.m.position.y>.35){c.vy-=12*dt;c.m.position.y=Math.max(.35,c.m.position.y+c.vy*dt);}
     const d=c.m.position.distanceTo(pp);if(d<4&&c.t>.4)c.m.position.lerp(pp,Math.min(1,dt*8));

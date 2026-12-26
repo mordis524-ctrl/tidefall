@@ -61,8 +61,9 @@ export function inside(m, x, z, pad = 0) {
 }
 
 // ---- wet ground: glossy pools with a wobbly edge and slow rings ----
+const POOL_SHAPE = flat(2.3, 2.3, 10);   // SPEED: one shape for every giant that ever comes, not a new one each time
 export function createPools(scene, look) {
-  const live = [], geo = flat(2.3, 2.3, 10);
+  const live = [], geo = POOL_SHAPE;
   function add(x, z, r, life, pop = .35) {
     const u = { time: { value: Math.random() * 9 }, a: { value: 0 }, seed: { value: Math.random() * 40 }, deep: { value: C(look.deep) }, body: { value: C(look.body) }, foam: { value: C(look.foam) } };
     const m = new T.Mesh(geo, new T.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, toneMapped: false, vertexShader: 'varying vec2 p;void main(){p=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -79,12 +80,13 @@ export function createPools(scene, look) {
 
 // ---- flying bits: stone chips, splinters, drops, dust, leaves. One instanced mesh per kind ----
 const KINDS = { chip: () => new T.DodecahedronGeometry(.5, 0), drop: () => new T.IcosahedronGeometry(.5, 1), dust: () => new T.PlaneGeometry(1.5, 1.5), leaf: () => new T.ConeGeometry(.45, 1, 3).scale(1, 1, .25), wisp: () => new T.OctahedronGeometry(.5, 0) };
+const BITS = {}, bitShape = kind => BITS[kind] ??= KINDS[kind]();   // SPEED: the same for every giant
 let puffMap = null;   // one soft, lumpy cloud, drawn once
 function puff() { if (puffMap) return puffMap; const cv = document.createElement('canvas'); cv.width = cv.height = 64; const c = cv.getContext('2d'); for (const [x, y, r, a] of [[32, 34, 26, .75], [22, 26, 16, .6], [42, 24, 17, .6], [30, 44, 16, .5], [46, 40, 13, .5]]) { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(255,255,255,${a})`); g.addColorStop(.55, `rgba(255,255,255,${a * .55})`); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, 64, 64); } return puffMap = new T.CanvasTexture(cv); }
 export function createBits(scene, most = 220) {
   const sets = {}, o = new T.Object3D(), col = new T.Color(); let hx = 0, hz = 0;   // BLOOM: where solid bits hang. A land with real heights lifts them by the ground under that point (js/land/lift.js)
   const set = kind => sets[kind] ??= (() => { const soft = kind === 'dust', mat = kind === 'chip' || kind === 'leaf' ? new T.MeshToonMaterial({ color: '#fff' }) : new T.MeshBasicMaterial({ color: '#fff', transparent: true, opacity: soft ? .5 : .9, depthWrite: false, toneMapped: kind !== 'wisp', ...(soft ? { map: puff() } : {}) });
-    const m = new T.InstancedMesh(KINDS[kind](), mat, most); m.frustumCulled = false; m.count = 0; m.renderOrder = soft ? 5 : 4; m.setColorAt(0, col.set('#fff')); scene.add(m); return { m, list: [] }; })();
+    const m = new T.InstancedMesh(bitShape(kind), mat, most); m.frustumCulled = false; m.count = 0; m.renderOrder = soft ? 5 : 4; m.setColorAt(0, col.set('#fff')); scene.add(m); return { m, list: [] }; })();
   // spray(kind, x, y, z, how many, colors, { speed, up, size, life, spread, pull, dir: [x, z], drag })
   function spray(kind, x, y, z, n, colors, s = {}) {
     const L = set(kind).list, list = Array.isArray(colors) ? colors : [colors];
@@ -101,8 +103,9 @@ export function createBits(scene, most = 220) {
 }
 
 // ---- rings that run out over the ground when something heavy lands ----
+const SHOCK_SHAPE = new T.RingGeometry(.80, 1, 56, 2).rotateX(-Math.PI / 2);
 export function createShocks(scene) {
-  const geo = new T.RingGeometry(.80, 1, 56, 2).rotateX(-Math.PI / 2), live = [];
+  const geo = SHOCK_SHAPE, live = [];
   return {
     add(x, z, r0, r1, life, color, a = .9) { const m = new T.Mesh(geo, new T.MeshBasicMaterial({ color: C(color), transparent: true, opacity: a, depthWrite: false, toneMapped: false, side: T.DoubleSide })); m.position.set(x, .12, z); m.renderOrder = 3; scene.add(m); live.push({ m, r0, r1, life, a, t: 0 }); },
     update(dt) { for (let i = live.length - 1; i >= 0; i--) { const s = live[i]; s.t += dt; const k = Math.min(1, s.t / s.life), e = 1 - (1 - k) ** 2; s.m.scale.setScalar(s.r0 + (s.r1 - s.r0) * e); s.m.material.opacity = s.a * (1 - k) ** 1.4; if (k >= 1) { s.m.removeFromParent(); s.m.material.dispose(); live.splice(i, 1); } } },
