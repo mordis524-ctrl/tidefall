@@ -31,18 +31,21 @@ export function createOpen(game) {
   const { G, st, player, enemies, camera, scene, coop, NEW, heroModel, bossScene } = game, lift = G.vale?.lift; if (!lift || coop.on) return null;
   const { H, land } = lift.H ? { H: lift.H, land: G.vale.land } : {}, solid = createSolid({ land, H, mill: NEW.windmill }), height = (x, z, y) => solid(x, z, lift.hero.under, y), ceiling = (x, z) => { if (!lift.hero.under) return 1e9; const d = H.deckAt(x, z); return d === null || d === undefined ? 1e9 : d - 1.9; }, rig = createRig(height, ceiling), P = player.position;
   const html = document.documentElement, plain = { fov: camera.fov, near: camera.near }, moved = { x: 0, z: 0 };
-  // the real shape of the cliffs, for the camera: a few pieces per frame, so nobody waits for it
-  const ROCK = new Set(['cliffsfar', 'scree']); let rock = null;
-  function learnRock() {
-    if (!rock) { rock = []; for (const r of scene.children) if (r.userData.tfLand) r.traverse(o => { if (o.isInstancedMesh && ROCK.has(o.name)) for (let i = 0; i < o.count; i++) rock.push([o, i]); }); if (!rock.length) { rock = null; return; } rock.sort(([a, i], [b, j]) => gap(b, j) - gap(a, i)); }
-    for (const end = performance.now() + 2; rock.length && performance.now() < end;) { const [o, i] = rock.pop(), g = o.geometry; solid.learn(g.attributes.position.array, g.index.array, o.instanceMatrix.array.subarray(i * 16, i * 16 + 16)); }
+  // the real shape of all the rock, for the camera: a few pieces per frame, the nearest first, so nobody waits for it. Looked for again now and then, because some models arrive late
+  const ROCK = /^(cliffsfar|scree|rocks|wetRocks|eyebrow|lip|thorn[AB]|squeeze:(Rock|Over)|cavernGate|find:(boots|mouse|swing|bed|mountain))$/, known = new WeakSet(), jobs = []; let again = 0, shape = null;
+  const nameOf = o => { for (let q = o; q; q = q.parent) if (q.name) return q.name; return ''; }, M1 = new THREE.Matrix4(), M2 = new THREE.Matrix4(), V = new THREE.Vector3();
+  function learnRock(d) {
+    if ((again -= d) < 0) { again = jobs.length ? 1 : 4; const n = jobs.length; for (const r of scene.children) if (r.userData.tfLand) r.traverse(o => { if (!o.isMesh || known.has(o) || !ROCK.test(nameOf(o)) || !o.geometry.attributes.position || o.material.isShaderMaterial || o.material.transparent || o.userData.ol) return; known.add(o); const g = o.geometry, tri = (g.index ? g.index.count : g.attributes.position.count);
+        o.updateWorldMatrix(true, false); M1.copy(r.matrixWorld).invert().multiply(o.matrixWorld); for (let i = 0; i < (o.isInstancedMesh ? o.count : 1); i++) { const m = M1.clone(); if (o.isInstancedMesh) { o.getMatrixAt(i, M2); m.multiply(M2); } g.boundingSphere || g.computeBoundingSphere(); V.copy(g.boundingSphere.center).applyMatrix4(m); for (let from = 0; from < tri; from += 1800) jobs.push({ g, m, i, o, from, to: Math.min(tri, from + 1800), far: Math.max(0, Math.hypot(V.x - P.x, V.z - P.z) - g.boundingSphere.radius) }); } }); if (jobs.length > n) jobs.sort((a, b) => b.far - a.far || b.from - a.from); }
+    for (const end = performance.now() + 2; jobs.length && performance.now() < end;) { const j = jobs.pop(), A = j.g.attributes.position; 
+      if (!shape || shape.o !== j.o || shape.i !== j.i) { const W = new Float32Array(A.count * 3); for (let k = 0; k < A.count; k++) { V.fromBufferAttribute(A, k).applyMatrix4(j.m); W[k * 3] = V.x; W[k * 3 + 1] = V.y; W[k * 3 + 2] = V.z; } shape = { o: j.o, i: j.i, W, index: j.g.index ? j.g.index.array : Uint32Array.from({ length: A.count }, (_, k) => k) }; }
+      solid.learn(shape.W, shape.index, j.from, j.to); }
   }
-  const gap = (o, i) => Math.hypot(o.instanceMatrix.array[i * 16 + 12] - P.x, o.instanceMatrix.array[i * 16 + 14] - P.z);
-  let y = null, was = { x: P.x, z: P.z }, v = { x: 0, z: 0 }, free = false, calm = 0, rested = 9, held = 0, dt = .016, ended = false;
+  let swing = 0, y = null, was = { x: P.x, z: P.z }, v = { x: 0, z: 0 }, free = false, calm = 0, rested = 9, held = 0, dt = .016, ended = false;
 
   const O = {
     game, G, st, player, P, enemies, eye: camera, scene, rig, H, land, lift, height, solid, coop, NEW, wrap, turned,
-    get dt() { return dt; }, get base() { return lift.base; }, ground: (x, z) => H.heightAt(x, z, lift.hero.under),
+    get dt() { return dt; }, get rockLeft() { return jobs.length || !again ? jobs.length : 0; }, get base() { return lift.base; }, ground: (x, z) => H.heightAt(x, z, lift.hero.under),
     // who may turn the camera and fight right now: nobody while a window, a film, a talk or a loading screen is up
     get playing() { return !!G.hero && G.running && !G.paused && !st.dead && !O.busy; },
     get busy() { return menuOpen() || titleHolds() || coverUp() || !!bossScene?.active || !!G.film || html.classList.contains('qTalking') || html.classList.contains('landFilmOn') || document.body.classList.contains('led') || !!document.querySelector('dialog[open],#inv.open,#hatch.on') || G.vale.views?.filming(); },
@@ -54,7 +57,8 @@ export function createOpen(game) {
   O.run = createMove(); O.body = createBody(O); O.jump = createJump(O); O.fight = createFight(O); O.hands = createHands(O); O.screen = createScreen(O); O.hide = createHide(O, G.vale.root); O.tidy = createTidy(O); O.dummies = createDummies(O);
   lend(SCHEME); setTurn((x, z, to) => turned(x, z, rig.yaw, to)); html.classList.add('openCam');
   // the first look is into the land, at the windmill. (He stood with his back to it, three meters from the way out, and a few swings carried him through it)
-  { const m = land.solids.find(s => s.kind === 'mill'); if (m && Math.hypot(m.x - P.x, m.z - P.z) > 30) player.rotation.y = Math.atan2(m.x - P.x, m.z - P.z); const F = Math.sin(player.rotation.y), Z = Math.cos(player.rotation.y); rig.look(Math.atan2(F, -Z) * DEG); }
+  function lookIn() { const m = land.solids.find(s => s.kind === 'mill'); if (m && Math.hypot(m.x - P.x, m.z - P.z) > 30) player.rotation.y = Math.atan2(m.x - P.x, m.z - P.z); const F = Math.sin(player.rotation.y), Z = Math.cos(player.rotation.y); rig.look(Math.atan2(F, -Z) * DEG); }
+  lookIn(); let begun = false;
   // once a frame while the world runs, before the hero moves (js/land/bloom/index.js updates its parts then)
   G.vale.parts.push({ update(d) { dt = d; O.hands.keys(); O.fight.step(d); O.jump.step(d); O.tidy.step(d); O.dummies.step(d); }, reset() { O.jump.reset(); O.fight.reset(); rig.reset(); y = null; } });
   G.vale.parts.push({ frame(cam) { if (!ended) O.hide.frame(cam); } });          // last of all, after everybody has decided what shows
@@ -64,14 +68,16 @@ export function createOpen(game) {
   // ---------- one frame of the camera, instead of the high one (js/game/view.js) ----------
   function step(d) {
     if (G.hero && (G.hero.cls || 'warrior') !== WHERE.cls && !ended) { O.stop('The open camera test is made for the Warrior.'); return false; }
-    O.hands.look(d); learnRock();
+    if (!begun && O.playing) { begun = true; lookIn(); }          // the film of the arrival and the start of the game turn him around again: once more, when he may move
+    O.hands.look(d); learnRock(d);
     const far = Math.hypot(P.x - was.x, P.z - was.z), jumped = far > 6; if (jumped) { rig.reset(); y = null; }
     if (d > 0 && !jumped) { const k = 1 - Math.exp(-d * 10); v.x += ((P.x - was.x) / d - v.x) * k; v.z += ((P.z - was.z) / d - v.z) * k; } was.x = P.x; was.z = P.z;
     // his height, calmly: the ground he runs on, and only a part of a jump
     const floor = O.jump.air ? O.jump.floor + (O.jump.y - O.jump.floor) * .45 : lift.air != null ? lift.air : lift.heroY; y = y === null ? floor : y + (floor - y) * (1 - Math.exp(-d * (O.jump.air ? 12 : 9)));
     const foe = O.fight.locked, near = O.near = O.foes(13).filter(e => !e.calm && !e.lab).length, close = near > 0; calm = close ? 1.5 : Math.max(0, calm - d);
     if (foe && rig.hand <= 0 && O.hands.rest > .12) { const p = foe.g.position, m = Math.hypot(p.x - P.x, p.z - P.z), h = O.ground(p.x, p.z) - y; rig.ease(O.yawTo(p.x, p.z), clamp(17 - Math.atan2(h, Math.max(3, m)) * DEG * .6 - (foe.def?.boss ? 6 : 0), -8, 40), 5.5, d); }
-    else if (O.hands.pad && O.hands.rest > C.swingWait && O.hands.side) rig.drift(O.hands.side * C.swing * d);
+    else if (O.hands.pad ? O.hands.rest > C.swingWait && O.hands.side : O.screen.settings.follow && O.hands.rest > C.swingWait && O.run.dir && !O.jump.air) {          // nobody turns the view: it swings in behind him. The mouse or the stick always wins
+      const u = rig.yaw / DEG, k = O.hands.pad ? O.hands.side * (O.screen.settings.follow ? 1.5 : 1) : (O.run.dir.x * Math.cos(u) + O.run.dir.z * Math.sin(u)) * O.run.pace * 1.7; swing += (k - swing) * (1 - Math.exp(-d * 5)); rig.drift(swing * C.swing * d); } else swing = 0;
     const S = O.screen.settings; rig.step(d, { x: P.x, z: P.z, y, vx: O.jump.air ? 0 : v.x, vz: O.jump.air ? 0 : v.z, far: S.far, fov: S.fov, fight: calm > 0, crowd: Math.min(1, Math.max(0, near - 3) / 5) }); return true;
   }
   O.place = cam => { const o = rig.out; cam.position.set(o.x, o.y - lift.base, o.z); cam.rotation.set(-o.pitch / DEG, -o.yaw / DEG, 0, 'YXZ'); if (Math.abs(cam.fov - o.fov) > .02) { cam.fov = o.fov; cam.updateProjectionMatrix(); } };

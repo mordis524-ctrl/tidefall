@@ -6,10 +6,11 @@
 import { SHOWN, STICK, WORDS } from '../data/controller.js';
 import { glyph, loadGlyphs, padIcon } from '../ui/padIcons.js';
 import { setStick } from './moveKeys.js';
-import { createPad } from './pad.js';
+import { createPad, PAD_KEEP } from './pad.js';
 import { createPadMenu, key } from './padMenu.js';
 import { applyWords, padHelp, padSettings, restoreWords } from './padWords.js';
 import { setPad } from './scheme.js';
+import { NEW } from '../data/newLooks.js';
 
 const RUMBLE_KEY = 'tf_pad_rumble', root = document.documentElement, JITTER = 14;   // pixels a mouse may tremble before it counts as used
 let rumbles = true; try { rumbles = localStorage.getItem(RUMBLE_KEY) !== '0'; } catch { /* storage blocked */ }
@@ -35,12 +36,13 @@ export const padRun = {
 };
 
 // ---------- mouse and keyboard take over again ----------
+const held = () => PAD_KEEP.on || NEW.openCamera && performance.now() - PAD_KEEP.last < 700;          // OPENCAM: somebody is playing with the controller this very moment: a mouse that trembles on the table is no wish
 addEventListener('pointermove', e => {
-  if (!on || !e.isTrusted) return; const t = performance.now(); if (!mouseAt || t - mouseT > 700) { mouseAt = [e.clientX, e.clientY]; mouseT = t; if (!e.movementX && !e.movementY) return; }
+  if (!on || !e.isTrusted || held()) return; const t = performance.now(); if (!mouseAt || t - mouseT > 700) { mouseAt = [e.clientX, e.clientY]; mouseT = t; if (!e.movementX && !e.movementY) return; }
   if (Math.hypot(e.clientX - mouseAt[0], e.clientY - mouseAt[1]) > JITTER) use(false);
 }, true);
-for (const t of ['pointerdown', 'mousedown', 'wheel', 'touchstart']) addEventListener(t, e => { if (on && e.isTrusted) use(false); }, { capture: true, passive: true });
-addEventListener('keydown', e => { if (on && e.isTrusted && !/^(Shift|Control|Alt|Meta|CapsLock|F\d+)$/.test(e.key)) use(false); }, true);
+for (const t of ['pointerdown', 'mousedown', 'wheel', 'touchstart']) addEventListener(t, e => { if (on && e.isTrusted && !held()) use(false); }, { capture: true, passive: true });
+addEventListener('keydown', e => { if (on && e.isTrusted && !PAD_KEEP.on && !/^(Shift|Control|Alt|Meta|CapsLock|F\d+)$/.test(e.key)) use(false); }, true);
 
 // ---------- every picture ----------
 const neutral = s => { for (const k of ['down', 'hit', 'up']) for (const n in s[k]) s[k][n] = false; s.left = { x: 0, y: 0, far: 0 }; s.right = s.left; s.step = s.any = null; s.busy = false; return s; };
@@ -50,6 +52,8 @@ function tick() {
   let s = pad.read(now);
   if (!s) { if (on) { use(false); game?.lost(); } return; }
   if (!document.hasFocus()) s = neutral(s);                                  // another window is in front: the buttons are not for us
+  if (PAD_KEEP.grab) { setStick(null); PAD_KEEP.grab(s); return; }          // OPENCAM
+  if (s.busy) PAD_KEEP.last = performance.now();
   if (!on) { if (!s.busy) return; const w = menu.window(); use(true); if (w && !w.gate && !w.soft) pad.swallow(s); }   // in a menu the first press only shows where he is
   if ((wordsT -= dt) <= 0) { wordsT = .1; applyWords(); }
   if (s.any && !told && navigator.userActivation && !navigator.userActivation.hasBeenActive && !navigator.webdriver) { told = true; setTimeout(() => { if (!navigator.userActivation.hasBeenActive && !document.querySelector('#load:not([hidden])')) menu.say(WORDS.sound, 6); else told = !!navigator.userActivation.hasBeenActive; }, 500); }
