@@ -1,40 +1,50 @@
-// THE NEW BELLWAKE VALE, its trees. Step 1: plain shapes at their real size. Near ones are round, far ones simple, in one draw per kind and distance.
+// THE NEW BELLWAKE VALE, its trees. How one is made: crown.js, its paint: leafPaint.js, sizes: js/data/land/newvale/trees.js, places: grove.js, undergrowth: bushes.js.
+// Near ones have a trunk with relief and a few hundred pictures of blossoms and leaves, far ones are one simple piece, one draw per kind and distance.
 // The change happens over a few meters, dot by dot, so no tree pops. What stands behind the camera or behind a hill isn't drawn.
 import * as THREE from 'three';
 import { TREES } from '../../data/land/newvale/trees.js';
 import { TREE } from '../../data/land/newvale/colors.js';
 import { dice } from '../../data/land/newvale/shape.js';
 import { behindHill } from '../behind.js';
+import { makeTree } from './crown.js';
+import { createLeafPaint, ROWS } from './leafPaint.js';
+import { createBushes } from './bushes.js';
 
-// RING: the old trees around the clearing are always whole, also seen from its middle
-const NEAR = 46, RING = 95, MELT = 6, CELL = 30;
-function mesh(T, fine) {          // one tree at size 1, foot at 0: vertex colors from shaded belly to lit top
-  const pos = [], col = [], nor = [], C = new THREE.Color(), leaf = TREE.leaves[T.leaves].map(c => new THREE.Color(c)), bark = [new THREE.Color(TREE.bark), new THREE.Color(TREE.grain)];
-  const add = (g, paint) => { const G = g.index ? g.toNonIndexed() : g; G.computeVertexNormals(); const p = G.attributes.position, n = G.attributes.normal; for (let i = 0; i < p.count; i++) { pos.push(p.getX(i), p.getY(i), p.getZ(i)); nor.push(n.getX(i), n.getY(i), n.getZ(i)); paint(p.getX(i), p.getY(i), p.getZ(i)); col.push(C.r, C.g, C.b); } };
-  const trunk = new THREE.CylinderGeometry(T.trunk * .55, T.trunk * 1.25, T.clear + 3.5, fine ? 9 : 5, fine ? 4 : 1); { const p = trunk.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i) + (T.clear + 3.5) / 2 - .5, k = Math.max(0, 1 - y / 1.6); p.setXYZ(i, p.getX(i) * (1 + .7 * k * k) + .35 * Math.sin(y * .35), y, p.getZ(i) * (1 + .7 * k * k) + .3 * Math.sin(y * .3 + 1)); } }
-  add(trunk, (x, y) => C.copy(bark[0]).lerp(bark[1], Math.min(1, Math.max(0, y / 7))));
-  const high = T.tall - T.clear, balls = [[0, .62, 0, .78], [.46, .36, .1, .56], [-.44, .40, .22, .58], [.05, .33, -.48, .55], [-.1, .34, .50, .52], [.12, .86, -.05, .5]];
-  for (const [i, [x, y, z, r]] of balls.entries()) { if (!fine && i > 3) break; const R = r * T.wide * (fine ? 1 : 1.12), H = Math.min(R, high * r * .72), g = new THREE.IcosahedronGeometry(1, fine ? 2 : 1), p = g.attributes.position; for (let k = 0; k < p.count; k++) { const a = p.getX(k), b = p.getY(k), c = p.getZ(k), w = 1 + (fine ? .13 : .06) * Math.sin(a * 5.1 + i) * Math.cos(c * 4.7 + b * 3 + i * 2); p.setXYZ(k, x * T.wide * .82 + a * R * w, T.clear + Math.max(H * .72, y * high) + b * H * w, z * T.wide * .82 + c * R * w); }
-    add(g, (a, b, c) => { const v = Math.min(2.999, Math.max(0, (b - T.clear) / high * 3 + .35 * Math.sin(a * 1.9 + c * 2.3))); C.copy(leaf[v | 0]).lerp(leaf[(v | 0) + 1], v % 1); }); }
-  const out = new THREE.BufferGeometry(); out.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); out.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); out.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); return out;
-}
-export function createForest({ root, land, H, lift }) {
-  const eye = { value: new THREE.Vector3() }, paint = (far, near) => { const m = new THREE.MeshLambertMaterial({ vertexColors: true });
-    m.customProgramCacheKey = () => 'tf-newvale-tree' + far + '-' + near; m.onBeforeCompile = sh => { sh.uniforms.treeEye = eye; sh.vertexShader = 'uniform vec3 treeEye; varying float tfMelt;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\ntfMelt=(distance(instanceMatrix[3].xz,treeEye.xz)-' + (near - MELT).toFixed(1) + ')/' + MELT.toFixed(1) + ';');
-      sh.fragmentShader = 'varying float tfMelt;\n' + sh.fragmentShader.replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\n{ float d=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))); if(${far ? 'tfMelt<=d' : 'tfMelt>d'}) discard; }`); }; return m; };
-  const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), V = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
-  const kinds = [...TREES.map((T, k) => [T, k, false]), [TREES[1], 1, true]].map(([T, k, ring]) => { const list = land.plants.filter(p => p.kind === k && !!p.ring === ring), edge = ring ? RING : NEAR, mats = [paint(0, edge), paint(1, edge)]; if (!list.length) return null; const m4 = list.map(p => M.clone().compose(V.set(p.x, H.groundAt(p.x, p.z) - .25, p.z), Q.setFromAxisAngle(UP, p.turn), S.set(p.s * (.92 + .16 * dice(p.x, 1)), p.s, p.s * (.92 + .16 * dice(p.z, 2)))));
-    const make = far => { const o = new THREE.InstancedMesh(mesh(T, !far), mats[far], list.length); o.name = 'nv:trees' + (far ? 'Far' : 'Near'); o.castShadow = !far; o.receiveShadow = true; o.userData.painted = true; o.frustumCulled = false; o.count = 0; root.add(o); return o; };
-    return { edge, list, m4, near: make(0), far: make(1), T }; }).filter(Boolean);
+const NEAR = 46, FAR = 150, MELT = 6, CELL = 30, SHADE = 34;          // SHADE = half the width of the square in which there are real shadows (js/core.js), seen from the sun, and a bit. Trees that throw theirs into it do so from behind the camera too
+export const lookOf = (a, b, x, z) => [ROWS.indexOf(a), ROWS.indexOf(b), (dice(x, z, 61) - .5) * .10, dice(x, z, 62)];
+// which blossoms sit between the leaves of a tree
+const MIX = { sea: 'lagoon', lagoon: 'sea', deep: 'sea', violet: 'lilac', gold: 'amber', amber: 'gold', coral: 'gold' };
+export function createForest(own) {
+  const { root, land, H, lift } = own, paint = createLeafPaint({ sun: land.moon }), eye = paint.eye, UP = new THREE.Vector3(0, 1, 0), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), S = new THREE.Vector3(), V = new THREE.Vector3();
+  const still = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }); still.name = 'treesShade';
+  const kinds = TREES.map((T, k) => { const list = land.plants.filter(p => p.kind === k), edge = T.near || NEAR; if (!list.length) return null; const G = makeTree(T), n = list.length;
+    const m4 = list.map(p => { Q.setFromAxisAngle(UP, p.turn); if (p.lean) Q.premultiply(Q2.setFromAxisAngle(V.set(Math.cos(p.way), 0, -Math.sin(p.way)), p.lean)); return new THREE.Matrix4().compose(V.set(p.x, H.groundAt(p.x, p.z) - .25, p.z), Q, S.set(p.s * (.94 + .12 * dice(p.x, 1)), p.s, p.s * (.94 + .12 * dice(p.z, 2)))); }), looks = list.map(p => lookOf(p.look, MIX[p.look] || p.look, p.x, p.z));
+    const make = (g, m, name) => { const o = new THREE.InstancedMesh(g, m, n), look = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4); look.setUsage(THREE.DynamicDrawUsage); o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); g.setAttribute('look', look); o.name = 'nv:' + name; o.userData.painted = true; o.frustumCulled = false; o.count = 0; root.add(o); return { o, n: 0, put(i) { m4[i].toArray(o.instanceMatrix.array, this.n * 16); look.array.set(looks[i], this.n * 4); this.n++; }, done() { o.count = this.n; o.visible = this.n > 0; if (!this.n) return; for (const [a, s] of [[o.instanceMatrix, 16], [look, 4]]) { a.clearUpdateRanges(); a.addUpdateRange(0, this.n * s); a.needsUpdate = true; } } }; };
+    const wood = make(G.wood, paint.wood({ edge, melting: MELT, tall: T.tall }), 'treesWood'), crown = make(G.crown, paint.leaves({ edge, melting: MELT, tall: T.tall }), 'treesCrown'), far = make(G.far, paint.leaves({ from: edge, edge: FAR, melting: MELT, tall: T.tall }), 'treesFar'), farther = make(G.farther, paint.leaves({ from: FAR, edge: 1e6, melting: MELT, tall: T.tall }), 'treesFarther');
+    const shade = make(G.shade, still, 'treesShade'); wood.o.receiveShadow = shade.o.castShadow = true; shade.o.customDepthMaterial = paint.shade; shade.o.onBeforeShadow = () => { shade.o.count = shade.n; }; shade.o.onBeforeRender = () => { shade.o.count = 0; };          // the rough copy is only drawn into the shadows
+    return { edge, list, wood, crown, far, farther, shade, T, tris: G.tris }; });
   // squares of the forest: whole ones are left out behind the camera and behind hills
-  const cells = new Map(); for (const [k, q] of kinds.entries()) q.list.forEach((p, i) => { const id = Math.floor(p.x / CELL) + ',' + Math.floor(p.z / CELL); if (!cells.has(id)) cells.set(id, { x: (Math.floor(p.x / CELL) + .5) * CELL, z: (Math.floor(p.z / CELL) + .5) * CELL, top: 0, low: 1e9, all: [], off: false }); const c = cells.get(id); c.all.push([k, i, p]); c.top = Math.max(c.top, p.y + q.T.tall * p.s); c.low = Math.min(c.low, p.y); });
-  const list = [...cells.values()], hidden = behindHill(H), view = new THREE.Frustum(), PV = new THREE.Matrix4(), ball = new THREE.Sphere(); let turn = 0;
-  return { cells: list, frame(cam) {
+  const cells = new Map(); for (const [k, q] of kinds.entries()) q?.list.forEach((p, i) => { const id = Math.floor(p.x / CELL) + ',' + Math.floor(p.z / CELL); if (!cells.has(id)) cells.set(id, { x: (Math.floor(p.x / CELL) + .5) * CELL, z: (Math.floor(p.z / CELL) + .5) * CELL, top: 0, low: 1e9, all: [], off: false }); const c = cells.get(id); c.all.push([k, i, p]); c.top = Math.max(c.top, p.y + q.T.tall * p.s); c.low = Math.min(c.low, p.y); });
+  const list = [...cells.values()], hidden = behindHill(H), view = new THREE.Frustum(), PV = new THREE.Matrix4(), ball = new THREE.Sphere(), draws = kinds.filter(Boolean).flatMap(q => [q.wood, q.crown, q.far, q.farther, q.shade]), sun = new THREE.Vector3(...land.moon).normalize(), side = new THREE.Vector3(sun.z, 0, -sun.x).normalize(), over = new THREE.Vector3().crossVectors(sun, side); let turn = 0;
+  const bushes = createBushes({ ...own, paint }), pools = createPools({ root, land, H, eye });
+  return { cells: list, kinds, bushes, frame(cam) {
     const ex = cam.position.x, ey = cam.position.y + lift.base, ez = cam.position.z; eye.value.copy(cam.position); cam.updateMatrixWorld(); view.setFromProjectionMatrix(PV.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
-    for (const q of kinds) q.near.n = q.far.n = 0; turn++;
+    for (const d of draws) d.n = 0; turn++; const hx = own.player.position.x, hy = lift.heroY ?? ey, hz = own.player.position.z;
     list.forEach((c, i) => { const far = Math.hypot(c.x - ex, c.z - ez); if ((i + turn) % 8 === 0) c.off = far > 60 && hidden(ex, ey, ez, c.x, c.top + 1, c.z, 24) && hidden(ex, ey, ez, c.x + 15, c.top + 1, c.z, 24) && hidden(ex, ey, ez, c.x - 15, c.top + 1, c.z, 24) && hidden(ex, ey, ez, c.x, c.top + 1, c.z + 15, 24) && hidden(ex, ey, ez, c.x, c.top + 1, c.z - 15, 24);
-      ball.center.set(c.x, (c.top + c.low) / 2 - lift.base, c.z); ball.radius = 30 + (c.top - c.low) / 2; const seen = !c.off && view.intersectsSphere(ball); if (!seen && far > 62) return;          // near ones out of the picture still throw their shadow into it
-      for (const [k, n, p] of c.all) { const q = kinds[k], d = Math.hypot(p.x - ex, p.z - ez); if (d < q.edge + 1) q.near.setMatrixAt(q.near.n++, q.m4[n]); if (d > q.edge - MELT - 1 && seen) q.far.setMatrixAt(q.far.n++, q.m4[n]); } });
-    for (const q of kinds) for (const o of [q.near, q.far]) { o.count = o.n; o.visible = o.n > 0; o.instanceMatrix.needsUpdate = true; }
+      ball.center.set(c.x, (c.top + c.low) / 2 - lift.base, c.z); ball.radius = 34 + (c.top - c.low) / 2; const seen = !c.off && view.intersectsSphere(ball); if (!seen && far > 100) return;
+      for (const [k, n, p] of c.all) { const q = kinds[k], T = q.T, d = Math.hypot(p.x - ex, p.z - ez); ball.center.set(p.x, p.y + T.tall * p.s * .55 - lift.base, p.z); ball.radius = Math.max(T.wide, T.tall * .55) * p.s + 1.5; const here = seen && view.intersectsSphere(ball);          // each near tree on its own: out of the picture it only throws its shadow into it
+        if (d < 90) { const r = SHADE + T.wide * p.s, dx = p.x - hx, dy = p.y + (T.clear + T.tall) * .5 * p.s - hy, dz = p.z - hz; if (Math.abs(dx * side.x + dz * side.z) < r && Math.abs(dx * over.x + dy * over.y + dz * over.z) < r) q.shade.put(n); }
+        if (d < q.edge + 1 && here) { q.wood.put(n); q.crown.put(n); } if (d > q.edge - MELT - 1 && d < FAR + 1 && here) q.far.put(n); if (d > FAR - MELT - 1 && here) q.farther.put(n); } });
+    for (const d of draws) d.done(); bushes.frame(cam, view, lift.base);
   }, warm: () => {} };
+}
+// Pools of shade under the trees that stand too far away for real shadows. They lie where the late sun throws them, follow the ground, and fade out where the real ones begin
+function createPools({ root, land, H, eye }) {
+  const sun = new THREE.Vector3(...land.moon).normalize(), flat = Math.hypot(sun.x, sun.z), ax = -sun.x / flat, az = -sun.z / flat, all = [];
+  for (const p of land.plants) { const T = TREES[p.kind]; let x = p.x, z = p.z, y = p.y + (T.clear + (T.tall - T.clear) * .42) * p.s; for (let i = 0; i < 120 && y > H.groundAt(x, z); i++) { x -= sun.x * .5; y -= sun.y * .5; z -= sun.z * .5; } if (H.groundAt(x, z) < .4) continue; const r = T.wide * p.s * .95, long = r * 1.35, h = []; for (const v of [-1, 0, 1]) for (const u of [-1, 0, 1]) h.push(H.groundAt(x + ax * u * long - az * v * r, z + az * u * long + ax * v * r)); if (Math.max(...h) - Math.min(...h) > 5.5) continue; all.push({ x, z, long, r, h }); }
+  const g = new THREE.PlaneGeometry(2, 2, 4, 4), n = all.length, o = new THREE.InstancedMesh(g, null, n), h = [0, 1, 2].map(k => new Float32Array(n * 3)); all.forEach((p, i) => { o.setMatrixAt(i, new THREE.Matrix4().set(ax * p.long, -az * p.r, 0, p.x, 0, 0, 1, 0, az * p.long, ax * p.r, 0, p.z, 0, 0, 0, 1)); for (let k = 0; k < 3; k++) h[k].set(p.h.slice(k * 3, k * 3 + 3), i * 3); }); h.forEach((a, k) => g.setAttribute('high' + k, new THREE.InstancedBufferAttribute(a, 3)));
+  const m = new THREE.MeshBasicMaterial({ color: TREE.shade, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 }); m.customProgramCacheKey = () => 'tf-newvale-pools'; m.onBeforeCompile = sh => { sh.uniforms.treeEye = eye;
+    sh.vertexShader = 'attribute vec3 high0,high1,high2; uniform vec3 treeEye; varying vec4 vPool;\n' + sh.vertexShader.replace('#include <project_vertex>', `vec4 mvPosition=instanceMatrix*vec4(position.xy,0.,1.); { vec2 q=position.xy; vec3 r=q.y<0.?mix(high0,high1,q.y+1.):mix(high1,high2,q.y); mvPosition.y=(q.x<0.?mix(r.x,r.y,q.x+1.):mix(r.y,r.z,q.x))+.28; } mvPosition=modelMatrix*mvPosition; vPool=vec4(position.xy,distance(mvPosition.xz,treeEye.xz),instanceMatrix[3].x*3.7+instanceMatrix[3].z); mvPosition=viewMatrix*mvPosition; gl_Position=projectionMatrix*mvPosition;`);
+    sh.fragmentShader = 'varying vec4 vPool;\n' + sh.fragmentShader.replace('#include <map_fragment>', `{ float a=atan(vPool.y,vPool.x),r=length(vPool.xy)*(1.+.10*sin(a*5.+vPool.w)+.06*sin(a*9.+vPool.w*2.)); diffuseColor.a=.40*smoothstep(1.,.62,r)*smoothstep(24.,36.,vPool.z); if(diffuseColor.a<.01) discard; }`); };
+  o.material = m; o.name = 'nv:pools'; o.userData.painted = true; o.frustumCulled = false; o.renderOrder = -1; root.add(o); return o;
 }

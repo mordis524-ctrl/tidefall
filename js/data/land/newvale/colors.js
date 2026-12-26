@@ -14,7 +14,21 @@ export const SKINS = {
 export const ROCK = { low: '#7a5a86', body: '#a86f7c', light: '#e8a888', band: '#ffd8a8', shade: '#5c4a86', moss: '#5fa87a', wet: '#5a5a84' };
 export const CAVEROCK = { floor: '#8d7a94', wall: '#6d5c8e', high: '#46427a', edge: '#c9a0b0' };
 export const SEA = { deep: '#1f6f9a', body: '#2784a3', near: '#3cc3c4', foam: '#d8fff1', sky: '#f0b8c8' };
-export const TREE = { bark: '#5b4056', grain: '#94635c', leaves: [['#1f5a58', '#2f8068', '#5aaa70', '#9ad07c'], ['#275468', '#2f7f8a', '#4fb29a', '#a5dda0'], ['#803d70', '#c4568a', '#f07f9c', '#ffc4b4']] };
+// Trees and bushes. ramps: from the dark belly of a crown over the middle to its lit top, and the hearts of the blossoms. Darks are full of color, never gray. Who wears which: grove.js
+export const TREE = { bark: '#6a4660', grain: '#b07a78', moss: '#5aa56a', shade: '#33265e', ramps: {
+  sea:     { steps: ['#0c3562', '#0f5f86', '#159aa6', '#3fc9b4', '#98ecc4', '#ebfddc'], heart: '#fff2b0' },          // the forest
+  lagoon:  { steps: ['#152c66', '#1b5796', '#2690bd', '#4cc3cc', '#a0ead6', '#effde6'], heart: '#ffe9b8' },
+  deep:    { steps: ['#0b2a50', '#0d4c70', '#14808c', '#2fae9c', '#7fdcb2', '#e4f9cc'], heart: '#ffd98a' },          // the oldest ones
+  violet:  { steps: ['#2c1a66', '#5a2f9c', '#8f55cc', '#c088e2', '#ecbdf2', '#fff0fa'], heart: '#ffd070' },
+  pink:    { steps: ['#481354', '#86206c', '#d63484', '#ff6a9e', '#ffa6ba', '#ffe4d8'], heart: '#ff9a3c' },          // the meadow
+  lilac:   { steps: ['#3f175e', '#782b88', '#c149a6', '#ef7cba', '#ffb6d2', '#ffe9ea'], heart: '#ffb94a' },          // the high shelf
+  gold:    { steps: ['#4c1038', '#8c1f3e', '#cf4130', '#fb8a26', '#ffc542', '#fff0a4'], heart: '#c03a34' },
+  amber:   { steps: ['#541236', '#982a3a', '#de5a2c', '#ffa230', '#ffd65a', '#fff4b4'], heart: '#d2503a' },
+  coral:   { steps: ['#5a1646', '#a4264c', '#e84c4c', '#ff7e5e', '#ffb482', '#ffe8c4'], heart: '#ffe27a' },
+  cream:   { steps: ['#6a4a8a', '#a88ab8', '#e6c8cc', '#fff0d8', '#fffbea', '#ffffff'], heart: '#ffb52e' },
+  leaf:    { steps: ['#0f464c', '#186a5c', '#2f9462', '#62ba62', '#9cd870', '#dcf49c'], heart: '#d8f08a' },          // undergrowth
+  fern:    { steps: ['#0c3a58', '#125f6c', '#1f8c78', '#4ab67e', '#8ad88a', '#cdf0a4'], heart: '#d8f08a' },
+} };
 export const AIR = { top: '#4a62cc', mid: '#86a8ea', low: '#ffd2b0', warm: '#ffdf9c', cloud: '#fff2ea', cloudShade: '#c79ac8' };
 export const LOOK = {
   sky: { top: '#5a66cc', mid: '#c4a8e0', horizon: '#ffd2a4', bottom: '#8fb8d8', sunCol: '#ffe0a0' },
