@@ -6,7 +6,23 @@ The live game asks for the password first.
 ## How to test with him (his word, Dec 24, 9:56 am)
 When he says he is home and ready: send **one item at a time**, with its full link and its question, nothing else. He plays, he answers, you write his answer behind the item here, then send the next one. No long lists, no screenshots. **Changed by him, Dec 26, 9:43 am, to go faster: about four questions at a time as bullet points, and an answer from you only where one is needed.** For weapons and gear: one link with everything already in the Bag, so he can switch himself. Start with the demo (table below), then go down the list from the night. Turn a switch on only when he says yes.
 
-## The new Bellwake Vale, step 1: the shape (Dec 26, afternoon), newest
+## The boatbuilder's house, ChatGPT's first (Dec 26, 4:30 pm)
+Switch `boatbuilder`, off for everybody and not in `nearAll`. It stands in the Dandledown only for this test, its real place is the village by Bellwake's docks.
+
+| What | Link | Ask him | Claude's score | His answer |
+|---|---|---|---|---|
+| **Walk around it and into it** (you start in front of it) | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll,boatbuilder&noarrival&nogiants&fps | 1. Is the size right next to him? 2. Does the camera behave inside? 3. Should ChatGPT make all the village's houses like this? | 9 | |
+| **Next to our cottages**, with warmer wood on the cottages now | https://mordis524-ctrl.github.io/tidefall/pack-village-test.html?show=boatbuilder | Do they fit together? | | |
+
+## The new Warrior: the pack's hits one and two, and the free arm (Dec 26, 3:45 pm)
+Switch `packHits`, off for everybody and not in `nearAll`. Small weapons show it, big ones hit as before.
+
+| What | Link | Ask him | His answer |
+|---|---|---|---|
+| **The new hits, every weapon in the Bag** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll,packHits&noarrival&gear=all&fps | 1. Do hits one and two look right on him? 2. Does the free arm look right now? 3. Is it still smooth from hit to hit, and back to standing and running? 4. Out of a run: does he dip too much? 5. FPS | **Dec 26, 3:29 pm:** on the third hit "this hand looked like it was out weird". Fixed the same afternoon: the free arm ends low by his hip now, no twist. **3:42 pm:** the arm "is looking significantly better", but the third hit "looks more like a punch instead of a sword slash", the sword "sitting straight up". Fixed: a diagonal slash now. **Ask again: is the third hit a slash now?** 1, 3, 4 and 5 not answered yet. |
+| The version before, to compare | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll,oneHand,animeSwing&noarrival&gear=all&fps | Which one do you want? | |
+
+## The new Bellwake Vale, step 1: the shape (Dec 26, afternoon)
 Switch `newBellwake`, off for everybody. Plain stand-ins, no enemies, on purpose. Run from the boat to the castle, then come back down another way: the forest is on the right side, the cave is on the western beach, north of the village.
 
 | What | Link | Ask him | Claude's score | His answer |

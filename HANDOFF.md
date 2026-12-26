@@ -2,6 +2,28 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2026-12-26 (4:30 pm) - Claude (Opus 5.6): the boatbuilder's house (ChatGPT's sculpt) is a village piece, on main, off (`boatbuilder`)
+- **New:** `V.make('boatbuilder')`, 315 KB (was 3.5 MB), every color changeable, doors on hinges, solid walls, one can walk around the boat inside. Test piece in the Dandledown behind the switch. Details and how the next house goes in: docs/PACKS.md, "A sculpted house". Score 9.
+- **Cottages:** their wood is warmer now, to match (js/data/packVillage.js). They are in no land yet.
+- **ChatGPT:** new sheet for houses, docs/SCULPT_HOUSE.md. His rule: no prompt for ChatGPT may send it into this repo (AGENTS.md). docs/CHATGPT_JOB.md is out of date.
+- **Checked:** tools/open/house.mjs (in, around the boat, out, 47 runs at the walls, camera), nothing of it loads with the switch off except two small data files. **Not checked:** a person, real FPS, adblock.mjs (its module is missing).
+- **Weak:** the big doors can't shut. built.mjs says 2 with the switch on, but the same without the house: it comes from starting at another place in the Dandledown (the hero's skin), not from the house.
+- **Next:** his answers (docs/TEST_LINKS.md), then ChatGPT's next house.
+
+## 2026-12-26 (3:40 pm) - Claude (Opus 5.6): the new Drowned Keep is planned, no game file changed
+- **The owner likes the layout.** One deep shaft inside Bellwake's northwest cliff with halls around it. Sizes, heights, his words, what is open: docs/NEWKEEP.md.
+- **Found on the way:** the game knows one floor per spot, so the halls stand around the shaft, not above each other. Only the shaft needs several floors.
+- **Next:** step 1, the shape, in a new chat. First the plain shaft and its speed.
+
+## 2026-12-26 (3:45 pm) - Claude (Opus 5.6): hits one and two from the free move pack, and a free arm that swings along, on main, off (`packHits`)
+- **His word:** he really likes the pack's sword moves; anime third hit stays; the free arm must not be held at his chest.
+- **New:** hit one = cutA, hit two = cutB, whole body (tools/blender-heroes/rig/solar_pack.py -> assets/models/open/solar_pack.json). Hit three = the body of his anime one, both arms posed here: `SLASH` (a real cut, high right to low left) and `LEFT` (points at the enemy, ends low by his hip). Standing and running the arm is his own again. Numbers: js/data/packHits.js.
+- **Same as before:** seconds, moment of the blow, reach, damage, dodge, run. Big weapons: untouched, two hands. Turns oneHand, trueHold, animeSwing on. Version before: `oneHand,animeSwing`.
+- **Measured:** every weapon in the Bag (pack-hits.mjs), wrists within 28 degrees, sharp side leads at each blow, back to standing without a jump, combat numbers ok (combo.mjs), built.mjs 0, no errors. **Not checked:** a person, real FPS, co-op, adblock.mjs (its module is missing).
+- **Weak:** out of a run he dips about 20 cm in hits one and two (`keep`). On a slope a tip can go up to 16 cm in for one picture when hit one follows hit three. Air hit and Q: old free arm.
+- **His answers:** 3:29 pm, the free hand in hit three "out weird": fixed. 3:42 pm, "the arm is looking significantly better", but hit three "looks more like a punch", the sword "straight up": fixed (`SLASH`).
+- **His plan:** once these three are right, the same moves for everybody with a sword (solar_pack.py once per body, only set up for the Warrior so far); two-handed ones share a set; staffs just cast. Free bow, spell and staff clips, not watched yet: Mesh2Motion (CC0), static/assets/human/animations/ bow-pull, bow-release, spell-simple-shoot, staff-combo.
+
 ## 2026-12-26 (afternoon) - Claude (Opus 5.6): the new Bellwake Vale, step 1 of 3, the shape, on main, off (`newBellwake`)
 - **A land of its own beside the old one**, for the camera behind the hero: four levels from the beach to a castle, a forest slope in the east, stream with three falls, a cave that connects beach and high shelf, Mistralune's clearing and his free walk. Stand-ins for castle, Keep, mill, village gate. No enemies. **Read docs/NEWBELLWAKE.md.**
 - **New for every land:** js/land/tunnels.js (a floor under the ground). The camera asks a land for its own rules (`vale.near`).
@@ -218,19 +240,3 @@
 - **Not checked:** the real frame rate, a person playing, two players, sound.
 - **After any change to heights or paths:** `node tools/land/bakeCliffs.mjs`.
 - **For the owner:** may the camera in this land rise and look up a little while nobody is near? The horizon is its best part, and while playing one never sees it. Is the 13 second film the right length?
-
-## 2026-12-25 (2 am) - Claude (Opus 5.6): the new Keep in the demo, bosses that make you move, boss deaths, on main, all off
-- **Three switches:** `demoKeep` (turns on the other two), `movingBosses`, `bossDeaths`. Everything about them, with the bot numbers: docs/handover/demo-keep.md.
-- **Without a switch:** a boss whose entrance was skipped early is no longer invisible; the second boss of a run gives his treasure; `COOP.build` 27.
-- **Not checked:** a person playing, real FPS, sounds by ear, two real computers.
-- **Next:** his answers in docs/TEST_LINKS.md, his FPS number, then `demoKeep: true`.
-
-## 2026-12-25 (12:50 am) - Claude (Opus 5.6): how the Warrior and the Rogue stand, live
-- **The owner:** they stand "weirdly bent". The bodies are fine, the pose was wrong. New standing clips: one weapon, two weapons, and `IdleBig` for very big swords (`stance: 'big'` in NEW_ARMS, js/looks/stand.js picks it). Why and by which rules: docs/research/18-how-heroes-stand.md.
-- **`tools/blender-heroes/rig/stances.py`** swaps only the standing clips in finished files. **Order after a rebuild: build.py, dualwield.py, wrists.py, stances.py** (the Warrior with `--raw`, his skirt hangs from his legs; raw model: branch claude/warrior-remake).
-- **Knees (the owner, 12:32 am: "bow-legged, she's riding a horse"):** fixed 12:50 am, both heroes. The knees stood 3 to 5 cm outside the line from hip to ankle, now under 1 (`Lk`, `Rk` in stances.py say where each knee points); the Rogue's feet are 16 cm apart instead of 23.
-- **No shields (the owner, same message):** heroes don't need one, unless a juggernaut class comes some day. Don't spend work on shields; the models stay where they are.
-- **Shield:** the raised-arm trick made for the old Warrior held it against the new one's chin. New bodies carry it on the hanging arm (js/heroModel.js).
-- **Checked:** four sides and the game camera; no weapon closer than 8 cm to the middle of a leg or 20 cm to the ground through the whole loop; run, hit and stand in the Keep, the Bag, no page errors. **Scores (Claude):** Rogue 9, one sword 9, Riftbound 9, two swords 8.5.
-- **Not checked:** a person playing, two players, the shield while running and hitting. **Not touched:** run and attack moves, the Mage, Ranger, Summoner. The Grip Editor's arrows and rings still make the three metal weapons jump (`spin` is saved twice); its sliders are fine.
-- To go back: the files of commit 94cf920 for assets/models/hero_rogue.glb, hero_dawnguard.glb and dual/ of both.

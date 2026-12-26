@@ -1,5 +1,7 @@
 # ChatGPT's job: the island kit in Blender
 
+**Out of date (Dec 26), don't give this to ChatGPT.** It sends it into this repo, and the owner doesn't want that anymore. New jobs: docs/SCULPT_SHEET.md and docs/SCULPT_HOUSE.md.
+
 Written Dec 22 (night) by Claude with the owner. This runs at the same time as Claude's big job, so the limits below matter.
 
 ## Limits
