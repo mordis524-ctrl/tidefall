@@ -1,6 +1,6 @@
 # Handoff
 
-## 2026-12-25 (night) - Claude (Opus 5.6): new Warrior for the camera behind the hero, branch `hero-models`, off (`nearWarrior`)
+## 2026-12-25 (night) - Claude (Opus 5.6): new Warrior for the camera behind the hero, on main, off (`nearWarrior`)
 - **New:** body `heroSolar` from the owner's own Meshy model (31,000 triangles, 2.3 MB), same bone names plus 24 extra ones for skirt and hair. Skirt and hair swing for real (`js/looks/flow.js`, numbers `js/data/heroFlow.js`), soft shading with shiny steel and a thin colored line (`js/looks/nearPaint.js`, numbers `js/data/nearPaint.js`), a spin that winds up and settles (`js/looks/whirl.js`). Run, swings, jump and cry are real human motion he put on the model in Meshy. Rebuild all of it: `bash tools/blender-heroes/rig/solar.sh <folder with warrior_solar.glb and solar_moves.glb>` (both on the branch `originals`, heroes/).
 - **Scores (fresh helper who did not know which is new, still pictures):** new against old: from behind 8 / 5.5, movement 7.5 / 4.5, fits the world 8 / 6, face 7 / 7. Not a 9: see docs/POLISH_LIST.md.
 - **Checked:** open camera, old high camera, big two-handed weapons, no page errors, cost about 0.14 ms per drawn picture for the cloth here.

@@ -6,7 +6,15 @@ The live game asks for the password first.
 ## How to test with him (his word, Dec 24, 9:56 am)
 When he says he is home and ready: send **one item at a time**, with its full link and its question, nothing else. He plays, he answers, you write his answer behind the item here, then send the next one. No long lists, no screenshots. Start with the demo (table below), then go down the list from the night. Turn a switch on only when he says yes.
 
-## The camera behind the hero (Dec 25, afternoon), newest
+## The new Warrior (Dec 25, night), newest
+Switch `nearWarrior`, off for everybody. The owner said yes to main at 8:22 pm. Until js/openCamera/body.js loads `open/solar_moves.json` he still does the old sword hits.
+
+| What | Link | Ask him | His answer |
+|---|---|---|---|
+| **The new Warrior with the camera behind him** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=openCamera,nearWarrior | Run, stop, turn, then the spin (F): do you love how he looks and moves? What bothers you most? | |
+| The old Warrior, same place | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=openCamera | Only to compare | |
+
+## The camera behind the hero (Dec 25, afternoon)
 Switch `openCamera`, off for everybody. Dandledown, Warrior, alone. Works once it is on `main`. Notes: docs/OPEN_CAMERA.md.
 
 | What | Link | Ask him | His answer |
