@@ -14,11 +14,11 @@ def make(name, W, layers, seed, blades, far=False, back=1.0):
     def add(v, n, f, k): b = len(P); P.extend(v); N.extend(n); K.extend(k); F.extend(tuple(i + b for i in q) for q in f)
     big = [((q + .5) / 3 - .5 + (r.random() - .5) * .10, .55 + .75 * r.random(), .10 + .05 * r.random()) for q in range(3)]; groove = [((q + 1) / 3 - .5 + (r.random() - .5) * .10, .35 + .45 * r.random(), .028 + .02 * r.random()) for q in range(2)]; lean = [r.uniform(-.09, .09) for _ in layers]
     def out(x, z, l, f):
-        t = x / W; e = max(0, 1 - (abs(t) / .5) ** 6); s = min(1, H / 6)
+        t = x / W; e = max(0, 1 - (abs(t) / .5) ** 12); s = min(1, H / 6)
         a = sum(k * math.exp(-((t - c - lean[l] - .035 * math.sin(z * .4 + seed)) / w) ** 2) for c, k, w in big) * s - (0 if far else sum(k * math.exp(-((t - c - lean[l] - .03 * math.sin(z * .9 + c * 9)) / w) ** 2) for c, k, w in groove) * s)
         q = layers[l]; thin = q[0] < .7; swell = .16 * math.sin(math.pi * min(1, max(0, f))) if not thin else 0
         chunk = (noise.cell(Vector((x * .42 + l * 5.3 + seed, l * 3.1, 0))) - .5) * (.42 if not thin else .12) * s * (.0 if far else 1)
-        return (q[1] + swell + chunk + a * (.6 + .4 * (1 - z / H)) + .22 * n3(x * .8, z * .8, seed)) * e + (q[1] - (.20 if far else .34)) * (1 - e)
+        return (q[1] + swell + chunk + a * (.6 + .4 * (1 - z / H)) + .34 * n3(x * .8, z * .8, seed) + .30 * n3(x * .45, z * .9, seed + 7)) * e + (q[1] - (.20 if far else .34)) * (1 - e)
     rows = []; z = 0
     for l, (h, _) in enumerate(layers):
         for f in ((.1, .9) if far else (.08, .5, .92) if h < .7 else (.05, .30, .62, .86, .97)): rows.append((z + h * f, l, f))
@@ -26,7 +26,7 @@ def make(name, W, layers, seed, blades, far=False, back=1.0):
     rows = [(-.9, 0, 0)] + rows; nx = 6 if far else 24; G = []
     for zz, l, f in rows:
         for i in range(nx + 1):
-            x = (i / nx - .5) * W; wave = .30 * n3(x * .42, l * .9, seed) * (1 - abs(2 * i / nx - 1) ** 4); G.append(Vector((x, -out(x, zz, l, f), zz + wave * min(1, H / 6) + (.10 * n3(x * 1.7, l * 2.2, seed) if f > .8 else 0))))
+            x = (i / nx - .5) * W; wave = .30 * n3(x * .42, l * .9, seed) * (1 - abs(2 * i / nx - 1) ** 8); G.append(Vector((x, -out(x, zz, l, f), zz + wave * min(1, H / 6) + (.10 * n3(x * 1.7, l * 2.2, seed) if f > .8 else 0))))
     m = nx + 1; T = [(j * m + i, j * m + i + 1, (j + 1) * m + i + 1, (j + 1) * m + i) for j in range(len(rows) - 1) for i in range(nx)]
     me = bpy.data.meshes.new('t'); me.from_pydata(G, [], T); me.update(); nn = [v.normal.copy() for v in me.vertices]
     if sum(v.y for v in nn) > 0: T = [t[::-1] for t in T]; nn = [-v for v in nn]
