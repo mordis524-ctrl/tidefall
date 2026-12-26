@@ -17,6 +17,6 @@ seam = np.abs(((Y + .035 * (noise(4, 60) - .5) + .012 * (noise(16, 61) - .5)) * 
 h = 1.0 * A + .34 * B + .20 * C * chips + .004 * noise(16, 9) + .0010 * noise(64, 10) - .016 * blur(seam, 2.2)
 h = blur(h, 1.1); K = 30; gx = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) * N / 2 * .78; gy = (np.roll(h, -1, 0) - np.roll(h, 1, 0)) * N / 2 * .78; l = np.sqrt(gx * gx + gy * gy + 1)
 cav = h - blur(h, 14); fine = h - blur(h, 3)
-tone = .55 + .20 * (va - .5) + .15 * (vb - .5) + .05 * (vc - .5) * chips - .16 * gy / l * -1 * .8 + np.clip(cav * 5.5, -.16, .13) + np.clip(fine * 26, -.10, .15) - .17 * blur(seam, 1.6) + .09 * (noise(8, 21) - .5) + .05 * (noise(64, 22, 16) - .5) + .03 * (noise(256, 23, 64) - .5)
+tone = .55 +   .27 * (va - .5) + .18 * (vb - .5) + .05 * (vc - .5) * chips - .16 * gy / l * -1 * .8 + np.clip(cav * 5.5, -.16, .13) + np.clip(fine * 44, -.13, .24) - .20 * blur(seam, 1.4) + .09 * (noise(8, 21) - .5) + .05 * (noise(64, 22, 16) - .5) + .03 * (noise(256, 23, 64) - .5)
 out = np.dstack([np.clip(tone, 0, 1), np.clip(.5 + .5 * gy / l, 0, 1), np.clip(.5 - .5 * gx / l, 0, 1)]); cv2.imwrite(sys.argv[1], (out * 255).astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, 90]); t = np.clip(tone, 0, 1); print(t.mean(), t.std())
 if len(sys.argv) > 2: cv2.imwrite(sys.argv[2], cv2.resize(np.hstack([np.dstack([t] * 3) * 255, out * 255]), (1400, 700), interpolation=cv2.INTER_AREA))

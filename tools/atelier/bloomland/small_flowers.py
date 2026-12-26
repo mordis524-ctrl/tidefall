@@ -122,12 +122,16 @@ def green(n):
         many(15, .30, .62, .011, .34)
         for i in range(10):
             x = Z * (.14 + .72 * (i + R.random()) / 10); h = Z * (.62 + .30 * R.random()); l = (R.random() - .3) * .26 * Z; blade(x, h, l, Z * .0055, .85, R.random(), foot=.6)
-            for q in range(13): t = .64 + q / 13 * .36; px = x + l * t ** 1.6; py = Z - h * t; e = Z * (.0125 - .0006 * q) * (1 if q > 1 else .7); f = 1 if q % 2 else -1; v = int(255 * (.82 + .18 * (q % 2))); d.ellipse([px + f * e * .8 - e * .7, py - e * 1.5, px + f * e * .8 + e * .7, py + e * 1.2], fill=(v, 255, 0, 255))
+            for q in range(9): t = .66 + q / 9 * .34; px = x + l * t ** 1.6; py = Z - h * t; e = Z * (.0165 - .0011 * q) * (1 if q > 1 else .7); f = 1 if q % 2 else -1; v = int(255 * (.74 + .10 * (q % 2))); d.ellipse([px + f * e * .8 - e * .7, py - e * 1.5, px + f * e * .8 + e * .7, py + e * 1.2], fill=(v, 200, 0, 255))
     else:
         for i in range(13): u = (i + R.random()) / 13; blade(Z * (.12 + .76 * u), Z * (.30 + .5 * R.random()), (R.random() - .5) * .7 * Z, Z * .010, .45 + .5 * R.random(), R.random(), bow=1.2, foot=.7)
     return shrink(im, K)
 def shrink(im, k):          # smaller without dark edges: color counts as much as it covers
     a = np.asarray(im, np.float32) / 255; h, w = a.shape[:2]; al = a[..., 3:]; p = (a[..., :3] * al).reshape(h // k, k, w // k, k, 3).mean((1, 3)); q = al.reshape(h // k, k, w // k, k, 1).mean((1, 3)); return Image.fromarray((np.concatenate([p / np.maximum(q, 1e-4) * (q > 0), q], -1) * 255 + .5).clip(0, 255).astype(np.uint8), 'RGBA')
+def even(ims, c):          # the cups shade themselves: bring every kind back to the light of its own colors, all five sides by the same amount, or yellow turns olive in the meadow
+    want = np.dot(mix(lin(hexc(c[1])), lin(hexc(c[2])), .35), [.3, .55, .15]); a = np.concatenate([np.asarray(i, np.float32).reshape(-1, 4) for i in ims]) / 255; a = a[a[:, 3] > .8]; L = np.where(a[:, :3] <= .04045, a[:, :3] / 12.92, ((a[:, :3] + .055) / 1.055) ** 2.4); k = float(np.clip(want / (L @ [.3, .55, .15]).mean(), 1, 1.9)); out = []
+    for i in ims: b = np.asarray(i, np.float32) / 255; l = np.where(b[..., :3] <= .04045, b[..., :3] / 12.92, ((b[..., :3] + .055) / 1.055) ** 2.4) * k; l = np.where(l > .75, .75 + .25 * np.tanh((l - .75) / .25), l); b = b.copy(); b[..., :3] = np.where(l <= .0031308, l * 12.92, 1.055 * l ** (1 / 2.4) - .055); out.append(Image.fromarray((b * 255 + .5).clip(0, 255).astype(np.uint8), 'RGBA'))
+    print('  light x', round(k, 2)); return out
 def bleed(im):          # the color runs on under what is clear, so no edge turns dark far away
     a = np.asarray(im, np.float32) / 255; al = a[..., 3:]; c = a[..., :3] * al; w = al.copy(); out = a[..., :3].copy(); have = al > .02
     for r in (2, 4, 8, 16, 40): C = cv2.GaussianBlur(c, (0, 0), r); W = cv2.GaussianBlur(w, (0, 0), r)[..., None]; ok = (~have) & (W > .004); out = np.where(ok, C / np.maximum(W, 1e-5), out); have |= ok
@@ -135,10 +139,9 @@ def bleed(im):          # the color runs on under what is clear, so no edge turn
 if __name__ == '__main__':
     if not (len(sys.argv) > 1 and sys.argv[1] == 'pack'): cells([k for k in KINDS if not only or k[0] in only])
     sheet = Image.new('RGBA', (S * GRID, S * GRID), (0, 0, 0, 0)); put = lambda im, n: sheet.paste(im, (n % GRID * S, n // GRID * S))
-    for i, (id_, _, _) in enumerate(KINDS):
-        for v in range(SIDES):
-            f = f'{RAW}/{id_}_{v}.png'
-            if os.path.exists(f): im = shrink(Image.open(f).convert('RGBA'), 2); a = np.asarray(im).copy(); a[:2] = a[-2:] = 0; a[:, :2] = a[:, -2:] = 0; put(bleed(Image.fromarray(a, 'RGBA')), i * SIDES + v)
+    for i, (id_, _, c) in enumerate(KINDS):
+        ims = [shrink(Image.open(f'{RAW}/{id_}_{v}.png').convert('RGBA'), 2) for v in range(SIDES)]
+        for v, im in enumerate(even(ims, c)): a = np.asarray(im).copy(); a[:2] = a[-2:] = 0; a[:, :2] = a[:, -2:] = 0; put(bleed(Image.fromarray(a, 'RGBA')), i * SIDES + v)
     for n in range(4): put(bleed(green(n)), 60 + n)
     out = REPO + '/assets/models/blender/bloomland/flowers.webp'; sheet.save(out, quality=88, alpha_quality=92, method=5, exact=True); print(out, os.path.getsize(out) // 1024, 'KB')
     bg = Image.new('RGBA', sheet.size, (70, 120, 60, 255)); bg.alpha_composite(sheet); bg.convert('RGB').resize((1024, 1024), Image.LANCZOS).save(RAW + '/sheet.jpg', quality=88)

@@ -52,8 +52,8 @@ export function nearPaint({ land, veil, wide, field, here, cardYaw, fightLow, ah
           else { float g=acos(c)/.392699,g0=min(3.,floor(g)); vMix=smoothstep(.18,.82,g-g0)+.0001; vMapUv=tfCell(what.z*5.+g0,uv); vUvB=tfCell(what.z*5.+g0+1.,uv);
             vec3 world=A*size*(spike*.98+ball*.62+cup*.46+.19*(1.-max(spike,max(ball,cup))))+(R*position.x+T*position.y)*size; transformed=bud+world*I/I2;
             float sun=max(0.,dot(A,shL)),through=pow(max(0.,dot(-V,shL)),2.); vTint=vec4(vec3(what.y*(.74+.20*sun+.24*dice2)*mix(.80,1.06,clamp((tall-.5)*1.7,0.,1.)))+through*vec3(.34,.26,.12),0.); } }
-        vTint.rgb*=tfShade(at);
-        if(role<.5) transformed.y*=press;
+        { vec3 sh=tfShade(at); if(head) sh=mix(vec3(dot(sh,vec3(.34))),sh,.55)*.72+.30; vTint.rgb*=sh; }          // petals let light through: they never go as dark and blue as the lawn
+        if(role<.5){ transformed.y*=press; transformed.xz-=toCam.xz/away*position.y*press*hw*.85*clamp(toCam.y/away,0.,.8)/max(.05,length(instanceMatrix[0].xyz)); }          // seen from higher up the blades lean away, so one looks at them and not between them
         float w=sin(nTime*1.9+at.x*.5+at.z*.35+own*1.7)*.5+.5*sin(nTime*4.1+at.x*2.+own*5.); tall*=low; transformed.x+=tall*(.05*w+.24*gust); transformed.z+=tall*.03*sin(nTime*2.3+at.z*.9+own*4.); transformed.xz+=normalize(off+vec2(.01))*near*.6*tall;
         transformed*=smoothstep(1.4,3.6,away);                                 // nothing right in front of the lens
         ${veiled ? 'transformed*=1.-smoothstep(.05,.6,tfVeil(at));' : ''}
