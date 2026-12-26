@@ -65,7 +65,7 @@ def stand(yaw,x=0.,y=0.,z=0.,feet=None):   # all of him turned on the spot. feet
     for k in PAWS: a=(feet or {}).get(k,yaw);p=_PV[k];o[k+'.w']=tuple(r(a,p)-p+((x,y,0) if a else (0,0,0)));o[k]=(0,0,a)
     return o
 def put(k,at): return {k+'.w':tuple(np.array(at,float)-_PV[k])}
-LIE=P_({'hips.t':(-1.00,-.74,-.75),'hips':(0,78,102),'chest':(14,7,2),'neck':(34,-14,-8),'head':(28,-14,-14),'jaw':(-7,0,0),'lid*':(SHUT,0,0),'brow*':(0,10,0),'tail1':(-6,0,-24),'tail2':(-24,0,10),'tail3':(-30,0,16),'tail4':(-34,0,14),'tail5':(-34,0,10)},
+LIE=P_({'hips.t':(-1.00,-.74,-.75),'hips':(0,78,102),'chest':(14,7,2),'neck':(34,-14,-8),'head':(28,-14,-14),'jaw':(-7,0,0),'lid*':(SHUT+16,0,0),'brow*':(0,10,0),'tail1':(-6,0,-24),'tail2':(-24,0,10),'tail3':(-30,0,16),'tail4':(-34,0,14),'tail5':(-34,0,10)},
  put('pawL',(.86,-1.02,.30)),put('pawR',(.30,-.92,.36)),put('footL',(-1.30,-.98,.28)),put('footR',(-.72,-.92,.34)),
  {'pawL':_eu((.30,-1,.10),(.8,.2,.62)),'pawR':_eu((.10,-1,.02),(.75,.1,.75)),'footL':_eu((.15,-1,.12),(.8,.2,.62)),'footR':_eu((.25,-1,.05),(.75,.1,.75))})
 def fold(out,low=.05):   # petals that would stick in the ground bend back along it

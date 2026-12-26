@@ -154,12 +154,14 @@ export function createClockmane(env, spec, e, mdl, info) {
   let laid = false; G.onDeath = () => { clips.then('nap', { fade: .5 }); down = false; dial.show(false); dial.hand(-1); seeds.clear(); e.tufts = null; G.sfx('lionSigh'); }; G.dying = () => { if (!laid && G.deadFor > C.death.hit) { laid = true; G.sfx('lionLand'); G.shake(.4); dust(G.g.position.x, G.g.position.z, 3, 16); env.banner(W.fall); } if (nap < 0 && G.deadFor > 3.4) { nap = 0; } };
   const view = { ...S.asleep }; G.cam = () => view;   // he sits tall while he sleeps
 
-  // NEARFOES: asleep his face looks up at the sun. The camera behind the hero stands far below it, so there he bows his head a little
-  const bow = NEW.nearFoes && NEAR_FOES.giants.clockmane.face, neck = bone('neck'), head = bone('head'); let bowed = 0;
+  // NEARFOES: asleep his face looks up at the sun. The camera behind the hero stands far below it, so there he bows his head a little.
+  // The clip only writes a bone when it moves, so the bow of the last picture is taken off by hand first
+  const bow = NEW.nearFoes && NEW.openCamera ? NEAR_FOES.giants.clockmane.face.map((v, i) => { const o = bone(['neck', 'head'][i]); return { o, v, own: o.quaternion.clone(), mine: new T.Quaternion(2, 0, 0, 0) }; }) : null; let bowed = 0;
+  const nod = dt => { bowed += ((G.state === 'asleep' ? 1 : 0) - bowed) * Math.min(1, dt * 1.6); for (const b of bow) { const q = b.o.quaternion; if (q.equals(b.mine)) q.copy(b.own); b.own.copy(q); if (bowed > .002) b.o.rotateX(b.v * bowed); b.mine.copy(q); } };
   let told = 0; const grow = new T.Vector3();
   G.draw = dt => {
     bits.home(G.g.position.x, G.g.position.z); { const to = G.state === 'asleep' ? S.asleep : S, k = Math.min(1, dt * 1.4); view.zoom += (to.zoom - view.zoom) * k; view.north += (to.north - view.north) * k; }
-    clock(G.state === 'fight' ? dt : 0); if (bow) { bowed += ((G.state === 'asleep' ? 1 : 0) - bowed) * Math.min(1, dt * 1.6); if (bowed > .002) { neck.rotateX(bow[0] * bowed); head.rotateX(bow[1] * bowed); } }
+    clock(G.state === 'fight' ? dt : 0); if (bow) nod(dt);
     if (nap >= 0 && nap < 12) { nap += dt * 5; const h = Math.floor(nap); if (h > told && h <= 12) { told = h; goldTo[h - 1] = 1; whiteTo[h - 1] = 0; G.sfx('seedOff', h); } if (nap >= 12) { mane = 'gold'; G.sfx('maneBack'); } }     // he isn't dead, he naps, and it grows back
     for (let i = 0; i < 12; i++) { gold[i] += (goldTo[i] - gold[i]) * Math.min(1, dt * (goldTo[i] ? 5 : 9)); white[i] += (whiteTo[i] - white[i]) * Math.min(1, dt * (whiteTo[i] ? 6 : 12)); petals[i].scale.setScalar(Math.max(HIDE, gold[i])); tufts[i].scale.setScalar(Math.max(HIDE, white[i])); }
     seeds.update(dt); dial.update(dt);

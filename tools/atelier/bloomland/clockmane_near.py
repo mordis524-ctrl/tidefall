@@ -84,10 +84,11 @@ def ear(q,N,Nw,ao,cv): return mix(fur(q,N,Nw,ao,cv,None,(1,1,.3),.6),mix(ramp(.4
 def nose(q,N,Nw,ao,cv): return mix(ramp(.34+.40*Nw[:,2]+.12*(noise(q,.05)-.5),'#5a1630','#a83248','#dc5c66','#f59a94'),'#fff0ea',ss(.040,.02,np.hypot(q[:,0]+.05,q[:,2]-.130))*.8)
 def tail(q,N,Nw,ao,cv): L=.46+.26*Nw[:,2]+.12*(noise(q*A(1.4,.2,1.4),.05)-.5);c=ramp(L,*COAT);c=mix(c,FOLD,ss(1.75,1.40,q[:,1])*.45);return mix(c,ramp(.45+.26*Nw[:,2],*LEAF),ss(2.75,2.95,q[:,1]+.12*(noise(q,.08)-.5)*2))
 def bud(q,N,Nw,ao,cv): a=np.arctan2(q[:,0],q[:,1]);return mix(ramp(.36+.26*Nw[:,2]+.5*(np.abs(((a/(2*PI)*10)%1)-.5)),*LEAF),ramp(.12+2.6*(q[:,2]-.27),*GOLD),ss(.29,.33,q[:,2]+.03*np.sin(a*10)))
+def bald(q,N,Nw,ao,cv): d=spots(q,.13,.022,.034,5,1.);return mix(ramp(.46+.30*Nw[:,2]+.14*(noise(q,.09)-.5),'#7e3a1c','#bf6a2a','#e39a4c','#f4c080'),'#6e3018',d*.8)   # was nearly white and shone through between the petals
 def whisk(q,N,Nw,ao,cv): return ramp(.45+.5*np.abs(q[:,0]),*CREAM)
 teeth=lambda q,N,Nw,ao,cv:ramp(.45+.5*np.clip(np.abs(q[:,2]+.255)*6,0,1),'#a8735a','#efd6b0','#fff6e2')
 EYE=eyeball(('#7a3c06','#e29a12','#ffe45a'),('#b9785c','#f0d8b2','#fff8ea'),(0,-1,-.02),44,20,(.30,-1,.46))
-PAINT=dict(body=body,arm=leg(.66),leg=leg(.60),paw=paw,claws=claw,head=head,jaw=jaw,gold0=petal(0),gold1=petal(1),gold2=petal(2),cup=cup,leaves=leaf,budleaf=leaf,elid=lid,brow=brow,ear=ear,nose=nose,tail=tail,bud=bud,whisk=whisk,teethup=teeth,teethlo=teeth,eye=EYE)   # not named: as in clockmane.py
+PAINT=dict(bald=bald,body=body,arm=leg(.66),leg=leg(.60),paw=paw,claws=claw,head=head,jaw=jaw,gold0=petal(0),gold1=petal(1),gold2=petal(2),cup=cup,leaves=leaf,budleaf=leaf,elid=lid,brow=brow,ear=ear,nose=nose,tail=tail,bud=bud,whisk=whisk,teethup=teeth,teethlo=teeth,eye=EYE)   # not named: as in clockmane.py
 # ---- closeness shadows, as in build.py
 def shade_grid():
     bbs=[]
