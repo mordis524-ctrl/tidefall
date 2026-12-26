@@ -12,6 +12,14 @@
 - **Weak:** hits 1 and 3 end a little higher than before; the snap when he gets up from the jump attack (old) is a bit bigger with the hammer.
 - **Next, the owner said yes:** small weapons in ONE hand, the free arm bent, fist closed near chest or hip, pulling back against each swing, no lantern. Then weight for heavy ones (thud and stop first, slower only after that).
 
+## 2026-12-26 (12:30 pm) - Claude (Opus 5.6): the Warrior's third hit, anime style, on main, off (`animeSwing`)
+- **The owner (11:47 to 12:03):** the swing still looks stiff; he wants it fast and "anime realistic" (Genshin Impact, Phantasy Star), not human realistic. He said yes to trying the third hit first.
+- **Why it was stiff (measured):** hips, chest, arms and blade were fastest at the same moment, and two hands had halved the turn of his body.
+- **New:** clip `ani_light3` (tools/blender-heroes/rig/solar_anime.py, after solar_two.py): twisted wind-up held, hips first, a cut of about 6 pictures, a deep lunge held. js/openCamera/body.js: his legs stay in the lunge out of a run until .18 s after the blow, the blade is drawn up to 32% longer while it is quick (js/data/animeSwing.js). Seconds, moment of the hit, reach and damage are unchanged. Two weapons, one in each hand: as before.
+- **Checked:** pictures standing, running and in the combo (Hook, Riftbound); left hand on the handle (Hook, Second Pulse, Warhammer); combo.mjs; built.mjs 0 late, no errors. Wrists bend 57 degrees at most, for a moment in the cut (old 48).
+- **Not checked:** a person playing, real FPS, adblock.mjs (its module is missing here).
+- **Next:** his answer (top of docs/TEST_LINKS.md). If yes: hits one and two and the air hit the same way. He also agreed to, still open: check every grip (some may sit too high), and the 563 ms stop when a weapon is shown for the first time.
+
 ## 2026-12-26 (midday) - Claude (Opus 5.6): ChatGPT's six weapons are in, one link with every weapon in the Bag
 - **`&gear=all`** on any test link: the hero starts with every weapon his class can hold, plainest first (list js/data/testBag.js, rules js/testBag.js). **The owner's rule: gear is tested this way, not with a link each.** A new weapon to try gets one row there.
 - **Test items, never dropped:** Levy, Court, Walking Kiln, Carrion's Debt are new, Hook and Second Pulse have their newer models. The rarity in the test Bag is only a stand-in, the owner hasn't decided any.

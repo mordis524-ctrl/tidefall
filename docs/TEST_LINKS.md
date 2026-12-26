@@ -12,9 +12,19 @@ Switch `trueHold`, off for everybody and not in `nearAll`. Swap in the Bag: Hook
 | What | Link | Ask him | His answer |
 |---|---|---|---|
 | **Fifth version, every weapon in the Bag** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll,trueHold&noarrival&gear=all&fps | 1. Does it still feel as smooth? 2. Do his wrists look human? 3. Does the big hammer look right on the ground, running and landing? 4. Is Hook better, or still backwards? 5. FPS | |
+| **Together with the anime third hit** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll,trueHold,animeSwing&noarrival&gear=all&fps | Which third hit do you want, this one or the one above? | |
 | The fourth version, to compare | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll&noarrival&gear=all&fps | Which one do you want? | |
 
 ## Weapons: one link, everything in the Bag (Dec 26, midday)
+## The Warrior's third hit, anime style (Dec 26, midday)
+Switch `animeSwing`, off for everybody. Only the third hit is new, hits one and two are as before. Same speed, same damage.
+
+| What | Link | Ask him | His answer |
+|---|---|---|---|
+| **The new third hit, every weapon in the Bag** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll,animeSwing&noarrival&gear=all | 1. Is this the style? 2. Does it still feel as fast? 3. Is the finishing pose held too long, too short or right? | |
+| The old third hit, to compare | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll&noarrival&gear=all | | |
+
+## Weapons: one link, everything in the Bag (Dec 26, midday), newest
 On the controller: cross up = Bag, cross right, X = take it, Circle = back. Order from plain to best. The frames' colors are stand-ins.
 
 | What | Link | Ask him | Claude's score | His answer |
