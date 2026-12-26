@@ -3,13 +3,12 @@
 import * as THREE from 'three';
 import { BUSHES } from '../../data/land/newvale/trees.js';
 import { growBushes } from '../../data/land/newvale/grove.js';
-import { SOLIDS } from '../../data/land/newvale/buildings.js';
 import { makeBush, makeFern, makeLitter } from './crown.js';
 import { lookOf } from './forest.js';
 
 const FAR = [46, 60], CELL = 16, MOST = [420, 520, 220, 700];
 export function createBushes({ root, land, H, paint }) {
-  const all = growBushes({ roads: land.roads, plants: land.plants, SOLIDS, at: (x, z) => H.groundAt(x, z) }), Q = new THREE.Quaternion(), T = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), N = new THREE.Vector3(), V = new THREE.Vector3(), S = new THREE.Vector3(), cells = new Map(), ball = new THREE.Sphere();
+  const all = growBushes({ roads: land.roads, plants: land.plants, SOLIDS: land.solids.filter(s => !s.slim), at: (x, z) => H.groundAt(x, z) }), Q = new THREE.Quaternion(), T = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), N = new THREE.Vector3(), V = new THREE.Vector3(), S = new THREE.Vector3(), cells = new Map(), ball = new THREE.Sphere();
   const m = paint.leaves({ grow: FAR, tall: 4 });
   const kinds = BUSHES.map((B, t) => { const g = t === 0 ? makeBush(B) : t === 3 ? makeLitter() : makeFern(B), n = MOST[t], o = new THREE.InstancedMesh(g, m, n), look = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4); look.setUsage(THREE.DynamicDrawUsage); o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); g.setAttribute('look', look); o.name = 'nv:' + B.name; o.userData.painted = true; o.frustumCulled = false; o.count = 0; root.add(o); return { o, look, n: 0, max: n }; });
   for (const b of all) { const e = b.t === 3 ? 1.1 : .6; N.set(H.groundAt(b.x - e, b.z) - H.groundAt(b.x + e, b.z), 2 * e, H.groundAt(b.x, b.z - e) - H.groundAt(b.x, b.z + e)).normalize(); if (b.t !== 3) N.lerp(UP, .55).normalize(); Q.setFromUnitVectors(UP, N).multiply(T.setFromAxisAngle(UP, b.turn)); const s = Math.min(b.s, b.t === 3 ? 9 : 1.1);
