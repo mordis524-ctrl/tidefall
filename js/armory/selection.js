@@ -1,5 +1,8 @@
 // Inert until imported. Only the development page imports this catalog.
 export const selection = {
+  hook: { item: 'Hook', owner: 'warrior', type: 'sword', length: 1.14, grip: -.398, fx: -.293,
+    square: true, thin: .64, handle: [.046,.057], turn: 18, focus: [.018,.081,0,1.34],
+    metal: {shine: .94, glow: 1, bumps: .29}, ink: .00009, later: true, url: 'assets/models/armory/hook.glb' },
   carrionDebt: { item: "Carrion's Debt", owner: "necromancer", rarity: "purple", type: "staff", length: 1.98,
     grip: -.114, fx: .252, square: true, turn: -62, thin: .65, focus: [.213,.331,0,1.31],
     metal: {shine: 1.18, glow: 1.36, bumps: .74}, ink: .00025, later: true, url: "assets/models/armory/carrionDebt.glb" },
@@ -11,6 +14,7 @@ export const selection = {
 const fingers=[20,45,42];
 const curl={Thumb:[0,20,14],thumbSpread:8,Index:fingers,Middle:fingers,Ring:fingers,Pinky:fingers};
 export const adjustments={
+  hook:{pos:[-.0113,0,.0015],fist:curl},
   carrionDebt:{pos:[-.02025,.0885,.01151],fist:curl},
   secondPulse:{pos:[-.0113,0,.0015],fist:curl},
 };

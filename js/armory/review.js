@@ -69,7 +69,7 @@ function draw(view='Follow'){
       const [x,y,z,dist]=hand?[0,row.grip,0,.44]:(row.focus||[0,.103,0,1.72]);
       frame.localToWorld(center.set(x,y,z));
       const back=view==='Reverse'?-1:1;
-      camera.position.copy(center).add(p.set(.16*dist,.055*dist,dist*back).applyQuaternion(q));
+      camera.position.copy(center).add(p.set((id==='hook'?.34:.16)*dist,.055*dist,dist*back).applyQuaternion(q));
       camera.up.set(0,1,0).applyQuaternion(q);camera.lookAt(center);camera.up.set(0,1,0);
       camera.fov=46;OL_WIDTH.value=.0011;
     }

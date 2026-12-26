@@ -27,6 +27,7 @@ function pulse(root) {
 }
 export function awaken(id,root,scene){
   if(id==='secondPulse')return pulse(root);
+  if(id==='hook')return hone(root);
   if(id==='carrionDebt')return debt(root,scene);
   return {update(){},dispose(){}};
 }
@@ -86,4 +87,21 @@ function debt(root,scene){
     }
     pos.needsUpdate=true;
   },dispose(){strips.removeFromParent();mat.dispose();geom.dispose();glow.dispose();}};
+}
+
+// Limit the mirror flash on the aged flat. Only the sharpened lip and grind
+// (the two non-black emissive tiles) carry the glancing highlight.
+function hone(root){
+  const blade=root.getObjectByName('Frame'), steel=blade.material=blade.material.clone();
+  steel.customProgramCacheKey=()=> 'hook-grind';
+  steel.onBeforeCompile=s=>{
+    s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',`
+      float polish=smoothstep(.012,.125,totalEmissiveRadiance.b);
+      float flash=1.-abs(dot(normal,normalize(vViewPosition)));
+      vec3 aged=outgoingLight/(1.+outgoingLight*7.4);
+      outgoingLight=mix(aged,outgoingLight+vec3(.16,.18,.21)*flash,polish);
+      #include <opaque_fragment>
+    `);
+  };
+  return {update(){},dispose(){steel.dispose();}};
 }
