@@ -180,3 +180,18 @@ From the owner's first walk: the seed at the entrance took him along at once, th
 - **Viewpoints (his idea, not built):** finding all of a zone's viewpoints unlocks something that belongs to that zone, a cosmetic or a menu look, once for all heroes. They never make the butterfly better, because nobody should have to do them again on every hero.
 - **Cost:** in the game's own view up to 12 more draws and 30,000 more triangles while a hill gives way, nothing otherwise. Up with the butterfly 0.5 to 1.0 million triangles, like the lookouts. Nothing new is built in play.
 - **Not checked:** real FPS (no graphics card here), sounds by ear, two players, the ad-blocker lists (not reachable from here; new files: veil.js, butterflyView.js, bloomVeil.js, bloomView.js, lookOut.css), touch and pad (a controller can't click a seed yet), a long fight beside a hill of mist.
+
+## Up close, for the camera behind the hero (Dec 25, night, branch `night/bloom-near`, switch `nearBloom`, off)
+Try it together with the camera: `&new=openCamera,nearBloom`. Off = every shader and every plant as before.
+
+| What | Where | Good to know |
+|---|---|---|
+| **Small flowers** | js/land/bloom/coverNear.js, picture flowers.webp, made by tools/atelier/bloomland/small_flowers.py | Every kind is built from real cupped petals in Blender and photographed from five sides (0, 22.5, 45, 67.5 and 90 degrees). A head is still one square: the shader takes the two photos that fit the way the camera looks at it and mixes them. Near the hero every head has a stem, heads point different ways, and some plants carry fewer. One kind changed = that flower changed in the whole land |
+| **Grass** | the same file, numbers `NEARCOVER` in bloomColors.js | From the color of the ground, a little darker, at the foot to a light tip. Blades lean away from a camera that looks down, so one sees them from the side. Close by the ground keeps the colors of the painting but not its brush strokes. The lion's hill has a short lawn |
+| **Rock** | `tfCalm` in rock.js, picture stone_near.webp, made by stone_near.py, numbers `NEARROCK` | One rule for the color of cliffs, loose rocks and steep ground, by the true height, so no piece of wall has a color of its own any more. Layers melt into each other |
+| **Foot of the rock** | `FOOT` in cover.js | One kind of small flower for each part of the land gathers there. No new props |
+
+- **New flower or color:** change `SMALL`, run `python3 tools/atelier/bloomland/small_flowers.py <kind>` (all twelve: about 4 minutes, `pip install bpy opencv-python-headless pillow`). `... pack` only puts the sheet together again.
+- **A trap:** the land moves up and down with the hero (`root.position.y`). Shade, depth and the heads' shadows want the land's own heights, `instanceMatrix[3].xyz`, never the world's.
+- **Pictures and cost:** `node tools/open/near.mjs <folder> openCamera,nearBloom [ribbons,shelf,...]` and `node tools/open/cost.mjs --new nearBloom`; `NEW=nearBloom node tools/open/late.mjs`.
+- **Still weak:** upright edges between two pieces of cliff can be seen where the light changes; in the shade a long wall repeats its pattern; from the high camera the flower bands are thinner than the old ones.
