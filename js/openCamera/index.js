@@ -69,10 +69,13 @@ export function createOpen(game) {
   { const pace = vale.pace; vale.pace = () => pace() * O.fight.pace() * (game.heroModel.striking ? PACE : 1)/* the slash: he puts his weight into it */ * (O.run.dir ? O.run.pace : 1); }
   vale.lookFar = true;
 
+  let shown = null;          // where the boss stood in the last picture of his entrance
   // ---------- one frame of the camera, instead of the high one (js/game/view.js) ----------
   function step(d) {
     if (G.hero && (G.hero.cls || 'warrior') !== WHERE.cls && !ended) { O.stop('The open camera test is made for the Warrior.'); return false; }
     if (!begun && O.playing) { begun = true; lookIn(); }          // the film of the arrival and the start of the game turn him around again: once more, when he may move
+    // while a boss makes his entrance the view behind the hero turns to him, so the fight begins with him in the picture and not behind the camera
+    const star = bossScene?.active && G.boss && !G.boss.dead && !G.boss.dying ? G.boss.g.position : null; if (star || shown) { const q = star || shown; if (Math.hypot(q.x - P.x, q.z - P.z) > .5) { rig.look(O.yawTo(q.x, q.z), 10); rig.reset(); } shown = star ? { x: star.x, z: star.z } : null; }
     O.hands.look(d); if (!keep) learnRock(d);
     const far = Math.hypot(P.x - was.x, P.z - was.z), jumped = far > 6; if (jumped) { if (keep) rig.look(keep.look()); rig.reset(); y = null; }
     if (d > 0 && !jumped) { const k = 1 - Math.exp(-d * 10); v.x += ((P.x - was.x) / d - v.x) * k; v.z += ((P.z - was.z) / d - v.z) * k; } was.x = P.x; was.z = P.z;
