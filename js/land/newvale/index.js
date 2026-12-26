@@ -20,6 +20,7 @@ import { createCliffs } from './cliffs.js';
 import { createCover } from './cover.js';
 import { createArrival } from './arrival.js';
 import { createViews } from '../views.js';
+import { createVillage } from './village.js';
 import { shadeUniforms, shadeSun } from '../bloom/shade.js';
 
 const PX = 11, RIM = 4, FAR_PX = 2, KEEP = 14;
@@ -65,7 +66,7 @@ export function createNewVale(env) {
     env.atlas.vale = { hint: 'The road leads up to the castle. There are other ways.', location: () => [player.position.x, player.position.z], survey: (hero, log) => land.spots.filter(s => s.map && log.seen(s.at)).map(s => ({ at: s.at, name: s.name, icon: s.map, color: '#ffda81', small: s.small })), status: () => [regionAt(player.position.x, player.position.z).name, ''], atBell: () => false };
   }
 
-  shadeSun.value.copy(sunDir); const own = { land, H, root, scene, sunDir, clock, lift, player, wide }, parts = [mark('cliffs', () => createCliffs(own)), mark('cover', () => createCover(own)), mark('sky', () => createSky(own)), mark('water', () => createWater(own)), mark('cave', () => createCave(own)), mark('forest', () => createForest(own)), mark('buildings', () => createBuildings(own))];
+  shadeSun.value.copy(sunDir); const own = { land, H, root, scene, sunDir, clock, lift, player, wide }, parts = [mark('cliffs', () => createCliffs(own)), mark('cover', () => createCover(own)), mark('sky', () => createSky(own)), mark('water', () => createWater(own)), mark('cave', () => createCave(own)), mark('forest', () => createForest(own)), mark('buildings', () => createBuildings(own)), createVillage(own)];
   // SPEED: what a hill hides isn't drawn. A few pieces per picture, looked at from above and from both sides (js/land/behind.js)
   const pieces = [...tiles.values()].map(t => ({ o: t.top, x: t.x + TILE / 2, z: t.z + TILE / 2, r: 32, top: t.high + .8, off: false })), hidden = behindHill(H); let turn = 0;
   function hide(cam) {
