@@ -57,13 +57,13 @@ export function createFight(O) {
 
   // room to see: enemies who only walk about don't stand inside each other or inside him. Whoever is in the middle of a blow stays where he aimed from
   function room(dt) {
-    const L = O.foes(9).filter(e => !e.calm && !e.lab && !e.def?.boss && !e.valeThink), at2 = new Map(), move = (e, x, z) => { const q = at2.get(e) || { x: 0, z: 0 }; q.x += x; q.z += z; at2.set(e, q); }, free = e => { const f = G.vale.foes?.live?.get(e); return !f || f.state === 'walk' || f.state === 'bald' || e.stun > 0; };
+    const L = O.foes(9).filter(e => !e.calm && !e.lab && !e.def?.boss && !e.valeThink), at2 = new Map(), move = (e, x, z) => { const q = at2.get(e) || { x: 0, z: 0 }; q.x += x; q.z += z; at2.set(e, q); }, free = e => { const f = O.vale.foes?.live?.get(e); return !f || f.state === 'walk' || f.state === 'bald' || e.stun > 0; };
     for (let i = 0; i < L.length; i++) { const a = L[i], A = at(a), dh = far(a), hold = SPREAD.hero + size(a); if (dh < hold && !O.jump.air) { const u = dh > .05 ? (A.x - P.x) / dh : 1, w = dh > .05 ? (A.z - P.z) / dh : 0, k = Math.min(hold - dh, SPREAD.speed * 2 * dt); move(a, u * k, w * k); }
       for (let j = i + 1; j < L.length; j++) { const b = L[j], B = at(b), dx = A.x - B.x, dz = A.z - B.z, d = Math.hypot(dx, dz) || .01, want = (size(a) + size(b)) * SPREAD.apart; if (d < want) { const k = Math.min((want - d) / 2, SPREAD.speed * dt); if (free(a)) move(a, dx / d * k, dz / d * k); if (free(b)) move(b, -dx / d * k, -dz / d * k); } } }
     // nobody waits between the camera and him: whoever only walks about goes around to a side
     { const c = O.rig.out, ex = c.x - P.x, ez = c.z - P.z, l = Math.hypot(ex, ez); if (l > 1.5) for (const a of L) { if (!free(a)) continue; const x = at(a).x - P.x, z = at(a).z - P.z, t = (x * ex + z * ez) / l, s = (x * ez - z * ex) / l, want = SPREAD.lens + size(a); if (t > .2 && t < l + 1.5 && Math.abs(s) < want) { const k = Math.min(want - Math.abs(s), SPREAD.speed * 1.4 * dt) * (s < 0 ? -1 : 1) / l; move(a, ez * k, -ex * k); } } }
     // taking turns: two may strike at once, whoever else wants to waits for a moment. So every warning on the ground can be read
-    let busy = 0; const eager = []; for (const [e, f] of G.vale.foes?.live || []) { if (e.dead || e.calm || far(e) > 14) continue; if (!QUIET.has(f.state)) busy++; else if (f.state === 'walk' && (f.cd ?? 0) < SPREAD.wait) eager.push(f); }
+    let busy = 0; const eager = []; for (const [e, f] of O.vale.foes?.live || []) { if (e.dead || e.calm || far(e) > 14) continue; if (!QUIET.has(f.state)) busy++; else if (f.state === 'walk' && (f.cd ?? 0) < SPREAD.wait) eager.push(f); }
     eager.sort((a, b) => (a.cd ?? 0) - (b.cd ?? 0)); for (let i = Math.max(0, SPREAD.turns - busy); i < eager.length; i++) eager[i].cd = SPREAD.wait;
     for (const [e, q] of at2) { const p = at(e), n = { x: p.x + q.x, z: p.z + q.z }; game.collide(n, .35 * (e.def?.size || 1)); if (game.walkable(n.x, n.z, p.x, p.z, 1)) { p.x = n.x; p.z = n.z; } }
   }
@@ -92,7 +92,7 @@ export function createFight(O) {
     // one frame of his feet (js/game/wasd.js): the way he runs, or null
     walk() { const keys = O.playing ? moveDir() : null; st.target = null; if (keys) { G.moving = false; if (st.pick) st.pick = null; looks.cancelTalk?.(); folk?.cancel(); } G.held = false; if (O.jump.air) { O.run.stop(); return null; } O.run.step(O.dt, keys, { calm: !O.near, share: O.hands.push, free: me.pace() }); return O.run.dir; },          // in the air jump.js carries him, and the rules for feet have no say
     // blows that are coming from outside the picture: js/game/offScreen.js puts the mark on that edge
-    threat(add) { for (const [e, f] of G.vale.foes?.live || []) if (!e.dead && !e.calm && !QUIET.has(f.state) && far(e) < BEHIND.near) add(e, at(e).x, at(e).z); },
+    threat(add) { for (const [e, f] of O.vale.foes?.live || []) if (!e.dead && !e.calm && !QUIET.has(f.state) && far(e) < BEHIND.near) add(e, at(e).x, at(e).z); },
     nearMiss, draw, hide,
   };
   // a blow would have landed while he slipped away: js/game/combat.js asks nobody, so it is worked out from who is striking right now

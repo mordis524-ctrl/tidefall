@@ -1,0 +1,51 @@
+// OPEN CAMERA IN A DUNGEON (switch `openKeep`, off): what the camera behind the hero has to know about the new Drowned Keep. js/openCamera/index.js asks
+// here for heights, walls and solid things when there is no open land. Nothing in the Dandledown runs through this file. Numbers: KEEP in js/data/openCamera.js.
+//   place.lift, H, land     the same questions a land answers (js/land/lift.js, heights.js), for floors that are already drawn at their true height
+//   place.solid(x, z, _, y) how high the floor, a kerb or a wall is there. A wall of a room has no top for the camera: it never looks over it
+//   place.ceiling(x, z)     the underside of a vault
+//   place.vale              what the parts of the open camera hang themselves onto: { parts, pace, ... }
+import { KEEP } from '../data/openCamera.js';
+import { bankPieces } from '../kit/runKit.js';
+
+const WALL = 90;
+export function keepPlace(game) {
+  const { ZONE, collide, player, dungeon, circles, groundY, walkable } = game, L = ZONE.layout, P = player.position, K = KEEP;
+
+  // ---------- a map of the whole dungeon from above, one number every quarter meter: how high something solid stands there ----------
+  const S = K.cell, all = [...L.rooms.map(r => r.poly), ...L.paths.flatMap(p => p.polys)], xs = all.flat().map(p => p[0]), zs = all.flat().map(p => p[1]);
+  const x0 = Math.min(...xs) - 8, z0 = Math.min(...zs) - 8, nx = Math.ceil((Math.max(...xs) + 8 - x0) / S), nz = Math.ceil((Math.max(...zs) + 8 - z0) / S), top = new Float32Array(nx * nz).fill(-99);
+  const cell = (x, z) => { const i = Math.floor((x - x0) / S), j = Math.floor((z - z0) / S); return i < 0 || j < 0 || i >= nx || j >= nz ? -1 : j * nx + i; };
+  // a strip along an edge, from `a` to `b` meters outside of it
+  function strip(e, a, b, high) { const l = Math.hypot(e.x1 - e.x0, e.z1 - e.z0) || 1, tx = (e.x1 - e.x0) / l, tz = (e.z1 - e.z0) / l; for (let s = -.3; s <= l + .3; s += S * .7) for (let d = a; d <= b; d += S * .7) { const X = e.x0 + tx * s + e.nx * d, Z = e.z0 + tz * s + e.nz * d, k = cell(X, Z); if (k < 0) continue; if (high > 50 && (L.pathAt(X, Z) || L.roomAt(X, Z)) && d > .3) continue; top[k] = Math.max(top[k], high); } }
+  const bank = bankPieces(all); for (const e of bank) { const r = L.rooms[e.poly], y = L.floorAt(e.mx - e.nx * .4, e.mz - e.nz * .4); if (r && tall(r)) strip(e, .05, K.thick, WALL); else strip(e, 0, .6, y + .3); }
+  function tall(r) { return r.id === 'table' || !!r.def.walls; }
+  // the pillars of the last hall are thick enough to fill the picture
+  for (const c of circles) if (Math.abs(c.r - .85) < .01 && L.inPoly(c.x, c.z, L.by.end.poly)) for (let x = c.x - 1; x <= c.x + 1; x += S * .7) for (let z = c.z - 1; z <= c.z + 1; z += S * .7) if (Math.hypot(x - c.x, z - c.z) < 1) { const k = cell(x, z); if (k >= 0) top[k] = Math.max(top[k], L.by.end.y + 4); }
+
+  const floorAt = (x, z) => L.floorAt(x, z);
+  const solid = (x, z, under, y) => { const k = cell(x, z), t = k < 0 ? -99 : top[k]; if (t > 50) return t; const g = floorAt(x, z); return Math.max(t, g < -2 ? Math.max(K.sea, g) : g); };
+  // which room or way he is in: under a roof the camera stays below the vault
+  const roofs = L.rooms.filter(r => K.roof[r.id]); 
+  const ceiling = (x, z) => { for (const r of roofs) if (x > r.box[0] - 1 && x < r.box[2] + 1 && z > r.box[1] - 1 && z < r.box[3] + 1 && L.inPoly(x, z, r.poly)) return r.y + K.roof[r.id] - .5; return 1e9; };
+
+  // ---------- heights. He is drawn at `air` while he jumps: the game itself puts him back on the floor every frame ----------
+  const hero = { under: false, bridge: null };
+  const lift = { hero, air: null, get heroY() { return lift.air ?? floorAt(P.x, P.z); }, get base() { return groundY(P.x, P.z); } };
+  const H = {
+    heightAt: floorAt, groundAt: floorAt, deckAt: () => null, bridges: [], land: { water: K.sea - 1 },
+    clearAt(x, z) { if (!walkable(x, z)) return -1; const p = { x, z }; collide(p, .4); return Math.hypot(p.x - x, p.z - z) > .02 ? 0 : 1; },
+  };
+  const land = { solids: [], plants: [], start: ZONE.playerStart, farFog: null, dungeon: true };
+  const vale = { lift, land, parts: [], foes: null, root: null, lookFar: false, pace: () => 1, clearSeat() {}, clickAt: () => false, views: null };
+
+  // ---------- joining the game: before the hero moves, and his speed ----------
+  const looks = dungeon.looks, step = looks.update; looks.update = function (dt, t) { for (const p of vale.parts) p.update?.(dt); return step.call(this, dt, t); };
+  const scale = dungeon.moveScale; dungeon.moveScale = () => (scale?.() ?? 1) * vale.pace();
+  const again = dungeon.start; dungeon.start = (...a) => { for (const p of vale.parts) p.reset?.(); return again(...a); };
+
+  return { vale, lift, H, land, solid, ceiling, dungeon: true, rig: K.rig, look: () => Math.atan2(Math.sin(player.rotation.y), -Math.cos(player.rotation.y)) * 180 / Math.PI, tall, L,
+    // does a wall stand between the camera and this spot? js/marks/ asks, so no name shows through stone (G.open.hidden)
+    hidden(eye, x, y, z) { const dx = x - eye.x, dy = y - eye.y, dz = z - eye.z, l = Math.hypot(dx, dz), n = Math.ceil(l / .4); for (let i = 1; i < n; i++) { const k = i / n, c = cell(eye.x + dx * k, eye.z + dz * k); if (c >= 0 && top[c] > eye.y + dy * k) return true; } return false; },
+    // the sea around the floors: whoever jumps over a kerb falls in and climbs out where he last stood
+    wet: (x, z) => !walkable(x, z) && solid(x, z) < 50 };
+}

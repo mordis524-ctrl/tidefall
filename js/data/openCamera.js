@@ -3,6 +3,14 @@
 
 export const WHERE = { zone: 'bloomland', cls: 'warrior' };          // the test: this land and this hero only, alone
 
+// the same camera inside the new Drowned Keep (switch `openKeep`, js/openCamera/keep.js)
+export const KEEP = {
+  zone: 'drownedKeep', cell: .25,       // the map of its walls: one number every quarter meter
+  thick: 2.2,                           // behind the wall of a room nothing exists for the camera, this many meters deep
+  sea: -.75,                            // the camera never dives
+  roof: { drying: 5.4, chapel: 6.6, crypt: 5.2, pocket: 4.4, ropes: 9, end: 9 },      // rooms with a vault, meters above their floor (js/kit/keepNear.js builds them)
+  rig: { lift: 14 },                    // it may rise only a little: in a room it comes closer instead
+};
 export const CAMERA = {
   far: 8, near: 4, most: 14,        // how far behind him: at the start, and as close and as far as the wheel goes
   steps: [8, 10.5, 5.5],               // a click on the left stick goes through these

@@ -10,7 +10,8 @@ import { CAMERA as C } from '../data/openCamera.js';
 const RAD = Math.PI / 180, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, k) => a + (b - a) * k, soft = k => k * k * (3 - 2 * k), toward = (a, b, rate, dt) => a + (b - a) * (1 - Math.exp(-dt * rate));
 const wrap = a => { a %= 360; return a > 180 ? a - 360 : a < -180 ? a + 360 : a; };
 
-export function createRig(height, ceiling = () => 1e9) {          // ceiling(x, z) = the underside of a bridge he walks below
+export function createRig(height, ceiling = () => 1e9, own = {}) {          // ceiling(x, z) = the underside of a bridge he walks below · own = numbers of this place instead of CAMERA's
+  const LIFT = own.lift ?? C.lift;
   let yaw = 0, pitch = C.start, lift = 0, dist = C.far, back = C.far, fight = 1, hand = 0, fresh = true;
   const out = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0, dist: 0, fov: C.fov, blocked: false };
   // how far a line of sight from (x, y, z) backward gets before it comes too near to the ground or a rock
@@ -25,7 +26,7 @@ export function createRig(height, ceiling = () => 1e9) {          // ceiling(x, 
   }
   // the least it has to rise to see him. Looking up from low it never rises: there the ground is a floor to slide along, not a hill
   function rise(x, y, z, p, most) {
-    const may = C.lift * clamp(1 + p / 10, 0, 1); let best = 0, far = -1;
+    const may = LIFT * clamp(1 + p / 10, 0, 1); let best = 0, far = -1;
     for (let l = 0; l <= may + .01; l += 3) { const r = reach(x, y, z, Math.min(C.down + 10, p + l), most); if (r > far + .4) { far = r; best = l; } if (r >= most * .97) break; }
     return best;
   }
