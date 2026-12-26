@@ -8,6 +8,35 @@
 - **New rule from the owner:** everything is made for the camera behind the hero and its way of playing (docs/ONE_WORLD.md, AGENTS.md).
 - **Checked:** `tools/land/newvale.mjs`, `tools/open/newvalewalk.mjs` (roads, cave, 540 jumps), built.mjs 0, old Bellwake and Dandledown load nothing of it, Dandledown cliffs test. **Not checked:** a person, real FPS, controller, adblock.mjs (its module is missing here).
 - **Next:** his answers (top of docs/TEST_LINKS.md), his pick for the grotto, then step 2, the beauty, in a new chat.
+## 2026-12-26 (afternoon) - Claude (Opus 5.6): pieces from the free asset packs, on main, loaded by no file of the game
+- **New:** six background people (three color sets each; stand, walk, talk), three cottages with walls, fences and dock props, three one-handed sword combos on a plain figure. Scores, sizes, licenses, how to use them: docs/PACKS.md.
+- **Looks:** the packs' paint was turned into light and dark only, colors are data (js/data/packPeople.js, packVillage.js).
+- **Not touched:** the Warrior, Bellwake, any file the game loads. The village is not built.
+- **Checked:** the three pages without errors, the game starts in Bellwake and asks for none of the new files, adblock.mjs all good. **Not checked:** real FPS with many of these people at once.
+- **Weak:** one man's face and one woman's face for everybody, fine from play distance, plain face to face. A long skirt can let a boot through at the back while walking.
+- **Monster pack:** not CC0, left out, don't add it to this public repo.
+- **Next:** his answers (top of docs/TEST_LINKS.md). Then: the village by Bellwake's docks, and the combo he picks goes to the Warrior chat.
+
+## 2026-12-26 (2:15 pm) - Claude (Opus 5.6): the finer Drowned Captain, on main, off (`captainFine`)
+- **ChatGPT's finer sculpt** of him, his anchor and his lantern: 33,700 triangles in all, was about 12,000. Same bones, same 12 moves and seconds. 1.6 MB, was 1.1. Looks only: his fight for the close camera is still `captainNear`. Not in `nearAll`.
+- **Fixed on top** (source/drowned_captain_near.py, runs from ChatGPT's .blend, the repaired one lies beside it):
+  - The lamp at the front of his ship hung in the air, it has a post now.
+  - **Hair, hands, railings and rope came out gray in the game.** Their colors were 16 stripes, 32 pixels thin, and the small versions of the picture mixed them. Now 16 thick fields with a margin. Blender doesn't show this: **look at every new sculpt in the game.**
+  - The teal of hair, beard and hands is deeper, the game's light washed it out.
+- **Checked in the game:** all 12 moves with anchor and lantern, entrance, two whole fights, death, built.mjs 0 late, no page errors, off = the old one. **Not checked:** a person, real FPS, two players, adblock.mjs (its module is missing).
+- **Weak:** the gold cuffs still have corners.
+- **Next:** his answer (docs/TEST_LINKS.md). Then Brasscap from ChatGPT.
+
+## 2026-12-26 (2 pm) - Claude (Opus 5.6): the new Warrior holds small weapons in one hand, on main, off (`oneHand`, turns `trueHold` on)
+- **The owner's word:** free arm bent, fist closed, near chest or hip, pulls back a little against each swing, back to the same spot, never loose, no lantern.
+- **Free arm:** js/looks/freeArm.js, one spot seen from his chest, on top of every move. Numbers: js/data/oneHand.js (`spot`, `pull`, `beat`). Game: `free()` in js/openCamera/body.js.
+- **Sword arm:** his old one-handed hits, only the arm worked out again: tools/blender-heroes/rig/solar_one.py -> assets/models/open/solar_one.json. With `animeSwing` the third hit is an anime one with one hand (`one_ani_light3`).
+- **One hand:** up to 1.2 m and not in `TWO_HANDED`. Bellringer (1.43 m) keeps both.
+- **Measured:** sword wrist sideways 64 -> 27 degrees at most, sharp side leads at each blow, fist back on its spot to the millimeter. Seconds, reach, damage unchanged.
+- **Fixed on the way (`trueHold`):** weapons sank up to 29 cm in after the jump attack on a slope, now 2 to 3 (`ground.give`).
+- **Checked:** every weapon in the Bag (new: tools/heroes/free-arm.mjs), both-hands, built.mjs 0, no errors. **Not checked:** a person, real FPS, co-op, adblock.mjs (its module is missing).
+- **Weak:** in hit 2 the sword forearm turns about 100 degrees (real: 80 to 90).
+- **Next:** his answers (top of docs/TEST_LINKS.md). When hits one and two change, run solar_one.py again. Then weight for heavy weapons.
 
 ## 2026-12-26 (1:15 pm) - Claude (Opus 5.6): Mistralune for the close camera, with a death of his own, on main, off (`mistraluneNear`)
 - **ChatGPT's finer sculpt** (24,620 triangles, was 12,472), same bones and moves. Source and script: assets/models/blender/bosses/source/mistralune_near.blend and .py. In the game: 27,428 triangles, 2.4 MB.

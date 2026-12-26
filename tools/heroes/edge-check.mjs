@@ -1,11 +1,11 @@
 // WHICH SIDE OF THE BLADE LEADS, how fast the tip moves, and how deep the weapon goes into the ground (Dec 26). Only measures, changes nothing.
-//   node tools/heroes/edge-check.mjs Hook idle run combo Q W E        (TRUE=1 in front: with the switch trueHold; tools/lead/setup.sh first; gear names with a space: Second%20Pulse)
+//   node tools/heroes/edge-check.mjs Hook idle run combo Q W E        (TRUE=1 in front: with the switch trueHold; MORE=oneHand,animeSwing: with others; tools/lead/setup.sh first; gear names with a space: Second%20Pulse)
 // The angle: 0 = the +x side of the model leads (on Hook that is the sharp side), 90 = the flat, 180 = the back. Other weapons: look first which side is sharp.
 const ROOT = new URL('../..', import.meta.url).pathname.replace(/\/$/, '');
 
 const { open } = await import('../speed/harness.mjs');
 const gear = process.argv[2], moves = process.argv.slice(3);
-const g = await open(ROOT, `?play&zone=bloomland&lvl=14&noarrival&nogiants&new=openCamera,nearWarrior${process.env.TRUE ? ',trueHold' : ''}&gear=${gear}`, { w: 460, h: 320 }), p = g.p;
+const g = await open(ROOT, `?play&zone=bloomland&lvl=14&noarrival&nogiants&new=openCamera,nearWarrior${process.env.TRUE ? ',trueHold' : ''}${process.env.MORE ? ',' + process.env.MORE : ''}&gear=${gear}`, { w: 460, h: 320 }), p = g.p;
 try {
   await g.load(400); await p.evaluate(() => { tfLand.go(-10, 74); }); for (let i = 0; i < 40; i++) { await g.step(3, false); await p.waitForTimeout(30); }
   await p.evaluate(async () => { window.I = await import('/js/game/index.js'); window.T = await import('three'); window.GY = (await import('/js/world.js')).groundY; });

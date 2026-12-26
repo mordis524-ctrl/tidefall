@@ -11,9 +11,11 @@ export const NEW = {
   newWarrior: true,     // on by the owner's word (Dec 24, 7:50 am). The new Warrior in blue, steel and gold; the old one: &old=newWarrior on a game link
   nearWarrior: false,   // the Warrior made for the camera behind the hero (the owner's Meshy model, Dec 25): sun on his back, live skirt and hair, shining steel. Waits for the owner: &new=nearWarrior, together with the test: &new=openCamera,nearWarrior
   trueHold: false,      // HUMAN HANDS for the new Warrior: his wrists and forearms stay within what a real arm can do, the sharp side leads, no weapon goes through the ground (js/looks/trueHold.js, numbers js/data/trueHold.js). Not in nearAll until the owner says yes: &new=nearAll,trueHold
+  oneHand: false,       // ONE HAND for the new Warrior's small weapons: the free arm keeps one place, bent, fist closed, and pulls back against each swing (js/looks/freeArm.js, numbers js/data/oneHand.js). Big weapons keep both hands. Turns trueHold on. Not in nearAll until the owner says yes: &new=nearAll,oneHand
   animeSwing: false,    // ANIME: the new Warrior's third hit with a twisted wind-up, a very quick cut and a deep lunge (js/data/animeSwing.js). Only with both hands on one weapon. Waits for the owner: &new=openCamera,nearWarrior,animeSwing
   // bosses
   captain: true,        // The Drowned Captain, his anchor and lantern
+  captainFine: false,   // THE CAPTAIN UP CLOSE: ChatGPT's finer sculpt of him, his anchor and his lantern (Dec 26). Same bones, moves and seconds. Looks only, his fight for the close camera is `captainNear`. Waits for the owner: &new=captainFine
   iceTroll: true,       // The Frost Troll and his hammer
   emberTyrant: true,    // The Forge Tyrant and his hammer
   brasscap: true,       // world boss
@@ -138,6 +140,7 @@ export const NEW = {
   if (P.has('demo') && P.has('town')) NEW.coopTown = true;   // TOGETHER IN TOWN: ?demo&town
   if (P.has('opening')) NEW.opening = NEW.abilityUnlocks = true;   // OPENING
   if (on) for (const k of on.split(',')) if (k in NEW) NEW[k] = true;
+  if (NEW.oneHand) NEW.trueHold = true;
   if (NEW.nearAll) NEW.openCamera = NEW.nearWarrior = NEW.nearFoes = NEW.nearBloom = NEW.clearBlows = NEW.dangerMarks = NEW.openKeep = NEW.captainNear = true;
   if (P.has('coop')) NEW.openKeep = NEW.captainNear = false;   // OPENCAM IN A DUNGEON: alone only. With the high camera its high walls would hide the rooms
   if (NEW.openKeep) NEW.openCamera = NEW.demoKeep = true;
@@ -156,9 +159,9 @@ const off = { tint: undefined, fire: undefined, weapon: undefined, tauntOnSpawn:
 // bone, length, grip height, shaft direction and striking side, all in the resting pose (from the .json beside each file).
 const walk = { walking: 'walk', running: 'walk', run: 'idle' };
 export const NEW_MODELS = {
-  bossCaptain: { url: B + 'drowned_captain.glb', height: 5, alias: walk, props: [
-    { name: 'anchor', url: B + 'drowned_captain_anchor.glb', bone: 'weapon', length: 2.9, grip: -.18, dir: [-.3813, .8228, -.4214], face: [-.9, -.2, .35] },
-    { name: 'lantern', url: B + 'drowned_captain_lantern.glb', bone: 'lantern', length: 1.05, grip: .455, dir: [0, 1, 0], face: [1, 0, 0] }] },
+  bossCaptain: { url: B + (NEW.captainFine ? 'drowned_captain_near.glb' : 'drowned_captain.glb'), height: 5, alias: walk, props: [
+    { name: 'anchor', url: B + (NEW.captainFine ? 'drowned_captain_anchor_near.glb' : 'drowned_captain_anchor.glb'), bone: 'weapon', length: 2.9, grip: -.18, dir: [-.3813, .8228, -.4214], face: [-.9, -.2, .35] },
+    { name: 'lantern', url: B + (NEW.captainFine ? 'drowned_captain_lantern_near.glb' : 'drowned_captain_lantern.glb'), bone: 'lantern', length: 1.05, grip: .455, dir: [0, 1, 0], face: [1, 0, 0] }] },
   bossTroll: { url: B + 'frost_troll.glb', height: 4.8, alias: walk, props: [
     { name: 'hammer', url: B + 'frost_troll_hammer.glb', bone: 'weapon', length: 3.2, grip: -.259, dir: [-.3404, .891, .3003], face: [-.25, -.3, 1] }] },
   bossTyrant: { url: B + 'forge_tyrant.glb', height: 5, alias: walk, props: [

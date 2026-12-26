@@ -10,6 +10,7 @@ Seven bosses and four boss weapons, sculpted, painted, rigged and animated from 
 | `orren.glb` | Orren, Keeper of Dusk | 5.0 m | 866 KB | idle, walk, attack, minute_hands, caged_chorus, broken_hour, roar, stunned | 9 |
 | `frost_troll.glb` | The Frost Troll | 4.8 m | 809 KB | idle, walk, attack, spike_trail, hammer_slam, icefall, avalanche, charge, roar, stunned | 9.5 |
 | `drowned_captain.glb` | The Drowned Captain | 5.0 m | 734 KB | idle, walk, attack, anchor_throw, anchor_yank, anchor_wrench, tide_surge, call_the_crew, broadside, salute, roar, stunned | 9.5 |
+| `drowned_captain_near.glb` | The same, finer (ChatGPT, Dec 26), switch `captainFine`, with `drowned_captain_anchor_near.glb` and `drowned_captain_lantern_near.glb` | 5.0 m | 1.1 MB | the same 12 | 9 |
 | `forge_tyrant.glb` | The Forge Tyrant | 5.0 m | 835 KB | idle, walk, attack, magma_lob, flame_sweep, floor_eruption, cataclysm, overheat, roar, stunned | 9 |
 | `geode.glb` | Crystal geode boss (no name yet) | 4.8 m | 729 KB | idle, walk, attack, ricochet_shards, prism_beam, mirror_clones, prism_storm, geode_shell, shell_idle, shell_open, roar, stunned | 8.5 |
 

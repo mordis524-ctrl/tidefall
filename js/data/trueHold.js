@@ -4,6 +4,6 @@ export const HOLD = {
   wrist: { little: 28, thumb: 20, fold: 58, from: .7 },      // degrees a hand bends at most: toward the little finger, toward the thumb, forward and back. From this share of it on it gives way softly
   slant: 27,      // the handle lies this far slanted in his left fist at most (degrees)
   apart: .15,      // his fists are never further apart than this on a long handle (meters): wider, and the left wrist bends too far toward the thumb
-  ground: { sink: .015, give: 40, tries: 3, ease: 150, wall: 1.1 },      // a weapon goes this deep into the ground at most (meters), and the arm lifts it at most this far (degrees), and comes down again this fast (degrees a second). Ground this much higher than his feet is a wall, nothing to lie on (meters)
+  ground: { sink: .015, give: 60, tries: 4, ease: 150, wall: 1.1 },      // a weapon goes this deep into the ground at most (meters), and the arm lifts it at most this far (degrees), and comes down again this fast (degrees a second). Ground this much higher than his feet is a wall, nothing to lie on (meters)
   in: .07, out: .20,      // seconds until the handle turns with a swing, and until it is back
 };
