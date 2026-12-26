@@ -12,7 +12,7 @@ const wrap = a => { a %= 360; return a > 180 ? a - 360 : a < -180 ? a + 360 : a;
 
 export function createRig(height, ceiling = () => 1e9, own = {}) {          // ceiling(x, z) = the underside of a bridge he walks below · own = numbers of this place instead of CAMERA's
   const LIFT = own.lift ?? C.lift;
-  let yaw = 0, pitch = C.start, lift = 0, dist = C.far, back = C.far, fight = 1, hand = 0, fresh = true, was = 0, rate = 0;
+  let yaw = 0, pitch = C.start, lift = 0, dist = C.far, back = C.far, fight = 1, hand = 0, fresh = true, was = 0, rate = 0, tight = 0;
   const out = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0, dist: 0, fov: C.fov, blocked: false };
   // how far a line of sight from (x, y, z) backward gets before it comes too near to the ground or a rock
   function reach(x, y, z, p, most, aside = 0) {
@@ -65,7 +65,7 @@ export function createRig(height, ceiling = () => 1e9, own = {}) {          // c
       dist = fresh ? free : free < dist ? Math.max(toward(dist, free, (own.closer ?? C.closer) * coming, dt), dist - (own.fast ?? 1e9) * dt) : toward(dist, free, C.farther, dt); fresh = false;
       const a = yaw * RAD, f = Math.cos(p * RAD), put = d => { out.x = x - Math.sin(a) * f * d; out.z = z + Math.cos(a) * f * d; out.y = py + Math.sin(p * RAD) * d; return Math.max(height(out.x, out.z, out.y), height(out.x + .3, out.z, out.y), height(out.x - .3, out.z, out.y), height(out.x, out.z + .3, out.y), height(out.x, out.z - .3, out.y)) + .32 - out.y; };
       let deep = put(dist); while (deep > .7 && dist > .05) deep = put(dist = Math.max(.05, dist - .2)); if (deep > 0) out.y += Math.min(deep, 2);      // whatever happens, never inside a hill or a wall
-      out.yaw = yaw; out.pitch = p; out.dist = dist; out.lift = lift; out.fov = fov + C.fovLow * low; return out;
+      out.yaw = yaw; out.pitch = p; out.dist = dist; out.lift = lift; out.fov = fov + C.fovLow * low; if (own.wide) { tight = toward(tight, soft(clamp((own.wide[0] - dist) / (own.wide[0] - C.least), 0, 1)), 5, dt); out.fov = Math.max(out.fov, fov + own.wide[1] * tight); } return out;
     },
   };
   return rig;

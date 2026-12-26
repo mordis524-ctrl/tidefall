@@ -48,5 +48,5 @@ export const NEAR = {
   ribs: [{ room: 'chapel', at: [-9.6, -4.4, .8, 6, 10.6], spring: 4.7, apex: 8.6, wide: .55, deep: .5, roof: [[-12.2, -9.6, -1, 1], [-9.6, -4.4, -1, 1], [-4.4, .8, -1, -.24], [6, 10.6, .24, 1]] }],      // roof = [from, to, left, right]: what is left of it
   beams: 5.35, ropes: 6.75, end: 6.1,
   wood: { beam: '#9a6a4c', dark: '#5a3f58', gold: '#ffc650' }, stone: { side: '#8f86ae', cap: '#d9cbe0' },
-  light: '#b8742c', glow: 2.3,
+  light: '#9a5a20', glow: 2.1, flame: [.62, .92], foot: -1.15,          // flame = width and height of the fire on a post · foot = no wall goes deeper into the sea than this
 };

@@ -19,7 +19,7 @@ const blowball = {
       if (d < BB.bump.reach) { f.face = W.turn(f.face, aim(p, T), dt * 9); if (f.cd < 0 && !T.jump) W.go(f, 'bump'); return false; }
       const a = d > 2.5 ? S(W.clock * 1.5 + f.side) * .5 : 0, u = aim(p, T) + a; return W.to(f, p, p.x + S(u) * d, p.z + C(u) * d, f.e.spd, dt);
     }
-    if (f.state === 'bump') { if (f.t > BB.bump.wind && !f.did) { f.did = true; if (d < BB.bump.reach + .45 && !T.jump) W.blow(f, T); f.cd = slot(f) * BB.bump.rest / 1.2; } if (f.t > BB.bump.wind + .22) W.go(f, 'walk'); return false; }
+    if (f.state === 'bump') { const wind = Math.max(BB.bump.wind, f.long) /* BLOWS: longer with the camera behind the hero */; if (f.t > wind && !f.did) { f.did = true; if (d < BB.bump.reach + .45 && !T.jump) W.blow(f, T); f.cd = slot(f) * BB.bump.rest / 1.2; } if (f.t > wind + .22) W.go(f, 'walk'); return false; }
     if (f.state === 'wind') { f.face = W.turn(f.face, aim(p, T), dt * 3); if (f.t > B.wind) W.go(f, 'blow', { x: p.x, z: p.z }); return false; }
     if (f.state === 'blow') { if (f.t > B.blow) W.go(f, 'bald'); return false; }
     if (f.state === 'bald') {                                                  // away from you, in a zigzag, looking back

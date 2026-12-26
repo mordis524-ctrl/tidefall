@@ -1,5 +1,25 @@
 # Handoff
 
+## 2026-12-26 (just after midnight) - Claude (Opus 5.6): the Dandledown for the camera behind the hero, on main, all off (`nearAll` = everything at once)
+- **Clockmane's defeat, fixed for both cameras, no switch:** his paws had been sent behind his back, so he looked as if he had no legs. He flops on his side with all four in sight, and naps, breathing (tools/atelier/bloomland/reclip.py).
+- **`nearFoes`:** no black line on the two giants, new paint and light for Clockmane (clockmane_near.webp), thin colored lines and calmer paint on the small creatures.
+- **`nearBloom`:** flowers with depth and stems, layered grass, calm rock faces (js/land/bloom/coverNear.js). At most 2.6% more triangles, the same draw calls. Notes: last chapter of docs/BLOOMLAND.md.
+- **`clearBlows`:** js/land/foes/tells.js, js/fx/markWalls.js, numbers js/data/blows.js. The Blowball's bump waits .52 s instead of .32 s with it.
+- **`dangerMarks`:** js/marks/sight.js, new.
+- **Checked:** off.mjs (all good), rig, combo, move, falls; pictures of every kind of enemy winding up and being hit; no page errors. **Not checked:** a person playing, real FPS, sound by ear, co-op.
+- **Next:** docs/TEST_LINKS.md, top. The Drowned Keep with this camera is being built on night/keep-near.
+
+## 2026-12-25 (night, 11:50 pm) - Claude (Opus 5.6): the new Warrior swings every weapon with both hands, on main, off (`nearWarrior`)
+- **The owner after the third version (10:38 and 10:48 pm):** the curved blade "feels really good the way it hits", "attacks look way better", "I love the second sword". The one thing left: the free arm "just looks bad" and flops on the third hit. His word: two hands for everything, except when he holds one in each hand, and the big weapons should be two-handed anyway.
+- **Moves:** tools/blender-heroes/rig/solar_two.py (new) puts both arms on one handle over his own recordings: the three hits, the air hit (`two_*` in assets/models/open/solar_moves.json) and Q (`CleaveTwo` in hero_solar.glb). Same seconds, same hits, same damage. His chest turns less than before, two hands can't follow a back that faces the enemy (`CHEST`, `BEND`, `HANDS`).
+- **In the game:** js/looks/bothHands.js (new) sets the left hand on the real handle of whatever he holds, after the springs. How far apart: from the weapon's length and grip (`spread`), so a new weapon needs nothing. It takes hold as a swing begins and lets go when it is over: standing and running stay as they were. `both` in js/models.js turns it on for a body.
+- **Two-handed by rule:** Riftbound and Second Pulse are in `TWO_HANDED` (js/data/items.js): no second weapon beside them. Greatsword, Claymore, Warhammer and Bellringer now drag behind him with dust, too (`bigOne` in js/looks/stand.js).
+- **One in each hand:** as before, with the one-handed swings. **Untouched:** spin, jump attack, war cry.
+- **Fixed on the way:** with the switch `twoHands` on, a two-handed weapon's trail crashed (js/looks/twoHands.js).
+- **Checked:** `node tools/heroes/both-hands.mjs` (new): 8 weapons, standing, running, in the air, Q: the left fist never leaves its place on the handle by more than half a centimeter. Pictures of every move from up to five sides, also `combo` in tools/heroes/move-sheet.mjs (new, all three in a row). Two weapons, the old Warrior, the old camera, combo, move, falls and off .mjs, check-dual.mjs: fine, no page errors.
+- **Not checked:** a person playing, real FPS, co-op, the basic hit in the old high camera (still one hand there). No blind score.
+- **Next:** his answers on top of docs/TEST_LINKS.md. He was offered, and has not said yes to: his proportions and plates, dual wield in the new camera, a list of which weapon is one- or two-handed to go over with him, the Ranger's picture prompt.
+
 ## 2026-12-25 (night, 10:30 pm) - Claude (Opus 5.6): the new Warrior, third version: hold, spin, slash, swings, a dragging giant sword, on main, off (`nearWarrior`)
 - **The owner after the second version (9:37 pm):** the hold is still "weird and gimpy", the sword flips behind him when he runs, the spin is "a weird squat", the slash has no "oomph", the swings look like fencing, the free arm looks broken. He loves the jump attack (untouched).
 - **Grip:** the thumb stood out in the air and the hand sat at the pommel. Now it closes over the handle, right under the guard (`SNUG`, `heroSolar` in js/data/grips.js; `grip` of hook and secondPulse in newLooks.js).

@@ -56,7 +56,7 @@ export function createBodies({ flashOf = () => null } = {}) {
   function on(root, id, plain) {
     const list = []; worn.set(root, { id, plain, list });
     root.traverse(o => {
-      if (o.userData.ol) { if (!plain || !BODY[id].line || !o.isMesh) return; const m = o.material, now = m === skinOlMat ? skinLine(id) : m.uniforms?.col?.value === OUTLINE_COL ? shapeLine(id, m.uniforms.th.value) : null; if (now) { list.push({ o, was: m, now }); o.material = now; } return; }
+      if (o.userData.ol) { if (!plain || !BODY[id].line || !o.isMesh) return; const m = o.material, now = m === skinOlMat || m.userData.soft/* NEARFOES */ ? skinLine(id) : m.uniforms?.col?.value === OUTLINE_COL ? shapeLine(id, m.uniforms.th.value) : null; if (now) { list.push({ o, was: m, now }); o.material = now; } return; }
       const own = flashOf(o)?.was || o.material; if (!own || !o.isMesh || !paintable(flashOf(o) ? { isMesh: true, userData: o.userData, material: own } : o)) return;
       const now = painted(own, plain ? id : id + '!'); list.push({ o, was: own, now }); give(o, now);
     });

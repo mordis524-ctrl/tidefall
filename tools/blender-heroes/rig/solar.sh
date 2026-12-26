@@ -8,5 +8,6 @@ python3 $R/dualwield.py heroSolar
 python3 $R/stances.py heroSolar
 python3 $R/runs.py heroSolar
 python3 $R/solar_moves.py "$1"          # real human moves (needs solar_moves.glb in the same folder); after runs.py, it replaces that run
+python3 $R/solar_two.py "$1"            # the same swings with both hands on the handle
 python3 $R/wrists.py solar
 python3 $R/maps.py solar

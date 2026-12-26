@@ -7,6 +7,8 @@
 import * as THREE from 'three';
 import { fetchBody, puppet } from '../../dungeons/checkBodies.js';
 import { BLOOM_FILES, bloomBodies } from './bloomBodies.js';   // BLOOM:
+import { NEW } from '../../data/newLooks.js';
+import { softLine } from '../../fx/nearFoes.js';
 import { WANDER_FILES, wanderBodies } from './wanderBodies.js';   // PEACE: Bellwake's
 
 const FILES = { sourGrapes: 'wild_grapes', strawBoss: 'wild_straw', downspout: 'wild_spout', strayGate: 'wild_gate', stack: 'wild_stack', goodCoat: 'wild_coat', grape: 'wild_grape', bird: 'wild_bird', stone: 'wild_stone', ...BLOOM_FILES, ...WANDER_FILES };
@@ -24,7 +26,7 @@ function creature(kind) {
     if (!o.isMesh || !/^(ember|ray)$/.test(o.material.name)) return; const ray = o.material.name === 'ray';
     o.material = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false, side: THREE.DoubleSide, fog: !ray, ...(ray ? { transparent: true, blending: THREE.AdditiveBlending, depthWrite: false } : {}) });
     o.castShadow = o.receiveShadow = false; o.userData.noOutline = o.userData.rareFx = true; lit.push([o.material, ray]);
-  }));
+  }) || (NEW.nearFoes && kind in BLOOM_FILES && softLine(g)));   // NEARFOES
   b.glow = v => { for (const [m, ray] of lit) m.color.setScalar(Math.max(0, v) * (ray ? 1 : 1.35)); };
   b.free = () => { for (const [m] of lit) m.dispose(); };
   b.glow(1); return b;

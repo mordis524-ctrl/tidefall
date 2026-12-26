@@ -16,7 +16,7 @@ export const SLOTS={weapon:{n:'Weapon',i:'sword',names:['Cutlass','Broadsword','
 // Old gear slots (before the Tidestones redesign). Only the one-time save conversion reads this (js/stones/migrate.js).
 export const OLD_SLOTS=['head','chest','shoulders','hands','legs','feet','ring','ear','off'];
 // Weapons: every weapon is one- or two-handed. Names not listed in TWO_HANDED are one-handed.
-export const TWO_HANDED=['Greatsword','Warhammer','Longbow','Claymore','Shortbow','Recurve Bow'];
+export const TWO_HANDED=['Greatsword','Warhammer','Longbow','Claymore','Shortbow','Recurve Bow','Riftbound','Second Pulse'];   // the giant swords count as two-handed (the owner, Dec 25: "big weapons should be two-handed anyways")
 // Weapon kinds: a weapon drop only rolls kinds the hero's class can use (weapons in js/data/classes.js).
 export const WEAPON_KIND={Cutlass:'sword',Broadsword:'sword',Sabre:'sword',Greatsword:'sword',Warhammer:'mace','Battle Axe':'axe',
   Staff:'staff',Wand:'wand',Longbow:'bow',Dagger:'daggers',

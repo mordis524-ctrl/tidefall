@@ -9,8 +9,9 @@ const SHAPES = { circle: 0, ring: 1, cone: 2, lane: 3, field: 4, safe: 5 };
 
 // ---- warnings on the ground: a dark ink bed that fills with color, a bright edge, and a tick of white just before it lands ----
 // circle {r} · ring {inner,r} · cone {r, half (radians), face} · lane {len, width, face} from its start point · field {r, hole:[w,d], face}: everywhere but a box
+export const LIVE_MARKS = new Set();          // every list of warnings there is: js/fx/markWalls.js puts walls around them
 export function createMarks(scene, colors) {
-  const live = [];
+  const live = []; LIVE_MARKS.add(live);
   function add(m) {
     const long = m.shape === 'lane', size = long ? Math.max(m.len, m.width) : m.r * 2;
     const u = { kind: { value: SHAPES[m.shape] }, k: { value: 0 }, dim: { value: 1 }, time: { value: 0 }, r: { value: m.r || 0 }, inner: { value: m.inner || 0 }, half: { value: m.half || 0 }, len: { value: m.len || 0 }, wide: { value: (m.width || 0) / 2 },

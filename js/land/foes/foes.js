@@ -10,6 +10,7 @@
 import * as THREE from 'three';
 import { collide, walkable } from '../../world.js';
 import { coop } from '../../coop/state.js';
+import { camera } from '../../core.js';
 import { createBits, createMarks, createPools, createShocks, inside } from '../../fx/giantFx.js';
 import { REDMOON_FOES } from '../../data/land/redmoonFoes.js';
 import { BLOOM_FOES } from '../../data/land/bloomFoes.js';   // BLOOM:
@@ -20,6 +21,8 @@ import { BLOOM_BRAINS } from './bloomBrains.js';   // BLOOM: two lands, one set 
 import { bloomTools } from './bloomLeft.js';   // BLOOM:
 import { WANDER_BRAINS } from './wanderBrains.js';   // PEACE: Bellwake's, who only fight back
 import { WANDER_FOES } from '../../data/wanderers.js';
+import { NEW } from '../../data/newLooks.js';
+import { createTells } from './tells.js';   // BLOWS: clear blows for the camera behind the hero
 
 const BRAINS = { ...WILD, ...BLOOM_BRAINS, ...WANDER_BRAINS }, FOES = { ...REDMOON_FOES, ...BLOOM_FOES, ...WANDER_FOES }, OWN = { bloomland: BLOOM_FOES, bellwake: WANDER_FOES };   // BLOOM: PEACE: OWN = lands whose creatures are drawn once under the loading screen
 
@@ -35,6 +38,8 @@ export function createWildFoes(env, { water = () => null, land = 'redmoon' } = {
     host: () => !coop.guest, start: f => !I || I.mayStart(f.e), minions: () => coop.guest || !I ? [] : I.minions.rules.list.filter(m => !m.dead && !(m.rise > 0)) };
   const left = W.left = createLeftovers(W), more = land === 'bloomland' ? bloomTools(W) : null;   // BLOOM: seeds, and nothing new to build in the middle of a fight
 
+  const tells = NEW.clearBlows && NEW.openCamera && land === 'bloomland' ? createTells(W) : null; W.eye = camera;   // BLOWS:
+
   // ---------- one creature ----------
   function rec(e) {
     let f = live.get(e); if (f) return f;
@@ -46,7 +51,7 @@ export function createWildFoes(env, { water = () => null, land = 'redmoon' } = {
   function make(type) { const own = body(type); return { body: own.root, own, acts: {}, mixer: { update() {}, stopAllAction() {} }, play }; }
   function apply(f, state, a = {}) {
     if (state[0] === '+') { f.K.signs[state.slice(1)](f, a, W); return; }
-    f.K.off?.[f.state]?.(f, W); if (f.m && !f.m.gone) f.m.stop(); f.was = f.state; f.state = state; f.t = 0; f.k = 0; f.a = a; f.m = null; f.long = 1; f.K.on?.[state]?.(f, a, W);
+    f.K.off?.[f.state]?.(f, W); if (f.m && !f.m.gone) f.m.stop(); f.was = f.state; f.state = state; f.t = 0; f.k = 0; f.a = a; f.m = null; f.long = 1; f.K.on?.[state]?.(f, a, W); const slow = tells?.slower(f); if (slow) f.long = slow;
   }
   const plain = a => Object.fromEntries(Object.entries(a).map(([k, v]) => [k, k === 'on' ? v?.nid : r2(v)]));
   function go(f, state, a = {}) { apply(f, state, a); if (coop.host) coop.tellFoe('does', f.e, state, plain(a)); }
@@ -56,13 +61,13 @@ export function createWildFoes(env, { water = () => null, land = 'redmoon' } = {
     const f = rec(e); if (e.calm && f.state !== 'walk') apply(f, 'walk'); if (e.calm) { f.K.calm?.(f, dt, W); f.face = e.face; }
     f.t += dt; f.k = Math.min(1, f.t / f.long); f.K.tick?.(f, dt, W);
     f.v += ((e.mv && !(e.stun > 0) ? Math.min(1.25, (e.spd || 2) / 2.6 + .15) : 0) - f.v) * Math.min(1, dt * 9);
-    const mood = e.calm?.mood;/* PEACE: what it does while nobody bothers it */ f.B.pose(mood || (f.state === 'walk' && f.v < .04 ? 'idle' : f.state), mood ? e.calm.k ?? f.k : f.k, f.v, clock + f.ph, f); if (e.stun > .5 && !f.K.firm?.(f)) f.B.man.rotation.z += Math.sin(clock * 9) * .10;
+    const mood = e.calm?.mood;/* PEACE: what it does while nobody bothers it */ f.B.pose(mood || (f.state === 'walk' && f.v < .04 ? 'idle' : f.state), mood ? e.calm.k ?? f.k : f.k, f.v, clock + f.ph, f); if (e.stun > .5 && !f.K.firm?.(f)) f.B.man.rotation.z += Math.sin(clock * 9) * .10; if (!mood) tells?.body(f, dt);          // BLOWS:
   }
   // the host's brain. mt = who it goes for (js/game/enemyUpdate.js): a copy, a minion, the friend, or null = our own hero
   function think(e, p, dt, mt) {
     const f = rec(e), T = mt ? { x: mt.x, z: mt.z, jump: !!(mt.friend && mt.jump), friend: !!mt.friend, decoy: !!mt.decoy, minion: mt.friend || mt.decoy ? null : mt } : { x: P.x, z: P.z, jump: !!st.jump, hero: true };
     if (!I) return false; if (f.face == null) f.face = e.g.rotation.y; f.cd -= dt;
-    if (e.stun > 0 && !f.K.firm?.(f)) { if (f.K.breaks?.includes(f.state)) { go(f, 'walk'); f.cd = Math.max(f.cd, .7); } e.face = f.face; return false; }
+    if (e.stun > 0 && !f.K.firm?.(f)) { if (f.K.breaks?.includes(f.state)) { go(f, 'walk'); f.cd = Math.max(f.cd, .7); tells?.broken(f); } e.face = f.face; return false; }
     const moved = f.K.think(f, p, dt, T, Math.hypot(T.x - p.x, T.z - p.z), W); e.face = f.face; return !!moved;
   }
   function to(f, p, x, z, s, dt, spin = 8) { const dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz); f.face = turn(f.face, Math.atan2(dx, dz) + (s < 0 ? Math.PI : 0) * 0, dt * spin); if (d < .12 || !s) return false; const q = Math.min(1, Math.abs(s) * dt / d) * Math.sign(s); p.x += dx * q; p.z += dz * q; return true; }
@@ -90,7 +95,7 @@ export function createWildFoes(env, { water = () => null, land = 'redmoon' } = {
     for (let i = bows.length - 1; i >= 0; i--) { const q = bows[i]; q.t += dt; if (!q.B.fall(q.t)) { q.B.root.removeFromParent(); q.B.free(); bows.splice(i, 1); } }
     for (let i = shoves.length - 1; i >= 0; i--) { const s = shoves[i], n = { x: P.x + s.x * dt, z: P.z + s.z * dt }; collide(n, .45); if (!st.dead && !st.jump && walkable(n.x, n.z, P.x, P.z)) { P.x = n.x; P.z = n.z; } if ((s.t -= dt) <= 0) shoves.splice(i, 1); }
     for (const [id, s] of slows) if ((s.t -= dt) <= 0) slows.delete(id);
-    left.update(dt); more?.update(dt); marks.update(dt); bits.update(dt); shocks.update(dt); pools.update(dt);
+    left.update(dt); more?.update(dt); marks.update(dt); bits.update(dt); shocks.update(dt); pools.update(dt); tells?.update(dt);
   }
   return {
     body: make, think, update, live, marks, left, W, ready: () => here, nudge(e, what) { rec(e).K.nudge?.(rec(e), what, W); },
@@ -98,6 +103,6 @@ export function createWildFoes(env, { water = () => null, land = 'redmoon' } = {
     // BLOOM: js/game/warmFight.js draws one of each under the loading screen, plain and in the paint of a status, so the first fire in a fight builds nothing
     plain: () => bodiesOnce, waiting: () => !!OWN[land] && (!here || !I), warm() { if (!OWN[land]) return []; for (const k of ['leaf', 'chip', 'dust']) bits.spray(k, P.x, -50, P.z, 1, '#fff', { speed: 0, up: 0, pull: 0, life: 6 }); bits.update(0);/* one of each, deep under the ground: the first puff in a walk builds nothing */ const kinds = Object.keys(OWN[land]), one = kinds.map(k => body(k).root), two = kinds.map(k => body(k).root); I.tryOn(two, true); tried = two; two.t = 1.5; bodiesOnce = one; return [...one, ...two]; },
     pace() { let k = 1; for (const s of slows.values()) k *= 1 - s.share; return Math.max(.45, k); },
-    clear() { for (const f of [...live.values()]) gone(f, false); for (const q of bows.splice(0)) { q.B.root.removeFromParent(); q.B.free(); } shoves.length = 0; slows.clear(); strange.clear(); left.clear(); marks.clear(); bits.clear(); shocks.clear(); pools.clear(); more?.clear(); },
+    clear() { for (const f of [...live.values()]) gone(f, false); for (const q of bows.splice(0)) { q.B.root.removeFromParent(); q.B.free(); } shoves.length = 0; slows.clear(); strange.clear(); left.clear(); marks.clear(); bits.clear(); shocks.clear(); pools.clear(); more?.clear(); tells?.clear(); },
   };
 }

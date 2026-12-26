@@ -4,6 +4,7 @@
 // Cheap on purpose: stone goes into the one wall mesh of js/kit/keepArt.js (`stoneWork`), wood and metal into the shared batches (`keepNear`). One new drawing: the light of all lamps.
 import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { breeze } from '../graphics/materials.js';
 import { glowTex } from '../core.js';
 import { NEAR } from '../data/keepArt.js';
 import { NEW } from '../data/newLooks.js';
@@ -14,6 +15,8 @@ export const near = !!NEW.openKeep;
 export const inDoor = (L, id, x, z, wide) => near && doors(L).some(({ r, p, q }) => r.id === id && Math.hypot(q.x - x, q.z - z) < p.w / 2 + wide);
 // how high the wall of a room is here. (x, z) = where: a ruin's crown goes up and down, a vaulted room is even
 export function wallHigh(id, x, z) { const H = near && NEAR.walls[id]; if (!H) return 0; if (NEAR.vault[id]) return H; const a = Math.sin(x * .83 + z * .61) * .6 + Math.sin(x * 2.1 - z * 1.7) * .4; return H * (1 + NEAR.ragged * a); }
+// how deep a wall goes down. The sea is clear, and from down here a wall that ends in the middle of it looks like a box of glass: it ends just under the lowest water
+export const foot = y => near ? Math.min(y - 1.25, NEAR.foot) : y - 3.1;
 const doors = L => L.paths.flatMap(p => [[p.from, p.sa, 1], [p.to, p.sb, -1]].filter(([i]) => NEAR.walls[L.rooms[i].id] >= NEAR.arch.from).map(([i, s, e]) => ({ r: L.rooms[i], p, q: p.at(s), e })));
 
 // stone: v(x, y, z, u, row, k, light) makes a corner, quad(a, b, c, d) a face. row 'wall' = its courses, k from the top (0) down (1) over `MAX` meters
@@ -46,8 +49,21 @@ export function nearLamp(ctx, x, z, y, tall, C) {
   const b = (n, c, h, w, t, d, k = 'block', f = 'stone', yaw = 0) => part(ctx, n, k, c, x, y + h, z, w, t, d, f, yaw), top = y + tall;
   b('post', C.kerb, .12, .52, .24, .52, 'block', 'stone', .4); b('post', C.wallTop, .28, .36, .1, .36, 'block', 'stone', .4); b('post', C.dark, tall / 2, .12, tall, .12);
   b('post', C.dark, tall + .02, .17, .16, .17, 'pillar'); b('post', C.dark, tall + .16, .3, .13, .3, 'pillar', 'edged'); b('lamp', '#ff9a3c', tall + .24, .23, .05, .23, 'disc', 'light');
-  b('lamp', '#ffb040', tall + .46, .17, .46, .17, 'cone', 'light', .3); b('lamp', '#fff0b0', tall + .38, .09, .28, .09, 'cone', 'light', .3);
   part(ctx, 'glow', 'halo', '#7a4c1a', x, y + .06, z, 4.6, 4.6, 1, 'halo', 0, 0, -Math.PI / 2); (ctx.nearLights ??= []).push([x, top + .42, z]);
+}
+
+// All flames of the Keep are one drawing: a painted tongue that turns to whoever looks, licks and lets go of its tips. Drawn in the shader, no picture
+function flames(ctx, list) {
+  const g = new T.InstancedBufferGeometry().copy(new T.PlaneGeometry(1, 1).translate(0, .5, 0)), at = new Float32Array(list.length * 4); list.forEach(([x, y, z], i) => at.set([x, y, z, (i * .618) % 1], i * 4)); g.setAttribute('at', new T.InstancedBufferAttribute(at, 4)); g.instanceCount = list.length;
+  const m = new T.Mesh(g, new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, uniforms: { now: breeze },
+    vertexShader: `attribute vec4 at;varying vec2 u;varying float s;void main(){u=vec2(position.x*2.,position.y);s=at.w*40.;vec3 e=cameraPosition-at.xyz;vec2 r=normalize(vec2(e.z,-e.x)+1e-4);gl_Position=projectionMatrix*viewMatrix*vec4(at.xyz+vec3(r.x*position.x*${NEAR.flame[0].toFixed(2)},position.y*${NEAR.flame[1].toFixed(2)},r.y*position.x*${NEAR.flame[0].toFixed(2)}),1.);}`,
+    fragmentShader: `uniform float now;varying vec2 u;varying float s;
+      float tongue(vec2 p,float w,float h,float b){float v=p.y/h;if(v>1.)return -1.;float bend=(sin(v*3.2-now*5.+b)*.16+sin(v*7.-now*8.+b*2.)*.05)*v;return w*pow(max(0.,1.-v),.62)*(.62+.38*smoothstep(0.,.22,v))-abs(p.x-bend);}
+      void main(){float d=-1.;for(int i=0;i<3;i++){float f=float(i),b=s+f*2.1;d=max(d,tongue(u-vec2((f-1.)*.30,0.),i==1?.46:.30,(i==1?.80:.52)+.13*sin(now*(4.+f)+b),b));}
+        float k=fract(now*.8+s);d=max(d,.10*sin(3.14*k)-length((u-vec2(.12*sin(s+now*3.),.62+.42*k))*vec2(1.,.7)));if(d<0.)discard;
+        float heat=d*3.4+(.55-u.y)*.75;vec3 c=mix(vec3(.62,.07,.01),vec3(1.,.27,.02),smoothstep(.0,.30,heat));c=mix(c,vec3(1.,.62,.10),smoothstep(.35,.65,heat));c=mix(c,vec3(1.,.93,.55),smoothstep(.80,1.25,heat));gl_FragColor=vec4(c*1.15,smoothstep(0.,.035,d));
+        #include <colorspace_fragment>
+      }` })); m.frustumCulled = false; m.renderOrder = 3; m.userData.painted = true; m.userData.part = 'glow'; ctx.scene.add(m);
 }
 
 // The Captain's yard is made of hundreds of loose pieces that never move. From behind the hero it is seen from half the map, so they become a few big ones:
@@ -78,7 +94,7 @@ export const KEEP_NEAR = {
     // slim columns under the ribs of the chapel
     for (const R of NEAR.ribs) { const r = L.by[R.room], S = NEAR.stone; for (const q of R.at) for (const s of [-1, 1]) { const x = r.c[0] + s * (r.rx - .12), Z = r.c[1] + q; part(ctx, 'stone', 'pillar', S.side, x, r.y + R.spring / 2, Z, .3, R.spring, .3, 'edged'); part(ctx, 'stone', 'block', S.cap, x, r.y + R.spring, Z, .85, .24, .85, 'edged'); part(ctx, 'stone', 'block', S.cap, x, r.y + .14, Z, .8, .28, .8, 'stone'); } }
     // all the lamps shine with one drawing, toward whoever looks
-    const P = (ctx.nearLights || []).flat(); if (P.length) { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); const m = new T.Points(g, new T.PointsMaterial({ map: glowTex, color: NEAR.light, size: NEAR.glow, transparent: true, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false })); m.userData.painted = true; m.userData.part = 'glow'; ctx.scene.add(m); }
+    const P = (ctx.nearLights || []).flat(); if (P.length) { flames(ctx, ctx.nearLights.map(([x, y, z]) => [x, y - .2, z])); const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); const m = new T.Points(g, new T.PointsMaterial({ map: glowTex, color: NEAR.light, size: NEAR.glow, transparent: true, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false })); m.userData.painted = true; m.userData.part = 'glow'; ctx.scene.add(m); }
     if (ctx.scene.isScene) KEEP_NEAR.baked = bakeYard(ctx.scene);
   },
 };

@@ -8,7 +8,7 @@ import { shape } from '../demo/finds/tools.js';
 import { part } from './pieces.js';
 import { BAND, COATS, DECALS, EDGES, KEEP_PAINT as C, PIECES, WALL_PAINT as W } from '../data/keepArt.js';
 import { TIDE_KIT } from './tideKit.js';
-import { inDoor, stoneWork, wallHigh } from './keepNear.js';   // OPENCAM IN A DUNGEON: the rooms from inside
+import { foot, inDoor, stoneWork, wallHigh } from './keepNear.js';   // OPENCAM IN A DUNGEON: the rooms from inside
 
 const tau = Math.PI * 2;
 const rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${n >> 8 & 255},${n & 255},${a})`; };
@@ -54,7 +54,7 @@ export function keepWalls(ctx, L, bank, skip = []) {
   for (const b of bank) {
     const r = L.rooms[b.poly]; if (r && skip.includes(r.id)) continue;
     const y = ctx.heightAt(b.mx - b.nx * .4, b.mz - b.nz * .4), walled = r?.def.walls || 0, far = b.nz < -.35, near = b.nz > .35, wave = .5 + .5 * Math.sin(b.mx * .9 + b.mz * .7);
-    const tall = r ? wallHigh(r.id, b.mx, b.mz) : 0, h = tall || (walled ? far ? walled * (.94 + .1 * wave) : near ? .38 : (r.def.sides || walled * .5) * (.92 + .12 * wave) : .24), tx = (b.x1 - b.x0) / b.len, tz = (b.z1 - b.z0) / b.len, o = .12, deep = .62, low = y - 3.1;
+    const tall = r ? wallHigh(r.id, b.mx, b.mz) : 0, h = tall || (walled ? far ? walled * (.94 + .1 * wave) : near ? .38 : (r.def.sides || walled * .5) * (.92 + .12 * wave) : .24), tx = (b.x1 - b.x0) / b.len, tz = (b.z1 - b.z0) / b.len, o = .12, deep = .62, low = foot(y);
     const x0 = b.x0 - tx * o, z0 = b.z0 - tz * o, x1 = b.x1 + tx * o, z1 = b.z1 + tz * o, u0 = run / METERS, u1 = (run + b.len) / METERS; run += b.len;
     const at = (x, z, d) => [x + b.nx * d, z + b.nz * d], top = y + h, k0 = Math.max(0, 1 - (h + .05) / MAX) * 0, k1 = Math.min(1, (h + .05) / MAX), side = .86 + .14 * Math.abs(b.nz);
     const [ax, az] = at(x0, z0, .02), [bx, bz] = at(x1, z1, .02), [cx, cz] = at(x0, z0, deep), [dx, dz] = at(x1, z1, deep), [ex, ez] = at(x0, z0, -.07), [fx, fz] = at(x1, z1, -.07), [gx, gz] = at(x0, z0, deep + .07), [hx, hz] = at(x1, z1, deep + .07);
