@@ -23,15 +23,12 @@ CUTS = {
     'light1': ('Right_Hand_Sword_Slash', [(.395, 0), (.540, .15), (.70, .29), (.80, .50)]),        # from the right across to the left, the whole body behind it
     'light2': ('Charged_Slash', [(1.01, 0), (1.140, .15), (1.30, .29), (1.46, .50)]),              # the backhand, left to right
     'light3': ('Triple_Combo_Attack', [(1.24, 0), (1.515, .24), (1.60, .38), (1.655, .766)]),       # high, and down through everything with a deep step
-    'heavy1': ('Weapon_Combo_2', [(.68, 0), (1.075, .36), (1.28, .54), (1.46, .933)]),             # both feet planted, straight down
-    'heavy2': ('Triple_Combo_Attack', [(1.90, 0), (2.205, .36), (2.42, .54), (2.62, .933)]),       # the wide sweep
-    'heavy3': ('Weapon_Combo_2', [(2.60, 0), (3.040, .42), (3.20, .60), (3.42, 1.1)]),             # up and down on the ground
     'jump': ('Regular_Jump', [(.44, 0), (.64, .20), (.84, .60)]), 'fall': ('Regular_Jump', [(.86, 0), (1.08, .70)]), 'land': ('Regular_Jump', [(1.14, 0), (1.33, .10), (1.66, .333)]),
     'brace': ('Sprint_and_Sudden_Stop', None),
 }
 # after the hit the recording lets the blade stand up in front of his face: from this second to that one it is laid out to the side instead.
 # The direction is seen from where he faces: [his left, up, ahead]
-OUT_OF_FACE = {'light3': (.31, .44, (.90, -.22, -.10)), 'heavy3': (.60, .80, (.45, -.40, .80)), 'heavy1': (.50, .66, (.70, -.34, .62))}
+OUT_OF_FACE = {'light3': (.31, .44, (.90, -.22, -.10))}
 
 
 class Hero:
@@ -109,11 +106,11 @@ def spin(H):
     R, p = H.fk(c); A, F = 'RightArm', 'RightForeArm'; w = np.array([about(unit(p[F][f] - p[A][f]), np.radians(55)) @ R[A][f] for f in range(c['n'])]); c['rot'][A] = np.swapaxes(R['RightShoulder'], 1, 2) @ w; c['rot'][F] = np.swapaxes(w, 1, 2) @ R[F]; return c
 
 
-def swing(H, name, fps=30):
+def swing(H, name, fps=60):
     """a swing from his recording. The blade follows the hand: it lies back at the start, points ahead at the contact and runs out behind it"""
     clip, keys = CUTS[name]; c = H.take(clip, keys, fps=fps); c = H.ground(c)
     if name in OUT_OF_FACE: a, z, b = OUT_OF_FACE[name]; T = keys[-1][1]; c = H.aim(c, 'R', lambda t, h: b, bend=55, world=True, k=lambda t: float(np.clip((t * T - a) / (z - a), 0, 1)))
-    if name in ('light3', 'heavy1', 'heavy3'): c = H.look(c, 16)          # his eyes stay on the enemy, not on the ground
+    if name == 'light3': c = H.look(c, 16)          # his eyes stay on the enemy, not on the ground
     return H.fist(c, 'L', LOOSE)
 
 
@@ -121,7 +118,7 @@ LOOSE = dict(Thumb=(2, 16, 10), Index=(24, 40, 30), Middle=(28, 42, 32), Ring=(3
 
 
 def pack(clips, keep, back):
-    out = dict(fps=30, bones=keep, clips={})
+    out = dict(fps=60, bones=keep, clips={})
     for name, c in clips.items():
         h = [back(R, p) for R, p in zip(c['rot']['Hips'], c['hips'])]; r = {**c['rot'], 'Hips': np.array([a for a, _ in h])}; q = np.stack([mat_quat(r[n]) for n in keep], 1)
         out['clips'][name] = dict(n=c['n'], q=base64.b64encode(np.round(q * 32767).astype('<i2').tobytes()).decode(), hips=base64.b64encode(np.array([a for _, a in h]).astype('<f4').tobytes()).decode())
@@ -141,8 +138,11 @@ def main(raw):
     # ---- the open camera
     import importlib.util as iu; spec = iu.spec_from_file_location('open_moves', R_ / 'tools/open/moves.py'); open_moves = iu.module_from_spec(spec); spec.loader.exec_module(open_moves)
     keep = [n for n in H.body if n in CORE or n.endswith('Hand')]; B = Body(H.body, H.B.parent, H.rest, H.P); C = {k: v for k, v in open_moves.moves(B).items()}      # what has no recording stays as it was, on his own bones
-    for n in ('light1', 'light2', 'light3', 'heavy1', 'heavy2', 'heavy3'): C[n] = swing(H, n)
-    walk = H.take('Walking', [(0, 0), (1.03, .933)], fps=30, loop=True); C['walk'] = H.aim(H.ground(walk, 'under'), 'R', lambda t, h: (.70, -.62, .35), bend=20)
+    for n in ('light1', 'light2', 'light3'): C[n] = swing(H, n)
+    walk = H.take('Walking', [(0, 0), (1.03, .933)], fps=60, loop=True); C['walk'] = H.aim(H.ground(walk, 'under'), 'R', lambda t, h: (.70, -.62, .35), bend=20)
+    for n in ('light1', 'light2', 'light3'):          # hips, chest, shoulder, arm, blade: when is each one fastest? They have to come one after the other
+        R, _ = H.fk(C[n]); w = lambda b: gaussian_filter1d(np.array([np.degrees(np.arccos(np.clip((np.trace(R[b][i + 1] @ R[b][i].T) - 1) / 2, -1, 1))) for i in range(C[n]['n'] - 1)]) * 60, 1.5)[:27]
+        print(n, ' '.join(f"{b} {w(b).argmax() / 60:.2f}s {w(b).max():.0f}" for b in ('Hips', 'Spine2', 'RightShoulder', 'RightArm', 'RightHand')))
     f = OUT / 'open/solar_moves.json'; f.write_text(json.dumps(pack(C, keep, H.back))); print(f, f.stat().st_size // 1024, 'KB', {k: v['n'] for k, v in C.items()})
 
 
