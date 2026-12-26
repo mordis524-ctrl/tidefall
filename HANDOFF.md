@@ -2,6 +2,14 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2026-12-26 (1:15 pm) - Claude (Opus 5.6): Mistralune for the close camera, with a death of his own, on main, off (`mistraluneNear`)
+- **ChatGPT's finer sculpt** (24,620 triangles, was 12,472), same bones and moves. Source and script: assets/models/blender/bosses/source/mistralune_near.blend and .py. In the game: 27,428 triangles, 2.4 MB.
+- **Fixed on top:** the mane pointed at the sky when his neck went down. It lies along the neck now in every clip, and three more clumps cover the bare neck.
+- **Death:** he lies down, the moon goes back to the sky (4.6 s). Any boss with NEW_BOSS sculpt.fall = { clip, seconds, sounds } gets this: `animateFall` in js/boss/sculptMotion.js, `e.fall` in js/game/. A world boss gives the reward once he is down.
+- **`&weak`** on a link: world bosses start at 6% health.
+- **Checked:** fight, death, reward, on and off, no page errors. **Not checked:** a person, real FPS, two players, Bellwake with the camera behind the hero (it isn't there yet), built.mjs, adblock.mjs.
+- **ChatGPT has the Drowned Captain now** (same bones, 12 clips, anchor and lantern apart). Brasscap is next.
+
 ## 2026-12-26 (1 pm) - Claude (Opus 5.6): the new Warrior with human wrists, sharp side first, nothing through the ground, on main, off (`trueHold`)
 - **Arms worked out again**, blade's way and seconds nearly the same: `solar_true.py` -> assets/models/open/solar_true.json. The fourth version stays. In the game: js/looks/trueHold.js, numbers js/data/trueHold.js.
 - **Cause:** wrists.py never opened solar_moves.json, and the forearms were rolled past 180 degrees (a real one: about 80).

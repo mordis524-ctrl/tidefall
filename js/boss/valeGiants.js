@@ -10,6 +10,7 @@ import {memorial} from '../bellwake/memorial.js';
 import {cue,enter} from './sculptMotion.js';   // NEW LOOKS
 import {NEW} from '../data/newLooks.js';
 
+const WEAK=new URLSearchParams(globalThis.location?.search||'').has('weak');
 const havens=[landing,...posts,...DOORS.map(d=>d.at)];
 export function safe(x,z){
   return dist(x,z,square)<25||havens.some(at=>dist(x,z,at)<20);
@@ -190,6 +191,7 @@ export function wanderers(env,state){
         m.update(t);
         if(!e&&quiet&&dist(x,z,[a,b])<3)near=spec;
       }else m?.root.removeFromParent();
+      if(e?.dead&&e.hp<=0&&e.fall>0){if(!entry.down){entry.down=true;entry.brain.dispose();}continue;}   // he lies down first, then the reward
       if(e?.dead&&e.hp<=0){called.delete(spec);remove(spec);reward(spec,e);continue;}
       if(e?.dead){remove(spec);continue;}   // cleared away by something else (Orison's fall): no reward, no bar left behind
       const fighting=!!entry&&entry.brain.state()!=='roam';
@@ -199,6 +201,7 @@ export function wanderers(env,state){
       if(e||d>28||(wins(spec)&&!called.has(spec)))continue;
       const mob=named(env,spec,called.has(spec)?spec.at:patrol(spec,clock));
       mob.def.steady=true;
+      if(WEAK)mob.hp=mob.max*.06;   // test link: &weak, to see how one of them dies
       const brain=patrolBrain(env,mob,spec,()=>clock);
       mob.valeThink=brain.think;live.set(spec,{spec,e:mob,brain});
     }
@@ -210,6 +213,6 @@ export function wanderers(env,state){
     if(id!=='rematch'||!open)return false;
     called.add(open);env.sfx('boss');env.banner(open.name+' answers');open=null;return true;
   }
-  function reset(){for(const spec of giants)remove(spec);called.clear();open=null;}
+  function reset(){for(const spec of giants){const l=live.get(spec);if(l?.down){live.delete(spec);reward(spec,l.e);}/* left while he was falling: the win still counts */remove(spec);}called.clear();open=null;}
   return {reset,update,act,brains:()=>[...live.values()]};
 }

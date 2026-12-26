@@ -7,6 +7,15 @@ import * as THREE from 'three';
 export function cue(e, move, hitIn) { e.cue = { move, hitIn }; }
 // The entrance: he stands and roars for `roar` seconds (his first move never comes sooner than that anyway).
 export function enter(e) { const s = e.def.sculpt?.roar; e.roar = s || 0; if (s) cue(e, 'roar', s * .5); }
+// His death (sculpt.fall): whatever he was doing fades into the clip, and he stays down on its last picture.
+export function animateFall(e, dt) {
+  const m = e.mdl, F = e.def.sculpt.fall, s = e.fallen ??= { t: 0, n: 0, a: null };
+  if (!s.a) { s.a = m.acts[F.clip]; s.from = Object.values(m.acts).filter(a => a !== s.a && a.getEffectiveWeight() > 0 && a.isRunning()).map(a => [a, a.getEffectiveWeight()]); s.a.reset(); s.a.setLoop(THREE.LoopOnce, 1); s.a.clampWhenFinished = true; s.a.setEffectiveTimeScale(1); s.a.play(); }
+  s.t += dt; const k = clamp(s.t / .2, 0, 1); s.a.setEffectiveWeight(k);
+  for (const [a, w] of s.from) if (k < 1) a.setEffectiveWeight(w * (1 - k)); else a.stop();
+  m.mixer.update(dt);
+  const due = F.sounds?.[s.n]; if (due && s.t >= due[0]) { s.n++; return due[1]; }
+}
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 export function animateSculpt(e, distance, dt) {

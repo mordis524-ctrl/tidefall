@@ -10,6 +10,8 @@ import { status } from '../status/store.js';   // STATUS
 import { NEW } from '../data/newLooks.js';
 import { coop } from '../coop/state.js';   // CO-OP
 import { ROOM, wayAround } from './spread.js';   // SPREAD OUT
+import { sfx } from '../audio.js';
+import { animateFall } from '../boss/sculptMotion.js';   // MISTRALUNE UP CLOSE
 import { openLine, BRAINS, G, arrows, mayStart, ready, windUp, bossThink, burst, clearAim, enemies, fireArrow, hurtPlayer, leanBody, minions, player, st, startAim, 
   updAim } from './index.js';
 
@@ -61,6 +63,7 @@ export function updateEnemies(dt){const pp=player.position;
 }
 // Growing in when it spawns, shrinking away when it dies. True = it is dead, nothing more to do this frame.
 export function comeAndGo(e,i,dt){const g=e.g;
+    if(e.dead&&e.fall>0){clearAim(e);e.fall-=dt;for(const c of g.children)if(c.isSprite)c.visible=false;const s=animateFall(e,dt);if(s)sfx(s);g.position.y=groundY(g.position.x,g.position.z);return true;}   // MISTRALUNE UP CLOSE: he falls first, then he fades
     if(e.dead){clearAim(e);e.dead+=dt;g.scale.setScalar(Math.max(.01,1-e.dead*5));if(e.dead>.25){scene.remove(g);giveBody(e);enemies.splice(i,1);}return true;}
     if(e.spawn<1){e.spawn=Math.min(1,e.spawn+dt*2.5);g.scale.setScalar(e.spawn);}
     return false;}

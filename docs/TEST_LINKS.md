@@ -6,6 +6,14 @@ The live game asks for the password first.
 ## How to test with him (his word, Dec 24, 9:56 am)
 When he says he is home and ready: send **one item at a time**, with its full link and its question, nothing else. He plays, he answers, you write his answer behind the item here, then send the next one. No long lists, no screenshots. **Changed by him, Dec 26, 9:43 am, to go faster: about four questions at a time as bullet points, and an answer from you only where one is needed.** For weapons and gear: one link with everything already in the Bag, so he can switch himself. Start with the demo (table below), then go down the list from the night. Turn a switch on only when he says yes.
 
+## Mistralune up close, and his death (Dec 26, 1:15 pm), newest
+Switch `mistraluneNear`, off for everybody. `&weak` = he starts almost beaten, so his death comes quickly.
+
+| What | Link | Ask him | Claude's score | His answer |
+|---|---|---|---|---|
+| **The new Mistralune, almost beaten** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake&valeSpot=mist&lvl=20&new=mistraluneNear&weak | 1. Does he look better? 2. Is his death right, too slow or too quick? 3. Turn him on for everybody? | 8.5 | |
+| The old one, to compare | https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake&valeSpot=mist&lvl=20&weak | | | |
+
 ## The new Warrior, fifth version: human hands (Dec 26, 1 pm), newest
 Switch `trueHold`, off for everybody and not in `nearAll`. Swap in the Bag: Hook, Riftbound, Second Pulse, Warhammer.
 

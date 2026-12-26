@@ -18,6 +18,7 @@ export const NEW = {
   emberTyrant: true,    // The Forge Tyrant and his hammer
   brasscap: true,       // world boss
   mistralune: true,     // world boss
+  mistraluneNear: false, // MISTRALUNE UP CLOSE: ChatGPT's finer sculpt (Dec 26), a mane that lies along his neck, and a death of his own: he lies down and his moon goes back to the sky. Waits for the owner: &new=mistraluneNear
   orren: true,          // Orren, Keeper of Dusk (castle)
   // enemies
   sailor: true,         // Drowned Sailor
@@ -162,7 +163,7 @@ export const NEW_MODELS = {
   bossTyrant: { url: B + 'forge_tyrant.glb', height: 5, alias: walk, props: [
     { name: 'hammer', url: B + 'forge_tyrant_hammer.glb', bone: 'weapon', length: 3.15, grip: -.265, dir: [-.3005, .9116, .2805], face: [-.2, -.25, 1] }] },
   bossBrasscap: { url: B + 'brasscap.glb', height: 4.8, alias: walk },
-  bossMistralune: { url: B + 'mistralune.glb', height: 7.4, alias: walk },
+  bossMistralune: { url: B + (NEW.mistraluneNear ? 'mistralune_near.glb' : 'mistralune.glb'), height: 7.4, alias: walk, ...(NEW.mistraluneNear ? { inkBack: .22 } : {}) },
   bossOrren: { url: B + 'orren.glb', height: 5, alias: walk },
   drownedSailor: { url: E + 'drowned_sailor.glb', height: 1.75, alias: { run: 'running' }, lean: true },
   drownedGunner: { url: E + 'drowned_gunner.glb', height: 1.95, alias: { run: 'running' }, lean: true },
@@ -195,7 +196,7 @@ export const NEW_BOSS = {
     roar: ['roar', 1], melee: ['attack', .6], Q: ['magma_lob', .33, { from: .22, rate: 1.3 }], W: ['flame_sweep', 1.07], E: ['floor_eruption', .67], R: ['cataclysm', 1.17], overheat: ['overheat', .2] } }),
   brasscap: sculpt('bossBrasscap', { stride: 1.2, ownLift: true, under: .45, moves: {
     roar: ['roar', 1], Groundbreak: ['groundbreak', 1.3], Burrow: ['burrow', 1.47, { walks: true }], Aftershock: ['aftershock', 1.37] } }),
-  mistralune: sculpt('bossMistralune', { stride: 1.5, moves: {
+  mistralune: sculpt('bossMistralune', { stride: 1.5, ...(NEW.mistraluneNear ? { fall: { clip: 'death', seconds: 5.4, sounds: [[0, 'starCall'], [2, 'haloCall']] } } : {}) /* fall = his death: the clip, how long he stays, [second, sound] */, moves: {
     roar: ['roar', 1], Starfall: ['starfall', 1.1], 'Moon halo': ['moon_halo', 1.4], 'Falling stars': ['falling_stars', 1] } }),
   orren: sculpt('bossOrren', { stride: 2.2, melee: { reach: 2.2 }, square: true, moves: {   // square: his swords point along the painted hands
     roar: ['roar', 1], melee: ['attack', .53], 'Minute hands': ['minute_hands', 1.4], 'Caged chorus': ['caged_chorus', 1.67], 'Broken hour': ['broken_hour', 1.17] } }),
