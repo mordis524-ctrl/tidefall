@@ -11,7 +11,7 @@ INFO = json.load(open(D + '/caves.json'))
 OWN = {
   'cave':   dict(crack=(-134.5, -30, 4.2, 2.0, .9, 13, 23, .10, .16), niche=[(-146.4, -34.2, 16, 5.2, 5.6, 4.4, 1.1), (-127.2, -17.2, 16.6, 2.9, 3.4, 2.5, 0)], hang=.62, back=3.2, frames=[(-186.8, 19.6), (-172.6, 6.4), (-125.0, -73.9), (-141.0, -78.3)]),
   'grotto': dict(crack=(85.5, -149.5, 3.4, 2.6, .4, 13, 25, .16, .10), niche=[(72.4, -163.2, 36, 8.6, 9.2, 7.6, 1.3)], hang=.52, back=2.6, frames=[]),
-  'hollow': dict(crack=None, slab=(-98.35, -125.7, 45.6, 1.35, .95, .42, .46), niche=[(-98.6, -125.6, 45.6, 3.4, 4.4, 2.9, 0)], hang=.5, back=1.5, frames=[]),
+  'hollow': dict(crack=None, slab=(-98.35, -125.7, 45.6, 1.35, .95, .50, .46), niche=[(-98.6, -125.6, 45.6, 3.4, 4.4, 2.9, 0)], hang=.5, back=1.5, frames=[]),
 }
 @njit(cache=True)
 def hsh(i, j, k, s):
@@ -116,7 +116,7 @@ def carve(vol, kind, A, x0, z0, st, ni, nj, ox, oy, oz, h, M, crack, niche, pil,
                 kd = 1 if air > 0 else 0
                 if s < 12:
                     if ok or lat < 12:
-                        w = -tunnel(M[0, 4] - lat if False else (room if ok else -6.), y, fl, ro, ha) if ok else 6.; bl = hewn(x / 1.8, y / 1.5, z / 1.8, seed + 80); t = w / 2.7; front = -1.25 + 1.9 * t * t - 1.1 * (bl - .5) - .5 * noi(x / 1.7, y / 1.7, z / 1.7, seed + 81); front = max(front, -1.0 - .9 * min(1., max(0., y - mf) / 2.2))
+                        w = -tunnel(M[0, 4] - lat if False else (room if ok else -6.), y, fl, ro, ha) if ok else 6.; bl = hewn(x / 1.8, y / 1.5, z / 1.8, seed + 80); t = w / 2.7; front = -1.25 + 1.9 * t * t - 1.1 * (bl - .5) - .5 * noi(x / 1.7, y / 1.7, z / 1.7, seed + 81); front = max(front, -.25 - 1.65 * min(1., max(0., y - mf - .3) / 2.2))
                         shell = min(2.75 + .9 * (n2 - .5) - w, s - front) if s < 2.6 else 9.
                         if -shell > air: air = -shell
                         if air > 0 and s < 0: kd = 2
@@ -195,7 +195,7 @@ for c in INFO:
     rng = np.random.default_rng(5); own = OWN[c['id']]; A = np.fromfile(f"{D}/{c['id']}.f32", 'f4').reshape(5, c['nj'], c['ni']).astype('f4'); L = np.array(c['line']); bou, pil, sta, fr = dress(c, A, rng); seed = {'cave': 1, 'grotto': 2, 'hollow': 3}[c['id']]
     ck = list(own['crack']) + [0.] if own['crack'] else [0.] * 10
     if own['crack']: q = np.zeros(5); grid(A, (ck[0] - c['x0']) / c['step'], (ck[1] - c['z0']) / c['step'], c['ni'], c['nj'], q); ck[9] = q[1]
-    M = np.array([(*m['at'], *m['way'], m['half'], m['floor']) for m in c['mouths']], 'f8'); ox, oz = c['x0'] - 3, c['z0'] - 3; oy = L[:, 2].min() - 2.2; top = max((L[:, 2] + L[:, 4]).max() + 5, ck[9] + ck[6] + 1.5 if own['crack'] else 0); n = [int((c['ni'] * c['step'] + 8) / h), int((top - oy) / h), int((c['nj'] * c['step'] + 8) / h)]; o = np.array([ox, oy, oz])
+    M = np.array([(*m['at'], *m['way'], m['half'], m['floor']) for m in c['mouths']], 'f8'); ox, oz = c['x0'] - 7, c['z0'] - 7; oy = L[:, 2].min() - 2.2; top = max((L[:, 2] + L[:, 4]).max() + 5, ck[9] + ck[6] + 1.5 if own['crack'] else 0); n = [int((c['ni'] * c['step'] + 14) / h), int((top - oy) / h), int((c['nj'] * c['step'] + 14) / h)]; o = np.array([ox, oy, oz])
     if c['id'] == 'grotto': pass
     vol, kind = np.zeros(n, 'f4'), np.zeros(n, 'u1'); carve(vol, kind, A, c['x0'], c['z0'], c['step'], c['ni'], c['nj'], ox, oy, oz, h, M, np.array(ck, 'f8'), np.array(own['niche'], 'f8'), pil, sta, bou, np.array(own.get('slab') or [0.] * 7, 'f8'), fr, own['hang'], own['back'], seed)
     P, F, _, _ = marching_cubes(vol, 0, spacing=(h, h, h)); P = P + o; N = normals(vol, P, o, h); print(c['id'], n, len(F), 'raw triangles', len(pil), 'pillars', len(sta), 'hanging', flush=True)
@@ -203,7 +203,7 @@ for c in INFO:
     for i, p in enumerate(P):
         if grid(A, (p[0] - c['x0']) / c['step'], (p[2] - c['z0']) / c['step'], c['ni'], c['nj'], q): G[i] = q; inside[i] = True
     S = np.full(len(P), 99.)
-    for m in c['mouths']: d = (P[:, 0] - m['at'][0]) * m['way'][0] + (P[:, 2] - m['at'][1]) * m['way'][1]; b = np.abs(-(P[:, 0] - m['at'][0]) * m['way'][1] + (P[:, 2] - m['at'][1]) * m['way'][0]); k = (np.abs(d) < 12.5) & (b < m['half'] + 7.6); S[k] = d[k]
+    for m in c['mouths']: d = (P[:, 0] - m['at'][0]) * m['way'][0] + (P[:, 2] - m['at'][1]) * m['way'][1]; b = np.abs(-(P[:, 0] - m['at'][0]) * m['way'][1] + (P[:, 2] - m['at'][1]) * m['way'][0]); k = (d > -30) & (d < 12.5) & (b < m['half'] + 7.6); S[k] = d[k]
     deep = {False: .55, True: 1.6}; nz = own['niche'][0]; pool = nz[6] > 0; floor = np.where(inside, G[:, 1], nz[2])
     inn = np.hypot((P[:, 0] - nz[0]) / nz[3], (P[:, 2] - nz[1]) / nz[5]) < 1.35
     drop = P[:, 1] < floor - np.where(inn & pool, nz[6] + .5, .5); drop[S < 1] = P[S < 1, 1] < np.where(S[S < 1] < 1, floor[S < 1], 0) - 1.6          # under the floor
@@ -216,15 +216,15 @@ for c in INFO:
     if ((fn * N[F].mean(1)).sum(1) < 0).mean() > .5: F = F[:, ::-1]
     # loose crumbs go
     from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
-    _, lab = connected_components(coo_matrix((np.ones(len(F) * 2), (np.r_[F[:, 0], F[:, 1]], np.r_[F[:, 1], F[:, 2]])), shape=(len(P), len(P)))); cnt = np.bincount(lab[F[:, 0]], minlength=lab.max() + 1); F = F[cnt[lab[F[:, 0]]] > 900]
+    _, lab = connected_components(coo_matrix((np.ones(len(F) * 2), (np.r_[F[:, 0], F[:, 1]], np.r_[F[:, 1], F[:, 2]])), shape=(len(P), len(P)))); cnt = np.bincount(lab[F[:, 0]], minlength=lab.max() + 1); low = np.full(lab.max() + 1, 99.); np.minimum.at(low, lab[F[:, 0]], P[F[:, 0], 1] - floor[F[:, 0]]); F = F[(cnt[lab[F[:, 0]]] > 900) | (low[lab[F[:, 0]]] < .05) & (cnt[lab[F[:, 0]]] > 40)]          # but what stands on the floor stays
     # ---- the floor: exactly the height one walks on; behind the walking width it rises to the rock in soft heaps, and sinks where the pool lies
     g = .8; X, Z = np.arange(ox, ox + n[0] * h, g), np.arange(oz, oz + n[2] * h, g); FP = np.zeros((len(X), len(Z), 3)); keep = np.zeros((len(X), len(Z)), bool); FR = np.full((len(X), len(Z)), -9.)
     for i, x in enumerate(X):
         for j, z in enumerate(Z):
-            ok = grid(A, (x - c['x0']) / c['step'], (z - c['z0']) / c['step'], c['ni'], c['nj'], q); room = q[0] if ok else -9; y = q[1] if ok else nz[2]; e = math.hypot((x - nz[0]) / nz[3], (z - nz[1]) / nz[5]); s = min([(x - m['at'][0]) * m['way'][0] + (z - m['at'][1]) * m['way'][1] for m in c['mouths'] if math.hypot(x - m['at'][0], z - m['at'][1]) < 12] or [99])
-            a = 0 if s > 3.5 or s < -3.5 else 1; dip = ss(1.12, .55, e) * nz[6] if pool else 0; rise = ss(.45, -1.6, room) * (.10 + .55 * noi(x / 1.7, 0, z / 1.7, 31)) * (1 - ss(0, .3, dip)) * (1 - a); y2 = y + rise - dip - (.05 if s < .2 else 0)
+            ok = grid(A, (x - c['x0']) / c['step'], (z - c['z0']) / c['step'], c['ni'], c['nj'], q); room = q[0] if ok else -9; y = q[1] if ok else nz[2]; e = math.hypot((x - nz[0]) / nz[3], (z - nz[1]) / nz[5]); s = min([(x - m['at'][0]) * m['way'][0] + (z - m['at'][1]) * m['way'][1] for m in c['mouths'] if math.hypot(x - m['at'][0], z - m['at'][1]) < (12 if (x - m['at'][0]) * m['way'][0] + (z - m['at'][1]) * m['way'][1] > 0 else 26)] or [99])
+            a = 0 if s > 3.5 or s < -3.5 else 1; dip = ss(1.12, .55, e) * nz[6] * ss(.40, -.35, room) if pool else 0; rise = ss(.45, -1.6, room) * (.10 + .55 * noi(x / 1.7, 0, z / 1.7, 31)) * (1 - ss(0, .3, dip)) * (1 - a); y2 = y + rise - dip - (.06 if s < .3 else 0)
             FP[i, j] = x, y2, z; FR[i, j] = room; ii, jj, kk = [int(round(v)) for v in ((x - ox) / h, (y + .3 - oy) / h, (z - oz) / h)]; lo = [max(0, v - 4) for v in (ii, kk)]
-            keep[i, j] = s > -2.6 and (room > -1.0 or e < 1.2 or vol[lo[0]:ii + 5, min(jj, n[1] - 1), lo[1]:kk + 5].max() > 0) and (ok or e < 1.35) and not (s < 1.5 and room < -1.2)
+            keep[i, j] = s > -1.4 and (room > -1.0 or e < 1.2 or vol[lo[0]:ii + 5, min(jj, n[1] - 1), lo[1]:kk + 5].max() > 0) and (ok or e < 1.35) and not (s < 1.5 and room < -1.2)
     idx = -np.ones(keep.shape, int); idx[keep] = np.arange(keep.sum()); P2 = FP[keep]; Q = [];
     for i in range(len(X) - 1):
         for j in range(len(Z) - 1):
@@ -240,12 +240,13 @@ for c in INFO:
     def tone(P, N, La, S):
         out = S < -.2; dist = np.full(len(P), 99.); 
         for m in c['mouths']: dist = np.minimum(dist, np.hypot(P[:, 0] - m['at'][0], P[:, 2] - m['at'][1]))
-        day = np.clip(La[:, 1] * 1.7, 0, 1) ** .6 * .86 + .16 * np.exp(-dist / 9); day = np.clip(day, 0, .90); w = np.clip((.6 - S) / 1.6, 0, 1); near = np.abs(S) < 12; day = np.where(near, day * (1 - w) + w, day)
-        nn = np.array([noi(p[0] / 2.6, p[1] / 2.6, p[2] / 2.6, 90) * .6 + noi(p[0] / .9, p[1] / .9, p[2] / .9, 91) * .4 for p in P]); green = {'cave': 0., 'grotto': .55, 'hollow': .6}[c['id']]; lit = np.clip(day * 1.5 + La[:, 2] * 1.6, 0, 1)
+        day = np.clip(La[:, 1] * 1.7, 0, 1) ** .6 * .86 + .16 * np.exp(-dist / 9); day = np.clip(day, 0, .90); w = np.clip((.6 - S) / 1.6, 0, 1); near = S < 12; day = np.where(near, day * (1 - w) + w, day)
+        nn = np.array([noi(p[0] / 2.6, p[1] / 2.6, p[2] / 2.6, 90) * .6 + noi(p[0] / .9, p[1] / .9, p[2] / .9, 91) * .4 for p in P]); green = {'cave': 0., 'grotto': .55, 'hollow': .42}[c['id']]; lit = np.clip(day * 1.5 + La[:, 2] * 1.6, 0, 1)
         moss = np.clip((np.clip((N[:, 1] - .15) / .6, 0, 1) * (green + lit * (.72 if c['id'] == 'cave' else .5)) * 1.1 + green * .25 - (1 - nn) * .75) * 2.2, 0, 1); return np.clip(np.stack([np.clip(La[:, 0], .04, 1), moss, day, La[:, 2]], 1), 0, 1)
     S2 = np.full(len(P2), 99.)
     for m in c['mouths']: d = (P2[:, 0] - m['at'][0]) * m['way'][0] + (P2[:, 2] - m['at'][1]) * m['way'][1]; k = np.hypot(P2[:, 0] - m['at'][0], P2[:, 2] - m['at'][1]) < 12; S2[k] = d[k]
     K, K2 = tone(P, N, La, S), tone(P2, N2, Lb, S2)
+    if own.get('slab'): k = np.hypot(P[:, 0] - own['slab'][0], P[:, 2] - own['slab'][1]) < 1.75; K[k, 1] *= .12; K[k, 0] = np.clip(K[k, 0] * 1.35, 0, 1); K[k, 2] = np.clip(K[k, 2] + .16, 0, .85)          # the flat stone stays bare
     # ---- the rule of the camera: does rock stand where it may be?
     bad = 0; worst = 0
     for i in used[::3]:

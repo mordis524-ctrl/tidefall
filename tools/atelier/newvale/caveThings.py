@@ -38,7 +38,7 @@ def blade(o, a, l, w, bend, slot, base=(0, 0, 0), t0=.12, t1=.95, seg=3):
         u, v = i / seg, (i + 1) / seg; wu, wv = w * (1 - u) ** .7, w * (1 - v) ** .7; tt = lambda q: t0 + (t1 - t0) * q
         if i == seg - 1: o.tri([q[i] - x * wu, q[i] + x * wu, q[i + 1]], slot, [tt(u), tt(u), tt(1)], [.5 + .5 * u] * 2 + [1.], [u, u, 1.], n)
         else: o.quad(q[i] - x * wu, q[i] + x * wu, q[i + 1] + x * wv, q[i + 1] - x * wv, slot, [tt(u), tt(u), tt(v), tt(v)], [.5 + .5 * u, .5 + .5 * u, .5 + .5 * v, .5 + .5 * v], [u, u, v, v], n)
-o = T(); [blade(o, i * 2.4 + R.random(), .30 + .28 * R.random(), 0.034 + .014 * R.random(), .35 + .5 * R.random(), 'grass', (R.normal(0, .10), 0, R.normal(0, .10)), seg=2) for i in range(8)]; G['tuft'] = o
+o = T(); [blade(o, i * 2.4 + R.random(), .24 + .26 * R.random(), .022 + .010 * R.random(), .35 + .5 * R.random(), 'grass', (R.normal(0, .10), 0, R.normal(0, .10)), seg=2) for i in range(8)]; G['tuft'] = o
 def frond(o, a, l, rise, slot='fern'):
     d, x = V(math.sin(a), 0, math.cos(a)), V(math.cos(a), 0, -math.sin(a)); at = lambda u: d * l * (u - .12 * u * u) + up * (rise * l * (1.9 * u - 1.75 * u * u)); N = 7
     for i in range(N):
@@ -54,14 +54,16 @@ def flower(slot, seed):
         for k in range(1): o.tri([top + tilt * s * .25 + (X * math.cos(q) + Y * math.sin(q)) * s * .26 for q in (0, 2.094, 4.19)], 'heart', .8, 1., h, tilt)
     [blade(o, i * 1.26, .15 + .1 * R.random(), .035, .8, 'leaf', seg=2) for i in range(4)]; return o
 G['pinks'], G['blues'] = flower('pink', 0), flower('turquoise', 1.3)
-def cap(o, x, z, h, r, lean):          # a cut stone on a stem: broad crown, flat facets, a pale turquoise underside
-    foot = V(x, -.08, z); top = V(x + lean[0], h, z + lean[1]); o.tube([foot, (foot + top) / 2 + V(lean[0] * -.15, 0, 0), top], [r * .40, r * .27, r * .31], 'capStem', 6, (.2, .8), flat=True); ax = nrm(V(lean[0] * 1.2, h, lean[1] * 1.2)); X = nrm(np.cross(ax, V(.2, .1, .95))); Y = np.cross(ax, X); n = 7; tw = R.random()
-    ring = lambda rr, y, off: [top + ax * y * r + (X * math.cos((k + off) / n * 6.2832 + tw) + Y * math.sin((k + off) / n * 6.2832 + tw)) * rr * r * (1 + .13 * math.sin(k * 2.7 + tw * 9)) for k in range(n)]; A, B, C, E = ring(.36, -.16, 0), ring(1.0, .06, 0), ring(.86, .46, .5), ring(.42, .84, 0); tip = top + ax * r * .93
+def cap(o, x, z, h, r, lean):          # a cut stone on a short thick stem: a six-sided crystal, wide at the shoulder, a frill of ice below it
+    foot = V(x, -.10, z); top = V(x + lean[0], h, z + lean[1]); o.tube([foot, (foot + top) / 2 + V(lean[0] * -.2, 0, lean[1] * -.2), top], [r * .56, r * .40, r * .46], 'capStem', 6, (.15, .85), flat=True); ax = nrm(V(lean[0] * 1.6, h + r * .5, lean[1] * 1.6)); X = nrm(np.cross(ax, V(.2, .1, .95))); Y = np.cross(ax, X); n = 6; tw = R.random() * 6
+    ring = lambda rr, y, off, w=.10: [top + ax * (y + .05 * math.sin(k * 3.1 + tw)) * r + (X * math.cos((k + off) / n * 6.2832 + tw) + Y * math.sin((k + off) / n * 6.2832 + tw)) * rr * r * (1 + w * math.sin(k * 2.7 + tw * 9)) for k in range(n)]
+    A, B, C, E = ring(.46, -.10, 0), ring(1.0, .42, 0), ring(.84, 1.02, 0, .16), ring(.30, 1.62, 0, .5); I = ring(1.0, -.24, .5, .3); tip = sum(E) / n + ax * r * .12
     for k in range(n):
-        j = (k + 1) % n; o.quad(A[k], B[k], B[j], A[j], 'capUnder', [.2, .9, .9, .2], [.7, 1, 1, .7]); v = R.random() * .22
-        o.tri([B[j], B[k], C[k]], 'cap', [.18 + v, .18 + v, .5 + v]); o.tri([C[k], C[j], B[j]][::-1], 'cap', [.3 + v, .6 + v, .55 + v]); o.tri([C[k], E[k], E[j]][::-1] if False else [E[k], E[j], C[k]][::-1], 'cap', .72 + v); o.tri([C[k], E[j], C[j]] , 'cap', .55 + v); o.tri([E[j], E[k], tip], 'cap', .92)
-o = T(); [cap(o, *q) for q in [(0, 0, .95, .52, (.10, .05)), (.58, .30, .55, .34, (.14, .06)), (-.42, .44, .38, .25, (-.10, .08)), (.12, -.55, .30, .20, (.02, -.08))]]; G['capsA'] = o
-o = T(); [cap(o, *q) for q in [(0, 0, .52, .36, (-.05, .05)), (.42, -.22, .32, .24, (.09, -.04)), (-.32, .26, .24, .17, (-.05, .05))]]; G['capsB'] = o
+        j = (k + 1) % n; v = R.random() * .26; w = R.random() * .26
+        s_ = .5 + .5 * math.sin(k * 2.4 + tw); o.quad(A[k], B[k], B[j], A[j], 'cap', .02 + v * .4); o.quad(B[j], B[k], C[k], C[j], 'cap', [.14 + .5 * s_, .14 + .5 * s_, .26 + .5 * s_ + w, .26 + .5 * s_ + w]); o.quad(C[j], C[k], E[k], E[j], 'cap', [.42 + .4 * s_, .42 + .4 * s_, .70 + v, .70 + v]); o.tri([E[j], E[k], tip], 'cap', .95)
+        o.tri([A[j] + ax * r * .1, A[k] + ax * r * .1, I[k]], 'capUnder', [.35, .35, 1.]); o.tri([(A[k] + A[j]) / 2 + ax * r * .1 + (I[k] - top) * .1, A[k] * .6 + I[k] * .4, I[k]], 'capUnder', .8)
+o = T(); [cap(o, *q) for q in [(0, 0, .62, .46, (.08, .04)), (.66, .28, .36, .32, (.14, .06)), (-.50, .42, .26, .25, (-.10, .08)), (.10, -.62, .20, .20, (.02, -.09))]]; G['capsA'] = o
+o = T(); [cap(o, *q) for q in [(0, 0, .34, .34, (-.05, .05)), (.46, -.22, .20, .24, (.09, -.04)), (-.36, .28, .14, .17, (-.05, .05))]]; G['capsB'] = o
 o = T()
 for i in range(7):
     a, r = i * 2.4, .05 + .24 * (i / 7) ** .5; h, w = .55 - .05 * i, .085 - .006 * i; d = nrm(up + V(math.sin(a), 0, math.cos(a)) * (.15 + r * 1.5)); X = nrm(np.cross(d, V(.3, .1, .9))); Y = np.cross(d, X); f = V(math.sin(a) * r, -.05, math.cos(a) * r); rg = [f + (X * math.cos(k * 1.2566) + Y * math.sin(k * 1.2566)) * w for k in range(5)]; hg = [q + d * h * .72 for q in rg]; tip = f + d * h
@@ -70,9 +72,9 @@ G['splinters'] = o
 def strand(o, x, l, z0):
     n = 7; q = [V(x + .05 * math.sin(i * 1.3 + x * 9), -l * i / n, z0 + .04 * math.sin(i * 1.9 + x * 5)) for i in range(n + 1)]; w = V(.009, 0, 0)
     for i in range(n): o.quad(q[i] - w, q[i + 1] - w, q[i + 1] + w, q[i] + w, 'stem', .4, 1., [i / n, (i + 1) / n, (i + 1) / n, i / n], V(0, .3, .95))
-    for i in range(int(l * 11)):
-        u = (i + R.random()) / (l * 11); p = V(x + .05 * math.sin(u * n * 1.3 + x * 9), -l * u, z0 + .03); s = (.105 + .055 * R.random()) * (1 - .45 * u); e = 1 if i % 2 else -1; a = e * (.5 + .7 * R.random()); d = V(math.sin(a), -math.cos(a) * .8, .22); sd = V(math.cos(a), math.sin(a) * .8, 0); m = nrm(V(math.sin(a) * .3, .45 + .3 * R.random(), .8)); tt = .25 + .7 * R.random()
-        o.quad(p, p + d * s * .6 - sd * s * .55, p + d * s * 1.35, p + d * s * .6 + sd * s * .55, 'ivy', [tt * .5, tt, min(1, tt + .2), tt], [.75, 1, 1, 1], u, m)
+    for i in range(int(l * 15)):
+        u = (i + R.random()) / (l * 15); p = V(x + .05 * math.sin(u * n * 1.3 + x * 9), -l * u, z0 + .03); s = (.075 + .045 * R.random()) * (1 - .45 * u); e = 1 if i % 2 else -1; a = e * (.5 + .7 * R.random()); d = V(math.sin(a), -math.cos(a) * .8, .22); sd = V(math.cos(a), math.sin(a) * .8, 0); m = nrm(V(math.sin(a) * .3, .45 + .3 * R.random(), .8)); tt = .25 + .7 * R.random()
+        o.quad(p, p + d * s * .25 - sd * s * .75, p + d * s * 1.45, p + d * s * .25 + sd * s * .75, 'ivy', [tt * .5, tt, min(1, tt + .2), tt], [.75, 1, 1, 1], u, m)
 o = T(); [strand(o, x, l, z) for x, l, z in [(-.32, .75, 0), (-.13, 1.25, .04), (.09, .95, -.02), (.30, 1.5, .03)]]; G['ivy'] = o
 def roots(seed):
     o = T(); r = np.random.default_rng(seed)
@@ -136,30 +138,32 @@ for c in json.load(open(D + '/caves.json')):
         for a, q, r, sm in zip(p, k, rm, sf):
             if a[0] < 103 and -1.6 < r < .30 and wet(a) > 1.0 and clear(a, 1.2) and math.hypot(a[0] - 85.4, a[2] + 148.4) > 10: put('capsA', a, y(), 1.0 + .9 * R.random() ** 1.6, q, ('cap', 2.5))
     for a, q, r, sm in zip(p, k, rm, sf):
-        if sm < -2.4 or math.hypot(a[0] - slabat[0], a[2] - slabat[1]) < 1.9: continue
+        if sm < -1.1 or math.hypot(a[0] - slabat[0], a[2] - slabat[1]) < 2.5: continue
         w = wet(a); lit = min(1, q[2] * 1.4 + q[3] * 1.5); free = clear(a, .5)
         if not free: continue
         if id == 'grotto':
             disc = math.hypot(a[0] - 85.4, a[2] + 148.4); hall = a[0] < 104
-            if w < .86 or disc < 9.9: continue
-            if hall and (r < .45) and R.random() < .12 and put('capsB', a, y(), .7 + .7 * R.random(), q, ('cap', 1.35)): continue
-            if hall and .86 < w < 1.05 and R.random() < .4 and put('splinters', a, y(), .7 + .9 * R.random(), q, ('cap', .8)): continue
+            if (w < .9 and r < .4) or disc < 9.9: continue
+            if hall and (r < .45) and R.random() < .12 and put('capsB', a, y(), .7 + .7 * R.random(), q, ('cap', 1.6)): continue
+            if hall and w < 1.15 and r < .33 and R.random() < .7 and put('splinters', a, y(), .7 + .9 * R.random(), q, ('cap', 1.0)): continue
             if r < .3 and R.random() < .12 and put('fern', a, y(), .7 + .6 * R.random(), q, ('fern', 2.4)): continue
             patch = math.sin(a[0] * .9) * math.sin(a[2] * .8 + 1) + .5 * math.sin(a[0] * .37 + a[2] * .5)
-            if hall and patch > .35 and put('pinks' if R.random() < .5 else 'blues', a, y(), .8 + .7 * R.random(), q, ('fl', .62)): continue
-            if R.random() < (.55 if hall else .16): put('tuft', a, y(), 1.0 + .8 * R.random(), q, ('tuft', .55 if hall else 1.0))
+            if hall and patch > .35 and (w > 1.1 or r > 1.8) and put('pinks' if R.random() < .5 else 'blues', a, y(), .8 + .7 * R.random(), q, ('fl', .70)): continue
+            if R.random() < (.55 if hall else .16): (w > 1.12 or r > 1.4) and put('tuft', a, y(), 1.05 + .8 * R.random(), q, ('tuft', .70 if hall else 1.1))
         elif id == 'cave':
             if w < .95: continue
             if lit > .30 and sm > -1.6 and R.random() < lit and put('tuft', a, y(), .7 + .8 * R.random() * lit, q, ('tuft', .36 if q[3] > .3 else .42)): pass
             if (q[3] > .30 or q[2] > .4) and r < .35 and R.random() < .10: put('fern', a, y(), .7 + .6 * R.random(), q, ('fern', 1.3))
             if q[3] > .45 and R.random() < .05: put('pinks', a, y(), .8 + .5 * R.random(), q, ('fl', .8))
         else:
-            if r < .32 and R.random() < .3 and put('fern', a, y(), .7 + .75 * R.random(), q, ('fern', 1.7)): continue
+            if r < .32 and R.random() < .3 and put('fern', a, y(), .7 + .75 * R.random(), q, ('fern', 1.35)): continue
             if r < 1.6 and R.random() < .5: put('tuft', a, y(), .6 + .6 * R.random(), q, ('tuft', .40))
     # on ledges, on the roof, round the mouths
     v = R.permutation(u)[:90000]
     for i in v:
-        p, n, k, s = P[i], N[i], K[i], S[i]; yaw = math.atan2(n[0], n[2]); r, fy, ro, ha, hill = d['G'][i]; h = p[1] - fy if d['inside'][i] else 9
+        p, n, k, s = P[i], N[i], K[i], S[i]
+        if math.hypot(p[0] - slabat[0], p[2] - slabat[1]) < 1.8 and p[1] < 47: continue
+        yaw = math.atan2(n[0], n[2]); r, fy, ro, ha, hill = d['G'][i]; h = p[1] - fy if d['inside'][i] else 9
         edge = -3 < s < 2.0
         if edge and n[1] < .1 and h > 3.0 and s < .9 and R.random() < .4: put('ivy', p + n * .05, yaw, 1.0 + .9 * R.random(), k, ('ivy', .72)); continue
         if edge and n[1] > .55 and R.random() < .5 and h > .4: put('tuft', p, y(), .8 + .9 * R.random(), k, ('tuft', .30)); continue
@@ -175,7 +179,7 @@ for c in json.load(open(D + '/caves.json')):
             if hall and n[1] > .74 and h > .5 and h < 8 and R.random() < .10 and put('capsB', p, y(), .7 + .6 * R.random(), k, ('cap', 1.7)): continue
             if n[1] > .6 and h > .3 and R.random() < .30: put('tuft', p, y(), .9 + .8 * R.random(), k, ('tuft', .7)); continue
             if hall and h > 12.8 and k[3] > .4 and n[1] < .2: put('ivy', p + n * .05, yaw, 1.8 + 2.4 * R.random(), k, ('ivy', 1.1)); continue
-            if hall and n[1] < .05 and n[1] > -.5 and 3.5 < h < 9 and R.random() < .03: put('ivy', p + n * .05, yaw, 1.2 + 1.2 * R.random(), k, ('ivy', 3.0)); continue
+            if hall and n[1] < .05 and n[1] > -.5 and 3.5 < h < 9 and R.random() < .03: put('ivy', p + n * .05, yaw, 1.2 + 1.2 * R.random(), k, ('ivy', 3.8)); continue
         if id == 'hollow':
             if n[1] > .55 and h > .3 and R.random() < .35: put('fern' if R.random() < .12 else 'tuft', p, y(), .7 + .6 * R.random(), k, ('tuft', .55)); continue
             if n[1] < .0 and h > 3 and R.random() < .06: put('ivy', p + n * .05, yaw, .8 + .8 * R.random(), k, ('ivy', 1.9)); continue
