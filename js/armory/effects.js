@@ -63,25 +63,28 @@ function debt(root,scene){
   // Extrude toward the camera plane. Keep the width finite on straight thrusts.
   const view=new T.Vector3(0,0,1);
   strips.onBeforeRender=(_,__,camera)=>{camera.getWorldDirection(view);};
-  let t=0,life=0;
+  let t=0,life=0,previousFace=0;
   return {update(dt,swinging){
     t+=dt;life=swinging?.155:Math.max(0,life-dt);
     dash.value=Math.min(1,life*12);glow.emissiveIntensity=1.14+.17*Math.sin(t*5);
     for(let n=0;n<2;n++){
       const path=trails[n],s=n*2-1;
-      eye.set(-.06163+.02632*s,.32076-.00958*s,0).applyMatrix4(eyes.matrixWorld);
-      const face=normal.set(0,0,1).transformDirection(eyes.matrixWorld).dot(view)>0?-1:1;
-      eye.addScaledVector(normal,.057*face);
-      if(t<=dt||path[0].distanceToSquared(eye)>1.6)for(const q of path)q.copy(eye);
+      // Mirror debt.py's pitched sockets, including the loader's scale and thickness.
+      const face=normal.set(0,-.621,.784).transformDirection(eyes.matrixWorld).dot(view)>0?-1:1;
+      const h=.00376-.00958*s, depth=.032*face;
+      eye.set(.096+1.14*(.00137+.02632*s),.358+1.08*(.784*h-.621*depth),
+        1.08*(.621*h+.784*depth)).applyMatrix4(eyes.matrixWorld);
+      if(previousFace!==face||path[0].distanceToSquared(eye)>1.6)for(const q of path)q.copy(eye);
       for(let j=steps-1;j>0;j--)path[j].lerp(path[j-1],Math.min(1,dt*90));
       path[0].copy(eye);
+      if(n===1)previousFace=face;
       for(let j=0;j<steps;j++){
         const u=j/(steps-1),k=n*steps*2+j*2,flow=t*3.5-u*7+n;
-        v.set(.046*Math.sin(flow)*u+.04*u*s,.24*u,.043*u*Math.cos(flow)).add(eye);
+        v.set(.046*Math.sin(flow)*u+.04*u*s,.265*u,.043*u*Math.cos(flow)).add(eye);
         at.copy(v).lerp(path[j],dash.value);
         along.subVectors(path[Math.min(steps-1,j+1)],path[Math.max(0,j-1)]);
         if(along.lengthSq()<.00001||life<=0)along.set(0,1,0);
-        v.crossVectors(view,along).normalize().multiplyScalar((life>0?.013:.029+.023*u)*(1-.5*u));
+        v.crossVectors(view,along).normalize().multiplyScalar((life>0?.013:.035+.024*u)*(1-.5*u));
         pos.setXYZ(k,at.x-v.x,at.y-v.y,at.z-v.z);
         pos.setXYZ(k+1,at.x+v.x,at.y+v.y,at.z+v.z);
       }
@@ -90,8 +93,8 @@ function debt(root,scene){
   },dispose(){strips.removeFromParent();mat.dispose();geom.dispose();glow.dispose();}};
 }
 
-// Limit the mirror flash on the aged flat. Only the sharpened lip and grind
-// (the two non-black emissive tiles) carry the glancing highlight.
+// Limit the mirror flash on the aged flat. The sharpened lip and grind
+// carry the strongest glancing highlight.
 function hone(root){
   const blade=root.getObjectByName('Frame'), steel=blade.material=blade.material.clone();
   steel.customProgramCacheKey=()=> 'hook-grind';

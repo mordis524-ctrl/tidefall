@@ -39,7 +39,7 @@ def atlas(name):
             # Dark pores, sutures and ochre stains in the ivory tiles only.
             crack=np.exp(-abs(field(5,6)+.08*field(24,24))*37)
             pits=np.clip((-dust-1.65)*.55,0,.67)
-            fade+=.10*age-.56*crack-pits
+            fade+=.14*age-.7*crack-pits-.075
             relief-=crack*6+pits*8
         if i==3:fade*=.44
         t[0,:,:,:3]=rgb(base)*(1+fade[:,:,None])
@@ -90,14 +90,14 @@ def curve(path,res):
             yield .5*(2*b+(-a+c)*t+(2*a-5*b+4*c-d)*t*t+(-a+3*b-3*c+d)*t**3)
     yield pts[-1]
 # Tapered section perpendicular to a curved spine. x,z,half-width,half-thickness,depth
-def blade(path,p=[3,2,1,0,0,1,2,3],res=3,shape=None):
+def blade(path,p=[3,2,1,0,0,1,2,3],res=3,shape=None,smooth=False):
     shape=shape or [(-1,0),(-.80,.52),(-.48,.82),(.32,1),(.96,.46),(.98,-.46),(.32,-1),(-.48,-.82),(-.80,-.52)]
     pts=list(curve(path,res));rows=[]
     for i,(x,z,w,d,*y) in enumerate(pts):
         a=pts[min(i+1,len(pts)-1)]-pts[max(0,i-1)]
         angle=math.atan2(a[0],a[1]);w=max(.14,w);d=max(.14,d)
         rows.append([(x+u*w*cos(angle),(y or [0])[0]+h*d,z-u*w*sin(angle)) for u,h in shape])
-    loft(rows,p)
+    loft(rows,p,smooth)
 def pipe(path,p,n=7,res=2,smooth=True):
     pts=list(curve(path,res));rows=[];u=None
     for i,q in enumerate(pts):
@@ -113,7 +113,7 @@ def ball(x,y,z,w,d,h,p,n=10,k=6,lean=0):
     loft(rows,p,True)
 def ring(z,r,h,p,n=12):
     pipe([(0,0,z-h*.5,r*.91),(0,0,z-h*.29,r),(0,0,z+h*.29,r),(0,0,z+h*.5,r*.91)],p,n,1,False)
-def grip(lo,hi,r=11):
+def grip(lo,hi,r=11,collar=12):
     pipe([(0,0,lo,r),(0,0,(lo+hi)*.5,r*.94),(0,0,hi,r)],4,12,1)
     count=round((hi-lo)/14)
     count=max(3,round(count*.8))
@@ -123,7 +123,7 @@ def grip(lo,hi,r=11):
         for j,w in [(-.51,.95),(-.24,1.06),(.49,1)]:
             rows.append([(r*w*cos(t*pi/4),r*w*sin(t*pi/4),z+j*(hi-lo)/count+3*cos(t*pi/4)) for t in range(8)])
         loft(rows,4,True)
-    for z in (lo,hi):ring(z,r+2.3,9,2);ring(z,r+2.6,3,5)
+    for z in (lo,hi):ring(z,r+2.3,9,2,collar);ring(z,r+2.6,3,5,collar)
 def save(name,origins={},gripY=None):
     mat=atlas(name)
     count=0
