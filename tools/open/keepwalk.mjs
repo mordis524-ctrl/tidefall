@@ -1,5 +1,5 @@
 // A hero walks the new Drowned Keep from the beach to the Captain's chest with the camera behind him, and everything about the camera is measured.
-//   node tools/open/keepwalk.mjs <folder> [more switches]      real keys for running; the camera is turned the way a hand would (never faster than TURN)
+//   node tools/open/keepwalk.mjs <folder> [more switches]      real keys for running; the camera is turned the way a hand would (never faster than the stick, 165 degrees a second)
 // STRONG=0 = no help in the fights. Fails when he gets stuck, leaves the floor, or the camera is inside a wall.
 import { open } from '../speed/harness.mjs'; import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url';
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'), out = process.argv[2] || '/tmp/keepwalk', more = process.argv[3] ? ',' + process.argv[3] : ''; fs.mkdirSync(out, { recursive: true });
@@ -29,7 +29,7 @@ await p.evaluate(strong => {
     else if (typeof q === 'string') { if (S.st[by[q].i] === 'cleared') next(); else if (q === 'ropes') { const r = tfRun.director.rules.spots.ropes.filter(r => tfRun.director.rules.spots.wet.has(r.k) && !S.flags['rope:' + r.k])[0]; if (r) { aim = [r.x, r.z]; stop = Math.hypot(r.x - O.P.x, r.z - O.P.z) < .7; } } else stop = true; if (S.st[by[q].i] !== 'cleared' && S.st[by[q].i] !== 'active') { aim ??= c(q); stop = false; } }
     else { aim = q; if (Math.hypot(q[0] - O.P.x, q[1] - O.P.z) < 1.5) next(); }
     if (hit) O.hands.press('light'); else O.hands.release('light');
-    if (aim) { const y = O.yawTo(aim[0], aim[1]), d = O.wrap(y - O.rig.yaw), most = 260 * dt; O.rig.turn(Math.max(-most, Math.min(most, d)), 0); stop ||= Math.abs(d) > 100; }
+    if (aim) { const y = O.yawTo(aim[0], aim[1]), d = O.wrap(y - O.rig.yaw), most = 165 * dt; O.rig.turn(Math.max(-most, Math.min(most, d)), 0); stop ||= Math.abs(d) > 100; }
     // no headway: a step to the side, like anybody would
     const at = [O.P.x, O.P.z]; w.still = w.last && Math.hypot(at[0] - w.last[0], at[1] - w.last[1]) < .08 && !stop && !hit ? (w.still || 0) + dt : Math.max(0, (w.still || 0) - dt * .5); w.last = at;
     if (w.still > 1.2 && !(w.side > 0)) { w.stuck++; w.side = .7; w.dir = w.dir === 'KeyA' ? 'KeyD' : 'KeyA'; w.still = 0; w.log.push(`no headway at ${at.map(v => v.toFixed(1))} on the way to ${q}`); } w.side = Math.max(0, w.side - dt);
