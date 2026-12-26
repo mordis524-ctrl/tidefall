@@ -17,6 +17,7 @@ import { riseFx } from './fx/riseFx.js';   // NEAR: the new Warrior's slash
 import { ultimateFx } from './fx/ultimates.js';   // ULTIMATES
 import { skillFx } from './fx/skillFx.js';   // SKILLS
 import { NEW } from './data/newLooks.js';
+import { ULTIMATES } from './data/ultimates.js';
 import * as THREE from 'three';
 import { ANIMATIONS, SLOTS, readAnimations } from './data/animations.js';
 
@@ -711,8 +712,16 @@ export function combatFx(addFx, texture, impact=()=>{}, focus=null) {
     camera.position.y = y;
     camera.updateMatrixWorld();
   }
-  // SPEED: one look per way of drawing (js/game/warmFight.js draws each of them once under the loading screen)
-  const samples = () => { const seen = new Map(); for (const a of ANIMATIONS) { if (!NEW.skillEffects && a.draw in skillFx || !NEW.nearWarrior && a.draw in riseFx) continue; /* SKILLS: switched off = not drawn */ const k = a.draw + !!a.settings.clearHero; if (!seen.has(k)) seen.set(k, a.id); } return [...seen.values()]; };
+  // Every look one hero can bring up by himself: whatever his abilities name, and the ones that belong to his keys. A town draws only these (js/game/warmFight.js)
+  function looksOf(kit) {
+    const ids = new Set([...Object.values(defaults), ...Object.values(choices)]), has = id => library.has(id) || ANIMATIONS.some(a => a.id === id), known = new Set();
+    for (const a of Object.values(kit)) { const u = ULTIMATES[a?.id] || ULTIMATES[a?.effect]; if (u) { ids.add('ultGather').add('ultDusk'); read(u); } }
+    function read(v) { if (typeof v === 'string') { if (has(v)) ids.add(v); } else if (v && typeof v === 'object' && !known.has(v)) { known.add(v); for (const k in v) read(v[k]); } }
+    read(kit);
+    for (const id of ids) for (const x of ANIMATIONS.find(a => a.id === id)?.settings?.also ?? []) ids.add(x.id); return ids;
+  }
+  // SPEED: one look per way of drawing (js/game/warmFight.js draws each of them once under the loading screen). kit = only what this hero's abilities use
+  const samples = kit => { const mine = kit && looksOf(kit), seen = new Map(); for (const a of ANIMATIONS) { if (mine && !mine.has(a.id)) continue; if (!NEW.skillEffects && a.draw in skillFx || !NEW.nearWarrior && a.draw in riseFx) continue; /* SKILLS: switched off = not drawn */ const k = a.draw + !!a.settings.clearHero; if (!seen.has(k)) seen.set(k, a.id); } return [...seen.values()]; };
   const feel = (settings, at) => { if (shakeTime <= 0 || settings.shake >= amplitude * (shakeTime / shakeLife) ** 2) shake(settings.shake, settings.shakeDuration); impact(settings, at); };   // HITFEEL: camera and light only
   const calm = () => { shakeTime = 0; };   // SCENE VIEWER
   return {cast,strike,play,render,samples,impact:feel,calm};

@@ -13,6 +13,8 @@ const CELL = 5;            // metres per ground cell
 const HEAVY = 1200;        // triangles in a batch before it is worth dividing
 const PAD = .8;            // metres of slack: wind sway, swinging lanterns, soft shadow edges
 
+// everything.on = one picture behind the loading screen in which every shadow is drawn too, wherever it falls (js/graphics/warmZone.js): their paints are built then, not when he walks up to them
+export const everything = { on: false };
 // floor = the lowest ground a shadow can land on
 export function createViewCull(scene, sunDir, floor = -8) {
   const batches = [], casters = [];
@@ -106,7 +108,7 @@ export function createViewCull(scene, sunDir, floor = -8) {
     before.call(this, r, sc, camera, target);
     frustum.setFromProjectionMatrix(pv.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
     for (const b of batches) if (b.mesh.visible) refresh(b);
-    for (const { o, ball } of casters) { s.copy(ball).applyMatrix4(o.matrixWorld); o.castShadow = inView(s.center, s.radius, true); }
+    for (const { o, ball } of casters) { s.copy(ball).applyMatrix4(o.matrixWorld); o.castShadow = everything.on || inView(s.center, s.radius, true); }
   };
   return { batches, casters };
 }
