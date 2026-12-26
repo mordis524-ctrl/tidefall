@@ -73,10 +73,13 @@ export function createHeroStage({ scene, camera, target, renderer = null, scener
   let petOnly = false, petH = 1;   // PETS TAB: the hero is hidden and the pet stands alone in the middle, framed close
   let shadowLights = [], iso = false, hidden = [], saved = null, backdrop = null, backFor = '', reach = .9, reachT = 0;
   const keep = o => o === target || o === floor || o === scenery?.root || o.isLight || (o.userData.stageKeep && !petOnly) || (model && o === model.root);   // stageKeep: the worn aura (js/looks/auras.js)   // HUB: a previewed pet stands with the hero   // lights stay on; everything else waits behind the backdrop
+  // SPEED: the lamps of the world go out and come back with this stage. three.js draws the shadows of the next picture still with the old number of lamps, and
+  // built every shadow paint a second time for that one picture, in the middle of play. So the shadows keep their last picture for one frame.
+  let still = 0; const holdShadows = () => { if (renderer) { still = 2; renderer.shadowMap.autoUpdate = false; } };
   const ringAtFeet = on => { const r = scenery && target.getObjectByName('footRing'); if (r) r.visible = on; };   // the pad's own rings take its place
   function isolateOn(fr) {
     if (!iso) {
-      iso = true; saved = { bg: scene.background, fog: scene.fog };
+      iso = true; holdShadows(); saved = { bg: scene.background, fog: scene.fog };
       for (const o of scene.children) if (o.visible && !keep(o)) { o.visible = false; hidden.push(o); }
       scene.fog = null; ringAtFeet(false); if (scenery) scenery.root.visible = true; else floor.visible = true; reachT = 0;
       // no sun shadows on the clean stage: up close, the hero's own hair and armor shadows sat on his face as dark smudges
@@ -92,7 +95,7 @@ export function createHeroStage({ scene, camera, target, renderer = null, scener
     floor.position.set(target.position.x, target.position.y + .02, target.position.z);
   }
   function isolateOff() {
-    if (!iso) return; iso = false;
+    if (!iso) return; iso = false; holdShadows();
     for (const o of hidden) o.visible = true; hidden = [];
     scene.background = saved.bg; scene.fog = saved.fog; saved = null; floor.visible = false; if (scenery) scenery.root.visible = false; ringAtFeet(true);
     for (const l of shadowLights) l.castShadow = true; shadowLights = [];
@@ -174,6 +177,7 @@ export function createHeroStage({ scene, camera, target, renderer = null, scener
     hide() { ink(1); if(on)target.rotation.copy(rotation); petOnly = false; target.visible = true; isolateOff(); preview(null); attach(null); on = false; drag = null; if (dom) dom.classList.remove('dragging'); },
     // Brings the camera and hero into place; returns false when hidden (lights fade out).
     update(dt) {
+      if (still && !--still) renderer.shadowMap.autoUpdate = true;
       glow += ((on ? 1 : 0) - glow) * (1 - Math.exp(-dt * 6));
       key.intensity = .9 * glow; rim.intensity = 1.1 * glow;
       if (renderer) renderer.toneMappingExposure = baseExposure * (1 - (1 - dim) * glow);   // bright zones get dimmed a little while shown

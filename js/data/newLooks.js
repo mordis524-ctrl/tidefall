@@ -110,6 +110,8 @@ export const NEW = {
   dualWield: true,      // on by the owner's word (Dec 24, 7:38 pm): a real weapon in each hand for the Rogue, and for the Gladiator from level 20 (js/data/dualWield.js)
   storyMode: false,     // a third difficulty, Story (numbers: TIERS in js/data/scaling.js; the buttons: js/ui/difficulty.js)
   openCamera: false,    // OPENCAM: a camera behind the hero, 3-hit attacks and a jump, only in the Dandledown, only the Warrior, only alone (js/openCamera/, numbers js/data/openCamera.js, docs/OPEN_CAMERA.md). Turns on what it needs, see below. Waits for the owner: &new=openCamera
+  softBuild: false,     // SPEED: effects are built beside the game instead of stopping it, and side by side behind the loading screen (js/graphics/softBuild.js). Comes on with openCamera. For the whole game after the owner's test: &new=softBuild
+  lightLand: false,     // SPEED: far dandelions of the Dandledown as flat pictures, and nothing of them or the windmill is drawn that is out of the picture or behind a hill (js/land/bloom/puffs.js, js/openCamera/hide.js). Comes on with openCamera. Without it: &old=lightLand
   openKeep: false,      // OPENCAM IN A DUNGEON: the same camera in the new Drowned Keep, alone, only the Warrior (js/openCamera/keep.js, rooms seen from inside js/kit/keepNear.js). Turns on openCamera and demoKeep, and opens the map by itself. Waits for the owner: ?play&zone=drownedKeep&new=openKeep
   captainNear: false,   // THE CAPTAIN FROM BEHIND THE HERO: slower to read, four blows with four answers, a second half that changes the yard (js/data/captainNear.js, js/boss/captainNear.js). Turns on movingBosses and bossDeaths. Waits for the owner: together with openKeep
   nearAll: false,       // everything made for the camera behind the hero at once, for the owner's test: &new=nearAll. A single one off again: &new=nearAll&old=nearWarrior
@@ -135,7 +137,7 @@ export const NEW = {
   if (NEW.nearAll) NEW.openCamera = NEW.nearWarrior = NEW.nearFoes = NEW.nearBloom = NEW.clearBlows = NEW.dangerMarks = NEW.openKeep = NEW.captainNear = true;
   if (P.has('coop')) NEW.openKeep = NEW.captainNear = false;   // OPENCAM IN A DUNGEON: alone only. With the high camera its high walls would hide the rooms
   if (NEW.openKeep) NEW.openCamera = NEW.demoKeep = true;
-  if (NEW.openCamera) NEW.bloomland = NEW.windmill = NEW.controller = NEW.quickDodge = NEW.heroRuns = NEW.heroMark = true;   // OPENCAM
+  if (NEW.openCamera) NEW.bloomland = NEW.windmill = NEW.controller = NEW.quickDodge = NEW.heroRuns = NEW.heroMark = NEW.softBuild = NEW.lightLand = NEW.autoSharp = true;   // OPENCAM
   if (NEW.smallFixes) NEW.abilityTips = true;
   if (P.has('demo') && P.get('map') === 'new') NEW.demoKeep = true;   // THE NEW KEEP: the friend's page only gets `map` from the host (js/coop/lobby.js)
   if (NEW.demoKeep || NEW.captainNear) NEW.movingBosses = NEW.bossDeaths = true;

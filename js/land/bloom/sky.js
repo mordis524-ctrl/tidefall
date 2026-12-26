@@ -1,6 +1,7 @@
 // The sky over the Dandledown: a deep blue dome with high thin veils, cumulus clouds rendered in Blender (tools/atelier/bloomland/clouds.py), the sea of clouds the
 // land stands in, and dandelion seeds on the wind: small ones around you, and a few as big as houses far away. Colors: AIR in js/data/land/bloomColors.js.
 import * as THREE from 'three';
+import { NEW } from '../../data/newLooks.js';
 import { AIR as A, FLORA as F } from '../../data/land/bloomColors.js';
 import { stream } from './flora.js';
 import { puffArt } from './puffs.js';
@@ -19,7 +20,7 @@ export function createSky({ land, H, root, scene, sunDir }) {
         if(y>.02){ vec2 p=n.xz/(y+.16); p=mat2(.88,.47,-.47,.88)*p; vec2 w=p+.35*vec2(fb(p*1.3),fb(p*1.3+9.)); float v=fb(vec2(w.x*.55+t*.003,w.y*2.6)); v=smoothstep(.46,.86,v)*smoothstep(.30,.62,fb(p*.7+4.))*smoothstep(.04,.26,y); c=mix(c,veil,v*.62); } gl_FragColor=vec4(c,1.);
 #include <colorspace_fragment>
     }` }));
-  dome.renderOrder = -50; dome.frustumCulled = false; sky.add(dome);
+  dome.renderOrder = NEW.lightLand ? 790 : -50;          /* SPEED: the sky and the sea of clouds come after everything solid, so only the part that really shows is painted. They lie behind all of it, so the picture is the same */ dome.frustumCulled = false; sky.add(dome);
   // ---------- cloud pictures that always face the camera, all in one draw. n = which of the six, k = how much air lies in front (1 = none) ----------
   function clouds(list, fade) {
     const g = quad(new THREE.InstancedBufferGeometry()), n = list.length;
@@ -44,7 +45,7 @@ export function createSky({ land, H, root, scene, sunDir }) {
       void main(){ vec2 p=w.xz*.028+vec2(t*.008,0.); float n=puffs(p)*.55+puffs(p*2.1+4.)*.30+puffs(p*4.6)*.15,lit=puffs(p+vec2(.10,.14))*.55+puffs(p*2.1+4.+vec2(.16,.2))*.30; vec3 col=mix(c,b,smoothstep(.30,.56,n)); col=mix(col,a,smoothstep(.52,.80,n)); col*=1.+.6*clamp(n-.15*.6-lit,-.22,.14); col=mix(col,haze,smoothstep(170.,620.,length(w.xz))); gl_FragColor=vec4(col,1.);
 #include <colorspace_fragment>
       }` }));
-  floor.position.y = -27; floor.renderOrder = -45; floor.name = 'cloudSea'; root.add(floor);
+  floor.position.y = -27; floor.renderOrder = NEW.lightLand ? 791 : -45; floor.name = 'cloudSea'; root.add(floor);
   const banks = []; const E = land.coast; for (let i = 0; i < E.length; i++) { const [a, b] = E[i], [c, d] = E[(i + 1) % E.length], l = Math.hypot(c - a, d - b); for (let k = 0; k < l; k += 15) { const t = k / l, out = 12 + 60 * r() ** 1.4, x = a + (c - a) * t, z = b + (d - b) * t, q = Math.hypot(x, z + 20), w = 44 + 44 * r(); banks.push({ x: x + x / q * out, z: z + (z + 20) / q * out, y: -31 + w * .17 + 3 * r(), w, h: w * .5, n: [3, 5, 1, 3][r() * 4 | 0], flip: r() < .5, k: 1 }); } }
   for (let i = 0; i < 26; i++) { const w = 26 + 30 * r(); banks.push({ x: -186 - 62 * r(), z: -70 + 180 * r(), y: -27 + w * .12, w, h: w * .5, n: [3, 5][i % 2], flip: r() < .5, k: 1 }); }          // round the stalks west of the edge
   // and round the feet of the great rocks, so they rise out of the clouds and don't stand on anything

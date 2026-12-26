@@ -20,7 +20,7 @@ A camera behind the hero, 3-hit attacks and a jump. Only in the Dandledown, only
 | **3-hit attack**, soft aim, step up to the enemy, tiny stop, sparks, lock on, next target, late dodge, marks for blows from behind | combo.js (rules), fight.js, numbers js/data/openCombat.js | `node tools/open/combo.mjs`, input.mjs |
 | **Jump**, light and heavy hit in the air, over the edge and back, sliding off rocks and roofs, one floating target at (-10, 80) | jump.js | input.mjs: 300 jumps all over the land |
 | **Moves of the Warrior:** 3 light, 3 heavy, 2 in the air, slam, jump, fall, landing. His model is untouched, they are laid over his own | body.js, assets/models/open/warrior_moves.json, made by `python3 tools/open/moves.py` | `node tools/open/swings.mjs <folder>` (picture series) |
-| **Speed:** what stands behind a hill isn't drawn, the windmill's pictures take 50 instead of 122 MB, and defeated creatures give back their two bone pictures (75 a minute piled up; the old camera still has this leak in the Dandledown) | hide.js, lighter.js, tidy.js | `node tools/open/hidden.mjs <folder>` (dot by dot), cost.mjs, long.mjs |
+| **Speed:** what stands behind a hill isn't drawn, the windmill's pictures take 50 instead of 122 MB, and defeated creatures give back their two bone pictures (now in every land and with both cameras: js/graphics/boneTidy.js) | hide.js, lighter.js | `node tools/open/hidden.mjs <folder>` (dot by dot), cost.mjs, long.mjs |
 | **Looks from down here:** grass turns to the camera and grows all around him, rock instead of green teeth at the foot of cliffs, smaller health bars up close | cover.js and ground.js of js/land/bloom/, screen.js | `node tools/open/look.mjs <folder>` |
 | **Switch off = nothing loads** | | `node tools/open/off.mjs` |
 
@@ -44,6 +44,29 @@ All tools need `THREE_DIR` or three@0.170.0 in /home/claude/cdn (`npm i three@0.
 
 (Measured with the camera at 6.5 m. It stands at 8 m since Dec 25, 6 pm, which changes little.)
 
+(These are the numbers before the smoothness night. With `lightLand` the middle of 24 views is 781k instead of 1,089k, see the next chapter.)
+
+## The smoothness night, Dec 26
+No graphics card here: triangles, effects, seconds of this machine, never FPS. Links for his PC: docs/TEST_LINKS.md, "Smoothness".
+| | Before | After | Check |
+|---|---|---|---|
+| Effects built in the middle of play, Applebell Green (his 978 ms) | 41 | **0** | `node tools/speed/built.mjs '?play&zone=applebellGreen'` |
+| the same in the Dandledown, Bellwake, the three dungeons, the new Keep | 10 to 12 (the first look into the Bag) | **0** | built.mjs, `NEW=nearAll node tools/open/late.mjs` (19 camps) |
+| Something brand new turns up all the same (stand-in driver, 40 ms each) | the game stands still 200 ms | **0 ms** | `node tools/speed/soft.mjs` |
+| Triangles, middle of 24 views (`nearAll`) | 1,089k | **781k** | `node tools/open/who.mjs --new nearAll [--old lightLand]` |
+| the heaviest view (balcony, north) | 1,548k | **1,068k** | same |
+| Own code in one picture | 5.4 to 5.6 ms | 5.5 to 5.9 ms, **not better** (what was saved goes into looking who stands behind a hill, and `nearAll` does more) | `node tools/open/busy.mjs` |
+| Pictures left on the card after 15 minutes of fighting, old camera (live) | 1,942 and growing | **about 100, flat** | `node tools/speed/leaks.mjs '<link>' 200 6` |
+| the same with `nearAll`, 20 minutes, 800 defeated | 339 and growing | **about 130, flat** | same |
+| Loading, own machine, 50 Mbit line | 15.6 s, 38 MB, 368 effects | **13.3 s, 25 MB, 270 effects** | `node tools/speed/loadcost.mjs . '<link>' --mbps 50` |
+| Loading with the stand-in driver (`softBuild` off and on) | 20.8 s | **11.4 s** | soft.mjs |
+
+- **`softBuild`** (js/graphics/softBuild.js): effects are built side by side behind the loading screen; one that turns up in play is left out of the picture for a moment instead of stopping the game. Comes on with openCamera.
+- **`lightLand`:** far golden flowers, poppies and stalks are flat (js/land/bloom/farPuffs.js), nothing of them is drawn out of the picture or behind a hill (js/land/behind.js), the windmill beyond 80 m has shorter lists of triangles (js/openCamera/thin.js, assets/models/light/mill.bin, made by tools/open/mill-light.mjs), its file has smaller pictures (tools/open/mill-small.py). **After any change to mill.glb run both tools.** Changes are laid over a few meters, dot by dot, nothing pops.
+- **What is painted costs more than triangles now:** `node tools/open/paint.mjs --parts`: the ground alone is about a quarter of the picture. On a small card that is what is left to win.
+- **Tried and thrown away:** asking for the big files earlier. The code then waits for them, half a second slower (measured with HTTP/2).
+- A stalk near the camera no longer stands there without its head.
+
 ## Dec 25, night: third version
 His words after the second one (7:08 pm): "feels a lot better", still clunky, "shoulders feel really stiff", exploring "a million times better", combat "okay, not amazing", the weapons look really bad from here.
 - **Why he was stiff, measured:** in every swing hips, chest, shoulder and arm were fastest in the very same moment (0.117 s). Now hips .04, shoulder .09, arm and blade .14 to .18. tools/open/moves.py `flow` does it (`LEAD`, `GAIN`), clips run at 60 pictures a second instead of 30, and the wrist and elbow no longer snap over in one picture (it was up to 180 degrees).
@@ -61,14 +84,14 @@ He played it: 118 FPS on average, 24 hiccups, the worst 938 ms ("building new ef
 - **Hiccups:** `node tools/open/late.mjs real` fights in all 19 camps after a slow download: nothing is built late. The FPS meter counted what happens behind the loading screen; it no longer does, and every hiccup says when it was. **Ask him for a new photo.**
 - **His buttons** (PlayStation): R2 hit, X everything one can touch, Square Triangle Circle skills, R1 ultimate, cross right potion. My extras to compare: dash on L1 and by pushing the stick twice, heavy on L2, X jumps where there is nothing to touch. All in `PAD`, js/data/openCamera.js.
 - **6 pm, his second word on the buttons:** Square hits, X jumps and interacts, Triangle, Circle and R2 = abilities, R1 = ultimate. And everybody should choose for himself: js/openCamera/buttons.js, Settings, "Your buttons" (controller and keys, two buttons change places, remembered in `tf_open_buttons`). Test: `node tools/open/input.mjs map`.
-- **His second run:** 118 FPS, 2 hiccups. One of 978 ms at 2:50 was in another land, seen in his photo (a pink tree with lanterns): "building new effects". **Still to find, it belongs to the normal game.** The controller did not come back once, probably asleep; Settings now says whether one is there, a note appears when it goes, and "Controller only" keeps the mouse out.
+- **His second run:** 118 FPS, 2 hiccups. One of 978 ms at 2:50 was in another land, seen in his photo (a pink tree with lanterns): "building new effects". **Found Dec 26:** Applebell Green. Towns were never warmed up, and the Bag nowhere. The controller did not come back once, probably asleep; Settings now says whether one is there, a note appears when it goes, and "Controller only" keeps the mouse out.
 - **"It shouldn't clip through anything":** the camera now knows all rock in three dimensions (solid.js, small boxes), also the narrow pass at the start, which it did not know before. `node tools/open/walls.mjs`: 0 of 576 views in stone. It also swings in behind him by itself (Settings).
 - **Body:** js/openCamera/move.js (weight, walking, faster after a while, leaning) and body.js `gait` (a walk and a brace, made by moves.py). Numbers: `MOVE` in js/data/openCombat.js. Why: docs/research/21-fast-fighting-feel.md. Test: `node tools/open/move.mjs`.
 - **Fights:** two strike at a time, they keep apart, nobody stands between camera and hero (`SPREAD`, fight.js `room`), he shows through whoever does (js/game/heroMark.js), one bright warning at a time (giantFx.js), a pointer over the locked one, more knockback, longer stops.
 - **Also:** practice dummies (dummies.js), crystals on the ground (places.js), the camera knows the true shape of the cliffs (solid.js `learn`), low grass and clear dandelions between camera and hero (cover.js, puffs.js), the first look goes into the land.
 
 - **First dash:** two paints were built in that moment (js/fx/quickDodge.js); now they wait ready. The dash also carried him out of the land at the start, because he stood with his back to it: fixed (index.js `lookIn`).
-- **Open:** in one of six tours of late.mjs four paints of the hero himself (his see-through copy for a crowd, js/fx/heroMark.js) were built in a fight. Not caught again; late.mjs now prints what differs when it happens (`SEED=7 node tools/open/late.mjs`).
+- **Found Dec 26:** in one of six tours four paints of the hero himself (his see-through copy for a crowd, js/fx/heroMark.js) were built in a fight: it needed a status on him in the middle of a pile. Both together are drawn behind the loading screen now (`last` in js/game/warmFight.js).
 
 ## Blind scores (a fresh helper each time, pictures only)
 | Round | World | Camera | Fighting |
@@ -85,7 +108,7 @@ After round 3 only: less glow on the third hit, heavy arcs that are seen from be
 2. **Weapons for this camera:** two of ChatGPT's swords are in as test items, Hook and Second Pulse (branch `chat/tidefall-armory`), the owner picks. First plan: starter, middle, boss drop, real metal. The owner's own Riftbound is the top end. Our Broadsword's blade is 19 cm wide, a real one about 5. Claude reviews them and puts them in.
 3. New Warrior body and moves: branch `hero-models`. The order of the swing (hips, chest, shoulder, arm, blade) goes for those too.
 4. A fight beside a cliff where a push can throw him down: his idea, for later.
-5. Not built: far trees as flat pictures with a soft change (dandelion heads are flat already; "gold far" and the thin stalks are left, about 150k triangles), plants that rise near the hero, a skirt that follows the swings, a dummy that hits back, the plain 1 km land for measuring speed.
+5. Not built: plants that rise near the hero, a skirt that follows the swings, a dummy that hits back, the plain 1 km land for measuring speed.
 6. The inventory for this camera and a controller: his wish, not part of this test. The hero stands too small there.
 
 ## In a dungeon and against a boss (Dec 26, night; switches `openKeep` and `captainNear`, both off)

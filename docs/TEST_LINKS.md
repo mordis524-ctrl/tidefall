@@ -6,6 +6,19 @@ The live game asks for the password first.
 ## How to test with him (his word, Dec 24, 9:56 am)
 When he says he is home and ready: send **one item at a time**, with its full link and its question, nothing else. He plays, he answers, you write his answer behind the item here, then send the next one. No long lists, no screenshots. Start with the demo (table below), then go down the list from the night. Turn a switch on only when he says yes.
 
+## Smoothness (night of Dec 25 to 26), only his PC can answer these
+Claude has no graphics card, so **no real FPS was measured**. Ask for a photo of the meter in the corner at the end of the first one.
+
+| What | Link | Ask him | His answer |
+|---|---|---|---|
+| **1. The Dandledown with the meter, ten minutes of running and fighting** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll&fps | Did it ever stop for a moment? Send a photo of the meter (FPS, hiccups, the worst one and when). Before: 118 FPS, worst hiccup 938 ms | |
+| **2. The far flowers** (the same link: look over the land from the start, then walk toward a far golden flower) | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll&noarrival | Do you see a flower change as you come closer? | |
+| 2b. The same with the full far flowers, to compare | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll&old=lightLand&noarrival&fps | Does it look any different? Is the FPS lower? | |
+| **3. Applebell Green, the land with the pink trees** (normal game, live for everybody) | https://mordis524-ctrl.github.io/tidefall/?play&zone=applebellGreen&fps | Open the Bag, look at every page, walk around. Is the one-second stop gone? | |
+| **4. Loading** | the first link | How many seconds until you can play? And the second time? | |
+| **5. A long evening** | the first link | After an hour: does it still run like in the first minute? | |
+| 6. The new way of building effects, for the whole game (off for everybody) | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&new=softBuild&fps | Any flicker, anything missing for a moment? If all is well: may it go on for everybody? | |
+
 ## The night of Dec 25 to 26, all for the camera behind the hero, newest
 Every switch is off for everybody. `nearAll` turns all of them on together, so one link shows the whole night.
 

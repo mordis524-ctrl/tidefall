@@ -5,7 +5,7 @@
 //   jump.js     jumping, falling, never being stuck     body.js    how the Warrior's body moves in all of this          sway.js   what makes it soft (pure)
 //   hands.js    mouse, keys and controller              screen.js  buttons on the screen, settings          hide.js   what stands behind a hill isn't drawn
 //   keep.js     the new Drowned Keep instead of a land (switch `openKeep`)
-//   tidy.js     what the dead leave on the graphics card  lighter.js  smaller pictures for the windmill
+//   lighter.js  smaller pictures for the windmill (what the dead leave on the graphics card: js/graphics/boneTidy.js)
 import * as THREE from 'three';
 import { CAMERA as C, WHERE } from '../data/openCamera.js';
 import { cardYaw, fightLow, heroFar } from '../land/bloom/cover.js';
@@ -27,7 +27,6 @@ import { createBody } from './body.js';
 import { createHands } from './hands.js';
 import { createScreen } from './screen.js';
 import { createHide } from './hide.js';
-import { createTidy } from './tidy.js';
 import { keepPlace } from './keep.js';
 
 const DEG = 180 / Math.PI, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -47,24 +46,27 @@ export function createOpen(game) {
   }
   let swing = 0, y = null, was = { x: P.x, z: P.z }, v = { x: 0, z: 0 }, free = false, calm = 0, rested = 9, held = 0, dt = .016, ended = false;
 
+  let asked = -1, busy = false;
   const O = {
     game, G, st, player, P, enemies, eye: camera, scene, rig, H, land, lift, height, solid, coop, NEW, wrap, turned, vale, keep,
     get dt() { return dt; }, get rockLeft() { return jobs.length || !again ? jobs.length : 0; }, get base() { return keep ? 0 : lift.base; }, ground: (x, z) => H.heightAt(x, z, lift.hero.under),
     // who may turn the camera and fight right now: nobody while a window, a film, a talk or a loading screen is up
     get playing() { return !!G.hero && G.running && !G.paused && !st.dead && !O.busy; },
-    get busy() { return menuOpen() || titleHolds() || coverUp() || !!bossScene?.active || !!G.film || html.classList.contains('qTalking') || html.classList.contains('landFilmOn') || document.body.classList.contains('led') || !!document.querySelector('dialog[open],#inv.open,#hatch.on') || !!vale.views?.filming(); },
+    // asked by many, several times in every picture: worked out once (looking through the page for open windows took more time than anything else in this folder)
+    get busy() { if (asked !== G.t) { asked = G.t; busy = O.reallyBusy; } return busy; },
+    get reallyBusy() { return menuOpen() || titleHolds() || coverUp() || !!bossScene?.active || !!G.film || html.classList.contains('qTalking') || html.classList.contains('landFilmOn') || document.body.classList.contains('led') || !!document.querySelector('dialog[open],#inv.open,#hatch.on') || !!vale.views?.filming(); },
     // the way he looks, as he would walk it: [x, z]
     ahead(o = {}) { return turned(0, -1, rig.yaw, o); },
     yawTo: (x, z) => Math.atan2(x - P.x, -(z - P.z)) * DEG,
     foes: r => enemies.filter(e => !e.dead && !e.peace && !(e.spawn < 1) && !e.away && !e.entering && Math.hypot(e.g.position.x - P.x, e.g.position.z - P.z) < r),
   };
-  O.run = createMove(); O.body = createBody(O); O.jump = createJump(O); O.fight = createFight(O); O.hands = createHands(O); O.screen = createScreen(O); O.hide = keep ? { frame() {}, stop() {} } : createHide(O, vale.root); O.tidy = createTidy(O); O.dummies = keep ? { step() {} } : createDummies(O);
+  O.run = createMove(); O.body = createBody(O); O.jump = createJump(O); O.fight = createFight(O); O.hands = createHands(O); O.screen = createScreen(O); O.hide = keep ? { frame() {}, stop() {} } : createHide(O, vale.root); O.dummies = keep ? { step() {} } : createDummies(O);
   lend(SCHEME); setTurn((x, z, to) => turned(x, z, rig.yaw, to)); html.classList.add('openCam');
   // the first look is into the land, at the windmill. (He stood with his back to it, three meters from the way out, and a few swings carried him through it)
   function lookIn() { if (keep) return rig.look(keep.look()); const m = land.solids.find(s => s.kind === 'mill'); if (m && Math.hypot(m.x - P.x, m.z - P.z) > 30) player.rotation.y = Math.atan2(m.x - P.x, m.z - P.z); const F = Math.sin(player.rotation.y), Z = Math.cos(player.rotation.y); rig.look(Math.atan2(F, -Z) * DEG); }
   lookIn(); let begun = false;
   // once a frame while the world runs, before the hero moves (js/land/bloom/index.js updates its parts then)
-  vale.parts.push({ update(d) { dt = d; O.hands.keys(); O.fight.step(d); O.jump.step(d); O.tidy.step(d); O.dummies.step(d); }, reset() { O.jump.reset(); O.fight.reset(); rig.reset(); y = null; } });
+  vale.parts.push({ update(d) { dt = d; O.hands.keys(); O.fight.step(d); O.jump.step(d); O.dummies.step(d); }, reset() { O.jump.reset(); O.fight.reset(); rig.reset(); y = null; } });
   vale.parts.push({ frame(cam) { if (!ended) O.hide.frame(cam); } });          // last of all, after everybody has decided what shows
   { const pace = vale.pace; vale.pace = () => pace() * O.fight.pace() * (game.heroModel.striking ? PACE : 1)/* the slash: he puts his weight into it */ * (O.run.dir ? O.run.pace : 1); }
   vale.lookFar = true;

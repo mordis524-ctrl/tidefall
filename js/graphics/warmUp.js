@@ -57,6 +57,16 @@ export function solidSamples(toon, map) {
   return out;
 }
 
+// Every shadow is drawn with one shared paint, and three.js looks again which program that needs whenever the kind of thing changes: single, many at once (in one color or many), with bones.
+// What it gets then hangs on whoever is drawn first in that picture, so a program could still be missing hours later (a tree trunk in Applebell, Dec 25). These little
+// things go through all of them once. They stand behind the camera, inside the light's view: only their shadow is drawn. Returns a function that takes them away
+export function shadowSamples(scene, camera, map) {
+  const root = new T.Group(), g = new T.PlaneGeometry(.01, .01), n = g.attributes.position.count, bone = new T.Bone(), skin = new T.Skeleton([bone]); g.setAttribute('skinIndex', new T.Uint16BufferAttribute(new Uint16Array(n * 4), 4)); g.setAttribute('skinWeight', new T.Float32BufferAttribute(Array.from({ length: n * 4 }, (_, i) => i % 4 ? 0 : 1), 4));
+  camera.updateMatrixWorld(); root.position.copy(camera.getWorldDirection(new T.Vector3())).multiplyScalar(-3).add(camera.position);
+  for (const [side, pic] of [[T.FrontSide, map], [T.FrontSide, null], [T.DoubleSide, map], [T.DoubleSide, null], [T.FrontSide, map]]) { const m = new T.MeshBasicMaterial({ side, map: pic });          // the first kind twice: the very first thing may be of the same kind as whatever was drawn before it
+    const many = new T.InstancedMesh(g, m, 1), dyed = new T.InstancedMesh(g, m, 1), body = new T.SkinnedMesh(g, m); many.setMatrixAt(0, new T.Matrix4()); dyed.setMatrixAt(0, new T.Matrix4()); dyed.setColorAt(0, new T.Color()); body.bind(skin); for (const o of [new T.Mesh(g, m), many, body, dyed]) { o.castShadow = true; o.add(o === body ? bone : new T.Object3D()); root.add(o); } }
+  scene.add(root); return () => { scene.remove(root); skin.dispose(); g.dispose(); for (const o of root.children) { o.material.dispose(); if (o.isInstancedMesh) o.dispose(); } };
+}
 // Puts everything in front of the camera for one drawn frame. Returns a function that takes it all away again.
 export function stage(scene, at, objects) {
   const root = new T.Group(); root.position.copy(at); root.scale.setScalar(.02);

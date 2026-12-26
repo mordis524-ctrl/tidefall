@@ -8,6 +8,8 @@ import { MODELS } from './models.js';
 import { OL_FULL, OL_GLSL } from './core.js';
 import { status, HERO } from './status/store.js';   // STATUS
 
+// SPEED: one ring and one bubble shape for all of them, not new ones for every elite of the evening
+const RING = new THREE.RingGeometry(.7, .92, 40).rotateX(-Math.PI / 2), BUBBLE = new THREE.SphereGeometry(1, 28, 18);
 export function createElites(ctx) {
   const { scene, glowTex, groundY, player, st, enemies, sfx, burst, ringFx, num, rng } = ctx;
   const patches = [], live = [];
@@ -100,12 +102,12 @@ export function createElites(ctx) {
     // slow pulsing glow + a ground ring
     const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: main.color, transparent: true, opacity: .4, depthWrite: false, blending: THREE.AdditiveBlending }));
     scene.add(glow); live.push(e);   // a backlight: placed behind the enemy (away from the camera) every frame
-    const ring = new THREE.Mesh(new THREE.RingGeometry(.7, .92, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: main.color, transparent: true, opacity: .5, depthWrite: false, blending: THREE.AdditiveBlending }));
+    const ring = new THREE.Mesh(RING, new THREE.MeshBasicMaterial({ color: main.color, transparent: true, opacity: .5, depthWrite: false, blending: THREE.AdditiveBlending }));
     ring.position.y = .07; ring.scale.setScalar(e.def.size); e.g.add(ring);
     const tag = label(e.def.name, traits); tag.position.y = bar + .62; e.g.add(tag);
     Object.assign(e.elite, { glow, ring, tag });
     if (e.elite.shield) {
-      const bub = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 18), shieldMat());
+      const bub = new THREE.Mesh(BUBBLE, shieldMat());
       bub.position.y = h * .5; bub.scale.set(h * .42 + .35, h * .58, h * .42 + .35); e.g.add(bub); e.elite.bubble = bub;
     }
     if (!opts.child && !opts.quiet) flare(e, main.color, h);
@@ -125,7 +127,7 @@ export function createElites(ctx) {
 
   // SPEED: things drawn once under the loading screen (js/game/warmFight.js), so the first elite doesn't stutter
   function warm(bodies) {
-    const color = TRAITS[TRAIT_ORDER[0]].color, out = [new THREE.Mesh(new THREE.SphereGeometry(1, 28, 18), shieldMat()), new THREE.Mesh(new THREE.BoxGeometry(), shapeOutline(color, .05))];
+    const color = TRAITS[TRAIT_ORDER[0]].color, out = [new THREE.Mesh(BUBBLE, shieldMat()), new THREE.Mesh(new THREE.BoxGeometry(), shapeOutline(color, .05))];
     // the colored line around every kind of body: how a model is built decides which program it needs
     for (const body of bodies) { const skins = []; body.traverse(o => { if (o.isSkinnedMesh && o.userData.ol) skins.push(o); });
       for (const skin of skins) { const ud = skin.userData; skin.userData = {}; const o = skin.clone(false); skin.userData = ud; o.material = skinOutline(color); o.castShadow = false; o.bind(skin.skeleton, skin.bindMatrix); out.push(o); } }
@@ -142,7 +144,7 @@ export function createElites(ctx) {
     el.shield--; num('Blocked', e.g.position, 'big'); sfx('block');
     const col = new THREE.Color(TRAITS.shielded.color);
     burst(e.g.position.x, heightOf(e) * .5, e.g.position.z, col, 8);
-    if (el.bubble) { el.bubble.material.uniforms.a.value = 1.6; if (el.shield <= 0) { sfx('shatter'); burst(e.g.position.x, heightOf(e) * .5, e.g.position.z, col, 22); e.g.remove(el.bubble); el.bubble.geometry.dispose(); el.bubble.material.dispose(); el.bubble = null; } }
+    if (el.bubble) { el.bubble.material.uniforms.a.value = 1.6; if (el.shield <= 0) { sfx('shatter'); burst(e.g.position.x, heightOf(e) * .5, e.g.position.z, col, 22); e.g.remove(el.bubble); el.bubble.material.dispose(); el.bubble = null; } }
     return true;
   }
   // Splitting: at half health it splits into two smaller ones (the second half drops nothing).

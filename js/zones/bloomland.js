@@ -11,6 +11,7 @@ ZONE_LOOKS.bloomland = land.look;
 const regionAt = (x, z) => land.regions.find(r => inPoly(x, z, r.poly)) || land.regions.at(-1);
 export const bloomland = {
   id: 'bloomland', name: land.name, kind: 'combat', shape: 'bellwake', size: land.mapSize, look: 'bloomland', land: { land, H, me, regionAt, make: 'bloom' },
+  visitors: ['sailor'],          // SPEED: the only creatures from Bellwake this land ever shows (under the straw figures of js/openCamera/dummies.js). Its own come with js/land/foes/. Everybody else stays on the server: 12 MB less to load
   playerStart: land.start, bossSpawn: land.bossGround, enemySpawns: [], pieces: [],
   openVale: (x, z, fx, fz, foe) => H.walk(x, z, me.hero, fx === undefined ? null : { x: fx, z: fz }, foe),
   push: (p, r) => H.push(p, r, me.hero),
