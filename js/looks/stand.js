@@ -13,8 +13,9 @@ function change(A, k, want, w) {   // one clip takes the place of another, at th
 }
 // a weapon that reaches farther than this from the fist is carried like a very big sword, or its end goes through the floor (greatsword, claymore, both big hammers)
 const LONG = 1.15, reach = W => W?.grip ? (.5 - W.grip[1]) * W.length : 0;
+export const bigOne = id => WEAPONS[id]?.stance === 'big' || NEW.heroRuns && reach(WEAPONS[id]) > LONG;
 export function stand(mdl, weapon) {
-  const A = mdl.acts, W = WEAPONS[weapon], big = W?.stance === 'big' || NEW.heroRuns && reach(W) > LONG;
+  const A = mdl.acts, big = bigOne(weapon);
   if (A.idlebig) { mdl.idleLow ??= A.idle; const w = A.idle.getEffectiveWeight(); change(A, 'idle', big ? A.idlebig : mdl.idleLow, w || 1); }
   if (NEW.heroRuns && A.runown) change(A, 'run', big && A.runbig || A.runown);
 }

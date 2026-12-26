@@ -209,13 +209,14 @@ function thinHandle(adj, id) {
   let m = adj; while (m && !m.userData.modelKey) m = m.parent;
   const hold = adj.userData.hold, k = hold ? hold.thin : placementFor(id, m?.userData.modelKey).thin; if (!k || k === 1) return;
   const g = WEAPONS[id].grip || [0, 0, 0], [lo, hi] = hold?.handle || [], HANDLE = WEAPONS[id].handle || HANDLE_;
+  const down = !hold && m?.userData.both ? Math.max(0, Math.min(.16, g[1] + .5 - HANDLE[1])) : 0;          // a body that swings with both hands: also where the left fist goes, down to the end of the handle
   adj.traverse(o => {
     if (!o.isMesh || o.userData.string || o.parent.userData.string) return;   // (nor the string's ink line)
-    const key = o.geometry.uuid + '|' + k + (hold ? 'two' : '');
+    const key = o.geometry.uuid + '|' + k + (hold ? 'two' : '') + (down ? 'both' : '');
     if (!thinned.has(key)) {
       const geo = o.geometry.clone(), p = geo.attributes.position;
       for (let i = 0; i < p.count; i++) {
-        const x = p.getX(i) - g[0], z = p.getZ(i) - g[2], y = p.getY(i), far = hold ? Math.max(lo - y, y - hi, 0) * 6 + HANDLE[0] : Math.abs(y - g[1]);
+        const x = p.getX(i) - g[0], z = p.getZ(i) - g[2], y = p.getY(i), far = hold ? Math.max(lo - y, y - hi, 0) * 6 + HANDLE[0] : y < g[1] ? Math.max(0, g[1] - y - down) : y - g[1];
         if (far > HANDLE[1] || Math.hypot(x, z) > .07) continue;
         const f = k + (1 - k) * THREE.MathUtils.smoothstep(far, HANDLE[0], HANDLE[1]); p.setX(i, g[0] + x * f); p.setZ(i, g[2] + z * f);
       }
