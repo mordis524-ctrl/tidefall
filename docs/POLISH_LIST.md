@@ -4,6 +4,14 @@ The owner, Dec 23, 2:08 pm: small things may be a little under 8; the main, real
 
 Scores are from a scorer who had not seen the builder's score, from still pictures. When a piece reaches 9, take it off this list. Anyone who puts something under 9 in the game adds a line here.
 
+## MUST BE FIXED BEFORE LAUNCH (the owner's word)
+
+- [ ] **The Warrior's hand in his third hit** (Dec 26, 5:49 pm, switch `packHits`). His words: "His hand like turns a weird way still when he's doing it, instead of like the way a normal hand would come down. And it's very noticeable if you're looking at him from the front", so other players will see it in multiplayer.
+  - **Not today, by his word.** The rest is "good enough for now".
+  - **Look from the FRONT.** Up to now it was mostly judged from behind. He didn't say which hand. First suspect, measured: the SWORD hand. All through the hit it sits at the limit of what a wrist may do (sideways 25 to 26 of 28 degrees, bent up to 40, forearm rolled 77 to 90). The free hand was fixed the same afternoon (`LEFT`, `ROLL`).
+  - **Where:** `SLASH` in tools/blender-heroes/rig/solar_pack.py. A pose that lets the forearm roll less fixes it, a softer limit only hides it. Keep the slash he likes: laid back over the shoulder, high right to low left, no spin of the sword in his fist.
+  - **Then for everybody:** run it again for each hero who got these moves, so the fix reaches them all.
+
 ## In the game, under 9
 
 | What | Score | What holds it back | First fix | Switch |
