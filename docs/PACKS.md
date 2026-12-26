@@ -1,0 +1,67 @@
+# The free asset packs: what we took, what we left
+Dec 26, 2026, Claude (Opus 5.6). Branch `asset-packs`. **Nothing here is in the game yet:** no file of the game loads any of it, so the game's download grows by 0 until somebody puts a piece in. Test links: top of docs/TEST_LINKS.md.
+
+## Licenses
+| Pack (all by Quaternius, free versions) | License | Used |
+|---|---|---|
+| Modular Character Outfits, Universal Base Characters | CC0 | yes |
+| Universal Animation Library 1 and 2 | CC0 | yes |
+| Medieval Village MegaKit, Fantasy Props MegaKit | CC0 | yes |
+| **Bestiary, Dungeon Monsters Kit** | **not CC0** (Quaternius Asset License 1.0): fine inside a game we sell, but the model files may not be passed on. This repo is public, so don't put them here | **no** |
+
+The packs themselves are not in the repo and must never be. Only finished pieces.
+
+## What was added, and how big it is
+| Group | Files | Download when used |
+|---|---|---|
+| 6 background people | assets/models/packs/people/ | 2.6 MB for all six (0.4 MB each), 0.09 MB for the moves they share. More color sets cost nothing |
+| Village | assets/models/packs/village/ | 1.2 MB for everything: cottages 0.13 to 0.22 each, dock props 0.45, loose walls 0.1, shared paint 0.12 |
+| Sword combos | sword_moves.glb, test_figure.glb | 0.3 MB, test page only |
+
+A body has about 10,500 triangles, a cottage 4,500 to 8,500.
+
+## Scores: how well it fits our look
+**People**
+| Piece | Score | Note |
+|---|---|---|
+| Six people as a crowd, repainted | 7.5 | They stand next to the Warrior without looking out of place |
+| The same people face to face | 6 | One man's face and one woman's face for everybody, more serious and less anime than our heroes. No moving mouths. Not for anyone who matters |
+| Farmer clothes | 8 | Ranger clothes 7 |
+| Real old or very young bodies | 0 | The packs have none. Old = gray hair, painted wrinkles, bent back, smaller, slower. There are no children |
+
+**Village**
+| Piece | Score | Note |
+|---|---|---|
+| Three cottages | 8.5 | Put together from about 30 parts each, with a hanging ridge and a slight lean, so they don't look like a building kit |
+| Dock props (barrel, crate, fish crate, rope, stall, bench, cart, sack, bucket) | 8 | The fish were made by hand, the packs have nothing from the sea |
+| Loose walls, porch roof, fences, stairs | 7 | For more houses |
+| Chain, barrel rack, workbench | 6.5 | Fine as filling |
+
+**Left out:** wall lanterns, torches and candles (the owner is asked first), banners, metal fences, floors (they shine through the ground), lattice walls (see-through), books, coins, keys and potions (in the game since Dec 18, docs/ASSET_QUEUE.md), food, table things, bronze weapons. Boats, nets and docks: the packs have none, ours are in assets/models/blender/shore/.
+
+**Moves**
+| Kind | Best ones |
+|---|---|
+| Sword | Sword_Regular_A and B 8.5 (quick, low, the free arm works with the body), Sword_Dash 8.5 (three meters forward), Sword_Regular_C 8, Sword_Heavy_Combo 7.5 (four blows, slow as it comes, good when sped up), Sword_Attack 7 |
+| Dodge | Roll 6 (long, 1.5 s, more Souls than anime), Slide 6. No quick side step. **Our own dodge is better, keep it** |
+| Run | Sprint 7.5, Jog 7. Both without a weapon in mind |
+| People | Talking 8, standing 7.5 (feet too wide, brought closer in code), arms crossed 7.5, walk 7.5, Walk_Formal 7 |
+
+**The finding that matters most:** these are one-handed swings in which the free arm does something in every picture: it counters, reaches for the ground, swings back. That is what one-handed weapons on the Warrior were missing. The packs' bones are named differently from his (`upperarm_r` = `RightArm`), so his chat would have to carry the turns over.
+
+## The three combos (js/data/packCombos.js)
+Each blow lands at .14 to .28 s, close to the Warrior's numbers in js/data/openCombat.js. The clips are not played as they come: a short held wind-up, a cut within about 5 pictures, a held end pose.
+1. **Quick three** (1.3 s): Regular_A, Regular_B, the chop out of Regular_C.
+2. **Dash through** (1.4 s): Sword_Dash, Regular_B, Sword_Attack.
+3. **Whirl and slam** (1.8 s): the four blows of Heavy_Combo without its pauses.
+
+## Monsters that could be basic minions (only a list, none added)
+The free version has 2 of its 7 monsters, both without any moves. **Puglin 7** (small pig goblin, 7,500 triangles, good for groups), **Imp 6** (15,000 triangles, plain red devil, we have a Snowglobe Imp). Not before the license question is solved.
+
+## Did it save time?
+Village: yes, a lot. People for the crowd: yes. Sword moves: yes, as a base for swings. Dodges, runs, monsters: no.
+
+## Using a piece
+- **People:** `createPackPeople` in js/packs/people.js. A new villager = one more color set in js/data/packPeople.js. Before it goes live: build it behind the loading screen (`node tools/speed/built.mjs`), and let people far away move less often.
+- **Village:** `loadVillage` in js/packs/village.js, colors js/data/packVillage.js. Houses have no walls to bump into yet: whoever places them adds that.
+- **Made again with:** tools/atelier/packs/ (people.py, village.py, moves.json, pack.mjs; how to call them stands at the top of each).

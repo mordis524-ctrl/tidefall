@@ -14,7 +14,16 @@ Switch `mistraluneNear`, off for everybody. `&weak` = he starts almost beaten, s
 | **The new Mistralune, almost beaten** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake&valeSpot=mist&lvl=20&new=mistraluneNear&weak | 1. Does he look better? 2. Is his death right, too slow or too quick? 3. Turn him on for everybody? | 8.5 | |
 | The old one, to compare | https://mordis524-ctrl.github.io/tidefall/?play&zone=bellwake&valeSpot=mist&lvl=20&weak | | | |
 
-## The new Warrior, fifth version: human hands (Dec 26, 1 pm), newest
+## The free asset packs (Dec 26, afternoon), newest
+Nothing of this is in the game, these are pages of their own. Drag = look around, mouse wheel = nearer. Scores and sizes: docs/PACKS.md.
+
+| What | Link | Ask him | His answer |
+|---|---|---|---|
+| **All six background people** | https://mordis524-ctrl.github.io/tidefall/pack-people-test.html | 1. Good enough for the crowd in a town? 2. Which one doesn't fit? 3. Do the old ones look old? | |
+| **The village pieces** | https://mordis524-ctrl.github.io/tidefall/pack-village-test.html | 1. Do the cottages fit Bellwake? 2. Which colors? 3. Go for building the village by the docks? | |
+| **The three sword combos** | https://mordis524-ctrl.github.io/tidefall/pack-combos-test.html | Which one feels most like what you want for the Warrior? | |
+
+## The new Warrior, fifth version: human hands (Dec 26, 1 pm)
 Switch `trueHold`, off for everybody and not in `nearAll`. Swap in the Bag: Hook, Riftbound, Second Pulse, Warhammer.
 
 | What | Link | Ask him | His answer |
