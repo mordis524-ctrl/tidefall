@@ -6,6 +6,7 @@ export const TINTS = {
   stone: '#f7d9b5', stoneDim: '#e0bfa6', shade: '#9389ac', deep: '#656085',
   teal: '#256778', sea: '#3ca9a3', rose: '#fa6679', wood: '#b3583f', woodDark: '#7d3f3d', woodPale: '#cf7a55',
   gold: '#ffde77', dark: '#34243d', moss: '#387868', iron: '#4a4560', rope: '#d9b27c', saffron: '#ffb730', cream: '#fff1d2',
+  glass: '#ffd98a', ivy: '#2f8a5c', leaf: '#8cc85a', plaster: '#f4dcb8', coral: '#f0785c', slate: '#6a78a8', sand: '#f2d9a4',      // glass = a window with light behind it
 };
 
 export const PLACES = {

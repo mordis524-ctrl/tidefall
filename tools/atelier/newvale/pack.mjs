@@ -1,0 +1,7 @@
+// Shrinks a raw .glb from kit.py for the game (weld, small numbers, EXT_meshopt_compression).   node pack.mjs <raw.glb> <out.glb>      MODS=<folder with node_modules: @gltf-transform/core, extensions, functions, meshoptimizer>
+import fs from 'fs'; import path from 'path'; import { pathToFileURL } from 'url'; import { createRequire } from 'module';
+const [, , RAW, OUT] = process.argv, req = createRequire(path.join(process.env.MODS || '/home/claude/cdn', 'x.js')), need = async n => import(pathToFileURL(req.resolve(n)));
+const { NodeIO } = await need('@gltf-transform/core'), X = await need('@gltf-transform/extensions'), F = await need('@gltf-transform/functions'), { MeshoptEncoder, MeshoptDecoder } = await need('meshoptimizer'); await MeshoptEncoder.ready; await MeshoptDecoder.ready;
+const io = new NodeIO().registerExtensions(X.ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder }), d = await io.read(RAW);
+await d.transform(F.weld(), F.dedup(), F.meshopt({ encoder: MeshoptEncoder, level: 'medium', quantizePosition: 14, quantizeNormal: 8, quantizeColor: 8 })); fs.mkdirSync(path.dirname(OUT), { recursive: true }); await io.write(OUT, d);
+console.log(path.basename(OUT), Math.round(fs.statSync(OUT).size / 1024) + ' KB', d.getRoot().listMeshes().map(m => m.getName() + ' ' + m.listPrimitives().reduce((k, p) => k + p.getIndices().getCount() / 3, 0)).join(', '));
