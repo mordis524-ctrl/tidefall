@@ -1,5 +1,12 @@
 # Handoff
 
+## 2026-12-25 (night) - Claude (Opus 5.6): new Warrior for the camera behind the hero, branch `hero-models`, off (`nearWarrior`)
+- **New:** body `heroSolar` from the owner's own Meshy model (31,000 triangles, 2.3 MB), same bone names plus 24 extra ones for skirt and hair. Skirt and hair swing for real (`js/looks/flow.js`, numbers `js/data/heroFlow.js`), soft shading with shiny steel and a thin colored line (`js/looks/nearPaint.js`, numbers `js/data/nearPaint.js`), a spin that winds up and settles (`js/looks/whirl.js`). Run, swings, jump and cry are real human motion he put on the model in Meshy. Rebuild all of it: `bash tools/blender-heroes/rig/solar.sh <folder with warrior_solar.glb and solar_moves.glb>` (both on the branch `originals`, heroes/).
+- **Scores (fresh helper who did not know which is new, still pictures):** new against old: from behind 8 / 5.5, movement 7.5 / 4.5, fits the world 8 / 6, face 7 / 7. Not a 9: see docs/POLISH_LIST.md.
+- **Checked:** open camera, old high camera, big two-handed weapons, no page errors, cost about 0.14 ms per drawn picture for the cloth here.
+- **Not checked:** a person playing, real FPS, two swords at once, dye and hair colors on him, the Bag and hero creation stage, co-op.
+- **Needs from the open camera chat:** `js/openCamera/body.js` has to load `assets/models/open/solar_moves.json` when his body is `heroSolar` (asked on the message board). Without it he does the old swings.
+
 ## 2026-12-25 (night) - Claude (Opus 5.6): open camera, third version, on main, off (`openCamera`)
 - **New:** a looser Warrior (hips, chest, shoulder, arm and blade one after the other, springs on top), the owner's new buttons with L2 held for two more abilities, no heavy attack, real falling (hurts from 4 m, dead from 14 m), hits that land (only hero and enemy stop, pushed along the cut, the third throws small ones up). Details: docs/OPEN_CAMERA.md, "Dec 25, night".
 - **Checked:** `node tools/open/combo.mjs, move.mjs, falls.mjs`, `input.mjs` (all parts), `late.mjs` (nothing built late in 19 camps), `off.mjs` (six pages with the switch off load none of it).
