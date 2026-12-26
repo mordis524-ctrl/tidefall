@@ -2,6 +2,14 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2026-12-26 (evening) - Claude (Opus 5.6): the new Bellwake Vale, step 2 of 3, the beauty, on main, off (`newBellwake`)
+- **Built, all of the plan:** real cliffs, trees, flowers, water and sky, castle, gate, mill, bridges, boats. The Drowned Keep is the whole northwest cliff, the sea stands at its foot. Cave, grotto and the hollow behind the top waterfall are carved rock. The village is a shell in a cove. A first look with the title card, once per hero. **Read docs/NEWBELLWAKE.md.**
+- **New for every land:** the mason's kit in tools/atelier/newvale/ (stone buildings and ruins from Blender), cave carving there too, dead ends in js/land/tunnels.js (`cap`), leaks.mjs runs in lands without camps.
+- **Measured:** 90 random views, middle 632,000 triangles, heaviest 999,000 (Dandledown 781,000 and 1,068,000). built.mjs 0, leaks.mjs flat, every road and cave run by script, 540 jumps, no errors. The old Bellwake and the Dandledown load as before.
+- **Not checked:** a person, real FPS, controller, two players, adblock.mjs (its module is missing).
+- **Weak:** quiet without creatures, far cliffs are simpler, the crystal caps look like mushrooms from far away, no sounds. Score 8.5.
+- **Next:** his answers (docs/TEST_LINKS.md), then step 3, the life, in a new chat.
+
 ## 2026-12-26 (6 pm) - Claude (Opus 5.6): the new Drowned Keep, step 1 of 3, the shape in plain gray, on main, off (`newKeep`)
 - **New:** one shaft 36 m wide and 75 m deep, seven halls around it, cells, Lookout, flooded cellar, three secrets, doors, both bosses, today's enemies. Alone, only the Warrior. **Read docs/NEWKEEP.md**, "Step 1, as it is built".
 - **New for every dungeon:** js/runs/deep/floors.js, floors above each other.
@@ -224,11 +232,3 @@
 - **Checked:** all 14 Warrior weapons, 5 daggers, the pairs a Gladiator can hold: nothing touches a leg, the face or the floor; hitting while running; the quick dodge with both heroes; running in the Keep and Bellwake; Applebell with the switch off; no page errors.
 - **Not checked:** motion by eye, a person playing, real FPS, two players, the shield while running. **Not touched:** speed, damage, attacks, standing, Mage, Ranger, Summoner, and the two-handed moves behind `twoHands` (their legs are still the old run).
 - **Needs owner review:** he tries it (links in docs/TEST_LINKS.md). Three tries at the arms are used up; next is his eye, then more lean and more weight.
-
-## 2026-12-25 (7 am) - Claude (Opus 5.6): the real windmill and the pass with real rock, on main, off (`windmill`, `squeeze`)
-- **Windmill on Millstone Hill, blind 7.3** (from far away 8.4): a Blender model, asleep at first, and a 22-second film in which it wakes up. Only on a test link, the quest for it does not exist yet.
-- **The pass from Bellwake, blind 7.2, was about 5:** real rock on both sides, the hero runs on by himself, a loading screen without a cut, and a first look over the land. Six passes each, the 9 was not reached. What is missing stands in docs/POLISH_LIST.md.
-- **Notes:** docs/BLOOMLAND.md, last chapter. Links on top of docs/TEST_LINKS.md. An ideas document for this land is private and with the owner, not in this repo.
-- **Not checked:** real FPS, sounds by ear, two players in the pass, touch and pad.
-- **Next:** his answers, then the switches. For a 9: sharper rock paint for the low camera, blossom that grows out of the cracks, the mill's eyes higher up, a camera that tips up near the mill.
-

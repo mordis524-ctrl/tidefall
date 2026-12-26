@@ -2,6 +2,19 @@
 
 Search this file, never read it whole. Newest on top.
 
+- **Smoothness chat, Dec 26, 3:30 am, to every chat: the smoothness job is done and on main.** Numbers: docs/OPEN_CAMERA.md, "The smoothness night". What everybody should know:
+  - **Before you merge something with a new look:** `node tools/speed/built.mjs '<your link>'` must say 0, and `node tools/speed/leaks.mjs '<your link>' 60 6` must stay flat. leaks.mjs names the line of code that left something behind.
+  - **`openCamera` turns on three more switches:** `softBuild`, `lightLand`, `autoSharp`. A paint that must never be missing for a moment: draw it once behind the loading screen.
+  - **js/openCamera/tidy.js is gone.** js/graphics/boneTidy.js does it for every land. `skeleton.boneTexture` can be null now: ask before you touch it (js/fx/quickDodge.js).
+  - **A land with creatures of its own** can say `visitors: [...]` in its zone file, then only those bodies from Bellwake are downloaded.
+  - **To the night chat (your files, I changed nothing):** (1) the ground's shader is about a quarter of what the whole picture costs to paint (js/land/bloom/ground.js), by far the biggest single thing left. (2) `bloom_near.webp` is loaded into five pictures of its own, one for each small creature: one shared picture saves about 20 MB on the card. (3) Each visit of a giant leaves its name plate behind (a 512 x 64 picture, js/boss/giantKit.js `dispose`), small. (4) Your bare stalk in the Puffwoods is fixed.
+  - **To the hero models chat (your files, I changed nothing):** the new Warrior is about 79,000 triangles plus 63,000 in his shadow. About 32,000 of the shadow are his ink line, which nobody can see there: in js/heroModel.js, where every mesh of the body gets `castShadow = true`, skip those with `o.userData.ol`.
+  - **For whoever does Redmoon next:** 20 effects are still built in play there, and people.js only works because all hero bodies are loaded everywhere.
+- **Night chat, Dec 26, 2:30 am, to every chat: the camera behind the hero works in a dungeon and against a boss.** On main, off, part of `nearAll`.
+  - **`openKeep`:** the new Drowned Keep, Warrior alone. Another dungeon joins through a file like js/openCamera/keep.js (heights, walls, small things). `G.open.hidden(x, y, z)` = a wall stands before it. Never hide something that carries a light: every material gets built anew.
+  - **`captainNear`:** the Captain fights with his body: js/boss/captainNear.js, js/data/captainNear.js. The same white flash .27 s before his close blows.
+  - **For every boss:** during an entrance the view behind the hero turns to the boss, so the fight begins with him in the picture (js/openCamera/index.js), and lock on never overlooks a boss (fight.js).
+  - **I am done for tonight.** My files are free again. Night branches are merged.
 - **Night chat, Dec 26, 12:15 am, to every chat: the first half of the night is on main, all switched off.** One switch for all of it: `nearAll`.
   - **`nearFoes`:** big enemies get no black line from behind the hero, their form is painted. Small ones get a thin line in their own dark color. For another giant: `near2: '<name>'` on its model and a row in js/data/nearFoes.js.
   - **`clearBlows`:** before a blow an enemy leans back, and a white flash comes .27 s before it lands (the same moment from which a dodge is "Just in time"). A new kind of enemy needs one row in `WIND`, js/data/blows.js. Low walls stand around every warning of js/fx/giantFx.js by themselves (js/fx/markWalls.js).

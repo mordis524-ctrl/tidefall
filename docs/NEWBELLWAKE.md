@@ -1,7 +1,8 @@
 # The new Bellwake Vale
 
 A full redesign of the first land, made for the camera behind the hero. Switch `newBellwake`, **off for everybody**. The old Bellwake (`js/zones/bellwake.js`) stays exactly as it is. Zone id `newBellwake`, code word in shared files `NEWVALE`.
-**To play:** `?play&zone=newBellwake&lvl=10&new=nearAll,newBellwake`. `&spot=<id>` starts somewhere else (ids: `spots` in land.js, for example `cave`, `inCave`, `clearing`, `lookout`, `castle`, `keep`, `mill`).
+**Status: step 1 (shape) and step 2 (beauty) are built, he plays step 2 next. Step 3 (life) waits for his answers.**
+**To play:** `?play&zone=newBellwake&lvl=10&new=nearAll,newBellwake`. `&spot=<id>` starts somewhere else (ids: `spots` in land.js, for example `cave`, `inCave`, `clearing`, `castle`, `keep`, `keepShore`, `mill`, `inGrotto`, `hollow`).
 
 ## The owner's words (Dec 26)
 "A beautiful world of adventure, like Xenoblade Chronicles mixed with One Piece." It climbs from the beach to a castle, so there is always something above you to walk toward, and you can look back down. Large and in charge. If a part feels empty, make the land smaller. No lines on the ground. Three steps, he plays after each one: **1 the shape, 2 the beauty, 3 the life.**
@@ -10,10 +11,10 @@ A full redesign of the first land, made for the camera behind the hero. Switch `
 ## Where things are (meters, x east, z south, north is up the hill)
 | Level | Height | What |
 |---|---|---|
-| Beach | 1 to 5 | Pier and landing [30, 214]. Free room for the wreck beside it, around [72, 176]: nothing stands there on purpose, the story isn't decided. Village gate [-186, 150]. Narrow strand all around the island |
+| Beach | 1 to 5 | Pier and landing [30, 214]. Free room for the wreck beside it, around [72, 176]: nothing stands there on purpose, the story isn't decided. Village gate [-186, 150], behind it the village as a shell in a rocky cove [-221, 160] (`COVE`, village.js), nobody gets in. Narrow strand all around the island |
 | Meadow | 15 to 24 | Saffron Mill [-78, 58] |
-| High shelf | 39 to 47 | Brasscap's field [-35, -30], free to 25 m. The Drowned Keep [-166, -114] moves to the northwest cliff in step 2 |
-| Castle | 68 | Castle [0, -174], Orren's court in front of the gate [0, -125], free to 19 m. The lookout [-32, -75] goes in step 2. The closed way to the Dandledown [136, -182] |
+| High shelf | 39 to 47 | Brasscap's field [-35, -30], free to 25 m. **The Drowned Keep** is the whole northwest cliff (`KEEPAT` [-190, -148]): broken tower and shut door on top, door at [-179, -136], height 47, looking southeast. Its lower halls stand in .42 m of sea, one can wade up to them from the strand (`keepShore`). [-166, -114] is open ground, an event comes there one day. Behind the top waterfall: the hollow (`HOLLOW` [-91, -102]), an empty flat stone at [-98.4, -125.7] for a chest |
+| Castle | 68 | Castle [0, -174], Orren's court in front of the gate [0, -125], free to 19 m. The closed way to the Dandledown [136, -182] |
 | Forest | 6 to 45, a slope along the east side | Path in from the beach [196, 112] and out on the shelf. Mistralune's clearing [205, -28], free to 29 m, ring of old trees |
 
 - **The road** from the boat to the castle gate: 700 m, about 90 seconds at a run.
@@ -21,7 +22,7 @@ A full redesign of the first land, made for the camera behind the hero. Switch `
 - **The stream:** pond by the castle, three falls, past the mill, into the sea. Three bridges.
 - **Mistralune's walk** (`ROUTE`): 680 m, no trunk nearer than 8 m to his middle.
 - **Four hiding places** (`hideWest`, `hideNorth`, `hideEast`, `hideSouth`): only the ground is shaped, chests come in step 3.
-- **The grotto** [138, -122]: an empty hollow with a narrow way in from the forest. What goes in: see the plan for step 2.
+- **The grotto** (`GROTTOCAVE`): a cavern under the castle level, walked into from the forest at [140, -121], no loading screen. A round floor with gold rings, crystal caps, a turquoise pool. The middle is free.
 - **Village gate:** the village's own street, hoisted upright on ropes. It folds down one day and one walks over it. Shut.
 
 ## His walk through step 1 (Dec 26, 2:47 pm), by the numbers on his map
@@ -52,11 +53,16 @@ Shown to him on Dec 26, 3 pm. **He gives his go by pasting the start text into a
 ## How it hangs together
 | What | Where |
 |---|---|
-| Shape, all in numbers | `js/data/land/newvale/shape.js` (outlines, heights, `RAMPS`, `STREAM`, `CAVE`, flat places `PADS`) |
-| Roads, trees, spots, regions | `land.js` there, colors `colors.js`, buildings and what nobody walks through `buildings.js`, tree sizes `trees.js` |
-| The picture | `js/land/newvale/`: index (loop), ground, water, cave, forest, buildings, sky, solid (what the camera must not go through) |
-| **A floor under the ground** | `js/land/tunnels.js`, for any land: `withTunnels(bakeHeights(land), [line])`. The hill above stays walkable. Can't be mixed with real bridges yet: here brooks are crossed on raised ground |
-| Shared files, one tagged line each | world.js, start.js, lift.js (`H.low`), models.js, newLooks.js, js/openCamera/index.js (`vale.near`), jump.js (`forHero`: in a cave its floor counts) |
+| Shape, all in numbers | `js/data/land/newvale/shape.js` (outlines, heights, `RAMPS`, `STREAM`, `TUNNELS`, `MOUTHS`, `KEEPAT`, `COVE`, `PADS`) |
+| Roads, spots, regions, solids | `land.js` there. Colors: `colors.js`. Trees: `grove.js` (where), `trees.js` (kinds). Small things and boulders: `things.js`. Flowers and grass: `flora.js`. Village: `village.js`. Buildings: `buildings.js` |
+| Baked, never by hand | `rocks.js` (`node tools/land/bakeVale.mjs` **after every change of the shape**, `check` tells whether it fits), `cavePlants.js` |
+| The picture | `js/land/newvale/`: index (loop, what is hidden behind hills), ground, water, cliffs, rock (paint), cover (flowers, grass), shade, forest, crown, leafPaint, bushes, buildings, village, masonry (paint), sky, arrival (the first look), cave, cavePaint, caveThings, solid (what the camera must not go through) |
+| Models | `assets/models/blender/newvale/`, 6.7 MB, made by `tools/atelier/newvale/*.py` (Blender as a Python module, `python3 castle.py near far`), packed by `pack.mjs`. The mason's kit: kit.py, ruin.py, mason.py |
+| New caves after a change of `TUNNELS` or `MOUTHS` | in `tools/atelier/newvale/`, in this order, each with the same empty folder behind it: `node caveShape.mjs`, `python3 caves.py`, `python3 caveThings.py`, `node cavesPack.mjs`. 3 minutes |
+| Pages to look at single pieces | newvale-pieces-test.html, newvale-trees-test.html, newvale-caves-test.html |
+| **A floor under the ground** | `js/land/tunnels.js`, for any land: `withTunnels(bakeHeights(land), [line])`. `cap: true` = a dead end. Can't be mixed with real bridges: here brooks are crossed on raised ground |
+| **The first look** | `arrival.js`: four shots, then the title card. Once per hero (`hero.vale.seen`), any key or click ends it. `&arrival` = always, `&noarrival` = never |
+| Shared files, tagged `NEWVALE` | world.js, start.js, lift.js (`H.low`), models.js, newLooks.js, js/openCamera/index.js (`vale.near`, `ROCK`), jump.js (`forHero`), js/zoneTitle/zoneTitle.js (`art`), js/data/zoneTitles.js, js/land/bloom/shade.js (`shadeGLSL`) |
 
 - **Trees never vanish.** The lowest leaves hang 6.5 m up or more, and the camera stays below them (solid.js). Keep `clear` in trees.js when real trees come.
 - **At the sea:** one wades to about .75 m deep, the rest is shut. Nobody falls off the world.
@@ -66,14 +72,17 @@ Shown to him on Dec 26, 3 pm. **He gives his go by pasting the start text into a
 - `node tools/land/newvale.mjs`: size, every place can be reached, no spot without a way out, roads, cave, Mistralune's walk. **Run it after every change of the shape.**
 - `node tools/open/newvalewalk.mjs [roads,cave,jumps,sea,fall]`: the real game, played by a script.
 - `node tools/open/newvale.mjs <folder> <names or x_z_yaw_pitch[_1 in the cave]>`: pictures.
+- `node tools/land/bakeVale.mjs check`: do cliffs and rocks still fit the shape.
+- `node tools/open/newcaves.mjs <folder> name:x,z,yaw,pitch`: pictures inside the caves, in seconds.
+- `node tools/speed/built.mjs '?play&zone=newBellwake&lvl=10&new=nearAll,newBellwake'` must say 0.
 
 ## Status
-**Step 1, the shape: done, waits for the owner (Dec 26). Claude's score 8 out of 10** (a fresh helper gave 7 before the last fixes: waterfall tops, both cave mouths and the camera under the cave roof were repaired after that).
-- 167,000 square meters to walk on (215% of the Dandledown), 535 x 435 m, castle level 65 m above the beach, 444 trees.
-- 370,000 to 590,000 triangles a picture at the heaviest places, 0 effects built late. **No real FPS yet.**
-- Played by script: every road, the cave both ways, 540 jumps along cliffs, in the cave and at the sea. Nobody stuck, nobody out of the world.
-- **Weak:** cliffs are painted walls without relief, the west of the meadow and the middle of the shelf feel empty without creatures, the hiding place in the northeast is only open beach, dying anywhere puts one back on the pier.
-- **Not checked:** a person playing, real FPS, controller, two players, sounds (there are none of its own).
+**Step 2, the beauty: done, waits for the owner (Dec 26, evening). Claude's score 8.5 out of 10.**
+- Everything in the plan above is built, both of Claude's picks too (the grotto cavern without a loading screen, the village as a shell in a cove).
+- 166,000 square meters to walk on, 463 trees. Triangles on 90 random views: middle 632,000, heaviest 999,000 (Dandledown 781,000 and 1,068,000). The first look goes up to about 1,080,000 for a moment.
+- built.mjs 0 at three starting places, leaks.mjs flat over 5 minutes, every road, the cave, the grotto and the hollow run by script, 540 jumps, nobody stuck or out of the world, camera never inside rock.
+- **Weak:** without creatures the middle of the meadow and the shelf are still quiet. Cliffs far off are simpler than close by, one can see the change when one looks for it. The crystal caps look like mushrooms from far away. The village can't be entered. No sounds of its own. Dying anywhere puts one back on the pier.
+- **Not checked:** a person playing, **real FPS**, controller, two players, adblock.mjs (its module is missing).
+- **Not used on purpose:** the boatbuilder's house (docs/PACKS.md). The shell is only seen from above and far off; the house belongs into the real village.
 
-**For step 2:** everything drawn is a stand-in. Real trees, cliffs from pieces like the Dandledown's, painted flowers and grass, the real castle, Keep and mill, Orison's real model, light. Room left: 200,000 to 650,000 triangles a picture now, the Dandledown has about 780,000.
-**For step 3:** creatures and camps, Brasscap, Orren, Mistralune, the crab wedding, chests, the old title card (it is only tied to the id `bellwake` today), map marks.
+**For step 3:** creatures and camps (crabs on the western beach), Brasscap, Orren, Mistralune, the crab wedding, chests in the four hiding places and on the flat stone in the hollow, dialogue, map marks. Room left: about 100,000 to 400,000 triangles a picture.
