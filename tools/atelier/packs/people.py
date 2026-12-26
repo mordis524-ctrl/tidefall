@@ -134,6 +134,7 @@ def build(id, d):
             for v in o.data.vertices: k = min(1, max(0, (v.co.z - neck) / .1)); v.co.y -= front * .034 * k; v.co.z += .010 * k
             hb = BO['Head']; h = next(x for x in objs if x.name == d['hair'][0]); bm = bmesh.new(); bm.from_mesh(h.data)         # and under it only the hair at the forehead is left
             bmesh.ops.delete(bm, geom=[f for f in bm.faces for c in [f.calc_center_median()] if -front * (c.y - hb.y) < .055 or c.z > hb.z + .178], context='FACES'); bm.to_mesh(h.data); bm.free()
+            bm = bmesh.new(); bm.from_mesh(skin.data); bmesh.ops.delete(bm, geom=[f for f in bm.faces for c in [f.calc_center_median()] if c.z > hb.z + .165 or c.z > hb.z + .06 and -front * (c.y - hb.y) < .02], context='FACES'); bm.to_mesh(skin.data); bm.free()
     if d.get('longbeard'):
         o = next(o for o in objs if o.name == 'Hair_Beard'); zs = [v.co.z for v in o.data.vertices]; lo, hi = min(zs), max(zs)
         for v in o.data.vertices: k = max(0, 1 - (v.co.z - lo) / (.45 * (hi - lo))); v.co.z -= d['longbeard'] * k * 1.3; v.co.y -= front * .012 * k
