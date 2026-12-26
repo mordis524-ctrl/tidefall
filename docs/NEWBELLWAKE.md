@@ -24,6 +24,21 @@ A full redesign of the first land, made for the camera behind the hero. Switch `
 - **The grotto** [138, -122]: an empty hollow with a narrow way in from the forest. **Don't build it before he has picked one of the two ideas.** Both were given to him on Dec 26 when step 1 was done: **(A) the hanging pool,** 9 out of 10: the water runs up the walls and gathers in a still pool on the ceiling, fish swim over your head, the floor is dry. Reason: a boat piece is stuck up there, and he brings it down with a jump attack. **(B) the white quarry,** 7.5 out of 10: bare chalk white, where the castle's stone was cut, with a giant king lying half carved in the rock. Reason: his closed stone hand holds a soul.
 - **Village gate:** the village's own street, hoisted upright on ropes. It folds down one day and one walks over it. Shut.
 
+## His walk through step 1 (Dec 26, 2:47 pm), by the numbers on his map
+**The layout is right** ("a really good layout"). Good as they are: landing, room for the wreck, beach road, mill (put good things around it), both meadows, shelf road, Brasscap's field, castle road, castle, forest path, Mistralune's clearing, cave, all four treasure places.
+**Decided**
+- **No lookout as a thing of its own.** The big beautiful view of a land is a scene that plays the first time a hero enters it, never again.
+- **Something hidden behind a waterfall,** at least one of the three.
+- **Waterfalls:** beautiful; a little thicker at the top, thinner on the way down.
+- **Crabs on the western beach** in front of the cave, a place to level.
+- **The castle court is a boss place:** make sure there is room. (Measured: 60 m of free ground across, 38 m kept clean in front of the gate. Keep at least 50 m clean.)
+- **The castle is not entered from here,** it becomes a zone of its own.
+**Open, waits for his word** (don't build)
+- **The Drowned Keep** may move to the northwest shore between the two treasures [-215, -145], built into the cliff, so nobody sees how big it is and it looks drowned. Its old place would get something else.
+- **The village:** how a town is seen from higher up, for every town in the game.
+- **The grotto:** he wants the look of the old Vale's cavern ([-202, 0] in js/zones/bellwake.js), and asks: small, or larger with a loading screen?
+- **The way up to the Dandledown** [136, -182] and Orison's part in it.
+
 ## How it hangs together
 | What | Where |
 |---|---|
