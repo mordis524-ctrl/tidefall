@@ -34,5 +34,5 @@ export const KIT = {
   E: { count: [0, 2, 2], maxAlive: 2, cooldown: 45 },
   R: { castAtPhase: [2], cooldown: 999, salvos: 3, shotsPerSalvo: 6, gaps: 3, warnSeconds: 1.6, damage: 50, saluteSeconds: 3.2 },
 };
-export const HEALTH = 1.5;          // instead of `health` in js/data/bossMoves.js
-export const HURT = 1.1;            // and instead of `hurt`
+export const HEALTH = 1.6;          // instead of `health` in js/data/bossMoves.js
+export const HURT = 1.22;            // and instead of `hurt`

@@ -57,8 +57,10 @@ export function keepPlace(game) {
   const scale = dungeon.moveScale; dungeon.moveScale = () => (scale?.() ?? 1) * vale.pace();
   const again = dungeon.start; dungeon.start = (...a) => { for (const p of vale.parts) p.reset?.(); return again(...a); };
 
+  // posts, pillars and the tree of the Captain's yard: too thin to be a wall for the camera, but it may not stand in one of them
+  const inside = (x, y, z) => { if (Math.abs(x) > 19 || Math.abs(z) > 19) return false; if (Math.hypot(x - K.tree[0], y - K.tree[1], z - K.tree[2]) < K.tree[3]) return true; if (y > K.post) return false; for (const c of circles) if (c.r < 1.6 && Math.abs(c.x - x) < 2.2 && Math.hypot(c.x - x, c.z - z) < c.r + .5) return true; return false; };
   const far = createFar(scene, player, enemies);
-  return { vale, lift, frame: cam => far(cam.position), H, land, solid, ceiling, dungeon: true, rig: K.rig, look: () => Math.atan2(Math.sin(player.rotation.y), -Math.cos(player.rotation.y)) * 180 / Math.PI, tall, L, sea: K.sea,
+  return { vale, lift, frame: cam => far(cam.position), H, land, solid, ceiling, dungeon: true, rig: { ...K.rig, inside }, look: () => Math.atan2(Math.sin(player.rotation.y), -Math.cos(player.rotation.y)) * 180 / Math.PI, tall, L, sea: K.sea,
     // does a wall stand between the camera and this spot? js/marks/ asks, so no name shows through stone (G.open.hidden)
     hidden(eye, x, y, z) { const dx = x - eye.x, dy = y - eye.y, dz = z - eye.z, l = Math.hypot(dx, dz), n = Math.ceil(l / .4); for (let i = 1; i < n; i++) { const k = i / n, c = cell(eye.x + dx * k, eye.z + dz * k); if (c >= 0 && top[c] > eye.y + dy * k) return true; } return false; },
     // the sea around the floors: whoever jumps over a kerb falls in and climbs out where he last stood

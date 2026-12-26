@@ -64,7 +64,8 @@ export function createRig(height, ceiling = () => 1e9, own = {}) {          // c
       const coming = need > lift + 2 ? .45 : 1;
       dist = fresh ? free : free < dist ? Math.max(toward(dist, free, (own.closer ?? C.closer) * coming, dt), dist - (own.fast ?? 1e9) * dt) : toward(dist, free, C.farther, dt); fresh = false;
       const a = yaw * RAD, f = Math.cos(p * RAD), put = d => { out.x = x - Math.sin(a) * f * d; out.z = z + Math.cos(a) * f * d; out.y = py + Math.sin(p * RAD) * d; return Math.max(height(out.x, out.z, out.y), height(out.x + .3, out.z, out.y), height(out.x - .3, out.z, out.y), height(out.x, out.z + .3, out.y), height(out.x, out.z - .3, out.y)) + .32 - out.y; };
-      let deep = put(dist); while (deep > .7 && dist > .05) deep = put(dist = Math.max(.05, dist - .2)); if (deep > 0) out.y += Math.min(deep, 2);      // whatever happens, never inside a hill or a wall
+      let deep = put(dist); while (deep > .7 && dist > .05) deep = put(dist = Math.max(.05, dist - .2)); if (deep > 0) out.y += Math.min(deep, 2);
+      if (own.inside) for (let d = dist; d > C.least + .3 && own.inside(out.x, out.y, out.z);) put(d -= .25);          // a post or a tree top right in the lens: this picture is taken from in front of it      // whatever happens, never inside a hill or a wall
       out.yaw = yaw; out.pitch = p; out.dist = dist; out.lift = lift; out.fov = fov + C.fovLow * low; if (own.wide) { tight = toward(tight, soft(clamp((own.wide[0] - dist) / (own.wide[0] - C.least), 0, 1)), 5, dt); out.fov = Math.max(out.fov, fov + own.wide[1] * tight); } return out;
     },
   };

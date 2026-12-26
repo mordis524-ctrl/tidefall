@@ -6,6 +6,7 @@ export const WHERE = { zone: 'bloomland', cls: 'warrior' };          // the test
 // the same camera inside the new Drowned Keep (switch `openKeep`, js/openCamera/keep.js)
 export const KEEP = {
   zone: 'drownedKeep', cell: .25,       // the map of its walls: one number every quarter meter
+  post: 3.7, tree: [-9.8, 4.1, -12.3, 2.9],      // the camera never stands in a post lower than this, nor in the top of the tree [x, y, z, r]
   yard: 5.1, yardThick: 2.4,            // the Captain's yard: so high its walls count, so deep
   thick: 2.2,                           // behind the wall of a room nothing exists for the camera, this many meters deep
   far: 24, farMore: 7, foes: 46,        // small things farther than `far` + `farMore` times their own size are not drawn, enemies beyond `foes`
