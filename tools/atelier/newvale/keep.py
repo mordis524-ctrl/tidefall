@@ -132,7 +132,7 @@ def hall(k):          # the lowest hall, half in the water: three great arches, 
     for s in (-1, 1):
         a, b = sorted((s * 5, s * 13.5)); y1 = -33 if s < 0 else -35.6
         k.bay(a, b, FOOT, y1, z, (s * 9.1, FOOT + .02, 5.3, 11.2), 1.5, 'deep', back=None, frame='shade', fw=.6, fd=.34, n=10, sill=False, reveal='slate', sharp=.95)
-        with k.at(s * 13.5, 0, 10.6, s * 90): k.bay(-4.2, 4.2, FOOT, y1, 0, (0, -48.4, 3.4, 9.6), 1.2, 'deep', frame='shade', fw=.4, fd=.28, sill=False)
+        with k.at(s * 13.5, 0, 10.6, s * 90): k.bay(-4.2, 4.2, FOOT, y1, 0, (0, -48.4, 3.4, 9.6), .5, 'deep', frame='shade', fw=.4, fd=.28, sill=False)
     # inside: a second row of arches, then darkness
     for c, w, h in ((0, 5.4, 11), (-9.1, 3.9, 9.2), (9.1, 3.9, 9.2)): k.bay(c - 4.6 - (abs(c) > 1) * .1, c + 4.6 + (abs(c) > 1) * .1, FOOT, -34, z - 4.6, (c, FOOT + .02, w, h), 1.6, 'slate', back='dark', reveal='deep', sill=False, frame='deep', fw=.4, fd=.25)
     k.bay(5, 13.6, FOOT, -32.9, 6.5, slot='deep'); k.bay(-13.6, -5, FOOT, -34, 6.5, slot='deep')
@@ -140,11 +140,11 @@ def hall(k):          # the lowest hall, half in the water: three great arches, 
         n = int(w / .62); r = w / 2
         for i in range(1, n):
             x = c - r + w * i / n; _, t = k.head(0, 0, w); q = abs(x - c) / r; top = FOOT + h - t + t * math.sqrt(max(0, 1 - q ** 1.6)) - .1; bent = c == 0 and i in (3, 4, 5); mid = (x + (k.rnd(-.5, .5) if bent else 0), -43 + k.rnd(-.4, .8), z - 5.3 - (k.rnd(.2, .9) if bent else 0)); k.rod((x, top, z - 5.3), mid, .085, 'iron', PLAIN, 4); bent and i == 4 or k.rod(mid, (x, FOOT, z - 5.3), .085, 'iron', PLAIN, 4)
-        for y in (-45.6, -43.4, -41.2, -39.4): (y == -43.4 and c == 0) or k.box(c, z - 5.3, w - .1, .14, y - .11, y + .11, 'iron', PLAIN, cut=.03)
+        for y in (-45.6, -43.4, -41.2, -39.4): half = r if y < FOOT + h - t else math.sqrt(max(0, w * w - (y - FOOT - h + t) ** 2)) - r; half < .5 or (y == -43.4 and c == 0) or k.box(c, z - 5.3, half * 2 - .05, .14, y - .11, y + .11, 'iron', PLAIN, cut=.03)
         for i in range(5): k.boulder(c - r + w * (i + .5) / 5, -47.4, z - 5.0 + k.rnd(-.5, .6), k.rnd(.5, 1.0), ('deep', 'slate', 'shade')[i % 3])
     for x in (-5, 5): k.box(x, z - 3, 1.5, 2.8, FOOT, -34, 'deep')
     k.box(-4.2, 10.6, 19, 8.6, -33.9, -33, 'shade', top='slate', topskin=RUBBLE, bottom=True, cut=.14); k.box(8.4, 8.6, 6.4, 4.4, -33.9, -33.05, 'shade', top='slate', topskin=RUBBLE, bottom=True, cut=.14)
-    with k.at(9.8, -35.0, 12.2, 8, 20, -7): k.box(0, 0, 5.6, 4.2, -.4, .3, 'slate', RUBBLE, cut=.15)          # the fallen piece of the roof
+    with k.at(9.6, -34.1, 12.0, 8, 12, -5): k.box(0, 0, 5.6, 4.2, -.4, .3, 'slate', RUBBLE, cut=.15)          # the fallen piece of the roof
     k.crumble(-13.6, -5.8, z - .5, 1.1, -33, 'shade', 1.5, 1.6); k.crumble(-4.2, 4.2, z - .5, 1.1, -33, 'shade', 1.1, 1.6, gap=.1); k.crumble(5.8, 13.4, z - .6, 1.2, -35.5, 'shade', 1.7, 1.2, gap=.1)
     k.box(0, z + .25, 9.4, .9, -34.6, -34, 'stoneDim', cut=.12); k.box(-9.2, z + .2, 7.4, .8, -34.6, -34, 'shade', cut=.12)
     for x, top in ((-13, 1), (-5, 1), (5, 1), (13, 0)):

@@ -119,19 +119,19 @@ class Ruin(Kit):
         steps = max(3, round(long / (2.4 if self.far else .8))); mid = []; drift = 0
         for i in range(steps + 1): drift += self.rnd(-.25, .25); t = i / steps; mid.append((u + drift, y - long * t, wide * (1 - t) ** .6 * (.75 + .25 * math.sin(i * 1.9)) + .06))
         for (u0, v0, w0), (u1, v1, w1) in zip(mid, mid[1:]):
-            q = [on(u1 - w1 * .42, v1), on(u1 + w1 * .42, v1), on(u0 + w0 * .42, v0), on(u0 - w0 * .42, v0)]; self.quad(*[p + n * .07 for p, n in q], 'moss', PLAIN, moss=0)
+            K = .42 if self.far else .25; q = [on(u1 - w1 * K, v1), on(u1 + w1 * K, v1), on(u0 + w0 * K, v0), on(u0 - w0 * K, v0)]; self.quad(*[p + n * .07 for p, n in q], 'moss', PLAIN, moss=0)
             if self.far: continue
             for _ in range(max(1, round((v0 - v1) * (w0 + .3) * 8 * thick))):
-                uu, vv, s = u0 + (u1 - u0) * .5 + self.rnd(-.62, .62) * (w0 + .1), self.rnd(v1, v0), size * self.rnd(.65, 1.25); p, n = on(uu, vv); side = Vector((0, 1, 0)).cross(n).normalized(); up = n.cross(side); a = self.rnd(-.7, .7); d = (up * -math.cos(a) + side * math.sin(a)); e = n.cross(d); o = p + n * self.rnd(.12, .26); tip = o + d * s + n * self.rnd(.02, .3) * s; rib = o + d * s * .4 + n * .14 * s; slot = slots[self.r.randrange(len(slots))]
+                uu, vv, s = u0 + (u1 - u0) * .5 + self.rnd(-.54, .54) * (w0 + .1), self.rnd(v1, v0), size * self.rnd(.65, 1.25); p, n = on(uu, vv); side = Vector((0, 1, 0)).cross(n).normalized(); up = n.cross(side); a = self.rnd(-.7, .7); d = (up * -math.cos(a) + side * math.sin(a)); e = n.cross(d); o = p + n * self.rnd(.12, .26); tip = o + d * s + n * self.rnd(.02, .3) * s; rib = o + d * s * .4 + n * .14 * s; slot = slots[self.r.randrange(len(slots))]
                 self.face([o, tip, rib + e * s * .44 - n * .10 * s], slot, PLAIN, [n + up * .5 + e * .5] * 3, moss=0); self.face([o, rib - e * s * .44 - n * .10 * s, tip], slot, PLAIN, [n + up * .5 - e * .5] * 3, moss=0)
     def root(self, pts, r, slot='woodDark'):          # a root: a bent rod that gets thinner
         for i, (a, b) in enumerate(zip(pts, pts[1:])): n = len(pts) - 1; self.rod(a, b, r * (1 - .8 * i / n), slot, PLAIN, 5, r * (1 - .8 * (i + 1) / n))
     # ---- a stripe of damp and moss running down a wall under a sill, soft at its edges. Same stone behind, so only the green shows
-    def stain(self, on, u, y, long, wide, slot, lift=.015, k=1.0):
+    def stain(self, on, u, y, long, wide, slot, lift=.015, k=1.0, skin=STONE):
         if self.far: return
         for (a, b, m) in ((0, .35, (.55, .95)), (.35, 1, (.95, 0))):
             for s in (-1, 1):
-                W = lambda t: wide * (1 - .55 * t); pts = [(u, a), (u + s * W(a), a), (u + s * W(b), b), (u, b)]; mo = [m[0] * k, 0, 0, m[1] * k]; pts, mo = (pts, mo) if s < 0 else (pts[::-1], mo[::-1]); q = [on(p, y - long * t) for p, t in pts]; self.face([p + n * lift for p, n in q], slot, STONE, [n for _, n in q], [(p, y - long * t) for p, t in pts], mo)
+                W = lambda t: wide * (1 - .55 * t); pts = [(u, a), (u + s * W(a), a), (u + s * W(b), b), (u, b)]; mo = [m[0] * k, 0, 0, m[1] * k]; pts, mo = (pts, mo) if s < 0 else (pts[::-1], mo[::-1]); q = [on(p, y - long * t) for p, t in pts]; self.face([p + n * lift for p, n in q], slot, skin, [n for _, n in q], [(p, y - long * t) for p, t in pts], mo)
     # ---- throw away every face that nobody can ever see (backs of stones inside a wall). block = extra faces that hide things: the rock behind, the ground
     def cull(self, block=(), rays=130):
         P, F = list(self.P), list(self.F)
@@ -159,3 +159,23 @@ class Ruin(Kit):
             if int(c[1] * 255 / 8) not in no: c[3] = max(0, min(1, max(c[3], f(p, n))))
 def flat(z): return lambda u, y: (Vector((u, y, z)), Vector((0, 0, 1)))
 def curved(R, x=0, z=0, arc=None): return lambda u, y: (lambda t, r: (Vector((x + math.sin(t) * r, y, z + math.cos(t) * r)), Vector((math.sin(t), 0, math.cos(t)))))(u / (arc or (R(y) if callable(R) else R)), R(y) if callable(R) else R)
+# ---- things that stand around: each at the origin of the place K.at(...) puts it, on y = 0
+def barrel(k, r=.42, h=1.15, slot='wood', n=10):
+    k.turn(0, 0, [(r * .82, 0), (r * .97, h * .25), (r, h * .5), (r * .97, h * .75), (r * .82, h)], n, slot, PLANKS, sharp=60); k.turn(0, 0, [(r * .82, h), (r * .74, h), (r * .74, h - .06), (0, h - .06)], n, 'woodDark', PLANKS)
+    for y in (.2, .78): q = r * (.95 if y < .5 else .955); k.turn(0, 0, [(q, h * y - .045), (q + .035, h * y - .04), (q + .035, h * y + .04), (q, h * y + .045)], n, 'iron', PLAIN)
+def sack(k, r=.36, h=.85, slot='cream', n=8, lean=0):          # a full sack with its tied ears
+    with k.at(0, 0, 0, 0, 0, lean): k.turn(0, 0, [(r * .7, 0), (r * 1.05, h * .14), (r, h * .5), (r * .72, h * .78), (r * .28, h * .9), (r * .42, h * 1.02), (r * .1, h * 1.0)], n, slot, PLAIN, sharp=70); k.turn(0, 0, [(r * .30, h * .86), (r * .38, h * .9), (r * .30, h * .94)], n, 'rope', PLAIN)
+def logs(k, w, rows, l=.7, r=.13, slot=('wood', 'woodDark', 'woodPale')):          # firewood: round ends look along +z
+    for j in range(rows):
+        n = int(w / (r * 2.05)) - j % 2
+        for i in range(n):
+            if j == rows - 1 and k.rnd() < .4: continue
+            x = -w / 2 + r + (i + .5 * (j % 2)) * r * 2.05; y = r + j * r * 1.75; q = r * k.rnd(.82, 1.05); z = k.rnd(-.06, .08); s = slot[k.r.randrange(3)]
+            for m in range(5 if not k.far else 3): c = 5 if not k.far else 3; a, b = [(t / c) * math.tau + i for t in (m, m + 1)]; P = lambda t, zz: (x + math.cos(t) * q, y + math.sin(t) * q, zz); k.face([P(a, l / 2 + z), P(b, l / 2 + z), P(b, -l / 2), P(a, -l / 2)][::-1], s, PLANKS, [(math.cos(t), math.sin(t), 0) for t in (a, b, b, a)][::-1])
+            c = 5 if not k.far else 3; k.face([(x + math.cos(t / c * math.tau + i) * q, y + math.sin(t / c * math.tau + i) * q, l / 2 + z) for t in range(c)], 'woodPale', PLAIN)
+def wheel(k, R=.8, t=.1, n=12, spokes=6):          # stands upright, its axle along z
+    r = R - .13
+    for i in range(n):
+        a, b = i / n * math.tau, (i + 1) / n * math.tau; P = lambda q, u, z: (math.cos(u) * q, math.sin(u) * q, z); k.face([P(R, a, t / 2), P(R, b, t / 2), P(r, b, t / 2), P(r, a, t / 2)], 'wood', PLANKS); k.face([P(R, a, -t / 2), P(r, a, -t / 2), P(r, b, -t / 2), P(R, b, -t / 2)], 'wood', PLANKS); k.face([P(R, a, -t / 2), P(R, b, -t / 2), P(R, b, t / 2), P(R, a, t / 2)], 'iron', PLAIN); k.face([P(r, a, t / 2), P(r, b, t / 2), P(r, b, -t / 2), P(r, a, -t / 2)], 'woodDark', PLAIN)
+    for i in range(spokes): a = i / spokes * math.tau + .2; k.rod((0, 0, 0), (math.cos(a) * r, math.sin(a) * r, 0), .045, 'woodPale', PLANKS, 4)
+    with k.at(0, 0, 0, 0, 90): k.turn(0, 0, [(0, -t * 1.1), (.13, -t * 1.1), (.15, 0), (.13, t * 1.1), (0, t * 1.1)], 6, 'woodDark', PLANKS)
