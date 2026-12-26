@@ -1,6 +1,7 @@
 // THE NEW BELLWAKE VALE (switch `newBellwake`, off): everything about it as data. Shape: shape.js, colors: colors.js, buildings: buildings.js.
 // Step 1 of 3 is the shape: no enemies, no chests, no words. What each spot is for: docs/NEWBELLWAKE.md.
-import { ground, inland, inForest, toPath, dice, ease, COAST, RAMPS, STREAM, POND, BASINS, TUNNELS, COVE, CLEARING, ARENA, COURT, GROTTO } from './shape.js';
+import { ground, inForest, dice, COAST, RAMPS, STREAM, POND, BASINS, TUNNELS, COVE, CLEARING, ARENA } from './shape.js';
+import { growTrees } from './grove.js';
 import { PAINTS, SKINS, LOOK } from './colors.js';
 import { SOLIDS, BRIDGES, PIER } from './buildings.js';
 import { thingSolids } from './things.js';
@@ -33,22 +34,8 @@ const spots = [      // `&spot=<id>` starts there
   { id: 'hideWest', at: [-253, -90] }, { id: 'hideNorth', at: [-155, -196] }, { id: 'hideEast', at: [205, -177] }, { id: 'hideSouth', at: [224, 112] },
 ];
 
-// ---------- the forest: where every tree stands ----------
-const ways = roads.map(r => r.pts), plants = [], solids = [...SOLIDS, ...thingSolids(ground)];
-const steep = (x, z) => Math.hypot(ground(x + 1, z) - ground(x - 1, z), ground(x, z + 1) - ground(x, z - 1)) / 2;
-const free = (x, z, r) => ways.every((p, i) => toPath(p, x, z)[0] > roads[i].w / 2 + r) && RAMPS.every(w => toPath(w.pts, x, z)[0] > w.w / 2 + r) && toPath(ROUTE, x, z)[0] > GIANT + r && spots.every(s => Math.hypot(s.at[0] - x, s.at[1] - z) > 3.5 + r) && STREAM.every(s => toPath(s.pts, x, z)[0] > s.w / 2 + 1.5 + r)
-  && Math.hypot(x - ARENA.at[0], z - ARENA.at[1]) > ARENA.r + 8 && Math.hypot(x - COURT.at[0], z - COURT.at[1]) > COURT.r + 8 && Math.hypot(x - GROTTO.at[0], z - GROTTO.at[1]) > GROTTO.r + 2 && SOLIDS.every(s => Math.hypot(x - s.x, z - s.z) > (s.r || Math.hypot(s.w, s.d) / 2) + 3 + r);
-function tree(x, z, s, kind) { plants.push({ x: +x.toFixed(2), z: +z.toFixed(2), y: ground(x, z), s, kind, turn: dice(x, z, 7) * 6.283 }); solids.push({ kind: 'tree', x, z, r: .52 * s, slim: true }); }
-// the ring around the clearing: the oldest ones, shoulder to shoulder, open only where a path or his walk comes in
-for (let i = 0; i < 26; i++) { const a = i / 26 * 6.2832, r = CLEARING.r + 4.5 + 2 * dice(i, 3), x = CLEARING.at[0] + Math.sin(a) * r, z = CLEARING.at[1] + Math.cos(a) * r; if (free(x, z, 1.2) && inForest(x, z) > 1) tree(x, z, 1.55 + .25 * dice(i, 5), 1), plants.at(-1).ring = true; }
-const STEP = 7.2;
-for (let j = -24; j < 18; j++) for (let i = 15; i < 38; i++) {
-  const x = (i + .15 + .7 * dice(i, j, 1)) * STEP + (j % 2 ? STEP / 2 : 0), z = (j + .15 + .7 * dice(i, j, 2)) * STEP, d = inForest(x, z); if (d < 2 || dice(i, j, 4) > .62 + .03 * d) continue;
-  if (Math.hypot(x - CLEARING.at[0], z - CLEARING.at[1]) < CLEARING.r + 10 || !free(x, z, 1.5) || steep(x, z) > .75) continue; tree(x, z, .85 + .5 * dice(i, j, 3), dice(i, j, 5) < .3 ? 1 : 0);
-}
-// single trees and small groups on the levels, well away from the view between the landing and the castle
-for (const [a, b, n, k] of [[-126, 104, 4, 0], [-190, 44, 5, 0], [-150, 50, 3, 2], [-214, -4, 4, 0], [-24, 82, 1, 2], [70, 112, 3, 0], [-128, -2, 4, 2], [-60, 8, 3, 0], [44, 14, 3, 2], [72, -44, 4, 0], [100, -50, 4, 0], [-112, -86, 2, 0], [-184, -132, 3, 0], [-100, -178, 4, 2], [-128, -150, 4, 0], [70, -186, 4, 2], [98, -200, 3, 0], [58, -118, 2, 2], [-14, -92, 1, 2], [-210, 128, 2, 0]])
-  for (let q = 0; q < n; q++) { const x = a + (dice(a, q, 1) - .5) * 16, z = b + (dice(b, q, 2) - .5) * 16; if (free(x, z, 1) && steep(x, z) < .6 && !plants.some(p => Math.hypot(p.x - x, p.z - z) < 4.5)) tree(x, z, .75 + .45 * dice(a, q, 3), k); }
+// ---------- every tree: grove.js ----------
+const built = [...SOLIDS, ...thingSolids(ground)], grown = growTrees({ roads, spots, SOLIDS: built, ROUTE, GIANT }), plants = grown.plants, solids = [...built, ...grown.solids];
 
 const box = (a, b, c, d) => [[a, b], [c, b], [c, d], [a, d]], ring = (at, r, n = 20) => Array.from({ length: n }, (_, i) => [at[0] + Math.sin(i / n * 6.2832) * r, at[1] + Math.cos(i / n * 6.2832) * r]);
 const paintAt = (x, z) => { const h = ground(x, z) + 1.4 * (dice(Math.floor(x / 2), Math.floor(z / 2)) - .5); if (Math.hypot(x - CLEARING.at[0], z - CLEARING.at[1]) < CLEARING.r) return 'clearing'; if (inForest(x, z) > 0) return h < 5.4 ? 'sand' : 'wood'; return h < 6.6 ? 'sand' : h < 31 ? 'meadow' : h < 57 ? 'shelf' : 'top'; };
