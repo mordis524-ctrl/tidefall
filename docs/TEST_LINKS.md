@@ -17,6 +17,8 @@ Every switch is off for everybody. `nearAll` turns all of them on together, so o
 | **Beat him** | the first lion link | Does he look like a big tired lion with all his legs now? | 8.8 | |
 | **How enemies strike now** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll&noarrival | A white flash means "dodge now". Can you feel when a blow is coming, without looking at the ground? | 8 | |
 | **The strength symbols** (red with horns = far too strong) | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=3&new=nearAll&noarrival | Do you see right away who is too strong for you? | 8 | |
+| **The four small enemies, made again** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll&noarrival | Is the Blowball's new face the right kind of nasty, or too human? | 8.2 to 8.6 | |
+| **The cliffs** (the same link, walk east) | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll&noarrival | Are the old rain stains good, or do you want cleaner rock? | 8.2 | |
 | The flowers as they were, to compare | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll&old=nearBloom&noarrival | | | |
 
 ## The new Warrior, fourth version: both hands (Dec 25, 11:50 pm), newest
