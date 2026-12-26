@@ -39,6 +39,6 @@ export function createCliffs({ land, H, root, wide }) {
     ready++;
   }, undefined, e => { console.warn('rocks:', e.message); ready++; });
   return { ready: () => ready > 1 && !!stoneSkin().image, frame(cam) {
-    const X = cam.position.x, Z = cam.position.z; for (const [near, far, at] of pairs) { let d = 1e9; for (const [x, z] of at) d = Math.min(d, Math.hypot(x - X, z - Z)); const close = d < 46; for (const o of near) o.visible = close; far.visible = !close; }
-    for (const [o, r] of small) { const c = o.boundingSphere.center; o.visible = Math.hypot(c.x - X, c.z - Z) < r + o.boundingSphere.radius; } } };
+    const X = cam.position.x, Z = cam.position.z; for (const [near, far, at] of pairs) { let d = 1e9; for (const [x, z] of at) d = Math.min(d, Math.hypot(x - X, z - Z)); const close = d < 46; for (const o of near) o.visible = close; far.visible = !close && !far.userData.behind; }
+    for (const [o, r] of small) { const c = o.boundingSphere.center; o.visible = !o.userData.behind && Math.hypot(c.x - X, c.z - Z) < r + o.boundingSphere.radius; } }, big: () => [...pairs.map(p => p[1]), ...small.map(p => p[0])] };
 }

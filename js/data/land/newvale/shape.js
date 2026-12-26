@@ -103,8 +103,8 @@ export const COVE = { at: [-221, 160], r: 29, high: 10.2, open: [-.62, .78], har
 function villageCove(x, z, h, n2) {
   const C = COVE, dx = x - C.at[0], dz = z - C.at[1], d = Math.hypot(dx, dz); if (d > C.r + 14) return h; const w = 3 * (noise(x / 7, z / 7) - .5) + 1.4 * (noise(x / 2.8, z / 2.8 + 9) - .5), e = d + w;
   const face = (dx * C.open[0] + dz * C.open[1]) / (d || 1), gap = ease(.80, .93, face) * ease(8, 20, d), back = ease(.4, -.6, face), at = Math.hypot(x - C.harbor[0], z - C.harbor[1]);
-  const floor = mix(-1.6, C.quay + 2.6 * ease(C.hr + 5, C.hr + 7, at + .4 * w) + 2.4 * ease(C.hr + 14, C.hr + 16, at + .4 * w), ease(C.hr, C.hr + .8, at));          // harbor, quay, one step up, another step up
-  const rim = (C.high * (1 - .10 * back) + 1.6 * (n2 - .5) + 1.6 * (noise(x / 5 + 2, z / 5) - .5)) * (1 - gap) - 1.8 * gap;          // low enough toward the meadow to look over it onto the roofs
+  const floor = mix(-1.6, C.quay + 3.4 * ease(C.hr + 4.5, C.hr + 6.5, at + .4 * w) + 2.8 * ease(C.hr + 13, C.hr + 15, at + .4 * w), ease(C.hr, C.hr + .8, at));          // harbor, quay, one step up, another step up
+  const rim = (C.high * (1 - .16 * back) + 1.6 * (n2 - .5) + 1.6 * (noise(x / 5 + 2, z / 5) - .5)) * (1 - gap) - 1.8 * gap;          // low enough toward the meadow to look over it onto the roofs
   const gate = ease(7.5, 5.5, Math.abs((x + 186) * -.217 + (z - 150) * .976)) * ease(-206, -200, x);          // behind the gate the rock stays low, the gate itself closes the gap
   let v = mix(mix(floor, -1.8, gap), rim, ease(C.r - 9, C.r - 5.5, e)); v = mix(v, Math.min(v, 9.5), gate);
   return mix(v, h, ease(C.r + 1.5, C.r + 6, e));

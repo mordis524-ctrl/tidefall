@@ -23,7 +23,7 @@ def make(name, W, layers, seed, blades, far=False, back=1.0):
     for l, (h, _) in enumerate(layers):
         for f in ((.1, .9) if far else (.08, .5, .92) if h < .7 else (.05, .30, .62, .86, .97)): rows.append((z + h * f, l, f))
         z += h
-    rows = [(-.9, 0, 0)] + rows; nx = 9 if far else 24; G = []
+    rows = [(-.9, 0, 0)] + rows; nx = 6 if far else 24; G = []
     for zz, l, f in rows:
         for i in range(nx + 1):
             x = (i / nx - .5) * W; wave = .30 * n3(x * .42, l * .9, seed) * (1 - abs(2 * i / nx - 1) ** 4); G.append(Vector((x, -out(x, zz, l, f), zz + wave * min(1, H / 6) + (.10 * n3(x * 1.7, l * 2.2, seed) if f > .8 else 0))))
@@ -32,7 +32,7 @@ def make(name, W, layers, seed, blades, far=False, back=1.0):
     if sum(v.y for v in nn) > 0: T = [t[::-1] for t in T]; nn = [-v for v in nn]
     add(G, nn, T, [[1, 0, (l + f) / 16, 1] for zz, l, f in rows for i in range(m)])
     # the turf: one soft roll along the top, hanging over in tongues, thinner toward both ends of the piece so that neighbors run into each other
-    n = 9 if far else 26; hang = lambda x: .34 + .55 * max(0, n3(x * .8, seed * 1.7, 0) + .30) + .45 * max(0, n3(x * 2.7, seed + 3, 0)); top = len(layers) - 1; fr = lambda x: max(.18, out(x, H - .1, top, .9)) + .13 + .30 * n3(x * 1.3, seed, 5) + .22 * n3(x * 3.7, seed, 9)
+    n = 5 if far else 26; hang = lambda x: .34 + .55 * max(0, n3(x * .8, seed * 1.7, 0) + .30) + .45 * max(0, n3(x * 2.7, seed + 3, 0)); top = len(layers) - 1; fr = lambda x: max(.18, out(x, H - .1, top, .9)) + .13 + .30 * n3(x * 1.3, seed, 5) + .22 * n3(x * 3.7, seed, 9)
     prof = [(.75, -.22), (.30, -.02), (-.35, .03), (-.80, -.05), (-1.0, -.24), (-.98, -1.0), (-.72, -1.04)] if not far else [(.75, -.35), (-.5, .12), (-1.0, -.15), (-.98, -1)]
     if back > 2: prof = [(back, -.30), (1.6, .05)] + prof[1:]
     b = len(P); V = []
