@@ -13,7 +13,7 @@ import { createClockmane } from './clockmane.js';
 import { createPickMeNot } from './pickMeNot.js';
 
 const BRAINS = { clockmane: createClockmane, pickmenot: createPickMeNot };
-for (const [k, m] of Object.entries(BLOOM_MODELS)) MODELS['giant_' + k] ??= { url: m.url, info: m.info, height: m.height, lean: m.lean, edge: m.edge, glow: m.glow, alias: {} };
+for (const [k, m] of Object.entries(BLOOM_MODELS)) MODELS['giant_' + k] ??= { url: m.url, info: m.info, height: m.height, lean: m.lean, edge: m.edge, glow: m.glow, near2: m.near2, alias: {} };
 
 // the colors sit on the points of the still copy; like the live one it gets a little light of its own
 function farPaint(m) {

@@ -95,7 +95,12 @@
    "seconds": 4.6,
    "loop": false,
    "hit": 2.2,
-   "note": "sways, lies down on his side (2.2 s), yawns, and sleeps"
+   "note": "staggers and turns, flops down on his side (2.2 s) with all four legs stretched out, yawns, and sleeps"
+  },
+  "nap": {
+   "seconds": 4.4,
+   "loop": true,
+   "note": "fast asleep on his side: breathes, an ear twitches, a paw dreams"
   }
  },
  "rest": 3.9227

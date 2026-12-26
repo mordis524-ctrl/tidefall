@@ -5,9 +5,9 @@
 //   field   = how far from home he jumps and runs. leash = how far you may go before he loses interest
 //   id, name, level = also read by the marks that say "come back at this level"
 const DIR = 'assets/models/blender/bloomland/';
-export const BLOOM_MODELS = {   // edge = how much of the game's rim light he takes (js/graphics/actors.js). // height = metres from the lowest to the highest point of the RESTING model (json `rest` x `unit`), not of the sleeping one
-  clockmane: { url: DIR + 'clockmane.glb', info: DIR + 'clockmane.json', far: DIR + 'clockmane_far.glb', height: 6.276, lean: true, edge: .45 },   // asleep he is 6.4 m tall
-  pickmenot: { url: DIR + 'pickmenot.glb', info: DIR + 'pickmenot.json', far: DIR + 'pickmenot_far.glb', height: 9.292, lean: true, edge: .22, glow: 0x363636 },   // asleep it is 14 m tall
+export const BLOOM_MODELS = {   // edge = how much of the game's rim light he takes (js/graphics/actors.js). // near2 = his numbers in js/data/nearFoes.js (switch nearFoes). // height = metres from the lowest to the highest point of the RESTING model (json `rest` x `unit`), not of the sleeping one
+  clockmane: { url: DIR + 'clockmane.glb', info: DIR + 'clockmane.json', far: DIR + 'clockmane_far.glb', height: 6.276, lean: true, edge: .45, near2: 'clockmane' },   // asleep he is 6.4 m tall
+  pickmenot: { url: DIR + 'pickmenot.glb', info: DIR + 'pickmenot.json', far: DIR + 'pickmenot_far.glb', height: 9.292, lean: true, edge: .22, glow: 0x363636, near2: 'pickmenot' },   // asleep it is 14 m tall
 };
 export const bloomGiants = [
   // ---------------------------------------------------------------- Clockmane. Fair for a level 17 hero who reads the warnings
