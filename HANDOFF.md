@@ -2,6 +2,11 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2026-12-26 (3:40 pm) - Claude (Opus 5.6): the new Drowned Keep is planned, no game file changed
+- **The owner likes the layout.** One deep shaft inside Bellwake's northwest cliff with halls around it. Sizes, heights, his words, what is open: docs/NEWKEEP.md.
+- **Found on the way:** the game knows one floor per spot, so the halls stand around the shaft, not above each other. Only the shaft needs several floors.
+- **Next:** step 1, the shape, in a new chat. First the plain shaft and its speed.
+
 ## 2026-12-26 (3:45 pm) - Claude (Opus 5.6): hits one and two from the free move pack, and a free arm that swings along, on main, off (`packHits`)
 - **His word:** he really likes the pack's sword moves; anime third hit stays; the free arm must not be held at his chest.
 - **New:** hit one = cutA, hit two = cutB, whole body (tools/blender-heroes/rig/solar_pack.py -> assets/models/open/solar_pack.json). Hit three = his anime one, only the left arm is new (`LEFT`): points at the enemy, sweeps around, ends low by his hip. Standing and running the arm is his own again. Numbers: js/data/packHits.js.

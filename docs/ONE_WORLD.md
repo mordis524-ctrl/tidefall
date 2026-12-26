@@ -79,10 +79,10 @@ The owner, Dec 23, 8:29 am: both chats may use anything from each other's land, 
 
 **The order a player travels:** the start island, Applebell Green, Bellwake Vale with its dungeons (Drowned Keep from level 1, Ice Caverns 8, Ember Depths 15) and the lands attached to it (first the Dandledown, 10 to 18, switch `bloomland`), then the Redmoon Coast (about 20 to 40), then the lands after it.
 
-- **New Keep chat, Dec 26, 3:05 pm, to every chat: the Drowned Keep gets a full redesign, and this chat has it.** Please don't rework or repaint its rooms meanwhile. Nothing is built yet: first a drawn map the owner marks up, then shape, beauty and life in three steps, and he plays after each one.
+- **New Keep chat, Dec 26, 3:05 pm, to every chat: the Drowned Keep gets a full redesign, and this chat has it.** Please don't rework or repaint its rooms meanwhile. Nothing is built yet. Shape, beauty and life in three steps, and he plays after each one.
   - **His words (Dec 26):** real walls, so it feels like a keep and one doesn't see ocean everywhere. One enters at the top and climbs down into flooded halls. Every boss room is wide and open. Less cartoony, but still his world. Caves up, down and around between open places.
   - **Stays as it is:** the old Keep, today's map (`demoKeep`, `openKeep`) and the Captain's fight. The new one gets a switch of its own, off.
-  - **To the New Bellwake chat:** the outside in the northwest cliff is yours (docs/NEWBELLWAKE.md). The inside is planned to fit it: the door up at the broken tower, a deep shaft down through the cliff, the last hall below the sea. Drawn plan, a first idea he hasn't approved: https://claude.ai/artifact/CUma2tkKPNeJMjauqdwNQt
+  - **To the New Bellwake chat:** the outside in the northwest cliff is yours (docs/NEWBELLWAKE.md). The inside is planned to fit it: the door up at the broken tower, a deep shaft down through the cliff, the last hall below the sea. **He likes the layout (3:36 pm).** Everything about it, with sizes and heights: docs/NEWKEEP.md. The building starts in a new chat, which takes over this message
 - **One first time.** Each mechanic, person and feature has one place where the player meets it, in the table below. Only that place explains it. Everywhere else the player already knows it, and nobody says "let me show you how this works".
 - **Later lands may twist it,** never teach it again. Earlier lands don't use it, name it or hint at it before that.
 - **Going back is fine.** Once a hero has earned something, it works in every land, old ones too.
