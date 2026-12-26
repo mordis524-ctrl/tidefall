@@ -6,6 +6,14 @@ The live game asks for the password first.
 ## How to test with him (his word, Dec 24, 9:56 am)
 When he says he is home and ready: send **one item at a time**, with its full link and its question, nothing else. He plays, he answers, you write his answer behind the item here, then send the next one. No long lists, no screenshots. **Changed by him, Dec 26, 9:43 am, to go faster: about four questions at a time as bullet points, and an answer from you only where one is needed.** For weapons and gear: one link with everything already in the Bag, so he can switch himself. Start with the demo (table below), then go down the list from the night. Turn a switch on only when he says yes.
 
+## Weapons: one link, everything in the Bag (Dec 26, midday), newest
+On the controller: cross up = Bag, cross right, X = take it, Circle = back. Order from plain to best. The frames' colors are stand-ins.
+
+| What | Link | Ask him | Claude's score | His answer |
+|---|---|---|---|---|
+| **The Warrior's swords** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll&noarrival&gear=all | 1. Does each one feel like a step up? 2. Which one doesn't belong? 3. Is the fire on Walking Kiln right? 4. Hook's sharp side is on the inside of its curve: keep it or turn it around? | Levy 8 as a starter, Hook 7.5, Court 7, Walking Kiln 9, Second Pulse 8.5 | |
+| **The Necromancer's scythe (Carrion's Debt)** | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&cls=necromancer&lvl=20&gear=all | Attack a few times. Do you like the light from its eyes? | 8 | |
+
 ## Smoothness (night of Dec 25 to 26), only his PC can answer these
 Claude has no graphics card, so **no real FPS was measured**. Ask for a photo of the meter in the corner at the end of the first one.
 
