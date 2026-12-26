@@ -19,4 +19,4 @@ export const WEAPON_GLOW = {
   legendary: make('Legendary', [1.15, .24, .01], [1.25, .5, .06], { strength: .42, edge: { color: [1.25, .27, .01], soft: [1.05, .15, .0], width: .0066, near: .016 }, motes: sparks(9, [1.4, .62, .08], [1.1, .2, .01], [.09, .15]), trail: { life: .21, power: .5 } }),
   named: make('Epic', [.5, .12, 1.2], [.85, .45, 1.35], { strength: .45, boostMul: 1.3, edge: { color: [.62, .16, 1.35], soft: [.38, .06, 1.05], width: .0074, near: .0165 }, motes: sparks(14, [1.1, .7, 1.45], [.45, .1, 1.15], [.1, .17]), trail: { life: .25, power: .58 } }),
 };
-export const glowOf = weapon => NEW.weaponGlow && WEAPON_GLOW[weapon?.rar] || null;
+export const glowOf = weapon => NEW.weaponGlow && !weapon?.bare /* a test weapon shows its bare steel */ && WEAPON_GLOW[weapon?.rar] || null;

@@ -9,6 +9,8 @@ import { CLASSES } from '../data/classes.js';
 import { gearStats } from '../equip.js';
 import { fitSockets } from '../stones/stoneRules.js';
 import { stoneTestKit } from '../stones/testKit.js';
+import { testBag } from '../testBag.js';
+import { TREASURE } from '../data/treasure.js';
 import { heroBase } from '../heroStats.js';
 import { coop } from '../coop/state.js';   // CO-OP
 import { canDual, holdsTwo, leftShare } from '../dualRules.js';   // DUAL
@@ -18,7 +20,8 @@ import { G, GRIP, PARAMS, enemies, heroModel, marks, player, renderInv, st, ston
 // ================= items (one definition each, data-driven) =================
 // STONES: weapons are made in js/stones/weaponDrops.js (one weapon slot, sockets by rarity).
 // TEST SHORTCUT ?gear=Runeblade: equips that weapon (by base name) on the throwaway Tester hero (to see models in hand).
-export function testGear(){const name=(PARAMS.get('gear')||'').split(',').map(s=>s.trim()).find(n=>SLOTS.weapon.names.includes(n)||Object.values(ARMS).some(a=>a.item===n)||Object.values(NAMED).some(a=>a.name===n));
+export function testGear(){if(PARAMS.get('gear')==='all'){const all=testBag(G.hero,rng);st.eq.weapon=all.shift();st.inv.length=0;st.inv.push(...all.slice(0,TREASURE.bagSize));recalc();renderInv();return;}   // ?gear=all: every weapon of the class in the Bag (js/data/testBag.js)
+  const name=(PARAMS.get('gear')||'').split(',').map(s=>s.trim()).find(n=>SLOTS.weapon.names.includes(n)||Object.values(ARMS).some(a=>a.item===n)||Object.values(NAMED).some(a=>a.name===n));
   if(name)st.eq.weapon=fitSockets({name,rar:'rare',slot:'weapon',icon:SLOTS.weapon.i,hands:TWO_HANDED.includes(name)?2:1,stats:{dmg:1,as:0}});
   // THE OWNER'S OWN WEAPONS (later rows with `metal`): no rarity yet, so no colored rim hides the steel. A pair fills both hands of whoever can hold two.
   {const own=name&&Object.values(ARMS).find(a=>a.metal&&a.item===name);if(own){Object.assign(st.eq.weapon,{rar:'common',stats:{dmg:Math.round((WEAPON.damage.base+WEAPON.damage.perLevel*(G.hero.lvl||1))*RAR.rare.m),as:0}});if(own.pair&&canDual(G.hero)){G.hero.twoWeapons=1;st.eq.left=JSON.parse(JSON.stringify(st.eq.weapon));}}}
