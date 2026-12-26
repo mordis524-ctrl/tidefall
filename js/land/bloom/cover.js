@@ -11,7 +11,8 @@ import { leafEdge } from '../../graphics/leafEdge.js';
 import { ribbonAt, driftAt, faceAt, KIND_OF } from '../../data/land/bloomPlants.js';
 import { SMALL } from '../../data/land/bloomColors.js';
 import { NEW } from '../../data/newLooks.js';
-const OPEN = NEW.openCamera, AHEAD = OPEN ? 0 : 4; export const cardYaw = { value: 0 }, fightLow = { value: 0 }, heroFar = { value: 0 };          // heroFar = how far the camera stands behind him; 0 with the old one          // OPENCAM: grass turns its flat side to a camera that looks any way (cardYaw, js/openCamera/index.js), and grows as far behind the hero as in front of him
+import { nearPlant, nearPaint, sheetReady } from './coverNear.js';          // NEARBLOOM: how it looks for a camera right behind the hero
+const NEAR = NEW.nearBloom, OPEN = NEW.openCamera, AHEAD = OPEN ? 0 : 4; export const cardYaw = { value: 0 }, fightLow = { value: 0 }, heroFar = { value: 0 };          // heroFar = how far the camera stands behind him; 0 with the old one          // OPENCAM: grass turns its flat side to a camera that looks any way (cardYaw, js/openCamera/index.js), and grows as far behind the hero as in front of him
 
 const CELL = .78, REACH = 27, MOST = NEW.openCamera ? 6600 : 5200, BLOOMS = NEW.openCamera ? 3300 : 2600, S = 256, TAU = Math.PI * 2;
 // ---------- one picture of 4 x 4: the first twelve are flower heads (SMALL), the last four are greenery in shades of gray ----------
@@ -49,9 +50,9 @@ function plant(cards, heads) {
 }
 import { VEIL_GLSL } from './veil.js';
 export function createCover({ land, H, root, wide, veil }) {
-  const here = new THREE.Vector3(), map = art(), [x0, z0, x1, z1] = land.bounds;
+  const here = new THREE.Vector3(), map = NEAR ? null : art(), [x0, z0, x1, z1] = land.bounds;
   // what: x = greenery (cell), y = light, z = flower (cell) or -1, w = size of its heads
-  const paint = (far = false) => { const m = leafEdge(new THREE.MeshLambertMaterial({ map, side: THREE.DoubleSide, alphaTest: .4 })); const veiled = veil && !far; m.customProgramCacheKey = () => 'tf-bloom-cover2' + (OPEN ? '-open' : '') + far + (veiled ? '-veil' : ''); m.onBeforeCompile = sh => {
+  const paint = (far = false) => { if (NEAR) return nearPaint({ land, veil, wide, here, cardYaw, fightLow, far, field: new THREE.Vector4(x0, z0, x1 - x0, z1 - z0), ahead: OPEN ? 0 : null }); const m = leafEdge(new THREE.MeshLambertMaterial({ map, side: THREE.DoubleSide, alphaTest: .4 })); const veiled = veil && !far; m.customProgramCacheKey = () => 'tf-bloom-cover2' + (OPEN ? '-open' : '') + far + (veiled ? '-veil' : ''); m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, veiled ? veil.uniforms : {}, { ...shadeUniforms, nTime: breeze, nYaw: cardYaw, nLow: fightLow, nHero: { value: here }, soil: { value: wide }, field: { value: new THREE.Vector4(x0, z0, x1 - x0, z1 - z0) } });
     sh.vertexShader = `${veiled ? VEIL_GLSL : ''}${shadeFor(land)} attribute vec4 mid,what; uniform float nTime,nYaw,nLow; uniform vec3 nHero; uniform sampler2D soil; uniform vec4 field; varying vec4 vTint; varying float vUp,vBelow;\n` + sh.vertexShader
       .replace('#include <uv_vertex>', `#include <uv_vertex>
@@ -74,12 +75,12 @@ export function createCover({ land, H, root, wide, veil }) {
       .replace('#include <normal_fragment_begin>', 'vec3 normal=normalize(vNormal); vec3 nonPerturbedNormal=normal;');        // both sides of a blade get the light of the meadow, or every second one is a dark sliver
   }; return m; };
   const near = paint(), layer = (g, most, name) => { const what = new THREE.InstancedBufferAttribute(new Float32Array(most * 4), 4); what.setUsage(THREE.DynamicDrawUsage); g.setAttribute('what', what); const o = new THREE.InstancedMesh(g, near, most); o.frustumCulled = false; o.receiveShadow = true; o.count = 0; o.userData.painted = true; o.name = name; root.add(o); return { o, what, n: 0 }; };
-  const grass = layer(plant(3, 0), MOST, 'grass'), blooms = layer(plant(2, 9), BLOOMS, 'blooms'), mesh = grass.o, KINDS = Object.values(SMALL), ID = Object.fromEntries(Object.keys(SMALL).map((k, i) => [k, i]));
+  const grass = layer(NEAR ? nearPlant(3, 0) : plant(3, 0), MOST, 'grass'), blooms = layer(NEAR ? nearPlant(2, 7, true) : plant(2, 9), BLOOMS, 'blooms'), mesh = grass.o, KINDS = Object.values(SMALL), ID = Object.fromEntries(Object.keys(SMALL).map((k, i) => [k, i]));
   // where nothing grows, worked out once for the whole land: paths and water (asking every path for every tuft took longer than drawing them)
   const no = new Uint8Array(H.nx * H.nz), mark = (P, half, open) => { for (let i = 1; i < P.length; i++) { const [a, b] = P[i - 1], [c, d] = P[i], r = half + .8, l2 = (c - a) ** 2 + (d - b) ** 2 || 1; for (let j = Math.max(0, Math.floor((Math.min(b, d) - r - H.z0) / H.step)); j <= Math.min(H.nz - 1, (Math.max(b, d) + r - H.z0) / H.step); j++) for (let q = Math.max(0, Math.floor((Math.min(a, c) - r - H.x0) / H.step)); q <= Math.min(H.nx - 1, (Math.max(a, c) + r - H.x0) / H.step); q++) { const x = H.x0 + q * H.step, z = H.z0 + j * H.step, t = Math.min(1, Math.max(0, ((x - a) * (c - a) + (z - b) * (d - b)) / l2)); if (Math.hypot(x - a - (c - a) * t, z - b - (d - b) * t) < half + .1 - open * roll(q, j, 71)) no[j * H.nx + q] = 1; } } };
   for (const r of land.roads) mark(r.pts, r.w / 2, .7); mark(land.brook, 2.7, 0); const L = land.lake; mark([[L.at[0], L.at[1]], [L.at[0] + .01, L.at[1]]], L.r + .4, 0); mark([[65, -25.5], [65.01, -25.5]], 7.4, 0);
   const at = (x, z) => Math.round((z - H.z0) / H.step) * H.nx + Math.round((x - H.x0) / H.step), memo = new Map();
-  const bare = (x, z) => land.bare?.(x, z) || (z > -42 && z < -29 && Math.abs(x - 66) < 5.2) /* behind the falls */ || no[Math.round((z - H.z0) / H.step) * H.nx + Math.round((x - H.x0) / H.step)] || H.groundAt(x, z) < -20 || H.clearAt(x, z) < .1 || land.bosses.some((b, i) => Math.hypot(b.at[0] - x, b.at[1] - z) < b.r * (i ? .8 : .62)) || land.finds.some(f => Math.hypot(f.at[0] - x, f.at[1] - z) < 1.7) || H.bridges.some(b => b.has(x, z));
+  const bare = (x, z) => land.bare?.(x, z) || (z > -42 && z < -29 && Math.abs(x - 66) < 5.2) /* behind the falls */ || no[Math.round((z - H.z0) / H.step) * H.nx + Math.round((x - H.x0) / H.step)] || H.groundAt(x, z) < -20 || H.clearAt(x, z) < .1 || land.bosses.some((b, i) => Math.hypot(b.at[0] - x, b.at[1] - z) < b.r * (i ? .8 : NEAR ? 0 : .62)) || land.finds.some(f => Math.hypot(f.at[0] - x, f.at[1] - z) < 1.7) || H.bridges.some(b => b.has(x, z));
   const view = (x, z, r = 9) => land.overlooks.some(o => Math.hypot(o.at[0] - x, o.at[1] - z) < r);          // tall grass at an edge would stand in front of the view
   const small = new Set(); for (const p of land.plants) if (p.kind === 'clock' && p.h < 3.6 || p.kind === 'gold' && p.h < 2.4) for (let a = -2; a < 3; a++) for (let b = -2; b < 3; b++) small.add((Math.floor(p.x / .7) + a) * 4096 + Math.floor(p.z / .7) + b);          // round the little dandelions the grass stays low
   // where the turf of the cliff pieces and of the world's rim hangs out over the land: real grass stands on it. cell of half a meter -> [height, which way, how far out]
@@ -95,7 +96,8 @@ export function createCover({ land, H, root, wide, veil }) {
       if (!flat(x, z)) { memo.set(key, null); return null; }
       const area = land.paintAt(x, z), far1 = roll(i, j, 55) < .06 ? 5 : 1.2, r = ribbonAt(land, x + (roll(i, j, 56) - .5) * 2 * far1, z + (roll(i, j, 57) - .5) * 2 * far1), /* the borders run into each other, and a few seeds landed far off */ wave = .5 + .5 * Math.sin(x * .19 + Math.sin(z * .15) * 2) * Math.sin(z * .17 + 1.3), face = r ? null : faceAt(land, x, z), knoll = Math.hypot(x - land.bosses[0].at[0], z - land.bosses[0].at[1]) < 22, d = r || area === 'bare' ? null : face || (knoll ? null : driftAt(area, x, z)), s = .80 + .5 * roll(i, j, 7), l = .92 + .16 * roll(i, j, 9), a = (roll(i, j, 8) - .5) * 1.5, y = H.groundAt(x, z) - .05;
       const flower = r ? (q < 1 - .55 * r.edge ** 5 ? KIND_OF[r.i] : null) : d && q < d.k * .85 ? d.id : null;
-      if (flower) { const F = SMALL[flower]; v = { x, z, y, green: 13, s: s * (r ? .98 : .92), tall: F.tall, a, l, f: ID[flower], size: F.size * (.9 + .25 * e) }; }
+      if (NEAR && Math.hypot(x - land.bosses[0].at[0], z - land.bosses[0].at[1]) < land.bosses[0].r * .62) v = { x, z, y, green: 12, s: s * 1.1, tall: .24 + .12 * wave, a, l, f: -1, size: 0 };          // short lawn where the lion lies
+      else if (flower) { const F = SMALL[flower]; v = { x, z, y, green: 13, s: s * (r ? .98 : .92), tall: F.tall, a, l, f: ID[flower], size: F.size * (.9 + .25 * e) }; }
       else if (area === 'bare') { const away = Math.hypot(x - land.bosses[1].at[0], z - land.bosses[1].at[1]), ring = Math.max(0, Math.min(1, (away - 21) / 6)); if (q < .05 + .10 * wave + .62 * ring) v = { x, z, y, green: 15, s: s * (1.05 + .25 * ring), tall: .62 + .30 * wave, a, l: .62 + .4 * e + .35 * ring, f: e < .16 ? ID.ember : -1, size: .15 }; }
       else if (q < .74 + .26 * wave) { const isle = knoll || view(x, z, 26) || small.has(Math.floor(x / .7) * 4096 + Math.floor(z / .7)) ? 0 : Math.sin(x * .115 + 2 * Math.sin(z * .071)) * Math.sin(z * .135 + 1.7 * Math.sin(x * .052)) + .12 * (e - .5), long = isle > .50, rim = isle > .38; v = { x, z, y, green: long ? (e < .75 ? 14 : 12) : rim ? 12 : e < .94 ? 12 : 13, s: s * (long ? 1.30 : 1.05), tall: long ? 1.0 + .45 * wave : rim ? .72 : .36 + .30 * wave, a, l: long ? l * 1.10 : l, f: -1, size: 0 }; }          // calm lawn with islands of tall grass
     }
@@ -113,8 +115,8 @@ export function createCover({ land, H, root, wide, veil }) {
   }
 
   // ---------- the ribbons far away: bigger clumps, in place from the start, one draw per square. They hand over to the real ones near the hero ----------
-  const far = paint(true), STEP = 1.5, squares = new Map(), G = plant(1, 9);
+  const far = paint(true), STEP = 1.5, squares = new Map(), G = NEAR ? nearPlant(1, 9) : plant(1, 9);
   for (let j = Math.ceil(z0 / STEP); j < z1 / STEP; j++) for (let i = Math.ceil(x0 / STEP); i < x1 / STEP; i++) { const x = (i + .8 * roll(i, j, 81)) * STEP, z = (j + .8 * roll(i, j, 82)) * STEP, q1 = roll(i, j, 86) < .07 ? 6 : 1.6, r = ribbonAt(land, x + (roll(i, j, 87) - .5) * 2 * q1, z + (roll(i, j, 88) - .5) * 2 * q1), k = r ? KIND_OF[r.i] : Math.hypot(x - land.bosses[0].at[0], z - land.bosses[0].at[1]) < 22 ? faceAt(land, x, z)?.id : driftAt(land.paintAt(x, z), x, z, .45)?.id; if (!k || r?.edge > .9 || bare(x, z) || !flat(x, z)) continue; const key = Math.floor(x / 45) + ',' + Math.floor(z / 45); if (!squares.has(key)) squares.set(key, []); squares.get(key).push({ x, z, y: H.groundAt(x, z) - .08, green: 13, s: 1.75 + .5 * roll(i, j, 83), tall: .42 * SMALL[k].tall, a: (roll(i, j, 84) - .5) * 1.4, l: .94 + .14 * roll(i, j, 85), f: ID[k], size: SMALL[k].size * 2.05 }); }
   for (const list of squares.values()) { const g = G.clone(), w = new THREE.InstancedBufferAttribute(new Float32Array(list.length * 4), 4), o = new THREE.InstancedMesh(g, far, list.length); g.setAttribute('what', w); list.forEach((v, n) => set(o, w, n, v)); o.computeBoundingSphere(); o.boundingSphere.radius += 2; o.userData.painted = true; o.matrixAutoUpdate = false; o.name = 'fields'; root.add(o); }
-  return { update, mesh };
+  return { update, mesh, ready: NEAR ? sheetReady : undefined };
 }
