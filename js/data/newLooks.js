@@ -38,6 +38,7 @@ export const NEW = {
   squeeze: false,       // BLOOM: the pass between Bellwake and the Dandledown with real rock: the hero squeezes through, the camera sinks behind him, and the first time he comes out it flies over the land (js/land/bloom/squeeze.js, arrive.js, numbers js/data/land/bloomSqueeze.js). Waits for the owner. &spot=arrive: only the coming out, &flight: the flight every time
   nearBloom: false,     // BLOOM: small flowers with depth and stems, softer grass and calmer rock in the Dandledown, made for the camera behind the hero (js/land/bloom/coverNear.js, rock.js, numbers NEARCOVER and NEARROCK in js/data/land/bloomColors.js). Waits for the owner: &new=openCamera,nearBloom
   windmill: false,      // BLOOM: the real windmill on Millstone Hill in the Dandledown, asleep (js/land/bloom/mill.js, numbers and words js/data/land/bloomMill.js). Waits for the owner. &mill=ready: the brake by its door wakes it, &mill=awake: it turns
+  clearBlows: false,    // BLOWS: the Dandledown's enemies lean back and flash before a blow, give way when they are hit, and red shapes on the ground get a low wall. Needs openCamera (js/data/blows.js). Waits for the owner: &new=openCamera,clearBlows
   dangerMarks: false,   // the tide seal by the names of elites, rares and bosses: how dangerous he is for YOU (js/data/bossMarks.js, js/marks/). Waits for the owner
   butterflyFriend: false, // FLUTTER: the blue butterfly comes along and warns once about a boss who is far too strong (js/butterfly/, numbers and words js/data/butterflyFriend.js). Waits for the owner
   bossStories: false,   // STORIES: after the first win over a big boss, a voice tells who he was. Read them again in the pause menu (js/stories/, words js/data/bossStories.js). Waits for the owner
@@ -109,6 +110,8 @@ export const NEW = {
   dualWield: true,      // on by the owner's word (Dec 24, 7:38 pm): a real weapon in each hand for the Rogue, and for the Gladiator from level 20 (js/data/dualWield.js)
   storyMode: false,     // a third difficulty, Story (numbers: TIERS in js/data/scaling.js; the buttons: js/ui/difficulty.js)
   openCamera: false,    // OPENCAM: a camera behind the hero, 3-hit attacks and a jump, only in the Dandledown, only the Warrior, only alone (js/openCamera/, numbers js/data/openCamera.js, docs/OPEN_CAMERA.md). Turns on what it needs, see below. Waits for the owner: &new=openCamera
+  nearAll: false,       // everything made for the camera behind the hero at once, for the owner's test: &new=nearAll. A single one off again: &new=nearAll&old=nearWarrior
+  nearFoes: false,      // NEARFOES: Clockmane, the Pick-Me-Not and the small creatures of the Dandledown for the camera behind the hero: no black line around the big ones, new paint for Clockmane, a thin line in their own dark color around the small ones (js/fx/nearFoes.js, numbers js/data/nearFoes.js). Waits for the owner: &new=openCamera,nearFoes
   controller: false,    // play with a controller (js/data/controller.js, js/controls/pad*.js)
   coopTown: false,      // two players start side by side in Applebell and go to the Keep and back together (js/coop/gate.js, js/demo/coopTown.js). Try it: ?demo&town
   quickDodge: false,    // DODGE: a quick flash out of the way instead of leaning back, for every class (js/fx/quickDodge.js, looks in js/data/quickDodge.js). Same distance, time and safety. Waits for the owner: &new=quickDodge
@@ -127,6 +130,7 @@ export const NEW = {
   if (P.has('demo') && P.has('town')) NEW.coopTown = true;   // TOGETHER IN TOWN: ?demo&town
   if (P.has('opening')) NEW.opening = NEW.abilityUnlocks = true;   // OPENING
   if (on) for (const k of on.split(',')) if (k in NEW) NEW[k] = true;
+  if (NEW.nearAll) NEW.openCamera = NEW.nearWarrior = NEW.nearFoes = NEW.nearBloom = NEW.clearBlows = NEW.dangerMarks = true;
   if (NEW.openCamera) NEW.bloomland = NEW.windmill = NEW.controller = NEW.quickDodge = NEW.heroRuns = NEW.heroMark = true;   // OPENCAM
   if (NEW.smallFixes) NEW.abilityTips = true;
   if (P.has('demo') && P.get('map') === 'new') NEW.demoKeep = true;   // THE NEW KEEP: the friend's page only gets `map` from the host (js/coop/lobby.js)

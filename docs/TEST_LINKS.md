@@ -6,13 +6,36 @@ The live game asks for the password first.
 ## How to test with him (his word, Dec 24, 9:56 am)
 When he says he is home and ready: send **one item at a time**, with its full link and its question, nothing else. He plays, he answers, you write his answer behind the item here, then send the next one. No long lists, no screenshots. Start with the demo (table below), then go down the list from the night. Turn a switch on only when he says yes.
 
-## The new Warrior, third version (Dec 25, 10:30 pm), newest
+## The night of Dec 25 to 26, all for the camera behind the hero, newest
+Every switch is off for everybody. `nearAll` turns all of them on together, so one link shows the whole night.
+
+| What | Link | Ask him | Score | His answer |
+|---|---|---|---|---|
+| **The Dandledown with everything new** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll | Walk through the flowers first. Is this the look you want? | 8, Claude alone | |
+| **The lion, close by** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=17&new=nearAll&noarrival&spot=knoll | Do you like him better without the black line? | 8.7 | |
+| The lion as he was, to compare | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=17&new=nearAll&old=nearFoes&noarrival&spot=knoll | | 5.5 | |
+| **Beat him** | the first lion link | Does he look like a big tired lion with all his legs now? | 8.8 | |
+| **How enemies strike now** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll&noarrival | A white flash means "dodge now". Can you feel when a blow is coming, without looking at the ground? | 8 | |
+| **The strength symbols** (red with horns = far too strong) | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=3&new=nearAll&noarrival | Do you see right away who is too strong for you? | 8 | |
+| The flowers as they were, to compare | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll&old=nearBloom&noarrival | | | |
+
+## The new Warrior, fourth version: both hands (Dec 25, 11:50 pm), newest
+Switch `nearWarrior`, off for everybody. What he said about the third one is in the table below this one. New: every weapon is swung with both hands, the left one lets go when he stands or runs. Dual wield is as before.
+
+| What | Link | Ask him | His answer |
+|---|---|---|---|
+| **The slim curved sword (Hook)** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=openCamera,nearWarrior&gear=Hook | 1. Does the third hit look right now? 2. Do all three still hit as well as before? 3. The slash (Triangle or Q) with both hands: better or worse? | |
+| **The giant sword (Riftbound)** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=openCamera,nearWarrior&gear=Riftbound | Does it feel like a big heavy sword now? | |
+| **The other giant sword (Second Pulse)** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=openCamera,nearWarrior&gear=Second%20Pulse | The same question | |
+| The big hammer, it drags behind him now | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=openCamera,nearWarrior&gear=Warhammer | Do you like the hammer dragging, too? | |
+
+## The new Warrior, third version (Dec 25, 10:30 pm)
 Switch `nearWarrior`, off for everybody. His words on the second one (9:37 pm): the hold still weird and gimpy, the sword flips behind him when he runs, the spin a weird squat, the slash no oomph, the swings like fencing, the other arm looks broken, the grip on Hook wrong. The jump attack looks really good. All of it but the jump attack is redone.
 
 | What | Link | Ask him | His answer |
 |---|---|---|---|
-| **The slim curved sword (Hook)** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=openCamera,nearWarrior&gear=Hook | 1. Does the hold look right now, standing and running? 2. Does the slash have oomph, and is the wave right? 3. Is the spin good now? 4. Do the three hits and his other arm look alive? | |
-| **A giant sword that drags (Riftbound)** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=openCamera,nearWarrior&gear=Riftbound | Run around: enough dust, too much, or just right? | |
+| **The slim curved sword (Hook)** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=openCamera,nearWarrior&gear=Hook | 1. Does the hold look right now, standing and running? 2. Does the slash have oomph, and is the wave right? 3. Is the spin good now? 4. Do the three hits and his other arm look alive? | "Feels really good the way it hits", "attacks look way better", "everything's really good". The second arm "just looks bad" and flops on the third hit: redone in the fourth version |
+| **A giant sword that drags (Riftbound)** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=openCamera,nearWarrior&gear=Riftbound | Run around: enough dust, too much, or just right? | "I love the second sword. It just looks great." Two hands would look better: done in the fourth version (he did not say which giant one he played) |
 | The other giant sword (Second Pulse) | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=openCamera,nearWarrior&gear=Second%20Pulse | Which giant one fits him better? | |
 | The old Warrior, same place | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=openCamera | Only to compare | |
 

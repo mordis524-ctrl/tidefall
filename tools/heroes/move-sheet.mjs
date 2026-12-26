@@ -1,5 +1,5 @@
 // WHAT A MOVE LOOKS LIKE IN THE REAL GAME, moments side by side, seen from behind (as the player does), from his right side and from the front.
-//   node tools/heroes/move-sheet.mjs <out folder> '<params>' <move[:from:to:count]> ...        moves: idle run light1 light2 light3 Q W E R
+//   node tools/heroes/move-sheet.mjs <out folder> '<params>' <move[:from:to:count]> ...        moves: idle run combo light1 light2 light3 Q W E R
 //   node tools/heroes/move-sheet.mjs /tmp/m 'new=openCamera,nearWarrior&gear=Hook' idle run Q:0:.9:10 W:0:2.6:16
 // Real abilities through landAbility, real game clock (60 steps a second); only the land around him is hidden. --views back,right,front,high --zoom 1 --w 230 --h 270
 // Needs: bash tools/lead/setup.sh once. Prints how low the blade comes, how far the free hand moves, and page errors.
@@ -24,11 +24,11 @@ try {
       window.__draw = draw; C.OL_WIDTH.value = ol; r.setPixelRatio(pr); r.setSize(size.x, size.y, false); S.fog = fog; S.background = bg; S.remove(floor); for (const [o, v] of was) o.visible = v; return urls; };
   });
   for (const spec of moves) {
-    const [name, a = name === 'idle' ? 0 : 0, b = { idle: 6, run: .5, W: 2.6, Q: .9, E: 1.1, R: 1.4 }[name] || .55, n = 8] = spec.split(':'), from = +a, to = +b, N = +n;
+    const [name, a = name === 'idle' ? 0 : 0, b = { idle: 6, run: .5, W: 2.6, Q: .9, E: 1.1, R: 1.4, combo: 1.9 }[name] || .55, n = 8] = spec.split(':'), from = +a, to = +b, N = +n;
     await p.evaluate(() => { const st = I.st; st.hp = st.maxHp; st.invuln = 99; for (const k in st.cd) st.cd[k] = 0; st.spin = 0; I.player.rotation.set(0, Math.PI, 0); window.yaw0 = Math.PI; }); if (name === 'run') await p.keyboard.down('w'); else await p.keyboard.up('w');
     await p.evaluate(() => { for (let i = 0; i < 75; i++) { window.__draw = false; for (const e of I.enemies) { e.g.visible = false; e.g.position.set(400, 0, 400); } __pump(1000 / 60); } window.yaw0 = I.player.rotation.y; });
     const r = await p.evaluate(async ([name, from, to, N, views, W, H, zoom]) => {
-      const pl = I.player, O = I.G.open; window.__draw = false; if (/^[QWER]$/.test(name)) { const a = pl.rotation.y; I.landAbility(name, I.G.kit[name], pl.position.clone().add(new T.Vector3(Math.sin(a) * 3, 0, Math.cos(a) * 3)), a); } else if (/^light|^air/.test(name)) O.body.swing(name, { light3: .66 }[name] || .42);
+      const pl = I.player, O = I.G.open; window.__draw = false; if (/^[QWER]$/.test(name)) { const a = pl.rotation.y; I.landAbility(name, I.G.kit[name], pl.position.clone().add(new T.Vector3(Math.sin(a) * 3, 0, Math.cos(a) * 3)), a); } else if (name === 'combo') O.fight.press(); /* the button stays down: all three, as he plays it */ else if (/^light|^air/.test(name)) O.body.swing(name, { light3: .66 }[name] || .42);
       const cells = []; let t = 0, k = 0; const body = I.heroModel.body, bone = n => body.getObjectByName('mixamorig' + n) || body.getObjectByName('mixamorig:' + n), v = new T.Vector3(), piv = bone('RightHand').children.find(c => c.userData.weapon && c.children.length), pts = []; piv?.traverse(o => { if (o.isMesh && !o.userData.ol) { const at = o.geometry.attributes.position; for (let i = 0; i < at.count; i += Math.max(1, at.count >> 8)) pts.push([o, new T.Vector3().fromBufferAttribute(at, i)]); } });
       let low = 9, trace = [];
       const look = () => { body.updateWorldMatrix(true, true); const hand = bone('RightHand').getWorldPosition(new T.Vector3()).sub(pl.position), left = bone('LeftHand').getWorldPosition(new T.Vector3()).sub(pl.position), hip = bone('Hips').getWorldPosition(new T.Vector3()).sub(pl.position); for (const [o, q] of pts) low = Math.min(low, v.copy(q).applyMatrix4(o.matrixWorld).y - pl.position.y); trace.push([t, hand.y, left.y, hip.y]); };

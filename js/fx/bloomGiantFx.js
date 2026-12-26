@@ -1,6 +1,7 @@
 // LOOKS that belong to the two giants of the Dandledown (js/boss/clockmane.js, js/boss/pickMeNot.js). Drawing only: nothing here hurts anybody.
 // Everything is built once, when the giant appears, and only moved or hidden during the fight.
 import * as T from 'three';
+import { NEW } from '../data/newLooks.js';
 
 const C = c => new T.Color(c);
 let glowMap = null;
@@ -18,7 +19,7 @@ function tuftShape(n = 7) {
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('color', new T.Float32BufferAttribute(K, 3)); g.setIndex(idx); return g;
 }
 export function createTufts(scene, [hx, hz], most = 13) {   // [hx, hz]: his home. A land with real heights lifts them all by the ground there
-  const m = new T.InstancedMesh(tuftShape(), new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide, toneMapped: false, color: '#f4f0e4' }), most), o = new T.Object3D(), live = []; m.frustumCulled = false; m.count = 1; o.scale.setScalar(.0001); o.updateMatrix(); m.setMatrixAt(0, o.matrix); m.position.set(hx, 0, hz); scene.add(m);
+  const m = new T.InstancedMesh(tuftShape(), new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide, toneMapped: false, color: NEW.nearFoes ? '#d9cfe0' : '#f4f0e4' }), most), o = new T.Object3D(), live = []; m.frustumCulled = false; m.count = 1; o.scale.setScalar(.0001); o.updateMatrix(); m.setMatrixAt(0, o.matrix); m.position.set(hx, 0, hz); scene.add(m);
   // from [x,y,z] to [x,z] in `time` seconds, drifting up first · stay: seconds it stands in the ground afterwards
   return { live, add(from, to, time, { stay = .5, size = 1.6, rise = 4, land } = {}) { const t = { from, to, time, stay, size, rise, land, t: 0, spin: Math.random() * 6, down: false }; live.push(t); if (live.length > most) live.shift(); return t; },
     update(dt) {
