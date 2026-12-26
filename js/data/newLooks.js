@@ -13,6 +13,7 @@ export const NEW = {
   trueHold: false,      // HUMAN HANDS for the new Warrior: his wrists and forearms stay within what a real arm can do, the sharp side leads, no weapon goes through the ground (js/looks/trueHold.js, numbers js/data/trueHold.js). Not in nearAll until the owner says yes: &new=nearAll,trueHold
   oneHand: false,       // ONE HAND for the new Warrior's small weapons: the free arm keeps one place, bent, fist closed, and pulls back against each swing (js/looks/freeArm.js, numbers js/data/oneHand.js). Big weapons keep both hands. Turns trueHold on. Not in nearAll until the owner says yes: &new=nearAll,oneHand
   animeSwing: false,    // ANIME: the new Warrior's third hit with a twisted wind-up, a very quick cut and a deep lunge (js/data/animeSwing.js). Only with both hands on one weapon. Waits for the owner: &new=openCamera,nearWarrior,animeSwing
+  packHits: false,      // THE PACK'S HITS for the new Warrior's small weapons: hits one and two from the free move pack (CC0), the anime third hit, and a free arm that swings along instead of staying at his chest (js/data/packHits.js, tools/blender-heroes/rig/solar_pack.py). Turns oneHand and animeSwing on. Waits for the owner: &new=nearAll,packHits. The version before: &new=nearAll,oneHand,animeSwing
   // bosses
   captain: true,        // The Drowned Captain, his anchor and lantern
   captainFine: true,    // on by the owner's word (Dec 26, 2:25 pm: "I think he's perfect"). THE CAPTAIN UP CLOSE: ChatGPT's finer sculpt of him, his anchor and his lantern (Dec 26). Same bones, moves and seconds. Looks only, his fight for the close camera is `captainNear`. The one before: &old=captainFine on a game link
@@ -140,6 +141,7 @@ export const NEW = {
   if (P.has('demo') && P.has('town')) NEW.coopTown = true;   // TOGETHER IN TOWN: ?demo&town
   if (P.has('opening')) NEW.opening = NEW.abilityUnlocks = true;   // OPENING
   if (on) for (const k of on.split(',')) if (k in NEW) NEW[k] = true;
+  if (NEW.packHits) NEW.oneHand = NEW.animeSwing = true;
   if (NEW.oneHand) NEW.trueHold = true;
   if (NEW.nearAll) NEW.openCamera = NEW.nearWarrior = NEW.nearFoes = NEW.nearBloom = NEW.clearBlows = NEW.dangerMarks = NEW.openKeep = NEW.captainNear = true;
   if (P.has('coop')) NEW.openKeep = NEW.captainNear = false;   // OPENCAM IN A DUNGEON: alone only. With the high camera its high walls would hide the rooms
