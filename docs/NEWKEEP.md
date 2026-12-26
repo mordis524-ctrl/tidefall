@@ -60,5 +60,6 @@ Also: falling is real here. 75 m would kill. Suggestion, ask him: you land in th
 3. **The life:** cleaner Sailor, Gunner, Crab and Skeleton (new paint, thin line, same bones, as `nearFoes` did in the Dandledown), the Tollkeeper's look and his fight for this camera, blows one can read from the front, chests, secrets.
 
 ## Open, waits for his word
-- **The strip of beach outside.** The Keep's cliff stands behind about 20 m of beach, so it doesn't look drowned. Suggestion: take that piece out, so the sea hits the wall, shallow enough to wade past. Asked twice, not answered. Don't change it before he says yes.
+- **The strip of beach outside: settled.** His yes on Dec 26, 5:19 pm ("as long as you can still find a good way to do it"). It was already done in step 2 of the new Bellwake: the sea stands .42 m deep at the foot of the cliff and gets deeper after about 20 m (`KEEPAT` in js/data/land/newvale/shape.js).
+- **Up or down?** He wonders if the Keep should sit higher, and if it is bad to go under the island. As it is: the door is at the top of the cliff (47 m above the sea), the shaft goes down to 28 m below the sea, the castle is about 190 m away. Claude's advice: leave it. Waits for his word.
 - What the three secrets hold. What happens when you fall down the shaft (Claude's pick is in, see step 1).
