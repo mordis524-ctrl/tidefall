@@ -1,0 +1,364 @@
+# Pieces we already have
+Written by `node tools/pieces.mjs` out of the model files. **Don't edit it by hand:** new words go into tools/piecesShelves.mjs, then run it again. The rule behind it: docs/ONE_WORLD.md, "Build it once, use it everywhere".
+
+**Search it, don't read it whole:** `grep -n -i "barrel\|crate" docs/PIECES.md`. Before you make something new, look for it here.
+
+- **own** in the Note = a signature piece. It stays in its land, other lands get something of their own.
+- **ask** = the owner is asked before it goes into another land (docs/ONE_WORLD.md, "No AI habits", 11 and 12).
+- Everything else may be used in any land, in that land's colors.
+- Sizes are as the file has them. Some loaders scale a piece, so look at the loader before you trust a number to the centimeter.
+- Not in here: people, enemies, pets, weapons, and pieces drawn only in code (the builder's menu, js/kitInfo.js).
+
+## Waiting, not in the game yet
+| Piece | Wide x deep x tall (m) | Triangles | Note |
+|---|---|---:|---|
+| Kiln House, the smokehouse (ChatGPT, Dec 26) | 7.4 x 6.1 x 9.3 | 9,976 | own, Bellwake's village. The owner has the files. Door and four hanging fish are loose. Colors of the door and the fish get calmer |
+| Village house kit: 3 homes that stack (ChatGPT) | 6 x 6, floors 3.0 | - | Prompt: docs/SCULPT_KIT.md. Meant for most homes in the game |
+
+## Village houses and dock things
+The everyday village. Cottages and props from free packs (CC0), the boatbuilder from ChatGPT. Every color can be changed.
+
+Folder: `assets/models/packs/village/`. Use: `V.make(name)` in js/packs/village.js, colors js/data/packVillage.js, more in docs/PACKS.md.
+
+| Piece | Wide x deep x tall (m) | Triangles | Note | File |
+|---|---|---:|---|---|
+| boatbuilder | 12.5 x 10.0 x 11.0 | 10,386 | own, Bellwake's village | boatbuilder.glb |
+| cottage_long | 6.4 x 7.7 x 6.7 | 7,394 | body 4 m wide | cottage_long.glb |
+| cottage_small | 5.6 x 5.7 x 6.7 | 4,298 | body 4 m wide | cottage_small.glb |
+| cottage_tall | 5.7 x 7.0 x 9.7 | 7,922 | body 4 m wide | cottage_tall.glb |
+| barrel | 0.7 x 0.7 x 0.9 | 824 |  | props.glb |
+| barrel_rack | 1.4 x 0.7 x 1.3 | 2,676 |  | props.glb |
+| bucket | 0.4 x 0.4 x 0.3 | 976 |  | props.glb |
+| crate | 0.8 x 0.9 x 0.9 | 1,576 |  | props.glb |
+| crate_open | 0.7 x 0.4 x 0.2 | 1,928 |  | props.glb |
+| crate_fish | 1.0 x 0.5 x 0.3 | 2,684 |  | props.glb |
+| rope_coil | 0.6 x 0.6 x 0.1 | 1,748 |  | props.glb |
+| rope_pile | 0.8 x 0.8 x 0.1 | 1,460 |  | props.glb |
+| sack | 0.7 x 0.5 x 0.8 | 858 |  | props.glb |
+| stall | 1.8 x 0.9 x 2.6 | 1,496 |  | props.glb |
+| bench | 2.8 x 0.5 x 0.5 | 404 |  | props.glb |
+| workbench | 2.0 x 1.0 x 0.9 | 1,368 |  | props.glb |
+| handcart | 2.0 x 4.0 x 1.5 | 1,672 |  | props.glb |
+| chain | 1.1 x 0.9 x 0.1 | 3,744 |  | props.glb |
+| wall_plain | 2.0 x 0.4 x 3.1 | 86 |  | walls.glb |
+| wall_window | 2.5 x 0.9 x 3.1 | 376 |  | walls.glb |
+| wall_door | 2.0 x 0.5 x 3.1 | 462 |  | walls.glb |
+| wall_stone | 2.0 x 0.4 x 3.1 | 56 |  | walls.glb |
+| wall_stone_window | 2.0 x 0.4 x 3.1 | 576 |  | walls.glb |
+| corner_post | 0.3 x 0.3 x 3.0 | 36 |  | walls.glb |
+| porch_roof | 2.3 x 1.6 x 1.2 | 224 |  | walls.glb |
+| fence_a | 2.0 x 0.1 x 0.8 | 32 |  | walls.glb |
+| fence_b | 2.0 x 0.1 x 0.8 | 28 |  | walls.glb |
+| stairs | 2.0 x 2.1 x 1.2 | 62 |  | walls.glb |
+
+## Shore and docks
+Docks, nets and beach things from the start island.
+
+Folder: `assets/models/blender/shore/`. Use: js/kit/shoreKit.js, list js/data/shoreModels.js.
+
+| Piece | Wide x deep x tall (m) | Triangles | Note | File |
+|---|---|---:|---|---|
+| dock_corner | 3.0 x 3.0 x 1.8 | 3,532 |  | dock_corner.glb |
+| dock_end | 3.0 x 3.3 x 1.8 | 4,286 |  | dock_end.glb |
+| dock_lantern | 1.5 x 0.7 x 2.6 | 2,420 | ask | dock_lantern.glb |
+| dock_straight | 3.0 x 3.0 x 1.8 | 3,528 |  | dock_straight.glb |
+| driftwood_arch | 7.0 x 2.1 x 4.0 | 5,072 |  | driftwood_arch.glb |
+| giant_shell | 2.7 x 2.2 x 2.3 | 4,016 |  | giant_shell.glb |
+| net_rack | 3.4 x 1.7 x 2.3 | 3,842 |  | net_rack.glb |
+| tide_crate | 1.8 x 1.8 x 1.2 | 3,822 |  | tide_crate.glb |
+| upturned_boat | 2.6 x 3.6 x 0.9 | 2,976 |  | upturned_boat.glb |
+| wendell_ferry | 3.3 x 5.1 x 4.1 | 9,340 | own, Wendell's boat | wendell_ferry.glb |
+
+## Start island
+Mostly made for one spot: many things in one file, light baked in.
+
+Folder: `assets/models/blender/isle/`. Use: js/island/props.js.
+
+| Piece | Wide x deep x tall (m) | Triangles | Note | File |
+|---|---|---:|---|---|
+| firepit | 4.4 x 3.2 x 1.0 | 90,333 |  | firepit.glb |
+| garden | 6.0 x 6.0 x 0.6 | 20,662 | own | garden.glb |
+| pegs | 34.6 x 14.4 x 4.2 | 18,283 | own | pegs.glb |
+| plots | 39.3 x 31.0 x 3.8 | 48,666 | own | plots.glb |
+| porch | 2.8 x 1.9 x 3.2 | 1,102 |  | porch.glb |
+| rocks | 64.2 x 55.1 x 4.8 | 51,723 | own, all rocks of the beach in one | rocks.glb |
+| ship | 34.7 x 8.1 x 7.6 | 21,450 | own, the wreck | ship.glb |
+
+## Craftsmen's places
+Workplaces for the helpers.
+
+Folder: `assets/models/blender/island/`. Use: js/kit/shoreKit.js, list js/data/shoreModels.js.
+
+| Piece | Wide x deep x tall (m) | Triangles | Note | File |
+|---|---|---:|---|---|
+| beach_fire | 4.2 x 2.4 x 2.1 | 3,858 |  | beach_fire.glb |
+| class_master_pavilion | 5.6 x 4.9 x 4.7 | 10,544 |  | class_master_pavilion.glb |
+| dock_board | 3.6 x 3.0 x 1.8 | 4,174 |  | dock_board.glb |
+| island_forge | 5.8 x 4.4 x 5.1 | 8,578 |  | island_forge.glb |
+| stonecutter_hut | 5.6 x 4.4 x 5.8 | 7,568 |  | stonecutter_hut.glb |
+
+## New Bellwake
+Big stone buildings, bridges, farm things and cliffs. Cliffs are 1 m tall and get stretched by the loader. "Far" = the simple one for the distance. The caves are carved to fit this land and are not in the list. More ruins and castles: the mason's kit, tools/atelier/newvale/.
+
+Folder: `assets/models/blender/newvale/`. Use: js/land/newvale/, numbers js/data/land/newvale/.
+
+| Piece | Wide x deep x tall (m) | Triangles | Note | File |
+|---|---|---:|---|---|
+| boatA | 7.8 x 2.6 x 9.7 | 1,416 |  | boats.glb |
+| boatB | 5.8 x 2.1 x 7.3 | 1,374 |  | boats.glb |
+| jetty | 8.9 x 1.8 x 3.9 | 700 |  | boats.glb |
+| bridge | 19.3 x 8.7 x 5.4 | 2,565 |  | bridges.glb |
+| pier | 36.5 x 8.0 x 7.9 | 4,684 |  | bridges.glb |
+| castle | 88.6 x 53.6 x 75.4 | 72,283 | own | castle.glb |
+| castleFar | 87.8 x 53.4 x 74.9 | 11,551 | own | castle.glb |
+| cliffA | 1.1 x 3.2 x 1.2 | 1,826 |  | cliffs.glb |
+| cliffAfar | 1.1 x 2.9 x 1.1 | 150 |  | cliffs.glb |
+| cliffB | 1.1 x 3.2 x 1.2 | 1,784 |  | cliffs.glb |
+| cliffBfar | 1.0 x 3.0 x 1.2 | 150 |  | cliffs.glb |
+| cliffC | 1.1 x 3.1 x 1.2 | 1,784 |  | cliffs.glb |
+| cliffCfar | 1.1 x 3.2 x 1.2 | 150 |  | cliffs.glb |
+| hugeA | 1.0 x 4.6 x 1.1 | 2,886 |  | cliffs.glb |
+| hugeAfar | 1.0 x 4.3 x 1.1 | 246 |  | cliffs.glb |
+| hugeB | 1.0 x 4.4 x 1.1 | 2,760 |  | cliffs.glb |
+| hugeBfar | 1.0 x 4.2 x 1.1 | 246 |  | cliffs.glb |
+| hugeC | 1.0 x 4.1 x 1.1 | 2,844 |  | cliffs.glb |
+| hugeCfar | 1.0 x 4.0 x 1.1 | 246 |  | cliffs.glb |
+| stepA | 1.1 x 4.1 x 1.6 | 1,110 |  | cliffs.glb |
+| stepAfar | 1.1 x 3.9 x 1.5 | 112 |  | cliffs.glb |
+| stepB | 1.1 x 4.1 x 1.6 | 1,152 |  | cliffs.glb |
+| stepBfar | 1.1 x 3.9 x 1.5 | 112 |  | cliffs.glb |
+| tallA | 1.0 x 3.6 x 1.1 | 2,046 |  | cliffs.glb |
+| tallAfar | 1.0 x 3.5 x 1.1 | 198 |  | cliffs.glb |
+| tallB | 1.0 x 4.0 x 1.1 | 2,214 |  | cliffs.glb |
+| tallBfar | 1.0 x 3.8 x 1.1 | 198 |  | cliffs.glb |
+| tallC | 1.0 x 3.9 x 1.1 | 2,130 |  | cliffs.glb |
+| tallCfar | 1.0 x 3.6 x 1.1 | 198 |  | cliffs.glb |
+| crossing | 12.2 x 12.2 x 7.7 | 2,856 |  | crossing.glb |
+| gate | 30.7 x 11.7 x 29.8 | 12,978 | own | gate.glb |
+| gateFar | 30.6 x 11.6 x 29.7 | 1,887 | own | gate.glb |
+| keep | 73.3 x 44.8 x 76.8 | 47,081 | own | keep.glb |
+| keepFar | 73.2 x 44.4 x 76.1 | 9,905 | own | keep.glb |
+| mill | 27.8 x 12.6 x 21.1 | 12,134 | own, the Saffron Mill | mill.glb |
+| millFar | 27.8 x 12.2 x 21.2 | 2,812 | own | mill.glb |
+| sails | 20.0 x 1.7 x 20.0 | 2,352 | own | mill.glb |
+| cart | 4.0 x 2.7 x 2.0 | 1,160 |  | props.glb |
+| fence | 3.2 x 0.4 x 1.8 | 201 |  | props.glb |
+| haystack | 3.9 x 4.0 x 4.5 | 916 |  | props.glb |
+| ruinArch | 7.9 x 3.7 x 5.8 | 682 |  | props.glb |
+| signpost | 2.5 x 1.5 x 3.4 | 392 |  | props.glb |
+| stump | 2.4 x 2.3 x 1.3 | 265 |  | props.glb |
+| trough | 3.1 x 1.1 x 1.2 | 427 |  | props.glb |
+| wallRuin | 6.1 x 2.1 x 1.2 | 896 |  | props.glb |
+| woodpile | 2.9 x 2.2 x 1.9 | 829 |  | props.glb |
+
+## The Dandledown
+Rocks and cliffs anybody may use, and the giant mill, which nobody else gets.
+
+Folder: `assets/models/blender/bloomland/`. Use: js/land/bloom/.
+
+| Piece | Wide x deep x tall (m) | Triangles | Note | File |
+|---|---|---:|---|---|
+| roots | 43.4 x 33.6 x 3.4 | 21,552 |  | bare.glb |
+| thornA | 5.2 x 2.9 x 5.6 | 712 |  | bare.glb |
+| thornB | 3.0 x 2.0 x 4.3 | 646 |  | bare.glb |
+| thornC | 2.7 x 1.1 x 2.5 | 580 |  | bare.glb |
+| cliffA | 1.1 x 3.0 x 1.2 | 1,852 |  | cliffs.glb |
+| cliffAfar | 1.1 x 2.8 x 1.2 | 278 |  | cliffs.glb |
+| cliffB | 1.1 x 2.7 x 1.2 | 1,852 |  | cliffs.glb |
+| cliffBfar | 1.1 x 2.7 x 1.2 | 278 |  | cliffs.glb |
+| cliffC | 1.1 x 2.3 x 1.2 | 1,852 |  | cliffs.glb |
+| cliffCfar | 1.1 x 2.6 x 1.2 | 278 |  | cliffs.glb |
+| stepA | 1.1 x 4.1 x 1.6 | 964 |  | cliffs.glb |
+| stepAfar | 1.1 x 3.9 x 1.5 | 168 |  | cliffs.glb |
+| stepB | 1.1 x 3.9 x 1.6 | 964 |  | cliffs.glb |
+| stepBfar | 1.1 x 3.9 x 1.5 | 168 |  | cliffs.glb |
+| tallA | 1.1 x 3.5 x 1.1 | 2,652 |  | cliffs.glb |
+| tallAfar | 1.0 x 3.5 x 1.1 | 470 |  | cliffs.glb |
+| tallB | 1.0 x 3.3 x 1.1 | 2,652 |  | cliffs.glb |
+| tallBfar | 1.0 x 3.4 x 1.1 | 470 |  | cliffs.glb |
+| arch | 246.3 x 83.8 x 254.9 | 9,000 | own | farworld.glb |
+| horn | 98.3 x 75.2 x 253.3 | 6,000 | own | farworld.glb |
+| isleA | 75.6 x 54.5 x 61.3 | 5,200 | own | farworld.glb |
+| isleB | 49.0 x 36.0 x 57.7 | 3,796 | own | farworld.glb |
+| isleC | 38.6 x 27.8 x 36.4 | 2,400 | own | farworld.glb |
+| mill | 23.4 x 13.9 x 40.3 | 185,872 | own, the giant windmill | mill.glb |
+| pass_dandle | 26.2 x 64.4 x 25.8 | 300,075 | own | pass_dandle.glb |
+| pass_vale | 25.9 x 50.5 x 15.0 | 248,501 | own | pass_vale.glb |
+| rockA | 2.3 x 2.0 x 1.8 | 760 |  | rocks.glb |
+| rockB | 2.1 x 2.3 x 1.8 | 760 |  | rocks.glb |
+| rockC | 1.9 x 1.6 x 2.4 | 760 |  | rocks.glb |
+| rockD | 2.0 x 2.4 x 1.1 | 600 |  | rocks.glb |
+| screeA | 2.3 x 1.9 x 1.8 | 270 |  | rocks.glb |
+| screeB | 2.1 x 2.4 x 1.9 | 280 |  | rocks.glb |
+| screeC | 2.3 x 2.2 x 1.2 | 222 |  | rocks.glb |
+
+## Redmoon Coast
+Town, harbor, terraces and countryside. The biggest shelf. The red moon, the big stairs and the red rope stay Redmoon's.
+
+Folder: `assets/models/blender/redmoon/`. Use: js/kit/stairwater.js, list js/data/land/redmoonPieces.js. Rooms, people and tower parts are not in this list.
+
+| Piece | Wide x deep x tall (m) | Triangles | Note | File |
+|---|---|---:|---|---|
+| aqueduct_broken | 13.5 x 7.5 x 25.6 | 7,263 |  | aqueduct_broken.glb |
+| aqueduct_span | 13.4 x 7.5 x 20.9 | 4,918 |  | aqueduct_span.glb |
+| balustrade | 4.2 x 1.6 x 1.8 | 1,552 |  | balustrade.glb |
+| bee_row | 6.2 x 2.3 x 2.8 | 2,293 |  | bee_row.glb |
+| bell_rack | 5.7 x 1.7 x 3.4 | 1,667 | own | bell_rack.glb |
+| bell_tower | 22.4 x 21.7 x 35.5 | 26,320 | own | bell_tower.glb |
+| bench | 2.2 x 1.1 x 1.1 | 316 |  | bench.glb |
+| big_ring | 32.9 x 26.2 x 9.1 | 19,967 | own | big_ring.glb |
+| breakwater_end | 10.9 x 7.2 x 8.4 | 1,788 |  | breakwater_end.glb |
+| cafe | 7.9 x 6.2 x 5.3 | 8,769 | own | cafe.glb |
+| city_gate | 22.7 x 6.8 x 21.0 | 14,490 | own | city_gate.glb |
+| crates_and_fish | 2.4 x 1.5 x 1.0 | 2,154 |  | crates_and_fish.glb |
+| deck_star | 2.8 x 2.8 x 0.1 | 400 |  | deck_star.glb |
+| dry_wall | 4.0 x 0.9 x 1.0 | 624 |  | dry_wall.glb |
+| dye_lines | 9.4 x 3.1 x 3.5 | 1,536 |  | dye_lines.glb |
+| fishing_boat | 5.9 x 2.6 x 4.1 | 2,301 |  | fishing_boat.glb |
+| fishing_perch | 1.6 x 3.1 x 8.9 | 318 |  | fishing_perch.glb |
+| flower_arch | 5.7 x 1.8 x 5.3 | 1,018 |  | flower_arch.glb |
+| fountain | 4.0 x 4.4 x 2.7 | 3,479 |  | fountain.glb |
+| frayed_rope | 4.8 x 1.1 x 1.7 | 1,520 | own | frayed_rope.glb |
+| goods_books | 0.8 x 0.5 x 0.3 | 155 |  | goods_books.glb |
+| goods_bottles | 0.5 x 0.4 x 0.6 | 590 |  | goods_bottles.glb |
+| goods_bread | 0.5 x 0.5 x 0.3 | 619 |  | goods_bread.glb |
+| goods_cloth | 0.6 x 0.5 x 0.4 | 566 |  | goods_cloth.glb |
+| goods_fish | 0.6 x 0.5 x 0.3 | 946 |  | goods_fish.glb |
+| goods_fruit | 0.6 x 0.6 x 0.4 | 1,035 |  | goods_fruit.glb |
+| goods_lanterns | 0.7 x 0.5 x 0.7 | 576 | ask | goods_lanterns.glb |
+| goods_shells | 0.6 x 0.5 x 0.3 | 659 |  | goods_shells.glb |
+| harbor_crane | 6.7 x 3.5 x 7.8 | 1,808 |  | harbor_crane.glb |
+| house_a | 6.8 x 6.8 x 7.6 | 8,965 |  | house_a.glb |
+| house_b | 5.6 x 6.7 x 10.1 | 8,890 |  | house_b.glb |
+| house_c | 9.7 x 8.3 x 9.5 | 10,884 |  | house_c.glb |
+| house_low | 7.0 x 6.0 x 4.8 | 5,523 |  | house_low.glb |
+| house_on_its_side | 12.0 x 8.9 x 7.6 | 7,176 | own | house_on_its_side.glb |
+| lamp_boat | 0.7 x 0.3 x 0.3 | 46 | ask | lamp_boat.glb |
+| laundry_line | 6.1 x 0.2 x 1.4 | 356 |  | laundry_line.glb |
+| lemon_tree | 4.7 x 3.5 x 4.7 | 2,558 |  | lemon_tree.glb |
+| market_stall_fish | 4.5 x 2.7 x 3.0 | 3,669 |  | market_stall_fish.glb |
+| market_stall_fruit | 4.5 x 2.6 x 3.0 | 3,413 |  | market_stall_fruit.glb |
+| moon_dial | 4.4 x 3.9 x 2.2 | 768 | own | moon_dial.glb |
+| moon_topiary | 3.6 x 3.8 x 3.9 | 1,306 | own | moon_topiary.glb |
+| moor_stone_a | 4.3 x 4.4 x 5.7 | 1,546 |  | moor_stone_a.glb |
+| moor_stone_b | 5.1 x 4.9 x 5.0 | 1,634 |  | moor_stone_b.glb |
+| net_pile | 3.4 x 2.3 x 1.2 | 2,257 |  | net_pile.glb |
+| old_villa | 13.7 x 13.7 x 12.3 | 9,747 | own | old_villa.glb |
+| old_well | 5.3 x 5.8 x 2.5 | 4,013 |  | old_well.glb |
+| palace_center | 21.6 x 12.6 x 18.7 | 15,829 | own | palace_center.glb |
+| palace_east | 13.5 x 11.7 x 17.7 | 13,132 | own | palace_east.glb |
+| palace_steps | 22.5 x 9.5 x 4.3 | 1,626 | own | palace_steps.glb |
+| palace_west | 12.9 x 11.7 x 19.1 | 13,272 | own | palace_west.glb |
+| pier_post | 1.2 x 0.7 x 3.5 | 927 |  | pier_post.glb |
+| planter | 2.5 x 1.8 x 1.5 | 372 |  | planter.glb |
+| quay_wall | 6.1 x 2.6 x 3.2 | 1,405 |  | quay_wall.glb |
+| rope_post | 0.6 x 0.6 x 1.8 | 322 | own | rope_post.glb |
+| rope_ring | 0.6 x 0.3 x 0.3 | 282 | own | rope_ring.glb |
+| ruined_arch | 8.4 x 4.2 x 6.3 | 974 |  | ruined_arch.glb |
+| shop_front | 7.1 x 5.8 x 4.7 | 6,530 |  | shop_front.glb |
+| sign_dark | 1.4 x 1.7 x 1.9 | 1,795 |  | sign_dark.glb |
+| sign_fighters | 1.4 x 1.7 x 1.9 | 2,103 |  | sign_fighters.glb |
+| sign_keepers | 1.4 x 1.7 x 1.9 | 1,387 |  | sign_keepers.glb |
+| sign_mages | 1.4 x 1.7 x 1.9 | 1,357 |  | sign_mages.glb |
+| sign_monsters | 1.4 x 1.7 x 1.9 | 2,863 |  | sign_monsters.glb |
+| sign_thieves | 1.4 x 1.7 x 1.9 | 1,983 |  | sign_thieves.glb |
+| stair_run | 9.0 x 6.0 x 1.7 | 4,022 | own | stair_run.glb |
+| stair_run_b | 9.0 x 6.0 x 1.7 | 3,736 | own | stair_run_b.glb |
+| stair_side | 3.1 x 6.0 x 1.7 | 1,288 | own | stair_side.glb |
+| street_lamp | 1.9 x 1.1 x 3.8 | 1,427 | ask | street_lamp.glb |
+| tall_ship | 26.6 x 7.0 x 25.9 | 9,796 | own | tall_ship.glb |
+| underhill_hut | 9.2 x 5.3 x 3.7 | 4,833 |  | underhill_hut.glb |
+| vineyard_row | 4.8 x 1.5 x 2.4 | 1,892 |  | vineyard_row.glb |
+| wall_terrace | 6.8 x 2.1 x 7.1 | 2,436 |  | wall_terrace.glb |
+| wall_terrace_corner | 7.1 x 4.3 x 8.2 | 2,782 |  | wall_terrace_corner.glb |
+| wall_terrace_plain | 6.1 x 2.1 x 6.8 | 1,480 |  | wall_terrace_plain.glb |
+| wayshrine | 2.8 x 2.1 x 3.8 | 1,438 |  | wayshrine.glb |
+| windbent_tree | 8.1 x 4.1 x 5.2 | 1,620 |  | windbent_tree.glb |
+
+## Candlewhile, the Halloween land
+A whole kit for a land that is not built yet.
+
+Folder: `assets/models/blender/candlewhile/`. Use: js/kit/stairwater.js with `candlewhile/<name>`. Look: candlewhile-kit-test.html.
+
+| Piece | Wide x deep x tall (m) | Triangles | Note | File |
+|---|---|---:|---|---|
+| autumn_tree_a | 8.0 x 6.3 x 8.7 | 4,259 |  | autumn_tree_a.glb |
+| autumn_tree_b | 9.0 x 6.1 x 6.6 | 2,574 |  | autumn_tree_b.glb |
+| bank | 4.2 x 1.6 x 1.7 | 339 |  | bank.glb |
+| bridge | 4.1 x 2.4 x 4.0 | 1,603 |  | bridge.glb |
+| bridge_hump | 8.1 x 2.5 x 5.3 | 3,587 |  | bridge_hump.glb |
+| bunting | 6.6 x 0.6 x 4.3 | 2,386 |  | bunting.glb |
+| candy_table | 1.5 x 1.5 x 1.5 | 2,159 | own | candy_table.glb |
+| chapel_ruin | 9.2 x 8.6 x 6.7 | 6,079 | own | chapel_ruin.glb |
+| cornfield_row | 4.7 x 1.5 x 2.6 | 1,260 |  | cornfield_row.glb |
+| fence | 3.3 x 1.3 x 1.5 | 644 |  | fence.glb |
+| float_lantern | 0.7 x 0.7 x 0.5 | 100 | ask | float_lantern.glb |
+| gate | 3.6 x 3.1 x 3.9 | 2,208 |  | gate.glb |
+| hay_wagon | 5.1 x 4.8 x 2.7 | 4,378 |  | hay_wagon.glb |
+| house_a | 6.8 x 8.7 x 12.0 | 5,626 | own | house_a.glb |
+| house_b | 9.6 x 9.9 x 8.5 | 6,501 | own | house_b.glb |
+| house_c | 7.5 x 8.7 x 10.1 | 5,739 | own | house_c.glb |
+| leaf_pile | 5.1 x 5.0 x 3.4 | 488 |  | leaf_pile.glb |
+| lily_patch | 4.2 x 3.5 x 0.2 | 327 |  | lily_patch.glb |
+| mask_shop | 7.8 x 10.1 x 9.9 | 7,051 | own | mask_shop.glb |
+| plank_square | 7.4 x 7.4 x 4.1 | 3,266 |  | plank_square.glb |
+| pond_house_a | 6.7 x 6.9 x 10.6 | 5,579 |  | pond_house_a.glb |
+| pond_house_b | 7.6 x 6.1 x 11.0 | 7,726 |  | pond_house_b.glb |
+| porch_lamp | 2.1 x 1.3 x 3.3 | 1,317 | ask | porch_lamp.glb |
+| pumpkin_a | 2.2 x 1.9 x 1.1 | 1,554 | own | pumpkin_a.glb |
+| pumpkin_b | 1.6 x 1.5 x 1.2 | 1,482 | own | pumpkin_b.glb |
+| pumpkin_c | 2.6 x 1.9 x 1.0 | 1,698 | own | pumpkin_c.glb |
+| pumpkin_d | 1.3 x 1.6 x 1.1 | 1,410 | own | pumpkin_d.glb |
+| punt | 4.0 x 1.3 x 1.9 | 1,493 |  | punt.glb |
+| reeds | 2.8 x 1.9 x 2.1 | 222 |  | reeds.glb |
+| scarecrow | 2.7 x 2.6 x 3.1 | 1,542 | own | scarecrow.glb |
+| stoop | 4.8 x 2.8 x 1.9 | 1,780 |  | stoop.glb |
+| street_arch | 10.9 x 4.7 x 7.0 | 3,352 |  | street_arch.glb |
+| street_run | 5.9 x 4.0 x 0.3 | 1,142 |  | street_run.glb |
+| street_sign | 3.3 x 1.9 x 3.9 | 1,224 |  | street_sign.glb |
+| well | 4.2 x 4.3 x 4.0 | 2,982 |  | well.glb |
+
+## Trees
+Meshy trees. The file is small, the game makes them 6 to 7 m tall.
+
+Folder: `assets/models/trees/`. Use: js/kit/treeKit.js.
+
+| Piece | Wide x deep x tall (m) | Triangles | Note | File |
+|---|---|---:|---|---|
+| icebolt_tree | 1.8 x 1.7 x 1.9 | 19,038 |  | icebolt_tree.glb |
+| indigo_twilight | 1.0 x 0.9 x 0.9 | 6,845 |  | indigo_twilight.glb |
+| midnight_maple | 1.4 x 1.4 x 1.9 | 15,356 |  | midnight_maple.glb |
+| nebula_evergreen | 0.9 x 1.0 x 1.9 | 13,538 |  | nebula_evergreen.glb |
+
+## Doors and chests
+One boss door and one kind of chest for the whole game.
+
+Folder: `assets/models/blender/`. Use: js/boss/door.js for the door.
+
+| Piece | Wide x deep x tall (m) | Triangles | Note | File |
+|---|---|---:|---|---|
+| boss_door | 8.2 x 2.9 x 6.1 | 8,797 |  | boss_door.glb |
+| treasure_chest | 2.3 x 1.7 x 1.8 | 9,514 |  | treasure_chest.glb |
+
+## Small loot and desk things
+Free pack (CC0), waiting to be used.
+
+Folder: `assets/models/incoming/scout/`. Notes: docs/ASSET_QUEUE.md.
+
+| Piece | Wide x deep x tall (m) | Triangles | Note | File |
+|---|---|---:|---|---|
+| book_5 | 0.2 x 0.3 x 0.1 | 96 |  | book_5.glb |
+| book_stack_1 | 0.3 x 0.2 x 0.2 | 208 |  | book_stack_1.glb |
+| bookgroup_medium_1 | 1.1 x 0.2 x 0.3 | 416 |  | bookgroup_medium_1.glb |
+| bookgroup_small_1 | 0.3 x 0.2 x 0.3 | 104 |  | bookgroup_small_1.glb |
+| chalice | 0.1 x 0.1 x 0.3 | 458 |  | chalice.glb |
+| coin | 0.1 x 0.0 x 0.1 | 304 |  | coin.glb |
+| coin_pile | 0.2 x 0.2 x 0.1 | 960 |  | coin_pile.glb |
+| coin_pile_2 | 0.3 x 0.2 x 0.1 | 1,062 |  | coin_pile_2.glb |
+| key_gold | 0.1 x 0.1 x 0.0 | 1,366 |  | key_gold.glb |
+| key_metal | 0.0 x 0.1 x 0.0 | 546 |  | key_metal.glb |
+| potion_1 | 0.1 x 0.1 x 0.1 | 440 |  | potion_1.glb |
+| potion_2 | 0.1 x 0.1 x 0.3 | 472 |  | potion_2.glb |
+| potion_4 | 0.1 x 0.1 x 0.2 | 536 |  | potion_4.glb |
+| scroll_1 | 0.2 x 0.1 x 0.1 | 512 |  | scroll_1.glb |
+| smallbottle | 0.1 x 0.0 x 0.1 | 130 |  | smallbottle.glb |

@@ -14,13 +14,14 @@ Reading everything used to cost more than the work itself.
 ## Before you start
 1. Read the newest 3 entries of `HANDOFF.md` (`head -c 6000 HANDOFF.md`), not more.
 2. Read the rules at the top of `docs/ONE_WORLD.md` if your job shows anything to players. Of its message board, read the newest messages and search for your topic. Look at the board again before you merge.
+   Before you make any building piece or prop: "Build it once, use it everywhere" on that page, and search `docs/PIECES.md`.
 3. Find your files: `grep -n -i "<topic>" docs/CODE_MAP.md | cut -c1-900`.
 4. Only if your job needs it: `docs/GAME_PLAN.md` (design), START HERE in `docs/NEXT_PLAN.md` (planning, or when he says "pull up all our planning"), `docs/LOOK_STANDARD.md` (looks).
 5. Older notes are in `docs/archive/`. Search them, never read them whole. "See HANDOFF.md" in an old comment may mean the archive.
 
 ## Who does what
 - **Claude** builds, fits, tests, reviews and merges.
-- **ChatGPT only sculpts** (the owner, Dec 26): one piece per chat, from the sheet the owner pastes (weapons `docs/SCULPT_SHEET.md`, houses `docs/SCULPT_HOUSE.md`), without this repo. **No prompt for ChatGPT may name a file, a branch or a link of this project:** searching it eats its usage. Put everything it needs into the prompt itself. If you are ChatGPT and landed here for a sculpting job: stop reading, the sheet is all you need. The owner hands the files to Claude.
+- **ChatGPT only sculpts** (the owner, Dec 26): one piece per chat, from the sheet the owner pastes (weapons `docs/SCULPT_SHEET.md`, one special house `docs/SCULPT_HOUSE.md`, homes and other building pieces `docs/SCULPT_KIT.md`), without this repo. **No prompt for ChatGPT may name a file, a branch or a link of this project:** searching it eats its usage. Put everything it needs into the prompt itself. If you are ChatGPT and landed here for a sculpting job: stop reading, the sheet is all you need. The owner hands the files to Claude.
 
 ## Keys, passwords and accounts (the owner, Dec 25, 2026): a stop sign for every chat
 This repo is public, and strangers' bots search public GitHub projects for keys and passwords. So **before the first real key, password, token or account secret comes anywhere near this project** (first case: Cloudflare for the two-player relay), stop, tell the owner in chat **"We are at that point"**, and do this in order:

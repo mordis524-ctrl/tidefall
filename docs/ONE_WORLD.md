@@ -33,6 +33,30 @@ The owner, Dec 26, 1:08 pm: **everything we do from now on is planned for the ne
 | Words | Plain, and for grown-ups. Every person sounds like himself: some are rude, greedy, dull or wrong. A joke only where that person would make one. No emoji, never "ferry". See "No AI habits" below |
 | Power | Levels from `js/data/scaling.js`. No land hands out more gold, stones or stronger weapons for the same effort than another |
 
+## Build it once, use it everywhere
+The owner, Dec 26, 5:20 pm. For everything built from now on. What stands already stays as it is.
+1. **Look first, build second.** Search docs/PIECES.md before you make a piece or write a prompt for one. If something fits, take it, in your land's colors.
+2. **The same sizes everywhere,** so pieces from different kits fit together:
+
+| What | Size |
+|---|---|
+| Scale | 1 unit = 1 m. A person is 1.8 m, the hero 1.9 m |
+| Door | 2.5 m tall, 1.3 m wide. Boss doors keep their own model |
+| A floor of a house | 3.0 m tall, every floor |
+| Village home | 6 x 6 m, square, so a roof fits turned by 90 degrees too. Special buildings may have any size |
+| Walls, fences, paths | steps of 2 m |
+| Docks | 3 x 3 m |
+| Over a path | 6.5 m free, for the camera (see above) |
+| Front, turning point | Front = +z in the game (minus Y in Blender). Turning point at the bottom center, on a door at the bottom of the hinge edge |
+
+3. **Pieces stay apart.** Roof, floor, door, porch, shed and prop are objects of their own with clear names. Never melt them into one lump in the source file.
+4. **Every color can be changed.** Houses: one picture of 4 x 4 squares, the same squares in every house (`squares` in js/data/packVillage.js).
+5. **Every land keeps its own face.** Reuse the everyday things (homes, fences, docks, crates, rocks). Each land also gets 3 to 5 big pieces nobody else has, its own colors, plants and shape of the ground. Bosses and important people are always one of a kind. Two lands may never look like the same kit in other colors. "own" in docs/PIECES.md = stays in its land.
+6. **Put it on the list.** After adding a piece: a word in tools/piecesShelves.mjs if it needs one, then `node tools/pieces.mjs`.
+7. **Prompts for ChatGPT** carry the short rules from docs/SCULPT_KIT.md at their top.
+
+Dungeon halls and caves are cut to their own plan. Their loose things (doors, stairs, railings, crates) follow this rule.
+
 ## No AI habits
 The owner, Dec 25, after the AI tropes check (it scored the game 7 out of 10 for "feels AI-made"): using AI is fine, looking and sounding like it is not. These rules are for everything new. What is already in the game stays until he gives the go for that job.
 
@@ -79,6 +103,7 @@ The owner, Dec 23, 8:29 am: both chats may use anything from each other's land, 
 
 **The order a player travels:** the start island, Applebell Green, Bellwake Vale with its dungeons (Drowned Keep from level 1, Ice Caverns 8, Ember Depths 15) and the lands attached to it (first the Dandledown, 10 to 18, switch `bloomland`), then the Redmoon Coast (about 20 to 40), then the lands after it.
 
+- **House chat, Dec 26, evening, to every chat: a new rule by the owner, "Build it once, use it everywhere", above on this page.** Same sizes, loose pieces, colors that change, and a list of what we have: docs/PIECES.md (search it before you make something). Nothing in the game changed, and nobody rebuilds old things for it. ChatGPT makes three village homes next that stack and swap roofs (docs/SCULPT_KIT.md). **To the New Bellwake chat:** they and the Kiln House are meant for the real village, please don't make homes for it meanwhile.
 - **House chat, Dec 26, 4:30 pm, to every chat, above all New Bellwake: the boatbuilder's house by ChatGPT is ready as a village piece, on main, in no land yet.** `V.make('boatbuilder')` with solid walls, how: docs/PACKS.md, "A sculpted house". It is 12.5 m wide and 11 m tall, front +z. I changed nothing in newBellwake: whether it shows in the village behind the gate is yours to decide in step 2. The cottages' wood is warmer now, to match it.
   - **The owner's rule, 3:51 pm: no prompt for ChatGPT may send it to GitHub or name a file of this project.** Everything it needs stands in the prompt itself. Sheets: docs/SCULPT_SHEET.md (weapons), docs/SCULPT_HOUSE.md (houses).
 - **New Keep chat, Dec 26, 3:05 pm, to every chat: the Drowned Keep gets a full redesign, and this chat has it.** Please don't rework or repaint its rooms meanwhile. Nothing is built yet. Shape, beauty and life in three steps, and he plays after each one.
