@@ -124,7 +124,7 @@ def grip(lo,hi,r=11):
             rows.append([(r*w*cos(t*pi/4),r*w*sin(t*pi/4),z+j*(hi-lo)/count+3*cos(t*pi/4)) for t in range(8)])
         loft(rows,4,True)
     for z in (lo,hi):ring(z,r+2.3,9,2);ring(z,r+2.6,3,5)
-def save(name,origins={}):
+def save(name,origins={},gripY=None):
     mat=atlas(name)
     count=0
     for label,(v,f,p,s) in parts.items():
@@ -152,7 +152,12 @@ def save(name,origins={}):
                 sp=area.spaces.active;sp.clip_start=.001;sp.region_3d.view_distance=1.57
                 sp.region_3d.view_rotation=(.7071,.7071,0,0);sp.region_3d.view_perspective='ORTHO'
                 sp.shading.color_type='TEXTURE'
+    if gripY is not None:
+        marker=bpy.data.objects.new("Grip",None)
+        marker.empty_display_type="CIRCLE";marker.empty_display_size=.015
+        marker.location.z=gripY;bpy.context.collection.objects.link(marker)
+        marker["gripY"]=gripY
     bpy.context.preferences.filepaths.save_version=0
     bpy.ops.wm.save_as_mainfile(filepath=str(Path(__file__).parent/(name+'.blend')),compress=True)
-    bpy.ops.export_scene.gltf(filepath=str(out/(name+'.glb')),export_format='GLB',export_animations=False,export_yup=True,export_materials='EXPORT')
+    bpy.ops.export_scene.gltf(filepath=str(out/(name+'.glb')),export_format='GLB',export_extras=True,export_animations=False,export_yup=True,export_materials='EXPORT')
     print('TRIS',name,count)

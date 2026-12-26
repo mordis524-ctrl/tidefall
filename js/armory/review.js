@@ -8,11 +8,12 @@ import {createRig} from '../openCamera/rig.js';
 import {SWINGS} from '../data/openCombat.js';
 const $=id=>document.getElementById(id), params=new URLSearchParams(location.search);
 const manual=params.has('manual'), dark=params.get('zone')==='ice';
-const id=Object.hasOwn(selection,params.get('item'))?params.get('item'):'secondPulse', row=selection[id];
-Object.assign(NEW_ARMS,selection);Object.assign(ARMS,selection);
+const id=Object.hasOwn(selection,params.get('item'))?params.get('item'):'secondPulse';
+const existing=ARMS[id], row={...selection[id],...existing};
+if(!existing){ NEW_ARMS[id]=row; ARMS[id]=row; }
 NEW.heroRuns=true;
 const {GRIPS}=await import('../data/grips.js');
-Object.assign(GRIPS.items,adjustments);
+if(!existing && adjustments[id]) GRIPS.items[id]=adjustments[id];
 const {createHero}=await import('../heroModel.js');
 const {formAt}=await import('../data/classLines.js');
 const {createBody}=await import('../openCamera/body.js');
@@ -43,7 +44,7 @@ for(let n=0;n<800;n++){
   await new Promise(r=>setTimeout(r,15));
 }
 if(!root||body&&!body.ready)throw Error('Hero, moves or grip unavailable');
-const fx=awaken(id,root,scene);
+const fx=row.alive?null:awaken(id,root,scene);
 const frame=root.getObjectByName('Frame'), rig=createRig(()=>0);
 const center=new T.Vector3(), p=new T.Vector3(),q=new T.Quaternion();
 let t=0,paused=false, strike=-1;
@@ -54,7 +55,7 @@ function step(dt,pose='Idle'){
   if(attack&&body){const clip='light'+(idx+1);body.swing(clip,SWINGS[clip].long);}
   strike=idx;
   hero.update(dt,{walking:pose==='Run',speed:1,swing:attack?1:0});
-  player.updateMatrixWorld(true);fx.update(dt,idx>=0);
+  player.updateMatrixWorld(true);fx?.update(dt,idx>=0,attack);
 }
 function draw(view='Follow'){
   const o=rig.step(1/60,{...player.position,fight:strike>=0});
@@ -79,6 +80,7 @@ function draw(view='Follow'){
 for(let i=0;i<48;i++)step(1/60);
 for(const [k,v] of Object.entries(selection))$('item').add(new Option(v.item,k));
 $('item').value=id;$('zone').value=dark?'ice':'sun';$('who').textContent=form.title;
+$('mark').textContent='Grip Y '+row.grip.toFixed(3);
 for(const field of ['item','zone'])$(field).onchange=()=>{params.set(field,$(field).value);location.search=params;};
 $('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'Play':'Pause';};
 addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;});

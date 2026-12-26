@@ -2,7 +2,7 @@
 <html lang="en"><meta charset="utf-8"><title>Tidefall · Armory</title>
 <style>
 body{margin:0;background:#091327;color:#ffe9b6;font:16px system-ui;overflow:hidden}
-nav{position:fixed;display:flex;align-items:center;gap:10px;left:20px;top:20px;border:1px solid #bc995f;border-radius:8px;background:#0b213ae8;padding:10px 14px}
+nav{position:fixed;right:auto;max-width:calc(100vw - 72px);flex-wrap:wrap;display:flex;align-items:center;gap:10px;left:20px;top:20px;border:1px solid #bc995f;border-radius:8px;background:#0b213ae8;padding:10px 14px}
 select,button{background:#173857;color:#e1ffff;padding:6px 10px;border:1px solid #8aadbe;border-radius:4px;font:inherit}
 button:hover,select:hover{border-color:gold}b{letter-spacing:.18em;font: bold 14px Georgia}canvas{display:block}
 </style>
@@ -11,5 +11,5 @@ button:hover,select:hover{border-color:gold}b{letter-spacing:.18em;font: bold 14
 <select id="zone" aria-label="Light"><option value="sun">Applebell</option><option value="ice">Ice Caverns</option></select>
 <select id="pose" aria-label="Movement"><option>Idle</option><option>Run</option><option>Swing</option></select>
 <select id="view" aria-label="View"><option>Follow</option><option>Blade</option><option>Reverse</option><option>Fist</option><option>Side</option></select>
-<button id="pause">Pause</button></nav>
+<button id="pause">Pause</button><small id="mark"></small></nav>
 <script type="module" src="js/armory/review.js"></script></html>

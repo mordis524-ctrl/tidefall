@@ -1,5 +1,8 @@
 // Inert until imported. Only the development page imports this catalog.
 export const selection = {
+  walkingKiln: { item: 'Walking Kiln', owner: 'warrior', rarity: 'orange', type: 'sword2h', length: 1.64, grip: -.251, fx: -.148,
+    square: true, stance: 'big', thin: .64, handle: [.036,.059], turn: 18, focus: [.032,.132,0,1.65],
+    metal: {shine: 1.08, glow: 1, bumps: .55}, ink: .0002, later: true, url: 'assets/models/armory/walkingKiln.glb' },
   hook: { item: 'Hook', owner: 'warrior', type: 'sword', length: 1.14, grip: -.398, fx: -.293,
     square: true, thin: .64, handle: [.046,.057], turn: 18, focus: [.018,.081,0,1.34],
     metal: {shine: .94, glow: 1, bumps: .29}, ink: .00009, later: true, url: 'assets/models/armory/hook.glb' },

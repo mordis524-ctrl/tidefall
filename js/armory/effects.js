@@ -27,6 +27,7 @@ function pulse(root) {
 }
 export function awaken(id,root,scene){
   if(id==='secondPulse')return pulse(root);
+  if(id==='walkingKiln')return fire(root);
   if(id==='hook')return hone(root);
   if(id==='carrionDebt')return debt(root,scene);
   return {update(){},dispose(){}};
@@ -104,4 +105,68 @@ function hone(root){
     `);
   };
   return {update(){},dispose(){steel.dispose();}};
+}
+
+// A static, tiny noise field drives both the closed core and the raised tongues.
+// Position in the blade mesh is the sampling coordinate, so a swing can't shear it.
+function fire(root){
+  const clock={value:0},front={value:2},materials=[],bytes=new Uint8Array(128*128);
+  let seed=153;
+  for(let i=0;i<bytes.length;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;bytes[i]=seed>>>24;}
+  const noise=new T.DataTexture(bytes,128,128,T.RedFormat);
+  noise.wrapS=noise.wrapT=T.RepeatWrapping;
+  noise.magFilter=noise.minFilter=T.LinearFilter;noise.needsUpdate=true;
+  for(const outer of [false,true]){
+    const part=root.getObjectByName(outer?'Licks':'Furnace');
+    const m=part.material=part.material.clone();materials.push(m);
+    m.customProgramCacheKey=()=>outer?'kilnOuter':'kilnCore';
+    if(outer){
+      part.castShadow=false;m.transparent=true;m.depthWrite=false;m.side=T.DoubleSide;m.forceSinglePass=true;
+      part.children.forEach(o=>{if(o.userData.ol)o.visible=false;});
+    }
+    m.onBeforeCompile=s=>{
+      s.uniforms.flameTime=clock;s.uniforms.turbulence={value:noise};s.uniforms.front=front;
+      const header='uniform float flameTime,front; varying vec3 anvil;\n';
+      s.vertexShader=header+s.vertexShader.replace('#include <begin_vertex>',`
+        #include <begin_vertex>
+        anvil=position;
+        ${outer?`transformed.x+=.007*sin(position.y*57.-flameTime*11.+position.z*26.);
+        transformed.z+=.003*sin(position.y*79.-flameTime*9.)
+          +sign(position.z)*.008*exp(-150.*pow(abs(position.y+.148-front),2.));`:''}
+      `);
+      s.fragmentShader=header+`
+        uniform sampler2D turbulence;
+        float eddy(vec2 p){return texture2D(turbulence,(p+.5)/128.).r;}
+        float rolling(vec2 p){return eddy(p)*.54+eddy(p*2.21)*.27+eddy(p*4.72)*.13+eddy(p*9.83)*.06;}
+      `+s.fragmentShader.replace('#include <opaque_fragment>',`
+        float t=flameTime, y=anvil.y+.148;
+        vec2 warp=vec2(anvil.x+anvil.z*.62,y-.295*t);
+        vec2 p=warp*vec2(22.,8.6);
+        float n=rolling(p+vec2(.34*t,.07*t));
+        float jet=rolling(p*1.81+vec2(n*2.5-t*.28,n*1.28-t*1.8));
+        float strand=rolling(p*vec2(5.2,2.4)+vec2(6.*jet,4.*n-.5*t));
+        float rim=smoothstep(.13,.29,totalEmissiveRadiance.g);
+        float crossBlade=smoothstep(-.045,.062,anvil.x-.044*y-.056*smoothstep(.42,.65,y));
+        float sweep=.5+.5*sin(y*47.-12.*t+9.*n+jet*4.+crossBlade*2.);
+        float crest=y-front+.09*(n-.5)-.055*crossBlade;
+        float wave=exp(-210.*crest*crest);
+        float ember=clamp(-.145+.83*jet+.26*strand+.36*(n-.5)+.20*rim+.23*crossBlade+.14*sweep+.45*wave,0.,1.);
+        float filament=pow(max(0.,1.-abs(strand-.52)*5.),4.);
+        vec3 coal=vec3(.088,.004,.0004),flame=vec3(1.06,.081,.001),hot=vec3(2.19,.74,.011);
+        vec3 heat=mix(coal,flame,smoothstep(.33,.64,ember));
+        heat=mix(heat,hot,smoothstep(.61,.95,ember)+.26*filament);
+        heat+=vec3(.42,.129,.002)*filament*smoothstep(.26,.62,ember);
+        outgoingLight=heat+min(outgoingLight,vec3(.09,.02,.002))*.24;
+        ${outer?'diffuseColor.a=smoothstep(.32,.71,ember)*.84;':''}
+        #include <opaque_fragment>
+      `);
+    };
+  }
+  let last=false;
+  return {update(dt,swinging,attack=false){
+    clock.value+=dt;
+    if(attack || (swinging&&!last)) front.value=-.06;
+    last=swinging;
+    front.value=Math.min(2,front.value+2.22*dt);
+  },dispose(){noise.dispose();materials.forEach(m=>m.dispose());}};
 }
