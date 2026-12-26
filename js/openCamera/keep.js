@@ -27,8 +27,9 @@ export function keepPlace(game) {
   const x0 = Math.min(...xs) - 8, z0 = Math.min(...zs) - 8, nx = Math.ceil((Math.max(...xs) + 8 - x0) / S), nz = Math.ceil((Math.max(...zs) + 8 - z0) / S), top = new Float32Array(nx * nz).fill(-99);
   const cell = (x, z) => { const i = Math.floor((x - x0) / S), j = Math.floor((z - z0) / S); return i < 0 || j < 0 || i >= nx || j >= nz ? -1 : j * nx + i; };
   // a strip along an edge, from `a` to `b` meters outside of it
-  function strip(e, a, b, high) { const l = Math.hypot(e.x1 - e.x0, e.z1 - e.z0) || 1, tx = (e.x1 - e.x0) / l, tz = (e.z1 - e.z0) / l; for (let s = -.3; s <= l + .3; s += S * .7) for (let d = a; d <= b; d += S * .7) { const X = e.x0 + tx * s + e.nx * d, Z = e.z0 + tz * s + e.nz * d, k = cell(X, Z); if (k < 0) continue; if (high > 50 && (L.pathAt(X, Z) || L.roomAt(X, Z)) && d > .3) continue; top[k] = Math.max(top[k], high); } }
-  const bank = bankPieces(all); for (const e of bank) { const r = L.rooms[e.poly], y = L.floorAt(e.mx - e.nx * .4, e.mz - e.nz * .4); if (r && tall(r)) strip(e, .05, K.thick, WALL); else strip(e, 0, .6, y + .3); }
+  function strip(e, a, b, high) { const l = Math.hypot(e.x1 - e.x0, e.z1 - e.z0) || 1, tx = (e.x1 - e.x0) / l, tz = (e.z1 - e.z0) / l; for (let s = -.3; s <= l + .3; s += S * .7) for (let d = a; d <= b; d += S * .7) { const X = e.x0 + tx * s + e.nx * d, Z = e.z0 + tz * s + e.nz * d, k = cell(X, Z); if (k < 0) continue; if (high > 2 && (L.pathAt(X, Z) || L.roomAt(X, Z)) && d > .3) continue; top[k] = Math.max(top[k], high); } }
+  const bank = bankPieces(all); for (const e of bank) { const r = L.rooms[e.poly], y = L.floorAt(e.mx - e.nx * .4, e.mz - e.nz * .4); if (r?.id === 'table') strip(e, .05, K.yardThick, e.mz < 0 && Math.hypot(Math.abs(e.mx) - 18, e.mz + 18) < 5 ? WALL : y + K.yard); else if (r && tall(r)) strip(e, .05, K.thick, WALL); else strip(e, 0, .6, y + .3); }
+  // the yard's walls are low: over them the camera may rise. Its two towers in the north are not
   function tall(r) { return r.id === 'table' || !!r.def.walls; }
   // the pillars of the last hall are thick enough to fill the picture
   for (const c of circles) if (Math.abs(c.r - .85) < .01 && L.inPoly(c.x, c.z, L.by.end.poly)) for (let x = c.x - 1; x <= c.x + 1; x += S * .7) for (let z = c.z - 1; z <= c.z + 1; z += S * .7) if (Math.hypot(x - c.x, z - c.z) < 1) { const k = cell(x, z); if (k >= 0) top[k] = Math.max(top[k], L.by.end.y + 4); }
@@ -61,5 +62,5 @@ export function keepPlace(game) {
     // does a wall stand between the camera and this spot? js/marks/ asks, so no name shows through stone (G.open.hidden)
     hidden(eye, x, y, z) { const dx = x - eye.x, dy = y - eye.y, dz = z - eye.z, l = Math.hypot(dx, dz), n = Math.ceil(l / .4); for (let i = 1; i < n; i++) { const k = i / n, c = cell(eye.x + dx * k, eye.z + dz * k); if (c >= 0 && top[c] > eye.y + dy * k) return true; } return false; },
     // the sea around the floors: whoever jumps over a kerb falls in and climbs out where he last stood
-    wet: (x, z) => !walkable(x, z) && solid(x, z) < 50 };
+    wet: (x, z) => !walkable(x, z) && solid(x, z) < 2 };
 }

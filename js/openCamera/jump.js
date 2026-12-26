@@ -56,8 +56,8 @@ export function createJump(O) {
       if (hang > 0) { hang -= dt; vy = Math.max(vy, .6); } else vy = Math.max(F.most, vy - (vy > 0 ? UP : DOWN) * dt); y += vy * dt;
       // steering in the air
       const s = moveDir(), v = 6.5 * (1 + (st.ms || 0)), k = 1 - Math.exp(-dt * 7 * J.steer); if (!goal && !(scrape > 0)) { vx += ((s ? s.x * v : 0) - vx) * k; vz += ((s ? s.z * v : 0) - vz) * k; if (s) { const a = Math.atan2(s.x, s.z), d = Math.atan2(Math.sin(a - player.rotation.y), Math.cos(a - player.rotation.y)); player.rotation.y += d * Math.min(1, dt * 9); } }
-      const free = (x, z) => O.keep && O.solid(x, z) > 50 ? walkable(x, z) : O.solid(x, z) <= y + (scrape > .6 ? 1 : .3); for (const [X, Z] of [[P.x + vx * dt, P.z + vz * dt], [P.x + vx * dt, P.z], [P.x, P.z + vz * dt]]) if (free(X, Z) || goal) { P.x = X; P.z = Z; if (O.keep) game.collide(P, .4); break; }
-      const top = O.keep && O.solid(P.x, P.z) > 50 ? H.heightAt(P.x, P.z) : goal ? Math.max(H.groundAt(P.x, P.z), Math.min(y, O.solid(P.x, P.z))) : O.solid(P.x, P.z), g = H.heightAt(P.x, P.z); floor = Math.max(g, y - 7);
+      const free = (x, z) => O.keep && O.solid(x, z) > 2 ? walkable(x, z) : O.solid(x, z) <= y + (scrape > .6 ? 1 : .3); for (const [X, Z] of [[P.x + vx * dt, P.z + vz * dt], [P.x + vx * dt, P.z], [P.x, P.z + vz * dt]]) if (free(X, Z) || goal) { P.x = X; P.z = Z; if (O.keep) game.collide(P, .4); break; }
+      const top = O.keep && O.solid(P.x, P.z) > 2 ? H.heightAt(P.x, P.z) : goal ? Math.max(H.groundAt(P.x, P.z), Math.min(y, O.solid(P.x, P.z))) : O.solid(P.x, P.z), g = H.heightAt(P.x, P.z); floor = Math.max(g, y - 7);
       if (O.keep && y <= O.keep.sea && O.keep.wet(P.x, P.z)) { bath = { t: 0, x: P.x, z: P.z }; return splash(); }
       if (y > top + .4) scrape = 0;
       if (vy <= 0 && y <= top + .02) {

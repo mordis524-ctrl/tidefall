@@ -183,7 +183,8 @@ const sculpt = (model, o) => ({ ...off, model, rig: 'sculpt', ownMoves: true, sc
 export const NEW_BOSS = {
   captain: sculpt('bossCaptain', { stride: 1.2, melee: { reach: 2.8 }, moves: {
     roar: ['roar', 1], melee: ['attack', .57], Q: ['anchor_throw', .8], yank: ['anchor_yank', 0, { walks: true }], wrench: ['anchor_wrench', 1.8, { rate: 1 }],
-    W: ['tide_surge', 2.4], E: ['call_the_crew', .53], R: ['broadside', 1.8], salute: ['salute', 0] } }),
+    W: ['tide_surge', 2.4], E: ['call_the_crew', .53], R: ['broadside', 1.8], salute: ['salute', 0],
+    sweep: ['attack', .57, { hold: [.20, .34] }], chop: ['anchor_throw', 1.0, { hold: [.56, .70] }], turn: ['attack', .57, { hold: [.16, .30] }], rise: ['tide_surge', 2.4], chopDown: ['anchor_throw', 1.0, { from: .64 }], pull: ['anchor_wrench', 1.8, { rate: 1.15 }] /* CAPTAIN NEAR (js/boss/captainNear.js): hold = the wound-up pose lasts longer */ } }),
   iceTroll: sculpt('bossTroll', { stride: 1.3, melee: { reach: 3.3 }, head: 'hammer', moves: {
     roar: ['roar', 1], melee: ['attack', .6], Q: ['spike_trail', .9], W: ['hammer_slam', 1.2], E: ['icefall', .8], R: ['avalanche', 2.8], charge: ['charge', .73, { walks: true }] } }),
   emberTyrant: sculpt('bossTyrant', { stride: 1.2, melee: { reach: 3.2 }, mouth: [2.5, 1.5], moves: {

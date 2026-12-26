@@ -85,6 +85,7 @@ export const BRAINS = { iceTroll: createIceGiant({
     player, st, sfx, banner, toast, groundY, rand:R,
     looks:bossLooks({scene,groundY,play:(id,o)=>visuals.play(id,o),burst,ringFx,sfx,glowTex,colors:BOSS_KITS.captain.colors,lights:{hemi,sun}}),
     props:captainProps({scene,groundY,circles,burst,sfx,makeAnchor:thrownAnchor}),
+    scene,eye:()=>camera,high:()=>st.jump?Math.sin(Math.min(1,st.jump.t)*Math.PI)*2:G.open?.jump.air?G.open.jump.y-groundY(player.position.x,player.position.z):0,splash:(x,z,n)=>burst(x,groundY(x,z)+.3,z,new THREE.Color(.5,1.5,1.4),n),   // CAPTAIN NEAR: how high the hero is right now, the camera, water where he hits
     hurt:(d,noRoll)=>hurtPlayer(cap(d),undefined,noRoll),
     shake:v=>{G.shake=Math.max(G.shake,v);},
     knock:(x,z,force)=>BRAIN_KNOCK(x,z,force),

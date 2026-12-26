@@ -79,10 +79,10 @@ export function createOpen(game) {
     // his height, calmly: the ground he runs on, and only a part of a jump
     const floor = O.jump.air ? O.jump.floor + (O.jump.y - O.jump.floor) * .45 : lift.air != null ? lift.air : lift.heroY; y = y === null ? floor : y + (floor - y) * (1 - Math.exp(-d * (O.jump.air ? 12 : 9)));
     const foe = O.fight.locked, near = O.near = O.foes(13).filter(e => !e.calm && !e.lab).length, close = near > 0; calm = close ? 1.5 : Math.max(0, calm - d);
-    if (foe && rig.hand <= 0 && O.hands.rest > .12) { const p = foe.g.position, m = Math.hypot(p.x - P.x, p.z - P.z), h = O.ground(p.x, p.z) - y; rig.ease(O.yawTo(p.x, p.z), clamp(17 - Math.atan2(h, Math.max(3, m)) * DEG * .6 - (foe.def?.boss ? 6 : 0), -8, 40), 5.5, d); }
+    if (foe && rig.hand <= 0 && O.hands.rest > .12) { const p = foe.g.position, m = Math.hypot(p.x - P.x, p.z - P.z), h = O.ground(p.x, p.z) - y + (keep && foe.lift > 0 ? foe.lift * .55 : 0)/* he leaps: the view goes up with him */; rig.ease(O.yawTo(p.x, p.z), clamp(17 - Math.atan2(h, Math.max(3, m)) * DEG * .6 - (foe.def?.boss ? 6 : 0), -8, 40), 5.5, d); }
     else if (O.hands.pad ? O.hands.rest > C.swingWait && O.hands.side : O.screen.settings.follow && O.hands.rest > C.swingWait && O.run.dir && !O.jump.air) {          // nobody turns the view: it swings in behind him. The mouse or the stick always wins
       const u = rig.yaw / DEG, k = O.hands.pad ? O.hands.side * (O.screen.settings.follow ? 1.5 : 1) : (O.run.dir.x * Math.cos(u) + O.run.dir.z * Math.sin(u)) * O.run.pace * 1.7; swing += (k - swing) * (1 - Math.exp(-d * 5)); rig.drift(swing * C.swing * d); } else swing = 0;
-    const S = O.screen.settings; rig.step(d, { x: P.x, z: P.z, y, vx: O.jump.air ? 0 : v.x, vz: O.jump.air ? 0 : v.z, far: S.far, fov: S.fov, fight: calm > 0, crowd: Math.min(1, Math.max(0, near - 3) / 5) }); return true;
+    const S = O.screen.settings; rig.step(d, { x: P.x, z: P.z, y, vx: O.jump.air ? 0 : v.x, vz: O.jump.air ? 0 : v.z, far: S.far * (keep && foe?.def?.boss ? keep.rig.boss : 1), fov: S.fov, fight: calm > 0, crowd: Math.min(1, Math.max(0, near - 3) / 5) }); return true;
   }
   // a blow that lands: the view gives way a little along the cut and comes back. The camera itself never stops and never moves from its place
   const give = { x: 0, vx: 0, y: 0, vy: 0 }; O.nudge = (yaw, dip) => { const w = LAND.back.beats * 6.2832; give.vx += yaw * w; give.vy += dip * w; };
