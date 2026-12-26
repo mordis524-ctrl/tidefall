@@ -62,13 +62,17 @@ const oneOfEach = () => { const by = new Map(); eachWaiting((m, type) => { if (E
 //   the hero in the middle of a pile (his paints count as see-through then, js/fx/heroMark.js), in his own colors: with a status on he was drawn above
 //   the Bag: its pond and the hero in the light of that stage. The first look into the Bag built 11 programs in every land (close to a second on the owner's PC, Dec 25)
 let step = 0, kept = null, shades = null; const again = () => heroModel.body?.traverse(o => { if (o.isMesh && o.material && !Array.isArray(o.material) && !o.material.isShaderMaterial) o.material.needsUpdate = true; });
+// what he wears and holds is drawn in these pictures wherever the camera looks: a weapon just outside the picture used to be built in his first fight with a status on
+const whole = () => { heroModel.body?.traverse(o => { if (o.isMesh && o.frustumCulled) { o.frustumCulled = false; (kept ||= { far: [] }).far.push(o); } }); };
+const after = () => { for (const o of kept?.far || []) o.frustumCulled = true; if (kept) kept.far = []; blade?.(); blade = null; };
 function last(may) {
-  if (step === 0) { step = may() ? 1 : 9; if (step === 1) { warmHeroMark(true); return false; } }
+  if (step === 0) { step = may() ? 1 : 9; if (step === 9) after(); if (step === 1) { warmHeroMark(true); return false; } }
   if (step === 1) { again(); shades = shadowSamples(scene, camera, glowTex); step = 2; return false; }                      // dressed for the pile, every paint asked for anew
-  if (step === 2) { shades(); warmHeroMark(false); step = 3; return false; }
-  if (step === 3) { again(); kept = { p: camera.position.clone(), q: camera.quaternion.clone(), far: [] }; heroModel.body?.traverse(o => { if (o.isMesh && o.frustumCulled) { o.frustumCulled = false; kept.far.push(o); } } /* the stage's camera is still on its way: what he holds must be drawn anyway */); heroStage.show({ isolate: true }); step = 4; return false; }
+  if (step === 2) { shades(); tryOn([heroModel.body], true); again(); step = 2.5; return false; }                                       // in the pile with a status on
+  if (step === 2.5) { again(); tryOn([heroModel.body], false); warmHeroMark(false); step = 3; return false; }
+  if (step === 3) { again(); whole(); (kept ||= { far: [] }).p = camera.position.clone(); kept.q = camera.quaternion.clone(); /* the stage's camera is still on its way: what he holds must be drawn anyway */ heroStage.show({ isolate: true }); step = 4; return false; }
   if (step < 6) { step++; return false; }
-  if (step === 6) { for (const o of kept.far) o.frustumCulled = true; heroStage.hide(); camera.position.copy(kept.p); camera.quaternion.copy(kept.q); step = 7; return false; }
+  if (step === 6) { after(); heroStage.hide(); camera.position.copy(kept.p); camera.quaternion.copy(kept.q); step = 7; return false; }
   if (step < 9) { step++; return false; }
   return true;
 }
@@ -107,7 +111,7 @@ export function warmFight() {
   }
   zone?.(); zone = null;
   // STATUS: one frame with every body in the paint of a status (js/status/bodies.js), then off again
-  if (warmed && !tried) { tried = [...warmed, heroModel.body]; tryOn(tried, true); warmHeroMark(true); if (acts) { acts.done(); acts = null; } return false; }
+  if (warmed && !tried) { tried = [...warmed, heroModel.body]; whole(); tryOn(tried, true); warmHeroMark(true); if (acts) { acts.done(); acts = null; } return false; }
   if (tried?.length) { tryOn(tried, false); warmHeroMark(false); tried = []; }
   // RARES: and one frame in the pink of a rare
   if (warmed && !dressed) { dressed = rares.tryOn([...oneOfEach(), ...(G.vale?.plain?.() || [])]);   // BLOOM: a land with creatures of its own hands them over too
@@ -118,7 +122,7 @@ export function warmFight() {
   // HITFEEL: one more frame with every body in its bright copy (js/game/hitReact.js puts them back by itself)
   if (acts) { acts.done(); acts = null; }
   if (warmed) { for (const b of [...warmed, ...(G.vale?.plain?.() || [])]) flashBody(b, .8, .001); warmed = null; return false; }
-  if (clear) { clear(); clear = null; room?.(); room = null; left.done(); left = null; blade?.(); blade = null; }
+  if (clear) { clear(); clear = null; room?.(); room = null; left.done(); left = null; }   // (the glow of a weapon stays until the Bag has been drawn: after())
   if (!last(() => coverUp() && !heroStage.on)) return false;
   state = 'done'; return true;
 }
