@@ -715,7 +715,7 @@ export function combatFx(addFx, texture, impact=()=>{}, focus=null) {
   // Every look one hero can bring up by himself: whatever his abilities name, and the ones that belong to his keys. A town draws only these (js/game/warmFight.js)
   function looksOf(kit) {
     const ids = new Set([...Object.values(defaults), ...Object.values(choices)]), has = id => library.has(id) || ANIMATIONS.some(a => a.id === id), known = new Set();
-    for (const a of Object.values(kit)) { const u = ULTIMATES[a?.id] || ULTIMATES[a?.effect]; if (u) { ids.add('ultGather').add('ultDusk'); read(u); } }
+    for (const a of Array.isArray(kit) ? Object.values(kit[0] || {}) : Object.values(kit)) { const u = ULTIMATES[a?.id] || ULTIMATES[a?.effect]; if (u) { ids.add('ultGather').add('ultDusk'); read(u); } }
     function read(v) { if (typeof v === 'string') { if (has(v)) ids.add(v); } else if (v && typeof v === 'object' && !known.has(v)) { known.add(v); for (const k in v) read(v[k]); } }
     read(kit);
     for (const id of ids) for (const x of ANIMATIONS.find(a => a.id === id)?.settings?.also ?? []) ids.add(x.id); return ids;

@@ -36,6 +36,9 @@ function wanted() {
   return n;
 }
 
+// Looks that can turn up in any land, whoever plays: stones, marks, combos, souls, rares. In a land with creatures of its own (`visitors`) only these and the hero's
+// abilities are drawn under the loading screen: the other 100 belong to bosses and classes who are not there, and every one of them took its time
+const ANYWHERE = ['impact', 'bolt', 'fire', 'ice', 'smoke', 'heal', 'wave', 'tideWave', 'potion', 'dodge', 'comboGlint', 'comboFinisher', 'riseWave', 'boneCage', 'boneBurst'];
 // NEW LOOKS: named foes of the open world wear models of their own: drawn once like the rest, then let go
 const NAMED = ZONE.visitors ? [] : ZONE.openVale ? NAMED_MODELS : ZONE.boss === 'hush' ? ['bossTroll'] /* THE HUSH: the Ice Giant falls in her entrance */ : [];
 let acts = null, room = null, left = null, state = EDITING || PARAMS.has('nowarm') ? 'done' : 'wait', clear = null, list = null, warmed = null, tried = null;
@@ -95,7 +98,7 @@ export function warmFight() {
     clear = stage(scene, new THREE.Vector3(0, -60, 0), [...all, ...acts.objects, ...left.objects, ...(IS_TOWN ? [] : [...elites.warm(oneOfEach()), ...rares.warm(), ...souls.warm()]), ...minions.warm(), ...(G.vale?.warm?.() || []), ...warmUltimates(one), ...(IS_TOWN ? [] : Object.keys(SHOTS).map(makeShot)), ...markLooks.samples(marks.has('leftBehind')), ...statusSamples(), ...(IS_TOWN ? [] : [...paintSamples(glowTex), ...solidSamples(toonOf, glowTex)])]);
     // the abilities and boss moves themselves, taken out again before they can play on
     const at = new THREE.Vector3(0, -60, 0), n = fx.length;
-    for (const id of visuals.samples(IS_TOWN && G.kit)) visuals.play(id, { origin: at });
+    for (const id of visuals.samples(IS_TOWN ? G.kit : ZONE.visitors && [G.kit, ANYWHERE])) visuals.play(id, { origin: at });
     const looks = fx.splice(n); lens.forget();
     for (const f of looks) f.mesh.traverse(o => { o.visible = true; o.frustumCulled = false; });
     const tidy = clear; clear = () => { tidy(); for (const f of looks) { scene.remove(f.mesh); f.mesh.traverse(o => { o.geometry?.isBufferGeometry && !o.isSprite && !o.userData.shared && o.geometry.dispose(); if (!o.material?.isShaderMaterial) o.material?.dispose?.(); /* see keepPrograms */ if (o.isInstancedMesh) o.dispose(); }); } };
