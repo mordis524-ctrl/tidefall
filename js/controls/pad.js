@@ -6,7 +6,7 @@
 //     s.step   'up' | 'down' | 'left' | 'right' | null   one step in a menu, from the cross or the left stick, with repeat
 import { BUTTONS, PRESSED, STICK } from '../data/controller.js';
 
-export const PAD_KEEP = { on: false, last: -1e9 };          // OPENCAM: on = only the controller counts, the mouse and the keys don't take over
+export const PAD_KEEP = { on: false, grab: null /* somebody who waits for the next button (choosing one in Settings) */, last: -1e9 };          // OPENCAM: on = only the controller counts, the mouse and the keys don't take over
 export const LIMITS = {};          // OPENCAM: a trigger may count earlier: { r2: [down from, up under] }. Empty = as always
 const NAMES = Object.keys(BUTTONS), WAYS = ['up', 'down', 'left', 'right'];
 

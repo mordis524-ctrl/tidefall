@@ -1,6 +1,6 @@
 // OPEN CAMERA, what the hands do: the caught mouse, the keys, the controller. It hears the mouse and the keys before the old game does (window, capture),
 // so the old rules for clicking on the ground never run while this is on. The controller's buttons come from js/game/pad.js (`pad`).
-import { CAMERA as C, KEYS, MOUSE, PAD, TRIGGER, WORDS } from '../data/openCamera.js';
+import { CAMERA as C, KEYS, PAD, TRIGGER, WORDS } from '../data/openCamera.js';
 import { AIM, MOVE } from '../data/openCombat.js';
 import * as THREE from 'three';
 import { padKeys } from '../controls/scheme.js';
@@ -23,18 +23,18 @@ export function createHands(O) {
     mine = false;
   }, { signal: off.signal });
   on('pointerdown', e => {
-    if (e.pointerType && e.pointerType !== 'mouse' || !world(e) || !O.playing) return; eat(e); if (padKeys()) return;
+    if (e.pointerType && e.pointerType !== 'mouse' || !world(e) || !O.playing || O.screen.mapped.asking()) return; eat(e); if (padKeys()) return;
     if (!caught) { grab(); if (document.pointerLockElement === undefined || cv.requestPointerLock) return; }      // the first click only catches the mouse
-    press(MOUSE[e.button]);
+    press(KEYS['Mouse' + e.button]);
   });
-  on('pointerup', e => { if (e.pointerType && e.pointerType !== 'mouse') return; const k = MOUSE[e.button]; if (k) release(k); if (caught) e.stopImmediatePropagation(); });
+  on('pointerup', e => { if (e.pointerType && e.pointerType !== 'mouse') return; const k = KEYS['Mouse' + e.button]; if (k) release(k); if (caught) e.stopImmediatePropagation(); });
   on('mousedown', e => { if (caught && e.button === 1) e.preventDefault(); }); on('contextmenu', e => { if (caught || world(e) && O.playing) eat(e); });
   on('pointermove', e => { if (!caught) { if (world(e) && O.playing) e.stopImmediatePropagation(); return; } e.stopImmediatePropagation(); const x = e.movementX || 0, y = e.movementY || 0; if (Math.abs(x) > C.spike || Math.abs(y) > C.spike) return; mx += x; my += y; });
   on('wheel', e => { if (!world(e) || !O.playing) return; eat(e); O.screen.zoom(Math.sign(e.deltaY) * .6); });
 
   // ---------- the keys ----------
   on('keydown', e => {
-    if (!O.playing || typing(e) || e.ctrlKey || e.metaKey || e.altKey) return; const what = KEYS[e.code];
+    if (!O.playing || O.screen.mapped.asking() || typing(e) || e.ctrlKey || e.metaKey || e.altKey) return; const what = KEYS[e.code];
     if (isMoveKey(e.code)) { pressMove(e.code); push = 1; if (!e.repeat && O.screen.settings.tap) { const now = performance.now() / 1000; if (tapped === e.code && now - tapT < MOVE.tap) { remember('dodge'); tapped = ''; } else { tapped = e.code; tapT = now; } } eat(e); return; } if (!what) return; eat(e); if (e.repeat) return; down.add(what); press(what);
   });
   on('keyup', e => { const what = KEYS[e.code]; if (what && down.delete(what)) release(what); });
@@ -88,7 +88,7 @@ export function createHands(O) {
       } if (r.far < AIM.flickRest) stickRested = true;
       push = f; if (S.tap) flick(s.left, f, dt);
       for (const [b, what] of Object.entries(PAD)) {
-        if (s.hit[b]) { if (what === 'zoom') O.screen.nextZoom(); else if (what === 'use') { if (!use() && S.jump) press('jump'); } else if (!press(what)) G.pad.do[what]?.(s); }
+        if (s.hit[b]) { if (what === 'zoom') O.screen.nextZoom(); else if (what === 'use') { if (!use() && S.jump && !Object.values(PAD).includes('jump')) press('jump'); } else if (!press(what)) G.pad.do[what]?.(s); }
         if (s.up[b]) release(what === 'use' ? 'jump' : what);
       }
     },

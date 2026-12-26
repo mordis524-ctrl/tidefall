@@ -52,6 +52,7 @@ function tick() {
   let s = pad.read(now);
   if (!s) { if (on) { use(false); game?.lost(); } return; }
   if (!document.hasFocus()) s = neutral(s);                                  // another window is in front: the buttons are not for us
+  if (PAD_KEEP.grab) { setStick(null); PAD_KEEP.grab(s); return; }          // OPENCAM
   if (s.busy) PAD_KEEP.last = performance.now();
   if (!on) { if (!s.busy) return; const w = menu.window(); use(true); if (w && !w.gate && !w.soft) pad.swallow(s); }   // in a menu the first press only shows where he is
   if ((wordsT -= dt) <= 0) { wordsT = .1; applyWords(); }

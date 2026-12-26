@@ -3,7 +3,7 @@
 //   const q = createQuickDodge({ ... }); q.start(dx, dz); q.after(dt)   every frame, after heroModel.update
 import * as T from 'three';
 import { QUICK, DASH } from '../data/quickDodge.js';
-import { createPaint } from './paintKit.js';
+import { createPaint, paintSamplesOf } from './paintKit.js';
 
 const BONES = /(Hips|Spine|Spine1|Spine2|UpLeg|(Left|Right)Leg|Foot|ToeBase)$/, ARMS = /(Shoulder|Arm|ForeArm)$/, ease = k => 1 - (1 - k) ** 3, clamp = k => Math.min(1, Math.max(0, k));
 const shader = () => new T.ShaderMaterial({ transparent: true, depthWrite: false, toneMapped: false, uniforms: { deep: { value: new T.Color() }, bright: { value: new T.Color() }, a: { value: 0 }, solid: { value: 0 }, push: { value: 1 }, flat_: { value: 0 } },
@@ -24,7 +24,7 @@ export function createQuickDodge({ scene, player, heroModel, addFx, groundY, lin
   const paint = createPaint({ addFx, groundY }), COL = {}; for (const k in QUICK) { const c = QUICK[k], v = (s, m) => { const x = new T.Color(s); return [x.r * m, x.g * m, x.b * m]; }; COL[k] = { ...c, D: new T.Color(c.deep), B: new T.Color(c.bright), ink: [v(c.deep, .8), v(c.core, 1.35)], line: [v(c.deep, 1.15), v(c.bright, 1.2)], C: new T.Color(c.core) }; }
   const depth = shader(); depth.colorWrite = false; depth.depthWrite = true;
   // ---- shadows: the same skin with a copy of the bones as they stood ----
-  let body = null, ghosts = [], live = null, pose = null, warm = 0;
+  let body = null, ghosts = [], live = null, pose = null, warm = 0, inks = null;
   function copyOf(src) {
     const m = shader(), parts = []; src.traverse(o => { if (!o.isMesh || o.userData.ol || o.isInstancedMesh || !o.visible) return; let g; if (o.isSkinnedMesh) { g = new T.SkinnedMesh(o.geometry, m); const s = new T.Skeleton(o.skeleton.bones, o.skeleton.boneInverses); s.update = () => {}; s.computeBoneTexture(); g.bind(s, o.bindMatrix); g.normalizeSkinWeights = () => {}; } else if (/ShaderMaterial/.test(o.material?.type)) return; else g = new T.Mesh(o.geometry, m); g.matrixAutoUpdate = false; g.frustumCulled = false; g.renderOrder = 4; g.visible = false; g.userData.ol = g.userData.painted = true; g.raycast = () => {}; scene.add(g); parts.push([g, o]); });
     return { m, parts, t: 9, put() { for (const [g, o] of parts) { o.updateWorldMatrix(true, false); g.matrix.copy(o.matrixWorld); g.matrixWorldNeedsUpdate = true; g.visible = o.visible; if (o.isSkinnedMesh) { o.skeleton.update(); g.skeleton.boneMatrices.set(o.skeleton.boneMatrices); g.skeleton.boneTexture.needsUpdate = true; } } }, hide() { for (const [g] of parts) g.visible = false; }, drop() { for (const [g] of parts) { scene.remove(g); if (g.isSkinnedMesh) g.skeleton.dispose(); } m.dispose(); } };
@@ -58,7 +58,7 @@ export function createQuickDodge({ scene, player, heroModel, addFx, groundY, lin
   function rest() { if (!body) return; body.rotation.set(0, 0, 0); body.position.set(0, 0, 0); if (body.userData.dashScale) { body.scale.copy(body.userData.dashScale); body.userData.dashScale = null; } for (const [o, u] of q0) if (o.quaternion.equals(u.to)) o.quaternion.copy(u.from); }
   function after(dt) {
     for (const g of ghosts) { if (g.t > 1) continue; g.t += dt / DASH.ghostLife; if (g.t >= 1) { g.t = 9; g.hide(); } else g.m.uniforms.a.value = g.k * clamp((g.t - .06) / .16) * (1 - g.t) ** 1.2;/* he has to be gone from the spot first, or he would blink */ }
-    if (!run) { if (fit() && warm > 0) { lunge(); for (const g of [...ghosts, live]) { g.put(); g.m.uniforms.a.value = .002; } if (--warm === 0) for (const g of [...ghosts, live]) g.hide(); } return; }   // drawn once early, so nothing has to be built in a fight
+    if (!run) { if (fit() && warm > 0) { if (!inks) { inks = paintSamplesOf(); for (const o of inks) { o.position.y = -60; scene.add(o); } }/* the strokes on the floor and in the air too: the first dash hung for a moment (the owner, Dec 25). They stay, hidden, or the browser would forget them */ lunge(); for (const g of [...ghosts, live]) { g.put(); g.m.uniforms.a.value = .002; } if (--warm === 0) { for (const g of [...ghosts, live]) g.hide(); for (const o of inks) o.visible = false; } } return; }   // drawn once early, so nothing has to be built in a fight
     if (body !== heroModel.body || st.dead) { rest(); live?.hide(); run = null; return; }
     const r = run, on = !!st.dodge, p = player.position; r.t += dt; const k = clamp(r.t / r.T), moved = Math.hypot(p.x - r.x, p.z - r.z), free = !on || moved > r.D / r.T * dt * .55; r.x = p.x; r.z = p.z; if (!on) { r.end += dt; r.gone ??= Math.hypot(p.x - r.x0, p.z - r.z0); }
     const back = clamp(r.end / DASH.settle), w = on ? clamp(r.t / .05) : 1 - ease(back), wall = r.lead > 0 && !free; r.lead = wall ? r.lead * .5 : on ? DASH.lead * Math.sin(Math.PI * Math.min(1, k * 1.02)) ** .8 * (1 - k * .5) : 0;
