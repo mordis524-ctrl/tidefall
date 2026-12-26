@@ -128,6 +128,7 @@ def crack(K, surf, line, wide=.22):          # line = [(u, v), ...] from bottom 
 # ---- ivy: a cloud of leaves on a surface. grow(u, v) = 0 to 1, how thick it stands there
 def ivy(K, surf, us, vs, count, grow, size=(.34, .62), pick=('ivy', 'ivy', 'ivy', 'leaf', 'moss'), mats=.2):
     if FAR.on: count = int(count * .3); mats = 1.1
+    size = (size[0] * .5, size[1] * .55); count = int(count * 1.6)          # many small leaves: big ones look like folded paper from close by
     r = K.r; made = tries = 0; thick = lambda u, v: (lambda g: g * g * (3 - 2 * g))(max(0, min(1, (grow(u, v) - .22) / .34)))
     for i in range(int(count * mats) * 6):          # the dark tangle under the leaves
         if i >= int(count * mats) and made >= int(count * mats): break
