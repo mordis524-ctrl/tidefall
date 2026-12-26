@@ -12,8 +12,8 @@ A full redesign of the first land, made for the camera behind the hero. Switch `
 |---|---|---|
 | Beach | 1 to 5 | Pier and landing [30, 214]. Free room for the wreck beside it, around [72, 176]: nothing stands there on purpose, the story isn't decided. Village gate [-186, 150]. Narrow strand all around the island |
 | Meadow | 15 to 24 | Saffron Mill [-78, 58] |
-| High shelf | 39 to 47 | Brasscap's field [-35, -30], free to 25 m. The Drowned Keep on the west cliff [-166, -114], door on its east side |
-| Castle | 68 | Castle [0, -174], Orren's court in front of the gate [0, -125], free to 19 m. The one lookout [-32, -75]. The closed way to the Dandledown [136, -182] |
+| High shelf | 39 to 47 | Brasscap's field [-35, -30], free to 25 m. The Drowned Keep [-166, -114] moves to the northwest cliff in step 2 |
+| Castle | 68 | Castle [0, -174], Orren's court in front of the gate [0, -125], free to 19 m. The lookout [-32, -75] goes in step 2. The closed way to the Dandledown [136, -182] |
 | Forest | 6 to 45, a slope along the east side | Path in from the beach [196, 112] and out on the shelf. Mistralune's clearing [205, -28], free to 29 m, ring of old trees |
 
 - **The road** from the boat to the castle gate: 700 m, about 90 seconds at a run.
@@ -21,7 +21,7 @@ A full redesign of the first land, made for the camera behind the hero. Switch `
 - **The stream:** pond by the castle, three falls, past the mill, into the sea. Three bridges.
 - **Mistralune's walk** (`ROUTE`): 680 m, no trunk nearer than 8 m to his middle.
 - **Four hiding places** (`hideWest`, `hideNorth`, `hideEast`, `hideSouth`): only the ground is shaped, chests come in step 3.
-- **The grotto** [138, -122]: an empty hollow with a narrow way in from the forest. **Don't build it before he has picked one of the two ideas.** Both were given to him on Dec 26 when step 1 was done: **(A) the hanging pool,** 9 out of 10: the water runs up the walls and gathers in a still pool on the ceiling, fish swim over your head, the floor is dry. Reason: a boat piece is stuck up there, and he brings it down with a jump attack. **(B) the white quarry,** 7.5 out of 10: bare chalk white, where the castle's stone was cut, with a giant king lying half carved in the rock. Reason: his closed stone hand holds a soul.
+- **The grotto** [138, -122]: an empty hollow with a narrow way in from the forest. What goes in: see the plan for step 2.
 - **Village gate:** the village's own street, hoisted upright on ropes. It folds down one day and one walks over it. Shut.
 
 ## His walk through step 1 (Dec 26, 2:47 pm), by the numbers on his map
@@ -33,11 +33,21 @@ A full redesign of the first land, made for the camera behind the hero. Switch `
 - **Crabs on the western beach** in front of the cave, a place to level.
 - **The castle court is a boss place:** make sure there is room. (Measured: 60 m of free ground across, 38 m kept clean in front of the gate. Keep at least 50 m clean.)
 - **The castle is not entered from here,** it becomes a zone of its own.
-**Open, waits for his word** (don't build)
-- **The Drowned Keep** may move to the northwest shore between the two treasures [-215, -145], built into the cliff, so nobody sees how big it is and it looks drowned. Its old place would get something else.
-- **The village:** how a town is seen from higher up, for every town in the game.
-- **The grotto:** he wants the look of the old Vale's cavern ([-202, 0] in js/zones/bellwake.js), and asks: small, or larger with a loading screen?
-- **The way up to the Dandledown** [136, -182] and Orison's part in it.
+- **The Drowned Keep moves** (his yes, 3 pm) into the northwest cliff between the two treasure places, around [-200, -150]. The cliff is about 43 m tall there, from the shelf (47) to the shore (3). The whole cliff is the Keep: its broken tower stands out on top, its lower halls sit half in the water. The door stays at the top, locked: one climbs down inside later. Its old place [-166, -114] stays open ground, an event comes there one day.
+
+## Step 2, the beauty: the plan
+Shown to him on Dec 26, 3 pm. **He gives his go by pasting the start text into a new chat, so that chat doesn't stop and ask again.** What he hasn't answered yet is marked (Claude's pick): build it, and say so when you hand it over.
+1. **Changes to the shape first,** then `node tools/land/newvale.mjs` and `node tools/open/newvalewalk.mjs`:
+   - the Keep into the northwest cliff, as above
+   - the lookout and its path go. The rock itself may stay, as plain ground
+   - a hidden hollow behind the top waterfall [-91, -98] (a chest comes in step 3). The falls thicker at the top, thinner on the way down
+   - the grotto (Claude's pick): one medium cavern under the castle level, walked into from the forest at [138, -122], no loading screen (js/land/tunnels.js). It wears the look of the old Vale's cavern, he asked for that look by name. This replaces the hanging pool and the white quarry
+   - the village (Claude's pick): a small rocky cove behind the gate, with simple rooftops, chimney smoke and boat masts one sees from above. Only a shell, nobody gets in, the real village is a zone of its own. Pieces: js/packs/village.js, docs/PACKS.md. This can become the rule for every town
+   - at least 50 m of clean ground in front of the castle gate
+2. **The beauty, at the level of the Dandledown:** cliffs with real relief instead of painted walls, trees, bushes, flowers and grass, painted ground, sea, stream and falls, light and sky, castle, Keep, mill, bridges, pier, gate, the inside of the cave. Bellwake's own colors, its best trees and buildings. Good things around the mill.
+3. **The first look:** a scene over the land with the old title card. It plays only the first time a hero enters, any key ends it.
+4. **Smooth:** no more triangles than the Dandledown (middle of many views 781,000, heaviest 1,068,000), built.mjs 0, leaves never lower than 6.5 m over a path, no tree pops or vanishes.
+**Not in step 2:** creatures, bosses, chests, quests, dialogue, the wreck or any hint of it.
 
 ## How it hangs together
 | What | Where |
