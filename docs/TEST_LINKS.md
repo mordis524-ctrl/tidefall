@@ -42,8 +42,8 @@ Switch `nearWarrior`, off for everybody. What he said about the third one is in 
 
 | What | Link | Ask him | His answer |
 |---|---|---|---|
-| **The slim curved sword (Hook)** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=openCamera,nearWarrior&gear=Hook | 1. Does the third hit look right now? 2. Do all three still hit as well as before? 3. The slash (Triangle or Q) with both hands: better or worse? | |
-| **The giant sword (Riftbound)** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=openCamera,nearWarrior&gear=Riftbound | Does it feel like a big heavy sword now? | |
+| **The slim curved sword (Hook)** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=openCamera,nearWarrior&gear=Hook | 1. Does the third hit look right now? 2. Do all three still hit as well as before? 3. The slash (Triangle or Q) with both hands: better or worse? | Dec 26, 8:25 am: flows much better, feels really good, his body doesn't feel off. But this small curved sword still looks a little weird, maybe backwards. He really likes the idea of a samurai sword held that way |
+| **The giant sword (Riftbound)** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=openCamera,nearWarrior&gear=Riftbound | Does it feel like a big heavy sword now? | Dec 26, 8:25 am, about the big weapons in general: two hands clearly look best on them, "100% worth doing". They don't feel like they have any weight yet: maybe slightly slower attacks. To look into, he isn't sure he wants it now. Weighing, not decided: heavy weapons resting on the ground instead of going through it, and swings that rocks can block |
 | **The other giant sword (Second Pulse)** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=openCamera,nearWarrior&gear=Second%20Pulse | The same question | |
 | The big hammer, it drags behind him now | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=openCamera,nearWarrior&gear=Warhammer | Do you like the hammer dragging, too? | |
 
