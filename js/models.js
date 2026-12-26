@@ -145,7 +145,10 @@ function loadModel(key,def){
       c.tracks=c.tracks.filter(tr=>tr.name.endsWith('.quaternion')&&sceneM.getObjectByName(tr.name.slice(0,-11))&&!(o.upperOnly&&/Hips|UpLeg|Leg|Foot|Toe/.test(tr.name)));
       retarget(c,a.scene,sceneM);c.name=name;clips[name]=c;});})).then(()=>def.props&&mountProps(def,sceneM).catch(e=>console.warn('Weapon failed:',def.url,e))).then(()=>{def.ready=true;sendSoon(sceneM);});
   },undefined,err=>{def.failed=true;console.warn('Model failed, using fallback shape:',def.url);});}
-for(const key in MODELS)if(!ON_DEMAND.has(key))needModel(key);
+// SPEED: the Dandledown has creatures of its own and no townspeople, so of the bodies every land used to fetch it needs one: the sailor (the Ghost Shipmate of a soul).
+// The hero's own body is asked for by js/heroModel.js. Another land may only join after a look at who calls spawnModel there without asking first (Redmoon's people do).
+const LEAN=new URLSearchParams(typeof location==='undefined'?'':location.search).get('zone')==='bloomland'?new Set(['sailor']):null;
+for(const key in MODELS)if(!ON_DEMAND.has(key)&&(!LEAN||LEAN.has(key)))needModel(key);
 // Rigs made in different places can rest their bones at different angles. Apply each rotation relative to the
 // bone's resting angle (target rest * inverse(source rest) * key), so a clip from one rig plays upright on another.
 function retarget(clip,src,dst){const pre=new THREE.Quaternion(),q=new THREE.Quaternion();

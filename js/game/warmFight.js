@@ -21,7 +21,8 @@ import { BRAINS, bossScene, G, IS_TOWN, PARAMS, EDITING, bossType, bowM, dungeon
 function wanted() {
   if (IS_TOWN) return {};   // nobody fights here
   const n = {}, more = (type, k) => { for (const t of allFor(type, ZONE.id)) if (ENEMIES[t]) n[t] = Math.max(n[t] || 0, k); };
-  if (dungeon) for (const room of dungeon.rooms) for (const w of room.def?.waves || []) {
+  if (ZONE.visitors) for (const t of ZONE.visitors) more(t, 4);   // SPEED: a land with creatures of its own (js/zones/bloomland.js)
+  else if (dungeon) for (const room of dungeon.rooms) for (const w of room.def?.waves || []) {
     const sum = Object.values(w.mix).reduce((a, b) => a + b, 0);
     for (const t in w.mix) more(t, Math.min(8, Math.ceil(w.count * w.mix[t] / sum) + 1));
     if (w.elites) for (const t in w.eliteMix || {}) more(t, 2);
@@ -36,7 +37,7 @@ function wanted() {
 }
 
 // NEW LOOKS: named foes of the open world wear models of their own: drawn once like the rest, then let go
-const NAMED = ZONE.openVale ? NAMED_MODELS : ZONE.boss === 'hush' ? ['bossTroll'] /* THE HUSH: the Ice Giant falls in her entrance */ : [];
+const NAMED = ZONE.visitors ? [] : ZONE.openVale ? NAMED_MODELS : ZONE.boss === 'hush' ? ['bossTroll'] /* THE HUSH: the Ice Giant falls in her entrance */ : [];
 let acts = null, room = null, left = null, state = EDITING || PARAMS.has('nowarm') ? 'done' : 'wait', clear = null, list = null, warmed = null, tried = null;
 const t0 = performance.now(); let calm = 0, both = null, zone = null, dressed = null;
 export const WAIT = 25000;   // give a slow connection this long to bring the models (ms); after that a missing one shows as a simple shape
@@ -62,9 +63,9 @@ function last(may) {
   if (step === 0) { step = may() ? 1 : 9; if (step === 1) { warmHeroMark(true); return false; } }
   if (step === 1) { again(); shades = shadowSamples(scene, camera, glowTex); step = 2; return false; }                      // dressed for the pile, every paint asked for anew
   if (step === 2) { shades(); warmHeroMark(false); step = 3; return false; }
-  if (step === 3) { again(); kept = { p: camera.position.clone(), q: camera.quaternion.clone() }; heroStage.show({ isolate: true }); step = 4; return false; }
+  if (step === 3) { again(); kept = { p: camera.position.clone(), q: camera.quaternion.clone(), far: [] }; heroModel.body?.traverse(o => { if (o.isMesh && o.frustumCulled) { o.frustumCulled = false; kept.far.push(o); } } /* the stage's camera is still on its way: what he holds must be drawn anyway */); heroStage.show({ isolate: true }); step = 4; return false; }
   if (step < 6) { step++; return false; }
-  if (step === 6) { heroStage.hide(); camera.position.copy(kept.p); camera.quaternion.copy(kept.q); step = 7; return false; }
+  if (step === 6) { for (const o of kept.far) o.frustumCulled = true; heroStage.hide(); camera.position.copy(kept.p); camera.quaternion.copy(kept.q); step = 7; return false; }
   if (step < 9) { step++; return false; }
   return true;
 }

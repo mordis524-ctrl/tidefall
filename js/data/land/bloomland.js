@@ -16,7 +16,9 @@ export const CLOCK = [-96, -78], BARE = [114, -130], MILL = [8, -58], HOLLOW = [
 export const LEVELS = { clock: 24, bare: 36, mill: 34, hollow: -5 };
 // the brook, from under the falls to the lake: [x, z]
 export const BROOK = [[66, -26], [60, -18], [48, -9], [30, -6], [12, 2], [-8, 14], [-28, 16], [-48, 22], [-66, 34], [-82, 38], [-97, 47]];
-const toPath = (P, x, z) => { let m = 1e9, at = 0, run = 0; for (let i = 1; i < P.length; i++) { const [a, b] = P[i - 1], [c, d] = P[i], l2 = (c - a) ** 2 + (d - b) ** 2, l = Math.sqrt(l2), t = Math.min(1, Math.max(0, ((x - a) * (c - a) + (z - b) * (d - b)) / l2)), q = Math.hypot(x - a - (c - a) * t, z - b - (d - b) * t); if (q < m) { m = q; at = run + l * t; } run += l; } return [m, at / run]; };
+// how far (x, z) is from a line of points, and how far along it: [meters, 0 to 1]. Asked about 300,000 times while the land is built, so the pieces are worked out once per line
+const known = new WeakMap(), piecesOf = P => { let S = known.get(P); if (S && S.n === P.length) return S; const q = new Float64Array((P.length - 1) * 7); let run = 0; for (let i = 1, k = 0; i < P.length; i++, k += 7) { const [a, b] = P[i - 1], [c, d] = P[i], l2 = (c - a) ** 2 + (d - b) ** 2, l = Math.sqrt(l2); q[k] = a; q[k + 1] = b; q[k + 2] = c - a; q[k + 3] = d - b; q[k + 4] = l2; q[k + 5] = run; q[k + 6] = l; run += l; } known.set(P, S = { n: P.length, q, run }); return S; };
+const toPath = (P, x, z) => { const { q, run } = piecesOf(P); let m = Infinity, at = 0, bx = 0, bz = 0; for (let k = 0; k < q.length; k += 7) { const u = x - q[k], v = z - q[k + 1], t = Math.min(1, Math.max(0, (u * q[k + 2] + v * q[k + 3]) / q[k + 4])), e = u - q[k + 2] * t, f = v - q[k + 3] * t, d = e * e + f * f; if (d < m) { m = d; bx = e; bz = f; at = q[k + 5] + q[k + 6] * t; } } return [Math.hypot(bx, bz), at / run]; };
 // the brink: how far (x, z) is inside the edge of the land, in meters (below 0 = over the clouds)
 const EDGE = [[-60, 152], [-96, 126], [-150, 104], [-176, 60], [-182, 4], [-170, -44], [-160, -84], [-142, -116], [-128, -168], [-88, -196], [-34, -188], [14, -200], [52, -184], [84, -176], [112, -178], [146, -160], [156, -128], [150, -94], [170, -62], [184, -10], [176, 48], [152, 88], [98, 112], [60, 134], [44, 152]];
 const inEdge = (x, z) => { let c = false; for (let i = 0, j = EDGE.length - 1; i < EDGE.length; j = i++) { const [a, b] = EDGE[i], [u, v] = EDGE[j]; if ((b > z) !== (v > z) && x < (u - a) * (z - b) / (v - b) + a) c = !c; } return c; };
@@ -28,6 +30,8 @@ export const FORDS = [[-9.2, 14.7, .15], [-25.5, 15.9, -1.0]];
 // ---------- the ground ----------
 const SPINE = [[100, 5.5], [84, 5], [60, 5.4], [34, 4.4], [14, 3.2], [-4, 4.6], [-30, 9], [-60, 12.5], [-92, 17], [-104, 18.5], [-200, 21]];
 const shelfX = (n, z) => [80, 106, 133][n] + 5 * Math.sin(z * .055 + n * 1.7) + 2.2 * Math.sin(z * .17 + n);
+const RIDGE = [[62, -124], [74, -122], [89, -125.4]], RIDGE_WIDE = [[56, -124], [74, -122], [90, -126]], POOL = [[1, 6.5], [.9, 6.3], [.7, 5.4], [.45, 4.3], [.2, 2.8], [.08, 1.8], [0, 1.4]];
+const BEDS = FORDS.map(([a, b]) => [a, b, slope(POOL, 1 - toPath(BROOK, a, b)[1])]);
 function hills(x, z) {
   const n1 = noise(x / 27 + 5, z / 27 + 2), n2 = noise(x / 10 + 1, z / 10 + 8);
   let h = slope(SPINE, z) + 6 * (n1 - .42) + 1.1 * (n2 - .5);
@@ -49,14 +53,14 @@ function hills(x, z) {
   // Millstone Hill: the highest round hill (min(h, 8): until Dec 25 it lifted the whole land to 8 m, there were no waves in the Ribbons and Napwater lay under the grass)
   { const d = Math.hypot(x - MILL[0], z - MILL[1]) + 1.2 * Math.sin(Math.atan2(x - MILL[0], z - MILL[1]) * 3 + 1) * line(12, 30, Math.hypot(x - MILL[0], z - MILL[1])); h = Math.max(h, mix(LEVELS.mill, Math.min(h, 8), line(13, 51, d))); h = mix(h, LEVELS.mill, ease(15, 11, d)); }
   // the Bare Hill: a table of rock behind a gap, and one ridge that leads over
-  { const d = Math.hypot(x - BARE[0], z - BARE[1]) + 1.6 * Math.sin(Math.atan2(x - BARE[0], z - BARE[1]) * 5), [r, t] = toPath([[62, -124], [74, -122], [89, -125.4]], x, z);
+  { const d = Math.hypot(x - BARE[0], z - BARE[1]) + 1.6 * Math.sin(Math.atan2(x - BARE[0], z - BARE[1]) * 5), [r, t] = toPath(RIDGE, x, z);
     h = mix(h, 9, ease(46, 41, d)); h = mix(LEVELS.bare, h, ease(27, 30.5, d)); if (d > 23) h = mix(mix(27.5, LEVELS.bare, line(.08, .92, t)), h, ease(3.8, 5.8, r + .8 * (n2 - .5))); }
   // the Humming Hollow: a bowl sunk into the meadow, its cliff on the north side, open to the south-east
   { const dx = x - HOLLOW[0], dz = z - HOLLOW[1], d = Math.hypot(dx, dz * 1.15), a = Math.atan2(dx, dz), way = ease(1.05, .45, Math.abs(a - .75)), rim = 14 + 1.2 * Math.sin(a * 4);
     h = mix(LEVELS.hollow + .5 * (n2 - .5), mix(Math.max(h, 7.5 * ease(4, -10, dz)), h, way), mix(ease(rim, rim + 3.2, d), line(rim - 3, rim + 22, d), way)); }
   // the brook's bed, and the pool under the falls
-  { const [d, t] = toPath(BROOK, x, z); if (d < 17) { const bed = slope([[1, 6.5], [.9, 6.3], [.7, 5.4], [.45, 4.3], [.2, 2.8], [.08, 1.8], [0, 1.4]], 1 - t); h = mix(bed - .5, mix(Math.min(Math.max(h, bed + 1 - 4 * ease(LAKE.r + 9, LAKE.r + 1, Math.hypot(x - LAKE.at[0], (z - LAKE.at[1]) * 1.12))), bed + 1.6), h, ease(5, 17, d)), ease(1.3, 5, d)); } }
-  for (const [a, b] of FORDS) { const [, t] = toPath(BROOK, a, b), bed = slope([[1, 6.5], [.9, 6.3], [.7, 5.4], [.45, 4.3], [.2, 2.8], [.08, 1.8], [0, 1.4]], 1 - t); h = mix(bed - .06, h, ease(2.3, 4.2, Math.hypot(x - a, z - b))); }
+  { const [d, t] = toPath(BROOK, x, z); if (d < 17) { const bed = slope(POOL, 1 - t); h = mix(bed - .5, mix(Math.min(Math.max(h, bed + 1 - 4 * ease(LAKE.r + 9, LAKE.r + 1, Math.hypot(x - LAKE.at[0], (z - LAKE.at[1]) * 1.12))), bed + 1.6), h, ease(5, 17, d)), ease(1.3, 5, d)); } }
+  for (const [a, b, bed] of BEDS) { h = mix(bed - .06, h, ease(2.3, 4.2, Math.hypot(x - a, z - b))); }
   { const d = Math.hypot(x - 65, z + 25); h = mix(6.2, h, ease(4.5, 9, d)); }
   // the bluff the falls come down from
   { const d = Math.hypot(x - 73, (z + 45) * 1.05) + 1.3 * Math.sin(Math.atan2(x - 73, z + 45) * 4 + 1); h = mix(Math.max(h, 22 + 1.5 * (n1 - .5)), h, ease(10.5, 14, d)); }
@@ -151,7 +155,7 @@ const roadNear = (x, z, r) => roads.some(o => toPath(o.pts, x, z)[0] < o.w / 2 +
 function near(x, z, what) {      // no tree near a path, a camp, a boss, a view or anything one can find
   const t = what === 'tree', d = (p, r) => Math.hypot(p[0] - x, p[1] - z) < r;
   return bosses.some(b => d(b.at, b.r + (t ? 13 : 2))) || camps.some(c => d(c.at, t ? 8.5 : 5)) || spots.some(s => d(s.at, t ? 5 : 3)) || secrets.some(s => d(s.at, 3.5)) || FINDS.some(f => d(f.at, t ? 6 : f.room || 4)) || overlooks.some(o => d(o.at, o.room ?? (t ? 17 : 7)) || (t && z < o.at[1] + 2 && o.id === 'look' && Math.abs(x - o.at[0]) < 16 && z > 60))
-    || d(HOLLOW, 19) || (t && toPath([[56, -124], [74, -122], [90, -126]], x, z)[0] < 11) || d(LAKE.at, LAKE.r + 1) || d(FALLS, t ? 13 : 7) || d(TOOTH, 9) || toPath(BROOK, x, z)[0] < (t ? 6 : 3.4) || roadNear(x, z, t ? 2.6 : .9) || Math.abs(ground(x, z + 3) - ground(x, z)) > (t ? 1.8 : 9) || bridges.some(b => toPath([b.a, b.b], x, z)[0] < 6);
+    || d(HOLLOW, 19) || (t && toPath(RIDGE_WIDE, x, z)[0] < 11) || d(LAKE.at, LAKE.r + 1) || d(FALLS, t ? 13 : 7) || d(TOOTH, 9) || toPath(BROOK, x, z)[0] < (t ? 6 : 3.4) || roadNear(x, z, t ? 2.6 : .9) || Math.abs(ground(x, z + 3) - ground(x, z)) > (t ? 1.8 : 9) || bridges.some(b => toPath([b.a, b.b], x, z)[0] < 6);
 }
 for (const r of RIDES) spots.push({ id: 'seed.' + r.id, name: 'A giant seed', at: r.from, map: 'wing', small: true }), secrets.push({ id: 'down.' + r.id, at: r.to });
 const { plants, solids } = grow({ land: { mill: { at: MILL }, lion: CLOCK }, ground, inland, near, paths: [...roads.map(r => r.pts), ...ramps.map(r => r.pts)],

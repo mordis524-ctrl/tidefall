@@ -56,7 +56,8 @@ float tfRead(vec2 w,bool under){
   // ---- every program that places something in the world learns to read the heights ----
   const taught = new WeakSet(), told = new WeakSet(), source = gl.shaderSource.bind(gl), attach = gl.attachShader.bind(gl), use = gl.useProgram.bind(gl);
   gl.shaderSource = (shader, text) => {
-    if (gl.getShaderParameter(shader, gl.SHADER_TYPE) === gl.VERTEX_SHADER && /\bmodel(View)?Matrix\b/.test(text.replace(/uniform mat4 \w+;/g, '')) && /uniform mat4 modelMatrix;/.test(text) && !/tfLand/.test(text)) {
+    // SPEED: only vertex shaders hold that line, so the 300 others are not read any further (this took over a second behind the loading screen)
+    if (text.includes('uniform mat4 modelMatrix;') && !text.includes('tfLand') && gl.getShaderParameter(shader, gl.SHADER_TYPE) === gl.VERTEX_SHADER && /(?<!uniform mat4 )\bmodel(?:View)?Matrix\b/.test(text)) {
       const main = text.search(/void\s+main\s*\(/), end = text.lastIndexOf('}');
       const own = /#define USE_INSTANCING\b/.test(text) && /instanceMatrix/.test(text.slice(main));
       if (main > 0) { text = text.slice(0, main) + reader + text.slice(main, end) + lifter(own) + text.slice(end); taught.add(shader); }
