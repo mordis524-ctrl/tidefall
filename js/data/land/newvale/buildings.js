@@ -10,7 +10,7 @@ export const TINTS = {
 
 export const PLACES = {
   castle: { at: [0, -174], h: 68, yaw: 0, size: 1.35 },
-  keep: { at: [-166, -114], h: 45.6, yaw: 0 },
+  keep: { at: [-190, -148], h: 47, yaw: Math.atan2(-.677, -.736) },          // local z looks out to the sea, x runs along the cliff (+ = southwest). The sea lies 47 m below, KEEPAT in shape.js
   mill: { at: [-78, 58], h: 21, yaw: Math.PI / 4 },            // the sails look south-east
   gate: { at: [-186, 150], h: 3.2, yaw: Math.atan2(36, 8) },   // the flat face looks toward (-150, 158)
   crossing: { at: [136, -182], h: 68, yaw: 0 },
@@ -39,13 +39,15 @@ export const CASTLE = {
   bridges: [[0, 2, 33], [1, 3, 27]],                          // from tower, to tower, height of the walkway
 };
 
+// The Drowned Keep, a whole cliff: y = 0 is the shelf on top, y = -47 the sea. Its door is at the top on the land side and shut
 export const KEEP = {
-  tower: { r: 11, high: 30, low: 14, thick: 2.4 },            // high in the west, torn down toward the east
-  stump: { x: -12, z: 12.2, r: 6, high: 15, low: 8 },
-  door: { x: 12, w: 4, h: 6, porch: [7.4, 9] },
-  hall: { x: 15.6, z: -13.5, w: 15.6, d: 11 },
-  arm: [[-14.5, -2.5, 9, 3, 13], [-22.5, -3, 8, 3, 8.5], [-28, -3.2, 4, 3, 5]], // x, z, w, d, top: the wall to the cliff edge
-  fallen: [[5, 17, 6, 2.6, 2.2, .35], [19, 10, 4.6, 2.4, 1.9, -.6], [-7, -17.5, 5.4, 2.8, 2.4, .9], [20, 17.5, 2.6, 2.4, 1.5, .3]], // x, z, w, d, top, yaw
+  tower: { x: 0, z: -5, r: 10, high: 27, low: 12 },           // stands on the edge and runs all the way down into the water as a round bastion
+  stump: { x: -17.5, z: -3, r: 5, high: 9 },                  // a second tower, broken off low
+  wall: { x: 0, z: 4, w: 50, d: 6, top: 2.4 },                // the face of the halls in front of the cliff, its rest sticks out on top as a low wall
+  bastions: [[-23, 6, 4.6, -12], [23, 6, 4.6, -7]],           // x, z, r, top: round buttresses at both ends
+  hall: { x: 0, z: 11, w: 27, d: 9, top: -33 },               // the lowest hall steps forward, half in the water
+  court: [[-19, 19, 1.5, -40], [-11, 23, 1.4, -43], [12, 21, 1.5, -39], [20, 17, 1.6, -41.5], [4, 25.5, 1.2, -44.6]],      // broken pillars in the shallow water: x, z, r, top
+  door: { z: -15, w: 4, h: 6, porch: [7.4, 4, 9] },
 };
 
 export const MILL = { r: 5, r1: 3.5, wall: 15, tip: 20, hub: [15.6, 5.6], sail: 10, turn: Math.PI / 10, store: { x: -8.6, z: -.6, w: 9, d: 7, top: 3.4, ridge: 6.6 }, fence: [9.6, -1, 8, .3, 1.3] };
@@ -69,12 +71,10 @@ export const SOLIDS = [
   box('castle', C.hall.x, C.hall.z, C.hall.w, C.hall.d, C.hall.ridge),
   ...[...C.corners, ...C.gate.towers, ...C.towers].map(t => round('castle', t[0], t[1], t[2], t[4])),
   // the Drowned Keep
-  round('keep', 0, 0, K.tower.r, K.tower.high),
-  round('keep', K.stump.x, K.stump.z, K.stump.r, K.stump.high),
-  box('keep', K.door.x - 2, 0, 4, K.door.porch[0], K.door.porch[1]),
-  box('keep', K.hall.x, K.hall.z, K.hall.w, K.hall.d, 13),
-  ...K.arm.map(a => box('keep', ...a)),
-  ...K.fallen.map(a => box('keep', ...a)),
+  round('keep', K.tower.x, K.tower.z, K.tower.r, K.tower.high), round('keep', K.stump.x, K.stump.z, K.stump.r, K.stump.high),
+  box('keep', K.wall.x, K.wall.z, K.wall.w, K.wall.d, K.wall.top), box('keep', K.hall.x, K.hall.z, K.hall.w, K.hall.d, K.hall.top),
+  ...K.bastions.map(b => round('keep', ...b)), ...K.court.map(b => round('keep', ...b)),
+  box('keep', 0, K.door.z - .4, K.door.porch[0], K.door.porch[1], K.door.porch[2]),
   // the mill
   round('mill', 0, 0, M.r, M.tip),
   box('mill', M.store.x, M.store.z, M.store.w, M.store.d, M.store.ridge),

@@ -2,6 +2,7 @@
 // withTunnels(H, tunnels) takes what bakeHeights (heights.js) made and answers the same questions, with two layers where a tunnel runs:
 //   under = true means "on the tunnel's floor". Nobody passes it by hand: a follower remembers how each walker got there, like below a bridge.
 // A tunnel is a line of points [x, z, floor, half its width, height of its roof]. Its ends stand where the floor meets the ground outside.
+// `cap: true` = its last end is a dead end inside the hill, rounded: a hollow, a cavern.
 // A land with tunnels has no real bridges yet (both would fight over `under`): brooks are crossed on raised ground.
 export const SIDE = .55;          // nobody's middle comes closer to a wall
 const PORCH = .95;                // floor and ground closer than this = still outside, both are the same place
@@ -20,7 +21,7 @@ export function withTunnels(H, tunnels) {
     const room = new Float32Array(ni * nj).fill(-99), floor = new Float32Array(ni * nj), roof = new Float32Array(ni * nj), half = new Float32Array(ni * nj);
     for (let q = 1; q < L.length; q++) { const a = L[q - 1], b = L[q], dx = b[0] - a[0], dz = b[1] - a[1], l2 = dx * dx + dz * dz || 1e-9, r = Math.max(a[3], b[3]) + pad;
       const I0 = Math.max(0, Math.floor((Math.min(a[0], b[0]) - r - x0) / step) - i0), I1 = Math.min(ni - 1, Math.ceil((Math.max(a[0], b[0]) + r - x0) / step) - i0), J0 = Math.max(0, Math.floor((Math.min(a[1], b[1]) - r - z0) / step) - j0), J1 = Math.min(nj - 1, Math.ceil((Math.max(a[1], b[1]) + r - z0) / step) - j0);
-      for (let j = J0; j <= J1; j++) for (let i = I0; i <= I1; i++) { const x = x0 + (i + i0) * step, z = z0 + (j + j0) * step, raw = ((x - a[0]) * dx + (z - a[1]) * dz) / l2; if ((q === 1 && raw < 0) || (q === L.length - 1 && raw > 1)) continue; const t = raw < 0 ? 0 : raw > 1 ? 1 : raw, d = a[3] + (b[3] - a[3]) * t - Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t), k = j * ni + i;
+      for (let j = J0; j <= J1; j++) for (let i = I0; i <= I1; i++) { const x = x0 + (i + i0) * step, z = z0 + (j + j0) * step, raw = ((x - a[0]) * dx + (z - a[1]) * dz) / l2; if ((q === 1 && raw < 0) || (q === L.length - 1 && raw > 1 && !T.cap)) continue; const t = raw < 0 ? 0 : raw > 1 ? 1 : raw, d = a[3] + (b[3] - a[3]) * t - Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t), k = j * ni + i;
         if (d > room[k]) { room[k] = d; floor[k] = a[2] + (b[2] - a[2]) * t; roof[k] = floor[k] + a[4] + (b[4] - a[4]) * t; half[k] = a[3] + (b[3] - a[3]) * t; } } }
     return { ...T, line: L, i0, j0, ni, nj, room, floor, roof, half };
   });

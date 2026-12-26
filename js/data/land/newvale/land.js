@@ -1,6 +1,6 @@
 // THE NEW BELLWAKE VALE (switch `newBellwake`, off): everything about it as data. Shape: shape.js, colors: colors.js, buildings: buildings.js.
 // Step 1 of 3 is the shape: no enemies, no chests, no words. What each spot is for: docs/NEWBELLWAKE.md.
-import { ground, inland, inForest, toPath, dice, ease, COAST, RAMPS, STREAM, POND, BASINS, CAVE, CLEARING, ARENA, COURT, LOOKOUT, GROTTO } from './shape.js';
+import { ground, inland, inForest, toPath, dice, ease, COAST, RAMPS, STREAM, POND, BASINS, TUNNELS, COVE, CLEARING, ARENA, COURT, GROTTO } from './shape.js';
 import { PAINTS, SKINS, LOOK } from './colors.js';
 import { SOLIDS, BRIDGES, PIER } from './buildings.js';
 
@@ -10,9 +10,9 @@ const roads = [
   road([[30, 184], [30, 176], [18, 172], ...on('beachRoad'), [-20, 108], [10, 96], [44, 82], ...on('shelfRoad'), [38, -14], [22, -30], [16, -54], [28, -76], ...on('castleRoad'), [62, -138], [46, -131], [20, -129], [0, -130], [0, -138]], 5.6),      // from the boat to the castle
   road([[4, 172], [-40, 172], [-76, 168], [-97, 166.4], [-116, 163.7], [-146, 158], [-168, 154]], 4.2),                    // to the village
   road([[-20, 108], [-44, 92], [-62, 76], [-68, 66]], 3.8), road([[-52, 86], [-76, 92.6], [-90.5, 91.9], [-109.5, 90.1], [-136, 80], [-168, 52]], 3.4),       // the mill, and over the stream to the western meadow
-  road([[16, -54], [-14, -62], [-50, -57], [-82, -58.2], [-101, -59.8], [-122, -78], [-138, -96], [-146, -110]], 4),       // to the Keep
+  road([[16, -54], [-14, -62], [-50, -57], [-82, -58.2], [-101, -59.8], [-122, -78], [-138, -96], [-150, -112], [-164, -124], [-175.5, -132.5]], 4),       // to the Keep
   road([[-190, -94], [-176, -92], [-150, -88], [-130, -86]], 3), road(on('caveOut'), 3),
-  road([[0, -130], [-14, -112], [-29, -92], [-32, -78]], 3.4), road([[62, -138], [76, -156], [92, -170], [112, -180], [130, -183]], 3.4),      // the lookout, the way to the flower land
+  road([[62, -138], [76, -156], [92, -170], [112, -180], [130, -183]], 3.4),      // the way to the flower land
   road([[30, 176], [70, 174], [116, 166], [158, 146], [186, 128], [196, 112], [205, 96], [209, 82], [196, 66], [178, 58], [172, 42], [186, 28], [208, 24], [218, 10], [210, -2], [207, -12]], 3.4),       // through the forest
   road([[199, -52], [186, -68], [192, -86], [176, -98], [156, -92], [142, -84], [120, -80], [92, -76], [60, -82], [28, -76]], 3.2), road([[60, -8], [38, -14]], 5.6),
 ];
@@ -24,8 +24,8 @@ export const ROUTE = [[205, -28], [180, -22], [160, -6], [146, 16], [132, 40], [
 
 const spots = [      // `&spot=<id>` starts there
   { id: 'landing', name: 'The landing', at: [30, 208], map: 'anchor' }, { id: 'village', name: 'The way to the village', at: [-164, 156], map: 'arrow' }, { id: 'mill', name: 'Saffron Mill', at: [-62, 68], map: 'wheel' }, { id: 'meadow', name: 'The meadow', at: [10, 96] }, { id: 'arena', name: 'Brasscap’s field', at: [-35, -20], map: 'skull' },
-  { id: 'keep', name: 'The Drowned Keep', at: [-142, -112], map: 'tower' }, { id: 'castle', name: 'The castle', at: [0, -126], map: 'tower' }, { id: 'lookout', name: 'The lookout', at: [-32, -74], map: 'star', look: 170 }, { id: 'crossing', name: 'A closed way', at: [130, -180], map: 'arrow' },
-  { id: 'forest', name: 'The forest', at: [196, 112] }, { id: 'woods', name: 'The forest', at: [178, 58] }, { id: 'clearing', name: 'The clearing', at: [205, -8], map: 'flower' }, { id: 'grotto', name: 'A hollow in the rock', at: [140, -120] },
+  { id: 'keep', name: 'The Drowned Keep', at: [-172, -129], map: 'tower' }, { id: 'castle', name: 'The castle', at: [0, -126], map: 'tower' }, { id: 'crossing', name: 'A closed way', at: [130, -180], map: 'arrow' },
+  { id: 'forest', name: 'The forest', at: [196, 112] }, { id: 'woods', name: 'The forest', at: [178, 58] }, { id: 'clearing', name: 'The clearing', at: [205, -8], map: 'flower' }, { id: 'grotto', name: 'A way into the rock', at: [150, -112] }, { id: 'inGrotto', name: 'The grotto', at: [94, -145], under: true }, { id: 'hollow', name: 'Behind the water', at: [-92, -113], under: true }, { id: 'keepShore', name: 'The Keep from below', at: [-206, -163] },
   { id: 'cave', name: 'The cave below', at: [-250, 38], map: 'arrow' }, { id: 'inCave', name: 'Inside the cave', at: [-136, -28], under: true }, { id: 'caveTop', name: 'The cave above', at: [-212, -66] }, { id: 'falls', name: 'The falls', at: [-78, -78], map: 'drop' }, { id: 'strand', name: 'The western strand', at: [-256, 10] },
   { id: 'hideWest', at: [-253, -90] }, { id: 'hideNorth', at: [-155, -196] }, { id: 'hideEast', at: [205, -177] }, { id: 'hideSouth', at: [224, 112] },
 ];
@@ -52,9 +52,9 @@ const paintAt = (x, z) => { const h = ground(x, z) + 1.4 * (dice(Math.floor(x / 
 export const NEWVALE = {
   id: 'newBellwake', name: 'Bellwake Vale', start: [30, 214], bounds: [-300, -252, 294, 246], mapSize: 300, step: .5, lattice: 1.25, dab: 1.1,
   sea: -6, water: -.75, wild: ground, moon: [-.62, .60, .50], farFog: LOOK.fog.density, bossGround: ARENA.at,
-  outline: null, coast: COAST, stream: STREAM, pond: POND, basins: BASINS, tunnels: [CAVE],
+  outline: null, coast: COAST, stream: STREAM, pond: POND, basins: BASINS, tunnels: TUNNELS,
   terraces: [], stairs: [PIER, ...BRIDGES].map(b => ({ id: b.id || 'pier', kind: 'ramp', w: b.w, skin: b.id ? 'path' : 'plank', rail: 0, pts: [[...b.a, b.h[0]], [...b.b, b.h[1]]] })), ramps: RAMPS, roads, bridges: [], plots: [], solids, plants, spots, secrets: [], overlooks: [], camps: [], bosses: [], finds: [], rides: [],
-  forbidden: [ring(POND.at, POND.r - 2.5)],
+  forbidden: [ring(POND.at, POND.r - 2.5), ring(COVE.at, COVE.r + 4)],
   regions: [   // first match wins
     { id: 'clearing', name: 'The clearing', level: [1, 8], poly: ring(CLEARING.at, CLEARING.r + 4) }, { id: 'forest', name: 'The forest', level: [1, 8], poly: box(126, -160, 262, 116) }, { id: 'castle', name: 'The castle', level: [1, 8], poly: [[-170, -240], [170, -240], [170, -150], [104, -146], [50, -106], [0, -94], [-16, -66], [-48, -66], [-64, -96], [-120, -104], [-166, -150]] },
     { id: 'shelf', name: 'The high shelf', level: [1, 8], poly: box(-226, -160, 126, 14) }, { id: 'mill', name: 'Saffron Mill', level: [1, 8], poly: box(-110, 30, -44, 100) }, { id: 'meadow', name: 'The meadow', level: [1, 8], poly: box(-240, 0, 130, 140) }, { id: 'beach', name: 'The beach', level: [1, 8], poly: box(-320, -320, 320, 320) },
