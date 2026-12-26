@@ -213,7 +213,7 @@ def solve(cl):
                     x=p+d*Ln;v=v-d*((v-pv_)@d);st[b]=[x,v,p];B=about(p,between(bd,d))@B
                 D[b]=B
         if f>=0: out.append({b:D[b].copy() for b in ORD})
-    return out
+    return cl['after'](out) if cl.get('after') else out   # after: a last look over all pictures of the clip (a mane that must not cut the ground)
 HOLD={};FOLLOW={};HELD={};AXIS={};STICK=set()    # HOLD[end]=(bone,point): this hand stays on that bone. FOLLOW[end]=bone: rests with that bone. STICK: the end keeps the forearm's direction
 def _fr(a,b,pole):
     x=np.asarray(b,float)-a;x/=np.linalg.norm(x)+1e-12;y=np.cross(pole,x);y/=np.linalg.norm(y)+1e-9;m=np.eye(4);m[:3,0]=x;m[:3,1]=y;m[:3,2]=np.cross(x,y);m[:3,3]=a;return m
