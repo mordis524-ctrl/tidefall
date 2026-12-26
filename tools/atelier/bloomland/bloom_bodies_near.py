@@ -197,7 +197,7 @@ if 'kite' in TODO:
         pipe([(*zz(sail(x,.22),-.045),.034) for x in(.84,.42,0,-.42,-.84)],.034,'gold',.34,n=6,reg='wood',caps=(True,True),lo=.3)
         for p,r_ in((sail(0,.955),.064),(sail(.845,.22),.060),(sail(-.845,.22),.060)):orb(zz(p,-.045),(r_,r_,r_),lambda d:tint('gold',.52+.34*d.y),lambda d:at('wood',.3+d.x*.12,.5-d.y*.3),n=7,m=5)
         c=sail(0,.22)
-        for t in(.9,-.9):pipe([(*(c+Vector((sin(t+sg*.0)*.0+k*.055*(1 if t>0 else -1),k*.062,.004 if abs(k)<1.2 else -.05))),.017) for k in(-.9,0,.9)],.017,'cream2',.62,n=4,reg='weave',caps=(False,False),turns=.25)
+        for t in(.9,-.9):pipe([(*(c+Vector((k*.055*(1 if t>0 else -1),k*.062,.004 if abs(k)<1.2 else -.05))),.017) for k in(-.9,0,.9)],.017,'cream2',.62,n=4,reg='weave',caps=(False,False),turns=.25)
         for sd in(-1,1):                                                # two buttons that don't match. The bigger one hangs a little
             c=sail(sd*.23,.10 if sd>0 else .12)+Vector((0,0,.028));r_=.142 if sd>0 else .112;n_=12;rm=lambda q,z,v:[(c+Vector((sin(tau*i/n_)*r_*q,cos(tau*i/n_)*r_*q,z)),tint('gold',v+.18*cos(tau*i/n_-.6))) for i in range(n_+1)]
             grid([rm(1.22,-.045,.02),rm(1.04,.030,.20)],lambda i,j:at('dark',.5,.5),flip=(c.x,c.y,c.z-.5),ao=0);k0=len(faces)

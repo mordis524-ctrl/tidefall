@@ -3,6 +3,7 @@
 // before the first fight (see "Hiccups" in AGENTS.md).
 import * as T from 'three';
 import { NEW } from '../../data/newLooks.js';
+import { softSeed, seedPaint } from '../../fx/nearFoes.js';
 const MOST = 170, S = Math.sin, C = Math.cos;
 function seedShape() {                                                       // a stalk and an umbrella of seven rays, in its own colors
   const pos = [], col = [], put = (p, c) => { pos.push(...p); col.push(...c); }, GOLD = [.95, .55, .16], WHITE = [1, .93, .74], SHADE = [.80, .72, .92], N = 7;
@@ -10,16 +11,10 @@ function seedShape() {                                                       // 
   for (let i = 0; i < N; i++) { const a = i / N * 6.283, d = 3.1416 / N; put([0, .28, 0], WHITE); put([S(a - d) * .07, .31, C(a - d) * .07], SHADE); put([S(a) * .20, .36, C(a) * .20], WHITE); put([0, .28, 0], WHITE); put([S(a) * .20, .36, C(a) * .20], WHITE); put([S(a + d) * .07, .31, C(a + d) * .07], SHADE); }
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); return g;
 }
-// NEARFOES: from close by those seven rays are a paper star. The same seed out of the picture of the near bodies: hairs seen from above on a shallow cone, and the whole seed from the side on two crossed cards
-function softSeed() {
-  const pos = [], uv = [], put = (p, u, v) => { pos.push(...p); uv.push(u / 1024, v / 1024); }, quad = (a, b, c, d, x, y, w, h) => { put(a, x, y + h); put(b, x + w, y + h); put(c, x + w, y); put(a, x, y + h); put(c, x + w, y); put(d, x, y); };
-  for (const [a, b] of [[.15, 0], [0, .15]]) quad([-a, -.02, -b], [a, -.02, b], [a, .40, b], [-a, .40, -b], 770, 520, 124, 246);
-  for (let i = 0; i < 4; i++) { const a = i * 1.5708, b = a + 1.5708, r = .27, U = t => [896 + 126 * S(t) * 1.4142, 384 + 126 * C(t) * 1.4142]; put([0, .27, 0], 896, 384); put([S(a) * r, .37, C(a) * r], ...U(a + .7854)); put([S(b) * r, .37, C(b) * r], ...U(b + .7854)); }
-  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); return g;
-}
-const softPaint = () => { const map = new T.TextureLoader().load(new URL('../../../assets/models/blender/bloomland/bloom_near.webp', import.meta.url).href); map.flipY = false; map.colorSpace = T.SRGBColorSpace; return new T.MeshBasicMaterial({ map, color: '#e4d8c6', side: T.DoubleSide, transparent: true, depthWrite: false, toneMapped: false }); };
+// NEARFOES: from close by those seven rays are a paper star, so there the same seed comes out of the picture of the near bodies
+function paintedSeed() { const L = { pos: [], uv: [], col: [] }, g = new T.BufferGeometry(); softSeed(L, (x, y, z) => [x, y, z]); g.setAttribute('position', new T.Float32BufferAttribute(L.pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(L.uv, 2)); g.setAttribute('color', new T.Float32BufferAttribute(L.col, 3)); return g; }
 export function bloomTools(W) {
-  const mesh = new T.InstancedMesh(NEW.nearFoes ? softSeed() : seedShape(), NEW.nearFoes ? softPaint() : new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide, toneMapped: false, ...(NEW.openCamera ? { transparent: true, depthWrite: false } : {}) /* OPENCAM: this sort of thing is raised by the ground under each seed; the other sort by the ground at the middle of the map, so the seeds flew high in the sky (js/land/lift.js) */ }), MOST), list = [], o = new T.Object3D(); o.rotation.order = 'YXZ';
+  const mesh = new T.InstancedMesh(NEW.nearFoes ? paintedSeed() : seedShape(), NEW.nearFoes ? seedPaint('#e8dccb') : new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide, toneMapped: false, ...(NEW.openCamera ? { transparent: true, depthWrite: false } : {}) /* OPENCAM: this sort of thing is raised by the ground under each seed; the other sort by the ground at the middle of the map, so the seeds flew high in the sky (js/land/lift.js) */ }), MOST), list = [], o = new T.Object3D(); o.rotation.order = 'YXZ';
   mesh.frustumCulled = false; mesh.castShadow = false; mesh.userData.painted = mesh.userData.noOutline = true; W.scene.add(mesh); const DEEP = -70;
   const add = s => { if (list.length < MOST - 1) list.push({ t: 0, turn: Math.random() * 6.28, spin: 1 + Math.random() * 3, size: .9 + Math.random() * .5, ...s }); };
   W.seeds = {
