@@ -1,7 +1,7 @@
 # The new Bellwake Vale
 
 A full redesign of the first land, made for the camera behind the hero. Switch `newBellwake`, **off for everybody**. The old Bellwake (`js/zones/bellwake.js`) stays exactly as it is. Zone id `newBellwake`, code word in shared files `NEWVALE`.
-**Status: step 1 (shape) and step 2 (beauty) are built, he plays step 2 next. Step 3 (life) waits for his answers.**
+**Status: step 1 (shape) and step 2 (beauty) are built and played. Next: the touch-up, see "His walk through step 2". Step 3 (life) comes after that.**
 **To play:** `?play&zone=newBellwake&lvl=10&new=nearAll,newBellwake`. `&spot=<id>` starts somewhere else (ids: `spots` in land.js, for example `cave`, `inCave`, `clearing`, `castle`, `keep`, `keepShore`, `mill`, `inGrotto`, `hollow`).
 
 ## The owner's words (Dec 26)
@@ -50,6 +50,17 @@ Shown to him on Dec 26, 3 pm. **He gives his go by pasting the start text into a
 4. **Smooth:** no more triangles than the Dandledown (middle of many views 781,000, heaviest 1,068,000), built.mjs 0, leaves never lower than 6.5 m over a path, no tree pops or vanishes.
 **Not in step 2:** creatures, bosses, chests, quests, dialogue, the wreck or any hint of it.
 
+## His walk through step 2 (Dec 26, 5:32 pm): one more pass before the life
+**Good:** "pretty happy with most of that", no lag, "FPS stayed really high". The Keep by the water: "absolutely amazing. I love that." **Leave the Keep's look alone.** He didn't get to every place. Creatures come later: "We want zones to run ready first."
+**To do, his words:**
+1. **Holes:** "in some areas you see through the earth", and "when you get close to the mountainside, you can clip through them completely". He named no spots. What the code shows: the camera only learns the simple far cliffs (`ROCK` in js/openCamera/index.js knows `nv:cliffsFar`, not `nv:cliffs`), the hero is only stopped by the heights and not by the drawn rock, and the old tests ran mostly along roads. So: a test that pushes hero and camera against every cliff, from below, from above and with jumps, and measures against the rock that is DRAWN. Four pieces one can walk .7 to 1.3 m into: [65, -219], [-112, 133], [-39, -228], [-149, -130].
+2. **Another pass to make it prettier.**
+3. **A bigger wow, like the Dandledown's.** His idea: the castle. "It's the Castle of the Mad King", so "a little bit more dark and menacing". **Players never read or hear "Mad King"**, that sounds like Game of Thrones. The name isn't in the story document yet, how the castle and Orren fit it is open.
+4. **The first look, new:** one way instead of four shots. The camera starts down at the bottom, works its way up to the castle, and the name comes at the castle.
+5. **The title card:** it may stay, but the bells go ("we don't really have any bells"). They hang left and right of the letters and in the pavilions behind (assets/art/titles/bellwake*.webp). The old Bellwake keeps its own card, the new one gets a file of its own.
+**Claude's pick for the wow (9 out of 10, he hasn't answered):** the contrast. The Vale stays bright and pink, and above it stands a dark castle under its own storm cloud, one lit window, seen from nearly everywhere. The higher one climbs, the colder the light gets. Change light, color, sky and torn cloth first, not the building's shape.
+**Also seen:** he notices how things change size with distance. Those are the flowers: the far clumps shrink away between 25 and 18 m while the real ones grow between 27 and 21 m (js/land/bloom/coverNear.js). It saves drawing, not memory. Make the change harder to see.
+
 ## How it hangs together
 | What | Where |
 |---|---|
@@ -80,7 +91,7 @@ Shown to him on Dec 26, 3 pm. **He gives his go by pasting the start text into a
 **Step 2, the beauty: done, waits for the owner (Dec 26, evening). Claude's score 8.5 out of 10.**
 - Everything in the plan above is built, both of Claude's picks too (the grotto cavern without a loading screen, the village as a shell in a cove).
 - 166,000 square meters to walk on, 463 trees. Triangles on 90 random views: middle 632,000, heaviest 999,000 (Dandledown 781,000 and 1,068,000). The first look goes up to about 1,080,000 for a moment.
-- built.mjs 0 at three starting places, leaks.mjs flat over 5 minutes, every road, the cave, the grotto and the hollow run by script, 540 jumps, nobody stuck or out of the world, camera never inside rock.
+- built.mjs 0 at three starting places, leaks.mjs flat over 5 minutes, every road, the cave, the grotto and the hollow run by script, 540 jumps, nobody stuck or out of the world. **The camera test was too kind:** it ran along the roads and only knew the simple cliffs. The owner went through cliffs, see his walk above.
 - **Weak:** without creatures the middle of the meadow and the shelf are still quiet. Cliffs far off are simpler than close by, one can see the change when one looks for it. The crystal caps look like mushrooms from far away. The village can't be entered. No sounds of its own. Dying anywhere puts one back on the pier.
 - **Not checked:** a person playing, **real FPS**, controller, two players, adblock.mjs (its module is missing).
 - **Not used on purpose:** the boatbuilder's house (docs/PACKS.md). The shell is only seen from above and far off; the house belongs into the real village.

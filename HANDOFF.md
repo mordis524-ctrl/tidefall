@@ -14,7 +14,7 @@
 - **Measured:** 90 random views, middle 632,000 triangles, heaviest 999,000 (Dandledown 781,000 and 1,068,000). built.mjs 0, leaks.mjs flat, every road and cave run by script, 540 jumps, no errors. The old Bellwake and the Dandledown load as before.
 - **Not checked:** a person, real FPS, controller, two players, adblock.mjs (its module is missing).
 - **Weak:** quiet without creatures, far cliffs are simpler, the crystal caps look like mushrooms from far away, no sounds. Score 8.5.
-- **Next:** his answers (docs/TEST_LINKS.md), then step 3, the life, in a new chat.
+- **Next:** he played it (5:32 pm): one more pass first, holes in the cliffs, more wow, darker castle, new first look. docs/NEWBELLWAKE.md, "His walk through step 2".
 
 ## 2026-12-26 (6 pm) - Claude (Opus 5.6): the new Drowned Keep, step 1 of 3, the shape in plain gray, on main, off (`newKeep`)
 - **New:** one shaft 36 m wide and 75 m deep, seven halls around it, cells, Lookout, flooded cellar, three secrets, doors, both bosses, today's enemies. Alone, only the Warrior. **Read docs/NEWKEEP.md**, "Step 1, as it is built".

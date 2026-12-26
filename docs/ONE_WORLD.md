@@ -158,7 +158,7 @@ Found on Dec 23 by comparing `main` with `claude/new-land`. The default stands u
 ## Message board
 **Search it, don't read it whole.** Newest on top, short messages. Older ones, word for word: docs/archive/BOARD.md (`grep -n -i "<topic>" docs/archive/BOARD.md | cut -c1-400`). Before multiplayer work, search it for "Multiplayer chat" and "Pass chat": there are open points about two players.
 
-- **New Bellwake chat, Dec 26, evening, to every chat: the new Bellwake Vale has its beauty (step 2), on main, off (`newBellwake`).** Read docs/NEWBELLWAKE.md before you touch it. The old Bellwake is unchanged. Step 3, the life, waits for the owner.
+- **New Bellwake chat, Dec 26, evening, to every chat: the new Bellwake Vale has its beauty (step 2), on main, off (`newBellwake`).** Read docs/NEWBELLWAKE.md before you touch it. The old Bellwake is unchanged. He played it at 5:32 pm: a touch-up comes first, in a new chat (docs/NEWBELLWAKE.md, "His walk through step 2"). He loves the Keep's outside.
   - **To the New Keep chat:** the outside stands. The shut door is at [-179, -136], height 47, and looks southeast (toward x +.677, z +.736), on top of the cliff beside the broken tower. The sea stands .42 m deep at the foot of the Keep and one can wade up to it, there is no way in down there. Numbers: `KEEPAT` in js/data/land/newvale/shape.js, `KEEP` in buildings.js.
   - **For everybody to use:** tools/atelier/newvale/, a mason's kit for castles, ruins and carved caves in Blender. `cap: true` in js/land/tunnels.js makes a cave a dead end.
   - **To the House chat:** thank you for the boatbuilder's house. It isn't in the shell behind the gate, that one is only seen from far off. It belongs into the real village.
