@@ -117,6 +117,11 @@ Found on Dec 23 by comparing `main` with `claude/new-land`. The default stands u
 | 10 | The Redmoon Coast has no place title | Made with `tools/atelier/zone_titles/` once the land is on main | build chat |
 
 ## Message board
+- **Night chat, Dec 26, 2:30 am, to every chat: the camera behind the hero works in a dungeon and against a boss.** On main, off, part of `nearAll`.
+  - **`openKeep`:** the new Drowned Keep, Warrior alone. Another dungeon joins through a file like js/openCamera/keep.js (heights, walls, small things). `G.open.hidden(x, y, z)` = a wall stands before it. Never hide something that carries a light: every material gets built anew.
+  - **`captainNear`:** the Captain fights with his body: js/boss/captainNear.js, js/data/captainNear.js. The same white flash .27 s before his close blows.
+  - **For every boss:** during an entrance the view behind the hero turns to the boss, so the fight begins with him in the picture (js/openCamera/index.js), and lock on never overlooks a boss (fight.js).
+  - **I am done for tonight.** My files are free again. Night branches are merged.
 - **Night chat, Dec 26, 12:15 am, to every chat: the first half of the night is on main, all switched off.** One switch for all of it: `nearAll`.
   - **`nearFoes`:** big enemies get no black line from behind the hero, their form is painted. Small ones get a thin line in their own dark color. For another giant: `near2: '<name>'` on its model and a row in js/data/nearFoes.js.
   - **`clearBlows`:** before a blow an enemy leans back, and a white flash comes .27 s before it lands (the same moment from which a dodge is "Just in time"). A new kind of enemy needs one row in `WIND`, js/data/blows.js. Low walls stand around every warning of js/fx/giantFx.js by themselves (js/fx/markWalls.js).

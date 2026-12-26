@@ -11,7 +11,10 @@ Every switch is off for everybody. `nearAll` turns all of them on together, so o
 
 | What | Link | Ask him | Score | His answer |
 |---|---|---|---|---|
-| **The Dandledown with everything new** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll | Walk through the flowers first. Is this the look you want? | 8, Claude alone | |
+| **The Captain, made again for this camera** (you start just before his yard) | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=5&new=nearAll&room=7 | Can you tell from his body what he is about to do? Too hard, too easy, or right? | 8 | |
+| The Captain as he was, to compare | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=5&new=nearAll&old=captainNear&room=7 | Is the new one better? | | |
+| **The whole Drowned Keep from behind the hero** | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=5&new=nearAll | Walk from the beach to the Captain. Does the camera ever annoy you, and where? | 8.5 | |
+| **The Dandledown with everything new** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll&fps | Walk through the flowers first. Is this the look you want? | 8, Claude alone | |
 | **The lion, close by** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=17&new=nearAll&noarrival&spot=knoll | Do you like him better without the black line? | 8.7 | |
 | The lion as he was, to compare | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=17&new=nearAll&old=nearFoes&noarrival&spot=knoll | | 5.5 | |
 | **Beat him** | the first lion link | Does he look like a big tired lion with all his legs now? | 8.8 | |
