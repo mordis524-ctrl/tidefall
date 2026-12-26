@@ -6,8 +6,9 @@ A camera behind the hero, 3-hit attacks and a jump. Only in the Dandledown, only
 
 ## His rules for this test
 - Pressing and holding both always work, no setting. Three hits, the third is the big one. Light and heavy can be mixed. A good rhythm gives 10% more, holding has no punishment, nothing breaks the row.
+- **No heavy attack** (Dec 25, 7:28 pm: "I don't think it's necessary at all"). It is gone from the code too; the table and the evening notes below still speak of it.
 - No parry, no block. A dodge at the last moment gives a small bonus. Enemies come from all sides at once. Holding does as much damage as the automatic swing does now.
-- Controller first. No harm from falling, no invisible walls in the air. Nobody gets stuck.
+- Controller first. **Falling is real** (6:40 pm): over any edge, on foot or with a jump, nobody is put back up; a long fall hurts, too far is death. No invisible walls in the air. Nobody gets stuck.
 - The old game stays exactly as it is. Merge only with the switch off. Read the board in docs/ONE_WORLD.md before every push.
 - His hands decide, not our scores.
 
@@ -43,6 +44,18 @@ All tools need `THREE_DIR` or three@0.170.0 in /home/claude/cdn (`npm i three@0.
 
 (Measured with the camera at 6.5 m. It stands at 8 m since Dec 25, 6 pm, which changes little.)
 
+## Dec 25, night: third version
+His words after the second one (7:08 pm): "feels a lot better", still clunky, "shoulders feel really stiff", exploring "a million times better", combat "okay, not amazing", the weapons look really bad from here.
+- **Why he was stiff, measured:** in every swing hips, chest, shoulder and arm were fastest in the very same moment (0.117 s). Now hips .04, shoulder .09, arm and blade .14 to .18. tools/open/moves.py `flow` does it (`LEAD`, `GAIN`), clips run at 60 pictures a second instead of 30, and the wrist and elbow no longer snap over in one picture (it was up to 180 degrees).
+- **Moves join without a jump:** body.js, hips first, then back, then arms (`IN`, `OUT`). Before, a new swing during the fade of the last one jumped.
+- **Springs on top of everything:** js/openCamera/sway.js, numbers `SWAY`. Head first into a turn, back and arms swing out when he starts, stops, turns, spins, hits or is hit. Works with any body that has these bones.
+- **The stop of a hit was a stutter:** `hold` in visuals.impact holds the whole picture and then lets it jump. Not used here any more. Now only he and the one he hit stand still (`LAND`), and he catches up afterward.
+- **Hits:** pushed along the cut, the third throws small ones up, the view gives way along the cut (`O.nudge`), the ribbon hangs on the blade itself (js/fx/heavyTrail.js), sounds vary. Why: docs/research/22-hits-that-land.md.
+- **His layout (7:33 pm):** Square hits, X interacts and jumps, Circle dashes, Triangle = ability 1, R1 potion, R2 ultimate, L2 held + Triangle or Circle = abilities 2 and 3. `more+north` in `PAD`. L2 + X, L2 + Square, L1 and the cross to the right are free. Saved under a new name (`tf_open_buttons2`), so old choices don't get in the way.
+- **Falling:** `FALL` in openCombat.js: free up to 4 m, dead from 14 m, in between up to 85%. On foot he has to run against an edge for .16 s, and never in the middle of a swing or a dash.
+- **Tests:** combo, move and falls .mjs (no browser), input.mjs with the new parts hit, cliffs and edge.
+- **Not scored by a blind helper.** His hands decide.
+
 ## Dec 25, evening: his first run, and what came of it
 He played it: 118 FPS on average, 24 hiccups, the worst 938 ms ("building new effects"). **His words:** the body is clunky, camera a bit too close, combat okay, "I'm fine with any redoing if the game looks as beautiful as it did when I could look around". He asked whether jump and the heavy hit are needed at all.
 - **Hiccups:** `node tools/open/late.mjs real` fights in all 19 camps after a slow download: nothing is built late. The FPS meter counted what happens behind the loading screen; it no longer does, and every hiccup says when it was. **Ask him for a new photo.**
@@ -68,7 +81,9 @@ After round 3 only: less glow on the third hit, heavy arcs that are seen from be
 **Still weak:** rock changes color at hard edges · flowers look like stickers up close · enemies and hero in one small knot · pale warnings on white flowers · a bank of grass can hide his legs · a rock close to the lens fills a corner · too much on the screen (bar, buttons, name of the place).
 
 ## Next
-1. His answers to the second version come first (docs/TEST_LINKS.md). Then decide: jump yes or no, heavy yes or no, dash on L1 or by double tap.
-2. Not built: far trees as flat pictures with a soft change (dandelion heads are flat already; "gold far" and the thin stalks are left, about 150k triangles), plants that rise near the hero, a dodge of his own, a skirt that follows the swings, a dummy that hits back, the plain 1 km land for measuring speed.
-3. The inventory for this camera and a controller: his wish, not part of this test. The hero stands too small there.
-4. New hero models for the near view: his wish, part of the plan for the whole game.
+1. His answers to the third version (docs/TEST_LINKS.md).
+2. **Weapons for this camera:** ChatGPT makes three swords (branch `chat/closeup-weapons`): starter, middle, boss drop, real metal. The owner's own Riftbound is the top end. Our Broadsword's blade is 19 cm wide, a real one about 5. Claude reviews them and puts them in.
+3. New Warrior body and moves: branch `hero-models`. The order of the swing (hips, chest, shoulder, arm, blade) goes for those too.
+4. A fight beside a cliff where a push can throw him down: his idea, for later.
+5. Not built: far trees as flat pictures with a soft change (dandelion heads are flat already; "gold far" and the thin stalks are left, about 150k triangles), plants that rise near the hero, a skirt that follows the swings, a dummy that hits back, the plain 1 km land for measuring speed.
+6. The inventory for this camera and a controller: his wish, not part of this test. The hero stands too small there.

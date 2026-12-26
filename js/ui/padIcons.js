@@ -30,6 +30,7 @@ const draw = (s, fill, grow = 0) => s.c ? `<circle cx="${s.c[0]}" cy="${s.c[1]}"
   : s.r ? `<rect x="${s.r[0] - grow}" y="${s.r[1] - grow}" width="${s.r[2] + grow * 2}" height="${s.r[3] + grow * 2}" rx="${s.r[4] + grow}" fill="${fill}"/>`
   : `<rect x="${s.o[0] + s.o[5] / 2}" y="${s.o[1] + s.o[5] / 2}" width="${s.o[2] - s.o[5]}" height="${s.o[3] - s.o[5]}" rx="${s.o[4] - s.o[5] / 2}" fill="${grow ? INK : '#12305a'}" stroke="${fill}" stroke-width="${s.o[5] + grow * 2}"/>`;
 export function padIcon(name, { cls = '' } = {}) {
+  if (name.includes('+')) return name.split('+').map(n => padIcon(n, { cls: cls + ' pad-two' })).join('');          // OPENCAM: 'l2+north' = hold one, press the other
   const S = SHAPES[name]; if (!S) return ''; const [a, b] = LIT[name] || PLAIN, id = 'pad-' + name;
   return `<svg class="pad-ic ${cls}" viewBox="-1.6 -1.6 27.2 27.2" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>`
     + S.filter(s => !s.hole).map(s => draw(s, INK, 1.5)).join('') + S.map(s => draw(s, s.hole ? INK : s.lit ? `url(#${id})` : s.body ? '#8fc6d8' : '#6f9fb8')).join('')
@@ -38,7 +39,7 @@ export function padIcon(name, { cls = '' } = {}) {
 
 // The same as letters of our own font, in a corner of the alphabet nobody else uses
 export const FIRST = 0xE0A0;
-export const glyph = name => { const i = NAMES.indexOf(name); return i < 0 ? '' : String.fromCharCode(FIRST + i); };
+export const glyph = name => { if (name.includes('+')) return name.split('+').map(glyph).join('');/* OPENCAM */ const i = NAMES.indexOf(name); return i < 0 ? '' : String.fromCharCode(FIRST + i); };
 export const isGlyph = /[\uE0A0-\uE0BF]/;
 export const withGlyphs = text => text.replace(/\{(\w+)\}/g, (all, k) => glyph(k) || all);
 export const shown = what => glyph(SHOWN[what] || what);

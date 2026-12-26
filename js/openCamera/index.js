@@ -2,7 +2,7 @@
 // only for the Warrior, only alone; everywhere else G.open stays null and none of this runs. Notes: docs/OPEN_CAMERA.md. Numbers: js/data/openCamera.js, openCombat.js.
 //   rig.js      where the camera stands (pure)          solid.js   what it must not go through (pure)
 //   combo.js    the 3-hit attack (pure)                 fight.js   who is hit, stepping up, lock on, late dodges
-//   jump.js     jumping and never being stuck           body.js    how the Warrior's body moves in all of this
+//   jump.js     jumping, falling, never being stuck     body.js    how the Warrior's body moves in all of this          sway.js   what makes it soft (pure)
 //   hands.js    mouse, keys and controller              screen.js  buttons on the screen, settings          hide.js   what stands behind a hill isn't drawn
 //   tidy.js     what the dead leave on the graphics card  lighter.js  smaller pictures for the windmill
 import * as THREE from 'three';
@@ -14,6 +14,8 @@ import { menuOpen } from '../menus.js';
 import { holds as titleHolds } from '../zoneTitle/zoneTitle.js';
 import { up as coverUp } from '../ui/loading.js';
 import { SCHEME } from '../data/openCamera.js';
+import { LAND } from '../data/openCombat.js';
+import { graphics } from '../graphics/preferences.js';
 import { createRig, turned, wrap } from './rig.js';
 import { createSolid } from './solid.js';
 import { createFight } from './fight.js';
@@ -80,9 +82,12 @@ export function createOpen(game) {
       const u = rig.yaw / DEG, k = O.hands.pad ? O.hands.side * (O.screen.settings.follow ? 1.5 : 1) : (O.run.dir.x * Math.cos(u) + O.run.dir.z * Math.sin(u)) * O.run.pace * 1.7; swing += (k - swing) * (1 - Math.exp(-d * 5)); rig.drift(swing * C.swing * d); } else swing = 0;
     const S = O.screen.settings; rig.step(d, { x: P.x, z: P.z, y, vx: O.jump.air ? 0 : v.x, vz: O.jump.air ? 0 : v.z, far: S.far, fov: S.fov, fight: calm > 0, crowd: Math.min(1, Math.max(0, near - 3) / 5) }); return true;
   }
-  O.place = cam => { const o = rig.out; cam.position.set(o.x, o.y - lift.base, o.z); cam.rotation.set(-o.pitch / DEG, -o.yaw / DEG, 0, 'YXZ'); if (Math.abs(cam.fov - o.fov) > .02) { cam.fov = o.fov; cam.updateProjectionMatrix(); } };
+  // a blow that lands: the view gives way a little along the cut and comes back. The camera itself never stops and never moves from its place
+  const give = { x: 0, vx: 0, y: 0, vy: 0 }; O.nudge = (yaw, dip) => { const w = LAND.back.beats * 6.2832; give.vx += yaw * w; give.vy += dip * w; };
+  function giveWay(d) { const w = LAND.back.beats * 6.2832; for (let left = Math.min(d, .1); left > 1e-6;) { const h = Math.min(left, 1 / 240); for (const a of ['x', 'y']) { give['v' + a] += (-w * w * give[a] - 2 * LAND.back.loose * w * give['v' + a]) * h; give[a] += give['v' + a] * h; } left -= h; } }
+  O.place = cam => { const o = rig.out, k = graphics.reduceShake ? 0 : 1; cam.position.set(o.x, o.y - lift.base, o.z); cam.rotation.set(-(o.pitch + give.y * k) / DEG, -(o.yaw + give.x * k) / DEG, 0, 'YXZ'); if (Math.abs(cam.fov - o.fov) > .02) { cam.fov = o.fov; cam.updateProjectionMatrix(); } };
   Object.defineProperties(O, Object.getOwnPropertyDescriptors({      // not Object.assign: that would ask `flying` and `aiming` only once
-    camera(d) { if (ended || !step(d)) return false; O.place(camera); return true; },
+    camera(d) { if (ended || !step(d)) return false; giveWay(d); O.place(camera); return true; },
     // the ground moved up or down a little since the camera was placed: put it right before anything is drawn (js/land/bloom/index.js)
     settle(cam) { if (ended) return; O.place(cam); const hide = rig.out.dist < C.fade && !O.jump.dark; if (hide !== O.hidden) { O.hidden = hide; if (heroModel.body) heroModel.body.visible = !hide; } cardYaw.value = rig.out.yaw / DEG; heroFar.value = rig.out.dist; fightLow.value += ((calm > 0 ? 1 : 0) - fightLow.value) * (1 - Math.exp(-dt * 4)); if (scene.fog) scene.fog.density = land.farFog; O.screen.bars(cam); O.fight.draw(cam); O.screen.step(dt); },
     walk: () => O.fight.walk(), get flying() { return O.jump.air; }, get aiming() { return O.fight.aiming; },

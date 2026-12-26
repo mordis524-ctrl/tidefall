@@ -1,63 +1,98 @@
 // OPEN CAMERA, the Warrior's body: lays the new moves (assets/models/open/warrior_moves.json, made by tools/open/moves.py) over whatever his own animation
 // does. Nothing of his model or of js/heroModel.js is changed: his bones are bent after his own animation and put back before the next one.
-// While he runs, his legs keep running and only the upper half strikes.
+// While he runs, his legs keep running and only the upper half strikes. A move takes over from the hips upward and leaves him the same way, so nothing starts or
+// stops all at once. On top of everything lie the springs of sway.js. When a blow lands, only he and the one he hit stand still for a moment (`freeze`).
 import * as THREE from 'three';
-import { SWINGS } from '../data/openCombat.js';
+import { LAND, SWAY, SWINGS } from '../data/openCombat.js';
+import { createSway } from './sway.js';
+import { heavyTrail } from '../fx/heavyTrail.js';
+import { WEAPONS } from '../weapons.js';
 
-const FILE = new URL('../../assets/models/open/warrior_moves.json', import.meta.url).href, LEGS = /(UpLeg|Leg|Foot|ToeBase)$/, IN = .055, OUT = .2, clamp = k => Math.min(1, Math.max(0, k)), soft = k => k * k * (3 - 2 * k);
-// the painted arc of each swing: span and tilt decide which way it runs. right = his right hand side
+// IN and OUT: hips and legs, the back, arms and head: [wait, seconds]
+const FILE = new URL('../../assets/models/open/warrior_moves.json', import.meta.url).href, LEGS = /(UpLeg|Leg|Foot|ToeBase)$/, IN = [[0, .055], [.012, .065], [.026, .075]], OUT = [[0, .20], [.03, .22], [.07, .26]], clamp = k => Math.min(1, Math.max(0, k)), soft = k => k * k * (3 - 2 * k);
+// what one sees of a swing is a ribbon that hangs on the blade itself (js/fx/heavyTrail.js). The painted arc in front of him is only a thin hint of how far it reaches: span and tilt decide which way it runs. right = his right hand side
 const ARCS = {
-  light1: { radius: 2.35, span: 2.5, rise: -1.5, height: 1.15, sweep: .9, duration: .26, thickness: .40 }, light2: { radius: 2.4, span: -2.6, rise: .25, height: 1.12, sweep: -.9, duration: .26, thickness: .40 },
-  light3: { radius: 2.95, span: 3.6, rise: -.2, height: 1.0, sweep: 1.5, duration: .40, thickness: .50 }, heavy1: { radius: 2.9, span: 1.7, rise: 2.3, height: 1.25, sweep: .1, duration: .32, thickness: .50 },
-  heavy2: { radius: 3.0, span: -4.2, rise: .3, height: .95, sweep: -1.9, duration: .42, thickness: .52 }, heavy3: { radius: 3.2, span: 2.3, rise: 2.5, height: 1.4, sweep: .1, duration: .38, thickness: .60 },
-  airLight: { radius: 2.6, span: 3.0, rise: -.4, height: 1.1, sweep: 1.2, duration: .30, thickness: .42 }, airHeavy: { radius: 3.0, span: 1.9, rise: 2.4, height: 1.3, sweep: .1, duration: .34, thickness: .55 },
+  light1: { radius: 2.1, span: 2.5, rise: -1.5, height: 1.0, sweep: .9, duration: .20, thickness: .15 }, light2: { radius: 2.1, span: -2.6, rise: .25, height: 1.0, sweep: -.9, duration: .20, thickness: .15 },
+  light3: { radius: 2.65, span: 3.6, rise: -.2, height: .9, sweep: 1.5, duration: .28, thickness: .22 },
+  airLight: { radius: 2.3, span: 3.0, rise: -.4, height: 1.0, sweep: 1.2, duration: .22, thickness: .17 },
 };
 // light ones are blue, the big ones gold with a white edge: thick enough to stand out against a field of flowers
 const BLUE = { color: [.10, .50, 1.35], edge: [2.6, 2.9, 3.1], glow: 1, echoes: 1, echoWidth: .10 }, GOLD = { color: [1.15, .36, .03], edge: [1.7, 1.25, .55], glow: 1, echoes: 1, echoWidth: .12 };
 export function createBody(O) {
-  const { game, player } = O, { heroModel, visuals, ringFx, burst, warSwing } = game, clips = {}; let names = null, bones = null, owner = null, run = 0, w = 0, now = null, away = 0, held = null;
-  const from = [], base = [], hipBase = new THREE.Vector3(), hipFrom = new THREE.Vector3(), hipNow = new THREE.Vector3(), q = new THREE.Quaternion(), q2 = new THREE.Quaternion(), color = new THREE.Color(); let put = false, dt = .016;
+  const { game, player } = O, { heroModel, visuals, burst, warSwing } = game, clips = {}; let names = null, bones = null, owner = null, run = 0, now = null, age = 9, held = null, frozen = 0, owed = 0, any = 0;
+  const W = [0, 0, 0], group = [], bent = [], chains = {}, from = [], base = [], hipBase = new THREE.Vector3(), hipFrom = new THREE.Vector3(), hipNow = new THREE.Vector3(), hipBent = new THREE.Vector3(), q = new THREE.Quaternion(), q2 = new THREE.Quaternion(), color = new THREE.Color(); let put = false, fresh = true; const sway = createSway();
   fetch(FILE).then(r => r.json()).then(j => {
     names = j.bones.map(n => 'mixamorig' + n); const raw = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)).buffer;
     for (const [k, c] of Object.entries(j.clips)) clips[k] = { n: c.n, long: (c.n - 1) / j.fps, q: Float32Array.from(new Int16Array(raw(c.q)), v => v / 32767), hips: new Float32Array(raw(c.hips)) };
   }).catch(e => console.warn('open camera, moves:', e.message));
   function own() {
     const b = heroModel.body; if (!b || !names) return false; if (b === owner) return true; owner = b; put = false; const all = {}; b.traverse(o => { if (o.isBone) all[o.name.replace(':', '')] = o; });
-    bones = names.map(n => all[n] || null); bones.forEach((_, i) => { from[i] = new THREE.Quaternion(); base[i] = new THREE.Quaternion(); }); return true;
+    bones = names.map(n => all[n] || null); bones.forEach((_, i) => { for (const L of [from, base, bent]) L[i] = new THREE.Quaternion(); group[i] = i === 0 || LEGS.test(names[i]) ? 0 : /Spine/.test(names[i]) ? 1 : 2; });
+    for (const n in SWAY.share) { const me = all['mixamorig' + n], up = []; if (!me) continue; for (let o = me.parent; o && o !== b.parent; o = o.parent) up.unshift(o); chains[n] = { me, up }; } sway.reset(); return true;
   }
   // one moment of a clip
   function read(c, t, i, out) { const f = clamp(t / c.long) * (c.n - 1), a = Math.floor(f), b = Math.min(c.n - 1, a + 1), B = names.length; out.fromArray(c.q, (a * B + i) * 4); q2.fromArray(c.q, (b * B + i) * 4); return out.slerp(q2, f - a); }
   function hips(c, t, out) { const f = clamp(t / c.long) * (c.n - 1), a = Math.floor(f), b = Math.min(c.n - 1, a + 1), k = f - a; return out.set(c.hips[a * 3] + (c.hips[b * 3] - c.hips[a * 3]) * k, c.hips[a * 3 + 1] + (c.hips[b * 3 + 1] - c.hips[a * 3 + 1]) * k, c.hips[a * 3 + 2] + (c.hips[b * 3 + 2] - c.hips[a * 3 + 2]) * k); }
   function play(name, seconds, { stay = false, start = 0 } = {}) {
-    const c = clips[name]; if (!c || !own()) return; if (w > .02) { bones.forEach((b, i) => b && from[i].copy(b.quaternion)); hipFrom.copy(bones[0].position); away = 0; } else away = 1;      // from wherever he is right now
-    now = { c, name, t: start, rate: seconds ? c.long / seconds : 1, end: seconds || c.long, stay };
+    const c = clips[name]; if (!c || !own()) return; age = 0; if (any > .02) { from.forEach((v, i) => v.copy(bent[i])); hipFrom.copy(hipBent); W.fill(1); fresh = false; } else { fresh = true; W.fill(0); }      // from exactly where he is right now, or out of standing and running
+    now = { c, name, t: start, rate: seconds ? c.long / seconds : 1, end: seconds || c.long, stay }; frozen = owed = 0;
   }
   function restore() { if (!put || !bones) return; bones.forEach((b, i) => b && b.quaternion.copy(base[i])); bones[0].position.copy(hipBase); put = false; }
   // On foot: a slow step lays the walk over his run, and out of a run he braces when he stops. The whole body leans from the feet (move.js says how far)
   let slow = 0, step = 0, ranAt = 0, fast = 0; const tilt = new THREE.Euler(0, 0, 0, 'YXZ');
   function gait(d, walking) {
     const r = O.run, v = walking && !O.jump.air ? r.pace : 0, moving = v > .02; ranAt = moving && v > .85 ? ranAt + d : moving ? ranAt : 0;
-    if (!moving && fast > .3 && !now && !O.st.dodge && !O.jump.air) play('brace', .42); fast = moving ? (v > .85 ? fast + d : 0) : 0; if (moving && now?.name === 'brace') { now.end = Math.min(now.end, now.t); }
+    if (!moving && fast > .3 && !now && !O.st.dodge && !O.jump.air) play('brace', .42); fast = moving ? (v > .85 ? fast + d : 0) : 0; if (moving && now?.name === 'brace') now.end = Math.min(now.end, now.t);
     const c = clips.walk; slow += ((moving && v < .62 ? 1 : 0) - slow) * (1 - Math.exp(-d * 11)); step = (step + d * Math.max(.55, v / .34)) % (c?.long || 1);
     if (c && slow > .01) { if (!put) keep(); bones.forEach((b, i) => { if (b) b.quaternion.slerp(read(c, step, i, q), slow); }); bones[0].position.lerp(hips(c, step, hipNow), slow); }
     if (!O.st.dodge && !O.st.jump) { const k = O.jump.air ? .3 : 1, u = Math.PI / 180, B = heroModel.body; tilt.set(r.lean.ahead * u * k, 0, -r.lean.side * u * k); B.quaternion.setFromEuler(tilt); leaned = true; } else if (leaned) leaned = false;
   }
   let leaned = false;
   function keep() { bones.forEach((b, i) => b && base[i].copy(b.quaternion)); hipBase.copy(bones[0].position); put = true; }
+  const blend = ([wait, long], t) => soft(clamp((t - wait) / long));
   function bend(d, walking) {
-    if (!own()) return; gait(d, walking); if (now) { now.t += d; away = Math.min(1, away + d / IN); } const on = now && (now.stay || now.t < now.end); w = clamp(w + (on ? d / IN : -d / OUT)); run += ((walking && !O.jump.air ? 1 : 0) - run) * (1 - Math.exp(-d * 12)); if (w <= 0) { now = null; return; } if (!now) return;
-    if (!put) keep(); const t = Math.min(now.t * now.rate, now.c.long), k = soft(w), leg = k * (1 - .92 * run), a = soft(away);
-    bones.forEach((b, i) => { if (!b) return; read(now.c, t, i, q); if (a < 1) q.copy(q2.copy(from[i]).slerp(q, a)); b.quaternion.slerp(q, i === 0 ? k * (1 - .7 * run) : LEGS.test(names[i]) ? leg : k); });
-    hips(now.c, t, hipNow); if (a < 1) hipNow.lerpVectors(hipFrom, hipNow.clone(), a); bones[0].position.lerp(hipNow, leg);
+    if (!own()) return; gait(d, walking); run += ((walking && !O.jump.air ? 1 : 0) - run) * (1 - Math.exp(-d * 12));
+    if (now) {          // his own clock: it stands still for a moment when a blow lands, then runs a bit faster until it is on time again
+      let k = d; if (frozen > 0) { const f = Math.min(frozen, d); frozen -= f; owed += f; k = d - f; } else if (owed > 0) { const f = Math.min(owed, d * (LAND.late - 1)); owed -= f; k = d + f; }
+      now.t += k; age += d; if (!now.stay && now.t >= now.end) { now.out = (now.out ?? 0) + d; } else now.out = null;
+      any = 0; for (let g = 0; g < 3; g++) { if (now.out != null) W[g] = Math.min(W[g], 1 - blend(OUT[g], now.out)); else if (fresh) W[g] = Math.max(W[g], blend(IN[g], age)); any = Math.max(any, W[g]); }
+      if (now.out != null && any <= 0) now = null;
+    } else any = 0;
+    if (now) {
+      if (!put) keep(); const t = Math.min(now.t * now.rate, now.c.long);
+      bones.forEach((b, i) => { if (!b) return; const g = group[i], a = fresh ? 1 : blend(IN[g], age); read(now.c, t, i, q); if (a < 1) q.copy(q2.copy(from[i]).slerp(q, a)); b.quaternion.slerp(q, W[g] * (i === 0 ? 1 - .7 * run : g === 0 ? 1 - .92 * run : 1)); });
+      hips(now.c, t, hipNow); const a = fresh ? 1 : blend(IN[0], age); if (a < 1) hipNow.lerpVectors(hipFrom, hipNow.clone(), a); bones[0].position.lerp(hipNow, W[0] * (1 - .92 * run));
+    }
+    bones.forEach((b, i) => b && bent[i].copy(b.quaternion)); hipBent.copy(bones[0].position); soften(d); ribbon(d);
   }
-  const update = heroModel.update; heroModel.update = function (d, o) { restore(); dt = d; update.call(heroModel, d, { ...o, ...(now ? { swing: 0 } : {}), speed: o.speed * (O.run.dir ? Math.max(.5, O.run.pace) : 1) }); bend(d, o.walking); };
+  let trail = null, trailOn = null; const CUT = [.09, .11];          // from this long before the blow until this long after it
+  function ribbon(d) {
+    const hand = bones[names.indexOf('mixamorigRightHand')], pivot = hand?.children.find(c => c.userData.weapon && c.children.length), S = now && SWINGS[now.name]; if (!pivot) return;
+    if (trailOn !== pivot) { trail?.dispose(); trailOn = pivot; const g = WEAPONS[heroModel.weaponId], tip = g?.grip ? (.5 - g.grip[1]) * g.length : (g?.length || 1.1) * .8; trail = heavyTrail(heroModel.body, pivot, { cut: [tip * .3, tip * 1.32], soft: true, up: () => O.lift.air != null ? O.lift.air - O.lift.base : 0 }); }
+    const at = S ? now.t * now.rate * S.long / now.c.long : 0; trail.update(frozen > 0 ? d * .15 : d, !!S && now.out == null && at > S.hit - CUT[0] && at < S.hit + CUT[1] || O.st.spin > 0, S?.big || S?.feel === 'medium' ? '#ffb84a' : warSwing() ? '#ff9a4a' : '#7cc8ff');
+  }
+  // the springs, on top of whatever he does (js/openCamera/sway.js)
+  const v0 = { x: 0, z: 0, way: null, hp: null }, e = new THREE.Euler(0, 0, 0, 'YXZ'), up = new THREE.Quaternion(), D = new THREE.Quaternion(); const RAD = Math.PI / 180, wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+  let ahead = 0, side = 0, spin = 0;
+  function soften(d) {
+    if (d < 1e-4) return; const r = O.run, st = O.st, way = player.rotation.y, s = Math.sin(way), c = Math.cos(way), v = r.dir && !O.jump.air ? r.pace * 6.5 : 0, x = r.dir ? r.dir.x * v : 0, z = r.dir ? r.dir.z * v : 0, k = 1 - Math.exp(-d * 30);
+    const ax = (x - v0.x) / d, az = (z - v0.z) / d, sp = v0.way === null || st.jump ? 0 : wrap(way - v0.way) / d / RAD; v0.x = x; v0.z = z; v0.way = way;
+    ahead += (Math.max(-70, Math.min(70, ax * s + az * c)) - ahead) * k; side += (Math.max(-70, Math.min(70, ax * c - az * s)) - side) * k; spin += (Math.max(-1100, Math.min(1100, sp)) - spin) * k;
+    if (v0.hp !== null && st.hp < v0.hp - st.maxHp * .015) sway.jolt({ pitch: -SWAY.hurt, yaw: SWAY.hurt * .6 * (Math.random() < .5 ? -1 : 1) }); v0.hp = st.hp;
+    const out = sway.step(d, { ahead, side, spin, turn: r.dir && !now ? wrap(Math.atan2(r.dir.x, r.dir.z) - way) / RAD : 0, calm: now && now.out == null && now.name !== 'brace' ? 1 : 0 });
+    if (st.dead) return; if (!put) keep();
+    for (const n in chains) { const { me, up: L } = chains[n], o = out[n]; if (Math.abs(o[0]) + Math.abs(o[1]) + Math.abs(o[2]) < .02) continue; up.identity(); for (const p of L) up.multiply(p.quaternion); D.setFromEuler(e.set(o[1] * RAD, o[0] * RAD, o[2] * RAD)); me.quaternion.premultiply(q.copy(up).invert().multiply(D).multiply(up)); }          // up^-1 D up: the turn as he stands, told in the bone's own words
+  }
+  const update = heroModel.update; heroModel.update = function (d, o) { restore(); const still = frozen > 0 && !o.walking; update.call(heroModel, still ? d * .08 : d, { ...o, ...(now ? { swing: 0 } : {}), speed: o.speed * (O.run.dir ? Math.max(.5, O.run.pace) : 1) }); bend(d, o.walking); };
   return {
     play, clips, get moving() { return now?.name; }, get ready() { return !!names; },
     swing(name, seconds) { held = name; const S = SWINGS[name], c = clips[name]; play(name, (c?.long || S.long) * seconds / S.long); },
     stopSwing() { if (now && now.name === held) { now.end = Math.min(now.end, now.t); now.stay = false; } held = null; }, stay(name, on) { if (on) play(name, 0, { stay: true }); else if (now?.stay) { now.stay = false; now.end = 0; } },
+    // a blow landed: he stands still for a moment and it goes through his back, against the way the blade went
+    land(name) { const S = SWINGS[name], L = S.big ? LAND.big : LAND.light, k = -LAND.sweep[name] * (S.big ? SWAY.hit.big : SWAY.hit.light); if (now?.name === name) frozen = L.stop; sway.jolt({ yaw: k, roll: -k * .4, pitch: S.big ? 3 : 1 }); },
+    get still() { return frozen; }, sway,
     cut(name, way) { const A = ARCS[name], p = player.position; if (A) visuals.strike(p, { x: p.x + Math.sin(way), z: p.z + Math.cos(way) }, warSwing() ? 3 : 1, { ...(SWINGS[name].big || SWINGS[name].feel === 'medium' ? GOLD : BLUE), ...A }); },
-    ground(p, r) { const y = game.groundY(p.x, p.z) + .08; ringFx(p.x, p.z, .4, r, '#ffe6a8', .34, y); ringFx(p.x, p.z, .2, r * .6, '#ffd890', .22, y + .02); burst(p.x, .3, p.z, color.setRGB(1.2, .95, .6), 20); },
     glint() { const h = bones?.[names.indexOf('mixamorigRightHand')]; if (!h) return; const v = h.getWorldPosition(new THREE.Vector3()); burst(v.x, v.y, v.z, color.setRGB(2.4, 2.2, 1.2), 5); },
-    stop() { restore(); heroModel.update = update; },
+    stop() { restore(); trail?.dispose(); heroModel.update = update; },
   };
 }

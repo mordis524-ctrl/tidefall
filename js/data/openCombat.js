@@ -1,6 +1,6 @@
 // OPEN CAMERA, the fighting: every number of the Warrior's hits, his dodge, his jump and who he goes for. Rules: js/openCamera/combo.js, jump.js.
 // THE FAIR RULE: with the automatic swing he does 1 hit in .48 s. So a swing's `power` = its seconds / .48, or a little more for a swing that can miss
-// because it is slow. Three light ones held: 3.13 in 1.50 s, the same as before. node tools/open/combo.mjs works it out and fails if it drifts.
+// because it is slow. Three held: 3.13 in 1.50 s, the same as before. node tools/open/combo.mjs works it out and fails if it drifts.
 export const BEAT = .48;
 //   long    seconds until the next swing may begin        hit    when the blade meets somebody
 //   power   times his normal damage                       wide   degrees to each side, reach in meters
@@ -10,11 +10,7 @@ export const SWINGS = {
   light1: { long: .42, hit: .15, power: .82, wide: 62, reach: 2.7, others: .35, step: .55, knock: 2.6, feel: 'light', sound: .8 },
   light2: { long: .42, hit: .15, power: .82, wide: 68, reach: 2.7, others: .35, step: .55, knock: 2.6, feel: 'light', sound: .9 },
   light3: { long: .66, hit: .24, power: 1.49, wide: 80, reach: 3.1, others: .5, step: 1.0, knock: 7, feel: 'heavy', sound: 1, big: true },
-  heavy1: { long: .80, hit: .36, power: 1.72, wide: 55, reach: 3.0, others: .45, step: .8, knock: 5, feel: 'medium', sound: 1 },
-  heavy2: { long: .84, hit: .36, power: 1.95, wide: 100, reach: 3.1, others: .6, step: .7, knock: 7, feel: 'heavy', sound: 1, big: true },          // after one light: a wide sweep
-  heavy3: { long: .92, hit: .42, power: 2.25, wide: 180, reach: 3.3, others: .7, step: 1.1, knock: 9, feel: 'heavy', sound: 1, big: true },         // after two lights: down on the ground
   airLight: { long: .46, hit: .12, power: .9, wide: 80, reach: 3.0, others: .4, step: 0, knock: 1.5, feel: 'medium', sound: 1, air: true },
-  airHeavy: { long: .55, hit: 0, power: 1.9, wide: 180, reach: 3.2, others: .7, step: 0, knock: 8, feel: 'heavy', sound: 1, big: true, air: true },
 };
 export const COMBO = {
   hits: 3,
@@ -42,16 +38,42 @@ export const MOVE = {
   tap: .25,                                 // two taps on the same key, or two pushes of the stick, this close together: he dashes
   dodgeRest: .5, dodgeTwo: 1.2, dodgeRow: 1.1,       // rest after a dodge, and after the second one within `dodgeRow` seconds
 };
-export const PACE = { light: .42, heavy: .22, chargeTurn: 9 };      // how fast he may run while a swing is on, as a share
+// what makes his body soft (js/openCamera/sway.js). beats = how many times a second a spring swings, loose = 1 stops dead, .3 swings out for a while
+export const SWAY = {
+  look: { beats: 3.0, loose: .85 }, back: { beats: 2.3, loose: .42 }, arms: { beats: 1.7, loose: .34 },
+  lead: .9, leadMost: 36,                                  // head and chest turn first to where he is going: share of the turn that is left, at most this many degrees
+  pitch: .15, roll: .15, drag: .010, most: 9,              // the back: degrees for each m/s² he starts, stops or bends off, and for each degree a second he turns
+  armPitch: .34, armRoll: .28, armDrag: .020, armMost: 20, // the same for the arms, they swing farther
+  obey: .72,                                               // while a swing is on, this much of it all is taken away
+  // how much each bone takes of [looking ahead, the back, the arms]. Neck and head turn back against the back, so his eyes stay level
+  share: { Spine: [.05, .25, 0], Spine1: [.10, .35, 0], Spine2: [.17, .40, 0], Neck: [.20, -.22, 0], Head: [.36, -.50, 0], LeftShoulder: [0, 0, .30], RightShoulder: [0, 0, .30], LeftArm: [0, 0, .70], RightArm: [0, 0, .55] },
+  hit: { light: 3.5, big: 8 }, hurt: 9,                    // a blow goes through his back: his own that lands, somebody else's that hits him
+};
+// a blow that lands. stop = he and whoever he hit stand still for this long, everything else goes on, and he catches up afterward
+export const LAND = {
+  light: { stop: .045, rattle: .05, kick: .45, dip: .15 }, big: { stop: .095, rattle: .09, kick: 1.5, dip: .8 },          // rattle = how far the one who was hit shakes meanwhile, meters · kick, dip = degrees the camera gives way along the cut, and down
+  sweep: { light1: 1, light2: -1, light3: 1, airLight: 1 }, aside: .75,          // which way a cut goes (1 = to his left), and how much of the push goes that way with it
+  pop: { high: .85, seconds: .46, most: 1.25 },            // the third hit throws small ones into the air: how high, how long; whoever is bigger than `most` stays down
+  late: 1.7,                                               // after the stop his body runs this much faster until it is on time again
+  back: { beats: 5, loose: .55 },                          // the camera comes back
+};
+export const PACE = .42;             // how fast he may run while a swing is on, as a share
 export const DODGE = { late: .26, bonus: 1.25, seconds: 2.5, words: 'Just in time!' };      // a dodge this short before a blow lands: his next hits do a quarter more for a moment. Nobody ever needs it
 export const JUMP = {
   high: 1.75, up: .36, down: .32,           // how high, seconds up and down
   short: .5,                                // letting go early: the jump ends at this share of its height
   late: .12, early: .13,                    // it still counts this long after an edge, and is remembered this long before landing
   steer: 1, slide: 5.5,                     // how much he can steer in the air; how fast he slides off a roof or a rock
-  dark: .28, black: .16,                    // over a deadly edge: seconds until it is dark, and dark for this long
-  deep: 7,                                  // ground this far below where he took off is a fall
-  slam: 26,                                 // the heavy hit in the air: how fast he comes down
   hang: .16,                                // the light one keeps him up a moment
+};
+// falling off a cliff (the owner, Dec 25: walk or jump off any edge and simply fall, nobody is put back up, a long fall hurts, too far and he dies)
+export const FALL = {
+  free: 4, dead: 14,                        // meters down: up to `free` nothing happens, from `dead` on he is dead
+  hurt: .85, bend: 1.25,                    // just before `dead` it costs this share of his health; `bend` = how slowly it begins
+  edge: 1.2,                                // ground this much lower is an edge
+  lean: .16,                                // running against an edge this long and he goes over it, so nobody slips off by accident in a fight
+  ahead: 5,                                 // that far out he looks for the drop
+  most: -26,                                // never faster than this
+  dark: .5,                                 // falling into nothing: this long until the picture is dark
 };
 export const BEHIND = { near: 7 };          // blows from outside the picture are marked if they start this close
