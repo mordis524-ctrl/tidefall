@@ -194,4 +194,14 @@ Try it together with the camera: `&new=openCamera,nearBloom`. Off = every shader
 - **New flower or color:** change `SMALL`, run `python3 tools/atelier/bloomland/small_flowers.py <kind>` (all twelve: about 4 minutes, `pip install bpy opencv-python-headless pillow`). `... pack` only puts the sheet together again.
 - **A trap:** the land moves up and down with the hero (`root.position.y`). Shade, depth and the heads' shadows want the land's own heights, `instanceMatrix[3].xyz`, never the world's.
 - **Pictures and cost:** `node tools/open/near.mjs <folder> openCamera,nearBloom [ribbons,shelf,...]` and `node tools/open/cost.mjs --new nearBloom`; `NEW=nearBloom node tools/open/late.mjs`.
-- **Still weak:** upright edges between two pieces of cliff can be seen where the light changes; in the shade a long wall repeats its pattern; from the high camera the flower bands are thinner than the old ones.
+- **Still weak:** from the high camera the flower bands are thinner than the old ones.
+
+### Second pass (Dec 26, night, branch `night/second-pass`, switches `nearFoes` and `nearBloom`, both off)
+| What | Where | Good to know |
+|---|---|---|
+| **The four small creatures** | bloom_*_near.glb by tools/atelier/bloomland/bloom_bodies_near.py, one picture bloom_near.webp by bloom_paint_near.py | Same bones and poses as the old ones (bloomBodies.js moves both). The picture has real drawing and an alpha channel. Loose ends are cut in the shader (`CUT` in js/fx/nearFoes.js), not with `alphaTest`, so no shadow program is added; their shadows therefore have no gaps. The old files stay for the switch off |
+| **Loose seeds** | `softSeed`, `seedPaint` in js/fx/nearFoes.js | One painted seed for the Blowball's breath, Clockmane's tufts and his white mane (`softMane`: each star on the outside becomes a seed on the same bone) |
+| **Clockmane's still copy** | clockmane_far_near.glb by clockmane_far_near.py | Made from the finished lion and his second picture. Run it again after clockmane_near.py, a new `asleep` clip or another `face` in js/data/nearFoes.js |
+| **Cliffs** | `neighbors` in cliffs.js, `ENDS` in rocks.js, `tfTwo` and `tfCalm` in rock.js, numbers `NEARROCK` | Each piece knows how far its neighbors are turned and leans its light to the middle. The stone picture lies in one of eight places. `vary`, `stain`, `fade` |
+
+**Still weak:** a real corner in the cliffs still shows as an edge, 71 of 1,018 piece ends have no neighbor; the still lion has no whiskers and a rough face; the Two-Lips' stem has corners from very close.
