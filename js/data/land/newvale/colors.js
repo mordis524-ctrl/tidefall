@@ -41,3 +41,16 @@ export const LOOK = {
   water: { main: '#2784a3', accent: '#63e5d5', glow: '#ffffff', intensity: .8, speed: .6, scale: 1.1 }, ice: { main: '#7fd0ff', accent: '#dff8ff', glow: '#ffffff', intensity: .6 },
   surface: { main: '#8f78a8', accent: '#ffd28f', glow: '#ffeaac', intensity: .08 }, verge: { main: '#2f8d62', accent: '#a4d65c', glow: '#fff393', intensity: .12 }, pieces: {},
 };
+// the insides of the three caves (js/land/newvale/cavePaint.js). low to band = the layers of the rock, floor and floorDim = where one walks, day = light from the mouths, beam = light through the crack, dim = the soft light that is everywhere, hero = the light around him
+export const CAVES = {
+  cave:   { low: '#584a8a', body: '#80649f', light: '#b088a8', band: '#ecbcaa', shade: '#2c2660', floor: '#b795a8', floorDim: '#6f5c8c', moss: '#3f8a76', leaf: '#8cc27a', day: '#ffcca8', beam: '#ffe2c0', dim: '#a49cdc', haze: '#6f5a9c', hero: '#ffd9b4' },
+  grotto: { low: '#4c4490', body: '#6f5ea6', light: '#9a86c4', band: '#d0bcee', shade: '#241f58', floor: '#4a9c9c', floorDim: '#4a6a94', moss: '#2f8f94', leaf: '#5cc4b0', day: '#ffc8b0', beam: '#dcecff', dim: '#a4a6f0', haze: '#8478cc', hero: '#e8dcff' },
+  hollow: { low: '#445282', body: '#55659a', light: '#6b83a0', band: '#a3b8c0', shade: '#1f2a54', floor: '#7f8aa0', floorDim: '#4c5a80', moss: '#3f9274', leaf: '#8ccc84', day: '#c8f4f0', beam: '#ffffff', dim: '#94aadc', haze: '#7ba4b8', hero: '#ffe4c8' },
+};
+export const INLAY = { stone: '#8e82ae', joint: '#5a4f86', gold: '#e6c878', pale: '#f3dcae' };          // the round floor in the grotto
+// what grows and stands in the caves: [shaded, lit, how much it shines by itself]. The order is the one in tools/atelier/newvale/caveThings.py. Only the caps and splinters of the grotto shine a little: he asked for that look by name
+export const CAVETHINGS = {
+  grass: ['#1f6f7c', '#6fd0b4', 0], fern: ['#1f6a5c', '#86cf7c', 0], leaf: ['#2a7a54', '#a4d66c', 0], stem: ['#3f6a5a', '#8cb87a', 0], pink: ['#d0508e', '#ff9cc4', .16], turquoise: ['#1fa8a8', '#7ff0dc', .16], heart: ['#e8b84c', '#fff0b0', .1],
+  cap: ['#8458c8', '#f2d6ff', .16], capUnder: ['#6fc4d4', '#d8fff4', .22], capStem: ['#9a5c78', '#d99a9c', .04], splinter: ['#2a8fb0', '#74e4dc', .22], ivy: ['#236a50', '#7cc070', 0], root: ['#4a3650', '#a07a72', 0], wood: ['#43324a', '#93746a', 0], woodCut: ['#80645c', '#d4ac88', 0], rope: ['#6a5650', '#b89a78', 0], iron: ['#2f3450', '#7884a0', 0], rust: ['#6a3a3c', '#c07a54', 0],
+};
+export const CAVEWATER = { deep: '#1c5f8e', body: '#2fa8b4', shine: '#d8fff4', still: '#4f78a8' };

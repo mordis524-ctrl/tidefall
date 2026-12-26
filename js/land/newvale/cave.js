@@ -1,37 +1,29 @@
-// THE NEW BELLWAKE VALE, the inside of the cave: one long hollow drawn from the same line the walking uses (js/land/tunnels.js), a rim of rock around each way in,
-// and daylight that reaches in from both ends. It is a page of its own for the eye: from outside only its mouths can be seen, so far away it isn't drawn.
+// THE NEW BELLWAKE VALE, inside the hill: the long cave, the grotto and the hollow behind the top waterfall, with the thick rims of rock round their mouths. One piece of rock each, carved by
+// tools/atelier/newvale/caves.py along the same line the walking uses (TUNNELS in shape.js) and never further in than the camera knows (arch() in solid.js). Paint: cavePaint.js. From far away nothing of it is drawn.
 import * as THREE from 'three';
-import { noise, MOUTHS } from '../../data/land/newvale/shape.js';
-import { CAVEROCK as C } from '../../data/land/newvale/colors.js';
-import { grain } from '../bloom/ground.js';
+import { MOUTHS } from '../../data/land/newvale/shape.js';
+import { loadPiece } from './masonry.js';
+import { cavePaint, heroAt } from './cavePaint.js';
+import { plants, water, trickle, shaft, drift, zoneOf } from './caveThings.js';
+import { CAVETHINGS as T, CAVES } from '../../data/land/newvale/colors.js';
 
-const RING = 22;
+const PIECES = await loadPiece('caves');          // the file is here before the land is built, so everything is ready behind the loading screen
+const OWN = { cave: {}, grotto: { disc: [85.4, -148.4, 9.6, 1], pool: [72.4, -163.2, 5.5, 35.6] }, hollow: { ripple: 1 } };
 export function createCave({ root, H, lift, clock, player }) {
   const group = new THREE.Group(); group.name = 'nv:cave'; root.add(group);
-  const parts = H.tunnels.caves.map(c => {
-    const all = c.line, past = (p, m) => (p[0] - m.at[0]) * m.way[0] + (p[1] - m.at[1]) * m.way[1] > -.2, L = all.slice(all.findIndex(p => past(p, MOUTHS[0])), all.length - [...all].reverse().findIndex(p => past(p, MOUTHS[1]))), pos = [], day = [], idx = [], total = L.length - 1;
-    L.forEach((p, i) => { const a = L[Math.max(0, i - 1)], b = L[Math.min(total, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l, nz = (b[0] - a[0]) / l, [x, z, y, w, h] = p, end = Math.min(i, total - i), rough = Math.min(1, end / 7);
-      for (let k = 0; k <= RING; k++) { const t = k / RING, side = t < .5 ? -1 : 1; let o, u;          // across the floor, then up one wall, over, and down the other
-        if (k <= 6) { o = -1 + k / 3; u = 0; } else { const q = (k - 6) / (RING - 6) * Math.PI; o = Math.cos(q); u = Math.sin(q); u = Math.min(1, u * 1.08); o = Math.sign(o) * Math.abs(o) ** .72; }
-        const s = i * .9, r = k <= 6 ? 0 : noise(s * .28 + k * .55, k * .8 + 3) * 1.3 * rough * Math.min(1, w / 5 + .3) * Math.min(1, u * 2.2), big = k <= 6 ? 1 : 1 + .10 * rough * Math.min(1, u * 3) * noise(s * .12, k * .3);
-        pos.push(x + nx * o * (w + r + (u < .02 ? .5 : .12)) * big, y + (u > .02 ? u * h * big + r * .6 : -.02), z + nz * o * (w + r + (u < .02 ? .5 : .12)) * big); day.push(end); }
-      if (i) for (let k = 0; k < RING; k++) { const A = (i - 1) * (RING + 1) + k, B = i * (RING + 1) + k; idx.push(A, B, A + 1, A + 1, B, B + 1); } });
-    // a doorstep under each mouth, a hair below the grass outside, so ground and cave floor meet without a crack
-    for (const m of MOUTHS) { const [dx, dz] = m.way, w = m.half + 1.4, n = pos.length / 3; for (const [s, o] of [[-3.4, -w], [-3.4, w], [1.4, -w], [1.4, w]]) { pos.push(m.at[0] + dx * s - dz * o, m.floor - .07, m.at[1] + dz * s + dx * o); day.push(0); } idx.push(n, n + 1, n + 2, n + 1, n + 3, n + 2); }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('day', new THREE.Float32BufferAttribute(day, 1)); g.setIndex(idx); g.computeVertexNormals(); g.computeBoundingSphere();
-    const col = v => ({ value: new THREE.Color(v) }), m = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide }); m.customProgramCacheKey = () => 'tf-newvale-cave';
-    m.onBeforeCompile = sh => { Object.assign(sh.uniforms, { grain: { value: grain() }, cFloor: col(C.floor), cWall: col(C.wall), cHigh: col(C.high), cEdge: col(C.edge), hero: heroAt });
-      sh.vertexShader = 'attribute float day; varying float tfDay; varying vec3 tfAt,tfN;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\ntfAt=position; tfN=normal; tfDay=day;');
-      sh.fragmentShader = 'varying float tfDay; varying vec3 tfAt,tfN; uniform sampler2D grain; uniform vec3 cFloor,cWall,cHigh,cEdge,hero;\n' + sh.fragmentShader.replace('#include <map_fragment>', `vec3 n=normalize(tfN); float flat_=smoothstep(.75,.95,abs(n.y)),side=abs(n.x)>abs(n.z)?tfAt.z:tfAt.x,a=texture2D(grain,vec2(side*.07,tfAt.y*.13)+.05*tfAt.y).b*.55+texture2D(grain,vec2(side,tfAt.y)*.045).g*.45,b=texture2D(grain,tfAt.xz/2.3).g,c=texture2D(grain,tfAt.xz/.9).r;
-        vec3 wall=mix(cHigh,cWall,smoothstep(.34,.60,a)); wall=mix(wall,cEdge,.45*smoothstep(.56,.68,a)); diffuseColor.rgb=mix(wall,cFloor*(.75+.5*b)*(.8+.4*c),flat_);`)
-        .replace('#include <opaque_fragment>', `{ float sun=exp(-max(0.,tfDay-2.)/9.),near=exp(-distance(tfAt,hero)/7.5); outgoingLight=mix(diffuseColor.rgb*(.58+.34*near)*(.82+.18*n.y*(gl_FrontFacing?1.:-1.)),outgoingLight,sun); }\n#include <opaque_fragment>`); };
-    const tube = new THREE.Mesh(g, m); tube.name = 'nv:tube'; tube.userData.painted = true; tube.receiveShadow = true; group.add(tube);
-    // the rim: rough blocks of rock around each mouth, so the hole in the hill has a thick edge
-    const rp = [], add = (x, y, z, s, seed) => { const k = new THREE.IcosahedronGeometry(1, 1), P = k.attributes.position; for (let i = 0; i < P.count; i++) { const a = P.getX(i), b = P.getY(i), d = P.getZ(i), w = 1 + .35 * (noise(a * 2 + seed, b * 2 + d) - .5); rp.push(x + a * s * w, y + b * s * 1.1 * w, z + d * s * w); } };
-    for (const [n, m] of MOUTHS.entries()) { const [dx, dz] = m.way; for (let k = 0; k <= 20; k++) for (const row of [0, 1]) { const a = (k + row * .5) / 20 * Math.PI, o = Math.cos(a) * (m.half + .9 + row * .9), u = Math.max(-.2, Math.sin(a) * (m.roof + .7 + row * .8)), s = .95 + .6 * noise(k * 2.3 + row * 7, n + 5), back = -.5 + row * .7 + .5 * noise(k * 1.7, n + row); add(m.at[0] - dz * o + dx * back, m.floor + u, m.at[1] + dx * o + dz * back, s, k + n + row * 3); } }
-    const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.Float32BufferAttribute(rp, 3)); rg.computeVertexNormals(); const rim = new THREE.Mesh(rg, new THREE.MeshLambertMaterial({ color: '#a86f7c', flatShading: true })); rim.name = 'nv:rim'; rim.userData.painted = true; rim.castShadow = rim.receiveShadow = true; root.add(rim);
-    return { c, tube, ends: [L[0], L.at(-1)] };
-  });
-  return { frame(cam) { heroAt.value.set(player.position.x, lift.heroY + 1.2, player.position.z); for (const p of parts) p.tube.visible = lift.hero.under || p.ends.some(e => Math.hypot(e[0] - cam.position.x, e[1] - cam.position.z) < 90); } };
+  const paints = Object.fromEntries(Object.entries(OWN).map(([id, o]) => [id, cavePaint(id, { clock, ...o })])), parts = [];
+  for (const [name, g] of Object.entries(PIECES)) { const [what, id] = name.split('_'); if (what !== 'rock') continue; const o = new THREE.Mesh(g, paints[id]); o.name = 'nv:' + name; o.userData.painted = true; o.receiveShadow = true; o.matrixAutoUpdate = false; group.add(o); const m = MOUTHS.filter(m => m.cave === id).map(m => new THREE.Vector3(m.at[0], m.floor + 3, m.at[1])).filter(p => g.boundingBox.clone().expandByScalar(6).containsPoint(p)); parts.push({ o, id, mouths: m, next: [] }); }
+  for (const p of parts) for (const q of parts) if (p !== q && p.id === q.id && q.mouths.length && p.o.geometry.boundingBox.intersectsBox(q.o.geometry.boundingBox)) p.next.push(...q.mouths);          // what one sees behind the first stretch when one looks in from outside
+  // what grows, lies and drifts in them. `zone` = which part of the long cave
+  const add = (id, zone, ...L) => { for (const o of L.flat()) { group.add(o); things.push({ o, id, zone }); } }, things = []; for (const p of plants(PIECES, clock)) { group.add(p.o); things.push(p); }
+  add('grotto', '', water('grotto', [[72.4, -163.2, 8.6 * 1.10, 7.6 * 1.10, 35.88, 1.3]], clock, [85.5, 0, -149.5, .5]), shaft('grotto', [85.5, -149.5, 3.4, 2.6, .4, .16, .10], 36, 58.5, 49, clock), drift('grotto', 90, [70, 36.6, -163, 31, 9, 30], .17, [T.splinter[1], T.turquoise[1], T.pink[1], T.cap[1]], clock, PIECES.thing_sliver),
+    trickle('grotto', [[[[68.6, 44.9, -167], [68.65, 40, -166.9], [68.8, 35.88, -166.8]], .55, .8, -.6], [[[70.4, 44.2, -168.9], [70.4, 40, -168.8], [70.5, 35.88, -168.7]], .22, 1, -.1]], clock));
+  const puddle = (x, z, rx, rz) => [x, z, rx, rz, H.tunnels.at(x, z).floor + .025, 0];
+  add('cave', 'Hall', water('cave', [[-146.4, -34.2, 5.2 * 1.08, 4.4 * 1.08, 15.72, 1.1], puddle(-141, -23, 1.5, .9), puddle(-131, -37.5, 1.2, 1.7)], clock, [-134.5, 0, -30, .4]), shaft('cave', [-134.5, -30, 4.2, 2.0, .9, .10, .16], 16.2, 38.5, 29.2, clock), drift('cave', 70, [-141, 16.6, -37, 11, 13, 11], .045, [CAVES.cave.beam, CAVES.cave.day], clock),
+    trickle('cave', [[[[-148.9, 22.3, -36.6], [-148.85, 19, -36.5], [-148.8, 15.72, -36.4]], .20, .9, -.4]], clock));
+  add('hollow', '', water('hollow', [puddle(-91.3, -109.2, 1.5, 1.0), puddle(-94.6, -115.2, 1.7, 1.2), puddle(-90.6, -117.0, .9, 1.2)], clock));
+  const zone = p => zoneOf('cave', p.z), nearHall = p => p.z < 20 && p.z > -75, ends = {}; for (const m of MOUTHS) (ends[m.cave + zoneOf(m.cave, m.at[1])] ??= []).push(new THREE.Vector3(m.at[0], m.floor + 3, m.at[1]));
+  // inside one sees the cave one is in, outside only what lies at a mouth
+  return { frame(cam) { heroAt.value.set(player.position.x, lift.heroY + 1.5, player.position.z); const here = lift.hero.under ? H.tunnels.at(player.position.x, player.position.z)?.cave?.id : null; for (const p of parts) p.o.visible = here ? p.id === here : p.mouths.some(m => m.distanceTo(cam.position) < 150) || p.next.some(m => m.distanceTo(cam.position) < 100);
+    for (const t of things) t.o.visible = here ? t.id === here && (!t.zone || t.zone === 'old' || t.zone === zone(player.position) || t.zone === zone(cam.position) || t.zone === 'Hall' && nearHall(player.position)) : !['Hall', 'old'].includes(t.zone) && ends[t.id + (t.zone || '')]?.some(m => m.distanceTo(cam.position) < 110); } };
 }
-const heroAt = { value: new THREE.Vector3() };

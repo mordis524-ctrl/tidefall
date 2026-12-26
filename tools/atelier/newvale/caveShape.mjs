@@ -1,0 +1,6 @@
+// Hands the shape of the three caves to caves.py: how much room there is at every spot, floor, roof, half width, and how high the hill above is.   node tools/atelier/newvale/caveShape.mjs <folder>
+import fs from 'fs'; import { NEWVALE as land } from '../../../js/data/land/newvale/land.js'; import { MOUTHS, TUNNELS } from '../../../js/data/land/newvale/shape.js'; import { bakeHeights } from '../../../js/land/heights.js'; import { withTunnels } from '../../../js/land/tunnels.js';
+const out = process.argv[2], H = withTunnels(bakeHeights(land), TUNNELS), info = []; fs.mkdirSync(out, { recursive: true });
+for (const c of H.tunnels.caves) { const hill = new Float32Array(c.ni * c.nj); for (let j = 0; j < c.nj; j++) for (let i = 0; i < c.ni; i++) hill[j * c.ni + i] = H.ground[(j + c.j0) * H.nx + i + c.i0];
+  fs.writeFileSync(`${out}/${c.id}.f32`, Buffer.concat([c.room, c.floor, c.roof, c.half, hill].map(a => Buffer.from(a.buffer, a.byteOffset, a.byteLength)))); info.push({ id: c.id, cap: !!c.cap, x0: H.x0 + c.i0 * H.step, z0: H.z0 + c.j0 * H.step, step: H.step, ni: c.ni, nj: c.nj, line: c.line, mouths: MOUTHS.filter(m => m.cave === c.id) }); }
+fs.writeFileSync(out + '/caves.json', JSON.stringify(info)); console.log(info.map(c => `${c.id} ${c.ni}x${c.nj} step ${c.step} line ${c.line.length}`).join('\n'));
