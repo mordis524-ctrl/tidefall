@@ -11,6 +11,7 @@ import { CELL, sealSheet } from './markArt.js';
 import { awake, bossId, heal, isSecret, openBook, pin, placeOf, placesIn, see, stateOf, winsOver } from './markRules.js';
 import { createMoment } from './markMoment.js';
 import { createPins } from './markPins.js';
+import { createSight } from './sight.js';
 
 const CSS = `
 #bossBar[data-seal] .nm::before{content:'';display:inline-block;width:1.6em;height:1.6em;margin:-.45em .24em -.45em -1.84em;vertical-align:-.42em;background:var(--tm-sheet) 0 0/400% 200% no-repeat}
@@ -41,6 +42,7 @@ export function createMarks({ G, st, scene, camera, renderer, enemies, player, a
   const $bar = document.getElementById('bossBar'), moment = createMoment({ sfx }), pins = createPins({ atlas, zone });
   const p = new THREE.Vector3(), sats = x => Math.max(0, Math.min(1, x));
   const stands = [];   // somebody who stands there but is no enemy yet (Orren, a clock that stopped: js/bellwake/duskGate.js). Looks like an enemy: { type, g, def: { name, level }, nameTag }
+  const sight = createSight({ G, camera, player, raise });   // OPENCAM: from behind the hero hills hide people, and one sees very far
   let n = 0, hero = null, level = 0, look = 0, barState = '', barFoe = null, clear = true, ask = 0, tall = 1, warm = 0;
 
   // ---------- the hero's book ----------
@@ -62,7 +64,8 @@ export function createMarks({ G, st, scene, camera, renderer, enemies, player, a
   const attacks = e => e.swing > 0 || e.aim > 0 || !!e.act || e.valeThink && e.def.giant && e.brain?.state === 'fight';
   // m = what this enemy's mark remembers: its size now, the state it shows, the one before and how long ago it changed
   function put(e, id, boss, dt) {
-    const tag = tagOf(e); if (!tag || e.def.boss && e === G.boss) return;   // a boss with the big bar has it there
+    const tag = tagOf(e) || sight.plain(e); if (!tag || e.def.boss && e === G.boss) return;   // a boss with the big bar has it there
+    const seen = sight.of(e, tag, boss, dt); if (seen < .01) return;
     const pos = e.g.position, k = e.g.scale.x, m = e.dangerMark ??= { state: '', was: '', t: 9, quiet: 0, low: 0, shown: 0 };
     p.set(pos.x, pos.y + raise(pos.x, pos.z) + tag.position.y * k, pos.z); const x = p.x, y = p.y, z = p.z;
     p.applyMatrix4(camera.matrixWorldInverse); const deep = -p.z; if (deep < 1) return;
@@ -70,14 +73,14 @@ export function createMarks({ G, st, scene, camera, renderer, enemies, player, a
     // a tall boss whose name is above the picture: as long as you see him, his seal stays at the top edge
     if (boss && tag.visible && high > .93) { p.set(x, pos.y + raise(pos.x, pos.z) + 1, z).applyMatrix4(camera.matrixWorldInverse); p.applyMatrix4(camera.projectionMatrix); low = p.y < .97; }
     if (Math.abs(p.x) > 1.25 || Math.abs(high) > 1.25 && !low) return;
-    const state = stateOf(id ? hero.bossMarks[id] : null, e.def.level, level); if (m.state !== state) { m.was = m.state || state; m.t = m.state ? 0 : 9; m.state = state; } m.t += dt;
-    const near = Math.hypot(player.position.x - pos.x, player.position.z - pos.z), S = boss ? Z.boss : Z.elite, ease = 1 - Math.exp(-dt * Z.ease);
+    const state = stateOf(id ? hero.bossMarks[id] : null, e.def.level, level); if (tag.plain && (state === 'fair' || state !== 'crushing' && !sight.meant(e))) return; if (m.state !== state) { m.was = m.state || state; m.t = m.state ? 0 : 9; m.state = state; } m.t += dt;
+    const near = Math.hypot(player.position.x - pos.x, player.position.z - pos.z), S = boss ? Z.boss : tag.plain ? Z.plain : Z.elite, ease = 1 - Math.exp(-dt * Z.ease);
     m.low += ((low ? 1 : 0) - m.low) * ease; m.quiet += (((near < Z.near && !stands.includes(e)) || attacks(e) ? 1 : 0) - m.quiet) * ease; m.shown += ((e.g.visible ? 1 : 0) - m.shown) * Math.min(1, ease * 1.5);
-    const view = 2 * deep * tall, size = Math.max(S.meters + (S.quiet - S.meters) * m.quiet, view * (S.least + (S.quietLeast - S.least) * m.quiet)) * (state === 'ready' ? 1.18 : 1);   // the gold one has its rays around it
+    const view = 2 * deep * tall, size = Math.max(S.meters + (S.quiet - S.meters) * m.quiet, view * (S.least + (S.quietLeast - S.least) * m.quiet)) * (state === 'ready' ? 1.18 : 1) * (tag.plain ? 1 : sight.bigger);   // the gold one has its rays around it
     const hop = m.t < .7 ? 1 + .55 * Math.sin(Math.PI * m.t / .7) : 1, i = n++, u = tag.userData, words = tag.visible, drop = words ? m.low : 0, left = words ? -((u.half ?? tag.scale.x / 2) * k + Z.gap + size * .53) : 0, spots = at.array, o = off.array, c = cell.array;
     spots[i * 3] = x; spots[i * 3 + 1] = y; spots[i * 3 + 2] = z;
     // left of the name while the name is there, else over the head, or beside him if his head is above the picture
-    o[i * 4] = left; o[i * 4 + 1] = words ? (u.line || 0) * k - drop * Math.max(0, high - Z.edge) * deep * tall : 0; o[i * 4 + 2] = size * hop * 1.1; o[i * 4 + 3] = (1 - (1 - Z.quietAlpha) * m.quiet) * m.shown * sats(k * 1.4 - .3);
+    o[i * 4] = left; o[i * 4 + 1] = words ? (u.line || 0) * k - drop * Math.max(0, high - Z.edge) * deep * tall : 0; o[i * 4 + 2] = size * hop * 1.1; o[i * 4 + 3] = (1 - (1 - Z.quietAlpha) * m.quiet) * m.shown * seen * sats(k * 1.4 - .3);
     const cells = CELL[boss ? 'boss' : 'elite']; c[i * 4] = cells[m.was]; c[i * 4 + 1] = cells[state]; c[i * 4 + 2] = m.t < .7 ? sats((m.t - .15) / .25) : 1; c[i * 4 + 3] = m.t < .7 ? (graphics.reduceFlash ? .15 : .7) * Math.sin(Math.PI * sats(m.t / .7)) : state === 'ready' ? .1 + .1 * Math.sin(G.t * 2.4) : 0;
   }
   // On your screen and close enough: now you have seen him
@@ -109,7 +112,7 @@ export function createMarks({ G, st, scene, camera, renderer, enemies, player, a
       if (!hide) { camera.updateMatrixWorld(); let secrets = 0;
         for (let i = 0; i < enemies.length + stands.length; i++) {
           const e = i < enemies.length ? enemies[i] : stands[i - enemies.length]; if (e.dead || e.away || !e.def || e.def.giantPart) continue;
-          const special = e.elite || e.rare, id = special ? null : e.markFor === undefined ? e.markFor = bossId(e) : e.markFor; if (!special && !id && !e.nameTag) continue;
+          const special = e.elite || e.rare, id = special ? null : e.markFor === undefined ? e.markFor = bossId(e) : e.markFor; if (!special && !id && !e.nameTag && !sight.plain(e)) continue;
           if (id && !awake(e)) continue;
           if (id && eyes && G.running) notice(e, id); if (id && isSecret(e)) { pins.secret(e, id, hero.bossMarks[id], level); secrets++; }
           if (n < Z.most) put(e, id, !!id, dt);

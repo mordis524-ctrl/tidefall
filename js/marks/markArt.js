@@ -26,6 +26,8 @@ const THORNS = ['M.36 -.3 C.6 -.28 .82 -.36 1.02 -.58 C1 -.26 .82 .02 .56 .1 Z',
 const flip = d => { let i = 0; return d.replace(/-?\d*\.?\d+/g, n => i++ % 2 ? n : String(-n)); };   // mirrored left and right (only for M, L, C with plain pairs)
 const KITE = 'M0 -.92 C.14 -.55 .34 -.24 .6 -.06 C.34 .2 .14 .56 0 .94 C-.14 .56 -.34 .2 -.6 -.06 C-.34 -.24 -.14 -.55 0 -.92 Z';
 const BARBS = ['M.26 -.4 C.5 -.4 .74 -.54 .92 -.84 C.96 -.46 .8 -.1 .46 .04 Z', 'M.44 .06 C.6 .1 .78 .06 .92 -.08 C.88 .26 .6 .5 .24 .5 Z'];
+// far too strong: horns on the small one too. Without them it was a pink splinter from behind the hero
+const HORNLET = 'M.14 -.34 C.42 -.38 .62 -.56 .6 -.98 C.94 -.72 .96 -.2 .5 .06 Z';
 const CRACK = { boss: [[.05, -1.1], [.09, -.46], [-.1, -.2], [.13, .06], [-.09, .32], [.08, .54], [-.02, 1.1]], elite: [[.12, -1.1], [.16, -.5], [-.13, -.2], [.16, .1], [-.12, .4], [.02, 1.1]] };
 const WAVE = 'M-.44 .43 C-.36 .1 -.22 -.17 .06 -.18 C.3 -.18 .44 .02 .36 .2 C.29 .35 .07 .33 .07 .17 C.07 .08 .15 .04 .21 .08 C.13 -.03 -.03 .03 -.05 .2 C-.07 .37 .06 .48 .3 .47 C.14 .62 -.24 .64 -.44 .43 Z';
 
@@ -36,7 +38,7 @@ function half(g, kind, side) { const c = CRACK[kind], x = side === 'left' ? -1.6
 // ---------- paint, without the outline ----------
 function shapes(kind, state) {
   const both = list => list.flatMap(d => [d, flip(d)]);
-  if (kind === 'elite') return state === 'risky' ? [KITE, ...both(BARBS)] : [KITE];
+  if (kind === 'elite') return state === 'risky' ? [KITE, ...both(BARBS)] : state === 'crushing' ? [KITE, ...both([HORNLET])] : [KITE];
   return state === 'crushing' ? [DISC, ...both([HORN])] : [DISC, TIP, ...both([SIDE]), ...(state === 'risky' ? both(THORNS) : [])];
 }
 function body(g, kind, state) {
@@ -52,7 +54,7 @@ function body(g, kind, state) {
     g.save(); g.translate(0, CY - .2); g.fillStyle = C.wave; g.fill(path(WAVE)); g.restore();
   } else {
     // facets: a lit left side, a deep right one, and a round pearl in the middle
-    g.save(); g.clip(path(KITE)); g.fillStyle = C.dark; g.globalAlpha = .55; lineTo(g, [[0, -.95], [.7, -.06], [0, .95], [.1, -.06]]); g.fill(); g.globalAlpha = .8; g.fillStyle = C.light; lineTo(g, [[0, -.95], [-.7, -.06], [-.13, -.06]]); g.fill(); g.restore();
+    g.save(); g.clip(path(KITE)); g.fillStyle = C.dark; g.globalAlpha = .55; lineTo(g, [[0, -.95], [.7, -.06], [0, .95], [.1, -.06]]); g.fill(); g.globalAlpha = state === 'crushing' ? .3 : .8; g.fillStyle = C.light; lineTo(g, [[0, -.95], [-.7, -.06], [-.13, -.06]]); g.fill(); g.restore();
     g.fillStyle = C.wave; g.beginPath(); g.arc(0, -.04, .25, 0, 7); g.fill(); const P = g.createRadialGradient(-.06, -.11, .01, 0, -.04, .2); P.addColorStop(0, '#ffffff'); P.addColorStop(.5, C.light); P.addColorStop(1, C.body); g.fillStyle = P; g.beginPath(); g.arc(0, -.04, .17, 0, 7); g.fill();
   }
 }
