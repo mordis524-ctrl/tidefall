@@ -26,8 +26,14 @@ export function stoneSkin() { if (!skin) { skin = new THREE.TextureLoader().load
 // the same stone from three sides, so nothing stretches: gives back light and dark, and leaves in tfLean3 how the surface leans (add it to the normal). Needs the picture `stone`
 export const STONE = `
 uniform sampler2D stone; vec3 tfLean3=vec3(0.);
-float tfSkin(vec3 at,vec3 U){ vec3 W=pow(abs(U),vec3(${NEAR ? '9.' : '4.'})); W/=W.x+W.y+W.z; vec3 q=at/${NEAR ? R.tile.toFixed(2) : '5.2'},x=texture2D(stone,q.zy).rgb,y=texture2D(stone,q.xz+.37).rgb,z=texture2D(stone,q.xy+.61).rgb; vec2 a=x.rg-.5,b=y.rg-.5,c=z.rg-.5;
-  tfLean3=(vec3(0.,a.y,a.x)*W.x+vec3(b.x,0.,b.y)*W.y+vec3(c.x,c.y,0.)*W.z)*2.; return x.b*W.x+y.b*W.y+z.b*W.z; }
+${NEAR ? `// NEARBLOOM: the square of stone never lies twice the same way: a slow noise picks one of eight places in it, and two of them meet along the edges of the stone. Only the side one looks at is read, so it is cheaper than reading all three
+vec3 tfTwo(vec2 q,vec2 dx,vec2 dy,float k){ float i=floor(k),f=k-i; vec3 a=textureGrad(stone,q+sin(vec2(3.,7.)*i),dx,dy).rgb,b=textureGrad(stone,q+sin(vec2(3.,7.)*(i+1.)),dx,dy).rgb; return mix(a,b,smoothstep(.42,.58,f-.35*(a.b-b.b))); }
+float tfSkin(vec3 at,vec3 U){ vec3 W=pow(abs(U),vec3(9.)); W/=W.x+W.y+W.z; W*=step(vec3(.04),W); W/=W.x+W.y+W.z; vec3 q=at/${R.tile.toFixed(2)},dx=dFdx(q),dy=dFdy(q); float k=8.*texture2D(grain,vec2(q.x+q.z,q.y*1.3+.4*q.x)*${R.vary.toFixed(3)}).g,t=0.; tfLean3=vec3(0.);
+  if(W.x>0.){ vec3 x=tfTwo(q.zy,dx.zy,dy.zy,k); t+=x.b*W.x; tfLean3+=vec3(0.,x.g-.5,x.r-.5)*W.x; }
+  if(W.y>0.){ vec3 y=tfTwo(q.xz+.37,dx.xz,dy.xz,k); t+=y.b*W.y; tfLean3+=vec3(y.r-.5,0.,y.g-.5)*W.y; }
+  if(W.z>0.){ vec3 z=tfTwo(q.xy+.61,dx.xy,dy.xy,k); t+=z.b*W.z; tfLean3+=vec3(z.r-.5,z.g-.5,0.)*W.z; }
+  tfLean3*=2.; return t; }` : `float tfSkin(vec3 at,vec3 U){ vec3 W=pow(abs(U),vec3(4.)); W/=W.x+W.y+W.z; vec3 q=at/5.2,x=texture2D(stone,q.zy).rgb,y=texture2D(stone,q.xz+.37).rgb,z=texture2D(stone,q.xy+.61).rgb; vec2 a=x.rg-.5,b=y.rg-.5,c=z.rg-.5;
+  tfLean3=(vec3(0.,a.y,a.x)*W.x+vec3(b.x,0.,b.y)*W.y+vec3(c.x,c.y,0.)*W.z)*2.; return x.b*W.x+y.b*W.y+z.b*W.z; }`}
 // far away the small stones give way to big broken forms, or a wall looks like masonry
 float tfSkinFar(vec3 at,vec3 U,float reach){ float far=smoothstep(26.,80.,reach),big=tfSkin(at*vec3(.125,.23,.125)+1.3,U); vec3 broad=tfLean3; float t=mix(tfSkin(at,U),big,.14+.86*far); tfLean3=mix(tfLean3+broad*.4,broad*1.5,far); return t; }
 `;
@@ -39,5 +45,7 @@ vec3 tfCalm(vec3 at,vec3 U,float tone,float reach){
   float id=floor(w),f=fract(w); vec3 a=tfTone(.12+.86*tfH(id)),b=tfTone(.12+.86*tfH(id+1.)); vec3 c=mix(a,b,smoothstep(.45,1.,f)); c=mix(c,c_body,${R.calm.toFixed(2)});
   c*=mix(1.,.90+.22*smoothstep(.0,.6,f),${R.ledge.toFixed(2)});
   float lit=smoothstep(.38,.70,tone); c*=mix(vec3(.84,.57,.55),vec3(1.24,1.17,1.08),lit); c=mix(c,c_band*1.05,.34*smoothstep(.70,.92,tone));          // shade is rose, never gray, and a worn edge is cream
-  c=mix(c,c_band,.16*smoothstep(.35,.9,U.y)); c*=1.+.30*mid; return c; }
+  c=mix(c,c_band,.16*smoothstep(.35,.9,U.y)); c*=1.+.30*mid;
+  float wall=1.-smoothstep(.25,.6,abs(U.y)),run=texture2D(grain,vec2(at.x-at.z,at.y*.07+.3*low)*.083).g-.5,age=texture2D(grain,vec2(at.x-at.z,at.y*.8)*.0137+.31).g-.5; c=mix(c,c*vec3(.70,.60,.64),${R.stain.toFixed(2)}*wall*smoothstep(.05,.30,run+.5*age));          // rain has run down a wall here and there, and every stretch of it has faded in its own way
+  c*=1.+wall*age*vec3(.42,.62,.80)*${R.fade.toFixed(2)}; return c; }
 `;

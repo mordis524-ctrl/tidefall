@@ -56,7 +56,7 @@ export const SMALL = {
 // size = times the size above, face = how much a head turns to the camera (0 = not at all). cool and warm = what single blades lean to, foot and tip = what the ground's color is multiplied with (gray = nothing, lighter = lighter), farRich = how much stronger the colors of the bands far away are
 export const NEARCOVER = { tall: .72, lane: .30, fight: .16, stem: .008, size: .86, face: .42, bright: 1.14, stemLow: '#2f6a2e', stemTop: '#86c04a', cool: '#a8c0a8', warm: '#d0c890', foot: '#98aa9c', tip: '#d8d498', farRich: 1.38 };
 // Rock for the same camera (js/land/bloom/rock.js). tile = how many meters the painted square covers, layer = how thick a layer of color is, calm = how near all layers come to the main color (1 = one color), ledge = how much each layer darkens at its foot
-export const NEARROCK = { tile: 7.6, layer: 4.2, calm: .50, ledge: .5 };
+export const NEARROCK = { tile: 7.6, layer: 4.2, calm: .50, ledge: .5, vary: .10, stain: .55, fade: .9 };   // vary = how soon the pattern changes along a wall, stain = dark runs of old rain, fade = how much one stretch of wall differs from the next
 // The black flower's hill (js/land/bloom/bareHill.js, the cracks in ground.js)
 export const BARE = { root: ['#1c0f1c', '#4a2436', '#a8586a'], glow: '#ff2c48', crack: '#1e0f1c', straw: '#b89a5c' };
 // How the light changes with the place (js/land/bloom/mood.js). The names are the paints of PAINTS, open = everywhere else
