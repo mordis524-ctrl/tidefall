@@ -12,6 +12,12 @@ export const selection = {
   secondPulse: { item: 'Second Pulse', owner: 'warrior', rarity: 'purple', type: 'sword2h', length: 1.59,
     grip: -.301, fx: -.215, square: true, thin: .54, handle: [.037,.055], turn: 18, stance: 'big',
     metal: {shine: 1.16, glow: 1, bumps: .56}, ink: .0003, later: true, url: 'assets/models/armory/secondPulse.glb' },
+  levy: { item: 'Levy', owner: 'warrior', type: 'sword', length: 1.10, grip: -.29, fx: -.192,
+    square: true, thin: .82, handle: [.045,.065], turn: 18, focus: [0,.114,0,1.45],
+    metal: {shine: .91, glow: 0, bumps: .52}, ink: .00009, later: true, url: 'assets/models/armory/levy.glb' },
+  court: { item: 'Court', owner: 'warrior', type: 'sword', length: 1.10, grip: -.29, fx: -.192,
+    square: true, thin: .82, handle: [.045,.065], turn: 18, focus: [0,.114,0,1.45],
+    metal: {shine: 1.01, glow: 0, bumps: .34}, ink: .00009, later: true, url: 'assets/models/armory/court.glb' },
 };
 // Per-item offsets in the current model's grip layer, in metres.
 const fingers=[20,45,42];

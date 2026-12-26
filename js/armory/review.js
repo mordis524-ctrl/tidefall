@@ -80,7 +80,8 @@ function draw(view='Follow'){
 for(let i=0;i<48;i++)step(1/60);
 for(const [k,v] of Object.entries(selection))$('item').add(new Option(v.item,k));
 $('item').value=id;$('zone').value=dark?'ice':'sun';$('who').textContent=form.title;
-$('mark').textContent='Grip Y '+row.grip.toFixed(3);
+const gripY=root.getObjectByName('Grip')?.userData.gripY ?? row.grip;
+$('mark').textContent='Grip Y '+gripY.toFixed(3) + (Math.abs(gripY-row.grip)>.0001?' · legacy '+row.grip.toFixed(3):'');
 for(const field of ['item','zone'])$(field).onchange=()=>{params.set(field,$(field).value);location.search=params;};
 $('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'Play':'Pause';};
 addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;});

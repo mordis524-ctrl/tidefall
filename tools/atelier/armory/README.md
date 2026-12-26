@@ -1,3 +1,7 @@
+[Current game-ready armory, captures and downloads](selected/README.md) · [For Claude](selected/NOTES.md)
+
+The original December 25 design studies follow below. Their suggested grip marks apply to those studies only.
+
 # Tidefall armory review • 25 December 2026
 
 Open [review.html](review.html) locally after extraction. Each picture links directly to its full-size PNG. The six concepts are numbered in selection order. All names and scores are proposals. The three swords are independent Blender scenes. The concepts are still pictures only.
