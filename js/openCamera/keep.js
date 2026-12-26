@@ -22,8 +22,10 @@ export function keepPlace(game) {
   // the pillars of the last hall are thick enough to fill the picture
   for (const c of circles) if (Math.abs(c.r - .85) < .01 && L.inPoly(c.x, c.z, L.by.end.poly)) for (let x = c.x - 1; x <= c.x + 1; x += S * .7) for (let z = c.z - 1; z <= c.z + 1; z += S * .7) if (Math.hypot(x - c.x, z - c.z) < 1) { const k = cell(x, z); if (k >= 0) top[k] = Math.max(top[k], L.by.end.y + 4); }
 
-  const floorAt = (x, z) => L.floorAt(x, z);
-  const solid = (x, z, under, y) => { const k = cell(x, z), t = k < 0 ? -99 : top[k]; if (t > 50) return t; const g = floorAt(x, z); return Math.max(t, g < -2 ? Math.max(K.sea, g) : g); };
+  const low = new Float32Array(nx * nz).fill(NaN);
+  // the floor, asked once for every quarter meter and remembered: the camera asks hundreds of times in every picture
+  const floorAt = (x, z) => L.floorAt(x, z), rough = (x, z, k) => k < 0 ? -2.6 : low[k] === low[k] ? low[k] : (low[k] = L.floorAt(x0 + (k % nx + .5) * S, z0 + (Math.floor(k / nx) + .5) * S));
+  const solid = (x, z, under, y) => { const k = cell(x, z), t = k < 0 ? -99 : top[k]; if (t > 50) return t; const g = rough(x, z, k); return Math.max(t, g < -2 ? Math.max(K.sea, g) : g); };
   // which room or way he is in: under a roof the camera stays below the vault
   const roofs = L.rooms.filter(r => K.roof[r.id]); 
   const ceiling = (x, z) => { for (const r of roofs) if (x > r.box[0] - 1 && x < r.box[2] + 1 && z > r.box[1] - 1 && z < r.box[3] + 1 && L.inPoly(x, z, r.poly)) return r.y + K.roof[r.id] - .5; return 1e9; };

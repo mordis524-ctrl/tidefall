@@ -12,17 +12,23 @@ const wrap = a => { a %= 360; return a > 180 ? a - 360 : a < -180 ? a + 360 : a;
 
 export function createRig(height, ceiling = () => 1e9, own = {}) {          // ceiling(x, z) = the underside of a bridge he walks below · own = numbers of this place instead of CAMERA's
   const LIFT = own.lift ?? C.lift;
-  let yaw = 0, pitch = C.start, lift = 0, dist = C.far, back = C.far, fight = 1, hand = 0, fresh = true;
+  let yaw = 0, pitch = C.start, lift = 0, dist = C.far, back = C.far, fight = 1, hand = 0, fresh = true, was = 0, rate = 0;
   const out = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0, dist: 0, fov: C.fov, blocked: false };
   // how far a line of sight from (x, y, z) backward gets before it comes too near to the ground or a rock
-  function reach(x, y, z, p, most) {
-    const flat = Math.cos(p * RAD), up = Math.sin(p * RAD), a = yaw * RAD, bx = -Math.sin(a) * flat, bz = Math.cos(a) * flat, sx = Math.cos(a) * C.side, sz = Math.sin(a) * C.side;
+  function reach(x, y, z, p, most, aside = 0) {
+    const flat = Math.cos(p * RAD), up = Math.sin(p * RAD), a = (yaw + aside) * RAD, bx = -Math.sin(a) * flat, bz = Math.cos(a) * flat, sx = Math.cos(a) * C.side, sz = Math.sin(a) * C.side;
     for (let d = .5; ; d += .3) {
       const last = d >= most; if (last) d = most;
       const X = x + bx * d, Z = z + bz * d, wide = Math.min(1, d / 2.5), need = C.skin * wide, Y = y + up * d;
       if (Math.max(height(X, Z, Y), height(X + sx * wide, Z + sz * wide, Y), height(X - sx * wide, Z - sz * wide, Y)) + need > Y || height(X + bx * .5, Z + bz * .5, Y) > Y + .5 || ceiling(X, Z) < Y + .35) return Math.max(0, d - .3);      // the last part: a wall is felt half a meter before it
       if (last) return most;
     }
+  }
+  // own.feel = [[degrees aside, meters it may still be longer], ...]: in rooms a wall is felt before the view gets there, so it is already on its way when the player turns
+  function feel(x, y, z, p, most, vx, vz) {
+    let free = reach(x, y, z, p, most); for (const [a, more] of own.feel) for (const e of [-1, 1]) if (free > C.least + more) free = Math.min(free, reach(x, y, z, p, free, a * e) + more);
+    if (Math.abs(rate) > 25) for (const [t, more] of own.turning) if (free > C.least + more) free = Math.min(free, reach(x, y, z, p, free, clamp(rate * t, -110, 110)) + more);          // where the view will be in a moment
+    if (vx || vz) free = Math.min(free, reach(x + vx * C.lead, y, z + vz * C.lead, p, most) + (own.leadMore ?? .8)); return free;
   }
   // the least it has to rise to see him. Looking up from low it never rises: there the ground is a floor to slide along, not a hill
   function rise(x, y, z, p, most) {
@@ -44,6 +50,7 @@ export function createRig(height, ceiling = () => 1e9, own = {}) {          // c
     ease(y, p, rate, dt) { yaw = wrap(yaw + wrap(y - yaw) * (1 - Math.exp(-dt * rate))); if (p != null) pitch = toward(pitch, clamp(p, C.up, C.down), rate, dt); },
     reset() { fresh = true; },
     step(dt, { x, y, z, vx = 0, vz = 0, far = C.far, fov = C.fov, fight: fighting = false, crowd = 0 }) {
+      if (own.feel) { if (fresh) rate = 0; else if (dt > 0) rate += (wrap(yaw - was) / dt - rate) * (1 - Math.exp(-dt * 18)); was = yaw; }
       hand = Math.max(0, hand - dt); fight = toward(fight, fighting ? C.fight + C.crowd * crowd : 1, fighting ? C.fightIn : C.fightOut, dt); if (fresh) back = far; back = toward(back, far, 9, dt);
       // looking up: closer and wider. Looking down: farther
       const low = soft(clamp((8 - pitch) / (8 - C.up), 0, 1)), high = soft(clamp((pitch - 20) / (C.down - 20), 0, 1)), want = back * fight * mix(1, C.lowNear, low) * mix(1, C.highFar, high);
@@ -52,10 +59,10 @@ export function createRig(height, ceiling = () => 1e9, own = {}) {          // c
       if (vx || vz) { const nx = x + vx * C.lead, nz = z + vz * C.lead; need = Math.max(need, rise(nx, py + clamp(height(nx, nz) - height(x, z), -1, 1), nz, pitch, want)); }
       if (hand > 0) need = Math.min(need, lift);
       lift = fresh ? need : toward(lift, need, need > lift ? C.liftUp : C.liftDown, dt);
-      const p = Math.min(C.down + 10, pitch + lift), free = Math.max(C.least, reach(x, py, z, p, want)); out.blocked = free < want * .97;
+      const p = Math.min(C.down + 10, pitch + lift), free = Math.max(C.least, own.feel ? feel(x, py, z, p, want, vx, vz) : reach(x, py, z, p, want)); out.blocked = free < want * .97;
       // a rise that is already on its way deserves a moment before it comes closer, or it would pump at every bump
       const coming = need > lift + 2 ? .45 : 1;
-      dist = fresh ? free : free < dist ? toward(dist, free, C.closer * coming, dt) : toward(dist, free, C.farther, dt); fresh = false;
+      dist = fresh ? free : free < dist ? Math.max(toward(dist, free, (own.closer ?? C.closer) * coming, dt), dist - (own.fast ?? 1e9) * dt) : toward(dist, free, C.farther, dt); fresh = false;
       const a = yaw * RAD, f = Math.cos(p * RAD), put = d => { out.x = x - Math.sin(a) * f * d; out.z = z + Math.cos(a) * f * d; out.y = py + Math.sin(p * RAD) * d; return Math.max(height(out.x, out.z, out.y), height(out.x + .3, out.z, out.y), height(out.x - .3, out.z, out.y), height(out.x, out.z + .3, out.y), height(out.x, out.z - .3, out.y)) + .32 - out.y; };
       let deep = put(dist); while (deep > .7 && dist > .05) deep = put(dist = Math.max(.05, dist - .2)); if (deep > 0) out.y += Math.min(deep, 2);      // whatever happens, never inside a hill or a wall
       out.yaw = yaw; out.pitch = p; out.dist = dist; out.lift = lift; out.fov = fov + C.fovLow * low; return out;

@@ -9,7 +9,7 @@ export const KEEP = {
   thick: 2.2,                           // behind the wall of a room nothing exists for the camera, this many meters deep
   sea: -.75,                            // the camera never dives
   roof: { drying: 5.4, chapel: 6.6, crypt: 5.2, pocket: 4.4, ropes: 9, end: 9 },      // rooms with a vault, meters above their floor (js/kit/keepNear.js builds them)
-  rig: { lift: 14 },                    // it may rise only a little: in a room it comes closer instead
+  rig: { lift: 14, closer: 9, fast: 16, leadMore: .8, feel: [[8, .7], [18, 1.6], [30, 2.8], [45, 4.2]], turning: [[.06, .2], [.12, .6], [.2, 1.2], [.3, 2.2]] },      // turning = [seconds ahead while the view turns, the same] · fast = never faster than this, meters a second · lift = it may rise only a little: in a room it comes closer instead · closer = how quickly · feel = [degrees aside, how much longer than the way to the wall there it may be]
 };
 export const CAMERA = {
   far: 8, near: 4, most: 14,        // how far behind him: at the start, and as close and as far as the wheel goes
