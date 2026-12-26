@@ -7,6 +7,7 @@
 //   keep.js     the new Drowned Keep instead of a land (switch `openKeep`)
 //   lighter.js  smaller pictures for the windmill (what the dead leave on the graphics card: js/graphics/boneTidy.js)
 import * as THREE from 'three';
+import { NEW as NEWKEEP } from '../data/newLooks.js';
 import { CAMERA as C, WHERE } from '../data/openCamera.js';
 import { cardYaw, fightLow, heroFar } from '../land/bloom/cover.js';
 import { lend } from '../controls/scheme.js';
@@ -28,10 +29,11 @@ import { createHands } from './hands.js';
 import { createScreen } from './screen.js';
 import { createHide } from './hide.js';
 import { keepPlace } from './keep.js';
+const { deepPlace } = NEWKEEP.newKeep ? await import('./deepKeep.js') : {};   // NEWKEEP
 
 const DEG = 180 / Math.PI, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export function createOpen(game) {
-  const { G, st, player, enemies, camera, scene, coop, NEW, heroModel, bossScene } = game, keep = !G.vale && NEW.openKeep && game.ZONE.map && game.dungeon ? keepPlace(game) : null /* KEEP: js/openCamera/keep.js */, vale = keep?.vale || G.vale, lift = vale?.lift; if (!lift || coop.on) return null;
+  const { G, st, player, enemies, camera, scene, coop, NEW, heroModel, bossScene } = game, keep = !G.vale && NEW.openKeep && game.ZONE.map && game.dungeon ? game.ZONE.deep ? deepPlace(game) /* NEWKEEP */ : keepPlace(game) : null /* KEEP: js/openCamera/keep.js */, vale = keep?.vale || G.vale, lift = vale?.lift; if (!lift || coop.on) return null;
   const { H, land } = keep || (lift.H ? { H: lift.H, land: vale.land } : {}), solid = keep?.solid || vale.near?.solid /* NEWVALE: a land that brings its own */ || createSolid({ land, H, mill: NEW.windmill }), height = (x, z, y) => solid(x, z, lift.hero.under, y), ceiling = keep?.ceiling || ((x, z) => { if (!lift.hero.under) return 1e9; const d = H.deckAt(x, z); return d === null || d === undefined ? 1e9 : d - 1.9; }), rig = createRig(height, ceiling, keep?.rig || vale.near?.own), P = player.position;
   const html = document.documentElement, plain = { fov: camera.fov, near: camera.near }, moved = { x: 0, z: 0 };
   // the real shape of all the rock, for the camera: a few pieces per frame, the nearest first, so nobody waits for it. Looked for again now and then, because some models arrive late
@@ -49,7 +51,7 @@ export function createOpen(game) {
   let asked = -1, busy = false;
   const O = {
     game, G, st, player, P, enemies, eye: camera, scene, rig, H, land, lift, height, solid, coop, NEW, wrap, turned, vale, keep,
-    get dt() { return dt; }, get rockLeft() { return jobs.length || !again ? jobs.length : 0; }, get base() { return keep ? 0 : lift.base; }, ground: (x, z) => H.heightAt(x, z, lift.hero.under),
+    get dt() { return dt; }, get rockLeft() { return jobs.length || !again ? jobs.length : 0; }, get base() { return keep && !keep.deep ? 0 : lift.base; }, ground: (x, z) => H.heightAt(x, z, lift.hero.under),
     // who may turn the camera and fight right now: nobody while a window, a film, a talk or a loading screen is up
     get playing() { return !!G.hero && G.running && !G.paused && !st.dead && !O.busy; },
     // asked by many, several times in every picture: worked out once (looking through the page for open windows took more time than anything else in this folder)
@@ -97,7 +99,7 @@ export function createOpen(game) {
   // where it stands and what it looks at, for scenes that hand the picture back (js/game/view.js gameCam)
   O.spot = (pos, look) => { if (ended) return null; const o = rig.out; if (!o.dist) return null; const a = o.yaw / DEG, p = o.pitch / DEG; pos.set(o.x, o.y - O.base, o.z); look.set(o.x + Math.sin(a) * Math.cos(p) * 8, o.y - O.base - Math.sin(p) * 8, o.z - Math.cos(a) * Math.cos(p) * 8); return { pos, look }; };
   Object.defineProperties(O, Object.getOwnPropertyDescriptors({      // not Object.assign: that would ask `flying` and `aiming` only once
-    camera(d) { if (ended || !step(d)) return false; giveWay(d); O.place(camera); if (keep) { if (lift.air != null) P.y = lift.air; O.settle(camera); if (G.warm && !coverUp()) keep.frame(camera);/* behind the loading screen everything is drawn once, so nothing may be hidden yet */ } return true; },          // KEEP: nobody else tells it that the ground has settled, and he is drawn as high as he jumps
+    camera(d) { keep?.before?.(d); if (ended || !step(d)) return false; giveWay(d); O.place(camera); if (keep) { if (lift.air != null && !keep.deep) P.y = lift.air; O.settle(camera); if (G.warm && !coverUp()) keep.frame(camera);/* behind the loading screen everything is drawn once, so nothing may be hidden yet */ } return true; },          // KEEP: nobody else tells it that the ground has settled, and he is drawn as high as he jumps
     // the ground moved up or down a little since the camera was placed: put it right before anything is drawn (js/land/bloom/index.js)
     settle(cam) { if (ended) return; if (!keep) O.place(cam); const hide = rig.out.dist < C.fade && !O.jump.dark; if (hide !== O.faded) { O.faded = hide; if (heroModel.body) heroModel.body.visible = !hide; } cardYaw.value = rig.out.yaw / DEG; heroFar.value = rig.out.dist; fightLow.value += ((calm > 0 ? 1 : 0) - fightLow.value) * (1 - Math.exp(-dt * 4)); if (scene.fog && !keep) scene.fog.density = land.farFog; O.screen.bars(cam); O.fight.draw(cam); O.screen.step(dt); },
     walk: () => O.fight.walk(), get flying() { return O.jump.air; }, get aiming() { return O.fight.aiming; },

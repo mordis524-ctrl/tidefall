@@ -1,6 +1,6 @@
 # The new Drowned Keep
 
-A full redesign of the inside, for the camera behind the hero. **Nothing is built yet.** Switch: `newKeep` (to be made, **off for everybody**). The old Keep, `demoKeep` and `openKeep` stay exactly as they are, the demo uses them. The outside (cliff, tower, locked door) belongs to the New Bellwake chat: docs/NEWBELLWAKE.md.
+A full redesign of the inside, for the camera behind the hero. **Step 1, the shape in plain gray, is built** (Dec 26, 6 pm), switch `newKeep`, **off for everybody**. Step 2 waits for his answers. The old Keep, `demoKeep` and `openKeep` stay exactly as they are, the demo uses them. The outside (cliff, tower, locked door) belongs to the New Bellwake chat: docs/NEWBELLWAKE.md.
 **The drawing:** https://claude.ai/artifact/CUma2tkKPNeJMjauqdwNQt . He may draw on it, so look at it again before you build.
 
 ## What the owner said (Dec 26)
@@ -31,7 +31,24 @@ A full redesign of the inside, for the camera behind the hero. **Nothing is buil
 - **Gone:** Beach of Bells, Long Causeway (open sea). The coins of the Unpaid Toll become one of the secrets. The altar's bell puzzle needs a new clue, its old one lay on the beach.
 - About 9,000 square meters of floor (estimate), today's rooms have 6,000.
 
-## Read this before you build: two problems
+## Step 1, as it is built (Dec 26)
+**To play:** `?play&zone=drownedKeep&lvl=6&new=nearAll,newKeep`. `&room=5` starts at the door of place 5 (1 to 10). Alone and only the Warrior: co-op and the demo turn the switch off.
+| What | Where |
+|---|---|
+| All places, ways, sizes, heights, doors, words | `js/data/dungeons/newKeep.js`. x east, z south, heights above the sea. The Captain stays at 0, 0, the shaft stands at 45.3, 0 |
+| **Floors above each other** (pure) | `js/runs/deep/floors.js`: the building is a list of surfaces, every question is answered from the height of the one who asks. Enemies stand on the lowest floor of a spot, never on stairs |
+| Heights in the game | the game stays flat, `js/land/lift.js` raises it like in the Dandledown. `js/openCamera/deepKeep.js` = camera, falling, what isn't drawn. `js/zones/maps/newKeep.js` = the zone |
+| Doors, altar | `js/runs/deep/rules.js`, on top of `js/runs/mapDirector.js` |
+| The gray picture | `js/kit/deep/gray.js`, `props.js`, tones `js/data/deepLooks.js`. **Step 2 replaces these.** One mesh for each hall or passage, `sees` in deepKeep.js hides what is more than 4 doors away |
+
+- **Measured:** building 30,600 triangles. A picture has 295,000 to 350,000 in all (nearly all of it hero and effects), 63 to 223 drawings. Today's finished Keep: middle 490,000, most 843,000. 40 moving enemies at the bottom: about 1 million. So the shaft is not too heavy, no mist needed. Real FPS: only he can tell.
+- **Floor:** halls 7,500 m², passages 1,600, stairs and landings 1,900.
+- **Order of the doors:** Toll Gate opens the next stair, the Lock the stair to the Captain, Lock and Captain together the way to the chapel and the bottom, the Captain the cells, Eleven Ropes the last door. Past the Lookout one meets the Captain before the Lock: then one goes up to the Lock afterwards. Out of the cellar one gets up to the Captain, not past him.
+- **Falling (Claude's pick, ask him):** up to 14 m like everywhere, it hurts. Deeper, or past a shut gate: the picture goes dark and he stands where he last stood safely, 8 % of his health gone.
+- **Checks:** `node tools/deep/check.mjs` (every way, no browser), `walk.mjs main` and `walk.mjs side` (real keys, every fight and door, both bosses), `falls.mjs`, `holes.mjs` (no gap in any wall), `doors.mjs` (falls in a fight, `&room=`, nobody loads it without the switch), `look.mjs <folder>` (pictures and price).
+- **Weak:** the camera can stand in one of the Captain's columns when he raises one right behind the hero. No arrows yet on a way that opens. Stand-ins for chests in the secrets. The ropes hang close to the camera at the bottom.
+
+## Read this before you build: two problems (both solved in step 1, kept for the reasons)
 1. **The game knows one floor for each spot.** `floorAt` in js/runs/mapLayout.js gives one height per (x, z), bridges and js/land/tunnels.js give two in narrow places. The drawing shows halls right above each other, because it is a cut. **So the halls stand around the shaft like petals,** each in its own direction and at its own height, set back by a walled passage of about 8 to 10 m (closer they bump into each other). From inside it looks as drawn, and closed passages hide rooms nobody is in. **Only the shaft itself needs several floors:** bottom, bridge, balconies, stairs. Let some of the way down run through the passages, so the stairs pass over themselves as little as possible.
 2. **Speed.** A shaft 36 m wide and 75 m deep shows a lot at once. Build it first, plain, with stairs and moving enemies, and count triangles and draw calls. Too heavy: mist hides the bottom.
 
@@ -44,4 +61,4 @@ Also: falling is real here. 75 m would kill. Suggestion, ask him: you land in th
 
 ## Open, waits for his word
 - **The strip of beach outside.** The Keep's cliff stands behind about 20 m of beach, so it doesn't look drowned. Suggestion: take that piece out, so the sea hits the wall, shallow enough to wade past. Asked twice, not answered. Don't change it before he says yes.
-- What the three secrets hold. What happens when you fall down the shaft.
+- What the three secrets hold. What happens when you fall down the shaft (Claude's pick is in, see step 1).

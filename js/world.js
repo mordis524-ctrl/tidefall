@@ -85,7 +85,7 @@ function runHeight(x,z,h){if(!RUN_POLYS)return h;let d=Infinity;for(const P of R
 const heightAt=(x,z)=>runHeight(x,z,SHAPE.heightAt(x/K,z/K)),shoreZ=x=>SHAPE.shoreZ(x/K)*K;
 const BASE={scene,heightAt,shoreZ,waterY:WATER_Y};
 const built=EDIT?newZoneContext(ZONE,BASE):buildZone(ZONE,BASE);
-if(!EDIT&&!ZONE.openVale&&!PARAMS.has('nocull')){let low=0;for(let x=-70;x<=70;x+=2)for(let z=-70;z<=70;z+=2)low=Math.min(low,heightAt(x,z));createViewCull(scene,sunDir,low-.5);}   // SPEED: the open world has its own (js/bellwake/)
+if(!EDIT&&!ZONE.openVale&&!ZONE.deep/* NEWKEEP */&&!PARAMS.has('nocull')){let low=0;for(let x=-70;x<=70;x+=2)for(let z=-70;z<=70;z+=2)low=Math.min(low,heightAt(x,z));createViewCull(scene,sunDir,low-.5);}   // SPEED: the open world has its own (js/bellwake/)
 const {boxes,circles,rubbleSpots}=built;
 const {torches,banners,lanterns}=built.anim;
 const hd=built.handles;
@@ -111,7 +111,7 @@ const ARENA=ZONE.walk||ZONE.arena||(s=>[[-s,-s],[s,-s],[s,s],[-s,s]])((ZONE.size
 const FENCE=!EDIT&&ZONE.run&&ZONE.walkMore?[ARENA,...ZONE.walkMore]:null;
 const onFloor=(x,z)=>FENCE.some(P=>inPoly(x,z,P));
 // TRAVEL: keep the town inside the landscaped hilltop.
-function walkable(x,z,fx,fz,foe){if(ZONE.openVale)return ZONE.openVale(x,z,fx,fz,foe);/* LAND: fx, fz = where a step on foot starts */ // OPENWORLD: outer reef
+function walkable(x,z,fx,fz,foe){if(ZONE.deep)return ZONE.deep.walk(x,z,fx,fz,foe);/* NEWKEEP: floors above each other */if(ZONE.openVale)return ZONE.openVale(x,z,fx,fz,foe);/* LAND: fx, fz = where a step on foot starts */ // OPENWORLD: outer reef
   if(ZONE.stand)return ZONE.stand(x,z);   // ISLAND: its own shore, rocks and dock
   if(ZONE.kind==='town'&&(Math.abs(x)>ZONE.size||Math.abs(z)>25*K))return false;if(Math.abs(x)>55*K||z<-55*K||z>200*K)return false;
   if(FENCE&&!onFloor(x,z))return false;

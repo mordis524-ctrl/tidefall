@@ -14,6 +14,16 @@ Switch `boatbuilder`, off for everybody and not in `nearAll`. It stands in the D
 | **Walk around it and into it** (you start in front of it) | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll,boatbuilder&noarrival&nogiants&fps | 1. Is the size right next to him? 2. Does the camera behave inside? 3. Should ChatGPT make all the village's houses like this? | 9 | |
 | **Next to our cottages**, with warmer wood on the cottages now | https://mordis524-ctrl.github.io/tidefall/pack-village-test.html?show=boatbuilder | Do they fit together? | | |
 
+## The new Drowned Keep, step 1: the shape in plain gray (Dec 26, 6 pm), newest
+Switch `newKeep`, off for everybody. Plain gray on purpose, today's enemies stand in. Both bosses are there. docs/NEWKEEP.md.
+
+| What | Link | Ask him | His answer |
+|---|---|---|---|
+| **From the tower to the Tollkeeper** | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=6&new=nearAll,newKeep&fps | 1. Does it feel like a keep, deep and big? 2. Are the halls big enough to fight in? 3. Is any way too long, or do you get lost? 4. Does the camera behave on the stairs and in the passages? 5. Jump into the shaft: is it right what happens? 6. FPS | |
+| Start at the Lock (the flooded cellar begins behind its wheel) | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=6&new=nearAll,newKeep&fps&room=5 | Is the side path worth it? | |
+| Start at the Captain | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=6&new=nearAll,newKeep&fps&room=6 | Does the fight still feel like his? | |
+| Start at Eleven Ropes | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=6&new=nearAll,newKeep&fps&room=9 | | |
+
 ## The new Warrior: the pack's hits one and two, and the free arm (Dec 26, 3:45 pm)
 Switch `packHits`, off for everybody and not in `nearAll`. Small weapons show it, big ones hit as before.
 
@@ -95,7 +105,7 @@ Claude has no graphics card, so **no real FPS was measured**. Ask for a photo of
 |---|---|---|---|
 | **1. The Dandledown with the meter, ten minutes of running and fighting** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll&fps | Did it ever stop for a moment? Send a photo of the meter (FPS, hiccups, the worst one and when). Before: 118 FPS, worst hiccup 938 ms | Dec 26, 9:43 am: "All of it felt great." FPS above 100 the whole time, steady every time he looked, fights included. Played about 3 minutes, not ten. One tiny pause on the meter (about 32 ms, he wasn't sure of the number), he didn't feel it. **Good** |
 | **2. The far flowers** (the same link: look over the land from the start, then walk toward a far golden flower) | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll&noarrival | Do you see a flower change as you come closer? | Dec 26, 9:46 am: yes, they almost grow a little and then fall into place. He doesn't mind it, "kind of a cool art style", but it shouldn't always be like that on purpose. **Good enough, leave it** |
-| 2b. The same with the full far flowers, to compare | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll&old=lightLand&noarrival&fps | Does it look any different? Is the FPS lower? | |
+| 2b. The same with the full far flowers, to compare | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll&old=lightLand&fps | Does it look any different? Is the FPS lower? | |
 | **3. Applebell Green, the land with the pink trees** (normal game, live for everybody) | https://mordis524-ctrl.github.io/tidefall/?play&zone=applebellGreen&fps | Open the Bag, look at every page, walk around. Is the one-second stop gone? | |
 | **4. Loading** | the first link | How many seconds until you can play? And the second time? | |
 | **5. A long evening** | the first link | After an hour: does it still run like in the first minute? | |

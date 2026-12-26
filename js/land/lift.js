@@ -73,6 +73,7 @@ float tfRead(vec2 w,bool under){
   };
 
   // ---- the heights as a picture: red = ground, green = the deck where there is one ----
+  let repaint = null;          // NEWKEEP: (i, j, w, h, numbers) paints a part of it again, for a building with floors above each other (js/openCamera/deepKeep.js)
   {
     const px = new Float32Array(H.nx * H.nz * 2);
     for (let j = 0, k = 0; j < H.nz; j++) for (let i = 0; i < H.nx; i++, k++) {
@@ -84,7 +85,7 @@ float tfRead(vec2 w,bool under){
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG32F, H.nx, H.nz, 0, gl.RG, gl.FLOAT, px);
     for (const p of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, p, gl.NEAREST);
     for (const p of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, p, gl.CLAMP_TO_EDGE);
-    gl.activeTexture(was);
+    gl.activeTexture(was); repaint = (i, j, w, h, px) => { const at = gl.getParameter(gl.ACTIVE_TEXTURE); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, tex); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4); gl.texSubImage2D(gl.TEXTURE_2D, 0, i, j, w, h, gl.RG, gl.FLOAT, px); gl.activeTexture(at); };
   }
 
   // ---- how high everybody stands ----
@@ -109,9 +110,9 @@ float tfRead(vec2 w,bool under){
       if (last !== j) { last = j; j.y0 = heroY; const to = H.follow(); to.h = hero.h; j.y1 = to.to(j.to.x, j.to.z).h; }
       hero.to(p.x, p.z); heroY = j.y0 + (j.y1 - j.y0) * Math.min(1, j.t);
     } else {
-      const far = base === null || Math.hypot(p.x - hero.x, p.z - hero.z) > 6;
+      const far = base === null || me.snap /* NEWKEEP: put on another floor right above or below */ || Math.hypot(p.x - hero.x, p.z - hero.z) > 6;
       if (far) hero.h = null;                                            // put somewhere else: forget the old height (on a bridge = on its deck, unless asked)
-      hero.to(p.x, p.z, me.under); if (far) me.under = false;
+      hero.to(p.x, p.z, me.under); if (far) me.under = me.snap = false;
       heroY = far ? hero.h : heroY + Math.max(-CLIMB * dt, Math.min(CLIMB * dt, hero.h - heroY));
       if (far) base = null;
     }
@@ -221,7 +222,7 @@ float tfRead(vec2 w,bool under){
     over(t); return out.set(at.x, 0, at.z);
   }
   const me = {
-    hero, update, pick: pickAt, H, outOfHills: false, through: null, under: false,     // outOfHills, through: how clicks deal with a hill in front of the camera (js/land/bloom/index.js) · under: true just before moving the hero = he arrives below the bridge there
+    hero, update, repaint, pick: pickAt, H, outOfHills: false, through: null, under: false,     // outOfHills, through: how clicks deal with a hill in front of the camera (js/land/bloom/index.js) · under: true just before moving the hero = he arrives below the bridge there
     get base() { return base ?? 0; }, get heroY() { return heroY; },
     raise: (x, z) => H.heightAt(x, z, hero.under) - (base ?? 0),
     addLand(g) { g.userData.tfLand = true; lands.add(g); g.position.y = -(base ?? 0); scene.add(g); },

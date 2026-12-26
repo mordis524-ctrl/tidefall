@@ -1,0 +1,50 @@
+// THE NEW DROWNED KEEP as a zone (switch `newKeep`, off; docs/NEWKEEP.md). js/zones/maps/index.js hands over to this file; without the switch nobody loads it.
+// The game itself stays flat (every hero, enemy and effect lives at height 0), like in the Dandledown: js/land/lift.js raises everything while a picture is drawn.
+// So floorAt says 0, and the true heights are only in ZONE.deep. ZONE.deep.walk and ZONE.push are asked by js/world.js.
+import * as T from 'three';
+import { KIT } from '../../kit.js';
+import { hemi, sun } from '../../core.js';
+import { NEWKEEP_MAP } from '../../data/dungeons/newKeep.js';
+import { deepLayout, SIDE } from '../../runs/deep/floors.js';
+import { buildDeep, meshes } from '../../kit/deep/gray.js';
+import { props } from '../../kit/deep/props.js';
+import { ZONE_LOOKS } from '../../data/zoneLooks.js';
+import { DEEP_GRAY, DEEP_LIGHT as D } from '../../data/deepLooks.js';
+import { BOSS_KITS } from '../../data/bossKits.js';
+import { runSeed } from '../../runs/runPicker.js';
+
+export function newKeepZone(zone, startRoom) {
+  const me = { y: 47, air: false }, L = deepLayout(NEWKEEP_MAP, me), map = L.map, end = L.by.end, from = p => [end.c[0] + p[0], end.c[1] + p[1]], first = L.entry(0), gates = [], look = ZONE_LOOKS.drownedKeep;
+  Object.assign(BOSS_KITS.tollkeeper.arena, { x: end.c[0], z: end.c[1], half: map.last.half });          // his fight knows where his room is, before his brain is made
+  ZONE_LOOKS.newKeep = { ...look, fog: { color: D.fog, density: D.density }, sun: { ...look.sun, color: D.sun, strength: D.sunStrength }, fill: { ...look.fill, sky: D.sky, ground: D.ground, strength: D.strength }, rays: 0 };
+  // ---------- who may stand where. The hero is asked at his own height, everybody else on the lowest floor ----------
+  const deep = { L, me, gates, hero: null, root: null, solids: [], hint: null,
+    // fx, fz = where a step on foot starts; without them it is a leap or a blink from where the hero is
+    walk(x, z, fx, fz, foe) {
+      if (foe) { const s = L.lowest(x, z); if (!s || s.kind === 'stair' || s.open) return false; const h = s.h(x, z), a = fx === undefined ? h : L.lowest(fx, fz)?.h(fx, fz) ?? h; return Math.abs(h - a) < 1.6 && L.clear(x, z, h) >= SIDE; }
+      const p = deep.hero, far = p ? Math.hypot(x - p.x, z - p.z) : 0, reach = me.air ? .9 : Math.min(2.6, .55 + 1.1 * far); return L.clear(x, z, me.y, reach) >= SIDE;
+    },
+    push(p, r) {
+      // a body of its own (an enemy) stands on the lowest floor. A loose point is somebody asking for the hero: where would he end up?
+      const hero = p === deep.hero, y = hero || !p.isVector3 && L.clear(p.x, p.z, me.y, 2.6) > -1 ? me.y : L.lowest(p.x, p.z)?.h(p.x, p.z) ?? 0;
+      for (const c of gates) if (c.y === undefined || Math.abs(c.y - y) < 4.5) round(p, r, c); if (!L.inShaft(p.x, p.z)) for (const c of deep.solids) if (Math.abs(c.y - y) < 3) round(p, r, c);
+      const want = Math.max(SIDE + .03, r + .05); for (let n = 0; n < 2; n++) {
+        if (hero && me.air && L.inShaft(p.x, p.z)) { const dx = p.x - L.shaft.at[0], dz = p.z - L.shaft.at[1], d = Math.hypot(dx, dz), most = L.shaft.r - want; if (d > most && !L.list.some(s => s.kind === 'way' && s.inside(p.x, p.z) > .2 && Math.abs(me.y - s.h(p.x, p.z) - 2) < 4)) { p.x -= dx / d * (d - most); p.z -= dz / d * (d - most); } return; }          // in the air only the wall holds him
+        const c = L.clear(p.x, p.z, y, 1.4); if (c >= want || c <= -1) return; const e = .2, gx = L.clear(p.x + e, p.z, y, 1.4) - L.clear(p.x - e, p.z, y, 1.4), gz = L.clear(p.x, p.z + e, y, 1.4) - L.clear(p.x, p.z - e, y, 1.4), l = Math.hypot(gx, gz); if (l < 1e-3) return; const m = Math.min(want - c, .5); p.x += gx / l * m; p.z += gz / l * m; }
+    },
+  };
+  function round(p, r, c) { const dx = p.x - c.x, dz = p.z - c.z, d = Math.hypot(dx, dz), m = c.r + r; if (d < m && d > 1e-4) { p.x = c.x + dx / d * m; p.z = c.z + dz / d * m; } }
+  KIT.deepKeep = ctx => {
+    const B = buildDeep(L), P = props(B), root = meshes(B); deep.root = root; deep.solids = P.solid; ctx.scene.add(root);
+    // the slab of the altar (it slides aside), the fire, and the sea behind the Captain's wall
+    const block = (w, h, d, c) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), new T.MeshToonMaterial({ color: c })); m.userData.painted = true; root.add(m); return m; };
+    deep.altar = block(4.6, 1.3, 1.6, DEEP_GRAY.frame); deep.altar.position.set(P.altarAt[0], L.by.chapel.y + .65, P.altarAt[1]); deep.altar.rotation.y = -P.turn * Math.PI / 180; deep.altar.userData.deep = 'chapel';
+    const flame = new T.Mesh(new T.ConeGeometry(.42, 1.3, 7), new T.MeshBasicMaterial({ color: DEEP_GRAY.fire, toneMapped: false })); flame.userData.painted = true; flame.position.set(P.fire[0], P.fire[2] + .75, P.fire[1]); flame.userData.deep = 'shaft:mid'; root.add(flame);
+    const sea = new T.Mesh(new T.PlaneGeometry(500, 700).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: DEEP_GRAY.sea })); sea.position.set(-268, 0, 0); sea.userData.painted = true; sea.userData.deep = 'table'; root.add(sea);
+    hemi.color.set(D.sky); hemi.groundColor.set(D.ground); hemi.intensity = D.strength; sun.color.set(D.sun); sun.intensity = D.sunStrength;
+  };
+  const polys = [...L.shown.filter(r => r.id !== 'landing' && r.id !== 'tower'), L.by.cellar, L.by.crypt].map(r => r.poly);
+  return { ...zone, map, layout: L, deep, look: 'newKeep', runSeed: runSeed(), shape: 'island', floorAt: () => 0, stand: L.stand, waterY: -6, playerStart: [first.x, first.z], arena: null,
+    walk: L.by.table.poly, walkMore: [...polys.filter(P => P !== L.by.table.poly), ...L.corridors], push: deep.push, startRoom: v => startRoom(L, v), pieces: [{ type: 'deepKeep' }],
+    tollRoom: { stones: map.last.stones.map(from), columns: map.last.columns.map(from) }, lastSpawn: from(map.last.at), lastBoss: map.last.boss };
+}
