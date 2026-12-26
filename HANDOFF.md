@@ -11,6 +11,16 @@
 - **Monster pack:** not CC0, left out, don't add it to this public repo.
 - **Next:** his answers (top of docs/TEST_LINKS.md). Then: the village by Bellwake's docks, and the combo he picks goes to the Warrior chat.
 
+## 2026-12-26 (2:15 pm) - Claude (Opus 5.6): the finer Drowned Captain, on main, off (`captainFine`)
+- **ChatGPT's finer sculpt** of him, his anchor and his lantern: 33,700 triangles in all, was about 12,000. Same bones, same 12 moves and seconds. 1.6 MB, was 1.1. Looks only: his fight for the close camera is still `captainNear`. Not in `nearAll`.
+- **Fixed on top** (source/drowned_captain_near.py, runs from ChatGPT's .blend, the repaired one lies beside it):
+  - The lamp at the front of his ship hung in the air, it has a post now.
+  - **Hair, hands, railings and rope came out gray in the game.** Their colors were 16 stripes, 32 pixels thin, and the small versions of the picture mixed them. Now 16 thick fields with a margin. Blender doesn't show this: **look at every new sculpt in the game.**
+  - The teal of hair, beard and hands is deeper, the game's light washed it out.
+- **Checked in the game:** all 12 moves with anchor and lantern, entrance, two whole fights, death, built.mjs 0 late, no page errors, off = the old one. **Not checked:** a person, real FPS, two players, adblock.mjs (its module is missing).
+- **Weak:** the gold cuffs still have corners.
+- **Next:** his answer (docs/TEST_LINKS.md). Then Brasscap from ChatGPT.
+
 ## 2026-12-26 (2 pm) - Claude (Opus 5.6): the new Warrior holds small weapons in one hand, on main, off (`oneHand`, turns `trueHold` on)
 - **The owner's word:** free arm bent, fist closed, near chest or hip, pulls back a little against each swing, back to the same spot, never loose, no lantern.
 - **Free arm:** js/looks/freeArm.js, one spot seen from his chest, on top of every move. Numbers: js/data/oneHand.js (`spot`, `pull`, `beat`). Game: `free()` in js/openCamera/body.js.

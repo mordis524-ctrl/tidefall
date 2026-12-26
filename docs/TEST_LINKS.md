@@ -15,6 +15,14 @@ Nothing of this is in the game, these are pages of their own. Drag = look around
 | **The village pieces** | https://mordis524-ctrl.github.io/tidefall/pack-village-test.html | 1. Do the cottages fit Bellwake? 2. Which colors? 3. Go for building the village by the docks? | |
 | **The three sword combos** | https://mordis524-ctrl.github.io/tidefall/pack-combos-test.html | Which one feels most like what you want for the Warrior? | |
 
+## The finer Drowned Captain (Dec 26, 2:15 pm)
+Switch `captainFine`, off for everybody and not in `nearAll`. Only his looks, the fight is the same.
+
+| What | Link | Ask him | Claude's score | His answer |
+|---|---|---|---|---|
+| **The new Captain** (you start just before his yard) | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=5&new=nearAll,captainFine&room=7&fps | 1. Does he look better? 2. Is his hair the right blue? 3. FPS 4. Turn him on for everybody? | 9 | |
+| The old one, to compare | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=5&new=nearAll&room=7&fps | | | |
+
 ## Mistralune up close, and his death (Dec 26, 1:15 pm)
 Switch `mistraluneNear`, off for everybody. `&weak` = he starts almost beaten, so his death comes quickly.
 
