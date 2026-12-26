@@ -112,6 +112,10 @@ def paint(m, S=2048):
     # his hair stays exactly as Meshy painted it (the owner, Dec 25: blue at the back looked splotchy)
     P, N, used = where(m, S, side == order[1]); r, g, b = np.moveaxis(im, -1, 0); blue = used & (b > r * 1.35); lum = im @ [.3, .59, .11]; mid = np.median(lum[blue]); k = nd.gaussian_filter(blue * 1., .8)[..., None]      # the lock in front: the same blue, its strands a little clearer
     im = im * (1 - k) + k * im * (1.22 * np.clip(lum / mid, .5, 2) ** .7)[..., None]
+    # his face: brows, eyes and mouth a little clearer, a soft shadow under brow, nose and chin and a hint of warmth on the cheeks, or the game's bright light wipes it blank
+    P, N, used = where(m, S, side == order[2]); x, y, z = np.moveaxis(P, -1, 0); face = nd.gaussian_filter((used & (z > .012) & (np.abs(x) < .052) & (y > .325) & (y < .425)) * 1., 2)[..., None]; soft_ = np.stack([nd.gaussian_filter(im[..., i], 7) for i in range(3)], -1); sharp = im + .75 * (im - soft_)
+    dark = .13 * smooth(-.10, -.55, N[..., 1]) + .10 * smooth(.030, .050, np.abs(x)) + .10 * np.exp(-((y - .398) / .006) ** 2) * (np.abs(x) > .010); cheek = np.exp(-((np.abs(x) - .026) / .010) ** 2 - ((y - .368) / .009) ** 2) * .10
+    sharp = sharp * (1 - dark[..., None] * np.array([.75, 1.0, 1.05])) * (1 + cheek[..., None] * np.array([.10, -.55, -.45])); im = im * (1 - face) + sharp.clip(0, 255) * face
     # a border around every used island, so no wrong color bleeds in when the game makes it small
     return Image.fromarray(im.clip(0, 255).astype(np.uint8))
 

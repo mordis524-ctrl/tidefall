@@ -22,7 +22,7 @@ SPEED = 6.5 / 1.15             # the foot on the ground goes back this fast in a
 CUTS = {
     'light1': ('Right_Hand_Sword_Slash', [(.395, 0), (.540, .15), (.70, .29), (.80, .50)]),        # from the right across to the left, the whole body behind it
     'light2': ('Charged_Slash', [(1.01, 0), (1.140, .15), (1.30, .29), (1.46, .50)]),              # the backhand, left to right
-    'light3': ('Triple_Combo_Attack', [(1.24, 0), (1.515, .24), (1.70, .40), (1.95, .766)]),       # high, and down through everything with a deep step
+    'light3': ('Triple_Combo_Attack', [(1.24, 0), (1.515, .24), (1.60, .38), (1.655, .766)]),       # high, and down through everything with a deep step
     'heavy1': ('Weapon_Combo_2', [(.68, 0), (1.075, .36), (1.28, .54), (1.46, .933)]),             # both feet planted, straight down
     'heavy2': ('Triple_Combo_Attack', [(1.90, 0), (2.205, .36), (2.42, .54), (2.62, .933)]),       # the wide sweep
     'heavy3': ('Weapon_Combo_2', [(2.60, 0), (3.040, .42), (3.20, .60), (3.42, 1.1)]),             # up and down on the ground
@@ -113,6 +113,7 @@ def swing(H, name, fps=30):
     """a swing from his recording. The blade follows the hand: it lies back at the start, points ahead at the contact and runs out behind it"""
     clip, keys = CUTS[name]; c = H.take(clip, keys, fps=fps); c = H.ground(c)
     if name in OUT_OF_FACE: a, z, b = OUT_OF_FACE[name]; T = keys[-1][1]; c = H.aim(c, 'R', lambda t, h: b, bend=55, world=True, k=lambda t: float(np.clip((t * T - a) / (z - a), 0, 1)))
+    if name in ('light3', 'heavy1', 'heavy3'): c = H.look(c, 16)          # his eyes stay on the enemy, not on the ground
     return H.fist(c, 'L', LOOSE)
 
 
