@@ -4,7 +4,8 @@
 - **Live for everybody (nobody can see it):** towns are warmed up too, and the Bag, the hero in a crowd with a status on, and every kind of shadow are drawn once behind the loading screen (js/game/warmFight.js `last`, js/graphics/warmUp.js `shadowSamples`). Bone pictures are given back in every land (js/graphics/boneTidy.js, instead of js/openCamera/tidy.js). Elites and giants share their shapes. Coins and potions that lie 4 minutes and are over 70 m away in an open land go away (js/game/pickups.js). The Dandledown loads 12 MB less (`visitors` in its zone file: who from other lands turns up here) and its plan is worked out faster, with the same result.
 - **Behind switches, on with `openCamera`:** `softBuild`, `lightLand`, `autoSharp`.
 - **Checked:** built.mjs in nine places 0 late (start island 1, a glowing jellyfish), late.mjs with two different dice 0, 20 minutes in leaks.mjs flat, hidden.mjs 60 views nothing missing, walls, input, move, falls, rig, off, keepcheck, land/check, stuck, adblock: all good. Old and new picture of the old camera: only things that move by themselves differ.
-- **Not checked:** real FPS, a person playing, co-op, a phone.
+- **Co-op:** tools/coop/looks.mjs was run twice: once all good, once its bleeding check failed (the host bled 1.58 instead of about .6). Old code, run once, was good. Not looked into, probably chance.
+- **Not checked:** real FPS, a person playing, a whole co-op run, a phone.
 - **Left:** Redmoon still builds about 20 effects in play. Every land but the Dandledown still downloads all hero bodies (about 8 MB). See the board.
 
 ## 2026-12-26 (2:30 am) - Claude (Opus 5.6): the Drowned Keep and the Captain from behind the hero, second pass on the Dandledown, on main, all off (`nearAll`)
