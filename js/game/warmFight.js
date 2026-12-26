@@ -72,7 +72,8 @@ function last(may) {
   if (step === 2.5) { again(); tryOn([heroModel.body], false); warmHeroMark(false); step = 3; return false; }
   if (step === 3) { again(); whole(); (kept ||= { far: [] }).p = camera.position.clone(); kept.q = camera.quaternion.clone(); /* the stage's camera is still on its way: what he holds must be drawn anyway */ heroStage.show({ isolate: true }); step = 4; return false; }
   if (step < 6) { step++; return false; }
-  if (step === 6) { after(); heroStage.hide(); camera.position.copy(kept.p); camera.quaternion.copy(kept.q); step = 7; return false; }
+  if (step === 6) { heroStage.hide(); after();          // in this order: hiding the stage shows again whatever stood there before
+    camera.position.copy(kept.p); camera.quaternion.copy(kept.q); step = 7; return false; }
   if (step < 9) { step++; return false; }
   return true;
 }
