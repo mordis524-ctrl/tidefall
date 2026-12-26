@@ -17,7 +17,7 @@ export const STRIKE = { blowball: { bump: [.12, 30, .35] }, haymaker: { hit1: [.
 export const TIMES = { in: .38, shake: .72, tremble: 1.6 };          // leaned back after this share of the wait, trembling from here on (degrees)
 
 // ---------- the flash: this long before the blow. It is the same moment from which a dodge counts as "Just in time" (DODGE.late, js/data/openCombat.js) ----------
-export const FLASH = { before: .27, seconds: .24, size: .95, near: 16, color: '#fff6d2', core: '#ffffff', most: 4, sound: .55 };
+export const FLASH = { before: .27, seconds: .24, size: .95, near: 16, color: '#fff6d2', core: '#ffffff', most: 5, sound: .55, giant: 1.25, giantNear: 34 };          // giant: how much bigger on a world boss's brow, and how far away it is still shown
 export const SLOWER = { blowball: { bump: .52 } };                   // too quick to see from here: the wait before this blow lasts this long instead
 
 // ---------- being hit: he gives way and springs back ----------
