@@ -13,7 +13,7 @@ export const SKINS = {
 };
 export const ROCK = { low: '#8c5f96', body: '#b9829f', light: '#e6b2ae', band: '#ffe2bf', shade: '#9a86c4', moss: '#5fa87a', wet: '#5a5a84' };
 export const CAVEROCK = { floor: '#8d7a94', wall: '#6d5c8e', high: '#46427a', edge: '#c9a0b0' };
-export const SEA = { deep: '#14559a', body: '#1c86b4', near: '#35bfca', light: '#9af2dc', foam: '#f4fff6', sky: '#f2c4c4', high: '#8fa8ec', sun: '#ffe2a4' };
+export const SEA = { deep: '#14559a', body: '#1c86b4', near: '#35bfca', light: '#9af2dc', foam: '#f4fff6', sky: '#dcc8dc', high: '#86a6ee', sun: '#ffe2a4' };
 export const TREE = { bark: '#5b4056', grain: '#94635c', leaves: [['#1f5a58', '#2f8068', '#5aaa70', '#9ad07c'], ['#275468', '#2f7f8a', '#4fb29a', '#a5dda0'], ['#803d70', '#c4568a', '#f07f9c', '#ffc4b4']] };
 export const AIR = { top: '#3f63d6', mid: '#7ea8f2', low: '#ffdcb0', rose: '#f3bfd0', warm: '#ffdf9c', cloud: '#fff6ea', cloudShade: '#a99ad8', puff: '#fff4dc', petal: ['#ff9cc0', '#ffd0dc', '#b8d878'] };
 export const LOOK = {
