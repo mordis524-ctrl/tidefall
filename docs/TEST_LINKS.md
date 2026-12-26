@@ -6,14 +6,14 @@ The live game asks for the password first.
 ## How to test with him (his word, Dec 24, 9:56 am)
 When he says he is home and ready: send **one item at a time**, with its full link and its question, nothing else. He plays, he answers, you write his answer behind the item here, then send the next one. No long lists, no screenshots. Start with the demo (table below), then go down the list from the night. Turn a switch on only when he says yes.
 
-## The new Warrior, second version (Dec 25, 9 pm), newest
-Switch `nearWarrior`, off for everybody. His first try (8:35 pm): the sword was held weird, the skirt never stopped moving. Both changed, his own sword swings are in, and two of ChatGPT's swords.
+## The new Warrior, third version (Dec 25, 10:30 pm), newest
+Switch `nearWarrior`, off for everybody. His words on the second one (9:37 pm): the hold still weird and gimpy, the sword flips behind him when he runs, the spin a weird squat, the slash no oomph, the swings like fencing, the other arm looks broken, the grip on Hook wrong. The jump attack looks really good. All of it but the jump attack is redone.
 
 | What | Link | Ask him | His answer |
 |---|---|---|---|
-| **The new Warrior with the slim curved sword (Hook)** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=openCamera,nearWarrior&gear=Hook | 1. Does he hold the sword naturally now, standing and running? 2. Is the skirt calm enough? 3. Do his swings feel good? | |
-| **The same with the big sword with the heart (Second Pulse)** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=openCamera,nearWarrior&gear=Second%20Pulse | Do you like it, or is it too much? Which one fits him better? | |
-| The same with his own Riftbound | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=openCamera,nearWarrior&gear=Riftbound | Only to compare | |
+| **The slim curved sword (Hook)** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=openCamera,nearWarrior&gear=Hook | 1. Does the hold look right now, standing and running? 2. Does the slash have oomph, and is the wave right? 3. Is the spin good now? 4. Do the three hits and his other arm look alive? | |
+| **A giant sword that drags (Riftbound)** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=openCamera,nearWarrior&gear=Riftbound | Run around: enough dust, too much, or just right? | |
+| The other giant sword (Second Pulse) | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=openCamera,nearWarrior&gear=Second%20Pulse | Which giant one fits him better? | |
 | The old Warrior, same place | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=openCamera | Only to compare | |
 
 ## The camera behind the hero (Dec 25, afternoon)

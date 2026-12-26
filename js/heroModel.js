@@ -8,7 +8,7 @@ import { actorMaterial } from './graphics/actors.js';  // GRAPHICS
 import * as THREE from 'three';
 import { idleArms } from './looks/idleArms.js';
 import { stand, START } from './looks/stand.js';
-import { whirl } from './looks/whirl.js';   // NEAR: his spin winds up and settles
+import { whirl, fit } from './looks/whirl.js';   // NEAR: his spin winds up and settles
 import { NEW } from './data/newLooks.js';
 import { MODELS, needModel, spawnModel } from './models.js';
 import { WEAPONS, equipWeapon, equipOffhand, clearHands, fistOf } from './weapons.js';
@@ -21,6 +21,7 @@ import { TWO, twoFist, twoHold } from './data/twoHands.js';
 import { DUAL } from './data/dualWield.js';   // DUAL
 import { createDual } from './looks/dualWield.js';
 import { bowString } from './looks/bowString.js';
+import { createDrag } from './looks/drag.js';   // NEAR: a giant sword drags behind the new Warrior
 import { dyeMap, dyeReady, markHead, lookMaterial, tickDyes } from './looks/dye.js';
 
 const NO_POSE = {};
@@ -62,6 +63,7 @@ export function createHero(player) {
     const hold = WEAPONS[hero.gear?.off] ? null : twoHold(w, WEAPONS[w].name, hero.key), was = hero.two;
     // DUAL: a weapon in each hand has moves of its own
     const pair = hero.gear?.dual && WEAPONS[hero.gear.off] && WEAPONS[hero.gear.off].hold !== 'off' && DUAL.bodies[hero.key] ? { right: w, left: hero.gear.off } : null;
+    hero.drag?.gone(); hero.drag = null;
     hero.two = hold ? createTwoHands(body, hero.mdl.mixer, hero.key, hold) : pair ? createDual(body, hero.mdl.mixer, hero.key, pair) : null; was?.stop();
     if (hero.two) hero.two.onLand = (at, color) => hero.onLand?.(at, color);
     equipWeapon(body, w, 'Right', hold ? { hold, grip: twoGrip(hero.key, 'Right') } : {});
@@ -127,6 +129,10 @@ export function createHero(player) {
     get mixer() { return hero.mdl?.mixer || null; },   // SCENE VIEWER
     // the weapon model in the hero's hand right now (WEAPONS id), for look-alike previews (js/looks/puppet.js)
     get weaponId() { return WEAPONS[hero.gear?.weapon] ? hero.gear.weapon : WEAPONS[hero.look?.weapon] ? hero.look.weapon : 'oathblade'; },
+    // NEAR: this body's hit of an ability waits until the blade is there (seconds, 0 = at once). striking = he is in the middle of such a blow
+    blowIn(id) { return MODELS[hero.key]?.blow?.[id] || 0; },
+    get striking() { const o = hero.oneShot; return !!(o?.blow && o.t > 0 && o.long - o.t < o.blow + .16); },
+    get cutting() { const o = hero.oneShot, t = o ? o.long - o.t : 0; return !!(o?.blow && o.t > 0 && t > o.blow - .05 && t < o.blow + .14); },          // the blade is on its way up (its ribbon: js/openCamera/body.js)
     cast() { hero.castT = GRIPS.cast.seconds; },
     // HEROCLIPS: play this model's move for an ability (MODELS[key].abilities, e.g. the Warrior's Sword Shout on War
     // Cry). seconds = the ability's own duration, used when the model doesn't set one. Spin loops while spinning.
@@ -136,7 +142,7 @@ export function createHero(player) {
       const dur = spec[1] || seconds || A.getClip().duration;
       if (hero.oneShot && hero.oneShot.A !== A) hero.oneShot.A.stop();
       A.reset(); A.setEffectiveTimeScale(A.getClip().duration / dur); A.setEffectiveWeight(1); A.play();
-      hero.oneShot = { A, t: dur, fresh: true };
+      hero.oneShot = { A, t: dur, long: dur, blow: this.blowIn(id), fresh: true };
     },
     // gear = { weapon: WEAPONS id or null, off: WEAPONS id or null } from the equipped items (js/data/gear.js modelFor).
     // gear.armor is ignored: armor never changes the hero's body.
@@ -154,7 +160,7 @@ export function createHero(player) {
     set slashColor(c) { hero.slash = c; }, set onLand(f) { hero.onLand = f; },
     get two() { return hero.two || null; },
     get ready() { return !!hero.mdl || !!hero.fallback; },
-    update(dt, { walking, speed = 1, swing = 0, spin = 0 }) {
+    update(dt, { walking, speed = 1, swing = 0, spin = 0, air = false }) {
       tickDyes(dt);
       if (hero.pending && hero.look) hero.pending = !build();
       if (!hero.mdl) return;
@@ -174,10 +180,10 @@ export function createHero(player) {
       if (hero.slashT > 0) hero.slashT -= dt;
       const slashing = hero.slashT > 0 && A.slash;
       // HEROCLIPS: a playing ability move or the spin loop takes over the body
-      if (hero.oneShot) { hero.oneShot.t -= dt; if (hero.oneShot.t <= 0) { const o = hero.oneShot.A; o.setEffectiveWeight(Math.max(0, o.getEffectiveWeight() - dt * 8)); if (o.getEffectiveWeight() <= 0) { o.stop(); hero.oneShot = null; } } }
-      const spinning = spin > 0 && A.ab_spin; if (MODELS[hero.key]?.near) whirl(mdl, spin, hero.paused ? 0 : dt);
-      if (spinning) { if (!A.ab_spin.isRunning()) { A.ab_spin.reset(); A.ab_spin.play(); } A.ab_spin.setEffectiveWeight(1); }
-      else if (A.ab_spin?.isRunning()) { const w = A.ab_spin.getEffectiveWeight() - dt * 8; if (w <= 0) A.ab_spin.stop(); else A.ab_spin.setEffectiveWeight(w); }
+      if (hero.oneShot) { hero.oneShot.t -= dt; if (hero.oneShot.blow && walking && hero.oneShot.long - hero.oneShot.t > hero.oneShot.blow + .20) hero.oneShot.t = 0;/* he runs on: out of the pose */ if (hero.oneShot.t <= 0) { const o = hero.oneShot.A; o.setEffectiveWeight(Math.max(0, o.getEffectiveWeight() - dt * 8)); if (o.getEffectiveWeight() <= 0) { o.stop(); hero.oneShot = null; } } }
+      const spinning = spin > 0 && A.ab_spin; const near = !!MODELS[hero.key]?.near; if (near) whirl(mdl, spin, hero.paused ? 0 : dt, player);
+      if (spinning) { if (near) fit(mdl, A.ab_spin); else if (!A.ab_spin.isRunning()) { A.ab_spin.reset(); A.ab_spin.play(); } A.ab_spin.setEffectiveWeight(1); }
+      else if (A.ab_spin?.isRunning() || near && A.ab_spin?.getEffectiveWeight() > 0) { const w = A.ab_spin.getEffectiveWeight() - dt * (near ? 5 : 8); if (w <= 0) A.ab_spin.stop(); else A.ab_spin.setEffectiveWeight(w); }
       const busy = spinning || (hero.oneShot && hero.oneShot.t > 0);
       const target = { run: walking ? 1 : 0, idle: walking ? 0 : 1, slash: slashing ? 1 : 0 };
       if (slashing) { target.run *= .25; target.idle *= .25; }
@@ -211,6 +217,11 @@ export function createHero(player) {
       two?.lead(hero.paused ? 0 : dt); two?.grab(hero.paused ? 0 : dt, !busy);
       if (WEAPONS[hero.gear?.off]?.shield && !MODELS[hero.key]?.ownHold) guard(mdl.body);   // the new bodies carry it on the hanging arm
       if (MODELS[hero.key]?.draw) (hero.string ??= bowString(mdl.body, MODELS[hero.key].draw, fistOf(mdl.body, 'Left'))).update(A, dt);
+      if (MODELS[hero.key]?.drag && !hero.two && WEAPONS[wId]?.stance === 'big') {   // NEAR: only once the sword's model is in his hand
+        const at = mdl.body.getObjectByName('mixamorigRightHand')?.children.find(c => c.userData.weapon && c.children.length);
+        if (at && !hero.drag) hero.drag = createDrag(mdl.body, at, WEAPONS[wId]);
+        hero.dragOn = (hero.dragOn || 0) + ((walking && !air && !busy && !slashing ? hero.weights.run : 0) - (hero.dragOn || 0)) * (1 - Math.exp(-dt * 14)); hero.drag?.update(hero.paused ? 0 : dt, hero.dragOn, player.position.y);
+      }
       hero.poser.after();    // Pose Editor corrections on top of everything
     },
   };

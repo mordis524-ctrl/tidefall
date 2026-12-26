@@ -1,5 +1,17 @@
 # Handoff
 
+## 2026-12-25 (night, 10:30 pm) - Claude (Opus 5.6): the new Warrior, third version: hold, spin, slash, swings, a dragging giant sword, on main, off (`nearWarrior`)
+- **The owner after the second version (9:37 pm):** the hold is still "weird and gimpy", the sword flips behind him when he runs, the spin is "a weird squat", the slash has no "oomph", the swings look like fencing, the free arm looks broken. He loves the jump attack (untouched).
+- **Grip:** the thumb stood out in the air and the hand sat at the pommel. Now it closes over the handle, right under the guard (`SNUG`, `heroSolar` in js/data/grips.js; `grip` of hook and secondPulse in newLooks.js).
+- **Standing and running:** a low guard with a bent elbow (`SOL` in stances.py). Running, the blade keeps one direction, low and ahead (`RUN_ARM` in solar_moves.py). Giant swords (stance 'big') drag behind him with dust and a few sparks: `run_big`, js/looks/drag.js, numbers js/data/drag.js, only this body (`drag` in js/models.js).
+- **Spin:** his recorded Axe_Spin_Attack, mirrored, its turn taken out, 2 to 4 times slower, one clip for the whole spin (`spin`), with a small hop. js/looks/whirl.js turns the drawn body 7 times instead of 5.7 and he ends facing the way he began. The same 8 hits.
+- **Slash (Q):** down low, then up through the middle (`rise`). **The hit now waits .25 s for the blade** (`blow` in js/models.js, `blowIn` in js/heroModel.js, js/game/heroMoves.js), the damage is the same. In co-op it still lands at once. A small wave in front, looks only: js/fx/riseFx.js, `riseWave` in animations.js.
+- **Three hits:** more turn in the back, the blade falls from high right to low left and comes back up, the free arm works against it (`SWORD`, `FREE`, `MORE`).
+- **Rebuild:** `stances.py heroSolar`, then `solar_moves.py <folder with solar_moves.glb>`, then `wrists.py solar`. **New tool:** `node tools/heroes/move-sheet.mjs <out> 'new=openCamera,nearWarrior&gear=Hook' idle run Q:0:.9:12 W:0:2.6:16` shows any move side by side.
+- **Checked:** close pictures of every move with Hook and Riftbound; Q, W and E against a dummy and an enemy, old and new body: the same damage and number of hits; nothing built late in play; combo, move, falls and off .mjs; no page errors.
+- **Not checked:** a person playing, real FPS, co-op, two swords at once, all other weapons in the hand. No blind score; only Claude looked at it.
+- **Next:** his answers on top of docs/TEST_LINKS.md.
+
 ## 2026-12-25 (night, 9 pm) - Claude (Opus 5.6): the new Warrior after the owner's first try: real swords, a natural hold, a calm skirt, on main, off (`nearWarrior`)
 - **The owner (8:35 pm):** "he's holding his sword really weird", "his skirt kind of glitches out and just keeps moving constantly".
 - **Hold:** standing, running and walking he pointed the blade straight out to his side. Now it hangs low and a little ahead, and trails behind him when he runs; the sword arm hardly pumps any more. Numbers: `SOL`, `SOL_BIG` in tools/blender-heroes/rig/stances.py, `CARRY`, `RUN_BLADE` in solar_moves.py. After stances.py run solar_moves.py and wrists.py again.

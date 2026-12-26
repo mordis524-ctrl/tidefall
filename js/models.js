@@ -75,9 +75,9 @@ const MODELS={
   // THE WARRIOR FOR THE CAMERA BEHIND THE HERO (the owner's Meshy model, Dec 25). Switch `nearWarrior` in js/data/newLooks.js. Same 52 body bones as the
   // others, so every move and weapon fits; his skirt and hair have bones of their own and move live (flow: js/looks/flow.js, numbers
   // js/data/heroFlow.js). near: his own soft shading, shining steel and colored line (js/looks/nearPaint.js). Made by tools/blender-heroes/rig/solar.sh.
-  heroSolar:{url:'assets/models/hero_solar.glb',height:1.95,glow:0x2e2e2e,ownHold:1,hair2:'Streak',flow:'solar',near:'solar',sway:1,
+  heroSolar:{url:'assets/models/hero_solar.glb',height:1.95,glow:0x2e2e2e,ownHold:1,hair2:'Streak',flow:'solar',near:'solar',sway:1,drag:1,blow:{cleave:.25},   // blow: the hit of this ability waits until the blade is there (solar_moves.py says when)
     alias:{run:'running',ab_cleave:'cleave',ab_spin:'spin',ab_jump:'jump',ab_shout:'cry'},
-    abilities:{cleave:['ab_cleave',.6],spinAttack:['ab_spin',0],jumpAttack:['ab_jump',.9],warCry:['ab_shout',1.15]}},
+    abilities:{cleave:['ab_cleave',.82],spinAttack:['ab_spin',0],jumpAttack:['ab_jump',.9],warCry:['ab_shout',1.15]}},
   heroMKnight:{url:'assets/models/hero_m_knight.glb',height:1.9,glow:0x2e2e2e,anims:{...HERO_M_ANIMS,run:'assets/models/hero_m.glb'}},
   // opaque: Meshy saved this one as see-through (BLEND); draw it solid.
   crimsonCrab:{url:'assets/models/crimson_crab.glb',height:2,opaque:true},

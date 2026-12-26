@@ -14,7 +14,7 @@ import { menuOpen } from '../menus.js';
 import { holds as titleHolds } from '../zoneTitle/zoneTitle.js';
 import { up as coverUp } from '../ui/loading.js';
 import { SCHEME } from '../data/openCamera.js';
-import { LAND } from '../data/openCombat.js';
+import { LAND, PACE } from '../data/openCombat.js';
 import { graphics } from '../graphics/preferences.js';
 import { createRig, turned, wrap } from './rig.js';
 import { createSolid } from './solid.js';
@@ -64,7 +64,7 @@ export function createOpen(game) {
   // once a frame while the world runs, before the hero moves (js/land/bloom/index.js updates its parts then)
   G.vale.parts.push({ update(d) { dt = d; O.hands.keys(); O.fight.step(d); O.jump.step(d); O.tidy.step(d); O.dummies.step(d); }, reset() { O.jump.reset(); O.fight.reset(); rig.reset(); y = null; } });
   G.vale.parts.push({ frame(cam) { if (!ended) O.hide.frame(cam); } });          // last of all, after everybody has decided what shows
-  { const pace = G.vale.pace; G.vale.pace = () => pace() * O.fight.pace() * (O.run.dir ? O.run.pace : 1); }
+  { const pace = G.vale.pace; G.vale.pace = () => pace() * O.fight.pace() * (game.heroModel.striking ? PACE : 1)/* the slash: he puts his weight into it */ * (O.run.dir ? O.run.pace : 1); }
   G.vale.lookFar = true;
 
   // ---------- one frame of the camera, instead of the high one (js/game/view.js) ----------

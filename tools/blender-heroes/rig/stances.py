@@ -53,10 +53,13 @@ ROG = dict(hip=(-.020, -.006, -.010), hipR=(-20, 1, -2.5), spine=(9, 2, 4), head
            Lt=(.075, 0, Zr + .10), Rt=(.085, 0, Zr - .05), Ly=(6, 0), Ry=(20, 0), Lk=-2, Rk=2)
 # THE WARRIOR SEEN FROM BEHIND (heroSolar, Dec 25): the same calm man, but alive. His weight goes slowly from the right leg to the left and
 # back, hips and shoulders tilt against each other. The sword hangs from a loose arm: tip low, a little ahead and a little out, clear of the skirt
-# (first version: straight out to his side, so the camera saw all of it. The owner, Dec 25, 8:35 pm: "he's holding his sword really weird").
-SOL = dict(WAR, hip=(-.040, -.016, 0), hipR=(-12, 0, -3.6), spine=(9, -1, 5.8), head=(3, 2, -1.5), Rh=(.72, -.86, .04), Re=(.6, -.1, -1), Rb=(.46, -.68, .57), Lh=(.68, -.88, .10), Le=(.8, -.1, -1), Lt=(.165, 0, Zd + .12), Rt=(.150, 0, Zd - .06), Ly=(18, 0), Ry=(26, 0))
-SOL_B = dict(hip=(.022, -.026, .006), hipR=(-7, 1, 2.2), spine=(4, 1, -3.0), Rh=(.76, -.83, .14), Lh=(.66, -.88, .06), Lsh=(1, -2), Rsh=(-1, 2))
-SOL_BIG = dict(SOL, Rsh=(-3, 0), Rh=(.80, -.82, .02), Re=(.5, 0, -1), Rb=(.58, -.52, .63), Rt=(.165, 0, Zd - .08), Ry=(32, 0))
+# (first version: straight out to his side. The owner, Dec 25, 8:35 pm: "he's holding his sword really weird". Second: a straight arm, the blade off to the
+# side at an angle: "still looks kind of weird and gimpy", 9:37 pm). Third: a low guard. The elbow is bent, the fist in front of his hip, the blade lies ahead in one
+# line with the forearm; the feet stand apart, the right shoulder a little back, the free hand half closed
+HALF = dict(Thumb=(4, 24, 18), Index=(34, 48, 34), Middle=(38, 50, 36), Ring=(42, 52, 38), Pinky=(46, 52, 38), spread=14)
+SOL = dict(WAR, bend=26, hip=(-.034, -.034, 0), hipR=(-16, 1, -3.0), spine=(7, 2, 4.6), head=(9, 1, -1.5), Rsh=(0, -4), Rh=(.66, -.78, .30), Re=(.40, -.1, -1), Rb=(.24, -.30, .92), Lh=(.58, -.84, .20), Le=(.45, -.1, -1), Lb=(-.35, .10, .93), Lf=HALF, Lt=(.170, 0, Zd + .19), Rt=(.170, 0, Zd - .13), Ly=(12, 0), Ry=(34, 0))
+SOL_B = dict(hip=(.020, -.044, .008), hipR=(-11, 2, 2.0), spine=(3, 2, -2.6), Rh=(.68, -.75, .36), Lh=(.56, -.82, .16), Lsh=(1, -2), Rsh=(-1, 0))
+SOL_BIG = dict(SOL, Rsh=(-3, 0), Rh=(.80, -.80, .12), Re=(.6, 0, -1), Rb=(.36, -.52, .77), Rt=(.180, 0, Zd - .14), Ry=(36, 0))
 
 
 def shift(a, b, seconds):
@@ -71,7 +74,7 @@ def deep(per, arms=1.):
 
 
 STANCES = {
-    'heroSolar': [('hero_solar.glb', 'Idle', shift(SOL, SOL_B, 7), 7, deep(7)), ('hero_solar.glb', 'IdleBig', shift(SOL_BIG, dict(SOL_B, Rh=(.80, -.81, .10)), 7), 7, deep(7, .7)),
+    'heroSolar': [('hero_solar.glb', 'Idle', shift(SOL, SOL_B, 7), 7, deep(7)), ('hero_solar.glb', 'IdleBig', shift(SOL_BIG, dict(SOL_B, Rh=(.80, -.79, .16)), 7), 7, deep(7, .7)),
                   ('dual/heroSolar.glb', 'DualIdle', shift(GLAD, dict(hip=(.024, -.040, .006), hipR=(-7, 2, 2), spine=(4, 2, -2)), 6), 6, deep(6))],
     'heroDawnguard': [('hero_dawnguard.glb', 'Idle', look(WAR, (1.8, (3, 2, -1)), (2.6, (18, 1, 0)), (3.6, (16, 1, 0)), (4.6, (-8, 2, -1)), seconds=6), 6, breathe(6)),
                       ('hero_dawnguard.glb', 'IdleBig', look(BIG, (1.8, (3, 2, -1)), (2.6, (18, 1, 0)), (3.6, (16, 1, 0)), (4.6, (-8, 2, -1)), seconds=6), 6, breathe(6, arms=.7)),

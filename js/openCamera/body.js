@@ -66,11 +66,11 @@ export function createBody(O) {
     }
     bones.forEach((b, i) => b && bent[i].copy(b.quaternion)); hipBent.copy(bones[0].position); soften(d); ribbon(d);
   }
-  let trail = null, trailOn = null; const CUT = [.09, .11];          // from this long before the blow until this long after it
+  let trail = null, trailOn = null, trailTone = '#7cc8ff'; const CUT = [.09, .11];          // from this long before the blow until this long after it
   function ribbon(d) {
     const hand = bones[names.indexOf('mixamorigRightHand')], pivot = hand?.children.find(c => c.userData.weapon && c.children.length), S = now && SWINGS[now.name]; if (!pivot) return;
     if (trailOn !== pivot) { trail?.dispose(); trailOn = pivot; const g = WEAPONS[heroModel.weaponId], tip = g?.grip ? (.5 - g.grip[1]) * g.length : (g?.length || 1.1) * .8; trail = heavyTrail(heroModel.body, pivot, { cut: [tip * .3, tip * 1.32], soft: true, up: () => O.lift.air != null ? O.lift.air - O.lift.base : 0 }); }
-    const at = S ? now.t * now.rate * S.long / now.c.long : 0; trail.update(frozen > 0 ? d * .15 : d, !!S && now.out == null && at > S.hit - CUT[0] && at < S.hit + CUT[1] || O.st.spin > 0, S?.big || S?.feel === 'medium' ? '#ffb84a' : warSwing() ? '#ff9a4a' : '#7cc8ff');
+    const at = S ? now.t * now.rate * S.long / now.c.long : 0, rip = heroModel.cutting, cuts = !!S && now.out == null && at > S.hit - CUT[0] && at < S.hit + CUT[1] || O.st.spin > 0 || rip; if (cuts) trailTone = rip ? '#8fd8ff' : S?.big || S?.feel === 'medium' ? '#ffb84a' : warSwing() ? '#ff9a4a' : '#7cc8ff'; trail.update(frozen > 0 ? d * .15 : d, cuts, trailTone);
   }
   // the springs, on top of whatever he does (js/openCamera/sway.js)
   const v0 = { x: 0, z: 0, way: null, hp: null }, e = new THREE.Euler(0, 0, 0, 'YXZ'), up = new THREE.Quaternion(), D = new THREE.Quaternion(); const RAD = Math.PI / 180, wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
@@ -84,7 +84,7 @@ export function createBody(O) {
     if (st.dead) return; if (!put) keep();
     for (const n in chains) { const { me, up: L } = chains[n], o = out[n]; if (Math.abs(o[0]) + Math.abs(o[1]) + Math.abs(o[2]) < .02) continue; up.identity(); for (const p of L) up.multiply(p.quaternion); D.setFromEuler(e.set(o[1] * RAD, o[0] * RAD, o[2] * RAD)); me.quaternion.premultiply(q.copy(up).invert().multiply(D).multiply(up)); }          // up^-1 D up: the turn as he stands, told in the bone's own words
   }
-  const update = heroModel.update; heroModel.update = function (d, o) { restore(); const still = frozen > 0 && !o.walking; update.call(heroModel, still ? d * .08 : d, { ...o, ...(now ? { swing: 0 } : {}), speed: o.speed * (O.run.dir ? Math.max(.5, O.run.pace) : 1) }); bend(d, o.walking); };
+  const update = heroModel.update; heroModel.update = function (d, o) { restore(); const still = frozen > 0 && !o.walking; update.call(heroModel, still ? d * .08 : d, { ...o, air: !!O.jump.air, ...(now ? { swing: 0 } : {}), speed: o.speed * (O.run.dir ? Math.max(.5, O.run.pace) : 1) }); bend(d, o.walking); };
   return {
     play, clips, get moving() { return now?.name; }, get ready() { return !!names; },
     swing(name, seconds) { held = name; const S = SWINGS[name], c = clips[name]; play(name, (c?.long || S.long) * seconds / S.long); },

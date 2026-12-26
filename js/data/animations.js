@@ -27,6 +27,9 @@ export const ANIMATIONS = [
       extraSparks: { ...sparks, color: [.6, 1.7, 3], height: .7, count: 34, size: .4, duration: 1.7, gravity: -.6, speed: [1, 2.6] } } }, settings: {
     ...slash, radius: 3.4, span: Math.PI * 2 / 3, duration: .32
   } },
+  // NEAR (switch `nearWarrior`): the small wave in front of the new Warrior when his slash comes up. radius and span come from the ability itself
+  { id: 'riseWave', name: 'Rising slash wave', draw: 'riseWave', levels: { 2: { glow: 1.08 }, 3: { glow: 1.16, tall: 1.05 }, 4: { glow: 1.26, tall: 1.15, edge: [2.6, 2.4, 1.9] } }, settings: {
+    color: ice, edge: [1.9, 2.2, 2.6], glow: 1, radius: 3.4, span: 2.09, start: .7, tall: .95, dust: [.80, .70, .52], dustCount: 14, dustSize: .62, dustOpacity: .5, duration: .42 } },
   { id: 'spin', name: 'Spinning blades', draw: 'spin', levels: {
     2: { glow: 1.15, thickness: .46 },
     3: { glow: 1.3, thickness: .48, count: 4 },

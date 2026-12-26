@@ -13,6 +13,7 @@ import { valeGiantFx } from './fx/valeGiantFx.js';   // GIANTS
 import { unfinFx } from './fx/unfinishedFx.js';
 import { auraFx } from './fx/auraFx.js';
 import { comboFx } from './fx/comboFx.js';   // COMBO
+import { riseFx } from './fx/riseFx.js';   // NEAR: the new Warrior's slash
 import { ultimateFx } from './fx/ultimates.js';   // ULTIMATES
 import { skillFx } from './fx/skillFx.js';   // SKILLS
 import { NEW } from './data/newLooks.js';
@@ -598,7 +599,7 @@ function bloom(ctx) {
 }
 
 const drawings = { slash, spin, impact, potion, dodge, warCry, wave, fire, ice, bolt, trail, heal, smoke, volley, wind, pillar, orb, stars, bloom };
-Object.assign(drawings, {surge,rupture}, bossFx, captainFx, tollFx, hushFx, fireFx, auraFx, comboFx, ultimateFx, vesperFx, valeGiantFx);
+Object.assign(drawings, {surge,rupture}, bossFx, captainFx, tollFx, hushFx, fireFx, auraFx, comboFx, riseFx, ultimateFx, vesperFx, valeGiantFx);
 Object.assign(drawings, skillFx);   // SKILLS: the effects that match the marble buttons
 Object.assign(drawings, bossMoveFx);   // THE NEW KEEP: moves that make you move
 Object.assign(drawings, unfinFx);   // THE UNFINISHED
@@ -711,7 +712,7 @@ export function combatFx(addFx, texture, impact=()=>{}, focus=null) {
     camera.updateMatrixWorld();
   }
   // SPEED: one look per way of drawing (js/game/warmFight.js draws each of them once under the loading screen)
-  const samples = () => { const seen = new Map(); for (const a of ANIMATIONS) { if (!NEW.skillEffects && a.draw in skillFx) continue; /* SKILLS: switched off = not drawn */ const k = a.draw + !!a.settings.clearHero; if (!seen.has(k)) seen.set(k, a.id); } return [...seen.values()]; };
+  const samples = () => { const seen = new Map(); for (const a of ANIMATIONS) { if (!NEW.skillEffects && a.draw in skillFx || !NEW.nearWarrior && a.draw in riseFx) continue; /* SKILLS: switched off = not drawn */ const k = a.draw + !!a.settings.clearHero; if (!seen.has(k)) seen.set(k, a.id); } return [...seen.values()]; };
   const feel = (settings, at) => { if (shakeTime <= 0 || settings.shake >= amplitude * (shakeTime / shakeLife) ** 2) shake(settings.shake, settings.shakeDuration); impact(settings, at); };   // HITFEEL: camera and light only
   const calm = () => { shakeTime = 0; };   // SCENE VIEWER
   return {cast,strike,play,render,samples,impact:feel,calm};
