@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { BROKEN, FLASH, GIVE, SLOWER, STRIKE, TIMES, WIND } from '../../data/blows.js';
 import { createMarkWalls } from '../../fx/markWalls.js';
+import { LIVE_MARKS } from '../../fx/giantFx.js';
 
 const RAD = Math.PI / 180, soft = x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
 function star() {          // four long points and a round heart: reads as "now" at 12 pixels
@@ -17,7 +18,17 @@ export function createTells(W) {
   for (let i = 0; i < FLASH.most; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map, transparent: true, depthWrite: false, toneMapped: false, fog: false, blending: THREE.AdditiveBlending })); s.renderOrder = 12; s.position.set(W.P.x, -60, W.P.z); s.userData.painted = s.userData.noOutline = s.userData.rareFx = true; W.scene.add(s); stars.push({ s, t: 9, f: null }); }
   const tall = f => (f.e.def.tall || 2) * f.big;
   function flash(f, up) {
-    if (Math.hypot(f.e.g.position.x - W.P.x, f.e.g.position.z - W.P.z) > FLASH.near) return; const q = stars.find(q => q.t >= FLASH.seconds) || stars.reduce((a, b) => a.t > b.t ? a : b); q.t = 0; q.f = f; q.up = up; W.sfx('cardTick', { volume: FLASH.sound, pitch: 1.5 });
+    if (Math.hypot(f.e.g.position.x - W.P.x, f.e.g.position.z - W.P.z) > FLASH.near) return; const q = stars.find(q => q.t >= FLASH.seconds) || stars.reduce((a, b) => a.t > b.t ? a : b); q.t = 0; q.f = f; q.bone = null; q.up = up; W.sfx('cardTick', { volume: FLASH.sound, pitch: 1.5 });
+  }
+  // world bosses have brains of their own (js/boss/giantKit.js): every warning of theirs that hurts gets its flash on the giant's brow
+  const brow = new WeakMap(), told = new WeakSet(), v = new THREE.Vector3();
+  function giants() {
+    for (const list of LIVE_MARKS) { if (list === W.marks.live) continue; for (const m of list) {
+      if (told.has(m) || m.gone || !m.share || m.wind - m.age > FLASH.before || m.wind < .5) continue; told.add(m); let best = null, d = FLASH.giantNear;
+      for (const e of W.enemies) if (!e.dead && e.def?.giant && !e.def.giantPart && e.g.visible) { const l = Math.hypot(e.g.position.x - W.P.x, e.g.position.z - W.P.z); if (l < d) { d = l; best = e; } }
+      if (!best) continue; let b = brow.get(best); if (b === undefined) { b = null; best.g.traverse(o => { if (o.isBone && !b && /^head$/i.test(o.name)) b = o; }); brow.set(best, b); } if (!b) continue;
+      const q = stars.find(q => q.t >= FLASH.seconds) || stars[0]; if (stars.some(q => q.t < .12 && q.bone === b)) continue; q.t = 0; q.f = null; q.bone = b; W.sfx('cardTick', { volume: FLASH.sound, pitch: 1.2 });
+    } }
   }
   return {
     walls, slower: f => SLOWER[f.kind]?.[f.state],
@@ -43,10 +54,10 @@ export function createTells(W) {
       m.updateMatrixWorld?.(true);
     },
     // his blow was knocked out of him (js/land/foes/foes.js, think): the host says how long he rests
-    broken(f) { const p = f.e.g.position; f.cd = Math.max(f.cd, BROKEN.rest); W.bits.spray('dust', p.x, tall(f) * .7, p.z, BROKEN.bits, ['#fff6d2', '#ffd76a'], { speed: 2.6, up: 1.6, size: .34, life: .45, pull: .6 }); W.sfx('comboReady', { volume: BROKEN.sound }); for (const q of stars) if (q.f === f) q.t = 9; },
+    broken(f) { const p = f.e.g.position; f.cd = Math.max(f.cd, BROKEN.rest); W.bits.spray('dust', p.x, tall(f) * .7, p.z, BROKEN.bits, ['#fff6d2', '#ffd76a'], { speed: 2.6, up: 1.6, size: .34, life: .45, pull: .6 }); W.sfx('comboReady', { volume: BROKEN.sound }); for (const q of stars) if (q.f === f && f) q.t = 9; },
     update(dt) {
-      walls.update(); for (const q of stars) { q.t += dt; const k = q.t / FLASH.seconds; if (k >= 1 || !q.f || q.f.e.dead) { if (q.s.position.y > -50) q.s.position.y = -60; q.f = null; continue; }
-        const p = q.f.e.g.position, y = tall(q.f) * q.up, cam = W.eye?.position, dx = cam ? cam.x - p.x : 0, dz = cam ? cam.z - p.z : 1, l = Math.hypot(dx, dz) || 1, out = .55 * q.f.big; q.s.position.set(p.x + dx / l * out, p.y + y, p.z + dz / l * out); const far = cam ? Math.hypot(dx, dz) : 9, s = FLASH.size * Math.max(1, far / 9) * (k < .3 ? .35 + k / .3 * .9 : 1.25 * (1 - (k - .3) / .7) + .05); q.s.scale.set(s, s, 1); q.s.material.rotation = k * .5; }
+      walls.update(); giants(); for (const q of stars) { q.t += dt; const k = q.t / FLASH.seconds; if (k >= 1 || !q.bone && (!q.f || q.f.e.dead)) { if (q.s.position.y > -50) q.s.position.y = -60; q.f = q.bone = null; continue; }
+        if (q.bone) q.bone.getWorldPosition(v); const p = q.bone ? v : q.f.e.g.position, big = q.bone ? FLASH.giant : 1, y = q.bone ? .5 : tall(q.f) * q.up, cam = W.eye?.position, dx = cam ? cam.x - p.x : 0, dz = cam ? cam.z - p.z : 1, l = Math.hypot(dx, dz) || 1, out = q.bone ? 2.2 : .55 * q.f.big; q.s.position.set(p.x + dx / l * out, p.y + y, p.z + dz / l * out); const far = cam ? Math.hypot(dx, dz) : 9, s = big * FLASH.size * Math.max(1, far / 9) * (k < .3 ? .35 + k / .3 * .9 : 1.25 * (1 - (k - .3) / .7) + .05); q.s.scale.set(s, s, 1); q.s.material.rotation = k * .5; }
     },
     clear() { walls.clear(); for (const q of stars) { q.t = 9; q.f = null; q.s.position.y = -60; } },
   };
