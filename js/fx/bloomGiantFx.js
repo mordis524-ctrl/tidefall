@@ -2,6 +2,7 @@
 // Everything is built once, when the giant appears, and only moved or hidden during the fight.
 import * as T from 'three';
 import { NEW } from '../data/newLooks.js';
+import { softSeed, seedPaint } from './nearFoes.js';
 
 const C = c => new T.Color(c);
 let glowMap = null;
@@ -18,8 +19,18 @@ function tuftShape(n = 7) {
   }
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('color', new T.Float32BufferAttribute(K, 3)); g.setIndex(idx); return g;
 }
+// NEARFOES: the same handful out of the painted seeds of the small creatures: soft hairs in layers instead of cut paper. Brown pips stay what they were
+function softTuft(n = 8) {
+  const L = { pos: [], uv: [], col: [] }, q = new T.Quaternion(), up = new T.Vector3(0, 1, 0), d = new T.Vector3(), v = new T.Vector3(), pip = [.30, .10, .04];
+  for (let s = 0; s < n; s++) {
+    const a = s * 2.4, h = s ? .30 + .55 * ((s * .37) % 1) : 1, long = .92 + .18 * ((s * .61) % 1); d.set(Math.cos(a) * (1 - h), h, Math.sin(a) * (1 - h)).normalize(); q.setFromUnitVectors(up, d); const at = (x, y, z) => { v.set(x, y, z).applyQuaternion(q); return [v.x, v.y, v.z]; };
+    softSeed(L, at, { tall: 1.42 * long, wide: .37, r: .60, cup: .13, foot: [.86, .42, .16], hair: s % 3 ? [1, .95, .84] : [.96, .90, .98], shade: [.84, .70, .84] });
+    for (let i = 0; i < 3; i++) { const b = i * 2.094, e = b + 2.094; for (const [x, y, z] of [[Math.sin(b) * .06, .12, Math.cos(b) * .06], [Math.sin(e) * .06, .12, Math.cos(e) * .06], [0, -.06, 0], [Math.sin(b) * .06, .12, Math.cos(b) * .06], [Math.sin(e) * .06, .12, Math.cos(e) * .06], [0, .26, 0]]) { L.pos.push(...at(x, y, z)); L.uv.push(536 / 1024, 728 / 1024); L.col.push(...pip); } }
+  }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(L.pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(L.uv, 2)); g.setAttribute('color', new T.Float32BufferAttribute(L.col, 3)); return g;
+}
 export function createTufts(scene, [hx, hz], most = 13) {   // [hx, hz]: his home. A land with real heights lifts them all by the ground there
-  const m = new T.InstancedMesh(tuftShape(), new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide, toneMapped: false, color: NEW.nearFoes ? '#d9cfe0' : '#f4f0e4' }), most), o = new T.Object3D(), live = []; m.frustumCulled = false; m.count = 1; o.scale.setScalar(.0001); o.updateMatrix(); m.setMatrixAt(0, o.matrix); m.position.set(hx, 0, hz); scene.add(m);
+  const m = new T.InstancedMesh(NEW.nearFoes ? softTuft() : tuftShape(), NEW.nearFoes ? seedPaint('#f0e6d8') : new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide, toneMapped: false, color: '#f4f0e4' }), most), o = new T.Object3D(), live = []; m.frustumCulled = false; m.count = 1; o.scale.setScalar(.0001); o.updateMatrix(); m.setMatrixAt(0, o.matrix); m.position.set(hx, 0, hz); scene.add(m);
   // from [x,y,z] to [x,z] in `time` seconds, drifting up first · stay: seconds it stands in the ground afterwards
   return { live, add(from, to, time, { stay = .5, size = 1.6, rise = 4, land } = {}) { const t = { from, to, time, stay, size, rise, land, t: 0, spin: Math.random() * 6, down: false }; live.push(t); if (live.length > most) live.shift(); return t; },
     update(dt) {

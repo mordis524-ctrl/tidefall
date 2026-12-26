@@ -5,7 +5,8 @@ Built with the tools of the Redmoon creatures (stone.py, check_bodies.py). `embe
 import sys, json, struct
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'redmoon'))
-MINE=['blowball','twolip','kite','haymaker'];TODO=[a for a in sys.argv[1:] if a in MINE] or MINE;sys.argv[1:]=['nothing']
+MINE=['blowball','twolip','kite','haymaker'];TODO=([a for a in sys.argv[1:] if a in MINE] or MINE) if __name__=='__main__' else [];   # imported by bloom_bodies_near.py: only the tools
+sys.argv[1:]=['nothing']
 from check_bodies import *
 import stone as K
 sys.path.insert(0,str(Path(__file__).resolve().parent))

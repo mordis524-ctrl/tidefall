@@ -11,9 +11,9 @@
 export const NEAR_FOES = {
   giants: {
     clockmane: { pic: 'assets/models/blender/bloomland/clockmane_near.webp', shade: [[0, .34], [.38, .46], [.62, .82], [1, 1]], glow: .055, gain: .80, edge: [.42, .02, .50], edgeColor: [.52, .20, .10], rim: .10, knee: .62, color: 1.08, face: [.24, .36],
-      seed: { middle: [0, 2.46, 1.10], from: .62, to: 1.42, root: '#e79a3c', half: '#cdb6d8', tip: '#fff6e4', shade: .30, strong: .92 } },   // seed: his white mane, from the middle outward, like the big dandelion clocks around him. face: asleep he looks at the sun; from down here one saw only his chin, so neck and head bow a little (radians)
+      seed: { middle: [0, 2.46, 1.10], from: .62, to: 1.42, root: '#e79a3c', half: '#cdb6d8', tip: '#fff6e4', web: '#a78fc0', under: '#c9a9b4', shade: .30, strong: .92, crown: .9, most: 260, sink: .36 } },   // seed: his white mane, from the middle outward, like the big dandelion clocks around him. crown: stars farther out than this become painted seeds, at most so many, sink = how deep their stalks go in, web = the color between their hairs, under = the puffs below them. face: asleep he looks at the sun; from down here one saw only his chin, so neck and head bow a little (radians)
     pickmenot: {},                                                     // only the line goes
   },
   small: { near: .62, far: 1, from: 9, to: 22, depth: .20, warm: [.42, .16, .16],
-    shade: [[0, .36], [.36, .48], [.66, .84], [1, 1]], brush: .55, calm: [.93, .86, .80], own: .13, edge: [.45, .04, .38], edgeColor: [.55, .28, .22] },   // the paint: soft steps, brush strokes at half strength (calm = the color between them), a little light of its own, a darker warm band at the edge   // from, to = metres from the camera between near and far
+    shade: [[0, .36], [.36, .48], [.66, .84], [1, 1]], brush: .55, drawn: .92, calm: [.93, .86, .80], own: .13, edge: [.45, .04, .38], edgeColor: [.55, .28, .22] },   // the paint: soft steps, brush strokes at half strength, or nearly all of it (drawn) for the picture made for close by (calm = the color between them), a little light of its own, a darker warm band at the edge   // from, to = metres from the camera between near and far
 };

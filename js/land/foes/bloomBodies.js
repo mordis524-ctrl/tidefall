@@ -2,7 +2,8 @@
 // Sculpted by tools/atelier/bloomland/bloom_bodies.py (bones, no clips). The same way of working as bodies.js next door: pose(state, k, speed, t, f)
 // every frame, glow(1), fall(seconds) = its last moment, false when it is over. bodies.js hands over `creature` and puts these into its own table.
 import * as THREE from 'three';
-export const BLOOM_FILES = Object.fromEntries(Object.entries({ blowball: 'bloom_blowball', twolip: 'bloom_twolip', looseKite: 'bloom_kite', haymaker: 'bloom_haymaker' }).map(([k, v]) => [k, 'bloomland/' + v]));
+import { NEW } from '../../data/newLooks.js';
+export const BLOOM_FILES = Object.fromEntries(Object.entries({ blowball: 'bloom_blowball', twolip: 'bloom_twolip', looseKite: 'bloom_kite', haymaker: 'bloom_haymaker' }).map(([k, v]) => [k, 'bloomland/' + v + (NEW.nearFoes ? '_near' : '')]));   // NEARFOES: the same bones, sculpted for a camera three meters away (bloom_bodies_near.py)
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), step = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); }, S = Math.sin, C = Math.cos;
 const SIDES = [['L', 1], ['R', -1]], HANG = new THREE.Quaternion().setFromEuler(new THREE.Euler(-.62, 0, 0)), REAR = new THREE.Quaternion().setFromEuler(new THREE.Euler(-1.05, 0, 0)), NOSE = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, .62, .78).normalize(), Math.PI), LIE = new THREE.Quaternion().setFromEuler(new THREE.Euler(-1.46, 0, 0)), q0 = new THREE.Quaternion(), q1 = new THREE.Quaternion();
 

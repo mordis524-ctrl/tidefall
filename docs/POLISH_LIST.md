@@ -8,9 +8,9 @@ Scores are from a scorer who had not seen the builder's score, from still pictur
 
 | What | Score | What holds it back | First fix | Switch |
 |---|---|---|---|---|
-| Small enemies of the Dandledown up close (Dec 26) | 7.8 (7.2 before) | The Blowball's fluff looks like paper stars, faces and limbs are simple shapes | Finer models | nearFoes |
-| Clockmane from behind the hero (Dec 26) | awake 8.8, asleep 8.7, white mane 8.0 (5.5 before) | The still copy of him beyond 60 m has the old colors; the seed tufts he throws are papery | A new far copy from the new picture | nearFoes |
-| The Dandledown up close (Dec 26) | flowers 8.7, grass 8.0, rock 7.8 (all 5.5 before) | Upright edges between two pieces of cliff; long walls in shade repeat | Being worked on, branch night/second-pass | nearBloom |
+| Small enemies of the Dandledown up close (Dec 26, second pass) | Blowball 8.5, Two-Lips 8.2, Loose Kite 8.6, Haymaker 8.6 (about 7.2 before) | The Two-Lips' stem has corners up close; shadows of loose hay have no gaps | A rounder stem | nearFoes |
+| Clockmane from behind the hero (Dec 26, second pass) | awake 8.8, asleep 8.7, white mane and seeds 8.1, still copy 8.0 | The still copy's face is rough (seen from 60 m) | - | nearFoes |
+| The Dandledown up close (Dec 26, second pass) | flowers 8.7, grass 8.0, cliffs 8.2 (all 5.5 before) | True corners in the cliffs still show as an edge | - | nearBloom |
 | Clear blows: leaning back, flash, walls around red shapes (Dec 26) | 8 | The Pick-Me-Not has walls, but no flash (it has no head bone) | A flash in its heart | clearBlows |
 | Strength symbols from behind the hero (Dec 26) | 8 | The orange one is hard to see in front of orange rock | A dark plate behind it | dangerMarks |
 | **New Warrior for the camera behind the hero** (Dec 25, night, three rounds) | 7.5 (the old one 5.5): from behind 8, movement 7.5, fits the world 8, face 7 | (Skirt redone at 9 pm; hold, grip, run, spin, slash and the three hits at 10:30 pm, both hands on every weapon at 11:50 pm, not scored again. In high flowers the slash's wave is half hidden.) Shin plates stand off the boots and the shoulder plates look boxy from the side; hair is one pale shape from far away and the blue streak looks stuck on | Plates closer to the leg, darker strands painted into the hair | nearWarrior |
