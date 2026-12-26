@@ -108,6 +108,7 @@ export const NEW = {
   dualWield: true,      // on by the owner's word (Dec 24, 7:38 pm): a real weapon in each hand for the Rogue, and for the Gladiator from level 20 (js/data/dualWield.js)
   storyMode: false,     // a third difficulty, Story (numbers: TIERS in js/data/scaling.js; the buttons: js/ui/difficulty.js)
   openCamera: false,    // OPENCAM: a camera behind the hero, 3-hit attacks and a jump, only in the Dandledown, only the Warrior, only alone (js/openCamera/, numbers js/data/openCamera.js, docs/OPEN_CAMERA.md). Turns on what it needs, see below. Waits for the owner: &new=openCamera
+  nearFoes: false,      // NEARFOES: Clockmane, the Pick-Me-Not and the small creatures of the Dandledown for the camera behind the hero: no black line around the big ones, new paint for Clockmane, a thin line in their own dark color around the small ones (js/fx/nearFoes.js, numbers js/data/nearFoes.js). Waits for the owner: &new=openCamera,nearFoes
   controller: false,    // play with a controller (js/data/controller.js, js/controls/pad*.js)
   coopTown: false,      // two players start side by side in Applebell and go to the Keep and back together (js/coop/gate.js, js/demo/coopTown.js). Try it: ?demo&town
   quickDodge: false,    // DODGE: a quick flash out of the way instead of leaning back, for every class (js/fx/quickDodge.js, looks in js/data/quickDodge.js). Same distance, time and safety. Waits for the owner: &new=quickDodge

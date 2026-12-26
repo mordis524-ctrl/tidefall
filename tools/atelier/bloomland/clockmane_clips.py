@@ -65,7 +65,7 @@ def stand(yaw,x=0.,y=0.,z=0.,feet=None):   # all of him turned on the spot. feet
     for k in PAWS: a=(feet or {}).get(k,yaw);p=_PV[k];o[k+'.w']=tuple(r(a,p)-p+((x,y,0) if a else (0,0,0)));o[k]=(0,0,a)
     return o
 def put(k,at): return {k+'.w':tuple(np.array(at,float)-_PV[k])}
-LIE=P_({'hips.t':(-1.00,-.74,-.75),'hips':(0,78,102),'chest':(14,7,2),'neck':(34,-14,-8),'head':(28,-14,-14),'jaw':(6,0,0),'lid*':(SHUT,0,0),'brow*':(0,10,0),'tail1':(-6,0,-24),'tail2':(-24,0,10),'tail3':(-30,0,16),'tail4':(-34,0,14),'tail5':(-34,0,10)},
+LIE=P_({'hips.t':(-1.00,-.74,-.75),'hips':(0,78,102),'chest':(14,7,2),'neck':(34,-14,-8),'head':(28,-14,-14),'jaw':(-7,0,0),'lid*':(SHUT,0,0),'brow*':(0,10,0),'tail1':(-6,0,-24),'tail2':(-24,0,10),'tail3':(-30,0,16),'tail4':(-34,0,14),'tail5':(-34,0,10)},
  put('pawL',(.86,-1.02,.30)),put('pawR',(.30,-.92,.36)),put('footL',(-1.30,-.98,.28)),put('footR',(-.72,-.92,.34)),
  {'pawL':_eu((.30,-1,.10),(.8,.2,.62)),'pawR':_eu((.10,-1,.02),(.75,.1,.75)),'footL':_eu((.15,-1,.12),(.8,.2,.62)),'footR':_eu((.25,-1,.05),(.75,.1,.75))})
 def fold(out,low=.05):   # petals that would stick in the ground bend back along it
@@ -84,7 +84,7 @@ def fold(out,low=.05):   # petals that would stick in the ground bend back along
 DIZZY={'jaw':(8,0,0),'brow*':(0,16,0)}
 clip('death',138,keysof((0,P_(UP,stand(0))),(12,P_(stand(0,0,.06,-.06),{'chest':(-8,0,0),'neck':(-16,0,0),'head':(-14,0,0),'jaw':(32,0,0),'lid*':(-4,0,0),'brow*':(0,18,0)})),
  (22,P_(DIZZY,stand(12,.06,0,-.18,dict(pawL=26,pawR=0,footL=0,footR=14)),{'neck':(12,0,10),'head':(10,10,6),'lid*':(34,0,0)})),(34,P_(DIZZY,stand(30,-.05,0,-.24,dict(pawL=26,pawR=40,footL=34,footR=14)),{'neck':(16,0,-10),'head':(12,-10,-8),'lid*':(46,0,0)})),(46,P_(DIZZY,stand(44,.08,0,-.30,dict(pawL=52,pawR=40,footL=34,footR=46)),{'chest':(4,8,0),'neck':(18,0,8),'head':(14,8,6),'lid*':(56,0,0),'tail1':(16,0,0)})),
- (66,P_(LIE,{'lid*':(52,0,0)})),(72,P_(LIE,{'hips.t':(-1.00,-.74,-.66),'neck':(24,-12,-4),'lid*':(58,0,0)})),(82,P_(LIE,{'lid*':(56,0,0)})),(104,P_(LIE,{'jaw':(24,0,0),'neck':(26,-14,-12),'lid*':(62,0,0)})),(120,P_(LIE,{'jaw':(-2,0,0)})),(138,LIE)),
+ (66,P_(LIE,{'lid*':(52,0,0)})),(72,P_(LIE,{'hips.t':(-1.00,-.74,-.66),'neck':(24,-12,-4),'lid*':(58,0,0)})),(82,P_(LIE,{'lid*':(56,0,0)})),(104,P_(LIE,{'jaw':(24,0,0),'neck':(26,-14,-12),'lid*':(62,0,0)})),(120,LIE),(138,LIE)),
  fn=lambda f:{'pawL.w':(0,0,.22*bump(f,13,22)+.2*bump(f,35,46)),'footR.w':(0,0,.16*bump(f,13,22)+.16*bump(f,35,46)),'pawR.w':(0,0,.22*bump(f,23,34)+.5*bump(f,48,66)),'footL.w':(0,0,.16*bump(f,23,34)),'tail2':(0,0,8*np.sin(f*.3)*(f<48))},hit=66,note='staggers and turns, flops down on his side (2.2 s) with all four legs stretched out, yawns, and sleeps')
 def doze(f): w=W2*f/132;b=np.sin(w);return {'chest':(-1.6*b,0,0),'neck':(1.4*np.sin(w-.5),0,0),'jaw':(3*max(0,b),0,0),'pawR.w':(0,0,.02*b),'tail5':(0,0,6*np.sin(w)),'earR':(0,0,14*bump(f,70,80)),'pawR':(7*bump(f,88,98)+7*bump(f,98,108),0,0)}
 clip('nap',132,keysof((0,LIE)),fn=doze,loop=True,note='fast asleep on his side: breathes, an ear twitches, a paw dreams')
