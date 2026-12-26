@@ -125,6 +125,7 @@ Moved out of AGENTS.md on Dec 26, 2026, word for word. A new system adds ONE sho
 - `?rare` makes every normal wave spawn a rare, in runs and in old wave mode, any zone (e.g. `?play&wave=2&rare`, `?play&zone=emberDepths&rare`). `?elite` alone turns rares off.
 - `?souls=lucky` multiplies every soul drop chance x50; `?souls=all` gives the Tester one of every soul (twice), 300 essence and 25 boss tokens (check the Souls screen in town: `?play&zone=applebellGreen&souls=all`).
 - `?grip&zone=applebellGreen` opens the Grip Editor (gear position in the hands, finger curl, holding poses); numbers in js/data/grips.js.
+- **`?gear=all`: every weapon the hero's class can hold is in his Bag** (owner, Dec 26: test gear this way). List js/data/testBag.js, rules js/testBag.js. Pictures of all of them in his hands: `node tools/open/weapons.mjs <folder>`.
 - `?gear=Name` equips a weapon by base name on the Tester hero (e.g. `?play&cls=mage&gear=Crystal Staff`). Armor and off-hands no longer exist as items (Tidestones redesign).
 - `?pose&zone=applebellGreen` opens the Pose Editor (bone corrections for the hero and pets on top of animations); numbers in js/data/poses.js.
 - `?armor=` was removed with the Tidestones redesign (armor is no longer gear; class models set the look).

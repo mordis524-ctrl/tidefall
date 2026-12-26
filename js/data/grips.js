@@ -43,7 +43,7 @@ export const GRIP_DEFAULTS = {
     chest: {"pos": [0.0006, 0, 0.0539], "rot": [0, 0, 0], "size": 1.59},
     wand: {"pos": [0.032, -0.012, -0.0014], "rot": [0, 0, 0], "size": 1},
   },
-  items: {},
+  items: { carrionDebt: { pos: [-.0203, .0885, .0115], fist: SNUG } },   // ChatGPT's hold of the scythe on the Necromancer's body
   // FIRE: the forge hammer in the Forge Tyrant's and the Basalt Brute's hands (enemy models use the same per-model grips).
   // The owner's Summoner staff grip (Grip Editor, 2026-12-20): every staff on the Summoner model and its forms.
   models: { heroSummoner: { types: { staff: { pos: [0.0641, -0.0885, -0.0169], rot: [0, 0, 0], size: 1 } }, items: {} },

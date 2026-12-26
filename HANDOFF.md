@@ -2,6 +2,14 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2026-12-26 (midday) - Claude (Opus 5.6): ChatGPT's six weapons are in, one link with every weapon in the Bag
+- **`&gear=all`** on any test link: the hero starts with every weapon his class can hold, plainest first (list js/data/testBag.js, rules js/testBag.js). **The owner's rule: gear is tested this way, not with a link each.** A new weapon to try gets one row there.
+- **Test items, never dropped:** Levy, Court, Walking Kiln, Carrion's Debt are new, Hook and Second Pulse have their newer models. The rarity in the test Bag is only a stand-in, the owner hasn't decided any.
+- **Alive by themselves:** js/fx/kilnFire.js (fire, a wave of heat with each strike), js/fx/debtWisps.js (light from the skull's eyes), colors in js/data/aliveArms.js. A swing is measured on the blade (`SWING`).
+- **Checked:** both-hands.mjs all right, a pretend controller swaps weapons in the Bag, three rounds of swapping leave nothing behind, adblock. The first look at a weapon builds 1 to 6 effects, in the Bag. **Not checked:** real FPS, co-op.
+- **Needs owner review:** Hook's sharp side is on the inside of its curve, that is why it looks backwards. The Necromancer carries every staff low and flat (his old body).
+- Sources (.blend, scripts, films) stay on `chat/tidefall-armory`.
+
 ## 2026-12-26 (late morning) - Claude (Opus 5.6): the notes are short again, no game code touched
 - **Why:** every chat read about 100,000 words before it started. Now the start is a few pages.
 - **AGENTS.md** holds only rules, usage rules first. The long list of files and test links is in docs/CODE_MAP.md, word for word: search it, don't read it whole.

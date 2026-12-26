@@ -1,6 +1,20 @@
 // WEAPONS WITH SOMETHING ALIVE ON THEM (`alive` in NEW_ARMS, js/data/newLooks.js): ChatGPT's effects for its swords (branch chat/tidefall-armory).
 // Each copy in a hand gets paint of its own; the Bag and the cards keep the still one. It runs by itself while the sword is drawn, nothing has to call it.
 import * as T from 'three';
+import { SWING } from '../data/aliveArms.js';
+import { kilnFire } from './kilnFire.js';
+import { debtWisps } from './debtWisps.js';
+
+// fn(seconds since the last picture), once per picture, however often the thing is drawn in it
+const everyFrame = fn => { let last = null; return () => { const now = performance.now() / 1000, dt = last === null ? 0 : Math.min(.1, now - last); if (last !== null && dt < .0005) return; last = now; fn(dt); }; };
+// Is it being swung? Measured on the weapon itself by how fast it turns, so it holds for every hero, camera and kind of strike, and running doesn't count.
+function swinging() {
+  const q = new T.Quaternion(), was = new T.Quaternion(), p = new T.Vector3(), k = new T.Vector3(), S = { on: false, struck: false, speed: 0 }; let first = true, calm = 1;
+  return (part, dt) => {
+    S.struck = false; if (dt <= 0) return S; part.matrixWorld.decompose(p, q, k); S.speed = first ? 0 : q.angleTo(was) / dt; was.copy(q); first = false;
+    S.on = S.speed > SWING.fast; if (S.on) { S.struck = calm > SWING.rest; calm = 0; } else calm += dt; return S;
+  };
+}
 
 // Second Pulse: the heart beats twice, a red wave runs up the arteries, the steel ribs breathe
 function pulse(root) {
@@ -27,5 +41,5 @@ function hone(root) {
       vec3 aged=outgoingLight/(1.+outgoingLight*7.4); outgoingLight=mix(aged,outgoingLight+vec3(.16,.18,.21)*flash,polish);
       #include <opaque_fragment>`); };
 }
-const LIFE = { pulse, hone };
+const LIFE = { pulse, hone, kiln: root => kilnFire(root, everyFrame, swinging()), debt: root => debtWisps(root, everyFrame, swinging()) };
 export const awaken = (kind, root) => LIFE[kind]?.(root);
