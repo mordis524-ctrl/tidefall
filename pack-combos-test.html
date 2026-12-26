@@ -1,0 +1,15 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Tidefall: three sword combos on a plain figure</title>
+<!-- Moves from the free packs, on a test figure. NOT the Warrior. ?combo=quick|dash|whirl|all  ?speed=1  ?turn=0.6 -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=Nunito:wght@700&display=swap">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+import { stage, bar, tags, scene, T } from './js/packs/stage.js'; import { createFigure } from './js/packs/combos.js'; import { COMBOS, SINGLES } from './js/data/packCombos.js';
+const q = new URLSearchParams(location.search), S = stage({ at: [0, .62, 1], far: 5.2, turn: +(q.get('turn') || 2.5), up: .16 }), F = []; for (const [i, c] of ['#d8c3a8', '#a9c4bd', '#d9a58f'].entries()) F.push(await createFigure(scene, 0, c));
+let mode = q.get('combo') || 'quick', speed = +(q.get('speed') || 1), follow = true; const look = new T.Vector3(0, 1, 1);
+const ui = bar('Sword combos', ''); function set(m) { mode = m; const all = m === 'all', c = COMBOS.find(c => c.id === m); F.forEach((f, i) => { const on = all || i === 0; f.root.visible = on; f.home = all ? (i - 1) * 2.6 : 0; f.speed(speed); if (all) f.play(COMBOS[i].id); else if (i === 0) c ? f.play(m) : f.single(m); if (!on) { f.single('ready'); f.home = 500; f.reset(); } }); ui.say(all ? 'All three next to each other.' : c ? c.about : 'One move from the packs, by itself.'); S.cam.far = all ? 8.5 : 5.2; }
+const K = [...COMBOS.map(c => [c.say, () => { set(c.id); lit(0); }]), ['All three', () => { set('all'); lit(0); }]], A = ui.row('Combos', K, null), Z = ui.row('Other moves', SINGLES.map(([id, say]) => [say, () => { set(id); lit(1); }]), null); const lit = r => (r ? A : Z).forEach(b => b.classList.remove('on'));
+ui.row('Speed', [['Normal', () => { speed = 1; F.forEach(f => f.speed(1)); }], ['Half', () => { speed = .5; F.forEach(f => f.speed(.5)); }], ['Very slow', () => { speed = .2; F.forEach(f => f.speed(.2)); }]], speed === 1 ? 0 : speed === .5 ? 1 : 2);
+ui.row('Look from', [['Behind, like in the game', () => { S.cam.turn = Math.PI; S.cam.up = .24; }], ['The side', () => { S.cam.turn = Math.PI / 2; S.cam.up = .1; }], ['The front', () => { S.cam.turn = .4; S.cam.up = .12; }]], null);
+set(mode); [...A, ...Z][[...COMBOS.map(c => c.id), 'all', ...SINGLES.map(s => s[0])].indexOf(mode)]?.classList.add('on');
+globalThis.page = { S, F, set, T }; S.run(dt => { for (const f of F) if (f.root.visible) f.update(dt); look.set(0, .62, F[0].root.position.z * (mode === 'all' ? .5 : 1) + .4); S.cam.at.lerp(look, Math.min(1, dt * 6)); });
+</script></html>

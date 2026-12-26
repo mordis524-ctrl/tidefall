@@ -2,6 +2,15 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2026-12-26 (afternoon) - Claude (Opus 5.6): pieces from the free asset packs, on main, loaded by no file of the game
+- **New:** six background people (three color sets each; stand, walk, talk), three cottages with walls, fences and dock props, three one-handed sword combos on a plain figure. Scores, sizes, licenses, how to use them: docs/PACKS.md.
+- **Looks:** the packs' paint was turned into light and dark only, colors are data (js/data/packPeople.js, packVillage.js).
+- **Not touched:** the Warrior, Bellwake, any file the game loads. The village is not built.
+- **Checked:** the three pages without errors, the game starts in Bellwake and asks for none of the new files, adblock.mjs all good. **Not checked:** real FPS with many of these people at once.
+- **Weak:** one man's face and one woman's face for everybody, fine from play distance, plain face to face. A long skirt can let a boot through at the back while walking.
+- **Monster pack:** not CC0, left out, don't add it to this public repo.
+- **Next:** his answers (top of docs/TEST_LINKS.md). Then: the village by Bellwake's docks, and the combo he picks goes to the Warrior chat.
+
 ## 2026-12-26 (2 pm) - Claude (Opus 5.6): the new Warrior holds small weapons in one hand, on main, off (`oneHand`, turns `trueHold` on)
 - **The owner's word:** free arm bent, fist closed, near chest or hip, pulls back a little against each swing, back to the same spot, never loose, no lantern.
 - **Free arm:** js/looks/freeArm.js, one spot seen from his chest, on top of every move. Numbers: js/data/oneHand.js (`spot`, `pull`, `beat`). Game: `free()` in js/openCamera/body.js.
