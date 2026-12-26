@@ -2,6 +2,14 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2026-12-26 (3:45 pm) - Claude (Opus 5.6): hits one and two from the free move pack, and a free arm that swings along, on main, off (`packHits`)
+- **His word:** he really likes the pack's sword moves; anime third hit stays; the free arm must not be held at his chest.
+- **New:** hit one = cutA, hit two = cutB, whole body (tools/blender-heroes/rig/solar_pack.py -> assets/models/open/solar_pack.json). Hit three = his anime one, only the left arm is new (`LEFT`): points at the enemy, sweeps around, held out behind him. Standing and running the arm is his own again. Numbers: js/data/packHits.js.
+- **Same as before:** seconds, moment of the blow, reach, damage, dodge, run. Big weapons: untouched, two hands. Turns oneHand, trueHold, animeSwing on. Version before: `oneHand,animeSwing`.
+- **Measured:** every weapon in the Bag (new: tools/heroes/pack-hits.mjs), wrists within 28 degrees, sharp side leads at each blow, back to standing without a jump, combat numbers ok (combo.mjs), built.mjs 0, no errors. **Not checked:** a person, real FPS, co-op, adblock.mjs (its module is missing).
+- **Weak:** out of a run he dips about 20 cm in hits one and two (`keep`). On a slope Hook's tip can go 7 cm in for one picture. Air hit and Q: the free arm of the old recordings.
+- **Next:** his answer (top of docs/TEST_LINKS.md).
+
 ## 2026-12-26 (afternoon) - Claude (Opus 5.6): the new Bellwake Vale, step 1 of 3, the shape, on main, off (`newBellwake`)
 - **A land of its own beside the old one**, for the camera behind the hero: four levels from the beach to a castle, a forest slope in the east, stream with three falls, a cave that connects beach and high shelf, Mistralune's clearing and his free walk. Stand-ins for castle, Keep, mill, village gate. No enemies. **Read docs/NEWBELLWAKE.md.**
 - **New for every land:** js/land/tunnels.js (a floor under the ground). The camera asks a land for its own rules (`vale.near`).
@@ -225,12 +233,3 @@
 - **Not checked:** a person playing, real FPS, sounds by ear, two real computers.
 - **Next:** his answers in docs/TEST_LINKS.md, his FPS number, then `demoKeep: true`.
 
-## 2026-12-25 (12:50 am) - Claude (Opus 5.6): how the Warrior and the Rogue stand, live
-- **The owner:** they stand "weirdly bent". The bodies are fine, the pose was wrong. New standing clips: one weapon, two weapons, and `IdleBig` for very big swords (`stance: 'big'` in NEW_ARMS, js/looks/stand.js picks it). Why and by which rules: docs/research/18-how-heroes-stand.md.
-- **`tools/blender-heroes/rig/stances.py`** swaps only the standing clips in finished files. **Order after a rebuild: build.py, dualwield.py, wrists.py, stances.py** (the Warrior with `--raw`, his skirt hangs from his legs; raw model: branch claude/warrior-remake).
-- **Knees (the owner, 12:32 am: "bow-legged, she's riding a horse"):** fixed 12:50 am, both heroes. The knees stood 3 to 5 cm outside the line from hip to ankle, now under 1 (`Lk`, `Rk` in stances.py say where each knee points); the Rogue's feet are 16 cm apart instead of 23.
-- **No shields (the owner, same message):** heroes don't need one, unless a juggernaut class comes some day. Don't spend work on shields; the models stay where they are.
-- **Shield:** the raised-arm trick made for the old Warrior held it against the new one's chin. New bodies carry it on the hanging arm (js/heroModel.js).
-- **Checked:** four sides and the game camera; no weapon closer than 8 cm to the middle of a leg or 20 cm to the ground through the whole loop; run, hit and stand in the Keep, the Bag, no page errors. **Scores (Claude):** Rogue 9, one sword 9, Riftbound 9, two swords 8.5.
-- **Not checked:** a person playing, two players, the shield while running and hitting. **Not touched:** run and attack moves, the Mage, Ranger, Summoner. The Grip Editor's arrows and rings still make the three metal weapons jump (`spin` is saved twice); its sliders are fine.
-- To go back: the files of commit 94cf920 for assets/models/hero_rogue.glb, hero_dawnguard.glb and dual/ of both.

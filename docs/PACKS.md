@@ -47,7 +47,7 @@ A body has about 10,500 triangles, a cottage 4,500 to 8,500.
 | Run | Sprint 7.5, Jog 7. Both without a weapon in mind |
 | People | Talking 8, standing 7.5 (feet too wide, brought closer in code), arms crossed 7.5, walk 7.5, Walk_Formal 7 |
 
-**The finding that matters most:** these are one-handed swings in which the free arm does something in every picture: it counters, reaches for the ground, swings back. The Warrior's new `oneHand` (same day, another chat) keeps that arm still at his chest: two ways, the owner can compare them. The packs' bones are named differently from his (`upperarm_r` = `RightArm`), so his chat would have to carry the turns over.
+**The finding that matters most:** these are one-handed swings in which the free arm does something in every picture: it counters, reaches for the ground, swings back. The Warrior's new `oneHand` (same day, another chat) keeps that arm still at his chest: two ways, the owner can compare them. The packs' bones are named differently from his (`upperarm_r` = `RightArm`), so his chat would have to carry the turns over. **Done (Dec 26, 3:45 pm):** hits one and two are his now, switch `packHits`, off.
 
 ## The three combos (js/data/packCombos.js)
 Each blow lands at .14 to .28 s, close to the Warrior's numbers in js/data/openCombat.js. The clips are not played as they come: a short held wind-up, a cut within about 5 pictures, a held end pose.

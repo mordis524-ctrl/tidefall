@@ -6,7 +6,15 @@ The live game asks for the password first.
 ## How to test with him (his word, Dec 24, 9:56 am)
 When he says he is home and ready: send **one item at a time**, with its full link and its question, nothing else. He plays, he answers, you write his answer behind the item here, then send the next one. No long lists, no screenshots. **Changed by him, Dec 26, 9:43 am, to go faster: about four questions at a time as bullet points, and an answer from you only where one is needed.** For weapons and gear: one link with everything already in the Bag, so he can switch himself. Start with the demo (table below), then go down the list from the night. Turn a switch on only when he says yes.
 
-## The new Bellwake Vale, step 1: the shape (Dec 26, afternoon), newest
+## The new Warrior: the pack's hits one and two, and the free arm (Dec 26, 3:45 pm), newest
+Switch `packHits`, off for everybody and not in `nearAll`. Small weapons show it, big ones hit as before.
+
+| What | Link | Ask him | His answer |
+|---|---|---|---|
+| **The new hits, every weapon in the Bag** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll,packHits&noarrival&gear=all&fps | 1. Do hits one and two look right on him? 2. Does the free arm look right now? 3. Is it still smooth from hit to hit, and back to standing and running? 4. Out of a run: does he dip too much? 5. FPS | |
+| The version before, to compare | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll,oneHand,animeSwing&noarrival&gear=all&fps | Which one do you want? | |
+
+## The new Bellwake Vale, step 1: the shape (Dec 26, afternoon)
 Switch `newBellwake`, off for everybody. Plain stand-ins, no enemies, on purpose. Run from the boat to the castle, then come back down another way: the forest is on the right side, the cave is on the western beach, north of the village.
 
 | What | Link | Ask him | Claude's score | His answer |
