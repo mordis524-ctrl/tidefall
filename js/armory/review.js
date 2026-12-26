@@ -63,7 +63,7 @@ function draw(view='Follow'){
   OL_WIDTH.value=.0025;
   if(view!=='Follow'){
     const hand=view==='Fist',side=view==='Side';
-    if(side){camera.position.set(3.7,1.65,2.15);camera.lookAt(0,1.1,0);camera.fov=38;}
+    if(side){camera.position.set(necro?4.55:3.7,1.65,2.15);camera.lookAt(0,necro?1.48:1.1,0);camera.fov=38;}
     else {
       frame.getWorldQuaternion(q);
       const [x,y,z,dist]=hand?[0,row.grip,0,.44]:(row.focus||[0,.103,0,1.72]);

@@ -1,5 +1,8 @@
 // Inert until imported. Only the development page imports this catalog.
 export const selection = {
+  carrionDebt: { item: "Carrion's Debt", owner: "necromancer", rarity: "purple", type: "staff", length: 1.98,
+    grip: -.114, fx: .252, square: true, turn: -62, thin: .65, focus: [.213,.331,0,1.31],
+    metal: {shine: 1.18, glow: 1.36, bumps: .74}, ink: .00025, later: true, url: "assets/models/armory/carrionDebt.glb" },
   secondPulse: { item: 'Second Pulse', owner: 'warrior', rarity: 'purple', type: 'sword2h', length: 1.59,
     grip: -.301, fx: -.215, square: true, thin: .54, handle: [.037,.055], turn: 18, stance: 'big',
     metal: {shine: 1.16, glow: 1, bumps: .56}, ink: .0003, later: true, url: 'assets/models/armory/secondPulse.glb' },
@@ -8,5 +11,6 @@ export const selection = {
 const fingers=[20,45,42];
 const curl={Thumb:[0,20,14],thumbSpread:8,Index:fingers,Middle:fingers,Ring:fingers,Pinky:fingers};
 export const adjustments={
+  carrionDebt:{pos:[-.02025,.0885,.01151],fist:curl},
   secondPulse:{pos:[-.0113,0,.0015],fist:curl},
 };

@@ -35,6 +35,12 @@ def atlas(name):
         relief=.42*dust+.62*grind+.23*age-score
         if m<.3:relief=.7*dust+.85*age+np.minimum(dust+1.6,0)*4
         fade=(.052*age+.033*relief+.013*dust)*(1 if m>.7 else 1.6)
+        if name=="carrionDebt" and i>=12:
+            # Dark pores, sutures and ochre stains in the ivory tiles only.
+            crack=np.exp(-abs(field(5,6)+.08*field(24,24))*37)
+            pits=np.clip((-dust-1.65)*.55,0,.67)
+            fade+=.10*age-.56*crack-pits
+            relief-=crack*6+pits*8
         if i==3:fade*=.44
         t[0,:,:,:3]=rgb(base)*(1+fade[:,:,None])
         t[1,:,:,0]=255;t[1,:,:,1]=255*r+fade*92;t[1,:,:,2]=m*255
