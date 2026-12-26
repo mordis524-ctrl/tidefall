@@ -7,6 +7,7 @@ export function createSight({ G, camera, player, raise }) {
   const near = () => G.open;
   // does the ground rise above the line from the eye to (x, y, z)? The last steps before him don't count, he stands on that ground
   function hidden(x, y, z) {
+    if (near()?.hidden) return !!near().hidden(x, y + (near().base || 0), z);          // a dungeon: its walls
     const H = near()?.H; if (!H?.groundAt) return false; const base = near().base || 0, ex = camera.position.x, ey = camera.position.y + base, ez = camera.position.z, dx = x - ex, dz = z - ez, L = Math.hypot(dx, dz); y += base;
     for (let d = 4; d < L - 2.5; d += d < 40 ? 2.5 : 5) { const k = d / L; if (H.groundAt(ex + dx * k, ez + dz * k) - N.hill > ey + (y - ey) * k) return true; } return false;
   }

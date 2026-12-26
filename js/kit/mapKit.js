@@ -9,10 +9,12 @@ import { hemi, sun, toonOf, toonRamp } from '../core.js';
 import { emberLight } from './emberLook.js';
 import { coldAtmosphere } from './iceKit.js';
 import { MAP_GRAY as C, MAP_LOOKS } from '../data/mapLooks.js';
+import { near, nearLamp } from './keepNear.js';   // OPENCAM IN A DUNGEON
 
 const mix = (a, b, k) => new T.Color(a).lerp(new T.Color(b), k);
 const toneOf = C => y => y < 0 ? mix(C.low, C.deep, Math.min(1, -y / 1.4)) : mix(C.low, C.high, Math.min(1, y / .7));
 export function lamp(ctx, x, z, y, tall = 1.7, C = MAP_LOOKS.gray) {
+  if (near && C === MAP_LOOKS.gray) return nearLamp(ctx, x, z, y, tall + .35, C);
   part(ctx, 'post', 'block', C.kerb, x, y + .12, z, .5, .24, .5, 'stone', .4); part(ctx, 'post', 'block', C.dark, x, y + tall / 2, z, .13, tall, .13, 'stone');
   part(ctx, 'lamp', 'block', C.lampCore, x, y + tall + .12, z, .26, .32, .26, 'light', .4); part(ctx, 'glow', 'halo', C.lamp, x, y + tall + .1, z + .2, 1.7, 1.7, 1, 'halo'); part(ctx, 'glow', 'halo', '#8a5a20', x, y + .06, z, 4.6, 4.6, 1, 'halo', 0, 0, -Math.PI / 2);
 }

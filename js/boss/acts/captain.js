@@ -2,6 +2,8 @@
 // Far off, a cannon answers. Death: he plants himself, salutes one last time, the cannons answer, and the sea takes him back.
 // His lantern floats on for a moment, then it goes out.   Tools: `S` in js/boss/entrance.js. Times in seconds, places in metres.
 import { sheet, pool } from './water.js';
+import { NEW } from '../../data/newLooks.js';
+import { STAND } from '../../data/captainNear.js';
 import { grippingHand, wallWater } from './props.js';
 
 const WALL = { x: 6.2, z: -5 };   // where he comes over: from his own spot in the yard (the north wall, between the gate and the banner)
@@ -14,6 +16,7 @@ function hang(S, o, own, t) {
 }
 
 export function enter(S) {
+  if (NEW.captainNear) { S.hero.x = STAND[0]; S.hero.z = STAND[1]; }          // CAPTAIN NEAR
   const { THREE, sat, smooth, ease } = S, col = c => new THREE.Color(...c), W = WALL, floor = S.y0 + .05;
   const sea = S.first ? sheet(S, 15, 11) : null; if (sea) sea.m.position.set(S.at.x + W.x - 1.4, floor, S.at.z + W.z + .5);
   // the water that runs off the wall, and the big wet hand that comes over it before he does
@@ -74,7 +77,8 @@ export function enter(S) {
 }
 
 export function die(S) {
-  const { THREE, sat, smooth, ease, e } = S, yaw = S.toHero(), c = Math.cos(yaw), s = Math.sin(yaw), at = (side, out) => [side * c + out * s, -side * s + out * c];
+  // CAPTAIN NEAR: he may fall right beside a wall, and then the camera would stand in it. So he looks toward the middle of the yard, unless he already stands there
+  const aside = NEW.captainNear && Math.hypot(S.at.x, S.at.z) > 5, { THREE, sat, smooth, ease, e } = S, yaw = aside ? Math.atan2(-S.at.x, -S.at.z) : S.toHero(), c = Math.cos(yaw), s = Math.sin(yaw), at = (side, out) => [side * c + out * s, -side * s + out * c];
   const cam = (side, up, out, ls, lu, lo) => { const [x, z] = at(side, out), [a, b] = at(ls, lo); return [[x, up, z], [a, lu, b]]; };
   const P = pool(S, 4.6); P.m.position.set(S.at.x, S.y0 + .06, S.at.z);
   const lantern = S.held('lantern'), mine = lantern?.clone(true), from = new THREE.Vector3(), glow = S.add(new THREE.Sprite(new THREE.SpriteMaterial({ color: new THREE.Color(1.7, 1.15, .42), map: S.glow, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })));

@@ -76,7 +76,7 @@ G.stories=NEW.bossStories&&!EDIT&&!EDITING&&!LAB?(await import('../stories/bossS
   isFree:()=>G.running&&!G.paused&&!st.dead&&!menuOpen()&&!bossScene.active&&!(G.bannerT>0)&&!titleHolds()&&!coverUp()&&!document.querySelector('dialog[open],#inv.open')&&!document.documentElement.classList.contains('qTalking')&&!enemies.some(e=>!e.dead&&!e.calm&&Math.hypot(e.g.position.x-player.position.x,e.g.position.z-player.position.z)<14)}):null;   // STORIES: who the boss was
 G.ambience=G.vale&&ZONE.openVale&&!ZONE.land&&NEW.valeSounds&&!EDIT?(await import('../audio/ambience.js')).createAmbience({player,foes:()=>enemies,demo:NEW.demo,here:()=>G.hero&&!G.film&&!coverUp()&&!document.body.classList.contains('inMenu')}):null;   // VALE SOUNDS: birds, wind and water
 if(NEW.controller)(await import('../controls/padRun.js')).padRun.join(G.pad=(await import('./pad.js')).createPadPlay());   // CONTROLLER: the buttons in the world
-if(NEW.openCamera&&ZONE.id==='bloomland'&&!coop.on&&!EDIT&&!EDITING&&!LAB)G.open=(await import('../openCamera/index.js')).createOpen({...GAME,...WORLD,scene,camera,renderer,sfx,coop,NEW,openPause:(await import('../menus.js')).openPause});   // OPENCAM
+if(NEW.openCamera&&(ZONE.id==='bloomland'||NEW.openKeep&&!!ZONE.map&&ZONE.id==='drownedKeep')&&!coop.on&&!EDIT&&!EDITING&&!LAB)G.open=(await import('../openCamera/index.js')).createOpen({...GAME,...WORLD,scene,camera,renderer,sfx,coop,NEW,openPause:(await import('../menus.js')).openPause});   // OPENCAM
 startGame();
 heroOnIsland.at=player.position;   // ISLAND: so tall things can open a view on the hero
 

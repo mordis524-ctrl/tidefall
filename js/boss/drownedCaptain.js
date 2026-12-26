@@ -16,10 +16,14 @@ import { createStrings, createSwings } from './strings.js';   // FAIR FIGHTS
 import { FAIR } from '../data/bossFair.js';
 import { NEW } from '../data/newLooks.js';
 import { BOSS_MOVES } from '../data/bossMoves.js';
+import { createCaptainNear } from './captainNear.js';   // THE CAPTAIN FROM BEHIND THE HERO (switch `captainNear`)
+import { HURT, KIT } from '../data/captainNear.js';
 import { createDance } from './dance.js';   // THE NEW KEEP: moves that make you move (switch `movingBosses`)
 
 export function createDrownedCaptain(env) {
-  const K = BOSS_KITS.captain, A = K.arena; if (NEW.movingBosses) K.extraMoves = [{ key: 'spin', name: 'Spin' }, { key: 'rake', name: 'Rake' }, { key: 'undertow', name: 'Undertow' }];   // the boss test panel
+  const env0 = env;
+  const K = BOSS_KITS.captain, A = K.arena, NEAR = NEW.captainNear; if (NEAR) for (const k in KIT) K[k] = k === 'firstUse' ? KIT[k] : { ...K[k], ...KIT[k] };          // CAPTAIN NEAR
+  if (NEAR) K.extraMoves = ['sweep', 'chop', 'turn', 'leap'].map(key => ({ key, name: key[0].toUpperCase() + key.slice(1) })); else if (NEW.movingBosses) K.extraMoves = [{ key: 'spin', name: 'Spin' }, { key: 'rake', name: 'Rake' }, { key: 'undertow', name: 'Undertow' }];   // the boss test panel
   const { looks, props, sfx, banner, toast, rand } = env;
   let boss = null, ai = true, pendingR = false, flooded = false;
   const waves = [], shots = [];
@@ -30,14 +34,15 @@ export function createDrownedCaptain(env) {
   const hand = new THREE.Vector3(), tmp = new THREE.Vector3();
 
   const P = () => env.player.position;
-  const more = NEW.movingBosses ? BOSS_MOVES.captain.hurt : 1, scale = () => (boss?.def?.specialScale ?? 1) * more;
+  const more = NEAR ? HURT : NEW.movingBosses ? BOSS_MOVES.captain.hurt : 1, scale = () => (boss?.def?.specialScale ?? 1) * more;
   const dmg = v => Math.round(v * scale());
   const ph = () => (boss ? boss.phase - 1 : 0);
   const dist = (ax, az, bx, bz) => Math.hypot(ax - bx, az - bz);
   const actorOf = e => ({ get position() { return e.g.position; }, get done() { return e.dead; } });
   const play = (id, x, z, o) => looks.play(id, x, z, o);
   const S = createStrings(K, rand), swings = createSwings(K, { looks, sfx, shake: env.shake, hurt: env.hurt, me: P, jumping: () => !!env.st.jump, canStand: env.canStand });
-  const D = NEW.movingBosses ? createDance({ id: 'captain', looks, sfx, toast, shake: env.shake, hurt: env.hurt, knock: env.knock, pull: env.push, me: P, jumping: () => !!env.st.jump }) : null;
+  const N = NEAR ? createCaptainNear({ env, dmg, rand, expose: s => SHOW.expose(s) }) : null, was = N && env.hurt; if (N) env = { ...env, hurt: (d, noRoll) => { if (N.grace > 0) return; const h = env0.st.hp; was(d, noRoll); if (env0.st.hp < h) N.grace = .9; } };
+  const D = NEW.movingBosses && !NEAR ? createDance({ id: 'captain', looks, sfx, toast, shake: env.shake, hurt: env.hurt, knock: env.knock, pull: env.push, me: P, jumping: () => !!env.st.jump }) : null;
   // distance from point p to the segment a-b (2D)
   function segDist(px, pz, ax, az, bx, bz) {
     const vx = bx - ax, vz = bz - az, l = vx * vx + vz * vz || 1, k = Math.max(0, Math.min(1, ((px - ax) * vx + (pz - az) * vz) / l));
@@ -130,7 +135,7 @@ export function createDrownedCaptain(env) {
   function start(e) {
     boss = e; e.phase = 1; e.act = null; e.gcd = 1.5; e.rest = 0; e.melee = 0; e.exposed = 0; e.lift = 0; e.face = null;
     e.exposedMul = K.freeHits.damageTaken; e.warns = S.on; S.clear(); D?.reset();
-    e.cds = { ...K.firstUse, R: 99 };
+    e.cds = { ...K.firstUse, R: 99 }; N?.start(e);
     pendingR = false; flooded = false; mirrored = false; env.st.slowMul = 1; enter(e);
   }
 
@@ -149,6 +154,7 @@ export function createDrownedCaptain(env) {
   // ---------- the moves ----------
   function begin(kind, again = false) {
     const e = boss, p = prey(), x = e.g.position.x, z = e.g.position.z, lvl = e.phase;
+    if (N?.has(kind)) return N.begin(e, kind);
     if (D?.has(kind)) { const ang = Math.round(Math.atan2(p.x - x, p.z - z) * 100) / 100; e.act = D.begin(e, kind, ang); share('dance', kind, Math.round(x * 100) / 100, Math.round(z * 100) / 100, ang, lvl); return; }
     const cd = s => s * K.cooldownScale[ph()];
     share('cue', kind, { Q: K.Q.windup, W: K.W.waveDelay, R: K.R.rise, melee: again ? K.melee.again : K.melee.windup }[kind]);
@@ -219,6 +225,7 @@ export function createDrownedCaptain(env) {
 
   // Runs the move in progress. Returns true while the boss moves on his own (the yank).
   function runAct(e, p, dt) {
+    if (e.act.near) return N.run(e, p, dt);
     if (e.act.dance) { if (D.run(e, dt, share)) { const m = e.act.m; if (m.open) share('expose', m.open); finish(e, !!m.open); e.gcd = e.rest = m.open || m.after; S.clear(); } return false; }
     const a = e.act, pp = P(); a.t += dt;
     if (a.kind === 'melee') { if (a.t < a.windup) swings.walk(a, p, dt); if (a.t >= a.windup + .22) finish(e); return false; }
@@ -284,7 +291,7 @@ export function createDrownedCaptain(env) {
   }
 
   function choose(e, d) {
-    const c = e.cds;
+    const c = e.cds; if (N) { if (pendingR) return 'R'; if (waves.length) return d < 5.4 ? N.pick(e, d) : null; if (c.E <= 0 && e.phase >= 2 && env.aliveCount() < 1) return 'E'; if (c.W <= 0) return 'W'; if (c.Q <= 0 && d > 7.4) return 'Q'; return N.pick(e, d); }
     const crew = e.phase >= 2 && c.E <= 0 && env.aliveCount() < K.E.maxAlive;
     if (crew && e.phase === 2) return 'E';   // "All hands on deck!": the crew climbs aboard first, then the ghost ship
     if (pendingR) return 'R';
@@ -298,18 +305,20 @@ export function createDrownedCaptain(env) {
   function think(e, d, dx, dz, p, dt) {
     if (e !== boss) start(e);
     if (e.entering) return false;   // ENTRANCE: js/boss/entrance.js has him
-    for (const k in e.cds) e.cds[k] -= dt; D?.tick(dt, d);
+    for (const k in e.cds) e.cds[k] -= dt; D?.tick(dt, d); N?.tick(e, d, dt);
     e.gcd -= dt; e.melee = Math.max(0, e.melee - dt); e.exposed = Math.max(0, e.exposed - dt);
     checkPhase();
     if (e.phase >= 3 && e.cds.R <= 0 && !pendingR && !e.act) pendingR = true;
     if (e.act) return runAct(e, p, dt);
     if (e.stun > 0 || !ai) return false;
     if ((e.roar -= dt) > 0) return false;   // NEW LOOKS: he roars before he comes for you
+    if (N) N.look(e, dt);
     if ((e.rest -= dt) > 0) return false;   // FAIR FIGHTS: his string is over, your turn
     if (e.gcd <= 0) {
       if (S.busy) { const m = S.next(d < K.melee.reach + FAIR.chase); if (m) begin(m, true); else S.rest(e, ph()); return false; }
       if (env.seen?.(e) ?? true) { const m = choose(e, d); if (m) { S.lead(m, ph()); begin(m); return false; } }
     }
+    if (N) { if (d > 2.9) { const s = e.spd * K.speed[ph()] * 1.35, k = Math.cos(Math.atan2(dx, dz) - e.face); if (k > .3) { p.x += Math.sin(e.face) * s * dt; p.z += Math.cos(e.face) * s * dt; return true; } } return false; }
     if (prey().jump || S.busy) return false;
     if (d < K.melee.reach && e.melee <= 0 && (!S.on || e.gcd <= 0)) {
       if (S.on) { S.lead('melee', ph()); begin('melee'); return false; }
@@ -322,7 +331,7 @@ export function createDrownedCaptain(env) {
     looks.update(dt); props.update(dt);
     const pp = P(), w = K.W;
     if (mirrored && boss && !boss.dead) mirrorFrame(dt);
-    if (boss) swings.update(dt, () => dmg(K.melee.damage)); if (boss && !boss.dead) D?.update(dt);
+    if (boss) swings.update(dt, () => dmg(K.melee.damage)); if (boss && !boss.dead) D?.update(dt); N?.update(boss && !boss.dead && !boss.entering && !boss.dying ? boss : null, dt);
     for (let i = waves.length - 1; i >= 0; i--) {
       const v = waves[i]; v.z -= w.waveSpeed * dt;
       if (!v.hit && Math.abs(pp.z - v.z) < .9) {
@@ -362,7 +371,7 @@ export function createDrownedCaptain(env) {
   const dangers = () => waves.filter(v => !v.hit && v.z > P().z && v.z < K.W.waveFrom + .1).map(v => ({ key: v, x: P().x, z: v.z, sign: 'wave' }));
 
   function clear() {
-    waves.length = shots.length = 0; D?.clear(); swings.clear(); S.clear(); looks.clear(); props.clear(); pendingR = false; flooded = false; hand0 = null; env.st.slowMul = 1;
+    waves.length = shots.length = 0; D?.clear(); N?.clear(); swings.clear(); S.clear(); looks.clear(); props.clear(); pendingR = false; flooded = false; hand0 = null; env.st.slowMul = 1;
     if (boss) { if (boss.anchor) boss.anchor.visible = true; boss.act = null; boss.face = null; boss.lift = 0; }
     boss = null;
   }
@@ -377,11 +386,11 @@ export function createDrownedCaptain(env) {
     fire(kind) {
       if (!boss || boss.dead) return;
       if (boss.act) { props.stowAnchor(); if (boss.anchor) boss.anchor.visible = true; finish(boss); }
-      S.clear(); swings.clear(); D?.clear(); boss.stun = 0; boss.gcd = 0; boss.rest = 0; if (ai) S.lead(kind, ph()); begin(kind);
+      S.clear(); swings.clear(); D?.clear(); N?.clear(); boss.stun = 0; boss.gcd = 0; boss.rest = 0; if (ai) S.lead(kind, ph()); begin(kind);
     },
     setAi(on) { ai = on; if (!on) S.clear(); }, get ai() { return ai; },
     heal() { if (boss) boss.hp = boss.max; },
   };
 
-  return { start, think, dance: D, mirror, update, warm: () => props.warm(), constrain, clear, test, props, dangers, get boss() { return boss; } };
+  return { start, think, dance: D, near: N, mirror, update, warm: () => { const a = props.warm(), b = N?.warm(); return () => { a?.(); b?.(); }; }, constrain, clear, test, props, dangers, get boss() { return boss; } };
 }
