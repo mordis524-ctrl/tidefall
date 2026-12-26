@@ -42,6 +42,7 @@ export const CASTLE = {
     [-9, -10, 5.2, 50, 70, 'teal', 'gold'], [16.5, -11, 4.2, 40, 57, 'sea', 'gold'], [-28, -7, 3.7, 38, 52, 'rose'],
     [32, -6, 3.4, 31, 44, 'teal'], [4, -17.5, 3, 47, 62, 'sea'], [-14, 8, 2.5, 28, 41, 'sea'], [19.5, 7, 2.7, 23, 36, 'rose'],
   ],
+  turrets: [[-39, 1.5, 2.5, 22, 34, 'rose'], [39, -1, 2.3, 20, 30, 'sea'], [-17, -21.2, 2.6, 27, 39, 'teal'], [21, -21.2, 2.2, 21, 32, 'rose']],      // slim ones in the middle of the side walls and the back wall
   bridges: [[0, 2, 33], [1, 3, 27]],                          // from tower, to tower, height of the walkway
 };
 
@@ -80,7 +81,7 @@ export const SOLIDS = [
   box('castle', 0, 0, C.wall.x * 2, C.wall.z * 2, C.wall.top),
   box('castle', 0, C.gate.z + .9 - C.gate.d / 2, C.gate.w, C.gate.d, C.gate.ridge),
   box('castle', C.hall.x, C.hall.z, C.hall.w, C.hall.d, C.hall.ridge),
-  ...[...C.corners, ...C.gate.towers, ...C.towers].map(t => round('castle', t[0], t[1], t[2], t[4])),
+  ...[...C.corners, ...C.gate.towers, ...C.towers, ...C.turrets].map(t => round('castle', t[0], t[1], t[2], t[4])),
   // the Drowned Keep
   round('keep', K.tower.x, K.tower.z, K.tower.r, K.tower.high), round('keep', K.stump.x, K.stump.z, K.stump.r, K.stump.high),
   box('keep', K.wall.x, K.wall.z, K.wall.w, K.wall.d, K.wall.top), box('keep', K.hall.x, K.hall.z, K.hall.w, K.hall.d, K.hall.top),
