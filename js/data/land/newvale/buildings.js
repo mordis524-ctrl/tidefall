@@ -46,9 +46,13 @@ export const KEEP = {
   stump: { x: -17.5, z: -3, r: 5, high: 9 },                  // a second tower, broken off low
   wall: { x: 0, z: 4, w: 50, d: 6, top: 2.4 },                // the face of the halls in front of the cliff, its rest sticks out on top as a low wall
   bastions: [[-23, 6, 4.6, -12], [23, 6, 4.6, -7]],           // x, z, r, top: round buttresses at both ends
-  hall: { x: 0, z: 11, w: 27, d: 9, top: -33 },               // the lowest hall steps forward, half in the water
+  hall: { x: 0, z: 11.2, w: 27, d: 9.8, top: -33 },           // the lowest hall steps forward, half in the water
   court: [[-19, 19, 1.5, -40], [-11, 23, 1.4, -43], [12, 21, 1.5, -39], [20, 17, 1.6, -41.5], [4, 25.5, 1.2, -44.6]],      // broken pillars in the shallow water: x, z, r, top
-  door: { z: -15, w: 4, h: 6, porch: [7.4, 4, 9] },
+  door: { z: -15, w: 4, h: 6, porch: [7.4, 5, 9] },
+  feet: [[-18.9, 8.3, 2.4, 2.8, -33], [18.9, 8.3, 2.4, 2.8, -33]],          // the two big buttresses beside the end towers, standing in the water: x, z, w, d, top
+  heaps: [[17.2, 12.4, 2.4, -45], [-16.4, 12.8, 2.2, -45.8], [29.4, 8, 2.2, -45.8], [-29.8, 7.8, 2.3, -45.9]],          // blocks in the water: x, z, r, top
+  drums: [[-14.6, 20.2, 1.6, 3.4, -46.4, Math.PI / 6], [8.4, 24.2, 1.6, 2.6, -46.4, -Math.PI * 5 / 18], [15.2, 23.4, 1.6, 2.2, -46.4, Math.PI * 4 / 9]],          // toppled pieces of the pillars: x, z, w, d, top, yaw
+  tints: { shade: '#a596bd', deep: '#776f9a', slate: '#7886b2', dark: '#463a63', coral: '#a86f7c', sand: '#d99a88' },          // its own stone, a little lighter than TINTS; coral and sand = the natural rock in the gaps
 };
 
 export const MILL = { r: 5, r1: 3.5, wall: 15, tip: 20, hub: [15.6, 5.6], sail: 10, turn: Math.PI / 10, store: { x: -8.6, z: -.6, w: 9, d: 7, top: 3.4, ridge: 6.6 }, fence: [9.6, -1, 8, .3, 1.3] };
@@ -75,6 +79,7 @@ export const SOLIDS = [
   round('keep', K.tower.x, K.tower.z, K.tower.r, K.tower.high), round('keep', K.stump.x, K.stump.z, K.stump.r, K.stump.high),
   box('keep', K.wall.x, K.wall.z, K.wall.w, K.wall.d, K.wall.top), box('keep', K.hall.x, K.hall.z, K.hall.w, K.hall.d, K.hall.top),
   ...K.bastions.map(b => round('keep', ...b)), ...K.court.map(b => round('keep', ...b)),
+  ...K.feet.map(b => box('keep', ...b)), ...K.heaps.map(b => round('keep', ...b)), ...K.drums.map(b => box('keep', ...b)),
   box('keep', 0, K.door.z - .4, K.door.porch[0], K.door.porch[1], K.door.porch[2]),
   // the mill
   round('mill', 0, 0, M.r, M.tip),
