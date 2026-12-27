@@ -1,6 +1,6 @@
 # The new Drowned Keep
 
-A full redesign of the inside, for the camera behind the hero. **Steps 1 (the shape) and 2 (the beauty) are built** (Dec 26), switch `newKeep`, **off for everybody**. He walks through it next, step 3 waits for his answers. The old Keep, `demoKeep` and `openKeep` stay exactly as they are, the demo uses them. The outside (cliff, tower, locked door) belongs to the New Bellwake chat: docs/NEWBELLWAKE.md.
+A full redesign of the inside, for the camera behind the hero. **Steps 1 (the shape) and 2 (the beauty) are built** (Dec 26), switch `newKeep`, **off for everybody**. He walked through it (8:54 pm, loves the look), **his fixes are built** ("The fixes after his walk" below) and wait for his second walk, then step 3. The old Keep, `demoKeep` and `openKeep` stay exactly as they are, the demo uses them. The outside (cliff, tower, locked door) belongs to the New Bellwake chat: docs/NEWBELLWAKE.md.
 **The drawing:** https://claude.ai/artifact/CUma2tkKPNeJMjauqdwNQt . He may draw on it, so look at it again before you build.
 
 ## What the owner said (Dec 26)
@@ -56,10 +56,30 @@ A full redesign of the inside, for the camera behind the hero. **Steps 1 (the sh
 | Files | `assets/models/blender/newkeep/`: shaft.glb 3.4 MB, halls.glb 4.2 MB, things.json (fires, falls, what one can't walk through) |
 | In the game | `js/kit/deep/stone.js` (loading, paint = masonry.js + the light), `life.js` (water, falls, fires, beam, dust, coats), `solids.js` (what stops the hero and the camera). Colors, and the light on heroes and haze for each hall: `js/data/deepLooks.js` |
 - **New place: the Sea Gate** (+1, west): from the bottom across from the Toll House door a stair of 29 m with two landings leads up to the big gate. Shut. Not on the map yet, like the Lookout. It shuts while Eleven Ropes is fought.
-- **Faces:** Toll Gate barrier and toll house · Drying Room coats that swing · Landing fire · Lock wheel, water doors, channels · Captain's roof like a ship upside down, his long table, a compass in the floor, the sea behind the broken wall · chapel benches, green glass, drowned statue · cells · Eleven Ropes three falls · Toll House pigeonholes full of coins, broken boats, chains · cellar casks · crypt stone coffins.
+- **Faces:** Toll Gate barrier and toll house · Drying Room coats that swing · Landing fire · Lock wheel, water doors, channels · Captain's roof like a ship upside down, his long table, a compass in the floor, the evening sea behind his window · chapel benches, green glass, drowned statue · cells · Eleven Ropes three falls · Toll House pigeonholes full of coins, broken boats, chains · cellar casks · crypt stone coffins.
 - **Measured:** building 329,000 triangles in all. 16 pictures: middle 482,000, most 622,000 (goal 850,000). built.mjs 0. Real FPS: only he can tell.
 - **Checks pass:** check, holes (14 of 131,820 rays slip through seams), walk main and side with both bosses, falls, doors. `look.mjs` has more spots now.
 - **Weak:** score 8.5 by the builder, nobody else has scored it. Stone right beside the camera is smooth. The Drying Room is the plainest hall, the Lookout is only a balcony. The walking script stood still for no reason in 2 of 7 walks, right after the Captain, and not again with the same steps: watch whether he ever gets stuck there. No sounds of water or fire yet.
+
+## The fixes after his walk (Dec 26, late night)
+| His point | Now | Where |
+|---|---|---|
+| The Captain's entrance | He sits at the head of his long table with his back to you and looks out at the sea. He is there before the fight starts, seen from the door and from the Lookout. His head turns, the chair goes over, he comes toward you. **The table moved to the south half** (z 8 instead of -8), under the Lookout nobody could see it | `js/boss/acts/captainTable.js`, how he sits and the chair `js/boss/captainSeat.js`, the one who only sits there `js/runs/deep/seat.js`. His old entrance (captain.js) is unchanged, the old Keep plays it |
+| His window | Evening, sun, clouds, sea, rocks far out, birds, and a very large shape that moves slowly. Never tell more about it, nothing of Vesperlock. The stones hang on the sill now | `js/kit/deep/vista.js`, numbers `DEEP_VISTA` in js/data/deepLooks.js. Drawn first and without depth, or the shade in the corners paints stripes on the sky |
+| See-through doorways | Three causes: (1) walls with a door had no back: `backing()`. (2) A round room cut its door into three thin arches (his "weird thin outline"): `round_wall()` gives it one thick portal. (3) **The stairs under the chapel had no opening at all**, because their way passes that wall twice, once far below | `tools/atelier/newkeep/plan.py`. `tools/deep/holes.mjs` finds stones seen from behind now |
+| Water | Runs down every step, for each way out of a flooded hall into a lower one | `js/kit/deep/life.js` |
+| Statue | The Lightkeeper, no name on it. He holds a flame in his open hand, a mother and her child stand under the other one, his cloak falls like folded wings. No crown of rays and no torch: with them he was the Statue of Liberty | `tools/atelier/newkeep/statue.py` |
+| Toll house | Built up to the wall | halls.py |
+| Circle around the hero | Not made in this Keep | js/game/heroBody.js |
+| Videos | **Hold Space or X (controller) for one second,** every boss, entrance and death. Pressing does nothing, a button still down from the fight doesn't count | js/boss/entrance.js, js/game/bossScene.js, `SCENE.hold` in js/data/bossEntrances.js |
+| After a boss | No chest, no portal. Weapons and Tidestones fly out of him, the gold comes to you. Nothing is lost if one leaves it lying | `drops: true` in the map, `js/game/bossSpoils.js`. Any map may use it |
+| The way out | When the Tollkeeper falls, the big gate swings open. One walks out and stands in the water in front of the Keep, in the new Bellwake (a hero from a test link) or in today's Vale (a saved hero) | `js/runs/deep/seaGate.js`, `wayOut` in js/runs/mapGame.js |
+
+- **Measured:** pictures 406,000 triangles in the middle, 606,000 at most. No effect is built in play. All scripts in tools/deep/ pass, both walks with both bosses. New: `after.mjs` (skipping, loot, gate, toll house), `captain.mjs <folder>` (his entrance in pictures).
+- **Claude's picks, he can change them:** one climbs from the Tollkeeper up the stair (29 m). His first idea for it was that the sea lifts you up, that is not built. The gate opens by itself for now: the blacksmith's key comes in step 3.
+- **Not checked:** a person, real FPS, a real controller.
+- **Weak:** an egg window can pop up right over the loot. The mark that shows the hero in a crowd (js/fx/heroMark.js) still draws its ring, only then. Score 9, only my own.
+- **New wish for step 3** (board, Dec 26): a boss door opens only when he presses the button, not by walking up to it.
 
 ## Read this before you build: two problems (both solved in step 1, kept for the reasons)
 1. **The game knows one floor for each spot.** `floorAt` in js/runs/mapLayout.js gives one height per (x, z), bridges and js/land/tunnels.js give two in narrow places. The drawing shows halls right above each other, because it is a cut. **So the halls stand around the shaft like petals,** each in its own direction and at its own height, set back by a walled passage of about 8 to 10 m (closer they bump into each other). From inside it looks as drawn, and closed passages hide rooms nobody is in. **Only the shaft itself needs several floors:** bottom, bridge, balconies, stairs. Let some of the way down run through the passages, so the stairs pass over themselves as little as possible.

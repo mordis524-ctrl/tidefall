@@ -3,7 +3,16 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 
 The live game asks for the password first.
 
-## Your own boat (Dec 26, night), newest
+## The new Drowned Keep, after his walk (Dec 26, late night), newest
+Switch `newKeep`, off for everybody. All nine points of his list are done (what he said: further down, "The new Drowned Keep, step 2"). docs/NEWKEEP.md, "The fixes after his walk".
+
+| What | Link | Ask him | Claude's score | His answer |
+|---|---|---|---|---|
+| **The whole Keep, in at the top, out through the big gate** | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=6&new=nearAll,newKeep&fps | 1. The Captain: do you see him from the Lookout, and does his getting up feel big enough? 2. The far creature: too clear, too faint or right? 3. Is the climb from the Tollkeeper up to the gate too long after a boss? 4. Holding to skip: is one second right? 5. FPS in the Captain's room and in the chapel? 6. The statue: do you like him? | 9 | |
+| Start at the Captain's door | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=6&new=nearAll,newKeep&fps&room=6 | | | |
+| Start at the Tollkeeper's door | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=6&new=nearAll,newKeep&fps&room=10 | | | |
+
+## Your own boat (Dec 26, night)
 Switch `playerBoat`, off for everybody and not in `nearAll`. It lies beside the pier of the new Bellwake. You start on the pier. At the boat's wheel a window changes every piece, the size and the colors.
 
 | What | Link | Ask him | Claude's score | His answer |
@@ -54,7 +63,7 @@ Switch `boatbuilder`, off for everybody and not in `nearAll`. It stands in the D
 | **Walk around it and into it** (you start in front of it) | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll,boatbuilder&noarrival&nogiants&fps | 1. Is the size right next to him? 2. Does the camera behave inside? 3. Should ChatGPT make all the village's houses like this? | 9 | |
 | **Next to our cottages**, with warmer wood on the cottages now | https://mordis524-ctrl.github.io/tidefall/pack-village-test.html?show=boatbuilder | Do they fit together? | | |
 
-## The new Drowned Keep, step 2: the beauty (Dec 26, night), newest
+## The new Drowned Keep, step 2: the beauty (Dec 26, night)
 Switch `newKeep`, off for everybody. The same shape as the gray one, now in the stone of its outside. Today's enemies and chests still stand in, they come in step 3. docs/NEWKEEP.md.
 
 | What | Link | Ask him, one at a time | His answer |
@@ -64,16 +73,16 @@ Switch `newKeep`, off for everybody. The same shape as the gray one, now in the 
 | Start at the Captain | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=6&new=nearAll,newKeep&fps&room=6 | Does the fight still feel like his? | |
 | Start at Eleven Ropes (the stair up to the big gate begins here, across from the last door) | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=6&new=nearAll,newKeep&fps&room=9 | Is the climb to the gate too long? | |
 
-**His walk, Dec 26, 8:54 pm:** loves how the zone looks ("way more beautiful than I was expecting"), so the look stays. What he wants changed before step 3 (the Keep fixes chat is on it):
+**His walk, Dec 26, 8:54 pm:** loves how the zone looks ("way more beautiful than I was expecting"), so the look stays. What he wanted changed before step 3 (all done the same night):
 1. **Toll Gate:** one can squeeze between the toll house and the corner and get behind it. Close it.
 2. **Treasure rooms, and the stairs under the chapel:** the wall around the doorway is see-through from the back, with a weird thin outline. Solid from both sides, in every doorway.
 3. **The Captain's window:** a gorgeous view, with a huge sea creature far out, only a shape, as a tease for a future boss. Nothing of Vesperlock. The loose stones floating in the window have to go.
 4. **The Captain's entrance:** he has nothing to climb over anymore. **His pick:** he sits at his long table with his back to you and stands up, and one must be able to see him there when looking down into the room.
 5. **Steps under the chapel:** the water floats off in the air. It has to run down the steps all the way.
-6. **Chapel statue:** a real statue of one of the gods. Which one: asked.
+6. **Chapel statue:** a real statue of one of the gods. **His pick: the Lightkeeper.**
 7. **The circle around the hero** hangs down on stairs. Gone when playing alone.
 8. **Boss videos, entrance and death:** any key skipped them, he missed the Tollkeeper's death that way. **His pick: hold the button (X on the controller) to skip,** not two presses, because people mash buttons. For every boss.
-9. **After a boss: no chest and no portal in this Keep.** The boss drops the loot. How one leaves then: asked.
+9. **After a boss: no chest and no portal in this Keep.** The boss drops the loot. **His word on the way out:** in at the top, down to the bottom, out at "the big beautiful door".
 **Left for step 3:** number of creatures, the other chests, the blacksmith, the fall. Not answered yet: FPS, the single questions above.
 
 ## The new Warrior: the pack's hits one and two, and the free arm (Dec 26, 3:45 pm)

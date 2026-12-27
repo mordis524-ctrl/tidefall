@@ -2,6 +2,13 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2026-12-26 (late night) - Claude (Opus 5.6): the new Drowned Keep after the owner's walk, on main, off (`newKeep`)
+- **Built, all nine points:** the Captain sits at his table with his back to you, seen from the Lookout too. An evening sea with something huge far out. Doorways solid from both sides. Water down the steps. A statue of the Lightkeeper. The toll house closed. No circle around him. No chest and no portal, bosses drop their loot. The big gate opens after the Tollkeeper and leads outside.
+- **Live for everybody:** boss videos are skipped by holding Space or X for a second, no longer by a press.
+- **Checked:** all scripts in tools/deep/, both walks with both bosses, no effect built in play, pictures 606,000 triangles at most. The old Keep and the Dandledown load nothing of it. **Not checked:** a person, real FPS, a real controller, adblock.mjs (its module is missing).
+- **Weak:** an egg window can cover the loot. The stair up to the gate may be long after a boss.
+- **Next:** his second walk (top of docs/TEST_LINKS.md). Then step 3 in a new chat: enemies, chests, blacksmith and key, the fall, boss doors that open on a button. Notes: docs/NEWKEEP.md.
+
 ## 2026-12-26 (night) - Claude (Opus 5.6): the hero's own boat, on main, off (`playerBoat`)
 - **New:** ChatGPT's boat out of loose pieces, beside the pier of the new Bellwake: walk over the plank, once around the deck, change every piece, the size and the colors at its wheel. **Read docs/BOAT.md.**
 - **Shared files touched:** js/openCamera/jump.js (`H.railed`: nobody jumps overboard, he is put back on deck), js/openCamera/index.js (any part of a land may offer `things()` to use), js/land/newvale/water.js (`H.bed`: water under the boat). Without the switch nothing changes.
@@ -236,14 +243,3 @@
 - **Not checked:** a real controller, a person playing, real FPS, sounds by ear, a blind score.
 - **Next:** his answers on top of docs/TEST_LINKS.md, then ChatGPT's three swords (`chat/closeup-weapons`).
 
-## 2026-12-25 (afternoon) - Claude (Opus 5.6): a camera behind the hero, 3-hit attacks and a jump, off (`openCamera`)
-- **New:** the test the owner asked for, only in the Dandledown, only the Warrior, only alone. What is in, how it hangs together, what it costs and what is next: docs/OPEN_CAMERA.md.
-- **Checked:** real key presses, mouse and a pretend controller (running, menus, edges, 300 jumps, dying, a camp of five, pressing, holding and switching), nothing missing behind hills in 60 views, six pages with the switch off.
-- **Not checked:** real FPS (no graphics card here), sounds by ear, a real controller, a person playing.
-- **Next:** docs/OPEN_CAMERA.md, "Next".
-
-## 2026-12-25 (afternoon) - Claude (Opus 5.6): looking out over the Dandledown, on main, off (`softHills`, `butterflyView`)
-- **New:** hills between the camera and the hero turn to mist and let clicks through, B carries the camera up with the blue butterfly, a title card, `&tilt` for a slightly lower camera. **Fixed without a switch (the land itself is off):** the seed at the entrance only takes him along after a click, clicks no longer land on the camera when it stands inside a hill, the blinking dandelions, the hero behind the ability bar on the balcony.
-- **Checked:** 80 hidden spots in the game (in sight on all, 1,358 of 1,364 clicks right), the ride, the view up, around and down, coming down when hit, `check.mjs bloomland`.
-- **Not checked:** real FPS, sounds by ear, two players, touch and pad.
-- **Next:** his answers on top of docs/TEST_LINKS.md. Not built, his ideas: rewards for finding all viewpoints of a zone, more height and depth (he wants to explore first).
