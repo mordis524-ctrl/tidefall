@@ -150,7 +150,7 @@ export function renderTree(box, h, { town, slots, act, sfx }) {
     const a = ABILITIES[n.id], aw = n.j != null && AWAKENINGS[n.id]?.[n.j];
     if (n.kind === 'base') {
       const open = isOpen(h, n.key); gem(g, x, y, 40 * z, open, false); icon(g, x, y, 26 * z, abilityPic(n.id), open); if (!open) asleep(g, n);   // UNLOCK
-      if (open) { const kw = n.key === 'S' ? 56 : 24, kx = x + 30 * z, ky = y + 22 * z;
+      if (open) { const kw = keyLabel(n.key).length > 6 ? 84 : n.key === 'S' ? 56 : 24, kx = x + 30 * z, ky = y + 22 * z;
       el('rect', { x: kx - kw / 2, y: ky, width: kw, height: 20, rx: 6, fill: col.c, stroke: '#07060d', 'stroke-width': 2 }, g); el('text', { x: kx, y: ky + 15, class: 'stKey' }, g).textContent = keyLabel(n.key); }
       el('text', { x, y: y + 66 * z, class: 'stLbl' + (open ? '' : ' dim') }, g).textContent = a.name;
       el('circle', { cx: x, cy: y, r: 48 * z, class: 'stHit' }, g);
