@@ -12,7 +12,7 @@ Written by `node tools/pieces.mjs` out of the model files. **Don't edit it by ha
 ## Waiting, not in the game yet
 | Piece | Wide x deep x tall (m) | Triangles | Note |
 |---|---|---:|---|
-| Kiln House, the smokehouse (ChatGPT, Dec 26) | 7.4 x 6.1 x 9.3 | 9,976 | own, Bellwake's village. The owner has the files. Door and four hanging fish are loose. Colors of the door and the fish get calmer |
+| (nothing right now) | | | |
 
 ## Village houses and dock things
 The everyday village. **ground1 to shed = the village homes kit**, most homes of the game are put together from it: js/packs/homes.js, js/data/villageHomes.js. Cottages and props from free packs (CC0), the boatbuilder from ChatGPT. Every color can be changed.
@@ -36,6 +36,7 @@ Folder: `assets/models/packs/village/`. Use: `V.make(name)` in js/packs/village.
 | roof3 | 7.9 x 6.7 x 2.6 | 1,934 | homes kit | homes.glb |
 | shed | 2.3 x 4.5 x 3.0 | 2,178 | homes kit | homes.glb |
 | upper | 6.6 x 5.7 x 2.7 | 972 | homes kit: upper floor | homes.glb |
+| kiln | 7.4 x 6.1 x 9.3 | 9,976 | own, Bellwake's village. Smokehouse, door and fish move | kiln.glb |
 | barrel | 0.7 x 0.7 x 0.9 | 824 |  | props.glb |
 | barrel_rack | 1.4 x 0.7 x 1.3 | 2,676 |  | props.glb |
 | bucket | 0.4 x 0.4 x 0.3 | 976 |  | props.glb |
