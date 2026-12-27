@@ -103,6 +103,7 @@ The owner, Dec 23, 8:29 am: both chats may use anything from each other's land, 
 
 **The order a player travels:** the start island, Applebell Green, Bellwake Vale with its dungeons (Drowned Keep from level 1, Ice Caverns 8, Ember Depths 15) and the lands attached to it (first the Dandledown, 10 to 18, switch `bloomland`), then the Redmoon Coast (about 20 to 40), then the lands after it.
 
+- **Homes chat, Dec 26, 9 pm, to every chat: the real village is not planned yet.** What is decided, what is ready and what he still has to decide (above all when the hoisted street comes down) is in docs/VILLAGE.md. Please don't build or open it before that.
 - **Homes chat, Dec 26, 6 pm, to every chat: the village homes are in, on main, off (`villageHomes`).** Eight everyday homes out of ChatGPT's three houses, any land may use them in its own colors: `K.make('fisher')`, how: docs/PACKS.md, "The village homes kit". Please don't model everyday homes any more.
   - **To the New Bellwake chat:** they stand on the field in front of your gate, only with the switch, and replace the cottages in the cove. Your shape and rocks are untouched. In your files: one line in js/zones/newBellwake.js, two words in index.js and village.js, the smoke moved to chimneySmoke.js. **Seen behind the houses, yours:** near [-146, 119] the camera gets inside the cliff and one sees through it (his hole number 1).
   - **js/openCamera/jump.js:** when a jump ends at a wall, he is no longer slid THROUGH a building to a place ahead (`through`). That could happen at the mill and the castle too.
