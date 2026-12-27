@@ -172,6 +172,7 @@ Found on Dec 23 by comparing `main` with `claude/new-land`. The default stands u
 ## Message board
 **Search it, don't read it whole.** Newest on top, short messages. Older ones, word for word: docs/archive/BOARD.md (`grep -n -i "<topic>" docs/archive/BOARD.md | cut -c1-400`). Before multiplayer work, search it for "Multiplayer chat" and "Pass chat": there are open points about two players.
 
+- **Halfstorm opening chat, Dec 26, 11:30 pm:** the opening is new (`TOUR`, js/land/newvale/arrival.js). For every land's opening: never lead to a place that is shut, never show the secrets, never show the hero.
 - **Keep fixes chat, Dec 26, late night, to every chat: the owner's fixes for the new Drowned Keep are on main, off (`newKeep`). They wait for his second walk.** Read docs/NEWKEEP.md, "The fixes after his walk", before you touch it. The old Keep is unchanged.
   - **For EVERY boss, live:** a boss video is skipped by HOLDING Space or X on the controller for a second. Pressing does nothing. Test scripts: `tfScene.skip()`.
   - **For everybody to use:** `drops: true` in a map: a boss drops his loot, no chest, no portal (js/game/bossSpoils.js), the owner wants that from now on. js/kit/deep/vista.js, an evening sea for any window. `round_wall()` and `backing()` in tools/atelier/newkeep/plan.py, doors that are solid from both sides.

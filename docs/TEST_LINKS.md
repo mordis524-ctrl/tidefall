@@ -17,8 +17,9 @@ Switch `newBellwake`, off for everybody.
 
 | What | Link | Ask him | Claude's score | His answer |
 |---|---|---|---|---|
-| **The new card and the butterfly opening** | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=10&new=nearAll,newBellwake&title=1&arrival=butterfly&fps | 1. The name? 2. The card? 3. This opening or the old one? 4. Is 41 seconds too long? | 9 card, 8.5 opening | |
-| **The old opening with the new letters** | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=10&new=nearAll,newBellwake&title=2&arrival&fps | only to compare | 7 | "doesn't show off enough stuff" (8:36 pm) |
+| **The opening, second version** (27 s: castle from far away, forest, mill, beach, the butterfly lands on the pier) | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=10&new=nearAll,newBellwake&arrival&fps | 1. Does it show enough, and not too much? 2. Is 27 seconds right? 3. FPS? | 9 | Dec 26, 11:13 pm, on the first draft: never let the butterfly fly to the castle window, and don't show off too much, like the Keep |
+| **The title card** | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=10&new=nearAll,newBellwake&title=1&noarrival | The card? | 9 | The name Halfstorm: "It's good" (Dec 26, 11:13 pm) |
+| The old flight up to the castle, to compare | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=10&new=nearAll,newBellwake&arrival=old&fps | | 7 | "doesn't show off enough stuff" (8:36 pm) |
 | **The cliffs at the Keep road** | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=10&new=nearAll,newBellwake&spot=arena&noarrival&fps | 1. Any window in the rock left? 2. Does the moss still grow when you walk closer? 3. FPS? | 8.7 | |
 | **The dandelions behind the castle** | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=10&new=nearAll,newBellwake&spot=crossing&noarrival&fps | Does it look like the way up to the Dandledown? | 9 | |
 

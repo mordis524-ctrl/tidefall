@@ -1,4 +1,4 @@
-//   node tools/land/newvaleflight.mjs TOUR = the draft with the butterfly
+//   node tools/land/newvaleflight.mjs TOUR = the opening with the butterfly
 // Does the first look of the new Bellwake Vale fly into anything?  node tools/land/newvaleflight.mjs          How near the ground, the leaves, a trunk, a wall or a rock comes to the camera, every tenth of a second
 import { newBellwake as Z } from '../../js/zones/newBellwake.js'; import { TREES } from '../../js/data/land/newvale/trees.js'; import { SOLIDS } from '../../js/data/land/newvale/buildings.js'; import { readFileSync } from 'node:fs';
 const { H, land } = Z.land, src = readFileSync(new URL('../../js/land/newvale/arrival.js', import.meta.url), 'utf8'), FLIGHT = eval('(' + src.match(new RegExp((process.argv[2] || 'FLIGHT') + ' = (\\{.*\\});'))[1] + ')'), { filmPose } = await import('data:text/javascript,' + encodeURIComponent(readFileSync(new URL('../../js/land/film.js', import.meta.url), 'utf8').replace(/import .*filmSounds.*\n/, 'const filmSounds=0;')));
