@@ -3,7 +3,14 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 
 The live game asks for the password first.
 
-## The new Bellwake Vale, the touch-up (Dec 26, night), newest
+## Your own boat (Dec 26, night), newest
+Switch `playerBoat`, off for everybody and not in `nearAll`. It lies beside the pier of the new Bellwake. You start on the pier. At the boat's wheel a window changes every piece, the size and the colors.
+
+| What | Link | Ask him | Claude's score | His answer |
+|---|---|---|---|---|
+| **Walk over the plank, look around, then change everything at the wheel** | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=10&new=nearAll,playerBoat&spot=boat&noarrival&fps | 1. Does the first boat feel big enough? And the longer one? 2. Does the camera ever annoy you on deck? 3. Which pieces don't you like? 4. Which colors? 5. FPS? | 8.5 | |
+
+## The new Bellwake Vale, the touch-up (Dec 26, night)
 Switch `newBellwake`, off for everybody. You start at the boat landing with the Warrior and the new camera. First the new opening plays, any key ends it (this link plays it every time).
 
 | What | Link | Ask him | Claude's score | His answer |

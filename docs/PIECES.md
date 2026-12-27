@@ -62,6 +62,49 @@ Folder: `assets/models/packs/village/`. Use: `V.make(name)` in js/packs/village.
 | fence_b | 2.0 x 0.1 x 0.8 | 28 |  | walls.glb |
 | stairs | 2.0 x 2.1 x 1.2 | 62 |  | walls.glb |
 
+## The hero's own boat
+One hull, and pieces on it in two looks (1 and 2). All belong together: docs/BOAT.md.
+
+Folder: `assets/models/packs/boat/`. Use: js/packs/playerBoat.js.
+
+| Piece | Wide x deep x tall (m) | Triangles | Note | File |
+|---|---|---:|---|---|
+| cabin1 | 4.4 x 4.1 x 4.9 | 2,624 |  | player_boat.glb |
+| cabin2 | 4.5 x 4.7 x 5.4 | 2,708 |  | player_boat.glb |
+| door1 | 1.3 x 0.2 x 2.5 | 364 |  | player_boat.glb |
+| door2 | 1.3 x 0.2 x 2.5 | 364 |  | player_boat.glb |
+| figure1 | 0.8 x 0.9 x 1.3 | 792 |  | player_boat.glb |
+| figure2 | 4.4 x 4.0 x 2.9 | 3,020 |  | player_boat.glb |
+| flag | 1.9 x 1.5 x 1.6 | 156 |  | player_boat.glb |
+| gate1 | 0.2 x 1.4 x 0.9 | 80 |  | player_boat.glb |
+| gate2 | 0.2 x 1.4 x 0.9 | 104 |  | player_boat.glb |
+| hullBack | 6.2 x 7.1 x 2.6 | 1,171 |  | player_boat.glb |
+| hullFront | 6.0 x 5.1 x 3.1 | 2,269 |  | player_boat.glb |
+| hullMiddle | 6.2 x 6.0 x 2.6 | 422 |  | player_boat.glb |
+| ironBack1 | 6.2 x 5.0 x 2.4 | 280 |  | player_boat.glb |
+| ironBack2 | 6.0 x 7.0 x 0.6 | 426 |  | player_boat.glb |
+| ironFront1 | 6.2 x 3.1 x 3.0 | 764 |  | player_boat.glb |
+| ironFront2 | 6.2 x 6.4 x 2.2 | 902 |  | player_boat.glb |
+| ironMiddle1 | 6.2 x 6.0 x 2.4 | 304 |  | player_boat.glb |
+| ironMiddle2 | 6.0 x 6.0 x 0.6 | 300 |  | player_boat.glb |
+| mast | 8.8 x 1.1 x 13.0 | 1,132 |  | player_boat.glb |
+| plank | 3.0 x 1.2 x 0.2 | 136 |  | player_boat.glb |
+| railBack1 | 5.8 x 7.0 x 0.9 | 708 |  | player_boat.glb |
+| railBack2 | 5.8 x 7.0 x 0.9 | 1,008 |  | player_boat.glb |
+| railFront1 | 5.8 x 4.7 x 1.2 | 608 |  | player_boat.glb |
+| railFront2 | 5.8 x 4.7 x 1.2 | 832 |  | player_boat.glb |
+| railMiddle1 | 5.8 x 6.0 x 0.9 | 440 |  | player_boat.glb |
+| railMiddle2 | 5.8 x 6.0 x 0.9 | 608 |  | player_boat.glb |
+| rolled1 | 7.7 x 0.9 x 1.0 | 910 |  | player_boat.glb |
+| rolled2 | 8.0 x 0.9 x 1.0 | 870 |  | player_boat.glb |
+| rudder | 0.4 x 1.4 x 2.3 | 124 |  | player_boat.glb |
+| sail1 | 7.6 x 1.8 x 7.0 | 1,984 |  | player_boat.glb |
+| sail2 | 9.0 x 1.9 x 7.1 | 1,756 |  | player_boat.glb |
+| wheel1 | 1.5 x 0.2 x 1.5 | 484 |  | player_boat.glb |
+| wheel2 | 1.9 x 0.2 x 1.9 | 772 |  | player_boat.glb |
+| wheelFoot1 | 0.8 x 0.5 x 1.3 | 132 |  | player_boat.glb |
+| wheelFoot2 | 0.8 x 0.5 x 1.3 | 132 |  | player_boat.glb |
+
 ## Shore and docks
 Docks, nets and beach things from the start island.
 
