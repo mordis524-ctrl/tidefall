@@ -32,6 +32,13 @@ export const WORDS = {
   told: 'You can keep this on in Settings.', look: 'Show everything', bag: 'Bag', map: 'Map', kept: 'That one is kept free for something that comes later. Nothing changed.',
   attack: 'Attack', jump: 'Jump', buffs: 'On you right now', left: 'left',
 };
+export const BAG_FACING = .8;          // radians he is turned toward the page when the Bag opens. The stick or a drag turns him
+export const BAG_WORDS = {
+  better: 'better by', worse: 'worse by', same: 'the same', more: 'More stats', less: 'Back to the Bag',
+  hint: 'Point at a weapon to see it. Click it or drag it onto the one in your hand to equip it. Right click drops it.',
+  hintPad: 'Go from weapon to weapon to see what each one does.',
+  stones: 'Click a stone or drag it onto a socket to set it. Click a set stone to take it out.', left: 'Click: right hand. Shift and click: left hand.',
+};
 // kept free for the blue butterfly (the owner, Dec 26): nobody can put anything on them yet
 export const KEPT = { pad: ['l1'], keys: ['KeyF'] };
 // the marble pictures there are: assets/icons/marble/ (made by tools/marble-buttons on the branch skills/marble-buttons)

@@ -11,6 +11,7 @@ import { pouchList, socketStone, unsocket, canCombine, combine, activeStoneword,
 import { stonePicture } from './stoneArt.js';
 import { picture } from '../itemArt.js';
 import { GLASS } from '../hud/glassTide.js';
+import { full } from '../screens/newBag.js';   // SCREENS: in the full-screen Bag one click is enough
 import { icon } from '../ui/icons.js';   // ICONS: empty-slot ghost, stoneword mark
 import { draggable, dropSpot } from '../ui/drag.js';   // DRAG (owner, Dec 20): stones and weapons move by dragging
 
@@ -67,7 +68,7 @@ export function renderWeapon(box, ctx, { onWeapon, onTip, second } = {}) {   // 
       b.setAttribute('aria-label', stoneName(s.id, s.rank) + ', drag to your pouch or double-click to take out');
       const tipOf = e => ctx.tip?.show(stoneTipHtml(key) + '<div class="t">Drag it to your pouch, or double-click, to take it out</div>', e, STONES[s.id].color);
       const takeOut = () => { unsocket(ctx.hero(), w, i); ctx.sfx('pickup'); ctx.tip?.hide(); ctx.changed(); };
-      b.onclick = tipOf; b.ondblclick = takeOut;   // DRAG: a click only shows the stone
+      b.onclick = e => full() ? e.detail < 2 && takeOut() : tipOf(e); b.ondblclick = e => full() && e.isTrusted || takeOut();   // DRAG: a click only shows the stone
       b.onpointerenter = tipOf; b.onpointerleave = () => ctx.tip?.hide();
       draggable(b, { kind: 'setStone', picture: () => stonePicture(key, { pips: false }), onStart: () => ctx.tip?.hide(), onDrop: spot => { if (spot) takeOut(); } });
     } else { b.setAttribute('aria-label', 'Empty socket'); b.title = 'Empty socket: drag a Tidestone here'; }
@@ -106,8 +107,9 @@ export function renderPouch(box, ctx, { combine: cutter = false } = {}) {
     b.append(stonePicture(s.key, { pips: false }), el('span', 'rk', ROMAN[s.rank])); if (s.n > 1) b.append(el('span', 'cnt', '×' + s.n));
     b.setAttribute('aria-label', stoneName(s.id, s.rank) + ' × ' + s.n);
     const tipOf = e => ctx.tip?.show(stoneTipHtml(s.key, s.n) + '<div class="t">Drag it onto a socket, or double-click, to set it in your weapon</div>', e, STONES[s.id].color);
-    b.onclick = tipOf;   // DRAG: a click only shows the stone
-    b.ondblclick = () => {
+    b.onclick = e => full() && !cutter ? e.detail < 2 && set() : tipOf(e);   // DRAG: a click only shows the stone
+    b.ondblclick = e => full() && !cutter && e.isTrusted || set();
+    const set = () => {
       const w = ctx.weapon();
       if (!w) { ctx.toast('Equip a weapon first, then set stones in its sockets'); return; }
       if (socketStone(ctx.hero(), w, s.key) < 0) { ctx.toast('No empty socket. Drag a stone onto a set one to swap them'); return; }

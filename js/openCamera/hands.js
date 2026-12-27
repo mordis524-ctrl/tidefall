@@ -77,7 +77,7 @@ export function createHands(O) {
     get caught() { return caught; }, get rest() { return rest; }, get side() { return side; }, get pad() { return !!padKeys(); }, get push() { return padKeys() ? push : 1; }, get holding() { return holding && !!padKeys(); }, press, release, keys, use,
     // once a frame: the picture turns by what the hand did since the last one
     look(dt) {
-      if (stage?.active) return; const S = O.screen.settings, play = O.playing; rest += dt; row += dt;
+      if (stage?.on) return; const S = O.screen.settings, play = O.playing; rest += dt; row += dt;
       if (mx || my) { if (play) { const k = C.mouse * S.speed; rig.turn(mx * k, my * k * (S.flip ? -1 : 1)); rest = 0; if (O.fight.locked) { flickX += mx; if (Math.abs(flickX) > AIM.flickMouse) { O.fight.next(Math.sign(flickX)); flickX = 0; } } } mx = my = 0; }
       if ((flickT -= dt) < 0) { flickT = .125; flickX *= .3; }
       if (!padKeys()) side = 0;

@@ -25,6 +25,9 @@ import { keyLabel } from '../controls/scheme.js';
 import { drawWho, cardSpot } from '../hud/glassBag.js';
 import { icon } from '../ui/icons.js';   // ICONS: socket gems, stoneword mark, compare arrows
 import { STONES, parseKey } from '../data/tidestones.js';
+import { FULL, full, itemCard, nowCard, setup } from '../screens/newBag.js';   // SCREENS: the full-screen Bag
+import { BAG_WORDS } from '../data/newScreens.js';
+import { padKeys } from '../controls/scheme.js';
 import { draggable, dropSpot } from '../ui/drag.js';   // DRAG (owner, Dec 20): weapons move between the Bag and the weapon slot by dragging
 
 const $ = id => document.getElementById(id);
@@ -45,12 +48,13 @@ export function createBag(deps) {
 
   // ---- tooltip ----
   let docked = false;   // a weapon's card stands beside the Bag instead of following the pointer
-  function moveTip(e) { if (docked) return; const w = tip.offsetWidth, hh = tip.offsetHeight; let x = e.clientX + 16, y = e.clientY + 12; if (x + w > innerWidth - 8) x = e.clientX - w - 16; if (y + hh > innerHeight - 8) y = innerHeight - hh - 8; tip.style.left = Math.max(8, x) + 'px'; tip.style.top = Math.max(8, y) + 'px'; }
+  function moveTip(e) { tip.classList.toggle('nbDock', full()); if (docked || full()) return; const w = tip.offsetWidth, hh = tip.offsetHeight; let x = e.clientX + 16, y = e.clientY + 12; if (x + w > innerWidth - 8) x = e.clientX - w - 16; if (y + hh > innerHeight - 8) y = innerHeight - hh - 8; tip.style.left = Math.max(8, x) + 'px'; tip.style.top = Math.max(8, y) + 'px'; }
   function hideTip() { tip.style.display = 'none'; view.hide(); }
   function showHtml(h, e, color, pic) { docked = false; view.hide(); tip.innerHTML = h; if (pic) tip.prepend(pic); tip.style.borderColor = color; tip.style.display = 'block'; moveTip(e); }
   // Beside the Bag's own things (weapon card, stats, tabs, slots), level with the slot: right of them if it fits, else left, over the
   // hero's side. No room on either side (narrow screens): it follows the pointer as before.
   function dockTip(e) {
+    if (full()) { docked = true; return; }   // SCREENS: it has a place of its own, css/newBag.css
     if (!$('inv').classList.contains('open') || !tip.offsetWidth) return;
     if (GLASS) {
       const x = cardSpot(e.currentTarget, tip.offsetWidth, BAG_SHOW.gap), at = e.currentTarget?.getBoundingClientRect?.(); if (x == null) return;
@@ -83,6 +87,8 @@ export function createBag(deps) {
     if (it.stone) return showHtml(stoneTipHtml(it.key || it.stone + ':' + it.rank), e, RAR[it.rar]?.c || '#fff', stonePicture(it));
     const R0 = RAR[it.rar] || RAR.common, hands = handsText(it);
     let h = `<div class="n" style="color:${R0.c}">${it.name}</div><div class="t">${R0.n} ${SLOTS[it.slot]?.n || 'Item'}${hands ? ' · ' + hands : ''}</div>${it.ilvl ? `<div class="t">Item level ${it.ilvl}</div>` : ''}${statRows(it)}${socketsLine(it)}`;   // SCALING: item level (named weapons have none)
+    if (full()) { const eq = left?.picking && st.eq.left || st.eq.weapon, word = it === st.eq.weapon && wordOn(it), dual = cmp && canDual(deps.hero()) && fitsLeft(it) && st.inv.includes(it) && !left?.picking && !padKeys();
+      h = itemCard(it, eq, { compare: !!cmp && it.slot === 'weapon' && eq !== it, hands, sockets: socketsLine(it), marks: marksLines(it), how: dual ? BAG_WORDS.left : '', word: word ? `<div class="pw">${icon('sparkle')}${STONEWORDS[word.id].name}, level ${word.level}: ${wordText(word.id, word.level)}</div>` : '' }); return finish(); }   // SCREENS
     if (it.powerName) h += `<div class="pw orange">${icon('star')}${it.powerName}: ${it.powerText}</div>`;
     h += marksLines(it);
     const word = it === st.eq.weapon && wordOn(it);
@@ -97,10 +103,13 @@ export function createBag(deps) {
     }
     if (cmp && canDual(deps.hero()) && fitsLeft(it) && st.inv.includes(it) && !left?.picking) h += `<div class="t">Double-click: right hand. Shift + double-click: left hand.</div>`;   // DUAL
     if (it.flavor) h += `<div class="f">${it.flavor}</div>`;
+    finish();
+    function finish() {
     const pic = picture(it);
     if (!view.can(it)) { showHtml(h, e, R0.c, pic); return dockTip(e); }
     const box = document.createElement('div'); box.className = 'tip3d'; box.style.setProperty('--glint', R0.c); box.append(pic);   // the picture shows until the 3D weapon is in
     showHtml(h, e, R0.c, box); dockTip(e); view.show(it, box);
+    }
   }
   addEventListener('pointermove', e => { if (tip.style.display === 'block') moveTip(e); });
   const tipApi = { show: (html, e, color) => showHtml(html, e, color), hide: hideTip };
@@ -145,19 +154,19 @@ export function createBag(deps) {
     }
     return b;
   }
-  function render() {
+  let render = draw; function draw() {
     const hero = deps.hero();
     $('wallet').textContent = hero ? deps.wallet(hero) : '';
     // the treasure button only shows while gear is still waiting to go in the bag
     const waiting = hero?.overflow?.length || 0; $('pastTreasure').hidden = !waiting; $('pastTreasure').textContent = 'Treasure waiting · ' + waiting;
     // page 1: the weapon and its sockets under the hero
-    if (hero) renderWeapon($('weaponCard'), ctx, { onWeapon: unequip, onTip: (w, e) => showTip(w, e, false), second: left && canDual(hero) ? left : undefined });
+    if (hero) { renderWeapon($('weaponCard'), ctx, { onWeapon: unequip, onTip: (w, e) => showTip(w, e, false), second: left && canDual(hero) ? left : undefined }); if (FULL) nowCard($('weaponCard'), st.eq.weapon); }
     // page 2: stats (two columns), then the open tab
     if (stats) { stats.preview(null); stats.totals($('stats')); }   // STATS: totals from the real recalc (js/stats/statsPanel.js)
     for (const b of document.querySelectorAll('#packTabs button')) b.setAttribute('aria-pressed', b.dataset.tab === tab);
     for (const p of document.querySelectorAll('#inv .tabPage')) p.hidden = p.dataset.tab !== tab && !(GLASS && tab === 'bag' && p.dataset.tab === 'stones');
     $('inv').dataset.page = tab; if (GLASS) { drawWho(hero, st); if (tab === 'bag' && hero) renderPouch($('pouch'), ctx); }
-    $('invHint').textContent = left?.picking && tab === 'bag' ? DUAL.words.pick : GLASS && tab === 'bag' ? HINTS.glassBag : HINTS[tab].replaceAll(' · ', GLASS ? ', ' : ' · ');
+    $('invHint').textContent = left?.picking && tab === 'bag' ? DUAL.words.pick : FULL && (tab === 'bag' || tab === 'stones') ? (padKeys() ? BAG_WORDS.hintPad : tab === 'bag' ? BAG_WORDS.hint : BAG_WORDS.stones) : GLASS && tab === 'bag' ? HINTS.glassBag : HINTS[tab].replaceAll(' · ', GLASS ? ', ' : ' · ');
     const n = hero?.stones ? Object.values(hero.stones.pouch).reduce((a, b) => a + b, 0) : 0;
     document.querySelector('#packTabs [data-tab=stones]').textContent = 'Tidestones' + (n ? (GLASS ? ' ' : ' · ') + n : '');
     if (tab === 'bag') {
@@ -166,9 +175,9 @@ export function createBag(deps) {
         const it = st.inv[i]; const b = slotBtn(it); if (it && fresh.has(it)) b.classList.add('fresh');
         if (it) {
           if (left?.picking) { b.classList.toggle('fits', fitsLeft(it)); b.classList.toggle('fitsNot', !fitsLeft(it)); }
-          b.addEventListener('click', e => { if (left?.picking) equipFromBag(i, 'left'); else showTip(it, e, true); });   // DRAG: a click only shows the weapon
+          b.addEventListener('click', e => { if (left?.picking) equipFromBag(i, 'left'); else if (full()) { if (e.detail < 2) equipFromBag(i, e.shiftKey && canDual(hero) ? 'left' : undefined); }/* SCREENS: one click equips, the second one of a quick double click is not for the weapon that just came off */ else showTip(it, e, true); });   // DRAG: a click only shows the weapon
           if (left && canDual(hero) && fitsLeft(it)) b.dataset.left = '';   // CONTROLLER: the upper button puts it in the left hand (ITEMS in js/data/controller.js)
-          b.addEventListener('dblclick', e => equipFromBag(i, e.shiftKey && canDual(hero) ? 'left' : undefined));
+          b.addEventListener('dblclick', e => full() && e.isTrusted ? 0 : equipFromBag(i, e.shiftKey && canDual(hero) ? 'left' : undefined));
           draggable(b, { kind: 'bagWeapon', picture: () => picture(it), onStart: hideTip, onDrop: spot => { if (spot) equipFromBag(i, spot.classList.contains('lhand') ? 'left' : undefined); } });
           b.addEventListener('contextmenu', e => { e.preventDefault(); st.inv.splice(i, 1); deps.drop(it); render(); hideTip(); });
           b.addEventListener('pointerenter', e => { showTip(it, e, true); stats?.preview(it); });
@@ -188,5 +197,7 @@ export function createBag(deps) {
   for (const b of document.querySelectorAll('#packTabs button')) b.addEventListener('click', () => { tab = b.dataset.tab; hideTip(); render(); });
   dropSpot(document.querySelector('#packTabs [data-tab=bag]'), ['worn', 'wornLeft']); dropSpot(document.querySelector('#packTabs [data-tab=stones]'), ['setStone']);   // DRAG: the tab names take drops too
 
-  return { render, showTip, hideTip, close3d: view.dispose, view, settleGear, fresh, ctx, setTab(t) { tab = t; } };
+  const api = { render, showTip, hideTip, close3d: view.dispose, view, settleGear, fresh, ctx, setTab(t) { tab = t; } };
+  const more = setup(api); if (more) { const was = api.render; api.render = render = () => { was(); more(); }; }   // SCREENS
+  return api;
 }

@@ -89,7 +89,7 @@ export const WINDOWS = [
   { root: '#settings.on', at: '#volR' },
   { root: '#confirm.on', at: '#cfNo' },
   { root: '.screen.on:not(.hubPage)' },
-  { root: '#inv.open', at: '#bag .slot:not(.empty), #weaponCard .slot, .hubPage .stNode, .hubPage button', tabs: '#hubTabs button', tabs2: '#packTabs button, .hubPage [data-tab]', turn: '#heroWin' },
+  { root: '#inv.open', at: '#bag .slot:not(.empty), #inv[data-page=stones] #pouch .slot, #weaponCard .slot, .hubPage .stNode, .hubPage button', tabs: '#hubTabs button', tabs2: '#packTabs button, .hubPage [data-tab]', turn: '#heroWin' },
   { root: '.opCard', stay: true },
   { root: '#win', stay: true, shown: 'grid', at: '#winGo' },
   { root: '#dead', stay: true, shown: 'grid', at: '#again' },
