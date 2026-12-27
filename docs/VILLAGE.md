@@ -21,7 +21,7 @@ He hasn't decided the points under "Open" yet. **Plan with him first:** one ques
 ## Ready to use
 - Eight homes, approved by him ("look good to me"): js/data/villageHomes.js, docs/PACKS.md "The village homes kit".
 - The boatbuilder's house, dock props, townspeople: docs/PACKS.md.
-- The Kiln House: his file is on the branch `originals`, houses/KilnHouse.glb. Not in the game yet (calmer door and fish, smoke, fish that sway). It takes about 9 x 8 m, by the water.
+- The Kiln House, in the game on the test street (switch `villageHomes`), docs/PACKS.md. It takes about 9 x 8 m and belongs by the water.
 
 ## Open, in this order
 1. What attacks the village, and why did they pull the street up? It has to fit the bad king in the castle or the wreck. (Never the words "Mad King" in the game.)
