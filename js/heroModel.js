@@ -172,7 +172,7 @@ export function createHero(player) {
       tickDyes(dt);
       if (hero.pending && hero.look) hero.pending = !build();
       if (!hero.mdl) return;
-      const mdl = hero.mdl, two = hero.two?.ready ? hero.two : null; stand(mdl, hero.gear?.weapon || hero.look?.weapon);
+      const mdl = hero.mdl, two = hero.two?.ready ? hero.two : null; stand(mdl, hero.gear?.weapon || hero.look?.weapon, hero.key);
       const A = two ? { ...mdl.acts, idle: null, run: null, slash: null } : mdl.acts;   // TWO HANDS: its own idle, run and swings
       if (two && !hero.wasTwo) for (const k of ['idle', 'run', 'slash']) mdl.acts[k]?.setEffectiveWeight(0);
       if (hero.wasTwo && !two) for (const k of ['idle', 'run']) mdl.acts[k]?.setEffectiveWeight(hero.weights[k]);

@@ -2,6 +2,13 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## Dec 27, 2026, afternoon: Claude (Opus 5.6), light weapons chat: held as low as the heavy ones, on main, off (`lowBlade`)
+- **The owner:** the new Bag looks really good, only the angle of the lighter weapons was off.
+- **Changed:** the Warrior's 11 lighter weapons stand in the clip IdleBig (js/looks/stand.js, `LOW_BODIES` in js/data/newLooks.js): 21 degrees down instead of 7, one hand, the free arm as before. The Bag leaves them more room (`LOW_ROOM`), or the sabre, the axe and the morningstar left the screen while he sways.
+- **Checked:** new tool tools/heroes/stand-check.mjs, all 18 weapons in the Bag and in the world: right wrist never past 20 degrees, lighter weapons at least 15 cm above the ground and 10 pixels inside the screen. Heavy ones measure the same as before. Runs and hits the same, same drawing work, bag.mjs all right, built too late 0. **Not checked:** a person, real FPS, adblock.mjs (its module is missing).
+- **Weak, not new, not touched:** the heavy weapons leave the left edge of the Bag by up to 155 pixels at the far end of his sway, and the Warhammer's head sits 2 cm in the ground.
+- **Next:** his answer (top of docs/TEST_LINKS.md).
+
 ## Dec 27, 2026, morning: Claude, circle chat: no circle at the hero's feet
 - **Changed, live for everybody (the owner said yes):** the circle at the feet (yours, a friend's, the start island's), the brush ring in a crowd and the gold and green lines around the bodies are removed. New: a soft shadow under the feet, js/game/heroShadow.js, numbers `HERO_SHADOW` in js/data/heroMark.js.
 - **Kept:** `heroMark` still lets him show through a crowd and dims the enemies beside him.

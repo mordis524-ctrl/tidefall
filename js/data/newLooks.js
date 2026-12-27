@@ -131,6 +131,7 @@ export const NEW = {
   controller: false,    // play with a controller (js/data/controller.js, js/controls/pad*.js)
   coopTown: false,      // two players start side by side in Applebell and go to the Keep and back together (js/coop/gate.js, js/demo/coopTown.js). Try it: ?demo&town
   quickDodge: false,    // DODGE: a quick flash out of the way instead of leaning back, for every class (js/fx/quickDodge.js, looks in js/data/quickDodge.js). Same distance, time and safety. Waits for the owner: &new=quickDodge
+  lowBlade: false,      // LOWBLADE: the new Warrior's lighter weapons point down at the same angle as his heavy ones when he stands, in the Bag and in the world (js/looks/stand.js, bodies: LOW_BODIES below). Not in nearAll. Waits for the owner: &new=nearAll,packHits,newScreens,lowBlade
   heroRuns: false,      // RUNS: the Rogue and the Warrior run in their own way, with one weapon, two, or a very big sword (js/looks/stand.js, clips by tools/blender-heroes/rig/runs.py). Waits for the owner: &new=heroRuns
   opening: false,       // OPENING (?zone=startIsland&opening): waking on the beach, js/opening/. Turns on abilityUnlocks too
   abilityUnlocks: false, // a new hero starts with one ability and remembers the others at levels 2, 3 and 4 (js/data/abilityUnlocks.js)
@@ -169,6 +170,8 @@ const off = { tint: undefined, fire: undefined, weapon: undefined, tauntOnSpawn:
 // props = things held in their own files:
 // bone, length, grip height, shaft direction and striking side, all in the resting pose (from the .json beside each file).
 const walk = { walking: 'walk', running: 'walk', run: 'idle' };
+export const LOW_BODIES = ['heroSolar'];   // LOWBLADE: bodies (js/models.js) whose lighter weapons hang as low as the heavy ones. For another hero: give his body the clip IdleBig (tools/blender-heroes/rig/stances.py), then write his name here
+export const LOW_ROOM = .35;   // LOWBLADE: the Bag leaves this much more room beside him for them (meters of weapon), so no tip leaves the picture while he sways
 export const NEW_MODELS = {
   bossCaptain: { url: B + (NEW.captainFine ? 'drowned_captain_near.glb' : 'drowned_captain.glb'), height: 5, alias: walk, props: [
     { name: 'anchor', url: B + (NEW.captainFine ? 'drowned_captain_anchor_near.glb' : 'drowned_captain_anchor.glb'), bone: 'weapon', length: 2.9, grip: -.18, dir: [-.3813, .8228, -.4214], face: [-.9, -.2, .35] },

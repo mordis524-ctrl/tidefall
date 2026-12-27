@@ -20,7 +20,8 @@ import { coop } from '../coop/state.js';   // CO-OP
 import { ENEMIES } from '../data/enemies.js';
 import { CLASSES } from '../data/classes.js';
 import { WEAPONS } from '../weapons.js';   // SCREENS
-import { NEW } from '../data/newLooks.js';
+import { NEW, LOW_ROOM } from '../data/newLooks.js';
+import { lowered } from '../looks/stand.js';   // LOWBLADE
 import { G, IS_TOWN, banner, heroModel, bossType, burst, dropItem, player, recalc, ringFx, saveNow, soulDot, st, stage, toast, travel } from './index.js';
 
 // STONES: the Bag (character sheet + weapon sockets + stone pouch + Stonewords book) lives in js/stones/bagUi.js.
@@ -35,7 +36,7 @@ export function toggleInv(force){const o=force??!inv.classList.contains('open');
   inv.classList.toggle('open',o);G.paused=o;G.running=!o&&!!G.hero&&!st.dead;
   if(o){G.held=false;showSheetStage();soulDot();}else{stage.hide();G.hub?.reset();}hideTip();if(!o)bag.close3d();/* 3D ITEM: freed with the Bag */if(o&&GLASS)G.hub?.show('minions',Object.values(G.kit||{}).some(k=>k?.effect==='raiseMinions'));   // GLASS TIDE: only for a class that raises minions
   if(o){settleGear();renderInv();inv.scrollTop=0;}}
-export function showSheetStage(){cutHeroWindow();stage.show({dom:$('heroWin'),frame:$('heroWin'),isolate:true,facing:GLASS&&G.hub&&!['bag','pets'].includes(G.hub.tab)?POND.aside:NEW.newScreens&&G.hub?.tab!=='pets'?BAG_FACING:0/* SCREENS: turned a little, so the weapon in his hand stays in the picture */,whole:NEW.newScreens&&G.hub?.tab==='bag'?()=>WEAPONS[heroModel.weaponId]?.length||1:null,petOnly:G.hub?.tab==='pets'});}   // PETS TAB (Dec 20, owner): the pet alone, close up   // clean stage: only the hero (owner pick A, Dec 20)
+export function showSheetStage(){cutHeroWindow();stage.show({dom:$('heroWin'),frame:$('heroWin'),isolate:true,facing:GLASS&&G.hub&&!['bag','pets'].includes(G.hub.tab)?POND.aside:NEW.newScreens&&G.hub?.tab!=='pets'?BAG_FACING:0/* SCREENS: turned a little, so the weapon in his hand stays in the picture */,whole:NEW.newScreens&&G.hub?.tab==='bag'?()=>(WEAPONS[heroModel.weaponId]?.length||1)+(lowered(heroModel.weaponId,heroModel.modelKey)?LOW_ROOM:0)/* LOWBLADE */:null,petOnly:G.hub?.tab==='pets'});}   // PETS TAB (Dec 20, owner): the pet alone, close up   // clean stage: only the hero (owner pick A, Dec 20)
 // The hero window is a hole in the paper: a CSS mask on the page, sized from the window's own layout (offsets ignore the unfold animation).
 function cutHeroWindow(){const sh=inv.querySelector('.sheet'),w=$('heroWin');if(!sh||!w||!inv.classList.contains('open'))return;
   let x=0,y=0;for(let e=w;e&&e!==sh;e=e.offsetParent){x+=e.offsetLeft;y+=e.offsetTop;}

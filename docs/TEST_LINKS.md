@@ -3,12 +3,19 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 
 The live game asks for the password first.
 
-## The new fight screen and the new Bag (Dec 27), newest
+## The Warrior's lighter weapons held as low as the heavy ones (Dec 27), newest
+Switch `lowBlade`, off for everybody. Every weapon of the Warrior is in the Bag. The same link without `,lowBlade` shows how it was.
+
+| What | Link | Ask him | Claude's score | His answer |
+|---|---|---|---|---|
+| **Open the Bag (I), click through the lighter weapons, then stand still outside** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll,packHits,newScreens,lowBlade&noarrival&gear=all&fps | 1. Is the angle right now? 2. In the Bag he stands a little farther away with a lighter weapon, so no tip is cut off: okay? 3. The very big weapons still touch the left edge of the screen now and then, as before: leave it, or give them more room too? | 8.8 | |
+
+## The new fight screen and the new Bag (Dec 27)
 Switch `newScreens`, off for everybody. Every weapon of the Warrior is in the Bag, in every color. Spin is on the right mouse button there, H (or right on the cross) shows everything.
 
 | What | Link | Ask him | Claude's score | His answer |
 |---|---|---|---|---|
-| **Fight in the Dandledown, then open the Bag** (I, or up on the cross). First with the controller, then with keyboard and mouse | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll,packHits,newScreens&noarrival&gear=all&fps | 1. FPS, exploring and in a fight, with and without `newScreens`? 2. Do the skills come back quickly enough, and is 4 seconds long enough before they go? 3. Is changing a weapon quick? 4. Is everything big enough to read? 5. The strength symbols on every enemy: good, or too many? | Fight screen 8.5, Bag 8.7 | |
+| **Fight in the Dandledown, then open the Bag** (I, or up on the cross). First with the controller, then with keyboard and mouse | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll,packHits,newScreens&noarrival&gear=all&fps | 1. FPS, exploring and in a fight, with and without `newScreens`? 2. Do the skills come back quickly enough, and is 4 seconds long enough before they go? 3. Is changing a weapon quick? 4. Is everything big enough to read? 5. The strength symbols on every enemy: good, or too many? | Fight screen 8.5, Bag 8.7 |  Dec 27: the new Bag "looks really good", only the angle of the lighter weapons was off (mended with `lowBlade`, above). The questions about the fight screen are still open |
 
 ## The new Drowned Keep, after his walk (Dec 26, late night), newest
 Switch `newKeep`, off for everybody. All nine points of his list are done (what he said: further down, "The new Drowned Keep, step 2"). docs/NEWKEEP.md, "The fixes after his walk".

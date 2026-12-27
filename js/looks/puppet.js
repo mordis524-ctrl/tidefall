@@ -42,7 +42,7 @@ export function createPuppet(look) {
       fist = fistOf(mdl.body, 'Right'); if (fist) fist.w = w;
       if (MODELS[key].pair && MODELS[key].pair === typeOf(w)) { equipWeapon(mdl.body, w, 'Left'); fistL = fistOf(mdl.body, 'Left'); }   // the Rogue's second dagger
     }
-    stand(mdl, look.weapon);
+    stand(mdl, look.weapon, key);
     const keep = mdl.acts.idle || mdl.acts.run;   // one clip can sit under two names: never stop the one that plays
     for (const k in mdl.acts) { const a = mdl.acts[k]; if (a === keep) { a.setEffectiveWeight(1); a.play(); } else if (a !== keep) a.stop(); }   // play the idle (other clips off)
     if (!mdl.acts.idle && mdl.acts.run) mdl.acts.run.paused = true;
