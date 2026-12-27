@@ -56,8 +56,21 @@ Also: falling is real here. 75 m would kill. Suggestion, ask him: you land in th
 
 ## Three steps, he plays after each
 1. **The shape, plain gray:** first the shaft alone (speed, stairs, falling, camera), then halls, passages, side paths, secrets, doors, with today's enemies standing in. A script walks every way. Test link in docs/TEST_LINKS.md.
-2. **The beauty:** stone, light, water, things that tell a story. Look at free ruin and dungeon packs first (docs/PACKS.md for the license rules, he uploads them).
+2. **The beauty:** the plan is the next chapter. He gives his go by pasting the start text into a new chat.
 3. **The life:** cleaner Sailor, Gunner, Crab and Skeleton (new paint, thin line, same bones, as `nearFoes` did in the Dandledown), the Tollkeeper's look and his fight for this camera, blows one can read from the front, chests, secrets.
+
+## Step 2, the beauty: the plan (Dec 26, 6:40 pm)
+His word: "lets just keep making it look good". He had not said yet how the gray Keep plays, so look for his answers in docs/TEST_LINKS.md first.
+1. **The way out, still in gray:** a stair from the bottom of the shaft, outside the Toll House, up to the big gate at the water (28 m, "Two ways in" below). The gate stays shut in step 2, the blacksmith and his key come in step 3. Then `tools/deep/check.mjs`, `holes.mjs`, `walk.mjs main`.
+2. **The shaft first, finished to the last stone,** before any hall. Everything else is measured against it.
+3. **The same stone as outside.** He calls the Keep by the water "absolutely amazing". So: the mason's kit in tools/atelier/newvale/ (kit.py, mason.py, ruin.py, keep.py), and docs/PIECES.md before any new piece. New pieces go on that list. Colors come from data.
+4. **A face for every hall,** so nobody gets lost: Toll Gate (a real toll house with its barrier), Drying Room (wet coats on lines, wind through them), Landing (the fire, a place to rest), the Lock (the great wheel and its channels), the Captain's Table (the only daylight from the side, sea outside; the middle stays free, 35 x 35), the chapel (benches, altar, water on the floor), cells, Eleven Ropes, the Toll House (the widest and darkest). Lookout, cellar and secrets in the same stone, rougher.
+5. **Light tells how deep one is:** daylight falls in through the broken tower and gets less on the way down, fires in the middle, cold water light at the bottom. Never so dark that a blow can't be read.
+6. **Water:** down the walls, on the stairs, still and up to .45 m on the floors. Eleven real ropes.
+7. **Things that tell a story,** no more than a few for each hall. Less cartoony, but still his world. No bells except the Tollkeeper's own, no new lanterns without asking him.
+8. **Speed:** built behind the loading screen (built.mjs 0), rooms behind walls aren't drawn, no picture above 850,000 triangles without a crowd (today's Keep 843,000), middle about 500,000.
+9. **Finish line:** 9 out of 10 against the outside of the Keep and the Dandledown, from behind the hero, in every hall. All tests in tools/deep/ still pass. Stop, link, his walk.
+**Not in step 2:** the look of the enemies, the Tollkeeper's fight, chests and secrets, the blacksmith, talking, what a fall does.
 
 ## Open, waits for his word
 - **The strip of beach outside: settled.** His yes on Dec 26, 5:19 pm ("as long as you can still find a good way to do it"). It was already done in step 2 of the new Bellwake: the sea stands .42 m deep at the foot of the cliff and gets deeper after about 20 m (`KEEPAT` in js/data/land/newvale/shape.js).
@@ -66,4 +79,4 @@ Also: falling is real here. 75 m would kill. Suggestion, ask him: you land in th
   - **The key comes before the last boss** (the cells open after the Captain). So the stair behind the gate ends outside the Toll House, and that door still needs Eleven Ropes. Nobody skips a fight.
   - **Claude's pick:** freeing him is a must, the last stairs open only after that. Otherwise somebody beats the Tollkeeper and stands at a locked gate without a key. No change of morality.
   - **What he saw (5:43 pm):** the tower on top looks like "a room up top, but that's not the keep". Up there the game says "The high shelf", at the water "The beach". Both places have to say The Drowned Keep. That belongs to the New Bellwake chat.
-- What happens when you fall down the shaft (Claude's pick is in, see step 1).
+- What happens when you fall down the shaft: he wants it fixed "at some point", not now (6:35 pm). Until then Claude's pick stays, see step 1.
