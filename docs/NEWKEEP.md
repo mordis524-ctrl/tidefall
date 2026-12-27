@@ -27,7 +27,7 @@ A full redesign of the inside, for the camera behind the hero. **Step 1, the sha
 
 - **Side path, the Lookout:** from the Toll Gate past a secret to a balcony high over the Captain's room, then down to it.
 - **Side path, the flooded cellar:** from the Lock past a secret down into the back of the chapel.
-- **Three secrets:** beside the Lookout, behind the Lock, under the altar. What they hold is his choice.
+- **Three secrets:** beside the Lookout, behind the Lock, under the altar. **What they hold (his yes, Dec 26, 6:05 pm, "that sounds perfect"):** beside the Lookout the coins of the Unpaid Toll, behind the Lock a Tidestone, under the altar (the hard fight) the soul of somebody who drowned here, with an echo that tells their story. Whose soul: open. Comes in step 3.
 - **Gone:** Beach of Bells, Long Causeway (open sea). The coins of the Unpaid Toll become one of the secrets. The altar's bell puzzle needs a new clue, its old one lay on the beach.
 - About 9,000 square meters of floor (estimate), today's rooms have 6,000.
 
@@ -61,5 +61,9 @@ Also: falling is real here. 75 m would kill. Suggestion, ask him: you land in th
 
 ## Open, waits for his word
 - **The strip of beach outside: settled.** His yes on Dec 26, 5:19 pm ("as long as you can still find a good way to do it"). It was already done in step 2 of the new Bellwake: the sea stands .42 m deep at the foot of the cliff and gets deeper after about 20 m (`KEEPAT` in js/data/land/newvale/shape.js).
-- **Up or down?** He wonders if the Keep should sit higher, and if it is bad to go under the island. As it is: the door is at the top of the cliff (47 m above the sea), the shaft goes down to 28 m below the sea, the castle is about 190 m away. Claude's advice: leave it. Waits for his word.
-- What the three secrets hold. What happens when you fall down the shaft (Claude's pick is in, see step 1).
+- **Two ways in, the owner's idea (Dec 26, 5:51 pm). Not built yet.** One starts at the tower on top. The big gate at the water is locked for whoever comes there first. **The blacksmith gives you the key** (6:03 pm: "If we're going to save the blacksmith in the drowned keep, then he could give it to you"; saving him here is decided in the story document). With it the gate opens for good: one leaves through the bottom, and can come back in there and start in the bottom room.
+  - **Mind the heights:** the gate stands at sea level, the Toll House 28 m below. Claude's proposal: when the Tollkeeper falls, the sea breaks in and lifts you up to the gate instead of all the way to the tower, and behind the gate a stair leads down to the bottom. The gate is on the same height as the Captain's Table (+1), so its stair must not be a way around him while it is locked.
+  - **The key comes before the last boss** (the cells open after the Captain). So the stair behind the gate ends outside the Toll House, and that door still needs Eleven Ropes. Nobody skips a fight.
+  - **Claude's pick:** freeing him is a must, the last stairs open only after that. Otherwise somebody beats the Tollkeeper and stands at a locked gate without a key. No change of morality.
+  - **What he saw (5:43 pm):** the tower on top looks like "a room up top, but that's not the keep". Up there the game says "The high shelf", at the water "The beach". Both places have to say The Drowned Keep. That belongs to the New Bellwake chat.
+- What happens when you fall down the shaft (Claude's pick is in, see step 1).

@@ -4,6 +4,14 @@ The owner, Dec 23, 2:08 pm: small things may be a little under 8; the main, real
 
 Scores are from a scorer who had not seen the builder's score, from still pictures. When a piece reaches 9, take it off this list. Anyone who puts something under 9 in the game adds a line here.
 
+## MUST BE FIXED BEFORE LAUNCH (the owner's word)
+
+- [ ] **The Warrior's hand in his third hit** (Dec 26, 5:49 pm, switch `packHits`). His words: "His hand like turns a weird way still when he's doing it, instead of like the way a normal hand would come down. And it's very noticeable if you're looking at him from the front", so other players will see it in multiplayer.
+  - **Not today, by his word.** The rest is "good enough for now".
+  - **Look from the FRONT.** Up to now it was mostly judged from behind. He didn't say which hand. First suspect, measured: the SWORD hand. All through the hit it sits at the limit of what a wrist may do (sideways 25 to 26 of 28 degrees, bent up to 40, forearm rolled 77 to 90). The free hand was fixed the same afternoon (`LEFT`, `ROLL`).
+  - **Where:** `SLASH` in tools/blender-heroes/rig/solar_pack.py. A pose that lets the forearm roll less fixes it, a softer limit only hides it. Keep the slash he likes: laid back over the shoulder, high right to low left, no spin of the sword in his fist.
+  - **Then for everybody:** run it again for each hero who got these moves, so the fix reaches them all.
+
 ## In the game, under 9
 
 | What | Score | What holds it back | First fix | Switch |
@@ -15,7 +23,7 @@ Scores are from a scorer who had not seen the builder's score, from still pictur
 | The Captain from behind the hero (Dec 26) | 8 | With his back to a wall the camera comes close; up to 501 drawings at once in the second half (379 before, the average is lower); one shadow program may still be built during the fight | Fewer pieces for his rings and water | captainNear |
 | The Drowned Keep from behind the hero (Dec 26) | camera 8.5, looks 8.5 | Every class but the Warrior falls back to the high camera, where the new high walls may hide rooms; the Tollkeeper's fight is not made for this camera yet | The Tollkeeper next | openKeep |
 | Strength symbols from behind the hero (Dec 26) | 8 | The orange one is hard to see in front of orange rock | A dark plate behind it | dangerMarks |
-| The Warrior's hits one and two from the pack, his free arm (Dec 26) | 8.5 (Claude alone, from still pictures) | Air hit and Q still use the free arm of the old recordings; out of a run he dips a little with each hit | A free arm for the air hit and Q in the same style | packHits |
+| The Warrior's hits one and two from the pack, his free arm (Dec 26) | 8.5 (Claude alone, from still pictures) | On swords sharp on one side only (Hook, Cutlass, Sabre) the back leads in hit three, by his choice, no turning; air hit and Q still use the free arm of the old recordings; out of a run he dips a little with each hit | A free arm for the air hit and Q in the same style | packHits |
 | **New Warrior for the camera behind the hero** (Dec 25, night, three rounds) | 7.5 (the old one 5.5): from behind 8, movement 7.5, fits the world 8, face 7 | (Skirt redone at 9 pm; hold, grip, run, spin, slash and the three hits at 10:30 pm, both hands on every weapon at 11:50 pm, not scored again. In high flowers the slash's wave is half hidden.) Shin plates stand off the boots and the shoulder plates look boxy from the side; hair is one pale shape from far away and the blue streak looks stuck on | Plates closer to the leg, darker strands painted into the hair | nearWarrior |
 | ChatGPT's weapons in the game (Dec 26) | Levy 8 as a starter, Hook 7.5, Court 7, Second Pulse 8.5, Carrion's Debt 8 (Claude alone) | From 8 m Court looks almost like Levy, its blue and gold don't show. Hook's cutting edge is on the inside of the curve. The scythe is carried low, on the Necromancer's old body | A wider, brighter Court; ask the owner about Hook | test items, `&gear=all` |
 | Pack Signal, Piercing Shot, Venom Cloud, Bone Armor, Bone Rush, Briar Lash (Dec 24) | 8.5 each, the wolf 8 in the Ice Caverns; the builder's own score, from still pictures | The glow of the Ice Caverns washes the wolf out; motion and sounds judged by nobody but the owner | Go over them with the owner when we do the abilities | skillEffects |
