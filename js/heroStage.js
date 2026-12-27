@@ -104,9 +104,12 @@ export function createHeroStage({ scene, camera, target, renderer = null, scener
   const box = new THREE.Box3(), corner = new THREE.Vector3();
   // TWO HANDS: a weapon held in both hands stands far out to one side: the picture is framed around the hero AND the weapon
   // (left, right and top in metres from his feet), and the weapon's ink line is drawn thinner, as it is seen from close by.
+  let whole = null;          // SCREENS: how long the weapon in his hand is, in meters: every weapon belongs in the picture, not only the ones held in both hands
   let wide = null; const INK = .012, ink = k => { const m = olCache.get(INK); if (m) m.uniforms.th.value = INK * k; };
   function measureWide() {
-    let held = null; target.traverse(o => { if (o.name === 'gripAdj' && o.userData.hold) held = o; }); if (!held || petOnly || model || !iso) { wide = null; return; }
+    let held = null; target.traverse(o => { if (o.name === 'gripAdj' && o.userData.hold) held = o; });
+    if (!held && whole && !petOnly && !model && iso) { wide = { l: -Math.min(1.3, .42 + .62 * whole()), r: .55, top: HEIGHT + .06 }; return; }          // SCREENS: his new body puts the weapon in his hand only while he is drawn, so its length tells how much room it needs
+    if (!held || petOnly || model || !iso) { wide = null; return; }
     const p = target.position, w = { l: -.55, r: .55, top: HEIGHT + .06 };
     held.traverse(o => { if (!o.isMesh || o.userData.wfx || !o.geometry.attributes.position) return; if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); const b = o.geometry.boundingBox;
       for (let i = 0; i < 8; i++) { corner.set(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).applyMatrix4(o.matrixWorld); w.l = Math.min(w.l, corner.x - p.x - .05); w.r = Math.max(w.r, corner.x - p.x + .05); w.top = Math.max(w.top, corner.y - p.y + .05); } });
@@ -170,7 +173,7 @@ export function createHeroStage({ scene, camera, target, renderer = null, scener
   return {
     preview,
     get on() { return on; },
-    show(opts = {}) { if (on && scenery && facing !== (opts.facing ?? 0) && !drag) yaw = opts.facing ?? 0; facing = opts.facing ?? 0; if (opts.zoom != null && !on) zoom = zoomNow = opts.zoom; dim = opts.exposure ?? .9; if (!on) { rotation.copy(target.rotation); yaw = facing; drag = null; } on = true; petOnly = !!opts.petOnly;
+    show(opts = {}) { if (on && scenery && facing !== (opts.facing ?? 0) && !drag) yaw = opts.facing ?? 0; facing = opts.facing ?? 0; if (opts.zoom != null && !on) zoom = zoomNow = opts.zoom; dim = opts.exposure ?? .9; whole = opts.whole || null; if (!on) { rotation.copy(target.rotation); yaw = facing; drag = null; } on = true; petOnly = !!opts.petOnly;
       if (!petOnly) hidden = hidden.filter(o => { if (!o.userData.stageKeep) return true; o.visible = true; return false; });   // the worn aura comes back with the hero
       attach(opts.dom || null); avoid = opts.avoid || null; frame = opts.frame || null;
       if (opts.isolate) isolateOn(frame && frame.getBoundingClientRect()); else isolateOff(); },

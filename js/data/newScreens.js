@@ -32,7 +32,7 @@ export const WORDS = {
   told: 'You can keep this on in Settings.', look: 'Show everything', bag: 'Bag', map: 'Map', kept: 'That one is kept free for something that comes later. Nothing changed.',
   attack: 'Attack', jump: 'Jump', buffs: 'On you right now', left: 'left',
 };
-export const BAG_FACING = .8;          // radians he is turned toward the page when the Bag opens. The stick or a drag turns him
+export const BAG_FACING = .72;          // radians he is turned toward the page when the Bag opens. The stick or a drag turns him
 export const BAG_WORDS = {
   better: 'better by', worse: 'worse by', same: 'the same', more: 'More stats', less: 'Back to the Bag',
   hint: 'Point at a weapon to see it. Click it or drag it onto the one in your hand to equip it. Right click drops it.',
