@@ -18,7 +18,7 @@ export const ZONE_TITLES = {
     bits: [{ look: 'ember', n: 34, up: true, colors: ['#ffb43c', '#ff7a1e', '#ffe08a'] }] },
   bellwake: { name: 'Bellwake Vale', sky: ['#6a78d8', '#e79ac4', '#8a5aa8'], edge: '#7a5aa0', sound: 'soulChime',
     bits: [{ look: 'petal', n: 24, colors: ['#ff9fbe', '#ffd0dc', '#ff7fa8'] }] },
-  newBellwake: { name: 'Bellwake Vale', sky: ['#6a78d8', '#e79ac4', '#8a5aa8'], edge: '#7a5aa0', sound: 'soulChime',   // NEWVALE: the card people like, without the bells (tools/atelier/zone_titles/place_newvale.py)
+  newBellwake: { name: 'Halfstorm', sky: ['#241f4c', '#8f6ab0', '#e889a8'], edge: '#2a1048', sound: 'soulChime',   // NEWVALE: half storm, half bloom (tools/atelier/zone_titles/place_halfstorm.py). The files keep the zone's id
     bits: [{ look: 'petal', n: 24, colors: ['#ff9fbe', '#ffd0dc', '#ff7fa8'] }] },
   bloomland: { name: 'The Dandledown', sky: ['#1c6ed0', '#6cc0f0', '#5aa848'], edge: '#2f7a4a', sound: 'soulChime',
     skip: () => NEW.squeeze && hasNote(PASS.first),      // through the pass with real rock: the run goes on without a cut, and the same lettering comes in its film (js/land/bloom/arrive.js)

@@ -1,0 +1,7 @@
+// Takes one shape out of a packed model of the game, so Blender can use it in a title picture (Blender can't read EXT_meshopt_compression).   node unpack.mjs <model.glb> <mesh name> <out.json>      MODS=<folder with node_modules, as in tools/atelier/newvale/pack.mjs>
+import fs from 'fs'; import path from 'path'; import { pathToFileURL } from 'url'; import { createRequire } from 'module';
+const [, , FILE, NAME, OUT] = process.argv, req = createRequire(path.join(process.env.MODS || '/home/claude/cdn', 'x.js')), need = async n => import(pathToFileURL(req.resolve(n)));
+const { NodeIO } = await need('@gltf-transform/core'), X = await need('@gltf-transform/extensions'), { MeshoptDecoder } = await need('meshoptimizer'); await MeshoptDecoder.ready;
+const d = await new NodeIO().registerExtensions(X.ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder }).read(FILE), node = d.getRoot().listNodes().find(n => n.getMesh() && n.getName() === NAME), m = node.getWorldMatrix(), p = node.getMesh().listPrimitives()[0], A = p.getAttribute('POSITION'), C = p.getAttribute('COLOR_0'), V = [], K = [], e = [];
+for (let i = 0; i < A.getCount(); i++) { const [x, y, z] = A.getElement(i, e); V.push(m[0] * x + m[4] * y + m[8] * z + m[12], m[1] * x + m[5] * y + m[9] * z + m[13], m[2] * x + m[6] * y + m[10] * z + m[14]); if (C) K.push(...C.getElement(i, e).slice(0, 3)); }
+fs.writeFileSync(OUT, JSON.stringify({ V, K, F: [...p.getIndices().getArray()] })); console.log(NAME, V.length / 3, 'corners', p.getIndices().getCount() / 3, 'triangles');
