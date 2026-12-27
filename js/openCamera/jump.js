@@ -20,7 +20,7 @@ export function createJump(O) {
   function through(x, z, X, Z, top) { const n = Math.ceil(Math.hypot(X - x, Z - z) / .4); for (let i = 1; i < n; i++) if (rock(x + (X - x) * i / n, z + (Z - z) * i / n) > top + 1.5) return true; return false; }
   // the nearest place he can stand: lower than here and the way he is going, if there is one; never one that lifts him back up
   let strict = true; const open = (x, z, X, Z, r) => { if (!strict || !W.rocks || lift.hero.under) return true; for (let d = .3; d < r; d += .3) if (W.rocks.blocked(x + (X - x) * d / r, Math.max(y, H.groundAt(x + (X - x) * d / r, z + (Z - z) * d / r)), z + (Z - z) * d / r)) return false; return !W.rocks.blocked(X, Math.max(y, H.groundAt(X, Z)), Z); };          // NEWVALE: not straight through a wall, if there is another way
-  function nearest(x, z, top) { strict = true; way = null; edgeY = y; const a = near2(x, z, top); if (a || !W.rocks || lift.hero.under) return a; if (way = around(x, z)) return way.shift(); strict = false; return near2(x, z, top); }
+  function nearest(x, z, top) { if (W.railed?.(x, z)) for (let r = .05; r < 6; r += .1) for (let i = 0; i < 16; i++) { const X = x + Math.sin(i * .3927) * r, Z = z + Math.cos(i * .3927) * r; if (W.railed(X, Z) && ok(X, Z)) { way = null; edgeY = y; return [X, Z]; } } /* OWNBOAT: back on deck */ strict = true; way = null; edgeY = y; const a = near2(x, z, top); if (a || !W.rocks || lift.hero.under) return a; if (way = around(x, z)) return way.shift(); strict = false; return near2(x, z, top); }
   // NEWVALE: he has come down in a niche between two pieces of rock: the shortest way out of it on foot, in steps of half a meter, or null
   let way = null, edgeY = 0; function around(x, z) {
     const S = .45, from = new Map([[0, -1]]), Q = [[0, 0]], id = (i, j) => (i + 40) * 128 + j + 40; from.clear(); from.set(id(0, 0), null);
@@ -46,12 +46,13 @@ export function createJump(O) {
   function drop(ux, uz, from) { let low = 1e9; for (let d = .5; d <= F.ahead; d += .5) { const g = H.groundAt(P.x + ux * d, P.z + uz * d); if (rock(P.x + ux * d, P.z + uz * d) > from + .5) break; low = Math.min(low, g); } return from - low; }
   // is there an edge where he is heading? Then he is helped over the lip and nothing holds him
   function over() {
+    if (W.railed?.(P.x, P.z)) return false;          // OWNBOAT: rails all around, he is put back on deck
     let ux = vx, uz = vz, l = Math.hypot(ux, uz); if (l < 1.5) { ux = H.groundAt(P.x - .6, P.z) - H.groundAt(P.x + .6, P.z); uz = H.groundAt(P.x, P.z - .6) - H.groundAt(P.x, P.z + .6); l = Math.hypot(ux, uz); if (l < .3) return false; } ux /= l; uz /= l;
     if (drop(ux, uz, y) < F.edge) return false; if (Math.hypot(vx, vz) < 5) { vx = ux * 5; vz = uz * 5; } return true;
   }
   // on foot: he runs against an edge for a moment, and goes over it. Not in the middle of a swing, and not under or on the arch
   function walkOff(dt) {
-    const s = moveDir(), run = O.run; if (O.keep/* the kerbs of a dungeon hold him on foot */ || !s || !can() || run.pace < .3 && edge <= 0 || O.fight.pace() < 1 || lift.hero.bridge) { edge = 0; return; }
+    const s = moveDir(), run = O.run; if (O.keep/* the kerbs of a dungeon hold him on foot */ || W.railed?.(P.x, P.z)/* OWNBOAT */ || !s || !can() || run.pace < .3 && edge <= 0 || O.fight.pace() < 1 || lift.hero.bridge) { edge = 0; return; }
     let blocked = false; for (const d of [.25, .5]) if (!walkable(P.x + s.x * d, P.z + s.z * d, P.x, P.z)) { blocked = true; break; } if (!blocked || drop(s.x, s.z, lift.heroY) < F.edge) { edge = 0; return; }
     if ((edge += dt) < F.lean) return; begin(); vy = 0; const v = Math.max(5, 6.5 * run.pace); vx = s.x * v; vz = s.z * v; O.body.play('fall', 0, { stay: true });
   }
@@ -68,7 +69,7 @@ export function createJump(O) {
       if (hang > 0) { hang -= dt; vy = Math.max(vy, .6); } else vy = Math.max(F.most, vy - (vy > 0 ? UP : DOWN) * dt); y += vy * dt;
       // steering in the air
       const s = moveDir(), v = 6.5 * (1 + (st.ms || 0)), k = 1 - Math.exp(-dt * 7 * J.steer); if (!goal && !(scrape > 0)) { vx += ((s ? s.x * v : 0) - vx) * k; vz += ((s ? s.z * v : 0) - vz) * k; if (s) { const a = Math.atan2(s.x, s.z), d = Math.atan2(Math.sin(a - player.rotation.y), Math.cos(a - player.rotation.y)); player.rotation.y += d * Math.min(1, dt * 9); } }
-      const deep = O.keep?.deep /* NEWKEEP: true heights */, wall = !O.keep && !lift.hero.under && W.rocks || null /* NEWVALE: rock as it is drawn, he never gets into it */, stony = !!wall?.blocked(P.x, y, P.z), free = (x, z) => !stony && wall?.blocked(x, y, z) ? false : O.keep && !deep && rock(x, z) > 2 ? walkable(x, z) : rock(x, z) <= y + (scrape > .6 ? 1 : .3); for (const [X, Z] of [[P.x + vx * dt, P.z + vz * dt], [P.x + vx * dt, P.z], [P.x, P.z + vz * dt]]) if (free(X, Z) || goal) { P.x = X; P.z = Z; if (O.keep) game.collide(P, .4); break; }
+      const deep = O.keep?.deep /* NEWKEEP: true heights */, wall = !O.keep && !lift.hero.under && W.rocks || null /* NEWVALE: rock as it is drawn, he never gets into it */, stony = !!wall?.blocked(P.x, y, P.z), free = (x, z) => W.railed?.(x, z) && W.clearAt(x, z) < Math.min(.04, W.clearAt(P.x, P.z)) ? false /* OWNBOAT: nobody jumps overboard */ : !stony && wall?.blocked(x, y, z) ? false : O.keep && !deep && rock(x, z) > 2 ? walkable(x, z) : rock(x, z) <= y + (scrape > .6 ? 1 : .3); for (const [X, Z] of [[P.x + vx * dt, P.z + vz * dt], [P.x + vx * dt, P.z], [P.x, P.z + vz * dt]]) if (free(X, Z) || goal) { P.x = X; P.z = Z; if (O.keep) game.collide(P, .4); break; }
       if (wall && !goal) for (let k = 0; k < 2 && wall.blocked(P.x, y, P.z); k++) { const n = wall.nudge(P.x, y, P.z); if (n) { P.x += n[0]; P.z += n[1]; } vy = Math.min(vy, 0); }
       const top = O.keep && !deep && rock(P.x, P.z) > 2 ? H.heightAt(P.x, P.z) : goal ? Math.max(H.groundAt(P.x, P.z), Math.min(y, rock(P.x, P.z))) : rock(P.x, P.z), g = H.heightAt(P.x, P.z); floor = Math.max(g, y - 7);
       if (O.keep && y <= O.keep.sea && O.keep.wet(P.x, P.z)) { bath = { t: 0, x: P.x, z: P.z }; return splash(); }

@@ -79,4 +79,5 @@ Village: yes, a lot. People for the crowd: yes. Sword moves: yes, as a base for 
   - **Changed on ChatGPT's file:** a glass door on the balcony (it stands in front of the window), one picture of grain only, the plank walls of house 3 got a square of their own.
   - **Weak:** the footprint is 6 x 5, not 6 x 6 as asked, so roofs can't be turned. Upper floors are 2.7 tall, not 3.0. Only one of porch and balcony over a door. The crate in the shed is plain. Every home has the same door and window shapes.
   - Again: tools/atelier/packs/homes.py, then `pack.mjs homes`. Test: `node tools/open/homes.mjs`.
+- **The hero's own boat** (ChatGPT, Dec 26; js/packs/playerBoat.js, js/data/playerBoat.js): docs/BOAT.md.
 - **Made again with:** tools/atelier/packs/ (people.py, village.py, moves.json, pack.mjs; how to call them stands at the top of each).

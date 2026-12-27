@@ -2,6 +2,13 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2026-12-26 (night) - Claude (Opus 5.6): the hero's own boat, on main, off (`playerBoat`)
+- **New:** ChatGPT's boat out of loose pieces, beside the pier of the new Bellwake: walk over the plank, once around the deck, change every piece, the size and the colors at its wheel. **Read docs/BOAT.md.**
+- **Shared files touched:** js/openCamera/jump.js (`H.railed`: nobody jumps overboard, he is put back on deck), js/openCamera/index.js (any part of a land may offer `things()` to use), js/land/newvale/water.js (`H.bed`: water under the boat). Without the switch nothing changes.
+- **Checked:** tools/open/ownBoat.mjs (both sizes, every wall with and without a jump), built.mjs 0. **Not checked:** a person, real FPS, controller, two players.
+- **Weak:** it lies still, narrow beside the cabin. Score 8.5, only my own.
+- **Next:** his answers (docs/TEST_LINKS.md). Then one question at a time: what sinks it, who is the shipwright.
+
 ## 2026-12-26 (10 pm) - Claude (Opus 5.6): the Kiln House, on main, off (`villageHomes`)
 - **New:** ChatGPT's smokehouse on the homes' test street, a sculpted house (`kiln` in js/data/packVillage.js): calm door, smoked fish that sway, smoke out of the roof vent. The weaver's house moved 1.7 m forward, the cliffs behind it are solid farther out now.
 - **Tools:** tools/atelier/packs/house.py also takes a .glb, writes the picture, and can give faces a color square of their own (`square=`, `flat=`).

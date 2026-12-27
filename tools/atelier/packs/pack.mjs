@@ -58,3 +58,7 @@ if (WHAT.startsWith('house:')) { const id = WHAT.slice(6), d = await io.read(pat
 if (WHAT === 'homes') { const d = await io.read(path.join(RAW, 'homes.glb')), full = tris(d), o = path.join(OUT, 'village');
   await d.transform(F.weld(), F.dedup(), F.prune({ keepLeaves: true, keepAttributes: true }), F.meshopt({ encoder: MeshoptEncoder, level: 'medium', quantizePosition: 14, quantizeNormal: 10, quantizeTexcoord: 12 }));
   await io.write(path.join(o, 'homes.glb'), d); await sharp(path.join(RAW, 'homes.png')).webp({ quality: 86, effort: 6 }).toFile(path.join(o, 'homes.webp')); console.log(full, '->', tris(d), 'triangles'); say(path.join(o, 'homes.glb')); say(path.join(o, 'homes.webp')); }
+// The hero's own boat made by boat.py: every piece in one file, one picture beside it.      node tools/atelier/packs/pack.mjs boat <raw folder> <folder that holds node_modules>
+if (WHAT === 'boat') { const d = await io.read(path.join(RAW, 'player_boat.glb')), full = tris(d), o = path.join(OUT, 'boat'); fs.mkdirSync(o, { recursive: true });
+  await d.transform(F.weld(), F.dedup(), F.prune({ keepLeaves: true, keepAttributes: true }), F.meshopt({ encoder: MeshoptEncoder, level: 'medium', quantizePosition: 14, quantizeNormal: 10, quantizeTexcoord: 12 }));
+  await io.write(path.join(o, 'player_boat.glb'), d); await sharp(path.join(RAW, 'player_boat.png')).webp({ quality: 86, effort: 6 }).toFile(path.join(o, 'player_boat.webp')); console.log(full, '->', tris(d), 'triangles'); say(path.join(o, 'player_boat.glb')); say(path.join(o, 'player_boat.webp')); }

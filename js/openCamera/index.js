@@ -105,7 +105,7 @@ export function createOpen(game) {
     walk: () => O.fight.walk(), get flying() { return O.jump.air; }, get aiming() { return O.fight.aiming; },
     pad: (s, d) => O.hands.padStep(s, d), get useKey() { return O.screen.useKey(); }, threat: list => O.fight.threat(list),
     // things to use that the old game only knows by a click: the giant seeds (js/land/bloom/rides.js)
-    *things() { for (const s of vale.parts.find(p => Array.isArray(p.seeds) && p.clickAt)?.seeds || []) if (s.k > .6) yield { x: s.r.from[0], z: s.r.from[1], up: 1.6, far: 4, text: 'Hold on to the seed', run: () => O.hands.use(true) }; },
+    *things() { for (const p of vale.parts) if (p.things) yield* p.things(); /* OWNBOAT */ for (const s of vale.parts.find(p => Array.isArray(p.seeds) && p.clickAt)?.seeds || []) if (s.k > .6) yield { x: s.r.from[0], z: s.r.from[1], up: 1.6, far: 4, text: 'Hold on to the seed', run: () => O.hands.use(true) }; },
     stop(why) { ended = true; lend(null); setTurn(null); html.classList.remove('openCam'); O.hands.stop(); O.screen.stop(); O.body.stop(); O.hide.stop(); camera.fov = plain.fov; camera.updateProjectionMatrix(); vale.lookFar = false; G.open = null; if (why) game.toast(why); },
   }));
   globalThis.tfOpen = O;      // for automated checks
