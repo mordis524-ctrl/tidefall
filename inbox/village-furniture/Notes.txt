@@ -1,0 +1,43 @@
+VILLAGE FURNITURE
+
+Piece                  Triangles including children
+Table_Round             1248
+Table_Long              1472
+Chair_A                  448
+Chair_B                  592
+Stool_Low                356
+Stool_Bar                376
+Bar_Straight            1096
+Bar_Corner               432
+Bar_Shelf               2224
+Keg_Stand               2304
+Chandelier              1828
+Fireplace               2396
+Shop_Counter            1368
+Shelf_Empty              376
+Shelf_Full              2416
+Display_Table           1188
+Bed_Single              1360
+Wardrobe                1476
+Chest                   1344
+Cupboard                1376
+Rug                      720
+Mugs                     480
+Food                     520
+Candle                   428
+
+Total                  27824
+
+Both views use the same order. Each item is scaled to fit its cell.
+The Blender scene uses meters, Z up and front toward -Y. GLB uses standard Y up.
+The fireplace and tall shelves are freestanding. The chandelier hangs from its origin.
+
+Bar test in Blender, positions in meters (X, Y, Z rotation)
+Straight (-3.4, 0, 0°), straight (-1.4, 0, 0°), corner (0, 0, 0°),
+straight (0, 1.4, 90°). Chair_A centers fit 0.84 m from Table_Round.
+Open Door_L by -90° and Door_R by +90° around local Z, Lid by -90° around X.
+Scale is removable. Mugs is the full mug and Food is the loaf. Detach children
+while preserving world transforms to place the other servings independently.
+
+Next pass: trim buried faces inside intersecting wood joints. The components
+are closed solids and retain internal contact faces.
