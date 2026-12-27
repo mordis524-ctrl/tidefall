@@ -7,6 +7,7 @@ import { SOLIDS, BRIDGES, PIER } from './buildings.js';
 import { thingSolids } from './things.js';
 import { brushVale } from './flora.js';
 import { CAMPS, NOTICE } from './camps.js';
+import { ROUTE, GIANT } from './route.js';
 import { SHADE, COVER } from '../../../land/newvale/shade.js';
 
 // ---------- roads (painted). Where they climb they follow RAMPS ----------
@@ -23,9 +24,7 @@ const roads = [
 ];
 for (const r of RAMPS) if (['behindCastle', 'grottoSlot'].includes(r.id)) roads.push(road(r.pts.map(p => [p[0], p[1]]), 2));
 
-// Mistralune's walk: out of his clearing, over the meadow and home again. Nothing grows or stands nearer than GIANT meters
-export const GIANT = 8.5;
-export const ROUTE = [[205, -28], [180, -22], [160, -6], [146, 16], [132, 40], [122, 66], [96, 84], [64, 96], [24, 112], [-14, 126], [-36, 104], [-34, 76], [-22, 58], [10, 60], [40, 58], [58, 78], [92, 100], [128, 92], [152, 74], [152, 48], [156, 22], [166, 0], [184, -18], [205, -28]];
+export { ROUTE, GIANT };
 
 const spots = [      // `&spot=<id>` starts there
   { id: 'landing', name: 'The landing', at: [30, 208], map: 'anchor' }, { id: 'village', name: 'The way to the village', at: [-164, 156], map: 'arrow' }, { id: 'mill', name: 'Saffron Mill', at: [-62, 68], map: 'wheel' }, { id: 'meadow', name: 'The meadow', at: [10, 96] }, { id: 'arena', name: 'Brasscap’s field', at: [-35, -20], map: 'skull' },

@@ -25,7 +25,7 @@ import { createCover } from './cover.js';
 import { createArrival } from './arrival.js';
 import { createViews } from '../views.js';
 import { NEW } from '../../data/newLooks.js'; import { createVillage } from './village.js'; import { createHomes } from './homes.js'; import { createOwnBoat } from './boat.js'; import { createTavernRoom } from './tavernRoom.js';
-import { createWildFoes } from '../foes/foes.js'; import { createCamps } from '../camps.js'; import { bodyHere } from '../foes/bodies.js'; import { ENEMIES } from '../../data/enemies.js';   // VALELIFE
+import { createWildFoes } from '../foes/foes.js'; import { createCamps } from '../camps.js'; import { halfstormGiants } from '../../boss/halfstormGiants.js'; import { createTreasures } from './treasures.js'; import { createClaws } from '../../marks/claws.js'; import { raise } from '../lift.js'; import { bodyHere } from '../foes/bodies.js'; import { ENEMIES } from '../../data/enemies.js';   // VALELIFE
 import { shadeUniforms, shadeSun } from '../bloom/shade.js';
 
 const PX = 11, RIM = 4, FAR_PX = 2, KEEP = 14;
@@ -86,19 +86,21 @@ export function createNewVale(env) {
   const views = createViews({ player, st, enemies, scene, land: { ...land, overlooks: [] }, lift, toast }), kept = { p: new THREE.Vector3(), q: new THREE.Quaternion() }, petals = parts.find(p => p.petals)?.petals; arrival = createArrival({ land, env, views, params, root, strike: () => gloom.strike() });          // the first look over the land
   // VALELIFE: who lives here (js/data/land/newvale/camps.js), the bosses, the chests
   const LIFE = NEW.valeLife, none = { live: [], update() {}, clear() {}, pace: () => 1, waiting: () => false, warm: () => [], plain: () => [], ready: () => true }, foes = LIFE ? createWildFoes(env, { land: 'newBellwake', water: () => null }) : none, camps = LIFE ? createCamps(env, { ...land, camps: land.camps.filter(c => c.foes.every(f => ENEMIES[f])), hasBody: bodyHere }, H, regionAt, foes.ready) : { update() {}, reset() {} };
+  const claws = LIFE ? createClaws({ G: env.game.G, scene, camera: env.camera, player, enemies, raise }) : null;
+  const giants = LIFE && !params.has('nogiants') ? halfstormGiants(env, H) : null; if (giants) parts.push({ waiting: () => giants.waiting(), warm: () => giants.warm() }); if (LIFE) parts.push(createTreasures({ env, H, lift, giants }));
   if (LIFE) parts.push({ waiting: () => foes.waiting(), warm: () => foes.warm(), plain: () => foes.plain() });
   let last = performance.now(), region = null, soon = 0; const review = params.has('play') && land.spots.find(s => s.id === params.get('spot'));
   const live = {
-    land, H, lift, root, near, views, parts, foes, camps, giants: null, covered, bridges: [], people: [], look: views.look, act: id => parts.some(p => p.act?.(id)), clickAt: () => false, pace: () => foes.pace(), fall: () => false, hands: () => false,
+    land, H, lift, root, near, views, parts, foes, camps, giants, covered, bridges: [], people: [], look: views.look, act: id => parts.some(p => p.act?.(id)), clickAt: () => false, pace: () => foes.pace(), fall: () => false, hands: () => false,
     update(dt) {
-      const eyes = focus(); for (const p of parts) p.update?.(dt, clock.value, eyes); arrival.update(dt, clock.value, player.position); if (!arrival.playing) { camps.update(dt); foes.update(dt); }
+      const eyes = focus(); for (const p of parts) p.update?.(dt, clock.value, eyes); arrival.update(dt, clock.value, player.position); if (!arrival.playing) { camps.update(dt); foes.update(dt); giants?.update(dt); claws?.update(dt, st.lvl); }
       const { x, z } = player.position, r = lift.hero.under && H.groundAt(x, z) > lift.heroY + 2 ? INSIDE[H.tunnels.at(x, z)?.cave?.id] || INSIDE.cave : lift.heroY < 6 && regionAt(x, z).id !== 'keep' ? BEACH : regionAt(x, z); if (!region) region = r; /* no words over the first look at the castle */ else if (r !== region) { soon += dt; if (soon > .6) { region = r; soon = 0; if (!document.body.classList.contains('led')) banner(r.name); } } else soon = 0; env.hud(region?.name || land.name);
     },
     vista(cam) {                                         // every drawn frame, running or paused
       const now = performance.now(), dt = Math.min(.1, (now - last) / 1000); last = now; clock.value += dt; lift.update(dt); views.update(dt); shadeUniforms.shY.value = lift.heroY; stream(); env.game.G.open?.settle(cam); kept.p.copy(cam.position); kept.q.copy(cam.quaternion); views.frame(cam); gloom.film = arrival.playing; const under = lift.hero.under && H.groundAt(player.position.x, player.position.z) > lift.heroY + 2; if (petals) petals.value += ((under ? 0 : player.position.x > 124 && lift.heroY < 58 ? .35 : 1) - petals.value) * Math.min(1, dt * 2); hide(cam); for (const p of parts) p.frame?.(cam, dt, clock.value);
     },
     restore(cam) { views.restore(cam); cam.position.copy(kept.p); cam.quaternion.copy(kept.q); cam.updateMatrixWorld(); }, cull() {}, pollDoors() {}, stream() {}, plain: () => parts.flatMap(p => p.plain?.() || []), waiting: () => parts.some(p => p.ready && !p.ready() || p.waiting?.()), warm: () => parts.flatMap(p => p.warm?.() || []), frameScale: () => 1, lookout: () => 0, sway() {},
-    reset() { foes.clear(); camps.reset(); arrival.reset(); views.reset(); region = null; for (const p of parts) p.reset?.(); if (review) { lift.under = !!review.under; env.travelTo(...review.at); } },
+    reset() { giants?.reset(); foes.clear(); camps.reset(); arrival.reset(); views.reset(); region = null; for (const p of parts) p.reset?.(); if (review) { lift.under = !!review.under; env.travelTo(...review.at); } },
   };
   globalThis.tfLand = { ...live, arrival, tiles, player, st, renderer, scene, go: (x, z, under = false) => { lift.under = under; env.travelTo(x, z); }, painted: () => [...tiles.values()].filter(t => t.near).length };
   return live;

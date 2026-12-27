@@ -68,7 +68,9 @@ function marks(env){
 
 // Three states. roam: walks its patrol. fight: until the hero really leaves. home: walks back and mends.
 // It never snaps back to full health in the middle of a fight, and a stun only holds it for a moment.
-export function patrolBrain(env,e,spec,time){
+// VALELIFE: own = the rules of another land (js/boss/halfstormGiants.js): { safe, firm, round(spec, dt) = the next spot of his walk, leash }. spec.waits = he never starts it
+export function patrolBrain(env,e,spec,time,own=null){
+  const safeAt=own?own.safe:safe,firmAt=own?own.firm:firm;let home=null;const base=()=>home||spec.at;
   let state='roam',seen=0,wait=G.grace,turn=0,busy=0,queue=[],fury=false,dive=null;
   const warn=marks(env);
   const hero=()=>env.player.position;
@@ -91,7 +93,7 @@ export function patrolBrain(env,e,spec,time){
     cue(e,move.name,move.wind);
     const n=move.count||1;busy=move.wind+(n-1)*(move.gap||0)+.25;
     if(move.dive){
-      const [x,z]=firm(h.x,h.z,pos.x,pos.z);dive={x,z,t:0,wind:move.wind,from:warn.big&&[pos.x,pos.z]};
+      const [x,z]=firmAt(h.x,h.z,pos.x,pos.z);dive={x,z,t:0,wind:move.wind,from:warn.big&&[pos.x,pos.z]};
       const m=strike(move,x,z);
       if(m?.mark){   // GIANTS: the hump of earth that runs from here to there
         const w=move.wind,at=new T.Vector3(pos.x,0,pos.z),blow={position:at,done:false};m.also.push(blow);
@@ -105,7 +107,7 @@ export function patrolBrain(env,e,spec,time){
   }
   function think(pos,dt){
     const h=hero(),d=Math.hypot(h.x-pos.x,h.z-pos.z);
-    const gone=env.st.dead||safe(h.x,h.z)||dist(h.x,h.z,spec.at)>G.leash;
+    const gone=env.st.dead||safeAt(h.x,h.z)||state!=='roam'&&dist(h.x,h.z,base())>(own?spec.leash:G.leash);
     if(state==='fight'){
       env.bar(e,spec.name,[.5]);
       if(gone){leave();return false;}
@@ -135,16 +137,16 @@ export function patrolBrain(env,e,spec,time){
     }
     if(state==='home'){
       e.hp=Math.min(e.max,e.hp+e.max*G.mend*dt);
-      if(!gone&&d<G.wake){state='fight';wait=.8;return false;}
-      if(e.hp<e.max||dist(pos.x,pos.z,spec.at)>9)return stride(e,pos,...spec.at,dt*spec.pace*1.5);
+      if(!gone&&(spec.waits?e.hp<e.seenLow:d<G.wake)){state='fight';wait=.8;return false;}
+      e.seenLow=e.hp-.5;if(e.hp<e.max||dist(pos.x,pos.z,base())>(own?2:9))return stride(e,pos,...base(),dt*spec.pace*1.5);home=null;
       state='roam';fury=false;turn=0;
     }
     if(!gone&&d<G.notice){
-      if(!seen){env.toast('Danger · '+spec.name+' · Lv '+spec.level);env.sfx('telegraph');}
+      if(!seen&&!spec.waits){env.toast('Danger · '+spec.name+' · Lv '+spec.level);env.sfx('telegraph');}
       seen+=dt;
-      if(d<G.wake||e.hp<e.max){state='fight';wait=G.grace;env.banner(spec.name);env.sfx('boss');e.face=Math.atan2(h.x-pos.x,h.z-pos.z);enter(e);return false;}
+      if(!spec.waits&&d<G.wake||e.hp<e.max-.5){home=own?[pos.x,pos.z]:null;state='fight';wait=G.grace;env.banner(spec.name);env.sfx('boss');e.face=Math.atan2(h.x-pos.x,h.z-pos.z);enter(e);return false;}
     }else seen=0;
-    return stride(e,pos,...patrol(spec,time()),dt*1.62);
+    if(own)return own.round(e,pos,spec,dt);return stride(e,pos,...patrol(spec,time()),dt*1.62);
   }
   return {think,dispose:calm,state:()=>state,fury:()=>fury};
 }
