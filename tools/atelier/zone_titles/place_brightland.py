@@ -155,23 +155,26 @@ ARMS=[  # places along each arm: X, Y, height of its middle. They all start unde
  ([(4.6,.2,-.8),(7.3,1.0,-.70),(8.35,1.5,-.60),(8.9,3.4,-.6),(9.2,5.2,-.7)],.40),
  ([(4.4,-1.2,-.8),(6.2,-2.9,-.64),(7.9,-3.35,-.52),(7.7,-4.35,-.42),(6.3,-4.45,-.24),(5.45,-4.2,.25),(5.0,-4.15,.78),(4.65,-4.3,.95),(4.62,-4.42,.72)],.40),
  ([(2.8,-1.2,-.8),(2.2,-3.2,-.62),(1.0,-4.15,-.66),(-1.0,-4.05,-.60),(-2.7,-3.75,-.52),(-4.4,-4.15,-.44),(-5.9,-3.75,-.34),(-6.6,-4.15,-.26)],.56),
- ([(1.0,-.5,-.8),(-3,-1,-.8),(-7.3,-.9,-.62),(-8.2,-.2,-.5),(-8.5,1.4,-.4),(-7.9,2.9,-.3),(-7.2,3.5,-.25)],.34)]
+ ([(1.0,-.5,-.8),(-3,-1,-.8),(-7.3,-.9,-.62),(-8.2,-.2,-.5),(-8.5,1.4,-.4),(-7.9,2.9,-.3),(-7.2,3.5,-.25)],.34),
+ # seven and eight: deep down, only shapes, so that anyone who counts gets to eight
+ ([(3.3,1.5,-.95),(3.0,3.2,-.98),(2.2,4.9,-.92),(.6,5.75,-.86),(-1.2,5.6,-.82),(-2.6,6.0,-.78),(-3.3,6.7,-.76)],.46),
+ ([(3.6,-1.3,-.95),(4.0,-3.2,-.95),(3.7,-4.5,-.88),(2.5,-5.2,-.82),(.9,-5.15,-.78),(-.6,-5.5,-.74)],.44)]
 def arm(pts,n=260):
     from scipy.interpolate import splprep,splev
     k,_=splprep(np.array(pts,float).T,s=0,k=3); u=np.linspace(0,1,n); return np.array(splev(u,k)).T,u
 def beast():
     """Something very big lies under the broken land. Mostly a dark shape; a few arms come up. The deeper a part is, the more it takes the color of the water."""
     V=[];C=[];F_=[];o=0; sk=lin(hexc('0a1216')); hi=lin(hexc('5a3a3c')); pale=lin(hexc('c8a894')); deep=lin(hexc(DARK)); g=np.random.default_rng(31); V0,F0=kit.ico(1)
-    def tint(c,y): k=np.where(y<0,np.exp(np.minimum(y,0)*2.1),1.)[:,None]; return c*k+deep*.8*(1-k)
-    for pts,r0 in ARMS:
-        n,m=260,18; T_,u=arm(pts,n); P=np.c_[T_[:,0],T_[:,2],-T_[:,1]]; D=np.gradient(P,axis=0); D/=np.linalg.norm(D,axis=1)[:,None]; r=r0*(1-u)**.80*.92+.028; S_=np.cross(D,[0,1,0]); S_/=np.maximum(np.linalg.norm(S_,axis=1),1e-3)[:,None]; U=np.cross(S_,D); A=np.arange(m)*tau/m
-        N=np.cos(A)[None,:,None]*S_[:,None]+np.sin(A)[None,:,None]*U[:,None]; bump=1+.05*np.sin(u*170)[:,None]*np.clip(np.sin(A),0,1)[None]; Q=P[:,None]+N*(r[:,None]*bump)[...,None]; w=np.clip(.25+.5*np.sin(A)[None]+.6*(kit.fbm((Q*3.2).reshape(-1,3),3).reshape(n,m)-.4),0,1)[...,None]; c=sk*(1-w)+hi*w; V.append(Q.reshape(-1,3)); C.append(tint(c.reshape(-1,3),Q[...,1].ravel())); I=np.arange(n*m).reshape(n,m)+o; J=np.c_[I,I[:,:1]]; F_.append(np.stack([J[:-1,:-1],J[:-1,1:],J[1:,1:],J[1:,:-1]],-1).reshape(-1,4)); o+=n*m
+    def tint(c,y,far=0): c=c*(1-far)+lin(hexc('1a7896'))*far; k=np.where(y<0,np.exp(np.minimum(y,0)*2.1),1.)[:,None]; return c*k+(deep*.8*(1-far)+lin(hexc('126a8c'))*far)*(1-k)
+    for no_,(pts,r0) in enumerate(ARMS):
+        far=.42 if no_>5 else 0; n,m=260,18; T_,u=arm(pts,n); P=np.c_[T_[:,0],T_[:,2],-T_[:,1]]; D=np.gradient(P,axis=0); D/=np.linalg.norm(D,axis=1)[:,None]; r=r0*(1-u)**.80*.92+.028; S_=np.cross(D,[0,1,0]); S_/=np.maximum(np.linalg.norm(S_,axis=1),1e-3)[:,None]; U=np.cross(S_,D); A=np.arange(m)*tau/m
+        N=np.cos(A)[None,:,None]*S_[:,None]+np.sin(A)[None,:,None]*U[:,None]; bump=1+.05*np.sin(u*170)[:,None]*np.clip(np.sin(A),0,1)[None]; Q=P[:,None]+N*(r[:,None]*bump)[...,None]; w=np.clip(.25+.5*np.sin(A)[None]+.6*(kit.fbm((Q*3.2).reshape(-1,3),3).reshape(n,m)-.4),0,1)[...,None]; c=sk*(1-w)+hi*w; V.append(Q.reshape(-1,3)); C.append(tint(c.reshape(-1,3),Q[...,1].ravel(),far)); I=np.arange(n*m).reshape(n,m)+o; J=np.c_[I,I[:,:1]]; F_.append(np.stack([J[:-1,:-1],J[:-1,1:],J[1:,1:],J[1:,:-1]],-1).reshape(-1,4)); o+=n*m
         for k in np.where((P[:-1,1]<0)&(P[1:,1]>=0))[0]: PIERCE.append((P[k,0],-P[k,2],r[k]))
         s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(P,axis=0),axis=1))]; at=.6; j=0; sv=[];sc=[];sf=[];q0=0      # two rows of suckers, small towards the tip
         while at<s[-1]-.05:
             i=int(np.searchsorted(s,at)); rr=r[i]
             for row in (-1,1):
-                a_=-.05+row*.48; nn=np.cos(a_)*S_[i]+np.sin(a_)*U[i]; p=P[i]+nn*rr*.97; q=V0*rr*.27; q=q-np.outer(q@nn,nn)*.55+p; sv.append(q); sc.append(tint(np.tile(pale*(.65+.35*(V0@nn)[:,None].clip(0,1)),1),q[:,1])); sf.append(F0+q0); q0+=len(V0)
+                a_=-.05+row*.48; nn=np.cos(a_)*S_[i]+np.sin(a_)*U[i]; p=P[i]+nn*rr*.97; q=V0*rr*.27; q=q-np.outer(q@nn,nn)*.55+p; sv.append(q); sc.append(tint(np.tile(pale*(.65+.35*(V0@nn)[:,None].clip(0,1)),1),q[:,1],far)); sf.append(F0+q0); q0+=len(V0)
             at+=max(rr*.62,.035)
         mesh('suckers',np.concatenate(sv),np.concatenate(sf),np.concatenate(sc).clip(0,1),paint_mat(.35,.5,.05,name='suck'),True)
     mesh('beast',np.concatenate(V),np.concatenate(F_),np.concatenate(C).clip(0,1),paint_mat(.28,.6,.08,name='wetskin'),True)

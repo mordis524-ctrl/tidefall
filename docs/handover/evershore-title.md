@@ -14,3 +14,4 @@ The owner found the first card too dark for the world, so this is the same Broke
 - **Too much:** a first try with stronger greens looked like candy. Do not push the land further.
 - **Pictures:** `docs/design/evershore-title/card.png` (2560 x 1440) and `letters.png` (letters alone, see-through).
 - **Make it again:** the same commands as above with `brightland` in place of `brokenland`, about 20 minutes. The first card is still there as `brokenland`.
+- **Eight arms (same day, about 3 pm):** the creature showed six, and the owner worried people would call that an AI mistake. Two deep, faded ones were added (last two in `ARMS`): one at the top, one under the O that leaves the picture at the bottom. If the creature is ever used in the game, it has eight arms.
