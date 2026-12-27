@@ -74,6 +74,29 @@ Shown to him on Dec 26, 3 pm. **He gives his go by pasting the start text into a
 3. **Dandelions floating in the air:** they stand on their islands now, and four small islands climb from the closed way behind the castle up to the Dandledown (flowerland.js: `STEPS`, `CLOCKS`; every foot is asked from the island's shape).
 4. **The opening** "doesn't show off enough stuff". **Decided (11:13 pm):** the butterfly never flies up to the castle ("people will think that is where they should" go), and the Keep isn't shown off. Built: `TOUR` in arrival.js, 27 s, the normal opening now: castle under the storm from far away with one lightning, then the butterfly leads over the forest, mill and falls with the name, meadow, beach, and lands on the pier where the hero starts, the shore toward the village behind it. Not in the picture, on purpose: Keep, grotto, Mistralune's clearing, the hero. The old flight: `&arrival=old`.
 
+## Step 3, the enemies: decided and checked (Dec 27, morning). Nothing is built yet
+**Decided by the owner**
+- **Order:** the fire island waits until people can walk through Halfstorm and the Dandledown.
+- **Who does what:** ChatGPT sculpts pieces in Blender. Claude does the ground, grass, water, light and placing.
+- **Where enemies stand:** easy crabs on the beach, small groups off the road in the meadow, surprise attacks in the forest, tougher groups on the high shelf, few but dangerous ones by the castle.
+- **Chests:** only 1 or 2 hidden chests have enemies around them.
+
+**Claude's ideas, NOT decided**
+- Brasscap gets a close-up touch-up, not a redo.
+- Drowned Keep: repaint the Sailor, Gunner and Crab, redesign the Skeleton, update the Tollkeeper for the new camera.
+
+**ChatGPT's six enemies, Claude's check** (halfstorm-enemies.zip, sent by the owner in chat; not in this repo yet). All: 6,600 to 9,700 triangles, about 1 MB, one texture, rigged, own clips. Seen in a plain viewer with the hero beside them, not in the game.
+| Enemy | Score | To fix |
+|---|---|---|
+| Pincher (crab) | 8.5 | Death barely moves: flip it on its back |
+| Gullet (pelican, spits stones) | 8.5 | The stone lies by its foot in every clip: hide it until the spit, then throw it by code |
+| Rammer (boar) | 8.5 | Little. Paws instead of hooves |
+| Snatcher (thief) | 8 | Runs stiff |
+| Rotjaw (log lizard) | 7.5 | `hidden` doesn't hide: head, teeth and legs still show. Sink it so only the log is seen |
+| Cur (chained hound) | 7 | Too dark to read, stiff for the most dangerous one. Lighter edges, brighter eyes, better run |
+
+For all: runs are stiff (the body moves only 2 cm up and down), hit and death share one template.
+
 ## How it hangs together
 | What | Where |
 |---|---|
