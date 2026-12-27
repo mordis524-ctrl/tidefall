@@ -1,0 +1,9 @@
+<!doctype html>
+<!-- SHARED MOVES: the real game with a few files swapped for the ones in js/sharedMoves/, so every hero gets the Warrior's moves. The game itself (index.html and all its files) knows nothing of this page.
+     It reads index.html as it is today, so it never gets old. To throw the try-out away: delete this page and js/sharedMoves/. Notes: docs/SHARED_MOVES.md -->
+<script>{
+  const x = new XMLHttpRequest(); x.open('GET', 'index.html', false); x.send();
+  const SWAP = { './js/openCamera/body.js': './js/sharedMoves/body.js', './js/data/openCamera.js': './js/sharedMoves/anyHero.js' };
+  const page = x.responseText, map = '"imports":{'; if (!page.includes(map)) alert('The test page needs a repair: tell Claude "import map".');
+  document.write(page.replace(map, map + JSON.stringify(SWAP).slice(1, -1) + ','));
+}</script>
