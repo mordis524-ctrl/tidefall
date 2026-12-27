@@ -15,7 +15,7 @@ export const lookOf = (a, b, x, z) => [ROWS.indexOf(a), ROWS.indexOf(b), (dice(x
 // which blossoms sit between the leaves of a tree
 const MIX = { sea: 'lagoon', lagoon: 'sea', deep: 'sea', violet: 'lilac', gold: 'amber', amber: 'gold', coral: 'gold' };
 export function createForest(own) {
-  const { root, land, H, lift } = own, paint = createLeafPaint({ sun: land.moon }), eye = paint.eye, UP = new THREE.Vector3(0, 1, 0), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), S = new THREE.Vector3(), V = new THREE.Vector3();
+  const { root, land, H, lift } = own, paint = own.leafPaint = createLeafPaint({ sun: land.moon }), eye = paint.eye, UP = new THREE.Vector3(0, 1, 0), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), S = new THREE.Vector3(), V = new THREE.Vector3();
   const still = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }); still.name = 'treesShade';
   const kinds = TREES.map((T, k) => { const list = land.plants.filter(p => p.kind === k), edge = T.near || NEAR; if (!list.length) return null; const G = makeTree(T), n = list.length;
     const m4 = list.map(p => { Q.setFromAxisAngle(UP, p.turn); if (p.lean) Q.premultiply(Q2.setFromAxisAngle(V.set(Math.cos(p.way), 0, -Math.sin(p.way)), p.lean)); return new THREE.Matrix4().compose(V.set(p.x, H.groundAt(p.x, p.z) - .25, p.z), Q, S.set(p.s * (.94 + .12 * dice(p.x, 1)), p.s, p.s * (.94 + .12 * dice(p.z, 2)))); }), looks = list.map(p => lookOf(p.look, MIX[p.look] || p.look, p.x, p.z));

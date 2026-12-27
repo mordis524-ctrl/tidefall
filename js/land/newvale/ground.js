@@ -25,7 +25,7 @@ export function groundPaint(land, H, clock) {
         { float n=(1.-smoothstep(16.,30.,reach))*smoothstep(-.12,.06,diffuseColor.g-diffuseColor.r); if(n>0.) diffuseColor.rgb=mix(diffuseColor.rgb,texture2D(map,vMapUv,4.5).rgb,n*.8); }          // close by the broad strokes of the painting would look out of focus: its colors stay, the blades of the grain draw
         float g1=texture2D(grain,tfAt.xz/3.1).r,g2=texture2D(grain,tfAt.zx/11.3).g;
         { float green=smoothstep(-.12,.06,diffuseColor.g-diffuseColor.r),close=1.-smoothstep(5.,15.,reach),g0=texture2D(grain,tfAt.xz/.95).r; diffuseColor.rgb*=1.+(g1-.5)*mix(.14,.62,green)+(g2-.5)*mix(.4,.8,green)+(g0-.5)*close*mix(.35,.75,green);
-          green*=smoothstep(.72,.86,up.y); { float n=1.-smoothstep(14.,27.,reach),fine=texture2D(grain,tfAt.xz/.62).r-.5+.6*(texture2D(grain,tfAt.zx/1.37).r-.5); diffuseColor.rgb*=mix(vec3(1.),vec3(.70,.80,.74)*(1.+1.1*fine*(1.-smoothstep(4.,12.,reach))),green*n); }
+          green*=smoothstep(.72,.86,up.y); { float n=1.-smoothstep(16.,38.,reach),fine=texture2D(grain,tfAt.xz/.62).r-.5+.6*(texture2D(grain,tfAt.zx/1.37).r-.5); diffuseColor.rgb*=mix(vec3(1.),vec3(.70,.80,.74)*(1.+1.1*fine*(1.-smoothstep(4.,12.,reach))),green*n); }
           diffuseColor.rgb*=1.+.10*smoothstep(.55,1.,sin(tfAt.x*.09-bTime*1.1+sin(tfAt.z*.07)*2.)*.5+.5)*green; }          // gusts running over the hills
         diffuseColor.rgb*=mix(vec3(1.),vec3(.56,.60,.88),smoothstep(0.,-.8,tfForm)*.70); diffuseColor.rgb*=mix(vec3(1.),vec3(1.15,1.09,.87),smoothstep(0.,.7,tfForm)); diffuseColor.rgb*=tfShade(tfAt);
         { float sand=smoothstep(.02,.12,diffuseColor.r-diffuseColor.g)*smoothstep(.72,.9,up.y),near=1.-smoothstep(16.,30.,reach);

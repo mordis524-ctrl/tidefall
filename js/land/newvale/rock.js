@@ -30,8 +30,8 @@ export function rockPaint(land, soil, kind) {          // kind: 'near' = instanc
       { vec3 U=normalize(vU); float reach=length(vViewPosition),tone=tfSkinFar(vP${wall ? '' : '*1.5'},U,reach),away=smoothstep(45.,140.,reach); vec3 c=tfWall(vP,U,tone,reach);
         vec2 tq=mix(vec2(vP.x+vP.z,vP.y*1.15),vP.xz,step(.55,abs(U.y))); float b=texture2D(grain,tq*.31).g,bl=texture2D(grain,tq*.6).r,g=smoothstep(.38,.60,vK.g+.55*(b-.5)+.35*(bl-.5)); vec2 sq=(vP.xz-vIn*1.9-field.xy)/field.zw; vec3 lawn=textureLod(soil,vec2(sq.x,1.-sq.y),2.).rgb*(.80+.9*(bl-.5)+.55*(b-.5)+.24*U.y);
         lawn=mix(c_moss*(.7+.6*bl),lawn,smoothstep(0.,.05,lawn.g-lawn.r)); g*=smoothstep(4.6,6.4,vP.y+(b-.5)*3.);          // turf only where grass can grow: down at the sea a rock is bare
-        c=mix(c*(1.-.45*smoothstep(.0,.5,g)*(1.-g)),lawn*.92,g); diffuseColor.rgb=c*tfShade(vP)*mix(mix(vec3(.40,.37,.56),vec3(1.05),vK.r),vec3(.90),${wall ? 'away*.7' : '0.'})*(1.+.14*g); if(!gl_FrontFacing) diffuseColor.rgb*=.55; diffuseColor.rgb=tfAshen(diffuseColor.rgb,.9*tfGloom(vP)); }`)
-      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n{ vec3 lean=(viewMatrix*vec4(tfLean3,0.)).xyz; normal=normalize(normal+lean*.55*(1.-vK.g)); }')
+        c=mix(c*(1.-.45*smoothstep(.0,.5,g)*(1.-g)),lawn*.92,g); diffuseColor.rgb=c*tfShade(vP)*mix(mix(vec3(.40,.37,.56),vec3(1.05),vK.r),vec3(.90),${wall ? 'away*.7' : '0.'})*(1.+.14*g); if(!gl_FrontFacing) diffuseColor.rgb*=.80; diffuseColor.rgb=tfAshen(diffuseColor.rgb,.9*tfGloom(vP)); }`)
+      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal*=faceDirection;          // the back of a piece takes the light like its front, or it would be a black slit in the wall\n{ vec3 lean=(viewMatrix*vec4(tfLean3,0.)).xyz; normal=normalize(normal+lean*.55*(1.-vK.g)); }')
       .replace('#include <opaque_fragment>', 'outgoingLight=mix(outgoingLight,tfAir,tfDeep(vP.y)*.30);\n#include <opaque_fragment>'); };
   return m;
 }

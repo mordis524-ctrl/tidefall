@@ -25,11 +25,12 @@ export function nearPlant(cards, heads, stems) {
 }
 
 const f = x => Number(x).toFixed(3), v3 = c => { const k = new THREE.Color(c); return `vec3(${f(k.r)},${f(k.g)},${f(k.b)})`; };
-export function nearPaint({ land, veil, wide, field, here, cardYaw, fightLow, ahead, far }) {
-  const m = leafEdge(new THREE.MeshLambertMaterial({ map: flowerSheet(), side: THREE.DoubleSide, alphaTest: .42 })), veiled = veil && !far; m.customProgramCacheKey = () => 'tf-bloom-cover-near' + far + (veiled ? '-veil' : '');
+export function nearPaint({ land, veil, wide, field, here, cardYaw, fightLow, ahead, far, melt = false }) {          // melt (NEWVALE): far clumps and near flowers change over head by head, dot by dot, and nothing grows or shrinks while one looks at it
+
+  const m = leafEdge(new THREE.MeshLambertMaterial({ map: flowerSheet(), side: THREE.DoubleSide, alphaTest: .42 })), veiled = veil && !far; m.customProgramCacheKey = () => 'tf-bloom-cover-near' + far + (veiled ? '-veil' : '') + (melt ? '-melt' : '');
   m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, veiled ? veil.uniforms : {}, { ...shadeUniforms, nTime: breeze, nYaw: cardYaw, nLow: fightLow, nHero: { value: here }, soil: { value: wide }, field: { value: field } });
-    sh.vertexShader = `${veiled ? VEIL_GLSL : ''}${shadeFor(land)} attribute vec4 mid,what; uniform float nTime,nYaw,nLow; uniform vec3 nHero; uniform sampler2D soil; uniform vec4 field; varying vec4 vTint; varying vec3 vUp; varying vec2 vUvB; varying float vBelow,vMix;
+    sh.vertexShader = `${veiled ? VEIL_GLSL : ''}${shadeFor(land)} attribute vec4 mid,what; uniform float nTime,nYaw,nLow; uniform vec3 nHero; uniform sampler2D soil; uniform vec4 field; varying vec4 vTint; varying vec3 vUp; varying vec2 vUvB; varying float vBelow,vMix${melt ? ',vStay' : ''};
       vec2 tfCell(float c,vec2 q){ return (vec2(mod(c,8.),7.-floor(c/8.))+q)*.125; }\n` + sh.vertexShader
       .replace('#include <uv_vertex>', `#include <uv_vertex>
         float role=floor(mid.w+.001),own=fract(mid.w); bool head=role==1.,stem=role==2.; vec3 at=(modelMatrix*vec4(instanceMatrix[3].xyz,1.)).xyz; float hw=max(.05,length(instanceMatrix[1].xyz)); vMix=0.; vUvB=vec2(0.); vUp=vec3(uv.y,own,hw);
@@ -48,7 +49,7 @@ export function nearPaint({ land, veil, wide, field, here, cardYaw, fightLow, ah
         else {
           tall=mid.y*(.80+.40*dice3); vec3 bud=vec3(mid.x,tall*press,mid.z); float spike=(abs(what.z-6.)<.5||abs(what.z-9.)<.5)?1.:0.,ball=abs(what.z-7.)<.5?1.:0.,cup=abs(what.z-2.)<.5?1.:0.;
           vec3 V=normalize(toCam+vec3(0.,-hw,0.)),A=normalize(vec3((dice-.5)*mix(1.15,.34,spike),${far ? '.62' : '.86'},(dice2-.5)*mix(1.15,.34,spike))+V*mix(${far ? '.62' : f(N.face)},.05,spike));
-          float size=what.w*${far ? '1.16' : f(N.size)}*(.70+.46*dice3)*mix(1.,.80,lane),c=clamp(dot(A,V),0.,1.); vec3 T=A-V*c; T=normalize(T+vec3(0.,.0001,.0001)); vec3 R=cross(T,V);
+          float size=what.w*${far ? melt ? '1.16*clamp(away*.0182,.52,1.)' /* the farther, the bigger: on the screen a head stays the same size, and where the real ones take over it is as small as they are */ : '1.16' : f(N.size)}*(.70+.46*dice3)*mix(1.,.80,lane),c=clamp(dot(A,V),0.,1.); vec3 T=A-V*c; T=normalize(T+vec3(0.,.0001,.0001)); vec3 R=cross(T,V);
           if(stem){ vec3 foot=vec3(mid.x*.42,-.05,mid.z*.42),line=I*(bud-foot); vec3 side=normalize(cross(line,V)); float wide=max(${f(N.stem)},away*.0010)*mix(1.25,.8,position.y); transformed=mix(foot,bud,position.y)+(side*position.x*wide*step(away,24.))*I/I2; tall*=position.y; vTint.rgb=mix(${v3(N.stemLow)},${v3(N.stemTop)},position.y)*(.80+.35*dice)*what.y; }
           else { float g=acos(c)/.392699,g0=min(3.,floor(g)); vMix=smoothstep(.18,.82,g-g0)+.0001; vMapUv=tfCell(what.z*5.+g0,uv); vUvB=tfCell(what.z*5.+g0+1.,uv);
             vec3 world=A*size*(spike*.98+ball*.62+cup*.46+.19*(1.-max(spike,max(ball,cup))))+(R*position.x+T*position.y)*size; transformed=bud+world*I/I2;
@@ -58,8 +59,9 @@ export function nearPaint({ land, veil, wide, field, here, cardYaw, fightLow, ah
         float w=sin(nTime*1.9+at.x*.5+at.z*.35+own*1.7)*.5+.5*sin(nTime*4.1+at.x*2.+own*5.); tall*=low; transformed.x+=tall*(.05*w+.24*gust); transformed.z+=tall*.03*sin(nTime*2.3+at.z*.9+own*4.); transformed.xz+=normalize(off+vec2(.01))*near*.6*tall;
         transformed*=smoothstep(1.4,3.6,away);                                 // nothing right in front of the lens
         ${veiled ? 'transformed*=1.-smoothstep(.05,.6,tfVeil(at));' : ''}
-        ${far ? `transformed*=smoothstep(18.,25.,length(off-vec2(0.,-${f(ahead || 0)})));` : `transformed*=1.-smoothstep(21.,27.,length((off-vec2(0.,-${f(ahead || 0)}))*vec2(1.,1.12)));`} }`);
-    sh.fragmentShader = 'varying vec4 vTint; varying vec3 vUp; varying vec2 vUvB; varying float vBelow,vMix;\n' + sh.fragmentShader.replace('#include <map_fragment>', `
+        ${melt ? `{ float d=length(off),r=fract(own*17.3+at.x*.317+at.z*.733); vStay=${far ? '1.-' : ''}smoothstep(0.,1.,(34.-d-8.*r)/3.4); transformed*=step(.002,vStay); }` : far ? `transformed*=smoothstep(18.,25.,length(off-vec2(0.,-${f(ahead || 0)})));` : `transformed*=1.-smoothstep(21.,27.,length((off-vec2(0.,-${f(ahead || 0)}))*vec2(1.,1.12)));`} }`);
+    sh.fragmentShader = 'varying vec4 vTint; varying vec3 vUp; varying vec2 vUvB; varying float vBelow,vMix;' + (melt ? 'varying float vStay;' : '') + '\n' + sh.fragmentShader.replace('#include <map_fragment>', `
+        ${melt ? `{ float d=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))); if(${far ? '1.-vStay>d' : 'vStay<=d'}) discard; }` : ''}
         { vec4 a=texture2D(map,vMapUv),b=texture2D(map,vUvB); vec4 K=mix(a,b,vMix);
         if(vTint.a>1.5) diffuseColor=vec4(vTint.rgb,1.);
         else if(vTint.a>.5){ float up=smoothstep(.0,.85,vUp.x),k=a.r; vec3 g=vTint.rgb; g=mix(g,g*mix(${v3(N.cool)},${v3(N.warm)},a.g)*1.9,.50); diffuseColor.a*=a.a; diffuseColor.rgb=g*mix(${v3(N.foot)}*2.,${v3(N.tip)}*2.,up)*(.74+.40*k); }          // from the color of the ground at the foot, a little darker, to a tip the sun shines through

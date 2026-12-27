@@ -9,10 +9,10 @@ import { flowerAt, FOOT } from '../../data/land/newvale/flora.js';
 import { cardYaw, fightLow } from '../bloom/cover.js';
 import { nearPlant, nearPaint, sheetReady } from '../bloom/coverNear.js';
 
-const CELL = .78, REACH = 27, MOST = 6600, BLOOMS = 3300, KINDS = Object.keys(SMALL), ID = Object.fromEntries(KINDS.map((k, i) => [k, i]));
+const CELL = .78, REACH = 34, MOST = 10400, BLOOMS = 5200, KINDS = Object.keys(SMALL), ID = Object.fromEntries(KINDS.map((k, i) => [k, i]));
 const GRASS = { meadow: [.36, .30, 1], shelf: [.42, .34, 1.1], top: [.40, .42, 1.15], wood: [.44, .40, 1.05], clearing: [.26, .16, .7] };          // how high the lawn is, how much higher in waves, how high its islands of long grass are
 export function createCover({ land, H, root, wide, lift }) {
-  const here = new THREE.Vector3(), [x0, z0, x1, z1] = land.bounds, field = new THREE.Vector4(x0, z0, x1 - x0, z1 - z0), paint = far => nearPaint({ land, veil: null, wide, here, cardYaw, fightLow, far, field, ahead: 0 });
+  const here = new THREE.Vector3(), [x0, z0, x1, z1] = land.bounds, field = new THREE.Vector4(x0, z0, x1 - x0, z1 - z0), paint = far => nearPaint({ land, veil: null, wide, here, cardYaw, fightLow, far, field, ahead: 0, melt: true });
   const near = paint(false), layer = (g, most, name) => { const what = new THREE.InstancedBufferAttribute(new Float32Array(most * 4), 4); what.setUsage(THREE.DynamicDrawUsage); g.setAttribute('what', what); const o = new THREE.InstancedMesh(g, near, most); o.frustumCulled = false; o.receiveShadow = true; o.count = 0; o.userData.painted = true; o.name = name; root.add(o); return { o, what, n: 0 }; };
   const grass = layer(nearPlant(3, 0), MOST, 'grass'), blooms = layer(nearPlant(2, 7, true), BLOOMS, 'blooms');
   // where nothing grows, worked out once: paths, water, the foot of buildings
@@ -51,7 +51,7 @@ export function createCover({ land, H, root, wide, lift }) {
     for (const L of [grass, blooms]) { L.o.count = L.n; for (const [a, w] of [[L.o.instanceMatrix, 16], [L.what, 4]]) { a.clearUpdateRanges(); a.addUpdateRange(0, Math.max(1, L.n) * w); a.needsUpdate = true; } }
   }
   // ---------- the pools far away: bigger clumps, in place from the start, one draw per square. They hand over to the real ones near the hero ----------
-  const far = paint(true), STEP = 2.0, squares = new Map(), G = nearPlant(1, 6), fields = [];
+  const far = paint(true), STEP = 2.0, squares = new Map(), G = nearPlant(1, 12), fields = [];
   for (let j = Math.ceil(z0 / STEP); j < z1 / STEP; j++) for (let i = Math.ceil(x0 / STEP); i < x1 / STEP; i++) { const x = (i + .8 * roll(i, j, 81)) * STEP, z = (j + .8 * roll(i, j, 82)) * STEP; if (H.groundAt(x, z) < 4) continue; const F = flowerAt(land.paintAt(x, z), x, z); if (!F || F.k < .45 || bare(x, z) || !flat(x, z, .66)) continue; const key = Math.floor(x / 50) + ',' + Math.floor(z / 50), K = SMALL[F.id]; if (!squares.has(key)) squares.set(key, []); squares.get(key).push({ x, z, y: H.groundAt(x, z) - .08, green: 13, s: 2.25 + .6 * roll(i, j, 83), tall: .42 * K.tall, a: (roll(i, j, 84) - .5) * 1.4, l: .94 + .14 * roll(i, j, 85), f: ID[F.id], size: K.size * 2.65 }); }
   for (const list of squares.values()) { const g = G.clone(), w = new THREE.InstancedBufferAttribute(new Float32Array(list.length * 4), 4), o = new THREE.InstancedMesh(g, far, list.length); g.setAttribute('what', w); list.forEach((v, n) => set(o, w, n, v)); o.computeBoundingSphere(); o.boundingSphere.radius += 2; o.userData.painted = true; o.matrixAutoUpdate = false; o.name = 'fields'; root.add(o); fields.push(o); }
   return { update, ready: sheetReady, frame(cam) { for (const o of fields) { const c = o.boundingSphere.center; o.visible = !o.userData.behind && Math.hypot(c.x - cam.position.x, c.z - cam.position.z) < 230; } }, big: () => fields };
