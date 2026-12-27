@@ -44,7 +44,7 @@ export const NEWVALE = {
   sea: -6, water: -.75, wild: ground, moon: [-.62, .60, .50], farFog: LOOK.fog.density, bossGround: ARENA.at,
   outline: null, coast: COAST, stream: STREAM, pond: POND, basins: BASINS, tunnels: TUNNELS,
   terraces: [], stairs: [PIER, ...BRIDGES].map(b => ({ id: b.id || 'pier', kind: 'ramp', w: b.w, skin: b.id ? 'path' : 'plank', rail: 0, pts: [[...b.a, b.h[0]], [...b.b, b.h[1]]] })), ramps: RAMPS, roads, bridges: [], plots: [], solids, plants, spots, secrets: [], overlooks: [], camps: [], bosses: [], finds: [], rides: [],
-  forbidden: [ring(POND.at, POND.r - 2.5), ring(COVE.at, COVE.r + 4)],
+  forbidden: [ring(POND.at, POND.r - 2.5), ring(COVE.at, COVE.r + 4), ring([-38, -222], 4, 12), ring([-137, -201], 4, 12), ring([-146, -195], 7, 12)],          // the last three: ledges in the northern wall nobody would get out of
   regions: [   // first match wins
     { id: 'clearing', name: 'The clearing', level: [1, 8], poly: ring(CLEARING.at, CLEARING.r + 4) }, { id: 'forest', name: 'The forest', level: [1, 8], poly: box(126, -160, 262, 116) }, { id: 'castle', name: 'The castle', level: [1, 8], poly: [[-170, -240], [170, -240], [170, -150], [104, -146], [50, -106], [0, -94], [-16, -66], [-48, -66], [-64, -96], [-120, -104], [-166, -150]] },
     { id: 'shelf', name: 'The high shelf', level: [1, 8], poly: box(-226, -160, 126, 14) }, { id: 'mill', name: 'Saffron Mill', level: [1, 8], poly: box(-110, 30, -44, 100) }, { id: 'meadow', name: 'The meadow', level: [1, 8], poly: box(-240, 0, 130, 140) }, { id: 'beach', name: 'The beach', level: [1, 8], poly: box(-320, -320, 320, 320) },

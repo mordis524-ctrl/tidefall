@@ -61,6 +61,8 @@ Shown to him on Dec 26, 3 pm. **He gives his go by pasting the start text into a
 **Claude's pick for the wow (9 out of 10, he hasn't answered):** the contrast. The Vale stays bright and pink, and above it stands a dark castle under its own storm cloud, one lit window, seen from nearly everywhere. The higher one climbs, the colder the light gets. Change light, color, sky and torn cloth first, not the building's shape.
 **Also seen:** he notices how things change size with distance. Those are the flowers: the far clumps shrink away between 25 and 18 m while the real ones grow between 27 and 21 m (js/land/bloom/coverNear.js). It saves drawing, not memory. Make the change harder to see.
 
+**His answer on the castle (Dec 26, 5:45 pm):** dark and menacing (dark stone, its own storm cloud with lightning now and then, one lit window, torn cloth, all detail still readable). **And not only the castle: most of the top level** becomes the one scary place, "a very creepy bad feel when you go up there". The world around it changes with it, trees and flowers too. The Vale below stays bright and pink.
+
 ## How it hangs together
 | What | Where |
 |---|---|

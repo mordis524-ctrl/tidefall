@@ -19,7 +19,7 @@ export const rockUniforms = () => ({ ...uniforms, ...shadeUniforms, grain: { val
 const ENDS = `#include <beginnormal_vertex>
   float tfEnd=0.; { float to=position.x<0.?ends.x:ends.y; if(to<8.){ tfEnd=smoothstep(.02,.46,abs(position.x))*(1.-color.g); float wide=length(instanceMatrix[0].xyz),flat_=sqrt(max(0.,1.-objectNormal.y*objectNormal.y)); objectNormal=normalize(mix(objectNormal,vec3(sin(to*.5)*wide*flat_,objectNormal.y,cos(to*.5)*flat_),tfEnd)); } }`;
 export function rockPaint(land, soil, kind) {          // kind: 'near' = instanced pieces of cliff, 'far' = many of them in one shape, 'loose' = rocks
-  const m = new THREE.MeshLambertMaterial(), [x0, z0, x1, z1] = land.bounds, near = kind === 'near', wall = kind !== 'loose'; m.name = 'valeRock'; m.customProgramCacheKey = () => 'tf-newvale-rock-' + kind;
+  const m = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide /* the pieces are open behind: from the side one would look through them into the sky */ }), [x0, z0, x1, z1] = land.bounds, near = kind === 'near', wall = kind !== 'loose'; m.name = 'valeRock'; m.customProgramCacheKey = () => 'tf-newvale-rock-' + kind;
   m.onBeforeCompile = sh => { Object.assign(sh.uniforms, rockUniforms(), { soil: { value: soil }, field: { value: new THREE.Vector4(x0, z0, x1 - x0, z1 - z0) } });
     sh.vertexShader = `attribute vec4 color; ${wall ? 'attribute vec2 inw;' : ''} ${near ? 'attribute vec2 ends;' : ''} varying vec4 vK; varying vec3 vP,vU; varying vec2 vIn;\n` + (near ? sh.vertexShader.replace('#include <beginnormal_vertex>', ENDS) : sh.vertexShader).replace('#include <begin_vertex>', `#include <begin_vertex>
       vK=color; vIn=${wall ? 'inw' : 'vec2(0.)'}; vP=position; vU=${near ? 'objectNormal; vK.r=mix(vK.r,.78,.7*tfEnd)' : 'normal'};
@@ -30,7 +30,7 @@ export function rockPaint(land, soil, kind) {          // kind: 'near' = instanc
       { vec3 U=normalize(vU); float reach=length(vViewPosition),tone=tfSkinFar(vP${wall ? '' : '*1.5'},U,reach),away=smoothstep(45.,140.,reach); vec3 c=tfWall(vP,U,tone,reach);
         vec2 tq=mix(vec2(vP.x+vP.z,vP.y*1.15),vP.xz,step(.55,abs(U.y))); float b=texture2D(grain,tq*.31).g,bl=texture2D(grain,tq*.6).r,g=smoothstep(.38,.60,vK.g+.55*(b-.5)+.35*(bl-.5)); vec2 sq=(vP.xz-vIn*1.9-field.xy)/field.zw; vec3 lawn=textureLod(soil,vec2(sq.x,1.-sq.y),2.).rgb*(.80+.9*(bl-.5)+.55*(b-.5)+.24*U.y);
         lawn=mix(c_moss*(.7+.6*bl),lawn,smoothstep(0.,.05,lawn.g-lawn.r)); g*=smoothstep(4.6,6.4,vP.y+(b-.5)*3.);          // turf only where grass can grow: down at the sea a rock is bare
-        c=mix(c*(1.-.45*smoothstep(.0,.5,g)*(1.-g)),lawn*.92,g); diffuseColor.rgb=c*tfShade(vP)*mix(mix(vec3(.40,.37,.56),vec3(1.05),vK.r),vec3(.90),${wall ? 'away*.7' : '0.'})*(1.+.14*g); }`)
+        c=mix(c*(1.-.45*smoothstep(.0,.5,g)*(1.-g)),lawn*.92,g); diffuseColor.rgb=c*tfShade(vP)*mix(mix(vec3(.40,.37,.56),vec3(1.05),vK.r),vec3(.90),${wall ? 'away*.7' : '0.'})*(1.+.14*g); if(!gl_FrontFacing) diffuseColor.rgb*=.55; }`)
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n{ vec3 lean=(viewMatrix*vec4(tfLean3,0.)).xyz; normal=normalize(normal+lean*.55*(1.-vK.g)); }')
       .replace('#include <opaque_fragment>', 'outgoingLight=mix(outgoingLight,tfAir,tfDeep(vP.y)*.30);\n#include <opaque_fragment>'); };
   return m;
