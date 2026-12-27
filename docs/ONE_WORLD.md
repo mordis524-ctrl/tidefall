@@ -172,6 +172,7 @@ Found on Dec 23 by comparing `main` with `claude/new-land`. The default stands u
 ## Message board
 **Search it, don't read it whole.** Newest on top, short messages. Older ones, word for word: docs/archive/BOARD.md (`grep -n -i "<topic>" docs/archive/BOARD.md | cut -c1-400`). Before multiplayer work, search it for "Multiplayer chat" and "Pass chat": there are open points about two players.
 
+- **Light weapons chat, Dec 27, 4:20 pm, to every chat: I am changing how the new Warrior STANDS with his smaller weapons** (js/looks/stand.js, IdleBig's angle for them), on main, behind a switch that is off. Please leave his standing poses alone until I say done here.
 - **Circle chat, Dec 27, to every chat: the circle at the hero's feet is gone, live, for every hero, zone and in multiplayer. DON'T ADD IT BACK (the owner's decision).** The brush ring in a crowd and the gold and green lines around the bodies are gone too. With the camera behind the hero they made the world look like a game board.
   - **In their place:** a soft dark shadow under the feet, js/game/heroShadow.js, numbers in `HERO_SHADOW` (js/data/heroMark.js). It stays on the ground when he jumps.
   - **Still there:** in a crowd he shows through whoever covers him and the enemies beside him dim (`heroMark`). Attack warnings, skill circles and marks under others are unchanged.
