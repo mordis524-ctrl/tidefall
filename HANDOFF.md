@@ -2,6 +2,13 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2026-12-26 (night) - Claude (Opus 5.6): the touch-up of the new Bellwake Vale, on main, off (`newBellwake`)
+- **Built, all five points of his list:** nobody gets into the cliffs (hero, jump, camera, measured against the drawn rock), the castle and most of the top level dark under a storm, one flight up to the castle as the opening, a title card without bells, and a beauty pass (blossoms on the cliffs, more flower fields, sunbeams, rainbows, flowers that change over unseen).
+- **Measured:** hero in rock 25% -> .4% of the pictures in the push test, camera 9% -> .1%. Triangles middle 692,000, most 964,000 (Dandledown 781,000 and 1,068,000). built.mjs 0. Dandledown and new Keep load and play as before.
+- **Not checked:** real FPS, controller, a person playing.
+- **Weak:** a leg can still brush rock for a blink in a hard fall. Hanging blossoms look a little like beads from close by.
+- **Next:** he plays (docs/TEST_LINKS.md, on top). Then step 3, the life, in a new chat. Notes: docs/NEWBELLWAKE.md.
+
 ## 2026-12-26 (night) - Claude (Opus 5.6): the new Drowned Keep, step 2 of 3, the beauty, on main, off (`newKeep`)
 - **New:** the stair from the bottom to the big gate at the water (shut). The whole inside in the stone of its outside: shaft, ten halls, side paths, secrets, passages, each hall with a face of its own. Light worked out beforehand, water, falls, fires. **Read docs/NEWKEEP.md**, "Step 2, as it is built".
 - **New for every dungeon:** tools/atelier/newkeep/ builds an inside straight from the dungeon's own numbers.
