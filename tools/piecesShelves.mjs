@@ -14,7 +14,7 @@ Written by \`node tools/pieces.mjs\` out of the model files. **Don't edit it by 
 ## Waiting, not in the game yet
 | Piece | Wide x deep x tall (m) | Triangles | Note |
 |---|---|---:|---|
-| Kiln House, the smokehouse (ChatGPT, Dec 26) | 7.4 x 6.1 x 9.3 | 9,976 | own, Bellwake's village. The owner has the files. Door and four hanging fish are loose. Colors of the door and the fish get calmer |
+| Kiln House, the smokehouse (ChatGPT, Dec 26) | 7.4 x 6.1 x 9.3 | 9,976 | own, Bellwake's village. File: branch `originals`, houses/KilnHouse.glb. Door and four hanging fish are loose. Colors of the door and the fish get calmer |
 `;
 const REDMOON = /^(ring_|check|wild_|tower_|seventeen|shepherd|longlegs|cat$|carving|knot_cave|late_room|local13|count_|merry_house|mendery|snug|monster_door|old_vinegar|forge$|marls_yard|long_table|sky_door|forty_cups|paper_boat|brass_line|last_)/;
 export const SHELVES = [

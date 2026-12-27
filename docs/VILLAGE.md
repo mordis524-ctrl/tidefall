@@ -1,5 +1,5 @@
 # The village of the new Bellwake Vale (planning, nothing built yet)
-He hasn't decided the points under "Open" yet (Dec 26, 9 pm: "We got a lot to decide on that"). **Plan with him first:** one question at a time, short, ideas rated out of 10. Then a drawing he can draw on, like for the Keep, then shape, beauty, life, with him playing after each step. Build only after he says go.
+He hasn't decided the points under "Open" yet. **Plan with him first:** one question at a time, short, ideas rated out of 10. Then a drawing he can draw on, like for the Keep, then shape, beauty, life, with him playing after each step. Build only after he says go.
 
 ## Decided by the owner
 - The village is **a zone of its own**, by the docks, with a clever way in (Dec 26, 11:12 am). From the meadow above one sees only its rooftops in the cove.
@@ -10,18 +10,22 @@ He hasn't decided the points under "Open" yet (Dec 26, 9 pm: "We got a lot to de
 - Background townspeople come from the free packs, important people are his own models.
 - Every town has its own living blacksmith and shopkeepers.
 
+## His ideas from Dec 26, 9:09 pm (his direction, details are talked through)
+- **The street comes down early, not after the Drowned Keep.** "You get that information in the village", so it feels like progress: the village sends you to the Keep.
+- **How it comes down:** the village is being attacked by something, you help fend it off, the people are grateful and lower the street to let you in. That is your first town.
+- **Impressive, not huge.** The first town of the game has to feel cool: good music, fun things happening, a lively town of people who talk.
+- **Shops for the first time.** You can sell what you have for some extra money. (Until now money had no purpose.)
+- **Maybe here you learn what you can do in the world** (crafting and so on), which you get on your own boat later, not yet.
+- It doesn't have to have everything, "but a thing or two".
+
 ## Ready to use
 - Eight homes, approved by him ("look good to me"): js/data/villageHomes.js, docs/PACKS.md "The village homes kit".
 - The boatbuilder's house, dock props, townspeople: docs/PACKS.md.
-- **Missing: the Kiln House.** Its files are only with the owner. He sends them when he has them at hand, nothing waits for it: leave a free place of about 9 x 8 m by the water.
+- The Kiln House: his file is on the branch `originals`, houses/KilnHouse.glb. Not in the game yet (calmer door and fish, smoke, fish that sway). It takes about 9 x 8 m, by the water.
 
 ## Open, in this order
-1. **When does the street come down?** Claude's picks, not his:
-   - up when you first arrive, a short first quest outside brings it down, and it **stays down for good: 9**. You see the village before you can go in, and the moment it falls is a moment to remember.
-   - always down: 5. Easy, but the best idea of the place is wasted.
-   - down only after the Drowned Keep: 3. The boat quest starts in the village, so he would be locked out of his own main story.
-2. Why did they pull it up? It has to fit the bad king in the castle or the wreck. (Never the words "Mad King" in the game.)
-3. Who lets you in, and what do you do for them? No plain fetch quest.
-4. How big, and which places does it need besides homes and the boatbuilder?
-5. What happens to the old town, Applebell Green? He said on Dec 22 it goes to Bellwake, on Dec 24 he opened that again.
+1. What attacks the village, and why did they pull the street up? It has to fit the bad king in the castle or the wreck. (Never the words "Mad King" in the game.)
+2. How does the fight go: outside the gate, on the beach, are villagers fighting next to you? Who speaks for the village afterwards?
+3. Which one or two special things does this town get first (shops, crafting shown for the first time, fun things going on)? What goes on the boat later?
+4. What happens to the old town, Applebell Green? He said on Dec 22 it goes to Bellwake, on Dec 24 he opened that again.
 Look into the story document before you ask, some of it may be written there already: https://claude.ai/artifact/8x7gjs8bn9aREVpqRVaepU
