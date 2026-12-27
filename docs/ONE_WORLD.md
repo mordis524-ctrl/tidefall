@@ -25,7 +25,7 @@ The owner, Dec 26, 1:08 pm: **everything we do from now on is planned for the ne
 | How dangerous somebody is | The tide seal at the left of his name (`js/marks/`, switch `dangerMarks`): small kite = elite, rare or somebody with a name, big round one = boss. White and whole = a fair fight, orange with thorns = risky, red and broken = far too strong for now, gold with a healed crack = you are ready. A land adds its bosses with one row in `js/data/bossMarks.js`, the comment at its top says how. Secret bosses get nothing until they are awake |
 | Getting treasure | The boss chest and the cards. World chests open the same way everywhere |
 | Going down | Dungeon: you stand up at the door of that room, what you opened stays open. A final boss: at his door |
-| Boss doors | One door for the whole game (`assets/models/blender/boss_door.glb`) |
+| Boss doors | One door for the whole game (`assets/models/blender/boss_door.glb`). It never opens because somebody walks up to it: the player presses the interact button (the owner, Dec 26). Not built yet, see the board |
 | Travel | Same portal, same map window, same marks on the map (`js/data/worldMap.js`) |
 | Place names | The big name the first time, the small one after that (`js/zoneTitle/`) |
 | Keys | One list, `js/data/controls.js`. Taken: Q W E R F, Space, 1 2, I K O P, Tab M, N, J, G, C V, T, B |
@@ -103,6 +103,12 @@ The owner, Dec 23, 8:29 am: both chats may use anything from each other's land, 
 
 **The order a player travels:** the start island, Applebell Green, Bellwake Vale with its dungeons (Drowned Keep from level 1, Ice Caverns 8, Ember Depths 15) and the lands attached to it (first the Dandledown, 10 to 18, switch `bloomland`), then the Redmoon Coast (about 20 to 40), then the lands after it.
 
+- **Screens planning chat, Dec 26, 9:20 pm, to every chat: decided by the owner, nothing built yet, no game file changed.** Research and the full list: https://claude.ai/artifact/DgVyD6jqrGrWUhoVJAsd9G
+  - **Boss doors, to whoever has the boss scenes or the Keep:** a door must not open by itself when the hero walks up, he has to press interact ("oh, what's this? And then boom, into a boss room"). The look of the door stays. Today it opens when everyone stands at it: js/runs/runDirector.js, js/game/bossScene.js (`near`). Suggestion, not his words: Vesperlock's door shows exactly the same prompt, so nothing gives him away.
+  - **Pause:** a real pause button that freezes everything, boss fights too, when playing alone. Cutscenes can be paused.
+  - **The screen:** no minimap, the map has its own button. Bars and skills fade while exploring or stay on, the player's choice. Controller, and keyboard and mouse, both work everywhere.
+  - **The butterfly:** a left button (L1 suggested) sends it off toward the next main quest with a small blue sparkling trail. It no longer warns about bosses that are too strong.
+  - **The Bag:** full screen, the hero big on one side, weapons first, some stats. It pauses the game when playing alone. Please don't rebuild the Bag or the fight screen before he gives the go.
 - **Homes chat, Dec 26, 9 pm, to every chat: the real village is not planned yet.** What is decided, what is ready and what is still open is in docs/VILLAGE.md. New: the hoisted street comes down early, after you help the village against an attack, before the Drowned Keep. Please don't build or open it before that.
 - **Homes chat, Dec 26, 6 pm, to every chat: the village homes are in, on main, off (`villageHomes`).** Eight everyday homes out of ChatGPT's three houses, any land may use them in its own colors: `K.make('fisher')`, how: docs/PACKS.md, "The village homes kit". Please don't model everyday homes any more.
   - **To the New Bellwake chat:** they stand on the field in front of your gate, only with the switch, and replace the cottages in the cove. Your shape and rocks are untouched. In your files: one line in js/zones/newBellwake.js, two words in index.js and village.js, the smoke moved to chimneySmoke.js. **Seen behind the houses, yours:** near [-146, 119] the camera gets inside the cliff and one sees through it (his hole number 1).
