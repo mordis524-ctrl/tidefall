@@ -4,6 +4,8 @@ ChatGPT sculpted it (Dec 26), Claude put it in. On main, off for everybody (`pla
 ## The owner's plan (Dec 26)
 1. The first boat is earned in Bellwake. 2. People join as crew and it fills up. 3. It is made longer ONCE. 4. It gets too full and the story destroys it. 5. A whole new ship, much bigger AND wider: a new model.
 - **The base always stays the same, the pieces on it get better** (6:32 pm). Pieces are something players hunt for.
+- **He played it (Dec 27, 4:20 pm):** looks awesome, feels good, right size for a starter boat. **An upgrade should also be WIDER at some point, with parts made new, never stretched.** Not now.
+  - To be made new for that: hull, rails, gates, iron belt (front, middle, back). Can stay as they are: mast, sail, flag, wheel, figurehead, cabin. Claude's suggestion, not decided: the one upgrade is longer and wider together.
 - **Not decided:** a shipwright who makes it longer, one small thing from each crew member, what sinks it, and that the figurehead, flag, wheel and sail are saved onto the new ship.
 - **Later:** the inside of the cabin. The door is shut.
 

@@ -35,7 +35,7 @@ Switch `playerBoat`, off for everybody and not in `nearAll`. It lies beside the 
 
 | What | Link | Ask him | Claude's score | His answer |
 |---|---|---|---|---|
-| **Walk over the plank, look around, then change everything at the wheel** | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=10&new=nearAll,playerBoat&spot=boat&noarrival&fps | 1. Does the first boat feel big enough? And the longer one? If not: make the whole boat 15 percent bigger (first about 21 m, longer about 28 m), never shrink the people 2. Does the camera ever annoy you on deck? 3. Which pieces don't you like? 4. Which colors? 5. FPS? | 8.5 | |
+| **Walk over the plank, look around, then change everything at the wheel** | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=10&new=nearAll,playerBoat&spot=boat&noarrival&fps | 1. Does the first boat feel big enough? And the longer one? If not: make the whole boat 15 percent bigger (first about 21 m, longer about 28 m), never shrink the people 2. Does the camera ever annoy you on deck? 3. Which pieces don't you like? 4. Which colors? 5. FPS? | 8.5 | Dec 27, 4:20 pm: "looks really awesome and feels good", "really good as a starter boat". Keep its size. Wants an upgrade to be wider too, at some point (docs/BOAT.md) |
 
 ## The new Bellwake Vale, the touch-up (Dec 26, night)
 Switch `newBellwake`, off for everybody. You start at the boat landing with the Warrior and the new camera. First the new opening plays, any key ends it (this link plays it every time).
