@@ -6,7 +6,7 @@
 - **New:** health and skills fade while exploring (Settings: fade or always, text size up to 200%), marble skills in the corner (PlayStation shape or a row of keys), buffs in words, a strength symbol on every enemy, four corners around the locked one, no small map. The Bag: hero big, both weapons beside each other with green and red arrows, one click equips, "More stats". **Read docs/NEW_SCREENS.md.**
 - **F and L1 are free** for the blue butterfly, Spin is on the right mouse button (only with the switch).
 - **Fixed for everybody with the new camera:** the hero stood crooked in the Bag; a second mouse button did nothing while the first was held.
-- **Checked:** tools/screens/fight.mjs and bag.mjs (real keys, mouse, pretend controller, four window shapes, words at 100 to 200%), built.mjs 0, the same workload as before (cost.mjs), tools/open/input.mjs with the switch off. **Not checked:** a person, real FPS, a real controller, two players, adblock.mjs (its module is missing).
+- **Checked:** tools/screens/fight.mjs and bag.mjs (real keys, mouse, pretend controller, four window shapes, words at 100 to 200%), built.mjs 0, the same workload as before (cost.mjs), tools/open/input.mjs with the switch off. **Not checked:** a person, real FPS, a real controller, two players, tools/pad/check.mjs (too slow here, stopped), adblock.mjs (its module is missing).
 - **Weak:** docs/POLISH_LIST.md. Score: fight 8.5, Bag 8.7, only my own.
 - **Next:** his answers (top of docs/TEST_LINKS.md). Then the abilities, 2 or 3 instead of 4, only talking first.
 
