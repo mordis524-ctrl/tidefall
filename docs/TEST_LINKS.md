@@ -3,6 +3,16 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 
 The live game asks for the password first.
 
+## Halfstorm, the island that was the new Bellwake Vale (Dec 26, 10:30 pm), newest
+Switch `newBellwake`, off for everybody.
+
+| What | Link | Ask him | Claude's score | His answer |
+|---|---|---|---|---|
+| **The new card and the butterfly opening** | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=10&new=nearAll,newBellwake&title=1&arrival=butterfly&fps | 1. The name? 2. The card? 3. This opening or the old one? 4. Is 41 seconds too long? | 9 card, 8.5 opening | |
+| **The old opening with the new letters** | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=10&new=nearAll,newBellwake&title=2&arrival&fps | only to compare | 7 | "doesn't show off enough stuff" (8:36 pm) |
+| **The cliffs at the Keep road** | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=10&new=nearAll,newBellwake&spot=arena&noarrival&fps | 1. Any window in the rock left? 2. Does the moss still grow when you walk closer? 3. FPS? | 8.7 | |
+| **The dandelions behind the castle** | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=10&new=nearAll,newBellwake&spot=crossing&noarrival&fps | Does it look like the way up to the Dandledown? | 9 | |
+
 ## Your own boat (Dec 26, night), newest
 Switch `playerBoat`, off for everybody and not in `nearAll`. It lies beside the pier of the new Bellwake. You start on the pier. At the boat's wheel a window changes every piece, the size and the colors. **He plays it on Dec 27** (his word, Dec 26, 10:11 pm).
 

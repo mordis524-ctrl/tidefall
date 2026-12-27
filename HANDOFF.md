@@ -2,6 +2,14 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2026-12-26 (10:30 pm) - Claude (Opus 5.6): Halfstorm (was the new Bellwake Vale): name, title card, cliffs, dandelions, a draft opening, on main, off (`newBellwake`)
+- **His walk, 8:36 pm, fixed:** grass that showed through cracks in the cliffs (grass-capped boulders stuck in the wall, lawn behind it), moss that "grew" when he came closer, dandelions that floated. Four small islands now climb to the Dandledown.
+- **New name, he let Claude pick:** Halfstorm. Only what players read changed, every id stays `newBellwake`. His idea for the card: storm on top, pink below (place_halfstorm.py).
+- **A draft opening:** `&arrival=butterfly`, the blue butterfly leads around the land, 41 s. The normal opening is the old flight.
+- **Checked:** newvale.mjs, both flights, built.mjs 0 (before the card), no page errors. 12 views: triangles middle 734,000 -> 764,000, most 961,000 -> 1,021,000 (Dandledown most 1,068,000). **Not checked:** a person, real FPS, clip and walk tests (rock shapes unchanged), adblock.mjs (its module is missing).
+- **Weak:** the story document and quests still say Bellwake. 41 s may be too long.
+- **Next:** his answers (top of docs/TEST_LINKS.md). Then step 3, the life. Notes: docs/NEWBELLWAKE.md.
+
 ## 2026-12-26 (night) - Claude (Opus 5.6): the hero's own boat, on main, off (`playerBoat`)
 - **New:** ChatGPT's boat out of loose pieces, beside the pier of the new Bellwake: walk over the plank, once around the deck, change every piece, the size and the colors at its wheel. **Read docs/BOAT.md.**
 - **Shared files touched:** js/openCamera/jump.js (`H.railed`: nobody jumps overboard, he is put back on deck), js/openCamera/index.js (any part of a land may offer `things()` to use), js/land/newvale/water.js (`H.bed`: water under the boat). Without the switch nothing changes.
@@ -236,14 +244,3 @@
 - **Not checked:** a real controller, a person playing, real FPS, sounds by ear, a blind score.
 - **Next:** his answers on top of docs/TEST_LINKS.md, then ChatGPT's three swords (`chat/closeup-weapons`).
 
-## 2026-12-25 (afternoon) - Claude (Opus 5.6): a camera behind the hero, 3-hit attacks and a jump, off (`openCamera`)
-- **New:** the test the owner asked for, only in the Dandledown, only the Warrior, only alone. What is in, how it hangs together, what it costs and what is next: docs/OPEN_CAMERA.md.
-- **Checked:** real key presses, mouse and a pretend controller (running, menus, edges, 300 jumps, dying, a camp of five, pressing, holding and switching), nothing missing behind hills in 60 views, six pages with the switch off.
-- **Not checked:** real FPS (no graphics card here), sounds by ear, a real controller, a person playing.
-- **Next:** docs/OPEN_CAMERA.md, "Next".
-
-## 2026-12-25 (afternoon) - Claude (Opus 5.6): looking out over the Dandledown, on main, off (`softHills`, `butterflyView`)
-- **New:** hills between the camera and the hero turn to mist and let clicks through, B carries the camera up with the blue butterfly, a title card, `&tilt` for a slightly lower camera. **Fixed without a switch (the land itself is off):** the seed at the entrance only takes him along after a click, clicks no longer land on the camera when it stands inside a hill, the blinking dandelions, the hero behind the ability bar on the balcony.
-- **Checked:** 80 hidden spots in the game (in sight on all, 1,358 of 1,364 clicks right), the ride, the view up, around and down, coming down when hit, `check.mjs bloomland`.
-- **Not checked:** real FPS, sounds by ear, two players, touch and pad.
-- **Next:** his answers on top of docs/TEST_LINKS.md. Not built, his ideas: rewards for finding all viewpoints of a zone, more height and depth (he wants to explore first).
