@@ -20,7 +20,7 @@ if '--grade' not in A:
         m,t,p=mat('depth'); t.nodes.clear(); cd=node(t,'ShaderNodeCameraData'); em=node(t,'ShaderNodeEmission'); o=node(t,'ShaderNodeOutputMaterial'); dv=node(t,'ShaderNodeMath',operation='DIVIDE'); dv.inputs[1].default_value=1000; t.links.new(cd.outputs['View Distance'],dv.inputs[0]); t.links.new(dv.outputs[0],em.inputs[0]); t.links.new(em.outputs[0],o.inputs[0])
         S.view_layers[0].material_override=m; n=S.cycles.samples; S.cycles.samples=8; S.cycles.use_denoising=False; bg=S.world.node_tree.nodes['World Output'].inputs[0].links[0]; fr=bg.from_socket; S.world.node_tree.links.remove(bg); go('depth',W); S.world.node_tree.links.new(fr,S.world.node_tree.nodes['World Output'].inputs[0]); S.view_layers[0].material_override=None; S.cycles.samples=n; S.cycles.use_denoising=True
     if 'full' in only: go('full',W)
-    if 'small' in only: go('small',round(W*.625),only=P['obs'])
+    if 'small' in only: go('small',int(arg('smallw',round(W*.625))),only=P['obs'])
     if 'light' in only: P['sweep'](); S.cycles.samples=max(16,S.cycles.samples*2//3); go('light',W)
     json.dump({k:v for k,v in P.items() if k in('fog','aura','exposure')},open(RAW/f'{name}.json','w'))
 if '--grade' not in A: import os; sys.stdout.flush(); os.execv(sys.executable,[sys.executable]+A+['--grade'])      # the paint-over starts with a clean memory

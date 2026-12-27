@@ -7,7 +7,7 @@ from stage import *
 import stage
 from types import SimpleNamespace
 from scipy.spatial import cKDTree
-HT=5.95; GAP=.20; PXM=64; X0,X1,Y0,Y1=-13.2,13.2,-6.9,10.6; CLIFF=.40
+HT=5.95; GAP=.20; PXM=64; FPX=118; X0,X1,Y0,Y1=-13.2,13.2,-6.9,10.6; CLIFF=.40
 CUTS=[(-7.45,-7.45),(-6.05,-5.25),(-3.90,-4.70),(-2.68,-2.48),(-.98,-1.12),(.50,.60),(2.30,2.18),(4.17,4.30),(5.92,5.82),(7.42,7.42)]      # x at the top and at the foot of every crack
 DEEP='17607a'; PIERCE=[]; CRATER=(3.24,0.,.42,.98); TOWN=(.54,-1.78,.86)
 WIDE=[0,.02,.0,.05,.06,.13,.02,.03,.04,0]      # some cracks opened further than others
@@ -32,20 +32,21 @@ def smooth(P,n=400):
     k,_=splprep(np.array(P,float).T,s=0); return np.array(splev(np.linspace(0,1,n),k)).T
 ROAD=smooth([(-7.4,-.02),(-6.7,.05),(-5.9,-.05),(-5.25,-.72),(-4.75,-.98),(-4.3,-.55),(-3.9,-.02),(-3.0,.05),(-2.3,-.06),(-1.5,.02),(-.75,.12),(0,-.06),(.8,.02),(1.6,-.02),(2.5,.06),(3.2,.02),(4.0,-.04),(4.7,.05),(5.4,-.02),(6.2,.08),(6.9,-.02),(7.2,.02)])
 RIVER=smooth([(-3.62,1.55),(-3.45,1.95),(-3.05,2.10),(-2.55,2.18),(-1.9,2.08),(-1.35,2.16),(-.75,2.12),(-.2,2.05),(.40,2.10),(.82,1.98),(.92,1.4),(.80,.75),(.86,.42)])
-def fields():
-    x=np.arange(X0,X1,1/PXM); y=np.arange(Y0,Y1,1/PXM); X,Y=np.meshgrid(x,y); X=X.astype(np.float32); Y=Y.astype(np.float32); F=SimpleNamespace(x=x,y=y,X=X,Y=Y)
+FINE=(-8.1,8.1,-3.5,3.5)
+def fields(px=PXM,box=(X0,X1,Y0,Y1)):
+    x=np.arange(box[0],box[1],1/px); y=np.arange(box[2],box[3],1/px); X,Y=np.meshgrid(x,y); X=X.astype(np.float32); Y=Y.astype(np.float32); F=SimpleNamespace(x=x,y=y,X=X,Y=Y,px=px,o=(box[0],box[2])); PX=px; OX=np.array([box[0],box[2]])
     wx=.13*noise2(X,Y,1.3,3,1)+.07*noise2(X,Y,5,2,2); wy=.13*noise2(X,Y,1.3,3,3)+.07*noise2(X,Y,5,2,4); A,T=X+wx,((Y+wy)/HT+.5)*4.4; F.id=np.full(X.shape,-1,np.int8)
     for i in range(9): F.id[letter(i,A,T)]=i
-    m=(F.id>=0).astype(np.uint8); F.sd=(cv2.distanceTransform(m,cv2.DIST_L2,5)-cv2.distanceTransform(1-m,cv2.DIST_L2,5))/PXM; F.sd=cv2.GaussianBlur(F.sd,(0,0),1.0)
+    m=(F.id>=0).astype(np.uint8); F.sd=(cv2.distanceTransform(m,cv2.DIST_L2,5)-cv2.distanceTransform(1-m,cv2.DIST_L2,5))/PX; F.sd=cv2.GaussianBlur(F.sd,(0,0),px/64)
     q=np.c_[X[::2,::2].ravel(),Y[::2,::2].ravel()]; up=lambda d:cv2.resize(d.reshape(X[::2,::2].shape).astype(np.float32),(X.shape[1],X.shape[0]))
     F.road=up(cKDTree(ROAD).query(q)[0]); F.river=up(cKDTree(RIVER).query(q)[0]); F.town=np.hypot(X-TOWN[0],Y-TOWN[1]); F.star=np.hypot((X-CRATER[0]),(Y-CRATER[1])*.62)
     # fine cracks running out from where the star came down
     cr=np.zeros(X.shape,np.float32); g=np.random.default_rng(5)
     for a in (2.55,2.95,3.45,3.8,.42,-.10,-.55,1.75,4.6):
         L_=g.uniform(1.6,4.4); n=int(L_/.16); r=np.linspace(.4,L_,n); w=a+np.cumsum(g.normal(size=n)*.055); P=np.c_[CRATER[0]+np.cos(w)*r,CRATER[1]+np.sin(w)*r*1.2]
-        for k in range(n-1): cv2.line(cr,tuple(int(v) for v in ((P[k]-[X0,Y0])*PXM*16)),tuple(int(v) for v in ((P[k+1]-[X0,Y0])*PXM*16)),1.,1 if k>n*.35 else 2,cv2.LINE_AA,4)
-    F.crack=cv2.GaussianBlur(cr,(0,0),.7)
-    F.n1=noise2(X,Y,.9,4,11); F.n2=noise2(X,Y,3.2,3,12); F.n3=noise2(X,Y,11,2,13); return F
+        for k in range(n-1): cv2.line(cr,tuple(int(v) for v in ((P[k]-OX)*PX*16)),tuple(int(v) for v in ((P[k+1]-OX)*PX*16)),1.,max(1,round((1 if k>n*.35 else 2)*px/64)),cv2.LINE_AA,4)
+    F.crack=cv2.GaussianBlur(cr,(0,0),.7*px/64)
+    F.n1=noise2(X,Y,.9,4,11); F.n2=noise2(X,Y,3.2,3,12); F.n3=noise2(X,Y,11,2,13); F.n4=noise2(X,Y,34,2,14); return F
 def biome(F,j,w=.45):
     """How much of each kind of country is here (0..1): they melt into each other from west to east."""
     return step(CUTS[j[0]][0]-w,CUTS[j[0]][0]+w,F.X+F.n1*1.2)*(1-step(CUTS[j[1]][0]-w,CUTS[j[1]][0]+w,F.X+F.n1*1.2))
@@ -63,19 +64,19 @@ def relief(F):
         d_=cKDTree(arm(pts)[0][:,:2]).query(np.c_[F.X[::4,::4].ravel(),F.Y[::4,::4].ravel()])[0].reshape(F.X[::4,::4].shape).astype(np.float32); d_=cv2.resize(d_,(F.X.shape[1],F.X.shape[0])); sea=sea-(sea+1.75)*step(r0*2.3,r0*1.15,d_)*(sea>-1.75)
     sea=np.where(np.hypot((F.X-CRATER[0])/.62,(F.Y-CRATER[1])/1.25)<1,-.30,sea); F.h=np.where(sd>0,land,np.minimum(sea,-.03)); return F.h
 def colors(F):
-    sd,n1,n2,n3=F.sd,F.n1,F.n2,F.n3; gy,gx=np.gradient(F.h,1/PXM); steep=np.hypot(gx,gy); v=np.clip(.5+.9*n2+.5*n3,0,1); mix=lambda a,b_,k:a*(1-k[...,None])+b_*k[...,None]
+    sd,n1,n2,n3=F.sd,F.n1,F.n2,F.n3; gy,gx=np.gradient(F.h,1/F.px); steep=np.hypot(gx,gy); v=np.clip(.5+.9*n2+.5*n3,0,1); mix=lambda a,b_,k:a*(1-k[...,None])+b_*k[...,None]
     grass=ramp(np.clip(v*.8+.1+.5*n1,0,1),even('5a6a3c 768048 98985a b8b070')); c=grass
     g=np.random.default_rng(3); ca,sa=cos(.35),sin(.35); U,V=(F.X*ca+F.Y*sa+.10*n1),(-F.X*sa+F.Y*ca+.16*np.sin(F.X*1.7))/.30; ky=np.floor(V).astype(int); wr=.24+.42*g.random(97)[ky%97]; U=U/wr+7.7*g.random(97)[ky%97]; kx=np.floor(U).astype(int); fx,fy=U-kx,V-ky; tone_=g.random((97,97)); t_=tone_[ky%97,kx%97]; plot=ramp(t_,even('7e8248 a89c54 ccb06c dcc68c 98925a 6e7a48')); plot=plot*(1+.10*np.sin(V*50*np.where(t_>.5,1,0)+U*62*np.where(t_>.5,0,1)))[...,None]; hedge=np.minimum(np.minimum(fx,1-fx)*wr,np.minimum(fy,1-fy)*.30); plot=mix(plot,hexc('56703a'),step(.020,.009,hedge)); farm=biome(F,(0,1),.3)*step(.08,.11,sd)*step(-.32,-.22,n1); c=mix(c,plot,np.clip(farm,0,1))
     high=biome(F,(2,3)); c=mix(c,ramp(v,even('5a7048 75845a 98a078')),high*.8); snow_=step(.24,.33,F.peak+.12*n2+.03*n3)*step(4.2,2.6,steep*(1-.5*step(.5,.9,F.peak))); rock_=ramp(np.clip(.5+n2+n3,0,1),even('6a6460 8e867c b4aa9a')); c=mix(c,rock_,step(.05,.14,F.peak+.05*n2)); c=mix(c,hexc('f4f6f4'),snow_)
     rust=biome(F,(3,4)); c=mix(c,ramp(v,even('7c6a42 9c8450 b89c64')),rust*.7); marsh=biome(F,(4,5),.12); c=mix(c,ramp(v,even('8c9478 b0b08c d2ccac')),marsh*.9); moor=biome(F,(5,6),.12); c=mix(c,ramp(v,even('4c5238 646444 80785a')),moor*.85); pool=marsh*step(.17,.20,noise2(F.X,F.Y,4.2,2,55))*step(.10,.16,sd)*step(.22,.30,F.road)*step(TOWN[2]+.05,TOWN[2]+.15,F.town); c=mix(c,hexc('5c8790'),pool)
-    town=step(TOWN[2]+.02,TOWN[2]-.04,F.town); c=mix(c,ramp(v,even('a89878 c0b08c d4c4a0')),town*.85); last=biome(F,(8,9)); c=mix(c,ramp(v,even('4e6e4c 6c8658 929e70')),last*.8); c=c*(1-.20*step(.06,.24,noise2(F.X,F.Y,.42,3,88)))[...,None]
+    town=step(TOWN[2]+.02,TOWN[2]-.04,F.town); c=mix(c,ramp(v,even('c4b490 dccba4 ecdfbc')),town*.85); last=biome(F,(8,9)); c=mix(c,ramp(v,even('4e6e4c 6c8658 929e70')),last*.8); c=c*(1-.20*step(.06,.24,noise2(F.X,F.Y,.42,3,88)))[...,None]
     s=F.star+.55*n1+.18*n2; ash=ramp(np.clip(.45+n2+.8*n3,0,1),even('2c2828 453e3a 645a50')); scorch=step(1.55,.62,s); dry=step(2.5,1.2,s); c=mix(c,ramp(v,even('86764a a4905a bca86e')),dry*.7*(1-last)); c=mix(c,ash,scorch*.95)
-    sand=F.beach*step(.30,.12,sd); c=mix(c,hexc('e8d8ac'),np.clip(sand,0,1)); c=mix(c,hexc('241f20'),np.clip(F.crack*1.5,0,1)*step(.0,.05,sd))
+    c=c*(1+.30*F.n4+.16*n3)[...,None]; sand=F.beach*step(.30,.12,sd); c=mix(c,hexc('e8d8ac'),np.clip(sand,0,1)); c=mix(c,hexc('241f20'),np.clip(F.crack*1.5,0,1)*step(.0,.05,sd))
     stone=ramp(np.clip(.55+.5*np.sin(F.h*46+n2*6)*.35+n3*.8,0,1),even('7a6a5c a8947c cdb998 e6d8ba')); stone=mix(stone,ash*1.15,step(1.5,.8,s)); cl=step(1.6,3.2,steep)*step(.16,.10,sd); c=mix(c,stone,cl)
     r=step(.066,.050,F.road+.02*n3); rc=ramp(np.clip(.6+n2+.6*n3,0,1),even('d8c496 ecdcb4 f8eed0')); c=mix(c,hexc('6e6040'),step(.092,.070,F.road)*.55); rgone=1-step(.98,.80,F.star+.10*n2); r*=rgone; c=mix(c,rc,r); w=step(.052,.036,F.river+.012*n3)*step(-3.75,-3.5,F.X); c=mix(c,hexc('eef0e0')*.55,step(.075,.05,F.river)*.4*step(-3.75,-3.5,F.X)); c=mix(c,ramp(np.clip(.5+n3+n2,0,1),even('4a7f92 6ea2ae a8ccce')),w)
     # under water: the drowned part of the same country, darker with every step down
     dp=np.clip(-F.h,0,3); under=ramp(np.clip(.5+n2*1.2+.6*n3,0,1),even('4a6a58 74906c a4b088')); under=mix(under,hexc('fff4d4')*1.0,r); under=under*(1+.5*noise2(F.X,F.Y,.6,3,71))[...,None]; road_=(r*np.clip(1-np.clip(-sd,0,9)*.9,0,1))[...,None]; fade=np.exp(-dp*np.array([3.3,1.45,1.15])[:,None,None]).transpose(1,2,0).astype(np.float32); u=lin(under)*fade*(1+1.3*road_)+lin(hexc(DEEP))*(1-fade); ex,ey=F.X-CRATER[0],F.Y-CRATER[1]-.13; hole=(np.hypot(ex/.60,ey/1.25)<1)&(sd<.02); er=np.hypot(ex,ey*1.0); ea=np.arctan2(ey,ex); iris=ramp(np.clip(.62-.55*abs(er-.34)/.34+.34*np.sin(ea*46+n2*9)*.4+.5*n3,0,1),even('1c1a10 5c4a1e a8842e e0bc58')); eye=mix(np.zeros_like(c)+hexc('0b1a20'),iris,step(.60,.52,er)); eye=mix(eye,hexc('c8d0c0')*.55,np.exp(-((er-.61)/.025)**2)*.5); bar=np.maximum(abs(ex)-.20,0); pup=step(.135,.105,np.hypot(bar,ey*(1+.5*abs(ex)))); eye=mix(eye,hexc('020506'),pup); u=np.where(hole[...,None],lin(eye)*2.6,u); land=lin(c); on=step(-.004,.004,sd)[...,None]; return land*on+u*(1-on)
-def at_(F,A,x,y): return A[np.clip(((np.asarray(y)-Y0)*PXM).astype(int),0,A.shape[0]-1),np.clip(((np.asarray(x)-X0)*PXM).astype(int),0,A.shape[1]-1)]
+def at_(F,A,x,y): return A[np.clip(((np.asarray(y)-F.o[1])*F.px).astype(int),0,A.shape[0]-1),np.clip(((np.asarray(x)-F.o[0])*F.px).astype(int),0,A.shape[1]-1)]
 def scatter(name,P,size,C,m,kind,seed=0):
     """Thousands of tiny trees as one mesh. kind: 'round' or 'pine'."""
     g=np.random.default_rng(seed); n=len(P); s=size*(.65+.7*g.random(n))
@@ -104,15 +105,15 @@ def build_town(F):
     for k in range(92):      # the wall
         a=k*tau/92; x,y=cx+R*cos(a),cy+R*sin(a)
         if land(x,y)>.03:
-            kit.box((x,H(x,y)+.055,-y),(.045,.15,.074),'wall',.58+.08*g.random(),.008,yaw=a)
+            kit.box((x,H(x,y)+.055,-y),(.058,.18,.074),'wall',.58+.08*g.random(),.008,yaw=a)
             if k%7==0: tower(x,H(x,y),y,.058,.23)
     done=[]
-    for r in (.24,.42,.60,.78):
-        n=int(tau*r/.155)
+    for r in (.24,.45,.66):
+        n=int(tau*r/.185)
         for k in range(n):
             a=k*tau/n+r*3; x,y=cx+r*cos(a),cy+r*sin(a)
             if land(x,y)<.075 or abs(((a-.9+pi)%tau)-pi)<.12: continue
-            house(x,y,H(x,y)-.01,a+pi/2+g.normal()*.08,.062*(.9+.3*g.random()),'tile' if g.random()<.8 else 'slate',k)
+            house(x,y,H(x,y)-.01,a+pi/2+g.normal()*.08,.080*(.9+.25*g.random()),'tile' if g.random()<.8 else 'slate',k)
     for (x,y),s in (((-5.0,-1.65),1),((-5.12,-1.95),1),((-6.95,1.25),1),((-6.9,-1.55),1),((-6.55,-2.15),1),((6.35,1.95),1),((6.1,-1.9),1),((6.45,-2.1),1),((-2.1,-1.5),1),((-2.15,.95),1)):
         for q in range(4):
             u,w=x+g.normal()*.13,y+g.normal()*.12
@@ -127,6 +128,12 @@ def piers(F):
         if s>-.03 or x-last<.085 or np.hypot(x-CRATER[0],y)<1.0 or abs(x)>7.2: continue
         last=x; h=g.uniform(.05,.22); [kit.box((x,h/2-.05,-y+q*.042),(.034,h+.1,.026),'wall',.66,.006,roll=g.normal()*.10,yaw=g.normal()*.2) for q in (-1,1)]
     piece(paint_mat(.9,.08,.05,name='pierm'))
+def spray():
+    """Drops thrown up where an arm breaks the surface."""
+    g=np.random.default_rng(17); V0,F0=kit.ico(1); P=[];R=[]
+    for x,y,r in PIERCE:
+        for _ in range(170): a=g.random()*tau; d=r+.02+.30*g.random()**2; P.append((x+cos(a)*d,.01+.26*g.random()**2.2*(1-(d-r)*2),-y+sin(a)*d)); R.append(.0045+.013*g.random()**2.5)
+    n=len(P); m,t,p=mat('spray',.4,.4); p.inputs['Base Color'].default_value=L('f4fbfa'); p.inputs['Emission Color'].default_value=L('dcefee'); p.inputs['Emission Strength'].default_value=.25; mesh('spray',(V0[None]*np.array(R)[:,None,None]+np.array(P)[:,None]).reshape(-1,3),(F0[None]+np.arange(n)[:,None,None]*len(V0)).reshape(-1,3),None,m,True)
 def lighthouse(F):
     x,y=7.10,.10
     while at_(F,F.sd,x,y)<.09: x-=.02
@@ -148,7 +155,7 @@ def arm(pts,n=260):
 def beast():
     """Something very big lies under the broken land. Mostly a dark shape; a few arms come up. The deeper a part is, the more it takes the color of the water."""
     V=[];C=[];F_=[];o=0; sk=lin(hexc('0a1216')); hi=lin(hexc('5a3a3c')); pale=lin(hexc('c8a894')); deep=lin(hexc(DEEP)); g=np.random.default_rng(31); V0,F0=kit.ico(1)
-    def tint(c,y): k=np.where(y<0,np.exp(np.minimum(y,0)*1.75),1.)[:,None]; return c*k+deep*.50*(1-k)
+    def tint(c,y): k=np.where(y<0,np.exp(np.minimum(y,0)*2.1),1.)[:,None]; return c*k+deep*.44*(1-k)
     for pts,r0 in ARMS:
         n,m=260,18; T_,u=arm(pts,n); P=np.c_[T_[:,0],T_[:,2],-T_[:,1]]; D=np.gradient(P,axis=0); D/=np.linalg.norm(D,axis=1)[:,None]; r=r0*(1-u)**.80*.92+.028; S_=np.cross(D,[0,1,0]); S_/=np.maximum(np.linalg.norm(S_,axis=1),1e-3)[:,None]; U=np.cross(S_,D); A=np.arange(m)*tau/m
         N=np.cos(A)[None,:,None]*S_[:,None]+np.sin(A)[None,:,None]*U[:,None]; bump=1+.05*np.sin(u*170)[:,None]*np.clip(np.sin(A),0,1)[None]; Q=P[:,None]+N*(r[:,None]*bump)[...,None]; w=np.clip(.25+.5*np.sin(A)[None]+.6*(kit.fbm((Q*3.2).reshape(-1,3),3).reshape(n,m)-.4),0,1)[...,None]; c=sk*(1-w)+hi*w; V.append(Q.reshape(-1,3)); C.append(tint(c.reshape(-1,3),Q[...,1].ravel())); I=np.arange(n*m).reshape(n,m)+o; J=np.c_[I,I[:,:1]]; F_.append(np.stack([J[:-1,:-1],J[:-1,1:],J[1:,1:],J[1:,:-1]],-1).reshape(-1,4)); o+=n*m
@@ -172,18 +179,19 @@ def boat(x,y,yaw,s):
     piece(paint_mat(.7,.15,.05,name='boatm'))
 def water(F,bx,by,yaw):
     """Clear sea with a thin line of surf round every piece, and one wake."""
-    k=2; X,Y=F.X[::k,::k],F.Y[::k,::k]; sd,n1,n2,n3=[a[::k,::k] for a in (F.sd,F.n1,F.n2,F.n3)]; o=-sd+.035*n2+.02*n3; foam=step(.018+.075*np.clip(n1+n2+.5,.12,1),.004,o)*(sd<.02)*np.clip(.72+.9*n2+.6*n3,.25,1); dx,dy=sin(yaw),cos(yaw); al=-((X-bx)*dx+(Y-by)*dy); ac=(X-bx)*dy-(Y-by)*dx; ln=np.clip(1-al/2.6,0,1)**1.3*(al>-.05); wk=np.exp(-((abs(ac)-.05-.20*al)/(.012+.018*np.clip(al,0,9)))**2)*ln*.55*step(-.35,.2,n2+n3)+np.exp(-(ac/(.05+.03*np.clip(al,0,9)))**2)*ln**2*.45*step(-.25,.25,n3+n2); 
-    for px,py,pr in PIERCE: q=np.hypot(X-px,(Y-py)*1.1)+.34*n2+.16*n3+.12*n1; foam=np.maximum(foam,np.clip(step(.13,.0,abs(q-pr-.02))*(.55+1.1*n3+.5*n2)+.55*step(.30,.05,abs(q-pr-.12))*step(.02,.16,n3+.5*n2),0,.95))
+    k=1; X,Y=F.X[::k,::k],F.Y[::k,::k]; sd,n1,n2,n3=[a[::k,::k] for a in (F.sd,F.n1,F.n2,F.n3)]; o=-sd+.035*n2+.02*n3; foam=step(.018+.075*np.clip(n1+n2+.5,.12,1),.004,o)*(sd<.02)*np.clip(.72+.9*n2+.6*n3,.25,1); dx,dy=sin(yaw),cos(yaw); al=-((X-bx)*dx+(Y-by)*dy); ac=(X-bx)*dy-(Y-by)*dx; ln=np.clip(1-al/2.6,0,1)**1.3*(al>-.05); wk=np.exp(-((abs(ac)-.05-.20*al)/(.012+.018*np.clip(al,0,9)))**2)*ln*.62*np.clip(.46+1.5*n3+.7*F.n4+.5*n2,0,1)+np.exp(-(ac/(.05+.03*np.clip(al,0,9)))**2)*ln**2*.50*np.clip(.45+1.3*n3+.6*F.n4,0,1); 
+    for px,py,pr in PIERCE: q=np.hypot(X-px,(Y-py)*1.1)+.34*n2+.16*n3+.12*n1; foam=np.maximum(foam,np.clip(step(.13,.0,abs(q-pr-.02))*(.55+1.1*n3+.5*n2+.9*F.n4)+.55*step(.30,.05,abs(q-pr-.12))*step(.02,.16,n3+.5*n2),0,.95))
     foam=np.maximum(foam,wk*(.7+.6*(n3+.3)))
     m,t,p=mat('water'); N=t.nodes; out=next(n for n in N if n.type=='OUTPUT_MATERIAL'); tr=node(t,'ShaderNodeBsdfTransparent'); gl=node(t,'ShaderNodeBsdfGlossy'); gl.inputs['Roughness'].default_value=.16; gl.inputs['Color'].default_value=L('dff0f4'); df=node(t,'ShaderNodeBsdfDiffuse'); df.inputs['Color'].default_value=L('fbfaf2'); fr=node(t,'ShaderNodeFresnel'); fr.inputs['IOR'].default_value=1.33; a=node(t,'ShaderNodeVertexColor',layer_name='paint'); m1=node(t,'ShaderNodeMixShader'); m2=node(t,'ShaderNodeMixShader')
     g=node(t,'ShaderNodeNewGeometry'); no=node(t,'ShaderNodeTexNoise'); no.inputs['Scale'].default_value=7.; no.inputs['Detail'].default_value=4; no.inputs['Distortion'].default_value=.6; t.links.new(g.outputs['Position'],no.inputs['Vector']); bu=node(t,'ShaderNodeBump'); bu.inputs['Strength'].default_value=.5; bu.inputs['Distance'].default_value=.035; t.links.new(no.outputs[0],bu.inputs['Height']); [t.links.new(bu.outputs[0],q.inputs['Normal']) for q in (gl,fr)]
     t.links.new(fr.outputs[0],m1.inputs[0]); t.links.new(tr.outputs[0],m1.inputs[1]); t.links.new(gl.outputs[0],m1.inputs[2]); t.links.new(a.outputs[1],m2.inputs[0]); t.links.new(m1.outputs[0],m2.inputs[1]); em=node(t,'ShaderNodeEmission'); em.inputs[0].default_value=L('eaf4f2'); em.inputs[1].default_value=.30; ad=node(t,'ShaderNodeAddShader'); t.links.new(df.outputs[0],ad.inputs[0]); t.links.new(em.outputs[0],ad.inputs[1]); t.links.new(ad.outputs[0],m2.inputs[2]); t.links.new(m2.outputs[0],out.inputs[0]); t.links.new(fr.outputs[0],m1.inputs[0])
     sheet_(np.stack([X,0*X+.002,-Y],-1),np.ones((*X.shape,3)),m,np.clip(foam,0,1),True)
-def sheet_(P,c,m,glow=None,smooth=True):
-    I=np.arange(P.shape[0]*P.shape[1]).reshape(P.shape[:2]); return mesh('sheet',P.reshape(-1,3),np.stack([I[:-1,:-1],I[:-1,1:],I[1:,1:],I[1:,:-1]],-1).reshape(-1,4),c.reshape(-1,3),m,smooth,None if glow is None else glow.ravel())
+def sheet_(P,c,m,glow=None,smooth=True,keep=None):
+    I=np.arange(P.shape[0]*P.shape[1]).reshape(P.shape[:2]); Q=np.stack([I[:-1,:-1],I[:-1,1:],I[1:,1:],I[1:,:-1]],-1).reshape(-1,4); Q=Q if keep is None else Q[keep.ravel()[Q].any(1)]; return mesh('sheet',P.reshape(-1,3),Q,c.reshape(-1,3),m,smooth,None if glow is None else glow.ravel())
 def build(samples):
     d=begin(22,samples=samples); el=radians(60); stage.aim(stage.S.camera,(0,d*1.045*sin(el),d*1.045*cos(el)),(0,0,-.05)); stage.S.cycles.transparent_max_bounces=12
     world(even('9fc4dc c4dbe6 e6ece8'),1.0,('9fbede',.58)); [add_ramp(k,s) for k,s in dict(soot='14100f 241d1a 3a302a 54483e 6e6254 8a7e6e',wall='6a5c4c 8c7c66 b4a286 d4c4a4 ece0c4 fbf4e0',tile='5a2a20 8a3e2a b25838 cc7448 e0966a f0c09a',slate='2c343c 445058 5e6c74 7e8c92 a2aeb0 ccd4d2',hull='2e1c12 543420 7e5230 a87442 cc9a60 ecca92',sail='a8906c c8b48c e0d0aa f0e6c8 faf4e0 ffffff').items()]
-    F=fields(); relief(F); sheet_(np.stack([F.X,F.h,-F.Y],-1),colors(F),paint_mat(.95,.06,.05,name='land')); m=paint_mat(.9,.08,.05,name='tiny'); grow(F,m); build_town(F); lighthouse(F); beast(); bx,by,yaw=-3.62,-3.78,.95; boat(bx,by,-yaw,.25); water(F,bx,by,yaw)
-    sun('key',(-.70,.47,-.30),'ffdcae',5.4,.012); piers(F); return dict(sheet=SimpleNamespace(m=np.zeros((900,1600),np.uint8)),obs=[],fog=('ffffff',0,1,0),aura=('000000',0,0),exposure=1.36,sweep=lambda:None)
+    W_=fields(); relief(W_); lm=paint_mat(.95,.06,.05,name='land'); cw=colors(W_); sheet_(np.stack([W_.X,np.where(np.hypot((W_.X-CRATER[0])/.62,(W_.Y-CRATER[1])/1.25)<1,-.7,np.where(W_.sd>0,-.07,W_.h)),-W_.Y],-1),cw,lm)      # the plain sheet lies just under the fine one
+    F=fields(FPX,FINE); relief(F); P_=np.stack([F.X,F.h,-F.Y],-1); c_=colors(F); pit=np.hypot((F.X-CRATER[0])/.60,(F.Y-CRATER[1])/1.22)<1; P_[...,1]=np.where(pit,P_[...,1],np.maximum(P_[...,1],-.03)); obs=[sheet_(P_,c_,lm,keep=(F.sd>-.004)|pit)]; old=set(bpy.context.scene.objects); m=paint_mat(.9,.08,.05,name='tiny'); grow(F,m); build_town(F); lighthouse(F); obs+=[o for o in bpy.context.scene.objects if o not in old and o.type=='MESH' and not o.name.startswith('pier')]; beast(); spray(); bx,by,yaw=-3.62,-3.78,.95; boat(bx,by,-yaw,.25); water(W_,bx,by,yaw)
+    sun('key',(-.70,.47,-.30),'ffdcae',5.4,.012); piers(F); return dict(sheet=SimpleNamespace(m=np.zeros((900,1600),np.uint8)),obs=obs,fog=('ffffff',0,1,0),aura=('000000',0,0),exposure=1.36,sweep=lambda:None)
 GRADE=dict(q=84,sat=1.04,contrast=.05,bloom=.03,corner='04141f',vignette=.30)
