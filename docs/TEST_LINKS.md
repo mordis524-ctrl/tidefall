@@ -6,6 +6,14 @@ The live game asks for the password first.
 ## How to test with him (his word, Dec 24, 9:56 am)
 When he says he is home and ready: send **one item at a time**, with its full link and its question, nothing else. He plays, he answers, you write his answer behind the item here, then send the next one. No long lists, no screenshots. **Changed by him, Dec 26, 9:43 am, to go faster: about four questions at a time as bullet points, and an answer from you only where one is needed.** For weapons and gear: one link with everything already in the Bag, so he can switch himself. Start with the demo (table below), then go down the list from the night. Turn a switch on only when he says yes.
 
+## The village homes, ChatGPT's kit (Dec 26, evening), newest
+Switch `villageHomes`, off for everybody and not in `nearAll`. Eight homes out of three houses, on the field in front of the village gate, only for this test. The same homes are the rooftops in the cove behind the gate.
+
+| What | Link | Ask him | Claude's score | His answer |
+|---|---|---|---|---|
+| **Walk through the little street** (you start on it). Then run up to the meadow and look down on the roofs | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=10&new=nearAll,villageHomes&spot=homes&noarrival&fps | 1. Is the size right next to him? 2. Does the camera behave between the houses? 3. Which of the eight don't you like? 4. FPS? 5. Is the three-floor house too tall for a fishing village? | 9 | |
+| **All eight next to each other**, also from behind and with light in the windows | https://mordis524-ctrl.github.io/tidefall/pack-village-test.html?show=homes | Which colors would you change? | | |
+
 ## The new Bellwake Vale, step 2: the beauty (Dec 26, evening)
 Switch `newBellwake`, off for everybody. You start at the boat landing with the Warrior and the new camera. First the land shows itself, any key ends that (it plays once per hero, `&arrival` behind the link plays it again). No creatures, chests or people yet, on purpose.
 

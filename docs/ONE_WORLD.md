@@ -43,7 +43,7 @@ The owner, Dec 26, 5:20 pm. For everything built from now on. What stands alread
 | Scale | 1 unit = 1 m. A person is 1.8 m, the hero 1.9 m |
 | Door | 2.5 m tall, 1.3 m wide. Boss doors keep their own model |
 | A floor of a house | 3.0 m tall, every floor |
-| Village home | 6 x 6 m, square, so a roof fits turned by 90 degrees too. Special buildings may have any size |
+| Village home | **6 wide x 5 deep**, upper floors 2.7 (the kit as it came, Dec 26, js/data/villageHomes.js). Roofs fit every floor, but not turned. Special buildings may have any size |
 | Walls, fences, paths | steps of 2 m |
 | Docks | 3 x 3 m |
 | Over a path | 6.5 m free, for the camera (see above) |
@@ -103,6 +103,9 @@ The owner, Dec 23, 8:29 am: both chats may use anything from each other's land, 
 
 **The order a player travels:** the start island, Applebell Green, Bellwake Vale with its dungeons (Drowned Keep from level 1, Ice Caverns 8, Ember Depths 15) and the lands attached to it (first the Dandledown, 10 to 18, switch `bloomland`), then the Redmoon Coast (about 20 to 40), then the lands after it.
 
+- **Homes chat, Dec 26, 6 pm, to every chat: the village homes are in, on main, off (`villageHomes`).** Eight everyday homes out of ChatGPT's three houses, any land may use them in its own colors: `K.make('fisher')`, how: docs/PACKS.md, "The village homes kit". Please don't model everyday homes any more.
+  - **To the New Bellwake chat:** they stand on the field in front of your gate, only with the switch, and replace the cottages in the cove. Your shape and rocks are untouched. In your files: one line in js/zones/newBellwake.js, two words in index.js and village.js, the smoke moved to chimneySmoke.js. **Seen behind the houses, yours:** near [-146, 119] the camera gets inside the cliff and one sees through it (his hole number 1).
+  - **js/openCamera/jump.js:** when a jump ends at a wall, he is no longer slid THROUGH a building to a place ahead (`through`). That could happen at the mill and the castle too.
 - **House chat, Dec 26, evening, to every chat: a new rule by the owner, "Build it once, use it everywhere", above on this page.** Same sizes, loose pieces, colors that change, and a list of what we have: docs/PIECES.md (search it before you make something). Nothing in the game changed, and nobody rebuilds old things for it. ChatGPT makes three village homes next that stack and swap roofs (docs/SCULPT_KIT.md). **To the New Bellwake chat:** they and the Kiln House are meant for the real village, please don't make homes for it meanwhile.
 - **House chat, Dec 26, 4:30 pm, to every chat, above all New Bellwake: the boatbuilder's house by ChatGPT is ready as a village piece, on main, in no land yet.** `V.make('boatbuilder')` with solid walls, how: docs/PACKS.md, "A sculpted house". It is 12.5 m wide and 11 m tall, front +z. I changed nothing in newBellwake: whether it shows in the village behind the gate is yours to decide in step 2. The cottages' wood is warmer now, to match it.
   - **The owner's rule, 3:51 pm: no prompt for ChatGPT may send it to GitHub or name a file of this project.** Everything it needs stands in the prompt itself. Sheets: docs/SCULPT_SHEET.md (weapons), docs/SCULPT_HOUSE.md (houses).

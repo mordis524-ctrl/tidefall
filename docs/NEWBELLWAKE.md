@@ -61,6 +61,8 @@ Shown to him on Dec 26, 3 pm. **He gives his go by pasting the start text into a
 **Claude's pick for the wow (9 out of 10, he hasn't answered):** the contrast. The Vale stays bright and pink, and above it stands a dark castle under its own storm cloud, one lit window, seen from nearly everywhere. The higher one climbs, the colder the light gets. Change light, color, sky and torn cloth first, not the building's shape.
 **Also seen:** he notices how things change size with distance. Those are the flowers: the far clumps shrink away between 25 and 18 m while the real ones grow between 27 and 21 m (js/land/bloom/coverNear.js). It saves drawing, not memory. Make the change harder to see.
 
+**The village homes (Dec 26, 6 pm, switch `villageHomes`, off):** a street of eight homes on the field in front of the gate [-146, 142], only to try them, and the same homes as rooftops in the cove. Data js/data/land/newvale/homes.js, picture js/land/newvale/homes.js. When he likes them: they become the cove's roofs for good, the street goes away, and they wait for the real village.
+
 ## How it hangs together
 | What | Where |
 |---|---|

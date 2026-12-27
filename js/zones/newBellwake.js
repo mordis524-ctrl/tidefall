@@ -3,6 +3,9 @@ import { NEWVALE as land } from '../data/land/newvale/land.js';
 import { bakeHeights, inPoly } from '../land/heights.js';
 import { withTunnels } from '../land/tunnels.js';
 import { ZONE_LOOKS } from '../data/zoneLooks.js';
+import { NEW } from '../data/newLooks.js'; import { settle } from '../data/land/newvale/homes.js';
+
+if (NEW.villageHomes) settle(land);          // HOMES: eight homes on the field by the village gate, to walk around them
 
 const H = withTunnels(bakeHeights(land), land.tunnels), me = { hero: null };
 ZONE_LOOKS.newBellwake = land.look;

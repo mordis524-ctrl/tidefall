@@ -2,6 +2,14 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2026-12-26 (6 pm) - Claude (Opus 5.6): the village homes kit, on main, off (`villageHomes`)
+- **New:** ChatGPT's three houses are 11 loose pieces now, and eight homes put together from them (js/data/villageHomes.js, js/packs/homes.js). One picture and one paint for all, a whole street is one drawing. The balcony got a glass door.
+- **Where:** a street to walk around in on the field by the new Bellwake's village gate, with level ground under each home, and the rooftops in the cove.
+- **Fixed for everybody with the new camera:** a jump that ended at a wall could slide the hero through a building (js/openCamera/jump.js, `through`).
+- **Checked:** tools/open/homes.mjs (around every home, 210 pushes and 262 jumps against the walls, 712 camera spots), 260 jumps on the cliffs, newvale.mjs, built.mjs 0. Pictures 560,000 to 840,000 triangles. **Not checked:** a person, real FPS, adblock.mjs.
+- **Weak:** footprint 6 x 5 instead of 6 x 6, roofs can't be turned. Score 9.
+- **Next:** his answers (top of docs/TEST_LINKS.md). Then the Kiln House the same way, then the plan for the real village.
+
 ## 2026-12-26 (evening) - Claude (Opus 5.6): the rule "Build it once, use it everywhere", notes only, no game file touched
 - **New:** the rule with one set of sizes (docs/ONE_WORLD.md), the list of all building pieces we have (docs/PIECES.md, written by `node tools/pieces.mjs`, words in tools/piecesShelves.mjs), the short rules for ChatGPT and the prompt for three village homes that stack (docs/SCULPT_KIT.md).
 - **Checked:** sizes come from the model files. **Not checked:** pieces that exist only in code are not in the list.
@@ -228,13 +236,3 @@
 - **Checked:** the whole trip, the film to its end, the ledge on foot, no program built in play, and with the switch off six pages side by side with the old `main`: the same.
 - **Not checked:** real FPS (up to 60% more triangles in front of the crack than before), a person playing, sounds by ear, two players. What can go wrong for two: message board in docs/ONE_WORLD.md.
 - **Next:** his answers on top of docs/TEST_LINKS.md.
-
-## 2026-12-25 (morning) - Claude (Opus 5.6): the Rogue and the Warrior run in their own way, on main, off (`heroRuns`)
-- **Before:** both borrowed the Summoner's run with only the arms changed. Feet on one line, upright, the Warrior's hands on his hips, a dagger in front of the Rogue's face, big swords pushed ahead like a lance, and the feet slid.
-- **New:** a run each, made from scratch: `RunOwn` (one weapon), `RunBig` (very big weapons trail behind him), `DualRunOwn` (one in each hand). A foot that is down stays where it is (5.6 m/s against the 5.65 it needs). Every run starts with the same step. All old clips are untouched (compared key by key).
-- **Files:** `tools/blender-heroes/rig/runs.py` (every number, **run it last, after stances.py**, with `--raw`), played by js/looks/stand.js and js/looks/dualWield.js. Checks: `node tools/heroes/run-sheet.mjs` (pictures and foot speed), `node tools/heroes/run-check.mjs` (every weapon, and jumps between stand, run and hit).
-- **Found on the way:** the big hammers, the greatsword and the claymore went up to 30 cm through the floor with an ordinary carry. With the switch on, anything that reaches farther than 1.15 m is carried and held like a very big sword (`LONG` in stand.js). Without the switch the Warhammer's head still stands 14 cm in the floor when he stands (live today); with the switch it is 6 cm, not solved.
-- **Scores, blind, still pictures, a fresh helper each time:** next to the old runs, unlabeled, the new one was chosen 8 times out of 8 (old 4 to 6.5, new 7 to 8). Alone at the end: one sword 7.5, Rogue 7, two swords 7, very big sword 6.5. **Under the bar of 8, so it stays off.** What is weak: docs/POLISH_LIST.md.
-- **Checked:** all 14 Warrior weapons, 5 daggers, the pairs a Gladiator can hold: nothing touches a leg, the face or the floor; hitting while running; the quick dodge with both heroes; running in the Keep and Bellwake; Applebell with the switch off; no page errors.
-- **Not checked:** motion by eye, a person playing, real FPS, two players, the shield while running. **Not touched:** speed, damage, attacks, standing, Mage, Ranger, Summoner, and the two-handed moves behind `twoHands` (their legs are still the old run).
-- **Needs owner review:** he tries it (links in docs/TEST_LINKS.md). Three tries at the arms are used up; next is his eye, then more lean and more weight.

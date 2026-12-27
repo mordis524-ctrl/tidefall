@@ -70,4 +70,12 @@ Village: yes, a lot. People for the crowd: yes. Sword moves: yes, as a base for 
   - **Changed on ChatGPT's file:** curves shaded soft, the two big doors cut apart, all three doors turn on their hinges, the boat moved 1.6 m back so one can walk all around it.
   - **Weak:** the big doors are too short to shut (1.5 m each, the way in is 5.8 m), so the shop stands open. Nobody can climb the stairs, and behind the red door is only wall.
   - **The next one:** `python3 -I tools/atelier/packs/house.py`, then `node tools/atelier/packs/pack.mjs house:<name>`, both explain themselves at the top. The prompt for ChatGPT: docs/SCULPT_HOUSE.md. Its .blend goes to the branch `originals`, folder houses/.
+- **The village homes kit** (ChatGPT's three houses, Dec 26, **9 out of 10** in the game; 11 pieces, 498 KB with the picture, was 4.4 MB):
+  - `const K = await loadHomes(); K.make('fisher')` in js/packs/homes.js. Eight homes: `HOMES` in js/data/villageHomes.js. A new home = one more row there: floors from the ground up, a roof, extras, colors. `lit: true` = light in the windows, `home.door` turns on its hinge.
+  - **All homes share one picture and one paint.** Colors sit in the points of the shape, so a whole street melts into ONE drawing (`melt: true`, js/land/newvale/homes.js). 5,500 to 10,100 triangles each.
+  - **Solid:** `homeWalls(name, [x, z], yaw)`, give each box `top`. Every block has a core and a wider `slim` box: feet have to stop before the core, or a jump at the wall takes him for standing on the roof.
+  - **They need level ground:** `padded` in js/data/land/newvale/homes.js shows how a land gets it.
+  - **Changed on ChatGPT's file:** a glass door on the balcony (it stands in front of the window), one picture of grain only, the plank walls of house 3 got a square of their own.
+  - **Weak:** the footprint is 6 x 5, not 6 x 6 as asked, so roofs can't be turned. Upper floors are 2.7 tall, not 3.0. Only one of porch and balcony over a door. The crate in the shed is plain. Every home has the same door and window shapes.
+  - Again: tools/atelier/packs/homes.py, then `pack.mjs homes`. Test: `node tools/open/homes.mjs`.
 - **Made again with:** tools/atelier/packs/ (people.py, village.py, moves.json, pack.mjs; how to call them stands at the top of each).

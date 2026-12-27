@@ -13,10 +13,9 @@ Written by `node tools/pieces.mjs` out of the model files. **Don't edit it by ha
 | Piece | Wide x deep x tall (m) | Triangles | Note |
 |---|---|---:|---|
 | Kiln House, the smokehouse (ChatGPT, Dec 26) | 7.4 x 6.1 x 9.3 | 9,976 | own, Bellwake's village. The owner has the files. Door and four hanging fish are loose. Colors of the door and the fish get calmer |
-| Village house kit: 3 homes that stack (ChatGPT) | 6 x 6, floors 3.0 | - | Prompt: docs/SCULPT_KIT.md. Meant for most homes in the game |
 
 ## Village houses and dock things
-The everyday village. Cottages and props from free packs (CC0), the boatbuilder from ChatGPT. Every color can be changed.
+The everyday village. **ground1 to shed = the village homes kit**, most homes of the game are put together from it: js/packs/homes.js, js/data/villageHomes.js. Cottages and props from free packs (CC0), the boatbuilder from ChatGPT. Every color can be changed.
 
 Folder: `assets/models/packs/village/`. Use: `V.make(name)` in js/packs/village.js, colors js/data/packVillage.js, more in docs/PACKS.md.
 
@@ -26,6 +25,17 @@ Folder: `assets/models/packs/village/`. Use: `V.make(name)` in js/packs/village.
 | cottage_long | 6.4 x 7.7 x 6.7 | 7,394 | body 4 m wide | cottage_long.glb |
 | cottage_small | 5.6 x 5.7 x 6.7 | 4,298 | body 4 m wide | cottage_small.glb |
 | cottage_tall | 5.7 x 7.0 x 9.7 | 7,922 | body 4 m wide | cottage_tall.glb |
+| balcony | 3.4 x 1.4 x 2.4 | 1,300 | homes kit | homes.glb |
+| door | 1.2 x 0.2 x 2.5 | 228 | homes kit | homes.glb |
+| ground1 | 6.7 x 5.7 x 3.0 | 2,660 | homes kit: plaster | homes.glb |
+| ground2 | 6.8 x 5.8 x 3.0 | 2,470 | homes kit: stone | homes.glb |
+| ground3 | 6.7 x 5.7 x 3.0 | 2,140 | homes kit: planks | homes.glb |
+| porch | 2.8 x 1.5 x 3.0 | 612 | homes kit | homes.glb |
+| roof1 | 7.3 x 6.6 x 4.9 | 3,170 | homes kit | homes.glb |
+| roof2 | 7.3 x 6.6 x 5.1 | 2,539 | homes kit | homes.glb |
+| roof3 | 7.9 x 6.7 x 2.6 | 1,934 | homes kit | homes.glb |
+| shed | 2.3 x 4.5 x 3.0 | 2,178 | homes kit | homes.glb |
+| upper | 6.6 x 5.7 x 2.7 | 972 | homes kit: upper floor | homes.glb |
 | barrel | 0.7 x 0.7 x 0.9 | 824 |  | props.glb |
 | barrel_rack | 1.4 x 0.7 x 1.3 | 2,676 |  | props.glb |
 | bucket | 0.4 x 0.4 x 0.3 | 976 |  | props.glb |
