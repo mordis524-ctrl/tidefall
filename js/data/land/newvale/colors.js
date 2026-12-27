@@ -32,7 +32,7 @@ export const TREE = { bark: '#6a4660', grain: '#b07a78', moss: '#5aa56a', shade:
   leaf:    { steps: ['#0f464c', '#186a5c', '#2f9462', '#62ba62', '#9cd870', '#dcf49c'], heart: '#d8f08a' },          // undergrowth
   fern:    { steps: ['#0c3a58', '#125f6c', '#1f8c78', '#4ab67e', '#8ad88a', '#cdf0a4'], heart: '#d8f08a' },
 } };
-export const AIR = { top: '#3f63d6', mid: '#7ea8f2', low: '#ffdcb0', rose: '#f3bfd0', warm: '#ffdf9c', cloud: '#fff6ea', cloudShade: '#a99ad8', puff: '#fff4dc', petal: ['#ff9cc0', '#ffd0dc', '#b8d878'] };
+export const AIR = { top: '#3f63d6', mid: '#7ea8f2', low: '#ffdcb0', rose: '#f3bfd0', warm: '#ffdf9c', cloud: '#fff6ea', cloudShade: '#a99ad8', petal: ['#ff9cc0', '#ffd0dc', '#b8d878'] };
 // The castle level is the one bad place of this land: how light, air and sky change on the way up (js/land/newvale/gloom.js). from, full = meters above the sea where it begins and where it is all there
 export const GLOOM = {
   from: 50, full: 67, light: '#83829c', fade: .62, ash: '#b9b6c6',          // what everything up there is multiplied with, how much color it loses, what drifts in the air

@@ -5,12 +5,13 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { CLIFFS, SCREE } from '../../data/land/newvale/rocks.js';
 import { BOULDERS } from '../../data/land/newvale/things.js';
-import { rockPaint } from './rock.js';
+import { rockPaint, SWAP } from './rock.js';
 import { stoneSkin } from '../bloom/rock.js';
+import { walled } from './walled.js';
 import { loadPiece } from './masonry.js';
 import { kindOf, wallAt, screeAt, boulderAt } from './rockSolid.js';          // where each piece stands: the same numbers stop the hero and the camera
 
-const SQUARE = 50, ROCKS = new URL('../../../assets/models/blender/bloomland/rocks.glb', import.meta.url).href, square = (x, z) => Math.floor(x / SQUARE) + ',' + Math.floor(z / SQUARE);
+const SQUARE = 50, PIECE = 9 /* meters a piece reaches beyond the point it is measured from */, ROCKS = new URL('../../../assets/models/blender/bloomland/rocks.glb', import.meta.url).href, square = (x, z) => Math.floor(x / SQUARE) + ',' + Math.floor(z / SQUARE);
 function neighbors(L) {          // who stands next to whom, and how far is he turned? [left, right], 9 = nobody: the light runs on from one to the other
   const end = (c, e) => [c[0] + e * .5 * c[8] * Math.cos(c[6]), c[2] - e * .5 * c[8] * Math.sin(c[6])], ends = L.flatMap((c, i) => [-1, 1].map(e => [...end(c, e), i, e])), cells = new Map(), key = (x, z) => Math.floor(x / 5) + ',' + Math.floor(z / 5), out = L.map(() => [9, 9]);
   for (const q of ends) { const k = key(q[0], q[1]); if (!cells.has(k)) cells.set(k, []); cells.get(k).push(q); }
@@ -33,14 +34,14 @@ export function createCliffs({ land, H, root, wide }) {
   }).catch(e => { console.warn('cliffs:', e.message); ready++; });
   new GLTFLoader().load(ROCKS, ({ scene }) => {
     const G = {}, sets = new Map(); scene.traverse(o => { if (o.isMesh) G[o.name.replace(/\W.*/, '')] = o.geometry; });
-    const put = (k, x, z, m) => { const id = k + ':' + square(x, z); if (!sets.has(id)) sets.set(id, []); sets.get(id).push(m); };
+    const put = (k, x, z, m, y) => { const id = k + ':' + square(x, z); if (!sets.has(id)) sets.set(id, []); sets.get(id).push([m, walled(x, z, y) > 0 ? 1 : 0]); };          // stuck in a wall: no grass on it, or it shows through the cracks like a meadow behind the cliff
     const m12 = m => new THREE.Matrix4().set(m[0], m[3], m[6], m[9], m[1], m[4], m[7], m[10], m[2], m[5], m[8], m[11], 0, 0, 0, 1);
-    SCREE.forEach((c, i) => { const [k, m] = screeAt(c, i); put(k, c[0], c[1], m12(m)); });
-    BOULDERS.forEach((c, i) => { const [k, m] = boulderAt(c, i, H.groundAt(c[0], c[1])); put(k, c[0], c[1], m12(m)); });
-    for (const [k, L] of sets) { const o = new THREE.InstancedMesh(G[k.split(':')[0]], paints.loose, L.length); L.forEach((m, i) => o.setMatrixAt(i, m)); o.computeBoundingSphere(); show(o, 'nv:rocks').castShadow = true; small.push([o, k.startsWith('rock') ? 200 : 110]); }
+    SCREE.forEach((c, i) => { const [k, m] = screeAt(c, i); put(k, c[0], c[1], m12(m), c[2]); });
+    BOULDERS.forEach((c, i) => { const y = H.groundAt(c[0], c[1]), [k, m] = boulderAt(c, i, y); put(k, c[0], c[1], m12(m), y); });
+    for (const [k, L] of sets) { const src = G[k.split(':')[0]], g = new THREE.BufferGeometry(); for (const a in src.attributes) g.setAttribute(a, src.attributes[a]); g.setIndex(src.index); g.setAttribute('bald', new THREE.InstancedBufferAttribute(new Float32Array(L.map(q => q[1])), 1)); const o = new THREE.InstancedMesh(g, paints.loose, L.length); L.forEach((q, i) => o.setMatrixAt(i, q[0])); o.computeBoundingSphere(); show(o, 'nv:rocks').castShadow = true; small.push([o, k.startsWith('rock') ? 200 : 110]); }
     ready++;
   }, undefined, e => { console.warn('rocks:', e.message); ready++; });
   return { ready: () => ready > 1 && !!stoneSkin().image, frame(cam) {
-    const X = cam.position.x, Z = cam.position.z; for (const [near, far, at] of pairs) { let d = 1e9; for (const [x, z] of at) d = Math.min(d, Math.hypot(x - X, z - Z)); const close = d < 46; for (const o of near) o.visible = close; far.visible = !close && !far.userData.behind; }
+    const X = cam.position.x, Z = cam.position.z; for (const [near, far, at] of pairs) { let d = 1e9, e = 0; for (const [x, z] of at) { const r = Math.hypot(x - X, z - Z); d = Math.min(d, r); e = Math.max(e, r); } const close = d < SWAP[1] + PIECE; for (const o of near) o.visible = close; far.visible = e > SWAP[0] - PIECE && !far.userData.behind; }          // both are there while one turns into the other, dot by dot (rock.js)
     for (const [o, r] of small) { const c = o.boundingSphere.center; o.visible = !o.userData.behind && Math.hypot(c.x - X, c.z - Z) < r + o.boundingSphere.radius; } }, big: () => [...pairs.map(p => p[1]), ...small.map(p => p[0])] };
 }

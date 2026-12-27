@@ -14,11 +14,11 @@ bool tfHole(vec3 p){ for(int i=0;i<${n};i++){ vec2 d=p.xz-mouthAt[i].xz,w=mouthW
 export function groundPaint(land, H, clock) {
   const g = grain(), M = mouthsOf(), holes = { mouthAt: { value: M.map(m => m.at) }, mouthWay: { value: M.map(m => m.way) } }; g.anisotropy = 12;
   const paint = map => {
-    const m = new THREE.MeshLambertMaterial({ map }); m.customProgramCacheKey = () => 'tf-newvale-ground3';
+    const m = new THREE.MeshLambertMaterial({ map }); m.customProgramCacheKey = () => 'tf-newvale-ground4';
     m.onBeforeCompile = sh => {
       Object.assign(sh.uniforms, rockUniforms(), holes, { bTime: clock, foam: { value: new THREE.Color(SEA.foam) } });
-      sh.vertexShader = 'attribute vec2 form; varying float tfForm,tfCliff; varying vec3 tfAt,tfUp,tfWo;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\ntfAt=position; tfUp=normal; tfForm=form.x; tfCliff=form.y; tfWo=(modelMatrix*vec4(position,1.)).xyz;');
-      sh.fragmentShader = `${shadeFor(land)} varying float tfForm,tfCliff; varying vec3 tfAt,tfUp,tfWo; uniform sampler2D grain; uniform float bTime; uniform vec3 foam;\n${VALEROCK}\n${holeGLSL(M.length)}\nfloat tfStony=0.;\n` + sh.fragmentShader
+      sh.vertexShader = 'attribute vec2 form; attribute float walled; varying float tfForm,tfCliff,tfWalled; varying vec3 tfAt,tfUp,tfWo;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\ntfAt=position; tfUp=normal; tfForm=form.x; tfCliff=form.y; tfWalled=walled; tfWo=(modelMatrix*vec4(position,1.)).xyz;');
+      sh.fragmentShader = `${shadeFor(land)} varying float tfForm,tfCliff,tfWalled; varying vec3 tfAt,tfUp,tfWo; uniform sampler2D grain; uniform float bTime; uniform vec3 foam;\n${VALEROCK}\n${holeGLSL(M.length)}\nfloat tfStony=0.;\n` + sh.fragmentShader
         .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif(tfHole(tfAt)) discard;')
         .replace('#include <map_fragment>', `#include <map_fragment>
         float reach=distance(cameraPosition,tfWo); vec3 up=normalize(tfUp);
@@ -35,8 +35,9 @@ export function groundPaint(land, H, clock) {
         { float wash=.28+.24*sin(bTime*.55+tfAt.x*.05+tfAt.z*.04),h=tfAt.y+.14*(g2-.5)*4.,sea=smoothstep(3.,1.6,tfAt.y); if(sea>0.){ float w=smoothstep(wash+.95,wash+.05,h); diffuseColor.rgb*=mix(vec3(1.),vec3(.60,.62,.70),w*sea); float lace=texture2D(grain,tfAt.xz/2.3+vec2(.02*bTime,0.)).g+.6*texture2D(grain,tfAt.zx/.9).g; diffuseColor.rgb=mix(diffuseColor.rgb,foam,sea*(.85*smoothstep(.10,.0,abs(h-wash))+.35*smoothstep(.84,.98,lace)*smoothstep(wash+.05,wash-.2,h))*step(.75,up.y)); } }
         up.y=min(up.y,abs(normalize(cross(dFdx(tfAt),dFdy(tfAt))).y)+.10);
         float lip=.045*sin(tfAt.x*1.7+tfAt.z*1.3)+.05*sin(tfAt.x*4.1-tfAt.z*3.3)+.10*(g1-.5),cliff=tfCliff+.34*(g2-.5)+.16*(g1-.5),steep=max(smoothstep(.74,.88,cliff)*smoothstep(.86,.74,up.y),1.-smoothstep(.62,.68,up.y+lip*.8+.24*(texture2D(grain,tfAt.xz*.23).g-.5)));
+        float behind=max(min(tfWalled,1.)*smoothstep(.95,.88,up.y),smoothstep(1.1,1.7,tfWalled)); steep=max(steep,behind);          // between two pieces of cliff: rock, never lawn (walled.js)
         if(steep>0.){ float b2=texture2D(grain,vec2(tfAt.x+tfAt.z,tfAt.y*1.3)*.29).g,tone=tfSkinFar(tfAt,up,reach); vec3 rock=tfWall(tfAt,up,tone,reach)*tfShade(tfAt)*.92;
-          float hang=smoothstep(.55,.66,up.y+.34*(b2-.5)+.6*lip)*smoothstep(5.,7.,tfAt.y); rock=mix(rock,c_moss*(.60+.5*g1)*mix(.7,1.,smoothstep(.53,.62,up.y+.10*(b2-.5)+.6*lip)),hang);
+          float hang=smoothstep(.55,.66,up.y+.34*(b2-.5)+.6*lip)*smoothstep(5.,7.,tfAt.y)*(1.-behind); rock*=1.-.22*behind*smoothstep(.35,.7,up.y); rock=mix(rock,c_moss*(.60+.5*g1)*mix(.7,1.,smoothstep(.53,.62,up.y+.10*(b2-.5)+.6*lip)),hang);
           diffuseColor.rgb=mix(diffuseColor.rgb,rock,steep); tfStony=steep*(1.-hang); }
         diffuseColor.rgb=tfAshen(diffuseColor.rgb,tfGloom(tfAt));`)
         .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nif(tfStony>0.) normal=normalize(normal+(viewMatrix*vec4(tfLean3,0.)).xyz*.55*tfStony);')

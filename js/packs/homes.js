@@ -23,7 +23,7 @@ function paint(map, lit) {
   m.name = 'home' + (lit ? ' lit' : ''); return m;
 }
 // a piece in real meters, without the small whole numbers of the file, and the square each point lies in
-function plain(o) {
+export function plain(o) {
   const g = o.geometry, out = new T.BufferGeometry(), n = g.attributes.position.count;
   for (const [k, size] of [['position', 3], ['normal', 3], ['uv', 2]]) { const a = g.attributes[k], f = new Float32Array(n * size); for (let i = 0; i < n; i++) for (let j = 0; j < size; j++) f[i * size + j] = a.getComponent(i, j); out.setAttribute(k, new T.BufferAttribute(f, size)); }
   out.setIndex(new T.BufferAttribute(new Uint32Array(g.index.array), 1)); out.applyMatrix4(o.matrixWorld);

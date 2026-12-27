@@ -37,7 +37,7 @@ export function createOpen(game) {
   const { H, land } = keep || (lift.H ? { H: lift.H, land: vale.land } : {}), solid = keep?.solid || vale.near?.solid /* NEWVALE: a land that brings its own */ || createSolid({ land, H, mill: NEW.windmill }), height = (x, z, y) => solid(x, z, lift.hero.under, y), ceiling = keep?.ceiling || ((x, z) => { if (!lift.hero.under) return 1e9; const d = H.deckAt(x, z); return d === null || d === undefined ? 1e9 : d - 1.9; }), rig = createRig(height, ceiling, keep?.rig || vale.near?.own), P = player.position;
   const html = document.documentElement, plain = { fov: camera.fov, near: camera.near }, moved = { x: 0, z: 0 };
   // the real shape of all the rock, for the camera: a few pieces per frame, the nearest first, so nobody waits for it. Looked for again now and then, because some models arrive late
-  const ROCK = /^(nv:rock_(cave_[06]|grotto_0|hollow_0)|nv:homes|cliffsfar|scree|rocks|wetRocks|eyebrow|lip|thorn[AB]|squeeze:(Rock|Over)|cavernGate|house:boatbuilder|find:(boots|mouse|swing|bed|mountain))$/ /* NEWVALE: nv: */, known = new WeakSet(), jobs = []; let again = 0, shape = null;
+  const ROCK = /^(nv:rock_(cave_[06]|grotto_0|hollow_0)|nv:homes|cliffsfar|scree|rocks|wetRocks|eyebrow|lip|thorn[AB]|squeeze:(Rock|Over)|cavernGate|house:(boatbuilder|kiln)|find:(boots|mouse|swing|bed|mountain))$/ /* NEWVALE: nv: */, known = new WeakSet(), jobs = []; let again = 0, shape = null;
   const nameOf = o => { for (let q = o; q; q = q.parent) if (q.name) return q.name; return ''; }, M1 = new THREE.Matrix4(), M2 = new THREE.Matrix4(), V = new THREE.Vector3();
   function learnRock(d) {
     if ((again -= d) < 0) { again = jobs.length ? 1 : 4; const n = jobs.length; for (const r of scene.children) if (r.userData.tfLand) r.traverse(o => { if (!o.isMesh || known.has(o) || !ROCK.test(nameOf(o)) || !o.geometry.attributes.position || o.material.isShaderMaterial || o.material.transparent || o.userData.ol) return; known.add(o); const g = o.geometry, tri = (g.index ? g.index.count : g.attributes.position.count);
@@ -105,7 +105,7 @@ export function createOpen(game) {
     walk: () => O.fight.walk(), get flying() { return O.jump.air; }, get aiming() { return O.fight.aiming; },
     pad: (s, d) => O.hands.padStep(s, d), get useKey() { return O.screen.useKey(); }, threat: list => O.fight.threat(list),
     // things to use that the old game only knows by a click: the giant seeds (js/land/bloom/rides.js)
-    *things() { for (const s of vale.parts.find(p => Array.isArray(p.seeds) && p.clickAt)?.seeds || []) if (s.k > .6) yield { x: s.r.from[0], z: s.r.from[1], up: 1.6, far: 4, text: 'Hold on to the seed', run: () => O.hands.use(true) }; },
+    *things() { for (const p of vale.parts) if (p.things) yield* p.things(); /* OWNBOAT */ for (const s of vale.parts.find(p => Array.isArray(p.seeds) && p.clickAt)?.seeds || []) if (s.k > .6) yield { x: s.r.from[0], z: s.r.from[1], up: 1.6, far: 4, text: 'Hold on to the seed', run: () => O.hands.use(true) }; },
     stop(why) { ended = true; lend(null); setTurn(null); html.classList.remove('openCam'); O.hands.stop(); O.screen.stop(); O.body.stop(); O.hide.stop(); camera.fov = plain.fov; camera.updateProjectionMatrix(); vale.lookFar = false; G.open = null; if (why) game.toast(why); },
   }));
   globalThis.tfOpen = O;      // for automated checks

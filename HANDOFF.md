@@ -2,6 +2,19 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2026-12-26 (night) - Claude (Opus 5.6): the hero's own boat, on main, off (`playerBoat`)
+- **New:** ChatGPT's boat out of loose pieces, beside the pier of the new Bellwake: walk over the plank, once around the deck, change every piece, the size and the colors at its wheel. **Read docs/BOAT.md.**
+- **Shared files touched:** js/openCamera/jump.js (`H.railed`: nobody jumps overboard, he is put back on deck), js/openCamera/index.js (any part of a land may offer `things()` to use), js/land/newvale/water.js (`H.bed`: water under the boat). Without the switch nothing changes.
+- **Checked:** tools/open/ownBoat.mjs (both sizes, every wall with and without a jump), built.mjs 0. **Not checked:** a person, real FPS, controller, two players.
+- **Weak:** it lies still, narrow beside the cabin. Score 8.5, only my own.
+- **Next:** his answers (docs/TEST_LINKS.md). Then one question at a time: what sinks it, who is the shipwright.
+
+## 2026-12-26 (10 pm) - Claude (Opus 5.6): the Kiln House, on main, off (`villageHomes`)
+- **New:** ChatGPT's smokehouse on the homes' test street, a sculpted house (`kiln` in js/data/packVillage.js): calm door, smoked fish that sway, smoke out of the roof vent. The weaver's house moved 1.7 m forward, the cliffs behind it are solid farther out now.
+- **Tools:** tools/atelier/packs/house.py also takes a .glb, writes the picture, and can give faces a color square of their own (`square=`, `flat=`).
+- **Checked:** tools/open/homes.mjs with nine houses, built.mjs 0. **Not checked:** a person, real FPS. Score 9.
+- **Next:** plan the village with him (docs/VILLAGE.md), only talking.
+
 ## 2026-12-26 (night) - Claude (Opus 5.6): the touch-up of the new Bellwake Vale, on main, off (`newBellwake`)
 - **Built, all five points of his list:** nobody gets into the cliffs (hero, jump, camera, measured against the drawn rock), the castle and most of the top level dark under a storm, one flight up to the castle as the opening, a title card without bells, and a beauty pass (blossoms on the cliffs, more flower fields, sunbeams, rainbows, flowers that change over unseen).
 - **Measured:** hero in rock 25% -> .4% of the pictures in the push test, camera 9% -> .1%. Triangles middle 692,000, most 964,000 (Dandledown 781,000 and 1,068,000). built.mjs 0. Dandledown and new Keep load and play as before.
@@ -234,10 +247,3 @@
 - **Checked:** 80 hidden spots in the game (in sight on all, 1,358 of 1,364 clicks right), the ride, the view up, around and down, coming down when hit, `check.mjs bloomland`.
 - **Not checked:** real FPS, sounds by ear, two players, touch and pad.
 - **Next:** his answers on top of docs/TEST_LINKS.md. Not built, his ideas: rewards for finding all viewpoints of a zone, more height and depth (he wants to explore first).
-
-## 2026-12-25 (midday) - Claude (Opus 5.6): the windmill, second version, on main, off (`windmill`)
-- **New:** eyes under the roof that both show in the last picture, eyelids with lashes, a camera that sinks and looks up in front of the mill, vines that bend, one that stretches and tears in slow motion, and a furnished miller's room behind the cut walls. Files and rules: docs/BLOOMLAND.md, last chapter.
-- **Blind, three passes, a fresh helper each time: 7.7, 7.8, 7.9** (the first version had 7.3). The 9 was not reached, and the score only crept up at the end, so I stopped. Best: from far away 8.6, the room 8.1. Weakest: the vines 7.1, the game camera near it 7.4. List: docs/POLISH_LIST.md.
-- **Checked:** the film without a new shader, clicks, a walk all the way around, and with the switch off seven pages without errors after merging the newest `main`.
-- **Not checked:** real FPS (more triangles than before near the mill), a person playing, a fight in front of it, sounds by ear, two players.
-- **Next:** his answers on top of docs/TEST_LINKS.md.

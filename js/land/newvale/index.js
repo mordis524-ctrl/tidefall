@@ -20,11 +20,11 @@ import { createSky } from './sky.js';
 import { createGloom } from './gloom.js';
 import { createBeauty } from './beauty.js';
 import { createNear } from './solid.js';
-import { createCliffs } from './cliffs.js';
+import { createCliffs } from './cliffs.js'; import { walled } from './walled.js';
 import { createCover } from './cover.js';
 import { createArrival } from './arrival.js';
 import { createViews } from '../views.js';
-import { NEW } from '../../data/newLooks.js'; import { createVillage } from './village.js'; import { createHomes } from './homes.js';
+import { NEW } from '../../data/newLooks.js'; import { createVillage } from './village.js'; import { createHomes } from './homes.js'; import { createOwnBoat } from './boat.js';
 import { shadeUniforms, shadeSun } from '../bloom/shade.js';
 
 const PX = 11, RIM = 4, FAR_PX = 2, KEEP = 14;
@@ -43,7 +43,7 @@ export function createNewVale(env) {
   const steepness = (x, z) => { const k = -1 - (Math.round(x * 2 + 2000) * 4096 + Math.round(z * 2 + 2000)); let v = memo.get(k); if (v === undefined) { let lo = 1e9, hi = -1e9; for (const r of [.7, 1.5]) for (let i = 0; i < 8; i++) { const y = H.groundAt(x + Math.sin(i * .785) * r, z + Math.cos(i * .785) * r); if (y < lo) lo = y; if (y > hi) hi = y; } memo.set(k, v = (hi - lo) / 3); } return v; };
   const skin = groundPaint(land, H, clock), farPaint = skin.paint(wide), tiles = new Map();
   for (const t of mark('shapes', () => buildLand(land, H, true))) {
-    if (!t.top) continue; const P = t.top.attributes.position, F = new Float32Array(P.count * 2); let high = -99; for (let i = 0; i < P.count; i++) { F[i * 2] = proud(P.getX(i), P.getZ(i)); F[i * 2 + 1] = steepness(P.getX(i), P.getZ(i)); high = Math.max(high, P.getY(i)); } t.top.setAttribute('form', new THREE.BufferAttribute(F, 2));
+    if (!t.top) continue; const P = t.top.attributes.position, F = new Float32Array(P.count * 2); let high = -99; for (let i = 0; i < P.count; i++) { F[i * 2] = proud(P.getX(i), P.getZ(i)); F[i * 2 + 1] = steepness(P.getX(i), P.getZ(i)); high = Math.max(high, P.getY(i)); } t.top.setAttribute('form', new THREE.BufferAttribute(F, 2)); { const W = new Float32Array(P.count); for (let i = 0; i < P.count; i++) W[i] = walled(P.getX(i), P.getZ(i), P.getY(i), H.rocks); t.top.setAttribute('walled', new THREE.BufferAttribute(W, 1)); }
     const top = new THREE.Mesh(t.top, farPaint); top.receiveShadow = top.castShadow = true; top.customDepthMaterial = skin.shadow; top.userData.painted = true; top.matrixAutoUpdate = false; top.name = 'nv:ground'; root.add(top); tiles.set(t.key, { ...t, top, high, near: null, asked: false, off: false });
   }
   memo.clear();
@@ -71,7 +71,7 @@ export function createNewVale(env) {
     env.atlas.vale = { hint: 'The road leads up to the castle. There are other ways.', location: () => [player.position.x, player.position.z], survey: (hero, log) => land.spots.filter(s => s.map && log.seen(s.at)).map(s => ({ at: s.at, name: s.name, icon: s.map, color: '#ffda81', small: s.small })), status: () => [regionAt(player.position.x, player.position.z).name, ''], atBell: () => false };
   }
 
-  shadeSun.value.copy(sunDir); const own = { land, H, root, scene, sunDir, clock, lift, player, wide }, parts = [mark('cliffs', () => createCliffs(own)), mark('cover', () => createCover(own)), mark('sky', () => createSky(own)), mark('water', () => createWater(own)), mark('cave', () => createCave(own)), mark('forest', () => createForest(own)), mark('beauty', () => createBeauty(own)), mark('buildings', () => createBuildings(own)), createVillage({ ...own, homes: NEW.villageHomes }), ...(NEW.villageHomes ? [createHomes(own)] : [])]; const gloom = mark('gloom', () => createGloom({ ...own, land, air: parts.find(p => p.air).air })); parts.push(gloom);
+  shadeSun.value.copy(sunDir); const own = { land, H, root, scene, sunDir, clock, lift, player, wide }, parts = [mark('cliffs', () => createCliffs(own)), mark('cover', () => createCover(own)), mark('sky', () => createSky(own)), mark('water', () => createWater(own)), mark('cave', () => createCave(own)), mark('forest', () => createForest(own)), mark('beauty', () => createBeauty(own)), mark('buildings', () => createBuildings(own)), createVillage({ ...own, homes: NEW.villageHomes }), ...(NEW.villageHomes ? [createHomes(own)] : []), ...(NEW.playerBoat ? [createOwnBoat(own)] : [])]; const gloom = mark('gloom', () => createGloom({ ...own, land, air: parts.find(p => p.air).air })); parts.push(gloom);
   // SPEED: what a hill hides isn't drawn. A few pieces per picture, looked at from above and from both sides (js/land/behind.js)
   const pieces = [...tiles.values()].map(t => ({ o: t.top, x: t.x + TILE / 2, z: t.z + TILE / 2, r: 32, top: t.high + .8, off: false })), hidden = behindHill(H); let turn = 0;
   let more = 0; const learn = () => { more = 1; for (const p of parts) for (const o of p.big?.() || []) { const s = o.boundingSphere || o.geometry.boundingSphere || (o.geometry.computeBoundingSphere(), o.geometry.boundingSphere), c = s.center; o.updateMatrix(); const v = o.isInstancedMesh ? c : c.clone().applyMatrix4(o.matrix), r = s.radius * (o.isInstancedMesh ? 1 : o.scale.x); let top = c.y + r; if (o.geometry.boundingBox || !o.isInstancedMesh) { o.geometry.computeBoundingBox(); if (!o.isInstancedMesh) top = o.geometry.boundingBox.max.y * o.scale.y + o.position.y; } pieces.push({ o, x: v.x, z: v.z, r: Math.min(r, 42), top: top + .5, off: false, own: true }); } };          // walls, rocks and pools of flowers know for themselves when they are near: they only hear that a hill hides them (userData.behind)
@@ -82,7 +82,7 @@ export function createNewVale(env) {
   }
 
   const INSIDE = { cave: { name: 'The cave' }, grotto: { name: 'The grotto' }, hollow: { name: 'Behind the waterfall' } }, BEACH = land.regions.at(-1), none = { live: [], update() {}, clear() {}, pace: () => 1, waiting: () => false, warm: () => [], plain: () => [], ready: () => true }, near = createNear({ land, H, lift });
-  const views = createViews({ player, st, enemies, scene, land: { ...land, overlooks: [] }, lift, toast }), kept = { p: new THREE.Vector3(), q: new THREE.Quaternion() }, petals = parts.find(p => p.petals)?.petals; arrival = createArrival({ land, env, views, params, strike: () => gloom.strike() });          // the first look over the land
+  const views = createViews({ player, st, enemies, scene, land: { ...land, overlooks: [] }, lift, toast }), kept = { p: new THREE.Vector3(), q: new THREE.Quaternion() }, petals = parts.find(p => p.petals)?.petals; arrival = createArrival({ land, env, views, params, root, strike: () => gloom.strike() });          // the first look over the land
   let last = performance.now(), region = null, soon = 0; const review = params.has('play') && land.spots.find(s => s.id === params.get('spot'));
   const live = {
     land, H, lift, root, near, views, parts, foes: none, camps: { update() {}, reset() {} }, giants: null, covered, bridges: [], people: [], look: views.look, act: () => false, clickAt: () => false, pace: () => 1, fall: () => false, hands: () => false,

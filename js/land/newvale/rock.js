@@ -18,15 +18,18 @@ export const rockUniforms = () => ({ ...uniforms, ...shadeUniforms, grain: { val
 // ends, inw = how far the neighbors left and right are turned, and which way the wall looks (js/land/newvale/cliffs.js); loose rocks have neither
 const ENDS = `#include <beginnormal_vertex>
   float tfEnd=0.; { float to=position.x<0.?ends.x:ends.y; if(to<8.){ tfEnd=smoothstep(.02,.46,abs(position.x))*(1.-color.g); float wide=length(instanceMatrix[0].xyz),flat_=sqrt(max(0.,1.-objectNormal.y*objectNormal.y)); objectNormal=normalize(mix(objectNormal,vec3(sin(to*.5)*wide*flat_,objectNormal.y,cos(to*.5)*flat_),tfEnd)); } }`;
+// SPEED: from here to there (meters) the fine piece of cliff turns into the simple one, one dot after the other, so nobody sees a wall change
+export const SWAP = [38, 50];
+const swapGLSL = near => `{ float tfG=fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715)))),tfS=smoothstep(${SWAP[0].toFixed(1)},${SWAP[1].toFixed(1)},length(vViewPosition)); if(tfG${near ? '<' : '>='}tfS) discard; }`;
 export function rockPaint(land, soil, kind) {          // kind: 'near' = instanced pieces of cliff, 'far' = many of them in one shape, 'loose' = rocks
   const m = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide /* the pieces are open behind: from the side one would look through them into the sky */ }), [x0, z0, x1, z1] = land.bounds, near = kind === 'near', wall = kind !== 'loose'; m.name = 'valeRock'; m.customProgramCacheKey = () => 'tf-newvale-rock-' + kind;
   m.onBeforeCompile = sh => { Object.assign(sh.uniforms, rockUniforms(), { soil: { value: soil }, field: { value: new THREE.Vector4(x0, z0, x1 - x0, z1 - z0) } });
-    sh.vertexShader = `attribute vec4 color; ${wall ? 'attribute vec2 inw;' : ''} ${near ? 'attribute vec2 ends;' : ''} varying vec4 vK; varying vec3 vP,vU; varying vec2 vIn;\n` + (near ? sh.vertexShader.replace('#include <beginnormal_vertex>', ENDS) : sh.vertexShader).replace('#include <begin_vertex>', `#include <begin_vertex>
-      vK=color; vIn=${wall ? 'inw' : 'vec2(0.)'}; vP=position; vU=${near ? 'objectNormal; vK.r=mix(vK.r,.78,.7*tfEnd)' : 'normal'};
+    sh.vertexShader = `attribute vec4 color; ${wall ? 'attribute vec2 inw;' : 'attribute float bald;'} ${near ? 'attribute vec2 ends;' : ''} varying vec4 vK; varying vec3 vP,vU; varying vec2 vIn;\n` + (near ? sh.vertexShader.replace('#include <beginnormal_vertex>', ENDS) : sh.vertexShader).replace('#include <begin_vertex>', `#include <begin_vertex>
+      vK=color; ${wall ? '' : 'vK.g*=1.-bald;'} vIn=${wall ? 'inw' : 'vec2(0.)'}; vP=position; vU=${near ? 'objectNormal; vK.r=mix(vK.r,.78,.7*tfEnd)' : 'normal'};
       #ifdef USE_INSTANCING
         vP=(instanceMatrix*vec4(position,1.)).xyz; { mat3 I=mat3(instanceMatrix); vU=I*(${near ? 'objectNormal' : 'normal'}/vec3(dot(I[0],I[0]),dot(I[1],I[1]),dot(I[2],I[2]))); }
       #endif`);
-    sh.fragmentShader = `${shadeFor(land)} varying vec4 vK; varying vec3 vP,vU; varying vec2 vIn; uniform sampler2D soil,grain; uniform vec4 field;\n${VALEROCK}\n` + sh.fragmentShader.replace('#include <map_fragment>', `
+    sh.fragmentShader = `${shadeFor(land)} varying vec4 vK; varying vec3 vP,vU; varying vec2 vIn; uniform sampler2D soil,grain; uniform vec4 field;\n${VALEROCK}\n` + sh.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n' + (wall ? swapGLSL(near) : '')).replace('#include <map_fragment>', `
       { vec3 U=normalize(vU); float reach=length(vViewPosition),tone=tfSkinFar(vP${wall ? '' : '*1.5'},U,reach),away=smoothstep(45.,140.,reach); vec3 c=tfWall(vP,U,tone,reach);
         vec2 tq=mix(vec2(vP.x+vP.z,vP.y*1.15),vP.xz,step(.55,abs(U.y))); float b=texture2D(grain,tq*.31).g,bl=texture2D(grain,tq*.6).r,g=smoothstep(.38,.60,vK.g+.55*(b-.5)+.35*(bl-.5)); vec2 sq=(vP.xz-vIn*1.9-field.xy)/field.zw; vec3 lawn=textureLod(soil,vec2(sq.x,1.-sq.y),2.).rgb*(.80+.9*(bl-.5)+.55*(b-.5)+.24*U.y);
         lawn=mix(c_moss*(.7+.6*bl),lawn,smoothstep(0.,.05,lawn.g-lawn.r)); g*=smoothstep(4.6,6.4,vP.y+(b-.5)*3.);          // turf only where grass can grow: down at the sea a rock is bare
