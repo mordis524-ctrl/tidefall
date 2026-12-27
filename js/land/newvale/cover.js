@@ -6,6 +6,7 @@ import { SMALL } from '../../data/land/bloomColors.js';
 import { CLIFFS } from '../../data/land/newvale/rocks.js';
 import { BOULDERS } from '../../data/land/newvale/things.js';
 import { flowerAt, FOOT } from '../../data/land/newvale/flora.js';
+import { walled } from './walled.js';
 import { cardYaw, fightLow } from '../bloom/cover.js';
 import { nearPlant, nearPaint, sheetReady } from '../bloom/coverNear.js';
 
@@ -21,12 +22,12 @@ export function createCover({ land, H, root, wide, lift }) {
   const bare = (x, z) => no[Math.round((z - H.z0) / H.step) * H.nx + Math.round((x - H.x0) / H.step)] || H.groundAt(x, z) < 1.7 || H.clearAt(x, z) < -.9 && H.solidHere?.(x, z);
   const over = new Map(); for (const [x, y, z, , fy, , w, , wide_, step] of CLIFFS) { if (step || fy > y - 1.5 || y < 6) continue; const s = Math.sin(w), c = Math.cos(w); for (let t = .5 - wide_ / 2; t < wide_ / 2 - .5; t += .3) for (let o = -.2; o < .95; o += .3) over.set(Math.floor((x + c * t + s * o) * 2) * 4096 + Math.floor((z - s * t + c * o) * 2), [y + .02, w, o]); }          // the turf of the cliff pieces hangs out over the land: real grass stands on it
   const flat = (x, z, most) => { const y = H.groundAt(x, z); for (const [a, b] of [[.7, 0], [-.7, 0], [0, .7], [0, -.7]]) if (Math.abs(H.groundAt(x + a, z + b) - y) > most) return false; return true; }, stones = new Map(); for (const [x, z, s] of BOULDERS) for (let a = -3; a < 4; a++) for (let b = -3; b < 4; b++) stones.set((Math.floor(x) + a) * 4096 + Math.floor(z) + b, [x, z, s]);
-  const memo = new Map();
+  const memo = new Map(), hidden = (x, z, y) => { const w = walled(x, z, y, H.rocks); return w > 1.5 || w > .3 && !flat(x, z, .28); };
   function grows(i, j) {
     const key = i * 65536 + j; let v = memo.get(key); if (v !== undefined) return v; v = null;
     const x = (i + .05 + .9 * roll(i, j, 1)) * CELL, z = (j + .05 + .9 * roll(i, j, 2)) * CELL, e = roll(i, j, 6), q = roll(i, j, 4), y = H.groundAt(x, z);
     const lip = over.get(Math.floor(x * 2) * 4096 + Math.floor(z * 2)); if (lip && y < lip[0] + .5) { const u = Math.sin(lip[1]), w = Math.cos(lip[1]), o = lip[2]; memo.set(key, v = { x, z, y: lip[0] - Math.max(0, o - .35) * .45, green: e < .62 ? 12 : 14, s: 1.25 + .5 * e, tall: .55 + .35 * roll(i, j, 7), a: lip[1] + (e - .5) * 1.1, l: .95 + .1 * e, f: -1, size: 0, nx: u * Math.min(1, .25 + o), nz: w * Math.min(1, .25 + o) }); return v; }
-    if (!bare(x, z) && flat(x, z, 1.1)) {
+    if (!bare(x, z) && flat(x, z, 1.1) && !hidden(x, z, y)) {          // no grass on the rock behind the cliffs
       const area = land.paintAt(x, z), sand = area === 'sand', stone = stones.get(Math.floor(x) * 4096 + Math.floor(z)), byStone = stone ? Math.hypot(x - stone[0], z - stone[1]) - stone[2] : 9; if (byStone < -.15) { memo.set(key, null); return null; }
       if (sand) { const dune = Math.sin(x * .16 + 2 * Math.sin(z * .09)) * Math.sin(z * .19 + 1.7 * Math.sin(x * .07)); if (y > 2.9 && (q < .34 * Math.max(0, dune - .25) * 2 || byStone < .8 && q < .4)) v = { x, z, y: y - .05, green: e < .7 ? 15 : 14, s: .9 + .4 * e, tall: .50 + .30 * e, a: (e - .5) * 2, l: .92 + .16 * e, f: e < .07 ? ID.clover : -1, size: .12 }; memo.set(key, v); return v; }
       { let drop = 0, rise = 0, ox = 0, oz = 0; for (let k = 0; k < 8; k++) { const u = Math.sin(k * .785), w = Math.cos(k * .785), d = y - H.groundAt(x + u * .97, z + w * .97); if (d > .8) { drop++; ox += u; oz += w; } if (d < -.6) rise++; }

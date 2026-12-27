@@ -20,7 +20,7 @@ import { createSky } from './sky.js';
 import { createGloom } from './gloom.js';
 import { createBeauty } from './beauty.js';
 import { createNear } from './solid.js';
-import { createCliffs } from './cliffs.js';
+import { createCliffs } from './cliffs.js'; import { walled } from './walled.js';
 import { createCover } from './cover.js';
 import { createArrival } from './arrival.js';
 import { createViews } from '../views.js';
@@ -43,7 +43,7 @@ export function createNewVale(env) {
   const steepness = (x, z) => { const k = -1 - (Math.round(x * 2 + 2000) * 4096 + Math.round(z * 2 + 2000)); let v = memo.get(k); if (v === undefined) { let lo = 1e9, hi = -1e9; for (const r of [.7, 1.5]) for (let i = 0; i < 8; i++) { const y = H.groundAt(x + Math.sin(i * .785) * r, z + Math.cos(i * .785) * r); if (y < lo) lo = y; if (y > hi) hi = y; } memo.set(k, v = (hi - lo) / 3); } return v; };
   const skin = groundPaint(land, H, clock), farPaint = skin.paint(wide), tiles = new Map();
   for (const t of mark('shapes', () => buildLand(land, H, true))) {
-    if (!t.top) continue; const P = t.top.attributes.position, F = new Float32Array(P.count * 2); let high = -99; for (let i = 0; i < P.count; i++) { F[i * 2] = proud(P.getX(i), P.getZ(i)); F[i * 2 + 1] = steepness(P.getX(i), P.getZ(i)); high = Math.max(high, P.getY(i)); } t.top.setAttribute('form', new THREE.BufferAttribute(F, 2));
+    if (!t.top) continue; const P = t.top.attributes.position, F = new Float32Array(P.count * 2); let high = -99; for (let i = 0; i < P.count; i++) { F[i * 2] = proud(P.getX(i), P.getZ(i)); F[i * 2 + 1] = steepness(P.getX(i), P.getZ(i)); high = Math.max(high, P.getY(i)); } t.top.setAttribute('form', new THREE.BufferAttribute(F, 2)); { const W = new Float32Array(P.count); for (let i = 0; i < P.count; i++) W[i] = walled(P.getX(i), P.getZ(i), P.getY(i), H.rocks); t.top.setAttribute('walled', new THREE.BufferAttribute(W, 1)); }
     const top = new THREE.Mesh(t.top, farPaint); top.receiveShadow = top.castShadow = true; top.customDepthMaterial = skin.shadow; top.userData.painted = true; top.matrixAutoUpdate = false; top.name = 'nv:ground'; root.add(top); tiles.set(t.key, { ...t, top, high, near: null, asked: false, off: false });
   }
   memo.clear();

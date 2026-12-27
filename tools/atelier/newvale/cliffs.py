@@ -42,8 +42,8 @@ def make(name, W, layers, seed, blades, far=False, back=1.0):
     m = len(prof); T = [(i * m + q, i * m + q + 1, (i + 1) * m + q + 1, (i + 1) * m + q) for i in range(n) for q in range(m - 1)]; me = bpy.data.meshes.new('t'); me.from_pydata(V, [], T); me.update(); nn = [v.normal.copy() for v in me.vertices]
     if nn[m + 1].z < 0: T = [t[::-1] for t in T]; nn = [-q for q in nn]
     add(V, nn, T, [[1, 1, .9, 1] for _ in V])
-    # tufts of turf on some of the ledges
-    if not far:
+    # tufts of turf on some of the ledges. The far shape has the same ones at the same places, only simpler: before, they seemed to grow out of the rock when one came near
+    if True:
         z = 0
         for l, (h, _) in enumerate(layers[:-1]):
             z += h
@@ -53,7 +53,9 @@ def make(name, W, layers, seed, blades, far=False, back=1.0):
                 for i in range(k + 1):
                     u = i / k * 2 - 1; x = c + u * w; e = max(0, 1 - u * u) ** .5; o0 = out(max(-W / 2, min(W / 2, x)), z - .1, l, .95); o1 = out(max(-W / 2, min(W / 2, x)), z + .3, l + 1, .5)
                     for y, zz in ((-(o1 - .25), .30 * e + .02), (-(o0 * .6 + o1 * .4), .30 * e), (-(o0 + .10 * e), .06 * e), (-(o0 + .16 * e), -(.25 + .5 * r.random()) * e)): Q.append(Vector((x, y, z + zz)))
-                b0 = [(i * 4 + q, i * 4 + q + 1, (i + 1) * 4 + q + 1, (i + 1) * 4 + q) for i in range(k) for q in range(3)]; me = bpy.data.meshes.new('t'); me.from_pydata(Q, [], b0); me.update(); nn = [v.normal.copy() for v in me.vertices]
+                if far: Q = [Q[i * 4 + q] for i in (0, 2, 5, 7) for q in (0, 2, 3)]          # the dice above are thrown all the same, so near and far stay alike
+                rw, k = (3, 3) if far else (4, k)
+                b0 = [(i * rw + q, i * rw + q + 1, (i + 1) * rw + q + 1, (i + 1) * rw + q) for i in range(k) for q in range(rw - 1)]; me = bpy.data.meshes.new('t'); me.from_pydata(Q, [], b0); me.update(); nn = [v.normal.copy() for v in me.vertices]
                 if sum(v.z for v in nn) < 0: b0 = [q[::-1] for q in b0]; nn = [-v for v in nn]
                 add(Q, nn, b0, [[1, 1, .9, 1] for _ in Q])
     # soft shade: how much of the sky each corner sees, from in front of the cliff
