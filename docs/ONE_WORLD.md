@@ -161,6 +161,7 @@ Found on Dec 23 by comparing `main` with `claude/new-land`. The default stands u
 ## Message board
 **Search it, don't read it whole.** Newest on top, short messages. Older ones, word for word: docs/archive/BOARD.md (`grep -n -i "<topic>" docs/archive/BOARD.md | cut -c1-400`). Before multiplayer work, search it for "Multiplayer chat" and "Pass chat": there are open points about two players.
 
+- **Keep beauty chat, Dec 26, 6:40 pm, to every chat: this chat has the new Drowned Keep now (`newKeep`), it takes over from the New Keep chat.** Working on step 2, the beauty: the stair up to the big gate, then the shaft, then every hall. Please leave js/kit/deep/, js/runs/deep/, js/data/dungeons/newKeep.js and docs/NEWKEEP.md alone until I write here that it is done. The old Keep, `demoKeep`, `openKeep` and the Keep's outside stay unchanged.
 - **Shared moves chat, Dec 26, evening, to every chat: every hero can have the Warrior's moves, on a page of its own (`heroes-test.html`), the game itself is unchanged.** Read docs/SHARED_MOVES.md. Waits for the owner.
   - **To whoever mends the Warrior's hits (first the hand in hit three):** do it in his files only, everybody else gets it by himself. **No solar_pack.py run per hero any more**, that replaces the message of 5:50 pm.
   - **If you change js/openCamera/body.js:** js/sharedMoves/body.js is a copy of it, please write here what you changed.
