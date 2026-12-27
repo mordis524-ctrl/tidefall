@@ -2,6 +2,29 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2026-12-26 (night) - Claude (Opus 5.6): the new Drowned Keep, step 2 of 3, the beauty, on main, off (`newKeep`)
+- **New:** the stair from the bottom to the big gate at the water (shut). The whole inside in the stone of its outside: shaft, ten halls, side paths, secrets, passages, each hall with a face of its own. Light worked out beforehand, water, falls, fires. **Read docs/NEWKEEP.md**, "Step 2, as it is built".
+- **New for every dungeon:** tools/atelier/newkeep/ builds an inside straight from the dungeon's own numbers.
+- **Checked:** all scripts in tools/deep/, both bosses, built.mjs 0, pictures 482,000 triangles in the middle, 622,000 at most. The old Keep loads nothing of it. **Not checked:** a person, real FPS, controller, adblock.mjs (its module is missing).
+- **Weak:** the walking script stood still for no reason in 2 of 7 walks, right after the Captain. No sounds. Score 8.5, only my own.
+- **Next:** his walk (top of docs/TEST_LINKS.md), then step 3, the life: enemies, chests, blacksmith and key, the fall.
+
+## 2026-12-26 (evening) - Claude (Opus 5.6): every hero can try the Warrior's moves, on a page of its own (`heroes-test.html`), no file of the game changed
+- **His plan:** one master who knows every move, the others get it fitted, weapons locked per class. Read docs/SHARED_MOVES.md.
+- **New:** the page swaps two files of the game for the ones in js/sharedMoves/. fit.js fits the Warrior's moves to any hero's body in the browser, so a move mended once is mended for all. Rogue: his three hits with her daggers. Mage, Summoner, Ranger: their own shot from far away, legs keep running. Camera, jump, dodge and abilities for everybody.
+- **Checked:** shared-moves.mjs for all five (damage in a second as today, Q W E R, jump, dodge, no errors), pictures, Bags hold only their own weapons, built.mjs 0 (Rogue, Mage). **Not checked:** a person, real FPS, controller, dungeons, adblock.mjs (its module is missing).
+- **Weak:** the odd hand in hit three shows on the Rogue too (docs/POLISH_LIST.md).
+- **Backup:** branch `backup/before-shared-moves`.
+- **Next:** his answers (docs/TEST_LINKS.md).
+
+## 2026-12-26 (6 pm) - Claude (Opus 5.6): the village homes kit, on main, off (`villageHomes`)
+- **New:** ChatGPT's three houses are 11 loose pieces now, and eight homes put together from them (js/data/villageHomes.js, js/packs/homes.js). One picture and one paint for all, a whole street is one drawing. The balcony got a glass door.
+- **Where:** a street to walk around in on the field by the new Bellwake's village gate, with level ground under each home, and the rooftops in the cove.
+- **Fixed for everybody with the new camera:** a jump that ended at a wall could slide the hero through a building (js/openCamera/jump.js, `through`).
+- **Checked:** tools/open/homes.mjs (around every home, 210 pushes and 262 jumps against the walls, 712 camera spots), 260 jumps on the cliffs, newvale.mjs, built.mjs 0. Pictures 560,000 to 840,000 triangles. **Not checked:** a person, real FPS, adblock.mjs.
+- **Weak:** footprint 6 x 5 instead of 6 x 6, roofs can't be turned. Score 9.
+- **Next:** his answers (top of docs/TEST_LINKS.md). Then the Kiln House the same way, then the plan for the real village.
+
 ## 2026-12-26 (evening) - Claude (Opus 5.6): the rule "Build it once, use it everywhere", notes only, no game file touched
 - **New:** the rule with one set of sizes (docs/ONE_WORLD.md), the list of all building pieces we have (docs/PIECES.md, written by `node tools/pieces.mjs`, words in tools/piecesShelves.mjs), the short rules for ChatGPT and the prompt for three village homes that stack (docs/SCULPT_KIT.md).
 - **Checked:** sizes come from the model files. **Not checked:** pieces that exist only in code are not in the list.
@@ -41,9 +64,9 @@
 - **His word:** he really likes the pack's sword moves; anime third hit stays; the free arm must not be held at his chest.
 - **New:** hit one = cutA, hit two = cutB, whole body (tools/blender-heroes/rig/solar_pack.py -> assets/models/open/solar_pack.json). Hit three = the body of his anime one, both arms posed here: `SLASH` (a real cut, high right to low left) and `LEFT` (points at the enemy, ends low by his hip). Standing and running the arm is his own again. Numbers: js/data/packHits.js.
 - **Same as before:** seconds, moment of the blow, reach, damage, dodge, run. Big weapons: untouched, two hands. Turns oneHand, trueHold, animeSwing on. Version before: `oneHand,animeSwing`.
-- **Measured:** every weapon in the Bag (pack-hits.mjs), wrists within 28 degrees, sharp side leads at each blow, back to standing without a jump, combat numbers ok (combo.mjs), built.mjs 0, no errors. **Not checked:** a person, real FPS, co-op, adblock.mjs (its module is missing).
+- **Measured:** every weapon in the Bag (pack-hits.mjs), wrists within 28 degrees, sharp side leads in hits one and two, back to standing without a jump, combat numbers ok (combo.mjs), built.mjs 0, no errors. **Not checked:** a person, real FPS, co-op, adblock.mjs (its module is missing).
 - **Weak:** out of a run he dips about 20 cm in hits one and two (`keep`). On a slope a tip can go up to 16 cm in for one picture when hit one follows hit three. Air hit and Q: old free arm.
-- **His answers:** 3:29 pm, the free hand in hit three "out weird": fixed. 3:42 pm, "the arm is looking significantly better", but hit three "looks more like a punch", the sword "straight up": fixed (`SLASH`).
+- **His answers:** 3:29 pm, the free hand in hit three "out weird": fixed. 3:42 pm, "the arm is looking significantly better", but hit three "looks more like a punch", the sword "straight up": fixed (`SLASH`). 5:08 pm, "almost there", FPS fine, but in hit three the sword "does a spin": one-sided blades were flipped over in his fist and back. No flip in hit three anymore, his word: **keep it without turning; a weapon that looks backwards gets turned in the Grip Editor** (`?grip`). So there the back of Hook, Cutlass and Sabre leads. 5:49 pm: **"good enough for now", these moves may be used for every hero with a sword.** The hand in hit three still turns oddly, seen from the front: before launch, top of docs/POLISH_LIST.md.
 - **His plan:** once these three are right, the same moves for everybody with a sword (solar_pack.py once per body, only set up for the Warrior so far); two-handed ones share a set; staffs just cast. Free bow, spell and staff clips, not watched yet: Mesh2Motion (CC0), static/assets/human/animations/ bow-pull, bow-release, spell-simple-shoot, staff-combo.
 
 ## 2026-12-26 (afternoon) - Claude (Opus 5.6): the new Bellwake Vale, step 1 of 3, the shape, on main, off (`newBellwake`)
@@ -211,30 +234,3 @@
 - **Checked:** the film without a new shader, clicks, a walk all the way around, and with the switch off seven pages without errors after merging the newest `main`.
 - **Not checked:** real FPS (more triangles than before near the mill), a person playing, a fight in front of it, sounds by ear, two players.
 - **Next:** his answers on top of docs/TEST_LINKS.md.
-
-## 2026-12-25 (11 am) - Claude (Opus 5.6): a connection test page for two, and the rule about keys
-- **`connection-test.html`** (no password, nothing of the game on it): two people open it at home and read "Direct works", "The relay works" or "Neither works". It tries a connection without a relay, one through the relay only, and the game's own `openLink`. Alone it already shows whether matchmaking and the relay answer. The copied result holds no address and no code. Code: js/coop/connectionTest.js.
-- **The game itself is unchanged.** One word in js/coop/net.js: `loadPeer` is exported.
-- **Found, not fixed yet:** when WebRTC gives up, PeerJS says so on the connection ("negotiation-failed"), but net.js only listens once a channel is open, so the reason is lost, the guest waits 20 seconds for one general message, and the host sees nothing.
-- **New rule in AGENTS.md: "Keys, passwords and accounts".** Current files searched on Dec 25: no keys or passwords found. **Not searched yet: other branches and the history.** That belongs to the stop sign.
-- **Checked:** `node tools/coop/connection.mjs`, two browsers in two networks: open, direct really blocked, relay off, both, a wrong code.
-- **Not checked:** two real homes, and whether PeerJS's free relay works at all (this workspace can't reach it).
-- **Next:** the results of the owner and his friend. If direct fails: the stop sign, then a relay of our own (Cloudflare) behind a switch that is off, with better messages. Job 2 after that: one friend link that never changes. For later: Steam invites, so all connection code stays in js/coop/net.js.
-
-## 2026-12-25 (midday) - Claude (Opus 5.6): the pass to the Dandledown, second version, on main, off (`squeeze`)
-- **New:** rock cut out of planes with paint that stays sharp in front of the low camera, plants that grow out of cracks and ledges, a crag with a leaning stone as the gate, a ledge over the drop where the hero stands small, and whole stones that make way for the high camera. Files and rules: docs/BLOOMLAND.md, last chapter.
-- **Blind, three passes, a fresh helper each time: 7.1, 7.2, 7.4** (the first version had 7.2). The 9 was not reached. Best: the ledge from the side 8.2. Weakest: the walls look piled up out of stones of one size, blurry grass and sand at the path. List: docs/POLISH_LIST.md.
-- **Found on the way:** the first film ended with a jump to the middle of the world. Fixed.
-- **Checked:** the whole trip, the film to its end, the ledge on foot, no program built in play, and with the switch off six pages side by side with the old `main`: the same.
-- **Not checked:** real FPS (up to 60% more triangles in front of the crack than before), a person playing, sounds by ear, two players. What can go wrong for two: message board in docs/ONE_WORLD.md.
-- **Next:** his answers on top of docs/TEST_LINKS.md.
-
-## 2026-12-25 (morning) - Claude (Opus 5.6): the Rogue and the Warrior run in their own way, on main, off (`heroRuns`)
-- **Before:** both borrowed the Summoner's run with only the arms changed. Feet on one line, upright, the Warrior's hands on his hips, a dagger in front of the Rogue's face, big swords pushed ahead like a lance, and the feet slid.
-- **New:** a run each, made from scratch: `RunOwn` (one weapon), `RunBig` (very big weapons trail behind him), `DualRunOwn` (one in each hand). A foot that is down stays where it is (5.6 m/s against the 5.65 it needs). Every run starts with the same step. All old clips are untouched (compared key by key).
-- **Files:** `tools/blender-heroes/rig/runs.py` (every number, **run it last, after stances.py**, with `--raw`), played by js/looks/stand.js and js/looks/dualWield.js. Checks: `node tools/heroes/run-sheet.mjs` (pictures and foot speed), `node tools/heroes/run-check.mjs` (every weapon, and jumps between stand, run and hit).
-- **Found on the way:** the big hammers, the greatsword and the claymore went up to 30 cm through the floor with an ordinary carry. With the switch on, anything that reaches farther than 1.15 m is carried and held like a very big sword (`LONG` in stand.js). Without the switch the Warhammer's head still stands 14 cm in the floor when he stands (live today); with the switch it is 6 cm, not solved.
-- **Scores, blind, still pictures, a fresh helper each time:** next to the old runs, unlabeled, the new one was chosen 8 times out of 8 (old 4 to 6.5, new 7 to 8). Alone at the end: one sword 7.5, Rogue 7, two swords 7, very big sword 6.5. **Under the bar of 8, so it stays off.** What is weak: docs/POLISH_LIST.md.
-- **Checked:** all 14 Warrior weapons, 5 daggers, the pairs a Gladiator can hold: nothing touches a leg, the face or the floor; hitting while running; the quick dodge with both heroes; running in the Keep and Bellwake; Applebell with the switch off; no page errors.
-- **Not checked:** motion by eye, a person playing, real FPS, two players, the shield while running. **Not touched:** speed, damage, attacks, standing, Mage, Ranger, Summoner, and the two-handed moves behind `twoHands` (their legs are still the old run).
-- **Needs owner review:** he tries it (links in docs/TEST_LINKS.md). Three tries at the arms are used up; next is his eye, then more lean and more weight.

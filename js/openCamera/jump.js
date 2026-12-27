@@ -16,6 +16,8 @@ export function createJump(O) {
   const ok = (x, z) => walkable(x, z) && H.clearAt(x, z) > .05, can = () => O.playing && !st.jump && !st.dodge && !(st.frozen > 0) && !(st.gather > 0) && st.spin <= 0 && lift.air == null && (!lift.hero.under || !!W.tunnels);
   function begin() { O.fight.breakOff(); air = true; hit = false; hang = slide = scrape = edge = 0; goal = null; if (!safe || Math.hypot(safe.x - P.x, safe.z - P.z) > 10) safe = { x: P.x, z: P.z, y: lift.heroY }; y = floor = start = lift.heroY; G.moving = false; O.vale.clearSeat?.(); if (O.keep?.deep) O.keep.leave(); }
   function off() { begin(); const s = moveDir(), v = 6.5 * (1 + (st.ms || 0)); vy = UP * J.up; vx = s ? s.x * v : 0; vz = s ? s.z * v : 0; O.body.play('jump', .6, { stay: true }); sfx('jump', { volume: .55 }); }
+  // HOMES: is a building or a tall rock in between? Then he may not slide there, he would go right through it
+  function through(x, z, X, Z, top) { const n = Math.ceil(Math.hypot(X - x, Z - z) / .4); for (let i = 1; i < n; i++) if (rock(x + (X - x) * i / n, z + (Z - z) * i / n) > top + 1.5) return true; return false; }
   // the nearest place he can stand: lower than here and the way he is going, if there is one; never one that lifts him back up
   let strict = true; const open = (x, z, X, Z, r) => { if (!strict || !W.rocks || lift.hero.under) return true; for (let d = .3; d < r; d += .3) if (W.rocks.blocked(x + (X - x) * d / r, Math.max(y, H.groundAt(x + (X - x) * d / r, z + (Z - z) * d / r)), z + (Z - z) * d / r)) return false; return !W.rocks.blocked(X, Math.max(y, H.groundAt(X, Z)), Z); };          // NEWVALE: not straight through a wall, if there is another way
   function nearest(x, z, top) { strict = true; way = null; edgeY = y; const a = near2(x, z, top); if (a || !W.rocks || lift.hero.under) return a; if (way = around(x, z)) return way.shift(); strict = false; return near2(x, z, top); }
@@ -27,7 +29,7 @@ export function createJump(O) {
     return null;
   }
   function near2(x, z, top) {
-    const l = Math.hypot(vx, vz) || 1, look = (far, ahead) => { for (let r = .4; r < far; r += r < 9 ? .5 : 1.5) { let best = null, low = 1e9; const n = r < 9 ? 16 : 40; for (let i = 0; i < n; i++) { const a = i / n * 6.2832 + r, u = Math.sin(a), w = Math.cos(a), X = x + u * r, Z = z + w * r, g = H.groundAt(X, Z); if (ahead && (u * vx + w * vz) / l < .2) continue; if (ok(X, Z) && H.clearAt(X, Z) > .3 && open(x, z, X, Z, r) && g < top + (ahead ? -.6 : .6) && g < low) { low = g; best = [X, Z]; } } if (best) return best; } return null; };
+    const l = Math.hypot(vx, vz) || 1, look = (far, ahead) => { for (let r = .4; r < far; r += r < 9 ? .5 : 1.5) { let best = null, low = 1e9; const n = r < 9 ? 16 : 40; for (let i = 0; i < n; i++) { const a = i / n * 6.2832 + r, u = Math.sin(a), w = Math.cos(a), X = x + u * r, Z = z + w * r, g = H.groundAt(X, Z); if (ahead && (u * vx + w * vz) / l < .2) continue; if (ok(X, Z) && H.clearAt(X, Z) > .3 && open(x, z, X, Z, r) && g < top + (ahead ? -.6 : .6) && g < low && (!ahead || O.keep || !through(x, z, X, Z, top))) { low = g; best = [X, Z]; } } if (best) return best; } return null; };
     return Math.hypot(vx, vz) > 1 && look(7, true) || look(9, false);
   }
   function down() {

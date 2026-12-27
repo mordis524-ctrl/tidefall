@@ -15,12 +15,11 @@ Written by \`node tools/pieces.mjs\` out of the model files. **Don't edit it by 
 | Piece | Wide x deep x tall (m) | Triangles | Note |
 |---|---|---:|---|
 | Kiln House, the smokehouse (ChatGPT, Dec 26) | 7.4 x 6.1 x 9.3 | 9,976 | own, Bellwake's village. The owner has the files. Door and four hanging fish are loose. Colors of the door and the fish get calmer |
-| Village house kit: 3 homes that stack (ChatGPT) | 6 x 6, floors 3.0 | - | Prompt: docs/SCULPT_KIT.md. Meant for most homes in the game |
 `;
 const REDMOON = /^(ring_|check|wild_|tower_|seventeen|shepherd|longlegs|cat$|carving|knot_cave|late_room|local13|count_|merry_house|mendery|snug|monster_door|old_vinegar|forge$|marls_yard|long_table|sky_door|forty_cups|paper_boat|brass_line|last_)/;
 export const SHELVES = [
-  { title: 'Village houses and dock things', dir: 'packs/village', open: ['walls', 'props'], say: 'The everyday village. Cottages and props from free packs (CC0), the boatbuilder from ChatGPT. Every color can be changed.', use: 'Use: `V.make(name)` in js/packs/village.js, colors js/data/packVillage.js, more in docs/PACKS.md.',
-    note: { boatbuilder: "own, Bellwake's village", cottage_small: 'body 4 m wide', cottage_long: 'body 4 m wide', cottage_tall: 'body 4 m wide' } },
+  { title: 'Village houses and dock things', dir: 'packs/village', open: ['walls', 'props', 'homes'], say: 'The everyday village. **ground1 to shed = the village homes kit**, most homes of the game are put together from it: js/packs/homes.js, js/data/villageHomes.js. Cottages and props from free packs (CC0), the boatbuilder from ChatGPT. Every color can be changed.', use: 'Use: `V.make(name)` in js/packs/village.js, colors js/data/packVillage.js, more in docs/PACKS.md.',
+    note: { ground1: 'homes kit: plaster', ground2: 'homes kit: stone', ground3: 'homes kit: planks', upper: 'homes kit: upper floor', roof1: 'homes kit', roof2: 'homes kit', roof3: 'homes kit', door: 'homes kit', porch: 'homes kit', balcony: 'homes kit', shed: 'homes kit', boatbuilder: "own, Bellwake's village", cottage_small: 'body 4 m wide', cottage_long: 'body 4 m wide', cottage_tall: 'body 4 m wide' } },
   { title: 'Shore and docks', dir: 'blender/shore', not: /^(garden_turtle|lantern_jelly|serpent_hatchling|star_manta)$/, say: 'Docks, nets and beach things from the start island.', use: 'Use: js/kit/shoreKit.js, list js/data/shoreModels.js.', note: { wendell_ferry: "own, Wendell's boat", dock_lantern: 'ask' } },
   { title: 'Start island', dir: 'blender/isle', not: /^(isles|wendell|light)$/, say: 'Mostly made for one spot: many things in one file, light baked in.', use: 'Use: js/island/props.js.', note: { ship: 'own, the wreck', plots: 'own', pegs: 'own', garden: 'own', rocks: 'own, all rocks of the beach in one' } },
   { title: "Craftsmen's places", dir: 'blender/island', say: 'Workplaces for the helpers.', use: 'Use: js/kit/shoreKit.js, list js/data/shoreModels.js.' },

@@ -1,3 +1,4 @@
+<!-- DONE, Dec 26: the kit came back and is in the game (docs/PACKS.md, "The village homes kit"). It came 6 x 5 with upper floors of 2.7. New pieces for it must match THAT: footprint 6 wide, 5 deep, measured on js/data/villageHomes.js. -->
 <!-- FOR CLAUDE. Two things: (1) THE SHORT RULES, to be pasted at the top of every ChatGPT prompt for a building piece, so it never has to open this project. (2) The prompt for the village house kit, which already holds them. Always give the owner a WHOLE prompt, ready to paste. Weapons have their own sheet (docs/SCULPT_SHEET.md), one single special house too (docs/SCULPT_HOUSE.md). Why these numbers: docs/ONE_WORLD.md, "Build it once, use it everywhere". The 4 x 4 picture is what js/packs/houses.js recolors: same squares in every house = `squares` in js/data/packVillage.js. -->
 
 # 1. The short rules

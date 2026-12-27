@@ -1,0 +1,9 @@
+# Builds the inside of the new Drowned Keep: stones, light, one file.    python3 tools/atelier/newkeep/build.py [shaft] [halls] [fast]
+# -> assets/models/blender/newkeep/<name>.glb (one mesh for each part) and things.json (fires, falls). Needs: pip install bpy embreex, npm packages of pack.mjs.
+import sys, time, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from plan import *; import bake
+want = [a for a in sys.argv[1:] if a in ('shaft', 'halls')] or ['shaft', 'halls']; fast = 'fast' in sys.argv; t = time.time(); kits = {}
+import shaft, halls
+k = Keep(5); shaft.build(k, halls.gates); kits['shaft'] = k; print('shaft', len(k.P), 'corners', sum(len(f) - 2 for f in k.F), 'triangles', f'{time.time() - t:.0f}s', flush=True)
+k = halls.Hall(9); halls.build(k); kits['halls'] = k; print('halls', len(k.P), 'corners', sum(len(f) - 2 for f in k.F), 'triangles', f'{time.time() - t:.0f}s', flush=True)
+bake.run(kits, want, fast); print(f'{time.time() - t:.0f}s')

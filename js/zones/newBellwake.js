@@ -4,6 +4,9 @@ import { bakeHeights, distances, inPoly } from '../land/heights.js';
 import { withTunnels } from '../land/tunnels.js';
 import { createRocks, shutRock } from '../land/newvale/rockSolid.js';
 import { ZONE_LOOKS } from '../data/zoneLooks.js';
+import { NEW } from '../data/newLooks.js'; import { settle } from '../data/land/newvale/homes.js';
+
+if (NEW.villageHomes) settle(land);          // HOMES: eight homes on the field by the village gate, to walk around them
 
 const base = bakeHeights(land), rocks = createRocks(base.groundAt); export const shut = shutRock(base, rocks, distances);          // the drawn rock stands out in front of the slopes: nobody walks into it
 const H = Object.assign(withTunnels(base, land.tunnels), { rocks }), me = { hero: null };

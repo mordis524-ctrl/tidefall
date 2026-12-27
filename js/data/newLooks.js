@@ -39,6 +39,7 @@ export const NEW = {
   longbow: true, shortbow: true, recurvebow: true, battleaxe: true, cleaver: true, morningstar: true, runeblade: true, claymore: true,   // Dec 22, made by Claude
   owltotem: true, seedtotem: true,
   boatbuilder: false,   // HOUSE: the boatbuilder's house (ChatGPT's sculpt) as a test piece in the Dandledown, to walk around it (js/land/bloom/house.js). Not in nearAll. Its real place is the village by Bellwake's docks. Try: ?play&zone=bloomland&lvl=14&new=nearAll,boatbuilder&noarrival&nogiants
+  villageHomes: false,  // HOMES: the village homes kit (ChatGPT's sculpt, js/data/villageHomes.js) in the new Bellwake: a street by the village gate to walk around in, and the rooftops in the cove. Not in nearAll. Turns on newBellwake. Try: ?play&zone=newBellwake&lvl=10&new=nearAll,villageHomes&spot=homes&noarrival
   newBellwake: false,   // NEWVALE: the redesigned Bellwake Vale for the camera behind the hero, a land of its own beside the old one (docs/NEWBELLWAKE.md). Waits for the owner. Try: ?play&zone=newBellwake&lvl=10&new=nearAll,newBellwake
   bloomland: false,     // BLOOM: the Dandledown, the first land attached to Bellwake Vale, and the crack in the rim that leads there (docs/BLOOMLAND.md). Waits for the owner. Try: ?play&zone=bellwake&new=bloomland&valeSpot=pass&lvl=12
   softHills: false,     // BLOOM: a hill between the camera and the hero turns to thin mist, and clicks go through it (js/land/bloom/veil.js, numbers js/data/land/bloomVeil.js). Waits for the owner: &new=bloomland,softHills
@@ -146,6 +147,7 @@ export const NEW = {
   if (NEW.packHits) NEW.oneHand = NEW.animeSwing = true;
   if (NEW.oneHand) NEW.trueHold = true;
   if (NEW.nearAll) NEW.openCamera = NEW.nearWarrior = NEW.nearFoes = NEW.nearBloom = NEW.clearBlows = NEW.dangerMarks = NEW.openKeep = NEW.captainNear = true;
+  if (NEW.villageHomes) NEW.newBellwake = true;   // HOMES
   if (NEW.newBellwake) NEW.openCamera = NEW.nearBloom = true;   // NEWVALE: made for the camera behind the hero, and with the finer grass, flowers and stone
   if (P.has('coop')) NEW.openKeep = NEW.captainNear = false;   // OPENCAM IN A DUNGEON: alone only. With the high camera its high walls would hide the rooms
   if (P.has('coop') || P.has('demo') || P.has('edit') || P.has('horde')) NEW.newKeep = false; if (NEW.newKeep) NEW.openKeep = true;   // NEWKEEP

@@ -2,6 +2,33 @@
 
 Search this file, never read it whole. Newest on top.
 
+## 2026-12-25 (11 am) - Claude (Opus 5.6): a connection test page for two, and the rule about keys
+- **`connection-test.html`** (no password, nothing of the game on it): two people open it at home and read "Direct works", "The relay works" or "Neither works". It tries a connection without a relay, one through the relay only, and the game's own `openLink`. Alone it already shows whether matchmaking and the relay answer. The copied result holds no address and no code. Code: js/coop/connectionTest.js.
+- **The game itself is unchanged.** One word in js/coop/net.js: `loadPeer` is exported.
+- **Found, not fixed yet:** when WebRTC gives up, PeerJS says so on the connection ("negotiation-failed"), but net.js only listens once a channel is open, so the reason is lost, the guest waits 20 seconds for one general message, and the host sees nothing.
+- **New rule in AGENTS.md: "Keys, passwords and accounts".** Current files searched on Dec 25: no keys or passwords found. **Not searched yet: other branches and the history.** That belongs to the stop sign.
+- **Checked:** `node tools/coop/connection.mjs`, two browsers in two networks: open, direct really blocked, relay off, both, a wrong code.
+- **Not checked:** two real homes, and whether PeerJS's free relay works at all (this workspace can't reach it).
+- **Next:** the results of the owner and his friend. If direct fails: the stop sign, then a relay of our own (Cloudflare) behind a switch that is off, with better messages. Job 2 after that: one friend link that never changes. For later: Steam invites, so all connection code stays in js/coop/net.js.
+
+## 2026-12-25 (midday) - Claude (Opus 5.6): the pass to the Dandledown, second version, on main, off (`squeeze`)
+- **New:** rock cut out of planes with paint that stays sharp in front of the low camera, plants that grow out of cracks and ledges, a crag with a leaning stone as the gate, a ledge over the drop where the hero stands small, and whole stones that make way for the high camera. Files and rules: docs/BLOOMLAND.md, last chapter.
+- **Blind, three passes, a fresh helper each time: 7.1, 7.2, 7.4** (the first version had 7.2). The 9 was not reached. Best: the ledge from the side 8.2. Weakest: the walls look piled up out of stones of one size, blurry grass and sand at the path. List: docs/POLISH_LIST.md.
+- **Found on the way:** the first film ended with a jump to the middle of the world. Fixed.
+- **Checked:** the whole trip, the film to its end, the ledge on foot, no program built in play, and with the switch off six pages side by side with the old `main`: the same.
+- **Not checked:** real FPS (up to 60% more triangles in front of the crack than before), a person playing, sounds by ear, two players. What can go wrong for two: message board in docs/ONE_WORLD.md.
+- **Next:** his answers on top of docs/TEST_LINKS.md.
+
+## 2026-12-25 (morning) - Claude (Opus 5.6): the Rogue and the Warrior run in their own way, on main, off (`heroRuns`)
+- **Before:** both borrowed the Summoner's run with only the arms changed. Feet on one line, upright, the Warrior's hands on his hips, a dagger in front of the Rogue's face, big swords pushed ahead like a lance, and the feet slid.
+- **New:** a run each, made from scratch: `RunOwn` (one weapon), `RunBig` (very big weapons trail behind him), `DualRunOwn` (one in each hand). A foot that is down stays where it is (5.6 m/s against the 5.65 it needs). Every run starts with the same step. All old clips are untouched (compared key by key).
+- **Files:** `tools/blender-heroes/rig/runs.py` (every number, **run it last, after stances.py**, with `--raw`), played by js/looks/stand.js and js/looks/dualWield.js. Checks: `node tools/heroes/run-sheet.mjs` (pictures and foot speed), `node tools/heroes/run-check.mjs` (every weapon, and jumps between stand, run and hit).
+- **Found on the way:** the big hammers, the greatsword and the claymore went up to 30 cm through the floor with an ordinary carry. With the switch on, anything that reaches farther than 1.15 m is carried and held like a very big sword (`LONG` in stand.js). Without the switch the Warhammer's head still stands 14 cm in the floor when he stands (live today); with the switch it is 6 cm, not solved.
+- **Scores, blind, still pictures, a fresh helper each time:** next to the old runs, unlabeled, the new one was chosen 8 times out of 8 (old 4 to 6.5, new 7 to 8). Alone at the end: one sword 7.5, Rogue 7, two swords 7, very big sword 6.5. **Under the bar of 8, so it stays off.** What is weak: docs/POLISH_LIST.md.
+- **Checked:** all 14 Warrior weapons, 5 daggers, the pairs a Gladiator can hold: nothing touches a leg, the face or the floor; hitting while running; the quick dodge with both heroes; running in the Keep and Bellwake; Applebell with the switch off; no page errors.
+- **Not checked:** motion by eye, a person playing, real FPS, two players, the shield while running. **Not touched:** speed, damage, attacks, standing, Mage, Ranger, Summoner, and the two-handed moves behind `twoHands` (their legs are still the old run).
+- **Needs owner review:** he tries it (links in docs/TEST_LINKS.md). Three tries at the arms are used up; next is his eye, then more lean and more weight.
+
 ## 2026-12-25 (7 am) - Claude (Opus 5.6): the real windmill and the pass with real rock, on main, off (`windmill`, `squeeze`)
 - **Windmill on Millstone Hill, blind 7.3** (from far away 8.4): a Blender model, asleep at first, and a 22-second film in which it wakes up. Only on a test link, the quest for it does not exist yet.
 - **The pass from Bellwake, blind 7.2, was about 5:** real rock on both sides, the hero runs on by himself, a loading screen without a cut, and a first look over the land. Six passes each, the 9 was not reached. What is missing stands in docs/POLISH_LIST.md.

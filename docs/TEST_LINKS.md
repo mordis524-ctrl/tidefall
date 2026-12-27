@@ -6,6 +6,24 @@ The live game asks for the password first.
 ## How to test with him (his word, Dec 24, 9:56 am)
 When he says he is home and ready: send **one item at a time**, with its full link and its question, nothing else. He plays, he answers, you write his answer behind the item here, then send the next one. No long lists, no screenshots. **Changed by him, Dec 26, 9:43 am, to go faster: about four questions at a time as bullet points, and an answer from you only where one is needed.** For weapons and gear: one link with everything already in the Bag, so he can switch himself. Start with the demo (table below), then go down the list from the night. Turn a switch on only when he says yes.
 
+## Every hero with the Warrior's moves (Dec 26, evening)
+A page of its own, the game itself is unchanged. docs/SHARED_MOVES.md.
+
+| What | Link | Ask him | His answer |
+|---|---|---|---|
+| **Rogue** | https://mordis524-ctrl.github.io/tidefall/heroes-test.html?play&zone=bloomland&cls=rogue&lvl=14&new=nearAll,packHits&noarrival&gear=all&fps | 1. Do the hits look right with two daggers? 2. Does she feel quick enough? | |
+| **Mage** | https://mordis524-ctrl.github.io/tidefall/heroes-test.html?play&zone=bloomland&cls=mage&lvl=14&new=nearAll,packHits&noarrival&gear=all&fps | 1. Does the arm move look right from behind? 2. Is attacking while running okay? | |
+| **Summoner** | https://mordis524-ctrl.github.io/tidefall/heroes-test.html?play&zone=bloomland&cls=summoner&lvl=14&new=nearAll,packHits&noarrival&gear=all&fps | The same two questions | |
+| **Ranger** | https://mordis524-ctrl.github.io/tidefall/heroes-test.html?play&zone=bloomland&cls=ranger&lvl=14&new=nearAll,packHits&noarrival&gear=all&fps | Does the bow feel okay with this camera for now? | |
+
+## The village homes, ChatGPT's kit (Dec 26, evening), newest
+Switch `villageHomes`, off for everybody and not in `nearAll`. Eight homes out of three houses, on the field in front of the village gate, only for this test. The same homes are the rooftops in the cove behind the gate.
+
+| What | Link | Ask him | Claude's score | His answer |
+|---|---|---|---|---|
+| **Walk through the little street** (you start on it). Then run up to the meadow and look down on the roofs | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=10&new=nearAll,villageHomes&spot=homes&noarrival&fps | 1. Is the size right next to him? 2. Does the camera behave between the houses? 3. Which of the eight don't you like? 4. FPS? 5. Is the three-floor house too tall for a fishing village? | 9 | |
+| **All eight next to each other**, also from behind and with light in the windows | https://mordis524-ctrl.github.io/tidefall/pack-village-test.html?show=homes | Which colors would you change? | | |
+
 ## The new Bellwake Vale, step 2: the beauty (Dec 26, evening)
 Switch `newBellwake`, off for everybody. You start at the boat landing with the Warrior and the new camera. First the land shows itself, any key ends that (it plays once per hero, `&arrival` behind the link plays it again). No creatures, chests or people yet, on purpose.
 
@@ -21,22 +39,22 @@ Switch `boatbuilder`, off for everybody and not in `nearAll`. It stands in the D
 | **Walk around it and into it** (you start in front of it) | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll,boatbuilder&noarrival&nogiants&fps | 1. Is the size right next to him? 2. Does the camera behave inside? 3. Should ChatGPT make all the village's houses like this? | 9 | |
 | **Next to our cottages**, with warmer wood on the cottages now | https://mordis524-ctrl.github.io/tidefall/pack-village-test.html?show=boatbuilder | Do they fit together? | | |
 
-## The new Drowned Keep, step 1: the shape in plain gray (Dec 26, 6 pm), newest
-Switch `newKeep`, off for everybody. Plain gray on purpose, today's enemies stand in. Both bosses are there. docs/NEWKEEP.md.
+## The new Drowned Keep, step 2: the beauty (Dec 26, night), newest
+Switch `newKeep`, off for everybody. The same shape as the gray one, now in the stone of its outside. Today's enemies and chests still stand in, they come in step 3. docs/NEWKEEP.md.
 
-| What | Link | Ask him | His answer |
+| What | Link | Ask him, one at a time | His answer |
 |---|---|---|---|
-| **From the tower to the Tollkeeper** | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=6&new=nearAll,newKeep&fps | 1. Does it feel like a keep, deep and big? 2. Are the halls big enough to fight in? 3. Is any way too long, or do you get lost? 4. Does the camera behave on the stairs and in the passages? 5. Jump into the shaft: is it right what happens? 6. FPS | |
+| **From the tower to the Tollkeeper** | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=6&new=nearAll,newKeep&fps | 1. Is it as beautiful as the outside? 2. FPS in the tower and at the bottom? 3. Which hall is the weakest? 4. Too dark or too purple anywhere? 5. Big enough to fight in? 6. Does the camera behave, stairs and passages? 7. Jump into the shaft: right what happens? | |
 | Start at the Lock (the flooded cellar begins behind its wheel) | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=6&new=nearAll,newKeep&fps&room=5 | Is the side path worth it? | |
 | Start at the Captain | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=6&new=nearAll,newKeep&fps&room=6 | Does the fight still feel like his? | |
-| Start at Eleven Ropes | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=6&new=nearAll,newKeep&fps&room=9 | | |
+| Start at Eleven Ropes (the stair up to the big gate begins here, across from the last door) | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=6&new=nearAll,newKeep&fps&room=9 | Is the climb to the gate too long? | |
 
 ## The new Warrior: the pack's hits one and two, and the free arm (Dec 26, 3:45 pm)
 Switch `packHits`, off for everybody and not in `nearAll`. Small weapons show it, big ones hit as before.
 
 | What | Link | Ask him | His answer |
 |---|---|---|---|
-| **The new hits, every weapon in the Bag** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll,packHits&noarrival&gear=all&fps | 1. Do hits one and two look right on him? 2. Does the free arm look right now? 3. Is it still smooth from hit to hit, and back to standing and running? 4. Out of a run: does he dip too much? 5. FPS | **Dec 26, 3:29 pm:** on the third hit "this hand looked like it was out weird". Fixed the same afternoon: the free arm ends low by his hip now, no twist. **3:42 pm:** the arm "is looking significantly better", but the third hit "looks more like a punch instead of a sword slash", the sword "sitting straight up". Fixed: a diagonal slash now. **Ask again: is the third hit a slash now?** 1, 3, 4 and 5 not answered yet. |
+| **The new hits, every weapon in the Bag** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll,packHits&noarrival&gear=all&fps | 1. Do hits one and two look right on him? 2. Does the free arm look right now? 3. Is it still smooth from hit to hit, and back to standing and running? 4. Out of a run: does he dip too much? 5. FPS | **Dec 26, 3:29 pm:** on the third hit "this hand looked like it was out weird". Fixed the same afternoon: the free arm ends low by his hip now, no twist. **3:42 pm:** the arm "is looking significantly better", but the third hit "looks more like a punch instead of a sword slash", the sword "sitting straight up". Fixed: a diagonal slash now. **5:08 pm:** "I think we are almost there", FPS "fine still", but on the last hit the sword "does a spin or a rotate". Fixed at 6 pm: it stays put in his fist. **5:49 pm:** "good enough for now"; use it for the other heroes. The hand still turns a weird way, noticeable from the front: must be fixed before launch, not today (docs/POLISH_LIST.md). 1, 3 and 4 not answered yet. |
 | The version before, to compare | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll,oneHand,animeSwing&noarrival&gear=all&fps | Which one do you want? | |
 
 ## The new Bellwake Vale, step 1: the shape (Dec 26, afternoon)

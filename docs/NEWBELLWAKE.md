@@ -63,6 +63,8 @@ Shown to him on Dec 26, 3 pm. **He gives his go by pasting the start text into a
 
 **His answer on the castle (Dec 26, 5:45 pm):** dark and menacing (dark stone, its own storm cloud with lightning now and then, one lit window, torn cloth, all detail still readable). **And not only the castle: most of the top level** becomes the one scary place, "a very creepy bad feel when you go up there". The world around it changes with it, trees and flowers too. The Vale below stays bright and pink.
 
+**The village homes (Dec 26, 6 pm, switch `villageHomes`, off):** a street of eight homes on the field in front of the gate [-146, 142], only to try them, and the same homes as rooftops in the cove. Data js/data/land/newvale/homes.js, picture js/land/newvale/homes.js. When he likes them: they become the cove's roofs for good, the street goes away, and they wait for the real village.
+
 ## How it hangs together
 | What | Where |
 |---|---|

@@ -1,9 +1,12 @@
 // OPEN CAMERA IN THE NEW DROWNED KEEP (switch `newKeep`, docs/NEWKEEP.md): the same job as js/openCamera/keep.js, for a building with floors above each other.
 // Heights come from ZONE.deep (js/zones/maps/newKeep.js, js/runs/deep/floors.js), the raising from js/land/lift.js. js/openCamera/index.js asks this file.
 import { createLift } from '../land/lift.js';
-import { sky } from '../core.js';
+import { sky, hemi, sun } from '../core.js';
+import { DEEP_AIR } from '../data/deepLooks.js';
+import { Color } from 'three';
 import { KEEP, DEEP } from '../data/openCamera.js';
 import { FALL } from '../data/openCombat.js';
+import { blocks } from '../kit/deep/solids.js';
 import { KNEE } from '../runs/deep/floors.js';
 
 export function deepPlace(game) {
@@ -31,7 +34,7 @@ export function deepPlace(game) {
   function repaint() { painted = me.y; for (const a of areas) { if (Math.hypot(a.mid[0] - P.x, a.mid[1] - P.z) > a.r + 30) { a.old = true; continue; } const px = new Float32Array(a.w * a.h * 2); let k = 0; for (let j = 0; j < a.h; j++) for (let i = 0; i < a.w; i++) { const y = texel(a.i + i, a.j + j); px[k++] = y; px[k++] = y; } lift.repaint(a.i, a.j, a.w, a.h, px); a.old = false; } }
 
   // ---------- the camera ----------
-  const solid = (x, z, under, y) => L.solid(x, z, y ?? from()), ceiling = (x, z) => L.ceiling(x, z, me.y);
+  const block = blocks(L), solid = (x, z, under, y) => Math.max(L.solid(x, z, y ?? from()), block(x, z, y ?? from())), ceiling = (x, z) => L.ceiling(x, z, me.y);
   const land = { solids: [], plants: [], start: ZONE.playerStart, farFog: null, dungeon: true };
   const vale = { lift, land, parts: [], foes: null, root: null, lookFar: false, pace: () => 1, clearSeat() {}, clickAt: () => false, views: null };
   const looks = dungeon.looks, step = looks.update; looks.update = function (dt, t) { for (const p of vale.parts) p.update?.(dt); return step.call(this, dt, t); };
@@ -53,10 +56,18 @@ export function deepPlace(game) {
   const sees = new Map(); for (const id of next.keys()) { const seen = new Set([id]); let edge = [id]; for (let k = 0; k < DEEP.doors; k++) { const more = []; for (const a of edge) for (const b of next.get(a) || []) if (!seen.has(b)) { seen.add(b); more.push(b); } edge = more; } sees.set(id, seen); }
   const pieces = deep.root.children.map(o => ({ o, id: o.userData.deep?.startsWith('shaft') ? 'shaft' : home(o.userData.deep || 'shaft') })); let shown = '';
   function frame(cam) {
-    const s = L.inShaft(cam.position.x, cam.position.z) ? 'shaft' : (q => q ? home(q.id) : shown)(L.pick(cam.position.x, cam.position.z, cam.position.y + lift.base - .3, .3)); if (s && s !== shown) { shown = s; const see = sees.get(isStair(s) ? 'shaft' : s); for (const p of pieces) p.o.visible = !see || see.has(p.id); }
+    const s = L.inShaft(cam.position.x, cam.position.z) ? 'shaft' : (q => q ? home(q.id) : shown)(L.pick(cam.position.x, cam.position.z, cam.position.y + lift.base - .3, .3)); if (s && s !== shown) { shown = s; const see = sees.get(isStair(s) ? 'shaft' : s); for (const p of pieces) p.o.visible = !see || p.id === 'all' || see.has(p.id); }
     for (const e of enemies) { if (e.dead) continue; const off = Math.hypot(e.g.position.x - cam.position.x, e.g.position.z - cam.position.z) > KEEP.foes; if (off && e.g.visible) { e.g.visible = false; e.farOff = true; } else if (!off && e.farOff) { e.farOff = false; e.g.visible = true; } }
   }
-  let told = -1; const before = dt => { if (told === G.t) return; told = G.t; lift.update(dt); if (Math.abs(me.y - painted) > 1 || areas.some(a => a.old && Math.hypot(a.mid[0] - P.x, a.mid[1] - P.z) < a.r + 25)) repaint(); };
+  // ---------- the light on everybody and the haze: how deep he is, or which hall he stands in ----------
+  const mixAir = (a, b, k) => Object.fromEntries(Object.keys(a).map(q => [q, a[q]?.isColor ? a[q].clone().lerp(b[q], k) : a[q] + (b[q] - a[q]) * k])), ready_ = a => Object.fromEntries(Object.entries(a).map(([k, v]) => [k, typeof v === 'string' ? new Color(v) : v])), AIR = Object.fromEntries(Object.entries(DEEP_AIR).map(([k, v]) => [k, Array.isArray(v) ? v.map(([y, a]) => [y, ready_(a)]) : ready_(v)]));
+  const inHeight = y => { const S = AIR.shaft; for (let i = 1; i < S.length; i++) if (y > S[i][0]) return i === 1 && y > S[0][0] ? S[0][1] : mixAir(S[i][1], S[i - 1][1], (y - S[i][0]) / (S[i - 1][0] - S[i][0])); return S.at(-1)[1]; };
+  let now = null, goal = null, where = null, wait = 0; function air(dt) {
+    if ((wait -= dt) <= 0 || !goal) { wait = .15; const s = L.pick(P.x, P.z, me.y), id = s?.id, far = Math.abs(me.y - (where ?? me.y)) > 12; where = me.y; goal = AIR[id] || (s?.kind === 'way' && !/^way/.test(id) && AIR.passage ? mixAir(inHeight(me.y), AIR.passage, .5) : inHeight(me.y)); if (!now || far) now = mixAir(goal, goal, 0); }
+    const k = Math.min(1, dt * 1.8); for (const q in goal) if (goal[q].isColor) now[q].lerp(goal[q], k); else now[q] += (goal[q] - now[q]) * k;
+    hemi.color.copy(now.sky); hemi.groundColor.copy(now.ground); hemi.intensity = now.strength; sun.color.copy(now.sun); sun.intensity = now.sunStrength; if (scene.fog) { scene.fog.color.copy(now.fog); scene.fog.density = now.density; }
+  }
+  let told = -1; const before = dt => { if (told === G.t) return; told = G.t; lift.update(dt); air(dt); if (Math.abs(me.y - painted) > 1 || areas.some(a => a.old && Math.hypot(a.mid[0] - P.x, a.mid[1] - P.z) < a.r + 25)) repaint(); };
   const ready = scene.onBeforeRender; scene.onBeforeRender = function (...a) { before(0); return ready.apply(this, a); };          // scenes with a camera of their own never ask `before`
 
   return { deep: true, vale, lift, before, frame, H: HH, land, solid, ceiling, dungeon: true, rig: { ...KEEP.rig, ...DEEP.rig, inside }, L, sea: -999, wet: () => false, allowed, fallsBack: far => far >= FALL.dead,

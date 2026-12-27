@@ -30,7 +30,7 @@ const sailors = { sailor: 3, skeleton: 1 }, mixed = { sailor: 2, skeleton: 2, ar
 const E = [22, 50];          // the Toll House
 
 export const NEWKEEP_MAP = {
-  id: 'newKeep', name: 'The Drowned Keep', gates: 'keep', pathWidth: PASSAGE.w, deep: true,
+  id: 'newKeep', name: 'The Drowned Keep', gates: 'deep', pathWidth: PASSAGE.w, deep: true,
   places: [
     { id: 'tower', name: 'The Broken Tower', type: 'calm', at: around(70, 14), r: [3, 3], y: 47, lump: 0, level: 1, half: 30, start: [0, 0], yaw: Math.atan2(-Math.sin(70 * RAD), Math.cos(70 * RAD)) },
     { id: 'toll', name: 'The Toll Gate', type: 'fight', ...hall(TOLL, 25, 30), roof: 10, level: 1, lock: true,
@@ -51,6 +51,8 @@ export const NEWKEEP_MAP = {
     // the landings of the stairs, one in front of every hall
     link('Toll', TOLL[0], 29, 'toll'), link('Dry', DRY[0], 24, 'drying'), link('Lock', LOCK[0], 8, 'lock'), link('Table', TABLE, 1, 'table'), link('Chap', CHAPEL[0], -14, 'chapel'),
     // the two side paths, and the secrets (always last: they are not on the map)
+    // the hall behind the big gate at the water: only the stair from the bottom leads here, its gate stays shut until step 3 (the blacksmith's key)
+    { id: 'seaGate', name: 'The Sea Gate', type: 'calm', at: [-17, -52], r: [8.5, 8], shape: 'box', corner: 1, y: 1, roof: 11, level: 6, secret: true, quiet: true, parent: 'ropes' },
     { id: 'lookout', name: 'The Lookout', type: 'calm', at: [-5, -15], r: [9, 2.3], shape: 'box', corner: .2, y: 11, roof: 6, level: 3, secret: true, quiet: true, stand: 'deck', parent: 'table' },
     { id: 'cellar', name: 'The Flooded Cellar', type: 'fight', at: [108, 38], r: [7.5, 6.5], shape: 'box', corner: 1.5, y: -9, roof: 6.4, level: 4, secret: true, quiet: true, parent: 'chapel', water: .5,
       groups: [{ at: [2, 2], count: 3, mix: sailors, job: 'camp' }] },
@@ -73,6 +75,8 @@ export const NEWKEEP_MAP = {
     { id: 'Table', from: 'sTable', to: 'table', pts: [around(TABLE, 15.4, 1), [14.6, 0, 1]], w: PASSAGE.w, gate: .5 },
     { id: 'cellDoor', from: 'chapel', to: 'cells', pts: [spot(CHAPEL, 10.4, 0), spot(CELLS, -4, 0)], w: 4, gate: .5, opens: 'table', hint: 'cellsShut' },
     { id: 'final', from: 'ropes', to: 'end', pts: [around(END, 15.4, -28), around(END, 20.5, -28), [31.6, 25, -28], [31.6, 34, -28]], w: 6.4, gate: .62, opens: 'final' },
+    // ---------- from the bottom, outside the Toll House, up to the big gate at the water: 29 m, with two flat places to rest ----------
+    { id: 'seaStair', from: 'ropes', to: 'seaGate', side: true, w: 5, gate: .07, pts: [around(357, 15.4, -28), around(357, 25.6, -28), [41, -46, -17.6], [39.4, -52, -17.6], [32.6, -52, -17.6], [14.2, -52, -8.4], [10, -52, -8.4], [-7.4, -52, 1], [-13, -52, 1]] },
     // ---------- side path one: Toll Gate, a secret, the Lookout over the Captain, down to him ----------
     { id: 'look1', from: 'toll', to: 'lookout', side: true, pts: [spot(TOLL, 3, -12.6), spot(TOLL, 3, -17.2), [3, -30.5, 26.6], [-10, -31.2, 20.4], [-18.4, -29.8, 16.4], [-24.8, -28.2, 16.4], [-25.4, -25.2, 16.3], [-24.6, -22, 14.8], [-19, -21.4, 12.8], [-12.4, -21, 11], [-11.4, -15, 11]], w: 3.8 },
     { id: 'nookWay', from: 'toll', /* leaves look1 halfway */ to: 'nook', secret: true, pts: [[-21.2, -29.1, 16.4], [-31, -28.3, 16.4]], w: 3 },
