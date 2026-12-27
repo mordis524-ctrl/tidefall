@@ -6,13 +6,16 @@ import { KIT } from '../../kit.js';
 import { hemi, sun } from '../../core.js';
 import { NEWKEEP_MAP } from '../../data/dungeons/newKeep.js';
 import { deepLayout, SIDE } from '../../runs/deep/floors.js';
-import { buildDeep, meshes } from '../../kit/deep/gray.js';
-import { props } from '../../kit/deep/props.js';
+import { solids } from '../../kit/deep/solids.js';
+import { loadKeep, stones } from '../../kit/deep/stone.js';
+import { life } from '../../kit/deep/life.js';
 import { ZONE_LOOKS } from '../../data/zoneLooks.js';
-import { DEEP_GRAY, DEEP_LIGHT as D } from '../../data/deepLooks.js';
+import { DEEP_AIR, DEEP_STONE } from '../../data/deepLooks.js';
 import { BOSS_KITS } from '../../data/bossKits.js';
 import { runSeed } from '../../runs/runPicker.js';
 
+const STONE = await loadKeep();          // behind the loading screen, this file is only asked for with the switch
+const D = DEEP_AIR.shaft[0][1];          // the light up in the tower; js/openCamera/deepKeep.js changes it on the way down
 export function newKeepZone(zone, startRoom) {
   const me = { y: 47, air: false }, L = deepLayout(NEWKEEP_MAP, me), map = L.map, end = L.by.end, from = p => [end.c[0] + p[0], end.c[1] + p[1]], first = L.entry(0), gates = [], look = ZONE_LOOKS.drownedKeep;
   Object.assign(BOSS_KITS.tollkeeper.arena, { x: end.c[0], z: end.c[1], half: map.last.half });          // his fight knows where his room is, before his brain is made
@@ -35,12 +38,8 @@ export function newKeepZone(zone, startRoom) {
   };
   function round(p, r, c) { const dx = p.x - c.x, dz = p.z - c.z, d = Math.hypot(dx, dz), m = c.r + r; if (d < m && d > 1e-4) { p.x = c.x + dx / d * m; p.z = c.z + dz / d * m; } }
   KIT.deepKeep = ctx => {
-    const B = buildDeep(L), P = props(B), root = meshes(B); deep.root = root; deep.solids = P.solid; ctx.scene.add(root);
-    // the slab of the altar (it slides aside), the fire, and the sea behind the Captain's wall
-    const block = (w, h, d, c) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), new T.MeshToonMaterial({ color: c })); m.userData.painted = true; root.add(m); return m; };
-    deep.altar = block(4.6, 1.3, 1.6, DEEP_GRAY.frame); deep.altar.position.set(P.altarAt[0], L.by.chapel.y + .65, P.altarAt[1]); deep.altar.rotation.y = -P.turn * Math.PI / 180; deep.altar.userData.deep = 'chapel';
-    const flame = new T.Mesh(new T.ConeGeometry(.42, 1.3, 7), new T.MeshBasicMaterial({ color: DEEP_GRAY.fire, toneMapped: false })); flame.userData.painted = true; flame.position.set(P.fire[0], P.fire[2] + .75, P.fire[1]); flame.userData.deep = 'shaft:mid'; root.add(flame);
-    const sea = new T.Mesh(new T.PlaneGeometry(500, 700).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: DEEP_GRAY.sea })); sea.position.set(-268, 0, 0); sea.userData.painted = true; sea.userData.deep = 'table'; root.add(sea);
+    const root = deep.root = new T.Group(), S = stones(STONE); root.name = 'deepKeep'; root.userData.keep = true; deep.solids = solids(L, STONE.things); deep.altar = S['chapel:slab']; root.add(...Object.values(S), ...life({ L, things: STONE.things })); ctx.scene.add(root);          // the altar's slab slides aside (js/runs/deep/rules.js)
+    const sea = new T.Mesh(new T.PlaneGeometry(500, 700).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: DEEP_STONE.sea })); sea.position.set(-268, 0, 0); sea.userData.painted = sea.userData.ol = true; sea.userData.deep = 'table'; root.add(sea);
     hemi.color.set(D.sky); hemi.groundColor.set(D.ground); hemi.intensity = D.strength; sun.color.set(D.sun); sun.intensity = D.sunStrength;
   };
   const polys = [...L.shown.filter(r => r.id !== 'landing' && r.id !== 'tower'), L.by.cellar, L.by.crypt].map(r => r.poly);

@@ -1,6 +1,15 @@
-// THE NEW DROWNED KEEP IN GRAY (step 1, switch `newKeep`): its few plain tones. Step 2 paints over all of this. Used by js/kit/deep/gray.js.
-export const DEEP_GRAY = {
-  floor: '#a9a6b4', tread: '#b9b5c0', riser: '#8b8798', wall: '#8a8799', wallLow: '#5f6078', ceiling: '#6b6a7d', slab: '#77758a', rail: '#c9c5cc', frame: '#d8d3d6',
-  prop: '#9c95a2', wood: '#8f8078', dark: '#55536a', water: '#3f9db4', sea: '#3b8fae', rope: '#cdb98f', lamp: '#ffd79a', fire: '#ffb45e',
+// THE NEW DROWNED KEEP (switch `newKeep`): the colors and the light of everything in it that isn't stone. The stones: tools/atelier/newkeep/ and KEEP.tints in js/data/land/newvale/buildings.js.
+export const DEEP_STONE = {
+  files: ['shaft', 'halls'],          // assets/models/blender/newkeep/
+  tints: { glass: '#ffffff', moss: '#3d6a60' },          // glass: its color is in the light behind it. Moss: a little grayer than out in the sun
+  water: { deep: '#123a55', body: '#1f7487', light: '#8fe3da', foam: '#dcf5ee' }, fire: { low: '#ff5a1c', mid: '#ffab2e', core: '#fff0b4' }, beam: { at: [248, 43], color: '#ffd39a', bands: 9 }, dust: '#ffe2b8', sea: '#5fb6cf',
 };
-export const DEEP_LIGHT = { sky: '#dcdcf2', ground: '#8b88a4', strength: 1.9, sun: '#fff0da', sunStrength: 1.5, fog: '#8f8db0', density: .0085 };
+// The light on the hero and everybody else, and the haze: by height in the shaft ([height, ...] from the top down) and for each place. sky, ground, strength = light from above and below, sun = the one that throws shadows
+const air = (sky, ground, strength, sun, sunStrength, fog, density) => ({ sky, ground, strength, sun, sunStrength, fog, density });
+export const DEEP_AIR = {
+  shaft: [[46, air('#e4e0f4', '#8d7ea0', 1.75, '#ffd9a6', 2.1, '#a99fc4', .0065)], [24, air('#c9c6e8', '#6f6592', 1.55, '#ffd2a4', 1.35, '#7f79aa', .0085)], [2, air('#a9b0dc', '#565584', 1.45, '#ffd0b0', .95, '#565b92', .0105)], [-26, air('#8fc4dc', '#3f7f96', 1.5, '#bfe6ff', .9, '#24506f', .0125)]],
+  passage: air('#b9a9cc', '#5e4a66', 1.45, '#ffc58c', 1.0, '#4d4468', .011),
+  toll: air('#d8c4d8', '#6f5670', 1.55, '#ffc48a', 1.25, '#6b5a80', .0085), drying: air('#dcc2c4', '#74555e', 1.55, '#ffbd80', 1.25, '#6d5570', .0085), lock: air('#b4bede', '#54587e', 1.5, '#ffd0a0', 1.1, '#4e5680', .009),
+  table: air('#d6d6ea', '#7a6c8c', 1.65, '#ffdcae', 1.6, '#7c83ac', .0065), lookout: air('#d6d6ea', '#7a6c8c', 1.65, '#ffdcae', 1.4, '#7c83ac', .0065), chapel: air('#9fdcdc', '#3f7a84', 1.5, '#d6fff4', 1.0, '#2c6070', .010), cells: air('#b9a9b8', '#55485e', 1.45, '#ffc48e', 1.0, '#3e3a56', .012),
+  end: air('#a4c0dc', '#45647e', 1.5, '#ffd2a0', 1.05, '#26405e', .0095), cellar: air('#a9bcc8', '#4a6470', 1.45, '#ffcb96', 1.0, '#2f4a5a', .012), crypt: air('#c0a8b8', '#5a465c', 1.45, '#ffbe86', 1.05, '#40344e', .013), seaGate: air('#d2c6d6', '#6f5f78', 1.55, '#ffdcae', 1.3, '#6a6284', .009),
+};

@@ -317,3 +317,4 @@ export const GATE_LOOKS = {
   ice: { post: '#344a94', cap: '#cfeaff', capGlow: '#0a2a55', bar: '#5f8fe0', barGlow: '#2a8fd0', tip: [.9, 2.2, 2.6], arrow: [1.6, 1.1, .35],
     top: { style: 'crystal', foot: '#232f74', trim: '#6f90e0', collar: '#3c56b0', rim: '#86a8ec', snow: '#e4f0ff', blue: '#1566ea', violet: '#7a3cf0', mint: '#1fb4e6', tip: '#7ccfff', glow: '#58e6ff' } },     // glacier posts, frost caps, ice bars
 };
+GATE_LOOKS.deep = { ...GATE_LOOKS.keep, bare: true };          // NEWKEEP: the new Drowned Keep has its gate posts in its own stone

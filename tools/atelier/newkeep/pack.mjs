@@ -1,0 +1,7 @@
+// Makes the raw .glb of bake.py small: node pack.mjs <raw.glb> <out.glb>      Like newvale/pack.mjs, but wall coordinates (_WALL) and light (_LIGHT) stay exactly as they are.   MODS=<folder with node_modules>
+import fs from 'fs'; import path from 'path'; import { pathToFileURL } from 'url'; import { createRequire } from 'module';
+const [, , RAW, OUT] = process.argv, req = createRequire(path.join(process.env.MODS || '/home/claude/cdn', 'x.js')), need = async n => import(pathToFileURL(req.resolve(n)));
+const { NodeIO } = await need('@gltf-transform/core'), X = await need('@gltf-transform/extensions'), F = await need('@gltf-transform/functions'), { MeshoptEncoder } = await need('meshoptimizer'); await MeshoptEncoder.ready;
+const io = new NodeIO().registerExtensions(X.ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder }), d = await io.read(RAW);
+await d.transform(F.reorder({ encoder: MeshoptEncoder, target: 'size' }), F.quantize({ pattern: /^(POSITION|NORMAL)$/, quantizePosition: 15, quantizeNormal: 8 })); d.createExtension(X.EXTMeshoptCompression).setRequired(true).setEncoderOptions({ method: X.EXTMeshoptCompression.EncoderMethod.FILTER }); await io.write(OUT, d);
+console.log(path.basename(OUT), Math.round(fs.statSync(OUT).size / 1024) + ' KB', d.getRoot().listMeshes().map(m => m.getName() + ' ' + m.listPrimitives().reduce((k, p) => k + p.getIndices().getCount() / 3, 0)).join(', '));

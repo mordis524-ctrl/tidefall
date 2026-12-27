@@ -1,0 +1,5 @@
+// The shape of the new Drowned Keep for the mason (plan.py): every surface of js/runs/deep/floors.js as plain numbers.   node tools/atelier/newkeep/shape.mjs > shape.json
+import { NEWKEEP_MAP as M, SHAFT } from '../../../js/data/dungeons/newKeep.js'; import { deepLayout, SLAB } from '../../../js/runs/deep/floors.js';
+const L = deepLayout(M, { y: 47 });
+console.log(JSON.stringify({ shaft: SHAFT, slab: SLAB, gates: L.gates.map(g => ({ id: g.path.id, x: g.x, y: g.y, z: g.z, w: g.w, nx: g.nx, nz: g.nz })), wheel: M.wheel, altar: M.altar, fire: M.fire, last: M.last,
+  list: L.list.map(s => { const r = s.room !== undefined ? L.rooms[s.room] : null, p = s.path !== undefined ? L.paths[s.path] : null; return { id: s.id, kind: s.kind, open: s.open, roof: s.roof, last: s.last, bridge: s.bridge, arc: s.arc, box: s.box, y: r?.y, c: r?.c, r: r && [r.rx, r.rz], poly: r?.poly, water: r?.def.water, turn: r?.def.turn, deep: r?.def.deep, wide: r?.def.wide, steps: r?.def.steps, hole: r?.def.hole, dir: r?.def.dir, bridgeW: r?.def.bridge, w: p?.w, line: p?.line, secret: p?.secret, stair: p && M.paths.find(q => q.id === p.id).stair }; }) }));

@@ -92,7 +92,7 @@ export function deepLayout(map, me = { y: 0 }) {
     if (!air) return WALL; if (filled(x, z)) top = Math.max(top, lastStair.h(x, z)); return top;
   }
   // the underside of whatever is over the head of somebody at height y
-  function ceiling(x, z, y) { let top = -1e9, lid = 1e9; if (inShaft(x, z)) top = 1e9; for (const s of around4(x, z)) { if (s.inside(x, z) < 0) continue; const h = s.h(x, z); if (!s.open && h <= y + 1 && y < h + s.roof) top = Math.max(top, h + s.roof - .4); if (s.open && h - SLAB > y + 1) lid = Math.min(lid, h - SLAB - .25); } return top < -1e8 ? 1e9 : Math.min(top, lid); }
+  function ceiling(x, z, y) { let top = -1e9, lid = 1e9; if (inShaft(x, z)) top = 1e9; for (const s of around4(x, z)) { if (s.inside(x, z) < 0) continue; const h = s.h(x, z); if (!s.open && h <= y + 1 && y < h + s.roof) top = Math.max(top, h + s.roof - .4 - (s.kind === 'way' && s.roof > 5 ? 1.5 * Math.max(0, 1 - s.inside(x, z) / 1.7) ** 2 : 0) /* the vault comes down toward the walls */); if (s.open && h - SLAB > y + 1) lid = Math.min(lid, h - SLAB - .25); } return top < -1e8 ? 1e9 : Math.min(top, lid); }
 
   // ---------- the director's questions (js/runs/mapDirector.js), from the hero's height ----------
   const own = (x, z) => { const s = pick(x, z, me.y); return s && me.y - s.h(x, z) < REACH && (!me.air || s === me.stand) ? s : null; };          // in the air he belongs to the place he jumped from, or to none

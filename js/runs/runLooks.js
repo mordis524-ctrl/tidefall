@@ -63,6 +63,7 @@ export function createRunLooks({ scene, layout, groundY, burst, ringFx, sfx, gat
     seal.setColorAt(k, col.copy(RED).multiplyScalar(.5 + .2 * sv));
     for (const m of [...still, ...blown, runes, bars, barInk, tips, seal]) { m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }
   }
+  if (GL.bare) for (const m of [...still, ...blown]) m.visible = false;          // NEWKEEP: its posts are part of the stones
   for (let k = 0; k < n; k++) placeGate(k);
 
   // ---------- temporary effects (chevrons, arrival flash, elite warning) ----------
