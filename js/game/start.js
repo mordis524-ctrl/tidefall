@@ -77,6 +77,7 @@ G.stories=NEW.bossStories&&!EDIT&&!EDITING&&!LAB?(await import('../stories/bossS
 G.ambience=G.vale&&ZONE.openVale&&!ZONE.land&&NEW.valeSounds&&!EDIT?(await import('../audio/ambience.js')).createAmbience({player,foes:()=>enemies,demo:NEW.demo,here:()=>G.hero&&!G.film&&!coverUp()&&!document.body.classList.contains('inMenu')}):null;   // VALE SOUNDS: birds, wind and water
 if(NEW.controller)(await import('../controls/padRun.js')).padRun.join(G.pad=(await import('./pad.js')).createPadPlay());   // CONTROLLER: the buttons in the world
 if(NEW.openCamera&&(ZONE.id==='bloomland'||ZONE.id==='newBellwake'/* NEWVALE */||NEW.openKeep&&!!ZONE.map&&ZONE.id==='drownedKeep')&&!coop.on&&!EDIT&&!EDITING&&!LAB)G.open=(await import('../openCamera/index.js')).createOpen({...GAME,...WORLD,scene,camera,renderer,sfx,coop,NEW,openPause:(await import('../menus.js')).openPause});   // OPENCAM
+if(NEW.newScreens&&G.open)G.screens=(await import('../screens/fightScreen.js')).createFightScreen({G,st,O:G.open,heroBar:GAME.heroBar,toast,menuOpen});   // SCREENS
 startGame();
 heroOnIsland.at=player.position;   // ISLAND: so tall things can open a view on the hero
 
@@ -183,7 +184,7 @@ function frame(_,hidden){if(!coverUp())/* OPENCAM: behind the loading screen thi
   if(revealLater&&G.running&&!titleHolds()&&!menuOpen()&&!$('hatch').classList.contains('on'))revealTreasure();
   butterfly?.update(G.running?dt:0,player.position);G.flutter?.update(G.running&&!G.paused?dt:0);G.stories?.update(dt);G.select?.update(G.running&&!G.paused?dt:0);speakOn(dt,G.running&&!G.paused&&!menuOpen()&&!bossScene.active);   // BUTTERFLY + FLUTTER   // BOSSCHEST: glow, walk-up / click to open
   updateScenery();
-  updateHud(dt);
+  G.screens?.step(dt);updateHud(dt);
   petFollow.update(dt,!!G.hero&&!G.showcase&&!G.paused);
   bossScene.clean();   // THE NEW KEEP: a dying boss is alone in the picture
   if(soft)soft.on=true;

@@ -5,6 +5,8 @@ import { BUTTONS, SHOWN, SWAPS } from '../data/controller.js';
 import { PAD_KEEP } from '../controls/pad.js';
 import { lend, onPad, padKeys } from '../controls/scheme.js';
 import { glyph, padIcon, withGlyphs } from '../ui/padIcons.js';
+import { NEW } from '../data/newLooks.js';
+import { KEPT, WORDS as SCREENS } from '../data/newScreens.js';          // SCREENS
 
 const first = { pad: { ...PAD }, keys: { ...KEYS } }, SLOTS = { Q: 'Q', W: 'W', E: 'E', R: 'R', S: 'dodge', P: 'potion' };
 const fill = (to, from) => { for (const k in to) delete to[k]; Object.assign(to, from); };
@@ -15,8 +17,9 @@ export const keyWord = code => !code ? '–' : KEY_WORDS[code] || code.replace(/
 
 export function createButtons(O, changed) {
   const { G } = O, el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
-  try { const w = JSON.parse(localStorage.getItem(BUTTONS_SAVED) || '{}'); for (const [name, map] of [['pad', PAD], ['keys', KEYS]]) if (w[name] && Object.values(w[name]).includes('light')) fill(map, w[name]); } catch { /* storage blocked, or not ours */ }
-  const save = () => { try { localStorage.setItem(BUTTONS_SAVED, JSON.stringify({ pad: PAD, keys: KEYS })); } catch { /* this visit only */ } };
+  const drawer = BUTTONS_SAVED + (NEW.newScreens ? 's' : '');          // SCREENS: a drawer of its own, so the old layout is untouched when the switch is off again
+  try { const w = JSON.parse(localStorage.getItem(drawer) || '{}'); for (const [name, map] of [['pad', PAD], ['keys', KEYS]]) if (w[name] && Object.values(w[name]).includes('light')) fill(map, w[name]); } catch { /* storage blocked, or not ours */ }
+  const save = () => { try { localStorage.setItem(drawer, JSON.stringify({ pad: PAD, keys: KEYS })); } catch { /* this visit only */ } };
   const nameOf = ([id, word]) => 'QWER'.includes(id) ? (id === 'R' ? 'Ultimate' : 'Ability ' + ('QWE'.indexOf(id) + 1)) + (G.kit[id]?.name ? `: ${G.kit[id].name}` : '') : word;
 
   // ---------- the names of the buttons, wherever the game shows them ----------
@@ -49,8 +52,8 @@ export function createButtons(O, changed) {
     asking = { b, off, timer: setTimeout(() => done('Nothing was pressed, so nothing changed.'), 8000) }; tip.textContent = kind === 'pad' ? 'Now press a button on the controller.' : 'Now press a key or a mouse button. Esc: leave it.'; paint();
     if (kind === 'pad') PAD_KEEP.grab = s => { if (!free) { free = !Object.values(s.down).some(Boolean); return; }
       if (what !== 'more' && s.any && PAD[s.any] === 'more') { const m = s.any; if (!Object.keys(s.hit).some(b => b !== m && s.hit[b])) { tip.textContent = 'Hold it, and press the second button.'; return; } }
-      const m = of(PAD, 'more'), pressed = Object.keys(s.hit).find(b => s.hit[b] && !(what !== 'more' && b === m)), both = what !== 'more' && m && s.down[m]; if (!pressed) return; if (pressed === 'start') return done('That one always opens the pause. Nothing changed.'); if (both && !two(what)) return done('Only abilities, the potion and the dash can sit on two buttons. Nothing changed.'); give('pad', what, (both ? 'more+' : '') + pressed); done('Done. ' + (!both && (pressed === 'up' || pressed === 'down') ? 'The Bag or the journal may have moved.' : '')); };
-    on('keydown', e => { stop(e); if (e.code === 'Escape') return done('Nothing changed.'); if (kind === 'pad') return; if (KEEP_KEYS.test(e.code)) return void (tip.textContent = `${keyWord(e.code)} is needed for something else. Press another one.`); give('keys', what, e.code); done('Done.'); });
+      const m = of(PAD, 'more'), pressed = Object.keys(s.hit).find(b => s.hit[b] && !(what !== 'more' && b === m)), both = what !== 'more' && m && s.down[m]; if (!pressed) return; if (pressed === 'start') return done('That one always opens the pause. Nothing changed.'); if (NEW.newScreens && KEPT.pad.includes(pressed)) return done(SCREENS.kept); if (both && !two(what)) return done('Only abilities, the potion and the dash can sit on two buttons. Nothing changed.'); give('pad', what, (both ? 'more+' : '') + pressed); done('Done. ' + (!both && (pressed === 'up' || pressed === 'down') ? 'The Bag or the journal may have moved.' : '')); };
+    on('keydown', e => { stop(e); if (e.code === 'Escape') return done('Nothing changed.'); if (kind === 'pad') return; if (NEW.newScreens && KEPT.keys.includes(e.code)) return done(SCREENS.kept); if (KEEP_KEYS.test(e.code)) return void (tip.textContent = `${keyWord(e.code)} is needed for something else. Press another one.`); give('keys', what, e.code); done('Done.'); });
     if (kind === 'keys') setTimeout(() => { if (off.signal.aborted) return; on('pointerdown', e => { stop(e); give('keys', what, 'Mouse' + e.button); const eat = x => { stop(x); }; addEventListener('click', eat, { capture: true, once: true }); setTimeout(() => removeEventListener('click', eat, true), 400); done('Done.'); }); }, 60);
   }
   again.addEventListener('click', () => { done(); fill(PAD, first.pad); fill(KEYS, first.keys); save(); names(); paint(); tip.textContent = 'Everything is where it was at the start.'; });

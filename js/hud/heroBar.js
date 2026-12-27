@@ -1,13 +1,13 @@
 // GLASS TIDE: the hero's part of the screen: health as living water, experience as dew, the level pearl, name, gold, and the
 // seconds on a resting ability. The buttons themselves are the old ones (same ids and clicks), only dressed by css/glassTide.css.
-import { HERO_BAR as B } from '../data/glassTide.js';
+import { HERO_BAR } from '../data/glassTide.js';
 import { icon } from '../ui/icons.js';
 import { tube, glassBack, glassFront, water } from './water.js';
 import { surface, pace, still, put, el, unit } from './glassTide.js';
 
 const $ = id => document.getElementById(id);
 export function createHeroBar() {
-  const box = $('bottom'), T = tube(B.tube), life = surface(B.w, B.h, 'gtLife'), dew = surface(B.w, B.h, 'gtDew'), ready = pace();
+  let B = HERO_BAR, T = tube(B.tube), life = surface(B.w, B.h, 'gtLife'), dew = surface(B.w, B.h, 'gtDew'); const box = $('bottom'), ready = pace();
   const hp = el('div', 'gtHp', '<b></b><span></span>'), pearl = el('div', 'gtPearl', '<b></b>'), name = el('div', 'gtName'), gold = el('div', 'gtGold', icon('coin') + '<b></b>');
   box.append(dew.canvas, life.canvas, hp, pearl, name, gold);
   $('bagBtn').innerHTML = icon('chest') + '<kbd>I</kbd>'; $('bagBtn').title = 'Bag (I)'; $('bagBtn').setAttribute('aria-label', 'Bag');
@@ -23,6 +23,8 @@ export function createHeroBar() {
     }
   }
   return {
+    /** SCREENS: another size and place for the same water (js/screens/fightScreen.js), or null = back to the usual one. k() = pixels per design unit */
+    shape(more, k) { B = { ...HERO_BAR, ...more }; T = tube(B.tube); const was = [life.canvas, dew.canvas]; life = surface(B.w, B.h, 'gtLife', k); dew = surface(B.w, B.h, 'gtDew', k); was[0].replaceWith(life.canvas); was[1].replaceWith(dew.canvas); beads = ''; },
     /** s = the hero's live numbers (st), kit = his abilities, who = his name */
     update(s, kit, who, dt) {
       const now = Math.max(0, Math.min(1, s.hp / s.maxHp || 0)); if (shown == null) shown = lag = last = now;

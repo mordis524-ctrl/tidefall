@@ -14,7 +14,7 @@ import { treeBonus } from '../skillTree.js';
 import { menuOpen } from '../menus.js';
 import { G, bossScene, gLoot, inv, nums, potionHeal, st, stones, tmpV, learning } from './index.js';
 
-const heroBar=GLASS&&createHeroBar();
+export const heroBar=GLASS&&createHeroBar();
 export const bossBar=GLASS&&createBossBar();   // skins: js/data/bossBars.js
 
 // STATUS: the same row three times: over the hero's bar, under the boss bar, under the friend's bar

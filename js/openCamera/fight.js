@@ -1,5 +1,7 @@
 // OPEN CAMERA, the fighting: turns the rules of combo.js into hits. Who is meant, the step up to them, what a hit does, lock on, the late dodge.
 // Every hero of a later co-op keeps his own combo; what a hit does to an enemy goes through damageEnemy like every hit of the game.
+import { NEW } from '../data/newLooks.js';
+import { createLockFrame } from '../screens/lockFrame.js';          // SCREENS
 import * as THREE from 'three';
 import { AIM, BEHIND, DODGE, LAND, MOVE, PACE, SPREAD, SWINGS } from '../data/openCombat.js';
 import { MARK } from '../data/controller.js';
@@ -105,7 +107,8 @@ export function createFight(O) {
   for (let i = 0; i < 4; i++) { const m = new THREE.Mesh(arc, mat); m.rotation.y = i * Math.PI / 2; m.renderOrder = 2; m.userData.painted = true; ring.add(m); } ring.userData.keep = ring.userData.company = true; ring.position.set(0, -60, 0); O.scene.add(ring);
   // and a golden pointer over his head: seen from everywhere, always about the same size on the screen
   const point = new THREE.Mesh(new THREE.OctahedronGeometry(.2, 0).scale(.8, 1.5, .8), new THREE.MeshBasicMaterial({ color: '#ffd23e', transparent: true, depthTest: false, depthWrite: false, toneMapped: false })), rim = new THREE.Mesh(point.geometry, new THREE.MeshBasicMaterial({ color: '#1c1030', transparent: true, depthTest: false, depthWrite: false, toneMapped: false, side: THREE.BackSide })); rim.scale.setScalar(1.35); point.renderOrder = 951; rim.renderOrder = 950; const over = new THREE.Group(); over.add(rim, point); over.position.y = -60; over.userData.company = true; O.scene.add(over);
-  function pointer() { if (!lock || lock.def?.boss/* it would sit right in his face, and he has a bar of his own */) { over.position.y = -60; return; } const p = at(lock), high = lock.barTop ??= Math.max(1.2, lock.fg?.position.y || 2.2), d = Math.hypot(p.x - O.eye.position.x, p.z - O.eye.position.z); over.position.set(p.x, high + .45 + .10 * Math.sin(G.t * 4), p.z); over.rotation.y += O.dt * 2.4; over.scale.setScalar(Math.max(.8, Math.min(2, d / 8))); }
+  const frame = NEW.newScreens ? createLockFrame(O.scene) : null;          // SCREENS: four corners around him instead, bosses too
+  function pointer() { if (frame) { frame.step(lock, O.dt, O.eye); over.position.y = -60; return; } if (!lock || lock.def?.boss/* it would sit right in his face, and he has a bar of his own */) { over.position.y = -60; return; } const p = at(lock), high = lock.barTop ??= Math.max(1.2, lock.fg?.position.y || 2.2), d = Math.hypot(p.x - O.eye.position.x, p.z - O.eye.position.z); over.position.set(p.x, high + .45 + .10 * Math.sin(G.t * 4), p.z); over.rotation.y += O.dt * 2.4; over.scale.setScalar(Math.max(.8, Math.min(2, d / 8))); }
   function draw() { show(O.dt); pointer(); mat.opacity += ((lock ? .95 : 0) - mat.opacity) * .25; if (!lock) { if (mat.opacity < .02) ring.position.y = -60; return; } const p = at(lock); ring.position.set(p.x, .09, p.z); ring.scale.setScalar(Math.max(.8, (lock.def?.size || 1) * .8)); ring.rotation.y += O.dt * MARK.turn * 2; }
   return me;
 }

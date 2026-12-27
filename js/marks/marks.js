@@ -5,6 +5,7 @@
 // SPEED: all marks are one instanced picture (one draw), one texture made at the start, no new objects per frame.
 import * as THREE from 'three';
 import { SIZES as Z } from '../data/bossMarks.js';
+import { NEW } from '../data/newLooks.js';
 import { graphics } from '../graphics/preferences.js';
 import { raise } from '../land/lift.js';
 import { CELL, sealSheet } from './markArt.js';
@@ -73,8 +74,8 @@ export function createMarks({ G, st, scene, camera, renderer, enemies, player, a
     // a tall boss whose name is above the picture: as long as you see him, his seal stays at the top edge
     if (boss && tag.visible && high > .93) { p.set(x, pos.y + raise(pos.x, pos.z) + 1, z).applyMatrix4(camera.matrixWorldInverse); p.applyMatrix4(camera.projectionMatrix); low = p.y < .97; }
     if (Math.abs(p.x) > 1.25 || Math.abs(high) > 1.25 && !low) return;
-    const state = stateOf(id ? hero.bossMarks[id] : null, e.def.level, level); if (tag.plain && (state === 'fair' || state !== 'crushing' && !sight.meant(e))) return; if (m.state !== state) { m.was = m.state || state; m.t = m.state ? 0 : 9; m.state = state; } m.t += dt;
-    const near = Math.hypot(player.position.x - pos.x, player.position.z - pos.z), S = boss ? Z.boss : tag.plain ? Z.plain : Z.elite, ease = 1 - Math.exp(-dt * Z.ease);
+    const state = stateOf(id ? hero.bossMarks[id] : null, e.def.level, level); if (tag.plain && !NEW.newScreens/* SCREENS: everybody has one */ && (state === 'fair' || state !== 'crushing' && !sight.meant(e))) return; if (m.state !== state) { m.was = m.state || state; m.t = m.state ? 0 : 9; m.state = state; } m.t += dt;
+    const near = Math.hypot(player.position.x - pos.x, player.position.z - pos.z), S = boss ? Z.boss : tag.plain ? state === 'fair' ? Z.fair : Z.plain : Z.elite, ease = 1 - Math.exp(-dt * Z.ease);
     m.low += ((low ? 1 : 0) - m.low) * ease; m.quiet += (((near < Z.near && !stands.includes(e)) || attacks(e) ? 1 : 0) - m.quiet) * ease; m.shown += ((e.g.visible ? 1 : 0) - m.shown) * Math.min(1, ease * 1.5);
     const view = 2 * deep * tall, size = Math.max(S.meters + (S.quiet - S.meters) * m.quiet, view * (S.least + (S.quietLeast - S.least) * m.quiet)) * (state === 'ready' ? 1.18 : 1) * (tag.plain ? 1 : sight.bigger);   // the gold one has its rays around it
     const hop = m.t < .7 ? 1 + .55 * Math.sin(Math.PI * m.t / .7) : 1, i = n++, u = tag.userData, words = tag.visible, drop = words ? m.low : 0, left = words ? -((u.half ?? tag.scale.x / 2) * k + Z.gap + size * .53) : 0, spots = at.array, o = off.array, c = cell.array;

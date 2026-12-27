@@ -28,6 +28,7 @@ export const SIZES = {
   elite: { meters: .64, least: .036, quiet: .46, quietLeast: .03 },
   boss: { meters: 1.25, least: .072, quiet: .78, quietLeast: .052 },
   plain: { meters: .56, least: .036, quiet: .48, quietLeast: .032 },   // OPENCAM: an ordinary enemy far too strong for you always has one, a risky one only while you fight him or are locked on. A fair fight shows nothing
+  fair: { meters: .4, least: .026, quiet: .36, quietLeast: .024 },     // SCREENS: with the switch `newScreens` every enemy has one, an easy one a small one
   quietAlpha: .85, near: 9,        // hero this close (meters), or he attacks = quiet
   gap: .1, ease: 6,                // meters between the mark and the name, how fast it changes size
   seen: 40,                        // on your screen and this close (meters) = you have seen him
@@ -37,7 +38,7 @@ export const SIZES = {
 
 // ---------- OPENCAM: with the camera behind the hero ----------
 // meters: fully there up to the first, gone at the second. bigger: names' seals are this much larger than from above. hill: the ground must be this much above the line of sight before it hides somebody
-export const NEARBY = { elite: [34, 46], boss: [95, 125], plain: [20, 27], bigger: 1.3, hill: .6, every: .15, ease: 7, over: .55 };
+export const NEARBY = { elite: [34, 46], boss: [95, 125], plain: [20, 27], bigger: 1.3, hill: .6, every: .15, ease: 7, over: .55, clear: .74 /* SCREENS: a little higher, clear of his health bar */ };
 
 // ---------- words: plain, warm, no numbers a child has to work out ----------
 export const WORDS = {

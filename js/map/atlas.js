@@ -59,7 +59,8 @@ export function createAtlas({zone,arena,dungeon,hero,player,ready,pause}){
   map.update=t=>{
     if(!ready()){mini.hidden=true;return;}
     if(!mini.hidden&&t-last<style.refresh)return;
-    last=t;mini.hidden=false;read();
+    last=t;if(document.documentElement.classList.contains('fs')){mini.hidden=true;read();return;}   // SCREENS: no small map, but what he has explored is still written down
+    mini.hidden=false;read();
     const [name,text]=note();
     if(title.textContent!==name)title.textContent=name;
     if(line.textContent!==text)line.textContent=text;

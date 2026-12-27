@@ -1,6 +1,8 @@
 // OPEN CAMERA (switch `openCamera`, off): every number, key and word of the test with a camera behind the hero. Notes: docs/OPEN_CAMERA.md.
 // Code: js/openCamera/. Nothing here loads while the switch is off. Angles in degrees, lengths in meters, times in seconds.
 
+import { NEW } from './newLooks.js';
+
 export const WHERE = { zone: 'bloomland', cls: 'warrior' };          // the test: this land and this hero only, alone
 
 // the same camera inside the new Drowned Keep (switch `openKeep`, js/openCamera/keep.js)
@@ -74,3 +76,7 @@ export const SCHEME = {
 export const PAD = { west: 'light', south: 'use', east: 'dodge', north: 'Q', r1: 'potion', r2: 'R', l2: 'more', 'more+north': 'W', 'more+east': 'E', l3: 'zoom', r3: 'lock', start: 'pause', select: 'map', up: 'bag', down: 'journal' };
 export const TRIGGER = { r2: [.45, .2], l2: [.25, .15] };          // a trigger counts from this far down, and is let go under that. R2 a bit deeper: nobody wants to lose the ultimate to a tight grip
 export const WORDS = { title: 'Camera', click: 'Click to look around', light: 'Attack', more: 'Hold: more abilities', jump: 'Jump', dodge: 'Dodge', lock: 'Lock on', skills: 'Skills', use: 'X', talk: 'Talk, pick up', ultimate: 'Ultimate', jumpToo: 'Talk or jump', dash: 'Dash' };
+
+// ---------- SCREENS (switch `newScreens`) ----------
+// F and L1 stay free for the blue butterfly, so the second ability moves to the right mouse button. One more button brings the whole screen back while exploring
+if (NEW.newScreens) { delete KEYS.KeyF; KEYS.Mouse2 = 'W'; KEYS.KeyH = 'show'; PAD.right = 'show'; SCHEME.labels.W = 'Right click'; ACTIONS.push(['show', 'Show the whole screen']); }

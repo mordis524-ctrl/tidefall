@@ -1,6 +1,7 @@
 // DANGER MARKS with the camera behind the hero (OPENCAM). From up there everybody in the picture was close and nothing stood in between. From here one looks across the
 // whole land, and names are drawn on top of everything, so they shone through hills. This says how much of a name and its seal is seen: 0 = far away or behind a hill, 1 = there.
 // With the old camera it answers 1 and touches nothing. Numbers: NEARBY in js/data/bossMarks.js.
+import { NEW } from '../data/newLooks.js';
 import { NEARBY as N } from '../data/bossMarks.js';
 
 export function createSight({ G, camera, player, raise }) {
@@ -14,7 +15,7 @@ export function createSight({ G, camera, player, raise }) {
   return {
     get bigger() { return near() ? N.bigger : 1; },
     // an ordinary enemy has no name to hang a seal on: it floats above his health bar
-    plain(e) { if (!near() || e.lab || e.peace || !e.fg || !(e.def?.level > 0)) return null; return e.plainTag ??= { plain: true, visible: false, userData: {}, scale: { x: 0 }, position: { y: (e.def.tall ? e.def.tall * e.g.scale.x : e.fg.position.y) + N.over } }; },
+    plain(e) { if (!near() || e.lab || e.peace || !e.fg || !(e.def?.level > 0)) return null; return e.plainTag ??= { plain: true, visible: false, userData: {}, scale: { x: 0 }, position: { y: (e.def.tall ? e.def.tall * e.g.scale.x : e.fg.position.y) + (NEW.newScreens ? N.clear : N.over) } }; },
     meant: e => near()?.fight?.locked === e || near()?.fight?.target === e,          // the one he is fighting or locked on
     of(e, tag, boss, dt) {
       if (!near()) return 1; const m = e.markSight ??= { now: 0, to: 0, ask: Math.random() * N.every, first: true }, p = e.g.position;

@@ -31,7 +31,9 @@ export function createHands(O) {
   });
   on('pointerup', e => { if (e.pointerType && e.pointerType !== 'mouse') return; const k = KEYS['Mouse' + e.button]; if (k) release(k); if (caught) e.stopImmediatePropagation(); });
   on('mousedown', e => { if (caught && e.button === 1) e.preventDefault(); }); on('contextmenu', e => { if (caught || world(e) && O.playing) eat(e); });
-  on('pointermove', e => { if (!caught) { if (world(e) && O.playing) e.stopImmediatePropagation(); return; } e.stopImmediatePropagation(); const x = e.movementX || 0, y = e.movementY || 0; if (Math.abs(x) > C.spike || Math.abs(y) > C.spike) return; mx += x; my += y; });
+  on('pointermove', e => { if (!caught) { if (world(e) && O.playing) e.stopImmediatePropagation(); return; } e.stopImmediatePropagation();
+    // a second mouse button while the first is held: the browser tells it as a move, not as a press
+    if (e.button >= 0 && O.playing && !padKeys() && !O.screen.mapped.asking()) { const what = KEYS['Mouse' + e.button]; if (e.buttons & [1, 4, 2, 8, 16][e.button]) press(what); else if (what) release(what); } const x = e.movementX || 0, y = e.movementY || 0; if (Math.abs(x) > C.spike || Math.abs(y) > C.spike) return; mx += x; my += y; });
   on('wheel', e => { if (!world(e) || !O.playing) return; eat(e); O.screen.zoom(Math.sign(e.deltaY) * .6); });
 
   // ---------- the keys ----------
@@ -51,7 +53,7 @@ export function createHands(O) {
   function press(what) {
     if (!what || !O.playing) return;
     if (what === 'light') O.fight.press(); else if (what === 'jump') { if (O.screen.settings.jump) O.jump.press(); } else if (what === 'dodge') remember('dodge'); else if (what === 'lock') O.fight.lock();
-    else if (what === 'use') use(); else if (what === 'potion') drink(); else if ('QWER'.includes(what)) remember(what); else return false; return true;
+    else if (what === 'use') use(); else if (what === 'potion') drink(); else if (what === 'show') G.screens?.look(); else if ('QWER'.includes(what)) remember(what); else return false; return true;
   }
   function release(what) { if (what === 'light') O.fight.release(); else if (what === 'jump') O.jump.release(); }
   // a dodge or a skill pressed a moment too early is played as soon as it can be

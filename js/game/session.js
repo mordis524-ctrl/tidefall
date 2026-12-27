@@ -3,6 +3,8 @@ import { saveHero } from '../save.js';
 import { TOWN_ID, createTravel, routeHero } from '../travel.js';
 import { toTitle } from '../menus.js';
 import { enter } from '../zoneTitle/zoneTitle.js';
+import { NEW } from '../data/newLooks.js';
+import { MARBLES, marble } from '../data/newScreens.js';   // SCREENS
 import { $, scene } from '../core.js';
 import { giveBody } from '../enemyPool.js';
 import { createPetFollow } from '../pets/petFollow.js';
@@ -33,7 +35,7 @@ function applyColors(c){if(!c)return;P.body.material.color.set(c.armor);P.belt.m
 export function applyLook(h){looks.apply(h);if(h.colors)applyColors(h.colors);}   // LOOKS: model from the class form (js/data/classLines.js)
 // TRAVEL: only real heroes record the current preset.
 // ABILITY BAR PICTURES: each ability's `icon` in js/data/abilityUpgrades.js is a file in assets/icons/.
-export function setBarIcons(){for(const k of ['Q','W','E','R','S']){const a=G.kit[k],img=$('a'+k)?.querySelector('img');if(!img||!a)continue;img.src=a.skillIcon?skillIconUrl(a.skillIcon):a.icon?'assets/icons/'+a.icon+'.png':img.src;img.classList.toggle('painted',!!a.skillIcon);}learning.paint();/* UNLOCK: the locked slots */}   // SKILLTREE: the owner's painted icons (an Awakening shows its own)
+export function setBarIcons(){for(const k of ['Q','W','E','R','S']){const a=G.kit[k],img=$('a'+k)?.querySelector('img');if(!img||!a)continue;img.src=NEW.newScreens&&MARBLES.has(a.icon||(k==='S'?'dodge':''))?marble(a.icon||'dodge'):/* SCREENS */a.skillIcon?skillIconUrl(a.skillIcon):a.icon?'assets/icons/'+a.icon+'.png':img.src;img.classList.toggle('painted',!!a.skillIcon);}learning.paint();/* UNLOCK: the locked slots */}   // SKILLTREE: the owner's painted icons (an Awakening shows its own)
 export function applyHero(h){G.hero=h;souls.setHero(h);if(PARAMS.get('souls')==='all'){grantAllSouls(h,PARAMS.get('altar'));refreshBonuses(h);}   // SOULS: altar bonuses (?souls=all fills the altar too; &altar=captain picks the center) // SOULFIX:
   G.kit=loadout(h);setBarIcons();if(!G.quickHero)G.hero.zone=ZONE.id;for(const k of HERO_KEYS)st[k]=JSON.parse(JSON.stringify(h[k]));{const c=convertXp(st.lvl,st.xp,st.next);if(st.next!==c.next){st.xp=c.xp;st.next=c.next;}if(st.lvl>=MAX_LEVEL)st.xp=st.next;}/* SCALING: old saves keep their bar share on the new curve */settleGear();applyLook(h);if(PARAMS.get('pets')==='all')grantAll(h,PET_ORDER);{const ps=petState(h);if(ps.active&&!ps.owned.some(o=>o.id===ps.active))ps.active=null;setActivePet(ps.active);}
   $('heroName').textContent=h.name;$('gold').textContent=st.gold+' gold';$('lvl').textContent='Lv '+st.lvl;updPots();renderInv();
