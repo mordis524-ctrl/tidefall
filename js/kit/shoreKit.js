@@ -14,7 +14,7 @@ import { makeGround, makeShells, makePlaza } from '../island/ground.js';
 import { makeSea } from '../island/sea.js';
 import { makeTurf } from '../island/turf.js';
 import { baked, model, solidsOf, mixers } from '../island/props.js';
-import { makeFlames, heroRing } from '../island/fire.js';
+import { makeFlames } from '../island/fire.js';
 import { makeBoat, makeSwimmers } from '../island/life.js';
 import { hero, time, own, seeThrough, painted, shown, toLinear, tickFaders } from '../island/paint.js';
 import { glowTex, mulberry32 } from '../core.js';
@@ -72,7 +72,7 @@ export const SHORE_KIT = {
       const dt = Math.min(.1, Math.max(0, t - then)); then = t; time.value = t; for (const m of mixers) m.update(dt); swim.tick(t); near?.update(t);
       const p = heroOnIsland.at; if (p) hero.value.set(p.x, p.y + .95, p.z, HERO_MARK.openInTowns ? 1 : 0);
       tickFaders(dt);
-      if (first) { first = false; heroRing(ctx.scene); ctx.scene.traverse(q => { if (q.isMesh && !Array.isArray(q.material) && ['leaves', 'trunk', 'lanterns'].includes(q.userData.part)) seeThrough(q.material, q.isInstancedMesh && q.userData.part === 'leaves'); }); }   // the blossom trees
+      if (first) { first = false; ctx.scene.traverse(q => { if (q.isMesh && !Array.isArray(q.material) && ['leaves', 'trunk', 'lanterns'].includes(q.userData.part)) seeThrough(q.material, q.isInstancedMesh && q.userData.part === 'leaves'); }); }   // the blossom trees
     };
     globalThis.tfIsland = { swim, hero, time };   // for automated checks
   },

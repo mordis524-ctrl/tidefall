@@ -76,12 +76,11 @@ export function createHeroStage({ scene, camera, target, renderer = null, scener
   // SPEED: the lamps of the world go out and come back with this stage. three.js draws the shadows of the next picture still with the old number of lamps, and
   // built every shadow paint a second time for that one picture, in the middle of play. So the shadows keep their last picture for one frame.
   let still = 0; const holdShadows = () => { if (renderer) { still = 2; renderer.shadowMap.autoUpdate = false; } };
-  const ringAtFeet = on => { const r = scenery && target.getObjectByName('footRing'); if (r) r.visible = on; };   // the pad's own rings take its place
   function isolateOn(fr) {
     if (!iso) {
       iso = true; holdShadows(); saved = { bg: scene.background, fog: scene.fog };
       for (const o of scene.children) if (o.visible && !keep(o)) { o.visible = false; hidden.push(o); }
-      scene.fog = null; ringAtFeet(false); if (scenery) scenery.root.visible = true; else floor.visible = true; reachT = 0;
+      scene.fog = null; if (scenery) scenery.root.visible = true; else floor.visible = true; reachT = 0;
       // no sun shadows on the clean stage: up close, the hero's own hair and armor shadows sat on his face as dark smudges
       for (const o of scene.children) if (o.isLight && o.castShadow) { o.castShadow = false; shadowLights.push(o); }
     }
@@ -97,7 +96,7 @@ export function createHeroStage({ scene, camera, target, renderer = null, scener
   function isolateOff() {
     if (!iso) return; iso = false; holdShadows();
     for (const o of hidden) o.visible = true; hidden = [];
-    scene.background = saved.bg; scene.fog = saved.fog; saved = null; floor.visible = false; if (scenery) scenery.root.visible = false; ringAtFeet(true);
+    scene.background = saved.bg; scene.fog = saved.fog; saved = null; floor.visible = false; if (scenery) scenery.root.visible = false;
     for (const l of shadowLights) l.castShadow = true; shadowLights = [];
   }
   // How far the hero (weapon included) reaches out from his middle: used so a turn never swings the weapon out of frame.

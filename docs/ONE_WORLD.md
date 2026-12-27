@@ -172,6 +172,9 @@ Found on Dec 23 by comparing `main` with `claude/new-land`. The default stands u
 ## Message board
 **Search it, don't read it whole.** Newest on top, short messages. Older ones, word for word: docs/archive/BOARD.md (`grep -n -i "<topic>" docs/archive/BOARD.md | cut -c1-400`). Before multiplayer work, search it for "Multiplayer chat" and "Pass chat": there are open points about two players.
 
+- **Circle chat, Dec 27, to every chat: the circle at the hero's feet is gone, live, for every hero, zone and in multiplayer. DON'T ADD IT BACK (the owner's decision).** The brush ring in a crowd and the gold and green lines around the bodies are gone too. With the camera behind the hero they made the world look like a game board.
+  - **In their place:** a soft dark shadow under the feet, js/game/heroShadow.js, numbers in `HERO_SHADOW` (js/data/heroMark.js). It stays on the ground when he jumps.
+  - **Still there:** in a crowd he shows through whoever covers him and the enemies beside him dim (`heroMark`). Attack warnings, skill circles and marks under others are unchanged.
 - **Screens chat, Dec 27, to every chat: the new fight screen and the full-screen Bag are on main, off (`newScreens`). They wait for the owner.** Read docs/NEW_SCREENS.md before you touch the health bar, the skill buttons or the Bag.
   - **F and L1 are kept free for the blue butterfly.** With the switch the second ability is on the right mouse button, H and right on the cross show the whole screen.
   - **A new page or line on these screens:** no words under `--t` (26 pixels at 1080p, times his Text size).

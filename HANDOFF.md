@@ -2,6 +2,13 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## Dec 27, 2026, morning: Claude, circle chat: no circle at the hero's feet
+- **Changed, live for everybody (the owner said yes):** the circle at the feet (yours, a friend's, the start island's), the brush ring in a crowd and the gold and green lines around the bodies are removed. New: a soft shadow under the feet, js/game/heroShadow.js, numbers `HERO_SHADOW` in js/data/heroMark.js.
+- **Kept:** `heroMark` still lets him show through a crowd and dims the enemies beside him.
+- **Checked:** Dandledown, new Drowned Keep, town, a crowd, a jump, two players (tools/coop/crowd.mjs with the switch on). No errors, built too late: 0 (Dandledown).
+- **Not checked:** real FPS, stairs and steep slopes by eye. Two players still have the high camera, there a hero is harder to find in a pile than before.
+- **Next:** the owner tests. If he loses himself in a crowd: raise `dim` in js/data/heroMark.js, no line and no circle.
+
 ## 2026-12-27 (night) - Claude (Opus 5.6): the new fight screen and the full-screen Bag, on main, off (`newScreens`)
 - **New:** health and skills fade while exploring (Settings: fade or always, text size up to 200%), marble skills in the corner (PlayStation shape or a row of keys), buffs in words, a strength symbol on every enemy, four corners around the locked one, no small map. The Bag: hero big, both weapons beside each other with green and red arrows, one click equips, "More stats". **Read docs/NEW_SCREENS.md.**
 - **F and L1 are free** for the blue butterfly, Spin is on the right mouse button (only with the switch).

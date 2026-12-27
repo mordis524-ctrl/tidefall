@@ -2,8 +2,6 @@
 // down looks like: lying in a pool that suits the land, with a soul light floating above so friends can find them.
 import * as THREE from 'three';
 import { createHero } from '../heroModel.js';
-import { NEW } from '../data/newLooks.js';
-import { HERO_MARK } from '../data/heroMark.js';
 import { COOP } from '../data/coop.js';
 
 // a hero who is down lies on their back, head to the left of the screen (straight up it looks like standing); x, z = from the feet to the middle of the body
@@ -50,8 +48,6 @@ export function createDownLook({ scene, glowTex, groundY, colors }) {
 
 export function createFriendView({ scene, glowTex, groundY, colors }) {
   const root = new THREE.Group(); root.name = 'friend'; root.visible = false; scene.add(root);
-  const ring = new THREE.Mesh(flat(new THREE.RingGeometry(.58, .7, 40)), new THREE.MeshBasicMaterial({ color: NEW.heroMark ? HERO_MARK.friend.foot : '#ffb27a', transparent: true, opacity: .6, depthWrite: false }));
-  ring.position.y = .04; ring.userData.keep = true; root.add(ring);
   const model = createHero(root), down = createDownLook({ scene, glowTex, groundY, colors });
 
   // name and health over the head (its own group, so it stays upright when the hero lies down)
@@ -79,7 +75,6 @@ export function createFriendView({ scene, glowTex, groundY, colors }) {
       if (f.dead !== this.dead) { this.dead = f.dead; down.show(!!f.dead); model.paused = !!f.dead; }
       if (f.dead) { root.rotation.set(...LYING.turn); root.position.y = groundY(f.x, f.z) + .22; down.progress(f.raising || 0); down.update(dt, f.x + LYING.x, f.z + LYING.z); }
       else root.rotation.set(f.dodge ? .5 : 0, f.rot, 0);
-      ring.visible = !f.dead;
       model.update(dt, { walking: f.walk && !f.dead, speed: f.speed, swing: f.swing, spin: f.spin && !f.dead ? .2 : 0 });
       head.position.set(f.dead ? f.x + LYING.x : f.x, (f.dead ? groundY(f.x, f.z) + 2.5 : f.y + 2.35), f.dead ? f.z + LYING.z : f.z);
       back.visible = front.visible = !f.dead; front.scale.x = Math.max(.001, 1.2 * Math.max(0, f.hp / f.max));

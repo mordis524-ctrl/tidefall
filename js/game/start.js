@@ -34,7 +34,7 @@ import { basicAttack, bossScene, updateOffScreen, BOSS_WAVE, BRAINS, EDITING, G,
   elites, enemies, engine, fireFx, fx, heroModel, hurtPlayer, labTick, lens, looks, makeEnemy, marker, minions, 
   petFollow, pickType, player, rares, revealLater, revealTreasure, runTreasure, safeSpot, saveNow, souls, spawnBoss, 
   st, poof, clearAim, startGame, startWave, stones, tickHits, tickStatuses, toast, travel, updBossSys, updateArrows, updateCamera, updateEnemies, updateHero, 
-  quickDodge, gainXp, moveTo, updateHud, updatePickups, updateScenery, driftMotes, keepMotes, updateStatusLooks, updateHeroMark, updateCrowd, updateSharpness, updateWarGlow, updateWater, warWeapon, visuals, warmFight, warmShare, WAIT, folk, horde, weaponLooks, keepShaders, PARAMS } from './index.js';
+  quickDodge, gainXp, moveTo, updateHud, updatePickups, updateScenery, driftMotes, keepMotes, updateStatusLooks, updateHeroMark, updateHeroShadow, updateCrowd, updateSharpness, updateWarGlow, updateWater, warWeapon, visuals, warmFight, warmShare, WAIT, folk, horde, weaponLooks, keepShaders, PARAMS } from './index.js';
 
 import { boatHere } from '../data/boat.js';   // ISLAND
 import * as GAME from './index.js';import * as WORLD from '../world.js';import { createFavors } from '../favors/favors.js'; // FAVORS:
@@ -165,7 +165,7 @@ function frame(_,hidden){if(!coverUp())/* OPENCAM: behind the loading screen thi
   G.opening?.update(dt);   // OPENING
   G.boatTrip?.update(dt);   // ISLAND: before the camera, which follows the hero on board
   bossScene.hands();updateCamera(dt);   // BOSS SCENES
-  updateHeroMark(G.running&&!G.paused?dt:0);   // HERO MARK: after the camera
+  updateHeroMark(G.running&&!G.paused?dt:0);updateHeroShadow();   // HERO MARK: after the camera
   G.favors.update(dt); // FAVORS: after the camera has moved, before the picture
   G.demo?.update(dt);G.demo?.frame(camera); // DEMO: people, quests, the talk's camera
   G.vale?.vista(camera);

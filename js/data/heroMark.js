@@ -1,17 +1,11 @@
 // FINDING YOUR HERO IN A BIG CROWD (switch `heroMark`): every number and color. Code: js/fx/heroMark.js (what is drawn), js/game/heroMark.js (when).
+// No circle at his feet and no glowing line around him (the owner, Dec 27, 2026): please don't add them back. His shadow: js/game/heroShadow.js, HERO_SHADOW below.
 // Everything grows with one number, k: 0 = he stands alone and nothing is drawn, 1 = he is covered or in the middle of a pile.
 export const HERO_MARK = {
-  openInTowns: true,   // may big things (houses, roofs, bridges, tall trees) open or fade in front of the hero in towns? false = they stay whole there and he shows as a shape through them.
+  openInTowns: true,   // may big things (houses, roofs, bridges, tall trees) open or fade in front of the hero in towns? false = they stay whole there and he shows through them.
                        // Towns = zones of kind 'town' and Redmoon's city. Fighting areas always keep theirs. (js/land/land.js, js/island/paint.js, js/kit/shoreKit.js)
   shapeInTowns: false, // may his shape show through a roof or a wall in towns? false = he is simply hidden there for a moment, as always
-  me:     { cream: '#fbe8bb', line: '#ffb92e', ring: '#ffc64a', pool: '#ffd27a', foot: '#ffd98a' },   // your own hero: lantern gold, cream inside
-  friend: { cream: '#cdf7e2', line: '#1fd39a', ring: '#3fe3ad', pool: '#7df0c8', foot: '#5fe6b4' },   // CO-OP: your friend: sea green
-  // (all just under the brightness that glows, js/graphics/post.js, or the glow would wash his dark line out)
-  ink: '#140a22',                       // the dark brush line outside the bright one: it shows on snow and on lava
-  // how far each line reaches out from the body (x the normal ink line, OL_FULL) and how solid it is, from the inside out
-  lines: [['cream', 1.7, 1], ['line', 3.4, 1], ['ink', 6.8, .94], ['ink', 10.5, .4]],
-  far: { from: 17, thin: .66, body: 1.4, ring: 1.4 },   // the camera further away than `from` meters: lines get thinner (down to `thin`), he is drawn up to `body` times as big, his ring up to `ring` times
-  ring: { r: 1.0, edge: .7, through: .9 },       // meters; its size in the middle of a pile, `edge` times that at the rim of one; how much of the ring shows through what stands on it
+  far: { from: 17, body: 1.4 },         // the camera further away than `from` meters: he is drawn up to `body` times as big
   // who counts: enemies this near (meters), from how many on it starts, and how many make it full
   crowd: { near: 3.3, from: 2, full: 8 },
   cover: { side: .55, front: .78 },     // covered = this near the line from him to the camera (meters, plus their size), and nearer than their height times this
@@ -22,4 +16,11 @@ export const HERO_MARK = {
   // the small things over the heads
   bars: { most: 3, near: 4.5, hurt: 1.4 },     // in a pile: at most this many health bars of plain enemies near him (your target first, then who was just hit)
   numbers: { join: .34, reach: 1.1, clear: .85, size: 14 },   // hits this close together (seconds, meters) become one number; numbers stay this far from his body; px in a pile
+};
+
+// THE SOFT SHADOW under every hero's feet, so he never looks like he floats. It stays on the ground when he jumps.
+export const HERO_SHADOW = {
+  color: '#120a26', dark: .5,           // a deep evening blue, and how dark its middle is (0 to 1)
+  wide: 1.5, long: 1.25,                // meters, side to side and front to back
+  up: { gone: 7, small: .6 },           // so many meters up it is gone; how small it gets by then (x its size)
 };

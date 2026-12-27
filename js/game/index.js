@@ -25,7 +25,8 @@ export * from './heroMoves.js';       // Aiming, walking along walls, the safety
 export * from './statuses.js';        // Buffs and status effects: who has what (js/status/store.js)
 export * from './statusLooks.js';     // What a status looks like on a body
 export * from './foeBodies.js';      // SPEED: lighter enemies, fewer real lamps
-export * from './heroMark.js';       // Finding your hero in a big crowd: line, ring, quieter surroundings
+export * from './heroMark.js';       // Finding your hero in a big crowd: he shows through, quieter surroundings
+export * from './heroShadow.js';     // The soft shadow under his feet
 export * from './ultimates.js';       // Ultimates: wind-up, dark moment, blow, War Cry's glow
 export * from './wasd.js';            // WASD movement mode (Settings)
 export * from './session.js';         // Heroes and runs

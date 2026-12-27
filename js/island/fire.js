@@ -30,13 +30,3 @@ export function makeFlames(ctx, list) {
     fragmentShader: `varying float k;${toLinear}void main(){gl_FragColor=vec4(toLinear(mix(vec3(1.,.90,.5),vec3(1.,.36,.12),k))*1.2,1.-k*k);\n#include <colorspace_fragment>\n}` });
   own(s, { receive: false }); s.frustumCulled = false; s.renderOrder = 5; ctx.scene.add(s); return o;
 }
-
-// On this bright ground the plain foot ring was lost: here it is pearl with a deep blue edge, and it is measured half a metre
-// nearer to the camera, so grass, shells and low stones never cover it. The hero's own boots still do.
-export function heroRing(scene) {
-  let ring = null; scene.traverse(o => { if (o.name === 'footRing' && !ring) ring = o; }); if (!ring) return;
-  ring.geometry = new T.PlaneGeometry(2.1, 2.1).rotateX(-Math.PI / 2); ring.position.y = .07; ring.renderOrder = 6; ring.userData.painted = true;
-  ring.material = new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { now: time }, vertexShader: 'varying vec2 u;void main(){u=uv*2.1-1.05;vec4 p=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*p;p.xyz*=1.-.62/length(p.xyz);vec4 q=projectionMatrix*p;gl_Position.z=q.z/q.w*gl_Position.w;}',
-    fragmentShader: `uniform float now;varying vec2 u;${toLinear}void main(){float r=length(u);float line=smoothstep(.045,.018,abs(r-.70)),dark=smoothstep(.15,.03,abs(r-.70)),pool=smoothstep(.72,.1,r)*.16;float shine=.88+.12*sin(atan(u.y,u.x)*2.+now*1.4);
-      vec3 c=mix(vec3(.05,.20,.42),vec3(.90,1.,1.)*shine,line);float a=max(line*.98,dark*.62);a=max(a,pool);gl_FragColor=vec4(toLinear(mix(vec3(.05,.20,.42),c,step(pool,a-.001))),a);\n#include <colorspace_fragment>\n}` });
-}

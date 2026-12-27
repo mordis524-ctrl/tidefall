@@ -19,6 +19,7 @@ let live = null;                                  // the lift of this page's lan
 export const onLand = g => { if (live) live.addLand(g); return !!live; };           // something modeled at true heights, like the land itself
 export const heightOn = (x, z) => live ? live.H.heightAt(x, z, live.hero.under) : 0; // the true height there
 export const raise = (x, z) => live ? live.raise(x, z) : 0;                 // for names and numbers drawn over the 3D
+export const airOver = (x, z) => live && live.air != null ? Math.max(0, live.air - live.H.heightAt(x, z, live.hero.under)) : 0;   // how high over the ground the hero is while he jumps or is carried
 export const pick = (ray, out) => live ? live.pick(ray, out) : undefined;   // for the mouse
 
 const NOTE = 2 ** -20, DRAPE = 1, FREE = 2, UNDER = 4;
@@ -192,7 +193,7 @@ float tfRead(vec2 w,bool under){
       if (!root.visible || root.userData.tfLand || root.isDirectionalLight || root.isHemisphereLight || root.isAmbientLight || root.userData.tfSky) continue;
       if (!root.children.length && !root.geometry && !root.isSprite && !root.isPointLight) continue;
       const e = root.matrixWorld.elements, x = e[12], z = e[14];
-      const mine = root === player || root.name === 'weaponLook';          // the hero's flames and sword trail go with him
+      const mine = root === player || root.name === 'weaponLook' || root.name === 'heroShadow';          // the hero's flames and sword trail go with him, and his shadow lies on the same floor
       anchored = mine || x !== 0 || z !== 0;
       if (mine) { bodyY = heroY - base; bodyUnder = hero.under; }
       else if (anchored) { const m = stand(root, x, z); bodyY = m.y - base; bodyUnder = m.under; }

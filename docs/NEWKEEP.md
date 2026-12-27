@@ -70,7 +70,7 @@ A full redesign of the inside, for the camera behind the hero. **Steps 1 (the sh
 | Water | Runs down every step, for each way out of a flooded hall into a lower one | `js/kit/deep/life.js` |
 | Statue | The Lightkeeper, no name on it. He holds a flame in his open hand, a mother and her child stand under the other one, his cloak falls like folded wings. No crown of rays and no torch: with them he was the Statue of Liberty | `tools/atelier/newkeep/statue.py` |
 | Toll house | Built up to the wall | halls.py |
-| Circle around the hero | Not made in this Keep | js/game/heroBody.js |
+| Circle around the hero | Gone in the whole game since Dec 27 | js/game/heroBody.js |
 | Videos | **Hold Space or X (controller) for one second,** every boss, entrance and death. Pressing does nothing, a button still down from the fight doesn't count | js/boss/entrance.js, js/game/bossScene.js, `SCENE.hold` in js/data/bossEntrances.js |
 | After a boss | No chest, no portal. Weapons and Tidestones fly out of him, the gold comes to you. Nothing is lost if one leaves it lying | `drops: true` in the map, `js/game/bossSpoils.js`. Any map may use it |
 | The way out | When the Tollkeeper falls, the big gate swings open. One walks out and stands in the water in front of the Keep, on Halfstorm, the new Bellwake (a hero from a test link) or in today's Vale (a saved hero) | `js/runs/deep/seaGate.js`, `wayOut` in js/runs/mapGame.js |
@@ -78,7 +78,7 @@ A full redesign of the inside, for the camera behind the hero. **Steps 1 (the sh
 - **Measured:** pictures 406,000 triangles in the middle, 606,000 at most. No effect is built in play. All scripts in tools/deep/ pass, both walks with both bosses. New: `after.mjs` (skipping, loot, gate, toll house), `captain.mjs <folder>` (his entrance in pictures).
 - **Claude's picks, he can change them:** one climbs from the Tollkeeper up the stair (29 m). His first idea for it was that the sea lifts you up, that is not built. The gate opens by itself for now: the blacksmith's key comes in step 3.
 - **Not checked:** a person, real FPS, a real controller.
-- **Weak:** an egg window can pop up right over the loot. The mark that shows the hero in a crowd (js/fx/heroMark.js) still draws its ring, only then. Score 9, only my own.
+- **Weak:** an egg window can pop up right over the loot. (The ring in a crowd is gone since Dec 27.) Score 9, only my own.
 - **New wish for step 3** (board, Dec 26): a boss door opens only when he presses the button, not by walking up to it.
 
 ## Read this before you build: two problems (both solved in step 1, kept for the reasons)

@@ -53,7 +53,7 @@ export function createPool({ scene, renderer, groundY, player }) {
       time.value += dt; splash.value = Math.max(0, splash.value - dt * .55); if (!on) return; live.value = Math.min(1, live.value + dt * .9); at += (want - at) * (1 - Math.exp(-dt * rate)); dim.value = at;
       const hy = groundY(...P.stand), A = SHOTS.face, B = SHOTS.behind, mix = k => A[k] + (B[k] - A[k]) * at; cam.fov = mix('fov'); cam.updateProjectionMatrix(); cam.position.set(x + mix('x'), hy + mix('y'), P.stand[1] - mix('z')); cam.lookAt(x + mix('lx'), hy + mix('ly'), P.stand[1]);
       const held = []; player.traverse(o => { if (o.userData.weapon && o.visible) { held.push(o); o.visible = false; } });   // the weapon would hide the clothes he is choosing
-      const ring = player.getObjectByName('footRing'), was = player.visible, r0 = ring?.visible, old = renderer.getRenderTarget(); root.visible = false; player.visible = true; if (ring) ring.visible = false;
-      renderer.setRenderTarget(rt); renderer.clear(); renderer.render(scene, cam); renderer.setRenderTarget(old); root.visible = true; player.visible = was; for (const o of held) o.visible = true; if (ring) ring.visible = r0;
+      const was = player.visible, old = renderer.getRenderTarget(); root.visible = false; player.visible = true;
+      renderer.setRenderTarget(rt); renderer.clear(); renderer.render(scene, cam); renderer.setRenderTarget(old); root.visible = true; player.visible = was; for (const o of held) o.visible = true;
     } };
 }
