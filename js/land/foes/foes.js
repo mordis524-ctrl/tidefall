@@ -18,15 +18,18 @@ import { body, warm } from './bodies.js';
 import { createLeftovers } from './leftovers.js';
 import { BRAINS as WILD } from './brains.js';
 import { BLOOM_BRAINS } from './bloomBrains.js';   // BLOOM: two lands, one set of rules
+import { VALE_FOES } from '../../data/land/newvale/foes.js';   // VALELIFE:
+import { VALE_BRAINS } from './valeBrains.js';
 import { bloomTools } from './bloomLeft.js';   // BLOOM:
 import { WANDER_BRAINS } from './wanderBrains.js';   // PEACE: Bellwake's, who only fight back
 import { WANDER_FOES } from '../../data/wanderers.js';
 import { NEW } from '../../data/newLooks.js';
 import { createTells } from './tells.js';   // BLOWS: clear blows for the camera behind the hero
 
-const BRAINS = { ...WILD, ...BLOOM_BRAINS, ...WANDER_BRAINS }, FOES = { ...REDMOON_FOES, ...BLOOM_FOES, ...WANDER_FOES }, OWN = { bloomland: BLOOM_FOES, bellwake: WANDER_FOES };   // BLOOM: PEACE: OWN = lands whose creatures are drawn once under the loading screen
+const BRAINS = { ...WILD, ...BLOOM_BRAINS, ...WANDER_BRAINS, ...VALE_BRAINS }, FOES = { ...REDMOON_FOES, ...BLOOM_FOES, ...WANDER_FOES, ...VALE_FOES }, OWN = { bloomland: BLOOM_FOES, bellwake: WANDER_FOES, newBellwake: VALE_FOES };   // BLOOM: PEACE: OWN = lands whose creatures are drawn once under the loading screen
 
 const COLORS = { ink: '#1a1230', danger: '#ff5a4a', edge: '#ffd2a0', safe: '#4ad0b0', safeEdge: '#c9fff0' };   // the warning colors of the whole game
+function pebbles(scene) { const geo = new THREE.IcosahedronGeometry(.24, 1), mat = new THREE.MeshToonMaterial({ color: '#8d84a0' }), all = Array.from({ length: 8 }, () => { const m = new THREE.Mesh(geo, mat); m.castShadow = true; m.position.y = -60; m.userData.busy = false; scene.add(m); return m; }); return () => { const m = all.find(m => !m.userData.busy) || all[0]; m.userData.busy = true; return { at(x, y, z, a) { m.position.set(x, y, z); m.rotation.set(a, a * .7, 0); }, off() { m.userData.busy = false; m.position.y = -60; } }; }; }
 const r2 = v => typeof v === 'number' ? Math.round(v * 100) / 100 : v, turn = (a, b, m) => a + Math.max(-m, Math.min(m, Math.atan2(Math.sin(b - a), Math.cos(b - a))));
 export function createWildFoes(env, { water = () => null, land = 'redmoon' } = {}) {   // BLOOM: land = whose creatures: only their pictures are loaded
   const { scene, player, st, enemies, sfx } = env, P = player.position, live = new Map(); let I = null, clock = 0, here = false;
@@ -36,9 +39,10 @@ export function createWildFoes(env, { water = () => null, land = 'redmoon' } = {
   const W = { env, st, P, sfx, marks, bits, shocks, pools, enemies, scene, water, body, coop, inside, get I() { return I; }, get clock() { return clock; }, live,
     puff: (x, z) => env.puff(x, z), shake: v => env.shake(v), to, turn, go, sign, strike, blow, hurt, shove, slowHero, nudge: say, far: (f, x, z) => Math.hypot(f.e.g.position.x - x, f.e.g.position.z - z), fits,
     host: () => !coop.guest, start: f => !I || I.mayStart(f.e), minions: () => coop.guest || !I ? [] : I.minions.rules.list.filter(m => !m.dead && !(m.rise > 0)) };
+  if (land === 'newBellwake') W.stone = pebbles(scene);   // VALELIFE: what the pelican spits, made beforehand
   const left = W.left = createLeftovers(W), more = land === 'bloomland' ? bloomTools(W) : null;   // BLOOM: seeds, and nothing new to build in the middle of a fight
 
-  const tells = NEW.clearBlows && NEW.openCamera && land === 'bloomland' ? createTells(W) : null; W.eye = camera;   // BLOWS:
+  const tells = NEW.clearBlows && NEW.openCamera && (land === 'bloomland' || land === 'newBellwake') ? createTells(W) : null; W.eye = camera;   // BLOWS:
 
   // ---------- one creature ----------
   function rec(e) {
