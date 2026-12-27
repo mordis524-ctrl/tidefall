@@ -1,0 +1,12 @@
+# Cavern life
+- [x] Wreck 8.6/10 — two hulls and five cargo pieces. Sealed keel on review.
+- [x] Camp 8.2/10 — 13 objects. Two revisions. Glove and book are small at 8 m.
+- [x] Rose 8.6/10 — 0.60 m removable crystal and separate matrix.
+- [x] Treasure 8.5/10 — 29 nodes. Both opening lids checked. Spread the shard fans.
+- [x] Waking 8.7/10 — 15 original Big_1 spires, scaled to 4.5 m. Idle corrected.
+- [x] Grubber 8.5/10 — six clips. Broader grinding teeth and digging claws.
+- [x] Claimjumper 8.6/10 — six clips, rotated pick for silhouette. Retested falls and wake at 24 fps.
+- [x] Spitjaw 8.5/10 — six clips. Throat inflates and spits a short-lived shard. Gameplay controls its flight.
+- [x] Slick 8.7/10 — eight clips. Lowered hidden pose to 0.30 m. In-place lunge.
+- [x] SeaGiant 8.4/10 — nine clips, clear shell and 23 fragments. Two revisions. Hand clearance at slam is about 0.25 m. Check strike timing in game.
+- [x] Blender review and exported pose checks complete. No gameplay implementation. Match movement speed to the gait in engine.
