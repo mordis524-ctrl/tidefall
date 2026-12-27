@@ -9,6 +9,14 @@
 - **Weak:** an egg window can cover the loot. The stair up to the gate may be long after a boss.
 - **Next:** his second walk (top of docs/TEST_LINKS.md). Then step 3 in a new chat: enemies, chests, blacksmith and key, the fall, boss doors that open on a button. Notes: docs/NEWKEEP.md.
 
+## 2026-12-26 (10:30 pm) - Claude (Opus 5.6): Halfstorm (was the new Bellwake Vale): name, title card, cliffs, dandelions, a draft opening, on main, off (`newBellwake`)
+- **His walk, 8:36 pm, fixed:** grass that showed through cracks in the cliffs (grass-capped boulders stuck in the wall, lawn behind it), moss that "grew" when he came closer, dandelions that floated. Four small islands now climb to the Dandledown.
+- **New name, he let Claude pick:** Halfstorm. Only what players read changed, every id stays `newBellwake`. His idea for the card: storm on top, pink below (place_halfstorm.py).
+- **A draft opening:** `&arrival=butterfly`, the blue butterfly leads around the land, 41 s. The normal opening is the old flight.
+- **Checked:** newvale.mjs, both flights, built.mjs 0 (before the card), no page errors. 12 views: triangles middle 734,000 -> 764,000, most 961,000 -> 1,021,000 (Dandledown most 1,068,000). **Not checked:** a person, real FPS, clip and walk tests (rock shapes unchanged), adblock.mjs (its module is missing).
+- **Weak:** the story document and quests still say Bellwake. 41 s may be too long.
+- **Next:** his answers (top of docs/TEST_LINKS.md). Then step 3, the life. Notes: docs/NEWBELLWAKE.md.
+
 ## 2026-12-26 (night) - Claude (Opus 5.6): the hero's own boat, on main, off (`playerBoat`)
 - **New:** ChatGPT's boat out of loose pieces, beside the pier of the new Bellwake: walk over the plank, once around the deck, change every piece, the size and the colors at its wheel. **Read docs/BOAT.md.**
 - **Shared files touched:** js/openCamera/jump.js (`H.railed`: nobody jumps overboard, he is put back on deck), js/openCamera/index.js (any part of a land may offer `things()` to use), js/land/newvale/water.js (`H.bed`: water under the boat). Without the switch nothing changes.
@@ -236,10 +244,4 @@
 - **Checked:** open camera, old high camera, big two-handed weapons, no page errors, cost about 0.14 ms per drawn picture for the cloth here.
 - **Not checked:** a person playing, real FPS, two swords at once, dye and hair colors on him, the Bag and hero creation stage, co-op.
 - **Needs from the open camera chat:** `js/openCamera/body.js` has to load `assets/models/open/solar_moves.json` when his body is `heroSolar` (asked on the message board). Without it he does the old swings.
-
-## 2026-12-25 (night) - Claude (Opus 5.6): open camera, third version, on main, off (`openCamera`)
-- **New:** a looser Warrior (hips, chest, shoulder, arm and blade one after the other, springs on top), the owner's new buttons with L2 held for two more abilities, no heavy attack, real falling (hurts from 4 m, dead from 14 m), hits that land (only hero and enemy stop, pushed along the cut, the third throws small ones up). Details: docs/OPEN_CAMERA.md, "Dec 25, night".
-- **Checked:** `node tools/open/combo.mjs, move.mjs, falls.mjs`, `input.mjs` (all parts), `late.mjs` (nothing built late in 19 camps), `off.mjs` (six pages with the switch off load none of it).
-- **Not checked:** a real controller, a person playing, real FPS, sounds by ear, a blind score.
-- **Next:** his answers on top of docs/TEST_LINKS.md, then ChatGPT's three swords (`chat/closeup-weapons`).
 

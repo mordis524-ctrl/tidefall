@@ -73,7 +73,7 @@ A full redesign of the inside, for the camera behind the hero. **Steps 1 (the sh
 | Circle around the hero | Not made in this Keep | js/game/heroBody.js |
 | Videos | **Hold Space or X (controller) for one second,** every boss, entrance and death. Pressing does nothing, a button still down from the fight doesn't count | js/boss/entrance.js, js/game/bossScene.js, `SCENE.hold` in js/data/bossEntrances.js |
 | After a boss | No chest, no portal. Weapons and Tidestones fly out of him, the gold comes to you. Nothing is lost if one leaves it lying | `drops: true` in the map, `js/game/bossSpoils.js`. Any map may use it |
-| The way out | When the Tollkeeper falls, the big gate swings open. One walks out and stands in the water in front of the Keep, in the new Bellwake (a hero from a test link) or in today's Vale (a saved hero) | `js/runs/deep/seaGate.js`, `wayOut` in js/runs/mapGame.js |
+| The way out | When the Tollkeeper falls, the big gate swings open. One walks out and stands in the water in front of the Keep, on Halfstorm, the new Bellwake (a hero from a test link) or in today's Vale (a saved hero) | `js/runs/deep/seaGate.js`, `wayOut` in js/runs/mapGame.js |
 
 - **Measured:** pictures 406,000 triangles in the middle, 606,000 at most. No effect is built in play. All scripts in tools/deep/ pass, both walks with both bosses. New: `after.mjs` (skipping, loot, gate, toll house), `captain.mjs <folder>` (his entrance in pictures).
 - **Claude's picks, he can change them:** one climbs from the Tollkeeper up the stair (29 m). His first idea for it was that the sea lifts you up, that is not built. The gate opens by itself for now: the blacksmith's key comes in step 3.

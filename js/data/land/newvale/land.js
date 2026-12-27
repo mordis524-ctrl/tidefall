@@ -40,7 +40,7 @@ const built = [...SOLIDS, ...thingSolids(ground)], grown = growTrees({ roads, sp
 const box = (a, b, c, d) => [[a, b], [c, b], [c, d], [a, d]], ring = (at, r, n = 20) => Array.from({ length: n }, (_, i) => [at[0] + Math.sin(i / n * 6.2832) * r, at[1] + Math.cos(i / n * 6.2832) * r]);
 const paintAt = (x, z) => { const h = ground(x, z) + 1.4 * (dice(Math.floor(x / 2), Math.floor(z / 2)) - .5); if (Math.hypot(x - CLEARING.at[0], z - CLEARING.at[1]) < CLEARING.r) return 'clearing'; if (inForest(x, z) > 0) return h < 5.4 ? 'sand' : 'wood'; return h < 6.6 ? 'sand' : h < 31 ? 'meadow' : h < 57 ? 'shelf' : 'top'; };
 export const NEWVALE = {
-  id: 'newBellwake', name: 'Bellwake Vale', start: [30, 214], bounds: [-300, -252, 294, 246], mapSize: 300, step: .5, lattice: 1.25, dab: 1.1,
+  id: 'newBellwake', name: 'Halfstorm', start: [30, 214], bounds: [-300, -252, 294, 246], mapSize: 300, step: .5, lattice: 1.25, dab: 1.1,
   sea: -6, water: -.75, wild: ground, moon: [-.62, .60, .50], farFog: LOOK.fog.density, bossGround: ARENA.at,
   outline: null, coast: COAST, stream: STREAM, pond: POND, basins: BASINS, tunnels: TUNNELS,
   terraces: [], stairs: [PIER, ...BRIDGES].map(b => ({ id: b.id || 'pier', kind: 'ramp', w: b.w, skin: b.id ? 'path' : 'plank', rail: 0, pts: [[...b.a, b.h[0]], [...b.b, b.h[1]]] })), ramps: RAMPS, roads, bridges: [], plots: [], solids, plants, spots, secrets: [], overlooks: [], camps: [], bosses: [], finds: [], rides: [],

@@ -1,4 +1,7 @@
-# The new Bellwake Vale
+# Halfstorm (was: the new Bellwake Vale)
+
+**The name (Dec 26, 9:53 pm):** the owner wants another one, because there are no bells and no wake any more: "If you come up with a cool one, just create it." Claude's pick: **Halfstorm**, half the island lies under the castle's storm, half is in bloom. He hasn't seen it yet and may change it. Only what players read is changed (`name` in land.js, `newBellwake` in js/data/zoneTitles.js). **Every id, switch, file and folder stays `newBellwake` / newvale.** The old zone `bellwake` is still called Bellwake Vale. Not renamed yet: the story document and quests that say Bellwake.
+**The card:** his idea, dark and cloudy on top, pink and beautiful below. tools/atelier/zone_titles/place_halfstorm.py (`make.py halfstorm`), the castle in it is the real model (unpack.mjs).
 
 A full redesign of the first land, made for the camera behind the hero. Switch `newBellwake`, **off for everybody**. The old Bellwake (`js/zones/bellwake.js`) stays exactly as it is. Zone id `newBellwake`, code word in shared files `NEWVALE`.
 **Status: step 1 (shape), step 2 (beauty) and the touch-up are built. The touch-up waits for his walk. Step 3 (life) comes after that.**
@@ -64,6 +67,12 @@ Shown to him on Dec 26, 3 pm. **He gives his go by pasting the start text into a
 **His answer on the castle (Dec 26, 5:45 pm):** dark and menacing (dark stone, its own storm cloud with lightning now and then, one lit window, torn cloth, all detail still readable). **And not only the castle: most of the top level** becomes the one scary place, "a very creepy bad feel when you go up there". The world around it changes with it, trees and flowers too. The Vale below stays bright and pink.
 
 **The village homes (Dec 26, 6 pm, switch `villageHomes`, off):** a street of eight homes on the field in front of the gate [-146, 142], only to try them, and the same homes as rooftops in the cove. Data js/data/land/newvale/homes.js, picture js/land/newvale/homes.js. When he likes them: they become the cove's roofs for good, the street goes away, and they wait for the real village.
+
+## His walk through the touch-up (Dec 26, 8:36 pm)
+1. **"It looks like you can see behind the rock."** Those were boulders with a grass cap stuck in the cliff, and lawn behind the pieces. Now: whatever is stuck in a wall is bare rock (`bald` in cliffs.js), ground behind a wall is painted as rock and nothing grows there (walled.js). Test for windows like that: `WINDOWS=1 node tools/open/newvaleholes.mjs` (flat grassy ledges are counted too, look at the pictures).
+2. **"When you take a few steps, all the moss grows."** The far cliffs have the same moss at the same places now, and near turns into far dot by dot between 38 and 50 m (`SWAP` in rock.js).
+3. **Dandelions floating in the air:** they stand on their islands now, and four small islands climb from the closed way behind the castle up to the Dandledown (flowerland.js: `STEPS`, `CLOCKS`; every foot is asked from the island's shape).
+4. **The opening** "doesn't show off enough stuff", he let Claude come up with plans. A draft to look at, only with `&arrival=butterfly` (`TOUR` in arrival.js, 41 s): the blue butterfly leads from the pier over meadow, mill, falls, the Keep from the sea, to the castle. The old flight is still the normal one. Open: is the butterfly already known to the hero here (his rule, Dec 25)? Is 41 s too long?
 
 ## How it hangs together
 | What | Where |

@@ -8,6 +8,7 @@ import { coop } from '../coop/state.js';
 import { unlockAura, unlockDye } from '../looks/heroLooks.js';
 import { DYES } from '../data/dyes.js';
 import { AURAS } from '../data/auras.js';
+import { ZONE_TITLES } from '../data/zoneTitles.js';
 import { BOSS_KITS } from '../data/bossKits.js';
 import { RETRY } from '../data/bossEntrances.js';
 import { createMapDirector } from './mapDirector.js';
@@ -69,7 +70,7 @@ export function playMap(game) {
     bossChest(x, z) { if (G.hero?.treasure && !G.hero.treasure.seen && !game.bossChest.waiting) game.bossChest.spawn(x, z); },
     home(x, z) { G.bossBeaten = true; if (coop.on) coop.won(); else game.travel.addArena(x, z); },
     // NEWKEEP: out through the big gate, down to the water in front of the Keep. The test hero of a link goes into the new Bellwake, a saved hero into the Vale he knows
-    wayOut() { if (!G.quickHero) return game.travel.go('bellwake'); const q = new URLSearchParams(location.search); for (const k of ['room', 'seed', 'map', 'boss', 'fell']) q.delete(k); q.set('zone', 'newBellwake'); q.set('spot', 'keepShore'); q.set('new', [...new Set([...(q.get('new') || '').split(','), 'newBellwake'])].filter(Boolean).join(',')); return game.travel.walkOut('Bellwake Vale', '?' + q.toString().replace('play=&', 'play&')); },
+    wayOut() { if (!G.quickHero) return game.travel.go('bellwake'); const q = new URLSearchParams(location.search); for (const k of ['room', 'seed', 'map', 'boss', 'fell']) q.delete(k); q.set('zone', 'newBellwake'); q.set('spot', 'keepShore'); q.set('new', [...new Set([...(q.get('new') || '').split(','), 'newBellwake'])].filter(Boolean).join(',')); return game.travel.walkOut(ZONE_TITLES.newBellwake.name, '?' + q.toString().replace('play=&', 'play&')); },
     flooded: () => { const b = G.boss; return !!b && !b.dead && b.type === 'captain' && game.BRAINS.captain.props.inFlood(player.position.x, player.position.z); }, slow: () => BOSS_KITS.captain.flood.playerSpeed,
   };
   // THE LAST FIGHT STARTS HERE and nowhere else. Host only: everybody is inside, the door is shut. (The friend gets the boss like any other.)
