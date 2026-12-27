@@ -46,7 +46,20 @@ function dress(M, T, lum, count, size, seed, dim = 1) {          // the pictures
       const w = R() < .5 ? -half : half; M.card(x, Y, z, nx, ny, nz, ux * c + bx * s, uy * c + by * s, uz * c + bz * s, w, half, value + lift, bloom ? ROLE.bloom : ROLE.leaf, (bloom ? 0 : 2) + (R() < .5 ? 1 : 0));
     } }
 }
+// A dead one: a crooked trunk, boughs like claws, each with three arms and their fingers, and a few rags of leaves that nobody has picked. Same five shapes as makeTree
+function makeBare(T) {
+  const lum = lumps(T), V = new THREE.Vector3(), ph = T.seed * 1.7, high = T.tall - T.clear, top = T.clear + high * .62, mid = y => { const k = ease(2, T.clear, y) * T.bent * (1 + .5 * y / T.tall); return V.set(k * (Math.sin(y * .62 + ph) + .35 * Math.sin(y * 1.3)), y, k * (Math.cos(y * .55 + ph * 1.3) - .2)).clone(); };
+  const wood = (M, sides, rings, bs, br, arms, fingers) => { const R = stream(T.seed + 5), y0 = -.9, len = top - y0, at = t => mid(y0 + len * t ** 1.15);
+    tube(M, at, (t, a) => { const y = Math.max(0, y0 + len * t ** 1.15), peak = .5 + .5 * Math.cos((a + y * .3) * 5); return T.trunk * mix(1, .16, ease(0, top, y)) * (1 + .14 * Math.cos((a + y * .3) * 5) + .08 * Math.sin(y * 2.1 + a)) + T.trunk * (1.5 * Math.exp(-y / (T.trunk * .8)) * (.12 + .88 * peak * peak) + .18 * Math.exp(-y / 1.9) * peak); }, sides, rings, len, ROLE.bark, 0, [0, .3]);
+    const limb = (a, b, r0, s, n, sag) => { const k = a.clone().lerp(b, .5); k.x += (R() - .5) * 1.8; k.z += (R() - .5) * 1.8; k.y += sag; const c = new THREE.QuadraticBezierCurve3(a, k, b), l = a.distanceTo(b); tube(M, t => c.getPoint(t), t => Math.max(.018, mix(r0, r0 * .16, t ** .8)), s, n, l, ROLE.bark, R(), [0, .3]); return c; };
+    lum.forEach((L, i) => { const y = Math.min(top - .6, T.clear * (.66 + .05 * (i % 3)) + (L.y - T.clear) * .62), a = mid(y), out = Math.hypot(L.x, L.z) || 1, e = new THREE.Vector3(L.x / out * T.wide * (.55 + .4 * R()), L.y + 1.2, L.z / out * T.wide * (.55 + .4 * R())), c = limb(a, e, T.trunk * mix(.34, .46, R()), bs, br, -.4 + 1.2 * R());
+      for (let q = 0; q < 3; q++) { const t = .42 + .24 * q, p = c.getPoint(t), w = Math.atan2(L.x, L.z) + (q % 2 ? 1 : -1) * (.7 + .5 * R()), l = 1.5 + 1.5 * R(), f = new THREE.Vector3(p.x + Math.sin(w) * l, Math.max(T.clear, p.y + .3 + 1.6 * R()), p.z + Math.cos(w) * l), m = Math.hypot(f.x, f.z); if (m > T.wide) { f.x *= T.wide / m; f.z *= T.wide / m; } if (!arms) { R(); R(); R(); continue; } const d = limb(p, f, T.trunk * .13, 4 - (arms < 2), arms, .3);
+        for (let u = 0; u < 2; u++) { const g = d.getPoint(.55 + .4 * u), v = w + (u ? -1 : 1) * (.5 + .7 * R()), n = .7 + .8 * R(); if (fingers) limb(g, new THREE.Vector3(g.x + Math.sin(v) * n, Math.max(T.clear, g.y + (.1 + .9 * R()) * n), g.z + Math.cos(v) * n), .045, 3, 2, .1); else R(); } } }); };
+  const W = pile(), C = pile(), F = pile(), X = pile(), D = pile(); wood(W, 13, 12, 6, 6, 3, true); dress(C, T, lum, T.cards, T.leaf, T.seed + 11, .8); wood(F, 6, 6, 3, 3, 1, false); dress(F, { ...T, hang: 0 }, lum, T.cardsFar, T.leaf * 1.2, T.seed + 23, .8); wood(X, 4, 3, 3, 2, 0, false); dress(X, { ...T, hang: 0 }, lum, Math.round(T.cardsFar * .5), T.leaf * 1.7, T.seed + 31, .8); wood(D, 5, 6, 3, 3, 1, false);
+  return { wood: W.done(), crown: C.done(), far: F.done(), farther: X.done(), shade: D.done(), tris: { wood: W.tris, crown: C.tris, far: F.tris, farther: X.tris, shade: D.tris } };
+}
 export function makeTree(T) {
+  if (T.bare) return makeBare(T);
   const lum = lumps(T), high = T.tall - T.clear, value = (y, up) => clamp(.46 * (y - T.clear) / high + .20 * (up * .5 + .5) - .10), V = new THREE.Vector3(), R = stream(T.seed + 5), ph = T.seed * 1.7, top = T.clear + high * .28;
   const mid = y => { const k = ease(2, T.clear * .95, y) * T.bent; /* straight up to the height of the camera */ return V.set(k * (Math.sin(y * .52 + ph) + .35 * Math.sin(y * 1.1)), y, k * (Math.cos(y * .47 + ph * 1.3) - .2)).clone(); };
   const wood = (M, sides, rings, bs, br, many, role) => {

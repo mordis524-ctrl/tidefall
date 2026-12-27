@@ -3,7 +3,7 @@ export const PAINTS = {   // wild ground: base, shade, sunlit, third tone, flowe
   sand:    ['#f2d9a4', '#dcb986', '#ffeec2', '#e9cb92', '#ffffff'],
   meadow:  ['#7cbd72', '#43977c', '#b8df72', '#93cc74', '#fff0bc'],
   shelf:   ['#6fae86', '#3f8590', '#a0d08c', '#86c08a', '#ffc7ee'],
-  top:     ['#86b79a', '#5a8aa0', '#b9dca4', '#9cc8a0', '#ffb6de'],
+  top:     ['#727a78', '#454a62', '#9a9884', '#646478', '#7a2438'],          // the castle level: ash and dry grass, nothing here is healthy
   wood:    ['#5a9a72', '#357a72', '#8cc276', '#6fae74', '#ffdcbb'],
   clearing:['#8fce7c', '#5aa87c', '#cdea86', '#a8d87c', '#fff0bc'],
 };
@@ -26,10 +26,21 @@ export const TREE = { bark: '#6a4660', grain: '#b07a78', moss: '#5aa56a', shade:
   amber:   { steps: ['#541236', '#982a3a', '#de5a2c', '#ffa230', '#ffd65a', '#fff4b4'], heart: '#d2503a' },
   coral:   { steps: ['#5a1646', '#a4264c', '#e84c4c', '#ff7e5e', '#ffb482', '#ffe8c4'], heart: '#ffe27a' },
   cream:   { steps: ['#6a4a8a', '#a88ab8', '#e6c8cc', '#fff0d8', '#fffbea', '#ffffff'], heart: '#ffb52e' },
+  dead:    { steps: ['#0d0a18', '#1e1329', '#39193a', '#5a203c', '#7e2c3e', '#a8544c'], heart: '#e0503a' },          // the castle level: dried blood
+  ash:     { steps: ['#0e0f1c', '#1c2034', '#353a52', '#4c5068', '#676a80', '#8b8a98'], heart: '#8a3444' },
+  briar:   { steps: ['#0a0c18', '#141a2a', '#242c3c', '#3a4250', '#565c66', '#80807e'], heart: '#8a3444' },
   leaf:    { steps: ['#0f464c', '#186a5c', '#2f9462', '#62ba62', '#9cd870', '#dcf49c'], heart: '#d8f08a' },          // undergrowth
   fern:    { steps: ['#0c3a58', '#125f6c', '#1f8c78', '#4ab67e', '#8ad88a', '#cdf0a4'], heart: '#d8f08a' },
 } };
 export const AIR = { top: '#3f63d6', mid: '#7ea8f2', low: '#ffdcb0', rose: '#f3bfd0', warm: '#ffdf9c', cloud: '#fff6ea', cloudShade: '#a99ad8', puff: '#fff4dc', petal: ['#ff9cc0', '#ffd0dc', '#b8d878'] };
+// The castle level is the one bad place of this land: how light, air and sky change on the way up (js/land/newvale/gloom.js). from, full = meters above the sea where it begins and where it is all there
+export const GLOOM = {
+  from: 50, full: 67, light: '#83829c', fade: .62, ash: '#b9b6c6',          // what everything up there is multiplied with, how much color it loses, what drifts in the air
+  air: { top: '#141830', mid: '#2b2f4c', low: '#7a5a6c', rose: '#4c4060', warm: '#a8685c', cloud: '#5c5c7c', cloudShade: '#232540' },
+  fog: '#57536e', density: 1.75, sun: '#b4b6d4', sunK: 1.05, sky: '#8c90b0', ground: '#6a6288', fillK: 1.3,
+  storm: { at: [0, -176], y: 174, r: 128, dark: '#0f1022', body: '#2a2c48', edge: '#5a5474', rim: '#a07890', flash: '#c9d2ff', every: [7, 16] },
+  window: '#ff9a3c', cloth: '#7c1424', clothDark: '#2a0c1c', mist: '#8a8aa8',
+};
 export const LOOK = {
   sky: { top: '#5a66cc', mid: '#c4a8e0', horizon: '#ffd2a4', bottom: '#8fb8d8', sunCol: '#ffe0a0' },
   fog: { color: '#cfc3e4', density: .00135 },

@@ -7,6 +7,7 @@ export const TREES = [
   { name: 'blossom tree', tall: 14.5, clear: 7.2, wide: 6.8, trunk: .82, bent: .95, boughs: 7, rows: [[6, .66, .22, .37], [3, .32, .62, .46], [1, .04, .80, .38]], leaf: 1.9, cards: 420, cardsFar: 100, blooms: 1.0, hang: .6, seed: 14 },
   { name: 'gold tree', tall: 15, clear: 7.2, wide: 6.2, trunk: .70, bent: .8, boughs: 7, rows: [[5, .62, .20, .40], [4, .40, .54, .40], [2, .14, .82, .36]], leaf: 1.8, cards: 410, cardsFar: 96, blooms: .5, hang: .5, seed: 21 },
   { name: 'ancient tree', tall: 24, clear: 9, wide: 10, trunk: 1.35, bent: 1.5, boughs: 9, rows: [[8, .72, .16, .29], [6, .46, .42, .34], [4, .28, .70, .31], [1, .05, .84, .28]], leaf: 2.5, cards: 600, cardsFar: 140, blooms: .22, hang: .7, seed: 30, near: 95 },          // always whole up to `near` meters: the ring around the clearing
+  { name: 'dead tree', tall: 16, clear: 7.2, wide: 6.6, trunk: .74, bent: 2.0, boughs: 9, rows: [[4, .80, .10, .20], [3, .60, .48, .18], [2, .30, .86, .16]], leaf: 1.5, cards: 46, cardsFar: 30, blooms: .2, hang: .0, seed: 41, bare: true },          // around the castle: claws with a few rags of leaves
 ];
 // undergrowth, looks only, never higher than 1.1 m
 export const BUSHES = [

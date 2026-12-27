@@ -14,7 +14,7 @@ bool tfHole(vec3 p){ for(int i=0;i<${n};i++){ vec2 d=p.xz-mouthAt[i].xz,w=mouthW
 export function groundPaint(land, H, clock) {
   const g = grain(), M = mouthsOf(), holes = { mouthAt: { value: M.map(m => m.at) }, mouthWay: { value: M.map(m => m.way) } }; g.anisotropy = 12;
   const paint = map => {
-    const m = new THREE.MeshLambertMaterial({ map }); m.customProgramCacheKey = () => 'tf-newvale-ground2';
+    const m = new THREE.MeshLambertMaterial({ map }); m.customProgramCacheKey = () => 'tf-newvale-ground3';
     m.onBeforeCompile = sh => {
       Object.assign(sh.uniforms, rockUniforms(), holes, { bTime: clock, foam: { value: new THREE.Color(SEA.foam) } });
       sh.vertexShader = 'attribute vec2 form; varying float tfForm,tfCliff; varying vec3 tfAt,tfUp,tfWo;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\ntfAt=position; tfUp=normal; tfForm=form.x; tfCliff=form.y; tfWo=(modelMatrix*vec4(position,1.)).xyz;');
@@ -37,7 +37,8 @@ export function groundPaint(land, H, clock) {
         float lip=.045*sin(tfAt.x*1.7+tfAt.z*1.3)+.05*sin(tfAt.x*4.1-tfAt.z*3.3)+.10*(g1-.5),cliff=tfCliff+.34*(g2-.5)+.16*(g1-.5),steep=max(smoothstep(.74,.88,cliff)*smoothstep(.86,.74,up.y),1.-smoothstep(.62,.68,up.y+lip*.8+.24*(texture2D(grain,tfAt.xz*.23).g-.5)));
         if(steep>0.){ float b2=texture2D(grain,vec2(tfAt.x+tfAt.z,tfAt.y*1.3)*.29).g,tone=tfSkinFar(tfAt,up,reach); vec3 rock=tfWall(tfAt,up,tone,reach)*tfShade(tfAt)*.92;
           float hang=smoothstep(.55,.66,up.y+.34*(b2-.5)+.6*lip)*smoothstep(5.,7.,tfAt.y); rock=mix(rock,c_moss*(.60+.5*g1)*mix(.7,1.,smoothstep(.53,.62,up.y+.10*(b2-.5)+.6*lip)),hang);
-          diffuseColor.rgb=mix(diffuseColor.rgb,rock,steep); tfStony=steep*(1.-hang); }`)
+          diffuseColor.rgb=mix(diffuseColor.rgb,rock,steep); tfStony=steep*(1.-hang); }
+        diffuseColor.rgb=tfAshen(diffuseColor.rgb,tfGloom(tfAt));`)
         .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nif(tfStony>0.) normal=normalize(normal+(viewMatrix*vec4(tfLean3,0.)).xyz*.55*tfStony);')
         .replace('#include <opaque_fragment>', 'outgoingLight=mix(outgoingLight,tfAir,tfDeep(tfAt.y)*(1.-.6*tfStony));\n#include <opaque_fragment>');
     };

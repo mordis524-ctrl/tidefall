@@ -8,11 +8,11 @@ import { noise, ease, toPath, inForest, STREAM, POND, ARENA, COURT, CLEARING, ke
 export const POOLS = [
   [58, 108, 40, 13, 14, 'cosmos', 'daisy'], [-6, 78, 22, 10, -20, 'cosmos', 'clover'], [-44, 36, 26, 9, 8, 'cup', 'daisy'], [-52, 62, 15, 9, 40, 'cup', 'tulip'], [-128, 78, 24, 10, -28, 'cup', 'daisy'], [-196, 56, 26, 11, -48, 'cosmos', 'daisy'], [-150, 28, 22, 9, -20, 'tulip', 'cup'], [-216, 6, 24, 10, 78, 'cosmos', 'clover'], [84, 78, 22, 9, 30, 'poppy', 'daisy'], [18, 126, 30, 7, 2, 'daisy', 'cosmos'], [-88, 118, 17, 8, 14, 'daisy', 'cosmos'],
   [58, -46, 32, 11, -12, 'lavender', 'bell'], [-20, 14, 34, 9, 6, 'lavender', 'cosmos'], [-130, -20, 26, 11, 24, 'bell', 'lavender'], [-150, -98, 26, 10, -16, 'lavender', 'daisy'], [-70, -84, 15, 8, 10, 'bell', 'daisy'], [104, -58, 13, 24, 6, 'bell', 'daisy'], [-60, -62, 14, 6, 0, 'lavender', 'clover'],
-  [-58, -168, 13, 24, 6, 'cosmos', 'daisy'], [84, -166, 22, 10, 30, 'daisy', 'cosmos'], [-122, -150, 20, 13, 60, 'lavender', 'daisy'], [40, -116, 20, 6, -18, 'clover', 'daisy'],
+  [-58, -168, 13, 24, 6, 'poppy', 'poppy'], [84, -166, 22, 10, 30, 'poppy', 'poppy'], [-122, -150, 20, 13, 60, 'poppy', 'poppy'], [40, -116, 20, 6, -18, 'poppy', 'poppy'],          // the castle level: only this one still grows there, dark as blood
   [178, 96, 22, 12, 30, 'bell', 'corn'], [160, 40, 18, 22, 10, 'bell', 'corn'], [222, 44, 16, 24, 8, 'bell', 'lavender'], [156, -36, 16, 20, 0, 'corn', 'bell'], [216, -88, 22, 16, 20, 'bell', 'lavender'], [150, -126, 16, 18, 0, 'lavender', 'bell'], [188, -140, 24, 9, 6, 'bell', 'daisy'],
 ];
-const DRIFTS = { meadow: ['daisy', 0, 0, 'cup', 0, 0, 'cosmos', 0], shelf: ['bell', 0, 0, 'daisy', 0, 0], top: ['daisy', 0, 0, 'cosmos', 0, 0], wood: ['bell', 0, 0, 0, 'daisy', 0], clearing: ['daisy', 'clover', 0, 0], sand: [0] }, dice = (a, b, n = 0) => { const s = Math.sin(a * 127.1 + b * 311.7 + n * 74.7) * 43758.5453; return s - Math.floor(s); };
-export const FOOT = { meadow: 'cosmos', shelf: 'lavender', top: 'daisy', wood: 'bell', clearing: 'daisy' };          // who gathers at the foot of a rock
+const DRIFTS = { meadow: ['daisy', 0, 0, 'cup', 0, 0, 'cosmos', 0], shelf: ['bell', 0, 0, 'daisy', 0, 0], top: ['poppy', 0, 0, 0, 0, 0], wood: ['bell', 0, 0, 0, 'daisy', 0], clearing: ['daisy', 'clover', 0, 0], sand: [0] }, dice = (a, b, n = 0) => { const s = Math.sin(a * 127.1 + b * 311.7 + n * 74.7) * 43758.5453; return s - Math.floor(s); };
+export const FOOT = { meadow: 'cosmos', shelf: 'lavender', top: 'poppy', wood: 'bell', clearing: 'daisy' };          // who gathers at the foot of a rock
 const free = (x, z) => Math.hypot(x - ARENA.at[0], z - ARENA.at[1]) > 22 && Math.hypot(x - COURT.at[0], z - COURT.at[1]) > 25;          // where somebody will fight there is short grass
 // { id, k = how thick it grows here 0 to 1 } or null
 export function flowerAt(area, x, z) {

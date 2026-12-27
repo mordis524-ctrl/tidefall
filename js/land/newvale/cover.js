@@ -10,7 +10,7 @@ import { cardYaw, fightLow } from '../bloom/cover.js';
 import { nearPlant, nearPaint, sheetReady } from '../bloom/coverNear.js';
 
 const CELL = .78, REACH = 27, MOST = 6600, BLOOMS = 3300, KINDS = Object.keys(SMALL), ID = Object.fromEntries(KINDS.map((k, i) => [k, i]));
-const GRASS = { meadow: [.36, .30, 1], shelf: [.42, .34, 1.1], top: [.30, .26, .9], wood: [.44, .40, 1.05], clearing: [.26, .16, .7] };          // how high the lawn is, how much higher in waves, how high its islands of long grass are
+const GRASS = { meadow: [.36, .30, 1], shelf: [.42, .34, 1.1], top: [.40, .42, 1.15], wood: [.44, .40, 1.05], clearing: [.26, .16, .7] };          // how high the lawn is, how much higher in waves, how high its islands of long grass are
 export function createCover({ land, H, root, wide, lift }) {
   const here = new THREE.Vector3(), [x0, z0, x1, z1] = land.bounds, field = new THREE.Vector4(x0, z0, x1 - x0, z1 - z0), paint = far => nearPaint({ land, veil: null, wide, here, cardYaw, fightLow, far, field, ahead: 0 });
   const near = paint(false), layer = (g, most, name) => { const what = new THREE.InstancedBufferAttribute(new Float32Array(most * 4), 4); what.setUsage(THREE.DynamicDrawUsage); g.setAttribute('what', what); const o = new THREE.InstancedMesh(g, near, most); o.frustumCulled = false; o.receiveShadow = true; o.count = 0; o.userData.painted = true; o.name = name; root.add(o); return { o, what, n: 0 }; };

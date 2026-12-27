@@ -6,7 +6,7 @@ import { PAINTS, SKINS, LOOK } from './colors.js';
 import { SOLIDS, BRIDGES, PIER } from './buildings.js';
 import { thingSolids } from './things.js';
 import { brushVale } from './flora.js';
-import { SHADE } from '../../../land/newvale/shade.js';
+import { SHADE, COVER } from '../../../land/newvale/shade.js';
 
 // ---------- roads (painted). Where they climb they follow RAMPS ----------
 const on = id => RAMPS.find(r => r.id === id).pts.map(p => [p[0], p[1]]), road = (pts, w = 4.6) => ({ skin: 'path', w, pts });
@@ -50,5 +50,5 @@ export const NEWVALE = {
     { id: 'shelf', name: 'The high shelf', level: [1, 8], poly: box(-226, -160, 126, 14) }, { id: 'mill', name: 'Saffron Mill', level: [1, 8], poly: box(-110, 30, -44, 100) }, { id: 'meadow', name: 'The meadow', level: [1, 8], poly: box(-240, 0, 130, 140) }, { id: 'beach', name: 'The beach', level: [1, 8], poly: box(-320, -320, 320, 320) },
   ],
   campRules: { place: 34, remove: 52, leash: 27, again: 260, loot: { gold: [10, 18], stones: 1, potions: 1 } },
-  paints: PAINTS, skins: SKINS, shade: '#4a3a6c', curb: '#ffe0b0', sand: ['#ffeec2', '#f2d9a4', '#d8b98a', '#6cc8c0'], blooms: ['#fa6679', '#ffde77', '#fff0bc', '#ffc7ee'], lampColor: '#ffe0a0', walls: { tint: [1, .9, .9] }, look: LOOK, paintAt, brush: brushVale, shadeGLSL: SHADE,
+  paints: PAINTS, skins: SKINS, shade: '#4a3a6c', curb: '#ffe0b0', sand: ['#ffeec2', '#f2d9a4', '#d8b98a', '#6cc8c0'], blooms: ['#fa6679', '#ffde77', '#fff0bc', '#ffc7ee'], lampColor: '#ffe0a0', walls: { tint: [1, .9, .9] }, look: LOOK, paintAt, brush: brushVale, shadeGLSL: SHADE, coverGLSL: COVER,
 };
