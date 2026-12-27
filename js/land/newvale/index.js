@@ -82,7 +82,7 @@ export function createNewVale(env) {
   }
 
   const INSIDE = { cave: { name: 'The cave' }, grotto: { name: 'The grotto' }, hollow: { name: 'Behind the waterfall' } }, BEACH = land.regions.at(-1), none = { live: [], update() {}, clear() {}, pace: () => 1, waiting: () => false, warm: () => [], plain: () => [], ready: () => true }, near = createNear({ land, H, lift });
-  const views = createViews({ player, st, enemies, scene, land: { ...land, overlooks: [] }, lift, toast }), kept = { p: new THREE.Vector3(), q: new THREE.Quaternion() }, petals = parts.find(p => p.petals)?.petals; arrival = createArrival({ land, env, views, params, strike: () => gloom.strike() });          // the first look over the land
+  const views = createViews({ player, st, enemies, scene, land: { ...land, overlooks: [] }, lift, toast }), kept = { p: new THREE.Vector3(), q: new THREE.Quaternion() }, petals = parts.find(p => p.petals)?.petals; arrival = createArrival({ land, env, views, params, root, strike: () => gloom.strike() });          // the first look over the land
   let last = performance.now(), region = null, soon = 0; const review = params.has('play') && land.spots.find(s => s.id === params.get('spot'));
   const live = {
     land, H, lift, root, near, views, parts, foes: none, camps: { update() {}, reset() {} }, giants: null, covered, bridges: [], people: [], look: views.look, act: () => false, clickAt: () => false, pace: () => 1, fall: () => false, hands: () => false,
