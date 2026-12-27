@@ -12,8 +12,6 @@ Switch `newKeep`, off for everybody. All nine points of his list are done (what 
 | Start at the Captain's door | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=6&new=nearAll,newKeep&fps&room=6 | | | |
 | Start at the Tollkeeper's door | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=6&new=nearAll,newKeep&fps&room=10 | | | |
 
-## Your own boat (Dec 26, night)
-
 ## Halfstorm, the island that was the new Bellwake Vale (Dec 26, 10:30 pm)
 Switch `newBellwake`, off for everybody.
 
