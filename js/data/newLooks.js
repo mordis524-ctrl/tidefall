@@ -2,6 +2,7 @@
 // What goes on (the owner, Dec 23): we shoot for a 9, and anything a blind second scorer puts over an 8 stays in the game.
 // TO SWITCH ONE BACK TO ITS OLD MODEL: change its `true` to `false` in NEW. That is the only line to touch.
 // To compare without changing anything: add &old=captain,crab (or &old=all) to a game link.
+import { CREATOR } from './creator.js';   // CREATOR MODE is off
 export const NEW = {
   // heroes
   mage: false,          // the Comet Mage. OFF until the owner says yes; try him with &new=mage on a game link
@@ -41,6 +42,7 @@ export const NEW = {
   boatbuilder: false,   // HOUSE: the boatbuilder's house (ChatGPT's sculpt) as a test piece in the Dandledown, to walk around it (js/land/bloom/house.js). Not in nearAll. Its real place is the village by Bellwake's docks. Try: ?play&zone=bloomland&lvl=14&new=nearAll,boatbuilder&noarrival&nogiants
   playerBoat: false,    // OWNBOAT: the hero's own boat out of loose pieces (ChatGPT's sculpt, js/data/playerBoat.js), beside the pier of the new Bellwake: walk on it, change every piece at its wheel. Not in nearAll. Turns on newBellwake. Try: ?play&zone=newBellwake&lvl=10&new=nearAll,playerBoat&spot=boat&noarrival
   villageHomes: false,  // HOMES: the village homes kit (ChatGPT's sculpt, js/data/villageHomes.js) in the new Bellwake: a street by the village gate to walk around in with the Kiln House (HOUSES in js/data/packVillage.js), and the rooftops in the cove. Not in nearAll. Turns on newBellwake. Try: ?play&zone=newBellwake&lvl=10&new=nearAll,villageHomes&spot=homes&noarrival
+  tavernRoom: false,    // FURNITURE: the furniture kit (ChatGPT's sculpt, js/data/furniture.js) in a test tavern with a store and a guest room on the meadow of the new Bellwake (js/data/land/newvale/tavernRoom.js). Not in nearAll. Turns on newBellwake. Try: ?play&zone=newBellwake&lvl=10&new=nearAll,tavernRoom&spot=tavern&noarrival
   newBellwake: false,   // NEWVALE: the redesigned Bellwake Vale for the camera behind the hero, a land of its own beside the old one (docs/NEWBELLWAKE.md). Waits for the owner. Try: ?play&zone=newBellwake&lvl=10&new=nearAll,newBellwake
   bloomland: false,     // BLOOM: the Dandledown, the first land attached to Bellwake Vale, and the crack in the rim that leads there (docs/BLOOMLAND.md). Waits for the owner. Try: ?play&zone=bellwake&new=bloomland&valeSpot=pass&lvl=12
   softHills: false,     // BLOOM: a hill between the camera and the hero turns to thin mist, and clicks go through it (js/land/bloom/veil.js, numbers js/data/land/bloomVeil.js). Waits for the owner: &new=bloomland,softHills
@@ -150,10 +152,10 @@ export const NEW = {
   if (NEW.packHits) NEW.oneHand = NEW.animeSwing = true;
   if (NEW.oneHand) NEW.trueHold = true;
   if (NEW.nearAll) NEW.openCamera = NEW.nearWarrior = NEW.nearFoes = NEW.nearBloom = NEW.clearBlows = NEW.dangerMarks = NEW.openKeep = NEW.captainNear = true;
-  if (NEW.villageHomes || NEW.playerBoat) NEW.newBellwake = true;   // HOMES, OWNBOAT
+  if (NEW.villageHomes || NEW.playerBoat || NEW.tavernRoom) NEW.newBellwake = true;   // HOMES, OWNBOAT
   if (NEW.newBellwake) NEW.openCamera = NEW.nearBloom = true;   // NEWVALE: made for the camera behind the hero, and with the finer grass, flowers and stone
   if (P.has('coop')) NEW.openKeep = NEW.captainNear = false;   // OPENCAM IN A DUNGEON: alone only. With the high camera its high walls would hide the rooms
-  if (P.has('coop') || P.has('demo') || P.has('edit') || P.has('horde')) NEW.newKeep = false; if (NEW.newKeep) NEW.openKeep = true;   // NEWKEEP
+  if (P.has('coop') || P.has('demo') || (CREATOR && P.has('edit')) || P.has('horde')) NEW.newKeep = false; if (NEW.newKeep) NEW.openKeep = true;   // NEWKEEP
   if (NEW.openKeep) NEW.openCamera = NEW.demoKeep = true;
   if (NEW.openCamera) NEW.bloomland = NEW.windmill = NEW.controller = NEW.quickDodge = NEW.heroRuns = NEW.heroMark = NEW.softBuild = NEW.lightLand = NEW.autoSharp = true;   // OPENCAM
   if (NEW.newScreens) NEW.glassTide = NEW.dangerMarks = true;   // SCREENS

@@ -7,6 +7,7 @@
 //   coverUntil(ready)     from the game back to the title (js/title/titleScene.js)
 //   leave(name)           on the way to another place (js/travel.js)
 // Loaded before everything else: it may import nothing big.
+import { CREATOR } from '../data/creator.js';   // CREATOR MODE is off
 import { LOADING_LINES } from '../data/loadingLines.js';
 import { ZONE_TITLES } from '../data/zoneTitles.js';
 import { keyLabel } from '../controls/scheme.js';
@@ -15,7 +16,7 @@ import { keyLabel } from '../controls/scheme.js';
 const STAGES = { code: [0, .14], world: [.14, .27], more: [.27, .42], game: [.42, .46], models: [.46, .56], warm: [.56, .98] };
 const FILES = { code: 112, more: 330 };   // how many scripts that is on a first visit; afterward this browser remembers its own numbers
 const P = new URLSearchParams(location.search), doc = document, el = doc.getElementById('load'), get = (k, s = localStorage) => { try { return s.getItem(k); } catch { return null; } }, put = (k, v, s = localStorage) => { try { s.setItem(k, v); } catch { /* storage blocked */ } };
-const part = c => el?.querySelector(c), TITLE = !['play', 'zone', 'boss', 'bossTest', 'wave', 'travel', 'lab', 'hp', 'edit', 'coop', 'grip', 'pose'].some(k => P.has(k));
+const part = c => el?.querySelector(c), TITLE = !['play', 'zone', 'boss', 'bossTest', 'wave', 'travel', 'lab', 'hp', ...(CREATOR ? ['edit'] : []), 'coop', 'grip', 'pose'].some(k => P.has(k));
 const carried = (() => { try { const c = JSON.parse(get('tf_loading', sessionStorage)); sessionStorage.removeItem('tf_loading'); return c && Date.now() - c.t < 60000 ? c : null; } catch { return null; } })();
 let k = 0, state = el ? 'up' : 'gone', files = 0, first = 0;   // first = how many had come when the world was built
 

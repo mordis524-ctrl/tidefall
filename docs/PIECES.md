@@ -25,6 +25,35 @@ Folder: `assets/models/packs/village/`. Use: `V.make(name)` in js/packs/village.
 | cottage_long | 6.4 x 7.7 x 6.7 | 7,394 | body 4 m wide | cottage_long.glb |
 | cottage_small | 5.6 x 5.7 x 6.7 | 4,298 | body 4 m wide | cottage_small.glb |
 | cottage_tall | 5.7 x 7.0 x 9.7 | 7,922 | body 4 m wide | cottage_tall.glb |
+| table_round | 1.4 x 1.4 x 0.8 | 1,248 |  | furniture.glb |
+| table_long | 3.0 x 1.1 x 0.8 | 1,472 |  | furniture.glb |
+| chair | 0.6 x 0.5 x 1.1 | 448 |  | furniture.glb |
+| armchair | 0.7 x 0.5 x 1.1 | 592 |  | furniture.glb |
+| stool | 0.5 x 0.5 x 0.5 | 356 |  | furniture.glb |
+| bar_stool | 0.5 x 0.5 x 0.8 | 376 |  | furniture.glb |
+| bar | 2.0 x 0.8 x 1.1 | 1,096 |  | furniture.glb |
+| bar_corner | 0.8 x 0.8 x 1.1 | 432 |  | furniture.glb |
+| bar_shelf | 2.0 x 0.5 x 2.2 | 2,224 |  | furniture.glb |
+| keg_stand | 1.9 x 1.2 x 1.1 | 2,304 |  | furniture.glb |
+| chandelier | 1.6 x 1.6 x 1.1 | 1,828 |  | furniture.glb |
+| fireplace | 2.4 x 1.0 x 2.1 | 2,396 |  | furniture.glb |
+| shop_counter | 2.0 x 0.9 x 1.5 | 1,368 |  | furniture.glb |
+| shelf | 2.0 x 0.5 x 2.2 | 376 |  | furniture.glb |
+| shelf_full | 2.0 x 0.5 x 2.2 | 2,416 |  | furniture.glb |
+| display_table | 1.9 x 1.0 x 1.0 | 1,188 |  | furniture.glb |
+| bed | 1.2 x 2.1 x 1.1 | 1,360 |  | furniture.glb |
+| wardrobe | 1.5 x 0.8 x 2.2 | 1,476 |  | furniture.glb |
+| chest | 1.2 x 0.8 x 0.7 | 1,344 |  | furniture.glb |
+| cupboard | 1.4 x 0.7 x 1.0 | 1,376 |  | furniture.glb |
+| rug | 2.0 x 3.0 x 0.0 | 720 |  | furniture.glb |
+| mug_full | 0.2 x 0.1 x 0.1 | 232 |  | furniture.glb |
+| loaf | 0.4 x 0.2 x 0.1 | 112 |  | furniture.glb |
+| candle | 0.3 x 0.3 x 0.2 | 428 |  | furniture.glb |
+| mug_empty | 0.2 x 0.1 x 0.1 | 124 |  | furniture.glb |
+| mug_tipped | 0.2 x 0.2 x 0.1 | 124 |  | furniture.glb |
+| cheese | 0.3 x 0.3 x 0.1 | 76 |  | furniture.glb |
+| fish_plate | 0.4 x 0.4 x 0.1 | 240 |  | furniture.glb |
+| stew | 0.3 x 0.3 x 0.1 | 92 |  | furniture.glb |
 | balcony | 3.4 x 1.4 x 2.4 | 1,300 | homes kit | homes.glb |
 | door | 1.2 x 0.2 x 2.5 | 228 | homes kit | homes.glb |
 | ground1 | 6.7 x 5.7 x 3.0 | 2,660 | homes kit: plaster | homes.glb |
@@ -166,27 +195,27 @@ Folder: `assets/models/blender/newvale/`. Use: js/land/newvale/, numbers js/data
 | castle | 88.6 x 53.6 x 75.4 | 72,283 | own | castle.glb |
 | castleFar | 87.8 x 53.4 x 74.9 | 11,551 | own | castle.glb |
 | cliffA | 1.1 x 3.2 x 1.2 | 1,826 |  | cliffs.glb |
-| cliffAfar | 1.1 x 2.9 x 1.1 | 150 |  | cliffs.glb |
+| cliffAfar | 1.1 x 2.9 x 1.1 | 186 |  | cliffs.glb |
 | cliffB | 1.1 x 3.2 x 1.2 | 1,784 |  | cliffs.glb |
-| cliffBfar | 1.0 x 3.0 x 1.2 | 150 |  | cliffs.glb |
+| cliffBfar | 1.0 x 3.0 x 1.2 | 174 |  | cliffs.glb |
 | cliffC | 1.1 x 3.1 x 1.2 | 1,784 |  | cliffs.glb |
-| cliffCfar | 1.1 x 3.2 x 1.2 | 150 |  | cliffs.glb |
+| cliffCfar | 1.1 x 3.3 x 1.2 | 174 |  | cliffs.glb |
 | hugeA | 1.0 x 4.6 x 1.1 | 2,886 |  | cliffs.glb |
-| hugeAfar | 1.0 x 4.3 x 1.1 | 246 |  | cliffs.glb |
+| hugeAfar | 1.0 x 4.3 x 1.1 | 306 |  | cliffs.glb |
 | hugeB | 1.0 x 4.4 x 1.1 | 2,760 |  | cliffs.glb |
-| hugeBfar | 1.0 x 4.2 x 1.1 | 246 |  | cliffs.glb |
+| hugeBfar | 1.0 x 4.2 x 1.1 | 270 |  | cliffs.glb |
 | hugeC | 1.0 x 4.1 x 1.1 | 2,844 |  | cliffs.glb |
-| hugeCfar | 1.0 x 4.0 x 1.1 | 246 |  | cliffs.glb |
+| hugeCfar | 1.0 x 4.0 x 1.1 | 294 |  | cliffs.glb |
 | stepA | 1.1 x 4.1 x 1.6 | 1,110 |  | cliffs.glb |
-| stepAfar | 1.1 x 3.9 x 1.5 | 112 |  | cliffs.glb |
+| stepAfar | 1.1 x 3.9 x 1.5 | 124 |  | cliffs.glb |
 | stepB | 1.1 x 4.1 x 1.6 | 1,152 |  | cliffs.glb |
-| stepBfar | 1.1 x 3.9 x 1.5 | 112 |  | cliffs.glb |
+| stepBfar | 1.1 x 3.9 x 1.5 | 136 |  | cliffs.glb |
 | tallA | 1.0 x 3.6 x 1.1 | 2,046 |  | cliffs.glb |
-| tallAfar | 1.0 x 3.5 x 1.1 | 198 |  | cliffs.glb |
+| tallAfar | 1.0 x 3.5 x 1.1 | 210 |  | cliffs.glb |
 | tallB | 1.0 x 4.0 x 1.1 | 2,214 |  | cliffs.glb |
-| tallBfar | 1.0 x 3.8 x 1.1 | 198 |  | cliffs.glb |
+| tallBfar | 1.0 x 3.8 x 1.1 | 258 |  | cliffs.glb |
 | tallC | 1.0 x 3.9 x 1.1 | 2,130 |  | cliffs.glb |
-| tallCfar | 1.0 x 3.6 x 1.1 | 198 |  | cliffs.glb |
+| tallCfar | 1.0 x 3.6 x 1.1 | 234 |  | cliffs.glb |
 | crossing | 12.2 x 12.2 x 7.7 | 2,856 |  | crossing.glb |
 | gate | 30.7 x 11.7 x 29.8 | 12,978 | own | gate.glb |
 | gateFar | 30.6 x 11.6 x 29.7 | 1,887 | own | gate.glb |

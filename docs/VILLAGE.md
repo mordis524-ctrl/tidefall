@@ -20,6 +20,7 @@ He hasn't decided the points under "Open" yet. **Plan with him first:** one ques
 
 ## Ready to use
 - Eight homes, approved by him ("look good to me"): js/data/villageHomes.js, docs/PACKS.md "The village homes kit".
+- Furniture for the tavern, the store and the homes, with a test tavern to walk around in: docs/PACKS.md "The furniture kit".
 - The boatbuilder's house, dock props, townspeople: docs/PACKS.md.
 - The Kiln House, in the game on the test street (switch `villageHomes`), docs/PACKS.md. It takes about 9 x 8 m and belongs by the water.
 

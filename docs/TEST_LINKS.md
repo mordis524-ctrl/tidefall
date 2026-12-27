@@ -3,7 +3,14 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 
 The live game asks for the password first.
 
-## The Warrior's lighter weapons held as low as the heavy ones (Dec 27), newest
+## The furniture and the test tavern (Dec 27, evening), newest
+Switch `tavernRoom`, off for everybody and not in `nearAll`. A tavern hall, a small store and a guest room on Halfstorm's meadow, only for this test.
+
+| What | Link | Ask him | Claude's score | His answer |
+|---|---|---|---|---|
+| **Walk in, go through all three rooms**, stand in front of the chest and the wardrobe | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=10&new=nearAll,tavernRoom&spot=tavern&noarrival&fps | 1. Does the size feel right next to him? 2. Does the camera behave indoors? 3. Which piece don't you like? 4. Too bright, too dark? 5. FPS? | 8.5 | |
+
+## The Warrior's lighter weapons held as low as the heavy ones (Dec 27)
 Switch `lowBlade`, off for everybody. Every weapon of the Warrior is in the Bag. The same link without `,lowBlade` shows how it was.
 
 | What | Link | Ask him | Claude's score | His answer |

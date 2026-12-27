@@ -2,6 +2,14 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2026-12-27 (evening) - Claude (Opus 5.6): the furniture kit and a test tavern, on main, off (`tavernRoom`). Creator mode off
+- **New:** 24 pieces for tavern, store and home (ChatGPT's sculpt), one shape file, one picture, one paint, four color sets, `F.make('table_round', { set: 'tavern' })`. js/packs/furniture.js, data js/data/furniture.js, notes docs/PACKS.md "The furniture kit". A test house with three rooms on Halfstorm's meadow.
+- **Changed for everybody (the owner's word):** creator mode is off, buttons gone, `?edit` and `?zone=custom:` do nothing. Nothing deleted: `CREATOR` in js/data/creator.js.
+- **Jumping indoors** (js/openCamera/jump.js): `H.railed` may give a room's name. Who lands badly is put back into the same room. Before, landing on a bed by the wall slid him outside. Every furnished house needs this (`roomsOf` in js/data/land/newvale/tavernRoom.js).
+- **Checked:** tools/open/tavern.mjs (all rooms, 128 pushes and jumps, 168 looks), ownBoat.mjs, built too late 0, title and `?edit`. **Not checked:** a person, real FPS, adblock.mjs.
+- **Weak:** blossom petals drift through the rooms, food and mugs are blocky up close, no path is painted to the door.
+- **Next:** his answers (top of docs/TEST_LINKS.md). ChatGPT's four castle enemies wait (files not in the repo, the owner has the ZIP): guard and banner need fixes, hound and door carrier are shelved.
+
 ## Dec 27, 2026, afternoon: Claude (Opus 5.6), light weapons chat: held as low as the heavy ones, on main, off (`lowBlade`)
 - **The owner:** the new Bag looks really good, only the angle of the lighter weapons was off.
 - **Changed:** the Warrior's 11 lighter weapons stand in the clip IdleBig (js/looks/stand.js, `LOW_BODIES` in js/data/newLooks.js): 21 degrees down instead of 7, one hand, the free arm as before. The Bag leaves them more room (`LOW_ROOM`), or the sabre, the axe and the morningstar left the screen while he sways.
@@ -233,26 +241,3 @@
 - **`dangerMarks`:** js/marks/sight.js, new.
 - **Checked:** off.mjs (all good), rig, combo, move, falls; pictures of every kind of enemy winding up and being hit; no page errors. **Not checked:** a person playing, real FPS, sound by ear, co-op.
 - **Next:** docs/TEST_LINKS.md, top. The Drowned Keep with this camera is being built on night/keep-near.
-
-## 2026-12-25 (night, 11:50 pm) - Claude (Opus 5.6): the new Warrior swings every weapon with both hands, on main, off (`nearWarrior`)
-- **The owner after the third version (10:38 and 10:48 pm):** the curved blade "feels really good the way it hits", "attacks look way better", "I love the second sword". The one thing left: the free arm "just looks bad" and flops on the third hit. His word: two hands for everything, except when he holds one in each hand, and the big weapons should be two-handed anyway.
-- **Moves:** tools/blender-heroes/rig/solar_two.py (new) puts both arms on one handle over his own recordings: the three hits, the air hit (`two_*` in assets/models/open/solar_moves.json) and Q (`CleaveTwo` in hero_solar.glb). Same seconds, same hits, same damage. His chest turns less than before, two hands can't follow a back that faces the enemy (`CHEST`, `BEND`, `HANDS`).
-- **In the game:** js/looks/bothHands.js (new) sets the left hand on the real handle of whatever he holds, after the springs. How far apart: from the weapon's length and grip (`spread`), so a new weapon needs nothing. It takes hold as a swing begins and lets go when it is over: standing and running stay as they were. `both` in js/models.js turns it on for a body.
-- **Two-handed by rule:** Riftbound and Second Pulse are in `TWO_HANDED` (js/data/items.js): no second weapon beside them. Greatsword, Claymore, Warhammer and Bellringer now drag behind him with dust, too (`bigOne` in js/looks/stand.js).
-- **One in each hand:** as before, with the one-handed swings. **Untouched:** spin, jump attack, war cry.
-- **Fixed on the way:** with the switch `twoHands` on, a two-handed weapon's trail crashed (js/looks/twoHands.js).
-- **Checked:** `node tools/heroes/both-hands.mjs` (new): 8 weapons, standing, running, in the air, Q: the left fist never leaves its place on the handle by more than half a centimeter. Pictures of every move from up to five sides, also `combo` in tools/heroes/move-sheet.mjs (new, all three in a row). Two weapons, the old Warrior, the old camera, combo, move, falls and off .mjs, check-dual.mjs: fine, no page errors.
-- **Not checked:** a person playing, real FPS, co-op, the basic hit in the old high camera (still one hand there). No blind score.
-- **Next:** his answers on top of docs/TEST_LINKS.md. He was offered, and has not said yes to: his proportions and plates, dual wield in the new camera, a list of which weapon is one- or two-handed to go over with him, the Ranger's picture prompt.
-
-## 2026-12-25 (night, 10:30 pm) - Claude (Opus 5.6): the new Warrior, third version: hold, spin, slash, swings, a dragging giant sword, on main, off (`nearWarrior`)
-- **The owner after the second version (9:37 pm):** the hold is still "weird and gimpy", the sword flips behind him when he runs, the spin is "a weird squat", the slash has no "oomph", the swings look like fencing, the free arm looks broken. He loves the jump attack (untouched).
-- **Grip:** the thumb stood out in the air and the hand sat at the pommel. Now it closes over the handle, right under the guard (`SNUG`, `heroSolar` in js/data/grips.js; `grip` of hook and secondPulse in newLooks.js).
-- **Standing and running:** a low guard with a bent elbow (`SOL` in stances.py). Running, the blade keeps one direction, low and ahead (`RUN_ARM` in solar_moves.py). Giant swords (stance 'big') drag behind him with dust and a few sparks: `run_big`, js/looks/drag.js, numbers js/data/drag.js, only this body (`drag` in js/models.js).
-- **Spin:** his recorded Axe_Spin_Attack, mirrored, its turn taken out, 2 to 4 times slower, one clip for the whole spin (`spin`), with a small hop. js/looks/whirl.js turns the drawn body 7 times instead of 5.7 and he ends facing the way he began. The same 8 hits.
-- **Slash (Q):** down low, then up through the middle (`rise`). **The hit now waits .25 s for the blade** (`blow` in js/models.js, `blowIn` in js/heroModel.js, js/game/heroMoves.js), the damage is the same. In co-op it still lands at once. A small wave in front, looks only: js/fx/riseFx.js, `riseWave` in animations.js.
-- **Three hits:** more turn in the back, the blade falls from high right to low left and comes back up, the free arm works against it (`SWORD`, `FREE`, `MORE`).
-- **Rebuild:** `stances.py heroSolar`, then `solar_moves.py <folder with solar_moves.glb>`, then `wrists.py solar`. **New tool:** `node tools/heroes/move-sheet.mjs <out> 'new=openCamera,nearWarrior&gear=Hook' idle run Q:0:.9:12 W:0:2.6:16` shows any move side by side.
-- **Checked:** close pictures of every move with Hook and Riftbound; Q, W and E against a dummy and an enemy, old and new body: the same damage and number of hits; nothing built late in play; combo, move, falls and off .mjs; no page errors.
-- **Not checked:** a person playing, real FPS, co-op, two swords at once, all other weapons in the hand. No blind score; only Claude looked at it.
-- **Next:** his answers on top of docs/TEST_LINKS.md.

@@ -61,6 +61,15 @@ The free version has 2 of its 7 monsters, both without any moves. **Puglin 7** (
 ## Did it save time?
 Village: yes, a lot. People for the crowd: yes. Sword moves: yes, as a base for swings. Dodges, runs, monsters: no.
 
+## The furniture kit
+ChatGPT's sculpt, Dec 27 (his file: branch `chat-upload-furniture`, folder inbox/village-furniture). 27,824 triangles in all, 643 KB + a 20 KB picture. Score 8 as it came, 8.5 in the game.
+- `const F = await loadFurniture(); F.make('chest', { set: 'home' })` in js/packs/furniture.js. Names, sizes, colors: js/data/furniture.js. Sets: tavern, store, home, old. A single color: `colors: { cloth: '#a33' }`.
+- `F.melt([...])` makes a whole room one drawing. `F.open(chest, 0..1)` lifts the lid, the wardrobe has two doors. `F.wicks('candle')` says where flames sit. `F.box(...)` = a plain block in the same paint, for walls and floors.
+- Bottles and jars get six colors by themselves (`BOTTLES`), ChatGPT had them all blue. The wood is less orange than his.
+- Bars join: straight pieces every 2 m, the corner is .8 x .8.
+- Weak: mugs and food are blocky up close.
+- Made by `node tools/atelier/packs/pack.mjs furniture <his folder> <node_modules folder>`. Test: tools/open/tavern.mjs, switch `tavernRoom`.
+
 ## Using a piece
 - **People:** `createPackPeople` in js/packs/people.js. A new villager = one more color set in js/data/packPeople.js. Before it goes live: build it behind the loading screen (`node tools/speed/built.mjs`), and let people far away move less often.
 - **Village:** `loadVillage` in js/packs/village.js, colors js/data/packVillage.js. Houses have no walls to bump into yet: whoever places them adds that.

@@ -1,5 +1,6 @@
 // World builder: ground shape, collision, and building the current zone from its zone file using the world kit.
 // The actual pieces live in js/kit.js; the layout lives in js/zones/*.js.
+import { CREATOR } from './data/creator.js';   // CREATOR MODE is off
 import {NEW} from './data/newLooks.js';   // NEWVALE
 import './data/tonightSwitches.js';   // the switches dangerMarks and duskGuardian
 import * as THREE from 'three';
@@ -30,7 +31,7 @@ const waterOf=zone=>zone.waterY??-.35;
 // ?zone=iceCaverns plays a built-in zone, ?zone=custom:<id> plays a zone made in the builder,
 // ?edit=<id> or ?edit&zone=<preset> opens the builder (the builder builds the pieces itself).
 const PARAMS=new URLSearchParams(location.search);
-const EDIT=PARAMS.has('edit');
+const EDIT=CREATOR&&PARAMS.has('edit');
 // FINAL BOSSES: until his own room is built, a final boss tries his fight in the courtyard of his dungeon (?bossTest=<id>).
 // One line per boss: the zone, and the pieces that stand in his way there ('*' = only near the middle).
 const TEST_ROOMS={hush:['iceCaverns','iceArena','iceLantern*','frozenLantern*','crystalCluster*'],tollkeeper:['drownedKeep','keepFallenColumn','runeDais','harborLantern*','tidePool*']};
@@ -48,7 +49,7 @@ function pickZone(){
   // BOSS TEST MODE: ?bossTest=iceTroll opens the zone that boss lives in (unless ?zone= picks one).
   if(!zp&&TEST_ROOMS[PARAMS.get('bossTest')])return testRoom(PARAMS.get('bossTest'));
   if(!zp&&PARAMS.get('bossTest')){const z=Object.values(PRESETS).find(p=>p.boss===PARAMS.get('bossTest'));if(z)return z;}
-  if(zp.startsWith('custom:')){const z=loadZone(zp.slice(7));if(z)return z;}
+  if(CREATOR&&zp.startsWith('custom:')){const z=loadZone(zp.slice(7));if(z)return z;}
   return PRESETS[zp]||PRESETS.drownedKeep;
 }
 const VESPER=!EDIT&&PARAMS.get('bossTest')==='vesperlock'&&!PARAMS.get('zone');   // VESPERLOCK: his test link opens the Vale at his door

@@ -1,5 +1,6 @@
 // MENUS: title screen, hero creation, hero list, pause and settings.
 // The game (js/main.js) passes in hooks; menus never touch game state directly.
+import { CREATOR } from './data/creator.js';   // CREATOR MODE is off
 import { listHeroes, lastHero, newHero, saveHero, deleteHero, exportSaves, importSaves, MAX_HEROES } from './save.js';
 import { getVolume, setVolume, sfx } from './audio.js';
 import { setVoiceLevel, speak, voiceLevel } from './talk/mumble.js';
@@ -207,8 +208,10 @@ export function initMenus(h) {
   if (beach) { const b = document.createElement('button'); b.type = 'button'; b.id = 'tQuick'; b.className = 'alt'; b.textContent = 'New Hero, skip the beach'; $('tNew').after(b); b.addEventListener('click', openCreate); }
   click('tLoad', openSelect);
   click('tSettings', () => openSettings('title'));
+  if (!CREATOR) for (const id of ['tEdit', 'pEdit']) $(id)?.remove();          // CREATOR MODE is off (js/data/creator.js)
+  else {
   click('tEdit', () => hooks.openEditor(true));   // from the title: open the New level window
-  click('pEdit', () => { hooks.quit(); hooks.openEditor(); });
+  click('pEdit', () => { hooks.quit(); hooks.openEditor(); }); }
   click('classBack',openTitle);
   click('cBack',()=>show('classPick'));
   click('cGo', createHero);
