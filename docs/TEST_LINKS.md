@@ -28,7 +28,7 @@ Switch `villageHomes`, off for everybody and not in `nearAll`. Eight homes out o
 
 | What | Link | Ask him | Claude's score | His answer |
 |---|---|---|---|---|
-| **Walk through the little street** (you start on it). Then run up to the meadow and look down on the roofs | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=10&new=nearAll,villageHomes&spot=homes&noarrival&fps | 1. Is the size right next to him? 2. Does the camera behave between the houses? 3. Which of the eight don't you like? 4. FPS? 5. Is the three-floor house too tall for a fishing village? | 9 | |
+| **Walk through the little street** (you start on it). Then run up to the meadow and look down on the roofs | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=10&new=nearAll,villageHomes&spot=homes&noarrival&fps | 1. Is the size right next to him? 2. Does the camera behave between the houses? 3. Which of the eight don't you like? 4. FPS? 5. Is the three-floor house too tall for a fishing village? | 9 | Dec 26, 8:25 pm: "look good to me". No word on the single questions (size, camera, FPS, three floors), and nothing said about switching them on for everybody |
 | **All eight next to each other**, also from behind and with light in the windows | https://mordis524-ctrl.github.io/tidefall/pack-village-test.html?show=homes | Which colors would you change? | | |
 
 ## The new Bellwake Vale, step 2: the beauty (Dec 26, evening)
