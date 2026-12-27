@@ -6,3 +6,11 @@ The owner's rule: not in the game and nothing renamed until he says so. No AI im
 - **What he asked for:** no generic AI look (candy colors, plastic trees, gold rims, pink sunset, glowing crystals). A little AI feel is fine if it looks better.
 - **Make it again:** `python3 tools/atelier/zone_titles/make.py brokenland <raw> --w 2560 --smallw 2560 --samples 36 --only full,small --mem 7 --out <folder>`, about half an hour on two slow cores. Letters alone, see-through: `python3 tools/atelier/zone_titles/cutout.py <raw> brokenland <out.png>`.
 - **Look out:** `--out` always, otherwise make.py writes into assets/art/titles/. The second light (`light`) is not made for this card yet.
+
+## Bright version (Dec 27, about 1 pm): use this one
+The owner found the first card too dark for the world, so this is the same Broken Land in a bright one: `tools/atelier/zone_titles/place_brightland.py`. Still not in the game until he says so.
+- **Changed:** blue-green water, fresh greens, sunny light, real little blossoms (`flowers`) on the S and the second R. Average brightness 35 before, 58 now (Dandledown 76, Bellwake 63, Ember Depths 52).
+- **Kept on purpose:** the creature and the burned O stay dark.
+- **Too much:** a first try with stronger greens looked like candy. Do not push the land further.
+- **Pictures:** `docs/design/evershore-title/card.png` (2560 x 1440) and `letters.png` (letters alone, see-through).
+- **Make it again:** the same commands as above with `brightland` in place of `brokenland`, about 20 minutes. The first card is still there as `brokenland`.

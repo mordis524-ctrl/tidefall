@@ -10,7 +10,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parent))
 from stage import *
 import stage
 A=sys.argv; arg=lambda k,d:A[A.index('--'+k)+1] if '--'+k in A else d
-IDS=dict(dandle='bloomland',keep='drownedKeep',ice='iceCaverns',ember='emberDepths',vale='bellwake',newvale='newBellwake',halfstorm='newBellwake',green='applebellGreen',evershore='evershore',brokenland='evershore')
+IDS=dict(dandle='bloomland',keep='drownedKeep',ice='iceCaverns',ember='emberDepths',vale='bellwake',newvale='newBellwake',halfstorm='newBellwake',green='applebellGreen',evershore='evershore',brokenland='evershore',brightland='evershore')
 name=A[1]; RAW=Path(A[2]); RAW.mkdir(parents=True,exist_ok=True); W=int(arg('w',1920)); mod=importlib.import_module('place_'+name); only=arg('only','full,light,small,depth').split(','); t0=time.time(); guard(float(arg('mem',1.5)))
 if '--grade' not in A:
     P=mod.build(int(arg('samples',64))); print('built',round(time.time()-t0),flush=True); S=stage.S
