@@ -56,6 +56,18 @@ Switch `newKeep`, off for everybody. The same shape as the gray one, now in the 
 | Start at the Captain | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=6&new=nearAll,newKeep&fps&room=6 | Does the fight still feel like his? | |
 | Start at Eleven Ropes (the stair up to the big gate begins here, across from the last door) | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=6&new=nearAll,newKeep&fps&room=9 | Is the climb to the gate too long? | |
 
+**His walk, Dec 26, 8:54 pm:** loves how the zone looks ("way more beautiful than I was expecting"), so the look stays. What he wants changed before step 3 (the Keep fixes chat is on it):
+1. **Toll Gate:** one can squeeze between the toll house and the corner and get behind it. Close it.
+2. **Treasure rooms, and the stairs under the chapel:** the wall around the doorway is see-through from the back, with a weird thin outline. Solid from both sides, in every doorway.
+3. **The Captain's window:** a gorgeous view, with a huge sea creature far out, only a shape, as a tease for a future boss. Nothing of Vesperlock. The loose stones floating in the window have to go.
+4. **The Captain's entrance:** he has nothing to climb over anymore. **His pick:** he sits at his long table with his back to you and stands up, and one must be able to see him there when looking down into the room.
+5. **Steps under the chapel:** the water floats off in the air. It has to run down the steps all the way.
+6. **Chapel statue:** a real statue of one of the gods. Which one: asked.
+7. **The circle around the hero** hangs down on stairs. Gone when playing alone.
+8. **Boss videos, entrance and death:** any key skipped them, he missed the Tollkeeper's death that way. **His pick: hold the button (X on the controller) to skip,** not two presses, because people mash buttons. For every boss.
+9. **After a boss: no chest and no portal in this Keep.** The boss drops the loot. How one leaves then: asked.
+**Left for step 3:** number of creatures, the other chests, the blacksmith, the fall. Not answered yet: FPS, the single questions above.
+
 ## The new Warrior: the pack's hits one and two, and the free arm (Dec 26, 3:45 pm)
 Switch `packHits`, off for everybody and not in `nearAll`. Small weapons show it, big ones hit as before.
 
