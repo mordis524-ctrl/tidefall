@@ -2,6 +2,14 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2026-12-26 (evening) - Claude (Opus 5.6): every hero can try the Warrior's moves, on a page of its own (`heroes-test.html`), no file of the game changed
+- **His plan:** one master who knows every move, the others get it fitted, weapons locked per class. Read docs/SHARED_MOVES.md.
+- **New:** the page swaps two files of the game for the ones in js/sharedMoves/. fit.js fits the Warrior's moves to any hero's body in the browser, so a move mended once is mended for all. Rogue: his three hits with her daggers. Mage, Summoner, Ranger: their own shot from far away, legs keep running. Camera, jump, dodge and abilities for everybody.
+- **Checked:** shared-moves.mjs for all five (damage in a second as today, Q W E R, jump, dodge, no errors), pictures, Bags hold only their own weapons, built.mjs 0 (Rogue, Mage). **Not checked:** a person, real FPS, controller, dungeons, adblock.mjs (its module is missing).
+- **Weak:** the odd hand in hit three shows on the Rogue too (docs/POLISH_LIST.md).
+- **Backup:** branch `backup/before-shared-moves`.
+- **Next:** his answers (docs/TEST_LINKS.md).
+
 ## 2026-12-26 (6 pm) - Claude (Opus 5.6): the village homes kit, on main, off (`villageHomes`)
 - **New:** ChatGPT's three houses are 11 loose pieces now, and eight homes put together from them (js/data/villageHomes.js, js/packs/homes.js). One picture and one paint for all, a whole street is one drawing. The balcony got a glass door.
 - **Where:** a street to walk around in on the field by the new Bellwake's village gate, with level ground under each home, and the rooftops in the cove.

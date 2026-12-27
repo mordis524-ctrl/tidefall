@@ -6,6 +6,16 @@ The live game asks for the password first.
 ## How to test with him (his word, Dec 24, 9:56 am)
 When he says he is home and ready: send **one item at a time**, with its full link and its question, nothing else. He plays, he answers, you write his answer behind the item here, then send the next one. No long lists, no screenshots. **Changed by him, Dec 26, 9:43 am, to go faster: about four questions at a time as bullet points, and an answer from you only where one is needed.** For weapons and gear: one link with everything already in the Bag, so he can switch himself. Start with the demo (table below), then go down the list from the night. Turn a switch on only when he says yes.
 
+## Every hero with the Warrior's moves (Dec 26, evening)
+A page of its own, the game itself is unchanged. docs/SHARED_MOVES.md.
+
+| What | Link | Ask him | His answer |
+|---|---|---|---|
+| **Rogue** | https://mordis524-ctrl.github.io/tidefall/heroes-test.html?play&zone=bloomland&cls=rogue&lvl=14&new=nearAll,packHits&noarrival&gear=all&fps | 1. Do the hits look right with two daggers? 2. Does she feel quick enough? | |
+| **Mage** | https://mordis524-ctrl.github.io/tidefall/heroes-test.html?play&zone=bloomland&cls=mage&lvl=14&new=nearAll,packHits&noarrival&gear=all&fps | 1. Does the arm move look right from behind? 2. Is attacking while running okay? | |
+| **Summoner** | https://mordis524-ctrl.github.io/tidefall/heroes-test.html?play&zone=bloomland&cls=summoner&lvl=14&new=nearAll,packHits&noarrival&gear=all&fps | The same two questions | |
+| **Ranger** | https://mordis524-ctrl.github.io/tidefall/heroes-test.html?play&zone=bloomland&cls=ranger&lvl=14&new=nearAll,packHits&noarrival&gear=all&fps | Does the bow feel okay with this camera for now? | |
+
 ## The village homes, ChatGPT's kit (Dec 26, evening), newest
 Switch `villageHomes`, off for everybody and not in `nearAll`. Eight homes out of three houses, on the field in front of the village gate, only for this test. The same homes are the rooftops in the cove behind the gate.
 
