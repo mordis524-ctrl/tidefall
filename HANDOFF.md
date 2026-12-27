@@ -2,6 +2,13 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2026-12-26 (11:30 pm) - Claude (Opus 5.6): Halfstorm's new opening, on main (the island itself is still off, `newBellwake`)
+- **The owner:** the name Halfstorm stays. The butterfly must never fly to the castle (it stays shut), and the opening must not give too much away, like the Keep.
+- **Built:** 27 s instead of 41: castle from far away, forest, mill and falls with the name, meadow, beach, the butterfly lands on the pier. Hero, Keep, grotto and Mistralune's clearing are not in it. `TOUR` in js/land/newvale/arrival.js, the normal opening now. Old flight: `&arrival=old`.
+- **Checked:** newvaleflight.mjs TOUR (nothing nearer than 3.7 m), pictures, nothing built late, a key ends it, the hero is back afterward, no page errors, triangles most 721,000. **Not checked:** a person, real FPS.
+- **Open:** boss videos are skipped by holding a button, this opening still by any key.
+- **Next:** his answers (docs/TEST_LINKS.md, Halfstorm).
+
 ## 2026-12-26 (late night) - Claude (Opus 5.6): the new Drowned Keep after the owner's walk, on main, off (`newKeep`)
 - **Built, all nine points:** the Captain sits at his table with his back to you, seen from the Lookout too. An evening sea with something huge far out. Doorways solid from both sides. Water down the steps. A statue of the Lightkeeper. The toll house closed. No circle around him. No chest and no portal, bosses drop their loot. The big gate opens after the Tollkeeper and leads outside.
 - **Live for everybody:** boss videos are skipped by holding Space or X for a second, no longer by a press.
@@ -237,11 +244,4 @@
 - **Checked:** close pictures standing, running, three swings and the spin with both swords, `tools/open/off.mjs`, `combo.mjs`, `move.mjs`, no page errors.
 - **Not checked:** a person playing, real FPS, two swords at once with the new stand, co-op, no blind score for the swords.
 - **Next:** his answers on top of docs/TEST_LINKS.md. If the skirt still bothers him: a stiff armored one that only follows the legs (his skirt stays, he must not look naked).
-
-## 2026-12-25 (night) - Claude (Opus 5.6): new Warrior for the camera behind the hero, on main, off (`nearWarrior`)
-- **New:** body `heroSolar` from the owner's own Meshy model (31,000 triangles, 2.3 MB), same bone names plus 24 extra ones for skirt and hair. Skirt and hair swing for real (`js/looks/flow.js`, numbers `js/data/heroFlow.js`), soft shading with shiny steel and a thin colored line (`js/looks/nearPaint.js`, numbers `js/data/nearPaint.js`), a spin that winds up and settles (`js/looks/whirl.js`). Run, swings, jump and cry are real human motion he put on the model in Meshy. Rebuild all of it: `bash tools/blender-heroes/rig/solar.sh <folder with warrior_solar.glb and solar_moves.glb>` (both on the branch `originals`, heroes/).
-- **Scores (fresh helper who did not know which is new, still pictures):** new against old: from behind 8 / 5.5, movement 7.5 / 4.5, fits the world 8 / 6, face 7 / 7. Not a 9: see docs/POLISH_LIST.md.
-- **Checked:** open camera, old high camera, big two-handed weapons, no page errors, cost about 0.14 ms per drawn picture for the cloth here.
-- **Not checked:** a person playing, real FPS, two swords at once, dye and hair colors on him, the Bag and hero creation stage, co-op.
-- **Needs from the open camera chat:** `js/openCamera/body.js` has to load `assets/models/open/solar_moves.json` when his body is `heroSolar` (asked on the message board). Without it he does the old swings.
 
