@@ -10,7 +10,7 @@
 import * as THREE from 'three';
 import { duskPlane, larks, set } from '../fx/orrenPaint.js';
 import { eveningBody } from '../fx/orrenSkin.js';
-import { ORREN_BODY } from '../data/duskGuardian.js';
+import { ORREN_BODY, ORREN_PLACE } from '../data/duskGuardian.js';
 
 const sat = x => Math.max(0, Math.min(1, x)), smooth = x => (x = sat(x)) * x * (3 - 2 * x), ease = x => 1 - (1 - sat(x)) ** 3, uni = v => ({ value: v }), TAU = Math.PI * 2;
 export function orrenProps({ scene, groundY, K, room, body, sfx }) {
@@ -86,7 +86,7 @@ export function orrenProps({ scene, groundY, K, room, body, sfx }) {
 
   const api = {
     // the arch is barred while he stands: a lattice of light, brightest where you come close
-    fence(on) { bars ??= (() => { const m = duskPlane(7.4, 4.6, `float x=p.x, y=p.y; vec2 q=vec2(x+y,x-y)*.72; vec2 f=abs(fract(q)-.5); float net=smoothstep(.44,.49,max(f.x,f.y)); float arch=smoothstep(0.,.25,4.4-y-.10*x*x); float near=smoothstep(7.,1.5,length(vec2(x-hero.x,hero.y))); float knot=smoothstep(.16,.06,length(f-.5)); c=mix(d_ember,d_light,knot+.4*near); a=(net*(.35+.65*near)+knot)*arch*(.35+.65*near)*smoothstep(0.,.3,y+.2);`, { hero: uni(new THREE.Vector2()) }, { flat: false, order: 5 }); const r = room(); m.position.set(r.x, groundY(r.x, r.z + r.south + .9), r.z + r.south + .9); set(m, { fade: 0 }); scene.add(m); return m; })(); bars.want = on ? 1 : 0; if (on) bars.visible = true; },
+    fence(on) { if (ORREN_PLACE.open && on) on = false; /* VALELIFE: the light hangs in an arch, and there is none in that court */ bars ??= (() => { const m = duskPlane(7.4, 4.6, `float x=p.x, y=p.y; vec2 q=vec2(x+y,x-y)*.72; vec2 f=abs(fract(q)-.5); float net=smoothstep(.44,.49,max(f.x,f.y)); float arch=smoothstep(0.,.25,4.4-y-.10*x*x); float near=smoothstep(7.,1.5,length(vec2(x-hero.x,hero.y))); float knot=smoothstep(.16,.06,length(f-.5)); c=mix(d_ember,d_light,knot+.4*near); a=(net*(.35+.65*near)+knot)*arch*(.35+.65*near)*smoothstep(0.,.3,y+.2);`, { hero: uni(new THREE.Vector2()) }, { flat: false, order: 5 }); const r = room(); m.position.set(r.x, groundY(r.x, r.z + r.south + .9), r.z + r.south + .9); set(m, { fade: 0 }); scene.add(m); return m; })(); bars.want = on ? 1 : 0; if (on) bars.visible = true; },
     hand(x, z, ang, t, by) { const h = put(use('hand', makeHand, { t, by, sweep: -1, hit: 0 }), x, z, ang); h.turn.rotation.y = 0; for (const m of [h.hand, h.fan, h.blade]) set(m, { cold: by, fade: 1 }); h.fan.visible = h.blade.visible = false; hands.push(h); h.step = dt => {
       h.u += dt; h.hit = Math.max(0, h.hit - dt * 3.5); set(h.hand, { grow: ease(h.u / (h.t * .8)), hit: h.hit }); if (h.struck !== undefined && h.struck !== null) { h.struck += dt; h.blade.visible = h.struck < .3; set(h.blade, { fade: 1 - h.struck / .3 }); }
       if (h.sweep >= 0) { h.sweep += dt; const k = smooth(h.sweep / h.secs); h.turn.rotation.y = -SPAN * k; h.fan.visible = true; set(h.fan, { come: SPAN * k, fade: 1 - smooth((h.sweep - h.secs) / .35) }); set(h.hand, { fade: 1 - smooth((h.sweep - h.secs) / .3) }); }

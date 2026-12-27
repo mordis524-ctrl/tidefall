@@ -29,6 +29,8 @@ export const VALE_MOVES = {
 // ---------- bodies: one file each. height = meters from the ground to the top of his back or head, standing. clips = [name in the file, seconds loop speed] by state.
 // `at: [from, to]` = the share of the clip that belongs to this state, driven by the state's own clock, so a blow always lands when the picture says so.
 const F = 'assets/models/blender/newvale/foes/';
+// Sculpts that are here. A creature without one simply isn't there: its camps stay empty and nothing is asked from the server.
+export const HAVE = new Set([]);
 const walk = { idle: ['idle'], walk: ['walking'], run: ['running'], graze: ['idle'], hit: ['hit'], death: ['death'] };
 // `&standins`: a test without the real sculpts. The creatures of the crystal cavern (ChatGPT, Dec 26) play the parts, so the fights can already be felt. Never for players.
 const PLAY = typeof location !== 'undefined' && new URLSearchParams(location.search).has('standins'), CAVE = 'assets/models/blender/cavern/', PART = { pincher: 'grubber', gullet: 'spitjaw', rammer: 'grubber', snatcher: 'claimjumper', rotjaw: 'slick', cur: 'slick' };
@@ -42,3 +44,4 @@ export const VALE_BODIES = {
   pearl: { file: F + 'pincher.glb', tall: .8, bob: .07, roll: .12, paint: 'pearl', moves: { ...walk, dig: ['hit', 0, 1] }, death: 'flip' },
 };
 if (PLAY) for (const b of Object.values(VALE_BODIES)) b.file = CAVE + PART[b.file.match(/(\w+)\.glb/)[1]] + '.glb';
+export const sculpted = kind => PLAY || HAVE.has(VALE_BODIES[kind].file.match(/(\w+)\.glb/)[1]);

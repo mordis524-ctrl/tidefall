@@ -6,13 +6,13 @@ import * as THREE from 'three';
 import { clone as cloneRig } from 'three/addons/utils/SkeletonUtils.js';
 import { gltfLoader } from '../../models.js';
 import { outlineSkinned, toonOf } from '../../core.js';
-import { VALE_BODIES } from '../../data/land/newvale/foes.js';
+import { sculpted, VALE_BODIES } from '../../data/land/newvale/foes.js';
 
 const here = new Map(), S = Math.sin, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), soft = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 export const valeKinds = Object.keys(VALE_BODIES), valeHere = kind => here.has(VALE_BODIES[kind].file);
 const files = new Map();
 export function fetchVale(kind) {
-  const B = VALE_BODIES[kind]; if (files.has(B.file)) return files.get(B.file);
+  const B = VALE_BODIES[kind]; if (files.has(B.file)) return files.get(B.file); if (!sculpted(kind)) return Promise.resolve();
   const job = gltfLoader.loadAsync(B.file).then(g => { const box = new THREE.Box3().setFromObject(g.scene), clips = Object.fromEntries(g.animations.map(a => [a.name.toLowerCase().replace(/^.*\|/, ''), a])); here.set(B.file, { scene: g.scene, clips, high: box.max.y || 1 }); });
   files.set(B.file, job); return job;
 }

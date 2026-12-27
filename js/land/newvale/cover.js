@@ -5,7 +5,7 @@ import { roll } from '../paint.js';
 import { SMALL } from '../../data/land/bloomColors.js';
 import { CLIFFS } from '../../data/land/newvale/rocks.js';
 import { BOULDERS } from '../../data/land/newvale/things.js';
-import { flowerAt, FOOT } from '../../data/land/newvale/flora.js';
+import { paved, flowerAt, FOOT } from '../../data/land/newvale/flora.js';
 import { walled } from './walled.js';
 import { cardYaw, fightLow } from '../bloom/cover.js';
 import { nearPlant, nearPaint, sheetReady } from '../bloom/coverNear.js';
@@ -29,6 +29,7 @@ export function createCover({ land, H, root, wide, lift }) {
     const lip = over.get(Math.floor(x * 2) * 4096 + Math.floor(z * 2)); if (lip && y < lip[0] + .5) { const u = Math.sin(lip[1]), w = Math.cos(lip[1]), o = lip[2]; memo.set(key, v = { x, z, y: lip[0] - Math.max(0, o - .35) * .45, green: e < .62 ? 12 : 14, s: 1.25 + .5 * e, tall: .55 + .35 * roll(i, j, 7), a: lip[1] + (e - .5) * 1.1, l: .95 + .1 * e, f: -1, size: 0, nx: u * Math.min(1, .25 + o), nz: w * Math.min(1, .25 + o) }); return v; }
     if (!bare(x, z) && flat(x, z, 1.1) && !hidden(x, z, y)) {          // no grass on the rock behind the cliffs
       const area = land.paintAt(x, z), sand = area === 'sand', stone = stones.get(Math.floor(x) * 4096 + Math.floor(z)), byStone = stone ? Math.hypot(x - stone[0], z - stone[1]) - stone[2] : 9; if (byStone < -.15) { memo.set(key, null); return null; }
+      if (area === 'top' && paved(x, z) && q > .10) { memo.set(key, null); return null; }          // only a few blades come up through the paving
       if (sand) { const dune = Math.sin(x * .16 + 2 * Math.sin(z * .09)) * Math.sin(z * .19 + 1.7 * Math.sin(x * .07)); if (y > 2.9 && (q < .34 * Math.max(0, dune - .25) * 2 || byStone < .8 && q < .4)) v = { x, z, y: y - .05, green: e < .7 ? 15 : 14, s: .9 + .4 * e, tall: .50 + .30 * e, a: (e - .5) * 2, l: .92 + .16 * e, f: e < .07 ? ID.clover : -1, size: .12 }; memo.set(key, v); return v; }
       { let drop = 0, rise = 0, ox = 0, oz = 0; for (let k = 0; k < 8; k++) { const u = Math.sin(k * .785), w = Math.cos(k * .785), d = y - H.groundAt(x + u * .97, z + w * .97); if (d > .8) { drop++; ox += u; oz += w; } if (d < -.6) rise++; }
         if (drop) { const l = Math.hypot(ox, oz) || 1; if (q < .92) { memo.set(key, v = { x: x + ox / l * .15, z: z + oz / l * .15, y: y - .04, green: e < .7 ? 12 : 14, s: 1.25 + .5 * e, tall: .62 + .3 * roll(i, j, 7), a: Math.atan2(ox, oz) + (e - .5) * .8, l: .96 + .1 * e, f: -1, size: 0, nx: ox / l * .85, nz: oz / l * .85 }); return v; } }          // thick grass hangs out over every edge
