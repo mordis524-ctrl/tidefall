@@ -103,6 +103,8 @@ export const bossScene = {
     if (what === 'door') { resetBoss(); this.openDoor(() => { const c = scenes.cur, first = c.first; again(first); }); } else again();
   },
   skip(force) { return scenes?.skip(force) || false; },
+  // a controller's X, every frame of a scene. null = no scene runs
+  padHold(down) { if (down === null) { padFree = padDown = false; return; } if (!down) padFree = true; const on = down && padFree; if (on !== padDown) { padDown = on; scenes?.press(on); } },
   get waiting() { return !!door && !door.loaded; },   // the loading screen waits for the door (js/game/warmFight.js)
   warm(type, mdl, def) { if (!scenes) return { objects: [], done() {} }; const w = scenes.warm(type, mdl, def); door?.warm(true); return { objects: w.objects, done() { w.done(); door?.warm(false); } }; },
   clear() { if (!scenes) return; lone?.end(); scenes.clear(); free = true; queued = null; over = 0; },
@@ -134,7 +136,7 @@ function standStill(dt = 0) {
 }
 export function backToDoor() {
   const box = $('dead'); if (!st.dead) return;
-  for (const gi of [...gLoot]) if (st.inv.length < TREASURE.bagSize) st.inv.push(gi.it);   // nothing left on the ground is lost
+  for (const gi of [...gLoot]) if (gi.take) gi.take(true); else if (st.inv.length < TREASURE.bagSize) st.inv.push(gi.it);   // nothing left on the ground is lost
   engine.clear(); clearRun(); st.hp = st.maxHp; st.pots = Math.max(st.pots, RETRY.potions); updPots();
   if (fellTo === 'orren') { standAt(...ORREN_PLACE.back, Math.PI); G.vale.dusk?.again(); G.bannerT = .001; $('wave').textContent = 'Larkglass Castle'; /* clearRun put the name of the last bell on the screen */ } else if (HIS) { const spot = door.spot(0, 6.2); standAt(spot[0], spot[2], heroYaw()); G.vale.gate?.again(); } else dungeon.start(dungeon.rooms.length - 1, { wait: true }); scenes?.fade(0, 2.6);
   box.style.display = 'none'; box.classList.remove('atDoor'); box.querySelector('p').textContent = 'Your hero keeps their level, gear and gold.';
@@ -157,9 +159,19 @@ function reach(body, c) {
   }
 }
 
-// ---------- any key skips (caught before the game or a menu sees it) ----------
+// ---------- hold Space, or X on a controller (js/game/pad.js), to skip. Every other key does nothing until the scene is over ----------
+// Only a press that begins during the scene counts: a key still down from the fight sends repeats, those are not a new press.
+let mine = false;   // Space went down in the scene. It stays ours until it is let go, so it doesn't become a jump afterwards
 if (scenes) {
-  const stop = ev => { if (!scenes.active || G.film) return;   /* SCENE VIEWER: it has the keys */ if (ev.repeat) { ev.stopImmediatePropagation(); ev.preventDefault(); return; } if (ev.type === 'keydown' && /^(Shift|Control|Alt|Meta|F\d+)/.test(ev.key)) return; scenes.skip(); ev.stopImmediatePropagation(); if (ev.type === 'keydown') ev.preventDefault(); };
-  addEventListener('keydown', stop, true); addEventListener('pointerdown', stop, true);
+  const eat = ev => { ev.stopImmediatePropagation(); if (ev.type === 'keydown') ev.preventDefault(); }, space = ev => ev.code === 'Space' || ev.key === ' ';
+  addEventListener('keydown', ev => {
+    if (mine && space(ev) && ev.repeat) return eat(ev);
+    if (!scenes.active || G.film) return;   /* SCENE VIEWER: it has the keys */ if (/^(Shift|Control|Alt|Meta|F\d+)/.test(ev.key)) return;
+    if (space(ev) && !ev.repeat) { mine = true; scenes.press(true); } eat(ev);
+  }, true);
+  addEventListener('keyup', ev => { if (!mine || !space(ev)) return; mine = false; scenes.press(false); }, true);
+  addEventListener('blur', () => { mine = false; scenes.press(false); });
+  addEventListener('pointerdown', ev => { if (scenes.active && !G.film) eat(ev); }, true);
 }
+let padFree = false, padDown = false;   // the same for a controller: the button has to be let go once before it counts
 globalThis.tfScene = bossScene;   // for automated checks

@@ -25,8 +25,9 @@ export function stonePaint(sway = false) {
       #include <opaque_fragment>`); };
   return m;
 }
+const MOVES = new Set(['chapel:slab', 'seaGate:crack', 'table:chair', 'seaGate:left', 'seaGate:right']);
 export function stones({ parts }) {
   const mat = stonePaint(), wind = stonePaint(true), out = {}; for (const [id, g] of parts) {
     const m = out[id] = new THREE.Mesh(g, id === 'drying:coats' ? wind : mat); m.name = 'deep:' + id; m.userData.deep = id.startsWith('shaft') ? id : id.split(':')[0]; m.userData.painted = m.userData.ol = true;          // ol: nobody paints over it
-    m.receiveShadow = true; m.matrixAutoUpdate = id === 'chapel:slab'; } return out;
+    m.receiveShadow = true; m.matrixAutoUpdate = MOVES.has(id); } return out;
 }

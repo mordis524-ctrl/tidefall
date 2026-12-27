@@ -150,6 +150,10 @@ export function createTravel({zone,base,circles,walkable,collide,groundY,player,
     setTimeout(()=>location.assign(url),650);
     return true;
   }
+  // on foot out of a place, to an address of its own (NEWKEEP: through the big gate)
+  function walkOut(name,url){
+    if(leaving)return false;leaving=true;stop();pause();leave(name);dispatchEvent(new Event('tf-leave'));setTimeout(()=>location.assign(url),650);return true;
+  }
   function poll(){
     if(open||leaving||!hero()||asking?.on||coop.gate?.on)return;
     const p=player.position;
@@ -214,5 +218,5 @@ export function createTravel({zone,base,circles,walkable,collide,groundY,player,
   function tick(t){if(arenaCtx&&opened)for(const f of Object.values(arenaCtx.handles))if(typeof f==='function')f(t);}
   // where the victory portal home stands (null until it opens): the boss chest keeps clear of it
   const arenaSpot=()=>opened&&arenaPiece?[arenaPiece.x,arenaPiece.z]:null;
-  const api={poll,go,enter,addArena,reset,tick,arenaSpot,get asking(){return asking?.on?asking:null;}};return api;
+  const api={poll,go,walkOut,enter,addArena,reset,tick,arenaSpot,get asking(){return asking?.on?asking:null;}};return api;
 }

@@ -3,15 +3,17 @@
 // So floorAt says 0, and the true heights are only in ZONE.deep. ZONE.deep.walk and ZONE.push are asked by js/world.js.
 import * as T from 'three';
 import { KIT } from '../../kit.js';
-import { hemi, sun } from '../../core.js';
+import { hemi, sky, sun } from '../../core.js';
 import { NEWKEEP_MAP } from '../../data/dungeons/newKeep.js';
 import { deepLayout, SIDE } from '../../runs/deep/floors.js';
 import { solids } from '../../kit/deep/solids.js';
 import { loadKeep, stones } from '../../kit/deep/stone.js';
 import { life } from '../../kit/deep/life.js';
+import { vista } from '../../kit/deep/vista.js';
 import { ZONE_LOOKS } from '../../data/zoneLooks.js';
-import { DEEP_AIR, DEEP_STONE } from '../../data/deepLooks.js';
+import { DEEP_AIR } from '../../data/deepLooks.js';
 import { BOSS_KITS } from '../../data/bossKits.js';
+import { ACTS } from '../../data/bossEntrances.js';
 import { runSeed } from '../../runs/runPicker.js';
 
 const STONE = await loadKeep();          // behind the loading screen, this file is only asked for with the switch
@@ -19,6 +21,7 @@ const D = DEEP_AIR.shaft[0][1];          // the light up in the tower; js/openCa
 export function newKeepZone(zone, startRoom) {
   const me = { y: 47, air: false }, L = deepLayout(NEWKEEP_MAP, me), map = L.map, end = L.by.end, from = p => [end.c[0] + p[0], end.c[1] + p[1]], first = L.entry(0), gates = [], look = ZONE_LOOKS.drownedKeep;
   Object.assign(BOSS_KITS.tollkeeper.arena, { x: end.c[0], z: end.c[1], half: map.last.half });          // his fight knows where his room is, before his brain is made
+  Object.assign(ACTS.captain, { act: 'captainTable', seconds: 7.3, from: 2.7, again: 3.1, name: 4.35, pace: undefined });          // here he sits at his table and gets up (js/boss/acts/captainTable.js), there is no wall to climb over
   ZONE_LOOKS.newKeep = { ...look, fog: { color: D.fog, density: D.density }, sun: { ...look.sun, color: D.sun, strength: D.sunStrength }, fill: { ...look.fill, sky: D.sky, ground: D.ground, strength: D.strength }, rays: 0 };
   // ---------- who may stand where. The hero is asked at his own height, everybody else on the lowest floor ----------
   const deep = { L, me, gates, hero: null, root: null, solids: [], hint: null,
@@ -39,11 +42,11 @@ export function newKeepZone(zone, startRoom) {
   function round(p, r, c) { const dx = p.x - c.x, dz = p.z - c.z, d = Math.hypot(dx, dz), m = c.r + r; if (d < m && d > 1e-4) { p.x = c.x + dx / d * m; p.z = c.z + dz / d * m; } }
   KIT.deepKeep = ctx => {
     const root = deep.root = new T.Group(), S = stones(STONE); root.name = 'deepKeep'; root.userData.keep = true; deep.solids = solids(L, STONE.things); deep.altar = S['chapel:slab']; root.add(...Object.values(S), ...life({ L, things: STONE.things })); ctx.scene.add(root);          // the altar's slab slides aside (js/runs/deep/rules.js)
-    const sea = new T.Mesh(new T.PlaneGeometry(500, 700).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: DEEP_STONE.sea })); sea.position.set(-268, 0, 0); sea.userData.painted = sea.userData.ol = true; sea.userData.deep = 'table'; root.add(sea);
+root.add(...vista('table')); const outside = new T.Group(); outside.name = 'deepOutside'; sky.renderOrder = -20 /* first of all: it leaves no depth, so the evening over the sea lies on top of it */; outside.userData.deep = 'seaGate'; outside.add(...vista('seaGate')); root.add(outside); deep.seaGate = { left: S['seaGate:left'], right: S['seaGate:right'], crack: S['seaGate:crack'], outside }; deep.chair = S['table:chair'];
     hemi.color.set(D.sky); hemi.groundColor.set(D.ground); hemi.intensity = D.strength; sun.color.set(D.sun); sun.intensity = D.sunStrength;
   };
   const polys = [...L.shown.filter(r => r.id !== 'landing' && r.id !== 'tower'), L.by.cellar, L.by.crypt].map(r => r.poly);
   return { ...zone, map, layout: L, deep, look: 'newKeep', runSeed: runSeed(), shape: 'island', floorAt: () => 0, stand: L.stand, waterY: -6, playerStart: [first.x, first.z], arena: null,
     walk: L.by.table.poly, walkMore: [...polys.filter(P => P !== L.by.table.poly), ...L.corridors], push: deep.push, startRoom: v => startRoom(L, v), pieces: [{ type: 'deepKeep' }],
-    tollRoom: { stones: map.last.stones.map(from), columns: map.last.columns.map(from) }, lastSpawn: from(map.last.at), lastBoss: map.last.boss };
+    tollRoom: { stones: map.last.stones.map(from), columns: map.last.columns.map(from) }, lastSpawn: from(map.last.at), lastBoss: map.last.boss, bossSpawn: L.by.table.def.seat };
 }

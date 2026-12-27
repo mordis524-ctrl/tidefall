@@ -7,6 +7,8 @@
 #bossScene .black{position:absolute;inset:0;background:#020409;opacity:0}
 #bossScene .skip{position:absolute;right:26px;bottom:calc(4.5vh - 9px);font:700 15px/18px Nunito,sans-serif;color:#d8e6f2;opacity:0;transition:opacity .4s}
 #bossScene.on.may .skip{opacity:.75}
+#bossScene.on.may.held .skip{opacity:1}
+#bossScene .skip b{display:block;height:3px;margin-top:4px;border-radius:2px;background:#ffd98a;transform:scaleX(0);transform-origin:0 50%}
 #bossName{position:fixed;left:50%;bottom:3.5vh;width:min(80vw,142vh);transform:translateX(-50%);transform-origin:50% 60%;z-index:31;pointer-events:none;display:none}
 body.bossScene :is(#top,#bottom,#bossBar,#banner,#toast,#lootL,#dmg,#lowhp,#treasureBtn,#runPips,#wave,#tfMini,#bossTest,.coFriend,.coFeed){visibility:hidden}
 /* THE NEW KEEP (switch bossDeaths): nothing else on the screen during a boss's scenes */

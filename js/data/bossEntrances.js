@@ -20,6 +20,7 @@ export const DOOR = {
 export const HIS_DOOR = { first: { seconds: 1.15, push: .45, open: 1.0, stay: .55 }, later: { seconds: .55, push: .1, open: .5, stay: .55 } };
 export const SCENE = {
   noSkip: .5,                          // no skipping in the first half second of a first meeting, so a key held in a fight doesn't end it
+  hold: 1,                             // to skip, hold the button this many seconds (the owner, Dec 26: a press is too easy while mashing in a fight)
   back: .7,                            // the camera eases back to the hero
   wait: 1.5,                           // co-op: he waits this much longer at most for a friend who is still watching
 };

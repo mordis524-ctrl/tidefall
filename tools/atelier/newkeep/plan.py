@@ -45,6 +45,7 @@ def stair_h(s, q):          # height of a stair in the shaft at angle q
 class Keep(Ruin):
     def __init__(self, seed=5, grid=2.6): super().__init__(grid, seed); self.parts = []; self.fires = []; self.falls = []; self.name = None
     def part(self, name): self.parts.append((len(self.F), name))          # everything from here on belongs to this part
+    def box(self, *a, bottom=True, **o): super().box(*a, bottom=bottom, **o)          # inside a building one looks up at things: no stone without an underside (what nobody can see is thrown away in bake.py)
     def pick(self, L): return L[self.r.randrange(len(L))]
     # a fire basket on a wall that looks along +z: iron arm and bowl. Its place and strength are remembered (light, flames)
     def cresset(self, x, y, z=0, size=1.0, power=1.0):
@@ -64,11 +65,14 @@ class Keep(Ruin):
             hit = []
             for i in range(N + 1):
                 x = -l / 2 + l * i / N; X, Z = mx + tx * x, mz + tz * x
-                if inside(w, X, Z) > .04: hit.append((x, height(w, X, Z)))
-            if hit:
+                if inside(w, X, Z) > .04:
+                    if not hit or x - hit[-1][-1][0] > .25 or abs(height(w, X, Z) - hit[-1][-1][1]) > 1.2: hit.append([])          # the same way may pass a wall twice, once on its way out and once far below: that is two doors, not a wide one
+                    hit[-1].append((x, height(w, X, Z)))
+            for hit in hit:
                 h = sum(v for _, v in hit) / len(hit)
                 if h + w['roof'] > y0 + .3 and h < y1 - .3: open_.append((hit[0][0], hit[-1][0], h, h + w['roof'], w))
         if s.get('hole') and abs(mx - s['hole']['x']) < .4: h = s['hole']; a, b = sorted(((h['z'][0] - mz) * tz, (h['z'][1] - mz) * tz)); open_.append((a, b, h['y'][0], h['y'][1], None))
+        self.wall_ = (-l / 2, l / 2)
         with self.at(mx, 0, mz, yaw):
             cols = []; open_.sort(); x = -l / 2
             for a, b, lo, hi, w in open_:
@@ -80,12 +84,46 @@ class Keep(Ruin):
                 self.doors(a, b, y0, y1, sorted(D, key=lambda d: d[2]), slot, frame, door); x = b
             if l / 2 - x > .05: fn(self, x, l / 2, y0, y1)
         return open_
+    def backing(self, x0, x1, y0, y1, zb, hole, slot='shade', skin=STONE, sharp=1.0, n=8):          # the other side of a wall with a door in it, for whoever comes out of the passage. The same arch as in bay()
+        cx, s, w, h = hole; r = w / 2; n = min(n, 6) if w < 2.3 else n; _, top = self.head(cx, 0, w, sharp, n); sp = s + h - top; A, _ = self.head(cx, sp, w, sharp, n)
+        Q = lambda a, b, c, d: self.quad((b[0], b[1], zb), (a[0], a[1], zb), (d[0], d[1], zb), (c[0], c[1], zb), slot, skin, grid=1.2) if abs(b[0] - a[0]) > 1e-3 and abs(d[1] - a[1]) + abs(c[1] - b[1]) > 1e-3 else None
+        if s > y0: Q((x0, y0), (x1, y0), (x1, s), (x0, s))
+        for a, b in ((x0, cx - r), (cx + r, x1)): Q((a, s), (b, s), (b, sp), (a, sp)); Q((a, sp), (b, sp), (b, y1), (a, y1))
+        for a, b in zip(A, A[1:]): Q((b[0], b[1]), (a[0], a[1]), (a[0], y1), (b[0], y1))
     def doors(self, x0, x1, y0, y1, D, slot, frame, door=None):          # a strip of wall with one or more doors above each other
         y = y0
         for i, (a, b, lo, hi, w) in enumerate(D):
             top = y1 if i == len(D) - 1 else (hi + D[i + 1][2]) / 2; s = max(y, lo); 
             if w is None: self.window_hole(x0, x1, y, top, a, b, lo, hi, slot, frame); y = top; continue
-            rough = w['secret'] or w['w'] < 3.9; self.bay(x0, x1, y, top, 0, ((a + b) / 2, s, b - a + .02, hi - s - .15), .55, slot, RUBBLE if rough else STONE, reveal='shade', back=None, frame=None if rough and w['secret'] else frame, fw=.42 if not rough else .3, fd=.24, sharp=.62, n=10, sill=False); y = top
+            rough = w['secret'] or w['w'] < 3.9; self.bay(x0, x1, y, top, 0, ((a + b) / 2, s, b - a + .02, hi - s - .15), .55, slot, RUBBLE if rough else STONE, reveal='shade', back=None, frame=None if rough and w['secret'] else frame, fw=.42 if not rough else .3, fd=.24, sharp=.62, n=10, sill=False); self.backing(max(a - 1.4, min(a, self.wall_[0])), min(b + 1.4, max(b, self.wall_[1])), s - .8, hi + .5, -.55, ((a + b) / 2, s, b - a + .02, hi - s - .15), slot if rough else 'deep', RUBBLE if rough else STONE, .62, 10)
+            for sg, e in ((-1, self.wall_[0]), (1, self.wall_[1])):          # a way that slips past the corner of the room: the end of the wall is stone too
+                if (a - 1.4 < e if sg < 0 else b + 1.4 > e): q = [(e, s - .8, .02), (e, s - .8, -.56), (e, hi + .5, -.56), (e, hi + .5, .02)]; self.quad(*(q if sg > 0 else [q[1], q[0], q[3], q[2]]), slot, RUBBLE if rough else STONE, grid=1.2)
+            y = top
+    # ---- a round room: its wall is many short pieces, and a door cut into each of them came out as two or three thin arches side by side. So every way in gets one thick piece of wall of its own,
+    # a portal that stands across the way: solid in front, behind and at its sides, with one arch through it. fn builds the free pieces of the wall as in room_wall
+    def round_wall(self, s, fn, slot='shade'):
+        y0 = s['y']; y1 = y0 + s['roof']; doors = []
+        for w in WAYS:
+            L = w['line']
+            for i in range(len(L) - 1):
+                a, b = L[i], L[i + 1]; u, v = inside(s, a[0], a[1]), inside(s, b[0], b[1])
+                if (u > 0) == (v > 0) or abs(a[2] - y0) > 2.5: continue
+                t = u / (u - v); dx, dz = (b[0] - a[0], b[1] - a[1]) if u > 0 else (a[0] - b[0], a[1] - b[1]); l = hyp(dx, dz); doors.append((a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, dx / l, dz / l, w, a[2] + (b[2] - a[2]) * t))          # dx, dz leads out of the room
+        for p, q, n, l in s['edges']:
+            yaw = math.degrees(math.atan2(n[0], n[1])); mx, mz = (p[0] + q[0]) / 2, (p[1] + q[1]) / 2; tx, tz = math.cos(yaw * DEG), -math.sin(yaw * DEG); N = max(4, round(l / .08)); free = []
+            for i in range(N):
+                x = -l / 2 + l * (i + .5) / N; X_, Z_ = mx + tx * x, mz + tz * x; shut = any(abs((X_ - cx) * -dz + (Z_ - cz) * dx) < w['w'] / 2 + .2 and hyp(X_ - cx, Z_ - cz) < w['w'] for cx, cz, dx, dz, w, _ in doors)
+                if not shut:
+                    if free and abs(free[-1][1] - (x - l / N / 2)) < 1e-6: free[-1][1] = x + l / N / 2
+                    else: free.append([x - l / N / 2, x + l / N / 2])
+            with self.at(mx, 0, mz, yaw):
+                for a, b in free: fn(self, a, b, y0, y1)
+        for cx, cz, dx, dz, w, h in doors:
+            H = w['w'] / 2 + .62; r = min(s['r']); front = r - math.sqrt(max(.1, r * r - H * H)) + .12; back = .62; tall = min(w['roof'], 3.95) - .1; hole = (0, h, w['w'] - .24, tall)
+            with self.at(cx - dx * front, 0, cz - dz * front, math.degrees(math.atan2(-dx, -dz))):          # z looks into the room
+                self.bay(-H, H, y0 - .3, y1, 0, hole, front + back, slot, RUBBLE, reveal='shade', back=None, frame='stoneDim', fw=.34, fd=.2, sharp=.62, n=10, sill=False); self.backing(-H - .9, H + .9, y0 - .8, h + 5.2, -(front + back), hole, slot, RUBBLE, .62, 10)
+                for sg in (-1, 1): q = [(sg * H, y0 - .3, 0), (sg * H, y0 - .3, -front - back), (sg * H, y1, -front - back), (sg * H, y1, 0)]; self.quad(*(q if sg > 0 else [q[1], q[0], q[3], q[2]]), 'shade', RUBBLE, grid=1.4)
+                self.quad((-w['w'] / 2, h + .004, 0), (w['w'] / 2, h + .004, 0), (w['w'] / 2, h + .004, -front - back), (-w['w'] / 2, h + .004, -front - back), 'stoneDim', RUBBLE, grid=1.4)          # its threshold
     def window_hole(self, x0, x1, y, top, a, b, lo, hi, slot, frame): self.bay(x0, x1, y, top, 0, ((a + b) / 2, lo, b - a, hi - lo), 1.2, slot, STONE, back=None, frame=frame, fw=.6, fd=.35, sharp=.8, n=12)
     # ---- blind arches side by side between x0 and x1, each a niche with a window's stone lattice, some walled up, some plain
     def arcade(self, x0, x1, y0, y1, z=0, step=4.4, slots=('shade', 'deep', 'shade', 'slate'), sill=1.2, head=1.2, depth=.7, frame='stoneDim', broken=.35, base=True, plain=.2, skin=STONE):
@@ -166,7 +204,7 @@ class Keep(Ruin):
             if not mixed(i):
                 turn = lambda e: abs(D[i][0] * D[e][1] - D[i][1] * D[e][0])
                 while j < len(L) - 1 and run[j] - run[i] < 1.3 and turn(j) < .1 and not mixed(j): j += 1
-            c = (i + j) // 2 if j - i > 1 else i; mid = lambda k: (P(i, k, 0) + P(j, k, 0)) / 2; H = (L[i][2] + L[j][2]) / 2; ya, yb = L[i][2], L[j][2]
+            both = mixed(i) or mixed(j); c = (i + j) // 2 if j - i > 1 else i; mid = lambda k: (P(i, k, 0) + P(j, k, 0)) / 2; H = (L[i][2] + L[j][2]) / 2; ya, yb = L[i][2], L[j][2]
             for sg in (-1, 1):
                 q = mid(sg * (w + .02)); cuts = [(lo, hi) for lo, hi in others(q.x, q.z, s) if hi > H - .3 and lo < H + spring]; y = H - .7
                 for lo, hi in cuts + [(H + spring, 99)]:
@@ -175,7 +213,8 @@ class Keep(Ruin):
                         A, B = P(i, sg * w, 0), P(j, sg * w, 0); a0, a1 = (ya - .7 if b0 else y), (yb - .7 if b0 else y); t0, t1 = (ya + spring if e else lo), (yb + spring if e else lo)
                         q4 = [(A.x, a0, A.z), (B.x, a1, B.z), (B.x, t1, B.z), (A.x, t0, A.z)]; uv = [(run[i], a0), (run[j], a1), (run[j], t1), (run[i], t0)]
                         if sg < 0: self.quad(*q4, slot if (int(run[i] / 6) % 3) else 'deep', skin, uv=uv)
-                        else: self.quad(q4[1], q4[0], q4[3], q4[2], slot if (int(run[i] / 6) % 3) else 'deep', skin, uv=[uv[1], uv[0], uv[3], uv[2]])
+                        if both: k_ = sg > 0; self.quad(*(q4 if k_ else [q4[1], q4[0], q4[3], q4[2]]), 'deep', skin, uv=uv if k_ else [uv[1], uv[0], uv[3], uv[2]])          # beside a door or a fork one may see it from behind
+                        if sg > 0: self.quad(q4[1], q4[0], q4[3], q4[2], slot if (int(run[i] / 6) % 3) else 'deep', skin, uv=[uv[1], uv[0], uv[3], uv[2]])
                     y = max(y, hi)
             for n in range(m):
                 (k0, h0), (k1, h1) = prof[n], prof[n + 1]; q = mid((k0 + k1) / 2)
@@ -183,6 +222,7 @@ class Keep(Ruin):
                 a, b, c4, d = P(i, k0, ya + h0), P(j, k0, yb + h0), P(j, k1, yb + h1), P(i, k1, ya + h1); nn = [Vector((-(L[e][0] and 0), 0, 0)) for e in (i, j)]
                 def nrm(e, k, h): v = Vector((D[e][1] * k, -(h - spring) * 1.6 - .25, -D[e][0] * k)); return v.normalized()
                 self.quad(a, b, c4, d, 'deep', skin, [nrm(i, k0, h0), nrm(j, k0, h0), nrm(j, k1, h1), nrm(i, k1, h1)], [(run[i], arc[n] + spring), (run[j], arc[n] + spring), (run[j], arc[n + 1] + spring), (run[i], arc[n + 1] + spring)], grid=9)
+                if both: self.quad(b, a, d, c4, 'deep', skin, grid=9)
             i = j
         # ribs: a thick arch across the way, standing on two flat pillars
         total = run[-1]; cnt = int(total / ribs); spots = []

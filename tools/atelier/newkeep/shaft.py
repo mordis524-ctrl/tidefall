@@ -31,7 +31,7 @@ def wall(k):
                 for u, v in ((x0, c - hw), (c + hw, x1)):
                     if v - u > .1: k.arcade(u, v, y0, y1, slots=mix, step=3.6, plain=.35, sill=1.6 if j else 1.0)
                 if y > y0 + .3: k.quad((c - hw, y0, 0), (c + hw, y0, 0), (c + hw, y, 0), (c - hw, y, 0), sl, STONE); k.knobs(c - hw, c + hw, y0 + .3, y - .8, 0, 2)
-                k.bay(c - hw, c + hw, y, y1, 0, (c, y, w, 5.9), .7, sl, STONE, reveal='shade', back=None, frame='stoneDim', fw=.62, fd=.34, sharp=.62, n=12, sill=False)
+                k.bay(c - hw, c + hw, y, y1, 0, (c, y, w, 5.9), .7, sl, STONE, reveal='shade', back=None, frame='stoneDim', fw=.62, fd=.34, sharp=.62, n=12, sill=False); k.backing(c - w / 2 - 1.2, c + w / 2 + 1.2, y - .8, y + 7.0, -.7, (c, y, w, 5.9), 'deep', STONE, .62, 12)          # solid from the passage too
                 # a sheltering brow over the door, on two carved stones, and a fire on both sides
                 k.box(c, .42, w + 2.7, 1.0, y + 7.05, y + 7.4, 'stoneDim', cut=.1, bottom=True) if y + 7.6 < y1 else None
                 if y + 7.6 < y1:

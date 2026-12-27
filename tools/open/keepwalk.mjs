@@ -38,7 +38,7 @@ await p.evaluate(strong => {
 }, process.env.STRONG !== '0');
 let keys = {}; const key = async (k, on) => { if (!!keys[k] !== on) { keys[k] = on; await p.keyboard[on ? 'down' : 'up'](k); } };
 let done = false, told = 0; const N = 5, dt = N * .0333;
-for (let t = 0; t < MOST; t += dt) { const r = await p.evaluate(([n, dt]) => { window.__draw = false; W.tick(n); return W.think(dt); }, [N, dt]); if (r === 'done') { done = true; break; } await key('KeyW', r.w); await key('KeyA', r.side === 'KeyA'); await key('KeyD', r.side === 'KeyD'); if (r.boss) await p.keyboard.press('KeyK');
+for (let t = 0; t < MOST; t += dt) { const r = await p.evaluate(([n, dt]) => { window.__draw = false; W.tick(n); return W.think(dt); }, [N, dt]); if (r === 'done') { done = true; break; } await key('KeyW', r.w); await key('KeyA', r.side === 'KeyA'); await key('KeyD', r.side === 'KeyD'); if (r.boss) await p.evaluate(() => tfScene.skip());
   if (t - told > 25) { told = t; console.log(T(), 'game', t.toFixed(0) + 's', await p.evaluate(() => `${W.way[W.i]} at ${tfOpen.P.x.toFixed(1)},${tfOpen.P.z.toFixed(1)} enemies ${tfOpen.enemies.length} hp ${tfOpen.st.hp | 0}`)); if (process.env.SHOTS) { await G.step(1, true); await p.screenshot({ path: path.join(out, `w${String(t | 0).padStart(3, '0')}.jpg`), type: 'jpeg', quality: 80 }); } } }
 const w = await p.evaluate(() => { const { log, frames, inWall, behind = 0, jumps, near, dist, off, stuck, worst, opened } = W; return { log, frames, inWall, behind, jumps, near, mean: dist / frames, off, stuck, worst, opened }; });
 console.log(w.log.join('\n')); delete w.log; console.log(JSON.stringify(w)); const errs = [...new Set(G.errs)].filter(e => !/value of undefined/.test(e)); console.log(errs.slice(0, 10).join('\n') || 'no errors');

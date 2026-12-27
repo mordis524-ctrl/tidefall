@@ -68,15 +68,17 @@ export function playMap(game) {
     // the Captain's treasure waits in the room before the last door. It was already won when he fell (js/treasure.js)
     bossChest(x, z) { if (G.hero?.treasure && !G.hero.treasure.seen && !game.bossChest.waiting) game.bossChest.spawn(x, z); },
     home(x, z) { G.bossBeaten = true; if (coop.on) coop.won(); else game.travel.addArena(x, z); },
+    // NEWKEEP: out through the big gate, down to the water in front of the Keep. The test hero of a link goes into the new Bellwake, a saved hero into the Vale he knows
+    wayOut() { if (!G.quickHero) return game.travel.go('bellwake'); const q = new URLSearchParams(location.search); for (const k of ['room', 'seed', 'map', 'boss', 'fell']) q.delete(k); q.set('zone', 'newBellwake'); q.set('spot', 'keepShore'); q.set('new', [...new Set([...(q.get('new') || '').split(','), 'newBellwake'])].filter(Boolean).join(',')); return game.travel.walkOut('Bellwake Vale', '?' + q.toString().replace('play=&', 'play&')); },
     flooded: () => { const b = G.boss; return !!b && !b.dead && b.type === 'captain' && game.BRAINS.captain.props.inFlood(player.position.x, player.position.z); }, slow: () => BOSS_KITS.captain.flood.playerSpeed,
   };
   // THE LAST FIGHT STARTS HERE and nowhere else. Host only: everybody is inside, the door is shut. (The friend gets the boss like any other.)
   function startLast() { hooks.nextBoss(true); game.spawnBoss(); }
   // a boss's body without the boss: it walks through the dungeon where the room rules say (js/runs/iceLooks.js), nobody can hit it
-  const actor = () => { game.makeEnemy(first.boss, 0, -400); const e = enemies.pop(); e.spawn = 1; e.fg.visible = false; for (const c of e.g.children) if (c.isSprite) c.visible = false; e.g.visible = false; return e; };
+  const actor = () => { game.makeEnemy(first.boss || 'captain', 0, -400); const e = enemies.pop(); e.spawn = 1; e.fg.visible = false; for (const c of e.g.children) if (c.isSprite) c.visible = false; e.g.visible = false; return e; };
   actor.pose = (e, dt) => game.poseEnemy(e, e.def, 9, 0, 1, false, dt);
   const [makeLooks, makeRules] = RULES[map.rules] || [], roomLooks = makeLooks?.({ scene, layout, groundY, burst: game.burst, ringFx: game.ringFx, realDoor, actor });
-  const d = createMapDirector({ map, layout, hooks, looks, colliders: deep ? deep.gates : circles, rng, seed, makeRules: deep ? D => DEEP.deepRules(D, DEEP.deepLooks({ deep, layout })) : makeRules ? D => makeRules(D, roomLooks, seed) : null });
+  const d = createMapDirector({ map, layout, hooks, looks, colliders: deep ? deep.gates : circles, rng, seed, makeRules: deep ? D => DEEP.deepRules(D, DEEP.deepLooks({ deep, layout, game, sit: { make: () => actor(), pose: (...a) => actor.pose(...a) } }), game) : makeRules ? D => makeRules(D, roomLooks, seed) : null });
   // js/game/start.js calls looks.update on both browsers, every frame, also while a hero is down
   d.looks = { update(dt, t) { d.frame(dt, t); looks.at(player.position.x, player.position.z); } };
   if (realDoor) { game.bossScene.door?.show(true); game.bossScene.door?.ready(false); }

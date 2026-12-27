@@ -162,7 +162,7 @@ export const SWAPS = [
   { on: '#tfAtlas .chartClose', find: / Esc$/, to: ' {east}' },
   { on: '#tfAtlas footer span:first-child', find: /Drag to pan · Scroll to zoom/, to: '{stickL} looks around, {l2} {r2} zoom' },
   { on: '#tfAtlas footer span:last-child', to: '{select} or {east} Close map', whole: true },
-  { on: '#bossScene .skip', to: 'Press any button to skip' }, { on: '.ldGo', to: 'Press a button to begin' },
+  { on: '#bossScene .skip span', to: 'Hold {south} to skip' }, { on: '.ldGo', to: 'Press a button to begin' },
   { on: '#aFavor small', to: '{left}' }, { on: '#aFavor2 small', to: '{right}' },
   { on: '#tip .t', find: /Double-click: right hand\. Shift \+ double-click: left hand\./, to: '{south} right hand, {north} left hand' },
   { on: '.lhand small', find: /^Empty\. Click, then pick a weapon\.$/, to: 'Empty. {south}, then pick a weapon.' },

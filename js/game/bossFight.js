@@ -21,7 +21,7 @@ import { ORREN_LOOT, ORREN_PLACE } from '../data/duskGuardian.js';   // THE GUAR
 const ASIDE={vesperlock:{aura:VESPER_LOOT.aura,chest:VESPER_PLACE.chest},orren:{aura:ORREN_LOOT.aura,chest:ORREN_PLACE.chest}};
 import { markBossBeaten } from '../scaling.js';
 import { coop } from '../coop/state.js';   // CO-OP
-import { BRAINS, G, bossScene, arrows, banner, bossChest, buildAnchor, burst, clearAim, dungeon, eggsFromBoss, enemies, heroSnapshot, 
+import { spoils/* NEWKEEP: ./bossSpoils.js */, BRAINS, G, bossScene, arrows, banner, bossChest, buildAnchor, burst, clearAim, dungeon, eggsFromBoss, enemies, heroSnapshot, 
   checkDeed, hurtPlayer, makeEnemy, player, poof, ringFx, safeSpot, saveNow, souls, st, toast, travel } from './index.js';
 
 const teles=[],tides=[],lamps=stageLamps(scene);   // NEW LOOKS: lamps dim while a tall boss stands in them
@@ -85,8 +85,9 @@ export function onBossDeath(e){G.stories?.won(e.type);   // STORIES: who he was,
   // STONES: weapons for the hero's class + 1-2 Tidestones (js/stones/weaponDrops.js)
   if(e.type==='orren'&&ORREN_LOOT.orangeFirst&&G.hero&&!G.hero.worldBosses?.orren)((G.hero.loot??={}).orren??={}).dry=Object.fromEntries((BOSS_TABLES.orren?.oranges||[]).map(id=>[id,99]));   // THE GUARDIAN: the first win gives one of his orange weapons for sure
   const loot=bossLoot(rng,{kinds:CLASSES[G.hero?.cls||'warrior']?.weapons,level:e.def.level||G.wave,/* SCALING: gear at the boss's level */run:G.run,boss:e.type,book:(G.hero?((G.hero.loot??={})[e.type]??={}):{})});
-  award(heroSnapshot(),G.run,{zone:ZONE.id,zoneName:ZONE.name,enemy:e.type,level:e.def.level,tier:e.def.tier/* SCALING: treasure gold at the boss's level and tier */},loot.gear,!G.quickHero&&firstBoss(e.type),rng,loot.stones);
+  const won=award(heroSnapshot(),G.run,{zone:ZONE.id,zoneName:ZONE.name,enemy:e.type,level:e.def.level,tier:e.def.tier/* SCALING: treasure gold at the boss's level and tier */},loot.gear,!G.quickHero&&firstBoss(e.type),rng,loot.stones);
   st.inv=G.hero.inv;st.gold=G.hero.gold;$('gold').textContent=st.gold+' gold';
+  if(ZONE.map?.drops&&won)spoils.drop(x,z,won);   // NEWKEEP: he drops it all, no chest and no portal afterwards
   while(teles.length)clearTele(teles[0]);for(const w of tides){scene.remove(w.m);}tides.length=0;for(const b of Object.values(BRAINS))b.clear();
   // The level is over: no more waves, every leftover enemy fades away, then the portal home opens near the rewards.
   G.toSpawn=0;for(const o of enemies)if(o!==e&&!o.dead){clearAim(o);poof(o.g.position.x,o.g.position.z,1);o.dead=.001;}
@@ -98,6 +99,7 @@ export function onBossDeath(e){G.stories?.won(e.type);   // STORIES: who he was,
   if(dungeon?.miniDown?.(e))return;   // DUNGEON MAPS: halfway through a map, the dungeon goes on
   banner('Victory!','victory',4);dungeon?.won();/* RUNS: boss pip done */$('wave').textContent='Cleared';
   if(coop.on)coop.won();   // CO-OP: a hero who was down gets up for the treasure; no portal home, the end card takes its place
+  if(ZONE.map?.drops)return;
   setTimeout(()=>{if(G.bossBeaten&&!st.dead){if(!coop.on)travel.addArena(x,z);bossChest.spawn(x,z,travel.arenaSpot());}},2200);}   // BOSSCHEST: a chest to open, not a button
 // VESPERLOCK: a boss who is not the end of his zone. Remembered in hero.worldBosses, a chest, no portal, no Hard unlock.
 function asideWon(e){bossClip.won();G.boss=null;$('bossBar').style.display='none';const first=!(G.hero?.worldBosses?.[e.type]>0);

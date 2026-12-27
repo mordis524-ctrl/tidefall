@@ -19,6 +19,7 @@ export * from './systems.js';         // Ability engine, minions, skill tree com
 export * from './combat.js';          // Damage in both directions
 export * from './heroStats.js';       // The hero's numbers
 export * from './loot.js';            // Things on the ground
+export * from './bossSpoils.js';      // NEWKEEP: what a boss drops where there is no chest
 export * from './bagScreen.js';       // The Bag window, the hero window in it, the boss treasure reveal, the boss chest and the blue butterfly
 export * from './heroMoves.js';       // Aiming, walking along walls, the safety fence, and cast()
 export * from './statuses.js';        // Buffs and status effects: who has what (js/status/store.js)

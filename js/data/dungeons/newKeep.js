@@ -30,7 +30,7 @@ const sailors = { sailor: 3, skeleton: 1 }, mixed = { sailor: 2, skeleton: 2, ar
 const E = [22, 50];          // the Toll House
 
 export const NEWKEEP_MAP = {
-  id: 'newKeep', name: 'The Drowned Keep', gates: 'deep', pathWidth: PASSAGE.w, deep: true,
+  id: 'newKeep', name: 'The Drowned Keep', gates: 'deep', pathWidth: PASSAGE.w, deep: true, drops: true /* a boss drops his loot: no chest, no portal (the owner, Dec 26) */,
   places: [
     { id: 'tower', name: 'The Broken Tower', type: 'calm', at: around(70, 14), r: [3, 3], y: 47, lump: 0, level: 1, half: 30, start: [0, 0], yaw: Math.atan2(-Math.sin(70 * RAD), Math.cos(70 * RAD)) },
     { id: 'toll', name: 'The Toll Gate', type: 'fight', ...hall(TOLL, 25, 30), roof: 10, level: 1, lock: true,
@@ -41,7 +41,7 @@ export const NEWKEEP_MAP = {
     { id: 'lock', name: 'The Lock', type: 'fight', ...hall(LOCK, 25, 30), roof: 10, level: 3, lock: true,
       waves: [[{ count: 5, mix: { sailor: 2 }, plus: { crab: 1 } }, { count: 5, mix: { sailor: 3, skeleton: 1 }, plus: { crab: 1 } }], [{ count: 5, mix: { sailor: 1, archer: 1 }, plus: { crab: 1 } }, { count: 6, mix: { sailor: 3 }, plus: { crab: 1 } }]] },
     { id: 'table', name: 'The Captain\'s Table', type: 'mini', at: [0, 0], r: [17.3, 17.3], shape: 'box', corner: .8, y: 1, roof: 16, level: 4, lock: true, boss: true,
-      steps: [{ at: [0, -8], r: [6.6, 1.9], y: .75, rim: .7 }], hole: { x: -17.3, z: [-6.5, 6.5], y: [2.3, 13] } },
+      steps: [{ at: [0, 8], r: [6.6, 1.9], y: .75, rim: .7 }], seat: [8.1, 8] /* he sits at the head of his table, his face to the window */, hole: { x: -17.3, z: [-6.5, 6.5], y: [2.3, 13] } },
     { id: 'chapel', name: 'The Drowned Chapel', type: 'strange', ...hall(CHAPEL, 25, 30), roof: 10, level: 4, water: .45 },
     { id: 'cells', name: 'The Cells', type: 'rest', ...hall(CELLS, 12, 12), roof: 6.4, level: 4 },
     { id: 'ropes', name: 'Eleven Ropes', type: 'fight', at: [SX, SZ], r: [17.95, 17.95], y: -28, lump: 0, roof: 88, level: 4, lock: true, water: .45,
@@ -94,6 +94,6 @@ export const NEWKEEP_MAP = {
   say: {
     shut: 'It will not open yet.', far: 'It opens from the other side.', secret: 'A secret place!', mini: 'The Captain is down.', altar: 'The altar slides aside.',
     lockFirst: 'The gate is shut. Clear the Lock first.', downShut: 'The gate is shut. The Captain still sits at his table.', deepShut: 'The gate is shut. First the Lock and the Captain.', cellsShut: 'Locked. The Captain has the key.',
-    lockOrTable: 'The gate to the lower stairs is open.', back: 'You pull yourself out at the last safe place.', fell: 'Back to the door of this room. What you opened stays open.', home: 'The way home is open.',
+    lockOrTable: 'The gate to the lower stairs is open.', back: 'You pull yourself out at the last safe place.', fell: 'Back to the door of this room. What you opened stays open.', home: 'The big gate at the water stands open. Take the long stair from the bottom of the shaft.', gateShut: 'The big gate is shut, from outside too.',
   },
 };

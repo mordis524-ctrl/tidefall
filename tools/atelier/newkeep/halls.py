@@ -76,6 +76,7 @@ def toll(k):
             k.box(-.9, 0, 1.4, .8, -.5, .5, 'iron', PLAIN, cut=.1, bottom=True); k.box(0, 0, .5, .5, -.3, .3, 'iron', PLAIN, cut=.08, bottom=True)
         # the toll house: a small stone booth with a counter, its shutter, a tiled roof and the sign with the coin
         with k.at(11.6, 0, -3.2, -90):
+            k.box(0, -3.1, 5.2, 1.0, 0, 3.36, 'shade', cut=.1); k.box(0, -3.1, 5.5, 1.0, 0, .7, 'deep', cut=.12); k.box(0, -3.2, 5.6, .8, 3.3, 3.6, 'stoneDim', cut=.07, bottom=True)          # built right up to the wall: nobody gets behind it (the owner, Dec 26)
             k.box(0, -.9, 5.2, 3.6, 0, 3.5, 'shade', cut=.1); k.box(0, -.9, 5.5, 3.9, 0, .7, 'deep', cut=.12); k.bay(-2.4, 2.4, .75, 3.45, .93, (-.2, 1.25, 2.5, 1.55), .5, 'shade', reveal='slate', frame='stoneDim', fw=.24, fd=.12, sharp=.55); k.box(-.2, 1.25, 3.3, .8, 1.0, 1.2, 'woodPale', PLANKS, cut=.05, bottom=True)
             for s in (-1, 1): k.box(-.2 + s * 1.3, 1.1, .16, .6, .75, 1.0, 'woodDark', PLAIN, cut=.02, bottom=True)
             for i in range(5): k.box(-1.2 + i * .62, .62, .09, .09, 1.2, 2.5, 'iron', PLAIN, cut=.01)
@@ -87,6 +88,7 @@ def toll(k):
             k.rod((2.7, 3.0, .7), (2.7, 3.0, 2.1), .06, 'iron', PLAIN, 5); k.chain((2.7, 2.95, 1.7), (2.7, 2.6, 1.7), .035)
             with k.at(2.7, 2.1, 1.7, 90, 90): k.turn(0, 0, [(0, -.06), (.5, -.06), (.52, 0), (.5, .06), (0, .06)], 14, 'gold', PLAIN); k.turn(0, 0, [(.2, .062), (.2, .08), (.32, .08), (.32, .062)], 12, 'woodDark', PLAIN)
         for x, z in ((12.2, -1.2), (12.2, -5.2), (10.2, -1.4), (10.2, -3.2), (10.2, -5.0), (13, -3.2)): k.block(x, z, 1.05, 4.5)
+        for i in range(8): k.block(14.35, -6.0 + i * .8, .85, 4.5)
         k.crate(-13.4, 9.6, 1.1, 12); k.crate(-13.5, 8.1, .8, -8); k.crate(-13.3, 9.5, .7, 40, 1.1); k.block(-13.4, 9.2, 1.2, 1.6)
         with k.at(-13.2, 0, -8.6): barrel(k); k.block(0, 0, .6)
         with k.at(-13.7, 0, -7.4): barrel(k, .36, 1.0, 'woodDark'); k.block(0, 0, .5)
@@ -191,13 +193,13 @@ def table(k):
         k.box(0, 0, 1.0, 35, 15.0, 15.8, 'woodDark', PLANKS, cut=.1, bottom=True)
         border(k, 15.2, 15.2, 1.1); r0 = 8.4; m = 40          # a compass in the floor, under the feet of whoever fights here
         for i in range(m):
-            a, b = i / m * math.tau, (i + 1) / m * math.tau; P = lambda r, t: (math.sin(t) * r, .012, math.cos(t) * r + 2.2); k.face([P(r0, a), P(r0, b), P(r0 - .7, b), P(r0 - .7, a)], 'stoneDim', STONE)
+            a, b = i / m * math.tau, (i + 1) / m * math.tau; P = lambda r, t: (math.sin(t) * r, .012, math.cos(t) * r - 2.8); k.face([P(r0, a), P(r0, b), P(r0 - .7, b), P(r0 - .7, a)], 'stoneDim', STONE)
         for i in range(8):
-            t = i / 8 * math.tau; l = 6.6 if i % 2 == 0 else 3.8; P = lambda r, u: (math.sin(t + u) * r, .014, math.cos(t + u) * r + 2.2); tip, c = P(l, 0), (0, .014, 2.2); q = 1.15 if i % 2 == 0 else .9; k.face([P(q, -.39), tip, c], 'slate' if i % 2 else 'stoneDim', STONE); k.face([c, tip, P(q, .39)], 'deep', STONE)
+            t = i / 8 * math.tau; l = 6.6 if i % 2 == 0 else 3.8; P = lambda r, u: (math.sin(t + u) * r, .014, math.cos(t + u) * r - 2.8); tip, c = P(l, 0), (0, .014, -2.8); q = 1.15 if i % 2 == 0 else .9; k.face([P(q, -.39), tip, c], 'slate' if i % 2 else 'stoneDim', STONE); k.face([c, tip, P(q, .39)], 'deep', STONE)
         # the great pillars, four of them, far out
         for x, z in ((-14.6, 11.6), (14.6, 11.6), (-6, 14.8), (6, 14.8)): k.box(x, z, 2.3, 2.3, 0, .8, 'deep', cut=.16); k.turn(x, z, [(1.05, .8), (1.0, 1.1), (.84, 1.3), (.8, 6), (.78, 10.9), (.95, 11.2), (1.2, 11.7)], 12, 'shade', STONE, sharp=30); k.box(x, z, 2.5, 2.5, 11.7, 12.3, 'stoneDim', cut=.12, bottom=True); k.box(x, z, 1.7, 1.7, 12.3, 15.6, 'woodDark', PLANKS, cut=.08)
         # his table: one long low board on thick feet, laid for thirty who never got up
-        X, Z, W, D = 0, -8, 13.0, 3.6
+        X, Z, W, D = 0, 8, 13.0, 3.6
         for i in range(4): k.box(X, Z - D / 2 + D * (i + .5) / 4, W + (.12 if i % 2 else 0), D / 4 - .03, .52, .75, ('wood', 'woodPale', 'wood', 'woodPale')[i], PLANKS, cut=.05, bottom=True)
         for x in (-5.6, -1.9, 1.9, 5.6): k.box(x, Z, .8, 3.0, 0, .52, 'woodDark', PLANKS, cut=.08)
         for i in range(12):
@@ -211,13 +213,24 @@ def table(k):
             with k.at(x, .32 if down else 0, z, a, 90 if down else 0): k.turn(0, 0, [(.34, .5), (.36, .56), (.34, .62), (0, .62)], 9, 'woodPale', PLANKS); k.turn(0, 0, [(0, .5), (.34, .5)], 9, 'woodDark', PLANKS); [k.rod((math.sin(q) * .28, 0, math.cos(q) * .28), (math.sin(q) * .2, .52, math.cos(q) * .2), .05, 'wood', PLAIN, 4) for q in (0, 2.1, 4.2)]
         for x, z, yaw in ((-17.0, 15.2, 90), (17.0, 5.6, -90), (17.0, -5.4, -90), (17.0, 14.8, -90)): k.at(x, 0, z, yaw).__enter__(); k.cresset(0, 3.4, .3, 1.15, 1.2); k.M = k.home.m0
         for x, z in ((-9.6, 17.1), (9.6, 17.1), (0, 17.1)): k.banner(x, 6.4, z, 2.2, 4.4, 'teal' if x else 'rose', 180, .4, 'gold')
-        # the broken wall to the sea: raw stones round the hole, fallen ones under it
+        # the wide window to the sea: a heavy sill, and what is left of its stone bars. Everything stands on something (loose stones used to hang in the opening)
         h = s['hole']; z0, z1 = h['z']; b0, b1 = h['y'][0] - y0, h['y'][1] - y0
-        for i in range(30): 
-            t = i / 30 * math.tau; z = (z0 + z1) / 2 + math.sin(t) * (z1 - z0) * .54; y = (b0 + b1) / 2 + math.cos(t) * (b1 - b0) * .53
-            if y < b0 + .3 and abs(z) < 6: continue
-            k.box(-17.3 + k.rnd(-.3, .25), z, k.rnd(.9, 1.5), k.rnd(.8, 1.4), y - k.rnd(.3, .5), y + k.rnd(.3, .5), k.pick(('shade', 'stoneDim', 'deep')), cut=.12, bottom=True)
-        for z in (-5.4, -3.9, -2.6, 4.2, 5.6): k.rubble(-16.6, z, .55, 4)
+        with k.at(-17.3, 0, (z0 + z1) / 2, 90):          # x runs along the wall now, z into the room
+            W = z1 - z0; k.ledge(-W / 2 - .5, W / 2 + .5, b0 + .06, .62, -.25, .5, 'stoneDim', 0, 1.9); k.box(0, .16, W + 1.6, .5, 0, .8, 'deep', cut=.12)
+            for x, tall in ((-4.1, 2.3), (-1.35, .75), (1.45, 1.15), (4.2, 3.1)):          # broken off at different heights
+                k.box(x, -.62, .95, .8, b0, b0 + .5, 'stoneDim', cut=.09); k.turn(x, -.62, [(.3, b0 + .5), (.24, b0 + .62), (.23, b0 + tall), (.12, b0 + tall + .16), (0, b0 + tall + .1)], 8, 'shade', STONE, sharp=30)
+            for sg in (-1, 1): k.box(sg * (W / 2 - .28), -.62, .5, .9, b0, b0 + 5.4, 'shade', cut=.1); k.box(sg * (W / 2 - .32), -.62, .7, 1.05, b0 + 5.3, b0 + 5.75, 'stoneDim', cut=.08, bottom=True)
+        for z in (-5.7, -4.6, 4.4, 5.6): k.rubble(-16.5, z, .45, 3)
+        # his chair at the head of the table: ship's timber with an old wheel as its back. A part of its own, it falls over when he gets up (js/runs/deep/captainSeat.js)
+        k.part('table:chair')
+        with k.at(8.1, 0, 8, -90):          # looks along the table to the sea. Low, his legs are short
+            for sg in (-1, 1):
+                k.box(sg * 1.3, .0, .3, 2.0, 0, 1.02, 'woodDark', PLANKS, cut=.06, inset=.05); k.box(sg * 1.3, .1, .5, 2.5, 0, .26, 'wood', PLANKS, cut=.06); k.box(sg * 1.33, .15, .5, 2.2, 1.02, 1.22, 'wood', PLANKS, cut=.06, bottom=True); k.turn(sg * 1.33, 1.3, [(0, .9), (.2, .94), (.27, 1.11), (.2, 1.28), (0, 1.32)], 8, 'gold', PLAIN)
+                k.box(sg * 1.2, -.95, .32, .32, .9, 2.3, 'woodDark', PLANKS, cut=.05); k.turn(sg * 1.2, -.95, [(.2, 2.3), (.24, 2.42), (.12, 2.58), (0, 2.62)], 8, 'gold', PLAIN)
+            k.box(0, .05, 2.5, 1.95, .24, .42, 'wood', PLANKS, cut=.05, bottom=True); k.box(0, .1, 2.2, 1.6, .42, .54, 'rose', PLAIN, cut=.06)
+            with k.at(0, 1.5, -.95, 0, 90): k.turn(0, 0, [(.72, -.1), (.90, -.1), (.92, 0), (.90, .1), (.72, .1), (.70, 0), (.72, -.1)], 16, 'wood', PLAIN); k.turn(0, 0, [(0, -.16), (.2, -.14), (.22, .14), (0, .18)], 10, 'gold', PLAIN)
+            for i in range(8): a = i / 8 * math.tau + .2; k.rod((math.sin(a) * .15, 1.5 + math.cos(a) * .15, -.95), (math.sin(a) * 1.14, 1.5 + math.cos(a) * 1.14, -.95), .055, 'woodPale', PLAIN, 6)
+        k.part('table')
 
 def lookout(k):
     s = BY['lookout']; k.part('lookout'); k.name = 'lookout'; r = s['r']
@@ -265,8 +278,8 @@ def chapel(k):
             for i in range(8): a = i / 8 * math.tau; k.rod((0, 0, .2), P(1.2, a, .2), .06, 'stoneDim', STONE, 4)
         # the altar's place: two steps, candles that burn low, a drowned statue in its niche
         ax, az = 9.6, -8.6; k.box(ax - .2, az - .2, 6.6, 3.6, -.1, .02, 'stoneDim', cut=.04)
-        with k.at(ax, 0, -12.3): k.box(0, .15, 3.0, .9, 0, 1.5, 'shade', cut=.1); k.box(0, .2, 3.3, 1.1, 1.5, 1.75, 'stoneDim', cut=.08, bottom=True); k.turn(0, .2, [(.62, 1.75), (.66, 2.1), (.5, 2.7), (.42, 3.3), (.46, 3.75), (.3, 4.05), (.26, 4.1)], 12, 'stoneDim', PLAIN); k.turn(0, .22, [(.2, 4.05), (.33, 4.3), (.34, 4.6), (.2, 4.85), (0, 4.92)], 10, 'stoneDim', PLAIN); [k.rod((s * .4, 3.7, .25), (s * .16, 3.05, .72), .15, 'stoneDim', PLAIN, 6, .1) for s in (-1, 1)]; k.turn(0, .74, [(0, 2.95), (.3, 3.0), (.34, 3.12), (0, 3.08)], 9, 'gold', PLAIN)
-        for x, z, h in ((ax - 2.9, az - 1.9, .9), (ax - 2.5, az - 2.3, .6), (ax + 2.9, az - 1.9, .8), (ax + 2.6, az - 2.4, .55)): k.turn(x, z, [(.13, 0), (.12, h), (0, h)], 7, 'cream', PLAIN); k.fire(x, h, z, .24, .35)
+        import statue; statue.lightkeeper(k, ax, -11.35); [k.block(ax + o, -11.35, 1.15, 9) for o in (-.8, 0, .8)]
+        for x, z, h in ((ax - 2.9, az - 1.9, .9), (ax - 2.45, az - 2.4, .6), (ax + 2.9, az - 1.9, .8), (ax + 2.5, az - 2.5, .55)): k.turn(x, z, [(.13, 0), (.12, h), (0, h)], 7, 'cream', PLAIN); k.fire(x, h, z, .24, .35)
         for x, z in ((-13.7, 10.9), (13.7, 10.9)): k.brazier(x, z, 0, 1.0, 1.1); k.block(x, z, .7, 1.4)
         k.rubble(-12.8, -10.6, 1.4); k.block(-12.8, -10.6, 1.2, 1)
         k.part('chapel:slab')          # the altar itself: it slides aside
@@ -327,13 +340,18 @@ def end(k):
 def seagate(k):
     s = BY['seaGate']; k.part('seaGate'); k.name = 'seaGate'; west = min(range(len(s['edges'])), key=lambda i: s['edges'][i][0][0] + s['edges'][i][1][0]); shell_ = tiers(k, .6, ('shade', 'deep', 'shade', 'slate'), 4.4)
     def gatewall(k_, x0, x1, y0, y1):
-        w, h = 6.6, 8.2; k.bay(x0, x1, y0, y1, 0, (0, y0, w, h), 1.1, 'shade', back=None, frame='stoneDim', fw=.7, fd=.4, sharp=.75, n=14, sill=False); A, t = k.head(0, 0, w, .75, 14); sp = y0 + h - t; line = [(w / 2, y0)] + [(x, y + sp) for x, y in A] + [(-w / 2, y0)]; k.fill(line, -1.05, 'wood', PLANKS)
-        for i in range(-6, 7):          # the two leaves: thick boards, iron bands, a beam across
-            if i: x = i * .5 - (.25 if i > 0 else -.25); tall = min(q[1] for q in line if abs(q[0] - x) < .6 and q[1] > y0 + .1) - y0 - .15 if any(abs(q[0] - x) < .6 and q[1] > y0 + .1 for q in line) else h - 1; k.boss(x, y0 + tall / 2, -1.05, .47, tall, .09 + .04 * (i % 2), ('wood', 'woodDark', 'wood')[i % 3], PLANKS, .05)
-        for y in (1.0, 3.2, 5.4): [k.boss(sg * 1.6, y0 + y, -.95, 2.9, .42, .14, 'iron', PLAIN, .07) for sg in (-1, 1)]; [k.boss(sg * (.5 + i * .72), y0 + y, -.82, .18, .18, .1, 'iron', PLAIN, .05) for sg in (-1, 1) for i in range(4)]
-        k.box(0, -.62, 6.3, .36, y0 + 2.0, y0 + 2.5, 'woodDark', PLANKS, cut=.06, bottom=True); k.boss(0, y0 + 3.2, -.84, 1.0, 1.4, .22, 'iron', PLAIN, .12); k.boss(0, y0 + 3.0, -.62, .18, .46, .04, 'dark', PLAIN, .03)
+        w, h = 6.6, 8.2; k.bay(x0, x1, y0, y1, 0, (0, y0, w, h), 1.1, 'shade', back=None, frame='stoneDim', fw=.7, fd=.4, sharp=.75, n=14, sill=False); A, t = k.head(0, 0, w, .75, 14); sp = y0 + h - t; line = [(w / 2, y0)] + [(x, y + sp) for x, y in A] + [(-w / 2, y0)]; peak = max(q[1] for q in line)
+        # two leaves, each a part of its own: they swing out to the sea when the Tollkeeper has fallen (js/runs/deep/seaGate.js). Hinges at x = -3.3 and 3.3
+        for sg, half in ((1, [q for q in line if q[0] > .02] + [(0, peak), (0, y0)]), (-1, [(0, y0), (0, peak)] + [q for q in line if q[0] < -.02])):
+            k.part('seaGate:' + ('right' if sg > 0 else 'left')); k.fill(half, -1.05, 'wood', PLANKS); k.box(sg * .1, -1.02, .19, .34, y0 + .06, peak - .3, 'woodDark', PLANKS, cut=.04, bottom=True)
+            for i in range(1, 7):          # thick boards, iron bands, a beam across
+                x = sg * (i * .5 - .25); near_ = [q[1] for q in line if abs(q[0] - x) < .6 and q[1] > y0 + .1]; tall = min(near_) - y0 - .15 if near_ else h - 1; k.boss(x, y0 + tall / 2, -1.05, .47, tall, .09 + .04 * (i % 2), ('wood', 'woodDark', 'wood')[i % 3], PLANKS, .05)
+            for y in (1.0, 3.2, 5.4): k.boss(sg * 1.6, y0 + y, -.95, 2.9, .42, .14, 'iron', PLAIN, .07); [k.boss(sg * (.5 + i * .72), y0 + y, -.82, .18, .18, .1, 'iron', PLAIN, .05) for i in range(4)]
+            k.box(sg * 1.56, -.62, 3.1, .36, y0 + 2.0, y0 + 2.5, 'woodDark', PLANKS, cut=.06, bottom=True); k.boss(sg * .27, y0 + 3.2, -.84, .5, 1.4, .22, 'iron', PLAIN, .1)
+        k.part('seaGate:crack'); k.face([(-.05, y0 + .1, -.80), (.05, y0 + .1, -.80), (.05, y0 + 7.6, -.80), (-.05, y0 + 7.6, -.80)], 'glass', PLAIN); k.face([(-3.2, y0 + .0, -.8), (3.2, y0 + .0, -.8), (3.2, y0 + .09, -.8), (-3.2, y0 + .09, -.8)], 'glass', PLAIN)
+        k.part('seaGate'); [k.box(0, -2.1 - i * 1.25, 7.4 + i * .8, 1.9, y0 - 1.6 - i * .4, y0 - .02 - i * .42, 'stoneDim' if i % 2 == 0 else 'shade', cut=.1) for i in range(4)]          # broad steps down into the sea
+        k.pane(0, y0 + 3, -.3, 0, 2.5, 5, 'day')          # daylight in the cracks
         for sg in (-1, 1): k.box(sg * 3.0, -.55, .5, .7, y0 + 1.7, y0 + 2.8, 'iron', PLAIN, cut=.08, bottom=True)
-        k.face([(-.05, y0 + .1, -.84), (.05, y0 + .1, -.84), (.05, y0 + 7.6, -.84), (-.05, y0 + 7.6, -.84)], 'glass', PLAIN); k.face([(-3.2, y0 + .0, -.8), (3.2, y0 + .0, -.8), (3.2, y0 + .09, -.8), (-3.2, y0 + .09, -.8)], 'glass', PLAIN); k.pane(0, y0 + 3, -.3, 0, 2.5, 5, 'day')          # daylight in the cracks
     for i, e in enumerate(s['edges']): k.room_wall(s, e, gatewall if i == west else shell_)
     k.floor(s['poly'], s['y'], 'shade', STONE, 2.5); k.roof(s['poly'], s['y'] + s['roof'], 'deep')
     with k.hall('seaGate'):
@@ -348,9 +366,9 @@ def seagate(k):
 
 def rough(k):
     for id, slot in (('cellar', 'deep'), ('nook', 'shade'), ('behind', 'deep'), ('crypt', 'deep')):
-        s = BY[id]; k.part(id); k.name = id; k.walls(id, plainwall(k, slot), None, slot); k.floor(s['poly'], s['y'], 'shade', RUBBLE, 2.0); k.roof(s['poly'], s['y'] + s['roof'], 'deep', RUBBLE)
+        s = BY[id]; k.part(id); k.name = id; k.walls(id, plainwall(k, slot), None, slot) if id == 'cellar' else k.round_wall(s, plainwall(k, slot), slot); k.floor(s['poly'], s['y'], 'shade', RUBBLE, 2.0); k.roof(s['poly'], s['y'] + s['roof'], 'deep', RUBBLE)
     with k.hall('cellar'):
-        k.span(7.5, 4.6, 6.1, 6.4, -.6, .8, 'deep', 10)
+        k.span(7.5, 4.6, 6.1, 6.4, 3.3, .8, 'deep', 10)          # its pillars clear of both doors: one stood in the way down to the chapel
         for i, (x, z) in enumerate(((-6.3, -4.6), (-6.4, -3.4), (-5.2, -5.2), (6.3, 4.6), (6.2, 3.3))):
             with k.at(x, 0, z, i * 40): barrel(k, .5, 1.3, ('wood', 'woodDark')[i % 2]); k.block(0, 0, .65, 1.3)
         for i in range(3):          # great casks along the wall
@@ -384,6 +402,11 @@ def passages(k):
 def hoods(k):          # where a secret way leaves another one, plain stone above and below, so no slit between the two vaults shows the sky
     for id, x, z, y in (('look1', -23, -29, 16.4), ('wet1', 109.5, -.5, 5.0)):
         k.part(id); q = [(x + math.sin(i / 10 * math.tau) * 5.5, z + math.cos(i / 10 * math.tau) * 5.5) for i in range(10)]; k.floor(q, y - .45, 'deep', RUBBLE, 3); k.roof(q, y + 6.02, 'deep', RUBBLE)
+        for i in range(56):          # and round it, wherever no way runs
+            a, b = i / 56 * math.tau, (i + 1) / 56 * math.tau; P = lambda t, h, r=5.3: (x + math.sin(t) * r, y + h, z + math.cos(t) * r); m = P((a + b) / 2, 0, 5.25)
+            for j in range(13):
+                h0, h1 = -.45 + j * .5, .05 + j * .5
+                if not any(lo - .05 < y + (h0 + h1) / 2 < hi + .05 for lo, hi in others(m[0], m[2], None, -.12)): k.quad(P(b, h0), P(a, h0), P(a, h1), P(b, h1), 'deep', RUBBLE); k.quad(P(a, h0), P(b, h0), P(b, h1), P(a, h1), 'deep', RUBBLE)
 def gates(k, stairs=False):          # two stone posts beside every gate; the bars and the light in them belong to the game (js/runs/runLooks.js)
     for g in S['gates']:
         if g['id'] == 'final' or bool(BY[g['id']].get('stair')) != stairs: continue          # those on the stairs belong to the shaft

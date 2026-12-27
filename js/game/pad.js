@@ -90,6 +90,7 @@ export function createPadPlay() {
     step(s, dt) {
       on = true;
       const O = G.opening?.pad; if (O?.own) { api.idle(true); if (s.any && !api.scene(s)) { if (O.clickable || !O.picking) key('Enter', 'Enter', {}, document.body); } return; }
+      if (bossScene.scenes?.active && !G.film) { api.idle(true); bossScene.padHold(!!s.down.south); return; } bossScene.padHold(null);
       if (!G.hero || bossScene.scenes?.active || titleHolds() || !G.running && !st.dead) { api.idle(true); if (s.any) key('Enter', 'Enter', {}, document.body); return; }
       if (st.dead) { api.idle(true); return; }
       if (G.open) { G.open.pad(s, dt); if (G.running) { lookAround(dt); feel(); } return; }   // OPENCAM: its own buttons

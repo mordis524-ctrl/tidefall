@@ -2,7 +2,13 @@
 export const DEEP_STONE = {
   files: ['shaft', 'halls'],          // assets/models/blender/newkeep/
   tints: { glass: '#ffffff', rope: '#d2b9a4', moss: '#3d6a60' }, moss: ['#3f6262', '#6f8a68'],          // glass: its color is in the light behind it. Moss: a little grayer than out in the sun
-  water: { deep: '#123a55', body: '#1f7487', light: '#8fe3da', foam: '#dcf5ee' }, fire: { low: '#ff5a1c', mid: '#ffab2e', core: '#fff0b4' }, beam: { at: [248, 43], color: '#ffd39a', bands: 9 }, dust: '#ffe2b8', sea: '#5fb6cf',
+  water: { deep: '#123a55', body: '#1f7487', light: '#8fe3da', foam: '#dcf5ee' }, fire: { low: '#ff5a1c', mid: '#ffab2e', core: '#fff0b4' }, beam: { at: [248, 43], color: '#ffd39a', bands: 9 }, dust: '#ffe2b8',
+};
+// The view out of the Captain's window and the big gate (js/kit/deep/vista.js). Places in meters: west is -x, north is -z, the sea lies at 0. rocks: [x, z, height, half width, how far the top leans]
+export const DEEP_VISTA = {
+  sun: { at: [-1, .085, .055], color: '#ffb46a' }, sky: { low: '#ffcf9c', rose: '#ee93a6', high: '#8a6cc0', top: '#37407f' }, cloud: { dark: '#7c5a9a', light: '#ffc3a0' },
+  sea: { deep: '#1f3f78', body: '#26708f', near: '#3fa6a8', foam: '#eafbf4' }, rock: '#4b3a6b', hazeRock: .16, beast: '#40376f', hazeBeast: .34, beastAt: [-318, 0, -48], size: .8, dive: 7, birds: 16,
+  rocks: [[-128, 62, 34, 9, [2, -5]], [-150, 78, 21, 8, [0, 4]], [-112, 51, 9, 5, [0, 0]], [-205, -118, 46, 13, [3, 7]], [-190, -96, 18, 8, [0, -3]], [-240, 108, 27, 12, [0, 6]], [-96, -58, 6, 4.5, [0, 1]]],
 };
 // The light on the hero and everybody else, and the haze: by height in the shaft ([height, ...] from the top down) and for each place. sky, ground, strength = light from above and below, sun = the one that throws shadows
 const air = (sky, ground, strength, sun, sunStrength, fog, density) => ({ sky, ground, strength, sun, sunStrength, fog, density });

@@ -12,6 +12,7 @@ import { glowTex } from '../core.js';
 import { graphics } from '../graphics/preferences.js';
 import { createNameArt } from './nameArt.js';
 import * as captain from './acts/captain.js';
+import * as captainTable from './acts/captainTable.js';   // NEWKEEP: he sits at his table
 import * as iceGiant from './acts/iceGiant.js';
 import * as forgeTyrant from './acts/forgeTyrant.js';
 import * as vesperlock from './acts/vesperlock.js';
@@ -22,7 +23,7 @@ import * as lighthouseCrab from './acts/lighthouseCrab.js';
 import * as unfinished from './acts/unfinished.js';
 import * as orren from './acts/orren.js';   // THE GUARDIAN
 
-const FILES = { hush, captain, iceGiant, forgeTyrant, tollkeeper, vesperlock };
+const FILES = { hush, captain, captainTable, iceGiant, forgeTyrant, tollkeeper, vesperlock };
 FILES.unfinished = unfinished;
 FILES.lighthouseCrab = lighthouseCrab;
 FILES.orren = orren;
@@ -32,8 +33,8 @@ const V = (...a) => new THREE.Vector3(...a);
 // world = { scene, camera, player, groundY, sfx, shake(v), burst, ringFx, play(id, x, z, o), cue(e, move, hitIn), pose(e, dt), gameCam() -> { pos, look } }
 export function createScenes(world) {
   const { scene, camera } = world, name = createNameArt();
-  const box = document.createElement('div'); box.id = 'bossScene'; box.innerHTML = '<i></i><i></i><div class="black"></div><div class="skip">Press any key to skip</div>'; document.body.append(box);
-  const black = box.querySelector('.black'); let dark = 0, darkTo = 0, darkFast = 8;
+  const box = document.createElement('div'); box.id = 'bossScene'; box.innerHTML = '<i></i><i></i><div class="black"></div><div class="skip"><span>Hold Space to skip</span><b></b></div>'; document.body.append(box);
+  const black = box.querySelector('.black'), bar = box.querySelector('.skip b'); let holding = false, held = 0; let dark = 0, darkTo = 0, darkFast = 8;
   let cur = null, back = null, door = null, shook = 0, film = null;   // film = SCENE VIEWER (js/boss/viewer.js, test links only): { before(kind, e, first), roll(), aside(f), after(), wait }
   const pos = V(), look = V(), focus = V();
 
@@ -87,7 +88,7 @@ export function createScenes(world) {
   }
 
   // ---------- the time line ----------
-  const on = yes => { document.body.classList.toggle('bossScene', yes); box.classList.toggle('on', yes); if (!yes) box.classList.remove('may'); };
+  const on = yes => { document.body.classList.toggle('bossScene', yes); box.classList.toggle('on', yes); if (!yes) { box.classList.remove('may', 'held'); held = 0; holding = false; bar.style.transform = ''; } };
   function playDoor(d, first, then) {   // then() is called in the black: the room on the other side
     const his = d.his; const T = his ? (first ? his.first : his.later) : first ? DOOR.first : DOOR.later; door = d;   // his = VESPERLOCK: it starts like every other door, but nobody goes through
     back = null; on(true); d.show(true); d.ready(true); d.open(0);
@@ -121,7 +122,11 @@ export function createScenes(world) {
     }
     cur = null; on(false); darkTo = 0; darkFast = 6; c.then?.(cut);
   }
-  // any key: to the black behind the door, or straight to the fight
+  // Held long enough (update): to the black behind the door, or straight to the fight. js/game/bossScene.js says when the button is down
+  function holdSkip(dt) {
+    held = holding ? held + dt : Math.max(0, held - dt * 4); box.classList.toggle('held', held > .08); bar.style.transform = `scaleX(${Math.min(1, held / SCENE.hold).toFixed(3)})`;
+    if (held >= SCENE.hold && skip()) { held = 0; holding = false; }
+  }
   function skip(force) {
     const c = cur; if (!c || c.skipped && c.kind !== 'enter' && c.kind !== 'die') return false; if (!force && c.first && c.kind !== 'die' && (c.real || 0) < SCENE.noSkip) return false;
     if (c.kind === 'enter' || c.kind === 'die') finish(true); else { c.skipped = true; if (c.kind === 'door') through(); }
@@ -158,6 +163,7 @@ export function createScenes(world) {
     if (film?.wait) return; film?.roll();
     name.update(dt); (door ?? world.door?.())?.update(dt);   // before the first scene too: its lamps wake when you may come in
     dark += Math.max(-dt * darkFast, Math.min(dt * darkFast, darkTo - dark)); black.style.opacity = dark.toFixed(3);
+    if (cur && !cur.skipped) holdSkip(dt);
     const c = cur; if (!c) return; c.real = (c.real || 0) + dt; if (c.kind === 'enter') dt *= paceAt(c.e.type, c.t); c.t += dt;   // dt from here on = his own time
     if (!box.classList.contains('may') && c.real > (c.first ? 1 : .3)) box.classList.add('may');
     if (c.kind === 'door') {
@@ -173,7 +179,7 @@ export function createScenes(world) {
     }
   }
   return {
-    playDoor, hold, warm, skip, update, camera: cameraFrame, can,
+    playDoor, hold, warm, skip, press(on) { holding = !!on && !!cur; }, update, camera: cameraFrame, can,
     enter: (e, first, then) => start('enter', e, first, then), die: (e, then) => start('die', e, false, then),
     clear() { if (cur?.act) { film?.after(); cur.act.end?.(); cur.S.clean(); cur.e.staged = false; } cur = back = null; name.clear(); on(false); darkTo = 0; },
     fade(to, speed = 3) { darkTo = to; darkFast = speed; },
