@@ -2,6 +2,13 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2026-12-26 (night) - Claude (Opus 5.6): the new Drowned Keep, step 2 of 3, the beauty, on main, off (`newKeep`)
+- **New:** the stair from the bottom to the big gate at the water (shut). The whole inside in the stone of its outside: shaft, ten halls, side paths, secrets, passages, each hall with a face of its own. Light worked out beforehand, water, falls, fires. **Read docs/NEWKEEP.md**, "Step 2, as it is built".
+- **New for every dungeon:** tools/atelier/newkeep/ builds an inside straight from the dungeon's own numbers.
+- **Checked:** all scripts in tools/deep/, both bosses, built.mjs 0, pictures 482,000 triangles in the middle, 622,000 at most. The old Keep loads nothing of it. **Not checked:** a person, real FPS, controller, adblock.mjs (its module is missing).
+- **Weak:** the walking script stood still for no reason in 2 of 7 walks, right after the Captain. No sounds. Score 8.5, only my own.
+- **Next:** his walk (top of docs/TEST_LINKS.md), then step 3, the life: enemies, chests, blacksmith and key, the fall.
+
 ## 2026-12-26 (evening) - Claude (Opus 5.6): every hero can try the Warrior's moves, on a page of its own (`heroes-test.html`), no file of the game changed
 - **His plan:** one master who knows every move, the others get it fitted, weapons locked per class. Read docs/SHARED_MOVES.md.
 - **New:** the page swaps two files of the game for the ones in js/sharedMoves/. fit.js fits the Warrior's moves to any hero's body in the browser, so a move mended once is mended for all. Rogue: his three hits with her daggers. Mage, Summoner, Ranger: their own shot from far away, legs keep running. Camera, jump, dodge and abilities for everybody.
@@ -226,21 +233,4 @@
 - **Blind, three passes, a fresh helper each time: 7.7, 7.8, 7.9** (the first version had 7.3). The 9 was not reached, and the score only crept up at the end, so I stopped. Best: from far away 8.6, the room 8.1. Weakest: the vines 7.1, the game camera near it 7.4. List: docs/POLISH_LIST.md.
 - **Checked:** the film without a new shader, clicks, a walk all the way around, and with the switch off seven pages without errors after merging the newest `main`.
 - **Not checked:** real FPS (more triangles than before near the mill), a person playing, a fight in front of it, sounds by ear, two players.
-- **Next:** his answers on top of docs/TEST_LINKS.md.
-
-## 2026-12-25 (11 am) - Claude (Opus 5.6): a connection test page for two, and the rule about keys
-- **`connection-test.html`** (no password, nothing of the game on it): two people open it at home and read "Direct works", "The relay works" or "Neither works". It tries a connection without a relay, one through the relay only, and the game's own `openLink`. Alone it already shows whether matchmaking and the relay answer. The copied result holds no address and no code. Code: js/coop/connectionTest.js.
-- **The game itself is unchanged.** One word in js/coop/net.js: `loadPeer` is exported.
-- **Found, not fixed yet:** when WebRTC gives up, PeerJS says so on the connection ("negotiation-failed"), but net.js only listens once a channel is open, so the reason is lost, the guest waits 20 seconds for one general message, and the host sees nothing.
-- **New rule in AGENTS.md: "Keys, passwords and accounts".** Current files searched on Dec 25: no keys or passwords found. **Not searched yet: other branches and the history.** That belongs to the stop sign.
-- **Checked:** `node tools/coop/connection.mjs`, two browsers in two networks: open, direct really blocked, relay off, both, a wrong code.
-- **Not checked:** two real homes, and whether PeerJS's free relay works at all (this workspace can't reach it).
-- **Next:** the results of the owner and his friend. If direct fails: the stop sign, then a relay of our own (Cloudflare) behind a switch that is off, with better messages. Job 2 after that: one friend link that never changes. For later: Steam invites, so all connection code stays in js/coop/net.js.
-
-## 2026-12-25 (midday) - Claude (Opus 5.6): the pass to the Dandledown, second version, on main, off (`squeeze`)
-- **New:** rock cut out of planes with paint that stays sharp in front of the low camera, plants that grow out of cracks and ledges, a crag with a leaning stone as the gate, a ledge over the drop where the hero stands small, and whole stones that make way for the high camera. Files and rules: docs/BLOOMLAND.md, last chapter.
-- **Blind, three passes, a fresh helper each time: 7.1, 7.2, 7.4** (the first version had 7.2). The 9 was not reached. Best: the ledge from the side 8.2. Weakest: the walls look piled up out of stones of one size, blurry grass and sand at the path. List: docs/POLISH_LIST.md.
-- **Found on the way:** the first film ended with a jump to the middle of the world. Fixed.
-- **Checked:** the whole trip, the film to its end, the ledge on foot, no program built in play, and with the switch off six pages side by side with the old `main`: the same.
-- **Not checked:** real FPS (up to 60% more triangles in front of the crack than before), a person playing, sounds by ear, two players. What can go wrong for two: message board in docs/ONE_WORLD.md.
 - **Next:** his answers on top of docs/TEST_LINKS.md.

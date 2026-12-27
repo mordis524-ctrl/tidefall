@@ -6,6 +6,7 @@ import { DEEP_AIR } from '../data/deepLooks.js';
 import { Color } from 'three';
 import { KEEP, DEEP } from '../data/openCamera.js';
 import { FALL } from '../data/openCombat.js';
+import { blocks } from '../kit/deep/solids.js';
 import { KNEE } from '../runs/deep/floors.js';
 
 export function deepPlace(game) {
@@ -33,7 +34,7 @@ export function deepPlace(game) {
   function repaint() { painted = me.y; for (const a of areas) { if (Math.hypot(a.mid[0] - P.x, a.mid[1] - P.z) > a.r + 30) { a.old = true; continue; } const px = new Float32Array(a.w * a.h * 2); let k = 0; for (let j = 0; j < a.h; j++) for (let i = 0; i < a.w; i++) { const y = texel(a.i + i, a.j + j); px[k++] = y; px[k++] = y; } lift.repaint(a.i, a.j, a.w, a.h, px); a.old = false; } }
 
   // ---------- the camera ----------
-  const solid = (x, z, under, y) => L.solid(x, z, y ?? from()), ceiling = (x, z) => L.ceiling(x, z, me.y);
+  const block = blocks(L), solid = (x, z, under, y) => Math.max(L.solid(x, z, y ?? from()), block(x, z, y ?? from())), ceiling = (x, z) => L.ceiling(x, z, me.y);
   const land = { solids: [], plants: [], start: ZONE.playerStart, farFog: null, dungeon: true };
   const vale = { lift, land, parts: [], foes: null, root: null, lookFar: false, pace: () => 1, clearSeat() {}, clickAt: () => false, views: null };
   const looks = dungeon.looks, step = looks.update; looks.update = function (dt, t) { for (const p of vale.parts) p.update?.(dt); return step.call(this, dt, t); };

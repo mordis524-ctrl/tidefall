@@ -5,7 +5,7 @@ from embreex import rtcore_scene as rtcs; from embreex.mesh_construction import 
 from plan import S, SX, SZ, R, BOT, BY, LIST, SLOTS, KEEPDIR
 OUT = os.path.abspath(os.path.join(KEEPDIR, '../../../assets/models/blender/newkeep'))
 hx = lambda h: (np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)]) / 255) ** 2.2
-LIGHT = dict(sky=hx('#e2e4ee') * .95, sun=hx('#ffd3a0') * 1.35, sunAt=(248, 43), window=hx('#bfe4ff') * 3.4, fire=hx('#ffa558') * 4.2, water=hx('#4fd6d8') * .62,
+LIGHT = dict(sky=hx('#e2e4ee') * .8, sun=hx('#ffd3a0') * .8, sunAt=(248, 43), window=hx('#bfe4ff') * 3.4, fire=hx('#ffa558') * 4.2, water=hx('#4fd6d8') * .62,
              high=hx('#c8c8d6') * .34, mid=hx('#a4a9c8') * .36, low=hx('#6a9ab8') * .42)          # the last three: what is left in the darkest corner, by depth, so that a blow can always be read
 PANE = dict(deep=hx('#7ff0e2') * 2.6, day=hx('#ffe2b0') * 2.6)
 def palette():

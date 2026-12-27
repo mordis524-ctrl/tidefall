@@ -10,3 +10,8 @@ export function solids(L, things) {
   for (const s of [-2.6, 2.6]) for (let k = 0; k < 9; k++) put(by.cells, ...at(by.cells, -4.6 + k * 1.15, s), .5);          // bars
   for (const [, x, z, r, y, tall] of things.solid) out.push({ x, z, r, y, tall }); return out;
 }
+// Big things the camera may not look through: [x, z, half length, half depth, turn, top]. The great wheel, the toll house
+export function blocks(L) {
+  const { lock, toll } = L.by, a = lock.def.turn * Math.PI / 180, b = toll.def.turn * Math.PI / 180, B = [[...L.map.wheel.at, 3.8, .8, a, lock.y + 7.8], [toll.c[0] + Math.sin(b) * 3.2 + Math.cos(b) * 12.4, toll.c[1] - Math.cos(b) * 3.2 + Math.sin(b) * 12.4, 2.1, 3.1, b, toll.y + 4.6]];
+  return (x, z, y) => { for (const [cx, cz, u, v, t, top] of B) { const dx = x - cx, dz = z - cz; if (dx * dx + dz * dz > 25 || y > top || y < top - 9) continue; const s = Math.cos(t), k = Math.sin(t); if (Math.abs(dx * s + dz * k) < u && Math.abs(dx * k - dz * s) < v) return top; } return -99; };
+}

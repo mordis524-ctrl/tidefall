@@ -381,6 +381,9 @@ def passages(k):
             with k.at(L[q][0] - D[q][1] * sg * w, L[q][2], L[q][1] + D[q][0] * sg * w, yaw): k.cresset(0, 3.35, -.12, .8, .95)
             last = run[q]; sg = -sg
 
+def hoods(k):          # where a secret way leaves another one, plain stone above and below, so no slit between the two vaults shows the sky
+    for id, x, z, y in (('look1', -23, -29, 16.4), ('wet1', 109.5, -.5, 5.0)):
+        k.part(id); q = [(x + math.sin(i / 10 * math.tau) * 5.5, z + math.cos(i / 10 * math.tau) * 5.5) for i in range(10)]; k.floor(q, y - .45, 'deep', RUBBLE, 3); k.roof(q, y + 6.02, 'deep', RUBBLE)
 def gates(k, stairs=False):          # two stone posts beside every gate; the bars and the light in them belong to the game (js/runs/runLooks.js)
     for g in S['gates']:
         if g['id'] == 'final' or bool(BY[g['id']].get('stair')) != stairs: continue          # those on the stairs belong to the shaft
@@ -389,6 +392,6 @@ def gates(k, stairs=False):          # two stone posts beside every gate; the ba
             for sg in (-1, 1):
                 x = sg * (g['w'] / 2 + .72); w = min(1.3, g['w'] * .5); k.box(x, 0, w, 1.1, -.9, 3.0, 'shade', cut=.1); k.box(x, 0, w + .24, 1.34, -.9, .55, 'deep', cut=.1); k.box(x, 0, w + .26, 1.36, 2.95, 3.3, 'stoneDim', cut=.08, bottom=True); k.box(x, 0, w * .8, .85, 3.3, 3.5, 'shade', cut=.06); k.turn(x, 0, [(w * .5, 3.5), (w * .3, 3.95), (0, 4.5)], 4, 'slate', TILES, a0=45, a1=405, sharp=10)
 def build(k):
-    for f in (toll, drying, lock, table, lookout, chapel, cells, end, seagate, rough, passages, gates):
+    for f in (toll, drying, lock, table, lookout, chapel, cells, end, seagate, rough, passages, hoods, gates):
         a = sum(len(q) - 2 for q in k.F); f(k); print('  ', f.__name__, sum(len(q) - 2 for q in k.F) - a, flush=True)
     age(k, .06)

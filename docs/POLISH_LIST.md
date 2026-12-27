@@ -123,3 +123,6 @@ Under 9: waking up 7.5 and the fire 7.5 (Minnow's still face and hands, flames a
 
 ## The quick dodge (blind, Dec 25: 8, the old one 4; switch `quickDodge`)
 Warrior, Ranger, Rogue 8, Mage and Summoner 7.5. First fix: a deeper crouch when he lands. A friend in co-op still sees the old lean (js/coop/ was off limits that night).
+
+## The new Drowned Keep (builder's own score, Dec 26: 8.5; switch `newKeep`)
+Drying Room and Lookout 8, stone right beside the camera is smooth, no sounds of water and fire. More: docs/NEWKEEP.md, "Step 2, as it is built".

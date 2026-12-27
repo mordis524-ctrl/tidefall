@@ -1,6 +1,6 @@
 # The new Drowned Keep
 
-A full redesign of the inside, for the camera behind the hero. **Step 1, the shape in plain gray, is built** (Dec 26, 6 pm), switch `newKeep`, **off for everybody**. Step 2 waits for his answers. The old Keep, `demoKeep` and `openKeep` stay exactly as they are, the demo uses them. The outside (cliff, tower, locked door) belongs to the New Bellwake chat: docs/NEWBELLWAKE.md.
+A full redesign of the inside, for the camera behind the hero. **Steps 1 (the shape) and 2 (the beauty) are built** (Dec 26), switch `newKeep`, **off for everybody**. He walks through it next, step 3 waits for his answers. The old Keep, `demoKeep` and `openKeep` stay exactly as they are, the demo uses them. The outside (cliff, tower, locked door) belongs to the New Bellwake chat: docs/NEWBELLWAKE.md.
 **The drawing:** https://claude.ai/artifact/CUma2tkKPNeJMjauqdwNQt . He may draw on it, so look at it again before you build.
 
 ## What the owner said (Dec 26)
@@ -39,7 +39,7 @@ A full redesign of the inside, for the camera behind the hero. **Step 1, the sha
 | **Floors above each other** (pure) | `js/runs/deep/floors.js`: the building is a list of surfaces, every question is answered from the height of the one who asks. Enemies stand on the lowest floor of a spot, never on stairs |
 | Heights in the game | the game stays flat, `js/land/lift.js` raises it like in the Dandledown. `js/openCamera/deepKeep.js` = camera, falling, what isn't drawn. `js/zones/maps/newKeep.js` = the zone |
 | Doors, altar | `js/runs/deep/rules.js`, on top of `js/runs/mapDirector.js` |
-| The gray picture | `js/kit/deep/gray.js`, `props.js`, tones `js/data/deepLooks.js`. **Step 2 replaces these.** One mesh for each hall or passage, `sees` in deepKeep.js hides what is more than 4 doors away |
+| The picture | see "Step 2, as it is built". The gray one is gone |
 
 - **Measured:** building 30,600 triangles. A picture has 295,000 to 350,000 in all (nearly all of it hero and effects), 63 to 223 drawings. Today's finished Keep: middle 490,000, most 843,000. 40 moving enemies at the bottom: about 1 million. So the shaft is not too heavy, no mist needed. Real FPS: only he can tell.
 - **Floor:** halls 7,500 m², passages 1,600, stairs and landings 1,900.
@@ -47,6 +47,19 @@ A full redesign of the inside, for the camera behind the hero. **Step 1, the sha
 - **Falling (Claude's pick, ask him):** up to 14 m like everywhere, it hurts. Deeper, or past a shut gate: the picture goes dark and he stands where he last stood safely, 8 % of his health gone.
 - **Checks:** `node tools/deep/check.mjs` (every way, no browser), `walk.mjs main` and `walk.mjs side` (real keys, every fight and door, both bosses), `falls.mjs`, `holes.mjs` (no gap in any wall), `doors.mjs` (falls in a fight, `&room=`, nobody loads it without the switch), `look.mjs <folder>` (pictures and price).
 - **Weak:** the camera can stand in one of the Captain's columns when he raises one right behind the hero. No arrows yet on a way that opens. Stand-ins for chests in the secrets. The ropes hang close to the camera at the bottom.
+
+## Step 2, as it is built (Dec 26, night)
+| What | Where |
+|---|---|
+| **The stones** | `tools/atelier/newkeep/`, on top of the outside's kit in newvale/: `shape.mjs` (the shape straight from the game), `plan.py` (walls with doors, vaulted passages, arcades, fires), `shaft.py`, `halls.py`, `build.py`. All of it again: `python3 tools/atelier/newkeep/build.py` (45 seconds; needs `pip install bpy embreex` and the npm packages named in pack.mjs). **After any change of the shape in js/data/dungeons/newKeep.js build it again,** or one sees something else than one walks on |
+| **The light** | `bake.py`: day through the broken top, the sun's beam, the Captain's window, 71 fires, water, chapel glass, two bounces. Kept in every corner of the stones, costs nothing in play. Strengths: `LIGHT` at its top |
+| Files | `assets/models/blender/newkeep/`: shaft.glb 3.4 MB, halls.glb 4.2 MB, things.json (fires, falls, what one can't walk through) |
+| In the game | `js/kit/deep/stone.js` (loading, paint = masonry.js + the light), `life.js` (water, falls, fires, beam, dust, coats), `solids.js` (what stops the hero and the camera). Colors, and the light on heroes and haze for each hall: `js/data/deepLooks.js` |
+- **New place: the Sea Gate** (+1, west): from the bottom across from the Toll House door a stair of 29 m with two landings leads up to the big gate. Shut. Not on the map yet, like the Lookout. It shuts while Eleven Ropes is fought.
+- **Faces:** Toll Gate barrier and toll house · Drying Room coats that swing · Landing fire · Lock wheel, water doors, channels · Captain's roof like a ship upside down, his long table, a compass in the floor, the sea behind the broken wall · chapel benches, green glass, drowned statue · cells · Eleven Ropes three falls · Toll House pigeonholes full of coins, broken boats, chains · cellar casks · crypt stone coffins.
+- **Measured:** building 329,000 triangles in all. 16 pictures: middle 482,000, most 622,000 (goal 850,000). built.mjs 0. Real FPS: only he can tell.
+- **Checks pass:** check, holes (14 of 131,820 rays slip through seams), walk main and side with both bosses, falls, doors. `look.mjs` has more spots now.
+- **Weak:** score 8.5 by the builder, nobody else has scored it. Stone right beside the camera is smooth. The Drying Room is the plainest hall, the Lookout is only a balcony. The walking script stood still for no reason in 2 of 7 walks, right after the Captain, and not again with the same steps: watch whether he ever gets stuck there. No sounds of water or fire yet.
 
 ## Read this before you build: two problems (both solved in step 1, kept for the reasons)
 1. **The game knows one floor for each spot.** `floorAt` in js/runs/mapLayout.js gives one height per (x, z), bridges and js/land/tunnels.js give two in narrow places. The drawing shows halls right above each other, because it is a cut. **So the halls stand around the shaft like petals,** each in its own direction and at its own height, set back by a walled passage of about 8 to 10 m (closer they bump into each other). From inside it looks as drawn, and closed passages hide rooms nobody is in. **Only the shaft itself needs several floors:** bottom, bridge, balconies, stairs. Let some of the way down run through the passages, so the stairs pass over themselves as little as possible.
@@ -59,7 +72,7 @@ Also: falling is real here. 75 m would kill. Suggestion, ask him: you land in th
 2. **The beauty:** the plan is the next chapter. He gives his go by pasting the start text into a new chat.
 3. **The life:** cleaner Sailor, Gunner, Crab and Skeleton (new paint, thin line, same bones, as `nearFoes` did in the Dandledown), the Tollkeeper's look and his fight for this camera, blows one can read from the front, chests, secrets.
 
-## Step 2, the beauty: the plan (Dec 26, 6:40 pm)
+## Step 2, the beauty: the plan it was built from (Dec 26, 6:40 pm)
 His word: "lets just keep making it look good". He had not said yet how the gray Keep plays, so look for his answers in docs/TEST_LINKS.md first.
 1. **The way out, still in gray:** a stair from the bottom of the shaft, outside the Toll House, up to the big gate at the water (28 m, "Two ways in" below). The gate stays shut in step 2, the blacksmith and his key come in step 3. Then `tools/deep/check.mjs`, `holes.mjs`, `walk.mjs main`.
 2. **The shaft first, finished to the last stone,** before any hall. Everything else is measured against it.
@@ -74,7 +87,7 @@ His word: "lets just keep making it look good". He had not said yet how the gray
 
 ## Open, waits for his word
 - **The strip of beach outside: settled.** His yes on Dec 26, 5:19 pm ("as long as you can still find a good way to do it"). It was already done in step 2 of the new Bellwake: the sea stands .42 m deep at the foot of the cliff and gets deeper after about 20 m (`KEEPAT` in js/data/land/newvale/shape.js).
-- **Two ways in, the owner's idea (Dec 26, 5:51 pm). Not built yet.** One starts at the tower on top. The big gate at the water is locked for whoever comes there first. **The blacksmith gives you the key** (6:03 pm: "If we're going to save the blacksmith in the drowned keep, then he could give it to you"; saving him here is decided in the story document). With it the gate opens for good: one leaves through the bottom, and can come back in there and start in the bottom room.
+- **Two ways in, the owner's idea (Dec 26, 5:51 pm). The stair and the shut gate are built, the key is not.** One starts at the tower on top. The big gate at the water is locked for whoever comes there first. **The blacksmith gives you the key** (6:03 pm: "If we're going to save the blacksmith in the drowned keep, then he could give it to you"; saving him here is decided in the story document). With it the gate opens for good: one leaves through the bottom, and can come back in there and start in the bottom room.
   - **Mind the heights:** the gate stands at sea level, the Toll House 28 m below. Claude's proposal: when the Tollkeeper falls, the sea breaks in and lifts you up to the gate instead of all the way to the tower, and behind the gate a stair leads down to the bottom. The gate is on the same height as the Captain's Table (+1), so its stair must not be a way around him while it is locked.
   - **The key comes before the last boss** (the cells open after the Captain). So the stair behind the gate ends outside the Toll House, and that door still needs Eleven Ropes. Nobody skips a fight.
   - **Claude's pick:** freeing him is a must, the last stairs open only after that. Otherwise somebody beats the Tollkeeper and stands at a locked gate without a key. No change of morality.

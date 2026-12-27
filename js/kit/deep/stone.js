@@ -16,8 +16,8 @@ export async function loadKeep() {
 export const U = { t: { value: 0 }, flick: { value: 1 } };
 // The Keep's paint with the light in it. The game's own lamps (hero, spells, the sun's shadow) come on top, weaker where it is dark
 export function stonePaint(sway = false) {
-  const m = masonry({ ...KEEP.tints, ...D.tints }), base = m.onBeforeCompile; m.name = 'keepStone'; m.customProgramCacheKey = () => 'tf-newkeep-stone' + sway;
-  m.onBeforeCompile = sh => { base(sh); sh.uniforms.t = U.t;
+  const mossA = new THREE.Color(D.moss[0]), mossB = new THREE.Color(D.moss[1]), m = masonry({ ...KEEP.tints, ...D.tints }), base = m.onBeforeCompile; m.name = 'keepStone'; m.customProgramCacheKey = () => 'tf-newkeep-stone' + sway;
+  m.onBeforeCompile = sh => { base(sh); sh.uniforms.t = U.t; sh.uniforms.mossA.value = mossA; sh.uniforms.mossB.value = mossB;
     sh.vertexShader = 'uniform float t; attribute vec4 shine; varying vec3 vShine; varying float vShine4;\n' + sh.vertexShader.replace('vM=uv;', 'vM=uv*512.-128.; vShine=shine.rgb; vShine4=' + (sway ? '0.; { float hang=clamp((27.3-position.y)*.55,0.,1.2),w=sin(t*1.5+position.x*.6+position.z*.4)*.5+sin(t*2.7+position.x*1.1)*.25; transformed.xz+=vec2(.9,.44)*hang*hang*(.10+.16*w); }' : 'shine.a;'));
     sh.fragmentShader = 'varying vec3 vShine; varying float vShine4; uniform float t;\n' + NOISE + sh.fragmentShader.replace('#include <opaque_fragment>', `
       { vec3 L=vShine*vShine*4.,flat_=normalize(vNormal)*faceDirection,lean=normal-flat_; vec3 up=(viewMatrix*vec4(0.,1.,0.,0.)).xyz; float rel=clamp(1.+1.15*dot(lean,up)+.35*dot(lean,normalize(vViewPosition)),.35,1.75); L=L*1.12/(1.+.30*L); float lum=dot(L,vec3(.33)),wet=vShine4; if(wet>.01){ vec2 q=abs(vNo.y)>.6?vL.xz:vec2(vL.x+vL.z,vL.y); L+=vec3(.16,.62,.60)*net(q*.62+.2*vec2(sin(q.y+t*.5),cos(q.x-t*.4)),t)*wet*.55; }

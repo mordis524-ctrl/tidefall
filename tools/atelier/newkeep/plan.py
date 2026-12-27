@@ -33,10 +33,10 @@ def inside(s, x, z):
     return min((x - p[0]) * n[0] + (z - p[1]) * n[1] for p, q, n, l in s['edges'])
 def height(s, x, z): return near(s['line'], x, z)[1] if s['kind'] == 'way' else s['y']
 CLOSED = [s for s in LIST if not s['open'] and s['id'] != 'ropes']; WAYS = [s for s in CLOSED if s['kind'] == 'way']
-def others(x, z, own, by=0.0):          # what is open at (x, z) besides `own`: [(from, to) in height]
+def others(x, z, own, by=0.0, floor=False):          # what is open at (x, z) besides `own`: [(from, to) in height]
     out = [(BOT, 99)] if hyp(x - SX, z - SZ) < R - by else []
     for s in CLOSED:
-        if s is own: continue
+        if s is own or floor and s['kind'] == 'way' and WAYS.index(s) > WAYS.index(own): continue          # floor: where two ways meet, the first one lays it
         if inside(s, x, z) > by: h = height(s, x, z); out.append((h - .02, h + s['roof']))
     return sorted(out)
 def stair_h(s, q):          # height of a stair in the shaft at angle q
@@ -154,7 +154,7 @@ class Keep(Ruin):
             climbs = abs(L[i][2] - L[j][2]) > .04; sl = ('stoneDim' if n % 2 else slot) if climbs else (slot, 'slate', slot, 'deep')[(n // 5) % 4]
             for a, b in ((-w, 0), (0, w)):          # k = to the right hand when walking along the line
                 c = P((i + j) // 2, (a + b) / 2, 0)
-                if free(c.x, c.z, y + .05, .35): q = [P(i, a, y), P(i, b, y), P(j, b, y), P(j, a, y)]; self.quad(*q, sl, skin, uv=[(a, run[i]), (b, run[i]), (b, run[j]), (a, run[j])], grid=9)
+                if not any(lo < y + .05 < hi for lo, hi in others(c.x, c.z, s, .35, True)): q = [P(i, a, y), P(i, b, y), P(j, b, y), P(j, a, y)]; self.quad(*q, sl, skin, uv=[(a, run[i]), (b, run[i]), (b, run[j]), (a, run[j])], grid=9)
             if was is not None and abs(was - y) > .01:
                 lo, hi = min(was, y), max(was, y); c = P(i, 0, 0)
                 if free(c.x, c.z, hi - .02, .35): q = [P(i, -w, lo), P(i, w, lo), P(i, w, hi), P(i, -w, hi)]; self.quad(*(q if y > was else [q[1], q[0], q[3], q[2]]), 'deep', skin, grid=9)
@@ -168,11 +168,11 @@ class Keep(Ruin):
                 while j < len(L) - 1 and run[j] - run[i] < 1.3 and turn(j) < .1 and not mixed(j): j += 1
             c = (i + j) // 2 if j - i > 1 else i; mid = lambda k: (P(i, k, 0) + P(j, k, 0)) / 2; H = (L[i][2] + L[j][2]) / 2; ya, yb = L[i][2], L[j][2]
             for sg in (-1, 1):
-                q = mid(sg * (w + .02)); cuts = [(lo, hi) for lo, hi in others(q.x, q.z, s) if hi > H - .3 and lo < H + spring]; y = H - .35
+                q = mid(sg * (w + .02)); cuts = [(lo, hi) for lo, hi in others(q.x, q.z, s) if hi > H - .3 and lo < H + spring]; y = H - .7
                 for lo, hi in cuts + [(H + spring, 99)]:
                     if lo > y + .02:
-                        e = lo >= H + spring - .01; b0 = y == H - .35; f = lambda yy, top: yy + (0 if not (top and e or not top and b0) else 1) * 0
-                        A, B = P(i, sg * w, 0), P(j, sg * w, 0); a0, a1 = (ya - .35 if b0 else y), (yb - .35 if b0 else y); t0, t1 = (ya + spring if e else lo), (yb + spring if e else lo)
+                        e = lo >= H + spring - .01; b0 = y == H - .7; f = lambda yy, top: yy + (0 if not (top and e or not top and b0) else 1) * 0
+                        A, B = P(i, sg * w, 0), P(j, sg * w, 0); a0, a1 = (ya - .7 if b0 else y), (yb - .7 if b0 else y); t0, t1 = (ya + spring if e else lo), (yb + spring if e else lo)
                         q4 = [(A.x, a0, A.z), (B.x, a1, B.z), (B.x, t1, B.z), (A.x, t0, A.z)]; uv = [(run[i], a0), (run[j], a1), (run[j], t1), (run[i], t0)]
                         if sg < 0: self.quad(*q4, slot if (int(run[i] / 6) % 3) else 'deep', skin, uv=uv)
                         else: self.quad(q4[1], q4[0], q4[3], q4[2], slot if (int(run[i] / 6) % 3) else 'deep', skin, uv=[uv[1], uv[0], uv[3], uv[2]])
@@ -210,7 +210,7 @@ X = lambda a: a * DEG * R          # angle in the shaft -> meters along its wall
 WATER = [(s['box'] if s['id'] != 'ropes' else [SX - R, SZ - R, SX + R, SZ + R], s['y'] + s['water']) for s in LIST if s.get('water')]
 def age(k, base):          # moss and damp: more on what faces up, much more along the water line
     def f(p, n):
-        v = base + noise.noise(p * .16) * .42 + noise.noise(p * .5) * .28 + .16 * max(0, n.y)
+        v = base - .07 + noise.noise(p * .16) * .42 + noise.noise(p * .5) * .28 + .16 * max(0, n.y)
         for b, y in WATER:
             if b[0] - 6 < p.x < b[2] + 6 and b[1] - 6 < p.z < b[3] + 6 and y - 1 < p.y < y + 3: v += .5 * (1 - max(0, p.y - y) / 3) * (.4 if n.y > .7 else 1)
         return v
