@@ -1,13 +1,15 @@
 // The new Bellwake Vale as a zone (switch `newBellwake`, off; docs/NEWBELLWAKE.md). Everything about it is data: js/data/land/newvale/.
 import { NEWVALE as land } from '../data/land/newvale/land.js';
-import { bakeHeights, inPoly } from '../land/heights.js';
+import { bakeHeights, distances, inPoly } from '../land/heights.js';
 import { withTunnels } from '../land/tunnels.js';
+import { createRocks, shutRock } from '../land/newvale/rockSolid.js';
 import { ZONE_LOOKS } from '../data/zoneLooks.js';
 import { NEW } from '../data/newLooks.js'; import { settle } from '../data/land/newvale/homes.js';
 
 if (NEW.villageHomes) settle(land);          // HOMES: eight homes on the field by the village gate, to walk around them
 
-const H = withTunnels(bakeHeights(land), land.tunnels), me = { hero: null };
+const base = bakeHeights(land), rocks = createRocks(base.groundAt); export const shut = shutRock(base, rocks, distances);          // the drawn rock stands out in front of the slopes: nobody walks into it
+const H = Object.assign(withTunnels(base, land.tunnels), { rocks }), me = { hero: null };
 ZONE_LOOKS.newBellwake = land.look;
 const regionAt = (x, z) => land.regions.find(r => inPoly(x, z, r.poly)) || land.regions.at(-1);
 export const newBellwake = {

@@ -1,7 +1,7 @@
 """Bellwake Vale: sea green enamel letters set in gold, with bells and blossom, over the pink valley in long evening light."""
 from green import *
 G0=-3.1; PINK='7a1258 b8246c ec4a86 ff86ab ffbccb fff1ec'; WHITE='a04a90 d886b4 f5b4c8 ffd9d8 fff0e6 fffdf8'; GRASS='113a50 1b6458 3f9a58 86c558 cfe370 fff2ac'
-def build(samples):
+def build(samples,bells=True,apart=0):          # bells=False: the redesigned Vale's own card (place_newvale.py). apart = how far the two big trees step aside
     begin(33,(0,-.85),(0,.12),samples=samples)
     world(even('ffd9a8 ffcfa0 ffb7a8 f59ac2 b98be0 7f8fe8 5f86e0'),1.0,('b9b4f0',.85))
     add_ramp('meadow',GRASS); add_ramp('dusk','3a1a5c 6a3390 9a55b4 cf83c0 f7b4bc ffe6c8')
@@ -22,15 +22,15 @@ def build(samples):
     leafm=paint_mat(.7,.2,.05,name='leaf'); pm=paint_mat(.6,.2,.05,name='petal')
     E=edges(LT,q,True,.06,.55); w=kit.noise(np.c_[E[:,0]*.75,E[:,1]*.75,0*E[:,0]+8]); P,N,y0,r2=garland(E[(w>.585)&(E[:,4]!=11)],7,5,.10); k=len(P)
     obs.append(petals('bunch',P,N,.125,cols(.45+(P[:,1]-y0)*2.2+r2.random(k)*.35,PINK),pm,2)); P,N,y0,r2=garland(E[(w>.57)&(E[:,4]!=11)],2,6,.14); obs.append(leafy('sprig',P,N,.11,cols(.35+r2.random(len(P))*.5,'0e4a4c 1d7a52 4fae52 9bd45a def08a ffffd8'),leafm,3,1.9))
-    kit.start('bells'); low=lambda i:(LT[i]['box'][0]+LT[i]['box'][2])/2
-    for x,y,s0,ro in ((low(0)-.35,.36,.44,.06),(low(7)+.1,.36,.40,-.08)): kit.tube([(x,y+.35,.05),(x+.02,y-.05,.1),(x,y-.1-.35*s0,.12)],'rose',.03,6,.6); bell((x,y-.28-s0*.72,.12),s0,roll=ro)
-    obs.append(piece(paint_mat(.2,.7,.05,name='brass')))
+    if bells: kit.start('bells'); low=lambda i:(LT[i]['box'][0]+LT[i]['box'][2])/2
+    for x,y,s0,ro in () if not bells else ((low(0)-.35,.36,.44,.06),(low(7)+.1,.36,.40,-.08)): kit.tube([(x,y+.35,.05),(x+.02,y-.05,.1),(x,y-.1-.35*s0,.12)],'rose',.03,6,.6); bell((x,y-.28-s0*.72,.12),s0,roll=ro)
+    if bells: obs.append(piece(paint_mat(.2,.7,.05,name='brass')))
     f_=ground_y(G0,1.5,4,.055); meadow(f_,'meadow',.52); dn=lambda x,z:np.clip(1-np.exp(-((x-.2*z)/(1.0+.18*np.clip(z+5,0,20)))**2)*1.2,0,1)
     P,g_=spots(f_,36000,1,(-11,11),(-9,6.2),dn); blades('grass',P,.26,GRASS,leafm,g_)
     P,g_=spots(f_,1900,2,(-10.5,10.5),(-8,5.6),lambda x,z:dn(x,z)*step(.45,.62,kit.noise(np.c_[x*.6,0*x,z*.6]))); k=len(P); P[:,1]+=.2+.12*g_.random(k); u=g_.random(k)[:,None]; t_=g_.random(k)*.4+.5
     petals('flowers',P,np.c_[g_.normal(size=(k,2))*.25+[0,.8],np.full(k,.7)],.085,np.where(u<.45,cols(t_,PINK),np.where(u<.75,cols(t_,'5a6ad0 8a9cf0 c0d0ff f0f6ff'),cols(t_,'f0a03c ffd06a fff0b0 fffbe6'))),pm,4)
     P,g_=spots(f_,900,7,(-9,9),(-7,4.4)); P[:,1]+=.06; petals('fallen',P,np.tile([0,1,.4],(len(P),1))+g_.normal(size=(len(P),3))*.3,.06,cols(.5+.5*g_.random(len(P)),'e2407c ff7fa8 ffb0c4 ffd9dc'),pm,5)
-    bloomtree((-9.9,f_(-9.9,-5.4),-5.4),2.05,1,PINK,.135,4200,m=pm); bloomtree((10.1,f_(10.1,-5.6),-5.6),2.08,2,PINK,.135,4200,m=pm)
+    bloomtree((-9.9-apart,f_(-9.9-apart,-5.4),-5.4),2.05,1,PINK,.135,4200,m=pm); bloomtree((10.1+apart,f_(10.1+apart,-5.6),-5.6),2.08,2,PINK,.135,4200,m=pm)
     for i,(x,z,s_,c_) in enumerate([(-6.6,-11,1.35,WHITE),(3.2,-24,1.5,WHITE),(-11.5,-10,1.9,PINK),(12.5,-12,2.0,PINK),(-3.6,-19,1.5,PINK),(9.0,-22,1.9,PINK),(-9.0,-22,1.8,WHITE),(1.8,-30,1.9,WHITE),(-15,-26,2.4,PINK),(16,-28,2.4,PINK),(-6,-36,2.3,PINK),(12,-40,2.6,WHITE)]): bloomtree((x,f_(x,z),z),s_,20+i,c_,.21 if z>-15 else .42,1300 if z>-15 else 300,m=pm)
     kit.start('bellhouse')
     def house(x,z,s_):
@@ -40,7 +40,8 @@ def build(samples):
             with kit.at(0,2.95,0): kit.tiles_cone(2.6,1.7,'teal',6,26,flare=.35,bell=.15,seed=3); kit.lathe([(-.05,2.75,.4),(.05,2.8,.85),(.12,2.6,.5)],'gold',24)
             with kit.at(0,4.3,0): kit.lathe([(0,.85,.4),(.55,.8,.6)],'dusk',8,False)
             with kit.at(0,4.75,0): kit.tiles_cone(1.35,1.5,'teal',4,16,flare=.35,bell=.15,seed=4); kit.lathe([(1.4,.12,.5),(1.6,.18,.9),(1.75,.05,.7),(2.2,.02,.9)],'gold',10)
-            bell((0,2.1,0),1.05); kit.light((0,1.2,1.2),(1,.6,.25),8,.4)
+            if bells: bell((0,2.1,0),1.05)
+            kit.light((0,1.2,1.2),(1,.6,.25),8,.4)
     house(8.9,-13.5,1.0); house(-10.6,-19,1.0); house(1.0,-30,1.2); piece()
     kit.start('ribbons')
     def ribbon(p,L_,w_,pal,sd):

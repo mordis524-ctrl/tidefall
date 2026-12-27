@@ -2,17 +2,20 @@
 // What stands where: MODELS, BRIDGES, PIER in js/data/land/newvale/buildings.js and THINGS in things.js. Each big building has a whole model near the hero and a simple one far away. The simple one also throws the shadow
 // all the time, unseen, so the shadow costs little and never changes.
 import * as THREE from 'three';
-import { PLACES, MODELS, BRIDGES, PIER, MILL, KEEP } from '../../data/land/newvale/buildings.js';
+import { PLACES, MODELS, BRIDGES, PIER, MILL, KEEP, CASTLE } from '../../data/land/newvale/buildings.js';
 import { THINGS } from '../../data/land/newvale/things.js';
 import { masonry, masonrySkin, loadPiece, masonryReady } from './masonry.js';
 
-export function createBuildings({ root, H }) {
+import { GLOOM } from '../../data/land/newvale/colors.js';
+import { flash } from './gloom.js';
+
+export function createBuildings({ root, H, clock }) {
   masonrySkin(); let left = 0, tick = 0; const meshes = [], pairs = [], turning = [], small = [], ghost = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }), stone = masonry(), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(0, 0, 0, 'YXZ'), S = new THREE.Vector3(), P = new THREE.Vector3();
   const load = (file, fn) => { left++; loadPiece(file).then(fn).catch(e => console.warn('building ' + file + ':', e.message)).finally(() => { left--; }); };
   const show = (g, name, mat = stone) => { const o = new THREE.Mesh(g, mat); o.name = 'nv:' + name; o.userData.painted = true; o.receiveShadow = true; root.add(o); meshes.push(o); return o; };
   const stand = (o, p) => { o.position.set(p.at[0], p.h, p.at[1]); o.rotation.y = p.yaw; o.scale.setScalar(p.size || 1); return o; };
   for (const m of MODELS) load(m.file, G => {
-    const p = PLACES[m.place], mat = m.wet === undefined ? stone : masonry(m.place === 'keep' ? KEEP.tints : {}, { wet: m.wet }), near = stand(show(G[m.near], m.near, mat), p); if (!m.far) { near.castShadow = true; return; }
+    const p = PLACES[m.place], mat = m.place === 'castle' ? masonry(CASTLE.tints, { night: { flash, t: clock, lit: CASTLE.lit, window: GLOOM.window } }) : m.wet === undefined ? stone : masonry(m.place === 'keep' ? KEEP.tints : {}, { wet: m.wet }), near = stand(show(G[m.near], m.near, mat), p); if (!m.far) { near.castShadow = true; return; }
     const far = stand(show(G[m.far], m.far, mat), p), shade = stand(show(G[m.far], m.far + ':shade', ghost), p); shade.castShadow = true; shade.receiveShadow = false; far.visible = false; pairs.push([near, far, p.at, m.lod, shade]);
     if (m.sails) { const [up, out] = MILL.hub, o = show(G[m.sails], 'sails', mat); o.position.set(p.at[0] + Math.sin(p.yaw) * out, p.h + up, p.at[1] + Math.cos(p.yaw) * out); o.rotation.order = 'YXZ'; o.rotation.y = p.yaw; o.rotation.z = .35; o.castShadow = true; turning.push(o); }
   });

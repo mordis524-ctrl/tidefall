@@ -1,7 +1,7 @@
 # The new Bellwake Vale
 
 A full redesign of the first land, made for the camera behind the hero. Switch `newBellwake`, **off for everybody**. The old Bellwake (`js/zones/bellwake.js`) stays exactly as it is. Zone id `newBellwake`, code word in shared files `NEWVALE`.
-**Status: step 1 (shape) and step 2 (beauty) are built and played. Next: the touch-up, see "His walk through step 2". Step 3 (life) comes after that.**
+**Status: step 1 (shape), step 2 (beauty) and the touch-up are built. The touch-up waits for his walk. Step 3 (life) comes after that.**
 **To play:** `?play&zone=newBellwake&lvl=10&new=nearAll,newBellwake`. `&spot=<id>` starts somewhere else (ids: `spots` in land.js, for example `cave`, `inCave`, `clearing`, `castle`, `keep`, `keepShore`, `mill`, `inGrotto`, `hollow`).
 
 ## The owner's words (Dec 26)
@@ -61,6 +61,8 @@ Shown to him on Dec 26, 3 pm. **He gives his go by pasting the start text into a
 **Claude's pick for the wow (9 out of 10, he hasn't answered):** the contrast. The Vale stays bright and pink, and above it stands a dark castle under its own storm cloud, one lit window, seen from nearly everywhere. The higher one climbs, the colder the light gets. Change light, color, sky and torn cloth first, not the building's shape.
 **Also seen:** he notices how things change size with distance. Those are the flowers: the far clumps shrink away between 25 and 18 m while the real ones grow between 27 and 21 m (js/land/bloom/coverNear.js). It saves drawing, not memory. Make the change harder to see.
 
+**His answer on the castle (Dec 26, 5:45 pm):** dark and menacing (dark stone, its own storm cloud with lightning now and then, one lit window, torn cloth, all detail still readable). **And not only the castle: most of the top level** becomes the one scary place, "a very creepy bad feel when you go up there". The world around it changes with it, trees and flowers too. The Vale below stays bright and pink.
+
 **The village homes (Dec 26, 6 pm, switch `villageHomes`, off):** a street of eight homes on the field in front of the gate [-146, 142], only to try them, and the same homes as rooftops in the cove. Data js/data/land/newvale/homes.js, picture js/land/newvale/homes.js. When he likes them: they become the cove's roofs for good, the street goes away, and they wait for the real village.
 
 ## How it hangs together
@@ -74,7 +76,10 @@ Shown to him on Dec 26, 3 pm. **He gives his go by pasting the start text into a
 | New caves after a change of `TUNNELS` or `MOUTHS` | in `tools/atelier/newvale/`, in this order, each with the same empty folder behind it: `node caveShape.mjs`, `python3 caves.py`, `python3 caveThings.py`, `node cavesPack.mjs`. 3 minutes |
 | Pages to look at single pieces | newvale-pieces-test.html, newvale-trees-test.html, newvale-caves-test.html |
 | **A floor under the ground** | `js/land/tunnels.js`, for any land: `withTunnels(bakeHeights(land), [line])`. `cap: true` = a dead end. Can't be mixed with real bridges: here brooks are crossed on raised ground |
-| **The first look** | `arrival.js`: four shots, then the title card. Once per hero (`hero.vale.seen`), any key or click ends it. `&arrival` = always, `&noarrival` = never |
+| **The first look** | `arrival.js`: one flight of 20 seconds, `FLIGHT`, from the water beside the pier up to the castle, where a lightning brings the name. Then dark for a moment, and the hero stands on the pier. Once per hero (`hero.vale.seen`), any key or click ends it. `&arrival` = always, `&noarrival` = never. After a change: `node tools/land/newvaleflight.mjs` |
+| **Where rock is solid** | `js/land/newvale/rockSolid.js`: every cliff piece and rock exactly as drawn, asked by walking (`shutRock`), jumping (`blocked`, `nudge`, `around` in jump.js) and the camera (solid.js). Its small pictures of depth: `rockShapes.js`, written by `node tools/land/bakeRockShapes.mjs` **after every change of cliffs.glb, rocks.glb or a building** |
+| **The bad place on top** | `gloom.js` (storm, lightning, one lit window, rags, mist, light and air on the way up), `tfGloom` in shade.js (where it lies on ground, rock and flowers), numbers `GLOOM` in colors.js, the castle's stone `CASTLE.tints`, `POLES`, `BANNERS` in buildings.js, dead trees: `BAD` in grove.js, `bare` in trees.js, makeBare in crown.js |
+| **What blooms** | `beauty.js`: blossoms down the bright cliffs, light between the trees, two rainbows. Flowers change over head by head: `melt` in js/land/bloom/coverNear.js |
 | Shared files, tagged `NEWVALE` | world.js, start.js, lift.js (`H.low`), models.js, newLooks.js, js/openCamera/index.js (`vale.near`, `ROCK`), jump.js (`forHero`), js/zoneTitle/zoneTitle.js (`art`), js/data/zoneTitles.js, js/land/bloom/shade.js (`shadeGLSL`) |
 
 - **Trees never vanish.** The lowest leaves hang 6.5 m up or more, and the camera stays below them (solid.js). Keep `clear` in trees.js when real trees come.
@@ -86,16 +91,20 @@ Shown to him on Dec 26, 3 pm. **He gives his go by pasting the start text into a
 - `node tools/open/newvalewalk.mjs [roads,cave,jumps,sea,fall]`: the real game, played by a script.
 - `node tools/open/newvale.mjs <folder> <names or x_z_yaw_pitch[_1 in the cave]>`: pictures.
 - `node tools/land/bakeVale.mjs check`: do cliffs and rocks still fit the shape.
+- `node tools/open/newvaleclip.mjs [stand,push,look] [every]`: runs, jumps and turns the camera at every cliff and measures against the drawn triangles. Grazes of a blink are left (see Status), more than .5% is a new mistake.
+- `node tools/open/newvaleholes.mjs [every] <folder>`: can one see through the earth? Look at the pictures of what it reports: sky under a bridge or behind the gate counts too.
+- `node tools/open/newvalefilm.mjs <folder> <seconds>`: pictures out of the first look. `node tools/open/newvalecost.mjs`: triangles on random views, `REPO=` compares another checkout.
 - `node tools/open/newcaves.mjs <folder> name:x,z,yaw,pitch`: pictures inside the caves, in seconds.
 - `node tools/speed/built.mjs '?play&zone=newBellwake&lvl=10&new=nearAll,newBellwake'` must say 0.
 
 ## Status
-**Step 2, the beauty: done, waits for the owner (Dec 26, evening). Claude's score 8.5 out of 10.**
-- Everything in the plan above is built, both of Claude's picks too (the grotto cavern without a loading screen, the village as a shell in a cove).
-- 166,000 square meters to walk on, 463 trees. Triangles on 90 random views: middle 632,000, heaviest 999,000 (Dandledown 781,000 and 1,068,000). The first look goes up to about 1,080,000 for a moment.
-- built.mjs 0 at three starting places, leaks.mjs flat over 5 minutes, every road, the cave, the grotto and the hollow run by script, 540 jumps, nobody stuck or out of the world. **The camera test was too kind:** it ran along the roads and only knew the simple cliffs. The owner went through cliffs, see his walk above.
-- **Weak:** without creatures the middle of the meadow and the shelf are still quiet. Cliffs far off are simpler than close by, one can see the change when one looks for it. The crystal caps look like mushrooms from far away. The village can't be entered. No sounds of its own. Dying anywhere puts one back on the pier.
-- **Not checked:** a person playing, **real FPS**, controller, two players, adblock.mjs (its module is missing).
-- **Not used on purpose:** the boatbuilder's house (docs/PACKS.md). The shell is only seen from above and far off; the house belongs into the real village.
+**The touch-up: done, waits for the owner (Dec 26, night). Claude's score 8.7 out of 10.**
+- **Holes:** in the version he played, the hero stood in rock in 25% of the pictures of the push test and the camera in 9%. Now .4% and .1%, a leg or a shoulder for a blink during a hard fall. The backs of the cliff pieces are drawn, so nobody looks through them. All ways still open, 75 ledges, none without a way out.
+- **Castle:** his word was the first pick, for most of the top level: storm, lightning, one lit window, torn cloth, dead trees, poppies dark as blood, mist, cold light. The land below is as bright as before. The Keep's look is untouched.
+- **First look, card without bells** (assets/art/titles/newBellwake*.webp, tools/atelier/zone_titles/place_newvale.py), **flowers that melt into each other, blossoms on the cliffs, more flower fields, sunbeams, rainbows.**
+- **The tower on top and the halls at the water both say The Drowned Keep** (his word from the Keep chat, 5:43 pm).
+- **Measured:** 60 views, triangles middle 692,000 (631,000 before), most 964,000 (936,000 before), Dandledown 781,000 and 1,068,000. built.mjs 0. The storm and the mist cost nothing one can measure here.
+- **Weak:** real FPS is not known, only he can see it. Hanging blossoms look a little like strings of beads from close by. Without creatures the shelf is still quiet. No sounds of its own except wind and thunder. Dying anywhere puts one back on the pier.
+- **Not checked:** a person playing, controller, two players, adblock.mjs (its module is missing).
 
-**For step 3:** creatures and camps (crabs on the western beach), Brasscap, Orren, Mistralune, the crab wedding, chests in the four hiding places and on the flat stone in the hollow, dialogue, map marks. Room left: about 100,000 to 400,000 triangles a picture.
+**For step 3:** creatures and camps (crabs on the western beach), Brasscap, Orren, Mistralune, the crab wedding, chests in the four hiding places and on the flat stone in the hollow, dialogue, map marks. Room left: about 100,000 to 350,000 triangles a picture.

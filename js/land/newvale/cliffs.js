@@ -8,6 +8,7 @@ import { BOULDERS } from '../../data/land/newvale/things.js';
 import { rockPaint } from './rock.js';
 import { stoneSkin } from '../bloom/rock.js';
 import { loadPiece } from './masonry.js';
+import { kindOf, wallAt, screeAt, boulderAt } from './rockSolid.js';          // where each piece stands: the same numbers stop the hero and the camera
 
 const SQUARE = 50, ROCKS = new URL('../../../assets/models/blender/bloomland/rocks.glb', import.meta.url).href, square = (x, z) => Math.floor(x / SQUARE) + ',' + Math.floor(z / SQUARE);
 function neighbors(L) {          // who stands next to whom, and how far is he turned? [left, right], 9 = nobody: the light runs on from one to the other
@@ -20,8 +21,8 @@ export function createCliffs({ land, H, root, wide }) {
   let ready = 0; const pairs = [], small = [], M = new THREE.Matrix4(), paints = { near: rockPaint(land, wide, 'near'), far: rockPaint(land, wide, 'far'), loose: rockPaint(land, wide, 'loose') };
   const show = (o, name) => { o.receiveShadow = true; o.userData.painted = true; o.matrixAutoUpdate = false; o.name = name; root.add(o); return o; };          // SPEED: the walls throw no shadow, the slope behind them does
   loadPiece('cliffs').then(G => {
-    const next = neighbors(CLIFFS), squares = new Map(), place = ([x, y, z, fx, fy, fz, w, , wide]) => { const s = Math.sin(w), c = Math.cos(w); return M.set(c * wide, x - fx, s, fx, 0, y - fy, 0, fy, -s * wide, z - fz, c, fz, 0, 0, 0, 1); };
-    CLIFFS.forEach((c, i) => { const h = c[7], k = c[9] ? ['stepA', 'stepB'][i % 2] : h > 17.5 ? ['hugeA', 'hugeB', 'hugeC'][(i * 7 + (i >> 2)) % 3] : h > 10 ? ['tallA', 'tallB', 'tallC'][(i * 5 + (i >> 1)) % 3] : ['cliffA', 'cliffB', 'cliffC'][(i * 7 + (i >> 2)) % 3], id = square(c[0], c[2]); if (!squares.has(id)) squares.set(id, []); squares.get(id).push([c, k, next[i]]); });
+    const next = neighbors(CLIFFS), squares = new Map(), put12 = m => M.set(m[0], m[3], m[6], m[9], m[1], m[4], m[7], m[10], m[2], m[5], m[8], m[11], 0, 0, 0, 1), place = c => put12(wallAt(c));
+    CLIFFS.forEach((c, i) => { const k = kindOf(c, i), id = square(c[0], c[2]); if (!squares.has(id)) squares.set(id, []); squares.get(id).push([c, k, next[i]]); });
     for (const L of squares.values()) {
       const kinds = new Map(), far = [], near = []; for (const q of L) { if (!kinds.has(q[1])) kinds.set(q[1], []); kinds.get(q[1]).push(q); const g = G[q[1] + 'far'].clone(); g.applyMatrix4(place(q[0])); const s = Math.sin(q[0][6]), c = Math.cos(q[0][6]), n = g.attributes.position.count, w = new Float32Array(n * 2); for (let i = 0; i < n; i++) { w[i * 2] = s; w[i * 2 + 1] = c; } g.setAttribute('inw', new THREE.BufferAttribute(w, 2)); far.push(g); }
       for (const [k, Q] of kinds) { const g = new THREE.BufferGeometry(), src = G[k]; for (const a in src.attributes) g.setAttribute(a, src.attributes[a]); g.setIndex(src.index); g.boundingSphere = src.boundingSphere; g.setAttribute('ends', new THREE.InstancedBufferAttribute(new Float32Array(Q.flatMap(q => q[2])), 2)); g.setAttribute('inw', new THREE.InstancedBufferAttribute(new Float32Array(Q.flatMap(q => [Math.sin(q[0][6]), Math.cos(q[0][6])])), 2));
@@ -31,10 +32,11 @@ export function createCliffs({ land, H, root, wide }) {
     ready++;
   }).catch(e => { console.warn('cliffs:', e.message); ready++; });
   new GLTFLoader().load(ROCKS, ({ scene }) => {
-    const G = {}, q = new THREE.Quaternion(), tip = new THREE.Quaternion(), ax = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), P = new THREE.Vector3(), S = new THREE.Vector3(), sets = new Map(); scene.traverse(o => { if (o.isMesh) G[o.name.replace(/\W.*/, '')] = o.geometry; });
+    const G = {}, sets = new Map(); scene.traverse(o => { if (o.isMesh) G[o.name.replace(/\W.*/, '')] = o.geometry; });
     const put = (k, x, z, m) => { const id = k + ':' + square(x, z); if (!sets.has(id)) sets.set(id, []); sets.get(id).push(m); };
-    SCREE.forEach(([x, z, y, s, a], i) => { ax.set(Math.cos(a), 0, -Math.sin(a)); put(['screeB', 'screeA', 'screeC', 'screeB'][i % 4], x, z, new THREE.Matrix4().compose(P.set(x, y - .38 * s, z), tip.setFromAxisAngle(ax, -.22).multiply(q.setFromAxisAngle(up, i * 2.4)), S.set(s * 1.15, s * (.95 + .5 * ((i * 7) % 5) / 5), s * 1.15))); });
-    BOULDERS.forEach(([x, z, s, a], i) => put(['rockA', 'rockB', 'rockC', 'rockD'][i % 4], x, z, new THREE.Matrix4().compose(P.set(x, H.groundAt(x, z) - .12 * s, z), q.setFromAxisAngle(up, a), S.set(s, s, s))));
+    const m12 = m => new THREE.Matrix4().set(m[0], m[3], m[6], m[9], m[1], m[4], m[7], m[10], m[2], m[5], m[8], m[11], 0, 0, 0, 1);
+    SCREE.forEach((c, i) => { const [k, m] = screeAt(c, i); put(k, c[0], c[1], m12(m)); });
+    BOULDERS.forEach((c, i) => { const [k, m] = boulderAt(c, i, H.groundAt(c[0], c[1])); put(k, c[0], c[1], m12(m)); });
     for (const [k, L] of sets) { const o = new THREE.InstancedMesh(G[k.split(':')[0]], paints.loose, L.length); L.forEach((m, i) => o.setMatrixAt(i, m)); o.computeBoundingSphere(); show(o, 'nv:rocks').castShadow = true; small.push([o, k.startsWith('rock') ? 200 : 110]); }
     ready++;
   }, undefined, e => { console.warn('rocks:', e.message); ready++; });

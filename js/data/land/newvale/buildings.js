@@ -43,6 +43,8 @@ export const CASTLE = {
     [32, -6, 3.4, 31, 44, 'teal'], [4, -17.5, 3, 47, 62, 'sea'], [-14, 8, 2.5, 28, 41, 'sea'], [19.5, 7, 2.7, 23, 36, 'rose'],
   ],
   turrets: [[-39, 1.5, 2.5, 22, 34, 'rose'], [39, -1, 2.3, 20, 30, 'sea'], [-17, -21.2, 2.6, 27, 39, 'teal'], [21, -21.2, 2.2, 21, 32, 'rose']],      // slim ones in the middle of the side walls and the back wall
+  tints: { stone: '#77727f', stoneDim: '#605c6c', shade: '#4d4a5c', deep: '#393648', sand: '#66606e', teal: '#1b2036', sea: '#242a46', rose: '#451a30', wood: '#3c2c36', woodDark: '#241b28', woodPale: '#554250', gold: '#94713e', dark: '#120e1c', moss: '#2b3340', iron: '#2c2b3c', saffron: '#80182a', cream: '#8d8599', glass: '#ffb050', ivy: '#2c2a38', leaf: '#46424e', plaster: '#5d5669', coral: '#641426', slate: '#343752' },          // dark stone, slate roofs, cloth like dried blood. The land below stays bright
+  lit: [-8.5, 45.5, -5.6],                                    // the one window behind which there is light, high in the tallest tower
   bridges: [[0, 2, 33], [1, 3, 27]],                          // from tower, to tower, height of the walkway
 };
 
@@ -61,6 +63,9 @@ export const KEEP = {
   tints: { shade: '#a596bd', deep: '#776f9a', slate: '#7886b2', dark: '#463a63', coral: '#a86f7c', sand: '#d99a88' },          // its own stone, a little lighter than TINTS; coral and sand = the natural rock in the gaps
 };
 
+// Around the castle: poles with rags of cloth along the last stretch of the road (x, z, height, which way the cloth hangs in degrees, which way the pole leans), and the long banners on the castle's front wall (x, z, top, width, length)
+export const POLES = [[31, -121.2, 6.4, 20, .10], [31.5, -138.4, 5.8, -15, -.13], [46, -122.6, 6.0, 35, -.08], [45.5, -139.6, 6.6, 0, .12], [61, -129.6, 5.6, 50, .16], [-31, -119, 6.2, -25, .11], [-32, -136, 5.4, 10, -.15], [81, -143.6, 6.2, 60, .09]];
+export const BANNERS = [[-35, -143.6, 83.6, 4.2, 11.4], [35, -143.6, 83.6, 4.2, 10.2], [-22.5, -143.7, 83.2, 2.4, 7.6]];
 export const MILL = { r: 5, r1: 3.5, wall: 15, tip: 20, hub: [15.6, 5.6], sail: 10, turn: Math.PI / 10, store: { x: -8.6, z: -.6, w: 9, d: 7, top: 3.4, ridge: 6.6 }, fence: [9.6, -1, 8, .3, 1.3],
   things: [[0, 5.3, 3.2, 1.6, 4.4], [5.2, 2.7, 1.6, 1.7, 1.3], [-6, 3.9, 2.4, 1.2, 1], [-13.55, -1.4, 1, 3.9, 1.7], [4.15, 3.72, 1.2, 1.2, 1.8]] };          // porch, barrels, sacks, firewood, old millstone: x, z, w, d, top
 export const GATE = { w: 9, len: 20, post: 5.6, postTop: 25, shoulder: { x0: 5, x1: 15, z0: -7, z1: 1.3, top: 10 } };
@@ -98,4 +103,5 @@ export const SOLIDS = [
   // the closed way, and the two mooring posts
   ...CROSSING.stones.map(s => box('crossing', ...s)),
   pierEnd(-1), pierEnd(1),
+  ...POLES.map(([x, z, h]) => ({ kind: 'round', x, z, r: .22, top: 68 + h, slim: true })),
 ];

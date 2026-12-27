@@ -8,9 +8,9 @@ const SLOTS = ['stone', 'stoneDim', 'shade', 'deep', 'teal', 'sea', 'rose', 'woo
 let skin = null, there = false; export const masonryReady = () => there;
 export function masonrySkin() { if (!skin) { const done = () => { there = true; }; skin = new THREE.TextureLoader().load(FOLDER + 'masonry.webp', done, undefined, done); skin.wrapS = skin.wrapT = THREE.RepeatWrapping; skin.colorSpace = THREE.NoColorSpace; skin.anisotropy = 8; skin.flipY = false; } return skin; }
 // tints: other colors for one building, { roof slot: '#...' }
-export function masonry(tints = {}, { wet = null, instanced = false } = {}) {          // wet = height in the building's own meters below which stone is dark and green from the sea
-  const pal = SLOTS.map(s => new THREE.Color({ ...TINTS, ...tints }[s] || '#ff00ff')), m = new THREE.MeshLambertMaterial(); m.name = 'masonry'; m.customProgramCacheKey = () => 'tf-newvale-masonry' + (wet !== null);
-  m.onBeforeCompile = sh => { Object.assign(sh.uniforms, { skinMap: { value: masonrySkin() }, pal: { value: pal }, wetAt: { value: wet ?? 0 }, mossA: { value: new THREE.Color(TINTS.moss) }, mossB: { value: new THREE.Color(TINTS.leaf) } });
+export function masonry(tints = {}, { wet = null, night = null } = {}) {          // night = { flash, t: uniforms, lit: [x, y, z] of the one window with light, window: its color }: the castle under its storm (gloom.js). wet = height in the building's own meters below which stone is dark and green from the sea
+  const pal = SLOTS.map(s => new THREE.Color({ ...TINTS, ...tints }[s] || '#ff00ff')), m = new THREE.MeshLambertMaterial(); m.name = 'masonry'; m.customProgramCacheKey = () => 'tf-newvale-masonry' + (wet !== null) + !!night;
+  m.onBeforeCompile = sh => { Object.assign(sh.uniforms, { skinMap: { value: masonrySkin() }, pal: { value: pal }, wetAt: { value: wet ?? 0 }, mossA: { value: new THREE.Color(tints.moss || TINTS.moss) }, mossB: { value: new THREE.Color(tints.leaf || TINTS.leaf) } }, night ? { flash: night.flash, nT: night.t, litAt: { value: new THREE.Vector3(...night.lit) }, litC: { value: new THREE.Color(night.window) } } : {});
     sh.vertexShader = 'attribute vec4 color; varying vec4 vK; varying vec2 vM; varying vec3 vL,vNo;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvK=color; vM=uv; vL=position; vNo=normal;');
     sh.fragmentShader = `varying vec4 vK; varying vec2 vM; varying vec3 vL,vNo; uniform sampler2D skinMap; uniform vec3 pal[${SLOTS.length}],mossA,mossB; uniform float wetAt; vec3 tfRelief=vec3(.5);
       vec3 tfCellAt(vec2 q,vec2 cell,vec2 dx,vec2 dy){ return textureGrad(skinMap,(cell+.0008+.9984*fract(q))*.5,dx,dy).rgb; }\n` + sh.fragmentShader.replace('#include <map_fragment>', `
@@ -22,6 +22,9 @@ export function masonry(tints = {}, { wet = null, instanced = false } = {}) {   
         float ao=vK.r; c*=mix(vec3(.36,.30,.52),vec3(1.),smoothstep(.0,.92,ao)); diffuseColor.rgb=c; }`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       { float kind=floor(vK.b*255./40.); if(kind<4.){ vec3 dp1=dFdx(-vViewPosition),dp2=dFdy(-vViewPosition); vec2 d1=dFdx(vM),d2=dFdy(vM); vec3 a=cross(dp2,normal),b=cross(normal,dp1),T=a*d1.x+b*d2.x,B=a*d1.y+b*d2.y; float s=inversesqrt(max(max(dot(T,T),dot(B,B)),1e-12)); vec2 lean=(tfRelief.rg-.5)*2.; float near=1.-smoothstep(30.,110.,length(vViewPosition)); normal=normalize(normal+(T*lean.x+B*lean.y)*s*1.15*near*faceDirection); } }`); };
+  if (night) { const build = m.onBeforeCompile; m.onBeforeCompile = sh => { build(sh); sh.fragmentShader = 'uniform float flash,nT; uniform vec3 litAt,litC;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+      { bool pane=int(vK.g*255./8.)==17,lit=pane&&abs(vL.x-litAt.x)<1.6; if(lit) totalEmissiveRadiance+=litC*(1.9+.35*sin(nT*2.3)*sin(nT*5.1+1.)); else if(pane) diffuseColor.rgb=vec3(.012,.010,.02);
+        float edge=pow(1.-abs(dot(normalize(vNormal),normalize(vViewPosition))),3.); totalEmissiveRadiance+=vec3(.10,.09,.17)*edge*.55+diffuseColor.rgb*vec3(.75,.85,1.3)*flash*(.55+.9*max(0.,vNo.y)+1.2*edge); }`); }; }
   m.defines = { USE_UV: '' }; return m;
 }
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);

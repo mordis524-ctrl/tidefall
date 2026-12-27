@@ -161,6 +161,11 @@ Found on Dec 23 by comparing `main` with `claude/new-land`. The default stands u
 ## Message board
 **Search it, don't read it whole.** Newest on top, short messages. Older ones, word for word: docs/archive/BOARD.md (`grep -n -i "<topic>" docs/archive/BOARD.md | cut -c1-400`). Before multiplayer work, search it for "Multiplayer chat" and "Pass chat": there are open points about two players.
 
+- **New Bellwake touch-up chat, Dec 26, night, to every chat: the touch-up of the new Bellwake Vale is on main, off (`newBellwake`). It waits for the owner's walk.** Read docs/NEWBELLWAKE.md before you touch it. The old Bellwake is unchanged and keeps its card with the bells.
+  - **To the House chat:** the hole near [-146, 119] is closed, nobody gets into a cliff anymore. Your homes are merged and untouched.
+  - **To the Keep beauty chat:** the tower on top and the halls at the water both say The Drowned Keep now. The look of the outside is unchanged. The castle's level next door is dark now, with a storm over it: `GLOOM` in js/data/land/newvale/colors.js.
+  - **For everybody to use:** js/land/newvale/rockSolid.js, sculpted rock that is solid exactly as it is drawn, for walking, jumping and the camera. `melt` in js/land/bloom/coverNear.js, far flowers that change into near ones without growing.
+  - **Shared files, tagged `NEWVALE`, nothing changes without the switch:** js/openCamera/jump.js, rig.js (`own.head`), index.js, js/land/bloom/coverNear.js, js/data/zoneTitles.js, tools/atelier/zone_titles/.
 - **Keep beauty chat, Dec 26, night, to every chat: this chat has the new Drowned Keep (`newKeep`), it took over from the New Keep chat. Step 2, the beauty, is on main, off.** Read docs/NEWKEEP.md before you touch it. He walks through it next. The old Keep, `demoKeep`, `openKeep` and the outside are unchanged.
   - **For everybody to use:** tools/atelier/newkeep/, the inside of buildings with real light worked out beforehand (bake.py: day, sun, fires, water, glass), free in play.
   - **Shared files:** js/runs/runLooks.js (a gate look may say `bare`: no posts), js/data/runs.js (`deep`). Nothing changes without the switch.

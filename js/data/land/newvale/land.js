@@ -1,12 +1,12 @@
 // THE NEW BELLWAKE VALE (switch `newBellwake`, off): everything about it as data. Shape: shape.js, colors: colors.js, buildings: buildings.js.
 // Step 1 of 3 is the shape: no enemies, no chests, no words. What each spot is for: docs/NEWBELLWAKE.md.
-import { ground, inForest, dice, COAST, RAMPS, STREAM, POND, BASINS, TUNNELS, COVE, CLEARING, ARENA } from './shape.js';
+import { ground, inForest, dice, COAST, RAMPS, STREAM, POND, BASINS, TUNNELS, COVE, CLEARING, ARENA, KEEPAT } from './shape.js';
 import { growTrees } from './grove.js';
 import { PAINTS, SKINS, LOOK } from './colors.js';
 import { SOLIDS, BRIDGES, PIER } from './buildings.js';
 import { thingSolids } from './things.js';
 import { brushVale } from './flora.js';
-import { SHADE } from '../../../land/newvale/shade.js';
+import { SHADE, COVER } from '../../../land/newvale/shade.js';
 
 // ---------- roads (painted). Where they climb they follow RAMPS ----------
 const on = id => RAMPS.find(r => r.id === id).pts.map(p => [p[0], p[1]]), road = (pts, w = 4.6) => ({ skin: 'path', w, pts });
@@ -44,11 +44,12 @@ export const NEWVALE = {
   sea: -6, water: -.75, wild: ground, moon: [-.62, .60, .50], farFog: LOOK.fog.density, bossGround: ARENA.at,
   outline: null, coast: COAST, stream: STREAM, pond: POND, basins: BASINS, tunnels: TUNNELS,
   terraces: [], stairs: [PIER, ...BRIDGES].map(b => ({ id: b.id || 'pier', kind: 'ramp', w: b.w, skin: b.id ? 'path' : 'plank', rail: 0, pts: [[...b.a, b.h[0]], [...b.b, b.h[1]]] })), ramps: RAMPS, roads, bridges: [], plots: [], solids, plants, spots, secrets: [], overlooks: [], camps: [], bosses: [], finds: [], rides: [],
-  forbidden: [ring(POND.at, POND.r - 2.5), ring(COVE.at, COVE.r + 4)],
+  forbidden: [ring(POND.at, POND.r - 2.5), ring(COVE.at, COVE.r + 4), ring([-38, -222], 4, 12), ring([-137, -201], 4, 12), ring([-146, -195], 7, 12)],          // the last three: ledges in the northern wall nobody would get out of
   regions: [   // first match wins
+    { id: 'keep', name: 'The Drowned Keep', level: [1, 8], poly: ring(KEEPAT.at, 30) },          // both the tower on top and the halls at the water say so (the owner, Dec 26, 5:43 pm)
     { id: 'clearing', name: 'The clearing', level: [1, 8], poly: ring(CLEARING.at, CLEARING.r + 4) }, { id: 'forest', name: 'The forest', level: [1, 8], poly: box(126, -160, 262, 116) }, { id: 'castle', name: 'The castle', level: [1, 8], poly: [[-170, -240], [170, -240], [170, -150], [104, -146], [50, -106], [0, -94], [-16, -66], [-48, -66], [-64, -96], [-120, -104], [-166, -150]] },
     { id: 'shelf', name: 'The high shelf', level: [1, 8], poly: box(-226, -160, 126, 14) }, { id: 'mill', name: 'Saffron Mill', level: [1, 8], poly: box(-110, 30, -44, 100) }, { id: 'meadow', name: 'The meadow', level: [1, 8], poly: box(-240, 0, 130, 140) }, { id: 'beach', name: 'The beach', level: [1, 8], poly: box(-320, -320, 320, 320) },
   ],
   campRules: { place: 34, remove: 52, leash: 27, again: 260, loot: { gold: [10, 18], stones: 1, potions: 1 } },
-  paints: PAINTS, skins: SKINS, shade: '#4a3a6c', curb: '#ffe0b0', sand: ['#ffeec2', '#f2d9a4', '#d8b98a', '#6cc8c0'], blooms: ['#fa6679', '#ffde77', '#fff0bc', '#ffc7ee'], lampColor: '#ffe0a0', walls: { tint: [1, .9, .9] }, look: LOOK, paintAt, brush: brushVale, shadeGLSL: SHADE,
+  paints: PAINTS, skins: SKINS, shade: '#4a3a6c', curb: '#ffe0b0', sand: ['#ffeec2', '#f2d9a4', '#d8b98a', '#6cc8c0'], blooms: ['#fa6679', '#ffde77', '#fff0bc', '#ffc7ee'], lampColor: '#ffe0a0', walls: { tint: [1, .9, .9] }, look: LOOK, paintAt, brush: brushVale, shadeGLSL: SHADE, coverGLSL: COVER,
 };

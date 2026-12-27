@@ -1,7 +1,9 @@
 // THE NEW BELLWAKE VALE, as the game loop sees it (G.vale). Switch `newBellwake`, off. Notes and map: docs/NEWBELLWAKE.md. Data: js/data/land/newvale/.
 // Built like the Dandledown (js/land/bloom/index.js), but only for the camera behind the hero, and with a floor under the ground (js/land/tunnels.js).
 //   ground.js  grass, sand, rock     rock.js, cliffs.js  walls and loose rocks     cover.js  small flowers and grass     shade.js  shadows of clouds     water.js  sea, stream, falls     cave.js  the inside of the hill     forest.js  every tree
-//   buildings.js  stand-ins for castle, Keep, mill, village gate, bridges, pier     sky.js  sky and Orison     solid.js  what the camera must not go through
+//   gloom.js  the storm over the castle and how light and air change on the way up
+//   beauty.js  blossoms hanging down the cliffs, light between the trees, a rainbow at the falls
+//   buildings.js  the castle, Keep, mill, village gate, bridges, pier     sky.js  sky and Orison     solid.js  what the camera must not go through
 import * as THREE from 'three';
 import { renderer, sunDir, sky as oldSky } from '../../core.js';
 import { ZONE } from '../../world.js';
@@ -15,6 +17,8 @@ import { createCave } from './cave.js';
 import { createForest } from './forest.js';
 import { createBuildings } from './buildings.js';
 import { createSky } from './sky.js';
+import { createGloom } from './gloom.js';
+import { createBeauty } from './beauty.js';
 import { createNear } from './solid.js';
 import { createCliffs } from './cliffs.js';
 import { createCover } from './cover.js';
@@ -53,8 +57,9 @@ export function createNewVale(env) {
   function wear(t, picture) { const map = new THREE.CanvasTexture(picture), n = TILE * PX, full = n + RIM * 2; map.colorSpace = THREE.SRGBColorSpace; map.repeat.setScalar(n / full); map.offset.setScalar(RIM / full); map.anisotropy = 12; renderer.initTexture(map); t.near = skin.paint(map); t.top.material = t.near; }
   function strip(t) { if (t.near) { t.top.material = farPaint; t.near.map.dispose(); t.near.map.image?.close?.(); t.near.dispose(); t.near = null; } t.asked = false; }
   const gap = (t, x, z) => Math.hypot(Math.max(t.x - x, 0, x - t.x - TILE), Math.max(t.z - z, 0, z - t.z - TILE));
+  let arrival = null; const focus = () => arrival?.playing ? arrival.at : player.position;          // what is painted and planted finely: around the hero, and around the camera while the first look flies
   function stream() {
-    const { x, z } = player.position; for (const t of tiles.values()) if (t.asked && gap(t, x, z) > 62) strip(t);
+    const { x, z } = focus(); for (const t of tiles.values()) if (t.asked && gap(t, x, z) > 62) strip(t);
     for (const t of [...tiles.values()].filter(t => gap(t, x, z) < 34).sort((a, b) => gap(a, x, z) - gap(b, x, z)).slice(0, KEEP)) { if (t.asked) continue; if (worker) { if (busy > 1) break; t.asked = true; busy++; worker.postMessage({ key: t.key, x: t.x, z: t.z, size: TILE, px: PX, rim: RIM }); } else { t.asked = true; wear(t, paintGround(land, t.x, t.z, TILE, TILE, PX, RIM)); break; } }
   }
   const covered = () => { const { x, z } = player.position; for (const t of tiles.values()) if (!t.near && gap(t, x, z) < 14) return false; return true; };
@@ -66,7 +71,7 @@ export function createNewVale(env) {
     env.atlas.vale = { hint: 'The road leads up to the castle. There are other ways.', location: () => [player.position.x, player.position.z], survey: (hero, log) => land.spots.filter(s => s.map && log.seen(s.at)).map(s => ({ at: s.at, name: s.name, icon: s.map, color: '#ffda81', small: s.small })), status: () => [regionAt(player.position.x, player.position.z).name, ''], atBell: () => false };
   }
 
-  shadeSun.value.copy(sunDir); const own = { land, H, root, scene, sunDir, clock, lift, player, wide }, parts = [mark('cliffs', () => createCliffs(own)), mark('cover', () => createCover(own)), mark('sky', () => createSky(own)), mark('water', () => createWater(own)), mark('cave', () => createCave(own)), mark('forest', () => createForest(own)), mark('buildings', () => createBuildings(own)), createVillage({ ...own, homes: NEW.villageHomes }), ...(NEW.villageHomes ? [createHomes(own)] : [])];
+  shadeSun.value.copy(sunDir); const own = { land, H, root, scene, sunDir, clock, lift, player, wide }, parts = [mark('cliffs', () => createCliffs(own)), mark('cover', () => createCover(own)), mark('sky', () => createSky(own)), mark('water', () => createWater(own)), mark('cave', () => createCave(own)), mark('forest', () => createForest(own)), mark('beauty', () => createBeauty(own)), mark('buildings', () => createBuildings(own)), createVillage({ ...own, homes: NEW.villageHomes }), ...(NEW.villageHomes ? [createHomes(own)] : [])]; const gloom = mark('gloom', () => createGloom({ ...own, land, air: parts.find(p => p.air).air })); parts.push(gloom);
   // SPEED: what a hill hides isn't drawn. A few pieces per picture, looked at from above and from both sides (js/land/behind.js)
   const pieces = [...tiles.values()].map(t => ({ o: t.top, x: t.x + TILE / 2, z: t.z + TILE / 2, r: 32, top: t.high + .8, off: false })), hidden = behindHill(H); let turn = 0;
   let more = 0; const learn = () => { more = 1; for (const p of parts) for (const o of p.big?.() || []) { const s = o.boundingSphere || o.geometry.boundingSphere || (o.geometry.computeBoundingSphere(), o.geometry.boundingSphere), c = s.center; o.updateMatrix(); const v = o.isInstancedMesh ? c : c.clone().applyMatrix4(o.matrix), r = s.radius * (o.isInstancedMesh ? 1 : o.scale.x); let top = c.y + r; if (o.geometry.boundingBox || !o.isInstancedMesh) { o.geometry.computeBoundingBox(); if (!o.isInstancedMesh) top = o.geometry.boundingBox.max.y * o.scale.y + o.position.y; } pieces.push({ o, x: v.x, z: v.z, r: Math.min(r, 42), top: top + .5, off: false, own: true }); } };          // walls, rocks and pools of flowers know for themselves when they are near: they only hear that a hill hides them (userData.behind)
@@ -77,16 +82,16 @@ export function createNewVale(env) {
   }
 
   const INSIDE = { cave: { name: 'The cave' }, grotto: { name: 'The grotto' }, hollow: { name: 'Behind the waterfall' } }, BEACH = land.regions.at(-1), none = { live: [], update() {}, clear() {}, pace: () => 1, waiting: () => false, warm: () => [], plain: () => [], ready: () => true }, near = createNear({ land, H, lift });
-  const views = createViews({ player, st, enemies, scene, land: { ...land, overlooks: [] }, lift, toast }), kept = { p: new THREE.Vector3(), q: new THREE.Quaternion() }, arrival = createArrival({ land, env, views, params }), petals = parts.find(p => p.petals)?.petals;          // the first look over the land
+  const views = createViews({ player, st, enemies, scene, land: { ...land, overlooks: [] }, lift, toast }), kept = { p: new THREE.Vector3(), q: new THREE.Quaternion() }, petals = parts.find(p => p.petals)?.petals; arrival = createArrival({ land, env, views, params, strike: () => gloom.strike() });          // the first look over the land
   let last = performance.now(), region = null, soon = 0; const review = params.has('play') && land.spots.find(s => s.id === params.get('spot'));
   const live = {
     land, H, lift, root, near, views, parts, foes: none, camps: { update() {}, reset() {} }, giants: null, covered, bridges: [], people: [], look: views.look, act: () => false, clickAt: () => false, pace: () => 1, fall: () => false, hands: () => false,
     update(dt) {
-      for (const p of parts) p.update?.(dt, clock.value, player.position); arrival.update(dt, clock.value, player.position);
-      const { x, z } = player.position, r = lift.hero.under && H.groundAt(x, z) > lift.heroY + 2 ? INSIDE[H.tunnels.at(x, z)?.cave?.id] || INSIDE.cave : lift.heroY < 6 ? BEACH : regionAt(x, z); if (!region) region = r; /* no words over the first look at the castle */ else if (r !== region) { soon += dt; if (soon > .6) { region = r; soon = 0; if (!document.body.classList.contains('led')) banner(r.name); } } else soon = 0; env.hud(region?.name || land.name);
+      const eyes = focus(); for (const p of parts) p.update?.(dt, clock.value, eyes); arrival.update(dt, clock.value, player.position);
+      const { x, z } = player.position, r = lift.hero.under && H.groundAt(x, z) > lift.heroY + 2 ? INSIDE[H.tunnels.at(x, z)?.cave?.id] || INSIDE.cave : lift.heroY < 6 && regionAt(x, z).id !== 'keep' ? BEACH : regionAt(x, z); if (!region) region = r; /* no words over the first look at the castle */ else if (r !== region) { soon += dt; if (soon > .6) { region = r; soon = 0; if (!document.body.classList.contains('led')) banner(r.name); } } else soon = 0; env.hud(region?.name || land.name);
     },
     vista(cam) {                                         // every drawn frame, running or paused
-      const now = performance.now(), dt = Math.min(.1, (now - last) / 1000); last = now; clock.value += dt; lift.update(dt); views.update(dt); shadeUniforms.shY.value = lift.heroY; stream(); env.game.G.open?.settle(cam); kept.p.copy(cam.position); kept.q.copy(cam.quaternion); views.frame(cam); const under = lift.hero.under && H.groundAt(player.position.x, player.position.z) > lift.heroY + 2; if (petals) petals.value += ((under ? 0 : player.position.x > 124 ? .35 : 1) - petals.value) * Math.min(1, dt * 2); hide(cam); for (const p of parts) p.frame?.(cam, dt, clock.value);
+      const now = performance.now(), dt = Math.min(.1, (now - last) / 1000); last = now; clock.value += dt; lift.update(dt); views.update(dt); shadeUniforms.shY.value = lift.heroY; stream(); env.game.G.open?.settle(cam); kept.p.copy(cam.position); kept.q.copy(cam.quaternion); views.frame(cam); gloom.film = arrival.playing; const under = lift.hero.under && H.groundAt(player.position.x, player.position.z) > lift.heroY + 2; if (petals) petals.value += ((under ? 0 : player.position.x > 124 && lift.heroY < 58 ? .35 : 1) - petals.value) * Math.min(1, dt * 2); hide(cam); for (const p of parts) p.frame?.(cam, dt, clock.value);
     },
     restore(cam) { views.restore(cam); cam.position.copy(kept.p); cam.quaternion.copy(kept.q); cam.updateMatrixWorld(); }, cull() {}, pollDoors() {}, stream() {}, plain: () => [], waiting: () => parts.some(p => p.ready && !p.ready()), warm: () => parts.flatMap(p => p.warm?.() || []), frameScale: () => 1, lookout: () => 0, sway() {},
     reset() { arrival.reset(); views.reset(); region = null; for (const p of parts) p.reset?.(); if (review) { lift.under = !!review.under; env.travelTo(...review.at); } },

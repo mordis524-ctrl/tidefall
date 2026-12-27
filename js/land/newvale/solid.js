@@ -26,10 +26,11 @@ export function createNear({ land, H, lift }) {
       for (const o of L.walls) { let d; if (o.r) d = Math.hypot(x - o.x, z - o.z) - o.r; else { const dx = x - o.x, dz = z - o.z; d = Math.max(Math.abs(dx * o.c - dz * o.s) - o.w / 2, Math.abs(dx * o.s + dz * o.c) - o.d / 2); } if (d < SKIN && o.top > g) g = o.top; }
       if (y !== null) for (const o of L.tops) if (y > o.lo && y < o.hi) { const d = Math.hypot(x - o.x, z - o.z) / o.r, mid = (o.lo + o.hi) / 2; if (d < 1 && Math.abs(y - mid) < (o.hi - o.lo) / 2 * Math.sqrt(1.1 - d * d)) return y + 1; }
     }
-    if (y !== null && g < y + 1 && base.stone(x, z, y)) return y + 1; return g;
+    if (y !== null && g < y + 1 && (base.stone(x, z, y) || H.rocks.inside(x, y, z, .22))) return y + 1; return g;          // the cliffs exactly as they are drawn (rockSolid.js), the rims of the caves as learned
   }
+  solid.body = (x, z, under, y) => { const g = solid(x, z, under), t = under ? null : H.rocks.top(x, y + .12, z, .2); return t === null ? g : Math.max(g, t); };          // what somebody in the air at height y would come down on: a lip of drawn rock counts as ground
   solid.learn = base.learn; solid.stone = base.stone;
-  const own = {          // numbers of the camera here: in the cave it feels walls like in the Keep, outside everything is as always
+  const own = { head: true,          // numbers of the camera here: in the cave it feels walls like in the Keep, outside everything is as always
     get feel() { return lift.hero.under ? KEEP.rig.feel : undefined; }, turning: KEEP.rig.turning, wide: KEEP.rig.wide, fast: KEEP.rig.fast, get closer() { return lift.hero.under ? KEEP.rig.closer : undefined; }, get leadMore() { return lift.hero.under ? KEEP.rig.leadMore : undefined; },
     inside(x, y, z) { const L = cells.get(key(x, z)); if (L) for (const o of L.tops) if (y < o.lo + 1 && Math.hypot(x - o.x, z - o.z) < o.trunk) return true; return false; },
   };

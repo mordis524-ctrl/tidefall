@@ -4,7 +4,7 @@ import { ground, inland, inForest, toPath, dice, ease, noise, RAMPS, STREAM, PON
 import { TREES } from './trees.js';
 
 const near = (at, x, z) => Math.hypot(at[0] - x, at[1] - z), steep = (x, z, e = 1) => Math.hypot(ground(x + e, z) - ground(x - e, z), ground(x, z + e) - ground(x, z - e)) / (2 * e);
-export const LOW = 6.5;          // no leaf hangs lower over the ground
+export const BAD = 57, LOW = 6.5;          // no leaf hangs lower over the ground
 // The view from the boat to the castle stays open: nothing may stand up into it
 const BOAT = [30, 214], GATE = [0, -174];
 function inTheView(x, z, top, wide) { const dx = GATE[0] - BOAT[0], dz = GATE[1] - BOAT[1], l = Math.hypot(dx, dz), t = ((x - BOAT[0]) * dx + (z - BOAT[1]) * dz) / l / l; if (t < 0 || t > 1) return false; return Math.abs((x - BOAT[0]) * dz - (z - BOAT[1]) * dx) / l - wide < 6 + 46 * t && top > 5 + 65 * t; }
@@ -16,6 +16,7 @@ export function growTrees({ roads, spots, SOLIDS, ROUTE, GIANT }) {
   // the ground under a crown may rise: then the tree has to be taller, or it doesn't grow there
   const size = (x, z, s, kind) => { const K = T[kind], y = ground(x, z) - .25, most = kind === 4 ? 1.22 : 1.36; for (let again = 0; again < 4; again++) { let up = -9; for (const r of [.2, .4, .6, .8, .95, 1.05]) for (let i = 0; i < 24; i++) up = Math.max(up, ground(x + Math.sin(i * .2618) * r * K.wide * s, z + Math.cos(i * .2618) * r * K.wide * s) - y); const need = (LOW + .12 + Math.max(.25, up)) / K.clear; if (need <= s) return +s.toFixed(3); s = need + .01; if (s > most) return 0; } return 0; };
   function tree(x, z, want, kind, look, gap = 6, more = {}) {
+    if (ground(x, z) > BAD) { look = dice(x, z, 71) < .5 ? 'dead' : 'ash'; if (kind !== 4) kind = dice(x, z, 72) < .62 ? 5 : 2; }          // nothing healthy grows around the castle
     const K = T[kind], s = size(x, z, want, kind); if (!s || !free(x, z, K.trunk * s * 1.7) || steep(x, z) > .7 || steep(x, z, 2.5) > .8) return null; const y = ground(x, z); if (inTheView(x, z, y + K.tall * s, K.wide * s) || plants.some(p => near([p.x, p.z], x, z) < gap + (kind === 4 || p.kind === 4 ? 4 : 0))) return null;
     const p = { x: +x.toFixed(2), z: +z.toFixed(2), y, s, kind, look, turn: dice(x, z, 7) * 6.283, ...more }; plants.push(p); solids.push({ kind: 'tree', x: p.x, z: p.z, r: K.trunk * s, slim: true }); return p;
   }
@@ -51,8 +52,8 @@ export function growBushes({ roads, plants, at = ground, SOLIDS = [] }) {
   const out = []; const boxes = roads.map(w => { const X = w.pts.map(p => p[0]), Z = w.pts.map(p => p[1]); return [Math.min(...X) - 6, Math.min(...Z) - 6, Math.max(...X) + 6, Math.max(...Z) + 6]; }), toRoad = (x, z) => { let m = 9; roads.forEach((w, i) => { const b = boxes[i]; if (x > b[0] && x < b[2] && z > b[1] && z < b[3]) m = Math.min(m, toPath(w.pts, x, z)[0] - w.w / 2); }); return m; };
   const slope = (x, z) => Math.hypot(at(x + .7, z) - at(x - .7, z), at(x, z + .7) - at(x, z - .7)) / 1.4, wet = (x, z) => at(x, z) < 2.4 || STREAM.some(s => { const [d, , y] = toPath(s.pts, x, z); return d < s.w / 2 + .8 && Math.abs(at(x, z) - y) < 3; }) || near(POND.at, x, z) < POND.r + .8 || BASINS.some(b => near(b.at, x, z) < b.r + .8);
   const open = (x, z, r) => near(ARENA.at, x, z) > ARENA.r + 1 && near(COURT.at, x, z) > COURT.r + 3 && near(COVE.at, x, z) > COVE.r + 8 && near(KEEPAT.at, x, z) > 24 && MOUTHS.every(m => near(m.at, x, z) > 5) && toRoad(x, z) > r && !SOLIDS.some(s => near([s.x, s.z], x, z) < (s.r || Math.hypot(s.w, s.d) / 2) + .6);
-  const put = (t, x, z, s, a, b, most = .75, r = .7) => { if (!open(x, z, r) || wet(x, z) || slope(x, z) > most) return; out.push({ t, x: +x.toFixed(2), z: +z.toFixed(2), y: at(x, z), s, a, b, turn: dice(x, z, 3) * 6.283 }); };
-  const bloomAt = (x, z, d) => { const y = at(x, z); return inForest(x, z) > 0 ? (d < .55 ? 'violet' : d < .9 ? 'lagoon' : 'lilac') : y < 34 ? (x < -36 && x > -170 ? (d < .55 ? 'amber' : d < .85 ? 'coral' : 'pink') : d < .55 ? 'coral' : d < .8 ? 'amber' : 'pink') : y < 58 ? (d < .55 ? 'lilac' : d < .75 ? 'cream' : 'violet') : d < .6 ? 'coral' : 'pink'; };
+  const put = (t, x, z, s, a, b, most = .75, r = .7) => { if (t !== 3 && at(x, z) > BAD) a = 'briar'; if (!open(x, z, r) || wet(x, z) || slope(x, z) > most) return; out.push({ t, x: +x.toFixed(2), z: +z.toFixed(2), y: at(x, z), s, a, b, turn: dice(x, z, 3) * 6.283 }); };
+  const bloomAt = (x, z, d) => { const y = at(x, z); return inForest(x, z) > 0 ? (d < .55 ? 'violet' : d < .9 ? 'lagoon' : 'lilac') : y < 34 ? (x < -36 && x > -170 ? (d < .55 ? 'amber' : d < .85 ? 'coral' : 'pink') : d < .55 ? 'coral' : d < .8 ? 'amber' : 'pink') : y < BAD ? (d < .55 ? 'lilac' : d < .75 ? 'cream' : 'violet') : d < .7 ? 'dead' : 'ash'; };
   // around the trunks, and what has fallen from them
   plants.forEach((p, i) => { const wood = inForest(p.x, p.z) > 0, K = TREES[p.kind], foot = K.trunk * p.s * 2.1, n = wood ? 3 : 4; for (let q = 0; q < n; q++) { const a = dice(i, q, 31) * 6.283, r = foot + .5 + 1.5 * dice(i, q, 32), x = p.x + Math.sin(a) * r, z = p.z + Math.cos(a) * r, k = dice(i, q, 33); put(wood ? (k < .55 ? 1 : k < .75 ? 2 : 0) : k < .72 ? 0 : 1, x, z, .72 + .36 * dice(i, q, 34), wood ? 'fern' : 'leaf', bloomAt(p.x, p.z, dice(i, 35))); }
     for (let q = 0; q < (p.kind === 4 ? 8 : wood ? 2 : 5); q++) { const a = q * 2.4 + dice(i, q, 36), r = K.wide * p.s * (.18 + .72 * Math.sqrt(dice(i, q, 37))), x = p.x + Math.sin(a) * r, z = p.z + Math.cos(a) * r; put(3, x, z, 1.9 + 1.5 * dice(i, q, 38), p.look, p.look, .6, -9); } });

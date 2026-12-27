@@ -3,6 +3,13 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 
 The live game asks for the password first.
 
+## The new Bellwake Vale, the touch-up (Dec 26, night), newest
+Switch `newBellwake`, off for everybody. You start at the boat landing with the Warrior and the new camera. First the new opening plays, any key ends it (this link plays it every time).
+
+| What | Link | Ask him | Claude's score | His answer |
+|---|---|---|---|---|
+| **The opening, then up to the castle** | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=10&new=nearAll,newBellwake&arrival&fps | 1. FPS at the landing, in the meadow and in front of the castle? 2. Can you still get into a cliff or see through the earth anywhere? 3. Is the top creepy enough? 4. The opening and the card without bells? 5. Do you still notice the flowers changing? | 8.7 | |
+
 ## How to test with him (his word, Dec 24, 9:56 am)
 When he says he is home and ready: send **one item at a time**, with its full link and its question, nothing else. He plays, he answers, you write his answer behind the item here, then send the next one. No long lists, no screenshots. **Changed by him, Dec 26, 9:43 am, to go faster: about four questions at a time as bullet points, and an answer from you only where one is needed.** For weapons and gear: one link with everything already in the Bag, so he can switch himself. Start with the demo (table below), then go down the list from the night. Turn a switch on only when he says yes.
 
