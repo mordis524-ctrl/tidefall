@@ -2,6 +2,14 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2026-12-27 (night) - Claude (Opus 5.6): the new fight screen and the full-screen Bag, on main, off (`newScreens`)
+- **New:** health and skills fade while exploring (Settings: fade or always, text size up to 200%), marble skills in the corner (PlayStation shape or a row of keys), buffs in words, a strength symbol on every enemy, four corners around the locked one, no small map. The Bag: hero big, both weapons beside each other with green and red arrows, one click equips, "More stats". **Read docs/NEW_SCREENS.md.**
+- **F and L1 are free** for the blue butterfly, Spin is on the right mouse button (only with the switch).
+- **Fixed for everybody with the new camera:** the hero stood crooked in the Bag; a second mouse button did nothing while the first was held.
+- **Checked:** tools/screens/fight.mjs and bag.mjs (real keys, mouse, pretend controller, four window shapes, words at 100 to 200%), built.mjs 0, the same workload as before (cost.mjs), tools/open/input.mjs with the switch off. **Not checked:** a person, real FPS, a real controller, two players, adblock.mjs (its module is missing).
+- **Weak:** docs/POLISH_LIST.md. Score: fight 8.5, Bag 8.7, only my own.
+- **Next:** his answers (top of docs/TEST_LINKS.md). Then the abilities, 2 or 3 instead of 4, only talking first.
+
 ## 2026-12-26 (11:30 pm) - Claude (Opus 5.6): Halfstorm's new opening, on main (the island itself is still off, `newBellwake`)
 - **The owner:** the name Halfstorm stays. The butterfly must never fly to the castle (it stays shut), and the opening must not give too much away, like the Keep.
 - **Built:** 27 s instead of 41: castle from far away, forest, mill and falls with the name, meadow, beach, the butterfly lands on the pier. Hero, Keep, grotto and Mistralune's clearing are not in it. `TOUR` in js/land/newvale/arrival.js, the normal opening now. Old flight: `&arrival=old`.
@@ -234,14 +242,3 @@
 - **Checked:** close pictures of every move with Hook and Riftbound; Q, W and E against a dummy and an enemy, old and new body: the same damage and number of hits; nothing built late in play; combo, move, falls and off .mjs; no page errors.
 - **Not checked:** a person playing, real FPS, co-op, two swords at once, all other weapons in the hand. No blind score; only Claude looked at it.
 - **Next:** his answers on top of docs/TEST_LINKS.md.
-
-## 2026-12-25 (night, 9 pm) - Claude (Opus 5.6): the new Warrior after the owner's first try: real swords, a natural hold, a calm skirt, on main, off (`nearWarrior`)
-- **The owner (8:35 pm):** "he's holding his sword really weird", "his skirt kind of glitches out and just keeps moving constantly".
-- **Hold:** standing, running and walking he pointed the blade straight out to his side. Now it hangs low and a little ahead, and trails behind him when he runs; the sword arm hardly pumps any more. Numbers: `SOL`, `SOL_BIG` in tools/blender-heroes/rig/stances.py, `CARRY`, `RUN_BLADE` in solar_moves.py. After stances.py run solar_moves.py and wrists.py again.
-- **His own swings are in:** js/openCamera/body.js loads `open/solar_moves.json` for `heroSolar` (`OWN`), every other body keeps `warrior_moves.json`. The painted arcs are left out for him, they ran across his real cuts; the ribbon on the blade stays.
-- **Skirt (js/looks/flow.js, js/data/heroFlow.js):** pushed by a leg it took over that speed and was thrown, and there was wind all the time. Turning measured at 120 pictures a second: standing 5 degrees a second -> 1, running 387 -> 161 on average, the front 850 -> 343 at most, the back about 200 -> 60. Nearly the same at 30, 60 and 120.
-- **Two of ChatGPT's swords (branch `chat/tidefall-armory`):** Hook and Second Pulse, test items that never drop (`?gear=Hook`, `?gear=Second Pulse`), with their effects in js/fx/aliveArms.js. Carrion's Debt waits for the Necromancer; "levy" and "court" exist only as Blender files.
-- **Checked:** close pictures standing, running, three swings and the spin with both swords, `tools/open/off.mjs`, `combo.mjs`, `move.mjs`, no page errors.
-- **Not checked:** a person playing, real FPS, two swords at once with the new stand, co-op, no blind score for the swords.
-- **Next:** his answers on top of docs/TEST_LINKS.md. If the skirt still bothers him: a stiff armored one that only follows the legs (his skirt stays, he must not look naked).
-

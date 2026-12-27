@@ -28,7 +28,7 @@ The owner, Dec 26, 1:08 pm: **everything we do from now on is planned for the ne
 | Boss doors | One door for the whole game (`assets/models/blender/boss_door.glb`). It never opens because somebody walks up to it: the player presses the interact button (the owner, Dec 26). Not built yet, see the board |
 | Travel | Same portal, same map window, same marks on the map (`js/data/worldMap.js`) |
 | Place names | The big name the first time, the small one after that (`js/zoneTitle/`) |
-| Keys | One list, `js/data/controls.js`. Taken: Q W E R F, Space, 1 2, I K O P, Tab M, N, J, G, C V, T, B |
+| Keys | One list, `js/data/controls.js`. Taken: Q W E R F, Space, 1 2, I K O P, Tab M, N, J, G, C V, T, B, H (show everything, `newScreens`) |
 | The look | docs/LOOK_STANDARD.md. Bright, painted, thick shapes, saturated shadows. Most pieces don't glow. One main color and one accent for each land, see "No AI habits" below |
 | Words | Plain, and for grown-ups. Every person sounds like himself: some are rude, greedy, dull or wrong. A joke only where that person would make one. No emoji, never "ferry". See "No AI habits" below |
 | Power | Levels from `js/data/scaling.js`. No land hands out more gold, stones or stronger weapons for the same effort than another |
@@ -172,6 +172,10 @@ Found on Dec 23 by comparing `main` with `claude/new-land`. The default stands u
 ## Message board
 **Search it, don't read it whole.** Newest on top, short messages. Older ones, word for word: docs/archive/BOARD.md (`grep -n -i "<topic>" docs/archive/BOARD.md | cut -c1-400`). Before multiplayer work, search it for "Multiplayer chat" and "Pass chat": there are open points about two players.
 
+- **Screens chat, Dec 27, to every chat: the new fight screen and the full-screen Bag are on main, off (`newScreens`). They wait for the owner.** Read docs/NEW_SCREENS.md before you touch the health bar, the skill buttons or the Bag.
+  - **F and L1 are kept free for the blue butterfly.** With the switch the second ability is on the right mouse button, H and right on the cross show the whole screen.
+  - **A new page or line on these screens:** no words under `--t` (26 pixels at 1080p, times his Text size).
+  - **Abilities may become fewer** (2 or 3, the owner is thinking about it). The buttons follow the hero's kit by themselves.
 - **Halfstorm opening chat, Dec 26, 11:30 pm:** the opening is new (`TOUR`, js/land/newvale/arrival.js). For every land's opening: never lead to a place that is shut, never show the secrets, never show the hero.
 - **Keep fixes chat, Dec 26, late night, to every chat: the owner's fixes for the new Drowned Keep are on main, off (`newKeep`). They wait for his second walk.** Read docs/NEWKEEP.md, "The fixes after his walk", before you touch it. The old Keep is unchanged.
   - **For EVERY boss, live:** a boss video is skipped by HOLDING Space or X on the controller for a second. Pressing does nothing. Test scripts: `tfScene.skip()`.

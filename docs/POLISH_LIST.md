@@ -16,6 +16,8 @@ Scores are from a scorer who had not seen the builder's score, from still pictur
 
 | What | Score | What holds it back | First fix | Switch |
 |---|---|---|---|---|
+| The new fight screen (Dec 27) | 8.5 (Claude alone, from still pictures) | The potion has no marble; attack and jump are plain bubbles; Settings is a long list | A potion marble by tools/marble-buttons | newScreens |
+| The full-screen Bag (Dec 27) | 8.7 (Claude alone, from still pictures) | With words at 200% the card of the weapon he looks at covers part of the one in his hand; very wide heads (Bellringer) still touch the edge; Skills, Souls, Pets and Looks are the old pages | After classes are settled: those pages | newScreens |
 | Small enemies of the Dandledown up close (Dec 26, second pass) | Blowball 8.5, Two-Lips 8.2, Loose Kite 8.6, Haymaker 8.6 (about 7.2 before) | The Two-Lips' stem has corners up close; shadows of loose hay have no gaps | A rounder stem | nearFoes |
 | Clockmane from behind the hero (Dec 26, second pass) | awake 8.8, asleep 8.7, white mane and seeds 8.1, still copy 8.0 | The still copy's face is rough (seen from 60 m) | - | nearFoes |
 | The Dandledown up close (Dec 26, second pass) | flowers 8.7, grass 8.0, cliffs 8.2 (all 5.5 before) | True corners in the cliffs still show as an edge | - | nearBloom |
