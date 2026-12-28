@@ -7,7 +7,7 @@ const url = f => new URL('../../assets/models/souls/' + f, import.meta.url).href
 export const SOUL_BODIES = {
   nell: {
     file: url('nell.glb'), prop: url('nell_oar.glb'), size: 1, cape: 'wave', hook: [.17, 1.46, -.06],          // where the wave hangs, on her at rest
-    paint: { rim: '#8ff6ff', rimK: .55, own: .24, hot: '#c8ffff', shade: [[0, .40], [.34, .50], [.60, .86], [1, 1]] },          // rim = the soft edge of light that says "soul". own = light of her own, so she stays bright in the dusk
+    paint: { rim: '#8ff6ff', rimK: .42, own: .24, hot: '#c8ffff', shade: [[0, .40], [.34, .50], [.60, .86], [1, 1]] },          // rim = the soft edge of light that says "soul". own = light of her own, so she stays bright in the dusk
     hair: { lift: [.030, .040], wave: .030, speed: .95, drag: .030 },          // under water: how far it is spread and carried up, how far it drifts, how fast, how much it trails behind
     // where the shaft lies in a fist: this far from the wrist to the knuckles, this far out of the palm. left = so far below the right hand
     grip: { along: .078, out: .034, left: [.15, .31, .42], reach: .985 },

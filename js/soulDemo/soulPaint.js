@@ -9,11 +9,15 @@ const HAIR = `attribute float _flow;uniform float sT;uniform vec3 sDrag;uniform 
 export function createSoulPaint(P, H) {
   const u = { sA: { value: 1 }, sT: { value: 0 }, sDrag: { value: new THREE.Vector3() }, sHair: { value: new THREE.Vector4(H.lift[0], H.lift[1], H.wave, 0) }, sRim: { value: new THREE.Color(P.rim) }, sHot: { value: 0 }, sHotC: { value: new THREE.Color(P.hot) }, sK: { value: P.rimK } }, gradient = ramp(P.shade);
   const wear = (m, hair) => { m.onBeforeCompile = s => { Object.assign(s.uniforms, u); if (hair) s.vertexShader = HAIR + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed=floating(transformed);');
-    if (m.isMeshToonMaterial) s.fragmentShader = 'uniform float sA,sHot,sK;uniform vec3 sRim,sHotC;\n' + s.fragmentShader.replace('#include <opaque_fragment>', `{vec3 rN=normalize(normal),rV=normalize(vViewPosition);float rf=1.-clamp(abs(dot(rN,rV)),0.,1.),up=.62+.38*clamp(dot(rN,(viewMatrix*vec4(0.,1.,0.,0.)).xyz)*.5+.5,0.,1.);
-      outgoingLight+=sRim*(smoothstep(.52,1.,rf)*sK*up+smoothstep(.35,1.,rf)*.10)*(1.+1.4*sHot);outgoingLight=mix(outgoingLight,sHotC,sHot*.10);}\ndiffuseColor.a*=sA;\n#include <opaque_fragment>`); }; m.customProgramCacheKey = () => 'soul' + (hair ? 'H' : '') + m.type; return m; };
+    if (m.isMeshToonMaterial) s.fragmentShader = 'uniform float sA,sHot,sK;uniform vec3 sRim,sHotC;\n' + s.fragmentShader.replace('#include <opaque_fragment>', `{vec3 rN=normalize(normal),rV=normalize(vViewPosition);float rf=1.-clamp(abs(dot(rN,rV)),0.,1.);
+#ifdef PROP
+rf*=.55;
+#endif
+float zz=0.,up=.62+.38*clamp(dot(rN,(viewMatrix*vec4(0.,1.,0.,0.)).xyz)*.5+.5,0.,1.);
+      outgoingLight+=sRim*(smoothstep(.70,1.,rf)*sK*up+smoothstep(.40,1.,rf)*.05)*(1.+1.4*sHot);outgoingLight=mix(outgoingLight,sHotC,sHot*.10);}\ndiffuseColor.a*=sA;\n#include <opaque_fragment>`); }; m.customProgramCacheKey = () => 'soul' + (hair ? 'H' : 'P') + m.type; return m; };
   return {
     u,
-    skin(map, hair, both = false) { map.anisotropy = 8; const m = new THREE.MeshToonMaterial({ map, gradientMap: gradient, emissiveMap: map, emissive: new THREE.Color(P.own, P.own, P.own), transparent: true, side: both ? THREE.DoubleSide : THREE.FrontSide }); m.shadowSide = THREE.FrontSide; return wear(m, hair); },
+    skin(map, hair, both = false) { map.anisotropy = 8; const m = new THREE.MeshToonMaterial({ defines: both ? { PROP: '' } : {}, map, gradientMap: gradient, emissiveMap: map, emissive: new THREE.Color(P.own, P.own, P.own), transparent: true, side: both ? THREE.DoubleSide : THREE.FrontSide }); m.shadowSide = THREE.FrontSide; return wear(m, hair); },
     veil(hair) { const m = new THREE.MeshBasicMaterial({ colorWrite: false, transparent: true }); return wear(m, hair); },
   };
 }

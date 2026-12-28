@@ -13,6 +13,11 @@ from heroes import smooth, ring, color, ride, share, pieces
 H = HEIGHT['nell']; OUT = ROOT / 'assets/models/souls/nell.glb'
 
 
+def inside(x, z):
+    """is this her neck, or the collar around it? The collar stands off in front and lies close at the back (measured on cuts)"""
+    return np.hypot(x, z + .012) < np.interp(np.abs(np.degrees(np.arctan2(x, z + .012))), [0, 60, 90, 120, 150, 180], [.0385, .0375, .0325, .0287, .0278, .0278])
+
+
 def parts(m):
     """the pieces Meshy made her of, by where they are"""
     lab = pieces(m); u = m['u']; n = np.bincount(lab); P = {}
@@ -30,13 +35,17 @@ def skin(m, names, P):
     if lost.any(): ride(W, u, np.where(lost)[0], good)
     # ---------- head: hair and face are one stiff piece, the collar of the jacket stays with her chest ----------
     red = (c[:, 0] > c[:, 1] * 1.55) & (c[:, 0] > c[:, 2] * 1.45) & (c[:, 0] > .3); dark = c.max(1) < .30
-    collar = K['top'] & (y > .27) & (y < .372) & (red | (np.hypot(x, z + .012) > .050) & ~dark) & ~((z > .035) & (y > .335) & (ax < .05))
-    for _ in range(2): s = A @ collar.astype(float); collar = (collar & (s > .2)) | (s > .7) & (y < .36)
+    collar = K['top'] & (y > .27) & (y < .372) & (red | (y < .318) & (np.hypot(x, z + .012) > .050) & ~dark) & ~((z > .035) & (y > .335) & (ax < .05))
+    bare = (c[:, 0] > .66) & (c[:, 1] > .42) & (c[:, 1] < c[:, 0] * .84) & (c[:, 2] < c[:, 1] * .95); collar |= K['top'] & (y > .27) & (y < .366) & ~bare & ~dark & (np.hypot(x, z + .012) > .036) & ~((z > .026) & (y > .325) & (ax < .055))
+    neck = K['top'] & (y > .316) & (y < .366) & inside(x, z); collar &= ~neck          # her neck is painted red where the collar hides it: it is still her neck
+    for _ in range(2): s = A @ collar.astype(float); collar = (collar & (s > .2)) | (s > .7) & (y < .36) & ~neck
     t = smooth(.318, .350, y); t = np.where(collar | ~K['top'] | (ax > .1), 0, t); W = W * (1 - t[:, None]) + E[I('Head')] * t[:, None]
     hair = (K['top'] & dark & (y > .315) & ~collar & (ax < .12)) | K['head']; W[hair] = E[I('Head')]
     k = smooth(.30, .345, y)[:, None] * .30; cw = (E[I('Spine2')] * (1 - k) + E[I('Neck')] * k); w = smooth(.275, .305, y)[:, None]; W = np.where(collar[:, None], W * (1 - w) + cw * w, W)
     # ---------- the short jacket: its hem hangs from the chest, not from the hips; at the armholes it stays with the chest a little ----------
     arms = [I('LeftArm'), I('RightArm')]; vest = K['top'] & (y > .09) & (y < .24) & (ax < .088); part = W[:, arms] * np.where(vest, .45, 1)[:, None]; W[:, I('Spine2')] += (W[:, arms] - part).sum(1); W[:, arms] = part
+    # jacket and shirt lie on each other: around the chest both move as one, or the shirt comes through
+    chest = K['top'] & (y > .066) & (y < .262) & (ax < .100); share(W, u, chest, .030, 4)
     # the upper arm hands over to the forearm inside the rolled sleeve: skin and sleeve must bend as one
     for s in ('Left', 'Right'):
         on = (x > 0) == (s == 'Left'); near = on & (ax > .105) & (y > .05) & (y < .19) & (K['top'] | K['arm']); share(W, u, near, .020, 3)
@@ -51,7 +60,14 @@ def skin(m, names, P):
         tuck = tr & on & (y < -.285); k = smooth(-.262, -.300, y)[:, None]; W = np.where((tr & on)[:, None], W * (1 - k) + E[I(s + 'Leg')] * k, W)
     # ---------- the rope lies on the trousers and moves exactly as they do under it; its loose end gets bones of its own ----------
     ride(W, u, np.where(K['rope'])[0], np.where(tr)[0], 14); share(W, u, K['rope'], .022, 3); ride(W, u, np.where(K['patch'])[0], np.where(K['top'])[0])
-    end = K['rope'] & (x > .028) & (x < .085) & (z > .082) & (y < .038)
+    # the loose end alone: from its tip up along the rope, never over to the loops it lies on
+    near = K['rope'] & (y < .036) & (x > .020) & (x < .090) & (z > .070); tip = np.where(near)[0][np.argmin(y[near])]; end = np.zeros(len(u), bool); end[tip] = True; path = u[near]
+    line = [(h, path[np.abs(path[:, 1] - h) < .006]) for h in np.arange(y[tip] + .004, .036, .004)]; mx, mz = u[tip, 0], u[tip, 2]; spine = []
+    for h, q in line:
+        q = q[(np.hypot(q[:, 0] - mx, q[:, 2] - mz) < .013)]
+        if len(q): mx, mz = q[:, 0].mean(), q[:, 2].mean()
+        spine.append((h, mx, mz))
+    spine = np.array(spine); fx, fz = np.interp(y, spine[:, 0], spine[:, 1]), np.interp(y, spine[:, 0], spine[:, 2]); end = near & ((np.hypot(x - fx, z - fz) < .0125) | (y < -.006) & (np.abs(x - fx) < .035)); print('rope end', int(end.sum()), 'corners', spine[[0, -1]].round(3).tolist())
     W /= W.sum(1, keepdims=True); flow = np.zeros(len(u)); flow[hair] = (smooth(.455, .335, y) ** 1.2)[hair]
     front = hair & (z > .035) & (y < .47); flow[front] = np.maximum(flow, .45 * smooth(.47, .40, y))[front]
     for k in np.unique(lab[K['head']]):          # loose locks: held where they touch her head, free at the tip
@@ -63,9 +79,24 @@ def skin(m, names, P):
     return W, dict(end=end, flow=flow, hair=hair, collar=collar, K=K)
 
 
+def tuck(m, H):
+    """the shirt under the jacket: what nobody can see goes a little deeper, so it never comes through"""
+    from mathutils.bvhtree import BVHTree
+    from mathutils import Vector
+    u, T = m['u'], m['T']; tree = BVHTree.FromPolygons(u.tolist(), T.tolist()); c = u[T].mean(1); g = np.cross(u[T[:, 1]] - u[T[:, 0]], u[T[:, 2]] - u[T[:, 0]]); g /= np.linalg.norm(g, axis=1, keepdims=True) + 1e-12
+    r = np.hypot(c[:, 0], c[:, 2]); out = np.c_[c[:, 0], np.zeros(len(c)), c[:, 2] + .004] / (r[:, None] + 1e-9); area = (np.abs(c[:, 0]) < .098) & (c[:, 1] > .088) & (c[:, 1] < .262) & ~((np.abs(c[:, 0]) > .062) & (c[:, 1] > .165)) & ((g * out).sum(1) > .2); hidden = np.zeros(len(T), bool)
+    for i in np.where(area)[0]:
+        seen = 0
+        for d in (g[i], g[i] + [0, .5, 0], g[i] - [0, .35, 0], g[i] + [.45, 0, 0], g[i] - [.45, 0, 0]):
+            d = d / np.linalg.norm(d); h = tree.ray_cast(Vector(c[i] + d * 6e-4), Vector(d), .0165); seen += h[0] is None
+        hidden[i] = seen == 0
+    lie = np.zeros(len(u), bool); lie[T[hidden].ravel()] = True; free = np.zeros(len(u), bool); free[T[~hidden].ravel()] = True; k = lie & ~free; print('shirt: corners tucked under the jacket', int(k.sum()))
+    q = u.copy(); n = np.zeros_like(u); [np.add.at(n, T[:, j], g) for j in range(3)]; n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-12; q[k] -= n[k] * .009; m['u'] = q
+
+
 def rope(m, W, names, info, rest):
     """two bones for the end of the rope that hangs down in front"""
-    y = m['u'][:, 1]; x = m['u'][info['end']]; top = np.array([x[:, 0].mean(), .034, .098]); mid = np.array([top[0], .000, .106]); tip = np.array([top[0], x[:, 1].min(), .110])
+    y = m['u'][:, 1]; x = m['u'][info['end']]; hi = x[x[:, 1] > .026].mean(0); lo = x[np.abs(x[:, 1]) < .006].mean(0); top = np.array([hi[0], .034, hi[2]]); mid = np.array([lo[0], .000, lo[2]])
     new = ['x_rope0', 'x_rope1']; W = np.hstack([W, np.zeros((len(W), 2))]); a = smooth(.036, .022, y); b = smooth(.012, -.012, y); e = info['end']
     W[e, :-2] *= (1 - a[e])[:, None]; W[e, -2] = (a * (1 - b))[e]; W[e, -1] = (a * b)[e]; R = {}
     for n, p in zip(new, (top, mid)): M = np.eye(4); M[:3, 3] = (p + [0, .5, 0]) * H; R[n] = M
@@ -92,6 +123,7 @@ def paint(m, size=4096):
     coat = on & (Y > .270) & (Y < .372) & (aX < .080) & ~((Y > .330) & (Z > .02) & (aX < .05)); hue = np.degrees(np.arctan2(b, a)); bad |= blobs(coat & (share_((a > 24) & (L > 22), 111) > .32) & ((C < 24) | (hue > 46)), 7000)
     print('paint: spots', int(bad.sum()), 'texels'); bad = cv2.dilate(bad.astype(np.uint8), np.ones((13, 13), np.uint8)); im = cv2.inpaint(im, bad, 7, cv2.INPAINT_TELEA)
     pale = on & (Y > .322) & (Y < .388) & (C < np.where(Y < .362, 17, 11)) & (L > 35) & ~cheek & ~coat; pale = cv2.dilate(pale.astype(np.uint8), np.ones((7, 7), np.uint8)) > 0; im[pale & (Y > .322)] = (46, 34, 32)          # bare spots at the tips of her hair
+    hid = on & inside(X, Z) & (Y > .308) & (Y < .362) & (L > 14) & ~((C > 16) & (hue > 42) & (hue < 72) & (L > 50)) & (Z < .034); hid |= on & (Y > .322) & (Y < .358) & (aX < .046) & (Z > .004) & (Z < .058) & (a > 26) & (hue < 37) & (np.hypot(X, Z + .012) < .060) & ~((aX > .030) & (Y < .345)); hid = cv2.GaussianBlur((cv2.dilate(hid.astype(np.uint8), np.ones((9, 9), np.uint8)) * 255), (0, 0), 3)[..., None] / 255.; im = (im * (1 - hid) + np.array([206, 142, 110]) * hid).astype(np.uint8)          # her neck behind the collar was painted red
     lab = cv2.cvtColor(im.astype(np.float32) / 255, cv2.COLOR_RGB2LAB); L, a, b = [q.copy() for q in np.moveaxis(lab, -1, 0)]; hue = np.degrees(np.arctan2(b, a)); C = np.hypot(a, b)
     soft = lambda k, r=2.: cv2.GaussianBlur(k.astype(np.float32), (0, 0), r)
     mouth = (Y > .338) & (aX < .05) & (Z > .02); red = soft(on & (C > 24) & (hue > -12) & (hue < 37.5) & (a > 20) & ~mouth & (Y < .375) & (Y > .05)); blue = soft(on & (b < -7) & (Y < .125)); brown = soft(on & (Y < -.28) & (hue > 35) & (hue < 85)); skin_ = soft(on & (hue > 38) & (hue < 68) & (L > 58) & (C > 18) & (Y > -.09)); hair = soft(on & (Y > .32) & (L < 34) & (C < 14))
@@ -109,7 +141,7 @@ def paint(m, size=4096):
 
 
 def main(folder, out, fast=False):
-    m = raw(folder, 'nell'); names, parent, rest, P = rig.fit('nell'); u = m['u']; v = (u + [0, .5, 0]) * H; W, info = skin(m, names, P)
+    m = raw(folder, 'nell'); names, parent, rest, P = rig.fit('nell'); u = m['u']; v = (u + [0, .5, 0]) * H; W, info = skin(m, names, P); tuck(m, H); u = m['u']; v = (u + [0, .5, 0]) * H
     import nell_moves; clips = nell_moves.make(names, parent, rest, P)
     W, n2, p2, r2 = rope(m, W, names, info, rest); allnames = names + n2; parent = {**parent, **p2}; rest = {**rest, **r2}; J, w = rig.four(W); i = m['inv']
     keep = Path('/tmp/nell_paint.png')

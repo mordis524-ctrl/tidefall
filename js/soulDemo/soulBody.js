@@ -67,7 +67,7 @@ export async function createSoulBody(def, { scene }) {
   // the loose end of the rope: it hangs, swings after her, and a lifted thigh pushes it ahead
   function swing(dt, s) {
     const a = bones.x_rope0, b = bones.x_rope1; if (!a) return; bones.Hips.getWorldPosition(A); bones.LeftUpLeg.getWorldPosition(S); bones.LeftLeg.getWorldPosition(E); E.sub(S).normalize(); const c = Math.cos(s.face), n = Math.sin(s.face), ahead = E.x * n + E.z * c, out = E.x * c - E.z * n, push = Math.max(0, Math.asin(clamp(ahead, -1, 1)) + .06);
-    const v = s.vx * n + s.vz * c, h = Math.min(.034, dt); rope[2] += ((push * .92 - v * .035 - rope[0]) * 90 - rope[2] * 7) * h; rope[0] = Math.max(push * .92, rope[0] + rope[2] * h); rope[3] += ((rope[0] * .55 + rope[2] * -.05 - rope[1]) * 70 - rope[3] * 5) * h; rope[1] = clamp(rope[1] + rope[3] * h, -.5, 1.2);
+    const v = s.vx * n + s.vz * c, h = Math.min(.034, dt); rope[2] += ((push * .62 - v * .035 - rope[0]) * 90 - rope[2] * 7) * h; rope[0] = Math.max(push * .62, rope[0] + rope[2] * h); rope[3] += ((rope[0] * .55 + rope[2] * -.05 - rope[1]) * 70 - rope[3] * 5) * h; rope[1] = clamp(rope[1] + rope[3] * h, -.5, 1.2);
     AX.set(c, 0, -n); hq.setFromAxisAngle(AX, -clamp(rope[0], -.3, 1.45)); q.copy(hq).multiply(a.getWorldQuaternion(q2)); world(a, q); a.updateMatrixWorld(true); hq.setFromAxisAngle(AX, -clamp(rope[1] - rope[0] * .55, -.6, .6)); q.copy(hq).multiply(b.getWorldQuaternion(q2)); world(b, q); b.updateMatrixWorld(true);
   }
   const api = {
