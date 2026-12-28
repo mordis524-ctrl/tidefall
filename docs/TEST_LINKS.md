@@ -3,6 +3,13 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 
 The live game asks for the password first.
 
+## The grotto: a waterfall over giant mushrooms (Dec 27, late night), newest
+Part of Halfstorm (switch `newBellwake`, off for everybody), no switch of its own.
+
+| What | Link | Ask him | Claude's score | His answer |
+|---|---|---|---|---|
+| **Walk in from the forest, up to the pool, and back out** | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=10&new=nearAll,packHits,newBellwake&spot=grotto&noarrival&fps | 1. Is the first look what you wanted? 2. Do the mushrooms look like mushrooms now? 3. Does the water look like water when it moves? 4. The sound: too loud, too soft? 5. FPS at the pool? 6. Is the tunnel dark enough? | Mushrooms 9, waterfall 8.5, first look 8.5 | |
+
 ## Inside houses: the camera, and no weapons in town (Dec 27, night), newest
 Switch `tavernRoom`, off for everybody and not in `nearAll`. Built after his first walk through the test tavern (his words are in the next section). Every weapon of the Warrior is in the Bag.
 

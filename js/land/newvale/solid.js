@@ -5,10 +5,15 @@ import { createSolid } from '../../openCamera/solid.js';
 import { KEEP } from '../../data/openCamera.js';
 import { BRIDGES } from '../../data/land/newvale/buildings.js';
 import { TREES } from '../../data/land/newvale/trees.js';
+import { GROTTOCAPS } from '../../data/land/newvale/grottoCaps.js';          // GROTTO: the tall mushrooms
 
 // how high the roof of a cave is, across it: 0 = its middle, 1 = its wall. The same curve is drawn in cave.js
 export const arch = o => { const c = Math.min(1, Math.max(0, o)) ** (1 / .72); return Math.min(1, 1.08 * Math.sqrt(1 - c * c)); };
 const WALL = 900, SKIN = .3;
+// the heads and stalks of the tall mushrooms in the grotto (shapes 'parasol' and 'twins' in tools/atelier/newvale/grottoCaps.py): [right, up, near, radius] of each head, the stalk below it. The giants stand where no camera gets
+const HEADS = { parasol: [[.50, 3.15, .10, 1.60], [.98, 1.28, .82, .62]], twins: [[-.30, 2.25, .22, 1.12], [-1.02, 1.45, -.62, .70]] };
+const TALL = Object.entries(HEADS).flatMap(([k, L]) => GROTTOCAPS[k].flatMap(([x, y, z, a, s]) => L.map(([u, h, w, r]) => ({ x: x + (u * Math.cos(a) + w * Math.sin(a)) * s, z: z + (w * Math.cos(a) - u * Math.sin(a)) * s, y: y + h * s, r: r * s, floor: y }))));
+const inCap = (x, y, z) => TALL.some(c => { const d = Math.hypot(x - c.x, z - c.z), h = y - c.y; return d < c.r + .25 && h > -.35 * c.r - .25 && h < .5 * c.r * (1 - .7 * (d / c.r) ** 2) + .3 || d < .32 && h <= 0 && y > c.floor; });
 export function createNear({ land, H, lift }) {
   const base = createSolid({ land: { plants: [], solids: [] }, H }), CELL = 8, cells = new Map(), key = (x, z) => Math.floor(x / CELL) * 4096 + Math.floor(z / CELL);
   const put = (o, r) => { for (let i = Math.floor((o.x - r) / CELL); i <= Math.floor((o.x + r) / CELL); i++) for (let j = Math.floor((o.z - r) / CELL); j <= Math.floor((o.z + r) / CELL); j++) { const k = i * 4096 + j; if (!cells.has(k)) cells.set(k, { walls: [], tops: [] }); cells.get(k)[o.tree ? 'tops' : 'walls'].push(o); } };
@@ -18,7 +23,7 @@ export function createNear({ land, H, lift }) {
   function solid(x, z, under, y = null) {
     const p = H.tunnels.at(x, z); let g = H.groundAt(x, z);
     if (p && p.room > .12) {          // in the cave, or over it: the height says which. Without a height the hero's own layer counts
-      const below = y === null ? under : y < Math.max(p.roof + 1.2, (p.roof + g) / 2) && g > p.floor + .9; if (below) return y !== null && y > p.floor + (p.roof - p.floor) * arch(1 - (p.room - .25) / p.half) - .3 ? WALL : Math.max(p.floor, y !== null && p.room < .45 ? y + 1 : -99);
+      const below = y === null ? under : y < Math.max(p.roof + 1.2, (p.roof + g) / 2) && g > p.floor + .9; if (below) return y !== null && (p.cave.id === 'grotto' && inCap(x, y, z) || y > p.floor + (p.roof - p.floor) * arch(1 - (p.room - .25) / p.half) - .3) ? WALL : Math.max(p.floor, y !== null && p.room < .45 ? y + 1 : -99);
     }
     if (g < .45) g = .45;          // the sea
     const L = cells.get(key(x, z));

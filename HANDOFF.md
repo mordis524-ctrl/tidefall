@@ -2,6 +2,13 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2026-12-27 (late night) - Claude (Opus 5.6): the grotto on Halfstorm, new mushrooms and a waterfall, on main (inside `newBellwake`, off)
+- **New:** five giant mushrooms as a staircase, water from the rock over all of them into the pool, two veils beside it, five kinds of real mushrooms instead of the crystal caps, mushrooms that wake near the hero, spores, colored light, water sound. The tunnel is darker. docs/NEWBELLWAKE.md, "The grotto".
+- **Files:** the grotto left caves.glb and has its own grotto.glb. The long cave and the hollow are the same bytes as before and the same pictures, dot for dot. The back wall got a tall bay for the water, the rest of the cave's shape is unchanged. One line in solid.js keeps the camera out of the tall mushrooms. The picture's contact shade rests in the grotto (it drew ghost edges through the water).
+- **Checked:** tools/open/grotto.mjs (walk in, out and round, camera never inside anything, all 4,828 standing spots free, sound), built too late 0, no errors. **Not checked:** a person, real FPS, the sound by ear, adblock.mjs (its module is missing).
+- **Weak:** by the pool a picture costs about a third more here without a graphics card. Close to the wall the camera comes near the hero, as before.
+- **Next:** his walk (top of docs/TEST_LINKS.md).
+
 ## 2026-12-27 (late night) - Claude (Opus 5.6): the soul fight, step 1, on main, off (`soulDemo`)
 - **New (he said yes to all of it):** three abilities of the hero's own (Breaker, Late Cut, Hanging Blades) paid by three marks that his sword fills, ultimates on L1 and R1, orders for the souls on the D-pad, life bars, enemies that go for the souls too and come from three sides, lightning when the combo is ready. docs/SOUL_DEMO.md.
 - **Shared files:** only the name of the drawer for saved buttons in js/openCamera/buttons.js (`souls2`). Camera, swings and dodge untouched.
@@ -248,18 +255,3 @@
 - **Checked:** both-hands.mjs all right, a pretend controller swaps weapons in the Bag, three rounds of swapping leave nothing behind, adblock. The first look at a weapon builds 1 to 6 effects, in the Bag. **Not checked:** real FPS, co-op.
 - **Needs owner review:** Hook's sharp side is on the inside of its curve, that is why it looks backwards. The Necromancer carries every staff low and flat (his old body).
 - Sources (.blend, scripts, films) stay on `chat/tidefall-armory`.
-
-## 2026-12-26 (late morning) - Claude (Opus 5.6): the notes are short again, no game code touched
-- **Why:** every chat read about 100,000 words before it started. Now the start is a few pages.
-- **AGENTS.md** holds only rules, usage rules first. The long list of files and test links is in docs/CODE_MAP.md, word for word: search it, don't read it whole.
-- **Archive:** handoff entries before Dec 25 in docs/archive/HANDOFF.md, board messages before Dec 25 afternoon in docs/archive/BOARD.md. Nothing was deleted.
-- **ChatGPT only sculpts from now on** (owner): docs/SCULPT_SHEET.md. Claude fits, tests and adds the pieces.
-- **Levy's look is approved** (owner): a plain early sword, 7.8 is fine. Don't rework it, only make sure nothing looks broken when it goes in. Levy, Court, Walking Kiln and the newer Hook, Second Pulse and Carrion's Debt still wait on `chat/tidefall-armory`.
-
-## 2026-12-26 (3:30 am) - Claude (Opus 5.6): smoothness for the camera behind the hero, on main. Numbers and tools: docs/OPEN_CAMERA.md, "The smoothness night"
-- **Live for everybody (nobody can see it):** towns are warmed up too, and the Bag, the hero in a crowd with a status on, and every kind of shadow are drawn once behind the loading screen (js/game/warmFight.js `last`, js/graphics/warmUp.js `shadowSamples`). Bone pictures are given back in every land (js/graphics/boneTidy.js, instead of js/openCamera/tidy.js). Elites and giants share their shapes. Coins and potions that lie 4 minutes and are over 70 m away in an open land go away (js/game/pickups.js). The Dandledown loads 12 MB less (`visitors` in its zone file: who from other lands turns up here) and its plan is worked out faster, with the same result.
-- **Behind switches, on with `openCamera`:** `softBuild`, `lightLand`, `autoSharp`.
-- **Checked:** built.mjs in nine places 0 late (start island 1, a glowing jellyfish), late.mjs with two different dice 0, 20 minutes in leaks.mjs flat, hidden.mjs 60 views nothing missing, walls, input, move, falls, rig, off, keepcheck, land/check, stuck, adblock: all good. Old and new picture of the old camera: only things that move by themselves differ.
-- **Co-op:** tools/coop/looks.mjs was run twice: once all good, once its bleeding check failed (the host bled 1.58 instead of about .6). Old code, run once, was good. Not looked into, probably chance.
-- **Not checked:** real FPS, a person playing, a whole co-op run, a phone.
-- **Left:** Redmoon still builds about 20 effects in play. Every land but the Dandledown still downloads all hero bodies (about 8 MB). See the board.
