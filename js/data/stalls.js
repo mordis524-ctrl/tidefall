@@ -2,12 +2,22 @@
 // a land brings a face, a greeting and goods, never a window. Who they are: js/data/people/. Rules: js/smith/stallRules.js.
 //   opens = 'smith' | 'gambler' | 'stones'   the same services as in town: same rules, same prices, nothing better
 //           'wares'                          small things for a little gold. They never make a hero stronger, richer or luckier
+//           'trade'                          a store that buys and sells: potions, two weapons a day, what you don't want (js/smith/tradeRules.js)
 //   when  = words of js/story/facts.js: before that they don't sell yet          ask = what the hero says to see the goods
 //   hello = greetings at the counter, next to what they say anyway               back = the button that closes the window
 //   goods: { id, name, price, note = what they say about it, once = only one, when, after:[...] = what happens, one after the other }
 //   pictures of goods: assets/art/stalls/<id>.webp, made with tools/atelier/stalls/goods.html
 const done = id => ({ quest: [id, 'done'] });
 export const STALLS = {
+  // HOIST: `place` = only while they stand there (js/data/town/hoist.js). 'trade' = buys and sells, one shelf a day (js/smith/tradeRules.js)
+  marge: { opens: 'trade', place: 'counter', ask: 'What have you got today?', back: 'Back outside', hello: [
+    'If it’s on the shelf, it’s for sale. If it’s behind me, it’s my lunch.',
+    'I’ll buy anything with an edge on it. I won’t ask who was holding it.',
+    'Potions are fresh this week. Fresh for potions.'] },
+  hank: { opens: 'smith', place: 'anvil', when: { beat: 'drownedKeep' }, ask: 'Can you look at my weapon?', back: 'Back outside', hello: [
+    'For you, I put down whatever I’m holding.',
+    'Let’s see. Oh, you’ve been hitting shells with this.',
+    'Give it here. Tess, more coal. Please. I said please.'] },
   jo: { opens: 'smith', when: done('redmoon.holdUntil'), ask: 'Can you look at my weapon?', back: 'Back to the market', hello: [
     'Put it down here! Gently. Little Paul doesn’t mind, but Winifred’s asleep.',
     'You’ve been hitting things with this. GOOD. Let’s have a look at it!',

@@ -1,0 +1,15 @@
+// THE FEW PEOPLE WHO LIVE OUT ON HALFSTORM and have something to do with the village of Hoist (switch `hoist`). Same words as js/data/town/hoist.js. No clock here: out there it's always the same hour.
+const V = (pitch, sway, pace, size, breath, buzz, bounce) => ({ pitch, sway, pace, size, breath, buzz, bounce });
+export const PLACES = {
+  millDoor: { at: [-66.5, 63.5], face: .9 }, roof: { at: [-84, 60], face: 0, home: true }, castle: { at: [-3, -108.5], face: -.35 }, castleTwo: { at: [-1.2, -107.6], face: -2.2 }, forest: { at: [174, 73.5], face: -1.5 }, fire: { at: [2.4, -109.6], face: -1.3 },
+};
+export const PEOPLE = [
+  { id: 'bev', name: 'Bev', job: 'Runs the mill', look: 'oldwoman', set: 1, size: .98, manner: 'sour', color: '#7a3f4c', voice: V(200, .18, 7, 1.04, .18, 'reed', .06), day: [[0, 'millDoor']],
+    spots: [{ when: { quest: ['hoist.mill', 'take'] }, spot: 'roof' }, { when: { picked: ['hoist.mill', 'truth'] }, spot: 'castleTwo' }],
+    lines: ['Flour’s by the door. Leave the money in the can. I count it.', { when: { picked: ['hoist.mill', 'lie'] }, text: 'Every day, huh? I got the squeak out of the top bearing. He’ll notice.' }, { when: { picked: ['hoist.mill', 'taken'] }, text: 'I had a roll of cloth right there by the door. I’ve looked everywhere. I’m seventy-one, I guess things start walking off. …It tore on Tuesday. It just stopped. I keep going outside to see if it’s turning.' }, { when: { picked: ['hoist.mill', 'truth'] }, text: 'It took me two days and I sat down eleven times. Look at him. He’s wearing it.' }] },
+  { id: 'curt', name: 'Curt', job: 'A guard outside the gate', look: 'youngman', set: 3, size: 1.04, manner: 'shy', color: '#3a4a63', voice: V(138, .16, 7.4, 1.1, .16, 'soft', .05), day: [[0, 'castle']],
+    lines: ['Still shut.', { when: { picked: ['hoist.mill', 'lie'] }, text: 'You told her? What did she say? …Good. That’s good. I look over there every day, you know. It’s a really good rock.' }, { when: { picked: ['hoist.mill', 'truth'] }, text: 'You told her. I was so mad at you for about a day. Then she came around that corner, yelling at me about my socks.' }, { when: { picked: ['hoist.mill', 'taken'] }, text: 'Somebody came up and said the mill stopped. Did you hear anything? Is she okay? I can’t leave. I can’t LEAVE.' }] },
+  { id: 'gus', name: 'Gus', job: 'Cuts wood', look: 'man', set: 3, size: 1.05, manner: 'sour', color: '#5a4a3e', voice: V(106, .1, 6.6, 1.24, .14, 'reed', .03), when: { not: { picked: ['hoist.wood', 'gone'] } }, day: [[0, 'forest']],
+    lines: ['Tree’s a tree.', { when: { picked: ['hoist.wood', 'cut'] }, text: 'Best wood I ever cut. He came by the next morning. Walked around the stumps all day. Didn’t even look at me.' }, { when: { picked: ['hoist.wood', 'share'] }, text: 'Partner! Nothing new yet. He’s getting careful.' }, { when: { picked: ['hoist.wood', 'storm'] }, text: 'You did all right in there. I mean it. I’d have quit at two.' }] },
+];
+export const OUTPOST = { id: 'newBellwake', places: PLACES, people: PEOPLE, hour: 11, quiet: true };

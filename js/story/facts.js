@@ -19,7 +19,7 @@ export function storyState(h){
   return s;
 }
 export const picked=(h,id)=>h?.story?.picks?.[id]??null;
-export function choose(h,id,answer,where=1){const s=storyState(h);s.picks[id]=answer;s.done[id]=where;}
+export function choose(h,id,answer,where=1){const s=storyState(h);s.picks[id]=answer;s.done[id]=where;(s.when??={})[id]=h.mornings||0;/* TOWNS: which morning it was */}
 // Whose answer the world on screen shows: the host's when there is one.
 export const worldPick=(h,id,host=null)=>picked(host||h,id);
 
@@ -42,6 +42,11 @@ const TESTS={
   member:(v,h)=>[].concat(v).some(g=>!!h.guilds?.[g]),
   rank:([g,n],h)=>(h.guilds?.[g]?.rank??-1)>=n,
   gold:(v,h)=>(h.gold||0)>=v,
+  // TOWNS (js/town/, js/fame/): what a town has heard, what the hero did, the hour of its day
+  hour:([a,b],h,now)=>now.hour!==undefined&&(a<=b?now.hour>=a&&now.hour<b:now.hour>=a||now.hour<b),
+  deed:(v,h)=>h.fame?.deeds?.[v]!==undefined,told:([town,id],h)=>h.fame?.told?.[town]?.[id]!==undefined,won:(v,h)=>!!(h.worldBosses?.[v]||h.fame?.won?.[v]),
+  counted:([k,n],h)=>(h.fame?.counts?.[k]||0)>=n,crew:(v,h)=>!!h.story?.done?.['crew.'+v],
+  mornings:([id,n],h)=>h.story?.when?.[id]!==undefined&&(h.mornings||0)-h.story.when[id]>=n,           // so many mornings since he answered that
   coop:(v,h,now)=>!!now.coop===v,
   not:(v,h,now)=>!know(h,v,now),
   any:(v,h,now)=>v.some(w=>know(h,w,now))

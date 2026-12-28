@@ -1,0 +1,7 @@
+// A TEST HERO ON THE ROAD: heroes from a ?play link are never saved. When one walks from one place to the next (the village and the land around it), what he did goes with him
+// in this browser tab, so a story in two places can be played from a link. A real hero doesn't need this: he is saved.
+const KEY = 'tfCarry', WHAT = ['story', 'quests', 'questsVersion', 'questsTracked', 'rep', 'guilds', 'fame', 'worldBosses', 'scaling', 'stalls', 'shopSeen', 'mornings', 'towns', 'playTime', 'gold', 'lvl', 'xp', 'next', 'inv', 'eq', 'pots', 'scrap', 'currency'];
+export function pack(h) { try { sessionStorage.setItem(KEY, JSON.stringify(Object.fromEntries(WHAT.filter(k => h[k] !== undefined).map(k => [k, h[k]])))); return true; } catch { return false; } }
+export function unpack(h) { try { const o = JSON.parse(sessionStorage.getItem(KEY)); if (o) for (const k of WHAT) if (o[k] !== undefined) h[k] = o[k]; } catch { /* he starts with nothing done */ } }
+// The address of the next place, with the same switches. spot = where he comes out
+export function roadTo(zone, spot, quick) { const q = new URLSearchParams(location.search); for (const k of ['room', 'seed', 'map', 'boss', 'fell', 'deeds', 'at', 'hour', 'story']) q.delete(k); q.set('zone', zone); q.set('spot', spot); if (quick) q.set('carry', ''); q.set('noarrival', ''); return location.pathname + '?' + q.toString().replace(/=(?=&|$)/g, '').replaceAll('%2C', ','); }

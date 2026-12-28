@@ -1,6 +1,6 @@
 // NO WEAPONS IN TOWN, the numbers. Rule and how to use it: js/places/calm.js, docs/ONE_WORLD.md.
 export const CALM = {
-  need: 'tavernRoom',              // the switch it waits for (js/data/newLooks.js). When the owner says yes: a switch of its own that is on
+  need: 'townCalm',              // the switch it waits for (js/data/newLooks.js). When the owner says yes: a switch of its own that is on
   ease: .28,                       // seconds from one way of standing to the other
   weapon: .16,                     // seconds in which the weapon comes and goes
 };

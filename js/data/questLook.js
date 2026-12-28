@@ -33,7 +33,7 @@ export const TRAIL={color:'#ffd25e',edge:'#ff7a3c',size:.58,every:.95,count:10,f
 export const MARK={color:'#ffcf7a',edge:'#ff7f6b',radius:1.5};                                                // the ring at a place he should go to
 // The journal and the guild page: one sheet of the same painted water.
 export const BOOK={look:'tide',deep:118,lanterns:14,          // design units of water along the bottom; every finished story is a lantern floating on it (this many at most)
-  lands:{redmoon:'Redmoon Coast',applebellGreen:'Applebell Green',bellwake:'Bellwake Vale',demo:'The practice steps'},
+  lands:{redmoon:'Redmoon Coast',applebellGreen:'Applebell Green',bellwake:'Bellwake Vale',newBellwake:'Halfstorm',hoist:'Hoist',demo:'The practice steps'},
   kinds:{main:'The big story',guild:'Guild stories',side:'Short stories'},
   brush:{main:'#d6426b',guild:'#8a5fd0',side:'#1d8f97',done:'#3a5478'}};
 export const MOMENTS={next:'Somebody’s waiting for you',begin:4.6,end:7.2,rank:4.6,join:4.6,foe:3.2,colors:{foe:['#7a1030','#ff5d5d'],begin:['#c8385f','#ff8a72'],end:['#c07a1c','#ffd069'],failed:['#3b4a78','#8da2d8'],join:['#5b3fae','#a58cf0'],rank:['#1b7f86','#74e2cf']}};   // seconds; [deep, bright] of the brush stroke

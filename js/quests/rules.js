@@ -10,6 +10,7 @@
 //   optional: offer:'sceneId'  a first talk before the quest is in the journal; a choice with do:{start:true} takes it on
 //             topic:'...'      what the hero asks about when one person has several quests (else the quest's name)
 //             tale:'...'       one line under the name in the journal
+// TOWNS (js/town/town.js): a step may have zone:'hoist' (it can only go on in that place) and a step or an ending may have fact:'name' (remembered in hero.story.done).
 // A STEP   { note:'journal line', at:[x,z] or 'npcId', talk:'sceneId', next:'stepId' }
 //   note may be a list [{when, text}, ...]: the first that fits. next too: [{when, to}, ...]. next may also name an ending.
 //   no talk: getting within `near` meters (3) of `at` is enough, then `next`. With a place AND a talk, the talk opens when he gets there.

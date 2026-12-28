@@ -16,12 +16,13 @@ import {FACTS} from '../../js/data/dungeons/checkroom.js';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..'),only=process.argv[2]||'';
 const LONGEST=220,BANNED=/\bferry|\bferryman|[\u{1F000}-\u{1FAFF}\u2600-\u27BF·]/iu;
 // How big each land is, in meters. When js/land/heights.js can say where he can walk, that is asked too.
-const LANDS={redmoon:{x:[-175,175],z:[-200,130]},demo:{x:[-20,20],z:[-20,20]}};
+const LANDS={redmoon:{x:[-175,175],z:[-200,130]},demo:{x:[-20,20],z:[-20,20]},hoist:{x:[-280,280],z:[-280,280]},newBellwake:{x:[-280,280],z:[-280,280]}};
 let bad=0,warned=0;const fail=t=>{console.log('BAD  '+t);bad++;},warn=t=>{console.log('look '+t);warned++;},ok=t=>console.log('ok   '+t);
 
 // ---- gather ----
 const files=[];(function walk(d){if(!fs.existsSync(d))return;for(const f of fs.readdirSync(d,{withFileTypes:true})){const p=path.join(d,f.name);if(f.isDirectory())walk(p);else if(f.name==='index.js')files.push(p);}})(path.join(root,'js/data/quests'));
 const people=path.join(root,'js/data/people');if(fs.existsSync(people))for(const f of fs.readdirSync(people))if(f.endsWith('.js'))files.push(path.join(people,f));
+for(const f of ['hoist','halfstorm']){const p=path.join(root,'js/data/town',f+'.js');if(fs.existsSync(p))files.push(p);}   // TOWNS: the people of the villages
 const quests=new Map(),scenes=new Map(),persons=new Map();
 const isStep=x=>x&&typeof x==='object'&&x.id;
 function sort(x,file){
@@ -30,10 +31,12 @@ function sort(x,file){
   const m=x.steps?quests:x.job!==undefined||x.look?persons:Array.isArray(x.lines)?scenes:null;if(!m)return;
   if(m.has(x.id)&&m.get(x.id)!==x)fail(x.id+': two things have this id ('+file+')');m.set(x.id,x);
 }
-for(const f of files){let m;try{m=await import(pathToFileURL(f));}catch(e){fail(path.relative(root,f)+' does not load: '+e.message);continue;}for(const v of Object.values(m))sort(v,path.relative(root,f));}
+for(const f of files){let m;try{m=await import(pathToFileURL(f));}catch(e){fail(path.relative(root,f)+' does not load: '+e.message);continue;}for(const v of f.includes('data/town')?[m.PEOPLE.map(({set,size,manner,day,spots,quick,child,...p})=>({at:[0,0],...p}))]/* TOWNS: their places are checked by tools/check-town.mjs */:Object.values(m))sort(v,path.relative(root,f));}
 const book=makeBook({quests:[...quests.values()],scenes:[...scenes.values()],people:[...persons.values()]});
 let walkable=null;try{const g=await import(pathToFileURL(path.join(root,'js/land/heights.js')));if(typeof g.walk==='function')walkable=g.walk;}catch{/* not there yet, or needs a page */}
 
+// TOWNS: facts that a step, an ending or a thing in the world sets (js/town/town.js)
+const TOWNFACTS=new Set(['hoist.trap','hoist.gate','crew.tess','crew.minnow',...[...quests.values()].flatMap(q=>[...Object.values(q.steps||{}),...Object.values(q.end||{})].map(s=>s.fact)).filter(Boolean)]);
 // ---- the words of a condition ----
 const picks=new Map(Object.entries(CHOICES).map(([k,v])=>[k,new Set(v.answers)]));
 const TOWER=(await import('../../js/data/tower/index.js')).SCENES;       // the tower's own talks (checked by spoken.mjs): their answers count here too
@@ -50,7 +53,7 @@ function cond(w,at){for(const [k,v] of Object.entries(w||{})){
   if(k==='member')for(const g of [].concat(v))if(!GUILDS[g])fail(at+': no such guild '+g);
   if(k==='rank'&&!GUILDS[v[0]]?.ranks[v[1]])fail(at+': no such guild rank '+v);
   if(k==='picked'&&(!picks.has(v[0])||v[1]!==undefined&&!picks.get(v[0]).has(v[1])))fail(at+': nobody ever answers '+v);
-  if(k==='done'&&!picks.has(v)&&!Object.values(FACTS).includes(v))fail(at+': nothing sets done '+v);
+  if(k==='done'&&!picks.has(v)&&!Object.values(FACTS).includes(v)&&!TOWNFACTS.has(v))fail(at+': nothing sets done '+v);
   if(k==='seen'&&!THINGS[v])fail(at+': no such rare event '+v);
   if(k==='cls')for(const c of [].concat(v))if(!CLASSES.includes(c))fail(at+': no such class '+c);
   if(k==='not')cond(v,at);if(k==='any')v.forEach(x=>cond(x,at));}}
@@ -66,7 +69,7 @@ function place(p,land,at){if(typeof p==='string'){if(!persons.has(p))fail(at+': 
 function gain(e,at){for(const f in e?.rep||{})if(!FACTIONS[f])fail(at+': no such faction '+f);for(const g of [e?.join,e?.guild])if(g&&!GUILDS[g])fail(at+': no such guild '+g);}
 
 // A name nobody knows is nearly always a typing mistake. trace, music and so on are notes for people.
-const KNOWN={quest:'id name giver land kind guild level needs steps end offer topic tale trace',step:'note at talk next near fight lost when end topic guide lead meanwhile with trace',ending:'memory rep reward pick join failed trace guild',
+const KNOWN={quest:'id name giver land kind guild level needs steps end offer topic tale trace call',step:'note at talk next near fight lost when end topic guide lead meanwhile with trace zone fact',ending:'memory rep reward pick join failed trace guild fact',
   scene:'id lines choices next trace',line:'who text voice sound when mood off',answer:'text when to do why hide counts',person:'id name job at face look voice lines when spots color hello head reach land trace',fight:'foe n at name boss hp until body'};
 const keys=(o,k,at)=>{for(const x in o||{})if(!KNOWN[k].split(' ').includes(x))fail(at+': unknown word `'+x+'`, do you mean one of: '+KNOWN[k]);};
 function fight(f,land,at){if(!f)return;keys(f,'fight',at+' fight');if(!ENEMIES[f.foe])fail(at+': no such enemy '+f.foe);if(f.at)place(f.at,land,at+' fight');if(f.name)text(f.name,at+' fight name');if(f.until&&f.until!=='knee')fail(at+': until can only be knee');if(f.boss&&!f.name)fail(at+': a boss fight needs a name');}
@@ -110,6 +113,7 @@ const copy=o=>JSON.parse(JSON.stringify(o));
 function pretend(h,when,deep=0){                                             // make a condition true, so a quest that needs a past gets one
   for(const [k,v] of Object.entries(when||{})){
     if(k==='level')h.lvl=Math.max(h.lvl,v);if(k==='gold')h.gold=Math.max(h.gold,v);if(k==='cls')h.cls=[].concat(v)[0];if(k==='branch')h.line={branch:v?'x':null};
+    if(k==='counted')((h.fame??={}).counts??={})[v[0]]=v[1];if(k==='hour')h.testHour=v[0];/* TOWNS */
     if(k==='beat')for(const d of [].concat(v))h.scaling.beaten[d]=['normal'];if(k==='seen')h.story.seen[v]=1;if(k==='done')h.story.done[v]=1;
     if(k==='picked'){h.story.picks[v[0]]=v[1]??[...(picks.get(v[0])||['x'])][0];h.story.done[v[0]]=1;}
     if(k==='met')h.story.met[v[0]]=v[1];if(k==='rep')h.rep[v[0]]=v[1];if(k==='member')join(h,[].concat(v)[0]);
@@ -137,7 +141,7 @@ function play(q){
   while(todo.length){
     if(++n>60000){warn(q.id+': too many ways to play it, stopped after '+n);break;}
     const {h,scene,why,prev}=todo.pop(),r=record(h,q.id);if(r)steps.add(r.step);r?.was?.forEach(s=>steps.add(s));if(r?.out)outs.add(r.out);
-    const key=JSON.stringify([scene,r?.step,r?.out,h.story.picks,h.rep,h.guilds,h.cls,h.line.branch,h.lvl,h.gold]);
+    const key=JSON.stringify([scene,r?.step,r?.out,h.story.done?.['hoist.trap']/* TOWNS */,h.story.picks,h.rep,h.guilds,h.cls,h.line.branch,h.lvl,h.gold]);
     if(prev!==undefined){if(!from.has(key))from.set(key,new Set());from.get(key).add(prev);}
     if(seen.has(key))continue;seen.add(key);where.set(key,(r?'step '+r.step:'the offer')+(scene?', in '+scene:''));if(r?.out)done.push(key);
     const push=x=>todo.push({...x,prev:key});
@@ -160,7 +164,7 @@ function play(q){
     const s=stepOf(q,r);
     if(s.talk){if(typeof s.at==='string'){if(!topics(book,h,s.at).some(t=>t.quest===q.id))fail(q.id+': '+s.at+' does not know about step '+r.step);}push({h:copy(h),scene:s.talk,why:'step '+r.step});}
     else if(s.at||s.fight)go({type:'at'});
-    else if(s.when){const c=copy(h);pretend(c,s.when);const was=record(c,q.id).step;settle(book,c);record(c,q.id).step===was&&active(c,q.id)?stuck.add('step '+r.step+' never stops waiting'):push({h:c,scene:null,why:'waiting'});}
+    else if(s.when){const c=copy(h);pretend(c,s.when);const was=record(c,q.id).step;settle(book,c,{hour:c.testHour});record(c,q.id).step===was&&active(c,q.id)?stuck.add('step '+r.step+' never stops waiting'):push({h:c,scene:null,why:'waiting'});}
     if(!s.talk&&!s.at&&!s.when&&!s.fight)stuck.add('step '+r.step+' has nothing to do');
   }
   for(const s in q.steps)if(!steps.has(s))fail(q.id+': nobody ever gets to step '+s);

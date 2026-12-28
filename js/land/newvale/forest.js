@@ -26,7 +26,7 @@ export function createForest(own) {
   // squares of the forest: whole ones are left out behind the camera and behind hills
   const cells = new Map(); for (const [k, q] of kinds.entries()) q?.list.forEach((p, i) => { const id = Math.floor(p.x / CELL) + ',' + Math.floor(p.z / CELL); if (!cells.has(id)) cells.set(id, { x: (Math.floor(p.x / CELL) + .5) * CELL, z: (Math.floor(p.z / CELL) + .5) * CELL, top: 0, low: 1e9, all: [], off: false }); const c = cells.get(id); c.all.push([k, i, p]); c.top = Math.max(c.top, p.y + q.T.tall * p.s); c.low = Math.min(c.low, p.y); });
   const list = [...cells.values()], hidden = behindHill(H), view = new THREE.Frustum(), PV = new THREE.Matrix4(), ball = new THREE.Sphere(), draws = kinds.filter(Boolean).flatMap(q => [q.wood, q.crown, q.far, q.farther, q.shade]), sun = new THREE.Vector3(...land.moon).normalize(), side = new THREE.Vector3(sun.z, 0, -sun.x).normalize(), over = new THREE.Vector3().crossVectors(sun, side); let turn = 0;
-  const bushes = createBushes({ ...own, paint }), pools = createPools({ root, land, H, eye });
+  const bushes = own.noBushes ? { frame() {} } /* HOIST */ : createBushes({ ...own, paint }), pools = createPools({ root, land, H, eye });
   return { cells: list, kinds, bushes, frame(cam) {
     const ex = cam.position.x, ey = cam.position.y + lift.base, ez = cam.position.z; eye.value.copy(cam.position); cam.updateMatrixWorld(); view.setFromProjectionMatrix(PV.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
     for (const d of draws) d.n = 0; turn++; const hx = own.player.position.x, hy = lift.heroY ?? ey, hz = own.player.position.z;

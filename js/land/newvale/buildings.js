@@ -28,6 +28,6 @@ export function createBuildings({ root, H, clock }) {
     meshes, ready: () => !left && masonryReady(),
     frame(cam) { for (const [near, far, [x, z], lod, shade] of pairs) { const d = Math.hypot(cam.position.x - x, cam.position.z - z); near.visible = d < lod; far.visible = !near.visible; shade.visible = d < Math.max(150, lod); }
       if (++tick % 12 === 1) for (const { o, all } of small) { let n = 0; for (const m of all) if (Math.hypot(m.elements[12] - cam.position.x, m.elements[14] - cam.position.z) < 165) o.setMatrixAt(n++, m); o.count = n; o.visible = n > 0; o.instanceMatrix.needsUpdate = true; } },          // small things farther off than that are a few dots,
-    update(dt) { for (const o of turning) o.rotation.z = (o.rotation.z - MILL.turn * dt) % (Math.PI * 2); },
+    update(dt) { for (const o of turning) o.rotation.z = (o.rotation.z - MILL.turn * dt * (o.userData.speed ?? 1)/* HOIST: it stops in one story */) % (Math.PI * 2); },
   };
 }

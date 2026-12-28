@@ -1,0 +1,24 @@
+// HOW TOWNSPEOPLE HOLD THEMSELVES, on top of the five free clips (js/packs/people.js): sitting, waving, hammering, pushing the big wheel, cheering, turning a head after somebody.
+// A pose bends bones a little after the clip has moved them. x = his side, y = up, z = where he looks. Angles in degrees. Pure except for the bones it is given.
+//   POSES[name](bend, B, t, k)      bend(bone, x, y, z, radians)   B = { chest, neck, head, legs: [thigh l, r, foot l, r], arms: [upper l, r, lower l, r, calf l, r] }   k = 0..1 how much of it
+const D = Math.PI / 180, S = Math.sin;
+const arm = (bend, B, side, fwd, out, elbow = 0, k = 1) => { const i = side === 'l' ? 0 : 1, m = i ? -1 : 1; if (out) bend(B.arms[i], 0, 0, 1, m * out * D * k); if (fwd) bend(B.arms[i], 1, 0, 0, -fwd * D * k); if (elbow) bend(B.arms[i + 2], 1, 0, 0, -elbow * D * k); };
+export const POSES = {
+  sit(b, B, t, k) { for (const i of [0, 1]) { b(B.legs[i], 1, 0, 0, -84 * D * k); b(B.arms[i + 4], 1, 0, 0, 82 * D * k); } arm(b, B, 'l', 34, -4, 42, k); arm(b, B, 'r', 34, -4, 42, k); },
+  eat(b, B, t, k) { POSES.sit(b, B, t, k); const u = Math.max(0, S(t * .9)) ** 3; arm(b, B, 'r', 30 * u, 0, 62 * u, k); b(B.head, 1, 0, 0, 8 * D * k); },
+  wave(b, B, t, k) { arm(b, B, 'r', 0, 142, 0, k); b(B.arms[3], 0, 0, 1, -(18 + 26 * S(t * 9)) * D * k); },
+  cheer(b, B, t, k) { const u = 8 * S(t * 11); arm(b, B, 'r', 0, 150 + u, 20, k); arm(b, B, 'l', 0, 150 - u, 20, k); },
+  hammer(b, B, t, k) { const c = t * 1.15 % 1, u = c < .62 ? c / .62 : 1 - (c - .62) / .38 * 1.0, e = u * u * (3 - 2 * u); b(B.chest, 1, 0, 0, (16 - 14 * e) * D * k); arm(b, B, 'r', 40 + 95 * e, 6, 30 + 40 * e, k); arm(b, B, 'l', 42, -6, 38, k); b(B.head, 1, 0, 0, 12 * D * k); },
+  push(b, B, t, k) { b(B.chest, 1, 0, 0, 24 * D * k); arm(b, B, 'l', 78, 4, 14, k); arm(b, B, 'r', 78, 4, 14, k); b(B.head, 1, 0, 0, -14 * D * k); },
+  mend(b, B, t, k) { POSES.sit(b, B, t, k); const u = S(t * 2.6); arm(b, B, 'r', 10 + 8 * u, 6 + 10 * u, 24 + 10 * u, k); arm(b, B, 'l', 14, 2, 22, k); b(B.head, 1, 0, 0, 18 * D * k); },
+  plane(b, B, t, k) { const u = S(t * 2.2); b(B.chest, 1, 0, 0, (30 + 6 * u) * D * k); arm(b, B, 'r', 56 + 16 * u, 4, 26 - 12 * u, k); arm(b, B, 'l', 60 + 14 * u, -2, 22 - 10 * u, k); },
+  sweep(b, B, t, k) { const u = S(t * 2.4); b(B.chest, 0, 1, 0, 14 * u * D * k); b(B.chest, 1, 0, 0, 10 * D * k); arm(b, B, 'r', 44, -6, 50, k); arm(b, B, 'l', 30, -4, 30, k); },
+  think(b, B, t, k) { arm(b, B, 'r', 28, -8, 118, k); b(B.head, 1, 0, 0, 8 * D * k); },
+  slump(b, B, t, k) { POSES.sit(b, B, t, k); b(B.chest, 1, 0, 0, 22 * D * k); b(B.neck, 1, 0, 0, 14 * D * k); b(B.head, 1, 0, 0, 16 * D * k); },
+  play(b, B, t, k) { arm(b, B, 'l', 46, 10, 74, k); arm(b, B, 'r', 34 + 8 * S(t * 12), 4, 62 + 12 * S(t * 12), k); b(B.head, 0, 0, 1, 6 * S(t * 3) * D * k); },
+  dance(b, B, t, k) { arm(b, B, 'r', 20, 60 + 30 * S(t * 6), 40, k); arm(b, B, 'l', 20, 60 - 30 * S(t * 6), 40, k); b(B.chest, 0, 1, 0, 16 * S(t * 3) * D * k); },
+  fight(b, B, t, k) { const u = Math.max(0, S(t * 5.2)); arm(b, B, 'r', 30 + 105 * u, 10, 40 * (1 - u), k); arm(b, B, 'l', 40, 10, 60, k); b(B.chest, 0, 1, 0, -20 * u * D * k); },
+  point(b, B, t, k) { arm(b, B, 'r', 82, 6, 4, k); },
+  duck(b, B, t, k) { b(B.chest, 1, 0, 0, 30 * D * k); arm(b, B, 'r', 60, 30, 100, k); arm(b, B, 'l', 60, 30, 100, k); b(B.head, 1, 0, 0, 22 * D * k); },
+};
+export const SITS = new Set(['sit', 'eat', 'mend', 'slump']);

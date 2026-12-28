@@ -44,7 +44,7 @@ import * as GAME from './index.js';import * as WORLD from '../world.js';import {
 const atlas=EDIT||EDITING||LAB?null:createAtlas({zone:ZONE,arena:ARENA,dungeon,player,hero:()=>G.hero, // MAP:
   ready:()=>G.running&&!!G.hero&&!st.dead&&!menuOpen()&&!$('treasure').open&&!$('hatch').classList.contains('on'), // MAP:
   pause:on=>{G.paused=on;G.running=!on&&!!G.hero&&!st.dead;if(on)saveNow();}}); // MAP:
-G.vale=NEW.soulDemo&&ZONE.id==='soulArena'?await (await import('../soulDemo/index.js')).createSoulDemo({...GAME,...WORLD,scene,player,camera,sfx,atlas})/* SOULDEMO: a small arena and two souls */:ZONE.openVale?(ZONE.land?.make==="newvale"?(await import("../land/newvale/index.js")).createNewVale:/* NEWVALE: */ZONE.land?.make==="bloom"?(await import("../land/bloom/index.js")).createBloomland:/* BLOOM: */ZONE.land?(await import("../land/land.js")).createLand:/* LAND: */(await import("../bellwake/vale.js")).createVale)({told:ZONE.land?await (await import("../land/story.js")).tells(ZONE.id):null,/* LAND: its people and quests */scene,player,camera,circles,st,enemies,banner,toast,sfx, // OPENWORLD:
+G.vale=NEW.soulDemo&&ZONE.id==='soulArena'?await (await import('../soulDemo/index.js')).createSoulDemo({...GAME,...WORLD,scene,player,camera,sfx,atlas})/* SOULDEMO: a small arena and two souls */:ZONE.openVale?(ZONE.land?.make==="hoist"?(await import("../land/hoist/index.js")).createHoist:/* HOIST: */ZONE.land?.make==="newvale"?(await import("../land/newvale/index.js")).createNewVale:/* NEWVALE: */ZONE.land?.make==="bloom"?(await import("../land/bloom/index.js")).createBloomland:/* BLOOM: */ZONE.land?(await import("../land/land.js")).createLand:/* LAND: */(await import("../bellwake/vale.js")).createVale)({told:ZONE.land?await (await import("../land/story.js")).tells(ZONE.id):null,/* LAND: its people and quests */scene,player,camera,circles,st,enemies,banner,toast,sfx, // OPENWORLD:
   bossScene,boss:()=>G.boss, // VESPERLOCK: the door scene and whether he is up (js/bellwake/shutGate.js)
   atlas, // MAP: give the chart access to this journey
   hero:()=>G.hero,save:saveNow,enter:travel.enter, // OPENWORLD: door discovery and run transfer
@@ -76,7 +76,7 @@ G.stories=NEW.bossStories&&!EDIT&&!EDITING&&!LAB?(await import('../stories/bossS
   isFree:()=>G.running&&!G.paused&&!st.dead&&!menuOpen()&&!bossScene.active&&!(G.bannerT>0)&&!titleHolds()&&!coverUp()&&!document.querySelector('dialog[open],#inv.open')&&!document.documentElement.classList.contains('qTalking')&&!enemies.some(e=>!e.dead&&!e.calm&&Math.hypot(e.g.position.x-player.position.x,e.g.position.z-player.position.z)<14)}):null;   // STORIES: who the boss was
 G.ambience=G.vale&&ZONE.openVale&&!ZONE.land&&NEW.valeSounds&&!EDIT?(await import('../audio/ambience.js')).createAmbience({player,foes:()=>enemies,demo:NEW.demo,here:()=>G.hero&&!G.film&&!coverUp()&&!document.body.classList.contains('inMenu')}):null;   // VALE SOUNDS: birds, wind and water
 if(NEW.controller)(await import('../controls/padRun.js')).padRun.join(G.pad=(await import('./pad.js')).createPadPlay());   // CONTROLLER: the buttons in the world
-if(NEW.openCamera&&(ZONE.id==='bloomland'||ZONE.id==='newBellwake'/* NEWVALE */||NEW.soulDemo&&ZONE.id==='soulArena'/* SOULDEMO */||NEW.openKeep&&!!ZONE.map&&ZONE.id==='drownedKeep')&&!coop.on&&!EDIT&&!EDITING&&!LAB)G.open=(await import('../openCamera/index.js')).createOpen({...GAME,...WORLD,scene,camera,renderer,sfx,coop,NEW,openPause:(await import('../menus.js')).openPause});   // OPENCAM
+if(NEW.openCamera&&(ZONE.id==='bloomland'||ZONE.id==='newBellwake'/* NEWVALE */||ZONE.id==='hoist'/* HOIST */||NEW.soulDemo&&ZONE.id==='soulArena'/* SOULDEMO */||NEW.openKeep&&!!ZONE.map&&ZONE.id==='drownedKeep')&&!coop.on&&!EDIT&&!EDITING&&!LAB)G.open=(await import('../openCamera/index.js')).createOpen({...GAME,...WORLD,scene,camera,renderer,sfx,coop,NEW,openPause:(await import('../menus.js')).openPause});   // OPENCAM
 if(NEW.newScreens&&G.open)G.screens=(await import('../screens/fightScreen.js')).createFightScreen({G,st,O:G.open,heroBar:GAME.heroBar,toast,menuOpen});   // SCREENS
 startGame();
 heroOnIsland.at=player.position;   // ISLAND: so tall things can open a view on the hero
@@ -93,6 +93,7 @@ reportFacts(()=>{const P=player.position,n=enemies.filter(e=>!e.dead).length,gl=
   ['Where',G.hero?`${ZONE.name}${NEW.demo?', demo':''} (${Math.round(P.x)}, ${Math.round(P.z)})`:'the title screen'],
   ...(G.hero?[['Hero',`${CLASSES[G.hero.cls||'warrior']?.name}, level ${st.lvl}, health ${Math.round(st.hp)} of ${Math.round(st.maxHp)}${st.dead?', down':''}`],['Enemies nearby',n+(G.boss?', fighting '+G.boss.def.name:'')]]:[]),
   ['Two players',coop.on?(coop.host?'yes, hosting':'yes, joined'):'no'],['Graphics',`${graphics.high?'High':'Low'}, ${card?gl.getParameter(card.UNMASKED_RENDERER_WEBGL):'unknown card'}`]];});
+if(NEW.hoist&&!coop.on&&!EDIT)G.fame=(await import('../fame/watch.js')).createWatch({G});   // FAME: what he does is remembered, and towns talk about it
 // FPS METER: F8 or ?fps (js/graphics/fpsMeter.js)
 let meter=null;const meterOn=yes=>{try{localStorage.setItem('tf_fps',yes?'1':'0');}catch{/* storage blocked */}if(meter)meter.show(yes);else if(yes)import('../graphics/fpsMeter.js').then(m=>{meter=m.fpsMeter;meter.show(true);});};
 addEventListener('keydown',e=>{if(e.code==='F8'&&!e.repeat){e.preventDefault();meterOn(!meter?.on);}});
@@ -167,6 +168,7 @@ function frame(_,hidden){if(!coverUp())/* OPENCAM: behind the loading screen thi
   G.boatTrip?.update(dt);   // ISLAND: before the camera, which follows the hero on board
   bossScene.hands();updateCamera(dt);   // BOSS SCENES
   updateHeroMark(G.running&&!G.paused?dt:0);updateHeroShadow();   // HERO MARK: after the camera
+  G.fame?.update(dt); // FAME
   G.favors.update(dt); // FAVORS: after the camera has moved, before the picture
   G.demo?.update(dt);G.demo?.frame(camera); // DEMO: people, quests, the talk's camera
   G.vale?.vista(camera);

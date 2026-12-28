@@ -11,7 +11,7 @@ export const TRACKS = {
   captain: { file: 'assets/audio/music/captain.mp3', loopStart: 0, title: 'The Drowned Captain', here: false },
 };
 // Which track each zone plays. Zones that are not listed (levels built in the editor) use their kind.
-export const BY_ZONE = { applebellGreen: 'town', startIsland: 'town', bellwake: 'vale', drownedKeep: 'keep', iceCaverns: 'ice', crystalCavern: 'ice' };
+export const BY_ZONE = { applebellGreen: 'town', startIsland: 'town', hoist: 'town', bellwake: 'vale', drownedKeep: 'keep', iceCaverns: 'ice', crystalCavern: 'ice' };
 export const BY_KIND = { town: 'town', combat: 'keep' };
 // Bosses with a song of their own (ids as in js/data/enemies.js). It starts with his entrance and ends when he falls or the fight starts over.
 export const BY_BOSS = { captain: 'captain' };

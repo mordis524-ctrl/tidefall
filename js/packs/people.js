@@ -1,7 +1,7 @@
 // BACKGROUND PEOPLE from free packs: six bodies, one file of moves for all of them, colors from js/data/packPeople.js. Looks only.
 //   const folk = await createPackPeople({ scene, people: [{ look: 'oldman', set: 0, at: [x, z], face: 0 }] });
 //   folk.list[0].play('stand' | 'arms' | 'walk' | 'stroll' | 'talk')      folk.update(dt)      folk.dispose()
-// Nothing in the game loads this file yet (see docs/PACKS.md).
+// alive: true gives more bones to bend (poses, looking around): js/town/bodies.js. See docs/PACKS.md, docs/TOWNS.md.
 import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'; import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'; import { clone } from 'three/addons/utils/SkeletonUtils.js';
 import { outlineSkinned, toonOf } from '../core.js'; import { PACK_PEOPLE, PARTS, PEOPLE_FOLDER, PEOPLE_MOVES } from '../data/packPeople.js';
@@ -33,15 +33,17 @@ export async function createPackPeople({ scene, people, ink = true }) {
   const moves = await packMoves(), list = await Promise.all(people.map(async p => {
     const def = PACK_PEOPLE[p.look], src = await packBody(p.look, p.set || 0), root = new T.Group(), body = src.root; body.scale.multiplyScalar(src.tall * (p.size || 1)); root.add(body); if (ink) outlineSkinned(body);
     root.position.set(p.at?.[0] || 0, p.y || 0, p.at?.[1] || 0); root.rotation.y = p.face || 0; scene.add(root);
-    const mixer = new T.AnimationMixer(body), clips = fitMoves(body, moves), bones = ['spine_01', 'spine_02', 'spine_03', 'neck_01', 'Head'].map(n => body.getObjectByName(n)), legs = ['thigh_l', 'thigh_r', 'foot_l', 'foot_r'].map(n => body.getObjectByName(n)), bent = [...(def.stoop ? bones : []), ...legs]; let now = null, name = '', still = 1;
-    const me = { def, root, body, mixer, get doing() { return name; },
+    const mixer = new T.AnimationMixer(body), clips = fitMoves(body, moves), bones = ['spine_01', 'spine_02', 'spine_03', 'neck_01', 'Head'].map(n => body.getObjectByName(n)), legs = ['thigh_l', 'thigh_r', 'foot_l', 'foot_r'].map(n => body.getObjectByName(n)), arms = p.alive ? ['upperarm_l', 'upperarm_r', 'lowerarm_l', 'lowerarm_r', 'calf_l', 'calf_r'].map(n => body.getObjectByName(n)) : [], bent = [...(def.stoop || p.alive ? bones : []), ...legs, ...arms]; let now = null, name = '', still = 1;
+    if (p.head) bones[4].scale.setScalar(p.head);          // TOWNS: children have bigger heads
+    const me = { def, root, body, mixer, bones: { chest: bones[2], neck: bones[3], head: bones[4], legs, arms }, after: null /* TOWNS: (turn) => bends more bones after the clip, js/town/poses.js */, get doing() { return name; },
       play(n, soft = .3) { if (n === 'walk') n = def.walk; if (n === name || !clips[n]) return me; const a = mixer.clipAction(clips[n]); a.reset().setEffectiveTimeScale(def.pace * (p.pace || 1)).setEffectiveWeight(1).play(); if (now) now.crossFadeTo(a, soft, false); else a.time = Math.random() * clips[n].duration; now = a; name = n; return me; },
       // The mixer leaves a bone alone when its turn has not changed. So every bone we bend goes back to where the mixer had it first.
       update(dt) {
         for (const b of bent) if (b.userData.was) b.quaternion.copy(b.userData.was); mixer.update(dt); for (const b of bent) (b.userData.was ??= new T.Quaternion()).copy(b.quaternion);
         body.updateMatrixWorld(true); root.getWorldQuaternion(R0); still += ((/walk|stroll/.test(name) ? 0 : 1) - still) * Math.min(1, dt * 5);
         if (def.stoop) bones.forEach((b, i) => turn(b, AX.set(1, 0, 0), def.stoop * Math.PI / 180 * LEAN[i]));
-        const c = (def.legs || 0) * Math.PI / 180 * still; legs.forEach((b, i) => turn(b, AX.set(0, 0, 1), c * (i < 2 ? 1 : -1) * (i % 2 ? 1 : -1)));
+        const c = (def.legs || 0) * Math.PI / 180 * (me.sitting ? 0 : still); legs.forEach((b, i) => turn(b, AX.set(0, 0, 1), c * (i < 2 ? 1 : -1) * (i % 2 ? 1 : -1)));
+        me.after?.((b, x, y, z, a) => turn(b, AX.set(x, y, z), a));
       } };
     return me.play(p.do || def.idle);
   }));

@@ -52,6 +52,7 @@ export function killEnemy(e){
   if(e.def?.boss&&!coop.guest&&dungeon?.spared?.(e))return;   // DUNGEON MAPS: the Ice Giant goes under the ice instead
   if(e.def?.boss&&!coop.guest&&bossScene.die(e))return;   // BOSS SCENES: his death scene first, then this again
   if(coop.on&&!coop.fell(e))return;   // CO-OP: the host tells the friend; the friend's browser only does this when told
+  G.fame?.killed(e);   // FAME: js/fame/watch.js
   bareBody(e);   // STATUS: over at once, and his own paint back before a death scene copies it
   treeCombat.onKill(e);   // SKILLTREE: Second Wind
   if((e.elite||e.rare)&&marks.has('brightSpoils'))markLooks.dim();   // TIDEMARKS: its gold lights need a calm drop behind them
@@ -75,4 +76,4 @@ export function hurtPlayer(d,src,noRoll){if(st.dodge&&!st.dead&&!noRoll){marks.o
   if(st.dr>0)d=Math.max(1,Math.round(d*(1-st.dr)));   // BALANCE: class armor (Warrior, Summoner, Emperor/Frostweaver forms)
   if(G.demo)d=G.demo.guard(d);/* DEMO */d=marks.onHurt(d);if(!d)return;   // TIDEMARKS: Grudge, Second Wind, Not Yet
   st.hp-=d;souls.onHurt(d);if(src){elites.onHitPlayer(src,d);ailment(src);/* STATUS: ?new=heroAilments */}   // SOULS: Frost Burst, Undying Tide · ELITES: Frostbound, Bloodthirsty
-  num('-'+d,player.position,'hurt');sfx('hurt');if(st.hp<=0){st.hp=0;if(G.vale?.fall?.()||G.demo?.fall())return;/* LAND: a fight that ends on one knee */G.run.died=true;if(coop.on){coop.goDown();return;}/* CO-OP: a friend can raise you */st.dead=true;sfx('death');$('dead').style.display='grid';bossScene.fell()||dungeon?.fell?.();/* BOSS SCENES: back at his door in a moment · DUNGEON MAPS: or at the door of this room */resetStreak(st.streak);/* COMBO */}}
+  num('-'+d,player.position,'hurt');sfx('hurt');if(st.hp<=0){st.hp=0;if(G.vale?.fall?.()||G.demo?.fall())return;/* LAND: a fight that ends on one knee */G.run.died=true;G.fame?.fell();/* FAME */if(coop.on){coop.goDown();return;}/* CO-OP: a friend can raise you */st.dead=true;sfx('death');$('dead').style.display='grid';bossScene.fell()||dungeon?.fell?.();/* BOSS SCENES: back at his door in a moment · DUNGEON MAPS: or at the door of this room */resetStreak(st.streak);/* COMBO */}}

@@ -30,6 +30,7 @@
 //     shop(person)->{ask, sign, open(line)}|null,   somebody who sells: `ask` = what he says to see it, `sign` = the trade when there is something new
 //     pages()->[{name, open()}],           more tabs for the journal that open a page of their own
 //     pause(on),                          the journal opened or closed
+//     now()->{hour}, tells(person)->{who,id,text,once}|null   TOWNS: the hour of the town's clock, and something this person says before their own lines (js/town/town.js)
 //     onEvent(event) });                  every event of rules.js, for the world to answer (a lamp goes out...)
 //
 //   quests.update(dt)                     every frame
@@ -56,7 +57,7 @@ const REACH=2.3,HEAD=1.5;                                         // meters: how
 export function createQuests(o){
   const {scene,player,hero,camera,sfx=()=>{},toast=()=>{},save=()=>{},walkTo=()=>{},place=(x,z)=>[x,0,z],give=()=>{}}=o;
   questState(hero);
-  const book=makeBook(o),now=()=>({zone:o.zone,t:Date.now(),coop:!!o.coop}),lines=(o.people||[]).flatMap(p=>(p.lines||[]).map((l,i)=>({who:p.id,id:p.id+'.'+i,...(typeof l==='string'?{text:l}:l)})));
+  const book=makeBook(o),now=()=>({zone:o.zone,t:Date.now(),coop:!!o.coop,...o.now?.()/* TOWNS: the hour of its clock */}),lines=(o.people||[]).flatMap(p=>(p.lines||[]).map((l,i)=>({who:p.id,id:p.id+'.'+i,...(typeof l==='string'?{text:l}:l)})));
   const bodies=new Map(),lights=new Map(),guide=trail(scene),ring=placeMark(scene),talk=createTalk({sfx});
   const journal=createJournal({book,hero,sfx,now,pause:o.pause,pages:o.pages,track(id){hero.questsTracked=id;save();refresh(true);}});
   const moments=createMoments({sfx,banner:o.banner,toast,openJournal:()=>api.openJournal()});
@@ -113,7 +114,7 @@ export function createQuests(o){
       const b=bodies.get(p.id),st=stand.get(p.id)||standsAt(hero,p,now());if(!b)continue;b.userData.stand=st;
       if(p.id===rival&&o.ownBody){b.visible=true;b.userData.fought=true;continue;}                // js/land/duels.js moves them now
       const was=b.visible;b.visible=here(p);let x=b.position.x,z=b.position.z;const along=!inTalk()&&b.visible&&follows(p);
-      let to=call||st.at,speed=call||expects(p.id)?4.2:2.3,stop=.08;if(along){const d=Math.hypot(P.x-x,P.z-z);to=[P.x,P.z];stop=1.9;speed=Math.min(6.5,2.3+Math.max(0,d-2.4)*1.6);}
+      let to=call||st.at,speed=call?4.2:p.pace||(expects(p.id)?4.2:2.3)/* TOWNS: a stroll */,stop=.08;if(along){const d=Math.hypot(P.x-x,P.z-z);to=[P.x,P.z];stop=1.9;speed=Math.min(6.5,2.3+Math.max(0,d-2.4)*1.6);}
       const off=o.apart?.(p.id,to,[x,z]);if(off){to=off;speed=5;stop=.08;}                                  // a big fight: everybody steps back
       b.userData.along=along;
       // the other side of a door: walk to it when he can see that, then be there
@@ -122,7 +123,7 @@ export function createQuests(o){
       if(l>stop&&(!inTalk()||call||p!==with_&&!cast.has(p.id))){
         const lost=l>(along?18:26)&&Math.hypot(P.x-x,P.z-z)>16;               // far away and nobody looks: simply be there
         if(lost&&was&&!along&&!b.userData.new&&unseen(b,p,x,z,to,dt)){}
-        else if(!was||lost||b.userData.new){b.position.x=along?P.x-1.6:to[0];b.position.z=along?P.z+1.2:to[1];b.rotation.y=st.face;}
+        else if(!was&&!b.userData.fromDoor/* TOWNS: he was at home and comes out of his door */||lost||b.userData.new){b.position.x=along?P.x-1.6:to[0];b.position.z=along?P.z+1.2:to[1];b.rotation.y=st.face;}
         else{const way=o.path?.([x,z],to,p.id)?.[1];if(b.userData.late)speed=Math.max(speed,4.4);if(way){dx=way[0]-x;dz=way[1]-z;l=Math.hypot(dx,dz)||1;}const s=Math.min(l,speed*dt);b.position.x+=dx/l*s;b.position.z+=dz/l*s;walking=true;}
       }
       if(!walking)b.userData.late=false;b.userData.new=false;b.position.y=place(b.position.x,b.position.z)[1];
@@ -200,7 +201,7 @@ export function createQuests(o){
       talk.open({...opts,land:book.quests.get(topic.quest)?.land||o.zone,ahead,scene:first,onChoose:i=>send({type:'choose',scene:talk.state.scene,choice:i}),onOver:()=>send({type:'over',scene:talk.state.scene})});
       return;
     }
-    const m=meanwhile(book,hero,p.id),l=m?null:lineFor(lines,hero,p.id,now()),text=m||l?.text,shop=sells(p);
+    const m=meanwhile(book,hero,p.id),l=m?null:o.tells?.(p)/* TOWNS: what they have heard about you */||lineFor(lines,hero,p.id,now()),text=m||l?.text,shop=sells(p);
     // a shop: what they always say is the greeting at the counter; something new is told here first, and then he may look
     if(shop&&!m&&!l?.once){if(l){heard(hero,l);save();}stop();shop.open(l?words(l.text,hero):null);return;}
     if(!text)return stop();if(l){heard(hero,l);save();}
@@ -226,7 +227,7 @@ export function createQuests(o){
     if(calling())return null;const open=[...book.quests.values()].filter(q=>active(hero,q.id));
     return open.find(q=>q.id===hero.questsTracked)||open.sort((a,b)=>(record(hero,b.id).t||0)-(record(hero,a.id).t||0))[0]||null;
   }
-  function goal(q){if(!q)return wanted();const s=q&&stepOf(q,record(hero,q.id)),P=player.position;if(s?.lead&&!s.at)return o.through?.([P.x,P.z],s.lead)==null?{at:s.lead,person:false}:null;if(!s?.at||s.guide===false)return null;
+  function goal(q){if(!q)return wanted();const s=q&&stepOf(q,record(hero,q.id)),P=player.position;if(s?.zone&&s.zone!==o.zone)return null;if(s?.lead&&!s.at)return o.through?.([P.x,P.z],s.lead)==null?{at:s.lead,person:false}:null;if(!s?.at||s.guide===false)return null;
     if(typeof s.at==='string'){const p=book.people.get(s.at);if(!p)return null;return {at:home(p)||comes(p.id)?flat(p):(stand.get(p.id)||standsAt(hero,p,now())).at,person:true};}return {at:s.at,person:false};}
   function refresh(loud){
     for(const p of o.people||[])lights.get(p.id).show(lightOf(p));
@@ -282,7 +283,7 @@ export function createQuests(o){
       if((news-=dt)<0){news=.5;const ev=settle(book,hero,now());if(ev.length)take(ev);else for(const q of o.people||[]){lights.get(q.id).show(lightOf(q));if(!talk.on&&here(q)&&dist(q)<14)for(const t of topics(book,hero,q.id,now()))recorded.prepare(book.quests.get(t.quest).land,[t.scene]);}}
       const q=tracked(),g=goal(q);
       // he got to a place the step names
-      for(const id in hero.quests){const x=book.quests.get(id),s=x&&stepOf(x,record(hero,id));if(!s||!Array.isArray(s.at)||busy||talk.on||waiting.length||calm>0)continue;
+      for(const id in hero.quests){const x=book.quests.get(id),s=x&&stepOf(x,record(hero,id));if(!s||!Array.isArray(s.at)||s.zone&&s.zone!==o.zone/* TOWNS: a story in two places */||busy||talk.on||waiting.length||calm>0)continue;
         const far=Math.hypot(p.x-s.at[0],p.z-s.at[1]),key=id+'/'+record(hero,id).step;if(far>(s.near||3)*1.4&&arrived===key)arrived=null;
         if(far<=(s.near||3)&&arrived!==key){arrived=key;quest=id;take(act(book,hero,{type:'at',quest:id},now()));}}
       people(dt);
@@ -314,6 +315,8 @@ export function createQuests(o){
       look.set(look.x+(tx-look.x)*a,look.y+(ty-look.y)*a,look.z+(tz-look.z)*a);cam.set(cam.x+(tx+nx-cam.x)*a,cam.y+(ty+up-cam.y)*a,cam.z+(tz+nz-cam.z)*a);o.within?.(cam);return true;
     },
     state(){const q=tracked();return {talk:talk.state,tracked:q&&{id:q.id,...record(hero,q.id)},quests:hero.quests,rep:hero.rep,guilds:hero.guilds,lights:Object.fromEntries([...lights].map(([id,l])=>[id,l.kind])),fighting,journal:journal.on};},
+    // TOWNS: something to read (the story rope in a tavern): the storyteller says it line by line, nothing in a quest moves
+    tale(list){if(talk.on||!list.length)return;sfx('turn');with_=null;talk.open({...options(null),scene:{id:null,lines:list.map(text=>({who:null,text})),choices:[]},onOver:()=>{stop();refresh();}});},
     act:send,refresh,get focus(){return k>.02?at:null;},                       // what the camera looks at while people talk
     dispose(){talk.close();for(const l of lights.values())l.dispose();guide.dispose();ring.dispose();moments.dispose();journal.dispose();talk.dispose();}
   };
