@@ -4,7 +4,7 @@
 **The card:** his idea, dark and cloudy on top, pink and beautiful below. tools/atelier/zone_titles/place_halfstorm.py (`make.py halfstorm`), the castle in it is the real model (unpack.mjs).
 
 A full redesign of the first land, made for the camera behind the hero. Switch `newBellwake`, **off for everybody**. The old Bellwake (`js/zones/bellwake.js`) stays exactly as it is. Zone id `newBellwake`, code word in shared files `NEWVALE`.
-**Status: step 1 (shape), step 2 (beauty), the touch-up and step 3 (life) are built. Everything waits for his walk. The six monsters' own sculpts are still missing.**
+**Status: step 1 (shape), step 2 (beauty), the touch-up and step 3 (life) are built, with the six monsters' own bodies. Everything waits for his walk.**
 **To play:** `?play&zone=newBellwake&lvl=10&new=nearAll,newBellwake`. `&spot=<id>` starts somewhere else (ids: `spots` in land.js, for example `cave`, `inCave`, `clearing`, `castle`, `keep`, `keepShore`, `mill`, `inGrotto`, `hollow`).
 
 ## The owner's words (Dec 26)
@@ -75,8 +75,7 @@ Shown to him on Dec 26, 3 pm. **He gives his go by pasting the start text into a
 4. **The opening** "doesn't show off enough stuff". **Decided (11:13 pm):** the butterfly never flies up to the castle ("people will think that is where they should" go), and the Keep isn't shown off. Built: `TOUR` in arrival.js, 27 s, the normal opening now: castle under the storm from far away with one lightning, then the butterfly leads over the forest, mill and falls with the name, meadow, beach, and lands on the pier where the hero starts, the shore toward the village behind it. Not in the picture, on purpose: Keep, grotto, Mistralune's clearing, the hero. The old flight: `&arrival=old`.
 
 ## Step 3, the life: built Dec 27, evening (switch `valeLife`, comes on with `newBellwake`, `&old=valeLife` = without)
-**Missing: the six sculpts.** halfstorm-enemies.zip never reached the building chat (it can't open tidefall-inbox). Until then the camps stay empty; `&standins` lets the cavern's creatures (assets/models/blender/cavern/) play the parts, for tests only.
-**When the files are here:** 1. `KIT=<folder with @gltf-transform> node tools/land/foePack.mjs <in.glb> assets/models/blender/newvale/foes/<pincher|gullet|rammer|snatcher|rotjaw|cur>.glb` 2. names into `HAVE` in js/data/land/newvale/foes.js 3. compare the clip names with `VALE_BODIES` there (states -> clip, share of the clip) and the fixes in the table below 4. `node tools/open/valelife.mjs <folder> <camps> <level>`, FIGHT=14 = with a fight.
+**The six sculpts are in** (Dec 27, night; ChatGPT's, assets/models/blender/newvale/foes/, 250 to 375 KB each). Fixed in code, by numbers in `VALE_BODIES`: legs swing farther (`stride`), a bob and a lean in every run, the crab ends on its back, the pelican's stone only shows when it flies, Rotjaw tucks in head, tail and legs and sinks until only the log is seen (`tuck`), the Cur is brighter with a pale edge and red eyes (`paint`). To look at them: halfstorm-creatures-test.html?look, pictures: tools/open/valelook.mjs. Another sculpt: tools/land/foePack.mjs. `&standins` still borrows the cavern's creatures.
 | What | Where |
 |---|---|
 | Who lives where, levels, who is peaceful | js/data/land/newvale/camps.js (camps themselves: js/land/camps.js) |

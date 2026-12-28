@@ -18,8 +18,10 @@ export function fetchVale(kind) {
 }
 const paints = new Map();
 function paintOf(m, how) {          // one paint for everybody of a kind: drawn once under the loading screen, never built in a fight
-  const id = m.uuid + (how || ''); if (paints.has(id)) return paints.get(id); let t = toonOf(m);
-  if (how === 'pearl') { t = t.clone(); t.map = null; t.color.set('#f6e6f2'); t.emissive.set('#8a6ab0'); t.emissiveIntensity = .28; }
+  const id = m.uuid + JSON.stringify(how || 0); if (paints.has(id)) return paints.get(id); let t = toonOf(m).clone(); if (m.map) t.map = m.map;
+  if (how?.pearl) { t.map = null; t.color.set('#f6e6f2'); t.emissive.set('#8a6ab0'); t.emissiveIntensity = .28; how = { rim: '#ffd8f4', edge: .7 }; }
+  if (how) { const u = { vLift: { value: how.lift || 1 }, vRim: { value: new THREE.Color(how.rim || '#ffffff') }, vEdge: { value: how.edge || 0 }, vEyes: { value: how.eyes || 0 } };
+    t.onBeforeCompile = sh => { Object.assign(sh.uniforms, u); sh.fragmentShader = 'uniform float vLift,vEdge,vEyes; uniform vec3 vRim;\n' + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n float vHot=smoothstep(.10,.30,diffuseColor.r-1.9*max(diffuseColor.g,diffuseColor.b)); diffuseColor.rgb*=vLift;').replace('#include <opaque_fragment>', '{ float e=1.-abs(dot(normalize(normal),normalize(vViewPosition))); outgoingLight+=vRim*smoothstep(.45,1.,e)*vEdge*.6; outgoingLight+=diffuseColor.rgb*vHot*vEyes; }\n#include <opaque_fragment>'); }; t.customProgramCacheKey = () => 'vale-foe'; }
   t.shadowSide = THREE.DoubleSide; paints.set(id, t); return t;
 }
 export function valeBody(kind) {
@@ -29,7 +31,10 @@ export function valeBody(kind) {
     man.add(g); outlineSkinned(g); g.traverse(o => { if (o.userData.ol) { o.userData.painted = true; o.frustumCulled = false; } }); mixer = new THREE.AnimationMixer(g);
     for (const c of Object.values(src.clips)) { const a = mixer.clipAction(c); a.play(); a.setEffectiveWeight(0); acts[c.name.toLowerCase().replace(/^.*\|/, '')] = a; } for (const o of stones) o.visible = false;
   }
-  const go = (n, to, dt, rate = 10) => ease[n] = ease[n] == null ? to : ease[n] + (to - ease[n]) * Math.min(1, dt * rate);
+  const limbs = [], tucked = []; if (src) man.traverse(o => { if (!o.isBone) return; if (B.stride && /(Thigh|Shin|Foot|Arm|Wrist|Tip|Leg|Tail|Chain)/.test(o.name)) limbs.push({ o, q: o.quaternion.clone() }); if (B.tuck?.test(o.name)) tucked.push({ o, s: o.scale.clone() }); });
+  const qa = new THREE.Quaternion(), qb = new THREE.Quaternion();
+  function swing(k) { for (const { o, q } of limbs) { qa.copy(q).invert().multiply(o.quaternion); if (qa.w < 0) qa.set(-qa.x, -qa.y, -qa.z, -qa.w); const a = 2 * Math.acos(Math.min(1, qa.w)), s = Math.sin(a / 2); if (s < 1e-4) continue; qb.setFromAxisAngle(ax.set(qa.x / s, qa.y / s, qa.z / s), a * k); o.quaternion.copy(q).multiply(qb); } }
+  const ax = new THREE.Vector3(), go = (n, to, dt, rate = 10) => ease[n] = ease[n] == null ? to : ease[n] + (to - ease[n]) * Math.min(1, dt * rate);
   function clip(name, dt, { at, rate = 1, blend = 11 } = {}) {
     let a = acts[name]; if (!a) a = acts.idle || Object.values(acts)[0]; if (!a) return; if (a !== now) { if (at === undefined && now) a.time = a.time || 0; now = a; }
     for (const b of Object.values(acts)) { const w = b.getEffectiveWeight(), to = b === a ? 1 : 0; b.setEffectiveWeight(w + (to - w) * Math.min(1, dt * blend)); b.timeScale = b === a && at === undefined ? rate : 0; }
@@ -42,6 +47,8 @@ export function valeBody(kind) {
     else if (M.length > 2) clip(M[0], dt, { at: M[1] + (M[2] - M[1]) * k, blend: 24 }); else clip(M[0], dt, { rate: M[1] ?? 1 });
     // what the clips leave out: weight. A step pushes him up, he leans into a run and rolls from foot to foot
     const run = go('run', s === 'charge' || s === 'leap' ? 1.25 : walks ? v : 0, dt), w = t * (B.beat || 11) * (.6 + .5 * run), sink = go('sink', s === 'hidden' ? f.sink || 0 : s === 'dig' ? k * .9 : 0, dt, s === 'hidden' ? 5 : 16);
+    if (limbs.length && run > .05 && (walks || s === 'charge' || s === 'leap')) swing(1 + (B.stride - 1) * Math.min(1, run));          // the clips take small steps: legs swing farther the faster he goes
+    if (tucked.length) { const h = go('tuck', s === 'hidden' ? 0.02 : 1, dt, s === 'hidden' ? 5 : 13); for (const { o, s: z } of tucked) o.scale.copy(z).multiplyScalar(h); }
     man.position.set(0, Math.abs(S(w)) * (B.bob || 0) * run - sink * B.tall, 0); man.rotation.set((B.lean || 0) * run + (B.pitch || 0) * S(w * 2) * run, 0, (B.roll || 0) * S(w) * run + (s === 'dizzy' || s === 'stuck' ? .10 * S(t * 9) : 0) + (s === 'dig' ? .12 * S(t * 40) : 0));
     return b;
   }
