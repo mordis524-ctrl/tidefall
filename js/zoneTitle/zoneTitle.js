@@ -7,7 +7,7 @@
 // Test links: ?play and ?coopLocal show no title unless you add &title=1 (big) or &title=2 (small).
 // This file is loaded before the world, so it must never import js/world.js or js/game/*.
 import { ZONE_TITLES, TITLE_TIME } from '../data/zoneTitles.js';
-import { NEW } from '../data/newLooks.js';
+import { NEW } from '../data/newLooks.js'; import { DEMO } from '../data/evershore.js';
 import { graphics } from '../graphics/preferences.js';
 import { sfx } from '../audio.js';
 import { up as loadingUp } from '../ui/loading.js';
@@ -76,7 +76,7 @@ export async function openEarly(coop = null) {
   if (!titled(zone)) return;
   let kind = null;
   if (coop) { const key = 'tf_title_' + coop.code + zone; let had = false; try { had = !!sessionStorage.getItem(key); sessionStorage.setItem(key, '1'); } catch (e) { /* storage blocked */ } kind = ASKED === '2' || had ? 'small' : 'big'; }   // a refresh gets the short one
-  else if (P.has('travel')) { let h = null; try { h = JSON.parse(localStorage.getItem(NEW.demo ? 'tf_demo_v1' : 'tf_save_v1')).heroes[P.get('travel')]; } catch (e) { /* no save */ } if (h) kind = wants(zone, h); }
+  else if (P.has('travel')) { let h = null; try { h = JSON.parse(localStorage.getItem(NEW.evershore ? DEMO.key : NEW.demo ? 'tf_demo_v1' : 'tf_save_v1')).heroes[P.get('travel')]; } catch (e) { /* no save */ } if (h) kind = wants(zone, h); }
   else if (TEST) kind = wants(zone, null);
   if (!kind) return;
   allowed = true;

@@ -3,6 +3,7 @@
 // TO SWITCH ONE BACK TO ITS OLD MODEL: change its `true` to `false` in NEW. That is the only line to touch.
 // To compare without changing anything: add &old=captain,crab (or &old=all) to a game link.
 import { CREATOR } from './creator.js';   // CREATOR MODE is off
+import { ASKED, DEMO, IN } from './evershore.js';   // EVERSHORE
 export const NEW = {
   // heroes
   mage: false,          // the Comet Mage. OFF until the owner says yes; try him with &new=mage on a game link
@@ -46,6 +47,7 @@ export const NEW = {
   townCalm: false,      // TOWNCALM: no weapons and no blows in towns and houses (js/places/calm.js). Comes on with tavernRoom and hoist. Waits for the owner
   hoist: false,         // HOIST: the fishing village of Halfstorm, a zone of its own: streets, people with a day of their own, a tavern, a store, four side quests, and towns that talk about what you did (js/town/, js/fame/, docs/HOIST.md). Also turns on newBellwake, where two of its quests lead. Not in nearAll. Waits for the owner. Try: ?play&zone=hoist&lvl=6&new=nearAll,packHits,lowBlade,hoist
   villageRaid: false,   // RAID: the Drowned Captain's crew comes out of the sea and attacks Halfstorm's village, with the pieces on the beach and the street that comes down (js/data/land/newvale/raid.js, js/land/newvale/raid/, docs/NEWBELLWAKE.md "The attack"). Not in nearAll. Turns on newBellwake. Waits for the owner. Try: ?play&zone=newBellwake&lvl=5&new=nearAll,villageRaid&spot=raid&raid=now&noarrival
+  evershore: false,     // EVERSHORE: the demo of Halfstorm in one piece, pier to lit forge, with heroes of its own (js/evershore/, js/data/evershore.js, docs/EVERSHORE.md). Alone, only the Warrior. Its own address: ?evershore. Waits for the owner
   valeLife: false,      // VALELIFE: Halfstorm's monsters, bosses and chests (js/data/land/newvale/camps.js, docs/NEWBELLWAKE.md "Step 3"). Comes on with newBellwake. Without them: &old=valeLife
   newBellwake: false,   // NEWVALE: the redesigned Bellwake Vale for the camera behind the hero, a land of its own beside the old one (docs/NEWBELLWAKE.md). Waits for the owner. Try: ?play&zone=newBellwake&lvl=10&new=nearAll,newBellwake
   bloomland: false,     // BLOOM: the Dandledown, the first land attached to Bellwake Vale, and the crack in the rim that leads there (docs/BLOOMLAND.md). Waits for the owner. Try: ?play&zone=bellwake&new=bloomland&valeSpot=pass&lvl=12
@@ -155,6 +157,7 @@ export const NEW = {
   if (P.has('demo') && P.has('town')) NEW.coopTown = true;   // TOGETHER IN TOWN: ?demo&town
   if (P.has('opening')) NEW.opening = NEW.abilityUnlocks = true;   // OPENING
   if (on) for (const k of on.split(',')) if (k in NEW) NEW[k] = true;
+  if (globalThis.tfOnlyEvershore) NEW.evershore = true; else if (P.has(DEMO.param) && !P.has('coop') && !P.has('demo') && !P.has('edit')) NEW.evershore = true; if (NEW.evershore) { for (const k of IN) NEW[k] = true; for (const k in ASKED) if (ASKED[k]) NEW[k] = true; }   // EVERSHORE
   if (NEW.soulDemo && (P.get('zone') !== 'soulArena' || P.has('coop') || P.has('demo'))) NEW.soulDemo = false; if (NEW.soulDemo) NEW.openCamera = NEW.nearWarrior = NEW.packHits = NEW.lowBlade = true;   // SOULDEMO: today's Warrior, only in the arena, only alone
   if (NEW.packHits) NEW.oneHand = NEW.animeSwing = true;
   if (NEW.oneHand) NEW.trueHold = true;

@@ -8,7 +8,7 @@
 //   leave(name)           on the way to another place (js/travel.js)
 // Loaded before everything else: it may import nothing big.
 import { CREATOR } from '../data/creator.js';   // CREATOR MODE is off
-import { LOADING_LINES } from '../data/loadingLines.js';
+import { LOADING_LINES as ALL_LINES, DEMO_LINES } from '../data/loadingLines.js';
 import { ZONE_TITLES } from '../data/zoneTitles.js';
 import { keyLabel } from '../controls/scheme.js';
 
@@ -28,6 +28,7 @@ export const up = () => state === 'up' || state === 'gate';
 export const waiting = () => state === 'gate';
 export function place(name) { if (el && !TITLE && state === 'up' && !part('.ldPlace').textContent) part('.ldPlace').textContent = name || ''; }
 
+const LOADING_LINES = doc.documentElement.classList.contains('evershore') ? DEMO_LINES : ALL_LINES;   // EVERSHORE
 const line = i => LOADING_LINES[i].replace(/\{([QWERS])\}/g, (_, s) => keyLabel(s));
 function nextLine() { const i = ((+get('tf_line') || Date.now() % LOADING_LINES.length) + 1) % LOADING_LINES.length; put('tf_line', i); return line(i); }
 

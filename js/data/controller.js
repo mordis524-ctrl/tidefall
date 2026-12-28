@@ -70,6 +70,7 @@ export const WINDOWS = [
   { root: '#hatch.on', at: '#hEquip, button', stay: true },
   { root: '#petBattle', at: '.pbGrand, .pbMove:not(:disabled), .pbWho button, .pbRow button', back: '.pbStop', tap: true },
   { root: '.ringWin', at: 'button.main, .who:not(:disabled), .card', back: '.close', tabs: '.tabs button' },
+  { root: '#evershoreEnd', at: 'button.main' },
   { root: '#demoEnd', at: 'button.main', back: 'button:not(.main)' },
   { root: '#favorPage', at: '.fvCard button', back: '.fvClose' },
   { root: '#fair:not([hidden])', at: '.body button', back: '.close' },

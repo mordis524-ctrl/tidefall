@@ -14,21 +14,22 @@ import { icon as drawIcon } from './ui/icons.js';   // ICONS: each destination's
 import { open as landOpen } from './land/gate.js';   // LAND:
 import { boatHere, boatInLink } from './data/boat.js';   // ISLAND
 import { carryScheme } from './controls/scheme.js';   // WASD:
-import { NEW } from './data/newLooks.js';
+import { NEW } from './data/newLooks.js'; import { DEMO } from './data/evershore.js';   // EVERSHORE: only its own places, on foot
 import { coop } from './coop/state.js';import { createReady, wordsFor } from './ui/ready.js';   // READY: "Are you ready?"
 import { COOP } from './data/coop.js';
 import { VALE_ROUTE, DOORS, reachable } from './data/bellwakeDoors.js'; // OPENWORLD: one catalog for gates and travel
 
 export const TOWN_ID='applebellGreen';
-export const DESTINATIONS=[
+export const DESTINATIONS=NEW.evershore?Object.entries(DEMO.zones).map(([id,z])=>({id,...z})):[
   {id:TOWN_ID,name:'Applebell Green',line:'A welcoming village and a safe place to rest.',icon:'bell'},
   VALE_ROUTE,...DOORS, // OPENWORLD: lamps replace the old Captain gate
   {id:'startIsland',name:'The Island',line:'Home.',icon:'wheel',boat:true} // ISLAND: only Wendell's boat goes there, no portal shows it
   ,...(NEW.bloomland||new URLSearchParams(globalThis.location?.search||'').get('zone')==='bloomland'?[{id:'bloomland',name:'The Dandledown',line:'Behind the crags in the north-east of the Vale.',icon:'flower',pass:true}]:[]) // BLOOM: only on foot, no portal shows it
 ];
 export const destinationOf=id=>DESTINATIONS.find(d=>d.id===id);
-export const zoneForHero=h=>landOpen?'redmoon'/* LAND: only the test link leads there for now */:destinationOf(h?.zone)?.id||TOWN_ID;
+export const zoneForHero=h=>landOpen?'redmoon'/* LAND: only the test link leads there for now */:destinationOf(h?.zone)?.id||(NEW.evershore?DEMO.first:TOWN_ID);
 export function isUnlocked(id,h){
+  if(NEW.evershore)return false;   // EVERSHORE: no portal, no boat, no map: `road` below is the only way
   if(destinationOf(id)?.boat)return boatHere(h?.zone)||h?.zone===id;   // ISLAND
   if(destinationOf(id)?.pass)return true;   // BLOOM
   return id===TOWN_ID||id===VALE_ROUTE.id||reachable(h,id); // OPENWORLD: hero-specific
@@ -40,6 +41,7 @@ export function travelURL(id,heroId=null){
   if(!NEW.demo/* DEMO: his boat goes one way, to Applebell */&&boatInLink(new URLSearchParams(location.search).get('zone'),id))p.set('boat','1');   // ISLAND: he waits where he brought you
   {const q=new URLSearchParams(location.search);if(id==='bloomland'||q.get('zone')==='bloomland'){p.set('new',q.get('new')||'bloomland');if(!heroId&&q.has('lvl'))p.set('lvl',q.get('lvl'));if(!heroId&&q.has('cls'))p.set('cls',q.get('cls'));}}   // BLOOM: the test link stays on
   if(NEW.demo)p.set('demo','');   // DEMO
+  if(NEW.evershore)p.set(DEMO.param,'');   // EVERSHORE
   if(NEW.opening&&!NEW.demo)p.set('opening','');   // OPENING
   if(NEW.demo&&NEW.opening)p.set('new','opening');
   if(NEW.demo&&new URLSearchParams(location.search).has('town'))p.set('town','');   // TOGETHER IN TOWN: the test link stays on
@@ -154,7 +156,14 @@ export function createTravel({zone,base,circles,walkable,collide,groundY,player,
   function walkOut(name,url){
     if(leaving)return false;leaving=true;stop();pause();leave(name);dispatchEvent(new Event('tf-leave'));setTimeout(()=>location.assign(url),650);return true;
   }
+  // EVERSHORE: a saved hero walks from one place into the next and comes out at a spot of its land (js/evershore/stand.js reads hero.arrive)
+  function road(id,spot=null){
+    const h=hero(),d=destinationOf(id);if(leaving||!h||!d||id===zone.id)return false;const was=h.arrive;h.arrive=spot;
+    if(!saveTo(id)){h.arrive=was;toast('Could not save your hero.');return false;}
+    leaving=true;stop();pause();leave(d.name);dispatchEvent(new Event('tf-leave'));setTimeout(()=>location.assign(travelURL(id,h.id)),650);return true;
+  }
   function poll(){
+    if(NEW.evershore)return;
     if(open||leaving||!hero()||asking?.on||coop.gate?.on)return;
     const p=player.position;
     const near=portals().find(q=>Math.hypot(p.x-q.x,p.z-q.z)<1.4*(q.scale||1)&&Math.abs(p.y-groundY(p.x,p.z))<1);
@@ -218,5 +227,5 @@ export function createTravel({zone,base,circles,walkable,collide,groundY,player,
   function tick(t){if(arenaCtx&&opened)for(const f of Object.values(arenaCtx.handles))if(typeof f==='function')f(t);}
   // where the victory portal home stands (null until it opens): the boss chest keeps clear of it
   const arenaSpot=()=>opened&&arenaPiece?[arenaPiece.x,arenaPiece.z]:null;
-  const api={poll,go,walkOut,enter,addArena,reset,tick,arenaSpot,get asking(){return asking?.on?asking:null;}};return api;
+  const api={poll,go,road,walkOut,enter,addArena,reset,tick,arenaSpot,get asking(){return asking?.on?asking:null;}};return api;
 }

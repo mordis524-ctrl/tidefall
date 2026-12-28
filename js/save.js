@@ -3,8 +3,8 @@
 // Backups: exportSaves() downloads every hero as a file; importSaves(file) loads one back (merging by hero id).
 
 import {CURRENCIES} from './data/treasure.js';
-import { NEW } from './data/newLooks.js';
-const KEY = NEW.demo ? 'tf_demo_v1' : NEW.opening ? 'tf_opening_v1'/* OPENING: the same */ : 'tf_save_v1';   // DEMO: its heroes have a drawer of their own
+import { NEW } from './data/newLooks.js'; import { DEMO } from './data/evershore.js';   // EVERSHORE
+const KEY = NEW.evershore ? DEMO.key : NEW.demo ? 'tf_demo_v1' : NEW.opening ? 'tf_opening_v1'/* OPENING: the same */ : 'tf_save_v1';   // DEMO: its heroes have a drawer of their own
 const VERSION = 1;
 export const MAX_HEROES = 8;
 
@@ -35,7 +35,7 @@ export function newHero({ name, cls = 'warrior', body = 'm', outfit = 'adventure
   return fillDefaults({
     id: 'h' + now.toString(36) + Math.floor(Math.random() * 1e6).toString(36),
     // TRAVEL: new heroes always begin in Applebell Green.
-    zone: 'applebellGreen',
+    zone: NEW.evershore ? DEMO.first : 'applebellGreen',
     name: (name || 'Hero').slice(0, 16), cls, body, outfit, hair, hair2, created: now, played: now, playTime: 0, titles: noTitles(),
   });
 }

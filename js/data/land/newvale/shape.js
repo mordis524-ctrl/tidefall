@@ -44,6 +44,8 @@ const PADS = [[-250.7, 32.8, 3.4, 2.2, 4.2],
   [103, -137, 61.5, 5, 9], [152, -163, 46, 8, 13], [140, -156, 46, 6, 11],
   [-78, 58, 21, 9, 18], [-160, -114, 45.6, 20, 30], [-176, -132, 46.2, 9, 18], [138, -184, 68, 9, 15], [30, 176, 3, 9, 24], [72, 176, 3.2, 14, 24], [-180, 152, 3.2, 12, 20],
 ];
+// Under water, around the foot of the rocks: from the Keep's shore to the western strand one wades along here. Without it the way from the big gate home was once around the whole island (1,200 m instead of 400)
+const SANDBAR = { h: -.5, half: 2.1, pts: [[-240.5, -138], [-245.5, -132], [-250.5, -126], [-254.5, -120.5], [-257.5, -115], [-259, -110]] };
 // ---------- ways cut into the ground: [x, z, height] ----------
 export const RAMPS = [
   { id: 'beachRoad', w: 6.4, pts: [[4, 172, 3.9], [-20, 164, 4.6], [-46, 152, 8.2], [-62, 138, 11.6], [-58, 124, 14.4], [-42, 116, 16.9]] },
@@ -86,7 +88,7 @@ export function ground(x, z) {
   { const d = Math.hypot(x - POND.at[0], z - POND.at[1]); if (d < POND.r + 1) h = mix(Math.min(h, POND.y - .56), h, ease(POND.r - 2, POND.r + 1, d)); }          // the bank of the stream doesn't go on into the pond it comes from: there stood a ring of earth in the water, and an invisible wall around the middle (the owner, Dec 27)
   for (const w of RAMPS) { if (!w.box) { const X = w.pts.map(p => p[0]), Z = w.pts.map(p => p[1]); w.box = [Math.min(...X) - 9, Math.min(...Z) - 9, Math.max(...X) + 9, Math.max(...Z) + 9]; } const b = w.box; if (x < b[0] || x > b[2] || z < b[1] || z > b[3]) continue; const [d, , y] = toPath(w.pts, x, z); if (d < w.w / 2 + 2.6) h = mix(y, h, ease(w.w / 2 + .3, w.w / 2 + 2.6, d)); }
   for (const m of MOUTHS) { const dx = x - m.at[0], dz = z - m.at[1], s = dx * m.way[0] + dz * m.way[1], o = Math.abs(dz * m.way[0] - dx * m.way[1]); if (s > 0 && s < 16 && o < m.half + 4) h = Math.max(h, mix(h, m.floor + m.roof + 3.4, ease(0, 1.3, s) * ease(m.half + 4, m.half + 2, o))); else if (s <= 0 && s > -5 && o < m.half + 2.6) h = mix(m.floor, h, Math.max(ease(m.half + .6, m.half + 2.6, o), ease(-2.5, -5, s))); }
-  h = keepShore(x, z, h); h = villageCove(x, z, h, n2);
+  h = keepShore(x, z, h); h = villageCove(x, z, h, n2); if (h < SANDBAR.h && x > -266 && x < -232 && z < -104 && z > -146) h = mix(SANDBAR.h, h, ease(SANDBAR.half, SANDBAR.half + 2, toPath(SANDBAR.pts, x, z)[0]));
   return h;
 }
 // ---------- the Drowned Keep is a whole cliff: flat ground on top, a straight wall down to the sea, and in front of it shallow water one wades through ----------

@@ -22,3 +22,19 @@ export const LOADING_LINES = [
   'Take a break if your tea is getting cold. The sea isn’t going anywhere.',
   'Learned a skill you don’t like? In town you can take it back. No hard feelings.',
 ];
+// EVERSHORE: the demo's own, true for the camera behind the hero. No portals, no pets, no towns to go home to
+export const DEMO_LINES = [
+  'Your hero saves itself. You can stop any time. We won’t be hurt.',
+  'If you fall, you keep your level, your gear and your gold. Only your pride needs a minute.',
+  'A glowing mark on the ground means something is about to land there. Be somewhere else.',
+  'A red claw over an enemy means it comes for you. No claw? Then it only wants its lunch.',
+  'A golden name over an enemy means trouble. It also means treasure.',
+  'Nobody has asked what’s in the potions.',
+  'You can jump off almost anything. Landing is the hard part.',
+  'The number over an enemy is its level. A much bigger number than yours is a hint.',
+  'Asking the crabs for directions has never worked. There’s a map.',
+  'Benches in Hoist are good for sitting. Some people sit until morning.',
+  'Too many weapons? Marge buys them. She won’t ask where you got them.',
+  'Is everything too big or too small? Settings has three sizes.',
+  'Take a break if your tea is getting cold. The sea isn’t going anywhere.',
+];

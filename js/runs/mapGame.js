@@ -9,7 +9,7 @@ import { unlockAura, unlockDye } from '../looks/heroLooks.js';
 import { DYES } from '../data/dyes.js';
 import { AURAS } from '../data/auras.js';
 import { ZONE_TITLES } from '../data/zoneTitles.js';
-import { BOSS_KITS } from '../data/bossKits.js';
+import { CLASSES } from '../data/classes.js'; import { makeWeapon } from '../stones/weaponDrops.js'; import { BOSS_KITS } from '../data/bossKits.js'; import { NEW } from '../data/newLooks.js';
 import { RETRY } from '../data/bossEntrances.js';
 import { createMapDirector } from './mapDirector.js';
 import { createMapLooks } from './mapLooks.js';
@@ -44,6 +44,10 @@ export function playMap(game) {
     party: () => coop.on ? coop.heroes() : st.dead ? [] : [{ x: player.position.x, z: player.position.z, me: true }],
     hold: () => coop.on && coop.hold(), waiting: (...a) => { if (coop.on) coop.waiting(...a); }, tell: (...a) => { if (coop.host) coop.tell('room', ...a); }, say,
     kept: () => [...new Set([...book().open, ...(visit2 ? map.paths.filter(p => p.keep).map(p => p.id) : [])])], keep(id) { const b = book(); if (!b.open.includes(id)) { b.open.push(id); G.saveSoon = true; } },
+    // EVERSHORE: a saved hero finds the dungeon as he left it, until he has walked out through the big gate. Rooms by their names, so a changed map breaks no save
+    keepRun: S => { if (!NEW.evershore || G.quickHero || !G.hero) return; book().run = { at: layout.rooms[S.cur].id, st: Object.fromEntries(layout.rooms.map((r, i) => [r.id, S.st[i]])), open: { ...S.open }, flags: { ...S.flags } }; G.saveSoon = true; },
+    lastRun: () => { if (!NEW.evershore || G.quickHero || !G.hero) return null; const r = book().run; if (G.hero.arrive === 'top') { delete G.hero.arrive; return r ? { ...r, at: 'tower' } : null; } delete G.hero.arrive; return r || null; },
+    leave: NEW.evershore ? () => game.travel.road('newBellwake', 'keep') : null,
     secret(id) { const b = book(); if (!b.secrets.includes(id)) { b.secrets.push(id); G.saveSoon = true; } },
     banner: (t, c, d) => game.banner(t, c, d), toast: t => game.toast(t), sfx: (n, o) => sfx(n, o), hud: t => { $('wave').textContent = t; }, setWave: n => { G.wave = n; },
     make(type, x, z, o = {}) { game.makeEnemy(type, x, z); const e = enemies[enemies.length - 1]; if (o.elite) game.elites.makeElite(e, { quiet: !o.rare }); else if (o.rare && !game.rares.maybe(e)) game.elites.maybe(e); if (o.softer) game.soften(e); return e; },
@@ -54,7 +58,10 @@ export function playMap(game) {
     nextBoss(last) { if (last !== first.gone) { first.gone = last; ZONE.boss = last ? map.last.boss : first.boss; ZONE.bossSpawn = last ? first.end : first.spawn; } },
     door: realDoor ? { near: h => game.bossScene.near(h), outside: () => game.bossScene.outside(), yaw: () => game.bossScene.yaw(), ready: on => game.bossScene.ready(on), hide: () => game.bossScene.hide(), open: f => game.bossScene.openDoor(f) } : null,
     coin(v) { G.run.coin = v; },   // a coin lies in the stone hand: the one behind the great door will know
-    treasure: (r, x, z) => game.runTreasure(r.def.loot || {}, x, z),
+    treasure(r, x, z) {
+      const L = r.def.loot || {}; if (r.def.face !== undefined) { x += Math.sin(r.def.face) * 1.7; z += Math.cos(r.def.face) * 1.7; } game.runTreasure(L, x, z);
+      if (L.weapon && !book().secrets.includes(r.id)) { hooks.secret(r.id); const it = makeWeapon(rng, { rar: L.weapon[0], kinds: CLASSES[G.hero?.cls || 'warrior']?.weapons, level: L.weapon[1] }); if (it) game.dropItem(it, x, z); }
+    },
     teleport(x, z, yaw, y) { if (deep) deep.hint = y !== undefined ? { x, z, y } : null; const ox = camera.position.x - player.position.x, oz = camera.position.z - player.position.z; if (coop.on) [x, z] = coop.place(x, z, yaw); player.position.set(x, groundY(x, z), z); player.rotation.set(0, yaw, 0); if (hyp(ox, oz) > 24) camera.position.copy(game.gameCam().pos); else { camera.position.x = x + ox; camera.position.z = z + oz; } G.moving = false; st.target = null; },
     gold: () => st.gold, pay(n) { st.gold = Math.max(0, st.gold - n); $('gold').textContent = st.gold + ' gold'; G.saveSoon = true; }, pile(x, z) { for (let i = 0; i < 4; i++) game.dropGold(x + (i % 2 - .5) * .6, z + (i > 1 ? .4 : -.4), 5); },
     potions(x, z) { game.runTreasure({ gold: [30, 50], coins: 6, potions: 2 }, x, z); },
@@ -70,7 +77,7 @@ export function playMap(game) {
     bossChest(x, z) { if (G.hero?.treasure && !G.hero.treasure.seen && !game.bossChest.waiting) game.bossChest.spawn(x, z); },
     home(x, z) { G.bossBeaten = true; if (coop.on) coop.won(); else game.travel.addArena(x, z); },
     // NEWKEEP: out through the big gate, down to the water in front of the Keep. The test hero of a link goes into the new Bellwake, a saved hero into the Vale he knows
-    wayOut() { if (!G.quickHero) return game.travel.go('bellwake'); const q = new URLSearchParams(location.search); for (const k of ['room', 'seed', 'map', 'boss', 'fell']) q.delete(k); q.set('zone', 'newBellwake'); q.set('spot', 'keepShore'); q.set('new', [...new Set([...(q.get('new') || '').split(','), 'newBellwake'])].filter(Boolean).join(',')); return game.travel.walkOut(ZONE_TITLES.newBellwake.name, '?' + q.toString().replace('play=&', 'play&')); },
+    wayOut() { if (NEW.evershore && !G.quickHero) { delete book().run; return game.travel.road('newBellwake', 'keepShore'); } if (!G.quickHero) return game.travel.go('bellwake'); const q = new URLSearchParams(location.search); for (const k of ['room', 'seed', 'map', 'boss', 'fell']) q.delete(k); q.set('zone', 'newBellwake'); q.set('spot', 'keepShore'); q.set('new', [...new Set([...(q.get('new') || '').split(','), 'newBellwake'])].filter(Boolean).join(',')); return game.travel.walkOut(ZONE_TITLES.newBellwake.name, '?' + q.toString().replace('play=&', 'play&')); },
     flooded: () => { const b = G.boss; return !!b && !b.dead && b.type === 'captain' && game.BRAINS.captain.props.inFlood(player.position.x, player.position.z); }, slow: () => BOSS_KITS.captain.flood.playerSpeed,
   };
   // THE LAST FIGHT STARTS HERE and nowhere else. Host only: everybody is inside, the door is shut. (The friend gets the boss like any other.)

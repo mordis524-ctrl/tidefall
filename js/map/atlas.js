@@ -1,5 +1,6 @@
 import { icon } from '../ui/icons.js';
 import {startIsland, style, ink, world } from '../data/worldMap.js';
+import { NEW } from '../data/newLooks.js';   // EVERSHORE
 import { survey, journal, localPins, knownLands } from './explore.js';
 import { painter, sizeOf } from './render.js';
 import { zoomOf } from '../ui/size.js';
@@ -105,12 +106,12 @@ export function createAtlas({zone,arena,dungeon,hero,player,ready,pause}){
   }
   function show(wide){
     overall=wide;hot=drag=focus=null;zoom=1;
-    tabs.forEach((el,i)=>el.setAttribute('aria-pressed',String(!!i===wide)));
+    tabs.forEach((el,i)=>el.setAttribute('aria-pressed',String(!!i===wide)));if(NEW.evershore&&tabs[1])tabs[1].hidden=true;   // EVERSHORE: only this one island
     scale.hidden=wide;
     const list=get('.chartList'),items=wide?knownLands(owner):pins.filter(p=>!p.minor);
     list.replaceChildren();
     get('small').textContent=wide?'World map':dungeon?'Dungeon run':'Local map';
-    get('h3').textContent=wide?'Tidefall':zone.name;
+    get('h3').textContent=wide?(NEW.evershore?'Evershore':'Tidefall'):zone.name;
     get('footer span').textContent=wide?'Visit new lands to lift the mist.':'Drag to pan · Scroll to zoom';
     get('p').textContent=wide?items.length+' of '+world.lands.length+' lands charted':
       map.vale?.hint?map.vale.hint:map.vale?.atBell()?'Choose a lit bell to travel.':map.vale?'Light bells on foot to travel.':

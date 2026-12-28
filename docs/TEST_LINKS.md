@@ -3,7 +3,14 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 
 The live game asks for the password first.
 
-## The attack on the village: the Drowned Captain's crew (Dec 28), newest
+## THE DEMO, start to finish (Dec 28), newest
+Switch `evershore`, off for everybody, its own address and its own heroes. docs/EVERSHORE.md.
+
+| What | Link | Ask him | Claude's score | His answer |
+|---|---|---|---|---|
+| **The whole demo with a new hero.** Close the browser anywhere and come back with Continue | https://mordis524-ctrl.github.io/tidefall/?evershore&fps | 1. Does he always know where to go next? 2. Levels: too fast, too slow, too hard anywhere? 3. The boss doors with the button? 4. The words on the thank-you screen? 5. FPS on the pier, in the attack, on Hoist's market, at the Captain? | path and saving 9, the rest is his to judge | |
+
+## The attack on the village: the Drowned Captain's crew (Dec 28)
 Switch `villageRaid`, off for everybody and not in `nearAll`. docs/NEWBELLWAKE.md, "The attack on the village"; docs/RAIDERS.md.
 
 | What | Link | Ask him | Claude's score | His answer |

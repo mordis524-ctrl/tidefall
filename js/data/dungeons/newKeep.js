@@ -56,9 +56,9 @@ export const NEWKEEP_MAP = {
     { id: 'lookout', name: 'The Lookout', type: 'calm', at: [-5, -15], r: [9, 2.3], shape: 'box', corner: .2, y: 11, roof: 6, level: 3, secret: true, quiet: true, stand: 'deck', parent: 'table' },
     { id: 'cellar', name: 'The Flooded Cellar', type: 'fight', at: [108, 38], r: [7.5, 6.5], shape: 'box', corner: 1.5, y: -9, roof: 6.4, level: 4, secret: true, quiet: true, parent: 'chapel', water: .5,
       groups: [{ at: [2, 2], count: 3, mix: sailors, job: 'camp' }] },
-    { id: 'nook', name: 'Beside the Lookout', type: 'treasure', at: [-33, -28], r: [4.6, 4.6], lump: .04, y: 16.4, roof: 5, level: 3, secret: true, parent: 'toll', chest: [-1.8, 0], loot: { gold: [40, 60], coins: 8, stones: 1, potions: 1 } },
-    { id: 'behind', name: 'Behind the Lock', type: 'treasure', at: [112, -17], r: [4.6, 4.6], lump: .04, y: 5, roof: 5, level: 4, secret: true, parent: 'lock', chest: [0, -1.8], loot: { gold: [50, 80], coins: 8, stones: 1, potions: 1 } },
-    { id: 'crypt', name: 'Under the Altar', type: 'fight', at: at(CHAPEL, 0, 2), r: [8, 8], lump: .04, y: -22.5, roof: 5.6, level: 6, lock: true, secret: true, parent: 'chapel', chest: [0, -3.5], loot: { gold: [90, 130], coins: 12, stones: 3, potions: 1 },
+    { id: 'nook', name: 'Beside the Lookout', type: 'treasure', at: [-33, -28], r: [4.6, 4.6], lump: .04, y: 16.4, roof: 5, level: 3, secret: true, parent: 'toll', chest: [-1.8, 0], face: Math.PI / 2, loot: { gold: [90, 120], coins: 16, stones: 1, potions: 1, weapon: ['rare', 6] } },
+    { id: 'behind', name: 'Behind the Lock', type: 'treasure', at: [112, -17], r: [4.6, 4.6], lump: .04, y: 5, roof: 5, level: 4, secret: true, parent: 'lock', chest: [0, -1.8], face: 0, loot: { gold: [50, 80], coins: 8, stones: 3, potions: 1, weapon: ['rare', 6] } },
+    { id: 'crypt', name: 'Under the Altar', type: 'fight', at: at(CHAPEL, 0, 2), r: [8, 8], lump: .04, y: -22.5, roof: 5.6, level: 6, lock: true, secret: true, parent: 'chapel', chest: [0, -3.5], face: 0, loot: { gold: [90, 130], coins: 12, stones: 3, potions: 2, weapon: ['epic', 7] },
       waves: [[{ count: 5, mix: { skeleton: 1 }, elites: 1, eliteMix: { skeleton: 1 } }, { count: 4, mix: { archer: 1, sailor: 1 }, elites: 1, eliteMix: { sailor: 1 } }]] },
   ],
   paths: [
@@ -72,7 +72,7 @@ export const NEWKEEP_MAP = {
     { id: 'way6', from: 'sChap', to: 'ropes', stair: { a: CHAPEL[0], b: 319, top: -14, bottom: -28 }, gate: .12, opens: 'deep', hint: 'deepShut' },
     // ---------- from the landings into the halls ----------
     door('Toll', TOLL, 'toll'), door('Dry', DRY, 'drying'), door('Lock', LOCK, 'lock'), door('Chap', CHAPEL, 'chapel'),
-    { id: 'Table', from: 'sTable', to: 'table', pts: [around(TABLE, 15.4, 1), [14.6, 0, 1]], w: PASSAGE.w, gate: .5 },
+    { id: 'Table', from: 'sTable', to: 'table', pts: [around(TABLE, 15.4, 1), [14.6, 0, 1]], w: PASSAGE.w, gate: .5, opens: 'press' },
     { id: 'cellDoor', from: 'chapel', to: 'cells', pts: [spot(CHAPEL, 10.4, 0), spot(CELLS, -4, 0)], w: 4, gate: .5, opens: 'table', hint: 'cellsShut' },
     { id: 'final', from: 'ropes', to: 'end', pts: [around(END, 15.4, -28), around(END, 20.5, -28), [31.6, 25, -28], [31.6, 34, -28]], w: 6.4, gate: .62, opens: 'final' },
     // ---------- from the bottom, outside the Toll House, up to the big gate at the water: 29 m, with two flat places to rest ----------
@@ -80,7 +80,7 @@ export const NEWKEEP_MAP = {
     // ---------- side path one: Toll Gate, a secret, the Lookout over the Captain, down to him ----------
     { id: 'look1', from: 'toll', to: 'lookout', side: true, pts: [spot(TOLL, 3, -12.6), spot(TOLL, 3, -17.2), [3, -30.5, 26.6], [-10, -31.2, 20.4], [-18.4, -29.8, 16.4], [-24.8, -28.2, 16.4], [-25.4, -25.2, 16.3], [-24.6, -22, 14.8], [-19, -21.4, 12.8], [-12.4, -21, 11], [-11.4, -15, 11]], w: 3.8 },
     { id: 'nookWay', from: 'toll', /* leaves look1 halfway */ to: 'nook', secret: true, pts: [[-21.2, -29.1, 16.4], [-31, -28.3, 16.4]], w: 3 },
-    { id: 'look2', from: 'lookout', to: 'table', side: true, pts: [[1.4, -15, 11], [2.4, -21, 11], [8, -22.6, 9.6], [18, -21.6, 5.4], [22, -18, 3.6], [22, -12, 1.4], [20.4, -10.4, 1], [15, -10.2, 1]], w: 3.8, gate: .8 },
+    { id: 'look2', from: 'lookout', to: 'table', side: true, pts: [[1.4, -15, 11], [2.4, -21, 11], [8, -22.6, 9.6], [18, -21.6, 5.4], [22, -18, 3.6], [22, -12, 1.4], [20.4, -10.4, 1], [15, -10.2, 1]], w: 3.8, gate: .8, opens: 'press' },
     // ---------- side path two: the Lock, a secret, the flooded cellar, the back of the chapel ----------
     { id: 'wet1', from: 'lock', to: 'cellar', side: true, pts: [spot(LOCK, 10.2, 3), spot(LOCK, 16, 3), [107, -1, 5], [112.6, 2, 5], [113.4, 7, 2.9], [113, 19, -2.2], [110.5, 28.4, -6.4], [108.6, 34, -9]], w: 3.8 },
     { id: 'behindWay', from: 'lock', /* leaves wet1 halfway */ to: 'behind', secret: true, pts: [[108.6, -.2, 5], [111.4, -14.4, 5]], w: 3 },
@@ -90,9 +90,12 @@ export const NEWKEEP_MAP = {
   ],
   // the Tollkeeper. One comes in from the north here, so he stands in the south. stones, columns = dry places and cover, seen from the middle of the room
   last: { room: 'end', boss: 'tollkeeper', at: [0, 6], half: 16.4, stones: [[-9, 6.4], [9, 6.4], [-9, -6.2], [9, -6.2]], columns: [[-5.5, 7.9], [5.5, 7.9], [-5.5, -4], [5.5, -4]] },
+  // THE BOSS DOORS (the owner, Dec 26): they open only when he presses the button, never by walking up to them. room = who waits behind it, wide = from how close
+  chestPress: true /* the chests of the three secrets open with the button too, like Halfstorm's. loot.weapon = [rarity, level], once for every hero */, press: [{ id: 'Table', room: 'table' }, { id: 'look2', room: 'table' }, { id: 'final', room: 'end' }], pressFar: 3.6,
+  wayUp: around(70, 17.2),          // up in the tower, where one came in
   wheel: { at: at(LOCK, 7.5, 0), r: 3.6 }, altar: { at: at(CHAPEL, 8.6, 9.6), reach: 2.2 }, fire: [SX, SZ],
   say: {
-    shut: 'It will not open yet.', far: 'It opens from the other side.', secret: 'A secret place!', mini: 'The Captain is down.', altar: 'The altar slides aside.',
+    press: 'Open the door', chest: 'Open the chest', outside: 'Go back outside', shut: 'It will not open yet.', far: 'It opens from the other side.', secret: 'A secret place!', mini: 'The Captain is down.', altar: 'The altar slides aside.',
     lockFirst: 'The gate is shut. Clear the Lock first.', downShut: 'The gate is shut. The Captain still sits at his table.', deepShut: 'The gate is shut. First the Lock and the Captain.', cellsShut: 'Locked. The Captain has the key.',
     lockOrTable: 'The gate to the lower stairs is open.', back: 'You pull yourself out at the last safe place.', fell: 'Back to the door of this room. What you opened stays open.', home: 'The big gate at the water stands open. Take the long stair from the bottom of the shaft.', gateShut: 'The big gate is shut, from outside too.',
   },

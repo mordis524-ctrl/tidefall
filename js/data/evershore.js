@@ -1,0 +1,42 @@
+// THE DEMO, "Evershore: Isles of Discovery" (switch `evershore`, address ?evershore; docs/EVERSHORE.md). Halfstorm from the pier to Hank's lit forge, in one piece, with heroes of its own.
+// Every word and number of what joins the places together. Code: js/evershore/. What is in it: `IN` below. Pure, imports nothing.
+export const DEMO = {
+  param: 'evershore', key: 'tf_evershore_v1',          // its own drawer of heroes: the full game's heroes are never touched
+  title: 'Evershore',
+  first: 'newBellwake',                                // where a new hero arrives, and where whoever is lost comes back to
+  nobody: 'Traveler',                                  // whoever gives no name
+  cls: 'warrior',                                      // the only class: no class cards
+  zones: {
+    newBellwake: { name: 'Halfstorm', line: 'Half storm, half bloom.', icon: 'flower' },
+    hoist: { name: 'Hoist', line: 'The village on ropes.', icon: 'anchor' },
+    drownedKeep: { name: 'The Drowned Keep', line: 'He sets a table for thirty.', icon: 'anchor' },
+  },
+};
+// Which switches it turns on (js/data/newLooks.js). The three the owner still decides on have a line of their own: true = in the demo
+export const IN = ['nearAll', 'packHits', 'newBellwake', 'villageRaid', 'hoist', 'newKeep', 'abilityUnlocks'];
+export const ASKED = { newScreens: false, lowBlade: false, freeSounds: false };
+
+// ---------- the Keep's door on top of the cliff ----------
+// step = the step of "The Night After" from which on it opens: Tess has told where Hank is
+export const KEEPDOOR = { at: [-178, -134.8], far: 6.5, up: 1.8, zone: 'drownedKeep', quest: 'hoist.welcome', steps: ['keep', 'hank'], open: 'Go down into the Keep', shut: 'Try the door', said: 'It won’t move. Something down there is dripping.' };
+export const OUTSIDE = { text: 'Go back outside', far: 3.2, up: 1.4 };          // up in the broken tower
+
+// ---------- where a hero stands when he comes back ----------
+// every = seconds between two looks, foes = nobody who fights nearer than this, clear = meters of free ground around him
+export const STAND = { every: 1.5, foes: 16, clear: .6 };
+
+// ---------- the line in the corner until the village is safe ----------
+export const AHEAD = {
+  name: 'Halfstorm', level: 4 /* the same as RAID.level in js/data/land/newvale/raid.js */, gate: [-166, 166], tale: 'An island you have never seen before.',
+  look: 'Take a look around. A few fights out in the meadow won’t hurt.',
+  village: 'There’s a village at the west end of the beach. Go see who lives there.',
+  memory: 'You stood on the beach that night, and the street came down.',
+};
+
+// ---------- the end ----------
+// wait = seconds after Hank's last words, so the big moment of the story is over first
+export const END = {
+  quest: 'hoist.welcome', out: 'home', wait: 6.5, small: 'Evershore: Isles of Discovery', title: 'Thank you for playing',
+  lines: ['Hank is home, the forge is lit, and that’s the end of the demo.', 'There are a lot more islands out there, and I’m still building them. I’d love to hear what you liked and what you didn’t.'],
+  stay: 'Keep walking around', leave: 'Back to the title',
+};

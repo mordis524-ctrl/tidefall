@@ -21,7 +21,7 @@ export function reportText(said = '') {
   const rows = [['What happened', said.trim() || '(nothing written)'], ['When', new Date().toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' }) + ', on this page for ' + Math.max(1, Math.round((Date.now() - E.since) / 60000)) + ' min'],
     ...(facts ? own : [['Game', 'did not start']]), ['Computer', computer()], ...(fps ? [['Speed right now', fps + ' FPS']] : []), ['Game from', new Date(document.lastModified).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })]];
   const errors = E.list.length ? E.list.map((e, i) => `${i + 1}. ${e.text}${e.where ? ' [' + e.where + ']' : ''}, ${e.times > 1 ? e.times + ' times, last ' : ''}${ago(e.last)}`).join('\n') : W.none;
-  return 'TIDEFALL PROBLEM REPORT\n' + rows.map(([a, b]) => a + ': ' + b).join('\n') + '\nErrors: ' + (E.list.length ? '\n' : '') + errors;
+  return document.title.toUpperCase() + ' PROBLEM REPORT\n' + rows.map(([a, b]) => a + ': ' + b).join('\n') + '\nErrors: ' + (E.list.length ? '\n' : '') + errors;
 }
 
 function build() {
@@ -37,7 +37,7 @@ function build() {
     if (!ok) { more.open = true; getSelection().selectAllChildren(inside); try { ok = document.execCommand('copy'); } catch { /* no */ } }
     say.textContent = ok ? W.copied : W.byHand;
   };
-  share.onclick = () => { fresh(); navigator.share({ title: 'Tidefall', text: inside.textContent }).catch(() => {}); };
+  share.onclick = () => { fresh(); navigator.share({ title: document.title, text: inside.textContent }).catch(() => {}); };
   again.onclick = () => location.reload(); close.onclick = closeReport;
   for (const t of ['pointerdown', 'mousedown', 'wheel']) box.addEventListener(t, e => e.stopPropagation());
   ui = { text, said, say, share, again, close, fresh, more };

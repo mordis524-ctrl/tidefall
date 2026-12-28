@@ -97,7 +97,7 @@ export function createTown({ env, land, H, lift, clock, data, quests: told, room
       for (const e of tools.exits || []) if (!e.when || e.when(api)) yield { x: e.at[0], z: e.at[1], up: e.up ?? 1.4, far: e.far || 3, first: e.first, text: e.text, run: () => leave(e) }; if (tools.things) yield* tools.things(api);
     },
   };
-  function leave(e) { react?.note(); keep(); env.save(); if (G.quickHero) pack(hero); env.game.G.travel?.walkOut?.(e.name, roadTo(e.zone, e.spot, G.quickHero)) ?? import('../game/index.js').then(m => m.travel.walkOut(e.name, roadTo(e.zone, e.spot, G.quickHero))); }
+  function leave(e) { react?.note(); keep(); env.save(); if (!G.quickHero) { import('../game/index.js').then(m => m.travel.road(e.zone, e.spot)); return; } if (G.quickHero) pack(hero); env.game.G.travel?.walkOut?.(e.name, roadTo(e.zone, e.spot, G.quickHero)) ?? import('../game/index.js').then(m => m.travel.walkOut(e.name, roadTo(e.zone, e.spot, G.quickHero))); }
   function keep() { (hero.towns ??= {})[data.id] = { hour: +clock.hour.toFixed(2), day: clock.day }; }
 
   addEventListener('keydown', e => { const page = PAGE_KEYS[e.code]; if (!page || page === 'guilds' || e.repeat || e.ctrlKey || e.metaKey || e.altKey || !quests || quests.talking || !live() || menuOpen() || e.target.closest?.('input,textarea,[contenteditable]') || document.querySelector('dialog[open],#inv.open')) return; e.preventDefault(); quests.openJournal(page); });
@@ -112,6 +112,7 @@ export function createTown({ env, land, H, lift, clock, data, quests: told, room
       if (step) { if (wasHour < 6 && clock.hour >= 6 && clock.hour < 12) hero.mornings = (hero.mornings || 0) + 1; wasHour = clock.hour; street(step); kids(step); if ((saveT -= step) < 0) { saveT = 5; keep(); } }
       quests.update(step); dress(step); const s = quests.talk.state, who = talking() && s ? quests.book.scenes.get(s.scene)?.lines : null, sp = who && s.speaking ? who[s.n]?.who : null; for (const b of bodies.list) if (talking()) { b.say(b.id === sp); if (Math.hypot(b.root.position.x - P.x, b.root.position.z - P.z) < 5) b.look(P.x, P.z); }
       react.update(step, quiet(), !!inside()); bodies.update(step || (G.paused ? 0 : Math.min(dt, .05)), P); bubbles.update(step, quiet()); if ((tick -= step) < 0) { tick = .5; tools.story?.(hero, { type: 'tick' }, api); }
+      if (G.open?.game.stage?.on) for (const b of bodies.list) b.root.visible = false;          // the Bag shows the hero on a stage of his own: nobody of the town stands on it
     },
     plain: () => [], arrive() { chase = null; if (bodies && hero) quests.refresh?.(); }, fast(id) { const b = bodies.get(id), q = placeOf(b); if (q) { b.root.position.x = q.at[0]; b.root.position.z = q.at[1]; } },
   };

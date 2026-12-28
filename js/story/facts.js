@@ -15,7 +15,7 @@ export function storyState(h){
   s.v??=VERSION;for(const k of ['picks','done','met','said','seen'])if(!s[k]||typeof s[k]!=='object')s[k]={};
   // the first version kept Else's answer in hero.vale
   if(h.vale?.else&&!s.picks['bellwake.else']){s.picks['bellwake.else']=h.vale.else;s.done['bellwake.else']=1;}
-  if(h.vale)delete h.vale;
+  if(h.vale){delete h.vale.else;if(!Object.keys(h.vale).length)delete h.vale;}   // `seen` stays: it says he has had the first look over Halfstorm (js/land/newvale/arrival.js)
   return s;
 }
 export const picked=(h,id)=>h?.story?.picks?.[id]??null;

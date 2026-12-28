@@ -17,6 +17,7 @@ initMenus({
   play:playSaved,
   canReturnTown:()=>!IS_TOWN&&(!coop.on||coop.demo),   // DEMO: with a friend you may go home too
   returnTown:()=>coop.on?coop.leave():travel.go(TOWN_ID),
+  keep:saveNow,   // EVERSHORE
   quit(){if(coop.on){coop.leave(true);return;}saveNow();clearRun();G.running=false;G.paused=false;G.hero=null;},
   // STORY: what the pause menu shows. The friend sees the host's choice and can't change it
   difficulty(){const h=G.hero;if(!h)return null;const s=scalingState(h),name=coop.friend?.name||coop.friendName||'Your friend';

@@ -1,7 +1,7 @@
 // World builder: ground shape, collision, and building the current zone from its zone file using the world kit.
 // The actual pieces live in js/kit.js; the layout lives in js/zones/*.js.
 import { CREATOR } from './data/creator.js';   // CREATOR MODE is off
-import {NEW} from './data/newLooks.js';   // NEWVALE
+import {NEW} from './data/newLooks.js';import {DEMO} from './data/evershore.js';   // NEWVALE, EVERSHORE
 import './data/tonightSwitches.js';   // the switches dangerMarks and duskGuardian
 import * as THREE from 'three';
 import { mapFor } from './data/mapWish.js';   // DUNGEON MAPS
@@ -31,6 +31,7 @@ const waterOf=zone=>zone.waterY??-.35;
 // ?zone=iceCaverns plays a built-in zone, ?zone=custom:<id> plays a zone made in the builder,
 // ?edit=<id> or ?edit&zone=<preset> opens the builder (the builder builds the pieces itself).
 const PARAMS=new URLSearchParams(location.search);
+const TITLE=NEW.evershore&&!DEMO.zones[PARAMS.get('zone')];   // EVERSHORE: only its own places can be opened. Anything else is the title, in front of an empty shore
 const EDIT=CREATOR&&PARAMS.has('edit');
 // FINAL BOSSES: until his own room is built, a final boss tries his fight in the courtyard of his dungeon (?bossTest=<id>).
 // One line per boss: the zone, and the pieces that stand in his way there ('*' = only near the middle).
@@ -56,7 +57,7 @@ const VESPER=!EDIT&&PARAMS.get('bossTest')==='vesperlock'&&!PARAMS.get('zone'); 
 const DUSK=!EDIT&&PARAMS.get('bossTest')==='orren'&&!PARAMS.get('zone');   // THE GUARDIAN: his test link opens the Vale in the castle court
 const CRAB=!EDIT&&PARAMS.get('bossTest')==='lighthouseCrab'&&!PARAMS.get('zone');   // LIGHTHOUSE CRAB: his test link opens a beach at night
 const NEW_LAND=PARAMS.get('zone')==='newBellwake'&&NEW.newBellwake;   // NEWVALE: the redesigned Bellwake Vale, only with its switch
-let ZONE=!EDIT&&NEW.soulDemo&&PARAMS.get('zone')==='soulArena'?(await import('./zones/soulArena.js')).SOUL_ARENA /* SOULDEMO: docs/SOUL_DEMO.md */:CRAB?(await import('./zones/crabBeach.js')).CRAB_BEACH:DUSK?{...(await import('./zones/bellwake.js')).vale,boss:'orren',bossSpawn:[49,-98.3]}:VESPER?{...(await import('./zones/bellwake.js')).vale,boss:'vesperlock',bossSpawn:[64,-64.5]}:!EDIT&&PARAMS.get('zone')==='bellwake' ? (await import('./zones/bellwake.js')).vale : !EDIT&&PARAMS.get('zone')==='bloomland' ? (await import('./zones/bloomland.js')).bloomland /* BLOOM: js/zones/bloomland.js */: !EDIT&&NEW_LAND?(await import('./zones/newBellwake.js')).newBellwake /* NEWVALE: docs/NEWBELLWAKE.md */: !EDIT&&NEW.hoist&&PARAMS.get('zone')==='hoist'?(await import('./zones/hoist.js')).hoist /* HOIST: docs/HOIST.md */: !EDIT&&landOpen ? (await import('./zones/redmoon.js')).redmoon /* LAND: */ : pickZone(); // OPENWORLD: saved arrivals, Continue and quick play
+let ZONE=TITLE?(await import('./evershore/titleZone.js')).titleZone:!EDIT&&NEW.soulDemo&&PARAMS.get('zone')==='soulArena'?(await import('./zones/soulArena.js')).SOUL_ARENA /* SOULDEMO: docs/SOUL_DEMO.md */:CRAB?(await import('./zones/crabBeach.js')).CRAB_BEACH:DUSK?{...(await import('./zones/bellwake.js')).vale,boss:'orren',bossSpawn:[49,-98.3]}:VESPER?{...(await import('./zones/bellwake.js')).vale,boss:'vesperlock',bossSpawn:[64,-64.5]}:!EDIT&&PARAMS.get('zone')==='bellwake' ? (await import('./zones/bellwake.js')).vale : !EDIT&&PARAMS.get('zone')==='bloomland' ? (await import('./zones/bloomland.js')).bloomland /* BLOOM: js/zones/bloomland.js */: !EDIT&&NEW_LAND?(await import('./zones/newBellwake.js')).newBellwake /* NEWVALE: docs/NEWBELLWAKE.md */: !EDIT&&NEW.hoist&&PARAMS.get('zone')==='hoist'?(await import('./zones/hoist.js')).hoist /* HOIST: docs/HOIST.md */: !EDIT&&landOpen ? (await import('./zones/redmoon.js')).redmoon /* LAND: */ : pickZone(); // OPENWORLD: saved arrivals, Continue and quick play
 // DUNGEON MAPS: &map=new = this dungeon as a real map (js/zones/maps/). Without it nothing of it is loaded.
 if(!EDIT&&mapFor(ZONE.id)&&ZONE.run&&!['boss','bossTest','wave','lab','grip','pose'].some(k=>PARAMS.has(k)))ZONE=(await import('./zones/maps/index.js')).mapZone(ZONE,mapFor(ZONE.id))||ZONE;
 if(!EDIT)preloadFoes(ZONE);   // SPEED: the enemies download while the world is being built

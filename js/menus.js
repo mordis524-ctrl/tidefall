@@ -25,6 +25,7 @@ import { initControls } from './controls/controlsUi.js';   // WASD: the Movement
 import {CLASSES} from './data/classes.js';
 import {NEW} from './data/tonight.js';import {drawTiers} from './ui/difficulty.js';   // STORY
 import {CLASS_WORDS} from './data/demo/classes.js';   // DEMO
+import {DEMO} from './data/evershore.js';   // EVERSHORE: one class, no class cards, no way to another town
 import {leave} from './ui/loading.js';import {carryScheme} from './controls/scheme.js';const withScheme=p=>{carryScheme(p);return p;};   // DEMO: off to the beach
 import {openReport} from './ui/report.js';   // REPORT: "Report a problem"
 import {icon} from './ui/icons.js';   // ICONS: drawn glyphs (class cards, swatches)
@@ -68,6 +69,7 @@ function openCreate() {
   $('cName').value = '';
   const cc = $('cClass'); cc.innerHTML = '';
   for (const [id,c] of Object.entries(CLASSES)) {
+    if (NEW.evershore && id !== DEMO.cls) continue;
     if (!CLASS_LINES[id] || c.status!=='live' && !NEW.demo/* DEMO: all five, the Mage too */) continue;   // POLISH: classes that aren't playable yet stay hidden (no "Coming soon" cards)
     const b=document.createElement('button'),stats=classStatsAt(id,1),/* BALANCE: same numbers as the game (js/data/classStats.js) */br=Object.values(lineOf(id).branches).map(x=>x.name).join(' or ');
     b.type='button';
@@ -98,6 +100,7 @@ function openCreate() {
   let h2 = $('cHair2');
   if (!h2) { $('cHair').insertAdjacentHTML('afterend', '<div class="lbl" id="cHair2Name"></div><div class="sw" id="cHair2"></div>'); h2 = $('cHair2'); }
   hairRow(h2, 'hair2');
+  if (NEW.evershore) { cc.firstChild.onclick(); $('chosenClass').hidden = true; return; }
   show('classPick');
 }
 function secondHair() {
@@ -117,7 +120,7 @@ function hairRow(hb, key) {
   }
 }
 function createHero() {
-  const name = $('cName').value.trim();
+  const name = $('cName').value.trim() || (NEW.evershore ? DEMO.nobody : '');   // EVERSHORE: with only a controller nobody can type
   if (!name) { $('cName').focus(); $('cName').placeholder = 'Your hero needs a name'; return; }
   const hero = newHero({ name, cls: draft.cls, body: lineOf(draft.cls).gender, hair: draft.hair, hair2: draft.hair2 });
   hero.cosmetics.wardrobe.dye = { ...draft.dye };
@@ -170,7 +173,7 @@ export function difficulty() {
   if (!tierBox) { tierBox = document.createElement('div'); tierBox.id = 'pTier'; $('pResume').after(tierBox); }
   tierBox.hidden = !d; if (d) drawTiers(tierBox, { ...d, pick: d.pick && (id => { d.pick(id); sfx('uiClick|pickup'); difficulty(); }) });
 }
-export function openPause() { if (current) return; atStall = false; hooks.setPaused(true); const town = hooks.canReturnTown(); $('pTown').hidden = !town; $('pStone').hidden = town; $('pMaster').hidden = town; difficulty(); stories?.refresh(); show('pause'); }   // STONES + LOOKS: Stonecutter and Class Master in town only
+export function openPause() { if (current) return; atStall = false; hooks.setPaused(true); const town = hooks.canReturnTown(); $('pTown').hidden = !town || NEW.evershore; $('pStone').hidden = town; $('pMaster').hidden = town; difficulty(); stories?.refresh(); show('pause'); }   // STONES + LOOKS: Stonecutter and Class Master in town only
 // LOOKS: the Class Master (walk up to them in town, or Pause -> Class Master in town).
 export function openClassMaster() { if (current) return; hooks.setPaused(true); show('classMaster'); hooks.classMaster(); }
 // SHOPS: click the blacksmith or the Gambler in town.
@@ -187,7 +190,7 @@ function onEsc() {
   if (current === 'pause' || current === 'classMaster' || current === 'smith' || current === 'gambler' || atStall && current === 'stonecutter') resume();
   else if (current === 'pets' || current === 'skills' || current === 'wardrobe' || current === 'stonecutter' || current === 'souls' || current === 'bossStories') show('pause');   // STONES + SOULS + LOOKS
   else if (current === 'settings' || current === 'confirm') (back === 'pause' ? show('pause') : back === 'select' ? openSelect() : openTitle());
-  else if (current === 'create') show('classPick');
+  else if (current === 'create') NEW.evershore ? openTitle() : show('classPick');
   else if (current === 'classPick' || current === 'select') openTitle();
 }
 
@@ -213,7 +216,7 @@ export function initMenus(h) {
   click('tEdit', () => hooks.openEditor(true));   // from the title: open the New level window
   click('pEdit', () => { hooks.quit(); hooks.openEditor(); }); }
   click('classBack',openTitle);
-  click('cBack',()=>show('classPick'));
+  click('cBack',()=>NEW.evershore?openTitle():show('classPick'));
   click('cGo', createHero);
   $('cName').addEventListener('keydown', e => { if (e.key === 'Enter') createHero(); e.stopPropagation(); });
   click('sBack', openTitle);
@@ -244,7 +247,7 @@ export function initMenus(h) {
   click('soulsBack', () => show('pause'));
   click('pSettings', () => openSettings('pause'));
   click('pReport', () => openReport()); click('setReport', () => openReport());   // REPORT
-  click('pQuit', () => { hooks.quit(); openTitle(); });
+  click('pQuit', () => { if (NEW.evershore) { hooks.keep?.(); leave(DEMO.title); location.assign('?' + DEMO.param); return; } hooks.quit(); openTitle(); });   // EVERSHORE: its title has a page of its own
   $('volR').addEventListener('input', e => { setVolume(e.target.value / 100); $('volV').textContent = e.target.value + '%'; hooks.volumeChanged(); });
   $('volR').addEventListener('change', () => sfx('coinNew|coin'));
   $('musR').addEventListener('input', e => { setMusicVolume(e.target.value / 100); $('musV').textContent = e.target.value + '%'; });

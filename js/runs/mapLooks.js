@@ -51,7 +51,11 @@ export function createMapLooks({ scene, layout: L, groundY, burst, ringFx, sfx, 
     toll(h) { ringT = 0; ringFx(h.x, h.z, .6, 6.5, new T.Color(.25, .8, .85), 1.3); if (mat) mat.uniforms.pulse.value.set(h.x, h.z, 0, 1); },
     // which ways are open now; a newly opened one gets arrows
     ways(open) { const now = new Set(L.paths.filter(open).map(p => p.id)); if (known) for (const p of L.paths) if (now.has(p.id) && !known.has(p.id)) trail(p); known = now; },
-    chest(id, x, z, open) { let c = chests.get(id); if (open && !c) return; if (!c) { c = createLootChest({ scene, groundY, burst, ringFx }); chests.set(id, c); c.make(x, z, 0, { size: L.by[id].secret ? 1.3 : 1.5 }); } },
+    chest(id, x, z, open, face) {
+      let c = chests.get(id), still = false; if (open && !c && face === undefined) return; if (c) return; const mute = f => (...a) => { if (!still) f(...a); };
+      c = createLootChest({ scene, groundY, burst: mute(burst), ringFx: mute(ringFx) }); chests.set(id, c); const m = c.make(x, z, face || 0, { size: L.by[id].secret ? 1.3 : 1.5, ...(face !== undefined && { bright: .34 }) });
+      if (face !== undefined) { m.shaft.visible = m.ring.visible = false; if (open) { still = true; c.open(); still = false; m.glow.visible = false; } }          // NEWKEEP: a secret is found, not seen from the door. One he opened before stands open
+    },
     // a low rail across the mouth of the last room (js/runs/mapDirector.js, shutMouth)
     rail(p, on) { barsTo = on ? 1 : 0; if (bars || !on) return; const q = p.at(p.sb), n = Math.round(p.w / .55), o = new T.Object3D(); bars = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), dark, n + 3); bars.userData.painted = true; bars.frustumCulled = false; bars.position.set(q.x, groundY(q.x, q.z), q.z); bars.rotation.y = Math.atan2(q.ux, q.uz);
       for (let i = 0; i <= n; i++) { o.position.set((i / n - .5) * p.w, .55, 0); o.scale.set(.12, 1.1, .12); o.updateMatrix(); bars.setMatrixAt(i, o.matrix); } for (const [i, y] of [[n + 1, .35], [n + 2, .95]]) { o.position.set(0, y, 0); o.scale.set(p.w, .1, .08); o.updateMatrix(); bars.setMatrixAt(i, o.matrix); } bars.userData.y = bars.position.y; scene.add(bars); },

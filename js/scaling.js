@@ -18,6 +18,7 @@ export const tierOf = id => TIERS[id] || TIERS[DEFAULT_TIER];
 // ---------- XP ----------
 export function xpToNext(level) {
   const L = Math.max(1, Math.min(level || 1, XP_CURVE.cap));
+  if (NEW.evershore && XP_CURVE.demo[L]) return XP_CURVE.demo[L];   // EVERSHORE
   if (NEW.abilityUnlocks && XP_CURVE.first[L]) return XP_CURVE.first[L];   // UNLOCK
   return Math.round(XP_CURVE.base + XP_CURVE.perLevel2 * L * L);
 }

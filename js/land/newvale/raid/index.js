@@ -121,7 +121,8 @@ export function createRaid({ env, H, root, scene, foes, views, air, sea, params 
   // the street: it hangs a moment longer, the ropes groan, it leans back, and then it is quick
   const falling = u => u < .12 ? .015 * ease(u, 0, .12) : u < .86 ? .015 + .985 * ((u - .12) / .74) ** 2.3 : 1 - .035 * S((u - .86) / .14 * Math.PI) * (1 - (u - .86) / .14);
 
-  const me = { door: fromGate(0, STREET.end + 2.6),
+  const me = { door: fromGate(0, STREET.end + 2.6), step: fromGate(0, STREET.end + 6), stepLook: (([a, b], [c, d]) => Math.atan2(c - a, b - d) * 180 / Math.PI)(fromGate(0, STREET.end + 6), fromGate(0, 6)),          // step: whoever comes out of the village stands here
+   
     beach, evening, tide, get folk() { return folk; }, get crew() { return crew; }, get phase() { return phase; }, get t() { return t; }, get wave() { return wave; }, get taker() { return taker; }, get tess() { return T.mode; }, begin, won, around, again() { book().raid = 0; phase = 'x'; me.reset(); evening.level = 0; }, check: n => { check = n; again(); },
     ready: () => beach.ready() && !!folk && sacks.length > 0, waiting: () => !me.ready(), things: function* () {},
     // everything that only shows later is drawn once under the loading screen

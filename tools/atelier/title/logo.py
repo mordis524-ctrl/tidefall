@@ -1,16 +1,19 @@
 """The title logo: the same Fraunces word in gold, now with a soft bevel, one dark outline round the whole word and a tiny
-lighthouse top for the dot of the i. Writes assets/art/logo-night.webp."""
-import numpy as np, cv2
+lighthouse top for the dot of the i. Writes assets/art/logo-night.webp.
+   python3 logo.py                the old name          python3 logo.py Evershore logo-evershore.webp          the demo's: no i in it, so the lighthouse stands on the h"""
+import sys, numpy as np, cv2
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
-ROOT=Path(__file__).resolve().parents[3]; S=880; PAD=150      # drawn at double size, then halved
-f=ImageFont.truetype(str(ROOT/'assets/fonts/Fraunces_700Bold.ttf'),S); W=int(f.getlength('Tidefall')*1.0); im=Image.new('L',(W+2*PAD,int(S*1.18)+PAD),0); x=PAD; mask=np.zeros((im.height,im.width),np.uint8)
-word='Tidefall'; ibox=None
+ROOT=Path(__file__).resolve().parents[3]; S=880; PAD=150; WORD=sys.argv[1] if len(sys.argv)>1 else 'Tidefall'; FILE=sys.argv[2] if len(sys.argv)>2 else 'logo-night.webp'; TOP=0 if 'i' in WORD else 130      # drawn at double size, then halved
+f=ImageFont.truetype(str(ROOT/'assets/fonts/Fraunces_700Bold.ttf'),S); W=int(f.getlength(WORD)*1.0); im=Image.new('L',(W+2*PAD,int(S*1.18)+PAD+TOP),0); x=PAD; mask=np.zeros((im.height,im.width),np.uint8)
+word=WORD; ibox=None
 for k,ch in enumerate(word):
-    g=Image.new('L',im.size,0); ImageDraw.Draw(g).text((x,PAD*.55),ch,font=f,fill=255); a=np.array(g)
+    g=Image.new('L',im.size,0); ImageDraw.Draw(g).text((x,PAD*.55+TOP),ch,font=f,fill=255); a=np.array(g)
     if ch=='i':   # take the dot off
         n,lab,st,ce=cv2.connectedComponentsWithStats((a>127).astype(np.uint8)); parts=sorted(range(1,n),key=lambda q:st[q][1]); d=parts[0]; ibox=st[d][:4]; stem=st[parts[-1]][:4]; a[cv2.dilate((lab==d).astype(np.uint8),np.ones((5,5)))>0]=0
-    mask=np.maximum(mask,a); x+=f.getlength(word[k:k+2])-f.getlength(word[k+1:k+2])-.055*S if k<7 else 0
+    mask=np.maximum(mask,a); x+=f.getlength(word[k:k+2])-f.getlength(word[k+1:k+2])-.055*S if k<len(word)-1 else 0
+if ibox is None:   # on top of the h: the middle of its tall stem
+    k=word.index('h'); g=Image.new('L',im.size,0); X=PAD+sum(f.getlength(word[j:j+2])-f.getlength(word[j+1:j+2])-.055*S for j in range(k)); ImageDraw.Draw(g).text((X,PAD*.55+TOP),'h',font=f,fill=255); a=np.array(g); top=np.where(a.max(1)>127)[0][0]; cols=np.where(a[top+150]>127)[0]; ibox=(int(cols.mean()-73),top-138,146,146)
 H,W=mask.shape; bx,by,bw,bh=ibox; cx=bx+bw/2; base=by+bh*1.02; u=bw/100.                     # u = one hundredth of the old dot
 def poly(pts): m=np.zeros((H,W),np.uint8); cv2.fillPoly(m,[np.round(np.array([(cx+a*u,base-b*u) for a,b in pts])*16).astype(np.int32)],255,cv2.LINE_AA,4); return m
 t=np.linspace(0,np.pi,30)
@@ -36,5 +39,5 @@ sh=cv2.GaussianBlur(np.roll(a1,14,0),(0,0),16)*.62; aa=a1+sh*(1-a1); rgb=(out*a1
 dx=np.abs(xx-cx)/(230*u); dy=np.abs(yy-(base-36*u)+ (xx-cx)*.10)/(u*(9+dx*46)); ray=np.clip(1-dx,0,1)**1.5*np.clip(1-dy,0,1)**1.2*.75*(1-a1); a2=aa+ray*(1-aa); rgb=(rgb*(aa*(1-ray))[...,None]+c('ffe7a0')*ray[...,None])/np.maximum(a2,1e-4)[...,None]*1.0
 a2=np.clip(aa*(1-ray)+ray,0,1)
 F=np.dstack([rgb*a2[...,None],a2*255]); r=np.where(a2.max(1)>.02)[0]; q=np.where(a2.max(0)>.02)[0]; F=F[r[0]:r[-1]+1,q[0]:q[-1]+1]; F=cv2.resize(F,(1560,round(F.shape[0]*1560/F.shape[1])),interpolation=cv2.INTER_AREA)
-k=np.maximum(F[:,:,3:]/255,1e-4); F[:,:,:3]/=k; Image.fromarray(F.clip(0,255).astype(np.uint8),'RGBA').save(ROOT/'assets/art/logo-night.webp',quality=88,method=6); print(F.shape,(ROOT/'assets/art/logo-night.webp').stat().st_size)
+k=np.maximum(F[:,:,3:]/255,1e-4); F[:,:,:3]/=k; Image.fromarray(F.clip(0,255).astype(np.uint8),'RGBA').save(ROOT/'assets/art'/FILE,quality=88,method=6); print(F.shape,(ROOT/'assets/art'/FILE).stat().st_size)
 b=np.zeros((*F.shape[:2],3))+np.array([60,58,150]); al=F[:,:,3:]/255; Image.fromarray((b*(1-al)+F[:,:,:3]*al).clip(0,255).astype(np.uint8)).save('/tmp/logo.jpg')

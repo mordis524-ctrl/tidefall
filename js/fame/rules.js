@@ -26,7 +26,7 @@ export const crewOf = h => Object.keys(CREW).filter(k => CREW[k].with && know(h,
 export function nameIn(h, town) { const l = known(h, town).filter(d => d.calls).sort((a, b) => b.size - a.size || b.t - a.t); return l[0]?.calls || null; }
 // Did the name change? { was, now } the first time and every time a bigger story takes over, else null
 export function rename(h, town) { const f = fameOf(h), now = nameIn(h, town), was = f.names[town] || null; if (!now || now === was) return null; f.names[town] = now; return { was, now }; }
-export const fill = (text, h, town) => { const n = nameIn(h, town); return text.replaceAll('{crew}', n ? n : h.name || 'you').replaceAll('{name}', h.name || 'friend'); };
+export const fill = (text, h, town) => { const n = nameIn(h, town); return text.replaceAll('{crew}', n ? n : h.name || 'you').replaceAll('{name}', h.name || 'friend').replace(/([.!?…] |^)(the )/g, (_, a, b) => a + 'The ') /* a crew called "the ..." at the start of a sentence */; };
 // Lines somebody with this manner may say about you here. kid = children say their own
 export function linesFor(h, town, manner, { fresh = 0 } = {}) {
   const out = []; for (const d of known(h, town)) { const how = howTold(d, town), list = manner === 'kid' ? d.kid || [] : d[how] || []; for (const [i, l] of list.entries()) { const o = typeof l === 'string' ? { t: l } : l; if (o.m && o.m !== manner) continue; out.push({ id: `${d.id}.${manner === 'kid' ? 'kid' : how}.${i}`, deed: d.id, mood: d.mood, size: d.size, own: !!o.m, text: o.t, t: d.t }); } } void fresh; return out;
