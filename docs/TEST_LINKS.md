@@ -3,6 +3,15 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 
 The live game asks for the password first.
 
+## The attack on the village: the Drowned Captain's crew (Dec 28), newest
+Switch `villageRaid`, off for everybody and not in `nearAll`. docs/NEWBELLWAKE.md, "The attack on the village"; docs/RAIDERS.md.
+
+| What | Link | Ask him | Claude's score | His answer |
+|---|---|---|---|---|
+| **1. The attack, from the first moment** | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=5&new=nearAll,packHits,lowBlade,villageRaid&spot=raid&noarrival&fps&raid=now | 1. When they come out of the sea: creepy? 2. Can he read every blow before it lands, and is the fight too easy or too hard? 3. FPS when the big one with the chair is there? | sea 9, crew 9, fight 8.5 | |
+| **2. The beach afterwards:** onto the lowered street, along the sand to the stall, on to the wreck by the pier | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=5&new=nearAll,packHits,lowBlade,villageRaid&spot=raid&noarrival&fps&raid=won | 1. Does the street feel like the way into a first town? 2. Stall and wreck: right place, right size? 3. Does he get stuck anywhere? | 9 | |
+| Only the moment with Tess, to try it again | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=5&new=nearAll,packHits,lowBlade,villageRaid&spot=raid&noarrival&fps&raid=grab | | 8.5 | |
+
 ## Free recorded sounds: steps, hits, coins, doors, menus (Dec 28), newest
 Switch `freeSounds`, off for everybody and not in `nearAll`. docs/FREE_SOUNDS.md.
 

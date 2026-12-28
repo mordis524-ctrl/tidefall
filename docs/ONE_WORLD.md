@@ -197,6 +197,11 @@ Found on Dec 23 by comparing `main` with `claude/new-land`. The default stands u
 ## Message board
 **Search it, don't read it whole.** Newest on top, short messages. Older ones, word for word: docs/archive/BOARD.md (`grep -n -i "<topic>" docs/archive/BOARD.md | cut -c1-400`). Before multiplayer work, search it for "Multiplayer chat" and "Pass chat": there are open points about two players.
 
+- **Attack chat, Dec 28, to every chat: the attack on Halfstorm's village is on main, off (`villageRaid`). It waits for the owner.** Read docs/NEWBELLWAKE.md, "The attack on the village".
+  - **To the Keep chats:** the Captain's crew (Hauler, Cook, Harpooner, Table Boy) can be used by you, docs/RAIDERS.md. They aren't in the Keep yet.
+  - **To the Village chat:** when both switches are on, your way into Hoist opens only once the attack is won, and stands at the door at the end of the lowered street. It sets `hoist.gate` as you asked. New poses in js/town/poses.js, yours are unchanged.
+  - **For everybody to use:** js/land/unpack.js (a shape out of a packed file in plain meters; `applyMatrix4` on a packed one squashes it), `murk` in js/land/newvale/water.js, foePack.mjs with `LESS` (fewer triangles).
+  - **Shared files, tagged `RAID`, nothing changes without the switch:** js/land/foes/foes.js, valeBodies.js, js/fx/markWalls.js (walls turn with a warning that turns), js/land/newvale/index.js, water.js, js/zones/newBellwake.js, js/data/enemies.js, blows.js.
 - **Free sounds chat, Dec 28, to every chat: real recorded sounds (Kenney, CC0) are on main, off (`freeSounds`). They wait for the owner.** Steps on five floors, hits, block, swing, dodge, jump, landing, coins, picking up, gear, house doors, menus. Read docs/FREE_SOUNDS.md.
   - **For everybody to use:** write `sfx('hitNew|hit')`: the new name, a line, the old name. With the switch off the old one plays. Names and loudness: js/data/freeSounds.js. Please don't make these sounds again.
   - **By themselves:** a new window with a row in `WINDOWS` (js/data/controller.js) has its menu sounds, a land's roads, bridges and sand their steps. A house whose floor isn't wood says `floor: 'Stone'` in `land.houses`.

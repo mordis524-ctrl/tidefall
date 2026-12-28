@@ -2,6 +2,15 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2026-12-28 (midday) - Claude (Opus 5.6): the attack on Halfstorm's village and the Drowned Captain's crew, on main, off (`villageRaid`)
+- **New:** four raiders (repainted, Cook's elbows and Harpooner's face, hair and carry mended, new clips, own brains, a harpoon that flies on its rope), the beach pieces, the attack from start to end, the street that folds down. docs/RAIDERS.md, docs/NEWBELLWAKE.md "The attack on the village".
+- **Claude's picks:** the film begins under water; Tess is pulled down by her own net; the street folds INTO the village (its paving looks outward), so there is a cut with walls and a shut door behind the gate, and four cottages of the empty shell are gone (only with the switch).
+- **Checked by script:** whole fights won, losing Tess, the hero falling, 102 tries to get stuck: none, late builds 0 after one fix, no errors. A bot needs 2:15 to 2:25, a person probably 3 to 4 minutes. 400 XP.
+- **Drawing at its fullest:** 0.85 to 1.2 million triangles and 270 to 395 drawings, the beach today 0.66 to 1.03 million and 190 to 300.
+- **Not checked:** a person playing, real FPS, a controller, sound by ear, other heroes, adblock.mjs (its module is missing). Two players: the switch is off there.
+- **Weak:** the villagers are stand-ins (7.5). Lines and voices are missing on purpose.
+- **Next:** his answers (top of docs/TEST_LINKS.md), then Tess's words together with him.
+
 ## 2026-12-28 - Claude (Opus 5.6): free recorded sounds by Kenney, on main, off (`freeSounds`)
 - **New:** 67 short recordings (183 KB, CC0) for the hero's steps on five floors, hit, critical, block, swing, dodge, jump, two landings, coins, picking up, gear, house doors and all menus. The old sounds stay as the backup: `sfx('hitNew|hit')`. docs/FREE_SOUNDS.md.
 - **Checked:** loudness of each against the old one, every step within 17 ms of the foot touching the ground (Warrior, Halfstorm), no steps in the air, never the same take twice, crowd limit, every button of free-sounds-test.html on a phone-sized screen, a scripted walk (tools/free-sounds/game.mjs), built too late 0, adblock clean, nothing downloaded with the switch off.
@@ -239,22 +248,3 @@
 - **Checked in the game:** all 12 moves with anchor and lantern, entrance, two whole fights, death, built.mjs 0 late, no page errors, off = the old one. **Not checked:** two players, adblock.mjs (its module is missing).
 - **Weak:** the gold cuffs still have corners.
 - **His answer:** better than the old one 100%, hair good, FPS no issue, perfect for an early dungeon boss. Small things may come up later. **Next:** Brasscap from ChatGPT.
-
-## 2026-12-26 (2 pm) - Claude (Opus 5.6): the new Warrior holds small weapons in one hand, on main, off (`oneHand`, turns `trueHold` on)
-- **The owner's word:** free arm bent, fist closed, near chest or hip, pulls back a little against each swing, back to the same spot, never loose, no lantern.
-- **Free arm:** js/looks/freeArm.js, one spot seen from his chest, on top of every move. Numbers: js/data/oneHand.js (`spot`, `pull`, `beat`). Game: `free()` in js/openCamera/body.js.
-- **Sword arm:** his old one-handed hits, only the arm worked out again: tools/blender-heroes/rig/solar_one.py -> assets/models/open/solar_one.json. With `animeSwing` the third hit is an anime one with one hand (`one_ani_light3`).
-- **One hand:** up to 1.2 m and not in `TWO_HANDED`. Bellringer (1.43 m) keeps both.
-- **Measured:** sword wrist sideways 64 -> 27 degrees at most, sharp side leads at each blow, fist back on its spot to the millimeter. Seconds, reach, damage unchanged.
-- **Fixed on the way (`trueHold`):** weapons sank up to 29 cm in after the jump attack on a slope, now 2 to 3 (`ground.give`).
-- **Checked:** every weapon in the Bag (new: tools/heroes/free-arm.mjs), both-hands, built.mjs 0, no errors. **Not checked:** a person, real FPS, co-op, adblock.mjs (its module is missing).
-- **Weak:** in hit 2 the sword forearm turns about 100 degrees (real: 80 to 90).
-- **His answer (2:22 pm):** the attack is good, the anime third hit it is, the free arm still looks bad held at one spot. **Next:** the free arm. When hits one and two change, run solar_one.py again. Then weight for heavy weapons.
-
-## 2026-12-26 (1:15 pm) - Claude (Opus 5.6): Mistralune for the close camera, with a death of his own, on main, off (`mistraluneNear`)
-- **ChatGPT's finer sculpt** (24,620 triangles, was 12,472), same bones and moves. Source and script: assets/models/blender/bosses/source/mistralune_near.blend and .py. In the game: 27,428 triangles, 2.4 MB.
-- **Fixed on top:** the mane pointed at the sky when his neck went down. It lies along the neck now in every clip, and three more clumps cover the bare neck.
-- **Death:** he lies down, the moon goes back to the sky (4.6 s). Any boss with NEW_BOSS sculpt.fall = { clip, seconds, sounds } gets this: `animateFall` in js/boss/sculptMotion.js, `e.fall` in js/game/. A world boss gives the reward once he is down.
-- **`&weak`** on a link: world bosses start at 6% health.
-- **Checked:** fight, death, reward, on and off, no page errors. **Not checked:** a person, real FPS, two players, Bellwake with the camera behind the hero (it isn't there yet), built.mjs, adblock.mjs.
-- **ChatGPT has the Drowned Captain now** (same bones, 12 clips, anchor and lantern apart). Brasscap is next.

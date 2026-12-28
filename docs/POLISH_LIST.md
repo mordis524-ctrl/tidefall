@@ -135,3 +135,9 @@ Drying Room and Lookout 8, stone right beside the camera is smooth, no sounds of
 - [ ] Flower boxes on Patty's and Marge's: plain cubes: 7.
 - [ ] Gus cuts the ring of trees and it still stands there: 6.
 - [ ] Walking people slide a little on the stairs: 8.
+
+## The attack on Halfstorm's village (switch `villageRaid`, Dec 28)
+- [ ] The villagers and Tess are bodies from the free pack: 7.5. Tess needs her own, she is carried through the most important moment.
+- [ ] From far off the crew is dark against the evening sea: 8.5. More light on their edges, if he says he can't tell them apart.
+- [ ] The Hauler drags Tess by both her hands, she slides rather than stumbles: 8.5.
+- [ ] No sounds of their own yet: water running off them, wet steps, the harpoon's rope: 7.
