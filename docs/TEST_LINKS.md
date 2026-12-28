@@ -15,7 +15,7 @@ Switch `soulDemo`, off for everybody and not in `nearAll`. A small arena: crabs,
 
 | What | Link | Ask him | Claude's score | His answer |
 |---|---|---|---|---|
-| **Fight it a few times**, with single ultimates and with the combo | https://mordis524-ctrl.github.io/tidefall/?play&zone=soulArena&lvl=10&new=soulDemo&fps | 1. Is the sword fun by itself? 2. Do Nell and Wick feel alive? 3. Can I always see attacks coming? 4. Is choosing between one ultimate and the combo fun? 5. Do I want to find a third soul? 6. FPS? | 7.5 | |
+| **Fight it a few times**, with single ultimates and with the combo | https://mordis524-ctrl.github.io/tidefall/?play&zone=soulArena&lvl=10&new=soulDemo&fps | 1. Is the sword fun by itself? 2. Do Nell and Wick feel alive? 3. Can I always see attacks coming? 4. Is choosing between one ultimate and the combo fun? 5. Do I want to find a third soul? 6. FPS? | 7.5 | Dec 27, 9:04 pm: animation okay, but the hero is boring with one attack and one ability, and the slash has no impact. All of it, and the plan that waits for his yes: docs/SOUL_DEMO.md |
 
 ## Halfstorm comes to life (Dec 27, evening), newest
 Switch `newBellwake`, off for everybody. All six monsters have their own bodies now.

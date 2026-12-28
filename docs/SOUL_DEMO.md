@@ -5,6 +5,19 @@
 The owner's plan of Dec 27, 2026: is it fun to fight with two souls at your side? One flat arena, three crabs, three more, then an ogre with a shield. Alone, only the Warrior. No hero is ever saved there.
 **Not built, on purpose:** leveling, kept powers, evolution, Soul Chart, skill tree, new weapons, charms, co-op, voices. The name **The Last Voyage** stays free for a later moment in the story.
 
+## His first playtest (Dec 27, 9:04 pm), and the plan that waits for his yes
+**What he said:** the souls' animation felt okay. The hero is boring with one attack and one ability, and the slash has no impact ("a shitty one"). He wants 2 to 3 abilities of the hero's own that he levels up. Smarter enemies and smarter souls. Life bars for the souls. Orders on the D-pad (back up, keep attacking, defend). Before a fight one sets how each soul behaves, with a few choices like "heal me below 30%". Something has to stop spamming. The hero no longer casts the souls' powers; their ultimates stay. A sign that the combo is ready, like lightning touching between the two. His idea for the buttons: bumpers = ultimates, trigger + Triangle or Circle = the other two abilities.
+
+**Claude's proposal. NOTHING OF IT IS DECIDED OR BUILT, ask him first:**
+- **Buttons:** Square attack, Triangle, R2 and L2 = three abilities with one press each (instead of trigger + button). L1 and R1 = the ultimates, both = the combo. D-pad: up = attack my target, left = guard me, right = back off, down = potion. The butterfly then needs another button than L1.
+- **Abilities (names open):** Triangle, a leap that slams down, cracks the ground and breaks shields. R2, a dash straight through enemies, the cuts land a moment later all at once. L2, slashes that stay hanging in the air until a second press sets them all off.
+- **Against spamming:** sword hits fill three small marks, every ability costs one. The souls' powers keep their own cooldowns, a heal the longest.
+- **Leveling:** each ability gets a choice of two versions, not just bigger numbers.
+- **Souls:** life bars. Two powers each, so there is something to choose, one of them a heal or a shield. A personality (Protector, Fighter, Careful) and up to three rules, the top one wins; more rule slots as the soul levels.
+- **Enemies:** they also go after the souls, crabs come from several sides. Today they only aim at the hero, so "defend" would mean nothing.
+- **Combo sign:** when both rings are full, a spark of water and gold light jumps between Nell and Wick, and between the two rings on the screen.
+- **Order:** step 1 = abilities, buttons, D-pad, life bars, enemies, combo sign. Step 2, after he has played step 1 = personalities and rules.
+
 ## Where things are
 | What | Where |
 |---|---|
