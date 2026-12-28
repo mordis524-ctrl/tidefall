@@ -2,6 +2,13 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2026-12-28 (early morning) - Claude (Opus 5.6): Nell has her real body and her wave, on main, off (`soulDemo`)
+- **New:** the owner's Meshy model on the heroes' skeleton, an oar cut from his picture, the wave cape, her powers tied to it, a new portrait. js/soulDemo/ soulBody, soulPaint, nellWave, strokes; js/data/soulBodies.js. Read docs/SOUL_DEMO.md, "Nell's own body". Wick's body goes in the same way.
+- **Unchanged:** damage, timing, buttons, rings, his swings and dodge, the camera, the enemies.
+- **Checked:** tools/souls/ rules, check, bot, cost, and the new nell.mjs (wrists, grip, fading, Low wave, warnings on top), built too late 0. Drawing at most 392k triangles and 200 drawings (before: 327k and 197). Files 2.1 MB. **Not checked:** a person, real FPS, a real controller, adblock.mjs (its module is missing).
+- **Weak:** her hair is one short piece (8 of 10). Wick looks like a ghost beside her now. The Bag in the middle of a fight builds 6 shadow paints (5 before).
+- **Next:** his answers (top of docs/TEST_LINKS.md). Then step 2 of the soul fight, or Wick's body.
+
 ## 2026-12-27 (late night) - Claude (Opus 5.6): the village Hoist, people for every town, fame, on main, off (`hoist`)
 - **New:** Halfstorm's village as its own zone, 24 people with a day of their own who react to you, the evening after the beach fight, four side quests, a store that buys and sells. **For every land:** docs/TOWNS.md (people) and docs/FAME.md (what the world says about you). The place: docs/HOIST.md.
 - **Claude's picks, he may change them:** the name, all names, the quests' words, a day of 18 minutes, prices. Trudy's scene is his, word for word.
@@ -243,29 +250,3 @@
 - **`&weak`** on a link: world bosses start at 6% health.
 - **Checked:** fight, death, reward, on and off, no page errors. **Not checked:** a person, real FPS, two players, Bellwake with the camera behind the hero (it isn't there yet), built.mjs, adblock.mjs.
 - **ChatGPT has the Drowned Captain now** (same bones, 12 clips, anchor and lantern apart). Brasscap is next.
-
-## 2026-12-26 (1 pm) - Claude (Opus 5.6): the new Warrior with human wrists, sharp side first, nothing through the ground, on main, off (`trueHold`)
-- **Arms worked out again**, blade's way and seconds nearly the same: `solar_true.py` -> assets/models/open/solar_true.json. The fourth version stays. In the game: js/looks/trueHold.js, numbers js/data/trueHold.js.
-- **Cause:** wrists.py never opened solar_moves.json, and the forearms were rolled past 180 degrees (a real one: about 80).
-- **Measured, old -> new:** right wrist sideways 58/41 -> 20/22; left up to 51 -> about 35, 40 for a moment (hammer, Q). Sharp side at the three hits: 74 to 100 degrees off -> 11 at most. Warhammer in the ground: up to 86 cm, even standing -> 3 (10 at most).
-- **One-sided blades** turn over before hit 2: a new one goes into `oneSided`.
-- **Tools fixed:** edge-check and joint-check held the attack button (their Q was the combo) and measured against the wrong ground. `TRUE=1` = with the switch.
-- **Checked:** off, combo, move, falls, both-hands, every weapon in the Bag, the Keep, no page errors. **Not checked:** a person, real FPS.
-- **Weak:** hits 1 and 3 end a little higher than before; the snap when he gets up from the jump attack (old) is a bit bigger with the hammer.
-- **Next, the owner said yes:** small weapons in ONE hand, the free arm bent, fist closed near chest or hip, pulling back against each swing, no lantern. Then weight for heavy ones (thud and stop first, slower only after that).
-
-## 2026-12-26 (12:30 pm) - Claude (Opus 5.6): the Warrior's third hit, anime style, on main, off (`animeSwing`)
-- **The owner (11:47 to 12:03):** the swing still looks stiff; he wants it fast and "anime realistic" (Genshin Impact, Phantasy Star), not human realistic. He said yes to trying the third hit first.
-- **Why it was stiff (measured):** hips, chest, arms and blade were fastest at the same moment, and two hands had halved the turn of his body.
-- **New:** clip `ani_light3` (tools/blender-heroes/rig/solar_anime.py, after solar_two.py): twisted wind-up held, hips first, a cut of about 6 pictures, a deep lunge held. js/openCamera/body.js: his legs stay in the lunge out of a run until .18 s after the blow, the blade is drawn up to 32% longer while it is quick (js/data/animeSwing.js). Seconds, moment of the hit, reach and damage are unchanged. Two weapons, one in each hand: as before.
-- **Checked:** pictures standing, running and in the combo (Hook, Riftbound); left hand on the handle (Hook, Second Pulse, Warhammer); combo.mjs; built.mjs 0 late, no errors. Wrists bend 57 degrees at most, for a moment in the cut (old 48).
-- **Not checked:** a person playing, real FPS, adblock.mjs (its module is missing here).
-- **Next:** his answer (top of docs/TEST_LINKS.md). If yes: hits one and two and the air hit the same way. He also agreed to, still open: check every grip (some may sit too high), and the 563 ms stop when a weapon is shown for the first time.
-
-## 2026-12-26 (midday) - Claude (Opus 5.6): ChatGPT's six weapons are in, one link with every weapon in the Bag
-- **`&gear=all`** on any test link: the hero starts with every weapon his class can hold, plainest first (list js/data/testBag.js, rules js/testBag.js). **The owner's rule: gear is tested this way, not with a link each.** A new weapon to try gets one row there.
-- **Test items, never dropped:** Levy, Court, Walking Kiln, Carrion's Debt are new, Hook and Second Pulse have their newer models. The rarity in the test Bag is only a stand-in, the owner hasn't decided any.
-- **Alive by themselves:** js/fx/kilnFire.js (fire, a wave of heat with each strike), js/fx/debtWisps.js (light from the skull's eyes), colors in js/data/aliveArms.js. A swing is measured on the blade (`SWING`).
-- **Checked:** both-hands.mjs all right, a pretend controller swaps weapons in the Bag, three rounds of swapping leave nothing behind, adblock. The first look at a weapon builds 1 to 6 effects, in the Bag. **Not checked:** real FPS, co-op.
-- **Needs owner review:** Hook's sharp side is on the inside of its curve, that is why it looks backwards. The Necromancer carries every staff low and flat (his old body).
-- Sources (.blend, scripts, films) stay on `chat/tidefall-armory`.

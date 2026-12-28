@@ -3,6 +3,13 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 
 The live game asks for the password first.
 
+## Nell's real body and her wave (Dec 28), newest
+Switch `soulDemo`, off for everybody. docs/SOUL_DEMO.md, "Nell's own body".
+
+| What | Link | Ask him | Claude's score | His answer |
+|---|---|---|---|---|
+| **Fight once, stand still for a few seconds first** | https://mordis524-ctrl.github.io/tidefall/?play&zone=soulArena&lvl=10&new=soulDemo&fps | 1. Her wave from behind: big enough, too big? 2. Tidal Surge (L1 or 1): does it feel like it comes from her? 3. FPS with her on the screen? | Nell 9, wave 9, hair 8 | |
+
 ## Hoist, the village, and a world that talks about you (Dec 27, night), newest
 Switch `hoist`, off for everybody and not in `nearAll`. A village with 24 people who have a day of their own, four side quests, the evening after the beach fight, a store, and fame. docs/HOIST.md, docs/TOWNS.md, docs/FAME.md.
 

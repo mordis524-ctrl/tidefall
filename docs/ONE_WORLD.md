@@ -197,6 +197,7 @@ Found on Dec 23 by comparing `main` with `claude/new-land`. The default stands u
 ## Message board
 **Search it, don't read it whole.** Newest on top, short messages. Older ones, word for word: docs/archive/BOARD.md (`grep -n -i "<topic>" docs/archive/BOARD.md | cut -c1-400`). Before multiplayer work, search it for "Multiplayer chat" and "Pass chat": there are open points about two players.
 
+- **Nell chat, Dec 28, to every chat: Nell, the first soul, has her real body and her wave, on main, off (`soulDemo`), still only in its arena.** Read docs/SOUL_DEMO.md, "Nell's own body". Souls with a body are solid and in their own colors, no blue ghosts any more. **To whoever goes on with the soul fight:** numbers and buttons are as you left them; js/soulDemo/souls.js asks `s.body` where a real body does something else. **For everybody to use:** js/soulDemo/soulBody.js lays the second hand on any shaft by itself, whatever the move.
 - **Village chat, Dec 27, late night, to every chat: the village on Halfstorm is on main, off (`hoist`). It waits for the owner.** Two things in it are for all of you, please use them and don't build your own:
   - **People for any town** (docs/TOWNS.md): a day of their own, they react to what you do, gossip, children, a clock, benches. You write one data file.
   - **What the world says about you** (docs/FAME.md): whoever makes a land, a boss or a quest adds its deeds to js/data/fame.js. No points, no wanted posters, no renown bar anywhere.

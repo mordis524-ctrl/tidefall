@@ -19,6 +19,19 @@ The owner's plan of Dec 27, 2026: is it fun to fight with two souls at your side
 
 **Not built yet, his order:** step 2 = a second power for each soul (one a heal or a shield), a personality (Protector, Fighter, Careful) and up to three rules like "heal me below 30%". After that the choice of two versions when an ability levels up. The butterfly needs another button than L1 if these buttons go into the whole game.
 
+## Nell's own body (Dec 28)
+**The owner:** Nell is the first soul players ever get. A strong young boat rower who drowned in the flood a hundred years ago, and she wears the wave that drowned her as a cape. Brave, stubborn, warm. Real colors, no blue ghost.
+- **Body:** his Meshy model (branch `originals`, souls/nell/, never on main) on the heroes' 52 bones plus two for the rope end, 29,725 triangles, one 2048 picture. With the oar 2.1 MB. The oar's paint is cut out of his picture.
+- **Moves:** the Warrior's own two-handed hits, walk and run, plus ready stand, Wave Push, lifting the sea, kneeling and cheering of her own. At rest the oar lies on her right shoulder, now and then she looks at the hero. At zero life she kneels and holds on to her oar.
+- **Her left hand is laid on the shaft by the game** (soulBody.js `join`): it searches the straightest wrist, so it holds in the middle of a change from one move to the next.
+- **The wave** hangs from her left shoulder and curls up **on her left**, as in the picture (his text said "the other side", the picture won). One sheet, a foam rim, seven claws; swell, foam and lip move in the shader, four springs give the weight. It never comes closer to the ground than 17 cm.
+- **It can't cover a warning:** it writes no depth and warnings are drawn later. An enemy who winds up right behind it makes it see-through. So that it doesn't look through itself without depth, its triangles are sorted once for 24 directions.
+- **Powers:** a swing throws a crescent of water (the old bolt, same moment, same damage). Wave Push tears the wave off, 1.2 s later it is back. Tidal Surge: it stands up huge and goes along with the sea. Safe Harbor: the ring begins at her and closes both ways. No number, button or ring was changed.
+- **Low graphics:** a wave with 3,100 instead of 10,900 triangles and simpler paint.
+- **Wick's body later:** a file with the same bones and clip names, a block in js/data/soulBodies.js, `body: 'wick'` in js/data/soulDemo.js. Nothing else.
+- **Make it again:** `git show origin/originals:souls/nell/nell_body.glb > raw/nell_body.glb`, `python3 tools/blender-heroes/rig/nell.py raw`, `nell_oar.py <look_with_wave.png>`. Look at her alone: `node tools/souls/nell-look.mjs out.png "lab.step(.033,40);await snap(0,.05,6)"` (0 = front, 3.14 = back).
+- **Claude's scores against the picture:** body 9, oar 9.5, wave from behind 9, from the front 9, hair 8 (it is one short piece, so it drifts but can't stream out like in the picture; longer loose locks from Meshy or sculpted ones would fix it), Low wave 8.
+
 ## Where things are
 | What | Where |
 |---|---|
@@ -28,7 +41,8 @@ The owner's plan of Dec 27, 2026: is it fun to fight with two souls at your side
 | His three abilities | hero.js |
 | The lightning when the combo is ready | sign.js (world), hud.js `spark` (screen) |
 | Wave Push, Golden Ray, Tidal Surge, Beacon, Safe Harbor | powers.js (what they do), looks.js (their shapes) |
-| Nell and Wick | souls.js. Stand-ins out of the free people pack, painted as ghosts |
+| Nell and Wick, how they fight | souls.js. Wick is still a stand-in out of the free people pack |
+| Nell's body, paint, wave, water of the oar | soulBody.js, soulPaint.js, nellWave.js, strokes.js, numbers in js/data/soulBodies.js |
 | Crabs and ogre | foes.js. Barrel crab, and the Frost Troll's body in summer colors with a new shield |
 | Rings, buttons, the board at the end | hud.js |
 
@@ -44,12 +58,13 @@ Shared files, tagged `SOULDEMO`, nothing changes without the switch: js/openCame
 - Breaker and Safe Harbor break the shield at once, 13 s later he has a new one. Late Cut ends behind him, so it goes around the shield.
 
 ## Checks (all need three@0.170.0, THREE_DIR or /home/claude/cdn)
-- `node tools/souls/rules.mjs` the pure rules · `check.mjs` real keys, mouse, a pretend controller · `bot.mjs 3 .6 combo` a pretend player · `cost.mjs` how much is drawn
+- `node tools/souls/rules.mjs` the pure rules · `check.mjs` real keys, mouse, a pretend controller · `bot.mjs 3 .6 combo` a pretend player · `cost.mjs` how much is drawn · `nell.mjs` her wrists, grip, fading, Low wave, warnings
 - Pretend player (`bot.mjs 4 .6 combo`): 75 to 86 s for a fight, he ends with 51 to 100% health, the souls 26 to 29% of the damage and 0 to 4 times down, rings full after 38 to 52 s, about 40 abilities.
-- Drawing: 327k triangles and 197 drawings at most, the Dandledown 656k and 260 in the same test. Real FPS: only the owner's PC can say.
+- Drawing at most: before Nell's body 327k triangles and 197 drawings, with it **392k and 200**. The Dandledown 656k and 260 in the same test. Real FPS: only the owner's PC can say.
 
 ## Still weak
-- The two souls are stand-ins: small, a little stiff, their faces can't be read from behind the hero.
+- Wick is a stand-in: small, a little stiff, a ghost beside a real Nell.
+- Nell's hair (8 of 10), see above.
 - Only one ogre, so Wave Push has less to do in the second half.
 - His body plays moves he already has (jump, the three hits). Breaker and Late Cut would earn moves of their own.
-- Opening the Bag in the middle of a fight still builds 5 shadow paints (0 when it is opened in peace).
+- Opening the Bag in the middle of a fight still builds 6 shadow paints (0 when it is opened in peace).

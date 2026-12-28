@@ -2,6 +2,32 @@
 
 Search this file, never read it whole. Newest on top.
 
+## 2026-12-26 (1 pm) - Claude (Opus 5.6): the new Warrior with human wrists, sharp side first, nothing through the ground, on main, off (`trueHold`)
+- **Arms worked out again**, blade's way and seconds nearly the same: `solar_true.py` -> assets/models/open/solar_true.json. The fourth version stays. In the game: js/looks/trueHold.js, numbers js/data/trueHold.js.
+- **Cause:** wrists.py never opened solar_moves.json, and the forearms were rolled past 180 degrees (a real one: about 80).
+- **Measured, old -> new:** right wrist sideways 58/41 -> 20/22; left up to 51 -> about 35, 40 for a moment (hammer, Q). Sharp side at the three hits: 74 to 100 degrees off -> 11 at most. Warhammer in the ground: up to 86 cm, even standing -> 3 (10 at most).
+- **One-sided blades** turn over before hit 2: a new one goes into `oneSided`.
+- **Tools fixed:** edge-check and joint-check held the attack button (their Q was the combo) and measured against the wrong ground. `TRUE=1` = with the switch.
+- **Checked:** off, combo, move, falls, both-hands, every weapon in the Bag, the Keep, no page errors. **Not checked:** a person, real FPS.
+- **Weak:** hits 1 and 3 end a little higher than before; the snap when he gets up from the jump attack (old) is a bit bigger with the hammer.
+- **Next, the owner said yes:** small weapons in ONE hand, the free arm bent, fist closed near chest or hip, pulling back against each swing, no lantern. Then weight for heavy ones (thud and stop first, slower only after that).
+
+## 2026-12-26 (12:30 pm) - Claude (Opus 5.6): the Warrior's third hit, anime style, on main, off (`animeSwing`)
+- **The owner (11:47 to 12:03):** the swing still looks stiff; he wants it fast and "anime realistic" (Genshin Impact, Phantasy Star), not human realistic. He said yes to trying the third hit first.
+- **Why it was stiff (measured):** hips, chest, arms and blade were fastest at the same moment, and two hands had halved the turn of his body.
+- **New:** clip `ani_light3` (tools/blender-heroes/rig/solar_anime.py, after solar_two.py): twisted wind-up held, hips first, a cut of about 6 pictures, a deep lunge held. js/openCamera/body.js: his legs stay in the lunge out of a run until .18 s after the blow, the blade is drawn up to 32% longer while it is quick (js/data/animeSwing.js). Seconds, moment of the hit, reach and damage are unchanged. Two weapons, one in each hand: as before.
+- **Checked:** pictures standing, running and in the combo (Hook, Riftbound); left hand on the handle (Hook, Second Pulse, Warhammer); combo.mjs; built.mjs 0 late, no errors. Wrists bend 57 degrees at most, for a moment in the cut (old 48).
+- **Not checked:** a person playing, real FPS, adblock.mjs (its module is missing here).
+- **Next:** his answer (top of docs/TEST_LINKS.md). If yes: hits one and two and the air hit the same way. He also agreed to, still open: check every grip (some may sit too high), and the 563 ms stop when a weapon is shown for the first time.
+
+## 2026-12-26 (midday) - Claude (Opus 5.6): ChatGPT's six weapons are in, one link with every weapon in the Bag
+- **`&gear=all`** on any test link: the hero starts with every weapon his class can hold, plainest first (list js/data/testBag.js, rules js/testBag.js). **The owner's rule: gear is tested this way, not with a link each.** A new weapon to try gets one row there.
+- **Test items, never dropped:** Levy, Court, Walking Kiln, Carrion's Debt are new, Hook and Second Pulse have their newer models. The rarity in the test Bag is only a stand-in, the owner hasn't decided any.
+- **Alive by themselves:** js/fx/kilnFire.js (fire, a wave of heat with each strike), js/fx/debtWisps.js (light from the skull's eyes), colors in js/data/aliveArms.js. A swing is measured on the blade (`SWING`).
+- **Checked:** both-hands.mjs all right, a pretend controller swaps weapons in the Bag, three rounds of swapping leave nothing behind, adblock. The first look at a weapon builds 1 to 6 effects, in the Bag. **Not checked:** real FPS, co-op.
+- **Needs owner review:** Hook's sharp side is on the inside of its curve, that is why it looks backwards. The Necromancer carries every staff low and flat (his old body).
+- Sources (.blend, scripts, films) stay on `chat/tidefall-armory`.
+
 ## 2026-12-26 (late morning) - Claude (Opus 5.6): the notes are short again, no game code touched
 - **Why:** every chat read about 100,000 words before it started. Now the start is a few pages.
 - **AGENTS.md** holds only rules, usage rules first. The long list of files and test links is in docs/CODE_MAP.md, word for word: search it, don't read it whole.
