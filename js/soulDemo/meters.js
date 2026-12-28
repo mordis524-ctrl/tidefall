@@ -1,5 +1,5 @@
-// THE SOUL FIGHT, the rules of the two rings and of the two triggers. Pure: no page, no drawing, no damage (node tools/souls/rules.mjs).
-import { RINGS, TRIGGERS } from '../data/soulDemo.js';
+// THE SOUL FIGHT, the rules of the two rings, of the marks that pay for his abilities, and of the two buttons that make a combo together. Pure: no page, no drawing, no damage (node tools/souls/rules.mjs).
+import { MARKS, RINGS, TRIGGERS } from '../data/soulDemo.js';
 
 // const rings = createRings();   rings.hit('light'|'big'|'skill')   rings.dodge()   rings.full('nell')   rings.both   rings.use('nell')   rings.useBoth()
 // Nothing here has a clock: standing around fills nothing.
@@ -13,9 +13,18 @@ export function createRings(R = RINGS) {
   };
   return me;
 }
-// Two triggers, three meanings. The first one down waits a moment for the other, so a combo never costs an ultimate by accident.
+// The marks: his sword fills them, his abilities use them, one each. No cooldowns, so nobody can spam: whoever doesn't hit has nothing to spend.
+//   const m = createCharges();   m.hit('light'|'big')   m.dodge()   m.use() -> true if there was one   m.v = 0..3   m.whole = full ones
+export function createCharges(R = MARKS) {
+  const me = {
+    v: R.start, get whole() { return Math.floor(me.v + 1e-6); }, add(k) { me.v = Math.min(R.most, me.v + k); },
+    hit(kind) { me.add(kind === 'big' ? R.big : R.light); }, dodge() { me.add(R.dodge); }, use() { if (me.whole < 1) return false; me.v = Math.max(0, me.v - 1); return true; }, reset() { me.v = R.start; },
+  };
+  return me;
+}
+// Two buttons, three meanings. The first one down waits a moment for the other, so a combo never costs an ultimate by accident.
 //   press('nellUlt' | 'wickUlt' | 'combo')     step(dt, { nellUlt, wickUlt }) -> null | 'nellUlt' | 'wickUlt' | 'combo'
-// The second argument says how far each trigger is pulled right now (0..1): is the other one already on its way, it gets a little longer.
+// The second argument is only for real triggers: how far each one is pulled right now (0..1). Is the other one already on its way, it gets a little longer.
 export function createTriggers(T = TRIGGERS) {
   let first = null, t = 0, rest = 0, now = null; const other = { nellUlt: 'wickUlt', wickUlt: 'nellUlt' };
   return {

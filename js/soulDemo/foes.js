@@ -10,7 +10,7 @@ import { createMarks, inside } from '../fx/giantFx.js';
 import { createTells } from '../land/foes/tells.js';
 import { MODELS, needModel, spawnModel } from '../models.js';
 import { DODGE as LATE } from '../data/openCombat.js';
-import { COLORS, CRAB as K, OGRE as O, ORDER, TELL, WORDS } from '../data/soulDemo.js';
+import { COLORS, CRAB as K, GOALS, OGRE as O, ORDER, TELL, WORDS } from '../data/soulDemo.js';
 
 const NAMES = ['barrelCrab', 'bossTroll'], turn = (a, b, m) => a + Math.max(-m, Math.min(m, Math.atan2(Math.sin(b - a), Math.cos(b - a)))), soft = k => { k = Math.min(1, Math.max(0, k)); return k * k * (3 - 2 * k); };
 WIND[K.type] = TELL.wind; STRIKE[K.type] = TELL.strike; GIVE.kind[K.type] = TELL.give;
@@ -28,8 +28,10 @@ export function createFoes(D) {
     const own = { root, man, used: false, pose(f, dt) {
       man.rotation.set(0, 0, 0); man.position.set(0, 0, 0); const want = f.state === 'wind' || f.state === 'hit' ? 'attack' : f.state === 'dash' ? 'run' : f.state === 'walk' && f.v > .05 ? 'walk' : 'idle'; for (const k in clips) { w[k] += ((k === want ? 1 : 0) - w[k]) * Math.min(1, dt * 12); clips[k].setEffectiveWeight(w[k]); }
       if (f.state === 'wind') clips.attack.time = HIT * soft(f.k) * .92; else if (f.state === 'hit') clips.attack.time = Math.min(long - .01, HIT * .92 + f.t * 1.5); clips.walk.setEffectiveTimeScale(.6 + f.v); clips.run.setEffectiveTimeScale(1.6); m.mixer.update(dt); if (f.state === 'coil') man.position.y = -.10 * soft(f.k); if (f.e.stun > .3) man.rotation.z = .12 * Math.sin(D.clock * 11);
+      if (f.toss) { const q = f.toss, k = Math.min(1, (q.t += dt) / q.long); man.position.y = 4 * q.high * k * (1 - k); man.rotation.x = -q.high * .75 * Math.sin(k * 3.1416); if (k >= 1) f.toss = null; }
+      if (f.shake > 0) { f.shake -= D.real; man.position.x = .09 * (Math.floor(f.shake * 60) % 2 ? 1 : -1); }
     } };
-    return { own, mdl: { body: root, own, acts: {}, mixer: { update() {}, stopAllAction() {} }, play: (e, dt) => { const f = rec(e); f.t += dt; f.k = Math.min(1, f.t / f.long); f.v += ((e.mv && !(e.stun > 0) ? 1 : 0) - f.v) * Math.min(1, dt * 9); own.pose(f, dt); tells.body(f, dt); } } };
+    return { own, mdl: { body: root, own, acts: {}, mixer: { update() {}, stopAllAction() {} }, play: (e, dt) => { dt *= D.slow; const f = rec(e); f.t += dt; f.k = Math.min(1, f.t / f.long); f.v += ((e.mv && !(e.stun > 0) ? 1 : 0) - f.v) * Math.min(1, dt * 9); own.pose(f, dt); tells.body(f, dt); } } };
   }
   // ---------- the ogre: the Frost Troll's body in summer colors, with a round shield on his left arm ----------
   function planks(cracks) {
@@ -52,34 +54,42 @@ export function createFoes(D) {
   function rec(e) { let f = live.get(e); if (!f) { f = { e, kind: e.type, B: e.mdl.own, state: 'walk', t: 0, k: 0, long: 1, v: 0, cd: .6 + Math.random() * 1.1, face: e.g.rotation.y, a: {}, big: 1, marks: [] }; live.set(e, f); } return f; }
   const drop = f => { for (const m of f.marks) if (!m.gone) m.stop(); f.marks.length = 0; };
   function go(f, state, long = 1, a = {}) { f.state = state; f.t = 0; f.k = 0; f.long = long; f.a = a; }
-  const far = (x, z) => Math.hypot(P.x - x, P.z - z), airborne = () => !!game.G.open?.jump.air && game.G.open.jump.y > .35;
+  const far = (x, z) => Math.hypot(P.x - x, P.z - z), airborne = () => !!game.G.open?.jump.air && game.G.open.jump.y > .35 || !!D.hero?.air;
+  // whom he goes for: the hero or one of the souls (GOALS). Asked again after every blow, and when that one lies down or leaves the fight
+  const HERO = { get x() { return P.x; }, get z() { return P.z; }, hero: true };
+  function goal(f, p) {
+    if (f.goal && (f.goal.hero || D.souls.fair(f.goal))) return f.goal; const L = D.souls.list.filter(s => D.souls.fair(s)).map(s => [s, GOALS[f.kind] * Math.min(1, GOALS.near / Math.max(1, Math.hypot(s.x - p.x, s.z - p.z)))]); let r = Math.random() * L.reduce((n, q) => n + q[1], 1); f.goal = HERO; for (const [s, w] of L) if ((r -= w) < 0) { f.goal = s; break; } return f.goal;
+  }
   const dodge = { t: -9, x: 0, z: 0, was: null };
   // one blow that lands: on the hero if he stands in it with both feet, and on the souls
   function blow(f, m, share, push = 0) {
-    D.souls.struck((x, z) => inside(m, x, z, .1)); if (st.dead || airborne()) return false; if (!inside(m, P.x, P.z, .15)) { if (D.clock - dodge.t < LATE.late + .04 && inside(m, dodge.x, dodge.z, .15)) game.G.open?.fight.nearMiss(); return false; }          // he stood in it and slipped out in the last moment: that is a well-timed dodge too
-    const open = !st.dodge && !(st.invuln > 0); game.hurtPlayer(Math.max(1, Math.round(st.maxHp * share)), f.e);
+    D.souls.struck((x, z) => inside(m, x, z, .1), share); if (st.dead || airborne()) return false; if (!inside(m, P.x, P.z, .15)) { if (D.clock - dodge.t < LATE.late + .04 && inside(m, dodge.x, dodge.z, .15)) game.G.open?.fight.nearMiss(); return false; }          // he stood in it and slipped out in the last moment: that is a well-timed dodge too
+    const open = !st.dodge && !(st.invuln > 0); if (open) share = D.souls.guard(share); game.hurtPlayer(Math.max(1, Math.round(st.maxHp * share)), f.e);
     if (open && push) { const a = m.shape === 'lane' ? m.face : Math.atan2(P.x - m.x, P.z - m.z); shoves.push({ x: Math.sin(a) * push / .26, z: Math.cos(a) * push / .26, t: .26 }); } return open;
   }
   function step(f, p, x, z, v, dt) { const dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz); if (d < .1) return false; const k = Math.min(1, v * dt / d); p.x += dx * k; p.z += dz * k; return true; }
 
   // ---------- what a crab thinks ----------
   function think(e, p, dt) {
-    const f = rec(e), d = far(p.x, p.z), to = Math.atan2(P.x - p.x, P.z - p.z); f.cd -= dt; e.face = f.face; if (D.over) { if (f.state !== 'walk') { drop(f); go(f, 'walk'); } return false; }
+    dt *= D.slow; const f = rec(e), T = goal(f, p), d = Math.hypot(T.x - p.x, T.z - p.z), to = Math.atan2(T.x - p.x, T.z - p.z); f.cd -= dt; e.face = f.face; if (D.over) { if (f.state !== 'walk') { drop(f); go(f, 'walk'); } return false; }
     if (e.stun > 0) { if (f.state === 'wind' || f.state === 'coil') { drop(f); go(f, 'walk'); f.cd = Math.max(f.cd, .9); tells.broken(f); } return false; }
     if (f.state === 'wind') { if (f.t >= f.long) { blow(f, f.a.m, K.hurts, 1.1); sfx('clawSnap', { volume: .5 }); drop(f); go(f, 'hit', .4); } return false; }
-    if (f.state === 'hit') { if (f.t >= f.long) { go(f, 'walk'); f.cd = K.pinch.after * (.8 + Math.random() * .5); } return false; }
+    if (f.state === 'hit') { if (f.t >= f.long) { go(f, 'walk'); f.goal = null; f.cd = K.pinch.after * (.8 + Math.random() * .5); } return false; }
     if (f.state === 'coil') { if (f.t >= f.long) { go(f, 'dash', K.dash.run, { ...f.a, x: p.x, z: p.z }); sfx('dodge', { volume: .4 }); } return false; }
-    if (f.state === 'dash') { const k = Math.min(1, f.t / f.long), s = K.dash.len * .9 * (1 - (1 - k) ** 2); p.x = f.a.x + Math.sin(f.face) * s; p.z = f.a.z + Math.cos(f.face) * s; if (!f.a.did && far(p.x, p.z) < 1.35) { f.a.did = true; blow(f, { shape: 'circle', x: p.x, z: p.z, r: 1.4 }, K.hurts * K.dash.share, 1.8); } D.souls.struck((x, z) => !f.a.soul && Math.hypot(x - p.x, z - p.z) < 1 && (f.a.soul = true)); if (k >= 1) { drop(f); go(f, 'walk'); f.cd = K.dash.after; } return true; }
+    if (f.state === 'dash') { const k = Math.min(1, f.t / f.long), s = K.dash.len * .9 * (1 - (1 - k) ** 2); p.x = f.a.x + Math.sin(f.face) * s; p.z = f.a.z + Math.cos(f.face) * s; if (!f.a.did && far(p.x, p.z) < 1.35) { f.a.did = true; blow(f, { shape: 'circle', x: p.x, z: p.z, r: 1.4 }, K.hurts * K.dash.share, 1.8); } D.souls.struck((x, z) => !f.a.soul && Math.hypot(x - p.x, z - p.z) < 1.1 && (f.a.soul = true), K.hurts * K.dash.share); if (k >= 1) { drop(f); go(f, 'walk'); f.goal = null; f.cd = K.dash.after; } return true; }
     f.face = turn(f.face, to, dt * 6); e.face = f.face;
     if (f.cd <= 0) {
       if (d < K.pinch.from) { f.face = to; go(f, 'wind', K.pinch.wind); f.a.m = mark(marks, { shape: 'cone', x: p.x, z: p.z, r: K.pinch.r, half: K.pinch.half, face: to, wind: K.pinch.wind }); f.marks.push(f.a.m); return false; }
       if (d > K.dash.from[0] && d < K.dash.from[1] && Math.random() < K.dash.odds * dt * 3) { f.face = to; go(f, 'coil', K.dash.wind); f.marks.push(mark(marks, { shape: 'lane', x: p.x, z: p.z, len: K.dash.len, width: K.dash.width, face: to, wind: K.dash.wind })); return false; }
     }
-    const want = f.cd > .5 ? 3.0 : K.pinch.from - .4; if (d > want) return step(f, p, P.x, P.z, K.speed, dt); if (d < want - .9 && f.cd > .5) { step(f, p, p.x * 2 - P.x, p.z * 2 - P.z, K.speed * .6, dt); return true; } const s = (e.ph % 2 < 1 ? 1 : -1); return step(f, p, p.x + Math.cos(to) * s, p.z - Math.sin(to) * s, K.speed * .4, dt);
+    const want = f.cd > .5 ? 3.0 : K.pinch.from - .4; // they come from three sides, as he sees it: one ahead, one left, one right (never from behind the camera, that couldn't be read). Each walks around to its own
+    const s0 = game.G.open?.ahead() || { x: 0, z: -1 }, mine = Math.atan2(s0.x, s0.z) + (f.side || 0), now = Math.atan2(p.x - T.x, p.z - T.z), off = Math.atan2(Math.sin(mine - now), Math.cos(mine - now));
+    if (d > want || Math.abs(off) > .5 && f.cd > .5) { const a = now + Math.max(-.7, Math.min(.7, off)), r = Math.max(want - .15, Math.min(d, want + Math.abs(off) * 1.6)); return step(f, p, T.x + Math.sin(a) * r, T.z + Math.cos(a) * r, K.speed * (Math.abs(off) > .5 ? 1.25 : 1), dt); }
+    if (d < want - .9 && f.cd > .5) { step(f, p, p.x * 2 - T.x, p.z * 2 - T.z, K.speed * .6, dt); return true; } const s = (e.ph % 2 < 1 ? 1 : -1); return step(f, p, p.x + Math.cos(to) * s, p.z - Math.sin(to) * s, K.speed * .4, dt);
   }
   // ---------- what the ogre thinks. One blow after the other, never twice the same more than once ----------
   function ogre(e, p, dt) {
-    const f = rec(e), d = far(p.x, p.z), to = Math.atan2(P.x - p.x, P.z - p.z), mad = e.hp < e.max * O.angry; f.t += dt; f.k = Math.min(1, f.t / f.long); if (!(e.stun > 0)) f.cd -= dt; e.face = f.face; if (D.over) { if (f.state !== 'walk') { drop(f); go(f, 'walk'); } return false; }
+    dt *= D.slow; const f = rec(e), T = goal(f, p), d = Math.hypot(T.x - p.x, T.z - p.z), to = Math.atan2(T.x - p.x, T.z - p.z), mad = e.hp < e.max * O.angry; f.t += dt; f.k = Math.min(1, f.t / f.long); if (!(e.stun > 0)) f.cd -= dt; e.face = f.face; if (D.over) { if (f.state !== 'walk') { drop(f); go(f, 'walk'); } return false; }
     if (!f.up && !(e.stun > 0) && (f.lost -= dt) <= 0 && f.state === 'walk') { go(f, 'rise', O.shield.rise); cue(e, 'roar', .6); sfx('roar', { volume: .4 }); }
     if (e.stun > 0) { if (f.state !== 'spent') { drop(f); go(f, 'spent', 1); e.cue = null; } return false; }
     const A = O[f.state], mine = f.a.m;
@@ -103,9 +113,9 @@ export function createFoes(D) {
     }
     // he never waits between the camera and the hero: he walks around to a side, so nobody has to look through him
     { const c = D.eye.position, ex = c.x - P.x, ez = c.z - P.z, l = Math.hypot(ex, ez), x = p.x - P.x, z = p.z - P.z, t = (x * ex + z * ez) / (l || 1), s = (x * ez - z * ex) / (l || 1); if (l > 1.5 && t > -.5 && t < l + 3 && Math.abs(s) < O.lane) { const w = s < 0 ? -1 : 1; if (step(f, p, p.x + ez / l * w * 2, p.z - ex / l * w * 2, O.aside, dt)) return true; } }
-    return d > O.smash.reach - .5 ? step(f, p, P.x, P.z, O.speed * (mad ? 1.2 : 1), dt) : false;
+    return d > O.smash.reach - .5 ? step(f, p, T.x, T.z, O.speed * (mad ? 1.2 : 1), dt) : false;
   }
-  const rest = (f, mad) => { f.cd = (O.pause[0] + Math.random() * (O.pause[1] - O.pause[0])) * (mad ? .7 : 1); };
+  const rest = (f, mad) => { f.goal = null; f.cd = (O.pause[0] + Math.random() * (O.pause[1] - O.pause[0])) * (mad ? .7 : 1); };
   const theOgre = () => { for (const f of live.values()) if (f.kind === O.type && !f.e.dying) return f; return null; };
   function crack(f, all) {
     if (!f.up) return; f.hits = all ? O.shield.cracks : f.hits + 1; const s = f.B.shield.g.getWorldPosition(new THREE.Vector3()), broken = f.hits >= O.shield.cracks; bits.spray('chip', s.x, s.y, s.z, broken ? 22 : 8, ['#8a5a34', '#a4723f', '#5d8197'], { speed: broken ? 5 : 3, up: 4, size: broken ? .34 : .18, life: broken ? 1.1 : .7, spread: .8 }); sfx(broken ? 'shatter' : 'crack', { volume: .8 });
@@ -113,9 +123,10 @@ export function createFoes(D) {
   }
 
   // ---------- making them, and what happens when they fall ----------
+  let crabsMade = 0;
   function crab(x, z) {
     const hp = K.health * st.dmg; game.makeEnemy(K.type, x, z, { name: K.name, hp, dmg: 1, spd: [K.speed, K.speed], reach: 2, atkCd: 9, xp: 0, size: K.size, tall: K.tall, kbMul: K.kbMul, rig: 'puppet', puppet: true, ownMoves: true, soulOf: 'crab', yields: fell });
-    const e = enemies.at(-1); e.face = e.g.rotation.y = Math.atan2(P.x - x, P.z - z); e.counted = e.hp; rec(e).face = e.face; return e;
+    const e = enemies.at(-1); e.face = e.g.rotation.y = Math.atan2(P.x - x, P.z - z); e.counted = e.hp; rec(e).face = e.face; rec(e).side = K.sides[crabsMade++ % K.sides.length]; return e;
   }
   function boss(x, z) {
     const look = NEW_BOSS.iceTroll, hp = O.health * st.dmg; game.makeEnemy(O.type, x, z, { ...look, name: O.name, hp, dmg: 1, spd: [O.speed, O.speed], reach: 3, atkCd: 9, xp: 0, size: O.size, tall: O.tall, kbMul: .12, giant: true, puppet: true, steady: true, soulOf: 'iceTroll', yields: fell, get frontArmor() { return armor.frontArmor; } });
@@ -131,18 +142,20 @@ export function createFoes(D) {
 
   const V = new THREE.Vector3();
   function hold(f, dt) {          // the shield goes with his hand, and looks where he looks
-    const s = f.B.shield.g, e = f.e; f.grown = Math.min(1, (f.grown ?? 1) + dt * 3.2); s.visible = !!f.up && !e.dying; if (!s.visible) return; f.B.hand.getWorldPosition(V); f.B.root.worldToLocal(V); const k = soft(f.grown); s.position.set(V.x * .92, Math.min(2.5, Math.max(1.4, V.y + .2)), V.z + .55); s.quaternion.identity(); s.rotation.y = .22; s.scale.setScalar(k * O.shield.wide / O.scale);
+    const s = f.B.shield.g, e = f.e; const B = f.B.root; f.B.stands ??= B.position.x; f.shake = Math.max(0, (f.shake || 0) - D.real); B.position.x = f.B.stands + (f.shake > 0 ? .10 * (Math.floor(f.shake * 60) % 2 ? 1 : -1) : 0); f.grown = Math.min(1, (f.grown ?? 1) + dt * 3.2); s.visible = !!f.up && !e.dying; if (!s.visible) return; f.B.hand.getWorldPosition(V); f.B.root.worldToLocal(V); const k = soft(f.grown); s.position.set(V.x * .92, Math.min(2.5, Math.max(1.4, V.y + .2)), V.z + .55); s.quaternion.identity(); s.rotation.y = .22; s.scale.setScalar(k * O.shield.wide / O.scale);
   }
   for (const k of NAMES) needModel(k);
   return {
     live, marks, heavy, body: type => type === K.type ? get(crabs, crabBody) : get(ogres, ogreBody), think, crab, boss, crack, theOgre,
     ready: () => NAMES.every(k => MODELS[k].ready || MODELS[k].failed),
     // all bodies are built behind the loading screen
-    build() { if (made || !NAMES.every(k => MODELS[k].ready)) return []; made = true; while (crabs.length < 4) crabs.push(crabBody()); if (!ogres.length) ogres.push(ogreBody()); return [...crabs.slice(0, 1).map(q => q.own.root), ogres[0].own.root]; },
+    build() { if (made || !NAMES.every(k => MODELS[k].ready)) return []; made = true; while (crabs.length < 5) crabs.push(crabBody()); if (!ogres.length) ogres.push(ogreBody()); return [...crabs.slice(0, 1).map(q => q.own.root), ogres[0].own.root]; },
     pace: () => 1, winds: e => { const f = live.get(e); return !!f && (f.state === 'wind' || f.state === 'coil' || !!O[f.state]?.wind && f.t < O[f.state].wind); },
+    // a heavy blow of his: small ones fly up and tumble, the ogre only rattles
+    toss(e, high, long) { const f = live.get(e); if (!f || e.dead || e.dying) return; f.shake = .11; if (f.kind === K.type) f.toss = { t: 0, high, long }; },
     get winding() { return marks.live.length + heavy.live.length > 0; }, armored: e => !!live.get(e)?.up, breakShield(e) { const f = live.get(e); if (f?.kind === O.type) crack(f, true); }, dizzy(e, s) { if (!e.dead && !e.dying) { e.stun = Math.max(e.stun, s); const f = live.get(e); if (f) { drop(f); e.cue = null; } } },
     update(dt) {
-      if (st.dodge && st.dodge !== dodge.was) { dodge.t = D.clock; dodge.x = P.x; dodge.z = P.z; } dodge.was = st.dodge;
+      if (st.dodge && st.dodge !== dodge.was) { dodge.t = D.clock; dodge.x = P.x; dodge.z = P.z; } dodge.was = st.dodge; dt *= D.slow;
       for (const [e, f] of live) { if (e.dying) continue; if (e.dead > .24 || !enemies.includes(e)) { free(f); continue; } if (f.kind === O.type) { hold(f, dt); armor.frontArmor = f.up && !(e.stun > 0) ? O.shield.takes : undefined; } if (!e.dead && e.hp < e.counted - .01) { D.powers.tally.hero += e.counted - e.hp; e.counted = e.hp; } }
       if (bow) falling(dt); for (let i = shoves.length - 1; i >= 0; i--) { const s = shoves[i]; if (!st.dead && !st.dodge) game.stepHero(P, P.x + s.x * dt, P.z + s.z * dt); if ((s.t -= dt) <= 0) shoves.splice(i, 1); }
       marks.update(dt); heavy.update(dt); tells.update(dt);

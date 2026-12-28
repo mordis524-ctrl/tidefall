@@ -1,4 +1,4 @@
-// THE SOUL FIGHT, the powers: Wave Push, Golden Ray, Tidal Surge, Beacon and Safe Harbor. What they do to enemies stands here, what they look like in looks.js.
+// THE SOUL FIGHT, the souls' powers: Wave Push, Golden Ray, Tidal Surge, Beacon and Safe Harbor. What they do to enemies stands here, what they look like in looks.js.
 // by = whose damage it counts as: 'hero' (he pressed the button) or 'souls' (one of them did it alone). Numbers: js/data/soulDemo.js.
 //   powers.wave(at, yaw, by)   ray(from, enemy, by)   surge()   beacon()   harbor()      powers.giant = one of the three big ones is on: only one at a time
 import * as THREE from 'three';
@@ -13,7 +13,7 @@ export function createPowers(D) {
   const ok = e => !e.dead && !e.dying && !e.away && !(e.spawn < 1), foes = () => D.enemies.filter(ok), at = e => e.g.position, size = e => .5 * (e.def.size || 1), solid = k => k * warned;
   // the two souls together do about a third: far off that, their own blows get a little weaker or stronger
   function level() { const all = tally.hero + tally.souls, S = FIGHT.share; if (all < S.from * st.dmg) return 1; return Math.min(S.most, Math.max(S.least, 1 + (S.want - tally.souls / all) * S.pull)); }
-  function hit(e, hits, { by, soul, from = P, knock = 0, stun = 0, weight = 'light' }) {
+  function hit(e, hits, { by, soul = null, from = P, knock = 0, stun = 0, weight = 'light' }) {
     if (!ok(e)) return; const was = e.hp, big = !!e.def.giant; if (e.counted > was) tally.hero += e.counted - was;          // what his sword has done since the last picture
     hitting = true; damageEnemy(e, st.dmg * hits * (by === 'souls' ? level() : 1), from, knock, 0, true, SOULS[soul]?.number || null, weight); hitting = false; tally[by] += was - Math.max(0, e.hp); e.counted = Math.max(0, e.hp); if (stun && ok(e) && !big) e.stun = Math.max(e.stun, stun);
   }

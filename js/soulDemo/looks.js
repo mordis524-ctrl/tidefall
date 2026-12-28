@@ -48,13 +48,48 @@ export function createLooks(scene) {
       fragmentShader: `uniform float a,time;uniform vec3 tint;varying vec2 p;${NOISE}void main(){float l=length(p);if(l>1.)discard;float w=ns(p*4.+time*.8)*.35,k=(1.-smoothstep(.0,1.,l+w*.25))*.75+smoothstep(.12,0.,abs(l-.86-w*.08))*.45;gl_FragColor=vec4(tint,k*a);${END}}` }));
     return { m, u, off: () => hidden(m) };
   }
+  // ---------- a cut: a thin curved line of light in the air that always turns its flat side to the camera. grow = how much of it is drawn, wide = how thick ----------
+  const page = new THREE.PlaneGeometry(2, 2);
+  function cut() {
+    const u = { a: { value: 0 }, grow: { value: 1 }, wide: { value: .16 }, bend: { value: .5 }, time: { value: 0 }, ink: { value: C(COLORS.hero[0]) }, tint: { value: C(COLORS.hero[1]) }, core: { value: C(COLORS.hero[2]) } };
+    const m = mesh(page, new THREE.ShaderMaterial({ ...see, uniforms: u, side: THREE.DoubleSide, vertexShader: 'varying vec2 p;void main(){p=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+      fragmentShader: `uniform float a,grow,wide,bend,time;uniform vec3 ink,tint,core;varying vec2 p;${NOISE}void main(){float x=p.x,t=max(0.,1.-x*x),th=wide*t*(.85+.3*ns(vec2(x*5.-time*3.,time))),d=abs(p.y+bend*(x*x-.4)),drawn=smoothstep(grow*2.2-1.1,grow*2.2-1.3,x);
+        float rim=smoothstep(th*1.05,th*.55,d),mid=smoothstep(th*.55,th*.2,d),out_=smoothstep(th*1.9,th*1.0,d);float k=a*drawn*max(out_*.55,rim);if(k<.004)discard;gl_FragColor=vec4(mix(mix(ink,tint,rim),core,mid),min(1.,k));${END}}` }));
+    return { m, u, roll: 0, off: () => hidden(m), face(cam) { m.quaternion.copy(cam.quaternion); m.rotateZ(this.roll); } };
+  }
+  // ---------- broken ground: cracks that run out from the middle, bright inside at first, then only dark, then gone ----------
+  const crackMap = (() => { const n = 512, c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, n, n); g.strokeStyle = '#fff'; g.lineCap = g.lineJoin = 'round'; let q = 7; const r = () => (q = q * 16807 % 2147483647) / 2147483647;
+    const run = (x, y, a, w, far) => { while (w > .8 && far > 0) { const l = 16 + r() * 22, X = x + Math.cos(a) * l, Y = y + Math.sin(a) * l; g.lineWidth = w; g.beginPath(); g.moveTo(x, y); g.lineTo(X, Y); g.stroke(); x = X; y = Y; far -= l; a += (r() - .5) * .75; w *= .89; if (r() < .30 && w > 3) run(x, y, a + (r() < .5 ? -1 : 1) * (.6 + r() * .5), w * .62, far * .55); } };
+    for (let i = 0; i < 11; i++) run(n / 2, n / 2, i / 11 * 6.283 + (r() - .5) * .3, 13 + r() * 6, 175 + r() * 70); const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t; })();
+  function crack() {
+    const u = { map: { value: crackMap }, a: { value: 0 }, r: { value: 0 }, hot: { value: 1 }, ink: { value: C('#2b1a33') }, tint: { value: C(COLORS.hero[1]) }, core: { value: C(COLORS.hero[2]) } };
+    const m = mesh(flat, new THREE.ShaderMaterial({ ...see, uniforms: u, polygonOffset: true, polygonOffsetFactor: -1, vertexShader: 'varying vec2 p;void main(){p=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+      fragmentShader: `uniform sampler2D map;uniform float a,r,hot;uniform vec3 ink,tint,core;varying vec2 p;void main(){float l=length(p),v=texture2D(map,p*.5+.5).r*smoothstep(r,r-.12,l),k=smoothstep(.25,.7,v),dent=(1.-smoothstep(0.,.55,l))*.30*step(.01,r);vec3 c=mix(ink,mix(tint,core,smoothstep(.7,1.,v)*hot),hot*(1.-l*.6));gl_FragColor=vec4(c,a*max(k*.92,dent));${END}}` }));
+    return { m, u, off: () => hidden(m) };
+  }
+  // ---------- slabs of ground that jump up around a heavy landing and sink again ----------
+  function slabs(n = 11) {
+    const m = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(.5, 0).scale(1, .42, .72), new THREE.MeshToonMaterial({ color: '#ffffff' }), n), o = new THREE.Object3D(), col = new THREE.Color(); m.frustumCulled = false; m.position.y = -60; m.userData.painted = m.userData.keep = m.userData.company = true; m.raycast = () => {}; for (let i = 0; i < n; i++) { m.setMatrixAt(i, o.matrix); m.setColorAt(i, col.set(COLORS.sand[i % 3])); } scene.add(m); all.push(m);
+    const S = Array.from({ length: n }, (_, i) => ({ a: i / n * 6.283 + (i % 3) * .13, r: 1.25 + (i * 7 % 5) * .36, s: .55 + (i * 5 % 4) * .16, at: (i * 3 % 4) * .012 }));
+    return { m, off: () => hidden(m), set(x, z, t, long) { m.position.set(x, 0, z); m.visible = true; S.forEach((q, i) => { const k = Math.min(1, Math.max(0, t - q.at) / .09), up = 1 - (1 - k) ** 3, down = Math.min(1, Math.max(0, t - long * .55) / (long * .45)), y = -.35 + .50 * up * (1 + .25 * Math.sin(k * 3.14)) - .6 * down * down; o.position.set(Math.sin(q.a) * q.r * (.8 + .2 * up), y, Math.cos(q.a) * q.r * (.8 + .2 * up)); o.rotation.set(-.75 * up, q.a, .15 * (i % 2 ? 1 : -1), 'YXZ'); o.scale.setScalar(q.s); o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); m.instanceMatrix.needsUpdate = true; } };
+  }
+  // ---------- lightning between two places: a jagged ribbon that jumps to a new shape many times a second ----------
+  const strip = new THREE.PlaneGeometry(1, 2, 44, 1).translate(.5, 0, 0);
+  function bolt(tint) {
+    const u = { A: { value: new THREE.Vector3() }, B: { value: new THREE.Vector3() }, a: { value: 0 }, seed: { value: 0 }, amp: { value: .4 }, w: { value: .10 }, tint: { value: C(tint) } };
+    const m = mesh(strip, new THREE.ShaderMaterial({ ...see, uniforms: u, side: THREE.DoubleSide,
+      vertexShader: `uniform vec3 A,B;uniform float seed,amp,w;varying float side,x;${NOISE}void main(){x=position.x;side=position.y;vec4 a=viewMatrix*vec4(A,1.),b=viewMatrix*vec4(B,1.);vec3 v=mix(a.xyz,b.xyz,x),d=normalize(b.xyz-a.xyz),up=normalize(cross(d,normalize(v)));
+        float e=sin(x*3.14159),j=(ns(vec2(x*7.,seed))-.5)*2.+(ns(vec2(x*19.,seed+5.))-.5)*1.1+(ns(vec2(x*41.,seed+9.))-.5)*.5;v+=up*j*amp*e;v.y+=.35*e;v+=up*side*w*(.45+.55*e);gl_Position=projectionMatrix*vec4(v,1.);}`,
+      fragmentShader: `uniform float a;uniform vec3 tint;varying float side,x;void main(){float s=abs(side),k=smoothstep(1.,.15,s);gl_FragColor=vec4(mix(tint,vec3(1.),smoothstep(.45,.1,s)),k*a);${END}}` }));
+    return { m, u, off: () => hidden(m) };
+  }
   // ---------- the small sun over an enemy who is lit, and the soft round light of the souls' bolts ----------
   function picture(draw, n = 128) { const c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'); g.translate(n / 2, n / 2); draw(g, n / 2); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
   const sunMap = picture((g, r) => { g.lineCap = 'round'; for (const [col, wide, k] of [['#5a2c08', 13, 0], ['#ffd45e', 7, 0]]) { g.strokeStyle = col; g.lineWidth = wide; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, l = i % 2 ? .80 : .90; g.beginPath(); g.moveTo(Math.cos(a) * r * .58, Math.sin(a) * r * .58); g.lineTo(Math.cos(a) * r * l, Math.sin(a) * r * l); g.stroke(); } g.beginPath(); g.arc(0, 0, r * .36, 0, 7); g.lineWidth = wide + 3 * k; g.stroke(); } g.fillStyle = '#fff2c0'; g.beginPath(); g.arc(0, 0, r * .32, 0, 7); g.fill(); });
   const glowMap = picture((g, r) => { const q = g.createRadialGradient(0, 0, 0, 0, 0, r); q.addColorStop(0, 'rgba(255,255,255,1)'); q.addColorStop(.22, 'rgba(255,255,255,.85)'); q.addColorStop(.5, 'rgba(255,255,255,.28)'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(-r, -r, r * 2, r * 2); }, 64);
   function sprite(kind, color = '#ffffff') { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: kind === 'sun' ? sunMap : glowMap, color, transparent: true, depthWrite: false, toneMapped: false, fog: false, ...(kind === 'sun' ? {} : { blending: THREE.AdditiveBlending }) })); s.position.y = -60; s.renderOrder = ORDER.effect; s.frustumCulled = false; s.userData.painted = s.userData.keep = s.userData.company = true; s.raycast = () => {}; scene.add(s); all.push(s); return s; }
   return {
-    wave, beam, pool, sprite,
+    wave, beam, pool, sprite, cut, crack, slabs, bolt,
     // before the loading screen lifts all of them are drawn once, far under the sand; after that only what is in use
     rest() { for (const m of all) if (m.position.y < -50) m.visible = false; },
   };

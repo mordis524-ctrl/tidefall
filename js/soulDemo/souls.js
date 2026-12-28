@@ -1,9 +1,11 @@
 // THE SOUL FIGHT, Nell and Wick themselves: two glowing people out of the free pack (stand-ins until they have bodies of their own) who float beside the hero.
-// They keep to their side of the picture, fight on their own, choose the moment for their power, get knocked down and stand up again by themselves.
+// They keep to their side of the picture, fight on their own, choose the moment for their power, step out of a blow they see coming, get knocked down and
+// stand up again by themselves. What they do he says with the D-pad (ORDERS): attack my target, guard me, back off.
 // They never stand between the camera and him: they fade when it comes close. Numbers: js/data/soulDemo.js.
 import * as THREE from 'three';
 import { createPackPeople } from '../packs/people.js';
-import { FIGHT as F, ORDER, PLACE as L, POWERS as W, SOULS } from '../data/soulDemo.js';
+import { FIGHT as F, ORDER, ORDERS, PLACE as L, POWERS as W, SOULS } from '../data/soulDemo.js';
+import { inside as under } from '../fx/giantFx.js';
 
 const soft = k => { k = Math.min(1, Math.max(0, k)); return k * k * (3 - 2 * k); }, turn = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
 const LIT = 'float gf=pow(1.-clamp(abs(dot(normalize(gN),normalize(gV))),0.,1.),1.7);', FOOT = 'mix(.12,1.,smoothstep(.05,.70,gH))';
@@ -21,14 +23,14 @@ function oar() { const a = new THREE.CylinderGeometry(.028, .034, 1.75, 8), b = 
 
 export async function createSouls(D) {
   const { game, scene, st, P, looks, bits } = D, folk = await createPackPeople({ scene, ink: false, people: Object.values(SOULS).map(s => ({ look: s.look, set: s.set, size: s.size, at: [0, -60] })) }), { player, sfx } = game;
-  const X = new THREE.Vector3(), Q = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), R = new THREE.Quaternion(), V = new THREE.Vector3(); let yaw = 0, first = true;
+  const X = new THREE.Vector3(), Q = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), R = new THREE.Quaternion(), V = new THREE.Vector3(); let yaw = 0, first = true, order = ORDERS.first;
   const list = Object.entries(SOULS).map(([id, def], i) => {
     const p = folk.list[i], paint = paints(def.paint), bones = {}, was = {}; for (const n of ['upperarm_l', 'lowerarm_l', 'upperarm_r', 'lowerarm_r', 'spine_02', 'hand_r', 'hand_l']) bones[n] = p.body.getObjectByName(n);
     p.body.traverse(o => { if (o.isMesh) { o.material = paint.body(o.material.map); o.castShadow = o.receiveShadow = false; o.renderOrder = ORDER.effect; o.userData.painted = o.userData.noOutline = o.userData.ol = true; } }); p.root.userData.company = p.root.userData.keep = true;
     let prop = null; if (id === 'nell') { prop = oar(); prop.traverse(o => { if (o.isMesh) { o.material = paint.thing; o.renderOrder = ORDER.effect; o.frustumCulled = false; o.userData.painted = o.userData.noOutline = o.userData.ol = true; } }); prop.userData.company = prop.userData.keep = true; scene.add(prop); }
     const light = looks.sprite('glow', id === 'wick' ? '#ffd873' : '#9ff4ff');
     const bolts = Array.from({ length: 4 }, () => ({ s: looks.sprite('glow', id === 'wick' ? '#ffd873' : '#8df0ff'), on: false }));
-    return { id, def, p, root: p.root, paint, bones, was, prop, light, bolts, x: 0, z: 0, vx: 0, vz: 0, face: 0, a: 0, hearts: L.hearts, down: 0, safe: 0, atk: 1 + i * .6, cd: 4 + i * 3, held: 0, act: null, actT: 9, lean: 0, joy: 0, think: i * .15, ph: i * 2.1 };
+    return { id, def, p, root: p.root, paint, bones, was, prop, light, bolts, x: 0, z: 0, vx: 0, vz: 0, face: 0, a: 0, life: 1, calm: 9, down: 0, safe: 0, slip: null, seen: new WeakSet(), atk: 1 + i * .6, cd: 4 + i * 3, held: 0, act: null, actT: 9, lean: 0, joy: 0, think: i * .15, ph: i * 2.1 };
   });
   const by = Object.fromEntries(list.map(s => [s.id, s]));
   const hand = (s, out) => { s.bones.hand_r.getWorldPosition(out); return out; }, eye = s => V.set(s.x, 1.35, s.z).clone();
@@ -44,20 +46,35 @@ export async function createSouls(D) {
   }
   // ---------- when is a power worth it? ----------
   function wants(s, e, near) {
+    if (order === 'back') return null;
     if (s.id === 'nell') { const close = near.filter(o => Math.hypot(o.g.position.x - P.x, o.g.position.z - P.z) < 4.6); const pressed = close.some(o => D.foes.winds(o)); if (st.hp < st.maxHp * .35 && close.length) return close[0]; if (close.length >= 2 && pressed) return close.find(o => D.foes.winds(o)); return close.find(o => o.def.giant && pressed) || null; }          // she pushes away whoever is about to strike him
     if (e.lit > .6) return null; if (e.def.giant) return !D.foes.armored(e) || s.held > 5 ? e : null; return e.hp > e.max * .45 ? e : null;          // he lights whoever still has a lot of health, the ogre when his shield is down
   }
-  function choose(near) { const O = game.G.open?.fight, e = O?.locked || O?.target; if (e && near.includes(e)) return e; let best = null, d = F.reach; for (const o of near) { const l = Math.hypot(o.g.position.x - P.x, o.g.position.z - P.z); if (l < d) { d = l; best = o; } } return best; }
+  function choose(near) {
+    if (order === 'back') return null; if (order === 'guard') { let e = null, d = ORDERS.guard.reach; for (const o of near) { const l = Math.hypot(o.g.position.x - P.x, o.g.position.z - P.z) - .5 * (o.def.size || 1) - (D.foes.winds(o) ? 2 : 0); if (l < d) { d = l; e = o; } } return e; }
+    const O = game.G.open?.fight, e = O?.locked || O?.target; if (e && near.includes(e)) return e; let best = null, d = F.reach; for (const o of near) { const l = Math.hypot(o.g.position.x - P.x, o.g.position.z - P.z); if (l < d) { d = l; best = o; } } return best;
+  }
+  // a warning on the ground under her feet: most of the time she sees it and slips out on the shortest way
+  function warned(s) {
+    if (s.slip || s.down > 0 || !(s.safe <= 0)) return; for (const m of [...D.foes.marks.live, ...D.foes.heavy.live]) { if (m.gone || m.shape === 'safe' || s.seen.has(m) || m.wind - m.age > L.early || !under(m, s.x, s.z, .35)) continue; s.seen.add(m); if (Math.random() > L.wary) continue;
+      let best = null, least = 1e9; for (let i = 0; i < 12; i++) for (const r of [1.6, 2.8, 4]) { const a = i / 12 * 6.283, x = s.x + Math.sin(a) * r, z = s.z + Math.cos(a) * r; if (r < least && !under(m, x, z, .5) && game.walkable(x, z)) { least = r; best = { x, z, t: .75 }; } } if (best) { s.slip = best; bits.spray('wisp', s.x, .5, s.z, 4, [s.def.paint.light], { speed: 1, up: 1, size: .1, life: .4 }); } return; }
+  }
 
   function one(s, dt, near, going) {
     s.actT += dt; s.safe = Math.max(0, s.safe - dt); s.lean = Math.max(0, s.lean - dt * 2.6);
-    const c = Math.cos(yaw), n = Math.sin(yaw), e = s.down > 0 ? null : choose(near); let x = P.x + c * s.def.side * L.aside + n * L.ahead, z = P.z + n * s.def.side * L.aside - c * L.ahead;
-    if (e && s.lean > 0) { const dx = e.g.position.x - x, dz = e.g.position.z - z, d = Math.hypot(dx, dz) || 1, k = L.step * soft(s.lean) * Math.min(1, Math.max(0, d - 2)); x += dx / d * k; z += dz / d * k; }
+    warned(s); s.calm += dt; if (!(s.down > 0) && s.calm > (order === 'back' ? 1 : L.rest)) s.life = Math.min(1, s.life + dt * (order === 'back' ? L.healsBack : L.heals));
+    const c = Math.cos(yaw), n = Math.sin(yaw), e = s.down > 0 ? null : choose(near), G = order === 'attack' ? null : ORDERS[order], aside = G?.aside ?? L.aside, ahead = G?.ahead ?? L.ahead; let x = P.x + c * s.def.side * aside + n * ahead, z = P.z + n * s.def.side * aside - c * ahead;
+    if (e && order === 'attack') {          // beside whoever he is fighting, each on their own side
+      const K = ORDERS.attack, p = e.g.position, back = Math.atan2(P.x - p.x, P.z - p.z) + s.def.side * K.around, r = .5 * (e.def.size || 1) + K.at, X1 = p.x + Math.sin(back) * r, Z1 = p.z + Math.cos(back) * r, d = Math.hypot(X1 - P.x, Z1 - P.z), k = Math.min(1, K.most / (d || 1)); x = P.x + (X1 - P.x) * k; z = P.z + (Z1 - P.z) * k; }
+    if (order === 'back') for (const o of near) { const dx = x - o.g.position.x, dz = z - o.g.position.z, d = Math.hypot(dx, dz) || .01; if (d < G.away) { x += dx / d * (G.away - d); z += dz / d * (G.away - d); } }
+    if (s.slip) { x = s.slip.x; z = s.slip.z; if ((s.slip.t -= dt) <= 0) s.slip = null; }
+    if (!game.walkable(x, z)) { const l = Math.hypot(x, z) || 1, q = Math.min(1, (D.edge - .6) / l); x *= q; z *= q; }
+    if (e && s.lean > 0 && !s.slip) { const dx = e.g.position.x - x, dz = e.g.position.z - z, d = Math.hypot(dx, dz) || 1, k = L.step * soft(s.lean) * Math.min(1, Math.max(0, d - 2)); x += dx / d * k; z += dz / d * k; }
     for (const o of near) { const dx = x - o.g.position.x, dz = z - o.g.position.z, d = Math.hypot(dx, dz) || .01, want = .5 * (o.def.size || 1) + .75; if (d < want) { x += dx / d * (want - d); z += dz / d * (want - d); } }
-    const far = Math.hypot(x - s.x, z - s.z); if (first || far > 9) { s.x = x; s.z = z; s.a = 0; s.vx = s.vz = 0; } else if (!(s.down > 0) && dt > 0) { const k = 1 - Math.exp(-dt * L.follow), most = L.most * dt, go = Math.min(far * k, most), u = far > .001 ? go / far : 0; s.vx = (x - s.x) * u / dt; s.vz = (z - s.z) * u / dt; s.x += (x - s.x) * u; s.z += (z - s.z) * u; } else s.vx = s.vz = 0;
+    const far = Math.hypot(x - s.x, z - s.z); if (first || far > 9) { s.x = x; s.z = z; s.a = 0; s.vx = s.vz = 0; } else if (!(s.down > 0) && dt > 0) { const k = 1 - Math.exp(-dt * (s.slip ? L.quick * 1.6 : L.follow)), most = L.most * dt, go = Math.min(far * k, most), u = far > .001 ? go / far : 0; s.vx = (x - s.x) * u / dt; s.vz = (z - s.z) * u / dt; s.x += (x - s.x) * u; s.z += (z - s.z) * u; } else s.vx = s.vz = 0;
     const pace = Math.hypot(s.vx, s.vz), to = e ? Math.atan2(e.g.position.x - s.x, e.g.position.z - s.z) : pace > 1.2 ? Math.atan2(s.vx, s.vz) : D.won ? Math.atan2(P.x - s.x, P.z - s.z) : player.rotation.y; s.face += turn(s.face, to) * Math.min(1, dt * 8);
     // ---------- down, and up again by himself ----------
-    if (s.down > 0) { s.down -= dt; if (s.down <= 0) { s.down = 0; s.hearts = L.hearts; s.safe = L.safe; act(s, 'raise', .8); bits.spray('wisp', s.x, .6, s.z, 10, [s.def.paint.light, '#ffffff'], { speed: 1.6, up: 3, size: .15, life: .7, pull: -1 }); sfx('soulChime', { volume: .4 }); } }
+    if (s.down > 0) { s.down -= dt; if (s.down <= 0) { s.down = 0; s.life = L.back; s.calm = 0; s.safe = L.safe; act(s, 'raise', .8); bits.spray('wisp', s.x, .6, s.z, 10, [s.def.paint.light, '#ffffff'], { speed: 1.6, up: 3, size: .15, life: .7, pull: -1 }); sfx('soulChime', { volume: .4 }); } }
     else if (going && e) {
       s.atk -= dt; s.cd -= dt; s.held += dt; if (s.atk <= 0 && Math.hypot(e.g.position.x - s.x, e.g.position.z - s.z) < F.reach) { s.atk = F.every[s.id] * (.88 + Math.random() * .24); shoot(s, e); }
       if (s.cd <= 0 && !D.powers.giant && (s.think -= dt) < 0) { s.think = .15; const w = wants(s, e, near); if (w) { s.cd = W[s.def.power.id].own; s.held = 0; if (s.id === 'nell') { act(s, 'cast', .75); D.powers.wave(s, Math.atan2(w.g.position.x - s.x, w.g.position.z - s.z), 'souls'); } else { act(s, 'cast', .75); D.powers.ray(hand(s, V).clone(), w, 'souls'); } } }
@@ -78,6 +95,9 @@ export async function createSouls(D) {
     hand(s, V); if (s.prop) { s.prop.position.copy(V); s.prop.rotation.set(-.12 + 1.0 * on * (s.act === 'strike' ? 1 : .15), s.face, -.10, 'YXZ'); s.prop.position.y += .18; s.prop.visible = s.root.visible; }
     const g = s.light, k = (s.id === 'wick' ? .55 : .26) * (1 + .9 * on + .08 * Math.sin(D.clock * 7 + s.ph)); g.position.set(V.x + Math.sin(s.face) * .12, V.y + (s.id === 'wick' ? .28 : .1), V.z + Math.cos(s.face) * .12); g.scale.setScalar(k); g.material.opacity = Math.min(1, s.a * 1.1) * (s.down > 0 ? .25 : 1); g.visible = true;
   }
+  function wound(s, by) {
+    s.safe = .5; s.calm = 0; s.life = Math.max(0, s.life - by); bits.spray('wisp', s.x, 1, s.z, 6, [s.def.paint.light], { speed: 2, up: 2, size: .12, life: .4 }); if (s.life > .001) return;
+    s.life = 0; s.down = L.down; s.slip = null; sfx('soulGhost', { volume: .5 }); }
   return {
     list, by,
     step(dt, going) {
@@ -85,12 +105,16 @@ export async function createSouls(D) {
       for (const s of list) { one(s, dt, near, going); fly(s, dt); before(s); } folk.update(dt); for (const s of list) after(s, dt); first = false;
     },
     // an ultimate or the combo: they raise their arms, and whoever lay on the ground is up at once
-    call(id) { const s = by[id]; if (s.down > 0) { s.down = 0; s.hearts = L.hearts; s.safe = L.safe; } act(s, 'raise', 1.5); s.cd = Math.max(s.cd, 2); },
-    // the hero has just used the same power: his soul nods along and keeps hers for later
-    wait(id) { by[id].cd = Math.max(by[id].cd, W.apart); act(by[id], 'strike', .4); },
-    // a blow of an enemy fell on this piece of ground
-    struck(inside) { for (const s of list) if (!(s.down > 0) && !(s.safe > 0) && inside(s.x, s.z)) { s.safe = .5; bits.spray('wisp', s.x, 1, s.z, 6, [s.def.paint.light], { speed: 2, up: 2, size: .12, life: .4 }); if (--s.hearts <= 0) { s.down = L.down; sfx('soulGhost', { volume: .35 }); } } },
+    call(id) { const s = by[id]; if (s.down > 0) { s.down = 0; s.life = L.back; s.safe = L.safe; } act(s, 'raise', 1.5); s.cd = Math.max(s.cd, 2); },
+    // the D-pad
+    get order() { return order; }, tell(what) { order = what; for (const s of list) { if (!(s.down > 0)) act(s, 'strike', .4); bits.spray('wisp', s.x, 1.6, s.z, 5, [s.def.paint.light], { speed: 1, up: 2, size: .11, life: .5, pull: 0 }); } },
+    // may an enemy go for this one?
+    fair: s => !(s.down > 0) && order !== 'back',
+    // a blow of an enemy fell on this piece of ground. share = what it would cost him of his own life
+    struck(inside, share) { for (const s of list) if (!(s.down > 0) && !(s.safe > 0) && inside(s.x, s.z)) wound(s, share * L.hurt); },
+    // he is hit while they guard him: whoever is close takes a part of it
+    guard(share) { if (order !== 'guard') return share; const G = ORDERS.guard; for (const s of list) if (!(s.down > 0) && Math.hypot(s.x - P.x, s.z - P.z) < G.near) { bits.spray(s.id === 'nell' ? 'drop' : 'wisp', (s.x + P.x) / 2, 1.2, (s.z + P.z) / 2, 9, [s.def.paint.light, '#ffffff'], { speed: 3, up: 2, size: .14, life: .45 }); act(s, 'raise', .5); wound(s, share * G.takes * G.cost * L.hurt); share *= 1 - G.takes / 2; } return share; },
     at: (id, out) => hand(by[id], out),
-    clear() { first = true; for (const s of list) { Object.assign(s, { hearts: L.hearts, down: 0, safe: 0, act: null, actT: 9, lean: 0, held: 0, a: 0, atk: 1 + (s.id === 'wick' ? .6 : 0), cd: s.id === 'wick' ? 6 : 4 }); for (const b of s.bolts) { b.on = false; b.s.position.y = -60; b.s.visible = false; } } },
+    clear() { first = true; order = ORDERS.first; for (const s of list) { Object.assign(s, { life: 1, calm: 9, slip: null, down: 0, safe: 0, act: null, actT: 9, lean: 0, held: 0, a: 0, atk: 1 + (s.id === 'wick' ? .6 : 0), cd: s.id === 'wick' ? 6 : 4 }); for (const b of s.bolts) { b.on = false; b.s.position.y = -60; b.s.visible = false; } } },
   };
 }

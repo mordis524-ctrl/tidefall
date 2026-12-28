@@ -2,6 +2,13 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2026-12-27 (late night) - Claude (Opus 5.6): the soul fight, step 1, on main, off (`soulDemo`)
+- **New (he said yes to all of it):** three abilities of the hero's own (Breaker, Late Cut, Hanging Blades) paid by three marks that his sword fills, ultimates on L1 and R1, orders for the souls on the D-pad, life bars, enemies that go for the souls too and come from three sides, lightning when the combo is ready. docs/SOUL_DEMO.md.
+- **Shared files:** only the name of the drawer for saved buttons in js/openCamera/buttons.js (`souls2`). Camera, swings and dodge untouched.
+- **Checked:** tools/souls/ rules, check (every key, mouse and controller button), bot (75 to 86 s a fight), cost; built too late 0, no errors. **Not checked:** a person, real FPS, a real controller, adblock.mjs (its module is missing).
+- **Weak:** the abilities use moves he already has; the souls are still stand-ins.
+- **Next:** his playtest (top of docs/TEST_LINKS.md). Then step 2: a second power each, personalities, rules.
+
 ## 2026-12-27 (night) - Claude (Opus 5.6): new shared rule "Never AI average"
 - **New:** docs/ONE_WORLD.md, "Never AI average" (the owner's wish, he said yes), and a line on the board. Only text, the game is unchanged.
 - **Next:** nothing. Every chat reads it before it makes something players see.
@@ -256,10 +263,3 @@
 - **Co-op:** tools/coop/looks.mjs was run twice: once all good, once its bleeding check failed (the host bled 1.58 instead of about .6). Old code, run once, was good. Not looked into, probably chance.
 - **Not checked:** real FPS, a person playing, a whole co-op run, a phone.
 - **Left:** Redmoon still builds about 20 effects in play. Every land but the Dandledown still downloads all hero bodies (about 8 MB). See the board.
-
-## 2026-12-26 (2:30 am) - Claude (Opus 5.6): the Drowned Keep and the Captain from behind the hero, second pass on the Dandledown, on main, all off (`nearAll`)
-- **`openKeep` + `captainNear`:** see the board in docs/ONE_WORLD.md and the last chapter of docs/OPEN_CAMERA.md. Pretend players at level 5: standing still loses in 26 s, a good one wins in 85 to 108 s.
-- **Fixed at the end:** after his entrance the camera looked away from the Captain. Now he is in the picture 99% of the fight.
-- **Second pass:** the four small creatures sculpted again, a new still copy of Clockmane, new cliffs.
-- **Checked:** off.mjs, input.mjs, combo, move, falls, late.mjs with `nearAll` (nothing built late in the Dandledown), co-op rules, a full pretend fight, his entrance in pictures. **Not checked:** a person playing, real FPS, sound by ear, the Tollkeeper with this camera, other classes.
-- **Next:** the owner's answers on top of docs/TEST_LINKS.md. Then the Tollkeeper, then the Ice Caverns and the Ember Depths, about one night each.
