@@ -17,7 +17,12 @@ Switch `soulDemo`, off for everybody and not in `nearAll`. A small arena: crabs,
 |---|---|---|---|---|
 | **Step 1: fight it again** | https://mordis524-ctrl.github.io/tidefall/?play&zone=soulArena&lvl=10&new=soulDemo&fps | 1. Do the three abilities hit hard enough? 2. Which one is the weakest? 3. Do the marks feel fair, or do you run dry? 4. Do you use the D-pad orders? 5. Too easy or too hard? 6. FPS? | 8 | |
 
-## Halfstorm comes to life (Dec 27, evening), newest
+## Halfstorm after his first walk (Dec 27, 11 pm), newest
+| What | Link | Ask him | Claude's score | His answer |
+|---|---|---|---|---|
+| **The whole island again** | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=3&new=nearAll,packHits,newBellwake&noarrival&fps | 1. Do the numbers tell you who to fight? 2. Is the boss symbol right now? 3. The smoke? 4. Brasscap's Long Rumble in his second half: fair? 5. Enough enemies? 6. Can you still see through a cliff anywhere? 7. FPS? | 8.7 | |
+
+## Halfstorm comes to life (Dec 27, evening)
 Switch `newBellwake`, off for everybody. All six monsters have their own bodies now.
 
 | What | Link | Ask him | Claude's score | His answer |

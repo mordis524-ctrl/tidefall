@@ -39,7 +39,14 @@ export const SIZES = {
 
 // ---------- OPENCAM: with the camera behind the hero ----------
 // meters: fully there up to the first, gone at the second. bigger: names' seals are this much larger than from above. hill: the ground must be this much above the line of sight before it hides somebody
-export const NEARBY = { elite: [34, 46], boss: [95, 125], plain: [20, 27], bigger: 1.3, hill: .6, every: .15, ease: 7, over: .55, clear: .74 /* SCREENS: a little higher, clear of his health bar */ };
+// giant: a boss's seal. He is big enough to be seen from far away, his seal only comes up while one walks toward him, not much larger than anybody else's (the owner, Dec 27)
+export const NEARBY = { elite: [34, 46], boss: [36, 48], plain: [20, 27], giant: { meters: .78, least: .042, quiet: .6, quietLeast: .034 }, bigger: 1.3, hill: .6, every: .15, ease: 7, over: .55, clear: .74 /* SCREENS: a little higher, clear of his health bar */ };
+
+// ---------- the level over everybody's head (js/marks/levels.js), only with the camera behind the hero ----------
+// meters: height of the line up close. least: never smaller than this share of the picture's height. see: there up to the first, gone at the second (meters).
+// Colors like the seals: white = a fair fight, orange = risky, red = far too strong, pale = far below you
+export const LEVELS = { most: 40, highest: 99, meters: .42, least: .030, see: [27, 35], gap: .07, ink: '#1a1030', easyBelow: 4,
+  colors: { easy: '#b9c6cf', fair: '#ffffff', risky: '#ffb04a', crushing: '#ff5a5c' } };
 
 // ---------- words: plain, warm, no numbers a child has to work out ----------
 export const WORDS = {

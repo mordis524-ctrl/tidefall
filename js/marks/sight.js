@@ -15,12 +15,13 @@ export function createSight({ G, camera, player, raise }) {
   return {
     get bigger() { return near() ? N.bigger : 1; },
     // an ordinary enemy has no name to hang a seal on: it floats above his health bar
-    plain(e) { if (!near() || e.lab || e.peace || !e.fg || !(e.def?.level > 0)) return null; return e.plainTag ??= { plain: true, visible: false, userData: {}, scale: { x: 0 }, position: { y: (e.def.tall ? e.def.tall * e.g.scale.x : e.fg.position.y) + (NEW.newScreens ? N.clear : N.over) } }; },
+    plain(e) { if (!near() || e.lab || e.peace || !e.fg || !(e.def?.level > 0)) return null; return e.plainTag ??= { plain: true, visible: false, userData: {}, scale: { x: 0 }, position: { y: this.over(e) } }; },
+    over: e => (e.def.tall ? e.def.tall * e.g.scale.x : e.fg?.position.y || 2) + (NEW.newScreens ? N.clear : N.over),          // how high over his feet the line with his level stands
     meant: e => near()?.fight?.locked === e || near()?.fight?.target === e,          // the one he is fighting or locked on
     of(e, tag, boss, dt) {
       if (!near()) return 1; const m = e.markSight ??= { now: 0, to: 0, ask: Math.random() * N.every, first: true }, p = e.g.position;
       if ((m.ask -= dt) <= 0) {
-        m.ask = N.every; const [a, b] = boss ? N.boss : tag.plain ? N.plain : N.elite, d = Math.hypot(p.x - player.position.x, p.z - player.position.z);
+        m.ask = N.every; const [a, b] = tag.see || boss ? tag.see || N.boss : tag.plain ? N.plain : N.elite, d = Math.hypot(p.x - player.position.x, p.z - player.position.z);
         m.to = d > b ? 0 : hidden(p.x, p.y + raise(p.x, p.z) + tag.position.y * e.g.scale.x * .7, p.z) ? 0 : Math.min(1, (b - d) / (b - a)); if (m.first) { m.first = false; m.now = m.to; }
       }
       m.now += (m.to - m.now) * (1 - Math.exp(-dt * N.ease)); if (tag.material) { tag.userData.full ??= tag.material.opacity; tag.material.opacity = tag.userData.full * m.now; }

@@ -7,6 +7,8 @@ import { ELITE_RULES as K, ELITE_TRAITS as TRAITS, ELITE_TITLES, TRAIT_ORDER } f
 import { MODELS } from './models.js';
 import { OL_FULL, OL_GLSL } from './core.js';
 import { status, HERO } from './status/store.js';   // STATUS
+import { NEW } from './data/newLooks.js';
+export const named = def => (NEW.openCamera && def.level > 0 ? 'Lv ' + Math.round(def.level) + ' · ' : '') + def.name;   // LEVELS: with the camera behind the hero everybody shows his level (js/marks/levels.js)
 
 // SPEED: one ring and one bubble shape for all of them, not new ones for every elite of the evening
 const RING = new THREE.RingGeometry(.7, .92, 40).rotateX(-Math.PI / 2), BUBBLE = new THREE.SphereGeometry(1, 28, 18);
@@ -104,7 +106,7 @@ export function createElites(ctx) {
     scene.add(glow); live.push(e);   // a backlight: placed behind the enemy (away from the camera) every frame
     const ring = new THREE.Mesh(RING, new THREE.MeshBasicMaterial({ color: main.color, transparent: true, opacity: .5, depthWrite: false, blending: THREE.AdditiveBlending }));
     ring.position.y = .07; ring.scale.setScalar(e.def.size); e.g.add(ring);
-    const tag = label(e.def.name, traits); tag.position.y = bar + .62; e.g.add(tag);
+    const tag = label(named(e.def), traits); tag.position.y = bar + .62; e.g.add(tag);
     Object.assign(e.elite, { glow, ring, tag });
     if (e.elite.shield) {
       const bub = new THREE.Mesh(BUBBLE, shieldMat());

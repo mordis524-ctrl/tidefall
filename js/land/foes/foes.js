@@ -88,15 +88,19 @@ export function createWildFoes(env, { water = () => null, land = 'redmoon' } = {
   function say(f, what) { if (coop.guest) { if (f.e.nid) coop.tell('nudge', f.e.nid, what); } else f.K.nudge?.(f, what, W); }
   function fits(root, was, k) { root.scale.set(was[0] * k[0], was[1] * k[1], was[2] * k[2]); }
 
-  function bow(f) {                                                                  // one last small moment of its own, when the enemy itself is already gone
-    const r = f.B.root, g = f.e.g, s = r.scale.clone(); r.position.copy(g.position); r.position.y = 0; r.rotation.y = f.face ?? g.rotation.y; r.scale.copy(s); scene.add(r); f.B.fall(0); bows.push({ B: f.B, t: 0 });
+  // THE END OF AN ORDINARY ENEMY (the owner, Dec 27, and before that Dec 22): no lying down, no falling over. He swells for a blink and is smoke. The bodies' own `fall` isn't played any more,
+  // what a brain leaves behind in `last` (birds, juice, feathers) still flies. Bosses keep their deaths.
+  const GONE = .17, SMOKE = ['#ffffff', '#efe6fa', '#d3c4ec'];
+  function smoke(f) { const p = f.e.g.position, z = Math.max(.7, Math.min(1.7, (f.e.def.tall || 1.4) * f.e.g.scale.x / 1.4)), h = .45 * z; bits.spray('dust', p.x, h, p.z, 9, SMOKE, { speed: 2.6 * z, up: 1.3 * z, size: .95 * z, life: .62, pull: .3, spread: .5 * z }); bits.spray('dust', p.x, h * 2, p.z, 4, SMOKE, { speed: .9 * z, up: 2.3 * z, size: .7 * z, life: .8, pull: 0, spread: .3 * z }); }
+  function bow(f) {                                                                  // the body for its last blink, when the enemy itself is already gone
+    const r = f.B.root, g = f.e.g, s = r.scale.clone(); r.position.copy(g.position); r.position.y = 0; r.rotation.y = f.face ?? g.rotation.y; r.scale.copy(s); scene.add(r); bows.push({ B: f.B, t: 0, s: s.clone() }); smoke(f);
   }
   function gone(f, died) { live.delete(f.e); if (f.m && !f.m.gone) f.m.stop(); f.K.off?.[f.state]?.(f, W); f.K.last?.(f, W, died); if (died && f.B.fall && Math.hypot(f.e.g.position.x - P.x, f.e.g.position.z - P.z) < 40) bow(f); else f.B.free(); }
   let tried = null, bodiesOnce = [];                                                                 // BLOOM:
   function update(dt) {
     clock += dt; if (tried && (tried.t -= dt) < 0) { I.tryOn(tried, false); tried = null; }
     for (const [e, f] of live) if (e.dead) gone(f, true); else if (!enemies.includes(e)) gone(f, false);
-    for (let i = bows.length - 1; i >= 0; i--) { const q = bows[i]; q.t += dt; if (!q.B.fall(q.t)) { q.B.root.removeFromParent(); q.B.free(); bows.splice(i, 1); } }
+    for (let i = bows.length - 1; i >= 0; i--) { const q = bows[i]; q.t += dt; const k = q.t / GONE, up = k < .35 ? 1 + .10 * k / .35 : 1.10 * (1 - (k - .35) / .65); q.B.root.scale.copy(q.s).multiplyScalar(Math.max(.01, up)); if (k >= 1) { q.B.root.removeFromParent(); q.B.free(); bows.splice(i, 1); } }
     for (let i = shoves.length - 1; i >= 0; i--) { const s = shoves[i], n = { x: P.x + s.x * dt, z: P.z + s.z * dt }; collide(n, .45); if (!st.dead && !st.jump && walkable(n.x, n.z, P.x, P.z)) { P.x = n.x; P.z = n.z; } if ((s.t -= dt) <= 0) shoves.splice(i, 1); }
     for (const [id, s] of slows) if ((s.t -= dt) <= 0) slows.delete(id);
     left.update(dt); more?.update(dt); marks.update(dt); bits.update(dt); shocks.update(dt); pools.update(dt); tells?.update(dt);

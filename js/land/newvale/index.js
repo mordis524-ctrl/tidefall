@@ -12,6 +12,7 @@ import { buildLand, TILE } from '../mesh.js';
 import { paintGround } from '../paint.js';
 import { behindHill } from '../behind.js';
 import { groundPaint } from './ground.js';
+import { MOUTHS } from '../../data/land/newvale/shape.js';
 import { createWater } from './water.js';
 import { createCave } from './cave.js';
 import { createForest } from './forest.js';
@@ -45,7 +46,16 @@ export function createNewVale(env) {
   const skin = groundPaint(land, H, clock), farPaint = skin.paint(wide), tiles = new Map();
   for (const t of mark('shapes', () => buildLand(land, H, true))) {
     if (!t.top) continue; const P = t.top.attributes.position, F = new Float32Array(P.count * 2); let high = -99; for (let i = 0; i < P.count; i++) { F[i * 2] = proud(P.getX(i), P.getZ(i)); F[i * 2 + 1] = steepness(P.getX(i), P.getZ(i)); high = Math.max(high, P.getY(i)); } t.top.setAttribute('form', new THREE.BufferAttribute(F, 2)); { const W = new Float32Array(P.count); for (let i = 0; i < P.count; i++) W[i] = walled(P.getX(i), P.getZ(i), P.getY(i), H.rocks); t.top.setAttribute('walled', new THREE.BufferAttribute(W, 1)); }
-    const top = new THREE.Mesh(t.top, farPaint); top.receiveShadow = top.castShadow = true; top.customDepthMaterial = skin.shadow; top.userData.painted = true; top.matrixAutoUpdate = false; top.name = 'nv:ground'; root.add(top); tiles.set(t.key, { ...t, top, high, near: null, asked: false, off: false });
+    const top = new THREE.Mesh(t.top, farPaint); top.receiveShadow = top.castShadow = true; top.customDepthMaterial = skin.shadow; top.userData.painted = true; top.matrixAutoUpdate = false; top.name = 'nv:ground'; root.add(top); tiles.set(t.key, { ...t, top, high, near: null, asked: false, off: false }); sill(tiles.get(t.key));
+  }
+  // At the mouth of a cave the round hole in the hill begins a little before the floor of the cave does, and through that crack on the ground one saw the sky (his picture of the grotto, Dec 27).
+  // A flat strip of the same ground lies under it. It wears whatever its square wears
+  function sill(t) {
+    for (const m of MOUTHS) { if (m.at[0] < t.x || m.at[0] >= t.x + TILE || m.at[1] < t.z || m.at[1] >= t.z + TILE) continue; const P = t.top.geometry.attributes.position, U = t.top.geometry.attributes.uv, line = (p, u) => { let a = 0, b = 0; for (let i = 0; i < P.count; i++) { if (p(i) < p(a)) a = i; if (p(i) > p(b)) b = i; } return v => u(a) + (v - p(a)) / (p(b) - p(a)) * (u(b) - u(a)); }, u = line(i => P.getX(i), i => U.getX(i)), v = line(i => P.getZ(i), i => U.getY(i));
+      const pos = [], nor = [], uv = [], idx = [], N = 6, L = 5, wide = m.half + .9; for (let j = 0; j <= L; j++) for (let i = 0; i <= N; i++) { const s = -1.5 + 2.4 * j / L, o = (i / N * 2 - 1) * wide, x = m.at[0] + m.way[0] * s - m.way[1] * o, z = m.at[1] + m.way[1] * s + m.way[0] * o; pos.push(x, m.floor - .04, z); nor.push(0, 1, 0); uv.push(u(x), v(z)); if (i < N && j < L) { const k = j * (N + 1) + i, q = k + N + 1; idx.push(k, k + 1, q, k + 1, q + 1, q); } }
+      { const [a, b, c] = idx.map(i => [pos[i * 3], pos[i * 3 + 2]]); if ((b[1] - a[1]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[1] - a[1]) < 0) for (let i = 0; i < idx.length; i += 3) [idx[i], idx[i + 1]] = [idx[i + 1], idx[i]]; }          // seen from above
+      const g = new THREE.BufferGeometry(); for (const [n, a, k] of [['position', pos, 3], ['normal', nor, 3], ['uv', uv, 2], ['form', new Array(pos.length / 3 * 2).fill(0), 2], ['walled', new Array(pos.length / 3).fill(0), 1]]) g.setAttribute(n, new THREE.Float32BufferAttribute(a, k)); g.setIndex(idx);
+      const o = new THREE.Mesh(g, farPaint); Object.defineProperty(o, 'material', { get: () => t.top.material, set() {} }); o.receiveShadow = true; o.userData.painted = true; o.matrixAutoUpdate = false; o.name = 'nv:sill'; root.add(o); }
   }
   memo.clear();
   // ---- painting near squares, in a worker when the browser has one ----

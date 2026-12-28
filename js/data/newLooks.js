@@ -219,7 +219,7 @@ export const NEW_BOSS = {
   emberTyrant: sculpt('bossTyrant', { stride: 1.2, melee: { reach: 3.2 }, mouth: [2.5, 1.5], moves: {
     roar: ['roar', 1], melee: ['attack', .6], Q: ['magma_lob', .33, { from: .22, rate: 1.3 }], W: ['flame_sweep', 1.07], E: ['floor_eruption', .67], R: ['cataclysm', 1.17], overheat: ['overheat', .2] } }),
   brasscap: sculpt('bossBrasscap', { stride: 1.2, ownLift: true, under: .45, moves: {
-    roar: ['roar', 1], Groundbreak: ['groundbreak', 1.3], Burrow: ['burrow', 1.47, { walks: true }], Aftershock: ['aftershock', 1.37] } }),
+    roar: ['roar', 1], Groundbreak: ['groundbreak', 1.3], Burrow: ['burrow', 1.47, { walks: true }], Aftershock: ['aftershock', 1.37], 'Long Rumble': ['groundbreak', 1.3] } }),
   mistralune: sculpt('bossMistralune', { stride: 1.5, ...(NEW.mistraluneNear ? { fall: { clip: 'death', seconds: 5.4, sounds: [[0, 'starCall'], [2, 'haloCall']] } } : {}) /* fall = his death: the clip, how long he stays, [second, sound] */, moves: {
     roar: ['roar', 1], Starfall: ['starfall', 1.1], 'Moon halo': ['moon_halo', 1.4], 'Falling stars': ['falling_stars', 1] } }),
   orren: sculpt('bossOrren', { stride: 2.2, melee: { reach: 2.2 }, square: true, moves: {   // square: his swords point along the painted hands

@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { icon } from './ui/icons.js';   // ICONS: reveal sparks
+import { CHEST_PAINT as PAINT } from './data/chest.js';
 
 const CHEST_URL = 'assets/models/ui/chest.glb?v=2';   // bump v when the chest file changes, so browsers fetch the new one
 // SEAM: where the lid meets the base, as a share of the chest's height from the bottom (0 = floor, 1 = top).
@@ -13,7 +14,23 @@ const CHEST_URL = 'assets/models/ui/chest.glb?v=2';   // bump v when the chest f
 export const SEAM = .62, OPEN_ANGLE = 1.95, OPEN_MS = 700;
 let chestModel;   // Promise of the loaded scene, shared by every opening
 export const loadChest = () =>   // RUNS: also used by the treasure-room chest (js/runs/runLooks.js)
-  chestModel ??= new GLTFLoader().loadAsync(CHEST_URL).then(g => g.scene);
+  chestModel ??= new GLTFLoader().loadAsync(CHEST_URL).then(g => { repaint(g.scene); return g.scene; });
+// CHEST PAINT: pink to walnut, gold to old brass (js/data/chest.js). Once, when the file arrives.
+function repaint(scene) {
+  const ramp = list => { const c = list.map(h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16))), out = new Uint8Array(256 * 3); for (let i = 0; i < 256; i++) { const t = i / 255 * (c.length - 1), k = Math.min(c.length - 2, Math.floor(t)), f = t - k; for (let n = 0; n < 3; n++) out[i * 3 + n] = c[k][n] + (c[k + 1][n] - c[k][n]) * f; } return out; };
+  const wood = ramp(PAINT.wood), metal = ramp(PAINT.metal), gem = [1, 3, 5].map(i => parseInt(PAINT.gem.slice(i, i + 2), 16)), done = new Map();
+  scene.traverse(o => {
+    const map = o.material?.map; if (!map?.image) return; if (done.has(map)) { o.material.map = done.get(map); return; }
+    const c = document.createElement('canvas'), w = c.width = map.image.width, h = c.height = map.image.height, g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(map.image, 0, 0); const d = g.getImageData(0, 0, w, h), p = d.data;
+    for (let i = 0; i < p.length; i += 4) {
+      const R = p[i], G = p[i + 1], B = p[i + 2];
+      if (G > R + 25) { for (let n = 0; n < 3; n++) p[i + n] = gem[n]; continue; }
+      const pink = Math.max(0, Math.min(1, (B - G) / 40 + .5)), a = Math.min(255, Math.round((R * .75 + B * .25) * .95)) * 3, b = Math.min(255, Math.round((R * .6 + G * .4) * 1.05)) * 3;          // wood is dark in the picture, and stays dark
+      for (let n = 0; n < 3; n++) p[i + n] = wood[a + n] * pink + metal[b + n] * (1 - pink);
+    }
+    g.putImageData(d, 0, 0); const t = new THREE.CanvasTexture(c); t.colorSpace = map.colorSpace; t.flipY = map.flipY; t.wrapS = map.wrapS; t.wrapT = map.wrapT; t.anisotropy = 4; t.channel = map.channel; o.material.map = t; done.set(map, t); map.dispose();
+  });
+}
 
 // Split one mesh into base and lid by triangle center height (model space).
 export function splitAtSeam(mesh, seamY) {   // RUNS: exported for the treasure-room chest

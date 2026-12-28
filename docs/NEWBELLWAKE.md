@@ -81,13 +81,24 @@ Shown to him on Dec 26, 3 pm. **He gives his go by pasting the start text into a
 | Who lives where, levels, who is peaceful | js/data/land/newvale/camps.js (camps themselves: js/land/camps.js) |
 | Numbers, moves, bodies | js/data/land/newvale/foes.js. Brains js/land/foes/valeBrains.js, bodies with clips js/land/foes/valeBodies.js, how they announce a blow js/data/blows.js |
 | Peaceful ones graze, one has to hit them first | js/land/newvale/grazing.js, js/peace/. With the camera behind the hero a swing straight at one starts it (js/openCamera/fight.js) |
-| The red claw | js/marks/claws.js |
+| The level over everybody's head, the red claw | js/marks/levels.js, js/marks/claws.js (numbers: `LEVELS` in js/data/bossMarks.js, `CLAW`) |
 | Brasscap (level 6), Mistralune (level 10, Claude's pick, walks `ROUTE`, rests in his clearing) | js/data/land/newvale/giants.js, js/boss/halfstormGiants.js. They never start. Beaten: a tombstone calls them back |
 | Orren at the gate, level 30, only wakes if one wants it | js/data/duskGuardian.js moves his places here, js/bellwake/duskGate.js (`bare`). **Still his old look and fight,** the new model is in the owner's Meshy account |
 | Six chests, only the thief leader's is guarded | js/data/land/newvale/chests.js, js/land/newvale/treasures.js |
 | Beauty pass: beach finds, dune grass, tents and fires, Brasscap's holes, fallen trunks, the court's paving, gulls, butterflies | js/data/land/newvale/dress.js, js/land/newvale/dress.js, critters.js, `paved` in flora.js |
 **Not built:** sparing Mistralune at the end (approved in the story document), the thief leader's own look, village fight, quests, map marks for chests, the crab wedding.
 **Checks:** tools/open/valelife.mjs, valeboss.mjs, valeorren.mjs.
+
+## After his walk (Dec 27, 9:30 pm): what he said and what was done
+- **Levels and symbols:** a number over every enemy, elites and rares have it in their name. A boss's seal is about as big as anybody's and comes up at 48 m. The clouds were drawn over all of it (`renderOrder` 795 in sky.js), now they come before names, bars and blows (6.5).
+- **Whoever lies in hiding** has no claw and no number until he jumps out, then the claw pops up.
+- **Ordinary enemies are smoke at once**, in every land (`GONE`, `smoke` in js/land/foes/foes.js). Bosses keep their deaths.
+- **Brasscap's Long Rumble** (second half): the same ground breaks three times, half a second apart. Measured: standing 3 hits, one dodge 2, running out 0. `beats`, `beat` in js/boss/valeGiants.js.
+- **He thought the spin takes no damage. It does**, 11 blows in 30 seconds beside Brasscap, the same as standing still. Nothing was changed.
+- **Cliffs:** a piece was only a front. Now it has two sides that reach into the hill, and the turf on its ledges has blades (tools/atelier/newvale/cliffs.py). About 7 to 12% more triangles near a wall.
+- **Pond on top:** no invisible wall and no ring of earth in it any more.
+- **Caves:** the grass outside is there while he is still inside (`out` in cover.js), and a strip of ground lies under the crack at every mouth (`sill` in index.js).
+- **Packs:** 21 camps became 29, 62 enemies became 97.
 
 ## Step 3, the enemies: what was decided before building (Dec 27, morning)
 **Decided by the owner**
