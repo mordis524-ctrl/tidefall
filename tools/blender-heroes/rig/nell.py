@@ -133,7 +133,7 @@ def paint(m, size=4096):
     L0 = L.copy(); L = mix(L, red, 8 + (L0 - 8) * .85); a = mix(a, red, a * 1.07 + 1); b = mix(b, red, b * 1.12 + 1.5)
     L = mix(L, blue, 5 + (L0 - 5) * 1.10); b = mix(b, blue, b * .82 - 9.5); a = mix(a, blue, a * .9 + 1.)
     L = mix(L, brown, L0 * 1.04); a = mix(a, brown, a * 1.30); b = mix(b, brown, b * 1.28); L = mix(L, skin_, L0 * .965); b = mix(b, skin_, b * 1.10); a = mix(a, skin_, a * 1.04)
-    L = mix(L, hair, 4 + L0 * 1.12); a = mix(a, hair, a * 1.5 + 1.2); b = mix(b, hair, b * 1.7 + 2.0)
+    L = mix(L, hair, 6 + L0 * 1.28); a = mix(a, hair, a * 1.5 + 1.2); b = mix(b, hair, b * 1.7 + 2.0)
     im = (cv2.cvtColor(np.stack([L, a, b], -1), cv2.COLOR_LAB2RGB).clip(0, 1) * 255).astype(np.uint8)
     # no seams when it gets small: the empty paper takes the color of the nearest piece
     from scipy import ndimage

@@ -8,7 +8,7 @@ export const SOUL_BODIES = {
   nell: {
     file: url('nell.glb'), prop: url('nell_oar.glb'), size: 1, cape: 'wave', hook: [.17, 1.46, -.06],          // where the wave hangs, on her at rest
     paint: { rim: '#8ff6ff', rimK: .42, own: .24, hot: '#c8ffff', shade: [[0, .40], [.34, .50], [.60, .86], [1, 1]] },          // rim = the soft edge of light that says "soul". own = light of her own, so she stays bright in the dusk
-    hair: { lift: [.030, .040], wave: .030, speed: .95, drag: .030 },          // under water: how far it is spread and carried up, how far it drifts, how fast, how much it trails behind
+    hair: { lift: [.050, .046], wave: .036, speed: .95, drag: .030 },          // under water: how far it is spread and carried up, how far it drifts, how fast, how much it trails behind
     // where the shaft lies in a fist: this far from the wrist to the knuckles, this far out of the palm. left = so far below the right hand: at least, best, at most
     grip: { along: .078, out: .034, left: [.15, .23, .29], reach: .985 },
     clips: { idle: 'Idle', guard: 'Guard', walk: 'Walk', run: 'Run', down: 'Down' },
@@ -29,8 +29,8 @@ export const SOUL_BODIES = {
 export const WAVE = {
   anchor: [.17, 1.46, -.06],          // the place on her shoulder it hangs from (standing upright)
   net: [
-    [[-.56, .42, -.08], [-.32, .27, -.46], [.04, .20, -.66], [.50, .24, -.56], [.88, .38, -.10]],
-    [[-.51, .68, -.31], [-.26, .57, -.54], [.06, .52, -.64], [.50, .56, -.60], [.84, .68, -.32]],
+    [[-.70, .23, .01], [-.44, .43, -.40], [.04, .46, -.62], [.54, .43, -.53], [.98, .22, -.01]],
+    [[-.57, .54, -.24], [-.28, .65, -.51], [.06, .68, -.62], [.49, .66, -.58], [.90, .54, -.27]],
     [[-.27, .97, -.36], [-.09, .91, -.47], [.08, .88, -.53], [.40, .92, -.54], [.68, 1.02, -.40]],
     [[-.03, 1.23, -.28], [.07, 1.21, -.35], [.20, 1.20, -.41], [.38, 1.26, -.46], [.60, 1.36, -.41]],
     [[.04, 1.44, -.17], [.12, 1.45, -.23], [.24, 1.49, -.32], [.44, 1.57, -.42], [.68, 1.68, -.43]],
@@ -45,10 +45,12 @@ export const WAVE = {
   crestFrom: 4.3, curl: [.40, 1.97, -.16],          // from this row on it is the crest; what it rolls around
   // the tongue that laps over the shoulder and lies on her jacket
 tongue: [[[.30, 1.66, -.06], [.40, 1.64, -.14], [.52, 1.62, -.22]], [[.20, 1.575, .01], [.30, 1.545, -.02], [.40, 1.50, -.06]], [[.125, 1.52, .075], [.205, 1.475, .085], [.285, 1.42, .07]], [[.085, 1.455, .135], [.14, 1.405, .155], [.195, 1.36, .15]], [[.072, 1.385, .172], [.105, 1.350, .182], [.140, 1.32, .178]], [[.066, 1.325, .180], [.082, 1.300, .184], [.100, 1.285, .180]]],
-  foam: { hem: .027, inner: .024, outer: .050, crest: .080, lip: .115, tongue: .022 },          // how thick the white edge is
+  foam: { hem: .021, inner: .017, outer: .033, crest: .056, lip: .066, tongue: .016 },
+  // the claws of the crest: foam that reaches out ahead of the lip and drips. [how far along the lip, how long, how thick, how far down it hooks]
+  claws: [[.02, .13, .036, .7], [.17, .21, .044, .9], [.33, .15, .036, .6], [.50, .24, .046, 1], [.67, .16, .038, .7], [.84, .22, .044, .9], [.98, .14, .036, .6]],          // foam: how thick the white edge is
   floor: .17,                         // it never comes closer to the ground than this
   full: { u: 30, v: 58, ring: 10, step: .032, turns: 24 }, low: { u: 16, v: 30, ring: 6, step: .075, turns: 16 },          // corners across and up, around the foam, meters between two rings of foam, how many directions it is sorted for
-  colors: { deep: '#0a3a70', body: '#1370a6', bright: '#27b6c8', light: '#74ecd8', vein: '#e4ffff', foam: ['#eef8fb', '#c4e8f2', '#7fc0e2'] },
+  colors: { deep: '#0c3a6c', body: '#15699a', bright: '#25a6b8', light: '#62e6cd', vein: '#e4ffff', foam: ['#eef8fb', '#bfe3ef', '#79b8da'] },
   // heavy water: how fast it wants back, how much of that is lost, how far it may swing out
   swing: { turn: [6.2, .42], tail: [4.6, .38], most: 1.05, pull: [7.5, .50], end: [5.2, .42], out: .62, per: .115 },
   grow: 1.15, away: .20, rise: .34, huge: 1.35, calm: .55,          // seconds to grow back, to be thrown, to stand up huge; how much bigger; how long it takes to come down again

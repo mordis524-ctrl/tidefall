@@ -25,7 +25,10 @@ function shape(D) {
     let last = null; pts.forEach((q, i) => { const d = (pts[i + 1] || q).p.clone().sub((pts[i - 1] || q).p).normalize(), out = V().crossVectors(d, q.b).normalize(), mid = at(q.net, q.u + (.5 - q.u) * .1, q.v + (.5 - q.v) * .1); if (out.dot(mid.sub(q.p)) > 0) out.negate(); const end = Math.min(1, Math.min(i, n - i) / 2.5), r = thick(q.k) * (.12 + .88 * Math.sqrt(end)), ring = []; for (let a = 0; a <= D.ring; a++) { const w = (a / D.ring * 2 + 1) * Math.PI, m = out.clone().multiplyScalar(Math.cos(w)).addScaledVector(q.b, Math.sin(w) * .86).normalize(); ring.push(say(q.p.clone().addScaledVector(m, r), m, q.b, q.u, q.v, 1 + a / D.ring * .9999, q.l + offset, r, stay)); } if (last) for (let a = 0; a < D.ring; a++) { const b = a + 1; I.push([last[a], ring[a], ring[b]], [last[a], ring[b], last[b]]); } last = ring; });
   }
   const T = K.foam, mixr = (a, b, k) => a + (b - a) * k; sheet(K.net, D.u, D.v); sheet(K.tongue, Math.max(4, D.u >> 2), Math.max(5, D.v >> 3), true);
-  rim(k => [K.net, k, 0], k => T.hem * (1 + .5 * Math.sin(k * 9)), false); rim(k => [K.net, 0, k], k => mixr(T.inner, T.lip * .62, soft(vc, 1, k)), false, 3); rim(k => [K.net, 1, k], k => mixr(mixr(T.hem, T.outer, soft(0, .22, k)), T.crest, soft(vc, .72, k)), false, 7); rim(k => [K.net, k, 1], k => T.lip * (.82 + .3 * Math.sin(k * 3.1)), false, 13);
+  rim(k => [K.net, k, 0], k => T.hem * (1 + 1.1 * (1 - soft(0, .30, Math.min(k, 1 - k)))), false); rim(k => [K.net, 0, k], k => mixr(T.inner, T.lip * .60, soft(vc, .8, k)) * (1 - .4 * soft(.9, 1, k)), false, 3); rim(k => [K.net, 1, k], k => mixr(mixr(T.hem, T.outer, soft(0, .22, k)), T.crest, soft(vc, .66, k)) * (1 - .35 * soft(.9, 1, k)), false, 7); rim(k => [K.net, k, 1], k => T.lip * (.62 + .5 * Math.sin(k * Math.PI)), false, 13);
+  // the claws: they go on where the water was going, bend down and thin out
+  K.claws.forEach(([u, long, thick, hook], c) => { const e = .02, p0 = at(K.net, u, 1), d = p0.clone().sub(at(K.net, u, 1 - e * 2)).normalize(), b = normal(K.net, u, .99), side = V().crossVectors(d, b), n = Math.max(5, Math.round(long / D.step)); let last = null, q = p0.clone().addScaledVector(d, -.03); const g = d.clone();
+    for (let i = 0; i <= n; i++) { const k = i / n, r = thick * (.55 + .75 * k) * Math.sqrt(1 - k * k * .97), ring = [], a1 = V().crossVectors(g, b).normalize(), a2 = V().crossVectors(g, a1).normalize(); for (let a = 0; a <= D.ring; a++) { const w = a / D.ring * Math.PI * 2, m = a1.clone().multiplyScalar(Math.cos(w)).addScaledVector(a2, Math.sin(w)); ring.push(say(q.clone().addScaledVector(m, r), m, b, clamp(u), 1, 1 + a / D.ring * .9999, c * 1.7 + 30 + k * long, r)); } if (last) for (let a = 0; a < D.ring; a++) I.push([last[a], ring[a], ring[a + 1]], [last[a], ring[a + 1], last[a + 1]]); last = ring; g.addScaledVector(V(0, -1, 0), hook * 1.9 / n).normalize(); q = q.clone().addScaledVector(g, long / n); } });
   rim(k => [K.tongue, 1, k], k => T.tongue * (1.15 - .55 * k), true, 17); rim(k => [K.tongue, 0, k], k => T.tongue * (.85 - .2 * k), true, 21); rim(k => [K.tongue, k, 1], () => T.tongue * 1.1, true, 23);
   // sorted from far to near, once for each direction
   const mid = I.map(t => { const m = [0, 0, 0]; for (const i of t) for (let k = 0; k < 3; k++) m[k] += P[i * 3 + k] / 3; return m; }), G = [], tilt = .22, idx = new Uint16Array(I.length * 3 * D.turns); let o = 0;
@@ -38,7 +41,7 @@ const VERT = `attribute vec3 sheet;attribute vec4 where,foam;uniform float time,
 vec2 rot(vec2 p,float a){float c=cos(a),s=sin(a);return vec2(c*p.x+s*p.y,c*p.y-s*p.x);}
 void main(){q=where;f=foam;float u=where.x,v=where.y,hang=where.z,crest=where.w;vec3 p=position,n=normal;
   // the rim swells and sinks: thick rolls of foam run along it. The small round puffs are painted (fragment shader)
-  lump=0.;if(foam.x>.5){float an=(foam.x-1.)*6.28318,s=foam.y;vec2 ca=vec2(cos(an),sin(an))*.8;float big=ns(vec2(s*4.2-time*1.05,2.)),l=ns(vec2(s*11.-time*1.7,ca.x+4.)+ca.y*1.3),l2=ns(vec2(s*11.+.6-time*1.7,ca.x+4.)+ca.y*1.3);lump=l;p+=n*foam.w*(big*1.05-.62+(l-.5)*.85);n=normalize(n+normalize(cross(n,sheet)+1e-4)*(l2-l)*.8);}
+  lump=0.;if(foam.x>.5){float an=(foam.x-1.)*6.28318,s=foam.y;vec2 ca=vec2(cos(an),sin(an))*.8;float big=ns(vec2(s*4.2-time*1.05,2.)),l=ns(vec2(s*11.-time*1.7,ca.x+4.)+ca.y*1.3),l2=ns(vec2(s*11.+.6-time*1.7,ca.x+4.)+ca.y*1.3);lump=l;p+=n*foam.w*(big*1.5-.70+(l-.5)*.95);n=normalize(n+normalize(cross(n,sheet)+1e-4)*(l2-l)*.8);}
   p+=sheet*sin(u*13.+v*2.-time*.5)*.036*hang*hang;
   // a heavy swell climbs up through the sheet
   float free=.25+.75*max(hang,crest),ph=v*8.5-time*2.1+u*1.7;p+=sheet*(sin(ph)*.040+sin(ph*1.7+u*4.+1.3)*.017)*free*(foam.z*.8+.25);p.x+=sin(v*5.-time*1.3)*.022*hang;
@@ -71,10 +74,12 @@ void main(){vec3 n=normalize(nn),v=normalize(vv);float face=dot(n,v);if(face<0.)
     float u=q.x,w=q.y,t=time*.16,edge=min(min(u,1.-u)*1.15,min(w*1.5,(1.-w)*1.5));vec2 g=vec2(u*7.+sin(w*5.+time*.35)*.55,w*4.2-t*3.);float a1=ns(g*vec2(1.7,.9)),a2=ns(g*vec2(4.6,1.5)+7.);
     ${high ? 'float a3=ns(g*vec2(9.5,2.4)-3.);' : 'float a3=.5;'}float k=a1*.55+a2*.30+a3*.15,h=smoothstep(.15,2.35,hy)+(k-.5)*.42+q.w*.10;
     c=mix(deep,body,smoothstep(.12,.48,h));c=mix(c,bright,smoothstep(.50,.80,h));c=mix(c,light,smoothstep(.86,1.25,h)*.62);
-    c*=.74+.42*s+.10*up;                                                                   // shape
+    c=mix(c,light,.36*exp(-dot(vec2(u-.52,(w-.62)*2.6),vec2(u-.52,(w-.62)*2.6))*9.)*(.55+.75*k));c*=.74+.42*s+.10*up;                                                                   // shape
     c+=bright*.34*smoothstep(.60,.70,a2)*smoothstep(.35,.6,a1);c*=1.-.24*smoothstep(.42,.30,a2)*(1.-q.w*.5);          // light and dark strokes, with an edge like a brush
     float side=min(u,1.-u),thin=abs(ns(vec2(u*16.+sin(w*9.)*.6,w*9.-t*5.))-.5),lace=smoothstep(.050,.012,thin)*smoothstep(.24,.05,min(side,w*2.2));${high ? 'float thin2=abs(ns(vec2(u*30.,w*17.-t*8.)+4.)-.5);lace=max(lace,smoothstep(.07,.02,thin2)*smoothstep(.12,.03,min(side,w*1.6))*.8);' : ''}
-    float ed=min(min(u,1.-u)*1.15,min(w*2.6,(1.-w)*1.5))+(ns(vec2(u*13.,w*22.-t*5.))-.5)*.11;c=mix(c,vein,clamp(lace*.9+smoothstep(.066,.046,ed)*(.35+.6*smoothstep(.32,.46,ns(vec2(u*44.,w*70.-t*14.)))),0.,1.));c=mix(c,bright,smoothstep(.16,.05,ed)*.45*(1.-lace));
+    float ed=min(min(u,1.-u)*1.15,min(w*2.6,(1.-w)*1.5)),reach=mix(.075,.150,q.w),tear=ns(vec2(u*15.,w*24.-t*5.))*.62+ns(vec2(u*37.,w*58.-t*11.))*.38;
+    float on=smoothstep(reach,reach*.12,ed),web=smoothstep(.10,.03,abs(ns(vec2(u*21.+w*3.,w*34.-t*8.))-.5)*(.35+ed*7.));float foamy=smoothstep(.56,.64,on*mix(.60,.72,q.w)+tear*.58);c=mix(c,bright,on*.30);float long1=abs(ns(vec2(u*7.+sin(w*7.)*.5,w*3.2-t*3.4)+11.)-.5),long2=.8*smoothstep(.020,.006,long1)*smoothstep(.45,.65,ns(vec2(u*9.,w*11.-t*7.)));
+    c=mix(c,vein,clamp(max(max(lace*.85,long2*mix(.35,.85,q.w)),max(foamy,web*on*.9)),0.,1.));
     c+=light*rim*.55+vein*pow(max(0.,dot(reflect(-v,n),sunV)),24.)*.55;al=mix(.93,.985,smoothstep(.2,1.2,hy));c=mix(c,vein,front*.75);
   }
   c=mix(c,vein,hot*.09);al*=a;if(al<.004)discard;gl_FragColor=vec4(c,al);
