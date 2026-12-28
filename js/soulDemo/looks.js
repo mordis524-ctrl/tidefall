@@ -1,0 +1,64 @@
+// THE SOUL FIGHT, the shapes of the effects: water walls, beams of light, light on the ground, the small sun over whoever is lit. Drawing only.
+// SPEED: every shape is made once behind the loading screen and used again; a changing number is always a uniform. None of them writes depth, and all of them are
+// drawn before the enemies' warnings (ORDER in js/data/soulDemo.js), so a warning always lies on top.
+import * as THREE from 'three';
+import { COLORS, ORDER } from '../data/soulDemo.js';
+
+const C = h => new THREE.Color(h), NOISE = `float h1(vec2 q){return fract(sin(dot(q,vec2(12.98,78.23)))*43758.5);}float ns(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}`;
+const END = '\n#include <colorspace_fragment>\n';
+export function createLooks(scene) {
+  const all = [];
+  function mesh(geo, mat) { const m = new THREE.Mesh(geo, mat); m.frustumCulled = false; m.renderOrder = ORDER.effect; m.position.y = -60; m.userData.painted = m.userData.noOutline = m.userData.ol = m.userData.keep = m.userData.company = true; m.raycast = () => {}; scene.add(m); all.push(m); return m; }
+  const see = { transparent: true, depthWrite: false, toneMapped: false };
+
+  // ---------- a wall of water: a piece of a ring, or all of it. It stands around its own middle at radius `r` ----------
+  // gold: how much of the ring the light has already swept (0..1, from the front to the right) · window: the piece between the camera and the hero is nearly clear
+  const sheet = new THREE.PlaneGeometry(1, 1, 96, 10), hidden = m => { m.visible = false; m.position.y = -60; };
+  function wave() {
+    const u = { r: { value: 3 }, span: { value: 2 }, high: { value: 1 }, lean: { value: .25 }, whole: { value: 0 }, time: { value: 0 }, a: { value: 0 }, gold: { value: 0 }, cam: { value: 0 }, clear: { value: 0 },
+      s0: { value: C(COLORS.sea[0]) }, s1: { value: C(COLORS.sea[1]) }, s2: { value: C(COLORS.sea[2]) }, g0: { value: C(COLORS.gold[0]) }, g1: { value: C(COLORS.gold[1]) }, g2: { value: C(COLORS.gold[2]) } };
+    const m = mesh(sheet, new THREE.ShaderMaterial({ ...see, uniforms: u, side: THREE.DoubleSide,
+      vertexShader: `uniform float r,span,high,lean,whole,time;varying vec2 q;varying float ang,far,arc,edge;void main(){ang=(uv.x-.5)*span;q=uv;edge=mix(smoothstep(0.,.20,min(uv.x,1.-uv.x)),1.,whole);
+        float h=high*(.25+.75*edge)*(1.+.10*sin(ang*r*1.1+time*5.)+.06*sin(ang*r*2.7-time*7.));float R=r+lean*high*uv.y*uv.y-.35*high*uv.y*(1.-uv.y);arc=ang*r;
+        vec4 v=modelViewMatrix*vec4(sin(ang)*R,uv.y*h,cos(ang)*R,1.);far=-v.z;gl_Position=projectionMatrix*v;}`,
+      fragmentShader: `uniform float time,a,gold,cam,clear,whole;uniform vec3 s0,s1,s2,g0,g1,g2;varying vec2 q;varying float ang,far,arc,edge;${NOISE}
+        void main(){float up=ns(vec2(arc*1.5,q.y*3.2-time*3.4)),fine=ns(vec2(arc*4.2+9.,q.y*7.-time*5.)),y=q.y+(up-.5)*.22;
+          float foam=smoothstep(.70,.90,y)+.55*smoothstep(.62,.80,fine)*smoothstep(.25,.9,q.y)+.6*smoothstep(.14,.02,q.y);
+          float turn=fract(ang/6.28318+1.),lit=whole>.5?smoothstep(gold+.02,gold-.05,turn)*step(.001,gold):gold,front=whole>.5?smoothstep(.07,0.,abs(turn-gold))*step(.001,gold)*step(gold,.995):0.;
+          vec3 c=mix(mix(s0,s1,smoothstep(0.,.75,y)+up*.25),s2,clamp(foam,0.,1.)),g=mix(mix(g0,g1,smoothstep(0.,.6,y)+up*.3),g2,clamp(foam,0.,1.));c=mix(c,g,lit)+g1*front*.9;
+          float k=a*edge*(mix(.50,.82,q.y)*(.72+.42*up)+.35*clamp(foam,0.,1.))*smoothstep(1.02,.86,q.y+(fine-.5)*.16);
+          k*=smoothstep(1.2,4.,far)*mix(1.,mix(1.,.10,smoothstep(.35,.85,cos(ang-cam))),clear);if(k<.004)discard;gl_FragColor=vec4(c,min(k,.92));${END}}` }));
+    return { m, u, off: () => hidden(m) };
+  }
+  // ---------- a beam: from its foot (at the mesh) along its own up. r0 at the foot, r1 at the far end ----------
+  const tube = new THREE.CylinderGeometry(1, 1, 1, 30, 1, true).translate(0, .5, 0);
+  function beam() {
+    const u = { r0: { value: 1 }, r1: { value: 1 }, len: { value: 1 }, time: { value: 0 }, a: { value: 0 }, soft: { value: new THREE.Vector2(.02, .3) }, core: { value: C('#fff0bd') }, tint: { value: C(COLORS.light) } };
+    const m = mesh(tube, new THREE.ShaderMaterial({ ...see, uniforms: u, side: THREE.FrontSide,
+      vertexShader: 'uniform float r0,r1,len;varying vec3 nn,vv;varying float y,w,far;void main(){float R=mix(r0,r1,position.y);y=position.y;w=atan(position.x,position.z);vec4 v=modelViewMatrix*vec4(position.x*R,position.y*len,position.z*R,1.);nn=normalize(normalMatrix*vec3(position.x,0.,position.z));vv=normalize(-v.xyz);far=-v.z;gl_Position=projectionMatrix*v;}',
+      fragmentShader: `uniform float time,a,len;uniform vec2 soft;uniform vec3 core,tint;varying vec3 nn,vv;varying float y,w,far;${NOISE}
+        void main(){float f=clamp(dot(normalize(nn),normalize(vv)),0.,1.),rays=.62+.55*ns(vec2(w*5.,y*len*.22-time*1.6)),k=a*pow(f,.9)*rays*smoothstep(0.,soft.x+.001,y)*smoothstep(1.,1.-soft.y,y)*smoothstep(.6,2.6,far);gl_FragColor=vec4(mix(tint,core,pow(f,3.)*.75),min(k,.86));${END}}` }));
+    return { m, u, off: () => hidden(m) };
+  }
+  // ---------- light that lies on the ground ----------
+  const flat = new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2);
+  function pool() {
+    const u = { a: { value: 0 }, time: { value: 0 }, tint: { value: C(COLORS.light) } };
+    const m = mesh(flat, new THREE.ShaderMaterial({ ...see, uniforms: u, polygonOffset: true, polygonOffsetFactor: -1, vertexShader: 'varying vec2 p;void main(){p=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+      fragmentShader: `uniform float a,time;uniform vec3 tint;varying vec2 p;${NOISE}void main(){float l=length(p);if(l>1.)discard;float w=ns(p*4.+time*.8)*.35,k=(1.-smoothstep(.0,1.,l+w*.25))*.75+smoothstep(.12,0.,abs(l-.86-w*.08))*.45;gl_FragColor=vec4(tint,k*a);${END}}` }));
+    return { m, u, off: () => hidden(m) };
+  }
+  // ---------- the small sun over an enemy who is lit, and the soft round light of the souls' bolts ----------
+  function picture(draw, n = 128) { const c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'); g.translate(n / 2, n / 2); draw(g, n / 2); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+  const sunMap = picture((g, r) => { g.lineCap = 'round'; for (const [col, wide, k] of [['#5a2c08', 13, 0], ['#ffd45e', 7, 0]]) { g.strokeStyle = col; g.lineWidth = wide; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, l = i % 2 ? .80 : .90; g.beginPath(); g.moveTo(Math.cos(a) * r * .58, Math.sin(a) * r * .58); g.lineTo(Math.cos(a) * r * l, Math.sin(a) * r * l); g.stroke(); } g.beginPath(); g.arc(0, 0, r * .36, 0, 7); g.lineWidth = wide + 3 * k; g.stroke(); } g.fillStyle = '#fff2c0'; g.beginPath(); g.arc(0, 0, r * .32, 0, 7); g.fill(); });
+  const glowMap = picture((g, r) => { const q = g.createRadialGradient(0, 0, 0, 0, 0, r); q.addColorStop(0, 'rgba(255,255,255,1)'); q.addColorStop(.22, 'rgba(255,255,255,.85)'); q.addColorStop(.5, 'rgba(255,255,255,.28)'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(-r, -r, r * 2, r * 2); }, 64);
+  function sprite(kind, color = '#ffffff') { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: kind === 'sun' ? sunMap : glowMap, color, transparent: true, depthWrite: false, toneMapped: false, fog: false, ...(kind === 'sun' ? {} : { blending: THREE.AdditiveBlending }) })); s.position.y = -60; s.renderOrder = ORDER.effect; s.frustumCulled = false; s.userData.painted = s.userData.keep = s.userData.company = true; s.raycast = () => {}; scene.add(s); all.push(s); return s; }
+  return {
+    wave, beam, pool, sprite,
+    // before the loading screen lifts all of them are drawn once, far under the sand; after that only what is in use
+    rest() { for (const m of all) if (m.position.y < -50) m.visible = false; },
+  };
+}
+// put a mesh whose own up is the way it points between two places
+const V = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
+export function aimAlong(m, from, to) { V.subVectors(to, from); const l = V.length() || 1; m.position.copy(from); m.quaternion.setFromUnitVectors(UP, V.divideScalar(l)); return l; }

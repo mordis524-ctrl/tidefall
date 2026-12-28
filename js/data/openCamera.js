@@ -80,3 +80,5 @@ export const WORDS = { title: 'Camera', click: 'Click to look around', light: 'A
 // ---------- SCREENS (switch `newScreens`) ----------
 // F and L1 stay free for the blue butterfly, so the second ability moves to the right mouse button. One more button brings the whole screen back while exploring
 if (NEW.newScreens) { delete KEYS.KeyF; KEYS.Mouse2 = 'W'; KEYS.KeyH = 'show'; PAD.right = 'show'; SCHEME.labels.W = 'Right click'; ACTIONS.push(['show', 'Show the whole screen']); }
+// ---------- SOULDEMO (switch `soulDemo`): the owner's buttons for the two souls (js/data/soulDemo.js), only in that test ----------
+if (NEW.soulDemo) { const S = await import('./soulDemo.js'), fill = (to, from) => { for (const k in to) delete to[k]; Object.assign(to, from); }; fill(KEYS, S.KEYS); fill(PAD, S.PAD); ACTIONS.splice(0, 99, ...S.ACTIONS); Object.assign(TRIGGER, { l2: [.35, .18], r2: [.35, .18] }); }
