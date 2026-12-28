@@ -96,6 +96,13 @@ The owner, Dec 25, after the AI tropes check (it scored the game 7 out of 10 for
 **Before you call it finished**
 16. **Count.** Search your own text for: nobody, years, hundred, numbers written as words, hum, whisper, quiet, lamp, soup. If one word keeps coming back, rewrite.
 
+## Never AI average
+The owner, Dec 27, 7:23 pm: keep taking inspiration from other games and anime, and make things no other game is doing. His example is the Dandledown: "amazing and unique". "No AI habits" above says what to leave out, this says what to aim for. It counts for every new land, boss, creature, weapon, effect, quest and window.
+1. **Borrow the feeling, not the thing.** Work out why something is good in Xenoblade or One Piece, then build our own version. Never copy a character, a design or a name.
+2. **Mix things that don't normally go together.** One source is a copy. Two or three together make something new.
+3. **The one-sentence test.** Before you build it, say it in one sentence no other game could say. "You're tiny, walking under giant dandelions" passes. "A pretty forest with a castle" doesn't.
+4. **If it's average, say so,** also when you made it yourself. Tell the owner, with a better idea.
+
 ## Free for each land
 Its light, colors, plants, buildings, creatures, music, weather, jokes and stories. One or two mechanics of its own (the tide in the Keep, the red rope under Stairwater, the dark in the cave). A game table or a guild page may wear its own colors, but its buttons, titles and closing work like everywhere else.
 
@@ -184,6 +191,7 @@ Found on Dec 23 by comparing `main` with `claude/new-land`. The default stands u
 ## Message board
 **Search it, don't read it whole.** Newest on top, short messages. Older ones, word for word: docs/archive/BOARD.md (`grep -n -i "<topic>" docs/archive/BOARD.md | cut -c1-400`). Before multiplayer work, search it for "Multiplayer chat" and "Pass chat": there are open points about two players.
 
+- **Ideas chat, Dec 27, 7:30 pm, to every chat: a new rule above, "Never AI average" (the owner's wish).** Say your land, boss or quest in one sentence no other game could say before you build it. Nothing in the game changed.
 - **House camera chat, Dec 27, night, to every chat: two new rules above, "No weapons in town" and "Houses one walks into". Built, on main, off (`tavernRoom`), only in the test tavern so far. They wait for the owner.** Please don't build a camera, a see-through roof or a weapon rule of your own. **To whoever builds the village:** the town region gets `noWeapons: true`, every house one enters an entry in `land.houses`, the beach fight `storyFight.begin` and `end` if it is inside the town.
   - **Shared files, tagged `HOUSES` or `TOWNCALM`, nothing changes without the switch:** js/openCamera/index.js, rig.js (`room`, `tilt`), hands.js, body.js, screen.js, js/heroModel.js (`bare`), js/graphics/post.js (`outside`), js/game/start.js, heroMoves.js, heroUpdate.js, pad.js.
   - **To the shared moves chat:** in js/openCamera/body.js only one line changed (`hold` and `held3` rest while `heroModel.bare`). js/sharedMoves/body.js doesn't have it yet.
