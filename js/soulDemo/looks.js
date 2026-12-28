@@ -12,13 +12,13 @@ export function createLooks(scene) {
   const see = { transparent: true, depthWrite: false, toneMapped: false };
 
   // ---------- a wall of water: a piece of a ring, or all of it. It stands around its own middle at radius `r` ----------
-  // gold: how much of the ring the light has already swept (0..1, from the front to the right) · window: the piece between the camera and the hero is nearly clear
+  // gold: how much of the ring the light has already swept (0..1, from the front to the right) · window: the piece between the camera and the hero is nearly clear · open, from: a ring that begins at one angle and closes both ways around
   const sheet = new THREE.PlaneGeometry(1, 1, 96, 10), hidden = m => { m.visible = false; m.position.y = -60; };
   function wave() {
-    const u = { r: { value: 3 }, span: { value: 2 }, high: { value: 1 }, lean: { value: .25 }, whole: { value: 0 }, time: { value: 0 }, a: { value: 0 }, gold: { value: 0 }, cam: { value: 0 }, clear: { value: 0 },
+    const u = { r: { value: 3 }, span: { value: 2 }, high: { value: 1 }, lean: { value: .25 }, whole: { value: 0 }, time: { value: 0 }, a: { value: 0 }, gold: { value: 0 }, cam: { value: 0 }, clear: { value: 0 }, from: { value: 0 }, open: { value: 1 },
       s0: { value: C(COLORS.sea[0]) }, s1: { value: C(COLORS.sea[1]) }, s2: { value: C(COLORS.sea[2]) }, g0: { value: C(COLORS.gold[0]) }, g1: { value: C(COLORS.gold[1]) }, g2: { value: C(COLORS.gold[2]) } };
     const m = mesh(sheet, new THREE.ShaderMaterial({ ...see, uniforms: u, side: THREE.DoubleSide,
-      vertexShader: `uniform float r,span,high,lean,whole,time;varying vec2 q;varying float ang,far,arc,edge;void main(){ang=(uv.x-.5)*span;q=uv;edge=mix(smoothstep(0.,.20,min(uv.x,1.-uv.x)),1.,whole);
+      vertexShader: `uniform float r,span,high,lean,whole,time,from,open;varying vec2 q;varying float ang,far,arc,edge;void main(){ang=(uv.x-.5)*span;q=uv;edge=mix(smoothstep(0.,.20,min(uv.x,1.-uv.x)),1.,whole);if(open<.999)edge*=smoothstep(0.,.55,open*3.8-acos(clamp(cos(ang-from),-1.,1.)));
         float h=high*(.25+.75*edge)*(1.+.10*sin(ang*r*1.1+time*5.)+.06*sin(ang*r*2.7-time*7.));float R=r+lean*high*uv.y*uv.y-.35*high*uv.y*(1.-uv.y);arc=ang*r;
         vec4 v=modelViewMatrix*vec4(sin(ang)*R,uv.y*h,cos(ang)*R,1.);far=-v.z;gl_Position=projectionMatrix*v;}`,
       fragmentShader: `uniform float time,a,gold,cam,clear,whole;uniform vec3 s0,s1,s2,g0,g1,g2;varying vec2 q;varying float ang,far,arc,edge;${NOISE}

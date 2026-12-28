@@ -36,7 +36,7 @@ export async function createSoulDemo(game) {
   function big(what) {
     if (powers.giant || st.dead) return D.hud.no(...(what === 'nellUlt' ? ['nell'] : what === 'wickUlt' ? ['wick'] : ['nell', 'wick']));          // one giant effect at a time. Nothing is used
     if (what === 'combo') { if (!rings.useBoth()) return D.hud.no(...Object.keys(rings.v).filter(k => !rings.full(k))); souls.call('nell'); souls.call('wick'); powers.harbor(); game.banner(WORDS.combo, '', 1.5); return; }
-    const id = what === 'nellUlt' ? 'nell' : 'wick'; if (!rings.use(id)) return D.hud.no(id); souls.call(id); if (id === 'nell') powers.surge(G.open.fight.locked ? face() : (s => Math.atan2(s.x, s.z))(G.open.ahead())); else powers.beacon(meant(), player.rotation.y); game.banner(SOULS[id].ultimate.name, '', 1.2);
+    const id = what === 'nellUlt' ? 'nell' : 'wick'; if (!rings.use(id)) return D.hud.no(id); if (id === 'nell') { const dir = G.open.fight.locked ? face() : (s => Math.atan2(s.x, s.z))(G.open.ahead()); souls.call(id, dir); powers.surge(dir); } else souls.call(id), powers.beacon(meant(), player.rotation.y); game.banner(SOULS[id].ultimate.name, '', 1.2);
   }
   function hands(dt) { const t = triggers.step(dt); if (t) big(t); }
   // ---------- what fills the rings and the marks: his own hits, and a dodge in the last moment. Nothing else ----------

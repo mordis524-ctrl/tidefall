@@ -9,9 +9,10 @@ export const ARENA = {
 };
 
 // ---------- the two souls ----------
-// side: -1 = left of the hero, 1 = right, always as the camera sees it. look, set: js/data/packPeople.js (stand-ins until they have bodies of their own)
+// side: -1 = left of the hero, 1 = right, always as the camera sees it. look, set, size: js/data/packPeople.js (a stand-in, for whoever has no body of his own yet)
 export const SOULS = {
-  nell: { name: 'Nell', look: 'youngwoman', set: 2, side: -1, size: .94, face: 'assets/ui/souls/nell.webp',
+  nell: { name: 'Nell', body: 'nell', side: -1,          // body = one of her own (js/data/soulBodies.js), nothing of the stand-in is loaded then
+    face: 'assets/ui/souls/nell.webp',
     paint: { deep: '#063f73', light: '#5fe3ea', rim: '#b8fff6' }, power: { id: 'wave', name: 'Wave Push' }, ultimate: { id: 'surge', name: 'Tidal Surge' }, number: { color: '#a8f4ff', outline: '#0b3a5c', size: 17 } },
   wick: { name: 'Wick', look: 'oldman', set: 1, side: 1, size: .98, face: 'assets/ui/souls/wick.webp',
     paint: { deep: '#7a3606', light: '#ffc445', rim: '#fff3c4' }, power: { id: 'ray', name: 'Golden Ray' }, ultimate: { id: 'beacon', name: 'Beacon' }, number: { color: '#ffe79a', outline: '#5a3208', size: 17 } },

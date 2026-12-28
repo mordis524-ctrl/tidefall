@@ -77,7 +77,7 @@ void main(){vec3 n=normalize(nn),v=normalize(vv);float face=dot(n,v);if(face<0.)
     float ed=min(min(u,1.-u)*1.15,min(w*2.6,(1.-w)*1.5))+(ns(vec2(u*13.,w*22.-t*5.))-.5)*.11;c=mix(c,vein,clamp(lace*.9+smoothstep(.066,.046,ed)*(.35+.6*smoothstep(.32,.46,ns(vec2(u*44.,w*70.-t*14.)))),0.,1.));c=mix(c,bright,smoothstep(.16,.05,ed)*.45*(1.-lace));
     c+=light*rim*.55+vein*pow(max(0.,dot(reflect(-v,n),sunV)),24.)*.55;al=mix(.93,.985,smoothstep(.2,1.2,hy));c=mix(c,vein,front*.75);
   }
-  c=mix(c,vein,hot*.22);al*=a;if(al<.004)discard;gl_FragColor=vec4(c,al);
+  c=mix(c,vein,hot*.09);al*=a;if(al<.004)discard;gl_FragColor=vec4(c,al);
   #include <colorspace_fragment>
 }`;
 
@@ -87,14 +87,16 @@ export function createNellWave(scene, { low = false } = {}) {
   const root = new THREE.Group(); root.userData.company = root.userData.keep = true; scene.add(root);
   for (const [k, D] of [['full', K.full], ['low', K.low]]) { const s = shape(D), m = new THREE.Mesh(s.g, new THREE.ShaderMaterial({ uniforms: u, vertexShader: VERT, fragmentShader: FRAG(k === 'full'), transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false })); m.frustumCulled = false; m.renderOrder = ORDER.effect; m.raycast = () => {}; m.userData.painted = m.userData.noOutline = m.userData.ol = m.userData.keep = m.userData.company = true; root.add(m); made[k] = { m, ...s }; }
   // four springs: [angle, speed] for two parts of the sheet, and two places that trail behind her shoulder
-  const S = K.swing, t1 = [0, 0], t2 = [0, 0], p1 = V(), v1 = V(), p2 = V(), v2 = V(), pc = V(), vc = V(), D = V(), sun = V(.42, .66, .52).normalize(); let yaw = null, state = null, age = 0, long = 1, bump = 0, sag = 0, clear = 1;
+  const S = K.swing, t1 = [0, 0], t2 = [0, 0], p1 = V(), v1 = V(), p2 = V(), v2 = V(), pc = V(), vc = V(), D = V(), sun = V(.42, .66, .52).normalize(); let yaw = null, state = null, age = 0, long = 1, bump = 0, sag = 0, clear = 1, then = null, big0 = 0;
   const spring = (p, v, to, [w, z], h) => { v.x += ((to.x - p.x) * w * w - 2 * z * w * v.x) * h; v.z += ((to.z - p.z) * w * w - 2 * z * w * v.z) * h; p.x += v.x * h; p.z += v.z * h; };
   const G = V();
   return {
     root, u, made,
     get state() { return state; },
-    away(dir) { state = 'away'; age = 0; const a = turn(yaw || 0, dir); u.push.value.set(Math.sin(a) * 1.7, .05, Math.cos(a) * 1.7); },
-    rise(seconds, stay = .2) { state = 'rise'; age = 0; long = seconds; u.push.value.set(0, 0, stay); },
+    away(dir) { state = 'away'; age = 0; big0 = 0; const a = turn(yaw || 0, dir); u.push.value.set(Math.sin(a) * 1.7, .05, Math.cos(a) * 1.7); },
+    // into: a direction. Then it doesn't sink back, it throws itself forward with the sea and grows again
+    rise(seconds, into = null) { state = 'rise'; age = 0; long = seconds; then = into; },
+    clear() { state = null; big0 = bump = sag = 0; yaw = null; clear = 1; },
     kick(k) { bump = Math.max(bump, k); },
     // s: at = her shoulder now (world), stand = how high it is when she stands, yaw, vx, vz, eye, a, down
     step(dt, s) {
@@ -106,8 +108,8 @@ export function createNellWave(scene, { low = false } = {}) {
       u.twist.value.set(t1[0], t2[0]); u.lag1.value.set(clamp(p1.x, -.5, .5), 0, Math.min(.06, p1.z)); u.lag2.value.set(clamp(p2.x, -.6, .6), 0, Math.min(.10, p2.z)); u.lagC.value.copy(pc);
       // thrown, standing up, growing back
       age += dt; bump *= Math.exp(-dt * 5); sag += ((s.down ? 1 : 0) - sag) * (1 - Math.exp(-dt * 5)); u.fly.value = 0; let big = 0, g = 1, hot = 0, al = 1;
-      if (state === 'away') { const f = age / K.away; if (f < 1) { u.fly.value = f * f * (3 - 2 * f); al = 1 - soft(.62, 1, f); } else { g = clamp((age - K.away - .10) / K.grow); if (g >= 1) state = null; hot = .5 * (1 - g); } }
-      if (state === 'rise') { const up = soft(0, K.rise, age) * (1 - soft(long, long + K.calm, age)); big = up; hot = up * .8; if (age > long + K.calm) state = null; }
+      if (state === 'away') { const f = age / (K.away * (1 + big0 * .8)); if (f < 1) { u.fly.value = f * f * (3 - 2 * f); al = 1 - soft(.62, 1, f); big = big0; } else { g = clamp((age - K.away * (1 + big0 * .8) - .10) / K.grow); if (g >= 1) state = null; hot = .5 * (1 - g); } }
+      if (state === 'rise') { const up = soft(0, K.rise, age) * (then === null ? 1 - soft(long, long + K.calm, age) : 1); big = up; hot = up * .8; if (then !== null && age > long) { const a = turn(yaw, then); state = 'away'; age = 0; big0 = up; u.push.value.set(Math.sin(a) * 3.2, -.3, Math.cos(a) * 3.2); } else if (age > long + K.calm) state = null; }
       u.grow.value = Math.min(g, 1 - sag * .52); u.huge.value = K.huge * big * (1 - sag); u.hot.value = hot; u.curl.value = bump * .55 - big * .35 + sag * .3; u.time.value += dt * (1 + big * 1.2 + bump);
       root.position.set(s.at.x - (K.anchor[0] * cy + K.anchor[2] * sy), s.at.y - K.anchor[1], s.at.z - (-K.anchor[0] * sy + K.anchor[2] * cy)); root.rotation.y = yaw; const ground = (s.ground || 0) - root.position.y; u.floorY.value = ground + K.floor; u.drop.value = clamp((K.anchor[1] - ground - K.floor) / (K.anchor[1] - .20), .25, 1);
       clear += ((s.clear ? K.behind.a : 1) - clear) * (1 - Math.exp(-dt * 10)); u.a.value = s.a * al * clear; const show = made[s.low ? 'low' : 'full'], other = made[s.low ? 'full' : 'low']; other.m.visible = false; show.m.visible = u.a.value > .01;

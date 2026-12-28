@@ -9,15 +9,15 @@ export const SOUL_BODIES = {
     file: url('nell.glb'), prop: url('nell_oar.glb'), size: 1, cape: 'wave', hook: [.17, 1.46, -.06],          // where the wave hangs, on her at rest
     paint: { rim: '#8ff6ff', rimK: .42, own: .24, hot: '#c8ffff', shade: [[0, .40], [.34, .50], [.60, .86], [1, 1]] },          // rim = the soft edge of light that says "soul". own = light of her own, so she stays bright in the dusk
     hair: { lift: [.030, .040], wave: .030, speed: .95, drag: .030 },          // under water: how far it is spread and carried up, how far it drifts, how fast, how much it trails behind
-    // where the shaft lies in a fist: this far from the wrist to the knuckles, this far out of the palm. left = so far below the right hand
-    grip: { along: .078, out: .034, left: [.15, .31, .42], reach: .985 },
+    // where the shaft lies in a fist: this far from the wrist to the knuckles, this far out of the palm. left = so far below the right hand: at least, best, at most
+    grip: { along: .078, out: .034, left: [.15, .23, .29], reach: .985 },
     clips: { idle: 'Idle', guard: 'Guard', walk: 'Walk', run: 'Run', down: 'Down' },
     speed: { walk: 1.35, run: 4.9 },          // how fast these feet really go, at normal speed
     // both = her left hand holds the shaft too, from .. to of the clip (1 = its end). roll = how the broad side of the blade is turned. slide = how far the oar is pushed through her fist
     moves: {
       Idle: { roll: 1.25, slide: -.10 }, Walk: { roll: 1.25, slide: -.10 }, Run: { roll: 1.25, slide: -.10 }, Guard: { both: [0, 1], roll: .9 }, Down: { roll: 1.4, slide: .16 }, Cheer: { roll: 1.4, slide: 0 },
-      Hit1: { both: [0, 1], rate: .68, hit: .18, roll: .25 }, Hit2: { both: [0, 1], rate: .68, hit: .18, roll: .25 }, Hit3: { both: [0, 1], rate: .78, hit: .27, roll: .25, big: 1 },
-      Throw: { both: [0, 1], rate: .85, roll: 0 }, Lift: { both: [0, 1], rate: 1, roll: 1.2 },
+      Hit1: { both: [0, 1], rate: .68, hit: .18, roll: .25, slide: .14 }, Hit2: { both: [0, 1], rate: .68, hit: .18, roll: .25, slide: .08 }, Hit3: { both: [0, 1], rate: .78, hit: .27, roll: .25, slide: .12, big: 1 },
+      Throw: { both: [0, 1], rate: .85, roll: 0, slide: .19 }, Lift: { both: [0, 1], rate: 1, roll: 1.2, slide: .16 },
     },
     combo: ['Hit1', 'Hit2', 'Hit3'],
     look: { every: [4.5, 8], seconds: 2.0, most: 1.15, up: .45 },          // now and then she looks over at the hero
@@ -29,10 +29,10 @@ export const SOUL_BODIES = {
 export const WAVE = {
   anchor: [.17, 1.46, -.06],          // the place on her shoulder it hangs from (standing upright)
   net: [
-    [[-.66, .40, -.06], [-.40, .26, -.46], [.04, .20, -.66], [.50, .24, -.56], [.88, .38, -.10]],
-    [[-.64, .66, -.30], [-.34, .56, -.54], [.06, .52, -.64], [.50, .56, -.60], [.84, .68, -.32]],
-    [[-.40, .95, -.36], [-.17, .90, -.47], [.08, .88, -.53], [.40, .92, -.54], [.68, 1.02, -.40]],
-    [[-.11, 1.22, -.28], [.01, 1.20, -.35], [.17, 1.20, -.41], [.38, 1.26, -.46], [.60, 1.36, -.41]],
+    [[-.56, .42, -.08], [-.32, .27, -.46], [.04, .20, -.66], [.50, .24, -.56], [.88, .38, -.10]],
+    [[-.51, .68, -.31], [-.26, .57, -.54], [.06, .52, -.64], [.50, .56, -.60], [.84, .68, -.32]],
+    [[-.27, .97, -.36], [-.09, .91, -.47], [.08, .88, -.53], [.40, .92, -.54], [.68, 1.02, -.40]],
+    [[-.03, 1.23, -.28], [.07, 1.21, -.35], [.20, 1.20, -.41], [.38, 1.26, -.46], [.60, 1.36, -.41]],
     [[.04, 1.44, -.17], [.12, 1.45, -.23], [.24, 1.49, -.32], [.44, 1.57, -.42], [.68, 1.68, -.43]],
     [[.21, 1.56, -.05], [.30, 1.60, -.13], [.43, 1.68, -.25], [.63, 1.79, -.38], [.86, 1.89, -.43]],
     [[.36, 1.67, .02], [.46, 1.74, -.06], [.60, 1.84, -.19], [.77, 1.98, -.33], [.93, 2.12, -.42]],
@@ -48,7 +48,7 @@ tongue: [[[.30, 1.66, -.06], [.40, 1.64, -.14], [.52, 1.62, -.22]], [[.20, 1.575
   foam: { hem: .027, inner: .024, outer: .050, crest: .080, lip: .115, tongue: .022 },          // how thick the white edge is
   floor: .17,                         // it never comes closer to the ground than this
   full: { u: 30, v: 58, ring: 10, step: .032, turns: 24 }, low: { u: 16, v: 30, ring: 6, step: .075, turns: 16 },          // corners across and up, around the foam, meters between two rings of foam, how many directions it is sorted for
-  colors: { deep: '#0a3a70', body: '#1370a6', bright: '#27b6c8', light: '#74ecd8', vein: '#e4ffff', foam: ['#ffffff', '#d4f1f8', '#86c6e6'] },
+  colors: { deep: '#0a3a70', body: '#1370a6', bright: '#27b6c8', light: '#74ecd8', vein: '#e4ffff', foam: ['#eef8fb', '#c4e8f2', '#7fc0e2'] },
   // heavy water: how fast it wants back, how much of that is lost, how far it may swing out
   swing: { turn: [6.2, .42], tail: [4.6, .38], most: 1.05, pull: [7.5, .50], end: [5.2, .42], out: .62, per: .115 },
   grow: 1.15, away: .20, rise: .34, huge: 1.35, calm: .55,          // seconds to grow back, to be thrown, to stand up huge; how much bigger; how long it takes to come down again

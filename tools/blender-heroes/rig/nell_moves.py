@@ -41,10 +41,10 @@ def make(names, parent, rest, P):
     # ---------- standing: the oar on her right shoulder, weight on the right leg, the left arm loose, as in the owner's picture ----------
     # the shaft lies across the shoulder: from the fist ahead of her chest up and back over it
     calm = dict(hip=(-.030, -.012, 0), hipR=(-9, 0, -3.0), spine=(8, -3, 4.6), head=(4, -1, -1.5), Lsh=(-1, -3), Rsh=(5, 2), frame=1, knee=5, bend=40,
-                Rh=(.37, -.36, .52), Re=(.75, -1, -.30), Rb=(.05, .70, -.71), Rf=WRAP, Lh=(.66, -.86, .10), Le=(.55, -.15, -1), Lb=(-.28, .05, .95), Lf=HALF,
+                Rh=(.37, -.36, .52), Re=(.75, -1, -.30), Rb=(.30, .70, -.65), Rf=WRAP, Lh=(.66, -.86, .10), Le=(.55, -.15, -1), Lb=(-.28, .05, .95), Lf=HALF,
                 Lt=(.150, 0, Z + .10), Rt=(.115, 0, Z - .05), Ly=(18, 0), Ry=(16, 0), Lk=6, Rk=5)
     def breath(t): return dict(hip=(.012 * S(t, 6), -.004 + .004 * S(t, 3, .1), .006 * S(t, 6, .2)), hipR=(1.2 * S(t, 6, .1), 0, 1.0 * S(t, 6)), spine=(-1.0 * S(t, 6, .1), 1.8 * S(t, 3, .2), -1.2 * S(t, 6)), Lsh=(1.8 * S(t, 3, .2), 0), Rsh=(1.4 * S(t, 3, .2), 0), Lh=(.010 * S(t, 6, .3), .012 * S(t, 3, .3), .020 * S(t, 6, .1)), Rh=(0, .008 * S(t, 3, .3), 0), head=(1.5 * S(t, 6, .3), 1.0 * S(t, 3, .4), 0))
-    idle = b.clip([(0, calm), (2.4, dict(hip=(-.026, -.014, 0), Rb=(.05, .715, -.70))), (3.6, dict(hip=(-.034, -.012, 0), Rb=(.06, .685, -.73))), (6, calm)], 6, loop=False, wave=breath)
+    idle = b.clip([(0, calm), (2.4, dict(hip=(-.026, -.014, 0), Rb=(.30, .715, -.64))), (3.6, dict(hip=(-.034, -.012, 0), Rb=(.32, .685, -.66))), (6, calm)], 6, loop=False, wave=breath)
     # ---------- ready: low and wide, the oar up by her right shoulder in both hands, like a batter who can't wait ----------
     ready = dict(hip=(-.012, -.105, -.01), hipR=(-30, 5, 0), spine=(-8, 9, 0), head=(4, 3, 0), Lsh=(2, 8), Rsh=(3, 0), frame=1, knee=9, bend=48,
                  Rh=(.40, -.30, .50), Re=(1, -.75, -.25), Rb=(.36, .86, -.36), Rf=WRAP, Lh=(-.20, -.62, .52), Le=(.8, -.8, .0), Lb=(-.36, .86, -.36), Lf=WRAP,
@@ -53,26 +53,26 @@ def make(names, parent, rest, P):
     guard = b.clip([(0, ready), (3.2, ready)], 3.2, wave=alive)
     # ---------- Wave Push: she tears the wave off her shoulder and shovels it at them. The wave is thrown in the first moment, so she is already in the middle of it ----------
     throw = b.clip([
-        (0, dict(ready, bend=60, hip=(-.02, -.14, -.02), hipR=(-46, 6, 0), spine=(-30, 8, 0), head=(26, 2, 0), Rh=(.62, .02, .22), Rb=(.50, .70, -.62), Lh=(.10, -.20, .56), Rsh=(8, -8))),
-        (.10, dict(hip=(.01, -.17, .07), hipR=(2, 11, 0), spine=(8, 18, 0), head=(0, 2, 0), Rh=(.26, -.32, .92), Rb=(.62, -.40, .67), Rsh=(2, 16), Lsh=(2, 12), Lh=(-.02, -.12, .55))),
-        (.20, dict(hip=(.02, -.13, .11), hipR=(26, 8, 0), spine=(28, 6, 0), head=(-10, 0, 0), Rh=(-.02, -.10, .95), Rb=(-.34, .42, .84), Lh=(-.18, -.34, .55))),
-        (.34, dict(hip=(.02, -.10, .10), spine=(32, -4, 0), Rh=(-.12, .16, .86), Rb=(-.58, .76, .26))),
+        (0, dict(ready, bend=60, hip=(-.02, -.14, -.02), hipR=(-46, 6, 0), spine=(-30, 8, 0), head=(26, 2, 0), Rh=(.62, .02, .22), Rb=(.50, .70, -.62), Lb=(-0.5, 0.7, -0.62), Lh=(.10, -.20, .56), Rsh=(8, -8))),
+        (.10, dict(hip=(.01, -.17, .07), hipR=(2, 11, 0), spine=(8, 18, 0), head=(0, 2, 0), Rh=(.26, -.32, .92), Rb=(.62, -.40, .67), Lb=(-0.62, -0.4, 0.67), Rsh=(2, 16), Lsh=(2, 12), Lh=(-.02, -.12, .55))),
+        (.20, dict(hip=(.02, -.13, .11), hipR=(26, 8, 0), spine=(28, 6, 0), head=(-10, 0, 0), Rh=(-.02, -.10, .95), Rb=(-.34, .42, .84), Lb=(0.34, 0.42, 0.84), Lh=(-.18, -.34, .55))),
+        (.34, dict(hip=(.02, -.10, .10), spine=(32, -4, 0), Rh=(-.12, .16, .86), Rb=(-.58, .76, .26), Lb=(0.58, 0.76, 0.26))),
         (.80, dict(ready))])
     # ---------- Tidal Surge and Safe Harbor: she lifts the sea ----------
     lift = b.clip([
-        (0, dict(ready, bend=70, hip=(0, -.20, 0), hipR=(-10, 12, 0), spine=(0, 20, 0), head=(2, 6, 0), Rh=(.22, -.52, .62), Rb=(.55, .30, .78), Lh=(.02, -.70, .50))),
-        (.24, dict(hip=(0, -.01, .02), hipR=(-4, -4, 0), spine=(0, -15, 0), head=(0, -16, 0), Rh=(.18, .82, .30), Rb=(.10, .96, -.26), Lh=(-.06, .56, .36), Rsh=(20, 0), Lsh=(18, 0), Lt=(.17, 0, Z + .14), Rt=(.18, 0, Z - .12), Ry=(34, 0))),
-        (.62, dict(hip=(0, .0, .02), Rh=(.18, .86, .28), Rb=(.08, .98, -.18))),
-        (.84, dict(hip=(.01, -.19, .12), hipR=(4, 14, 0), spine=(4, 30, 0), head=(0, -6, 0), Rh=(.14, -.50, .84), Rb=(.10, -.76, .64), Lh=(.02, -.08, .52), Rsh=(0, 12), Lsh=(0, 12), Lt=(.20, 0, Z + .26), Rt=(.20, 0, Z - .24), Ry=(40, 14))),
+        (0, dict(ready, bend=70, hip=(0, -.20, 0), hipR=(-10, 12, 0), spine=(0, 20, 0), head=(2, 6, 0), Rh=(.22, -.52, .62), Rb=(.55, .30, .78), Lb=(-0.55, 0.3, 0.78), Lh=(.02, -.70, .50))),
+        (.24, dict(hip=(0, -.01, .02), hipR=(-4, -4, 0), spine=(0, -15, 0), head=(0, -16, 0), Rh=(.18, .82, .30), Rb=(.10, .96, -.26), Lb=(-0.1, 0.96, -0.26), Lh=(-.06, .56, .36), Rsh=(20, 0), Lsh=(18, 0), Lt=(.17, 0, Z + .14), Rt=(.18, 0, Z - .12), Ry=(34, 0))),
+        (.62, dict(hip=(0, .0, .02), Rh=(.18, .86, .28), Rb=(.08, .98, -.18), Lb=(-0.08, 0.98, -0.18))),
+        (.84, dict(hip=(.01, -.19, .12), hipR=(4, 14, 0), spine=(4, 30, 0), head=(0, -6, 0), Rh=(.16, -.10, .92), Rb=(.16, .33, .93), Lb=(-0.16, 0.33, 0.93), Lh=(-.02, -.16, .66), Rsh=(0, 12), Lsh=(0, 12), Lt=(.20, 0, Z + .26), Rt=(.20, 0, Z - .24), Ry=(40, 14))),
         (1.08, dict(hip=(.01, -.18, .11))),
-        (1.26, dict(hip=(0, -.13, .04), Rh=(.36, -.44, .74), Rb=(.62, .20, .76), Lh=(-.10, -.46, .52))), (1.50, dict(ready))])
+        (1.26, dict(hip=(0, -.13, .04), Rh=(.34, -.26, .76), Rb=(.55, .46, .70), Lb=(-0.55, 0.46, 0.7), Lh=(-.10, -.46, .52))), (1.50, dict(ready))])
     # ---------- down: on one knee, holding on to her oar. She is stubborn, she doesn't lie down ----------
     knee = dict(ready, frame=0, bend=60, knee=0, hip=(-.02, -.470, -.02), hipR=(-6, 12, 0), spine=(0, 24, 3), head=(0, 26, 3), Rh=(.42, -.34, .60), Re=(1, -.6, -.3), Rb=(.03, .995, .06), Rf=WRAP, Lh=(.40, -.72, .56), Le=(1, -.2, -.2), Lb=(-.7, .1, .6), Lf=HALF,
                 Lt=(.150, 0, Z + .30), Ly=(8, 0), Rt=(.115, .065, Z - .36), Ry=(8, 66), Lk=6, Rk=4, Rsh=(12, 6), Lsh=(-3, 6))
     down = b.clip([(0, knee), (3, knee)], 3, wave=lambda t: dict(hip=(0, .010 * S(t, 3), 0), spine=(0, 3.4 * S(t, 3, .5), 0), head=(0, 2.5 * S(t, 3, .4), 0), Rsh=(1.5 * S(t, 3), 0), Lsh=(1.5 * S(t, 3), 0)))
     # ---------- won: up goes the oar, she jumps, and laughs ----------
     cheer = b.clip([
-        (0, dict(calm, frame=1, bend=70, hip=(0, -.17, 0), hipR=(0, 10, 0), spine=(0, 18, 0), head=(0, 4, 0), Rh=(.46, -.42, .50), Rb=(.20, .90, .30), Lh=(.50, -.50, .30), Lb=(-.4, .8, .4), Lf=FIST, Lt=(.15, 0, Z + .06), Rt=(.15, 0, Z - .04))),
+        (0, dict(calm, frame=1, bend=44, hip=(0, -.17, 0), hipR=(0, 10, 0), spine=(0, 18, 0), head=(0, 4, 0), Rh=(.46, -.42, .50), Rb=(.20, .90, .30), Lh=(.50, -.50, .30), Lb=(-.4, .8, .4), Lf=FIST, Lt=(.15, 0, Z + .06), Rt=(.15, 0, Z - .04))),
         (.22, dict(hip=(0, .15, 0), hipR=(6, -5, 0), spine=(4, -14, 0), head=(0, -14, 0), Rh=(.38, .90, .10), Rb=(.16, .98, -.06), Rsh=(22, 0), Lh=(.72, .44, .22), Lb=(-.15, .95, .2), Le=(1, -.6, -.2), Lsh=(14, 0), Lt=(.17, .13, Z + .06), Rt=(.16, .19, Z - .20), Ly=(12, 24), Ry=(16, 46))),
         (.40, dict(hip=(0, .08, 0))),
         (.52, dict(hip=(0, -.10, 0), spine=(4, -3, 0), Lt=(.17, 0, Z + .08), Rt=(.16, 0, Z - .08), Ly=(14, 0), Ry=(22, 0))),
@@ -83,7 +83,7 @@ def make(names, parent, rest, P):
     # ---------- running and walking: the Warrior's legs and back, her oar stays on her shoulder ----------
     out = borrow(names, rest, dict(Run=('hero_solar', 'RunBig', 0, 0)))
     def shoulder(c, k):          # the oar bounces a little with every step, her free arm swings
-        c = b.carry(c, 'R', lambda t: dict(Rsh=(6, 3), Rh=(.38, -.35 + .018 * k * np.sin(4 * np.pi * t), .51), Re=(.75, -1, -.30), Rb=(.06, .70 + .03 * k * np.sin(4 * np.pi * t + 1), -.71), Rf=WRAP, bend=42)); w = lambda t: -np.cos(2 * np.pi * (t - .06))
+        c = b.carry(c, 'R', lambda t: dict(Rsh=(6, 3), Rh=(.38, -.35 + .018 * k * np.sin(4 * np.pi * t), .51), Re=(.75, -1, -.30), Rb=(.30, .70 + .03 * k * np.sin(4 * np.pi * t + 1), -.65), Rf=WRAP, bend=42)); w = lambda t: -np.cos(2 * np.pi * (t - .06))
         return b.carry(c, 'L', lambda t: dict(Lsh=(1, 7 * k * w(t)), Lh=(.70 - .08 * k * w(t), -.56 + .12 * k * w(t) - .22 * (1 - k), .16 + .42 * k * w(t)), Le=(1, -.25, -1), Lb=(-.15, .45 + .15 * k * w(t), .9), Lf=HALF, bend=40))
     out['Run'] = shoulder(out['Run'], 1.); out['Walk'] = shoulder(taken('solar_moves.json', dict(Walk='walk'), b)['Walk'], .42)
     out.update(taken('solar_true.json', dict(Hit1='light1', Hit2='light2', Hit3='light3'), b)); out.update(Idle=idle, Guard=guard, Throw=throw, Lift=lift, Down=down, Cheer=cheer)
