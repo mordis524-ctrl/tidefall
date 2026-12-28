@@ -1,0 +1,96 @@
+// THE SOUL FIGHT, Nell and Wick themselves: two glowing people out of the free pack (stand-ins until they have bodies of their own) who float beside the hero.
+// They keep to their side of the picture, fight on their own, choose the moment for their power, get knocked down and stand up again by themselves.
+// They never stand between the camera and him: they fade when it comes close. Numbers: js/data/soulDemo.js.
+import * as THREE from 'three';
+import { createPackPeople } from '../packs/people.js';
+import { FIGHT as F, ORDER, PLACE as L, POWERS as W, SOULS } from '../data/soulDemo.js';
+
+const soft = k => { k = Math.min(1, Math.max(0, k)); return k * k * (3 - 2 * k); }, turn = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
+const LIT = 'float gf=pow(1.-clamp(abs(dot(normalize(gN),normalize(gV))),0.,1.),1.7);', FOOT = 'mix(.12,1.,smoothstep(.05,.70,gH))';
+function paints(P) {
+  const u = { gA: { value: 0 }, gDeep: { value: new THREE.Color(P.deep) }, gLight: { value: new THREE.Color(P.light) }, gRim: { value: new THREE.Color(P.rim) }, gHot: { value: 0 } };
+  const head = 'varying vec3 gN,gV;varying float gH;\n', frag = `${head}uniform float gA,gHot;uniform vec3 gDeep,gLight,gRim;\n`;
+  const body = map => { const m = new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, toneMapped: false, fog: false }); m.customProgramCacheKey = () => 'soulGhost'; m.onBeforeCompile = s => { Object.assign(s.uniforms, u);
+    s.vertexShader = head + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\ngN=normalize(transformedNormal);gV=normalize(-mvPosition.xyz);gH=(modelMatrix*vec4(transformed,1.)).y;');
+    s.fragmentShader = frag + s.fragmentShader.replace('#include <opaque_fragment>', `${LIT}float gl=dot(diffuseColor.rgb,vec3(.3,.59,.11));outgoingLight=mix(gDeep,gLight,smoothstep(.05,.70,gl))*(.80+.30*gHot)+gRim*gf*(.42+.6*gHot);diffuseColor.a=gA*(.80+.20*gf)*${FOOT};\n#include <opaque_fragment>`); }; return m; };
+  const thing = new THREE.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, toneMapped: false, vertexShader: `${head}void main(){vec4 v=modelViewMatrix*vec4(position,1.);gN=normalize(normalMatrix*normal);gV=normalize(-v.xyz);gH=(modelMatrix*vec4(position,1.)).y;gl_Position=projectionMatrix*v;}`, fragmentShader: `${frag}void main(){${LIT}gl_FragColor=vec4(mix(gDeep,gLight,.55)+gRim*gf*.8,gA*(.6+.4*gf)*${FOOT});\n#include <colorspace_fragment>\n}` });
+  return { u, body, thing };
+}
+// Nell's oar, in one piece, its middle at the origin
+function oar() { const a = new THREE.CylinderGeometry(.028, .034, 1.75, 8), b = new THREE.SphereGeometry(.5, 14, 10).scale(.26, .62, .07).translate(0, 1.05, 0), g = new THREE.Group(); g.add(new THREE.Mesh(a), new THREE.Mesh(b)); return g; }
+
+export async function createSouls(D) {
+  const { game, scene, st, P, looks, bits } = D, folk = await createPackPeople({ scene, ink: false, people: Object.values(SOULS).map(s => ({ look: s.look, set: s.set, size: s.size, at: [0, -60] })) }), { player, sfx } = game;
+  const X = new THREE.Vector3(), Q = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), R = new THREE.Quaternion(), V = new THREE.Vector3(); let yaw = 0, first = true;
+  const list = Object.entries(SOULS).map(([id, def], i) => {
+    const p = folk.list[i], paint = paints(def.paint), bones = {}, was = {}; for (const n of ['upperarm_l', 'lowerarm_l', 'upperarm_r', 'lowerarm_r', 'spine_02', 'hand_r', 'hand_l']) bones[n] = p.body.getObjectByName(n);
+    p.body.traverse(o => { if (o.isMesh) { o.material = paint.body(o.material.map); o.castShadow = o.receiveShadow = false; o.renderOrder = ORDER.effect; o.userData.painted = o.userData.noOutline = o.userData.ol = true; } }); p.root.userData.company = p.root.userData.keep = true;
+    let prop = null; if (id === 'nell') { prop = oar(); prop.traverse(o => { if (o.isMesh) { o.material = paint.thing; o.renderOrder = ORDER.effect; o.frustumCulled = false; o.userData.painted = o.userData.noOutline = o.userData.ol = true; } }); prop.userData.company = prop.userData.keep = true; scene.add(prop); }
+    const light = looks.sprite('glow', id === 'wick' ? '#ffd873' : '#9ff4ff');
+    const bolts = Array.from({ length: 4 }, () => ({ s: looks.sprite('glow', id === 'wick' ? '#ffd873' : '#8df0ff'), on: false }));
+    return { id, def, p, root: p.root, paint, bones, was, prop, light, bolts, x: 0, z: 0, vx: 0, vz: 0, face: 0, a: 0, hearts: L.hearts, down: 0, safe: 0, atk: 1 + i * .6, cd: 4 + i * 3, held: 0, act: null, actT: 9, lean: 0, joy: 0, think: i * .15, ph: i * 2.1 };
+  });
+  const by = Object.fromEntries(list.map(s => [s.id, s]));
+  const hand = (s, out) => { s.bones.hand_r.getWorldPosition(out); return out; }, eye = s => V.set(s.x, 1.35, s.z).clone();
+  function act(s, what, long) { s.act = what; s.actT = 0; s.actLong = long; }
+
+  // ---------- their own small blows: a drop of water, a spark of light. They fly to the enemy and always arrive ----------
+  function shoot(s, e) { const b = s.bolts.find(b => !b.on) || s.bolts[0]; Object.assign(b, { on: true, e, t: 0 }); hand(s, b.s.position); b.s.position.y = Math.max(1, b.s.position.y); b.s.visible = true; b.s.scale.setScalar(.55); act(s, 'strike', .5); s.lean = 1; sfx(s.id === 'nell' ? 'swing' : 'lampFlick', { volume: .18, pitch: s.id === 'nell' ? 1.5 : 1.2 }); }
+  function fly(s, dt) {
+    for (const b of s.bolts) { if (!b.on) continue; b.t += dt; const e = b.e, p = b.s.position, gone = e.dead || e.dying || e.away, to = X.set(e.g.position.x, (e.def.tall || 1.5) * .5, e.g.position.z), d = p.distanceTo(to), step = F.bolt.speed * dt;
+      if (gone || b.t > 1.6) { b.on = false; p.y = -60; b.s.visible = false; continue; }
+      if (d <= step + .3) { D.powers.hit(e, F.bolt.hits, { by: 'souls', soul: s.id, from: s, weight: 'light' }); bits.spray(s.id === 'nell' ? 'drop' : 'wisp', to.x, to.y, to.z, 5, s.id === 'nell' ? ['#e6ffff', '#8fe6f0'] : ['#ffe79a', '#fff6d2'], { speed: 2.4, up: 2, size: .12, life: .4 }); b.on = false; p.y = -60; b.s.visible = false; continue; }
+      p.addScaledVector(to.sub(p).normalize(), step); b.s.material.opacity = .95; }
+  }
+  // ---------- when is a power worth it? ----------
+  function wants(s, e, near) {
+    if (s.id === 'nell') { const close = near.filter(o => Math.hypot(o.g.position.x - P.x, o.g.position.z - P.z) < 4.6); const pressed = close.some(o => D.foes.winds(o)); if (st.hp < st.maxHp * .35 && close.length) return close[0]; if (close.length >= 2 && pressed) return close.find(o => D.foes.winds(o)); return close.find(o => o.def.giant && pressed) || null; }          // she pushes away whoever is about to strike him
+    if (e.lit > .6) return null; if (e.def.giant) return !D.foes.armored(e) || s.held > 5 ? e : null; return e.hp > e.max * .45 ? e : null;          // he lights whoever still has a lot of health, the ogre when his shield is down
+  }
+  function choose(near) { const O = game.G.open?.fight, e = O?.locked || O?.target; if (e && near.includes(e)) return e; let best = null, d = F.reach; for (const o of near) { const l = Math.hypot(o.g.position.x - P.x, o.g.position.z - P.z); if (l < d) { d = l; best = o; } } return best; }
+
+  function one(s, dt, near, going) {
+    s.actT += dt; s.safe = Math.max(0, s.safe - dt); s.lean = Math.max(0, s.lean - dt * 2.6);
+    const c = Math.cos(yaw), n = Math.sin(yaw), e = s.down > 0 ? null : choose(near); let x = P.x + c * s.def.side * L.aside + n * L.ahead, z = P.z + n * s.def.side * L.aside - c * L.ahead;
+    if (e && s.lean > 0) { const dx = e.g.position.x - x, dz = e.g.position.z - z, d = Math.hypot(dx, dz) || 1, k = L.step * soft(s.lean) * Math.min(1, Math.max(0, d - 2)); x += dx / d * k; z += dz / d * k; }
+    for (const o of near) { const dx = x - o.g.position.x, dz = z - o.g.position.z, d = Math.hypot(dx, dz) || .01, want = .5 * (o.def.size || 1) + .75; if (d < want) { x += dx / d * (want - d); z += dz / d * (want - d); } }
+    const far = Math.hypot(x - s.x, z - s.z); if (first || far > 9) { s.x = x; s.z = z; s.a = 0; s.vx = s.vz = 0; } else if (!(s.down > 0) && dt > 0) { const k = 1 - Math.exp(-dt * L.follow), most = L.most * dt, go = Math.min(far * k, most), u = far > .001 ? go / far : 0; s.vx = (x - s.x) * u / dt; s.vz = (z - s.z) * u / dt; s.x += (x - s.x) * u; s.z += (z - s.z) * u; } else s.vx = s.vz = 0;
+    const pace = Math.hypot(s.vx, s.vz), to = e ? Math.atan2(e.g.position.x - s.x, e.g.position.z - s.z) : pace > 1.2 ? Math.atan2(s.vx, s.vz) : D.won ? Math.atan2(P.x - s.x, P.z - s.z) : player.rotation.y; s.face += turn(s.face, to) * Math.min(1, dt * 8);
+    // ---------- down, and up again by himself ----------
+    if (s.down > 0) { s.down -= dt; if (s.down <= 0) { s.down = 0; s.hearts = L.hearts; s.safe = L.safe; act(s, 'raise', .8); bits.spray('wisp', s.x, .6, s.z, 10, [s.def.paint.light, '#ffffff'], { speed: 1.6, up: 3, size: .15, life: .7, pull: -1 }); sfx('soulChime', { volume: .4 }); } }
+    else if (going && e) {
+      s.atk -= dt; s.cd -= dt; s.held += dt; if (s.atk <= 0 && Math.hypot(e.g.position.x - s.x, e.g.position.z - s.z) < F.reach) { s.atk = F.every[s.id] * (.88 + Math.random() * .24); shoot(s, e); }
+      if (s.cd <= 0 && !D.powers.giant && (s.think -= dt) < 0) { s.think = .15; const w = wants(s, e, near); if (w) { s.cd = W[s.def.power.id].own; s.held = 0; if (s.id === 'nell') { act(s, 'cast', .75); D.powers.wave(s, Math.atan2(w.g.position.x - s.x, w.g.position.z - s.z), 'souls'); } else { act(s, 'cast', .75); D.powers.ray(hand(s, V).clone(), w, 'souls'); } } }
+    }
+    // ---------- how they look ----------
+    const cam = D.eye.position, near2 = Math.hypot(cam.x - s.x, cam.y - 1.2, cam.z - s.z), show = soft((near2 - L.near[0]) / (L.near[1] - L.near[0])) * (D.powers.giant ? L.dim / L.alpha : 1) * (s.down > 0 ? .55 : 1); s.a += (L.alpha * show - s.a) * Math.min(1, dt * 9); s.paint.u.gA.value = s.a * (s.safe > 0 ? .75 + .25 * Math.sin(D.clock * 24) : 1);
+    const fallen = s.down > 0 ? soft((L.down - s.down) / .28) * (1 - soft((L.rise - s.down) / L.rise)) : 0, y = L.up + L.bob * Math.sin(D.clock * 1.9 + s.ph) + (D.won ? .10 * Math.abs(Math.sin(D.clock * 4 + s.ph)) : 0);
+    s.root.position.set(s.x, y * (1 - fallen) + .12 * fallen, s.z); s.root.rotation.set(-1.35 * fallen + Math.min(.22, pace * .03) * (1 - fallen) * Math.cos(turn(s.face, Math.atan2(s.vx, s.vz))), s.face, 0, 'YXZ');
+    s.p.play(pace > .8 ? 'stroll' : 'stand', .25);
+  }
+  // his arms, after the mixer. A bone the mixer doesn't touch in a picture keeps what we gave it, so it is put back before
+  const before = s => { for (const n in s.was) s.bones[n].quaternion.copy(s.was[n]); };
+  const bend = (s, n, axis, a) => { const b = s.bones[n]; b.parent.getWorldQuaternion(Q); Q2.setFromAxisAngle(X.copy(axis).applyQuaternion(R), a); b.quaternion.premultiply(Q.clone().invert().multiply(Q2).multiply(Q)); b.updateMatrixWorld(true); }, SIDE = new THREE.Vector3(1, 0, 0), UP = new THREE.Vector3(0, 1, 0);
+  function after(s, dt) {
+    for (const n of ['upperarm_l', 'lowerarm_l', 'upperarm_r', 'lowerarm_r', 'spine_02']) (s.was[n] ??= new THREE.Quaternion()).copy(s.bones[n].quaternion); s.root.getWorldQuaternion(R);
+    const t = s.actT / (s.actLong || 1), on = t < 1 ? soft(t / .22) * (1 - soft((t - .62) / .38)) : 0, both = s.act === 'raise' || s.act === 'cast', high = s.act === 'raise' ? 2.7 : s.act === 'cast' ? 1.9 : 1.55, hold = s.id === 'nell' ? .55 : .85;
+    const r = hold + (high - hold) * on, l = both ? high * .94 * on : .1 * on; bend(s, 'upperarm_r', SIDE, -r); bend(s, 'lowerarm_r', SIDE, -.35 * (1 - on)); if (l > .01) bend(s, 'upperarm_l', SIDE, -l); if (on > .01) bend(s, 'spine_02', UP, both ? 0 : .22 * on); s.paint.u.gHot.value = on;
+    hand(s, V); if (s.prop) { s.prop.position.copy(V); s.prop.rotation.set(-.12 + 1.0 * on * (s.act === 'strike' ? 1 : .15), s.face, -.10, 'YXZ'); s.prop.position.y += .18; s.prop.visible = s.root.visible; }
+    const g = s.light, k = (s.id === 'wick' ? .55 : .26) * (1 + .9 * on + .08 * Math.sin(D.clock * 7 + s.ph)); g.position.set(V.x + Math.sin(s.face) * .12, V.y + (s.id === 'wick' ? .28 : .1), V.z + Math.cos(s.face) * .12); g.scale.setScalar(k); g.material.opacity = Math.min(1, s.a * 1.1) * (s.down > 0 ? .25 : 1); g.visible = true;
+  }
+  return {
+    list, by,
+    step(dt, going) {
+      const O = game.G.open, near = D.powers.foes(); if (O) { const y = O.rig.yaw * Math.PI / 180; yaw = first ? y : yaw + turn(yaw, y) * (1 - Math.exp(-dt * L.turn)); }
+      for (const s of list) { one(s, dt, near, going); fly(s, dt); before(s); } folk.update(dt); for (const s of list) after(s, dt); first = false;
+    },
+    // an ultimate or the combo: they raise their arms, and whoever lay on the ground is up at once
+    call(id) { const s = by[id]; if (s.down > 0) { s.down = 0; s.hearts = L.hearts; s.safe = L.safe; } act(s, 'raise', 1.5); s.cd = Math.max(s.cd, 2); },
+    // the hero has just used the same power: his soul nods along and keeps hers for later
+    wait(id) { by[id].cd = Math.max(by[id].cd, W.apart); act(by[id], 'strike', .4); },
+    // a blow of an enemy fell on this piece of ground
+    struck(inside) { for (const s of list) if (!(s.down > 0) && !(s.safe > 0) && inside(s.x, s.z)) { s.safe = .5; bits.spray('wisp', s.x, 1, s.z, 6, [s.def.paint.light], { speed: 2, up: 2, size: .12, life: .4 }); if (--s.hearts <= 0) { s.down = L.down; sfx('soulGhost', { volume: .35 }); } } },
+    at: (id, out) => hand(by[id], out),
+    clear() { first = true; for (const s of list) { Object.assign(s, { hearts: L.hearts, down: 0, safe: 0, act: null, actT: 9, lean: 0, held: 0, a: 0, atk: 1 + (s.id === 'wick' ? .6 : 0), cd: s.id === 'wick' ? 6 : 4 }); for (const b of s.bolts) { b.on = false; b.s.position.y = -60; b.s.visible = false; } } },
+  };
+}
