@@ -1,6 +1,7 @@
 // CONTROLLER (switch `controller`), the hero's side: what the buttons do in the world, who he goes for, the mark under that enemy, what is close
 // enough to use, the trembling in the hands. Reading and menus: js/controls/padRun.js. Rules: js/controls/padAim.js. Numbers: js/data/controller.js.
 // js/game/start.js makes it as G.pad after everything else (null without the switch). Hooks in other files are marked CONTROLLER.
+import { peace } from '../places/calm.js';   // TOWNCALM
 import * as THREE from 'three';
 import { $, camera, renderer, scene } from '../core.js';
 import { sfx } from '../audio.js';
@@ -73,6 +74,7 @@ export function createPadPlay() {
   // ---------- the buttons ----------
   const DO = {
     attack(s) {
+      if (peace.on) return;   // TOWNCALM
       const b = button(); if (b && quiet()) { b.click(); return; } if (use) { use.run(); useT = 0; return; }
       attack = true; const B = basicAttack(), t = aimer.target;
       if (!B.bolt && st.atkCd <= 0 && st.spin <= 0 && !st.dodge && !st.jump && (!t || dist(t.g.position.x, t.g.position.z) > AIM.chase)) { st.atkCd = B.intervalSeconds * .7; st.swing = .25; sfx('swing', { volume: .6 }); }   // nobody there: he swings all the same, so the button always answers

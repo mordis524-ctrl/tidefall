@@ -111,16 +111,16 @@ export function gamePost(renderer,scene,camera,look) {
     bloom.enabled=high;
   }
   // closeUp (OPENING): the soft contact shade is measured for the high play camera; up close it draws ghost edges, so it rests
-  const out={closeUp:false,setSize:resize,share(k){if(k!==share){share=k;resize();}},get dots(){return [composer.readBuffer.width,composer.readBuffer.height];},render(){
+  const out={closeUp:false,outside(v){composer.insertPass(v.pass,1);out.veil=v;},veil:null/* HOUSES: what is not in the house he is in (js/house/dark.js) */,setSize:resize,share(k){if(k!==share){share=k;resize();}},get dots(){return [composer.readBuffer.width,composer.readBuffer.height];},render(){
     if(high!==graphics.high) resize();
     if(grade) {
       grade.uniforms.planes.value.set(camera.near,camera.far);
       grade.uniforms.ao.value=high&&!out.closeUp?look.ao:0;
-      grade.uniforms.rays.value=high?look.rays:0;
+      grade.uniforms.rays.value=high?look.rays*(1-(out.veil?.now||0)):0;
     }
     const shadow=renderer.shadowMap.type;
     if(look) renderer.shadowMap.type=T.PCFShadowMap;
-    try { composer.render(); } finally { renderer.shadowMap.type=shadow; }
+    try { out.veil?.before();composer.render(); } finally { out.veil?.after();renderer.shadowMap.type=shadow; }
   }};
   return out;
 }

@@ -40,8 +40,13 @@ export const HANGS = [[-3.4, 5.75, 1.6], [2.6, 5.75, -.9]];          // the chan
 export const FIRE = [6.85, .32, -.9], LAMPS = [{ at: [6.0, 1.2, -.9], color: '#ff9a4a', power: 26, far: 11, fire: true }, { at: [-1.2, 4.2, .8], color: '#ffc27a', power: 34, far: 15 }, { at: [11.2, 3.4, 1.2], color: '#ffcf94', power: 14, far: 9 }];
 export const SPOT = { id: 'tavern', name: 'The test tavern', at: [TAVERN.at[0] + 1.5, TAVERN.at[1] + 10.5], look: 0 };
 const [CX, CZ] = TAVERN.at; export const FOOT = ground(CX + 1.5, CZ + 6) + .05;
+// HOUSES: the house for the camera, the dark outside and the rule about weapons (js/data/houses.js)
+export const HOUSE = { id: 'tavern', at: TAVERN.at, foot: FOOT, x: [-7.7, 14.7], z: [-6.2, 6.2], high: TAVERN.high, walls: WALLS, doors: [{ wall: 1, from: .4, to: 2.6, high: DOOR_HIGH }], noWeapons: true };
+// only here, to try the rule about weapons: standing at this spot he can start and end a pretend story fight (js/places/calm.js)
+export const TRY_FIGHT = { x: -6.1, z: .2, start: 'Test: start a story fight', end: 'Test: end the story fight' };
 // the ground under it is level, and runs out into the slope around it
 export function settleTavern(land) {
+  land.houses = [...(land.houses || []), HOUSE];
   const before = land.wild || ground, X = [CX - 9, CX + 16], Z = [CZ - 7.5, CZ + 9], off = (x, z) => Math.hypot(Math.max(0, X[0] - x, x - X[1]), Math.max(0, Z[0] - z, z - Z[1]));
   const gone = land.plants.filter(p => off(p.x, p.z) < 5); land.plants = land.plants.filter(p => !gone.includes(p)); land.solids = land.solids.filter(s => !gone.some(p => Math.hypot(p.x - s.x, p.z - s.z) < .8));
   land.wild = (x, z) => { const h = before(x, z), d = off(x, z); if (d >= 6) return h; const k = 1 - d / 6; return h + (FOOT - .05 - h) * k * k * (3 - 2 * k); };

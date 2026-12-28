@@ -4,6 +4,7 @@ import { createButtons, keyWord, of, real } from './buttons.js';
 import { padKeys } from '../controls/scheme.js';
 import { PAD_KEEP } from '../controls/pad.js';
 import { padIcon } from '../ui/padIcons.js';
+import { peace } from '../places/calm.js';
 
 const $ = id => document.getElementById(id), el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
 const CSS = `#ocKeys{position:fixed;right:max(14px,2vw);bottom:max(48px,7.5vh);z-index:12;display:grid;grid-template-columns:auto auto;gap:5px 14px;pointer-events:none;color:#f4fffd;font:700 max(14px,min(1.05vw,20px))/1.2 Nunito,system-ui,sans-serif;text-shadow:0 0 4px #07122e,0 1px 3px #07122e,0 0 2px #07122e}
@@ -44,8 +45,8 @@ export function createScreen(O) {
   let seen = 0; const keys = el('div'); keys.id = 'ocKeys'; keys.style.transition = 'opacity .8s'; document.body.append(keys); let shown = '';
   const row = (pic, word, on) => { const d = el('div', on ? 'on' : ''); d.innerHTML = pic; d.append(el('span', '', word)); return d; };
   function buttons() {
-    const pad = !!padKeys(), key = [pad, !!G.screens, settings.jump, ...'QWER'.split('').map(k => G.kit[k]?.name), JSON.stringify(pad ? PAD : KEYS)].join(); if (key === shown) return; shown = key; seen = Math.min(seen, KEYS_FOR - 15); mapped.paint();
-    const list = [['light', WORDS.light], ['use', pad && settings.jump && !of(PAD, 'jump') ? WORDS.jumpToo : WORDS.talk], ...'QWER'.split('').map(k => [k, G.kit[k]?.name || '']), ['dodge', WORDS.dash], ['potion', 'Potion'], ...(pad ? [] : [['jump', WORDS.jump], ['lock', WORDS.lock]]), ...(G.screens ? [...(pad ? [['lock', WORDS.lock], ['bag', 'Bag'], ['map', 'Map']] : []), ['show', 'Show everything']] : [])/* SCREENS */].filter(([w]) => of(pad ? PAD : KEYS, w) && (w !== 'jump' || settings.jump));
+    const pad = !!padKeys(), key = [pad, peace.on, !!G.screens, settings.jump, ...'QWER'.split('').map(k => G.kit[k]?.name), JSON.stringify(pad ? PAD : KEYS)].join(); if (key === shown) return; shown = key; seen = Math.min(seen, KEYS_FOR - 15); mapped.paint();
+    const list = [['light', WORDS.light], ['use', pad && settings.jump && !of(PAD, 'jump') ? WORDS.jumpToo : WORDS.talk], ...'QWER'.split('').map(k => [k, G.kit[k]?.name || '']), ['dodge', WORDS.dash], ['potion', 'Potion'], ...(pad ? [] : [['jump', WORDS.jump], ['lock', WORDS.lock]]), ...(G.screens ? [...(pad ? [['lock', WORDS.lock], ['bag', 'Bag'], ['map', 'Map']] : []), ['show', 'Show everything']] : [])/* SCREENS */].filter(([w]) => of(pad ? PAD : KEYS, w) && !(peace.on && (w === 'light' || w === 'lock' || 'QWER'.includes(w)))/* TOWNCALM: what does nothing here isn't listed */ && (w !== 'jump' || settings.jump));
     keys.replaceChildren(...list.map(([w, word]) => row(G.screens ? G.screens.pic(w) : pad ? padIcon(real(of(PAD, w))) : `<b>${keyWord(of(KEYS, w))}</b>`, word)));
   }
   // ---------- L2 is held: the two big in the corner, and lit in the row at the bottom. Never over him or the ones he fights ----------

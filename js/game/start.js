@@ -30,7 +30,7 @@ import { NEW } from '../data/newLooks.js';
 import '../data/tonightSwitches.js';   // MARKS + ORREN: puts tonight's switches into NEW
 import { coop } from '../coop/state.js';   // CO-OP
 import { holds as titleHolds, tick as titleTick } from '../zoneTitle/zoneTitle.js';   // ZONE TITLES
-import { basicAttack, bossScene, updateOffScreen, BOSS_WAVE, BRAINS, EDITING, G, IS_TOWN, LAB, SPAWNS, banner, bossChest, butterfly, composer, dropItem, dungeon, 
+import { townCalm, basicAttack, bossScene, updateOffScreen, BOSS_WAVE, BRAINS, EDITING, G, IS_TOWN, LAB, SPAWNS, banner, bossChest, butterfly, composer, dropItem, dungeon, 
   elites, enemies, engine, fireFx, fx, heroModel, hurtPlayer, labTick, lens, looks, makeEnemy, marker, minions, 
   petFollow, pickType, player, rares, revealLater, revealTreasure, runTreasure, safeSpot, saveNow, souls, spawnBoss, 
   st, poof, clearAim, startGame, startWave, stones, tickHits, tickStatuses, toast, travel, updBossSys, updateArrows, updateCamera, updateEnemies, updateHero, 
@@ -158,10 +158,11 @@ function frame(_,hidden){if(!coverUp())/* OPENCAM: behind the loading screen thi
   folk?.update(dt,!!G.hero&&G.running&&!G.paused&&!menuOpen());   // SHOPS
   player.userData.dodging=!!st.dodge;   // for an aura that opens on a dodge
   looks.update(dt,!!G.hero||!!G.showcase,!!G.hero&&G.running&&!G.paused&&!menuOpen());   // LOOKS: worn aura, Class Master NPC
+  townCalm();   // TOWNCALM
   heroModel.update(NEW.statusLooks&&G.running&&st.frozen>0&&status.has(HERO,'freeze')?0:dt/* STATUS: stiff in the ice */,{walking:G.heroWalk&&G.running&&!st.dead,speed:1.15*(1+st.ms+bonus('moveSpeed')),swing:st.swing,spin:st.spin});
   quickDodge?.after(G.running&&!G.paused?dt:0);   // DODGE: his body leans into it, after his own animation
   updateStatusLooks(G.running&&!G.paused?dt:0);   // STATUS
-  updateWarGlow(dt,coop.friend&&coop.friendBody?.());weaponLooks.update(dt,{weapon:bossScene.sheathed?null:st.eq.weapon,left:st.two&&!bossScene.sheathed?st.eq.left:null/* DUAL */,boost:st.spin>0,power:warWeapon()});   // STONEFX: on/off live as stones or weapons change
+  updateWarGlow(dt,coop.friend&&coop.friendBody?.());weaponLooks.update(dt,{weapon:bossScene.sheathed||heroModel.bare/* TOWNCALM */?null:st.eq.weapon,left:st.two&&!bossScene.sheathed&&!heroModel.bare?st.eq.left:null/* DUAL */,boost:st.spin>0,power:warWeapon()});   // STONEFX: on/off live as stones or weapons change
   G.opening?.update(dt);   // OPENING
   G.boatTrip?.update(dt);   // ISLAND: before the camera, which follows the hero on board
   bossScene.hands();updateCamera(dt);   // BOSS SCENES

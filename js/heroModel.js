@@ -23,6 +23,8 @@ import { createDual } from './looks/dualWield.js';
 import { bowString } from './looks/bowString.js';
 import { twoHanded } from './equip.js'; import { ONE } from './data/oneHand.js';   // ONEHAND
 import { createBothHands } from './looks/bothHands.js';   // NEAR: every weapon is swung with both hands
+import { bareRun, createBare } from './looks/bareHands.js';   // TOWNCALM: nothing in his hands
+import { CALM } from './data/calm.js';
 import { createDrag } from './looks/drag.js';   // NEAR: a giant sword drags behind the new Warrior
 import { dyeMap, dyeReady, markHead, lookMaterial, tickDyes } from './looks/dye.js';
 
@@ -30,7 +32,7 @@ const NO_POSE = {};
 export const HAIR_COLORS = [null, '#2b1d16', '#5a3418', '#c2552a', '#e8c06a', '#f2efe6', '#3a6fd8', '#c04fd0'];
 
 export function createHero(player) {
-  const hero = { mdl: null, key: null, look: null, swingPrev: 0, weights: { run: 0, idle: 1, slash: 0 } };
+  const bare = createBare(); const hero = { mdl: null, key: null, look: null, swingPrev: 0, weights: { run: 0, idle: 1, slash: 0 } };
   const keep = o => o.userData.keep;
   const oldHero = show => { for (const c of player.children) if (c !== hero.mdl?.body && !keep(c)) c.visible = show; };
 
@@ -106,6 +108,7 @@ export function createHero(player) {
     if (mdl.acts.slash) { const s = mdl.acts.slash; s.setLoop(THREE.LoopOnce, 1); s.clampWhenFinished = true; s.stop(); }
     // HEROCLIPS: ability moves (ab_*) play once on demand; walking and other extra clips stay off
     // a clip can sit under two names ("running" and "run" are ONE action): never stop the idle, run or slash that way, or the hero glides
+    if (NEW[CALM.need] && mdl.acts.runown && !mdl.acts.runbare) mdl.acts.runbare = mdl.mixer.clipAction(bareRun(mdl.acts.runown.getClip()));   // TOWNCALM
     const core = new Set([mdl.acts.idle, mdl.acts.run, mdl.acts.slash]);
     for (const k in mdl.acts) if ((k.startsWith('ab_') || !['idle', 'run', 'slash'].includes(k)) && !core.has(mdl.acts[k])) { const a = mdl.acts[k]; a.setLoop(k === 'ab_spin' ? THREE.LoopRepeat : THREE.LoopOnce, Infinity); a.clampWhenFinished = true; a.stop(); }
     hero.oneShot = null;
@@ -127,6 +130,8 @@ export function createHero(player) {
     set paused(v) { hero.paused = !!v; },
     get paused() { return !!hero.paused; },
     regear() { holdGear(); },
+    // TOWNCALM: he stands and walks as if his hands were empty (js/looks/bareHands.js, rule js/places/calm.js)
+    get bare() { return bare.on; }, set bare(v) { bare.turn(!!v); },
     // the model that plays the animations and holds the gear
     get body() { return hero.mdl?.body || null; },
     runClip() { return hero.mdl?.acts.run?.getClip() || null; },   // DODGE: the lunge is a stride of his own run
@@ -164,7 +169,7 @@ export function createHero(player) {
     set slashColor(c) { hero.slash = c; }, set onLand(f) { hero.onLand = f; },
     get two() { return hero.two || null; },
     // NEAR: puts the left hand on the handle (js/looks/bothHands.js). grip = how much of it he needs right now for what this file plays: an ability, or a weapon he always holds with both
-    get one() { return !!hero.one; }, get both() { return hero.both || null; }, get grip() { return hero.grip || 0; },
+    get one() { return !!hero.one && !bare.on; }, get both() { return bare.on ? null : hero.both || null; }, get grip() { return bare.on ? 0 : hero.grip || 0; },
     // TRUEHOLD: the ability he is showing right now: its clip, how far it is (0 to 1), how much of him it moves
     get showing() { const o = hero.oneShot; return o ? { clip: o.A.getClip().name, at: Math.min(1, (o.long - o.t) / o.long), k: o.A.getEffectiveWeight(), on: o.t > 0 } : null; },
     get ready() { return !!hero.mdl || !!hero.fallback; },
@@ -172,7 +177,7 @@ export function createHero(player) {
       tickDyes(dt);
       if (hero.pending && hero.look) hero.pending = !build();
       if (!hero.mdl) return;
-      const mdl = hero.mdl, two = hero.two?.ready ? hero.two : null; stand(mdl, hero.gear?.weapon || hero.look?.weapon, hero.key);
+      const mdl = hero.mdl, two = hero.two?.ready && !bare.on ? hero.two : null; bare.before(mdl.body); stand(mdl, bare.on ? null : hero.gear?.weapon || hero.look?.weapon, hero.key, bare.on);
       const A = two ? { ...mdl.acts, idle: null, run: null, slash: null } : mdl.acts;   // TWO HANDS: its own idle, run and swings
       if (two && !hero.wasTwo) for (const k of ['idle', 'run', 'slash']) mdl.acts[k]?.setEffectiveWeight(0);
       if (hero.wasTwo && !two) for (const k of ['idle', 'run']) mdl.acts[k]?.setEffectiveWeight(hero.weights[k]);
@@ -218,20 +223,21 @@ export function createHero(player) {
       // close the hands over the grips (the animations keep them open); each item can have its own finger curl
       const wId = WEAPONS[hero.gear?.weapon] ? hero.gear.weapon : hero.look?.weapon || 'oathblade';
       hero.fist?.apply(two && !two.dual ? twoFist(hero.key) : fistFor(wId, hero.key));
-      const offFist = hero.gear?.off && offFistFor(hero.gear.off, hero.key);
-      if (offFist) hero.fistL?.apply(offFist); else if (hero.pair) hero.fistL?.apply(fistFor(hero.pair, hero.key));
-      if (caster && !two) pose(mdl.body, dt);
+      const offFist = !bare.on && hero.gear?.off && offFistFor(hero.gear.off, hero.key);
+      if (offFist) hero.fistL?.apply(offFist); else if (hero.pair && !bare.on) hero.fistL?.apply(fistFor(hero.pair, hero.key));
+      if (caster && !two && !bare.on) pose(mdl.body, dt);
       if (two) { const c = r => hero.slash || RAR[r]?.c || '#ffffff'; two.color = two.dual ? [c(hero.gear?.rar), c(hero.gear?.offRar)] : c(hero.gear?.rar); }
       two?.lead(hero.paused ? 0 : dt); two?.grab(hero.paused ? 0 : dt, !busy);
-      if (WEAPONS[hero.gear?.off]?.shield && !MODELS[hero.key]?.ownHold) guard(mdl.body);   // the new bodies carry it on the hanging arm
-      if (MODELS[hero.key]?.draw) (hero.string ??= bowString(mdl.body, MODELS[hero.key].draw, fistOf(mdl.body, 'Left'))).update(A, dt);
+      if (WEAPONS[hero.gear?.off]?.shield && !bare.on && !MODELS[hero.key]?.ownHold) guard(mdl.body);   // the new bodies carry it on the hanging arm
+      if (MODELS[hero.key]?.draw && !bare.on) (hero.string ??= bowString(mdl.body, MODELS[hero.key].draw, fistOf(mdl.body, 'Left'))).update(A, dt);
       if (MODELS[hero.key]?.drag && !hero.two && bigOne(wId)) {   // NEAR: only once the sword's model is in his hand
         const at = mdl.body.getObjectByName('mixamorigRightHand')?.children.find(c => c.userData.weapon && c.children.length);
         if (at && !hero.drag) hero.drag = createDrag(mdl.body, at, WEAPONS[wId]);
-        hero.dragOn = (hero.dragOn || 0) + ((walking && !air && !busy && !slashing ? hero.weights.run : 0) - (hero.dragOn || 0)) * (1 - Math.exp(-dt * 14)); hero.drag?.update(hero.paused ? 0 : dt, hero.dragOn, player.position.y);
+        hero.dragOn = (hero.dragOn || 0) + ((walking && !bare.on && !air && !busy && !slashing ? hero.weights.run : 0) - (hero.dragOn || 0)) * (1 - Math.exp(-dt * 14)); hero.drag?.update(hero.paused ? 0 : dt, hero.dragOn, player.position.y);
       }
       hero.poser.after();    // Pose Editor corrections on top of everything
-      if (hero.both) { const o = hero.oneShot, want = o?.both ? (o.t > .2 ? 1 : 0) : two && !two.dual && !busy ? 1 : 0; hero.gripT = Math.max(0, Math.min(1, (hero.gripT || 0) + (want ? dt / .08 : -dt / .2))); hero.grip = hero.gripT * hero.gripT * (3 - 2 * hero.gripT); hero.both.take(hero.grip); }
+      bare.after(mdl.body, hero.fist, hero.fistL, hero.paused ? 0 : dt);   // TOWNCALM
+      if (hero.both && !bare.on) { const o = hero.oneShot, want = o?.both ? (o.t > .2 ? 1 : 0) : two && !two.dual && !busy ? 1 : 0; hero.gripT = Math.max(0, Math.min(1, (hero.gripT || 0) + (want ? dt / .08 : -dt / .2))); hero.grip = hero.gripT * hero.gripT * (3 - 2 * hero.gripT); hero.both.take(hero.grip); }
     },
   };
 }

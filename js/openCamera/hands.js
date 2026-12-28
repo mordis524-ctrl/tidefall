@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { BUTTONS } from '../data/controller.js';
 import { padKeys } from '../controls/scheme.js';
 import { LIMITS } from '../controls/pad.js';
+import { peace } from '../places/calm.js';
 import { pressMove, isMoveKey, setStick } from '../controls/moveKeys.js';
 
 const NAMES = Object.keys(BUTTONS);
@@ -52,6 +53,7 @@ export function createHands(O) {
   // ---------- one press, wherever it came from ----------
   function press(what) {
     if (!what || !O.playing) return;
+    if (peace.on && (what === 'light' || 'QWER'.includes(what))) return true;          // TOWNCALM: no weapons here (js/places/calm.js)
     if (what === 'light') O.fight.press(); else if (what === 'jump') { if (O.screen.settings.jump) O.jump.press(); } else if (what === 'dodge') remember('dodge'); else if (what === 'lock') O.fight.lock();
     else if (what === 'use') use(); else if (what === 'potion') drink(); else if (what === 'show') G.screens?.look(); else if ('QWER'.includes(what)) remember(what); else return false; return true;
   }

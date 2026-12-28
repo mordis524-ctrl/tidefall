@@ -12,7 +12,7 @@ const wrap = a => { a %= 360; return a > 180 ? a - 360 : a < -180 ? a + 360 : a;
 
 export function createRig(height, ceiling = () => 1e9, own = {}) {          // ceiling(x, z) = the underside of a bridge he walks below · own = numbers of this place instead of CAMERA's
   const LIFT = own.lift ?? C.lift;
-  let yaw = 0, pitch = C.start, lift = 0, dist = C.far, back = C.far, fight = 1, hand = 0, fresh = true, was = 0, rate = 0, tight = 0;
+  let yaw = 0, aim = C.start, lift = 0, dist = C.far, back = C.far, fight = 1, hand = 0, fresh = true, was = 0, rate = 0, tight = 0;
   const out = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0, dist: 0, fov: C.fov, blocked: false };
   // how far a line of sight from (x, y, z) backward gets before it comes too near to the ground or a rock
   function reach(x, y, z, p, most, aside = 0) {
@@ -37,19 +37,20 @@ export function createRig(height, ceiling = () => 1e9, own = {}) {          // c
     return best;
   }
   const rig = {
-    out, get yaw() { return yaw; }, get pitch() { return pitch; }, get hand() { return hand; },
+    out, get yaw() { return yaw; }, get pitch() { return aim; }, get hand() { return hand; },
     turn(dy, dp) {
       if (dy) yaw = wrap(yaw + dy);
       if (dp) {
-        if (lift > .5) { pitch = clamp(pitch + lift, C.up, C.down); lift = 0; }      // he takes over from where the picture is right now, so nothing jumps under his hand
-        pitch = clamp(pitch + dp, C.up, C.down); hand = C.hands;
+        if (lift > .5) { aim = clamp(aim + lift, C.up, C.down); lift = 0; }      // he takes over from where the picture is right now, so nothing jumps under his hand
+        aim = clamp(aim + dp, C.up, C.down); hand = C.hands;
       }
     },
     drift(dy) { yaw = wrap(yaw + dy); },                              // the camera's own small turns: they don't count as his hand
-    look(y, p = pitch) { yaw = wrap(y); pitch = clamp(p, C.up, C.down); lift = 0; },
-    ease(y, p, rate, dt) { yaw = wrap(yaw + wrap(y - yaw) * (1 - Math.exp(-dt * rate))); if (p != null) pitch = toward(pitch, clamp(p, C.up, C.down), rate, dt); },
+    look(y, p = aim) { yaw = wrap(y); aim = clamp(p, C.up, C.down); lift = 0; },
+    ease(y, p, rate, dt) { yaw = wrap(yaw + wrap(y - yaw) * (1 - Math.exp(-dt * rate))); if (p != null) aim = toward(aim, clamp(p, C.up, C.down), rate, dt); },
     reset() { fresh = true; },
-    step(dt, { x, y, z, vx = 0, vz = 0, far = C.far, fov = C.fov, fight: fighting = false, crowd = 0 }) {
+    step(dt, { x, y, z, vx = 0, vz = 0, far = C.far, fov = C.fov, fight: fighting = false, crowd = 0, room = 0, tilt = null }) {          // HOUSES room = 0..1, how much the camera stands like in a house, tilt = up and down there (js/data/houses.js)
+      const pitch = room > 0 && tilt ? mix(aim, tilt(aim), room) : aim;
       if (own.feel) { if (fresh) rate = 0; else if (dt > 0) rate += (wrap(yaw - was) / dt - rate) * (1 - Math.exp(-dt * 18)); was = yaw; }
       hand = Math.max(0, hand - dt); fight = toward(fight, fighting ? C.fight + C.crowd * crowd : 1, fighting ? C.fightIn : C.fightOut, dt); if (fresh) back = far; back = toward(back, far, 9, dt);
       // looking up: closer and wider. Looking down: farther

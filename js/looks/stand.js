@@ -17,8 +17,8 @@ function change(A, k, want, w) {   // one clip takes the place of another, at th
 const LONG = 1.15, reach = W => W?.grip ? (.5 - W.grip[1]) * W.length : 0;
 export const bigOne = id => WEAPONS[id]?.stance === 'big' || NEW.heroRuns && reach(WEAPONS[id]) > LONG;
 export const lowered = (id, key) => NEW.lowBlade && !!WEAPONS[id] && LOW_BODIES.includes(key) && !bigOne(id);   // LOWBLADE: a lighter weapon that is held low
-export function stand(mdl, weapon, key) {   // key = his body in js/models.js
+export function stand(mdl, weapon, key, bare = false) {   // key = his body in js/models.js, bare = his hands are empty (js/looks/bareHands.js)
   const A = mdl.acts, big = bigOne(weapon), low = big || lowered(weapon, key);
   if (A.idlebig) { mdl.idleLow ??= A.idle; const w = A.idle.getEffectiveWeight(); change(A, 'idle', low ? A.idlebig : mdl.idleLow, w || 1); }
-  if (NEW.heroRuns && A.runown) change(A, 'run', big && A.runbig || A.runown);
+  if (NEW.heroRuns && A.runown) change(A, 'run', bare && A.runbare || big && A.runbig || A.runown);
 }

@@ -29,12 +29,14 @@ import { createHands } from './hands.js';
 import { createScreen } from './screen.js';
 import { createHide } from './hide.js';
 import { keepPlace } from './keep.js';
+import { createIndoors } from '../house/indoors.js'; import { HOUSE_VIEW } from '../data/houses.js'; import { peace } from '../places/calm.js';          // HOUSES
 const { deepPlace } = NEWKEEP.newKeep ? await import('./deepKeep.js') : {};   // NEWKEEP
 
 const DEG = 180 / Math.PI, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export function createOpen(game) {
   const { G, st, player, enemies, camera, scene, coop, NEW, heroModel, bossScene } = game, keep = !G.vale && NEW.openKeep && game.ZONE.map && game.dungeon ? game.ZONE.deep ? deepPlace(game) /* NEWKEEP */ : keepPlace(game) : null /* KEEP: js/openCamera/keep.js */, vale = keep?.vale || G.vale, lift = vale?.lift; if (!lift || coop.on) return null;
-  const { H, land } = keep || (lift.H ? { H: lift.H, land: vale.land } : {}), solid = keep?.solid || vale.near?.solid /* NEWVALE: a land that brings its own */ || createSolid({ land, H, mill: NEW.windmill }), height = (x, z, y) => solid(x, z, lift.hero.under, y), ceiling = keep?.ceiling || ((x, z) => { if (!lift.hero.under) return 1e9; const d = H.deckAt(x, z); return d === null || d === undefined ? 1e9 : d - 1.9; }), rig = createRig(height, ceiling, keep?.rig || vale.near?.own), P = player.position;
+  let indoors = null; const houseRig = own => own?.inside ? Object.defineProperties({}, { ...Object.getOwnPropertyDescriptors(own), inside: { value: (x, y, z) => !indoors?.here && own.inside(x, y, z) } }) : own;          // HOUSES: js/house/indoors.js. In a house no tree outside is asked
+  const { H, land } = keep || (lift.H ? { H: lift.H, land: vale.land } : {}), solid = keep?.solid || vale.near?.solid /* NEWVALE: a land that brings its own */ || createSolid({ land, H, mill: NEW.windmill }), outside = (x, z, y) => solid(x, z, lift.hero.under, y), height = (x, z, y) => indoors ? indoors.height(x, z, y) : outside(x, z, y) /* HOUSES */, ceiling = keep?.ceiling || ((x, z) => { if (!lift.hero.under) return 1e9; const d = H.deckAt(x, z); return d === null || d === undefined ? 1e9 : d - 1.9; }), rig = createRig(height, ceiling, houseRig(keep?.rig || vale.near?.own)), P = player.position;
   const html = document.documentElement, plain = { fov: camera.fov, near: camera.near }, moved = { x: 0, z: 0 };
   // the real shape of all the rock, for the camera: a few pieces per frame, the nearest first, so nobody waits for it. Looked for again now and then, because some models arrive late
   const ROCK = /^(nv:rock_(cave_[06]|grotto_0|hollow_0)|nv:homes|nv:tavern|cliffsfar|scree|rocks|wetRocks|eyebrow|lip|thorn[AB]|squeeze:(Rock|Over)|cavernGate|house:(boatbuilder|kiln)|find:(boots|mouse|swing|bed|mountain))$/ /* NEWVALE: nv: */, known = new WeakSet(), jobs = []; let again = 0, shape = null;
@@ -62,7 +64,7 @@ export function createOpen(game) {
     yawTo: (x, z) => Math.atan2(x - P.x, -(z - P.z)) * DEG,
     foes: r => enemies.filter(e => !e.dead && !e.peace && !(e.spawn < 1) && !e.away && !e.entering && Math.hypot(e.g.position.x - P.x, e.g.position.z - P.z) < r),
   };
-  O.run = createMove(); O.body = createBody(O); O.jump = createJump(O); O.fight = createFight(O); O.hands = createHands(O); O.screen = createScreen(O); O.hide = keep ? { frame() {}, stop() {} } : createHide(O, vale.root); O.dummies = keep || vale.near ? { step() {} } : createDummies(O);
+  O.run = createMove(); O.body = createBody(O); O.jump = createJump(O); O.fight = createFight(O); O.hands = createHands(O); O.screen = createScreen(O); O.hide = keep ? { frame() {}, stop() {} } : createHide(O, vale.root); O.dummies = keep || vale.near ? { step() {} } : createDummies(O); if (!keep && land.houses?.length) O.indoors = indoors = createIndoors(O, outside);          // HOUSES
   lend(SCHEME); setTurn((x, z, to) => turned(x, z, rig.yaw, to)); html.classList.add('openCam');
   // the first look is into the land, at the windmill. (He stood with his back to it, three meters from the way out, and a few swings carried him through it)
   function lookIn() { if (keep) return rig.look(keep.look()); if (vale.near) { const a = vale.near.look(P); player.rotation.y = Math.atan2(Math.sin(a / DEG), -Math.cos(a / DEG)); return rig.look(a, vale.near.pitch); } const m = land.solids.find(s => s.kind === 'mill'); if (m && Math.hypot(m.x - P.x, m.z - P.z) > 30) player.rotation.y = Math.atan2(m.x - P.x, m.z - P.z); const F = Math.sin(player.rotation.y), Z = Math.cos(player.rotation.y); rig.look(Math.atan2(F, -Z) * DEG); }
@@ -89,7 +91,7 @@ export function createOpen(game) {
     if (foe && rig.hand <= 0 && O.hands.rest > .12) { const p = foe.g.position, m = Math.hypot(p.x - P.x, p.z - P.z), h = O.ground(p.x, p.z) - y + (keep && foe.lift > 0 ? foe.lift * .55 : 0)/* he leaps: the view goes up with him */; rig.ease(O.yawTo(p.x, p.z), clamp(17 - Math.atan2(h, Math.max(3, m)) * DEG * .6 - (foe.def?.boss ? 6 : 0), -8, 40), 5.5, d); }
     else if (O.hands.pad ? O.hands.rest > C.swingWait && O.hands.side : O.screen.settings.follow && O.hands.rest > C.swingWait && O.run.dir && !O.jump.air) {          // nobody turns the view: it swings in behind him. The mouse or the stick always wins
       const u = rig.yaw / DEG, k = O.hands.pad ? O.hands.side * (O.screen.settings.follow ? 1.5 : 1) : (O.run.dir.x * Math.cos(u) + O.run.dir.z * Math.sin(u)) * O.run.pace * 1.7; swing += (k - swing) * (1 - Math.exp(-d * 5)); rig.drift(swing * C.swing * d); } else swing = 0;
-    const S = O.screen.settings; rig.step(d, { x: P.x, z: P.z, y, vx: O.jump.air ? 0 : v.x, vz: O.jump.air ? 0 : v.z, far: S.far * (keep && foe?.def?.boss ? keep.rig.boss : 1), fov: S.fov, fight: calm > 0, crowd: Math.min(1, Math.max(0, near - 3) / 5) }); return true;
+    indoors?.step(d, jumped); const S = O.screen.settings, room = indoors?.room || 0; rig.step(d, { room, tilt: indoors?.pitch, x: P.x, z: P.z, y, vx: O.jump.air ? 0 : v.x, vz: O.jump.air ? 0 : v.z, far: S.far * (keep && foe?.def?.boss ? keep.rig.boss : 1) * (1 - (1 - HOUSE_VIEW.far) * room), fov: S.fov, fight: calm > 0 && !(indoors?.here && peace.on), crowd: Math.min(1, Math.max(0, near - 3) / 5) }); indoors?.look(d); return true;
   }
   // a blow that lands: the view gives way a little along the cut and comes back. The camera itself never stops and never moves from its place
   const give = { x: 0, vx: 0, y: 0, vy: 0 }; O.nudge = (yaw, dip) => { const w = LAND.back.beats * 6.2832; give.vx += yaw * w; give.vy += dip * w; };
@@ -106,7 +108,7 @@ export function createOpen(game) {
     pad: (s, d) => O.hands.padStep(s, d), get useKey() { return O.screen.useKey(); }, threat: list => O.fight.threat(list),
     // things to use that the old game only knows by a click: the giant seeds (js/land/bloom/rides.js)
     *things() { for (const p of vale.parts) if (p.things) yield* p.things(); /* OWNBOAT */ for (const s of vale.parts.find(p => Array.isArray(p.seeds) && p.clickAt)?.seeds || []) if (s.k > .6) yield { x: s.r.from[0], z: s.r.from[1], up: 1.6, far: 4, text: 'Hold on to the seed', run: () => O.hands.use(true) }; },
-    stop(why) { ended = true; lend(null); setTurn(null); html.classList.remove('openCam'); O.hands.stop(); O.screen.stop(); O.body.stop(); O.hide.stop(); camera.fov = plain.fov; camera.updateProjectionMatrix(); vale.lookFar = false; G.open = null; if (why) game.toast(why); },
+    stop(why) { ended = true; lend(null); setTurn(null); html.classList.remove('openCam'); O.hands.stop(); O.screen.stop(); O.body.stop(); O.hide.stop(); indoors?.stop(); camera.fov = plain.fov; camera.updateProjectionMatrix(); vale.lookFar = false; G.open = null; if (why) game.toast(why); },
   }));
   globalThis.tfOpen = O;      // for automated checks
   return O;

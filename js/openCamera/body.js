@@ -81,7 +81,7 @@ export function createBody(O) {
       bones.forEach((b, i) => { if (!b) return; const g = now.pack && FREE.test(names[i]) ? 3 : group[i], a = fresh ? 1 : blend(IN[g], age); read(now.c, t, i, q); if (a < 1) q.copy(q2.copy(from[i]).slerp(q, a)); b.quaternion.slerp(q, W[g] * (i === 0 ? 1 - .7 * run : g === 0 ? 1 - .92 * run : 1)); });
       hips(now.c, t, hipNow); const a = fresh ? 1 : blend(IN[0], age); if (a < 1) hipNow.lerpVectors(hipFrom, hipNow.clone(), a); bones[0].position.lerp(hipNow, W[0] * (1 - .92 * run));
     }
-    bones.forEach((b, i) => b && bent[i].copy(b.quaternion)); hipBent.copy(bones[0].position); soften(d); if (hold()) { held3.wrist('Right'); held3.lift(d); } grip(d); free(d, walking); if (held3) { if (gripped < .5 && !(arm?.on > 0)) held3.wrist('Left'); settle(d); } ribbon(d);
+    bones.forEach((b, i) => b && bent[i].copy(b.quaternion)); hipBent.copy(bones[0].position); soften(d); if (!heroModel.bare && hold()) { held3.wrist('Right'); held3.lift(d); } grip(d); free(d, walking); if (held3 && !heroModel.bare/* TOWNCALM: nothing in his hands */) { if (gripped < .5 && !(arm?.on > 0)) held3.wrist('Left'); settle(d); } ribbon(d);
   }
   // both hands on the handle while he swings (js/looks/bothHands.js): the left one takes hold as the swing begins and lets go when it is over. After the springs, or they would pull his hands apart
   let gripT = 0, gripped = 0;

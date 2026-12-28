@@ -37,6 +37,7 @@ export * from './unlocks.js';         // UNLOCK: learning your abilities, level 
 export * from './menuHooks.js';       // What the title, pause and settings menus may ask the game to do
 export * from './shops.js';            // The blacksmith and the Gambler in town
 export * from './boot.js';            // Starting up
+export * from './townCalm.js';       // TOWNCALM: no weapons in towns and houses
 export * from './heroCombo.js';       // The basic attack landing, and the Gladiator's combo
 export * from './heroUpdate.js';      // One frame of the hero
 export * from './enemyUpdate.js';     // One frame of every enemy, and of arrows and fireballs

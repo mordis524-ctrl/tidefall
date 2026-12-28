@@ -1,4 +1,5 @@
 // One frame of the hero: movement, dodge, jump, basic attack, spin.
+import { peace } from '../places/calm.js';   // TOWNCALM
 import { sfx } from '../audio.js';
 import { updateCompanion } from '../pets/petCombatView.js';
 import { bonus } from '../pets/petBonuses.js';
@@ -37,6 +38,7 @@ const WAR_SLASH='#ffb33a';   // TWO HANDS: the slash is gold while War Cry lasts
 export function updateHero(dt){const pp=player.position;
   if(st.invuln>0&&st.invuln<60)st.invuln=Math.max(0,st.invuln-dt);   // LAND: whoever makes the hero safe says for how many seconds (a door, a talk, Not Yet), and it ends here. It never ended before. 60 and more = a test mode
   tickWards(G.wards,dt);if(!IS_TOWN)stones.tick(dt);   // STONES
+  if(peace.on)st.target=st.hit=null;   // TOWNCALM: no weapons here
   let walking=false;tickUltimate(dt);   // ULTIMATES
   if(!IS_TOWN)updateCompanion(companion,G.hero,dt,st,pp,enemies,coins,damageEnemy,
     (p,effect)=>burst(p.x,p.y+1,p.z,new THREE.Color(effect==='damage'?'#ff9330':'#57ffee'),10),num);
