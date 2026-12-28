@@ -3,7 +3,14 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 
 The live game asks for the password first.
 
-## The furniture and the test tavern (Dec 27, evening), newest
+## Halfstorm comes to life (Dec 27, evening), newest
+Switch `newBellwake`, off for everybody. **The monsters wear borrowed bodies in this link** (`&standins`, the creatures of the crystal cavern) until the six sculpts are in.
+
+| What | Link | Ask him | Claude's score | His answer |
+|---|---|---|---|---|
+| **The whole island, from the boat up to the castle** | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=3&new=nearAll,packHits,newBellwake&noarrival&fps&standins | 1. FPS on the beach, in the meadow, at the castle? 2. Do the monsters notice you from the right distance? 3. Is the red claw clear? 4. Too many or too few anywhere? 5. Brasscap and Mistralune: too easy, too hard? 6. The beach: better, or too much lying around? | 8.6 | |
+
+## The furniture and the test tavern (Dec 27, evening)
 Switch `tavernRoom`, off for everybody and not in `nearAll`. A tavern hall, a small store and a guest room on Halfstorm's meadow, only for this test.
 
 | What | Link | Ask him | Claude's score | His answer |

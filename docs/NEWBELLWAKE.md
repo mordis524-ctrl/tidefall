@@ -4,7 +4,7 @@
 **The card:** his idea, dark and cloudy on top, pink and beautiful below. tools/atelier/zone_titles/place_halfstorm.py (`make.py halfstorm`), the castle in it is the real model (unpack.mjs).
 
 A full redesign of the first land, made for the camera behind the hero. Switch `newBellwake`, **off for everybody**. The old Bellwake (`js/zones/bellwake.js`) stays exactly as it is. Zone id `newBellwake`, code word in shared files `NEWVALE`.
-**Status: step 1 (shape), step 2 (beauty) and the touch-up are built. The touch-up waits for his walk. Step 3 (life) comes after that.**
+**Status: step 1 (shape), step 2 (beauty), the touch-up and step 3 (life) are built. Everything waits for his walk. The six monsters' own sculpts are still missing.**
 **To play:** `?play&zone=newBellwake&lvl=10&new=nearAll,newBellwake`. `&spot=<id>` starts somewhere else (ids: `spots` in land.js, for example `cave`, `inCave`, `clearing`, `castle`, `keep`, `keepShore`, `mill`, `inGrotto`, `hollow`).
 
 ## The owner's words (Dec 26)
@@ -74,7 +74,23 @@ Shown to him on Dec 26, 3 pm. **He gives his go by pasting the start text into a
 3. **Dandelions floating in the air:** they stand on their islands now, and four small islands climb from the closed way behind the castle up to the Dandledown (flowerland.js: `STEPS`, `CLOCKS`; every foot is asked from the island's shape).
 4. **The opening** "doesn't show off enough stuff". **Decided (11:13 pm):** the butterfly never flies up to the castle ("people will think that is where they should" go), and the Keep isn't shown off. Built: `TOUR` in arrival.js, 27 s, the normal opening now: castle under the storm from far away with one lightning, then the butterfly leads over the forest, mill and falls with the name, meadow, beach, and lands on the pier where the hero starts, the shore toward the village behind it. Not in the picture, on purpose: Keep, grotto, Mistralune's clearing, the hero. The old flight: `&arrival=old`.
 
-## Step 3, the enemies: decided and checked (Dec 27, morning). Nothing is built yet
+## Step 3, the life: built Dec 27, evening (switch `valeLife`, comes on with `newBellwake`, `&old=valeLife` = without)
+**Missing: the six sculpts.** halfstorm-enemies.zip never reached the building chat (it can't open tidefall-inbox). Until then the camps stay empty; `&standins` lets the cavern's creatures (assets/models/blender/cavern/) play the parts, for tests only.
+**When the files are here:** 1. `KIT=<folder with @gltf-transform> node tools/land/foePack.mjs <in.glb> assets/models/blender/newvale/foes/<pincher|gullet|rammer|snatcher|rotjaw|cur>.glb` 2. names into `HAVE` in js/data/land/newvale/foes.js 3. compare the clip names with `VALE_BODIES` there (states -> clip, share of the clip) and the fixes in the table below 4. `node tools/open/valelife.mjs <folder> <camps> <level>`, FIGHT=14 = with a fight.
+| What | Where |
+|---|---|
+| Who lives where, levels, who is peaceful | js/data/land/newvale/camps.js (camps themselves: js/land/camps.js) |
+| Numbers, moves, bodies | js/data/land/newvale/foes.js. Brains js/land/foes/valeBrains.js, bodies with clips js/land/foes/valeBodies.js, how they announce a blow js/data/blows.js |
+| Peaceful ones graze, one has to hit them first | js/land/newvale/grazing.js, js/peace/. With the camera behind the hero a swing straight at one starts it (js/openCamera/fight.js) |
+| The red claw | js/marks/claws.js |
+| Brasscap (level 6), Mistralune (level 10, Claude's pick, walks `ROUTE`, rests in his clearing) | js/data/land/newvale/giants.js, js/boss/halfstormGiants.js. They never start. Beaten: a tombstone calls them back |
+| Orren at the gate, level 30, only wakes if one wants it | js/data/duskGuardian.js moves his places here, js/bellwake/duskGate.js (`bare`). **Still his old look and fight,** the new model is in the owner's Meshy account |
+| Six chests, only the thief leader's is guarded | js/data/land/newvale/chests.js, js/land/newvale/treasures.js |
+| Beauty pass: beach finds, dune grass, tents and fires, Brasscap's holes, fallen trunks, the court's paving, gulls, butterflies | js/data/land/newvale/dress.js, js/land/newvale/dress.js, critters.js, `paved` in flora.js |
+**Not built:** sparing Mistralune at the end (approved in the story document), the thief leader's own look, village fight, quests, map marks for chests, the crab wedding.
+**Checks:** tools/open/valelife.mjs, valeboss.mjs, valeorren.mjs.
+
+## Step 3, the enemies: what was decided before building (Dec 27, morning)
 **Decided by the owner**
 - **Order:** the fire island waits until people can walk through Halfstorm and the Dandledown.
 - **Who does what:** ChatGPT sculpts pieces in Blender. Claude does the ground, grass, water, light and placing.
