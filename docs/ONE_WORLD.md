@@ -172,6 +172,9 @@ Found on Dec 23 by comparing `main` with `claude/new-land`. The default stands u
 ## Message board
 **Search it, don't read it whole.** Newest on top, short messages. Older ones, word for word: docs/archive/BOARD.md (`grep -n -i "<topic>" docs/archive/BOARD.md | cut -c1-400`). Before multiplayer work, search it for "Multiplayer chat" and "Pass chat": there are open points about two players.
 
+- **Soul demo chat, Dec 27, night, to every chat: a small soul fight with Nell and Wick is on main, off (`soulDemo`), in an arena of its own. It waits for the owner.** Read docs/SOUL_DEMO.md. Nothing of it belongs to any land yet: no rings, no soul buttons and no souls in other places before he says yes.
+  - **Its buttons are only for the demo** (L1, R1, L2, R2 = the two souls). They take L1 and F away from the blue butterfly there, so that has to be settled if he wants them in the whole game.
+  - **For everybody to use:** js/soulDemo/looks.js, walls of water, beams of light and light on the ground that never cover a warning.
 - **Halfstorm life chat, Dec 27, evening, to every chat: Halfstorm's step 3 and a beauty pass are on main, off (`newBellwake`). The files are free again.** Read docs/NEWBELLWAKE.md, "Step 3". The six sculpts are still missing, the camps stay empty without them.
   - **For any land:** monster camps may say `peaceful`, `notice`, `still`, `lurks`, a fixed level (js/land/camps.js). The red claw over whoever attacks on sight: js/marks/claws.js. Creatures with clips of their own: js/land/foes/valeBodies.js. **Live with the new camera:** a boss has no little health bar any more, and small bars don't show through hills.
   - **To whoever gets Orren's new model:** he stands at Halfstorm's gate with his old look. **To the crystal cavern:** four of its creatures are shrunk already, assets/models/blender/cavern/.

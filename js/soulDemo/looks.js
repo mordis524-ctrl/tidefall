@@ -37,7 +37,7 @@ export function createLooks(scene) {
     const m = mesh(tube, new THREE.ShaderMaterial({ ...see, uniforms: u, side: THREE.FrontSide,
       vertexShader: 'uniform float r0,r1,len;varying vec3 nn,vv;varying float y,w,far;void main(){float R=mix(r0,r1,position.y);y=position.y;w=atan(position.x,position.z);vec4 v=modelViewMatrix*vec4(position.x*R,position.y*len,position.z*R,1.);nn=normalize(normalMatrix*vec3(position.x,0.,position.z));vv=normalize(-v.xyz);far=-v.z;gl_Position=projectionMatrix*v;}',
       fragmentShader: `uniform float time,a,len;uniform vec2 soft;uniform vec3 core,tint;varying vec3 nn,vv;varying float y,w,far;${NOISE}
-        void main(){float f=clamp(dot(normalize(nn),normalize(vv)),0.,1.),rays=.62+.55*ns(vec2(w*5.,y*len*.22-time*1.6)),k=a*pow(f,1.5)*rays*smoothstep(0.,soft.x+.001,y)*smoothstep(1.,1.-soft.y,y)*smoothstep(.6,2.6,far);gl_FragColor=vec4(mix(tint,core,pow(f,3.)*.75),min(k,.86));${END}}` }));
+        void main(){float f=clamp(dot(normalize(nn),normalize(vv)),0.,1.),rays=.62+.55*ns(vec2(w*5.,y*len*.22-time*1.6)),k=a*pow(f,.9)*rays*smoothstep(0.,soft.x+.001,y)*smoothstep(1.,1.-soft.y,y)*smoothstep(.6,2.6,far);gl_FragColor=vec4(mix(tint,core,pow(f,3.)*.75),min(k,.86));${END}}` }));
     return { m, u, off: () => hidden(m) };
   }
   // ---------- light that lies on the ground ----------

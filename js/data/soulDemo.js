@@ -59,7 +59,7 @@ export const OGRE = {
   type: 'soulOgre', name: 'Grubbart', health: 215, size: 2.3, tall: 4.4, speed: 2.5, turn: 3.4, scale: .86, skin: '#d8b56a',
   hurts: { smash: .15, sweep: .13, charge: .17, ring: .13 },
   smash: { wind: 1.05, r: 3.0, reach: 3.7, after: 1.15 }, sweep: { wind: .95, r: 5.4, half: 1.15, after: .95 }, charge: { wind: 1.15, len: 13, width: 3.2, run: .62, after: 1.7, from: 5.5 }, ring: { wind: 1.35, inner: 3.0, r: 8.4, after: 1.2 },
-  pause: [.75, 1.35], angry: .5,          // rest between two blows; below this share of his health he also stamps and rests less
+  pause: [.75, 1.35], lane: 3.4, aside: 4.2, angry: .5,          // rest between two blows; below this share of his health he also stamps and rests less
   shield: { cracks: 3, takes: .35, wide: .84, back: 13, dizzy: 3.0, rise: 1.3 },          // the slash cracks it, the third time it breaks. takes = what goes through from the front. back = seconds until he has a new one
 };
 export const WAVES = [{ crabs: 3 }, { crabs: 3 }, { ogre: true }];

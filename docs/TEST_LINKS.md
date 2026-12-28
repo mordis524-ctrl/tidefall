@@ -3,6 +3,13 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 
 The live game asks for the password first.
 
+## The soul fight with Nell and Wick (Dec 27, night), newest
+Switch `soulDemo`, off for everybody and not in `nearAll`. A small arena: crabs, then an ogre with a shield. docs/SOUL_DEMO.md.
+
+| What | Link | Ask him | Claude's score | His answer |
+|---|---|---|---|---|
+| **Fight it a few times**, with single ultimates and with the combo | https://mordis524-ctrl.github.io/tidefall/?play&zone=soulArena&lvl=10&new=soulDemo&fps | 1. Is the sword fun by itself? 2. Do Nell and Wick feel alive? 3. Can I always see attacks coming? 4. Is choosing between one ultimate and the combo fun? 5. Do I want to find a third soul? 6. FPS? | 7.5 | |
+
 ## Halfstorm comes to life (Dec 27, evening), newest
 Switch `newBellwake`, off for everybody. **The monsters wear borrowed bodies in this link** (`&standins`, the creatures of the crystal cavern) until the six sculpts are in.
 

@@ -101,6 +101,8 @@ export function createFoes(D) {
         if (pick === 'charge') { f.a.m = mark(heavy, { shape: 'lane', x, z, len: S.len, width: S.width, face: to, wind: S.wind, stay: S.run, share: 1 }); cue(e, 'charge', S.wind); }
         if (pick === 'ring') { f.a.m = mark(heavy, { shape: 'ring', x, z, inner: S.inner, r: S.r, wind: S.wind, share: 1 }); cue(e, 'E', S.wind); } f.marks.push(f.a.m); return false; }
     }
+    // he never waits between the camera and the hero: he walks around to a side, so nobody has to look through him
+    { const c = D.eye.position, ex = c.x - P.x, ez = c.z - P.z, l = Math.hypot(ex, ez), x = p.x - P.x, z = p.z - P.z, t = (x * ex + z * ez) / (l || 1), s = (x * ez - z * ex) / (l || 1); if (l > 1.5 && t > -.5 && t < l + 3 && Math.abs(s) < O.lane) { const w = s < 0 ? -1 : 1; if (step(f, p, p.x + ez / l * w * 2, p.z - ex / l * w * 2, O.aside, dt)) return true; } }
     return d > O.smash.reach - .5 ? step(f, p, P.x, P.z, O.speed * (mad ? 1.2 : 1), dt) : false;
   }
   const rest = (f, mad) => { f.cd = (O.pause[0] + Math.random() * (O.pause[1] - O.pause[0])) * (mad ? .7 : 1); };
