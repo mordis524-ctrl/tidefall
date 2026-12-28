@@ -25,7 +25,7 @@ A full redesign of the first land, made for the camera behind the hero. Switch `
 - **The stream:** pond by the castle, three falls, past the mill, into the sea. Three bridges.
 - **Mistralune's walk** (`ROUTE`): 680 m, no trunk nearer than 8 m to his middle.
 - **Four hiding places** (`hideWest`, `hideNorth`, `hideEast`, `hideSouth`): only the ground is shaped, chests come in step 3.
-- **The grotto** (`GROTTOCAVE`): a cavern under the castle level, walked into from the forest at [140, -121], no loading screen. A round floor with gold rings, crystal caps, a turquoise pool. The middle is free.
+- **The grotto** (`GROTTOCAVE`): a cavern under the castle level, walked into from the forest at [140, -121], no loading screen. A round floor with gold rings, a turquoise pool. The middle is free. **Since Dec 27: a waterfall comes down a staircase of five giant glowing mushrooms, each cap lights up where the water lands.** No crystals in here (a crystal cavern comes in another land). Parts: rock, mushrooms and water in `grotto.glb` (its own file now, `caves.glb` holds only the long cave and the hollow), made by tools/atelier/newvale/grottoCaps.py (its top line says how to rebuild). Picture js/land/newvale/grotto.js (mushrooms, they wake near the hero), grottoFall.js (water, mist, drops, spores), grottoGlow.js (the colored light: a small box of colors, no real lights), fallSound.js. Colors `GROTTOLOOK` in colors.js. Test: `node tools/open/grotto.mjs <folder>`.
 - **Village gate:** the village's own street, hoisted upright on ropes. It folds down one day and one walks over it. Shut.
 
 ## His walk through step 1 (Dec 26, 2:47 pm), by the numbers on his map

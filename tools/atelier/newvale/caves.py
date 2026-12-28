@@ -7,10 +7,10 @@ from numba import njit, prange
 from skimage.measure import marching_cubes
 D = sys.argv[1]; ONLY = sys.argv[2].split(',') if len(sys.argv) > 2 else None; h = .28
 INFO = json.load(open(D + '/caves.json'))
-# what each cave has besides its line. crack = [x, z, long, wide, turn, foot above floor, head above floor, lean x, lean z]; niche = [x, z, y0, rx, ry, rz, deep below the floor]; slab = [x, z, y, half long, half deep, high, turn]; hang = how much hanging stone; back = how far walls step back in the wide parts
+# what each cave has besides its line. crack = [x, z, long, wide, turn, foot above floor, head above floor, lean x, lean z]; niche = [x, z, y0, rx, ry, rz, deep below the floor]; slab = [x, z, y, half long, half deep, high, turn]; the first niche is the pool or the big one, a niche with deep below 0 is a hole that is closed at the bottom too; hang = how much hanging stone; back = how far walls step back in the wide parts
 OWN = {
   'cave':   dict(crack=(-134.5, -30, 4.2, 2.0, .9, 13, 23, .10, .16), niche=[(-146.4, -34.2, 16, 5.2, 5.6, 4.4, 1.1), (-127.2, -17.2, 16.6, 2.9, 3.4, 2.5, 0)], hang=.62, back=3.2, frames=[(-186.8, 19.6), (-172.6, 6.4), (-125.0, -73.9), (-141.0, -78.3)]),
-  'grotto': dict(crack=(85.5, -149.5, 3.4, 2.6, .4, 13, 25, .16, .10), niche=[(72.4, -163.2, 36, 8.6, 9.2, 7.6, 1.3)], hang=.52, back=2.6, frames=[]),
+  'grotto': dict(crack=(85.5, -149.5, 3.4, 2.6, .4, 13, 25, .16, .10), niche=[(72.4, -163.2, 36, 8.6, 9.2, 7.6, 1.3), (68.9, -166.5, 36, 8.4, 18.0, 7.2, 0), (65.4, -171.6, 51.2, 2.3, 1.8, 3.4, -1)], hang=.52, back=2.6, frames=[]),          # the pool; the tall bay behind it where the water comes down over the giant caps (Dec 27); the hole it comes out of
   'hollow': dict(crack=None, slab=(-98.35, -125.7, 45.6, 1.35, .95, .50, .46), niche=[(-98.6, -125.6, 45.6, 3.4, 4.4, 2.9, 0)], hang=.5, back=1.5, frames=[]),
 }
 @njit(cache=True)
@@ -77,7 +77,7 @@ def carve(vol, kind, A, x0, z0, st, ni, nj, ox, oy, oz, h, M, crack, niche, pil,
                         air = d + min(disp, 3.9)
                 # a niche in the wall
                 for m in range(niche.shape[0]):
-                    a, b, y0, rx, ry, rz, deep = niche[m]; e = math.sqrt(((x - a) / rx) ** 2 + ((z - b) / rz) ** 2 + (max(0., y - y0) / ry) ** 2); v = (1 - e) * min(rx, rz) * .8 + .55 * hewn(x / 2.1, y / 1.5, z / 2.1, seed + 40) + .5 * noi(x / 2.4, y / 2.4, z / 2.4, seed + 41)
+                    a, b, y0, rx, ry, rz, deep = niche[m]; e = math.sqrt(((x - a) / rx) ** 2 + ((z - b) / rz) ** 2 + ((y - y0 if deep < 0 else max(0., y - y0)) / ry) ** 2); v = (1 - e) * min(rx, rz) * .8 + .55 * hewn(x / 2.1, y / 1.5, z / 2.1, seed + 40) + .5 * noi(x / 2.4, y / 2.4, z / 2.4, seed + 41)
                     if v > air: air = v
                 # the crack in the roof
                 if crack[2] > 0:
@@ -162,7 +162,7 @@ def light(P, N, kind, ox, oy, oz, h, beam, spots, spotN):
 def dress(c, A, rng):          # where pillars, hanging stone and frames stand
     own, L = OWN[c['id']], np.array(c['line']); q = np.zeros(5); at = lambda x, z: q.copy() if grid(A, (x - c['x0']) / c['step'], (z - c['z0']) / c['step'], c['ni'], c['nj'], q) else None; M = c['mouths']
     far = lambda x, z: min(abs((x - m['at'][0]) * m['way'][0] + (z - m['at'][1]) * m['way'][1]) + abs(math.hypot(x - m['at'][0], z - m['at'][1]) - abs((x - m['at'][0]) * m['way'][0] + (z - m['at'][1]) * m['way'][1])) * 9 for m in M)
-    free = lambda x, z, r: all(math.hypot((x - n[0]) / (n[3] + r), (z - n[1]) / (n[5] + r)) > 1 for n in own['niche']) and all(math.hypot(x - f[0], z - f[1]) > 5.6 for f in own['frames'])
+    free = lambda x, z, r: all(math.hypot((x - n[0]) / (n[3] + r), (z - n[1]) / (n[5] + r)) > 1 for n in own['niche'][:1]) and all(math.hypot(x - f[0], z - f[1]) > 5.6 for f in own['frames'])
     pil, sta = [], []
     x1, z1 = c['x0'] + c['ni'] * c['step'], c['z0'] + c['nj'] * c['step']
     for _ in range(60000):
@@ -186,6 +186,7 @@ def dress(c, A, rng):          # where pillars, hanging stone and frames stand
     fr = []
     for x, z in own['frames']:
         i = int(np.argmin(np.hypot(L[:, 0] - x, L[:, 1] - z))); d = L[min(i + 1, len(L) - 1), :2] - L[i - 1, :2]; d /= np.linalg.norm(d); fr.append((L[i, 0], L[i, 1], d[0], d[1], L[i, 2], L[i, 3], L[i, 4]))
+    for n in own['niche'][1:]: pil, sta, bou = [[p for p in L_ if math.hypot((p[0] - n[0]) / (n[3] + .9), (p[1] - n[1]) / (n[5] + .9)) > 1] for L_ in (pil, sta, bou)]          # nothing stands in the later ones, and the dice for everything else fall as before
     print(len(bou), 'boulders'); return np.array(bou or [(1e6, 1e6, 0, 1, 1)], 'f8'), np.array(pil or [(1e6, 1e6, 0, 1, 1)], 'f8'), np.array(sta or [(1e6, 1e6, 0, 1)], 'f8'), np.array(fr or [(1e6, 1e6, 1, 0, 0, 1, 1)], 'f8')
 def normals(vol, P, o, h):
     from scipy.ndimage import map_coordinates

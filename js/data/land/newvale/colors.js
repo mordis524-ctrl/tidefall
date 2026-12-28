@@ -65,3 +65,16 @@ export const CAVETHINGS = {
   cap: ['#8458c8', '#f2d6ff', .16], capUnder: ['#6fc4d4', '#d8fff4', .22], capStem: ['#9a5c78', '#d99a9c', .04], splinter: ['#2a8fb0', '#74e4dc', .22], ivy: ['#236a50', '#7cc070', 0], root: ['#4a3650', '#a07a72', 0], wood: ['#43324a', '#93746a', 0], woodCut: ['#80645c', '#d4ac88', 0], rope: ['#6a5650', '#b89a78', 0], iron: ['#2f3450', '#7884a0', 0], rust: ['#6a3a3c', '#c07a54', 0],
 };
 export const CAVEWATER = { deep: '#1c5f8e', body: '#2fa8b4', shine: '#d8fff4', still: '#4f78a8' };
+
+// THE GROTTO'S MUSHROOMS AND WATER (js/land/newvale/grotto.js, grottoFall.js). kins = lilac, pink, turquoise: deep = the shaded edge of a cap, lit = its crown, dot = its soft spots, gill = the light under it near the edge, heart = near the stem (warm gold).
+// stem = foot and head, ring = the soft ring round the stem. glow = how strong the light they throw on rock and floor is. fall = the falling water, spore = what drifts in the air
+export const GROTTOLOOK = {
+  kins: [
+    { deep: '#7a4fc6', lit: '#d9b6ff', dot: '#fff0ff', gill: '#d58cff', heart: '#ffd690' },
+    { deep: '#b83a98', lit: '#ff9ed4', dot: '#fff0e4', gill: '#ff7cc0', heart: '#ffd27c' },
+    { deep: '#1f8fae', lit: '#8ff0e0', dot: '#f4fff0', gill: '#5cecdc', heart: '#ffe6a0' },
+  ],
+  stem: ['#6a4c9c', '#dcbce0'], ring: '#f0d8dc', rim: '#f4e4ff',
+  fall: { deep: '#0d5a98', body: '#28aed0', shine: '#eafffb', mist: '#c8f4ff' }, spore: ['#ffd98a', '#ff9fce', '#8ff6e6', '#d8b4ff', '#ffe9b8'],
+  glow: 1, tunnel: .54, shaft: .20,          // tunnel = how much darker the way in is, shaft = how strong the light through the crack still is (the water is the star)
+};
