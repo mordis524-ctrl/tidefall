@@ -6,9 +6,9 @@
 - **New:** `?evershore`, with saved heroes of its own. Pier, attack, Hoist, the new Keep, the big gate, Hank, the thank-you. Closing the browser and coming back works in every place. docs/EVERSHORE.md.
 - **Also:** jumping in Hoist mended (and nobody dies in the harbor), boss doors and the secrets' chests with the button, a sandbar as the short way home, its own level curve, an Evershore logo in the old letters.
 - **Checked by script** (tools/evershore/path.mjs): the whole path with a new saved hero, both bosses, a new browser at every stop. A level 1 bot reached level 4 in 6 minutes, never fell. The old test links and the normal title open as before.
-- **Not checked:** a person playing, real FPS, a real controller, sound by ear, adblock.mjs (its module is missing).
+- **With a make-believe controller** the same path, down to the thank-you screen. **Not checked:** a person playing, real FPS, a real controller, sound by ear, adblock.mjs (its module is missing).
 - **Claude's picks:** a new hero starts with one ability and gets the others at levels 2, 3 and 4. No name typed = Traveler. The Keep fills up again once one has left by the big gate.
-- **Next:** his answers and fixes, then the separate copy with its own link (last step in the owner's list).
+- **Next:** "What is left" in docs/EVERSHORE.md.
 
 ## 2026-12-28 (midday) - Claude (Opus 5.6): the attack on Halfstorm's village and the Drowned Captain's crew, on main, off (`villageRaid`)
 - **New:** four raiders (repainted, Cook's elbows and Harpooner's face, hair and carry mended, new clips, own brains, a harpoon that flies on its rope), the beach pieces, the attack from start to end, the street that folds down. docs/RAIDERS.md, docs/NEWBELLWAKE.md "The attack on the village".
