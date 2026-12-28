@@ -52,7 +52,7 @@ export function createReact({ G, st, player, town, people, bodies, bubbles, cloc
       if ((news -= dt) < 0) { news = 3; gather(); }
       chatter(dt, quiet);
       // in the air, and where he lands
-      if (air !== null) { seen.air += dt; seen.top = Math.max(seen.top ?? y, y); } else { if (seen.air > .1) { const deep = (seen.top ?? y) - y; if (ground < -.6) { count(hero, 'harborJump'); if (!quiet) react('splash', { sure: true, loud: true }); } else if (!quiet && deep < 2.4) react('hop'); if (!quiet && lift.heroY > ground + .5) react('climb'); } seen.air = 0; seen.top = null; }
+      if (air !== null) { seen.air += dt; seen.top = Math.max(seen.top ?? y, y); } else { if (seen.air > .1) { const deep = (seen.top ?? y) - y; if (ground < -.6 || (G.open?.jump.baths || 0) > (seen.baths || 0)) { seen.baths = G.open?.jump.baths || 0; seen.wet = 40; count(hero, 'harborJump'); if (!quiet) react('splash', { sure: true, loud: true }); } else if (!quiet && deep < 2.4) react('hop'); if (!quiet && lift.heroY > ground + .5) react('climb'); } seen.air = 0; seen.top = null; }
       if (ground < -.6) seen.wet = 40; else seen.wet = Math.max(0, seen.wet - dt);
       if ((think -= dt) > 0) return; think = .2; const L = level(), sour = grim(), reach = 4.5 + L * 1.6;
       let close = null; for (const b of bodies.list) { if (!out(b)) continue; const d = far(b); if (d < .95 && speed > 2.2 && !b.bumped) { b.bumped = 1; count(hero, 'bump'); if (!quiet && react('bump', { sure: true, loud: true })) b.gesture(b.p.child ? null : 'duck', .5); } else if (d > 1.7) b.bumped = 0; if (!b.busyWith) d < (b.p.child ? 12 : reach) && !(sour && b.p.manner !== 'kid' && d > 2.4) ? b.look(P.x, P.z) : b.look(null); if (d < reach && (!close || d < far(close))) close = b; }

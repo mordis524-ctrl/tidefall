@@ -6,7 +6,8 @@ import { bakeHeights, inPoly } from '../land/heights.js';
 import { ZONE_LOOKS } from '../data/zoneLooks.js';
 
 const H = bakeHeights(land), me = { hero: null }; H.railed = railed; plant(H);
-H.tunnels = { at: () => null }; H.rocks = { inside: () => false, top: () => null };          // no caves here, and the cliffs are out of reach: the words the camera asks (js/land/newvale/solid.js)
+H.tunnels = { at: () => null }; H.rocks = { inside: () => false, top: () => null, blocked: () => false, nudge: () => null };          // no caves here, and the cliffs are out of reach: the words the camera asks (js/land/newvale/solid.js)
+H.bay = { sea: 0, wet: (x, z) => H.heightAt(x, z) < -.6 };          // whoever lands in the harbor goes under, and climbs out where he last stood (js/openCamera/jump.js). It costs nothing
 ZONE_LOOKS.hoist = land.look;
 const regionAt = (x, z) => land.regions.find(r => inPoly(x, z, r.poly)) || land.regions.at(-1);
 export const hoist = {
