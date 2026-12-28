@@ -20,8 +20,8 @@ const crew = K => ({
   think(f, p, dt, T, d, W) {
     if (f.state === 'caught') { if (f.t > f.long) { f.cd = .5; W.go(f, 'walk'); } return false; }
     const o = f.e.orders; if (o) {
-      const L = Math.hypot(o.to[0] - p.x, o.to[1] - p.z), pose = o.pose || 'wade'; if (f.state !== pose) W.go(f, pose);
-      if (L < (o.near || .4) || o.until?.(d)) { f.e.orders = null; W.go(f, 'walk'); f.cd = rnd(.2, .7); o.done?.(f); return false; }
+      o.age = (o.age || 0) + dt; const L = Math.hypot(o.to[0] - p.x, o.to[1] - p.z), pose = o.pose || 'wade'; if (f.state !== pose) W.go(f, pose);
+      if (L < (o.near || .4) || o.until?.(d) || o.pose !== 'haul' && o.age > 16) { f.e.orders = null; W.go(f, 'walk'); f.cd = rnd(.2, .7); o.done?.(f); return false; }
       f.slowed = Math.max(0, (f.slowed || 0) - dt); if (f.e.hp < (f.hpWas ?? f.e.hp) - .5) f.slowed = o.stagger || 0; f.hpWas = f.e.hp; return go(W, f, p, ...o.to, (o.speed || 1) * (f.slowed > 0 ? .22 : 1), dt, 4);
     }
     return K.think(f, p, dt, T, d, W);

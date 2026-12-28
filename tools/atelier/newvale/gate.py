@@ -131,6 +131,14 @@ def works(K):          # posts, beams, pulleys, ropes, winches, weights
             if not FAR.on: K.rod((k * .7, 0, 0), (k * 1.05, 0, 0), .08, 'iron', PLAIN, 5); K.rod((k * 1.0, 0, 0), (k * 1.0, -.62, .1), .06, 'iron', PLAIN, 4); K.rod((k * .95, -.6, .1), (k * 1.4, -.6, .1), .075, 'woodPale', PLAIN, 5)
     K.box(0, .3, G['post'] * 2, .75, top - 2.9, top - 2.05, 'wood', PLANKS, cut=far(.07, 0), bottom=True)
     for k in (-1, 1): K.rod((k * (G['post'] - .4), top - 5.4, .3), (k * (G['post'] - 3.0), top - 2.7, .3), .24, 'wood', PLANKS, 4)
+def passage(K):          # the way into which the street lies down: a wall on each side, big stones along the top, and a wall with the shut door at the end
+    r = K.r
+    for k in (-1, 1):
+        K.box(k * 6.3, -13.9, 2.5, 14.6, -2, 6.6, 'stoneDim', RUBBLE, cut=far(.12, 0), top='shade')
+        for i in range(far(10, 0)): z = -7.6 - i * 1.32; stone(K, k * 5.75, z, 1.35, 1.26, 6.4, 7.0 + r.uniform(0, .5), r.choice(['stoneDim', 'stone', 'shade']), inset=.08, cut=.12)
+        for i in range(far(7, 0)): z = r.uniform(-19, -8); y = r.uniform(.6, 5.4); stone(K, k * 5.05, z, .3, r.uniform(.8, 1.4), y, y + r.uniform(.4, .7), r.choice(['stone', 'sand', 'stoneDim']), inset=.03, cut=.08)
+    K.box(0, -21.6, 15, 1.6, 8.9, 11.2, 'stoneDim', RUBBLE, cut=far(.14, 0), bottom=True, top='shade'); [K.box(k * 6.2, -21.6, 2.8, 1.6, -2, 9.2, 'stoneDim', RUBBLE, cut=far(.1, 0)) for k in (-1, 1)]
+    for i in range(far(9, 0)): stone(K, -6.4 + i * 1.6, -21.5, 1.55, 1.7, 11.0, 11.7 + r.uniform(0, .5), r.choice(['stoneDim', 'stone', 'shade']), inset=.1, cut=.13)
 def door(K):          # what is behind the street stays shut: two leaves of old planks, a beam across them, two small windows with light behind them
     r = K.r; n = 10; w = 9.4 / n
     for i in range(n): x = -4.7 + (i + .5) * w; K.box(x, -1.25, w - .05, .34 + r.uniform(0, .08), -.4, 9.5 - r.uniform(0, .25), r.choice(['wood', 'wood', 'woodPale', 'woodDark']), PLANKS, cut=far(.05, 0))
@@ -142,8 +150,9 @@ def door(K):          # what is behind the street stays shut: two leaves of old 
         brick(K, k * 2.9, -.70, .34, .56, 3.5, 4.55, 'iron', PLAIN); brick(K, k * 1.55, -.98, 1.0, .16, 5.1, 6.0, 'woodDark', PLAIN, bottom=True); K.quad((k * 1.55 - .36, 5.24, -.88), (k * 1.55 + .36, 5.24, -.88), (k * 1.55 + .36, 5.86, -.88), (k * 1.55 - .36, 5.86, -.88), 'glass', PLAIN); brick(K, k * 1.55, -.88, .08, .08, 5.2, 5.9, 'iron', PLAIN); brick(K, k * 1.55, -.88, .76, .08, 5.52, 5.59, 'iron', PLAIN)
 def shoulders(K):
     s = G['shoulder']; zc = (s['z0'] + s['z1']) / 2; D = s['z1'] - s['z0']; r = K.r; old = K.grid; K.grid = far(1.9, 9)
-    [K.quad((a, -1, -1.6), (b, -1, -1.6), (b, 11, -1.6), (a, 11, -1.6), 'dark', PLAIN, grid=99) for a, b in ((-6, -4.4), (-4.4, 4.4), (4.4, 6))]; K.box(0, -4.3, s['x0'] * 2 + 1.5, 4.4, 9.4, 10.8, 'deep', RUBBLE, cut=far(.1, 0), bottom=True)
-    K.quad((6, -1, -6.3), (-6, -1, -6.3), (-6, 9.6, -6.3), (6, 9.6, -6.3), 'shade', RUBBLE)
+    if PART == 'all': [K.quad((a, -1, -1.6), (b, -1, -1.6), (b, 11, -1.6), (a, 11, -1.6), 'dark', PLAIN, grid=99) for a, b in ((-6, -4.4), (-4.4, 4.4), (4.4, 6))]; K.box(0, -4.3, s['x0'] * 2 + 1.5, 4.4, 9.4, 10.8, 'deep', RUBBLE, cut=far(.1, 0), bottom=True)
+    if PART == 'all': K.quad((6, -1, -6.3), (-6, -1, -6.3), (-6, 9.6, -6.3), (6, 9.6, -6.3), 'shade', RUBBLE)
+    else: passage(K)
     bump = lambda p: p + Vector((noise.noise(p * .33 + Vector((3, 1, 0))), .5 * noise.noise(p * .4), .9 * noise.noise(p * .33 + Vector((0, 5, 2))))) * far(.55, .3)
     for k in (-1, 1):
         K.box(k * 10, zc - .5, 10, D - 1.6, -2, 6.2, 'shade', RUBBLE, cut=0)
@@ -171,7 +180,10 @@ if __name__ == '__main__':
     fresh(); eyes = ring(24, 3, 22, a0=-95, a1=95) + ring(45, 3, 14, a0=-95, a1=95) + ring(14, 1.8, 14, a0=-80, a1=80) + ring(110, 20, 16) + ring(80, 45, 16) + [(x, 1.7, 5) for x in (-12, -8, -4, 0, 4, 8, 12)] + ring(20, 14, 10, a0=100, a1=260)
     import sys
     if 'open' in sys.argv:
-        for f in (False, True): FAR.on = f; PART = 'stand'; K = Kit(grid=9 if f else 3.4, seed=5); FAR.fine = 99; works(K); shoulders(K); overgrow(K, age); door(K); f and shrink(K, .05); cull(K, eyes + ring(9, 2, 12, a0=-95, a1=95) + (ring(60, 50, 16) if f else [])); K.save('gateStandFar' if f else 'gateStand', reach=3.5, floor=0)
+        for f in (False, True):
+            FAR.on = f; PART = 'stand'; K = Kit(grid=9 if f else 3.4, seed=5); FAR.fine = 99; works(K); shoulders(K); overgrow(K, age)
+            with K.at(0, .36, -19.6): door(K)
+            f and shrink(K, .05); cull(K, eyes + [(x, y, z) for x in (-3.5, 0, 3.5) for y in (1.7, 5) for z in (1, -5, -10, -15, -18)] + ring(9, 2, 12, a0=-95, a1=95) + (ring(60, 50, 16) if f else [])); K.save('gateStandFar' if f else 'gateStand', reach=3.5, floor=0)
         FAR.on = False; K = Kit(grid=3.4, seed=5); panel(K); K.save('gateStreet', reach=3.5); K = Kit(grid=3.4, seed=5); [weight(K, k, k * G['post']) for k in (-1, 1)]; K.save('gateWeights', reach=3.5); write('gateOpen'); sys.exit()
     for f in (False, True):
         FAR.on = f; K = Kit(grid=9 if f else 3.4, seed=5); FAR.fine = 99; panel(K); works(K); shoulders(K); overgrow(K, age)

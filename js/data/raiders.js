@@ -5,10 +5,10 @@
 import { foesOf } from './land/redmoonFoes.js';
 const own = { puppet: true, rig: 'puppet', ownMoves: true, steady: true, raider: true, noRare: true };
 export const RAIDER_FOES = {
-  tableBoy: { ...own, name: 'Table Boy', like: 'skeleton', tough: 3.3, bite: .8, tall: 1.6, size: .95, spd: [3.7, 4.2], xp: 11 },
-  cook: { ...own, name: 'Cook', like: 'crab', tough: 1.9, bite: .85, tall: 1.9, size: 1.35, kbMul: .3, frontArmor: .55, spd: [1.7, 2.0], xp: 20 },
-  harpooner: { ...own, name: 'Harpooner', like: 'archer', tough: 3.2, bite: .95, tall: 2.15, size: 1.05, ranged: true, range: 12, spd: [2.1, 2.5], xp: 20 },
-  hauler: { ...own, name: 'Hauler', like: 'crab', tough: 4.2, bite: 1.1, tall: 2.75, size: 1.75, kbMul: .08, spd: [1.5, 1.7], xp: 40 },
+  tableBoy: { ...own, name: 'Table Boy', like: 'skeleton', tough: 3.8, bite: 1.3, tall: 1.6, size: .95, spd: [3.7, 4.2], xp: 11 },
+  cook: { ...own, name: 'Cook', like: 'crab', tough: 2.2, bite: 1.2, tall: 1.9, size: 1.35, kbMul: .3, frontArmor: .55, spd: [1.7, 2.0], xp: 20 },
+  harpooner: { ...own, name: 'Harpooner', like: 'archer', tough: 4.2, bite: 1.45, tall: 2.15, size: 1.05, ranged: true, range: 12, spd: [2.1, 2.5], xp: 20 },
+  hauler: { ...own, name: 'Hauler', like: 'crab', tough: 5.6, bite: 1.3, tall: 2.75, size: 1.75, kbMul: .08, spd: [1.5, 1.7], xp: 40 },
 };
 export const raiderFoes = list => foesOf(RAIDER_FOES, list);
 
@@ -23,7 +23,7 @@ export const RAIDER_MOVES = {
 
 // ---------- bodies ----------
 const F = 'assets/models/blender/crew/', walk = { idle: ['idle'], walk: ['walking'], run: ['running'], graze: ['idle'], hit: ['hit'], death: ['death'], wade: ['wade', 1], stand: ['wade', .28], asleep: ['leave', 0, 0], leave: ['leave', 1], caught: ['caught', 1] };
-const paint = { rim: '#8fe8ff', edge: .34, sea: .55 }, limbs = /(Thigh|Shin|Foot)/;          // sea = how strongly their eyes glow (the Captain's turquoise)
+const paint = { lift: 1.22, rim: '#a8f0ff', edge: .55, sea: .5 }, limbs = /(Thigh|Shin|Foot)/;          // sea = how strongly their eyes glow (the Captain's turquoise)
 export const RAIDER_BODIES = {
   tableBoy: { file: F + 'tableboy.glb', have: true, tall: 1.70, bob: .10, lean: .16, roll: .06, stride: 1.35, limbs, paint, moves: { ...walk, wind: ['attack', 0, .5], dart: ['attack', .5, .62], hold: ['attack', .62, .74], back: ['running', -1] } },
   cook: { file: F + 'cook.glb', have: true, tall: 1.96, bob: .07, roll: .07, stride: 1.2, limbs, paint, moves: { ...walk, idle: ['guard'], wind: ['attack', 0, .5], chop: ['attack', .5, .78], done: ['attack', .78, 1] } },
