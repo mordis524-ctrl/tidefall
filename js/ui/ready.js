@@ -11,7 +11,7 @@ export function createReady({ sfx = () => {} } = {}) {
   title.id = 'readyTitle'; yes.type = no.type = 'button'; count.setAttribute('role', 'status'); row.append(yes, no); panel.append(title, text, list, count, row); box.append(panel); document.body.append(box);
   let now = null, last = -1;
   const set = (n, v) => { if (n.textContent !== v) n.textContent = v; };
-  const press = k => { const f = now?.[k]; if (!f || (k === 'yes' ? yes : no).hidden) return; sfx('ribbon'); f(); };
+  const press = k => { const f = now?.[k]; if (!f || (k === 'yes' ? yes : no).hidden) return; sfx('uiClick|ribbon'); f(); };
   yes.onclick = () => press('yes'); no.onclick = () => press('no');
   for (const t of ['pointerdown', 'mousedown']) box.addEventListener(t, e => e.stopPropagation());
   // the game's own keys rest while it is open. Enter = yes, Escape = no
@@ -27,7 +27,7 @@ export function createReady({ sfx = () => {} } = {}) {
       people.forEach((p, i) => { const li = list.children[i]; if (p.ok && !li.classList.contains('ok') && !fresh) sfx('comboReady'); li.classList.toggle('ok', !!p.ok); set(li.children[1], p.name); set(li.children[2], p.ok ? READY.ok : READY.open); });
       const n = o.count == null ? -1 : Math.max(0, Math.ceil(o.count)); if (n !== last) { last = n; count.hidden = n < 0; set(count, n < 0 ? '' : n ? String(n) : READY.go); if (n >= 0) { count.classList.remove('hit'); void count.offsetWidth; count.classList.add('hit'); sfx(n ? 'cardTick' : 'reveal3'); } }
       yes.hidden = !o.yes; no.hidden = !o.no; set(yes, L.yes || READY.yes); set(no, L.no || READY.no);
-      if (fresh) { box.classList.add('on'); sfx('pickup'); (yes.hidden ? no : yes).focus({ preventScroll: true }); }
+      if (fresh) { box.classList.add('on'); sfx('uiOpen|pickup'); (yes.hidden ? no : yes).focus({ preventScroll: true }); }
     },
     close() { if (!now) return; now = null; last = -1; box.classList.remove('on'); if (box.contains(document.activeElement)) document.activeElement.blur(); },
   };

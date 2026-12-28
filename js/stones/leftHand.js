@@ -17,11 +17,11 @@ const W = DUAL.words, el = (tag, cls, text) => { const e = document.createElemen
 export function createLeftHand({ st, toast, sfx, showTip, hideTip, redraw, swap, takeOff }) {
   let picking = false;
   function start() {
-    if (picking) { picking = false; sfx('pickup'); redraw(); return; }
+    if (picking) { picking = false; sfx('uiClick|pickup'); redraw(); return; }
     if (!st.eq.weapon) { toast(W.needRight); return; }
     if (twoHanded(st.eq.weapon)) { toast(st.eq.weapon.name + ' needs both hands.'); return; }
     if (!st.inv.some(fitsLeft)) { toast(W.none); return; }
-    picking = true; hideTip(); sfx('pickup'); redraw();
+    picking = true; hideTip(); sfx('uiClick|pickup'); redraw();
   }
   addEventListener('keydown', e => { if (picking && e.key === 'Escape') { e.stopImmediatePropagation(); e.preventDefault(); picking = false; redraw(); } }, true);
   return {

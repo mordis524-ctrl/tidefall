@@ -168,7 +168,7 @@ let tierBox = null, stories = null;   // STORIES: "Boss stories" (js/stories/sto
 export function difficulty() {
   if (!NEW.storyMode) return; const d = hooks.difficulty?.();
   if (!tierBox) { tierBox = document.createElement('div'); tierBox.id = 'pTier'; $('pResume').after(tierBox); }
-  tierBox.hidden = !d; if (d) drawTiers(tierBox, { ...d, pick: d.pick && (id => { d.pick(id); sfx('pickup'); difficulty(); }) });
+  tierBox.hidden = !d; if (d) drawTiers(tierBox, { ...d, pick: d.pick && (id => { d.pick(id); sfx('uiClick|pickup'); difficulty(); }) });
 }
 export function openPause() { if (current) return; atStall = false; hooks.setPaused(true); const town = hooks.canReturnTown(); $('pTown').hidden = !town; $('pStone').hidden = town; $('pMaster').hidden = town; difficulty(); stories?.refresh(); show('pause'); }   // STONES + LOOKS: Stonecutter and Class Master in town only
 // LOOKS: the Class Master (walk up to them in town, or Pause -> Class Master in town).
@@ -201,7 +201,7 @@ export function initMenus(h) {
   initFullScreen();
   initControls();   // WASD: Movement choice, controls list, ability bar key names
   document.addEventListener('click', e => {
-    if (e.target.closest('.screen button:not(.coffer,.relic), #pastTreasure, #treasureBtn')) sfx('ribbon');
+    if (e.target.closest('.screen button:not(.coffer,.relic), #pastTreasure, #treasureBtn')) sfx('uiClick|ribbon');
   }, true);
   click('tContinue', () => { const last = lastHero(); if (last) play(last); });
   click('tNew', newOne);
@@ -246,7 +246,7 @@ export function initMenus(h) {
   click('pReport', () => openReport()); click('setReport', () => openReport());   // REPORT
   click('pQuit', () => { hooks.quit(); openTitle(); });
   $('volR').addEventListener('input', e => { setVolume(e.target.value / 100); $('volV').textContent = e.target.value + '%'; hooks.volumeChanged(); });
-  $('volR').addEventListener('change', () => sfx('coin'));
+  $('volR').addEventListener('change', () => sfx('coinNew|coin'));
   $('musR').addEventListener('input', e => { setMusicVolume(e.target.value / 100); $('musV').textContent = e.target.value + '%'; });
   $('voiR').value = Math.round(voiceLevel() * 100); $('voiV').textContent = $('voiR').value + '%';
   $('voiR').addEventListener('input', e => { setVoiceLevel(e.target.value / 100); $('voiV').textContent = e.target.value + '%'; });

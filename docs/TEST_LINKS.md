@@ -3,7 +3,15 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 
 The live game asks for the password first.
 
-## Nell's real body and her wave (Dec 28), newest
+## Free recorded sounds: steps, hits, coins, doors, menus (Dec 28), newest
+Switch `freeSounds`, off for everybody and not in `nearAll`. docs/FREE_SOUNDS.md.
+
+| What | Link | Ask him | Claude's score | His answer |
+|---|---|---|---|---|
+| **1. Every sound, an Old and a New button.** Works on the phone | https://mordis524-ctrl.github.io/tidefall/free-sounds-test.html | 1. Which New ones are worse than Old? 2. Do any menu sounds still sound like a computer? | by measuring only, 6 to 8 | |
+| **2. The full game with them on.** Run over grass, road, sand and the pier, fight, jump, walk in and out of the tavern, open the Bag | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=10&new=nearAll,packHits,lowBlade,tavernRoom,freeSounds&spot=tavern&noarrival&gear=all&fps | 1. Steps: too loud, too soft, on time? 2. Does the swing disappear behind the music? 3. The door sound without a moving door: keep it? 4. Annoying after ten minutes? | 8 | |
+
+## Nell's real body and her wave (Dec 28)
 Switch `soulDemo`, off for everybody. docs/SOUL_DEMO.md, "Nell's own body".
 
 | What | Link | Ask him | Claude's score | His answer |

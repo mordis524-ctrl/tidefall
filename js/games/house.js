@@ -71,7 +71,7 @@ export function createHouse({ rooms, hero, save, sfx, toast, pause, won = () => 
       const f = game.found; if (f === LAMPS.lit) { const sum = Math.floor(bet * game.pays(3)); pay(sum); sfx('victory'); says(line('three')); after(`${num(sum)} leaves are yours.`, true); } else { says(line('dark')); after(`${num(bet)} leaves went back to the tree.`, false); reveal(); }
     }
     function reveal() { for (let i = 0; i < 9; i++) if (!game.open.includes(i) && game.isLit(i)) { const b = el.querySelectorAll('.grid button')[i]; b.classList.add('lit'); b.style.opacity = .55; } }
-    function stop() { if (open.busy) return; const sum = Math.floor(bet * game.pays(game.found)); pay(sum); sfx('coin'); says(line('stop')); after(`${num(sum)} leaves are yours.`, true); reveal(); }
+    function stop() { if (open.busy) return; const sum = Math.floor(bet * game.pays(game.found)); pay(sum); sfx('coinsNew|coin'); says(line('stop')); after(`${num(sum)} leaves are yours.`, true); reveal(); }
     function after(text, good) { el.querySelectorAll('.grid button').forEach(b => b.disabled = true); open.next.textContent = text; open.next.className = 'odds ' + (good ? 'up' : 'down'); const r = open.stop.parentElement; r.innerHTML = ''; button(r, 'Again', () => lamps()); button(r, 'Get up', leave, { cls: 'soft' }); }
   }
   // the nearest lamp: lifts its hood a finger wide if it says "me", shrinks if it says "not me"

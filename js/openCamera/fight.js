@@ -29,7 +29,7 @@ export function createFight(O) {
   function begin(name) {
     const S = SWINGS[name]; mine = choose(); left = S.long; const s = moveDir(); aim = mine ? angle(mine) : s ? Math.atan2(s.x, s.z) : facing(); O.body.swing(name, S.long / haste());
     const gap = mine ? clamp(far(mine) - size(mine) - AIM.gap, 0, AIM.lunge) : S.step * .5; lunge = S.step && gap > .05 ? { d: gap, t: S.hit * .95, long: S.hit * .95 } : null;
-    sfx('swing', { volume: S.sound * .7, pitch: (S.big ? .8 : name === 'light2' ? 1.08 : 1) * (.95 + Math.random() * .1) });          // never twice the same sound in a row
+    sfx('swingNew|swing', { volume: S.sound * .7, pitch: (S.big ? .8 : name === 'light2' ? 1.08 : 1) * (.95 + Math.random() * .1) });          // never twice the same sound in a row
   }
   const haste = () => 1 + (st.as ?? st.gb.as ?? 0);
   // ---------- the blade meets whoever stands in its way ----------

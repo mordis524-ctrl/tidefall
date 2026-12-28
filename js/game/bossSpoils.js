@@ -15,7 +15,7 @@ function lay(it, x, z, sx, sz, wait) {
   gi.gone = () => !stone && !mine(it);          // already in the Bag, through the Bag's own button
   gi.take = quiet => {
     if (!stone && mine(it)) { if (st.inv.length >= TREASURE.bagSize) { if (!quiet) toast('Bag is full'); st.pick = null; return; } G.hero.overflow.splice(G.hero.overflow.indexOf(it), 1); st.inv.push(it); }
-    removeGround(gi); st.pick = null; hideTip(); if (quiet) return; sfx('pickup'); num(it.name, player.position, 'gold'); renderInv(); if (!G.hero.overflow.length && G.hero.treasure) G.hero.treasure.seen = true; saveNow();
+    removeGround(gi); st.pick = null; hideTip(); if (quiet) return; sfx('itemNew|pickup'); num(it.name, player.position, 'gold'); renderInv(); if (!G.hero.overflow.length && G.hero.treasure) G.hero.treasure.seen = true; saveNow();
   };
 }
 export const spoils = {

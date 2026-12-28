@@ -90,20 +90,20 @@ export function createTravel({zone,base,circles,walkable,collide,groundY,player,
     stop();pause();open=true;armed=false;
     render(portal,h);
     panel.classList.add('on');(cards.querySelector('button:not(:disabled)')||$('travelCancel')).focus();
-    sfx('pickup');
+    sfx('uiOpen|pickup');
   }
   // SCALING: a small Normal / Hard row under the cards. The pick is saved on the hero (hero.scaling.tier); a zone
   // plays it only where it is unlocked (beat that zone's boss once), so each card says which tier you'd get there.
   function tierRow(portal,h){
     let row=$('travelTier');
     if(!row){row=document.createElement('div');row.id='travelTier';row.setAttribute('role','group');row.setAttribute('aria-label','Difficulty');cards.after(row);}
-    if(NEW.storyMode){const s=scalingState(h);drawTiers(row,{hero:h,now:s.tier,pick(id){s.tier=id;sfx('pickup');render(portal,h);}});return;}   // STORY
+    if(NEW.storyMode){const s=scalingState(h);drawTiers(row,{hero:h,now:s.tier,pick(id){s.tier=id;sfx('uiClick|pickup');render(portal,h);}});return;}   // STORY
     row.replaceChildren();const lab=document.createElement('span');lab.textContent='Difficulty';row.append(lab);
     const s=scalingState(h);
     for(const id of TIER_IDS){const b=document.createElement('button');b.type='button';b.textContent=TIERS[id].name;
       const ok=TIERS[id].unlock==='always'||anyTierUnlocked(h,id);b.disabled=!ok;b.className=s.tier===id?'on':'';
       b.setAttribute('aria-pressed',s.tier===id);b.title=ok?TIERS[id].blurb||'':'Beat a zone\'s boss to unlock '+TIERS[id].name+' there';
-      b.onclick=()=>{s.tier=id;sfx('pickup');render(portal,h);};row.append(b);}
+      b.onclick=()=>{s.tier=id;sfx('uiClick|pickup');render(portal,h);};row.append(b);}
   }
   function render(portal,h){
     cards.replaceChildren();

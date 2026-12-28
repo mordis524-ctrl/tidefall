@@ -40,7 +40,7 @@ export function renderSmith(box,ctx){
   const acts=el('div','smithActs');left.append(acts);
   // raise
   const room=h.lvl-(chosen.ilvl||1),one=raisePrice(chosen,1),most=raisePrice(chosen,Math.max(1,room));
-  const step=n=>()=>{const r=raise(h,chosen,n);if(r.error)return ctx.toast(r.error);plate.classList.remove('struck');void plate.offsetWidth;plate.classList.add('struck');for(const [i,d] of [0,210,440].entries())setTimeout(()=>ctx.sfx('smithHit'+(i+1)),d);ctx.changed();setTimeout(()=>{ctx.toast(`${chosen.name}: ${r.from} damage is now ${r.to}`);again();},720);};
+  const step=n=>()=>{const r=raise(h,chosen,n);if (r.error) { ctx.sfx('uiNo|'); return ctx.toast(r.error); }plate.classList.remove('struck');void plate.offsetWidth;plate.classList.add('struck');for(const [i,d] of [0,210,440].entries())setTimeout(()=>ctx.sfx('smithHit'+(i+1)),d);ctx.changed();setTimeout(()=>{ctx.toast(`${chosen.name}: ${r.from} damage is now ${r.to}`);again();},720);};
   acts.append(job('Raise',room>0?`Next level: ${one.scrap} scrap, ${one.gold} gold`:'It is at your level.',room>0?[button('One level',step(1),'cut',(h.scrap||0)<one.scrap||h.gold<one.gold),
     room>1&&button(`All ${room} levels`,step(room),'cut',(h.scrap||0)<most.scrap||h.gold<most.gold)]:[]));
   if(room>1)acts.lastChild.querySelector('span').textContent+=`. All ${room}: ${most.scrap} scrap, ${most.gold} gold`;
@@ -72,7 +72,7 @@ export function renderStall(box,ctx,who){
   const g=looked,n=had(h,who,g.id),gone=g.once&&n,plate=el('div','anvil'),top=el('div','smithTop'),about=el('div','');plate.style.setProperty('--glint','#8fe6de');plate.append(goodPicture(g));top.append(plate,about);left.append(top);
   about.append(el('h3','smithName',g.name),el('p','smithLine',g.note));
   const acts=el('div','smithActs');left.append(acts);
-  acts.append(job(gone?'Yours':`${g.price} gold`,gone?'There was only one.':n?`You’ve had ${n} so far.`:'',[!gone&&button('Buy it',()=>{const r=buy(h,who,g.id);if(r.error)return ctx.toast(r.error);ctx.sfx('coin');ctx.changed();again();ctx.toast(r.text);},'cut go',(h.gold||0)<g.price)]));
+  acts.append(job(gone?'Yours':`${g.price} gold`,gone?'There was only one.':n?`You’ve had ${n} so far.`:'',[!gone&&button('Buy it',()=>{const r=buy(h,who,g.id);if (r.error) { ctx.sfx('uiNo|'); return ctx.toast(r.error); }ctx.sfx('coinsNew|coin');ctx.changed();again();ctx.toast(r.text);},'cut go',(h.gold||0)<g.price)]));
 }
 // Nothing precious breaks by a slip of the hand: the button has to be held while it fills.
 function holdButton(text,off,act){
@@ -87,7 +87,7 @@ export function renderGambler(box,ctx){
   if(!table){
     const g=el('div','offers');
     for(const [what,title,line] of [['weapon','A weapon','Of your kind, at your level.'],['stone','A Tidestone','Any of them, now and then a high rank.']]){const cost=GAMBLER.costBySlot[what],o=el('div','offer');
-      o.append(el('b','',title),el('span','',line),button(`Deal three: ${cost} Sigils`,()=>{const r=deal(h,what,ctx.rng,{kinds:ctx.kinds});if(r.error)return ctx.toast(r.error);ctx.sfx('cardDeal');ctx.changed();again();},'cut go',have<cost));g.append(o);}
+      o.append(el('b','',title),el('span','',line),button(`Deal three: ${cost} Sigils`,()=>{const r=deal(h,what,ctx.rng,{kinds:ctx.kinds});if (r.error) { ctx.sfx('uiNo|'); return ctx.toast(r.error); }ctx.sfx('cardDeal');ctx.changed();again();},'cut go',have<cost));g.append(o);}
     const deck=el('div','deck');deck.setAttribute('aria-hidden','true');for(let i=0;i<3;i++){const c=el('div','back');c.innerHTML=BACK;deck.append(c);}
     felt.append(deck,g,el('p','smithLine','You pick one card, then you see all three.'));return;
   }

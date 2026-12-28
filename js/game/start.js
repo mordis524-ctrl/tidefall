@@ -74,6 +74,7 @@ G.flutter=NEW.butterflyFriend&&!EDIT&&!EDITING&&!LAB?(await import('../butterfly
 G.select=NEW.wanderers&&!EDIT&&!EDITING?(await import('../peace/select.js')).createSelect({scene,camera,player,groundY:WORLD.groundY,sfx}):null;   // PEACE: the first click only picks a peaceful creature
 G.stories=NEW.bossStories&&!EDIT&&!EDITING&&!LAB?(await import('../stories/bossStories.js')).createStories({G,demo:NEW.demo,test:PARAMS.get('bossStory'),
   isFree:()=>G.running&&!G.paused&&!st.dead&&!menuOpen()&&!bossScene.active&&!(G.bannerT>0)&&!titleHolds()&&!coverUp()&&!document.querySelector('dialog[open],#inv.open')&&!document.documentElement.classList.contains('qTalking')&&!enemies.some(e=>!e.dead&&!e.calm&&Math.hypot(e.g.position.x-player.position.x,e.g.position.z-player.position.z)<14)}):null;   // STORIES: who the boss was
+if(NEW.freeSounds&&!EDIT&&!EDITING){const[{createFootsteps},{createFloor},{createMenuSounds}]=await Promise.all([import('../audio/footsteps.js'),import('../audio/floor.js'),import('../audio/menuSounds.js')]);createMenuSounds();G.steps=createFootsteps({G,st,player,heroModel,sfx,floor:await createFloor({G,ZONE})});}   // FREESOUNDS: his feet and the menus (js/data/freeSounds.js)
 G.ambience=G.vale&&ZONE.openVale&&!ZONE.land&&NEW.valeSounds&&!EDIT?(await import('../audio/ambience.js')).createAmbience({player,foes:()=>enemies,demo:NEW.demo,here:()=>G.hero&&!G.film&&!coverUp()&&!document.body.classList.contains('inMenu')}):null;   // VALE SOUNDS: birds, wind and water
 if(NEW.controller)(await import('../controls/padRun.js')).padRun.join(G.pad=(await import('./pad.js')).createPadPlay());   // CONTROLLER: the buttons in the world
 if(NEW.openCamera&&(ZONE.id==='bloomland'||ZONE.id==='newBellwake'/* NEWVALE */||ZONE.id==='hoist'/* HOIST */||NEW.soulDemo&&ZONE.id==='soulArena'/* SOULDEMO */||NEW.openKeep&&!!ZONE.map&&ZONE.id==='drownedKeep')&&!coop.on&&!EDIT&&!EDITING&&!LAB)G.open=(await import('../openCamera/index.js')).createOpen({...GAME,...WORLD,scene,camera,renderer,sfx,coop,NEW,openPause:(await import('../menus.js')).openPause});   // OPENCAM
@@ -161,6 +162,7 @@ function frame(_,hidden){if(!coverUp())/* OPENCAM: behind the loading screen thi
   looks.update(dt,!!G.hero||!!G.showcase,!!G.hero&&G.running&&!G.paused&&!menuOpen());   // LOOKS: worn aura, Class Master NPC
   townCalm();   // TOWNCALM
   heroModel.update(NEW.statusLooks&&G.running&&st.frozen>0&&status.has(HERO,'freeze')?0:dt/* STATUS: stiff in the ice */,{walking:G.heroWalk&&G.running&&!st.dead,speed:1.15*(1+st.ms+bonus('moveSpeed')),swing:st.swing,spin:st.spin});
+  G.steps?.update(G.running&&!G.paused?dt:0);   // FREESOUNDS
   quickDodge?.after(G.running&&!G.paused?dt:0);   // DODGE: his body leans into it, after his own animation
   updateStatusLooks(G.running&&!G.paused?dt:0);   // STATUS
   updateWarGlow(dt,coop.friend&&coop.friendBody?.());weaponLooks.update(dt,{weapon:bossScene.sheathed||heroModel.bare/* TOWNCALM */?null:st.eq.weapon,left:st.two&&!bossScene.sheathed&&!heroModel.bare?st.eq.left:null/* DUAL */,boost:st.spin>0,power:warWeapon()});   // STONEFX: on/off live as stones or weapons change

@@ -42,7 +42,7 @@ export function createPadMenu({ sfx = () => {} } = {}) {
     if (el === cur) return; if (cur?.isConnected && !carry) hover(cur, false); cur = el; legendKey = ''; if (!el) { ring.hidden = true; return; }
     if (scroll) into(el); last = boxOf(el);
     if (carry) { moveTo(el); } else { if (el.focus) el.focus({ preventScroll: true }); hover(el, true); }
-    if (!quiet) sfx('cardTick', { volume: .55 });
+    if (!quiet) sfx('uiMove|cardTick', { volume: .55 });
   }
   function into(el) {   // only the boxes that are meant to be scrolled, never the page itself
     for (let p = el.parentElement; p && p !== root.parentElement; p = p.parentElement) {
@@ -72,7 +72,7 @@ export function createPadMenu({ sfx = () => {} } = {}) {
   function startCarry(el) {
     const r = boxOf(el), x = (r.left + r.right) / 2, y = (r.top + r.bottom) / 2; hover(el, false); fire(el, point('pointerdown', x, y)); dispatchEvent(point('pointermove', x, y - 12));
     if (!doc.querySelector('.dragGhost')) { dispatchEvent(point('pointercancel', x, y)); return; }
-    carry = { el, x, y }; const list = things(); cur = null; if (!list.length) return endCarry(false); choose(list.find(e => e.matches('.socket:not(.full)')) || list[0], { quiet: true }); sfx('pickup');
+    carry = { el, x, y }; const list = things(); cur = null; if (!list.length) return endCarry(false); choose(list.find(e => e.matches('.socket:not(.full)')) || list[0], { quiet: true }); sfx('itemNew|pickup');
   }
   const moveTo = el => { const r = boxOf(el); carry.x = (r.left + r.right) / 2; carry.y = (r.top + r.bottom) / 2; dispatchEvent(point('pointermove', carry.x, carry.y)); };
   function endCarry(drop) { const c = carry; carry = null; again.id = ''; last = c.el.isConnected ? boxOf(c.el) : last; cur = null; dispatchEvent(point(drop ? 'pointerup' : 'pointercancel', c.x, c.y)); again(); }
@@ -92,7 +92,7 @@ export function createPadMenu({ sfx = () => {} } = {}) {
   }
   function write(el) { if (el.type === 'password') return; const from = { win, root }; board.open(el, () => { win = from.win; root = from.root; cur = null; last = boxOf(el); again.id = nameOf(el); const go = el.closest('.opName')?.querySelector('.opGo'); again(); if (go) choose(go, { quiet: true }); }); }
   function back() {
-    if (win.stay && !board.on) return; sfx('ribbon');
+    if (win.stay && !board.on) return; sfx('uiBack|ribbon');
     if (board.on) return board.close();
     if (win.back) { const b = [...root.querySelectorAll(win.back)].find(e => seen(e) && !e.disabled); if (b) click(b); return; }
     if (root.localName === 'dialog') { const e = new Event('cancel', { cancelable: true }); if (root.dispatchEvent(e) && root.open) root.close(); return; }
@@ -106,7 +106,7 @@ export function createPadMenu({ sfx = () => {} } = {}) {
   }
   function turnPage(q, by) {
     const all = [...root.querySelectorAll(q)].filter(seen), on = all.findIndex(isOn); if (all.length < 2) return false;
-    const next = all[(Math.max(0, on) + by + all.length) % all.length]; if (cur) hover(cur, false); cur = null; last = null; again.id = ''; click(next); sfx('cardTick'); choose(first(things().filter(e => !e.matches(q))), { quiet: true }); return true;
+    const next = all[(Math.max(0, on) + by + all.length) % all.length]; if (cur) hover(cur, false); cur = null; last = null; again.id = ''; click(next); sfx('uiMove|cardTick'); choose(first(things().filter(e => !e.matches(q))), { quiet: true }); return true;
   }
   let scroller = null, scrollAt = -9;
   function scrollBy(y, dt, now) {

@@ -37,7 +37,7 @@ export function createHero(D, lift) {
 
   // ---------- Breaker: up, a blink of nothing, down ----------
   function leap() {
-    const L = A.leap, w = aim(L.range); let far = w.e ? Math.max(0, w.d - size(w.e) - L.gap) : 2.6; far = Math.min(far, L.range); player.rotation.y = w.a; hold(); O().body.play('jump', .5, { stay: true }); sfx('jump', { volume: .7 }); sfx('swing', { volume: .5, pitch: .7 });
+    const L = A.leap, w = aim(L.range); let far = w.e ? Math.max(0, w.d - size(w.e) - L.gap) : 2.6; far = Math.min(far, L.range); player.rotation.y = w.a; hold(); O().body.play('jump', .5, { stay: true }); sfx('jumpNew|jump', { volume: .7 }); sfx('swingNew|swing', { volume: .5, pitch: .7 });
     now = { kind: 'leap', t: 0, x: P.x, z: P.z, X: P.x + Math.sin(w.a) * far, Z: P.z + Math.cos(w.a) * far, swung: false }; bits.spray('dust', P.x, .15, P.z, 5, COLORS.sand, { speed: 2.2, up: 1, size: .5, life: .5, pull: 1 });
   }
   function leaping(n) {
@@ -55,12 +55,12 @@ export function createHero(D, lift) {
   }
   // ---------- Late Cut: through all of them, and only then does it hurt ----------
   function dash() {
-    const S = A.dash, w = aim(S.long), far = w.e ? Math.min(S.most, Math.max(S.long * .6, w.d + size(w.e) + S.past)) : S.long; player.rotation.y = w.a; hold(); O().body.play('light1', .5); sfx('quickDash', { volume: 1 }); sfx('swing', { volume: .8, pitch: 1.35 }); feel(.2, .5, 70); if (late) lands();
+    const S = A.dash, w = aim(S.long), far = w.e ? Math.min(S.most, Math.max(S.long * .6, w.d + size(w.e) + S.past)) : S.long; player.rotation.y = w.a; hold(); O().body.play('light1', .5); sfx('dodgeNew|quickDash', { volume: 1 }); sfx('swingNew|swing', { volume: .8, pitch: 1.35 }); feel(.2, .5, 70); if (late) lands();
     now = { kind: 'dash', t: 0, x: P.x, z: P.z, X: P.x + Math.sin(w.a) * far, Z: P.z + Math.cos(w.a) * far, a: w.a }; late = { t: 0, x: P.x, z: P.z, hit: new Map(), done: false, a: w.a }; st.invuln = Math.max(st.invuln, S.safe); swift = 0; streak.m.visible = true; bits.spray('dust', P.x, .15, P.z, 6, COLORS.sand, { speed: 2, up: 1, size: .55, life: .5, pull: 1, dir: [-Math.sin(w.a) * 3, -Math.cos(w.a) * 3] });
   }
   function dashing(n) {
     const S = A.dash, k = Math.min(1, n.t / S.seconds), q = 1 - (1 - k) ** 1.6, was = { x: P.x, z: P.z }; go(n.x + (n.X - n.x) * q, n.z + (n.Z - n.z) * q);
-    for (const e of powers.foes()) { if (late.hit.has(e)) continue; const dx = P.x - was.x, dz = P.z - was.z, l = Math.hypot(dx, dz) || 1, u = Math.min(1, Math.max(0, ((at(e).x - was.x) * dx + (at(e).z - was.z) * dz) / (l * l))); if (Math.hypot(at(e).x - was.x - dx * u, at(e).z - was.z - dz * u) > S.wide + size(e)) continue; late.hit.set(e, (late.hit.size % 2 ? -1 : 1) * (.5 + .5 * Math.random())); sfx('swing', { volume: .5, pitch: 1.6 }); bits.spray('wisp', at(e).x, tall(e) * .55, at(e).z, 4, VIOLET, { speed: 1.4, up: 1, size: .12, life: .4, pull: 0 }); }
+    for (const e of powers.foes()) { if (late.hit.has(e)) continue; const dx = P.x - was.x, dz = P.z - was.z, l = Math.hypot(dx, dz) || 1, u = Math.min(1, Math.max(0, ((at(e).x - was.x) * dx + (at(e).z - was.z) * dz) / (l * l))); if (Math.hypot(at(e).x - was.x - dx * u, at(e).z - was.z - dz * u) > S.wide + size(e)) continue; late.hit.set(e, (late.hit.size % 2 ? -1 : 1) * (.5 + .5 * Math.random())); sfx('swingNew|swing', { volume: .5, pitch: 1.6 }); bits.spray('wisp', at(e).x, tall(e) * .55, at(e).z, 4, VIOLET, { speed: 1.4, up: 1, size: .12, life: .4, pull: 0 }); }
     late.X = P.x; late.Z = P.z; if (n.t > S.seconds + .06) letGo();
   }
   function lands() {
@@ -74,7 +74,7 @@ export function createHero(D, lift) {
   function hanging(dt) {
     const S = A.hang, B = blades; B.t += dt; if (B.t > S.at[2] + .12 && (B.asked || B.t > S.lasts) && B.set < 0) { B.set = 0; if (!B.asked) B.share = S.last; }
     B.list.forEach((q, i) => {
-      if (!q.on && !q.gone && B.t >= S.at[i]) { q.on = true; q.cut.m.visible = true; q.cut.m.position.set(q.x, q.y, q.z); q.cut.u.bend.value = .42; q.cut.u.grow.value = 0; if (i === 1) O().body.play('light1', .34); if (i === 2) O().body.play('light3', .52); sfx('swing', { volume: .8, pitch: .85 + i * .16 }); near(q, S.r * .75, e => powers.hit(e, S.nick, { by: 'hero', from: P, weight: 'light', stun: .15 })); }
+      if (!q.on && !q.gone && B.t >= S.at[i]) { q.on = true; q.cut.m.visible = true; q.cut.m.position.set(q.x, q.y, q.z); q.cut.u.bend.value = .42; q.cut.u.grow.value = 0; if (i === 1) O().body.play('light1', .34); if (i === 2) O().body.play('light3', .52); sfx('swingNew|swing', { volume: .8, pitch: .85 + i * .16 }); near(q, S.r * .75, e => powers.hit(e, S.nick, { by: 'hero', from: P, weight: 'light', stun: .15 })); }
       if (!q.on) return; q.t += dt; const u = q.cut.u; u.time.value = D.clock; u.grow.value = Math.min(1, q.t / .09); q.cut.m.scale.setScalar(S.size * .5 * (1 + .03 * Math.sin(D.clock * 5 + i * 2))); const dying = S.lasts - B.t < 1.2 && B.set < 0 ? .6 + .4 * Math.sin(D.clock * 22) : 1; u.wide.value = .13 + .015 * Math.sin(D.clock * 9 + i); u.a.value = .92 * dying * (D.foes.winding ? .75 : 1);
       if (B.set >= 0) { if (B.set >= i * S.one) pop(q, i); }
     });

@@ -78,11 +78,21 @@ function loadRecordings(c, priority) {
   recorded.clear(); const all = [];
   for (const [name, s] of Object.entries(SOUNDS_DATA)) if (s.here) for (const f of s.files) {
     all.push(fetch(f, { priority }).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then(b => c.decodeAudioData(b))
-      .then(b => { if (!recorded.has(name)) recorded.set(name, []); recorded.get(name).push(b); })
+      .then(b => { if (s.free) starts.set(b, startOf(b)); if (!recorded.has(name)) recorded.set(name, []); recorded.get(name).push(b); })
       .catch(() => { /* missing or broken file: the code sound plays */ }));
   }
   return all;
 }
+// FREESOUNDS: some browsers put a moment of silence in front of an MP3, so each file is played from where its sound begins. Never the same take twice in a row
+const starts = new WeakMap(), lastTake = {}, crowds = {};
+function startOf(b) { const d = b.getChannelData(0); let top = 0; for (let i = 0; i < d.length; i++) top = Math.max(top, Math.abs(d[i])); let i = 0; while (i < d.length && Math.abs(d[i]) < top * .02) i++; return Math.max(0, i / b.sampleRate - .001); }
+function playFree(name, list, s, more) {
+  let i = Math.floor(Math.random() * list.length); if (list.length > 1 && i === lastTake[name]) i = (i + 1 + Math.floor(Math.random() * (list.length - 1))) % list.length; lastTake[name] = i;
+  const src = ctx.createBufferSource(); src.buffer = list[i]; src.playbackRate.value = vary(1, s.pitch) * (more?.pitch ?? 1); src.connect(out); src.start(ctx.currentTime + when, starts.get(list[i]) || 0);
+}
+// 'hitNew|hit' = the new sound if it is there, else the old one
+const pickName = name => { const i = name.indexOf('|'); return i < 0 ? name : recorded.get(name.slice(0, i))?.length ? name.slice(0, i) : name.slice(i + 1); };
+function crowded(s, now) { if (!s?.crowd) return false; const [id, most, within] = s.crowd, L = crowds[id] = (crowds[id] || []).filter(t => now - t < within); if (L.length >= most) return true; L.push(now); return false; }
 function playRecording(list, s) {
   const src = ctx.createBufferSource(), g = ctx.createGain(); src.buffer = list[Math.floor(Math.random() * list.length)];
   src.playbackRate.value = vary(1, s.pitch ?? 0); g.gain.value = 1; src.connect(g); g.connect(out); src.start(ctx.currentTime + when);
@@ -488,19 +498,21 @@ const GAP = { boneRise: .07, boneCrumble: .08, evolveTick: .03, iceSpike: .07, i
 const last = {};
 
 // more = changes for this one time, in the words of js/data/sounds.js: sfx('roar', { big: true, echo: .5, duck: 1.5 })
+let count = 0; export const soundCount = () => count, lastSound = { name: '', at: -1e9 };   // FREESOUNDS: has anything been heard since? (js/audio/menuSounds.js)
 let quiet = false; export const hush = on => { quiet = on; };   // SCENE VIEWER: silent while a scene is run up to a moment
 export function sfx(name, more) {
+  if (name) name = pickName(name);   // FREESOUNDS
   if (quiet || !ctx || vol <= 0 || (!SOUNDS[name] && !recorded.has(name))) return;
   const now = ctx.currentTime;
-  if (now - (last[name] ?? -1) < (GAP[name] ?? .03)) return;
-  last[name] = now;
+  if (now - (last[name] ?? -1) < (SOUNDS_DATA[name]?.gap ?? GAP[name] ?? .03) || crowded(SOUNDS_DATA[name], now)) return;
+  last[name] = now; count++; lastSound.name = name; lastSound.at = performance.now();
   try { make(name, more); } catch (e) { /* never let sound break the game */ }
 }
 function make(name, more) {
-  const s = more ? { ...SOUNDS_DATA[name], ...more } : SOUNDS_DATA[name], list = recorded.get(name);
+  const own = SOUNDS_DATA[name], s = more ? { ...own, ...more, ...(own?.free ? { volume: own.volume * (more.volume ?? 1), pitch: own.pitch } : {}) } : own, list = recorded.get(name);
   out = pathFor(!list?.length && s?.code ? { ...s, volume: s.code * (more?.volume ?? 1) } : s, s?.seconds ?? 3);
   if (s?.duck) duckFor(s.duck);
-  if (list?.length) playRecording(list, s); else SOUNDS[name]();
+  if (s?.free) playFree(name, list, s, more); else if (list?.length) playRecording(list, s); else SOUNDS[name]();
   out = bus.master;
 }
 // CHECKS: makes sounds without speakers and hands back the samples, so loudness, clipping and length can be measured
@@ -510,11 +522,12 @@ export async function renderSound(what, seconds = 5, rate = 44100, code = false)
   const was = { ctx, bus, noiseBuf, vol, out };
   try {
     test = true; vol = 1; ctx = off; bus = wire(off); noiseBuf = hiss(off);
-    for (const [name, at] of typeof what === 'string' ? [[what, 0]] : what) { when = at; make(name); }
+    for (const [name, at] of typeof what === 'string' ? [[what, 0]] : what) { when = at; make(pickName(name)); }
   } finally { ({ ctx, bus, noiseBuf, vol, out } = was); when = 0; test = false; }
   return off.startRendering();
 }
 export const soundNames = () => Object.keys(SOUNDS);
+export const hasRecording = name => recorded.get(name)?.length || 0;   // how many of its files are here (free-sounds-test.html)
 
 export function cycleVolume() {
   init();

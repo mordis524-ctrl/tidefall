@@ -77,7 +77,7 @@ export function createPadPlay() {
       if (peace.on) return;   // TOWNCALM
       const b = button(); if (b && quiet()) { b.click(); return; } if (use) { use.run(); useT = 0; return; }
       attack = true; const B = basicAttack(), t = aimer.target;
-      if (!B.bolt && st.atkCd <= 0 && st.spin <= 0 && !st.dodge && !st.jump && (!t || dist(t.g.position.x, t.g.position.z) > AIM.chase)) { st.atkCd = B.intervalSeconds * .7; st.swing = .25; sfx('swing', { volume: .6 }); }   // nobody there: he swings all the same, so the button always answers
+      if (!B.bolt && st.atkCd <= 0 && st.spin <= 0 && !st.dodge && !st.jump && (!t || dist(t.g.position.x, t.g.position.z) > AIM.chase)) { st.atkCd = B.intervalSeconds * .7; st.swing = .25; sfx('swingNew|swing', { volume: .6 }); }   // nobody there: he swings all the same, so the button always answers
     },
     dodge: () => { if (st.spin <= 0 || G.kit.S) cast('S', place(G.kit.S)); }, potion: drink,
     pause: () => { if (!st.dead || coop.on) openPause(); }, map: () => key('Tab', 'Tab', {}, document.body), bag: () => hubKey('bag'), journal: () => key('KeyJ', 'j', {}, document.body),

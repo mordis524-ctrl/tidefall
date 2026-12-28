@@ -106,11 +106,11 @@ const HEAR = {
     const a = { id, rank, radiusM, durationSeconds }, f = coop.friend; if (!f) return;
     if (k === 'R' && ultimateOf({ id, weight: 'ultimate' })) { if (buffSeconds) friendRallies(buffSeconds); return; }
     if (!BY_HAND.has(ABILITIES[id]?.effect)) { view.model.ability(id, durationSeconds); return; }
-    if (k === 'E') sfx('jump'); else visuals.cast(k === 'S' ? 'Space' : k, view.root, a, ang);
+    if (k === 'E') sfx('jumpNew|jump'); else visuals.cast(k === 'S' ? 'Space' : k, view.root, a, ang);
     if (k === 'Q') sfx('cleave'); if (k === 'W') sfx('spin'); if (k === 'R') sfx('warcry');
     view.model.ability(a.id, a.durationSeconds);
   },
-  land(rank, radiusM) { if (coop.friend) { sfx('land'); visuals.cast('E', view.root, { rank, radiusM }); } },
+  land(rank, radiusM) { if (coop.friend) { sfx('landBig|land'); visuals.cast('E', view.root, { rank, radiusM }); } },
   fx(...a) { if (coop.friend) looks.hear(...a); },
   ...STATUS_HEARS,   // STATUS: what the friend's hero has, and what they did to an enemy (js/game/statuses.js)
   gear(w) { wear(w); },

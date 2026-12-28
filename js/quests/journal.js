@@ -16,7 +16,7 @@ export function createJournal({book,hero,now=()=>({}),sfx=()=>{},track=()=>{},pa
   x.type='button';x.setAttribute('aria-label','Close');x.innerHTML=icon('close');sheet.tabIndex=-1;sheet.append(art,nav,x,body);box.append(sheet);root.append(box);
   let page='stories',pick=null;
   const tabs={stories:'Stories',guilds:'Guilds and factions'};
-  for(const [id,name] of Object.entries(tabs)){const b=el('button','',name);b.type='button';b.dataset.page=id;b.setAttribute('role','tab');b.onclick=()=>{sfx('turn');page=id;paint();draw();};nav.append(b);}
+  for(const [id,name] of Object.entries(tabs)){const b=el('button','',name);b.type='button';b.dataset.page=id;b.setAttribute('role','tab');b.onclick=()=>{sfx('uiClick|turn');page=id;paint();draw();};nav.append(b);}
   nav.setAttribute('role','tablist');
   // pages that belong to somebody else (pages() -> [{name, open()}]): the journal closes, then theirs opens
   const others=()=>{for(const b of nav.querySelectorAll('.qOther'))b.remove();for(const p of pages()){const b=el('button','qOther',p.name);b.type='button';b.onclick=()=>{box.addEventListener('close',()=>p.open(),{once:true});api.close();};nav.append(b);}};
@@ -58,7 +58,7 @@ export function createJournal({book,hero,now=()=>({}),sfx=()=>{},track=()=>{},pa
       for(const q of g.list){const r=record(hero,q.id),b=el('button',r.out?'done':'');b.type='button';b.dataset.id=q.id;if(q.id===pick)b.setAttribute('aria-current','true');
         const dot=el('i','qLamp'+(r.out?' out':''));b.append(dot,el('span','',q.name));
         if(!r.out&&q.id===hero.questsTracked)b.append(el('small','','Following'));
-        b.onclick=()=>{pick=q.id;sfx('cardTick');draw(true);};list.append(b);}}
+        b.onclick=()=>{pick=q.id;sfx('uiClick|cardTick');draw(true);};list.append(b);}}
     // the story itself: a string of lamps, one for every step, the last one lit
     const q=book.quests.get(pick),r=record(hero,pick),giver=book.people.get(q.giver),head=el('h2','',q.name);
     tale.append(head);const sub=[q.kind==='guild'?GUILDS[q.guild]?.name:BOOK.lands[q.land],giver&&'told by '+giver.name].filter(Boolean).join(', ');tale.append(el('p','qFrom',sub));
@@ -84,8 +84,8 @@ export function createJournal({book,hero,now=()=>({}),sfx=()=>{},track=()=>{},pa
   addEventListener('resize',()=>{if(box.open){paint();draw(true);}});
   const api={
     get on(){return box.open;},
-    open(p){if(p)page=p;if(!box.open){pause(true);box.showModal();document.documentElement.classList.add('qReading');sfx('turn');}others();paint();draw();sheet.focus();for(const p of pads)if(!p.complete)p.onload=()=>box.open&&paint();},
-    close(){if(box.open){box.close();sfx('turn');}},
+    open(p){if(p)page=p;if(!box.open){pause(true);box.showModal();document.documentElement.classList.add('qReading');sfx('uiOpen|turn');}others();paint();draw();sheet.focus();for(const p of pads)if(!p.complete)p.onload=()=>box.open&&paint();},
+    close(){if(box.open){box.close();sfx('uiClose|turn');}},
     refresh(){if(box.open)draw(true);},
     dispose(){if(box.open)box.close();box.remove();}
   };

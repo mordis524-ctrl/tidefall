@@ -1,0 +1,39 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tidefall: old and new sounds</title>
+<script>/* the switch, for this page only: both kinds of sounds are needed here */ if (!/freeSounds/.test(location.search)) history.replaceState(null, '', location.pathname + '?new=freeSounds');</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=Nunito:wght@600;800&display=swap">
+<style>
+  :root { color-scheme: dark; } * { box-sizing: border-box; }
+  body { margin: 0; background: #0b2238 linear-gradient(#12395a, #081a2c 70vh) no-repeat; color: #eaf6f4; font: 600 19px/1.4 Nunito, system-ui, sans-serif; -webkit-text-size-adjust: 100%; }
+  main { max-width: 680px; margin: 0 auto; padding: 20px 14px 60px; }
+  h1, h2 { font-family: Fraunces, Georgia, serif; font-weight: 600; color: #ffd98a; margin: 0; } h1 { font-size: 30px; line-height: 1.15; } h2 { font-size: 23px; margin: 30px 0 6px; }
+  p { margin: 10px 0; } .bar { position: sticky; top: 0; z-index: 2; background: #0d2b46; border: 1px solid #3f8f95; border-radius: 14px; padding: 10px 14px; margin: 14px 0 0; }
+  .bar label { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; } input[type=range] { flex: 1 1 150px; height: 34px; accent-color: #62d8c4; } #state { display: block; font-size: 17px; color: #a9d8d6; }
+  .row { display: grid; grid-template-columns: 1fr auto auto; gap: 10px; align-items: center; padding: 11px 0; border-bottom: 1px solid #ffffff1f; } .row small { display: block; font-size: 16px; font-weight: 600; color: #a9d8d6; }
+  button { min-width: 78px; min-height: 54px; border-radius: 12px; border: 2px solid #62d8c4; background: #14466a; color: #fff; font: 800 19px Nunito, system-ui, sans-serif; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  button.new { border-color: #ffd98a; background: #5a4517; } button:active, button.on { background: #62d8c4; color: #06202e; } button.new:active, button.new.on { background: #ffd98a; } button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  button:disabled { opacity: .55; border-style: dashed; background: none; color: #cfe3e3; }
+</style>
+<main>
+  <h1>Old and new sounds</h1>
+  <p>Press Old, then New. Press New a few times: most of them have several takes.</p>
+  <div class="bar"><label>Loudness here <input id="loud" type="range" min="1" max="8" step=".5" value="4" aria-label="Loudness on this page"></label><span id="state" role="status">Loading the sounds...</span></div>
+  <p><small>The slider makes old and new louder by the same amount, only on this page. Hear nothing? Turn the volume up, and turn off silent mode on an iPhone.</small></p>
+  <div id="list"></div>
+</main>
+<script type="module">
+import { sfx, fetchSounds, hasRecording, mixOut, setVolume } from './js/audio.js';
+import { FREE } from './js/data/freeSounds.js';
+import { ROWS } from './js/data/freeSoundsTest.js';
+const list = document.getElementById('list'), loud = document.getElementById('loud'), state = document.getElementById('state'), buttons = [];
+fetchSounds();
+const level = () => { const out = mixOut(); if (out) out.gain.value = +loud.value; }; loud.addEventListener('input', level);
+let run = 0; function play(b, name, o = {}) { const me = ++run; setVolume(1); level(); b.classList.add('on'); setTimeout(() => b.classList.remove('on'), 180); const again = i => { if (me !== run) return; sfx(name, { volume: o.volume ?? 1 }); if (i + 1 < (o.times || 1)) setTimeout(again, o.every, i + 1); }; again(0); }
+for (const [title, rows] of ROWS) {
+  const h = document.createElement('h2'); h.textContent = title; list.append(h);
+  for (const r of rows) {
+    const div = document.createElement('div'), what = document.createElement('div'), small = document.createElement('small'), a = document.createElement('button'), b = document.createElement('button'); div.className = 'row'; what.textContent = r.name; small.textContent = r.tell; what.append(small);
+    a.textContent = r.old ? 'Old' : 'None'; a.disabled = !r.old; a.setAttribute('aria-label', r.old ? r.name + ', old' : r.name + ': there was no old one'); a.onclick = () => play(a, r.old, r); b.textContent = 'New'; b.className = 'new'; b.disabled = true; b.setAttribute('aria-label', r.name + ', new'); b.onclick = () => play(b, r.id + '|', r); buttons.push([b, r.id]); div.append(what, a, b); list.append(div);
+  }
+}
+const t0 = Date.now(), timer = setInterval(() => { let left = 0; for (const [b, id] of buttons) { b.disabled = hasRecording(id) < FREE[id].files.length && !(Date.now() - t0 > 15000 && hasRecording(id)); if (hasRecording(id) < FREE[id].files.length) left++; } state.textContent = left ? Date.now() - t0 > 15000 ? left + ' sounds could not be loaded. Reload the page.' : 'Loading the sounds...' : 'All sounds are ready.'; if (!left) clearInterval(timer); }, 150);
+</script></html>

@@ -1,0 +1,22 @@
+// FREE SOUNDS in the real game: what is heard when he swings, hits, jumps, picks up, walks through a door and opens windows. Prints the names in order.
+//   node tools/free-sounds/game.mjs [switches, default freeSounds; none = the old sounds]
+import { open } from '../speed/harness.mjs'; import path from 'path'; import { fileURLToPath } from 'url';
+const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'), sw = process.argv[2] === 'none' ? '' : ',' + (process.argv[2] || 'freeSounds');
+const G = await open(REPO, '?play&zone=newBellwake&lvl=10&spot=tavern&gear=all&noarrival&new=nearAll,packHits,lowBlade,tavernRoom' + sw, { w: 640, h: 360 }), p = G.p; await G.load(400); await p.keyboard.press('ShiftLeft');
+await p.evaluate(async () => { window.I = await import('/js/game/index.js'); window.A = await import('/js/audio.js'); I.G.godMode = true; window.names = []; let n = ''; Object.defineProperty(A.lastSound, 'name', { get: () => n, set: v => { n = v; names.push(v); } }); });
+const step = async (n, wait = 0) => { for (let i = 0; i < n; i += 4) { await p.evaluate(() => { window.__draw = false; for (let i = 0; i < 4; i++) __pump(16.667); }); await p.waitForTimeout(wait || 40); } };
+const heard = async what => console.log(what.padEnd(26), (await p.evaluate(() => names.splice(0).join(' '))) || '-');
+await p.waitForTimeout(1500); await step(40); await heard('standing'); await p.waitForTimeout(1300);
+const H = await p.evaluate(() => { const h = I.G.open?.land.houses?.[0]; return h && { at: h.at, turn: h.turn || 0, d: h.doors[0], w: h.walls[h.doors[0].wall] }; });
+if (H) { const m = (H.d.from + H.d.to) / 2, spot = off => { const u = H.w.along === 'x' ? m : H.w.at + off, v = H.w.along === 'x' ? H.w.at + off : m, c = Math.cos(H.turn), s = Math.sin(H.turn); return [H.at[0] + u * c + v * s, H.at[1] - u * s + v * c]; };
+  const to = (x, z) => p.evaluate(([x, z]) => { I.player.position.x = x; I.player.position.z = z; }, [x, z]); for (const k of [1.2, .8, .4, 0, -.4, -.9, -1.6, -2.4]) { await to(...spot(k)); await step(4); } await heard('through the door, one way'); await p.waitForTimeout(1300); for (const k of [-1.6, -.9, -.4, 0, .4, .9, 1.6, 2.4]) { await to(...spot(k)); await step(4); } await heard('and back'); }
+await p.evaluate(() => { const P = I.player.position; P.x = 10; P.z = 96; }); await step(20); await heard('put on the meadow');
+await p.keyboard.press('Space'); await step(60); await heard('Space'); await p.evaluate(() => { I.G.open.jump.press(); I.G.open.jump.release(); }); await step(70); await heard('a jump');
+await p.evaluate(() => { const P = I.player.position; for (let i = 0; i < 5; i++) I.makeEnemy('crab', P.x + Math.sin(i * .5 - 1) * 1.7, P.z + Math.cos(i * .5 - 1) * 1.7); for (const e of I.enemies) { e.spawn = 1; e.hp = e.max = 1e6; } }); await step(12); await p.evaluate(() => names.splice(0));
+for (let i = 0; i < 6; i++) { await p.evaluate(() => { I.G.open.fight.press(); I.G.open.fight.release(); }); await step(22, 60); } await heard('six swings at five crabs');
+await p.evaluate(() => { for (const e of I.enemies) if (!e.dead) I.damageEnemy(e, 1, I.player.position, 0); }); await heard('five hit in one moment');
+await p.evaluate(() => { for (const e of [...I.enemies]) { e.hp = 1; I.damageEnemy(e, 50, I.player.position, 0); } }); await step(90); await heard('they fall, coins');
+await p.evaluate(() => I.toggleInv(true)); await step(24); await p.waitForTimeout(200); await heard('the Bag opens'); await p.evaluate(() => { document.querySelector('#bag .slot:not(.empty)')?.dispatchEvent(new MouseEvent('dblclick', { bubbles: true })); }); await step(24); await p.waitForTimeout(150); await heard('another weapon');
+const tab = await p.$('#hubTabs button:nth-child(2)'); if (tab) { await tab.hover({ force: true }).catch(() => {}); await step(16); await heard('mouse over a tab'); await tab.click({ force: true }).catch(() => {}); await step(16); await heard('a click on it'); }
+await p.evaluate(() => I.toggleInv(false)); await step(24); await p.waitForTimeout(250); await heard('the Bag closes'); await p.keyboard.press('Escape'); await step(24); await p.waitForTimeout(250); await heard('Escape: pause'); await p.click('#pResume', { force: true }).catch(() => {}); await step(24); await p.waitForTimeout(250); await heard('Resume');
+console.log([...new Set(G.errs)].slice(0, 6).join('\n').slice(0, 900) || 'no errors'); await G.close();

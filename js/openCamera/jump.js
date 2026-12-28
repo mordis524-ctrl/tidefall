@@ -15,7 +15,7 @@ export function createJump(O) {
   const cover = document.createElement('div'); cover.id = 'ocDark'; document.body.append(cover);
   const ok = (x, z) => walkable(x, z) && H.clearAt(x, z) > .05, can = () => O.playing && !st.jump && !st.dodge && !(st.frozen > 0) && !(st.gather > 0) && st.spin <= 0 && lift.air == null && (!lift.hero.under || !!W.tunnels);
   function begin() { O.fight.breakOff(); air = true; hit = false; hang = slide = scrape = edge = 0; goal = null; if (!safe || Math.hypot(safe.x - P.x, safe.z - P.z) > 10) safe = { x: P.x, z: P.z, y: lift.heroY }; y = floor = start = lift.heroY; G.moving = false; O.vale.clearSeat?.(); if (O.keep?.deep) O.keep.leave(); }
-  function off() { begin(); const s = moveDir(), v = 6.5 * (1 + (st.ms || 0)); vy = UP * J.up; vx = s ? s.x * v : 0; vz = s ? s.z * v : 0; O.body.play('jump', .6, { stay: true }); sfx('jump', { volume: .55 }); }
+  function off() { begin(); const s = moveDir(), v = 6.5 * (1 + (st.ms || 0)); vy = UP * J.up; vx = s ? s.x * v : 0; vz = s ? s.z * v : 0; O.body.play('jump', .6, { stay: true }); sfx('jumpNew|jump', { volume: .55 }); }
   // HOMES: is a building or a tall rock in between? Then he may not slide there, he would go right through it
   function through(x, z, X, Z, top) { const n = Math.ceil(Math.hypot(X - x, Z - z) / .4); for (let i = 1; i < n; i++) if (rock(x + (X - x) * i / n, z + (Z - z) * i / n) > top + 1.5) return true; return false; }
   // the nearest place he can stand: lower than here and the way he is going, if there is one; never one that lifts him back up
@@ -34,7 +34,7 @@ export function createJump(O) {
   }
   function down() {
     if (O.keep?.deep && !st.dead && (O.keep.fallsBack(start - y) || !O.keep.allowed())) return pulled();   // NEWKEEP
-    const far = start - y, cost = hurtBy(far); air = false; lift.air = null; since = 0; P.y = game.groundY(P.x, P.z); O.body.play('land', far > F.free ? .5 : .3); sfx('land', { volume: far > F.free ? .9 : .4 }); burst(P.x, .15, P.z, new THREE.Color(1.2, 1.1, .9), far > F.free ? 16 : 6);
+    const far = start - y, cost = hurtBy(far); air = false; lift.air = null; since = 0; P.y = game.groundY(P.x, P.z); O.body.play('land', far > F.free ? .5 : .3); sfx(far > F.free ? 'landBig|land' : 'landSoft|land', { volume: far > F.free ? .9 : .4 }); burst(P.x, .15, P.z, new THREE.Color(1.2, 1.1, .9), far > F.free ? 16 : 6);
     if (far > F.free) G.shake = Math.max(G.shake, .10 + .25 * cost); if (cost && !st.dead) harm(cost); if (early < J.early && can()) off();
   }
   // armor, shields and a dodge don't help against the ground. What saves a hero from death (js/items/markCombat.js) still may
@@ -59,7 +59,7 @@ export function createJump(O) {
   const me = {
     get air() { return air; }, get y() { return y; }, get floor() { return floor; }, get dark() { return fall > 0; }, get safe() { return safe; }, get sliding() { return !!goal; }, get goal() { return goal; }, get fell() { return start - y; },
     press() { held = true; early = 0; if (!air && can()) off(); }, release() { held = false; if (air && vy > 0) vy *= J.short; },
-    strike() { if (hit || fall) return; hit = true; hang = J.hang; O.body.swing('airLight', .46); setTimeoutGame(.12, () => air && O.fight.airHit('airLight', player.rotation.y)); sfx('swing'); },
+    strike() { if (hit || fall) return; hit = true; hang = J.hang; O.body.swing('airLight', .46); setTimeoutGame(.12, () => air && O.fight.airHit('airLight', player.rotation.y)); sfx('swingNew|swing'); },
     reset() { pull = 0; air = false; lift.air = bath = null; fall = edge = 0; lying = null; cover.style.opacity = 0; safe = null; },
     step(dt) {
       early += dt; since += dt; soon(dt); target(dt);

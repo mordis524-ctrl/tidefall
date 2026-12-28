@@ -2,6 +2,14 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2026-12-28 - Claude (Opus 5.6): free recorded sounds by Kenney, on main, off (`freeSounds`)
+- **New:** 67 short recordings (183 KB, CC0) for the hero's steps on five floors, hit, critical, block, swing, dodge, jump, two landings, coins, picking up, gear, house doors and all menus. The old sounds stay as the backup: `sfx('hitNew|hit')`. docs/FREE_SOUNDS.md.
+- **Checked:** loudness of each against the old one, every step within 17 ms of the foot touching the ground (Warrior, Halfstorm), no steps in the air, never the same take twice, crowd limit, every button of free-sounds-test.html on a phone-sized screen, a scripted walk (tools/free-sounds/game.mjs), built too late 0, adblock clean, nothing downloaded with the switch off.
+- **Not checked:** nobody has LISTENED to anything. Safari and Firefox, a controller, two players, heroes other than the Warrior.
+- **Louder than before on purpose:** swing, jump, picking up, gear and clicks were under the music.
+- **Needs owner review, older bugs found on the way, not touched:** 1. On Hoist every jump stops the game (`wall?.blocked is not a function`, js/openCamera/jump.js:72; js/zones/hoist.js line 9 gives `H.rocks` without `blocked` and `nudge`). 2. js/openCamera/fight.js:59 plays hitHeavy with `pitch: 1.28`, which js/audio.js reads as "vary by 128%", so light hits come out at a random speed.
+- **Next:** his answers (top of docs/TEST_LINKS.md).
+
 ## 2026-12-28 (early morning) - Claude (Opus 5.6): Nell has her real body and her wave, on main, off (`soulDemo`)
 - **New:** the owner's Meshy model on the heroes' skeleton, an oar cut from his picture, the wave cape, her powers tied to it, a new portrait. js/soulDemo/ soulBody, soulPaint, nellWave, strokes; js/data/soulBodies.js. Read docs/SOUL_DEMO.md, "Nell's own body". Wick's body goes in the same way.
 - **Unchanged:** damage, timing, buttons, rings, his swings and dodge, the camera, the enemies.

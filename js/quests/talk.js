@@ -98,7 +98,7 @@ export function createTalk({sfx=()=>{},root=document.body}={}){
   }
   function next(){
     if(!o||out)return;if(busy){voice?.skip();return;}
-    if(at<scene.lines.length-1){at++;sfx('cardTick');say();}
+    if(at<scene.lines.length-1){at++;sfx('uiMove|cardTick');say();}
     else if(!scene.choices.length)after();
   }
   function after(){if(!o)return;const f=o.onOver;f?.();}
@@ -115,7 +115,7 @@ export function createTalk({sfx=()=>{},root=document.body}={}){
       if(!c.open){words.append(el('small','qWhy',c.why));b.setAttribute('aria-disabled','true');}
       const back=el('canvas','qBack'),lit=el('canvas','qLit');b.append(back,lit,num);if(mark)b.append(mark);b.append(words);
       if(c.counts&&c.open)b.append(lantern());
-      b.onclick=()=>pick(n);b.onpointerenter=()=>{if(c.open)sfx('cardTick');};list.append(b);
+      b.onclick=()=>pick(n);b.onpointerenter=()=>{if(c.open)sfx('uiMove|cardTick');};list.append(b);
       paints.push(()=>{const w=b.offsetWidth,h=b.offsetHeight,cut={seed:'answer'+n,corners:[h*.5,h*.34,h*.46,h*.5],wob:1.3};
       const draw=(cv,k)=>{const [,g]=canvas(w+24,h+24,cv);g.translate(12,12);const lk={...look,...k};cutOut(g,outline(w,h,cut),wash(w,h,lk,'answer'+n+k.rim),lk,{w,h,ink:2.6,rim:2.2,shadow:k!==TALK.chosen});};
       draw(back,c.open?look.answer||(TALK.looks[o.look]||{}).answer||TALK.answer:TALK.shut);if(c.open)draw(lit,TALK.chosen);});
@@ -127,7 +127,7 @@ export function createTalk({sfx=()=>{},root=document.body}={}){
   }
   function pick(n){
     const b=list.children[n],c=scene.choices[n];if(!o||!c||!b||out)return;
-    if(!c.open){b.classList.remove('no');void b.offsetWidth;b.classList.add('no');sfx('block');return;}
+    if(!c.open){b.classList.remove('no');void b.offsetWidth;b.classList.add('no');sfx('uiNo|block');return;}
     sfx(c.counts?'soulChime':'comboReady');list.classList.add('picked');b.classList.add('mine');
     out=calm?.05:c.counts?.62:.3;const f=o.onChoose,i=c.i;later=()=>f?.(i,c);
   }
@@ -147,7 +147,7 @@ export function createTalk({sfx=()=>{},root=document.body}={}){
     const n=/^(Digit|Numpad)([1-9])$/.exec(e.code)?.[2];
     if(e.code==='Tab'){e.stopImmediatePropagation();return;}                                      // Tab still walks through the answers
     e.stopImmediatePropagation();
-    if(e.code==='Escape'){e.preventDefault();if(o.onLeave&&!out){sfx('dodge');o.onLeave();}return;}
+    if(e.code==='Escape'){e.preventDefault();if(o.onLeave&&!out){sfx('uiBack|dodge');o.onLeave();}return;}
     if(e.repeat)return e.preventDefault();
     if(n){e.preventDefault();list.children.length?pick(n-1):next();return;}
     if(e.code==='ArrowDown'||e.code==='ArrowUp'){e.preventDefault();const b=[...list.children],i=b.indexOf(document.activeElement),up=e.code==='ArrowUp';b[i<0?up?b.length-1:0:(i+(up?-1:1)+b.length)%b.length]?.focus();return;}

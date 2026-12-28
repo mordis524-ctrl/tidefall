@@ -53,7 +53,7 @@ export function createSoulUi(hooks) {
     box.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => act(buy(h, b.dataset.buy), 'soulFirst', `${nameOf(b.dataset.buy)} joins you`));
   }
   function act(err, sound, ok) {
-    if (err) { hooks.toast(err); sfx('block'); return; }
+    if (err) { hooks.toast(err); sfx('uiNo|block'); return; }
     sfx(sound); if (ok) hooks.toast(ok);
     saying++; hooks.changed(); hooks.save(); render();
   }

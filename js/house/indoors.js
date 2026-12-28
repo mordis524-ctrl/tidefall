@@ -11,7 +11,7 @@ import { keepOut } from './petals.js';
 const soft = k => k * k * (3 - 2 * k), go = (k, on, seconds, d) => on ? Math.min(1, k + d / seconds) : Math.max(0, k - d / seconds);
 export function createIndoors(O, solid) {
   const { P, H, land, scene, game } = O, houses = land.houses, eye = {}, me = {}, spots = Array.from({ length: 9 }, () => ({})), state = new Map(houses.map(h => [h, { walls: h.walls.map(() => ({ k: 0, go: false })), roof: 0, all: false }]));
-  let here = null, open = null, door = null, room = 0, snap = true, calm = 0, level = 0;          // here = the house he is in, open = the one whose walls the camera ignores, room = how much it stands like in a room (0..1)
+  let lastX = 1e9, lastZ = 0, here = null, open = null, door = null, room = 0, snap = true, calm = 0, level = 0;          // here = the house he is in, open = the one whose walls the camera ignores, room = how much it stands like in a room (0..1)
   const dark = createDark({ scene, camera: O.eye, renderer: game.renderer, enemies: O.enemies, land: O.vale.root, rest: () => !!game.stage?.on || !!O.G.film || !!O.vale.views?.filming(), inside: (x, z) => !!here && inHouse(here, x, z, .3) }); game.composer?.outside?.(dark); keepOut(scene, houses);
   // is the way from him to the camera free of the house?
   function clear(h) { const c = O.rig.out; for (let i = 1; i <= 14; i++) { const k = i / 14, y = c.y - h.foot; if (inHouse(h, P.x + (c.x - P.x) * k, P.z + (c.z - P.z) * k, V.free) && (1 - k) * 1.4 + y * k < h.high + 3.6) return false; } return true; }
@@ -24,7 +24,7 @@ export function createIndoors(O, solid) {
     get here() { return here; }, get open() { return open; }, get room() { return soft(room); }, get dark() { return dark.k; }, veil: dark, state, pitch: pitchIn,
     // before the camera is placed. fresh = he was put somewhere else, so nothing may fade
     step(d, fresh) {
-      snap ||= fresh; here = houseAt(houses, P.x, P.z, fresh ? null : here); if (here) { open = here; calm = 0; } else if (open) { calm = O.rig.out.dist && clear(open) ? calm + d : 0; if (fresh || calm > .1 || !inHouse(open, P.x, P.z, 14)) open = null; }
+      snap ||= fresh; const was = here, far = Math.hypot(P.x - lastX, P.z - lastZ); lastX = P.x; lastZ = P.z; here = houseAt(houses, P.x, P.z, fresh ? null : here); if (was !== here && far > 0 && far < 1.5) game.sfx(here ? 'doorIn|' : 'doorOut|');/* FREESOUNDS: only on his own feet */ if (here) { open = here; calm = 0; } else if (open) { calm = O.rig.out.dist && clear(open) ? calm + d : 0; if (fresh || calm > .1 || !inHouse(open, P.x, P.z, 14)) open = null; }
       door = open ? null : atDoor(); room = snap ? (here ? 1 : 0) : room + ((here ? 1 : 0) - room) * (1 - Math.exp(-d * V.settle)); if (Math.abs(room - (here ? 1 : 0)) < .002) room = here ? 1 : 0;
     },
     // how high things are for the camera: in the house only its floor counts

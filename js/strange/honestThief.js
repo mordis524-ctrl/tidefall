@@ -47,7 +47,7 @@ export function start(env,{random,test}){
         if(waving&&l<5.5){mode='wave';wait=2.8;env.toast(S.again);env.sfx('sparkles');}
         else if(l<1.25){
           if(paying){sum=th.owed*S.pays;env.gold(sum);story.thief={square:true,times:(th.times||0)+1};env.sfx('lootRare');}
-          else{sum=Math.max(1,Math.min(Math.floor(env.gold()*S.share),500));env.gold(-sum);story.thief={...th,owed:sum,at:hero.playTime||0};env.sfx('coin');env.toast('Hey!');}
+          else{sum=Math.max(1,Math.min(Math.floor(env.gold()*S.share),500));env.gold(-sum);story.thief={...th,owed:sum,at:hero.playTime||0};env.sfx('coinsNew|coin');env.toast('Hey!');}
           env.save();
           note.position.set(m.position.x,.02,m.position.z);note.rotation.y=.4;dropped=t;coins(paying?18:12);note.visible=true;note.scale.setScalar(.01);
           if(paying){mode='wave';wait=2.2;}else leave();

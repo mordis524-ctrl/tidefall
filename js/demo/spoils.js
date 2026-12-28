@@ -33,7 +33,7 @@ export function createSpoils(env){
       if(!f.told&&u>.35){f.told=true;toast(f.s.name+'. '+f.s.line);}
       if(u<2.1){const k=Math.min(1,u/.5),b=1-(1-k)**3;m.position.y=f.y+b*1.6+Math.sin(u*3)*.05;m.rotation.y=u*2.4;m.scale.setScalar(2.9*Math.min(1,b*1.15));return;}
       const k=Math.min(1,(u-2.1)/.45),e=k*k;to.copy(player.position);to.y+=1;m.position.set(f.x+(to.x-f.x)*e,f.y+1.6+(to.y-f.y-1.6)*e+Math.sin(k*Math.PI)*.5,f.z+(to.z-f.z)*e);m.scale.setScalar(2.9*(1-.85*e));m.rotation.y+=dt*9;
-      if(k>=1){sfx('coin');over();}},
+      if(k>=1){sfx('coinNew|coin');over();}},
     clear:over
   };
 }

@@ -143,7 +143,7 @@ export function createElites(ctx) {
   // Warded (shielded): blocks the first few hits. Returns true when the hit is blocked.
   function blocks(e) {
     const el = e.elite; if (!el || el.shield <= 0) return false;
-    el.shield--; num('Blocked', e.g.position, 'big'); sfx('block');
+    el.shield--; num('Blocked', e.g.position, 'big'); sfx('blockNew|block');
     const col = new THREE.Color(TRAITS.shielded.color);
     burst(e.g.position.x, heightOf(e) * .5, e.g.position.z, col, 8);
     if (el.bubble) { el.bubble.material.uniforms.a.value = 1.6; if (el.shield <= 0) { sfx('shatter'); burst(e.g.position.x, heightOf(e) * .5, e.g.position.z, col, 22); e.g.remove(el.bubble); el.bubble.material.dispose(); el.bubble = null; } }

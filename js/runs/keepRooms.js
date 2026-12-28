@@ -62,12 +62,12 @@ export function keepRules(D, looks, seed) {
   function flag(name, v, quiet) {
     const [what, n] = name.split(':'); looks?.flag?.(name, v, quiet); if (what === 'coin') hooks.coin(!!v); if (quiet) { if (what === 'mini' && v) hooks.bossChest(...bossSpot()); if (what === 'home' && v) hooks.home(...homeSpot()); return; }
     if (what === 'wheel') { hooks.sfx('gateOpen'); hooks.sfx('wave'); hooks.toast(say.wheel); }
-    else if (what === 'rope') { if (wet.has(+n)) { up = -.3; hooks.sfx('seaPull'); bell(.8); hooks.toast(say.rope); } else { hooks.sfx('block'); hooks.toast(say.wrong); } }
+    else if (what === 'rope') { if (wet.has(+n)) { up = -.3; hooks.sfx('seaPull'); bell(.8); hooks.toast(say.rope); } else { hooks.sfx('uiNo|block'); hooks.toast(say.wrong); } }
     else if (what === 'drip') hooks.toast(say.drip);
     else if (what === 'coat') { hooks.dye(C.dye, say.coat); hooks.secret('coat'); }
     else if (what === 'rang') bell(.7); else if (what === 'wrong' && v) hooks.toast(say.bellsWrong);
     else if (what === 'pile') hooks.pile(piles[+n].x, piles[+n].z);
-    else if (what === 'coin') { hooks.sfx('coin'); if (near(D.me(), hand, H.reach + .6)) hooks.pay(1); hooks.toast(say.coin); }
+    else if (what === 'coin') { hooks.sfx('coinNew|coin'); if (near(D.me(), hand, H.reach + .6)) hooks.pay(1); hooks.toast(say.coin); }
     else if (what === 'mini') { bell(1); hooks.toast(say.mini); hooks.potions(0, 4); setTimeout(() => hooks.toast(say.barred), 2600); hooks.bossChest(...bossSpot()); }
     else if (what === 'home') { hooks.toast(say.home); hooks.home(...homeSpot()); }
   }

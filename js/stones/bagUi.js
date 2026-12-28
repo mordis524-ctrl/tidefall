@@ -119,10 +119,10 @@ export function createBag(deps) {
   const ctx = { hero: deps.hero, weapon: () => st.eq.weapon, changed, toast: deps.toast, sfx: deps.sfx, banner: deps.banner, tip: tipApi };
   function equipFromBag(i, hand) {   // hand 'left' (DUAL)
     const it = st.inv[i]; if (!it) return; const p = (hand === 'left' ? equipLeft : equipWeapon)(deps.hero(), st.eq, it);
-    if (p.error) { deps.toast(p.error); return; }
+    if (p.error) { deps.sfx('uiNo|'); deps.toast(p.error); return; }
     if (st.inv.length - 1 + p.out.length > TREASURE.bagSize) { st.inv.splice(i, 1); (deps.hero().overflow ??= []).push(p.out.pop()); st.inv.splice(i, 0, ...p.out); st.eq = p.eq; deps.toast('Bag is full, one weapon waits with your treasure'); left?.done(); hideTip(); changed(); return; }
     st.eq = p.eq; st.inv.splice(i, 1, ...p.out); left?.done();
-    deps.sfx('pickup'); if (p.note) deps.toast(p.note);
+    deps.sfx('gearNew|pickup'); if (p.note) deps.toast(p.note);
     hideTip(); changed();
   }
   function unequip() {
@@ -133,8 +133,8 @@ export function createBag(deps) {
   }
   // DUAL: the left hand in the weapon card: click it and pick a weapon, or drag one onto it
   const left = DUAL.on ? createLeftHand({ st, hero: deps.hero, toast: deps.toast, sfx: deps.sfx, showTip: (it, e) => showTip(it, e, false), hideTip, redraw: () => render(),
-    swap() { const p = swapHands(deps.hero(), st.eq); if (!p) return; st.eq = p.eq; deps.sfx('pickup'); if (p.note) deps.toast(p.note); hideTip(); changed(); },
-    takeOff() { if (st.inv.length >= TREASURE.bagSize) { deps.toast('Bag is full'); return; } const p = unequipLeft(st.eq); if (!p) return; st.eq = p.eq; st.inv.push(...p.out); deps.sfx('pickup'); hideTip(); changed(); } }) : null;
+    swap() { const p = swapHands(deps.hero(), st.eq); if (!p) return; st.eq = p.eq; deps.sfx('gearNew|pickup'); if (p.note) deps.toast(p.note); hideTip(); changed(); },
+    takeOff() { if (st.inv.length >= TREASURE.bagSize) { deps.toast('Bag is full'); return; } const p = unequipLeft(st.eq); if (!p) return; st.eq = p.eq; st.inv.push(...p.out); deps.sfx('gearNew|pickup'); hideTip(); changed(); } }) : null;
   // Anything the hero may no longer hold goes to the bag (or waits with the treasure if the bag is full). Always recalcs,
   // so a hero loaded from an old save gets stats without the old armor.
   function settleGear() {

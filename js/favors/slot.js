@@ -42,10 +42,10 @@ export function createSlots({ api, hero, now, sfx, setPaused, coop, G, st }) {
     page.querySelector('.fvNote').textContent = n > 1 ? 'Two of them come along. Once in a fight, each.' : 'One of them comes along. Once in a fight.'; if (focus) [...box.children].find(c => c.querySelector('h3').textContent === FAVORS[focus].name)?.querySelector('button')?.focus();
   }
   function open() {
-    if (page || !hero() || document.body.classList.contains('inMenu') || st.dead) return; page = el('div', '', `<section role="dialog" aria-modal="true" aria-labelledby="fvTitle"><header><h2 id="fvTitle">People who owe you one</h2><p class="fvNote"></p></header><button type="button" class="close fvClose" aria-label="Close">${icon('close', { cls: 'inherit' })}</button><div class="fvList"></div></section>`); page.id = 'favorPage'; document.body.append(page); draw(); setPaused(true); sfx('turn');
+    if (page || !hero() || document.body.classList.contains('inMenu') || st.dead) return; page = el('div', '', `<section role="dialog" aria-modal="true" aria-labelledby="fvTitle"><header><h2 id="fvTitle">People who owe you one</h2><p class="fvNote"></p></header><button type="button" class="close fvClose" aria-label="Close">${icon('close', { cls: 'inherit' })}</button><div class="fvList"></div></section>`); page.id = 'favorPage'; document.body.append(page); draw(); setPaused(true); sfx('uiOpen|turn');
     page.addEventListener('click', e => { if (e.target === page || e.target.closest('.fvClose')) close(); }); page.querySelector('.fvClose').focus({ preventScroll: true });
   }
-  function close() { if (!page) return; page.remove(); page = null; setPaused(false); sfx('turn'); }
+  function close() { if (!page) return; page.remove(); page = null; setPaused(false); sfx('uiClose|turn'); }
   // ---------- the moment somebody owes him one: they say so themselves ----------
   let card_ = null, queue = [];
   function offer(F, l) { if (card_) { queue.push([F, l]); return; } const w = names.get(l.who), c = F.colors, e = card_ = el('div', 'fvOffer', `<span>${favorIcon(F.id)}</span><div><b>${esc(w?.name || '')}</b><p>${esc(l.text)}</p><small><em>${esc(F.name)}</em> ${F.itself ? 'It works by itself. You’ll know.' : shown.some(x => x.id === F.id) || R.worn(hero(), now()).includes(F.id) ? `Call with <kbd>${FAVOR_LABELS[Math.max(0, R.worn(hero(), now()).indexOf(F.id))]}</kbd>, once in a fight.` : 'Pick who comes along: <kbd>Shift + C</kbd>'}</small></div>`);

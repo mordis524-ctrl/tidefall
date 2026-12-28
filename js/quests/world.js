@@ -163,7 +163,7 @@ export function createQuests(o){
       if(e.type==='begin'){const t=book.quests.get(hero.questsTracked);if(!t||!active(hero,t.id)||t.kind!=='main'||o.now&&!stepOf(t,record(hero,t.id))?.at/* TOWNS: the big one only waits right now */)hero.questsTracked=e.quest;}   // a new story is followed, unless he is on the big one
     }
     if(fight)waiting.push(fight);
-    if(open&&talk.on)talk.show(view(open.id));else if(open){sfx('turn');begin(null,{quest:open.quest,scene:open.id});}else if(ev.some(e=>e.type==='close'))stop();
+    if(open&&talk.on)talk.show(view(open.id));else if(open){sfx('uiOpen|turn');begin(null,{quest:open.quest,scene:open.id});}else if(ev.some(e=>e.type==='close'))stop();
     if(moved||ev.length){save();refresh();}
   }
   const view=id=>sceneFor(book,hero,id,now());
@@ -214,7 +214,7 @@ export function createQuests(o){
     talk.open({...options(p),scene:{id:null,lines:[{who:p.id,text:words(hello,hero)}],
       choices:[...l.slice(0,3).map((t,i)=>({i,text:t.topic,open:true,ask:null})),...(shop?[{i:-2,text:shop.ask,open:true,ask:null}]:[]),{i:-1,text:'Nothing. Take care.',open:true,ask:null}]},onChoose:i=>{if(i>=0)return begin(p,l[i]);stop();if(i===-2)shop.open();}});
   }
-  const greet=p=>{const own=o.greet?.(p);if(own){sfx('turn');begin(p,{scene:own});return;}const l=says(p);sfx('turn');const shop=sells(p);l.length>1||shop&&l[0]?.kind==='new'?openHub(p,l,shop):begin(p,l[0]);};
+  const greet=p=>{const own=o.greet?.(p);if(own){sfx('uiOpen|turn');begin(p,{scene:own});return;}const l=says(p);sfx('uiOpen|turn');const shop=sells(p);l.length>1||shop&&l[0]?.kind==='new'?openHub(p,l,shop):begin(p,l[0]);};
 
   // ---- the next step on the ground ----
   // Between two parts of the big story: who has the next one. The tracker and the light lead there, unless he follows something else.
@@ -316,7 +316,7 @@ export function createQuests(o){
     },
     state(){const q=tracked();return {talk:talk.state,tracked:q&&{id:q.id,...record(hero,q.id)},quests:hero.quests,rep:hero.rep,guilds:hero.guilds,lights:Object.fromEntries([...lights].map(([id,l])=>[id,l.kind])),fighting,journal:journal.on};},
     // TOWNS: something to read (the story rope in a tavern): the storyteller says it line by line, nothing in a quest moves
-    tale(list){if(talk.on||!list.length)return;sfx('turn');with_=null;talk.open({...options(null),scene:{id:null,lines:list.map(text=>({who:null,text})),choices:[]},onOver:()=>{stop();refresh();}});},
+    tale(list){if(talk.on||!list.length)return;sfx('uiOpen|turn');with_=null;talk.open({...options(null),scene:{id:null,lines:list.map(text=>({who:null,text})),choices:[]},onOver:()=>{stop();refresh();}});},
     act:send,refresh,get focus(){return k>.02?at:null;},                       // what the camera looks at while people talk
     dispose(){talk.close();for(const l of lights.values())l.dispose();guide.dispose();ring.dispose();moments.dispose();journal.dispose();talk.dispose();}
   };
