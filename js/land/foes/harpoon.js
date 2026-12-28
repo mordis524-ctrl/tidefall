@@ -2,12 +2,12 @@
 //   const h = harpoons.take()      h.fly(from {x,y,z}, face)  h.at(x, z, height, dive)  h.rope(hand {x,y,z}, slack)  h.off()
 // It lives at true heights like the land itself (js/land/lift.js), in a flat zone the ground is simply 0.
 import * as THREE from 'three';
-import { heightOn, onLand } from '../lift.js'; import { toonOf } from '../../core.js';
+import { heightOn, onLand } from '../lift.js'; import { toonOf } from '../../core.js'; import { unpack } from '../unpack.js';
 const SEG = 16, SIDE = 5;
 export function createHarpoons(scene, source) {          // source = the harpooner's file: her harpoon is in it as a part called Harpoon
   let part = null; source.updateMatrixWorld(true); source.traverse(o => { if (o.isMesh && /^Harpoon$/.test(o.name)) part = o; }); if (!part) return null;
   const root = new THREE.Group(); root.name = 'harpoons'; if (!onLand(root)) scene.add(root);
-  const g = part.geometry.clone().applyMatrix4(part.matrixWorld); g.computeBoundingBox(); const b = g.boundingBox, mid = b.getCenter(new THREE.Vector3()); g.translate(-mid.x, -(b.max.y - .1), -mid.z); g.rotateX(Math.PI / 2);          // its point at zero, looking along +z
+  const g = unpack(part); g.computeBoundingBox(); const b = g.boundingBox, mid = b.getCenter(new THREE.Vector3()); g.translate(-mid.x, -(b.max.y - .1), -mid.z); g.rotateX(Math.PI / 2);          // its point at zero, looking along +z
   const mat = toonOf(part.material).clone(); if (part.material.map) mat.map = part.material.map; mat.shadowSide = THREE.DoubleSide; const line = new THREE.MeshLambertMaterial({ color: '#c99a5c' });
   const all = Array.from({ length: 3 }, () => {
     const o = new THREE.Mesh(g, mat), rg = new THREE.BufferGeometry(), P = new Float32Array((SEG + 1) * SIDE * 3), N = new Float32Array(P.length), I = []; o.castShadow = true; o.userData.painted = true; o.frustumCulled = false;
