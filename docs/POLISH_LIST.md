@@ -129,3 +129,9 @@ Warrior, Ranger, Rogue 8, Mage and Summoner 7.5. First fix: a deeper crouch when
 
 ## The new Drowned Keep (builder's own score, Dec 26: 8.5; switch `newKeep`)
 Drying Room and Lookout 8, stone right beside the camera is smooth, no sounds of water and fire. More: docs/NEWKEEP.md, "Step 2, as it is built".
+
+## Hoist (switch `hoist`, Dec 27)
+- [ ] The people are bodies from the free pack: 7. Patty, Trudy, Tess, Hank and Joan need their own.
+- [ ] Flower boxes on Patty's and Marge's: plain cubes: 7.
+- [ ] Gus cuts the ring of trees and it still stands there: 6.
+- [ ] Walking people slide a little on the stairs: 8.

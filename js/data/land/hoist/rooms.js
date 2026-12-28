@@ -11,7 +11,7 @@ export const DOOR = 2.8;
 { /* where they stand comes from the plan of the town */ }
 const t = place(TAVERN_AT.deg, TAVERN_AT.r), s = place(STORE_AT.deg, STORE_AT.r);
 export const TAVERN = {
-  id: 'pattys', name: 'Patty’s', at: t.at, turn: t.yaw, foot: TAVERN_AT.y + .05, x: [-8, 8], z: [-5, 5], high: 6.4, thick: .4, rise: 3, roof: '#6d4a58', wall: '#c0a078', beams: [-5, 0, 5],
+  id: 'pattys', name: 'Patty’s', at: t.at, turn: t.yaw, foot: TAVERN_AT.y + .05, x: [-8, 8], z: [-5, 5], high: 6.4, thick: .4, rise: 3, roof: '#6d4a58', wall: '#c0a078', trim: '#b5473c', beams: [-5, 0, 5],
   walls: box(-8.2, 8.2, -5.2, 5.2, [-1.1, 1.1]), windows: [['x', 5.2, -4.6], ['x', 5.2, 4.6], ['x', 5.2, 6.9], ['z', -8.2, 1.4], ['z', 8.2, 2.6]],
   inside: [
     ['bar', -6.1, 0, -2.3, 0, T], ['bar', -4.1, 0, -2.3, 0, T], ['bar_corner', -2.7, 0, -2.3, 0, T], ['bar', -2.7, 0, -3.7, R, T], ['bar_shelf', -6.6, 0, -4.65, 0, T], ['keg_stand', -4.3, 0, -4.4, 0, T],
@@ -26,7 +26,7 @@ export const TAVERN = {
   stage: { x: 3.4, z: -3.9, w: 5, d: 1.8, h: .35 }, rope: { x: -.4, z: -4.86, w: 2.6, h: 3.3 },          // where the musicians stand, and the wall with the story ropes (js/land/hoist/ropeWall.js)
 };
 export const STORE = {
-  id: 'marges', name: 'Marge’s', at: s.at, turn: s.yaw, foot: STORE_AT.y + .05, x: [-3.7, 3.7], z: [-2.7, 2.7], high: 5, thick: .4, rise: 2.2, roof: '#35706d', wall: '#d2b88e', beams: [-1.6, 1.6],
+  id: 'marges', name: 'Marge’s', at: s.at, turn: s.yaw, foot: STORE_AT.y + .05, x: [-3.7, 3.7], z: [-2.7, 2.7], high: 5, thick: .4, rise: 2.2, roof: '#35706d', wall: '#d2b88e', trim: '#3d7f86', beams: [-1.6, 1.6],
   walls: box(-3.9, 3.9, -2.9, 2.9, [-2.4, -.4]), windows: [['x', 2.9, 1.8], ['z', 3.9, 0]],
   inside: [['shop_counter', 1.5, 0, -.9, 0, S], ['shelf_full', -.4, 0, -2.4, 0, S], ['shelf_full', 1.8, 0, -2.4, 0, S], ['shelf', -3.4, 0, -.9, R, S], ['display_table', 2.3, 0, 1.6, 0, S], ['candle', 2.2, 1.1, -.9, 0], ['loaf', 1.8, 1, 1.5, .2], ['cheese', 2.8, 1, 1.6, 0], ['rug', -1.3, .015, .9, 0, S]],
   opens: [], loose: [['barrel', -3.2, 1.9, 0], ['sack', 3.2, -.2, 0], ['crate', -3.1, -2.2, .3], ['rope_coil', .4, 2.2, 0]], hangs: [], fire: null, lamps: [{ at: [.4, 3.4, .2], color: '#ffcf94', power: 18, far: 10 }],

@@ -12,7 +12,7 @@ export function createBubbles({ camera }) {
   return {
     get size() { return live.size; }, busy: id => live.has(id),
     say(id, text, spot, { long, mood = '', loud = false } = {}) {
-      if (live.has(id)) drop(live.get(id)); const open = [...live.values()].filter(b => b.t > .01); if (open.length >= MOST) { if (!loud) return false; drop(open.sort((a, b) => a.t - b.t)[0]); }
+      if (live.has(id)) { live.get(id).el.remove(); live.delete(id); } const open = [...live.values()].filter(b => b.t > .01); if (open.length >= MOST) { if (!loud) return false; drop(open.sort((a, b) => a.t - b.t)[0]); }
       const el = document.createElement('div'); el.className = 'townSay ' + mood; el.textContent = text; document.body.append(el); live.set(id, { el, spot, t: long || Math.min(6.5, 1.7 + text.length * .055), id, far: false }); return true;
     },
     hush(id) { if (id === undefined) for (const b of live.values()) drop(b); else if (live.has(id)) drop(live.get(id)); },

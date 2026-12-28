@@ -3,14 +3,26 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 
 The live game asks for the password first.
 
-## Inside houses: the camera, and no weapons in town (Dec 27, night), newest
+## Hoist, the village, and a world that talks about you (Dec 27, night), newest
+Switch `hoist`, off for everybody and not in `nearAll`. A village with 24 people who have a day of their own, four side quests, the evening after the beach fight, a store, and fame. docs/HOIST.md, docs/TOWNS.md, docs/FAME.md.
+
+| What | Link | Ask him | Claude's score | His answer |
+|---|---|---|---|---|
+| **1. The first evening.** Talk to Ike at the wheel, follow the noise, find Trudy by the fire. Then just walk around | https://mordis524-ctrl.github.io/tidefall/?play&zone=hoist&lvl=6&new=nearAll,packHits,lowBlade,hoist&noarrival&fps | 1. Does it feel alive? 2. Do people say too much, too little? 3. The name Hoist? 4. FPS on the market? 5. Who do you not like? | 9 | |
+| **2. The same village once you are known.** Hank is home. Walk, run past people, jump in the harbor, read the ropes in Patty's, buy and sell at Marge's | https://mordis524-ctrl.github.io/tidefall/?play&zone=hoist&lvl=6&new=nearAll,packHits,lowBlade,hoist&noarrival&fps&at=hoist.welcome&deeds=captain,gate,crabs,brasscap&hour=10 | 1. Do you like being called something, and that it changes? 2. The kids: fun or annoying? 3. The shop? | 9 | |
+| **3. The woman on the dock.** You're already in the middle of it, just before ten at night. Go behind the barrels | https://mordis524-ctrl.github.io/tidefall/?play&zone=hoist&lvl=6&new=nearAll,packHits,lowBlade,hoist&noarrival&fps&at=hoist.welcome:keep,hoist.joan:hide&hour=21.5 | 1. The scene on the steps? 2. Which choice did you take, and was it hard? | 9 | |
+| **4. The vote.** Talk to Vern on the market | https://mordis524-ctrl.github.io/tidefall/?play&zone=hoist&lvl=6&new=nearAll,packHits,lowBlade,hoist&noarrival&fps&at=hoist.welcome:keep&hour=9 | 1. Funny enough, too goofy? 2. Who got the book? | 9 | |
+| **5. The mill and the woodcutter,** out on Halfstorm. Bev is at the mill, Gus in the forest in the east | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&spot=mill&lvl=8&new=nearAll,packHits,lowBlade,hoist&noarrival&fps&at=hoist.welcome:keep,hoist.mill:bev | 1. What did you tell Bev? 2. Did you find all three trees? Anything else? | 9 | |
+| **6. After you stole the sail.** How they treat you then | https://mordis524-ctrl.github.io/tidefall/?play&zone=hoist&lvl=6&new=nearAll,packHits,lowBlade,hoist&noarrival&fps&at=hoist.welcome&deeds=gate,millTaken,joanKept&hour=10 | 1. Cold enough, too cold? | 9 | |
+
+## Inside houses: the camera, and no weapons in town (Dec 27, night)
 Switch `tavernRoom`, off for everybody and not in `nearAll`. Built after his first walk through the test tavern (his words are in the next section). Every weapon of the Warrior is in the Bag.
 
 | What | Link | Ask him | Claude's score | His answer |
 |---|---|---|---|---|
 | **Walk in, turn the camera all the way around in every room, go in and out of the door a few times.** Change weapons in the Bag (I). At the barrels on the left wall X starts and ends a pretend story fight | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=10&new=nearAll,packHits,lowBlade,tavernRoom&spot=tavern&noarrival&gear=all&fps | 1. Is the camera right indoors: distance, height, how quickly walls go and come back? 2. Is the dark outside calm, or too dark? 3. The open door shows soft daylight from inside, so one finds the way out: keep it? 4. Dash and potion still work in a house: okay? 5. Does he stand and run right with empty hands? 6. FPS inside and outside? | Camera 8.8, empty hands 8.6 | Dec 27, 8:07 pm: "Absolutely amazing. That felt great. Everything worked well there." He has not said yet whether it goes on for everybody |
 
-## The soul fight with Nell and Wick (Dec 27, night), newest
+## The soul fight with Nell and Wick (Dec 27, night)
 Switch `soulDemo`, off for everybody and not in `nearAll`. A small arena: crabs, then an ogre with a shield. docs/SOUL_DEMO.md.
 
 | What | Link | Ask him | Claude's score | His answer |

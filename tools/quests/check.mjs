@@ -31,7 +31,7 @@ function sort(x,file){
   const m=x.steps?quests:x.job!==undefined||x.look?persons:Array.isArray(x.lines)?scenes:null;if(!m)return;
   if(m.has(x.id)&&m.get(x.id)!==x)fail(x.id+': two things have this id ('+file+')');m.set(x.id,x);
 }
-for(const f of files){let m;try{m=await import(pathToFileURL(f));}catch(e){fail(path.relative(root,f)+' does not load: '+e.message);continue;}for(const v of f.includes('data/town')?[m.PEOPLE.map(({set,size,manner,day,spots,quick,child,...p})=>({at:[0,0],...p}))]/* TOWNS: their places are checked by tools/check-town.mjs */:Object.values(m))sort(v,path.relative(root,f));}
+for(const f of files){let m;try{m=await import(pathToFileURL(f));}catch(e){fail(path.relative(root,f)+' does not load: '+e.message);continue;}for(const v of f.includes('data/town')?[m.PEOPLE.map(({set,size,manner,day,spots,quick,child,mute,...p})=>({at:[0,0],...p}))]/* TOWNS: their places are checked by tools/check-town.mjs */:Object.values(m))sort(v,path.relative(root,f));}
 const book=makeBook({quests:[...quests.values()],scenes:[...scenes.values()],people:[...persons.values()]});
 let walkable=null;try{const g=await import(pathToFileURL(path.join(root,'js/land/heights.js')));if(typeof g.walk==='function')walkable=g.walk;}catch{/* not there yet, or needs a page */}
 

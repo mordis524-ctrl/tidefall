@@ -1,7 +1,7 @@
 // THE MILL'S SAIL. Bev never lets the mill stop, because her son up at the castle can see it turning. He can't. He hasn't been able to see it since the storm.
 // It plays as: carry words between two people who can't meet, and decide what they get to know. (True in the land, too: from where Curt stands a shoulder of rock hides the mill.)
 // MORALITY (hidden): lie = none, a kindness that isn't true. truth = a little toward good. taken = dark, a good chunk.
-const CLOTH = [-85, 65];
+const CLOTH = [-80.2, 67.4];
 export const QUESTS = [{
   id: 'hoist.mill', name: 'She Doesn’t Let It Stop', giver: 'arlo', topic: 'What about the sail?', land: 'newBellwake', kind: 'side', level: 3, needs: { done: 'hoist.boat' }, tale: 'The mill on Halfstorm turns all night, even when it’s empty.',
   steps: {

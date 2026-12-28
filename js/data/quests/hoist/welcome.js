@@ -7,7 +7,7 @@ export const QUESTS = [{
   id: 'hoist.welcome', name: 'The Night After', giver: 'ike', land: 'hoist', kind: 'main', level: 1, needs: {}, call: 'Ike is waving at you from the big wheel.', tale: 'A party, a dream, a boat with nothing on it, and an empty chair at the forge.',
   steps: {
     start: { note: 'Ike is waving at you from the big wheel.', at: 'ike', talk: 'hw.gate', next: 'party', zone: 'hoist' },
-    party: { note: 'Go to Patty’s. It’s the one with the noise coming out of it.', at: spin(TAVERN, -.9, 2.6), near: 2.6, talk: 'hw.party', next: 'trudy', zone: 'hoist', meanwhile: { ike: 'What are you still doing out here? Go eat!' } },
+    party: { note: 'Go to Patty’s. It’s the one with the noise coming out of it.', at: spin(TAVERN, -1.2, 3.4), near: 2.2, talk: 'hw.party', next: 'trudy', zone: 'hoist', meanwhile: { ike: 'What are you still doing out here? Go eat!' } },
     trudy: { note: 'Trudy is sitting by the fire. She has been asking about you.', at: 'trudy', talk: 'hw.trudy', next: 'arlo', zone: 'hoist', meanwhile: { patty: 'Trudy first. Then seconds.' } },
     arlo: { note: 'Trudy told everybody about your dream. Arlo builds boats: he’s at the west end of the quay from seven in the morning. A bench is a good place to wait.', at: 'arlo', talk: 'hw.arlo', next: 'tess', zone: 'hoist', fact: 'hoist.party' },
     tess: { note: 'The boat needs planks, a sail and iron. For the iron, somebody has to go see Tess at the forge.', at: 'tess', talk: 'hw.tess', next: 'keep', zone: 'hoist', fact: 'hoist.boat' },

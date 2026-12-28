@@ -20,7 +20,7 @@ export function createTown({ env, land, H, lift, clock, data, quests: told, room
   // ---------- places: every one is moved to where feet really fit ----------
   function fits(x, z, need = .3) { return H.walk(x, z) && (H.bridgeAt?.(x, z) || H.clearAt(x, z) >= need); }
   function settle([x, z]) { if (fits(x, z)) return [x, z]; for (let r = .25; r < 3; r += .25) for (let a = 0; a < 6.28; a += .4) { const u = x + Math.sin(a) * r, v = z + Math.cos(a) * r; if (fits(u, v) && Math.abs(H.heightAt(u, v) - H.heightAt(x, z)) < 1.2) return [u, v]; } return [x, z]; }
-  for (const [id, p] of Object.entries(data.places)) { const q = places[id] = { ...p, id, at: p.wheel === undefined ? settle(p.at) : [...p.at] }; byAt.set(q.at, q); }
+  for (const [id, p] of Object.entries(data.places)) { const q = places[id] = { ...p, id, at: p.wheel === undefined && !p.tight ? settle(p.at) : [...p.at] }; byAt.set(q.at, q); }
   // A day in plain words becomes the engine's spots: the first that fits is where they are
   const people = data.people.map(p => {
     const own = []; if (p.child) { const at = [...places['home:' + p.day[0][1].slice(5)]?.at || settle(data.kids.around[0])]; const q = { id: 'kids:' + p.id, at, kid: true }; places[q.id] = q; byAt.set(at, q); p = { ...p, free: q }; }
@@ -33,7 +33,7 @@ export function createTown({ env, land, H, lift, clock, data, quests: told, room
 
   // ---------- whose house is he in ----------
   const inRoom = (x, z) => { for (const r of rooms) { const c = Math.cos(r.turn), n = Math.sin(r.turn), dx = x - r.at[0], dz = z - r.at[1], u = dx * c - dz * n, v = dx * n + dz * c; if (u > r.x[0] - .3 && u < r.x[1] + .3 && v > r.z[0] - .3 && v < r.z[1] + .3) return r; } return null; };
-  const live = () => G.running && !!G.hero && !st.dead, talking = () => !!quests?.talking, quiet = () => talking() || menuOpen() || !live() || document.documentElement.classList.contains('landFilmOn');
+  const live = () => G.running && !!G.hero && !st.dead, talking = () => !!quests?.talking, quiet = () => talking() || api.hush || menuOpen() || !live() || document.documentElement.classList.contains('landFilmOn');
 
   // ---------- what the camera of a talk can see, and the room it has to stay in ----------
   const walls = land.solids.filter(s => !s.slim && s.w && s.top !== undefined).map(s => ({ ...s, r: Math.hypot(s.w, s.d) / 2 }));
@@ -47,7 +47,7 @@ export function createTown({ env, land, H, lift, clock, data, quests: told, room
   function meet(h) {
     quests?.dispose(); hero = h; storyState(h); hero.gold = st.gold; hero.lvl = st.lvl; if (data.arrive) h.story.done[data.arrive] ??= 1; if (G.quickHero && !h.townPast) { h.townPast = 1; testPast(h, data.id, told.QUESTS, params); } const saved = h.towns?.[data.id]; if (saved && !params.has('hour')) { clock.hour = saved.hour; clock.day = saved.day; } if (params.has('hour')) clock.hour = +params.get('hour') || 0; wasHour = clock.hour; h.mornings ??= 0;
     quests = createQuests({ quests: told.QUESTS, scenes: told.SCENES, people, scene, player, hero, camera, zone: data.id, sfx, toast: env.toast, banner: env.banner, view: VIEW, raise: (x, z) => lift.raise(x, z), place: (x, z) => [x, 0, z], now,
-      save() { hero.gold = st.gold; env.save(); }, walkTo(x, z) { env.walkTo(x, z); }, path: (a, b, who) => !who || who === 'guide' ? null : ways.ask(who, a, b), clear, within, free: (x, z) => H.walk(x, z, null, null, true) && H.clearAt(x, z) > .3,
+      save() { hero.gold = st.gold; env.save(); }, walkTo(x, z) { env.walkTo(x, z); }, path: (a, b, who) => !who || who === 'guide' ? null : ways.ask(who, a, b), clear, within, free: (x, z) => H.walk(x, z, null, null, true) && (!!H.bridgeAt?.(x, z) || H.clearAt(x, z) > .3),
       give(r) { if (r.gold) env.gold(r.gold); if (r.xp) env.game.xp(r.xp); hero.gold = st.gold; hero.lvl = st.lvl; }, fight: async () => true,
       busy: () => !live() || enemies.some(e => fighting(e) && Math.hypot(e.g.position.x - P.x, e.g.position.z - P.z) < 14), turn(a, dt) { const d = wrap(a - player.rotation.y); player.rotation.y += d * (1 - Math.exp(-dt * 7)); },
       pause(on) { G.paused = on; G.running = !on && !!G.hero && !st.dead; if (on) { G.moving = G.held = false; env.save(); } },
@@ -58,13 +58,14 @@ export function createTown({ env, land, H, lift, clock, data, quests: told, room
   }
   // facts that a step or an ending leaves behind, whatever way he got there
   function sync() { for (const q of told.QUESTS) { const r = hero.quests[q.id]; if (!r) continue; for (const s of r.was || []) if (q.steps[s]?.fact) hero.story.done[q.steps[s].fact] = 1; if (r.out && q.end[r.out]?.fact) hero.story.done[q.end[r.out].fact] = 1; } }
-  function onEvent(e) { if (e.type === 'scene') { G.moving = G.held = false; bubbles.hush(); } if (e.type === 'step' || e.type === 'end') { sync(); setTimeout(() => react?.gather(), 0); } tools.story?.(hero, e, api); }
+  function onEvent(e) { if (e.type === 'scene') { G.moving = G.held = false; bubbles.hush(); } if (e.type === 'begin' || e.type === 'end') react?.hold(8);          // the big words of a story first
+    if (e.type === 'step' || e.type === 'end') { sync(); setTimeout(() => react?.gather(), 0); } tools.story?.(hero, e, api); }
   function begin() { if (bodies && G.hero && G.hero !== hero) meet(G.hero); }
 
   // ---------- children: they play on the market, and run after somebody they've heard of ----------
   function kids(dt) {
     const K = data.kids; if (!K) return; const crew = K.ids.map(id => bodies.get(id)).filter(b => b && b.root.visible && placeOf(b)?.kid); if (!crew.length) return; kidT += dt; const lead = crew[0].root.position, d = Math.hypot(lead.x - P.x, lead.z - P.z), out = !inRoom(P.x, P.z);
-    if (!chase && react.level > 0 && !react.cold && out && d < 11 && kidT > 22 && !quiet()) { chase = { t: 40 + 20 * Math.random(), still: 0, x: P.x, z: P.z }; react.speak(crew[0], ['Wait up!', 'Where are you going? Can we come?', 'There they are! Go, go, go!'][Math.floor(kidT) % 3], { loud: true }); } if (chase && ((chase.t -= dt) < 0 || !out || d > 26)) { chase = null; kidT = 0; }
+    if (!chase && react.level > 0 && !react.cold && out && d < 15 && kidT > 18 && !quiet()) { chase = { t: 40 + 20 * Math.random(), still: 0, x: P.x, z: P.z }; react.speak(crew[0], ['Wait up!', 'Where are you going? Can we come?', 'There they are! Go, go, go!'][Math.floor(kidT) % 3], { loud: true }); } if (chase && ((chase.t -= dt) < 0 || !out || d > 26)) { chase = null; kidT = 0; }
     crew.forEach((b, i) => {
       const at = placeOf(b).at, p = cast.get(b.id); let x, z; if (chase) { const moved = Math.hypot(P.x - chase.x, P.z - chase.z); if (!i) { chase.still = moved < .02 ? chase.still + dt : 0; chase.x = P.x; chase.z = P.z; } const a = player.rotation.y + Math.PI + (i - 1) * .75 + (chase.still > 3 ? clock.hour * 2 : 0), r = 2 + .35 * i; x = P.x + Math.sin(a) * r; z = P.z + Math.cos(a) * r; p.pace = 5.6 - i * .5; b.pose(chase.still > 2.5 && i < 2 ? 'fight' : ''); if (chase.still > 2.5) b.look(i < 2 ? crew[1 - i]?.root.position.x ?? P.x : P.x, i < 2 ? crew[1 - i]?.root.position.z ?? P.z : P.z); if (lift.air != null && !b.up && Math.random() < .08) b.hop(); }
       else { const c = K.around[Math.floor(clock.hour / 1.6) % K.around.length], run = Math.sin(clock.hour * 9) > -.3, a = kidT * (run ? .95 : .05) + i * 2.1, r = run ? 2.5 : 1.1; x = c[0] + Math.sin(a) * r; z = c[1] + Math.cos(a) * r; p.pace = run ? 3.1 - i * .2 : 1.6; b.pose(run || i > 1 ? '' : 'fight'); if (!run && Math.random() < dt * .4) b.hop(2.6); }
@@ -81,7 +82,7 @@ export function createTown({ env, land, H, lift, clock, data, quests: told, room
   function dress(dt) {
     const here = inRoom(P.x, P.z), near = []; for (const b of bodies.list) {
       const q = placeOf(b), p = b.root.position, d = Math.hypot(p.x - P.x, p.z - P.z), room = inRoom(p.x, p.z); if (!b.home && b.root.visible && d < 78) near.push({ b, d: d + (room && !here ? 24 : 0), room }); else b.show(false);
-      const there = q && Math.hypot(p.x - q.at[0], p.z - q.at[1]) < .3; if (!q?.kid) { b.pose(q?.wheel !== undefined && tools.ropes?.moving ? 'push' : there && !(talking() && quests.focusOn === b.id) ? q.pose || '' : ''); b.seat(there && q.seat ? [q.seat[0] - p.x, q.seat[1] - p.z] : null, q?.y || 0); }
+      const there = q && Math.hypot(p.x - q.at[0], p.z - q.at[1]) < .3; if (!q?.kid) { b.pose(q?.wheel !== undefined && tools.ropes?.moving ? 'push' : there && !(talking() && quests.focusOn === b.id) ? q.pose || '' : ''); b.seat(there && q.seat ? [q.seat[0] - p.x, q.seat[1] - p.z] : null, q?.y || 0, !!q?.shift); }
       if (b.home && !b.root.userData.leaving) b.root.userData.fromDoor = true; else if (b.root.visible && b.walking) b.root.userData.fromDoor = false;
       let c = bumps.get(b.id); if (!c) { bumps.set(b.id, c = { x: 0, z: 9999, r: .34 }); env.circles.push(c); } const on = b.root.visible && !b.walking && !b.home && !b.p.child && Math.abs(H.heightAt(p.x, p.z) - lift.heroY) < 2.5; c.x = on ? p.x : 0; c.z = on ? p.z : 9999; c.r = here ? .22 : .34;
     }
@@ -89,7 +90,7 @@ export function createTown({ env, land, H, lift, clock, data, quests: told, room
   }
   const inside = () => inRoom(P.x, P.z);
   const part = {
-    ready: () => ready, waiting: () => !ready, warm: () => bodies?.list.map(b => b.root) || [],
+    ready: () => ready, waiting: () => !ready,
     update(dt) { due += dt; if (hero) { hero.gold = st.gold; hero.lvl = st.lvl; } },
     *things() {
       if (!quests || talking()) return; for (const s of data.sits || []) if (!clock.flying && !clock.held) { const night = clock.hour >= 19 || clock.hour < 6.5; yield { x: s.at[0], z: s.at[1], up: .9, far: 2, text: night ? 'Sit until morning' : 'Sit until evening', run() { clock.skip(night ? 7.2 : 19.4); env.toast('You sit down. The hours go by.'); } }; }
@@ -101,13 +102,13 @@ export function createTown({ env, land, H, lift, clock, data, quests: told, room
 
   addEventListener('keydown', e => { const page = PAGE_KEYS[e.code]; if (!page || page === 'guilds' || e.repeat || e.ctrlKey || e.metaKey || e.altKey || !quests || quests.talking || !live() || menuOpen() || e.target.closest?.('input,textarea,[contenteditable]') || document.querySelector('dialog[open],#inv.open')) return; e.preventDefault(); quests.openJournal(page); });
   const api = {
-    part, clock, places, react: () => react, bubbles, get quests() { return quests; }, get bodies() { return bodies; }, get hero() { return hero; }, inside, ways, leave, get held() { return held; },
+    part, clock, places, react: () => react, bubbles, get quests() { return quests; }, get bodies() { return bodies; }, get hero() { return hero; }, inside, ways, leave, get held() { return held; }, hush: false,          // hush: a story wants no small talk right now
     hold(from, until) { held = from !== null; clock.hold(from, until); },
     story: { get quests() { return quests; }, get talking() { return talking(); } },
     clickAt: (p, e) => !!quests && quests.clickAt({ x: p.x, z: p.z, sx: e?.clientX, sy: e?.clientY }),
     lens(cam) { if (quests && G.hero === hero) quests.camera(cam); },
     frame(cam, dt) {
-      begin(); if (!quests) return; cam.updateMatrixWorld(); ways.update(); if (talking()) { st.invuln = Math.max(st.invuln || 0, .3); G.moving = G.held = false; } const step = Math.min(.1, due); due = 0;
+      begin(); if (!quests) return; cam.updateMatrixWorld(); ways.update(); if (talking()) { if (enemies.some(e => fighting(e) && Math.hypot(e.g.position.x - P.x, e.g.position.z - P.z) < 24)) st.invuln = Math.max(st.invuln || 0, .3); G.moving = G.held = false; } const step = Math.min(.1, due); due = 0;
       if (step) { if (wasHour < 6 && clock.hour >= 6 && clock.hour < 12) hero.mornings = (hero.mornings || 0) + 1; wasHour = clock.hour; street(step); kids(step); if ((saveT -= step) < 0) { saveT = 5; keep(); } }
       quests.update(step); dress(step); const s = quests.talk.state, who = talking() && s ? quests.book.scenes.get(s.scene)?.lines : null, sp = who && s.speaking ? who[s.n]?.who : null; for (const b of bodies.list) if (talking()) { b.say(b.id === sp); if (Math.hypot(b.root.position.x - P.x, b.root.position.z - P.z) < 5) b.look(P.x, P.z); }
       react.update(step, quiet(), !!inside()); bodies.update(step || (G.paused ? 0 : Math.min(dt, .05)), P); bubbles.update(step, quiet()); if ((tick -= step) < 0) { tick = .5; tools.story?.(hero, { type: 'tick' }, api); }

@@ -1,0 +1,36 @@
+# Hoist, the fishing village of Halfstorm (switch `hoist`, off)
+
+**In one sentence:** a village that hauls its only street up on ropes every night, because the drowned come ashore looking for dinner guests, and they can't climb.
+
+Claude's proposal of Dec 27, the owner said go (10:07 pm): lively like Fable but not as goofy, people react to what you do, a crew that becomes famous. **He hasn't seen it yet.** Name, look, people, quests are Claude's picks, he may change all of it. The only words that are his: Trudy's scene in js/data/quests/hoist/welcome.js. Don't touch them.
+
+Test: `?play&zone=hoist&lvl=6&new=nearAll,packHits,lowBlade,hoist&noarrival&fps`. More of the address: `&hour=21`, `&spot=tavern|quay|store|forge|jetty|top|yard`, and a past for the test hero: `&at=hoist.joan:hide` (in the middle of a story), `&deeds=captain,crabs` (js/town/testPast.js). A test hero keeps what he did when he walks between Hoist and Halfstorm (js/town/carry.js, this tab only).
+
+## The place
+Three steps around a harbor: quay (forge, Marge's store, boatyard, two jetties, harbor steps), market (Patty's tavern, stalls, homes, the big wheel), upper street. In the east the street over a gap in the rock, behind it the tunnel to Halfstorm. Up at 9 pm, down at 6 am, four people push the wheel; at night one leaves by basket.
+- **Shape and things (pure data):** js/data/land/hoist/ (shape.js, town.js, rooms.js, look.js, land.js). Everything is told in circles: `at(angle, meters from the harbor's middle)`.
+- **Drawn by:** js/land/hoist/ (index.js names every part). Sky, sea, rock and trees are Halfstorm's own files.
+- **Two houses one walks into:** js/house/room.js, a furnished room from data that any land may use.
+- **What the place shows of its stories:** js/land/hoist/tales.js (forge lit again, plate on the steps, nailed steps, table on the far rocks, story ropes) and js/land/newvale/hoistTales.js (cloth, stopped mill, three logs, trap).
+- **The owner's tavern, store and forge from ChatGPT** aren't on GitHub. These here are built from the kits. His can take their place: keep the spots in rooms.js and `FORGE`.
+
+## The stories (js/data/quests/hoist/, one file each)
+| Story | How it plays | What stays afterwards | Hidden morality |
+|---|---|---|---|
+| The Night After (big one) | Party, Trudy, Arlo's boat needs planks, sail and iron, Tess at the cold forge, waits until the Drowned Captain is beaten | Hank is home, the forge is lit, he looks after weapons | none |
+| A Place Set for Company | Hide after ten and watch who feeds the drowned | told: steps nailed shut, Joan shut in. kept: Dale is taken the next morning, for good. moved: she rows to the far rocks every evening | told + a little, kept - a good chunk, moved + |
+| She Doesn't Let It Stop | Carry words between a mother and a son who can't meet | lie: the mill turns, a sail of flour sacks. truth: it stops, she is with him at the castle, bread is dearer. taken: it stops, town goes cold | lie 0, truth + a little, taken - a good chunk |
+| Good Straight Wood | Look for three fallen trees nobody shows you, find a trap | cut, storm, gone (Gus leaves), share (you take his money) | cut -, storm 0, gone + a little, share - a good chunk |
+| Please Don't Vote for Me | Hear five people, break the tie | Vern: prices up a little. Doreen: Clyde moves away. Ruth: Marge charges and pays more | none, on purpose |
+
+Morality isn't counted anywhere yet (nobody has built it). Every choice is saved in `hero.story.picks`, so it can be counted later from there.
+
+## For the chat that builds the attack on the beach
+- When the fight is won set `storyState(hero).done['hoist.gate'] = 1`. Hoist sets it itself for whoever gets in, so nothing breaks before you are done.
+- The first evening in Hoist is the evening after your fight: the clock stands at 19.3 to 20.3 until Trudy has talked. Hank is the one they took, sitting on a chair. Tess was in the coal bin.
+- The way in: `[-166, 157]` on Halfstorm (js/land/newvale/hoistTales.js).
+
+## Weak, or not done
+Stand-in bodies from the free pack. No voices. The ring of old trees doesn't disappear when Gus cuts it. No boat gets built yet. A real (saved) hero can't walk in yet: there is no portal, and coming from Halfstorm he always starts at the gate. Not made for two players. Flower boxes are plain cubes.
+
+Checks: `node tools/check-town.mjs`, `node tools/check-fame.mjs`, `node tools/quests/check.mjs hoist`.

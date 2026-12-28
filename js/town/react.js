@@ -10,7 +10,10 @@ export function createReact({ G, st, player, town, people, bodies, bubbles, cloc
   const spotOf = b => () => { if (!b.root.visible || !b.body.visible) return null; return [b.root.position.x, 2.12 * (b.p.size || 1) + b.up + b.off[1] + (lift ? lift.raise(b.root.position.x, b.root.position.z) : 0), b.root.position.z]; };
   const far = b => Math.hypot(b.root.position.x - P.x, b.root.position.z - P.z), out = b => b.root.visible && b.body.visible && Math.abs(H.heightAt(b.root.position.x, b.root.position.z) - lift.heroY) < 3.2, level = () => hero ? rankIn(hero, town) : 0, grim = () => hero && cold(hero, town);
   // the line this person has for this. Their own manner first, never the same line twice in a row
-  function lineOf(list, b) { const own = list.filter(l => l.m === b.p.manner), any = b.p.manner === 'kid' ? [] : list.filter(l => typeof l === 'string'), pool = own.length && (Math.random() < .7 || !any.length) ? own.map(l => l.t) : any; const l = pool.filter(t => used.get(b.id) !== t); if (!l.length) return null; const t = pick(l); used.set(b.id, t); return t; }
+  // Nobody talks about themselves like about somebody else (mute: deeds this person never brings up)
+  const fitsIn = (b, x) => !(x.text ?? x).includes(b.p?.name ?? b.name) && !((b.p?.mute ?? b.mute) || []).includes(x.deed);
+  function lineOf(list, b) {
+    list = list.filter(l => fitsIn(b, l.t || l)); const own = list.filter(l => l.m === b.p.manner), any = b.p.manner === 'kid' ? [] : list.filter(l => typeof l === 'string'), pool = own.length && (Math.random() < .7 || !any.length) ? own.map(l => l.t) : any; const l = pool.filter(t => used.get(b.id) !== t); if (!l.length) return null; const t = pick(l); used.set(b.id, t); return t; }
   function speak(b, text, o = {}) { if (!text) return false; const ok = bubbles.say(b.id, fill(text, hero, town), spotOf(b), { mood: b.p.manner === 'sour' || grim() ? 'cold' : 'warm', ...o }); if (ok) { b.say(true); clearTimeout(b.quietT); b.quietT = setTimeout(() => b.say(false), 1500 + text.length * 45); } return ok; }
   function react(kind, o = {}) {
     const R = REACTIONS[kind], t = seen.t || 0; if (!R || (rest.get(kind) || 0) > t || !o.sure && Math.random() > R.chance) { if (R && (rest.get(kind) || 0) <= t) rest.set(kind, t + 4); return false; }
@@ -22,7 +25,7 @@ export function createReact({ G, st, player, town, people, bodies, bubbles, cloc
   }
   // somebody who hasn't told you what they think of it yet: { who, id, text, once }
   function tells(p) {
-    if (!hero || !p.manner) return null; const said = hero.story?.said || {}, l = linesFor(hero, town, p.manner).filter(x => !said['fame.' + p.id + '.' + x.deed]); if (!l.length) return null; const big = l.sort((a, b) => b.size * (b.mood === 'dark' ? 1.4 : 1) + b.own * .5 - a.size * (a.mood === 'dark' ? 1.4 : 1) - a.own * .5 || b.t - a.t)[0], same = l.filter(x => x.deed === big.deed && x.own === big.own); return { who: p.id, id: 'fame.' + p.id + '.' + big.deed, once: true, text: fill(same[p.id.length % same.length].text, hero, town) };
+    if (!hero || !p.manner) return null; const said = hero.story?.said || {}, l = linesFor(hero, town, p.manner).filter(x => fitsIn(p, x) && !said['fame.' + p.id + '.' + x.deed]); if (!l.length) return null; const big = l.sort((a, b) => b.size * (b.mood === 'dark' ? 1.4 : 1) + b.own * .5 - a.size * (a.mood === 'dark' ? 1.4 : 1) - a.own * .5 || b.t - a.t)[0], same = l.filter(x => x.deed === big.deed && x.own === big.own); return { who: p.id, id: 'fame.' + p.id + '.' + big.deed, once: true, text: fill(same[p.id.length % same.length].text, hero, town) };
   }
   // ---------- two who talk to each other ----------
   function chatter(dt, quiet) {
@@ -31,7 +34,7 @@ export function createReact({ G, st, player, town, people, bodies, bubbles, cloc
       if (Math.min(far(a), far(b)) < 3.1) { bubbles.hush(a.id); bubbles.hush(b.id); a.look(P.x, P.z); b.look(P.x, P.z); a.busyWith = b.busyWith = null; if (talk.about && Math.random() < .7) speak(b, pick(['Shh. Behind you.', 'Oh! Hey. We were just talking about nets.', 'Nothing. We weren’t saying anything.']), { loud: true }); talk = null; wait = 22; return; }          // they stop, and look at you
       if (talk.t > 0) return; const l = talk.lines.shift(); if (!l) { a.busyWith = b.busyWith = null; talk = null; wait = 9 + Math.random() * 8; return; } speak(talk.two[l[0]], l[1], { loud: true }); talk.t = 2 + l[1].length * .055; return;
     }
-    if ((wait -= dt) > 0 || quiet || bubbles.size) return; wait = 3; const list = bodies.list.filter(b => out(b) && !b.walking && far(b) > 4 && far(b) < 17 && b.p.manner && b.p.manner !== 'kid'); for (const a of list) for (const b of list) { if (a === b || Math.hypot(a.root.position.x - b.root.position.x, a.root.position.z - b.root.position.z) > 3.4) continue; talk = { two: [a, b], t: 0, ...about(a, b) }; a.busyWith = b.busyWith = talk; return; }
+    if ((wait -= dt) > 0 || quiet || bubbles.size) return; wait = 3; const list = bodies.list.filter(b => out(b) && !b.walking && far(b) > 4 && far(b) < 17 && b.p.manner && b.p.manner !== 'kid'); for (const a of list) for (const b of list) { if (a === b || Math.hypot(a.root.position.x - b.root.position.x, a.root.position.z - b.root.position.z) > 3.4) continue; const say = about(a, b); if (say.lines.some(([who, t]) => !fitsIn(who ? b : a, t)) || say.about && [a, b].some(x => (x.p.mute || []).includes(say.about))) return; talk = { two: [a, b], t: 0, ...say }; a.busyWith = b.busyWith = talk; return; }
   }
   // half of the time they talk about you
   function about(a, b) {
@@ -41,7 +44,7 @@ export function createReact({ G, st, player, town, people, bodies, bubbles, cloc
   }
   // ---------- every frame ----------
   const me = {
-    get level() { return level(); }, get cold() { return grim(); }, get named() { return named; }, react, speak, tells, gather, spotOf, forget() { talk = null; },
+    get level() { return level(); }, get cold() { return grim(); }, get named() { return named; }, react, speak, tells, gather, spotOf, forget() { talk = null; }, hold(s) { all = Math.max(all, s); bubbles.hush(); },
     meet(h) { hero = h; const f = fameOf(h), v = f.visits ??= {}, w = v[town] ||= { n: 0 }; seen.lvl = w.lvl || h.lvl; seen.weapon = w.weapon; seen.diedThen = w.died || 0; seen.gone = w.t ? (Date.now() - w.t) / 1000 : 0; w.n++; seen.first = true; me.note(); order.length = 0; if (seen.gone > 86400) order.push('back'); if ((f.counts.died || 0) > seen.diedThen && w.n > 1) order.unshift('risen'); if (h.lvl >= seen.lvl + 2) order.push('grown'); if (seen.weapon && h.eq?.weapon && h.eq.weapon.name !== seen.weapon) order.push('blade'); gather(); },
     note() { const f = fameOf(hero), w = f.visits[town]; w.t = Date.now(); w.lvl = hero.lvl; w.died = f.counts.died || 0; w.weapon = hero.eq?.weapon?.name || null; },
     update(dt, quiet, inside) {
@@ -60,7 +63,7 @@ export function createReact({ G, st, player, town, people, bodies, bubbles, cloc
       if (st.hp < st.maxHp * .35 && react('hurt', { sure: true })) return; if (seen.wet > 0 && ground > 0 && react('wet', { sure: true })) return; if (speed > 7.5 && react('rush')) return; if (seen.still > 9 && close && far(close) < 2.4 && react('stare', { sure: true })) { seen.still = -20; return; } if (inside && react('inHouse')) return; if (clock?.night() && !inside && react('late')) return;
       // something about you they haven't said in passing yet, or just hello
       if (!close || far(close) > 5 || (greeted.get(close.id) || 0) > seen.t) return; greeted.set(close.id, seen.t + 75 + Math.random() * 60);
-      if (sour && close.p.manner !== 'kid') { react('away'); return; } const l = linesFor(hero, town, close.p.manner).filter(x => x.text.length < 95 && !close.told?.has(x.id)); if (l.length && Math.random() < .55) { const x = pick(l); (close.told ??= new Set()).add(x.id); speak(close, x.text); all = 3; return; } const by = REACTIONS.hello.by; let text = null; for (let i = L; i >= 0 && !text; i--) if (i === L || Math.random() < .5) text = lineOf(by[i] || [], close); if (speak(close, text)) { if (L > 0 && close.p.manner !== 'sour') close.gesture('wave', 1.6); all = 3; }
+      if (sour && close.p.manner !== 'kid') { react('away'); return; } const l = linesFor(hero, town, close.p.manner).filter(x => fitsIn(close, x) && x.text.length < 95 && !close.told?.has(x.id)); if (l.length && Math.random() < .55) { const x = pick(l); (close.told ??= new Set()).add(x.id); speak(close, x.text); all = 3; return; } const by = REACTIONS.hello.by; let text = null; for (let i = L; i >= 0 && !text; i--) if (i === L || Math.random() < .5) text = lineOf(by[i] || [], close); if (speak(close, text)) { if (L > 0 && close.p.manner !== 'sour') close.gesture('wave', 1.6); all = 3; }
     },
   };
   return me;

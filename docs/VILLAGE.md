@@ -1,4 +1,5 @@
-# The village of the new Bellwake Vale (planning, nothing built yet)
+# The village of the new Bellwake Vale
+**Built on Dec 27 as Hoist, off (`hoist`), waiting for the owner: docs/HOIST.md.** What stands below is his direction from before that.
 He hasn't decided the points under "Open" yet. **Plan with him first:** one question at a time, short, ideas rated out of 10. Then a drawing he can draw on, like for the Keep, then shape, beauty, life, with him playing after each step. Build only after he says go.
 
 ## Decided by the owner

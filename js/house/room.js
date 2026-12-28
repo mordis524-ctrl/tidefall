@@ -6,7 +6,7 @@ import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { loadFurniture } from '../packs/furniture.js'; import { loadVillage } from '../packs/village.js';
 import { createParts, doorLight, dress } from './index.js';
-const BEAM = '#5b3a2a';
+const BEAM = '#5b3a2a', DUSK = new T.Color('#1d2450');          // what one sees through the door at night
 export function createRoom({ root, player }, R, house) {
   const parts = createParts(R.high), here = new T.Group(), big = [], opens = [], lights = [], sticks = [], [cx, cz] = R.at; let left = 1, flames = null, open = null, panes = null;
   here.position.set(cx, R.foot, cz); here.rotation.y = R.turn; here.name = 'tavern'; root.add(here);
@@ -25,18 +25,19 @@ export function createRoom({ root, player }, R, house) {
     const g = new T.LatheGeometry([[0, 0], [.022, .02], [.03, .05], [.02, .09], [0, .15]].map(p => new T.Vector2(...p)), 7); flames = new T.InstancedMesh(g, new T.MeshBasicMaterial({ color: '#ffffff' }), sticks.length); flames.name = 'flames'; flames.frustumCulled = false; sticks.forEach((s, i) => flames.setColorAt(i, new T.Color(s.fire ? (i % 2 ? '#ff8a2a' : '#ffc04a') : '#ffdc82'))); here.add(flames); flicker(0);
     // light behind the windows at night: thin panes just outside the glass
     panes = new T.MeshBasicMaterial({ color: '#ffc874', transparent: true, opacity: 0, depthWrite: false }); for (const [along, at, m] of R.windows) { const w = new T.Mesh(new T.PlaneGeometry(1.36, 1.16), panes), out = Math.sign(at); w.position.set(along === 'x' ? m : at + out * .33, 2.1, along === 'x' ? at + out * .33 : m); w.rotation.y = along === 'x' ? (out > 0 ? 0 : Math.PI) : out * Math.PI / 2; w.name = 'pane'; w.userData.painted = true; here.add(w); }
-    const doors = house.doors.map(d => doorLight(house, d)); here.add(...doors); parts.flush(); dress(house, { group: here, parts, walls, roof, doors });
+    const doors = house.doors.map(d => doorLight(house, d)); here.add(...doors); glowDoors.push(...doors); shine(); parts.flush(); dress(house, { group: here, parts, walls, roof, doors });
     here.updateMatrixWorld(true);
   })().catch(e => console.warn('room ' + R.id + ':', e.message)).finally(() => { left--; });
+  let night = 0, within = false; const glowDoors = []; function shine() { if (panes) { panes.opacity = .95 * night; panes.visible = night > .01 && !within; } }          // from inside one doesn't see the light on the outside of the glass
   const m = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler(), at = new T.Vector3(), s3 = new T.Vector3();
   function flicker(t) { for (let i = 0; i < sticks.length; i++) { const s = sticks[i], w = Math.sin(t * (s.fire ? 9 : 5) + i * 2.3) * .5 + Math.sin(t * 13.7 + i * 5.1) * .3; e.set(w * .12, i, Math.cos(t * 4 + i) * .1); m.compose(at.set(s.x, s.y, s.z), q.setFromEuler(e), s3.set(s.s, s.s * (1 + w * (s.fire ? .35 : .15)), s.s).multiplyScalar(Math.max(.001, 1 - parts.of(s.part)))); flames.setMatrixAt(i, m); } flames.instanceMatrix.needsUpdate = true; }
   function update(dt, t) {
     const dx = player.position.x - cx, dz = player.position.z - cz; if (!flames || Math.abs(dx) > 45 || Math.abs(dz) > 45) return; flicker(t);
     for (const l of lights) l.p.intensity = l.power * (l.fire ? 1 + .13 * Math.sin(t * 9.1) + .09 * Math.sin(t * 14.3 + 1) : 1 + .025 * Math.sin(t * 5));
-    const c = Math.cos(R.turn), n = Math.sin(R.turn), px = dx * c - dz * n, pz = dx * n + dz * c;
+    const c = Math.cos(R.turn), n = Math.sin(R.turn), px = dx * c - dz * n, pz = dx * n + dz * c, now = px > R.x[0] && px < R.x[1] && pz > R.z[0] && pz < R.z[1]; if (now !== within) { within = now; shine(); }
     for (const o of opens) { const near = Math.hypot(px - o.x - Math.sin(o.yaw) * .9, pz - o.z - Math.cos(o.yaw) * .9) < 1.5; if (near || o.k > 0) { o.k = Math.min(1, Math.max(0, o.k + (near ? dt : -dt) * 1.7)); open(o.o, o.k * o.k * (3 - 2 * o.k)); } }
   }
-  return { group: here, parts, big: () => big, ready: () => !left, update, lit(k) { if (panes) { panes.opacity = .95 * k; panes.visible = k > .01; } } };
+  return { group: here, parts, big: () => big, ready: () => !left, update, lit(k) { night = k; for (const d of glowDoors) { const c = d.material.uniforms, day = d.userData.day ||= [c.low.value.clone(), c.top.value.clone()]; c.low.value.copy(day[0]).lerp(DUSK, .9 * k); c.top.value.copy(day[1]).lerp(DUSK, .9 * k); } shine(); } };
 }
 function build(F, parts, R, wallPart, roofPart, floorPart) {
   const { x: [x0, x1], z: [z0, z1], high: H, thick: W, wall: PLASTER, roof: ROOF, windows, walls } = R, DOOR = 2.8, out = []; let now = floorPart; const b = (...a) => out.push(parts.tag(F.box(...a), now)), mx = (x0 + x1) / 2, L = x1 - x0, D = z1 - z0;
@@ -48,7 +49,12 @@ function build(F, parts, R, wallPart, roofPart, floorPart) {
     wall(w.along, w.at, a, w.to, 0, H); bar(w.along, w.at, (a + w.to) / 2, .35, w.to - a, .7, .14, 'stone', '#9c8f86');
     for (const y of [3.4, H - .15]) if (y < H) bar(w.along, w.at, (w.from + w.to) / 2, y, w.to - w.from, .24);
     const n = Math.max(1, Math.round((w.to - w.from) / 3.4)); for (let i = 0; i <= n; i++) { const p = w.from + (w.to - w.from) * i / n; if (!w.doors.some(([f, t]) => p > f - .3 && p < t + .3)) bar(w.along, w.at, p, H / 2, .26, H); } });
-  for (const [along, at, m] of windows) { now = wallPart[walls.findIndex(w => w.along === along && w.at === at)]; bar(along, at, m, 2.1, 1.7, 1.5, .16); bar(along, at, m, 2.1, 1.4, 1.2, .2, 'glass', '#86b4c8'); bar(along, at, m, 2.1, .09, 1.2, .24); bar(along, at, m, 2.1, 1.4, .09, .24); }
+  for (const [along, at, m] of windows) { now = wallPart[walls.findIndex(w => w.along === along && w.at === at)]; bar(along, at, m, 2.1, 1.7, 1.5, .16); bar(along, at, m, 2.1, 1.4, 1.2, .2, 'glass', '#86b4c8'); bar(along, at, m, 2.1, .09, 1.2, .24); bar(along, at, m, 2.1, 1.4, .09, .24);
+    // outside: shutters, and a box of flowers under the windows of the front
+    if (R.trim) { const o = Math.sign(at) * (W / 2 + .1), put = (sq, dm, y, out, l, h, d, c) => b(sq, along === 'x' ? [m + dm, y, at + o + Math.sign(at) * out] : [at + o + Math.sign(at) * out, y, m + dm], along === 'x' ? [l, h, d] : [d, h, l], c); for (const e of [-1, 1]) { put('wood', e * 1.06, 2.1, .02, .5, 1.5, .08, R.trim); put('woodDark', e * 1.06, 2.5, .06, .42, .08, .04, BEAM); put('woodDark', e * 1.06, 1.7, .06, .42, .08, .04, BEAM); } if (along === 'x' && at > 0) { put('woodDark', 0, 1.18, .2, 1.6, .26, .36, BEAM); for (let i = 0; i < 9; i++) put('cream', -.68 + i * .17, 1.36 + .05 * (i % 2), .16 + .08 * (i % 3), .19, .2, .19, ['#6fae74', '#ff8fa8', '#5f9a64', '#ffd36a', '#6fae74', '#ff7f6a', '#5f9a64', '#fff1d0', '#6fae74'][i]); } }
+  }
+  // crossed beams high on the front
+  if (R.trim) walls.forEach((w, k) => { if (w.along !== 'x' || w.at < 0) return; now = wallPart[k]; const n = Math.max(1, Math.round((w.to - w.from) / 3.4)), l = (w.to - w.from) / n; for (let i = 0; i < n; i++) for (const e of [-1, 1]) { const h = H - .3 - 3.5, g = F.box('woodDark', [0, 0, 0], [Math.hypot(l - .3, h) , .17, W + .12], BEAM); g.rotateZ(e * Math.atan2(h, l - .3)).translate(w.from + l * (i + .5), 3.5 + h / 2, w.at); out.push(parts.tag(g, now)); } });
   // the roof: two slopes of planks, thicker toward the eaves, and gables closed with plaster
   now = roofPart; const rise = R.rise, run = D / 2 + 1, slope = Math.hypot(rise, run), tilt = Math.atan2(rise, run), tones = [ROOF, shift(ROOF, .9), shift(ROOF, 1.08)], rows = 7;
   for (const s of [-1, 1]) for (let i = 0; i < rows; i++) { const l = slope / rows, g = F.box('woodDark', [0, .045 * (i % 2), s * (i + .5 - rows / 2) * l], [L + 1.8, .2, l + .08], tones[(i * 5 + (s > 0)) % 3]); g.rotateX(s * tilt).translate(mx, H + rise / 2 + .05, s * run / 2); out.push(parts.tag(g, now)); }

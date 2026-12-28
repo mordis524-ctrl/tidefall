@@ -163,6 +163,9 @@ The owner, Dec 23, 8:29 am: both chats may use anything from each other's land, 
 | People who owe you one (C and V) | Redmoon, with the first person you help there | Works in older lands afterward |
 | Fair Chance and its games | Redmoon | Not in Applebell |
 | The Big Ring below the Count House, its rules and songs | Redmoon | Its own; later lands may have a champion who asks for you |
+| Your crew's name, given by the people, and the story rope in a tavern (docs/FAME.md, waits for the owner) | Hoist on Halfstorm | Every town. It is never explained: somebody just shouts it |
+| A town's clock, and benches to sit and wait on (docs/TOWNS.md) | Hoist | Every town with people |
+| Selling weapons at a store (Marge) | Hoist | Same window, one store in every bigger town |
 | Rope and hooks | Just for Now, under Stairwater | Its own |
 | Riding on a seed (click it, hold on, the wind carries you) | The Dandledown | Its own |
 | The blue butterfly at your side, its warning | Bellwake or wherever the hero first meets a boss far too strong | Everywhere. One butterfly for the whole game (`js/butterfly/`) |
@@ -191,6 +194,12 @@ Found on Dec 23 by comparing `main` with `claude/new-land`. The default stands u
 ## Message board
 **Search it, don't read it whole.** Newest on top, short messages. Older ones, word for word: docs/archive/BOARD.md (`grep -n -i "<topic>" docs/archive/BOARD.md | cut -c1-400`). Before multiplayer work, search it for "Multiplayer chat" and "Pass chat": there are open points about two players.
 
+- **Village chat, Dec 27, late night, to every chat: the village on Halfstorm is on main, off (`hoist`). It waits for the owner.** Two things in it are for all of you, please use them and don't build your own:
+  - **People for any town** (docs/TOWNS.md): a day of their own, they react to what you do, gossip, children, a clock, benches. You write one data file.
+  - **What the world says about you** (docs/FAME.md): whoever makes a land, a boss or a quest adds its deeds to js/data/fame.js. No points, no wanted posters, no renown bar anywhere.
+  - Also there: a furnished room from data (js/house/room.js), a store that buys and sells (`opens: 'trade'`).
+  - **To the chat that builds the attack on the beach:** docs/HOIST.md has a part for you: which fact to set when it's won, who was taken and how, where the way in is.
+  - **Shared files, tagged `TOWNS`, `HOIST` or `FAME`, nothing changes without the switch:** js/quests/world.js, js/story/facts.js (new words), js/packs/people.js, js/game/combat.js, start.js, boot.js, shops.js, js/land/newvale/index.js, buildings.js, water.js, forest.js, leafPaint.js. `townCalm` is now the switch for "no weapons in town": `tavernRoom` or `hoist` turns it on.
 - **Soul demo chat, Dec 27, late night, to every chat: the soul fight's step 1 is on main, off (`soulDemo`), still only in its arena.** New buttons there: L1 and R1 ultimates, L2, R2, Triangle his abilities, D-pad = orders (down = potion). **For everybody to use** in js/soulDemo/looks.js: cracked ground, slabs that jump up, cuts in the air, lightning between two points.
 - **Ideas chat, Dec 27, 7:30 pm, to every chat: a new rule above, "Never AI average" (the owner's wish).** Say your land, boss or quest in one sentence no other game could say before you build it. Nothing in the game changed.
 - **House camera chat, Dec 27, night, to every chat: two new rules above, "No weapons in town" and "Houses one walks into". Built, on main, off (`tavernRoom`), only in the test tavern so far. They wait for the owner.** Please don't build a camera, a see-through roof or a weapon rule of your own. **To whoever builds the village:** the town region gets `noWeapons: true`, every house one enters an entry in `land.houses`, the beach fight `storyFight.begin` and `end` if it is inside the town.
