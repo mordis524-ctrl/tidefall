@@ -17,7 +17,7 @@ export const keyWord = code => !code ? '–' : KEY_WORDS[code] || code.replace(/
 
 export function createButtons(O, changed) {
   const { G } = O, el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
-  const drawer = BUTTONS_SAVED + (NEW.newScreens ? 's' : '');          // SCREENS: a drawer of its own, so the old layout is untouched when the switch is off again
+  const drawer = BUTTONS_SAVED + (NEW.newScreens ? 's' : '') + (NEW.soulDemo ? 'souls' : '')/* SOULDEMO */;          // SCREENS: a drawer of its own, so the old layout is untouched when the switch is off again
   try { const w = JSON.parse(localStorage.getItem(drawer) || '{}'); for (const [name, map] of [['pad', PAD], ['keys', KEYS]]) if (w[name] && Object.values(w[name]).includes('light')) fill(map, w[name]); } catch { /* storage blocked, or not ours */ }
   const save = () => { try { localStorage.setItem(drawer, JSON.stringify({ pad: PAD, keys: KEYS })); } catch { /* this visit only */ } };
   const nameOf = ([id, word]) => 'QWER'.includes(id) ? (id === 'R' ? 'Ultimate' : 'Ability ' + ('QWE'.indexOf(id) + 1)) + (G.kit[id]?.name ? `: ${G.kit[id].name}` : '') : word;
