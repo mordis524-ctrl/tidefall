@@ -1,0 +1,17 @@
+// A player for the attack on Halfstorm's village, for tests: goes to the nearest raider (or the one who has Tess), swings, and dodges a share of the warnings.   await raidBot(skill 0..1)  puts window.__bot(dt) and window.__log there
+window.raidBot = async skill => {
+  const M = await import(location.origin + '/js/controls/moveKeys.js'), GF = await import(location.origin + '/js/fx/giantFx.js'), L = tfLand, R = tfRaid, P = L.player.position, st = L.st; let held = false, react = null, back = 0, hp = st.hp, stuck = 0, was = null; const log = window.__log = { t: 0, dodges: 0, lost: 0, deaths: 0, phases: {}, kills: 0, potions: 0, fails: 0, caught: 0, throws: 0, stuck: 0 }; let ph = '';
+  window.__bot = dt => {
+    const O = globalThis.tfOpen, F = O?.fight; if (!F) return; if (R.phase !== ph) { if (R.phase === 'dark') st.hp <= 1.5 ? log.deaths++ : log.fails++; ph = R.phase; } log.phases[ph] = +((log.phases[ph] || 0) + dt).toFixed(2); log.t += dt; if (st.hp < hp) log.lost += hp - st.hp; hp = st.hp;
+    const E = R.crew.filter(c => c.e && !c.e.dead && !c.e.staged).map(c => c.e), e = R.phase === 'drag' || R.phase === 'last' ? R.taker?.e : E.sort((a, b) => Math.hypot(a.g.position.x - P.x, a.g.position.z - P.z) - Math.hypot(b.g.position.x - P.x, b.g.position.z - P.z))[0], stop = () => { M.setStick(null); if (held) { F.release(); held = false; } };
+    if (!e || e.dead || !['fight', 'grab', 'drag', 'last'].includes(R.phase)) return stop(); const d = Math.hypot(e.g.position.x - P.x, e.g.position.z - P.z) - .45 * (e.def.size || 1), a = Math.atan2(e.g.position.x - P.x, -(e.g.position.z - P.z)), r = a - O.rig.yaw * Math.PI / 180;
+    let m = null; for (const list of GF.LIVE_MARKS) for (const q of list) if (!q.gone && q.shape !== 'safe' && q.age < q.wind && GF.inside(q, P.x, P.z, .3) && (!m || q.wind - q.age < m.wind - m.age)) m = q;
+    if (m && m !== react) { react = m; m.see = Math.random() < skill; m.at = .10 + Math.random() * .25; } if (m?.see && m.wind - m.age < m.at) { m.see = false; back = .4; M.setStick({ x: Math.random() < .5 ? -1 : 1, z: .3 }); O.hands.press('dodge'); log.dodges++; }
+    back -= dt; if (back > 0) { if (held) { F.release(); held = false; } return; }
+    const w = R.around?.(P, e.g.position.x, e.g.position.z), rr = w ? Math.atan2(w[0] - P.x, -(w[1] - P.z)) - O.rig.yaw * Math.PI / 180 : r; M.setStick(d > 1.35 ? { x: Math.sin(rr), z: -Math.cos(rr) } : null); const want = d < 2.5; if (want !== held) { want ? F.press() : F.release(); held = want; }
+    if (d > 1.6 && was && Math.hypot(P.x - was[0], P.z - was[1]) < .01) { stuck += dt; if (stuck > 1.2) { log.stuck++; log.stuckAt = [+P.x.toFixed(1), +P.z.toFixed(1)]; stuck = 0; } } else stuck = 0; was = [P.x, P.z];
+    if (st.hp < st.maxHp * .4 && st.pots > 0 && Math.random() < dt * 2) { O.hands.press('potion'); log.potions++; } if (d < 2.6 && Math.random() < dt * .3) O.hands.press(['q', 'e', 'f'][0]);
+  };
+  // n seconds of play without drawing. stop = a phase to stop at
+  window.__run = async (seconds, stop) => { window.__draw = false; for (let i = 0; i < seconds * 30; i++) { window.__bot(1 / 30); window.__pump(1000 / 30); if (stop && R.phase === stop) break; if (i % 90 === 0) await new Promise(q => setTimeout(q)); } return { phase: R.phase, t: +R.t.toFixed(1), wave: R.wave, hp: Math.round(st.hp) + '/' + st.maxHp, up: R.crew.filter(c => c.e && !c.e.dead).map(c => c.kind + ':' + c.state).join(' '), log }; };
+};

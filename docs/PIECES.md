@@ -181,7 +181,7 @@ Folder: `assets/models/blender/island/`. Use: js/kit/shoreKit.js, list js/data/s
 | stonecutter_hut | 5.6 x 4.4 x 5.8 | 7,568 |  | stonecutter_hut.glb |
 
 ## New Bellwake
-Big stone buildings, bridges, farm things and cliffs. Cliffs are 1 m tall and get stretched by the loader. "Far" = the simple one for the distance. The caves are carved to fit this land and are not in the list. More ruins and castles: the mason's kit, tools/atelier/newvale/.
+Big stone buildings, bridges, farm things and cliffs. Cliffs are 1 m tall and get stretched by the loader. "Far" = the simple one for the distance. The caves are carved to fit this land and are not in the list. gateOpen = the village gate in parts that move. raidBeach = the merchant's stall, a wrecked fishing boat, a barricade whole and broken, nets, rocks and a basket of rocks: for any beach. More ruins and castles: the mason's kit, tools/atelier/newvale/.
 
 Folder: `assets/models/blender/newvale/`. Use: js/land/newvale/, numbers js/data/land/newvale/.
 
@@ -194,31 +194,36 @@ Folder: `assets/models/blender/newvale/`. Use: js/land/newvale/, numbers js/data
 | pier | 36.5 x 8.0 x 7.9 | 4,684 |  | bridges.glb |
 | castle | 88.6 x 53.6 x 75.4 | 72,283 | own | castle.glb |
 | castleFar | 87.8 x 53.4 x 74.9 | 11,551 | own | castle.glb |
-| cliffA | 1.1 x 3.2 x 1.2 | 1,826 |  | cliffs.glb |
-| cliffAfar | 1.1 x 2.9 x 1.1 | 186 |  | cliffs.glb |
-| cliffB | 1.1 x 3.2 x 1.2 | 1,784 |  | cliffs.glb |
-| cliffBfar | 1.0 x 3.0 x 1.2 | 174 |  | cliffs.glb |
-| cliffC | 1.1 x 3.1 x 1.2 | 1,784 |  | cliffs.glb |
-| cliffCfar | 1.1 x 3.3 x 1.2 | 174 |  | cliffs.glb |
-| hugeA | 1.0 x 4.6 x 1.1 | 2,886 |  | cliffs.glb |
-| hugeAfar | 1.0 x 4.3 x 1.1 | 306 |  | cliffs.glb |
-| hugeB | 1.0 x 4.4 x 1.1 | 2,760 |  | cliffs.glb |
-| hugeBfar | 1.0 x 4.2 x 1.1 | 270 |  | cliffs.glb |
-| hugeC | 1.0 x 4.1 x 1.1 | 2,844 |  | cliffs.glb |
-| hugeCfar | 1.0 x 4.0 x 1.1 | 294 |  | cliffs.glb |
-| stepA | 1.1 x 4.1 x 1.6 | 1,110 |  | cliffs.glb |
+| cliffA | 1.1 x 6.3 x 1.2 | 2,510 |  | cliffs.glb |
+| cliffAfar | 1.1 x 5.6 x 1.1 | 226 |  | cliffs.glb |
+| cliffB | 1.1 x 6.3 x 1.2 | 2,352 |  | cliffs.glb |
+| cliffBfar | 1.0 x 5.7 x 1.2 | 214 |  | cliffs.glb |
+| cliffC | 1.1 x 6.4 x 1.2 | 2,352 |  | cliffs.glb |
+| cliffCfar | 1.1 x 6.0 x 1.2 | 214 |  | cliffs.glb |
+| hugeA | 1.0 x 7.7 x 1.1 | 4,154 |  | cliffs.glb |
+| hugeAfar | 1.0 x 6.9 x 1.1 | 378 |  | cliffs.glb |
+| hugeB | 1.0 x 7.4 x 1.1 | 3,680 |  | cliffs.glb |
+| hugeBfar | 1.0 x 6.9 x 1.1 | 342 |  | cliffs.glb |
+| hugeC | 1.0 x 7.1 x 1.1 | 3,996 |  | cliffs.glb |
+| hugeCfar | 1.0 x 6.7 x 1.1 | 366 |  | cliffs.glb |
+| stepA | 1.1 x 4.4 x 1.6 | 1,226 |  | cliffs.glb |
 | stepAfar | 1.1 x 3.9 x 1.5 | 124 |  | cliffs.glb |
-| stepB | 1.1 x 4.1 x 1.6 | 1,152 |  | cliffs.glb |
+| stepB | 1.1 x 4.2 x 1.6 | 1,384 |  | cliffs.glb |
 | stepBfar | 1.1 x 3.9 x 1.5 | 136 |  | cliffs.glb |
-| tallA | 1.0 x 3.6 x 1.1 | 2,046 |  | cliffs.glb |
-| tallAfar | 1.0 x 3.5 x 1.1 | 210 |  | cliffs.glb |
-| tallB | 1.0 x 4.0 x 1.1 | 2,214 |  | cliffs.glb |
-| tallBfar | 1.0 x 3.8 x 1.1 | 258 |  | cliffs.glb |
-| tallC | 1.0 x 3.9 x 1.1 | 2,130 |  | cliffs.glb |
-| tallCfar | 1.0 x 3.6 x 1.1 | 234 |  | cliffs.glb |
+| tallA | 1.0 x 6.6 x 1.1 | 2,626 |  | cliffs.glb |
+| tallAfar | 1.0 x 6.1 x 1.1 | 266 |  | cliffs.glb |
+| tallB | 1.0 x 7.1 x 1.1 | 3,258 |  | cliffs.glb |
+| tallBfar | 1.0 x 6.4 x 1.1 | 314 |  | cliffs.glb |
+| tallC | 1.0 x 7.0 x 1.1 | 2,942 |  | cliffs.glb |
+| tallCfar | 1.0 x 6.2 x 1.1 | 290 |  | cliffs.glb |
 | crossing | 12.2 x 12.2 x 7.7 | 2,856 |  | crossing.glb |
 | gate | 30.7 x 11.7 x 29.8 | 12,978 | own | gate.glb |
 | gateFar | 30.6 x 11.6 x 29.7 | 1,887 | own | gate.glb |
+| gateStand | 30.7 x 27.0 x 29.8 | 8,749 |  | gateOpen.glb |
+| gateStandFar | 30.6 x 26.9 x 29.7 | 1,394 |  | gateOpen.glb |
+| gateStreet | 9.2 x 4.5 x 20.3 | 7,544 |  | gateOpen.glb |
+| gateWeights | 17.3 x 2.6 x 2.6 | 776 |  | gateOpen.glb |
+| grotto | 137.9 x 177.3 x 61.8 | 66,164 |  | grotto.glb |
 | keep | 73.3 x 44.8 x 76.8 | 47,081 | own | keep.glb |
 | keepFar | 73.2 x 44.4 x 76.1 | 9,905 | own | keep.glb |
 | mill | 27.8 x 12.6 x 21.1 | 12,134 | own, the Saffron Mill | mill.glb |
@@ -233,6 +238,22 @@ Folder: `assets/models/blender/newvale/`. Use: js/land/newvale/, numbers js/data
 | trough | 3.1 x 1.1 x 1.2 | 427 |  | props.glb |
 | wallRuin | 6.1 x 2.1 x 1.2 | 896 |  | props.glb |
 | woodpile | 2.9 x 2.2 x 1.9 | 829 |  | props.glb |
+| Shop_Frame | 3.9 x 3.1 x 3.1 | 1,560 |  | raidBeach.glb |
+| Shop_Roof | 4.1 x 3.3 x 1.1 | 2,688 |  | raidBeach.glb |
+| Shop_Counter | 3.2 x 0.9 x 1.0 | 460 |  | raidBeach.glb |
+| Shop_Goods | 3.5 x 2.6 x 2.3 | 3,202 |  | raidBeach.glb |
+| Wreck_Front | 3.2 x 1.8 x 2.7 | 1,532 |  | raidBeach.glb |
+| Wreck_Back | 2.8 x 2.8 x 1.9 | 1,690 |  | raidBeach.glb |
+| Wreck_Mast | 3.9 x 2.3 x 0.4 | 704 |  | raidBeach.glb |
+| Wreck_Planks | 2.1 x 1.6 x 0.1 | 140 |  | raidBeach.glb |
+| Barricade_Whole | 3.1 x 1.1 x 1.4 | 1,204 |  | raidBeach.glb |
+| Barricade_Broken | 2.8 x 2.2 x 1.1 | 968 |  | raidBeach.glb |
+| Net_Fallen | 4.2 x 4.2 x 1.1 | 2,332 |  | raidBeach.glb |
+| Net_Hanging | 3.0 x 0.7 x 1.5 | 2,440 |  | raidBeach.glb |
+| Rock_A | 0.4 x 0.3 x 0.3 | 76 |  | raidBeach.glb |
+| Rock_B | 0.4 x 0.3 x 0.3 | 84 |  | raidBeach.glb |
+| Rock_C | 0.4 x 0.3 x 0.3 | 92 |  | raidBeach.glb |
+| Rock_Basket | 1.2 x 1.2 x 0.9 | 1,056 |  | raidBeach.glb |
 
 ## The Dandledown
 Rocks and cliffs anybody may use, and the giant mill, which nobody else gets.

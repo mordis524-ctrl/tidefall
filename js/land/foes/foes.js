@@ -20,14 +20,16 @@ import { BRAINS as WILD } from './brains.js';
 import { BLOOM_BRAINS } from './bloomBrains.js';   // BLOOM: two lands, one set of rules
 import { VALE_FOES } from '../../data/land/newvale/foes.js';   // VALELIFE:
 import { VALE_BRAINS } from './valeBrains.js';
+import { RAIDER_FOES } from '../../data/raiders.js'; import { RAIDER_BRAINS } from './raiderBrains.js'; import { createHarpoons } from './harpoon.js'; import { heightOn } from '../lift.js'; import { valeScene } from './valeBodies.js';   // RAID:
 import { bloomTools } from './bloomLeft.js';   // BLOOM:
 import { WANDER_BRAINS } from './wanderBrains.js';   // PEACE: Bellwake's, who only fight back
 import { WANDER_FOES } from '../../data/wanderers.js';
 import { NEW } from '../../data/newLooks.js';
 import { createTells } from './tells.js';   // BLOWS: clear blows for the camera behind the hero
 
-const BRAINS = { ...WILD, ...BLOOM_BRAINS, ...WANDER_BRAINS, ...VALE_BRAINS }, FOES = { ...REDMOON_FOES, ...BLOOM_FOES, ...WANDER_FOES, ...VALE_FOES }, OWN = { bloomland: BLOOM_FOES, bellwake: WANDER_FOES, newBellwake: VALE_FOES };   // BLOOM: PEACE: OWN = lands whose creatures are drawn once under the loading screen
+const BRAINS = { ...WILD, ...BLOOM_BRAINS, ...WANDER_BRAINS, ...VALE_BRAINS, ...RAIDER_BRAINS }, FOES = { ...REDMOON_FOES, ...BLOOM_FOES, ...WANDER_FOES, ...VALE_FOES, ...RAIDER_FOES }, OWN = { bloomland: BLOOM_FOES, bellwake: WANDER_FOES, newBellwake: NEW.villageRaid ? { ...VALE_FOES, ...RAIDER_FOES } : VALE_FOES };   // BLOOM: PEACE: OWN = lands whose creatures are drawn once under the loading screen
 
+const harpoonSource = () => valeScene('harpooner').catch(() => null);   // RAID:
 const COLORS = { ink: '#1a1230', danger: '#ff5a4a', edge: '#ffd2a0', safe: '#4ad0b0', safeEdge: '#c9fff0' };   // the warning colors of the whole game
 function pebbles(scene) { const geo = new THREE.IcosahedronGeometry(.24, 1), mat = new THREE.MeshToonMaterial({ color: '#8d84a0' }), all = Array.from({ length: 8 }, () => { const m = new THREE.Mesh(geo, mat); m.castShadow = true; m.position.y = -60; m.userData.busy = false; scene.add(m); return m; }); return () => { const m = all.find(m => !m.userData.busy) || all[0]; m.userData.busy = true; return { at(x, y, z, a) { m.position.set(x, y, z); m.rotation.set(a, a * .7, 0); }, off() { m.userData.busy = false; m.position.y = -60; } }; }; }
 const r2 = v => typeof v === 'number' ? Math.round(v * 100) / 100 : v, turn = (a, b, m) => a + Math.max(-m, Math.min(m, Math.atan2(Math.sin(b - a), Math.cos(b - a))));
@@ -40,6 +42,7 @@ export function createWildFoes(env, { water = () => null, land = 'redmoon' } = {
     puff: (x, z) => env.puff(x, z), shake: v => env.shake(v), to, turn, go, sign, strike, blow, hurt, shove, slowHero, nudge: say, far: (f, x, z) => Math.hypot(f.e.g.position.x - x, f.e.g.position.z - z), fits,
     host: () => !coop.guest, start: f => !I || I.mayStart(f.e), minions: () => coop.guest || !I ? [] : I.minions.rules.list.filter(m => !m.dead && !(m.rise > 0)) };
   if (land === 'newBellwake') W.stone = pebbles(scene);   // VALELIFE: what the pelican spits, made beforehand
+  if (NEW.villageRaid && land === 'newBellwake') { W.height = heightOn; harpoonSource().then(s => { if (s) W.harpoons = createHarpoons(scene, s); }); }   // RAID: her harpoon is an object of its own
   const left = W.left = createLeftovers(W), more = land === 'bloomland' ? bloomTools(W) : null;   // BLOOM: seeds, and nothing new to build in the middle of a fight
 
   const tells = NEW.clearBlows && NEW.openCamera && (land === 'bloomland' || land === 'newBellwake') ? createTells(W) : null; W.eye = camera;   // BLOWS:
@@ -111,6 +114,6 @@ export function createWildFoes(env, { water = () => null, land = 'redmoon' } = {
     // BLOOM: js/game/warmFight.js draws one of each under the loading screen, plain and in the paint of a status, so the first fire in a fight builds nothing
     plain: () => bodiesOnce, waiting: () => !!OWN[land] && (!here || !I), warm() { if (!OWN[land]) return []; for (const k of ['leaf', 'chip', 'dust']) bits.spray(k, P.x, -50, P.z, 1, '#fff', { speed: 0, up: 0, pull: 0, life: 6 }); bits.update(0);/* one of each, deep under the ground: the first puff in a walk builds nothing */ const kinds = Object.keys(OWN[land]), one = kinds.map(k => body(k).root), two = kinds.map(k => body(k).root); I.tryOn(two, true); tried = two; two.t = 1.5; bodiesOnce = one; return [...one, ...two]; },
     pace() { let k = 1; for (const s of slows.values()) k *= 1 - s.share; return Math.max(.45, k); },
-    clear() { for (const f of [...live.values()]) gone(f, false); for (const q of bows.splice(0)) { q.B.root.removeFromParent(); q.B.free(); } shoves.length = 0; slows.clear(); strange.clear(); left.clear(); marks.clear(); bits.clear(); shocks.clear(); pools.clear(); more?.clear(); tells?.clear(); },
+    clear() { for (const f of [...live.values()]) gone(f, false); for (const q of bows.splice(0)) { q.B.root.removeFromParent(); q.B.free(); } shoves.length = 0; slows.clear(); strange.clear(); left.clear(); marks.clear(); bits.clear(); shocks.clear(); pools.clear(); more?.clear(); W.harpoons?.clear(); tells?.clear(); },
   };
 }

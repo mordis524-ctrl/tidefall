@@ -7,6 +7,8 @@ import { clone as cloneRig } from 'three/addons/utils/SkeletonUtils.js';
 import { gltfLoader } from '../../models.js';
 import { outlineSkinned, toonOf } from '../../core.js';
 import { sculpted, VALE_BODIES } from '../../data/land/newvale/foes.js';
+import { NEW } from '../../data/newLooks.js'; import { RAIDER_BODIES } from '../../data/raiders.js';   // RAID: the Drowned Captain's crew (docs/RAIDERS.md)
+if (NEW.villageRaid) Object.assign(VALE_BODIES, RAIDER_BODIES);
 
 const here = new Map(), S = Math.sin, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), soft = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 export const valeKinds = Object.keys(VALE_BODIES), valeHere = kind => here.has(VALE_BODIES[kind].file);
@@ -16,22 +18,23 @@ export function fetchVale(kind) {
   const job = gltfLoader.loadAsync(B.file).then(g => { const box = new THREE.Box3().setFromObject(g.scene), clips = Object.fromEntries(g.animations.map(a => [a.name.toLowerCase().replace(/^.*\|/, ''), a])); here.set(B.file, { scene: g.scene, clips, high: box.max.y || 1 }); });
   files.set(B.file, job); return job;
 }
+export const valeScene = kind => fetchVale(kind).then(() => here.get(VALE_BODIES[kind].file)?.scene);   // RAID: a part of it alone (js/land/foes/harpoon.js)
 const paints = new Map();
 function paintOf(m, how) {          // one paint for everybody of a kind: drawn once under the loading screen, never built in a fight
   const id = m.uuid + JSON.stringify(how || 0); if (paints.has(id)) return paints.get(id); let t = toonOf(m).clone(); if (m.map) t.map = m.map;
   if (how?.pearl) { t.map = null; t.color.set('#f6e6f2'); t.emissive.set('#8a6ab0'); t.emissiveIntensity = .28; how = { rim: '#ffd8f4', edge: .7 }; }
-  if (how) { const u = { vLift: { value: how.lift || 1 }, vRim: { value: new THREE.Color(how.rim || '#ffffff') }, vEdge: { value: how.edge || 0 }, vEyes: { value: how.eyes || 0 } };
-    t.onBeforeCompile = sh => { Object.assign(sh.uniforms, u); sh.fragmentShader = 'uniform float vLift,vEdge,vEyes; uniform vec3 vRim;\n' + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n float vHot=smoothstep(.10,.30,diffuseColor.r-1.9*max(diffuseColor.g,diffuseColor.b)); diffuseColor.rgb*=vLift;').replace('#include <opaque_fragment>', '{ float e=1.-abs(dot(normalize(normal),normalize(vViewPosition))); outgoingLight+=vRim*smoothstep(.45,1.,e)*vEdge*.6; outgoingLight+=diffuseColor.rgb*vHot*vEyes; }\n#include <opaque_fragment>'); }; t.customProgramCacheKey = () => 'vale-foe'; }
+  if (how) { const u = { vLift: { value: how.lift || 1 }, vRim: { value: new THREE.Color(how.rim || '#ffffff') }, vEdge: { value: how.edge || 0 }, vEyes: { value: how.eyes || 0 }, vSea: { value: how.sea || 0 } };
+    t.onBeforeCompile = sh => { Object.assign(sh.uniforms, u); sh.fragmentShader = 'uniform float vLift,vEdge,vEyes,vSea; uniform vec3 vRim;\n' + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n float vHot=smoothstep(.10,.30,diffuseColor.r-1.9*max(diffuseColor.g,diffuseColor.b)); float vGlow=smoothstep(.45,.70,min(diffuseColor.g,diffuseColor.b)-diffuseColor.r); diffuseColor.rgb*=vLift;').replace('#include <opaque_fragment>', '{ float e=1.-abs(dot(normalize(normal),normalize(vViewPosition))); outgoingLight+=vRim*smoothstep(.45,1.,e)*vEdge*.6; outgoingLight+=diffuseColor.rgb*(vHot*vEyes+vGlow*vSea); }\n#include <opaque_fragment>'); }; t.customProgramCacheKey = () => 'vale-foe'; }
   t.shadowSide = THREE.DoubleSide; paints.set(id, t); return t;
 }
 export function valeBody(kind) {
-  const B = VALE_BODIES[kind], root = new THREE.Group(), man = new THREE.Group(), src = here.get(B.file); root.add(man); let mixer = null, now = null, last = null, gone = 0; const acts = {}, stones = [], ease = {};
+  const B = VALE_BODIES[kind], root = new THREE.Group(), man = new THREE.Group(), src = here.get(B.file); root.add(man); let mixer = null, now = null, last = null, gone = 0; const acts = {}, stones = [], held = [], ease = {}; let hand = null;
   if (src) {
-    const g = cloneRig(src.scene), k = B.tall / src.high; g.scale.multiplyScalar(k); g.traverse(o => { if (B.stone?.test(o.name)) stones.push(o); if (!o.isMesh) return; o.material = paintOf(o.material, B.paint); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; o.userData.painted = true; });
+    const g = cloneRig(src.scene), k = B.tall / src.high; g.scale.multiplyScalar(k); g.traverse(o => { if (B.stone?.test(o.name)) stones.push(o); if (B.held?.test(o.name)) held.push(o); if (o.isBone && o.name === 'Hand-1') hand = o; if (!o.isMesh) return; o.material = paintOf(o.material, B.paint); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; o.userData.painted = true; });
     man.add(g); outlineSkinned(g); g.traverse(o => { if (o.userData.ol) { o.userData.painted = true; o.frustumCulled = false; } }); mixer = new THREE.AnimationMixer(g);
     for (const c of Object.values(src.clips)) { const a = mixer.clipAction(c); a.play(); a.setEffectiveWeight(0); acts[c.name.toLowerCase().replace(/^.*\|/, '')] = a; } for (const o of stones) o.visible = false;
   }
-  const limbs = [], tucked = []; if (src) man.traverse(o => { if (!o.isBone) return; if (B.stride && /(Thigh|Shin|Foot|Arm|Wrist|Tip|Leg|Tail|Chain)/.test(o.name)) limbs.push({ o, q: o.quaternion.clone() }); if (B.tuck?.test(o.name)) tucked.push({ o, s: o.scale.clone() }); });
+  const limbs = [], tucked = []; if (src) man.traverse(o => { if (!o.isBone) return; if (B.stride && (B.limbs || /(Thigh|Shin|Foot|Arm|Wrist|Tip|Leg|Tail|Chain)/).test(o.name)) limbs.push({ o, q: o.quaternion.clone() }); if (B.tuck?.test(o.name)) tucked.push({ o, s: o.scale.clone() }); });
   const qa = new THREE.Quaternion(), qb = new THREE.Quaternion();
   function swing(k) { for (const { o, q } of limbs) { qa.copy(q).invert().multiply(o.quaternion); if (qa.w < 0) qa.set(-qa.x, -qa.y, -qa.z, -qa.w); const a = 2 * Math.acos(Math.min(1, qa.w)), s = Math.sin(a / 2); if (s < 1e-4) continue; qb.setFromAxisAngle(ax.set(qa.x / s, qa.y / s, qa.z / s), a * k); o.quaternion.copy(q).multiply(qb); } }
   const ax = new THREE.Vector3(), go = (n, to, dt, rate = 10) => ease[n] = ease[n] == null ? to : ease[n] + (to - ease[n]) * Math.min(1, dt * rate);
@@ -52,8 +55,8 @@ export function valeBody(kind) {
     man.position.set(0, Math.abs(S(w)) * (B.bob || 0) * run - sink * B.tall, 0); man.rotation.set((B.lean || 0) * run + (B.pitch || 0) * S(w * 2) * run, 0, (B.roll || 0) * S(w) * run + (s === 'dizzy' || s === 'stuck' ? .10 * S(t * 9) : 0) + (s === 'dig' ? .12 * S(t * 40) : 0));
     return b;
   }
-  const b = { root, man, bones: {}, pose, glow() {}, free() { mixer?.stopAllAction(); },
-    show(on) { for (const o of stones) o.visible = on; },
+  const b = { root, man, bones: {}, hand, pose, glow() {}, free() { mixer?.stopAllAction(); },
+    show(on) { for (const o of stones) o.visible = on; for (const o of held) o.visible = on; },
     fall(t) {          // he goes down with his own clip; a crab ends on its back. Then he is gone, small, in a second
       if (!t) { gone = 0; last = null; } const dt = clamp(t - gone, 0, .1); gone = t; if (!mixer) return false; const D = acts.death?.getClip().duration || .8, k = Math.min(1, t / D); clip('death', dt || .016, { at: k, blend: 20 });
       if (B.death === 'flip') { const u = soft(0, .38, t); man.rotation.set(0, 0, u * Math.PI); man.position.y = S(clamp(t / .38) * Math.PI) * .75 * B.tall + u * B.tall * .72; if (t > .4) man.rotation.z = Math.PI + S(t * 22) * .09 * Math.max(0, 1 - (t - .4) / .8); }

@@ -19,6 +19,14 @@ export const POSES = {
   dance(b, B, t, k) { arm(b, B, 'r', 20, 60 + 30 * S(t * 6), 40, k); arm(b, B, 'l', 20, 60 - 30 * S(t * 6), 40, k); b(B.chest, 0, 1, 0, 16 * S(t * 3) * D * k); },
   fight(b, B, t, k) { const u = Math.max(0, S(t * 5.2)); arm(b, B, 'r', 30 + 105 * u, 10, 40 * (1 - u), k); arm(b, B, 'l', 40, 10, 60, k); b(B.chest, 0, 1, 0, -20 * u * D * k); },
   point(b, B, t, k) { arm(b, B, 'r', 82, 6, 4, k); },
+  // RAID: the villagers on the gate (js/land/newvale/raid/village.js)
+  windUp(b, B, t, k) { arm(b, B, 'r', 172, 14, 62, k); arm(b, B, 'l', 62, 10, 12, k); b(B.chest, 1, 0, 0, -14 * D * k); b(B.chest, 0, 1, 0, 26 * D * k); },
+  hurl(b, B, t, k) { arm(b, B, 'r', 46, -10, 6, k); arm(b, B, 'l', -28, 14, 22, k); b(B.chest, 1, 0, 0, 30 * D * k); b(B.chest, 0, 1, 0, -30 * D * k); },
+  heave(b, B, t, k) { arm(b, B, 'r', 166, 16, 20, k); arm(b, B, 'l', 166, 16, 20, k); b(B.chest, 1, 0, 0, -12 * D * k); },
+  letGo(b, B, t, k) { arm(b, B, 'r', 72, 10, 4, k); arm(b, B, 'l', 72, 10, 4, k); b(B.chest, 1, 0, 0, 34 * D * k); },
+  watch(b, B, t, k) { arm(b, B, 'r', 38, 2, 96, k); arm(b, B, 'l', 38, 2, 96, k); b(B.chest, 1, 0, 0, (14 + 1.5 * S(t * 1.3)) * D * k); b(B.head, 1, 0, 0, 14 * D * k); },
+  pulled(b, B, t, k) { arm(b, B, 'r', 96 + 5 * S(t * 7), -4, 0, k); arm(b, B, 'l', 78 + 9 * S(t * 7 + 1), -8, 10, k); b(B.chest, 1, 0, 0, 10 * D * k); b(B.head, 1, 0, 0, -12 * D * k); for (const i of [0, 1]) { b(B.legs[i], 1, 0, 0, (-30 + 7 * S(t * 8 + i * 3)) * D * k); b(B.arms[i + 4], 1, 0, 0, (24 + 8 * S(t * 8 + i * 3)) * D * k); } },
+  tumble(b, B, t, k) { arm(b, B, 'r', 130 + 20 * S(t * 13), 40, 20, k); arm(b, B, 'l', 120 - 20 * S(t * 13), 44, 20, k); for (const i of [0, 1]) { b(B.legs[i], 1, 0, 0, (-34 + 26 * S(t * 11 + i * 3)) * D * k); b(B.arms[i + 4], 1, 0, 0, 40 * D * k); } },
   duck(b, B, t, k) { b(B.chest, 1, 0, 0, 30 * D * k); arm(b, B, 'r', 60, 30, 100, k); arm(b, B, 'l', 60, 30, 100, k); b(B.head, 1, 0, 0, 22 * D * k); },
 };
 export const SITS = new Set(['sit', 'eat', 'mend', 'slump']);

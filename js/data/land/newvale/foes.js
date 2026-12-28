@@ -45,4 +45,4 @@ export const VALE_BODIES = {
   pearl: { file: F + 'pincher.glb', tall: .7, bob: .07, roll: .12, stride: 1.35, paint: { pearl: true }, moves: { ...walk, dig: ['hit', 0, 1] }, death: 'flip' },
 };
 if (PLAY) for (const b of Object.values(VALE_BODIES)) b.file = CAVE + PART[b.file.match(/(\w+)\.glb/)[1]] + '.glb';
-export const sculpted = kind => PLAY || HAVE.has(VALE_BODIES[kind].file.match(/(\w+)\.glb/)[1]);
+export const sculpted = kind => VALE_BODIES[kind].have || PLAY || HAVE.has(VALE_BODIES[kind].file.match(/(\w+)\.glb/)[1]);

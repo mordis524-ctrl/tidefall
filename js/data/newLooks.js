@@ -45,6 +45,7 @@ export const NEW = {
   tavernRoom: false,    // Also the camera inside houses (js/house/) and no weapons in towns and houses (js/places/calm.js), both waiting for the owner. FURNITURE: the furniture kit (ChatGPT's sculpt, js/data/furniture.js) in a test tavern with a store and a guest room on the meadow of the new Bellwake (js/data/land/newvale/tavernRoom.js). Not in nearAll. Turns on newBellwake. Try: ?play&zone=newBellwake&lvl=10&new=nearAll,tavernRoom&spot=tavern&noarrival
   townCalm: false,      // TOWNCALM: no weapons and no blows in towns and houses (js/places/calm.js). Comes on with tavernRoom and hoist. Waits for the owner
   hoist: false,         // HOIST: the fishing village of Halfstorm, a zone of its own: streets, people with a day of their own, a tavern, a store, four side quests, and towns that talk about what you did (js/town/, js/fame/, docs/HOIST.md). Also turns on newBellwake, where two of its quests lead. Not in nearAll. Waits for the owner. Try: ?play&zone=hoist&lvl=6&new=nearAll,packHits,lowBlade,hoist
+  villageRaid: false,   // RAID: the Drowned Captain's crew comes out of the sea and attacks Halfstorm's village, with the pieces on the beach and the street that comes down (js/data/land/newvale/raid.js, js/land/newvale/raid/, docs/NEWBELLWAKE.md "The attack"). Not in nearAll. Turns on newBellwake. Waits for the owner. Try: ?play&zone=newBellwake&lvl=5&new=nearAll,villageRaid&spot=raid&raid=now&noarrival
   valeLife: false,      // VALELIFE: Halfstorm's monsters, bosses and chests (js/data/land/newvale/camps.js, docs/NEWBELLWAKE.md "Step 3"). Comes on with newBellwake. Without them: &old=valeLife
   newBellwake: false,   // NEWVALE: the redesigned Bellwake Vale for the camera behind the hero, a land of its own beside the old one (docs/NEWBELLWAKE.md). Waits for the owner. Try: ?play&zone=newBellwake&lvl=10&new=nearAll,newBellwake
   bloomland: false,     // BLOOM: the Dandledown, the first land attached to Bellwake Vale, and the crack in the rim that leads there (docs/BLOOMLAND.md). Waits for the owner. Try: ?play&zone=bellwake&new=bloomland&valeSpot=pass&lvl=12
@@ -160,6 +161,7 @@ export const NEW = {
   if (NEW.nearAll) NEW.openCamera = NEW.nearWarrior = NEW.nearFoes = NEW.nearBloom = NEW.clearBlows = NEW.dangerMarks = NEW.openKeep = NEW.captainNear = true;
   if (NEW.villageHomes || NEW.playerBoat || NEW.tavernRoom) NEW.newBellwake = true;   // HOMES, OWNBOAT
   if (NEW.tavernRoom || NEW.hoist) NEW.townCalm = true;   // TOWNCALM
+  if (P.has('coop')) NEW.villageRaid = false; if (NEW.villageRaid) NEW.newBellwake = true;   // RAID: alone only, for now
   if (NEW.hoist) NEW.newBellwake = true;   // HOIST: its quests lead out to the mill, the forest and the castle road
   if (NEW.newBellwake) NEW.valeLife = NEW.openCamera = NEW.nearBloom = true;   // NEWVALE: made for the camera behind the hero, and with the finer grass, flowers and stone
   if (P.has('coop')) NEW.openKeep = NEW.captainNear = false;   // OPENCAM IN A DUNGEON: alone only. With the high camera its high walls would hide the rooms

@@ -4,14 +4,16 @@ import { bakeHeights, distances, inPoly } from '../land/heights.js';
 import { withTunnels } from '../land/tunnels.js';
 import { createRocks, shutRock } from '../land/newvale/rockSolid.js';
 import { ZONE_LOOKS } from '../data/zoneLooks.js';
-import { NEW } from '../data/newLooks.js'; import { settle } from '../data/land/newvale/homes.js'; import { roomsOf, settleTavern } from '../data/land/newvale/tavernRoom.js'; import { moor, deckGround } from '../data/land/newvale/boat.js';
+import { NEW } from '../data/newLooks.js'; import { settle } from '../data/land/newvale/homes.js'; import { roomsOf, settleTavern } from '../data/land/newvale/tavernRoom.js'; import { moor, deckGround } from '../data/land/newvale/boat.js'; import { openStreet, settleRaid } from '../data/land/newvale/raid.js';
 
 if (NEW.villageHomes) settle(land);          // HOMES: eight homes on the field by the village gate, to walk around them
 if (NEW.tavernRoom) settleTavern(land);          // FURNITURE: the test tavern on the meadow
+if (NEW.villageRaid) settleRaid(land);          // RAID: what stands on the beach, and the cut into which the street folds down
 if (NEW.playerBoat) moor(land);          // OWNBOAT: the hero's own boat beside the pier
 
 const base = bakeHeights(land), rocks = createRocks(base.groundAt); export const shut = shutRock(base, rocks, distances);          // the drawn rock stands out in front of the slopes: nobody walks into it
 if (NEW.playerBoat) deckGround(base);          // OWNBOAT: its deck and plank are ground to stand on
+if (NEW.villageRaid) openStreet(base);          // RAID
 if (NEW.tavernRoom) roomsOf(base);          // FURNITURE: after the boat, so both keep their own
 const H = Object.assign(withTunnels(base, land.tunnels), { rocks }), me = { hero: null };
 ZONE_LOOKS.newBellwake = land.look;

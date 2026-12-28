@@ -1,5 +1,6 @@
 # The village of the new Bellwake Vale
 **Built on Dec 27 as Hoist, off (`hoist`), waiting for the owner: docs/HOIST.md.** What stands below is his direction from before that.
+**The attack that opens it is built too** (Dec 28, `villageRaid`, off): docs/NEWBELLWAKE.md, "The attack on the village". The merchant's stall and Wendell's wreck stand on the beach with the same switch.
 He hasn't decided the points under "Open" yet. **Plan with him first:** one question at a time, short, ideas rated out of 10. Then a drawing he can draw on, like for the Keep, then shape, beauty, life, with him playing after each step. Build only after he says go.
 
 ## Decided by the owner
@@ -26,8 +27,8 @@ He hasn't decided the points under "Open" yet. **Plan with him first:** one ques
 - The Kiln House, in the game on the test street (switch `villageHomes`), docs/PACKS.md. It takes about 9 x 8 m and belongs by the water.
 
 ## Open, in this order
-1. What attacks the village, and why did they pull the street up? It has to fit the bad king in the castle or the wreck. (Never the words "Mad King" in the game.)
-2. How does the fight go: outside the gate, on the beach, are villagers fighting next to you? Who speaks for the village afterwards?
+1. Answered: the Drowned Captain's crew (docs/RAIDERS.md). They can't climb, so the street hangs. (Never the words "Mad King" in the game.)
+2. Answered: on the beach below the street, the villagers help from above, and Tess speaks for the village. **Still open: her words, and everybody else's. He writes them together with Claude.**
 3. Which one or two special things does this town get first (shops, crafting shown for the first time, fun things going on)? What goes on the boat later?
 4. What happens to the old town, Applebell Green? He said on Dec 22 it goes to Bellwake, on Dec 24 he opened that again.
 Look into the story document before you ask, some of it may be written there already: https://claude.ai/artifact/8x7gjs8bn9aREVpqRVaepU

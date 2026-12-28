@@ -1,0 +1,32 @@
+// THE DROWNED CAPTAIN'S CREW, as data, for any land and any dungeon. Every night he sets a table for thirty and nobody eats, so they walk out of the sea and take food and people to fill the chairs.
+// They are victims too: threatening, never funny, never pure evil. Brains: js/land/foes/raiderBrains.js. Bodies: js/land/foes/valeBodies.js. Models: tools/atelier/raiders/.
+// Where they live today: only in the attack on Halfstorm's village (js/data/land/newvale/raid.js, switch `villageRaid`). To use them somewhere else: docs/RAIDERS.md.
+// The words are those of js/data/land/newvale/foes.js.
+import { foesOf } from './land/redmoonFoes.js';
+const own = { puppet: true, rig: 'puppet', ownMoves: true, steady: true, raider: true, noRare: true };
+export const RAIDER_FOES = {
+  tableBoy: { ...own, name: 'Table Boy', like: 'skeleton', tough: 3.8, bite: 1.3, tall: 1.6, size: .95, spd: [3.7, 4.2], xp: 11 },
+  cook: { ...own, name: 'Cook', like: 'crab', tough: 2.2, bite: 1.2, tall: 1.9, size: 1.35, kbMul: .3, frontArmor: .55, spd: [1.7, 2.0], xp: 20 },
+  harpooner: { ...own, name: 'Harpooner', like: 'archer', tough: 4.2, bite: 1.45, tall: 2.15, size: 1.05, ranged: true, range: 12, spd: [2.1, 2.5], xp: 20 },
+  hauler: { ...own, name: 'Hauler', like: 'crab', tough: 5.6, bite: 1.3, tall: 2.75, size: 1.75, kbMul: .08, spd: [1.5, 1.7], xp: 40 },
+};
+export const raiderFoes = list => foesOf(RAIDER_FOES, list);
+
+// What they do. Meters and seconds. wind = how long one sees it coming. hurt = share of his damage. spent = how long he is open afterwards, and how much more a hit does then
+export const RAIDER_MOVES = {
+  tableBoy: { dart: { wind: .58, len: 4.6, wide: 1.15, fly: .17, hurt: 1, hold: .34, rest: 1.25 }, back: { seconds: .42, speed: 8 }, circle: 4.3, sway: [.9, 2.1] },
+  cook: { chop: { wind: 1.05, r: 3.1, half: 1.85, hurt: 1.05, hold: .5, rest: 1.35, push: 1.4 }, stay: 2.3, slow: 1.7 },
+  harpooner: { throw: { wind: 1.1, len: 13, wide: 1.05, speed: 26, hurt: 1.1, from: 4.5, rest: 1.0 }, pull: { seconds: 2.5, mul: 1.6 }, jab: { wind: .55, len: 2.9, wide: 1.1, hurt: .7, rest: 1.5 }, keep: 8.5 },
+  hauler: { slam: { wind: 1.25, at: 1.7, r: 2.7, hurt: 1.2, push: 3.2, rest: 1.1 }, spent: { seconds: 1.5, mul: 1.45 }, reach: 3.4 },
+  caught: { mul: 1.5 },          // under a net
+};
+
+// ---------- bodies ----------
+const F = 'assets/models/blender/crew/', walk = { idle: ['idle'], walk: ['walking'], run: ['running'], graze: ['idle'], hit: ['hit'], death: ['death'], wade: ['wade', 1], stand: ['wade', .28], asleep: ['leave', 0, 0], leave: ['leave', 1], caught: ['caught', 1] };
+const paint = { lift: 1.22, rim: '#a8f0ff', edge: .55, sea: .5 }, limbs = /(Thigh|Shin|Foot)/;          // sea = how strongly their eyes glow (the Captain's turquoise)
+export const RAIDER_BODIES = {
+  tableBoy: { file: F + 'tableboy.glb', have: true, tall: 1.70, bob: .10, lean: .16, roll: .06, stride: 1.35, limbs, paint, moves: { ...walk, wind: ['attack', 0, .5], dart: ['attack', .5, .62], hold: ['attack', .62, .74], back: ['running', -1] } },
+  cook: { file: F + 'cook.glb', have: true, tall: 1.96, bob: .07, roll: .07, stride: 1.2, limbs, paint, moves: { ...walk, idle: ['guard'], wind: ['attack', 0, .5], chop: ['attack', .5, .78], done: ['attack', .78, 1] } },
+  harpooner: { file: F + 'harpooner.glb', have: true, tall: 2.44, bob: .08, roll: .04, stride: 1.25, limbs, paint, held: /^Harpoon$/, moves: { ...walk, wind: ['throw', 0, .5], throw: ['throw', .5, .8], pull: ['pull', 1], jabUp: ['attack', 0, .5], jab: ['attack', .5, 1] } },
+  hauler: { file: F + 'hauler.glb', have: true, tall: 3.15, bob: .10, roll: .06, stride: 1.2, limbs, paint, moves: { ...walk, wind: ['attack', 0, .5], slam: ['attack', .5, .6], spent: ['attack', .6, .8], up: ['attack', .8, 1], grab: ['grab', 0, 1], haul: ['haul', 1], lift: ['attack', .1, .3] } },
+};
