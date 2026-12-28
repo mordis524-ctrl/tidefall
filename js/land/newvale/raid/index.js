@@ -35,6 +35,8 @@ export function createRaid({ env, H, root, scene, foes, views, air, sea, params 
   function walkTo(c, x, z, speed, dt, s) { const p = c.e.g.position, dx = x - p.x, dz = z - p.z, L = Math.hypot(dx, dz); pose(c, s); if (L < .06) return true; const q = Math.min(1, speed * dt / L); p.x += dx * q; p.z += dz * q; turn(c, Math.atan2(dx, dz), dt * 3.2); c.e.mv = true; return L < speed * dt + .06; }
   function turn(c, a, m) { const d = Math.atan2(S(a - c.e.face), C(a - c.e.face)); c.e.face += Math.max(-m, Math.min(m, d)); c.e.g.rotation.y = c.e.face; const f = rec(c); if (f) f.face = c.e.face; }
   function free(c) { c.e.staged = c.e.away = false; c.state = 'fights'; tags(c, true); }          // from here on his own head
+  // SPEED: whoever stands far out in the sea throws no shadow, and the ink line is only drawn on those close by
+  const NEAR = 17, eye = new THREE.Vector3(), ahead = new THREE.Vector3(); function light(c, dt) { if ((c.look = (c.look ?? c.ph) - dt) > 0) return; c.look = .25; const p = c.e.g.position, d = Math.hypot(p.x - eye.x, p.z - eye.z), sea = c.e.staged && phase !== 'leave' && c !== taker, ink = d < NEAR && !(sea && d > 9), shade = !sea && d < 34, k = ink * 2 + shade; if (k === c.lit) return; c.lit = k; c.e.g.traverse(o => { if (o.userData.ol) o.visible = ink; else if (o.isMesh) o.castShadow = shade; }); }
   // where one comes ashore: through a gap of the barricades, spread along the beach
   const GAPS = [-176.5, -168.3, -160.6]; const gap = x => GAPS.reduce((a, b) => Math.abs(b - x) < Math.abs(a - x) ? b : a);
   function step(c, dt) {
@@ -117,7 +119,7 @@ export function createRaid({ env, H, root, scene, foes, views, air, sea, params 
   // the street: it hangs a moment longer, the ropes groan, it leans back, and then it is quick
   const falling = u => u < .12 ? .015 * ease(u, 0, .12) : u < .86 ? .015 + .985 * ((u - .12) / .74) ** 2.3 : 1 - .035 * S((u - .86) / .14 * Math.PI) * (1 - (u - .86) / .14);
 
-  const me = {
+  const me = { door: fromGate(0, STREET.end + 2.6),
     beach, evening, tide, get folk() { return folk; }, get crew() { return crew; }, get phase() { return phase; }, get t() { return t; }, get wave() { return wave; }, get taker() { return taker; }, get tess() { return T.mode; }, begin, won, around, again() { book().raid = 0; phase = 'x'; me.reset(); evening.level = 0; }, check: n => { check = n; again(); },
     ready: () => beach.ready() && !!folk && sacks.length > 0, waiting: () => !me.ready(), things: function* () {},
     // everything that only shows later is drawn once under the loading screen
@@ -125,7 +127,7 @@ export function createRaid({ env, H, root, scene, foes, views, air, sea, params 
     fall() { if (phase === 'idle' || phase === 'done' || phase === 'fall' || phase === 'leave') return false; st.hp = 1; lose(); return true; },
     update(dt) {
       clock += dt; const was = t; t += dt; beach.tick(dt); if (!me.ready()) return; if (facing) turnHim(); if (env.hero() !== hero) { hero = env.hero(); if (hero && phase === 'idle' && (book().raid || how === 'won')) { beach.street(1); beach.smash(); go('done'); T.mode = 'home'; } }
-      for (const c of crew) { if (c.e.dead && !c.counted) { c.counted = true; if (!c.e.xpPaid) given += c.e.def.xp || 0; } if (phase !== 'leave') step(c, dt); }
+      for (const c of crew) { if (c.e.dead && !c.counted) { c.counted = true; if (!c.e.xpPaid) given += c.e.def.xp || 0; } if (phase !== 'leave') step(c, dt); if (up(c)) light(c, dt); }
       folk.update(dt, clock, { fight: phase === 'fight' || phase === 'grab' || phase === 'drag' || phase === 'last', targets: crew.filter(c => up(c) && c.state === 'fights').map(c => c.e), look: phase === 'idle' || phase === 'done' ? Math.hypot(P.x - G.at[0], P.z - G.at[1]) < 26 ? P : null : { x: -164, z: 190 } }); tessStep(dt);
       if (phase !== 'idle' && phase !== 'done' && phase !== 'dark' && Math.hypot(P.x - RAID.at[0], P.z - RAID.at[1]) > 95) { me.reset(); return; }          // he walked away: they are gone, and come again when he comes back
 
@@ -156,7 +158,7 @@ export function createRaid({ env, H, root, scene, foes, views, air, sea, params 
       if (FIGHTS.has(phase) && crew.some(c => c.state === 'fights' && up(c))) for (const c of crew) if (c.state === 'fights' && up(c) && !c.e.orders && H.groundAt(c.e.g.position.x, c.e.g.position.z) < -.9) c.e.orders = { to: [gap(c.x), 180], speed: 2, near: 1 };          // nobody is pushed back out to sea
       tide.update(dt, clock, crew, evening.level, stage.under ? awake ? 1 : .12 : 0); stage.update(dt);
     },
-    frame(cam, dt) { evening.frame(dt); beach.night(evening.level); beach.see(cam.position.x, cam.position.z); if (folk) folk.tess.m.root.parent.visible = Math.hypot(cam.position.x - G.at[0], cam.position.z - G.at[1]) < 130; },
+    frame(cam, dt) { eye.copy(cam.position); evening.frame(dt); beach.night(evening.level); beach.see(cam.position.x, cam.position.z); if (!folk) return; cam.getWorldDirection(ahead); const far = Math.hypot(cam.position.x - G.at[0], cam.position.z - G.at[1]) > 130; for (const a of folk.all) { const r = a.m.root.position, dx = r.x - cam.position.x, dz = r.z - cam.position.z; a.m.root.visible = !far && (Math.hypot(dx, dz) < 9 || dx * ahead.x + dz * ahead.z > 0); } },
     reset() { if (phase === 'done' && book().raid) return; clearCrew(); stage.end(true); storyFight.end('raid'); holdMusic(false); W.detour = null; evening.want = 0; tess('home'); if (folk) { folk.cheer(false); folk.put(folk.tess); } for (const s of sacks) s.position.y = -300; beach.street(0); beach.mend(); gone = fell = 0; check = null; hero = null; go('idle'); inside = 0; },
   };
   globalThis.tfRaid = me; return me;

@@ -22,7 +22,7 @@ export async function createFolk({ root, H, env, foes, beach }) {
     for (const e of S0.targets) if (good(e, 99, tess) && Math.hypot(e.g.position.x - x, e.g.position.z - z) < N.r + .3 * (e.def.size || 1)) { const d = Math.min(N.most, e.max * N.share); e.hp = Math.max(Math.min(e.hp, e.max * .06 + 1), e.hp - d); if (e.type !== 'hauler') e.stun = Math.max(e.stun || 0, N.stun); }
   }
   function throwNet(a, e) { const q = nets.find(r => !r.busy); if (!q) return false; const p = e.g.position; q.busy = true; q.t = 0; q.held = null; q.from = [a.m.root.position.x, a.m.root.position.y + 1.8, a.m.root.position.z]; q.to = [p.x, p.z]; q.mark = W.marks.add({ shape: 'safe', x: p.x, z: p.z, r: HELP.net.r, wind: HELP.net.fly }); env.sfx('swing', { pitch: .5, volume: .4 }); return true; }
-  let S0 = { targets: [], fight: false }, cheer = false;
+  let S0 = { targets: [], fight: false }, cheer = false, slow = 0;
   const flyTo = (q, k, high) => [mix(q.from[0], q.to[0], k), mix(q.from[1], H.groundAt(...q.to), k) + high * 4 * k * (1 - k), mix(q.from[2], q.to[1], k)];
   const me = {
     all, tess, nets, crew,
@@ -45,6 +45,8 @@ export async function createFolk({ root, H, env, foes, beach }) {
         if (best) { q.held = best; q.sink = 1; q.left = best.type === 'hauler' ? N.big : N.seconds; q.tall = best.type === 'hauler' ? 2.35 : best.type === 'tableBoy' ? 1.25 : 1.65; caughtBy(W, best, q.left); } else { q.held = { dead: true }; q.sink = 2.2; q.o.position.set(q.to[0], H.groundAt(...q.to) + .02, q.to[1]); q.o.scale.set(.92, .12, .92); }
       }
       crew.update(dt, W.P);
+      // SPEED: up on the wall their shadows fall on nothing one can see, and from the sand nobody sees the ink line. Tess on the beach has both
+      if ((slow -= dt) < 0) { slow = .3; for (const a of all) { const down = !a.home, d = Math.hypot(a.m.root.position.x - W.P.x, a.m.root.position.z - W.P.z); a.m.root.traverse(o => { if (o.userData.ol) o.visible = down && d < 18; else if (o.isMesh) o.castShadow = down; }); } }
     },
   };
   return me;

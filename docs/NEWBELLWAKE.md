@@ -86,7 +86,7 @@ Shown to him on Dec 26, 3 pm. **He gives his go by pasting the start text into a
 | Orren at the gate, level 30, only wakes if one wants it | js/data/duskGuardian.js moves his places here, js/bellwake/duskGate.js (`bare`). **Still his old look and fight,** the new model is in the owner's Meshy account |
 | Six chests, only the thief leader's is guarded | js/data/land/newvale/chests.js, js/land/newvale/treasures.js |
 | Beauty pass: beach finds, dune grass, tents and fires, Brasscap's holes, fallen trunks, the court's paving, gulls, butterflies | js/data/land/newvale/dress.js, js/land/newvale/dress.js, critters.js, `paved` in flora.js |
-**Not built:** sparing Mistralune at the end (approved in the story document), the thief leader's own look, village fight, quests, map marks for chests, the crab wedding.
+**Not built:** sparing Mistralune at the end (approved in the story document), the thief leader's own look, quests, map marks for chests, the crab wedding.
 **Checks:** tools/open/valelife.mjs, valeboss.mjs, valeorren.mjs.
 
 ## After his walk (Dec 27, 9:30 pm): what he said and what was done
@@ -122,6 +122,26 @@ Shown to him on Dec 26, 3 pm. **He gives his go by pasting the start text into a
 | Cur (chained hound) | 7 | Too dark to read, stiff for the most dangerous one. Lighter edges, brighter eyes, better run |
 
 For all: runs are stiff (the body moves only 2 cm up and down), hit and death share one template.
+
+## The attack on the village: built Dec 28 (switch `villageRaid`, off, turns on `newBellwake`)
+**To play:** `?play&zone=newBellwake&lvl=5&new=nearAll,packHits,lowBlade,villageRaid&spot=raid&raid=now&noarrival`. `&raid=off` = only the beach, `&raid=grab` = the moment with Tess, `&raid=won` = afterwards. In play it starts from level 4 on, as soon as one comes near the gate. Alone only.
+1. **Evening falls.** The film (14 s, hold Space to skip): they stand on the bottom of the sea in rows, all heads lift at once, small cold lights on the water, a chair's back comes up first.
+2. **Four waves** (`CREW`, `WAVES`): Table Boys, then Cooks, a Harpooner, then the Hauler through the middle barricade. The tall ones wait in the water and watch.
+3. **The villagers** up on the gate's shoulders throw rocks (they knock a blow out of a raider's hands) and nets (a green ring shows where; 3.6 s, every hit x1.5). `HELP`.
+4. **Tess:** the drowned can't climb, so he uses her own net: she drops it on him, he takes hold of it and pulls (4.6 s film). He drags her to the sea, the mark on his bar says when he lets go. Too late, or the hero falls: dark, and again from there. Before that: from the wave one was in.
+5. **It is over:** they put down the food, turn around and walk into the sea. The street folds down. 400 XP altogether, a rare weapon, `hero.halfstorm.raid`, `story.done['hoist.gate']`.
+
+| What | Where |
+|---|---|
+| Plan, places, numbers | js/data/land/newvale/raid.js |
+| Who does what and when | js/land/newvale/raid/index.js; evening.js light, tide.js eyes, rings and wet footprints, beach.js pieces and street, village.js the people, stage.js film and dark |
+| The crew | docs/RAIDERS.md |
+| The five beach pieces | `raidBeach.glb` (tools/land/raidPack.mjs) |
+| The gate in moving parts | `gateOpen.glb`: `python3 tools/atelier/newvale/gate.py open` |
+
+- **The street folds down INTO the village,** not out onto the beach: its paving looks out while it hangs, so it can only lie down backwards. For that there is a level cut through the rim of the cove (`cut`, `openStreet`), walls on both sides and a shut door at the end. With `hoist` on, that door is the way into the village, once the attack is won. Four cottages of the empty shell had to go for it.
+- **The sea is murky in the evening** (`murk` in water.js), so one only sees what comes out of it.
+- **Checks:** `node tools/open/valeraid.mjs [fights] [skill]` plays it, `WALK=1` presses the hero against every piece, `BUILT=1` looks for late builds.
 
 ## How it hangs together
 | What | Where |

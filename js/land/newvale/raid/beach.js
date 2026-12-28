@@ -26,15 +26,15 @@ export function createBeach({ root, H }) {
     return y;
   }
   // ---------- the sculpts ----------
-  const sets = { whole: [], broken: [] };
+  const sets = { whole: [], broken: [] }, small = [];          // small = little things up on the wall: nobody sees them from far off
   const made = gltfLoader.loadAsync(FILE).then(async g => {
     g.scene.updateMatrixWorld(true); g.scene.traverse(o => { if (o.isMesh) { const geo = unpack(o); parts[o.name] = { geo, mat: toonOf(o.material) }; } }); await landed;
     const mesh = (n, name = n) => own(new THREE.Mesh(parts[n].geo, parts[n].mat), 'raid' + name), group = (names, p) => { const q = new THREE.Group(); q.position.set(p.at[0], H.groundAt(...p.at) - .05, p.at[1]); q.rotation.y = p.yaw; q.scale.setScalar(p.size || 1); for (const n of names) q.add(mesh(n)); all.add(q); return q; };
     group(['Shop_Frame', 'Shop_Roof', 'Shop_Counter', 'Shop_Goods'], STALL); const w = group(['Wreck_Front', 'Wreck_Back', 'Wreck_Mast', 'Wreck_Planks'], WRECK); w.position.y -= .12;
     for (const b of BARRICADES) { const q = group(['Barricade_Whole', 'Barricade_Broken'], { ...b, size: BARRICADE.size }), e = 1.2, sx = Math.sin(b.yaw), sz = Math.cos(b.yaw), tilt = Math.atan2(H.groundAt(b.at[0] + sx * e, b.at[1] + sz * e) - H.groundAt(b.at[0] - sx * e, b.at[1] - sz * e), 2 * e); q.rotation.order = 'YXZ'; q.rotation.x = -tilt * .8; sets.whole.push({ b, o: q.children[0] }); sets.broken.push({ b, o: q.children[1] }); q.children[1].visible = false; }
     // up on the shoulders: baskets of rocks, loose rocks, nets hanging down the wall
-    for (const [x, z] of BASKETS) { const o = mesh('Rock_Basket'); o.position.set(x, topAt(x, z) - .06, z); o.rotation.y = x; gate.add(o); } for (const [x, z] of PILES) for (let i = 0; i < 3; i++) { const o = mesh(['Rock_A', 'Rock_B', 'Rock_C'][i]); o.geometry = parts['Loose' + i] ??= (() => { const q = o.geometry.clone(); q.computeBoundingBox(); const c = q.boundingBox.getCenter(new THREE.Vector3()); return q.translate(-c.x, 0, -c.z); })(); const a = i * 2.1 + x, u = x + .3 * Math.sin(a), v = z + .26 * Math.cos(a); o.position.set(u, topAt(u, v) - .04, v); o.scale.setScalar(1.35); o.rotation.y = a * 3; gate.add(o); }
-    for (const [x, y, z] of HUNG) { const o = mesh('Net_Hanging'); o.position.set(x, y - .9, z); o.rotation.x = -.12; o.scale.setScalar(1.25); gate.add(o); }
+    for (const [x, z] of BASKETS) { const o = mesh('Rock_Basket'); o.position.set(x, topAt(x, z) - .06, z); o.rotation.y = x; o.castShadow = false; small.push(o); gate.add(o); } for (const [x, z] of PILES) for (let i = 0; i < 3; i++) { const o = mesh(['Rock_A', 'Rock_B', 'Rock_C'][i]); o.geometry = parts['Loose' + i] ??= (() => { const q = o.geometry.clone(); q.computeBoundingBox(); const c = q.boundingBox.getCenter(new THREE.Vector3()); return q.translate(-c.x, 0, -c.z); })(); const a = i * 2.1 + x, u = x + .3 * Math.sin(a), v = z + .26 * Math.cos(a); o.position.set(u, topAt(u, v) - .04, v); o.scale.setScalar(1.35); o.rotation.y = a * 3; o.castShadow = false; small.push(o); gate.add(o); }
+    for (const [x, y, z] of HUNG) { const o = mesh('Net_Hanging'); o.position.set(x, y - .9, z); o.rotation.x = -.12; o.scale.setScalar(1.25); o.castShadow = false; small.push(o); gate.add(o); }
   }).catch(e => console.warn('raid beach', e.message)).finally(() => left--);
   // ---------- lanterns: warm light on the wall as soon as the evening comes ----------
   const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,214,140,1)'); r.addColorStop(.22, 'rgba(255,160,70,.6)'); r.addColorStop(.6, 'rgba(255,130,50,.16)'); r.addColorStop(1, 'rgba(255,110,40,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
@@ -48,7 +48,7 @@ export function createBeach({ root, H }) {
     smash() { me.broken = true; for (const { b, o } of sets.whole) if (b.breaks) o.visible = false; for (const { b, o } of sets.broken) if (b.breaks) o.visible = true; me.walls(); },
     mend() { me.broken = false; for (const { o } of sets.whole) o.visible = true; for (const { o } of sets.broken) o.visible = false; me.walls(); },
     night(n) { glowM.opacity = n * (.55 + .10 * Math.sin(clock * 9) * Math.sin(clock * 5.3)); lampM.color.lerpColors(lampOff, lampOn, n); }, tick(dt) { clock += dt; },
-    see(x, z) { all.children.forEach(q => { q.visible = Math.hypot(q.position.x - x, q.position.z - z) < 150; }); gate.visible = Math.hypot(G.at[0] - x, G.at[1] - z) < 260; },
+    see(x, z) { all.children.forEach(q => { q.visible = Math.hypot(q.position.x - x, q.position.z - z) < 150; }); const g = Math.hypot(G.at[0] - x, G.at[1] - z); gate.visible = g < 260; for (const o of small) o.visible = g < 60; },
   };
   me.walls(); pose(); return me;
 }
