@@ -1,0 +1,8 @@
+// The five beach pieces of the village attack (ChatGPT's sculpts, branch `originals`, folder beach) in one file with their one color sheet.   KIT=<folder with node_modules> node tools/land/raidPack.mjs <folder with the five .glb> assets/models/blender/newvale/raidBeach.glb
+import { createRequire } from 'module'; import fs from 'fs'; import path from 'path'; const req = createRequire(path.join(process.env.KIT || process.cwd(), 'x.js')), need = n => import(req.resolve(n));
+const { NodeIO } = await need('@gltf-transform/core'), { ALL_EXTENSIONS } = await need('@gltf-transform/extensions'), { dedup, prune, quantize, textureCompress, weld, mergeDocuments, unpartition } = await need('@gltf-transform/functions'), sharp = (await need('sharp')).default;
+const [, , dir, out] = process.argv, io = new NodeIO().registerExtensions(ALL_EXTENSIONS), files = ['BeachShop', 'Wreck', 'Barricade', 'Nets', 'Rocks'], d = await io.read(path.join(dir, files[0] + '.glb'));
+for (const f of files.slice(1)) mergeDocuments(d, await io.read(path.join(dir, f + '.glb')));
+const [one, ...more] = d.getRoot().listScenes(); for (const s of more) { for (const n of s.listChildren()) one.addChild(n); s.dispose(); }
+await d.transform(dedup(), weld(), prune(), unpartition(), quantize({ quantizePosition: 14, quantizeNormal: 8, quantizeTexcoord: 12 }), textureCompress({ encoder: sharp, targetFormat: 'webp', quality: 90, resize: [1024, 1024] }));
+fs.mkdirSync(path.dirname(out), { recursive: true }); await io.write(out, d); console.log(path.basename(out), Math.round(fs.statSync(out).size / 1024) + ' KB', d.getRoot().listNodes().filter(n => n.getMesh()).map(n => n.getName()).join(' '), 'pictures', d.getRoot().listTextures().length);

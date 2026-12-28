@@ -1,6 +1,7 @@
 # The village gate of the new Bellwake Vale: the village has pulled up its own main street on ropes, with everything that was nailed down on it, and it hangs there as a door between two rough stone shoulders.
-#   python3 tools/atelier/newvale/gate.py [far|near]      -> assets/models/blender/newvale/gate.glb with gate (near) and gateFar. Front = +z, meters 1:1, numbers: GATE in js/data/land/newvale/buildings.js
+#   python3 tools/atelier/newvale/gate.py [far|near]      -> assets/models/blender/newvale/gate.glb with gate (near) and gateFar.   `gate.py open` -> gateOpen.glb (switch villageRaid): the same gate in parts that move: gateStand, gateStandFar, gateStreet (it folds down), gateWeights (they go up). Front = +z, meters 1:1, numbers: GATE in js/data/land/newvale/buildings.js
 from mason import *
+PART = 'all'          # 'stand' = without the ropes and weights that move, 'weights' = only those two boulders
 G, = numbers('GATE'); L, W = G['len'], G['w']; H2 = W / 2; far = lambda a, b: b if FAR.on else a; sin, cos, pi, tau = math.sin, math.cos, math.pi, math.tau
 def street(K, z=.35): return K.at(0, 0, z, pitch=90)          # in here y points out of the hanging street, x runs across it and "up" is -z
 def ball(K, x, y, z, r, slot, n=7): K.turn(x, z, [(0, y - r), (r * .8, y - r * .6), (r, y), (r * .72, y + r * .68), (0, y + r)], far(n, 4), slot, PLAIN, sharp=80)
@@ -102,6 +103,14 @@ def panel(K):
     for t, w, h, s in ((.18, .62, .95, 'cream'), (.40, .5, .7, 'rose'), (.60, .7, 1.1, 'cream'), (.82, .45, .62, 'slate')):
         c = V(p).lerp(V(q), t) + Vector((0, -.30 * sin(t * pi), 0)); e = [(c.x - w / 2, c.y + w * .14, c.z), (c.x + w / 2, c.y - w * .14, c.z), (c.x + w * .44, c.y - h, c.z + .12), (c.x, c.y - h * 1.04, c.z + .02), (c.x - w * .46, c.y - h * .94, c.z + .14)]; K.face(e[::-1], s, PLAIN, moss=0); K.face([(x, y, z - .03) for x, y, z in e], s, PLAIN, moss=0)
 
+def ropes(K, k, x, hx, top): rope(K, (x, top - .3, 4.55), (hx, 9, .7), .17, .3); rope(K, (hx, 9.05, .72), (hx, 8.4, .60), .24, n=5); rope(K, (x, top + .68, 3.6), (hx, L - .55, .7), .17); rope(K, (x - k * .1, top + .66, 3.7), (x + k * 1.9, far(13.2, 12.4), 2.2), .15, 0)
+def weight(K, k, x):          # the weight that holds it all up: a boulder in a net
+    c = Vector((x + k * 1.9, 11.9, 2.2)); 
+    with warp(K, lambda p: p + Vector((noise.noise(p * 1.1), noise.noise(p * .9 + Vector((7, 0, 0))), noise.noise(p * .9 + Vector((0, 9, 0))))) * .34): K.turn(c.x, c.z, [(.02, c.y - 1.15), (.75, c.y - .95), (1.12, c.y - .2), (1.05, c.y + .4), (.55, c.y + .98), (.02, c.y + 1.1)] if not FAR.on else [(.02, c.y - 1.15), (.95, c.y - .7), (1.1, c.y + .3), (.02, c.y + 1.1)], far(10, 6), 'shade', PLAIN, sharp=80)
+    if not FAR.on:
+        for i in range(6):
+            for tw in (-1, 1):
+                pt = lambda y, r_, d: Vector((c.x + sin((i + d * tw * .5) / 6 * tau) * r_, c.y + y, c.z + cos((i + d * tw * .5) / 6 * tau) * r_)); g = [pt(1.35, .05, 2), pt(.72, .98, 1), pt(-.25, 1.24, 0), pt(-1.2, .35, -1)]; [K.rod(a, b, .06, 'rope', PLAIN, 3) for a, b in zip(g, g[1:])]
 def works(K):          # posts, beams, pulleys, ropes, winches, weights
     top = G['postTop']
     for k in (-1, 1):
@@ -113,14 +122,8 @@ def works(K):          # posts, beams, pulleys, ropes, winches, weights
         wheel(K, (x, top - .15, 3.75), .85, .36); wheel(K, (x - k * .72, top - 2.6, .95), .62, .3); K.rod((x - .3, top - .15, 3.75), (x + .3, top - .15, 3.75), .13, 'iron', PLAIN, far(6, 4))
         if not FAR.on:
             for s in (-1, 1): brick(K, x + s * .30, 3.75, .10, .5, top - 1.1, top + .15, 'iron', PLAIN, bottom=True)
-        hx = k * (H2 - .2); rope(K, (x, top - .3, 4.55), (hx, 9, .7), .17, .3); rope(K, (hx, 9.05, .72), (hx, 8.4, .60), .24, n=5); rope(K, (x, top + .68, 3.6), (hx, L - .55, .7), .17); rope(K, (x - k * .1, top + .66, 3.7), (x + k * 1.9, far(13.2, 12.4), 2.2), .15, 0)
-        # the weight that holds it all up: a boulder in a net
-        c = Vector((x + k * 1.9, 11.9, 2.2)); 
-        with warp(K, lambda p: p + Vector((noise.noise(p * 1.1), noise.noise(p * .9 + Vector((7, 0, 0))), noise.noise(p * .9 + Vector((0, 9, 0))))) * .34): K.turn(c.x, c.z, [(.02, c.y - 1.15), (.75, c.y - .95), (1.12, c.y - .2), (1.05, c.y + .4), (.55, c.y + .98), (.02, c.y + 1.1)] if not FAR.on else [(.02, c.y - 1.15), (.95, c.y - .7), (1.1, c.y + .3), (.02, c.y + 1.1)], far(10, 6), 'shade', PLAIN, sharp=80)
-        if not FAR.on:
-            for i in range(6):
-                for tw in (-1, 1):
-                    pt = lambda y, r_, d: Vector((c.x + sin((i + d * tw * .5) / 6 * tau) * r_, c.y + y, c.z + cos((i + d * tw * .5) / 6 * tau) * r_)); g = [pt(1.35, .05, 2), pt(.72, .98, 1), pt(-.25, 1.24, 0), pt(-1.2, .35, -1)]; [K.rod(a, b, .06, 'rope', PLAIN, 3) for a, b in zip(g, g[1:])]
+        hx = k * (H2 - .2); PART == 'all' and ropes(K, k, x, hx, top)
+        weight(K, k, x) if PART == 'all' else None
         # winch at the foot
         w = Vector((x, 1.9, 1.02)); rope(K, (x - k * .72, top - 2.7, 1.5), (x - k * .2, 2.2, 1.36), .13)
         with K.at(*w):
@@ -128,6 +131,15 @@ def works(K):          # posts, beams, pulleys, ropes, winches, weights
             if not FAR.on: K.rod((k * .7, 0, 0), (k * 1.05, 0, 0), .08, 'iron', PLAIN, 5); K.rod((k * 1.0, 0, 0), (k * 1.0, -.62, .1), .06, 'iron', PLAIN, 4); K.rod((k * .95, -.6, .1), (k * 1.4, -.6, .1), .075, 'woodPale', PLAIN, 5)
     K.box(0, .3, G['post'] * 2, .75, top - 2.9, top - 2.05, 'wood', PLANKS, cut=far(.07, 0), bottom=True)
     for k in (-1, 1): K.rod((k * (G['post'] - .4), top - 5.4, .3), (k * (G['post'] - 3.0), top - 2.7, .3), .24, 'wood', PLANKS, 4)
+def door(K):          # what is behind the street stays shut: two leaves of old planks, a beam across them, two small windows with light behind them
+    r = K.r; n = 10; w = 9.4 / n
+    for i in range(n): x = -4.7 + (i + .5) * w; K.box(x, -1.25, w - .05, .34 + r.uniform(0, .08), -.4, 9.5 - r.uniform(0, .25), r.choice(['wood', 'wood', 'woodPale', 'woodDark']), PLANKS, cut=far(.05, 0))
+    for y in (1.1, 6.9): K.box(0, -.98, 9.3, .26, y, y + .62, 'woodDark', PLANKS, cut=far(.06, 0), bottom=True)
+    K.box(0, -.74, 7.6, .34, 3.7, 4.35, 'woodPale', PLANKS, cut=far(.07, 0), bottom=True)
+    if FAR.on: return
+    for k in (-1, 1):
+        for y in (1.1, 6.9): brick(K, k * 3.9, -.80, .5, .16, y - .12, y + .74, 'iron', PLAIN)
+        brick(K, k * 2.9, -.70, .34, .56, 3.5, 4.55, 'iron', PLAIN); brick(K, k * 1.55, -.98, 1.0, .16, 5.1, 6.0, 'woodDark', PLAIN, bottom=True); K.quad((k * 1.55 - .36, 5.24, -.88), (k * 1.55 + .36, 5.24, -.88), (k * 1.55 + .36, 5.86, -.88), (k * 1.55 - .36, 5.86, -.88), 'glass', PLAIN); brick(K, k * 1.55, -.88, .08, .08, 5.2, 5.9, 'iron', PLAIN); brick(K, k * 1.55, -.88, .76, .08, 5.52, 5.59, 'iron', PLAIN)
 def shoulders(K):
     s = G['shoulder']; zc = (s['z0'] + s['z1']) / 2; D = s['z1'] - s['z0']; r = K.r; old = K.grid; K.grid = far(1.9, 9)
     [K.quad((a, -1, -1.6), (b, -1, -1.6), (b, 11, -1.6), (a, 11, -1.6), 'dark', PLAIN, grid=99) for a, b in ((-6, -4.4), (-4.4, 4.4), (4.4, 6))]; K.box(0, -4.3, s['x0'] * 2 + 1.5, 4.4, 9.4, 10.8, 'deep', RUBBLE, cut=far(.1, 0), bottom=True)
@@ -157,6 +169,10 @@ def age(p, n):
     k = noise.noise(Vector((p.x * .22, p.y * .3, p.z * .22))) * .5 + .5; out = abs(p.x) > 5.0 and p.z < 1.2; low = max(0, 1 - max(0, p.y) / (2 + 3 * k)) * (.75 if out else .35); return max(low, .75 * max(0, n.y - .6) * 2 * k * (1 if out else .3))
 if __name__ == '__main__':
     fresh(); eyes = ring(24, 3, 22, a0=-95, a1=95) + ring(45, 3, 14, a0=-95, a1=95) + ring(14, 1.8, 14, a0=-80, a1=80) + ring(110, 20, 16) + ring(80, 45, 16) + [(x, 1.7, 5) for x in (-12, -8, -4, 0, 4, 8, 12)] + ring(20, 14, 10, a0=100, a1=260)
+    import sys
+    if 'open' in sys.argv:
+        for f in (False, True): FAR.on = f; PART = 'stand'; K = Kit(grid=9 if f else 3.4, seed=5); FAR.fine = 99; works(K); shoulders(K); overgrow(K, age); door(K); f and shrink(K, .05); cull(K, eyes + ring(9, 2, 12, a0=-95, a1=95) + (ring(60, 50, 16) if f else [])); K.save('gateStandFar' if f else 'gateStand', reach=3.5, floor=0)
+        FAR.on = False; K = Kit(grid=3.4, seed=5); panel(K); K.save('gateStreet', reach=3.5); K = Kit(grid=3.4, seed=5); [weight(K, k, k * G['post']) for k in (-1, 1)]; K.save('gateWeights', reach=3.5); write('gateOpen'); sys.exit()
     for f in (False, True):
         FAR.on = f; K = Kit(grid=9 if f else 3.4, seed=5); FAR.fine = 99; panel(K); works(K); shoulders(K); overgrow(K, age)
         if f: shrink(K, .05)
