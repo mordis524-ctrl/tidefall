@@ -33,7 +33,7 @@ export async function createFolk({ root, H, env, foes, beach }) {
     drape(q, e, tall) { const p = e.g.position; q.o.position.set(p.x, H.groundAt(p.x, p.z) + .02, p.z); q.o.rotation.set(0, q.turn || 0, 0); q.o.scale.set(.92, tall / 1.0, .92); },
     update(dt, clock, S) {
       S0 = S; for (const a of all) {
-        if (!a.home) continue; if (S.look) a.m.look(S.look.x, S.look.z); a.wait -= dt * (S.fight ? 1 : 0); if (cheer) continue;
+        if (!a.home) continue; if (S.look) a.m.look(S.look.x, S.look.z); a.wait -= dt * (S.fight ? 1 : 0); if (cheer) continue; if (!a.act) a.m.pose(S.calm ? '' : 'watch');
         if (a.act) { a.t += dt; const up = a.p.does === 'net' ? .75 : .55; if (!a.done && a.t > up) { a.done = true; a.m.pose(a.p.does === 'net' ? 'letGo' : 'hurl'); if (!a.act.dead) a.p.does === 'net' ? throwNet(a, a.act) : throwRock(a, a.act); } if (a.t > up + .7) { a.act = null; a.m.pose('watch'); } continue; }
         if (!S.fight || a.wait > 0 || a.busy) continue; const net = a.p.does === 'net', N = net ? HELP.net : HELP.rock, e = pick(a, S, N, net); if (!e || net && nets.some(q => q.busy)) { a.wait = .8; continue; } a.wait = rnd(...N.every); a.act = e; a.t = 0; a.done = false; a.m.pose(net ? 'heave' : 'windUp'); a.m.root.rotation.y = Math.atan2(e.g.position.x - a.x, e.g.position.z - a.z);
       }

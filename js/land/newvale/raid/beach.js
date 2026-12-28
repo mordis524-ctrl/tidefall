@@ -10,7 +10,8 @@ export function createBeach({ root, H }) {
   let left = 2, stand = null, k = 0, shut = null, clock = 0; const parts = {}, all = new THREE.Group(), gate = new THREE.Group(); all.name = 'nv:raidBeach'; gate.name = 'nv:raidGate'; root.add(all, gate); gate.position.set(G.at[0], G.h, G.at[1]); gate.rotation.y = G.yaw;
   const own = (o, name) => { o.name = 'nv:' + name; o.userData.painted = true; o.castShadow = o.receiveShadow = true; return o; };
   // ---------- the street, its ropes, the two weights ----------
-  const slab = new THREE.Group(); slab.position.set(0, 0, STREET.hinge); gate.add(slab); const ropeG = new THREE.CylinderGeometry(1, 1, 1, 7, 1, true).translate(0, .5, 0), ropeM = new THREE.MeshLambertMaterial({ color: '#c79a60' }); let weights = null; const top = GATE.postTop, hx = GATE.w / 2 - .2;
+  const slab = new THREE.Group(); slab.position.set(0, .43, STREET.hinge);          // so its paving lies just over the ground in the cut
+  gate.add(slab); const ropeG = new THREE.CylinderGeometry(1, 1, 1, 7, 1, true).translate(0, .5, 0), ropeM = new THREE.MeshLambertMaterial({ color: '#c79a60' }); let weights = null; const top = GATE.postTop, hx = GATE.w / 2 - .2;
   const ropes = [-1, 1].flatMap(s => [{ a: [s * GATE.post, top - .3, 4.55], eye: [s * hx, 9.0, .35], r: .15 }, { a: [s * GATE.post, top + .68, 3.6], eye: [s * hx, STREET.long - .55, .35], r: .15 }, { a: [s * (GATE.post - .1), top + .66, 3.7], w: [s * (GATE.post + 1.9), 13.2, 2.2], r: .13 }]).map(r => { const o = own(new THREE.Mesh(ropeG, ropeM), 'raidRope'); gate.add(o); return { ...r, o }; });
   const A = new THREE.Vector3(), B = new THREE.Vector3(), rise = u => 7.6 * u;
   function pose() {

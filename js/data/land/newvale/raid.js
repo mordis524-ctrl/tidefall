@@ -64,6 +64,7 @@ export const SPOT = { id: 'raid', name: 'The beach below the village', at: RAID.
 const THINGS = [[-3.0, 6, 2.2, 3.7, 1.4], [3.0, 10.9, 2.2, 3.7, 1.4], [-3.0, 15.6, 2.2, 3.7, 1.4], [3.1, 14.9, 1.3, 1.3, 1.2], [-.35, 12.7, .8, 3.0, 1], [3.1, 5.7, 2.2, 2.2, 1.3], [-3.35, 10.6, 1.1, 1.1, 1.3], [3.45, 17.6, 1.1, 1.1, 1.3], [.9, 4, 1.05, 1.05, .9], [.4, 17.6, 1.2, 1, 1.3]];
 // called by js/zones/newBellwake.js before the ground is worked out
 export function settleRaid(land) {
+  land.roads = [...land.roads, { skin: 'path', w: 9.6, pts: [0, -7, -14, -20].map(z => fromGate(0, z)) }];          // no grass grows through the paving
   land.wild = cut; land.spots = [...land.spots, SPOT]; const m = MODELS.find(m => m.place === 'gate'); Object.assign(m, { file: 'gateOpen', near: 'gateStand', far: 'gateStandFar' });
   // rocks that stood where the cut is go down into the earth (they keep their number: their shape hangs on it)
   const inCut = (x, z) => { const [a, b] = toGate(x, z); return Math.abs(a) < 9.5 && b < 3 && b > STREET.end - 3; }; for (const c of CLIFFS) if (inCut(c[0], c[2]) || inCut(c[3], c[5])) { c[1] -= 300; c[4] -= 300; } for (const c of SCREE) if (inCut(c[0], c[1])) c[2] -= 300;
