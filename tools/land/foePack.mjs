@@ -1,0 +1,5 @@
+// Shrinks a sculpted creature (rig and clips stay) for the game.  node tools/land/foePack.mjs <in.glb> <out.glb>     needs @gltf-transform/* and meshoptimizer beside it or in NODE_PATH's folder (KIT=<folder with node_modules>)
+import { createRequire } from 'module'; import fs from 'fs'; import path from 'path'; const req = createRequire(path.join(process.env.KIT || process.cwd(), 'x.js'));
+const { NodeIO } = await import(req.resolve('@gltf-transform/core')), { ALL_EXTENSIONS } = await import(req.resolve('@gltf-transform/extensions')), { dedup, prune, quantize, resample, weld } = await import(req.resolve('@gltf-transform/functions'));
+const [, , a, b] = process.argv, io = new NodeIO().registerExtensions(ALL_EXTENSIONS), d = await io.read(a); await d.transform(dedup(), weld(), resample(), prune(), quantize({ quantizePosition: 14, quantizeNormal: 8, quantizeTexcoord: 12 }));
+fs.mkdirSync(path.dirname(b), { recursive: true }); await io.write(b, d); console.log(path.basename(b), (fs.statSync(a).size / 1024).toFixed(0), '->', (fs.statSync(b).size / 1024).toFixed(0), 'KB', d.getRoot().listAnimations().map(x => x.getName()).join(' '));

@@ -42,12 +42,13 @@ function leaves() {
   const m = new T.Mesh(geo, finish); m.userData.painted = true; return m;
 }
 
-export function duskGate(env, state) {
-  const { scene, player, st, sfx, toast, circles } = env, scenes = env.bossScene, root = new T.Group(); root.position.set(AT.gate[0], 0, AT.gate[1]); scene.add(root); root.add(leaves());
+// bare (VALELIFE): the castle there has a gate of its own, so only he stands here
+export function duskGate(env, state, { bare = false } = {}) {
+  const { scene, player, st, sfx, toast, circles } = env, scenes = env.bossScene, root = new T.Group(); root.position.set(AT.gate[0], 0, AT.gate[1]); scene.add(root); if (!bare) root.add(leaves());
   const wins = () => env.hero()?.worldBosses?.orren || 0, met = () => env.hero()?.metBosses?.orren || 0, range = (x, z) => Math.hypot(player.position.x - x, player.position.z - z);
   // the light of the rooms behind: four panes and the line under the gate
-  const on = new T.Color(p.lamp).multiplyScalar(2.4), off = new T.Color('#1c1436'), panes = WINDOWS.map(y => { const m = new T.Mesh(new T.PlaneGeometry(.72, .86), new T.MeshBasicMaterial({ color: on.clone(), toneMapped: false })); m.position.set(0, y, .06); m.userData.painted = true; root.add(m); return { m, k: 1, to: 1 }; });
-  const under = duskPlane(4.6, 1.5, 'float x=abs(p.x)/2.3, z=(p.y+.75)/1.5; float walk=1.-.75*smoothstep(.20,.05,abs(p.x/2.3-sin(t*.23)*1.7)); c=mix(d_gold,d_light,.3); a=smoothstep(1.,.55,x)*pow(1.-z,2.2)*(.62+.08*sin(t*2.1))*walk;', {}, { order: 2, y: .30 }); under.position.z = 1.5; root.add(under);
+  const on = new T.Color(p.lamp).multiplyScalar(2.4), off = new T.Color('#1c1436'), panes = WINDOWS.map(y => { const m = new T.Mesh(new T.PlaneGeometry(.72, .86), new T.MeshBasicMaterial({ color: on.clone(), toneMapped: false })); m.position.set(0, y, .06); m.userData.painted = true; if (!bare) root.add(m); return { m, k: 1, to: 1 }; });
+  const under = duskPlane(4.6, 1.5, 'float x=abs(p.x)/2.3, z=(p.y+.75)/1.5; float walk=1.-.75*smoothstep(.20,.05,abs(p.x/2.3-sin(t*.23)*1.7)); c=mix(d_gold,d_light,.3); a=smoothstep(1.,.55,x)*pow(1.-z,2.2)*(.62+.08*sin(t*2.1))*walk;', {}, { order: 2, y: .30 }); under.position.z = 1.5; if (!bare) root.add(under);
   let statue = null, solid = false, busy = false, gone = false, t = 0, light = 4, called = false, test = new URLSearchParams(location.search).get('bossTest') === 'orren'; const sure = test;   // sure = his test page: there he wakes by himself every time
   // his name and level over his head while he sleeps, like every world boss. DANGER MARKS (js/marks/marks.js) put the seal beside it
   let plate = null, told = 0, stand = null; const G0 = () => env.game?.G;
@@ -106,6 +107,7 @@ export function duskGate(env, state) {
   reset();
   return {
     update, reset, lights, wake,
+    rouse() { called = true; if (!busy && !scenes.active && !st.dead && !guards()) { called = false; wake(); } },   // VALELIFE: the button beside him
     get stand() { return stand?.g.visible ? stand : null; },   // FLUTTER: he stands there and is no enemy yet
     get beaten() { return wins() > 0; }, get met() { return met() > 0; }, get fighting() { return busy; }, get gone() { return gone; },
     // you fell: he waits. Beaten before and called back = he wakes again as well

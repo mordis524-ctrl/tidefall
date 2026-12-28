@@ -9,6 +9,7 @@ import { fetchBody, puppet } from '../../dungeons/checkBodies.js';
 import { BLOOM_FILES, bloomBodies } from './bloomBodies.js';   // BLOOM:
 import { NEW } from '../../data/newLooks.js';
 import { softLine, softSeeds } from '../../fx/nearFoes.js';
+import { fetchVale, valeBody, valeHere, valeKinds } from './valeBodies.js';   // VALELIFE: Halfstorm's, with clips of their own
 import { WANDER_FILES, wanderBodies } from './wanderBodies.js';   // PEACE: Bellwake's
 
 const FILES = { sourGrapes: 'wild_grapes', strawBoss: 'wild_straw', downspout: 'wild_spout', strayGate: 'wild_gate', stack: 'wild_stack', goodCoat: 'wild_coat', grape: 'wild_grape', bird: 'wild_bird', stone: 'wild_stone', ...BLOOM_FILES, ...WANDER_FILES };
@@ -16,8 +17,8 @@ const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), step = (a, b, x)
 const LANDS = { bloomland: Object.keys(BLOOM_FILES), bellwake: Object.keys(WANDER_FILES) }; LANDS.redmoon = Object.keys(FILES).filter(k => !(k in BLOOM_FILES) && !(k in WANDER_FILES));   // BLOOM: a land only ever loads its own pictures
 export const bodyIds = LANDS.redmoon;
 const all = {}, done = new Set();
-export const warm = (land = 'redmoon') => all[land] ??= Promise.all((LANDS[land] || LANDS.redmoon).map(k => fetchBody(FILES[k]).then(() => done.add(k)).catch(e => console.warn('creature', k, e.message))));
-export const bodyHere = k => done.has(k);
+export const warm = (land = 'redmoon') => all[land] ??= land === 'newBellwake' ? Promise.all(valeKinds.map(k => fetchVale(k).catch(e => console.warn('creature', k, e.message)))) : Promise.all((LANDS[land] || LANDS.redmoon).map(k => fetchBody(FILES[k]).then(() => done.add(k)).catch(e => console.warn('creature', k, e.message))));
+export const bodyHere = k => valeKinds.includes(k) ? valeHere(k) : done.has(k);
 
 // what shines gets a paint of its own per creature: it can breathe, flare up and go out
 function creature(kind) {
@@ -126,4 +127,4 @@ const MAKE = {
   bird() { const b = creature('bird'); return { ...b, fly(t) { b.turn('wingL', 0, 0, Math.sin(t) * .8 + .15); b.turn('wingR', 0, 0, -Math.sin(t) * .8 - .15); } }; },
 };
 Object.assign(MAKE, bloomBodies(creature), wanderBodies(creature));   // BLOOM: PEACE:
-export const body = kind => MAKE[kind]();
+export const body = kind => valeKinds.includes(kind) ? valeBody(kind) : MAKE[kind]();

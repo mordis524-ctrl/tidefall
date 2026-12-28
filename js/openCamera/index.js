@@ -62,6 +62,7 @@ export function createOpen(game) {
     // the way he looks, as he would walk it: [x, z]
     ahead(o = {}) { return turned(0, -1, rig.yaw, o); },
     yawTo: (x, z) => Math.atan2(x - P.x, -(z - P.z)) * DEG,
+    calmOnes: r => enemies.filter(e => !e.dead && e.peace && !(e.spawn < 1) && Math.hypot(e.g.position.x - P.x, e.g.position.z - P.z) < r),          // VALELIFE: whoever is left in peace until he strikes one on purpose
     foes: r => enemies.filter(e => !e.dead && !e.peace && !(e.spawn < 1) && !e.away && !e.entering && Math.hypot(e.g.position.x - P.x, e.g.position.z - P.z) < r),
   };
   O.run = createMove(); O.body = createBody(O); O.jump = createJump(O); O.fight = createFight(O); O.hands = createHands(O); O.screen = createScreen(O); O.hide = keep ? { frame() {}, stop() {} } : createHide(O, vale.root); O.dummies = keep || vale.near ? { step() {} } : createDummies(O); if (!keep && land.houses?.length) O.indoors = indoors = createIndoors(O, outside);          // HOUSES
