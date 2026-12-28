@@ -3,6 +3,13 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 
 The live game asks for the password first.
 
+## Inside houses: the camera, and no weapons in town (Dec 27, night), newest
+Switch `tavernRoom`, off for everybody and not in `nearAll`. Built after his first walk through the test tavern (his words are in the next section). Every weapon of the Warrior is in the Bag.
+
+| What | Link | Ask him | Claude's score | His answer |
+|---|---|---|---|---|
+| **Walk in, turn the camera all the way around in every room, go in and out of the door a few times.** Change weapons in the Bag (I). At the barrels on the left wall X starts and ends a pretend story fight | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=10&new=nearAll,packHits,lowBlade,tavernRoom&spot=tavern&noarrival&gear=all&fps | 1. Is the camera right indoors: distance, height, how quickly walls go and come back? 2. Is the dark outside calm, or too dark? 3. The open door shows soft daylight from inside, so one finds the way out: keep it? 4. Dash and potion still work in a house: okay? 5. Does he stand and run right with empty hands? 6. FPS inside and outside? | Camera 8.8, empty hands 8.6 | |
+
 ## Halfstorm comes to life (Dec 27, evening), newest
 Switch `newBellwake`, off for everybody. **The monsters wear borrowed bodies in this link** (`&standins`, the creatures of the crystal cavern) until the six sculpts are in.
 
@@ -15,7 +22,7 @@ Switch `tavernRoom`, off for everybody and not in `nearAll`. A tavern hall, a sm
 
 | What | Link | Ask him | Claude's score | His answer |
 |---|---|---|---|---|
-| **Walk in, go through all three rooms**, stand in front of the chest and the wardrobe | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=10&new=nearAll,tavernRoom&spot=tavern&noarrival&fps | 1. Does the size feel right next to him? 2. Does the camera behave indoors? 3. Which piece don't you like? 4. Too bright, too dark? 5. FPS? | 8.5 | |
+| **Walk in, go through all three rooms**, stand in front of the chest and the wardrobe | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=10&new=nearAll,tavernRoom&spot=tavern&noarrival&fps | 1. Does the size feel right next to him? 2. Does the camera behave indoors? 3. Which piece don't you like? 4. Too bright, too dark? 5. FPS? | 8.5 |  Dec 27: "It looks really good, but the camera needs a lot of work indoors." He wants: roof and the walls between the camera and him gone, far walls stay, smooth, no flicker; he can still turn it; a little closer and higher, never jumping or pushed into his back; no furniture in front of him; the house whole again outside; dark and calm where a wall is gone, no meadow; one rule for every house, not for dungeons or caves; no petals in the rooms. In towns and houses no weapon and no attacks, except in a story fight. All built, see above |
 
 ## The Warrior's lighter weapons held as low as the heavy ones (Dec 27)
 Switch `lowBlade`, off for everybody. Every weapon of the Warrior is in the Bag. The same link without `,lowBlade` shows how it was.

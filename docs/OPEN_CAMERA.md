@@ -12,6 +12,16 @@ A camera behind the hero, 3-hit attacks and a jump. Only in the Dandledown, only
 - The old game stays exactly as it is. Merge only with the switch off. Read the board in docs/ONE_WORLD.md before every push.
 - His hands decide, not our scores.
 
+## Inside houses (Dec 27, switch `tavernRoom`, off)
+The camera ignores the walls of the house he is in, stands at 80% of its distance and higher, and turns freely. What is in the way disappears instead (js/house/indoors.js, all numbers js/data/houses.js):
+- **Roof:** gone while he is inside. **Walls:** gone while the camera is beyond them, inner walls only where they stand between. **Furniture:** gone while it covers his chest or head (knees too, when it is tall). What stands on a table goes with it. Shadows stay, so the light in the room never changes.
+- **Outside:** the land isn't drawn (js/house/dark.js), so a room costs about a third of the drawings of the meadow. On the threshold both pictures melt for half a second. The Bag and films are left alone.
+- **On the way out** the house stays open until the camera has left it too, then it is whole.
+- **A new house:** 1. an entry in `land.houses` with `doors`. 2. `createParts(high)`, every wall, the roof and each piece of furniture is a part (`parts.add`, `parts.thing`, `parts.tag`, `parts.wear`), its paint goes through `parts.paint`. 3. `dress(house, { group, parts, walls, roof, doors })`. At most 128 parts a house. One floor only so far: upstairs needs a rule of its own.
+- **Petals:** js/house/petals.js knows Halfstorm's. Another land's petals: its mesh name into `NAMES`.
+- **Empty hands:** js/looks/bareHands.js. The run without a weapon is his own run with the left arm's swing mirrored onto the right.
+- **Test:** `node tools/open/houses.mjs [folder for pictures]`.
+
 ## Done
 | What | Where | Checked by |
 |---|---|---|

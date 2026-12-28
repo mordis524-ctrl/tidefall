@@ -2,6 +2,13 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2026-12-27 (night) - Claude (Opus 5.6): the camera inside houses, and no weapons in town, on main, off (`tavernRoom`)
+- **New:** one rule for every house: roof, near walls and furniture in front of him dissolve, the land outside is dark, daylight in the door, no petals (js/house/, docs/OPEN_CAMERA.md "Inside houses"). One setting on every place, `noWeapons`: weapon invisible, empty hands, attack and abilities dead, `storyFight.begin/end` turns it on again (js/places/calm.js, docs/ONE_WORLD.md).
+- **My choices, he may change them:** dash and potion still work in a house; dead skills are pale and leave the list of keys; daylight in the open door.
+- **Checked:** tools/open/houses.mjs (camera around in every room at three heights, 20 times in and out, all 39 weapons, sword and shield, two weapons, real keys, the pretend fight), pictures of every room, both Bags, tavern.mjs, built too late 0, the outdoor camera gives the same numbers as before, other zones load. **Not checked:** a person, real FPS, a real controller, other heroes, adblock.mjs (its module is missing).
+- **Weak:** walls dissolve dot by dot for a third of a second. If he stands outside with his back to the house, the camera still comes close, as at any building. No monster has been led indoors yet.
+- **Next:** his answers (top of docs/TEST_LINKS.md). On his yes: a switch of its own that is on (`CALM.need`), then the real tavern.
+
 ## 2026-12-27 (evening) - Claude (Opus 5.6): Halfstorm's life and a beauty pass, on main, off (`newBellwake`)
 - **New:** 21 monster camps with their brains and rules, red claws, Brasscap, Mistralune on his walk, Orren at the gate, six chests; beach finds, thieves' camps, holes, trunks, old paving, gulls, butterflies. docs/NEWBELLWAKE.md, "Step 3".
 - **Missing:** the six sculpts (halfstorm-enemies.zip). The camps stay empty without them, `&standins` borrows the cavern's creatures.
@@ -240,12 +247,3 @@
 - **Second pass:** the four small creatures sculpted again, a new still copy of Clockmane, new cliffs.
 - **Checked:** off.mjs, input.mjs, combo, move, falls, late.mjs with `nearAll` (nothing built late in the Dandledown), co-op rules, a full pretend fight, his entrance in pictures. **Not checked:** a person playing, real FPS, sound by ear, the Tollkeeper with this camera, other classes.
 - **Next:** the owner's answers on top of docs/TEST_LINKS.md. Then the Tollkeeper, then the Ice Caverns and the Ember Depths, about one night each.
-
-## 2026-12-26 (just after midnight) - Claude (Opus 5.6): the Dandledown for the camera behind the hero, on main, all off (`nearAll` = everything at once)
-- **Clockmane's defeat, fixed for both cameras, no switch:** his paws had been sent behind his back, so he looked as if he had no legs. He flops on his side with all four in sight, and naps, breathing (tools/atelier/bloomland/reclip.py).
-- **`nearFoes`:** no black line on the two giants, new paint and light for Clockmane (clockmane_near.webp), thin colored lines and calmer paint on the small creatures.
-- **`nearBloom`:** flowers with depth and stems, layered grass, calm rock faces (js/land/bloom/coverNear.js). At most 2.6% more triangles, the same draw calls. Notes: last chapter of docs/BLOOMLAND.md.
-- **`clearBlows`:** js/land/foes/tells.js, js/fx/markWalls.js, numbers js/data/blows.js. The Blowball's bump waits .52 s instead of .32 s with it.
-- **`dangerMarks`:** js/marks/sight.js, new.
-- **Checked:** off.mjs (all good), rig, combo, move, falls; pictures of every kind of enemy winding up and being hit; no page errors. **Not checked:** a person playing, real FPS, sound by ear, co-op.
-- **Next:** docs/TEST_LINKS.md, top. The Drowned Keep with this camera is being built on night/keep-near.
