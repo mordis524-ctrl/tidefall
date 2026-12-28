@@ -31,6 +31,22 @@ def make(name, W, layers, seed, blades, far=False, back=1.0):
     me = bpy.data.meshes.new('t'); me.from_pydata(G, [], T); me.update(); nn = [v.normal.copy() for v in me.vertices]
     if sum(v.y for v in nn) > 0: T = [t[::-1] for t in T]; nn = [-v for v in nn]
     add(G, nn, T, [[1, 0, (l + f) / 16, 1] for zz, l, f in rows for i in range(m)])
+    # its two sides, from the front edge back into the hill (the owner, Dec 27: "you can see through the cliff"). A piece was only a front: where two of them stand at different depths, or a row ends, one looked in behind it.
+    # A little uneven like the front, so it reads as the rock going round the corner. Neighbors overlap, there nobody sees them
+    SIDES = []
+    if back <= 2:
+        deep = (0, 3.6) if far else (0, .8, 1.7, 2.7, 3.9)
+        for sg, i0 in ((-1, 0), (1, nx)):
+            S = []
+            for j, (zz, l, f) in enumerate(rows):
+                g0 = G[j * m + i0]
+                for q, d in enumerate(deep):
+                    inn = 0 if not q or far else -(.10 + .10 * q) + .18 * n3(d * .7, zz * .55, seed + sg * 11)          # it draws in toward the back, so it never pokes through the wall of a neighbor who stands further in
+                    S.append(Vector((g0.x + sg * inn * min(1, H / 6), g0.y + d, g0.z)))
+            d_ = len(deep); TS = [(j * d_ + q, j * d_ + q + 1, (j + 1) * d_ + q + 1, (j + 1) * d_ + q) for j in range(len(rows) - 1) for q in range(d_ - 1)]
+            me = bpy.data.meshes.new('t'); me.from_pydata(S, [], TS); me.update(); ns = [v.normal.copy() for v in me.vertices]
+            if sum(v.x for v in ns) * sg < 0: TS = [t[::-1] for t in TS]; ns = [-v for v in ns]
+            SIDES.append((len(P), len(S))); add(S, [(v + Vector((0, -1.1, 0))).normalized() for v in ns], TS, [[1, 0, (l + f) / 16, 1] for zz, l, f in rows for _ in deep])          # the light half from the front: a corner, not a black slit
     # the turf: one soft roll along the top, hanging over in tongues, thinner toward both ends of the piece so that neighbors run into each other
     n = 5 if far else 26; hang = lambda x: .34 + .55 * max(0, n3(x * .8, seed * 1.7, 0) + .30) + .45 * max(0, n3(x * 2.7, seed + 3, 0)); top = len(layers) - 1; fr = lambda x: max(.18, out(x, H - .1, top, .9)) + .13 + .30 * n3(x * 1.3, seed, 5) + .22 * n3(x * 3.7, seed, 9)
     prof = [(.75, -.22), (.30, -.02), (-.35, .03), (-.80, -.05), (-1.0, -.24), (-.98, -1.0), (-.72, -1.04)] if not far else [(.75, -.35), (-.5, .12), (-1.0, -.15), (-.98, -1)]
@@ -44,7 +60,7 @@ def make(name, W, layers, seed, blades, far=False, back=1.0):
     add(V, nn, T, [[1, 1, .9, 1] for _ in V])
     # tufts of turf on some of the ledges. The far shape has the same ones at the same places, only simpler: before, they seemed to grow out of the rock when one came near
     if True:
-        z = 0
+        z = 0; TUFTS = []
         for l, (h, _) in enumerate(layers[:-1]):
             z += h
             if h < .8 or r.random() < .35: continue
@@ -53,8 +69,14 @@ def make(name, W, layers, seed, blades, far=False, back=1.0):
                 for i in range(k + 1):
                     u = i / k * 2 - 1; x = c + u * w; e = max(0, 1 - u * u) ** .5; o0 = out(max(-W / 2, min(W / 2, x)), z - .1, l, .95); o1 = out(max(-W / 2, min(W / 2, x)), z + .3, l + 1, .5)
                     for y, zz in ((-(o1 - .25), .30 * e + .02), (-(o0 * .6 + o1 * .4), .30 * e), (-(o0 + .10 * e), .06 * e), (-(o0 + .16 * e), -(.25 + .5 * r.random()) * e)): Q.append(Vector((x, y, z + zz)))
+                if not far:          # the owner, Dec 27: flat green cut-outs stuck on the wall. Now a soft roll with rounded tongues, and blades along its edge like the turf on top. Dice of its own, so the rest of the piece stays as it was
+                    r2 = random.Random(seed * 97 + l * 13 + _); ph = r2.random() * 9; k = 16; Q = []
+                    for i in range(k + 1):
+                        u = i / k * 2 - 1; x = c + u * w; e = max(0, 1 - u * u) ** .5; o0 = out(max(-W / 2, min(W / 2, x)), z - .1, l, .95); o1 = out(max(-W / 2, min(W / 2, x)), z + .3, l + 1, .5); drop = (.16 + .30 * abs(math.sin(x * 2.9 + ph)) ** .7 + .14 * n3(x * 2.1, seed, 2)) * e
+                        for y, zz in ((-(o1 - .25), .34 * e + .02), (-(o0 * .5 + o1 * .5), .36 * e), (-(o0 + .16 * e), .20 * e), (-(o0 + .27 * e), -.02 * e), (-(o0 + .22 * e), -drop)): Q.append(Vector((x, y, z + zz)))
+                    TUFTS.append((Q, 5, k, r2))
                 if far: Q = [Q[i * 4 + q] for i in (0, 2, 5, 7) for q in (0, 2, 3)]          # the dice above are thrown all the same, so near and far stay alike
-                rw, k = (3, 3) if far else (4, k)
+                rw, k = (3, 3) if far else (5, k)
                 b0 = [(i * rw + q, i * rw + q + 1, (i + 1) * rw + q + 1, (i + 1) * rw + q) for i in range(k) for q in range(rw - 1)]; me = bpy.data.meshes.new('t'); me.from_pydata(Q, [], b0); me.update(); nn = [v.normal.copy() for v in me.vertices]
                 if sum(v.z for v in nn) < 0: b0 = [q[::-1] for q in b0]; nn = [-v for v in nn]
                 add(Q, nn, b0, [[1, 1, .9, 1] for _ in Q])
@@ -68,10 +90,16 @@ def make(name, W, layers, seed, blades, far=False, back=1.0):
             if d.y > .15 or w < .05: continue
             tot += w; got += w if tree.ray_cast(p + q * .05 + d * .02, d, 2.6)[0] is None else 0
         K[i][0] = min(1, .10 + 1.0 * (got / tot if tot else .15))
+    for b0, k in SIDES:
+        for i in range(b0, b0 + k): K[i][0] = max(.62, K[i][0])
     # blades: single triangles that stand on the edge and fall over it, lit from above, seen from both sides
     for _ in range(blades):
         i = r.randrange(n); q = r.choice([1, 2, 2, 3, 3, 3, 4, 4]) + (1 if back > 2 else 0); a, c = V[i * m + q], V[(i + 1) * m + min(q + 1, m - 1)]; at = a.lerp(c, r.random()); h = .26 + .46 * r.random(); g = (r.random() - .5) * 1.4; s = Vector((math.cos(g), math.sin(g) * .6, 0)); tip = at + Vector(((r.random() - .5) * .18, -.60 * h if q > 1 else -.1 * h, (.62 if q < 3 else -.65) * h))
         k = [at - s * .05, at + s * .05, tip]; up = Vector((0, -.15, 1)).normalized(); add(k + k, [up] * 6, [(0, 1, 2), (4, 3, 5)], [[.9, 1, .9, 1], [.9, 1, .9, 1], [1, 1, .9, 1]] * 2)
+    for Q, rw, k, r2 in ([] if far else TUFTS):
+        for _ in range(15):
+            i = r2.randrange(1, k - 1); q = r2.choice([1, 2, 2, 3, 3, 4]); at = Q[i * rw + q].lerp(Q[(i + 1) * rw + q], r2.random()); h = .20 + .34 * r2.random(); g = (r2.random() - .5) * 1.4; s = Vector((math.cos(g), math.sin(g) * .6, 0)); tip = at + Vector(((r2.random() - .5) * .16, -.55 * h if q > 1 else -.1 * h, (.75 if q < 3 else -.75) * h))
+            k3 = [at - s * .05, at + s * .05, tip]; up = Vector((0, -.15, 1)).normalized(); add(k3 + k3, [up] * 6, [(0, 1, 2), (4, 3, 5)], [[.85, 1, .9, 1], [.85, 1, .9, 1], [1, 1, .9, 1]] * 2)
     nm = bpy.data.meshes.new(name); nm.from_pydata([Vector((q.x / W, q.y, q.z / H)) for q in P], [], F); nm.polygons.foreach_set('use_smooth', [True] * len(nm.polygons)); C = nm.color_attributes.new('Color', 'FLOAT_COLOR', 'POINT')
     for i, c in enumerate(K): C.data[i].color = c
     nm.normals_split_custom_set_from_vertices(N); nm.color_attributes.active_color = C; o = bpy.data.objects.new(name, nm); bpy.context.collection.objects.link(o); print(name, round(H, 1), len(nm.vertices), sum(len(p.vertices) - 2 for p in nm.polygons), flush=True)

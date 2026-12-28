@@ -101,7 +101,7 @@ export function patrolBrain(env,e,spec,time,own=null){
       }
       return;
     }
-    if(move.at==='self'){strike(move,pos.x,pos.z);return;}
+    if(move.at==='self'){strike(move,pos.x,pos.z);for(let i=1;i<(move.beats||1);i++)queue.push({at:i*move.beat,move,x:pos.x,z:pos.z});busy+=((move.beats||1)-1)*(move.beat||0);return;}   // beats: the same spot again and again, longer than one dodge
     strike(move,h.x,h.z);
     for(let i=1;i<n;i++)queue.push({at:i*move.gap,move});
   }
@@ -113,7 +113,7 @@ export function patrolBrain(env,e,spec,time,own=null){
       if(gone){leave();return false;}
       warn.update(dt);
       if(!fury&&e.hp<=e.max/2){fury=true;turn=0;wait=1.2;env.banner(spec.fury.line);env.sfx('boss');env.shake(.5);if(!busy){enter(e);e.roar=Math.min(e.roar,1.1);}}
-      for(let i=queue.length-1;i>=0;i--)if((queue[i].at-=dt)<=0)strike(queue.splice(i,1)[0].move,h.x,h.z);
+      for(let i=queue.length-1;i>=0;i--)if((queue[i].at-=dt)<=0){const q=queue.splice(i,1)[0];strike(q.move,q.x??h.x,q.z??h.z);}
       if(dive){   // down, across, and up under the mark
         const u=Math.min(1,(dive.t+=dt)/dive.wind);
         e.lift=-5*Math.sin(Math.PI*Math.min(1,u*1.02));

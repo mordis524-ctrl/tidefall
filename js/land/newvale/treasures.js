@@ -5,7 +5,7 @@ import { CHESTS, CHEST_WORDS as W } from '../../data/land/newvale/chests.js';
 export function createTreasures({ env, H, lift, giants }) {
   const root = new THREE.Group(); root.name = 'nv:chests'; lift.addLand(root); const P = env.player.position, book = () => { const h = env.hero(); return h ? ((h.halfstorm ??= {}).chests ??= {}) : {}; };
   const all = CHESTS.map(c => {
-    const y = c.under ? H.tunnels.at(...c.at)?.floor ?? H.groundAt(...c.at) : H.groundAt(...c.at), box = createLootChest({ scene: root, groundY: () => y, burst() {}, ringFx() {} }), m = box.make(c.at[0], c.at[1], c.face, { size: 1.35, bright: .34 });
+    const y = (c.under ? H.tunnels.at(...c.at)?.floor ?? H.groundAt(...c.at) : H.groundAt(...c.at)) + (c.up || 0), box = createLootChest({ scene: root, groundY: () => y, burst() {}, ringFx() {} }), m = box.make(c.at[0], c.at[1], c.face, { size: 1.35, bright: .34 });
     m.shaft.visible = false; m.ring.visible = false; return { ...c, y, box, m, open: false };          // no pillar of light: these are meant to be found, not seen from the road
   });
   let clock = 0, hero = null;

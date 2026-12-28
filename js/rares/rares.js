@@ -5,6 +5,7 @@
 // All rare state sits on the enemy (e.rare). Loot goes through ctx.onRareStone / ctx.onRareWeapon (main.js owns the pouch and the Bag).
 import * as THREE from 'three';
 import { RARE_RULES as K, RARE_LOOK as L } from '../data/rares.js';
+import { named } from '../elites.js';   // LEVELS
 import { rollRare, canBeRare, applyRareStats, rollRareLoot } from './rareRules.js';
 import { tintBody, pulseBody, disposeBody, makeBeam, makeGround, makeTag, barMaterial, flare, makeDropMarker, updateDropMarker, disposeDropMarker } from './rareLooks.js';
 
@@ -35,7 +36,7 @@ export function createRares(ctx) {
     const body = tintBody(e);
     const beam = makeBeam(); beam.position.y = top * .55; e.g.add(beam);
     const ground = makeGround(ctx.glowTex, size); e.g.add(ground);
-    const tag = makeTag(e.def.name); tag.position.y = top + .5; e.g.add(tag);
+    const tag = makeTag(named(e.def)); tag.position.y = top + .5; e.g.add(tag);
     e.rare = { body, beam, ground, tag, top, ph: rng() * 6.28 };
     live.push(e); stats.spawned++;
     flare(ctx, e.g.position.x, e.g.position.z, top);

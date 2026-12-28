@@ -6,9 +6,10 @@
 import * as THREE from 'three';
 import { glowTex } from '../core.js';
 import { loadChest, splitAtSeam, SEAM, OPEN_ANGLE } from '../chestStage.js';
+import { CHEST_PAINT as PAINT } from '../data/chest.js';
 
 const ease = k => k * k * (3 - 2 * k);
-const GOLD = new THREE.Color(2.2, 1.6, .45);
+const LIGHT = new THREE.Color(...PAINT.ring);
 
 export function createLootChest({ scene, groundY, burst, ringFx }) {
   let chest = null, time = 0;
@@ -21,10 +22,10 @@ export function createLootChest({ scene, groundY, burst, ringFx }) {
     const y = groundY(x, z), k = size / 1.5;
     const root = new THREE.Group(); root.position.set(x, y, z); root.rotation.y = yaw; scene.add(root);
     const hinge = new THREE.Group();
-    const glow = glowSprite(x, y + 1.3 * k, z, new THREE.Color(1.6, 1.1, .35).multiplyScalar(bright), 3.2 * k, 3.2 * k);
-    const shaft = glowSprite(x, y + 3.2 * k, z, new THREE.Color(1.3, .9, .3).multiplyScalar(bright), 1.4 * k, 7 * k);
+    const glow = glowSprite(x, y + 1.3 * k, z, new THREE.Color(...PAINT.glow).multiplyScalar(bright), 3.2 * k, 3.2 * k);
+    const shaft = glowSprite(x, y + 3.2 * k, z, new THREE.Color(...PAINT.glow).multiplyScalar(bright), 1.4 * k, 7 * k);
     const ring = new THREE.Mesh(new THREE.RingGeometry(1.25 * k, 1.45 * k, 40).rotateX(-Math.PI / 2),
-      new THREE.MeshBasicMaterial({ color: GOLD, transparent: true, opacity: .6, depthWrite: false, toneMapped: false }));
+      new THREE.MeshBasicMaterial({ color: LIGHT, transparent: true, opacity: .6, depthWrite: false, toneMapped: false }));
     ring.position.set(x, y + .04, z); scene.add(ring);
     chest = { root, hinge, glow, shaft, ring, open: false, openT: 0, ready: false, bright, glowSize: glow.scale.x };
     const mine = chest;

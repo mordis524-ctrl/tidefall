@@ -15,7 +15,14 @@ Switch `hoist`, off for everybody and not in `nearAll`. A village with 24 people
 | **5. The mill and the woodcutter,** out on Halfstorm. Bev is at the mill, Gus in the forest in the east | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&spot=mill&lvl=8&new=nearAll,packHits,lowBlade,hoist&noarrival&fps&at=hoist.welcome:keep,hoist.mill:bev | 1. What did you tell Bev? 2. Did you find all three trees? Anything else? | 9 | |
 | **6. After you stole the sail.** How they treat you then | https://mordis524-ctrl.github.io/tidefall/?play&zone=hoist&lvl=6&new=nearAll,packHits,lowBlade,hoist&noarrival&fps&at=hoist.welcome&deeds=gate,millTaken,joanKept&hour=10 | 1. Cold enough, too cold? | 9 | |
 
-## Inside houses: the camera, and no weapons in town (Dec 27, night)
+## The grotto: a waterfall over giant mushrooms (Dec 27, late night), newest
+Part of Halfstorm (switch `newBellwake`, off for everybody), no switch of its own.
+
+| What | Link | Ask him | Claude's score | His answer |
+|---|---|---|---|---|
+| **Walk in from the forest, up to the pool, and back out** | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=10&new=nearAll,packHits,newBellwake&spot=grotto&noarrival&fps | 1. Is the first look what you wanted? 2. Do the mushrooms look like mushrooms now? 3. Does the water look like water when it moves? 4. The sound: too loud, too soft? 5. FPS at the pool? 6. Is the tunnel dark enough? | Mushrooms 9, waterfall 8.5, first look 8.5 | |
+
+## Inside houses: the camera, and no weapons in town (Dec 27, night), newest
 Switch `tavernRoom`, off for everybody and not in `nearAll`. Built after his first walk through the test tavern (his words are in the next section). Every weapon of the Warrior is in the Bag.
 
 | What | Link | Ask him | Claude's score | His answer |
@@ -29,7 +36,12 @@ Switch `soulDemo`, off for everybody and not in `nearAll`. A small arena: crabs,
 |---|---|---|---|---|
 | **Step 1: fight it again** | https://mordis524-ctrl.github.io/tidefall/?play&zone=soulArena&lvl=10&new=soulDemo&fps | 1. Do the three abilities hit hard enough? 2. Which one is the weakest? 3. Do the marks feel fair, or do you run dry? 4. Do you use the D-pad orders? 5. Too easy or too hard? 6. FPS? | 8 | |
 
-## Halfstorm comes to life (Dec 27, evening), newest
+## Halfstorm after his first walk (Dec 27, 11 pm), newest
+| What | Link | Ask him | Claude's score | His answer |
+|---|---|---|---|---|
+| **The whole island again** | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=3&new=nearAll,packHits,newBellwake&noarrival&fps | 1. Do the numbers tell you who to fight? 2. Is the boss symbol right now? 3. The smoke? 4. Brasscap's Long Rumble in his second half: fair? 5. Enough enemies? 6. Can you still see through a cliff anywhere? 7. FPS? | 8.7 | |
+
+## Halfstorm comes to life (Dec 27, evening)
 Switch `newBellwake`, off for everybody. All six monsters have their own bodies now.
 
 | What | Link | Ask him | Claude's score | His answer |

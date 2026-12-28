@@ -6,6 +6,7 @@ import { SMALL } from '../../data/land/bloomColors.js';
 import { CLIFFS } from '../../data/land/newvale/rocks.js';
 import { BOULDERS } from '../../data/land/newvale/things.js';
 import { paved, flowerAt, FOOT } from '../../data/land/newvale/flora.js';
+import { MOUTHS } from '../../data/land/newvale/shape.js';
 import { walled } from './walled.js';
 import { cardYaw, fightLow } from '../bloom/cover.js';
 import { nearPlant, nearPaint, sheetReady } from '../bloom/coverNear.js';
@@ -47,8 +48,8 @@ export function createCover({ land, H, root, wide, lift }) {
   const WIDE = Math.ceil((REACH + 4) / CELL);          // a few cells of the next steps every frame, so a step has nothing left to work out
   function ahead(X, Z) { const a = Math.floor(X / CELL) - WIDE, b = Math.floor(Z / CELL) - WIDE, n = WIDE * WIDE * 4; for (let k = 0, made = 0; k < 500 && made < 34; k++, scan = (scan + 1) % n) { const i = a + scan % (WIDE * 2), j = b + (scan / (WIDE * 2) | 0); if (memo.has(i * 65536 + j)) continue; const v = grows(i, j); if (v && v.nx === undefined) tilt(v); made++; } }
   function update(dt, t, hero) {
-    const under = lift.hero.under && H.groundAt(hero.x, hero.z) > lift.heroY + 2; grass.o.visible = blooms.o.visible = !under; if (under) return;
-    here.set(hero.x, 0, hero.z); const i0 = Math.round(hero.x / 3), j0 = Math.round(hero.z / 3); if (i0 === ci && j0 === cj) { ahead(i0 * 3, j0 * 3); return; } ci = i0; cj = j0; const X = i0 * 3, Z = j0 * 3; grass.n = blooms.n = 0;
+    const under = lift.hero.under && H.groundAt(hero.x, hero.z) > lift.heroY + 2; const out = !under || MOUTHS.some(m => Math.hypot(m.at[0] - hero.x, m.at[1] - hero.z) < REACH + 14);          // in a cave there is nothing to draw, except near its mouth: what grows outside is there before he looks out, not when he steps out (the owner, Dec 27)
+    grass.o.visible = blooms.o.visible = out; here.set(hero.x, 0, hero.z); if (!out) return; const i0 = Math.round(hero.x / 3), j0 = Math.round(hero.z / 3); if (i0 === ci && j0 === cj) { ahead(i0 * 3, j0 * 3); return; } ci = i0; cj = j0; const X = i0 * 3, Z = j0 * 3; grass.n = blooms.n = 0;
     for (let j = Math.floor((Z - REACH) / CELL); j <= (Z + REACH) / CELL; j++) for (let i = Math.floor((X - REACH) / CELL); i <= (X + REACH) / CELL; i++) { const v = grows(i, j); if (!v) continue; const L = v.f < 0 ? grass : blooms; if (L.n < (L === grass ? MOST : BLOOMS)) set(L.o, L.what, L.n++, v); }
     for (const L of [grass, blooms]) { L.o.count = L.n; for (const [a, w] of [[L.o.instanceMatrix, 16], [L.what, 4]]) { a.clearUpdateRanges(); a.addUpdateRange(0, Math.max(1, L.n) * w); a.needsUpdate = true; } }
   }

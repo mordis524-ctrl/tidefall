@@ -26,6 +26,6 @@ export function createFlowerland({ root, clock, sun, shapes, paint, haze }) {
     fragmentShader: `varying vec2 u; varying vec4 k; varying vec3 L; varying float far; uniform sampler2D map; uniform vec3 c0,c1,c2,c3,h0,h1,glow,haze; void main(){ float kind=floor(k.z+.5),r=length(u); vec4 q=vec4(0.); if(max(abs(u.x),abs(u.y))<.99) q=texture2D(map,(u*.5+.5+vec2(mod(kind,2.),1.-floor(kind/2.)))*.5);
       float ball=sqrt(max(0.,1.-r*r)),day=dot(normalize(vec3(u,ball+.1)),L)*.5+.5,v=clamp(day*.80+.55*(q.r-.72)+.12,0.,1.); vec3 c=v<.38?mix(c0,c1,v/.38):v<.72?mix(c1,c2,(v-.38)/.34):mix(c2,c3,(v-.72)/.28); float core=exp(-r*r*5.5); c=mix(c,mix(h0,h1,clamp(q.r*1.5-.1,0.,1.)),q.g*.95); c=mix(c,glow,core*.5*(1.-q.g*.9));
       float a=clamp(q.a*1.25,0.,1.),body=.42*smoothstep(0.,.75,ball)*(kind>1.5?.45:1.); vec3 milk=mix(mix(c1,c2,day),glow,.5*core); vec3 rgb=c*a+milk*body*(1.-a); a=a+body*(1.-a); rgb=mix(rgb,haze*a,.42*smoothstep(120.,620.,far)); if(a<.01) discard; gl_FragColor=vec4(rgb,a);\n#include <colorspace_fragment>\n}` });
-  const b = add(new THREE.Mesh(own(card), m), 'nv:flowerland'); b.frustumCulled = false; b.renderOrder = 796;
+  const b = add(new THREE.Mesh(own(card), m), 'nv:flowerland'); b.frustumCulled = false; b.renderOrder = 6.6; /* right after the clouds (sky.js) */
   return { ready: () => !!map.image };
 }
