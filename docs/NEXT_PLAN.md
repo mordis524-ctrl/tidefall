@@ -15,6 +15,19 @@
 - **Later, he asked for it himself:** go through all special events in all lands with him, what each is for, how you finish it, and which ones to cut. The crab wedding stays for sure, with a better gift. Money has no use yet.
 - docs/TONIGHT.md is the build list of Dec 22 to 24, for the old camera. Take nothing from it without asking.
 
+## TO DO LATER (the owner's list, started Dec 27, 8:14 pm)
+He asks for these himself ("my to-do later list", "the demo prompt", "the building kit prompt"). Don't start any of them before that. When he asks, give him the whole prompt, ready to paste. Goal until then: a really good demo out of the first island, Halfstorm.
+
+**1. The demo as its own separate copy.** When Halfstorm is ready. Order: finish the island, make the demo copy, lock the full game, send out the demo link. Why a copy: the paid GitHub plan hides the files, not the web page, and whoever is in can change the zone in the link.
+```
+Tidefall, repo mordis524-ctrl/tidefall. I want a demo of Halfstorm as its own separate copy with its own link. Only that island and what it needs should be in it, so changing the link can't open another zone. Put red "Under Construction" barriers with solid walls at every way out, with a short message that this is the end of the demo. Turn off boats, portals and map travel to other places. Also plan how to lock the full game with a real login, because the $4 GitHub plan only hides the code, not the web page. Follow the keys and passwords rules in AGENTS.md. Give me the plan and the best model and effort level, then wait for my go.
+```
+
+**2. A building kit for big buildings one walks into,** like town halls. For a later island, not for Halfstorm or the Dandledown (his words). Each important building also gets one or two special pieces nobody else has.
+```
+Tidefall, repo mordis524-ctrl/tidefall. I want a building kit for big buildings you can walk into, like town halls. Every piece is separate and recolorable, and a builder puts them together from a floor plan. It also needs a camera rule for upstairs and balconies. Look at the loose walls, the village homes kit and the furniture kit first, so nothing gets made twice. Give me the plan, the list of pieces, and the best model and effort level, then wait for my go.
+```
+
 ## START HERE (updated 2026-12-24, evening; read THE GAME NOW above first)
 **Decided by the owner, Dec 24 (evening), newest first. These win over anything older below.**
 - **Goal: Chapter 1 ready for testers.** Mechanics first. Story and cutscenes come last.
