@@ -2,6 +2,14 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2026-12-27 (evening) - Claude (Opus 5.6): Halfstorm's life and a beauty pass, on main, off (`newBellwake`)
+- **New:** 21 monster camps with their brains and rules, red claws, Brasscap, Mistralune on his walk, Orren at the gate, six chests; beach finds, thieves' camps, holes, trunks, old paving, gulls, butterflies. docs/NEWBELLWAKE.md, "Step 3".
+- **Missing:** the six sculpts (halfstorm-enemies.zip). The camps stay empty without them, `&standins` borrows the cavern's creatures.
+- **Changed for everybody with the new camera:** no little health bar on bosses, small bars not through hills.
+- **Checked:** every camp, all three bosses (fight, death, rematch), every chest, newvale.mjs, newvalewalk.mjs, built too late 0, Dandledown and old Bellwake load. **Not checked:** a person, real FPS, a controller, two players, adblock.mjs (its module is missing).
+- **Weak:** Orren has his old look; how hard the bosses are is worked out, not played.
+- **Next:** the sculpts, then his walk (docs/TEST_LINKS.md, on top).
+
 ## 2026-12-27 (evening) - Claude (Opus 5.6): the furniture kit and a test tavern, on main, off (`tavernRoom`). Creator mode off
 - **New:** 24 pieces for tavern, store and home (ChatGPT's sculpt), one shape file, one picture, one paint, four color sets, `F.make('table_round', { set: 'tavern' })`. js/packs/furniture.js, data js/data/furniture.js, notes docs/PACKS.md "The furniture kit". A test house with three rooms on Halfstorm's meadow.
 - **Changed for everybody (the owner's word):** creator mode is off, buttons gone, `?edit` and `?zone=custom:` do nothing. Nothing deleted: `CREATOR` in js/data/creator.js.

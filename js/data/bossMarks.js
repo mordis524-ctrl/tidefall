@@ -7,6 +7,7 @@
 //   5. Secret boss: NO row here. `secret: true` in his def, or his type in SECRET. He gets nothing at all until he is awake.
 //   6. Elites and rares need nothing. Somebody with a name of his own: e.nameTag = his name sprite. Check: node tools/check-marks.mjs
 import { giants } from './valeGiants.js';
+import { HALFSTORM_GIANTS } from './land/newvale/giants.js';   // VALELIFE
 import { redmoonGiants } from './land/redmoonGiants.js';
 import { bloomGiants } from './land/bloomGiants.js';   // BLOOM
 
@@ -61,10 +62,13 @@ export const SECRET = ['lighthouseCrab', 'vesperlock'];
 
 // ---------- who stands where. at left out = the boss place of that dungeon (it moves with the floor) ----------
 // ownStone: once beaten his land shows a memorial of its own on the map. on: only while this switch is on.
+// VALELIFE: Brasscap, Mistralune and Orren live on Halfstorm now. Who is in the new land sees them there, at their new levels
+const HALFSTORM = typeof location !== 'undefined' && new URLSearchParams(location.search).get('zone') === 'newBellwake';
 export const PLACES = [
-  ...giants.map(g => ({ id: g.id, zone: 'bellwake', name: g.name, at: g.at, level: g.level, ownStone: true })),
+  ...(HALFSTORM ? [...HALFSTORM_GIANTS.map(g => ({ id: g.id, zone: 'newBellwake', name: g.name, at: g.at, level: g.level, ownStone: true })), { id: 'orren', zone: 'newBellwake', name: 'Orren, Keeper of Dusk', at: [0, -130], rises: true, min: 30, on: 'duskGuardian' }] : []),
+  ...(HALFSTORM ? [] : giants).map(g => ({ id: g.id, zone: 'bellwake', name: g.name, at: g.at, level: g.level, ownStone: true })),
   { id: 'orison', zone: 'bellwake', name: 'Orison, the Bellwhale', short: 'Orison', rises: true },
-  { id: 'orren', zone: 'bellwake', name: 'Orren, Keeper of Dusk', at: [49, -97], rises: true, min: 30, on: 'duskGuardian' },
+  ...(HALFSTORM ? [] : [{ id: 'orren', zone: 'bellwake', name: 'Orren, Keeper of Dusk', at: [49, -97], rises: true, min: 30, on: 'duskGuardian' }]),
   ...redmoonGiants.map(g => ({ id: g.id, zone: 'redmoon', name: g.name, at: g.at, level: g.level })),
   ...bloomGiants.map(g => ({ id: g.id, zone: 'bloomland', name: g.name, at: g.at, level: g.level })),   // BLOOM
   { id: 'captain', zone: 'drownedKeep', name: 'The Drowned Captain', rises: true },

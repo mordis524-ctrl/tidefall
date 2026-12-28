@@ -162,7 +162,7 @@ BRAINS.unfinished = createUnfinished({
   canStand:(x,z)=>{const p={x,z};collide(p,.45);return Math.abs(p.x-x)<1e-3&&Math.abs(p.z-z)<1e-3&&walkable(x,z);},
 });
 // THE GUARDIAN: Orren, Keeper of Dusk, in front of the castle gate (js/data/duskGuardian.js)
-{ const at=()=>{const r=ORREN_PLACE.room,[x,z]=ZONE.id==='bellwake'?ORREN_PLACE.center:[0,0];return {x,z,w:r.x,north:r.north,south:r.south};};
+{ const at=()=>{const r=ORREN_PLACE.room,[x,z]=ZONE.id==='bellwake'||ZONE.id==='newBellwake'?ORREN_PLACE.center:[0,0];return {x,z,w:r.x,north:r.north,south:r.south};};
 BRAINS.orren = createOrren({
   hint:(id,text)=>{if(told.has(id))return;told.add(id);toast(text);},
   player, st, sfx, banner, toast, groundY, rand:R, ...CO, skin:orrenSkin, unveil, room:at,

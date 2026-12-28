@@ -7,7 +7,7 @@ export async function open(dir,q,{w=960,h=540,seed=1,init,mbs=0}={}){let line=Pr
     fs.readFile(f,(e,b)=>{if(e){s.writeHead(404);s.end();return;}s.writeHead(200,{'content-type':MT[path.extname(f)]||'application/octet-stream','cache-control':'no-store'});if(!mbs)return s.end(b);line=line.then(()=>new Promise(r=>setTimeout(r,b.length/mbs/1048.576))).then(()=>s.end(b));});});
   await new Promise(r=>srv.listen(0,r));const port=srv.address().port;
   const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--mute-audio']});
-  const p=await b.newPage({viewport:{width:w,height:h}});const errs=[];
+  const p=await b.newPage({viewport:{width:w,height:h}});const errs=[];p.on('response',r=>{if(r.status()===404)errs.push('404 '+new URL(r.url()).pathname);});
   p.on('pageerror',e=>errs.push('PAGE '+e.message+' '+(e.stack||'').split('\n')[1]));p.on('console',m=>{if(m.type()==='error'||/THREE|failed/i.test(m.text()))errs.push(m.type()+' '+m.text().slice(0,300));});
   await p.route('https://cdn.jsdelivr.net/**',r=>{const u=new URL(r.request().url());const f=u.pathname.replace(/^\/npm\/three@[\d.]+\//,(process.env.THREE_DIR||'/home/claude/cdn/node_modules/three')+'/');r.fulfill({body:fs.readFileSync(f),contentType:'text/javascript'});});
   await p.addInitScript(seed=>{let a=seed;Math.random=()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};

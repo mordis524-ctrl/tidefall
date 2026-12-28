@@ -15,6 +15,7 @@ export const NAMED_MODELS = [
 export function preloadFoes(zone) {
   if (!new URLSearchParams(location.search).has('travel') && !document.getElementById('zoneTitle')) preloadTitle(zone.id);   // ZONE TITLES: a hero picked on the title screen may enter here
   if (zone.kind === 'town') return;
+  if (zone.id === 'newBellwake' && NEW.valeLife && NEW.duskGuardian) needModel('bossOrrenDusk');   // VALELIFE
   if (zone.visitors) { for (const t of zone.visitors) for (const id of allFor(t, zone.id)) needModel(modelOf(id, ENEMIES[id])); return; }   // SPEED: a land with creatures of its own
   const types = new Set([zone.boss || 'captain', ...(zone.lastBoss ? [zone.lastBoss] : [])]);   // DUNGEON MAPS: lastBoss = behind the last door
   const run = RUNS[zone.run], rooms = run?.pool ? Object.values(run.pool).flat() : [];

@@ -23,6 +23,9 @@ export const ORREN_PLACE = {
   view: 1.5, north: 1.2,             // the camera in this fight: how much further back, how far it looks north
 };
 
+// VALELIFE: on Halfstorm he stands in the court of that castle. The same places, moved as a whole: center = COURT.at in js/data/land/newvale/shape.js
+if (typeof location !== 'undefined' && new URLSearchParams(location.search).get('zone') === 'newBellwake') { const dx = 0 - ORREN_PLACE.center[0], dz = -126 - ORREN_PLACE.center[1]; for (const k of ['center', 'spot', 'back', 'chest', 'gate']) ORREN_PLACE[k] = [ORREN_PLACE[k][0] + dx, ORREN_PLACE[k][1] + dz]; ORREN_PLACE.open = true; ORREN_PLACE.room = { x: 15, north: -5.6, south: 15 }; }
+
 // ---------- the last stretch of road to him: no spot to find, nothing to click ----------
 export const ORREN_ROAD = {
   side: [9, 15],                     // metres left or right of him: the view is whole up to the first, gone at the second

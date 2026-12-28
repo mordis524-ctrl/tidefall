@@ -23,6 +23,7 @@ export function createFight(O) {
       const d = Math.max(0, edge(e)), a = Math.abs(turnTo(way, angle(e))) * DEG; if (d > AIM.range || a > AIM.cone && d > AIM.near) continue;
       const v = d / AIM.range + a / AIM.cone * (d < AIM.near ? .35 : .8) - (e === mine ? AIM.hold : 0) + (e.calm ? .3 : 0); if (v < least) { least = v; best = e; }
     }
+    if (!best && NEW.valeLife && !O.foes(9).some(e => !e.calm)) for (const e of O.calmOnes(AIM.range)) { const d = Math.max(0, edge(e)), a = Math.abs(turnTo(way, angle(e))) * DEG; if (a < 38 && d + a / 40 < least) { least = d + a / 40; best = e; } }          // VALELIFE: nobody fights, and he swings right at a peaceful one: that starts it
     return best;
   }
   function begin(name) {
@@ -79,7 +80,7 @@ export function createFight(O) {
     front() { const s = moveDir(), a = s ? Math.atan2(s.x, s.z) : facing(); return front.set(P.x + Math.sin(a) * 4, 0, P.z + Math.cos(a) * 4); },
     // where a skill goes: to whoever is meant, else ahead of the camera
     spot(a) { const e = lock || choose(), reach = clamp(a?.rangeM || a?.castRangeM || 5, 2.5, 12); if (e) return to.set(at(e).x, 0, at(e).z); const s = moveDir() || O.ahead(); return to.set(P.x + s.x * reach, 0, P.z + s.z * reach); },
-    lock() { if (lock) { lock = null; return; } const w = O.ahead(), way = Math.atan2(w.x, w.z); let best = null, least = 1e9; for (const e of O.foes(AIM.lock)) { const a = Math.abs(turnTo(way, angle(e))) * DEG, v = a / 40 + far(e) / AIM.lock; if (a < 70 && v < least) { least = v; best = e; } } if (!best && G.boss && alive(G.boss) && far(G.boss) < AIM.lock + 6) best = G.boss;          // a boss is never overlooked, wherever the camera looks
+    lock() { if (lock) { lock = null; return; } const w = O.ahead(), way = Math.atan2(w.x, w.z); let best = null, least = 1e9; for (const e of NEW.valeLife ? [...O.foes(AIM.lock), ...O.calmOnes(AIM.lock)] : O.foes(AIM.lock)) { const a = Math.abs(turnTo(way, angle(e))) * DEG, v = a / 40 + far(e) / AIM.lock; if (a < 70 && v < least) { least = v; best = e; } } if (!best && G.boss && alive(G.boss) && far(G.boss) < AIM.lock + 6) best = G.boss;          // a boss is never overlooked, wherever the camera looks
       lock = best; if (best) sfx('cardTick', { volume: .8 }); else { const h = facing(); O.rig.look(Math.atan2(Math.sin(h), -Math.cos(h)) * DEG); } },      // nobody there: the camera swings behind him
     next(side) { if (!lock) return; const now = O.yawTo(at(lock).x, at(lock).z); let best = null, least = 1e9; for (const e of O.foes(AIM.drop)) { if (e === lock) continue; const a = O.wrap(O.yawTo(at(e).x, at(e).z) - now), v = side ? (a * side > 0 ? Math.abs(a) + far(e) : 1e8) : far(e); if (v < least) { least = v; best = e; } } if (best && least < 1e8) { lock = best; sfx('cardTick', { volume: .8 }); } },
     step(dt) {

@@ -50,7 +50,7 @@ export function calmStep(e,p,dt,hero,t){
   const friend=coop.on&&!coop.friend?.dead?coop.friend:null;
   const d=Math.min(near(e,hero.x,hero.z),friend?near(e,friend.x,friend.z):Infinity);
   if(e.hp<c.seenHp||e.stun>0){stir(c.group,.1);return false;}
-  if(c.deaf<=0&&d<F.notice){stir(c.group,.75);return false;}
+  if(c.deaf<=0&&d<(c.camp.notice??F.notice)/* VALELIFE */){stir(c.group,.75);return false;}
   if(c.back&&e.hp<e.max)e.hp=Math.min(e.max,e.hp+e.max*.15*dt);
   c.seenHp=e.hp;
   const go=(x,z)=>{
@@ -64,6 +64,7 @@ export function calmStep(e,p,dt,hero,t){
     if(go(...c.home))return true;
     c.back=false;begin(e,{...c,back:false});return false;
   }
+  if(c.camp.still)return false;   // VALELIFE: a log, or somebody behind a tree
   if(c.job==='walk'){
     if(c.wait>0){c.wait-=dt;return false;}
     const a=c.a+.02,r=c.r+1.7;

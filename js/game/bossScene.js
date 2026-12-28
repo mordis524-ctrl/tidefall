@@ -24,7 +24,7 @@ import * as THREE from 'three';
 import { fx, resetBoss, spawnBoss, BRAINS, G, IS_TOWN, LAB, arrows, burst, clearAim, clearRun, dungeon, enemies, engine, gLoot, gameCam, heroModel, killEnemy, player, poof, poseEnemy, ringFx, st, toggleInv, updPots, visuals } from './index.js';
 
 const HIS = !!NEW.vesperlock && ZONE.id === 'bellwake' && !!ZONE.openVale && !EDIT && !LAB && typeof document !== 'undefined';   // VESPERLOCK: his door stands in the open Vale, with or without the switch `bossDoor`
-const OPEN = ZONE.id === 'bellwake' && !!ZONE.openVale && !EDIT && !LAB && typeof document !== 'undefined', GUARD = !!NEW.duskGuardian && OPEN, GUARD_TEST = GUARD && new URLSearchParams(location.search).get('bossTest') === 'orren';   // THE GUARDIAN: Orren in front of the castle gate. He has no boss door
+const OPEN = (ZONE.id === 'bellwake' || ZONE.id === 'newBellwake' && NEW.valeLife) && !!ZONE.openVale && !EDIT && !LAB && typeof document !== 'undefined', GUARD = !!NEW.duskGuardian && OPEN, GUARD_TEST = GUARD && new URLSearchParams(location.search).get('bossTest') === 'orren';   // THE GUARDIAN: Orren in front of the castle gate. He has no boss door
 const PLAIN = NEW.captainEnters && !NEW.bossDoor && ZONE.id === 'drownedKeep' && !ZONE.map;   // THE CAPTAIN COMES: his entrance and his death scene, without the boss door
 const ON = HIS || GUARD || (NEW.bossDoor || PLAIN || !!ZONE.map?.last?.boss) /* DUNGEON MAPS: somebody lives behind the last door */ && !IS_TOWN && !EDIT && !LAB && !ZONE.openVale && (!!RUNS[ZONE.run] || ZONE.scenes/* a beach has no door: the Lighthouse Crab */) && typeof document !== 'undefined';
 const scenes = ON ? createScenes({ scene, camera, player, groundY, burst, ringFx, sfx, cue, hemi, sun, gameCam: () => gameCam(),
@@ -138,7 +138,7 @@ export function backToDoor() {
   const box = $('dead'); if (!st.dead) return;
   for (const gi of [...gLoot]) if (gi.take) gi.take(true); else if (st.inv.length < TREASURE.bagSize) st.inv.push(gi.it);   // nothing left on the ground is lost
   engine.clear(); clearRun(); st.hp = st.maxHp; st.pots = Math.max(st.pots, RETRY.potions); updPots();
-  if (fellTo === 'orren') { standAt(...ORREN_PLACE.back, Math.PI); G.vale.dusk?.again(); G.bannerT = .001; $('wave').textContent = 'Larkglass Castle'; /* clearRun put the name of the last bell on the screen */ } else if (HIS) { const spot = door.spot(0, 6.2); standAt(spot[0], spot[2], heroYaw()); G.vale.gate?.again(); } else dungeon.start(dungeon.rooms.length - 1, { wait: true }); scenes?.fade(0, 2.6);
+  if (fellTo === 'orren') { standAt(...ORREN_PLACE.back, Math.PI); G.vale.dusk?.again(); G.bannerT = .001; $('wave').textContent = ZONE.id === 'bellwake' ? 'Larkglass Castle' : 'The castle'; /* clearRun put the name of the last bell on the screen */ } else if (HIS) { const spot = door.spot(0, 6.2); standAt(spot[0], spot[2], heroYaw()); G.vale.gate?.again(); } else dungeon.start(dungeon.rooms.length - 1, { wait: true }); scenes?.fade(0, 2.6);
   box.style.display = 'none'; box.classList.remove('atDoor'); box.querySelector('p').textContent = 'Your hero keeps their level, gear and gold.';
   G.running = !menuOpen(); G.paused = !G.running;
 }

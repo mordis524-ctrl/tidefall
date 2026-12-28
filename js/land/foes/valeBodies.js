@@ -1,0 +1,55 @@
+// BODIES OF HALFSTORM'S OWN CREATURES. Unlike the lands before, these come with clips of their own (ChatGPT's sculpts). The brain still says what is happening:
+// a blow's clip is driven by the state's own clock (k), so the claw always shuts when the hit lands, and walking follows the real speed.
+//   bodies.js hands these to foes.js like all the others: pose(state, k, speed, t, f) every frame, glow(1), fall(seconds) = the last moment, false when it is over.
+// The clips move very little up and down, so running gets a bob, a lean and a roll here (bob, lean, pitch, roll in js/data/land/newvale/foes.js).
+import * as THREE from 'three';
+import { clone as cloneRig } from 'three/addons/utils/SkeletonUtils.js';
+import { gltfLoader } from '../../models.js';
+import { outlineSkinned, toonOf } from '../../core.js';
+import { sculpted, VALE_BODIES } from '../../data/land/newvale/foes.js';
+
+const here = new Map(), S = Math.sin, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), soft = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+export const valeKinds = Object.keys(VALE_BODIES), valeHere = kind => here.has(VALE_BODIES[kind].file);
+const files = new Map();
+export function fetchVale(kind) {
+  const B = VALE_BODIES[kind]; if (files.has(B.file)) return files.get(B.file); if (!sculpted(kind)) return Promise.resolve();
+  const job = gltfLoader.loadAsync(B.file).then(g => { const box = new THREE.Box3().setFromObject(g.scene), clips = Object.fromEntries(g.animations.map(a => [a.name.toLowerCase().replace(/^.*\|/, ''), a])); here.set(B.file, { scene: g.scene, clips, high: box.max.y || 1 }); });
+  files.set(B.file, job); return job;
+}
+const paints = new Map();
+function paintOf(m, how) {          // one paint for everybody of a kind: drawn once under the loading screen, never built in a fight
+  const id = m.uuid + (how || ''); if (paints.has(id)) return paints.get(id); let t = toonOf(m);
+  if (how === 'pearl') { t = t.clone(); t.map = null; t.color.set('#f6e6f2'); t.emissive.set('#8a6ab0'); t.emissiveIntensity = .28; }
+  t.shadowSide = THREE.DoubleSide; paints.set(id, t); return t;
+}
+export function valeBody(kind) {
+  const B = VALE_BODIES[kind], root = new THREE.Group(), man = new THREE.Group(), src = here.get(B.file); root.add(man); let mixer = null, now = null, last = null, gone = 0; const acts = {}, stones = [], ease = {};
+  if (src) {
+    const g = cloneRig(src.scene), k = B.tall / src.high; g.scale.multiplyScalar(k); g.traverse(o => { if (B.stone?.test(o.name)) stones.push(o); if (!o.isMesh) return; o.material = paintOf(o.material, B.paint); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; o.userData.painted = true; });
+    man.add(g); outlineSkinned(g); g.traverse(o => { if (o.userData.ol) { o.userData.painted = true; o.frustumCulled = false; } }); mixer = new THREE.AnimationMixer(g);
+    for (const c of Object.values(src.clips)) { const a = mixer.clipAction(c); a.play(); a.setEffectiveWeight(0); acts[c.name.toLowerCase().replace(/^.*\|/, '')] = a; } for (const o of stones) o.visible = false;
+  }
+  const go = (n, to, dt, rate = 10) => ease[n] = ease[n] == null ? to : ease[n] + (to - ease[n]) * Math.min(1, dt * rate);
+  function clip(name, dt, { at, rate = 1, blend = 11 } = {}) {
+    let a = acts[name]; if (!a) a = acts.idle || Object.values(acts)[0]; if (!a) return; if (a !== now) { if (at === undefined && now) a.time = a.time || 0; now = a; }
+    for (const b of Object.values(acts)) { const w = b.getEffectiveWeight(), to = b === a ? 1 : 0; b.setEffectiveWeight(w + (to - w) * Math.min(1, dt * blend)); b.timeScale = b === a && at === undefined ? rate : 0; }
+    const D = a.getClip().duration; if (at !== undefined) a.time = clamp(at, 0, .999) * D; mixer.update(dt);
+  }
+  function pose(s, k, v, t, f = {}) {
+    const dt = last == null ? .016 : clamp(t - last, 0, .1); last = t; const walks = s === 'walk' || s === 'idle' || !B.moves[s] && s !== 'mine', M = B.moves[s];
+    if (!mixer) return b;
+    if (walks || s === 'graze') { const fast = v > .72 && acts.running; clip(v < .06 ? 'idle' : fast ? 'running' : 'walking', dt, { rate: v < .06 ? 1 : Math.max(.55, v * (fast ? 1.05 : 1.5)) }); }
+    else if (M.length > 2) clip(M[0], dt, { at: M[1] + (M[2] - M[1]) * k, blend: 24 }); else clip(M[0], dt, { rate: M[1] ?? 1 });
+    // what the clips leave out: weight. A step pushes him up, he leans into a run and rolls from foot to foot
+    const run = go('run', s === 'charge' || s === 'leap' ? 1.25 : walks ? v : 0, dt), w = t * (B.beat || 11) * (.6 + .5 * run), sink = go('sink', s === 'hidden' ? f.sink || 0 : s === 'dig' ? k * .9 : 0, dt, s === 'hidden' ? 5 : 16);
+    man.position.set(0, Math.abs(S(w)) * (B.bob || 0) * run - sink * B.tall, 0); man.rotation.set((B.lean || 0) * run + (B.pitch || 0) * S(w * 2) * run, 0, (B.roll || 0) * S(w) * run + (s === 'dizzy' || s === 'stuck' ? .10 * S(t * 9) : 0) + (s === 'dig' ? .12 * S(t * 40) : 0));
+    return b;
+  }
+  const b = { root, man, bones: {}, pose, glow() {}, free() { mixer?.stopAllAction(); },
+    show(on) { for (const o of stones) o.visible = on; },
+    fall(t) {          // he goes down with his own clip; a crab ends on its back. Then he is gone, small, in a second
+      if (!t) { gone = 0; last = null; } const dt = clamp(t - gone, 0, .1); gone = t; if (!mixer) return false; const D = acts.death?.getClip().duration || .8, k = Math.min(1, t / D); clip('death', dt || .016, { at: k, blend: 20 });
+      if (B.death === 'flip') { const u = soft(0, .38, t); man.rotation.set(0, 0, u * Math.PI); man.position.y = S(clamp(t / .38) * Math.PI) * .75 * B.tall + u * B.tall * .72; if (t > .4) man.rotation.z = Math.PI + S(t * 22) * .09 * Math.max(0, 1 - (t - .4) / .8); }
+      const e = soft(D + .35, D + .8, t); man.scale.setScalar(Math.max(.01, 1 - e)); return t < D + .8; } };
+  return b;
+}

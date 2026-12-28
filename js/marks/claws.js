@@ -1,0 +1,28 @@
+// THE RED CLAW (the owner, Dec 27): a small mark over every monster that attacks as soon as it sees you. Peaceful ones have none, neither do those who lie in hiding,
+// nor those far below you, who leave you alone. It goes out when the fight begins. Only from about as close as a level is shown, never through a hill (js/marks/sight.js).
+//   const claws = createClaws({ G, scene, camera, player, enemies, raise });   claws.update(dt)
+import * as THREE from 'three';
+import { createSight } from './sight.js';
+export const CLAW = { most: 14, size: .46, least: .030, over: .42, below: 4, color: '#ff4a38', ink: '#2a0a18', ease: 7 };
+function picture() {
+  const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); g.lineJoin = 'round';
+  const cut = (x, bend) => { g.beginPath(); g.moveTo(x + 20, 12); g.quadraticCurveTo(x + 14 + bend, 58, x - 20, 116); g.quadraticCurveTo(x - 10 + bend, 54, x + 4, 15); g.closePath(); };
+  for (const [w, col] of [[15, CLAW.ink], [0, CLAW.color]]) for (const x of [32, 66, 98]) { cut(x, 4); if (w) { g.lineWidth = w; g.strokeStyle = col; g.stroke(); } g.fillStyle = col; g.fill(); }
+  g.globalAlpha = .55; g.fillStyle = '#ffd0b8'; for (const x of [32, 66, 98]) { g.beginPath(); g.moveTo(x + 15, 18); g.quadraticCurveTo(x + 9, 48, x - 4, 76); g.quadraticCurveTo(x + 2, 46, x + 9, 19); g.fill(); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+export function createClaws({ G, scene, camera, player, enemies, raise }) {
+  const map = picture(), pool = [], sight = createSight({ G, camera, player, raise });
+  for (let i = 0; i < CLAW.most; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map, transparent: true, depthTest: false, depthWrite: false, toneMapped: false, fog: false, opacity: .01 })); s.renderOrder = 15; s.userData.painted = s.userData.noOutline = s.userData.rareFx = true; s.position.y = -60; scene.add(s); pool.push(s); }
+  return {
+    update(dt, level) {
+      let n = 0; const hide = G.film || document.body.classList.contains('led');
+      if (!hide) for (const e of enemies) {
+        if (n >= CLAW.most) break; if (e.dead || !e.g || e.def?.boss || e.valeThink) continue; const angry = e.calm && !e.peace && !e.lurks && (e.def.level || 1) > level - CLAW.below, q = e.claw ??= { g: e.g, k: 0 }; if (!angry && q.k < .02) continue;
+        const high = (e.def.tall || 1.8) * e.g.scale.x + CLAW.over + (e.elite || e.rare ? .95 : .2); q.tag ??= { plain: true, position: { y: 0 } }; q.tag.position.y = high; q.k += ((angry ? 1 : 0) - q.k) * Math.min(1, dt * CLAW.ease); const seen = sight.of(q, q.tag, false, dt) * q.k; if (seen < .02) continue;
+        const s = pool[n++], p = e.g.position, d = Math.hypot(camera.position.x - p.x, camera.position.z - p.z), z = Math.max(CLAW.size, d * CLAW.least); s.position.set(p.x, p.y + high, p.z); s.scale.set(z, z, 1); s.material.opacity = seen;
+      }
+      for (let i = n; i < pool.length; i++) if (pool[i].position.y > -50) pool[i].position.y = -60;
+    },
+  };
+}

@@ -4,7 +4,10 @@
 import { settle, goHome, fighting } from '../bellwake/calm.js';
 import { enemyStats } from '../scaling.js';
 import { ENEMIES } from '../data/enemies.js';
+import { graze } from './newvale/grazing.js';   // VALELIFE: peaceful camps
 
+// VALELIFE (Halfstorm, all optional): c.peaceful = they graze and only fight back · c.notice = from how close they wake · c.still = they stay on their spot ·
+// c.lurks = in hiding, no claw over them · c.again = seconds until they are back · c.pearl = the chance of a rare guest · R.below = this far under the hero's level they leave him alone
 export function createCamps(env, land, H, regionAt, ready = () => true) {   // ready = the pictures of the land's own creatures are here
   const { player, st, spawn, banner } = env, R = land.campRules, state = { won: new Set() };
   let packs = [], clock = 0, fresh = 0;
@@ -16,21 +19,23 @@ export function createCamps(env, land, H, regionAt, ready = () => true) {   // r
     const base = ENEMIES[e.type]; if (!base) return;
     Object.assign(e.def, enemyStats(base, level, e.def.tier || 'normal', e.def.room || 1)); e.hp = e.max = e.def.hp;
   }
-  function reset() { for (const c of packs) c.group = null; packs = land.camps.map(c => ({ ...c, x: c.at[0], z: c.at[1], stand: stands, group: null, ready: 0 })); clock = 0; fresh = 1.5; }
+  function reset() { for (const c of packs) c.group = null; packs = land.camps.map(c => ({ ...c, x: c.at[0], z: c.at[1], stand: stands, group: null, ready: 0, sees: c.notice })); clock = 0; fresh = 1.5; }
   function update(dt) {
     clock += dt; fresh -= dt; const { x, z } = player.position;
     for (const c of packs) {
-      const d = Math.hypot(x - c.x, z - c.z);
-      if (!c.group) {
+      const d = Math.hypot(x - c.x, z - c.z); if (R.below) c.notice = c.group && st.lvl - (c.group[0].def?.level || 1) >= R.below ? 0 : c.sees;
+      if (!c.group) { if (land.hasBody && !c.foes.every(land.hasBody)) continue;
         if (d < R.place && ready() && clock >= c.ready && (d > R.place - 8 || fresh > 0)) {
           const level = levelIn(c);
           c.group = c.foes.map((foe, i) => { const p = firm(c.x + Math.sin(i * 2.4) * 2.3, c.z + Math.cos(i * 2.4) * 2.3, c); return spawn(foe, ...p, c.tier || 1, !!c.chief && i === 0, e => tune(e, level)); });
-          settle(c.group, c);
+          if (c.pearl && !c.pearled && Math.random() < c.pearl) { const p = firm(c.x + 3, c.z - 2, c), q = spawn('pearl', ...p, 1, false, e => tune(e, level)); settle([q], { ...c, notice: 9, still: true }); c.pearled = true; }          // VALELIFE: not one of the camp, so nobody has to catch it
+          if (c.peaceful) graze(c.group, { at: c.at, r: c.r, stand: stands }, env); else settle(c.group, c);
+          for (const e of c.group) e.lurks = c.lurks;
         }
       } else if (c.group.every(e => e.dead)) {
-        c.group = null; c.ready = clock + R.again; if (!state.won.has(c.id)) { state.won.add(c.id); if (c.name) banner(c.name + ' is clear'); env.reward(c.loot || R.loot, c.x, c.z); }
+        c.group = null; c.ready = clock + (c.again || R.again); if (!state.won.has(c.id)) { state.won.add(c.id); if (c.name) banner(c.name + ' is clear'); env.reward(c.loot || R.loot, c.x, c.z); }
       } else if (d > R.remove) { for (const e of c.group) if (!e.dead) e.dead = .001; c.group = null; c.ready = clock + 1; }
-      else if (d > R.leash && c.group.some(fighting)) goHome(c.group, c);
+      else if (d > R.leash && c.group.some(fighting)) { if (c.peaceful) graze(c.group, { at: c.at, r: c.r, stand: stands }, env); else goHome(c.group, c); }
     }
   }
   return { update, reset, state, list: () => packs };

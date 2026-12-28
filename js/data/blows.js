@@ -11,9 +11,13 @@ export const WIND = {
   blowball: { bump: { back: 24, pull: .30, low: .10, swell: 0, up: .75 }, wind: { back: 10, pull: 0, low: 0, swell: .22, up: .85 } },
   twolip: { wind: { back: 14, pull: .28, low: .06, swell: .10, up: .95 } },
   looseKite: { wind: { back: 16, pull: .35, low: 0, swell: .12, up: .80 } },
+  // VALELIFE: Halfstorm
+  pincher: { wind: { back: 16, pull: .30, low: .12, swell: .08, up: .95 } }, gullet: { wind: { back: 18, pull: .20, low: 0, swell: .12, up: .9 }, peck: { back: 14, pull: .2, low: 0, swell: 0, up: .9 } },
+  rammer: { wind: { back: 7, pull: .35, low: .10, swell: .06, up: .9 }, butt: { back: 8, pull: .2, low: .05, swell: 0, up: .9 } }, snatcher: { wind: { back: 14, pull: .22, low: .06, swell: 0, up: .9 } },
+  rotjaw: { wind: { back: 12, pull: .30, low: 0, swell: .08, up: 1.1 } }, cur: { wind: { back: 10, pull: .35, low: .16, swell: .06, up: .9 }, bite: { back: 8, pull: .18, low: .06, swell: 0, up: .9 } },
   haymaker: { one: { back: 8, pull: .15, low: 0, swell: .04, up: .95 }, two: { back: 8, pull: .15, low: 0, swell: .04, up: .95 }, wind: { back: 14, pull: .25, low: .08, swell: .08, up: 1.0 } },
 };
-export const STRIKE = { blowball: { bump: [.12, 30, .35] }, haymaker: { hit1: [.14, 12, .25], hit2: [.14, 12, .25], swing: [.18, 10, .2] } };
+export const STRIKE = { pincher: { snip: [.16, 14, .2] }, snatcher: { slash: [.14, 16, .2] }, rotjaw: { lunge: [.2, 8, .2] }, cur: { land: [.18, 14, .1] }, blowball: { bump: [.12, 30, .35] }, haymaker: { hit1: [.14, 12, .25], hit2: [.14, 12, .25], swing: [.18, 10, .2] } };
 export const TIMES = { in: .38, shake: .72, tremble: 1.6 };          // leaned back after this share of the wait, trembling from here on (degrees)
 
 // ---------- the flash: this long before the blow. It is the same moment from which a dodge counts as "Just in time" (DODGE.late, js/data/openCombat.js) ----------
@@ -25,7 +29,7 @@ export const GIVE = {
   lean: 17, big: 34,                    // degrees away from the blow: an ordinary hit, the third one
   beats: 3.4, loose: .32,               // how fast he springs back, and how soon he is quiet (1 = at once)
   squash: .12,
-  kind: { haymaker: .35, looseKite: 1.25, blowball: 1, twolip: 1.15 },          // heavy ones hardly move
+  kind: { rammer: .5, rotjaw: .4, cur: .55, gullet: 1.1, pincher: 1.1, haymaker: .35, looseKite: 1.25, blowball: 1, twolip: 1.15 },          // heavy ones hardly move
   elite: .5,
 };
 // a blow that was knocked out of his hands
