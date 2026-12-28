@@ -9,8 +9,8 @@ ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT / 'tools'))
 from dyemap import read_glb, accessor, base_texture   # noqa: E402
 
-FILES = {'rogue': 'rogue_nightstride', 'mage': 'mage_starweaver', 'ranger': 'ranger_verdant', 'dawnguard': 'warrior_dawnguard', 'solar': 'warrior_solar'}
-UNIT = {'dawnguard', 'solar'}      # raw models that are not exactly one unit tall: scaled so the soles are at -.5 and the hair at .5
+FILES = {'rogue': 'rogue_nightstride', 'mage': 'mage_starweaver', 'ranger': 'ranger_verdant', 'dawnguard': 'warrior_dawnguard', 'solar': 'warrior_solar', 'nell': 'nell_body'}
+UNIT = {'dawnguard', 'solar', 'nell'}      # raw models that are not exactly one unit tall: scaled so the soles are at -.5 and the hair at .5
 MODELS = ROOT / 'assets/models'
 
 
@@ -112,6 +112,7 @@ def write(path, mesh, joints, parent, rest, clips, texture, name, size=1024, qua
     doc['skins'] = [dict(joints=list(range(len(joints))), inverseBindMatrices=acc(ibm.reshape(-1, 16), 'MAT4'), skeleton=ids['Hips'])]
     prim = dict(attributes=dict(POSITION=acc(mesh['v'], 'VEC3', bounds=True), NORMAL=acc(mesh['n'], 'VEC3'), TEXCOORD_0=acc(mesh['uv'], 'VEC2'),
                                 JOINTS_0=acc(mesh['J'], 'VEC4', 'u1'), WEIGHTS_0=acc(mesh['W'], 'VEC4')), indices=acc(mesh['t'].reshape(-1, 1), 'SCALAR', '<u2'), material=0)
+    for k, a in mesh.get('extra', {}).items(): prim['attributes'][k] = acc(a, {1: 'SCALAR', 2: 'VEC2', 3: 'VEC3', 4: 'VEC4'}[a.shape[1]])          # numbers of our own for every corner, their names begin with _
     doc['meshes'] = [dict(name=name, primitives=[prim])]
     doc['materials'] = [dict(name=name, doubleSided=True, pbrMetallicRoughness=dict(baseColorTexture=dict(index=0), metallicFactor=0, roughnessFactor=.8))]
     buf = io.BytesIO(); texture.resize((size, size), Image.LANCZOS).save(buf, 'WEBP', quality=quality, method=6)

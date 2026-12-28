@@ -3,7 +3,7 @@ views. Only the hero's left side is listed; the right side is its mirror, except
 Fingers are [knuckle, middle, end, tip], or [knuckle, tip] for a straight one."""
 import numpy as np
 
-HEIGHT = {'rogue': 1.8, 'ranger': 1.8, 'mage': 1.95, 'dawnguard': 1.95, 'solar': 1.95}      # metres in the game, hair included
+HEIGHT = {'rogue': 1.8, 'ranger': 1.8, 'mage': 1.95, 'dawnguard': 1.95, 'solar': 1.95, 'nell': 1.80}      # metres in the game, hair included
 JOINTS = {
     'rogue': dict(
         Hips=(0, .02, 0), Spine=(0, .07, 0), Spine1=(0, .15, 0), Spine2=(0, .235, -.01), Neck=(0, .322, -.012), Head=(0, .375, -.005),
@@ -47,6 +47,16 @@ JOINTS = {
         Ring=[(.3335, .0280, .0290), (.3376, .0075, .0310), (.3378, -.0085, .0335), (.3352, -.0232, .0362)],
         Pinky=[(.3245, .0240, .0145), (.3272, .0065, .0166), (.3264, -.0045, .0178), (.3245, -.0159, .0196)],
         Thumb=[(.2800, .0540, .0480), (.2860, .0360, .0600), (.2893, .0190, .0655), (.2914, .0046, .0710)]),
+    # Nell, the first soul (js/soulDemo/): measured on cuts, both halves of her are the same
+    'nell': dict(
+        Hips=(0, .012, -.004), Spine=(0, .062, -.005), Spine1=(0, .135, -.005), Spine2=(0, .212, -.010), Neck=(0, .306, -.014), Head=(0, .350, -.006),
+        Shoulder=(.030, .284, -.016), Arm=(.086, .264, -.015), ForeArm=(.1550, .1330, -.0210), Hand=(.2165, .0310, .0165),
+        UpLeg=(.056, -.004, -.004), Leg=(.0765, -.205, -.012), Foot=(.1015, -.437, -.0355), ToeBase=(.114, -.485, .028),
+        Index=[(.2400, -.010, .0470), (.2440, -.036, .0525), (.2420, -.052, .0545), (.2393, -.066, .0565)],
+        Middle=[(.2400, -.010, .0320), (.2433, -.040, .0347), (.2391, -.057, .0366), (.2338, -.072, .0382)],
+        Ring=[(.2380, -.010, .0160), (.2371, -.038, .0170), (.2325, -.053, .0192), (.2280, -.067, .0208)],
+        Pinky=[(.2340, -.010, .0010), (.2345, -.035, .0011), (.2320, -.047, .0024), (.2302, -.0585, .0037)],
+        Thumb=[(.2130, .015, .0370), (.2095, -.002, .0485), (.2085, -.016, .0548), (.2105, -.031, .0570)]),
 }
 RIGHT_ARM = {'mage': dict(ForeArm=(0, 0, .035), Hand=(0, 0, .073))}   # his right arm hangs further forward
 

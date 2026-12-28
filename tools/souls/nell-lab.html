@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#8d86c9}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+// NELL ALONE, for looking at her and measuring her: tools/souls/nell-look.mjs drives this page. Not part of the game.
+import * as THREE from 'three'; import { SOUL_BODIES, WAVE } from '../../js/data/soulBodies.js'; import { createSoulBody } from '../../js/soulDemo/soulBody.js'; import { createNellWave } from '../../js/soulDemo/nellWave.js';
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(innerWidth, innerHeight); r.toneMapping = THREE.ACESFilmicToneMapping; r.shadowMap.enabled = true; document.body.append(r.domElement);
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, .1, 100); scene.background = new THREE.Color('#b9b4dc'); const sun = new THREE.DirectionalLight('#ffd9b8', 2); sun.position.set(4.2, 6.6, 5.2); sun.castShadow = true; sun.shadow.normalBias = .03; sun.shadow.mapSize.set(2048, 2048); scene.add(sun, new THREE.HemisphereLight('#c2b8ff', '#a07f9c', 1.12));
+const floor = new THREE.Mesh(new THREE.CircleGeometry(6, 40).rotateX(-Math.PI / 2), new THREE.MeshToonMaterial({ color: '#d9b98f' })); floor.receiveShadow = true; scene.add(floor);
+const body = await createSoulBody(SOUL_BODIES.nell, { scene }), wave = createNellWave(scene), s = { x: 0, y: 0, z: 0, face: 0, vx: 0, vz: 0, fight: false, down: false, a: 1, look: null }, at = new THREE.Vector3(), Q = new THREE.Quaternion(), rest = new THREE.Vector3(); let low = false;
+const chest = body.bones.LeftShoulder, off = new THREE.Vector3(...WAVE.anchor); body.root.updateMatrixWorld(true); 
+window.lab = { THREE, body, wave, s, cam, scene, set low(v) { low = v; }, step(dt, n = 1) { for (let i = 0; i < n; i++) { s.x += s.vx * dt; s.z += s.vz * dt; body.step(dt, s); body.shoulder(at); wave.step(dt, { at, yaw: s.face, vx: s.vx, vz: s.vz, eye: cam.position, a: s.a, down: s.down, low }); } },
+  shot(ang, up, dist, high = 1.05, fov = 30) { cam.fov = fov; cam.updateProjectionMatrix(); cam.position.set(s.x + Math.sin(ang) * dist * Math.cos(up), high + Math.sin(up) * dist, s.z + Math.cos(ang) * dist * Math.cos(up)); cam.lookAt(s.x, high, s.z); cam.updateMatrixWorld(); wave.step(0, { at, yaw: s.face, vx: s.vx, vz: s.vz, eye: cam.position, a: s.a, down: s.down, low }); wave.frame(cam); r.render(scene, cam); return r.info.render.triangles; } };
+window.ready = true;
+</script>
