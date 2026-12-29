@@ -2,7 +2,7 @@
 //   node tools/open/lightRoom.mjs      THREE_DIR=<node_modules/three>
 import { open } from '../speed/harness.mjs'; import path from 'path'; import { fileURLToPath } from 'url';
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'); let bad = 0; const ok = (t, y, more = '') => { if (!y) bad++; console.log((y ? 'ok   ' : 'FAIL ') + t, more); };
-const G = await open(REPO, '?play&zone=homeIsland&lvl=1&new=nearAll,packHits,lowBlade,lightRoom' + (process.env.MORE || ''), { w: 640, h: 360 }), ev = (f, a) => G.p.evaluate(f, a); console.log('loaded in', await G.load(1200));
+const G = await open(REPO, '?play&zone=homeIsland&lvl=1' + (process.env.MORE || ''), { w: 640, h: 360 }), ev = (f, a) => G.p.evaluate(f, a); console.log('loaded in', await G.load(1200));
 await ev(async () => { window.__draw = false; const M = await import('/js/controls/moveKeys.js'), S = await import('/js/data/land/northland/shape.js'), T = await import('/js/data/land/northland/tower.js'), R = await import('/js/data/land/northland/room.js'); window.W = { M, S, T, R, O: tfOpen, L: tfLand };
   window.put = (u, v, under) => { const { O, L } = W; O.jump.release(); O.jump.reset(); L.lift.under = !!under; L.go(u, v - 10); __pump(); __pump(); };
   window.head = (u, v) => { const { O } = W; O.rig.look(Math.atan2(u - O.P.x, -(v - 10 - O.P.z)) * 180 / Math.PI, 10); O.rig.reset(); }; window.where = () => { const { O, L } = W; return { u: +O.P.x.toFixed(2), v: +(O.P.z + 10).toFixed(2), y: +(L.lift.heroY - L.H.foot).toFixed(2), under: L.lift.hero.under, here: O.indoors.here?.id || null, dark: +O.indoors.dark.toFixed(2), calm: tfCalm.peace.on }; };

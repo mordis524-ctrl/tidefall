@@ -2,7 +2,13 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
-## 2026-12-29 (evening) - Claude (Opus 5.6): Nolan's room in the broken lighthouse, on main, off (`lightRoom`)
+## 2026-12-29 (6 pm) - Claude (Opus 5.6): Nolan's room is live on the home island
+- **His walk:** "it all looks great", 120 FPS inside and outside. His go to put it live.
+- **How:** `?play&zone=homeIsland&lvl=1` turns on what he walked with by itself (one line in js/data/newLooks.js): nearAll, packHits, lowBlade, lightRoom. `&old=lightRoom` = without the room.
+- **Checked by script:** the switches of seven other addresses are the same as before (demo, evershore, Halfstorm, Hoist, co-op); tools/open/lightRoom.mjs on the plain address, all good; the demo's title and Halfstorm load.
+- **Open:** nothing in the game leads to the island yet, the demo begins on Halfstorm. docs/NORTHLAND.md says how to hook it up.
+
+## 2026-12-29 (evening) - Claude (Opus 5.6): Nolan's room in the broken lighthouse, on main, live since 6 pm (`lightRoom`)
 - **New:** ChatGPT's room (9 of 10) behind the real door, one walks in. The door stands open while he is outside and shuts behind him. The room lies under the platform with the lamp, the stair above works as before. docs/NORTHLAND.md, "The room".
 - **Changed on his file:** 11.6 MB to 2.2 MB, 114 pieces drawn as 2, walls a little narrower at the top so they stay in the tower, 12 scratched days became 62. Original on `originals`, startisland/room/.
 - **Shared files touched:** js/land/tunnels.js (`more`), js/data/houses.js (`round`, `here`), js/house/indoors.js (`around`). Nothing changes where a land doesn't use them.

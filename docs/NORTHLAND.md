@@ -1,7 +1,7 @@
-# The home island (switch `homeIsland`, off for everybody)
+# The home island (live by its own address, `?play&zone=homeIsland&lvl=1`; nothing in the game leads there yet)
 Nolan's little island with the broken lighthouse, where the game begins. A zone of its own, made for the camera behind the hero. **Step 1 of 3, the shape, is built and walked by the owner (Dec 29): "It looks good, I love that."** The old start island (`startIsland`) stays as it is.
 
-**To play:** `?play&zone=homeIsland&lvl=1&new=nearAll,packHits,lowBlade,homeIsland`. `&spot=<id>` starts somewhere else: `home`, `top`, `beach`, `raft`, `cove`, `lookout`, `pool`, `tongue`, `end`.
+**To play:** `?play&zone=homeIsland&lvl=1`. This address turns on nearAll, packHits, lowBlade and lightRoom by itself (js/data/newLooks.js, not with evershore, demo, coop, edit). In the list both `homeIsland` and `lightRoom` stay false, because they change the camera of every land. Whoever hooks the island up to the demo adds it to `DEMO.zones` and turns `lightRoom` on for that zone. `&spot=<id>` starts somewhere else: `home`, `top`, `beach`, `raft`, `cove`, `lookout`, `pool`, `tongue`, `end`.
 
 What happens here: the story document, "The three days on the island" and "The North Land Lighthouse". **Why the old rocks lie the way they do stands only there. Nothing in the game and no file in this public project explains it.** The owner, Dec 29: players may see that something tall came down there. Why, and whose it was, stays unsaid.
 
@@ -35,7 +35,8 @@ What happens here: the story document, "The three days on the island" and "The N
 
 **For any land since today:** `createRocks`, `createCliffs` and `walledBy` take a land's own list of cliffs, `rockColors` its own rock colors.
 
-## The room (switch `lightRoom`, off, waits for the owner; Dec 29)
+## The room (`lightRoom`, live on this island since Dec 29, the owner: "it all looks great", 120 FPS inside and outside)
+**Done, nobody needs to work on it.** Seeing outside from in there and similar extras: the owner says not worth it.
 Nolan's room behind the door of the lighthouse, sculpted by ChatGPT. Turns on `homeIsland` and `townCalm`. **9 out of 10** as a model, 8.8 in the game.
 - **Rules:** js/data/land/northland/room.js: walls, furniture, the way through the door. The room lies under the platform with the lamp, so it is a second floor like a cave (`more` in js/land/tunnels.js; `lift.hero.under` = he is in the room). Whoever puts him in there by script sets `lift.under = true` first, `&spot=room` does.
 - **Pictures:** js/land/northland/room.js. Two drawings for 114 pieces. Camera, dark outside and empty hands: js/house/, now also for round houses (`round`, `here`, `around` in js/data/houses.js). The tower's stone goes together with the ceiling. Light, tint, sky and sea in the windows: `ROOMLOOK` in js/data/land/northland/colors.js.
@@ -52,5 +53,5 @@ Nolan's room behind the door of the lighthouse, sculpted by ChatGPT. Turns on `h
 - The curved pieces have cleaner blocks than ChatGPT's walls beside them. In the ring the camera sees its roof from below.
 - The old walls: sculpted again by ChatGPT and in since Dec 29, afternoon (8.5 in the game, the boulders before 5.5). Their blocks lie a little too neatly. Rules: only three broken arches (OldWall_F), every second wall of a kind is mirrored (`OTHER` and the last value in `OLDWALLS`), low ends are really low (`STEPS`), the cream edges have a color of their own (`PIECE.cream`).
 - Whoever jumps onto a wall slides off it, as with every rock in every land (js/openCamera/jump.js). On the way down he passes through the stone.
-- The door of the lighthouse is shut, the inside comes in step 2. The tops of the two rocks beside the arch can't be reached on foot.
+- The tops of the two rocks beside the arch can't be reached on foot.
 - The hero is still the Warrior with his sword. Nolan's model is on `originals`.

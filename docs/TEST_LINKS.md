@@ -3,11 +3,11 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 
 The live game asks for the password first.
 
-## Nolan's room in the lighthouse (Dec 29, evening), newest
-Switch `lightRoom`, off for everybody. docs/NORTHLAND.md, "The room".
+## Nolan's room in the lighthouse (Dec 29, evening): walked, done, live on the home island
+No switch needed there. Before: `&old=lightRoom`. docs/NORTHLAND.md, "The room".
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|
-| **You stand in front of the door. Walk in, look around, walk out, then up the stair** | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&new=nearAll,packHits,lowBlade,lightRoom&fps | 1. Does it feel like the pictures? 2. Too bright, too dark? 3. Is the camera right in there? 4. Do you get stuck anywhere? 5. FPS inside and outside? | 8.8 | |
+| **You stand in front of the door. Walk in, look around, walk out, then up the stair** | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&fps | 1. Does it feel like the pictures? 2. Too bright, too dark? 3. Is the camera right in there? 4. Do you get stuck anywhere? 5. FPS inside and outside? | 8.8 | Dec 29, 5:40 pm: "it all looks great", 120 inside and 120 outside. Live. Seeing outside from in there: not worth it |
 
 ## The demo runs smoother (Dec 29, night), newest
 Live for everybody, no switch. docs/CODE_MAP.md, "Smooth demo".
