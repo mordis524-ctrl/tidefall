@@ -52,6 +52,8 @@ Switch `soulDemo`, off for everybody. docs/SOUL_DEMO.md, "Nell's own body".
 | **Fight once, stand still for a few seconds first** | https://mordis524-ctrl.github.io/tidefall/?play&zone=soulArena&lvl=10&new=soulDemo&fps | 1. Her wave from behind: big enough, too big? 2. Tidal Surge (L1 or 1): does it feel like it comes from her? 3. FPS with her on the screen? | Nell 9, wave 9, hair 8 | |
 
 ## Hoist, the village, and a world that talks about you (Dec 27, night), newest
+**Dec 28: with his own wheel, baskets, stalls and flower tubs (9 out of 10):** https://mordis524-ctrl.github.io/tidefall/?play&zone=hoist&lvl=6&new=nearAll,packHits,lowBlade,hoist,hoistPieces&noarrival&fps&at=hoist.welcome&hour=10 . 1. Do the stalls fit the village? 2. The wheel turns at 9 pm (sit on a bench until evening): does it look like they push it? 3. How many FPS on the market?
+
 Switch `hoist`, off for everybody and not in `nearAll`. A village with 24 people who have a day of their own, four side quests, the evening after the beach fight, a store, and fame. docs/HOIST.md, docs/TOWNS.md, docs/FAME.md.
 
 | What | Link | Ask him | Claude's score | His answer |

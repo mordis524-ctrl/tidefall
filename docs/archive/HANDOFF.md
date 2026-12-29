@@ -2,6 +2,14 @@
 
 Search this file, never read it whole. Newest on top.
 
+## 2026-12-26 (6 pm) - Claude (Opus 5.6): the new Drowned Keep, step 1 of 3, the shape in plain gray, on main, off (`newKeep`)
+- **New:** one shaft 36 m wide and 75 m deep, seven halls around it, cells, Lookout, flooded cellar, three secrets, doors, both bosses, today's enemies. Alone, only the Warrior. **Read docs/NEWKEEP.md**, "Step 1, as it is built".
+- **New for every dungeon:** js/runs/deep/floors.js, floors above each other.
+- **Not too heavy:** the building has 30,600 triangles, a picture 350,000 at most (today's Keep 843,000).
+- **Checked:** tools/deep/ (real keys from the tower to the Tollkeeper, both side paths, falls, no holes, falling in a fight), built.mjs 0, adblock.mjs all good. Old Keep and new Bellwake still pass their own walks, nobody loads the new files without the switch. **Not checked:** a person, real FPS, a controller.
+- **My picks, ask him:** what a fall down the shaft does; the Captain can be met before the Lock past the Lookout.
+- **Next:** his answers (top of docs/TEST_LINKS.md), first the strip of beach. Then step 2, the beauty, in a new chat.
+
 ## 2026-12-26 (4:30 pm) - Claude (Opus 5.6): the boatbuilder's house (ChatGPT's sculpt) is a village piece, on main, off (`boatbuilder`)
 - **New:** `V.make('boatbuilder')`, 315 KB (was 3.5 MB), every color changeable, doors on hinges, solid walls, one can walk around the boat inside. Test piece in the Dandledown behind the switch. Details and how the next house goes in: docs/PACKS.md, "A sculpted house". Score 9.
 - **Cottages:** their wood is warmer now, to match (js/data/packVillage.js). They are in no land yet.

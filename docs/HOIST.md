@@ -14,6 +14,14 @@ Three steps around a harbor: quay (forge, Marge's store, boatyard, two jetties, 
 - **What the place shows of its stories:** js/land/hoist/tales.js (forge lit again, plate on the steps, nailed steps, table on the far rocks, story ropes) and js/land/newvale/hoistTales.js (cloth, stopped mill, three logs, trap).
 - **The owner's tavern, store and forge from ChatGPT** are on the branch `originals`, hoist/buildings/, since Dec 28 (with a fish rack and a boat ramp). These here are built from the kits. His can take their place: keep the spots in rooms.js and `FORGE`.
 
+## His small pieces (switch `hoistPieces`, on in the demo)
+ChatGPT's sculpts, put in on Dec 28: big wheel, rope basket (four lines), fish, food and sea stall, flower tubs A, B and C (eleven of them beside doors). **9 out of 10 in the game.** 14 MB became 1 MB, no triangle was taken away (25,652 for all eight), four drawings more than the stand-ins.
+- **Data:** js/data/land/hoist/pieces.js (where the tubs stand, which stall is which, colors). **Drawn by:** js/land/hoist/pieces.js, streets.js, ropes.js. If the file doesn't load, the stand-ins come back by themselves.
+- **Colors:** `RECOLOR` changes one field of a piece's paint card (the fish stall's loud blue is sea green and deep sea now, the reds are coral), then `node tools/atelier/packs/hoist.mjs <folder with the originals> <folder with node_modules>`.
+- **The wheel:** Base stands still, Turn goes around, 12 radians for one way of the street (the stand-in's 21 was faster than its crew can walk). The crew walks right behind the handles, going down on their other side.
+- **Weak:** one walks through the handles, only the drum is solid. The tavern's window boxes are still plain cubes. The tubs stand still in the wind.
+- **Check:** `node tools/open/hoistPieces.mjs`.
+
 ## The stories (js/data/quests/hoist/, one file each)
 | Story | How it plays | What stays afterwards | Hidden morality |
 |---|---|---|---|
@@ -31,6 +39,6 @@ Morality isn't counted anywhere yet (nobody has built it). Every choice is saved
 - The way in: `[-166, 157]` on Halfstorm (js/land/newvale/hoistTales.js).
 
 ## Weak, or not done
-Stand-in bodies from the free pack. No voices. The ring of old trees doesn't disappear when Gus cuts it. No boat gets built yet. A real (saved) hero can't walk in yet: there is no portal, and coming from Halfstorm he always starts at the gate. Not made for two players. Flower boxes are plain cubes.
+Stand-in bodies from the free pack. No voices. The ring of old trees doesn't disappear when Gus cuts it. No boat gets built yet. A real (saved) hero can't walk in yet: there is no portal, and coming from Halfstorm he always starts at the gate. Not made for two players. The window boxes are plain cubes.
 
 Checks: `node tools/check-town.mjs`, `node tools/check-fame.mjs`, `node tools/quests/check.mjs hoist`.

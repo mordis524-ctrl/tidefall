@@ -2,6 +2,14 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2026-12-28 (10:45 pm) - Claude (Opus 5.6): his 8 small pieces stand in Hoist, on main, ON in the demo (`hoistPieces`)
+- **New:** ChatGPT's wheel, rope basket, three stalls and flower tubs in place of the stand-ins, 14 MB down to 1. Base stands, Turn goes around with the street, the crew walks right behind the handles. The loud blue and the reds of the stalls sit closer to the village. docs/HOIST.md, "His small pieces". Back: `&old=hoistPieces`.
+- **Checked:** tools/open/hoistPieces.mjs (240 pushes and jumps against stalls, tubs and wheel, nobody inside or stuck; street up and down), tools/check-town.mjs, the demo with a new hero from the pier until Tess has told about Hank. Market: 256 drawings instead of 252, 2% more triangles.
+- **Not checked:** real FPS (his number), the Keep and the way home (nothing changed there), the separate copy.
+- **Weak:** one walks through the wheel's handles; Patty's window boxes are still cubes.
+- **Found, not mine:** opening the Bag builds 4 effects in play (`built.mjs`), with and without the pieces. Written on the board for the Still water chat.
+- **Next:** he walks through the town (docs/TEST_LINKS.md). After the demo: his Tavern, General Store and Forge.
+
 ## 2026-12-28 (10:30 pm) - Claude (Opus 5.6): the title's menu is locked until the loading screen is gone, on main, live
 - **He said** one can already pick a name while it loads. Keys and the controller reached the menu behind the screen; mashing them even made a hero and started the game. **Now** both are stopped until the screen has faded (`locked()` in js/ui/loading.js, js/controls/padRun.js). A key held from before does nothing. It loads as early as before.
 - **Checked:** tools/open/loadlock.mjs on the demo and the normal title, with "Click to begin" too, naming a hero afterwards. The old version fails it. **Not checked:** a real controller, the co-op lobby (it is left out of the lock).
@@ -249,11 +257,3 @@
 - **Not checked:** a person, real FPS, controller, two players, adblock.mjs (its module is missing).
 - **Weak:** quiet without creatures, far cliffs are simpler, the crystal caps look like mushrooms from far away, no sounds. Score 8.5.
 - **Next:** he played it (5:32 pm): one more pass first, holes in the cliffs, more wow, darker castle, new first look. docs/NEWBELLWAKE.md, "His walk through step 2".
-
-## 2026-12-26 (6 pm) - Claude (Opus 5.6): the new Drowned Keep, step 1 of 3, the shape in plain gray, on main, off (`newKeep`)
-- **New:** one shaft 36 m wide and 75 m deep, seven halls around it, cells, Lookout, flooded cellar, three secrets, doors, both bosses, today's enemies. Alone, only the Warrior. **Read docs/NEWKEEP.md**, "Step 1, as it is built".
-- **New for every dungeon:** js/runs/deep/floors.js, floors above each other.
-- **Not too heavy:** the building has 30,600 triangles, a picture 350,000 at most (today's Keep 843,000).
-- **Checked:** tools/deep/ (real keys from the tower to the Tollkeeper, both side paths, falls, no holes, falling in a fight), built.mjs 0, adblock.mjs all good. Old Keep and new Bellwake still pass their own walks, nobody loads the new files without the switch. **Not checked:** a person, real FPS, a controller.
-- **My picks, ask him:** what a fall down the shaft does; the Captain can be met before the Lock past the Lookout.
-- **Next:** his answers (top of docs/TEST_LINKS.md), first the strip of beach. Then step 2, the beauty, in a new chat.

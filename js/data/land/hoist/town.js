@@ -2,6 +2,7 @@
 import { at, facing, STEPS, STREET, DEG } from './shape.js';
 import { HOMES, homeWalls, homeOf } from '../../villageHomes.js';
 import { houseWalls } from '../../../packs/houseWalls.js';
+import { NEW } from '../../newLooks.js'; import { STALL_HIGH, TUB, TUBS, WHEEL_NEW } from './pieces.js';   // PIECES
 
 const Q = STEPS.quay.h, M = STEPS.market.h, U = STEPS.upper.h;
 // ---------- homes: id, which one, angle, meters, height, turned a little, smoke, colors ----------
@@ -80,10 +81,11 @@ export function townSolids() {
   const S = [];
   for (const h of HOMES_AT) { const p = place(h.deg, h.r, h.turn); for (const w of homeWalls(h.home, p.at, p.yaw)) S.push({ ...w, top: h.y + w.high, kind: 'home' }); }
   for (const h of SCULPTED) { const p = place(h.deg, h.r, h.turn); for (const w of houseWalls(h.name, p.at, p.yaw)) S.push({ ...w, top: h.y + (w.high || 7), kind: 'home' }); }
-  for (const p of PROPS) { const o = place(p.deg, p.r, p.turn * DEG), [x, z] = o.at; if (ROUND[p.n]) S.push({ x, z, r: ROUND[p.n], slim: true, kind: 'thing', top: p.y + 1 }); if (LONG[p.n]) S.push({ x, z, w: LONG[p.n][0], d: LONG[p.n][1], yaw: o.yaw, slim: true, kind: 'thing', top: p.y + 1 }); }
+  for (const p of PROPS) { const o = place(p.deg, p.r, p.turn * DEG), [x, z] = o.at; if (ROUND[p.n]) S.push({ x, z, r: ROUND[p.n], slim: true, kind: 'thing', top: p.y + 1 }); if (LONG[p.n]) S.push({ x, z, w: LONG[p.n][0], d: LONG[p.n][1], yaw: o.yaw, slim: true, kind: 'thing', top: p.y + (p.n === 'stall' && NEW.hoistPieces ? STALL_HIGH : 1) }); }
+  if (NEW.hoistPieces) for (const p of TUBS) { const [x, z] = at(p.deg, p.r); S.push({ x, z, r: TUB.r, slim: true, kind: 'thing', top: p.y + TUB.high }); }
   for (const p of POSTS) { const [x, z] = at(p.deg, p.r); S.push({ x, z, r: .22, slim: true, kind: 'post', top: p.y + 3.6 }); }
   for (const l of LINES) for (const [deg, r] of [l.a, l.b]) { const [x, z] = at(deg, r); S.push({ x, z, r: .26, slim: true, kind: 'post', top: 9 }); }
-  { const [x, z] = at(WHEEL.deg, WHEEL.r); S.push({ x, z, r: 1.1, slim: true, kind: 'wheel', top: M + 1.6 }); }
+  { const [x, z] = at(WHEEL.deg, WHEEL.r); S.push({ x, z, r: NEW.hoistPieces ? WHEEL_NEW.r : 1.1, slim: true, kind: 'wheel', top: M + (NEW.hoistPieces ? WHEEL_NEW.high : 1.6) }); }
   { const c = Math.cos(FRAME.deg * DEG), s = Math.sin(FRAME.deg * DEG), [x, z] = at(FRAME.deg, FRAME.r); for (const e of [-1, 1]) S.push({ x: x + e * FRAME.half * c, z: z + e * FRAME.half * s, r: .55, slim: true, kind: 'post', top: M + FRAME.high }); }
   { // the forge: its back wall, the stone room on the left, posts, hearth and anvil
     const F = FORGE, p = place(F.deg, F.r, F.turn), c = Math.cos(p.yaw), s = Math.sin(p.yaw), put = (x, z, w, d, top, slim) => S.push({ x: p.at[0] + x * c + z * s, z: p.at[1] - x * s + z * c, w, d, yaw: p.yaw, top: F.y + top, slim, kind: 'forge' });
