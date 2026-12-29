@@ -6,6 +6,7 @@ Scores are from a scorer who had not seen the builder's score, from still pictur
 
 ## MUST BE FIXED BEFORE LAUNCH (the owner's word)
 
+- [ ] **An option to turn the attack dash off** (the owner, Dec 29, 4:15 pm: for people who don't like it; not needed right now). In the settings, next to the camera's. Today only the switch `dashHit` does it (js/openCamera/fight.js, numbers `DASHHIT` in js/data/openCombat.js); off = the normal step up to an enemy.
 - [ ] **The Warrior's hand in his third hit** (Dec 26, 5:49 pm, switch `packHits`). His words: "His hand like turns a weird way still when he's doing it, instead of like the way a normal hand would come down. And it's very noticeable if you're looking at him from the front", so other players will see it in multiplayer.
   - **Not today, by his word.** The rest is "good enough for now".
   - **Look from the FRONT.** Up to now it was mostly judged from behind. He didn't say which hand. First suspect, measured: the SWORD hand. All through the hit it sits at the limit of what a wrist may do (sideways 25 to 26 of 28 degrees, bent up to 40, forearm rolled 77 to 90). The free hand was fixed the same afternoon (`LEFT`, `ROLL`).

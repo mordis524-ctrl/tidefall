@@ -16,10 +16,11 @@ import { createSight } from './sight.js';
 import { createLevels } from './levels.js';
 
 const CSS = `
-#bossBar[data-seal] .nm::before{content:'';display:inline-block;width:1.6em;height:1.6em;margin:-.45em .24em -.45em -1.84em;vertical-align:-.42em;background:var(--tm-sheet) 0 0/400% 200% no-repeat}
+#bossBar[data-seal] .nm{position:relative;z-index:1}   /* the skull stands beside the name with his whole jaw above the bar, on every skin (the owner, Dec 29). His lower edge = vertical-align plus the margin below */
+#bossBar[data-seal] .nm::before{content:'';display:inline-block;width:1.4em;height:1.4em;margin:-.5em .24em .16em -1.64em;vertical-align:-.42em;background:var(--tm-sheet) 0 0/400% 200% no-repeat}
 #bossBar[data-seal=risky] .nm::before{background-position:33.333% 0}#bossBar[data-seal=crushing] .nm::before{background-position:66.667% 0}#bossBar[data-seal=ready] .nm::before{background-position:100% 0}
 #bossBar.sealHeals .nm::before{animation:tmHeal .9s ease-out}
-@keyframes tmHeal{0%{transform:scale(1)}30%{transform:scale(1.7);filter:brightness(1.7)}100%{transform:scale(1);filter:none}}
+@keyframes tmHeal{0%{transform:scale(1)}30%{transform:scale(1.35);filter:brightness(1.7)}100%{transform:scale(1);filter:none}}
 @media (prefers-reduced-motion:reduce){#bossBar.sealHeals .nm::before{animation:none}}`;
 
 export function createMarks({ G, st, scene, camera, renderer, enemies, player, atlas, sfx, zone, bossScene, menuOpen, busy = () => false }) {

@@ -12,6 +12,7 @@ import { createMarkWalls } from '../fx/markWalls.js';
 import { graphics } from '../graphics/preferences.js';
 import { cue } from './sculptMotion.js';
 
+const OWN = NEW.newCaptain, KEPT = OWN ? ['sweep', 'chop'] : ['sweep', 'chop', 'turn', 'leap'];          // NEWCAPTAIN: his low spin and his leap are gone, his own attacks: js/boss/captainOwn.js
 const MORE = NEW.newCaptain ? .22 : 1;          // NEWCAPTAIN: his own clips turn and bend him already
 const RAD = Math.PI / 180, TAU = Math.PI * 2, wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), soft = k => (k = clamp(k, 0, 1)) * k * (3 - 2 * k), hyp = Math.hypot;
 // the white star of js/land/foes/tells.js: "now". The same picture, so the whole game says it the same way
@@ -42,10 +43,10 @@ export function createCaptainNear({ env, dmg, rand, expose }) {
   function bend(e, dt) { for (const k in pose) pose[k] += (want[k] - pose[k]) * (1 - Math.exp(-dt * (want.fast || 7))); const y = e.g.rotation.y, rx = Math.cos(y), rz = -Math.sin(y); e.g.updateWorldMatrix(true, true); turnBone(e, 'chest', 0, 1, 0, pose.twist * MORE * RAD); turnBone(e, 'pelvis', rx, 0, rz, pose.lean * MORE * RAD); }
 
   // ---------- the blows ----------
-  const list = ['sweep', 'chop', 'turn', 'leap'], ph = e => Math.min(1, e.phase - 1), num = (a, e) => Array.isArray(a) ? a[ph(e)] : a;
+  const list = KEPT, ph = e => Math.min(1, e.phase - 1), num = (a, e) => Array.isArray(a) ? a[ph(e)] : a;
   function begin(e, kind, again = false) {
     begun(); const m = M[kind], first = !seen.has(kind); seen.add(kind); const wind = again && m.again || num(m.wind, e) * (first ? SLOW_FIRST : 1), p = P(); last = kind;
-    const a = e.act = { kind, near: true, t: 0, wind, m, again, side: again ? -1 : 1, x: e.g.position.x, z: e.g.position.z, from: e.g.rotation.y, stage: 'wind' }; cds[kind] = m.cooldown; e.face = e.g.rotation.y; behind = 0; if (kind === 'turn') hug = 0;
+    const a = e.act = { kind, near: true, t: 0, wind, m, again, side: again ? -1 : 1, x: e.g.position.x, z: e.g.position.z, from: e.g.rotation.y, stage: 'wind' }; cds[kind] = m.cooldown; e.face = e.g.rotation.y; if (OWN && behind > .8) a.round = true; behind = 0; if (kind === 'turn' || OWN && kind === 'sweep') hug = 0;
     cue(e, NEW.newCaptain && again ? 'sweepBack' : m.clip, kind === 'leap' && !NEW.newCaptain ? 2.4 : wind); say(kind); sfx(kind === 'sweep' ? 'spin' : 'seaPull', { volume: .5, pitch: kind === 'chop' ? 1.2 : .8 });
     if (kind === 'sweep') a.mark = marks.add({ shape: 'cone', x: a.x, z: a.z, r: m.reach, half: m.half * RAD, face: e.face, wind });
     if (kind === 'chop') a.mark = marks.add({ shape: 'lane', x: a.x, z: a.z, len: m.long, width: m.wide, face: e.face, wind });
@@ -58,7 +59,7 @@ export function createCaptainNear({ env, dmg, rand, expose }) {
   function run(e, p, dt) {
     const a = e.act, m = a.m, was = a.t; a.t += dt; const x = p.x, z = p.z, pp = P(), left = a.wind - a.t;
     if (a.stage === 'wind') {
-      const k = a.t / a.wind; if (k < m.follow) follow(e, a, dt, M.turnRate * (a.kind === 'leap' ? 2 : 1));
+      const k = a.t / a.wind; if (k < m.follow) follow(e, a, dt, M.turnRate * (a.kind === 'leap' || a.round ? 2 : 1));
       if (left < FLASH.before && was < a.wind - FLASH.before) say2(e);
       if (a.kind === 'leap') return fly(e, p, a, m, dt);
       // the step into the blow
@@ -102,7 +103,7 @@ export function createCaptainNear({ env, dmg, rand, expose }) {
       for (const k of list) cds[k] = M[k].first || 0; told.clear(); seen.clear(); grace = behind = hug = 0; chain = null; want.twist = want.lean = 0; for (const q of rings) q.on = false; },
     // who he is after stands at his back for too long, or never leaves him
     tick(e, d, dt) { for (const k of list) cds[k] = Math.max(0, cds[k] - dt); const p = P(), off = Math.abs(wrap(Math.atan2(p.x - e.g.position.x, p.z - e.g.position.z) - e.g.rotation.y)) / RAD; behind = d < M.back.near && off > M.back.angle && !(e.exposed > 0) ? behind + dt : Math.max(0, behind - dt * 1.5); hug = d < M.hug.near && !(e.exposed > 0) ? hug + dt : Math.max(0, hug - dt * .8); },
-    pick(e, d) { const i = ph(e); if ((behind > M.back.limit[i] || hug > M.hug.limit[i]) && cds.turn <= 0 && d < M.turn.reach) return 'turn'; if (i && cds.leap <= 0) return 'leap'; if (d > 5.4) return null; if (cds.chop <= 0 && last !== 'chop') return 'chop'; return cds.sweep <= 0 ? 'sweep' : null; },
+    pick(e, d) { const i = ph(e); if (OWN) { if (d > 5.4) return null; if ((behind > M.back.limit[i] || hug > M.hug.limit[i]) && cds.sweep <= .4) return 'sweep'; if (cds.chop <= 0 && last !== 'chop') return 'chop'; return cds.sweep <= 0 ? 'sweep' : null; } if ((behind > M.back.limit[i] || hug > M.hug.limit[i]) && cds.turn <= 0 && d < M.turn.reach) return 'turn'; if (i && cds.leap <= 0) return 'leap'; if (d > 5.4) return null; if (cds.chop <= 0 && last !== 'chop') return 'chop'; return cds.sweep <= 0 ? 'sweep' : null; },
     // between two blows he turns after you, but he is big
     look(e, dt) { if (e.face == null) e.face = e.g.rotation.y; const p = P(), d = wrap(Math.atan2(p.x - e.g.position.x, p.z - e.g.position.z) - e.face), s = M.walkTurn * RAD * dt; e.face += clamp(d, -s, s); },
     update(e, dt) {
@@ -117,6 +118,7 @@ export function createCaptainNear({ env, dmg, rand, expose }) {
       return () => { all.forEach((o, i) => { o.frustumCulled = was[i]; }); rings[0].u.a.value = 0; marks.clear(); };
     },
     hazards: () => [...(marks?.live || []).filter(m => !m.gone).map(m => ({ kind: m.shape, t: m.wind - m.age, m })), ...rings.filter(q => q.on && !q.hit).map(q => ({ kind: 'wave', q }))],
+    get marks() { begun(); return marks; }, say(id, words) { if (!told.has(id)) { told.add(id); toast(words); } }, starOver(on) { flash.renderOrder = on || 12; }, get strings() { return chain; },
     get rings() { return rings.filter(q => q.on); },
   };
 }
