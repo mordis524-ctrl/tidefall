@@ -27,12 +27,12 @@ export function stoneTipHtml(key, count) {
   return h;
 }
 
-// After the weapon's stones change: is a stoneword spelled? The first time a hero spells one: fanfare and toast.
+// After the weapon's stones change: is a stoneword spelled? The first time a hero spells one: big words and toast. No fanfare: its own sound (`wake`, js/stones/weaponLooks.js)
+// plays at the same moment, and the victory tune lay on top of it, so nobody heard the fire take over the sword (the owner, Dec 29).
 export function checkStoneword(ctx, root) {
   const id = activeStoneword(ctx.weapon()); if (!id) return null;
   if (discover(ctx.hero(), id)) {
     const w = STONEWORDS[id];
-    ctx.sfx('victory'); setTimeout(() => ctx.sfx('sparkles'), 260);
     ctx.banner?.('Stoneword found: ' + w.name, 'victory', 2.4);
     ctx.toast(w.name + ': ' + wordText(id, wordOn(ctx.weapon()).level) + ' (written in your Stonewords book)');
     for (const r of document.querySelectorAll('.weaponCard')) { r.classList.remove('wordFound'); void r.offsetWidth; r.classList.add('wordFound'); }

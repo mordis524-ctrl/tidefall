@@ -115,6 +115,10 @@ export function buildLand(land, H, dressed = false) {      // dressed: real step
       const f = [at(lo.r, low, 0, .1), at(lo.l, low, .1, .1), at(lo.l, y, .1, .12), at(lo.r, y, 0, .12)];
       a.h < b.h ? t.quad(f[0], f[1], f[2], f[3], false, k) : t.quad(f[1], f[0], f[3], f[2], false, k);
     }
+    // `landing` = so many meters in front of both ends a flat strip of the same ground lies over the wild one. The wild ground dips under everything built, and at the end of a bridge one saw into that dip.
+    // The ground in shape has to be level with the end that far
+    if (w.landing) for (const k of [0, R.length - 1]) { const e = R[k], ux = w.pts[k ? w.pts.length - 1 : 0][0] - w.pts[k ? w.pts.length - 2 : 1][0], uz = w.pts[k ? w.pts.length - 1 : 0][1] - w.pts[k ? w.pts.length - 2 : 1][1], l = Math.hypot(ux, uz), dx = ux / l, dz = uz / l, b = .5;
+      const P = (c, s, wide) => [c[0] + dx * s + (c === e.l ? 1 : -1) * wide * (e.l[0] - e.r[0]) / w.w, e.h + .004, c[1] + dz * s + (c === e.l ? 1 : -1) * wide * (e.l[1] - e.r[1]) / w.w], A = P(e.l, -.06, b), B = P(e.r, -.06, b), C = P(e.r, w.landing, b), D = P(e.l, w.landing, b); lay(A, B, C); lay(A, C, D); }
     lift = 0; side(R.map(p => [...p.l, p.h]), -1, w, false); side(R.map(p => [...p.r, p.h]), 1, w, false);
   }
   function at(p, y, u, v) { return [p[0], y, p[1], u, v]; }

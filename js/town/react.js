@@ -8,7 +8,7 @@ const pick = l => l[Math.floor(Math.random() * l.length)];
 export function createReact({ G, st, player, town, people, bodies, bubbles, clock, lift, H, gossip = [], sfx, onNews }) {
   const P = player.position, rest = new Map(), used = new Map(), greeted = new Map(), order = [], seen = { x: P.x, z: P.z, air: 0, hp: 1, wet: 0, lvl: 0, weapon: null, still: 0, day: -1, turn: 0 }; let think = 0, all = 2, news = 1, talk = null, wait = 6, hero = null, speed = 0, named = null, fresh = [];
   const spotOf = b => () => { if (!b.root.visible || !b.body.visible) return null; return [b.root.position.x, 2.12 * (b.p.size || 1) + b.up + b.off[1] + (lift ? lift.raise(b.root.position.x, b.root.position.z) : 0), b.root.position.z]; };
-  const far = b => Math.hypot(b.root.position.x - P.x, b.root.position.z - P.z), out = b => b.root.visible && b.body.visible && Math.abs(H.heightAt(b.root.position.x, b.root.position.z) - lift.heroY) < 3.2, level = () => hero ? rankIn(hero, town) : 0, grim = () => hero && cold(hero, town);
+  const far = b => Math.hypot(b.root.position.x - P.x, b.root.position.z - P.z), out = b => !b.p?.still /* she has something on her mind: no small talk (js/evershore/quests.js) */ && b.root.visible && b.body.visible && Math.abs(H.heightAt(b.root.position.x, b.root.position.z) - lift.heroY) < 3.2, level = () => hero ? rankIn(hero, town) : 0, grim = () => hero && cold(hero, town);
   // the line this person has for this. Their own manner first, never the same line twice in a row
   // Nobody talks about themselves like about somebody else (mute: deeds this person never brings up)
   const fitsIn = (b, x) => !(x.text ?? x).includes(b.p?.name ?? b.name) && !((b.p?.mute ?? b.mute) || []).includes(x.deed);
@@ -25,7 +25,7 @@ export function createReact({ G, st, player, town, people, bodies, bubbles, cloc
   }
   // somebody who hasn't told you what they think of it yet: { who, id, text, once }
   function tells(p) {
-    if (!hero || !p.manner) return null; const said = hero.story?.said || {}, l = linesFor(hero, town, p.manner).filter(x => fitsIn(p, x) && !said['fame.' + p.id + '.' + x.deed]); if (!l.length) return null; const big = l.sort((a, b) => b.size * (b.mood === 'dark' ? 1.4 : 1) + b.own * .5 - a.size * (a.mood === 'dark' ? 1.4 : 1) - a.own * .5 || b.t - a.t)[0], same = l.filter(x => x.deed === big.deed && x.own === big.own); return { who: p.id, id: 'fame.' + p.id + '.' + big.deed, once: true, text: fill(same[p.id.length % same.length].text, hero, town) };
+    if (!hero || !p.manner || p.still) return null; const said = hero.story?.said || {}, l = linesFor(hero, town, p.manner).filter(x => fitsIn(p, x) && !said['fame.' + p.id + '.' + x.deed]); if (!l.length) return null; const big = l.sort((a, b) => b.size * (b.mood === 'dark' ? 1.4 : 1) + b.own * .5 - a.size * (a.mood === 'dark' ? 1.4 : 1) - a.own * .5 || b.t - a.t)[0], same = l.filter(x => x.deed === big.deed && x.own === big.own); return { who: p.id, id: 'fame.' + p.id + '.' + big.deed, once: true, text: fill(same[p.id.length % same.length].text, hero, town) };
   }
   // ---------- two who talk to each other ----------
   function chatter(dt, quiet) {
