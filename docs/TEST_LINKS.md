@@ -15,7 +15,7 @@ Switches `softCliffs` and `keepDress`, off for everybody. docs/SOFT_CLIFFS.md, d
 
 | What | Link | Ask him | Claude's score | His answer |
 |---|---|---|---|---|
-| **1. Cliffs on Halfstorm.** Walk from the pier up the road, then on to the waterfall | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=10&new=nearAll,packHits,lowBlade,softCliffs&noarrival&fps | 1. Better than before? 2. FPS, and does it stay smooth? 3. Does he get stuck or into rock anywhere? | 8.3 (before 6) | |
+| **1. Cliffs on Halfstorm.** Walk from the pier up the road, then on to the waterfall | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=10&new=nearAll,packHits,lowBlade,softCliffs&noarrival&fps | 1. Better than before? 2. FPS, and does it stay smooth? 3. Does he get stuck or into rock anywhere? | 8.3 (before 6). Speed: 5 to 15% more to draw | |
 | **2. Cliffs in the Dandledown** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll,packHits,lowBlade,softCliffs&noarrival&spot=shelfLow&fps | The same | 8.6 (before 6.5) | |
 | **3. The Drowned Keep, dressed** | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=6&new=nearAll,packHits,lowBlade,keepDress&fps | 1. Which hall is the weakest now? 2. Windows and puddles? 3. FPS at the Captain? 4. Anything in the way in a fight? | 8.3 (before 7.5) | |
 | **4. The whole demo with both on** | https://mordis524-ctrl.github.io/tidefall/?evershore&new=softCliffs,keepDress&fps | Should they be in the demo? | | |
