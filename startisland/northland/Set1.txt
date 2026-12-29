@@ -1,0 +1,3 @@
+Triangles — DoorSign 1,808, RainBarrel 2,112, Raft_Half 2,722, Raft_Done 3,368, Raft_Broken 3,228, RaftYard 2,296, CookSpot 2,328, FishRack_Whole 1,828, FishRack_Broken 1,876, FoodStore_Whole 2,266, FoodStore_Broken 2,146, TopSeat 2,236, Washtub 380, Clothesline 498, FishingRod 360, CrabTraps 624, WindSpinner 364, BuoyPot 680, HandCart 678, BlankBoard 252.
+Weakest — The overturned fish rack reads more like a flat collapse than a violent break.
+Next — Add a jagged split and scraps of rope where its rails meet.

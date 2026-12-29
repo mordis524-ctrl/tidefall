@@ -1,0 +1,3 @@
+Triangles — OldWall_A 1,026, OldWall_B 1,242, OldWall_C 1,148, OldWall_D 1,542, OldWall_E 1,542, OldWall_F 1,664, OldStep_A 1,146, OldStep_B 1,268, OldStep_C 1,390, OldRing 1,636, LampGlass 1,080, SandHole 1,772, TidePool 3,942.
+Weakest — OldRing has a more regular outline than the rocks around it, and its brass stripe gives away the secret first.
+Next — Break the stripe into shorter flecks and add thicker crust along one edge.
