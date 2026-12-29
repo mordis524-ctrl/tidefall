@@ -11,12 +11,11 @@ import { walled } from './walled.js';
 import { cardYaw, fightLow } from '../bloom/cover.js';
 import { nearPlant, nearPaint, sheetReady } from '../bloom/coverNear.js';
 
-const CELL = .78, REACH = 34, MOST = 10400, BLOOMS = 5200, KINDS = Object.keys(SMALL), ID = Object.fromEntries(KINDS.map((k, i) => [k, i]));
+const CELL = .78, REACH = 34, KINDS = Object.keys(SMALL), ID = Object.fromEntries(KINDS.map((k, i) => [k, i]));
 const GRASS = { meadow: [.36, .30, 1], shelf: [.42, .34, 1.1], top: [.40, .42, 1.15], wood: [.44, .40, 1.05], clearing: [.26, .16, .7] };          // how high the lawn is, how much higher in waves, how high its islands of long grass are
 export function createCover({ land, H, root, wide, lift }) {
   const here = new THREE.Vector3(), [x0, z0, x1, z1] = land.bounds, field = new THREE.Vector4(x0, z0, x1 - x0, z1 - z0), paint = far => nearPaint({ land, veil: null, wide, here, cardYaw, fightLow, far, field, ahead: 0, melt: true });
-  const near = paint(false), layer = (g, most, name) => { const what = new THREE.InstancedBufferAttribute(new Float32Array(most * 4), 4); what.setUsage(THREE.DynamicDrawUsage); g.setAttribute('what', what); const o = new THREE.InstancedMesh(g, near, most); o.frustumCulled = false; o.receiveShadow = true; o.count = 0; o.userData.painted = true; o.name = name; root.add(o); return { o, what, n: 0 }; };
-  const grass = layer(nearPlant(3, 0), MOST, 'grass'), blooms = layer(nearPlant(2, 7, true), BLOOMS, 'blooms');
+  const near = paint(false), green = nearPlant(3, 0), bloom = nearPlant(2, 7, true);
   // where nothing grows, worked out once: paths, water, the foot of buildings
   const no = new Uint8Array(H.nx * H.nz), mark = (P, half, open) => { for (let i = 1; i < P.length; i++) { const [a, b] = P[i - 1], [c, d] = P[i], r = half + .8, l2 = (c - a) ** 2 + (d - b) ** 2 || 1; for (let j = Math.max(0, Math.floor((Math.min(b, d) - r - H.z0) / H.step)); j <= Math.min(H.nz - 1, (Math.max(b, d) + r - H.z0) / H.step); j++) for (let q = Math.max(0, Math.floor((Math.min(a, c) - r - H.x0) / H.step)); q <= Math.min(H.nx - 1, (Math.max(a, c) + r - H.x0) / H.step); q++) { const x = H.x0 + q * H.step, z = H.z0 + j * H.step, t = Math.min(1, Math.max(0, ((x - a) * (c - a) + (z - b) * (d - b)) / l2)); if (Math.hypot(x - a - (c - a) * t, z - b - (d - b) * t) < half + .1 - open * roll(q, j, 71)) no[j * H.nx + q] = 1; } } };
   for (const r of land.roads) mark(r.pts, r.w / 2, .7); for (const s of land.stream) mark(s.pts, s.w / 2 + .1, .3); for (const b of [land.pond, ...land.basins]) mark([b.at, [b.at[0] + .01, b.at[1]]], b.r + .3, 0); for (const s of land.stairs) mark(s.pts, s.w / 2 + .3, 0);
@@ -42,20 +41,34 @@ export function createCover({ land, H, root, wide, lift }) {
     }
     if (memo.size > 90000) memo.clear(); memo.set(key, v); return v;
   }
-  let ci = 1e9, cj = 1e9, scan = 0; const M = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), p = new THREE.Vector3(), s = new THREE.Vector3(), nor = new THREE.Vector3(), lie = new THREE.Quaternion();
+  const M = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), p = new THREE.Vector3(), s = new THREE.Vector3(), nor = new THREE.Vector3(), lie = new THREE.Quaternion();
   const tilt = v => { const e = .8, a = (H.groundAt(v.x - e, v.z) - H.groundAt(v.x + e, v.z)) / (2 * e), b = (H.groundAt(v.x, v.z - e) - H.groundAt(v.x, v.z + e)) / (2 * e); v.nx = a * .85; v.nz = b * .85; };          // plants on a slope lean with it
   const set = (o, what, n, v) => { if (v.nx === undefined) tilt(v); o.setMatrixAt(n, M.compose(p.set(v.x, v.y, v.z), lie.setFromUnitVectors(up, nor.set(v.nx, 1, v.nz).normalize()).multiply(q.setFromAxisAngle(up, v.a)), s.set(v.s, v.s * v.tall, v.s))); what.setXYZW(n, v.green, v.l, v.f, v.size); };
-  const WIDE = Math.ceil((REACH + 4) / CELL);          // a few cells of the next steps every frame, so a step has nothing left to work out
-  function ahead(X, Z) { const a = Math.floor(X / CELL) - WIDE, b = Math.floor(Z / CELL) - WIDE, n = WIDE * WIDE * 4; for (let k = 0, made = 0; k < 500 && made < 34; k++, scan = (scan + 1) % n) { const i = a + scan % (WIDE * 2), j = b + (scan / (WIDE * 2) | 0); if (memo.has(i * 65536 + j)) continue; const v = grows(i, j); if (v && v.nx === undefined) tilt(v); made++; } }
+  // SPEED (Dec 29): the lawn lies in squares of PATCH x PATCH cells. A square is worked out a few plants a picture before he gets there, goes to the graphics card once, and is only drawn when the camera sees it.
+  // Before, all 7,600 plants were laid out and sent again (up to 1.5 MB) every 3 meters he ran: a hiccup two or three times a second, and what stood behind the camera was drawn too
+  const PATCH = 20, SIDE = PATCH * CELL, HALF = SIDE / 2, AHEAD = REACH + SIDE, patches = new Map(), spare = [], view = new THREE.Frustum(), PV = new THREE.Matrix4(), ball = new THREE.Sphere(new THREE.Vector3(), HALF * 1.42 + 2); let open_ = false;
+  const mesh = (src, name) => { const g = new THREE.BufferGeometry(), what = new THREE.InstancedBufferAttribute(new Float32Array(PATCH * PATCH * 4), 4); g.setIndex(src.index); for (const a in src.attributes) g.setAttribute(a, src.attributes[a]); g.setAttribute('what', what); const o = new THREE.InstancedMesh(g, near, PATCH * PATCH); o.frustumCulled = false; o.receiveShadow = true; o.count = 0; o.visible = false; o.matrixAutoUpdate = false; o.userData.painted = true; o.name = name; root.add(o); return { o, what, n: 0 }; };
+  // how far a square is from him, at its nearest spot
+  const gap = (c, x, z) => { const dx = Math.max(0, Math.abs(c.x - x) - HALF), dz = Math.max(0, Math.abs(c.z - z) - HALF); return Math.sqrt(dx * dx + dz * dz); };
+  function grow(c, most) { for (; c.at < PATCH * PATCH && most > 0; c.at++, most--) { const v = grows(c.i * PATCH + c.at % PATCH, c.j * PATCH + (c.at / PATCH | 0)); if (!v) continue; const L = v.f < 0 ? c.grass : c.blooms; set(L.o, L.what, L.n++, v); if (v.y < c.lo) c.lo = v.y; if (v.y > c.hi) c.hi = v.y; }
+    if (c.at < PATCH * PATCH || c.done) return most; c.done = true; for (const L of [c.grass, c.blooms]) { L.o.count = L.n; if (!L.n) continue; for (const [a, w] of [[L.o.instanceMatrix, 16], [L.what, 4]]) { a.clearUpdateRanges(); a.addUpdateRange(0, L.n * w); a.needsUpdate = true; } } return most; }
   function update(dt, t, hero) {
-    const under = lift.hero.under && H.groundAt(hero.x, hero.z) > lift.heroY + 2; const out = !under || MOUTHS.some(m => Math.hypot(m.at[0] - hero.x, m.at[1] - hero.z) < REACH + 14);          // in a cave there is nothing to draw, except near its mouth: what grows outside is there before he looks out, not when he steps out (the owner, Dec 27)
-    grass.o.visible = blooms.o.visible = out; here.set(hero.x, 0, hero.z); if (!out) return; const i0 = Math.round(hero.x / 3), j0 = Math.round(hero.z / 3); if (i0 === ci && j0 === cj) { ahead(i0 * 3, j0 * 3); return; } ci = i0; cj = j0; const X = i0 * 3, Z = j0 * 3; grass.n = blooms.n = 0;
-    for (let j = Math.floor((Z - REACH) / CELL); j <= (Z + REACH) / CELL; j++) for (let i = Math.floor((X - REACH) / CELL); i <= (X + REACH) / CELL; i++) { const v = grows(i, j); if (!v) continue; const L = v.f < 0 ? grass : blooms; if (L.n < (L === grass ? MOST : BLOOMS)) set(L.o, L.what, L.n++, v); }
-    for (const L of [grass, blooms]) { L.o.count = L.n; for (const [a, w] of [[L.o.instanceMatrix, 16], [L.what, 4]]) { a.clearUpdateRanges(); a.addUpdateRange(0, Math.max(1, L.n) * w); a.needsUpdate = true; } }
+    const under = lift.hero.under && H.groundAt(hero.x, hero.z) > lift.heroY + 2; open_ = !under || MOUTHS.some(m => Math.hypot(m.at[0] - hero.x, m.at[1] - hero.z) < REACH + 14);          // in a cave there is nothing to draw, except near its mouth: what grows outside is there before he looks out, not when he steps out (the owner, Dec 27)
+    here.set(hero.x, 0, hero.z); if (!open_) return;
+    for (const [k, c] of patches) if (gap(c, hero.x, hero.z) > AHEAD + 6) { patches.delete(k); c.grass.o.visible = c.blooms.o.visible = false; spare.push(c); }
+    const i0 = Math.floor((hero.x - AHEAD) / SIDE), i1 = Math.floor((hero.x + AHEAD) / SIDE), j0 = Math.floor((hero.z - AHEAD) / SIDE), j1 = Math.floor((hero.z + AHEAD) / SIDE); let next = null, best = 1e9;
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const k = i * 4096 + j; let c = patches.get(k);
+      if (!c) { const x = (i + .5) * SIDE, z = (j + .5) * SIDE, dx = Math.max(0, Math.abs(x - hero.x) - HALF), dz = Math.max(0, Math.abs(z - hero.z) - HALF); if (dx * dx + dz * dz > AHEAD * AHEAD) continue; c = spare.pop() || { grass: mesh(green, 'grass'), blooms: mesh(bloom, 'blooms') }; c.i = i; c.j = j; c.x = x; c.z = z; c.at = 0; c.lo = 1e9; c.hi = -1e9; c.done = false; c.grass.n = c.blooms.n = 0; patches.set(k, c); }
+      if (c.done) continue; const d = gap(c, hero.x, hero.z); if (d < REACH) grow(c, 1e9); else if (d < best) { best = d; next = c; } }
+    if (next) grow(next, 45);          // at a run he needs about 20 a picture
+  }
+  function show(cam) {
+    cam.updateMatrixWorld(); view.setFromProjectionMatrix(PV.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
+    for (const c of patches.values()) { let on = open_ && c.done && gap(c, here.x, here.z) < REACH; if (on) { ball.center.set(c.x, (c.lo + c.hi) / 2 - lift.base, c.z); ball.radius = HALF * 1.42 + 2 + (c.hi - c.lo) / 2; on = view.intersectsSphere(ball); } c.grass.o.visible = on && c.grass.n > 0; c.blooms.o.visible = on && c.blooms.n > 0; }
   }
   // ---------- the pools far away: bigger clumps, in place from the start, one draw per square. They hand over to the real ones near the hero ----------
   const far = paint(true), STEP = 2.0, squares = new Map(), G = nearPlant(1, 12), fields = [];
   for (let j = Math.ceil(z0 / STEP); j < z1 / STEP; j++) for (let i = Math.ceil(x0 / STEP); i < x1 / STEP; i++) { const x = (i + .8 * roll(i, j, 81)) * STEP, z = (j + .8 * roll(i, j, 82)) * STEP; if (H.groundAt(x, z) < 4) continue; const F = flowerAt(land.paintAt(x, z), x, z); if (!F || F.k < .45 || bare(x, z) || !flat(x, z, .66)) continue; const key = Math.floor(x / 50) + ',' + Math.floor(z / 50), K = SMALL[F.id]; if (!squares.has(key)) squares.set(key, []); squares.get(key).push({ x, z, y: H.groundAt(x, z) - .08, green: 13, s: 2.25 + .6 * roll(i, j, 83), tall: .42 * K.tall, a: (roll(i, j, 84) - .5) * 1.4, l: .94 + .14 * roll(i, j, 85), f: ID[F.id], size: K.size * 2.65 }); }
   for (const list of squares.values()) { const g = G.clone(), w = new THREE.InstancedBufferAttribute(new Float32Array(list.length * 4), 4), o = new THREE.InstancedMesh(g, far, list.length); g.setAttribute('what', w); list.forEach((v, n) => set(o, w, n, v)); o.computeBoundingSphere(); o.boundingSphere.radius += 2; o.userData.painted = true; o.matrixAutoUpdate = false; o.name = 'fields'; root.add(o); fields.push(o); }
-  return { update, ready: sheetReady, frame(cam) { for (const o of fields) { const c = o.boundingSphere.center; o.visible = !o.userData.behind && Math.hypot(c.x - cam.position.x, c.z - cam.position.z) < 230; } }, big: () => fields };
+  return { update, ready: sheetReady, frame(cam) { show(cam); for (const o of fields) { const c = o.boundingSphere.center; o.visible = !o.userData.behind && Math.hypot(c.x - cam.position.x, c.z - cam.position.z) < 230; } }, big: () => fields };
 }

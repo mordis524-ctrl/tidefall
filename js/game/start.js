@@ -34,7 +34,7 @@ import { townCalm, basicAttack, bossScene, updateOffScreen, BOSS_WAVE, BRAINS, E
   elites, enemies, engine, fireFx, fx, heroModel, hurtPlayer, labTick, lens, looks, makeEnemy, marker, minions, 
   petFollow, pickType, player, rares, revealLater, revealTreasure, runTreasure, safeSpot, saveNow, souls, spawnBoss, 
   st, poof, clearAim, startGame, startWave, stones, tickHits, tickStatuses, toast, travel, updBossSys, updateArrows, updateCamera, updateEnemies, updateHero, 
-  quickDodge, gainXp, moveTo, updateHud, updatePickups, updateScenery, driftMotes, keepMotes, updateStatusLooks, updateHeroMark, updateHeroShadow, updateCrowd, updateSharpness, updateWarGlow, updateWater, warWeapon, visuals, warmFight, warmShare, WAIT, folk, horde, weaponLooks, keepShaders, PARAMS } from './index.js';
+  quickDodge, gainXp, moveTo, updateHud, lookAtHud, updatePickups, updateScenery, driftMotes, keepMotes, updateStatusLooks, updateHeroMark, updateHeroShadow, updateCrowd, updateSharpness, updateWarGlow, updateWater, warWeapon, visuals, warmFight, warmShare, WAIT, folk, horde, weaponLooks, keepShaders, PARAMS } from './index.js';
 
 import { boatHere } from '../data/boat.js';   // ISLAND
 import * as GAME from './index.js';import * as WORLD from '../world.js';import { createFavors } from '../favors/favors.js'; // FAVORS:
@@ -109,7 +109,7 @@ G.filmKit={step:sceneStep,clearFx(){while(fx.length)dropFx(0);fireFx.clear();len
 // SPEED (switch `softBuild`, js/graphics/softBuild.js): effects are built beside the game. Automated browsers step the game by hand and want every picture whole, so there it is off (&soft = on)
 const soft=NEW.softBuild&&(!navigator.webdriver||PARAMS.has('soft'))?softBuild(renderer,scene):null;globalThis.tfSoft=soft;
 const again=()=>{soft.on=true;try{lens.render(camera,0,()=>visuals.render(camera,0,()=>composer.render()));}finally{soft.on=false;}};
-function frame(_,hidden){if(!coverUp())/* OPENCAM: behind the loading screen things are being built on purpose; that is no hiccup */meter?.begin();   // FPS METER
+function frame(_,hidden){lookAtHud();/* SPEED: js/game/hud.js */if(!coverUp())/* OPENCAM: behind the loading screen things are being built on purpose; that is no hiccup */meter?.begin();   // FPS METER
   if(coverWaits()){clock.getDelta();requestAnimationFrame(frame);return;}   // LOADING SCREEN: "Click to begin", the world stands still behind it
   if(G.film&&!hidden){const go=G.film.turn();if(go!=='step'){if(go==='draw'){lens.render(camera,0,()=>visuals.render(camera,0,()=>composer.render()));G.film.drawn();}clock.getDelta();requestAnimationFrame(frame);return;}}   // SCENE VIEWER: stopped = the picture stays as it is
   if(soft){soft.loading=coverUp()&&!!G.hero;if(!soft.loading)soft.takeMissed();

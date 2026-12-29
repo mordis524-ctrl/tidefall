@@ -37,6 +37,6 @@ export function createCliffs({ land, H, root, wide }) {
     ready++;
   }, undefined, e => { console.warn('rocks:', e.message); ready++; });
   return { ready: () => ready > 1 && !!stoneSkin().image, frame(cam) {
-    const X = cam.position.x, Z = cam.position.z; for (const [near, far, at] of pairs) { let d = 1e9, e = 0; for (const [x, z] of at) { const r = Math.hypot(x - X, z - Z); d = Math.min(d, r); e = Math.max(e, r); } const close = d < SWAP[1] + PIECE; for (const o of near) o.visible = close; far.visible = e > SWAP[0] - PIECE && !far.userData.behind; }          // both are there while one turns into the other, dot by dot (rock.js)
-    for (const [o, r] of small) { const c = o.boundingSphere.center; o.visible = !o.userData.behind && Math.hypot(c.x - X, c.z - Z) < r + o.boundingSphere.radius; } }, big: () => [...pairs.map(p => p[1]), ...small.map(p => p[0])] };
+    const X = cam.position.x, Z = cam.position.z; for (let i = 0; i < pairs.length; i++) { const near = pairs[i][0], far = pairs[i][1], at = pairs[i][2]; let d = 1e9, e = 0; for (let k = 0; k < at.length; k++) { const x = at[k][0] - X, z = at[k][1] - Z, r = Math.sqrt(x * x + z * z); if (r < d) d = r; if (r > e) e = r; } const close = d < SWAP[1] + PIECE; for (const o of near) o.visible = close; far.visible = e > SWAP[0] - PIECE && !far.userData.behind; }          // both are there while one turns into the other, dot by dot (rock.js)
+    for (let i = 0; i < small.length; i++) { const o = small[i][0], c = o.boundingSphere.center, x = c.x - X, z = c.z - Z; o.visible = !o.userData.behind && Math.sqrt(x * x + z * z) < small[i][1] + o.boundingSphere.radius; } }, big: () => [...pairs.map(p => p[1]), ...small.map(p => p[0])] };
 }

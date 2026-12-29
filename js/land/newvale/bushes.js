@@ -16,8 +16,8 @@ export function createBushes({ root, land, H, paint }) {
   const list = [...cells.values()].map(c => ({ ...c, lo: Math.min(...c.all.map(a => a.m4[13])), hi: Math.max(...c.all.map(a => a.m4[13])) })), near = [];
   return { count: all.length, frame(cam, view, base) {
     const ex = cam.position.x, ez = cam.position.z; for (const k of kinds) k.n = 0; near.length = 0;
-    for (const c of list) { const d = Math.hypot(c.x - ex, c.z - ez); if (d > FAR[1] + 12) continue; ball.center.set(c.x, (c.lo + c.hi) / 2 - base, c.z); ball.radius = 12.5 + (c.hi - c.lo) / 2; if (view.intersectsSphere(ball)) { c.d = d; near.push(c); } }
-    near.sort((a, b) => a.d - b.d); for (const c of near) for (const a of c.all) { const k = kinds[a.t]; if (k.n >= k.max || Math.hypot(a.x - ex, a.z - ez) > FAR[1]) continue; k.o.instanceMatrix.array.set(a.m4, k.n * 16); k.look.array.set(a.look, k.n * 4); k.n++; }
+    for (let i = 0; i < list.length; i++) { const c = list[i], dx = c.x - ex, dz = c.z - ez, d = Math.sqrt(dx * dx + dz * dz); if (d > FAR[1] + 12) continue; ball.center.set(c.x, (c.lo + c.hi) / 2 - base, c.z); ball.radius = 12.5 + (c.hi - c.lo) / 2; if (view.intersectsSphere(ball)) { c.d = d; near.push(c); } }
+    near.sort((a, b) => a.d - b.d); for (const c of near) for (const a of c.all) { const k = kinds[a.t]; if (k.n >= k.max || (a.x - ex) ** 2 + (a.z - ez) ** 2 > FAR[1] * FAR[1]) continue; k.o.instanceMatrix.array.set(a.m4, k.n * 16); k.look.array.set(a.look, k.n * 4); k.n++; }
     for (const k of kinds) { k.o.count = k.n; k.o.visible = k.n > 0; for (const [a, s] of [[k.o.instanceMatrix, 16], [k.look, 4]]) { a.clearUpdateRanges(); a.addUpdateRange(0, k.n * s); a.needsUpdate = k.n > 0; } }
   } };
 }

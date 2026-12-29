@@ -21,8 +21,10 @@ export const bossBar=GLASS&&createBossBar();   // skins: js/data/bossBars.js
 const rows=NEW.statusRow?{hero:createStatusRow({className:'srOfHero',split:true,clearOf:'#abil small,#abil .ab'}),boss:createStatusRow({className:'srOfBoss',foe:true}),friend:createStatusRow({className:'srOfFriend',foe:true,most:6})}:null;
 if(rows){document.documentElement.classList.add('statusLooks');$('bottom').append(rows.hero.el);$('bossBar').append(rows.boss.el);document.querySelector('#coop .coFriend')?.append(rows.friend.el);}
 const hpI=$('hpb').querySelector('i'),hpS=$('hpb').querySelector('span'),xpI=$('xpb').querySelector('i');
-// SPEED: asking the page whether the bar shows makes it work out its whole layout, so it is asked eight times a second and not in every picture
-{const el=$('bottom'),ask=el.checkVisibility.bind(el);let at=-9,is=true;el.checkVisibility=o=>{if(Math.abs(G.t-at)>.12){at=G.t;is=ask(o);}return is;};}
+// SPEED: asking the page whether the bar shows makes it work out its whole layout again when anything on it has changed. So it is asked eight times a second, and at the very start of a picture
+// (js/game/start.js), before anything of the new one is written: then the page still knows the answer. Asked in updateHud it cost up to 14 ms, eight times a second (Dec 29)
+let barAt=-9,barShows=true;const askBar=$('bottom').checkVisibility.bind($('bottom'));$('bottom').checkVisibility=()=>barShows;
+export function lookAtHud(){if(Math.abs(G.t-barAt)>.12){barAt=G.t;barShows=askBar({checkVisibilityCSS:true});}}
 // ABILITY TIP: what an ability does, over its button. Works only while it is open
 if(NEW.abilityTips)createAbilityTips({now:()=>({hero:G.hero,kit:G.kit,st,quick:stones.cdMul()*(1-treeBonus(G.hero,'cdr')),heal:potionHeal()}),
   blocked:()=>{const l=$('load');return !G.hero||!G.running||st.dead||menuOpen()||bossScene.active||inv.classList.contains('open')||(l&&l.style.opacity!=='0');}});
