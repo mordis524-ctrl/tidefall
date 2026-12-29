@@ -2,6 +2,11 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2026-12-29 - Claude (Opus 5.6): the writing rules, docs/WRITING.md, on main
+- **What:** his deep dive on how people talk in film, TV and games: 12 hard rules, a checklist, where each came from. Law for every line, quest and scene.
+- **New tool:** `node tools/quests/voice.mjs [scene or person]` marks chopped lines, punch lines at the end and other habits. 62 of 151 lines on Halfstorm and in Hoist had a mark. It only counts, so read the line out loud too.
+- **Nothing in the game changed.** The mill quest is rewritten as a sample on the branch `mill-lines`, waiting for his yes. After it: the other village quests and Curt's first line, one at a time, each read by him first. **Trudy's scene is his own words, don't touch it.**
+- **Weak:** hardly any source from the writers of Xenoblade, Tales or The Elder Scrolls themselves.
 ## 2026-12-28 (late night) - Claude (Opus 5.6): eleven fixes from his demo playtest, on main
 - **Done:** docs/EVERSHORE.md, "After his playtest", says what and where. Skull for bosses, Mistralune 15 m tall, Brasscap's rings, slower levels, tougher enemies, dogs only by the castle, solid fallen trees, no outlines on villagers, the stand off the road, Ike waves.
 - **Everywhere, not only in the demo:** the skull, villagers without outlines. On Halfstorm without the demo's switch: Mistralune's size (old body), Brasscap, the dogs. **Only in the demo:** levels and tougher enemies.
@@ -258,12 +263,4 @@
 - **Weak:** the odd hand in hit three shows on the Rogue too (docs/POLISH_LIST.md).
 - **Backup:** branch `backup/before-shared-moves`.
 - **Next:** his answers (docs/TEST_LINKS.md).
-
-## 2026-12-26 (6 pm) - Claude (Opus 5.6): the village homes kit, on main, off (`villageHomes`)
-- **New:** ChatGPT's three houses are 11 loose pieces now, and eight homes put together from them (js/data/villageHomes.js, js/packs/homes.js). One picture and one paint for all, a whole street is one drawing. The balcony got a glass door.
-- **Where:** a street to walk around in on the field by the new Bellwake's village gate, with level ground under each home, and the rooftops in the cove.
-- **Fixed for everybody with the new camera:** a jump that ended at a wall could slide the hero through a building (js/openCamera/jump.js, `through`).
-- **Checked:** tools/open/homes.mjs (around every home, 210 pushes and 262 jumps against the walls, 712 camera spots), 260 jumps on the cliffs, newvale.mjs, built.mjs 0. Pictures 560,000 to 840,000 triangles. **Not checked:** a person, real FPS, adblock.mjs.
-- **Weak:** footprint 6 x 5 instead of 6 x 6, roofs can't be turned. Score 9.
-- **Next:** his answers (top of docs/TEST_LINKS.md). Then the Kiln House the same way, then the plan for the real village.
 
