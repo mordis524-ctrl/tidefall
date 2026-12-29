@@ -2,11 +2,12 @@
 import { HOIST as land, plant } from '../data/land/hoist/land.js';
 import { railed } from '../data/land/hoist/rooms.js';
 import { WATER } from '../data/land/hoist/shape.js';
-import { bakeHeights, inPoly } from '../land/heights.js';
+import { bakeHeights, distances, inPoly } from '../land/heights.js';
+import { CLIFFS, kindOf } from '../data/land/hoist/cliffs.js'; import { createRocks } from '../land/newvale/rockSolid.js'; import { closeTown } from '../land/hoist/edge.js';
 import { ZONE_LOOKS } from '../data/zoneLooks.js';
 
 const H = bakeHeights(land), me = { hero: null }; H.railed = railed; plant(H);
-H.tunnels = { at: () => null }; H.rocks = { inside: () => false, top: () => null, blocked: () => false, nudge: () => null };          // no caves here, and the cliffs are out of reach: the words the camera asks (js/land/newvale/solid.js)
+H.tunnels = { at: () => null }; H.rocks = createRocks(H.groundAt, { list: CLIFFS, kind: kindOf }); closeTown(H, H.rocks, distances, land.start);          // the drawn rock stops hero and camera, and past the end of the village there is no way, on foot or in the air (js/land/hoist/edge.js)
 H.bay = { sea: 0, wet: (x, z) => H.heightAt(x, z) < -.6 };          // whoever lands in the harbor goes under, and climbs out where he last stood (js/openCamera/jump.js). It costs nothing
 ZONE_LOOKS.hoist = land.look;
 const regionAt = (x, z) => land.regions.find(r => inPoly(x, z, r.poly)) || land.regions.at(-1);

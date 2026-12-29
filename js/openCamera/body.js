@@ -122,7 +122,7 @@ export function createBody(O) {
     if (st.dead) return; if (!put) keep();
     for (const n in chains) { const { me, up: L } = chains[n], o = out[n]; if (Math.abs(o[0]) + Math.abs(o[1]) + Math.abs(o[2]) < .02) continue; up.identity(); for (const p of L) up.multiply(p.quaternion); D.setFromEuler(e.set(o[1] * RAD, o[0] * RAD, o[2] * RAD)); me.quaternion.premultiply(q.copy(up).invert().multiply(D).multiply(up)); }          // up^-1 D up: the turn as he stands, told in the bone's own words
   }
-  const update = heroModel.update; heroModel.update = function (d, o) { restore(); const still = frozen > 0 && !o.walking; update.call(heroModel, still ? d * .08 : d, { ...o, air: !!O.jump.air, ...(now ? { swing: 0 } : {}), speed: o.speed * (O.run.dir ? Math.max(.5, O.run.pace) : 1) }); bend(d, o.walking); };
+  const update = heroModel.update; heroModel.update = function (d, o) { if (O.jump.roof) o = { ...o, walking: O.jump.roofRun } /* ROOFS */; restore(); const still = frozen > 0 && !o.walking; update.call(heroModel, still ? d * .08 : d, { ...o, air: O.jump.air && !O.jump.roof, ...(now ? { swing: 0 } : {}), speed: o.speed * (O.run.dir ? Math.max(.5, O.run.pace) : 1) }); bend(d, o.walking); };
   return {
     play, clips, get moving() { return now?.name; }, get ready() { return !!names; },
     swing(name, seconds) { held = name; const S = SWINGS[name], c = clips[name]; play(name, (c?.long || S.long) * seconds / S.long); },
