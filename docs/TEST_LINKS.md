@@ -50,7 +50,18 @@ All ten are the first ones in the Bag (I). They never drop.
 |---|---|---|---|---|
 | **Try each one: stand, run, fight** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll,packHits,lowBlade,stillWater&noarrival&gear=all&fps | 1. Which ones stay? 2. Drillhead: too big in front of you? 3. Unpaid Toll: redo it? 4. Do they sit right in his hand? | 7.5 to 9 | |
 
-## The new Drowned Captain (Dec 29), newest
+## The new Drowned Captain's own fight (Dec 29, late afternoon), newest
+Switch `newCaptain`, off for everybody. docs/NEWCAPTAIN.md, "His own fight". You start at his door.
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **The whole fight, with his new end** | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=6&new=nearAll,packHits,lowBlade,keepDress,newCaptain&fps&room=6 | 1. Still stiff? 2. As hard as before? 3. The candles? 4. His end, his hand? 5. FPS? 6. On for everybody? | 9 | |
+| Only Tablecloth Pull | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=6&new=nearAll,packHits,lowBlade,keepDress,newCaptain&fps&room=6&hisMove=cloth | Keep it? | 9 | |
+| Only Chain Swing | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=6&new=nearAll,packHits,lowBlade,keepDress,newCaptain&fps&room=6&hisMove=swing | Keep it? Like the film? | 8.5 | |
+| Only Silverware | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=6&new=nearAll,packHits,lowBlade,keepDress,newCaptain&fps&room=6&hisMove=silver | Keep it? | 8.5 | |
+| Only Lights Out | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=6&new=nearAll,packHits,lowBlade,keepDress,newCaptain&fps&room=6&hisMove=dark | Keep it? Too dark? | 9 | |
+| Only The Thirty | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=6&new=nearAll,packHits,lowBlade,keepDress,newCaptain&fps&room=6&hisMove=thirty | Keep it? | 9 | |
+
+## The new Drowned Captain (Dec 29)
 Switch `newCaptain`, off for everybody. docs/NEWCAPTAIN.md. Same fight, new looks and moves.
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|

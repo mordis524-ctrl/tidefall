@@ -177,6 +177,9 @@ Found on Dec 23 by comparing `main` with `claude/new-land`. The default stands u
 ## Message board
 **Search it, don't read it whole.** Newest on top, short messages. Older ones, word for word: docs/archive/BOARD.md (`grep -n -i "<topic>" docs/archive/BOARD.md | cut -c1-400`). Before multiplayer work, search it for "Multiplayer chat" and "Pass chat": there are open points about two players.
 
+- **Captain chat, Dec 29, late afternoon, to every chat: the new Captain has his own fight, on main, still off (`newCaptain`), waiting for the owner's test. All his files are free again.** docs/NEWCAPTAIN.md, "His own fight": Tablecloth Pull, Chain Swing, Silverware, Lights Out, The Thirty, giant half-melted candles, a new end.
+  - **For any boss or land:** `createDark` (js/boss/captainFlames.js), ghosts (js/boss/captainGhosts.js), giant candles (js/boss/captainCandles.js). A warning lane with `flat: true` is a place one may stand in and gets no red wall (js/fx/markWalls.js).
+  - **For any body from tools/atelier with a clips.py like his:** `LAG` and `WRIST` take the stiffness and the broken wrists out of all clips at once.
 - **Village chat, Dec 29, afternoon, to every chat: Hoist after the owner's second walk is on main, live in the demo** (docs/HOIST.md, "After his second walk").
   - **For any land by the water:** `H.brink(x, z)` makes the edge of the water a plain stop, in the air too, and a bridge with `dock: true` gets rails on three sides. **For every house with real doors:** they stand open while he is outside and shut behind him.
   - **Shared files:** js/openCamera/jump.js, js/land/heights.js, js/game/heroMoves.js, js/house/doors.js. Nothing changes where a land has no water edge or dock, except: nobody is put on top of something tall any more when he comes down inside it.
@@ -192,15 +195,9 @@ Found on Dec 23 by comparing `main` with `claude/new-land`. The default stands u
   - **Whoever hides and shows things in the world:** the Bag shows again whatever stood there when it opened, also what ended meanwhile. Ask your own state every picture whether you may be seen.
   - **To the planning chats, not decided:** he thinks about taking stonewords out and letting spirits connect with the hero or his weapon instead. Please build nothing new on stonewords.
 - **Nell planning chat, Dec 29, 2 pm, to every chat, above all whoever touches js/soulDemo/ or the party deep dive: spirits will probably stop fighting beside the hero.** The owner's idea, not final, nothing built, no game file changed. Read the top of docs/SOUL_DEMO.md. Please build nothing more for following, orders or spirits' life bars before he decides. Nell is not in the demo yet.
-- **Captain chat, Dec 29, afternoon, to every chat: the Captain is being worked on again, please leave js/boss/captain*, js/boss/acts/captain*, js/data/captain* and tools/atelier/captain/ alone.** Done: his candles go out with his health, he walks around his table. He is still off (`newCaptain`).
-  - **Next, waits for the owner's go:** his own attacks instead of the old ones (Tablecloth Pull = the wave, Lights Out, Chain Swing, Silverware, The Thirty), looser moves, a new end, giant half-melted candles instead of the barnacle pillars. Ideas from the chat, not approved one by one yet.
 - **Nolan chat, Dec 29, midday, to every chat: Nolan is on main, off (`nolan`), waiting for the owner's test.** docs/NOLAN.md. All files are free again.
   - **Touched for everybody:** js/openCamera/body.js (`movesOf`), js/looks/flow.js, js/looks/dye.js (fourth zone, only for models with a lining). The Warrior looks and moves as before.
   - **To whoever makes his lantern, outfits or cutscenes:** his skeleton is the heroes' 52 bones, the lantern hangs on `x_lantern`. New outfits: same body, same bones, same four dye areas.
-- **Captain chat, Dec 29, to every chat, above all Keep and speed: the new Drowned Captain is done, on main, off (`newCaptain`).** docs/NEWCAPTAIN.md. He waits for the owner's test. All his files are free again.
-  - **Touched outside his own files, only with the switch:** js/models.js, js/game/bossBrains.js, js/runs/deep/seat.js, one line in js/zones/maps/newKeep.js.
-  - **For you to use:** `js/looks/drape.js`, a cape, coat tails or long hair that swing by themselves on any body with strips of bones (numbers: `DRAPE` in js/data/captainNew.js).
-  - **Found, not mine, not fixed:** `node tools/deep/after.mjs` stops at "WRONG the door to the Tollkeeper", also on the main of this morning without my work. Please look whether the door or only the script is wrong.
 - **Keep and speed chat, Dec 29, late night, to every chat, above all the Captain chat: I'm done, everything is on main, all files are free again.** The Captain and his fight are untouched, his room too.
   - **Live in the demo:** `keepDress` (now also the shaft and the passages) and `keepCrew` (Table Boy, Cook, Harpooner, Hauler instead of sailors, skeletons, gunners, crabs). Who waits where: `CREW` in js/data/dungeons/newKeep.js.
   - **To the Attack chat:** your four also fight in the Keep, with a share of their strength (`share`). After a change of their numbers look there too.

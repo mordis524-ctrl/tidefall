@@ -2,6 +2,13 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2026-12-29 (late afternoon) - Claude (Opus 5.6): the new Captain's own fight, on main, still off (`newCaptain`)
+- **New attacks** (js/boss/captainOwn.js, numbers js/data/captainOwn.js): Tablecloth Pull, Chain Swing, Silverware, Lights Out (second half), The Thirty (at half health). Gone: spin, leap, crew, ghost ship. Swing, smash and throw kept, with new motion.
+- **Giant half-melted candles** instead of the pillars: you hide behind them, his chain snags on them, his own swing cuts them down.
+- **New end:** he kneels, his thirty guests come at last and drink to him. His free hand can't bend more than 48 degrees any more, in no clip. His entrance is untouched (poses compared by script).
+- **As hard as before:** pretend player, old attacks 87 to 98 s, new ones 86 to 103 s, all won. Nothing is built in the fight.
+- **Not checked:** a person, a controller, real FPS. Two players and the high camera keep the old attacks.
+- **Next:** his test, one link for each attack (docs/TEST_LINKS.md).
 ## 2026-12-29 (late afternoon) - Claude (Opus 5.6): the attack dash with a hidden lock, still off (`dashHit`)
 - **His test:** he hardly noticed the dash, also against real creatures. Measured: only 11% of blows began with one.
 - **New:** he always has somebody in mind, unseen: whoever the stick points at, else the one he is hitting, else the nearest, also behind him. His own lock on wins. The dash begins from a shorter way, glides into the swing without a halt, its golden shadows stay longer. Six straw figures in a ring at -8, 88 (only with the switch).
@@ -241,12 +248,3 @@
 - **Not checked:** a person playing, real FPS, a controller, sound by ear, other heroes, adblock.mjs (its module is missing). Two players: the switch is off there.
 - **Weak:** the villagers are stand-ins (7.5). Lines and voices are missing on purpose.
 - **Next:** his answers (top of docs/TEST_LINKS.md), then Tess's words together with him.
-
-## 2026-12-28 - Claude (Opus 5.6): free recorded sounds by Kenney, on main, off (`freeSounds`)
-- **New:** 67 short recordings (183 KB, CC0) for the hero's steps on five floors, hit, critical, block, swing, dodge, jump, two landings, coins, picking up, gear, house doors and all menus. The old sounds stay as the backup: `sfx('hitNew|hit')`. docs/FREE_SOUNDS.md.
-- **Checked:** loudness of each against the old one, every step within 17 ms of the foot touching the ground (Warrior, Halfstorm), no steps in the air, never the same take twice, crowd limit, every button of free-sounds-test.html on a phone-sized screen, a scripted walk (tools/free-sounds/game.mjs), built too late 0, adblock clean, nothing downloaded with the switch off.
-- **Not checked:** nobody has LISTENED to anything. Safari and Firefox, a controller, two players, heroes other than the Warrior.
-- **Louder than before on purpose:** swing, jump, picking up, gear and clicks were under the music.
-- **Needs owner review, older bugs found on the way, not touched:** 1. On Hoist every jump stops the game (`wall?.blocked is not a function`, js/openCamera/jump.js:72; js/zones/hoist.js line 9 gives `H.rocks` without `blocked` and `nudge`). 2. js/openCamera/fight.js:59 plays hitHeavy with `pitch: 1.28`, which js/audio.js reads as "vary by 128%", so light hits come out at a random speed.
-- **Next:** his answers (top of docs/TEST_LINKS.md).
-

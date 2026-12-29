@@ -240,7 +240,7 @@ export function createDrownedCaptain(env) {
     if (a.kind === 'Q') {
       const q = K.Q;
       if (e.anchor) e.anchor.getWorldPosition(hand); else hand.set(e.g.position.x, 2, e.g.position.z);
-      if (a.stage === 'windup') { if (a.t >= q.windup) { a.stage = 'flight'; a.t = 0; share('throwAnchor'); if (HIS) { const c = inWay(e.g.position.x, e.g.position.z, a.tx, a.tz); if (c) { a.wrap = c; a.tx = c.x; a.tz = c.z; } } return false; }
+      if (a.stage === 'windup') { if (a.t >= q.windup) { a.stage = 'flight'; a.t = 0; share('throwAnchor'); if (HIS) { const c = inWay(e.g.position.x, e.g.position.z, a.tx, a.tz); if (c) { a.wrap = c; a.tx = c.x; a.tz = c.z; } } } return false; }
       if (a.stage === 'flight') {
         const k = Math.min(1, a.t / q.flight);
         tmp.set(hand.x + (a.tx - hand.x) * k, (hand.y + (.6 - hand.y) * k) + 3 * k * (1 - k) + env.groundY(a.tx, a.tz) * k, hand.z + (a.tz - hand.z) * k);
