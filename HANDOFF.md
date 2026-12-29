@@ -5,7 +5,9 @@
 ## 2026-12-29 - Claude (Opus 5.6): the writing rules, docs/WRITING.md, on main
 - **What:** his deep dive on how people talk in film, TV and games: 12 hard rules, a checklist, where each came from. Law for every line, quest and scene.
 - **New tool:** `node tools/quests/voice.mjs [scene or person]` marks chopped lines, punch lines at the end and other habits. 62 of 151 lines on Halfstorm and in Hoist had a mark. It only counts, so read the line out loud too.
-- **Nothing in the game changed.** The mill quest is rewritten as a sample on the branch `mill-lines`, waiting for his yes. After it: the other village quests and Curt's first line, one at a time, each read by him first. **Trudy's scene is his own words, don't touch it.**
+- **In the game:** the mill quest, new from start to end, with his yes. Curt stands at the bottom of the castle road now, 50 m below Orren, beside fallen rocks that hide the mill (`FALLEN` in js/data/land/newvale/things.js), and warns people not to go up. His first line is new, the owner hasn't heard it before it went in.
+- **Next:** the rest of Gus's quest, The Night After, A Place Set for Company, Please Don't Vote for Me, one at a time, each read by him first. **Trudy's scene is his own words, don't touch it.** Then a book of quest ideas: docs/QUEST_IDEAS.md (his wish, Dec 29).
+- **Checked:** the quest checker, Curt's new place in the game with pictures. **Not checked:** the whole mill quest played by a person.
 - **Weak:** hardly any source from the writers of Xenoblade, Tales or The Elder Scrolls themselves.
 ## 2026-12-28 (late night) - Claude (Opus 5.6): eleven fixes from his demo playtest, on main
 - **Done:** docs/EVERSHORE.md, "After his playtest", says what and where. Skull for bosses, Mistralune 15 m tall, Brasscap's rings, slower levels, tougher enemies, dogs only by the castle, solid fallen trees, no outlines on villagers, the stand off the road, Ike waves.

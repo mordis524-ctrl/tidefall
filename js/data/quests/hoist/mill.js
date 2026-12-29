@@ -7,7 +7,7 @@ export const QUESTS = [{
   steps: {
     start: { note: 'Arlo can’t get the sailcloth by himself.', at: 'arlo', talk: 'hm.ask', next: 'bev', zone: 'hoist' },
     bev: { note: 'Talk to Bev at Saffron Mill, out on Halfstorm, west of the meadow.', at: 'bev', talk: 'hm.bev', next: 'curt', zone: 'newBellwake', meanwhile: { arlo: 'Did she shut the window on your hand, too?' } },
-    curt: { note: 'Bev’s son Curt is a guard. He’s outside the castle gate, at the top of the road.', at: 'curt', talk: 'hm.curt', next: 'back', zone: 'newBellwake', meanwhile: { bev: 'Take a good look at him, so you can tell me if he’s been eating.' } },
+    curt: { note: 'Bev’s son Curt is a guard. He’s at the bottom of the castle road, by the fallen rocks. You don’t have to go up to the gate.', at: 'curt', talk: 'hm.curt', next: 'back', zone: 'newBellwake', meanwhile: { bev: 'Take a good look at him, so you can tell me if he’s been eating.' } },
     back: { note: 'Bev is waiting to hear about Curt.', at: 'bev', talk: 'hm.back', zone: 'newBellwake', meanwhile: { curt: 'Just tell her I look at it every day, okay?' } },
     take: { note: 'Bev has gone up on the roof to grease the wheel. The cloth is rolled up beside the storehouse door.', at: CLOTH, near: 2.6, next: 'taken', zone: 'newBellwake' },
   },
@@ -27,7 +27,7 @@ export const SCENES = [
     { who: 'bev', text: 'He can see the mill from up there. So I keep it turning, and that way he knows his mother’s all right.' },
     { who: 'bev', text: 'I’d go see him myself, but my knees won’t make it up that hill. Would you check on him for me? And tell him I’ve still got his blue sweater, if he’s cold.' } ] },
   { id: 'hm.curt', lines: [
-    { who: 'curt', text: 'The castle’s shut. You can knock if you want, but nobody’s going to answer.' },
+    { who: 'curt', text: 'You’re not going up to the castle, are you? It’s shut, and there’s something big asleep in front of the gate.', when: { not: { won: 'orren' } } },
     { who: 'curt', text: 'Wait, my mom sent you? How is she? She forgets to eat when she’s worried, and she’d never tell you that.' },
     { who: 'curt', text: 'I can’t see the mill from here. Part of that ridge came down in the storm, and it’s been in the way ever since. I didn’t know she was still running it at night.' },
     { who: 'curt', text: 'She has to climb up on the roof to fix those sails. She’s been doing that for me this whole time? Look, don’t tell her I can’t see it. Just say I look at it every day. Please.' } ] },
