@@ -2,6 +2,13 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2026-12-29 (afternoon) - Claude (Opus 5.6): more ruins on the home island, the landing at the lamp, on main, off (`homeIsland`)
+- **His walk:** loves the look, wants a few more ruins, also out where it fell. At the top of the stair he stood in the air.
+- **Done:** the landing is a straight strip now, as it is drawn (`side` in js/data/land/northland/tower.js; before, 43 of 1,728 measured spots had no floor, now 0). 6 more old walls, 4 curved pieces of tower, one a ring to walk through, 16 loose blocks (fallen.js in js/data/land/northland/ and js/land/northland/).
+- **Checked by script:** every way on foot, 488 runs with and without a jump: nobody stuck; new stone solid everywhere at foot height; ten runs and jumps at the landing's rail; no errors; built too late 4, the Bag's, as before. Triangles at most 8% more in the views compared.
+- **Not touched:** js/openCamera/jump.js. Whoever jumps onto a wall still slides off.
+- **Not checked:** a person, a controller, real FPS.
+- **Next:** his look, then step 2 of the island.
 ## 2026-12-29 (afternoon) - Claude (Opus 5.6): the new Captain after the owner's test, on main, still off (`newCaptain`)
 - **His test:** likes him and the candles. Too stiff, the hand in his death scene is bent wrong, he walked through the table, wants his own attacks and other pillars.
 - **Done:** candles go out one by one with his health, with smoke and a sound, and never light up again (js/boss/captainHost.js `burning`, `CANDLES.fades`); his way leads around the table (js/boss/acts/captainHost.js). **His entrance is now a film of 12 s** from the owner's two Flow clips (js/boss/captainFilm.js, docs/NEWCAPTAIN.md), first meeting only.

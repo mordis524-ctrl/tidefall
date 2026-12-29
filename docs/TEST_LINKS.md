@@ -32,7 +32,8 @@ Switch `soulDemo`, only in its arena. docs/SOUL_DEMO.md, "Nell's abilities and h
 Switch `homeIsland`. docs/NORTHLAND.md. Empty on purpose: no enemies, no words, the lighthouse door is shut.
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|
-| **Nolan's island** | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&new=nearAll,packHits,lowBlade,homeIsland&fps | 1. Is the size right? 2. Climb the lighthouse: does it feel good, up and down? 3. Is the long sand worth the walk? 4. FPS? | 8.5 | |
+| **Nolan's island** | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&new=nearAll,packHits,lowBlade,homeIsland&fps | 1. Is the size right? 2. Climb the lighthouse: does it feel good, up and down? 3. Is the long sand worth the walk? 4. FPS? | 8.5 | Dec 29: looks good, loves it; wants a few more ruins, also out where it fell (done); stood in the air at the top (fixed); jumping onto walls still open |
+| **More ruins and the landing at the top** (Dec 29, afternoon) | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&new=nearAll,packHits,lowBlade,homeIsland&fps&spot=tongue | 1. Enough ruins, too many? 2. The ring you walk through: camera okay in it? 3. Top of the stair: ever in the air again? 4. FPS? | 8.5 | |
 | **The new old walls and steps** (Dec 29, afternoon) | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&new=nearAll,packHits,lowBlade,homeIsland&fps&spot=home | 1. Do they look like real broken stone? 2. Is the broken arch on the hill good there? 3. Can you get through one anywhere? | 8.5 | |
 
 ## Hoist after his first walk (Dec 29)

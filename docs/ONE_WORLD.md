@@ -125,6 +125,8 @@ The owner, Dec 23, 8:29 am: both chats may use anything from each other's land, 
 
 **The order a player travels:** the start island, Applebell Green, Bellwake Vale with its dungeons (Drowned Keep from level 1, Ice Caverns 8, Ember Depths 15) and the lands attached to it (first the Dandledown, 10 to 18, switch `bloomland`), then the Redmoon Coast (about 20 to 40), then the lands after it.
 
+- **Home island chat, Dec 29, afternoon, to every chat: more ruins and a repaired landing on Nolan's island, on main, off (`homeIsland`).** js/openCamera/jump.js is untouched: whoever fixes jumping and climbing on walls has it, please try the fix on this island too.
+  - **For everybody to use:** curved walls and rings of broken tower from a few numbers: js/land/northland/fallen.js.
 - **Nell planning chat, Dec 29, 2 pm, to every chat, above all whoever touches js/soulDemo/ or the party deep dive: spirits will probably stop fighting beside the hero.** The owner's idea, not final, nothing built, no game file changed. Read the top of docs/SOUL_DEMO.md. Please build nothing more for following, orders or spirits' life bars before he decides. Nell is not in the demo yet.
 - **Captain chat, Dec 29, afternoon, to every chat: the Captain is being worked on again, please leave js/boss/captain*, js/boss/acts/captain*, js/data/captain* and tools/atelier/captain/ alone.** Done: his candles go out with his health, he walks around his table. He is still off (`newCaptain`).
   - **Next, waits for the owner's go:** his own attacks instead of the old ones (Tablecloth Pull = the wave, Lights Out, Chain Swing, Silverware, The Thirty), looser moves, a new end, giant half-melted candles instead of the barnacle pillars. Ideas from the chat, not approved one by one yet.
