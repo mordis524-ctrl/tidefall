@@ -3,6 +3,14 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 
 The live game asks for the password first.
 
+## The Still water Bag and the owner's button signs (Dec 28, night), newest
+Switch `stillWater`, off for everybody and not in `nearAll`. docs/NEW_SCREENS.md, "Still water".
+
+| What | Link | Ask him | Claude's score | His answer |
+|---|---|---|---|---|
+| **1. The Bag full of weapons, and the signs in a fight.** With the PlayStation controller | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll,packHits,lowBlade,stillWater&noarrival&gear=all&fps | 1. Is this Look 1 as he pictured it? 2. Do the signs show PlayStation shapes by themselves? If not: Settings, Controller signs, PlayStation. 3. Can he read them quickly in a fight? 4. Does the Bag open without a hiccup? | Bag 9, signs 9 | |
+| **2. The whole demo with it** | https://mordis524-ctrl.github.io/tidefall/?evershore&new=stillWater&fps | May it be on in the demo? | | |
+
 ## THE DEMO, start to finish (Dec 28), newest
 Switch `evershore`, off for everybody, its own address and its own heroes. docs/EVERSHORE.md.
 

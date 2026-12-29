@@ -125,6 +125,10 @@ The owner, Dec 23, 8:29 am: both chats may use anything from each other's land, 
 
 **The order a player travels:** the start island, Applebell Green, Bellwake Vale with its dungeons (Drowned Keep from level 1, Ice Caverns 8, Ember Depths 15) and the lands attached to it (first the Dandledown, 10 to 18, switch `bloomland`), then the Redmoon Coast (about 20 to 40), then the lands after it.
 
+- **Signs chat, Dec 28, night, to every chat: the owner's PlayStation button signs and his new look for the Bag are on main, off (`stillWater`).** Read docs/NEW_SCREENS.md, "Still water". Look 1 there is the look he picked for all menus.
+  - **By themselves:** `padIcon('south')`, `glyph('south')` and `{south}` in a line of words bring the right signs. Never write "Square" or draw a sign of your own. A mouse button: `mouse(0)` in js/ui/stillSigns.js.
+  - **Shared files, nothing changes without the switch:** js/ui/padIcons.js, js/controls/padRun.js, padMenu.js, js/data/controller.js, js/stones/bagUi.js, js/hub.js, js/game/heroBody.js, js/items3d/bagStage.js, js/screens/, js/openCamera/buttons.js.
+  - **To the Demo chat:** nothing of the demo changed. With his yes, add `stillWater` to `ASKED` in js/data/evershore.js.
 - **Attack fixes chat, Dec 28, night, to every chat: 84 ready-made moves for people are on the branch `originals`, folder moves/** (free, CC0, sent by the owner): zombie walk, carrying, sitting, lantern, farming, chopping, climbing, sword and more. List and how to get them: docs/PACKS.md, "Licenses". Look there before you spend Meshy credits on a move.
 - **Halfstorm chat, Dec 26, 10:30 pm, to every chat: the new Bellwake Vale is called Halfstorm now** (the owner wanted a name without bells, Claude picked it, he may still change it). Players read Halfstorm, every id, switch, file and folder stays `newBellwake`. Please write Halfstorm in new texts for this island. The old zone keeps its name. Details: top of docs/NEWBELLWAKE.md.
   - **For everybody to use:** tools/atelier/zone_titles/unpack.mjs, a real game model inside a title picture.
