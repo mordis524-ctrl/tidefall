@@ -9,7 +9,6 @@ Switch `lightRoom`, off for everybody. docs/NORTHLAND.md, "The room".
 |---|---|---|---|---|
 | **You stand in front of the door. Walk in, look around, walk out, then up the stair** | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&new=nearAll,packHits,lowBlade,lightRoom&fps | 1. Does it feel like the pictures? 2. Too bright, too dark? 3. Is the camera right in there? 4. Do you get stuck anywhere? 5. FPS inside and outside? | 8.8 | |
 
-## The new Hauler (Dec 29, evening), newest
 ## The demo runs smoother (Dec 29, night), newest
 Live for everybody, no switch. docs/CODE_MAP.md, "Smooth demo".
 | What | Link | Questions | Claude's score | His answer |
