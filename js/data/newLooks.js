@@ -238,8 +238,9 @@ export const NEW_MODELS = {
 const sculpt = (model, o) => ({ ...off, model, rig: 'sculpt', ownMoves: true, sculpt: { roar: 1.5, ...o } });
 export const NEW_BOSS = {
   captain: NEW.newCaptain ? sculpt('bossCaptain', { stride: 1.85, melee: { reach: 2.8 }, moves: {          // NEWCAPTAIN: the blows land when they always did. Clips: tools/atelier/captain/moves.py
-    roar: ['roar', 1], melee: ['sweep', .57], Q: ['throw', .8], yank: ['yank', 0, { walks: true }], wrench: ['pull', 1.8, { rate: 1 }], W: ['surge', 2.4], E: ['crew', .53], R: ['broadside', 1.8], salute: ['salute', 0],
-    sweep: ['sweep', .57, { hold: [.30, .40] }], sweepBack: ['sweepback', .57, { hold: [.28, .40] }], chop: ['chop', 1.0, { hold: [.62, .80] }], turn: ['turn', .57, { hold: [.36, .46] }], rise: ['leap', 1.75], chopDown: ['chopdown', .36], pull: ['pull', 1.8, { rate: 1.15 }] } }) :
+    roar: ['roar', 1], melee: ['sweep', .78], Q: ['throw', .8], yank: ['yank', 0, { walks: true }], wrench: ['pull', 1.8, { rate: 1 }], W: ['cloth', 1.6, { hold: [1.0, 1.32] }], E: ['crew', .53], R: ['broadside', 1.8], salute: ['salute', 0],
+    sweep: ['sweep', .78, { hold: [.44, .54] }], sweepBack: ['sweepback', .57, { hold: [.28, .40] }], chop: ['chop', 1.15, { hold: [.80, .93] }], pull: ['pull', 1.8, { rate: 1.15 }],
+    whirl: ['whirl', 1.5, { hold: [.95, 1.3] }], caught: ['caught', .42, { rate: 1 }], pinch: ['pinch', 1.1], rush: ['rush', 0, { walks: true }], cut: ['sweep', .78, { from: .5, rate: 1 }], silver: ['silver', 1.35], serve: ['serve', 3.0] /* HIS OWN ATTACKS: js/boss/captainOwn.js */ } }) :
     sculpt('bossCaptain', { stride: 1.2, melee: { reach: 2.8 }, moves: {
     roar: ['roar', 1], melee: ['attack', .57], Q: ['anchor_throw', .8], yank: ['anchor_yank', 0, { walks: true }], wrench: ['anchor_wrench', 1.8, { rate: 1 }],
     W: ['tide_surge', 2.4], E: ['call_the_crew', .53], R: ['broadside', 1.8], salute: ['salute', 0],

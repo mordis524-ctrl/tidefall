@@ -1,11 +1,13 @@
 // THE DROWNED CAPTAIN'S PROPS: things in his fight that are part of the world, not just effects.
-//  - barnacle columns (real colliders: they block you, enemies and the tide wave)
+//  - barnacle columns (real colliders: they block you, enemies and the tide wave). The new Captain has giant candles instead (js/boss/captainCandles.js)
 //  - his thrown anchor on a chain
 //  - the phase 3 flood water
 // Rules live in js/boss/drownedCaptain.js.
 import * as THREE from 'three';
 import { NEW } from '../data/newLooks.js';
 import { toonOf, outline } from '../core.js';
+import { createCandles } from './captainCandles.js';   // NEWCAPTAIN
+import { LOOK } from '../data/captainOwn.js';
 
 const toon = c => toonOf(new THREE.MeshStandardMaterial({ color: c, roughness: .85 }));
 const MAT = {
@@ -25,10 +27,11 @@ const GEO = {
 };
 
 export function captainProps({ scene, groundY, circles, burst, sfx, makeAnchor }) {
-  const columns = [];
+  const columns = [], candles = NEW.newCaptain ? createCandles({ scene, groundY, burst, sfx }) : null, MELT = candles ? LOOK.candle.melt : .5;          // MELT = the end of its life, no wall anymore
 
   // ---------- barnacle columns ----------
   function column(x, z, r, rise) {
+    if (candles) { const c = { x, z, r: .85, t: 0, rise, life: Infinity, gone: false, collider: { x, z, r: .85 } }; candles.make(c); circles.push(c.collider); columns.push(c); return c; }
     const g = new THREE.Group();
     for (const k of ['base', 'trim', 'shaft', 'top']) { const m = new THREE.Mesh(GEO[k], MAT[k]); m.castShadow = true; g.add(m); }
     g.children[3].rotation.y = Math.random() * 6;
@@ -49,10 +52,10 @@ export function captainProps({ scene, groundY, circles, burst, sfx, makeAnchor }
     burst(x, .4, z, new THREE.Color(.5, 1.6, 1.4), 14); sfx('land');
     columns.push(c); return c;
   }
-  function crumble(c) {
-    if (c.gone) return; c.gone = true; c.life = c.t + .5;
+  function crumble(c, dx, dz) {          // dx, dz = which way the blow goes
+    if (c.gone) return; c.gone = true; c.life = c.t + (candles ? 1.1 + MELT : .5); if (candles) candles.fell(c, dx ?? Math.random() - .5, dz ?? Math.random() - .5);
     const i = circles.indexOf(c.collider); if (i >= 0) circles.splice(i, 1);
-    burst(c.x, 1.2, c.z, new THREE.Color(.9, .9, 1), 18); sfx('shatter');
+    if (!candles) burst(c.x, 1.2, c.z, new THREE.Color(.9, .9, 1), 18); sfx('shatter');
   }
 
   // ---------- thrown anchor + chain ----------
@@ -105,10 +108,10 @@ export function captainProps({ scene, groundY, circles, burst, sfx, makeAnchor }
   }
   // SPEED: a column, the chain and the flood, drawn once under the loading screen (js/game/warmFight.js)
   function warm() {
-    const n = columns.length, c = column(0, 0, .7, 1); columns.length = n; const i = circles.indexOf(c.collider); if (i >= 0) circles.splice(i, 1);
+    const n = columns.length, wax = candles?.warm(), c = candles ? { g: new THREE.Group() } : column(0, 0, .7, 1); columns.length = n; const i = circles.indexOf(c.collider); if (i >= 0) circles.splice(i, 1);
     c.g.position.set(0, -60, 0); throwAnchor(); thrown.a.position.set(0, -60, 0); const l = thrown.links; l.setMatrixAt(0, new THREE.Matrix4().makeTranslation(0, -60, 0)); l.instanceMatrix.needsUpdate = true;
     startFlood(1, 1); flood.m.position.y = -60; for (const o of [c.g, thrown.a, flood.m]) o.traverse(m => { m.frustumCulled = false; });
-    return () => { scene.remove(c.g); stowAnchor(); thrown.a.traverse(m => { m.frustumCulled = true; }); stopFlood(); };
+    return () => { wax?.(); scene.remove(c.g); stowAnchor(); thrown.a.traverse(m => { m.frustumCulled = true; }); stopFlood(); };
   }
   function stopFlood() { if (!flood) return; scene.remove(flood.m); flood.m.geometry.dispose(); flood.mat.dispose(); flood = null; }
   const inFlood = (x, z) => !!flood && flood.t > flood.rise * .5 && Math.abs(x) < flood.half && Math.abs(z) < flood.half;
@@ -116,6 +119,10 @@ export function captainProps({ scene, groundY, circles, burst, sfx, makeAnchor }
   function update(dt) {
     for (let i = columns.length - 1; i >= 0; i--) {
       const c = columns[i]; c.t += dt;
+      if (candles) {
+        if (!c.gone && c.t >= c.life - MELT) { c.gone = true; candles.out(c); const j = circles.indexOf(c.collider); if (j >= 0) circles.splice(j, 1); }
+        candles.frame(c, dt, c.gone ? Math.max(0, Math.min(1, (c.t - (c.life - MELT)) / MELT)) : 0); if (c.t >= c.life) { candles.drop(c); columns.splice(i, 1); } continue;
+      }
       const s = c.r / .7, up = Math.min(1, c.t / c.rise), e = 1 - (1 - up) ** 3;
       let y = groundY(c.x, c.z) - 3.6 * s * (1 - e);
       // time is up: it sinks, and its wall goes with it (the wall used to stay behind, unseen, for the rest of the fight)
@@ -130,8 +137,8 @@ export function captainProps({ scene, groundY, circles, burst, sfx, makeAnchor }
     }
   }
   function clear() {
-    for (const c of columns) { const i = circles.indexOf(c.collider); if (i >= 0) circles.splice(i, 1); scene.remove(c.g); }
+    for (const c of columns) { const i = circles.indexOf(c.collider); if (i >= 0) circles.splice(i, 1); if (candles) candles.drop(c); else scene.remove(c.g); }
     columns.length = 0; stowAnchor(); stopFlood();
   }
-  return { column, crumble, columns, placeAnchor, stowAnchor, startFlood, stopFlood, inFlood, warm, update, clear };
+  return { column, crumble, columns, candles, makeAnchor, placeAnchor, stowAnchor, startFlood, stopFlood, inFlood, warm, update, clear };
 }
