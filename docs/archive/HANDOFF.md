@@ -2,6 +2,12 @@
 
 Search this file, never read it whole. Newest on top.
 
+## 2026-12-26 (late night) - Claude (Opus 5.6): the new Drowned Keep after the owner's walk, on main, off (`newKeep`)
+- **Built, all nine points:** the Captain sits at his table with his back to you, seen from the Lookout too. An evening sea with something huge far out. Doorways solid from both sides. Water down the steps. A statue of the Lightkeeper. The toll house closed. No circle around him. No chest and no portal, bosses drop their loot. The big gate opens after the Tollkeeper and leads outside.
+- **Live for everybody:** boss videos are skipped by holding Space or X for a second, no longer by a press.
+- **Checked:** all scripts in tools/deep/, both walks with both bosses, no effect built in play, pictures 606,000 triangles at most. The old Keep and the Dandledown load nothing of it. **Not checked:** a person, real FPS, a real controller, adblock.mjs (its module is missing).
+- **Weak:** an egg window can cover the loot. The stair up to the gate may be long after a boss.
+- **Next:** his second walk (top of docs/TEST_LINKS.md). Then step 3 in a new chat: enemies, chests, blacksmith and key, the fall, boss doors that open on a button. Notes: docs/NEWKEEP.md.
 ## 2026-12-26 (10:30 pm) - Claude (Opus 5.6): Halfstorm (was the new Bellwake Vale): name, title card, cliffs, dandelions, a draft opening, on main, off (`newBellwake`)
 - **His walk, 8:36 pm, fixed:** grass that showed through cracks in the cliffs (grass-capped boulders stuck in the wall, lawn behind it), moss that "grew" when he came closer, dandelions that floated. Four small islands now climb to the Dandledown.
 - **New name, he let Claude pick:** Halfstorm. Only what players read changed, every id stays `newBellwake`. His idea for the card: storm on top, pink below (place_halfstorm.py).

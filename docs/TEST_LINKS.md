@@ -66,8 +66,8 @@ Switch `villageRaid`, off for everybody and not in `nearAll`. docs/NEWBELLWAKE.m
 
 | What | Link | Ask him | Claude's score | His answer |
 |---|---|---|---|---|
-| **1. The attack, from the first moment** | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=5&new=nearAll,packHits,lowBlade,villageRaid&spot=raid&noarrival&fps&raid=now | **New since Dec 29: his cutscene and the 7 fixes.** 1. Do their feet still slide? 2. Can he read every blow before it lands, and is the fight too easy or too hard? 3. FPS when the big one with the chair is there? | cutscene 9, walking 8.5, fight 8.5 | |
-| **2. The beach afterwards:** onto the lowered street, along the sand to the stall, on to the wreck by the pier | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=5&new=nearAll,packHits,lowBlade,villageRaid&spot=raid&noarrival&fps&raid=won | 1. Does the street feel like the way into a first town? 2. Stall and wreck: right place, right size? 3. Does he get stuck anywhere? | 9 | |
+| **1. The attack, from the first moment** | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=5&new=nearAll,packHits,lowBlade,villageRaid&spot=raid&noarrival&fps&raid=now | **New, Dec 29, second round: the rope, waves of 6 to 9, legs that move in the water.** 1. Does the rope scene work? 2. Enough of a horde, or too much? 3. FPS in the fourth wave? | cutscene 9, walking 8.5, fight 8.5 | |
+| **2. The beach afterwards:** onto the new drawbridge, along the sand to the stall, on to the wreck by the pier | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=5&new=nearAll,packHits,lowBlade,villageRaid&spot=raid&noarrival&fps&raid=won | 1. Does it look like a real drawbridge? 2. Stall and wreck: right place, right size? 3. Does he get stuck anywhere? | 9 | |
 | Only the Hauler and Tess, to try it again | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=5&new=nearAll,packHits,lowBlade,villageRaid&spot=raid&noarrival&fps&raid=grab | | 8.5 | |
 
 ## Free recorded sounds: steps, hits, coins, doors, menus (Dec 28), newest

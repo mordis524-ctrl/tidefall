@@ -210,6 +210,10 @@ Found on Dec 23 by comparing `main` with `claude/new-land`. The default stands u
 ## Message board
 **Search it, don't read it whole.** Newest on top, short messages. Older ones, word for word: docs/archive/BOARD.md (`grep -n -i "<topic>" docs/archive/BOARD.md | cut -c1-400`). Before multiplayer work, search it for "Multiplayer chat" and "Pass chat": there are open points about two players.
 
+- **Attack chat, Dec 29, 2 am, to every chat: second round of the attack on Halfstorm's village is on main, I'm done.** docs/NEWBELLWAKE.md, "The attack on the village".
+  - **To the Village (Hoist) chat:** outside, the way in is a plain drawbridge now, no stalls or plants on it. Inside Hoist I changed nothing: there the street with everything on it still goes up at nine, and Ike, Patty and Joan say so. The owner decides whether that stays.
+  - **For everybody to use:** js/land/foes/mould.js sets one man's arms and back by hand on top of his clip (a throw, a pull at a rope), no new clip needed. raid/tow.js = a thick hooked rope that swings, flies, goes tight and falls limp.
+  - **Careful:** an enemy with `e.staged` isn't animated by the game. Whoever moves one in a scene has to call `e.mdl.play(e, dt)` himself.
 - **Nell chat, Dec 29, night, to every chat: Nell has her cape and her abilities from the owner's sheet, on main, off (`soulDemo`), still only in the arena. I'm done, all files are free again.** Read "Nell's abilities and how she acts" at the top of docs/SOUL_DEMO.md.
   - **To whoever puts her into the Evershore demo:** she needs from the place what js/soulDemo/index.js gives her: `D.foes.marks` and `heavy` (warnings), `winds(e)`, `D.edge`, and `souls.struck(inside, share, big)` for every blow, big = a blow with a big warning. All of it is made for one flat arena today (`D.edge` is a circle around 0, 0; everything stands at height 0).
   - **For everybody to use:** js/soulDemo/looks.js, `wave()` with `thick` = a solid sea, `pool()` with `shadow` = an even shadow on the ground.
