@@ -2,7 +2,7 @@
 // along cliffs, in the cave and at the sea.  node tools/open/newvalewalk.mjs [roads,jumps,sea,cave]      THREE_DIR=<node_modules/three>
 import { open } from '../speed/harness.mjs'; import path from 'path'; import { fileURLToPath } from 'url';
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'), want = (process.argv[2] || 'roads,jumps,sea,cave').split(','); let bad = 0; const ok = (t, y, more = '') => { if (!y) bad++; console.log((y ? 'ok   ' : 'FAIL ') + t, more); };
-const G = await open(REPO, '?play&zone=newBellwake&lvl=10&new=nearAll,newBellwake&noarrival', { w: 640, h: 360 }), ev = (f, a) => G.p.evaluate(f, a); await G.load(400);
+const G = await open(REPO, '?play&zone=newBellwake&lvl=10&new=' + (process.env.NEW || 'nearAll,newBellwake') + '&noarrival', { w: 640, h: 360 }), ev = (f, a) => G.p.evaluate(f, a); await G.load(400);
 await ev(async () => { window.__draw = false; const I = await import('/js/game/index.js'), M = await import('/js/controls/moveKeys.js'), O = tfOpen, land = O.land, H = O.H; const N = await import('/js/data/land/newvale/land.js'); window.W = { I, M, O, H, land, N };
   // he runs along a line of points with the camera behind him. What is written down: seconds, how near the camera had to come, whether it was ever inside something
   W.run = (P, under) => { const p = O.P; tfLand.go(P[0][0], P[0][1], under); for (let i = 0; i < 4; i++) __pump(); let i = 1, n = 0, still = 0, x = p.x, z = p.z, near = 0, all = 0, least = 99, inside = 0, turn = 0, jerk = 0, was = null, yaw = O.yawTo(P[1][0], P[1][1]); O.rig.look(yaw, 13); O.rig.reset(); const where = [];

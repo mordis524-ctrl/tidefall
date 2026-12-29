@@ -4,6 +4,7 @@
 //   step('models', .4)    40% of that stage is done                     place(name)     the name of the place over the bar
 //   finish({ sound })     the game is ready: the screen leaves, or on a first visit without sound asks for one click (js/game/start.js)
 //   up()                  still covering: nothing in the game may move yet         waiting()   ready, only the click is missing
+//   locked()              the title's menu lies ready behind the screen, but nobody may use it yet: keys are stopped here, the controller in js/controls/padRun.js
 //   coverUntil(ready)     from the game back to the title (js/title/titleScene.js)
 //   leave(name)           on the way to another place (js/travel.js)
 // Loaded before everything else: it may import nothing big.
@@ -26,6 +27,17 @@ let arrived = 0;   // models and pictures load from the start, beside everything
 export function models(share) { arrived = share; if (k >= STAGES.game[1]) step('models', share); }
 export const up = () => state === 'up' || state === 'gate';
 export const waiting = () => state === 'gate';
+// LOCKED (the owner, Dec 28: "you shouldn't be able to move around on it"): from the first picture until the screen has faded away. Only where a menu lies behind it, so a zone's title can still be skipped and the co-op lobby, which stands in front, still works
+let menuBehind = TITLE; const early = new Set();
+export const locked = () => menuBehind && !!el && state !== 'gone' && !(state === 'gate' && el.classList.contains('go')) && !doc.getElementById('coopLobby');
+if (el) {
+  addEventListener('keydown', e => {
+    if (!locked()) { if (!e.repeat) early.delete(e.code); else if (early.has(e.code)) { e.preventDefault(); e.stopImmediatePropagation(); } return; }          // a key still held from before does nothing until it is pressed again
+    if (state === 'gate' || e.ctrlKey || e.metaKey || e.altKey || /^F\d+$/.test(e.key) || !(e.target === doc.body || e.target === doc.documentElement || e.target.closest?.('.screen'))) return;          // the browser's own keys, and a message in front ("Try again")
+    early.add(e.code); e.preventDefault(); e.stopImmediatePropagation(); if (e.isTrusted) dispatchEvent(new Event('tf-begin'));          // it still counts as the first touch that lets sound play
+  }, true);
+  addEventListener('keyup', e => { early.delete(e.code); }, true);
+}
 export function place(name) { if (el && !TITLE && state === 'up' && !part('.ldPlace').textContent) part('.ldPlace').textContent = name || ''; }
 
 const LOADING_LINES = doc.documentElement.classList.contains('evershore') ? DEMO_LINES : ALL_LINES;   // EVERSHORE
@@ -61,7 +73,7 @@ export function finish({ sound = true, ask = true } = {}) {
 }
 /** Back to the title from inside the game: its still stands there until the live one is drawn. */
 export function coverUntil(ready) {
-  if (!el || up() || state === 'leaving') return; state = 'up'; k = 0;
+  if (!el || up() || state === 'leaving') return; state = 'up'; k = 0; menuBehind = true;
   el.className = 'quiet'; el.style.cssText = 'transition:none'; doc.body.append(el); const t0 = Date.now();
   (function look() { if (state !== 'up') return; if (ready() || Date.now() - t0 > 15000) { el.style.cssText = ''; fade(); } else setTimeout(look, 50); })();
 }

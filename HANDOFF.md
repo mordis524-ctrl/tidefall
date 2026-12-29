@@ -10,6 +10,17 @@
 - **Corrected by the owner: not every soul is someone who drowned.** Story document and docs/SOUL_DEMO.md.
 - **Checked:** tools/souls/rules.mjs, check.mjs, bot.mjs (88 to 96 s a fight, before 75 to 86), pretend controller, `?evershore` starts, plain game unchanged. **Not checked:** a real controller, real FPS, a person.
 - **Next:** his answers. Then his voice for the orders, a short scene for one ultimate. **Souls aren't in the Evershore demo itself yet,** only in the arena.
+## 2026-12-28 (night) - Claude (Opus 5.6): cliffs with real shape, and the new Keep's halls dressed, on main, both off (`softCliffs`, `keepDress`)
+- **New:** the pieces of cliff of Halfstorm, Hoist and the Dandledown sculpted anew, with new paint and softer feet (docs/SOFT_CLIFFS.md). The Keep's halls: lit windows, puddles, kelp, coral, chests, one big thing for each hall (docs/NEWKEEP.md, "The halls dressed"). Enemies, bosses and doors untouched.
+- **Checked by script:** the whole demo with both on, both bosses, to the thank-you. Halfstorm's roads and jumps. Built too late 0 in all four places. Rock in his body in 161 pictures of the push test (385 before), camera 163 (182 before). Keep: both walks, no holes.
+- **Cost:** Halfstorm about 5 to 15% more triangles, Keep middle 489,000, most 717,000. **Not checked:** a person playing, real FPS, a controller.
+- **Older, not mine:** tools/deep/after.mjs stops at the Tollkeeper's door, also without these switches (the door opens with the button now).
+- **Weak:** the Keep's shaft, stairs and passages are as bare as before. In the push test he hung in the air 5 times out of 902 (2 before).
+- **Next:** his answers (top of docs/TEST_LINKS.md). The hero's new look comes from another chat.
+
+## 2026-12-28 (10:30 pm) - Claude (Opus 5.6): the title's menu is locked until the loading screen is gone, on main, live
+- **He said** one can already pick a name while it loads. Keys and the controller reached the menu behind the screen; mashing them even made a hero and started the game. **Now** both are stopped until the screen has faded (`locked()` in js/ui/loading.js, js/controls/padRun.js). A key held from before does nothing. It loads as early as before.
+- **Checked:** tools/open/loadlock.mjs on the demo and the normal title, with "Click to begin" too, naming a hero afterwards. The old version fails it. **Not checked:** a real controller, the co-op lobby (it is left out of the lock).
 
 ## 2026-12-28 (10 pm) - Claude (Opus 5.6): the Still water menus are ON in the demo and in `nearAll`, on main, live
 - **His go, Dec 28, 9:46 pm.** The demo (`?evershore`): `newScreens`, `stillWater`, `lowBlade`, `freeSounds` (`ASKED` in js/data/evershore.js). `nearAll`: `stillWater`, which brings `newScreens`. The plain game is unchanged. One off again: `&old=stillWater`.
@@ -247,31 +258,3 @@
 - **My picks, the owner may change them:** which pieces are "own" to their land, homes of 6 x 6 m.
 - **Next:** the owner sends the homes from ChatGPT: check that they really stack, then put them in like the boatbuilder's house (docs/PACKS.md). Also waiting: the Kiln House (calmer door and fish, smoke, fish that sway), he has the files.
 
-## 2026-12-26 (evening) - Claude (Opus 5.6): the new Bellwake Vale, step 2 of 3, the beauty, on main, off (`newBellwake`)
-- **Built, all of the plan:** real cliffs, trees, flowers, water and sky, castle, gate, mill, bridges, boats. The Drowned Keep is the whole northwest cliff, the sea stands at its foot. Cave, grotto and the hollow behind the top waterfall are carved rock. The village is a shell in a cove. A first look with the title card, once per hero. **Read docs/NEWBELLWAKE.md.**
-- **New for every land:** the mason's kit in tools/atelier/newvale/ (stone buildings and ruins from Blender), cave carving there too, dead ends in js/land/tunnels.js (`cap`), leaks.mjs runs in lands without camps.
-- **Measured:** 90 random views, middle 632,000 triangles, heaviest 999,000 (Dandledown 781,000 and 1,068,000). built.mjs 0, leaks.mjs flat, every road and cave run by script, 540 jumps, no errors. The old Bellwake and the Dandledown load as before.
-- **Not checked:** a person, real FPS, controller, two players, adblock.mjs (its module is missing).
-- **Weak:** quiet without creatures, far cliffs are simpler, the crystal caps look like mushrooms from far away, no sounds. Score 8.5.
-- **Next:** he played it (5:32 pm): one more pass first, holes in the cliffs, more wow, darker castle, new first look. docs/NEWBELLWAKE.md, "His walk through step 2".
-
-## 2026-12-26 (6 pm) - Claude (Opus 5.6): the new Drowned Keep, step 1 of 3, the shape in plain gray, on main, off (`newKeep`)
-- **New:** one shaft 36 m wide and 75 m deep, seven halls around it, cells, Lookout, flooded cellar, three secrets, doors, both bosses, today's enemies. Alone, only the Warrior. **Read docs/NEWKEEP.md**, "Step 1, as it is built".
-- **New for every dungeon:** js/runs/deep/floors.js, floors above each other.
-- **Not too heavy:** the building has 30,600 triangles, a picture 350,000 at most (today's Keep 843,000).
-- **Checked:** tools/deep/ (real keys from the tower to the Tollkeeper, both side paths, falls, no holes, falling in a fight), built.mjs 0, adblock.mjs all good. Old Keep and new Bellwake still pass their own walks, nobody loads the new files without the switch. **Not checked:** a person, real FPS, a controller.
-- **My picks, ask him:** what a fall down the shaft does; the Captain can be met before the Lock past the Lookout.
-- **Next:** his answers (top of docs/TEST_LINKS.md), first the strip of beach. Then step 2, the beauty, in a new chat.
-
-## 2026-12-26 (4:30 pm) - Claude (Opus 5.6): the boatbuilder's house (ChatGPT's sculpt) is a village piece, on main, off (`boatbuilder`)
-- **New:** `V.make('boatbuilder')`, 315 KB (was 3.5 MB), every color changeable, doors on hinges, solid walls, one can walk around the boat inside. Test piece in the Dandledown behind the switch. Details and how the next house goes in: docs/PACKS.md, "A sculpted house". Score 9.
-- **Cottages:** their wood is warmer now, to match (js/data/packVillage.js). They are in no land yet.
-- **ChatGPT:** new sheet for houses, docs/SCULPT_HOUSE.md. His rule: no prompt for ChatGPT may send it into this repo (AGENTS.md). docs/CHATGPT_JOB.md is out of date.
-- **Checked:** tools/open/house.mjs (in, around the boat, out, 47 runs at the walls, camera), nothing of it loads with the switch off except two small data files. **Not checked:** a person, real FPS, adblock.mjs (its module is missing).
-- **Weak:** the big doors can't shut. built.mjs says 2 with the switch on, but the same without the house: it comes from starting at another place in the Dandledown (the hero's skin), not from the house.
-- **Next:** his answers (docs/TEST_LINKS.md), then ChatGPT's next house.
-
-## 2026-12-26 (3:40 pm) - Claude (Opus 5.6): the new Drowned Keep is planned, no game file changed
-- **The owner likes the layout.** One deep shaft inside Bellwake's northwest cliff with halls around it. Sizes, heights, his words, what is open: docs/NEWKEEP.md.
-- **Found on the way:** the game knows one floor per spot, so the halls stand around the shaft, not above each other. Only the shaft needs several floors.
-- **Next:** step 1, the shape, in a new chat. First the plain shaft and its speed.

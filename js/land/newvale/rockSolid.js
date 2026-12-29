@@ -1,10 +1,20 @@
 // THE NEW BELLWAKE VALE: where there is rock, exactly as it is drawn. Pure, runs in node. The land itself only knows heights, but the sculpted cliffs stand out in front of them by up to four meters:
 // whoever walks, jumps or looks (the camera) asks here, so nobody gets into a wall. Every piece is asked in its own space through a small picture of depths (rockShapes.js, tools/land/bakeRockShapes.mjs).
 // The pictures in cliffs.js use the same places (kindOf, screeAt, boulderAt), so what is drawn and what is solid can't drift apart.
-import { SHAPES, SHUT } from '../../data/land/newvale/rockShapes.js';
+import { NEW } from '../../data/newLooks.js';
+import { unsunk } from '../../data/softCliffs.js';
+import { SHAPES as SOFT } from '../../data/land/newvale/rockShapesSoft.js';          // SOFTCLIFFS: the cliffs sculpted anew stop hero and camera where THEY stand
+import { SHAPES as OLD, SHUT } from '../../data/land/newvale/rockShapes.js';
 import { CLIFFS, SCREE } from '../../data/land/newvale/rocks.js';
 import { BOULDERS } from '../../data/land/newvale/things.js';
 
+export function neighbors(L) {          // who stands next to whom, and how far is he turned? [left, right], 9 = nobody: the light runs on from one to the other
+  const end = (c, e) => [c[0] + e * .5 * c[8] * Math.cos(c[6]), c[2] - e * .5 * c[8] * Math.sin(c[6])], ends = L.flatMap((c, i) => [-1, 1].map(e => [...end(c, e), i, e])), cells = new Map(), key = (x, z) => Math.floor(x / 5) + ',' + Math.floor(z / 5), out = L.map(() => [9, 9]);
+  for (const q of ends) { const k = key(q[0], q[1]); if (!cells.has(k)) cells.set(k, []); cells.get(k).push(q); }
+  for (const [x, z, i, e] of ends) { let best = 5.4; for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (const q of cells.get(key(x + a * 5, z + b * 5)) || []) { if (q[3] === e || q[2] === i) continue; const c = L[i], n = L[q[2]], d = Math.hypot(q[0] - x, q[1] - z) + .05 * Math.abs(n[4] - c[4]), turn = Math.atan2(Math.sin(n[6] - c[6]), Math.cos(n[6] - c[6])); if (d < best && Math.abs(turn) < 1.7 && n[1] > c[4] + 1 && c[1] > n[4] + 1) { best = d; out[i][e < 0 ? 0 : 1] = turn; } } }
+  for (const [i, o] of out.entries()) if (L[i][7] > 5) for (const e of [0, 1]) if (o[e] === 9) o[e] = 8.5;          // SOFTCLIFFS: only the low end of a row goes down into the ground (js/land/softCliffs.js), a tall one stands
+  return out;
+}
 export const kindOf = (c, i) => { const h = c[7]; return c[9] ? ['stepA', 'stepB'][i % 2] : h > 17.5 ? ['hugeA', 'hugeB', 'hugeC'][(i * 7 + (i >> 2)) % 3] : h > 10 ? ['tallA', 'tallB', 'tallC'][(i * 5 + (i >> 1)) % 3] : ['cliffA', 'cliffB', 'cliffC'][(i * 7 + (i >> 2)) % 3]; };
 // a place as 12 numbers: the three columns of its turn and size, then where it stands
 export const wallAt = ([x, y, z, fx, fy, fz, w, , wide]) => { const s = Math.sin(w), c = Math.cos(w); return [c * wide, 0, -s * wide, x - fx, y - fy, z - fz, s, 0, c, fx, fy, fz]; };
@@ -13,6 +23,7 @@ const tipped = (m, ax, az, t) => { const c = Math.cos(t), s = Math.sin(t), k = 1
 export const screeAt = ([x, z, y, s, a], i) => [['screeB', 'screeA', 'screeC', 'screeB'][i % 4], tipped(turned(i * 2.4, s * 1.15, s * (.95 + .5 * ((i * 7) % 5) / 5), s * 1.15, x, y - .38 * s, z), Math.cos(a), -Math.sin(a), -.22)];
 export const boulderAt = ([x, z, s, a], i, y) => [['rockA', 'rockB', 'rockC', 'rockD'][i % 4], turned(a, s, s, s, x, y - .12 * s, z)];
 
+const SHAPES = NEW.softCliffs ? { ...OLD, ...SOFT } : OLD;
 const shapes = Object.fromEntries(Object.entries(SHAPES).map(([k, [na, nb, a0, a1, b0, b1, lo, hi, pic]]) => { const s = atob(pic), D = new Float32Array(na * nb); for (let i = 0; i < D.length; i++) { const v = s.charCodeAt(i); D[i] = v ? lo + (v - 1) / 254 * (hi - lo) : -99; } return [k, { na, nb, a0, a1, b0, b1, lo, hi, D }]; }));
 function read(S, a, b) {          // between the four nearest cells, those with nothing in them left out
   const u = (a - S.a0) / (S.a1 - S.a0) * S.na - .5, v = (b - S.b0) / (S.b1 - S.b0) * S.nb - .5; if (u < -.5 || v < -.5 || u > S.na - .5 || v > S.nb - .5) return -99; const i = Math.min(S.na - 2, Math.max(0, Math.floor(u))), j = Math.min(S.nb - 2, Math.max(0, Math.floor(v))), f = Math.min(1, Math.max(0, u - i)), g = Math.min(1, Math.max(0, v - j)); let t = 0, w = 0;
@@ -20,15 +31,15 @@ function read(S, a, b) {          // between the four nearest cells, those with 
 }
 export function createRocks(groundAt) {
   const CELL = 4, cells = new Map(), key = (i, j) => i * 4096 + j, all = [];
-  const add = (k, m, wall) => { const S = shapes[k], det = m[0] * (m[4] * m[8] - m[5] * m[7]) - m[3] * (m[1] * m[8] - m[2] * m[7]) + m[6] * (m[1] * m[5] - m[2] * m[4]), q = [m[4] * m[8] - m[7] * m[5], m[6] * m[5] - m[3] * m[8], m[3] * m[7] - m[6] * m[4], m[7] * m[2] - m[1] * m[8], m[0] * m[8] - m[6] * m[2], m[6] * m[1] - m[0] * m[7], m[1] * m[5] - m[4] * m[2], m[3] * m[2] - m[0] * m[5], m[0] * m[4] - m[3] * m[1]].map(v => v / det);
+  const add = (k, m, wall, ends) => { const S = shapes[k], det = m[0] * (m[4] * m[8] - m[5] * m[7]) - m[3] * (m[1] * m[8] - m[2] * m[7]) + m[6] * (m[1] * m[5] - m[2] * m[4]), q = [m[4] * m[8] - m[7] * m[5], m[6] * m[5] - m[3] * m[8], m[3] * m[7] - m[6] * m[4], m[7] * m[2] - m[1] * m[8], m[0] * m[8] - m[6] * m[2], m[6] * m[1] - m[0] * m[7], m[1] * m[5] - m[4] * m[2], m[3] * m[2] - m[0] * m[5], m[0] * m[4] - m[3] * m[1]].map(v => v / det);
     let X0 = 1e9, X1 = -1e9, Z0 = 1e9, Z1 = -1e9, Y0 = 1e9, Y1 = -1e9; for (const a of [S.a0, S.a1]) for (const b of [S.b0, S.b1]) for (const c of wall ? [-1.2, S.hi] : [S.lo, S.hi]) { const [p, r, t] = wall ? [a, b, c] : [a, c, b], x = m[0] * p + m[3] * r + m[6] * t + m[9], y = m[1] * p + m[4] * r + m[7] * t + m[10], z = m[2] * p + m[5] * r + m[8] * t + m[11]; X0 = Math.min(X0, x); X1 = Math.max(X1, x); Y0 = Math.min(Y0, y); Y1 = Math.max(Y1, y); Z0 = Math.min(Z0, z); Z1 = Math.max(Z1, z); }
-    const o = { S, q, x: m[9], y: m[10], z: m[11], wall, y0: Y0, y1: Y1, box: [X0, Z0, X1, Z1], wide: wall ? Math.hypot(m[0], m[2]) : Math.hypot(m[0], m[1], m[2]) }; all.push(o); for (let i = Math.floor((X0 - .6) / CELL); i <= Math.floor((X1 + .6) / CELL); i++) for (let j = Math.floor((Z0 - .6) / CELL); j <= Math.floor((Z1 + .6) / CELL); j++) { const n = key(i, j); if (!cells.has(n)) cells.set(n, []); cells.get(n).push(o); } };
-  CLIFFS.forEach((c, i) => add(kindOf(c, i), wallAt(c), true)); SCREE.forEach((c, i) => add(...screeAt(c, i), false)); BOULDERS.forEach((c, i) => add(...boulderAt(c, i, groundAt(c[0], c[1])), false));
+    const o = { S, ends, q, x: m[9], y: m[10], z: m[11], wall, y0: Y0, y1: Y1, box: [X0, Z0, X1, Z1], wide: wall ? Math.hypot(m[0], m[2]) : Math.hypot(m[0], m[1], m[2]) }; all.push(o); for (let i = Math.floor((X0 - .6) / CELL); i <= Math.floor((X1 + .6) / CELL); i++) for (let j = Math.floor((Z0 - .6) / CELL); j <= Math.floor((Z1 + .6) / CELL); j++) { const n = key(i, j); if (!cells.has(n)) cells.set(n, []); cells.get(n).push(o); } };
+  const next = NEW.softCliffs && neighbors(CLIFFS); CLIFFS.forEach((c, i) => add(kindOf(c, i), wallAt(c), true, next && next[i])); SCREE.forEach((c, i) => add(...screeAt(c, i), false)); BOULDERS.forEach((c, i) => add(...boulderAt(c, i, groundAt(c[0], c[1])), false));
   // is (x, y, z) in the rock, or nearer to it than `skin`?
   function inside(x, y, z, skin = 0) {
     const L = cells.get(key(Math.floor(x / CELL), Math.floor(z / CELL))); if (!L) return false;
     for (const o of L) { if (y < o.y0 - skin || y > o.y1 + skin) continue; const q = o.q, dx = x - o.x, dy = y - o.y, dz = z - o.z, a = q[0] * dx + q[1] * dy + q[2] * dz, b = q[3] * dx + q[4] * dy + q[5] * dz, c = q[6] * dx + q[7] * dy + q[8] * dz, S = o.S;
-      if (o.wall) { if (c < -1.2 || c > S.hi + skin) continue; const e = skin / o.wide, A = a < S.a0 && a > S.a0 - e ? S.a0 : a > S.a1 && a < S.a1 + e ? S.a1 : a; if (c < read(S, A, b) + skin) return true; }
+      if (o.wall) { if (c < -1.2 || c > S.hi + skin) continue; const e = skin / o.wide, A = a < S.a0 && a > S.a0 - e ? S.a0 : a > S.a1 && a < S.a1 + e ? S.a1 : a; if (c < read(S, A, o.ends ? unsunk(A, b, o.ends) : b) + skin) return true; }
       else { const e = skin / o.wide; if (a < S.a0 - e || a > S.a1 + e || c < S.b0 - e || c > S.b1 + e) continue; const r = Math.hypot(a, c), k = r > e ? (r - e) / r : 0, t = Math.max(read(S, a * k, c * k), read(S, a, c)); if (t > -90 && b < t + e * .7) return true; } }
     return false;
   }

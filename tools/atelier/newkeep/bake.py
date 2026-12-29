@@ -7,14 +7,14 @@ OUT = os.path.abspath(os.path.join(KEEPDIR, '../../../assets/models/blender/newk
 hx = lambda h: (np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)]) / 255) ** 2.2
 LIGHT = dict(sky=hx('#e2e4ee') * .8, sun=hx('#ffd3a0') * .8, sunAt=(248, 43), window=hx('#bfe4ff') * 3.4, fire=hx('#ffa558') * 4.2, water=hx('#4fd6d8') * .62,
              high=hx('#c8c8d6') * .34, mid=hx('#a4a9c8') * .36, low=hx('#6a9ab8') * .42)          # the last three: what is left in the darkest corner, by depth, so that a blow can always be read
-PANE = dict(deep=hx('#7ff0e2') * 2.6, day=hx('#ffe2b0') * 2.6)
+PANE = dict(deep=hx('#7ff0e2') * 2.6, day=hx('#ffe2b0') * 2.6, dusk=hx('#ffa565') * 8.5, abyss=hx('#5fe6e0') * 4.6)          # dusk, abyss: the windows of KEEPDRESS, above and below the sea
 def palette():
     js = f"import('file://{os.path.abspath(os.path.join(KEEPDIR, '../../../js/data/land/newvale/buildings.js'))}').then(m=>console.log(JSON.stringify({{...m.TINTS,...m.KEEP.tints}})))"; T = json.loads(subprocess.check_output(['node', '--input-type=module', '-e', js])); return np.array([hx(T[s]) for s in SLOTS])
 def fib(n, turn=0): i = np.arange(n) + .5; y = 1 - i / n; a = i * 2.399963 + turn; r = np.sqrt(1 - y * y); return np.stack([np.cos(a) * r, y, np.sin(a) * r], 1)          # directions over a half ball around +y
 def basis(N):
     a = np.where(np.abs(N[:, 1:2]) < .9, np.array([[0, 1, 0.]]), np.array([[1, 0, 0.]])); T = np.cross(a, N); T /= np.maximum(1e-9, np.linalg.norm(T, axis=1, keepdims=True)); return T, np.cross(N, T)
 
-def run(kits, want, fast=False):
+def run(kits, want, fast=False, things_file='things.json'):
     t0 = time.time(); PAL = palette(); P, N, C, TRI, KIT, FACE = [], [], [], [], [], []; base = 0
     for kn, (name, k) in enumerate(kits.items()):
         P.append(np.array([tuple(p) for p in k.P], np.float32)); N.append(np.array([tuple(n) for n in k.N], np.float32)); C.append(np.array(k.C, np.float32))
@@ -91,12 +91,13 @@ def run(kits, want, fast=False):
     for _ in range(1 if fast else 2): e = shoot(np.minimum(e, 3)); tot += e
     y = o[:, 1]; k1 = np.clip((y + 28) / 32, 0, 1)[:, None]; k2 = np.clip((y - 4) / 40, 0, 1)[:, None]; amb = (LIGHT['low'] * (1 - k1) + LIGHT['mid'] * k1) * (1 - k2) + LIGHT['high'] * k2; amb = amb * np.where((np.hypot(o[:, 0] - SX, o[:, 2] - SZ) > R + .8)[:, None], 1.7, 1.0); tot += amb * (ao * (.72 + .28 * n[:, 1]))[:, None]
     g = slot[first] == SLOTS.index('glass'); tot[g] = np.where((P[first][g][:, 0:1] < -5), PANE['day'] * .7, PANE['deep'] * .24)
+    if things_file != 'things.json': up = P[first][g]; glow = (.62 + .30 * np.sin(up[:, 0] * 1.9 + up[:, 1] * 1.3) * np.sin(up[:, 2] * 1.7 - up[:, 1] * .9))[:, None]; tot[g] = np.where(up[:, 1:2] > 0, np.where(up[:, 0:1] < -25.5, tot[g], PANE['dusk'] * .27 * glow), np.where(up[:, 1:2] < -5, PANE['abyss'] * .20 * glow, tot[g]))          # KEEPDRESS
     lum = tot.mean(1); print('light', M, 'corners, mean', lum.mean().round(3), 'high', np.percentile(lum, 97).round(2), f'{time.time() - t0:.0f}s', flush=True)
     code = np.clip(np.sqrt(np.clip(tot, 0, 4) / 4) * 255 + .5, 0, 255).astype(np.uint8)[back]; WET = np.clip(wet[back] * 255, 0, 255).astype(np.uint8); C[:, 0] = .45 + .55 * ao[back]; COL = np.clip(C * 255 + .5, 0, 255).astype(np.uint8); COL[:, 1] = (slot * 8 + 4); os.makedirs(OUT, exist_ok=True); base = 0; things = {'fires': [], 'falls': [], 'solid': [], 'pools': []}
     for kn, (name, k) in enumerate(kits.items()):
         parts = k.parts + [(1 << 30, None)]; starts = np.array([p[0] for p in k.parts]); names = [p[1] for p in k.parts]; mine = (KIT == kn) & seen; which = np.searchsorted(starts, FACE, side='right') - 1; UV = np.array([tuple(u)[:2] for u in k.UV], np.float32); G_ = {}
         for i, p in enumerate(names): G_.setdefault(p, []).append(i)
-        things['fires'] += [dict(part=names[max(0, int(np.searchsorted(starts, np.searchsorted([f[0] for f in k.F], i, side='right'), side='right') - 1))], at=[round(float(v), 2) for v in p], size=round(s, 2)) for i, p, s, w in k.fires]; things['falls'] += [list(f) for f in k.falls]; things['solid'] += getattr(k, 'solid', []); things['pools'] += getattr(k, 'pools', [])
+        things['fires'] += [dict(part=names[max(0, int(np.searchsorted(starts, np.searchsorted([f[0] for f in k.F], i, side='right'), side='right') - 1))], at=[round(float(v), 2) for v in p], size=round(s, 2)) for i, p, s, w in k.fires]; things['falls'] += [list(f) for f in k.falls]; things['solid'] += getattr(k, 'solid', []); things.setdefault('puddles', []).extend(getattr(k, 'puddles', [])); things['pools'] += getattr(k, 'pools', [])
         if name in want:
             meshes = []
             for p, ids in G_.items():
@@ -106,7 +107,7 @@ def run(kits, want, fast=False):
                 L4 = np.concatenate([code[v], WET[v][:, None]], 1); meshes.append((p.replace(':', '_'), P[v], N[v], UV[v - base], COL[v], L4, bk.ravel().astype(np.uint32)))
             glb(name, meshes)
         base += len(k.P)
-    json.dump(things, open(os.path.join(OUT, 'things.json'), 'w'), separators=(',', ':'))
+    json.dump(things, open(os.path.join(OUT, things_file), 'w'), separators=(',', ':'))
 
 def glb(name, meshes):          # a plain .glb with the corners' light as `_LIGHT`, then made small by pack.mjs
     buf = bytearray(); J = dict(asset=dict(version='2.0'), scene=0, scenes=[dict(nodes=list(range(len(meshes))))], nodes=[], meshes=[], accessors=[], bufferViews=[], buffers=[])

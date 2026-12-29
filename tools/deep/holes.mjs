@@ -1,7 +1,7 @@
 // THE NEW DROWNED KEEP: is every room closed?   node tools/deep/holes.mjs      Rays go out in all directions from many spots; one that hits no stone found a hole.
 // The open sky over the shaft and the hole in the Captain's wall are allowed.
 import { open } from '../speed/harness.mjs'; import path from 'path'; import { fileURLToPath } from 'url';
-const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'), G = await open(REPO, `?play&zone=drownedKeep&lvl=6&new=nearAll,newKeep&seed=11`, { w: 640, h: 360 }), p = G.p; await G.load(400);
+const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'), G = await open(REPO, `?play&zone=drownedKeep&lvl=6&new=${process.env.NEW || "nearAll,newKeep"}&seed=11`, { w: 640, h: 360 }), p = G.p; await G.load(400);
 const r = await p.evaluate(() => {
   const L = tfRun.layout, T = []; for (const o of C.scene.getObjectByName('deepKeep').children) if (o.name?.startsWith('deep:') && o.name !== 'deep:water') { const from0 = T.length, a = o.geometry.attributes.position.array, x = o.geometry.index?.array; if (!x) for (let i = 0; i < a.length; i += 9) T.push(a.subarray(i, i + 9)); else for (let i = 0; i < x.length; i += 3) T.push([0, 1, 2].flatMap(k => [a[x[i + k] * 3], a[x[i + k] * 3 + 1], a[x[i + k] * 3 + 2]])); for (let i = from0; i < T.length; i++) T[i].part = o.name.slice(5); }
   // a grid of boxes, so a ray looks at few faces
