@@ -14,5 +14,8 @@ Every night he sets a table for thirty and nobody eats, so they walk out of the 
 - **New clips:** wade (out of the water, the head jerks up once a round), leave, caught, haul, pull, guard, and new attacks for all but her throw.
 - **For a story:** `e.orders = { to, speed, pose, done }` moves one, `e.staged = e.away = true` takes him out of the game completely, `caughtBy(W, e, seconds)` puts him under a net.
 
-## To use them in the Drowned Keep (not done, on purpose)
-They are ordinary enemies made for `G.vale.foes` (js/land/foes/foes.js). The Keep has no such thing yet: it needs `createWildFoes(env, { land: 'newBellwake' })` or its own list in `OWN`, and `fetchVale(kind)` for the four before the loading screen lifts. In a flat zone the harpoon works as it is (the ground is 0).
+## In the Drowned Keep (switch `keepCrew`, on in the demo since Dec 29)
+All sailors, skeletons, gunners and crabs of the new Keep are replaced, both bosses stay. **To see it:** `?play&zone=drownedKeep&lvl=6&new=nearAll,packHits,lowBlade,keepDress,keepCrew` (`&room=1` to `10` starts further in).
+- **Who waits where, and how strong:** `CREW` in js/data/dungeons/newKeep.js. `halls` = the waves (Toll Gate boys and a Cook, Drying Room boys between the coats, Lock Cooks in front of Harpooners, at the bottom the Hauler), `share` = their part of the health, damage and XP they have on the beach, because here they come in crowds.
+- **How:** js/runs/deep/crew.js gives the Keep the creature system of the lands (js/land/foes/foes.js, `land: 'keepCrew'`). The game asks `G.vale?.foes || G.crew`. Another dungeon needs the same two things: `createCrew(game, vale)` and waves with their names.
+- No rares among them (`noRare`), elites yes.

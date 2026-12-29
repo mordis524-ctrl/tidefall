@@ -14,3 +14,6 @@ The owner, Dec 28: a pass on the cliffs, because they looked flat, with sharp co
 **Tried and thrown out:** cracks painted on a flat wall (looked like rust), blocks in rows (looked like a brick wall). A wall needs shape, not paint.
 
 **Rocks from ChatGPT:** one plain material is enough, `rockPaint(land, soil, 'loose')` colors them for the land.
+
+## Speed (Dec 29)
+The cliffs cost about 7% more triangles (middle 1.07 instead of 1.00 million), not one drawing more, and no hiccups: the hiccups on Halfstorm came from other things, with and without the cliffs. What it was, now gone: docs/CODE_MAP.md, "Hiccups on Halfstorm". **Still off in the demo until the owner has compared the same walk with and without them.** Yes = `softCliffs: true` in `ASKED`, js/data/evershore.js.
