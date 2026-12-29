@@ -9,6 +9,13 @@
 - **Not checked:** a person, a controller, real FPS, Redmoon. In the Dandledown only about 85 jumps, a title stopped the script.
 - **Weak:** no dodge or abilities while standing on a rock; from a rock one may reach a ledge one couldn't before.
 - **Next:** his test (top of docs/TEST_LINKS.md). Yes = `cleanFalls` into `nearAll` and `ASKED`. The island's beauty (step 2) is another chat's job.
+## 2026-12-29 (late afternoon) - Claude (Opus 5.6): the demo after his playtest, six fixes, on main, live
+- **His go: everything but combat.** The way into the village after the beach fight (line, star in the gate, also for a stuck save), the open ends of all three bridges, a lighter Bag, boss names from 55 m with skulls that stay by the head, no victory tune over a stoneword's own sound. docs/EVERSHORE.md, "After his playtest (Dec 29, midday)".
+- **Off, waits for his yes to her words:** Tess by the drawbridge (`tessAtGate`).
+- **Checked by script:** the demo from the beach fight to Tess at the forge, no errors; a stuck save; all three bridges in pictures; Bag cards with four long texts at three word sizes; all five stonewords.
+- **Not checked:** a person, a controller, real FPS.
+- **Found, not fixed:** tools/screens/still.mjs says dragging the weapon in his hand into a full list doesn't take it off, also without this work. `hw.tess` contradicts the attack (coal bin).
+- **Next:** his playtest. When combat is settled: a plain blow for Mistralune, Brasscap and every other boss without one.
 ## 2026-12-29 (afternoon) - Claude (Opus 5.6): more ruins on the home island, the landing at the lamp, on main, off (`homeIsland`)
 - **His walk:** loves the look, wants a few more ruins, also out where it fell. At the top of the stair he stood in the air.
 - **Done:** the landing is a straight strip now, as it is drawn (`side` in js/data/land/northland/tower.js; before, 43 of 1,728 measured spots had no floor, now 0). 6 more old walls, 4 curved pieces of tower, one a ring to walk through, 16 loose blocks (fallen.js in js/data/land/northland/ and js/land/northland/).
@@ -241,11 +248,4 @@
 - **Checked:** tools/open/grotto.mjs (walk in, out and round, camera never inside anything, all 4,828 standing spots free, sound), built too late 0, no errors. **Not checked:** a person, real FPS, the sound by ear, adblock.mjs (its module is missing).
 - **Weak:** by the pool a picture costs about a third more here without a graphics card. Close to the wall the camera comes near the hero, as before.
 - **Next:** his walk (top of docs/TEST_LINKS.md).
-
-## 2026-12-27 (late night) - Claude (Opus 5.6): the soul fight, step 1, on main, off (`soulDemo`)
-- **New (he said yes to all of it):** three abilities of the hero's own (Breaker, Late Cut, Hanging Blades) paid by three marks that his sword fills, ultimates on L1 and R1, orders for the souls on the D-pad, life bars, enemies that go for the souls too and come from three sides, lightning when the combo is ready. docs/SOUL_DEMO.md.
-- **Shared files:** only the name of the drawer for saved buttons in js/openCamera/buttons.js (`souls2`). Camera, swings and dodge untouched.
-- **Checked:** tools/souls/ rules, check (every key, mouse and controller button), bot (75 to 86 s a fight), cost; built too late 0, no errors. **Not checked:** a person, real FPS, a real controller, adblock.mjs (its module is missing).
-- **Weak:** the abilities use moves he already has; the souls are still stand-ins.
-- **Next:** his playtest (top of docs/TEST_LINKS.md). Then step 2: a second power each, personalities, rules.
 

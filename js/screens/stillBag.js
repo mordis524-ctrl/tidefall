@@ -3,6 +3,7 @@
 //   setupStill()                  the style, the class `still` on <html>, "Weapons" instead of "Bag" over the list
 //   inHandCell(b, show, hide)     the weapon in his hand, first in the list. It shows itself, a click does nothing, dragging it into the list takes it off
 //   socketRings(it)               the rings on a weapon's card
+//   fitCard(card)                 a weapon with a lot to say: smaller words until everything on its card fits
 //   calm(view, w)                 nobody points at a weapon: the one in his hand hangs there, turning, instead of its flat picture
 //   loadAhead(view, st, hero)     loads the weapons he carries before the Bag asks for them
 import { BAG_WORDS as W } from '../data/newScreens.js';
@@ -22,6 +23,10 @@ export function inHandCell(b, show, hide) {
 }
 // its sockets on the card: a ring each, a set stone fills its ring with its color
 export const socketRings = it => `<div class="sk"><span class="rings">${Array.from({ length: it.sockets }, (_, i) => { const k = it.stones?.[i]; return k ? `<i class="on" style="--g:${STONES[parseKey(k)?.id]?.color}"></i>` : '<i></i>'; }).join('')}</span><span>${W.sockets}</span></div>`;
+export function fitCard(card) {
+  if (!card || card.classList.contains('two')) return; const over = () => { const c = card.getBoundingClientRect(); if (!c.height) return false; for (const e of card.querySelectorAll('.nbNums,.nbSock,.sockets,.mark,.pw,.f,.how,.wPower,.wMarks,.wWord')) if (e.getBoundingClientRect().bottom > c.bottom + 1) return true; return false; };
+  card.classList.remove('nbFull'); card.style.removeProperty('--fit'); for (const k of [.92, .85, .78, .7, .62]) { if (!over()) return; if (k < .8) card.classList.add('nbFull')/* the saying at the end goes first */; card.style.setProperty('--fit', k); }
+}
 export function calm(view, w) {
   const card = $('weaponCard'), art = card?.querySelector('.wSlot .itemArt'); if (!w || !art || card.classList.contains('two') || !view.can(w)) return;
   art.classList.add('real3d');          // only the pool of light until the real one is in, never the flat picture

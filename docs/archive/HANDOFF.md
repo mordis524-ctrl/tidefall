@@ -2,6 +2,13 @@
 
 Search this file, never read it whole. Newest on top.
 
+## 2026-12-27 (late night) - Claude (Opus 5.6): the soul fight, step 1, on main, off (`soulDemo`)
+- **New (he said yes to all of it):** three abilities of the hero's own (Breaker, Late Cut, Hanging Blades) paid by three marks that his sword fills, ultimates on L1 and R1, orders for the souls on the D-pad, life bars, enemies that go for the souls too and come from three sides, lightning when the combo is ready. docs/SOUL_DEMO.md.
+- **Shared files:** only the name of the drawer for saved buttons in js/openCamera/buttons.js (`souls2`). Camera, swings and dodge untouched.
+- **Checked:** tools/souls/ rules, check (every key, mouse and controller button), bot (75 to 86 s a fight), cost; built too late 0, no errors. **Not checked:** a person, real FPS, a real controller, adblock.mjs (its module is missing).
+- **Weak:** the abilities use moves he already has; the souls are still stand-ins.
+- **Next:** his playtest (top of docs/TEST_LINKS.md). Then step 2: a second power each, personalities, rules.
+
 ## 2026-12-27 (night) - Claude (Opus 5.6): new shared rule "Never AI average"
 - **New:** docs/ONE_WORLD.md, "Never AI average" (the owner's wish, he said yes), and a line on the board. Only text, the game is unchanged.
 - **Next:** nothing. Every chat reads it before it makes something players see.

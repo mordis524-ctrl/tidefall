@@ -9,7 +9,7 @@ import { createLift } from '../lift.js'; import { createRoofs } from '../roofs.j
 import { createSky } from '../newvale/sky.js'; import { createWater } from '../newvale/water.js'; import { createForest } from '../newvale/forest.js'; import { createNear } from '../newvale/solid.js';
 import { shadeUniforms, shadeSun } from '../bloom/shade.js';
 import { createGround } from './ground.js'; import { createRock, soilPicture } from './rock.js'; import { createStreets } from './streets.js'; import { createRopes } from './ropes.js'; import { createLight } from './light.js';
-import { NEW } from '../../data/newLooks.js'; import { createStand } from '../../evershore/stand.js'; import { createEnding } from '../../evershore/ending.js';   // EVERSHORE
+import { NEW } from '../../data/newLooks.js'; import { createStand } from '../../evershore/stand.js'; import { createEnding } from '../../evershore/ending.js'; import { entered } from '../../evershore/quests.js';   // EVERSHORE
 import { ROOMS } from '../../data/land/hoist/rooms.js'; import { createRoom } from '../../house/room.js';
 import { createClock } from '../../town/clock.js'; import { createTown } from '../../town/town.js'; import { TOWN } from '../../data/town/hoist.js';
 import { QUESTS, SCENES } from '../../data/quests/hoist/index.js'; import { createTales } from './tales.js';
@@ -31,7 +31,7 @@ export function createHoist(env) {
 
   // ROOFS: the shape of all of them, once, as soon as the houses are there. Nobody plays before (behind the loading screen)
   const roofs = createRoofs(H, land); let roofed = false; parts.push({ ready: () => roofed || !(streets.ready() && rooms.every(r => r.ready())) ? roofed : (root.traverse(o => { if (o.isMesh && !o.isInstancedMesh && !o.userData.ol && ROOFED.test(called(o, root))) roofs.learn(root, o); }), roofs.close(), H.roofs = roofs, roofed = true) });
-  const review = params.has('play') && land.spots.find(s => s.id === params.get('spot')), tales = createTales({ root, H, rooms, streets, ropes, player: env.player }), town = createTown({ env, land, H, lift, clock: hours, data: TOWN, quests: { QUESTS, SCENES }, rooms: ROOMS, tools: { ropes, exits: tales.exits, things: tales.things, story: tales.story } }); parts.push(town.part);
+  const review = params.has('play') && land.spots.find(s => s.id === params.get('spot')), tales = createTales({ root, H, rooms, streets, ropes, player: env.player }), town = createTown({ env, land, H, lift, clock: hours, data: TOWN, quests: { QUESTS, SCENES }, rooms: ROOMS, tools: { meet: NEW.evershore ? entered : null, ropes, exits: tales.exits, things: tales.things, story: tales.story } }); parts.push(town.part);
   const stand = NEW.evershore ? createStand({ env, land, H, lift, calm: () => ropes.up < .02 || !H.bridgeAt?.(player.position.x, player.position.z) }) : null; if (stand) { const end = createEnding({ G, st, save: env.save, sfx: env.sfx, quiet: () => G.running && !town.story.talking && !G.open?.busy }); parts.push({ update: stand.update }, end); }   // EVERSHORE
   let last = performance.now(), hudT = 0;
   const live = {

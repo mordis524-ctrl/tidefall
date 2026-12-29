@@ -4,6 +4,7 @@ globalThis.location = { search: '?evershore' }; const root = new URL('../../', i
 const H = await get('js/data/quests/hoist/index.js'), A = await get('js/data/town/hoist.js'), B = await get('js/data/town/halfstorm.js'), out = [];
 for (const s of H.SCENES) for (const l of s.lines || []) if (l.who !== 'hero') out.push([s.id, l.who, l.text]);
 for (const p of [...A.PEOPLE, ...B.PEOPLE]) for (const l of p.lines || []) out.push(['line', p.id, l.text || l]);
+{ const { TESS: T } = await get('js/data/evershore.js'); for (const t of [...T.scene, T.after]) out.push(['ev.tess', 'tess', t]); }
 const RULES = [
   ['chopped', t => { const s = t.split(/(?<=[.!?…])\s+/).filter(Boolean), short = s.map(x => x.split(/\s+/).length < 5); let run = 0; for (const x of short) { run = x ? run + 1 : 0; if (run > 1) return true; } return s.length > 2 && short.filter(Boolean).length / s.length >= .5; }],
   ['ends on a punch line', t => { const s = t.split(/(?<=[.!?…])\s+/); return s.length > 2 && s.at(-1).split(/\s+/).length <= 5 && !/\?$/.test(s.at(-1)); }],

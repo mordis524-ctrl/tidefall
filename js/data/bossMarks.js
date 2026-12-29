@@ -39,8 +39,9 @@ export const SIZES = {
 
 // ---------- OPENCAM: with the camera behind the hero ----------
 // meters: fully there up to the first, gone at the second. bigger: names' seals are this much larger than from above. hill: the ground must be this much above the line of sight before it hides somebody
-// giant: a boss's skull. He is big enough to be seen from far away. His skull and his name are small and only come up when one is really close (the owner, Dec 27 and 28)
-export const NEARBY = { elite: [34, 46], boss: [17, 24], plain: [20, 27], giant: { meters: .62, least: .034, quiet: .5, quietLeast: .028 }, bigger: 1.3, hill: .6, every: .15, ease: 7, over: .55, clear: .74 /* SCREENS: a little higher, clear of his health bar */ };
+// giant: a boss's skull. He is big enough to be seen from far away. His skull and his name stay small, but one can read who he is and his level from well outside his reach
+//   (the owner, Dec 29, after 24 m was too close: "I would have to get almost next to where he could attack me"). name = his name is never lower than this share of the picture's height, so it is still words from far off
+export const NEARBY = { elite: [34, 46], boss: [55, 68], name: .032, plain: [20, 27], giant: { meters: .62, least: .034, quiet: .5, quietLeast: .028 }, bigger: 1.3, hill: .6, every: .15, ease: 7, over: .55, clear: .74 /* SCREENS: a little higher, clear of his health bar */ };
 
 // ---------- the level over everybody's head (js/marks/levels.js), only with the camera behind the hero ----------
 // meters: height of the line up close. least: never smaller than this share of the picture's height. see: there up to the first, gone at the second (meters).
