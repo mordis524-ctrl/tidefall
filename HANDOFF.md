@@ -9,6 +9,14 @@
 - **Not checked:** a person, a controller, real FPS, two players.
 - **Found, not fixed:** tools/deep/after.mjs fails at the Tollkeeper's door, also without this work (board). The old Captain throws a black stand-in anchor when the fight was warmed up under the loading screen; only the new one is repaired.
 - **Next:** his test (docs/TEST_LINKS.md), then on for everybody. Open idea: candles that go out with his health (`captainCandles`, works, off).
+## 2026-12-29 (late night) - Claude (Opus 5.6): Keep and speed for the demo, on main
+- **Live in the demo:** the Keep dressed (`keepDress`), its enemies are the Captain's crew (`keepCrew`, new), and the shaft and the passages are dressed too: a ship's bow through the wall over the Landing.
+- **Hiccups on Halfstorm:** four causes in game code gone (grass, camps, new creatures, the health bar). In my walk pictures over 25 ms went from 43 to 11 with the cliffs, from 19 to 8 without. The cliffs were not the cause. docs/CODE_MAP.md, "Hiccups on Halfstorm". New finders: tools/speed/spikes.mjs, cost.mjs.
+- **`softCliffs` stays off** until he has compared links 1 and 2 at the top of docs/TEST_LINKS.md.
+- **Checked by script:** the demo from start to thank-you, both ways through the Keep with both bosses, no errors. After the last merges only: every place loads, the four fight.
+- **Not checked:** a person, a controller, real FPS, a laptop.
+- **Weak:** the passages are the plainest part. In the wet way to the chapel a pale jagged patch climbs the wall, it was there before.
+- **Next:** his numbers, then `softCliffs: true` in `ASKED` (js/data/evershore.js) or not.
 ## 2026-12-29 (2 am) - Claude (Opus 5.6): the attack on Halfstorm's village, second round, on main, live in the demo
 - **His go, three things from his playtest:** (1) the Hauler throws a hooked rope up at Tess, she fights it, he yanks her off the wall and drags her by it (raid/catch.js, tow.js, js/land/foes/mould.js). (2) Waves of 6, 7, 8, 9, overlapping, same XP altogether. (3) A plain plank drawbridge, no shops (tools/atelier/newvale/gate.py `panel`), still folds inward.
 - **Found and fixed:** raiders came out of the sea as stiff statues, the game doesn't animate `e.staged`. Probably what looked like sliding to him.
@@ -219,34 +227,4 @@
 - **Checked:** every camp, all three bosses (fight, death, rematch), every chest, newvale.mjs, newvalewalk.mjs, built too late 0, Dandledown and old Bellwake load. **Not checked:** a person, real FPS, a controller, two players, adblock.mjs (its module is missing).
 - **Weak:** Orren has his old look; how hard the bosses are is worked out, not played.
 - **Next:** the sculpts, then his walk (docs/TEST_LINKS.md, on top).
-
-## 2026-12-27 (evening) - Claude (Opus 5.6): the furniture kit and a test tavern, on main, off (`tavernRoom`). Creator mode off
-- **New:** 24 pieces for tavern, store and home (ChatGPT's sculpt), one shape file, one picture, one paint, four color sets, `F.make('table_round', { set: 'tavern' })`. js/packs/furniture.js, data js/data/furniture.js, notes docs/PACKS.md "The furniture kit". A test house with three rooms on Halfstorm's meadow.
-- **Changed for everybody (the owner's word):** creator mode is off, buttons gone, `?edit` and `?zone=custom:` do nothing. Nothing deleted: `CREATOR` in js/data/creator.js.
-- **Jumping indoors** (js/openCamera/jump.js): `H.railed` may give a room's name. Who lands badly is put back into the same room. Before, landing on a bed by the wall slid him outside. Every furnished house needs this (`roomsOf` in js/data/land/newvale/tavernRoom.js).
-- **Checked:** tools/open/tavern.mjs (all rooms, 128 pushes and jumps, 168 looks), ownBoat.mjs, built too late 0, title and `?edit`. **Not checked:** a person, real FPS, adblock.mjs.
-- **Weak:** blossom petals drift through the rooms, food and mugs are blocky up close, no path is painted to the door.
-- **Next:** his answers (top of docs/TEST_LINKS.md). ChatGPT's four castle enemies wait (files not in the repo, the owner has the ZIP): guard and banner need fixes, hound and door carrier are shelved.
-
-## Dec 27, 2026, afternoon: Claude (Opus 5.6), light weapons chat: held as low as the heavy ones, on main, off (`lowBlade`)
-- **The owner:** the new Bag looks really good, only the angle of the lighter weapons was off.
-- **Changed:** the Warrior's 11 lighter weapons stand in the clip IdleBig (js/looks/stand.js, `LOW_BODIES` in js/data/newLooks.js): 21 degrees down instead of 7, one hand, the free arm as before. The Bag leaves them more room (`LOW_ROOM`), or the sabre, the axe and the morningstar left the screen while he sways.
-- **Checked:** new tool tools/heroes/stand-check.mjs, all 18 weapons in the Bag and in the world: right wrist never past 20 degrees, lighter weapons at least 15 cm above the ground and 10 pixels inside the screen. Heavy ones measure the same as before. Runs and hits the same, same drawing work, bag.mjs all right, built too late 0. **Not checked:** a person, real FPS, adblock.mjs (its module is missing).
-- **Weak, not new, not touched:** the heavy weapons leave the left edge of the Bag by up to 155 pixels at the far end of his sway, and the Warhammer's head sits 2 cm in the ground.
-- **Next:** his answer (top of docs/TEST_LINKS.md).
-
-## Dec 27, 2026, morning: Claude, circle chat: no circle at the hero's feet
-- **Changed, live for everybody (the owner said yes):** the circle at the feet (yours, a friend's, the start island's), the brush ring in a crowd and the gold and green lines around the bodies are removed. New: a soft shadow under the feet, js/game/heroShadow.js, numbers `HERO_SHADOW` in js/data/heroMark.js.
-- **Kept:** `heroMark` still lets him show through a crowd and dims the enemies beside him.
-- **Checked:** Dandledown, new Drowned Keep, town, a crowd, a jump, two players (tools/coop/crowd.mjs with the switch on). No errors, built too late: 0 (Dandledown).
-- **Not checked:** real FPS, stairs and steep slopes by eye. Two players still have the high camera, there a hero is harder to find in a pile than before.
-- **Next:** the owner tests. If he loses himself in a crowd: raise `dim` in js/data/heroMark.js, no line and no circle.
-
-## 2026-12-27 (night) - Claude (Opus 5.6): the new fight screen and the full-screen Bag, on main, off (`newScreens`)
-- **New:** health and skills fade while exploring (Settings: fade or always, text size up to 200%), marble skills in the corner (PlayStation shape or a row of keys), buffs in words, a strength symbol on every enemy, four corners around the locked one, no small map. The Bag: hero big, both weapons beside each other with green and red arrows, one click equips, "More stats". **Read docs/NEW_SCREENS.md.**
-- **F and L1 are free** for the blue butterfly, Spin is on the right mouse button (only with the switch).
-- **Fixed for everybody with the new camera:** the hero stood crooked in the Bag; a second mouse button did nothing while the first was held.
-- **Checked:** tools/screens/fight.mjs and bag.mjs (real keys, mouse, pretend controller, four window shapes, words at 100 to 200%), built.mjs 0, the same workload as before (cost.mjs), tools/open/input.mjs with the switch off. **Not checked:** a person, real FPS, a real controller, two players, tools/pad/check.mjs (too slow here, stopped), adblock.mjs (its module is missing).
-- **Weak:** docs/POLISH_LIST.md. Score: fight 8.5, Bag 8.7, only my own.
-- **Next:** his answers (top of docs/TEST_LINKS.md). Then the abilities, 2 or 3 instead of 4, only talking first.
 
