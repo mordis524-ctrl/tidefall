@@ -62,7 +62,7 @@ All ten are the first ones in the Bag (I). They never drop.
 Switch `newCaptain`, off for everybody. docs/NEWCAPTAIN.md, "His own fight". You start at his door.
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|
-| **The whole fight, with his new end** | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=6&new=nearAll,packHits,lowBlade,keepDress,newCaptain&fps&room=6 | 1. Still stiff? 2. As hard as before? 3. The candles? 4. His end, his hand? 5. FPS? 6. On for everybody? | 9 | |
+| **The whole fight, with his new end** | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=6&new=nearAll,packHits,lowBlade,keepDress,newCaptain&fps&room=6 | 1. Still stiff? 2. As hard as before? 3. The candles? 4. His end, his hand? 5. FPS? 6. On for everybody? | 9 | **Dec 29, 4:38 pm:** "quite fun", liked it quite a bit. Safe zones stay, sea green is fine for now. Ideas for after the demo: docs/NEXT_PLAN.md, TO DO LATER. Not said yet: on for everybody, FPS, the single attacks |
 | Only Tablecloth Pull | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=6&new=nearAll,packHits,lowBlade,keepDress,newCaptain&fps&room=6&hisMove=cloth | Keep it? | 9 | |
 | Only Chain Swing | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=6&new=nearAll,packHits,lowBlade,keepDress,newCaptain&fps&room=6&hisMove=swing | Keep it? Like the film? | 8.5 | |
 | Only Silverware | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=6&new=nearAll,packHits,lowBlade,keepDress,newCaptain&fps&room=6&hisMove=silver | Keep it? | 8.5 | |

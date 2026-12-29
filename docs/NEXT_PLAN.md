@@ -34,6 +34,8 @@ Tidefall, repo mordis524-ctrl/tidefall. I want a building kit for big buildings 
 ```
 Tidefall, repo mordis524-ctrl/tidefall. I want play notes in the wider release demo, so I can see how people play without being there. Record where players die, where they quit, how long they play, and which quests they start and finish. Save the notes to a small online place, and give me a simple private page where I can read them. Don't record names or personal details. Put one line on the title screen that tells players the demo records how they play. If the notes can't be saved, the game must play on as normal. Follow the keys and passwords rules in AGENTS.md. Give me the plan, any cost, and the best model and effort level, then wait for my go.
 ```
+- **Danger marks that fit the boss, after the demo (the owner, Dec 29, 4:38 pm).** Instead of a plain red spot, a sign of whoever is attacking: for the Captain a pirate skull on the floor. Claude's advice: the sign goes inside the mark, its true edge and the orange red stay, so that one still sees exactly where it hurts. One picture per boss in his data, drawn by `createMarks` (js/fx/giantFx.js).
+- **Safe zones that can be turned off (the owner, Dec 29, 4:38 pm).** They stay on for now, because attacks come quickly and are hard to see without them. Later maybe a setting or tied to the mode one plays (off in Hard). Not decided which.
 
 ## START HERE (updated 2026-12-24, evening; read THE GAME NOW above first)
 **Decided by the owner, Dec 24 (evening), newest first. These win over anything older below.**

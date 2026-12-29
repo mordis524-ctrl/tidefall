@@ -32,6 +32,7 @@ Only with `newCaptain` and `captainNear` together, so alone and behind the hero.
 - **Speed:** nothing is built in the fight (0 programs). Real FPS: not measured.
 - **Tools:** `node tools/open/captain.mjs <folder> cloth:2.7,4 dark:3 die:6.4` (pictures), `NEW=1 LVL=6 SWITCH=nearAll,packHits,lowBlade,keepDress,newCaptain node tools/open/keepfight.mjs <folder> good` (one fight). On a game link `&hisMove=cloth` (swing, silver, dark, thirty, sweep, chop, throw) and he does nothing else.
 - **Weak:** the anchor flies through the table's end when he swings near it. His old Broadside and crew clips stay in the file for two players.
+- **The owner's test, Dec 29, 4:38 pm:** the fight is quite fun, he liked it quite a bit. Nothing to change now. Still off until he says it goes on for everybody.
 
 ## His body and his scenes
 - **Entrance:** he sits with his back to you, one candle burning. He hears you, turns his head, the other six catch. He gets up, the chair falls, he walks over with the anchor like a cane, sets it down, salutes. When you come back it starts at the salute.
