@@ -20,6 +20,8 @@ What happens here: the story document, "The three days on the island" and "The N
 | Hill | 13 | The lighthouse [0, -10], door to the south. The lookout [-41, -38] over the cove |
 | The lamp | 27 | One really climbs the stair around the lighthouse and walks around the lamp, about 8 seconds up |
 
+**After his walk (Dec 29):** size good. He could stand on air at the top of the lighthouse, outside the rail of the landing: closed (`rail` in tower.js), and the walking test below now looks for a drawn floor under every spot his feet may be. With `cleanFalls` one climbs onto the old walls (`createRoofs(H, land, { low: .3 })` in js/land/northland/index.js reads them as they are drawn, so new pieces work by themselves if their mesh is called `nl:oldWall`, `nl:arch` or `nl:things`).
+
 ## Files
 | What | Where |
 |---|---|

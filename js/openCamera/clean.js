@@ -11,7 +11,7 @@ export function createClean(B) {
   const floor = (x, z) => H.heightAt(x, z), can = (x, z) => B.ok(x, z) && (B.planks(x, z) !== null || H.clearAt(x, z) > .1), deep = (x, y, z) => !!W.rocks && !lift.hero.under && W.rocks.blocked(x, y, z);
   // the top of whatever he would stand on here, asked from around height y
   function surface(x, z, y) {
-    const p = B.planks(x, z); if (p !== null && y > p - 1.2) return p; let s = O.solid(x, z, lift.hero.under); const T = B.tops(), t = T?.at(x, z) ?? null; if (t !== null) s = y > t - 1 ? t : Math.min(s, t); if (s === null || s > y + 40) s = floor(x, z);
+    const p = B.planks(x, z); if (p !== null && y > p - 1.2) return p; let s = B.bed(x, z, O.solid(x, z, lift.hero.under)); const T = B.tops(), t = T?.at(x, z) ?? null; if (t !== null) s = y > t - 1 ? t : Math.min(s, t); if (s === null || s > y + 40) s = floor(x, z);
     if (W.rocks && !lift.hero.under) for (let h = y + C.stand.up; h > y - 1; h -= .15) if (W.rocks.inside(x, h, z, .06)) { const r = W.rocks.top(x, h, z, .06); if (r !== null && r > s) s = r; break; } return s;
   }
   const crossed = (x, z, X, Z) => B.housed(x, z, X, Z) || !B.fenced(P.x, P.z) && B.fenced(X, Z);
@@ -25,7 +25,7 @@ export function createClean(B) {
   }
   // flat enough to stand on, and not a house, a deck or somebody's fence
   function flat(x, z, y) {
-    const S = C.stand, over = y - floor(x, z); if (lift.hero.under || O.keep || over < S.low || over > S.high || W.railed?.(x, z) || B.fenced(x, z) || B.planks(x, z) !== null) return false; if (B.bay && y < B.bay.sea + .1) return false;
+    const S = C.stand, over = y - floor(x, z); if (lift.hero.under || O.keep || over < S.low || over > S.high || W.railed?.(x, z) || B.fenced(x, z) || B.planks(x, z) !== null) return false; if (B.bay && y < B.bay.sea + .1 || y < (W.land?.water ?? -1e9) + .3) return false;          // nobody stands on the sea
     for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (Math.abs(surface(x + a * S.probe, z + b * S.probe, y) - y) > S.level) return false; return !deep(x, y + .1, z);
   }
   function begin(kind, more) { q = { t: 0, ...more }; me.kind = kind; me.log?.push(kind); B.vy = 0; B.scrape = 0; }

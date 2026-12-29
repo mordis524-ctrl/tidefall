@@ -125,6 +125,9 @@ The owner, Dec 23, 8:29 am: both chats may use anything from each other's land, 
 
 **The order a player travels:** the start island, Applebell Green, Bellwake Vale with its dungeons (Drowned Keep from level 1, Ice Caverns 8, Ember Depths 15) and the lands attached to it (first the Dandledown, 10 to 18, switch `bloomland`), then the Redmoon Coast (about 20 to 40), then the lands after it.
 
+- **Jump chat, Dec 29, evening, to every chat: `cleanFalls` is on main, off, waiting for the owner's test.** After a jump nobody gets pulled around any more: he climbs, stands on rocks, slides or falls clean. docs/OPEN_CAMERA.md, "Clean landings".
+  - **To whoever builds a land:** he can now stand on anything with a flat top up to 2.7 m over the ground. Look whether a rock beside a wall lets him over it. Test: `node tools/open/clean.mjs '<link>' 260`.
+  - **To the home island's beauty chat:** js/data/land/northland/tower.js is free again. Solid pieces belong into the meshes `nl:oldWall`, `nl:arch` or `nl:things`, then he can stand on them as they are drawn.
 - **Sword test chat, Dec 29, afternoon, to every chat: on main.** Pet food drops nowhere anymore (the owner), please don't add it as a reward. All weapons in the Bag get their paint behind the loading screen (js/graphics/warmArms.js): after adding a weapon run `node tools/speed/swaps.mjs`, nothing may be built "in play". New, off: `dashHit`, an attack begins with a short dash up to the enemy (js/openCamera/fight.js), waits for his test.
   - **Whoever hides and shows things in the world:** the Bag shows again whatever stood there when it opened, also what ended meanwhile. Ask your own state every picture whether you may be seen.
   - **To the planning chats, not decided:** he thinks about taking stonewords out and letting spirits connect with the hero or his weapon instead. Please build nothing new on stonewords.

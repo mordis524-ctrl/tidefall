@@ -132,3 +132,13 @@ Alone and with the Warrior only. `?play&zone=drownedKeep&lvl=5&new=openKeep,capt
 - **Tools:** `node tools/open/keep.mjs <folder> [spots]` (pictures of every room), keepwalk.mjs (from the beach to the Captain's chest), keepcheck.mjs (every button, falling in, dying, the great door), keepcost.mjs `old|open`, keepfight.mjs `<folder> careful|good|new|stand` (a pretend player, counted).
 - **Another dungeon needs:** its walls in a place like keep.js (heights, vaults, what lies beside the floor), a kit that gives its rooms walls on the south side and an upper end, baking, and its boss gone through blow by blow.
 
+## Clean landings (Dec 29, switch `cleanFalls`, off)
+The owner: jumping off cliffs and over things "always glitches out". **What it was:** whoever came down where nobody may stand (beside an edge, on a rock, at the foot of a wall) was pulled to the next free spot in the pose of a fall. That was 62% of jumps at edges on the home island, 64% in the village, about 43% on Halfstorm. Now: none.
+- **In this order** (js/openCamera/clean.js, numbers js/data/cleanFalls.js): a free spot on the same level = he lands and is there with his next step. Something flat enough on top = he **stands** on it, runs, jumps, hits from there. He holds the stick over an edge = he goes over it. Else he **slides** down the rock, sitting, never faster than a fall. In the air against something up to .8 m over his feet = he **climbs** up.
+- **Falling stays real:** what he falls before he touches rock counts in full. A slide after that is gentle. 260 jumps on Halfstorm: 11 deaths, 20 before.
+- **Two new moves** of the free pack on his own bones: assets/models/open/solar_clean.json, made by tools/blender-heroes/rig/solar_clean.py. Nolan gets them through `movesOf`.
+- **In the new Keep** only the step to the side works, everything else is as before. Not in the old Keep.
+- **The sea** is no floor any more: he comes down on the sand under it, and the bottom of the sea counts as no cliff.
+- **Rocks one can stand on in a land:** the sculpted ones (`H.rocks`) and boxes with a `top` by themselves; other pieces with `createRoofs(H, land, { low: .3 })`.
+- **Test:** `node tools/open/clean.mjs '<link>' 260`, `HURT=1` counts falls. `oldPull`, `forced`, `stuck` should be 0. In the village 2 of 260 stand in a narrow corner, the same as before.
+- **Weak:** no dodge and no abilities while he stands on a rock. From a rock one may reach a ledge one couldn't before.

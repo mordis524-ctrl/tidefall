@@ -3,7 +3,15 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 
 The live game asks for the password first.
 
-## The attack dash (Dec 29, afternoon), newest
+## Jumping without the glitches, and the top of the lighthouse (Dec 29, evening), newest
+Switch `cleanFalls`, off for everybody. docs/OPEN_CAMERA.md, "Clean landings". The lighthouse floor is fixed with and without it.
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **Nolan's island.** Jump on the old walls, off the hill, against rocks. Then up the lighthouse | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&new=nearAll,packHits,lowBlade,homeIsland,cleanFalls&fps | 1. Does anything still pull or glitch? 2. Climbing up onto a wall: good? 3. Sliding down a cliff: good? 4. Can you still stand on air anywhere on the lighthouse? 5. On for everybody? | 8.5 | |
+| **Halfstorm.** The same on big cliffs | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=10&new=nearAll,packHits,lowBlade,newBellwake,cleanFalls&noarrival&fps | 1. The same. 2. Do deep falls still hurt enough? 3. Did you get up somewhere you shouldn't? | 8.5 | |
+| **The village** | https://mordis524-ctrl.github.io/tidefall/?play&zone=hoist&lvl=6&new=nearAll,packHits,lowBlade,hoist,hoistPieces,cleanFalls&noarrival&at=hoist.welcome&hour=10&fps | Streets, roofs, water: anything odd? | 8.3 | |
+
+## The attack dash (Dec 29, afternoon)
 Switch `dashHit`, off for everybody. The straw figures stand by the start, creatures a little farther. All weapons in the Bag. Same links for the fixed sword glitch and the hiccups.
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|
