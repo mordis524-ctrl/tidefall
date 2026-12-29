@@ -2,6 +2,13 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2026-12-29 (late afternoon) - Claude (Opus 5.6): the demo after his playtest, six fixes, on main, live
+- **His go: everything but combat.** The way into the village after the beach fight (line, star in the gate, also for a stuck save), the open ends of all three bridges, a lighter Bag, boss names from 55 m with skulls that stay by the head, no victory tune over a stoneword's own sound. docs/EVERSHORE.md, "After his playtest (Dec 29, midday)".
+- **Off, waits for his yes to her words:** Tess by the drawbridge (`tessAtGate`).
+- **Checked by script:** the demo from the beach fight to Tess at the forge, no errors; a stuck save; all three bridges in pictures; Bag cards with four long texts at three word sizes; all five stonewords.
+- **Not checked:** a person, a controller, real FPS.
+- **Found, not fixed:** tools/screens/still.mjs says dragging the weapon in his hand into a full list doesn't take it off, also without this work. `hw.tess` contradicts the attack (coal bin).
+- **Next:** his playtest. When combat is settled: a plain blow for Mistralune, Brasscap and every other boss without one.
 ## 2026-12-29 (afternoon) - Claude (Opus 5.6): more ruins on the home island, the landing at the lamp, on main, off (`homeIsland`)
 - **His walk:** loves the look, wants a few more ruins, also out where it fell. At the top of the stair he stood in the air.
 - **Done:** the landing is a straight strip now, as it is drawn (`side` in js/data/land/northland/tower.js; before, 43 of 1,728 measured spots had no floor, now 0). 6 more old walls, 4 curved pieces of tower, one a ring to walk through, 16 loose blocks (fallen.js in js/data/land/northland/ and js/land/northland/).

@@ -3,6 +3,12 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 
 The live game asks for the password first.
 
+## Tess after the beach fight (Dec 29), newest
+Switch `tessAtGate`, only in the demo. A hero who has won the fight and hasn't gone into the village yet meets her.
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **Tess by the drawbridge** | https://mordis524-ctrl.github.io/tidefall/?evershore&new=tessAtGate | Are her words right? On for everybody? | 8.5 | |
+
 ## The attack dash (Dec 29, afternoon), newest
 Switch `dashHit`, off for everybody. The straw figures stand by the start, creatures a little farther. All weapons in the Bag. Same links for the fixed sword glitch and the hiccups.
 | What | Link | Questions | Claude's score | His answer |
