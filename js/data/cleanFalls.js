@@ -1,0 +1,8 @@
+// CLEANFALLS (switch `cleanFalls`, the owner, Dec 29: jumping off things and over things "always glitches out"): what happens when he comes down where nobody can stand. Read by js/openCamera/clean.js.
+// Before, the game pulled him to the next free spot in the pose of a fall. Now, in this order: a step to the side, or over the edge, or he stands on it, or he slides down it.
+export const CLEAN = {
+  step: { far: 2.4, up: .35, upMore: .35, down: .35, downMore: .35, speed: 6.8, least: .06, behind: .7, rise: .8 },          // same level beside him: at most so far; how much higher or lower it may be, and more per meter; meters a second; a spot behind him counts as this much farther
+  climb: { from: .15, high: .80, reach: .9, onto: .45, seconds: .42, fastest: -9, still: 2.2 },          // a ledge this much over his feet while he pushes against it: he steps up. Not when he falls faster than `fastest` or still rises faster than `still`
+  stand: { low: .30, high: 2.7, level: .34, probe: .24, run: 5.6, up: .5, down: .6, grip: 22, again: .55 },          // rocks, logs, crates: tops from so low to so high over the ground, no more uneven than `level` at `probe` meters. again = seconds between two blows from up there
+  slide: { least: 2.4, most: 7.5, gain: 15, turn: 9, steep: .62, seat: .10, tip: 46, near: .12, stuck: .7, most_s: 9, dust: .09, free: 2.5 },          // speed at the start and at most, how quickly it grows, how quickly he turns; steeper than this he sits down and slides, flatter he runs; stuck = no way on for so long, or most_s in all: he is put at the end of it; `free` = after a slide only what he falls deeper than this counts
+};

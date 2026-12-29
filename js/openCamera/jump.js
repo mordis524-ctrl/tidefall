@@ -6,18 +6,19 @@ import * as THREE from 'three';
 import { FALL as F, JUMP as J } from '../data/openCombat.js';
 import { moveDir } from '../controls/moveKeys.js';
 import { ROOFSTEP } from '../land/roofs.js';
+import { NEW } from '../data/newLooks.js'; import { createClean } from './clean.js';          // CLEANFALLS
 
 export const TARGET = { at: [-10, 80], high: 3.1, r: .62, back: 4 };      // the floating target near the start
 // meters down -> the share of his health it costs, 1 = dead
 export const hurtBy = down => down <= F.free ? 0 : down >= F.dead ? 1 : F.hurt * ((down - F.free) / (F.dead - F.free)) ** F.bend;
 export function createJump(O) {
-  const { G, st, game, P, player, lift, H: W } = O, rock0 = W.forHero ? (x, z) => O.solid.body ? O.solid.body(x, z, lift.hero.under, y) /* NEWVALE: rock as it is drawn */ : O.solid(x, z, lift.hero.under) : O.solid, tops = () => lift.hero.under || O.keep ? null : W.roofs || null, planks = (x, z) => { if (!W.fence || lift.hero.under) return null; const b = W.bridgeAt(x, z); return b && b.strip(x, z, .3) ? b.height(x, z) : null; } /* HOIST: a jetty or the street. Whoever jumped on one came down in the water under it */, rock = (x, z) => { const p = planks(x, z); if (p !== null) return y >= p - 1.2 ? p : y + 9; const t = tops()?.at(x, z) ?? null; if (t === null) return rock0(x, z); return y >= t - ROOFSTEP || tops().wall(x, z) ? t : Math.min(rock0(x, z), t); } /* ROOFS: js/land/roofs.js */, H = W.forHero ? W.forHero(lift) : W /* NEWVALE: in a cave its floor counts, not the hill above */, { sfx, walkable, burst, heroModel } = game, UP = 2 * J.high / J.up ** 2, DOWN = 2 * J.high / J.down ** 2;
+  const { G, st, game, P, player, lift, H: W } = O, rock0 = W.forHero || NEW.cleanFalls && O.solid.body ? (x, z) => O.solid.body ? O.solid.body(x, z, lift.hero.under, y) /* NEWVALE: rock as it is drawn */ : O.solid(x, z, lift.hero.under) : O.solid, tops = () => lift.hero.under || O.keep ? null : W.roofs || null, planks = (x, z) => { if (!W.fence || lift.hero.under) return null; const b = W.bridgeAt(x, z); return b && b.strip(x, z, .3) ? b.height(x, z) : null; } /* HOIST: a jetty or the street. Whoever jumped on one came down in the water under it */, rock = (x, z) => { const p = planks(x, z); if (p !== null) return y >= p - 1.2 ? p : y + 9; const t = tops()?.at(x, z) ?? null; if (t === null) return rock0(x, z); return y >= t - ROOFSTEP || tops().wall(x, z) ? t : Math.min(rock0(x, z), t); } /* ROOFS: js/land/roofs.js */, H = W.forHero ? W.forHero(lift) : W /* NEWVALE: in a cave its floor counts, not the hill above */, { sfx, walkable, burst, heroModel } = game, UP = 2 * J.high / J.up ** 2, DOWN = 2 * J.high / J.down ** 2;
   const bay = O.keep || W.bay /* HOIST: deep water beside the streets */; let baths = 0, air = false, y = 0, vy = 0, vx = 0, vz = 0, floor = 0, start = 0, held = false, early = 9, safe = null, hit = false, fall = 0, slide = 0, hang = 0, goal = null, since = 9, scrape = 0, edge = 0, lying = null, bath = null;
   const cover = document.createElement('div'); cover.id = 'ocDark'; document.body.append(cover);
   const fenced = (x, z) => !!W.fence?.(x, z) /* the end of a village: nobody gets there, on foot or in the air (js/land/hoist/edge.js) */; let roof = false, roofRun = 0, stray = 0;
   const ok = (x, z) => !fenced(x, z) && walkable(x, z) && (planks(x, z) !== null || H.clearAt(x, z) > .05), can = () => O.playing && !st.jump && !st.dodge && !(st.frozen > 0) && !(st.gather > 0) && st.spin <= 0 && lift.air == null && (!lift.hero.under || !!W.tunnels);
-  function begin() { roof = false; O.fight.breakOff(); air = true; hit = false; hang = slide = scrape = edge = 0; goal = null; if (!safe || Math.hypot(safe.x - P.x, safe.z - P.z) > (W.bay ? 1e9 : 10)) safe = { x: P.x, z: P.z, y: lift.heroY }; y = floor = start = lift.heroY; G.moving = false; O.vale.clearSeat?.(); if (O.keep?.deep) O.keep.leave(); }
-  function off() { begin(); const s = moveDir(), v = 6.5 * (1 + (st.ms || 0)); vy = UP * J.up; vx = s ? s.x * v : 0; vz = s ? s.z * v : 0; O.body.play('jump', .6, { stay: true }); sfx('jumpNew|jump', { volume: .55 }); }
+  let leapt = false; function begin() { leapt = false; roof = false; O.fight.breakOff(); air = true; hit = false; hang = slide = scrape = edge = 0; goal = null; if (!safe || Math.hypot(safe.x - P.x, safe.z - P.z) > (W.bay ? 1e9 : 10)) safe = { x: P.x, z: P.z, y: lift.heroY }; y = floor = start = lift.heroY; G.moving = false; O.vale.clearSeat?.(); if (O.keep?.deep) O.keep.leave(); }
+  function off() { begin(); leapt = true; const s = moveDir(), v = 6.5 * (1 + (st.ms || 0)); vy = UP * J.up; vx = s ? s.x * v : 0; vz = s ? s.z * v : 0; O.body.play('jump', .6, { stay: true }); sfx('jumpNew|jump', { volume: .55 }); }
   // HOMES: is a building or a tall rock in between? Then he may not slide there, he would go right through it
   function through(x, z, X, Z, top) { const n = Math.ceil(Math.hypot(X - x, Z - z) / .4); for (let i = 1; i < n; i++) if (rock(x + (X - x) * i / n, z + (Z - z) * i / n) > top + 1.5) return true; return false; }
   // the nearest place he can stand: lower than here and the way he is going, if there is one; never one that lifts him back up
@@ -60,28 +61,30 @@ export function createJump(O) {
     if ((edge += dt) < F.lean) return; begin(); vy = 0; const v = Math.max(5, 6.5 * run.pace); vx = s.x * v; vz = s.z * v; O.body.play('fall', 0, { stay: true });
   }
   const me = {
-    get air() { return air; }, get roof() { return roof; }, get roofRun() { return roof && roofRun > .15; }, get y() { return y; }, get floor() { return floor; }, get dark() { return fall > 0; }, get safe() { return safe; }, get baths() { return baths; }, get sliding() { return !!goal; }, get goal() { return goal; }, get fell() { return start - y; },
+    get air() { return air; }, get roof() { return roof; }, get roofRun() { return clean?.on ? clean.runs : roof && roofRun > .15; }, get y() { return y; }, get floor() { return floor; }, get dark() { return fall > 0; }, get safe() { return safe; }, get baths() { return baths; }, get sliding() { return !!goal; }, get goal() { return goal; }, get fell() { return start - y; }, get clean() { return clean; }, get legs() { return !!clean?.legs; }, get tip() { return clean?.on ? clean.slope : 0; },
     press() { held = true; early = 0; if (roof) leap(); else if (!air && can()) off(); }, release() { held = false; if (air && vy > 0) vy *= J.short; },
     strike() { if (hit || fall) return; hit = true; hang = J.hang; O.body.swing('airLight', .46); setTimeoutGame(.12, () => air && O.fight.airHit('airLight', player.rotation.y)); sfx('swingNew|swing'); },
-    reset() { pull = 0; air = roof = false; stray = 0; lift.air = bath = null; fall = edge = 0; lying = null; cover.style.opacity = 0; safe = null; },
+    reset() { clean?.clear(); pull = 0; air = roof = false; stray = 0; lift.air = bath = null; fall = edge = 0; lying = null; cover.style.opacity = 0; safe = null; },
     step(dt) {
       early += dt; since += dt; soon(dt); target(dt);
       if (lying !== null) { if (st.dead) { lift.air = lying; return; } lying = null; lift.air = null; }
       if (pull > 0) { pulling(dt); if (air) return; } if (fall > 0) return sink(dt); if (!air && W.bay && safe && lift.heroY < -.6 && can()) { begin(); dive(); return; } if (!air && W.fence) { stray = fenced(P.x, P.z) && !W.railed?.(P.x, P.z) && !G.film && !lift.hero.bridge ? stray + dt : 0; if (stray > .5 && safe) { stray = 0; P.x = safe.x; P.z = safe.z; lift.hero.bridge = null; lift.hero.h = safe.y; O.rig.reset(); } } if (!air) { if (!st.jump && !st.dodge && ok(P.x, P.z) && H.clearAt(P.x, P.z) > .5 && !(W.bay && lift.heroY < .3)) safe = { x: P.x, z: P.z, y: lift.heroY }; if (held && early < J.late && can()) off(); else walkOff(dt); return; }
-      if (bath) return swim(dt); if (st.dead) return down(); if (roof) return onRoof(dt);
+      if (bath) return swim(dt); if (st.dead) { clean?.clear(); return down(); } if (clean?.on) { if (bay && clean.kind !== 'stand' && y <= bay.sea && bay.wet(P.x, P.z)) { clean.clear(); return dive(); } clean.step(dt, O.playing ? moveDir() : null); if (air) { lift.air = y; P.y = game.groundY(P.x, P.z); if (clean.on) floor = clean.kind === 'stand' || clean.legs ? y : Math.max(H.heightAt(P.x, P.z), y - 7); } return; } if (roof) return onRoof(dt);
       if (hang > 0) { hang -= dt; vy = Math.max(vy, .6); } else vy = Math.max(F.most, vy - (vy > 0 ? UP : DOWN) * dt); y += vy * dt;
       // steering in the air
       const s = moveDir(), v = 6.5 * (1 + (st.ms || 0)), k = 1 - Math.exp(-dt * 7 * J.steer); if (!goal && !(scrape > 0)) { vx += ((s ? s.x * v : 0) - vx) * k; vz += ((s ? s.z * v : 0) - vz) * k; if (s) { const a = Math.atan2(s.x, s.z), d = Math.atan2(Math.sin(a - player.rotation.y), Math.cos(a - player.rotation.y)); player.rotation.y += d * Math.min(1, dt * 9); } }
       const deep = O.keep?.deep /* NEWKEEP: true heights */, wall = !O.keep && !lift.hero.under && W.rocks || null /* NEWVALE: rock as it is drawn, he never gets into it */, stony = !!wall?.blocked(P.x, y, P.z), free = (x, z) => fenced(x, z) && !fenced(P.x, P.z) || tops()?.solid(x, y, z) && !tops().solid(P.x, y, P.z) ? false : W.railed?.(x, z) && W.clearAt(x, z) < Math.min(.04, W.clearAt(P.x, P.z)) ? false /* OWNBOAT: nobody jumps overboard */ : !stony && wall?.blocked(x, y, z) ? false : O.keep && !deep && rock(x, z) > 2 ? walkable(x, z) : rock(x, z) <= y + (scrape > .6 ? 1 : .3); for (const [X, Z] of [[P.x + vx * dt, P.z + vz * dt], [P.x + vx * dt, P.z], [P.x, P.z + vz * dt]]) if (free(X, Z) || goal) { P.x = X; P.z = Z; if (O.keep) game.collide(P, .4); break; }
-      if (vy > 0 && tops()?.solid(P.x, y, P.z) && !tops().wall(P.x, P.z)) { y -= vy * dt; vy = 0; }          // his head is at the eaves
-      if (wall && !goal) for (let k = 0; k < 2 && wall.blocked(P.x, y, P.z); k++) { const n = wall.nudge(P.x, y, P.z); if (n) { P.x += n[0]; P.z += n[1]; } vy = Math.min(vy, 0); }
+      if (clean && !goal && clean.grab(s)) { lift.air = y; return; }
+      if (vy > 0 && tops()?.solid(P.x, y, P.z) && !tops().wall(P.x, P.z) && (!clean || tops().above(P.x, y, P.z))) { y -= vy * dt; vy = 0; }          // his head is at the eaves
+      if (wall && !goal) for (let k = 0; k < 2 && wall.blocked(P.x, y, P.z); k++) { const n = wall.nudge(P.x, y, P.z); if (n) { const m = clean ? Math.min(1, .13 / (Math.hypot(...n) || 1)) : 1; P.x += n[0] * m; P.z += n[1] * m; } vy = Math.min(vy, 0); }
       const top = O.keep && !deep && rock(P.x, P.z) > 2 ? H.heightAt(P.x, P.z) : goal ? Math.max(H.groundAt(P.x, P.z), Math.min(y, rock(P.x, P.z))) : rock(P.x, P.z), g = H.heightAt(P.x, P.z); floor = Math.max(g, y - 7);
       if (bay && y <= bay.sea && bay.wet(P.x, P.z)) return dive();
       if (goal && wall && wall.blocked(P.x, y, P.z)) { const up = y - vy * dt; if (!wall.blocked(P.x, up, P.z)) y = up; else { const t = wall.top(P.x, y + .3, P.z, .2); if (t !== null && t < edgeY + 2.6) y = Math.min(t, y + 9 * dt); } vy = 0; }          // he slides along the rock and over it, not through
       if (y > top + .4) scrape = 0;
-      { const t = tops()?.at(P.x, P.z) ?? null; if (t !== null && !goal && vy <= 0 && y <= t + .02 && y > t - 1.2 && !fenced(P.x, P.z)) return stand(t); }
+      { const t = tops()?.at(P.x, P.z) ?? null; if (t !== null && !goal && vy <= 0 && y <= t + .02 && y > t - 1.2 && !fenced(P.x, P.z) && !(clean && t - g < 2)) return stand(t); }
       if (vy <= 0 && y <= top + .02) {
         if (ok(P.x, P.z) && top - g < .35) { y = g; lift.air = y; return down(); }
+        if (clean && !goal && clean.touch(top, s)) { if (air) { lift.air = y; P.y = game.groundY(P.x, P.z); } return; }          // CLEANFALLS
         // a rock, a roof, a steep wall: he slides off to the nearest place where he can stand
         scrape += dt; if (!goal && scrape < .6 && over()) { y = Math.max(y, g + .05); vy = Math.min(vy, -3); }          // the lip at the edge: over it he goes
         else { if (!goal) { goal = nearest(P.x, P.z, y); if (!goal && W.fence && safe) { P.x = safe.x; P.z = safe.z; y = start = safe.y; lift.hero.bridge = null; lift.hero.h = safe.y; return down(); } /* no way out of here on foot: back to where he last stood */ if (!goal) { tumble(dt, top); return; } slide = 0; O.body.play('fall', 0, { stay: true }); } y = Math.max(y, top); vy = -2; }
@@ -93,7 +96,7 @@ export function createJump(O) {
   };
   // ROOFS: he stands on it, runs over it and jumps off again. The game below stays flat: for everybody else he is still in the air
   function stand(t) { roof = true; const far = start - y; y = start = t; floor = t; vx = vz = vy = 0; hit = false; O.body.play('land', .3); sfx('landSoft|land', { volume: .5 }); burst(P.x, .15 + t - lift.base, P.z, new THREE.Color(1.2, 1.1, .9), 6); const cost = hurtBy(far); if (cost && !st.dead) harm(cost); lift.air = y; }
-  function leap() { if (!O.playing) return; roof = false; hit = false; start = y; const s = moveDir(), v = 6.5 * (1 + (st.ms || 0)); vy = UP * J.up; vx = s ? s.x * v : 0; vz = s ? s.z * v : 0; O.body.play('jump', .6, { stay: true }); sfx('jumpNew|jump', { volume: .55 }); }
+  function leap() { if (!O.playing) return; clean?.clear(); leapt = true; roof = false; hit = false; start = y; const s = moveDir(), v = 6.5 * (1 + (st.ms || 0)); vy = UP * J.up; vx = s ? s.x * v : 0; vz = s ? s.z * v : 0; O.body.play('jump', .6, { stay: true }); sfx('jumpNew|jump', { volume: .55 }); }
   function onRoof(dt) {
     const s = O.playing ? moveDir() : null, v = 5.6 * (1 + (st.ms || 0)), k = 1 - Math.exp(-dt * 11), R = tops(); vx += ((s ? s.x * v : 0) - vx) * k; vz += ((s ? s.z * v : 0) - vz) * k; roofRun = Math.hypot(vx, vz); if (s) { const a = Math.atan2(s.x, s.z), d = Math.atan2(Math.sin(a - player.rotation.y), Math.cos(a - player.rotation.y)); player.rotation.y += d * Math.min(1, dt * 12); }
     if (roofRun > .05) for (const [X, Z] of [[P.x + vx * dt, P.z + vz * dt], [P.x + vx * dt, P.z], [P.x, P.z + vz * dt]]) { const t = R?.at(X, Z) ?? null; if (fenced(X, Z) || W.rocks?.blocked(X, Math.max(y, t ?? y), Z) || t !== null && t > y + .5 || t === null && R?.wall(X, Z)) continue; P.x = X; P.z = Z; break; }
@@ -123,6 +126,16 @@ export function createJump(O) {
     fall = 0; air = false; harm(1); if (st.dead) { lying = y; cover.style.opacity = .75; return; }
     const s = safe || { x: O.land.start[0], z: O.land.start[1] }; lift.air = null; P.x = s.x; P.z = s.z; P.y = game.groundY(P.x, P.z); O.rig.reset(); cover.style.opacity = 0;          // something he wears caught him (or the test's god mode): the only one who stands at the top again
   }
+  // CLEANFALLS: what clean.js may read and change
+  const at = (x, z, h) => { const k = y; y = h; const t = rock(x, z); y = k; return t; }, clean = NEW.cleanFalls && (!O.keep || O.keep.deep) ? createClean({
+    O, P, H, W, lift, player, bay, planks, tops, fenced, housed, ok, nearest, over, get leapt() { return leapt; }, pull: DOWN, most: F.most, rock: at, quick: () => 1 + (st.ms || 0),
+    get y() { return y; }, set y(v) { y = v; }, get vx() { return vx; }, set vx(v) { vx = v; }, get vy() { return vy; }, set vy(v) { vy = v; }, get vz() { return vz; }, set vz(v) { vz = v; }, get start() { return start; }, set start(v) { start = v; }, get hit() { return hit; }, set hit(v) { hit = v; }, get roof() { return roof; }, set roof(v) { roof = v; }, set scrape(v) { scrape = v; },
+    more: () => !!way?.length, next: () => way.shift(), last: q => way?.length ? way.at(-1) : q, touch: (t, s) => clean.touch(t, s) || (goal = null),
+    impact(sliding) { const far = start - y, cost = hurtBy(far); if (!sliding || far > F.free) { O.body.play('land', far > F.free ? .5 : .3); thud(far); } if (cost && !st.dead) harm(cost); start = y; },
+    finish(soft) { if (soft) { air = false; lift.air = null; since = 0; way = null; vx = vy = vz = 0; P.y = game.groundY(P.x, P.z); if (early < J.early && can()) off(); } else { way = null; y = H.heightAt(P.x, P.z); lift.air = y; down(); } },
+    sound() { sfx('jumpNew|jump', { volume: .35 }); }, dust() { burst(P.x, .12, P.z, new THREE.Color(1.15, 1.05, .9), 3); },
+  }) : null;
+  function thud(far) { sfx(far > F.free ? 'landBig|land' : 'landSoft|land', { volume: far > F.free ? .9 : .4 }); burst(P.x, .15, P.z, new THREE.Color(1.2, 1.1, .9), far > F.free ? 16 : 6); if (far > F.free) G.shake = Math.max(G.shake, .10 + .25 * hurtBy(far)); }
   const queue = []; function setTimeoutGame(t, f) { queue.push({ t, f }); } function soon(dt) { for (let i = queue.length - 1; i >= 0; i--) if ((queue[i].t -= dt) <= 0) { const { f } = queue.splice(i, 1)[0]; f(); } }
 
   // ---------- one floating target to try the hit in the air: a straw disc on a rope of nothing ----------
