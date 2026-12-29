@@ -1,5 +1,6 @@
 // HOIST as a land: everything about it in the words the game knows (js/land/heights.js, js/openCamera/). Shape: shape.js, what stands where: town.js, rooms: rooms.js.
-import { at, wild, TERRACES, WAYS, SPANS, STEPS, STREET } from './shape.js';
+import { at, wild, TERRACES, WAYS, SPANS, STEPS, STREET, HOLLOW } from './shape.js';
+import { CHESTS } from './chests.js';
 import { townSolids, TREES_AT } from './town.js';
 import { ROOMS, houseOf, roomSolids, TAVERN, STORE, spin } from './rooms.js';
 import { LOOK } from '../newvale/colors.js';
@@ -13,7 +14,7 @@ export const HOIST = {
   sea: -6, water: -.75, wild, moon: [-.62, .60, .50], farFog: LOOK.fog.density, bossGround: [0, 0], outline: null, coast: [...ring(-100, 96, 16, 86)],
   stream: [], pond: null, basins: [], tunnels: [],
   terraces: TERRACES, stairs: WAYS.map(w => ({ ...w, kind: 'stair' })), ramps: [], roads: [], bridges: SPANS, plots: [], plants: [], secrets: [], overlooks: [], camps: [], bosses: [], finds: [], rides: [],
-  solids: [...townSolids(), ...ROOMS.flatMap(roomSolids)], houses: HOUSES,
+  solids: [...townSolids(), ...CHESTS.map(c => ({ x: c.at[0], z: c.at[1], w: 1.7, d: 1.1, yaw: c.face, slim: true, kind: 'thing', top: HOLLOW.h + 1.2 })), ...ROOMS.flatMap(roomSolids)], houses: HOUSES,
   forbidden: [ring(-140, 140, 86, 98, 60)],
   spots: [
     { id: 'gate', name: 'The street', at: gate, look: -84, map: 'arrow' }, { id: 'market', name: 'The market', at: at(3, 38), look: 180, map: 'coin' }, { id: 'tavern', name: 'Patty’s', at: door, look: -21.5, map: 'flower' }, { id: 'pattys', at: spin(TAVERN, 0, 3), look: -21.5 },
