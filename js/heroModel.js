@@ -224,7 +224,7 @@ export function createHero(player) {
       const wId = WEAPONS[hero.gear?.weapon] ? hero.gear.weapon : hero.look?.weapon || 'oathblade';
       hero.fist?.apply(two && !two.dual ? twoFist(hero.key) : fistFor(wId, hero.key));
       const offFist = !bare.on && hero.gear?.off && offFistFor(hero.gear.off, hero.key);
-      if (offFist) hero.fistL?.apply(offFist); else if (hero.pair && !bare.on) hero.fistL?.apply(fistFor(hero.pair, hero.key));
+      if (offFist) hero.fistL?.apply(offFist); else if (hero.pair && !bare.on) hero.fistL?.apply(fistFor(hero.pair, hero.key, 'Left'));
       if (caster && !two && !bare.on) pose(mdl.body, dt);
       if (two) { const c = r => hero.slash || RAR[r]?.c || '#ffffff'; two.color = two.dual ? [c(hero.gear?.rar), c(hero.gear?.offRar)] : c(hero.gear?.rar); }
       two?.lead(hero.paused ? 0 : dt); two?.grab(hero.paused ? 0 : dt, !busy);

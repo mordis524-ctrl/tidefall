@@ -1,9 +1,9 @@
-// THE DOORS OF A HOUSE ONE WALKS INTO (the owner, Dec 28: "real ones that open and close"): two leaves in every door of js/data/houses.js. They swing inward before whoever comes gets there and close behind him,
-// so nobody looks into the bare light of the doorway any more. Outside a lantern hangs on both sides: LIT LANTERNS AT A DOOR = ONE CAN GO IN. Every other door in a village is only painted on and has none.
+// THE DOORS OF A HOUSE ONE WALKS INTO: two leaves in every door of js/data/houses.js. AN OPEN DOOR = ONE CAN GO IN (the owner, Dec 29): from outside they always stand open and one sees the lit room. Once he is in they
+// close behind him, and open again when he walks up to one from inside. A lantern hangs on both sides. Every other door in a village is only painted on, shut, and has no lantern.
 //   const doors = createDoors({ F, parts, house, walls: [[part]], group, trim });  doors.update(dt, x, z, t) in the house's own meters;  doors.lit(0..1) = night
 import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-export const DOORS = { near: 3.6, inside: 2, side: 1.5, open: 2.6, shut: 1.7, wide: 1.75 };          // meters before the door where it begins to open, from outside and from inside · how far beside it · how quickly (share a second) · how far a leaf turns (radians)
+export const DOORS = { inside: 2, side: 1.5, open: 2.6, shut: 1.7, wide: 1.75 };          // meters before the door where it begins to open, from inside · how far beside it · how quickly (share a second) · how far a leaf turns (radians)
 export function createDoors({ F, parts, house, walls, group, trim = '#7a4e38' }) {
   const list = [], glow = [], halos = [], soft = k => k * k * (3 - 2 * k), glass = new T.MeshBasicMaterial({ color: '#ffd28a' }), ring = halo();
   for (const d of house.doors) {
@@ -22,9 +22,11 @@ export function createDoors({ F, parts, house, walls, group, trim = '#7a4e38' })
     }
     list.push({ along, at: w.at, mid: (d.from + d.to) / 2, L, way, k: 0, last: -1, leaves });
   }
+  // OPEN WHILE HE IS OUTSIDE, SHUT ONCE HE IS IN (the owner, Dec 29: "let them be open so people can see that you can walk through them, but then when you go in, they close")
+  const inside = (x, z) => x > house.x[0] && x < house.x[1] && z > house.z[0] && z < house.z[1]; for (const d of list) { d.k = d.last = 1; for (const q of d.leaves) q.o.rotation.y = q.e * DOORS.wide; }          // open from the first picture on, also from far away
   return { list,
     update(dt, x, z, t) { let far = 0;
-      for (const d of list) { const out = (d.along ? z : x) - d.at, off = Math.abs((d.along ? x : z) - d.mid), on = Math.abs(out) < (out * d.way > 0 ? DOORS.near : DOORS.inside) && off < d.L + DOORS.side; d.k = Math.min(1, Math.max(0, d.k + (on ? dt * DOORS.open : -dt * DOORS.shut))); if (d.k !== d.last) { d.last = d.k; for (const q of d.leaves) q.o.rotation.y = q.e * soft(d.k) * DOORS.wide; } if (out * d.way > 0) far = 1; }
+      for (const d of list) { const out = (d.along ? z : x) - d.at, off = Math.abs((d.along ? x : z) - d.mid), outside = out * d.way > 0 || !inside(x, z), on = outside || Math.abs(out) < DOORS.inside && off < d.L + DOORS.side; d.k = Math.min(1, Math.max(0, d.k + (on ? dt * DOORS.open : -dt * DOORS.shut))); if (d.k !== d.last) { d.last = d.k; for (const q of d.leaves) q.o.rotation.y = q.e * soft(d.k) * DOORS.wide; } if (outside) far = 1; }
       for (const s of halos) s.visible = !!far; ring.opacity = ring.userData.base * (.94 + .06 * Math.sin(t * 7));          // from inside one doesn't see them through the wall
     },
     lit(k) { ring.userData.base = .28 + .45 * k; },

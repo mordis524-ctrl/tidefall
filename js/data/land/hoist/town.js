@@ -48,16 +48,20 @@ export const POSTS = [[-60, 33.6, M], [-46, 33.6, M], [-26, 33.6, M], [-12, 33.6
   [-60, 53.5, U], [-32, 53.5, U], [-12, 53.5, U], [20, 53.5, U], [38, 53.5, U], [53, 53.5, U], [-52, 18, Q], [-28, 18, Q], [6, 18, Q], [28, 18, Q], [60, 18, Q], [82, 18, Q], [-84, 18, Q]].map(([deg, r, y]) => ({ deg, r, y }));
 // from (deg, r, height) to (deg, r, height), how many
 export const STRINGS = [
-  { a: [-12, 33.6, M + 3.5], b: [-14, 41, M + 5.6], n: 5 }, { a: [3, 33.6, M + 3.5], b: [12.5, 43.2, M + 5.4], n: 7 }, { a: [16, 33.6, M + 3.5], b: [23, 42.8, M + 3.4], n: 6 }, { a: [27, 33.6, M + 3.5], b: [35, 43.4, M + 6], n: 6 }, { a: [-26, 33.6, M + 3.5], b: [-28.5, 41, M + 5.6], n: 5 }, { a: [-46, 33.6, M + 3.5], b: [-42, 43.2, M + 5.4], n: 6 }, { a: [45, 33.6, M + 3.5], b: [46, 43.2, M + 3.6], n: 6 },
+  { a: [-12, 33.6, M + 3.5], b: [-14, 41, M + 5.6], n: 5 }, { a: [3, 33.6, M + 3.5], b: [12.5, 43.2, M + 5.4], n: 7 }, { a: [16, 33.6, M + 3.5], b: [23, 42.8, M + 3.4], n: 6 }, { a: [27, 33.6, M + 3.5], b: [31.7, 43.5, M + 5.6], n: 6 }, { a: [-26, 33.6, M + 3.5], b: [-28.5, 41, M + 5.6], n: 5 }, { a: [-46, 33.6, M + 3.5], b: [-45.3, 43.5, M + 5.4], n: 6 }, { a: [45, 33.6, M + 3.5], b: [46, 43.2, M + 3.6], n: 6 },
   { a: [-12, 33.6, M + 3.5], b: [3, 33.6, M + 3.5], n: 6 }, { a: [3, 33.6, M + 3.5], b: [16, 33.6, M + 3.5], n: 5 }, { a: [16, 33.6, M + 3.5], b: [27, 33.6, M + 3.5], n: 5 },
 ];
-// ---------- rope lines: baskets that carry things between the steps all day. from, to, seconds for a trip, what is in them ----------
+// ---------- rope lines: baskets that carry things all day. seconds for a trip, what is in them, sag = how deep the rope hangs (share of its length) ----------
+// a = a post (degrees, meters, height). The other end: b = a post too, or `home` = a house whose people pull the basket in: hook = where the wheel hangs in the house's own meters (x, up, out), window = the middle of the window that
+// stands open (left out: a balcony). Nothing may stand in the way of rope or basket (the owner, Dec 29: one ran right through a house): node tools/open/hoistBaskets.mjs
 export const LINES = [
-  { a: [-3.5, 19.6, Q + 4.6], b: [-3.5, 54.2, U + 4.4], seconds: 26, load: ['crate_fish', 'barrel'] }, { a: [28.5, 20.6, Q + 4.4], b: [28.5, 54.4, U + 4.2], seconds: 31, load: ['sack', 'crate'] },
-  { a: [-46, 21, Q + 4.4], b: [-45, 54.2, U + 4.4], seconds: 29, load: ['bucket', 'sack'] }, { a: [52, 21, Q + 4.6], b: [50, 54, U + 4.2], seconds: 34, load: ['crate_fish', 'crate'] },
+  { a: [-3.5, 19.6, Q + 7.4], b: [-3.5, 54.2, U + 4.4], seconds: 26, sag: .02, load: ['crate_fish', 'barrel'] }, { a: [28.5, 20.6, Q + 5.8], home: 'lodge', hook: [0, 8.1, 4.05], window: [0, 7.0], seconds: 27, sag: .024, load: ['sack', 'crate'] },
+  { a: [-46, 21, Q + 6.4], home: 'nora', hook: [0, 6.0, 4.0], window: [0, 4.32], seconds: 25, sag: .024, load: ['bucket', 'sack'] }, { a: [52, 21, Q + 6.4], home: 'toby', hook: [0, 5.42, 4.75], seconds: 28, sag: .024, load: ['crate_fish', 'crate'] },
 ];
+// both ends of a rope: [x, height, z]
+export const endsOf = l => { const post = ([deg, r, y]) => { const [x, z] = at(deg, r); return [x, y, z]; }; if (!l.home) return [post(l.a), post(l.b)]; const h = HOMES_AT.find(h => h.id === l.home), p = place(h.deg, h.r, h.turn), c = Math.cos(p.yaw), s = Math.sin(p.yaw), [x, up, out] = l.hook; return [post(l.a), [p.at[0] + x * c + out * s, h.y + up, p.at[1] - x * s + out * c]]; };
 // washing between the houses: from, to, how many pieces
-export const WASHING = [{ a: [-72, 42.8, M + 5.2], b: [-63, 43, M + 4.6], n: 6 }, { a: [35.5, 43, M + 6.4], b: [46, 43.2, M + 4], n: 7 }, { a: [-56, 58.6, U + 5.2], b: [-47.5, 58.6, U + 5], n: 6 }, { a: [27, 58.8, U + 7.6], b: [36, 58.6, U + 4.4], n: 6 }];
+export const WASHING = [{ a: [-72, 42.8, M + 5.2], b: [-63, 43, M + 4.6], n: 6 }, { a: [38.4, 43.5, M + 6.6], b: [46, 43.2, M + 4], n: 6 }, { a: [-56, 58.6, U + 5.2], b: [-47.5, 58.6, U + 5], n: 6 }, { a: [27, 58.8, U + 7.6], b: [36, 58.6, U + 4.4], n: 6 }];
 // ---------- the big wheel that hauls the street up: on the market step beside the gap ----------
 export const WHEEL = { deg: 66, r: 43.4, y: M, bar: 2.6 };
 export const FRAME = { deg: STREET.deg, r: STREET.r0 - .6, y: M, high: 9.4, half: 4.1 };
@@ -76,6 +80,11 @@ export const SIGNS = [
   { text: 'Hank & Tess', at: out(FORGE.deg, FORGE.r, Q + 3.25, 2.75), yaw: facing(FORGE.deg), color: '#f0b45a', wide: 2.5 },
 ];
 
+// ---------- the red rope before the stairs of the boatbuilder's house: nobody goes up there (the owner, Dec 28). From post to post, in the house's own meters ----------
+export const RED_ROPE = { x: [3.72, 5.32], z: 4.05 };
+// what is shut from the ground up to over the highest jump (js/land/hoist/edge.js): the rope and the stairs behind it. Nobody lands in there any more (it shot him up into the air)
+export const barsOf = () => { const h = SCULPTED.find(h => h.name === 'boatbuilder'), p = place(h.deg, h.r, h.turn), c = Math.cos(p.yaw), s = Math.sin(p.yaw), box = (x, z, w, d) => ({ x: p.at[0] + x * c + z * s, z: p.at[1] - x * s + z * c, w, d, yaw: p.yaw, top: h.y + 4.5 }); return [box(4.52, 4.0, 1.9, .5), box(4.5, .9, 1.7, 5.8)]; };
+
 // ---------- what nobody walks through ----------
 export const place = (deg, r, turn = 0) => ({ at: at(deg, r), yaw: facing(deg) + turn });
 const TRUNK = 1.75;          // the roots run out wide at the foot of a tree: nobody stands in them
@@ -83,10 +92,11 @@ export function townSolids() {
   const S = [];
   for (const h of HOMES_AT) { const p = place(h.deg, h.r, h.turn); for (const w of homeWalls(h.home, p.at, p.yaw)) S.push({ ...w, top: h.y + w.high, kind: 'home' }); }
   for (const h of SCULPTED) { const p = place(h.deg, h.r, h.turn); for (const w of houseWalls(h.name, p.at, p.yaw)) S.push({ ...w, top: h.y + (w.high || 7), kind: 'home' }); }
+  for (const b of barsOf().slice(0, 1)) S.push({ ...b, slim: true, kind: 'rope' });
   for (const p of PROPS) { const o = place(p.deg, p.r, p.turn * DEG), [x, z] = o.at; if (ROUND[p.n]) S.push({ x, z, r: ROUND[p.n], slim: true, kind: 'thing', top: p.y + 1 }); if (LONG[p.n]) S.push({ x, z, w: LONG[p.n][0], d: LONG[p.n][1], yaw: o.yaw, slim: true, kind: 'thing', top: p.y + (p.n === 'stall' && NEW.hoistPieces ? STALL_HIGH : 1) }); }
   if (NEW.hoistPieces) for (const p of TUBS) { const [x, z] = at(p.deg, p.r); S.push({ x, z, r: TUB.r, slim: true, kind: 'thing', top: p.y + TUB.high }); }
   for (const p of POSTS) { const [x, z] = at(p.deg, p.r); S.push({ x, z, r: .22, slim: true, kind: 'post', top: p.y + 3.6 }); }
-  for (const l of LINES) for (const [deg, r] of [l.a, l.b]) { const [x, z] = at(deg, r); S.push({ x, z, r: .26, slim: true, kind: 'post', top: 9 }); }
+  for (const l of LINES) for (const [deg, r] of l.home ? [l.a] : [l.a, l.b]) { const [x, z] = at(deg, r); S.push({ x, z, r: .26, slim: true, kind: 'post', top: 9 }); }
   { const [x, z] = at(WHEEL.deg, WHEEL.r); S.push({ x, z, r: NEW.hoistPieces ? WHEEL_NEW.r : 1.1, slim: true, kind: 'wheel', top: M + (NEW.hoistPieces ? WHEEL_NEW.high : 1.6) }); }
   { const c = Math.cos(FRAME.deg * DEG), s = Math.sin(FRAME.deg * DEG), [x, z] = at(FRAME.deg, FRAME.r); for (const e of [-1, 1]) S.push({ x: x + e * FRAME.half * c, z: z + e * FRAME.half * s, r: .55, slim: true, kind: 'post', top: M + FRAME.high }); }
   { // the forge: its back wall, the stone room on the left, posts, hearth and anvil

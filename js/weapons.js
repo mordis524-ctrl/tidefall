@@ -10,7 +10,8 @@ import { gltfLoader } from './models.js';
 import { metalOf } from './fx/metal.js';
 import { awaken } from './fx/aliveArms.js';
 import { toonOf, outline, outlineFine } from './core.js';
-import { GRIPS, rad, placementFor } from './data/grips.js';
+import { GRIPS, rad, placementFor, typeOf } from './data/grips.js';
+import { closeGrip } from './data/swordHold.js';
 import { ARMOR } from './data/armor.js';
 import { ARMS, NEW } from './data/newLooks.js';
 const ink = (o, th) => (NEW.fineInk ? outlineFine : outline)(o, th);   // LOOKS: a line that stays fine close up
@@ -190,12 +191,14 @@ export function equipWeapon(root, id, side = 'Right', { hold = null, grip = null
       const y = new THREE.Vector3(...at.thru), x = new THREE.Vector3(...at.along); x.addScaledVector(y, -x.dot(y)).normalize();
       pivot.position.set(...at.at).divideScalar(handScale); pivot.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, x.clone().cross(y)));
     }
+    // SWORD HOLD: a hand that was measured (js/data/swordHold.js): the handle lies where its fingers close
+    const own = !at && closeGrip(typeOf(id), modelKeyOf(pivot), side); if (own) pivot.position.set(...own.at).divideScalar(handScale);
     // LEAN: the handle runs a little diagonally through the fist, blade toward the fingertips, as people really hold a sword, so the wrist needn't bend for it
-    const lean = !at && fist.along && placementFor(id, modelKeyOf(pivot)).lean;
+    const lean = !at && fist.along && (own || placementFor(id, modelKeyOf(pivot))).lean;
     if (lean) pivot.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3().crossVectors(fist.through, fist.along).normalize(), rad(lean)));
     // SQUARE: the cutting edge (+X of the model) looks the way the knuckles do, in either hand, whatever hero it is. So one model is enough for a pair.
     let spin = 0; if (WEAPONS[id].square && !at && fist.along) { const q = pivot.quaternion.clone().invert(), k = fist.along.clone().applyQuaternion(q); spin = Math.atan2(-k.z, k.x) + rad(WEAPONS[id].turn || 0) * (side === 'Left' ? -1 : 1); }
-    const adj = adjGroup(id, obj.clone(true), length, at && hold); adj.userData.mirror = !!mirror?.palm; adj.userData.spin = spin; pivot.add(adj);
+    const adj = adjGroup(id, obj.clone(true), length, at && hold); adj.userData.mirror = !!mirror?.palm; adj.userData.spin = spin; adj.userData.close = own; pivot.add(adj);
     thinHandle(adj, id); if (WEAPONS[id].alive) awaken(WEAPONS[id].alive, adj);
     setAdj(adj);   // FIRE: again now that it hangs under the model, so per-model grips (GRIPS.models) apply at equip time
   }).catch(err => console.warn('Weapon failed to load:', id, err));
@@ -205,21 +208,50 @@ export function equipWeapon(root, id, side = 'Right', { hold = null, grip = null
 // THIN HANDLES: the painted weapons have handles as thick as an arm. `thin` in a hero model's grip (js/data/grips.js) narrows
 // just the stretch inside the fist, so the fingers can close around it. One narrowed copy per weapon and thickness.
 const modelKeyOf = o => { while (o && !o.userData.modelKey) o = o.parent; return o?.userData.modelKey; };   // which hero model something hangs on
+// SWORD HOLD: the handle as it really is inside the fist, from its edges: its middle beside the grip point, and half its thickness (in weapon lengths)
+const FIST = .036, handles = new Map();
+function handleOf(adj, id) {
+  if (handles.has(id)) return handles.get(id); const g = WEAPONS[id].grip || [0, 0, 0], reach = FIST / adj.userData.length, X = [], Z = [];
+  adj.traverse(o => {
+    if (!o.isMesh || o.userData.ol || o.userData.string || o.material?.isShaderMaterial) return; const p = o.geometry.attributes.position, ix = o.geometry.index, n = ix ? ix.count : p.count, at = i => ix ? ix.getX(i) : i;
+    for (let i = 0; i < n; i++) { const a = at(i), b = at(i % 3 === 2 ? i - 2 : i + 1), ya = p.getY(a) - g[1], yb = p.getY(b) - g[1]; for (const y of [-reach, -reach / 2, 0, reach / 2, reach]) { if ((ya - y) * (yb - y) > 0 || ya === yb) continue; const f = (y - ya) / (yb - ya), x = p.getX(a) + (p.getX(b) - p.getX(a)) * f - g[0], z = p.getZ(a) + (p.getZ(b) - p.getZ(a)) * f - g[2]; if (Math.hypot(x, z) < .07) { X.push(x); Z.push(z); } } }
+  });
+  let out = null; if (X.length > 12) { const mid = L => { const S = [...L].sort((a, b) => a - b); return (S[S.length * .05 | 0] + S[S.length * .95 | 0]) / 2; }, x = mid(X), z = mid(Z), d = X.map((v, i) => Math.hypot(v - x, Z[i] - z)).sort((a, b) => a - b); out = { x, z, r: d[d.length * .8 | 0] }; }
+  handles.set(id, out); return out;
+}
+// long smooth handles have corners only at their two ends, so there is nothing to narrow in between: cut their edges across first. Every edge is judged by itself, so neighbours stay closed
+function cutAcross(geo, g, half) {
+  for (let turn = 0; turn < 5; turn++) {
+    const p = geo.attributes.position, ix = geo.index ? [...geo.index.array] : [...Array(p.count).keys()], names = Object.keys(geo.attributes), more = names.map(() => []), made = new Map(), out = []; let n = p.count;
+    const half2 = i => Math.hypot(p.getX(i) - g[0], p.getZ(i) - g[2]) < .07, cut = (a, b) => {
+      const ya = p.getY(a) - g[1], yb = p.getY(b) - g[1]; if (Math.abs(ya - yb) < .028 || Math.max(ya, yb) < -half || Math.min(ya, yb) > half || !half2(a) || !half2(b)) return -1;
+      const k = a < b ? a + '_' + b : b + '_' + a; if (made.has(k)) return made.get(k); names.forEach((m, j) => { const A = geo.attributes[m]; for (let c = 0; c < A.itemSize; c++) more[j].push((A.getComponent(a, c) + A.getComponent(b, c)) / 2); }); made.set(k, n); return n++;
+    };
+    for (let i = 0; i < ix.length; i += 3) {
+      let [a, b, c] = [ix[i], ix[i + 1], ix[i + 2]], x = cut(a, b), y = cut(b, c), z = cut(c, a); const k = (x >= 0) + (y >= 0) + (z >= 0); if (!k) { out.push(a, b, c); continue; }
+      if (k === 3) { out.push(a, x, z, x, b, y, z, y, c, x, y, z); continue; }
+      if (k === 1) { while (x < 0) { [a, b, c] = [b, c, a]; [x, y, z] = [y, z, x]; } out.push(a, x, c, x, b, c); continue; }
+      while (z >= 0) { [a, b, c] = [b, c, a]; [x, y, z] = [y, z, x]; } out.push(x, b, y, a, x, y, a, y, c);
+    }
+    if (!made.size) return geo; const next = geo.clone(); names.forEach((m, j) => { const A = geo.attributes[m], L = new Float32Array(n * A.itemSize); for (let i = 0; i < p.count; i++) for (let c = 0; c < A.itemSize; c++) L[i * A.itemSize + c] = A.getComponent(i, c); L.set(more[j], p.count * A.itemSize); next.setAttribute(m, new THREE.BufferAttribute(L, A.itemSize)); }); next.setIndex(out); geo = next;
+  }
+  return geo;
+}
 const thinned = new Map(), HANDLE_ = [.075, .11];   // half the narrowed length and where it is back to full width, in weapon lengths (a weapon's own: `handle` in js/data/newLooks.js)
 function thinHandle(adj, id) {
   let m = adj; while (m && !m.userData.modelKey) m = m.parent;
-  const hold = adj.userData.hold, k = hold ? hold.thin : placementFor(id, m?.userData.modelKey).thin; if (!k || k === 1) return;
+  const hold = adj.userData.hold, own = adj.userData.close, mid = own && handleOf(adj, id), k = hold ? hold.thin : mid ? own.r / adj.userData.length / mid.r : placementFor(id, m?.userData.modelKey).thin; if (!k || k === 1) return;
   const g = WEAPONS[id].grip || [0, 0, 0], [lo, hi] = hold?.handle || [], HANDLE = WEAPONS[id].handle || HANDLE_;
   const down = !hold && m?.userData.both ? (WEAPONS[id].low ?? Math.max(0, Math.min(.16, g[1] + .5 - HANDLE[1]))) : 0;          // a body that swings with both hands: also where the left fist goes, down to the end of the handle
   adj.traverse(o => {
     if (!o.isMesh || o.userData.string || o.parent.userData.string) return;   // (nor the string's ink line)
-    const key = o.geometry.uuid + '|' + k + (hold ? 'two' : '') + (down ? 'both' : '');
+    const key = o.geometry.uuid + '|' + k + (hold ? 'two' : '') + (down ? 'both' : '') + (mid ? 'own' : '');
     if (!thinned.has(key)) {
-      const geo = o.geometry.clone(), p = geo.attributes.position;
+      const geo = mid ? cutAcross(o.geometry.clone(), g, HANDLE[1] + down) : o.geometry.clone(), p = geo.attributes.position;
       for (let i = 0; i < p.count; i++) {
         const x = p.getX(i) - g[0], z = p.getZ(i) - g[2], y = p.getY(i), far = hold ? Math.max(lo - y, y - hi, 0) * 6 + HANDLE[0] : y < g[1] ? Math.max(0, g[1] - y - down) : y - g[1];
         if (far > HANDLE[1] || Math.hypot(x, z) > .07) continue;
-        const f = k + (1 - k) * THREE.MathUtils.smoothstep(far, HANDLE[0], HANDLE[1]); p.setX(i, g[0] + x * f); p.setZ(i, g[2] + z * f);
+        const f = k + (1 - k) * THREE.MathUtils.smoothstep(far, HANDLE[0], HANDLE[1]); p.setX(i, g[0] + (mid ? (x - mid.x) * f + mid.x * (f - k) / (1 - k || 1) : x * f)); p.setZ(i, g[2] + (mid ? (z - mid.z) * f + mid.z * (f - k) / (1 - k || 1) : z * f));
       }
       thinned.set(key, geo);
     }
@@ -235,6 +267,7 @@ function adjGroup(id, obj, length, hold = null) {
 }
 export function setAdj(adj) {
   let m = adj; while (m && !m.userData.modelKey) m = m.parent;   // which hero model holds it (per-model grips)
+  if (adj.userData.close) { const P = placementFor(adj.userData.item, m?.userData.modelKey); adj.position.set(0, P.pos[1] / (adj.userData.length || 1), 0); adj.rotation.set(0, adj.userData.spin || 0, 0); adj.scale.setScalar(1); return; }   // SWORD HOLD
   if (adj.userData.hold) { adj.position.set(0, -adj.userData.hold.up / adj.userData.length, 0); return; }   // TWO HANDS
   const P = placementFor(adj.userData.item, m?.userData.modelKey), L = adj.userData.length || 1;   // type settings + the item's own
   const m1 = adj.userData.mirror ? -1 : 1;   // a left hand: the same grip in a mirror

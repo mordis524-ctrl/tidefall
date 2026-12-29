@@ -3,6 +3,17 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 
 The live game asks for the password first.
 
+## Nolan really holds his sword (Dec 29, evening), newest
+Switch `swordHold`, off for everybody. docs/NOLAN.md, "How he holds a sword". Every weapon is in the Bag. The echo around him is gone in every link.
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **The new hold and stances, on Halfstorm** | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=14&noarrival&new=nearAll,packHits,lowBlade,newBellwake,nolan,swordHold,mistraluneNear&gear=all&fps | 1. Is that a real hold now? 2. Stand still, then walk up to an enemy: is the fighting stance right, too low, too stiff? 3. Is the echo gone on the sand? 4. Mr. Lou, the finer body: is he good enough, or a new one in Meshy? 5. FPS? | hold 9, fighting stance 9, calm 8.5 | |
+| The same with the old hold | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=14&noarrival&new=nearAll,packHits,lowBlade,newBellwake,nolan,mistraluneNear&gear=all&fps | Only to compare | | |
+
+## The village after his second walk (Dec 29, afternoon), newest
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **The village** | https://mordis524-ctrl.github.io/tidefall/?play&zone=hoist&lvl=6&new=nearAll,packHits,lowBlade,hoist,hoistPieces&noarrival&at=hoist.welcome&hour=10&fps | 1. Docks and water: does he just stop? 2. Red rope? 3. Doors: clear now? 4. Baskets? 5. Does the hidden place feel hidden enough? | 9 | |
 ## The rainbow portal boss, both forms (Dec 29, evening), newest
 Models and moves only, no fight. No password.
 | What | Link | Questions | Claude's score | His answer |
@@ -20,17 +31,11 @@ Switch `cleanFalls`, off for everybody. docs/OPEN_CAMERA.md, "Clean landings". T
 | **The village** | https://mordis524-ctrl.github.io/tidefall/?play&zone=hoist&lvl=6&new=nearAll,packHits,lowBlade,hoist,hoistPieces,cleanFalls&noarrival&at=hoist.welcome&hour=10&fps | Streets, roofs, water: anything odd? | 8.3 | |
 
 ## The attack dash (Dec 29, afternoon)
-## Tess after the beach fight (Dec 29), newest
-Switch `tessAtGate`, only in the demo. A hero who has won the fight and hasn't gone into the village yet meets her.
-| What | Link | Questions | Claude's score | His answer |
-|---|---|---|---|---|
-| **Tess by the drawbridge** | https://mordis524-ctrl.github.io/tidefall/?evershore&new=tessAtGate | Are her words right? On for everybody? | 8.5 | |
-
 ## The attack dash (Dec 29, afternoon), newest
 Switch `dashHit`, off for everybody. The straw figures stand by the start, creatures a little farther. All weapons in the Bag. Same links for the fixed sword glitch and the hiccups.
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|
-| **With the dash** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll,packHits,lowBlade,stillWater,dashHit&noarrival&gear=all&fps | 1. Better than without? 2. Too far, too fast? 3. Does it take you where you didn't want to go? 4. Hiccups when changing weapons? | not scored, a feel for his hands | |
+| **With the dash** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll,packHits,lowBlade,stillWater,dashHit&noarrival&gear=all&fps | (Second version, hidden lock) 1. Better than without? 2. Too far, too fast? 3. Does it take you where you didn't want to go? 4. Hiccups when changing weapons? | not scored, a feel for his hands | First version, Dec 29: hardly noticed it |
 | **Without, as it is now** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll,packHits,lowBlade,stillWater&noarrival&gear=all&fps | | | |
 
 ## Nolan, the main hero (Dec 29), newest

@@ -22,6 +22,9 @@ export const STAIRS = [
 export const STREET = { deg: 73, r0: 51.2, r1: 64.5, w: 6, h: 5.1, notch: 4.3, tunnel: 78, exit: 61.5 };
 const cos = Math.cos(STREET.deg * DEG), sin = Math.sin(STREET.deg * DEG);
 export const alongStreet = (x, z) => { const dx = x - MID[0], dz = z - MID[1]; return [dx * sin - dz * cos, dx * cos + dz * sin]; };          // meters out, meters aside
+// THE HOLLOW (the owner, Dec 29: "something that's secret for people who explore"): behind the last house of the upper street a cleft leads into the hill, and at its end stands a chest. mouth -> heart, meters around each
+export const HOLLOW = { mouth: [-58.9, 18.6], heart: [-59.7, 27], cleft: 2.2, r: 5, h: 8.5 };
+const hollowAt = (x, z) => { const [a, b] = HOLLOW.mouth, [c, d] = HOLLOW.heart, l = (c - a) ** 2 + (d - b) ** 2, t = Math.min(1, Math.max(0, ((x - a) * (c - a) + (z - b) * (d - b)) / l)); return Math.min(Math.hypot(x - a - (c - a) * t, z - b - (d - b) * t) - HOLLOW.cleft, Math.hypot(x - c, z - d) - HOLLOW.r); };          // meters to its floor, under 0 = on it
 // jetties out into the harbor: where they begin (degrees, meters), how long, how wide
 export const JETTIES = [{ id: 'long', deg: -8, r: 17.5, long: 13, w: 3 }, { id: 'short', deg: 46, r: 17.5, long: 7.5, w: 2.6 }];
 export const deckH = 1.35;
@@ -42,6 +45,7 @@ export function wild(x, z) {
   if (r > 90) h -= 0;
   // the gap the street spans, and the tunnel behind it
   const [out, off] = alongStreet(x, z); if (out > STREET.r0 - 1 && out < STREET.tunnel + 4) { const o = Math.abs(off) / STREET.notch, floor = out < STREET.r1 + .5 ? -2.4 : STREET.h; h += (floor - h) * (1 - ease(.86, 1.24, o + .1 * m)); }
+  if (Math.hypot(x - HOLLOW.heart[0], z - HOLLOW.heart[1]) < 14) h = HOLLOW.h + (h - HOLLOW.h) * ease(0, 1.8, hollowAt(x, z));
   return h;
 }
 const arc = (s, n = 72) => { const out = []; for (let i = 0; i <= n; i++) out.push(at(s.from + (s.to - s.from) * i / n, s.r1)); for (let i = n; i >= 0; i--) out.push(at(s.from + (s.to - s.from) * i / n, s.r0)); return out; };
@@ -49,5 +53,5 @@ export const TERRACES = Object.entries(STEPS).map(([id, s]) => ({ id, h: s.h, po
 export const WAYS = STAIRS.map(s => ({ id: s.id, w: s.w, pts: [[...at(s.deg, s.r[0]), s.h[0]], [...at(s.deg, s.r[1]), s.h[1]]] }));
 export const SPANS = [
   { id: 'street', a: at(STREET.deg, STREET.r0 + .2), b: at(STREET.deg, STREET.r1 + .9), w: STREET.w, ha: STREET.h, hb: STREET.h },
-  ...JETTIES.map(j => ({ id: 'jetty:' + j.id, a: at(j.deg, j.r), b: at(j.deg, j.r - j.long), w: j.w, ha: STEPS.quay.h, hb: deckH })),
+  ...JETTIES.map(j => ({ id: 'jetty:' + j.id, a: at(j.deg, j.r), b: at(j.deg, j.r - j.long), w: j.w, ha: STEPS.quay.h, hb: deckH, dock: true })),
 ];

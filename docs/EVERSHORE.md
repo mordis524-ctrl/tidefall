@@ -39,14 +39,14 @@ Halfstorm in one piece, with a real saved hero: pier and opening, the island, th
 
 ## After his playtest (Dec 29, midday): six fixes, nothing about combat
 - **"I don't know where to go":** the line in the corner ended with the fight. Now it goes on: cross the drawbridge, talk to Ike, and the story's star hangs in the open gate until he goes in (js/evershore/quests.js; words and places: `AHEAD`). A save that is stuck there gets it too. In Hoist its own stories take over (`entered`).
-- **Tess by the drawbridge** (`tessAtGate`, OFF): she thanks him and sends him to Ike, words in `TESS`. Waits for his yes to her words: `?evershore&new=tessAtGate`.
+- **Tess by the drawbridge** (`tessAtGate`, on since Dec 29, his yes): she thanks him and sends him to Ike, words in `TESS`. Her voice gets recorded with all the others.
 - **Bridges:** one looked in under all three. The ground is level with their ends (`LANDING`, shape.js) and a strip of it covers the seam (`landing` on a ramp, js/land/mesh.js).
 - **Bag:** smaller, thinner words, what a weapon's magic does stands under it over the whole width, a card that is too full shrinks its words (`fitCard`, css/stillWater.css "LIGHTER").
 - **Boss names** 55 to 68 m, readable from there (`NEARBY`); skulls stay by the head. **Stonewords:** no victory tune over their own sound.
 - **Waits, combat is being worked on:** Mistralune has only two moves in his first half and no plain blow, Brasscap has none either. His rule: every boss in the game needs a basic attack.
 - **Story mistake, not fixed:** in `hw.tess` she says she hid in the coal bin and they never got her, but in the attack the Hauler pulls her off the wall. To be rewritten with him.
 
-## What is left (in this order, Dec 28, 4 pm; deadline: end of Tuesday, December 29)
+## What is left (in this order, Dec 28, 4 pm; new goal, his words of Dec 29: a real demo by next week, no rush tonight)
 1. **He plays it,** then his fixes.
 2. **Done, Dec 28, his yes:** `newScreens`, `stillWater`, `lowBlade` and `freeSounds` are on in the demo (`ASKED`). **Still to ask, one question at a time:** may the title card of the branch evershore-title-card be used, and where? Souls and Pets in the pause menu and the Bag: the Soul Altar only works in the old town, so in the demo that page leads nowhere (pick: hide Souls, keep Pets, the Captain drops an egg).
    **Dec 29:** `keepDress` (the Keep dressed) and `keepCrew` (the Captain's crew as its enemies) are on too. `softCliffs` waits for his FPS with and without it.
