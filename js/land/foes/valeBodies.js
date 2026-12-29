@@ -55,7 +55,7 @@ export function valeBody(kind) {
     qb.setFromAxisAngle(UPY, -clamp(twist, -1.1, 1.1) * .85); spine.quaternion.premultiply(qa.clone().invert().multiply(qb).multiply(qa)); laid.mine.copy(spine.quaternion);
   }
   function pose(s, k, v, t, f = {}) {
-    const dt = last == null ? .016 : clamp(t - last, 0, .1); last = t; const walks = s === 'walk' || s === 'idle' || !B.moves[s] && s !== 'mine', M = B.moves[s];
+    f.mould?.back(); const dt = last == null ? .016 : clamp(t - last, 0, .1); last = t; const walks = s === 'walk' || s === 'idle' || !B.moves[s] && s !== 'mine', M = B.moves[s];
     if (!mixer) return b;
     if (B.steps && STEPPING.has(s)) stepping(s, f, dt); else if (twist) twist *= Math.max(0, 1 - dt * 12);
     if (B.steps && STEPPING.has(s)); else if (walks || s === 'graze') { const fast = v > .72 && acts.running; clip(v < .06 ? 'idle' : fast ? 'running' : 'walking', dt, { rate: v < .06 ? 1 : Math.max(.55, v * (fast ? 1.05 : 1.5)) }); }
@@ -65,7 +65,7 @@ export function valeBody(kind) {
     if (limbs.length && run > .05 && (walks || s === 'charge' || s === 'leap')) swing(1 + (B.stride - 1) * Math.min(1, run));          // the clips take small steps: legs swing farther the faster he goes
     if (tucked.length) { const h = go('tuck', s === 'hidden' ? 0.02 : 1, dt, s === 'hidden' ? 5 : 13); for (const { o, s: z } of tucked) o.scale.copy(z).multiplyScalar(h); }
     if (B.steps) untwist(); man.position.set(0, Math.abs(S(w)) * (B.bob || 0) * run - sink * B.tall - (f.low || 0), 0); man.rotation.set((B.lean || 0) * run + (B.pitch || 0) * S(w * 2) * run, twist, (B.roll || 0) * S(w) * run + (s === 'dizzy' || s === 'stuck' ? .10 * S(t * 9) : 0) + (s === 'dig' ? .12 * S(t * 40) : 0));
-    return b;
+    f.shape?.(dt); return b;
   }
   const b = { root, man, bones: {}, hand, pose, glow() {}, free() { mixer?.stopAllAction(); },
     show(on) { for (const o of stones) o.visible = on; for (const o of held) o.visible = on; },
