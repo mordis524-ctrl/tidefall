@@ -11,7 +11,8 @@ export const ARENA = {
 // ---------- the two souls ----------
 // side: -1 = left of the hero, 1 = right, always as the camera sees it. look, set, size: js/data/packPeople.js (a stand-in, for whoever has no body of his own yet)
 export const SOULS = {
-  nell: { name: 'Nell', body: 'nell', side: -1,          // body = one of her own (js/data/soulBodies.js), nothing of the stand-in is loaded then
+  nell: { name: 'Nell', body: 'nell', side: -1, ranged: true, heals: true, wary: .75, bigOnly: true, hurt: 2.4,          // how SHE fights: RANGED, HEAL. wary = 3 out of 4 warnings she steps out of. bigOnly = only blows with a big warning on the ground hurt her, hurt = and then so many times the share of his
+             // body = one of her own (js/data/soulBodies.js), nothing of the stand-in is loaded then
     face: 'assets/ui/souls/nell.webp', flame: ['#0a4fa6', '#3fb4ff', '#dff6ff'],          // flame = the color their ultimate fills with on the screen: dark, light, heart. Two souls may share one
     paint: { deep: '#063f73', light: '#5fe3ea', rim: '#b8fff6' }, power: { id: 'wave', name: 'Wave Push' }, ultimate: { id: 'surge', name: 'Tidal Surge' }, number: { color: '#a8f4ff', outline: '#0b3a5c', size: 17 } },
   wick: { name: 'Wick', look: 'oldman', set: 1, side: 1, size: .98, face: 'assets/ui/souls/wick.webp', flame: ['#b4560a', '#ffb52e', '#fff3c4'],
@@ -32,24 +33,27 @@ export const PLACE = {
   safe: 1.6,                        // after getting up nothing can hit them for a moment
 };
 export const FIGHT = {
-  every: { nell: 1.2, wick: 1.35 }, reach: 12, bolt: { hits: .88, speed: 17 },          // their own small blows
+  every: { nell: 2.0, wick: 1.35 }, reach: 12, bolt: { hits: .88, speed: 17 },          // their own small blows
+  ball: { hits: 1.45, speed: 20, r: .27, toss: .62, from: [.62, .16], up: [4.1, 3.2] },          // Nell's water ball: it jumps up out of a small splash, `toss` seconds later her oar hits it. from = ahead of her, over the ground; up = how it rises and falls
   share: { want: 1 / 3, pull: 2.4, least: .6, most: 1.9, from: 25 },          // together they do about a third: if it drifts, their blows get a little weaker or stronger (from = after so many hits of damage)
 };
 
 // ---------- the powers ----------
 export const POWERS = {
-  wave: { own: 11.5, hits: 1.1, reach: 6.2, half: 1.05, seconds: .55, knock: 15, ogreKnock: 3.4, stun: .8, high: 1.35 },          // own = how long hers rests
+  wave: { own: 12, close: [4.2, 3.0], hits: 1.1, reach: 6.2, half: 1.05, seconds: .55, knock: 15, ogreKnock: 3.4, stun: .8, high: 1.35 },          // own = how long hers rests
   ray: { own: 12, hits: .8, seconds: .62, reach: 15, more: 1.35, lasts: 6, splash: 2.4 },          // more = everybody's damage on whoever is lit
+  heal: { name: 'Healing Wave', share: .15, own: 20, alone: .30, r: 10.5, seconds: 1.5, high: .62, not: 1.6, asked: 3, colors: ['#0f8f7a', '#5df0c0', '#f2fff0'], light: '#8dffd2' },          // share = of everybody's health, own = one timer for all who can heal, alone = below this share of his health she does it by herself, not = "Not yet!" at most this often
   soulShare: .85,          // a power a soul uses on its own does this much of it
 };
 export const ULTIMATES = {
-  surge: { hits: 7, seconds: 1.7, hit: .30, from: -2.5, run: 21, wide: 15, high: 3.3, knock: 20, ogreKnock: 5, stun: 1.2 },
+  surge: { lead: 1.15, rush: .30, ahead: 2.3, aside: 1.15, drip: .62, shade: [7.5, 8.5], stop: .12, fly: [2.6, .75], rain: 2.8, slow: 2.4, hits: 7, seconds: 1.7, from: .7, run: 20, wide: 17, high: 4.6, knock: 20, ogreKnock: 5, stun: 1.2 },
   beacon: { hits: 8.5, seconds: 2.0, warn: .35, beats: 5, r: 3.6, high: 26, reach: 13 },
   harbor: { name: 'Safe Harbor', more: 1.12, seconds: 3.0, rise: .85, sweep: [.70, 1.75], go: 1.75, r: [4.3, 21], high: [4.7, 2.4], stun: 3.6 },          // more = this much stronger than both ultimates together
 };
 export const TRIGGERS = { wait: .12, pulling: .12, pulled: .10, rest: .30 };          // L1 and R1: one waits this long for the other, so a combo never costs an ultimate by accident
 
 // ---------- the orders on the D-pad ----------
+// Nell stays at range (RANGED) and heals when he asks for help; what follows is how a soul at his side does it, today Wick.
 // attack: they stand beside whoever he is fighting. guard: they stay close, strike whoever comes near him, and take a part of every blow for him. back: they leave the fight and heal
 export const ORDERS = {
   first: 'attack',
@@ -57,6 +61,8 @@ export const ORDERS = {
   guard: { aside: 1.35, ahead: .55, reach: 5.5, takes: .3, cost: .6, near: 3.2 },          // takes = this share of a blow never reaches him, cost = and this part of that share is what it costs her or him
   back: { aside: 4.4, ahead: -1.6, away: 5 },          // and this far from every enemy
 };
+// how a soul who fights from far away stands: so far from the target's edge, this far around to her side, never farther from him than `most`, this far from every enemy. She stays where she is until the place she wants is `go` meters off, so she stands still to swing
+export const RANGED = { at: 5.6, around: 1.0, most: 7.5, away: 4.4, go: 1.4, there: .3, back: { aside: 6.5, ahead: -2.5, away: 9.5, wary: 1, early: .85 } };
 
 // ---------- the hero's own three abilities, and the soul flames that pay for them (the owner, Dec 28: small flames, no gems) ----------
 // The flames are sparks of Nolan's OWN soul, never of the souls he collects. In the code they are still called marks
@@ -112,6 +118,8 @@ export const WORDS = {
 };
 // what he says when he gives an order. Words on the screen until his voice is picked, then three takes of each (the owner's plan, Dec 28)
 export const SPOKEN = { attack: 'Attack with me!', guard: 'I need some help!', back: 'Get back!', seconds: 1.5 };
+// what Nell says (the owner's words, Dec 29). Words on the screen until she has a voice
+export const NELL_SAYS = { notYet: 'Not yet!', surge: 'Get behind me!' };
 
 // ---------- the fight screen (hud.js). Only what one needs: his abilities and flames on the right, his health and the two souls on the left ----------
 export const SCREEN = { rest: 2.5, hurt: .999 };          // it goes away this long after the last enemy. While he is hurt his health stays a little longer: below this share of it
@@ -125,7 +133,7 @@ export const LESSON = {
   steps: [
     { done: 'flame', needs: 'foes', title: 'Light your flames', text: ['See those little silver flames? They’re sparks of your own soul, and every hit you land wakes them up.', 'Go hit something with {light} until one is lit.'], goal: '{light} Light a flame' },
     { done: 'ability', needs: 'foes', title: 'Spend them', text: ['Your flames pay for your big moves. {dash} costs one, {leap} costs two, and {hang} costs three.', 'You’ve got enough for {dash}. Try it on one of them.'], goal: '{dash} Use an ability' },
-    { done: 'order', needs: 'foes', title: 'Tell us what you need', text: ['Wick and I are listening. {attack} and we attack with you, {guard} and we stay close to protect you, {back} and we get out of there and heal.', 'Give us an order.'], goal: '{attack} {guard} {back} Give an order' },
+    { done: 'order', needs: 'foes', title: 'Tell us what you need', text: ['Wick and I are listening. {attack} and we attack with you, {guard} and I’ll heal us, {back} and we get out of there until you call us again.', 'Give us an order.'], goal: '{attack} {guard} {back} Give an order' },
     { done: 'ultimate', needs: 'ultimate', title: 'Let us loose', text: ['Look at the flames around our pictures. They’re full, and that means we’ve got something big ready.', '{nellUlt} is mine and {wickUlt} is Wick’s. Press both at once and we’ll do it together.'], goal: '{nellUlt} {wickUlt} Use an ultimate' },
   ],
   go: 'Got it', skip: 'Skip the lessons', again: 'Show the lessons again', end: 'You’ve got it!',

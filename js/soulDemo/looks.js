@@ -15,19 +15,20 @@ export function createLooks(scene) {
   // gold: how much of the ring the light has already swept (0..1, from the front to the right) · window: the piece between the camera and the hero is nearly clear · open, from: a ring that begins at one angle and closes both ways around
   const sheet = new THREE.PlaneGeometry(1, 1, 96, 10), hidden = m => { m.visible = false; m.position.y = -60; };
   function wave() {
-    const u = { r: { value: 3 }, span: { value: 2 }, high: { value: 1 }, lean: { value: .25 }, whole: { value: 0 }, time: { value: 0 }, a: { value: 0 }, gold: { value: 0 }, cam: { value: 0 }, clear: { value: 0 }, from: { value: 0 }, open: { value: 1 },
+    const u = { r: { value: 3 }, span: { value: 2 }, high: { value: 1 }, lean: { value: .25 }, whole: { value: 0 }, time: { value: 0 }, a: { value: 0 }, gold: { value: 0 }, cam: { value: 0 }, clear: { value: 0 }, from: { value: 0 }, open: { value: 1 }, thick: { value: 0 },          // thick = a real sea instead of a thin sheet: solid, a deep foot, a rolling white head
       s0: { value: C(COLORS.sea[0]) }, s1: { value: C(COLORS.sea[1]) }, s2: { value: C(COLORS.sea[2]) }, g0: { value: C(COLORS.gold[0]) }, g1: { value: C(COLORS.gold[1]) }, g2: { value: C(COLORS.gold[2]) } };
     const m = mesh(sheet, new THREE.ShaderMaterial({ ...see, uniforms: u, side: THREE.DoubleSide,
-      vertexShader: `uniform float r,span,high,lean,whole,time,from,open;varying vec2 q;varying float ang,far,arc,edge;void main(){ang=(uv.x-.5)*span;q=uv;edge=mix(smoothstep(0.,.20,min(uv.x,1.-uv.x)),1.,whole);if(open<.999)edge*=smoothstep(0.,.55,open*3.8-acos(clamp(cos(ang-from),-1.,1.)));
-        float h=high*(.25+.75*edge)*(1.+.10*sin(ang*r*1.1+time*5.)+.06*sin(ang*r*2.7-time*7.));float R=r+lean*high*uv.y*uv.y-.35*high*uv.y*(1.-uv.y);arc=ang*r;
+      vertexShader: `uniform float r,span,high,lean,whole,time,from,open,thick;varying vec2 q;varying float ang,far,arc,edge;void main(){ang=(uv.x-.5)*span;q=uv;edge=mix(smoothstep(0.,.20,min(uv.x,1.-uv.x)),1.,whole);if(open<.999)edge*=smoothstep(0.,.55,open*3.8-acos(clamp(cos(ang-from),-1.,1.)));
+        float h=high*(.25+.75*edge)*(1.+mix(.10,.07,thick)*sin(ang*r*mix(1.1,.55,thick)+time*mix(5.,2.4,thick))+mix(.06,.03,thick)*sin(ang*r*mix(2.7,1.3,thick)-time*mix(7.,3.,thick)));float up=uv.y;if(thick>.5)h*=mix(1.,.90,smoothstep(.82,1.,up));float R=r+lean*high*up*up-.35*high*up*(1.-up)+thick*high*(.34*pow(up,6.)-.30*(1.-up)*(1.-up));arc=ang*r;
         vec4 v=modelViewMatrix*vec4(sin(ang)*R,uv.y*h,cos(ang)*R,1.);far=-v.z;gl_Position=projectionMatrix*v;}`,
-      fragmentShader: `uniform float time,a,gold,cam,clear,whole;uniform vec3 s0,s1,s2,g0,g1,g2;varying vec2 q;varying float ang,far,arc,edge;${NOISE}
+      fragmentShader: `uniform float time,a,gold,cam,clear,whole,thick;uniform vec3 s0,s1,s2,g0,g1,g2;varying vec2 q;varying float ang,far,arc,edge;${NOISE}
         void main(){float up=ns(vec2(arc*1.5,q.y*3.2-time*3.4)),fine=ns(vec2(arc*4.2+9.,q.y*7.-time*5.)),y=q.y+(up-.5)*.22;
           float foam=smoothstep(.70,.90,y)+.55*smoothstep(.62,.80,fine)*smoothstep(.25,.9,q.y)+.6*smoothstep(.14,.02,q.y);
           float turn=fract(ang/6.28318+1.),lit=whole>.5?smoothstep(gold+.02,gold-.05,turn)*step(.001,gold):gold,front=whole>.5?smoothstep(.07,0.,abs(turn-gold))*step(.001,gold)*step(gold,.995):0.;
           vec3 c=mix(mix(s0,s1,smoothstep(0.,.75,y)+up*.25),s2,clamp(foam,0.,1.)),g=mix(mix(g0,g1,smoothstep(0.,.6,y)+up*.3),g2,clamp(foam,0.,1.));c=mix(c,g,lit)+g1*front*.9;
           float k=a*edge*(mix(.50,.82,q.y)*(.72+.42*up)+.35*clamp(foam,0.,1.))*smoothstep(1.02,.86,q.y+(fine-.5)*.16);
-          k*=smoothstep(1.2,4.,far)*mix(1.,mix(1.,.10,smoothstep(.35,.85,cos(ang-cam))),clear);if(k<.004)discard;gl_FragColor=vec4(c,min(k,.92));${END}}` }));
+          if(thick>.5){float roll=smoothstep(.74,.90,q.y+(up-.5)*.16),streak=smoothstep(.56,.80,ns(vec2(arc*.75+sin(q.y*3.+arc*.4)*1.1,q.y*5.5-time*2.2)))*smoothstep(.15,.6,q.y);c=mix(mix(s0*.55,s0,smoothstep(0.,.35,q.y)),s1,smoothstep(.25,.85,q.y+up*.15));c=mix(c,s2,.30*streak);c=mix(c,mix(s1,s2,.55+.45*fine),roll);c=mix(c,s2,smoothstep(.40,.75,up+.25*fine)*smoothstep(.16,.02,q.y)*.7);k=a*edge*.96*smoothstep(1.03,.95,q.y+(fine-.5)*.09);}
+          k*=smoothstep(1.2,4.,far)*mix(1.,mix(1.,.10,smoothstep(.35,.85,cos(ang-cam))),clear);if(k<.004)discard;gl_FragColor=vec4(c,min(k,mix(.92,.97,thick)));${END}}` }));
     return { m, u, off: () => hidden(m) };
   }
   // ---------- a beam: from its foot (at the mesh) along its own up. r0 at the foot, r1 at the far end ----------
@@ -43,9 +44,9 @@ export function createLooks(scene) {
   // ---------- light that lies on the ground ----------
   const flat = new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2);
   function pool() {
-    const u = { a: { value: 0 }, time: { value: 0 }, tint: { value: C(COLORS.light) } };
+    const u = { a: { value: 0 }, time: { value: 0 }, tint: { value: C(COLORS.light) }, shadow: { value: 0 } };          // shadow = an even patch without the bright edge
     const m = mesh(flat, new THREE.ShaderMaterial({ ...see, uniforms: u, polygonOffset: true, polygonOffsetFactor: -1, vertexShader: 'varying vec2 p;void main(){p=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-      fragmentShader: `uniform float a,time;uniform vec3 tint;varying vec2 p;${NOISE}void main(){float l=length(p);if(l>1.)discard;float w=ns(p*4.+time*.8)*.35,k=(1.-smoothstep(.0,1.,l+w*.25))*.75+smoothstep(.12,0.,abs(l-.86-w*.08))*.45;gl_FragColor=vec4(tint,k*a);${END}}` }));
+      fragmentShader: `uniform float a,time,shadow;uniform vec3 tint;varying vec2 p;${NOISE}void main(){float l=length(p);if(l>1.)discard;float w=ns(p*4.+time*.8)*.35,k=(1.-smoothstep(.0,1.,l+w*.25))*.75+smoothstep(.12,0.,abs(l-.86-w*.08))*.45;k=mix(k,1.-smoothstep(.45,1.,l+w*.3),shadow);gl_FragColor=vec4(tint,k*a);${END}}` }));
     return { m, u, off: () => hidden(m) };
   }
   // ---------- a cut: a thin curved line of light in the air that always turns its flat side to the camera. grow = how much of it is drawn, wide = how thick ----------

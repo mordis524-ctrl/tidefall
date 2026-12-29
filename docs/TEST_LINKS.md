@@ -3,7 +3,14 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 
 The live game asks for the password first.
 
-## The soul fight, clean screen and soul flames (Dec 28, 11 pm), newest
+## Nell's abilities and her new cape (Dec 29), newest
+Switch `soulDemo`, only in its arena. docs/SOUL_DEMO.md, "Nell's abilities and how she acts".
+
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **Fight with Nell** | https://mordis524-ctrl.github.io/tidefall/?play&zone=soulArena&lvl=10&new=soulDemo&fps | 1. The cape: is it a wave and a cape? 2. Healing Wave (D-pad down): 15% enough? 3. Tidal Surge (L1): does it feel huge? 4. Does she act smart enough? 5. FPS? | cape 9, surge 9, heal 8.5, balls 8.5 | |
+
+## The soul fight, clean screen and soul flames (Dec 28, 11 pm)
 Switch `soulDemo`, only in its arena. docs/SOUL_DEMO.md, "The clean screen". The lessons come up by themselves the first time.
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|

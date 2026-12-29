@@ -19,6 +19,20 @@ The owner's plan of Dec 27, 2026: is it fun to fight with two souls at your side
 
 **Not built yet, his order:** step 2 = a second power for each soul (one a heal or a shield), a personality (Protector, Fighter, Careful) and up to three rules like "heal me below 30%". After that the choice of two versions when an ability levels up. The butterfly needs another button than L1 if these buttons go into the whole game.
 
+## Nell's abilities and how she acts (the owner's sheet, Dec 29; built the same night, this comes before everything older below)
+All numbers are starting points. `node tools/souls/nell-kit.mjs [folder for pictures]` checks every line of this list in the game.
+- **Cape:** it lies on both shoulders, falls down her back and breaks at the hem like a small wave. Nothing stands above her shoulders. Only Tidal Surge swings it up, huge.
+- **Water Balls** (`FIGHT.ball`, every 2 s): a ball jumps up out of a small splash, her oar bats it (Hit1). One enemy, the one he is fighting. No more crescent, the streak behind the blade is faint.
+- **Healing Wave** (`POWERS.heal`): down on the D-pad, "I need some help!" By herself only when he is below 30%. 15% for him and every soul who stands, one timer of 20 s for all who can heal. The sheet says 20%; 15 is the start the owner said yes to, because 20 would be up to 180% extra health in a fight of 3 minutes. Everybody full: she keeps it. Not ready: "Not yet!" Kneeling: no, and it brings nobody back.
+- **Wave Push:** by herself, about every 12 s, only if somebody is on her, or close to him and about to strike, or two are close to him.
+- **Tidal Surge** (`ULTIMATES.surge`): she rushes in front of him ("Get behind me!"), it goes quiet, one drip, the cape rises, its shadow falls over them, 1.15 s after the button the sea runs. The fight stands still for .12 s at the first hit, they fly, rain, the cape needs 2.8 s to grow back. Kneeling: it waits, her flame stays full (the combo too).
+- **In a fight** (`RANGED`, and `nell` in `SOULS`): stays at range and stands still to swing. Only blows with a big warning hurt her (`bigOnly`; today the ogre's, `struck(..., big)`). Steps out of 3 warnings in 4. Zero health: kneels 8 s. "Get back": far away, no attacks, out of every warning, still heals.
+- **Orders are kept for each soul now** (`s.order`). "I need some help" doesn't change what Nell does, Wick still guards.
+- **Sounds:** js/audio/nellSounds.js, made in code. **Her two lines are words on the screen until she has a voice** (`NELL_SAYS`).
+- **Pretend player** (`bot.mjs 5 .6 single`): 90 to 99 s a fight, Nell and Wick 26 to 30% of the damage, down 0 to 4 times.
+- **Not built (his LATER list):** Deep End, Burst the Ball, Rescue, the boat of water.
+- **Claude's scores:** cape 9, Tidal Surge 9, Healing Wave 8.5, water balls 8.5. Weak: rocks and enemies show as thin outlines through the sea for a second; the healing sweep borrows the bat swing.
+
 ## The clean screen, soul flames and lessons that pause (Dec 28, late, built after his third look; this comes before everything older below)
 **What he said:** far too much on the screen. The abilities and what pays for them are great, but no gems and nothing watery: little soul flames. Teach it, don't write it all over the screen. The game must stand still while one reads. Pattern: Tales of Arise (only how it is arranged).
 - **Not every soul is someone who drowned** (his correction). Some did, like Nell.
@@ -44,7 +58,7 @@ The owner's plan of Dec 27, 2026: is it fun to fight with two souls at your side
 - **Body:** his Meshy model (branch `originals`, souls/nell/, never on main) on the heroes' 52 bones plus two for the rope end, 29,725 triangles, one 2048 picture. With the oar 2.1 MB. The oar's paint is cut out of his picture.
 - **Moves:** the Warrior's own two-handed hits, walk and run, plus ready stand, Wave Push, lifting the sea, kneeling and cheering of her own. At rest the oar lies on her right shoulder, now and then she looks at the hero. At zero life she kneels and holds on to her oar.
 - **Her left hand is laid on the shaft by the game** (soulBody.js `join`): it searches the straightest wrist, so it holds in the middle of a change from one move to the next.
-- **The wave** hangs from her left shoulder and curls up **on her left**, as in the picture (his text said "the other side", the picture won). One sheet, a foam rim, seven claws; swell, foam and lip move in the shader, four springs give the weight. It never comes closer to the ground than 17 cm.
+- **The wave (old, replaced on Dec 29, see the top)** hung from her left shoulder and curled up **on her left**, as in the picture (his text said "the other side", the picture won). One sheet, a foam rim, seven claws; swell, foam and lip move in the shader, four springs give the weight. It never comes closer to the ground than 17 cm.
 - **It can't cover a warning:** it writes no depth and warnings are drawn later. An enemy who winds up right behind it makes it see-through. So that it doesn't look through itself without depth, its triangles are sorted once for 24 directions.
 - **Powers:** a swing throws a crescent of water (the old bolt, same moment, same damage). Wave Push tears the wave off, 1.2 s later it is back. Tidal Surge: it stands up huge and goes along with the sea. Safe Harbor: the ring begins at her and closes both ways. No number, button or ring was changed.
 - **Low graphics:** a wave with 3,100 instead of 10,900 triangles and simpler paint.
@@ -62,7 +76,8 @@ The owner's plan of Dec 27, 2026: is it fun to fight with two souls at your side
 | The lightning when the combo is ready | sign.js (world), hud.js `spark` (screen, from the big L1 to the big R1) |
 | Wave Push, Golden Ray, Tidal Surge, Beacon, Safe Harbor | powers.js (what they do), looks.js (their shapes) |
 | Nell and Wick, how they fight | souls.js. Wick is still a stand-in out of the free people pack |
-| Nell's body, paint, wave, water of the oar | soulBody.js, soulPaint.js, nellWave.js, strokes.js, numbers in js/data/soulBodies.js |
+| Nell's sounds | js/audio/nellSounds.js |
+| Nell's body, paint, wave, water balls | soulBody.js, soulPaint.js, nellWave.js, strokes.js, numbers in js/data/soulBodies.js |
 | Crabs and ogre | foes.js. Barrel crab, and the Frost Troll's body in summer colors with a new shield |
 | Everything on the screen, the tips, the board at the end | hud.js, flameShape.js |
 | The lessons of the first fight | lesson.js |
