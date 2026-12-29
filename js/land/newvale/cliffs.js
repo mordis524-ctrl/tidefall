@@ -13,12 +13,13 @@ import { loadPiece } from './masonry.js';
 import { kindOf, wallAt, screeAt, boulderAt, neighbors } from './rockSolid.js';          // where each piece stands: the same numbers stop the hero and the camera
 
 const SQUARE = 50, PIECE = 9 /* meters a piece reaches beyond the point it is measured from */, ROCKS = new URL('../../../assets/models/blender/bloomland/rocks.glb', import.meta.url).href, square = (x, z) => Math.floor(x / SQUARE) + ',' + Math.floor(z / SQUARE);
-export function createCliffs({ land, H, root, wide }) {
+export function createCliffs({ land, H, root, wide, rock = {} /* HOMEISLAND: another land's own { cliffs, scree, boulders, walled } */ }) {
+  const Cliffs = rock.cliffs || CLIFFS, Scree = rock.scree || SCREE, Boulders = rock.boulders || BOULDERS, hid = rock.walled || walled;
   let ready = 0; const pairs = [], small = [], M = new THREE.Matrix4(), paints = { near: rockPaint(land, wide, 'near'), far: rockPaint(land, wide, 'far'), loose: rockPaint(land, wide, 'loose') };
   const show = (o, name) => { o.receiveShadow = true; o.userData.painted = true; o.matrixAutoUpdate = false; o.name = name; root.add(o); return o; };          // SPEED: the walls throw no shadow, the slope behind them does
   loadPiece(CLIFFFILE).then(G => {
-    const next = neighbors(CLIFFS), squares = new Map(), put12 = m => M.set(m[0], m[3], m[6], m[9], m[1], m[4], m[7], m[10], m[2], m[5], m[8], m[11], 0, 0, 0, 1), place = c => put12(wallAt(c));
-    CLIFFS.forEach((c, i) => { const k = kindOf(c, i), id = square(c[0], c[2]); if (!squares.has(id)) squares.set(id, []); squares.get(id).push([c, k, next[i]]); });
+    const next = neighbors(Cliffs), squares = new Map(), put12 = m => M.set(m[0], m[3], m[6], m[9], m[1], m[4], m[7], m[10], m[2], m[5], m[8], m[11], 0, 0, 0, 1), place = c => put12(wallAt(c));
+    Cliffs.forEach((c, i) => { const k = kindOf(c, i), id = square(c[0], c[2]); if (!squares.has(id)) squares.set(id, []); squares.get(id).push([c, k, next[i]]); });
     for (const L of squares.values()) {
       const kinds = new Map(), far = [], near = []; for (const q of L) { if (!kinds.has(q[1])) kinds.set(q[1], []); kinds.get(q[1]).push(q); const g = sinkFar(G[q[1] + 'far'].clone(), q[2], wallAt(q[0]), H); g.applyMatrix4(place(q[0])); const s = Math.sin(q[0][6]), c = Math.cos(q[0][6]), n = g.attributes.position.count, w = new Float32Array(n * 2); for (let i = 0; i < n; i++) { w[i * 2] = s; w[i * 2 + 1] = c; } g.setAttribute('inw', new THREE.BufferAttribute(w, 2)); far.push(g); }
       for (const [k, Q] of kinds) { const g = new THREE.BufferGeometry(), src = G[k]; for (const a in src.attributes) g.setAttribute(a, src.attributes[a]); g.setIndex(src.index); g.boundingSphere = src.boundingSphere; g.setAttribute('ends', new THREE.InstancedBufferAttribute(new Float32Array(Q.flatMap(q => q[2])), 2)); g.setAttribute('inw', new THREE.InstancedBufferAttribute(new Float32Array(Q.flatMap(q => [Math.sin(q[0][6]), Math.cos(q[0][6])])), 2));
@@ -29,10 +30,10 @@ export function createCliffs({ land, H, root, wide }) {
   }).catch(e => { console.warn('cliffs:', e.message); ready++; });
   new GLTFLoader().load(ROCKS, ({ scene }) => {
     const G = {}, sets = new Map(); scene.traverse(o => { if (o.isMesh) G[o.name.replace(/\W.*/, '')] = o.geometry; });
-    const put = (k, x, z, m, y) => { const id = k + ':' + square(x, z); if (!sets.has(id)) sets.set(id, []); sets.get(id).push([m, walled(x, z, y) > 0 ? 1 : 0]); };          // stuck in a wall: no grass on it, or it shows through the cracks like a meadow behind the cliff
+    const put = (k, x, z, m, y) => { const id = k + ':' + square(x, z); if (!sets.has(id)) sets.set(id, []); sets.get(id).push([m, hid(x, z, y) > 0 ? 1 : 0]); };          // stuck in a wall: no grass on it, or it shows through the cracks like a meadow behind the cliff
     const m12 = m => new THREE.Matrix4().set(m[0], m[3], m[6], m[9], m[1], m[4], m[7], m[10], m[2], m[5], m[8], m[11], 0, 0, 0, 1);
-    SCREE.forEach((c, i) => { const [k, m] = screeAt(c, i); put(k, c[0], c[1], m12(m), c[2]); });
-    BOULDERS.forEach((c, i) => { const y = H.groundAt(c[0], c[1]), [k, m] = boulderAt(c, i, y); put(k, c[0], c[1], m12(m), y); });
+    Scree.forEach((c, i) => { const [k, m] = screeAt(c, i); put(k, c[0], c[1], m12(m), c[2]); });
+    Boulders.forEach((c, i) => { const y = H.groundAt(c[0], c[1]), [k, m] = boulderAt(c, i, y); put(k, c[0], c[1], m12(m), y); });
     for (const [k, L] of sets) { const src = G[k.split(':')[0]], g = new THREE.BufferGeometry(); for (const a in src.attributes) g.setAttribute(a, src.attributes[a]); g.setIndex(src.index); g.setAttribute('bald', new THREE.InstancedBufferAttribute(new Float32Array(L.map(q => q[1])), 1)); const o = new THREE.InstancedMesh(g, paints.loose, L.length); L.forEach((q, i) => o.setMatrixAt(i, q[0])); o.computeBoundingSphere(); show(o, 'nv:rocks').castShadow = true; small.push([o, k.startsWith('rock') ? 200 : 110]); }
     ready++;
   }, undefined, e => { console.warn('rocks:', e.message); ready++; });

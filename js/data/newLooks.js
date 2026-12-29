@@ -46,6 +46,7 @@ export const NEW = {
   tavernRoom: false,    // Also the camera inside houses (js/house/) and no weapons in towns and houses (js/places/calm.js), both waiting for the owner. FURNITURE: the furniture kit (ChatGPT's sculpt, js/data/furniture.js) in a test tavern with a store and a guest room on the meadow of the new Bellwake (js/data/land/newvale/tavernRoom.js). Not in nearAll. Turns on newBellwake. Try: ?play&zone=newBellwake&lvl=10&new=nearAll,tavernRoom&spot=tavern&noarrival
   townCalm: false,      // TOWNCALM: no weapons and no blows in towns and houses (js/places/calm.js). Comes on with tavernRoom and hoist. Waits for the owner
   hoistPieces: false,   // PIECES: the owner's eight small pieces in Hoist (ChatGPT's sculpts): big wheel, rope baskets, three stalls, flower tubs (js/data/land/hoist/pieces.js, docs/HOIST.md). On in the demo (IN in js/data/evershore.js). Off = the stand-ins. Try: ?play&zone=hoist&lvl=6&new=nearAll,packHits,lowBlade,hoist,hoistPieces&noarrival&fps
+  homeIsland: false,    // HOMEISLAND: Nolan's island with the broken lighthouse, a zone of its own made for the camera behind the hero (js/data/land/northland/, js/land/northland/, docs/NORTHLAND.md). Not in nearAll. Waits for the owner: ?play&zone=homeIsland&lvl=1&new=nearAll,packHits,lowBlade,homeIsland
   hoist: false,         // HOIST: the fishing village of Halfstorm, a zone of its own: streets, people with a day of their own, a tavern, a store, four side quests, and towns that talk about what you did (js/town/, js/fame/, docs/HOIST.md). Also turns on newBellwake, where two of its quests lead. Not in nearAll. Waits for the owner. Try: ?play&zone=hoist&lvl=6&new=nearAll,packHits,lowBlade,hoist
   villageRaid: false,   // RAID: the Drowned Captain's crew comes out of the sea and attacks Halfstorm's village, with the pieces on the beach and the street that comes down (js/data/land/newvale/raid.js, js/land/newvale/raid/, docs/NEWBELLWAKE.md "The attack"). Not in nearAll. Turns on newBellwake. Waits for the owner. Try: ?play&zone=newBellwake&lvl=5&new=nearAll,villageRaid&spot=raid&raid=now&noarrival
   evershore: false,     // EVERSHORE: the demo of Halfstorm in one piece, pier to lit forge, with heroes of its own (js/evershore/, js/data/evershore.js, docs/EVERSHORE.md). Alone, only the Warrior. Its own address: ?evershore. Waits for the owner
@@ -170,6 +171,7 @@ export const NEW = {
   if (NEW.tavernRoom || NEW.hoist) NEW.townCalm = true;   // TOWNCALM
   if (P.has('coop')) NEW.villageRaid = false; if (NEW.villageRaid) NEW.newBellwake = true;   // RAID: alone only, for now
   if (NEW.hoist) NEW.newBellwake = true;   // HOIST: its quests lead out to the mill, the forest and the castle road
+  if (NEW.homeIsland) NEW.openCamera = NEW.nearBloom = true;   // HOMEISLAND
   if (NEW.keepDress) NEW.newKeep = true;   // KEEPDRESS (stands before the line that decides about newKeep)
   if (NEW.softCliffs) NEW.nearBloom = true;   // SOFTCLIFFS
   if (NEW.newBellwake) NEW.valeLife = NEW.openCamera = NEW.nearBloom = true;   // NEWVALE: made for the camera behind the hero, and with the finer grass, flowers and stone

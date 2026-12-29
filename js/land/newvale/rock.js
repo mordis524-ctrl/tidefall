@@ -14,6 +14,7 @@ export const VALEROCK = `uniform vec3 ${Object.keys(uniforms).join(',')};\n${BAS
 vec3 tfWall(vec3 at,vec3 U,float tone,float reach){ vec3 c=tfCalm(at*vec3(1.,.62,1.),U,tone,reach); float w=(at.y+1.8*sin(at.x*.045+1.4*sin(at.z*.031))+1.4*sin(at.z*.057+1.))/9.5,f=abs(fract(w)-.5)*2.; c=mix(c,c_band*(.62+.5*tone),.42*smoothstep(.80,.93,f)*smoothstep(.95,.3,abs(U.y)));          // a cream band every nine meters or so
   c=mix(c,c*c_wet*1.5,.75*smoothstep(3.4,.3,at.y+1.4*(tone-.5))); return c; }          // dark and wet at the sea
 `;
+export const rockColors = own => { for (const k of COLORS) if (own[k]) uniforms['c_' + k].value.set(own[k]); };          // HOMEISLAND: another land in the same paint, other colors
 export const rockUniforms = () => ({ ...uniforms, ...shadeUniforms, grain: { value: grain() }, stone: { value: stoneSkin() } });
 // For pieces made in Blender. Corners: red = open to the sky, green = grass on it. soil = the painting of the whole land: grass on a rock has the color of the ground right there.
 // ends, inw = how far the neighbors left and right are turned, and which way the wall looks (js/land/newvale/cliffs.js); loose rocks have neither

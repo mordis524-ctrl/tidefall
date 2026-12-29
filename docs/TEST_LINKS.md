@@ -3,7 +3,13 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 
 The live game asks for the password first.
 
-## The soul fight, clean screen and soul flames (Dec 28, 11 pm), newest
+## The home island, step 1: the shape (Dec 29)
+Switch `homeIsland`. docs/NORTHLAND.md. Empty on purpose: no enemies, no words, the lighthouse door is shut.
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **Nolan's island** | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&new=nearAll,packHits,lowBlade,homeIsland&fps | 1. Is the size right? 2. Climb the lighthouse: does it feel good, up and down? 3. Is the long sand worth the walk? 4. FPS? | 8.5 | |
+
+## The soul fight, clean screen and soul flames (Dec 28, 11 pm)
 Switch `soulDemo`, only in its arena. docs/SOUL_DEMO.md, "The clean screen". The lessons come up by themselves the first time.
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|
