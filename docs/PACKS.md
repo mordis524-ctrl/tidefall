@@ -9,7 +9,7 @@ Dec 26, 2026, Claude (Opus 5.6). Branch `asset-packs`. **Nothing here is in the 
 | Medieval Village MegaKit, Fantasy Props MegaKit | CC0 | yes |
 | **Bestiary, Dungeon Monsters Kit** | **not CC0** (Quaternius Asset License 1.0): fine inside a game we sell, but the model files may not be passed on. This repo is public, so don't put them here | **no** |
 
-The packs themselves are not in the repo and must never be. Only finished pieces.
+The packs themselves never go on main, only finished pieces. **The two animation libraries are kept whole on the branch `originals`** (the owner, Dec 28): 84 moves for people, every one by name in `moves/LIST.md` there (`git fetch --depth 1 origin originals && git show FETCH_HEAD:moves/LIST.md`). **Look there first when a character needs a new move,** Meshy credits only for what it doesn't have.
 
 ## What was added, and how big it is
 | Group | Files | Download when used |

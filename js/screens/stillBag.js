@@ -1,0 +1,27 @@
+// STILL WATER (switch `stillWater`): what the Bag needs besides its new look (css/stillWater.css). The owner's Look 1 of Dec 28: https://claude.ai/artifact/NJENQvLj4wRm95Jd34YCZe
+// The Bag's rules stay in js/stones/bagUi.js, the cards' words in js/screens/newBag.js, the water and the hero in it in js/hud/stillStage.js.
+//   setupStill()                  the style, the class `still` on <html>, "Weapons" instead of "Bag" over the list
+//   inHandCell(b, show, hide)     the weapon in his hand, first in the list. It shows itself, a click does nothing, dragging it into the list takes it off
+//   socketRings(it)               the rings on a weapon's card
+//   calm(view, w)                 nobody points at a weapon: the one in his hand hangs there, turning, instead of its flat picture
+import { BAG_WORDS as W } from '../data/newScreens.js';
+import { STONES, parseKey } from '../data/tidestones.js';
+import { STILL } from '../ui/stillSigns.js';
+
+const $ = id => document.getElementById(id); let soon = 0;
+export function setupStill() {
+  if (!STILL) return; const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = new URL('../../css/stillWater.css', import.meta.url).href; document.head.append(css);
+  document.documentElement.classList.add('still'); document.querySelector('#packTabs [data-tab=bag]').textContent = W.weapons;
+}
+export function inHandCell(b, show, hide) {
+  b.classList.add('inHand'); b.setAttribute('aria-label', `${b.getAttribute('aria-label')}, ${W.inHand.toLowerCase()}`); const word = document.createElement('small'); word.className = 'inHandWord'; word.textContent = W.inHand; b.append(word);
+  b.addEventListener('pointerenter', show); b.addEventListener('pointerleave', hide); b.addEventListener('blur', hide);
+  b.addEventListener('focus', () => { if (b.matches(':focus-visible')) { const r = b.getBoundingClientRect(); show({ clientX: r.right, clientY: r.top, currentTarget: b }); } });
+  return b;
+}
+// its sockets on the card: a ring each, a set stone fills its ring with its color
+export const socketRings = it => `<div class="sk"><span class="rings">${Array.from({ length: it.sockets }, (_, i) => { const k = it.stones?.[i]; return k ? `<i class="on" style="--g:${STONES[parseKey(k)?.id]?.color}"></i>` : '<i></i>'; }).join('')}</span><span>${W.sockets}</span></div>`;
+export function calm(view, w) {
+  const art = $('weaponCard')?.querySelector('.wSlot .itemArt'); if (!w || !art || !$('inv').classList.contains('open') || $('inv').classList.contains('hubOther') || $('weaponCard').classList.contains('two') || !view.can(w)) return;
+  if (!art.classList.contains('on3d') || !art.querySelector('canvas')) art.classList.remove('on3d'); clearTimeout(soon); soon = setTimeout(() => { if (art.isConnected && $('tip').style.display !== 'block' && $('inv').classList.contains('open')) view.show(w, art); }, 260);          // the Bag opens on the flat picture, so opening it never waits for the turning one
+}

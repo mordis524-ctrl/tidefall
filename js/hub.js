@@ -13,6 +13,7 @@
 import { GLASS } from './hud/glassTide.js';
 import { TAB_ICONS } from './hud/glassBag.js';
 import { icon } from './ui/icons.js';
+import { STILL } from './ui/stillSigns.js';   // STILL WATER: no Pets page for now (the owner, Dec 28)
 
 export const HUB_TABS = [
   { id: 'bag', name: 'Bag', key: 'i' },
@@ -44,7 +45,7 @@ export function createHub({ inv, pages, onTab }) {
   }
   function mark() { for (const b of nav.children) b.setAttribute('aria-selected', b.dataset.hub === tab); }
   function select(id) {
-    if (!HUB_TABS.some(t => t.id === id)) id = 'bag';
+    if (!HUB_TABS.some(t => t.id === id) || STILL && id === 'pets') id = 'bag';
     release();
     tab = id;
     inv.classList.toggle('hubOther', id !== 'bag');
@@ -70,6 +71,7 @@ export function createHub({ inv, pages, onTab }) {
   }
   function show(id, on) { const b = nav.querySelector(`[data-hub="${id}"]`); if (b) b.hidden = !on; }
   function reset() { release(); tab = 'bag'; inv.classList.remove('hubOther'); inv.dataset.hub = 'bag'; mark(); }
+  if (STILL) show('pets', false);
   mark();
   return { select, reset, alert, show, get tab() { return tab; } };
 }

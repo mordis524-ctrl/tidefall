@@ -104,6 +104,7 @@ export const REACHABLE = 'button, input, select, textarea, a[href], summary, [ro
 // What the buttons do on some things. go = confirm, other = the left button of the four, lift = the upper one (pick it up and carry it).
 // A plain thing is clicked. double and right are the mouse's double-click and right-click; carry ends on a place that takes it (js/ui/drag.js).
 export const ITEMS = [
+  { on: '#bag .slot.inHand', go: 'none', other: 'takeOff', say: { other: 'Take off' } },          // STILL WATER: the weapon in his hand is the first one in the Bag
   { on: '#bag.picking .slot.fits', go: 'click', say: { go: 'Left hand' } }, { on: '#bag.picking .slot:not(.empty)', go: 'click', say: { go: 'Too big' } },
   { on: '#bag .slot[data-left]', go: 'double', other: 'right', lift: 'leftHand', say: { go: 'Equip', other: 'Drop', lift: 'Left hand' } },
   { on: '.lSlot.empty', go: 'click', say: { go: 'Choose a weapon' } }, { on: '.lSlot', go: 'click', other: 'takeOff', say: { go: 'Choose another', other: 'Take off' } },
@@ -140,7 +141,7 @@ export const WORDS = {
   full: 'Your browser wants a mouse click or a key for full screen.',
   gate: 'Press a button to begin', skip: 'Press any button to skip',
   board: { title: 'Write it down', name: 'What’s your name?', space: 'Space', erase: 'Erase', big: 'Big letters', small: 'Small letters', surprise: 'Surprise me', done: 'Done' },
-  settings: { title: 'Controller', on: 'Rumble: on', off: 'Rumble: off', list: 'With a controller' },
+  settings: { title: 'Controller', on: 'Rumble: on', off: 'Rumble: off', list: 'With a controller', signs: 'Button signs', kinds: { auto: 'By itself', ps: 'PlayStation', xbox: 'Xbox' } },
 };
 
 // The Controls list in Settings while a controller is in use. [what, buttons]; when = only once that exists for this hero

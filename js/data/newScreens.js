@@ -15,6 +15,7 @@ export const SHOW = {
 export const CHOICES = {
   fade: { name: 'Fight screen', words: ['Fade while exploring', 'Always show'] },
   text: { name: 'Text size', steps: [1, 1.25, 1.5, 1.75, 2] },
+  signs: { name: 'Controller signs', words: ['Automatic', 'PlayStation', 'Plain'] },          // STILL WATER
 };
 export const START = { fade: 0, text: 1 };          // new games: it fades, words in their normal size
 
@@ -37,6 +38,7 @@ export const BAG_WORDS = {
   better: 'better by', worse: 'worse by', same: 'the same', more: 'More stats', less: 'Back to the Bag',
   hint: 'Point at a weapon to see it. Click it or drag it onto the one in your hand to equip it. Right click drops it.',
   hintPad: 'Go from weapon to weapon to see what each one does.',
+  hintStill: 'Click equips it. Right click drops it.', inHand: 'In hand', weapons: 'Weapons', sockets: 'Tidestone sockets',          // STILL WATER
   stones: 'Click a stone or drag it onto a socket to set it. Click a set stone to take it out.', left: 'Click: right hand. Shift and click: left hand.',
 };
 // kept free for the blue butterfly (the owner, Dec 26): nobody can put anything on them yet

@@ -46,10 +46,11 @@ html.fs.fs.glassTide:not(#_#__#___#____){--t:calc(26*var(--u0)*var(--ts,1));--k:
 & #bottom .ab .cd{inset:1%}
 & #bottom .ab .cd::before{background:#061034d9}
 & #bottom .ab small{top:auto;bottom:calc(100% - 17*var(--u));font-size:var(--t);line-height:1}
-& #bottom .ab small .pad-ic{width:calc(var(--t)*1.5);height:calc(var(--t)*1.5);display:block}
+& #bottom .ab small .pad-ic{width:calc(var(--t)*2.1);height:calc(var(--t)*2.1);display:block}
 & #bottom .ab small .scMouse{height:calc(var(--t)*1.35);display:block}
 & .gtSec{font-size:max(var(--t),calc(50*var(--u)))}
 & #bottom .ab .cnt,& #bottom .ab .cnt[style]{font-size:max(var(--t),calc(36*var(--u)))!important;right:calc(-4*var(--u));bottom:calc(-8*var(--u))!important}
+&.padOn #bottom #aP .cnt,&.padOn #bottom #aP .cnt[style]{right:auto;left:calc(-6*var(--u))}          /* the sign of the button beside it stands on the right */
 /* the pair that isn't meant right now: small, no words on it but its clock */
 & #bottom .ab.scSmall small{visibility:hidden}
 & #bottom .ab.scSmall{opacity:.82}
@@ -61,15 +62,15 @@ html.fs.fs.glassTide:not(#_#__#___#____){--t:calc(26*var(--u0)*var(--ts,1));--k:
 & .scPic .ic{width:100%;height:100%;color:var(--gt-soft);--ic-halo:var(--gi)}
 & #bottom .ab.scSign::before{display:none}
 & #bottom .ab.scSign small{inset:0;transform:none;display:grid;place-items:center}
-& #bottom .ab.scSign small .pad-ic{width:calc(var(--t)*1.7);height:calc(var(--t)*1.7)}
+& #bottom .ab.scSign small .pad-ic{width:calc(var(--t)*2.4);height:calc(var(--t)*2.4)}
 &.ocHold #bottom .ab.scSign small{scale:1.2}
 
 /* ---------- everything shown: which button does what, over the skills ---------- */
 & #ocKeys{right:calc(30*var(--u0));bottom:calc((470*var(--fs,1)*var(--k))*var(--u0));grid-template-columns:auto auto;gap:calc(6*var(--u0)) calc(26*var(--u0));font-size:var(--t);padding:calc(12*var(--u0)) calc(22*var(--u0));border-radius:calc(24*var(--u0));background:var(--tg-glass);border:calc(3*var(--u0)) solid var(--gt-rim);box-shadow:0 0 0 calc(3*var(--u0)) var(--gi)}
 &:not(.padOn) #ocKeys{bottom:calc((190*var(--fs,1)*var(--k))*var(--u0))}
 & #ocKeys .scMouse{height:1.35em}
-& #ocKeys .pad-ic{width:1.35em;height:1.35em}
-& #ocKeys .pad-two{width:1.15em;height:1.15em}
+& #ocKeys .pad-ic{width:1.7em;height:1.7em}
+& #ocKeys .pad-two{width:1.4em;height:1.4em}
 :is(body.inMenu,body.bossScene,body.led) :is(#fsBuffs,#ocKeys),&:is(.qTalking,.landFilmOn) :is(#fsBuffs,#ocKeys){display:none!important}
 & #ocMore{display:none}
 

@@ -36,7 +36,7 @@ export const CARD_SHOW = {
   maxPixels: 4.4e6, // drawing size limit on very large screens
 };
 // BAG'S HOVER CARD. Same swing. room = air around the weapon (1 = none). gap = pixels between the card and the Bag's own things. idleOff: seconds unused before the 3D view is put away; keep = weapons held ready
-export const BAG_SHOW = { sway: .78, swayTime: 6.5, tilt: -1.3, room: 1.14, gap: 12, idleOff: 20, keep: 3 };
+export const BAG_SHOW = { sway: .78, swayTime: 6.5, tilt: -1.3, stillTilt: 0, room: 1.14, gap: 12, idleOff: 20, keep: 3 };
 // How strong each rarity glows on a card. halo = light behind the item, rim = edge light, rays = turning light rays,
 // burst = the flash when it comes out, motes = small rising lights. The color itself is the rarity's own (RAR in js/data/items.js).
 export const RARITY_GLOW = {

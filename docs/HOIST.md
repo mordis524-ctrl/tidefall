@@ -12,7 +12,7 @@ Three steps around a harbor: quay (forge, Marge's store, boatyard, two jetties, 
 - **Drawn by:** js/land/hoist/ (index.js names every part). Sky, sea, rock and trees are Halfstorm's own files.
 - **Two houses one walks into:** js/house/room.js, a furnished room from data that any land may use.
 - **What the place shows of its stories:** js/land/hoist/tales.js (forge lit again, plate on the steps, nailed steps, table on the far rocks, story ropes) and js/land/newvale/hoistTales.js (cloth, stopped mill, three logs, trap).
-- **The owner's tavern, store and forge from ChatGPT** aren't on GitHub. These here are built from the kits. His can take their place: keep the spots in rooms.js and `FORGE`.
+- **The owner's tavern, store and forge from ChatGPT** are on the branch `originals`, hoist/buildings/, since Dec 28 (with a fish rack and a boat ramp). These here are built from the kits. His can take their place: keep the spots in rooms.js and `FORGE`.
 
 ## The stories (js/data/quests/hoist/, one file each)
 | Story | How it plays | What stays afterwards | Hidden morality |

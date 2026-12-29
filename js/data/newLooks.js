@@ -142,6 +142,7 @@ export const NEW = {
   controller: false,    // play with a controller (js/data/controller.js, js/controls/pad*.js)
   coopTown: false,      // two players start side by side in Applebell and go to the Keep and back together (js/coop/gate.js, js/demo/coopTown.js). Try it: ?demo&town
   quickDodge: false,    // DODGE: a quick flash out of the way instead of leaning back, for every class (js/fx/quickDodge.js, looks in js/data/quickDodge.js). Same distance, time and safety. Waits for the owner: &new=quickDodge
+  stillWater: false,    // STILL WATER: the owner's button signs on a PlayStation controller, and the Bag as dark, still water (his Look 1 of Dec 28). Turns on newScreens (js/ui/stillSigns.js, js/screens/stillBag.js, js/hud/stillStage.js, css/stillWater.css, docs/NEW_SCREENS.md). Waits for the owner
   lowBlade: false,      // LOWBLADE: the new Warrior's lighter weapons point down at the same angle as his heavy ones when he stands, in the Bag and in the world (js/looks/stand.js, bodies: LOW_BODIES below). Not in nearAll. Waits for the owner: &new=nearAll,packHits,newScreens,lowBlade
   heroRuns: false,      // RUNS: the Rogue and the Warrior run in their own way, with one weapon, two, or a very big sword (js/looks/stand.js, clips by tools/blender-heroes/rig/runs.py). Waits for the owner: &new=heroRuns
   soulDemo: false,      // SOULDEMO: the soul fight, a small arena with Nell and Wick at the hero's side (js/soulDemo/, numbers and words js/data/soulDemo.js, docs/SOUL_DEMO.md). Works only there: ?play&zone=soulArena&lvl=10&new=soulDemo. Not in nearAll. Waits for the owner
@@ -176,6 +177,7 @@ export const NEW = {
   if (NEW.openKeep) NEW.openCamera = NEW.demoKeep = true;
   if (NEW.openCamera) NEW.bloomland = NEW.windmill = NEW.controller = NEW.quickDodge = NEW.heroRuns = NEW.heroMark = NEW.softBuild = NEW.lightLand = NEW.autoSharp = true;   // OPENCAM
   if (NEW.soulDemo) NEW.bloomland = NEW.windmill = NEW.lightLand = NEW.newScreens = NEW.dangerMarks = false;   // SOULDEMO: nothing of the big lands
+  if (NEW.stillWater) NEW.newScreens = !NEW.soulDemo;   // STILL WATER
   if (NEW.newScreens) NEW.glassTide = NEW.dangerMarks = true;   // SCREENS
   if (NEW.smallFixes) NEW.abilityTips = true;
   if (P.has('demo') && P.get('map') === 'new') NEW.demoKeep = true;   // THE NEW KEEP: the friend's page only gets `map` from the host (js/coop/lobby.js)

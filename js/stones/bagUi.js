@@ -27,6 +27,8 @@ import { icon } from '../ui/icons.js';   // ICONS: socket gems, stoneword mark, 
 import { STONES, parseKey } from '../data/tidestones.js';
 import { FULL, full, itemCard, nowCard, setup } from '../screens/newBag.js';   // SCREENS: the full-screen Bag
 import { BAG_WORDS } from '../data/newScreens.js';
+import { STILL } from '../ui/stillSigns.js';   // STILL WATER: js/screens/stillBag.js
+import { calm, inHandCell, setupStill, socketRings } from '../screens/stillBag.js';
 import { padKeys } from '../controls/scheme.js';
 import { draggable, dropSpot } from '../ui/drag.js';   // DRAG (owner, Dec 20): weapons move between the Bag and the weapon slot by dragging
 
@@ -49,7 +51,7 @@ export function createBag(deps) {
   // ---- tooltip ----
   let docked = false;   // a weapon's card stands beside the Bag instead of following the pointer
   function moveTip(e) { tip.classList.toggle('nbDock', full()); if (docked || full()) return; const w = tip.offsetWidth, hh = tip.offsetHeight; let x = e.clientX + 16, y = e.clientY + 12; if (x + w > innerWidth - 8) x = e.clientX - w - 16; if (y + hh > innerHeight - 8) y = innerHeight - hh - 8; tip.style.left = Math.max(8, x) + 'px'; tip.style.top = Math.max(8, y) + 'px'; }
-  function hideTip() { tip.style.display = 'none'; view.hide(); }
+  function hideTip() { tip.style.display = 'none'; view.hide(); if (STILL) calm(view, st.eq.weapon); }
   function showHtml(h, e, color, pic) { docked = false; view.hide(); tip.innerHTML = h; if (pic) tip.prepend(pic); tip.style.borderColor = color; tip.style.display = 'block'; moveTip(e); }
   // Beside the Bag's own things (weapon card, stats, tabs, slots), level with the slot: right of them if it fits, else left, over the
   // hero's side. No room on either side (narrow screens): it follows the pointer as before.
@@ -67,7 +69,7 @@ export function createBag(deps) {
   }
   const statRows = it => Object.entries(it.stats || {}).filter(([k]) => STAT[k]).map(([k, v], i) => `<div class="${i ? 'a' : 's'}">${STAT[k].f(v)} ${STAT[k].n}</div>`).join('');
   function socketsLine(it) {
-    if (!it.sockets) return '';
+    if (!it.sockets) return ''; if (STILL) return socketRings(it);
     const gems = Array.from({ length: it.sockets }, (_, i) => { const k = it.stones?.[i]; return k ? icon('gem', { color: STONES[parseKey(k)?.id]?.color }) : icon('gemEmpty'); }).join('');
     return `<div class="sk"><span class="gems">${gems}</span> ${it.sockets} socket${it.sockets > 1 ? 's' : ''}</div>`;
   }
@@ -166,11 +168,11 @@ export function createBag(deps) {
     for (const b of document.querySelectorAll('#packTabs button')) b.setAttribute('aria-pressed', b.dataset.tab === tab);
     for (const p of document.querySelectorAll('#inv .tabPage')) p.hidden = p.dataset.tab !== tab && !(GLASS && tab === 'bag' && p.dataset.tab === 'stones');
     $('inv').dataset.page = tab; if (GLASS) { drawWho(hero, st); if (tab === 'bag' && hero) renderPouch($('pouch'), ctx); }
-    $('invHint').textContent = left?.picking && tab === 'bag' ? DUAL.words.pick : FULL && (tab === 'bag' || tab === 'stones') ? (padKeys() ? BAG_WORDS.hintPad : tab === 'bag' ? BAG_WORDS.hint : BAG_WORDS.stones) : GLASS && tab === 'bag' ? HINTS.glassBag : HINTS[tab].replaceAll(' · ', GLASS ? ', ' : ' · ');
+    $('invHint').textContent = left?.picking && tab === 'bag' ? DUAL.words.pick : FULL && (tab === 'bag' || tab === 'stones') ? (padKeys() ? BAG_WORDS.hintPad : tab === 'bag' ? STILL ? BAG_WORDS.hintStill : BAG_WORDS.hint : BAG_WORDS.stones) : GLASS && tab === 'bag' ? HINTS.glassBag : HINTS[tab].replaceAll(' · ', GLASS ? ', ' : ' · ');
     const n = hero?.stones ? Object.values(hero.stones.pouch).reduce((a, b) => a + b, 0) : 0;
     document.querySelector('#packTabs [data-tab=stones]').textContent = 'Tidestones' + (n ? (GLASS ? ' ' : ' · ') + n : '');
     if (tab === 'bag') {
-      const bag = $('bag'); bag.innerHTML = ''; dropSpot(bag, ['worn', 'wornLeft']); left?.mark(bag);   // DRAG: the worn weapon dropped on the Bag comes off
+      const bag = $('bag'), top = bag.scrollTop; bag.innerHTML = ''; dropSpot(bag, ['worn', 'wornLeft']); left?.mark(bag); if (STILL && st.eq.weapon) { const w = st.eq.weapon, b = inHandCell(slotBtn(w), e => showTip(w, e, false), hideTip); bag.append(b); draggable(b, { kind: 'worn', picture: () => picture(w), onStart: hideTip, onDrop: spot => { if (spot?.classList.contains('lhand')) left?.swap(); else if (spot) unequip(); } }); }   // DRAG: the worn weapon dropped on the Bag comes off
       for (let i = 0; i < TREASURE.bagSize; i++) {
         const it = st.inv[i]; const b = slotBtn(it); if (it && fresh.has(it)) b.classList.add('fresh');
         if (it) {
@@ -188,16 +190,17 @@ export function createBag(deps) {
         }
         bag.appendChild(b);
       }
-      $('bagN').textContent = st.inv.length + ' / ' + TREASURE.bagSize; dropsLine();
+      if (STILL) bag.scrollTop = top; $('bagN').textContent = st.inv.length + ' / ' + TREASURE.bagSize; dropsLine();
     } else if (tab === 'stones' && hero) renderPouch($('pouch'), ctx);
     else if (tab === 'words') renderBook($('book'), hero);
     else if (tab === 'stats' && stats) stats.table($('statsPage'));
+    if (STILL && tip.style.display !== 'block') calm(view, st.eq.weapon);
   }
   if (GLASS) $('pouch').addEventListener('wheel', e => { if (tab !== 'bag') return; e.preventDefault(); $('pouch').scrollLeft += e.deltaY || e.deltaX; }, { passive: false });   // one row of stones: the wheel moves along it
   for (const b of document.querySelectorAll('#packTabs button')) b.addEventListener('click', () => { tab = b.dataset.tab; hideTip(); render(); });
   dropSpot(document.querySelector('#packTabs [data-tab=bag]'), ['worn', 'wornLeft']); dropSpot(document.querySelector('#packTabs [data-tab=stones]'), ['setStone']);   // DRAG: the tab names take drops too
 
   const api = { render, showTip, hideTip, close3d: view.dispose, view, settleGear, fresh, ctx, setTab(t) { tab = t; } };
-  const more = setup(api); if (more) { const was = api.render; api.render = render = () => { was(); more(); }; }   // SCREENS
+  setupStill(); const more = setup(api); if (more) { const was = api.render; api.render = render = () => { was(); more(); }; }   // SCREENS
   return api;
 }

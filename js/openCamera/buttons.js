@@ -32,14 +32,15 @@ export function createButtons(O, changed) {
     const p = padKeys(); if (p) dress(p); if (G.open) lend(SCHEME); changed?.();
   }
   function dress(p) { for (const [k, what] of Object.entries(SLOTS)) { const b = real(of(PAD, what)); if (b) p.labels[k] = glyph(b); }
-    p.help = () => [['Run, or walk with a small push', '{stickL}'], ['Look around', '{stickR}'], ...ACTIONS.filter(a => of(PAD, a[0])).map(a => [a[0] === 'use' && !of(PAD, 'jump') ? 'Talk, pick up, open. Else: jump' : nameOf(a), glyph(real(of(PAD, a[0])))]), ['Dash', 'push {stickL} twice'], ['Next enemy while locked on', '{stickR} flick'], ['Bag and gear', `{${of(PAD, 'bag') || 'up'}}`], ['Map', `{${of(PAD, 'map') || 'select'}}`], ['Pause', '{start}']].map(([a, b]) => [a, withGlyphs(b)]); }
-  onPad(on => { if (on && G.open) dress(padKeys()); });
+    p.help = () => [['Run, or walk with a small push', '{stickL}'], ['Look around', '{stickR}'], ...ACTIONS.filter(a => of(PAD, a[0])).map(a => [a[0] === 'use' && !of(PAD, 'jump') ? 'Talk, pick up, open. Else: jump' : nameOf(a), glyph(real(of(PAD, a[0])))]), ['Dash', 'push {stickL} twice'], ['Next enemy while locked on', '{stickR} flick'], ...[['Bag and gear', 'bag'], ['Map', 'map']].filter(([, w]) => of(PAD, w)).map(([a, w]) => [a, `{${of(PAD, w)}}`]), ['Pause', '{start}']].map(([a, b]) => [a, withGlyphs(b)]); }
+  onPad(on => { if (on && G.open) names(); });          // names() also tells the list in Settings, which otherwise keeps the old game's buttons
 
   // ---------- Settings ----------
-  const box = el('div'); box.id = 'ocMap'; const head = el('div', 'lbl', 'Your buttons'), tip = el('p', 'ocTip', 'Choose a button here, then press the one you want. Abilities can also sit on two: hold L2 and press the second one.'), grid = el('div', 'ocMapRows'), again = el('button', '', 'Back to the normal buttons'); again.type = 'button'; box.append(head, tip, grid, again);
+  const box = el('div'); box.id = 'ocMap'; const head = el('div', 'lbl', 'Your buttons'), tip = el('p', 'ocTip', 'Choose a button here, then press the one you want.'), grid = el('div', 'ocMapRows'), again = el('button', '', 'Back to the normal buttons'); again.type = 'button'; box.append(head, tip, grid, again);
   const cells = []; let asking = null;
   for (const a of ACTIONS) { const word = el('span', 'ocWhat'); grid.append(word); for (const kind of ['pad', 'keys']) { const b = el('button'); b.type = 'button'; b.addEventListener('click', () => ask(kind, a[0], b)); if (kind === 'keys' && a[2] === 'pad') { grid.append(el('span')); continue; } grid.append(b); cells.push({ a, kind, b, word }); } }
-  function paint() { for (const { a, kind, b, word } of cells) { word.textContent = a[0] === 'use' && !of(PAD, 'jump') ? 'Interact (and jump, on a controller)' : nameOf(a); const at = of(kind === 'pad' ? PAD : KEYS, a[0]); if (kind === 'pad') { b.innerHTML = at ? padIcon(real(at)) : '–'; b.setAttribute('aria-label', `${word.textContent}, controller: ${real(at) || 'none'}`); } else { b.textContent = keyWord(at); b.setAttribute('aria-label', `${word.textContent}, keyboard: ${keyWord(at)}`); } b.classList.toggle('ocAsk', asking?.b === b); if (asking?.b === b) b.textContent = 'Press…'; } }
+  const two2 = el('p', 'ocTip'); tip.after(two2);          // the sign of the button one holds, wherever he put it
+  function paint() { const m = real(of(PAD, 'more')); two2.hidden = !m; if (m) two2.innerHTML = `Abilities can also sit on two buttons: hold ${padIcon(m)} and press the second one.`; for (const { a, kind, b, word } of cells) { word.textContent = a[0] === 'use' && !of(PAD, 'jump') ? 'Interact (and jump, on a controller)' : nameOf(a); const at = of(kind === 'pad' ? PAD : KEYS, a[0]); if (kind === 'pad') { b.innerHTML = at ? padIcon(real(at)) : '–'; b.setAttribute('aria-label', `${word.textContent}, controller: ${real(at) || 'none'}`); } else { b.textContent = keyWord(at); b.setAttribute('aria-label', `${word.textContent}, keyboard: ${keyWord(at)}`); } b.classList.toggle('ocAsk', asking?.b === b); if (asking?.b === b) b.textContent = 'Press…'; } }
   const two = what => 'QWER'.includes(what) || what === 'potion' || what === 'dodge';          // what may sit on two buttons
   function give(kind, what, code) {
     const map = kind === 'pad' ? PAD : KEYS, was = of(map, what), other = map[code]; if (was === code) return; if (was) delete map[was];
@@ -57,6 +58,7 @@ export function createButtons(O, changed) {
     if (kind === 'keys') setTimeout(() => { if (off.signal.aborted) return; on('pointerdown', e => { stop(e); give('keys', what, 'Mouse' + e.button); const eat = x => { stop(x); }; addEventListener('click', eat, { capture: true, once: true }); setTimeout(() => removeEventListener('click', eat, true), 400); done('Done.'); }); }, 60);
   }
   again.addEventListener('click', () => { done(); fill(PAD, first.pad); fill(KEYS, first.keys); save(); names(); paint(); tip.textContent = 'Everything is where it was at the start.'; });
+  const redraw = () => { names(); paint(); }; addEventListener('tf-signs', redraw);          // STILL WATER
   names(); paint();
-  return { box, paint, names, give, asking: () => !!asking, reset: () => again.click(), stop() { done(); box.remove(); SWAPS.splice(0, 6, ...old); if (door >= 0) SWAPS[door] = doorWas; } };
+  return { box, paint, names, give, asking: () => !!asking, reset: () => again.click(), stop() { done(); removeEventListener('tf-signs', redraw); box.remove(); SWAPS.splice(0, 6, ...old); if (door >= 0) SWAPS[door] = doorWas; } };
 }

@@ -23,3 +23,24 @@ Switch `newScreens` (js/data/newLooks.js), off, not in `nearAll`. Turns on `glas
 - **The Bag pauses alone, never with two players:** js/game/start.js runs on `coop.live` there. Not new, only checked in the code.
 
 **Checks:** `node tools/screens/fight.mjs`, `node tools/screens/bag.mjs [folder]` (`CLS=rogue`), `node tools/screens/cost.mjs` (before and after).
+
+## Still water (Dec 28, switch `stillWater`, off, not in `nearAll`; turns on `newScreens`)
+The owner's Look 1: https://claude.ai/artifact/NJENQvLj4wRm95Jd34YCZe, and the button signs and menu pieces he had sculpted ("Moonwater").
+
+| What | File |
+|---|---|
+| Which signs: his for a PlayStation controller (by its name), the old drawings for every other one. Settings, "Controller signs", decides otherwise | js/ui/stillSigns.js, asked by js/ui/padIcons.js |
+| The Bag's look, the keyboard caps, the coin | css/stillWater.css (loaded last) |
+| The weapon in his hand as first one in the list, the big turning weapon, the socket rings | js/screens/stillBag.js |
+| The dark water with rings at his feet and his mirror image | js/hud/stillStage.js, in place of pondStage.js |
+| The small pictures and the signs as letters | assets/ui/still/, assets/fonts/padKeysStill.ttf, made by tools/signs/make.py and font.py |
+| Full size and the Blender file | branch `originals`, ui/moonwater/ |
+
+- **A new line of words that names a button** needs nothing special: `{south}` and `padIcon()` bring the right signs by themselves.
+- **Drawn here, not sculpted:** the sticks, L3, R3, Share, Options, the mouse, the keyboard caps.
+- **Waiting for the Soul Chart, which isn't in the game yet:** soulRing, soulLost, dropEmpty, dropFull. Nothing loads them. The Look 1 page of the Soul Chart is on the same canvas.
+- **The Pets page is hidden** with the switch (the owner, Dec 28: pets are out for now).
+- **The Skills, Souls and Looks pages** only got the water, the lettering and a quiet dark sheet; their insides are as before. Settings, pause, map, title and shops still have the older look.
+- **The first opening of the Bag** builds 4 small effects for the turning weapon (its own little canvas, .26 s after it opened, the game stands still then). His mirror image builds nothing new.
+- **Check:** `node tools/screens/still.mjs [folder]` (`CLS=rogue`).
+- **To fix next (the owner, Dec 28): a weapon in the middle starts flat and then turns into the real one.** Why: the flat picture (js/itemArt.js) stands there until the 3D model is loaded, for the one in his hand also the .26 s wait in `calm` (js/screens/stillBag.js), and the picture is darker and shaped differently from the model. Idea: never show the flat one there. Load the models of what he carries ahead of time, let only the pool of light stand there, and fade the real weapon in. The flat picture stays for weapons without a model and if 3D fails. Not built, needs his go.

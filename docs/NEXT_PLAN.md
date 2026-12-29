@@ -28,6 +28,11 @@ Tidefall, repo mordis524-ctrl/tidefall. I want a demo of Halfstorm as its own se
 Tidefall, repo mordis524-ctrl/tidefall. I want a building kit for big buildings you can walk into, like town halls. Every piece is separate and recolorable, and a builder puts them together from a floor plan. It also needs a camera rule for upstairs and balconies. Look at the loose walls, the village homes kit and the furniture kit first, so nothing gets made twice. Give me the plan, the list of pieces, and the best model and effort level, then wait for my go.
 ```
 
+**3. Play notes, so he can see how people play.** For the wider release demo (beyond his small Discord group), NOT for the first demo (his words, Dec 28, 8:31 pm: "eventually yes, but for now no"). Until then he can watch friends over Discord screen share. Goes in after item 1, the separate demo copy. Not planned: replays or watching live inside the game.
+```
+Tidefall, repo mordis524-ctrl/tidefall. I want play notes in the wider release demo, so I can see how people play without being there. Record where players die, where they quit, how long they play, and which quests they start and finish. Save the notes to a small online place, and give me a simple private page where I can read them. Don't record names or personal details. Put one line on the title screen that tells players the demo records how they play. If the notes can't be saved, the game must play on as normal. Follow the keys and passwords rules in AGENTS.md. Give me the plan, any cost, and the best model and effort level, then wait for my go.
+```
+
 ## START HERE (updated 2026-12-24, evening; read THE GAME NOW above first)
 **Decided by the owner, Dec 24 (evening), newest first. These win over anything older below.**
 - **Goal: Chapter 1 ready for testers.** Mechanics first. Story and cutscenes come last.
