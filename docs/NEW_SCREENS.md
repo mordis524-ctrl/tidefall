@@ -1,5 +1,5 @@
 # The new screens: fight screen and full-screen Bag
-Switch `newScreens` (js/data/newLooks.js), off, not in `nearAll`. Turns on `glassTide` and `dangerMarks`. Decisions by the owner: https://claude.ai/artifact/DgVyD6jqrGrWUhoVJAsd9G
+Switch `newScreens` (js/data/newLooks.js), on in the demo and in `nearAll` since Dec 28 (the owner's yes), off in the plain game. Turns on `glassTide` and `dangerMarks`. Decisions by the owner: https://claude.ai/artifact/DgVyD6jqrGrWUhoVJAsd9G
 
 **Where:** the fight screen wherever the camera behind the hero runs (`G.open`: Dandledown, new Bellwake, the Keep; the Warrior, alone). The Bag everywhere and for every class. With the switch off, the only change for the old screens: with the new camera the hero no longer stands crooked in the Bag's window (js/openCamera/index.js `settle`), and a second mouse button works while the first is held (hands.js).
 
@@ -24,7 +24,7 @@ Switch `newScreens` (js/data/newLooks.js), off, not in `nearAll`. Turns on `glas
 
 **Checks:** `node tools/screens/fight.mjs`, `node tools/screens/bag.mjs [folder]` (`CLS=rogue`), `node tools/screens/cost.mjs` (before and after).
 
-## Still water (Dec 28, switch `stillWater`, off, not in `nearAll`; turns on `newScreens`)
+## Still water (Dec 28, switch `stillWater`, on in the demo and in `nearAll` since Dec 28, his yes, off in the plain game; turns on `newScreens`)
 The owner's Look 1: https://claude.ai/artifact/NJENQvLj4wRm95Jd34YCZe, and the button signs and menu pieces he had sculpted ("Moonwater").
 
 | What | File |

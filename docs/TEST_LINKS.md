@@ -13,12 +13,12 @@ Switch `soulDemo`, only in its arena. docs/SOUL_DEMO.md, "His second playtest".
 ## THE DEMO, start to finish (Dec 28)
 
 ## The Still water Bag and the owner's button signs (Dec 28, night), newest
-Switch `stillWater`, off for everybody and not in `nearAll`. docs/NEW_SCREENS.md, "Still water".
+Switch `stillWater`, on in the demo and in `nearAll` since Dec 28, his yes. docs/NEW_SCREENS.md, "Still water".
 
 | What | Link | Ask him | Claude's score | His answer |
 |---|---|---|---|---|
 | **1. The Bag full of weapons, and the signs in a fight.** With the PlayStation controller | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll,packHits,lowBlade,stillWater&noarrival&gear=all&fps | 1. Is this Look 1 as he pictured it? 2. Do the signs show PlayStation shapes by themselves? If not: Settings, Controller signs, PlayStation. 3. Can he read them quickly in a fight? 4. Does the Bag open without a hiccup? | Bag 9, signs 9 |  Dec 28, 9:06 pm: likes the menu, "looks pretty good". The weapons are odd: flat first, then they turn into the real one. To change, as a job of its own |
-| **2. The whole demo with it** | https://mordis524-ctrl.github.io/tidefall/?evershore&new=stillWater&fps | May it be on in the demo? | | |
+| **2. The whole demo with it** | https://mordis524-ctrl.github.io/tidefall/?evershore&fps | How does it feel in the real demo? | | May it be on: yes, Dec 28, 9:46 pm, with the lower blades and the recorded sounds |
 
 ## THE DEMO, start to finish (Dec 28), newest
 Switch `evershore`, off for everybody, its own address and its own heroes. docs/EVERSHORE.md.

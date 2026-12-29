@@ -136,12 +136,12 @@ export const NEW = {
   captainNear: false,   // THE CAPTAIN FROM BEHIND THE HERO: slower to read, four blows with four answers, a second half that changes the yard (js/data/captainNear.js, js/boss/captainNear.js). Turns on movingBosses and bossDeaths. Waits for the owner: together with openKeep
   nearAll: false,       // everything made for the camera behind the hero at once, for the owner's test: &new=nearAll. A single one off again: &new=nearAll&old=nearWarrior
   nearFoes: false,      // NEARFOES: Clockmane, the Pick-Me-Not and the small creatures of the Dandledown for the camera behind the hero: no black line around the big ones, new paint for Clockmane, a thin line in their own dark color around the small ones (js/fx/nearFoes.js, numbers js/data/nearFoes.js). Waits for the owner: &new=openCamera,nearFoes
-  newScreens: false,    // SCREENS: the fight screen that fades while exploring, and the full-screen Bag with the hero standing big, both for the camera behind the hero (js/screens/, numbers and words js/data/newScreens.js, docs/NEW_SCREENS.md). Not in nearAll. Turns on glassTide and dangerMarks. Waits for the owner: &new=nearAll,newScreens
+  newScreens: false,    // SCREENS: the fight screen that fades while exploring, and the full-screen Bag with the hero standing big, both for the camera behind the hero (js/screens/, numbers and words js/data/newScreens.js, docs/NEW_SCREENS.md). Turns on glassTide and dangerMarks. In nearAll (through stillWater) and in the demo since Dec 28, his yes
   controller: false,    // play with a controller (js/data/controller.js, js/controls/pad*.js)
   coopTown: false,      // two players start side by side in Applebell and go to the Keep and back together (js/coop/gate.js, js/demo/coopTown.js). Try it: ?demo&town
   quickDodge: false,    // DODGE: a quick flash out of the way instead of leaning back, for every class (js/fx/quickDodge.js, looks in js/data/quickDodge.js). Same distance, time and safety. Waits for the owner: &new=quickDodge
-  stillWater: false,    // STILL WATER: the owner's button signs on a PlayStation controller, and the Bag as dark, still water (his Look 1 of Dec 28). Turns on newScreens (js/ui/stillSigns.js, js/screens/stillBag.js, js/hud/stillStage.js, css/stillWater.css, docs/NEW_SCREENS.md). Waits for the owner
-  lowBlade: false,      // LOWBLADE: the new Warrior's lighter weapons point down at the same angle as his heavy ones when he stands, in the Bag and in the world (js/looks/stand.js, bodies: LOW_BODIES below). Not in nearAll. Waits for the owner: &new=nearAll,packHits,newScreens,lowBlade
+  stillWater: false,    // STILL WATER: the owner's button signs on a PlayStation controller, and the Bag as dark, still water (his Look 1 of Dec 28). Turns on newScreens (js/ui/stillSigns.js, js/screens/stillBag.js, js/hud/stillStage.js, css/stillWater.css, docs/NEW_SCREENS.md). In nearAll and in the demo since Dec 28, his yes
+  lowBlade: false,      // LOWBLADE: the new Warrior's lighter weapons point down at the same angle as his heavy ones when he stands, in the Bag and in the world (js/looks/stand.js, bodies: LOW_BODIES below). Not in nearAll. In the demo since Dec 28, his yes. Elsewhere: &new=nearAll,packHits,newScreens,lowBlade
   heroRuns: false,      // RUNS: the Rogue and the Warrior run in their own way, with one weapon, two, or a very big sword (js/looks/stand.js, clips by tools/blender-heroes/rig/runs.py). Waits for the owner: &new=heroRuns
   soulDemo: false,      // SOULDEMO: the soul fight, a small arena with Nell and Wick at the hero's side (js/soulDemo/, numbers and words js/data/soulDemo.js, docs/SOUL_DEMO.md). Works only there: ?play&zone=soulArena&lvl=10&new=soulDemo. Not in nearAll. Waits for the owner
   opening: false,       // OPENING (?zone=startIsland&opening): waking on the beach, js/opening/. Turns on abilityUnlocks too
@@ -162,7 +162,7 @@ export const NEW = {
   if (NEW.soulDemo && (P.get('zone') !== 'soulArena' || P.has('coop') || P.has('demo'))) NEW.soulDemo = false; if (NEW.soulDemo) NEW.openCamera = NEW.nearWarrior = NEW.packHits = NEW.lowBlade = true;   // SOULDEMO: today's Warrior, only in the arena, only alone
   if (NEW.packHits) NEW.oneHand = NEW.animeSwing = true;
   if (NEW.oneHand) NEW.trueHold = true;
-  if (NEW.nearAll) NEW.openCamera = NEW.nearWarrior = NEW.nearFoes = NEW.nearBloom = NEW.clearBlows = NEW.dangerMarks = NEW.openKeep = NEW.captainNear = true;
+  if (NEW.nearAll) NEW.openCamera = NEW.nearWarrior = NEW.nearFoes = NEW.nearBloom = NEW.clearBlows = NEW.dangerMarks = NEW.openKeep = NEW.captainNear = NEW.stillWater = true;
   if (NEW.villageHomes || NEW.playerBoat || NEW.tavernRoom) NEW.newBellwake = true;   // HOMES, OWNBOAT
   if (NEW.tavernRoom || NEW.hoist) NEW.townCalm = true;   // TOWNCALM
   if (P.has('coop')) NEW.villageRaid = false; if (NEW.villageRaid) NEW.newBellwake = true;   // RAID: alone only, for now

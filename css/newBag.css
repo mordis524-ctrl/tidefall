@@ -111,5 +111,6 @@ html.nb.nb.glassTide:not(#_#__#___#____){--t:calc(26*var(--u0)*var(--ts,1));--g:
 /* ---------- the other pages keep their places, only the small words grow ---------- */
 & #inv .hubPage :is(small,p,.wrHint,.petDetail,.stPts,.stFoot p,.soulTabs button,.row button,li,td,th,label){font-size:max(1em,min(var(--t),calc(32*var(--u))))}
 & #toast{font-size:var(--t)}
+& body:has(#inv.open) :is(#qTrack,#qWho,#qMoment){opacity:0;visibility:hidden;pointer-events:none}   /* the story line stood on the coins and the closing button */
 & body:has(#inv.open:not(.hubOther)) #toast{top:calc(50vh + 46*var(--u0))}
 }

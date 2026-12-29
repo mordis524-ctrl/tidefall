@@ -12,9 +12,9 @@ export const DEMO = {
     drownedKeep: { name: 'The Drowned Keep', line: 'He sets a table for thirty.', icon: 'anchor' },
   },
 };
-// Which switches it turns on (js/data/newLooks.js). The three the owner still decides on have a line of their own: true = in the demo
+// Which switches it turns on (js/data/newLooks.js). The ones he was asked about have a line of their own: true = in the demo
 export const IN = ['nearAll', 'packHits', 'newBellwake', 'villageRaid', 'hoist', 'newKeep', 'abilityUnlocks'];
-export const ASKED = { newScreens: false, lowBlade: false, freeSounds: true };
+export const ASKED = { newScreens: true, stillWater: true, lowBlade: true, freeSounds: true };          // the owner said yes to all four, Dec 28
 
 // ---------- the Keep's door on top of the cliff ----------
 // step = the step of "The Night After" from which on it opens: Tess has told where Hank is
