@@ -2,6 +2,7 @@
 // own words back afterward. What changes where: SWAPS in js/data/controller.js. Also the controller's part of Settings.
 import { HELP, SWAPS, WORDS } from '../data/controller.js';
 import { SCHEMES } from '../data/controls.js';
+import { STILL } from '../ui/stillSigns.js';
 import { glyph, padIcon, withGlyphs } from '../ui/padIcons.js';
 
 const $ = id => document.getElementById(id), was = new Map();   // node -> { had, now }: what stood there, what we wrote
@@ -37,7 +38,7 @@ export function padSettings({ rumble, setRumble, canRumble, inUse, help, signs, 
     const more = document.createElement('div'); more.className = 'keys'; more.id = 'padList'; row.append(b); box.append(name, row, more); list.after(box);
     // which signs: by the controller's own name, or as he says (some programs make a PlayStation controller look like an Xbox one)
     const which = document.createElement('div'), what = document.createElement('div'); what.className = 'lbl'; what.textContent = WORDS.settings.signs; which.className = 'row'; which.id = 'padSigns';
-    for (const [k, word] of Object.entries(WORDS.settings.kinds)) { const c = document.createElement('button'); c.type = 'button'; c.className = 'alt'; c.dataset.kind = k; c.textContent = word; c.addEventListener('click', () => setSigns(k)); which.append(c); } box.append(what, which);
+    for (const [k, word] of Object.entries(WORDS.settings.kinds)) { const c = document.createElement('button'); c.type = 'button'; c.className = 'alt'; c.dataset.kind = k; c.textContent = word; c.addEventListener('click', () => setSigns(k)); which.append(c); } what.hidden = which.hidden = STILL;/* it has a row of its own */ box.append(what, which);
   }
   for (const c of $('padSigns').children) c.setAttribute('aria-pressed', c.dataset.kind === signs());
   const b = $('padRumble'), on = rumble(); b.textContent = on ? WORDS.settings.on : WORDS.settings.off; b.setAttribute('aria-pressed', on); b.parentNode.hidden = box.firstChild.hidden = !canRumble() && inUse();

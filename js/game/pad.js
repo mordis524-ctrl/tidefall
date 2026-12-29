@@ -141,6 +141,6 @@ export function createPadPlay() {
     else if (G.shake > shake + RUMBLE.heavy.from) padRun.rumble(RUMBLE.heavy);
     hp = st.hp; shake = G.shake;
   }
-  api.signs = () => document.documentElement.style.setProperty('--pad-use', `"${glyph('south')} "`); api.signs();
+  api.signs = () => { for (const [k, v] of [['--pad-use', glyph('south') + ' '], ['--pad-l1', glyph('l1')], ['--pad-r1', glyph('r1')]]) document.documentElement.style.setProperty(k, `"${v}"`); }; api.signs();          // for the signs that stand in the style sheets
   return api;
 }

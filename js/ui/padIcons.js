@@ -5,6 +5,7 @@
 //                      "Press ? to dodge". The font (assets/fonts/padKeys.ttf) is made from the shapes below: node tools/pad/font.mjs
 // Only flat colors in the SVGs, never a url(#paint): two of the same id on one page, the first one hidden, and all of them turn black. That was the bug of Dec 28.
 import { SHOWN } from '../data/controller.js';
+import { STILL, sign, sony } from './stillSigns.js';   // STILL WATER: the owner's PlayStation signs, for who holds such a controller
 
 // ---------- the shapes, on a 24 x 24 grid ----------
 // plate: c = circle [x, y, r], r = rounded box [x, y, w, h, radius], x = the cross of arrows. draw = lines of points, `w` thick, on the plate. arrow = filled triangles
@@ -48,7 +49,7 @@ const CHOICE = 'tf_pad_signs', KINDS = ['auto', 'ps', 'xbox']; let choice = 'aut
 try { const w = localStorage.getItem(CHOICE); if (KINDS.includes(w)) choice = w; } catch { /* storage blocked */ }
 // "DualSense Wireless Controller (… Vendor: 054c …)", "Xbox 360 Controller (XInput STANDARD GAMEPAD)". Nobody we know: PlayStation, the owner's own
 export const kindOf = id => /xbox|xinput|045e/i.test(id || '') ? 'xbox' : 'ps';
-export const brand = () => choice === 'auto' ? found : choice;
+export const brand = () => choice === 'auto' ? found : choice;          // with STILL WATER on, sony() comes first: his own sculpted signs
 export const signChoice = () => choice, onBrand = fn => { heard.push(fn); };
 const turned = was => { if (brand() !== was) for (const fn of heard) fn(brand()); };
 export function sawPad(id) { const was = brand(); found = kindOf(id); turned(was); }
@@ -62,7 +63,7 @@ const CROSS = 'M8.2 1.6a2 2 0 0 1 2-2h3.6a2 2 0 0 1 2 2v6.6h6.6a2 2 0 0 1 2 2v3.
 const n2 = v => +v.toFixed(2), path = (l, end = '') => 'M' + l.map(([x, y]) => `${n2(x)} ${n2(y)}`).join('L') + end;
 export function padIcon(name, { cls = '' } = {}) {
   if (name.includes('+')) return name.split('+').map(n => padIcon(n, { cls: cls + ' pad-two' })).join('');          // OPENCAM: 'l2+north' = hold one, press the other
-  const S = shape(name); if (!S) return ''; const mine = COLOR[brand()][name], light = !!S.r, fill = light ? PALE : DARK, ink = light ? '#0a1740' : mine || RIM;
+  const S = shape(name); if (!S) return ''; if (sony()) return sign(name, cls); const mine = COLOR[brand()][name], light = !!S.r, fill = light ? PALE : DARK, ink = light ? '#0a1740' : mine || RIM;
   const plate = (extra) => S.c ? `<circle cx="${S.c[0]}" cy="${S.c[1]}" r="${S.c[2] - .9}" ${extra}/>` : S.r ? `<rect x="${S.r[0]}" y="${S.r[1]}" width="${S.r[2]}" height="${S.r[3]}" rx="${S.r[4]}" ${extra}/>` : `<path d="${CROSS}" ${extra}/>`;
   return `<svg class="pad-ic ${cls}" data-pad="${name}" viewBox="-1.6 -1.6 27.2 27.2" aria-hidden="true">` + plate(`fill="${INK}" stroke="${INK}" stroke-width="${light ? 2.4 : 3.6}"`) + plate(light ? `fill="${fill}"` : `fill="${S.x ? '#33457f' : fill}" stroke="${S.x ? '#c9d6f5' : RIM}" stroke-width="${S.x ? 1.1 : 1.7}"`)
     + (S.arrow || []).map(t => `<path d="${path(t, 'Z')}" fill="${GOLD}" stroke="${INK}" stroke-width="${S.x && S.arrow.length < 2 ? 2.4 : 0}" stroke-linejoin="round" paint-order="stroke"/>`).join('')
@@ -70,16 +71,17 @@ export function padIcon(name, { cls = '' } = {}) {
 }
 
 // ---------- the same as letters of our own font, in a corner of the alphabet nobody else uses ----------
-export const FIRST = 0xE0A0; const SPOT = Object.fromEntries(LETTER_LIST.map(([n], i) => [n, i]));
-export const glyph = name => { if (name.includes('+')) return name.split('+').map(glyph).join('');/* OPENCAM */ const i = brand() === 'xbox' && SPOT['xbox_' + name] || SPOT[name]; return i === undefined ? '' : String.fromCharCode(FIRST + i); };
-export const isGlyph = /[\uE0A0-\uE0BF]/;
+export const FIRST = 0xE0A0, STILL_FIRST = FIRST + 32; const SPOT = Object.fromEntries(LETTER_LIST.map(([n], i) => [n, i]));
+export const glyph = name => { if (name.includes('+')) return name.split('+').map(glyph).join('');/* OPENCAM */ if (sony() && SHAPES[name]) return String.fromCharCode(STILL_FIRST + NAMES.indexOf(name)); const i = brand() === 'xbox' && SPOT['xbox_' + name] || SPOT[name]; return i === undefined ? '' : String.fromCharCode(FIRST + i); };
+export const isGlyph = /[\uE0A0-\uE0DF]/;
 export const withGlyphs = text => text.replace(/\{(\w+)\}/g, (all, k) => glyph(k) || all);
 export const shown = what => glyph(SHOWN[what] || what);
 // The font is only fetched when a controller is there. It joins the game's own two families for these letters only, so every line of words has them.
 let asked = null;
 export function loadGlyphs() {
-  return asked ??= Promise.all([['Nunito', '400'], ['Nunito', '700'], ['Fraunces', '700']].map(([family, weight]) => {
-    const f = new FontFace(family, `url(${new URL('../../assets/fonts/padKeys.ttf?2', import.meta.url).href})`, { weight, unicodeRange: 'U+E0A0-E0BF' });          // ?2 = the signs of Dec 28: a browser that kept the old file asks again
+  const add = (file, range) => [['Nunito', '400'], ['Nunito', '700'], ['Fraunces', '700']].map(([family, weight]) => {
+    const f = new FontFace(family, `url(${new URL('../../assets/fonts/' + file, import.meta.url).href})`, { weight, unicodeRange: range });
     document.fonts.add(f); return f.load();
-  })).catch(e => console.warn('controller signs in words:', e.message));
+  });          // ?2 = the signs of Dec 28: a browser that kept the old file asks again
+  return asked ??= Promise.all([...add('padKeys.ttf?2', 'U+E0A0-E0BF'), ...(STILL ? add('padKeysStill.ttf', 'U+E0C0-E0DF') : [])]).catch(e => console.warn('controller signs in words:', e.message));
 }

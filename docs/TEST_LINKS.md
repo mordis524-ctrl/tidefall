@@ -11,6 +11,16 @@ Switch `soulDemo`, only in its arena. docs/SOUL_DEMO.md, "His second playtest".
 | **The soul fight, with the lesson** | https://mordis524-ctrl.github.io/tidefall/?play&zone=soulArena&lvl=10&new=soulDemo&fps | 1. Can he read every button at a glance? 2. Did the lesson tell him what matters, too fast or too slow? 3. Does the screen take too much room? | signs 9, screen 8.5, lesson 8.5 | |
 
 ## THE DEMO, start to finish (Dec 28)
+
+## The Still water Bag and the owner's button signs (Dec 28, night), newest
+Switch `stillWater`, off for everybody and not in `nearAll`. docs/NEW_SCREENS.md, "Still water".
+
+| What | Link | Ask him | Claude's score | His answer |
+|---|---|---|---|---|
+| **1. The Bag full of weapons, and the signs in a fight.** With the PlayStation controller | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll,packHits,lowBlade,stillWater&noarrival&gear=all&fps | 1. Is this Look 1 as he pictured it? 2. Do the signs show PlayStation shapes by themselves? If not: Settings, Controller signs, PlayStation. 3. Can he read them quickly in a fight? 4. Does the Bag open without a hiccup? | Bag 9, signs 9 | |
+| **2. The whole demo with it** | https://mordis524-ctrl.github.io/tidefall/?evershore&new=stillWater&fps | May it be on in the demo? | | |
+
+## THE DEMO, start to finish (Dec 28), newest
 Switch `evershore`, off for everybody, its own address and its own heroes. docs/EVERSHORE.md.
 
 | What | Link | Ask him | Claude's score | His answer |
@@ -58,7 +68,8 @@ Part of Halfstorm (switch `newBellwake`, off for everybody), no switch of its ow
 
 | What | Link | Ask him | Claude's score | His answer |
 |---|---|---|---|---|
-| **Walk in from the forest, up to the pool, and back out** | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=10&new=nearAll,packHits,newBellwake&spot=grotto&noarrival&fps | 1. Is the first look what you wanted? 2. Do the mushrooms look like mushrooms now? 3. Does the water look like water when it moves? 4. The sound: too loud, too soft? 5. FPS at the pool? 6. Is the tunnel dark enough? | Mushrooms 9, waterfall 8.5, first look 8.5 | |
+| **Walk in from the forest, up to the pool, and back out** | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=10&new=nearAll,packHits,newBellwake&spot=grotto&noarrival&fps | 1. Is the first look what you wanted? 2. Do the mushrooms look like mushrooms now? 3. Does the water look like water when it moves? 4. The sound: too loud, too soft? 5. FPS at the pool? 6. Is the tunnel dark enough? | Mushrooms 9, waterfall 8.5, first look 8.5 | Dec 28: "Perfect, that looks beautiful." It looked like one can go into the water. Fixed the same evening, next line |
+| **Second look: walk along the pool** | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=10&new=nearAll,packHits,newBellwake&spot=grotto&noarrival&fps | 1. Is it clear now that the water is not a way in? 2. Is the row of mushrooms too thick, or right? 3. FPS by the pool? | 9 | |
 
 ## Inside houses: the camera, and no weapons in town (Dec 27, night), newest
 Switch `tavernRoom`, off for everybody and not in `nearAll`. Built after his first walk through the test tavern (his words are in the next section). Every weapon of the Warrior is in the Bag.

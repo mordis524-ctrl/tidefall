@@ -11,6 +11,23 @@
 - **Weak:** on a small window the words get small, and a big enemy can stand behind the panels.
 - **Next:** his answers (top of docs/TEST_LINKS.md), then step 2 of the soul fight.
 
+## 2026-12-28 (night) - Claude (Opus 5.6): the owner's button signs and the Still water Bag, on main, off (`stillWater`)
+- **New:** his Moonwater signs wherever a button is shown (fight screen, menus, inside sentences), for a PlayStation controller only; the others keep the drawings, Settings can choose. Signs nobody sculpted (sticks, Share, Options, mouse, keys) made to match. The Bag as his Look 1: dark water, the hero mirrored in it, one big turning weapon, everything in a pool of its color, coin and sockets. No Pets page. docs/NEW_SCREENS.md, "Still water".
+- **Unchanged:** the Bag's rules, and everything with the switch off (tools/screens/bag.mjs all right).
+- **Checked:** the new tools/screens/still.mjs with the Warrior and the Rogue: mouse, drag, two pretend controllers, four window shapes, words up to 200%. `?evershore&new=stillWater` starts without errors.
+- **Not checked:** a real controller, real FPS, Firefox and Safari, the demo played through with it, adblock.mjs (its module is missing).
+- **Waiting:** soul ring, lost soul and both drops are ready but unused until the Soul Chart is built. Settings, pause, map, title and shops still look the old way.
+- **Next:** his answers (top of docs/TEST_LINKS.md). Then the Soul Chart, or the other menus.
+
+## 2026-12-28 (evening) - Claude (Opus 5.6): the grotto's pool no longer looks like a way in, on main (inside `newBellwake`, off)
+- **He said** the grotto is beautiful, but it looks like one can go into the water. **Now:** a hedge of mushrooms where the hero is stopped (knee high in front of the falls, taller at the sides), tall ones in the gap on the right, the bank behind the pool filled, a deep blue pool, thicker falls and a broad one behind the stairs. Where he can walk hasn't changed.
+- **Checked:** tools/open/grotto.mjs, new in it: along the pool, and pushed at the water from 15 spots. Camera never inside anything, no errors. By the pool about a fifth more to draw, elsewhere about 6%. **Not checked:** real FPS.
+
+## 2026-12-28 (night) - Claude (Opus 5.6): the two free animation libraries are saved, no game file changed
+- **New:** 84 moves for people (Quaternius, CC0, sent by the owner) on the branch `originals`, folder moves/, with a list by name. docs/PACKS.md says how to get them.
+- **Not done:** no move is carried over to a character yet. Nobody has seen the zombie walk on the Captain's crew.
+- **Next:** the owner's fixes for the attack on the village, once he says go.
+
 ## 2026-12-28 (evening) - Claude (Opus 5.6): the demo is one game, pier to thank-you, on main, off (`evershore`)
 - **New:** `?evershore`, with saved heroes of its own. Pier, attack, Hoist, the new Keep, the big gate, Hank, the thank-you. Closing the browser and coming back works in every place. docs/EVERSHORE.md.
 - **Also:** jumping in Hoist mended (and nobody dies in the harbor), boss doors and the secrets' chests with the button, a sandbar as the short way home, its own level curve, an Evershore logo in the old letters.
@@ -247,11 +264,3 @@
 - **New rule from the owner:** everything is made for the camera behind the hero and its way of playing (docs/ONE_WORLD.md, AGENTS.md).
 - **Checked:** `tools/land/newvale.mjs`, `tools/open/newvalewalk.mjs` (roads, cave, 540 jumps), built.mjs 0, old Bellwake and Dandledown load nothing of it, Dandledown cliffs test. **Not checked:** a person, real FPS, controller, adblock.mjs (its module is missing here).
 - **Next:** his answers (top of docs/TEST_LINKS.md), his pick for the grotto, then step 2, the beauty, in a new chat.
-## 2026-12-26 (afternoon) - Claude (Opus 5.6): pieces from the free asset packs, on main, loaded by no file of the game
-- **New:** six background people (three color sets each; stand, walk, talk), three cottages with walls, fences and dock props, three one-handed sword combos on a plain figure. Scores, sizes, licenses, how to use them: docs/PACKS.md.
-- **Looks:** the packs' paint was turned into light and dark only, colors are data (js/data/packPeople.js, packVillage.js).
-- **Not touched:** the Warrior, Bellwake, any file the game loads. The village is not built.
-- **Checked:** the three pages without errors, the game starts in Bellwake and asks for none of the new files, adblock.mjs all good. **Not checked:** real FPS with many of these people at once.
-- **Weak:** one man's face and one woman's face for everybody, fine from play distance, plain face to face. A long skirt can let a boot through at the back while walking.
-- **Monster pack:** not CC0, left out, don't add it to this public repo.
-- **Next:** his answers (top of docs/TEST_LINKS.md). Then: the village by Bellwake's docks, and the combo he picks goes to the Warrior chat.

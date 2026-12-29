@@ -124,11 +124,11 @@ for i in range(5):
         a = mid + s['wide'] * 1.12 + (TAU - 2 * s['wide'] * 1.12) * (j + .2 + .6 * R.random()) / 5; rad = nrm(math.cos(a) * X + math.sin(a) * Z); side = nrm(np.cross(rad, UP)); b = .08 + .10 * R.random(); p = s['f'](a, 1.) + rad * .02
         if rad.dot(B_) < -.35: continue
         f, _, _ = fall(p, rad * .25, 1.1, i, 7); sheet([[(q + side * b * e_, t, g_, l) for q, t, g_, l in f] for e_ in (-1, 0, 1)], b * 2, .9, .8)
-# two veils beside the staircase, straight out of the rock: they give the whole bay to the water
+# two veils beside the staircase and a broad one behind it, straight out of the rock: they give the whole bay to the water, and nobody looks for a way behind it
 C = dict(np.load(D + '/grotto.npz')); vol = C['kind']; oo, hh = C['o'], float(C['h'])
 def free(p): i, j, k = [int(round((a - b) / hh)) for a, b in zip(p, oo)]; return 0 <= i < vol.shape[0] and 0 <= j < vol.shape[1] and 0 <= k < vol.shape[2] and vol[i, j, k] > 0
 VEILS = []
-for n_, (u0, half, y0) in enumerate([(-5.3, 1.9, 47.6), (5.9, 1.5, 45.6), (-2.6, .8, 49.4)]):
+for n_, (u0, half, y0) in enumerate([(-5.6, 2.6, 47.6), (6.0, 2.2, 45.6), (-.2, 3.0, 43.0)]):
     for inner in (1, 0):
         cols = []; X_ = np.linspace(-1, 1, 13 if not inner else 9); U_ = u0 + half * X_ * (.78 if inner else 1.); Y_ = y0 - .30 * X_ ** 2; dd = []
         for u, y in zip(U_, Y_):
@@ -187,6 +187,33 @@ for i in R.permutation(C['used'])[:60000]:
     d, kin = near(p); bay = (p - O).dot(B_) < -2 and abs((p - O).dot(A_)) < 7.5
     if hall(p) and h < (15 if bay else 9) and R.random() < .010 + .05 * math.exp(-(d / 3.) ** 2) + .02 * bay and free(p + n * .8): put('shelves', p, math.atan2(n[0], n[2]), .8 + 1.0 * R.random() ** 1.5, KW[i], kin if R.random() < .7 else int(R.integers(3)), 3.0 if not bay else 2.6)
     elif not hall(p) and p[0] < 122 and h < 3.4 and R.random() < .012 and free(p + n * .5): put('shelves', p, math.atan2(n[0], n[2]), .45 + .25 * R.random(), KW[i], int(R.integers(3)), 5.0)
+# the shore (his walk, Dec 28: "it looks like one can go into the water"): a thick hedge of mushrooms where the hero is stopped, knee high in front of the falls, taller to both sides, and the bank behind the pool filled. Dice of its own, so the rest of the hall stays as it was
+RS = np.random.default_rng(11); from scipy.spatial import cKDTree as Tree; TP = Tree(P[:, [0, 2]]); hedge = 0
+def ground(u, w): q = at(u, w); d, i = TP.query([q[0], q[2]]); return i if d < .35 else None
+def line(u, t):          # where, seen from the hall, there is only so much room left
+    for w in np.arange(9., -4., -.05):
+        q = at(u, w)
+        try: r = room(q[0], q[2])
+        except IndexError: r = -99
+        if r < t: return w
+for u, w, kind, s_, kin in [(-8.4, 1.0, 'twins', 1.1, 1), (-9.6, 1.4, 'twins', 1.0, 0), (7.0, 1.2, 'parasol', .95, 2), (5.6, -1.6, 'twins', 1.1, 1)]:          # the gaps between the falls and the rock
+    i = ground(u, w)
+    if i is not None and put(kind, P[i], toward(P[i]) + RS.normal(0, .4), s_, K[i], kin, .8): hedge += 1; print('gap closed with', kind, P[i].round(1), 'room', round(float(RMs[i]), 2))
+    else: print('no room in the gap at', u, w)
+for row, (t, step) in enumerate([(.26, .82), (-.40, 1.15)]):
+    u = -11.5 + row * .5
+    while u < 9.5:
+        w = line(u, t + RS.uniform(-.12, .10)); side = min(1., max(0., (abs(u + .6) - 2.6) / 5.)); u0 = u; u += step * (.75 + .55 * side) * RS.uniform(.85, 1.15)
+        if w is None: continue
+        i = ground(u0, w)
+        if i is None: continue
+        big = .98 + .62 * side + .12 * row + RS.uniform(-.22, .24); kin = int(RS.choice([1, 0, 2], p=[.32, .36, .32])); kind = 'bonnets' if RS.random() < .26 + .16 * side else 'buttons'
+        hedge += put(kind, P[i] + UP * (.09 * big if kind == 'buttons' else 0), RS.random() * 6.28, big * (.85 if kind == 'bonnets' else 1.), K[i], kin, .30 + .35 * big)
+for _ in range(220):          # behind and beside the water
+    u, w = RS.uniform(-9, 9), RS.uniform(-9, 0); i = ground(u, w)
+    if i is None or wet(P[i]) < .93 or not free(P[i] + UP * 1.2) or P[i][1] < 35.8: continue
+    kin = int(RS.integers(3)); kind = 'bonnets' if RS.random() < .4 else 'buttons'; hedge += put(kind, P[i], RS.random() * 6.28, RS.uniform(1.2, 1.9), K[i], kin, 2.1)
+print('hedge', hedge)
 print({k: len(v) for k, v in out.items()}, 'triangles', sum(len(v) * tris[k] for k, v in out.items()) + tris['giants'] + tris['water'])
 # ---- what caveThings.py had put on rock that isn't there any more: gone from the list
 from scipy.spatial import cKDTree
@@ -195,7 +222,7 @@ for l in s[a:b].split('\n'):
     if ': [[' not in l: lines.append(l); continue
     k, L = l.strip().rstrip(',').split(': ', 1); L = json.loads(L)
     if k in ('capsA', 'capsB', 'splinters'): continue
-    if k == 'tuft': L = [q for i, q in enumerate(L) if i % 5 not in (1, 3)]          # the mushrooms came in, so some of the grass goes
+    if k == 'tuft' and 'capsA' in s[a:b]: L = [q for i, q in enumerate(L) if i % 5 not in (1, 3)]          # the mushrooms came in, so some of the grass goes
     keep = [q for q in L if min(T1.query(q[:3])[0], T2.query(q[:3])[0] * .6) < .45 and all(math.hypot(q[0] - t[0][0], q[2] - t[0][2]) > .45 or abs(q[1] - t[0][1]) > .8 for t in taken)]; lost += len(L) - len(keep); lines.append(f"    {k}: [{','.join('[' + ','.join(f'{x:g}' for x in q) + ']' for q in keep)}],")
 open(f, 'w').write(s[:a] + '\n'.join(lines) + s[b:]); print('old plants without a place:', lost)
 r2 = lambda v: [round(float(x), 2) for x in v]

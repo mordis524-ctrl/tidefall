@@ -21,7 +21,7 @@ export function createFightScreen({ G, st, O, heroBar, toast, menuOpen }) {
   const size = () => { const u0 = Math.min(innerWidth / 1920, innerHeight / 1080), fs = +getComputedStyle(root).getPropertyValue('--fs') || 1; return u0 * fs * (1 + (chosen.text - 1) * .4); };
   let pixels = size(); heroBar?.shape(BAR, () => pixels); addEventListener('resize', () => { pixels = size(); });
   const pad = createSkillPad(O), list = document.createElement('section'); list.id = 'fsBuffs'; list.setAttribute('aria-label', WORDS.buffs); document.body.append(list);
-  const again = () => pad.refresh(); onPad(again); onScheme(again); onChoice(again);
+  const again = () => pad.refresh(); addEventListener('tf-signs', again); onPad(again); onScheme(again); onChoice(again);
 
   let fight = 0, cast = 0, look = 0, hp = st.hp, shown = { h: null, s: null, l: null }, told = false, wait = 0, was = '', begun = false, buffT = 0; const cds = {};
   try { told = localStorage.getItem(TOLD) === '1'; } catch { /* storage blocked */ }
@@ -48,7 +48,7 @@ export function createFightScreen({ G, st, O, heroBar, toast, menuOpen }) {
       if (shown.s && !S && !told && !menuOpen() && begun) { told = true; try { localStorage.setItem(TOLD, '1'); } catch { /* this visit only */ } toast(WORDS.told); G.toastT = SHOW.told; }
       if (S) begun = true; flag('h', 'fsHealth', H); flag('s', 'fsSkills', S); flag('l', 'fsLook', look > 0); root.classList.contains('fsNone') === (H || S) && root.classList.toggle('fsNone', !(H || S)); buffs(dt);
     },
-    stop() { heroBar?.shape(null); pad.stop(); list.remove(); css.remove(); root.classList.remove('fs', 'fsHealth', 'fsSkills', 'fsLook', 'fsNone'); G.screens = null; },
+    stop() { heroBar?.shape(null); pad.stop(); list.remove(); removeEventListener('tf-signs', again); css.remove(); root.classList.remove('fs', 'fsHealth', 'fsSkills', 'fsLook', 'fsNone'); G.screens = null; },
   };
   fight = SHOW.after;          // he comes in: everything shows for a moment, then the first fade tells him about Settings
   globalThis.tfScreens = api;          // for automated checks

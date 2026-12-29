@@ -19,8 +19,9 @@ export function fallingWater(g, clock) {
         vec3 V=normalize(cameraPosition-vP),N=normalize(vN+normalize(cross(vN,vec3(0.,1.,.02)))*sx*9.); float edge=1.-abs(dot(N,V)),spec=pow(max(0.,dot(N,normalize(V+vec3(-.3,1.1,.35)))),22.);
         vec3 g=tfGlow(vP); vec3 c=mix(deep*.8,body,smoothstep(.0,1.,strand*.9+.1)); c=mix(c,shine*1.12,.92*thread*(.35+.65*air)+.12*edge); c+=g*mix(body,vec3(1.),.25)*.20; c+=shine*spec*.55;
         float land=vK.b*smoothstep(.2,.5,vK.g),lip=smoothstep(.22,.0,abs(vK.g-.2))*step(.001,vK.g); c=mix(c,shine,clamp(land*(.45+.7*c2)+lip*.30,0.,.92));
-        float single=step(.87,vK.a),hem=smoothstep(.0,.42,vK.r-.34*(1.-smoothstep(.36,.60,s))); float tear=mix(1.,smoothstep(.30,.50,s+.16*(1.-vK.g)),vK.g); c*=mix(1.,.62,step(.5,vK.a)*(1.-single)*(1.-.6*thread)); c=mix(c,shine,.35*smoothstep(.60,.72,s)*air);          // the inner sheets lie in the shade of the outer ones
-        float al=mix(.10+.45*strand+.30*thread,.50+.38*strand+.15*thread,air)*hem*mix(1.,.40+.60*tear,air); al*=mix(1.,smoothstep(.47,.58,n(di,run*.8)),single); al=max(al,land*hem*.75); al*=smoothstep(.02,.18+.75*b,q.y); if(al<.012) discard;          // a single thread is a row of drops
+        float single=step(.87,vK.a),hem=mix(smoothstep(.0,.30,vK.r-.24*(1.-smoothstep(.36,.60,s))),.6*smoothstep(.0,.8,vK.r),single); float tear=mix(1.,smoothstep(.30,.50,s+.16*(1.-vK.g)),vK.g); c*=mix(1.,.62,step(.5,vK.a)*(1.-single)*(1.-.6*thread)); c=mix(c,shine,.35*smoothstep(.60,.72,s)*air);          // the inner sheets lie in the shade of the outer ones
+        float al=mix(.10+.45*strand+.30*thread,.80+.17*strand+.08*thread,air)*hem*mix(1.,.80+.20*tear,air);          // heavy: one doesn't see through it
+         al*=mix(1.,smoothstep(.44,.62,n(di,run*.8)),single); al=max(al,land*hem*.75); al*=smoothstep(.02,.18+.75*b,q.y); if(al<.012) discard;          // a single thread is a row of drops
         gl_FragColor=vec4(c,clamp(al,0.,.97));${END} }` });
   const o = new THREE.Mesh(g, m); o.renderOrder = 4; return o;
 }

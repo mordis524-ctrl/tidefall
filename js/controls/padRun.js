@@ -28,7 +28,8 @@ function use(yes) {
   settings(); game?.used(on);
 }
 // another make of controller, or he chose the other signs in Settings: every sign on the screen is drawn again
-onBrand(() => { menu.redraw(); if (!on) return; restoreWords(); setPad({ labels: labels(), help }); applyWords(); settings(); game?.signs?.(); });
+onBrand(() => dispatchEvent(new Event('tf-signs')));          // `tf-signs`: STILL WATER says it too, when other signs were chosen there
+addEventListener('tf-signs', () => { menu.redraw(); if (!on) return; restoreWords(); setPad({ labels: labels(), help }); applyWords(); settings(); game?.signs?.(); });
 export const padRun = {
   get on() { return on; }, get seen() { return seen; }, pad, menu,
   rumble(r) { if (on && rumbles && r) pad.rumble(r); },
