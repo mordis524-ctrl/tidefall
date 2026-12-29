@@ -8,6 +8,7 @@ import { chooseSigns, glyph, loadGlyphs, onBrand, padIcon, sawPad, signChoice } 
 import { setStick } from './moveKeys.js';
 import { createPad, PAD_KEEP } from './pad.js';
 import { createPadMenu, key } from './padMenu.js';
+import { locked as loadLocked } from '../ui/loading.js';
 import { applyWords, padHelp, padSettings, restoreWords } from './padWords.js';
 import { setPad } from './scheme.js';
 import { NEW } from '../data/newLooks.js';
@@ -57,6 +58,7 @@ function tick() {
   sawPad(pad.raw?.id);
   if (!document.hasFocus()) s = neutral(s);                                  // another window is in front: the buttons are not for us
   if (PAD_KEEP.grab) { setStick(null); PAD_KEEP.grab(s); return; }          // OPENCAM
+  if (loadLocked()) { menu.rest(); setStick(null); return; }                 // LOADING SCREEN: the menu behind it isn't open yet. What is held now doesn't count later either
   if (s.busy) PAD_KEEP.last = performance.now();
   if (!on) { if (!s.busy) return; const w = menu.window(); use(true); if (w && !w.gate && !w.soft) pad.swallow(s); }   // in a menu the first press only shows where he is
   if ((wordsT -= dt) <= 0) { wordsT = .1; applyWords(); }
