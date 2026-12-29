@@ -3,6 +3,13 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 
 The live game asks for the password first.
 
+## The attack dash (Dec 29, afternoon), newest
+Switch `dashHit`, off for everybody. The straw figures stand by the start, creatures a little farther. All weapons in the Bag. Same links for the fixed sword glitch and the hiccups.
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **With the dash** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll,packHits,lowBlade,stillWater,dashHit&noarrival&gear=all&fps | 1. Better than without? 2. Too far, too fast? 3. Does it take you where you didn't want to go? 4. Hiccups when changing weapons? | not scored, a feel for his hands | |
+| **Without, as it is now** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll,packHits,lowBlade,stillWater&noarrival&gear=all&fps | | | |
+
 ## Nolan, the main hero (Dec 29), newest
 Switch `nolan`, off for everybody. docs/NOLAN.md. The Warrior's moves and numbers, every weapon in the Bag.
 | What | Link | Questions | Claude's score | His answer |

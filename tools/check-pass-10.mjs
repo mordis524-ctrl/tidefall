@@ -13,8 +13,9 @@ assert.deepEqual(roll(0),[]);
 equip(h,'pip');
 assert.equal(addXp(pet,380),3);
 assert.equal(feed(h,pet),false);
-assert.equal(rollFruit(false,()=>.06),0);
-rewardKill(h,true);
+assert.equal(rollFruit(false,()=>0),0);
+assert.equal(rewardKill(h,true),0);   // no pet food drops anymore (the owner, Dec 29)
+h.fruit=1;
 assert(feed(h,pet));
 assert.equal(pet.xp,10);
 assert(!canEvolve(pet));
