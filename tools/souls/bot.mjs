@@ -2,7 +2,7 @@
 // numbers that are far off. node tools/souls/bot.mjs [fights] [skill 0..1] [combo|single|none]      Needs three@0.170.0 (THREE_DIR or /home/claude/cdn)
 import { fileURLToPath } from 'url'; import { open } from '../speed/harness.mjs';
 const [fights = 2, skill = .6, style = 'combo'] = process.argv.slice(2), dir = fileURLToPath(new URL('../../', import.meta.url));
-const h = await open(dir, '?play&zone=soulArena&lvl=10&new=soulDemo', { w: 640, h: 360, seed: 7 }); await h.load(200);
+const h = await open(dir, '?play&zone=soulArena&lvl=10&new=soulDemo', { w: 640, h: 360, seed: 7, init: "try{localStorage.setItem('tf_soul_lesson2','1')}catch{}" }); await h.load(200);
 await h.p.evaluate(async ([skill, style]) => {
   const M = await import(location.origin + '/js/controls/moveKeys.js'), GF = await import(location.origin + '/js/fx/giantFx.js'), S = tfSouls, O = () => S.G.open; let held = false, react = null, back = 0;
   window.__book = []; window.__log = { full: 0, t: 0, dodges: 0, late: 0, ults: 0, combos: 0, starts: null }; let lateWas = 0;
@@ -14,7 +14,7 @@ await h.p.evaluate(async ([skill, style]) => {
     if (m && m !== react) { react = m; m.see = Math.random() < skill; m.at = .10 + Math.random() * .32; } if (m && m.see && m.wind - m.age < m.at) { m.see = false; back = .45; M.setStick({ x: Math.random() < .5 ? -1 : 1, z: .3 }); O().hands.press('dodge'); L.dodges++; }
     back -= dt; if (back > 0) { if (held) { F.release(); held = false; } return; }
     M.setStick(d > 1.4 ? { x: Math.sin(r), z: -Math.cos(r) } : null); const want = d < 2.4; if (want !== held) { want ? F.press() : F.release(); held = want; }
-    const K = S.D.hero, near = S.enemies.filter(q => !q.dead && !q.dying && Math.hypot(q.g.position.x - P.x, q.g.position.z - P.z) < 5).length; if (K.marks.whole > 0 && !K.busy && Math.random() < dt * 1.6) { const w = S.foes.armored(e) ? 'leap' : ['leap', 'dash', 'hang'][Math.floor(Math.random() * 3)]; if (!(w === 'hang' && K.hanging)) { O().hands.press(w); L[w] = (L[w] || 0) + 1; } } if (K.hanging === 3 && near && Math.random() < dt * 1.5) O().hands.press('hang');
+    const K = S.D.hero, near = S.enemies.filter(q => !q.dead && !q.dying && Math.hypot(q.g.position.x - P.x, q.g.position.z - P.z) < 5).length; if (K.marks.whole > 0 && !K.busy && Math.random() < dt * 1.6) { const w = S.foes.armored(e) ? 'leap' : ['leap', 'dash', 'hang'][Math.floor(Math.random() * 3)]; if (!(w === 'hang' && K.hanging) && K.marks.whole >= { dash: 1, leap: 2, hang: 3 }[w]) { O().hands.press(w); L[w] = (L[w] || 0) + 1; } } if (K.hanging === 3 && near && Math.random() < dt * 1.5) O().hands.press('hang');
     if (window.__order) { const low = S.souls.list.some(s => s.life < .35 && !(s.down > 0)), want = low ? 'back' : 'attack'; if (S.souls.order !== want && Math.random() < dt * 2) O().hands.press(want); } for (const s of S.souls.list) if (s.down > 0 && !s.wasDown) { s.wasDown = true; L.downs = (L.downs || 0) + 1; } else if (!(s.down > 0)) s.wasDown = false;
     if (S.st.hp < S.st.maxHp * .4 && S.st.pots > 0 && Math.random() < dt * 2) O().hands.press('potion');
     if (style === 'combo' && S.rings.both && Math.random() < dt) { O().hands.press('combo'); L.combos++; } if (style === 'single') for (const k of ['nell', 'wick']) if (S.rings.full(k) && Math.random() < dt) { O().hands.press(k + 'Ult'); L.ults++; }

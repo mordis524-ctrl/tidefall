@@ -3,7 +3,13 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 
 The live game asks for the password first.
 
-## The soul fight with a screen he can read (Dec 28, late), newest
+## The soul fight, clean screen and soul flames (Dec 28, 11 pm), newest
+Switch `soulDemo`, only in its arena. docs/SOUL_DEMO.md, "The clean screen". The lessons come up by themselves the first time.
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **The soul fight** | https://mordis524-ctrl.github.io/tidefall/?play&zone=soulArena&lvl=10&new=soulDemo&fps | 1. Is the screen clean enough now? 2. Do the lessons teach it? 3. Do 1, 2 and 3 flames feel fair? 4. FPS? | screen 9, lessons 9, marbles 8 | |
+
+## The soul fight with a screen he can read (Dec 28, late), replaced by the one above
 Switch `soulDemo`, only in its arena. docs/SOUL_DEMO.md, "His second playtest".
 
 | What | Link | Ask him | Claude's score | His answer |

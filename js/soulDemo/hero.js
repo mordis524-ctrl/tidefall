@@ -1,4 +1,4 @@
-// THE SOUL FIGHT, the hero's own three abilities. Each costs one mark, and only his sword (or a dodge in the last moment) fills the marks: js/soulDemo/meters.js.
+// THE SOUL FIGHT, the hero's own three abilities. They cost one, two or three of his soul flames (`cost`), and only his sword (or a dodge in the last moment) lights those: js/soulDemo/meters.js.
 //   leap  he jumps up, hangs for a blink, comes down: the ground breaks, small ones fly, a shield is gone
 //   dash  he runs straight through everybody in his way. Nothing happens. Then all the cuts land at once
 //   hang  three slashes that stay in the air. Pressed again they go off, one, two, three. Whoever he lures into them pays for it
@@ -94,7 +94,7 @@ export function createHero(D, lift) {
     if (late && !(now?.kind === 'dash')) { late.t += dt; if (late.t >= A.dash.wait - A.dash.seconds) lands(); }
     if (blades) hanging(dt);
     if (want === 'hang' && blades?.set < 0) { blades.asked = true; want = null; }          // setting them off costs nothing and works at any time, in the air too
-    if (want) { if ((wantT -= real) < 0) want = null; else if (!D.over && free()) { const w = want; if (!(w === 'hang' && blades)) { want = null; if (marks.use()) DO[w](); else D.hud.empty(); } } }
+    if (want) { if ((wantT -= real) < 0) want = null; else if (!D.over && free()) { const w = want; if (!(w === 'hang' && blades)) { want = null; if (marks.use(A[w].cost)) { D.lesson.did('ability'); DO[w](); } else D.hud.empty(w); } } }
     // ---------- what is left of them in the air and on the ground ----------
     for (let i = flashes.length - 1; i >= 0; i--) { const f = flashes[i], u = f.c.u; f.t += dt; const k = f.t / .26; if (k >= 1) { f.c.off(); flashes.splice(i, 1); continue; } u.time.value = D.clock; u.grow.value = Math.min(1, f.t / .035); u.wide.value = .17 * (1 - k) ** 1.4 + .004; u.a.value = 1 - soft((k - .5) / .5); f.c.m.scale.setScalar(f.big * (1 + .35 * out(k))); }
     if (broken) { const b = broken, L = A.leap; b.t += dt; const k = Math.min(1, b.t / L.lasts), quick = Math.min(1, b.t / .34); crack.u.r.value = 1.15 * out(b.t / .10); crack.u.hot.value = (1 - soft(b.t / .7)); crack.u.a.value = 1 - soft((k - .6) / .4); slabs.set(b.x, b.z, b.t, L.lasts * .75); shock.m.position.set(b.x, .06, b.z); shock.m.scale.setScalar(.6 + (L.r + 1.2) * out(quick)); shock.u.a.value = .95 * (1 - quick) * CLEAR.small; shock.u.time.value = D.clock; light.scale.setScalar(5.5 * (1 - quick) + .01); light.material.opacity = .8 * (1 - quick); if (k >= 1) { broken = null; crack.off(); slabs.off(); shock.off(); light.position.y = -60; light.visible = false; } }
