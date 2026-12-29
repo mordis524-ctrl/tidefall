@@ -31,3 +31,4 @@ The owner's full quality models, exactly as they came out of Meshy. For cutscene
 | souls/nell/nell_body.glb | Nell, the first soul (made by the owner in Meshy, Dec 27). No rig, arms held out and down | 29,725 |
 | souls/nell/look_with_wave.png, clean_picture.png | Nell's finished look with the wave cape and the oar, and the picture Meshy got | |
 | ui/moonwater/Moonwater.blend and 19 pictures | Button signs, coin, empty socket, soul ring, lost soul and two drops for the menus (ChatGPT in Blender, sent by the owner Dec 28). The note inside the file says which frame is which picture | 7,702 |
+| moves/UAL1_Standard.zip, UAL2_Standard.zip | 84 ready-made moves for people: walking, carrying, sitting, talking, farming, sword, zombie walk and more (Quaternius, free, CC0, sent by the owner Dec 28). Every move by name: moves/LIST.md | |
