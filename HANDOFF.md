@@ -7,12 +7,18 @@
 - **Mended:** the story line in the corner stood on the coins and the closing button of the Bag, it hides while the Bag is open (css/newBag.css).
 - **Checked:** the demo with a new hero up to the pier, Continue, Bag open and closed; a `nearAll` link; the plain game. No errors.
 - **Not checked:** the whole demo played through with it, a real controller, real FPS, how the sounds sound.
-- **Next:** weapons in the Bag start flat (docs/NEW_SCREENS.md, "To fix next"), then the other menus in the same look.
+- **Next:** the flat weapons are done (entry below), then the other menus in the same look.
 
 ## 2026-12-28 (late night) - Claude (Opus 5.6): the free sounds are ON for everybody, and the grotto's water has a new sound
 - **`freeSounds` is on by his word,** in the normal game and in the demo. Back: `&old=freeSounds`, or one word in js/data/newLooks.js. He hasn't said yet which ones he likes.
 - **The grotto's water** "sounded like an alien spaceship going bloop": it was the bubbles. Now only rushing noise (js/land/newvale/fallNoise.js). No ElevenLabs for this: he saves his credits for the voices of the opening island.
 - **Checked:** nothing in the water beeps (tools/open/fallsound.mjs), steps on time with Warrior and Mage, a round through fight, coins, Bag and door, built too late 0, no errors. **Not checked:** by ear.
+## 2026-12-28 (late night) - Claude (Opus 5.6): no more flat weapon in the Still water Bag, on main, live in the demo and `nearAll`
+- **Changed:** the big weapon and the card of one he points at start with the pool of light, then the real weapon fades in. Carried weapons load during play. docs/NEW_SCREENS.md, "No flat weapon".
+- **For everybody:** a weapon file that failed to load is asked for again next time (`loadWeaponModel`, js/weapons.js).
+- **Checked:** tools/screens/stillReal.mjs (new, Warrior and Rogue), still.mjs, bag.mjs: all right.
+- **Not checked:** real FPS, a slow line, Firefox and Safari.
+- **Open:** the Rogue's two big weapons stay flat pictures the whole time, as before.
 
 ## 2026-12-28 (night) - Claude (Opus 5.6): button signs one can read, and a new screen for the soul fight, on main
 - **New, live for everybody with a controller:** big clear signs in the whole game, PlayStation or Xbox by the controller's name, or chosen in Settings. js/ui/padIcons.js, the font is made again. The old ones were black because they shared one paint id.
