@@ -13,7 +13,7 @@ Live for everybody, no switch. docs/CODE_MAP.md, "Smooth demo".
 A test page of its own, nothing in the game is changed.
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|
-| **Eight townsmen from one body,** with buttons for moves, new mixes, a crowd and Nolan | https://mordis524-ctrl.github.io/tidefall/townsmen-test.html | 1. Do they fit the world? 2. Which of the eight stay? 3. May they replace the men in the village? | 9, close up 8 | |
+| **Eight townsmen from one body,** with buttons for moves, new mixes, a crowd and Nolan | https://mordis524-ctrl.github.io/tidefall/townsmen-test.html | 1. Do they fit the world? 2. Which of the eight stay? 3. May they replace the men in the village? Claude says no: they don't match Nolan | 7, close up 5.5 (was 9 and 8, wrong) | |
 
 ## The new Hauler (Dec 29, evening)
 Switch `newHauler`, on wherever the crew is, the demo too.
