@@ -8,7 +8,7 @@ The live game asks for the password first.
 Switch `nolan`, off for everybody. docs/NOLAN.md. The Warrior's moves and numbers, every weapon in the Bag.
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|
-| **Nolan on Halfstorm** | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=14&noarrival&new=nearAll,packHits,lowBlade,nolan&gear=all&fps | 1. Is that Nolan, from behind and from the front? 2. Run, dodge, jump: does anything pass through him? 3. Do knot, front hair and collar move right? 4. Are the colors right in the game's light? 5. FPS? | 8.5 | |
+| **Nolan on Halfstorm** | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=14&noarrival&new=nearAll,packHits,lowBlade,newBellwake,nolan&gear=all&fps | 1. Is that Nolan, from behind and from the front? 2. Run, dodge, jump: does anything pass through him? 3. Do knot, front hair and collar move right? 4. Are the colors right in the game's light? 5. FPS? | 8.5 | |
 
 ## The new Drowned Captain (Dec 29)
 =======
