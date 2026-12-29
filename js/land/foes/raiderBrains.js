@@ -2,14 +2,14 @@
 //   Table Boy   runs low circles around you, coils up, darts in with the fork, jumps back
 //   Cook        gets in your way, his front is thick, and swings the cleaver once all the way around in front of him. Behind him, or after the swing, he is soft
 //   Harpooner   stays back and throws. Then she has to pull the harpoon home by its rope: that is the moment to run at her
-//   Hauler      slow. Both fists over his head, then the ground jumps. Afterwards he needs a moment
-// Two things any place may use:  e.orders = { to: [x, z], speed, pose, near, done } = he walks there and does nothing else (a story moves him), null = he fights again
+//   Hauler      slow. e.proof = a function: nothing hurts him, and it is told about every blow (js/game/combat.js).
+//               Both fists over his head, then the ground jumps. Afterwards he needs a moment
+// Two things any place may use:  e.orders = { to: [x, z], speed, pose, near, done, straight (not around things), firm (never gives up), wait } = he walks there and does nothing else (a story moves him), null = he fights again
 //                                e.guards = { x, z } = a Cook stands between you and that spot            caughtBy(W, e, seconds) = a net fell on him
 import { RAIDER_MOVES as V } from '../../data/raiders.js';
 const rnd = (a, b) => a + Math.random() * (b - a), S = Math.sin, C = Math.cos, at = f => f.e.g.position, aim = (p, T) => Math.atan2(T.x - p.x, T.z - p.z), slot = f => f.e.def.atkCd, wrap = a => Math.atan2(S(a), C(a));
 const open = (f, mul) => { f.e.exposed = 9; f.e.exposedMul = mul; }, shut = f => { f.e.exposed = 0; };
 const SAND = ['#f2d9a4', '#e0bd84', '#fff0cc'], SEA = ['#bff4ff', '#7fd6e6', '#e8ffff'], say = (W, f, id, o) => { if (W.far(f, W.P.x, W.P.z) < 24) W.sfx(id, o); };
-const drip = (f, W, dt) => { if ((f.drip = (f.drip ?? rnd(0, 1)) - dt) < 0) { f.drip = rnd(.35, .8); const p = at(f); if (W.far(f, W.P.x, W.P.z) < 20) W.bits.spray('chip', p.x + rnd(-.35, .35), rnd(.6, 1.3) * (f.e.def.tall / 1.8), p.z + rnd(-.35, .35), 1, SEA, { speed: .2, up: .2, size: .075, life: .55 }); } };
 // around things that stand in the way: a place may say how (W.detour, js/land/newvale/raid/index.js)
 const go = (W, f, p, x, z, s, dt, spin) => { const d = W.detour?.(p, x, z); return d ? W.to(f, p, d[0], d[1], s, dt, spin) : W.to(f, p, x, z, s, dt, spin); };
 export function caughtBy(W, e, seconds) { const f = W.live.get(e); if (!f || e.dead) return false; W.go(f, 'caught', { s: seconds }); return true; }
@@ -20,15 +20,15 @@ const crew = K => ({
   think(f, p, dt, T, d, W) {
     if (f.state === 'caught') { if (f.t > f.long) { f.cd = .5; W.go(f, 'walk'); } return false; }
     const o = f.e.orders; if (o) {
+      if (o.wait > 0) { o.wait -= dt; return K.think(f, p, dt, T, d, W); }          // first he finishes what he is doing
       o.age = (o.age || 0) + dt; const L = Math.hypot(o.to[0] - p.x, o.to[1] - p.z), pose = o.pose || 'wade'; if (f.state !== pose) W.go(f, pose);
-      if (L < (o.near || .4) || o.until?.(d) || o.pose !== 'haul' && o.age > 16) { f.e.orders = null; W.go(f, 'walk'); f.cd = rnd(.2, .7); o.done?.(f); return false; }
-      f.slowed = Math.max(0, (f.slowed || 0) - dt); if (f.e.hp < (f.hpWas ?? f.e.hp) - .5) f.slowed = o.stagger || 0; f.hpWas = f.e.hp; return go(W, f, p, ...o.to, (o.speed || 1) * (f.slowed > 0 ? .22 : 1), dt, 4);
+      if (L < (o.near || .4) || o.until?.(d) || o.pose !== 'haul' && !o.firm && o.age > 16) { f.e.orders = null; W.go(f, 'walk'); f.cd = rnd(.2, .7); o.done?.(f); return false; }
+      f.slowed = Math.max(0, (f.slowed || 0) - dt); if (f.e.hp < (f.hpWas ?? f.e.hp) - .5) f.slowed = o.stagger || 0; f.hpWas = f.e.hp; const s = (o.speed || 1) * (f.slowed > 0 ? .22 : 1); return o.straight ? W.to(f, p, ...o.to, s, dt, 4) : go(W, f, p, ...o.to, s, dt, 4);
     }
     return K.think(f, p, dt, T, d, W);
   },
   on: { ...K.on, caught(f, a, W) { f.long = a.s || 3; open(f, V.caught.mul); say(W, f, 'latch', { pitch: .7 }); K.off?.any?.(f, W); }, wade(f) { f.long = 1; }, leave(f) { f.long = 1; }, haul(f) { f.long = 1; } },
   off: { ...K.off, caught: shut },
-  tick(f, dt, W) { K.tick?.(f, dt, W); drip(f, W, dt); },
   last(f, W, died) { K.last?.(f, W, died); if (died) { const p = at(f), t = f.e.def.tall; W.bits.spray('chip', p.x, t * .5, p.z, 16, SEA, { speed: 3.4, up: 3.6, size: .15, life: .8, spread: .4 }); W.bits.spray('wisp', p.x, t * .6, p.z, 8, ['#8ffff0', '#d8fff8'], { speed: .7, up: 1.7, size: .13, life: 1.4, pull: -.4 }); } },          // the sea goes out of him, and something light goes up
 });
 

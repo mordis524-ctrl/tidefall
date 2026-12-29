@@ -63,11 +63,14 @@ export function createWildFoes(env, { water = () => null, land = 'redmoon' } = {
   const plain = a => Object.fromEntries(Object.entries(a).map(([k, v]) => [k, k === 'on' ? v?.nid : r2(v)]));
   function go(f, state, a = {}) { apply(f, state, a); if (coop.host) coop.tellFoe('does', f.e, state, plain(a)); }
   function sign(f, what, a = {}) { go(f, '+' + what, a); }                              // something besides its state: a stone more or less
+  // how fast and which way he really goes, measured on the ground, and whether he stands in the sea
+  function pace(f, dt) { const p = f.e.g.position, dx = p.x - (f.wasX ?? p.x), dz = p.z - (f.wasZ ?? p.z), v = Math.min(9, Math.hypot(dx, dz) / dt); f.wasX = p.x; f.wasZ = p.z; if (v > .05) f.way = Math.atan2(dx, dz); f.way ??= f.face; f.mps = (f.mps || 0) + ((v < 8.9 && !(f.e.stun > 0) ? v : 0) - (f.mps || 0)) * Math.min(1, dt * 14); f.wet = !!W.height && W.height(p.x, p.z) < -.12; }
   // every frame it is drawn, in both browsers
   function play(e, dt) {
     const f = rec(e); if (e.calm && f.state !== 'walk') apply(f, 'walk'); if (e.calm) { f.K.calm?.(f, dt, W); f.face = e.face; }
     f.t += dt; f.k = Math.min(1, f.t / f.long); f.K.tick?.(f, dt, W);
     f.v += ((e.mv && !(e.stun > 0) ? Math.min(1.25, (e.spd || 2) / 2.6 + .15) : 0) - f.v) * Math.min(1, dt * 9);
+    if (e.def.raider && dt > 0) pace(f, dt);   // RAID: his feet follow the ground
     const mood = e.calm?.mood;/* PEACE: what it does while nobody bothers it */ f.B.pose(mood || (f.state === 'walk' && f.v < .04 ? 'idle' : f.state), mood ? e.calm.k ?? f.k : f.k, f.v, clock + f.ph, f); if (e.stun > .5 && !f.K.firm?.(f)) f.B.man.rotation.z += Math.sin(clock * 9) * .10; if (!mood) tells?.body(f, dt);          // BLOWS:
   }
   // the host's brain. mt = who it goes for (js/game/enemyUpdate.js): a copy, a minion, the friend, or null = our own hero

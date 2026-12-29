@@ -34,7 +34,7 @@ Halfstorm in one piece, with a real saved hero: pier and opening, the island, th
 - **Black dogs** only on the castle's level, five packs. Other enemies stand in their old places.
 - **Villagers** have no outline. **Fallen trees** are solid from end to end, also for whoever jumps on them. **The beach stand** is beside the road, not on it.
 - **Ike** really waves on the first evening (js/land/hoist/tales.js). Before, only the line in the corner said so.
-- **Gus and Bev:** new first lines, and the scene where Gus asks about the trees (js/data/quests/hoist/wood.js), worked out with him sentence by sentence. Curt keeps his old line until the deep dive on how good games write is done. Then every village quest gets rewritten by those rules and he reads them all. **His test for a line:** read it out loud. Say who does what, no chopped little pieces, and whatever somebody points at has to be there.
+- **Gus and Bev:** new first lines, and the scene where Gus asks about the trees (js/data/quests/hoist/wood.js), worked out with him sentence by sentence. The deep dive is done: docs/WRITING.md. The mill quest with Bev and Curt is rewritten and in (Dec 29). Then every village quest gets rewritten by those rules and he reads them all. **His test for a line:** read it out loud. Say who does what, no chopped little pieces, and whatever somebody points at has to be there.
 - **Later, not now:** cooking like in the Tales games (flour one can pick up). First the game has to look and play right.
 
 ## What is left (in this order, Dec 28, 4 pm; deadline: end of Tuesday, December 29)

@@ -2,6 +2,28 @@
 
 Search this file, never read it whole. Newest on top.
 
+## 2026-12-26 (night) - Claude (Opus 5.6): the new Drowned Keep, step 2 of 3, the beauty, on main, off (`newKeep`)
+- **New:** the stair from the bottom to the big gate at the water (shut). The whole inside in the stone of its outside: shaft, ten halls, side paths, secrets, passages, each hall with a face of its own. Light worked out beforehand, water, falls, fires. **Read docs/NEWKEEP.md**, "Step 2, as it is built".
+- **New for every dungeon:** tools/atelier/newkeep/ builds an inside straight from the dungeon's own numbers.
+- **Checked:** all scripts in tools/deep/, both bosses, built.mjs 0, pictures 482,000 triangles in the middle, 622,000 at most. The old Keep loads nothing of it. **Not checked:** a person, real FPS, controller, adblock.mjs (its module is missing).
+- **Weak:** the walking script stood still for no reason in 2 of 7 walks, right after the Captain. No sounds. Score 8.5, only my own.
+- **Next:** his walk (top of docs/TEST_LINKS.md), then step 3, the life: enemies, chests, blacksmith and key, the fall.
+
+## 2026-12-26 (evening) - Claude (Opus 5.6): every hero can try the Warrior's moves, on a page of its own (`heroes-test.html`), no file of the game changed
+- **His plan:** one master who knows every move, the others get it fitted, weapons locked per class. Read docs/SHARED_MOVES.md.
+- **New:** the page swaps two files of the game for the ones in js/sharedMoves/. fit.js fits the Warrior's moves to any hero's body in the browser, so a move mended once is mended for all. Rogue: his three hits with her daggers. Mage, Summoner, Ranger: their own shot from far away, legs keep running. Camera, jump, dodge and abilities for everybody.
+- **Checked:** shared-moves.mjs for all five (damage in a second as today, Q W E R, jump, dodge, no errors), pictures, Bags hold only their own weapons, built.mjs 0 (Rogue, Mage). **Not checked:** a person, real FPS, controller, dungeons, adblock.mjs (its module is missing).
+- **Weak:** the odd hand in hit three shows on the Rogue too (docs/POLISH_LIST.md).
+- **Backup:** branch `backup/before-shared-moves`.
+- **Next:** his answers (docs/TEST_LINKS.md).
+
+## 2026-12-26 (6 pm) - Claude (Opus 5.6): the village homes kit, on main, off (`villageHomes`)
+- **New:** ChatGPT's three houses are 11 loose pieces now, and eight homes put together from them (js/data/villageHomes.js, js/packs/homes.js). One picture and one paint for all, a whole street is one drawing. The balcony got a glass door.
+- **Where:** a street to walk around in on the field by the new Bellwake's village gate, with level ground under each home, and the rooftops in the cove.
+- **Fixed for everybody with the new camera:** a jump that ended at a wall could slide the hero through a building (js/openCamera/jump.js, `through`).
+- **Checked:** tools/open/homes.mjs (around every home, 210 pushes and 262 jumps against the walls, 712 camera spots), 260 jumps on the cliffs, newvale.mjs, built.mjs 0. Pictures 560,000 to 840,000 triangles. **Not checked:** a person, real FPS, adblock.mjs.
+- **Weak:** footprint 6 x 5 instead of 6 x 6, roofs can't be turned. Score 9.
+- **Next:** his answers (top of docs/TEST_LINKS.md). Then the Kiln House the same way, then the plan for the real village.
 ## 2026-12-26 (evening) - Claude (Opus 5.6): the rule "Build it once, use it everywhere", notes only, no game file touched
 - **New:** the rule with one set of sizes (docs/ONE_WORLD.md), the list of all building pieces we have (docs/PIECES.md, written by `node tools/pieces.mjs`, words in tools/piecesShelves.mjs), the short rules for ChatGPT and the prompt for three village homes that stack (docs/SCULPT_KIT.md).
 - **Checked:** sizes come from the model files. **Not checked:** pieces that exist only in code are not in the list.

@@ -12,27 +12,34 @@ export const toGate = (X, Z) => { const dx = X - G.at[0], dz = Z - G.at[1]; retu
 // ---------- who is asked to come ----------
 export const RAID = {
   level: 4,                                        // below that the beach stays quiet
-  at: [-160, 160], start: [-164, 160], near: 21,   // coming this close to the middle starts it. start = where the hero stands (again)
+  at: [-160, 160], start: [-164, 160], near: 21,   // coming this close to the middle starts it. start = where the test link puts him
+  beach: [-160, 176],                              // where he stands when the fight begins, and begins again: past the barricades, with nothing between him and the sea
   foes: { tableBoy: 4, cook: 4, harpooner: 4, hauler: 5 },          // their levels
   xp: 620,                                         // altogether: what the crew gives, and the rest of it when it is won
   weapon: ['rare', 5], loot: { gold: [30, 45], stones: 2, potions: 2 },
-  walk: 1.05,                                      // how fast they come out of the sea, m/s
+  walk: 1.35,                                      // how fast they walk up the sand, m/s
 };
-// THE CREW. from = where he stands in the sea. wave = when he comes (0 = he only stands there and watches). The tall ones are seen from the start, waiting up to the chest in the water
+// THE CREW. x = where along the beach he comes out of the sea. wave = when. Nobody stands around in the water: each one comes up close to the shore when it is his turn (the owner, Dec 29).
+// wave 0 = two who never fight. They only come at the very end, put down what they carry and go home with the others.
 export const CREW = [
-  { kind: 'tableBoy', wave: 1, from: [-164, 197.5] }, { kind: 'tableBoy', wave: 1, from: [-157, 198.6] }, { kind: 'tableBoy', wave: 1, from: [-170, 199.2] },
-  { kind: 'cook', wave: 2, from: [-150.5, 194.2], waits: true }, { kind: 'tableBoy', wave: 2, from: [-160, 197.4] }, { kind: 'tableBoy', wave: 2, from: [-172, 197.4] }, { kind: 'tableBoy', wave: 2, from: [-153, 198] },
-  { kind: 'cook', wave: 3, from: [-175.5, 194], waits: true }, { kind: 'harpooner', wave: 3, from: [-167.5, 194.8], waits: true }, { kind: 'tableBoy', wave: 3, from: [-154, 197.6] }, { kind: 'tableBoy', wave: 3, from: [-171, 197.6] },
-  { kind: 'hauler', wave: 4, from: [-160.5, 197.2], waits: true, smash: true }, { kind: 'harpooner', wave: 4, from: [-146, 194.6], waits: true }, { kind: 'tableBoy', wave: 4, from: [-168, 197.6] }, { kind: 'tableBoy', wave: 4, from: [-151, 197.6] },
-  { kind: 'hauler', wave: 5, from: [-178.5, 197.6], takes: true }, { kind: 'cook', wave: 5, from: [-171.5, 194], guards: true }, { kind: 'tableBoy', wave: 5, from: [-165, 197.6] },
-  { kind: 'cook', wave: 0, from: [-155.5, 195.6], waits: true }, { kind: 'harpooner', wave: 0, from: [-141.5, 195.4], waits: true },          // they never fight. In the end they put down what they carry and go home
+  { kind: 'tableBoy', wave: 1, x: -164 }, { kind: 'tableBoy', wave: 1, x: -157 }, { kind: 'tableBoy', wave: 1, x: -170 },
+  { kind: 'cook', wave: 2, x: -157.5 }, { kind: 'tableBoy', wave: 2, x: -161.5 }, { kind: 'tableBoy', wave: 2, x: -171 }, { kind: 'tableBoy', wave: 2, x: -153 },
+  { kind: 'cook', wave: 3, x: -171.5 }, { kind: 'harpooner', wave: 3, x: -165 }, { kind: 'tableBoy', wave: 3, x: -154 }, { kind: 'tableBoy', wave: 3, x: -160 },
+  { kind: 'harpooner', wave: 4, x: -154 }, { kind: 'tableBoy', wave: 4, x: -168 }, { kind: 'tableBoy', wave: 4, x: -151 }, { kind: 'tableBoy', wave: 4, x: -161 },
+  { kind: 'hauler', wave: 5, x: -171.5, takes: true }, { kind: 'cook', wave: 5, x: -164, guards: true }, { kind: 'tableBoy', wave: 5, x: -158 },
+  { kind: 'cook', wave: 0, x: -166.5 }, { kind: 'harpooner', wave: 0, x: -160.2 },
 ];
-export const WAVES = { left: 1, wait: 1.2, most: 22, grab: { left: 1, wait: 1.6 } };          // the next ones come when only `left` are up, or after `most` seconds
+// How one comes out of the sea: he starts where the ground is this deep, wholly under water, and is up after `seconds`. From `free` on one can hit him and he fights
+export const RISE = { deep: { tableBoy: -.9, cook: -.95, harpooner: -1.0, hauler: -1.15 }, seconds: { tableBoy: 1.3, cook: 1.7, harpooner: 1.7, hauler: 2.6 }, free: -.55, speed: { tableBoy: 1.7, cook: 1.3, harpooner: 1.45, hauler: 1.55 }, apart: 1.6 };
+// The next ones come when only `left` are up, after a breath of `wait` seconds, or after `most` seconds whoever still stands. A low hero gets more time: [level, value], in between it slides
+export const WAVES = { left: 1, wait: [[5, 3], [8, 1.2]], most: [[5, 45], [9, 22]], grab: { left: 1, wait: 1.6 } };
+export const forLevel = ([[a, x], [b, y]], level) => x + (y - x) * Math.min(1, Math.max(0, (level - a) / (b - a)));
 
 // ---------- the one they want: Tess, up on the south shoulder of the gate ----------
 export const TAKE = {
   stand: [-13.6, -.1], net: [-12.2, 4.6], land: [-10.6, 6.2],          // gate meters: where she stands, where he is when her net falls on him, where she comes down
-  speed: .98, stagger: .55, grip: .55,             // he walks this fast with her; a hit slows him this long; he lets go when this share of his health is left
+  come: 1.9,                                       // how fast he walks to the wall. Until he has her, nothing hurts him
+  speed: 1.2, stagger: .55, grip: .55,             // he walks this fast with her; a hit slows him this long; he lets go when this share of his health is left
   way: [[-174.4, 169.4], [-172.4, 173.6], [-171, 193]], lost: 191,       // to the sea. Beyond this z she is gone
   safe: [2.2, 3.4],                                // where she runs afterwards (gate meters)
 };
@@ -87,9 +94,9 @@ export function openStreet(H) {
 // the paving is ground to stand on, and nobody is helped over its walls (js/openCamera/jump.js)
 export function layStreet(H) { const was = H.railed; H.railed = (x, z) => onStreet(x, z, .3) || !!was?.(x, z); }
 
-// ---------- how it looks when they come ----------
-// FILM: [second, x, height, z, which way (0 = north, 90 = east, 180 = the sea), up]. First UNDER the water: they all stand there on the bottom of the sea, in rows, like guests who wait to be seated. Then every head
-// lifts at once (wake), and they walk. The picture comes up through the surface: a calm evening, nothing but small cold lights. Then the back of a chair, hair, faces. It goes backwards up the sand while they come
-export const FILM = { seconds: 14, wake: 2.5, walk: 3.0, keys: [[0, -164.6, -.70, 191.0, 173, 3], [2.4, -164.2, -.68, 190.8, 175, 4], [3.9, -163.8, -.50, 190.2, 177, 5], [5.0, -163.4, .50, 189.2, 179, 0], [7.2, -163.0, .62, 187.6, 180, .5], [9.6, -162.6, 1.3, 183.4, 181, 0], [11.8, -162.2, 2.9, 176, 182, -4], [14, -162.2, 4.6, 168, 182, -8]] };
+// ---------- the cutscene ----------
+// The owner's own clips (Dec 28: "That feels pretty good to me"). How it was made, and how to make the next one: branch `originals`, cutscenes/village-attack/JOB.md. It ends in black.
+// near = it is loaded as soon as one comes this close. wait = so many seconds of dusk at the most for a slow line, then the fight begins without it
+export const CLIP = { file: 'assets/video/halfstorm-raid.mp4', seconds: 11.5, near: 170, wait: 9 };
 export const CATCH = { seconds: 4.6 };          // the moment he pulls her down (gate meters → js/land/newvale/raid/index.js)
 export const DUSK = { h: 20.15, seconds: 5, light: 1.12 };          // the evening of the village (DAY in js/data/land/hoist/look.js), a little brighter: it is a fight

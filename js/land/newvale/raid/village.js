@@ -19,7 +19,7 @@ export async function createFolk({ root, H, env, foes, beach }) {
   }
   function landRock(q) {
     q.busy = false; q.o.position.y = -300; const N = HELP.rock, [x, z] = q.to; W.bits.spray('dust', x, .2, z, 5, ['#f2d9a4', '#e0bd84'], { speed: 2, up: 1.4, size: .45, life: .5, pull: 1 }); W.bits.spray('chip', x, .3, z, 6, ['#6d7487', '#9aa6b8'], { speed: 2.8, up: 3, size: .12, life: .6 }); if (Math.hypot(x - W.P.x, z - W.P.z) < 22) env.sfx('block', { pitch: .55, volume: .45 });
-    for (const e of S0.targets) if (good(e, 99, tess) && Math.hypot(e.g.position.x - x, e.g.position.z - z) < N.r + .3 * (e.def.size || 1)) { const d = Math.min(N.most, e.max * N.share); e.hp = Math.max(Math.min(e.hp, e.max * .06 + 1), e.hp - d); if (e.type !== 'hauler') e.stun = Math.max(e.stun || 0, N.stun); }
+    for (const e of S0.targets) if (!e.proof && good(e, 99, tess) && Math.hypot(e.g.position.x - x, e.g.position.z - z) < N.r + .3 * (e.def.size || 1)) { const d = Math.min(N.most, e.max * N.share); e.hp = Math.max(Math.min(e.hp, e.max * .06 + 1), e.hp - d); if (e.type !== 'hauler') e.stun = Math.max(e.stun || 0, N.stun); }
   }
   function throwNet(a, e) { const q = nets.find(r => !r.busy); if (!q) return false; const p = e.g.position; q.busy = true; q.t = 0; q.held = null; q.from = [a.m.root.position.x, a.m.root.position.y + 1.8, a.m.root.position.z]; q.to = [p.x, p.z]; q.mark = W.marks.add({ shape: 'safe', x: p.x, z: p.z, r: HELP.net.r, wind: HELP.net.fly }); env.sfx('swing', { pitch: .5, volume: .4 }); return true; }
   let S0 = { targets: [], fight: false }, cheer = false, slow = 0;

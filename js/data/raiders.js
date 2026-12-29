@@ -6,7 +6,7 @@ import { foesOf } from './land/redmoonFoes.js';
 const own = { puppet: true, rig: 'puppet', ownMoves: true, steady: true, raider: true, noRare: true };
 export const RAIDER_FOES = {
   tableBoy: { ...own, name: 'Table Boy', like: 'skeleton', tough: 3.8, bite: 1.3, tall: 1.6, size: .95, spd: [3.7, 4.2], xp: 11 },
-  cook: { ...own, name: 'Cook', like: 'crab', tough: 2.2, bite: 1.2, tall: 1.9, size: 1.35, kbMul: .3, frontArmor: .55, spd: [1.7, 2.0], xp: 20 },
+  cook: { ...own, name: 'Cook', like: 'crab', tough: 2.2, bite: 1.2, tall: 1.9, size: 1.35, kbMul: .3, frontArmor: .8, spd: [1.7, 2.0], xp: 20 },
   harpooner: { ...own, name: 'Harpooner', like: 'archer', tough: 4.2, bite: 1.45, tall: 2.15, size: 1.05, ranged: true, range: 12, spd: [2.1, 2.5], xp: 20 },
   hauler: { ...own, name: 'Hauler', like: 'crab', tough: 5.6, bite: 1.3, tall: 2.75, size: 1.75, kbMul: .08, spd: [1.5, 1.7], xp: 40 },
 };
@@ -15,18 +15,21 @@ export const raiderFoes = list => foesOf(RAIDER_FOES, list);
 // What they do. Meters and seconds. wind = how long one sees it coming. hurt = share of his damage. spent = how long he is open afterwards, and how much more a hit does then
 export const RAIDER_MOVES = {
   tableBoy: { dart: { wind: .58, len: 4.6, wide: 1.15, fly: .17, hurt: 1, hold: .34, rest: 1.25 }, back: { seconds: .42, speed: 8 }, circle: 4.3, sway: [.9, 2.1] },
-  cook: { chop: { wind: 1.05, r: 3.1, half: 1.85, hurt: 1.05, hold: .5, rest: 1.35, push: 1.4 }, stay: 2.3, slow: 1.7 },
+  cook: { chop: { wind: 1.05, r: 3.1, half: 1.85, hurt: .7, hold: .5, rest: 1.35, push: 1.4 }, stay: 2.3, slow: 1.7 },
   harpooner: { throw: { wind: 1.1, len: 13, wide: 1.05, speed: 26, hurt: 1.1, from: 4.5, rest: 1.0 }, pull: { seconds: 2.5, mul: 1.6 }, jab: { wind: .55, len: 2.9, wide: 1.1, hurt: .7, rest: 1.5 }, keep: 8.5 },
   hauler: { slam: { wind: 1.25, at: 1.7, r: 2.7, hurt: 1.2, push: 3.2, rest: 1.1 }, spent: { seconds: 1.5, mul: 1.45 }, reach: 3.4 },
   caught: { mul: 1.5 },          // under a net
 };
 
 // ---------- bodies ----------
-const F = 'assets/models/blender/crew/', walk = { idle: ['idle'], walk: ['walking'], run: ['running'], graze: ['idle'], hit: ['hit'], death: ['death'], wade: ['wade', 1], stand: ['wade', .28], asleep: ['leave', 0, 0], leave: ['leave', 1], caught: ['caught', 1] };
-const paint = { lift: 1.22, rim: '#a8f0ff', edge: .55, sea: .5 }, limbs = /(Thigh|Shin|Foot)/;          // sea = how strongly their eyes glow (the Captain's turquoise)
+const F = 'assets/models/blender/crew/', walk = { idle: ['idle'], walk: ['walking'], run: ['running'], graze: ['idle'], hit: ['hit'], death: ['death'], stand: ['idle', 1], caught: ['caught', 1] };
+const paint = { lift: 1.22, rim: '#a8f0ff', edge: .55 };          // their eyes are only painted, nothing glows (the owner, Dec 28)
+// FEET THAT DON'T SLIDE. steps = meters one round of a clip carries him; the clip then runs exactly as fast as he really moves (js/land/foes/valeBodies.js, `stepping`). fast = from this speed on he runs, m/s.
+// Their walking clips were made the wrong way round (the foot on the ground goes forward), so they are played backward. No `stride` and no `bob` here: both lift the standing foot off the ground.
+const steps = (walking, running, fast) => ({ walking, wade: walking, leave: walking, haul: walking, running, fast });
 export const RAIDER_BODIES = {
-  tableBoy: { file: F + 'tableboy.glb', have: true, tall: 1.70, bob: .10, lean: .16, roll: .06, stride: 1.35, limbs, paint, moves: { ...walk, wind: ['attack', 0, .5], dart: ['attack', .5, .62], hold: ['attack', .62, .74], back: ['running', -1] } },
-  cook: { file: F + 'cook.glb', have: true, tall: 1.96, bob: .07, roll: .07, stride: 1.2, limbs, paint, moves: { ...walk, idle: ['guard'], wind: ['attack', 0, .5], chop: ['attack', .5, .78], done: ['attack', .78, 1] } },
-  harpooner: { file: F + 'harpooner.glb', have: true, tall: 2.44, bob: .08, roll: .04, stride: 1.25, limbs, paint, held: /^Harpoon$/, moves: { ...walk, wind: ['throw', 0, .5], throw: ['throw', .5, .8], pull: ['pull', 1], jabUp: ['attack', 0, .5], jab: ['attack', .5, 1] } },
-  hauler: { file: F + 'hauler.glb', have: true, tall: 3.15, bob: .10, roll: .06, stride: 1.2, limbs, paint, moves: { ...walk, wind: ['attack', 0, .5], slam: ['attack', .5, .6], spent: ['attack', .6, .8], up: ['attack', .8, 1], grab: ['grab', 0, 1], haul: ['haul', 1], lift: ['attack', .1, .3] } },
+  tableBoy: { file: F + 'tableboy.glb', have: true, tall: 1.70, lean: .16, steps: steps(1.0, 1.8, 1.6), paint, moves: { ...walk, wind: ['attack', 0, .5], dart: ['attack', .5, .62], hold: ['attack', .62, .74] } },
+  cook: { file: F + 'cook.glb', have: true, tall: 1.96, steps: steps(1.4, 2.4, 2.4), paint, moves: { ...walk, idle: ['guard'], wind: ['attack', 0, .5], chop: ['attack', .5, .78], done: ['attack', .78, 1] } },
+  harpooner: { file: F + 'harpooner.glb', have: true, tall: 2.44, steps: steps(1.65, 2.8, 2.8), paint, held: /^Harpoon$/, moves: { ...walk, wind: ['throw', 0, .5], throw: ['throw', .5, .8], pull: ['pull', 1], jabUp: ['attack', 0, .5], jab: ['attack', .5, 1] } },
+  hauler: { file: F + 'hauler.glb', have: true, tall: 3.15, steps: steps(1.95, 3.4, 3.2), paint, moves: { ...walk, wind: ['attack', 0, .5], slam: ['attack', .5, .6], spent: ['attack', .6, .8], up: ['attack', .8, 1], grab: ['grab', 0, 1], lift: ['attack', .1, .3] } },
 };
