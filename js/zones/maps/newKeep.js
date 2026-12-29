@@ -4,7 +4,8 @@
 import * as T from 'three';
 import { KIT } from '../../kit.js';
 import { hemi, sky, sun } from '../../core.js';
-import { NEWKEEP_MAP } from '../../data/dungeons/newKeep.js';
+import { CREW, NEWKEEP_MAP as PLAIN } from '../../data/dungeons/newKeep.js'; import { NEW } from '../../data/newLooks.js';
+const NEWKEEP_MAP = NEW.keepCrew ? { ...PLAIN, share: CREW.share, places: PLAIN.places.map(p => ({ ...p, ...CREW.halls[p.id] })) } : PLAIN;          // KEEPCREW: the Captain's crew in his own halls
 import { deepLayout, SIDE } from '../../runs/deep/floors.js';
 import { solids } from '../../kit/deep/solids.js';
 import { loadKeep, stones } from '../../kit/deep/stone.js';

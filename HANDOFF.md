@@ -9,6 +9,31 @@
 - **Not checked:** a person, a controller, real FPS, two players.
 - **Found, not fixed:** tools/deep/after.mjs fails at the Tollkeeper's door, also without this work (board). The old Captain throws a black stand-in anchor when the fight was warmed up under the loading screen; only the new one is repaired.
 - **Next:** his test (docs/TEST_LINKS.md), then on for everybody. Open idea: candles that go out with his health (`captainCandles`, works, off).
+## 2026-12-29 (2 am) - Claude (Opus 5.6): the attack on Halfstorm's village, second round, on main, live in the demo
+- **His go, three things from his playtest:** (1) the Hauler throws a hooked rope up at Tess, she fights it, he yanks her off the wall and drags her by it (raid/catch.js, tow.js, js/land/foes/mould.js). (2) Waves of 6, 7, 8, 9, overlapping, same XP altogether. (3) A plain plank drawbridge, no shops (tools/atelier/newvale/gate.py `panel`), still folds inward.
+- **Found and fixed:** raiders came out of the sea as stiff statues, the game doesn't animate `e.staged`. Probably what looked like sliding to him.
+- **Checked by script:** fights at level 4 and 5, 131 to 143 s, never fell; losing Tess and starting again in the demo; 128 tries to get stuck on beach and bridge: none; built too late: 0. Up to 11 raiders at once, about 15% more triangles at the worst moment than before.
+- **Not checked:** a person playing, a controller, real FPS, tools/speed/adblock.mjs (its module wasn't here; new names: catch.js, tow.js, mould.js).
+- **Open, his call:** Hoist itself still pulls its street up at nine, and villagers talk about it. The Cook stays softer until he tunes all enemies.
+## 2026-12-29 (late night) - Claude (Opus 5.6): Nell's cape and abilities from his sheet, on main, behind `soulDemo`
+- **New:** the cape hangs from both shoulders and breaks at the hem; Water Balls, Healing Wave (15%, 20 s), Wave Push only when somebody is close, Tidal Surge with a rush in front of him, quiet, shadow, sea, rain; how she acts in a fight; a new portrait. docs/SOUL_DEMO.md, "Nell's abilities and how she acts".
+- **Changed for the player:** D-pad down = Nell heals (Wick still guards). The third lesson says so.
+- **Checked:** the new tools/souls/nell-kit.mjs (every line of his sheet), rules, check, nell, five fights by a pretend player (souls 26 to 30% of the damage), built too late 0. nell.mjs had been standing still since the lessons came, repaired.
+- **Not checked:** a person, a real controller, real FPS, how the sounds really sound.
+- **Weak:** outlines of rocks show through the sea for a second.
+- **Next:** his playtest. Then Nell in the Evershore demo itself (she only works in the flat arena), and her voice.
+## 2026-12-29 (night) - Claude (Opus 5.6): the home island, step 1 of 3, the shape, on main, off (`homeIsland`)
+- **His go, Dec 29:** ChatGPT's 24 pieces are saved on `originals` (startisland/northland/) and in the game as one file of 2.7 MB. New zone `homeIsland`: beach, cove behind the crab arch, raft beach, lookout, the long sand, and the broken lighthouse whose stair one really climbs. Read docs/NORTHLAND.md.
+- **Shared files, nothing changes without the switch:** rockSolid.js, cliffs.js, walled.js, rock.js take another land's rocks and colors. Halfstorm measured before and after: the same.
+- **Checked by script:** every way, the stair up and down, 400 pushes and jumps, no errors, only the Bag's four late programs. **Not checked:** a person, a controller, real FPS.
+- **Weak:** the old walls look like boulders with pillows. ChatGPT sculpts them again.
+- **Next:** his walk. Then step 2, the beauty (small pieces, grass, the inside of the lighthouse), then step 3, the three days. No new lines before his yes.
+## 2026-12-29 (night) - Claude (Opus 5.6): Hoist after his first walk through it, on main, live for everybody who can get there
+- **Mended:** the drawn cliffs were not solid (932 spots half a meter wide where one walked into rock, then through the earth). Now they are, and past the end of the village there is no way, on foot or in the air, the harbor too (js/land/hoist/edge.js). Whoever still gets out is put back where he last stood. One can jump on the jetties (one always ended in the water).
+- **New:** roofs one stands on, runs over and jumps off (js/land/roofs.js, any land); real doors with lit lanterns = one can go in (js/house/doors.js, every furnished room); eleven cliffs moved out of houses (tools/open/hoistRock.mjs); boathouse and forge apart, red rope at the stairs; boats 35 cm higher; Tess sits on a box; people outside aren't drawn while he is in a house; furniture under 1.75 m never disappears; "Click to look around" small at the bottom.
+- **Checked:** tools/open/hoistWalls.mjs, 830 runs and jumps, day, night and `softCliffs`: 0 wrong. check-town, hoistPieces, the demo's parts new, raid, hoist, keep, home. built.mjs says 4, all the Bag's, as before.
+- **Not checked:** a person playing, a controller, real FPS.
+- **Next:** he walks it (docs/TEST_LINKS.md). Then new townspeople that fit the look, once Nolan is final: 4 or 5 mixed bodies plus one each for Marge, Tess and the like.
 ## 2026-12-29 (night) - Claude (Opus 5.6): his cutscene and the 7 fixes for the attack on Halfstorm's village, on main
 - **His go:** all 7 points of cutscenes/village-attack/JOB.md (branch `originals`). Live in the demo, switch `villageRaid`. docs/NEWBELLWAKE.md, "The attack on the village".
 - **Cutscene:** assets/video/halfstorm-raid.mp4, played by js/land/newvale/raid/clip.js (fits any place). Once per hero, hold Space or X to skip, stands still in the pause menu, follows the Sound setting.
@@ -224,33 +249,4 @@
 - **Checked:** tools/screens/fight.mjs and bag.mjs (real keys, mouse, pretend controller, four window shapes, words at 100 to 200%), built.mjs 0, the same workload as before (cost.mjs), tools/open/input.mjs with the switch off. **Not checked:** a person, real FPS, a real controller, two players, tools/pad/check.mjs (too slow here, stopped), adblock.mjs (its module is missing).
 - **Weak:** docs/POLISH_LIST.md. Score: fight 8.5, Bag 8.7, only my own.
 - **Next:** his answers (top of docs/TEST_LINKS.md). Then the abilities, 2 or 3 instead of 4, only talking first.
-
-## 2026-12-26 (11:30 pm) - Claude (Opus 5.6): Halfstorm's new opening, on main (the island itself is still off, `newBellwake`)
-- **The owner:** the name Halfstorm stays. The butterfly must never fly to the castle (it stays shut), and the opening must not give too much away, like the Keep.
-- **Built:** 27 s instead of 41: castle from far away, forest, mill and falls with the name, meadow, beach, the butterfly lands on the pier. Hero, Keep, grotto and Mistralune's clearing are not in it. `TOUR` in js/land/newvale/arrival.js, the normal opening now. Old flight: `&arrival=old`.
-- **Checked:** newvaleflight.mjs TOUR (nothing nearer than 3.7 m), pictures, nothing built late, a key ends it, the hero is back afterward, no page errors, triangles most 721,000. **Not checked:** a person, real FPS.
-- **Open:** boss videos are skipped by holding a button, this opening still by any key.
-- **Next:** his answers (docs/TEST_LINKS.md, Halfstorm).
-
-## 2026-12-26 (late night) - Claude (Opus 5.6): the new Drowned Keep after the owner's walk, on main, off (`newKeep`)
-- **Built, all nine points:** the Captain sits at his table with his back to you, seen from the Lookout too. An evening sea with something huge far out. Doorways solid from both sides. Water down the steps. A statue of the Lightkeeper. The toll house closed. No circle around him. No chest and no portal, bosses drop their loot. The big gate opens after the Tollkeeper and leads outside.
-- **Live for everybody:** boss videos are skipped by holding Space or X for a second, no longer by a press.
-- **Checked:** all scripts in tools/deep/, both walks with both bosses, no effect built in play, pictures 606,000 triangles at most. The old Keep and the Dandledown load nothing of it. **Not checked:** a person, real FPS, a real controller, adblock.mjs (its module is missing).
-- **Weak:** an egg window can cover the loot. The stair up to the gate may be long after a boss.
-- **Next:** his second walk (top of docs/TEST_LINKS.md). Then step 3 in a new chat: enemies, chests, blacksmith and key, the fall, boss doors that open on a button. Notes: docs/NEWKEEP.md.
-
-## 2026-12-26 (10:30 pm) - Claude (Opus 5.6): Halfstorm (was the new Bellwake Vale): name, title card, cliffs, dandelions, a draft opening, on main, off (`newBellwake`)
-- **His walk, 8:36 pm, fixed:** grass that showed through cracks in the cliffs (grass-capped boulders stuck in the wall, lawn behind it), moss that "grew" when he came closer, dandelions that floated. Four small islands now climb to the Dandledown.
-- **New name, he let Claude pick:** Halfstorm. Only what players read changed, every id stays `newBellwake`. His idea for the card: storm on top, pink below (place_halfstorm.py).
-- **A draft opening:** `&arrival=butterfly`, the blue butterfly leads around the land, 41 s. The normal opening is the old flight.
-- **Checked:** newvale.mjs, both flights, built.mjs 0 (before the card), no page errors. 12 views: triangles middle 734,000 -> 764,000, most 961,000 -> 1,021,000 (Dandledown most 1,068,000). **Not checked:** a person, real FPS, clip and walk tests (rock shapes unchanged), adblock.mjs (its module is missing).
-- **Weak:** the story document and quests still say Bellwake. 41 s may be too long.
-- **Next:** his answers (top of docs/TEST_LINKS.md). Then step 3, the life. Notes: docs/NEWBELLWAKE.md.
-
-## 2026-12-26 (night) - Claude (Opus 5.6): the hero's own boat, on main, off (`playerBoat`)
-- **New:** ChatGPT's boat out of loose pieces, beside the pier of the new Bellwake: walk over the plank, once around the deck, change every piece, the size and the colors at its wheel. **Read docs/BOAT.md.**
-- **Shared files touched:** js/openCamera/jump.js (`H.railed`: nobody jumps overboard, he is put back on deck), js/openCamera/index.js (any part of a land may offer `things()` to use), js/land/newvale/water.js (`H.bed`: water under the boat). Without the switch nothing changes.
-- **Checked:** tools/open/ownBoat.mjs (both sizes, every wall with and without a jump), built.mjs 0. **Not checked:** a person, real FPS, controller, two players.
-- **Weak:** it lies still, narrow beside the cabin. Score 8.5, only my own.
-- **Next:** his answers (docs/TEST_LINKS.md). Then one question at a time: what sinks it, who is the shipwright.
 

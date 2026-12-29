@@ -5,7 +5,7 @@ He hasn't decided the points under "Open" yet. **Plan with him first:** one ques
 
 ## Decided by the owner
 - The village is **a zone of its own**, by the docks, with a clever way in (Dec 26, 11:12 am). From the meadow above one sees only its rooftops in the cove.
-- The way in that stands there now: **the village's own street, hoisted upright on ropes** at [-186, 150]. It is shut. (docs/NEWBELLWAKE.md)
+- The way in that stands there now: **a plain drawbridge, pulled up on ropes** at [-186, 150] (Dec 29, before: the village's own street with its stalls). It is shut. (docs/NEWBELLWAKE.md)
 - **The new boat comes from the village.** Wendell's boat is wrecked, you help people around the zone, and it needs wood from the forest, a sail from the Saffron Mill and iron from the Drowned Keep. The blacksmith is freed in the Keep and is the first of the crew.
 - The boat is built out of loose pieces, like the houses: the base stays, the pieces on it get better (6:32 pm). It is ready, off: docs/BOAT.md.
 - He loves the quest with the woman who waits on the dock for her drowned husband.

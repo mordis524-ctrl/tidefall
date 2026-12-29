@@ -1,7 +1,8 @@
 // THE NEW DROWNED KEEP (switch `newKeep`): the colors and the light of everything in it that isn't stone. The stones: tools/atelier/newkeep/ and KEEP.tints in js/data/land/newvale/buildings.js.
 import { NEW } from './newLooks.js';
 export const DEEP_STONE = {
-  files: ['shaft', NEW.keepDress ? 'hallsDress' : 'halls'], things: NEW.keepDress ? 'thingsDress' : 'things',          // assets/models/blender/newkeep/
+  ship: NEW.keepDress ? [[40, 21, 18.5, 4], [40.8, 21.2, 16, 4], [41.5, 21.5, 13.8, 3.8], [42.1, 21.8, 11.8, 3.4], [42.6, 22, 10, 3], [43.2, 22.2, 8.2, 2.5], [43.7, 23.4, 6.6, 1.4]] : [],          // the ship's bow in the shaft (`ship` in tools/atelier/newkeep/dress.py): balls [x, height, z, radius] the camera may not stand in
+  files: NEW.keepDress ? ['shaftDress', 'hallsDress'] : ['shaft', 'halls'], things: NEW.keepDress ? 'thingsDress' : 'things',          // assets/models/blender/newkeep/
   tints: { glass: '#ffffff', rope: '#d2b9a4', moss: '#3d6a60' }, moss: ['#3f6262', '#6f8a68'],          // glass: its color is in the light behind it. Moss: a little grayer than out in the sun
   puddle: { deep: '#151433', body: '#2c2c5c', light: '#c9a6d8', rim: '#4a4470' },          // KEEPDRESS
   water: { deep: '#123a55', body: '#1f7487', light: '#8fe3da', foam: '#dcf5ee' }, fire: { low: '#ff5a1c', mid: '#ffab2e', core: '#fff0b4' }, beam: { at: [248, 43], color: '#ffd39a', bands: 9 }, dust: '#ffe2b8',

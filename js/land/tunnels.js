@@ -27,9 +27,10 @@ export function withTunnels(H, tunnels) {
   });
   const q = { room: 0, floor: 0, roof: 0, half: 0, cave: null };          // one answer, used again and again: read it before asking the next
   function at(x, z) {
-    for (const c of caves) { const u = (x - x0) / step - c.i0, v = (z - z0) / step - c.j0; if (u < 0 || v < 0 || u >= c.ni - 1 || v >= c.nj - 1) continue;
+    for (let m = 0; m < caves.length; m++) { const c = caves[m], u = (x - x0) / step - c.i0, v = (z - z0) / step - c.j0; if (u < 0 || v < 0 || u >= c.ni - 1 || v >= c.nj - 1) continue;
       const i = u | 0, j = v | 0, k = j * c.ni + i, f = u - i, g = v - j, A = c.room; if (A[k] < -90 || A[k + 1] < -90 || A[k + c.ni] < -90 || A[k + c.ni + 1] < -90) continue;
-      const r = B => (B[k] * (1 - f) + B[k + 1] * f) * (1 - g) + (B[k + c.ni] * (1 - f) + B[k + c.ni + 1] * f) * g; q.room = r(A); if (q.room < -1.2) continue; q.floor = r(c.floor); q.roof = r(c.roof); q.half = r(c.half); q.cave = c; return q; }
+      const n = c.ni, a = (1 - f) * (1 - g), b = f * (1 - g), d = (1 - f) * g, e = f * g, room = A[k] * a + A[k + 1] * b + A[k + n] * d + A[k + n + 1] * e; if (room < -1.2) continue; const F = c.floor, R = c.roof, W = c.half;          // SPEED: asked hundreds of times a picture, so nothing is made here
+      q.room = room; q.floor = F[k] * a + F[k + 1] * b + F[k + n] * d + F[k + n + 1] * e; q.roof = R[k] * a + R[k + 1] * b + R[k + n] * d + R[k + n + 1] * e; q.half = W[k] * a + W[k + 1] * b + W[k + n] * d + W[k + n + 1] * e; q.cave = c; return q; }
     return null;
   }
   // the ground's grid with the floors in it: what somebody `under` stands on (js/land/lift.js draws with it)

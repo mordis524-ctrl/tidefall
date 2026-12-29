@@ -31,15 +31,16 @@ export async function createSoulDemo(game) {
   // ---------- the buttons (js/openCamera/hands.js asks here first) ----------
   const press = what => {
     if (D.over) return what !== 'lock' && what !== 'zoom'; if (what === 'leap' || what === 'dash' || what === 'hang') return hero.press(what);
-    if (what === 'attack' || what === 'guard' || what === 'back') { if (souls.order !== what) { souls.tell(what); sfx('cardTick', { volume: .8 }); } D.hud.told(what); D.lesson.did('order'); return true; }
+    if (what === 'attack' || what === 'guard' || what === 'back') { if (souls.order !== what || what !== 'guard' && souls.list.some(s => s.order !== what)) { souls.tell(what); sfx('cardTick', { volume: .8 }); } D.hud.told(what); if (what === 'guard') souls.help(); D.lesson.did('order'); return true; }
     if (what === 'nellUlt' || what === 'wickUlt' || what === 'combo') { triggers.press(what); return true; } return false;
   };
   const face = () => { const p = G.open.fight.spot({ rangeM: 7 }), a = Math.atan2(p.x - P.x, p.z - P.z); if (!st.jump) player.rotation.y = a; return a; };
   const meant = () => { const O = G.open.fight, L = powers.foes(); if (O.locked && L.includes(O.locked)) return O.locked; const p = O.spot({ rangeM: 7 }); return L.map(e => [Math.hypot(e.g.position.x - p.x, e.g.position.z - p.z), e]).sort((a, b) => a[0] - b[0])[0]?.[1] || null; };
   function big(what) {
     if (powers.giant || st.dead) return D.hud.no(...(what === 'nellUlt' ? ['nell'] : what === 'wickUlt' ? ['wick'] : ['nell', 'wick']));          // one giant effect at a time. Nothing is used
+    if (what !== 'wickUlt' && !souls.able('nell')) return D.hud.no('nell');          // she kneels: her flame stays full, he can press again when she is up
     if (what === 'combo') { if (!rings.useBoth()) return D.hud.no(...Object.keys(rings.v).filter(k => !rings.full(k))); souls.call('nell'); souls.call('wick'); powers.harbor(); D.lesson.did('ultimate'); game.banner(WORDS.combo, '', 1.5); return; }
-    const id = what === 'nellUlt' ? 'nell' : 'wick'; if (!rings.use(id)) return D.hud.no(id); if (id === 'nell') { const dir = G.open.fight.locked ? face() : (s => Math.atan2(s.x, s.z))(G.open.ahead()); souls.call(id, dir); powers.surge(dir); D.lesson.did('ultimate'); } else souls.call(id), D.lesson.did('ultimate'), powers.beacon(meant(), player.rotation.y); game.banner(SOULS[id].ultimate.name, '', 1.2);
+    const id = what === 'nellUlt' ? 'nell' : 'wick'; if (!rings.use(id)) return D.hud.no(id); if (id === 'nell') { const dir = G.open.fight.locked ? face() : (s => Math.atan2(s.x, s.z))(G.open.ahead()); souls.call(id, dir); powers.surge(dir, souls.rush(id, dir)); D.lesson.did('ultimate'); } else souls.call(id), D.lesson.did('ultimate'), powers.beacon(meant(), player.rotation.y); game.banner(SOULS[id].ultimate.name, '', 1.2);
   }
   function hands(dt) { const t = triggers.step(dt); if (t) big(t); }
   // ---------- what fills the rings and the marks: his own hits, and a dodge in the last moment. Nothing else ----------

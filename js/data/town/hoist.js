@@ -2,7 +2,7 @@
 // A PLACE { at, face, pose (js/town/poses.js), seat: [x, z] + y = what he sits on, room: inside which house, home: his own door (he goes in) }
 // A PERSON { id, name, job, look, set, manner (how they talk about you: js/data/fame.js), voice, color, day: [[from which hour, place], ...], lines }
 import { at, facing, DEG, STEPS } from '../land/hoist/shape.js';
-import { HOMES_AT, WHEEL, FORGE, place } from '../land/hoist/town.js';
+import { HOMES_AT, WHEEL, FORGE, SEAT, place } from '../land/hoist/town.js';
 import { TAVERN, STORE, spin } from '../land/hoist/rooms.js';
 const M = STEPS.market.h, Q = STEPS.quay.h, U = STEPS.upper.h, PI = Math.PI;
 const p = (deg, r, turn = 0, more = {}) => ({ at: at(deg, r), face: facing(deg) + turn * DEG, ...more });          // turn 0 = looks at the harbor, 180 = away from it
@@ -18,7 +18,7 @@ export const PLACES = {
   netsWest: p(-14, 19.8, -20, { pose: 'mend', seat: at(-14.6, 20.4), y: .45 }), netsWest2: p(-19.5, 20.2, 30, { pose: 'mend', seat: at(-20, 20.8), y: .45 }), jettyEnd: p(-8, 6.6, 0), jettyMid: p(-8, 12, 90), shortEnd: p(46, 11.6, 0), steps: p(-36, 17.6, 0), rays: p(-36, 16.9, 180, { seat: at(-36, 14.55), y: -1.55, shift: true, tight: true }), dock: p(-38, 19.2, 0, { pose: 'think' }),
   benchSea: bench(3, 19.4, Q, 180 + 180, .4), benchWest: bench(-44, 19.6, Q, 360, 0), benchMarket: bench(-40, 35.4, M, 362, -.35), benchMarketB: bench(-40, 35.4, M, 362, .4), benchEast: bench(40, 35.3, M, 360, 0), benchTop: bench(-8, 54.3, U, 360, 0), benchTopB: bench(31, 54.3, U, 360, .3),
   top: p(-14, 55.4, 0), topEast: p(24, 55.6, 0), topWest: p(-44, 56, 0), washing: p(41, 41.6, 170, { pose: 'plane' }), washing2: p(-52, 57, 180), sweepTavern: p(-21.5, 38.2, 0, { pose: 'sweep' }), sweepTop: p(-30, 56.2, 40, { pose: 'sweep' }), marketWest: p(-30, 37, 90), marketMid: p(2, 40, 40), marketMid2: p(5, 40.6, -110), marketEast: p(48, 41, -60), quayMid: p(-2, 25, 30), quayMid2: p(1.6, 25.6, -120), quayEast: p(40, 24, -40),
-  yard: p(-86, 20.2, 90, { pose: 'plane' }), yardLook: p(-72, 19, 0, { pose: 'think' }), anvil: forge(1.4, 1.35, 180, { pose: 'hammer' }), coals: forge(2.3, -.5, 180), forgeSit: forge(-.4, 1.6, 0, { pose: 'slump', seat: forge(-.75, 2.35, 0).at, y: .5 }), forgeFront: forge(1.4, 3.6, 0),
+  yard: p(-86, 20.2, 90, { pose: 'plane' }), yardLook: p(-72, 19, 0, { pose: 'think' }), anvil: forge(1.4, 1.35, 180, { pose: 'hammer' }), coals: forge(2.3, -.5, 180), forgeSit: forge(SEAT[0], SEAT[1] + .75, 0, { pose: 'slump', seat: forge(SEAT[0], SEAT[1], 0).at, y: .5 }), forgeFront: forge(1.4, 3.6, 0),
   bar: inn(-5, -3.2, 0), bar2: inn(-3.6, -1.2, 20), hearth: inn(4.4, -.6, 70), armchair: stool(5.2, -1.9, 65, 'sit', -.8), stage: inn(2.4, -2.5, 0, { pose: 'play' }), stage2: inn(4.3, -2.5, -8, { pose: 'play' }), floor: inn(-.2, -.4, 60, { pose: 'dance' }), floor2: inn(.9, -1, -120, { pose: 'dance' }), door: inn(-1.9, 3.9, 160), rope: inn(-.4, -3.6, 180),
   long1: stool(1.8, .3, 0), long2: stool(2.9, .3, 0), long3: stool(4, .3, 0), long4: stool(1.9, 2.12, 180), long5: stool(3, 2.12, 180), long6: stool(4.1, 2.12, 180), stoolA: stool(-6.6, -1.45, 180, 'sit', -.6), stoolB: stool(-5.4, -1.45, 180, 'sit', -.6), roundA: stool(-5.12, 3.48, 197, 'eat'), roundB: stool(-6.28, 2.32, 90, 'eat'),
   counter: shop(1.2, -1.66, 0, { tight: true }), inShop: shop(-1, .2, 160),

@@ -110,7 +110,7 @@ const plays = {
     const rows = []; for (const [label, x, z, what] of stops) {
       await g.p.evaluate(async ([label, x, z]) => { const p = I.player.position, n = Math.min(420, Math.ceil(Math.hypot(x - p.x, z - p.z) / .4)), fx = p.x, fz = p.z;
         // helpers in other threads (Bellwake's ground painter) need real time: a short breath every few frames
-        await __stroll('walk to ' + label, 1, n, i => { const k = (i + 1) / n; p.x = fx + (x - fx) * k; p.z = fz + (z - fz) * k; I.st.hp = I.st.maxHp; I.G.moving = false; }); }, [label, x, z]);
+        await __stroll('walk to ' + label, 1, n, i => { const k = (i + 1) / n; p.x = fx + (x - fx) * k; p.z = fz + (z - fz) * k; I.st.hp = I.st.maxHp; I.G.moving = false; globalThis.tfOpen?.rig.ease(Math.atan2(x - fx, fz - z) * 57.3, null, 3, .05); /* he looks where he walks */ }); }, [label, x, z]);
       if (what === 'fight') await g.p.evaluate(async l => { const near = () => I.enemies.filter(e => !e.dead && e.g.position.distanceTo(I.player.position) < 20);
         await __stroll('fight at ' + l, 1, 160, i => { I.st.hp = I.st.maxHp; const e = near()[0]; if (e && i % 40 === 10) { const k = 'QWER'[i / 40 | 0]; I.st.cd[k] = 0; I.cast(k, e.g.position.clone()); } });
         await __stroll('they fall, ' + l, 1, 110, i => { I.st.hp = I.st.maxHp; const e = near()[0]; if (e && i % 12 === 3) { if (e.elite) e.elite.shield = 0; I.damageEnemy(e, 1e7); } }); }, label);

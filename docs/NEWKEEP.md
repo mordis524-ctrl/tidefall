@@ -81,7 +81,7 @@ A full redesign of the inside, for the camera behind the hero. **Steps 1 (the sh
 - **Weak:** an egg window can pop up right over the loot. (The ring in a crowd is gone since Dec 27.) Score 9, only my own.
 - **New wish for step 3** (board, Dec 26): a boss door opens only when he presses the button, not by walking up to it.
 
-## The halls dressed (Dec 28, switch `keepDress`, off)
+## The halls dressed (Dec 28, switch `keepDress`, on in the demo since Dec 29, his yes)
 The owner, Dec 28: fill the bare floors and walls. Enemies, bosses and doors untouched. **To see it:** `?play&zone=drownedKeep&lvl=6&new=nearAll,newKeep,keepDress`.
 | What | Where |
 |---|---|
@@ -91,7 +91,7 @@ The owner, Dec 28: fill the bare floors and walls. Enemies, bosses and doors unt
 | Windows | `glassy` in dress.py: some of the blind arches are windows now, evening light above the sea, green water below it |
 | Puddles | `puddle()` in dress.py, drawn by js/kit/deep/life.js with the fires of the hall in them, colors `puddle` in js/data/deepLooks.js |
 | Damp and silt on the floors | js/kit/deep/stone.js |
-**Not dressed:** the shaft with its stairs, the tower and the bottom, the passages.
+**The shaft and the passages (Dec 29):** `shaft`, `ship` and `ways` in dress.py, `build.py dress` writes `shaftDress.glb` too. **The one big thing:** the flood drove a ship through the wall across from the Landing, her bow hangs over the shaft, torn foresail, anchor on its chain, and somebody keeps her lantern lit. Kelp from every ledge, thicker toward the water, coral on the ledges, nets, and in the passages kelp, coral, shells and small puddles. The camera may not stand in the ship: `ship` in js/data/deepLooks.js, **after moving her (`SHIP`) work the balls out again.** Weak: the passages are still the plainest part. In the wet way to the chapel a pale patch with jagged edges climbs the foot of the wall, it was there before.
 
 ## Read this before you build: two problems (both solved in step 1, kept for the reasons)
 1. **The game knows one floor for each spot.** `floorAt` in js/runs/mapLayout.js gives one height per (x, z), bridges and js/land/tunnels.js give two in narrow places. The drawing shows halls right above each other, because it is a cut. **So the halls stand around the shaft like petals,** each in its own direction and at its own height, set back by a walled passage of about 8 to 10 m (closer they bump into each other). From inside it looks as drawn, and closed passages hide rooms nobody is in. **Only the shaft itself needs several floors:** bottom, bridge, balconies, stairs. Let some of the way down run through the passages, so the stairs pass over themselves as little as possible.

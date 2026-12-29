@@ -29,6 +29,21 @@ const link = (id, a, y, parent) => ({ id: 's' + id, name: '', type: 'calm', at: 
 const sailors = { sailor: 3, skeleton: 1 }, mixed = { sailor: 2, skeleton: 2, archer: 1 };
 const E = [22, 50];          // the Toll House
 
+// WHO WAITS IN THE HALLS WITH THE SWITCH `keepCrew`: the Captain's own crew (js/data/raiders.js, docs/RAIDERS.md). Every hall teaches one thing more, and none is mixed like another.
+// waves = two versions, one is drawn for each run. count and mix = the many, plus = exactly these besides. share = how much of their strength on the beach they have here, and what they are worth
+const boys = (count, plus, more) => ({ count, mix: { tableBoy: 1 }, ...(plus && { plus }), ...more });
+export const CREW = {
+  share: { tableBoy: { hp: .42, dmg: .85, xp: 1.1 }, cook: { hp: .40, dmg: .85, xp: 1.4 }, harpooner: { hp: .50, dmg: .8, xp: 1.3 }, hauler: { hp: .36, dmg: .85, xp: 1.3 } },
+  halls: {
+    toll: { waves: [[boys(3), boys(3, { cook: 1 })], [boys(3), boys(2, { harpooner: 1, cook: 1 })]] },          // the boys, then somebody who stands in the way
+    drying: { groups: [{ at: [0, 0], count: 4, mix: { tableBoy: 1 }, job: 'coat', spots: [turned(DRY[0], -5, -7), turned(DRY[0], 3, 0), turned(DRY[0], 7, 7), turned(DRY[0], -2, 7)] }] },          // boys who hide between the coats
+    lock: { waves: [[boys(2, { cook: 1, harpooner: 1 }), boys(3, { harpooner: 2 })], [boys(3, { harpooner: 2 }), boys(2, { cook: 2 })]] },          // a Cook in front, harpoons over his shoulder
+    cellar: { groups: [{ at: [2, 2], count: 3, mix: { cook: 1, tableBoy: 2 }, job: 'camp' }] },
+    ropes: { waves: [[boys(4, { harpooner: 1 }), boys(3, { cook: 1, harpooner: 1 }), boys(3, { hauler: 1 }, { elites: 1, eliteMix: { tableBoy: 1 } })],          // and at the bottom the Hauler
+      [boys(3, { cook: 1, harpooner: 1 }), boys(4, { harpooner: 2 }), boys(2, { hauler: 1, harpooner: 1 }, { elites: 1, eliteMix: { harpooner: 1 } })]] },
+  },
+};
+
 export const NEWKEEP_MAP = {
   id: 'newKeep', name: 'The Drowned Keep', gates: 'deep', pathWidth: PASSAGE.w, deep: true, drops: true /* a boss drops his loot: no chest, no portal (the owner, Dec 26) */,
   places: [

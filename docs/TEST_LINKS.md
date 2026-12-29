@@ -10,6 +10,24 @@ Switch `newCaptain`, off for everybody. docs/NEWCAPTAIN.md. Same fight, new look
 | **The new Captain.** You start at his door | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=6&new=nearAll,packHits,lowBlade,keepDress,newCaptain&fps&room=6 | 1. Is he right for the room now? 2. Entrance: too slow, too fast? 3. Can you still read his blows? 4. FPS? 5. On for everybody? | 9 | |
 | The same, his candles go out as he loses health (an idea, not decided) | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=6&new=nearAll,packHits,lowBlade,keepDress,newCaptain,captainCandles&fps&room=6 | Keep it? | 8.5 | |
 
+## Nell's abilities and her new cape (Dec 29), newest
+Switch `soulDemo`, only in its arena. docs/SOUL_DEMO.md, "Nell's abilities and how she acts".
+
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **Fight with Nell** | https://mordis524-ctrl.github.io/tidefall/?play&zone=soulArena&lvl=10&new=soulDemo&fps | 1. The cape: is it a wave and a cape? 2. Healing Wave (D-pad down): 15% enough? 3. Tidal Surge (L1): does it feel huge? 4. Does she act smart enough? 5. FPS? | cape 9, surge 9, heal 8.5, balls 8.5 | |
+
+## The home island, step 1: the shape (Dec 29)
+Switch `homeIsland`. docs/NORTHLAND.md. Empty on purpose: no enemies, no words, the lighthouse door is shut.
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **Nolan's island** | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&new=nearAll,packHits,lowBlade,homeIsland&fps | 1. Is the size right? 2. Climb the lighthouse: does it feel good, up and down? 3. Is the long sand worth the walk? 4. FPS? | 8.5 | |
+
+## Hoist after his first walk (Dec 29)
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **The village again** | https://mordis524-ctrl.github.io/tidefall/?play&zone=hoist&lvl=6&new=nearAll,packHits,lowBlade,hoist,hoistPieces&noarrival&at=hoist.welcome&hour=10&fps | 1. Can he still get through anything? 2. Doors and lanterns: clear where one can go in? 3. Standing on roofs: does it feel right? 4. FPS? | 8.5 | |
+
 ## The soul fight, clean screen and soul flames (Dec 28, 11 pm)
 Switch `soulDemo`, only in its arena. docs/SOUL_DEMO.md, "The clean screen". The lessons come up by themselves the first time.
 | What | Link | Questions | Claude's score | His answer |
@@ -55,8 +73,8 @@ Switch `villageRaid`, off for everybody and not in `nearAll`. docs/NEWBELLWAKE.m
 
 | What | Link | Ask him | Claude's score | His answer |
 |---|---|---|---|---|
-| **1. The attack, from the first moment** | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=5&new=nearAll,packHits,lowBlade,villageRaid&spot=raid&noarrival&fps&raid=now | **New since Dec 29: his cutscene and the 7 fixes.** 1. Do their feet still slide? 2. Can he read every blow before it lands, and is the fight too easy or too hard? 3. FPS when the big one with the chair is there? | cutscene 9, walking 8.5, fight 8.5 | |
-| **2. The beach afterwards:** onto the lowered street, along the sand to the stall, on to the wreck by the pier | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=5&new=nearAll,packHits,lowBlade,villageRaid&spot=raid&noarrival&fps&raid=won | 1. Does the street feel like the way into a first town? 2. Stall and wreck: right place, right size? 3. Does he get stuck anywhere? | 9 | |
+| **1. The attack, from the first moment** | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=5&new=nearAll,packHits,lowBlade,villageRaid&spot=raid&noarrival&fps&raid=now | **New, Dec 29, second round: the rope, waves of 6 to 9, legs that move in the water.** 1. Does the rope scene work? 2. Enough of a horde, or too much? 3. FPS in the fourth wave? | cutscene 9, walking 8.5, fight 8.5 | |
+| **2. The beach afterwards:** onto the new drawbridge, along the sand to the stall, on to the wreck by the pier | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=5&new=nearAll,packHits,lowBlade,villageRaid&spot=raid&noarrival&fps&raid=won | 1. Does it look like a real drawbridge? 2. Stall and wreck: right place, right size? 3. Does he get stuck anywhere? | 9 | |
 | Only the Hauler and Tess, to try it again | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=5&new=nearAll,packHits,lowBlade,villageRaid&spot=raid&noarrival&fps&raid=grab | | 8.5 | |
 
 ## Free recorded sounds: steps, hits, coins, doors, menus (Dec 28), newest

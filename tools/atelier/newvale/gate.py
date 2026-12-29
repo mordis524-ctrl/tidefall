@@ -1,4 +1,4 @@
-# The village gate of the new Bellwake Vale: the village has pulled up its own main street on ropes, with everything that was nailed down on it, and it hangs there as a door between two rough stone shoulders.
+# The village gate of the new Bellwake Vale: a heavy drawbridge, pulled up on ropes, hangs as a door between two rough stone shoulders.
 #   python3 tools/atelier/newvale/gate.py [far|near]      -> assets/models/blender/newvale/gate.glb with gate (near) and gateFar.   `gate.py open` -> gateOpen.glb (switch villageRaid): the same gate in parts that move: gateStand, gateStandFar, gateStreet (it folds down), gateWeights (they go up). Front = +z, meters 1:1, numbers: GATE in js/data/land/newvale/buildings.js
 from mason import *
 PART = 'all'          # 'stand' = without the ropes and weights that move, 'weights' = only those two boulders
@@ -16,92 +16,26 @@ def wheel(K, c, r, w, slot='wood', yaw=90):          # pulley, axis along x when
                 for y in (-w / 2, w / 2):
                     for i in range(3): a = i * pi / 3; K.rod((sin(a) * r * .85, y, cos(a) * r * .85), (-sin(a) * r * .85, y, -cos(a) * r * .85), .07, 'woodDark', PLAIN, 4)
             K.turn(0, 0, [(.02, -w * .9), (r * .24, -w * .9), (r * .24, w * .9), (.02, w * .9)], far(8, 4), 'iron', PLAIN)
-def awning(K, w, d, a, b, n=6, sag=.22):          # striped cloth over a stall: x = depth, z = length, high edge at x = 0. Down is +z here, so its fringe hangs that way
-    P = lambda i, j: Vector((d * j / 3, -d * .30 * j / 3 - sag * sin(j / 3 * pi) - .05 * sin(i * pi), -w / 2 + w * i / n))
-    for i in range(n):
-        s = (a, b)[i % 2]
-        for j in range(far(3, 1)):
-            q = [P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1)] if not FAR.on else [P(i, 0), P(i + 1, 0), P(i + 1, 3), P(i, 3)]; K.face(q, s, PLAIN, moss=0); K.face([p - Vector((0, .03, 0)) for p in q[::-1]], s, PLAIN, moss=0)
-        if not FAR.on: p, q = P(i, 3), P(i + 1, 3); m = (p + q) / 2 + Vector((.08, -.48, .26)); m2 = Vector((.05, -.26, .15)); f = [p, q, q + m2, m, p + m2]; K.face(f, s, PLAIN, moss=0); K.face([v - Vector((.03, 0, 0)) for v in f[::-1]], s, PLAIN, moss=0)
-def stall(K, x, up, side, a, b, goods, w=3.5):
-    r = K.r
-    with K.at(x, 0, -up, yaw=0 if side > 0 else 180, roll=0):
-        K.box(.3, 0, 1.6, w - .3, .0, 1.02, 'wood', PLANKS, cut=far(.04, 0)); K.box(.3, 0, 1.95, w, 1.02, 1.16, 'woodPale', PLANKS, cut=far(.03, 0), bottom=True)
-        for j in (-1, 1):
-            for i, h in ((-1.05, 2.86), (.42, 2.36)): K.rod((i, 0, j * (w / 2 - .02)), (i, h, j * (w / 2 - .02)), .09, 'woodDark', PLAIN, 4)
-            if not FAR.on: K.rod((-.95, 1.9, j * (w / 2 - .02)), (-.2, 2.8, j * (w / 2 - .02)), .06, 'woodDark', PLAIN, 4)
-        with K.at(-1.35, 3.25, 0): awning(K, w + .5, 2.15, a, b, sag=.14)
-        if FAR.on: return
-        for k in range(3):          # crates on the counter, tied down with a rope
-            z = -w / 2 + .62 + k * (w - 1.24) / 2
-            for s in (-1, 1): brick(K, .68, z + s * .45, 1.1, .07, 1.16, 1.5, 'woodPale', PLAIN); brick(K, .68 + s * .53, z, .07, .9, 1.16, 1.5, 'wood', PLAIN)
-            sl = goods[k % len(goods)]; K.quad((.14, 1.34, z + .45), (1.22, 1.34, z + .45), (1.22, 1.34, z - .45), (.14, 1.34, z - .45), 'woodDark')
-            for i, (u, v) in enumerate(((-.27, -.22), (.05, .2), (.33, -.16), (.30, .24))): ball(K, .68 + u, 1.47 + .05 * (i % 2), z + v, .21 + .03 * (i % 3), sl, 5)
-            K.rod((.08, 1.5, z), (.66, 1.74, z), .035, 'rope', PLAIN, 4); K.rod((.66, 1.74, z), (1.28, 1.48, z), .035, 'rope', PLAIN, 4)
-def barrel(K, x, up, roll=0, lid='woodPale'):
-    with K.at(x, 0, -up, yaw=roll):
-        K.turn(0, 0, [(.42, 0), (.55, .38), (.57, .62), (.54, .86), (.43, 1.24)] if not FAR.on else [(.45, 0), (.57, .6), (.43, 1.24)], far(8, 6), 'wood', PLANKS); K.turn(0, 0, [(.43, 1.24), (.37, 1.24), (.36, 1.16), (.01, 1.16)] if not FAR.on else [(.43, 1.24), (.01, 1.2)], far(8, 6), lid, PLANKS)
-        if not FAR.on:
-            for y, q in ((.20, .50), (.98, .515)): K.turn(0, 0, [(q, y - .06), (q + .035, y - .05), (q + .035, y + .06), (q, y + .07)], 8, 'iron', PLAIN)
-def leaves(K, c, r, count, size=.34):          # a round bush of leaf cards
-    R = K.r
-    if FAR.on: ball(K, *c, r, 'ivy', 6); return
-    ball(K, *c, r * .74, 'moss', 7)
-    for i in range(count):
-        d = Vector((R.gauss(0, 1), R.gauss(0, 1), R.gauss(0, 1))).normalized(); p = V(c) + d * r * R.uniform(.72, 1.0); s = d.cross(Vector((.3, .2, 1))).normalized(); t = d.cross(s); a = R.uniform(0, tau); u = s * cos(a) + t * sin(a); v = d.cross(u); k = size * R.uniform(.7, 1.2); up = d.z < -.1          # -z = the sky
-        q = [p - u * k * .6, p + v * k * .5 + d * .06, p + u * k * .8 + d * .16, p - v * k * .5 + d * .06]; K.face(q, 'leaf' if up and R.random() < .75 else 'ivy', PLAIN, [d] * 4, moss=0)
-
-def panel(K):
-    r = K.r
+def panel(K):          # THE DRAWBRIDGE (the owner, Dec 29: a real one, no shops and plants on it): heavy planks across, a beam along each side, iron bands. Its walking side looks out to the beach while it hangs
+    r = K.r; n = far(23, 0)
     with street(K, 0):
-        # the frame under the street, planks left and right, paving in the middle, some boards gone
-        K.box(0, -L / 2, W - .3, L, -.12, .10, 'woodDark', PLANKS, cut=0, bottom=True)
-        for x in (-H2 + .2, H2 - .2): K.box(x, -L / 2, .46, L + .3, -.5, .62, 'woodDark', PLANKS, cut=far(.07, 0), bottom=True)
-        for i in range(far(6, 0)): K.box(0, -1.4 - i * 3.45, W - .5, .42, -.52, -.12, 'wood', PLANKS, cut=0, bottom=True)
-        n = far(20, 0)
-        for s in (-1, 1):
-            if FAR.on: K.quad((s * 3.2 - 1.1, .34, 0), (s * 3.2 + 1.1, .34, 0), (s * 3.2 + 1.1, .34, -L), (s * 3.2 - 1.1, .34, -L), 'woodPale', PLANKS, uv=[(0, 0), (0, 2.2), (L, 2.2), (L, 0)]); continue
-            for i in range(n):
-                if (i * 7 + s * 3) % 17 == 5: continue
-                up = L * (i + .5) / n
-                with K.at(s * 3.24, .2, -up, yaw=r.uniform(-1.6, 1.6)):
-                    a = len(K.P); K.box(0, 0, 2.1 + r.uniform(-.06, .06), L / n - .07, 0, .24 + r.uniform(0, .07), r.choice(['wood', 'woodPale', 'woodPale', 'woodPale', 'rope']), PLANKS, cut=.035); k0 = r.random() * 8
+        # lying down its dark floor is 2 cm over the ground of the cut and the planks 6 to 9 cm: any lower and the grass shows through
+        K.box(0, -L / 2, W - .3, L, -.12, .30, 'woodDark', PLANKS, cut=0, bottom=True)
+        for x in (-H2 + .24, H2 - .24): K.box(x, -L / 2, .54, L + .3, -.5, .62, 'woodDark', PLANKS, cut=far(.08, 0), bottom=True)
+        for i in range(far(6, 0)): K.box(0, -1.4 - i * 3.45, W - .5, .46, -.56, -.12, 'wood', PLANKS, cut=0, bottom=True)          # what carries the planks, seen from below
+        if FAR.on: K.quad((-H2 + .5, .37, 0), (H2 - .5, .37, 0), (H2 - .5, .37, -L), (-H2 + .5, .37, -L), 'wood', PLANKS, uv=[(0, 0), (0, 4), (L, 4), (L, 0)])
+        for i in range(n):          # the planks, wall to wall, no two quite alike
+            up = L * (i + .5) / n; cut = r.uniform(-1.2, 1.2) if i % 4 == 2 else None
+            for x0, x1 in ([(-H2 + .53, H2 - .53)] if cut is None else [(-H2 + .53, cut - .03), (cut + .03, H2 - .53)]):
+                with K.at((x0 + x1) / 2, .16, -up, yaw=r.uniform(-.35, .35)):
+                    a = len(K.P); K.box(0, 0, x1 - x0 - .04, L / n - .06, 0, .18 + r.uniform(0, .04), r.choice(['wood', 'wood', 'woodPale', 'woodPale', 'rope']), PLANKS, cut=.04); k0 = r.random() * 8
                     for k in range(a, len(K.P)): u, v = K.UV[k]; q = K.M.inverted() @ K.P[k]; K.UV[k] = (.02 + .21 * (q.z / (L / n) + .5) + .25 * int(k0), q.x + k0)
-        K.quad((-2.1, .30, 0), (2.1, .30, 0), (2.1, .30, -L), (-2.1, .30, -L), 'stoneDim', RUBBLE, grid=2.6)
-        if not FAR.on:
-            for i in range(18): u, up, a, d = r.uniform(-1.6, 1.6), r.uniform(.8, L - .8), r.uniform(.35, .62), r.uniform(.3, .45); stone(K, u, -up, a, d, .24, .36 + .10 * r.random(), r.choice(['stoneDim', 'stone', 'shade', 'sand']), inset=.03, cut=.07)          # cobbles that stick out
+        # iron: bands across with thick nails, hinges at the foot, straps on the side beams where the ropes pull
+        for up in (2.6, 7.5, 12.4, 17.3): brick(K, 0, -up, W - 1.0, .46, .1, .425, 'iron', PLAIN); [ball(K, x, .42, -up, .10, 'iron', 6) for x in (-3.4, -2.05, -.7, .7, 2.05, 3.4)] if not FAR.on else None
+        for x in (-3.2, 0, 3.2) if not FAR.on else (): brick(K, x, -1.0, .42, 2.2, .1, .44, 'iron', PLAIN); K.rod((x - .4, .30, -.05), (x + .4, .30, -.05), .24, 'iron', PLAIN, 7)
         for s in (-1, 1):
-            for i in range(far(15, 0)): stone(K, s * 2.14, -(i + .5) * L / 15, .34, L / 15 - .05, .1, .50 + r.uniform(-.03, .05), 'stone' if i % 4 else 'shade', cut=.06)
-            if FAR.on: brick(K, s * 2.14, -L / 2, .3, L, .1, .48, 'stone', PLAIN)
-        # iron: hinges at the foot, straps on the side beams, big eyes for the ropes
-        for x in (-3.4, -1.2, 1.2, 3.4) if not FAR.on else (): brick(K, x, -1.0, .34, 2.0, .3, .44, 'iron', PLAIN); K.rod((x - .3, .3, -.05), (x + .3, .3, -.05), .22, 'iron', PLAIN, 7)
-        for s in (-1, 1):
-            for up in (3, 9, 15, L - .6) if not FAR.on else (): brick(K, s * (H2 - .2), -up, .56, .5, -.52, .69, 'iron', PLAIN)
-    # what stands on it. All of it would be upright if the street lay down
-    with street(K):
-        stall(K, -2.75, 6.0, 1, 'rose', 'cream', ('saffron', 'leaf', 'coral')); stall(K, 2.75, 10.9, -1, 'sea', 'cream', ('coral', 'saffron', 'rose')); stall(K, -2.75, 15.6, 1, 'saffron', 'cream', ('leaf', 'slate', 'saffron'))
-        for q in ((3.35, 5.0, 20, 'woodPale'), (2.15, 5.7, 70, 'woodDark'), (3.4, 6.5, 120, 'woodPale'), (-3.35, 10.6, 40, 'woodDark'), (3.45, 17.6, 10, 'woodPale')): barrel(K, *q)
-        if not FAR.on: rope(K, (3.9, .7, -5.7), (2.0, 1.2, -5.0), .05); rope(K, (3.98, .85, -6.2), (1.6, .95, -6.1), .05)
-        with K.at(-.35, 0, -12.7, yaw=90):          # bench, its cushion tied on
-            for y, z, s in ((.52, .16, 'woodPale'), (.52, -.16, 'wood')): brick(K, 0, z, 2.9, .28, y, y + .09, s, PLAIN, bottom=True)
-            for y in (.85, 1.18): brick(K, 0, -.38, 2.9, .09, y, y + .24, 'woodPale', PLAIN, bottom=True)
-            for x in (-1.15, 1.15): brick(K, x, -.05, .16, .7, 0, .52, 'iron', PLAIN); brick(K, x, -.42, .16, .12, 0, 1.45, 'iron', PLAIN)
-            if not FAR.on: K.box(-.6, .02, 1.0, .6, .61, .78, 'rose', PLAIN, cut=.07)
-        # a little tree in a tub. It has hung here so long that it grew round the corner, toward the sky
-        with K.at(3.1, 0, -14.9):
-            K.box(0, 0, 1.25, 1.25, 0, .95, 'sea', PLANKS, inset=-.08, cut=far(.05, 0)); K.quad((-.55, .97, .55), (.55, .97, .55), (.55, .97, -.55), (-.55, .97, -.55), 'woodDark'); T = [(0, .9, 0), (.05, 1.6, -.05), (0, 2.15, -.35), (-.05, 2.45, -.95), (0, 2.5, -1.7)]
-            for i, (a, b) in enumerate(zip(T, T[1:])): K.rod(a, b, .15 - .02 * i, 'woodDark', PLAIN, far(6, 3), .13 - .02 * i)
-            leaves(K, (0, 2.5, -2.15), .95, 52); leaves(K, (-.5, 2.2, -1.5), .55, 26)
-        # crates and a hand cart, roped to the paving
-        with K.at(.9, 0, -4.0, yaw=24): K.box(0, 0, .95, .95, 0, .85, 'woodPale', PLANKS, cut=far(.04, 0)); (not FAR.on) and [brick(K, x, .48, .1, .06, 0, .85, 'woodDark', PLAIN) for x in (-.42, .42)]
-        with K.at(.4, 0, -17.6, yaw=-12): K.box(0, 0, 1.1, .85, 0, .75, 'wood', PLANKS, cut=far(.04, 0)); K.box(.05, .02, .7, .6, .75, 1.3, 'woodPale', PLANKS, cut=far(.04, 0))
-        if not FAR.on: rope(K, (-.3, .35, -3.6), (.9, .92, -4), .045); rope(K, (.9, .92, -4), (2.0, .45, -4.3), .045)
-    if FAR.on: return
-    # and what hangs loose hangs straight down: a bucket, a wash line with cloth
-    a = (3.75, 9.2, 3.0); rope(K, a, (3.75, 7.9, 3.0), .035, n=4); K.turn(3.75, 3.0, [(.20, 7.2), (.30, 7.75), (.25, 7.72), (.16, 7.3), (0, 7.3)], 8, 'slate', PLAIN); K.rod((3.47, 7.72, 3.0), (3.75, 7.95, 3.0), .03, 'iron', PLAIN, 4); K.rod((4.03, 7.72, 3.0), (3.75, 7.95, 3.0), .03, 'iron', PLAIN, 4)
-    p, q = (-1.75, 13.75, 2.75), (1.75, 12.75, 2.75); rope(K, p, q, .035, .30, n=4)
-    for t, w, h, s in ((.18, .62, .95, 'cream'), (.40, .5, .7, 'rose'), (.60, .7, 1.1, 'cream'), (.82, .45, .62, 'slate')):
-        c = V(p).lerp(V(q), t) + Vector((0, -.30 * sin(t * pi), 0)); e = [(c.x - w / 2, c.y + w * .14, c.z), (c.x + w / 2, c.y - w * .14, c.z), (c.x + w * .44, c.y - h, c.z + .12), (c.x, c.y - h * 1.04, c.z + .02), (c.x - w * .46, c.y - h * .94, c.z + .14)]; K.face(e[::-1], s, PLAIN, moss=0); K.face([(x, y, z - .03) for x, y, z in e], s, PLAIN, moss=0)
+            for up in (3, 9, 15, L - .6) if not FAR.on else (): brick(K, s * (H2 - .24), -up, .66, .5, -.52, .70, 'iron', PLAIN)
+            for up in (9, L - .6) if not FAR.on else (): K.rod((s * (H2 - .24), .66, -up - .18), (s * (H2 - .24), .98, -up), .07, 'iron', PLAIN, 5); K.rod((s * (H2 - .24), .98, -up), (s * (H2 - .24), .66, -up + .18), .07, 'iron', PLAIN, 5)
 
 def ropes(K, k, x, hx, top): rope(K, (x, top - .3, 4.55), (hx, 9, .7), .17, .3); rope(K, (hx, 9.05, .72), (hx, 8.4, .60), .24, n=5); rope(K, (x, top + .68, 3.6), (hx, L - .55, .7), .17); rope(K, (x - k * .1, top + .66, 3.7), (x + k * 1.9, far(13.2, 12.4), 2.2), .15, 0)
 def weight(K, k, x):          # the weight that holds it all up: a boulder in a net

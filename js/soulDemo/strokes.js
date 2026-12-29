@@ -1,4 +1,4 @@
-// THE SOUL FIGHT, the water that Nell's oar throws: a streak that hangs behind the blade while she swings, and the crescent that flies on to the enemy.
+// THE SOUL FIGHT, the water that Nell's oar throws: a streak that hangs behind the blade while she swings, and the water balls she bats at the enemy.
 // Made once behind the loading screen. The streak is 2 x `keep` corners that are written anew while she swings, nothing else is sent.
 import * as THREE from 'three';
 import { WAVE } from '../data/soulBodies.js';
@@ -18,11 +18,16 @@ export function createStrokes(scene, { keep = 16, bolts = 4 } = {}) {
   const pos = new Float32Array(keep * 6), uv = new Float32Array(keep * 4), idx = [], g = new THREE.BufferGeometry(); for (let i = 0; i < keep; i++) { uv.set([i / (keep - 1), 0, i / (keep - 1), 1], i * 4); if (i) idx.push(i * 2 - 2, i * 2 - 1, i * 2 + 1, i * 2 - 2, i * 2 + 1, i * 2); }
   const P = new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage); g.setAttribute('position', P); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setIndex(idx); const u = colors(), streak = put(new THREE.Mesh(g, mat(u, 'varying vec2 q;void main(){q=uv;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}'))); streak.matrixAutoUpdate = false;
   let on = 0, fresh = true; const A = new THREE.Vector3(), B = new THREE.Vector3();
-  // ---------- the crescent: it lies in its own plane and flies along its z ----------
-  const n = 22, cp = [], cu = [], ci = []; for (let i = 0; i <= n; i++) { const k = i / n, w = (k - .5) * 2.5, thick = .05 + .40 * Math.sin(k * Math.PI) ** 1.3; for (const [r, y] of [[1 - thick, 0], [1 - thick * .5, .5], [1, 1]]) { cp.push(Math.sin(w) * r, y === .5 ? .07 * Math.sin(k * Math.PI) : 0, Math.cos(w) * r - .72); cu.push(.35 + .65 * Math.sin(k * Math.PI), y); } if (i) { const a = i * 3; for (const j of [0, 1]) ci.push(a - 3 + j, a - 2 + j, a + 1 + j, a - 3 + j, a + 1 + j, a + j); } }
-  const cg = new THREE.BufferGeometry(); cg.setAttribute('position', new THREE.Float32BufferAttribute(cp, 3)); cg.setAttribute('uv', new THREE.Float32BufferAttribute(cu, 2)); cg.setIndex(ci); const list = Array.from({ length: bolts }, () => { const u = colors(), m = put(new THREE.Mesh(cg, mat(u, 'varying vec2 q;void main(){q=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}'))); m.rotation.order = 'YXZ'; m.position.y = -60; m.scale.setScalar(.01); return { m, u }; });
+  // ---------- the water ball: it wobbles, and gets longer the faster it flies (its own z is the way it goes) ----------
+  const cg = new THREE.IcosahedronGeometry(1, 4), list = Array.from({ length: bolts }, () => { const u = { ...colors(), go: { value: 0 } }, m = put(new THREE.Mesh(cg, new THREE.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, toneMapped: false,
+    vertexShader: 'uniform float time,go;varying vec3 nn,vv,o;void main(){vec3 p=position;o=p;p*=1.+.07*sin(p.y*4.+time*11.)+.06*sin(p.x*5.-time*13.);p.z=p.z*(1.+go*.45)-go*.55*smoothstep(.2,-1.,p.z);p.xy*=1.-.12*go-.35*go*smoothstep(0.,-1.,o.z);nn=normalMatrix*normal;vec4 v=modelViewMatrix*vec4(p,1.);vv=-v.xyz;gl_Position=projectionMatrix*v;}',
+    fragmentShader: `uniform float time,a;uniform vec3 body,bright,light,vein;varying vec3 nn,vv,o;${NOISE}
+void main(){vec3 n=normalize(nn),v=normalize(vv);float f=clamp(dot(n,v),0.,1.),s=ns(vec2(o.x*3.+o.z*2.+time*3.,o.y*4.-time*2.));vec3 c=mix(bright,body,smoothstep(.35,.95,f));c=mix(c,light,smoothstep(.55,.72,s)*.55);c=mix(c,vein,smoothstep(.45,.22,f)*.85);
+c=mix(c,vec3(1.),smoothstep(.955,.975,dot(n,normalize(vec3(-.45,.62,.64)))));gl_FragColor=vec4(c,a*mix(.96,.86,f));
+#include <colorspace_fragment>
+}` }))); m.position.y = -60; return { m, u }; });
   return {
-    crescent: i => list[i],
+    ball: i => list[i],
     // on = 0..1, how much water the blade throws right now. blade(near, far) writes where it is
     step(dt, want, blade) {
       on += (want - on) * (1 - Math.exp(-dt * (want > on ? 30 : 9))); u.time.value += dt; u.a.value = on * .92; for (const c of list) c.u.time.value += dt; streak.visible = on > .02; if (!streak.visible) { fresh = true; return; } if (dt <= 0) return;

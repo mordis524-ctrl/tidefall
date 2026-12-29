@@ -34,7 +34,7 @@ export const STORE = {
 export const ROOMS = [TAVERN, STORE];
 export const spin = (h, x, z) => { const c = Math.cos(h.turn), n = Math.sin(h.turn); return [h.at[0] + x * c + z * n, h.at[1] - x * n + z * c]; };          // a spot of the room -> a spot of the land
 // for land.houses (js/data/houses.js)
-export const houseOf = r => ({ id: r.id, name: r.name, at: r.at, turn: r.turn, foot: r.foot, x: [r.walls[0].from, r.walls[0].to], z: [r.walls[0].at, r.walls[1].at], high: r.high, walls: r.walls, doors: r.walls.flatMap((w, i) => w.doors.map(([from, to]) => ({ wall: i, from, to, high: DOOR }))), noWeapons: true });
+export const houseOf = r => ({ id: r.id, name: r.name, at: r.at, turn: r.turn, foot: r.foot, x: [r.walls[0].from, r.walls[0].to], z: [r.walls[0].at, r.walls[1].at], high: r.high, walls: r.walls, doors: r.walls.flatMap((w, i) => w.doors.map(([from, to]) => ({ wall: i, from, to, high: DOOR }))), daylight: ['#dca45e', '#8f7086'] /* what one sees through the open door: warm evening, not a white square */, noWeapons: true });
 // what stops the feet, the jump and the camera: a wall is a core with a top and a wider slim one around it (js/data/villageHomes.js homeWalls)
 export function roomSolids(r) {
   const out = [], put = (x, z, w, d, more = {}) => { const [X, Z] = spin(r, x, z); out.push({ x: X, z: Z, w, d, yaw: r.turn, kind: 'room', ...more }); };

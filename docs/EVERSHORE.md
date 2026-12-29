@@ -40,6 +40,7 @@ Halfstorm in one piece, with a real saved hero: pier and opening, the island, th
 ## What is left (in this order, Dec 28, 4 pm; deadline: end of Tuesday, December 29)
 1. **He plays it,** then his fixes.
 2. **Done, Dec 28, his yes:** `newScreens`, `stillWater`, `lowBlade` and `freeSounds` are on in the demo (`ASKED`). **Still to ask, one question at a time:** may the title card of the branch evershore-title-card be used, and where? Souls and Pets in the pause menu and the Bag: the Soul Altar only works in the old town, so in the demo that page leads nowhere (pick: hide Souls, keep Pets, the Captain drops an egg).
+   **Dec 29:** `keepDress` (the Keep dressed) and `keepCrew` (the Captain's crew as its enemies) are on too. `softCliffs` waits for his FPS with and without it.
 3. **ChatGPT's pieces for Hoist: in** since Dec 28, late (`hoistPieces`, docs/HOIST.md, "His small pieces"). Back to the stand-ins: `&old=hoistPieces`.
 4. **The separate copy:** tools/evershore/copy.mjs, its three steps are at its top. Written, never run yet. It needs a new, empty, PUBLIC project on his GitHub (for example `evershore`), he makes it himself: one step at a time. Then push the copy there, he turns on Pages (branch main, folder root), and the link is https://mordis524-ctrl.github.io/<name>/.
 5. **The whole path once more** on the copy: `REPO=<copy> Q= node tools/evershore/path.mjs <folder>`, with and without `PAD=1`.

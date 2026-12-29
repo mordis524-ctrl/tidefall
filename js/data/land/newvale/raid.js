@@ -20,24 +20,27 @@ export const RAID = {
   walk: 1.35,                                      // how fast they walk up the sand, m/s
 };
 // THE CREW. x = where along the beach he comes out of the sea. wave = when. Nobody stands around in the water: each one comes up close to the shore when it is his turn (the owner, Dec 29).
+// A horde (the owner, Dec 29: "almost like zombie horde this"): 6, 7, 8, 9. The next group is out of the water before the last one is beaten.
 // wave 0 = two who never fight. They only come at the very end, put down what they carry and go home with the others.
+const group = (wave, of) => Object.entries(of).flatMap(([kind, at]) => at.map(x => ({ kind, wave, x })));
 export const CREW = [
-  { kind: 'tableBoy', wave: 1, x: -164 }, { kind: 'tableBoy', wave: 1, x: -157 }, { kind: 'tableBoy', wave: 1, x: -170 },
-  { kind: 'cook', wave: 2, x: -157.5 }, { kind: 'tableBoy', wave: 2, x: -161.5 }, { kind: 'tableBoy', wave: 2, x: -171 }, { kind: 'tableBoy', wave: 2, x: -153 },
-  { kind: 'cook', wave: 3, x: -171.5 }, { kind: 'harpooner', wave: 3, x: -165 }, { kind: 'tableBoy', wave: 3, x: -154 }, { kind: 'tableBoy', wave: 3, x: -160 },
-  { kind: 'harpooner', wave: 4, x: -154 }, { kind: 'tableBoy', wave: 4, x: -168 }, { kind: 'tableBoy', wave: 4, x: -151 }, { kind: 'tableBoy', wave: 4, x: -161 },
-  { kind: 'hauler', wave: 5, x: -171.5, takes: true }, { kind: 'cook', wave: 5, x: -164, guards: true }, { kind: 'tableBoy', wave: 5, x: -158 },
+  ...group(1, { tableBoy: [-164, -157, -170, -161, -174, -153] }),
+  ...group(2, { cook: [-157.5], tableBoy: [-161.5, -171, -153, -166, -174.5, -150] }),
+  ...group(3, { cook: [-171.5], harpooner: [-165], tableBoy: [-154, -160, -168, -175, -150.5, -162.5] }),
+  ...group(4, { cook: [-158], harpooner: [-154, -172], tableBoy: [-168, -151, -161, -164.5, -175, -156] }),
+  { kind: 'hauler', wave: 5, x: -171.5, takes: true }, { kind: 'cook', wave: 5, x: -164, guards: true }, ...group(5, { tableBoy: [-158, -153.5, -166.5] }),
   { kind: 'cook', wave: 0, x: -166.5 }, { kind: 'harpooner', wave: 0, x: -160.2 },
 ];
 // How one comes out of the sea: he starts where the ground is this deep, wholly under water, and is up after `seconds`. From `free` on one can hit him and he fights
-export const RISE = { deep: { tableBoy: -.9, cook: -.95, harpooner: -1.0, hauler: -1.15 }, seconds: { tableBoy: 1.3, cook: 1.7, harpooner: 1.7, hauler: 2.6 }, free: -.55, speed: { tableBoy: 1.7, cook: 1.3, harpooner: 1.45, hauler: 1.55 }, apart: 1.6 };
+export const RISE = { deep: { tableBoy: -.9, cook: -.95, harpooner: -1.0, hauler: -1.15 }, seconds: { tableBoy: 1.3, cook: 1.7, harpooner: 1.7, hauler: 2.6 }, free: -.55, speed: { tableBoy: 1.7, cook: 1.3, harpooner: 1.45, hauler: 1.55 }, apart: 1.5 };
 // The next ones come when only `left` are up, after a breath of `wait` seconds, or after `most` seconds whoever still stands. A low hero gets more time: [level, value], in between it slides
-export const WAVES = { left: 1, wait: [[5, 3], [8, 1.2]], most: [[5, 45], [9, 22]], grab: { left: 1, wait: 1.6 } };
+export const WAVES = { left: 3, wait: [[5, 1.2], [8, .5]], most: [[5, 34], [9, 18]], grab: { left: 1, wait: 1.2 } };
 export const forLevel = ([[a, x], [b, y]], level) => x + (y - x) * Math.min(1, Math.max(0, (level - a) / (b - a)));
 
 // ---------- the one they want: Tess, up on the south shoulder of the gate ----------
 export const TAKE = {
-  stand: [-13.6, -.1], net: [-12.2, 4.6], land: [-10.6, 6.2],          // gate meters: where she stands, where he is when her net falls on him, where she comes down
+  stand: [-13.6, -.1], throw: [-9.8, 10.2], edge: [-13.0, .75], land: [-11.7, 5.3],          // gate meters: where she stands, where he stops and throws his rope, the edge she is pulled to, where she comes down
+  rope: 2.7,                                       // this long is the rope he drags her on
   come: 1.9,                                       // how fast he walks to the wall. Until he has her, nothing hurts him
   speed: 1.2, stagger: .55, grip: .55,             // he walks this fast with her; a hit slows him this long; he lets go when this share of his health is left
   way: [[-174.4, 169.4], [-172.4, 173.6], [-171, 193]], lost: 191,       // to the sea. Beyond this z she is gone
@@ -59,7 +62,7 @@ export const HUNG = [[-12.6, 5.5, 1.75], [12.9, 5.5, 1.75]], BASKETS = [[11.9, -
 const near = n => Math.round(n * 1000) / 1000, turned = (p, w, d, dx = 0, dz = 0, top = 3, slim = false) => { const c = Math.cos(p.yaw), s = Math.sin(p.yaw), k = p.size || 1; return { kind: 'box', x: near(p.at[0] + (dx * c + dz * s) * k), z: near(p.at[1] + (-dx * s + dz * c) * k), w: w * k, d: d * k, yaw: p.yaw, top: near(ground(...p.at) + top * k), slim }; };
 export const wallOf = b => ({ x: b.at[0], z: b.at[1], w: BARRICADE.w * BARRICADE.size, d: BARRICADE.d * BARRICADE.size, yaw: b.yaw });
 
-// ---------- the street folds down INTO the village: its paving looks out to the beach while it hangs, so it can only lie down backwards. It needs a level cut through the low rim of the cove, with walls and a shut door at the end ----------
+// ---------- the drawbridge (called street in the code) folds down INTO the village: 20 m of it would lie across the beach otherwise, and its walking side looks out while it hangs. It needs a level cut through the low rim of the cove, with walls and a shut door at the end ----------
 export const STREET = { long: 20, half: 4.75, floor: G.h + .36, end: -20.4, seconds: 7.5, hinge: .35 };
 export const onStreet = (X, Z, m = 0) => { const [x, z] = toGate(X, Z); return Math.abs(x) < STREET.half + m && z < .6 + m && z > STREET.end - m; };
 function cut(X, Z) {
@@ -67,8 +70,6 @@ function cut(X, Z) {
   const ease = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); }, k = ease(6.9, 5.4, a) * ease(2.6, .2, z) * ease(STREET.end - 2.4, STREET.end - .8, z); return h + (STREET.floor - h) * k;
 }
 export const SPOT = { id: 'raid', name: 'The beach below the village', at: RAID.start, look: 0 };
-// what stands on the street once it lies there: three stalls, the little tree, barrels, the bench, crates (gate.py, panel): x, meters up the hanging street, w, d, height
-const THINGS = [[-3.0, 6, 2.2, 3.7, 1.4], [3.0, 10.9, 2.2, 3.7, 1.4], [-3.0, 15.6, 2.2, 3.7, 1.4], [3.1, 14.9, 1.3, 1.3, 1.2], [-.35, 12.7, .8, 3.0, 1], [3.1, 5.7, 2.2, 2.2, 1.3], [-3.35, 10.6, 1.1, 1.1, 1.3], [3.45, 17.6, 1.1, 1.1, 1.3], [.9, 4, 1.05, 1.05, .9], [.4, 17.6, 1.2, 1, 1.3]];
 // called by js/zones/newBellwake.js before the ground is worked out
 export function settleRaid(land) {
   land.roads = [...land.roads, { skin: 'path', w: 9.6, pts: [0, -7, -14, -20].map(z => fromGate(0, z)) }];          // no grass grows through the paving
@@ -79,16 +80,15 @@ export function settleRaid(land) {
   const box = (x, z, w, d, top, slim) => { const [X, Z] = fromGate(x, z); return { kind: 'box', x: near(X), z: near(Z), w, d, yaw: near(G.yaw), top: near(G.h + top), slim }; }, W = STREET.half + 1.35;
   land.solids = land.solids.filter(s => !(s.kind === 'box' && Math.abs(s.x + 188.977) < .01 && Math.abs(s.z - 149.338) < .01));          // the block that shut the gate: while the street hangs, js/land/newvale/raid/beach.js shuts it
   land.solids.push(...[-1, 1].map(k => box(k * W, -13.8, 2.4, 14.2, 7.6)), box(0, STREET.end - .4, 14, 1.8, 9), ...[-1, 1].map(k => box(k * GATE.post, .4, 1.3, 1.5, 25)));
-  for (const [x, up, w, d, top] of THINGS) land.solids.push(box(x, STREET.hinge - up, w, d, .36 + top, true));
   // the stall: counter, shelf wall, posts. The wreck: its two halves and the mast
   land.solids.push(turned(STALL, 3.3, 1.0, 0, 1.0, 1.05, true), turned(STALL, 3.9, .9, 0, -1.25, 2.6), ...[-1, 1].map(k => turned(STALL, .5, 2.8, k * 1.8, 0, 2.8)));
   land.solids.push(turned(WRECK, 3.1, 1.75, 1.8, 0, 2.2), turned(WRECK, 2.7, 2.5, -1.55, 0, 1.7), turned(WRECK, 3.7, 1.5, 0, -2.86, .5, true));
 }
-// The whole cove is shut in the finished grid. The street is opened again, for whoever gets past the ropes: room to its walls, its end and everything that stands on it
+// The whole cove is shut in the finished grid. The street is opened again, for whoever gets past the ropes: room to its walls and its end
 export function openStreet(H) {
   const { step, x0, z0, nx } = H, [ax, az] = fromGate(0, 0), R = 24; for (let j = Math.floor((az - R - z0) / step); j * step + z0 < az + R; j++) for (let i = Math.floor((ax - R - x0) / step); i * step + x0 < ax + R; i++) {
     const [x, z] = toGate(x0 + i * step, z0 + j * step); if (Math.abs(x) > STREET.half + .6 || z > 1.5 || z < STREET.end - .5) continue; let c = Math.min(STREET.half - Math.abs(x), z - STREET.end - 1.1); if (z > -1) c = Math.max(c, H.clear[j * nx + i]);
-    for (const [a, up, w, d] of THINGS) { const u = Math.max(Math.abs(x - a) - w / 2, 0), v = Math.max(Math.abs(z - STREET.hinge + up) - d / 2, 0); c = Math.min(c, u || v ? Math.hypot(u, v) - .1 : -.5); } H.clear[j * nx + i] = c;
+    H.clear[j * nx + i] = c;
   }
 }
 // the paving is ground to stand on, and nobody is helped over its walls (js/openCamera/jump.js)
@@ -98,5 +98,5 @@ export function layStreet(H) { const was = H.railed; H.railed = (x, z) => onStre
 // The owner's own clips (Dec 28: "That feels pretty good to me"). How it was made, and how to make the next one: branch `originals`, cutscenes/village-attack/JOB.md. It ends in black.
 // near = it is loaded as soon as one comes this close. wait = so many seconds of dusk at the most for a slow line, then the fight begins without it
 export const CLIP = { file: 'assets/video/halfstorm-raid.mp4', seconds: 11.5, near: 170, wait: 9 };
-export const CATCH = { seconds: 4.6 };          // the moment he pulls her down (gate meters → js/land/newvale/raid/index.js)
+export const CATCH = { seconds: 5.5, throw: 1.5, on: 1.95, tugs: [2.55, 3.05], yank: 3.55, down: 4.35 };          // the moment he pulls her down (js/land/newvale/raid/catch.js), seconds: the rope flies, it is round her, he pulls twice, he yanks, she hits the sand
 export const DUSK = { h: 20.15, seconds: 5, light: 1.12 };          // the evening of the village (DAY in js/data/land/hoist/look.js), a little brighter: it is a fight

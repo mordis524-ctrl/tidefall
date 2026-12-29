@@ -2,12 +2,14 @@
 // Heights come from ZONE.deep (js/zones/maps/newKeep.js, js/runs/deep/floors.js), the raising from js/land/lift.js. js/openCamera/index.js asks this file.
 import { createLift } from '../land/lift.js';
 import { sky, hemi, sun } from '../core.js';
-import { DEEP_AIR } from '../data/deepLooks.js';
+import { DEEP_AIR, DEEP_STONE as LOOK } from '../data/deepLooks.js';
 import { Color } from 'three';
 import { KEEP, DEEP } from '../data/openCamera.js';
 import { FALL } from '../data/openCombat.js';
 import { blocks } from '../kit/deep/solids.js';
 import { KNEE } from '../runs/deep/floors.js';
+import { NEW } from '../data/newLooks.js';
+const { createCrew } = NEW.keepCrew ? await import('../runs/deep/crew.js') : {};          // KEEPCREW
 
 export function deepPlace(game) {
   const { ZONE, renderer, scene, player, st, dungeon, enemies, G } = game, { deep } = ZONE, { L, me } = deep, P = player.position, SH = L.shaft; deep.hero = P; let lift = null;
@@ -36,7 +38,7 @@ export function deepPlace(game) {
   // ---------- the camera ----------
   const block = blocks(L), solid = (x, z, under, y) => Math.max(L.solid(x, z, y ?? from()), block(x, z, y ?? from())), ceiling = (x, z) => L.ceiling(x, z, me.y);
   const land = { solids: [], plants: [], start: ZONE.playerStart, farFog: null, dungeon: true };
-  const vale = { lift, land, parts: [], foes: null, root: null, lookFar: false, pace: () => 1, clearSeat() {}, clickAt: () => false, views: null };
+  const vale = { lift, land, parts: [], foes: null, root: null, lookFar: false, pace: () => 1, clearSeat() {}, clickAt: () => false, views: null }; createCrew?.(game, vale);
   const looks = dungeon.looks, step = looks.update; looks.update = function (dt, t) { for (const p of vale.parts) p.update?.(dt); return step.call(this, dt, t); };
   const scale = dungeon.moveScale; dungeon.moveScale = () => (scale?.() ?? 1) * vale.pace();
   const again = dungeon.start; dungeon.start = (...a) => { for (const p of vale.parts) p.reset?.(); return again(...a); };
@@ -47,7 +49,7 @@ export function deepPlace(game) {
   let may = null; const allowed = () => { const b = L.sideOf(P.x, P.z); return !may || b < 0 || may.has(b); }, leave = () => { const a = L.sideOf(P.x, P.z); may = a < 0 || !dungeon.passable ? null : L.reach(a, dungeon.passable); };
 
   // posts and pillars, and the columns the bosses raise: too thin to be a wall for the camera, but it may not stand in one of them
-  const inside = (x, y, z) => { for (const c of game.circles) if (c.r < 1.6 && y < me.y + DEEP.post && Math.abs(c.x - x) < 2.6 && Math.hypot(c.x - x, c.z - z) < c.r + .5) return true; for (const c of deep.solids) if (y < c.y + (c.tall || 1.4) && y > c.y - 1 && Math.abs(c.x - x) < 2 && Math.hypot(c.x - x, c.z - z) < c.r + .4) return true; return false; };
+  const inside = (x, y, z) => { for (const [a, h, b, r] of LOOK.ship) if ((a - x) ** 2 + (h - y) ** 2 + (b - z) ** 2 < r * r) return true; /* KEEPDRESS */ for (const c of game.circles) if (c.r < 1.6 && y < me.y + DEEP.post && Math.abs(c.x - x) < 2.6 && Math.hypot(c.x - x, c.z - z) < c.r + .5) return true; for (const c of deep.solids) if (y < c.y + (c.tall || 1.4) && y > c.y - 1 && Math.abs(c.x - x) < 2 && Math.hypot(c.x - x, c.z - z) < c.r + .4) return true; return false; };
 
   // ---------- what isn't drawn: rooms behind closed walls ----------
   // from every room or way: itself, what it leads to, and what one sees through the next door

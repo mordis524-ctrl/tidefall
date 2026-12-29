@@ -8,6 +8,7 @@
 //     doors: [{ wall: which of them, from, to, high }]   the doors to the outside
 //     noWeapons: true }              (js/places/calm.js: true unless it says false)
 export const HOUSE_VIEW = {
+  lowest: 1.75,                     // furniture up to this height never disappears (the owner, Dec 28: the shop's counter was gone when he came close)
   far: .80,                         // the camera stands this share of its normal way behind him
   low: 11, slope: .46, bend: .00105,        // and higher: looking all the way up it is still `low` degrees above him; the rest of his hand's way is squeezed in above that, so it never gets stuck
   settle: 2.6,                      // how quickly it moves to that place and back (share per second, soft)
