@@ -2,6 +2,7 @@
 // Built like Halfstorm (js/land/newvale/index.js) with its sky, sea, rock and trees, only for the camera behind the hero.
 //   ground.js  paving, walls, stairs     rock.js  cliffs     streets.js  houses, floats, washing, forge     ropes.js  the street that is hauled up, baskets     light.js  the hours of the day
 //   js/house/room.js  the tavern and the store     js/town/  its people, what they do all day and what they say about you (for any town)
+import { frameTime } from '../../graphics/frameTime.js';          // SPEED
 import * as THREE from 'three';
 import { renderer, sunDir, sky as oldSky } from '../../core.js';
 import { ZONE } from '../../world.js';
@@ -33,12 +34,12 @@ export function createHoist(env) {
   const roofs = createRoofs(H, land); let roofed = false; parts.push({ ready: () => roofed || !(streets.ready() && rooms.every(r => r.ready())) ? roofed : (root.traverse(o => { if (o.isMesh && !o.isInstancedMesh && !o.userData.ol && ROOFED.test(called(o, root))) roofs.learn(root, o); }), roofs.close(), H.roofs = roofs, roofed = true) });
   const review = params.has('play') && land.spots.find(s => s.id === params.get('spot')), tales = createTales({ root, H, rooms, streets, ropes, player: env.player }), town = createTown({ env, land, H, lift, clock: hours, data: TOWN, quests: { QUESTS, SCENES }, rooms: ROOMS, tools: { ropes, exits: tales.exits, things: tales.things, story: tales.story } }); parts.push(town.part);
   const stand = NEW.evershore ? createStand({ env, land, H, lift, calm: () => ropes.up < .02 || !H.bridgeAt?.(player.position.x, player.position.z) }) : null; if (stand) { const end = createEnding({ G, st, save: env.save, sfx: env.sfx, quiet: () => G.running && !town.story.talking && !G.open?.busy }); parts.push({ update: stand.update }, end); }   // EVERSHORE
-  let last = performance.now(), hudT = 0;
+  let last = frameTime.now, hudT = 0;
   const live = {
     land, H, lift, root, near, views, parts, town, hours, light, ropes, streets, bridges: [], people: [], story: town.story, foes: { live: [], update() {}, clear() {} }, look: views.look, struck: () => [], cast() {}, act: () => false, clickAt: (p, e) => town.clickAt(p, e), pace: () => 1, fall: () => false, hands: () => false, covered: () => !parts.some(p => p.ready && !p.ready()),
     update(dt) { for (const p of parts) p.update?.(dt, clock.value, player.position); if ((hudT -= dt) < 0) { hudT = .5; env.hud(G.open?.indoors?.here?.name || land.name); } },
     vista(cam) {
-      const now = performance.now(), dt = Math.min(.1, (now - last) / 1000); last = now; clock.value += dt; lift.update(dt); views.update(dt); shadeUniforms.shY.value = lift.heroY; hours.update(G.running && !G.paused ? dt : 0); light.set(hours.hour); streets.lampsNear(player.position, dt);
+      const now = frameTime.now, dt = Math.min(.1, (now - last) / 1000); last = now; clock.value += dt; lift.update(dt); views.update(dt); shadeUniforms.shY.value = lift.heroY; hours.update(G.running && !G.paused ? dt : 0); light.set(hours.hour); streets.lampsNear(player.position, dt);
       G.open?.settle(cam); kept.p.copy(cam.position); kept.q.copy(cam.quaternion); town.lens(cam); views.frame(cam); if (sky.petals) sky.petals.value = .5; for (const p of parts) p.frame?.(cam, dt, clock.value); town.frame(cam, dt);
     },
     restore(cam) { views.restore(cam); cam.position.copy(kept.p); cam.quaternion.copy(kept.q); cam.updateMatrixWorld(); }, cull() {}, pollDoors() {}, stream() {}, plain: () => town.plain(), waiting: () => parts.some(p => p.ready && !p.ready()), warm: () => [], frameScale: () => 1, lookout: () => 0, sway() {},

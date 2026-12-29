@@ -12,10 +12,10 @@ import { NEW } from '../data/newLooks.js';
 import { SHARP } from '../data/sharpness.js';
 
 const fragmentShader=`
-uniform sampler2D tDiffuse, zMap;
+uniform sampler2D tDiffuse, zMap, glowMap;
 uniform vec2 planes, pixel;
 uniform vec3 shade, light;
-uniform float contrast, saturation, ao, aoFar, rays;
+uniform float contrast, saturation, ao, aoFar, rays, glow;
 varying vec2 vUv;
 float metres(vec2 p) {
   float d=texture2D(zMap,p).r;
@@ -27,15 +27,17 @@ float contact(vec2 p,float z,vec2 stepUV) {
   vec2 w=1.-smoothstep(vec2(.45),vec2(1.35),abs(dz));
   return clamp(dot(clamp(dz*4.,-1.,1.),w)-.045,0.,1.);
 }
+// SPEED: the glow is laid over the picture here, not in a pass of its own (see createGlow below)
+vec3 seen(vec2 p){vec3 c=texture2D(tDiffuse,p).rgb;if(glow>0.){vec4 g=texture2D(glowMap,p);c+=g.rgb*g.a;}return c;}
 bool broken(vec3 c){float s=c.r+c.g+c.b;return !(s<1e4&&s>-1e4);}
 void main(){
-  vec3 c=texture2D(tDiffuse,vUv).rgb;
+  vec3 c=seen(vUv);
   // One broken pixel stays one pixel, and takes the color beside it. With smooth edges the rim of a ring or a glow can break single ones.
   if(broken(c)){
     vec3 n=vec3(0.);float k=0.;
     for(int i=0;i<8;i++){
       vec2 o=i<4?vec2(i<2?1.:-1.,mod(float(i),2.)*2.-1.):i<6?vec2(i==4?1.5:-1.5,0.):vec2(0.,i==6?1.5:-1.5);
-      vec3 q=texture2D(tDiffuse,vUv+pixel*o).rgb;if(!broken(q)){n+=q;k+=1.;}
+      vec3 q=seen(vUv+pixel*o);if(!broken(q)){n+=q;k+=1.;}
     }
     c=k>0.?n/k:shade;
   }
@@ -67,6 +69,17 @@ void main(){
   gl_FragColor=vec4(c,1.);
 }`;
 
+// SPEED (Dec 29): the bloom's last step laid the finished glow over the big picture. That picture has four samples for every dot, so this one step made the graphics card load all of them, write all of them and
+// boil them down again, colors and depth, a second time in every picture (at 2560 x 1305: about 300 MB moved for nothing). The color pass right after it reads the picture anyway: it adds the glow itself now, the same sum.
+function foldGlow(bloom){
+  const render=bloom.render,blend=bloom.blendMaterial,quad=bloom.fsQuad,draw=quad.render;
+  quad.render=function(r){if(this.material!==blend||bloom.renderToScreen)draw.call(this,r);};
+  bloom.render=function(renderer,write,read,...more){   // and nobody turns back to the big picture either: that alone would boil it down once more
+    const set=renderer.setRenderTarget;let done=false;
+    renderer.setRenderTarget=function(rt,...a){if(rt===read&&!done&&!bloom.renderToScreen){done=true;return;}return set.call(renderer,rt,...a);};
+    try{render.call(bloom,renderer,write,read,...more);}finally{renderer.setRenderTarget=set;}
+  };
+}
 export function gamePost(renderer,scene,camera,look) {
   const composer=new EffectComposer(renderer);
   // HERO MARK: a stencil beside the depth, so his outline knows where he is (js/fx/heroMark.js). No extra pass.
@@ -78,6 +91,7 @@ export function gamePost(renderer,scene,camera,look) {
   // One broken (NaN) pixel would spread through the glow's blur and turn the whole world black: drop it before the blur.
   const high0=bloom.materialHighPassFilter;
   high0.fragmentShader=high0.fragmentShader.replace('float v = luminance','float whole=texel.r+texel.g+texel.b; if(!(whole<1e4&&whole>-1e4))texel=vec4(0.,0.,0.,1.);\n\t\t\tfloat v = luminance');
+  if(look)foldGlow(bloom);
   composer.addPass(bloom);
   let grade;
   if(look) {
@@ -89,7 +103,7 @@ export function gamePost(renderer,scene,camera,look) {
     rt.depthTexture=new T.DepthTexture(rt.width,rt.height);
     if(NEW.heroMark){rt.depthTexture.format=T.DepthStencilFormat;rt.depthTexture.type=T.UnsignedInt248Type;}
     grade=new ShaderPass({
-      uniforms:{tDiffuse:{value:null},zMap:{value:null},planes:{value:new T.Vector2()},pixel:{value:new T.Vector2()},
+      uniforms:{tDiffuse:{value:null},zMap:{value:null},glowMap:{value:bloom.renderTargetsHorizontal[0].texture},glow:{value:0},planes:{value:new T.Vector2()},pixel:{value:new T.Vector2()},
         ao:{value:0},aoFar:{value:look.aoFar??1e6},rays:{value:0},shade:{value:new T.Color(look.grade.shadows)},
         light:{value:new T.Color(look.grade.highlights)},saturation:{value:look.grade.saturation},contrast:{value:look.grade.contrast}},
       vertexShader:'varying vec2 vUv; void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -108,7 +122,7 @@ export function gamePost(renderer,scene,camera,look) {
     composer.setPixelRatio((NEW.autoSharp?Math.min(full,Math.sqrt(SHARP.most/(innerWidth*innerHeight))):full)*share);
     composer.setSize(innerWidth,innerHeight);
     if(grade) grade.uniforms.pixel.value.set(1/Math.floor(composer.readBuffer.width),1/Math.floor(composer.readBuffer.height));
-    bloom.enabled=high;
+    bloom.enabled=high;if(grade)grade.uniforms.glow.value=high?1:0;
   }
   // closeUp (OPENING): the soft contact shade is measured for the high play camera; up close it draws ghost edges, so it rests
   const out={closeUp:false,outside(v){composer.insertPass(v.pass,1);out.veil=v;},veil:null/* HOUSES: what is not in the house he is in (js/house/dark.js) */,setSize:resize,share(k){if(k!==share){share=k;resize();}},get dots(){return [composer.readBuffer.width,composer.readBuffer.height];},render(){

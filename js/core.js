@@ -9,7 +9,10 @@ const H=18;
 const $=id=>document.getElementById(id);
 
 // ================= renderer & scene =================
-const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+// SPEED (Dec 29): in the demo everything is drawn into buffers with smooth edges of their own (js/graphics/post.js, js/title/night/), the canvas itself only gets one finished picture laid on it.
+// Its own four samples for every dot smoothed nothing any more, but the graphics card had to fill and boil them down in every picture.
+const onlyCopies=!!globalThis.tfOnlyEvershore||/[?&]evershore\b/.test(location.search);
+const renderer=new THREE.WebGLRenderer({antialias:!onlyCopies,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio,isTouch?1.5:2));
 renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
