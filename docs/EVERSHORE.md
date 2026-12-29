@@ -5,7 +5,7 @@ Halfstorm in one piece, with a real saved hero: pier and opening, the island, th
 
 | What | Where |
 |---|---|
-| Every word and number, which switches it turns on (`IN`), the three the owner still decides on (`ASKED`) | js/data/evershore.js |
+| Every word and number, which switches it turns on (`IN`), the ones he was asked about, all on (`ASKED`) | js/data/evershore.js |
 | The title stands in front of an empty shore, so it opens in seconds | js/evershore/titleZone.js, js/world.js |
 | **Roads between the places:** `travel.road(zone, spot)` saves and leaves, `hero.arrive` = the spot he comes out at. Portals, boats and map travel are off (`isUnlocked`) | js/travel.js, js/evershore/stand.js |
 | Closing the browser, or falling: back at the last calm place he stood (`hero.stand`) | js/evershore/stand.js |
@@ -38,7 +38,7 @@ Halfstorm in one piece, with a real saved hero: pier and opening, the island, th
 
 ## What is left (in this order, Dec 28, 4 pm; deadline: end of Tuesday, December 29)
 1. **He plays it,** then his fixes.
-2. **Ask him, one question at a time,** with Claude's pick: `newScreens` in (tidier, he likes the Bag; Spin moves to the right mouse button), `lowBlade` in (it mends the angle he didn't like), `freeSounds` after he has listened to free-sounds-test.html. Turn one on: `ASKED` in js/data/evershore.js. Then: may the title card of the branch evershore-title-card be used, and where? Souls and Pets in the pause menu and the Bag: the Soul Altar only works in the old town, so in the demo that page leads nowhere (pick: hide Souls, keep Pets, the Captain drops an egg).
+2. **Done, Dec 28, his yes:** `newScreens`, `stillWater`, `lowBlade` and `freeSounds` are on in the demo (`ASKED`). **Still to ask, one question at a time:** may the title card of the branch evershore-title-card be used, and where? Souls and Pets in the pause menu and the Bag: the Soul Altar only works in the old town, so in the demo that page leads nowhere (pick: hide Souls, keep Pets, the Captain drops an egg).
 3. **ChatGPT's pieces for Hoist** (wheel, rope basket, three stalls, flower boxes, maybe a crab), **here since Dec 28, 9:15 pm** (branch `originals`, folder hoist/): in if they look better. Never wait for them.
 4. **The separate copy:** tools/evershore/copy.mjs, its three steps are at its top. Written, never run yet. It needs a new, empty, PUBLIC project on his GitHub (for example `evershore`), he makes it himself: one step at a time. Then push the copy there, he turns on Pages (branch main, folder root), and the link is https://mordis524-ctrl.github.io/<name>/.
 5. **The whole path once more** on the copy: `REPO=<copy> Q= node tools/evershore/path.mjs <folder>`, with and without `PAD=1`.

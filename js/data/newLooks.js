@@ -91,7 +91,7 @@ export const NEW = {
   closeTalks: true,     // DEMO talks: closer, less empty ground, and the camera steps aside when a lamp stands in front of a face (js/quests/world.js, js/demo/talkView.js)
   closeGround: true,    // on by the owner's word (Dec 24, 8:12 am). Bellwake: the ground is sharp near the camera: fine grain, real tufts, little flowers and stones (js/bellwake/closeGround.js, numbers in js/data/closeGround.js)
   // sounds
-  freeSounds: false,    // FREESOUNDS: real recordings by Kenney (CC0) for steps, hits, coins, doors and menus (js/data/freeSounds.js, docs/FREE_SOUNDS.md). Not in nearAll. Waits for the owner: &new=freeSounds
+  freeSounds: true,     // on by the owner's word (Dec 28, 9:41 pm: "I want to turn on a bunch of new sounds"). The old ones: &old=freeSounds. FREESOUNDS: real recordings by Kenney (CC0) for steps, hits, coins, doors and menus (js/data/freeSounds.js, docs/FREE_SOUNDS.md)
   valeSounds: true,     // on by the owner's word (Dec 24). Bellwake: birds, wind and water, made in code (js/audio/ambience.js, numbers in js/data/ambience.js)
   // fighting
   twoHands: false,      // greatswords and warhammers are held and swung with both hands (numbers in js/data/twoHands.js)
@@ -135,13 +135,15 @@ export const NEW = {
   newKeep: false,       // NEWKEEP: the redesigned Drowned Keep, one deep shaft with halls around it (docs/NEWKEEP.md). Step 1, the shape in plain gray. Alone, only the Warrior. Turns on openKeep. Waits for the owner: ?play&zone=drownedKeep&lvl=6&new=nearAll,newKeep
   captainNear: false,   // THE CAPTAIN FROM BEHIND THE HERO: slower to read, four blows with four answers, a second half that changes the yard (js/data/captainNear.js, js/boss/captainNear.js). Turns on movingBosses and bossDeaths. Waits for the owner: together with openKeep
   nearAll: false,       // everything made for the camera behind the hero at once, for the owner's test: &new=nearAll. A single one off again: &new=nearAll&old=nearWarrior
+  keepDress: false,     // KEEPDRESS: the halls of the new Drowned Keep with everything the sea left in them, puddles and silt on the floors (tools/atelier/newkeep/dress.py, js/kit/deep/stone.js, docs/NEWKEEP.md). Turns on newKeep. Not in nearAll. Waits for the owner: ?play&zone=drownedKeep&lvl=6&new=nearAll,newKeep,keepDress
+  softCliffs: false,    // SOFTCLIFFS: walls of rock with a dark foot, a lit brow and cracks, and ground that climbs into them, stones and ferns at their feet: Halfstorm, Hoist, the Dandledown (js/land/softCliffs.js, numbers js/data/softCliffs.js, docs/SOFT_CLIFFS.md). Not in nearAll. Waits for the owner: &new=nearAll,softCliffs
   nearFoes: false,      // NEARFOES: Clockmane, the Pick-Me-Not and the small creatures of the Dandledown for the camera behind the hero: no black line around the big ones, new paint for Clockmane, a thin line in their own dark color around the small ones (js/fx/nearFoes.js, numbers js/data/nearFoes.js). Waits for the owner: &new=openCamera,nearFoes
-  newScreens: false,    // SCREENS: the fight screen that fades while exploring, and the full-screen Bag with the hero standing big, both for the camera behind the hero (js/screens/, numbers and words js/data/newScreens.js, docs/NEW_SCREENS.md). Not in nearAll. Turns on glassTide and dangerMarks. Waits for the owner: &new=nearAll,newScreens
+  newScreens: false,    // SCREENS: the fight screen that fades while exploring, and the full-screen Bag with the hero standing big, both for the camera behind the hero (js/screens/, numbers and words js/data/newScreens.js, docs/NEW_SCREENS.md). Turns on glassTide and dangerMarks. In nearAll (through stillWater) and in the demo since Dec 28, his yes
   controller: false,    // play with a controller (js/data/controller.js, js/controls/pad*.js)
   coopTown: false,      // two players start side by side in Applebell and go to the Keep and back together (js/coop/gate.js, js/demo/coopTown.js). Try it: ?demo&town
   quickDodge: false,    // DODGE: a quick flash out of the way instead of leaning back, for every class (js/fx/quickDodge.js, looks in js/data/quickDodge.js). Same distance, time and safety. Waits for the owner: &new=quickDodge
-  stillWater: false,    // STILL WATER: the owner's button signs on a PlayStation controller, and the Bag as dark, still water (his Look 1 of Dec 28). Turns on newScreens (js/ui/stillSigns.js, js/screens/stillBag.js, js/hud/stillStage.js, css/stillWater.css, docs/NEW_SCREENS.md). Waits for the owner
-  lowBlade: false,      // LOWBLADE: the new Warrior's lighter weapons point down at the same angle as his heavy ones when he stands, in the Bag and in the world (js/looks/stand.js, bodies: LOW_BODIES below). Not in nearAll. Waits for the owner: &new=nearAll,packHits,newScreens,lowBlade
+  stillWater: false,    // STILL WATER: the owner's button signs on a PlayStation controller, and the Bag as dark, still water (his Look 1 of Dec 28). Turns on newScreens (js/ui/stillSigns.js, js/screens/stillBag.js, js/hud/stillStage.js, css/stillWater.css, docs/NEW_SCREENS.md). In nearAll and in the demo since Dec 28, his yes
+  lowBlade: false,      // LOWBLADE: the new Warrior's lighter weapons point down at the same angle as his heavy ones when he stands, in the Bag and in the world (js/looks/stand.js, bodies: LOW_BODIES below). Not in nearAll. In the demo since Dec 28, his yes. Elsewhere: &new=nearAll,packHits,newScreens,lowBlade
   heroRuns: false,      // RUNS: the Rogue and the Warrior run in their own way, with one weapon, two, or a very big sword (js/looks/stand.js, clips by tools/blender-heroes/rig/runs.py). Waits for the owner: &new=heroRuns
   soulDemo: false,      // SOULDEMO: the soul fight, a small arena with Nell and Wick at the hero's side (js/soulDemo/, numbers and words js/data/soulDemo.js, docs/SOUL_DEMO.md). Works only there: ?play&zone=soulArena&lvl=10&new=soulDemo. Not in nearAll. Waits for the owner
   opening: false,       // OPENING (?zone=startIsland&opening): waking on the beach, js/opening/. Turns on abilityUnlocks too
@@ -162,14 +164,16 @@ export const NEW = {
   if (NEW.soulDemo && (P.get('zone') !== 'soulArena' || P.has('coop') || P.has('demo'))) NEW.soulDemo = false; if (NEW.soulDemo) NEW.openCamera = NEW.nearWarrior = NEW.packHits = NEW.lowBlade = true;   // SOULDEMO: today's Warrior, only in the arena, only alone
   if (NEW.packHits) NEW.oneHand = NEW.animeSwing = true;
   if (NEW.oneHand) NEW.trueHold = true;
-  if (NEW.nearAll) NEW.openCamera = NEW.nearWarrior = NEW.nearFoes = NEW.nearBloom = NEW.clearBlows = NEW.dangerMarks = NEW.openKeep = NEW.captainNear = true;
+  if (NEW.nearAll) NEW.openCamera = NEW.nearWarrior = NEW.nearFoes = NEW.nearBloom = NEW.clearBlows = NEW.dangerMarks = NEW.openKeep = NEW.captainNear = NEW.stillWater = true;
   if (NEW.villageHomes || NEW.playerBoat || NEW.tavernRoom) NEW.newBellwake = true;   // HOMES, OWNBOAT
   if (NEW.tavernRoom || NEW.hoist) NEW.townCalm = true;   // TOWNCALM
   if (P.has('coop')) NEW.villageRaid = false; if (NEW.villageRaid) NEW.newBellwake = true;   // RAID: alone only, for now
   if (NEW.hoist) NEW.newBellwake = true;   // HOIST: its quests lead out to the mill, the forest and the castle road
+  if (NEW.keepDress) NEW.newKeep = true;   // KEEPDRESS (stands before the line that decides about newKeep)
+  if (NEW.softCliffs) NEW.nearBloom = true;   // SOFTCLIFFS
   if (NEW.newBellwake) NEW.valeLife = NEW.openCamera = NEW.nearBloom = true;   // NEWVALE: made for the camera behind the hero, and with the finer grass, flowers and stone
   if (P.has('coop')) NEW.openKeep = NEW.captainNear = false;   // OPENCAM IN A DUNGEON: alone only. With the high camera its high walls would hide the rooms
-  if (P.has('coop') || P.has('demo') || (CREATOR && P.has('edit')) || P.has('horde')) NEW.newKeep = false; if (NEW.newKeep) NEW.openKeep = true;   // NEWKEEP
+  if (P.has('coop') || P.has('demo') || (CREATOR && P.has('edit')) || P.has('horde')) NEW.newKeep = NEW.keepDress = false; if (NEW.newKeep) NEW.openKeep = true;   // NEWKEEP
   if (NEW.openKeep) NEW.openCamera = NEW.demoKeep = true;
   if (NEW.openCamera) NEW.bloomland = NEW.windmill = NEW.controller = NEW.quickDodge = NEW.heroRuns = NEW.heroMark = NEW.softBuild = NEW.lightLand = NEW.autoSharp = true;   // OPENCAM
   if (NEW.soulDemo) NEW.bloomland = NEW.windmill = NEW.lightLand = NEW.newScreens = NEW.dangerMarks = false;   // SOULDEMO: nothing of the big lands

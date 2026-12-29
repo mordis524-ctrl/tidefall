@@ -10,15 +10,25 @@ Switch `soulDemo`, only in its arena. docs/SOUL_DEMO.md, "His second playtest".
 |---|---|---|---|---|
 | **The soul fight, with the lesson** | https://mordis524-ctrl.github.io/tidefall/?play&zone=soulArena&lvl=10&new=soulDemo&fps | 1. Can he read every button at a glance? 2. Did the lesson tell him what matters, too fast or too slow? 3. Does the screen take too much room? | signs 9, screen 8.5, lesson 8.5 | |
 
+## The cliffs and the Keep's halls, a better look (Dec 28, night), newest
+Switches `softCliffs` and `keepDress`, off for everybody. docs/SOFT_CLIFFS.md, docs/NEWKEEP.md "The halls dressed".
+
+| What | Link | Ask him | Claude's score | His answer |
+|---|---|---|---|---|
+| **1. Cliffs on Halfstorm.** Walk from the pier up the road, then on to the waterfall | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=10&new=nearAll,packHits,lowBlade,softCliffs&noarrival&fps | 1. Better than before? 2. FPS, and does it stay smooth? 3. Does he get stuck or into rock anywhere? | 8.3 (before 6). Speed: 5 to 15% more to draw | |
+| **2. Cliffs in the Dandledown** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll,packHits,lowBlade,softCliffs&noarrival&spot=shelfLow&fps | The same | 8.6 (before 6.5) | |
+| **3. The Drowned Keep, dressed** | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=6&new=nearAll,packHits,lowBlade,keepDress&fps | 1. Which hall is the weakest now? 2. Windows and puddles? 3. FPS at the Captain? 4. Anything in the way in a fight? | 8.3 (before 7.5) | |
+| **4. The whole demo with both on** | https://mordis524-ctrl.github.io/tidefall/?evershore&new=softCliffs,keepDress&fps | Should they be in the demo? | | |
+
 ## THE DEMO, start to finish (Dec 28)
 
 ## The Still water Bag and the owner's button signs (Dec 28, night), newest
-Switch `stillWater`, off for everybody and not in `nearAll`. docs/NEW_SCREENS.md, "Still water".
+Switch `stillWater`, on in the demo and in `nearAll` since Dec 28, his yes. docs/NEW_SCREENS.md, "Still water".
 
 | What | Link | Ask him | Claude's score | His answer |
 |---|---|---|---|---|
 | **1. The Bag full of weapons, and the signs in a fight.** With the PlayStation controller | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll,packHits,lowBlade,stillWater&noarrival&gear=all&fps | 1. Is this Look 1 as he pictured it? 2. Do the signs show PlayStation shapes by themselves? If not: Settings, Controller signs, PlayStation. 3. Can he read them quickly in a fight? 4. Does the Bag open without a hiccup? | Bag 9, signs 9 |  Dec 28, 9:06 pm: likes the menu, "looks pretty good". The weapons are odd: flat first, then they turn into the real one. To change, as a job of its own |
-| **2. The whole demo with it** | https://mordis524-ctrl.github.io/tidefall/?evershore&new=stillWater&fps | May it be on in the demo? | | |
+| **2. The whole demo with it** | https://mordis524-ctrl.github.io/tidefall/?evershore&fps | How does it feel in the real demo? | | May it be on: yes, Dec 28, 9:46 pm, with the lower blades and the recorded sounds |
 
 ## THE DEMO, start to finish (Dec 28), newest
 Switch `evershore`, off for everybody, its own address and its own heroes. docs/EVERSHORE.md.
@@ -37,7 +47,7 @@ Switch `villageRaid`, off for everybody and not in `nearAll`. docs/NEWBELLWAKE.m
 | Only the moment with Tess, to try it again | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=5&new=nearAll,packHits,lowBlade,villageRaid&spot=raid&noarrival&fps&raid=grab | | 8.5 | |
 
 ## Free recorded sounds: steps, hits, coins, doors, menus (Dec 28), newest
-Switch `freeSounds`, off for everybody and not in `nearAll`. docs/FREE_SOUNDS.md.
+Switch `freeSounds`, **on for everybody since Dec 28, his word.** The old sounds: `&old=freeSounds`. docs/FREE_SOUNDS.md.
 
 | What | Link | Ask him | Claude's score | His answer |
 |---|---|---|---|---|
@@ -69,7 +79,8 @@ Part of Halfstorm (switch `newBellwake`, off for everybody), no switch of its ow
 | What | Link | Ask him | Claude's score | His answer |
 |---|---|---|---|---|
 | **Walk in from the forest, up to the pool, and back out** | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=10&new=nearAll,packHits,newBellwake&spot=grotto&noarrival&fps | 1. Is the first look what you wanted? 2. Do the mushrooms look like mushrooms now? 3. Does the water look like water when it moves? 4. The sound: too loud, too soft? 5. FPS at the pool? 6. Is the tunnel dark enough? | Mushrooms 9, waterfall 8.5, first look 8.5 | Dec 28: "Perfect, that looks beautiful." It looked like one can go into the water. Fixed the same evening, next line |
-| **Second look: walk along the pool** | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=10&new=nearAll,packHits,newBellwake&spot=grotto&noarrival&fps | 1. Is it clear now that the water is not a way in? 2. Is the row of mushrooms too thick, or right? 3. FPS by the pool? | 9 | |
+| **Second look: walk along the pool** | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=10&new=nearAll,packHits,newBellwake&spot=grotto&noarrival&fps | 1. Is it clear now that the water is not a way in? 2. Is the row of mushrooms too thick, or right? 3. FPS by the pool? | 9 | Dec 28: "It looks way better in there. I love it. FPS stayed at 119 to 120." The water sounded like a spaceship going bloop. New sound, next line |
+| **The new water sound:** walk from the entrance to the pool and stand there | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=10&new=nearAll,packHits,newBellwake&spot=grotto&noarrival&fps | 1. Does it sound like a waterfall now? 2. Too loud, too soft? | by measuring only | |
 
 ## Inside houses: the camera, and no weapons in town (Dec 27, night), newest
 Switch `tavernRoom`, off for everybody and not in `nearAll`. Built after his first walk through the test tavern (his words are in the next section). Every weapon of the Warrior is in the Bag.

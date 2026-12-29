@@ -28,7 +28,7 @@ import { STONES, parseKey } from '../data/tidestones.js';
 import { FULL, full, itemCard, nowCard, setup } from '../screens/newBag.js';   // SCREENS: the full-screen Bag
 import { BAG_WORDS } from '../data/newScreens.js';
 import { STILL } from '../ui/stillSigns.js';   // STILL WATER: js/screens/stillBag.js
-import { calm, inHandCell, setupStill, socketRings } from '../screens/stillBag.js';
+import { calm, inHandCell, loadAhead, setupStill, socketRings } from '../screens/stillBag.js';
 import { padKeys } from '../controls/scheme.js';
 import { draggable, dropSpot } from '../ui/drag.js';   // DRAG (owner, Dec 20): weapons move between the Bag and the weapon slot by dragging
 
@@ -201,6 +201,6 @@ export function createBag(deps) {
   dropSpot(document.querySelector('#packTabs [data-tab=bag]'), ['worn', 'wornLeft']); dropSpot(document.querySelector('#packTabs [data-tab=stones]'), ['setStone']);   // DRAG: the tab names take drops too
 
   const api = { render, showTip, hideTip, close3d: view.dispose, view, settleGear, fresh, ctx, setTab(t) { tab = t; } };
-  setupStill(); const more = setup(api); if (more) { const was = api.render; api.render = render = () => { was(); more(); }; }   // SCREENS
+  setupStill(); loadAhead(view, st, deps.hero); const more = setup(api); if (more) { const was = api.render; api.render = render = () => { was(); more(); }; }   // SCREENS
   return api;
 }
