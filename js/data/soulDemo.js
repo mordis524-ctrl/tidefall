@@ -12,9 +12,9 @@ export const ARENA = {
 // side: -1 = left of the hero, 1 = right, always as the camera sees it. look, set, size: js/data/packPeople.js (a stand-in, for whoever has no body of his own yet)
 export const SOULS = {
   nell: { name: 'Nell', body: 'nell', side: -1,          // body = one of her own (js/data/soulBodies.js), nothing of the stand-in is loaded then
-    face: 'assets/ui/souls/nell.webp',
+    face: 'assets/ui/souls/nell.webp', flame: ['#0a4fa6', '#3fb4ff', '#dff6ff'],          // flame = the color their ultimate fills with on the screen: dark, light, heart. Two souls may share one
     paint: { deep: '#063f73', light: '#5fe3ea', rim: '#b8fff6' }, power: { id: 'wave', name: 'Wave Push' }, ultimate: { id: 'surge', name: 'Tidal Surge' }, number: { color: '#a8f4ff', outline: '#0b3a5c', size: 17 } },
-  wick: { name: 'Wick', look: 'oldman', set: 1, side: 1, size: .98, face: 'assets/ui/souls/wick.webp',
+  wick: { name: 'Wick', look: 'oldman', set: 1, side: 1, size: .98, face: 'assets/ui/souls/wick.webp', flame: ['#b4560a', '#ffb52e', '#fff3c4'],
     paint: { deep: '#7a3606', light: '#ffc445', rim: '#fff3c4' }, power: { id: 'ray', name: 'Golden Ray' }, ultimate: { id: 'beacon', name: 'Beacon' }, number: { color: '#ffe79a', outline: '#5a3208', size: 17 } },
 };
 export const PLACE = {
@@ -58,14 +58,16 @@ export const ORDERS = {
   back: { aside: 4.4, ahead: -1.6, away: 5 },          // and this far from every enemy
 };
 
-// ---------- the hero's own three abilities, and the marks that pay for them ----------
-export const MARKS = { most: 3, start: 3, light: .25, big: .5, dodge: 1 };          // a whole combo that lands = one mark, a dodge in the last moment = one mark, an ability = minus one
+// ---------- the hero's own three abilities, and the soul flames that pay for them (the owner, Dec 28: small flames, no gems) ----------
+// The flames are sparks of Nolan's OWN soul, never of the souls he collects. In the code they are still called marks
+export const MARKS = { most: 3, start: 3, limit: 8, light: .30, big: .60, dodge: 1 };          // most = how many he can hold at the beginning, limit = ever. A whole combo that lands lights a bit more than one, a dodge in the last moment one
+export const GIFT = { after: 1, at: [0, -2], high: 1.15, size: 1.5, near: 1.5, wait: 5, pull: 7, color: '#dfe9ff' };          // the one more flame he can find: after the second pack of crabs (waves count from 0). wait = then it comes to him by itself
 export const HERO = {
   rest: .22,                         // from the end of one ability to the next
   stop: { small: .06, big: .11 },    // the fight stands still this long when it lands. The camera never does
-  leap: { name: 'Breaker', range: 7.5, gap: .5, up: .30, hang: .09, fall: .13, high: 3.1, stay: .20, hits: 3.1, r: 3.7, knock: 9, stun: 1.0, high2: 1.5, seconds2: .55, crack: 3.6, lasts: 2.6 },          // high2 = how high small ones fly
-  dash: { name: 'Late Cut', long: 7.5, past: 3.2, most: 10, seconds: .20, wide: 1.35, wait: .42, hits: 2.7, knock: 3, stun: .6, safe: .34 },          // past = so far behind the one he means; wait = then all the cuts land at once
-  hang: { name: 'Hanging Blades', at: [.10, .23, .37], aside: 1.15, ahead: 2.6, nick: .35, hits: 1.35, r: 2.3, lasts: 7, one: .075, last: .7, knock: 5, stun: .5, size: 3.1 },          // three slashes; nick = what each does when it is drawn; one after the other when he sets them off. last = they go off alone, this much of it
+  leap: { name: 'Breaker', cost: 2, range: 7.5, gap: .5, up: .30, hang: .09, fall: .13, high: 3.1, stay: .20, hits: 4.4, r: 3.7, knock: 9, stun: 1.0, high2: 1.5, seconds2: .55, crack: 3.6, lasts: 2.6 },          // high2 = how high small ones fly
+  dash: { name: 'Late Cut', cost: 1, long: 7.5, past: 3.2, most: 10, seconds: .20, wide: 1.35, wait: .42, hits: 2.7, knock: 3, stun: .6, safe: .34 },          // past = so far behind the one he means; wait = then all the cuts land at once
+  hang: { name: 'Hanging Blades', cost: 3, at: [.10, .23, .37], aside: 1.15, ahead: 2.6, nick: .35, hits: 2.3, r: 2.3, lasts: 7, one: .075, last: .7, knock: 5, stun: .5, size: 3.1 },          // three slashes; nick = what each does when it is drawn; one after the other when he sets them off. last = they go off alone, this much of it
 };
 
 // ---------- the rings ----------
@@ -100,36 +102,31 @@ export const CLEAR = { giant: .78, harbor: .95, small: .92, warned: .62 };      
 export const COLORS = { sea: ['#0a4f8c', '#2fb7d9', '#e6ffff'], gold: ['#c4761a', '#ffc64a', '#fff6d0'], light: '#ffd873', hero: ['#2a1050', '#b06bff', '#ffffff'], sand: ['#e6c9a0', '#b98f6a', '#7d5a58'], warn: { ink: '#1a1230', danger: '#ff4a3c', edge: '#ffd2a0', safe: '#4ad0b0', safeEdge: '#c9fff0', bed: .42 } };
 
 // ---------- the buttons (the owner's list, Dec 27, 9:12 pm) ----------
-export const KEYS = { Mouse0: 'light', Mouse1: 'lock', Mouse2: 'leap', KeyE: 'dash', KeyQ: 'hang', Space: 'jump', ShiftLeft: 'dodge', Digit1: 'nellUlt', Digit2: 'wickUlt', Digit3: 'combo', KeyF: 'potion', KeyZ: 'attack', KeyX: 'guard', KeyC: 'back', KeyT: 'skip' };
-export const PAD = { west: 'light', south: 'jump', east: 'dodge', north: 'leap', r2: 'dash', l2: 'hang', l1: 'nellUlt', r1: 'wickUlt', r3: 'lock', l3: 'zoom', up: 'attack', left: 'guard', right: 'back', down: 'potion', start: 'pause', select: 'skip' };          // skip = the lesson of the first fight, nothing else
-export const ACTIONS = [['light', 'Attack'], ['leap', HERO.leap.name], ['dash', HERO.dash.name], ['hang', HERO.hang.name], ['nellUlt', 'Nell: Tidal Surge'], ['wickUlt', 'Wick: Beacon'], ['combo', 'Safe Harbor', 'keys'], ['attack', 'Souls: attack my target'], ['guard', 'Souls: guard me'], ['back', 'Souls: back off'], ['dodge', 'Dash'], ['jump', 'Jump'], ['potion', 'Potion'], ['lock', 'Lock on to an enemy'], ['zoom', 'Camera distance', 'pad']];
+export const KEYS = { Mouse0: 'light', Mouse1: 'lock', Mouse2: 'leap', KeyE: 'dash', KeyQ: 'hang', Space: 'jump', ShiftLeft: 'dodge', Digit1: 'nellUlt', Digit2: 'wickUlt', Digit3: 'combo', KeyF: 'potion', KeyZ: 'attack', KeyX: 'guard', KeyC: 'back' };
+export const PAD = { west: 'light', south: 'jump', east: 'dodge', north: 'leap', r2: 'dash', l2: 'hang', l1: 'nellUlt', r1: 'wickUlt', r3: 'lock', l3: 'zoom', up: 'attack', down: 'guard', left: 'back', right: 'potion', start: 'pause' };          // the orders as he says them out loud (the owner, Dec 28): up "attack with me", down "I need some help"
+export const ACTIONS = [['light', 'Attack'], ['leap', HERO.leap.name], ['dash', HERO.dash.name], ['hang', HERO.hang.name], ['nellUlt', 'Nell: Tidal Surge'], ['wickUlt', 'Wick: Beacon'], ['combo', 'Safe Harbor', 'keys'], ['attack', 'Souls: attack with me'], ['guard', 'Souls: help me'], ['back', 'Souls: get back'], ['dodge', 'Dash'], ['jump', 'Jump'], ['potion', 'Potion'], ['lock', 'Lock on to an enemy'], ['zoom', 'Camera distance', 'pad']];
 
 export const WORDS = {
-  start: 'Here they come', ogre: 'Grubbart', shield: `${HERO.leap.name} smashes his shield`, cracked: 'Crack!', broken: 'Shield broken!', again: 'He has a new shield', full: 'Both rings are full',
-  won: 'You won', lost: 'You fell', button: 'Fight again', time: 'Time', you: 'Your damage', souls: 'Nell and Wick', potion: 'Potion', combo: 'Safe Harbor',
-  setOff: 'Set them off', setOffSay: 'Press again: all three hit', gems: 'Each ability costs one gem', orders: 'Nell and Wick', attack: 'Attack', guard: 'Guard me', back: 'Back off',
+  start: 'Here they come', ogre: 'Grubbart', shield: `${HERO.leap.name} smashes his shield`, cracked: 'Crack!', broken: 'Shield broken!', again: 'He has a new shield',
+  won: 'You won', lost: 'You fell', button: 'Fight again', time: 'Time', you: 'Your damage', souls: 'Nell and Wick', combo: 'Safe Harbor', more: 'You can hold {n} flames now',
 };
+// what he says when he gives an order. Words on the screen until his voice is picked, then three takes of each (the owner's plan, Dec 28)
+export const SPOKEN = { attack: 'Attack with me!', guard: 'I need some help!', back: 'Get back!', seconds: 1.5 };
 
-// ---------- the fight screen: what each button does, in a few plain words (the owner, Dec 28) ----------
-export const SAYS = {
-  light: ['Attack', 'Hits fill gems'], leap: [HERO.leap.name, 'Jump up and smash the ground'], dash: [HERO.dash.name, 'Dash through them all'], hang: [HERO.hang.name, 'Three cuts wait in the air'],
-  dodge: ['Dodge', 'Get out of the red'], jump: ['Jump', 'Hit from the air'], potion: ['Potion', 'Drink it to heal'],
-  attack: ['Attack with me', 'Souls hit your target'], guard: ['Guard me', 'Souls protect you'], back: ['Back off', 'Souls rest and heal'],
-  nellUlt: [SOULS.nell.ultimate.name, 'Nell sends a giant wave'], wickUlt: [SOULS.wick.ultimate.name, 'Wick burns them with light'], combo: [ULTIMATES.harbor.name, 'Press both: Nell and Wick strike together'], comboKey: 'Nell and Wick strike together',
-};
-// the places on the screen, the same as on the controller. With keyboard and mouse everything stays where it is, and the keys stand there instead
-export const SPOTS = { left: { shoulder: ['l2', 'l1'], cross: ['up', 'left', 'right', 'down'] }, right: { shoulder: ['r2', 'r1'], cross: ['north', 'west', 'east', 'south'] } };
+// ---------- the fight screen (hud.js). Only what one needs: his abilities and flames on the right, his health and the two souls on the left ----------
+export const SCREEN = { rest: 2.5, hurt: .999 };          // it goes away this long after the last enemy. While he is hurt his health stays a little longer: below this share of it
+export const ABILITIES = ['dash', 'leap', 'hang'];          // from left to right: the cheapest first
 
-// ---------- the short lesson of the first fight. {light} = the sign of the button that does it. The fight goes on all the while, nothing in it is changed ----------
-// done: hits = so many blows that land, ability = one of the three, order = any order, dodge, combo
+// ---------- the lessons of the first fight (the owner, Dec 28). The game stands still while he reads, then he does it for real; the next one waits until he has ----------
+// Nell tells them. {light} = the sign of the button that does it. goal = the few words that stay while he tries. needs: foes = somebody to hit, ultimate = a flame that is full
 export const LESSON = {
-  saved: 'tf_soul_lesson', wait: 1.7, good: .8, bye: 2.4,          // seconds after the first crabs come, how long it stays green, and the last word
+  saved: 'tf_soul_lesson2', wait: 1.6, gap: 1.3, good: 1.0, calm: 3, safe: 1.0, hush: .35,          // seconds: before the first, between two, how long the goal stays green, how long it waits for a moment without a warning, nothing can hit him right after, the button sleeps so nobody skips by accident
+  who: 'nell',
   steps: [
-    { done: 'hits', times: 3, text: '{light} Hit the enemies', more: 'Your hits fill the purple gems.' },
-    { done: 'ability', text: '{leap} {dash} {hang} Use an ability', more: 'Each one costs one purple gem. Hit again to get gems back.' },
-    { done: 'order', text: '{attack} {guard} {back} Give Nell and Wick an order', more: '{attack} attack with me   {guard} guard me   {back} rest and heal' },
-    { done: 'dodge', text: '{dodge} Dodge', more: 'Red on the ground means a blow is coming. Get out of it in time.' },
-    { done: 'combo', text: 'Fill the rings around Nell and Wick', more: 'Every hit fills both. When they are full, press {combo} together.', moreKey: 'Every hit fills both. When they are full, press {combo}.' },
+    { done: 'flame', needs: 'foes', title: 'Light your flames', text: ['See those little silver flames? They’re sparks of your own soul, and every hit you land wakes them up.', 'Go hit something with {light} until one is lit.'], goal: '{light} Light a flame' },
+    { done: 'ability', needs: 'foes', title: 'Spend them', text: ['Your flames pay for your big moves. {dash} costs one, {leap} costs two, and {hang} costs three.', 'You’ve got enough for {dash}. Try it on one of them.'], goal: '{dash} Use an ability' },
+    { done: 'order', needs: 'foes', title: 'Tell us what you need', text: ['Wick and I are listening. {attack} and we attack with you, {guard} and we stay close to protect you, {back} and we get out of there and heal.', 'Give us an order.'], goal: '{attack} {guard} {back} Give an order' },
+    { done: 'ultimate', needs: 'ultimate', title: 'Let us loose', text: ['Look at the flames around our pictures. They’re full, and that means we’ve got something big ready.', '{nellUlt} is mine and {wickUlt} is Wick’s. Press both at once and we’ll do it together.'], goal: '{nellUlt} {wickUlt} Use an ultimate' },
   ],
-  end: 'That’s it. You know it all!', skip: '{skip} Skip the lesson', skipPad: '{skip} Skip the lesson (small button, upper left)', again: 'Show the lesson again',
+  go: 'Got it', skip: 'Skip the lessons', again: 'Show the lessons again', end: 'You’ve got it!',
 };

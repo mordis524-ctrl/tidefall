@@ -13,12 +13,13 @@ export function createRings(R = RINGS) {
   };
   return me;
 }
-// The marks: his sword fills them, his abilities use them, one each. No cooldowns, so nobody can spam: whoever doesn't hit has nothing to spend.
-//   const m = createCharges();   m.hit('light'|'big')   m.dodge()   m.use() -> true if there was one   m.v = 0..3   m.whole = full ones
+// The marks (on the screen: his soul flames): his sword lights them, his abilities use them, one to three each. No cooldowns, so nobody can spam: whoever doesn't hit has nothing to spend.
+//   const m = createCharges();   m.hit('light'|'big')   m.dodge()   m.use(2) -> true if there were two   m.v = 0..most   m.whole = full ones   m.grow() = he can hold one more, and it is lit
 export function createCharges(R = MARKS) {
   const me = {
-    v: R.start, get whole() { return Math.floor(me.v + 1e-6); }, add(k) { me.v = Math.min(R.most, me.v + k); },
-    hit(kind) { me.add(kind === 'big' ? R.big : R.light); }, dodge() { me.add(R.dodge); }, use() { if (me.whole < 1) return false; me.v = Math.max(0, me.v - 1); return true; }, reset() { me.v = R.start; },
+    v: R.start, most: R.most, get whole() { return Math.floor(me.v + 1e-6); }, add(k) { me.v = Math.min(me.most, me.v + k); },
+    hit(kind) { me.add(kind === 'big' ? R.big : R.light); }, dodge() { me.add(R.dodge); }, use(n = 1) { if (me.whole < n) return false; me.v = Math.max(0, me.v - n); return true; },
+    grow() { if (me.most >= R.limit) return false; me.most++; me.add(1); return true; }, reset() { me.v = R.start; me.most = R.most; },
   };
   return me;
 }

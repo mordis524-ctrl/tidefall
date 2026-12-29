@@ -19,6 +19,16 @@ The owner's plan of Dec 27, 2026: is it fun to fight with two souls at your side
 
 **Not built yet, his order:** step 2 = a second power for each soul (one a heal or a shield), a personality (Protector, Fighter, Careful) and up to three rules like "heal me below 30%". After that the choice of two versions when an ability levels up. The butterfly needs another button than L1 if these buttons go into the whole game.
 
+## The clean screen, soul flames and lessons that pause (Dec 28, late, built after his third look; this comes before everything older below)
+**What he said:** far too much on the screen. The abilities and what pays for them are great, but no gems and nothing watery: little soul flames. Teach it, don't write it all over the screen. The game must stand still while one reads. Pattern: Tales of Arise (only how it is arranged).
+- **Not every soul is someone who drowned** (his correction). Some did, like Nell.
+- **Soul flames** (`MARKS`, in the code still marks): sparks of Nolan's OWN soul, so he never burns somebody he collected. Late Cut 1, Breaker 2, Hanging Blades 3 (`cost`). Starts with 3, `limit` 8. Later more from levels, rare finds, bosses, and moves for 4 or 5. In the arena: one more after the second pack (gift.js), gone again with the next fight. Breaker 3.1 to 4.4 hits, a hanging blade 1.35 to 2.3, a whole combo 1.2 flames.
+- **Screen** (hud.js): right the three marbles, left the souls and his health. The potion only while he is hurt. All of it goes 2.5 s after the fight, unless Settings says always on. The big flame around a picture = the ring of before (`flame` in SOULS = its three colors). Shapes: flameShape.js, masks, no ids.
+- **Lessons** (lesson.js, `LESSON`): flames, abilities, orders, ultimates. `G.paused` while he reads, never in the middle of a blow if it can wait, a second of safety afterward. Saved as `tf_soul_lesson2`. **With a friend a lesson must never open** (it can't stand still for one of two); the Controls page is for everybody.
+- **Orders as he says them** (`SPOKEN`): up "Attack with me!", down "I need some help!", left "Get back!", potion right. Words now, his recorded voice later, three takes each.
+- **Not built, his order:** Nolan's voice, then a scene of about 2 seconds for ONE ultimate (camera in, big pose, hit), never stopping a friend's game.
+- **Claude's scores:** screen 9, lessons 9, flames 8.5, the marbles 8 (drawn in CSS; sculpted ones like the class buttons would be better).
+
 ## His second playtest (Dec 28, 7:24 pm), and the screen he can read, built the same night
 **What he said:** pretty fun, but he couldn't tell what the button pictures meant and what was important. He approved a list of six; all of it is built and waits for his next try. **The fight itself is untouched** (no number, no enemy, no move).
 - **Why the pictures were black:** each took its color from a `url(#paint)`, and all with the same id. The first one on the page was hidden, so every other one turned black. The signs now have flat colors only. Never bring ids back.
@@ -54,8 +64,10 @@ The owner's plan of Dec 27, 2026: is it fun to fight with two souls at your side
 | Nell and Wick, how they fight | souls.js. Wick is still a stand-in out of the free people pack |
 | Nell's body, paint, wave, water of the oar | soulBody.js, soulPaint.js, nellWave.js, strokes.js, numbers in js/data/soulBodies.js |
 | Crabs and ogre | foes.js. Barrel crab, and the Frost Troll's body in summer colors with a new shield |
-| Rings, buttons, the big L1 + R1, the board at the end | hud.js |
-| The lesson of the first fight | lesson.js |
+| Everything on the screen, the tips, the board at the end | hud.js, flameShape.js |
+| The lessons of the first fight | lesson.js |
+| The fourth soul flame | gift.js |
+| Controls in the pause menu | js/ui/controlsPage.js |
 
 Shared files, tagged `SOULDEMO`, nothing changes without the switch: js/openCamera/hands.js and buttons.js (one line each), js/data/openCamera.js, js/world.js, js/game/start.js, js/data/newLooks.js. **His swings, his dodge and the camera are untouched.**
 

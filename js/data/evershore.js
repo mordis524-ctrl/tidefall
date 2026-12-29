@@ -13,7 +13,7 @@ export const DEMO = {
   },
 };
 // Which switches it turns on (js/data/newLooks.js). The ones he was asked about have a line of their own: true = in the demo
-export const IN = ['nearAll', 'packHits', 'newBellwake', 'villageRaid', 'hoist', 'newKeep', 'abilityUnlocks', 'mistraluneNear' /* his finer body: he is 15 m tall now */];
+export const IN = ['nearAll', 'packHits', 'newBellwake', 'villageRaid', 'hoist', 'hoistPieces', 'newKeep', 'abilityUnlocks', 'mistraluneNear' /* his finer body: he is 15 m tall now */];
 export const ASKED = { newScreens: true, stillWater: true, lowBlade: true, freeSounds: true };          // the owner said yes to all four, Dec 28
 
 // ---------- the Keep's door on top of the cliff ----------

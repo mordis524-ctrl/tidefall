@@ -54,6 +54,15 @@ Folder: `assets/models/packs/village/`. Use: `V.make(name)` in js/packs/village.
 | cheese | 0.3 x 0.3 x 0.1 | 76 |  | furniture.glb |
 | fish_plate | 0.4 x 0.4 x 0.1 | 240 |  | furniture.glb |
 | stew | 0.3 x 0.3 x 0.1 | 92 |  | furniture.glb |
+| Base | 2.1 x 2.1 x 0.3 | 1,136 | own, Hoist's big wheel: stands still | hoist.glb |
+| Turn | 5.2 x 5.2 x 1.5 | 5,758 | own, Hoist's big wheel: goes around | hoist.glb |
+| StallFish | 2.6 x 1.7 x 2.9 | 4,304 | market stall, js/land/hoist/pieces.js | hoist.glb |
+| StallFood | 2.6 x 1.7 x 2.8 | 4,970 | market stall with bread and fruit, js/land/hoist/pieces.js | hoist.glb |
+| StallSea | 2.6 x 1.7 x 3.0 | 4,532 | market stall with shells and buoys, js/land/hoist/pieces.js | hoist.glb |
+| RopeBasket | 1.2 x 1.2 x 1.7 | 1,498 | js/land/hoist/pieces.js | hoist.glb |
+| FlowersA | 0.8 x 0.6 x 0.8 | 1,154 | flower tub, js/land/hoist/pieces.js | hoist.glb |
+| FlowersB | 0.8 x 0.6 x 0.8 | 1,190 | flower tub, js/land/hoist/pieces.js | hoist.glb |
+| FlowersC | 0.8 x 0.6 x 0.8 | 1,110 | flower box, js/land/hoist/pieces.js | hoist.glb |
 | balcony | 3.4 x 1.4 x 2.4 | 1,300 | homes kit | homes.glb |
 | door | 1.2 x 0.2 x 2.5 | 228 | homes kit | homes.glb |
 | ground1 | 6.7 x 5.7 x 3.0 | 2,660 | homes kit: plaster | homes.glb |
