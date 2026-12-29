@@ -17,6 +17,6 @@ The owner's Meshy body (Dec 29, 2026), rigged and dressed by Claude. He sets the
 - **End:** a hand on his heart, a bow, the candles go out one after the other, the front one last, when the water closes over him.
 - **Repairs on the raw body:** darker crown, barnacles gray-green instead of white, weed over the holes in the shoulder, five new pieces of silverware, the tallest candle at the front center.
 - **Not decided, off:** `captainCandles` = his candles go out one by one as he loses health.
-- **Checked by script:** a pretend player wins in 88 to 100 s with the old and the new one (3 fights each); built too late: 4 with and without him (the Bag's); 125 draw calls and 601,000 triangles in his room (before 128 and 578,000); cloth, flames and chain .22 ms a picture.
+- **Checked by script:** a pretend player fought the old one 7 times (7 won) and the new one 8 times (7 won, 1 lost), 86 to 100 s with either; built too late: 4 with and without him (the Bag's); 125 draw calls and 601,000 triangles in his room (before 128 and 578,000); cloth, flames and chain .22 ms a picture.
 - **Weak:** the cape can cut a little into his arm when he swings hard. In the old yard he still climbs over the wall in the old way. Two players: not looked at.
 - **Mind:** cloth and flames only move in pictures that are really drawn. In tools/speed/harness.mjs use `step(n, true)` before you judge them.

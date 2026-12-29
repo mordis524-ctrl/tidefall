@@ -16,7 +16,6 @@ import { DEEP_AIR } from '../../data/deepLooks.js';
 import { BOSS_KITS } from '../../data/bossKits.js';
 import { ACTS } from '../../data/bossEntrances.js';
 import { TIMES } from '../../boss/acts/captainHost.js';
-import { NEW } from '../../data/newLooks.js';
 import { runSeed } from '../../runs/runPicker.js';
 
 const STONE = await loadKeep();          // behind the loading screen, this file is only asked for with the switch
