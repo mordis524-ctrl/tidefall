@@ -1,9 +1,9 @@
 # The home island (switch `homeIsland`, off for everybody)
-Nolan's little island with the broken lighthouse, where the game begins. A zone of its own, made for the camera behind the hero. **Step 1 of 3, the shape, is built (Dec 29). It waits for the owner's walk.** The old start island (`startIsland`) stays as it is.
+Nolan's little island with the broken lighthouse, where the game begins. A zone of its own, made for the camera behind the hero. **Step 1 of 3, the shape, is built and walked by the owner (Dec 29): "It looks good, I love that."** The old start island (`startIsland`) stays as it is.
 
 **To play:** `?play&zone=homeIsland&lvl=1&new=nearAll,packHits,lowBlade,homeIsland`. `&spot=<id>` starts somewhere else: `home`, `top`, `beach`, `raft`, `cove`, `lookout`, `pool`, `tongue`, `end`.
 
-What happens here: the story document, "The three days on the island" and "The North Land Lighthouse". **Why the old rocks lie the way they do stands only there. Nothing in the game and no file in this public project explains it.**
+What happens here: the story document, "The three days on the island" and "The North Land Lighthouse". **Why the old rocks lie the way they do stands only there. Nothing in the game and no file in this public project explains it.** The owner, Dec 29: players may see that something tall came down there. Why, and whose it was, stays unsaid.
 
 ## The three steps (his go, Dec 29, 0:56 am)
 1. **The shape:** beach, lighthouse, ring of old walls, crab arch, ways. Done.
@@ -26,17 +26,20 @@ What happens here: the story document, "The three days on the island" and "The N
 | The shape, all heights and ways | js/data/land/northland/shape.js. After a change: `node tools/land/bakeNorth.mjs` |
 | The lighthouse as something to climb. Exact numbers instead of the half meter grid, because the platform hangs over the stair in the west | js/data/land/northland/tower.js |
 | What stands where, what is solid, trees | js/data/land/northland/things.js |
+| More broken stone (his wish, Dec 29): 6 more old walls, 4 curved pieces of tower (one a ring to walk through), 16 loose blocks | what and where, and what is solid: js/data/land/northland/fallen.js. Built from single blocks: js/land/northland/fallen.js |
 | Colors: pale rock, sea green | js/data/land/northland/colors.js |
 | Pictures | js/land/northland/: index.js, ground.js, pieces.js (the lamp fades while it stands between him and the camera). Sky, sea, cliffs and trees are Halfstorm's |
-| ChatGPT's pieces, 24 files of 30 MB in one of 2.7 MB, no triangle taken away | assets/models/blender/northland/, made by tools/atelier/packs/northland.mjs. Originals: branch `originals`, startisland/ |
+| ChatGPT's pieces, 24 files of 30 MB in one of 3.1 MB, no triangle taken away | assets/models/blender/northland/, made by tools/atelier/packs/northland.mjs. Originals: branch `originals`, startisland/ |
 
 **For any land since today:** `createRocks`, `createCliffs` and `walledBy` take a land's own list of cliffs, `rockColors` its own rock colors.
 
 ## Checks
-`WALK=1 node tools/open/homeIsland.mjs <folder>`: every way on foot, the stair up, around the lamp and down, 400 pushes and jumps against rocks, arch and lighthouse: nobody inside, nobody stuck. `tools/speed/built.mjs`: only the Bag's four late ones. 650,000 triangles in the heaviest view. Halfstorm compared before and after, the same to the last number.
+`WALK=1 node tools/open/homeIsland.mjs <folder>`: every way on foot, the stair up, around the lamp and down, 400 pushes and jumps against rocks, arch and lighthouse: nobody inside, nobody stuck. `tools/speed/built.mjs`: only the Bag's four late ones. 676,000 triangles in the heaviest view (655,000 before the new walls). Halfstorm compared before and after, the same to the last number.
 **Not checked:** real FPS, a controller, a person.
 
 ## Weak
-- The old walls look like smooth boulders with pillows on them (5.5). ChatGPT is to sculpt them and the old steps again, these stand in.
+- The curved pieces have cleaner blocks than ChatGPT's walls beside them. In the ring the camera sees its roof from below.
+- The old walls: sculpted again by ChatGPT and in since Dec 29, afternoon (8.5 in the game, the boulders before 5.5). Their blocks lie a little too neatly. Rules: only three broken arches (OldWall_F), every second wall of a kind is mirrored (`OTHER` and the last value in `OLDWALLS`), low ends are really low (`STEPS`), the cream edges have a color of their own (`PIECE.cream`).
+- Whoever jumps onto a wall slides off it, as with every rock in every land (js/openCamera/jump.js). On the way down he passes through the stone.
 - The door of the lighthouse is shut, the inside comes in step 2. The tops of the two rocks beside the arch can't be reached on foot.
 - The hero is still the Warrior with his sword. Nolan's model is on `originals`.

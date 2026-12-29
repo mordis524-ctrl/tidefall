@@ -5,6 +5,14 @@
 The owner's plan of Dec 27, 2026: is it fun to fight with two souls at your side? One flat arena, three crabs, three more, then an ogre with a shield. Alone, only the Warrior. No hero is ever saved there.
 **Not built, on purpose:** leveling, kept powers, evolution, Soul Chart, skill tree, new weapons, charms, co-op, voices. The name **The Last Voyage** stays free for a later moment in the story.
 
+## New direction (the owner's idea, Dec 29, 1:36 pm; not final, nothing built). If he says go, it replaces the fighting partners below
+The demo's combat with the hero alone feels better to him than the fight with partners: too much to manage. A deep dive on party members is still coming, read it first.
+- **His idea:** a spirit you equip gives you one passive, one ability and one ultimate. It comes out only when you call it. Bumpers = ultimates, triggers = the spirits' abilities, plus the sword and two good abilities of the hero's own. Two spirits, both ultimates together still fuse. Or only one spirit, and the spirit grid fuses the ultimates.
+- **Claude's picks, he hasn't confirmed them:** two spirits, Nell first and alone on the left side. L2/R2 = left/right ability, L1/R1 = left/right ultimate, L1 + R1 = fused. Triangle = Breaker, dodge and then Triangle = Late Cut. Nell: L2 Healing Wave, L1 Tidal Surge (she still jumps in front of him, he loves that), passive = a whole sword combo ends in a small wave that pushes enemies back.
+- **Falls away then:** following, fighting alone, life bars and orders of the spirits.
+- **To solve when it is built:** everything in js/soulDemo/ thinks the ground is flat (y = 0) and asks the arena's own enemies (`D.foes`). In the lands: `groundY`, js/land/foes/foes.js, the Keep's `G.crew`. L1 was kept free for the blue butterfly, and the demo has the potion on R1, his ultimate on R2 and "hold for more" on L2, so the demo's buttons change.
+- **His rules (Dec 29, 1:08 pm):** every spirit is built the same way, for hills from the start, never only for flat ground. In towns they don't trail behind him or vanish, they wait somewhere he can talk to them (for the demo vanishing would be okay).
+
 ## His first playtest (Dec 27, 9:04 pm), and step 1, built the same night
 **What he said:** the souls' animation felt okay. The hero is boring with one attack and one ability, and the slash has no impact ("a shitty one"). He wants 2 to 3 abilities of the hero's own that he levels up. Smarter enemies and smarter souls. Life bars for the souls. Orders on the D-pad (back up, keep attacking, defend). Before a fight one sets how each soul behaves, with a few choices like "heal me below 30%". Something has to stop spamming. The hero no longer casts the souls' powers; their ultimates stay. A sign that the combo is ready, like lightning touching between the two. His idea for the buttons: bumpers = ultimates, trigger + Triangle or Circle = the other two abilities.
 

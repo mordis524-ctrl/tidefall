@@ -21,7 +21,7 @@ export const NEW = {
   captain: true,        // The Drowned Captain, his anchor and lantern
   captainFine: true,    // on by the owner's word (Dec 26, 2:25 pm: "I think he's perfect"). THE CAPTAIN UP CLOSE: ChatGPT's finer sculpt of him, his anchor and his lantern (Dec 26). Same bones, moves and seconds. Looks only, his fight for the close camera is `captainNear`. The one before: &old=captainFine on a game link
   newCaptain: false,    // NEWCAPTAIN: the owner's Meshy Captain (Dec 29): candle crown, tablecloth cape, a new anchor, all his moves, a new entrance and end. His fight and its numbers stay. Waits for the owner (docs/NEWCAPTAIN.md)
-  captainCandles: false, // his candles go out one by one as he loses health. An idea, the owner hasn't decided
+  captainCandles: true,  // his candles go out one by one as he loses health (the owner, Dec 29: yes). Only with `newCaptain`. As before: &old=captainCandles
   iceTroll: true,       // The Frost Troll and his hammer
   emberTyrant: true,    // The Forge Tyrant and his hammer
   brasscap: true,       // world boss
@@ -151,6 +151,7 @@ export const NEW = {
   quickDodge: false,    // DODGE: a quick flash out of the way instead of leaning back, for every class (js/fx/quickDodge.js, looks in js/data/quickDodge.js). Same distance, time and safety. Waits for the owner: &new=quickDodge
   stillWater: false,    // STILL WATER: the owner's button signs on a PlayStation controller, and the Bag as dark, still water (his Look 1 of Dec 28). Turns on newScreens (js/ui/stillSigns.js, js/screens/stillBag.js, js/hud/stillStage.js, css/stillWater.css, docs/NEW_SCREENS.md). In nearAll and in the demo since Dec 28, his yes
   lowBlade: false,      // LOWBLADE: the new Warrior's lighter weapons point down at the same angle as his heavy ones when he stands, in the Bag and in the world (js/looks/stand.js, bodies: LOW_BODIES below). Not in nearAll. In the demo since Dec 28, his yes. Elsewhere: &new=nearAll,packHits,newScreens,lowBlade
+  dashHit: false,       // DASHHIT: an attack at somebody a few steps away begins with a dash up to him (DASHHIT in js/data/openCombat.js, js/openCamera/fight.js). Only with the camera behind the hero. Not in nearAll. Waits for the owner, who compares: ?play&zone=bloomland&lvl=14&new=nearAll,packHits,lowBlade,stillWater,dashHit&noarrival&gear=all&fps
   heroRuns: false,      // RUNS: the Rogue and the Warrior run in their own way, with one weapon, two, or a very big sword (js/looks/stand.js, clips by tools/blender-heroes/rig/runs.py). Waits for the owner: &new=heroRuns
   soulDemo: false,      // SOULDEMO: the soul fight, a small arena with Nell and Wick at the hero's side (js/soulDemo/, numbers and words js/data/soulDemo.js, docs/SOUL_DEMO.md). Works only there: ?play&zone=soulArena&lvl=10&new=soulDemo. Not in nearAll. Waits for the owner
   opening: false,       // OPENING (?zone=startIsland&opening): waking on the beach, js/opening/. Turns on abilityUnlocks too

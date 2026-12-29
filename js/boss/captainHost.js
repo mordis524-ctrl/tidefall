@@ -2,7 +2,7 @@
 // before the fight) and by his scenes js/boss/acts/captainHost.js. Looks only. Numbers: js/data/captainNew.js.
 import * as THREE from 'three';
 import { NEW } from '../data/newLooks.js';
-import { SEAT } from '../data/captainNew.js';
+import { CANDLES, SEAT } from '../data/captainNew.js';
 import { toonOf } from '../core.js';
 import { gltfLoader } from '../models.js';
 import { candles, drapeOf, paintCaptain } from './captainDress.js';
@@ -33,5 +33,8 @@ let asked = null;
 export function chairFor(mesh, [x, z], floor) {          // his chair takes the place of the old one's shape: same mesh, so everything that moves or hides it still does
   asked ??= gltfLoader.loadAsync('assets/models/blender/bosses/captain_new_chair.glb'); asked.then(g => { let c = null; g.scene.traverse(o => { if (o.isMesh) c = o; }); if (!c || !mesh) return; const m = toonOf(c.material); m.emissiveMap = m.map; paintCaptain(m); mesh.geometry = c.geometry.clone().rotateY(-Math.PI / 2).translate(x, floor, z); mesh.material = m; mesh.castShadow = true; }).catch(err => console.warn('His chair failed', err));
 }
-// every frame of the fight: how many candles burn
-export function burning(e) { if (!e?.mdl) return; const max = e.maxHp || e.def.hp; candles(e.mdl.body, NEW.captainCandles ? Math.max(1, Math.ceil(7 * Math.max(0, e.hp) / max)) : 7); behind(e, 0); }
+// every frame of the fight: how many candles burn. One goes out with every seventh of his health and never comes back while he fights; the last one burns until the sea closes over him (js/boss/acts/captainHost.js)
+export function burning(e, sfx) {
+  if (!e?.mdl) return; behind(e, 0); if (!NEW.captainCandles) { candles(e.mdl.body, 7); return; }
+  const n = Math.max(1, Math.min(7, Math.ceil(7 * Math.max(0, e.hp) / (e.max || e.def.hp)))); if (n < e.wicks) sfx?.('lampOut', { volume: .9, pitch: 1.25 - (6 - n) * .07 }); e.wicks = n; candles(e.mdl.body, n, false, CANDLES.fades);
+}

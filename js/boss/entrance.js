@@ -88,7 +88,7 @@ export function createScenes(world) {
   }
 
   // ---------- the time line ----------
-  const on = yes => { document.body.classList.toggle('bossScene', yes); box.classList.toggle('on', yes); if (!yes) { box.classList.remove('may', 'held'); held = 0; holding = false; bar.style.transform = ''; } };
+  const on = yes => { document.body.classList.toggle('bossScene', yes); box.classList.toggle('on', yes); if (!yes) { box.classList.remove('may', 'held', 'film'); held = 0; holding = false; bar.style.transform = ''; } };
   function playDoor(d, first, then) {   // then() is called in the black: the room on the other side
     const his = d.his; const T = his ? (first ? his.first : his.later) : first ? DOOR.first : DOOR.later; door = d;   // his = VESPERLOCK: it starts like every other door, but nobody goes through
     back = null; on(true); d.show(true); d.ready(true); d.open(0);
@@ -164,7 +164,9 @@ export function createScenes(world) {
     name.update(dt); (door ?? world.door?.())?.update(dt);   // before the first scene too: its lamps wake when you may come in
     dark += Math.max(-dt * darkFast, Math.min(dt * darkFast, darkTo - dark)); black.style.opacity = dark.toFixed(3);
     if (cur && !cur.skipped) holdSkip(dt);
-    const c = cur; if (!c) return; c.real = (c.real || 0) + dt; if (c.kind === 'enter') dt *= paceAt(c.e.type, c.t); c.t += dt;   // dt from here on = his own time
+    const c = cur; if (!c) return; c.real = (c.real || 0) + dt; const reel = c.act?.film?.(c) || null; box.classList.toggle('film', !!reel);          // a finished video lies over the scene (js/boss/captainFilm.js)
+    if (reel) { if (c.real > 1) box.classList.add('may'); if (reel === 'ready') { c.act.update?.(c.t, 0); world.pose(c.e, dt); c.act.after?.(c.t, 0); } return; }
+    if (c.kind === 'enter') dt *= paceAt(c.e.type, c.t); c.t += dt;   // dt from here on = his own time
     if (!box.classList.contains('may') && c.real > (c.first ? 1 : .3)) box.classList.add('may');
     if (c.kind === 'door') {
       const T = c.T; if (!c.creak && c.t >= T.push) { c.creak = true; world.sfx('doorOpen'); }

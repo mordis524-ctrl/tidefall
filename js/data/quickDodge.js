@@ -12,6 +12,6 @@ export const DASH = {
   ghosts: 3, ghostLife: .26,         // shadows he leaves behind him, seconds each stays
   lean: .62, sink: .13,              // how far he leans into it (radians), how much lower he runs (metres)
   lead: .28,                         // he shoots off: at most this many metres ahead of where the game has him, gone again at the end
-  stretch: .26, settle: .20,         // drawn out along the way; seconds he needs to stand up again (looks only, he can act at once)
+  stretch: .26, intoHit: .09, settle: .20,         // drawn out along the way; seconds he needs to stand up again (looks only, he can act at once)
   bits: 14, dust: 7,
 };
