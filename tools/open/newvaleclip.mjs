@@ -3,7 +3,7 @@
 //   stand  every half meter one can stand on: is there rock in his body?          push  he runs and jumps against every piece of cliff, from its foot, from its top and along it          look  the camera turns all around at every cliff
 import { open } from '../speed/harness.mjs'; import path from 'path'; import { fileURLToPath } from 'url';
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'), want = (process.argv[2] || 'stand,push,look').split(','), every = +(process.argv[3] || 1); let bad = 0; const ok = (t, y, more = '') => { if (!y) bad++; console.log((y ? 'ok   ' : 'FAIL ') + t, more); };
-const G = await open(REPO, '?play&zone=newBellwake&lvl=10&new=nearAll,newBellwake&noarrival' + (process.env.MORE || ''), { w: 640, h: 360 }), ev = (f, a) => G.p.evaluate(f, a); await G.load(600);
+const G = await open(REPO, '?play&zone=newBellwake&lvl=10&new=' + (process.env.NEW || 'nearAll,newBellwake') + '&noarrival' + (process.env.MORE || ''), { w: 640, h: 360 }), ev = (f, a) => G.p.evaluate(f, a); await G.load(600);
 console.log(await ev(async () => { window.__draw = false; const M = await import('/js/controls/moveKeys.js'), I = await import('/js/game/index.js'), T = await import('three'), R = await import('/js/data/land/newvale/rocks.js'), O = tfOpen; I.G.godMode = true;
   // every drawn triangle of rock, in the land's own meters, in boxes of 2 m
   const cells = new Map(), key = (i, j) => i * 8192 + j, tri = [], what = [], v = new T.Vector3(), M1 = new T.Matrix4(), M2 = new T.Matrix4(); const count = {};

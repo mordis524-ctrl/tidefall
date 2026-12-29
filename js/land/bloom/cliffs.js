@@ -3,11 +3,13 @@
 // Shapes: tools/atelier/bloomland/cliffs.py (Blender). Paint: rockPaint (cut) in rocks.js. Looks only.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { CLIFFS } from '../../data/land/bloomCliffs.js';
 import { rockPaint, stoneSkin } from './rocks.js';
 import { NEAR } from './rock.js';
+import { CLIFFFILE } from '../softCliffs.js';          // SOFTCLIFFS
 
-const FILE = new URL('../../../assets/models/blender/bloomland/cliffs.glb', import.meta.url).href, SQUARE = 44;
+const FILE = new URL('../../../assets/models/blender/bloomland/' + CLIFFFILE + '.glb', import.meta.url).href, SQUARE = 44;
 // NEARBLOOM: who stands next to whom, and how far is he turned? [left, right] for every piece, 9 = nobody. rocks.js lets the light run on from one to the other
 function neighbors(L) {
   const end = (c, e) => [c[0] + e * .5 * c[8] * Math.cos(c[6]), c[2] - e * .5 * c[8] * Math.sin(c[6])], ends = L.flatMap((c, i) => [-1, 1].map(e => [...end(c, e), i, e])), cells = new Map(), key = (x, z) => Math.floor(x / 4) + ',' + Math.floor(z / 4), out = L.map(() => [9, 9]);
@@ -17,8 +19,8 @@ function neighbors(L) {
 }
 export function createCliffs({ land, root, wide, veil }) {
   let ready = false; const pairs = [], stone = () => rockPaint(land, .8, wide, true), m = veil ? veil.paint(stone(), 'hole') : stone(), mist = veil?.paint(stone(), 'mist');
-  new GLTFLoader().load(FILE, ({ scene }) => {
-    const next = NEAR && neighbors(CLIFFS), G = {}, sets = new Map(), M = new THREE.Matrix4(); scene.traverse(o => { if (o.isMesh) G[o.name.replace(/\W.*/, '')] = o.geometry; });
+  new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load(FILE, ({ scene }) => {
+    const next = NEAR && neighbors(CLIFFS), G = {}, sets = new Map(), M = new THREE.Matrix4(); scene.updateMatrixWorld(true); scene.traverse(o => { if (!o.isMesh) return; const g = o.geometry, P = g.attributes.position; if (!P.isInterleavedBufferAttribute && P.array instanceof Float32Array) { G[o.name.replace(/\W.*/, '')] = g; return; } const pos = new Float32Array(P.count * 3), v = new THREE.Vector3(); for (let i = 0; i < P.count; i++) v.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld).toArray(pos, i * 3); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.computeBoundingSphere(); g.computeBoundingBox(); G[(o.name || o.parent.name).replace(/\W.*/, '')] = g; });          // SOFTCLIFFS: a packed file keeps small numbers, turned back into meters once
     CLIFFS.forEach((c, i) => { const [x, y, z, , , , , h, , step] = c, k = (step ? ['stepA', 'stepB'][i % 2] : h > 12.5 ? ['tallA', 'tallB'][i % 2] : ['cliffA', 'cliffB', 'cliffC'][(i * 7 + (i >> 2)) % 3]) + ':' + Math.floor(x / SQUARE) + ',' + Math.floor(z / SQUARE); if (!sets.has(k)) sets.set(k, []); sets.get(k).push(c); });
     for (const [k, L] of sets) pairs.push(['', 'far'].map(far => { let g = G[k.split(':')[0] + far]; if (next) { const own = new THREE.BufferGeometry(); for (const a in g.attributes) own.setAttribute(a, g.attributes[a]); own.setIndex(g.index); own.boundingSphere = g.boundingSphere; own.setAttribute('ends', new THREE.InstancedBufferAttribute(new Float32Array(L.flatMap(c => next.get(c))), 2)); g = own; }
       const o = new THREE.InstancedMesh(g, m, L.length);

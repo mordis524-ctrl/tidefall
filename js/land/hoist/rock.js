@@ -5,6 +5,7 @@ import { rockPaint, SWAP } from '../newvale/rock.js';
 import { groundPaint } from '../newvale/ground.js';
 import { wallAt } from '../newvale/rockSolid.js';
 import { loadPiece } from '../newvale/masonry.js';
+import { CLIFFFILE } from '../softCliffs.js';          // SOFTCLIFFS
 import { stoneSkin } from '../bloom/rock.js';
 import { at, polar, edgeOf, STEPS, STREET, DEG } from '../../data/land/hoist/shape.js';
 
@@ -32,7 +33,7 @@ export function createRock({ root, land, H, clock, wide }) {
   L.push((() => { const [x, z] = at(STREET.deg, STREET.tunnel - 2.6), [a, b] = at(STREET.deg, STREET.tunnel + 2); return [a, 21, b, x, 3.6, z, -STREET.deg * DEG, 17, 13]; })());
   row(98, 132, 25, -4, 8.5, 8, 3); row(-132, -100, 25, -4, 9, 8, 3); row(100, 136, 40, 3, 15, 11, 4); row(-136, -100, 40, 3, 16, 11, 4);
   const paints = { near: rockPaint(land, wide, 'near'), far: rockPaint(land, wide, 'far') }, show = (o, name) => { o.receiveShadow = true; o.userData.painted = true; o.matrixAutoUpdate = false; o.name = name; root.add(o); return o; }, kind = (c, i) => { const h = c[7]; return h > 14 ? ['hugeA', 'hugeB', 'hugeC'][i * 7 % 3] : h > 9 ? ['tallA', 'tallB', 'tallC'][i * 5 % 3] : ['cliffA', 'cliffB', 'cliffC'][i * 7 % 3]; }, m4 = m => new THREE.Matrix4().set(m[0], m[3], m[6], m[9], m[1], m[4], m[7], m[10], m[2], m[5], m[8], m[11], 0, 0, 0, 1);
-  loadPiece('cliffs').then(G => {
+  loadPiece(CLIFFFILE).then(G => {
     const kinds = new Map(), far = []; L.forEach((c, i) => { const k = kind(c, i), m = m4(wallAt(c)), s = Math.sin(c[6]), q = Math.cos(c[6]); if (!kinds.has(k)) kinds.set(k, []); kinds.get(k).push([m, s, q]); const g = G[k + 'far'].clone().applyMatrix4(m), n = g.attributes.position.count, w = new Float32Array(n * 2); for (let a = 0; a < n; a++) { w[a * 2] = s; w[a * 2 + 1] = q; } g.setAttribute('inw', new THREE.BufferAttribute(w, 2)); far.push(g); });
     for (const [k, Q] of kinds) { const g = new THREE.BufferGeometry(), src = G[k]; for (const a in src.attributes) g.setAttribute(a, src.attributes[a]); g.setIndex(src.index); g.setAttribute('ends', new THREE.InstancedBufferAttribute(new Float32Array(Q.length * 2).fill(9), 2)); g.setAttribute('inw', new THREE.InstancedBufferAttribute(new Float32Array(Q.flatMap(q => [q[1], q[2]])), 2)); const o = new THREE.InstancedMesh(g, paints.near, Q.length); Q.forEach((q, i) => o.setMatrixAt(i, q[0])); o.computeBoundingSphere(); show(o, 'nv:cliffs'); }
     const f = mergeGeometries(far); f.computeBoundingSphere(); show(new THREE.Mesh(f, paints.far), 'nv:cliffsFar');

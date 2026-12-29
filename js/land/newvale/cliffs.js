@@ -7,6 +7,7 @@ import { CLIFFS, SCREE } from '../../data/land/newvale/rocks.js';
 import { BOULDERS } from '../../data/land/newvale/things.js';
 import { rockPaint, SWAP } from './rock.js';
 import { stoneSkin } from '../bloom/rock.js';
+import { CLIFFFILE } from '../softCliffs.js';          // SOFTCLIFFS
 import { walled } from './walled.js';
 import { loadPiece } from './masonry.js';
 import { kindOf, wallAt, screeAt, boulderAt } from './rockSolid.js';          // where each piece stands: the same numbers stop the hero and the camera
@@ -21,7 +22,7 @@ function neighbors(L) {          // who stands next to whom, and how far is he t
 export function createCliffs({ land, H, root, wide }) {
   let ready = 0; const pairs = [], small = [], M = new THREE.Matrix4(), paints = { near: rockPaint(land, wide, 'near'), far: rockPaint(land, wide, 'far'), loose: rockPaint(land, wide, 'loose') };
   const show = (o, name) => { o.receiveShadow = true; o.userData.painted = true; o.matrixAutoUpdate = false; o.name = name; root.add(o); return o; };          // SPEED: the walls throw no shadow, the slope behind them does
-  loadPiece('cliffs').then(G => {
+  loadPiece(CLIFFFILE).then(G => {
     const next = neighbors(CLIFFS), squares = new Map(), put12 = m => M.set(m[0], m[3], m[6], m[9], m[1], m[4], m[7], m[10], m[2], m[5], m[8], m[11], 0, 0, 0, 1), place = c => put12(wallAt(c));
     CLIFFS.forEach((c, i) => { const k = kindOf(c, i), id = square(c[0], c[2]); if (!squares.has(id)) squares.set(id, []); squares.get(id).push([c, k, next[i]]); });
     for (const L of squares.values()) {

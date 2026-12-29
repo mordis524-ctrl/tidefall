@@ -1,7 +1,9 @@
 // THE NEW BELLWAKE VALE: where there is rock, exactly as it is drawn. Pure, runs in node. The land itself only knows heights, but the sculpted cliffs stand out in front of them by up to four meters:
 // whoever walks, jumps or looks (the camera) asks here, so nobody gets into a wall. Every piece is asked in its own space through a small picture of depths (rockShapes.js, tools/land/bakeRockShapes.mjs).
 // The pictures in cliffs.js use the same places (kindOf, screeAt, boulderAt), so what is drawn and what is solid can't drift apart.
-import { SHAPES, SHUT } from '../../data/land/newvale/rockShapes.js';
+import { NEW } from '../../data/newLooks.js';
+import { SHAPES as SOFT } from '../../data/land/newvale/rockShapesSoft.js';          // SOFTCLIFFS: the cliffs sculpted anew stop hero and camera where THEY stand
+import { SHAPES as OLD, SHUT } from '../../data/land/newvale/rockShapes.js';
 import { CLIFFS, SCREE } from '../../data/land/newvale/rocks.js';
 import { BOULDERS } from '../../data/land/newvale/things.js';
 
@@ -13,6 +15,7 @@ const tipped = (m, ax, az, t) => { const c = Math.cos(t), s = Math.sin(t), k = 1
 export const screeAt = ([x, z, y, s, a], i) => [['screeB', 'screeA', 'screeC', 'screeB'][i % 4], tipped(turned(i * 2.4, s * 1.15, s * (.95 + .5 * ((i * 7) % 5) / 5), s * 1.15, x, y - .38 * s, z), Math.cos(a), -Math.sin(a), -.22)];
 export const boulderAt = ([x, z, s, a], i, y) => [['rockA', 'rockB', 'rockC', 'rockD'][i % 4], turned(a, s, s, s, x, y - .12 * s, z)];
 
+const SHAPES = NEW.softCliffs ? { ...OLD, ...SOFT } : OLD;
 const shapes = Object.fromEntries(Object.entries(SHAPES).map(([k, [na, nb, a0, a1, b0, b1, lo, hi, pic]]) => { const s = atob(pic), D = new Float32Array(na * nb); for (let i = 0; i < D.length; i++) { const v = s.charCodeAt(i); D[i] = v ? lo + (v - 1) / 254 * (hi - lo) : -99; } return [k, { na, nb, a0, a1, b0, b1, lo, hi, D }]; }));
 function read(S, a, b) {          // between the four nearest cells, those with nothing in them left out
   const u = (a - S.a0) / (S.a1 - S.a0) * S.na - .5, v = (b - S.b0) / (S.b1 - S.b0) * S.nb - .5; if (u < -.5 || v < -.5 || u > S.na - .5 || v > S.nb - .5) return -99; const i = Math.min(S.na - 2, Math.max(0, Math.floor(u))), j = Math.min(S.nb - 2, Math.max(0, Math.floor(v))), f = Math.min(1, Math.max(0, u - i)), g = Math.min(1, Math.max(0, v - j)); let t = 0, w = 0;

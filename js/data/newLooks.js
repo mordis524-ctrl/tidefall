@@ -135,6 +135,7 @@ export const NEW = {
   newKeep: false,       // NEWKEEP: the redesigned Drowned Keep, one deep shaft with halls around it (docs/NEWKEEP.md). Step 1, the shape in plain gray. Alone, only the Warrior. Turns on openKeep. Waits for the owner: ?play&zone=drownedKeep&lvl=6&new=nearAll,newKeep
   captainNear: false,   // THE CAPTAIN FROM BEHIND THE HERO: slower to read, four blows with four answers, a second half that changes the yard (js/data/captainNear.js, js/boss/captainNear.js). Turns on movingBosses and bossDeaths. Waits for the owner: together with openKeep
   nearAll: false,       // everything made for the camera behind the hero at once, for the owner's test: &new=nearAll. A single one off again: &new=nearAll&old=nearWarrior
+  softCliffs: false,    // SOFTCLIFFS: walls of rock with a dark foot, a lit brow and cracks, and ground that climbs into them, stones and ferns at their feet: Halfstorm, Hoist, the Dandledown (js/land/softCliffs.js, numbers js/data/softCliffs.js, docs/SOFT_CLIFFS.md). Not in nearAll. Waits for the owner: &new=nearAll,softCliffs
   nearFoes: false,      // NEARFOES: Clockmane, the Pick-Me-Not and the small creatures of the Dandledown for the camera behind the hero: no black line around the big ones, new paint for Clockmane, a thin line in their own dark color around the small ones (js/fx/nearFoes.js, numbers js/data/nearFoes.js). Waits for the owner: &new=openCamera,nearFoes
   newScreens: false,    // SCREENS: the fight screen that fades while exploring, and the full-screen Bag with the hero standing big, both for the camera behind the hero (js/screens/, numbers and words js/data/newScreens.js, docs/NEW_SCREENS.md). Not in nearAll. Turns on glassTide and dangerMarks. Waits for the owner: &new=nearAll,newScreens
   controller: false,    // play with a controller (js/data/controller.js, js/controls/pad*.js)
@@ -166,6 +167,7 @@ export const NEW = {
   if (NEW.tavernRoom || NEW.hoist) NEW.townCalm = true;   // TOWNCALM
   if (P.has('coop')) NEW.villageRaid = false; if (NEW.villageRaid) NEW.newBellwake = true;   // RAID: alone only, for now
   if (NEW.hoist) NEW.newBellwake = true;   // HOIST: its quests lead out to the mill, the forest and the castle road
+  if (NEW.softCliffs) NEW.nearBloom = true;   // SOFTCLIFFS
   if (NEW.newBellwake) NEW.valeLife = NEW.openCamera = NEW.nearBloom = true;   // NEWVALE: made for the camera behind the hero, and with the finer grass, flowers and stone
   if (P.has('coop')) NEW.openKeep = NEW.captainNear = false;   // OPENCAM IN A DUNGEON: alone only. With the high camera its high walls would hide the rooms
   if (P.has('coop') || P.has('demo') || (CREATOR && P.has('edit')) || P.has('horde')) NEW.newKeep = false; if (NEW.newKeep) NEW.openKeep = true;   // NEWKEEP
