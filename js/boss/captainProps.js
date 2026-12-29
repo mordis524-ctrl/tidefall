@@ -26,8 +26,8 @@ const GEO = {
   ring: new THREE.TorusGeometry(.12, .030, 5, 10).scale(.60, 1, 1).rotateX(Math.PI / 2),          // NEWCAPTAIN: long links, one flat, one upright
 };
 
-export function captainProps({ scene, groundY, circles, burst, sfx, makeAnchor }) {
-  const columns = [], candles = NEW.newCaptain ? createCandles({ scene, groundY, burst, sfx }) : null, MELT = candles ? LOOK.candle.melt : .5;          // MELT = the end of its life, no wall anymore
+export function captainProps({ scene, groundY, circles, burst, sfx, makeAnchor, eye, hero }) {
+  const columns = [], candles = NEW.newCaptain ? createCandles({ scene, groundY, burst, sfx, eye, hero }) : null, MELT = candles ? LOOK.candle.melt : .5;          // MELT = the end of its life, no wall anymore
 
   // ---------- barnacle columns ----------
   function column(x, z, r, rise) {
@@ -121,7 +121,7 @@ export function captainProps({ scene, groundY, circles, burst, sfx, makeAnchor }
       const c = columns[i]; c.t += dt;
       if (candles) {
         if (!c.gone && c.t >= c.life - MELT) { c.gone = true; candles.out(c); const j = circles.indexOf(c.collider); if (j >= 0) circles.splice(j, 1); }
-        candles.frame(c, dt, c.gone ? Math.max(0, Math.min(1, (c.t - (c.life - MELT)) / MELT)) : 0); if (c.t >= c.life) { candles.drop(c); columns.splice(i, 1); } continue;
+        candles.giveWay(c, dt); candles.frame(c, dt, c.gone ? Math.max(0, Math.min(1, (c.t - (c.life - MELT)) / MELT)) : 0); if (c.t >= c.life) { candles.drop(c); columns.splice(i, 1); } continue;
       }
       const s = c.r / .7, up = Math.min(1, c.t / c.rise), e = 1 - (1 - up) ** 3;
       let y = groundY(c.x, c.z) - 3.6 * s * (1 - e);

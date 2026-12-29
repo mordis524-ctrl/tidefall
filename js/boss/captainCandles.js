@@ -19,7 +19,7 @@ export function needTable(then) {          // then(): called once the real shape
 }
 
 // ---------- flame, light around it and smoke, drawn together: one mesh a candle ----------
-const C = LOOK.candle, rgb = h => new THREE.Color(h); let quad = null, wax = null;
+const C = LOOK.candle, rgb = h => new THREE.Color(h); let quad = null;
 function flameGeo() { if (quad) return quad; const P = [], A = [], I = []; for (let i = 0; i < 3; i++) { for (const [x, y] of [[-1, 0], [1, 0], [1, 1], [-1, 1]]) { P.push(x, y, 0); A.push(i); } I.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3); } quad = new THREE.BufferGeometry(); quad.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); quad.setAttribute('who', new THREE.Float32BufferAttribute(A, 1)); quad.setIndex(I); return quad; }
 export function flameMesh(size = C.flame) {
   const m = new THREE.Mesh(flameGeo(), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, toneMapped: false, fog: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
@@ -40,9 +40,13 @@ export function flameMesh(size = C.flame) {
       }` }));
   m.frustumCulled = false; m.renderOrder = 6; m.userData.painted = m.userData.noOutline = true; return m;
 }
-function waxPaint() { if (wax) return wax; wax = toonOf(new THREE.MeshStandardMaterial({ color: '#ffffff', vertexColors: true, roughness: .8 })); wax.vertexColors = true; nearLight(wax, C.paint, true); return wax; }
+// every candle has its own paint (one program for all): `thin` makes this one fall into dots while it stands between the camera and the hero
+function waxPaint() {
+  const m = toonOf(new THREE.MeshStandardMaterial({ color: '#ffffff', vertexColors: true, roughness: .8 })); m.vertexColors = true; nearLight(m, C.paint, true); const U = m.userData.thin = { value: 0 }, before = m.onBeforeCompile, key = m.customProgramCacheKey(); m.customProgramCacheKey = () => key + '-candle';
+  m.onBeforeCompile = (sh, r) => { before.call(m, sh, r); sh.uniforms.thin = U; sh.fragmentShader = 'uniform float thin;\n' + sh.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n{ vec2 q=mod(floor(gl_FragCoord.xy),4.); float b=mod(q.x*2.+q.y*3.+floor(q.y*.5)*2.+q.x*q.y,8.)/8.+.06; if(b<thin) discard; }'); }; return m;
+}
 
-export function createCandles({ scene, groundY, burst, sfx }) {
+export function createCandles({ scene, groundY, burst, sfx, eye, hero }) {
   const all = [], WAX = new THREE.Color(1.0, .86, .58), ease = k => 1 - (1 - Math.min(1, k)) ** 3; let next = 0;
   // six are kept, so that nothing is built while he fights
   function one() {
@@ -57,11 +61,13 @@ export function createCandles({ scene, groundY, burst, sfx }) {
     fell(c, dx, dz) { c.want = 0; c.smoke = 0; c.fall = .001; const l = Math.hypot(dx, dz) || 1; c.axis = new THREE.Vector3(dz / l, 0, -dx / l); c.turn = c.k.g.quaternion.clone(); burst(c.x, 1.1, c.z, WAX, 22); },
     frame(c, dt, over) {          // over = 0..1: how far it has run down
       const { g, fire } = c.k, U = fire.material.uniforms, up = Math.min(1, c.t / c.rise), y0 = groundY(c.x, c.z); if (up >= 1 && !c.lit && !c.gone) { c.lit = true; c.want = 1; sfx('lampFlick', { volume: .6, pitch: .8 }); }
-      c.burn += Math.sign(c.want - c.burn) * Math.min(Math.abs(c.want - c.burn), dt / .28); U.t.value += dt; U.lit.value = c.burn; if (c.smoke < 1) c.smoke = Math.min(1, c.smoke + dt / 2.6); U.gone.value = c.smoke;
+      c.burn += Math.sign(c.want - c.burn) * Math.min(Math.abs(c.want - c.burn), dt / .28); U.t.value += dt; U.lit.value = c.burn * (1 - Math.min(1, 1.25 * (c.k.body.material.userData.thin?.value || 0))); if (c.smoke < 1) c.smoke = Math.min(1, c.smoke + dt / 2.6); U.gone.value = c.smoke;
       const soft = Math.min(1, Math.max(0, (c.t - c.rise) / 24)), m = ease(over) * over, w = 1 + .05 * soft + .34 * m, h = Math.max(.02, (1 - .10 * soft) * (1 - m)); g.scale.set(w, h, w); fire.scale.setScalar(1);
       g.position.y = y0 - 4.2 * (1 - ease(up)) + (up < 1 ? Math.sin(c.t * 55) * .02 : 0) - (over > .8 ? (over - .8) * .5 : 0);
       if (c.fall) { c.fall += dt; const f = Math.min(1, c.fall / .55), a = f * f * 1.45 + (c.fall > .55 ? .05 * Math.sin((c.fall - .55) * 24) * Math.exp(-(c.fall - .55) * 7) : 0); g.quaternion.setFromAxisAngle(c.axis, a).multiply(c.turn); if (f >= 1 && !c.down) { c.down = true; sfx('land'); burst(c.x, .4, c.z, WAX, 16); } }
     },
+    // between the camera and the hero (or right in front of the camera) it steps out of the way
+    giveWay(c, dt) { const e = eye?.()?.position, h = hero?.(), T = c.k.body.material.userData.thin; if (!e || !h || !T) return; const dx = h.x - e.x, dz = h.z - e.z, l = dx * dx + dz * dz || 1, k = ((c.x - e.x) * dx + (c.z - e.z) * dz) / l, t = Math.max(0, Math.min(1, k)), side = Math.hypot(c.x - e.x - dx * t, c.z - e.z - dz * t), in_ = side < 1.5 && k > -.15 && Math.hypot(c.x - h.x, c.z - h.z) > 1.7 && k < 1 ? .74 : 0; T.value += (in_ - T.value) * (1 - Math.exp(-dt * 9)); c.k.fire.material.uniforms.halo.value = C.halo * (1 - T.value); },
     drop(c) { c.k.g.visible = false; c.k.busy = false; },
     warm() { ready(); for (const k of all) { k.g.visible = true; k.g.position.set(0, -60, 0); k.body.frustumCulled = false; k.fire.material.uniforms.lit.value = 1; } return () => { for (const k of all) { if (!k.busy) k.g.visible = false; k.body.frustumCulled = true; } }; },
   };

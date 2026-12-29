@@ -1,4 +1,5 @@
 // THE FLOOR AS A TABLECLOTH OF WATER (switch `newCaptain`): it runs out over the floor with a hem of lace, pulls tight in folds, and becomes a wave with the same lace along its top. Looks only, the rules: js/boss/captainOwn.js.
+//   lee = [[across, 0..1], ...]: where a candle parts it
 //   createCloth(scene, half)   L.floor({ x, z, reach 0..1, tight 0..1, gone, dir }, dt)   L.wave(s, dir, k, dt)   L.hide()      dir = [x, z], the way the wave rolls. s = how far, from the middle of the room
 import * as THREE from 'three';
 import { LOOK, OWN } from '../data/captainOwn.js';
@@ -21,8 +22,9 @@ export function createCloth(scene, half) {
   const line = new THREE.CatmullRomCurve3([[-1.35, 0], [-.95, .22], [-.55, .55], [-.12, .86], [.30, 1.0], [.66, .97], [.90, .84], [.86, .70], [.58, .62], [.34, .42], [.30, .20], [.52, 0]].map(([a, b]) => new THREE.Vector3(a, b, 0))).getPoints(26), NX = 96, P = [], U = [], I = [], wide = half * 2;
   for (let i = 0; i <= NX; i++) line.forEach((v, j) => { P.push((i / NX - .5) * wide, v.y, v.x); U.push((i / NX - .5) * wide, j / 26); }); for (let i = 0; i < NX; i++) for (let j = 0; j < 26; j++) { const o = i * 27 + j; I.push(o, o + 27, o + 1, o + 1, o + 27, o + 28); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I);
-  const VU = { t: { value: 0 }, high: { value: OWN.cloth.high }, k: { value: 0 }, ...cols }, wave = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: true, side: THREE.DoubleSide, toneMapped: false, uniforms: VU,
-    vertexShader: `uniform float t,high,k; varying vec2 v; varying vec3 w; varying float f; ${NOISE} void main(){ v=uv; float x=position.x; f=sin(x*1.55+1.4*sin(x*.5+t*.8))*.5+.5; float up=position.y, H=high*k*(.86+.20*n(vec2(x*.45,t*1.1))); vec3 p=vec3(x,up*H,position.z*(.55+.45*k)*1.35+(f-.5)*.62*(1.-up*.55)); vec4 q=modelViewMatrix*vec4(p,1.); w=q.xyz; gl_Position=projectionMatrix*q; }`,
+  const VU = { t: { value: 0 }, high: { value: OWN.cloth.high }, k: { value: 0 }, lee: { value: Array.from({ length: 6 }, () => new THREE.Vector2(0, 0)) }, ...cols }, wave = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: true, side: THREE.DoubleSide, toneMapped: false, uniforms: VU,
+    vertexShader: `uniform float t,high,k; uniform vec2 lee[6]; varying vec2 v; varying vec3 w; varying float f; ${NOISE} void main(){ v=uv; float x=position.x; f=sin(x*1.55+1.4*sin(x*.5+t*.8))*.5+.5; float up=position.y, H=high*k*(.86+.20*n(vec2(x*.45,t*1.1))); for(int i=0;i<6;i++){ float d=abs(x-lee[i].x); H*=1.-lee[i].y*(1.-smoothstep(.85,1.55,d)); H*=1.+lee[i].y*.22*smoothstep(1.1,1.7,d)*(1.-smoothstep(1.7,2.6,d)); }          // it parts at a candle and closes again behind it
+  vec3 p=vec3(x,up*H,position.z*(.55+.45*k)*1.35+(f-.5)*.62*(1.-up*.55)); vec4 q=modelViewMatrix*vec4(p,1.); w=q.xyz; gl_Position=projectionMatrix*q; }`,
     fragmentShader: `uniform float t,k; uniform vec3 deep,body,top,laceC; varying vec2 v; varying vec3 w; varying float f; ${NOISE} ${LACE}
       void main(){ float j=v.y, front=smoothstep(.62,.68,j), streak=n(vec2(v.x*3.2,j*5.-t*3.))*.6+n(vec2(v.x*8.,j*9.-t*5.))*.4; vec3 c=mix(deep,body,clamp(.18+.70*f*(1.-.45*front)+.35*(streak-.5)+.18*smoothstep(.2,.55,j),0.,1.)); c=mix(c,top,.65*smoothstep(.66,.78,streak));
         float d=(.655-j)*4.2, L=max(0.,lace(v.x*.95,d)); if(j>.40&&j<.70){ c=mix(c,laceC,L); }          // the hem hangs over the top
@@ -33,7 +35,7 @@ export function createCloth(scene, half) {
   return {
     meshes: [floor, wave],
     floor({ x = 0, z = 0, reach, tight = 0, gone = -99, dim = 1, dir = [0, 1] }, dt) { FU.t.value += dt; FU.at.value.set(x, z); FU.reach.value = reach; FU.tight.value = tight; FU.gone.value = gone; FU.dim.value = dim; FU.dir.value.set(...dir); floor.visible = reach > 0 && dim > .01 && gone < half * 1.5; },
-    wave(s, dir, k, dt) { VU.t.value += dt; VU.k.value = k; wave.visible = k > .02; wave.position.set(dir[0] * s, .02, dir[1] * s); wave.rotation.y = Math.atan2(dir[0], dir[1]); },
+    wave(s, dir, k, dt, lee) { VU.lee.value.forEach((q, i) => lee?.[i] ? q.set(...lee[i]) : q.set(0, 0)); VU.t.value += dt; VU.k.value = k; wave.visible = k > .02; wave.position.set(dir[0] * s, .02, dir[1] * s); wave.rotation.y = Math.atan2(dir[0], dir[1]); },
     hide() { floor.visible = wave.visible = false; },
   };
 }

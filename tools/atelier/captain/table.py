@@ -45,7 +45,7 @@ def candle(seed, tall, r, low, lean):
         for b, o, s in lobes: c = np.stack([q[..., 0] - np.sin(b) * r * (1 + o * .42), np.maximum(y, 0) * 3.4 + np.minimum(y, 0), q[..., 2] - np.cos(b) * r * (1 + o * .42)], -1); d = smin(d, ln(c) - s, .13)
         return np.maximum(d, -y - .12)
     v, N, t = carve(f, (-2.0, -.13, -2.0), (2.0, tall + .30, 2.0), .040, 5200); h = hollow(f, v, N, .22); y = np.clip(v[:, 1] / tall, 0, 1); rr = np.hypot(v[:, 0] - lean * y * y, v[:, 2])
-    wax, warm, dim = V(.97, .88, .70), V(1.0, .72, .36), V(.60, .47, .58); c = wax * (1 - .10 * (1 - y)[:, None]); c = c + (dim - c) * (h * .85)[:, None]; k = np.clip((y - .66) / .34, 0, 1) ** 1.5 * .75; c = c + (warm - c) * k[:, None]; inn = np.clip((r * .72 - rr) / .2, 0, 1) * (y > .6) * .6; c = c + (V(1, .80, .44) - c) * inn[:, None]
+    wax, warm, dim = V(.93, .83, .66), V(.95, .68, .36), V(.60, .47, .58); c = wax * (1 - .10 * (1 - y)[:, None]); c = c + (dim - c) * (h * .85)[:, None]; k = np.clip((y - .66) / .34, 0, 1) ** 1.5 * .60; c = c + (warm - c) * k[:, None]; inn = np.clip((r * .72 - rr) / .2, 0, 1) * (y > .6) * .6; c = c + (V(.86, .60, .30) - c) * inn[:, None]
     c = c * (1 - .22 * np.clip(1 - v[:, 1] / .5, 0, 1))[:, None]          # darker where it meets the floor
     top = tall - low * .42 - .30; wick = [V(lean, top, 0), V(lean + .02, top + .30, .02), V(lean + .10, top + .52, .05)]; g = lambda p: path(p, wick, [.060, .052, .045], .02); vw, Nw, tw = carve(g, (lean - .2, top - .1, -.2), (lean + .3, top + .7, .25), .025, 160)
     return np.vstack([v, vw]), np.vstack([N, Nw]), np.vstack([t, tw + len(v)]), np.vstack([np.c_[np.clip(c, 0, 1) ** 2.2, np.zeros(len(c))], np.tile([.016, .010, .018, 1], (len(vw), 1))]), (wick[-1] + V(0, .02, 0)).tolist()

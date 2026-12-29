@@ -17,7 +17,7 @@ export const OWN = {
 };
 export const HEALTH = 1.42;          // instead of HEALTH in js/data/captainNear.js: he is busy longer than the old one, the fight should not be
 export const LOOK = {
-  candle: { flame: .92, wide: .52, halo: 2.5, shine: .085, color: { core: '#ffe9b0', warm: '#ffb040', edge: '#f2601c', glow: '#ffb45e', smoke: '#b9b2cc' }, melt: 1.0 /* seconds to run down to a puddle */, paint: { shade: [[0, .50], [.42, .68], [.60, .92], [1, 1]], gain: 1, glow: .20, rim: .10, edge: [.40, .06, .50], edgeColor: [.55, .40, .52], knee: .70, color: 1.08 } },
+  candle: { flame: .92, wide: .52, halo: 2.5, shine: .085, color: { core: '#ffe9b0', warm: '#ffb040', edge: '#f2601c', glow: '#ffb45e', smoke: '#b9b2cc' }, melt: 1.0 /* seconds to run down to a puddle */, paint: { shade: [[0, .50], [.42, .68], [.60, .92], [1, 1]], gain: 1, glow: .10, rim: .10, edge: [.40, .06, .50], edgeColor: [.55, .40, .52], knee: .70, color: 1.08 } },
   ghost: { deep: '#084a70', body: '#1fb3c0', rim: '#a8fff0', eye: '#fff2b0', alpha: .84 },
   silver: { deep: '#15407e', body: '#8fe6ee', rim: '#ffffff', eye: '#ffffff', alpha: .97, solid: 1 },
   water: { deep: '#0f6d84', body: '#2cb3b8', top: '#eafff6', lace: '#fff6dc' },

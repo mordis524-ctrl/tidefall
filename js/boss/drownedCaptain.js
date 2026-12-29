@@ -52,6 +52,8 @@ export function createDrownedCaptain(env) {
     return Math.hypot(px - ax - vx * k, pz - az - vz * k);
   }
 
+  const inWay = (x, z, tx, tz) => props.columns.filter(c => !c.gone && dist(c.x, c.z, x, z) > 2 && segDist(c.x, c.z, x, z, tx, tz) < c.r + .35).sort((p, q) => dist(p.x, p.z, x, z) - dist(q.x, q.z, x, z))[0];
+
   // ---------- what both players see ----------
   const SHOW = {
     cue(move, hitIn) { if (boss) cue(boss, move, hitIn); },
@@ -86,7 +88,7 @@ export function createDrownedCaptain(env) {
       props.stowAnchor(); if (e.anchor) e.anchor.visible = true;
       if (sx !== null) {
         const c = props.columns.filter(c => !c.gone).sort((a, b) => dist(a.x, a.z, sx, sz) - dist(b.x, b.z, sx, sz))[0];
-        cue(e, null); if (c) props.crumble(c, c.x - e.g.position.x, c.z - e.g.position.z); env.shake(.45); sfx('iceCrack');
+        cue(e, null); if (c) props.crumble(c, c.z - e.g.position.z, e.g.position.x - c.x); env.shake(.45); sfx('iceCrack');
         e.stun = Math.max(e.stun, K.snagStun.seconds); looks.dizzy(K.snagStun.dizzy, actorOf(e), K.snagStun.seconds);
         SHOW.expose(K.snagStun.seconds); banner(HIS ? 'Snagged on the candle!' : 'Snagged on the column!');
         if (mirrored) e.act = null;
@@ -171,6 +173,7 @@ export function createDrownedCaptain(env) {
       else if (d < q.minThrowM && d > .1) {   // you are right in front of him: he throws past you, so his yank comes through you
         for (let r = d + .5; r <= q.minThrowM; r += .5) { const fx = x + (p.x - x) / d * r, fz = z + (p.z - z) / d * r; if (!env.canStand(fx, fz)) break; tx = fx; tz = fz; }
       }
+      if (HIS) { const c = inWay(x, z, tx, tz); if (c) { tx = c.x; tz = c.z; } }          // NEWCAPTAIN: a candle in the way catches the anchor, whoever stands behind it is safe
       const ang = Math.atan2(tx - x, tz - z), len = dist(x, z, tx, tz);
       share('aimThrow', x, z, ang, len, tx, tz, lvl);
       e.act = { kind, t: 0, x, z, tx, tz, stage: 'windup' };
@@ -237,7 +240,7 @@ export function createDrownedCaptain(env) {
     if (a.kind === 'Q') {
       const q = K.Q;
       if (e.anchor) e.anchor.getWorldPosition(hand); else hand.set(e.g.position.x, 2, e.g.position.z);
-      if (a.stage === 'windup') { if (a.t >= q.windup) { a.stage = 'flight'; a.t = 0; share('throwAnchor'); if (HIS) { const x = e.g.position.x, z = e.g.position.z, c = props.columns.filter(c => !c.gone && dist(c.x, c.z, x, z) > 2 && segDist(c.x, c.z, x, z, a.tx, a.tz) < c.r + .35).sort((p, q) => dist(p.x, p.z, x, z) - dist(q.x, q.z, x, z))[0]; if (c) { a.wrap = c; a.tx = c.x; a.tz = c.z; } } } /* NEWCAPTAIN: a candle in the way catches the anchor, whoever stands behind it is safe */ return false; }
+      if (a.stage === 'windup') { if (a.t >= q.windup) { a.stage = 'flight'; a.t = 0; share('throwAnchor'); if (HIS) { const c = inWay(e.g.position.x, e.g.position.z, a.tx, a.tz); if (c) { a.wrap = c; a.tx = c.x; a.tz = c.z; } } return false; }
       if (a.stage === 'flight') {
         const k = Math.min(1, a.t / q.flight);
         tmp.set(hand.x + (a.tx - hand.x) * k, (hand.y + (.6 - hand.y) * k) + 3 * k * (1 - k) + env.groundY(a.tx, a.tz) * k, hand.z + (a.tz - hand.z) * k);
@@ -296,7 +299,7 @@ export function createDrownedCaptain(env) {
   }
 
   function choose(e, d) {
-    const c = e.cds; if (O) { if (pendingR) return waves.length || O.waves.length || O.black > 0 ? null : 'R'; const m = O.pick(e, d); if (m) return m; if (O.rows.length) return null; const w = O.waves[0]; if (w && !w.thrown && d > 2.8 && props.columns.length) { w.thrown = true; return 'Q'; } if (!w && c.Q <= 0 && d > 7.4) return 'Q'; return d < 5.4 ? N.pick(e, d) : null; }          // NEWCAPTAIN: once with every wave he throws at whoever hides: behind a candle his chain snags
+    const c = e.cds; if (O) { if (pendingR && !O.only) return waves.length || O.waves.length || O.black > 0 ? null : 'R'; const m = O.pick(e, d); if (m) return O.has(m) || m === 'Q' || d < 5.4 ? m : null; if (O.only) return null; if (O.rows.length) return null; const w = O.waves[0]; if (w && !w.thrown && d > 2.8 && props.columns.length) { w.thrown = true; return 'Q'; } if (!w && c.Q <= 0 && d > 7.4) return 'Q'; return d < 5.4 ? N.pick(e, d) : null; }          // NEWCAPTAIN: once with every wave he throws at whoever hides: behind a candle his chain snags
     if (N) { if (pendingR) return 'R'; if (waves.length) return d < 5.4 ? N.pick(e, d) : null; if (c.E <= 0 && e.phase >= 2 && env.aliveCount() < 1) return 'E'; if (c.W <= 0) return 'W'; if (c.Q <= 0 && d > 7.4) return 'Q'; return N.pick(e, d); }
     const crew = e.phase >= 2 && c.E <= 0 && env.aliveCount() < K.E.maxAlive;
     if (crew && e.phase === 2) return 'E';   // "All hands on deck!": the crew climbs aboard first, then the ghost ship

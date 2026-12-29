@@ -14,6 +14,8 @@ import { inDark } from './captainDress.js';
 import { FLASH } from '../data/blows.js';
 
 const TAU = Math.PI * 2, hyp = Math.hypot, sat = v => Math.max(0, Math.min(1, v)), soft = v => (v = sat(v)) * v * (3 - 2 * v), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), sgn = v => v < 0 ? -1 : 1;
+// for testing: &hisMove=cloth (swing, silver, dark, thirty, sweep, chop, throw) on a game link, and he does nothing else
+const ONLY = typeof location === 'undefined' ? null : new URLSearchParams(location.search).get('hisMove');
 const AXES = [[0, 1], [0, -1], [1, 0], [-1, 0]];
 
 export function createCaptainOwn({ env, N, props, dmg, rand, expose, room }) {
@@ -71,7 +73,7 @@ export function createCaptainOwn({ env, N, props, dmg, rand, expose, room }) {
       if (a.t < a.wind) return false; const s = a.t - a.wind; if (!a.off) { a.off = true; if (e.anchor) e.anchor.visible = false; sfx('chainThrow'); a.x = p.x; a.z = p.z; a.was = -Math.PI / 2; }
       const full = a.turns * m.turn, out = soft(s / m.runOut), home = soft((s - full + .18) / .30), r = (1.8 + (m.out - 1.8) * out) * (1 - home) + 1.6 * home, ang = -Math.PI / 2 + TAU * s / m.turn, y = 2.9 + (m.low - 2.9) * out * (1 - home) - .5 * home;
       handOf(e, hand); L.swing.frame(hand, a.x, a.z, env.groundY(a.x, a.z), { r, y, angle: ang + e.face, trail: Math.min(sat(s * 3), 1 - home) }, dt);
-      if (Math.floor(s / m.turn * 2) !== a.beat) { a.beat = Math.floor(s / m.turn * 2); sfx('spin', { pitch: .62, volume: .9 }); sfx('wakeFire', { volume: .25 }); env.shake(.08); } if ((a.spark = (a.spark || 0) + dt) > .05) { a.spark = 0; env.sparks?.(L.swing.at.x, L.swing.at.y, L.swing.at.z, GOLD, 3); }
+      if (Math.floor(s / m.turn * 2) !== a.beat) { a.beat = Math.floor(s / m.turn * 2); sfx('spin', { pitch: .62, volume: .9 }); sfx('wakeFire', { volume: .25 }); env.shake(.08); } if ((a.spark = (a.spark || 0) + dt) > .10) { a.spark = 0; env.sparks?.(L.swing.at.x, L.swing.at.y, L.swing.at.z, GOLD, 6); }
       // did it pass somebody in this picture?
       const swept = (x, z) => { const b = Math.atan2(x - a.x, z - a.z) - e.face, w = ang - a.was; let k = (b - a.was) % TAU; if (k < 0) k += TAU; return k <= w; }, pp = P(), pd = hyp(pp.x - a.x, pp.z - a.z);
       if (home < .5) { if (pd > m.inner && pd < r + m.thick && swept(pp.x, pp.z) && air() < m.clear) hurts(m.damage, m, a.x, a.z); for (const c of props.columns) { const cd = hyp(c.x - a.x, c.z - a.z); if (!c.gone && cd > 2 && cd < r + 1 && swept(c.x, c.z)) { props.crumble(c, c.z - a.z, -(c.x - a.x)); env.shake(.2); } } }
@@ -143,15 +145,15 @@ export function createCaptainOwn({ env, N, props, dmg, rand, expose, room }) {
     clock += dt; body = e || body; if (!L) return; const m = M.cloth, p = P(); L.guests.tick(dt); L.silver.tick(dt); L.swing.burnOut(e?.act?.kind === 'swing' ? 0 : dt); if (!e) { if (rows.length || fly.length || waves.length || black > 0 || cheer || cloth || L.swing.meshes[1].visible || taper.g.visible || body?.act?.own) { if (body) body.act = null; still(); } for (const c of props.columns) if (c.life > c.t + 1.2) c.life = c.t + 1.2; return; }
     // ---------- the wave ----------
     for (let i = waves.length - 1; i >= 0; i--) {
-      const w = waves[i], was = w.s; w.s += m.speed * dt; w.k = Math.min(1, sat((w.s + m.half) / 3 + .15), sat((m.half + .2 - w.s) / 1.2)); L.cloth.wave(w.s, w.u, w.k, dt); if (cloth) cloth.gone = w.s; const ps = along(p.x, p.z, w.u), pc = across(p.x, p.z, w.u);
+      const w = waves[i], was = w.s; w.s += m.speed * dt; w.k = Math.min(1, sat((w.s + m.half) / 3 + .15), sat((m.half + .2 - w.s) / 1.2)); L.cloth.wave(w.s, w.u, w.k, dt, props.columns.filter(c => !c.gone).map(c => { const b = w.s - along(c.x, c.z, w.u); return [across(c.x, c.z, w.u), .97 * soft((b + .7) / .8) * (1 - soft((b - 3.2) / 3))]; })); if (cloth) cloth.gone = w.s; const ps = along(p.x, p.z, w.u), pc = across(p.x, p.z, w.u);
       for (const c of props.columns) { const s = along(c.x, c.z, w.u); if (s > was && s <= w.s) { props.candles?.out(c); splash(c.x, c.z, 16); sfx('lampOut', { volume: .5, pitch: .8 }); } }
-      if ((w.drop = (w.drop || 0) + dt) > .09) { w.drop = 0; const [x, z] = place(w.s + .8, pc + rand(-6, 6), w.u); splash(x, z, 5); }
+      if ((w.drop = (w.drop || 0) + dt) > .16) { w.drop = 0; const [x, z] = place(w.s + .8, pc + rand(-6, 6), w.u); splash(x, z, 8); }
       if (!w.hit && Math.abs(ps - w.s) < m.thick) { const safe = props.columns.some(c => { const k = ps - along(c.x, c.z, w.u); return !c.gone && k > 0 && k < m.back && Math.abs(pc - across(c.x, c.z, w.u)) < c.r + m.shadow; }); if (safe) w.hit = true; else { w.hit = true; if (hurts(m.damage, null, p.x - w.u[0], p.z - w.u[1])) env.push(w.u[0] * m.push, w.u[1] * m.push); } }
       if (w.s > m.half) { waves.splice(i, 1); cloth = null; } }
     if (cloth && !waves.length && e?.act?.kind !== 'cloth') { cloth.dim -= dt * 2; if (cloth.dim <= 0) cloth = null; } if (cloth) L.cloth.floor(cloth, dt); else if (!waves.length) L.cloth.hide();
     rowsRun(dt); if (cheer) toast(dt); for (let i = fly.length - 1; i >= 0; i--) if (fly[i].stage === 'gone') fly.splice(i, 1); if (fly.length) pieces(fly, null, dt); else if (e?.act?.kind !== 'silver') L.silver.hide();
     // ---------- the dark ----------
-    black += Math.sign(blackTo - black) * Math.min(Math.abs(blackTo - black), blackFast * dt); if (e?.mdl) { const on = black > .02, n = Math.max(1, e.wicks || 7), at = inDark(e.mdl.body, on ? ABOVE : 0, 1 + (M.dark.flare - 1) * black / M.dark.black * (1.25 - n * .05)); L.dark.frame(dt, black, p, at); } else L.dark.frame(dt, black);
+    black += Math.sign(blackTo - black) * Math.min(Math.abs(blackTo - black), blackFast * dt); if (e?.mdl) { const on = black > .02, n = Math.max(1, e.wicks || 7), at = v2.set(e.g.position.x, env.groundY(e.g.position.x, e.g.position.z) + 3.9, e.g.position.z); inDark(e.mdl.body, on ? ABOVE : 0, 1 + (M.dark.flare - 1) * black / M.dark.black * (1.25 - n * .05)); L.dark.frame(dt, black, p, at); } else L.dark.frame(dt, black);
   }
   // he is beaten in the middle of it: everything of his stops
   function still() { waves.length = rows.length = fly.length = 0; cloth = cheer = null; black = blackTo = 0; N.starOver(0); if (!L) return; L.cloth.hide(); L.guests.hide(); L.silver.hide(); L.swing.hide(true); L.dark.frame(0, 0); taper.g.visible = false; if (body?.mdl) inDark(body.mdl.body, 0, 1); if (body?.anchor) body.anchor.visible = true; }
@@ -160,7 +162,7 @@ export function createCaptainOwn({ env, N, props, dmg, rand, expose, room }) {
     has: k => k in KIND, begin, waves, get black() { return black; }, get rows() { return rows; }, get flying() { return fly; },
     start(e) { made(); body = e; seen.clear(); still(); for (const k in M) if (M[k].cooldown) cds[k] = M[k].first ?? 0; cds.silver = M.silver.start; cds.dark = M.dark.first; cds.cloth = 15; },
     tick(e, dt) { for (const k in cds) if (k !== 'dark' || e.phase > 1) cds[k] -= dt; },
-    pick(e, d) { if (waves.length || rows.length) return null; if (e.phase > 1 && cds.dark <= 0) return 'dark'; if (cds.cloth <= 0) return 'cloth'; if (cds.swing <= 0) return 'swing'; if (cds.silver <= 0) return 'silver'; return null; },
+    only: ONLY, pick(e, d) { if (waves.length || rows.length) return null; if (ONLY) return cheer || fly.length || black > 0 ? null : ONLY === 'throw' ? 'Q' : ONLY; if (e.phase > 1 && cds.dark <= 0) return 'dark'; if (cds.cloth <= 0) return 'cloth'; if (cds.swing <= 0) return 'swing'; if (cds.silver <= 0) return 'silver'; return null; },
     run(e, p, dt) { const a = e.act; a.t += dt; return RUN[a.kind](e, p, a, a.m, dt); }, update, clear() { still(); },
     dangers: () => [...waves.filter(w => !w.hit && w.s < along(P().x, P().z, w.u)).map(w => { const [x, z] = place(w.s, across(P().x, P().z, w.u), w.u); return { key: w, x, z, sign: 'wave' }; }), ...rows.filter(r => !r.hit && r.t < 1.6).map(r => { const [x, z] = place(-r.m.half, across(P().x, P().z, r.u), r.u); return { key: r, x, z, sign: 'wave' }; })],
     // where to stand (for the pretend player, tools/open/keepfight.mjs)
