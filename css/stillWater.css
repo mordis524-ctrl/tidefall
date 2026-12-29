@@ -222,5 +222,30 @@ html.still.nb.glassTide:not(#_#__#___#____#_____#______){--two:min(1,(var(--ts,1
 & body:has(#inv.open) #padLegend{left:auto;right:calc(50vw - 960*var(--u) + 40*var(--u));bottom:calc(50vh - 540*var(--u) + 22*var(--u));transform:none;gap:calc(30*var(--u));padding:0;background:none;box-shadow:none;font-family:Figtree,Nunito,sans-serif;font-weight:500;color:#eaf6f7;text-shadow:0 0 10px #020a10,0 0 20px #020a10}
 & body:has(#inv.open) #padLegend .tight{margin-right:calc(-24*var(--u))}
 & body:has(#inv.open) #padLegend{font-size:min(var(--t),calc(36*var(--u)))}
+
+/* ---------- LIGHTER (the owner, Dec 29: "too cluttered, too big, too thick, you can't read whatever it's saying") ----------
+   Smaller and thinner words, and what a weapon's magic does stands under it over the whole width, not in a strip beside it: there two of them ran out of the picture and over the foot of the page.
+   --fit = fitCard in js/screens/stillBag.js: a card that is still too full gets smaller words until it fits. */
+& :is(#inv,#tip){--t:calc(23*var(--u0)*var(--ts,1)*var(--fit,1))}
+& #inv .weaponCard .wName,& body #tip.nbDock:has(.nbNums) .n{font-size:calc((54 - 4*var(--g))*var(--u)*max(.85,var(--fit,1)));font-weight:400}
+& #inv .weaponCard .wLine,& body #tip.nbDock:has(.nbNums) .n+.t{font-size:calc(var(--t)*1.05);font-weight:400;margin-bottom:calc((18 - 12*var(--g))*var(--u))}
+& .nbNum:first-child b{font-size:calc(var(--t)*(2.5 - .5*(var(--ts,1) - 1)))}
+& .nbNum b{font-size:calc(var(--t)*1.6);font-weight:400}
+& .nbNum,& #inv .weaponCard :is(.wPower,.wMarks,.wWord),& body #tip.nbDock:has(.nbNums),& body #tip.nbDock :is(.nbSock,.nbSock *,.mark,.mark span,.pw,.f,.how),& #inv .bossDrops,& #inv #invHint{font-weight:400}
+& :is(.nbNum,.nbSock) em{font-size:var(--t);font-weight:500}
+& body #tip.nbDock :is(.mark b,.pw b),& #inv .bossDrops b{font-weight:600}
+& body #tip.nbDock .mark .ic{width:1.05em;height:1.05em;margin-top:.12em}
+& body #tip.nbDock .mark{gap:.55em;line-height:1.32}
+& body #tip.nbDock:has(.nbNums)>.nbNums{grid-row:3;margin-top:calc(8*var(--u))!important}
+& body #tip.nbDock:has(.nbNums)>.nbSock{grid-row:4;justify-content:start}
+& body #tip.nbDock:has(.nbNums):has(>.mark,>.pw,>.f)>:is(.tip3d,.itemArt){grid-row:3/span 3;height:calc((400 - 60*var(--g))*var(--u)*var(--fit,1))}
+& body #tip.nbDock:has(.nbNums)>:is(.mark,.pw,.f,.how){grid-column:1/-1;margin-top:calc(12*var(--u))}
+& body #tip.nbDock:has(.nbNums):has(>.mark,>.pw,>.f)>.tip3d canvas{left:-15%;width:130%}
+& #inv .weaponCard:not(.two):has(.wPower,.wMarks,.wWord) .slot.wSlot{grid-row:3/span 3;height:calc((400 - 60*var(--g))*var(--u)*var(--fit,1))}
+& #inv .weaponCard:not(.two) .nbNums.nbNums{grid-row:3}
+& #inv .weaponCard:not(.two) .wInfo>.sockets{grid-row:4}
+& #inv .weaponCard:not(.two) .wInfo>:is(.wPower,.wMarks,.wWord){grid-column:1/-1;margin-top:calc(12*var(--u))}
+& body #tip.nbDock.nbFull .f{display:none}
+& #inv .bossDrops{font-size:min(calc(var(--t)*.9),calc(30*var(--u)));max-height:calc(132*var(--u))}
 }
 @keyframes stillIn{from{opacity:0}}

@@ -5,7 +5,7 @@ import { frameTime } from '../../graphics/frameTime.js';          // SPEED
 import * as THREE from 'three';
 import { renderer, sunDir, sky as oldSky } from '../../core.js';
 import { ZONE } from '../../world.js';
-import { createLift } from '../lift.js'; import { createViews } from '../views.js';
+import { NEW } from '../../data/newLooks.js'; import { createRoofs } from '../roofs.js'; import { createLift } from '../lift.js'; import { createViews } from '../views.js';
 import { createSky } from '../newvale/sky.js'; import { createWater } from '../newvale/water.js'; import { createForest } from '../newvale/forest.js'; import { createNear } from '../newvale/solid.js'; import { createCliffs } from '../newvale/cliffs.js'; import { rockColors } from '../newvale/rock.js'; import { walledBy } from '../newvale/walled.js';
 import { shadeUniforms, shadeSun } from '../bloom/shade.js';
 import { CLIFFS, SCREE } from '../../data/land/northland/rocks.js'; import { ROCK } from '../../data/land/northland/colors.js';
@@ -18,6 +18,7 @@ export function createHomeIsland(env) {
   const lift = createLift({ renderer, scene, heights: H, player, st }); me.hero = lift.hero; const root = new THREE.Group(); root.name = 'land'; lift.addLand(root); shadeSun.value.copy(sunDir);
   const rock = { cliffs: CLIFFS, scree: SCREE, boulders: [], walled: walledBy(CLIFFS) }, own = { land, H, root, scene, sunDir, clock, lift, player, rock, noBushes: true }, ground = mark('ground', () => createGround(own)); own.wide = ground.wide;
   const sky = mark('sky', () => createSky(own)), sea = mark('water', () => createWater(own)), parts = [sky, sea, mark('cliffs', () => createCliffs(own)), mark('forest', () => createForest(own)), createPieces(own)];
+  if (NEW.cleanFalls) { const tops = createRoofs(H, land, { low: .3 }); let known = false; parts.push({ ready: () => known || !parts[4].ready() ? known : (root.traverse(o => { if (/^nl:(oldWall|fallen|arch|things)/.test(o.name)) tops.learn(root, o); }), tops.close(), H.roofs = tops, known = true) }); }          // CLEANFALLS: one can stand on the old walls as they are drawn
   const near = createNear({ land, H, lift }), views = createViews({ player, st, enemies, scene, land: { ...land, overlooks: [] }, lift, toast }), kept = { p: new THREE.Vector3(), q: new THREE.Quaternion() };
   near.look = P => { const s = land.spots.find(s => s.look !== undefined && Math.hypot(P.x - s.at[0], P.z - s.at[1]) < 3); return s ? s.look : Math.atan2(-P.x, P.z + 10) * 180 / Math.PI; };
   if (env.atlas) {

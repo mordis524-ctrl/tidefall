@@ -3,10 +3,10 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { loadVillage } from '../../packs/village.js';
 import { NEW } from '../../data/newLooks.js'; import { loadPieces } from './pieces.js'; import { WHEEL_NEW } from '../../data/land/hoist/pieces.js';   // PIECES
-import { LINES, WHEEL, FRAME } from '../../data/land/hoist/town.js';
+import { LINES, endsOf, HOMES_AT, place, WHEEL, FRAME } from '../../data/land/hoist/town.js';
 import { STREET, DEG, at, facing } from '../../data/land/hoist/shape.js';
 import { WOOD, FLOATS } from '../../data/land/hoist/look.js';
-import { ropeGeo } from './ground.js'; import { tinted, spotOf } from './streets.js';
+import { ropeGeo } from './ground.js'; import { tinted } from './streets.js'; import { houseEnd } from './baskets.js';
 
 const UP = Math.PI * .47, V = new THREE.Vector3(), W = new THREE.Vector3();
 const bare = g => { if (g.attributes.uv) g.deleteAttribute('uv'); return g; }, cyl = (r0, r1, h, c, n = 8) => bare(tinted(new THREE.CylinderGeometry(r0, r1, h, n), c)), box = (w, h, d, c) => bare(tinted(new THREE.BoxGeometry(w, h, d), c));
@@ -33,8 +33,8 @@ export function createRopes({ root, H, clock, sfx }) {
   stretch(lead, new THREE.Vector3(wx, WHEEL.y + (NEW.hoistPieces ? WHEEL_NEW.rope : .7), wz), tops[0].clone().setY(FRAME.y + Hh - .9));
 
   // ---------- the baskets ----------
-  const lines = LINES.map((l, i) => { const a = new THREE.Vector3(...spotOf(l.a)), b = new THREE.Vector3(...spotOf(l.b)); return { ...l, a, b, sag: .035 * a.distanceTo(b), phase: i * 7.3, box: null, was: 0 }; });
-  { const L = [], R = []; for (const l of lines) { for (const [p, foot] of [[l.a, H.groundAt(l.a.x, l.a.z)], [l.b, H.groundAt(l.b.x, l.b.z)]]) { const h = p.y - foot + .3; L.push(cyl(.13, .2, h, WOOD.post).translate(p.x, foot + h / 2, p.z), box(.9, .14, .14, WOOD.dark).translate(p.x, p.y + .1, p.z), bare(tinted(new THREE.TorusGeometry(.24, .06, 6, 14), WOOD.iron)).translate(p.x, p.y - .06, p.z)); } for (const e of [-.22, .22]) { const a = l.a.clone(), b = l.b.clone(); a.x += e; b.x += e; R.push(ropeGeo(a.toArray(), b.toArray(), l.sag * (e > 0 ? 1 : .8), .028, 18, 5)); } } show(mergeGeometries(L), 'ropePosts'); const o = show(mergeGeometries(R), 'ropeLines', rope); o.castShadow = false; }
+  const lines = LINES.map((l, i) => { const [a, b] = endsOf(l).map(p => new THREE.Vector3(...p)); return { ...l, a, b, sag: l.sag * a.distanceTo(b), phase: i * 7.3, box: null, was: 0 }; });
+  { const L = [], R = []; for (const l of lines) { for (const [p, foot] of [[l.a, H.groundAt(l.a.x, l.a.z)], [l.b, H.groundAt(l.b.x, l.b.z)]]) { if (l.home && p === l.b) { const h = HOMES_AT.find(h => h.id === l.home), at = place(h.deg, h.r, h.turn), o = houseEnd(l, wood); o.position.set(at.at[0], h.y, at.at[1]); o.rotation.y = at.yaw; root.add(o); continue; } const h = p.y - foot + .3; L.push(cyl(.13, .2, h, WOOD.post).translate(p.x, foot + h / 2, p.z), box(.9, .14, .14, WOOD.dark).translate(p.x, p.y + .1, p.z), bare(tinted(new THREE.TorusGeometry(.24, .06, 6, 14), WOOD.iron)).translate(p.x, p.y - .06, p.z)); } for (const e of [-.22, .22]) { const a = l.a.clone(), b = l.b.clone(); a.x += e; b.x += e; R.push(ropeGeo(a.toArray(), b.toArray(), l.sag * (e > 0 ? 1 : .8), .028, 18, 5)); } } show(mergeGeometries(L), 'ropePosts'); const o = show(mergeGeometries(R), 'ropeLines', rope); o.castShadow = false; }
   const spotAt = (l, k, to) => to.copy(l.a).lerp(l.b, k).setY(l.a.y + (l.b.y - l.a.y) * k - l.sag * 4 * k * (1 - k));
   let left = 1; Promise.all([loadVillage(['props']), NEW.hoistPieces ? loadPieces().catch(() => null) : null]).then(([B, own]) => {
     // PIECES: Base stands still, Turn goes around with the street

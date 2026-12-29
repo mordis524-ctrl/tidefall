@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { loadHomes } from '../../packs/homes.js'; import { loadVillage } from '../../packs/village.js'; import { loadFurniture } from '../../packs/furniture.js';
 import { KIT, HOMES, homeUp } from '../../data/villageHomes.js'; import { HOUSES } from '../../data/packVillage.js';
-import { HOMES_AT, SCULPTED, PROPS, BOATS, POSTS, STRINGS, WASHING, FORGE, SEAT, place } from '../../data/land/hoist/town.js';
+import { RED_ROPE, HOMES_AT, SCULPTED, PROPS, BOATS, POSTS, STRINGS, WASHING, FORGE, SEAT, place } from '../../data/land/hoist/town.js';
 import { JETTIES, STEPS, DEG, at, facing, deckH } from '../../data/land/hoist/shape.js';
 import { WOOD, FLOATS, CLOTH } from '../../data/land/hoist/look.js';
 import { chimneySmoke } from '../newvale/chimneySmoke.js'; import { masonry, loadPiece } from '../newvale/masonry.js';
@@ -43,7 +43,7 @@ export function createStreets({ root, clock, H, player }) {
     for (let i = 0; i <= Math.round(j.long / 3.2); i++) for (const e of [-1, 1]) { const k = Math.min(1, i * 3.2 / j.long), [x, z] = at(j.deg, j.r - j.long * k), c = Math.cos(yaw), s = Math.sin(yaw), o = e * (j.w / 2 + .1); if (j.r - j.long * k > STEPS.quay.r0 - .2) continue; const hi = .55 + .3 * dice(i, e + 5); planks.push(tinted(stand(new THREE.CylinderGeometry(.15, .18, 5.6 + hi, 8), x + o * c, deckH + hi - (5.6 + hi) / 2, z - o * s, i), WOOD.wet)); planks.push(tinted(stand(new THREE.TorusGeometry(.19, .045, 5, 10).rotateX(Math.PI / 2), x + o * c, deckH + .2, z - o * s), WOOD.rope)); } }
 
   // a red rope before the stairs of the boatbuilder's house: nobody goes up there (the owner, Dec 28)
-  { const h = SCULPTED.find(h => h.name === 'boatbuilder'), p = place(h.deg, h.r, h.turn), c = Math.cos(p.yaw), q = Math.sin(p.yaw), w = (x, z) => [p.at[0] + x * c + z * q, p.at[1] - x * q + z * c], P = [w(3.72, 4.05), w(5.32, 4.05)], y = h.y; for (const [x, z] of P) { planks.push(tinted(stand(new THREE.CylinderGeometry(.06, .075, 1.05, 8), x, y + .52, z), WOOD.dark), tinted(stand(new THREE.SphereGeometry(.1, 10, 8), x, y + 1.1, z), '#d9a441'), tinted(stand(new THREE.CylinderGeometry(.17, .2, .08, 10), x, y + .05, z), WOOD.dark)); }
+  { const h = SCULPTED.find(h => h.name === 'boatbuilder'), p = place(h.deg, h.r, h.turn), c = Math.cos(p.yaw), q = Math.sin(p.yaw), w = (x, z) => [p.at[0] + x * c + z * q, p.at[1] - x * q + z * c], P = RED_ROPE.x.map(x => w(x, RED_ROPE.z)), y = h.y; for (const [x, z] of P) { planks.push(tinted(stand(new THREE.CylinderGeometry(.06, .075, 1.05, 8), x, y + .52, z), WOOD.dark), tinted(stand(new THREE.SphereGeometry(.1, 10, 8), x, y + 1.1, z), '#d9a441'), tinted(stand(new THREE.CylinderGeometry(.17, .2, .08, 10), x, y + .05, z), WOOD.dark)); }
     for (const [hi, sag] of [[.96, .2], [.62, .16]]) planks.push(tinted(ropeGeo([P[0][0], y + hi, P[0][1]], [P[1][0], y + hi, P[1][1]], sag, .042, 12, 7), '#c8262e')); }
   // ---------- the glass floats: balls of colored glass in a net, on posts and on ropes across the street. By day they catch the sun, at night there is a light in each ----------
   const floats = [], ropes = [], iron = [];

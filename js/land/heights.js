@@ -58,7 +58,7 @@ export function createFootprints(bridges = []) {
     return {
       ...b, long, ux, uz, at, box: boxOf([b.a, b.b], b.w / 2 + MARGIN),
       has(x, z) { const p = at(x, z); return p.along >= 0 && p.along <= long && Math.abs(p.off) <= b.w / 2 + MARGIN; },
-      strip(x, z, r = .55) { const p = at(x, z); return p.along >= 0 && p.along <= long && Math.abs(p.off) <= b.w / 2 - r; },
+      strip(x, z, r = .55) { const p = at(x, z); return p.along >= 0 && p.along <= long - (b.dock ? r : 0) && Math.abs(p.off) <= b.w / 2 - r; },
       height(x, z) { const t = Math.min(1, Math.max(0, at(x, z).along / long)); return b.ha + (b.hb - b.ha) * t + (b.arch || 0) * 4 * t * (1 - t); },
     };
   });
@@ -173,7 +173,9 @@ export function bakeHeights(land) {
     const b = bridgeAt(p.x, p.z);
     if (b) {
       const g = groundAt(p.x, p.z), d = b.height(p.x, p.z), on = who && who.bridge === b ? !who.under : who?.h == null || Math.abs(who.h - d) <= Math.abs(who.h - g);
-      if (on || Math.abs(d - g) < .7) {                      // rails
+      // DOCK (bridge.dock): one end stands on land, on the other three sides is water. He is held a foot's width inside, on all three at once, so nothing pulls him back and forth at a corner
+      if (b.dock) { if (on && !(Math.abs(d - g) < .7 && clearAt(p.x, p.z) >= .02)) { const { along, off } = b.at(p.x, p.z), m = b.w / 2 - .6, o = Math.max(-m, Math.min(m, off)), a = Math.min(along, b.long - .6); if (o !== off || a !== along) { p.x += (a - along) * b.ux - (o - off) * b.uz; p.z += (a - along) * b.uz + (o - off) * b.ux; } return; } }
+      else if (on || Math.abs(d - g) < .7) {                      // rails
         const { off } = b.at(p.x, p.z), most = Math.max(.2, b.w / 2 - .56), over = Math.abs(off) - most;
         if (over > 0 && over < 1 && on) { p.x += Math.sign(off) * over * b.uz; p.z -= Math.sign(off) * over * b.ux; }
         if (on) return;

@@ -22,12 +22,7 @@ export const MODELS = [
   { file: 'castle', place: 'castle', near: 'castle', far: 'castleFar', lod: 150 }, { file: 'keep', place: 'keep', near: 'keep', far: 'keepFar', lod: 125, wet: -41 }, { file: 'mill', place: 'mill', near: 'mill', far: 'millFar', sails: 'sails', lod: 95 },
   { file: 'gate', place: 'gate', near: 'gate', far: 'gateFar', lod: 90 }, { file: 'crossing', place: 'crossing', near: 'crossing' },
 ];
-// a and b = the two ends, h = the height at each end, w = width
-export const BRIDGES = [
-  { id: 'beach', a: [-97, 166.4], b: [-116, 163.7], h: [3.95, 3.7], w: 7 },
-  { id: 'mill', a: [-90.5, 91.9], b: [-109.5, 90.1], h: [19.3, 18.8], w: 7 },
-  { id: 'shelf', a: [-82, -58.2], b: [-101, -59.8], h: [45.4, 45.6], w: 7 },
-];
+export { BRIDGES } from './shape.js';          // the three stone bridges: the ground runs up to their ends there
 export const PIER = { a: [30, 184], b: [30, 220], h: [2.6, 1.9], w: 7 };
 
 export const CASTLE = {

@@ -2,12 +2,15 @@
 // The land itself only knows one height for every spot. The stair makes no second turn, so it fits: it goes into the finished grid, nothing of it is drawn as earth (the way of js/data/land/newvale/boat.js).
 import { LIGHT } from './shape.js';
 export const UP = { from: -16, to: -270, y: .1, top: 14, wall: 4.76, wallTop: 3.95, rail: 6.17 };          // degrees to the right of its front, meters over its foot, from its middle
-export const PLATFORM = { x: -.49, r: 4.2, lamp: 2.05, gate: [58, 92], out: 6.17, split: 4.3 };          // the lamp stands a little beside the middle; the landing reaches out to the stair. split = nearer than this one is on top, farther out on the stair: in the west the platform hangs over it
+export const PLATFORM = { x: -.49, r: 4.2, lamp: 2.05, gate: [58, 92], out: 6.17, side: [1.42, .3], split: 4.3 };          // the lamp stands a little beside the middle; the landing reaches out to the stair. split = nearer than this one is on top, farther out on the stair: in the west the platform hangs over it
 const deg = (u, v) => Math.atan2(u, v) * 180 / Math.PI;
 // how high one stands over its foot, and how much room there is to the next wall or rail. null = not on the tower
 export function towerAt(u, v) {
   const r = Math.hypot(u, v); if (r > UP.rail + .75) return null; const a = deg(u, v), p = Math.hypot(u - PLATFORM.x, v), gate = a > PLATFORM.gate[0] && a < PLATFORM.gate[1], turn = a > UP.from ? a - 360 : a;          // turn: -16 .. -376
-  if (r < PLATFORM.split || gate) return { y: UP.top, room: gate && r > 3.4 ? Math.min(PLATFORM.out - .2 - r, (a - PLATFORM.gate[0]) / 57 * r) : Math.min(PLATFORM.r - .2 - p, PLATFORM.split - .25 - r, p - PLATFORM.lamp - .2) };
+  if (r < PLATFORM.split || gate) {
+    const round = Math.min(PLATFORM.r - .2 - p, PLATFORM.split - .25 - r, p - PLATFORM.lamp - .2), room = gate && r > 3.1 ? Math.max(round, Math.min(PLATFORM.out - .2 - r, PLATFORM.side[0] + PLATFORM.side[1] * (u - 4) - v)) : round;          // the landing is a straight strip, no slice of cake: its south edge is a line, measured on the piece
+    return r < PLATFORM.split || room > -.35 ? { y: UP.top, room } : null;
+  }
   if (turn < UP.to || turn > UP.from) return null;
   const y = UP.y + (UP.top - UP.y) * (UP.from - turn) / (UP.from - UP.to), wall = Math.max(PLATFORM.split + .1, UP.wall + (UP.wallTop - UP.wall) * y / UP.top); return { y, room: Math.min(UP.rail - .2 - r, r - wall - .15) };
 }

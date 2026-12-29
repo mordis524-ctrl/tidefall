@@ -73,13 +73,14 @@ export function createMarks({ G, st, scene, camera, renderer, enemies, player, a
     p.set(pos.x, pos.y + raise(pos.x, pos.z) + tag.position.y * k, pos.z); const x = p.x, y = p.y, z = p.z;
     p.applyMatrix4(camera.matrixWorldInverse); const deep = -p.z; if (deep < 1) return;
     p.applyMatrix4(camera.projectionMatrix); const high = p.y; let low = false;
-    // a tall boss whose name is above the picture: as long as you see him, his seal stays at the top edge
-    if (boss && tag.visible && high > .93) { p.set(x, pos.y + raise(pos.x, pos.z) + 1, z).applyMatrix4(camera.matrixWorldInverse); p.applyMatrix4(camera.projectionMatrix); low = p.y < .97; }
+    // a tall boss whose name is above the picture: as long as you see him, his seal stays at the top edge. Only from above: behind the hero it came down off his head (the owner, Dec 29), it stays with his name there
+    if (boss && !G.open && tag.visible && high > .93) { p.set(x, pos.y + raise(pos.x, pos.z) + 1, z).applyMatrix4(camera.matrixWorldInverse); p.applyMatrix4(camera.projectionMatrix); low = p.y < .97; }
     if (Math.abs(p.x) > 1.25 || Math.abs(high) > 1.25 && !low) return;
     const state = stateOf(id ? hero.bossMarks[id] : null, e.def.level, level); if (tag.plain && !NEW.newScreens/* SCREENS: everybody has one */ && (state === 'fair' || state !== 'crushing' && !sight.meant(e))) return; if (m.state !== state) { m.was = m.state || state; m.t = m.state ? 0 : 9; m.state = state; } m.t += dt;
     const near = Math.hypot(player.position.x - pos.x, player.position.z - pos.z), S = boss ? G.open ? NB.giant : Z.boss : tag.plain ? state === 'fair' ? Z.fair : Z.plain : Z.elite, ease = 1 - Math.exp(-dt * Z.ease);
     m.low += ((low ? 1 : 0) - m.low) * ease; m.quiet += (((near < Z.near && !stands.includes(e)) || attacks(e) ? 1 : 0) - m.quiet) * ease; m.shown += ((e.g.visible ? 1 : 0) - m.shown) * Math.min(1, ease * 1.5);
-    const view = 2 * deep * tall, size = Math.max(S.meters + (S.quiet - S.meters) * m.quiet, view * (S.least + (S.quietLeast - S.least) * m.quiet)) * (state === 'ready' ? 1.18 : 1) * (tag.plain || boss ? 1 : sight.bigger);   // the gold one has its rays around it
+    const view = 2 * deep * tall; if (boss && G.open && tag.isSprite) { const T = tag.userData, b = T.base ??= { w: tag.scale.x, h: tag.scale.y, half: T.half ?? tag.scale.x / 2 }, f = Math.max(1, view * NB.name / (b.h * k)); tag.scale.set(b.w * f, b.h * f, 1); T.half = b.half * f; }          // OPENCAM: his name is still words from far away
+    const size = Math.max(S.meters + (S.quiet - S.meters) * m.quiet, view * (S.least + (S.quietLeast - S.least) * m.quiet)) * (state === 'ready' ? 1.18 : 1) * (tag.plain || boss ? 1 : sight.bigger);   // the gold one has its rays around it
     const hop = m.t < .7 ? 1 + .55 * Math.sin(Math.PI * m.t / .7) : 1, i = n++, u = tag.userData, words = tag.visible, drop = words ? m.low : 0, left = words ? -((u.half ?? tag.scale.x / 2) * k + Z.gap + size * .53) : 0, spots = at.array, o = off.array, c = cell.array;
     spots[i * 3] = x; spots[i * 3 + 1] = y; spots[i * 3 + 2] = z;
     // left of the name while the name is there, else over the head, or beside him if his head is above the picture

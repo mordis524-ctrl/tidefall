@@ -28,7 +28,7 @@ import { STONES, parseKey } from '../data/tidestones.js';
 import { FULL, full, itemCard, nowCard, setup } from '../screens/newBag.js';   // SCREENS: the full-screen Bag
 import { BAG_WORDS } from '../data/newScreens.js';
 import { STILL } from '../ui/stillSigns.js';   // STILL WATER: js/screens/stillBag.js
-import { calm, inHandCell, loadAhead, setupStill, socketRings } from '../screens/stillBag.js';
+import { calm, fitCard, inHandCell, loadAhead, setupStill, socketRings } from '../screens/stillBag.js';
 import { padKeys } from '../controls/scheme.js';
 import { draggable, dropSpot } from '../ui/drag.js';   // DRAG (owner, Dec 20): weapons move between the Bag and the weapon slot by dragging
 
@@ -108,9 +108,9 @@ export function createBag(deps) {
     finish();
     function finish() {
     const pic = picture(it);
-    if (!view.can(it)) { showHtml(h, e, R0.c, pic); return dockTip(e); }
+    if (!view.can(it)) { showHtml(h, e, R0.c, pic); dockTip(e); if (STILL && full()) fitCard(tip); return; }
     const box = document.createElement('div'); box.className = 'tip3d'; box.style.setProperty('--glint', R0.c); box.append(pic);   // the picture shows until the 3D weapon is in
-    showHtml(h, e, R0.c, box); dockTip(e); view.show(it, box);
+    showHtml(h, e, R0.c, box); dockTip(e); if (STILL && full()) fitCard(tip); view.show(it, box);
     }
   }
   addEventListener('pointermove', e => { if (tip.style.display === 'block') moveTip(e); });
@@ -162,7 +162,7 @@ export function createBag(deps) {
     // the treasure button only shows while gear is still waiting to go in the bag
     const waiting = hero?.overflow?.length || 0; $('pastTreasure').hidden = !waiting; $('pastTreasure').textContent = 'Treasure waiting · ' + waiting;
     // page 1: the weapon and its sockets under the hero
-    if (hero) { renderWeapon($('weaponCard'), ctx, { onWeapon: unequip, onTip: (w, e) => showTip(w, e, false), second: left && canDual(hero) ? left : undefined }); if (FULL) nowCard($('weaponCard'), st.eq.weapon); }
+    if (hero) { renderWeapon($('weaponCard'), ctx, { onWeapon: unequip, onTip: (w, e) => showTip(w, e, false), second: left && canDual(hero) ? left : undefined }); if (FULL) nowCard($('weaponCard'), st.eq.weapon); if (STILL) fitCard($('weaponCard')); }
     // page 2: stats (two columns), then the open tab
     if (stats) { stats.preview(null); stats.totals($('stats')); }   // STATS: totals from the real recalc (js/stats/statsPanel.js)
     for (const b of document.querySelectorAll('#packTabs button')) b.setAttribute('aria-pressed', b.dataset.tab === tab);

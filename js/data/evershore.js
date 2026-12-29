@@ -14,7 +14,7 @@ export const DEMO = {
 };
 // Which switches it turns on (js/data/newLooks.js). The ones he was asked about have a line of their own: true = in the demo
 export const IN = ['nearAll', 'packHits', 'newBellwake', 'villageRaid', 'hoist', 'hoistPieces', 'newKeep', 'abilityUnlocks', 'mistraluneNear' /* his finer body: he is 15 m tall now */];
-export const ASKED = { newScreens: true, stillWater: true, lowBlade: true, freeSounds: true, keepDress: true, keepCrew: true };          // the owner said yes to all of them, Dec 28
+export const ASKED = { newScreens: true, stillWater: true, lowBlade: true, freeSounds: true, keepDress: true, keepCrew: true, tessAtGate: true /* Dec 29, 3:33 pm */ };          // the owner said yes to all of them, Dec 28
 
 // ---------- the Keep's door on top of the cliff ----------
 // step = the step of "The Night After" from which on it opens: Tess has told where Hank is
@@ -30,7 +30,19 @@ export const AHEAD = {
   name: 'Halfstorm', level: 4 /* the same as RAID.level in js/data/land/newvale/raid.js */, gate: [-166, 166], tale: 'An island you have never seen before.',
   look: 'Take a look around. A few fights out in the meadow won’t hurt.',
   village: 'There’s a village at the west end of the beach. Go see who lives there.',
+  inside: 'The drawbridge is down. Cross it, go into the village, and talk to Ike. He’s by the big wheel.',          // after the fight nobody knew where to go (the owner, Dec 29)
+  tess: 'Tess is standing by the drawbridge. Go see if she’s okay.', door: [-203.4, 146.1],          // door = the far end of the drawbridge (`door` in js/land/newvale/raid/index.js)
+  star: { at: [-186, 150], up: 5.2, grow: 2.5, from: 7 },          // the story's own star hangs in the open gate until he goes in: seen from the whole beach, gone when he stands under it (meters)
   memory: 'You stood on the beach that night, and the street came down.',
+};
+// ---------- Tess by the drawbridge, from the end of the fight until he goes in (switch `tessAtGate`, on in the demo since Dec 29, his yes) ----------
+// at = gate meters, a few steps out on the sand: right at the gate the posts stood in front of the camera while she talks. She doesn't know yet that they took her father
+export const TESS = {
+  at: [5, 9],
+  scene: ['That thing had a rope on me and I couldn’t get it off. You got there just in time, so thank you. I’m Tess, my dad’s the blacksmith here.',
+    'You should go inside, because everybody’s going to want to meet you. Just cross the drawbridge and find Ike. He’s the loud guy standing by the big wheel.',
+    'I’ll be there in a minute. I haven’t seen my dad since this whole thing started, and I want to make sure he’s okay.'],
+  after: 'Go on in, Ike’s right by the big wheel. I’m going to keep looking for my dad.',
 };
 
 // ---------- the end ----------

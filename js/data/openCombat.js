@@ -27,6 +27,21 @@ export const AIM = {
   lock: 22, drop: 27,                       // lock on: picked up to this far, let go beyond that
   flick: .75, flickRest: .35, flickMouse: 95,      // next target: stick this far over after it has rested under `flickRest`, or the mouse this far within an eighth of a second
 };
+// THE ATTACK DASH (switch `dashHit`, the owner's idea of Dec 29): somebody he means stands too far away for the step above, so he shoots over to him first and then swings.
+// The swing itself, its time and its damage stay as they are. No protection on the way: whoever hammers the button dashes into blows, whoever watches dodges out of it.
+// THE HIDDEN LOCK (Dec 29, evening): he always has somebody in mind, and nothing on the screen shows it. Whoever the stick points at comes first, then the one he is already
+// hitting, then the nearest, also behind his back. The player's own lock on beats all of it.
+export const DASHHIT = {
+  range: 6.1,                               // from this far (to his edge): he moves at most 5 m, no farther than his dodge (the owner, Dec 29: never halfway across the screen; it was 8.5)
+  from: 1.0,                                // the way has to be at least this long, or the normal step does it (it was 1.7: in a real fight 5 blows of 94 began with a dash)
+  cone: 55,                                 // the stick points at whoever is this close to where it is pushed
+  stay: 1.6, turn: 1.2,                     // meters: how much nearer the one he is already hitting seems, and how much farther somebody right behind him
+  speed: 24, late: .10,                     // meters a second; never on the way longer than the way needs plus this
+  rise: .035,                               // so long until he is at full speed
+  stop: .85,                                // the last bit he glides, in the swing itself: no halt between dash and blow
+  spin: 40,                                 // how quickly he turns to somebody behind him
+  step: 1.0,                                // ground that falls or climbs more than this from one half meter to the next: he doesn't dash there
+};
 export const SPREAD = { apart: 2.4, hero: 1.0, speed: 3.6, lens: 1.5, turns: 2, wait: .35 };      // enemies keep this many times their size between them and this far from him (meters), at most `turns` of them strike at once, the others wait; `lens`: how wide the lane from the camera to him stays free; they make room this fast
 // how his body moves. Speeds are shares of his normal run (6.5 m a second), times in seconds, leans in degrees. Why: docs/research/21-fast-fighting-feel.md
 export const MOVE = {

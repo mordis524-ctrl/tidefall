@@ -14,13 +14,21 @@ const FRAG = `uniform vec3 col;varying vec2 u;void main(){float a=clamp(u.x,0.,1
   float streak=.93+.07*sin(r*31.+a*4.);vec3 c=mix(col*(.72+.35*r)*streak,vec3(1.18,1.15,1.05),clamp(hot*.85+rim*(1.-a)*.55,0.,1.));
   float A=body*pow(1.-a,1.25)*.9;if(A<.012)discard;gl_FragColor=vec4(c,A);}`;
 
+// SPEED: every weapon brings a new trail, but never a new paint: a finished one is handed on, with everything the browser has built for it
+const spare = [], paintOf = () => spare.pop() || new THREE.ShaderMaterial({ uniforms: { col: { value: new THREE.Color() } }, vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false, side: THREE.DoubleSide });
+// one empty trail to draw behind the loading screen (js/graphics/warmArms.js)
+export function trailSample() {
+  const geo = new THREE.BufferGeometry(), mat = paintOf(), mesh = new THREE.Mesh(geo, mat); geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3)); geo.setAttribute('q', new THREE.BufferAttribute(new Float32Array(6), 2));
+  mesh.frustumCulled = false; mesh.raycast = () => {}; mesh.userData.ol = mesh.userData.painted = true; return { mesh, done() { mesh.removeFromParent(); geo.dispose(); spare.push(mat); } };
+}
+
 export function heavyTrail(body, pivot, hold) {
   const pos = new Float32Array(N * 15), q = new Float32Array(N * 10), idx = []; for (const [j, k] of [[2, 3], [4, 3], [0, 1]]) for (let i = 0; i < N - 1; i++) { const a = i * 5; idx.push(a + j, a + k, a + 5 + j, a + k, a + 5 + k, a + 5 + j); }   // sheet after sheet, or they cut teeth into each other
   const geo = new THREE.BufferGeometry(), P = new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage), Q = new THREE.BufferAttribute(q, 2).setUsage(THREE.DynamicDrawUsage);
   geo.setAttribute('position', P); geo.setAttribute('q', Q); geo.setIndex(idx);
-  const mat = new THREE.ShaderMaterial({ uniforms: { col: { value: new THREE.Color() } }, vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false, side: THREE.DoubleSide });
+  const mat = paintOf();
   const mesh = new THREE.Mesh(geo, mat); mesh.name = 'heavySlash'; mesh.frustumCulled = false; mesh.renderOrder = 3; mesh.visible = false; mesh.raycast = () => {}; mesh.userData.ol = mesh.userData.stageKeep = true;
-  let scene = null, was = null, warmed = false; const list = [], tip = V(), grip = V(), dir = V(), a = V(), b = V(), s = V(), n = V(), u = V(), [lo, hi] = hold.cut;   // list: newest first { in, out, age }
+  let scene = null, was = null, warmed = false, gone = false; const list = [], tip = V(), grip = V(), dir = V(), a = V(), b = V(), s = V(), n = V(), u = V(), [lo, hi] = hold.cut;   // list: newest first { in, out, age }
   return {
     tip,
     update(dt, cutting, color) {
@@ -47,6 +55,6 @@ export function heavyTrail(body, pivot, hold) {
       for (let i = last + 1; i < N; i++) { pos.copyWithin(i * 15, last * 15, last * 15 + 15); q.copyWithin(i * 10, last * 10, last * 10 + 10); }
       P.needsUpdate = Q.needsUpdate = true;
     },
-    dispose() { mesh.removeFromParent(); geo.dispose(); mat.dispose(); },
+    dispose() { if (gone) return; gone = true; mesh.removeFromParent(); geo.dispose(); spare.push(mat); },
   };
 }

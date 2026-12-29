@@ -66,6 +66,22 @@ export const STREAM = [
 ];
 export const POND = { at: [-90, -162], r: 9, y: 67 }, BASINS = [{ at: [-91, -92], r: 7.5, y: 45.2 }, { at: [-101, 33], r: 7.5, y: 22.6 }, { at: [-108, 145], r: 7, y: 4.6 }];
 
+// ---------- the three stone bridges: a and b = the two ends, h = the height at each end, w = width ----------
+export const BRIDGES = [
+  { id: 'beach', a: [-97, 166.4], b: [-116, 163.7], h: [3.95, 3.7], w: 7 },
+  { id: 'mill', a: [-90.5, 91.9], b: [-109.5, 90.1], h: [19.3, 18.8], w: 7 },
+  { id: 'shelf', a: [-82, -58.2], b: [-101, -59.8], h: [45.4, 45.6], w: 7 },
+];
+// In front of each end the ground is as high as the way, over its whole width. It lay up to half a meter lower on one side, and one looked in under the stones (the owner, Dec 29).
+// strip = the piece of ground drawn over the end of the wild one (js/land/mesh.js). flat = this far from the end it stays level, melt = and from there it runs into the land; side = the same across the way, from the edge on
+export const LANDING = { strip: 1.9, flat: 2.1, melt: 6, side: [.9, 3.4], under: [-3, -1] };
+function landings(x, z, h) {
+  for (const b of BRIDGES) {
+    const dx = b.b[0] - b.a[0], dz = b.b[1] - b.a[1], l = Math.hypot(dx, dz), px = x - b.a[0], pz = z - b.a[1], s = (px * dx + pz * dz) / l, o = Math.abs(px * dz - pz * dx) / l - b.w / 2, N = LANDING; if (s < -N.melt || s > l + N.melt || o > N.side[1]) continue;
+    const near = s < l / 2, out = near ? -s : s - l, k = ease(N.under[0], N.under[1], out) * ease(N.melt, N.flat, out) * ease(N.side[1], N.side[0], o); if (k > 0) h = mix(h, b.h[near ? 0 : 1], k);
+  } return h;
+}
+
 const cliff = (d, x, z) => { const e = d + 3.2 * (noise(x / 9 + 3, z / 9) - .5) + 1.6 * (noise(x / 3.7, z / 3.7 + 5) - .5), step = ease(.50, .60, noise(x / 24 + 11, z / 24 + 4)); return mix(ease(-2.6, 1.8, e), .5 * ease(-11.5, -8, e) + .5 * ease(-2.2, 1.8, e), step); };   // here and there a shelf halfway up
 const blob = (x, z, a, b, r0, r1) => ease(r1, r0, Math.hypot(x - a, z - b) + 1.5 * (noise(x / 4 + a, z / 4) - .5));
 export function ground(x, z) {
@@ -90,7 +106,7 @@ export function ground(x, z) {
   for (let i = 0; i < RAMPS.length; i++) { const w = RAMPS[i]; if (!w.box) { const X = w.pts.map(p => p[0]), Z = w.pts.map(p => p[1]); w.box = [Math.min(...X) - 9, Math.min(...Z) - 9, Math.max(...X) + 9, Math.max(...Z) + 9]; } const b = w.box; if (x < b[0] || x > b[2] || z < b[1] || z > b[3]) continue; const q = toPath(w.pts, x, z), d = q[0], y = q[2]; if (d < w.w / 2 + 2.6) h = mix(y, h, ease(w.w / 2 + .3, w.w / 2 + 2.6, d)); }
   for (let i = 0; i < MOUTHS.length; i++) { const m = MOUTHS[i], dx = x - m.at[0], dz = z - m.at[1], s = dx * m.way[0] + dz * m.way[1], o = Math.abs(dz * m.way[0] - dx * m.way[1]); if (s > 0 && s < 16 && o < m.half + 4) h = Math.max(h, mix(h, m.floor + m.roof + 3.4, ease(0, 1.3, s) * ease(m.half + 4, m.half + 2, o))); else if (s <= 0 && s > -5 && o < m.half + 2.6) h = mix(m.floor, h, Math.max(ease(m.half + .6, m.half + 2.6, o), ease(-2.5, -5, s))); }
   h = keepShore(x, z, h); h = villageCove(x, z, h, n2); if (h < SANDBAR.h && x > -266 && x < -232 && z < -104 && z > -146) h = mix(SANDBAR.h, h, ease(SANDBAR.half, SANDBAR.half + 2, toPath(SANDBAR.pts, x, z)[0]));
-  return h;
+  return landings(x, z, h);
 }
 // ---------- the Drowned Keep is a whole cliff: flat ground on top, a straight wall down to the sea, and in front of it shallow water one wades through ----------
 // local: across = along the cliff (+ = southwest), out = toward the sea (0 = the edge of the cliff). The building in front of the wall: KEEP in buildings.js

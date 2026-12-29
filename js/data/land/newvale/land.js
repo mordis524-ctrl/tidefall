@@ -1,6 +1,6 @@
 // THE NEW BELLWAKE VALE (switch `newBellwake`, off): everything about it as data. Shape: shape.js, colors: colors.js, buildings: buildings.js.
 // Step 1 of 3 is the shape: no enemies, no chests, no words. What each spot is for: docs/NEWBELLWAKE.md.
-import { ground, inForest, dice, COAST, RAMPS, STREAM, POND, BASINS, TUNNELS, COVE, CLEARING, ARENA, KEEPAT } from './shape.js';
+import { LANDING, ground, inForest, dice, COAST, RAMPS, STREAM, POND, BASINS, TUNNELS, COVE, CLEARING, ARENA, KEEPAT } from './shape.js';
 import { growTrees } from './grove.js';
 import { PAINTS, SKINS, LOOK } from './colors.js';
 import { SOLIDS, BRIDGES, PIER } from './buildings.js';
@@ -44,7 +44,7 @@ export const NEWVALE = {
   id: 'newBellwake', name: 'Halfstorm', start: [30, 214], bounds: [-300, -252, 294, 246], mapSize: 300, step: .5, lattice: 1.25, dab: 1.1,
   sea: -6, water: -.75, wild: ground, moon: [-.62, .60, .50], farFog: LOOK.fog.density, bossGround: ARENA.at,
   outline: null, coast: COAST, stream: STREAM, pond: POND, basins: BASINS, tunnels: TUNNELS,
-  terraces: [], stairs: [PIER, ...BRIDGES].map(b => ({ id: b.id || 'pier', kind: 'ramp', w: b.w, skin: b.id ? 'path' : 'plank', rail: 0, pts: [[...b.a, b.h[0]], [...b.b, b.h[1]]] })), ramps: RAMPS, roads, bridges: [], plots: [], solids, plants, spots, secrets: [], overlooks: [], camps: CAMPS, bosses: [], finds: [], rides: [],
+  terraces: [], stairs: [PIER, ...BRIDGES].map(b => ({ id: b.id || 'pier', kind: 'ramp', w: b.w, skin: b.id ? 'path' : 'plank', rail: 0, landing: b.id ? LANDING.strip : 0, pts: [[...b.a, b.h[0]], [...b.b, b.h[1]]] })), ramps: RAMPS, roads, bridges: [], plots: [], solids, plants, spots, secrets: [], overlooks: [], camps: CAMPS, bosses: [], finds: [], rides: [],
   forbidden: [ring(COVE.at, COVE.r + 4), ring([-38, -222], 4, 12), ring([-137, -201], 4, 12), ring([-146, -195], 7, 12)],          // the last three: ledges in the northern wall nobody would get out of
   regions: [   // first match wins
     { id: 'keep', name: 'The Drowned Keep', level: [1, 8], poly: ring(KEEPAT.at, 30) },          // both the tower on top and the halls at the water say so (the owner, Dec 26, 5:43 pm)

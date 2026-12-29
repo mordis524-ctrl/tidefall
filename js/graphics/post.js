@@ -24,7 +24,8 @@ float metres(vec2 p) {
 // Opposite tap pairs cancel the slope of a plane. Ignore large discontinuities.
 float contact(vec2 p,float z,vec2 stepUV) {
   vec2 dz=z-vec2(metres(p+stepUV),metres(p-stepUV));
-  vec2 w=1.-smoothstep(vec2(.45),vec2(1.35),abs(dz));
+  ${NEW.noEcho ? `float s=clamp(z/20.,.12,1.);          // NO ECHO: these widths were measured for the camera high above. Close up, a man in front of the ground is no contact: he threw a pale copy of himself around him
+  vec2 w=1.-smoothstep(vec2(.45*s),vec2(1.35*s),abs(dz));` : 'vec2 w=1.-smoothstep(vec2(.45),vec2(1.35),abs(dz));'}
   return clamp(dot(clamp(dz*4.,-1.,1.),w)-.045,0.,1.);
 }
 // SPEED: the glow is laid over the picture here, not in a pass of its own (see createGlow below)

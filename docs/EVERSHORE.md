@@ -28,7 +28,7 @@ Halfstorm in one piece, with a real saved hero: pier and opening, the island, th
 **On purpose:** Trudy says "the night of the Tidefall" (the owner's words, the name of what happened, not of the game). The title card of the branch evershore-title-card is not in: ask him first. Hank being taken isn't seen in the attack, Patty and Tess tell it.
 
 ## After his playtest (Dec 28, night): eleven fixes
-- **Boss symbol:** a plain solid skull, white, orange or red, small, only from about 20 m (whole game). The small diamond of elites has no horns or crack any more either.
+- **Boss symbol:** a plain solid skull, white, orange or red, small, only from about 20 m (whole game; Dec 29: too close, now 55 m). The small diamond of elites has no horns or crack any more either.
 - **Mistralune** is 15 m tall with his finer body (`mistraluneNear`, on in the demo). All his numbers: `MISTRALUNE` in js/data/land/newvale/giants.js. No leaf within 6.8 m of his walk (`LEAF`, route.js), and in a fight he goes around the trees (`room`).
 - **Brasscap** can't be hit in the ground. Long Rumble runs outward in three rings (`rings`): one blow at most, none for whoever steps in or walks away.
 - **Black dogs** only on the castle's level, five packs. Other enemies stand in their old places.
@@ -37,7 +37,16 @@ Halfstorm in one piece, with a real saved hero: pier and opening, the island, th
 - **Gus and Bev:** new first lines, and the scene where Gus asks about the trees (js/data/quests/hoist/wood.js), worked out with him sentence by sentence. The deep dive is done: docs/WRITING.md. The mill quest with Bev and Curt is rewritten and in (Dec 29). Then every village quest gets rewritten by those rules and he reads them all. **His test for a line:** read it out loud. Say who does what, no chopped little pieces, and whatever somebody points at has to be there.
 - **Later, not now:** cooking like in the Tales games (flour one can pick up). First the game has to look and play right.
 
-## What is left (in this order, Dec 28, 4 pm; deadline: end of Tuesday, December 29)
+## After his playtest (Dec 29, midday): six fixes, nothing about combat
+- **"I don't know where to go":** the line in the corner ended with the fight. Now it goes on: cross the drawbridge, talk to Ike, and the story's star hangs in the open gate until he goes in (js/evershore/quests.js; words and places: `AHEAD`). A save that is stuck there gets it too. In Hoist its own stories take over (`entered`).
+- **Tess by the drawbridge** (`tessAtGate`, on since Dec 29, his yes): she thanks him and sends him to Ike, words in `TESS`. Her voice gets recorded with all the others.
+- **Bridges:** one looked in under all three. The ground is level with their ends (`LANDING`, shape.js) and a strip of it covers the seam (`landing` on a ramp, js/land/mesh.js).
+- **Bag:** smaller, thinner words, what a weapon's magic does stands under it over the whole width, a card that is too full shrinks its words (`fitCard`, css/stillWater.css "LIGHTER").
+- **Boss names** 55 to 68 m, readable from there (`NEARBY`); skulls stay by the head. **Stonewords:** no victory tune over their own sound.
+- **Waits, combat is being worked on:** Mistralune has only two moves in his first half and no plain blow, Brasscap has none either. His rule: every boss in the game needs a basic attack.
+- **Story mistake, not fixed:** in `hw.tess` she says she hid in the coal bin and they never got her, but in the attack the Hauler pulls her off the wall. To be rewritten with him.
+
+## What is left (in this order, Dec 28, 4 pm; new goal, his words of Dec 29: a real demo by next week, no rush tonight)
 1. **He plays it,** then his fixes.
 2. **Done, Dec 28, his yes:** `newScreens`, `stillWater`, `lowBlade` and `freeSounds` are on in the demo (`ASKED`). **Still to ask, one question at a time:** may the title card of the branch evershore-title-card be used, and where? Souls and Pets in the pause menu and the Bag: the Soul Altar only works in the old town, so in the demo that page leads nowhere (pick: hide Souls, keep Pets, the Captain drops an egg).
    **Dec 29:** `keepDress` (the Keep dressed) and `keepCrew` (the Captain's crew as its enemies) are on too. `softCliffs` waits for his FPS with and without it.

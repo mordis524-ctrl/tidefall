@@ -1,0 +1,25 @@
+// Real creatures, a player who runs at them and hammers the button: how often does the attack dash happen, and does he hit more?
+//   node tools/open/dashFight.mjs ['<switches>'] [seconds]      THREE_DIR=<node_modules/three>
+process.env.THREE_DIR ??= '/home/claude/cdn/node_modules/three';
+import { open } from '../speed/harness.mjs'; import path from 'path'; import { fileURLToPath } from 'url';
+const REPO = path.resolve(process.env.REPO || path.join(path.dirname(fileURLToPath(import.meta.url)), '../..')), sw = process.argv[2] ?? 'dashHit', secs = +(process.argv[3] || 40);
+const G = await open(REPO, `?play&zone=bloomland&lvl=14&noarrival&nogiants&new=nearAll,packHits,lowBlade,stillWater${sw ? ',' + sw : ''}`, { w: 256, h: 144 }), p = G.p, ev = (f, a) => p.evaluate(f, a); await G.load(600);
+await ev(async () => { window.I = await import('/js/game/index.js'); window.W = await import('/js/world.js'); window.__draw = false; window.F = tfOpen.fight; I.st.invuln = 1e9; window.pump = n => { for (let i = 0; i < n; i++) __pump(1000 / 60); }; });
+const all = { swings: 0, dashes: 0, landed: 0, back: 0, dist: 0, longest: 0, kills: 0, seconds: 0, types: {}, gaps: [] };
+// the biggest camps of the land that stand on level ground
+const camps = await ev(() => I.G.vale.camps.list().filter(c => c.foes.length >= 3 && !c.peaceful).map((c, i) => [c.x, c.z, c.foes.join('+')]).sort((a, b) => b[2].split('+').length - a[2].split('+').length).slice(0, 5)); console.log('camps', camps.length);
+for (const [x, z, who] of camps) {
+  await ev(([x, z]) => { const P = I.player.position; let at = [x, z + 6]; for (let b = 0; b < 6.28; b += .5) { const X = x + Math.sin(b) * 9, Z = z + Math.cos(b) * 9; if (W.walkable(X, Z) && Math.abs(tfOpen.ground(X, Z) - tfOpen.ground(x, z)) < 1) { at = [X, Z]; break; } } P.x = at[0]; P.z = at[1]; I.G.vale.camps.reset(); F.reset(); }, [x, z]); for (let i = 0; i < 12; i++) { await ev(() => pump(4)); await p.waitForTimeout(60); }
+  await p.keyboard.down('KeyW');
+  const r = await ev(secs => { const P = I.player.position, o = { swings: 0, dashes: 0, landed: 0, back: 0, dist: 0, longest: 0, kills: 0, types: {}, gaps: [] }; let was = null, rush = false, at = null, hp = new Map(), hit = false, cam = 0;
+    const why = o.why = {}; let quiet = 0; for (let i = 0; i < secs * 60; i++) { I.st.hp = I.st.maxHp; const L = I.enemies.filter(e => !e.dead && !e.lab && !e.calm && !e.peace); let n = null, d = 1e9; for (const e of L) { const q = Math.hypot(e.g.position.x - P.x, e.g.position.z - P.z); if (q < d) { d = q; n = e; } }
+      if (!n || d > 25) { if (++quiet > 60) { o.done = i / 60; break; } } else quiet = 0;
+      // like a person: every second and a half he points the camera (and so the stick) at the nearest one, not at every blow
+      if (n && i % 90 === 0) tfOpen.rig.look(tfOpen.yawTo(n.g.position.x, n.g.position.z)); if (i % 14 === 0 && d < 9) { F.press(); F.release(); }
+      for (const e of L) hp.set(e, e.hp); __pump(1000 / 60); for (const [e, h] of hp) if (e.hp < h) { if (!hit) o.landed++; hit = true; o.types[e.type] = 1; if (e.dead) o.kills++; } hp.clear();
+      const s = F.combo.swing; if (s && s !== was) { o.swings++; hit = false; o.gaps.push(+d.toFixed(1)); if (!F.rushing && n && d > 3) { const k = n.type + (n.gone ? ' gone' : '') + (tfOpen.foes(12).includes(n) ? '' : ' not a foe') + (d > 7 ? ' too far' : '') + ' h' + Math.round(n.g.position.y - P.y); why[k] = (why[k] || 0) + 1; } } was = s; if (F.rushing && !rush) { o.dashes++; at = [P.x, P.z]; const e = F.target, a = Math.atan2(e.g.position.x - P.x, e.g.position.z - P.z), y = tfOpen.rig.yaw / 57.2958, w = Math.atan2(Math.sin(y), -Math.cos(y)); if (Math.abs(Math.atan2(Math.sin(a - w), Math.cos(a - w))) > 1.75) o.back++; } if (!F.rushing && rush) { const m = Math.hypot(P.x - at[0], P.z - at[1]); o.dist += m; o.longest = Math.max(o.longest, m); } rush = !!F.rushing; }
+    o.done ??= secs; return o; }, secs); await p.keyboard.up('KeyW');
+  for (const k of ['swings', 'dashes', 'landed', 'back', 'dist', 'kills']) all[k] += r[k]; all.longest = Math.max(all.longest, r.longest); all.seconds += Math.round(r.done); Object.assign(all.types, r.types); all.gaps.push(...r.gaps); console.log(`at ${x | 0},${z | 0} ${who}: swings ${r.swings}, dashes ${r.dashes}, landed ${r.landed}, kills ${r.kills}`, 'far and no dash:', JSON.stringify(r.why));
+}
+const g = all.gaps.sort((a, b) => a - b); console.log(`[${sw || 'without'}] ${all.swings} swings, ${all.dashes} began with a dash (${Math.round(100 * all.dashes / all.swings)}%), ${all.back} of them to somebody behind; ${Math.round(100 * all.landed / all.swings)}% landed; ${all.kills} kills in ${all.seconds} s; dash on average ${(all.dist / (all.dashes || 1)).toFixed(1)} m, longest ${all.longest.toFixed(1)} m; nearest foe at a swing, middle ${g[g.length >> 1]} m; against ${Object.keys(all.types).join(', ')}`);
+console.log([...new Set(G.errs)].filter(e => !/value of undefined/.test(e)).slice(0, 4).join('\n').slice(0, 700) || 'no errors'); await G.close();

@@ -1,0 +1,11 @@
+import { createRequire } from 'module'; import fs from 'fs'; import http from 'http'; import path from 'path';
+const { chromium } = createRequire('/opt/npm-tools/node_modules/')('playwright'); const root = '/home/claude/tidefall';
+const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); fs.readFile(f, (e, b) => { if (e) { console.log('404', q.url); r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': { '.html': 'text/html', '.js': 'text/javascript' }[path.extname(f)] || 'application/octet-stream' }); r.end(b); }); }).listen(8791);
+const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: 1000, height: 620 } });
+p.on('pageerror', e => console.log('PAGE ERROR', e.message)); p.on('console', m => ['error', 'warning'].includes(m.type()) && !/GPU stall|swiftshader/i.test(m.text()) && console.log(m.type(), m.text().slice(0, 200)));
+await p.route('https://cdn.jsdelivr.net/npm/three@0.170.0/**', r => r.fulfill({ path: '/home/claude/cdn/node_modules/three/' + r.request().url().split('three@0.170.0/')[1], contentType: 'text/javascript' }));
+await p.goto('http://localhost:8791/rainbow-boss-test.html'); await p.waitForSelector('#moves button', { timeout: 120000 }); await p.waitForTimeout(1500);
+const press = async (t, w = 700) => { await p.getByRole('button', { name: t, exact: true }).click(); await p.waitForTimeout(w); return p.evaluate(() => document.querySelector('#moves [aria-pressed=true]')?.textContent); };
+for (const f of ['Razzmatazz', 'The Unwrapped']) { await press(f); const L = await p.$$eval('#moves button', e => e.map(x => x.textContent)), o = []; for (const m of L) o.push(m + '>' + await press(m)); console.log(f, o.join(', ')); }
+await press('Stand', 9000); await press('Bite', 200); await p.waitForTimeout(15000); console.log('after bite:', await p.evaluate(() => document.querySelector('#moves [aria-pressed=true]').textContent));
+await press('Razzmatazz'); await press('Skate', 2500); await p.screenshot({ path: 'l1.png' }); await press('Side by side'); await press('Horn jab / Bite', 900); await p.screenshot({ path: 'l2.png' }); await b.close(); srv.close();

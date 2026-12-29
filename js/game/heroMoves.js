@@ -2,7 +2,7 @@
 import { isTouch } from '../core.js';
 import { sfx } from '../audio.js';
 import * as THREE from 'three';
-import { circles, collide, walkable } from '../world.js';
+import { ZONE, circles, collide, walkable } from '../world.js';
 import { ward } from '../skills.js';
 import { isWasd } from '../controls/scheme.js';
 import { moveDir } from '../controls/moveKeys.js';
@@ -27,7 +27,7 @@ export function stepHero(pp,x,z){const x0=pp.x,z0=pp.z,want=Math.hypot(x-x0,z-z0
   const dx=hit.x-x0,dz=hit.z-z0,d=Math.hypot(dx,dz)||1,side=ux*dz-uz*dx>0?1:-1;pp.x=x0;pp.z=z0;
   return stepTo(pp,x0+side*dz/d*want,z0-side*dx/d*want)||ok;}
 function stepTo(pp,x,z){const x0=pp.x,z0=pp.z;let edge=false;
-  for(const [tx,tz] of [[x,z],[x,pp.z],[pp.x,z]]){const p={x:tx,z:tz};collide(p,.45);if(walkable(p.x,p.z,x0,z0)/* LAND: from where */){const moved=Math.hypot(p.x-pp.x,p.z-pp.z)>1e-4;pp.x=p.x;pp.z=p.z;if(moved)return true;}else edge=true;}
+  for(const [tx,tz] of [[x,z],[x,pp.z],[pp.x,z]]){const p={x:tx,z:tz};collide(p,.45);if(walkable(p.x,p.z,x0,z0)/* LAND: from where */){const moved=Math.hypot(p.x-pp.x,p.z-pp.z)>1e-4;pp.x=p.x;pp.z=p.z;if(moved)return true;if(tx===x&&tz===z&&ZONE.onDock?.(x0,z0))return true;/* DOCK: he stands at its rail or in its corner. Trying each axis alone made him shake there */}else edge=true;}
   // SLANTED EDGE: on a floor edge that runs at an angle, neither axis alone fits and the hero stopped dead. Follow the edge:
   // turn the step a little either way (up to 70 degrees). Only for floor edges, so walking straight into a wall never drifts.
   if(edge)for(const a of SLIDE){const c=Math.cos(a),s=Math.sin(a),k=Math.max(.45,c),dx=(x-x0)*k,dz=(z-z0)*k,p={x:x0+dx*c-dz*s,z:z0+dx*s+dz*c};collide(p,.45);

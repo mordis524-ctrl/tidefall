@@ -10,10 +10,11 @@ import { createLift } from '../lift.js'; import { createRoofs } from '../roofs.j
 import { createSky } from '../newvale/sky.js'; import { createWater } from '../newvale/water.js'; import { createForest } from '../newvale/forest.js'; import { createNear } from '../newvale/solid.js';
 import { shadeUniforms, shadeSun } from '../bloom/shade.js';
 import { createGround } from './ground.js'; import { createRock, soilPicture } from './rock.js'; import { createStreets } from './streets.js'; import { createRopes } from './ropes.js'; import { createLight } from './light.js';
-import { NEW } from '../../data/newLooks.js'; import { createStand } from '../../evershore/stand.js'; import { createEnding } from '../../evershore/ending.js';   // EVERSHORE
+import { NEW } from '../../data/newLooks.js'; import { createStand } from '../../evershore/stand.js'; import { createEnding } from '../../evershore/ending.js'; import { entered } from '../../evershore/quests.js';   // EVERSHORE
 import { ROOMS } from '../../data/land/hoist/rooms.js'; import { createRoom } from '../../house/room.js';
 import { createClock } from '../../town/clock.js'; import { createTown } from '../../town/town.js'; import { TOWN } from '../../data/town/hoist.js';
 import { QUESTS, SCENES } from '../../data/quests/hoist/index.js'; import { createTales } from './tales.js';
+import { createTreasures } from '../newvale/treasures.js'; import { CHESTS } from '../../data/land/hoist/chests.js';
 import { createTunnel } from './tunnel.js'; import { createSigns } from './signs.js'; import { SIGNS } from '../../data/land/hoist/town.js';
 
 const ROOFED = /^(nv:homes|nv:tavern|house:(kiln|boatbuilder|forge))$/, called = (o, end) => { for (let q = o; q && q !== end; q = q.parent) if (q.name) return q.name; return ''; };
@@ -32,7 +33,7 @@ export function createHoist(env) {
 
   // ROOFS: the shape of all of them, once, as soon as the houses are there. Nobody plays before (behind the loading screen)
   const roofs = createRoofs(H, land); let roofed = false; parts.push({ ready: () => roofed || !(streets.ready() && rooms.every(r => r.ready())) ? roofed : (root.traverse(o => { if (o.isMesh && !o.isInstancedMesh && !o.userData.ol && ROOFED.test(called(o, root))) roofs.learn(root, o); }), roofs.close(), H.roofs = roofs, roofed = true) });
-  const review = params.has('play') && land.spots.find(s => s.id === params.get('spot')), tales = createTales({ root, H, rooms, streets, ropes, player: env.player }), town = createTown({ env, land, H, lift, clock: hours, data: TOWN, quests: { QUESTS, SCENES }, rooms: ROOMS, tools: { ropes, exits: tales.exits, things: tales.things, story: tales.story } }); parts.push(town.part);
+  const review = params.has('play') && land.spots.find(s => s.id === params.get('spot')), tales = createTales({ root, H, rooms, streets, ropes, player: env.player }), treasures = createTreasures({ env, H, lift, chests: CHESTS }), town = createTown({ env, land, H, lift, clock: hours, data: TOWN, quests: { QUESTS, SCENES }, rooms: ROOMS, tools: { meet: NEW.evershore ? entered : null, ropes, exits: tales.exits, things: tales.things, story: tales.story } }); parts.push(town.part, treasures);
   const stand = NEW.evershore ? createStand({ env, land, H, lift, calm: () => ropes.up < .02 || !H.bridgeAt?.(player.position.x, player.position.z) }) : null; if (stand) { const end = createEnding({ G, st, save: env.save, sfx: env.sfx, quiet: () => G.running && !town.story.talking && !G.open?.busy }); parts.push({ update: stand.update }, end); }   // EVERSHORE
   let last = frameTime.now, hudT = 0;
   const live = {
@@ -42,7 +43,7 @@ export function createHoist(env) {
       const now = frameTime.now, dt = Math.min(.1, (now - last) / 1000); last = now; clock.value += dt; lift.update(dt); views.update(dt); shadeUniforms.shY.value = lift.heroY; hours.update(G.running && !G.paused ? dt : 0); light.set(hours.hour); streets.lampsNear(player.position, dt);
       G.open?.settle(cam); kept.p.copy(cam.position); kept.q.copy(cam.quaternion); town.lens(cam); views.frame(cam); if (sky.petals) sky.petals.value = .5; for (const p of parts) p.frame?.(cam, dt, clock.value); town.frame(cam, dt);
     },
-    restore(cam) { views.restore(cam); cam.position.copy(kept.p); cam.quaternion.copy(kept.q); cam.updateMatrixWorld(); }, cull() {}, pollDoors() {}, stream() {}, plain: () => town.plain(), waiting: () => parts.some(p => p.ready && !p.ready()), warm: () => [], frameScale: () => 1, lookout: () => 0, sway() {},
+    restore(cam) { views.restore(cam); cam.position.copy(kept.p); cam.quaternion.copy(kept.q); cam.updateMatrixWorld(); }, cull() {}, pollDoors() {}, stream() {}, plain: () => town.plain(), waiting: () => parts.some(p => p.ready && !p.ready()), warm: () => parts.flatMap(p => p.warm?.() || []), frameScale: () => 1, lookout: () => 0, sway() {},
     reset() { views.reset(); for (const p of parts) p.reset?.(); if (review) env.travelTo(...review.at); else stand?.put(); town.arrive(review); },
   };
   { near.look = P => { const s = land.spots.find(s => s.look !== undefined && Math.hypot(P.x - s.at[0], P.z - s.at[1]) < 3); return s ? s.look : Math.atan2(-P.x, P.z - 38) * 180 / Math.PI; }; near.pitch = 8; }

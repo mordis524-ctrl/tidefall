@@ -1,0 +1,68 @@
+"""python3 bake.py r|u : new UVs, then colour, normals, metal/rough and glow of the full model into them"""
+import sys,numpy as np,xatlas,trimesh,cv2
+from trimesh.ray.ray_pyembree import RayMeshIntersector as RI
+from scipy.spatial import cKDTree
+from scipy import ndimage
+import scipy.sparse as sp
+from PIL import Image
+import parts
+from parts import STRIP
+n=sys.argv[1];S=int(sys.argv[2]) if len(sys.argv)>2 else 2048;SS=S
+ss=lambda a,b,q:(lambda k:k*k*(3-2*k))(np.clip((q-a)/(b-a),0,1))
+def normals(V,T):
+    a=V[T];f=np.cross(a[:,1]-a[:,0],a[:,2]-a[:,0]);N=np.zeros_like(V)
+    fu=f/(np.linalg.norm(f,axis=1,keepdims=True)+1e-20)
+    for k in range(3):
+        e1=a[:,(k+1)%3]-a[:,k];e2=a[:,(k+2)%3]-a[:,k];an=np.arccos(np.clip((e1*e2).sum(1)/(np.linalg.norm(e1,axis=1)*np.linalg.norm(e2,axis=1)+1e-20),-1,1));np.add.at(N,T[:,k],fu*an[:,None])
+    return N/(np.linalg.norm(N,axis=1,keepdims=True)+1e-20)
+l=np.load(f'{n}_low0.npz');P,T=l['v'],l['t'].astype(int);N=normals(P,T);feet=np.load(f'{n}_feet.npy',allow_pickle=True)
+# more texture for the head and the skates
+HC=np.array([.05,1.3,.72]);r=np.linalg.norm((P-HC)*[1,.8,1],axis=1);k=1+.95*ss(.40,.27,r);Q=HC+(P-HC)*k[:,None]
+wg=(np.abs(P[:,0])>.22)&(P[:,1]>.86)&(P[:,2]<.47)
+for f in feet:
+    c=f['o']+[0,.2,0];q=np.linalg.norm(P-c,axis=1);kk=1+.35*ss(.26,.18,q);b=q<.26;Q[b]=c+(P[b]-c)*kk[b,None]
+at=xatlas.Atlas();at.add_mesh(Q.astype('f'),T.astype('u4'),N.astype('f'));co=xatlas.ChartOptions();co.max_cost=3.;co.normal_deviation_weight=1.6;co.max_iterations=4
+po=xatlas.PackOptions();po.resolution=S;po.padding=max(3,S//512);po.bilinear=True;po.create_image=False;po.bruteForce=False
+at.generate(co,po);tp=at.texels_per_unit
+HT=int(S*(STRIP-.004));tp*=.8
+for _ in range(9):
+    po.resolution=0;po.texels_per_unit=tp;at=xatlas.Atlas();at.add_mesh(Q.astype('f'),T.astype('u4'),N.astype('f'));at.generate(co,po);print(at.width,at.height,tp)
+    lo,hi=sorted((at.width,at.height));g=min(HT/lo,S/hi)
+    if 1<=g<1.03: break
+    tp*=g*.993
+vm,ix,uv=at[0];print('charts',at.chart_count,'use',at.utilization,at.width,at.height,'verts',len(vm));uv=uv.astype(float);uv=uv[:,::-1].copy() if at.height>at.width else uv;uv[:,1]*=STRIP-.004;ix=ix.astype(int)
+np.savez(f'{n}_low1.npz',v=P[vm],n=N[vm],uv=uv,t=ix)
+pv,nv_=P[vm],N[vm];px=uv*S;pos=np.zeros((S,S,3));nor=np.zeros((S,S,3));tid=np.full((S,S),-1);tan=np.zeros((len(ix),2,3))
+for k,t in enumerate(ix):
+    p=px[t];x0,y0=np.maximum(np.floor(p.min(0)).astype(int)-1,0);x1,y1=np.minimum(np.ceil(p.max(0)).astype(int)+1,S-1);xs,ys=np.meshgrid(np.arange(x0,x1+1)+.5,np.arange(y0,y1+1)+.5);(ax,ay),(bx,by),(cx,cy)=p;D=(by-cy)*(ax-cx)+(cx-bx)*(ay-cy)
+    if abs(D)<1e-9: continue
+    w0=((by-cy)*(xs-cx)+(cx-bx)*(ys-cy))/D;w1=((cy-ay)*(xs-cx)+(ax-cx)*(ys-cy))/D;w2=1-w0-w1;e=-.75/max(.7,abs(D)**.5);inn=(w0>=e)&(w1>=e)&(w2>=e);sub=tid[y0:y1+1,x0:x1+1];core=(w0>=0)&(w1>=0)&(w2>=0);i=inn&((sub<0)|core)
+    W=np.stack([w0,w1,w2],-1);pos[y0:y1+1,x0:x1+1][i]=(W@pv[t])[i];nor[y0:y1+1,x0:x1+1][i]=(W@nv_[t])[i];sub[i]=k
+    e1,e2=pv[t[1]]-pv[t[0]],pv[t[2]]-pv[t[0]];(u1,v1),(u2,v2)=uv[t[1]]-uv[t[0]],uv[t[2]]-uv[t[0]];q=u1*v2-u2*v1;tan[k]=((e1*v2-e2*v1)/q,(e2*u1-e1*u2)/q) if abs(q)>1e-14 else 0
+used=tid>=0;I=np.where(used);p=pos[I];nn=nor[I];nn/=np.linalg.norm(nn,axis=1,keepdims=True)+1e-12;print('texels',len(p))
+d=np.load(f'{n}1.npz');w=d['w'];hv=np.load(f'{n}_hiV.npz')['V'][w];ht=d['t'];huv=d['uv'].astype(float)
+m=trimesh.Trimesh(hv,ht,process=False);r_=RI(m);fn=m.face_normals
+def cast(reach):
+    best=np.full(len(p),9.);bi=np.full(len(p),-1);bp=p.copy()
+    for o,dr in((p+nn*reach,-nn),(p-nn*.0002,nn),(p+nn*.0002,-nn)):
+        for a in range(0,len(p),400000):
+            loc,i,f=r_.intersects_location(o[a:a+400000],dr[a:a+400000],multiple_hits=False);i=i+a;D=np.linalg.norm(loc-p[i],axis=1);ok=(np.einsum('ij,ij->i',fn[f],nn[i])>.15)&(D<reach)&(D<best[i]);i,f,loc,D=i[ok],f[ok],loc[ok],D[ok];best[i]=D;bi[i]=f;bp[i]=loc
+    ms=np.where(bi<0)[0]
+    if len(ms):
+        c=hv[ht].mean(1);kt=cKDTree(c);_,j=kt.query(p[ms],k=24);dot=np.einsum('ijk,ik->ij',fn[j],nn[ms]);j=j[np.arange(len(j)),np.argmax(dot>.2,1)];bi[ms]=j;bp[ms]=c[j]
+    print('missed',len(ms));return bi,bp
+f,q=cast(.014)
+a,b,c=(hv[ht[f][:,k]] for k in range(3));e0,e1,e2=b-a,c-a,q-a;d00=(e0*e0).sum(1);d01=(e0*e1).sum(1);d11=(e1*e1).sum(1);d20=(e2*e0).sum(1);d21=(e2*e1).sum(1);D=d00*d11-d01*d01+1e-20;b1=(d11*d20-d01*d21)/D;b2=(d00*d21-d01*d20)/D
+B=np.clip(np.stack([1-b1-b2,b1,b2],1),0,1);B/=B.sum(1,keepdims=True);it=lambda a:np.einsum('ij,ij...->i...',B,a[ht[f]])
+u=it(huv);hn=it(d['n'].astype(float));hn/=np.linalg.norm(hn,axis=1,keepdims=True)+1e-9
+# the full model's own normal picture on top
+def tex(im,u):
+    s=im.shape[0];x=np.clip(u[:,0]*s-.5,0,s-1.001);y=np.clip(u[:,1]*s-.5,0,s-1.001);i,j=y.astype(int),x.astype(int);a,b=(y-i)[:,None],(x-j)[:,None];return (im[i,j]*(1-a)*(1-b)+im[i+1,j]*a*(1-b)+im[i,j+1]*(1-a)*b+im[i+1,j+1]*a*b)/255.
+A=hv[ht];U=huv[ht];e1,e2=A[:,1]-A[:,0],A[:,2]-A[:,0];uu,vv=U[:,1]-U[:,0],U[:,2]-U[:,0];q_=uu[:,0]*vv[:,1]-vv[:,0]*uu[:,1];q_=np.where(np.abs(q_)<1e-16,1e-16,q_)[:,None];tx=(e1*vv[:,1:]-e2*uu[:,1:])/q_;by=(e2*uu[:,:1]-e1*vv[:,:1])/q_   # by: along +v (down the picture)
+tx,by=tx[f],by[f];tx-=(tx*hn).sum(1,keepdims=True)*hn;tx/=np.linalg.norm(tx,axis=1,keepdims=True)+1e-12;by-=(by*hn).sum(1,keepdims=True)*hn+(by*tx).sum(1,keepdims=True)*tx;by/=np.linalg.norm(by,axis=1,keepdims=True)+1e-12
+tn=tex(np.asarray(Image.open(f'{n}_t2.png'),np.float32),u)*2-1;hn=tx*tn[:,:1]-by*tn[:,1:2]+hn*np.maximum(tn[:,2:],.05);hn/=np.linalg.norm(hn,axis=1,keepdims=True)+1e-12
+col=tex(np.asarray(Image.open(f'{n}_t0.png'),np.float32),u);orm=tex(np.asarray(Image.open(f'{n}_t1.png'),np.float32),u)
+np.savez(f'{n}_raw.npz',I0=I[0],I1=I[1],q=q,p=p,n=nn,col=col,orm=orm,f=f,B=B)
+tt=tan[tid[I]];tx=tt[:,0]-(tt[:,0]*nn).sum(1,keepdims=True)*nn;tx/=np.linalg.norm(tx,axis=1,keepdims=True)+1e-12;by_=-tt[:,1];by_=by_-(by_*nn).sum(1,keepdims=True)*nn-(by_*tx).sum(1,keepdims=True)*tx;by_/=np.linalg.norm(by_,axis=1,keepdims=True)+1e-12
+nm=np.stack([(hn*tx).sum(1),(hn*by_).sum(1),np.maximum((hn*nn).sum(1),.05)],1);nm/=np.linalg.norm(nm,axis=1,keepdims=True)
+np.save(f'{n}_nm.npy',nm.astype('f4'));np.save(f'{n}_used.npy',used)
