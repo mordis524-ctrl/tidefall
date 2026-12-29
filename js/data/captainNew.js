@@ -22,3 +22,5 @@ export const CANDLES = {
 };
 export const CHAIN = { links: 24, long: 2.05, wide: .040, color: '#5a4a48', ring: -.435 /* where the anchor's ring sits, on an anchor of length 1 */ };
 export const SEAT = { back: { z: -.60, top: 1.86 }, tip: .72 /* from the middle of the seat to the edge he tips it over */ };
+// his entrance as a film (js/boss/captainFilm.js). to = where his entrance in the game goes on after it (seconds of js/boss/acts/captainHost.js: his anchor stands, he salutes), under = so long before its end the game already stands there, so that his cloth hangs still
+export const FILM = { file: 'assets/video/captain-table.mp4', seconds: 12.25, to: 7.8, under: .45 };

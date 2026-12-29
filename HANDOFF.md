@@ -4,10 +4,10 @@
 
 ## 2026-12-29 (afternoon) - Claude (Opus 5.6): the new Captain after the owner's test, on main, still off (`newCaptain`)
 - **His test:** likes him and the candles. Too stiff, the hand in his death scene is bent wrong, he walked through the table, wants his own attacks and other pillars.
-- **Done:** candles go out one by one with his health, with smoke and a sound, and never light up again (js/boss/captainHost.js `burning`, `CANDLES.fades`); his way leads around the table (js/boss/acts/captainHost.js). Four pictures for two Flow clips of his entrance are with the owner.
-- **Checked by script:** 7, 6, 5, 3, 2, 1 candles at the right health, one left in his end, the entrance in pictures, no errors.
+- **Done:** candles go out one by one with his health, with smoke and a sound, and never light up again (js/boss/captainHost.js `burning`, `CANDLES.fades`); his way leads around the table (js/boss/acts/captainHost.js). **His entrance is now a film of 12 s** from the owner's two Flow clips (js/boss/captainFilm.js, docs/NEWCAPTAIN.md), first meeting only.
+- **Checked by script:** 7, 6, 5, 3, 2, 1 candles at the right health, one left in his end; the film plays, can be skipped, and without the file his old entrance plays; no errors.
 - **Not checked:** a person, real FPS.
-- **Next:** his Flow clips cut together and put before the salute; in a new chat his new attacks, moves, end and pillars (board in docs/ONE_WORLD.md).
+- **Next:** his test of the film; in a new chat his new attacks, moves, end and pillars (board in docs/ONE_WORLD.md).
 ## 2026-12-29 (2 pm) - Claude (Opus 5.6): new old walls and steps on the home island, on main, off (`homeIsland`)
 - **His go.** ChatGPT sculpted OldWall_A to F and OldStep_A to C again: broken masonry instead of boulders. Originals on branch `originals`, startisland/northland/ (same names, replaced).
 - **In the game:** same places and sizes. Fewer arches, half the walls mirrored, cream edges no longer washed out, solid shapes measured on the new pieces. docs/NORTHLAND.md, "Weak" says where.

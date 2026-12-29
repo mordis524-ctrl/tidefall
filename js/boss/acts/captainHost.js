@@ -5,6 +5,7 @@
 import { CHAIR, tip } from '../captainSeat.js';
 import { behind, drop, lay, loopAt, sits, turnHead } from '../captainHost.js';
 import { candles, chainShown } from '../captainDress.js';
+import { filmFor, stopFilm } from '../captainFilm.js';
 import { pool } from './water.js';
 import { NEW } from '../../data/newLooks.js';
 import { CANDLES } from '../../data/captainNew.js';
@@ -22,6 +23,7 @@ export function enter(S) {
   for (let i = 1; i < 7; i++) light.push([1.75 + (i - 1) * .20, () => { candles(S.e.mdl.body, i + 1); S.sfx('lampFlick', { volume: .5, pitch: .9 + i * .07 }); }]);
   if (S.first) candles(S.e.mdl.body, 1, true);
   return {
+    film: filmFor(S.first, () => { tip(1); fell = true; candles(S.e.mdl.body, 7, true); }),          // the owner's film in place of everything up to the salute
     camera: [
       [0, [7.4, 3.9, 1.5], [-3, 2.35, -.7]], [1.5, [6.0, 3.4, 1.3], [-3, 2.4, -.7]], [3.1, [4.5, 3.0, 1.1], [-2, 2.55, -.5]],          // from behind: the tablecloth, the one candle, the window
       [3.2, [-4.6, 1.35, -2.2], [.0, 2.15, 0], 'cut'], [4.6, [-5.0, 1.15, -2.7], [-.1, 3.0, 0]],          // from the table: he gets up
@@ -49,7 +51,7 @@ export function enter(S) {
       const go = sat((t - GO) / .3), stop = smooth((t - PLANT + .45) / .4); lay(E, 'salute', .56, k); lay(E, 'stroll', loopAt(E, 'stroll', last.d / PACE), k * go * (1 - stop)); if (go < 1) lay(E, 'getup', 1.7, 1 - go);
       const hand = E.mdl.body; if (k > 0 && t < PLANT + .3) armDown(E, 1 - smooth((t - PLANT - .05) / .3));
     },
-    end() { tip(1); drop(S.e); behind(S.e, 0); candles(S.e.mdl.body, 7, true); S.cue(null); S.put(C[0], C[1], 0, face); },
+    end() { stopFilm(); tip(1); drop(S.e); behind(S.e, 0); candles(S.e.mdl.body, 7, true); S.cue(null); S.put(C[0], C[1], 0, face); },
   };
 }
 // the salute's stance with the left arm still hanging: taken from the stroll's first picture

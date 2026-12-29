@@ -3,8 +3,8 @@
 //   clip.play()    it stands still while the game is paused or the window is hidden, and is as loud as the game's Sound setting says
 //   clip.end()     away with it, also in the middle          Skipping and the dark around it: stage.js. It can't play = state 'failed', and the story goes on without it
 import { getVolume } from '../../../audio.js';
-const CSS = '.gameClip{position:fixed;inset:0;z-index:59;width:100%;height:100%;object-fit:cover;background:#000;pointer-events:none}html.clipHeld .gameClip,html.clipHeld .raidStage{z-index:19}';          // held: the pause menu (20) lies over it
-export function createClip({ G, file, seconds }) {
+const CSS = '.gameClip{position:fixed;inset:0;z-index:59;width:100%;height:100%;object-fit:cover;background:#000;pointer-events:none}.gameClip.under{z-index:29}html.clipHeld .gameClip,html.clipHeld .raidStage{z-index:19}';          // held: the pause menu (20) lies over it
+export function createClip({ G, file, seconds, under = false /* under the bars and the skip line of a boss scene (js/boss/entrance.js) */ }) {
   let v = null, url = null, watch = 0, left = 0; const root = document.documentElement;
   const loud = () => { v.muted = false; }, wake = on => { for (const n of ['keydown', 'pointerdown']) on ? addEventListener(n, loud, true) : removeEventListener(n, loud, true); };
   const start = () => v.play().catch(e => { if (me.state !== 'on' || e.name === 'AbortError') return; if (v.muted || e.name !== 'NotAllowedError') { me.state = 'failed'; return; } v.muted = true; wake(true); start(); });          // no click yet on this page: the browser only allows it without sound, until the first key
@@ -13,7 +13,7 @@ export function createClip({ G, file, seconds }) {
     load() {
       if (me.state !== 'none') return; me.state = 'loading';
       fetch(file).then(r => { if (!r.ok) throw Error(r.status); return r.blob(); }).then(b => {
-        url = URL.createObjectURL(b.type.startsWith('video') ? b : new Blob([b], { type: 'video/mp4' })); v = document.createElement('video'); v.className = 'gameClip'; v.playsInline = true; v.preload = 'auto'; v.disablePictureInPicture = true;
+        url = URL.createObjectURL(b.type.startsWith('video') ? b : new Blob([b], { type: 'video/mp4' })); v = document.createElement('video'); v.className = under ? 'gameClip under' : 'gameClip'; v.playsInline = true; v.preload = 'auto'; v.disablePictureInPicture = true;
         v.oncanplaythrough = () => { if (me.state === 'loading') me.state = 'ready'; }; v.onerror = () => { me.state = 'failed'; }; v.onended = () => { if (me.state === 'on') me.state = 'over'; }; v.src = url; v.load();
       }).catch(e => { me.state = 'failed'; console.warn('clip', e.message); });
     },
