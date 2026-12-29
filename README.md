@@ -17,6 +17,8 @@ The owner's full quality models, exactly as they came out of Meshy. For cutscene
 | bosses/shepherd_painted.glb, shepherd_rigged.glb | The Shepherd of No Sheep, world boss of the Redmoon Coast (made by Claude in Meshy, Dec 23, 45 credits) | about 60,000 |
 | bosses/seraph_community.glb | Winged boss for a test, no name and no place yet. From the Meshy community page "Violet Seraph of the Shattered Citadels", CC0 (the owner checked her page, Dec 23) | 2,269,722 |
 | bosses/drill_boss.glb | The boss of the crystal cavern under the Dandledown, no name yet ("Amethyst Juggernaut" in Meshy, made by the owner Dec 26). Not rigged. The drill arm is his right arm | 34,661 |
+| bosses/rainbow-unicorn/razzmatazz_body.glb | Rainbow portal boss, first form (working name Razzmatazz, made by the owner in Meshy, Dec 29). Not rigged. Read bosses/rainbow-unicorn/JOB.md first | 1,506,228 |
+| bosses/rainbow-unicorn/unwrapped_body.glb | The same boss, demon form (working name The Unwrapped, made by the owner in Meshy, Dec 29). Not rigged | 2,040,950 |
 | bosses/drowse/OldDrowse_v3.glb | Old Drowse (working name), the sleeper of the Dandledown (ChatGPT in Blender, Dec 27, from the owner's picture beside it). Rigged, 50 bones, five clips. Read bosses/drowse/JOB.md first | 44,972 |
 | heroes/warrior_solar.glb | Warrior for the camera behind the hero ("Solar Vanguard" in Meshy, made by the owner Dec 25) | 31,228 |
 | heroes/solar_moves.glb | The same Warrior with the moves the owner put on him in Meshy (Dec 25): run, sword swings, jump, war cry | 31,228 |
