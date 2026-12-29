@@ -8,7 +8,7 @@
 - **Checked by script:** the whole demo with a new hero, pier to thank-you, both bosses; the attack 179 to 191 s, never fell, level 5 after it. All five village quests begin. Long Rumble: one blow standing still, none for whoever steps in or walks away. 156 looks at Brasscap in the ground: never hurt. 56 runs and jumps at fallen trees: never inside. Mistralune's walk: nearest leaf 6.9 m.
 - **Weak:** built.mjs says 6 instead of 4 in the demo (the hero's line when the camera is very close, in the forest). Four are the Bag's, see the board.
 - **Not checked:** a person playing, a controller, real FPS.
-- **Next:** his yes to the new first lines of Gus, Bev and Curt (js/data/town/halfstorm.js, the texts are in his chat). Then the rest of docs/EVERSHORE.md, "What is left".
+- **Next:** the deep dive on how good games write dialogue, then Curt and every village quest (docs/EVERSHORE.md). Gus and Bev are in.
 ## 2026-12-28 (11 pm) - Claude (Opus 5.6): the soul fight has a clean screen, soul flames and lessons that pause, on main, behind `soulDemo`
 - **His words:** "way messy, too much stuff". Gone: the cross, the words, the big L1 + R1. Left: three abilities with his soul flames; Nell and Wick with their health and a flame in their own color that fills = the ultimate; his own health, thin. Only during a fight.
 - **Soul flames** (were gems): Late Cut 1, Breaker 2, Hanging Blades 3. A fourth one floats in the arena after the crabs. The two dear ones hit harder.

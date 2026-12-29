@@ -20,11 +20,14 @@ export const QUESTS = [{
 }];
 export const SCENES = [
   { id: 'hd.ask', lines: [
-    { who: 'gus', text: 'You’re the one with the boat. Arlo sent word. You want planks, and I’ve already got your trees picked out.' },
-    { who: 'gus', text: 'There’s a ring of big ones around the clearing up the hill. Old, straight, not a knot in them. That animal stands in the middle of it all day long, and he doesn’t even use them for anything.' },
-    { who: 'gus', text: 'The old folks’ll tell you that if the ring goes, he goes. Maybe. I sell wood.' },
-    { who: 'gus', text: 'Or, if you’ve got a soft heart and a lot of time, the storm knocked over three big ones someplace in there. It’s good wood.' },
-    { who: 'gus', text: 'It’s just lying around, and I’m not going to crawl through the bushes looking for it. You find them, you tie a rope on them, and I’ll haul them.' }],
+    // the owner's own pass over this scene (Dec 28, night), sentence by sentence. Gus sounds sorry and is lying: he traps Mistralune
+    { who: 'gus', when: { not: { met: ['gus', 1] } }, text: 'Hey there. You’re the one from the beach, right? I’m Gus, I cut wood for the village. Arlo sent word that you need planks, and I’ve already got your trees picked out.' },
+    { who: 'gus', when: { met: ['gus', 1] }, text: 'Hey there. You’re the one from the beach, right? Arlo sent word that you need planks, and I’ve already got your trees picked out.' },
+    { who: 'gus', text: 'There’s a ring of big old trees around the clearing up the hill, and I need to cut them down. It’s the best wood on the island, and I can’t keep working without it.' },
+    { who: 'gus', text: 'The only problem is Mistralune. He’s that giant animal with the moon on his head, and that clearing is his home. The old folks say if I cut those trees down, he’ll leave and never come back.' },
+    { who: 'gus', text: 'I feel terrible about it, but I’ve got to make a living. You’d be helping me out, and you’d get your planks, too.' },
+    { who: 'gus', text: 'I guess there’s some wood the storm knocked down, too. But it’s scattered all over the forest, and you’d have to go find it yourself.' },
+    { who: 'gus', text: 'And watch the logs on the ground in there. Some of them are lizards, and they bite.' }],
     choices: [{ text: 'Cut the ring.', to: 'hd.cut', counts: true }, { text: 'I’ll find the ones that fell.', do: { step: 'logs' } }, { text: 'Let me think about it.', do: { stay: true } }] },
   { id: 'hd.cut', lines: [
     { who: 'gus', text: 'See, that’s what I like. No speech. I’ll have it down at the yard by tomorrow, and you’ll have the best-looking boat on this side of the water.' }], choices: [{ text: '(Shake on it.)', do: { end: 'cut' } }] },

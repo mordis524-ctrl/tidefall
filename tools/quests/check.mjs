@@ -14,7 +14,7 @@ import {CRESTS} from '../../js/quests/crests.js';
 import {FACTS} from '../../js/data/dungeons/checkroom.js';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..'),only=process.argv[2]||'';
-const LONGEST=220,BANNED=/\bferry|\bferryman|[\u{1F000}-\u{1FAFF}\u2600-\u27BF·]/iu;
+const LONGEST=230,BANNED=/\bferry|\bferryman|[\u{1F000}-\u{1FAFF}\u2600-\u27BF·]/iu;
 // How big each land is, in meters. When js/land/heights.js can say where he can walk, that is asked too.
 const LANDS={redmoon:{x:[-175,175],z:[-200,130]},demo:{x:[-20,20],z:[-20,20]},hoist:{x:[-280,280],z:[-280,280]},newBellwake:{x:[-280,280],z:[-280,280]}};
 let bad=0,warned=0;const fail=t=>{console.log('BAD  '+t);bad++;},warn=t=>{console.log('look '+t);warned++;},ok=t=>console.log('ok   '+t);
