@@ -3,6 +3,11 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 
 The live game asks for the password first.
 
+## The village after his second walk (Dec 29, afternoon), newest
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **The village** | https://mordis524-ctrl.github.io/tidefall/?play&zone=hoist&lvl=6&new=nearAll,packHits,lowBlade,hoist,hoistPieces&noarrival&at=hoist.welcome&hour=10&fps | 1. Docks and water: does he just stop? 2. Red rope? 3. Doors: clear now? 4. Baskets? 5. Does the hidden place feel hidden enough? | 9 | |
+
 ## The attack dash (Dec 29, afternoon), newest
 Switch `dashHit`, off for everybody. The straw figures stand by the start, creatures a little farther. All weapons in the Bag. Same links for the fixed sword glitch and the hiccups.
 | What | Link | Questions | Claude's score | His answer |
