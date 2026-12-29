@@ -2,6 +2,13 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2026-12-29 (evening) - Claude (Opus 5.6): Nolan holds his sword, no more echo, Mistralune's belly
+- **His go.** The sword hold on main, off (`swordHold`): his hand closes around every handle, a fighting stance while enemies are near, a calm one without. docs/NOLAN.md, "How he holds a sword".
+- **Live for everybody:** the echo around whoever stands close to the camera is gone (`noEcho`, js/graphics/post.js: the contact shade was measured for the old high camera; before: `&old=noEcho`). The lumps under Mistralune's belly are gone, in both bodies (source/mistralune_belly.py).
+- **Hiccups of new swords:** already fixed by the sword test chat. Checked with Nolan and the new hold: 14 weapons in a row, 1 built late, in the Bag, none in play.
+- **Checked by script:** 21 weapons, every finger touches the handle; stances, hits, run, dodge, jump, abilities no more jerky than before; hair and collar as before; echo compared on the beach before and after; built too late 4, the Bag's, as before; no errors.
+- **Not checked:** a person, a controller, real FPS, two players, two weapons at once.
+- **Next:** his test (top of docs/TEST_LINKS.md). Later: dyes for pants and boots, his idea of calling Mistralune "Mr. Lou", the sword on his back while exploring (Claude's idea).
 ## 2026-12-29 (afternoon) - Claude (Opus 5.6): Hoist after the owner's second walk, on main, live in the demo
 - **His list, all in:** baskets end at open windows, the hillside in the west is solid with a hidden hollow and a chest behind it, docks one can walk on, the water just stops him, no launch at the red rope, doors open outside and shut once he is in. docs/HOIST.md, "After his second walk".
 - **Shared files changed:** js/openCamera/jump.js (`LIFT` for every land; `brink`, `bar` only where a land has them), js/land/heights.js (`dock`), js/game/heroMoves.js (`onDock`), js/house/doors.js, js/land/newvale/treasures.js (own list of chests).
@@ -236,23 +243,3 @@
 - **Needs owner review, older bugs found on the way, not touched:** 1. On Hoist every jump stops the game (`wall?.blocked is not a function`, js/openCamera/jump.js:72; js/zones/hoist.js line 9 gives `H.rocks` without `blocked` and `nudge`). 2. js/openCamera/fight.js:59 plays hitHeavy with `pitch: 1.28`, which js/audio.js reads as "vary by 128%", so light hits come out at a random speed.
 - **Next:** his answers (top of docs/TEST_LINKS.md).
 
-## 2026-12-28 (early morning) - Claude (Opus 5.6): Nell has her real body and her wave, on main, off (`soulDemo`)
-- **New:** the owner's Meshy model on the heroes' skeleton, an oar cut from his picture, the wave cape, her powers tied to it, a new portrait. js/soulDemo/ soulBody, soulPaint, nellWave, strokes; js/data/soulBodies.js. Read docs/SOUL_DEMO.md, "Nell's own body". Wick's body goes in the same way.
-- **Unchanged:** damage, timing, buttons, rings, his swings and dodge, the camera, the enemies.
-- **Checked:** tools/souls/ rules, check, bot, cost, and the new nell.mjs (wrists, grip, fading, Low wave, warnings on top), built too late 0. Drawing at most 392k triangles and 200 drawings (before: 327k and 197). Files 2.1 MB. **Not checked:** a person, real FPS, a real controller, adblock.mjs (its module is missing).
-- **Weak:** her hair is one short piece (8 of 10). Wick looks like a ghost beside her now. The Bag in the middle of a fight builds 6 shadow paints (5 before).
-- **Next:** his answers (top of docs/TEST_LINKS.md). Then step 2 of the soul fight, or Wick's body.
-
-## 2026-12-27 (late night) - Claude (Opus 5.6): the village Hoist, people for every town, fame, on main, off (`hoist`)
-- **New:** Halfstorm's village as its own zone, 24 people with a day of their own who react to you, the evening after the beach fight, four side quests, a store that buys and sells. **For every land:** docs/TOWNS.md (people) and docs/FAME.md (what the world says about you). The place: docs/HOIST.md.
-- **Claude's picks, he may change them:** the name, all names, the quests' words, a day of 18 minutes, prices. Trudy's scene is his, word for word.
-- **Checked:** every story played by a script in the browser up to an ending (all endings by the rule checker), talking with the use button, the jetty, tavern, store, built too late 0, no errors; Halfstorm, the Dandledown, the test tavern and Applebell load without the switch as before. **Not checked:** a person, real FPS, a controller, other heroes, two players, adblock.mjs (its module is missing).
-- **Weak:** stand-in bodies, no voices, the trees Gus cuts still stand, only test heroes can walk in so far.
-- **Next:** his answers (top of docs/TEST_LINKS.md).
-
-## 2026-12-27 (night) - Claude (Opus 5.6): Halfstorm after the owner's first walk, on main
-- **New in every land:** a level over every enemy (js/marks/levels.js, only with the camera behind the hero), ordinary enemies die as smoke, all treasure chests walnut and brass (js/data/chest.js).
-- **On Halfstorm** (`newBellwake`): boss seals smaller, closer and no longer covered by clouds; the claw pops up over whoever jumps out of hiding; Brasscap's Long Rumble; cliff pieces have sides, turf on their ledges has blades; the pond on top is open; flowers outside a cave are there before one steps out; the chest behind the water stands on its stone; 29 camps instead of 21. Details: "After his walk" in docs/NEWBELLWAKE.md.
-- **Checked:** every new pack in a fight, Long Rumble standing, dodging and running, newvale.mjs, check-marks.mjs, built too late 0, pictures of every fix, Dandledown, old Bellwake and Keep load. **Not checked:** a person, real FPS, a controller, two players.
-- **Weak:** not every one of the 594 pieces of cliff was looked at. About 7 to 12% more triangles near a wall.
-- **Next:** his walk (docs/TEST_LINKS.md, on top).

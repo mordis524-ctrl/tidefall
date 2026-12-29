@@ -3,6 +3,13 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 
 The live game asks for the password first.
 
+## Nolan really holds his sword (Dec 29, evening), newest
+Switch `swordHold`, off for everybody. docs/NOLAN.md, "How he holds a sword". Every weapon is in the Bag. The echo around him is gone in every link.
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **The new hold and stances, on Halfstorm** | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=14&noarrival&new=nearAll,packHits,lowBlade,newBellwake,nolan,swordHold,mistraluneNear&gear=all&fps | 1. Is that a real hold now? 2. Stand still, then walk up to an enemy: is the fighting stance right, too low, too stiff? 3. Is the echo gone on the sand? 4. Mr. Lou, the finer body: is he good enough, or a new one in Meshy? 5. FPS? | hold 9, fighting stance 9, calm 8.5 | |
+| The same with the old hold | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=14&noarrival&new=nearAll,packHits,lowBlade,newBellwake,nolan,mistraluneNear&gear=all&fps | Only to compare | | |
+
 ## The village after his second walk (Dec 29, afternoon), newest
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|
