@@ -87,7 +87,7 @@ export function createOpen(game) {
     const far = Math.hypot(P.x - was.x, P.z - was.z), jumped = far > 6; if (jumped) { if (keep) rig.look(keep.look()); else if (vale.near) lookIn(); rig.reset(); y = null; }
     if (d > 0 && !jumped) { const k = 1 - Math.exp(-d * 10); v.x += ((P.x - was.x) / d - v.x) * k; v.z += ((P.z - was.z) / d - v.z) * k; } was.x = P.x; was.z = P.z;
     // his height, calmly: the ground he runs on, and only a part of a jump
-    const floor = O.jump.air ? O.jump.floor + (O.jump.y - O.jump.floor) * .45 : lift.air != null ? lift.air : lift.heroY; y = y === null ? floor : y + (floor - y) * (1 - Math.exp(-d * (O.jump.air ? 12 : 9)));
+    const floor = O.jump.roof ? O.jump.y : O.jump.air ? O.jump.floor + (O.jump.y - O.jump.floor) * .45 : lift.air != null ? lift.air : lift.heroY; y = y === null ? floor : y + (floor - y) * (1 - Math.exp(-d * (O.jump.air ? 12 : 9)));
     const foe = O.fight.locked, near = O.near = O.foes(13).filter(e => !e.calm && !e.lab).length, close = near > 0; calm = close ? 1.5 : Math.max(0, calm - d);
     if (foe && rig.hand <= 0 && O.hands.rest > .12) { const p = foe.g.position, m = Math.hypot(p.x - P.x, p.z - P.z), h = O.ground(p.x, p.z) - y + (keep && foe.lift > 0 ? foe.lift * .55 : 0)/* he leaps: the view goes up with him */; rig.ease(O.yawTo(p.x, p.z), clamp(17 - Math.atan2(h + (foe.def?.view?.[0] || 0), Math.max(3, m)) * DEG * .6 - (foe.def?.boss ? 6 : 0), -8, 40), 5.5, d); }
     else if (O.hands.pad ? O.hands.rest > C.swingWait && O.hands.side : O.screen.settings.follow && O.hands.rest > C.swingWait && O.run.dir && !O.jump.air) {          // nobody turns the view: it swings in behind him. The mouse or the stick always wins

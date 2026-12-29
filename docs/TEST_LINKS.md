@@ -9,6 +9,11 @@ Switch `homeIsland`. docs/NORTHLAND.md. Empty on purpose: no enemies, no words, 
 |---|---|---|---|---|
 | **Nolan's island** | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&new=nearAll,packHits,lowBlade,homeIsland&fps | 1. Is the size right? 2. Climb the lighthouse: does it feel good, up and down? 3. Is the long sand worth the walk? 4. FPS? | 8.5 | |
 
+## Hoist after his first walk (Dec 29)
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **The village again** | https://mordis524-ctrl.github.io/tidefall/?play&zone=hoist&lvl=6&new=nearAll,packHits,lowBlade,hoist,hoistPieces&noarrival&at=hoist.welcome&hour=10&fps | 1. Can he still get through anything? 2. Doors and lanterns: clear where one can go in? 3. Standing on roofs: does it feel right? 4. FPS? | 8.5 | |
+
 ## The soul fight, clean screen and soul flames (Dec 28, 11 pm)
 Switch `soulDemo`, only in its arena. docs/SOUL_DEMO.md, "The clean screen". The lessons come up by themselves the first time.
 | What | Link | Questions | Claude's score | His answer |

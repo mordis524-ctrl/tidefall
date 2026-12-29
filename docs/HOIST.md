@@ -14,6 +14,12 @@ Three steps around a harbor: quay (forge, Marge's store, boatyard, two jetties, 
 - **What the place shows of its stories:** js/land/hoist/tales.js (forge lit again, plate on the steps, nailed steps, table on the far rocks, story ropes) and js/land/newvale/hoistTales.js (cloth, stopped mill, three logs, trap).
 - **The owner's tavern, store and forge from ChatGPT** are on the branch `originals`, hoist/buildings/, since Dec 28 (with a fish rack and a boat ramp). These here are built from the kits. His can take their place: keep the spots in rooms.js and `FORGE`.
 
+## The end of the village, roofs, doors (after his first walk, Dec 28)
+- **What is solid:** the cliffs exactly as drawn (js/data/land/hoist/cliffs.js, one list for the picture and the rules) and everything outside of what one reaches on foot from the gate (js/land/hoist/edge.js, `H.fence`). The sea is behind it.
+- **Roofs:** js/land/roofs.js reads their shape once behind the loading screen. js/openCamera/jump.js `onRoof`. **Doors:** js/house/doors.js.
+- **After moving a house or a cliff:** `node tools/open/hoistRock.mjs` (moves cliffs out of houses, writes cliffsBack.js), then `node tools/open/hoistWalls.mjs` (830 runs and jumps, must say all good; SOFT=1, HOUR=22).
+- **Weak:** no attack on a roof. From far off the end of the market in the west one lands behind the boathouse and slides out slowly.
+
 ## His small pieces (switch `hoistPieces`, on in the demo)
 ChatGPT's sculpts, put in on Dec 28: big wheel, rope basket (four lines), fish, food and sea stall, flower tubs A, B and C (eleven of them beside doors). **9 out of 10 in the game.** 14 MB became 1 MB, no triangle was taken away (25,652 for all eight), four drawings more than the stand-ins.
 - **Data:** js/data/land/hoist/pieces.js (where the tubs stand, which stall is which, colors). **Drawn by:** js/land/hoist/pieces.js, streets.js, ropes.js. If the file doesn't load, the stand-ins come back by themselves.
