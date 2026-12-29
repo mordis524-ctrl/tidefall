@@ -1,5 +1,5 @@
 # The new screens: fight screen and full-screen Bag
-Switch `newScreens` (js/data/newLooks.js), off, not in `nearAll`. Turns on `glassTide` and `dangerMarks`. Decisions by the owner: https://claude.ai/artifact/DgVyD6jqrGrWUhoVJAsd9G
+Switch `newScreens` (js/data/newLooks.js), on in the demo and in `nearAll` since Dec 28 (the owner's yes), off in the plain game. Turns on `glassTide` and `dangerMarks`. Decisions by the owner: https://claude.ai/artifact/DgVyD6jqrGrWUhoVJAsd9G
 
 **Where:** the fight screen wherever the camera behind the hero runs (`G.open`: Dandledown, new Bellwake, the Keep; the Warrior, alone). The Bag everywhere and for every class. With the switch off, the only change for the old screens: with the new camera the hero no longer stands crooked in the Bag's window (js/openCamera/index.js `settle`), and a second mouse button works while the first is held (hands.js).
 
@@ -24,7 +24,7 @@ Switch `newScreens` (js/data/newLooks.js), off, not in `nearAll`. Turns on `glas
 
 **Checks:** `node tools/screens/fight.mjs`, `node tools/screens/bag.mjs [folder]` (`CLS=rogue`), `node tools/screens/cost.mjs` (before and after).
 
-## Still water (Dec 28, switch `stillWater`, off, not in `nearAll`; turns on `newScreens`)
+## Still water (Dec 28, switch `stillWater`, on in the demo and in `nearAll` since Dec 28, his yes, off in the plain game; turns on `newScreens`)
 The owner's Look 1: https://claude.ai/artifact/NJENQvLj4wRm95Jd34YCZe, and the button signs and menu pieces he had sculpted ("Moonwater").
 
 | What | File |
@@ -41,6 +41,6 @@ The owner's Look 1: https://claude.ai/artifact/NJENQvLj4wRm95Jd34YCZe, and the b
 - **Waiting for the Soul Chart, which isn't in the game yet:** soulRing, soulLost, dropEmpty, dropFull. Nothing loads them. The Look 1 page of the Soul Chart is on the same canvas.
 - **The Pets page is hidden** with the switch (the owner, Dec 28: pets are out for now).
 - **The Skills, Souls and Looks pages** only got the water, the lettering and a quiet dark sheet; their insides are as before. Settings, pause, map, title and shops still have the older look.
-- **The first opening of the Bag** builds 4 small effects for the turning weapon (its own little canvas, .26 s after it opened, the game stands still then). His mirror image builds nothing new.
+- **The first opening of the Bag** builds 4 small effects for the turning weapon (its own little canvas, right after it opened, beside the page; the game stands still then). His mirror image builds nothing new.
 - **Check:** `node tools/screens/still.mjs [folder]` (`CLS=rogue`).
-- **To fix next (the owner, Dec 28): a weapon in the middle starts flat and then turns into the real one.** Why: the flat picture (js/itemArt.js) stands there until the 3D model is loaded, for the one in his hand also the .26 s wait in `calm` (js/screens/stillBag.js), and the picture is darker and shaped differently from the model. Idea: never show the flat one there. Load the models of what he carries ahead of time, let only the pool of light stand there, and fade the real weapon in. The flat picture stays for weapons without a model and if 3D fails. Not built, needs his go.
+- **No flat weapon in the big spot (Dec 28, built):** the box gets the class `real3d` at once, so only the pool of light stands there, and the real weapon fades in (js/items3d/bagStage.js, css/stillWater.css). `loadAhead` (js/screens/stillBag.js) loads the files of what he carries while he plays, one at a time. The wait on opening is .05 s. The picture stays for weapons without a model and comes back if 3D fails. **Two weapons (Rogue):** both big ones are still pictures the whole time, the one turning canvas can't show two. Check: `node tools/screens/stillReal.mjs [folder]` (`CLS=rogue`).

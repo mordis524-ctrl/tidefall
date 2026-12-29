@@ -105,7 +105,10 @@ html.still.nb.glassTide:not(#_#__#___#____#_____#______){--two:min(1,(var(--ts,1
 & #inv .weaponCard .slot.wSlot .itemArt{inset:0;width:100%;height:100%;margin:0;filter:none;overflow:visible}
 & #inv .weaponCard .slot.wSlot .itemArt canvas,& body #tip.nbDock .tip3d canvas{position:absolute;left:-15%;top:0;width:130%;height:100%}
 & #inv .weaponCard .slot.wSlot .itemArt img,& body #tip.nbDock .tip3d .itemArt img{position:absolute;left:50%;top:50%;width:calc(400*var(--u));height:calc(400*var(--u));max-width:none;translate:-50% -50%;rotate:-45deg;filter:none}
-& #inv .weaponCard .itemArt.on3d img{opacity:0}
+& #inv .weaponCard .itemArt:is(.on3d,.real3d) img{opacity:0}
+& body #tip .tip3d.real3d .itemArt{visibility:hidden}
+& #inv .weaponCard .itemArt.real3d:not(.on3d) canvas{visibility:hidden}
+& :is(#inv .weaponCard .itemArt,body #tip .tip3d).on3d canvas{animation:stillIn .24s ease-out}
 & #inv .weaponCard .slot.wSlot:hover .itemArt{transform:none}
 & #inv .weaponCard .slot.wSlot .ghost{inset:0;opacity:.4}
 & #inv .weaponCard>:not(.wName,.wLine,.wSlot,.wInfo),& #inv .weaponCard .wInfo>:not(.wName,.wLine){grid-column:2;justify-self:start}
@@ -220,3 +223,4 @@ html.still.nb.glassTide:not(#_#__#___#____#_____#______){--two:min(1,(var(--ts,1
 & body:has(#inv.open) #padLegend .tight{margin-right:calc(-24*var(--u))}
 & body:has(#inv.open) #padLegend{font-size:min(var(--t),calc(36*var(--u)))}
 }
+@keyframes stillIn{from{opacity:0}}

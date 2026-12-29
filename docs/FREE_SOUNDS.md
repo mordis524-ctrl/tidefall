@@ -1,5 +1,5 @@
-# Free recorded sounds (switch `freeSounds`, off)
-Real recordings by Kenney (CC0) for what one hears all the time. Off: nothing is loaded, every sound is the old one. Built Dec 28, waits for the owner.
+# Free recorded sounds (switch `freeSounds`, ON)
+Real recordings by Kenney (CC0) for what one hears all the time. Built Dec 28, **on since Dec 28, 9:41 pm by the owner's word** ("I want to turn on a bunch of new sounds"), in the normal game and in the demo. He hasn't said yet how they sound. The old ones: `&old=freeSounds`. One sound back to its old one: take its line out of `FREE` in js/data/freeSounds.js.
 - **Use one anywhere:** `sfx('hitNew|hit')`: new name, a line, old name. With the switch off, or while a file is missing, the old one plays. `sfx('doorIn|')`: there was none before.
 - **The list, loudness, limits for crowds, floors:** js/data/freeSounds.js. **Files:** assets/audio/sfx/free/. **Sources:** assets/audio/sfx/CREDITS.md.
 - **Names:** stepGrass stepPath stepWood stepStone stepSand · hitNew critNew blockNew swingNew dodgeNew jumpNew landSoft landBig · coinNew (one coin) coinsNew (paying) itemNew gearNew doorIn doorOut · uiMove uiClick uiOpen uiClose uiBack uiNo.

@@ -4,6 +4,7 @@
 //   inHandCell(b, show, hide)     the weapon in his hand, first in the list. It shows itself, a click does nothing, dragging it into the list takes it off
 //   socketRings(it)               the rings on a weapon's card
 //   calm(view, w)                 nobody points at a weapon: the one in his hand hangs there, turning, instead of its flat picture
+//   loadAhead(view, st, hero)     loads the weapons he carries before the Bag asks for them
 import { BAG_WORDS as W } from '../data/newScreens.js';
 import { STONES, parseKey } from '../data/tidestones.js';
 import { STILL } from '../ui/stillSigns.js';
@@ -22,6 +23,16 @@ export function inHandCell(b, show, hide) {
 // its sockets on the card: a ring each, a set stone fills its ring with its color
 export const socketRings = it => `<div class="sk"><span class="rings">${Array.from({ length: it.sockets }, (_, i) => { const k = it.stones?.[i]; return k ? `<i class="on" style="--g:${STONES[parseKey(k)?.id]?.color}"></i>` : '<i></i>'; }).join('')}</span><span>${W.sockets}</span></div>`;
 export function calm(view, w) {
-  const art = $('weaponCard')?.querySelector('.wSlot .itemArt'); if (!w || !art || !$('inv').classList.contains('open') || $('inv').classList.contains('hubOther') || $('weaponCard').classList.contains('two') || !view.can(w)) return;
-  if (!art.classList.contains('on3d') || !art.querySelector('canvas')) art.classList.remove('on3d'); clearTimeout(soon); soon = setTimeout(() => { if (art.isConnected && $('tip').style.display !== 'block' && $('inv').classList.contains('open')) view.show(w, art); }, 260);          // the Bag opens on the flat picture, so opening it never waits for the turning one
+  const card = $('weaponCard'), art = card?.querySelector('.wSlot .itemArt'); if (!w || !art || card.classList.contains('two') || !view.can(w)) return;
+  art.classList.add('real3d');          // only the pool of light until the real one is in, never the flat picture
+  if (!$('inv').classList.contains('open') || $('inv').classList.contains('hubOther')) return;
+  if (!art.classList.contains('on3d') || !art.querySelector('canvas')) art.classList.remove('on3d'); clearTimeout(soon); soon = setTimeout(() => { if (art.isConnected && $('tip').style.display !== 'block' && $('inv').classList.contains('open')) view.show(w, art); }, 50);          // the short wait: the mouse going from one weapon to the next crosses a gap
+}
+// The files of what he carries are loaded while he plays, one at a time, the one in his hand first. What he picks up later is found by the next look.
+export function loadAhead(view, st, hero) {
+  if (!STILL) return; const had = new Set(); let busy = false;
+  setInterval(() => {
+    if (busy || !hero()) return; const it = [st.eq.weapon, st.eq.left, ...st.inv].find(w => w && !had.has(w.name) && view.can(w)); if (!it) return;
+    had.add(it.name); busy = true; view.warm(it).catch(() => {}).finally(() => { busy = false; });          // a failed one is asked for again when the Bag shows it
+  }, 400);
 }
