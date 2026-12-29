@@ -2,6 +2,14 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2026-12-29 (evening) - Claude (Opus 5.6): the townsman, one body for many townspeople, on main, not in the game yet
+- **New:** ChatGPT's townsman mended, rigged with the pack people's bones (fingers, blinking, a moving mouth) and taken apart into pieces to wear. Eight men from him, a ninth is one line of data. Lighter from 15 m on. docs/PACKS.md, "The townsman". Test page: https://mordis524-ctrl.github.io/tidefall/townsmen-test.html
+- **Shared file:** js/packs/people.js (the old six look and move as before), four new paint names in js/data/packPeople.js.
+- **Checked:** pictures of standing, arms crossed, walking, talking, waving, hammering, sweeping, sitting, the far version enlarged, 16 random mixes; the village loads without errors and builds as much too late as before (4).
+- **Not checked:** real FPS, a person's eyes, him inside the village.
+- **Found:** townspeople sit about 35 cm too high (js/town/bodies.js), the old ones too. Not touched, waits for the owner.
+- **Next:** his answers (top of docs/TEST_LINKS.md), then swap the men in js/data/town/hoist.js. After that a townswoman the same way.
+
 ## 2026-12-29 (evening, 2) - Claude (Opus 5.6): the dust of a dragged sword hid the hero, live
 - **What he saw:** he nearly vanishes while he drags a two-handed sword. The dust he leaves behind drifts past the camera, and a puff right beside the camera was drawn as wide as the whole picture, pale and shining by itself.
 - **Fixed** (js/looks/drag.js, js/data/drag.js): a puff has a largest size, is darker and shorter, and fades away once it is well in front of him. Smaller sparks. Check: `node tools/heroes/drag-check.mjs`, close behind him: 41 before, 0 now. The dust is faint, `DRAG.dust.opacity` makes it stronger.
@@ -248,12 +256,4 @@
 - **New:** 84 moves for people (Quaternius, CC0, sent by the owner) on the branch `originals`, folder moves/, with a list by name. docs/PACKS.md says how to get them.
 - **Not done:** no move is carried over to a character yet. Nobody has seen the zombie walk on the Captain's crew.
 - **Next:** the owner's fixes for the attack on the village, once he says go.
-
-## 2026-12-28 (evening) - Claude (Opus 5.6): the demo is one game, pier to thank-you, on main, off (`evershore`)
-- **New:** `?evershore`, with saved heroes of its own. Pier, attack, Hoist, the new Keep, the big gate, Hank, the thank-you. Closing the browser and coming back works in every place. docs/EVERSHORE.md.
-- **Also:** jumping in Hoist mended (and nobody dies in the harbor), boss doors and the secrets' chests with the button, a sandbar as the short way home, its own level curve, an Evershore logo in the old letters.
-- **Checked by script** (tools/evershore/path.mjs): the whole path with a new saved hero, both bosses, a new browser at every stop. A level 1 bot reached level 4 in 6 minutes, never fell. The old test links and the normal title open as before.
-- **With a make-believe controller** the same path, down to the thank-you screen. **Not checked:** a person playing, real FPS, a real controller, sound by ear, adblock.mjs (its module is missing).
-- **Claude's picks:** a new hero starts with one ability and gets the others at levels 2, 3 and 4. No name typed = Traveler. The Keep fills up again once one has left by the big gate.
-- **Next:** "What is left" in docs/EVERSHORE.md.
 

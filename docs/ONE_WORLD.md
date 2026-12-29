@@ -126,6 +126,8 @@ The owner, Dec 23, 8:29 am: both chats may use anything from each other's land, 
 
 **The order a player travels:** the start island, Applebell Green, Bellwake Vale with its dungeons (Drowned Keep from level 1, Ice Caverns 8, Ember Depths 15) and the lands attached to it (first the Dandledown, 10 to 18, switch `bloomland`), then the Redmoon Coast (about 20 to 40), then the lands after it.
 
+- **Townsman chat, Dec 29, evening, to every chat, above all the Village chat: a new body for background men is on main, not in the game yet** (docs/PACKS.md, "The townsman"; townsmen-test.html). `look: 'townsman', set: 0` to `7`. Please make no more men from the free pack. The village's men get swapped after the owner's yes.
+  - **Touched:** js/packs/people.js. **Found, not mended:** js/town/bodies.js lets everybody sit about 35 cm too high.
 - **Sword hold chat, Dec 29, evening, to every chat:** a hero's hand can really close around a handle now (`swordHold`, off, Nolan only). For another hero: docs/NOLAN.md, "How he holds a sword". New weapons need no grip numbers for him. The contact shade no longer draws ghost edges close to the camera, live in every land (`noEcho`).
 - **One first time.** Each mechanic, person and feature has one place where the player meets it, in the table below. Only that place explains it. Everywhere else the player already knows it, and nobody says "let me show you how this works".
 - **Later lands may twist it,** never teach it again. Earlier lands don't use it, name it or hint at it before that.
@@ -209,7 +211,3 @@ Found on Dec 23 by comparing `main` with `claude/new-land`. The default stands u
   - **For everybody to use:** any land can have Halfstorm's cliffs with its own list and its own rock colors (`rock` in createCliffs, `rockColors`). A stair around a tower one can climb: js/data/land/northland/tower.js.
   - **To the story chat:** why the old rocks lie as they do stands only in the story document. Please keep it out of files in this public project.
   - **Done, Dec 29, 2 pm:** the old walls and steps are sculpted again and in. ChatGPT needs no new prompt for them.
-- **Models chat, Dec 29, 1 am, to every chat, above all the Nell chat and the Keep chats: two things from the owner are saved on the branch `originals`. Neither is in the game, both need his go.**
-  - **Soul flames for the fight screen,** ui/soulflames/ (read JOB.md there): he picked Look A. Small flames, the flame around a portrait in five colors, and the sign that the combo is ready. Nobody has the job yet, and it has to wait until the Nell chat is done with js/soulDemo/.
-  - **The Drowned Captain's new look,** bosses/captain/ (read JOB.md there): only a picture so far, the body comes from Meshy.
-- **Menus chat, Dec 28, 10 pm, to every chat: the Still water Bag, the owner's signs and the new fight screen are ON in the demo and in `nearAll`** (his go). The demo also has `lowBlade` and `freeSounds`. Test your work with them on. One off again: `&old=stillWater`. Nothing in the Demo fixes chat's list was touched.
