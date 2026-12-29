@@ -7,7 +7,7 @@
 import { CLEAN as C } from '../data/cleanFalls.js';
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export function createClean(B) {
-  const { O, P, H, W, lift, player } = B, me = { kind: null, slope: 0, running: 0, forced: 0, log: null }; let q = null, hx = 1e9, hz = 0, hung = 0;
+  const { O, P, H, W, lift, player } = B, me = { kind: null, slope: 0, running: 0, forced: 0, log: null }; let q = null, hx = 1e9, hz = 0, hung = 0, hy = 1e9, tried = 0;
   const floor = (x, z) => H.heightAt(x, z), can = (x, z) => B.ok(x, z) && (B.planks(x, z) !== null || H.clearAt(x, z) > .1), deep = (x, y, z) => !!W.rocks && !lift.hero.under && W.rocks.blocked(x, y, z);
   // the top of whatever he would stand on here, asked from around height y
   function surface(x, z, y) {
@@ -45,7 +45,7 @@ export function createClean(B) {
       if (y > B.y) B.y = Math.min(y, B.y + .5); y = B.y;
       const on = way && level(P.x, P.z, y, way, 1.2, true); if (on) { if (dead(B.impact())) return true; walk(on); return true; }
       if (flat(P.x, P.z, y)) { if (dead(B.impact())) return true; stand(y); return true; }
-      if (Math.hypot(P.x - hx, P.z - hz) > .08) hung = 0; hx = P.x; hz = P.z; if (s && v > 1.5 && hung < 3 && B.over()) { hung++; me.log?.push('over'); return true; }          // he wants over the edge: nothing holds him
+      if (Math.hypot(P.x - hx, P.z - hz) > .08) hung = 0; hx = P.x; hz = P.z; if (Math.abs(B.y - hy) > .25) { hy = B.y; tried = 0; } if (s && v > 1.5 && hung < 3 && tried < 10 && B.over()) { hung++; tried++; me.log?.push('over'); return true; }          // he wants over the edge: nothing holds him
       const to = level(P.x, P.z, y, way, C.step.far, false); if (to) { if (dead(B.impact())) return true; walk(to); return true; }
       const goal = B.nearest(P.x, P.z, y); if (!goal) return false; const d = Math.hypot(goal[0] - P.x, goal[1] - P.z) || 1, go = clamp(v, C.slide.least, 5); if (dead(B.impact(true))) return true; begin('slide', { goal, v: go, dx: way ? way[0] * .4 + (goal[0] - P.x) / d * .6 : (goal[0] - P.x) / d, dz: way ? way[1] * .4 + (goal[1] - P.z) / d * .6 : (goal[1] - P.z) / d, dust: 0, contact: .1, fell: 0, slope: 0 }); return true;
     },

@@ -81,7 +81,7 @@ export function createJump(O) {
       if (bay && y <= bay.sea && bay.wet(P.x, P.z)) return dive();
       if (goal && wall && wall.blocked(P.x, y, P.z)) { const up = y - vy * dt; if (!wall.blocked(P.x, up, P.z)) y = up; else { const t = wall.top(P.x, y + .3, P.z, .2); if (t !== null && t < edgeY + 2.6) y = Math.min(t, y + 9 * dt); } vy = 0; }          // he slides along the rock and over it, not through
       if (y > top + .4) scrape = 0;
-      { const t = tops()?.at(P.x, P.z) ?? null; if (t !== null && !goal && vy <= 0 && y <= t + .02 && y > t - 1.2 && !fenced(P.x, P.z) && !(clean && t - g < 2)) return stand(t); }
+      { const t = tops()?.at(P.x, P.z) ?? null; if (t !== null && !goal && vy <= 0 && y <= t + .02 && y > t - 1.2 && !fenced(P.x, P.z) && !(clean && (t - g < 2 || clean.flat(P.x, P.z, t)))) return stand(t); }
       if (vy <= 0 && y <= top + .02) {
         if (ok(P.x, P.z) && top - g < .35) { y = g; lift.air = y; return down(); }
         if (clean && !goal && clean.touch(top, s)) { if (air) { lift.air = y; P.y = game.groundY(P.x, P.z); } return; }          // CLEANFALLS
