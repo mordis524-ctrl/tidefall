@@ -36,6 +36,7 @@ Switch `dashHit`, off for everybody. The straw figures stand by the start, creat
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|
 | **With the dash** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll,packHits,lowBlade,stillWater,dashHit&noarrival&gear=all&fps | (Second version, hidden lock) 1. Better than without? 2. Too far, too fast? 3. Does it take you where you didn't want to go? 4. Hiccups when changing weapons? | not scored, a feel for his hands | First version, Dec 29: hardly noticed it. Second version, 4:15 pm: "feels much better", "feels good"; wants an option to turn it off before launch. Not yet said: on for everybody |
+| **The dash follows the stick exactly** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll,packHits,lowBlade,stillWater,dashAim&noarrival&gear=all&fps | His idea, Dec 29, 4:20 pm. Better or worse than the one above? | | |
 | **Without, as it is now** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll,packHits,lowBlade,stillWater&noarrival&gear=all&fps | | | |
 
 ## Nolan, the main hero (Dec 29), newest

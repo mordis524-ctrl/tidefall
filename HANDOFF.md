@@ -15,6 +15,7 @@
 - **Measured with a make-believe player at five camps:** 22% of blows begin with a dash, blows that land 76% -> 91%. `node tools/open/dashFight.mjs`. Rules: `node tools/open/dashHit.mjs`, all right.
 - **Where:** `nextOne`, `rushOn` in js/openCamera/fight.js, numbers `DASHHIT`, look `hitGhost`, `hitWide` in js/data/quickDodge.js.
 - **Not checked:** a person, a controller, real FPS, bosses.
+- **Second version, 4:20 pm, switch `dashAim`** (turns `dashHit` on): the stick decides more exactly than distance. He compares both (docs/TEST_LINKS.md); he likes `dashHit` ("feels much better"). The loser goes out.
 - **Next:** his test. If on for everybody: enemies may need a little more health, since more blows land.
 ## 2026-12-29 (evening) - Claude (Opus 5.6): Nolan holds his sword, no more echo, Mistralune's belly
 - **His go.** The sword hold on main, off (`swordHold`): his hand closes around every handle, a fighting stance while enemies are near, a calm one without. docs/NOLAN.md, "How he holds a sword".

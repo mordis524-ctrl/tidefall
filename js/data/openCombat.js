@@ -36,6 +36,7 @@ export const DASHHIT = {
   from: 1.0,                                // the way has to be at least this long, or the normal step does it (it was 1.7: in a real fight 5 blows of 94 began with a dash)
   cone: 55,                                 // the stick points at whoever is this close to where it is pushed
   stay: 1.6, turn: 1.2,                     // meters: how much nearer the one he is already hitting seems, and how much farther somebody right behind him
+  aim: 5, aimStay: .5,                      // switch `dashAim`: among those the stick points at, this many degrees off count as much as one meter farther away, and the one he is hitting seems only this much nearer
   speed: 24, late: .10,                     // meters a second; never on the way longer than the way needs plus this
   rise: .035,                               // so long until he is at full speed
   stop: .85,                                // the last bit he glides, in the swing itself: no halt between dash and blow
