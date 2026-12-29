@@ -2,6 +2,30 @@
 
 Search this file, never read it whole. Newest on top.
 
+## 2026-12-27 (night) - Claude (Opus 5.6): the camera inside houses, and no weapons in town, on main, off (`tavernRoom`)
+- **New:** one rule for every house: roof, near walls and furniture in front of him dissolve, the land outside is dark, daylight in the door, no petals (js/house/, docs/OPEN_CAMERA.md "Inside houses"). One setting on every place, `noWeapons`: weapon invisible, empty hands, attack and abilities dead, `storyFight.begin/end` turns it on again (js/places/calm.js, docs/ONE_WORLD.md).
+- **My choices, he may change them:** dash and potion still work in a house; dead skills are pale and leave the list of keys; daylight in the open door.
+- **Checked:** tools/open/houses.mjs (camera around in every room at three heights, 20 times in and out, all 39 weapons, sword and shield, two weapons, real keys, the pretend fight), pictures of every room, both Bags, tavern.mjs, built too late 0, the outdoor camera gives the same numbers as before, other zones load. **Not checked:** a person, real FPS, a real controller, other heroes, adblock.mjs (its module is missing).
+- **Weak:** walls dissolve dot by dot for a third of a second. If he stands outside with his back to the house, the camera still comes close, as at any building. No monster has been led indoors yet.
+- **Next:** his answers (top of docs/TEST_LINKS.md). On his yes: a switch of its own that is on (`CALM.need`), then the real tavern.
+
+## 2026-12-27 (night) - Claude (Opus 5.6): the soul fight demo, on main, off (`soulDemo`)
+- **New:** a small arena (`?play&zone=soulArena&lvl=10&new=soulDemo`) with six crabs, then an ogre with a shield. Nell and Wick fight beside the Warrior on their own, two rings, their powers in his hands, two ultimates and the combo Safe Harbor. Read docs/SOUL_DEMO.md.
+- **Untouched:** the camera, his swings, his dodge. Shared files have one tagged line each (`SOULDEMO`), nothing loads without the switch.
+- **Checked:** tools/souls/: rules, every key, mouse button and controller button, winning, losing, restarting, no errors, built too late 0 in the fight, half the triangles of the Dandledown. A pretend player: 72 to 79 s, the souls do 31 to 32%, rings full after about 40 s. **Not checked:** a person, real FPS, a real controller, adblock.mjs (its module is missing).
+- **Weak:** the two souls are stand-ins from the free pack; one ogre only; opening the Bag in the middle of a fight builds 5 shadow paints.
+- **Next:** the owner's answers (top of docs/TEST_LINKS.md). Leveling, Soul Chart and all the rest only after that.
+## 2026-12-27 (night) - Claude (Opus 5.6): Halfstorm's six monsters have their own bodies, on main, off (`newBellwake`)
+- **New:** Pincher, Gullet, Rammer, Snatcher, Rotjaw, Cur (ChatGPT's sculpts) in all 21 camps, their weak spots fixed in code. docs/NEWBELLWAKE.md, "Step 3". Replaces "Missing" in the entry below.
+- **Checked:** every camp in a fight, built too late 0, no errors. **Not checked:** a person, real FPS, two players.
+- **Next:** his walk (docs/TEST_LINKS.md, on top). ChatGPT's four castle enemies are another set and not in.
+## 2026-12-27 (evening) - Claude (Opus 5.6): Halfstorm's life and a beauty pass, on main, off (`newBellwake`)
+- **New:** 21 monster camps with their brains and rules, red claws, Brasscap, Mistralune on his walk, Orren at the gate, six chests; beach finds, thieves' camps, holes, trunks, old paving, gulls, butterflies. docs/NEWBELLWAKE.md, "Step 3".
+- **Missing:** the six sculpts (halfstorm-enemies.zip). The camps stay empty without them, `&standins` borrows the cavern's creatures.
+- **Changed for everybody with the new camera:** no little health bar on bosses, small bars not through hills.
+- **Checked:** every camp, all three bosses (fight, death, rematch), every chest, newvale.mjs, newvalewalk.mjs, built too late 0, Dandledown and old Bellwake load. **Not checked:** a person, real FPS, a controller, two players, adblock.mjs (its module is missing).
+- **Weak:** Orren has his old look; how hard the bosses are is worked out, not played.
+- **Next:** the sculpts, then his walk (docs/TEST_LINKS.md, on top).
 ## 2026-12-27 (evening) - Claude (Opus 5.6): the furniture kit and a test tavern, on main, off (`tavernRoom`). Creator mode off
 - **New:** 24 pieces for tavern, store and home (ChatGPT's sculpt), one shape file, one picture, one paint, four color sets, `F.make('table_round', { set: 'tavern' })`. js/packs/furniture.js, data js/data/furniture.js, notes docs/PACKS.md "The furniture kit". A test house with three rooms on Halfstorm's meadow.
 - **Changed for everybody (the owner's word):** creator mode is off, buttons gone, `?edit` and `?zone=custom:` do nothing. Nothing deleted: `CREATOR` in js/data/creator.js.
