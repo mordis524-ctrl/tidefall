@@ -121,6 +121,8 @@ export function createHud(D, { again, lesson }) {
     grew() { const f = flame(); f.f.classList.add('born'); lit.push(f); flames.append(f.f); },
     empty(id) { pulse(flames, 'no'); if (moves[id]) pulse(moves[id].m, 'no'); game.sfx('cardTick', { volume: .5, pitch: .6 }); },
     told(k) { said.textContent = `“${SPOKEN[k]}”`; told = SPOKEN.seconds; on(said, 'on', true); },
+    // one of the souls says something: her name in her own color
+    says(id, words) { said.innerHTML = `<b style="color:${SOULS[id].flame[1]};font-weight:600">${SOULS[id].name}:</b> “${words}”`; told = SPOKEN.seconds; on(said, 'on', true); },
     no(...ids) { for (const id of ids) pulse(souls[id].box, 'no'); },
     board(won, facts) { head.textContent = won ? W.won : W.lost; say.replaceChildren(...facts.map(([a, b]) => el('p', '', `${a}: ${b}`))); if (!over.open) over.show(); go.focus({ preventScroll: true }); },
     close() { if (over.open) over.close(); }, get open() { return over.open; }, get other() { return document.activeElement === more; },          // he stands on the other button of the board

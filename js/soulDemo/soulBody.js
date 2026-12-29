@@ -22,13 +22,13 @@ export async function createSoulBody(def, { scene }) {
     hands[s] = { side, turn: bones[s + 'Hand'].getWorldQuaternion(Q()).invert().multiply(Q().setFromRotationMatrix(new THREE.Matrix4().makeBasis(along, across, V().crossVectors(along, across)))) }; }          // from the bone to (along the fingers, across them = up the shaft, the third)
   const arm = [pos('LeftForeArm').distanceTo(pos('LeftArm')), pos('LeftHand').distanceTo(pos('LeftForeArm'))], easy = { fore: bones.LeftForeArm.quaternion.clone(), hand: bones.LeftHand.quaternion.clone() }, headRest = bones.Head.getWorldQuaternion(Q()).invert();
 
-  const hook = def.hook ? V().fromArray(def.hook).applyMatrix4(bones.Spine2.matrixWorld.clone().invert()) : V();
+  const onChest = bones.Spine2.matrixWorld.clone().invert(), hooks = Object.fromEntries(Object.entries(def.hooks || { back: [0, 1.43, -.13] }).map(([k, a]) => [k, V().fromArray(a).applyMatrix4(onChest)]));
   // ---------- the clips: legs and the rest apart, everything runs on our own clock ----------
   const mixer = new THREE.AnimationMixer(root), acts = {}; for (const c of g.animations) { const part = (name, f) => { const a = mixer.clipAction(new THREE.AnimationClip(c.name + name, c.duration, c.tracks.filter(f))); a.play(); a.paused = true; a.enabled = false; return a; }; acts[c.name] = { long: c.duration, low: part('_low', t => LOWER.test(t.name)), up: part('_up', t => !LOWER.test(t.name)), l: 0, u: 0, t: 0, m: def.moves[c.name] || {} }; }
-  const C = def.clips, over = []; let clock = Math.random() * 9, foot = 0, mix = { move: 0, run: 0, fight: 0, down: 0 }, grip = { both: 0, roll: 0, slide: 0 }, ready = false, seen = 0, glance = 2 + Math.random() * 3, nod = 9, fade = 1;
-  const X = V(), Y = V(), Z = V(), S = V(), E = V(), W = V(), A = V(), B = V(), P = V(), N = V(), O = V(), T = V(), q = Q(), q2 = Q(), hq = Q(), M = new THREE.Matrix4(), was = {}, BENT = ['Neck', 'Head', 'LeftArm', 'LeftForeArm', 'LeftHand', 'x_rope0', 'x_rope1'].filter(n => bones[n]), rope = [0, 0, 0, 0], drag = V(), last = V(), hands4 = [];
+  const C = def.clips, over = []; let clock = Math.random() * 9, foot = 0, mix = { move: 0, run: 0, fight: 0, down: 0 }, grip = { both: 0, roll: 0, slide: 0 }, ready = false, seen = 0, glance = 2 + Math.random() * 3, nod = 9, fade = 1, bent = 0;
+  const X = V(), Y = V(), Z = V(), S = V(), E = V(), W = V(), A = V(), B = V(), P = V(), N = V(), O = V(), T = V(), q = Q(), q2 = Q(), hq = Q(), M = new THREE.Matrix4(), was = {}, BENT = ['Spine', 'Spine1', 'Neck', 'Head', 'LeftArm', 'LeftForeArm', 'LeftHand', 'x_rope0', 'x_rope1'].filter(n => bones[n]), rope = [0, 0, 0, 0], drag = V(), last = V(), hands4 = [];
   const world = (b, r) => { b.parent.getWorldQuaternion(q2).invert(); b.quaternion.copy(q2.multiply(r)); };          // give a bone a turn in the world
-  function play(name, { rate = 1, start = 0, fade: f = .10, out = .24 } = {}) { const a = acts[name]; if (!a) return 0; over.push({ a, name, t: start, rate: rate * (a.m.rate || 1), k: 0, f, out }); if (over.length > 3) over.shift(); return (a.long - start) / (rate * (a.m.rate || 1)); }
+  function play(name, { rate = 1, start = 0, fade: f = .10, out = .24 } = {}) { const m = def.moves[name] || {}, a = acts[m.clip || name]; if (!a) return 0; over.push({ a, name, bow: m.bow || 0, more: m.more || 0, t: start, rate: rate * (m.rate || 1), k: 0, f, out }); if (over.length > 3) over.shift(); return (a.long - start) / (rate * (m.rate || 1)); }          // a move may borrow another one's clip (`clip`), and bend her forward on top of it (`bow`) and push the oar further out of her fist (`more`)
 
   function blend(dt, s) {
     const pace = Math.hypot(s.vx, s.vz), go = (k, to, v) => { mix[k] += (to - mix[k]) * (1 - Math.exp(-dt * v)); }; go('move', pace > .45 ? 1 : 0, 9); go('run', soft((pace - 1.9) / 1.3), 8); go('fight', s.fight ? 1 : 0, 6); go('down', s.down ? 1 : 0, s.down ? 9 : 5); clock += dt;
@@ -36,8 +36,8 @@ export async function createSoulBody(def, { scene }) {
     for (const k in acts) acts[k].l = acts[k].u = 0; const still = 1 - mix.move, base = { [C.idle]: still * (1 - mix.fight), [C.guard]: still * mix.fight, [C.walk]: mix.move * (1 - mix.run), [C.run]: mix.move * mix.run };
     for (const k in base) { acts[k].l = acts[k].u = base[k] * (1 - mix.down); acts[k].t = k === C.walk || k === C.run ? foot * acts[k].long : clock % acts[k].long; } acts[C.down].l = acts[C.down].u = mix.down; acts[C.down].t = clock % acts[C.down].long;
     for (let i = over.length - 1; i >= 0; i--) { const o = over[i]; o.t += dt * o.rate; if (o.t >= o.a.long || mix.down > .6) over.splice(i, 1); }
-    for (const o of over) { const left = (o.a.long - o.t) / o.rate, k = soft(Math.min((o.age = (o.age || 0) + dt) / o.f, left / o.out)), legs = k * (1 - .92 * mix.move); for (const n in acts) { acts[n].u *= 1 - k; acts[n].l *= 1 - legs; } o.a.u += k; o.a.l += legs; o.a.t = o.t; }
-    let both = 0, roll = 0, slide = 0; for (const n in acts) { const a = acts[n]; for (const [act, w] of [[a.low, a.l], [a.up, a.u]]) { act.enabled = w > .001; act.setEffectiveWeight(w); act.time = Math.min(a.t, a.long - 1e-4); } const h = a.m.both, x = a.t / a.long; if (h && x >= h[0] && x <= h[1]) both += a.u; roll += a.u * (a.m.roll || 0); slide += a.u * (a.m.slide || 0); }
+    bent = 0; let more = 0; for (const o of over) { const left = (o.a.long - o.t) / o.rate, k = soft(Math.min((o.age = (o.age || 0) + dt) / o.f, left / o.out)), legs = k * (1 - .92 * mix.move); for (const n in acts) { acts[n].u *= 1 - k; acts[n].l *= 1 - legs; } o.a.u += k; o.a.l += legs; o.a.t = o.t; bent = bent * (1 - k) + o.bow * k; more = more * (1 - k) + o.more * k; }
+    let both = 0, roll = 0, slide = more; for (const n in acts) { const a = acts[n]; for (const [act, w] of [[a.low, a.l], [a.up, a.u]]) { act.enabled = w > .001; act.setEffectiveWeight(w); act.time = Math.min(a.t, a.long - 1e-4); } const h = a.m.both, x = a.t / a.long; if (h && x >= h[0] && x <= h[1]) both += a.u; roll += a.u * (a.m.roll || 0); slide += a.u * (a.m.slide || 0); }
     const k = ready ? 1 - Math.exp(-dt * 16) : 1; grip.both = both; grip.roll = ease(grip.roll, roll, k); grip.slide = ease(grip.slide, slide, k); ready = true;
   }
   // the oar in her right fist
@@ -89,13 +89,13 @@ export async function createSoulBody(def, { scene }) {
     root, oar, bones, paint, veils, acts, grip, wrist: null, play, get doing() { return over.at(-1)?.name || ''; }, nod() { nod = 0; }, glance() { glance = 0; }, stop() { over.length = 0; },
     step(dt, s) {
       for (const n of BENT) if (was[n]) bones[n].quaternion.copy(was[n]); blend(dt, s); mixer.update(0); for (const n of BENT) (was[n] ??= Q()).copy(bones[n].quaternion);
-      root.position.set(s.x, s.y || 0, s.z); root.rotation.set(s.lean || 0, s.face, s.tilt || 0); root.scale.setScalar(def.size); root.updateMatrixWorld(true); look(dt, s); swing(dt, s); hold(); if (grip.both > .01) join(Math.min(1, grip.both)); else kept = null; oar.updateMatrixWorld(true);
+      root.position.set(s.x, s.y || 0, s.z); root.rotation.set(s.lean || 0, s.face, s.tilt || 0); root.scale.setScalar(def.size); root.updateMatrixWorld(true); if (bent > .004) for (const n of ['Spine', 'Spine1']) { AX.set(Math.cos(s.face), 0, -Math.sin(s.face)); hq.setFromAxisAngle(AX, bent * .5).multiply(bones[n].getWorldQuaternion(q2)); world(bones[n], hq); bones[n].updateMatrixWorld(true); } look(dt, s); swing(dt, s); hold(); if (grip.both > .01) join(Math.min(1, grip.both)); else kept = null; oar.updateMatrixWorld(true);
       const u = paint.u; fade = s.a; u.sA.value = fade; u.sT.value += dt * def.hair.speed; u.sHot.value += ((s.hot || 0) - u.sHot.value) * Math.min(1, dt * 12); for (const v of veils) v.visible = fade > .01 && fade < .985; root.visible = oar.visible = fade > .01;
       A.setFromMatrixPosition(bones.Head.matrixWorld); if (dt > 0) { B.copy(A).sub(last).multiplyScalar(1 / dt); if (B.lengthSq() > 400) B.set(0, 0, 0); last.copy(A); drag.lerp(B.multiplyScalar(-def.hair.drag), 1 - Math.exp(-dt * 4)); if (drag.length() > .16) drag.setLength(.16); } bones.Head.getWorldQuaternion(q).multiply(headRest).invert(); u.sDrag.value.copy(drag).applyQuaternion(q);
     },
     at: out => bones.RightHand.getWorldPosition(out),
-    // the place on her left shoulder where her wave hangs: it moves with her chest
-    shoulder: out => out.copy(hook).applyMatrix4(bones.Spine2.matrixWorld),
+    // the places her cape hangs from (`back`, `left`, `right`): they move with her chest. hips: what it falls over
+    shoulder: (out, which = 'back') => out.copy(hooks[which]).applyMatrix4(bones.Spine2.matrixWorld), hips: out => bones.Hips.getWorldPosition(out),
     blade(a, b) { a.set(0, .86, 0).applyMatrix4(oar.matrixWorld); b.set(0, 1.44, 0).applyMatrix4(oar.matrixWorld); },
   };
   return api;

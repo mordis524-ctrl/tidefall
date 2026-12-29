@@ -126,10 +126,10 @@ For all: runs are stiff (the body moves only 2 cm up and down), hit and death sh
 ## The attack on the village: built Dec 28 (switch `villageRaid`, off, turns on `newBellwake`)
 **To play:** `?play&zone=newBellwake&lvl=5&new=nearAll,packHits,lowBlade,villageRaid&spot=raid&raid=now&noarrival`. `&raid=off` = only the beach, `&raid=grab` = the Hauler comes, `&raid=won` = afterwards. In play it starts from level 4 on, as soon as one comes near the gate. Alone only.
 1. **Evening falls, then the owner's cutscene** (11.5 s, `CLIP`, raid/clip.js, once per hero, hold Space or X to skip, it can be paused). In the black at its end the hero is put on the beach (`RAID.beach`), and the first three are wading ashore. How to make the next one: branch `originals`, cutscenes/village-attack/JOB.md.
-2. **Four groups** (`CREW`, `WAVES`, `RISE`): Table Boys, then Cooks and Harpooners. Nobody waits in the water: each one comes up close to the shore when it is his turn. A low hero gets more time between them (`forLevel`).
+2. **Four groups, a small horde** (6, 7, 8, 9; `CREW`, `WAVES`, `RISE`): Table Boys, then Cooks and Harpooners among them. The next group comes when three are left, or after 34 s at level 5 (18 s at level 9). Up to 11 on the sand at once. All XP together stays `RAID.xp` (620), however many there are.
 3. **The villagers** up on the gate's shoulders throw rocks (they knock a blow out of a raider's hands) and nets (a green ring shows where; 3.6 s, every hit x1.5). `HELP`.
-4. **The Hauler and Tess:** he comes last, there is only one. Nothing hurts him (`e.proof`), he goes through the middle barricade to the wall. The drowned can't climb, so he uses Tess's own net: she drops it on him, he takes hold of it and pulls (4.6 s film). From then on he can be hurt. He drags her to the sea, the mark on his bar says when he lets go. Too late, or the hero falls: dark, and again from that group (5 = the Hauler, 6 = he has Tess).
-5. **It is over:** they put down the food, turn around and walk into the sea. The street folds down. 400 XP altogether, a rare weapon, `hero.halfstorm.raid`, `story.done['hoist.gate']`.
+4. **The Hauler and Tess:** he comes last, there is only one. Nothing hurts him (`e.proof`), he goes through the middle barricade and stops 10 m from the wall. The drowned can't climb, so he swings a hooked rope over his head and throws it up at her. It goes tight, she fights it, he pulls twice, then yanks her off (raid/catch.js, 5.5 s, times in `CATCH`; the rope raid/tow.js; his arms are set by hand, js/land/foes/mould.js). From then on he can be hurt. He drags her to the sea on the rope, the mark on his bar says when he lets go, then it falls off her. Too late, or the hero falls: dark, and again from that group (5 = the Hauler, 6 = he has Tess).
+5. **It is over:** they put down the food, turn around and walk into the sea. The drawbridge comes down. 620 XP altogether, a rare weapon, `hero.halfstorm.raid`, `story.done['hoist.gate']`.
 
 | What | Where |
 |---|---|
@@ -139,7 +139,9 @@ For all: runs are stiff (the body moves only 2 cm up and down), hit and death sh
 | The five beach pieces | `raidBeach.glb` (tools/land/raidPack.mjs) |
 | The gate in moving parts | `gateOpen.glb`: `python3 tools/atelier/newvale/gate.py open` |
 
-- **The street folds down INTO the village,** not out onto the beach: its paving looks out while it hangs, so it can only lie down backwards. For that there is a level cut through the rim of the cove (`cut`, `openStreet`), walls on both sides and a shut door at the end. With `hoist` on, that door is the way into the village, once the attack is won. Four cottages of the empty shell had to go for it.
+- **It is a plain drawbridge now** (the owner, Dec 29: shops and plants on it make no sense): planks, side beams, iron bands. In the code it is still called street. Its planks lie 6 to 9 cm over the ground of the cut: lower, and grass shows through.
+- **A raider with `e.staged` is played by raid/index.js** (`e.mdl.play`): the game itself leaves such a body alone. Until Dec 29 nobody did, so they came out of the sea stiff as statues.
+- **The drawbridge folds down INTO the village,** not out onto the beach: its paving looks out while it hangs, so it can only lie down backwards. For that there is a level cut through the rim of the cove (`cut`, `openStreet`), walls on both sides and a shut door at the end. With `hoist` on, that door is the way into the village, once the attack is won. Four cottages of the empty shell had to go for it.
 - **The sea is murky in the evening** (`murk` in water.js), so one only sees what comes out of it.
 - **Checks:** `node tools/open/valeraid.mjs [fights] [skill]` plays it, `WALK=1` presses the hero against every piece, `BUILT=1` looks for late builds.
 
