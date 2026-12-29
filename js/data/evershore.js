@@ -14,7 +14,7 @@ export const DEMO = {
 };
 // Which switches it turns on (js/data/newLooks.js). The ones he was asked about have a line of their own: true = in the demo
 export const IN = ['nearAll', 'packHits', 'newBellwake', 'villageRaid', 'hoist', 'hoistPieces', 'newKeep', 'abilityUnlocks', 'mistraluneNear' /* his finer body: he is 15 m tall now */];
-export const ASKED = { newScreens: true, stillWater: true, lowBlade: true, freeSounds: true, keepDress: true, keepCrew: true };          // the owner said yes to all of them, Dec 28
+export const ASKED = { newScreens: true, stillWater: true, lowBlade: true, freeSounds: true, keepDress: true, keepCrew: true, tessAtGate: true /* Dec 29, 3:33 pm */ };          // the owner said yes to all of them, Dec 28
 
 // ---------- the Keep's door on top of the cliff ----------
 // step = the step of "The Night After" from which on it opens: Tess has told where Hank is
@@ -35,7 +35,7 @@ export const AHEAD = {
   star: { at: [-186, 150], up: 5.2, grow: 2.5, from: 7 },          // the story's own star hangs in the open gate until he goes in: seen from the whole beach, gone when he stands under it (meters)
   memory: 'You stood on the beach that night, and the street came down.',
 };
-// ---------- Tess by the drawbridge, from the end of the fight until he goes in (switch `tessAtGate`, off: he reads her words first) ----------
+// ---------- Tess by the drawbridge, from the end of the fight until he goes in (switch `tessAtGate`, on in the demo since Dec 29, his yes) ----------
 // at = gate meters, a few steps out on the sand: right at the gate the posts stood in front of the camera while she talks. She doesn't know yet that they took her father
 export const TESS = {
   at: [5, 9],

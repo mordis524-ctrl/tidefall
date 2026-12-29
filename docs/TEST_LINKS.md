@@ -31,12 +31,6 @@ Switch `cleanFalls`, off for everybody. docs/OPEN_CAMERA.md, "Clean landings". T
 | **The village** | https://mordis524-ctrl.github.io/tidefall/?play&zone=hoist&lvl=6&new=nearAll,packHits,lowBlade,hoist,hoistPieces,cleanFalls&noarrival&at=hoist.welcome&hour=10&fps | Streets, roofs, water: anything odd? | 8.3 | |
 
 ## The attack dash (Dec 29, afternoon)
-## Tess after the beach fight (Dec 29), newest
-Switch `tessAtGate`, only in the demo. A hero who has won the fight and hasn't gone into the village yet meets her.
-| What | Link | Questions | Claude's score | His answer |
-|---|---|---|---|---|
-| **Tess by the drawbridge** | https://mordis524-ctrl.github.io/tidefall/?evershore&new=tessAtGate | Are her words right? On for everybody? | 8.5 | |
-
 ## The attack dash (Dec 29, afternoon), newest
 Switch `dashHit`, off for everybody. The straw figures stand by the start, creatures a little farther. All weapons in the Bag. Same links for the fixed sword glitch and the hiccups.
 | What | Link | Questions | Claude's score | His answer |
