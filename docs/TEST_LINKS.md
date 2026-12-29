@@ -3,7 +3,15 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 
 The live game asks for the password first.
 
-## Jumping without the glitches, and the top of the lighthouse (Dec 29, evening), newest
+## The rainbow portal boss, both forms (Dec 29, evening), newest
+Models and moves only, no fight. No password.
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **First form, Razzmatazz** | https://mordis524-ctrl.github.io/tidefall/rainbow-boss-test.html?form=razzmatazz | 1. Do the skating and leaning feel right? 2. Which move needs work? | 8.5 | |
+| **Demon form, The Unwrapped** | https://mordis524-ctrl.github.io/tidefall/rainbow-boss-test.html?form=unwrapped | 1. Creepy enough? 2. Black enough, can you still read him? 3. Which move needs work? | 8.5 | |
+| **Side by side** | https://mordis524-ctrl.github.io/tidefall/rainbow-boss-test.html?form=both | Do they move like two different bosses? | 8.5 | |
+
+## Jumping without the glitches, and the top of the lighthouse (Dec 29, evening)
 Switch `cleanFalls`, off for everybody. docs/OPEN_CAMERA.md, "Clean landings". The lighthouse floor is fixed with and without it.
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|

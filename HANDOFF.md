@@ -2,6 +2,15 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2026-12-29 (evening) - Claude (Opus 5.6): both forms of the rainbow portal boss, models only, on main
+- **His go:** Job 1 of bosses/rainbow-unicorn/JOB.md (branch `originals`): light copies, bones, moves, test page. No fight, nothing in the game uses them yet.
+- **In:** assets/models/blender/bosses/razzmatazz.glb (30,455 triangles and a gum bubble of its own, 2.9 MB) and unwrapped.glb (31,760, 3.6 MB). 70 bones, the same names in both, 16 loose wheels each, 11 moves each, the demon's jaw opens. Made in Blender, no Meshy credits.
+- **Repaired:** pink specks gone, clean golden eyes, all rainbow on the demon burnt to ember, glow map, smoother gum and drips.
+- **Page:** rainbow-boss-test.html, code js/boss/rainbow/testPage.js. How they were made: tools/atelier/rainbow/README.md.
+- **Checked by script:** every move in pictures, every button, no errors, loops close, no skate under the floor.
+- **Not checked:** a person, real FPS, the game's own light.
+- **Weak:** the demon's left feeler is grown into his mane and moves less than the right one; his neck creases when the head tips over 70 degrees.
+- **Next:** his look at the page, then Job 2 (fight, arena change) in a new chat. The prompt is at the end of JOB.md.
 ## 2026-12-29 (evening) - Claude (Opus 5.6): no more glitches after a jump (`cleanFalls`, off)
 - **The landing at the lamp** was mended by the home island chat meanwhile, theirs is in. New: the island's walking test looks for a drawn floor under every spot of the lighthouse and jumps at its rails.
 - **Jumps, in every land:** he no longer gets pulled to the next free spot. He steps aside, climbs up to .8 m, stands on rocks and walls, slides down steep ones, or falls clean. docs/OPEN_CAMERA.md, "Clean landings".
@@ -241,11 +250,3 @@
 - **Checked:** every new pack in a fight, Long Rumble standing, dodging and running, newvale.mjs, check-marks.mjs, built too late 0, pictures of every fix, Dandledown, old Bellwake and Keep load. **Not checked:** a person, real FPS, a controller, two players.
 - **Weak:** not every one of the 594 pieces of cliff was looked at. About 7 to 12% more triangles near a wall.
 - **Next:** his walk (docs/TEST_LINKS.md, on top).
-
-## 2026-12-27 (late night) - Claude (Opus 5.6): the grotto on Halfstorm, new mushrooms and a waterfall, on main (inside `newBellwake`, off)
-- **New:** five giant mushrooms as a staircase, water from the rock over all of them into the pool, two veils beside it, five kinds of real mushrooms instead of the crystal caps, mushrooms that wake near the hero, spores, colored light, water sound. The tunnel is darker. docs/NEWBELLWAKE.md, "The grotto".
-- **Files:** the grotto left caves.glb and has its own grotto.glb. The long cave and the hollow are the same bytes as before and the same pictures, dot for dot. The back wall got a tall bay for the water, the rest of the cave's shape is unchanged. One line in solid.js keeps the camera out of the tall mushrooms. The picture's contact shade rests in the grotto (it drew ghost edges through the water).
-- **Checked:** tools/open/grotto.mjs (walk in, out and round, camera never inside anything, all 4,828 standing spots free, sound), built too late 0, no errors. **Not checked:** a person, real FPS, the sound by ear, adblock.mjs (its module is missing).
-- **Weak:** by the pool a picture costs about a third more here without a graphics card. Close to the wall the camera comes near the hero, as before.
-- **Next:** his walk (top of docs/TEST_LINKS.md).
-
