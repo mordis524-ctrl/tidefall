@@ -8,7 +8,7 @@ import { HOMES_AT, SCULPTED, PROPS, BOATS, POSTS, STRINGS, WASHING, FORGE, place
 import { JETTIES, STEPS, DEG, at, facing, deckH } from '../../data/land/hoist/shape.js';
 import { WOOD, FLOATS, CLOTH } from '../../data/land/hoist/look.js';
 import { chimneySmoke } from '../newvale/chimneySmoke.js'; import { masonry, loadPiece } from '../newvale/masonry.js';
-import { ropeGeo } from './ground.js';
+import { ropeGeo } from './ground.js'; import { NEW } from '../../data/newLooks.js'; import { loadPieces } from './pieces.js'; import { STALL_IS, TUBS } from '../../data/land/hoist/pieces.js';   // PIECES
 
 const dice = (i, k) => { const s = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return s - Math.floor(s); };
 export const spotOf = ([deg, r, y]) => { const [x, z] = at(deg, r); return [x, y, z]; };
@@ -28,7 +28,9 @@ export function createStreets({ root, clock, H, player }) {
     for (const h of HOMES_AT) { const p = place(h.deg, h.r, h.turn), o = K.make({ ...HOMES[h.home], colors: { ...HOMES[h.home].colors, ...h.colors } }, { melt: true }); o.position.set(p.at[0], h.y + .02, p.at[1]); o.rotation.y = p.yaw; o.updateMatrixWorld(true); if (h.smoke && HOMES[h.home].roof === 'roof1') { const [a, b, c] = KIT.chimney; chimneys.push(new THREE.Vector3(a, b + homeUp(h.home), c).applyMatrix4(o.matrixWorld).toArray()); } wing[h.y > 8 ? 'up' : h.deg < 0 ? 'west' : 'east'].push(o.children[0].geometry.applyMatrix4(o.matrixWorld)); }
     for (const l of Object.values(wing)) add(mergeGeometries(l), homePaint, 'nv:homes');
     for (const s of SCULPTED) { const p = place(s.deg, s.r, s.turn), o = B.make(s.name); if (o.parts) for (const [n, q] of Object.entries(o.parts)) if (n.startsWith('fish')) { fish.push(q); q.traverse(m => { m.castShadow = false; }); } o.traverse(m => { m.name = ''; }); o.name = 'house:' + s.name; o.position.set(p.at[0], s.y, p.at[1]); o.rotation.y = p.yaw; root.add(o); o.updateMatrixWorld(true); for (const v of HOUSES[s.name].vents || []) chimneys.push(new THREE.Vector3(...v).applyMatrix4(o.matrixWorld).toArray()); sculpt.push(o); }
-    for (const p of PROPS) { const o = B.make(p.n, { ink: 0 }), w = place(p.deg, p.r, p.turn * DEG); o.position.set(w.at[0], p.y + .01, w.at[1]); o.rotation.y = w.yaw; melt(o); }
+    const own = NEW.hoistPieces ? await loadPieces().catch(e => { console.warn('hoist pieces:', e.message); return null; }) : null, mine = [];   // PIECES: his stalls and flower tubs, melted into one drawing. If the file is missing the stand-ins come back
+    if (own) { for (const p of [...PROPS.filter(p => p.n === 'stall').map(p => ({ ...p, n: STALL_IS[p.deg] })), ...TUBS]) { const w = place(p.deg, p.r, p.turn * DEG); mine.push(stand(own.shape(p.n), w.at[0], p.y + .01, w.at[1], w.yaw)); } add(mergeGeometries(mine), own.paint, 'nv:pieces'); }
+    for (const p of PROPS) { if (own && p.n === 'stall') continue; const o = B.make(p.n, { ink: 0 }), w = place(p.deg, p.r, p.turn * DEG); o.position.set(w.at[0], p.y + .01, w.at[1]); o.rotation.y = w.yaw; melt(o); }
     for (const { m, list } of melted.values()) { const g = mergeGeometries(list); if (g) add(g, m, 'nv:things'); }
     const c = place(FORGE.deg, FORGE.r, FORGE.turn); chimneys.push([c.at[0] + 2.6 * Math.cos(c.yaw) - 2.4 * Math.sin(c.yaw), FORGE.y + 6.3, c.at[1] - 2.6 * Math.sin(c.yaw) - 2.4 * Math.cos(c.yaw)]);
     chimneySmoke({ root, clock, chimneys });

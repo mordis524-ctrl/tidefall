@@ -75,7 +75,7 @@ export function createTown({ env, land, H, lift, clock, data, quests: told, room
   // ---------- the street that is hauled up at night: the crew walks the wheel around ----------
   function street(dt) {
     const S = data.street, R = tools.ropes; if (!S || !R) return; const up = between(clock.hour, S.up, S.down) && !held; if (up !== street.want) { const first = street.want === undefined; street.want = up; R.set(up ? 1 : 0, first); if (!first) streetCall = 1; }
-    if (streetCall && !quiet() && react.react(up ? 'street' : 'streetDown', { sure: true, loud: true })) streetCall = 0; const w = R.wheel.position, a = R.wheel.rotation.y; for (const q of Object.values(places)) if (q.wheel !== undefined) { const b = a + q.wheel * Math.PI / 2 + Math.PI / 4; q.at[0] = w.x + Math.sin(b) * 2.15; q.at[1] = w.z + Math.cos(b) * 2.15; }
+    if (streetCall && !quiet() && react.react(up ? 'street' : 'streetDown', { sure: true, loud: true })) streetCall = 0; const w = R.wheel.position, a = R.wheel.rotation.y; for (const q of Object.values(places)) if (q.wheel !== undefined) { const b = a + q.wheel * Math.PI / 2 + (R.grip == null ? Math.PI / 4 : street.want ? Math.PI / 2 - R.grip[0] : R.grip[1]) /* PIECES: right behind a handle, on the side he pushes from */; q.at[0] = w.x + Math.sin(b) * 2.15; q.at[1] = w.z + Math.cos(b) * 2.15; }
   }
 
   // ---------- everybody, once a frame ----------

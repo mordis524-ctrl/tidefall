@@ -21,7 +21,7 @@ Switches `softCliffs` and `keepDress`, off for everybody. docs/SOFT_CLIFFS.md, d
 
 | What | Link | Ask him | Claude's score | His answer |
 |---|---|---|---|---|
-| **1. Cliffs on Halfstorm.** Walk from the pier up the road, then on to the waterfall | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=10&new=nearAll,packHits,lowBlade,softCliffs&noarrival&fps | 1. Better than before? 2. FPS, and does it stay smooth? 3. Does he get stuck or into rock anywhere? | 8.3 (before 6). Speed: 5 to 15% more to draw | |
+| **1. Cliffs on Halfstorm.** Walk from the pier up the road, then on to the waterfall | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=10&new=nearAll,packHits,lowBlade,newBellwake,softCliffs&noarrival&fps | 1. Better than before? 2. FPS, and does it stay smooth? 3. Does he get stuck or into rock anywhere? | 8.3 (before 6). Speed: 5 to 15% more to draw | |
 | **2. Cliffs in the Dandledown** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll,packHits,lowBlade,softCliffs&noarrival&spot=shelfLow&fps | The same | 8.6 (before 6.5) | |
 | **3. The Drowned Keep, dressed** | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=6&new=nearAll,packHits,lowBlade,keepDress&fps | 1. Which hall is the weakest now? 2. Windows and puddles? 3. FPS at the Captain? 4. Anything in the way in a fight? | 8.3 (before 7.5) | |
 | **4. The whole demo with both on** | https://mordis524-ctrl.github.io/tidefall/?evershore&new=softCliffs,keepDress&fps | Should they be in the demo? | | |
@@ -68,6 +68,8 @@ Switch `soulDemo`, off for everybody. docs/SOUL_DEMO.md, "Nell's own body".
 | **Fight once, stand still for a few seconds first** | https://mordis524-ctrl.github.io/tidefall/?play&zone=soulArena&lvl=10&new=soulDemo&fps | 1. Her wave from behind: big enough, too big? 2. Tidal Surge (L1 or 1): does it feel like it comes from her? 3. FPS with her on the screen? | Nell 9, wave 9, hair 8 | |
 
 ## Hoist, the village, and a world that talks about you (Dec 27, night), newest
+**Dec 28: with his own wheel, baskets, stalls and flower tubs (9 out of 10):** https://mordis524-ctrl.github.io/tidefall/?play&zone=hoist&lvl=6&new=nearAll,packHits,lowBlade,hoist,hoistPieces&noarrival&fps&at=hoist.welcome&hour=10 . 1. Do the stalls fit the village? 2. The wheel turns at 9 pm (sit on a bench until evening): does it look like they push it? 3. How many FPS on the market?
+
 Switch `hoist`, off for everybody and not in `nearAll`. A village with 24 people who have a day of their own, four side quests, the evening after the beach fight, a store, and fame. docs/HOIST.md, docs/TOWNS.md, docs/FAME.md.
 
 | What | Link | Ask him | Claude's score | His answer |
