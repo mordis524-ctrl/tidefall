@@ -1,16 +1,23 @@
 # Nolan, the main hero (Dec 28, 2026)
 
-- `nolan_front_picture.png`: the picture the model was made from (ChatGPT, the owner's prompt chat).
-- `nolan_meshy_1.glb`: his first Meshy model. 31,836 triangles, not rigged.
+**His look was locked in by the owner on Dec 28, night. Use these two pictures:**
+- `nolan_v2_front.png` and `nolan_v2_back.png`: new hair and face, big collar, clean coat (ChatGPT, from Meshy's agent picture).
 
-**State:** the body, coat, collar, boots and hands are good (checked from every side). **The owner does not like the hair at all (Dec 28): "a flock of seagulls". It has to be redone.** Don't build anything with this hair.
+Old, don't build with these:
+- `nolan_front_picture.png` and `nolan_meshy_1.glb`: his first picture and Meshy model. The owner does not like the hair ("a flock of seagulls", "an 80s rock band" from the side).
+
+**State:** the new Meshy model is not made yet. Make it from the front and back pictures together. Judge the hair from the side and from behind first. Under 8 out of 10, it gets redone.
 
 ## Rules
 - **The owner does not rig him on the Meshy website.** Claude rigs him in Blender (AGENTS.md, "Characters"), on the heroes' 52 bones with fingers, so he can use the shared moves.
-- The hair gets its own joints so it moves. The lantern and the loose rope ends are separate pieces with their own swing, and collision that keeps them off his legs.
+- His face must not look like a Disney character, and not like a photo.
+- Hair: dark brown, small low knot just above the collar, one thick cream lock from above his left eye back into the knot. The loose front pieces and the knot get their own joints. Nothing may clip the collar.
+- The lantern and the loose rope ends are separate pieces with their own swing, and collision that keeps them off his legs.
+- His left arm has the sleeve with the gold cuff. His right arm is bare with the wrapped forearm.
 - Height: 1.75 meters.
 
-## To fix on the body
-- Two patches on the back of the coat have to go: plain blue there, for a symbol.
-- The gold lining inside the collar is smudged.
+## To fix after the new model
+- Eyes a little more sea-green, less blue.
+- The rope belt is missing in the back picture. It goes all the way around him.
+- The back of the coat stays plain blue, for a symbol.
 - Keep the dye areas apart: blue cloth, rope trim, gold lining, brass.
