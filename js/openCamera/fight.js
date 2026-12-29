@@ -19,6 +19,7 @@ export function createFight(O) {
 
   // ---------- who is meant: the one he locked on, else whoever stands where the stick points, else where he looks ----------
   function choose() {
+    if (NEW.dashHit) { const e = rush ? null : nextOne(); if (e) return e; }
     if (lock) return edge(lock) < AIM.range + 2 && !lock.gone ? lock : null; const s = moveDir(), way = s ? Math.atan2(s.x, s.z) : facing(); let best = null, least = 1e9;
     for (const e of O.foes(AIM.range + 2)) {
       const d = Math.max(0, edge(e)), a = Math.abs(turnTo(way, angle(e))) * DEG; if (d > AIM.range || a > AIM.cone && d > AIM.near) continue;
@@ -34,16 +35,18 @@ export function createFight(O) {
     return true;
   }
   const away = e => far(e) - size(e) - AIM.gap;
-  function farOne() {
-    if (lock) return !lock.gone && edge(lock) < DASHHIT.range && clear(lock) ? lock : null; const s = moveDir(), way = s ? Math.atan2(s.x, s.z) : facing(), all = [];
-    for (const e of O.foes(DASHHIT.range + 6)) { const d = edge(e), a = Math.abs(turnTo(way, angle(e))) * DEG; if (e.calm || d > DASHHIT.range || s && a > DASHHIT.cone) continue; all.push([d + a / 180 * DASHHIT.behind, e]); }
-    all.sort((a, b) => a[0] - b[0]); for (const [, e] of all.slice(0, 4)) if (clear(e)) return e; return null;
+  // the hidden lock: who comes next (rules: DASHHIT). Sorted, so somebody he can't get to doesn't stop him from going for the next one
+  const near = e => far(e) - size(e) < AIM.gap + DASHHIT.from + .2;
+  function nextOne() {
+    if (lock) return !lock.gone && edge(lock) < DASHHIT.range ? lock : null; const s = moveDir(), way = s ? Math.atan2(s.x, s.z) : facing(), all = [];
+    for (const e of O.foes(DASHHIT.range + 6)) { const d = Math.max(0, edge(e)), a = Math.abs(turnTo(way, angle(e))) * DEG; if (e.calm || e.gone || d > DASHHIT.range) continue; all.push([(s && a < DASHHIT.cone ? 0 : s ? 100 : 0) + d + a / 180 * DASHHIT.turn - (e === mine ? DASHHIT.stay : 0), e]); }
+    all.sort((a, b) => a[0] - b[0]); for (const [, e] of all.slice(0, 5)) if (near(e) || clear(e)) return e; return null;
   }
   function begin(name) {
     if (NEW.dashHit) {
-      const near = choose(), e = near && away(near) < DASHHIT.from ? null : near && !near.calm && clear(near) ? near : near ? null : farOne();
-      if (e && away(e) >= DASHHIT.from) {
-        const d = away(e) - DASHHIT.stop, T = d / DASHHIT.speed, a = angle(e), me2 = rush = { name, e, t: 0, most: T + DASHHIT.late }; mine = e; aim = a; left = SWINGS[name].long; player.rotation.y = a;
+      const e = nextOne();
+      if (e && away(e) >= DASHHIT.from && clear(e)) {
+        const d = away(e) - DASHHIT.stop, T = d / DASHHIT.speed, a = angle(e), me2 = rush = { name, e, t: 0, most: T + DASHHIT.late }; mine = e; aim = a; left = SWINGS[name].long;
         game.quickDodge?.start(Math.sin(a), Math.cos(a), T, DASHHIT.speed, () => rush === me2); sfx('dodgeNew|quickDash', { volume: .55, pitch: 1.12 }); return;
       }
     }
@@ -51,12 +54,12 @@ export function createFight(O) {
   }
   // one frame of the way there. The clock of the swing stands still meanwhile, so the blow comes as long after the start of the swing as always
   function rushOn(dt) {
-    const r = rush, k = Math.min(dt, r.most - r.t); r.t += dt; const goes = alive(r.e) && !r.e.gone && k > 0, want = goes ? Math.min(DASHHIT.speed * k, away(r.e) - DASHHIT.stop) : 0; left = SWINGS[r.name].long;
-    if (want > .02) { const a = aim = angle(r.e), X = P.x, Z = P.z; player.rotation.y = a; if (Math.abs(O.ground(X + Math.sin(a) * (want + .3), Z + Math.cos(a) * (want + .3)) - O.ground(X, Z)) <= DASHHIT.step + want * .6) { stepHero(P, X + Math.sin(a) * want, Z + Math.cos(a) * want); if (Math.hypot(P.x - X, P.z - Z) > want * .4 && away(r.e) - DASHHIT.stop > .02 && r.t < r.most) return; } }
-    rush = null; strike(r.name);
+    const r = rush, k = Math.min(dt, r.most - r.t) * Math.min(1, .55 + r.t / DASHHIT.rise * .45); r.t += dt; const goes = alive(r.e) && !r.e.gone && k > 0, want = goes ? Math.min(DASHHIT.speed * k, away(r.e) - DASHHIT.stop) : 0; left = SWINGS[r.name].long;
+    if (want > .02) { const a = aim = angle(r.e), X = P.x, Z = P.z; player.rotation.y += turnTo(facing(), a) * Math.min(1, dt * DASHHIT.spin); if (Math.abs(O.ground(X + Math.sin(a) * (want + .3), Z + Math.cos(a) * (want + .3)) - O.ground(X, Z)) <= DASHHIT.step + want * .6) { stepHero(P, X + Math.sin(a) * want, Z + Math.cos(a) * want); if (Math.hypot(P.x - X, P.z - Z) > want * .4 && away(r.e) - DASHHIT.stop > .02 && r.t < r.most) return; } }
+    rush = null; strike(r.name, alive(r.e) && !r.e.gone ? r.e : null);
   }
-  function strike(name) {
-    const S = SWINGS[name]; mine = choose(); left = S.long; const s = moveDir(); aim = mine ? angle(mine) : s ? Math.atan2(s.x, s.z) : facing(); O.body.swing(name, S.long / haste());
+  function strike(name, who = null) {
+    const S = SWINGS[name]; mine = who || choose(); left = S.long; const s = moveDir(); aim = mine ? angle(mine) : s ? Math.atan2(s.x, s.z) : facing(); O.body.swing(name, S.long / haste());
     const gap = mine ? clamp(far(mine) - size(mine) - AIM.gap, 0, AIM.lunge) : S.step * .5; lunge = S.step && gap > .05 ? { d: gap, t: S.hit * .95, long: S.hit * .95 } : null;
     sfx('swingNew|swing', { volume: S.sound * .7, pitch: (S.big ? .8 : name === 'light2' ? 1.08 : 1) * (.95 + Math.random() * .1) });          // never twice the same sound in a row
   }
