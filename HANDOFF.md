@@ -36,7 +36,7 @@
 - **The hole in him:** a shadow of the dodge stayed in the world, unseen, after every weapon change in the Bag, and cut him out of the picture near other figures. Fixed (js/fx/quickDodge.js `rest`). Before: 88 pieces left after 8 changes, now 0.
 - **Hiccups of new weapons:** all weapons in the Bag are drawn once behind the loading screen (js/graphics/warmArms.js), the sword trail keeps its paint (js/fx/heavyTrail.js). 21 weapons in a row: built too late 47 before, now 5, none of them in play. Check: `node tools/speed/swaps.mjs`.
 - **Pet food drops nowhere anymore** (js/data/fruitDrops.js). What a hero has can still be fed.
-- **Attack dash,** switch `dashHit`, off: an attack at somebody up to 8.5 m away begins with a dash. Same damage and swing time. Numbers `DASHHIT` in js/data/openCombat.js. Check: `node tools/open/dashHit.mjs`, 14 of 14.
+- **Attack dash,** switch `dashHit`, off: an attack at somebody up to 6.1 m away begins with a dash, 5 m at most (his word: not halfway across the screen). Same damage and swing time. Numbers `DASHHIT` in js/data/openCombat.js. Check: `node tools/open/dashHit.mjs`, 14 of 14.
 - **Not checked:** a person, a controller, real FPS, a laptop. A weapon found in play is still built when he first puts it on. With the test Bag loading may take up to 9 s longer.
 - **Found, not fixed:** tools/check-pass-10.mjs stops at its stage line, also without this work.
 - **Next:** he compares with and without the dash (docs/TEST_LINKS.md). Not decided: stonewords out, spirits that wake something in a weapon instead.

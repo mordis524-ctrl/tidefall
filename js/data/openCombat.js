@@ -30,7 +30,7 @@ export const AIM = {
 // THE ATTACK DASH (switch `dashHit`, the owner's idea of Dec 29): somebody he means stands too far away for the step above, so he shoots over to him first and then swings.
 // The swing itself, its time and its damage stay as they are. No protection on the way: whoever hammers the button dashes into blows, whoever watches dodges out of it.
 export const DASHHIT = {
-  range: 8.5,                               // from this far (to his edge)
+  range: 6.1,                               // from this far (to his edge): he moves at most 5 m, no farther than his dodge (the owner, Dec 29: never halfway across the screen; it was 8.5)
   from: 1.7,                                // the way has to be at least this long, or the normal step does it
   cone: 50,                                 // with the stick pushed: only somebody this close to where it points. Stick at rest: the nearest one, `behind` = how much farther one behind him seems
   behind: 4,
