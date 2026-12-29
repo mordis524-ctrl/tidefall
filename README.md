@@ -30,3 +30,4 @@ The owner's full quality models, exactly as they came out of Meshy. For cutscene
 | startisland/Lighthouse.glb | The hero's broken lighthouse home (sent by the owner Dec 27). Its one material is set to see-through (BLEND): make everything but the glass solid. Lamp and windows whole and broken | 24,288 |
 | souls/nell/nell_body.glb | Nell, the first soul (made by the owner in Meshy, Dec 27). No rig, arms held out and down | 29,725 |
 | souls/nell/look_with_wave.png, clean_picture.png | Nell's finished look with the wave cape and the oar, and the picture Meshy got | |
+| ui/moonwater/Moonwater.blend and 19 pictures | Button signs, coin, empty socket, soul ring, lost soul and two drops for the menus (ChatGPT in Blender, sent by the owner Dec 28). The note inside the file says which frame is which picture | 7,702 |
