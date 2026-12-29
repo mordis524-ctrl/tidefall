@@ -3,6 +3,7 @@
 //    red = main, green = trim, blue = metal. A dyed zone takes the dye's color at the zone's average brightness and
 //    keeps every texel's own light and shade (texel brightness / zone brightness, from <name>.dye.json).
 //    Soft emblems: <name>.emblem.png (white = emblem) puts a clean emblem color back over dyed main cloth.
+//    A FOURTH ZONE, only for a model whose .dye.json has `lining` (Nolan's gold lining and cuff): it is the blue of <name>.hair.png.
 //    Rare finishes: metallic (rim shine), shift (slow drift toward hex2), glow (faint self-light).
 //  - HAIR: models with a hair map (assets/models/<name>.hair.png, made by tools/hairmap.py) recolor exactly those
 //    texels (red = hair, green = a second hair color such as a streak or tips, when the .hair.json has `lum2`): the hair on top of the head, never stubble, brows, eyes or armor. Models without one fall back to the
@@ -23,7 +24,7 @@ export function tickDyes(dt) { DYE_TIME.value += dt; }
 // The dye map of a model: { state: 'loading' | 'ready' | 'none', tex, lum: [main, trim, metal] }. Starts loading on first ask.
 export function dyeMap(key) {
   if (maps.has(key)) return maps.get(key);
-  const entry = { state: 'loading', tex: null, lum: [.2, .2, .2], hair: null, hairLum: .11, hairLum2: 0, emb: null, embCol: null, embLum: .35, near: MODELS[key]?.near };
+  const entry = { state: 'loading', tex: null, lum: [.2, .2, .2], lining: 0, hair: null, hairLum: .11, hairLum2: 0, emb: null, embCol: null, embLum: .35, near: MODELS[key]?.near };
   maps.set(key, entry);
   const url = MODELS[key]?.url;
   if (!url) { entry.state = 'none'; return entry; }
@@ -32,7 +33,7 @@ export function dyeMap(key) {
   const raw = t => { t.flipY = false; t.colorSpace = THREE.NoColorSpace; t.needsUpdate = true; return t; };   // same layout as the glTF texture
   const json = u => fetch(u).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
   const dye = Promise.all([json(base + '.dye.json'), new THREE.TextureLoader().loadAsync(base + '.dye.png')])
-    .then(([info, tex]) => { entry.tex = raw(tex); entry.lum = ZONES.map(z => Math.max(.01, info.zones?.[z]?.lum ?? .2));
+    .then(([info, tex]) => { entry.tex = raw(tex); entry.lum = ZONES.map(z => Math.max(.01, info.zones?.[z]?.lum ?? .2)); entry.lining = info.zones?.lining?.lum || 0;
       if (!info.emblem) return true;   // SOFT EMBLEM (tools/dyemap.py): a grey map of the emblem on the main cloth
       return new THREE.TextureLoader().loadAsync(base + '.emblem.png').then(t => {
         entry.emb = raw(t); entry.embCol = new THREE.Color(info.emblem.color); entry.embLum = Math.max(.02, info.emblem.lum ?? .35); return true;
@@ -60,12 +61,13 @@ export function markHead(def) {
 }
 
 const cache = new Map();
-const dyeKey = d => ZONES.map(z => d?.[z] || '-').join(',');
+const dyeKey = d => [...ZONES, 'lining'].map(z => d?.[z] || '-').join(',');
 
 // mat = the model's own material; look = { hair: '#hex' | null, dye: { main, trim, metal } }; map = dyeMap(key).
 export function lookMaterial(mat, { hair = null, hair2 = null, dye = null } = {}, map = null) {
   const ids = ZONES.map(z => (DYES[dye?.[z]] ? dye[z] : null));
-  const useDye = map?.state === 'ready' && !!mat.map && ids.some(Boolean);
+  const four = map?.state === 'ready' && map.lining && map.hair && mat.map && DYES[dye?.lining] || null;          // the fourth zone
+  const useDye = map?.state === 'ready' && !!mat.map && (ids.some(Boolean) || !!four);
   if (!map?.hairLum2) hair2 = null;   // only models with a second hair color
   const hairMap = (hair || hair2) && mat.map && map?.hair ? map.hair : null;
   const emb = useDye && map.emb ? map.emb : null;
@@ -85,6 +87,7 @@ export function lookMaterial(mat, { hair = null, hair2 = null, dye = null } = {}
     uD0: { value: col2[0] }, uD1: { value: col2[1] }, uD2: { value: col2[2] },
     uShine: { value: fin('metallic') }, uShift: { value: fin('shift') }, uGlow: { value: fin('glow') },
     uTime: DYE_TIME, uFlash: LOOK_FLASH,
+    ...(four ? { uFour: { value: map.hair }, uC3: { value: new THREE.Color(four.hex) }, uD3: { value: new THREE.Color(four.hex2 || four.hex) }, uF3: { value: new THREE.Vector4(map.lining, +(four.finish === 'metallic'), +(four.finish === 'shift'), +(four.finish === 'glow')) } } : {}),
     uEmb: { value: emb }, uEmbCol: { value: map?.embCol || new THREE.Color(1, 1, 1) }, uEmbLum: { value: map?.embLum ?? .35 },
   };
   m.onBeforeCompile = sh => {
@@ -93,7 +96,7 @@ export function lookMaterial(mat, { hair = null, hair2 = null, dye = null } = {}
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvHead = aHead;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
       uniform vec3 uHair, uHair2; uniform float uHairOn, uHairLum, uHair2On, uHairLum2; varying float vHead; uniform sampler2D uHairMask;
-      uniform sampler2D uMask, uEmb; uniform vec3 uEmbCol; uniform float uEmbLum; uniform vec3 uDyeOn, uLum, uC0, uC1, uC2, uD0, uD1, uD2, uShine, uShift, uGlow; uniform float uTime, uFlash;
+      uniform sampler2D uMask, uEmb; uniform vec3 uEmbCol; uniform float uEmbLum; uniform vec3 uDyeOn, uLum, uC0, uC1, uC2, uD0, uD1, uD2, uShine, uShift, uGlow; uniform float uTime, uFlash;${four ? ' uniform sampler2D uFour; uniform vec3 uC3, uD3; uniform vec4 uF3;' : ''}
       vec3 dyeCol = vec3(0.), lookCol = vec3(0.); float dyeAmt = 0., dyeShine = 0., dyeGlow = 0., lookAmt = 0.;
       vec3 dyeZone(vec3 a, vec3 b, float shift, float ratio) {
         vec3 c = mix(a, b, shift * (.5 + .5 * sin(uTime * .7)));
@@ -103,12 +106,12 @@ export function lookMaterial(mat, { hair = null, hair2 = null, dye = null } = {}
       { vec3 c = diffuseColor.rgb;
         float lumL = dot(c, vec3(.2126, .7152, .0722));
         ${useDye ? `vec3 w = texture2D(uMask, vMapUv).rgb * uDyeOn;` : 'vec3 w = vec3(0.);'}
-        float tot = w.r + w.g + w.b;
+        ${four ? 'float w4 = texture2D(uFour, vMapUv).b;' : ''} float tot = w.r + w.g + w.b${four ? ' + w4' : ''};
         if (tot > .001) {
           vec3 r = clamp(vec3(lumL) / uLum, .1, 2.4);
           ${emb ? `float e = texture2D(uEmb, vMapUv).r * uDyeOn.x; r.x = mix(r.x, 1., e);   // under the emblem: plain dyed cloth` : ''}
-          dyeCol = (dyeZone(uC0, uD0, uShift.x, r.x) * w.r + dyeZone(uC1, uD1, uShift.y, r.y) * w.g + dyeZone(uC2, uD2, uShift.z, r.z) * w.b) / tot;
-          dyeAmt = clamp(tot, 0., 1.); dyeShine = dot(w, uShine) / tot; dyeGlow = dot(w, uGlow) / tot;
+          dyeCol = (dyeZone(uC0, uD0, uShift.x, r.x) * w.r + dyeZone(uC1, uD1, uShift.y, r.y) * w.g + dyeZone(uC2, uD2, uShift.z, r.z) * w.b${four ? ' + dyeZone(uC3, uD3, uF3.z, clamp(lumL / uF3.x, .1, 2.4)) * w4' : ''}) / tot;
+          dyeAmt = clamp(tot, 0., 1.); dyeShine = (dot(w, uShine)${four ? ' + w4 * uF3.y' : ''}) / tot; dyeGlow = (dot(w, uGlow)${four ? ' + w4 * uF3.w' : ''}) / tot;
           c = mix(c, dyeCol, dyeAmt);
           ${emb ? `c = mix(c, uEmbCol * clamp(lumL / uEmbLum, .55, 1.25), e);   // then the clean emblem on top, faded at its edge` : ''}
         }
@@ -129,7 +132,7 @@ export function lookMaterial(mat, { hair = null, hair2 = null, dye = null } = {}
         outgoingLight = mix(outgoingLight, vec3(2.2, 2.1, 1.9) * (.75 + .25 * rim), uFlash); }
       #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => 'look' + (useDye ? 'D' : '') + (hair ? 'H' : '') + (hairMap ? 'M' : '') + (hair2 ? '2' : '') + (emb ? 'E' : '');
+  m.customProgramCacheKey = () => 'look' + (useDye ? 'D' : '') + (hair ? 'H' : '') + (hairMap ? 'M' : '') + (hair2 ? '2' : '') + (emb ? 'E' : '') + (four ? '4' : '');
   if (map?.near) nearPaint(m, map.near, map);   // NEAR
   cache.set(key, m); return m;
 }

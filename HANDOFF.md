@@ -2,6 +2,44 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2026-12-29 (afternoon, 3) - Claude (Opus 5.6): his sword test: the hole in the hero, the hiccups, no pet food, the attack dash
+- **The hole in him:** a shadow of the dodge stayed in the world, unseen, after every weapon change in the Bag, and cut him out of the picture near other figures. Fixed (js/fx/quickDodge.js `rest`). Before: 88 pieces left after 8 changes, now 0.
+- **Hiccups of new weapons:** all weapons in the Bag are drawn once behind the loading screen (js/graphics/warmArms.js), the sword trail keeps its paint (js/fx/heavyTrail.js). 21 weapons in a row: built too late 47 before, now 5, none of them in play. Check: `node tools/speed/swaps.mjs`.
+- **Pet food drops nowhere anymore** (js/data/fruitDrops.js). What a hero has can still be fed.
+- **Attack dash,** switch `dashHit`, off: an attack at somebody up to 8.5 m away begins with a dash. Same damage and swing time. Numbers `DASHHIT` in js/data/openCombat.js. Check: `node tools/open/dashHit.mjs`, 14 of 14.
+- **Not checked:** a person, a controller, real FPS, a laptop. A weapon found in play is still built when he first puts it on. With the test Bag loading may take up to 9 s longer.
+- **Found, not fixed:** tools/check-pass-10.mjs stops at its stage line, also without this work.
+- **Next:** he compares with and without the dash (docs/TEST_LINKS.md). Not decided: stonewords out, spirits that wake something in a weapon instead.
+## 2026-12-29 (afternoon) - Claude (Opus 5.6): the new Captain after the owner's test, on main, still off (`newCaptain`)
+- **His test:** likes him and the candles. Too stiff, the hand in his death scene is bent wrong, he walked through the table, wants his own attacks and other pillars.
+- **Done:** candles go out one by one with his health, with smoke and a sound, and never light up again (js/boss/captainHost.js `burning`, `CANDLES.fades`); his way leads around the table (js/boss/acts/captainHost.js). **His entrance is now a film of 12 s** from the owner's two Flow clips (js/boss/captainFilm.js, docs/NEWCAPTAIN.md), first meeting only.
+- **Checked by script:** 7, 6, 5, 3, 2, 1 candles at the right health, one left in his end; the film plays, can be skipped, and without the file his old entrance plays; no errors.
+- **Not checked:** a person, real FPS.
+- **Next:** his test of the film; in a new chat his new attacks, moves, end and pillars (board in docs/ONE_WORLD.md).
+## 2026-12-29 (2 pm) - Claude (Opus 5.6): new old walls and steps on the home island, on main, off (`homeIsland`)
+- **His go.** ChatGPT sculpted OldWall_A to F and OldStep_A to C again: broken masonry instead of boulders. Originals on branch `originals`, startisland/northland/ (same names, replaced).
+- **In the game:** same places and sizes. Fewer arches, half the walls mirrored, cream edges no longer washed out, solid shapes measured on the new pieces. docs/NORTHLAND.md, "Weak" says where.
+- **Checked by script:** every way on foot, 690 runs at the walls: on foot nobody gets inside, nobody gets stuck; no errors; built too late 4, the Bag's, as before. Heaviest view +3%, the end of the long sand +15%.
+- **Not checked:** a person, a controller, real FPS.
+- **Weak:** who jumps onto a wall slides off through the stone, an old rule of js/openCamera/jump.js for every rock.
+- **Repaired:** docs/TEST_LINKS.md had a half finished merge at the top.
+- **Next:** his walk, then step 2 of the island.
+## 2026-12-29 (midday) - Claude (Opus 5.6): Nolan, the main hero, on main, off (`nolan`)
+- **His go:** finish Nolan's locked-in model in Blender, rig him, put him in the game. docs/NOLAN.md says what is where.
+- **In:** knot, cream lock into the knot, sea-green eyes, 30,388 triangles, 1.75 m, the heroes' 52 bones with fingers, joints for knot, front hair and the tall collar, an empty spot for the lantern on his left hip. He uses the Warrior's moves, fitted to his body.
+- **For any model:** a fourth dye, `lining`. `movesOf` in js/models.js: a body that moves like another one, no copies.
+- **Checked by script:** every picture of running, dodging, jumping, hits and four abilities with a small and a big weapon, the four dyes, built too late 4 with and without him. With the switch off: same Warrior, his file isn't loaded, no new errors.
+- **Not checked:** a person, a controller, real FPS, two players, cutscenes with him.
+- **Weak:** shoulder stitches stretch when he lifts the bare arm. In the hardest hits the back of his head comes up to 3.8 cm into the inside of the collar, not seen in the pictures.
+- **Next:** his test (docs/TEST_LINKS.md). Then the lantern and the loose rope ends.
+## 2026-12-29 (afternoon) - Claude (Opus 5.6): ChatGPT's ten swords, on main, as test items
+- **His go.** Tess's First, Lion's Tooth, The Carving Knife, Black Petal, Struck Twice (one hand), Moon Antler, Unpaid Toll, Stolen Morning, Honey Stinger, Drillhead (two hands). They never drop. `&gear=all` has them first in the Warrior's Bag; colors and damage there are only for the test.
+- **Where:** rows in `NEW_ARMS`, moving parts js/fx/tenSwords.js, numbers `TEN` in js/data/aliveArms.js, originals on branch `originals`, swords/ten/, light copies by tools/atelier/arms/ten.mjs (24 MB down to 5.5).
+- **New for any weapon row:** `low` (how far down the handle is slim), `noInk` (parts without a dark line); see-through paint now stays see-through (js/fx/metal.js).
+- **Repaired:** tools/open/weapons.mjs photographed the weapon before the one asked for.
+- **Checked by script:** all ten in his hand in the Bag and in play, every moving part measured, no errors, built too late 4, the same as without them.
+- **Not checked:** a person, a controller, real FPS, other heroes.
+- **Next:** his test (docs/TEST_LINKS.md). The Bag holds 20, so the last ordinary weapons don't fit in the test Bag anymore.
 ## 2026-12-29 (early morning) - Claude (Opus 5.6): the new Drowned Captain, on main, off (`newCaptain`)
 - **His go:** rig, dress and animate his Meshy Captain. docs/NEWCAPTAIN.md says what is where.
 - **In:** 123 bones with fingers, live tablecloth cape and coat, seven flames, chain, new anchor and chair, 21 clips, a new entrance and a bow at the end. The fight and its numbers are the old ones.
@@ -207,24 +245,4 @@
 - **Checked:** tools/open/houses.mjs (camera around in every room at three heights, 20 times in and out, all 39 weapons, sword and shield, two weapons, real keys, the pretend fight), pictures of every room, both Bags, tavern.mjs, built too late 0, the outdoor camera gives the same numbers as before, other zones load. **Not checked:** a person, real FPS, a real controller, other heroes, adblock.mjs (its module is missing).
 - **Weak:** walls dissolve dot by dot for a third of a second. If he stands outside with his back to the house, the camera still comes close, as at any building. No monster has been led indoors yet.
 - **Next:** his answers (top of docs/TEST_LINKS.md). On his yes: a switch of its own that is on (`CALM.need`), then the real tavern.
-
-## 2026-12-27 (night) - Claude (Opus 5.6): the soul fight demo, on main, off (`soulDemo`)
-- **New:** a small arena (`?play&zone=soulArena&lvl=10&new=soulDemo`) with six crabs, then an ogre with a shield. Nell and Wick fight beside the Warrior on their own, two rings, their powers in his hands, two ultimates and the combo Safe Harbor. Read docs/SOUL_DEMO.md.
-- **Untouched:** the camera, his swings, his dodge. Shared files have one tagged line each (`SOULDEMO`), nothing loads without the switch.
-- **Checked:** tools/souls/: rules, every key, mouse button and controller button, winning, losing, restarting, no errors, built too late 0 in the fight, half the triangles of the Dandledown. A pretend player: 72 to 79 s, the souls do 31 to 32%, rings full after about 40 s. **Not checked:** a person, real FPS, a real controller, adblock.mjs (its module is missing).
-- **Weak:** the two souls are stand-ins from the free pack; one ogre only; opening the Bag in the middle of a fight builds 5 shadow paints.
-- **Next:** the owner's answers (top of docs/TEST_LINKS.md). Leveling, Soul Chart and all the rest only after that.
-
-## 2026-12-27 (night) - Claude (Opus 5.6): Halfstorm's six monsters have their own bodies, on main, off (`newBellwake`)
-- **New:** Pincher, Gullet, Rammer, Snatcher, Rotjaw, Cur (ChatGPT's sculpts) in all 21 camps, their weak spots fixed in code. docs/NEWBELLWAKE.md, "Step 3". Replaces "Missing" in the entry below.
-- **Checked:** every camp in a fight, built too late 0, no errors. **Not checked:** a person, real FPS, two players.
-- **Next:** his walk (docs/TEST_LINKS.md, on top). ChatGPT's four castle enemies are another set and not in.
-
-## 2026-12-27 (evening) - Claude (Opus 5.6): Halfstorm's life and a beauty pass, on main, off (`newBellwake`)
-- **New:** 21 monster camps with their brains and rules, red claws, Brasscap, Mistralune on his walk, Orren at the gate, six chests; beach finds, thieves' camps, holes, trunks, old paving, gulls, butterflies. docs/NEWBELLWAKE.md, "Step 3".
-- **Missing:** the six sculpts (halfstorm-enemies.zip). The camps stay empty without them, `&standins` borrows the cavern's creatures.
-- **Changed for everybody with the new camera:** no little health bar on bosses, small bars not through hills.
-- **Checked:** every camp, all three bosses (fight, death, rematch), every chest, newvale.mjs, newvalewalk.mjs, built too late 0, Dandledown and old Bellwake load. **Not checked:** a person, real FPS, a controller, two players, adblock.mjs (its module is missing).
-- **Weak:** Orren has his old look; how hard the bosses are is worked out, not played.
-- **Next:** the sculpts, then his walk (docs/TEST_LINKS.md, on top).
 

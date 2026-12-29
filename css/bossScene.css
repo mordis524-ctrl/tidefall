@@ -4,6 +4,8 @@
 #bossScene i:first-child{top:0;transform:translateY(-101%)}
 #bossScene i:nth-child(2){bottom:0;transform:translateY(101%)}
 #bossScene.on i{transform:none}
+#bossScene.on.film i:first-child{transform:translateY(-101%)}
+#bossScene.on.film i:nth-child(2){transform:translateY(101%)}
 #bossScene .black{position:absolute;inset:0;background:#020409;opacity:0}
 #bossScene .skip{position:absolute;right:26px;bottom:calc(4.5vh - 9px);font:700 15px/18px Nunito,sans-serif;color:#d8e6f2;opacity:0;transition:opacity .4s}
 #bossScene.on.may .skip{opacity:.75}

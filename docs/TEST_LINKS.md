@@ -3,12 +3,30 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 
 The live game asks for the password first.
 
+## The attack dash (Dec 29, afternoon), newest
+Switch `dashHit`, off for everybody. The straw figures stand by the start, creatures a little farther. All weapons in the Bag. Same links for the fixed sword glitch and the hiccups.
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **With the dash** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll,packHits,lowBlade,stillWater,dashHit&noarrival&gear=all&fps | 1. Better than without? 2. Too far, too fast? 3. Does it take you where you didn't want to go? 4. Hiccups when changing weapons? | not scored, a feel for his hands | |
+| **Without, as it is now** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll,packHits,lowBlade,stillWater&noarrival&gear=all&fps | | | |
+
+## Nolan, the main hero (Dec 29), newest
+Switch `nolan`, off for everybody. docs/NOLAN.md. The Warrior's moves and numbers, every weapon in the Bag.
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **Nolan on Halfstorm** | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=14&noarrival&new=nearAll,packHits,lowBlade,newBellwake,nolan&gear=all&fps | 1. Is that Nolan, from behind and from the front? 2. Run, dodge, jump: does anything pass through him? 3. Do knot, front hair and collar move right? 4. Are the colors right in the game's light? 5. FPS? | 8.5 | |
+
+## ChatGPT's ten swords (Dec 29, afternoon), newest
+All ten are the first ones in the Bag (I). They never drop.
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **Try each one: stand, run, fight** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll,packHits,lowBlade,stillWater&noarrival&gear=all&fps | 1. Which ones stay? 2. Drillhead: too big in front of you? 3. Unpaid Toll: redo it? 4. Do they sit right in his hand? | 7.5 to 9 | |
+
 ## The new Drowned Captain (Dec 29), newest
 Switch `newCaptain`, off for everybody. docs/NEWCAPTAIN.md. Same fight, new looks and moves.
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|
-| **The new Captain.** You start at his door | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=6&new=nearAll,packHits,lowBlade,keepDress,newCaptain&fps&room=6 | 1. Is he right for the room now? 2. Entrance: too slow, too fast? 3. Can you still read his blows? 4. FPS? 5. On for everybody? | 9 | |
-| The same, his candles go out as he loses health (an idea, not decided) | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=6&new=nearAll,packHits,lowBlade,keepDress,newCaptain,captainCandles&fps&room=6 | Keep it? | 8.5 | |
+| **The new Captain.** You start at his door | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=6&new=nearAll,packHits,lowBlade,keepDress,newCaptain&fps&room=6 | 1. Is he right for the room now? 2. The film at the start (new, Dec 29 afternoon)? 3. Can you still read his blows? 4. FPS? 5. On for everybody? | 9 | Dec 29: likes him and the candles; too stiff, needs his own attacks, a new end, other pillars; walked through the table (fixed). FPS not told |
 
 ## Nell's abilities and her new cape (Dec 29), newest
 Switch `soulDemo`, only in its arena. docs/SOUL_DEMO.md, "Nell's abilities and how she acts".
@@ -22,6 +40,7 @@ Switch `homeIsland`. docs/NORTHLAND.md. Empty on purpose: no enemies, no words, 
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|
 | **Nolan's island** | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&new=nearAll,packHits,lowBlade,homeIsland&fps | 1. Is the size right? 2. Climb the lighthouse: does it feel good, up and down? 3. Is the long sand worth the walk? 4. FPS? | 8.5 | |
+| **The new old walls and steps** (Dec 29, afternoon) | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&new=nearAll,packHits,lowBlade,homeIsland&fps&spot=home | 1. Do they look like real broken stone? 2. Is the broken arch on the hill good there? 3. Can you get through one anywhere? | 8.5 | |
 
 ## Hoist after his first walk (Dec 29)
 | What | Link | Questions | Claude's score | His answer |

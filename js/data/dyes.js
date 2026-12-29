@@ -38,6 +38,7 @@ export const DYE_ZONES = [
   { id: 'main', name: 'Main', hint: 'cloth or plate' },
   { id: 'trim', name: 'Trim', hint: 'edges, straps, belts' },
   { id: 'metal', name: 'Metal', hint: 'buckles, studs, crowns' },
+  { id: 'lining', name: 'Lining', hint: 'inside of the collar, rolled cuff', only: 'lining' },          // only for a model with a lining (`lining` in js/models.js): Nolan
 ];
 
 // Starting dyes offered at hero creation (main zone; trim and metal keep the model's colors).

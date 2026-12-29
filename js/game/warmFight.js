@@ -13,9 +13,11 @@ import { warmUltimates } from '../fx/ultimates.js';
 import { createWeaponLook } from '../fx/weaponFx.js';
 import { WAR_GLOW } from '../data/ultimates.js';
 import { keepPrograms, paintSamples, shadowSamples, solidSamples, stage } from '../graphics/warmUp.js';
+import { createWarmArms } from '../graphics/warmArms.js';
+import { modelFor } from '../data/gear.js';
 import { stillLoading, wholeZone } from '../graphics/warmZone.js';
 import { up as coverUp } from '../ui/loading.js';
-import { BRAINS, bossScene, G, IS_TOWN, PARAMS, EDITING, bossType, bowM, dungeon, horde, elites, fireFx, flashBody, fx, heroModel, lens, statusSamples, tryOn, warmHeroMark, markLooks, marks, minions, rares, souls, stage as heroStage, visuals, warmSplash } from './index.js';
+import { BRAINS, bossScene, G, IS_TOWN, PARAMS, EDITING, st, bossType, bowM, dungeon, horde, elites, fireFx, flashBody, fx, heroModel, lens, statusSamples, tryOn, warmHeroMark, markLooks, marks, minions, rares, souls, stage as heroStage, visuals, warmSplash } from './index.js';
 
 // enemy type -> how many bodies to have ready: the most one wave can be expected to bring, plus one
 function wanted() {
@@ -47,6 +49,8 @@ export const WAIT = 25000;   // give a slow connection this long to bring the mo
 // The glow of a weapon (rarity, stoneword, War Cry), drawn once on a small stand-in far under the floor. Its paints stay alive,
 // so the browser keeps the programs for the real one.
 let blade = null;
+// SPEED: the weapons in his Bag and in his hands (js/graphics/warmArms.js)
+const arms = createWarmArms(), armsOf = () => [st.eq?.weapon, st.eq?.left, ...(st.inv || [])].filter(i => i?.slot === 'weapon').map(i => modelFor(i.name, i.shape)).filter(Boolean);
 function warmWeapon() {
   const pivot = new THREE.Group(); pivot.position.set(0, -60, 0); pivot.scale.setScalar(.05); pivot.add(new THREE.Mesh(new THREE.BoxGeometry(.1, 1, .1).translate(0, .5, 0), toonOf(new THREE.MeshStandardMaterial()))); scene.add(pivot);
   const fx = createWeaponLook({ pivot, look: WAR_GLOW.weapon, scene }); for (let i = 0; i < 3; i++) { pivot.rotation.z = i; fx.update(.033, {}); } fx.flash(); fx.update(.033, {});
@@ -64,7 +68,7 @@ const oneOfEach = () => { const by = new Map(); eachWaiting((m, type) => { if (E
 let step = 0, kept = null, shades = null; const again = () => heroModel.body?.traverse(o => { if (o.isMesh && o.material && !Array.isArray(o.material) && !o.material.isShaderMaterial) o.material.needsUpdate = true; });
 // what he wears and holds is drawn in these pictures wherever the camera looks: a weapon just outside the picture used to be built in his first fight with a status on
 const whole = () => { heroModel.body?.traverse(o => { if (o.isMesh && o.frustumCulled) { o.frustumCulled = false; (kept ||= { far: [] }).far.push(o); } }); };
-const after = () => { for (const o of kept?.far || []) o.frustumCulled = true; if (kept) kept.far = []; blade?.(); blade = null; };
+const after = () => { for (const o of kept?.far || []) o.frustumCulled = true; if (kept) kept.far = []; blade?.(); blade = null; arms.done(); };
 function last(may) {
   if (step === 0) { step = may() ? 1 : 9; if (step === 9) after(); if (step === 1) { warmHeroMark(true); return false; } }
   if (step === 1) { again(); shades = shadowSamples(scene, camera, glowTex); step = 2; return false; }                      // dressed for the pile, every paint asked for anew
@@ -86,8 +90,10 @@ export function warmFight() {
     if (!G.hero) return false;
     if (IS_TOWN && !coverUp()) { state = 'done'; return true; }   // picked on the title screen: nothing hides these pictures, so they are not drawn
     if ((Object.keys(list).filter(t => !bodyReady(t, ENEMIES[t])).length || NAMED.some(k => !MODELS[k].ready && !MODELS[k].failed) || bossScene.waiting || souls.waiting() || !heroModel.ready || minions.waiting() || G.vale?.waiting?.() || G.crew?.waiting()) && performance.now() - t0 < WAIT) return false;
+    arms.load(armsOf()); if (arms.waiting()) return false;
     // the last pictures and people of the zone: a little patience (4 s at most), so they are drawn now and not when you meet them
     calm ||= performance.now(); if (stillLoading() && performance.now() - calm < 4000) return false;
+    arms.dress(heroModel.body);
     for (const t in list) for (let i = 0; i < list[t]; i++) {
       const mdl = buildBody(t, ENEMIES[t], bowM); if (!mdl) break;
       fireFx.attach({ def: ENEMIES[t], mdl, g: new THREE.Group() });   // FIRE: the lava glow picture is made here, not at the first spawn

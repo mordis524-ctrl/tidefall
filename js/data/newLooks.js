@@ -12,6 +12,7 @@ export const NEW = {
   heroRanger: true,     // Verdant, the Ranger
   newWarrior: true,     // on by the owner's word (Dec 24, 7:50 am). The new Warrior in blue, steel and gold; the old one: &old=newWarrior on a game link
   nearWarrior: false,   // the Warrior made for the camera behind the hero (the owner's Meshy model, Dec 25): sun on his back, live skirt and hair, shining steel. Waits for the owner: &new=nearWarrior, together with the test: &new=openCamera,nearWarrior
+  nolan: false,         // NOLAN, the main hero, in the Warrior's place (docs/NOLAN.md). Not in nearAll. Waits for the owner: &new=nearAll,packHits,lowBlade,nolan
   trueHold: false,      // HUMAN HANDS for the new Warrior: his wrists and forearms stay within what a real arm can do, the sharp side leads, no weapon goes through the ground (js/looks/trueHold.js, numbers js/data/trueHold.js). Not in nearAll until the owner says yes: &new=nearAll,trueHold
   oneHand: false,       // ONE HAND for the new Warrior's small weapons: the free arm keeps one place, bent, fist closed, and pulls back against each swing (js/looks/freeArm.js, numbers js/data/oneHand.js). Big weapons keep both hands. Turns trueHold on. Not in nearAll until the owner says yes: &new=nearAll,oneHand
   animeSwing: false,    // ANIME: the new Warrior's third hit with a twisted wind-up, a very quick cut and a deep lunge (js/data/animeSwing.js). Only with both hands on one weapon. Waits for the owner: &new=openCamera,nearWarrior,animeSwing
@@ -20,7 +21,7 @@ export const NEW = {
   captain: true,        // The Drowned Captain, his anchor and lantern
   captainFine: true,    // on by the owner's word (Dec 26, 2:25 pm: "I think he's perfect"). THE CAPTAIN UP CLOSE: ChatGPT's finer sculpt of him, his anchor and his lantern (Dec 26). Same bones, moves and seconds. Looks only, his fight for the close camera is `captainNear`. The one before: &old=captainFine on a game link
   newCaptain: false,    // NEWCAPTAIN: the owner's Meshy Captain (Dec 29): candle crown, tablecloth cape, a new anchor, all his moves, a new entrance and end. His fight and its numbers stay. Waits for the owner (docs/NEWCAPTAIN.md)
-  captainCandles: false, // his candles go out one by one as he loses health. An idea, the owner hasn't decided
+  captainCandles: true,  // his candles go out one by one as he loses health (the owner, Dec 29: yes). Only with `newCaptain`. As before: &old=captainCandles
   iceTroll: true,       // The Frost Troll and his hammer
   emberTyrant: true,    // The Forge Tyrant and his hammer
   brasscap: true,       // world boss
@@ -149,6 +150,7 @@ export const NEW = {
   quickDodge: false,    // DODGE: a quick flash out of the way instead of leaning back, for every class (js/fx/quickDodge.js, looks in js/data/quickDodge.js). Same distance, time and safety. Waits for the owner: &new=quickDodge
   stillWater: false,    // STILL WATER: the owner's button signs on a PlayStation controller, and the Bag as dark, still water (his Look 1 of Dec 28). Turns on newScreens (js/ui/stillSigns.js, js/screens/stillBag.js, js/hud/stillStage.js, css/stillWater.css, docs/NEW_SCREENS.md). In nearAll and in the demo since Dec 28, his yes
   lowBlade: false,      // LOWBLADE: the new Warrior's lighter weapons point down at the same angle as his heavy ones when he stands, in the Bag and in the world (js/looks/stand.js, bodies: LOW_BODIES below). Not in nearAll. In the demo since Dec 28, his yes. Elsewhere: &new=nearAll,packHits,newScreens,lowBlade
+  dashHit: false,       // DASHHIT: an attack at somebody a few steps away begins with a dash up to him (DASHHIT in js/data/openCombat.js, js/openCamera/fight.js). Only with the camera behind the hero. Not in nearAll. Waits for the owner, who compares: ?play&zone=bloomland&lvl=14&new=nearAll,packHits,lowBlade,stillWater,dashHit&noarrival&gear=all&fps
   heroRuns: false,      // RUNS: the Rogue and the Warrior run in their own way, with one weapon, two, or a very big sword (js/looks/stand.js, clips by tools/blender-heroes/rig/runs.py). Waits for the owner: &new=heroRuns
   soulDemo: false,      // SOULDEMO: the soul fight, a small arena with Nell and Wick at the hero's side (js/soulDemo/, numbers and words js/data/soulDemo.js, docs/SOUL_DEMO.md). Works only there: ?play&zone=soulArena&lvl=10&new=soulDemo. Not in nearAll. Waits for the owner
   opening: false,       // OPENING (?zone=startIsland&opening): waking on the beach, js/opening/. Turns on abilityUnlocks too
@@ -170,6 +172,7 @@ export const NEW = {
   if (NEW.packHits) NEW.oneHand = NEW.animeSwing = true;
   if (NEW.oneHand) NEW.trueHold = true;
   if (NEW.nearAll) NEW.openCamera = NEW.nearWarrior = NEW.nearFoes = NEW.nearBloom = NEW.clearBlows = NEW.dangerMarks = NEW.openKeep = NEW.captainNear = NEW.stillWater = true;
+  if (NEW.nolan) NEW.openCamera = NEW.nearWarrior = true;   // NOLAN: he moves like the Warrior of that camera
   if (NEW.villageHomes || NEW.playerBoat || NEW.tavernRoom) NEW.newBellwake = true;   // HOMES, OWNBOAT
   if (NEW.tavernRoom || NEW.hoist) NEW.townCalm = true;   // TOWNCALM
   if (P.has('coop')) NEW.villageRaid = false; if (NEW.villageRaid) NEW.newBellwake = true;   // RAID: alone only, for now
@@ -198,7 +201,7 @@ const off = { tint: undefined, fire: undefined, weapon: undefined, tauntOnSpawn:
 // props = things held in their own files:
 // bone, length, grip height, shaft direction and striking side, all in the resting pose (from the .json beside each file).
 const walk = { walking: 'walk', running: 'walk', run: 'idle' };
-export const LOW_BODIES = ['heroSolar'];   // LOWBLADE: bodies (js/models.js) whose lighter weapons hang as low as the heavy ones. For another hero: give his body the clip IdleBig (tools/blender-heroes/rig/stances.py), then write his name here
+export const LOW_BODIES = ['heroSolar', 'heroNolan'];   // LOWBLADE: bodies (js/models.js) whose lighter weapons hang as low as the heavy ones. For another hero: give his body the clip IdleBig (tools/blender-heroes/rig/stances.py), then write his name here
 export const LOW_ROOM = .35;   // LOWBLADE: the Bag leaves this much more room beside him for them (meters of weapon), so no tip leaves the picture while he sways
 export const NEW_MODELS = {
   bossCaptain: NEW.newCaptain ? { url: B + 'captain_new.glb', height: 4.1, alias: walk, host: true, inkBack: .10, props: [{ name: 'anchor', url: B + 'captain_new_anchor.glb', bone: 'weapon', length: 3.1, grip: -.16, dir: [.0243, .0971, .995], face: [.9997, -.0024, -.0242] }] } : { url: B + (NEW.captainFine ? 'drowned_captain_near.glb' : 'drowned_captain.glb'), height: 5, alias: walk, props: [
@@ -327,6 +330,17 @@ export const NEW_ARMS = {
   court: { item: 'Court', type: 'sword', url: 'assets/models/armory/court.glb', length: 1.1, grip: -.29, fx: -.192, thin: .82, handle: [.045, .065], metal: { shine: 1.01, glow: 0, bumps: .34 }, square: true, turn: 18, ink: .00009, later: true },
   walkingKiln: { item: 'Walking Kiln', type: 'sword2h', url: 'assets/models/armory/walkingKiln.glb', length: 1.64, grip: -.251, fx: -.148, thin: .64, handle: [.036, .059], metal: { shine: 1.08, glow: 1, bumps: .55 }, square: true, turn: 18, stance: 'big', ink: .0002, alive: 'kiln', later: true },
   carrionDebt: { item: "Carrion's Debt", type: 'staff', url: 'assets/models/armory/carrionDebt.glb', length: 1.98, grip: -.114, fx: .252, thin: .65, metal: { shine: 1.18, glow: 1.36, bumps: .74 }, square: true, turn: -62, ink: .00025, alive: 'debt', later: true },
+  // CHATGPT'S TEN SWORDS (Dec 29), test items: they never drop. Originals: branch `originals`, swords/ten/. Made light by tools/atelier/arms/ten.mjs. What moves: js/fx/tenSwords.js. low = how far under the grip the handle is slim (for the left fist), noInk = parts without a dark line.
+  tessFirst: { item: "Tess's First", type: 'sword', url: 'assets/models/armory/tessFirst.glb', length: 1.1, grip: -.365, fx: -.27, thin: .44, handle: [.044, .052], low: .05, metal: { shine: .96, glow: 0, bumps: .8 }, square: true, turn: 18, ink: .0002, later: true },
+  lionsTooth: { item: "Lion's Tooth", type: 'sword', url: 'assets/models/armory/lionsTooth.glb', length: 1.1, grip: -.336, fx: -.13, thin: .58, handle: [.044, .052], low: .05, metal: { shine: 1.05, glow: 0, bumps: .8 }, square: true, turn: 18, ink: .0002, later: true },
+  carvingKnife: { item: 'The Carving Knife', type: 'sword', url: 'assets/models/armory/carvingKnife.glb', length: 1.1, grip: -.324, fx: -.24, thin: .58, handle: [.044, .052], low: .05, metal: { shine: 1.05, glow: 0, bumps: .8 }, square: true, turn: 18, ink: .0002, later: true },
+  blackPetal: { item: 'Black Petal', type: 'sword', url: 'assets/models/armory/blackPetal.glb', length: 1.1, grip: -.349, fx: -.25, thin: .54, handle: [.044, .052], low: .05, metal: { shine: 1.05, glow: 1.3, bumps: .8 }, square: true, turn: 18, ink: .0002, alive: 'petal', later: true },
+  struckTwice: { item: 'Struck Twice', type: 'sword', url: 'assets/models/armory/struckTwice.glb', length: 1.1, grip: -.356, fx: -.24, thin: .54, handle: [.044, .052], low: .05, metal: { shine: 1.15, glow: 1.6, bumps: .8 }, square: true, turn: 18, ink: .0002, alive: 'bolt', noInk: ['Lightning'], later: true },
+  moonAntler: { item: 'Moon Antler', type: 'sword2h', url: 'assets/models/armory/moonAntler.glb', length: 1.65, grip: -.3063, fx: -.2, thin: .54, handle: [.030, .036], low: .1, metal: { shine: .6, glow: 1.1, bumps: .8 }, square: true, turn: 18, stance: 'big', ink: .0002, alive: 'moon', noInk: ['Moon'], later: true },
+  unpaidToll: { item: 'Unpaid Toll', type: 'sword2h', url: 'assets/models/armory/unpaidToll.glb', length: 1.65, grip: -.3163, fx: -.18, thin: .54, handle: [.030, .036], low: .1, metal: { shine: 1.05, glow: 0, bumps: 1 }, square: true, turn: 18, stance: 'big', ink: .0002, later: true },
+  stolenMorning: { item: 'Stolen Morning', type: 'sword2h', url: 'assets/models/armory/stolenMorning.glb', length: 1.65, grip: -.3223, fx: -.16, thin: .54, handle: [.030, .036], low: .1, metal: { shine: 1.1, glow: 1.25, bumps: .8 }, square: true, turn: 18, stance: 'big', ink: .0002, alive: 'dawn', noInk: ['Sunrise'], later: true },
+  honeyStinger: { item: 'Honey Stinger', type: 'sword2h', url: 'assets/models/armory/honeyStinger.glb', length: 1.65, grip: -.3213, fx: -.17, thin: .54, handle: [.030, .036], low: .1, metal: { shine: 1, glow: .9, bumps: .8 }, square: true, turn: 18, stance: 'big', ink: .0002, alive: 'honey', noInk: ['AmberShell', 'Honey'], later: true },
+  drillhead: { item: 'Drillhead', type: 'sword2h', url: 'assets/models/armory/drillhead.glb', length: 1.65, grip: -.3183, fx: -.22, thin: .54, handle: [.030, .036], low: .1, metal: { shine: 1.1, glow: 1.3, bumps: .8 }, square: true, turn: 18, stance: 'big', ink: .0002, alive: 'drill', later: true },
   amethystReaver: { item: 'Amethyst Reaver', type: 'dagger', url: 'assets/models/arms/amethystReaver.glb', length: .84, grip: -.195, fx: .03, thin: .74, handle: [.06, .085], metal: { shine: 1.25, glow: 1.9 }, square: true, pair: true, ink: .007, later: true },
   voidreaper: { item: 'Voidreaper', type: 'staff', url: 'assets/models/arms/voidreaper.glb', length: 1.92, grip: 0, fx: .2, thin: 1, metal: { shine: 1.25, glow: 3 }, square: true, turn: -62, ink: .005, later: true },
 };

@@ -27,6 +27,17 @@ export const AIM = {
   lock: 22, drop: 27,                       // lock on: picked up to this far, let go beyond that
   flick: .75, flickRest: .35, flickMouse: 95,      // next target: stick this far over after it has rested under `flickRest`, or the mouse this far within an eighth of a second
 };
+// THE ATTACK DASH (switch `dashHit`, the owner's idea of Dec 29): somebody he means stands too far away for the step above, so he shoots over to him first and then swings.
+// The swing itself, its time and its damage stay as they are. No protection on the way: whoever hammers the button dashes into blows, whoever watches dodges out of it.
+export const DASHHIT = {
+  range: 8.5,                               // from this far (to his edge)
+  from: 1.7,                                // the way has to be at least this long, or the normal step does it
+  cone: 50,                                 // with the stick pushed: only somebody this close to where it points. Stick at rest: the nearest one, `behind` = how much farther one behind him seems
+  behind: 4,
+  speed: 27, late: .10,                     // meters a second; never on the way longer than the way needs plus this
+  stop: .45,                                // the last bit is the normal step into the swing
+  step: 1.0,                                // ground that falls or climbs more than this from one half meter to the next: he doesn't dash there
+};
 export const SPREAD = { apart: 2.4, hero: 1.0, speed: 3.6, lens: 1.5, turns: 2, wait: .35 };      // enemies keep this many times their size between them and this far from him (meters), at most `turns` of them strike at once, the others wait; `lens`: how wide the lane from the camera to him stays free; they make room this fast
 // how his body moves. Speeds are shares of his normal run (6.5 m a second), times in seconds, leans in degrees. Why: docs/research/21-fast-fighting-feel.md
 export const MOVE = {
