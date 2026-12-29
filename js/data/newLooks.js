@@ -20,7 +20,7 @@ export const NEW = {
   captain: true,        // The Drowned Captain, his anchor and lantern
   captainFine: true,    // on by the owner's word (Dec 26, 2:25 pm: "I think he's perfect"). THE CAPTAIN UP CLOSE: ChatGPT's finer sculpt of him, his anchor and his lantern (Dec 26). Same bones, moves and seconds. Looks only, his fight for the close camera is `captainNear`. The one before: &old=captainFine on a game link
   newCaptain: false,    // NEWCAPTAIN: the owner's Meshy Captain (Dec 29): candle crown, tablecloth cape, a new anchor, all his moves, a new entrance and end. His fight and its numbers stay. Waits for the owner (docs/NEWCAPTAIN.md)
-  captainCandles: false, // his candles go out one by one as he loses health. An idea, the owner hasn't decided
+  captainCandles: true,  // his candles go out one by one as he loses health (the owner, Dec 29: yes). Only with `newCaptain`. As before: &old=captainCandles
   iceTroll: true,       // The Frost Troll and his hammer
   emberTyrant: true,    // The Forge Tyrant and his hammer
   brasscap: true,       // world boss

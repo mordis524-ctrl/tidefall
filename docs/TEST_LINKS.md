@@ -13,8 +13,7 @@ All ten are the first ones in the Bag (I). They never drop.
 Switch `newCaptain`, off for everybody. docs/NEWCAPTAIN.md. Same fight, new looks and moves.
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|
-| **The new Captain.** You start at his door | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=6&new=nearAll,packHits,lowBlade,keepDress,newCaptain&fps&room=6 | 1. Is he right for the room now? 2. Entrance: too slow, too fast? 3. Can you still read his blows? 4. FPS? 5. On for everybody? | 9 | |
-| The same, his candles go out as he loses health (an idea, not decided) | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=6&new=nearAll,packHits,lowBlade,keepDress,newCaptain,captainCandles&fps&room=6 | Keep it? | 8.5 | |
+| **The new Captain.** You start at his door | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=6&new=nearAll,packHits,lowBlade,keepDress,newCaptain&fps&room=6 | 1. Is he right for the room now? 2. Entrance: too slow, too fast? 3. Can you still read his blows? 4. FPS? 5. On for everybody? | 9 | Dec 29: likes him and the candles; too stiff, needs his own attacks, a new end, other pillars; walked through the table (fixed). FPS not told |
 
 ## Nell's abilities and her new cape (Dec 29), newest
 Switch `soulDemo`, only in its arena. docs/SOUL_DEMO.md, "Nell's abilities and how she acts".

@@ -2,6 +2,12 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2026-12-29 (afternoon) - Claude (Opus 5.6): the new Captain after the owner's test, on main, still off (`newCaptain`)
+- **His test:** likes him and the candles. Too stiff, the hand in his death scene is bent wrong, he walked through the table, wants his own attacks and other pillars.
+- **Done:** candles go out one by one with his health, with smoke and a sound, and never light up again (js/boss/captainHost.js `burning`, `CANDLES.fades`); his way leads around the table (js/boss/acts/captainHost.js). Four pictures for two Flow clips of his entrance are with the owner.
+- **Checked by script:** 7, 6, 5, 3, 2, 1 candles at the right health, one left in his end, the entrance in pictures, no errors.
+- **Not checked:** a person, real FPS.
+- **Next:** his Flow clips cut together and put before the salute; in a new chat his new attacks, moves, end and pillars (board in docs/ONE_WORLD.md).
 ## 2026-12-29 (afternoon) - Claude (Opus 5.6): ChatGPT's ten swords, on main, as test items
 - **His go.** Tess's First, Lion's Tooth, The Carving Knife, Black Petal, Struck Twice (one hand), Moon Antler, Unpaid Toll, Stolen Morning, Honey Stinger, Drillhead (two hands). They never drop. `&gear=all` has them first in the Warrior's Bag; colors and damage there are only for the test.
 - **Where:** rows in `NEW_ARMS`, moving parts js/fx/tenSwords.js, numbers `TEN` in js/data/aliveArms.js, originals on branch `originals`, swords/ten/, light copies by tools/atelier/arms/ten.mjs (24 MB down to 5.5).

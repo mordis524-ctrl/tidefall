@@ -15,7 +15,9 @@ export const PAINT = { shade: [[0, .42], [.42, .60], [.60, .90], [1, 1]], gain: 
 export const CANDLES = {
   size: [.30, .24, .24, .24, .24, .24, .24], wide: .50,          // height of each flame, the front one first
   core: '#ffe9b0', warm: '#ffb040', edge: '#f2601c', glow: '#ffb45e', shine: .055, halo: 1.15,
-  catch: .28, dies: .55,        // seconds a wick takes to catch, and to go out
+  catch: .28, dies: .30,        // seconds a wick takes to catch, and to go out
+  smoke: '#b9b2cc', smokes: 2.4,          // the thread of smoke from a wick that just went out: color, seconds
+  fades: [0, 4, 3, 1, 6, 2, 5], // in the fight the last of these goes out first: the ones at his sides, which one sees from the front, then the back ones; the front one stays
   order: [0, 1, 6, 2, 5, 3, 4], // which one lights first: the front one, then around both sides to the back
 };
 export const CHAIN = { links: 24, long: 2.05, wide: .040, color: '#5a4a48', ring: -.435 /* where the anchor's ring sits, on an anchor of length 1 */ };

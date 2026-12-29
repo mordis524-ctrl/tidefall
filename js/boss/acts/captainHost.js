@@ -9,7 +9,7 @@ import { pool } from './water.js';
 import { NEW } from '../../data/newLooks.js';
 import { CANDLES } from '../../data/captainNew.js';
 
-const WEST = -Math.PI / 2, HERO = [9.6, -6.6], A = [-.35, 0], B = [-3.4, -1.0], C = [-2.7, -4.9], PACE = 1.846;          // from his chair, around it, to where the fight finds him. PACE = meters his stroll covers in a second
+const WEST = -Math.PI / 2, HERO = [9.6, -6.6], A = [-.35, 0], B = [.25, -4.5], C = [-2.7, -4.9], PACE = 1.846;          // from his chair to his right, clear of the table (its corner is at -1.5, -1.9), to where the fight finds him. PACE = meters his stroll covers in a second
 const RISE = 3.35, GO = 4.75, PLANT = 7.75;
 export const TIMES = { act: 'captainTable', seconds: 10.1, from: 7.0, again: 3.1, name: 7.95, pace: undefined, die: 6.9 };
 export function enter(S) {
@@ -60,14 +60,14 @@ export function die(S) {
   const aside = NEW.captainNear && Math.hypot(S.at.x, S.at.z) > 5, { THREE, sat, smooth, ease, e } = S, yaw = aside ? Math.atan2(-S.at.x, -S.at.z) : S.toHero(), c = Math.cos(yaw), s = Math.sin(yaw), at = (side, out) => [side * c + out * s, -side * s + out * c];
   const cam = (side, up, out, ls, lu, lo) => { const [x, z] = at(side, out), [a, b] = at(ls, lo); return [[x, up, z], [a, lu, b]]; }, P = pool(S, 4.6), sea = new THREE.Color(.45, 1.5, 1.35), drops = () => S.burst(S.at.x, S.y0 + .4, S.at.z, sea, 34); P.m.position.set(S.at.x, S.y0 + .06, S.at.z); let boomN = 0;
   const cannon = () => { S.sfx('farCannon', { volume: 1 - boomN++ * .15 }); S.shake(.07); }, now = NEW.captainCandles ? 1 : 7, out = i => [2.95 + i * .27, () => { candles(e.mdl.body, 6 - i); S.sfx('lampOut', { volume: .45, pitch: 1.25 - i * .07 }); }];
-  if (now < 7) candles(e.mdl.body, 7);          // for his last bow all of them burn once more
+  const dark = NEW.captainCandles ? [] : [0, 1, 2, 3, 4, 5].map(out); if (now < 7) candles(e.mdl.body, 1);          // only the front one is left: no candle ever lights up again (the owner, Dec 29)
   return {
     camera: [
       [0, ...cam(2.9, 1.8, 6.8, 0, 2.5, 0)], [1.3, ...cam(2.2, 1.7, 6.0, 0, 2.8, .1)], [2.6, ...cam(1.3, 1.7, 5.6, 0, 2.55, .3)], [4.4, ...cam(.5, 1.55, 5.2, 0, 2.15, .5)], [6.9, ...cam(.0, 1.7, 4.9, 0, 1.2, .5)],
     ],
     events: [
       [.02, () => { S.sfx('bossFall'); S.shake(.4); drops(); S.cue(null); }], [1.7, cannon], [2.15, cannon], [2.6, cannon],
-      ...[0, 1, 2, 3, 4, 5].map(out), [4.5, () => { S.sfx('seaTake'); chainShown(e.mdl.body, false); }], [5.75, () => { drops(); S.shake(.18); }], [5.6, () => { candles(e.mdl.body, 0); S.sfx('lampOut'); }],
+      ...dark, [4.5, () => { S.sfx('seaTake'); chainShown(e.mdl.body, false); }], [5.75, () => { drops(); S.shake(.18); }], [5.6, () => { candles(e.mdl.body, 0); S.sfx('lampOut'); }],
     ].sort((a, b) => a[0] - b[0]),
     update(t) { P.tick(t); if (t > 4.9) S.light(1 - .3 * smooth((t - 4.9) / .8)); P.size = ease((t - 2.6) / 1.8) * (1 - .62 * smooth((t - 5.9) / .8)); P.alpha = 1 - smooth((t - 6.5) / .35); const k = sat((t - 4.45) / 1.45); S.put(0, 0, -5.2 * k * k, yaw); },
     after(t) { lay(e, 'bow', t, sat(t / .12)); },
