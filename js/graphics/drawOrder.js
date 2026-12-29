@@ -5,6 +5,6 @@
 const late = i => i.material.depthWrite ? i.material.userData.late || 0 : 9;
 export function drawOrder(a, b) {
   if (a.groupOrder !== b.groupOrder) return a.groupOrder - b.groupOrder; if (a.renderOrder !== b.renderOrder) return a.renderOrder - b.renderOrder;
-  const x = late(a), y = late(b); if (x !== y) return x - y; if (x > 0 && x < 9) return a.z - b.z || a.id - b.id;
-  return a.material.id - b.material.id || a.z - b.z || a.id - b.id;
+  const x = late(a), y = late(b); if (x !== y) return x - y; if (x > 0 && x < 9) return a.z < b.z ? -1 : a.z > b.z ? 1 : a.id - b.id;
+  return a.material.id - b.material.id || (a.z < b.z ? -1 : a.z > b.z ? 1 : a.id - b.id);
 }
