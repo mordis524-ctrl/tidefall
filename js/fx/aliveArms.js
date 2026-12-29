@@ -4,6 +4,7 @@ import * as T from 'three';
 import { SWING } from '../data/aliveArms.js';
 import { kilnFire } from './kilnFire.js';
 import { debtWisps } from './debtWisps.js';
+import { TEN_LIFE } from './tenSwords.js';
 
 // fn(seconds since the last picture), once per picture, however often the thing is drawn in it
 const everyFrame = fn => { let last = null; return () => { const now = performance.now() / 1000, dt = last === null ? 0 : Math.min(.1, now - last); if (last !== null && dt < .0005) return; last = now; fn(dt); }; };
@@ -41,5 +42,6 @@ function hone(root) {
       vec3 aged=outgoingLight/(1.+outgoingLight*7.4); outgoingLight=mix(aged,outgoingLight+vec3(.16,.18,.21)*flash,polish);
       #include <opaque_fragment>`); };
 }
-const LIFE = { pulse, hone, kiln: root => kilnFire(root, everyFrame, swinging()), debt: root => debtWisps(root, everyFrame, swinging()) };
+const LIFE = { pulse, hone, kiln: root => kilnFire(root, everyFrame, swinging()), debt: root => debtWisps(root, everyFrame, swinging()),
+  ...Object.fromEntries(Object.entries(TEN_LIFE).map(([kind, start]) => [kind, root => start(root, everyFrame, swinging())])) };
 export const awaken = (kind, root) => LIFE[kind]?.(root);

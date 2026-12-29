@@ -3,6 +3,12 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 
 The live game asks for the password first.
 
+## ChatGPT's ten swords (Dec 29, afternoon), newest
+All ten are the first ones in the Bag (I). They never drop.
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **Try each one: stand, run, fight** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll,packHits,lowBlade,stillWater&noarrival&gear=all&fps | 1. Which ones stay? 2. Drillhead: too big in front of you? 3. Unpaid Toll: redo it? 4. Do they sit right in his hand? | 7.5 to 9 | |
+
 ## The new Drowned Captain (Dec 29), newest
 Switch `newCaptain`, off for everybody. docs/NEWCAPTAIN.md. Same fight, new looks and moves.
 | What | Link | Questions | Claude's score | His answer |
