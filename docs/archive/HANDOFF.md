@@ -2,6 +2,33 @@
 
 Search this file, never read it whole. Newest on top.
 
+## 2026-12-26 (10:30 pm) - Claude (Opus 5.6): Halfstorm (was the new Bellwake Vale): name, title card, cliffs, dandelions, a draft opening, on main, off (`newBellwake`)
+- **His walk, 8:36 pm, fixed:** grass that showed through cracks in the cliffs (grass-capped boulders stuck in the wall, lawn behind it), moss that "grew" when he came closer, dandelions that floated. Four small islands now climb to the Dandledown.
+- **New name, he let Claude pick:** Halfstorm. Only what players read changed, every id stays `newBellwake`. His idea for the card: storm on top, pink below (place_halfstorm.py).
+- **A draft opening:** `&arrival=butterfly`, the blue butterfly leads around the land, 41 s. The normal opening is the old flight.
+- **Checked:** newvale.mjs, both flights, built.mjs 0 (before the card), no page errors. 12 views: triangles middle 734,000 -> 764,000, most 961,000 -> 1,021,000 (Dandledown most 1,068,000). **Not checked:** a person, real FPS, clip and walk tests (rock shapes unchanged), adblock.mjs (its module is missing).
+- **Weak:** the story document and quests still say Bellwake. 41 s may be too long.
+- **Next:** his answers (top of docs/TEST_LINKS.md). Then step 3, the life. Notes: docs/NEWBELLWAKE.md.
+## 2026-12-26 (night) - Claude (Opus 5.6): the hero's own boat, on main, off (`playerBoat`)
+- **New:** ChatGPT's boat out of loose pieces, beside the pier of the new Bellwake: walk over the plank, once around the deck, change every piece, the size and the colors at its wheel. **Read docs/BOAT.md.**
+- **Shared files touched:** js/openCamera/jump.js (`H.railed`: nobody jumps overboard, he is put back on deck), js/openCamera/index.js (any part of a land may offer `things()` to use), js/land/newvale/water.js (`H.bed`: water under the boat). Without the switch nothing changes.
+- **Checked:** tools/open/ownBoat.mjs (both sizes, every wall with and without a jump), built.mjs 0. **Not checked:** a person, real FPS, controller, two players.
+- **Weak:** it lies still, narrow beside the cabin. Score 8.5, only my own.
+- **Next:** his answers (docs/TEST_LINKS.md). Then one question at a time: what sinks it, who is the shipwright.
+
+## 2026-12-26 (10 pm) - Claude (Opus 5.6): the Kiln House, on main, off (`villageHomes`)
+- **New:** ChatGPT's smokehouse on the homes' test street, a sculpted house (`kiln` in js/data/packVillage.js): calm door, smoked fish that sway, smoke out of the roof vent. The weaver's house moved 1.7 m forward, the cliffs behind it are solid farther out now.
+- **Tools:** tools/atelier/packs/house.py also takes a .glb, writes the picture, and can give faces a color square of their own (`square=`, `flat=`).
+- **Checked:** tools/open/homes.mjs with nine houses, built.mjs 0. **Not checked:** a person, real FPS. Score 9.
+- **Next:** plan the village with him (docs/VILLAGE.md), only talking.
+
+## 2026-12-26 (night) - Claude (Opus 5.6): the touch-up of the new Bellwake Vale, on main, off (`newBellwake`)
+- **Built, all five points of his list:** nobody gets into the cliffs (hero, jump, camera, measured against the drawn rock), the castle and most of the top level dark under a storm, one flight up to the castle as the opening, a title card without bells, and a beauty pass (blossoms on the cliffs, more flower fields, sunbeams, rainbows, flowers that change over unseen).
+- **Measured:** hero in rock 25% -> .4% of the pictures in the push test, camera 9% -> .1%. Triangles middle 692,000, most 964,000 (Dandledown 781,000 and 1,068,000). built.mjs 0. Dandledown and new Keep load and play as before.
+- **Not checked:** real FPS, controller, a person playing.
+- **Weak:** a leg can still brush rock for a blink in a hard fall. Hanging blossoms look a little like beads from close by.
+- **Next:** he plays (docs/TEST_LINKS.md, on top). Then step 3, the life, in a new chat. Notes: docs/NEWBELLWAKE.md.
+
 ## 2026-12-26 (night) - Claude (Opus 5.6): the new Drowned Keep, step 2 of 3, the beauty, on main, off (`newKeep`)
 - **New:** the stair from the bottom to the big gate at the water (shut). The whole inside in the stone of its outside: shaft, ten halls, side paths, secrets, passages, each hall with a face of its own. Light worked out beforehand, water, falls, fires. **Read docs/NEWKEEP.md**, "Step 2, as it is built".
 - **New for every dungeon:** tools/atelier/newkeep/ builds an inside straight from the dungeon's own numbers.

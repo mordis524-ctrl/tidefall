@@ -9,6 +9,18 @@
 - **Not checked:** a person, a real controller, real FPS, how the sounds really sound.
 - **Weak:** outlines of rocks show through the sea for a second.
 - **Next:** his playtest. Then Nell in the Evershore demo itself (she only works in the flat arena), and her voice.
+## 2026-12-29 (night) - Claude (Opus 5.6): the home island, step 1 of 3, the shape, on main, off (`homeIsland`)
+- **His go, Dec 29:** ChatGPT's 24 pieces are saved on `originals` (startisland/northland/) and in the game as one file of 2.7 MB. New zone `homeIsland`: beach, cove behind the crab arch, raft beach, lookout, the long sand, and the broken lighthouse whose stair one really climbs. Read docs/NORTHLAND.md.
+- **Shared files, nothing changes without the switch:** rockSolid.js, cliffs.js, walled.js, rock.js take another land's rocks and colors. Halfstorm measured before and after: the same.
+- **Checked by script:** every way, the stair up and down, 400 pushes and jumps, no errors, only the Bag's four late programs. **Not checked:** a person, a controller, real FPS.
+- **Weak:** the old walls look like boulders with pillows. ChatGPT sculpts them again.
+- **Next:** his walk. Then step 2, the beauty (small pieces, grass, the inside of the lighthouse), then step 3, the three days. No new lines before his yes.
+## 2026-12-29 (night) - Claude (Opus 5.6): Hoist after his first walk through it, on main, live for everybody who can get there
+- **Mended:** the drawn cliffs were not solid (932 spots half a meter wide where one walked into rock, then through the earth). Now they are, and past the end of the village there is no way, on foot or in the air, the harbor too (js/land/hoist/edge.js). Whoever still gets out is put back where he last stood. One can jump on the jetties (one always ended in the water).
+- **New:** roofs one stands on, runs over and jumps off (js/land/roofs.js, any land); real doors with lit lanterns = one can go in (js/house/doors.js, every furnished room); eleven cliffs moved out of houses (tools/open/hoistRock.mjs); boathouse and forge apart, red rope at the stairs; boats 35 cm higher; Tess sits on a box; people outside aren't drawn while he is in a house; furniture under 1.75 m never disappears; "Click to look around" small at the bottom.
+- **Checked:** tools/open/hoistWalls.mjs, 830 runs and jumps, day, night and `softCliffs`: 0 wrong. check-town, hoistPieces, the demo's parts new, raid, hoist, keep, home. built.mjs says 4, all the Bag's, as before.
+- **Not checked:** a person playing, a controller, real FPS.
+- **Next:** he walks it (docs/TEST_LINKS.md). Then new townspeople that fit the look, once Nolan is final: 4 or 5 mixed bodies plus one each for Marge, Tess and the like.
 ## 2026-12-29 (night) - Claude (Opus 5.6): his cutscene and the 7 fixes for the attack on Halfstorm's village, on main
 - **His go:** all 7 points of cutscenes/village-attack/JOB.md (branch `originals`). Live in the demo, switch `villageRaid`. docs/NEWBELLWAKE.md, "The attack on the village".
 - **Cutscene:** assets/video/halfstorm-raid.mp4, played by js/land/newvale/raid/clip.js (fits any place). Once per hero, hold Space or X to skip, stands still in the pause menu, follows the Sound setting.
@@ -238,32 +250,4 @@
 - **Checked:** all scripts in tools/deep/, both walks with both bosses, no effect built in play, pictures 606,000 triangles at most. The old Keep and the Dandledown load nothing of it. **Not checked:** a person, real FPS, a real controller, adblock.mjs (its module is missing).
 - **Weak:** an egg window can cover the loot. The stair up to the gate may be long after a boss.
 - **Next:** his second walk (top of docs/TEST_LINKS.md). Then step 3 in a new chat: enemies, chests, blacksmith and key, the fall, boss doors that open on a button. Notes: docs/NEWKEEP.md.
-
-## 2026-12-26 (10:30 pm) - Claude (Opus 5.6): Halfstorm (was the new Bellwake Vale): name, title card, cliffs, dandelions, a draft opening, on main, off (`newBellwake`)
-- **His walk, 8:36 pm, fixed:** grass that showed through cracks in the cliffs (grass-capped boulders stuck in the wall, lawn behind it), moss that "grew" when he came closer, dandelions that floated. Four small islands now climb to the Dandledown.
-- **New name, he let Claude pick:** Halfstorm. Only what players read changed, every id stays `newBellwake`. His idea for the card: storm on top, pink below (place_halfstorm.py).
-- **A draft opening:** `&arrival=butterfly`, the blue butterfly leads around the land, 41 s. The normal opening is the old flight.
-- **Checked:** newvale.mjs, both flights, built.mjs 0 (before the card), no page errors. 12 views: triangles middle 734,000 -> 764,000, most 961,000 -> 1,021,000 (Dandledown most 1,068,000). **Not checked:** a person, real FPS, clip and walk tests (rock shapes unchanged), adblock.mjs (its module is missing).
-- **Weak:** the story document and quests still say Bellwake. 41 s may be too long.
-- **Next:** his answers (top of docs/TEST_LINKS.md). Then step 3, the life. Notes: docs/NEWBELLWAKE.md.
-
-## 2026-12-26 (night) - Claude (Opus 5.6): the hero's own boat, on main, off (`playerBoat`)
-- **New:** ChatGPT's boat out of loose pieces, beside the pier of the new Bellwake: walk over the plank, once around the deck, change every piece, the size and the colors at its wheel. **Read docs/BOAT.md.**
-- **Shared files touched:** js/openCamera/jump.js (`H.railed`: nobody jumps overboard, he is put back on deck), js/openCamera/index.js (any part of a land may offer `things()` to use), js/land/newvale/water.js (`H.bed`: water under the boat). Without the switch nothing changes.
-- **Checked:** tools/open/ownBoat.mjs (both sizes, every wall with and without a jump), built.mjs 0. **Not checked:** a person, real FPS, controller, two players.
-- **Weak:** it lies still, narrow beside the cabin. Score 8.5, only my own.
-- **Next:** his answers (docs/TEST_LINKS.md). Then one question at a time: what sinks it, who is the shipwright.
-
-## 2026-12-26 (10 pm) - Claude (Opus 5.6): the Kiln House, on main, off (`villageHomes`)
-- **New:** ChatGPT's smokehouse on the homes' test street, a sculpted house (`kiln` in js/data/packVillage.js): calm door, smoked fish that sway, smoke out of the roof vent. The weaver's house moved 1.7 m forward, the cliffs behind it are solid farther out now.
-- **Tools:** tools/atelier/packs/house.py also takes a .glb, writes the picture, and can give faces a color square of their own (`square=`, `flat=`).
-- **Checked:** tools/open/homes.mjs with nine houses, built.mjs 0. **Not checked:** a person, real FPS. Score 9.
-- **Next:** plan the village with him (docs/VILLAGE.md), only talking.
-
-## 2026-12-26 (night) - Claude (Opus 5.6): the touch-up of the new Bellwake Vale, on main, off (`newBellwake`)
-- **Built, all five points of his list:** nobody gets into the cliffs (hero, jump, camera, measured against the drawn rock), the castle and most of the top level dark under a storm, one flight up to the castle as the opening, a title card without bells, and a beauty pass (blossoms on the cliffs, more flower fields, sunbeams, rainbows, flowers that change over unseen).
-- **Measured:** hero in rock 25% -> .4% of the pictures in the push test, camera 9% -> .1%. Triangles middle 692,000, most 964,000 (Dandledown 781,000 and 1,068,000). built.mjs 0. Dandledown and new Keep load and play as before.
-- **Not checked:** real FPS, controller, a person playing.
-- **Weak:** a leg can still brush rock for a blink in a hard fall. Hanging blossoms look a little like beads from close by.
-- **Next:** he plays (docs/TEST_LINKS.md, on top). Then step 3, the life, in a new chat. Notes: docs/NEWBELLWAKE.md.
 

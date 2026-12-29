@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { loadHomes } from '../../packs/homes.js'; import { loadVillage } from '../../packs/village.js'; import { loadFurniture } from '../../packs/furniture.js';
 import { KIT, HOMES, homeUp } from '../../data/villageHomes.js'; import { HOUSES } from '../../data/packVillage.js';
-import { HOMES_AT, SCULPTED, PROPS, BOATS, POSTS, STRINGS, WASHING, FORGE, place } from '../../data/land/hoist/town.js';
+import { HOMES_AT, SCULPTED, PROPS, BOATS, POSTS, STRINGS, WASHING, FORGE, SEAT, place } from '../../data/land/hoist/town.js';
 import { JETTIES, STEPS, DEG, at, facing, deckH } from '../../data/land/hoist/shape.js';
 import { WOOD, FLOATS, CLOTH } from '../../data/land/hoist/look.js';
 import { chimneySmoke } from '../newvale/chimneySmoke.js'; import { masonry, loadPiece } from '../newvale/masonry.js';
@@ -37,11 +37,14 @@ export function createStreets({ root, clock, H, player }) {
   })().catch(e => console.warn('hoist streets:', e.message)).finally(() => { left--; });
 
   // ---------- jetties and boats ----------
-  const afloat = []; loadPiece('boats').then(G => { const m = masonry(); for (const [n, x, z, d] of BOATS) { const o = new THREE.Mesh(G[n], m); o.position.set(x, 0, z); o.rotation.order = 'YXZ'; o.rotation.y = d * DEG; o.castShadow = o.receiveShadow = true; o.userData.painted = true; o.name = 'nv:boat'; root.add(o); afloat.push(o); } }).catch(e => console.warn('boats:', e.message)).finally(() => { left--; });
+  const afloat = []; loadPiece('boats').then(G => { const m = masonry(); m.side = THREE.DoubleSide;/* the stern was only there from one side */ for (const [n, x, z, d] of BOATS) { const o = new THREE.Mesh(G[n], m); o.position.set(x, 0, z); o.rotation.order = 'YXZ'; o.rotation.y = d * DEG; o.castShadow = o.receiveShadow = true; o.userData.painted = true; o.name = 'nv:boat'; root.add(o); afloat.push(o); } }).catch(e => console.warn('boats:', e.message)).finally(() => { left--; });
   const wood = new THREE.MeshLambertMaterial({ vertexColors: true }), planks = [], tones = ['#a8744c', '#b8855a', '#94643f', '#c0906a'];
   for (const j of JETTIES) { const yaw = facing(j.deg), n = Math.round(j.long / .42), a = STEPS.quay.h; for (let i = 0; i < n; i++) { const k = (i + .5) / n, [x, z] = at(j.deg, j.r - j.long * k), y = a + (deckH - a) * k; planks.push(tinted(stand(new THREE.BoxGeometry(j.w + .16 * (dice(i, 3) - .5), .12, .37), x, y - .06, z, yaw + .03 * (dice(i, 5) - .5)), tones[Math.floor(dice(i, 7) * 4)])); }
     for (let i = 0; i <= Math.round(j.long / 3.2); i++) for (const e of [-1, 1]) { const k = Math.min(1, i * 3.2 / j.long), [x, z] = at(j.deg, j.r - j.long * k), c = Math.cos(yaw), s = Math.sin(yaw), o = e * (j.w / 2 + .1); if (j.r - j.long * k > STEPS.quay.r0 - .2) continue; const hi = .55 + .3 * dice(i, e + 5); planks.push(tinted(stand(new THREE.CylinderGeometry(.15, .18, 5.6 + hi, 8), x + o * c, deckH + hi - (5.6 + hi) / 2, z - o * s, i), WOOD.wet)); planks.push(tinted(stand(new THREE.TorusGeometry(.19, .045, 5, 10).rotateX(Math.PI / 2), x + o * c, deckH + .2, z - o * s), WOOD.rope)); } }
 
+  // a red rope before the stairs of the boatbuilder's house: nobody goes up there (the owner, Dec 28)
+  { const h = SCULPTED.find(h => h.name === 'boatbuilder'), p = place(h.deg, h.r, h.turn), c = Math.cos(p.yaw), q = Math.sin(p.yaw), w = (x, z) => [p.at[0] + x * c + z * q, p.at[1] - x * q + z * c], P = [w(3.72, 4.05), w(5.32, 4.05)], y = h.y; for (const [x, z] of P) { planks.push(tinted(stand(new THREE.CylinderGeometry(.06, .075, 1.05, 8), x, y + .52, z), WOOD.dark), tinted(stand(new THREE.SphereGeometry(.1, 10, 8), x, y + 1.1, z), '#d9a441'), tinted(stand(new THREE.CylinderGeometry(.17, .2, .08, 10), x, y + .05, z), WOOD.dark)); }
+    for (const [hi, sag] of [[.96, .2], [.62, .16]]) planks.push(tinted(ropeGeo([P[0][0], y + hi, P[0][1]], [P[1][0], y + hi, P[1][1]], sag, .042, 12, 7), '#c8262e')); }
   // ---------- the glass floats: balls of colored glass in a net, on posts and on ropes across the street. By day they catch the sun, at night there is a light in each ----------
   const floats = [], ropes = [], iron = [];
   const hang = (x, y, z, size, i) => { floats.push({ x, y, z, s: size, c: FLOATS[Math.floor(dice(i, 9) * FLOATS.length)], i }); };
@@ -72,6 +75,7 @@ export function createStreets({ root, clock, H, player }) {
     // hearth with a hood, the anvil on its stump, a trough, a bench with tools
     b('stoneDark', [2.6, .5, -2], [2.6, 1, 1.3], '#8a7a80'); b('stone', [2.6, 1.05, -2], [2.8, .14, 1.5], '#a89a98'); b('stoneDark', [1.45, 1.6, -2.2], [.3, 1.1, .9], '#8a7a80'); b('stoneDark', [3.75, 1.6, -2.2], [.3, 1.1, .9], '#8a7a80'); b('stone', [2.6, 2.3, -2.2], [2.7, .4, 1.1], '#a89a98'); b('stone', [2.6, 3, -2.4], [1.7, 1.1, .8], '#9a8a90'); b('stone', [2.6, 5, -2.4], [1.1, 3, .8], '#9a8a90'); b('stoneDark', [2.6, 6.4, -2.4], [1.4, .24, 1.1], '#7d6c7c');
     b('woodDark', [1.4, .3, .5], [.7, .6, .6], '#6a4636'); b('iron', [1.4, .72, .5], [.5, .26, .3], '#5a5568'); b('iron', [1.4, .93, .5], [.95, .18, .36], '#74708a'); b('iron', [2.0, .95, .5], [.4, .12, .2], '#74708a'); b('iron', [1.4, .62, .5], [.7, .1, .42], '#4a4658');
+    b('wood', [SEAT[0], .24, SEAT[1]], [.62, .48, .52], '#8c6040'); for (const y of [.08, .4]) b('woodDark', [SEAT[0], y, SEAT[1]], [.68, .07, .58], '#5b3a2a');          // the box Tess sits on
     b('woodGray', [4.8, .3, -.9], [.7, .6, 1.8], '#6f6258'); b('glass', [4.8, .58, -.9], [.54, .05, 1.62], '#4f93a8'); b('wood', [-.4, .9, -2.3], [1.1, .12, .8], '#8c6040'); for (const [x, z] of [[-.85, -2.6], [.05, -2.6], [-.85, -2], [.05, -2]]) b('woodDark', [x, .45, z], [.12, .9, .12], '#5b3a2a');
     for (let i = 0; i < 6; i++) { b('woodDark', [4.1 + i * .24 - .3, 2 + .06 * (i % 2), -2.64], [.05, .9, .05], '#8c6040'); b('iron', [4.1 + i * .24 - .3, 2.45 + .06 * (i % 2), -2.62], [i % 3 === 1 ? .2 : .12, .16, .1], '#74708a'); } b('woodDark', [4.4, 2.6, -2.66], [1.8, .1, .1], '#5b3a2a');
     const g = mergeGeometries(L), o = new THREE.Mesh(g, F.paint); o.castShadow = o.receiveShadow = true; here.add(o);
@@ -91,7 +95,7 @@ export function createStreets({ root, clock, H, player }) {
     night(k) { lit.night = k; glow.value = k; if (homePaint) homePaint.emissiveIntensity = .7 * k; },
     update(dt, t) {
       for (let i = 0; i < fish.length; i++) { fish[i].rotation.x = .11 * Math.sin(t * 1.25 + i * .9); fish[i].rotation.y = .3 * Math.sin(t * .7 + i * 1.7); }
-      afloat.forEach((o, i) => { o.position.y = .05 + .07 * Math.sin(t * .9 + i * 2); o.rotation.x = .035 * Math.sin(t * .8 + i); o.rotation.z = .02 * Math.sin(t * .65 + i * 3); });
+      afloat.forEach((o, i) => { o.position.y = .40 + .05 * /* high enough that no water stands in them (the owner, Dec 28) */ Math.sin(t * .9 + i * 2); o.rotation.x = .035 * Math.sin(t * .8 + i); o.rotation.z = .02 * Math.sin(t * .65 + i * 3); });
       fire.intensity = coals.value * (26 + 5 * Math.sin(t * 9) + 3 * Math.sin(t * 14.3));
     },
     frame: cam => shed(cam), lampsNear(p, dt) { if ((wait -= dt) < 0) { wait = .4; const l = [...near].sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z)); lamps.forEach((q, i) => { if (q.userData.at !== l[i]) { q.userData.want = l[i]; } }); } for (const q of lamps) { const w = q.userData.want, same = q.userData.at === w; q.userData.k = Math.max(0, Math.min(1, (q.userData.k || 0) + (same ? dt : -dt) * 2.4)); if (!same && q.userData.k <= 0 && w && !lamps.some(o => o !== q && o.userData.at === w)) { q.userData.at = w; q.position.set(w.x, w.y, w.z); } q.intensity = 6.5 * lit.night * q.userData.k; } },

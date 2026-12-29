@@ -33,6 +33,7 @@ export function createTown({ env, land, H, lift, clock, data, quests: told, room
 
   // ---------- whose house is he in ----------
   const inRoom = (x, z) => { for (const r of rooms) { const c = Math.cos(r.turn), n = Math.sin(r.turn), dx = x - r.at[0], dz = z - r.at[1], u = dx * c - dz * n, v = dx * n + dz * c; if (u > r.x[0] - .3 && u < r.x[1] + .3 && v > r.z[0] - .3 && v < r.z[1] + .3) return r; } return null; };
+  const mine = () => lift.air != null && inRoom(P.x, P.z) && lift.air > inRoom(P.x, P.z).foot + inRoom(P.x, P.z).high - 1.2 ? null /* ROOFS: on top of the house */ : inRoom(P.x, P.z);
   const live = () => G.running && !!G.hero && !st.dead, talking = () => !!quests?.talking, quiet = () => talking() || api.hush || menuOpen() || !live() || document.documentElement.classList.contains('landFilmOn');
 
   // ---------- what the camera of a talk can see, and the room it has to stay in ----------
@@ -80,15 +81,15 @@ export function createTown({ env, land, H, lift, clock, data, quests: told, room
 
   // ---------- everybody, once a frame ----------
   function dress(dt) {
-    const here = inRoom(P.x, P.z), near = []; for (const b of bodies.list) {
+    const here = mine(), near = []; for (const b of bodies.list) {
       const q = placeOf(b), p = b.root.position, d = Math.hypot(p.x - P.x, p.z - P.z), room = inRoom(p.x, p.z); if (!b.home && b.root.visible && d < 78) near.push({ b, d: d + (room && !here ? 24 : 0), room }); else b.show(false);
       const there = q && Math.hypot(p.x - q.at[0], p.z - q.at[1]) < .3; if (!q?.kid) { b.pose(q?.wheel !== undefined && tools.ropes?.moving ? 'push' : there && !(talking() && quests.focusOn === b.id) ? q.pose || '' : ''); b.seat(there && q.seat ? [q.seat[0] - p.x, q.seat[1] - p.z] : null, q?.y || 0, !!q?.shift); }
       if (b.home && !b.root.userData.leaving) b.root.userData.fromDoor = true; else if (b.root.visible && b.walking) b.root.userData.fromDoor = false;
       let c = bumps.get(b.id); if (!c) { bumps.set(b.id, c = { x: 0, z: 9999, r: .34 }); env.circles.push(c); } const on = b.root.visible && !b.walking && !b.home && !b.p.child && Math.abs(H.heightAt(p.x, p.z) - lift.heroY) < 2.5; c.x = on ? p.x : 0; c.z = on ? p.z : 9999; c.r = here ? .22 : .34;
     }
-    near.sort((a, b) => a.d - b.d).forEach((n, i) => n.b.show(i < 16 && (here ? n.room === here || n.d < 9 : !n.room || n.d < 40)));
+    near.sort((a, b) => a.d - b.d).forEach((n, i) => n.b.show(i < 16 && (here ? n.room === here /* the land outside is dark then: whoever is out there floated in the black (the owner, Dec 28). Hidden people aren't moved either */ : !n.room || n.d < 40)));
   }
-  const inside = () => inRoom(P.x, P.z);
+  const inside = mine;
   const part = {
     ready: () => ready, waiting: () => !ready,
     update(dt) { due += dt; if (hero) { hero.gold = st.gold; hero.lvl = st.lvl; } },

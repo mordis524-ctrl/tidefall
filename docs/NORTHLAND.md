@@ -1,0 +1,42 @@
+# The home island (switch `homeIsland`, off for everybody)
+Nolan's little island with the broken lighthouse, where the game begins. A zone of its own, made for the camera behind the hero. **Step 1 of 3, the shape, is built (Dec 29). It waits for the owner's walk.** The old start island (`startIsland`) stays as it is.
+
+**To play:** `?play&zone=homeIsland&lvl=1&new=nearAll,packHits,lowBlade,homeIsland`. `&spot=<id>` starts somewhere else: `home`, `top`, `beach`, `raft`, `cove`, `lookout`, `pool`, `tongue`, `end`.
+
+What happens here: the story document, "The three days on the island" and "The North Land Lighthouse". **Why the old rocks lie the way they do stands only there. Nothing in the game and no file in this public project explains it.**
+
+## The three steps (his go, Dec 29, 0:56 am)
+1. **The shape:** beach, lighthouse, ring of old walls, crab arch, ways. Done.
+2. **The beauty:** all the small pieces (rain barrel, cook spot, food store, fish rack, washing line, crab traps, shells, washed up wood), grass and flowers of its own, the inside of the lighthouse with his bed, table and stove.
+3. **The three days:** raft half, done, broken; camp whole, then broken by the storm; crabs. No new dialogue: that needs docs/WRITING.md and his yes.
+
+## Where things are (meters, x east, z south)
+| Level | Height | What |
+|---|---|---|
+| Beach | 1 to 4 | Big beach in the south [10, 50], free on purpose for whoever washes up and for a boat. Raft beach right behind the lighthouse [31, -51]. Tide pool [52, 33] |
+| The cove | 2 | [-50, -9], free to 12 m for the big rock crab, open to the sea in the west. The only way in is the arch [-52, 11], 5.6 m wide |
+| The long sand | 1 to 3 | Runs 100 m out to sea from the grass, east by south, between two rows of old rocks. At its end the old ring and the hole in the sand |
+| Grass | 6.5 | Around the hill. Driftwood steps down to the beach [-25, 31] |
+| Hill | 13 | The lighthouse [0, -10], door to the south. The lookout [-41, -38] over the cove |
+| The lamp | 27 | One really climbs the stair around the lighthouse and walks around the lamp, about 8 seconds up |
+
+## Files
+| What | Where |
+|---|---|
+| The shape, all heights and ways | js/data/land/northland/shape.js. After a change: `node tools/land/bakeNorth.mjs` |
+| The lighthouse as something to climb. Exact numbers instead of the half meter grid, because the platform hangs over the stair in the west | js/data/land/northland/tower.js |
+| What stands where, what is solid, trees | js/data/land/northland/things.js |
+| Colors: pale rock, sea green | js/data/land/northland/colors.js |
+| Pictures | js/land/northland/: index.js, ground.js, pieces.js (the lamp fades while it stands between him and the camera). Sky, sea, cliffs and trees are Halfstorm's |
+| ChatGPT's pieces, 24 files of 30 MB in one of 2.7 MB, no triangle taken away | assets/models/blender/northland/, made by tools/atelier/packs/northland.mjs. Originals: branch `originals`, startisland/ |
+
+**For any land since today:** `createRocks`, `createCliffs` and `walledBy` take a land's own list of cliffs, `rockColors` its own rock colors.
+
+## Checks
+`WALK=1 node tools/open/homeIsland.mjs <folder>`: every way on foot, the stair up, around the lamp and down, 400 pushes and jumps against rocks, arch and lighthouse: nobody inside, nobody stuck. `tools/speed/built.mjs`: only the Bag's four late ones. 650,000 triangles in the heaviest view. Halfstorm compared before and after, the same to the last number.
+**Not checked:** real FPS, a controller, a person.
+
+## Weak
+- The old walls look like smooth boulders with pillows on them (5.5). ChatGPT is to sculpt them and the old steps again, these stand in.
+- The door of the lighthouse is shut, the inside comes in step 2. The tops of the two rocks beside the arch can't be reached on foot.
+- The hero is still the Warrior with his sword. Nolan's model is on `originals`.

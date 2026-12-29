@@ -189,6 +189,87 @@ Folder: `assets/models/blender/island/`. Use: js/kit/shoreKit.js, list js/data/s
 | island_forge | 5.8 x 4.4 x 5.1 | 8,578 |  | island_forge.glb |
 | stonecutter_hut | 5.6 x 4.4 x 5.8 | 7,568 |  | stonecutter_hut.glb |
 
+## The home island
+Driftwood camp things, a raft in three states, beach steps, a lookout, washed up wood, an arch, old rocks. The lighthouse, its sign and everything old belong to this island.
+
+Folder: `assets/models/blender/northland/`. Load by name with js/land/northland/pieces.js.
+
+| Piece | Wide x deep x tall (m) | Triangles | Note | File |
+|---|---|---:|---|---|
+| Lighthouse:Tower | 9.2 x 9.2 x 14.0 | 9,620 | own | northland.glb |
+| Lighthouse:Door | 1.3 x 0.4 x 2.5 | 300 |  | northland.glb |
+| Lighthouse:LeanTo | 2.9 x 3.5 x 3.5 | 2,180 |  | northland.glb |
+| Lighthouse:Stairs | 12.7 x 12.5 x 14.2 | 2,240 | own | northland.glb |
+| Lighthouse:Rails | 12.8 x 12.6 x 14.9 | 3,696 |  | northland.glb |
+| Lighthouse:Balcony | 11.2 x 8.7 x 0.7 | 392 |  | northland.glb |
+| Lighthouse:LampRoom | 3.9 x 3.9 x 3.3 | 508 |  | northland.glb |
+| Lighthouse:WindowsWhole | 3.6 x 3.6 x 2.7 | 96 |  | northland.glb |
+| Lighthouse:WindowsBroken | 3.6 x 3.6 x 2.7 | 132 |  | northland.glb |
+| Lighthouse:Roof | 5.2 x 5.2 x 3.2 | 820 |  | northland.glb |
+| Lighthouse:LampWhole | 1.5 x 1.5 x 1.7 | 1,356 |  | northland.glb |
+| Lighthouse:LampBroken | 1.5 x 1.5 x 1.7 | 1,736 |  | northland.glb |
+| Lighthouse:GlassPiece | 0.1 x 0.0 x 0.0 | 60 |  | northland.glb |
+| Lighthouse:Bed | 2.2 x 1.1 x 1.0 | 212 |  | northland.glb |
+| Lighthouse:Table | 1.1 x 1.1 x 0.9 | 140 |  | northland.glb |
+| Lighthouse:Stool | 0.6 x 0.6 x 0.5 | 140 |  | northland.glb |
+| Lighthouse:Stove | 2.8 x 1.3 x 2.8 | 232 |  | northland.glb |
+| Lighthouse:Shelf | 1.5 x 1.4 x 1.1 | 428 |  | northland.glb |
+| BeachSteps | 2.0 x 4.1 x 2.9 | 2,404 |  | northland.glb |
+| BigCrabArch | 9.0 x 3.6 x 6.0 | 5,664 |  | northland.glb |
+| CookSpot | 3.0 x 2.3 x 2.6 | 2,328 |  | northland.glb |
+| CrabWood:CrabWood | 4.0 x 2.0 x 1.5 | 2,104 |  | northland.glb |
+| CrabWood:CrabWood_Lid | 3.6 x 1.6 x 1.2 | 772 |  | northland.glb |
+| DoorSign:DoorSign | 3.4 x 0.2 x 0.6 | 772 | own | northland.glb |
+| DoorSign:Letter_N1 | 0.3 x 0.1 x 0.4 | 84 |  | northland.glb |
+| DoorSign:Letter_O | 0.3 x 0.1 x 0.4 | 224 |  | northland.glb |
+| DoorSign:Letter_R | 0.3 x 0.1 x 0.4 | 196 |  | northland.glb |
+| DoorSign:Letter_T | 0.2 x 0.1 x 0.3 | 56 |  | northland.glb |
+| DoorSign:Letter_H | 0.3 x 0.1 x 0.3 | 84 |  | northland.glb |
+| DoorSign:Letter_L | 0.2 x 0.1 x 0.3 | 56 |  | northland.glb |
+| DoorSign:Letter_A | 0.3 x 0.1 x 0.3 | 84 |  | northland.glb |
+| DoorSign:Letter_N2 | 0.3 x 0.1 x 0.4 | 84 |  | northland.glb |
+| DoorSign:Letter_D | 0.3 x 0.1 x 0.4 | 168 |  | northland.glb |
+| FishRack_Whole | 2.4 x 1.1 x 1.6 | 1,828 |  | northland.glb |
+| FishRack_Broken | 2.3 x 1.6 x 0.5 | 1,876 |  | northland.glb |
+| FoodStore_Whole | 1.6 x 1.6 x 2.2 | 2,266 |  | northland.glb |
+| FoodStore_Broken | 2.0 x 2.1 x 2.2 | 2,146 |  | northland.glb |
+| LampGlass | 0.5 x 0.2 x 0.2 | 1,080 | own | northland.glb |
+| Washtub | 0.9 x 0.6 x 0.5 | 380 |  | northland.glb |
+| Clothesline | 2.8 x 0.3 x 1.9 | 498 |  | northland.glb |
+| FishingRod | 1.0 x 0.4 x 2.4 | 360 |  | northland.glb |
+| CrabTraps | 0.9 x 0.9 x 0.8 | 624 |  | northland.glb |
+| WindSpinner | 0.2 x 0.2 x 1.9 | 56 |  | northland.glb |
+| WindSpinner:Turn | 1.2 x 0.2 x 1.2 | 308 |  | northland.glb |
+| BuoyPot | 0.6 x 0.6 x 1.0 | 680 |  | northland.glb |
+| HandCart | 1.2 x 2.0 x 0.8 | 678 |  | northland.glb |
+| BlankBoard | 0.6 x 0.1 x 0.6 | 252 |  | northland.glb |
+| LookoutPost | 2.7 x 3.2 x 5.7 | 2,108 |  | northland.glb |
+| OldRing | 4.0 x 0.8 x 1.5 | 1,636 | own | northland.glb |
+| OldStep_A | 2.1 x 1.5 x 0.4 | 1,146 | own | northland.glb |
+| OldStep_B | 2.9 x 1.6 x 0.5 | 1,268 | own | northland.glb |
+| OldStep_C | 3.4 x 1.8 x 0.6 | 1,390 | own | northland.glb |
+| OldWall_A | 1.5 x 1.1 x 1.1 | 1,026 | own | northland.glb |
+| OldWall_B | 2.4 x 1.4 x 1.8 | 1,242 | own | northland.glb |
+| OldWall_C | 3.0 x 1.7 x 1.4 | 1,148 | own | northland.glb |
+| OldWall_D | 3.7 x 1.9 x 2.5 | 1,542 | own | northland.glb |
+| OldWall_E | 4.9 x 2.4 x 2.4 | 1,542 | own | northland.glb |
+| OldWall_F | 6.0 x 2.7 x 3.3 | 1,664 | own | northland.glb |
+| Raft_Half | 3.4 x 2.6 x 0.8 | 2,722 |  | northland.glb |
+| Raft_Done | 3.4 x 2.6 x 2.9 | 3,368 |  | northland.glb |
+| Raft_Broken | 4.6 x 5.1 x 2.2 | 3,228 |  | northland.glb |
+| RaftYard | 3.5 x 2.7 x 2.1 | 2,296 |  | northland.glb |
+| RainBarrel | 0.9 x 1.7 x 1.6 | 2,112 |  | northland.glb |
+| SandHole:SandHole | 3.0 x 2.6 x 0.3 | 1,512 | own | northland.glb |
+| SandHole:Buried_Brass | 1.1 x 0.3 x 0.2 | 260 |  | northland.glb |
+| ShellGarden_Straight | 2.0 x 0.5 x 0.3 | 2,694 |  | northland.glb |
+| ShellGarden_Curved | 2.0 x 0.8 x 0.3 | 2,694 |  | northland.glb |
+| TidePool | 4.0 x 3.7 x 0.8 | 3,942 |  | northland.glb |
+| TopSeat | 2.0 x 1.5 x 1.9 | 2,236 |  | northland.glb |
+| WashedUp_A | 2.5 x 1.6 x 1.1 | 2,044 |  | northland.glb |
+| WashedUp_B | 1.5 x 1.5 x 1.4 | 2,724 |  | northland.glb |
+| WashedUp_C | 3.0 x 1.9 x 0.7 | 1,312 |  | northland.glb |
+| WashedUp_D | 2.2 x 1.6 x 0.8 | 2,106 |  | northland.glb |
+
 ## New Bellwake
 Big stone buildings, bridges, farm things and cliffs. Cliffs are 1 m tall and get stretched by the loader. "Far" = the simple one for the distance. The caves are carved to fit this land and are not in the list. gateOpen = the village gate in parts that move. raidBeach = the merchant's stall, a wrecked fishing boat, a barricade whole and broken, nets, rocks and a basket of rocks: for any beach. More ruins and castles: the mason's kit, tools/atelier/newvale/.
 
@@ -225,6 +306,7 @@ Folder: `assets/models/blender/newvale/`. Use: js/land/newvale/, numbers js/data
 | tallBfar | 1.0 x 6.4 x 1.1 | 314 |  | cliffs.glb |
 | tallC | 1.0 x 7.0 x 1.1 | 2,942 |  | cliffs.glb |
 | tallCfar | 1.0 x 6.2 x 1.1 | 290 |  | cliffs.glb |
+| cliffsSoft | 1.1 x 7.9 x 1.6 | 47,950 |  | cliffsSoft.glb |
 | crossing | 12.2 x 12.2 x 7.7 | 2,856 |  | crossing.glb |
 | gate | 30.7 x 11.7 x 29.8 | 12,978 | own | gate.glb |
 | gateFar | 30.6 x 11.6 x 29.7 | 1,887 | own | gate.glb |
@@ -289,6 +371,7 @@ Folder: `assets/models/blender/bloomland/`. Use: js/land/bloom/.
 | tallAfar | 1.0 x 3.5 x 1.1 | 470 |  | cliffs.glb |
 | tallB | 1.0 x 3.3 x 1.1 | 2,652 |  | cliffs.glb |
 | tallBfar | 1.0 x 3.4 x 1.1 | 470 |  | cliffs.glb |
+| cliffsSoft | 1.1 x 6.6 x 1.6 | 22,252 |  | cliffsSoft.glb |
 | arch | 246.3 x 83.8 x 254.9 | 9,000 | own | farworld.glb |
 | horn | 98.3 x 75.2 x 253.3 | 6,000 | own | farworld.glb |
 | isleA | 75.6 x 54.5 x 61.3 | 5,200 | own | farworld.glb |

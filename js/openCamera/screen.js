@@ -16,7 +16,7 @@ const CSS = `#ocKeys{position:fixed;right:max(14px,2vw);bottom:max(48px,7.5vh);z
 #ocMore div{position:relative;display:grid;justify-items:center;gap:5px;min-width:6.2em}#ocMore i{position:relative;display:block;width:4.1em;height:4.1em}#ocMore img{width:100%;height:100%;border-radius:50%;box-shadow:0 0 0 3px #7fe3da,0 4px 14px #07122ecc}
 #ocMore .pad-ic{position:absolute;left:50%;top:-1.15em;transform:translateX(-50%);width:2.1em;height:2.1em}#ocMore .wait img{filter:grayscale(.9) brightness(.45)}#ocMore em{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-size:1.6em}
 .inMenu #ocMore,.led #ocMore,.landFilmOn #ocMore,.qTalking #ocMore{display:none}
-#ocCatch{position:fixed;left:50%;top:62%;transform:translate(-50%,-50%);z-index:30;padding:.5em 1.3em;border-radius:99px;background:#07122ed9;color:#ffe08a;font:800 max(17px,1.5vw)/1.3 Nunito,system-ui,sans-serif;pointer-events:none}
+#ocCatch{position:fixed;left:50%;bottom:2.2vh;transform:translateX(-50%);z-index:30;padding:.35em 1.1em;border-radius:99px;background:#07122eb8;color:#ffe08a;font:800 max(13px,.9vw)/1.3 Nunito,system-ui,sans-serif;pointer-events:none}
 html.openCam .num{font-size:20px;-webkit-text-stroke:4px #1c1030;paint-order:stroke fill}html.openCam .num.big{font-size:28px}
 html.openCam #tfMini .chartNote b{white-space:normal;overflow:visible;text-overflow:clip;text-wrap:balance;font-size:clamp(13px,1.05vw,16px);line-height:1.15}
 #ocDark{position:fixed;inset:0;background:#05070f;opacity:0;pointer-events:none;z-index:11}

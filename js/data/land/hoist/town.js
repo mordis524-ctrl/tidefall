@@ -24,11 +24,12 @@ export const HOMES_AT = [
   { id: 'u7', home: 'netmaker', deg: 18, r: 60.8, y: U, turn: .08, colors: { roof: C.moss } }, { id: 'u8', home: 'lodger', deg: 27, r: 61.6, y: U, turn: -.04, colors: { roof: C.slate, wall: '#efd9c0' } }, { id: 'u9', home: 'fisher', deg: 36, r: 61, y: U, turn: .05, smoke: 1, colors: { roof: C.brick } }, { id: 'u10', home: 'tall', deg: 45, r: 61.4, y: U, turn: 0, colors: { roof: C.slate, door: '#66804d' } }, { id: 'u11', home: 'weaver', deg: 54, r: 61, y: U, turn: -.08 },
 ];
 // ---------- sculpted houses (js/data/packVillage.js): name, angle, meters, height, turned ----------
-export const SCULPTED = [{ name: 'kiln', deg: 64, r: 27.2, y: Q, turn: 0 }, { name: 'boatbuilder', deg: -79, r: 26.6, y: Q, turn: 0 }];
+export const SCULPTED = [{ name: 'kiln', deg: 64, r: 27.2, y: Q, turn: 0 }, { name: 'boatbuilder', deg: -85, r: 26.6, y: Q, turn: 0 }];
 // ---------- the forge: a stone back room and an open workshop beside it (js/land/hoist/forge.js) ----------
-export const FORGE = { deg: -57, r: 27.4, y: Q, turn: 0, w: 11, d: 6, high: 4.2 };
+export const FORGE = { deg: -55, r: 27.4, y: Q, turn: 0, w: 11, d: 6, high: 4.2 };
+export const SEAT = [3.4, 1.75];          // the box Tess sits on, under her own sign (she sat in the post)
 // ---------- the two houses one walks into (rooms.js) ----------
-export const TAVERN_AT = { deg: -21.5, r: 45.4, y: M }, STORE_AT = { deg: 13.5, r: 27.6, y: Q };
+export const TAVERN_AT = { deg: -21.5, r: 44.8 /* room to walk behind it, or whoever fell in there from the upper street got stuck */, y: M }, STORE_AT = { deg: 13.5, r: 27.6, y: Q };
 
 // ---------- things: piece, angle, meters, height, turned (degrees, on top of looking at the harbor) ----------
 const row = (n, deg, r, y, turn = 0) => ({ n, deg, r, y, turn });
@@ -77,6 +78,7 @@ export const SIGNS = [
 
 // ---------- what nobody walks through ----------
 export const place = (deg, r, turn = 0) => ({ at: at(deg, r), yaw: facing(deg) + turn });
+const TRUNK = 1.75;          // the roots run out wide at the foot of a tree: nobody stands in them
 export function townSolids() {
   const S = [];
   for (const h of HOMES_AT) { const p = place(h.deg, h.r, h.turn); for (const w of homeWalls(h.home, p.at, p.yaw)) S.push({ ...w, top: h.y + w.high, kind: 'home' }); }
@@ -89,7 +91,7 @@ export function townSolids() {
   { const c = Math.cos(FRAME.deg * DEG), s = Math.sin(FRAME.deg * DEG), [x, z] = at(FRAME.deg, FRAME.r); for (const e of [-1, 1]) S.push({ x: x + e * FRAME.half * c, z: z + e * FRAME.half * s, r: .55, slim: true, kind: 'post', top: M + FRAME.high }); }
   { // the forge: its back wall, the stone room on the left, posts, hearth and anvil
     const F = FORGE, p = place(F.deg, F.r, F.turn), c = Math.cos(p.yaw), s = Math.sin(p.yaw), put = (x, z, w, d, top, slim) => S.push({ x: p.at[0] + x * c + z * s, z: p.at[1] - x * s + z * c, w, d, yaw: p.yaw, top: F.y + top, slim, kind: 'forge' });
-    put(-3.4, -.4, 4.2, 5.2, 4.2); put(-3.4, -.4, 5, 6, 4.2, true); put(2.2, -2.9, 7, .4, 4.2); put(2.2, -2.9, 7.4, 1.1, 4.2, true); put(2.6, -2, 2.6, 1.3, 2, true); put(1.4, .5, .8, .5, 1, true); put(4.8, -.9, .7, 1.8, 1, true); for (const x of [-.8, 5.4]) put(x, 2.4, .4, .4, 4, true); }
-  for (const [deg, r, , s, kind] of TREES_AT.slice(0, 3)) { const [x, z] = at(deg, r); S.push({ x, z, r: .8 * s, slim: true, kind: 'tree' }); }
+    put(-3.4, -.4, 4.2, 5.2, 4.2); put(-3.4, -.4, 5, 6, 4.2, true); put(2.2, -2.9, 7, .4, 4.2); put(2.2, -2.9, 7.4, 1.1, 4.2, true); put(2.6, -2, 2.6, 1.3, 2, true); put(1.4, .5, .8, .5, 1, true); put(SEAT[0], SEAT[1], .7, .6, .5, true); put(4.8, -.9, .7, 1.8, 1, true); for (const x of [-.8, 5.4]) put(x, 2.4, .4, .4, 4, true); }
+  for (const [deg, r, , s, kind] of TREES_AT.slice(0, 3)) { const [x, z] = at(deg, r); S.push({ x, z, r: TRUNK * s, slim: true, kind: 'tree', top: (r > 52 ? U : M) + 5, log: {} }); }
   return S;
 }

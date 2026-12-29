@@ -29,12 +29,14 @@ function read(S, a, b) {          // between the four nearest cells, those with 
   const u = (a - S.a0) / (S.a1 - S.a0) * S.na - .5, v = (b - S.b0) / (S.b1 - S.b0) * S.nb - .5; if (u < -.5 || v < -.5 || u > S.na - .5 || v > S.nb - .5) return -99; const i = Math.min(S.na - 2, Math.max(0, Math.floor(u))), j = Math.min(S.nb - 2, Math.max(0, Math.floor(v))), f = Math.min(1, Math.max(0, u - i)), g = Math.min(1, Math.max(0, v - j)); let t = 0, w = 0;
   for (const [k, q] of [[j * S.na + i, (1 - f) * (1 - g)], [j * S.na + i + 1, f * (1 - g)], [j * S.na + S.na + i, (1 - f) * g], [j * S.na + S.na + i + 1, f * g]]) if (S.D[k] > -90) { t += S.D[k] * q; w += q; } return w > .3 ? t / w : -99;
 }
-export function createRocks(groundAt) {
+// own = the cliffs of another land: { list, kind(c, i) } (Hoist, js/zones/hoist.js), or all of its rock in Halfstorm's own way: { cliffs, scree, boulders } (HOMEISLAND, js/zones/homeIsland.js)
+export function createRocks(groundAt, own = null) {
   const CELL = 4, cells = new Map(), key = (i, j) => i * 4096 + j, all = [];
   const add = (k, m, wall, ends) => { const S = shapes[k], det = m[0] * (m[4] * m[8] - m[5] * m[7]) - m[3] * (m[1] * m[8] - m[2] * m[7]) + m[6] * (m[1] * m[5] - m[2] * m[4]), q = [m[4] * m[8] - m[7] * m[5], m[6] * m[5] - m[3] * m[8], m[3] * m[7] - m[6] * m[4], m[7] * m[2] - m[1] * m[8], m[0] * m[8] - m[6] * m[2], m[6] * m[1] - m[0] * m[7], m[1] * m[5] - m[4] * m[2], m[3] * m[2] - m[0] * m[5], m[0] * m[4] - m[3] * m[1]].map(v => v / det);
     let X0 = 1e9, X1 = -1e9, Z0 = 1e9, Z1 = -1e9, Y0 = 1e9, Y1 = -1e9; for (const a of [S.a0, S.a1]) for (const b of [S.b0, S.b1]) for (const c of wall ? [-1.2, S.hi] : [S.lo, S.hi]) { const [p, r, t] = wall ? [a, b, c] : [a, c, b], x = m[0] * p + m[3] * r + m[6] * t + m[9], y = m[1] * p + m[4] * r + m[7] * t + m[10], z = m[2] * p + m[5] * r + m[8] * t + m[11]; X0 = Math.min(X0, x); X1 = Math.max(X1, x); Y0 = Math.min(Y0, y); Y1 = Math.max(Y1, y); Z0 = Math.min(Z0, z); Z1 = Math.max(Z1, z); }
     const o = { S, ends, q, x: m[9], y: m[10], z: m[11], wall, y0: Y0, y1: Y1, box: [X0, Z0, X1, Z1], wide: wall ? Math.hypot(m[0], m[2]) : Math.hypot(m[0], m[1], m[2]) }; all.push(o); for (let i = Math.floor((X0 - .6) / CELL); i <= Math.floor((X1 + .6) / CELL); i++) for (let j = Math.floor((Z0 - .6) / CELL); j <= Math.floor((Z1 + .6) / CELL); j++) { const n = key(i, j); if (!cells.has(n)) cells.set(n, []); cells.get(n).push(o); } };
-  const next = NEW.softCliffs && neighbors(CLIFFS); CLIFFS.forEach((c, i) => add(kindOf(c, i), wallAt(c), true, next && next[i])); SCREE.forEach((c, i) => add(...screeAt(c, i), false)); BOULDERS.forEach((c, i) => add(...boulderAt(c, i, groundAt(c[0], c[1])), false));
+  if (own?.list) own.list.forEach((c, i) => add(own.kind(c, i), wallAt(c), true, NEW.softCliffs && [8.5, 8.5]));
+  else { const { cliffs = CLIFFS, scree = SCREE, boulders = BOULDERS } = own || {}, next = NEW.softCliffs && neighbors(cliffs); cliffs.forEach((c, i) => add(kindOf(c, i), wallAt(c), true, next && next[i])); scree.forEach((c, i) => add(...screeAt(c, i), false)); boulders.forEach((c, i) => add(...boulderAt(c, i, groundAt(c[0], c[1])), false)); }
   // is (x, y, z) in the rock, or nearer to it than `skin`?
   function inside(x, y, z, skin = 0) {
     const L = cells.get(key(Math.floor(x / CELL), Math.floor(z / CELL))); if (!L) return false;
@@ -52,9 +54,9 @@ export function createRocks(groundAt) {
 }
 // no feet where the drawn rock would stand in a body: a round one, from the knee to over the head
 export const BODY = { r: .36, at: [.42, .75, 1.05, 1.35, 1.65, 1.9] }, AIR = { r: .34, at: [.55, 1, 1.45, 1.8] };
-export function shutRock(H, rocks, distances) {
+export function shutRock(H, rocks, distances, shut = SHUT) {
   const mark = new Uint8Array(H.nx * H.nz); let n = 0;
   for (const o of rocks.all) { const [a, b, c, d] = o.box; for (let j = Math.max(0, Math.ceil((b - .5 - H.z0) / H.step)); j <= Math.min(H.nz - 1, (d + .5 - H.z0) / H.step); j++) for (let i = Math.max(0, Math.ceil((a - .5 - H.x0) / H.step)); i <= Math.min(H.nx - 1, (c + .5 - H.x0) / H.step); i++) { const k = j * H.nx + i; if (mark[k] || H.clear[k] < 0) continue; const x = H.x0 + i * H.step, z = H.z0 + j * H.step, y = H.ground[k]; if (BODY.at.some(h => rocks.inside(x, y + h, z, BODY.r))) { mark[k] = 1; n++; } } }
-  for (let q = 0, k = 0; q < SHUT.length; q += 2) { k += SHUT[q]; for (let e = 0; e < SHUT[q + 1]; e++) mark[k + e] = 1; k += SHUT[q + 1] - 1; }
+  for (let q = 0, k = 0; q < shut.length; q += 2) { k += shut[q]; for (let e = 0; e < shut[q + 1]; e++) mark[k + e] = 1; k += shut[q + 1] - 1; }
   const d = distances(mark, H.nx, H.nz); for (let k = 0; k < mark.length; k++) { const c = Math.sqrt(d[k]) * H.step - H.step * .6; if (c < H.clear[k]) H.clear[k] = c; } return n;
 }
