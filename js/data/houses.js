@@ -6,6 +6,8 @@
 //     x: [from, to], z: [from, to]   the middle of its outer walls, seen from its zero
 //     high: how high the walls are, walls: [{ along: 'x' | 'z', from, to, at }, ...]   outer and inner walls,
 //     doors: [{ wall: which of them, from, to, high }]   the doors to the outside
+//     round: 3.98          a round house: how far the middle of its wall is from its zero. Its four walls are quarters, x and z the box around it
+//     here: () => true     only if this says so is somebody in it: for a room with another floor above it
 //     noWeapons: true }              (js/places/calm.js: true unless it says false)
 export const HOUSE_VIEW = {
   lowest: 1.75,                     // furniture up to this height never disappears (the owner, Dec 28: the shop's counter was gone when he came close)
@@ -25,9 +27,9 @@ export const HOUSE_VIEW = {
 // a spot of the land, seen from the house
 export function toHouse(h, x, z, out = {}) { const c = Math.cos(h.turn || 0), s = Math.sin(h.turn || 0), u = x - h.at[0], v = z - h.at[1]; out.x = u * c - v * s; out.z = u * s + v * c; return out; }
 const spot = {};
-export function inHouse(h, x, z, grow = 0) { toHouse(h, x, z, spot); return spot.x > h.x[0] - grow && spot.x < h.x[1] + grow && spot.z > h.z[0] - grow && spot.z < h.z[1] + grow; }
+export function inHouse(h, x, z, grow = 0) { toHouse(h, x, z, spot); if (h.round) return Math.hypot(spot.x, spot.z) < h.round + grow; return spot.x > h.x[0] - grow && spot.x < h.x[1] + grow && spot.z > h.z[0] - grow && spot.z < h.z[1] + grow; }
 // the house somebody stands in. was = the one he stood in a moment ago
-export function houseAt(houses, x, z, was = null) { if (was && inHouse(was, x, z, HOUSE_VIEW.leave)) return was; for (const h of houses || []) if (inHouse(h, x, z)) return h; return null; }
+export function houseAt(houses, x, z, was = null) { const on = h => !h.here || h.here(); if (was && on(was) && inHouse(was, x, z, HOUSE_VIEW.leave)) return was; for (const h of houses || []) if (on(h) && inHouse(h, x, z)) return h; return null; }
 // how far the player's hand has turned the view up or down -> how far it is turned indoors
 export const pitchIn = p => { const u = Math.max(0, p + 25); return HOUSE_VIEW.low + u * HOUSE_VIEW.slope + u * u * HOUSE_VIEW.bend; };
 export const outer = (h, w) => (w.along === 'x' ? h.z : h.x).some(v => Math.abs(v - w.at) < .05);

@@ -269,6 +269,7 @@ Folder: `assets/models/blender/northland/`. Load by name with js/land/northland/
 | WashedUp_B | 1.5 x 1.5 x 1.4 | 2,724 |  | northland.glb |
 | WashedUp_C | 3.0 x 1.9 x 0.7 | 1,312 |  | northland.glb |
 | WashedUp_D | 2.2 x 1.6 x 0.8 | 2,106 |  | northland.glb |
+| room | 8.4 x 8.4 x 3.9 | 68,080 |  | room.glb |
 
 ## New Bellwake
 Big stone buildings, bridges, farm things and cliffs. Cliffs are 1 m tall and get stretched by the loader. "Far" = the simple one for the distance. The caves are carved to fit this land and are not in the list. gateOpen = the village gate in parts that move. raidBeach = the merchant's stall, a wrecked fishing boat, a barricade whole and broken, nets, rocks and a basket of rocks: for any beach. More ruins and castles: the mason's kit, tools/atelier/newvale/.
@@ -308,11 +309,11 @@ Folder: `assets/models/blender/newvale/`. Use: js/land/newvale/, numbers js/data
 | tallCfar | 1.0 x 6.2 x 1.1 | 290 |  | cliffs.glb |
 | cliffsSoft | 1.1 x 7.9 x 1.6 | 47,950 |  | cliffsSoft.glb |
 | crossing | 12.2 x 12.2 x 7.7 | 2,856 |  | crossing.glb |
-| gate | 30.7 x 11.7 x 29.8 | 12,978 | own | gate.glb |
-| gateFar | 30.6 x 11.6 x 29.7 | 1,887 | own | gate.glb |
+| gate | 31.0 x 11.7 x 29.8 | 9,197 | own | gate.glb |
+| gateFar | 30.6 x 11.6 x 29.7 | 1,368 | own | gate.glb |
 | gateStand | 30.7 x 27.0 x 29.8 | 8,749 |  | gateOpen.glb |
 | gateStandFar | 30.6 x 26.9 x 29.7 | 1,394 |  | gateOpen.glb |
-| gateStreet | 9.2 x 4.5 x 20.3 | 7,544 |  | gateOpen.glb |
+| gateStreet | 9.2 x 1.6 x 20.3 | 2,798 |  | gateOpen.glb |
 | gateWeights | 17.3 x 2.6 x 2.6 | 776 |  | gateOpen.glb |
 | grotto | 137.9 x 177.3 x 61.8 | 66,164 |  | grotto.glb |
 | keep | 73.3 x 44.8 x 76.8 | 47,081 | own | keep.glb |

@@ -2,6 +2,14 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2026-12-29 (evening) - Claude (Opus 5.6): Nolan's room in the broken lighthouse, on main, off (`lightRoom`)
+- **New:** ChatGPT's room (9 of 10) behind the real door, one walks in. The door stands open while he is outside and shuts behind him. The room lies under the platform with the lamp, the stair above works as before. docs/NORTHLAND.md, "The room".
+- **Changed on his file:** 11.6 MB to 2.2 MB, 114 pieces drawn as 2, walls a little narrower at the top so they stay in the tower, 12 scratched days became 62. Original on `originals`, startisland/room/.
+- **Shared files touched:** js/land/tunnels.js (`more`), js/data/houses.js (`round`, `here`), js/house/indoors.js (`around`). Nothing changes where a land doesn't use them.
+- **Checked by script:** in and out, 160 runs and jumps, camera all the way around, stair and lamp, also with `cleanFalls` and `nolan`; the island's own walking test without the switch; built too late 4, the Bag's, as before; no errors.
+- **Not checked:** a person, a controller, real FPS.
+- **Next:** his walk (top of docs/TEST_LINKS.md). Then the rest of step 2, the beauty outside.
+
 ## 2026-12-29 (evening) - Claude (Opus 5.6): the Hauler's new body, on main, ON (`newHauler`, his go)
 - **New:** ChatGPT's second Hauler in place of the first, in the village attack and the new Keep. Own skeleton with fingers, coat tails and shoulders, all twelve moves carried over, the slam now reaches the ground. 51 MB to 0.9 MB, about 15,000 triangles (the first had 9,800). docs/RAIDERS.md. Back: `&old=newHauler`. Original on `originals`, raiders/Hauler_v2.glb.
 - **Checked:** pictures of his moves, both places load him without errors, the rope scene up to Tess on the wall.

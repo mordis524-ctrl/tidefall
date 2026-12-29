@@ -35,6 +35,15 @@ What happens here: the story document, "The three days on the island" and "The N
 
 **For any land since today:** `createRocks`, `createCliffs` and `walledBy` take a land's own list of cliffs, `rockColors` its own rock colors.
 
+## The room (switch `lightRoom`, off, waits for the owner; Dec 29)
+Nolan's room behind the door of the lighthouse, sculpted by ChatGPT. Turns on `homeIsland` and `townCalm`. **9 out of 10** as a model, 8.8 in the game.
+- **Rules:** js/data/land/northland/room.js: walls, furniture, the way through the door. The room lies under the platform with the lamp, so it is a second floor like a cave (`more` in js/land/tunnels.js; `lift.hero.under` = he is in the room). Whoever puts him in there by script sets `lift.under = true` first, `&spot=room` does.
+- **Pictures:** js/land/northland/room.js. Two drawings for 114 pieces. Camera, dark outside and empty hands: js/house/, now also for round houses (`round`, `here`, `around` in js/data/houses.js). The tower's stone goes together with the ceiling. Light, tint, sky and sea in the windows: `ROOMLOOK` in js/data/land/northland/colors.js.
+- **The lamps** hang in the group `nl:room`: never hide the group, or every paint of the island is built again.
+- **Changed on ChatGPT's file** (tools/atelier/packs/lighthouseRoom.mjs): 11.6 MB to 2.2 MB, walls lean in a little at the top (they stood 13 cm out of the tower), 12 scratched days became 62, because Nolan has lost count. Original: branch `originals`, startisland/room/.
+- **Check:** `node tools/open/lightRoom.mjs`: in and out, 160 runs and jumps at walls and furniture, the camera all the way around, the stair and the lamp above as before.
+- **Weak:** nothing in it can be used yet (bed, chest, stove). No windows on the outside of the tower where the room has some. The ceiling is only seen from the door.
+
 ## Checks
 `WALK=1 node tools/open/homeIsland.mjs <folder>`: every way on foot, the stair up, around the lamp and down, 400 pushes and jumps against rocks, arch and lighthouse: nobody inside, nobody stuck. `tools/speed/built.mjs`: only the Bag's four late ones. 676,000 triangles in the heaviest view (655,000 before the new walls). Halfstorm compared before and after, the same to the last number.
 **Not checked:** real FPS, a controller, a person.

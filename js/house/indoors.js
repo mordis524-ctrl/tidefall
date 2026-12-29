@@ -17,7 +17,7 @@ export function createIndoors(O, solid) {
   function clear(h) { const c = O.rig.out; for (let i = 1; i <= 14; i++) { const k = i / 14, y = c.y - h.foot; if (inHouse(h, P.x + (c.x - P.x) * k, P.z + (c.z - P.z) * k, V.free) && (1 - k) * 1.4 + y * k < h.high + 3.6) return false; } return true; }
   // at a door on the way in, the camera out in the open: its walls don't pull at the camera any more, a moment before he is inside
   function atDoor() {
-    for (const h of houses) for (const d of h.doors || []) { const w = h.walls[d.wall], m = (d.from + d.to) / 2; toHouse(h, P.x, P.z, me); if (Math.hypot(me.x - (w.along === 'x' ? m : w.at), me.z - (w.along === 'x' ? w.at : m)) > V.door) continue;
+    for (const h of houses) for (const d of h.doors || []) { if (h.here && O.lift.heroY > h.foot + 3) continue;/* he stands on the floor above */ const w = h.walls[d.wall], m = (d.from + d.to) / 2; toHouse(h, P.x, P.z, me); if (Math.hypot(me.x - (w.along === 'x' ? m : w.at), me.z - (w.along === 'x' ? w.at : m)) > V.door) continue;
       const a = O.rig.yaw * Math.PI / 180, far = Math.cos(O.rig.out.pitch * Math.PI / 180) * O.rig.out.dist; if (![.35, .7, 1].some(k => inHouse(h, P.x - Math.sin(a) * far * k, P.z + Math.cos(a) * far * k, .35))) return h; } return null;
   }
   return {
@@ -28,7 +28,7 @@ export function createIndoors(O, solid) {
       door = open ? null : atDoor(); room = snap ? (here ? 1 : 0) : room + ((here ? 1 : 0) - room) * (1 - Math.exp(-d * V.settle)); if (Math.abs(room - (here ? 1 : 0)) < .002) room = here ? 1 : 0;
     },
     // how high things are for the camera: in the house only its floor counts
-    height(x, z, y) { if (here) return here.foot - .05; const h = open || door; if (h && inHouse(h, x, z, 1.2)) return h.foot - .05; return solid(x, z, y); },
+    height(x, z, y) { if (here) return here.foot - .05; const h = open || door; if (h && inHouse(h, x, z, h.around ?? 1.2)) return h.foot - .05; return solid(x, z, y); },
     // after it is placed: what stands in the way
     look(d) {
       const c = O.rig.out; for (const h of houses) {

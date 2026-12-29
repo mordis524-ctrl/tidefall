@@ -4,10 +4,11 @@ import { towerGround } from '../data/land/northland/tower.js';
 import { CLIFFS, SCREE } from '../data/land/northland/rocks.js';
 import { bakeHeights, distances, inPoly } from '../land/heights.js';
 import { createRocks, shutRock } from '../land/newvale/rockSolid.js';
+import { withRoom } from '../data/land/northland/room.js'; import { NEW } from '../data/newLooks.js';          // LIGHTROOM
 import { ZONE_LOOKS } from '../data/zoneLooks.js';
 
-const H = bakeHeights(land), rocks = createRocks(H.groundAt, { cliffs: CLIFFS, scree: SCREE, boulders: [] }), me = { hero: null };
-shutRock(H, rocks, distances, []); towerGround(H); H.rocks = rocks; H.tunnels = { at: () => null };          // the tower last: its stair is nobody's cliff
+const bare = bakeHeights(land), rocks = createRocks(bare.groundAt, { cliffs: CLIFFS, scree: SCREE, boulders: [] }), me = { hero: null };
+shutRock(bare, rocks, distances, []); towerGround(bare); bare.rocks = rocks; bare.tunnels = { at: () => null }; const H = NEW.lightRoom ? withRoom(bare, land, me) : bare;          // the tower last: its stair is nobody's cliff
 ZONE_LOOKS.homeIsland = land.look;
 const regionAt = (x, z) => land.regions.find(r => inPoly(x, z, r.poly)) || land.regions.at(-1);
 export const homeIsland = {

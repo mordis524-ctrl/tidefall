@@ -148,6 +148,7 @@ export const NEW = {
   keepCrew: false,      // KEEPCREW: the Captain's crew (Table Boy, Cook, Harpooner, Hauler) in the halls of the new Drowned Keep instead of sailors, skeletons, gunners and crabs (js/runs/deep/crew.js, waves in js/data/dungeons/newKeep.js, docs/RAIDERS.md). Turns on newKeep. In the demo: &new=nearAll,keepDress,keepCrew elsewhere
   softCliffs: false,    // SOFTCLIFFS: walls of rock with a dark foot, a lit brow and cracks, and ground that climbs into them, stones and ferns at their feet: Halfstorm, Hoist, the Dandledown (js/land/softCliffs.js, numbers js/data/softCliffs.js, docs/SOFT_CLIFFS.md). Not in nearAll. Waits for the owner: &new=nearAll,softCliffs
   nearFoes: false,      // NEARFOES: Clockmane, the Pick-Me-Not and the small creatures of the Dandledown for the camera behind the hero: no black line around the big ones, new paint for Clockmane, a thin line in their own dark color around the small ones (js/fx/nearFoes.js, numbers js/data/nearFoes.js). Waits for the owner: &new=openCamera,nearFoes
+  lightRoom: false,     // LIGHTROOM: Nolan's room inside the broken lighthouse, one walks in through its door (js/data/land/northland/room.js, js/land/northland/room.js, docs/NORTHLAND.md). Turns on homeIsland and townCalm. Waits for the owner: ?play&zone=homeIsland&lvl=1&new=nearAll,packHits,lowBlade,lightRoom&spot=room
   cleanFalls: false,    // CLEANFALLS: a jump never pulls him around any more: he steps up onto low things, stands on rocks, slides down steep ones, and goes over an edge without a hitch (js/openCamera/clean.js, numbers js/data/cleanFalls.js, docs/OPEN_CAMERA.md). Every land and the new Keep. Not in nearAll. Waits for the owner: &new=nearAll,cleanFalls
   newScreens: false,    // SCREENS: the fight screen that fades while exploring, and the full-screen Bag with the hero standing big, both for the camera behind the hero (js/screens/, numbers and words js/data/newScreens.js, docs/NEW_SCREENS.md). Turns on glassTide and dangerMarks. In nearAll (through stillWater) and in the demo since Dec 28, his yes
   controller: false,    // play with a controller (js/data/controller.js, js/controls/pad*.js)
@@ -181,7 +182,8 @@ export const NEW = {
   if (NEW.nearAll) NEW.openCamera = NEW.nearWarrior = NEW.nearFoes = NEW.nearBloom = NEW.clearBlows = NEW.dangerMarks = NEW.openKeep = NEW.captainNear = NEW.stillWater = true;
   if (NEW.nolan) NEW.openCamera = NEW.nearWarrior = true;   // NOLAN: he moves like the Warrior of that camera
   if (NEW.villageHomes || NEW.playerBoat || NEW.tavernRoom) NEW.newBellwake = true;   // HOMES, OWNBOAT
-  if (NEW.tavernRoom || NEW.hoist) NEW.townCalm = true;   // TOWNCALM
+  if (NEW.lightRoom) NEW.homeIsland = true;   // LIGHTROOM
+  if (NEW.tavernRoom || NEW.hoist || NEW.lightRoom) NEW.townCalm = true;   // TOWNCALM
   if (P.has('coop')) NEW.villageRaid = false; if (NEW.villageRaid) NEW.newBellwake = true;   // RAID: alone only, for now
   if (NEW.hoist) NEW.newBellwake = true;   // HOIST: its quests lead out to the mill, the forest and the castle road
   if (NEW.keepDress || NEW.keepCrew) NEW.newKeep = true;   // KEEPDRESS (stands before the line that decides about newKeep)
