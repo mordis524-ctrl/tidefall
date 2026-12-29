@@ -7,7 +7,7 @@ import { WOOD } from '../../data/land/hoist/look.js';
 import { known } from '../../fame/rules.js';
 import { tinted } from './streets.js';
 const bare = g => { if (g.attributes.uv) g.deleteAttribute('uv'); return g; }, box = (w, h, d, c, x = 0, y = 0, z = 0) => bare(tinted(new THREE.BoxGeometry(w, h, d), c)).translate(x, y, z), cyl = (a, b, h, c, x = 0, y = 0, z = 0, n = 12) => bare(tinted(new THREE.CylinderGeometry(a, b, h, n), c)).translate(x, y, z);
-export function createTales({ root, H, rooms, streets, ropes }) {
+export function createTales({ root, H, rooms, streets, ropes, player }) {
   const paint = new THREE.MeshLambertMaterial({ vertexColors: true }), show = (list, to = root, name = 'tale') => { const o = new THREE.Mesh(mergeGeometries(list), paint); o.castShadow = o.receiveShadow = true; o.userData.painted = true; o.name = 'nv:' + name; to.add(o); return o; };
   // a place set for company: a cloth, a plate, a cup, a fork, a stub of candle
   const setting = () => [box(.95, .02, .62, '#e9dcc0', 0, .01), cyl(.2, .15, .03, '#dfe6ea', 0, .035), cyl(.12, .12, .02, '#c98a52', .01, .055), cyl(.055, .045, .13, '#8a9aa6', .3, .08, -.1), box(.02, .012, .22, '#b9c2c8', -.28, .03), cyl(.03, .035, .1, '#f4ead2', .34, .07, .17), cyl(.012, .02, .05, '#ffcf6a', .34, .145, .17)];
@@ -25,7 +25,7 @@ export function createTales({ root, H, rooms, streets, ropes }) {
   const rope = (x, n, c, c2, long, thick) => { const L = [cyl(thick, thick, long, c, x, R.h - .3 - long / 2, .1, 8)]; for (let i = 0; i < n; i++) { const y = R.h - .55 - i * (long - .5) / Math.max(n - 1, 1) * (n < 7 ? n / 7 : 1), s = thick * (1.9 + .5 * Math.sin(i * 2.7)); L.push(bare(tinted(new THREE.TorusKnotGeometry(s, thick * .75, 28, 6, 2, 3), i % 3 ? c : c2)).rotateY(i).translate(x, y, .13)); } L.push(cyl(thick * 1.6, thick * .5, .22, c2, x, R.h - .3 - long - .08, .1, 7)); return L.map(g => g.index ? g : idx(g)); };
   show([box(R.w, .16, .12, WOOD.dark, 0, R.h - .2, .04), box(R.w + .2, 2.7, .05, '#8a6a4c', 0, R.h - 1.62, 0), ...[-.85, .1, .85].map(x => cyl(.045, .045, .3, '#74708a', x, R.h - .24, .12, 8).rotateX(0))].map(g => g.index ? g : idx(g)), wall, 'ropeWall'); show(rope(-.8, 16, '#3d5552', '#2a3f44', 2.45, .05), wall, 'captainRope');
   function tie(n) { if (n === knots) return; knots = n; mine?.geometry.dispose(); mine?.removeFromParent(); mine = show(rope(.75, n, '#d8b98a', '#e8705a', Math.min(2.3, .9 + n * .13), .045), wall, 'yourRope'); }
-  const [rx, rz] = spin(TAVERN, R.x, R.z + .9); let ray = false, first = true;
+  const [rx, rz] = spin(TAVERN, R.x, R.z + .9); let ray = false, first = true, waved = 0;
   return {
     exits: [
       { at: at(STREET.deg, STREET.exit), far: 4.2, up: 1.5, text: 'Go out to Halfstorm', zone: 'newBellwake', spot: 'village', name: 'Halfstorm', when: () => ropes.up < .02 },
@@ -37,6 +37,8 @@ export function createTales({ root, H, rooms, streets, ropes }) {
       const q = id => hero.quests?.[id], w = q('hoist.welcome'), j = q('hoist.joan'), step = j && !j.out ? j.step : null, picked = hero.story.picks || {}, home = !!hero.scaling?.beaten?.drownedKeep?.length; streets.coals.value += ((home ? 1 : 0) - streets.coals.value) * (first ? 1 : .2); first = false;
       const party = !hero.story.done['hoist.party'] && (!w || !w.out && ['start', 'party', 'trudy'].includes(w.step)); if (party && !town.held) town.hold(19.3, 20.3); else if (!party && town.held && step !== 'see') town.hold(null);
       if (step === 'see' && !town.held) town.hold(town.clock.hour, town.clock.hour + .01); const night = town.clock.hour >= 21.95 || town.clock.hour < 5, sets = picked['hoist.joan'] !== 'told' && picked['hoist.joan'] !== 'moved' && !!hero.story.done['hoist.boat']; plate.visible = sets && night; boards.visible = picked['hoist.joan'] === 'told'; table.visible = picked['hoist.joan'] === 'moved'; lamp.visible = glow.visible = town.clock.hour >= 18.5 || town.clock.hour < 6;
+      // the first evening: Ike looks at him and waves until somebody has talked to him (it said so in the corner, but he only stood there)
+      const ike = town.bodies?.get('ike'), P = player.position; if (ike && !ike.walking && (!w || !w.out && w.step === 'start') && Math.hypot(ike.root.position.x - P.x, ike.root.position.z - P.z) < 34) { ike.look(P.x, P.z); if (!ike.g && performance.now() > waved) { waved = performance.now() + 4200; ike.gesture('wave', 2.6); } }
       const r = town.bodies?.get('ray'); if (r) { if (step === 'see' && !ray) { ray = true; r.deep = 2.1; r.sink = 0; } if (step !== 'see') ray = false; } town.hush = step === 'see' || step === 'watch'; tie(known(hero, 'hoist').length);
     },
   };

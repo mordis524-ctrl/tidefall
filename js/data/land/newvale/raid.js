@@ -14,7 +14,7 @@ export const RAID = {
   level: 4,                                        // below that the beach stays quiet
   at: [-160, 160], start: [-164, 160], near: 21,   // coming this close to the middle starts it. start = where the hero stands (again)
   foes: { tableBoy: 4, cook: 4, harpooner: 4, hauler: 5 },          // their levels
-  xp: 400,                                         // altogether: what the crew gives, and the rest of it when it is won
+  xp: 620,                                         // altogether: what the crew gives, and the rest of it when it is won
   weapon: ['rare', 5], loot: { gold: [30, 45], stones: 2, potions: 2 },
   walk: 1.05,                                      // how fast they come out of the sea, m/s
 };
@@ -45,7 +45,7 @@ export const HELP = {
 };
 
 // ---------- what stands on the beach ----------
-export const STALL = { at: [-119.5, 163.5], yaw: .12, size: 1.12 }, WRECK = { at: [72, 177], yaw: -.55, size: 1.35 };
+export const STALL = { at: [-127.5, 155], yaw: -.187, size: 1.12 } /* beside the road, its counter to the road: the whole way over the bridge is open (his playtest, Dec 28) */, WRECK = { at: [72, 177], yaw: -.55, size: 1.35 };
 // the villagers' defense: whole pieces of it, turned to the sea. The Hauler goes straight through `breaks`
 export const BARRICADES = [{ id: 'west', at: [-180.7, 172.0], yaw: .16 }, { id: 'mid', at: [-172.4, 173.6], yaw: .02, breaks: true }, { id: 'east', at: [-164.1, 172.4], yaw: -.22 }], BARRICADE = { size: 1.35, w: 3.05, d: 1.05, top: 1.8 };
 export const HUNG = [[-12.6, 5.5, 1.75], [12.9, 5.5, 1.75]], BASKETS = [[11.9, -1.9], [-12.4, -2.0]], PILES = [[14.4, .15], [-14.7, -.7], [10.2, -.6]], LAMPS = [[11.4, -.2], [-10.7, .1], [15.0, -2.6], [-14.9, -2.3]];

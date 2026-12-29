@@ -6,10 +6,10 @@ import { createPackPeople } from '../packs/people.js';
 import { POSES, SITS } from './poses.js';
 const LIMIT = 1.15, clamp = (v, a) => Math.max(-a, Math.min(a, v)), wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 export async function createBodies({ scene, people }) {
-  const pack = await createPackPeople({ scene, people: people.map(p => ({ look: p.look, set: p.set, size: p.size || 1, head: p.head, alive: true, pace: p.quick || 1 })) }), byId = new Map(); let turn = 0;
+  const pack = await createPackPeople({ scene, ink: false /* no black outline, near or far (the owner, Dec 28) */, people: people.map(p => ({ look: p.look, set: p.set, size: p.size || 1, head: p.head, alive: true, pace: p.quick || 1 })) }), byId = new Map(); let turn = 0;
   pack.list.forEach((b, i) => {
     const p = people[i], me = { id: p.id, p, root: b.root, body: b.body, walking: false, t: i * 1.7, name: '', k: 0, was: '', g: null, gk: 0, gt: 0, at: null, yaw: 0, pitch: 0, off: [0, 0, 0], want: [0, 0, 0], up: 0, vy: 0, far: false, sink: 0, deep: 0, idle: b.def.idle === 'arms' ? 'arms' : 'stand' };
-    b.root.name = 'folk:' + p.id; b.root.traverse(o => { if (o.isMesh) o.userData.folk = p.id; }); const ink = []; b.root.traverse(o => { if (o.userData.ol || /ink|outline/i.test(o.name || '')) ink.push(o); });
+    b.root.name = 'folk:' + p.id; b.root.traverse(o => { if (o.isMesh) o.userData.folk = p.id; });
     me.walk = on => { me.walking = on; }; me.pose = n => { if (n !== me.name) { me.was = me.name; me.name = n || ''; } }; me.gesture = (n, s = 2) => { me.g = n; me.gt = s; }; me.look = (x, z) => { me.at = x === null || x === undefined ? null : [x, z]; };
     me.seat = (d, y = 0, shift = false) => { me.want = d ? [d[0], y, d[1]] : [0, 0, 0]; me.shift = shift; }; /* shift: he only stands somewhere the ground doesn't say, on steps down in the water */ me.show = on => { b.body.visible = on; }; me.hop = (v = 3.4) => { if (me.up <= 0) me.vy = v; }; me.say = on => { me.talking = on; };
     const tmp = new T.Vector3();
@@ -18,7 +18,7 @@ export async function createBodies({ scene, people }) {
       if (Math.abs(me.yaw) > .01) { bend(B.neck, 0, 1, 0, me.yaw * .4); bend(B.head, 0, 1, 0, me.yaw * .6); } if (Math.abs(me.pitch) > .01) bend(B.head, 1, 0, 0, me.pitch); void tmp;
     };
     me.step = (dt, eye) => {
-      me.t += dt; const d = Math.hypot(b.root.position.x - eye.x, b.root.position.z - eye.z), on = !!me.name && !me.walking, sits = on && SITS.has(me.name); me.far = d > 26; for (const o of ink) o.visible = d < 18; if (!b.body.visible || !b.root.visible) return;
+      me.t += dt; const d = Math.hypot(b.root.position.x - eye.x, b.root.position.z - eye.z), on = !!me.name && !me.walking, sits = on && SITS.has(me.name); me.far = d > 26; if (!b.body.visible || !b.root.visible) return;
       if (me.name !== me.was && me.was) { me.k -= dt * 5; if (me.k <= 0) { me.k = 0; me.was = me.name; } } else { me.was = me.name; me.k += ((on || me.name === 'push' ? 1 : 0) - me.k) * Math.min(1, dt * 6); } me.gk += ((me.gt > 0 ? 1 : 0) - me.gk) * Math.min(1, dt * 9); if (me.gt > 0) me.gt -= dt; else if (me.gk < .02) me.g = null;
       b.sitting = sits; b.play(me.walking || me.name === 'push' ? 'walk' : me.talking ? 'talk' : on && !['think'].includes(me.name) ? 'stand' : me.idle);
       let yaw = 0, pitch = 0; if (me.at) { const a = wrap(Math.atan2(me.at[0] - b.root.position.x, me.at[1] - b.root.position.z) - b.root.rotation.y); if (Math.abs(a) < 2.2) { yaw = clamp(a, LIMIT); if (p.child) pitch = -.28; } } me.yaw += (yaw - me.yaw) * Math.min(1, dt * 5); me.pitch += (pitch - me.pitch) * Math.min(1, dt * 5);

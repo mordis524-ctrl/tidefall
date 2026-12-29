@@ -17,7 +17,7 @@ const inCap = (x, y, z) => TALL.some(c => { const d = Math.hypot(x - c.x, z - c.
 export function createNear({ land, H, lift }) {
   const base = createSolid({ land: { plants: [], solids: [] }, H }), CELL = 8, cells = new Map(), key = (x, z) => Math.floor(x / CELL) * 4096 + Math.floor(z / CELL);
   const put = (o, r) => { for (let i = Math.floor((o.x - r) / CELL); i <= Math.floor((o.x + r) / CELL); i++) for (let j = Math.floor((o.z - r) / CELL); j <= Math.floor((o.z + r) / CELL); j++) { const k = i * 4096 + j; if (!cells.has(k)) cells.set(k, { walls: [], tops: [] }); cells.get(k)[o.tree ? 'tops' : 'walls'].push(o); } };
-  for (const s of land.solids) if (!s.slim) put({ ...s, c: Math.cos(s.yaw || 0), s: Math.sin(s.yaw || 0) }, (s.r || Math.hypot(s.w, s.d) / 2) + 1);
+  for (const s of land.solids) if (!s.slim || s.log) put({ ...s, c: Math.cos(s.yaw || 0), s: Math.sin(s.yaw || 0) }, (s.r || Math.hypot(s.w, s.d) / 2) + 1);
   for (const b of BRIDGES) for (const e of [-1, 1]) { const dx = b.b[0] - b.a[0], dz = b.b[1] - b.a[1], l = Math.hypot(dx, dz), yaw = Math.atan2(-dz, dx), o = e * (b.w / 2 - .1); put({ x: (b.a[0] + b.b[0]) / 2 - dz / l * o, z: (b.a[1] + b.b[1]) / 2 + dx / l * o, w: l, d: .4, top: Math.max(...b.h) + .85, c: Math.cos(yaw), s: Math.sin(yaw) }, l / 2 + 1); }          // the railings: only the camera minds them
   for (const p of land.plants) { const T = TREES[p.kind]; put({ tree: true, x: p.x, z: p.z, r: T.wide * p.s, lo: p.y + T.clear * p.s - .5, hi: p.y + T.tall * p.s + .6, trunk: T.trunk * p.s + .35 }, T.wide * p.s + .5); }
   function solid(x, z, under, y = null) {
@@ -28,7 +28,7 @@ export function createNear({ land, H, lift }) {
     if (g < .45) g = .45;          // the sea
     const L = cells.get(key(x, z));
     if (L) {
-      for (const o of L.walls) { let d; if (o.r) d = Math.hypot(x - o.x, z - o.z) - o.r; else { const dx = x - o.x, dz = z - o.z; d = Math.max(Math.abs(dx * o.c - dz * o.s) - o.w / 2, Math.abs(dx * o.s + dz * o.c) - o.d / 2); } if (d < SKIN && o.top > g) g = o.top; }
+      for (const o of L.walls) { if (o.log && (y !== null || o.log.gone)) continue;/* a fallen tree: only whoever comes down on it is stopped, the camera isn't */ let d; if (o.r) d = Math.hypot(x - o.x, z - o.z) - o.r; else { const dx = x - o.x, dz = z - o.z; d = Math.max(Math.abs(dx * o.c - dz * o.s) - o.w / 2, Math.abs(dx * o.s + dz * o.c) - o.d / 2); } if (d < SKIN && o.top > g) g = o.top; }
       if (y !== null) for (const o of L.tops) if (y > o.lo && y < o.hi) { const d = Math.hypot(x - o.x, z - o.z) / o.r, mid = (o.lo + o.hi) / 2; if (d < 1 && Math.abs(y - mid) < (o.hi - o.lo) / 2 * Math.sqrt(1.1 - d * d)) return y + 1; }
     }
     if (y !== null && g < y + 1 && (base.stone(x, z, y) || H.rocks.inside(x, y, z, .22))) return y + 1; return g;          // the cliffs exactly as they are drawn (rockSolid.js), the rims of the caves as learned

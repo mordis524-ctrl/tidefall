@@ -14,8 +14,9 @@ import { NEW } from './tonight.js';   // STORY
 // first (UNLOCK, Dec 23, only with the switch `abilityUnlocks`): XP for the first three levels, so a new hero has all four
 //   abilities before the Captain: level 2 in the first room, 3 in the second, 4 by the elite room (checked over 3,000 shuffled runs
 //   with tools/check-unlocks.mjs). From level 4 on every level costs what it always did.
-// demo (EVERSHORE, only with the switch `evershore`): level 4 after four or five fights out in the meadow, about 5 after the village, 6 on the way into the Keep or in its first halls, 8 at its end
-export const XP_CURVE = { base: 400, perLevel2: 44, cap: 40, first: { 1: 130, 2: 220, 3: 300 }, demo: { 1: 80, 2: 140, 3: 200, 4: 330, 5: 480, 6: 800, 7: 1300, 8: 1900, 9: 2600 } };
+// demo (EVERSHORE, only with the switch `evershore`; slower since his playtest of Dec 28): level 4 after 12 to 15 fights (a fight = one camp), 5 when the village is won,
+//   about 7 at the end of the Keep. Its enemies stand at the hero's own level. Check: node tools/evershore/levels.mjs
+export const XP_CURVE = { base: 400, perLevel2: 44, cap: 40, first: { 1: 130, 2: 220, 3: 300 }, demo: { 1: 220, 2: 380, 3: 580, 4: 620, 5: 900, 6: 1250, 7: 1700, 8: 2300, 9: 3100 } };
 
 // ---------- enemy level ----------
 // An enemy is the hero's level, never below its zone's floor. Bosses have their own floor (zone floor + boss).
@@ -45,6 +46,9 @@ export const ENEMY_GROWTH = {
   dmgPerLevel: .06,
   room: { hp: .08, dmg: .08 },
 };
+
+// EVERSHORE (his playtest of Dec 28): every ordinary enemy of the demo has this much more health and damage. Bosses and people with a name of their own (`named`) don't, nor whoever says `soft`.
+export const DEMO_FOES = { hp: 1.5, dmg: 1.35 };
 
 // Bosses grow in their own way: js/data/bossRules.js.
 

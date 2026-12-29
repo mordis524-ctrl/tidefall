@@ -11,7 +11,7 @@ export const VALE_FOES = {
   rotjaw: { ...own, name: 'Rotjaw', like: 'crab', tough: .95, bite: .95, tall: .95, size: 1.4, kbMul: .3, spd: [2.0, 2.4], xp: 30 },
   cur: { ...own, name: 'Cur', like: 'crab', tough: 1.35, bite: 1.05, tall: 1.8, size: 1.5, kbMul: .4, spd: [3.6, 4.1], atkCd: 1.4, xp: 44 },
   // rare, worth about a level early on, and it only wants to get away
-  pearl: { ...own, name: 'Pearl Pincher', like: 'sailor', tough: .9, bite: 0, tall: .7, size: .8, spd: [4.3, 4.6], xp: 250, noRare: true },
+  pearl: { ...own, name: 'Pearl Pincher', like: 'sailor', tough: .9, bite: 0, tall: .7, size: .8, spd: [4.3, 4.6], xp: 250, noRare: true, soft: true },
 };
 export const valeFoes = list => foesOf(VALE_FOES, list);
 

@@ -1,4 +1,4 @@
-// DANGER MARKS (switch `dangerMarks`): the tide seal by the names of elites, rares and bosses. It says how dangerous he is FOR YOU.
+// DANGER MARKS (switch `dangerMarks`): a skull by the names of bosses, a small kite by those of elites and rares. It says how dangerous he is FOR YOU.
 // A NEW LAND ADDS ITS BOSSES LIKE THIS (nothing else to do: marks, map, "come back later" and the healing moment then work by themselves):
 //   1. One row in PLACES: { id, zone, name, at: [x, z], level: 34 }. Import positions and levels from your own data file, don't copy them.
 //   2. He grows with the hero? `rises: true` instead of `level` (never below the zone's floor), and `min: 30` if he never stands lower than that.
@@ -17,7 +17,7 @@ export const GAPS = { fair: 2, risky: 5 };   // up to 2 above you = a fair fight
 // ---------- colors: light, body, dark, and the wave inside. The shape says it too (js/marks/markArt.js) ----------
 export const SEAL = {
   ink: '#0a1030',
-  fair: { light: '#ffffff', body: '#e2f4f7', dark: '#8fc3d4', wave: '#1d5c7a' },
+  fair: { light: '#ffffff', body: '#f4fafc', dark: '#8fc3d4', wave: '#1d5c7a' },
   risky: { light: '#ffd89a', body: '#ff9a2b', dark: '#c4530d', wave: '#5a1c06' },
   crushing: { light: '#ffb3a6', body: '#ff3046', dark: '#980a2c', wave: '#3b0418' },
   ready: { light: '#fff3b8', body: '#ffc832', dark: '#c27a10', wave: '#7a4206', seam: '#fffdf0' },
@@ -39,8 +39,8 @@ export const SIZES = {
 
 // ---------- OPENCAM: with the camera behind the hero ----------
 // meters: fully there up to the first, gone at the second. bigger: names' seals are this much larger than from above. hill: the ground must be this much above the line of sight before it hides somebody
-// giant: a boss's seal. He is big enough to be seen from far away, his seal only comes up while one walks toward him, not much larger than anybody else's (the owner, Dec 27)
-export const NEARBY = { elite: [34, 46], boss: [36, 48], plain: [20, 27], giant: { meters: .78, least: .042, quiet: .6, quietLeast: .034 }, bigger: 1.3, hill: .6, every: .15, ease: 7, over: .55, clear: .74 /* SCREENS: a little higher, clear of his health bar */ };
+// giant: a boss's skull. He is big enough to be seen from far away. His skull and his name are small and only come up when one is really close (the owner, Dec 27 and 28)
+export const NEARBY = { elite: [34, 46], boss: [17, 24], plain: [20, 27], giant: { meters: .62, least: .034, quiet: .5, quietLeast: .028 }, bigger: 1.3, hill: .6, every: .15, ease: 7, over: .55, clear: .74 /* SCREENS: a little higher, clear of his health bar */ };
 
 // ---------- the level over everybody's head (js/marks/levels.js), only with the camera behind the hero ----------
 // meters: height of the line up close. least: never smaller than this share of the picture's height. see: there up to the first, gone at the second (meters).

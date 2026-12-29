@@ -23,7 +23,7 @@ A full redesign of the first land, made for the camera behind the hero. Switch `
 - **The road** from the boat to the castle gate: 700 m, about 90 seconds at a run.
 - **The cave** (`CAVE`): from the western strand [-246, 38] under the meadow, through a high hall, out on a ledge over the sea beside the Keep [-207, -62]. 36 m up, 38 seconds.
 - **The stream:** pond by the castle, three falls, past the mill, into the sea. Three bridges.
-- **Mistralune's walk** (`ROUTE`): 680 m, no trunk nearer than 8 m to his middle.
+- **Mistralune's walk** (`ROUTE`): 680 m, no trunk nearer than 12 m and no leaf nearer than 6.8 m to his middle.
 - **Four hiding places** (`hideWest`, `hideNorth`, `hideEast`, `hideSouth`): only the ground is shaped, chests come in step 3.
 - **The grotto** (`GROTTOCAVE`): a cavern under the castle level, walked into from the forest at [140, -121], no loading screen. A round floor with gold rings, a turquoise pool. The middle is free. **Since Dec 27: a waterfall comes down a staircase of five giant glowing mushrooms, each cap lights up where the water lands.** No crystals in here (a crystal cavern comes in another land). Parts: rock, mushrooms and water in `grotto.glb` (its own file now, `caves.glb` holds only the long cave and the hollow), made by tools/atelier/newvale/grottoCaps.py (its top line says how to rebuild). Picture js/land/newvale/grotto.js (mushrooms, they wake near the hero), grottoFall.js (water, mist, drops, spores), grottoGlow.js (the colored light: a small box of colors, no real lights), fallSound.js. Colors `GROTTOLOOK` in colors.js. Test: `node tools/open/grotto.mjs <folder>`. **The pool is no way in** (his walk, Dec 28): a hedge of mushrooms stands where the hero is stopped, the water behind it is deep blue, the falls are heavy enough that nobody looks for a path behind them.
 - **Village gate:** the village's own street, hoisted upright on ropes. It folds down one day and one walks over it. Shut.
@@ -82,7 +82,7 @@ Shown to him on Dec 26, 3 pm. **He gives his go by pasting the start text into a
 | Numbers, moves, bodies | js/data/land/newvale/foes.js. Brains js/land/foes/valeBrains.js, bodies with clips js/land/foes/valeBodies.js, how they announce a blow js/data/blows.js |
 | Peaceful ones graze, one has to hit them first | js/land/newvale/grazing.js, js/peace/. With the camera behind the hero a swing straight at one starts it (js/openCamera/fight.js) |
 | The level over everybody's head, the red claw | js/marks/levels.js, js/marks/claws.js (numbers: `LEVELS` in js/data/bossMarks.js, `CLAW`) |
-| Brasscap (level 6), Mistralune (level 10, Claude's pick, walks `ROUTE`, rests in his clearing) | js/data/land/newvale/giants.js, js/boss/halfstormGiants.js. They never start. Beaten: a tombstone calls them back |
+| Brasscap (level 6), Mistralune (level 10, Claude's pick, 15 m tall since Dec 28, walks `ROUTE`, rests in his clearing) | js/data/land/newvale/giants.js, js/boss/halfstormGiants.js. They never start. Beaten: a tombstone calls them back |
 | Orren at the gate, level 30, only wakes if one wants it | js/data/duskGuardian.js moves his places here, js/bellwake/duskGate.js (`bare`). **Still his old look and fight,** the new model is in the owner's Meshy account |
 | Six chests, only the thief leader's is guarded | js/data/land/newvale/chests.js, js/land/newvale/treasures.js |
 | Beauty pass: beach finds, dune grass, tents and fires, Brasscap's holes, fallen trunks, the court's paving, gulls, butterflies | js/data/land/newvale/dress.js, js/land/newvale/dress.js, critters.js, `paved` in flora.js |
@@ -93,7 +93,7 @@ Shown to him on Dec 26, 3 pm. **He gives his go by pasting the start text into a
 - **Levels and symbols:** a number over every enemy, elites and rares have it in their name. A boss's seal is about as big as anybody's and comes up at 48 m. The clouds were drawn over all of it (`renderOrder` 795 in sky.js), now they come before names, bars and blows (6.5).
 - **Whoever lies in hiding** has no claw and no number until he jumps out, then the claw pops up.
 - **Ordinary enemies are smoke at once**, in every land (`GONE`, `smoke` in js/land/foes/foes.js). Bosses keep their deaths.
-- **Brasscap's Long Rumble** (second half): the same ground breaks three times, half a second apart. Measured: standing 3 hits, one dodge 2, running out 0. `beats`, `beat` in js/boss/valeGiants.js.
+- **Brasscap's Long Rumble** (second half): since Dec 28 three rings that run outward from him (`rings` in js/boss/valeGiants.js).
 - **He thought the spin takes no damage. It does**, 11 blows in 30 seconds beside Brasscap, the same as standing still. Nothing was changed.
 - **Cliffs:** a piece was only a front. Now it has two sides that reach into the hill, and the turf on its ledges has blades (tools/atelier/newvale/cliffs.py). About 7 to 12% more triangles near a wall.
 - **Pond on top:** no invisible wall and no ring of earth in it any more.

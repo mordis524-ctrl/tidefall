@@ -1,6 +1,9 @@
 // THE WOODCUTTER. Planks for the boat. The easy trees stand in a ring around Mistralune's clearing. The storm threw three others down, somewhere in the forest: the third way.
 // It plays as: look for three things nobody shows you the way to, and find out what else is lying in the grass there. MORALITY (hidden): cut = dark. storm = none. gone = a little good. share = dark, a good chunk.
 export const LOGS = [{ at: [171, 71], turn: .5 }, { at: [190, 31], turn: 1.9 }, { at: [213, 79], turn: 2.7 }], TRAP = [187.4, 33.6];
+// the storm's three trees are solid from the roots to the cut, as long as they lie there: `lie.gone` = hauled away. In the log's own meters: [middle, long, thick, high]
+export const lie = { gone: false }, LOGPARTS = [[.05, 9.1, 1.24, 1.05], [-5.2, 1.7, 1.9, 1.2]];
+export const logBoxes = ground => LOGS.flatMap(({ at: [x, z], turn }) => LOGPARTS.map(([u, w, d, top]) => ({ kind: 'box', x: x + u * Math.cos(turn), z: z - u * Math.sin(turn), w, d, yaw: turn, top: ground(x, z) + top, open: true /* not in the baked grid: H.block shuts it */, slim: true, log: lie })));
 export const QUESTS = [{
   id: 'hoist.wood', name: 'Good Straight Wood', giver: 'gus', land: 'newBellwake', kind: 'side', level: 3, needs: { done: 'hoist.boat' }, tale: 'Gus knows where the best trees are. He knows a lot about that forest.',
   steps: {

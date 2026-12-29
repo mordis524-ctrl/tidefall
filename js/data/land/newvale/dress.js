@@ -14,9 +14,11 @@ export const PLACED = [
   ['drift', 48, 192, 25, 1.3], ['drift', -22, 189, 160, 1], ['drift', -92, 190, 70, 1.1], ['drift', 112, 186, 200, 1.2], ['drift', 160, 166, 120, 1], ['drift', -238, 96, 80, 1.15], ['drift', -258, 28, 10, 1.2], ['drift', -262, -24, 100, 1], ['drift', -250, 66, 45, .9], ['drift', -150, 178, 30, 1],
   ['net', 14, 187, 30, 1], ['net', -52, 186, 110, .9], ['net', -146, 171, 200, 1],
 ];
-export const BULK = { trunk: [[-1.6, 0, .5], [-.5, 0, .5], [.6, 0, .5], [1.7, 0, .45]], tent: [[0, .2, 1.35], [0, -.9, 1.1]], box: [[0, 0, .55]], fire: [[0, 0, .55]] };
+// a trunk is solid from end to end, for whoever walks and for whoever jumps on it (`log`, js/land/newvale/solid.js)
+export const TRUNK = { w: 4.4, d: 1.0, top: .92 };
+export const BULK = { tent: [[0, .2, 1.35], [0, -.9, 1.1]], box: [[0, 0, .55]], fire: [[0, 0, .55]] };
 export function dressSolids(ground) {
-  return PLACED.flatMap(([k, x, z, deg, s]) => (BULK[k] || []).map(([u, v, r]) => { const a = deg / 57.2958, c = Math.cos(a), q = Math.sin(a), X = x + (u * c + v * q) * s, Z = z + (-u * q + v * c) * s; return { kind: 'round', x: X, z: Z, r: r * s, top: ground(x, z) + (k === 'tent' ? 1.9 : .9) * s, slim: true }; }));
+  return PLACED.flatMap(([k, x, z, deg, s]) => k === 'trunk' ? [{ kind: 'box', x, z, w: TRUNK.w * s, d: TRUNK.d * s, yaw: deg / 57.2958, top: ground(x, z) + TRUNK.top * s, slim: true, log: {} }] : (BULK[k] || []).map(([u, v, r]) => { const a = deg / 57.2958, c = Math.cos(a), q = Math.sin(a), X = x + (u * c + v * q) * s, Z = z + (-u * q + v * c) * s; return { kind: 'round', x: X, z: Z, r: r * s, top: ground(x, z) + (k === 'tent' ? 1.9 : .9) * s, slim: true }; }));
 }
 // strewn by dice: kind → [how many tries, lowest, highest ground, how close to its likes, size from, to, only where the noise is above]
 const STREW = { shell: [900, .15, 2.3, 0, .55, 1.25, .42], star: [420, .1, 1.7, 0, .7, 1.2, .5], weed: [520, .7, 1.7, 0, .7, 1.4, .46], stick: [420, .6, 3.4, 0, .6, 1.2, .4], dune: [3600, 2.1, 5.6, 0, .7, 1.35, .54], stones: [420, .3, 4.5, 0, .7, 1.5, .5] };

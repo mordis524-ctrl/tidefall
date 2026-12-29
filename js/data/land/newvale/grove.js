@@ -2,6 +2,7 @@
 // One mood per place: the forest turquoise, the meadow pink with gold around the mill, the high shelf lilac and pink, the castle level pink. A big old one here and there.
 import { ground, inland, inForest, toPath, dice, ease, noise, RAMPS, STREAM, POND, BASINS, MOUTHS, COVE, CLEARING, ARENA, COURT, GROTTO, KEEPAT } from './shape.js';
 import { TREES } from './trees.js';
+import { LEAF } from './route.js';
 
 const near = (at, x, z) => Math.hypot(at[0] - x, at[1] - z), steep = (x, z, e = 1) => Math.hypot(ground(x + e, z) - ground(x - e, z), ground(x, z + e) - ground(x, z - e)) / (2 * e);
 export const BAD = 57, LOW = 6.5;          // no leaf hangs lower over the ground
@@ -17,7 +18,7 @@ export function growTrees({ roads, spots, SOLIDS, ROUTE, GIANT }) {
   const size = (x, z, s, kind) => { const K = T[kind], y = ground(x, z) - .25, most = kind === 4 ? 1.22 : 1.36; for (let again = 0; again < 4; again++) { let up = -9; for (const r of [.2, .4, .6, .8, .95, 1.05]) for (let i = 0; i < 24; i++) up = Math.max(up, ground(x + Math.sin(i * .2618) * r * K.wide * s, z + Math.cos(i * .2618) * r * K.wide * s) - y); const need = (LOW + .12 + Math.max(.25, up)) / K.clear; if (need <= s) return +s.toFixed(3); s = need + .01; if (s > most) return 0; } return 0; };
   function tree(x, z, want, kind, look, gap = 6, more = {}) {
     if (ground(x, z) > BAD) { look = dice(x, z, 71) < .5 ? 'dead' : 'ash'; if (kind !== 4) kind = dice(x, z, 72) < .62 ? 5 : 2; }          // nothing healthy grows around the castle
-    const K = T[kind], s = size(x, z, want, kind); if (!s || !free(x, z, K.trunk * s * 1.7) || steep(x, z) > .7 || steep(x, z, 2.5) > .8) return null; const y = ground(x, z); if (inTheView(x, z, y + K.tall * s, K.wide * s) || plants.some(p => near([p.x, p.z], x, z) < gap + (kind === 4 || p.kind === 4 ? 4 : 0))) return null;
+    const K = T[kind], s = size(x, z, want, kind); if (!s || !free(x, z, K.trunk * s * 1.7) || toPath(ROUTE, x, z)[0] < LEAF + K.wide * s || steep(x, z) > .7 || steep(x, z, 2.5) > .8) return null; const y = ground(x, z); if (inTheView(x, z, y + K.tall * s, K.wide * s) || plants.some(p => near([p.x, p.z], x, z) < gap + (kind === 4 || p.kind === 4 ? 4 : 0))) return null;
     const p = { x: +x.toFixed(2), z: +z.toFixed(2), y, s, kind, look, turn: dice(x, z, 7) * 6.283, ...more }; plants.push(p); solids.push({ kind: 'tree', x: p.x, z: p.z, r: K.trunk * s, slim: true }); return p;
   }
   // the ring around the clearing: the oldest ones, open only where a path or his walk comes in

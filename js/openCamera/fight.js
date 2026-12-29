@@ -18,7 +18,7 @@ export function createFight(O) {
 
   // ---------- who is meant: the one he locked on, else whoever stands where the stick points, else where he looks ----------
   function choose() {
-    if (lock) return edge(lock) < AIM.range + 2 ? lock : null; const s = moveDir(), way = s ? Math.atan2(s.x, s.z) : facing(); let best = null, least = 1e9;
+    if (lock) return edge(lock) < AIM.range + 2 && !lock.gone ? lock : null; const s = moveDir(), way = s ? Math.atan2(s.x, s.z) : facing(); let best = null, least = 1e9;
     for (const e of O.foes(AIM.range + 2)) {
       const d = Math.max(0, edge(e)), a = Math.abs(turnTo(way, angle(e))) * DEG; if (d > AIM.range || a > AIM.cone && d > AIM.near) continue;
       const v = d / AIM.range + a / AIM.cone * (d < AIM.near ? .35 : .8) - (e === mine ? AIM.hold : 0) + (e.calm ? .3 : 0); if (v < least) { least = v; best = e; }
@@ -34,7 +34,7 @@ export function createFight(O) {
   const haste = () => 1 + (st.as ?? st.gb.as ?? 0);
   // ---------- the blade meets whoever stands in its way ----------
   function land(name, power, good) {
-    const S = SWINGS[name], hits = [], way = aim ?? facing(); if (mine && alive(mine) && edge(mine) < S.reach) hits.push(mine);
+    const S = SWINGS[name], hits = [], way = aim ?? facing(); if (mine && alive(mine) && !mine.gone && edge(mine) < S.reach) hits.push(mine);
     for (const e of O.foes(S.reach + 3)) if (e !== mine && edge(e) < S.reach && (S.wide >= 180 || Math.abs(turnTo(way, angle(e))) * DEG < S.wide || far(e) < .9)) hits.push(e); hits.sort((a, b) => (b === mine) - (a === mine) || far(a) - far(b));
     O.body.cut(name, way); const dmg = st.dmg * (st.basicMul || 1) * attackScale('basic') * power * (late > 0 ? DODGE.bonus : 1); let n = 0;
     // the push goes the way the blade went: away from him, and along the cut

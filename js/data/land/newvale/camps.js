@@ -33,13 +33,17 @@ export const CAMPS = [
   { id: 'diggers', at: [174, 84], level: [3, 3], foes: n('rammer', 3), peaceful: true, r: 6 },
   { id: 'grottoWay', at: [194, -96], level: [4, 4], foes: ['rotjaw', ...n('snatcher', 2)], lurks: 'hidden', still: true, notice: 6 },
   // ---------- the high shelf, 4 to 5 ----------
-  { id: 'roadCurs', at: [44, 4], level: [4, 4], foes: n('cur', 3), notice: NOTICE.far },
-  { id: 'shelfRoad', at: [8, -39], level: [5, 5], foes: [...n('snatcher', 2), ...n('cur', 2)], notice: NOTICE.far },
-  { id: 'shelfWest', at: [-183, -24], level: [5, 5], foes: n('cur', 3), notice: NOTICE.far },
+  // no black dogs down here: they belong to the castle (his playtest, Dec 28)
+  { id: 'roadThieves', at: [44, 4], level: [4, 4], foes: [...n('snatcher', 3), 'gullet'], notice: NOTICE.far },
+  { id: 'shelfRoad', at: [8, -39], level: [5, 5], foes: [...n('snatcher', 2), ...n('rammer', 2)], notice: NOTICE.far },
+  { id: 'shelfWest', at: [-183, -24], level: [5, 5], foes: [...n('rammer', 3), 'gullet'], notice: NOTICE.far },
   { id: 'shelfEast', at: [84, -16], level: [4, 4], foes: [...n('rammer', 3), 'snatcher'], notice: NOTICE.far },
   { id: 'eastRams', at: [92, -50], level: [4, 4], foes: n('rammer', 3), peaceful: true, r: 8 },
   { id: 'leader', at: [-148, -64], level: [5, 5], foes: ['snatcher', ...n('snatcher', 3), 'gullet'], chief: true, notice: NOTICE.far, camp: 'leader', name: 'The thieves’ camp', loot: { gold: [30, 44], stones: 1, potions: 1 } },
   // ---------- by the castle, 7 to 8: few, and dangerous ----------
   { id: 'castleEast', at: [70, -172], level: [7, 7], foes: n('cur', 3), notice: NOTICE.far },
   { id: 'castleWest', at: [-64, -156], level: [8, 8], foes: n('cur', 3), notice: NOTICE.far },
+  { id: 'castleBack', at: [112, -194], level: [7, 7], foes: n('cur', 3), notice: NOTICE.far },
+  { id: 'castleYard', at: [-108, -146], level: [7, 7], foes: n('cur', 3), notice: NOTICE.far },
+  { id: 'castleEdge', at: [-136, -168], level: [8, 8], foes: n('cur', 2), notice: NOTICE.far },
 ];

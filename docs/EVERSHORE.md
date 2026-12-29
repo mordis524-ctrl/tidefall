@@ -12,7 +12,8 @@ Halfstorm in one piece, with a real saved hero: pier and opening, the island, th
 | The Keep's door on the cliff: shut until Tess has told where Hank is | js/evershore/keepDoor.js |
 | The Keep remembers rooms, doors and chests (`hero.dungeonMaps.newKeep.run`) until he has walked out of the big gate, then everybody is back | js/runs/mapGame.js `keepRun`, `lastRun`; js/runs/mapDirector.js `fresh` |
 | The line in the corner from the pier to the village, the star on the map, where "The Night After" leads out on Halfstorm | js/evershore/quests.js |
-| Levels: 4 after four or five fights, 5 after the village, 8 at the end of the Keep (`XP_CURVE.demo`) | js/data/scaling.js |
+| Levels: 4 after 12 to 15 fights (a fight = one camp), 5 after the village, about 7 at the end of the Keep (`XP_CURVE.demo`). Check: `node tools/evershore/levels.mjs` | js/data/scaling.js |
+| Ordinary enemies have 50% more health and 35% more damage than elsewhere (`DEMO_FOES`), bosses don't | js/data/scaling.js |
 | The thank-you, once for every hero, 6.5 seconds after Hank's last words | js/evershore/ending.js |
 | Name and logo: a script in index.html puts the class `evershore` on the page. The logo is the old one's own letters: `python3 tools/atelier/title/logo.py Evershore logo-evershore.webp` | index.html, css/titleScene.css |
 
@@ -25,6 +26,15 @@ Halfstorm in one piece, with a real saved hero: pier and opening, the island, th
 **The whole thing played by a script,** new hero, a new browser at every stop: `node tools/evershore/path.mjs <folder>`, with a make-believe controller `PAD=1`.
 
 **On purpose:** Trudy says "the night of the Tidefall" (the owner's words, the name of what happened, not of the game). The title card of the branch evershore-title-card is not in: ask him first. Hank being taken isn't seen in the attack, Patty and Tess tell it.
+
+## After his playtest (Dec 28, night): eleven fixes
+- **Boss symbol:** a plain solid skull, white, orange or red, small, only from about 20 m (whole game). The small diamond of elites has no horns or crack any more either.
+- **Mistralune** is 15 m tall with his finer body (`mistraluneNear`, on in the demo). All his numbers: `MISTRALUNE` in js/data/land/newvale/giants.js. No leaf within 6.8 m of his walk (`LEAF`, route.js), and in a fight he goes around the trees (`room`).
+- **Brasscap** can't be hit in the ground. Long Rumble runs outward in three rings (`rings`): one blow at most, none for whoever steps in or walks away.
+- **Black dogs** only on the castle's level, five packs. Other enemies stand in their old places.
+- **Villagers** have no outline. **Fallen trees** are solid from end to end, also for whoever jumps on them. **The beach stand** is beside the road, not on it.
+- **Ike** really waves on the first evening (js/land/hoist/tales.js). Before, only the line in the corner said so.
+- **Waits for his yes:** new first lines for Gus, Bev and Curt. He wants to go over the whole story before any other line changes.
 
 ## What is left (in this order, Dec 28, 4 pm; deadline: end of Tuesday, December 29)
 1. **He plays it,** then his fixes.

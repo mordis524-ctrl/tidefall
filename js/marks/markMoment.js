@@ -1,5 +1,5 @@
-// DANGER MARKS, the healing moment: a boss who was too strong for this hero isn't anymore. Under the boss bar the broken seal slides in, its
-// halves close, gold runs down the crack, a soft flash, a few gold flakes, "You are ready for Brasscap the Burrower", and it is gone.
+// DANGER MARKS, the healing moment: a boss who was too strong for this hero isn't anymore. Under the boss bar his red skull slides in,
+// trembles, a soft flash, it is white, with a few gold flakes, "You are ready for Brasscap the Burrower", and it is gone.
 // The fight goes on meanwhile. Times: MOMENT, words: WORDS in js/data/bossMarks.js. The pictures are painted once; after that only
 // transform and opacity change, driven by the game's own clock (a pause stops it).
 //   const M = createMoment({ sfx, host });   M.add([{ name }]);   M.update(dt, free) every frame, free = nothing is in the way
@@ -26,7 +26,7 @@ export function createMoment({ sfx, host = document.body }) {
   document.head.append(Object.assign(document.createElement('style'), { textContent: CSS }));
   const el = document.createElement('div'); el.id = 'tmReady'; el.setAttribute('role', 'status'); if (host !== document.body) el.style.cssText = 'position:absolute;top:60px;--v:.72px';
   const seal = Object.assign(document.createElement('div'), { className: 'tmSeal' }), px = 320, layer = (state, p) => { const c = sealCanvas('boss', state, px, { part: p }); seal.append(c); return c; }, div = cls => { const d = Object.assign(document.createElement('div'), { className: cls }); seal.append(d); return d; };
-  const glow = div('tmGlow'), rays = layer('ready', 'rays'), left = layer('crushing', 'left'), right = layer('crushing', 'right'), seam = layer('ready', 'seam'), gold = layer('ready', 'whole'), flash = div('tmFlash');
+  const glow = div('tmGlow'), rays = layer('ready', 'rays'), red = layer('crushing', 'whole'), gold = layer('ready', 'whole'), flash = div('tmFlash');
   const flakes = Array.from({ length: T.flakes }, (_, i) => { const f = document.createElement('i'), a = i * 2.4 + .4, far = 52 + i * 37 % 42; seal.append(f); return { f, x: Math.cos(a) * far, y: Math.sin(a) * far * .75, turn: (i % 2 ? 1 : -1) * (140 + i * 31 % 160), late: i * 17 % 10 / 70 }; });
   const words = document.createElement('p'), line = document.createTextNode(WORDS.healed), name = document.createElement('b'), more = document.createElement('em'); words.append(line, name, more); el.append(seal, words); host.append(el);
 
@@ -34,11 +34,10 @@ export function createMoment({ sfx, host = document.body }) {
   const set = (n, transform, opacity) => { n.style.transform = transform; n.style.opacity = opacity; };
   // One picture of it, `s` seconds after it began
   function show(s) {
-    const come = out(part([0, T.in], s)), go = part(T.out, s), shut = soft(part(T.shut, s)), gone = 1 - shut, run = soft(part(T.gold, s)), turn = soft(part(T.turn, s)), after = Math.max(0, s - T.turn[0]), calm = graphics.reduceFlash;
+    const come = out(part([0, T.in], s)), go = part(T.out, s), shut = soft(part(T.shut, s)), gone = 1 - shut, turn = soft(part(T.turn, s)), after = Math.max(0, s - T.turn[0]), calm = graphics.reduceFlash;
     el.style.opacity = come * (1 - go); el.style.transform = `translate(-50%,${((1 - come) * -46 - go * 24).toFixed(1)}px)`;
     const still = 1 - sat(turn * 2 - 1), shake = s > T.in && s < T.shut[1] && !graphics.reduceShake ? Math.sin(s * 70) * .7 * (s < T.shut[0] ? s / T.shut[0] : gone) : 0;
-    set(left, `translate(${(-12 * gone + shake).toFixed(2)}%,${(-3 * gone).toFixed(2)}%) rotate(${(-9 * gone).toFixed(2)}deg)`, still); set(right, `translate(${(12 * gone - shake).toFixed(2)}%,${(4 * gone).toFixed(2)}%) rotate(${(9 * gone).toFixed(2)}deg)`, still);
-    seam.style.opacity = run > 0 ? 1 : 0; seam.style.clipPath = `inset(0 0 ${((1 - run) * 88 + (run < 1 ? 6 : -10)).toFixed(1)}% 0)`;
+    set(red, `translate(${shake.toFixed(2)}%,0) scale(${(1 - .06 * shut).toFixed(3)})`, still);
     const pop = turn <= 0 ? .001 : back(part([T.turn[0], T.turn[1] + .22], s));
     set(gold, `scale(${(1 + .1 * Math.sin(Math.PI * part([T.turn[0], T.turn[1] + .3], s))).toFixed(3)})`, turn); set(rays, `scale(${Math.max(.3, pop).toFixed(3)}) rotate(${(after * 5).toFixed(1)}deg)`, turn); set(glow, `scale(${(.8 + .12 * Math.sin(after * 3)).toFixed(3)})`, turn * .9);
     const f = part([T.turn[0] - .1, T.turn[0] + .06], s) * (1 - part([T.turn[0] + .06, T.turn[1] + .35], s)); set(flash, `scale(${(.55 + .5 * turn).toFixed(3)})`, f * (calm ? .22 : .85));

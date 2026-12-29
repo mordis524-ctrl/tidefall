@@ -9,7 +9,7 @@ import {NEW,NEW_BOSS,NEW_GUARD} from '../data/newLooks.js';
 export function localStats(types,spec,heroLevel){
   const look=spec.look==='guard'?NEW.castleGuards&&NEW_GUARD[spec.base]:NEW[spec.look]&&NEW_BOSS[spec.look];   // NEW LOOKS: its own model, painted, so no color tint
   const base=look?types[spec.base]:OLD_LOOKS[spec.base]||types[spec.base],level=spec.level??enemyLevel(heroLevel,'bellwake');
-  const def={...base,hp:spec.hp??base.hp,dmg:spec.dmg??base.dmg,xp:spec.xp??base.xp};
+  const def={...base,named:true,hp:spec.hp??base.hp,dmg:spec.dmg??base.dmg,xp:spec.xp??base.xp};
   return {...def,...enemyStats(def,level,'normal',3),name:spec.name,size:spec.size??base.size,
     kbMul:spec.size?0:base.kbMul,tint:{color:spec.color,glow:{color:spec.color,strength:.58,pulse:.5,lo:.6,hi:1,rim:.38}},...(look||{})};
 }

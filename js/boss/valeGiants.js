@@ -74,16 +74,24 @@ export function patrolBrain(env,e,spec,time,own=null){
   let state='roam',seen=0,wait=G.grace,turn=0,busy=0,queue=[],fury=false,dive=null;
   const warn=marks(env);
   const hero=()=>env.player.position;
-  function calm(){cue(e,null);e.roar=0;warn.clear();queue=[];busy=0;dive=null;e.lift=0;env.bar(null);}
-  function leave(){state='home';seen=0;calm();env.toast(spec.name+' loses interest');}
+  // VALELIFE: one with `room` never walks into the crown of a tree: he goes around it, or stands. crumbs = the way he came, and the same way he goes home
+  const crumbs=[];let bend=1;
+  function go(pos,x,z,step){
+    if(!spec.room||!own?.roomAt)return stride(e,pos,x,z,step);
+    const d=Math.hypot(x-pos.x,z-pos.z);if(d<.2)return false;const to=Math.atan2(x-pos.x,z-pos.z),now=own.roomAt(pos.x,pos.z),far=Math.max(step,.5),s=Math.min(step,d);
+    for(const off of [0,.45,-.45,.9,-.9,1.35,-1.35]){const a=to+off*bend,X=pos.x+Math.sin(a)*far,Z=pos.z+Math.cos(a)*far,r=own.roomAt(X,Z);if(r<spec.room&&r<=now)continue;if(off<0)bend=-bend;pos.x+=Math.sin(a)*s;pos.z+=Math.cos(a)*s;e.face=e.face===undefined?a:e.face+Math.max(-.05,Math.min(.05,Math.atan2(Math.sin(a-e.face),Math.cos(a-e.face))));return true;}
+    return false;
+  }
+  function calm(){cue(e,null);e.roar=0;warn.clear();queue=[];busy=0;dive=null;e.lift=0;e.gone=false;env.bar(null);}
+  function leave(){state='home';bend=1;seen=0;calm();env.toast(spec.name+' loses interest');}
   let stars=0;
   function strike(move,x,z){
     // GIANTS: a star comes from the side the boss is not on, several of them from a new spot each time
-    const side=x>=e.g.position.x?1:-1,n=stars++%3,more=move.look==='moonStar'?{from:[side*[7.4,5.2,8.4][n],[9.4,9.8,9][n],[-1.6,-2.6,.4][n]]}:null;
+    const side=x>=e.g.position.x?1:-1,n=stars++%3,sky=spec.sky||1,more=move.look==='moonStar'?{from:[side*[7.4,5.2,8.4][n]*sky,[9.4,9.8,9][n]*sky,[-1.6,-2.6,.4][n]*sky]}:null;
     return warn.add(move,x,z,m=>{
       if(e.dead)return;
       const h=hero();if(!m.mark)env.sfx('reveal1');env.shake(m.mark?move.shake:.3);e.swing=.38;
-      if(move.dive){dive=null;e.lift=0;}
+      if(move.dive){dive=null;e.lift=0;e.gone=false;}
       if(caught(move,h.x-m.x,h.z-m.z)&&!env.st.jump&&!env.st.dodge)env.hurt(Math.round(e.def.dmg*move.hit));
     },spec,more);
   }
@@ -101,6 +109,7 @@ export function patrolBrain(env,e,spec,time,own=null){
       }
       return;
     }
+    if(move.at==='self'&&move.rings){strike(move,pos.x,pos.z);for(const q of move.rings)strike({...move,...q,wind:move.wind+q.later},pos.x,pos.z);busy+=move.rings.at(-1).later;return;}   // rings that run outward: painted at once, they break one after the other
     if(move.at==='self'){strike(move,pos.x,pos.z);for(let i=1;i<(move.beats||1);i++)queue.push({at:i*move.beat,move,x:pos.x,z:pos.z});busy+=((move.beats||1)-1)*(move.beat||0);return;}   // beats: the same spot again and again, longer than one dodge
     strike(move,h.x,h.z);
     for(let i=1;i<n;i++)queue.push({at:i*move.gap,move});
@@ -116,7 +125,7 @@ export function patrolBrain(env,e,spec,time,own=null){
       for(let i=queue.length-1;i>=0;i--)if((queue[i].at-=dt)<=0){const q=queue.splice(i,1)[0];strike(q.move,q.x??h.x,q.z??h.z);}
       if(dive){   // down, across, and up under the mark
         const u=Math.min(1,(dive.t+=dt)/dive.wind);
-        e.lift=-5*Math.sin(Math.PI*Math.min(1,u*1.02));
+        e.lift=-5*Math.sin(Math.PI*Math.min(1,u*1.02));if(own)e.gone=e.lift<-1.5;   // in the ground nobody can hit him (his playtest, Dec 28)
         if(dive.from&&u<G.dig.to){   // GIANTS: he is where the hump is (same pace as giantMound in js/fx/valeGiantFx.js)
           const k=Math.max(0,(u-G.dig.from)/(G.dig.to-G.dig.from)),s=k*k*(3-2*k)*.6+k*.4;
           pos.x=dive.from[0]+(dive.x-dive.from[0])*s;pos.z=dive.from[1]+(dive.z-dive.from[1])*s;
@@ -133,18 +142,19 @@ export function patrolBrain(env,e,spec,time,own=null){
         if(!move.reach||d<move.reach){turn++;wait=fury?spec.fury.pause:spec.pause;start(move,pos);return false;}
         if(wait<-2.2)turn++;   // the hero keeps away from a close-range move: go on to the next one
       }
-      return d>2.9&&stride(e,pos,h.x,h.z,spec.pace*(fury?1.25:1)*dt);
+      if(spec.room){const c=crumbs.at(-1);if(!c||dist(pos.x,pos.z,c)>2)crumbs.push([pos.x,pos.z]);}
+      return d>(spec.near||2.9)&&go(pos,h.x,h.z,spec.pace*(fury?1.25:1)*dt);
     }
     if(state==='home'){
       e.hp=Math.min(e.max,e.hp+e.max*G.mend*dt);
       if(!gone&&(spec.waits?e.hp<e.seenLow:d<G.wake)){state='fight';wait=.8;return false;}
-      e.seenLow=e.hp-.5;if(e.hp<e.max||dist(pos.x,pos.z,base())>(own?2:9))return stride(e,pos,...base(),dt*spec.pace*1.5);home=null;
+      e.seenLow=e.hp-.5;while(crumbs.length&&dist(pos.x,pos.z,crumbs.at(-1))<1)crumbs.pop();if(crumbs.length)return stride(e,pos,...crumbs.at(-1),dt*spec.pace*1.5);if(e.hp<e.max||dist(pos.x,pos.z,base())>(own?2:9))return stride(e,pos,...base(),dt*spec.pace*1.5);home=null;
       state='roam';fury=false;turn=0;
     }
     if(!gone&&d<G.notice){
       if(!seen&&!spec.waits){env.toast('Danger · '+spec.name+' · Lv '+spec.level);env.sfx('telegraph');}
       seen+=dt;
-      if(!spec.waits&&d<G.wake||e.hp<e.max-.5){home=own?[pos.x,pos.z]:null;state='fight';wait=G.grace;env.banner(spec.name);env.sfx('boss');e.face=Math.atan2(h.x-pos.x,h.z-pos.z);enter(e);return false;}
+      if(!spec.waits&&d<G.wake||e.hp<e.max-.5){home=own?[pos.x,pos.z]:null;crumbs.length=0;state='fight';wait=G.grace;env.banner(spec.name);env.sfx('boss');e.face=Math.atan2(h.x-pos.x,h.z-pos.z);enter(e);return false;}
     }else seen=0;
     if(own)return own.round(e,pos,spec,dt);return stride(e,pos,...patrol(spec,time()),dt*1.62);
   }

@@ -48,7 +48,7 @@ export function createOpen(game) {
       if (!shape || shape.o !== j.o || shape.i !== j.i) { const W = new Float32Array(A.count * 3); for (let k = 0; k < A.count; k++) { V.fromBufferAttribute(A, k).applyMatrix4(j.m); W[k * 3] = V.x; W[k * 3 + 1] = V.y; W[k * 3 + 2] = V.z; } shape = { o: j.o, i: j.i, W, index: j.g.index ? j.g.index.array : Uint32Array.from({ length: A.count }, (_, k) => k) }; }
       solid.learn(shape.W, shape.index, j.from, j.to); }
   }
-  let swing = 0, y = null, was = { x: P.x, z: P.z }, v = { x: 0, z: 0 }, free = false, calm = 0, rested = 9, held = 0, dt = .016, ended = false;
+  let swing = 0, wide = 1, y = null, was = { x: P.x, z: P.z }, v = { x: 0, z: 0 }, free = false, calm = 0, rested = 9, held = 0, dt = .016, ended = false;
 
   let asked = -1, busy = false;
   const O = {
@@ -63,7 +63,7 @@ export function createOpen(game) {
     ahead(o = {}) { return turned(0, -1, rig.yaw, o); },
     yawTo: (x, z) => Math.atan2(x - P.x, -(z - P.z)) * DEG,
     calmOnes: r => enemies.filter(e => !e.dead && e.peace && !(e.spawn < 1) && Math.hypot(e.g.position.x - P.x, e.g.position.z - P.z) < r),          // VALELIFE: whoever is left in peace until he strikes one on purpose
-    foes: r => enemies.filter(e => !e.dead && !e.peace && !(e.spawn < 1) && !e.away && !e.entering && Math.hypot(e.g.position.x - P.x, e.g.position.z - P.z) < r),
+    foes: r => enemies.filter(e => !e.dead && !e.peace && !(e.spawn < 1) && !e.away && !e.gone /* in the ground */ && !e.entering && Math.hypot(e.g.position.x - P.x, e.g.position.z - P.z) < r),
   };
   O.run = createMove(); O.body = createBody(O); O.jump = createJump(O); O.fight = createFight(O); O.hands = createHands(O); O.screen = createScreen(O); O.hide = keep ? { frame() {}, stop() {} } : createHide(O, vale.root); O.dummies = keep || vale.near ? { step() {} } : createDummies(O); if (!keep && land.houses?.length) O.indoors = indoors = createIndoors(O, outside);          // HOUSES
   lend(SCHEME); setTurn((x, z, to) => turned(x, z, rig.yaw, to)); html.classList.add('openCam');
@@ -89,10 +89,10 @@ export function createOpen(game) {
     // his height, calmly: the ground he runs on, and only a part of a jump
     const floor = O.jump.air ? O.jump.floor + (O.jump.y - O.jump.floor) * .45 : lift.air != null ? lift.air : lift.heroY; y = y === null ? floor : y + (floor - y) * (1 - Math.exp(-d * (O.jump.air ? 12 : 9)));
     const foe = O.fight.locked, near = O.near = O.foes(13).filter(e => !e.calm && !e.lab).length, close = near > 0; calm = close ? 1.5 : Math.max(0, calm - d);
-    if (foe && rig.hand <= 0 && O.hands.rest > .12) { const p = foe.g.position, m = Math.hypot(p.x - P.x, p.z - P.z), h = O.ground(p.x, p.z) - y + (keep && foe.lift > 0 ? foe.lift * .55 : 0)/* he leaps: the view goes up with him */; rig.ease(O.yawTo(p.x, p.z), clamp(17 - Math.atan2(h, Math.max(3, m)) * DEG * .6 - (foe.def?.boss ? 6 : 0), -8, 40), 5.5, d); }
+    if (foe && rig.hand <= 0 && O.hands.rest > .12) { const p = foe.g.position, m = Math.hypot(p.x - P.x, p.z - P.z), h = O.ground(p.x, p.z) - y + (keep && foe.lift > 0 ? foe.lift * .55 : 0)/* he leaps: the view goes up with him */; rig.ease(O.yawTo(p.x, p.z), clamp(17 - Math.atan2(h + (foe.def?.view?.[0] || 0), Math.max(3, m)) * DEG * .6 - (foe.def?.boss ? 6 : 0), -8, 40), 5.5, d); }
     else if (O.hands.pad ? O.hands.rest > C.swingWait && O.hands.side : O.screen.settings.follow && O.hands.rest > C.swingWait && O.run.dir && !O.jump.air) {          // nobody turns the view: it swings in behind him. The mouse or the stick always wins
       const u = rig.yaw / DEG, k = O.hands.pad ? O.hands.side * (O.screen.settings.follow ? 1.5 : 1) : (O.run.dir.x * Math.cos(u) + O.run.dir.z * Math.sin(u)) * O.run.pace * 1.7; swing += (k - swing) * (1 - Math.exp(-d * 5)); rig.drift(swing * C.swing * d); } else swing = 0;
-    indoors?.step(d, jumped); const S = O.screen.settings, room = indoors?.room || 0; rig.step(d, { room, tilt: indoors?.pitch, x: P.x, z: P.z, y, vx: O.jump.air ? 0 : v.x, vz: O.jump.air ? 0 : v.z, far: S.far * (keep && foe?.def?.boss ? keep.rig.boss : 1) * (1 - (1 - HOUSE_VIEW.far) * room), fov: S.fov, fight: calm > 0 && !(indoors?.here && peace.on), crowd: Math.min(1, Math.max(0, near - 3) / 5) }); indoors?.look(d); return true;
+    indoors?.step(d, jumped); const S = O.screen.settings, room = indoors?.room || 0; rig.step(d, { room, tilt: indoors?.pitch, x: P.x, z: P.z, y, vx: O.jump.air ? 0 : v.x, vz: O.jump.air ? 0 : v.z, far: S.far * (keep && foe?.def?.boss ? keep.rig.boss : 1) * (wide += ((!keep && !room && !lift.hero.under && (foe || G.barFoe)?.def?.view?.[1] || 1) - wide) * (1 - Math.exp(-d * 1.6))) /* a giant is in the fight: the view steps back until he fits */ * (1 - (1 - HOUSE_VIEW.far) * room), fov: S.fov, fight: calm > 0 && !(indoors?.here && peace.on), crowd: Math.min(1, Math.max(0, near - 3) / 5) }); indoors?.look(d); return true;
   }
   // a blow that lands: the view gives way a little along the cut and comes back. The camera itself never stops and never moves from its place
   const give = { x: 0, vx: 0, y: 0, vy: 0 }; O.nudge = (yaw, dip) => { const w = LAND.back.beats * 6.2832; give.vx += yaw * w; give.vy += dip * w; };
