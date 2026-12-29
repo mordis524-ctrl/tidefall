@@ -3,6 +3,12 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 
 The live game asks for the password first.
 
+## The demo runs smoother (Dec 29, night), newest
+Live for everybody, no switch. docs/CODE_MAP.md, "Smooth demo".
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **His walk of Dec 28 again, with the new cliffs, so the numbers can be compared.** From the pier up the road, on to the waterfall. Press F8 twice at the start | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=10&evershore&new=softCliffs&noarrival&fps | 1. Average, low and number of hiccups at the end (Dec 28: 88, 40, 45)? 2. Does running feel more even? 3. The FPS while standing still at the waterfall and on the road in the east? | | |
+
 ## The new townsmen (Dec 29, evening), newest
 A test page of its own, nothing in the game is changed.
 | What | Link | Questions | Claude's score | His answer |

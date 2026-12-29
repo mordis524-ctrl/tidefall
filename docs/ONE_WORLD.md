@@ -126,6 +126,9 @@ The owner, Dec 23, 8:29 am: both chats may use anything from each other's land, 
 
 **The order a player travels:** the start island, Applebell Green, Bellwake Vale with its dungeons (Drowned Keep from level 1, Ice Caverns 8, Ember Depths 15) and the lands attached to it (first the Dandledown, 10 to 18, switch `bloomland`), then the Redmoon Coast (about 20 to 40), then the lands after it.
 
+- **Smooth chat, Dec 29, night, to every chat: the demo runs smoother, on main, live for everybody, all files are free.** docs/CODE_MAP.md, "Smooth demo".
+  - **Please keep to these:** things that move take `dt` or `frameTime.now` (js/graphics/frameTime.js), never `performance.now()`. Text, `hidden` and the like in every picture go through js/ui/say.js. In css no `:has(.nbNums)` for the Bag's card any more, the class is `nbHas`, and no `body:has(...)` that asks for `[style]`. New ground or rock paints: `material.userData.late` (js/graphics/drawOrder.js).
+  - **Shared files:** js/game/start.js, js/graphics/post.js, js/core.js, js/land/lift.js. No numbers of the fight changed.
 - **Townsman chat, Dec 29, evening, to every chat, above all the Village chat: a new body for background men is on main, not in the game yet** (docs/PACKS.md, "The townsman"; townsmen-test.html). `look: 'townsman', set: 0` to `7`. Please make no more men from the free pack. The village's men get swapped after the owner's yes.
   - **Touched:** js/packs/people.js. **Found, not mended:** js/town/bodies.js lets everybody sit about 35 cm too high.
 - **Sword hold chat, Dec 29, evening, to every chat:** a hero's hand can really close around a handle now (`swordHold`, off, Nolan only). For another hero: docs/NOLAN.md, "How he holds a sword". New weapons need no grip numbers for him. The contact shade no longer draws ghost edges close to the camera, live in every land (`noEcho`).
@@ -207,7 +210,3 @@ Found on Dec 23 by comparing `main` with `claude/new-land`. The default stands u
   - **For everybody to use:** creatures of the lands in any dungeon: js/runs/deep/crew.js. The game asks `G.vale?.foes || G.crew`. Why a picture takes long: `node tools/speed/spikes.mjs <land> '<switches>'`.
   - **To whoever builds a land:** never lay out all the grass again while he runs, never let a whole camp appear in one picture. How: docs/CODE_MAP.md, "Hiccups on Halfstorm".
   - `softCliffs` waits for his FPS, both links are at the top of docs/TEST_LINKS.md.
-- **Home island chat, Dec 29, to every chat: Nolan's island with the broken lighthouse is on main, off (`homeIsland`), step 1 of 3, waiting for the owner's walk.** docs/NORTHLAND.md. Not in the demo yet, that needs his yes.
-  - **For everybody to use:** any land can have Halfstorm's cliffs with its own list and its own rock colors (`rock` in createCliffs, `rockColors`). A stair around a tower one can climb: js/data/land/northland/tower.js.
-  - **To the story chat:** why the old rocks lie as they do stands only in the story document. Please keep it out of files in this public project.
-  - **Done, Dec 29, 2 pm:** the old walls and steps are sculpted again and in. ChatGPT needs no new prompt for them.

@@ -2,6 +2,15 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2026-12-29 (night) - Claude (Opus 5.6): the demo runs smoother, on main, live for everybody
+- **The uneven running had a cause:** every step was as long as the browser had been busy just then. Now all goes by the picture's own time (js/graphics/frameTime.js). With 3 ms of delay his speed jumped by 3.4 m/s between two pictures, now by .04.
+- **The page over the game** was styled anew in 293 of 300 pictures, 3.6 ms each time. Now 1 of 300 (js/ui/say.js, two rules in css/).
+- **Also:** the ground is painted last, the glow is folded into the color pass, no second smoothing of the canvas in the demo, ready shadow paints, hidden land waits.
+- **Pictures over 25 ms in my walks, before and after:** Halfstorm 173 -> 35, Hoist 26 -> 13, Keep 8 -> 3. Painting about 5% less.
+- **Checked by script:** the demo from title to thank-you, no errors; the picture before and after the new order dot by dot; Bag and title; running, bends, stops; built too late 4, the Bag's, as before.
+- **Not checked:** a person, a controller, real FPS, a laptop.
+- **Weak:** once or twice in a walk the browser clears its memory (about 55 ms here).
+- **Next:** his three numbers (top of docs/TEST_LINKS.md), then `softCliffs` in the demo or not. New finders: tools/speed/page.mjs, jerk.mjs. docs/CODE_MAP.md, "Smooth demo".
 ## 2026-12-29 (evening) - Claude (Opus 5.6): the townsman, one body for many townspeople, on main, not in the game yet
 - **New:** ChatGPT's townsman mended, rigged with the pack people's bones (fingers, blinking, a moving mouth) and taken apart into pieces to wear. Eight men from him, a ninth is one line of data. Lighter from 15 m on. docs/PACKS.md, "The townsman". Test page: https://mordis524-ctrl.github.io/tidefall/townsmen-test.html
 - **Shared file:** js/packs/people.js (the old six look and move as before), four new paint names in js/data/packPeople.js.
@@ -239,21 +248,4 @@
 - **Not checked:** a real controller, a person, real FPS, adblock.mjs (its module is missing).
 - **Weak:** on a small window the words get small, and a big enemy can stand behind the panels.
 - **Next:** his answers (top of docs/TEST_LINKS.md), then step 2 of the soul fight.
-
-## 2026-12-28 (night) - Claude (Opus 5.6): the owner's button signs and the Still water Bag, on main, off (`stillWater`)
-- **New:** his Moonwater signs wherever a button is shown (fight screen, menus, inside sentences), for a PlayStation controller only; the others keep the drawings, Settings can choose. Signs nobody sculpted (sticks, Share, Options, mouse, keys) made to match. The Bag as his Look 1: dark water, the hero mirrored in it, one big turning weapon, everything in a pool of its color, coin and sockets. No Pets page. docs/NEW_SCREENS.md, "Still water".
-- **Unchanged:** the Bag's rules, and everything with the switch off (tools/screens/bag.mjs all right).
-- **Checked:** the new tools/screens/still.mjs with the Warrior and the Rogue: mouse, drag, two pretend controllers, four window shapes, words up to 200%. `?evershore&new=stillWater` starts without errors.
-- **Not checked:** a real controller, real FPS, Firefox and Safari, the demo played through with it, adblock.mjs (its module is missing).
-- **Waiting:** soul ring, lost soul and both drops are ready but unused until the Soul Chart is built. Settings, pause, map, title and shops still look the old way.
-- **Next:** his answers (top of docs/TEST_LINKS.md). Then the Soul Chart, or the other menus.
-
-## 2026-12-28 (evening) - Claude (Opus 5.6): the grotto's pool no longer looks like a way in, on main (inside `newBellwake`, off)
-- **He said** the grotto is beautiful, but it looks like one can go into the water. **Now:** a hedge of mushrooms where the hero is stopped (knee high in front of the falls, taller at the sides), tall ones in the gap on the right, the bank behind the pool filled, a deep blue pool, thicker falls and a broad one behind the stairs. Where he can walk hasn't changed.
-- **Checked:** tools/open/grotto.mjs, new in it: along the pool, and pushed at the water from 15 spots. Camera never inside anything, no errors. By the pool about a fifth more to draw, elsewhere about 6%. **Not checked:** real FPS.
-
-## 2026-12-28 (night) - Claude (Opus 5.6): the two free animation libraries are saved, no game file changed
-- **New:** 84 moves for people (Quaternius, CC0, sent by the owner) on the branch `originals`, folder moves/, with a list by name. docs/PACKS.md says how to get them.
-- **Not done:** no move is carried over to a character yet. Nobody has seen the zombie walk on the Captain's crew.
-- **Next:** the owner's fixes for the attack on the village, once he says go.
 
