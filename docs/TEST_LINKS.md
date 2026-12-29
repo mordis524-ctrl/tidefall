@@ -21,6 +21,16 @@ Switch `homeIsland`. docs/NORTHLAND.md. Empty on purpose: no enemies, no words, 
 |---|---|---|---|---|
 | **The village again** | https://mordis524-ctrl.github.io/tidefall/?play&zone=hoist&lvl=6&new=nearAll,packHits,lowBlade,hoist,hoistPieces&noarrival&at=hoist.welcome&hour=10&fps | 1. Can he still get through anything? 2. Doors and lanterns: clear where one can go in? 3. Standing on roofs: does it feel right? 4. FPS? | 8.5 | |
 
+## The Keep with its crew, the shaft dressed, and speed on Halfstorm (Dec 29, night), newest
+`keepDress` and `keepCrew` are on in the demo, `softCliffs` still off. docs/NEWKEEP.md, docs/RAIDERS.md, docs/SOFT_CLIFFS.md "Speed".
+
+| What | Link | Ask him | Claude's score | His answer |
+|---|---|---|---|---|
+| **1. Halfstorm WITHOUT the new cliffs.** Pier, up the road, on to the waterfall | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=10&new=nearAll,packHits,lowBlade,newBellwake&noarrival&fps | Average FPS, slowest 1%, hiccups | | |
+| **2. The same walk WITH the new cliffs** | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=10&new=nearAll,packHits,lowBlade,newBellwake,softCliffs&noarrival&fps | The same three numbers. If they are close: on in the demo | 7% more triangles, no more hiccups | |
+| **3. The Drowned Keep with the Captain's crew** | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=6&new=nearAll,packHits,lowBlade,keepDress,keepCrew&fps | 1. Too easy or too hard, in which hall? 2. The ship over the Landing? 3. FPS at the bottom? | crew 8.5, shaft 8.5, passages 7.5 | |
+| **4. The whole demo** | https://mordis524-ctrl.github.io/tidefall/?evershore&fps | Does the Keep fit the rest? | | |
+
 ## The soul fight, clean screen and soul flames (Dec 28, 11 pm)
 Switch `soulDemo`, only in its arena. docs/SOUL_DEMO.md, "The clean screen". The lessons come up by themselves the first time.
 | What | Link | Questions | Claude's score | His answer |
