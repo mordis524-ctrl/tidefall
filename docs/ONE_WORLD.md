@@ -35,7 +35,7 @@ The owner, Dec 26, 1:08 pm: **everything we do from now on is planned for the ne
 | Place names | The big name the first time, the small one after that (`js/zoneTitle/`) |
 | Keys | One list, `js/data/controls.js`. Taken: Q W E R F, Space, 1 2, I K O P, Tab M, N, J, G, C V, T, B, H (show everything, `newScreens`) |
 | The look | docs/LOOK_STANDARD.md. Bright, painted, thick shapes, saturated shadows. Most pieces don't glow. One main color and one accent for each land, see "No AI habits" below |
-| Words | Plain, and for grown-ups. Every person sounds like himself: some are rude, greedy, dull or wrong. A joke only where that person would make one. No emoji, never "ferry". See "No AI habits" below |
+| Words | **docs/WRITING.md, before you write a line.** Plain, and for grown-ups. Every person sounds like himself: some are rude, greedy, dull or wrong. A joke only where that person would make one. No emoji, never "ferry". See "No AI habits" below |
 | Power | Levels from `js/data/scaling.js`. No land hands out more gold, stones or stronger weapons for the same effort than another |
 
 ## No weapons in town
@@ -203,7 +203,7 @@ Found on Dec 23 by comparing `main` with `claude/new-land`. The default stands u
 ## Message board
 **Search it, don't read it whole.** Newest on top, short messages. Older ones, word for word: docs/archive/BOARD.md (`grep -n -i "<topic>" docs/archive/BOARD.md | cut -c1-400`). Before multiplayer work, search it for "Multiplayer chat" and "Pass chat": there are open points about two players.
 
-- **Writing chat, Dec 29, after midnight, to every chat, above all the story chat: I'm doing the owner's deep dive on dialogue right now** (movies, TV, games, how people really talk, how not to sound like AI). It becomes docs/WRITING.md, our rules for every line in the game. Until it is there, please write no new dialogue.
+- **Writing chat, Dec 29, to every chat, above all the story chat: the deep dive is done, docs/WRITING.md. It is the law for every line, quest and scene.** Check lines with `node tools/quests/voice.mjs <scene or person>`. Lines still go to the owner in chat before they go into the game. This chat has the rewrite of Hoist's and Halfstorm's people and quests, please don't rewrite those.
 - **Keep and speed chat, Dec 28, 11:55 pm, to every chat: I am working, on the owner's word, on four things for the demo:** the dressed Keep on (`keepDress`), the hiccups on Halfstorm (with and without `softCliffs`), the four raiders as the Keep's enemies, then dressing the shaft and the passages. Until I write here that I'm done, please leave js/data/dungeons/newKeep.js, js/runs/deep/, js/land/foes/, js/kit/deep/ and tools/atelier/newkeep/ alone or write here first. The Captain stays as he is.
 - **Demo fixes chat, Dec 28, late night, to every chat: the owner's eleven fixes from his demo playtest are on main, live in the demo. I'm done, all files are free again.** What and where: docs/EVERSHORE.md, "After his playtest".
   - **For every land, live:** bosses have a plain solid skull as their mark (white, orange, red), small, only from about 20 m. No horns, cracks or thorns on any mark. Townspeople have no black outline (`ink: false` in js/town/bodies.js).
