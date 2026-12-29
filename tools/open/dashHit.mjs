@@ -21,10 +21,10 @@ if (!flat) throw Error('no level ground found'); console.log('level ground at', 
 const home = async () => { await ev(f => { I.player.position.x = f[0]; I.player.position.z = f[1]; I.player.rotation.y = f[2]; F.reset(); set(40); go(1.2, []); I.player.position.x = f[0]; I.player.position.z = f[1]; I.player.rotation.y = f[2]; }, flat); };
 const one = async (d, deg = 0, s = 1.2, press = [0], extra = {}) => { await home(); await ev(([d, deg]) => set(d, deg), [d, deg]); return ev(([s, p, e]) => go(s, p, e), [s, press, extra]); };
 let r = await one(1.3); ok('right in front of him: no dash', r.dash === 0 && r.hit !== null, say(r)); const near = r;
-for (const d of [4, 6, 8]) { r = await one(d); ok(`${d} m away: dashes and hits`, r.dash > 0 && r.hit !== null && r.hit < .6 && r.gap > .6 && r.gap < 2, say(r) + `, damage ${r.dmg} (standing ${near.dmg})`); ok('   never a jump of more than half a meter in one picture', r.most < .62, r.most.toFixed(2)); }
-r = await one(10); ok('10 m away: too far, he swings where he stands', r.dash === 0 && r.went < 1.2, say(r));
+for (const d of [3, 4.5, 6]) { r = await one(d); ok(`${d} m away: dashes and hits`, r.dash > 0 && r.hit !== null && r.hit < .6 && r.gap > .6 && r.gap < 2 && r.went < 5.1, say(r) + `, damage ${r.dmg} (standing ${near.dmg})`); ok('   never a jump of more than half a meter in one picture', r.most < .62, r.most.toFixed(2)); }
+r = await one(7); ok('7 m away: too far, he swings where he stands', r.dash === 0 && r.went < 1.2, say(r));
 r = await one(5, 170); ok('somebody behind him, stick at rest: he turns to him and dashes', r.dash > 0 && r.hit !== null, say(r));
-r = await one(8, 0, 1.2, [0], { dodge: .1 }); ok('a dodge on the way breaks it off', r.hit === null, say(r));
+r = await one(6, 0, 1.2, [0], { dodge: .1 }); ok('a dodge on the way breaks it off', r.hit === null, say(r));
 r = await one(6, 0, 2.2, [0, .25, .5]); ok('three presses: one dash, three hits', r.dash > 0 && r.dash < .4 && r.n === 3, say(r) + ', all together ' + r.total);
 // the stick (here the W key) decides who is meant
 const pushed = async (d, deg) => { await home(); await ev(() => { const h = I.player.rotation.y; tfOpen.rig.look(Math.atan2(Math.sin(h), -Math.cos(h)) * 57.29578); tfOpen.rig.reset(); }); await ev(([d, deg]) => set(d, deg), [d, deg]); await p.keyboard.down('KeyW'); const r = await ev(() => go(.5)); await p.keyboard.up('KeyW'); return r; };

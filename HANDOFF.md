@@ -8,11 +8,41 @@
 - **Checked by script:** hoistWalls by day and night (about 1,300 runs and jumps), hoistDoors, hoistBaskets, built too late 4, all from the Bag, as before.
 - **Not checked:** a person, a controller, real FPS.
 - **Next:** his walk (docs/TEST_LINKS.md). Later: tunnels under the village.
+## 2026-12-29 (evening) - Claude (Opus 5.6): both forms of the rainbow portal boss, models only, on main
+- **His go:** Job 1 of bosses/rainbow-unicorn/JOB.md (branch `originals`): light copies, bones, moves, test page. No fight, nothing in the game uses them yet.
+- **In:** assets/models/blender/bosses/razzmatazz.glb (30,455 triangles and a gum bubble of its own, 2.9 MB) and unwrapped.glb (31,760, 3.6 MB). 70 bones, the same names in both, 16 loose wheels each, 11 moves each, the demon's jaw opens. Made in Blender, no Meshy credits.
+- **Repaired:** pink specks gone, clean golden eyes, all rainbow on the demon burnt to ember, glow map, smoother gum and drips.
+- **Page:** rainbow-boss-test.html, code js/boss/rainbow/testPage.js. How they were made: tools/atelier/rainbow/README.md.
+- **Checked by script:** every move in pictures, every button, no errors, loops close, no skate under the floor.
+- **Not checked:** a person, real FPS, the game's own light.
+- **Weak:** the demon's left feeler is grown into his mane and moves less than the right one; his neck creases when the head tips over 70 degrees.
+- **Next:** his look at the page, then Job 2 (fight, arena change) in a new chat. The prompt is at the end of JOB.md.
+## 2026-12-29 (evening) - Claude (Opus 5.6): no more glitches after a jump (`cleanFalls`, off)
+- **The landing at the lamp** was mended by the home island chat meanwhile, theirs is in. New: the island's walking test looks for a drawn floor under every spot of the lighthouse and jumps at its rails.
+- **Jumps, in every land:** he no longer gets pulled to the next free spot. He steps aside, climbs up to .8 m, stands on rocks and walls, slides down steep ones, or falls clean. docs/OPEN_CAMERA.md, "Clean landings".
+- **Checked by script:** 260 jumps at edges each on the home island, Halfstorm and the village: pulled 0 (before 170, 125, 166), forced 0. The new Keep: 200 jumps, 0, its falls test passes. Every way on the island on foot.
+- **Not checked:** a person, a controller, real FPS, Redmoon. In the Dandledown only about 85 jumps, a title stopped the script.
+- **Weak:** no dodge or abilities while standing on a rock; from a rock one may reach a ledge one couldn't before.
+- **Next:** his test (top of docs/TEST_LINKS.md). Yes = `cleanFalls` into `nearAll` and `ASKED`. The island's beauty (step 2) is another chat's job.
+## 2026-12-29 (late afternoon) - Claude (Opus 5.6): the demo after his playtest, six fixes, on main, live
+- **His go: everything but combat.** The way into the village after the beach fight (line, star in the gate, also for a stuck save), the open ends of all three bridges, a lighter Bag, boss names from 55 m with skulls that stay by the head, no victory tune over a stoneword's own sound. docs/EVERSHORE.md, "After his playtest (Dec 29, midday)".
+- **Off, waits for his yes to her words:** Tess by the drawbridge (`tessAtGate`).
+- **Checked by script:** the demo from the beach fight to Tess at the forge, no errors; a stuck save; all three bridges in pictures; Bag cards with four long texts at three word sizes; all five stonewords.
+- **Not checked:** a person, a controller, real FPS.
+- **Found, not fixed:** tools/screens/still.mjs says dragging the weapon in his hand into a full list doesn't take it off, also without this work. `hw.tess` contradicts the attack (coal bin).
+- **Next:** his playtest. When combat is settled: a plain blow for Mistralune, Brasscap and every other boss without one.
+## 2026-12-29 (afternoon) - Claude (Opus 5.6): more ruins on the home island, the landing at the lamp, on main, off (`homeIsland`)
+- **His walk:** loves the look, wants a few more ruins, also out where it fell. At the top of the stair he stood in the air.
+- **Done:** the landing is a straight strip now, as it is drawn (`side` in js/data/land/northland/tower.js; before, 43 of 1,728 measured spots had no floor, now 0). 6 more old walls, 4 curved pieces of tower, one a ring to walk through, 16 loose blocks (fallen.js in js/data/land/northland/ and js/land/northland/).
+- **Checked by script:** every way on foot, 488 runs with and without a jump: nobody stuck; new stone solid everywhere at foot height; ten runs and jumps at the landing's rail; no errors; built too late 4, the Bag's, as before. Triangles at most 8% more in the views compared.
+- **Not touched:** js/openCamera/jump.js. Whoever jumps onto a wall still slides off.
+- **Not checked:** a person, a controller, real FPS.
+- **Next:** his look, then step 2 of the island.
 ## 2026-12-29 (afternoon, 3) - Claude (Opus 5.6): his sword test: the hole in the hero, the hiccups, no pet food, the attack dash
 - **The hole in him:** a shadow of the dodge stayed in the world, unseen, after every weapon change in the Bag, and cut him out of the picture near other figures. Fixed (js/fx/quickDodge.js `rest`). Before: 88 pieces left after 8 changes, now 0.
 - **Hiccups of new weapons:** all weapons in the Bag are drawn once behind the loading screen (js/graphics/warmArms.js), the sword trail keeps its paint (js/fx/heavyTrail.js). 21 weapons in a row: built too late 47 before, now 5, none of them in play. Check: `node tools/speed/swaps.mjs`.
 - **Pet food drops nowhere anymore** (js/data/fruitDrops.js). What a hero has can still be fed.
-- **Attack dash,** switch `dashHit`, off: an attack at somebody up to 8.5 m away begins with a dash. Same damage and swing time. Numbers `DASHHIT` in js/data/openCombat.js. Check: `node tools/open/dashHit.mjs`, 14 of 14.
+- **Attack dash,** switch `dashHit`, off: an attack at somebody up to 6.1 m away begins with a dash, 5 m at most (his word: not halfway across the screen). Same damage and swing time. Numbers `DASHHIT` in js/data/openCombat.js. Check: `node tools/open/dashHit.mjs`, 14 of 14.
 - **Not checked:** a person, a controller, real FPS, a laptop. A weapon found in play is still built when he first puts it on. With the test Bag loading may take up to 9 s longer.
 - **Found, not fixed:** tools/check-pass-10.mjs stops at its stage line, also without this work.
 - **Next:** he compares with and without the dash (docs/TEST_LINKS.md). Not decided: stonewords out, spirits that wake something in a weapon instead.
@@ -226,22 +256,3 @@
 - **Checked:** every new pack in a fight, Long Rumble standing, dodging and running, newvale.mjs, check-marks.mjs, built too late 0, pictures of every fix, Dandledown, old Bellwake and Keep load. **Not checked:** a person, real FPS, a controller, two players.
 - **Weak:** not every one of the 594 pieces of cliff was looked at. About 7 to 12% more triangles near a wall.
 - **Next:** his walk (docs/TEST_LINKS.md, on top).
-
-## 2026-12-27 (late night) - Claude (Opus 5.6): the grotto on Halfstorm, new mushrooms and a waterfall, on main (inside `newBellwake`, off)
-- **New:** five giant mushrooms as a staircase, water from the rock over all of them into the pool, two veils beside it, five kinds of real mushrooms instead of the crystal caps, mushrooms that wake near the hero, spores, colored light, water sound. The tunnel is darker. docs/NEWBELLWAKE.md, "The grotto".
-- **Files:** the grotto left caves.glb and has its own grotto.glb. The long cave and the hollow are the same bytes as before and the same pictures, dot for dot. The back wall got a tall bay for the water, the rest of the cave's shape is unchanged. One line in solid.js keeps the camera out of the tall mushrooms. The picture's contact shade rests in the grotto (it drew ghost edges through the water).
-- **Checked:** tools/open/grotto.mjs (walk in, out and round, camera never inside anything, all 4,828 standing spots free, sound), built too late 0, no errors. **Not checked:** a person, real FPS, the sound by ear, adblock.mjs (its module is missing).
-- **Weak:** by the pool a picture costs about a third more here without a graphics card. Close to the wall the camera comes near the hero, as before.
-- **Next:** his walk (top of docs/TEST_LINKS.md).
-
-## 2026-12-27 (late night) - Claude (Opus 5.6): the soul fight, step 1, on main, off (`soulDemo`)
-- **New (he said yes to all of it):** three abilities of the hero's own (Breaker, Late Cut, Hanging Blades) paid by three marks that his sword fills, ultimates on L1 and R1, orders for the souls on the D-pad, life bars, enemies that go for the souls too and come from three sides, lightning when the combo is ready. docs/SOUL_DEMO.md.
-- **Shared files:** only the name of the drawer for saved buttons in js/openCamera/buttons.js (`souls2`). Camera, swings and dodge untouched.
-- **Checked:** tools/souls/ rules, check (every key, mouse and controller button), bot (75 to 86 s a fight), cost; built too late 0, no errors. **Not checked:** a person, real FPS, a real controller, adblock.mjs (its module is missing).
-- **Weak:** the abilities use moves he already has; the souls are still stand-ins.
-- **Next:** his playtest (top of docs/TEST_LINKS.md). Then step 2: a second power each, personalities, rules.
-
-## 2026-12-27 (night) - Claude (Opus 5.6): new shared rule "Never AI average"
-- **New:** docs/ONE_WORLD.md, "Never AI average" (the owner's wish, he said yes), and a line on the board. Only text, the game is unchanged.
-- **Next:** nothing. Every chat reads it before it makes something players see.
-

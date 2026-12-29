@@ -7,6 +7,28 @@ The live game asks for the password first.
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|
 | **The village** | https://mordis524-ctrl.github.io/tidefall/?play&zone=hoist&lvl=6&new=nearAll,packHits,lowBlade,hoist,hoistPieces&noarrival&at=hoist.welcome&hour=10&fps | 1. Docks and water: does he just stop? 2. Red rope? 3. Doors: clear now? 4. Baskets? 5. Does the hidden place feel hidden enough? | 9 | |
+## The rainbow portal boss, both forms (Dec 29, evening), newest
+Models and moves only, no fight. No password.
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **First form, Razzmatazz** | https://mordis524-ctrl.github.io/tidefall/rainbow-boss-test.html?form=razzmatazz | 1. Do the skating and leaning feel right? 2. Which move needs work? | 8.5 | |
+| **Demon form, The Unwrapped** | https://mordis524-ctrl.github.io/tidefall/rainbow-boss-test.html?form=unwrapped | 1. Creepy enough? 2. Black enough, can you still read him? 3. Which move needs work? | 8.5 | |
+| **Side by side** | https://mordis524-ctrl.github.io/tidefall/rainbow-boss-test.html?form=both | Do they move like two different bosses? | 8.5 | |
+
+## Jumping without the glitches, and the top of the lighthouse (Dec 29, evening)
+Switch `cleanFalls`, off for everybody. docs/OPEN_CAMERA.md, "Clean landings". The lighthouse floor is fixed with and without it.
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **Nolan's island.** Jump on the old walls, off the hill, against rocks. Then up the lighthouse | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&new=nearAll,packHits,lowBlade,homeIsland,cleanFalls&fps | 1. Does anything still pull or glitch? 2. Climbing up onto a wall: good? 3. Sliding down a cliff: good? 4. Can you still stand on air anywhere on the lighthouse? 5. On for everybody? | 8.5 | |
+| **Halfstorm.** The same on big cliffs | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=10&new=nearAll,packHits,lowBlade,newBellwake,cleanFalls&noarrival&fps | 1. The same. 2. Do deep falls still hurt enough? 3. Did you get up somewhere you shouldn't? | 8.5 | |
+| **The village** | https://mordis524-ctrl.github.io/tidefall/?play&zone=hoist&lvl=6&new=nearAll,packHits,lowBlade,hoist,hoistPieces,cleanFalls&noarrival&at=hoist.welcome&hour=10&fps | Streets, roofs, water: anything odd? | 8.3 | |
+
+## The attack dash (Dec 29, afternoon)
+## Tess after the beach fight (Dec 29), newest
+Switch `tessAtGate`, only in the demo. A hero who has won the fight and hasn't gone into the village yet meets her.
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **Tess by the drawbridge** | https://mordis524-ctrl.github.io/tidefall/?evershore&new=tessAtGate | Are her words right? On for everybody? | 8.5 | |
 
 ## The attack dash (Dec 29, afternoon), newest
 Switch `dashHit`, off for everybody. The straw figures stand by the start, creatures a little farther. All weapons in the Bag. Same links for the fixed sword glitch and the hiccups.
@@ -44,7 +66,8 @@ Switch `soulDemo`, only in its arena. docs/SOUL_DEMO.md, "Nell's abilities and h
 Switch `homeIsland`. docs/NORTHLAND.md. Empty on purpose: no enemies, no words, the lighthouse door is shut.
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|
-| **Nolan's island** | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&new=nearAll,packHits,lowBlade,homeIsland&fps | 1. Is the size right? 2. Climb the lighthouse: does it feel good, up and down? 3. Is the long sand worth the walk? 4. FPS? | 8.5 | |
+| **Nolan's island** | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&new=nearAll,packHits,lowBlade,homeIsland&fps | 1. Is the size right? 2. Climb the lighthouse: does it feel good, up and down? 3. Is the long sand worth the walk? 4. FPS? | 8.5 | Dec 29: looks good, loves it; wants a few more ruins, also out where it fell (done); stood in the air at the top (fixed); jumping onto walls still open |
+| **More ruins and the landing at the top** (Dec 29, afternoon) | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&new=nearAll,packHits,lowBlade,homeIsland&fps&spot=tongue | 1. Enough ruins, too many? 2. The ring you walk through: camera okay in it? 3. Top of the stair: ever in the air again? 4. FPS? | 8.5 | |
 | **The new old walls and steps** (Dec 29, afternoon) | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&new=nearAll,packHits,lowBlade,homeIsland&fps&spot=home | 1. Do they look like real broken stone? 2. Is the broken arch on the hill good there? 3. Can you get through one anywhere? | 8.5 | |
 
 ## Hoist after his first walk (Dec 29)

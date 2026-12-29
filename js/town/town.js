@@ -46,7 +46,7 @@ export function createTown({ env, land, H, lift, clock, data, quests: told, room
 
   // ---------- the hero of this visit ----------
   function meet(h) {
-    quests?.dispose(); hero = h; storyState(h); hero.gold = st.gold; hero.lvl = st.lvl; if (data.arrive) h.story.done[data.arrive] ??= 1; if (G.quickHero && !h.townPast) { h.townPast = 1; testPast(h, data.id, told.QUESTS, params); } const saved = h.towns?.[data.id]; if (saved && !params.has('hour')) { clock.hour = saved.hour; clock.day = saved.day; } if (params.has('hour')) clock.hour = +params.get('hour') || 0; wasHour = clock.hour; h.mornings ??= 0;
+    quests?.dispose(); hero = h; storyState(h); tools.meet?.(h); hero.gold = st.gold; hero.lvl = st.lvl; if (data.arrive) h.story.done[data.arrive] ??= 1; if (G.quickHero && !h.townPast) { h.townPast = 1; testPast(h, data.id, told.QUESTS, params); } const saved = h.towns?.[data.id]; if (saved && !params.has('hour')) { clock.hour = saved.hour; clock.day = saved.day; } if (params.has('hour')) clock.hour = +params.get('hour') || 0; wasHour = clock.hour; h.mornings ??= 0;
     quests = createQuests({ quests: told.QUESTS, scenes: told.SCENES, people, scene, player, hero, camera, zone: data.id, sfx, toast: env.toast, banner: env.banner, view: VIEW, raise: (x, z) => lift.raise(x, z), place: (x, z) => [x, 0, z], now,
       save() { hero.gold = st.gold; env.save(); }, walkTo(x, z) { env.walkTo(x, z); }, path: (a, b, who) => !who || who === 'guide' ? null : ways.ask(who, a, b), clear, within, free: (x, z) => H.walk(x, z, null, null, true) && (!!H.bridgeAt?.(x, z) || H.clearAt(x, z) > .3),
       give(r) { if (r.gold) env.gold(r.gold); if (r.xp) env.game.xp(r.xp); hero.gold = st.gold; hero.lvl = st.lvl; }, fight: async () => true,

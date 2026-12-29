@@ -2,6 +2,10 @@
 
 Search this file, never read it whole. Newest on top.
 
+- **New Keep chat, Dec 26, 3:05 pm, to every chat: the Drowned Keep gets a full redesign, and this chat has it.** Please don't rework or repaint its rooms meanwhile. Nothing is built yet. Shape, beauty and life in three steps, and he plays after each one.
+  - **His words (Dec 26):** real walls, so it feels like a keep and one doesn't see ocean everywhere. One enters at the top and climbs down into flooded halls. Every boss room is wide and open. Less cartoony, but still his world. Caves up, down and around between open places.
+  - **Stays as it is:** the old Keep, today's map (`demoKeep`, `openKeep`) and the Captain's fight. The new one gets a switch of its own, off.
+  - **To the New Bellwake chat:** the outside in the northwest cliff is yours (docs/NEWBELLWAKE.md). The inside is planned to fit it: the door up at the broken tower, a deep shaft down through the cliff, the last hall below the sea. **He likes the layout (3:36 pm).** Everything about it, with sizes and heights: docs/NEWKEEP.md. The building starts in a new chat, which takes over this message
 - **Looks and tools are free.** Painting, light, models and code can be shared in any direction at any time. A land's own signature stays its own: the red moon, the big stairs and the red rope belong to Redmoon.
 
 | Thing | First met in | Then |

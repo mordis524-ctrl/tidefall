@@ -2,6 +2,24 @@
 
 Search this file, never read it whole. Newest on top.
 
+## 2026-12-27 (late night) - Claude (Opus 5.6): the grotto on Halfstorm, new mushrooms and a waterfall, on main (inside `newBellwake`, off)
+- **New:** five giant mushrooms as a staircase, water from the rock over all of them into the pool, two veils beside it, five kinds of real mushrooms instead of the crystal caps, mushrooms that wake near the hero, spores, colored light, water sound. The tunnel is darker. docs/NEWBELLWAKE.md, "The grotto".
+- **Files:** the grotto left caves.glb and has its own grotto.glb. The long cave and the hollow are the same bytes as before and the same pictures, dot for dot. The back wall got a tall bay for the water, the rest of the cave's shape is unchanged. One line in solid.js keeps the camera out of the tall mushrooms. The picture's contact shade rests in the grotto (it drew ghost edges through the water).
+- **Checked:** tools/open/grotto.mjs (walk in, out and round, camera never inside anything, all 4,828 standing spots free, sound), built too late 0, no errors. **Not checked:** a person, real FPS, the sound by ear, adblock.mjs (its module is missing).
+- **Weak:** by the pool a picture costs about a third more here without a graphics card. Close to the wall the camera comes near the hero, as before.
+- **Next:** his walk (top of docs/TEST_LINKS.md).
+
+## 2026-12-27 (late night) - Claude (Opus 5.6): the soul fight, step 1, on main, off (`soulDemo`)
+- **New (he said yes to all of it):** three abilities of the hero's own (Breaker, Late Cut, Hanging Blades) paid by three marks that his sword fills, ultimates on L1 and R1, orders for the souls on the D-pad, life bars, enemies that go for the souls too and come from three sides, lightning when the combo is ready. docs/SOUL_DEMO.md.
+- **Shared files:** only the name of the drawer for saved buttons in js/openCamera/buttons.js (`souls2`). Camera, swings and dodge untouched.
+- **Checked:** tools/souls/ rules, check (every key, mouse and controller button), bot (75 to 86 s a fight), cost; built too late 0, no errors. **Not checked:** a person, real FPS, a real controller, adblock.mjs (its module is missing).
+- **Weak:** the abilities use moves he already has; the souls are still stand-ins.
+- **Next:** his playtest (top of docs/TEST_LINKS.md). Then step 2: a second power each, personalities, rules.
+
+## 2026-12-27 (night) - Claude (Opus 5.6): new shared rule "Never AI average"
+- **New:** docs/ONE_WORLD.md, "Never AI average" (the owner's wish, he said yes), and a line on the board. Only text, the game is unchanged.
+- **Next:** nothing. Every chat reads it before it makes something players see.
+
 ## 2026-12-27 (night) - Claude (Opus 5.6): the camera inside houses, and no weapons in town, on main, off (`tavernRoom`)
 - **New:** one rule for every house: roof, near walls and furniture in front of him dissolve, the land outside is dark, daylight in the door, no petals (js/house/, docs/OPEN_CAMERA.md "Inside houses"). One setting on every place, `noWeapons`: weapon invisible, empty hands, attack and abilities dead, `storyFight.begin/end` turns it on again (js/places/calm.js, docs/ONE_WORLD.md).
 - **My choices, he may change them:** dash and potion still work in a house; dead skills are pale and leave the list of keys; daylight in the open door.

@@ -6,6 +6,7 @@ import { CLIFFS, SCREE } from './rocks.js';
 import { ground } from './shape.js';
 import { HOUSES } from './village.js';
 const G = PLACES.gate, gc = Math.cos(G.yaw), gs = Math.sin(G.yaw);
+export const GATE_YAW = G.yaw;          // whoever looks out at the beach from the gate
 export const fromGate = (x, z) => [G.at[0] + x * gc + z * gs, G.at[1] - x * gs + z * gc];          // gate meters (x along the wall, + = north, z out to the beach) to the land's
 export const toGate = (X, Z) => { const dx = X - G.at[0], dz = Z - G.at[1]; return [dx * gc - dz * gs, dx * gs + dz * gc]; };
 

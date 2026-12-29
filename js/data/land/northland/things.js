@@ -1,6 +1,7 @@
 // THE HOME ISLAND: what stands where. Pure data. Pieces: assets/models/blender/northland/northland.glb (tools/atelier/packs/northland.mjs), drawn by js/land/northland/pieces.js.
 // [piece, x, z, degrees (0 = its front looks south), size, meters sunk into the ground]
 import { LIGHT, ARCH, POOL, out, TURN, TONGUE, dice, shore } from './shape.js';
+import { MORE, fallenSolids } from './fallen.js';
 const D = 180 / Math.PI, W = ['OldWall_E', 'OldWall_C', 'OldWall_F', 'OldWall_B', 'OldWall_D', 'OldWall_A'];
 export const SIZES = { OldWall_A: [1.5, 1.1, 1.1], OldWall_B: [2.4, 1.4, 1.8], OldWall_C: [3.0, 1.7, 1.4], OldWall_D: [3.7, 1.9, 2.5], OldWall_E: [4.9, 2.4, 2.4], OldWall_F: [6.0, 2.7, 3.3] };          // wide, deep, high
 // how high they are from one end to the other, measured on the pieces: [from, to, high]. Broken low ends and gaps are really low
@@ -13,7 +14,7 @@ const ROWS = [-1, 1].flatMap(e => { const L = []; for (let s = e < 0 ? 49 : 52, 
 const END = [-34, 14, 52, 90, 128, 166].map((a, i) => { const [cx, cz] = out(TONGUE.to - 15, 0), t = a / D, r = 10.6 + dice(i, 11); return [W[(i * 5 + 1) % 6], cx + Math.sin(t) * r, cz + Math.cos(t) * r, a + 180, 1.3 + .4 * dice(i, 12), .5 + .4 * dice(i, 13)]; });
 // the broken arch (OldWall_F) is the one everybody remembers: only three of them, far apart. Every second wall of a kind is a mirror image (last value true)
 const OTHER = { 8: 'OldWall_E', 12: 'OldWall_B', 17: 'OldWall_E' }, seen = {};
-export const OLDWALLS = [...RING, ...ROWS, ...END].map(([n, ...v], i) => { n = OTHER[i] || n; seen[n] = (seen[n] || 0) + 1; return [n, ...v, seen[n] % 2 === 0]; });
+export const OLDWALLS = [...RING, ...ROWS, ...END].map(([n, ...v], i) => { n = OTHER[i] || n; seen[n] = (seen[n] || 0) + 1; return [n, ...v, seen[n] % 2 === 0]; }).concat(MORE);
 export const TIDEPOOL = [POOL.at[0], POOL.at[1]];
 const lie = (n, s, o, deg, size = 1, sunk = .3) => [n, ...out(s, o), TURN * D + deg, size, sunk];
 export const THINGS = [
@@ -34,7 +35,7 @@ export function solidsOf(ground) {
     if (n === 'OldRing') for (const e of [-1, 1]) add(x, z, deg, .8 * k, .8 * k, .9, y, [e * 1.6 * k, 0]);
     if (n === 'LookoutPost') for (const e of [-1, 1]) for (const f of [-1, 1]) { const yaw = deg / D, c = Math.cos(yaw), s = Math.sin(yaw), a = e * 1.12 * k, b2 = -.29 + f * .95 * k; S.push({ x: x + a * c + b2 * s, z: z - a * s + b2 * c, r: .2, slim: true }); } }
   // the lighthouse: what the camera and a jump run into (feet: tower.js), and the lean-to beside it
-  S.push({ x: LIGHT[0], z: LIGHT[1], r: 3.5, top: ground(...LIGHT) + 13.6 }); return S;
+  S.push({ x: LIGHT[0], z: LIGHT[1], r: 3.5, top: ground(...LIGHT) + 13.6 }); S.push(...fallenSolids(ground)); return S;
 }
 // the trees: kind (js/data/land/newvale/trees.js), x, z, size, whose colors (TREE.ramps). Few of them, the wind owns this place
 export const TREES_AT = [[1, -27, 14, .98, 'sea'], [0, -36.5, 11, .92, 'lagoon'], [2, 30, 16, .94, 'cream'], [1, 40, -9, .96, 'sea'], [0, 35.5, -13, .90, 'lagoon'], [1, -21, -39, .95, 'lagoon'], [0, -30, -40, .92, 'sea'], [0, 9, -33.5, .90, 'sea'], [2, -12.5, 20.5, .92, 'cream'], [0, 24, 20.5, .92, 'sea']];
