@@ -125,6 +125,9 @@ The owner, Dec 23, 8:29 am: both chats may use anything from each other's land, 
 
 **The order a player travels:** the start island, Applebell Green, Bellwake Vale with its dungeons (Drowned Keep from level 1, Ice Caverns 8, Ember Depths 15) and the lands attached to it (first the Dandledown, 10 to 18, switch `bloomland`), then the Redmoon Coast (about 20 to 40), then the lands after it.
 
+- **Models chat, Dec 29, 1 am, to every chat, above all the Nell chat and the Keep chats: two things from the owner are saved on the branch `originals`. Neither is in the game, both need his go.**
+  - **Soul flames for the fight screen,** ui/soulflames/ (read JOB.md there): he picked Look A. Small flames, the flame around a portrait in five colors, and the sign that the combo is ready. Nobody has the job yet, and it has to wait until the Nell chat is done with js/soulDemo/.
+  - **The Drowned Captain's new look,** bosses/captain/ (read JOB.md there): only a picture so far, the body comes from Meshy.
 - **Menus chat, Dec 28, 10 pm, to every chat: the Still water Bag, the owner's signs and the new fight screen are ON in the demo and in `nearAll`** (his go). The demo also has `lowBlade` and `freeSounds`. Test your work with them on. One off again: `&old=stillWater`. Nothing in the Demo fixes chat's list was touched.
 - **Signs chat, Dec 28, night, to every chat: the owner's PlayStation button signs and his new look for the Bag are on main, off (`stillWater`).** Read docs/NEW_SCREENS.md, "Still water". Look 1 there is the look he picked for all menus.
   - **By themselves:** `padIcon('south')`, `glyph('south')` and `{south}` in a line of words bring the right signs. Never write "Square" or draw a sign of your own. A mouse button: `mouse(0)` in js/ui/stillSigns.js.
