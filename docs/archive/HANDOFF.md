@@ -2,6 +2,22 @@
 
 Search this file, never read it whole. Newest on top.
 
+## 2026-12-26 (3:45 pm) - Claude (Opus 5.6): hits one and two from the free move pack, and a free arm that swings along, on main, off (`packHits`)
+- **His word:** he really likes the pack's sword moves; anime third hit stays; the free arm must not be held at his chest.
+- **New:** hit one = cutA, hit two = cutB, whole body (tools/blender-heroes/rig/solar_pack.py -> assets/models/open/solar_pack.json). Hit three = the body of his anime one, both arms posed here: `SLASH` (a real cut, high right to low left) and `LEFT` (points at the enemy, ends low by his hip). Standing and running the arm is his own again. Numbers: js/data/packHits.js.
+- **Same as before:** seconds, moment of the blow, reach, damage, dodge, run. Big weapons: untouched, two hands. Turns oneHand, trueHold, animeSwing on. Version before: `oneHand,animeSwing`.
+- **Measured:** every weapon in the Bag (pack-hits.mjs), wrists within 28 degrees, sharp side leads in hits one and two, back to standing without a jump, combat numbers ok (combo.mjs), built.mjs 0, no errors. **Not checked:** a person, real FPS, co-op, adblock.mjs (its module is missing).
+- **Weak:** out of a run he dips about 20 cm in hits one and two (`keep`). On a slope a tip can go up to 16 cm in for one picture when hit one follows hit three. Air hit and Q: old free arm.
+- **His answers:** 3:29 pm, the free hand in hit three "out weird": fixed. 3:42 pm, "the arm is looking significantly better", but hit three "looks more like a punch", the sword "straight up": fixed (`SLASH`). 5:08 pm, "almost there", FPS fine, but in hit three the sword "does a spin": one-sided blades were flipped over in his fist and back. No flip in hit three anymore, his word: **keep it without turning; a weapon that looks backwards gets turned in the Grip Editor** (`?grip`). So there the back of Hook, Cutlass and Sabre leads. 5:49 pm: **"good enough for now", these moves may be used for every hero with a sword.** The hand in hit three still turns oddly, seen from the front: before launch, top of docs/POLISH_LIST.md.
+- **His plan:** once these three are right, the same moves for everybody with a sword (solar_pack.py once per body, only set up for the Warrior so far); two-handed ones share a set; staffs just cast. Free bow, spell and staff clips, not watched yet: Mesh2Motion (CC0), static/assets/human/animations/ bow-pull, bow-release, spell-simple-shoot, staff-combo.
+
+## 2026-12-26 (afternoon) - Claude (Opus 5.6): the new Bellwake Vale, step 1 of 3, the shape, on main, off (`newBellwake`)
+- **A land of its own beside the old one**, for the camera behind the hero: four levels from the beach to a castle, a forest slope in the east, stream with three falls, a cave that connects beach and high shelf, Mistralune's clearing and his free walk. Stand-ins for castle, Keep, mill, village gate. No enemies. **Read docs/NEWBELLWAKE.md.**
+- **New for every land:** js/land/tunnels.js (a floor under the ground). The camera asks a land for its own rules (`vale.near`).
+- **New rule from the owner:** everything is made for the camera behind the hero and its way of playing (docs/ONE_WORLD.md, AGENTS.md).
+- **Checked:** `tools/land/newvale.mjs`, `tools/open/newvalewalk.mjs` (roads, cave, 540 jumps), built.mjs 0, old Bellwake and Dandledown load nothing of it, Dandledown cliffs test. **Not checked:** a person, real FPS, controller, adblock.mjs (its module is missing here).
+- **Next:** his answers (top of docs/TEST_LINKS.md), his pick for the grotto, then step 2, the beauty, in a new chat.
+
 ## 2026-12-26 (afternoon) - Claude (Opus 5.6): pieces from the free asset packs, on main, loaded by no file of the game
 - **New:** six background people (three color sets each; stand, walk, talk), three cottages with walls, fences and dock props, three one-handed sword combos on a plain figure. Scores, sizes, licenses, how to use them: docs/PACKS.md.
 - **Looks:** the packs' paint was turned into light and dark only, colors are data (js/data/packPeople.js, packVillage.js).

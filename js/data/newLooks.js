@@ -91,7 +91,7 @@ export const NEW = {
   closeTalks: true,     // DEMO talks: closer, less empty ground, and the camera steps aside when a lamp stands in front of a face (js/quests/world.js, js/demo/talkView.js)
   closeGround: true,    // on by the owner's word (Dec 24, 8:12 am). Bellwake: the ground is sharp near the camera: fine grain, real tufts, little flowers and stones (js/bellwake/closeGround.js, numbers in js/data/closeGround.js)
   // sounds
-  freeSounds: false,    // FREESOUNDS: real recordings by Kenney (CC0) for steps, hits, coins, doors and menus (js/data/freeSounds.js, docs/FREE_SOUNDS.md). Not in nearAll. Waits for the owner: &new=freeSounds
+  freeSounds: true,     // on by the owner's word (Dec 28, 9:41 pm: "I want to turn on a bunch of new sounds"). The old ones: &old=freeSounds. FREESOUNDS: real recordings by Kenney (CC0) for steps, hits, coins, doors and menus (js/data/freeSounds.js, docs/FREE_SOUNDS.md)
   valeSounds: true,     // on by the owner's word (Dec 24). Bellwake: birds, wind and water, made in code (js/audio/ambience.js, numbers in js/data/ambience.js)
   // fighting
   twoHands: false,      // greatswords and warhammers are held and swung with both hands (numbers in js/data/twoHands.js)

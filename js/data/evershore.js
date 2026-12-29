@@ -14,7 +14,7 @@ export const DEMO = {
 };
 // Which switches it turns on (js/data/newLooks.js). The three the owner still decides on have a line of their own: true = in the demo
 export const IN = ['nearAll', 'packHits', 'newBellwake', 'villageRaid', 'hoist', 'newKeep', 'abilityUnlocks'];
-export const ASKED = { newScreens: false, lowBlade: false, freeSounds: false };
+export const ASKED = { newScreens: false, lowBlade: false, freeSounds: true };
 
 // ---------- the Keep's door on top of the cliff ----------
 // step = the step of "The Night After" from which on it opens: Tess has told where Hank is
