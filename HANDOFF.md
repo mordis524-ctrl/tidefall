@@ -2,6 +2,10 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2026-12-29 (evening, 2) - Claude (Opus 5.6): the dust of a dragged sword hid the hero, live
+- **What he saw:** he nearly vanishes while he drags a two-handed sword. The dust he leaves behind drifts past the camera, and a puff right beside the camera was drawn as wide as the whole picture, pale and shining by itself.
+- **Fixed** (js/looks/drag.js, js/data/drag.js): a puff has a largest size, is darker and shorter, and fades away once it is well in front of him. Smaller sparks. Check: `node tools/heroes/drag-check.mjs`, close behind him: 41 before, 0 now. The dust is faint, `DRAG.dust.opacity` makes it stronger.
+- **Not checked:** a person, real FPS.
 ## 2026-12-29 (evening) - Claude (Opus 5.6): Nolan holds his sword, no more echo, Mistralune's belly
 - **His go.** The sword hold on main, off (`swordHold`): his hand closes around every handle, a fighting stance while enemies are near, a calm one without. docs/NOLAN.md, "How he holds a sword".
 - **Live for everybody:** the echo around whoever stands close to the camera is gone (`noEcho`, js/graphics/post.js: the contact shade was measured for the old high camera; before: `&old=noEcho`). The lumps under Mistralune's belly are gone, in both bodies (source/mistralune_belly.py).
