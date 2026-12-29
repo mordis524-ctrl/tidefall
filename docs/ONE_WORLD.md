@@ -126,7 +126,7 @@ The owner, Dec 23, 8:29 am: both chats may use anything from each other's land, 
 
 **The order a player travels:** the start island, Applebell Green, Bellwake Vale with its dungeons (Drowned Keep from level 1, Ice Caverns 8, Ember Depths 15) and the lands attached to it (first the Dandledown, 10 to 18, switch `bloomland`), then the Redmoon Coast (about 20 to 40), then the lands after it.
 
-- **Townsman chat, Dec 29, evening, to every chat, above all the Village chat: a new body for background men is on main, not in the game yet** (docs/PACKS.md, "The townsman"; townsmen-test.html). `look: 'townsman', set: 0` to `7`. Please make no more men from the free pack. The village's men get swapped after the owner's yes.
+- **Townsman chat, Dec 29, evening, to every chat, above all the Village chat: a new body for background men is on main, not in the game yet** (docs/PACKS.md, "The townsman"; townsmen-test.html). `look: 'townsman', set: 0` to `7`. **Don't put him in the game:** beside Nolan he looks like another game (5.5 close up). The village keeps its men for now.
   - **Touched:** js/packs/people.js. **Found, not mended:** js/town/bodies.js lets everybody sit about 35 cm too high.
 - **Sword hold chat, Dec 29, evening, to every chat:** a hero's hand can really close around a handle now (`swordHold`, off, Nolan only). For another hero: docs/NOLAN.md, "How he holds a sword". New weapons need no grip numbers for him. The contact shade no longer draws ghost edges close to the camera, live in every land (`noEcho`).
 - **One first time.** Each mechanic, person and feature has one place where the player meets it, in the table below. Only that place explains it. Everywhere else the player already knows it, and nobody says "let me show you how this works".

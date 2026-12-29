@@ -8,7 +8,7 @@
 - **Checked:** pictures of standing, arms crossed, walking, talking, waving, hammering, sweeping, sitting, the far version enlarged, 16 random mixes; the village loads without errors and builds as much too late as before (4).
 - **Not checked:** real FPS, a person's eyes, him inside the village.
 - **Found:** townspeople sit about 35 cm too high (js/town/bodies.js), the old ones too. Not touched, waits for the owner.
-- **Next:** his answers (top of docs/TEST_LINKS.md), then swap the men in js/data/town/hoist.js. After that a townswoman the same way.
+- **Corrected the same evening:** beside Nolan in the real village he doesn't match (7 from far, 5.5 close up). Don't swap the village's men. Next: a new body from a picture in Nolan's style, docs/PACKS.md.
 
 ## 2026-12-29 (evening, 2) - Claude (Opus 5.6): the dust of a dragged sword hid the hero, live
 - **What he saw:** he nearly vanishes while he drags a two-handed sword. The dust he leaves behind drifts past the camera, and a puff right beside the camera was drawn as wide as the whole picture, pale and shining by itself.
