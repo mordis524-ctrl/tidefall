@@ -18,6 +18,8 @@
 ## TO DO LATER (the owner's list, started Dec 27, 8:14 pm)
 He asks for these himself ("my to-do later list", "the demo prompt", "the building kit prompt"). Don't start any of them before that. When he asks, give him the whole prompt, ready to paste. Goal until then: a really good demo out of the first island, Halfstorm.
 
+**The Class Master is out (the owner, Dec 29, 2:04 pm).** He only stands in the old town, Applebell Green, not in the demo. Take him out of the code in the big cleanup pass of old builds, not before: js/looks/classMaster.js, `classMaster` in js/zones/applebellGreen.js, and what hangs on him (class branch at 20, evolution at 40, the first clue of the legendary weapons). Look first who else uses those. He may come back if something new needs him.
+
 **1. The demo as its own separate copy.** When Halfstorm is ready. Order: finish the island, make the demo copy, lock the full game, send out the demo link. Why a copy: the paid GitHub plan hides the files, not the web page, and whoever is in can change the zone in the link.
 ```
 Tidefall, repo mordis524-ctrl/tidefall. I want a demo of Halfstorm as its own separate copy with its own link. Only that island and what it needs should be in it, so changing the link can't open another zone. Put red "Under Construction" barriers with solid walls at every way out, with a short message that this is the end of the demo. Turn off boats, portals and map travel to other places. Also plan how to lock the full game with a real login, because the $4 GitHub plan only hides the code, not the web page. Follow the keys and passwords rules in AGENTS.md. Give me the plan and the best model and effort level, then wait for my go.
@@ -83,7 +85,7 @@ Read first: this section, the top three entries of HANDOFF.md, and the owner's s
 - **Claude's suggestions, not decided:**
   - Put Applebell in Bellwake Vale, the boat's first stop.
   - Keep everything players use all the time on the island, and make Applebell about learning and quests.
-  - Arrival order: Stonecutter after the first Bellwake quest, blacksmith after the Drowned Keep (freed when the Captain falls), Class Master after the Ice Caverns, before level 20. Each one must arrive before players need them.
+  - Arrival order: Stonecutter after the first Bellwake quest, blacksmith after the Drowned Keep (freed when the Captain falls). **The Class Master is out of the game (the owner, Dec 29), don't plan with him any more.** Each one must arrive before players need them.
   - Side quests can add looks to the island (flowers, lanterns, a statue, animals), never power.
   - Super rare pets like the Raven still come from hard bosses.
   - Co-op: visitors see the host's island, and their own stays as it was.
