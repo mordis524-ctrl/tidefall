@@ -1,11 +1,12 @@
 // The pieces of the home island (branch `originals`, folder startisland/) into one light file and one picture. Shapes stay as they are, no triangle is taken away.
 //   node tools/atelier/packs/northland.mjs <folder startisland> <folder that holds node_modules>      needs @gltf-transform/core, extensions, functions, meshoptimizer, sharp
 // All of them wear the same card of 4 x 4 colors, so the game loads it once. In the file every part has a name of its own: `Raft_Half`, or `Lighthouse:Tower` for a part that can move, hide or be asked for alone.
+// KIT = files with several pieces side by side, each one for itself (their picture is the same card with only the four stone colors on it).
 // STAY = files that are not for walking around in and stay on `originals`.
 import fs from 'fs'; import path from 'path'; import { pathToFileURL, fileURLToPath } from 'url'; import { createRequire } from 'module';
 const [, , RAW, MODS] = process.argv, req = createRequire(path.join(path.resolve(MODS), 'x.js')), need = async n => import(pathToFileURL(req.resolve(n)));
 const { NodeIO, Document } = await need('@gltf-transform/core'), X = await need('@gltf-transform/extensions'), F = await need('@gltf-transform/functions'), { MeshoptEncoder } = await need('meshoptimizer'), sharp = (await need('sharp')).default;
-const STAY = ['Giant', 'Giant_Far'], APART = ['Lighthouse', 'DoorSign', 'CrabWood', 'SandHole'], SPIN = /Blades|Spinner_Head|Rotor|Vane/i;
+const STAY = ['Giant', 'Giant_Far'], APART = ['Lighthouse', 'DoorSign', 'CrabWood', 'SandHole'], KIT = ['OldWall', 'OldStep'], SPIN = /Blades|Spinner_Head|Rotor|Vane/i;
 await MeshoptEncoder.ready; const io = new NodeIO().registerExtensions(X.ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder });
 const OUT = fileURLToPath(new URL('../../../assets/models/blender/northland/', import.meta.url)); fs.mkdirSync(OUT, { recursive: true });
 const files = [path.join(RAW, 'Lighthouse.glb'), ...fs.readdirSync(path.join(RAW, 'northland')).filter(f => f.endsWith('.glb')).sort().map(f => path.join(RAW, 'northland', f))].filter(f => !STAY.includes(path.basename(f, '.glb')));
@@ -19,7 +20,7 @@ const bake = (name, nodes, off = [0, 0, 0]) => {          // many meshes -> one 
 const all = n => [...(n.getMesh() ? [n] : []), ...n.listChildren().flatMap(all)];
 for (const f of files) { const file = path.basename(f, '.glb'), src = await io.read(f), roots = src.getRoot().listScenes()[0].listChildren(), groups = roots.filter(r => r.listChildren().length);
   if (APART.includes(file)) { for (const r of roots) bake(file + ':' + r.getName(), all(r)); continue; }
-  if (!groups.length && roots.length > 1 || roots.length === 1) { bake(file, roots.flatMap(all)); continue; }          // one thing made of many parts
+  if (!groups.length && roots.length > 1 && !KIT.includes(file) || roots.length === 1) { bake(file, roots.flatMap(all)); continue; }          // one thing made of many parts
   for (const g of roots) { const name = g.getName().replace(/_Group$/, ''), M = g.getWorldMatrix(), off = [M[12], 0, M[14]], parts = all(g), turn = parts.filter(n => SPIN.test(n.getName())); bake(name, parts.filter(n => !turn.includes(n)), off); if (turn.length) bake(name + ':Turn', turn, off); } }
 await d.transform(F.weld(), F.dedup(), F.prune({ keepLeaves: true, keepAttributes: true }), F.meshopt({ encoder: MeshoptEncoder, level: 'medium', quantizePosition: 14, quantizeNormal: 10, quantizeTexcoord: 14 }));
 await io.write(OUT + 'northland.glb', d); await sharp(path.join(RAW, 'northland', 'NorthLand.png')).resize(1024, 1024).webp({ quality: 88, effort: 6 }).toFile(OUT + 'northland.webp');

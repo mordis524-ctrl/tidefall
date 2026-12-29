@@ -28,15 +28,16 @@ What happens here: the story document, "The three days on the island" and "The N
 | What stands where, what is solid, trees | js/data/land/northland/things.js |
 | Colors: pale rock, sea green | js/data/land/northland/colors.js |
 | Pictures | js/land/northland/: index.js, ground.js, pieces.js (the lamp fades while it stands between him and the camera). Sky, sea, cliffs and trees are Halfstorm's |
-| ChatGPT's pieces, 24 files of 30 MB in one of 2.7 MB, no triangle taken away | assets/models/blender/northland/, made by tools/atelier/packs/northland.mjs. Originals: branch `originals`, startisland/ |
+| ChatGPT's pieces, 24 files of 30 MB in one of 3.1 MB, no triangle taken away | assets/models/blender/northland/, made by tools/atelier/packs/northland.mjs. Originals: branch `originals`, startisland/ |
 
 **For any land since today:** `createRocks`, `createCliffs` and `walledBy` take a land's own list of cliffs, `rockColors` its own rock colors.
 
 ## Checks
-`WALK=1 node tools/open/homeIsland.mjs <folder>`: every way on foot, the stair up, around the lamp and down, 400 pushes and jumps against rocks, arch and lighthouse: nobody inside, nobody stuck. `tools/speed/built.mjs`: only the Bag's four late ones. 650,000 triangles in the heaviest view. Halfstorm compared before and after, the same to the last number.
+`WALK=1 node tools/open/homeIsland.mjs <folder>`: every way on foot, the stair up, around the lamp and down, 400 pushes and jumps against rocks, arch and lighthouse: nobody inside, nobody stuck. `tools/speed/built.mjs`: only the Bag's four late ones. 676,000 triangles in the heaviest view (655,000 before the new walls). Halfstorm compared before and after, the same to the last number.
 **Not checked:** real FPS, a controller, a person.
 
 ## Weak
-- The old walls look like smooth boulders with pillows on them (5.5). ChatGPT is to sculpt them and the old steps again, these stand in.
+- The old walls: sculpted again by ChatGPT and in since Dec 29, afternoon (8.5 in the game, the boulders before 5.5). Their blocks lie a little too neatly. Rules: only three broken arches (OldWall_F), every second wall of a kind is mirrored (`OTHER` and the last value in `OLDWALLS`), low ends are really low (`STEPS`), the cream edges have a color of their own (`PIECE.cream`).
+- Whoever jumps onto a wall slides off it, as with every rock in every land (js/openCamera/jump.js). On the way down he passes through the stone.
 - The door of the lighthouse is shut, the inside comes in step 2. The tops of the two rocks beside the arch can't be reached on foot.
 - The hero is still the Warrior with his sword. Nolan's model is on `originals`.

@@ -83,7 +83,7 @@ export function evolve(h, town) {
 export const dyeOwned = (h, id) => !!DYES[id] && (DYES[id].tier === 'basic' || !!h?.cosmetics?.dyes?.includes(id));
 export const ownedDyes = h => Object.keys(DYES).filter(id => dyeOwned(h, id));
 export function setDye(h, zone, id) {
-  if (!['main', 'trim', 'metal'].includes(zone) || (id !== null && !dyeOwned(h, id))) return false;
+  if (!['main', 'trim', 'metal', 'lining'].includes(zone) || (id !== null && !dyeOwned(h, id))) return false;
   h.cosmetics.wardrobe.dye[zone] = id; return true;
 }
 export function unlockDye(h, id) {

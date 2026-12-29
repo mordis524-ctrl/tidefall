@@ -3,7 +3,7 @@
 import { NEW } from '../data/newLooks.js';
 import { createLockFrame } from '../screens/lockFrame.js';          // SCREENS
 import * as THREE from 'three';
-import { AIM, BEHIND, DODGE, LAND, MOVE, PACE, SPREAD, SWINGS } from '../data/openCombat.js';
+import { AIM, BEHIND, DASHHIT, DODGE, LAND, MOVE, PACE, SPREAD, SWINGS } from '../data/openCombat.js';
 import { MARK } from '../data/controller.js';
 import { attackScale } from '../data/creatorStats.js';
 import { moveDir } from '../controls/moveKeys.js';
@@ -12,6 +12,7 @@ import { createCombo } from './combo.js';
 const DEG = 180 / Math.PI, QUIET = new Set(['walk', 'idle', 'bald', 'grow', 'stuck', 'tangled', 'spent', 'back', 'rise']), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), turnTo = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
 export function createFight(O) {
   const { G, st, game, P, player, enemies } = O, { damageEnemy, marks, visuals, sfx, burst, looks, folk, stepHero, feelHit, spinHits } = game, combo = createCombo(), front = new THREE.Vector3(), to = new THREE.Vector3(), color = new THREE.Color();
+  let rush = null;          // DASHHIT: on his way to somebody
   let mine = null, lock = null, aim = null, left = 0, lunge = null, late = 0, dodgeT = 9, air = null, landing = 0, landed = null, gone = 0, wait = 0;
   const at = e => e.g.position, far = e => Math.hypot(at(e).x - P.x, at(e).z - P.z), size = e => .5 * (e.def?.size || 1), edge = e => far(e) - size(e), alive = e => e && !e.dead && !(e.spawn < 1) && enemies.includes(e);
   const angle = e => Math.atan2(at(e).x - P.x, at(e).z - P.z), facing = () => player.rotation.y;
@@ -26,7 +27,35 @@ export function createFight(O) {
     if (!best && NEW.valeLife && !O.foes(9).some(e => !e.calm)) for (const e of O.calmOnes(AIM.range)) { const d = Math.max(0, edge(e)), a = Math.abs(turnTo(way, angle(e))) * DEG; if (a < 38 && d + a / 40 < least) { least = d + a / 40; best = e; } }          // VALELIFE: nobody fights, and he swings right at a peaceful one: that starts it
     return best;
   }
+  // DASHHIT: is the way to him free? Nothing in between, and no step where the ground falls away or stands up
+  function clear(e) {
+    const a = angle(e), long = far(e) - size(e) - AIM.gap, s = Math.sin(a), c = Math.cos(a); let h = O.ground(P.x, P.z), x = P.x, z = P.z;
+    for (let d = .5; d < long + .5; d += .5) { const X = P.x + s * Math.min(d, long), Z = P.z + c * Math.min(d, long), g = O.ground(X, Z), p = { x: X, z: Z }; if (!game.walkable(X, Z, x, z) || Math.abs(g - h) > DASHHIT.step) return false; game.collide(p, .45); if (Math.hypot(p.x - X, p.z - Z) > .3 && long - d > .5) return false; h = g; x = X; z = Z; }
+    return true;
+  }
+  const away = e => far(e) - size(e) - AIM.gap;
+  function farOne() {
+    if (lock) return !lock.gone && edge(lock) < DASHHIT.range && clear(lock) ? lock : null; const s = moveDir(), way = s ? Math.atan2(s.x, s.z) : facing(), all = [];
+    for (const e of O.foes(DASHHIT.range + 6)) { const d = edge(e), a = Math.abs(turnTo(way, angle(e))) * DEG; if (e.calm || d > DASHHIT.range || s && a > DASHHIT.cone) continue; all.push([d + a / 180 * DASHHIT.behind, e]); }
+    all.sort((a, b) => a[0] - b[0]); for (const [, e] of all.slice(0, 4)) if (clear(e)) return e; return null;
+  }
   function begin(name) {
+    if (NEW.dashHit) {
+      const near = choose(), e = near && away(near) < DASHHIT.from ? null : near && !near.calm && clear(near) ? near : near ? null : farOne();
+      if (e && away(e) >= DASHHIT.from) {
+        const d = away(e) - DASHHIT.stop, T = d / DASHHIT.speed, a = angle(e), me2 = rush = { name, e, t: 0, most: T + DASHHIT.late }; mine = e; aim = a; left = SWINGS[name].long; player.rotation.y = a;
+        game.quickDodge?.start(Math.sin(a), Math.cos(a), T, DASHHIT.speed, () => rush === me2); sfx('dodgeNew|quickDash', { volume: .55, pitch: 1.12 }); return;
+      }
+    }
+    strike(name);
+  }
+  // one frame of the way there. The clock of the swing stands still meanwhile, so the blow comes as long after the start of the swing as always
+  function rushOn(dt) {
+    const r = rush, k = Math.min(dt, r.most - r.t); r.t += dt; const goes = alive(r.e) && !r.e.gone && k > 0, want = goes ? Math.min(DASHHIT.speed * k, away(r.e) - DASHHIT.stop) : 0; left = SWINGS[r.name].long;
+    if (want > .02) { const a = aim = angle(r.e), X = P.x, Z = P.z; player.rotation.y = a; if (Math.abs(O.ground(X + Math.sin(a) * (want + .3), Z + Math.cos(a) * (want + .3)) - O.ground(X, Z)) <= DASHHIT.step + want * .6) { stepHero(P, X + Math.sin(a) * want, Z + Math.cos(a) * want); if (Math.hypot(P.x - X, P.z - Z) > want * .4 && away(r.e) - DASHHIT.stop > .02 && r.t < r.most) return; } }
+    rush = null; strike(r.name);
+  }
+  function strike(name) {
     const S = SWINGS[name]; mine = choose(); left = S.long; const s = moveDir(); aim = mine ? angle(mine) : s ? Math.atan2(s.x, s.z) : facing(); O.body.swing(name, S.long / haste());
     const gap = mine ? clamp(far(mine) - size(mine) - AIM.gap, 0, AIM.lunge) : S.step * .5; lunge = S.step && gap > .05 ? { d: gap, t: S.hit * .95, long: S.hit * .95 } : null;
     sfx('swingNew|swing', { volume: S.sound * .7, pitch: (S.big ? .8 : name === 'light2' ? 1.08 : 1) * (.95 + Math.random() * .1) });          // never twice the same sound in a row
@@ -71,12 +100,12 @@ export function createFight(O) {
     for (const [e, q] of at2) { const p = at(e), n = { x: p.x + q.x, z: p.z + q.z }; game.collide(n, .35 * (e.def?.size || 1)); if (game.walkable(n.x, n.z, p.x, p.z, 1)) { p.x = n.x; p.z = n.z; } }
   }
   const me = {
-    combo, get locked() { return lock; }, get target() { return mine; }, get aiming() { return left > 0 && aim !== null && !(gone > 1 && moveDir()) || !!lock && O.playing && !moveDir(); }, get late() { return late; },
+    combo, get locked() { return lock; }, get target() { return mine; }, get aiming() { return left > 0 && aim !== null && !(gone > 1 && moveDir()) || !!lock && O.playing && !moveDir(); }, get late() { return late; }, get rushing() { return !!rush; },
     press() { if (O.jump.air) { air = true; return; } combo.press(); }, release() { combo.release(); }, letGo() { combo.letGo(); },
     // a dodge or a skill: the swing ends here, whatever it was
-    breakOff() { combo.stop(); left = 0; lunge = null; O.body.stopSwing(); }, reset() { combo.reset(); me.breakOff(); lock = mine = air = null; },
+    breakOff() { combo.stop(); left = 0; lunge = rush = null; O.body.stopSwing(); }, reset() { combo.reset(); me.breakOff(); lock = mine = air = null; },
     dodged() { dodgeT = 0; },
-    pace: () => { if (!(left > 0) || O.jump.air) return 1; return PACE + (1 - PACE) * clamp(gone - 1, 0, 1); },
+    pace: () => { if (rush) return 0; if (!(left > 0) || O.jump.air) return 1; return PACE + (1 - PACE) * clamp(gone - 1, 0, 1); },
     front() { const s = moveDir(), a = s ? Math.atan2(s.x, s.z) : facing(); return front.set(P.x + Math.sin(a) * 4, 0, P.z + Math.cos(a) * 4); },
     // where a skill goes: to whoever is meant, else ahead of the camera
     spot(a) { const e = lock || choose(), reach = clamp(a?.rangeM || a?.castRangeM || 5, 2.5, 12); if (e) return to.set(at(e).x, 0, at(e).z); const s = moveDir() || O.ahead(); return to.set(P.x + s.x * reach, 0, P.z + s.z * reach); },
@@ -88,7 +117,7 @@ export function createFight(O) {
       late = Math.max(0, late - dt); dodgeT += dt; landing = Math.max(0, landing - dt); left = Math.max(0, left - dt);
       if (!O.playing) { combo.letGo(); return; } room(dt); if (st.dodge || st.jump || st.frozen > 0 || st.gather > 0) { if (combo.busy) me.breakOff(); return; }
       if (O.jump.air) { if (combo.busy) me.breakOff(); if (air) { O.jump.strike(); air = null; } return; } air = null;
-      if (st.spin > 0) return; if (landed !== null) { landed += dt; gone = 1 + (landed - wait) / MOVE.freeIn; } for (const e of combo.step(dt * haste())) { if (e.swing) { begin(e.swing); landed = null; gone = 0; } if (e.hit) { land(e.hit, e.power, e.good); landed = 0; wait = SWINGS[e.hit]?.big ? MOVE.freeBig : MOVE.free; } }
+      if (st.spin > 0) { rush = null; return; } if (rush) return rushOn(dt); if (landed !== null) { landed += dt; gone = 1 + (landed - wait) / MOVE.freeIn; } for (const e of combo.step(dt * haste())) { if (e.swing) { begin(e.swing); landed = null; gone = 0; } if (e.hit) { land(e.hit, e.power, e.good); landed = 0; wait = SWINGS[e.hit]?.big ? MOVE.freeBig : MOVE.free; } }
       if (aim !== null && left > 0) { if (mine && alive(mine)) aim = angle(mine); player.rotation.y += turnTo(facing(), aim) * Math.min(1, dt * AIM.turn); } else if (lock && !moveDir()) player.rotation.y += turnTo(facing(), angle(lock)) * Math.min(1, dt * 10); if (left <= 0) aim = null;
       if (lunge) { const k = Math.min(dt, lunge.t) / lunge.long, a = aim ?? facing(); lunge.t -= dt; if (mine && edge(mine) < AIM.gap) lunge = null; else { stepHero(P, P.x + Math.sin(a) * lunge.d * k, P.z + Math.cos(a) * lunge.d * k); if (lunge.t <= 0) lunge = null; } }
     },

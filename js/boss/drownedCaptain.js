@@ -329,7 +329,7 @@ export function createDrownedCaptain(env) {
   }
 
   function update(dt) {
-    looks.update(dt); props.update(dt); if (NEW.newCaptain && boss && !boss.staged && !boss.entering && !boss.dying && !boss.dead) burning(boss);
+    looks.update(dt); props.update(dt); if (NEW.newCaptain && boss && !boss.staged && !boss.entering && !boss.dying && !boss.dead) burning(boss, sfx);
     const pp = P(), w = K.W;
     if (mirrored && boss && !boss.dead) mirrorFrame(dt);
     if (boss) swings.update(dt, () => dmg(K.melee.damage)); if (boss && !boss.dead) D?.update(dt); N?.update(boss && !boss.dead && !boss.entering && !boss.dying ? boss : null, dt);

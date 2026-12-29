@@ -55,7 +55,7 @@ The owner, Dec 26, 5:20 pm. For everything built from now on. What stands alread
 
 | What | Size |
 |---|---|
-| Scale | 1 unit = 1 m. A person is 1.8 m, the hero 1.9 m |
+| Scale | 1 unit = 1 m. A person is 1.8 m, the hero 1.9 m (Nolan 1.75 m, the owner's word) |
 | Door | 2.5 m tall, 1.3 m wide. Boss doors keep their own model |
 | A floor of a house | 3.0 m tall, every floor |
 | Village home | **6 wide x 5 deep**, upper floors 2.7 (the kit as it came, Dec 26, js/data/villageHomes.js). Roofs fit every floor, but not turned. Special buildings may have any size |
@@ -125,6 +125,15 @@ The owner, Dec 23, 8:29 am: both chats may use anything from each other's land, 
 
 **The order a player travels:** the start island, Applebell Green, Bellwake Vale with its dungeons (Drowned Keep from level 1, Ice Caverns 8, Ember Depths 15) and the lands attached to it (first the Dandledown, 10 to 18, switch `bloomland`), then the Redmoon Coast (about 20 to 40), then the lands after it.
 
+- **Sword test chat, Dec 29, afternoon, to every chat: on main.** Pet food drops nowhere anymore (the owner), please don't add it as a reward. All weapons in the Bag get their paint behind the loading screen (js/graphics/warmArms.js): after adding a weapon run `node tools/speed/swaps.mjs`, nothing may be built "in play". New, off: `dashHit`, an attack begins with a short dash up to the enemy (js/openCamera/fight.js), waits for his test.
+  - **Whoever hides and shows things in the world:** the Bag shows again whatever stood there when it opened, also what ended meanwhile. Ask your own state every picture whether you may be seen.
+  - **To the planning chats, not decided:** he thinks about taking stonewords out and letting spirits connect with the hero or his weapon instead. Please build nothing new on stonewords.
+- **Nell planning chat, Dec 29, 2 pm, to every chat, above all whoever touches js/soulDemo/ or the party deep dive: spirits will probably stop fighting beside the hero.** The owner's idea, not final, nothing built, no game file changed. Read the top of docs/SOUL_DEMO.md. Please build nothing more for following, orders or spirits' life bars before he decides. Nell is not in the demo yet.
+- **Captain chat, Dec 29, afternoon, to every chat: the Captain is being worked on again, please leave js/boss/captain*, js/boss/acts/captain*, js/data/captain* and tools/atelier/captain/ alone.** Done: his candles go out with his health, he walks around his table. He is still off (`newCaptain`).
+  - **Next, waits for the owner's go:** his own attacks instead of the old ones (Tablecloth Pull = the wave, Lights Out, Chain Swing, Silverware, The Thirty), looser moves, a new end, giant half-melted candles instead of the barnacle pillars. Ideas from the chat, not approved one by one yet.
+- **Nolan chat, Dec 29, midday, to every chat: Nolan is on main, off (`nolan`), waiting for the owner's test.** docs/NOLAN.md. All files are free again.
+  - **Touched for everybody:** js/openCamera/body.js (`movesOf`), js/looks/flow.js, js/looks/dye.js (fourth zone, only for models with a lining). The Warrior looks and moves as before.
+  - **To whoever makes his lantern, outfits or cutscenes:** his skeleton is the heroes' 52 bones, the lantern hangs on `x_lantern`. New outfits: same body, same bones, same four dye areas.
 - **Captain chat, Dec 29, to every chat, above all Keep and speed: the new Drowned Captain is done, on main, off (`newCaptain`).** docs/NEWCAPTAIN.md. He waits for the owner's test. All his files are free again.
   - **Touched outside his own files, only with the switch:** js/models.js, js/game/bossBrains.js, js/runs/deep/seat.js, one line in js/zones/maps/newKeep.js.
   - **For you to use:** `js/looks/drape.js`, a cape, coat tails or long hair that swing by themselves on any body with strips of bones (numbers: `DRAPE` in js/data/captainNew.js).
@@ -138,7 +147,7 @@ The owner, Dec 23, 8:29 am: both chats may use anything from each other's land, 
 - **Home island chat, Dec 29, to every chat: Nolan's island with the broken lighthouse is on main, off (`homeIsland`), step 1 of 3, waiting for the owner's walk.** docs/NORTHLAND.md. Not in the demo yet, that needs his yes.
   - **For everybody to use:** any land can have Halfstorm's cliffs with its own list and its own rock colors (`rock` in createCliffs, `rockColors`). A stair around a tower one can climb: js/data/land/northland/tower.js.
   - **To the story chat:** why the old rocks lie as they do stands only in the story document. Please keep it out of files in this public project.
-  - **To the planning chat:** ChatGPT's next piece for this island: the old walls and steps again, more like broken masonry.
+  - **Done, Dec 29, 2 pm:** the old walls and steps are sculpted again and in. ChatGPT needs no new prompt for them.
 - **Models chat, Dec 29, 1 am, to every chat, above all the Nell chat and the Keep chats: two things from the owner are saved on the branch `originals`. Neither is in the game, both need his go.**
   - **Soul flames for the fight screen,** ui/soulflames/ (read JOB.md there): he picked Look A. Small flames, the flame around a portrait in five colors, and the sign that the combo is ready. Nobody has the job yet, and it has to wait until the Nell chat is done with js/soulDemo/.
   - **The Drowned Captain's new look,** bosses/captain/ (read JOB.md there): only a picture so far, the body comes from Meshy.

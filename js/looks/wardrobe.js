@@ -4,6 +4,7 @@
 //   renderWardrobe(box, hero, act)   act('dye', zone, dyeId | null) · act('aura', auraId | null)
 // The Back button is in index.html (#wrBack, handled by js/menus.js).
 import { DYES, DYE_ZONES } from '../data/dyes.js';
+import { MODELS } from '../models.js';
 import { AURAS } from '../data/auras.js';
 import { formOf } from '../data/classLines.js';
 import { ownedDyes, ownedAuras } from './heroLooks.js';
@@ -17,6 +18,7 @@ export function renderWardrobe(box, h, act) {
   box.querySelector('.wrHint').textContent = `${formOf(h).title}: dye recolors your outfit and keeps its light and shade. Skin, face and hair never change.`;
   const zones = box.querySelector('.zones'), dyes = ownedDyes(h);
   for (const z of DYE_ZONES) {
+    if (z.only && !MODELS[formOf(h).model]?.[z.only]) continue;
     const row = document.createElement('div'); row.className = 'wrZone';
     row.innerHTML = `<div><b>${z.name}</b><small>${z.hint}</small></div><div class="sw"></div>`;
     const sw = row.querySelector('.sw');

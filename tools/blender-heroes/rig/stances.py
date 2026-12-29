@@ -74,6 +74,7 @@ def deep(per, arms=1.):
 
 
 STANCES = {
+    'heroNolan': [('dual/heroNolan.glb', 'DualIdle', shift(GLAD, dict(hip=(.024, -.040, .006), hipR=(-7, 2, 2), spine=(4, 2, -2)), 6), 6, deep(6))],
     'heroSolar': [('hero_solar.glb', 'Idle', shift(SOL, SOL_B, 7), 7, deep(7)), ('hero_solar.glb', 'IdleBig', shift(SOL_BIG, dict(SOL_B, Rh=(.80, -.79, .16)), 7), 7, deep(7, .7)),
                   ('dual/heroSolar.glb', 'DualIdle', shift(GLAD, dict(hip=(.024, -.040, .006), hipR=(-7, 2, 2), spine=(4, 2, -2)), 6), 6, deep(6))],
     'heroDawnguard': [('hero_dawnguard.glb', 'Idle', look(WAR, (1.8, (3, 2, -1)), (2.6, (18, 1, 0)), (3.6, (16, 1, 0)), (4.6, (-8, 2, -1)), seconds=6), 6, breathe(6)),

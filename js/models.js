@@ -80,6 +80,12 @@ const MODELS={
       // blow: the hit of this ability waits until the blade is there (solar_moves.py says when)
     alias:{run:'running',ab_cleave:'cleave',ab_cleave2:'cleavetwo',ab_spin:'spin',ab_jump:'jump',ab_shout:'cry'},
     abilities:{cleave:['ab_cleave',.82],spinAttack:['ab_spin',0],jumpAttack:['ab_jump',.9],warCry:['ab_shout',1.15]}},
+  // NOLAN, THE MAIN HERO (his look is locked in by the owner). Switch `nolan` in js/data/newLooks.js. The same 52 bones; the knot in his hair, the three loose pieces in front and
+  // his tall collar have joints of their own (flow). x_lantern on his left hip is the empty spot for the lantern. movesOf: he moves like the Warrior, fitted to his own arms and legs
+  // (js/openCamera/body.js with js/sharedMoves/fit.js). lining: a fourth part one can dye. Made by tools/blender-heroes/rig/nolan.py, notes docs/NOLAN.md.
+  heroNolan:{url:'assets/models/hero_nolan.glb',height:1.75,glow:0x2e2e2e,ownHold:1,hair2:'Streak',flow:'nolan',near:'nolan',movesOf:'heroSolar',lining:1,sway:1,drag:1,both:1,blow:{cleave:.25},
+    alias:{run:'running',ab_cleave:'cleave',ab_cleave2:'cleavetwo',ab_spin:'spin',ab_jump:'jump',ab_shout:'cry'},
+    abilities:{cleave:['ab_cleave',.82],spinAttack:['ab_spin',0],jumpAttack:['ab_jump',.9],warCry:['ab_shout',1.15]}},
   heroMKnight:{url:'assets/models/hero_m_knight.glb',height:1.9,glow:0x2e2e2e,anims:{...HERO_M_ANIMS,run:'assets/models/hero_m.glb'}},
   // opaque: Meshy saved this one as see-through (BLEND); draw it solid.
   crimsonCrab:{url:'assets/models/crimson_crab.glb',height:2,opaque:true},
@@ -106,7 +112,7 @@ MODELS.bossOrrenDusk=ORREN_MODEL;MODELS.bossLighthouseCrab=CRAB_MODEL;   // LIGH
 Object.assign(MODELS,{bossHush:HUSH_MODEL,bossUnfinished:UNFIN_MODEL});
 // SPEED: enemy and boss models are only downloaded in the zones that use them. needModel(key) starts a download; the warm-up
 // (js/game/warmFight.js) asks for everything its zone can spawn while the loading screen is up, spawnModel asks for a missing one.
-const ON_DEMAND=new Set([...(NEW.mage?[]:['heroMage']),'heroRogue','heroRanger','heroStarweaver','heroDawnguard','heroSolar',...Object.keys(NEW_MODELS),'bossTollkeeper','bossVesperlock','captain','iceTroll','forgeTyrant','crimsonCrab','basaltBrute','salamander','lavaBeetle','flameSkull','frostTitan','frostColossus']);
+const ON_DEMAND=new Set([...(NEW.mage?[]:['heroMage']),'heroRogue','heroRanger','heroStarweaver','heroDawnguard','heroSolar','heroNolan',...Object.keys(NEW_MODELS),'bossTollkeeper','bossVesperlock','captain','iceTroll','forgeTyrant','crimsonCrab','basaltBrute','salamander','lavaBeetle','flameSkull','frostTitan','frostColossus']);
 MODELS.minnow=MINNOW.body;ON_DEMAND.add('minnow');   // OPENING
 ON_DEMAND.add('bossHush');ON_DEMAND.add('bossUnfinished');
 ON_DEMAND.add('bossLighthouseCrab');ON_DEMAND.add('bossOrrenDusk');

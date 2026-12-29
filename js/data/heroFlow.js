@@ -19,4 +19,11 @@ export const FLOW = {
     air: 0,                 // wind while he stands: 0 = it hangs still
     hair: { pull: 62, drag: 9, most: 11, follow: .93, turn: .72 },
   },
+  // NOLAN: no skirt, only his hair and the collar. each = the knot, the lock over his right temple, the thick cream lock, the thin one in the middle
+  nolan: {
+    panels: [], pull: [24, 17], drag: 9, fast: 2.2, soft: 24, calm: .05, weight: 0, follow: .86, turn: .55, share: 0, most: [0, 0], legs: { thigh: .1, knee: .1, shin: .1 }, air: 0,
+    hair: { pull: 46, drag: 7, most: 9, follow: .92, turn: .70, each: [{ pull: 40, most: 12 }, { pull: 44, most: 10, inward: 4 }, { pull: 44, most: 10, inward: 4 }, { pull: 52, most: 8, inward: 3 }] },
+    // the tall collar leans as far as his head leans against his chest (times `lean`) and turns along by this share of the head's turn, so his head and the knot never go through it
+    collar: { lean: 1.12, turn: .35 },
+  },
 };

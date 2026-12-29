@@ -13,8 +13,12 @@ import { HOLD } from '../data/trueHold.js';
 import { ANIME } from '../data/animeSwing.js';
 import { createFreeArm } from '../looks/freeArm.js';
 import { PACKHITS } from '../data/packHits.js';
+import { MODELS } from '../models.js';
+import { createFit } from '../sharedMoves/fit.js';
 
 // IN and OUT: hips and legs, the back, arms and head: [wait, seconds]
+// a body that moves like another one (`movesOf` in js/models.js: Nolan like the Warrior): those moves, fitted to his own arms and legs (js/sharedMoves/fit.js)
+const like = k => MODELS[k]?.movesOf || k;
 const FILE = new URL('../../assets/models/open/warrior_moves.json', import.meta.url).href, OWN = { heroSolar: new URL('../../assets/models/open/solar_moves.json', import.meta.url).href }, TRUE = { heroSolar: new URL('../../assets/models/open/solar_true.json', import.meta.url).href }/* TRUEHOLD: his hits with human arms, laid beside the others */, SMALL = { heroSolar: new URL('../../assets/models/open/solar_one.json', import.meta.url).href }/* ONEHAND: the same with one hand */, CLEAN = { heroSolar: new URL('../../assets/models/open/solar_clean.json', import.meta.url).href }/* CLEANFALLS: up onto a rock, sliding down */, PACK = { heroSolar: new URL('../../assets/models/open/solar_pack.json', import.meta.url).href }/* PACKHITS: hits one and two from the move pack, his free arm swings along */, LEGS = /(UpLeg|Leg|Foot|ToeBase)$/, IN = [[0, .055], [.012, .065], [.026, .075], PACKHITS.arm.in], OUT = [[0, .20], [.03, .22], [.07, .26], PACKHITS.arm.out], FREE = /Left(Shoulder|Arm|ForeArm|Hand)$/, clamp = k => Math.min(1, Math.max(0, k)), soft = k => k * k * (3 - 2 * k);
 // what one sees of a swing is a ribbon that hangs on the blade itself (js/fx/heavyTrail.js). The painted arc in front of him is only a thin hint of how far it reaches: span and tilt decide which way it runs. right = his right hand side
 const ARCS = {
@@ -25,19 +29,19 @@ const ARCS = {
 // light ones are blue, the big ones gold with a white edge: thick enough to stand out against a field of flowers
 const BLUE = { color: [.10, .50, 1.35], edge: [2.6, 2.9, 3.1], glow: 1, echoes: 1, echoWidth: .10 }, GOLD = { color: [1.15, .36, .03], edge: [1.7, 1.25, .55], glow: 1, echoes: 1, echoWidth: .12 };
 export function createBody(O) {
-  const { game, player } = O, { heroModel, visuals, burst, warSwing } = game, clips = {}; let names = null, bones = null, owner = null, run = 0, now = null, age = 9, held = null, frozen = 0, owed = 0, any = 0;
+  const { game, player } = O, { heroModel, visuals, burst, warSwing } = game, clips = {}; let fit = null, names = null, bones = null, owner = null, run = 0, now = null, age = 9, held = null, frozen = 0, owed = 0, any = 0;
   const W = [0, 0, 0, 0]/* the fourth: his free arm, only in a hit from the pack */, group = [], bent = [], chains = {}, from = [], base = [], hipBase = new THREE.Vector3(), hipFrom = new THREE.Vector3(), hipNow = new THREE.Vector3(), hipBent = new THREE.Vector3(), q = new THREE.Quaternion(), q2 = new THREE.Quaternion(), color = new THREE.Color(); let put = false, fresh = true; const sway = createSway();
   // the moves of the body he wears (OWN: a body with moves of its own), loaded when he puts it on
   let has = null, sharp = null; const load = file => { has = file; fetch(file).then(r => { if (!r.ok) throw Error(r.status); return r.json(); }).then(j => {
     if (has !== file) return; names = j.bones.map(n => 'mixamorig' + n); owner = null; for (const k in clips) delete clips[k]; const raw = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)).buffer;
-    const add = (J, pre = '') => { for (const [k, c] of Object.entries(J.clips)) clips[pre + k] = { n: c.n, long: (c.n - 1) / J.fps, q: Float32Array.from(new Int16Array(raw(c.q)), v => v / 32767), hips: new Float32Array(raw(c.hips)), roll: c.roll, flip: c.flip }; }; add(j); sharp = null;
-    if (NEW.trueHold && TRUE[key]) { const mine = key; fetch(TRUE[mine]).then(r => { if (!r.ok) throw Error(r.status); return r.json(); }).then(J => { if (has === file && key === mine) { add(J, 'true_'); sharp = J.edge; } }).catch(e => console.warn('true hold:', e.message)); }
-    if (NEW.oneHand && SMALL[key]) { const mine = key; fetch(SMALL[mine]).then(r => { if (!r.ok) throw Error(r.status); return r.json(); }).then(J => { if (has === file && key === mine) add(J, 'one_'); }).catch(e => console.warn('one hand:', e.message)); }
-    if (NEW.packHits && PACK[key]) { const mine = key; fetch(PACK[mine]).then(r => { if (!r.ok) throw Error(r.status); return r.json(); }).then(J => { if (has === file && key === mine) add(J, 'pack_'); }).catch(e => console.warn('pack hits:', e.message)); }
-    if (NEW.cleanFalls && CLEAN[key]) { const mine = key; fetch(CLEAN[mine]).then(r => { if (!r.ok) throw Error(r.status); return r.json(); }).then(J => { if (has === file && key === mine) add(J); }).catch(e => console.warn('clean falls:', e.message)); }
-  }).catch(e => { console.warn('open camera, moves:', e.message); if (file !== FILE) load(FILE); }); }, wants = () => OWN[heroModel.modelKey] || FILE; let key = null;
+    const add = (J, pre = '') => { for (const [k, c] of Object.entries(J.clips)) { const C = { n: c.n, long: (c.n - 1) / J.fps, q: Float32Array.from(new Int16Array(raw(c.q)), v => v / 32767), hips: new Float32Array(raw(c.hips)), roll: c.roll, flip: c.flip }; clips[pre + k] = fit ? fit.clip(J.bones, C) : C; } }; add(j); sharp = null;
+    if (NEW.trueHold && TRUE[like(key)]) { const mine = key; fetch(TRUE[like(mine)]).then(r => { if (!r.ok) throw Error(r.status); return r.json(); }).then(J => { if (has === file && key === mine) { add(J, 'true_'); sharp = fit ? fit.edge(J.edge) : J.edge; } }).catch(e => console.warn('true hold:', e.message)); }
+    if (NEW.oneHand && SMALL[like(key)]) { const mine = key; fetch(SMALL[like(mine)]).then(r => { if (!r.ok) throw Error(r.status); return r.json(); }).then(J => { if (has === file && key === mine) add(J, 'one_'); }).catch(e => console.warn('one hand:', e.message)); }
+    if (NEW.packHits && PACK[like(key)]) { const mine = key; fetch(PACK[like(mine)]).then(r => { if (!r.ok) throw Error(r.status); return r.json(); }).then(J => { if (has === file && key === mine) add(J, 'pack_'); }).catch(e => console.warn('pack hits:', e.message)); }
+    if (NEW.cleanFalls && CLEAN[like(key)]) { const mine = key; fetch(CLEAN[like(mine)]).then(r => { if (!r.ok) throw Error(r.status); return r.json(); }).then(J => { if (has === file && key === mine) add(J); }).catch(e => console.warn('clean falls:', e.message)); }
+  }).catch(e => { console.warn('open camera, moves:', e.message); if (file !== FILE) load(FILE); }); }, wants = () => OWN[like(heroModel.modelKey)] || FILE; let key = null;
   function own() {
-    const b = heroModel.body; if (!b) return false; if (key !== heroModel.modelKey) { key = heroModel.modelKey; if (has !== wants()) { restore(); names = null; now = null; any = 0; load(wants()); } } if (!names) return false; if (b === owner) return true; owner = b; put = false; const all = {}; b.traverse(o => { if (o.isBone) all[o.name.replace(':', '')] = o; });
+    const b = heroModel.body; if (!b) return false; if (key !== heroModel.modelKey) { key = heroModel.modelKey; if (has !== wants() || fit || like(key) !== key) { restore(); names = null; now = null; any = 0; fit = like(key) !== key ? createFit(MODELS[key].scene) : null; load(wants()); } } if (!names) return false; if (b === owner) return true; owner = b; put = false; const all = {}; b.traverse(o => { if (o.isBone) all[o.name.replace(':', '')] = o; });
     bones = names.map(n => all[n] || null); bones.forEach((_, i) => { for (const L of [from, base, bent]) L[i] = new THREE.Quaternion(); group[i] = i === 0 || LEGS.test(names[i]) ? 0 : /Spine/.test(names[i]) ? 1 : 2; });
     for (const n in SWAY.share) { const me = all['mixamorig' + n], up = []; if (!me) continue; for (let o = me.parent; o && o !== b.parent; o = o.parent) up.unshift(o); chains[n] = { me, up }; } sway.reset(); return true;
   }
