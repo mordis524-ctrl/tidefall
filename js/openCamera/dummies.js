@@ -2,13 +2,8 @@
 // To the game they are enemies (damage, lock on, skills, everything works on them); only their looks and their patience are different.
 import * as THREE from 'three';
 import { sculpt } from '../land/bloom/kit.js';
-import { NEW } from '../data/newLooks.js';
-
-const RING = [-8, 88, 4.6];          // middle x, z, and how wide
 
 export const YARD = [[-12.4, 101.6, .9], [-2.6, 102.6, -.9], [-1.4, 100.9, -1.0], [-2.9, 104.6, -.8]];
-// DASHHIT: six in a wide ring to dash from one to the next, on the open meadow a little farther on
-if (NEW.dashHit) for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; YARD.push([RING[0] + Math.sin(a) * RING[2], RING[1] + Math.cos(a) * RING[2], a + Math.PI]); }
 const STRAW = ['#a8742c', '#d8a03c', '#f4cc64', '#fce89c'], SACK = ['#b08a5c', '#dcb888', '#f6dfb4'], WOOD = ['#5c3824', '#84543a', '#a87450'], ROPE = ['#7c4c2c', '#a87040'], RED = ['#a82c30', '#d84840'], INK = ['#2c1c28', '#3c2834'];
 const look = () => sculpt(o => {
   o.rod(WOOD, .09, .075, 1.0, 0, .45, 0); o.rod(WOOD, .30, .24, .12, 0, .05, 0, { n: 8 });                              // the post and its foot

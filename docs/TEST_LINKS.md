@@ -39,12 +39,10 @@ Switch `cleanFalls`, off for everybody. docs/OPEN_CAMERA.md, "Clean landings". T
 
 ## The attack dash (Dec 29, afternoon)
 ## The attack dash (Dec 29, afternoon), newest
-Switch `dashHit`, off for everybody. The straw figures stand by the start, creatures a little farther. All weapons in the Bag. Same links for the fixed sword glitch and the hiccups.
+`dashHit`, on wherever the camera is behind the hero. The straw figures stand by the start, creatures a little farther. All weapons in the Bag. Same links for the fixed sword glitch and the hiccups.
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|
-| **With the dash** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll,packHits,lowBlade,stillWater,dashHit&noarrival&gear=all&fps | (Second version, hidden lock) 1. Better than without? 2. Too far, too fast? 3. Does it take you where you didn't want to go? 4. Hiccups when changing weapons? | not scored, a feel for his hands | First version, Dec 29: hardly noticed it. Second version, 4:15 pm: "feels much better", "feels good"; wants an option to turn it off before launch. Not yet said: on for everybody |
-| **The dash follows the stick exactly** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll,packHits,lowBlade,stillWater,dashAim&noarrival&gear=all&fps | His idea, Dec 29, 4:20 pm. Better or worse than the one above? | | |
-| **Without, as it is now** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll,packHits,lowBlade,stillWater&noarrival&gear=all&fps | | | |
+| **The attack dash, on everywhere** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll,packHits,lowBlade,stillWater&noarrival&gear=all&fps | Off again: &old=dashHit | | Dec 29, 4:43 pm: his version (it follows the stick) "felt very good", "much smoother". On for everybody. Before launch: an option to turn it off |
 
 ## Nolan, the main hero (Dec 29), newest
 Switch `nolan`, off for everybody. docs/NOLAN.md. The Warrior's moves and numbers, every weapon in the Bag.
