@@ -20,13 +20,14 @@ const pad = createPad(); let game = null, sfx = () => {};
 const menu = createPadMenu({ sfx: (...a) => sfx(...a) }); menu.pic = b => padIcon(b);
 let on = false, seen = false, last = 0, wordsT = 0, mouseAt = null, mouseT = 0, told = false, fullT = 0;
 
-const labels = { ...Object.fromEntries(['Q', 'W', 'E', 'R', 'S', 'P'].map(k => [k, glyph(SHOWN[k])])) }, help = () => padHelp({ coop: !!game?.coop });
+const labels = {}, sayLabels = () => { for (const k of 'QWERSP') labels[k] = glyph(SHOWN[k]); }, help = () => padHelp({ coop: !!game?.coop });
 const settings = () => padSettings({ rumble: () => rumbles, canRumble: () => pad.canRumble, inUse: () => on, help, setRumble(v) { rumbles = v; try { localStorage.setItem(RUMBLE_KEY, v ? '1' : '0'); } catch { /* session only */ } if (v) game?.tryRumble(); } });
 function use(yes) {
   if (yes === on) return; on = yes; root.classList.toggle('padOn', on); mouseAt = null;
-  if (on) { seen = true; loadGlyphs(); setPad({ labels, help }); applyWords(); } else { menu.rest(); setStick(null); setPad(null); restoreWords(); }
+  if (on) { seen = true; loadGlyphs(); sayLabels(); setPad({ labels, help }); applyWords(); } else { menu.rest(); setStick(null); setPad(null); restoreWords(); }
   settings(); game?.used(on);
 }
+addEventListener('tf-signs', () => { if (!on) return; restoreWords(); sayLabels(); setPad({ labels, help }); applyWords(); menu.pic = b => padIcon(b); settings(); });          // STILL WATER: other signs were chosen in Settings
 export const padRun = {
   get on() { return on; }, get seen() { return seen; }, pad, menu,
   rumble(r) { if (on && rumbles && r) pad.rumble(r); },

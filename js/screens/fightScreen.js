@@ -22,8 +22,8 @@ export function createFightScreen({ G, st, O, heroBar, toast, menuOpen }) {
   let pixels = size(); heroBar?.shape(BAR, () => pixels); addEventListener('resize', () => { pixels = size(); });
   const pad = createSkillPad(O), list = document.createElement('section'); list.id = 'fsBuffs'; list.setAttribute('aria-label', WORDS.buffs); document.body.append(list);
   // the colors of the little button pictures belong to whichever picture comes first on the page. If that one is hidden the others turn black, so one of each stands here, never hidden
-  const paints = document.createElement('div'); paints.setAttribute('aria-hidden', 'true'); paints.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden'; paints.innerHTML = NAMES.map(n => padIcon(n)).join(''); document.body.prepend(paints);
-  const again = () => pad.refresh(); onPad(again); onScheme(again); onChoice(again);
+  const paints = document.createElement('div'), paint = () => { paints.innerHTML = NAMES.map(n => padIcon(n)).join(''); }; paints.setAttribute('aria-hidden', 'true'); paints.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden'; paint(); document.body.prepend(paints);
+  const again = () => { paint(); pad.refresh(); }; addEventListener('tf-signs', again); onPad(again); onScheme(again); onChoice(again);
 
   let fight = 0, cast = 0, look = 0, hp = st.hp, shown = { h: null, s: null, l: null }, told = false, wait = 0, was = '', begun = false, buffT = 0; const cds = {};
   try { told = localStorage.getItem(TOLD) === '1'; } catch { /* storage blocked */ }
@@ -50,7 +50,7 @@ export function createFightScreen({ G, st, O, heroBar, toast, menuOpen }) {
       if (shown.s && !S && !told && !menuOpen() && begun) { told = true; try { localStorage.setItem(TOLD, '1'); } catch { /* this visit only */ } toast(WORDS.told); G.toastT = SHOW.told; }
       if (S) begun = true; flag('h', 'fsHealth', H); flag('s', 'fsSkills', S); flag('l', 'fsLook', look > 0); root.classList.contains('fsNone') === (H || S) && root.classList.toggle('fsNone', !(H || S)); buffs(dt);
     },
-    stop() { heroBar?.shape(null); pad.stop(); list.remove(); paints.remove(); css.remove(); root.classList.remove('fs', 'fsHealth', 'fsSkills', 'fsLook', 'fsNone'); G.screens = null; },
+    stop() { heroBar?.shape(null); pad.stop(); list.remove(); removeEventListener('tf-signs', again); paints.remove(); css.remove(); root.classList.remove('fs', 'fsHealth', 'fsSkills', 'fsLook', 'fsNone'); G.screens = null; },
   };
   fight = SHOW.after;          // he comes in: everything shows for a moment, then the first fade tells him about Settings
   globalThis.tfScreens = api;          // for automated checks

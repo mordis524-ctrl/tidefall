@@ -10,6 +10,7 @@ import { NEW } from '../data/newLooks.js';
 import { RAR, STAT, SLOTS } from '../data/items.js';
 import { BAG_WORDS as W } from '../data/newScreens.js';
 import { icon } from '../ui/icons.js';
+import { STILL } from '../ui/stillSigns.js';   // STILL WATER: the line under the name has the color, not the name
 
 export const FULL = !!NEW.newScreens;
 const $ = id => document.getElementById(id);
@@ -27,7 +28,7 @@ const others = (it, eq) => [...new Set([...Object.keys(it.stats || {}), ...Objec
 
 export function itemCard(it, eq, { compare, hands, sockets, marks, word, how }) {
   const R = RAR[it.rar] || RAR.common, ds = compare ? (it.sockets || 0) - (eq?.sockets || 0) : 0;
-  return `<div class="n" style="color:${R.c}">${esc(it.name)}</div><div class="t">${[R.n + ' ' + (SLOTS[it.slot]?.n || 'Item').toLowerCase(), hands?.toLowerCase(), it.ilvl ? 'item level ' + it.ilvl : ''].filter(Boolean).join(', ')}</div>`
+  return `<div class="n" style="color:${R.c}">${esc(it.name)}</div><div class="t"${STILL ? ` style="color:${R.c}"` : ''}>${[R.n + ' ' + (SLOTS[it.slot]?.n || 'Item').toLowerCase(), hands?.toLowerCase(), it.ilvl ? 'item level ' + it.ilvl : ''].filter(Boolean).join(', ')}</div>`
     + `<div class="nbNums">${row('dmg', it, eq, compare)}${row('as', it, eq, compare)}${others(it, compare ? eq : null).map(k => row(k, it, eq, compare)).join('')}</div>`
     + (it.powerName ? `<div class="pw orange">${icon('star')}<b>${esc(it.powerName)}</b> ${esc(it.powerText)}</div>` : '') + marks + word
     + (sockets ? `<div class="nbSock">${sockets}${ds ? `<em class="${ds > 0 ? 'up' : 'dn'}">${icon(ds > 0 ? 'up' : 'down')}${Math.abs(ds)}</em>` : ''}</div>` : '')
@@ -35,6 +36,7 @@ export function itemCard(it, eq, { compare, hands, sockets, marks, word, how }) 
 }
 export function nowCard(card, w) {
   const line = card.querySelector('.wLine'); for (const l of [...card.querySelectorAll('.wLine')].slice(1)) l.remove(); if (!w) return;
+  if (line && STILL) line.style.color = RAR[w.rar].c;
   if (line) line.textContent = [RAR[w.rar].n + ' weapon', w.ilvl ? 'item level ' + w.ilvl : ''].filter(Boolean).join(', ');
   const n = document.createElement('div'); n.className = 'nbNums'; n.innerHTML = row('dmg', w) + row('as', w); (card.querySelector('.wName') || card).after(n);
 }

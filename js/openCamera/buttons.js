@@ -57,6 +57,7 @@ export function createButtons(O, changed) {
     if (kind === 'keys') setTimeout(() => { if (off.signal.aborted) return; on('pointerdown', e => { stop(e); give('keys', what, 'Mouse' + e.button); const eat = x => { stop(x); }; addEventListener('click', eat, { capture: true, once: true }); setTimeout(() => removeEventListener('click', eat, true), 400); done('Done.'); }); }, 60);
   }
   again.addEventListener('click', () => { done(); fill(PAD, first.pad); fill(KEYS, first.keys); save(); names(); paint(); tip.textContent = 'Everything is where it was at the start.'; });
+  const redraw = () => { names(); paint(); }; addEventListener('tf-signs', redraw);          // STILL WATER
   names(); paint();
-  return { box, paint, names, give, asking: () => !!asking, reset: () => again.click(), stop() { done(); box.remove(); SWAPS.splice(0, 6, ...old); if (door >= 0) SWAPS[door] = doorWas; } };
+  return { box, paint, names, give, asking: () => !!asking, reset: () => again.click(), stop() { done(); removeEventListener('tf-signs', redraw); box.remove(); SWAPS.splice(0, 6, ...old); if (door >= 0) SWAPS[door] = doorWas; } };
 }

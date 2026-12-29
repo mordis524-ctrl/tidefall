@@ -4,6 +4,7 @@
 //   glyph('south')     one letter of a tiny font of ours, so a picture can stand inside any line of words, also in SVG text:
 //                      "Press ? to dodge". The font (assets/fonts/padKeys.ttf) is made from the shapes below: node tools/pad/font.mjs
 import { SHOWN } from '../data/controller.js';
+import { STILL, sign, sony } from './stillSigns.js';   // STILL WATER: the owner's PlayStation signs, for who holds such a controller
 
 // Shapes on a 24 x 24 grid. c = circle [x, y, r], r = rounded box [x, y, w, h, radius], o = the same box as a line [.., thickness].
 // lit = the one that is meant, dim = the others, body = the controller itself. hole = cut out of the lit one.
@@ -31,23 +32,24 @@ const draw = (s, fill, grow = 0) => s.c ? `<circle cx="${s.c[0]}" cy="${s.c[1]}"
   : `<rect x="${s.o[0] + s.o[5] / 2}" y="${s.o[1] + s.o[5] / 2}" width="${s.o[2] - s.o[5]}" height="${s.o[3] - s.o[5]}" rx="${s.o[4] - s.o[5] / 2}" fill="${grow ? INK : '#12305a'}" stroke="${fill}" stroke-width="${s.o[5] + grow * 2}"/>`;
 export function padIcon(name, { cls = '' } = {}) {
   if (name.includes('+')) return name.split('+').map(n => padIcon(n, { cls: cls + ' pad-two' })).join('');          // OPENCAM: 'l2+north' = hold one, press the other
-  const S = SHAPES[name]; if (!S) return ''; const [a, b] = LIT[name] || PLAIN, id = 'pad-' + name;
+  const S = SHAPES[name]; if (!S) return ''; if (sony()) return sign(name, cls); const [a, b] = LIT[name] || PLAIN, id = 'pad-' + name;
   return `<svg class="pad-ic ${cls}" viewBox="-1.6 -1.6 27.2 27.2" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>`
     + S.filter(s => !s.hole).map(s => draw(s, INK, 1.5)).join('') + S.map(s => draw(s, s.hole ? INK : s.lit ? `url(#${id})` : s.body ? '#8fc6d8' : '#6f9fb8')).join('')
     + S.filter(s => s.lit && (s.r || s.c?.[2] === 5)).map(s => { const [x, y, w] = s.c ? [s.c[0], s.c[1] - 2.3, 4.6] : [s.r[0] + s.r[2] / 2, s.r[1] + 2, s.r[2] * .46]; return `<rect x="${x - w / 2}" y="${y - .75}" width="${w}" height="1.5" rx=".75" fill="#fff" opacity=".75"/>`; }).join('') + '</svg>';
 }
 
 // The same as letters of our own font, in a corner of the alphabet nobody else uses
-export const FIRST = 0xE0A0;
-export const glyph = name => { if (name.includes('+')) return name.split('+').map(glyph).join('');/* OPENCAM */ const i = NAMES.indexOf(name); return i < 0 ? '' : String.fromCharCode(FIRST + i); };
-export const isGlyph = /[\uE0A0-\uE0BF]/;
+export const FIRST = 0xE0A0, STILL_FIRST = FIRST + 32;
+export const glyph = name => { if (name.includes('+')) return name.split('+').map(glyph).join('');/* OPENCAM */ const i = NAMES.indexOf(name); return i < 0 ? '' : String.fromCharCode((sony() ? STILL_FIRST : FIRST) + i); };
+export const isGlyph = /[\uE0A0-\uE0DF]/;
 export const withGlyphs = text => text.replace(/\{(\w+)\}/g, (all, k) => glyph(k) || all);
 export const shown = what => glyph(SHOWN[what] || what);
 // The font is only fetched when a controller is there. It joins the game's own two families for these letters only, so every line of words has them.
 let asked = null;
 export function loadGlyphs() {
-  return asked ??= Promise.all([['Nunito', '400'], ['Nunito', '700'], ['Fraunces', '700']].map(([family, weight]) => {
-    const f = new FontFace(family, `url(${new URL('../../assets/fonts/padKeys.ttf', import.meta.url).href})`, { weight, unicodeRange: 'U+E0A0-E0BF' });
+  const add = (file, range) => [['Nunito', '400'], ['Nunito', '700'], ['Fraunces', '700']].map(([family, weight]) => {
+    const f = new FontFace(family, `url(${new URL('../../assets/fonts/' + file, import.meta.url).href})`, { weight, unicodeRange: range });
     document.fonts.add(f); return f.load();
-  })).catch(e => console.warn('controller pictures in words:', e.message));
+  });
+  return asked ??= Promise.all([...add('padKeys.ttf', 'U+E0A0-E0BF'), ...(STILL ? add('padKeysStill.ttf', 'U+E0C0-E0DF') : [])]).catch(e => console.warn('controller pictures in words:', e.message));
 }

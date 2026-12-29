@@ -6,11 +6,12 @@ import { KEY_ROW as R, PAD_AT, PAD_MORE as M, PAD_ROW, WORDS } from '../data/new
 import { of, real } from '../openCamera/buttons.js';
 import { padKeys } from '../controls/scheme.js';
 import { padIcon } from '../ui/padIcons.js';
+import { STILL, mouse as stillMouse } from '../ui/stillSigns.js';   // STILL WATER
 import { icon } from '../ui/icons.js';
 
 const $ = id => document.getElementById(id), WHAT = { Q: 'Q', W: 'W', E: 'E', R: 'R', S: 'dodge', P: 'potion' };
 const MOUSE = n => `<svg class="scMouse" viewBox="0 0 24 30" aria-hidden="true"><rect x="2" y="2" width="20" height="26" rx="10" fill="#12305a" stroke="#07122e" stroke-width="3.4"/><rect x="2" y="2" width="20" height="26" rx="10" fill="none" stroke="#fff" stroke-width="1.7"/><path d="${n === 1 ? 'M10 5h4v8h-4z' : n === 2 ? 'M13 3.2a9 9 0 0 1 7.6 9.3H13z' : 'M11 3.2a9 9 0 0 0-7.6 9.3H11z'}" fill="#ffe08a"/></svg>`;
-export const mouseIcon = code => /^Mouse[012]$/.test(code) ? MOUSE(+code.at(-1)) : '';
+export const mouseIcon = code => /^Mouse[012]$/.test(code) ? (STILL ? stillMouse : MOUSE)(+code.at(-1)) : '';
 
 export function createSkillPad(O) {
   const { G } = O, box = $('abil'), home = [...box.children], extra = {}, made = (id, pic, cls = '') => { const b = document.createElement('div'); b.id = id; b.className = 'ab scMore ' + cls; b.innerHTML = `<small></small>${pic}`; box.append(b); return b; };

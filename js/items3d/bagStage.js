@@ -10,7 +10,9 @@ import { RAR } from '../data/items.js';
 import { modelFor } from '../data/gear.js';
 import { itemModel, has3d, extent } from './itemModels.js';
 import { makeStage, swayAt } from './itemStage.js';
+import { STILL } from '../ui/stillSigns.js';
 
+const TILT = STILL ? B.stillTilt : B.tilt;          // STILL WATER: the weapon hangs upright, as tall as the page
 export function createBagStage() {
   let S = null, canvas = null, raf = 0, idle = 0, box = null, wanted = null, t0 = 0, broken = false, still = false;
   const ready = new Map();   // the last few weapons, ready to show again: key -> { m, all, spin }
@@ -30,7 +32,7 @@ export function createBagStage() {
     const color = RAR[it.rar]?.c || '#ffffff', stage = S, m = await itemModel(it, { rim: color, rimPower: (RARITY_GLOW[it.rar] || RARITY_GLOW.common).rim });
     if (S !== stage || !m) { m?.dispose(); return; }
     if (ready.has(key)) { m.dispose(); return; }
-    const all = new THREE.Group(), spin = new THREE.Group(); spin.add(m.root); all.add(spin); all.rotation.z = B.tilt; const fit = extent(m, B.tilt); all.position.set(-fit.x, -fit.y, 0); all.visible = false; S.scene.add(all);
+    const all = new THREE.Group(), spin = new THREE.Group(); spin.add(m.root); all.add(spin); all.rotation.z = TILT; const fit = extent(m, TILT); all.position.set(-fit.x, -fit.y, 0); all.visible = false; S.scene.add(all);
     ready.set(key, { m, all, spin, fit }); for (const k of ready.keys()) if (ready.size > B.keep && k !== key && k !== wanted) drop(k);
   }
   function tick(now) {
