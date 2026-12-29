@@ -4,13 +4,14 @@
 //  - the phase 3 flood water
 // Rules live in js/boss/drownedCaptain.js.
 import * as THREE from 'three';
+import { NEW } from '../data/newLooks.js';
 import { toonOf, outline } from '../core.js';
 
 const toon = c => toonOf(new THREE.MeshStandardMaterial({ color: c, roughness: .85 }));
 const MAT = {
   base: toon('#414264'), trim: toon('#b5a6a3'), shaft: toon('#9089a0'), top: toon('#7d7892'),
   barnacle: toon('#d9e6df'), weed: new THREE.MeshStandardMaterial({ color: '#2f8f6a', roughness: 1, side: THREE.DoubleSide }),
-  link: toon('#3d4250'),
+  link: toon('#3d4250'), ring: toon('#5a4a48'),
 };
 const GEO = {
   base: new THREE.CylinderGeometry(.95, 1.02, .38, 10).translate(0, .19, 0),
@@ -20,6 +21,7 @@ const GEO = {
   barnacle: new THREE.SphereGeometry(.11, 6, 4),
   weed: new THREE.PlaneGeometry(.18, .9).translate(0, .45, 0),
   link: new THREE.TorusGeometry(.09, .03, 5, 8),
+  ring: new THREE.TorusGeometry(.12, .030, 5, 10).scale(.60, 1, 1).rotateX(Math.PI / 2),          // NEWCAPTAIN: long links, one flat, one upright
 };
 
 export function captainProps({ scene, groundY, circles, burst, sfx, makeAnchor }) {
@@ -56,9 +58,10 @@ export function captainProps({ scene, groundY, circles, burst, sfx, makeAnchor }
   // ---------- thrown anchor + chain ----------
   let thrown = null;
   function throwAnchor() {
+    if (NEW.newCaptain && thrown?.a.userData.stand && makeAnchor.real?.()) { scene.remove(thrown.a, thrown.links); thrown.links.dispose(); thrown = null; }          // NEWCAPTAIN: under the loading screen he isn't there yet, so a stand-in was made
     if (!thrown) {
       const a = makeAnchor(); a.scale.setScalar(1.6);
-      const links = new THREE.InstancedMesh(GEO.link, MAT.link, 40); links.frustumCulled = false;
+      const links = new THREE.InstancedMesh(NEW.newCaptain ? GEO.ring : GEO.link, NEW.newCaptain ? MAT.ring : MAT.link, 40); links.frustumCulled = false;
       scene.add(a, links); thrown = { a, links, pose: new THREE.Object3D() };
     }
     thrown.a.visible = thrown.links.visible = true; return thrown;

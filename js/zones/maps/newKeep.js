@@ -14,6 +14,8 @@ import { ZONE_LOOKS } from '../../data/zoneLooks.js';
 import { DEEP_AIR } from '../../data/deepLooks.js';
 import { BOSS_KITS } from '../../data/bossKits.js';
 import { ACTS } from '../../data/bossEntrances.js';
+import { TIMES } from '../../boss/acts/captainHost.js';
+import { NEW } from '../../data/newLooks.js';
 import { runSeed } from '../../runs/runPicker.js';
 
 const STONE = await loadKeep();          // behind the loading screen, this file is only asked for with the switch
@@ -22,6 +24,7 @@ export function newKeepZone(zone, startRoom) {
   const me = { y: 47, air: false }, L = deepLayout(NEWKEEP_MAP, me), map = L.map, end = L.by.end, from = p => [end.c[0] + p[0], end.c[1] + p[1]], first = L.entry(0), gates = [], look = ZONE_LOOKS.drownedKeep;
   Object.assign(BOSS_KITS.tollkeeper.arena, { x: end.c[0], z: end.c[1], half: map.last.half });          // his fight knows where his room is, before his brain is made
   Object.assign(ACTS.captain, { act: 'captainTable', seconds: 7.3, from: 2.7, again: 3.1, name: 4.35, pace: undefined });          // here he sits at his table and gets up (js/boss/acts/captainTable.js), there is no wall to climb over
+  if (NEW.newCaptain) Object.assign(ACTS.captain, TIMES);          // NEWCAPTAIN: a longer entrance of his own (js/boss/acts/captainHost.js)
   ZONE_LOOKS.newKeep = { ...look, fog: { color: D.fog, density: D.density }, sun: { ...look.sun, color: D.sun, strength: D.sunStrength }, fill: { ...look.fill, sky: D.sky, ground: D.ground, strength: D.strength }, rays: 0 };
   // ---------- who may stand where. The hero is asked at his own height, everybody else on the lowest floor ----------
   const deep = { L, me, gates, hero: null, root: null, solids: [], hint: null,

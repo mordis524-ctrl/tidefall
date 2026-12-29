@@ -32,6 +32,7 @@ function light(m, N, still) {
       #include <opaque_fragment>`);
   };
 }
+export const nearLight = light;          // the same light for a body with a picture of his own (js/boss/captainDress.js)
 // the still copy of a giant, far away, in the same light as the live one, so that nobody sees them change places (js/boss/bloomGiants.js). Its colors sit on its points
 export const nearStill = (src, name) => { const t = src.clone(); t.name = src.name; t.vertexColors = true; t.side = THREE.DoubleSide; light(t, NEAR_FOES.giants[name], true); return t; };
 // his white mane was a crowd of paper stars. Each star that sits on the outside becomes one painted seed at the same spot, on the same bone: same number of drawings, fewer triangles. The puffs under it stay

@@ -15,6 +15,7 @@ import { cue, enter } from './sculptMotion.js';   // NEW LOOKS: tells the boss's
 import { createStrings, createSwings } from './strings.js';   // FAIR FIGHTS
 import { FAIR } from '../data/bossFair.js';
 import { NEW } from '../data/newLooks.js';
+import { burning } from './captainHost.js';   // NEWCAPTAIN
 import { BOSS_MOVES } from '../data/bossMoves.js';
 import { createCaptainNear } from './captainNear.js';   // THE CAPTAIN FROM BEHIND THE HERO (switch `captainNear`)
 import { HURT, KIT } from '../data/captainNear.js';
@@ -328,7 +329,7 @@ export function createDrownedCaptain(env) {
   }
 
   function update(dt) {
-    looks.update(dt); props.update(dt);
+    looks.update(dt); props.update(dt); if (NEW.newCaptain && boss && !boss.staged && !boss.entering && !boss.dying && !boss.dead) burning(boss);
     const pp = P(), w = K.W;
     if (mirrored && boss && !boss.dead) mirrorFrame(dt);
     if (boss) swings.update(dt, () => dmg(K.melee.damage)); if (boss && !boss.dead) D?.update(dt); N?.update(boss && !boss.dead && !boss.entering && !boss.dying ? boss : null, dt);

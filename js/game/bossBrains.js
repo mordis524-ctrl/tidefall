@@ -51,8 +51,9 @@ import { G, seenBy, banner, buildAnchor, burst, enemies, heroModel, hurtPlayer, 
 // `looks` draws everything (Animation Library looks first, simple stand-ins until they exist).
 const bossFxLooks = bossLooks({scene,groundY,play:(id,o)=>visuals.play(id,o),burst,ringFx,sfx,glowTex,colors:BOSS_KITS.iceTroll.colors,lights:{hemi,sun}});
 // NEW LOOKS: he throws the anchor he holds (a copy of it, at the same size); the old model throws the old one
-function thrownAnchor(){const held=G.boss?.anchor;if(!G.boss?.def.sculpt||!held)return buildAnchor();
+function thrownAnchor(){const held=G.boss?.anchor;if(!G.boss?.def.sculpt||!held){const a=buildAnchor();a.userData.stand=true;return a;}
   const g=new THREE.Group(),m=held.children[0].clone(true);m.position.set(0,0,0);m.scale.setScalar(held.getWorldScale(new THREE.Vector3()).x/1.6);g.add(m);return g;}   // 1.6 = the size js/boss/captainProps.js gives it
+thrownAnchor.real=()=>!!(G.boss?.def.sculpt&&G.boss.anchor);
 // VESPERLOCK: your shape shines through his body when he stands in front of you
 const HIS_SHINE=createShine([.35,1.25,1.3]),unveil=k=>{if(NEW.heroMark)return;/* HERO MARK: js/game/heroMark.js */if(k>.02||HIS_SHINE.parts)HIS_SHINE.show(heroModel.body,k);};
 // for every brain: CO-OP (both players see it, who he goes for) and whether the hero he is after can see him (js/game/inView.js)

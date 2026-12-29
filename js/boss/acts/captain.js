@@ -5,6 +5,7 @@ import { sheet, pool } from './water.js';
 import { NEW } from '../../data/newLooks.js';
 import { STAND } from '../../data/captainNear.js';
 import { grippingHand, wallWater } from './props.js';
+import { die as bow } from './captainHost.js';   // NEWCAPTAIN
 
 const WALL = { x: 6.2, z: -5 };   // where he comes over: from his own spot in the yard (the north wall, between the gate and the banner)
 const SEA = [.45, 1.5, 1.35];
@@ -77,6 +78,7 @@ export function enter(S) {
 }
 
 export function die(S) {
+  if (NEW.newCaptain) return bow(S);
   // CAPTAIN NEAR: he may fall right beside a wall, and then the camera would stand in it. So he looks toward the middle of the yard, unless he already stands there
   const aside = NEW.captainNear && Math.hypot(S.at.x, S.at.z) > 5, { THREE, sat, smooth, ease, e } = S, yaw = aside ? Math.atan2(-S.at.x, -S.at.z) : S.toHero(), c = Math.cos(yaw), s = Math.sin(yaw), at = (side, out) => [side * c + out * s, -side * s + out * c];
   const cam = (side, up, out, ls, lu, lo) => { const [x, z] = at(side, out), [a, b] = at(ls, lo); return [[x, up, z], [a, lu, b]]; };

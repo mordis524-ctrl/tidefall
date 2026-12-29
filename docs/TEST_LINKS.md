@@ -3,7 +3,14 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 
 The live game asks for the password first.
 
-## The soul fight, clean screen and soul flames (Dec 28, 11 pm), newest
+## The new Drowned Captain (Dec 29), newest
+Switch `newCaptain`, off for everybody. docs/NEWCAPTAIN.md. Same fight, new looks and moves.
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **The new Captain.** You start at his door | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=6&new=nearAll,packHits,lowBlade,keepDress,newCaptain&fps&room=6 | 1. Is he right for the room now? 2. Entrance: too slow, too fast? 3. Can you still read his blows? 4. FPS? 5. On for everybody? | 9 | |
+| The same, his candles go out as he loses health (an idea, not decided) | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=6&new=nearAll,packHits,lowBlade,keepDress,newCaptain,captainCandles&fps&room=6 | Keep it? | 8.5 | |
+
+## The soul fight, clean screen and soul flames (Dec 28, 11 pm)
 Switch `soulDemo`, only in its arena. docs/SOUL_DEMO.md, "The clean screen". The lessons come up by themselves the first time.
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|

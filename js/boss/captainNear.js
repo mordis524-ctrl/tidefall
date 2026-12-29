@@ -5,12 +5,14 @@
 //   N.hurts(damage, spec)  one place for every blow of his: how it lands, and the moment afterward in which nothing else can
 import * as THREE from 'three';
 import { NEAR as M, SLOW_FIRST } from '../data/captainNear.js';
+import { NEW } from '../data/newLooks.js';
 import { FLASH } from '../data/blows.js';
 import { createMarks } from '../fx/giantFx.js';
 import { createMarkWalls } from '../fx/markWalls.js';
 import { graphics } from '../graphics/preferences.js';
 import { cue } from './sculptMotion.js';
 
+const MORE = NEW.newCaptain ? .22 : 1;          // NEWCAPTAIN: his own clips turn and bend him already
 const RAD = Math.PI / 180, TAU = Math.PI * 2, wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), soft = k => (k = clamp(k, 0, 1)) * k * (3 - 2 * k), hyp = Math.hypot;
 // the white star of js/land/foes/tells.js: "now". The same picture, so the whole game says it the same way
 function star() { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); g.translate(64, 64); const R = g.createRadialGradient(0, 0, 0, 0, 0, 30); R.addColorStop(0, FLASH.core); R.addColorStop(.45, FLASH.color); R.addColorStop(1, 'rgba(255,214,120,0)'); g.fillStyle = R; g.beginPath(); g.arc(0, 0, 30, 0, 7); g.fill(); g.fillStyle = FLASH.core; for (let i = 0; i < 4; i++) { g.rotate(Math.PI / 2); g.beginPath(); g.moveTo(0, -62); g.quadraticCurveTo(3, -9, 9, 0); g.lineTo(-9, 0); g.quadraticCurveTo(-3, -9, 0, -62); g.fill(); } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
@@ -37,14 +39,14 @@ export function createCaptainNear({ env, dmg, rand, expose }) {
   const bones = new WeakMap(), bone = (e, n) => { let B = bones.get(e.mdl); if (!B) bones.set(e.mdl, B = {}); return B[n] ??= e.mdl.body.getObjectByName(n) || null; };
   function turnBone(e, n, x, y, z, angle) { const o = bone(e, n); if (!o || Math.abs(angle) < .002) return; q.setFromAxisAngle(ax.set(x, y, z), angle); o.parent.getWorldQuaternion(pq); o.quaternion.premultiply(pq.clone().invert().multiply(q).multiply(pq)); o.updateMatrixWorld(true); }
   const pose = { twist: 0, lean: 0, low: 0 }, want = { twist: 0, lean: 0, low: 0 };
-  function bend(e, dt) { for (const k in pose) pose[k] += (want[k] - pose[k]) * (1 - Math.exp(-dt * (want.fast || 7))); const y = e.g.rotation.y, rx = Math.cos(y), rz = -Math.sin(y); e.g.updateWorldMatrix(true, true); turnBone(e, 'chest', 0, 1, 0, pose.twist * RAD); turnBone(e, 'pelvis', rx, 0, rz, pose.lean * RAD); }
+  function bend(e, dt) { for (const k in pose) pose[k] += (want[k] - pose[k]) * (1 - Math.exp(-dt * (want.fast || 7))); const y = e.g.rotation.y, rx = Math.cos(y), rz = -Math.sin(y); e.g.updateWorldMatrix(true, true); turnBone(e, 'chest', 0, 1, 0, pose.twist * MORE * RAD); turnBone(e, 'pelvis', rx, 0, rz, pose.lean * MORE * RAD); }
 
   // ---------- the blows ----------
   const list = ['sweep', 'chop', 'turn', 'leap'], ph = e => Math.min(1, e.phase - 1), num = (a, e) => Array.isArray(a) ? a[ph(e)] : a;
   function begin(e, kind, again = false) {
     begun(); const m = M[kind], first = !seen.has(kind); seen.add(kind); const wind = again && m.again || num(m.wind, e) * (first ? SLOW_FIRST : 1), p = P(); last = kind;
     const a = e.act = { kind, near: true, t: 0, wind, m, again, side: again ? -1 : 1, x: e.g.position.x, z: e.g.position.z, from: e.g.rotation.y, stage: 'wind' }; cds[kind] = m.cooldown; e.face = e.g.rotation.y; behind = 0; if (kind === 'turn') hug = 0;
-    cue(e, m.clip, kind === 'leap' ? 2.4 : wind); say(kind); sfx(kind === 'sweep' ? 'spin' : 'seaPull', { volume: .5, pitch: kind === 'chop' ? 1.2 : .8 });
+    cue(e, NEW.newCaptain && again ? 'sweepBack' : m.clip, kind === 'leap' && !NEW.newCaptain ? 2.4 : wind); say(kind); sfx(kind === 'sweep' ? 'spin' : 'seaPull', { volume: .5, pitch: kind === 'chop' ? 1.2 : .8 });
     if (kind === 'sweep') a.mark = marks.add({ shape: 'cone', x: a.x, z: a.z, r: m.reach, half: m.half * RAD, face: e.face, wind });
     if (kind === 'chop') a.mark = marks.add({ shape: 'lane', x: a.x, z: a.z, len: m.long, width: m.wide, face: e.face, wind });
     if (kind === 'turn') a.mark = marks.add({ shape: 'circle', x: a.x, z: a.z, r: m.reach, wind });

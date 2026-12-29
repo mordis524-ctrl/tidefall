@@ -2,10 +2,14 @@
 // He hears you. His head turns. Then he gets up, the chair goes over behind him, he turns around, plants his anchor and salutes, and far off a cannon answers. His death is the same as before.
 // Tools: `S` in js/boss/entrance.js, sitting: js/boss/captainSeat.js. Seconds, meters from his chair (x = east, z = south; the window is in the west, the doors are in the east).
 import { CHAIR, LOW, sit, stand, tip } from '../captainSeat.js';
-export { die } from './captain.js';
+import { die as fall } from './captain.js';
+import * as host from './captainHost.js';   // NEWCAPTAIN: his entrance and his end are his own
+import { NEW } from '../../data/newLooks.js';
+export const die = NEW.newCaptain ? host.die : fall;
 
 const WEST = -Math.PI / 2, SPOT = [-3.4, -5.2], HERO = [9.6, -6.6];          // where the fight finds him (from his chair) · where the hero stands then (in the room)
 export function enter(S) {
+  if (NEW.newCaptain) return host.enter(S);
   const { THREE, sat, smooth, ease } = S, col = c => new THREE.Color(...c), at = [S.at.x + SPOT[0], S.at.z + SPOT[1]], face = Math.atan2(HERO[0] - at[0], HERO[1] - at[1]);
   S.hero.x = HERO[0]; S.hero.z = HERO[1]; if (S.first) tip(0); let fell = false; const last = { k: 1, yaw: WEST, look: 0, up: 0 };
   const dust = (x, z, n, y = .3) => S.burst(S.at.x + x, S.y0 + y, S.at.z + z, col([.95, .85, 1.0]), n);

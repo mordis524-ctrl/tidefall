@@ -19,6 +19,8 @@ export const NEW = {
   // bosses
   captain: true,        // The Drowned Captain, his anchor and lantern
   captainFine: true,    // on by the owner's word (Dec 26, 2:25 pm: "I think he's perfect"). THE CAPTAIN UP CLOSE: ChatGPT's finer sculpt of him, his anchor and his lantern (Dec 26). Same bones, moves and seconds. Looks only, his fight for the close camera is `captainNear`. The one before: &old=captainFine on a game link
+  newCaptain: false,    // NEWCAPTAIN: the owner's Meshy Captain (Dec 29): candle crown, tablecloth cape, a new anchor, all his moves, a new entrance and end. His fight and its numbers stay. Waits for the owner (docs/NEWCAPTAIN.md)
+  captainCandles: false, // his candles go out one by one as he loses health. An idea, the owner hasn't decided
   iceTroll: true,       // The Frost Troll and his hammer
   emberTyrant: true,    // The Forge Tyrant and his hammer
   brasscap: true,       // world boss
@@ -196,7 +198,7 @@ const walk = { walking: 'walk', running: 'walk', run: 'idle' };
 export const LOW_BODIES = ['heroSolar'];   // LOWBLADE: bodies (js/models.js) whose lighter weapons hang as low as the heavy ones. For another hero: give his body the clip IdleBig (tools/blender-heroes/rig/stances.py), then write his name here
 export const LOW_ROOM = .35;   // LOWBLADE: the Bag leaves this much more room beside him for them (meters of weapon), so no tip leaves the picture while he sways
 export const NEW_MODELS = {
-  bossCaptain: { url: B + (NEW.captainFine ? 'drowned_captain_near.glb' : 'drowned_captain.glb'), height: 5, alias: walk, props: [
+  bossCaptain: NEW.newCaptain ? { url: B + 'captain_new.glb', height: 4.1, alias: walk, host: true, inkBack: .10, props: [{ name: 'anchor', url: B + 'captain_new_anchor.glb', bone: 'weapon', length: 3.1, grip: -.16, dir: [.0243, .0971, .995], face: [.9997, -.0024, -.0242] }] } : { url: B + (NEW.captainFine ? 'drowned_captain_near.glb' : 'drowned_captain.glb'), height: 5, alias: walk, props: [
     { name: 'anchor', url: B + (NEW.captainFine ? 'drowned_captain_anchor_near.glb' : 'drowned_captain_anchor.glb'), bone: 'weapon', length: 2.9, grip: -.18, dir: [-.3813, .8228, -.4214], face: [-.9, -.2, .35] },
     { name: 'lantern', url: B + (NEW.captainFine ? 'drowned_captain_lantern_near.glb' : 'drowned_captain_lantern.glb'), bone: 'lantern', length: 1.05, grip: .455, dir: [0, 1, 0], face: [1, 0, 0] }] },
   bossTroll: { url: B + 'frost_troll.glb', height: 4.8, alias: walk, props: [
@@ -227,7 +229,10 @@ export const NEW_MODELS = {
 //   stride = metres per second the walk clip covers at normal speed; melee.reach = how close he swings from
 const sculpt = (model, o) => ({ ...off, model, rig: 'sculpt', ownMoves: true, sculpt: { roar: 1.5, ...o } });
 export const NEW_BOSS = {
-  captain: sculpt('bossCaptain', { stride: 1.2, melee: { reach: 2.8 }, moves: {
+  captain: NEW.newCaptain ? sculpt('bossCaptain', { stride: 1.85, melee: { reach: 2.8 }, moves: {          // NEWCAPTAIN: the blows land when they always did. Clips: tools/atelier/captain/moves.py
+    roar: ['roar', 1], melee: ['sweep', .57], Q: ['throw', .8], yank: ['yank', 0, { walks: true }], wrench: ['pull', 1.8, { rate: 1 }], W: ['surge', 2.4], E: ['crew', .53], R: ['broadside', 1.8], salute: ['salute', 0],
+    sweep: ['sweep', .57, { hold: [.30, .40] }], sweepBack: ['sweepback', .57, { hold: [.28, .40] }], chop: ['chop', 1.0, { hold: [.62, .80] }], turn: ['turn', .57, { hold: [.36, .46] }], rise: ['leap', 1.75], chopDown: ['chopdown', .36], pull: ['pull', 1.8, { rate: 1.15 }] } }) :
+    sculpt('bossCaptain', { stride: 1.2, melee: { reach: 2.8 }, moves: {
     roar: ['roar', 1], melee: ['attack', .57], Q: ['anchor_throw', .8], yank: ['anchor_yank', 0, { walks: true }], wrench: ['anchor_wrench', 1.8, { rate: 1 }],
     W: ['tide_surge', 2.4], E: ['call_the_crew', .53], R: ['broadside', 1.8], salute: ['salute', 0],
     sweep: ['attack', .57, { hold: [.20, .34] }], chop: ['anchor_throw', 1.0, { hold: [.56, .70] }], turn: ['attack', .57, { hold: [.16, .30] }], rise: ['tide_surge', 2.4], chopDown: ['anchor_throw', 1.0, { from: .64 }], pull: ['anchor_wrench', 1.8, { rate: 1.15 }] /* CAPTAIN NEAR (js/boss/captainNear.js): hold = the wound-up pose lasts longer */ } }),
