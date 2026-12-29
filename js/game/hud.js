@@ -1,5 +1,6 @@
 // Health and cooldown bars, damage numbers, loot labels, toast and banner fade.
 import { $, camera } from '../core.js';
+import { say } from '../ui/say.js';   // SPEED
 import { raise } from '../land/lift.js';   // LAND: names and numbers on hills
 import { updLowHealth } from '../lowHealth.js';
 import { GLASS } from '../hud/glassTide.js';   // GLASS TIDE: the new look (switch in js/data/newLooks.js)
@@ -40,7 +41,7 @@ for(const k of ['Q','W','E','R','S'])cdEls[k]=$('a'+k).querySelector('.cd');
 export function updateHud(dt){learning.update(dt);   // UNLOCK
   if(heroBar&&G.hero){if($('bottom').checkVisibility({checkVisibilityCSS:true}))heroBar.update(st,G.kit,G.hero.name,dt);bossBar.update(G.boss||G.barFoe,dt);}
   if(rows){rows.hero.update(status.list(HERO),dt);const foe=G.boss||G.barFoe;rows.boss.update(foe?status.list(foe):[],dt);rows.friend.update(status.list(FRIEND),dt);}
-  updLowHealth(st,dt);hpI.style.width=(st.hp/st.maxHp*100)+'%';hpS.textContent=Math.ceil(st.hp)+' / '+st.maxHp;xpI.style.width=(st.xp/st.next*100)+'%';
+  updLowHealth(st,dt);hpI.style.width=(st.hp/st.maxHp*100)+'%';say(hpS,Math.ceil(st.hp)+' / '+st.maxHp);xpI.style.width=(st.xp/st.next*100)+'%';
   for(const k in cdEls)cdEls[k].style.setProperty('--p',(st.cd[k]/G.kit[k].cooldownSeconds*100)+'%');potCdEl.style.setProperty('--p',(st.potCd*100)+'%');
   for(let i=nums.length-1;i>=0;i--){const n=nums[i];n.t+=dt;n.p.y+=dt*1.6;tmpV.copy(n.p);tmpV.y+=raise(n.p.x,n.p.z);tmpV.project(camera);n.d.style.left=((tmpV.x+1)/2*innerWidth)+'px';n.d.style.top=((1-tmpV.y)/2*innerHeight)+'px';n.d.style.opacity=1-n.t/.9;
     if(n.t>.9){n.d.remove();nums.splice(i,1);}}

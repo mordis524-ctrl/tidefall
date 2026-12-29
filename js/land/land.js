@@ -1,5 +1,6 @@
 // A land with real heights, as the game loop sees it: the same calls js/bellwake/vale.js answers (G.vale).
 // The land itself is data (js/data/land/<id>.js). Rules: heights.js. Raising everything while a frame is drawn: lift.js.
+import { frameTime } from '../graphics/frameTime.js';          // SPEED
 import * as THREE from 'three';
 import { renderer, sunDir, isTouch, sky as oldSky } from '../core.js';
 import { ZONE } from '../world.js';
@@ -124,7 +125,7 @@ export function createLand(env) {
   const giants = land.giants ? redmoonGiants({ ...env, asleep: id => !!story?.asleep(id) }) : null;
   const changes = story && dress && land.changes ? createChanges({ land, H, dress, rooms, knows: story.knows, blocksOf, onWalk: () => story.ways.forget() }) : null;
   let lampWait = 0; const gaze = new THREE.Vector3(); const lampSpots = dressed ? land.lights.filter(l => l.r > 1.5).map(l => ({ of: l.of, x: l.x, z: l.z, r: l.r, y: (l.of.y ?? H.groundAt(l.of.x, l.of.z)) + (l.of.up || 0) + l.y })) : [];
-  let last = performance.now(), region = null, soon = 0;
+  let last = frameTime.now, region = null, soon = 0;
   const storyCam = { p: new THREE.Vector3(), q: new THREE.Quaternion(), save(c) { this.p.copy(c.position); this.q.copy(c.quaternion); }, restore(c) { c.position.copy(this.p); c.quaternion.copy(this.q); c.updateMatrixWorld(); } };
   const review = params.has('play') && land.spots?.find(s => s.id === params.get('spot'));
   const live = {
@@ -137,7 +138,7 @@ export function createLand(env) {
     },
     // every drawn frame, running or paused: after the walk and the usual camera, before the picture
     vista(cam) {
-      const now = performance.now(), dt = Math.min(.1, (now - last) / 1000); last = now; clock.value += dt;
+      const now = frameTime.now, dt = Math.min(.1, (now - last) / 1000); last = now; clock.value += dt;
       const whole = !HERO_MARK.openInTowns && !!ZONE.land.regionAt?.(player.position.x, player.position.z)?.city;   // in the city nothing opens or fades in front of the hero
       const inside = !!rooms?.here; rooms?.frame(dt); house?.frame(dt);
       lift.update(dt); seen.value.set(player.position.x, lift.heroY - lift.base, player.position.z); views.update(dt); if (!inside) stream();

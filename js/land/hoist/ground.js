@@ -26,14 +26,14 @@ const rgb = c => { const q = new THREE.Color(c); return `vec3(${q.r.toFixed(4)},
 let paving = null, wallpic = null;
 // paving with worn earth where many feet go. color attribute = shade at walls (r) and how much earth (g), wet = b
 export function pavePaint() {
-  paving ??= paintStones(STONE, { rows: 10, wide: 7.5, seed: 11, moss: .1 }); const m = new THREE.MeshLambertMaterial({ map: paving, vertexColors: true }); m.name = 'hoist paving'; m.customProgramCacheKey = () => 'tf-hoist-pave';
+  paving ??= paintStones(STONE, { rows: 10, wide: 7.5, seed: 11, moss: .1 }); const m = new THREE.MeshLambertMaterial({ map: paving, vertexColors: true }); m.name = 'hoist paving'; m.userData.late = 3; m.customProgramCacheKey = () => 'tf-hoist-pave';
   m.onBeforeCompile = sh => { sh.vertexShader = 'varying vec3 hP;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nhP=position;'); sh.fragmentShader = `varying vec3 hP;\n${NOISE}\n` + sh.fragmentShader.replace('#include <color_fragment>', `
     { float a=hn(hP.xz*.16),b=hn(hP.xz*.55+7.),c=hn(hP.xz*2.6),d=hn(hP.xz*9.); vec3 earth=mix(mix(${rgb(EARTH[0])},${rgb(EARTH[1])},b),mix(${rgb(EARTH[2])},${rgb(EARTH[3])},d),.42*c+.1)*(.93+.14*d); vec3 pic=diffuseColor.rgb; float lum=dot(pic,vec3(.33));
       float worn=smoothstep(.42,.60,a*.55+b*.30+.16*c+vColor.g*.62-lum*.30); diffuseColor.rgb=mix(pic,earth,worn*.92); diffuseColor.rgb*=mix(vec3(.93,.90,1.02),vec3(1.05,1.02,.95),smoothstep(.3,.7,hn(hP.xz*.085+3.)));
       diffuseColor.rgb*=mix(vec3(.46,.40,.62),vec3(1.),vColor.r); diffuseColor.rgb*=mix(vec3(1.),vec3(.62,.66,.76),vColor.b*(.55+.45*b)); }`); }; return m;
 }
 export function wallPaint() {
-  wallpic ??= paintStones(WALLSTONE, { rows: 7, wide: 5, seed: 29, round: .22, moss: .26 }); const m = new THREE.MeshLambertMaterial({ map: wallpic, vertexColors: true, side: THREE.DoubleSide }); m.name = 'hoist wall'; m.customProgramCacheKey = () => 'tf-hoist-wall';
+  wallpic ??= paintStones(WALLSTONE, { rows: 7, wide: 5, seed: 29, round: .22, moss: .26 }); const m = new THREE.MeshLambertMaterial({ map: wallpic, vertexColors: true, side: THREE.DoubleSide }); m.name = 'hoist wall'; m.userData.late = 2; m.customProgramCacheKey = () => 'tf-hoist-wall';
   m.onBeforeCompile = sh => { sh.vertexShader = 'varying vec3 hP;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nhP=position;'); sh.fragmentShader = `varying vec3 hP;\n${NOISE}\n` + sh.fragmentShader.replace('#include <color_fragment>', `
     { float n=hn(vec2(hP.x+hP.z,hP.y)*.5),k=hn(vec2(hP.x-hP.z,hP.y*2.)*1.7); diffuseColor.rgb*=vColor.rgb*(.88+.24*n); float ivy=smoothstep(.58,.70,n*.7+k*.36+.10*vColor.r); diffuseColor.rgb=mix(diffuseColor.rgb,${rgb(WALLSTONE.moss)}*(.62+.6*k),ivy*.75);
       float low=smoothstep(1.3,-.1,hP.y); diffuseColor.rgb*=mix(vec3(1.),vec3(.44,.56,.56),low); }`); }; return m;

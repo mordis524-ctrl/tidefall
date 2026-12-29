@@ -3,6 +3,10 @@ import { createAtlas } from '../map/atlas.js';
 import { graphics } from '../graphics/preferences.js';
 import { sendOne } from '../graphics/sendSoon.js';   // SPEED
 import { softBuild } from '../graphics/softBuild.js';   // SPEED
+import { say } from '../ui/say.js';   // SPEED
+import { frameTime, tick } from '../graphics/frameTime.js';   // SPEED
+import { drawOrder } from '../graphics/drawOrder.js';   // SPEED
+import { depthPaint } from '../graphics/depthPaint.js';   // SPEED
 import { boneTidy } from '../graphics/boneTidy.js';   // SPEED: long play
 import { lookFor } from '../data/zoneLooks.js';
 import { actorLight } from '../graphics/actors.js';
@@ -63,7 +67,7 @@ G.vale=NEW.soulDemo&&ZONE.id==='soulArena'?await (await import('../soulDemo/inde
     b.querySelector('.nm').textContent=name;b.querySelector('i').style.width=Math.max(0,e.hp/e.max)*100+'%';
     b.querySelectorAll('b').forEach((m,i)=>{m.style.left=(marks[i]??2)*100+'%';});},
   spawn(type,x,z,tier,elite,tune){G.wave=tier;makeEnemy(type,x,z);const e=enemies.at(-1);tune?.(e);/* LAND: its region's level */if(elite)elites.makeElite(e);else if(!rares.maybe(e))elites.maybe(e);/* RARES: rare roll first */return e;}, // OPENWORLD:
-  reward:runTreasure,spawnBoss(){G.wave=4;spawnBoss();},brains:BRAINS,kits:BOSS_KITS,types:ENEMIES,hurt:d=>hurtPlayer(d),hud:t=>{$("wave").textContent=t;}}):null; // OPENWORLD:
+  reward:runTreasure,spawnBoss(){G.wave=4;spawnBoss();},brains:BRAINS,kits:BOSS_KITS,types:ENEMIES,hurt:d=>hurtPlayer(d),hud:t=>say($("wave"),t)/* SPEED: called in every picture */}):null; // OPENWORLD:
 G.demo=NEW.demo&&!EDIT?(await import(coop.on?'../demo/coop.js':'../demo/index.js')).createDemo({...GAME,...WORLD,scene,camera,sfx,saveNow}):null; // DEMO: the first hour
 G.favors=createFavors({...GAME,...WORLD}); // FAVORS: the people you helped, once in a fight (js/favors/)
 if(boatHere(ZONE.id)&&!EDIT)G.boatTrip=(await import('../island/boatTrip.js')).createBoatTrip({zone:ZONE.id,scene,player,camera,G,st,moveTo,travel,sfx,coop,groundY:WORLD.groundY});   // ISLAND: Wendell and his boat, where he is
@@ -80,12 +84,12 @@ if(NEW.controller)(await import('../controls/padRun.js')).padRun.join(G.pad=(awa
 if(NEW.openCamera&&(ZONE.id==='bloomland'||ZONE.id==='newBellwake'/* NEWVALE */||ZONE.id==='hoist'/* HOIST */||ZONE.id==='homeIsland'/* HOMEISLAND */||NEW.soulDemo&&ZONE.id==='soulArena'/* SOULDEMO */||NEW.openKeep&&!!ZONE.map&&ZONE.id==='drownedKeep')&&!coop.on&&!EDIT&&!EDITING&&!LAB)G.open=(await import('../openCamera/index.js')).createOpen({...GAME,...WORLD,scene,camera,renderer,sfx,coop,NEW,openPause:(await import('../menus.js')).openPause});   // OPENCAM
 if((NEW.soulDemo||NEW.evershore)&&!EDIT)(await import('../ui/controlsPage.js')).addControlsPage();   // CONTROLS: a page of its own in the pause menu
 if(NEW.newScreens&&G.open)G.screens=(await import('../screens/fightScreen.js')).createFightScreen({G,st,O:G.open,heroBar:GAME.heroBar,toast,menuOpen});   // SCREENS
+if(G.open)renderer.setOpaqueSort(drawOrder);   // SPEED: the ground last
 startGame();
 heroOnIsland.at=player.position;   // ISLAND: so tall things can open a view on the hero
 
 scene.traverse(o=>{if(o.isMesh&&o!==water&&!o.userData.ol&&!o.userData.painted)o.material=toonOf(o.material);});
 // ================= loop =================
-const clock=new THREE.Clock();
 if(!G.hero)player.position.set(ZONE.playerStart[0],0,ZONE.playerStart[1]);
 camera.position.set(0,17,21);
 if(G.vale)camera.position.set(player.position.x,12.5,player.position.z+9.5); // OPENWORLD: start on the ferry
@@ -109,13 +113,13 @@ G.filmKit={step:sceneStep,clearFx(){while(fx.length)dropFx(0);fireFx.clear();len
 // SPEED (switch `softBuild`, js/graphics/softBuild.js): effects are built beside the game. Automated browsers step the game by hand and want every picture whole, so there it is off (&soft = on)
 const soft=NEW.softBuild&&(!navigator.webdriver||PARAMS.has('soft'))?softBuild(renderer,scene):null;globalThis.tfSoft=soft;
 const again=()=>{soft.on=true;try{lens.render(camera,0,()=>visuals.render(camera,0,()=>composer.render()));}finally{soft.on=false;}};
-function frame(_,hidden){lookAtHud();/* SPEED: js/game/hud.js */if(!coverUp())/* OPENCAM: behind the loading screen things are being built on purpose; that is no hiccup */meter?.begin();   // FPS METER
-  if(coverWaits()){clock.getDelta();requestAnimationFrame(frame);return;}   // LOADING SCREEN: "Click to begin", the world stands still behind it
-  if(G.film&&!hidden){const go=G.film.turn();if(go!=='step'){if(go==='draw'){lens.render(camera,0,()=>visuals.render(camera,0,()=>composer.render()));G.film.drawn();}clock.getDelta();requestAnimationFrame(frame);return;}}   // SCENE VIEWER: stopped = the picture stays as it is
+function frame(at,hidden){tick(hidden?0:at);/* SPEED: js/graphics/frameTime.js */lookAtHud();/* SPEED: js/game/hud.js */if(!coverUp())/* OPENCAM: behind the loading screen things are being built on purpose; that is no hiccup */meter?.begin();   // FPS METER
+  if(coverWaits()){requestAnimationFrame(frame);return;}   // LOADING SCREEN: "Click to begin", the world stands still behind it
+  if(G.film&&!hidden){const go=G.film.turn();if(go!=='step'){if(go==='draw'){lens.render(camera,0,()=>visuals.render(camera,0,()=>composer.render()));G.film.drawn();}requestAnimationFrame(frame);return;}}   // SCENE VIEWER: stopped = the picture stays as it is
   if(soft){soft.loading=coverUp()&&!!G.hero;if(!soft.loading)soft.takeMissed();
-    else if(soft.busy()){clock.getDelta();requestAnimationFrame(frame);return;}   // SPEED: the browser is still building what the last picture needs
-    else if(soft.takeMissed()){again();clock.getDelta();requestAnimationFrame(frame);return;}}   // SPEED: now it is all there: the same picture again, whole
-  const dt=G.film?G.film.dt:Math.min(clock.getDelta(),.05);   // CO-OP: hidden = this tab is in the background; the fight goes on, undrawn
+    else if(soft.busy()){requestAnimationFrame(frame);return;}   // SPEED: the browser is still building what the last picture needs
+    else if(soft.takeMissed()){again();requestAnimationFrame(frame);return;}}   // SPEED: now it is all there: the same picture again, whole
+  const dt=G.film?G.film.dt:Math.min(frameTime.dt,.05);   // CO-OP: hidden = this tab is in the background; the fight goes on, undrawn
   if(atlas?.isOpen()&&!coop.on){requestAnimationFrame(frame);return;} // MAP: freeze simulation and effects
   G.t+=dt;
   if((titleHolds()||coverUp())&&G.hero)G.vale?.stream?.();   // ZONE TITLES: Bellwake's ground streams in behind the title
@@ -193,6 +197,7 @@ function frame(_,hidden){lookAtHud();/* SPEED: js/game/hud.js */if(!coverUp())/*
   G.screens?.step(dt);updateHud(dt);
   petFollow.update(dt,!!G.hero&&!G.showcase&&!G.paused);
   bossScene.clean();   // THE NEW KEEP: a dying boss is alone in the picture
+  if(G.open)depthPaint(scene,dt);   // SPEED
   if(soft)soft.on=true;
   try{
   if(!hidden)lens.render(camera,dt,()=>visuals.render(camera,dt,()=>composer.render()));   // GRAPHICS (this line stays as it is: the test bots look for it, tools/bots, tools/coop)

@@ -15,7 +15,7 @@ bool tfHole(vec3 p){ for(int i=0;i<${n};i++){ vec2 d=p.xz-mouthAt[i].xz,w=mouthW
 export function groundPaint(land, H, clock) {
   softPicture(land, H); const g = grain(), M = mouthsOf(), holes = { mouthAt: { value: M.map(m => m.at) }, mouthWay: { value: M.map(m => m.way) } }; g.anisotropy = 12;
   const paint = map => {
-    const m = new THREE.MeshLambertMaterial({ map }); m.customProgramCacheKey = () => 'tf-newvale-ground4' + TAG;
+    const m = new THREE.MeshLambertMaterial({ map }); m.userData.late = 3;          /* SPEED: js/graphics/drawOrder.js */ m.customProgramCacheKey = () => 'tf-newvale-ground4' + TAG;
     m.onBeforeCompile = sh => {
       Object.assign(sh.uniforms, rockUniforms(), softUniforms(land), holes, { bTime: clock, foam: { value: new THREE.Color(SEA.foam) } });
       sh.vertexShader = 'attribute vec2 form; attribute float walled; varying float tfForm,tfCliff,tfWalled; varying vec3 tfAt,tfUp,tfWo;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\ntfAt=position; tfUp=normal; tfForm=form.x; tfCliff=form.y; tfWalled=walled; tfWo=(modelMatrix*vec4(position,1.)).xyz;');

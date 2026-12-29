@@ -27,7 +27,7 @@ export function nearPlant(cards, heads, stems) {
 const f = x => Number(x).toFixed(3), v3 = c => { const k = new THREE.Color(c); return `vec3(${f(k.r)},${f(k.g)},${f(k.b)})`; };
 export function nearPaint({ land, veil, wide, field, here, cardYaw, fightLow, ahead, far, melt = false }) {          // melt (NEWVALE): far clumps and near flowers change over head by head, dot by dot, and nothing grows or shrinks while one looks at it
 
-  const m = leafEdge(new THREE.MeshLambertMaterial({ map: flowerSheet(), side: THREE.DoubleSide, alphaTest: .42 })), veiled = veil && !far; m.customProgramCacheKey = () => 'tf-bloom-cover-near' + far + (veiled ? '-veil' : '') + (melt ? '-melt' : '');
+  const m = leafEdge(new THREE.MeshLambertMaterial({ map: flowerSheet(), side: THREE.DoubleSide, alphaTest: .42 })), veiled = veil && !far; if (melt) m.userData.late = 1;          /* SPEED: js/graphics/drawOrder.js */ m.customProgramCacheKey = () => 'tf-bloom-cover-near' + far + (veiled ? '-veil' : '') + (melt ? '-melt' : '');
   m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, veiled ? veil.uniforms : {}, { ...shadeUniforms, nTime: breeze, nYaw: cardYaw, nLow: fightLow, nHero: { value: here }, soil: { value: wide }, field: { value: field } });
     sh.vertexShader = `${veiled ? VEIL_GLSL : ''}${shadeFor(land)} attribute vec4 mid,what; uniform float nTime,nYaw,nLow; uniform vec3 nHero; uniform sampler2D soil; uniform vec4 field; varying vec4 vTint; varying vec3 vUp; varying vec2 vUvB; varying float vBelow,vMix${melt ? ',vStay' : ''};

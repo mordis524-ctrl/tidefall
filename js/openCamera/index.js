@@ -30,6 +30,7 @@ import { createScreen } from './screen.js';
 import { createHide } from './hide.js';
 import { keepPlace } from './keep.js';
 import { createIndoors } from '../house/indoors.js'; import { HOUSE_VIEW } from '../data/houses.js'; import { peace } from '../places/calm.js';          // HOUSES
+import { windowUp } from '../ui/say.js';          // SPEED
 const { deepPlace } = NEWKEEP.newKeep ? await import('./deepKeep.js') : {};   // NEWKEEP
 
 const DEG = 180 / Math.PI, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -58,7 +59,7 @@ export function createOpen(game) {
     get playing() { return !!G.hero && G.running && !G.paused && !st.dead && !O.busy; },
     // asked by many, several times in every picture: worked out once (looking through the page for open windows took more time than anything else in this folder)
     get busy() { if (asked !== G.t) { asked = G.t; busy = O.reallyBusy; } return busy; },
-    get reallyBusy() { return menuOpen() || titleHolds() || coverUp() || !!bossScene?.active || !!G.film || html.classList.contains('qTalking') || html.classList.contains('landFilmOn') || document.body.classList.contains('led') || !!document.querySelector('dialog[open],#inv.open,#hatch.on') || !!vale.views?.filming(); },
+    get reallyBusy() { return menuOpen() || titleHolds() || coverUp() || !!bossScene?.active || !!G.film || html.classList.contains('qTalking') || html.classList.contains('landFilmOn') || document.body.classList.contains('led') || windowUp() || !!vale.views?.filming(); },
     // the way he looks, as he would walk it: [x, z]
     ahead(o = {}) { return turned(0, -1, rig.yaw, o); },
     yawTo: (x, z) => Math.atan2(x - P.x, -(z - P.z)) * DEG,

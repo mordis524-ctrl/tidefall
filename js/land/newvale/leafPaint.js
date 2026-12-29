@@ -23,7 +23,7 @@ export function createLeafPaint({ sun }) {
   const melt = 'tfMelt=(vec2(distance((modelMatrix*instanceMatrix[3]).xz,treeEye.xz))-meltAt.xz)/meltAt.yw;';
   // cards, and for the far trees the simple trunk and the dark inside too. from, edge = where it comes and goes, dot by dot. grow = [from, to]: small plants rise out of the ground instead, with no edge
   function leaves({ from = 0, edge = 0, melting = 6, grow = null, tall = 10 }) {
-    const m = leafEdge(new THREE.MeshBasicMaterial({ map: sheet, alphaTest: .42, side: THREE.DoubleSide })); m.name = 'leaves'; m.customProgramCacheKey = () => ['tf-newvale-leaves', !!edge, grow].join(); const own = { tall: { value: tall }, meltAt: { value: new THREE.Vector4(from ? from - melting : -1e6, melting, edge - melting, melting) } };
+    const m = leafEdge(new THREE.MeshBasicMaterial({ map: sheet, alphaTest: .42, side: THREE.DoubleSide })); m.name = 'leaves'; m.userData.late = 1; m.customProgramCacheKey = () => ['tf-newvale-leaves', !!edge, grow].join(); const own = { tall: { value: tall }, meltAt: { value: new THREE.Vector4(from ? from - melting : -1e6, melting, edge - melting, melting) } };
     m.onBeforeCompile = sh => { Object.assign(sh.uniforms, U, own);
       sh.vertexShader = HEAD + '\n' + sh.vertexShader.replace('#include <begin_vertex>', `vec3 transformed=position; vIn=position; { ${SWAY}
         mat3 I=mat3(modelMatrix)*mat3(instanceMatrix); float big=length(I[1]); vec3 at=(modelMatrix*instanceMatrix*vec4(position,1.)).xyz,V=normalize(cameraPosition-at),N=normalize(I*(normal/vec3(dot(I[0],I[0]),dot(I[1],I[1]),dot(I[2],I[2])))); float role=card.w,face=dot(N,V),high=clamp(position.y/tall,0.,1.);

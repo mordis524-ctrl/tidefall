@@ -15,7 +15,7 @@ const FAR = 1e6;
 export function inPoly(x, z, P) {
   let c = false;
   for (let i = 0, j = P.length - 1; i < P.length; j = i++) {
-    const [a, b] = P[i], [u, v] = P[j];
+    const p = P[i], q = P[j], a = p[0], b = p[1], u = q[0], v = q[1];          // SPEED: asked thousands of times a second, so nothing is unpacked
     if ((b > z) !== (v > z) && x < (u - a) * (z - b) / (v - b) + a) c = !c;
   }
   return c;

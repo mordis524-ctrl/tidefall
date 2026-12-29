@@ -1,5 +1,6 @@
 // THE DANDLEDOWN, as the game loop sees it (G.vale). A land with real heights like Redmoon, but with its own loop: js/land/land.js loads the whole
 // city, this one only what a sunny flower land needs. Data: js/data/land/bloomland.js. Shared with Redmoon: heights, lift, mesh, paint, views, camps.
+import { frameTime } from '../../graphics/frameTime.js';          // SPEED
 import * as THREE from 'three';
 import { renderer, sunDir, sky as oldSky } from '../../core.js';
 import { ZONE } from '../../world.js';
@@ -113,7 +114,7 @@ export function createBloomland(env) {
   parts.push({ waiting: () => foes.waiting(), warm: () => foes.warm(), plain: () => foes.plain() });      // everybody drawn once under the loading screen
   const giants = params.has('nogiants') ? null : bloomGiants(env); if (giants) parts.push({ update: dt => giants.update(dt), frameScale: z => giants.frameScale(z), lookout: () => giants.lookout(), act: id => giants.act(id), reset: () => giants.reset(), waiting: () => !!giants.waiting?.(), warm: () => giants.warm?.() || [] });
   const camps = createCamps(env, { ...land, camps: gray ? [] : land.camps.filter(c => c.foes.every(f => ENEMIES[f])) }, H, regionAt, foes.ready);
-  let leaving = true, last = performance.now(), region = null, soon = 0;
+  let leaving = true, last = frameTime.now, region = null, soon = 0;
   const kept = { p: new THREE.Vector3(), q: new THREE.Quaternion() }, review = params.has('play') && land.spots.find(s => s.id === params.get('spot'));
   const live = {
     land, H, lift, root, camps, parts, foes, giants, covered, bridges, people: [], look: views.look, act: id => parts.some(p => p.act?.(id)), clickAt: (p, e) => parts.some(q => q.clickAt?.(p, e)), pace: () => parts.reduce((k, p) => k * (p.pace?.() ?? 1), foes.pace()), fall: () => false, hands: () => false,
@@ -125,7 +126,7 @@ export function createBloomland(env) {
       env.hud(region?.name || land.name);
     },
     vista(cam) {                                         // every drawn frame, running or paused
-      const now = performance.now(), dt = Math.min(.1, (now - last) / 1000); last = now; clock.value += dt;
+      const now = frameTime.now, dt = Math.min(.1, (now - last) / 1000); last = now; clock.value += dt;
       lift.update(dt); seen.value.set(player.position.x, lift.heroY - lift.base, player.position.z); views.update(dt); stream();
       env.game.G.open?.settle(cam);   // OPENCAM: the ground may have moved since the camera was placed
       kept.p.copy(cam.position); kept.q.copy(cam.quaternion); views.frame(cam); land.look.ao = AO * (1 - Math.min(1, views.far * 3)); /* the contact shade is measured for the high camera; in a wide view it would draw lines through the clear heads of the dandelions */ veil?.frame(cam, dt); for (const p of parts) p.frame?.(cam, dt, clock.value);

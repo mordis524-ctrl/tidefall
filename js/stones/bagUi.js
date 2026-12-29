@@ -52,7 +52,7 @@ export function createBag(deps) {
   let docked = false;   // a weapon's card stands beside the Bag instead of following the pointer
   function moveTip(e) { tip.classList.toggle('nbDock', full()); if (docked || full()) return; const w = tip.offsetWidth, hh = tip.offsetHeight; let x = e.clientX + 16, y = e.clientY + 12; if (x + w > innerWidth - 8) x = e.clientX - w - 16; if (y + hh > innerHeight - 8) y = innerHeight - hh - 8; tip.style.left = Math.max(8, x) + 'px'; tip.style.top = Math.max(8, y) + 'px'; }
   function hideTip() { tip.style.display = 'none'; view.hide(); if (STILL) calm(view, st.eq.weapon); }
-  function showHtml(h, e, color, pic) { docked = false; view.hide(); tip.innerHTML = h; if (pic) tip.prepend(pic); tip.style.borderColor = color; tip.style.display = 'block'; moveTip(e); }
+  function showHtml(h, e, color, pic) { docked = false; view.hide(); tip.innerHTML = h; tip.classList.toggle('nbHas', !!tip.querySelector('.nbNums'))/* SPEED: css/stillWater.css asked :has(.nbNums), and that cost every damage number 3 ms */; if (pic) tip.prepend(pic); tip.style.borderColor = color; tip.style.display = 'block'; moveTip(e); }
   // Beside the Bag's own things (weapon card, stats, tabs, slots), level with the slot: right of them if it fits, else left, over the
   // hero's side. No room on either side (narrow screens): it follows the pointer as before.
   function dockTip(e) {

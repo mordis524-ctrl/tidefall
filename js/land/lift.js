@@ -16,6 +16,12 @@ import { NEW } from '../data/newLooks.js';
 import * as THREE from 'three';
 
 let live = null;                                  // the lift of this page's land; stays null in every flat zone
+// SPEED (Dec 29): three.js works out the place of every single thing in every picture, seen or not, and more than half of a land is always hidden (behind a hill, the simple far shape of a near cliff). A hidden thing waits
+// until it is shown: the picture it comes back in works out its place first.
+function placeSeen() {
+  if (this.matrixAutoUpdate) this.updateMatrix(); if (this.matrixWorldAutoUpdate) { if (this.parent) this.matrixWorld.multiplyMatrices(this.parent.matrixWorld, this.matrix); else this.matrixWorld.copy(this.matrix); }
+  this.matrixWorldNeedsUpdate = false; const n = this.userData.placed = (this.userData.placed || 0) + 1, all = n < 600 /* while everything is still being put up */; for (const c of this.children) if (c.visible || all) c.updateMatrixWorld(true);
+}
 export const onLand = g => { if (live) live.addLand(g); return !!live; };           // something modeled at true heights, like the land itself
 export const heightOn = (x, z) => live ? live.H.heightAt(x, z, live.hero.under) : 0; // the true height there
 export const raise = (x, z) => live ? live.raise(x, z) : 0;                 // for names and numbers drawn over the 3D
@@ -226,7 +232,7 @@ float tfRead(vec2 w,bool under){
     hero, update, repaint, pick: pickAt, H, outOfHills: false, through: null, under: false,     // outOfHills, through: how clicks deal with a hill in front of the camera (js/land/bloom/index.js) · under: true just before moving the hero = he arrives below the bridge there
     get base() { return base ?? 0; }, get heroY() { return heroY; },
     raise: (x, z) => H.heightAt(x, z, hero.under) - (base ?? 0),
-    addLand(g) { g.userData.tfLand = true; lands.add(g); g.position.y = -(base ?? 0); scene.add(g); },
+    addLand(g) { g.userData.tfLand = true; g.updateMatrixWorld = placeSeen; lands.add(g); g.position.y = -(base ?? 0); scene.add(g); },
     stop() { gl.shaderSource = source; gl.attachShader = attach; gl.useProgram = use; scene.onBeforeRender = before; scene.onAfterRender = after; live = null; },
   };
   live = me;

@@ -1,6 +1,7 @@
 // THE HOME ISLAND, as the game loop sees it (G.vale). Switch `homeIsland`, off. Notes: docs/NORTHLAND.md. Data: js/data/land/northland/.
 // Built like Halfstorm (js/land/newvale/index.js) with its sky, sea, rock paint and trees, only for the camera behind the hero.
 //   ground.js  the painted ground     pieces.js  the lighthouse and everything ChatGPT sculpted for it
+import { frameTime } from '../../graphics/frameTime.js';          // SPEED
 import * as THREE from 'three';
 import { renderer, sunDir, sky as oldSky } from '../../core.js';
 import { ZONE } from '../../world.js';
@@ -27,12 +28,12 @@ export function createHomeIsland(env) {
     env.atlas.vale = { hint: 'The stairs around the lighthouse go all the way up.', location: () => [player.position.x, player.position.z], survey: (hero, log) => land.spots.filter(s => s.map && log.seen(s.at)).map(s => ({ at: s.at, name: s.name, icon: s.map, color: '#ffda81' })), status: () => [regionAt(player.position.x, player.position.z).name, ''], atBell: () => false };
   }
   // what belongs to other islands isn't seen from here: the flower land and the whale come much later
-  const away = () => root.traverse(o => { if (/^nv:(orison|flowerland)$/.test(o.name) || o.name === 'nv:isle' && o.geometry.boundingSphere.center.y > 60) o.visible = false; }); let hid = false, last = performance.now(), region = null, soon = 0; const review = params.has('play') && land.spots.find(s => s.id === params.get('spot'));
+  const away = () => root.traverse(o => { if (/^nv:(orison|flowerland)$/.test(o.name) || o.name === 'nv:isle' && o.geometry.boundingSphere.center.y > 60) o.visible = false; }); let hid = false, last = frameTime.now, region = null, soon = 0; const review = params.has('play') && land.spots.find(s => s.id === params.get('spot'));
   const live = {
     land, H, lift, root, near, views, parts, bridges: [], people: [], foes: { live: [], update() {}, clear() {} }, look: views.look, struck: () => [], cast() {}, act: () => false, clickAt: () => false, pace: () => 1, fall: () => false, hands: () => false, covered: () => !parts.some(p => p.ready && !p.ready()),
     update(dt) { for (const p of parts) p.update?.(dt, clock.value, player.position); const r = regionAt(player.position.x, player.position.z); if (!region) region = r; else if (r !== region) { soon += dt; if (soon > .6) { region = r; soon = 0; banner(r.name); } } else soon = 0; env.hud(region.name); },
     vista(cam) {
-      const now = performance.now(), dt = Math.min(.1, (now - last) / 1000); last = now; clock.value += dt; lift.update(dt); views.update(dt); shadeUniforms.shY.value = lift.heroY; if (!hid && !live.waiting()) { hid = true; away(); }
+      const now = frameTime.now, dt = Math.min(.1, (now - last) / 1000); last = now; clock.value += dt; lift.update(dt); views.update(dt); shadeUniforms.shY.value = lift.heroY; if (!hid && !live.waiting()) { hid = true; away(); }
       G.open?.settle(cam); kept.p.copy(cam.position); kept.q.copy(cam.quaternion); views.frame(cam); if (sky.petals) sky.petals.value = .25; for (const p of parts) p.frame?.(cam, dt, clock.value); if (hid) sky.whale.visible = false;
     },
     restore(cam) { views.restore(cam); cam.position.copy(kept.p); cam.quaternion.copy(kept.q); cam.updateMatrixWorld(); }, cull() {}, pollDoors() {}, stream() {}, plain: () => [], waiting: () => parts.some(p => p.ready && !p.ready()), warm: () => [], frameScale: () => 1, lookout: () => 0, sway() {},
