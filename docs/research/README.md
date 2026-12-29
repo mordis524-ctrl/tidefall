@@ -58,3 +58,5 @@ Each topic file has its own list. These decide the most work, so start here:
 - [19-open-camera.md](19-open-camera.md): a camera behind the hero, and how fighting changes (Dec 25)
 - [20-big-world-feel.md](20-big-world-feel.md): lands that feel as big as Xenoblade, far trees as pictures, loading that feels good, the land above the treetops (Dec 25)
 - [21. Fast fighting that feels good](21-fast-fighting-feel.md): buttons and body feel of six games, and what to change in ours (Dec 25)
+- [22. Hits that land](22-hits-that-land.md): why combat was "okay, not amazing", and what was built (Dec 25)
+- [23. Party members](23-party-members.md): who fights, who decides, who does the ultimates in 13 games, why our solo fight feels better, and one plan for Nell (Dec 29)

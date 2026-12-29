@@ -2,6 +2,12 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2026-12-29 (late afternoon) - Claude (Opus 5.6): deep dive on party members, only on the branch `research/party-members`
+- **Asked:** how party members work in action RPGs, and why the demo alone feels better than the soul fight. docs/research/23-party-members.md. No game file changed.
+- **Measured with the pretend player:** 13 hits for a crab against 2.8 to 5.9 for most demo enemies, 34% of all blows go at a soul, the ogre is three quarters of the fight. `clearBlows` is not the reason: the crabs have it, only the ogre doesn't.
+- **Plan:** Nell comes when called and is gone again (his idea of 1:36 pm), switch `nellCall`, first only her ultimate at one camp.
+- **Not checked:** a person. Other games only read about.
+- **Next:** he goes through it with Claude, one question at a time. Build nothing before his yes.
 ## 2026-12-29 (afternoon, 3) - Claude (Opus 5.6): his sword test: the hole in the hero, the hiccups, no pet food, the attack dash
 - **The hole in him:** a shadow of the dodge stayed in the world, unseen, after every weapon change in the Bag, and cut him out of the picture near other figures. Fixed (js/fx/quickDodge.js `rest`). Before: 88 pieces left after 8 changes, now 0.
 - **Hiccups of new weapons:** all weapons in the Bag are drawn once behind the loading screen (js/graphics/warmArms.js), the sword trail keeps its paint (js/fx/heavyTrail.js). 21 weapons in a row: built too late 47 before, now 5, none of them in play. Check: `node tools/speed/swaps.mjs`.
