@@ -19,12 +19,13 @@ import { burning } from './captainHost.js';   // NEWCAPTAIN
 import { BOSS_MOVES } from '../data/bossMoves.js';
 import { createCaptainNear } from './captainNear.js';   // THE CAPTAIN FROM BEHIND THE HERO (switch `captainNear`)
 import { HURT, KIT } from '../data/captainNear.js';
+import { createCaptainOwn } from './captainOwn.js';   // THE NEW CAPTAIN'S OWN ATTACKS (switch `newCaptain`, with `captainNear`)
 import { createDance } from './dance.js';   // THE NEW KEEP: moves that make you move (switch `movingBosses`)
 
 export function createDrownedCaptain(env) {
   const env0 = env;
   const K = BOSS_KITS.captain, A = K.arena, NEAR = NEW.captainNear; if (NEAR) for (const k in KIT) K[k] = k === 'firstUse' ? KIT[k] : { ...K[k], ...KIT[k] };          // CAPTAIN NEAR
-  if (NEAR) K.extraMoves = ['sweep', 'chop', 'turn', 'leap'].map(key => ({ key, name: key[0].toUpperCase() + key.slice(1) })); else if (NEW.movingBosses) K.extraMoves = [{ key: 'spin', name: 'Spin' }, { key: 'rake', name: 'Rake' }, { key: 'undertow', name: 'Undertow' }];   // the boss test panel
+  const HIS = NEAR && NEW.newCaptain; if (NEAR) K.extraMoves = (HIS ? ['sweep', 'chop', 'cloth', 'swing', 'silver', 'dark', 'thirty'] : ['sweep', 'chop', 'turn', 'leap']).map(key => ({ key, name: key[0].toUpperCase() + key.slice(1) })); else if (NEW.movingBosses) K.extraMoves = [{ key: 'spin', name: 'Spin' }, { key: 'rake', name: 'Rake' }, { key: 'undertow', name: 'Undertow' }];   // the boss test panel
   const { looks, props, sfx, banner, toast, rand } = env;
   let boss = null, ai = true, pendingR = false, flooded = false;
   const waves = [], shots = [];
@@ -43,12 +44,15 @@ export function createDrownedCaptain(env) {
   const play = (id, x, z, o) => looks.play(id, x, z, o);
   const S = createStrings(K, rand), swings = createSwings(K, { looks, sfx, shake: env.shake, hurt: env.hurt, me: P, jumping: () => !!env.st.jump, canStand: env.canStand });
   const N = NEAR ? createCaptainNear({ env, dmg, rand, expose: s => SHOW.expose(s) }) : null, was = N && env.hurt; if (N) env = { ...env, hurt: (d, noRoll) => { if (N.grace > 0) return; const h = env0.st.hp; was(d, noRoll); if (env0.st.hp < h) N.grace = .9; } };
+  const O = HIS ? createCaptainOwn({ env, N, props, dmg, rand, expose: s => SHOW.expose(s), room: { x: A.x, z: A.z } }) : null, wild = HIS ? 'a candle' : 'a column';          // NEWCAPTAIN
   const D = NEW.movingBosses && !NEAR ? createDance({ id: 'captain', looks, sfx, toast, shake: env.shake, hurt: env.hurt, knock: env.knock, pull: env.push, me: P, jumping: () => !!env.st.jump }) : null;
   // distance from point p to the segment a-b (2D)
   function segDist(px, pz, ax, az, bx, bz) {
     const vx = bx - ax, vz = bz - az, l = vx * vx + vz * vz || 1, k = Math.max(0, Math.min(1, ((px - ax) * vx + (pz - az) * vz) / l));
     return Math.hypot(px - ax - vx * k, pz - az - vz * k);
   }
+
+  const inWay = (x, z, tx, tz) => props.columns.filter(c => !c.gone && dist(c.x, c.z, x, z) > 2 && segDist(c.x, c.z, x, z, tx, tz) < c.r + .35).sort((p, q) => dist(p.x, p.z, x, z) - dist(q.x, q.z, x, z))[0];
 
   // ---------- what both players see ----------
   const SHOW = {
@@ -77,16 +81,16 @@ export function createDrownedCaptain(env) {
       if (dist(pp.x, pp.z, tx, tz) < q.radiusM && !env.st.jump) { env.hurt(dmg(q.damage)); env.knock(tx, tz, 2.5); }
       if (mirrored && boss.act) { boss.act.stage = 'stuck'; boss.act.t = 0; }
     },
-    snag(x, z) { toast('The chain snagged on a column!'); if (mirrored && boss.act) { boss.act.tx = x; boss.act.tz = z; } },
+    snag(x, z) { toast(`The chain snagged on ${wild}!`); if (mirrored && boss.act) { boss.act.tx = x; boss.act.tz = z; } },
     yank() { cue(boss, 'yank'); sfx('spin'); if (mirrored && boss.act) { boss.act.stage = 'yank'; boss.act.t = 0; boss.act.hit = false; } },
     yankEnd(sx, sz) {   // sx, sz = the column he yanked himself into (null = he reached his anchor)
       const e = boss;
       props.stowAnchor(); if (e.anchor) e.anchor.visible = true;
       if (sx !== null) {
         const c = props.columns.filter(c => !c.gone).sort((a, b) => dist(a.x, a.z, sx, sz) - dist(b.x, b.z, sx, sz))[0];
-        cue(e, null); if (c) props.crumble(c); env.shake(.45); sfx('iceCrack');
+        cue(e, null); if (c) props.crumble(c, c.z - e.g.position.z, e.g.position.x - c.x); env.shake(.45); sfx('iceCrack');
         e.stun = Math.max(e.stun, K.snagStun.seconds); looks.dizzy(K.snagStun.dizzy, actorOf(e), K.snagStun.seconds);
-        SHOW.expose(K.snagStun.seconds); banner('Snagged on the column!');
+        SHOW.expose(K.snagStun.seconds); banner(HIS ? 'Snagged on the candle!' : 'Snagged on the column!');
         if (mirrored) e.act = null;
       } else {
         cue(e, 'wrench'); SHOW.expose(K.Q.wrenchSeconds); toast('He is hauling his anchor out. Board him');
@@ -136,7 +140,7 @@ export function createDrownedCaptain(env) {
   function start(e) {
     boss = e; e.phase = 1; e.act = null; e.gcd = 1.5; e.rest = 0; e.melee = 0; e.exposed = 0; e.lift = 0; e.face = null;
     e.exposedMul = K.freeHits.damageTaken; e.warns = S.on; S.clear(); D?.reset();
-    e.cds = { ...K.firstUse, R: 99 }; N?.start(e);
+    e.cds = { ...K.firstUse, R: 99 }; N?.start(e); O?.start(e);
     pendingR = false; flooded = false; mirrored = false; env.st.slowMul = 1; enter(e);
   }
 
@@ -156,6 +160,7 @@ export function createDrownedCaptain(env) {
   function begin(kind, again = false) {
     const e = boss, p = prey(), x = e.g.position.x, z = e.g.position.z, lvl = e.phase;
     if (N?.has(kind)) return N.begin(e, kind);
+    if (O?.has(kind)) { if (kind === 'R') pendingR = false; return O.begin(e, kind); }
     if (D?.has(kind)) { const ang = Math.round(Math.atan2(p.x - x, p.z - z) * 100) / 100; e.act = D.begin(e, kind, ang); share('dance', kind, Math.round(x * 100) / 100, Math.round(z * 100) / 100, ang, lvl); return; }
     const cd = s => s * K.cooldownScale[ph()];
     share('cue', kind, { Q: K.Q.windup, W: K.W.waveDelay, R: K.R.rise, melee: again ? K.melee.again : K.melee.windup }[kind]);
@@ -168,6 +173,7 @@ export function createDrownedCaptain(env) {
       else if (d < q.minThrowM && d > .1) {   // you are right in front of him: he throws past you, so his yank comes through you
         for (let r = d + .5; r <= q.minThrowM; r += .5) { const fx = x + (p.x - x) / d * r, fz = z + (p.z - z) / d * r; if (!env.canStand(fx, fz)) break; tx = fx; tz = fz; }
       }
+      if (HIS) { const c = inWay(x, z, tx, tz); if (c) { tx = c.x; tz = c.z; } }          // NEWCAPTAIN: a candle in the way catches the anchor, whoever stands behind it is safe
       const ang = Math.atan2(tx - x, tz - z), len = dist(x, z, tx, tz);
       share('aimThrow', x, z, ang, len, tx, tz, lvl);
       e.act = { kind, t: 0, x, z, tx, tz, stage: 'windup' };
@@ -227,21 +233,22 @@ export function createDrownedCaptain(env) {
   // Runs the move in progress. Returns true while the boss moves on his own (the yank).
   function runAct(e, p, dt) {
     if (e.act.near) return N.run(e, p, dt);
+    if (e.act.own) return O.run(e, p, dt);
     if (e.act.dance) { if (D.run(e, dt, share)) { const m = e.act.m; if (m.open) share('expose', m.open); finish(e, !!m.open); e.gcd = e.rest = m.open || m.after; S.clear(); } return false; }
     const a = e.act, pp = P(); a.t += dt;
     if (a.kind === 'melee') { if (a.t < a.windup) swings.walk(a, p, dt); if (a.t >= a.windup + .22) finish(e); return false; }
     if (a.kind === 'Q') {
       const q = K.Q;
       if (e.anchor) e.anchor.getWorldPosition(hand); else hand.set(e.g.position.x, 2, e.g.position.z);
-      if (a.stage === 'windup') { if (a.t >= q.windup) { a.stage = 'flight'; a.t = 0; share('throwAnchor'); } return false; }
+      if (a.stage === 'windup') { if (a.t >= q.windup) { a.stage = 'flight'; a.t = 0; share('throwAnchor'); if (HIS) { const c = inWay(e.g.position.x, e.g.position.z, a.tx, a.tz); if (c) { a.wrap = c; a.tx = c.x; a.tz = c.z; } } } return false; }
       if (a.stage === 'flight') {
         const k = Math.min(1, a.t / q.flight);
         tmp.set(hand.x + (a.tx - hand.x) * k, (hand.y + (.6 - hand.y) * k) + 3 * k * (1 - k) + env.groundY(a.tx, a.tz) * k, hand.z + (a.tz - hand.z) * k);
         props.placeAnchor(hand, tmp, k * 14);
         if (k >= 1) {
-          a.stage = 'stuck'; a.t = 0; share('crash', a.tx, a.tz, e.phase);
+          a.stage = 'stuck'; a.t = 0; if (a.wrap) { env.shake(.3); sfx('chainCatch'); sfx('slam'); } else share('crash', a.tx, a.tz, e.phase);
           // signature trick: the chain crosses a barnacle column -> it snags there
-          a.snag = props.columns.find(c => !c.gone && segDist(c.x, c.z, e.g.position.x, e.g.position.z, a.tx, a.tz) < c.r + .25);
+          a.snag = a.wrap || props.columns.find(c => !c.gone && segDist(c.x, c.z, e.g.position.x, e.g.position.z, a.tx, a.tz) < c.r + .25);
           if (a.snag) { a.tx = a.snag.x; a.tz = a.snag.z; share('snag', a.tx, a.tz); }
         }
         return false;
@@ -292,7 +299,8 @@ export function createDrownedCaptain(env) {
   }
 
   function choose(e, d) {
-    const c = e.cds; if (N) { if (pendingR) return 'R'; if (waves.length) return d < 5.4 ? N.pick(e, d) : null; if (c.E <= 0 && e.phase >= 2 && env.aliveCount() < 1) return 'E'; if (c.W <= 0) return 'W'; if (c.Q <= 0 && d > 7.4) return 'Q'; return N.pick(e, d); }
+    const c = e.cds; if (O) { if (pendingR && !O.only) return waves.length || O.waves.length || O.black > 0 ? null : 'R'; const m = O.pick(e, d); if (m) return O.has(m) || m === 'Q' || d < 5.4 ? m : null; if (O.only) return null; if (O.rows.length) return null; const w = O.waves[0]; if (w && !w.thrown && d > 2.8 && props.columns.length) { w.thrown = true; return 'Q'; } if (!w && c.Q <= 0 && d > 7.4) return 'Q'; return d < 5.4 ? N.pick(e, d) : null; }          // NEWCAPTAIN: once with every wave he throws at whoever hides: behind a candle his chain snags
+    if (N) { if (pendingR) return 'R'; if (waves.length) return d < 5.4 ? N.pick(e, d) : null; if (c.E <= 0 && e.phase >= 2 && env.aliveCount() < 1) return 'E'; if (c.W <= 0) return 'W'; if (c.Q <= 0 && d > 7.4) return 'Q'; return N.pick(e, d); }
     const crew = e.phase >= 2 && c.E <= 0 && env.aliveCount() < K.E.maxAlive;
     if (crew && e.phase === 2) return 'E';   // "All hands on deck!": the crew climbs aboard first, then the ghost ship
     if (pendingR) return 'R';
@@ -306,7 +314,7 @@ export function createDrownedCaptain(env) {
   function think(e, d, dx, dz, p, dt) {
     if (e !== boss) start(e);
     if (e.entering) return false;   // ENTRANCE: js/boss/entrance.js has him
-    for (const k in e.cds) e.cds[k] -= dt; D?.tick(dt, d); N?.tick(e, d, dt);
+    for (const k in e.cds) e.cds[k] -= dt; D?.tick(dt, d); N?.tick(e, d, dt); O?.tick(e, dt);
     e.gcd -= dt; e.melee = Math.max(0, e.melee - dt); e.exposed = Math.max(0, e.exposed - dt);
     checkPhase();
     if (e.phase >= 3 && e.cds.R <= 0 && !pendingR && !e.act) pendingR = true;
@@ -332,7 +340,7 @@ export function createDrownedCaptain(env) {
     looks.update(dt); props.update(dt); if (NEW.newCaptain && boss && !boss.staged && !boss.entering && !boss.dying && !boss.dead) burning(boss, sfx);
     const pp = P(), w = K.W;
     if (mirrored && boss && !boss.dead) mirrorFrame(dt);
-    if (boss) swings.update(dt, () => dmg(K.melee.damage)); if (boss && !boss.dead) D?.update(dt); N?.update(boss && !boss.dead && !boss.entering && !boss.dying ? boss : null, dt);
+    if (boss) swings.update(dt, () => dmg(K.melee.damage)); if (boss && !boss.dead) D?.update(dt); N?.update(boss && !boss.dead && !boss.entering && !boss.dying ? boss : null, dt); O?.update(boss && !boss.dead && !boss.entering && !boss.dying ? boss : null, dt);
     for (let i = waves.length - 1; i >= 0; i--) {
       const v = waves[i]; v.z -= w.waveSpeed * dt;
       if (!v.hit && Math.abs(pp.z - v.z) < .9) {
@@ -369,10 +377,10 @@ export function createDrownedCaptain(env) {
 
   function constrain() {}
   // the wave can come from outside the picture (js/hud/edgeMarks.js)
-  const dangers = () => waves.filter(v => !v.hit && v.z > P().z && v.z < K.W.waveFrom + .1).map(v => ({ key: v, x: P().x, z: v.z, sign: 'wave' }));
+  const dangers = () => waves.filter(v => !v.hit && v.z > P().z && v.z < K.W.waveFrom + .1).map(v => ({ key: v, x: P().x, z: v.z, sign: 'wave' })).concat(O ? O.dangers() : []);
 
   function clear() {
-    waves.length = shots.length = 0; D?.clear(); N?.clear(); swings.clear(); S.clear(); looks.clear(); props.clear(); pendingR = false; flooded = false; hand0 = null; env.st.slowMul = 1;
+    waves.length = shots.length = 0; D?.clear(); N?.clear(); O?.clear(); swings.clear(); S.clear(); looks.clear(); props.clear(); pendingR = false; flooded = false; hand0 = null; env.st.slowMul = 1;
     if (boss) { if (boss.anchor) boss.anchor.visible = true; boss.act = null; boss.face = null; boss.lift = 0; }
     boss = null;
   }
@@ -387,11 +395,11 @@ export function createDrownedCaptain(env) {
     fire(kind) {
       if (!boss || boss.dead) return;
       if (boss.act) { props.stowAnchor(); if (boss.anchor) boss.anchor.visible = true; finish(boss); }
-      S.clear(); swings.clear(); D?.clear(); N?.clear(); boss.stun = 0; boss.gcd = 0; boss.rest = 0; if (ai) S.lead(kind, ph()); begin(kind);
+      S.clear(); swings.clear(); D?.clear(); N?.clear(); O?.clear(); boss.stun = 0; boss.gcd = 0; boss.rest = 0; if (ai) S.lead(kind, ph()); begin(kind);
     },
     setAi(on) { ai = on; if (!on) S.clear(); }, get ai() { return ai; },
     heal() { if (boss) boss.hp = boss.max; },
   };
 
-  return { start, think, dance: D, near: N, mirror, update, warm: () => { const a = props.warm(), b = N?.warm(); return () => { a?.(); b?.(); }; }, constrain, clear, test, props, dangers, get boss() { return boss; } };
+  return { start, think, dance: D, near: N, own: O, mirror, update, warm: () => { const a = props.warm(), b = N?.warm(), c = O?.warm(); return () => { a?.(); b?.(); c?.(); }; }, constrain, clear, test, props, dangers, get boss() { return boss; } };
 }

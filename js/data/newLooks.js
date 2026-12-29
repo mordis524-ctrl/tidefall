@@ -144,6 +144,7 @@ export const NEW = {
   captainNear: false,   // THE CAPTAIN FROM BEHIND THE HERO: slower to read, four blows with four answers, a second half that changes the yard (js/data/captainNear.js, js/boss/captainNear.js). Turns on movingBosses and bossDeaths. Waits for the owner: together with openKeep
   nearAll: false,       // everything made for the camera behind the hero at once, for the owner's test: &new=nearAll. A single one off again: &new=nearAll&old=nearWarrior
   keepDress: false,     // KEEPDRESS: the halls of the new Drowned Keep with everything the sea left in them, puddles and silt on the floors (tools/atelier/newkeep/dress.py, js/kit/deep/stone.js, docs/NEWKEEP.md). Turns on newKeep. Not in nearAll. Waits for the owner: ?play&zone=drownedKeep&lvl=6&new=nearAll,newKeep,keepDress
+  newHauler: true,      // NEWHAULER: the Hauler's second body (ChatGPT's sculpt of Dec 29, tools/atelier/raiders/hauler2.py), on by the owner's word (Dec 29) wherever the crew is: village attack and new Keep. The first one: &old=newHauler
   keepCrew: false,      // KEEPCREW: the Captain's crew (Table Boy, Cook, Harpooner, Hauler) in the halls of the new Drowned Keep instead of sailors, skeletons, gunners and crabs (js/runs/deep/crew.js, waves in js/data/dungeons/newKeep.js, docs/RAIDERS.md). Turns on newKeep. In the demo: &new=nearAll,keepDress,keepCrew elsewhere
   softCliffs: false,    // SOFTCLIFFS: walls of rock with a dark foot, a lit brow and cracks, and ground that climbs into them, stones and ferns at their feet: Halfstorm, Hoist, the Dandledown (js/land/softCliffs.js, numbers js/data/softCliffs.js, docs/SOFT_CLIFFS.md). Not in nearAll. Waits for the owner: &new=nearAll,softCliffs
   nearFoes: false,      // NEARFOES: Clockmane, the Pick-Me-Not and the small creatures of the Dandledown for the camera behind the hero: no black line around the big ones, new paint for Clockmane, a thin line in their own dark color around the small ones (js/fx/nearFoes.js, numbers js/data/nearFoes.js). Waits for the owner: &new=openCamera,nearFoes
@@ -154,7 +155,7 @@ export const NEW = {
   quickDodge: false,    // DODGE: a quick flash out of the way instead of leaning back, for every class (js/fx/quickDodge.js, looks in js/data/quickDodge.js). Same distance, time and safety. Waits for the owner: &new=quickDodge
   stillWater: false,    // STILL WATER: the owner's button signs on a PlayStation controller, and the Bag as dark, still water (his Look 1 of Dec 28). Turns on newScreens (js/ui/stillSigns.js, js/screens/stillBag.js, js/hud/stillStage.js, css/stillWater.css, docs/NEW_SCREENS.md). In nearAll and in the demo since Dec 28, his yes
   lowBlade: false,      // LOWBLADE: the new Warrior's lighter weapons point down at the same angle as his heavy ones when he stands, in the Bag and in the world (js/looks/stand.js, bodies: LOW_BODIES below). Not in nearAll. In the demo since Dec 28, his yes. Elsewhere: &new=nearAll,packHits,newScreens,lowBlade
-  dashHit: false,       // DASHHIT: an attack at somebody a few steps away begins with a dash up to him (DASHHIT in js/data/openCombat.js, js/openCamera/fight.js). Only with the camera behind the hero. Not in nearAll. Waits for the owner, who compares: ?play&zone=bloomland&lvl=14&new=nearAll,packHits,lowBlade,stillWater,dashHit&noarrival&gear=all&fps
+  dashHit: false,       // DASHHIT: an attack at somebody a few steps away begins with a dash up to him, to whoever the stick points at (DASHHIT in js/data/openCombat.js, js/openCamera/fight.js). On wherever the camera is behind the hero since Dec 29, his yes. Off: &old=dashHit
   heroRuns: false,      // RUNS: the Rogue and the Warrior run in their own way, with one weapon, two, or a very big sword (js/looks/stand.js, clips by tools/blender-heroes/rig/runs.py). Waits for the owner: &new=heroRuns
   soulDemo: false,      // SOULDEMO: the soul fight, a small arena with Nell and Wick at the hero's side (js/soulDemo/, numbers and words js/data/soulDemo.js, docs/SOUL_DEMO.md). Works only there: ?play&zone=soulArena&lvl=10&new=soulDemo. Not in nearAll. Waits for the owner
   opening: false,       // OPENING (?zone=startIsland&opening): waking on the beach, js/opening/. Turns on abilityUnlocks too
@@ -188,7 +189,7 @@ export const NEW = {
   if (P.has('coop')) NEW.openKeep = NEW.captainNear = false;   // OPENCAM IN A DUNGEON: alone only. With the high camera its high walls would hide the rooms
   if (P.has('coop') || P.has('demo') || (CREATOR && P.has('edit')) || P.has('horde')) NEW.newKeep = NEW.keepDress = NEW.keepCrew = false; if (NEW.newKeep) NEW.openKeep = true;   // NEWKEEP
   if (NEW.openKeep) NEW.openCamera = NEW.demoKeep = true;
-  if (NEW.openCamera) NEW.bloomland = NEW.windmill = NEW.controller = NEW.quickDodge = NEW.heroRuns = NEW.heroMark = NEW.softBuild = NEW.lightLand = NEW.autoSharp = true;   // OPENCAM
+  if (NEW.openCamera) NEW.bloomland = NEW.windmill = NEW.controller = NEW.quickDodge = NEW.dashHit = NEW.heroRuns = NEW.heroMark = NEW.softBuild = NEW.lightLand = NEW.autoSharp = true;   // OPENCAM
   if (NEW.soulDemo) NEW.bloomland = NEW.windmill = NEW.lightLand = NEW.newScreens = NEW.dangerMarks = false;   // SOULDEMO: nothing of the big lands
   if (NEW.stillWater) NEW.newScreens = !NEW.soulDemo;   // STILL WATER
   if (NEW.newScreens) NEW.glassTide = NEW.dangerMarks = true;   // SCREENS
@@ -240,8 +241,9 @@ export const NEW_MODELS = {
 const sculpt = (model, o) => ({ ...off, model, rig: 'sculpt', ownMoves: true, sculpt: { roar: 1.5, ...o } });
 export const NEW_BOSS = {
   captain: NEW.newCaptain ? sculpt('bossCaptain', { stride: 1.85, melee: { reach: 2.8 }, moves: {          // NEWCAPTAIN: the blows land when they always did. Clips: tools/atelier/captain/moves.py
-    roar: ['roar', 1], melee: ['sweep', .57], Q: ['throw', .8], yank: ['yank', 0, { walks: true }], wrench: ['pull', 1.8, { rate: 1 }], W: ['surge', 2.4], E: ['crew', .53], R: ['broadside', 1.8], salute: ['salute', 0],
-    sweep: ['sweep', .57, { hold: [.30, .40] }], sweepBack: ['sweepback', .57, { hold: [.28, .40] }], chop: ['chop', 1.0, { hold: [.62, .80] }], turn: ['turn', .57, { hold: [.36, .46] }], rise: ['leap', 1.75], chopDown: ['chopdown', .36], pull: ['pull', 1.8, { rate: 1.15 }] } }) :
+    roar: ['roar', 1], melee: ['sweep', .78], Q: ['throw', .8], yank: ['yank', 0, { walks: true }], wrench: ['pull', 1.8, { rate: 1 }], W: ['cloth', 1.6, { hold: [1.0, 1.32] }], E: ['crew', .53], R: ['broadside', 1.8], salute: ['salute', 0],
+    sweep: ['sweep', .78, { hold: [.44, .54] }], sweepBack: ['sweepback', .57, { hold: [.28, .40] }], chop: ['chop', 1.15, { hold: [.80, .93] }], pull: ['pull', 1.8, { rate: 1.15 }],
+    whirl: ['whirl', 1.5, { hold: [.95, 1.3] }], caught: ['caught', .42, { rate: 1 }], pinch: ['pinch', 1.1], rush: ['rush', 0, { walks: true }], cut: ['sweep', .78, { from: .5, rate: 1 }], silver: ['silver', 1.35], serve: ['serve', 3.0] /* HIS OWN ATTACKS: js/boss/captainOwn.js */ } }) :
     sculpt('bossCaptain', { stride: 1.2, melee: { reach: 2.8 }, moves: {
     roar: ['roar', 1], melee: ['attack', .57], Q: ['anchor_throw', .8], yank: ['anchor_yank', 0, { walks: true }], wrench: ['anchor_wrench', 1.8, { rate: 1 }],
     W: ['tide_surge', 2.4], E: ['call_the_crew', .53], R: ['broadside', 1.8], salute: ['salute', 0],

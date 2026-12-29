@@ -4,41 +4,68 @@
 // alive: true gives more bones to bend (poses, looking around): js/town/bodies.js. See docs/PACKS.md, docs/TOWNS.md.
 import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'; import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'; import { clone } from 'three/addons/utils/SkeletonUtils.js';
-import { outlineSkinned, toonOf } from '../core.js'; import { PACK_PEOPLE, PARTS, PEOPLE_FOLDER, PEOPLE_MOVES } from '../data/packPeople.js';
-const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), files = new Map(), looks = new Map(), paints = new Map(), HALF = .62;     // HALF: how bright the paint is on average (people.py)
+import { camera, outlineSkinned, toonOf } from '../core.js'; import { PACK_PEOPLE, PARTS, PEOPLE_FOLDER, PEOPLE_MOVES } from '../data/packPeople.js';
+const X1 = new T.Vector3(1, 0, 0), loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), files = new Map(), looks = new Map(), paints = new Map(), HALF = .62;     // HALF: how bright the paint is on average (people.py)
 const file = f => files.get(f) || files.set(f, loader.loadAsync(f)).get(f);
 
+// A body with pieces (the townsman): all corners lie on the graphics card once, for everybody. What somebody wears is only a list of triangles, one for near and a light one for far away.
+const clothes = new Map();
+function dressed(look, set, { near, far, geo }) {
+  const key = look + '|' + set, has = clothes.get(key); if (has) return has; const P = PACK_PEOPLE[look], on = [...P.ready, ...P.sets[set].wear], list = on.filter(p => !(p === 'collar' && on.includes('scarf'))).map(p => p === 'belt' && !on.includes('vest') ? 'beltIn' : p);
+  const cut = R => { const g = new T.BufferGeometry(), I = geo.index.array, n = list.reduce((a, p) => a + R[p][1], 0), out = new I.constructor(n); let k = 0; for (const p of list) { out.set(I.subarray(R[p][0], R[p][0] + R[p][1]), k); k += R[p][1]; } for (const a in geo.attributes) g.setAttribute(a, geo.attributes[a]); g.setIndex(new T.BufferAttribute(out, 1)); g.boundingBox = geo.boundingBox; g.boundingSphere = geo.boundingSphere; return g; };
+  const v = { near: cut(near), far: cut(far) }; clothes.set(key, v); return v;
+}
+// Another face from the same head: jaw, nose and brows have bones of their own, hats and beards go along.
+function shape(body, own) {
+  const f = own.face || {}, b = n => body.getObjectByName(n), h = b('Head'); if (!h) return; h.scale.set(f.wide || 1, f.tall || 1, 1); b('x_jaw')?.scale.set(f.jaw || 1, 1, 1 + ((f.chin || 1) - 1) * .12); b('x_nose')?.scale.set((f.nose || 1), 1 + ((f.nose || 1) - 1) * .5, 1 + ((f.nose || 1) - 1) * 1.6); if (f.brow && b('x_brow')) b('x_brow').position.y += f.brow / 100;
+}
+// He blinks, and his mouth moves while he talks.
+function alive(body) {
+  const eyes = body.getObjectByName('x_eyes'), mouth = body.getObjectByName('x_mouth'); if (!eyes || !mouth) return null; const y = mouth.position.y; let t = Math.random() * 9, wait = 1 + Math.random() * 3, open = 0;
+  return (dt, talks) => { t += dt; if ((wait -= dt) < -.16) wait = Math.random() < .15 ? .12 : 1.8 + Math.random() * 3.6; const k = wait < 0 ? Math.sin(Math.min(1, -wait / .16) * Math.PI) : 0; eyes.scale.y = 1 - .93 * k;
+    const want = talks ? Math.max(0, Math.sin(t * 13.1) * .5 + Math.sin(t * 7.3 + 1) * .45 + .22) * (Math.sin(t * 1.7) > -.72 ? 1 : 0) : 0; open += (want - open) * Math.min(1, dt * 22); mouth.position.y = y - .0105 * open; };
+}
 // One body in one set of colors. Shape and paint are the same for everybody with that body; a new set of colors is only 14 numbers for the shader.
 // The file's second picture says which part of the clothes a spot belongs to (PARTS), read without smoothing.
 const body3 = look => looks.get(look) || looks.set(look, file(PEOPLE_FOLDER + look + '.glb').then(g => { let tall = 1, mesh; g.scene.traverse(o => { if (o.userData.tall) tall = o.userData.tall; if (o.isMesh) mesh = o; }); const { map, emissiveMap: parts } = mesh.material;
-  parts.colorSpace = T.NoColorSpace; parts.minFilter = parts.magFilter = T.NearestFilter; parts.generateMipmaps = false; parts.needsUpdate = true; map.anisotropy = 4; return { root: g.scene, tall, map, parts }; })).get(look);
+  parts.colorSpace = T.NoColorSpace; parts.minFilter = parts.magFilter = T.NearestFilter; parts.generateMipmaps = false; parts.needsUpdate = true; map.anisotropy = 4; return { root: g.scene, tall, map, parts, pieces: mesh.userData.wear && { near: mesh.userData.wear, far: mesh.userData.far, geo: mesh.geometry } }; })).get(look);
 export async function packBody(look, set = 0) {
   const src = await body3(look), key = look + '|' + set; if (!paints.has(key)) {
-    const pal = PACK_PEOPLE[look].sets[set], rgb = PARTS.map(p => p === 'eyes' ? new T.Color(1, 1, 1) : new T.Color(pal[p] || '#b09a80').multiplyScalar(1 / HALF)), m = toonOf(new T.MeshStandardMaterial({ map: src.map })); m.emissiveMap = src.map; m.emissive.set('#3c3c3c');
+    const pal = PACK_PEOPLE[look].sets[set], rgb = PARTS.map(p => p === 'eyes' ? new T.Color(1, 1, 1) : new T.Color(pal[p] || '#b09a80').multiplyScalar(1 / HALF)), m = toonOf(new T.MeshStandardMaterial({ map: src.map, side: src.pieces ? T.DoubleSide : T.FrontSide })); m.emissiveMap = src.map; m.emissive.set('#3c3c3c');
     m.onBeforeCompile = s => { s.uniforms.packPal = { value: rgb }; s.uniforms.packParts = { value: src.parts }; s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform vec3 packPal[${PARTS.length}];uniform sampler2D packParts;vec3 packTint;`)
       .replace('#include <map_fragment>', `#include <map_fragment>\n packTint=packPal[int(min(texture2D(packParts,vMapUv).r*255.0+.5,${PARTS.length - 1}.0))];diffuseColor.rgb*=packTint;`).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance*=packTint;'); };
     m.customProgramCacheKey = () => 'packPeople'; paints.set(key, m); }
-  const root = clone(src.root); root.traverse(o => { if (o.isMesh) { o.material = paints.get(key); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; } }); return { root, tall: src.tall };
+  const root = clone(src.root), geo = src.pieces && dressed(look, set, src.pieces); root.traverse(o => { if (o.isMesh) { if (geo) o.geometry = geo.near; o.material = paints.get(key); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; } }); return { root, tall: src.tall, geo };
 }
+export const setOf = (look, set) => { const P = PACK_PEOPLE[look], s = P.sets[set] || P.sets[0]; return P.ready ? { ...P, ...s.how, own: s } : P; };
 // The moves fit every body: turns of the bones as they are, the hips as high as this body's legs are long.
 export async function packMoves(url = PEOPLE_MOVES) { const g = await file(url); return { clips: g.animations, hips: g.scene.getObjectByName('pelvis').position.clone() }; }
-export function fitMoves(root, { clips, hips }) {
-  const p = root.getObjectByName('pelvis').position, k = p.length() / hips.length(), out = {};
-  for (const c of clips) { const f = c.clone(); for (const t of f.tracks) if (t.name.endsWith('.position')) { t.values = t.values.slice(); for (let i = 0; i < t.values.length; i++) t.values[i] *= k; } out[f.name] = f; } return out;
+export function fitMoves(root, { clips, hips }, def = {}) {
+  const p = root.getObjectByName('pelvis'), k = p.userData.hips || p.position.length() / hips.length(), out = {};
+  for (const c of clips) { const f = c.clone(); for (const t of f.tracks) if (t.name.endsWith('.position')) { t.values = t.values.slice(); for (let i = 0; i < t.values.length; i++) t.values[i] *= k; } out[f.name] = f; if (def.mend || def.curl) soften(f, def); } return out;
 }
-const Q = new T.Quaternion(), P = new T.Quaternion(), R0 = new T.Quaternion(), AX = new T.Vector3(), LEAN = [.45, .35, .2, .25, -1];
+// Only for the townsman: turns a few bones a little for a whole move (`mend`), and bends his fingers so he doesn't hold flat hands (`curl`).
+const CURL = [14, 24, 16], MORE = { index: .8, middle: 1, ring: 1.15, pinky: 1.3 }, K0 = new T.Quaternion(), K1 = new T.Quaternion();
+function soften(clip, { mend = {}, curl = {} }) {
+  for (const t of clip.tracks) { if (!t.name.endsWith('.quaternion')) continue; const b = t.name.slice(0, -11), m = mend[clip.name]?.[b], f = /^(index|middle|ring|pinky)_0(\d)/.exec(b); if (m) K0.fromArray(m).normalize(); else if (f && curl[clip.name]) K0.setFromAxisAngle(X1, CURL[f[2] - 1] * MORE[f[1]] * curl[clip.name] * Math.PI / 180); else continue;
+    t.values = t.values.slice(); for (let i = 0; i < t.values.length; i += 4) K1.fromArray(t.values, i).multiply(K0).toArray(t.values, i); }
+}
+const EYE = new T.Vector3(), Q = new T.Quaternion(), P = new T.Quaternion(), R0 = new T.Quaternion(), AX = new T.Vector3(), LEAN = [.45, .35, .2, .25, -1];
 // turn a bone around one of his own three directions (x = his side, y = up, z = where he looks)
 function turn(b, axis, a) { b.parent.getWorldQuaternion(P); Q.setFromAxisAngle(axis.applyQuaternion(R0), a); b.quaternion.premultiply(P.clone().invert().multiply(Q).multiply(P)); b.updateMatrixWorld(true); }
+const fitted = new Map();          // the townsman's moves are fitted once for all of him
 export async function createPackPeople({ scene, people, ink = true }) {
   const moves = await packMoves(), list = await Promise.all(people.map(async p => {
-    const def = PACK_PEOPLE[p.look], src = await packBody(p.look, p.set || 0), root = new T.Group(), body = src.root; body.scale.multiplyScalar(src.tall * (p.size || 1)); root.add(body); if (ink) outlineSkinned(body);
+    const def = setOf(p.look, p.set || 0), own = def.own, src = await packBody(p.look, p.set || 0), root = new T.Group(), body = src.root, fat = own?.broad || 1; body.scale.multiplyScalar(src.tall * (p.size || 1) * (own?.size || 1)); body.scale.x *= fat; body.scale.z *= fat; root.add(body); if (own) shape(body, own); if (ink) outlineSkinned(body);
     root.position.set(p.at?.[0] || 0, p.y || 0, p.at?.[1] || 0); root.rotation.y = p.face || 0; scene.add(root);
-    const mixer = new T.AnimationMixer(body), clips = fitMoves(body, moves), bones = ['spine_01', 'spine_02', 'spine_03', 'neck_01', 'Head'].map(n => body.getObjectByName(n)), legs = ['thigh_l', 'thigh_r', 'foot_l', 'foot_r'].map(n => body.getObjectByName(n)), arms = p.alive ? ['upperarm_l', 'upperarm_r', 'lowerarm_l', 'lowerarm_r', 'calf_l', 'calf_r'].map(n => body.getObjectByName(n)) : [], bent = [...(def.stoop || p.alive ? bones : []), ...legs, ...arms]; let now = null, name = '', still = 1;
-    if (p.head) bones[4].scale.setScalar(p.head);          // TOWNS: children have bigger heads
+    const mixer = new T.AnimationMixer(body), clips = (def.ready && fitted.get(p.look)) || fitMoves(body, moves, def), bones = ['spine_01', 'spine_02', 'spine_03', 'neck_01', 'Head'].map(n => body.getObjectByName(n)), legs = ['thigh_l', 'thigh_r', 'foot_l', 'foot_r'].map(n => body.getObjectByName(n)), arms = p.alive ? ['upperarm_l', 'upperarm_r', 'lowerarm_l', 'lowerarm_r', 'calf_l', 'calf_r'].map(n => body.getObjectByName(n)) : [], bent = [...(def.stoop || p.alive ? bones : []), ...legs, ...arms]; if (def.ready) fitted.set(p.look, clips); const face = alive(body), skins = []; body.traverse(o => { if (o.isSkinnedMesh) skins.push(o); }); let now = null, name = '', still = 1, light = false;
+    if (p.head) bones[4].scale.multiplyScalar(p.head);          // TOWNS: children have bigger heads
     const me = { def, root, body, mixer, bones: { chest: bones[2], neck: bones[3], head: bones[4], legs, arms }, after: null /* TOWNS: (turn) => bends more bones after the clip, js/town/poses.js */, get doing() { return name; },
       play(n, soft = .3) { if (n === 'walk') n = def.walk; if (n === name || !clips[n]) return me; const a = mixer.clipAction(clips[n]); a.reset().setEffectiveTimeScale(def.pace * (p.pace || 1)).setEffectiveWeight(1).play(); if (now) now.crossFadeTo(a, soft, false); else a.time = Math.random() * clips[n].duration; now = a; name = n; return me; },
       // The mixer leaves a bone alone when its turn has not changed. So every bone we bend goes back to where the mixer had it first.
       update(dt) {
+        if (src.geo) { const d = EYE.setFromMatrixPosition(root.matrixWorld).distanceTo(camera.position), l = me.light ?? (light ? d > 13 : d > 15); if (l !== light) { light = l; for (const o of skins) o.geometry = l ? src.geo.far : src.geo.near; } }
+        if (!light) face?.(dt, name === 'talk');
         for (const b of bent) if (b.userData.was) b.quaternion.copy(b.userData.was); mixer.update(dt); for (const b of bent) (b.userData.was ??= new T.Quaternion()).copy(b.quaternion);
         body.updateMatrixWorld(true); root.getWorldQuaternion(R0); still += ((/walk|stroll/.test(name) ? 0 : 1) - still) * Math.min(1, dt * 5);
         if (def.stoop) bones.forEach((b, i) => turn(b, AX.set(1, 0, 0), def.stoop * Math.PI / 180 * LEAN[i]));

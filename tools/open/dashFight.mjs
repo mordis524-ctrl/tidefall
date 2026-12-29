@@ -2,7 +2,7 @@
 //   node tools/open/dashFight.mjs ['<switches>'] [seconds]      THREE_DIR=<node_modules/three>
 process.env.THREE_DIR ??= '/home/claude/cdn/node_modules/three';
 import { open } from '../speed/harness.mjs'; import path from 'path'; import { fileURLToPath } from 'url';
-const REPO = path.resolve(process.env.REPO || path.join(path.dirname(fileURLToPath(import.meta.url)), '../..')), sw = process.argv[2] ?? 'dashHit', secs = +(process.argv[3] || 40);
+const REPO = path.resolve(process.env.REPO || path.join(path.dirname(fileURLToPath(import.meta.url)), '../..')), sw = process.argv[2] ?? '', secs = +(process.argv[3] || 40);
 const G = await open(REPO, `?play&zone=bloomland&lvl=14&noarrival&nogiants&new=nearAll,packHits,lowBlade,stillWater${sw ? ',' + sw : ''}`, { w: 256, h: 144 }), p = G.p, ev = (f, a) => p.evaluate(f, a); await G.load(600);
 await ev(async () => { window.I = await import('/js/game/index.js'); window.W = await import('/js/world.js'); window.__draw = false; window.F = tfOpen.fight; I.st.invuln = 1e9; window.pump = n => { for (let i = 0; i < n; i++) __pump(1000 / 60); }; });
 const all = { swings: 0, dashes: 0, landed: 0, back: 0, dist: 0, longest: 0, kills: 0, seconds: 0, types: {}, gaps: [] };

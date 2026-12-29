@@ -3,6 +3,19 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 
 The live game asks for the password first.
 
+## The new townsmen (Dec 29, evening), newest
+A test page of its own, nothing in the game is changed.
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **Eight townsmen from one body,** with buttons for moves, new mixes, a crowd and Nolan | https://mordis524-ctrl.github.io/tidefall/townsmen-test.html | 1. Do they fit the world? 2. Which of the eight stay? 3. May they replace the men in the village? | 9, close up 8 | |
+
+## The new Hauler (Dec 29, evening)
+Switch `newHauler`, on wherever the crew is, the demo too.
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **The Hauler and Tess:** he comes, throws the rope, then you fight him | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=8&new=nearAll,packHits,lowBlade,villageRaid&spot=raid&raid=grab&noarrival&fps | 1. Does he fit the world? 2. Is the slam heavy enough? 3. Are his hands really fine? 4. FPS? | 8.5 | |
+| The first Hauler | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=8&new=nearAll,packHits,lowBlade,villageRaid&spot=raid&raid=grab&noarrival&fps&old=newHauler | Only to compare | | |
+
 ## Nolan really holds his sword (Dec 29, evening), newest
 Switch `swordHold`, off for everybody. docs/NOLAN.md, "How he holds a sword". Every weapon is in the Bag. The echo around him is gone in every link.
 | What | Link | Questions | Claude's score | His answer |
@@ -32,11 +45,10 @@ Switch `cleanFalls`, off for everybody. docs/OPEN_CAMERA.md, "Clean landings". T
 
 ## The attack dash (Dec 29, afternoon)
 ## The attack dash (Dec 29, afternoon), newest
-Switch `dashHit`, off for everybody. The straw figures stand by the start, creatures a little farther. All weapons in the Bag. Same links for the fixed sword glitch and the hiccups.
+`dashHit`, on wherever the camera is behind the hero. The straw figures stand by the start, creatures a little farther. All weapons in the Bag. Same links for the fixed sword glitch and the hiccups.
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|
-| **With the dash** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll,packHits,lowBlade,stillWater,dashHit&noarrival&gear=all&fps | (Second version, hidden lock) 1. Better than without? 2. Too far, too fast? 3. Does it take you where you didn't want to go? 4. Hiccups when changing weapons? | not scored, a feel for his hands | First version, Dec 29: hardly noticed it |
-| **Without, as it is now** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll,packHits,lowBlade,stillWater&noarrival&gear=all&fps | | | |
+| **The attack dash, on everywhere** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll,packHits,lowBlade,stillWater&noarrival&gear=all&fps | Off again: &old=dashHit | | Dec 29, 4:43 pm: his version (it follows the stick) "felt very good", "much smoother". On for everybody. Before launch: an option to turn it off |
 
 ## Nolan, the main hero (Dec 29), newest
 Switch `nolan`, off for everybody. docs/NOLAN.md. The Warrior's moves and numbers, every weapon in the Bag.
@@ -50,7 +62,18 @@ All ten are the first ones in the Bag (I). They never drop.
 |---|---|---|---|---|
 | **Try each one: stand, run, fight** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll,packHits,lowBlade,stillWater&noarrival&gear=all&fps | 1. Which ones stay? 2. Drillhead: too big in front of you? 3. Unpaid Toll: redo it? 4. Do they sit right in his hand? | 7.5 to 9 | |
 
-## The new Drowned Captain (Dec 29), newest
+## The new Drowned Captain's own fight (Dec 29, late afternoon), newest
+Switch `newCaptain`, off for everybody. docs/NEWCAPTAIN.md, "His own fight". You start at his door.
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **The whole fight, with his new end** | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=6&new=nearAll,packHits,lowBlade,keepDress,newCaptain&fps&room=6 | 1. Still stiff? 2. As hard as before? 3. The candles? 4. His end, his hand? 5. FPS? 6. On for everybody? | 9 | **Dec 29, 4:38 pm:** "quite fun", liked it quite a bit. Safe zones stay, sea green is fine for now. Ideas for after the demo: docs/NEXT_PLAN.md, TO DO LATER. Not said yet: on for everybody, FPS, the single attacks |
+| Only Tablecloth Pull | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=6&new=nearAll,packHits,lowBlade,keepDress,newCaptain&fps&room=6&hisMove=cloth | Keep it? | 9 | |
+| Only Chain Swing | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=6&new=nearAll,packHits,lowBlade,keepDress,newCaptain&fps&room=6&hisMove=swing | Keep it? Like the film? | 8.5 | |
+| Only Silverware | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=6&new=nearAll,packHits,lowBlade,keepDress,newCaptain&fps&room=6&hisMove=silver | Keep it? | 8.5 | |
+| Only Lights Out | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=6&new=nearAll,packHits,lowBlade,keepDress,newCaptain&fps&room=6&hisMove=dark | Keep it? Too dark? | 9 | |
+| Only The Thirty | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=6&new=nearAll,packHits,lowBlade,keepDress,newCaptain&fps&room=6&hisMove=thirty | Keep it? | 9 | |
+
+## The new Drowned Captain (Dec 29)
 Switch `newCaptain`, off for everybody. docs/NEWCAPTAIN.md. Same fight, new looks and moves.
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|

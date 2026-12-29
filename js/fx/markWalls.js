@@ -36,7 +36,7 @@ export function createMarkWalls({ scene, player }) {
       let moved = false, lit = false; const P0 = player.position;
       for (let s = 0; s < MOST; s++) { const q = slots[s]; if (q && (q.m.gone || !q.list.includes(q.m))) { slots[s] = null; flat(s); lit = true; } }
       for (const list of LIVE_MARKS) for (const m of list) {
-        if (m.gone || m.shape === 'safe' || m.shape === 'field' || slots.some(q => q?.m === m) || Math.hypot(m.x - P0.x, m.z - P0.z) > W.near) continue; const s = slots.indexOf(null); if (s < 0) break; slots[s] = { m, list, x: m.x, z: m.z, f: m.face || 0 }; build(s, m); moved = true;
+        if (m.gone || m.shape === 'safe' || m.flat /* a lane one may stand in: js/boss/captainOwn.js */ || m.shape === 'field' || slots.some(q => q?.m === m) || Math.hypot(m.x - P0.x, m.z - P0.z) > W.near) continue; const s = slots.indexOf(null); if (s < 0) break; slots[s] = { m, list, x: m.x, z: m.z, f: m.face || 0 }; build(s, m); moved = true;
       }
       for (let s = 0; s < MOST; s++) { const q = slots[s]; if (!q) continue; const m = q.m; if (Math.abs(m.x - q.x) + Math.abs(m.z - q.z) + 4 * Math.abs((m.face || 0) - q.f)/* RAID: some turn while he still aims */ > .05) { q.x = m.x; q.z = m.z; q.f = m.face || 0; build(s, m); moved = true; }
         const k = Math.min(1, m.age / m.wind), soon = Math.min(1, Math.max(0, (k - .40) / .45)), a = Math.min(1, k * 9) * (W.soft + (W.full - W.soft) * soon * soon) + (k > .86 ? (k - .86) * 1.4 : 0); for (let i = 0; i < N * 2; i++) way[(s * N * 2 + i) * 2 + 1] = a; lit = true; }

@@ -41,6 +41,7 @@
 
 ## Drowned Captain (upgrade), Drowned Keep. Colors: sea green and lantern gold
 **Status (Dec 19): built** (js/boss/drownedCaptain.js). Added free hits (wrenching his anchor free; saluting after the broadside) and a signature trick (his chain snags on a barnacle column and he slams into it). Columns rise for Tide Surge. The ghost ship hovers at the far end of the courtyard so it's on screen.
+**The new Captain (Dec 29, switch `newCaptain`, off)** has attacks of his own instead: docs/NEWCAPTAIN.md, "His own fight".
 - **Q, Anchor Throw:** He hurls his anchor on a chain, then yanks himself to where it lands.
 - **W, Tide Surge:** Waves sweep in from the sea, and players shelter behind the broken columns.
 - **E, Call the Crew:** Drowned sailors climb out of the tide pools.

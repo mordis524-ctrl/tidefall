@@ -39,7 +39,7 @@ export function createFight(O) {
   const near = e => far(e) - size(e) < AIM.gap + DASHHIT.from + .2;
   function nextOne() {
     if (lock) return !lock.gone && edge(lock) < DASHHIT.range ? lock : null; const s = moveDir(), way = s ? Math.atan2(s.x, s.z) : facing(), all = [];
-    for (const e of O.foes(DASHHIT.range + 6)) { const d = Math.max(0, edge(e)), a = Math.abs(turnTo(way, angle(e))) * DEG; if (e.calm || e.gone || d > DASHHIT.range) continue; all.push([(s && a < DASHHIT.cone ? 0 : s ? 100 : 0) + d + a / 180 * DASHHIT.turn - (e === mine ? DASHHIT.stay : 0), e]); }
+    for (const e of O.foes(DASHHIT.range + 6)) { const d = Math.max(0, edge(e)), a = Math.abs(turnTo(way, angle(e))) * DEG; if (e.calm || e.gone || d > DASHHIT.range) continue; all.push([s && a < DASHHIT.cone ? d + a / DASHHIT.aim - (e === mine ? DASHHIT.aimStay : 0) : (s ? 100 : 0) + d + a / 180 * DASHHIT.turn - (e === mine ? DASHHIT.stay : 0), e]); }
     all.sort((a, b) => a[0] - b[0]); for (const [, e] of all.slice(0, 5)) if (near(e) || clear(e)) return e; return null;
   }
   function begin(name) {

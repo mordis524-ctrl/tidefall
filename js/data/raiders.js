@@ -2,7 +2,7 @@
 // They are victims too: threatening, never funny, never pure evil. Brains: js/land/foes/raiderBrains.js. Bodies: js/land/foes/valeBodies.js. Models: tools/atelier/raiders/.
 // Where they live today: only in the attack on Halfstorm's village (js/data/land/newvale/raid.js, switch `villageRaid`). To use them somewhere else: docs/RAIDERS.md.
 // The words are those of js/data/land/newvale/foes.js.
-import { foesOf } from './land/redmoonFoes.js';
+import { foesOf } from './land/redmoonFoes.js'; import { NEW } from './newLooks.js';
 const own = { puppet: true, rig: 'puppet', ownMoves: true, steady: true, raider: true, noRare: true };
 export const RAIDER_FOES = {
   tableBoy: { ...own, name: 'Table Boy', like: 'skeleton', tough: 3.8, bite: 1.3, tall: 1.6, size: .95, spd: [3.7, 4.2], xp: 11 },
@@ -31,5 +31,5 @@ export const RAIDER_BODIES = {
   tableBoy: { file: F + 'tableboy.glb', have: true, tall: 1.70, lean: .16, steps: steps(1.0, 1.8, 1.6), paint, moves: { ...walk, wind: ['attack', 0, .5], dart: ['attack', .5, .62], hold: ['attack', .62, .74] } },
   cook: { file: F + 'cook.glb', have: true, tall: 1.96, steps: steps(1.4, 2.4, 2.4), paint, moves: { ...walk, idle: ['guard'], wind: ['attack', 0, .5], chop: ['attack', .5, .78], done: ['attack', .78, 1] } },
   harpooner: { file: F + 'harpooner.glb', have: true, tall: 2.44, steps: steps(1.65, 2.8, 2.8), paint, held: /^Harpoon$/, moves: { ...walk, wind: ['throw', 0, .5], throw: ['throw', .5, .8], pull: ['pull', 1], jabUp: ['attack', 0, .5], jab: ['attack', .5, 1] } },
-  hauler: { file: F + 'hauler.glb', have: true, tall: 3.15, steps: steps(1.95, 3.4, 3.2), paint, moves: { ...walk, wind: ['attack', 0, .5], slam: ['attack', .5, .6], spent: ['attack', .6, .8], up: ['attack', .8, 1], grab: ['grab', 0, 1], lift: ['attack', .1, .3] } },
+  hauler: { file: F + (NEW.newHauler ? 'hauler2.glb' : 'hauler.glb'), have: true, tall: 3.15, steps: steps(1.95, 3.4, 3.2), paint: NEW.newHauler ? { ...paint, lift: 1.5 } : paint, moves: { ...walk, wind: ['attack', 0, .5], slam: ['attack', .5, .6], spent: ['attack', .6, .8], up: ['attack', .8, 1], grab: ['grab', 0, 1], lift: ['attack', .1, .3] } },
 };

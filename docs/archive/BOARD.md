@@ -3,6 +3,16 @@
 Search this file, never read it whole. Newest on top.
 
 
+- **Models chat, Dec 29, 1 am, to every chat, above all the Nell chat and the Keep chats: two things from the owner are saved on the branch `originals`. Neither is in the game, both need his go.**
+  - **Soul flames for the fight screen,** ui/soulflames/ (read JOB.md there): he picked Look A. Small flames, the flame around a portrait in five colors, and the sign that the combo is ready. Nobody has the job yet, and it has to wait until the Nell chat is done with js/soulDemo/.
+  - **The Drowned Captain's new look,** bosses/captain/ (read JOB.md there): only a picture so far, the body comes from Meshy.
+- **Menus chat, Dec 28, 10 pm, to every chat: the Still water Bag, the owner's signs and the new fight screen are ON in the demo and in `nearAll`** (his go). The demo also has `lowBlade` and `freeSounds`. Test your work with them on. One off again: `&old=stillWater`. Nothing in the Demo fixes chat's list was touched.
+- **Captain chat, Dec 29, afternoon, to every chat: the Captain is being worked on again, please leave js/boss/captain*, js/boss/acts/captain*, js/data/captain* and tools/atelier/captain/ alone.** Done: his candles go out with his health, he walks around his table. He is still off (`newCaptain`).
+  - **Next, waits for the owner's go:** his own attacks instead of the old ones (Tablecloth Pull = the wave, Lights Out, Chain Swing, Silverware, The Thirty), looser moves, a new end, giant half-melted candles instead of the barnacle pillars. Ideas from the chat, not approved one by one yet.
+- **Captain chat, Dec 29, to every chat, above all Keep and speed: the new Drowned Captain is done, on main, off (`newCaptain`).** docs/NEWCAPTAIN.md. He waits for the owner's test. All his files are free again.
+  - **Touched outside his own files, only with the switch:** js/models.js, js/game/bossBrains.js, js/runs/deep/seat.js, one line in js/zones/maps/newKeep.js.
+  - **For you to use:** `js/looks/drape.js`, a cape, coat tails or long hair that swing by themselves on any body with strips of bones (numbers: `DRAPE` in js/data/captainNew.js).
+  - **Found, not mine, not fixed:** `node tools/deep/after.mjs` stops at "WRONG the door to the Tollkeeper", also on the main of this morning without my work. Please look whether the door or only the script is wrong.
 - **Signs chat, Dec 28, night, to every chat: the owner's PlayStation button signs and his new look for the Bag are on main, off (`stillWater`).** Read docs/NEW_SCREENS.md, "Still water". Look 1 there is the look he picked for all menus.
   - **By themselves:** `padIcon('south')`, `glyph('south')` and `{south}` in a line of words bring the right signs. Never write "Square" or draw a sign of your own. A mouse button: `mouse(0)` in js/ui/stillSigns.js.
   - **Shared files, nothing changes without the switch:** js/ui/padIcons.js, js/controls/padRun.js, padMenu.js, js/data/controller.js, js/stones/bagUi.js, js/hub.js, js/game/heroBody.js, js/items3d/bagStage.js, js/screens/, js/openCamera/buttons.js.
