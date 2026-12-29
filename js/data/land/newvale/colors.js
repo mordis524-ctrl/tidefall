@@ -75,6 +75,6 @@ export const GROTTOLOOK = {
     { deep: '#1f8fae', lit: '#8ff0e0', dot: '#f4fff0', gill: '#5cecdc', heart: '#ffe6a0' },
   ],
   stem: ['#6a4c9c', '#dcbce0'], ring: '#f0d8dc', rim: '#f4e4ff',
-  fall: { deep: '#0d5a98', body: '#28aed0', shine: '#eafffb', mist: '#c8f4ff' }, spore: ['#ffd98a', '#ff9fce', '#8ff6e6', '#d8b4ff', '#ffe9b8'],
+  fall: { deep: '#0d5a98', body: '#28aed0', shine: '#eafffb', mist: '#c8f4ff', pool: '#0a3a8c' }, spore: ['#ffd98a', '#ff9fce', '#8ff6e6', '#d8b4ff', '#ffe9b8'],
   glow: 1, tunnel: .54, shaft: .20,          // tunnel = how much darker the way in is, shaft = how strong the light through the crack still is (the water is the star)
 };
