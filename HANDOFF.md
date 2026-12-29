@@ -2,10 +2,21 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2026-12-29 (night) - Claude (Opus 5.6): his cutscene and the 7 fixes for the attack on Halfstorm's village, on main
+- **His go:** all 7 points of cutscenes/village-attack/JOB.md (branch `originals`). Live in the demo, switch `villageRaid`. docs/NEWBELLWAKE.md, "The attack on the village".
+- **Cutscene:** assets/video/halfstorm-raid.mp4, played by js/land/newvale/raid/clip.js (fits any place). Once per hero, hold Space or X to skip, stands still in the pause menu, follows the Sound setting.
+- **Sliding feet, the real cause:** the crew's walking clips run the wrong way round, the standing foot goes forward. Now played backward, at exactly the speed he walks (`steps` in js/data/raiders.js). **Worth checking on ChatGPT's other creatures.**
+- **Fight:** each group comes up close to the shore. One Hauler: nothing hurts him (`e.proof` in js/game/combat.js) until he has Tess. Cook softer. Up to 45 s between groups at level 5 and below. No glowing eyes, foam, footprints, drops.
+- **Found and fixed:** a Table Boy could stand behind a barricade for ever.
+- **Checked by script:** three whole fights (levels 4 and 5, 120 to 124 s, never fell), the demo from the pier to the end of the attack (149 s), skip, pause, losing, no video. Built too late: 0.
+- **Not checked:** a person, a controller, real FPS. In quick turns the Table Boys' feet still slip a little.
+- **Next:** his playtest. Then a new Meshy model for the Hauler (Claude rigs it) and the zombie walk.
 ## 2026-12-29 - Claude (Opus 5.6): the writing rules, docs/WRITING.md, on main
 - **What:** his deep dive on how people talk in film, TV and games: 12 hard rules, a checklist, where each came from. Law for every line, quest and scene.
 - **New tool:** `node tools/quests/voice.mjs [scene or person]` marks chopped lines, punch lines at the end and other habits. 62 of 151 lines on Halfstorm and in Hoist had a mark. It only counts, so read the line out loud too.
-- **Nothing in the game changed.** The mill quest is rewritten as a sample on the branch `mill-lines`, waiting for his yes. After it: the other village quests and Curt's first line, one at a time, each read by him first. **Trudy's scene is his own words, don't touch it.**
+- **In the game:** the mill quest, new from start to end, with his yes. Curt stands at the bottom of the castle road now, 50 m below Orren, beside fallen rocks that hide the mill (`FALLEN` in js/data/land/newvale/things.js), and warns people not to go up. His first line is new, the owner hasn't heard it before it went in.
+- **Next:** the rest of Gus's quest, The Night After, A Place Set for Company, Please Don't Vote for Me, one at a time, each read by him first. **Trudy's scene is his own words, don't touch it.** Then a book of quest ideas: docs/QUEST_IDEAS.md (his wish, Dec 29).
+- **Checked:** the quest checker, Curt's new place in the game with pictures. **Not checked:** the whole mill quest played by a person.
 - **Weak:** hardly any source from the writers of Xenoblade, Tales or The Elder Scrolls themselves.
 ## 2026-12-28 (late night) - Claude (Opus 5.6): eleven fixes from his demo playtest, on main
 - **Done:** docs/EVERSHORE.md, "After his playtest", says what and where. Skull for bosses, Mistralune 15 m tall, Brasscap's rings, slower levels, tougher enemies, dogs only by the castle, solid fallen trees, no outlines on villagers, the stand off the road, Ike waves.
@@ -248,19 +259,4 @@
 - **Not checked:** real FPS, controller, a person playing.
 - **Weak:** a leg can still brush rock for a blink in a hard fall. Hanging blossoms look a little like beads from close by.
 - **Next:** he plays (docs/TEST_LINKS.md, on top). Then step 3, the life, in a new chat. Notes: docs/NEWBELLWAKE.md.
-
-## 2026-12-26 (night) - Claude (Opus 5.6): the new Drowned Keep, step 2 of 3, the beauty, on main, off (`newKeep`)
-- **New:** the stair from the bottom to the big gate at the water (shut). The whole inside in the stone of its outside: shaft, ten halls, side paths, secrets, passages, each hall with a face of its own. Light worked out beforehand, water, falls, fires. **Read docs/NEWKEEP.md**, "Step 2, as it is built".
-- **New for every dungeon:** tools/atelier/newkeep/ builds an inside straight from the dungeon's own numbers.
-- **Checked:** all scripts in tools/deep/, both bosses, built.mjs 0, pictures 482,000 triangles in the middle, 622,000 at most. The old Keep loads nothing of it. **Not checked:** a person, real FPS, controller, adblock.mjs (its module is missing).
-- **Weak:** the walking script stood still for no reason in 2 of 7 walks, right after the Captain. No sounds. Score 8.5, only my own.
-- **Next:** his walk (top of docs/TEST_LINKS.md), then step 3, the life: enemies, chests, blacksmith and key, the fall.
-
-## 2026-12-26 (evening) - Claude (Opus 5.6): every hero can try the Warrior's moves, on a page of its own (`heroes-test.html`), no file of the game changed
-- **His plan:** one master who knows every move, the others get it fitted, weapons locked per class. Read docs/SHARED_MOVES.md.
-- **New:** the page swaps two files of the game for the ones in js/sharedMoves/. fit.js fits the Warrior's moves to any hero's body in the browser, so a move mended once is mended for all. Rogue: his three hits with her daggers. Mage, Summoner, Ranger: their own shot from far away, legs keep running. Camera, jump, dodge and abilities for everybody.
-- **Checked:** shared-moves.mjs for all five (damage in a second as today, Q W E R, jump, dodge, no errors), pictures, Bags hold only their own weapons, built.mjs 0 (Rogue, Mage). **Not checked:** a person, real FPS, controller, dungeons, adblock.mjs (its module is missing).
-- **Weak:** the odd hand in hit three shows on the Rogue too (docs/POLISH_LIST.md).
-- **Backup:** branch `backup/before-shared-moves`.
-- **Next:** his answers (docs/TEST_LINKS.md).
 

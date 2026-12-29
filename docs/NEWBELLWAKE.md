@@ -124,17 +124,17 @@ Shown to him on Dec 26, 3 pm. **He gives his go by pasting the start text into a
 For all: runs are stiff (the body moves only 2 cm up and down), hit and death share one template.
 
 ## The attack on the village: built Dec 28 (switch `villageRaid`, off, turns on `newBellwake`)
-**To play:** `?play&zone=newBellwake&lvl=5&new=nearAll,packHits,lowBlade,villageRaid&spot=raid&raid=now&noarrival`. `&raid=off` = only the beach, `&raid=grab` = the moment with Tess, `&raid=won` = afterwards. In play it starts from level 4 on, as soon as one comes near the gate. Alone only.
-1. **Evening falls.** The film (14 s, hold Space to skip): they stand on the bottom of the sea in rows, all heads lift at once, small cold lights on the water, a chair's back comes up first.
-2. **Four waves** (`CREW`, `WAVES`): Table Boys, then Cooks, a Harpooner, then the Hauler through the middle barricade. The tall ones wait in the water and watch.
+**To play:** `?play&zone=newBellwake&lvl=5&new=nearAll,packHits,lowBlade,villageRaid&spot=raid&raid=now&noarrival`. `&raid=off` = only the beach, `&raid=grab` = the Hauler comes, `&raid=won` = afterwards. In play it starts from level 4 on, as soon as one comes near the gate. Alone only.
+1. **Evening falls, then the owner's cutscene** (11.5 s, `CLIP`, raid/clip.js, once per hero, hold Space or X to skip, it can be paused). In the black at its end the hero is put on the beach (`RAID.beach`), and the first three are wading ashore. How to make the next one: branch `originals`, cutscenes/village-attack/JOB.md.
+2. **Four groups** (`CREW`, `WAVES`, `RISE`): Table Boys, then Cooks and Harpooners. Nobody waits in the water: each one comes up close to the shore when it is his turn. A low hero gets more time between them (`forLevel`).
 3. **The villagers** up on the gate's shoulders throw rocks (they knock a blow out of a raider's hands) and nets (a green ring shows where; 3.6 s, every hit x1.5). `HELP`.
-4. **Tess:** the drowned can't climb, so he uses her own net: she drops it on him, he takes hold of it and pulls (4.6 s film). He drags her to the sea, the mark on his bar says when he lets go. Too late, or the hero falls: dark, and again from there. Before that: from the wave one was in.
+4. **The Hauler and Tess:** he comes last, there is only one. Nothing hurts him (`e.proof`), he goes through the middle barricade to the wall. The drowned can't climb, so he uses Tess's own net: she drops it on him, he takes hold of it and pulls (4.6 s film). From then on he can be hurt. He drags her to the sea, the mark on his bar says when he lets go. Too late, or the hero falls: dark, and again from that group (5 = the Hauler, 6 = he has Tess).
 5. **It is over:** they put down the food, turn around and walk into the sea. The street folds down. 400 XP altogether, a rare weapon, `hero.halfstorm.raid`, `story.done['hoist.gate']`.
 
 | What | Where |
 |---|---|
 | Plan, places, numbers | js/data/land/newvale/raid.js |
-| Who does what and when | js/land/newvale/raid/index.js; evening.js light, tide.js eyes, rings and wet footprints, beach.js pieces and street, village.js the people, stage.js film and dark |
+| Who does what and when | js/land/newvale/raid/index.js; evening.js light, tide.js ripples, clip.js the cutscene, beach.js pieces and street, village.js the people, stage.js film and dark |
 | The crew | docs/RAIDERS.md |
 | The five beach pieces | `raidBeach.glb` (tools/land/raidPack.mjs) |
 | The gate in moving parts | `gateOpen.glb`: `python3 tools/atelier/newvale/gate.py open` |
