@@ -9,6 +9,7 @@ The owner, Dec 28: a pass on the cliffs, because they looked flat, with sharp co
 | **The paint** | `js/land/softCliffs.js`, numbers `js/data/softCliffs.js`: light and shade follow the form, worn edges are pale, gaps are deep, the foot is dark and the ground climbs into it, trodden earth under a wall. Colors are factors on the land's own rock |
 | How it knows top and foot | one small picture of the land's heights (`softPicture`), made while loading |
 | How it knows edges and gaps | the fourth number of a corner's color: .5 = even, more = edge, less = gap |
+| **Ends of rows** | a low end (up to 5 m) goes down into the ground, `sunk` in js/data/softCliffs.js, the same for the picture and for what is solid. The buried back of a piece never stands higher than the ground: before, flat dark corners stuck out beside the castle road |
 
 **Tried and thrown out:** cracks painted on a flat wall (looked like rust), blocks in rows (looked like a brick wall). A wall needs shape, not paint.
 
