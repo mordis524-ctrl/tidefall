@@ -1,0 +1,22 @@
+# Nolan, the main hero (switch `nolan`, off)
+His look is locked in by the owner (branch `originals`, heroes/nolan/, JOB.md). With the switch he stands in the Warrior's place, with the Warrior's moves, weapons and numbers.
+
+| What | Where |
+|---|---|
+| Slimmed model, pictures, how it was made | branch `originals`, heroes/nolan/part1/ |
+| Skeleton, skin, colors for the game's light, belt, dye and hair maps | `tools/blender-heroes/rig/nolan.py <that folder>`, joints in joints.py. Then `twohands.py heroNolan`, `dualwield.py heroNolan`, `stances.py heroNolan`, `runs.py heroNolan` |
+| Game files | assets/models/hero_nolan.glb (2.4 MB, 30,388 triangles, 1.75 m) with .dye and .hair maps, twohands/heroNolan.glb, dual/heroNolan.glb |
+| Entry | `heroNolan` in js/models.js. `movesOf: 'heroSolar'` = he moves like the Warrior |
+| Moves of the camera behind the hero | the Warrior's own files, fitted to Nolan's arms and legs when he is put on (js/sharedMoves/fit.js, called by js/openCamera/body.js). No copies: mend a move once |
+| Numbers of hair, collar | `FLOW.nolan` in js/data/heroFlow.js, code js/looks/flow.js |
+| How he is shaded | `NEAR.nolan` in js/data/nearPaint.js (his green dye zone is rope, so it doesn't shine like gold) |
+
+- **58 bones:** the heroes' 52 with fingers, plus `x_hair0` the knot, `x_hair1` to `3` the loose pieces in front (right lock, cream lock, thin one in the middle), `x_collar`, `x_lantern`.
+- **The tall collar has a joint of its own** and leans the way his head leans against his chest. In the shared run he bends forward and looks up: a stiff collar went straight through his head.
+- **The lantern:** hang it on `x_lantern`, an empty bone on his left hip that moves with the hips. Lantern and loose rope ends are a job of their own (JOB.md).
+- **Four dyes:** main = blue cloth, trim = rope and rope belt, metal = brass, and a new one, `lining` = gold inside the collar and the cuff. The fourth is the blue of hero_nolan.hair.png and works for any model with `lining` in js/models.js and in its .dye.json. The two patches and the shoulder stitches take no dye. Hair and cream lock can be recolored too.
+- **Added to the model:** the rope belt goes all the way around now, and the shirt under the coat is clean.
+- **Check:** `node tools/heroes/nolan-check.mjs [weapon] [folder]` measures every picture on his drawn skin. Dec 29, Hook and Claymore: running, dodging, jumping: knot at most .1 cm in the collar, hair .4, loose hair .5 in the face. Hard hits and the spin: knot 1.0, hair 3.8 at the inside of the collar, nothing seen of it in the pictures. Built too late: 4 with and without him.
+- **Not checked:** a person, a controller, real FPS, two players, cutscenes and the opening with him in it.
+- **Weak:** the stitches on his shoulder stretch when he lifts that arm. A few tiny dark dots where hair and collar meet in front. The front of the cream lock stands up a little more than in the picture. The Warrior's odd hand in hit three (docs/POLISH_LIST.md) is his too.
+- **Height:** 1.75 m by the owner's word, the Warrior is 1.95 m.

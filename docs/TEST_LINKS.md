@@ -3,7 +3,13 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 
 The live game asks for the password first.
 
-## The new Drowned Captain (Dec 29), newest
+## Nolan, the main hero (Dec 29), newest
+Switch `nolan`, off for everybody. docs/NOLAN.md. The Warrior's moves and numbers, every weapon in the Bag.
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **Nolan on Halfstorm** | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=14&noarrival&new=nearAll,packHits,lowBlade,nolan&gear=all&fps | 1. Is that Nolan, from behind and from the front? 2. Run, dodge, jump: does anything pass through him? 3. Do knot, front hair and collar move right? 4. Are the colors right in the game's light? 5. FPS? | 8.5 | |
+
+## The new Drowned Captain (Dec 29)
 Switch `newCaptain`, off for everybody. docs/NEWCAPTAIN.md. Same fight, new looks and moves.
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|

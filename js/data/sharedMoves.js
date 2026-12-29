@@ -3,7 +3,7 @@
 // new kind of weapon there, and she can fight with it at once. What a weapon does decides the weapon, not the hero:
 //   blade = the Warrior's three hits   cast, shoot = the hero's own arm move from far away, his legs go on running
 export const STYLE = { sword: 'blade', sword2h: 'blade', axe: 'blade', mace: 'blade', dagger: 'blade', staff: 'cast', totem: 'cast', wand: 'cast', bow: 'shoot' };          // by type (TYPE_OF in js/data/grips.js)
-export const SHARED = ['heroRogue', 'heroRanger', 'heroStarweaver', 'heroSummoner', 'heroMage'];          // bodies (js/models.js) that get his moves fitted. heroSolar is the master
+export const SHARED = ['heroRogue', 'heroRanger', 'heroStarweaver', 'heroSummoner', 'heroMage', 'heroNolan'];          // bodies (js/models.js) that get his moves fitted. heroSolar is the master
 // how the numbers of the Warrior's hits (js/data/openCombat.js) become each hero's own. Damage in a second stays what the class has today: his beat is .48 s, hers is in js/data/classes.js
 export const FAR = {
   hit: { cast: .13, shoot: .09 },          // the shot leaves this long after the button: when the hand is there

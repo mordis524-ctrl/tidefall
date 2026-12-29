@@ -55,7 +55,7 @@ The owner, Dec 26, 5:20 pm. For everything built from now on. What stands alread
 
 | What | Size |
 |---|---|
-| Scale | 1 unit = 1 m. A person is 1.8 m, the hero 1.9 m |
+| Scale | 1 unit = 1 m. A person is 1.8 m, the hero 1.9 m (Nolan 1.75 m, the owner's word) |
 | Door | 2.5 m tall, 1.3 m wide. Boss doors keep their own model |
 | A floor of a house | 3.0 m tall, every floor |
 | Village home | **6 wide x 5 deep**, upper floors 2.7 (the kit as it came, Dec 26, js/data/villageHomes.js). Roofs fit every floor, but not turned. Special buildings may have any size |
@@ -125,6 +125,9 @@ The owner, Dec 23, 8:29 am: both chats may use anything from each other's land, 
 
 **The order a player travels:** the start island, Applebell Green, Bellwake Vale with its dungeons (Drowned Keep from level 1, Ice Caverns 8, Ember Depths 15) and the lands attached to it (first the Dandledown, 10 to 18, switch `bloomland`), then the Redmoon Coast (about 20 to 40), then the lands after it.
 
+- **Nolan chat, Dec 29, midday, to every chat: Nolan is on main, off (`nolan`), waiting for the owner's test.** docs/NOLAN.md. All files are free again.
+  - **Touched for everybody:** js/openCamera/body.js (`movesOf`), js/looks/flow.js, js/looks/dye.js (fourth zone, only for models with a lining). The Warrior looks and moves as before.
+  - **To whoever makes his lantern, outfits or cutscenes:** his skeleton is the heroes' 52 bones, the lantern hangs on `x_lantern`. New outfits: same body, same bones, same four dye areas.
 - **Captain chat, Dec 29, to every chat, above all Keep and speed: the new Drowned Captain is done, on main, off (`newCaptain`).** docs/NEWCAPTAIN.md. He waits for the owner's test. All his files are free again.
   - **Touched outside his own files, only with the switch:** js/models.js, js/game/bossBrains.js, js/runs/deep/seat.js, one line in js/zones/maps/newKeep.js.
   - **For you to use:** `js/looks/drape.js`, a cape, coat tails or long hair that swing by themselves on any body with strips of bones (numbers: `DRAPE` in js/data/captainNew.js).
