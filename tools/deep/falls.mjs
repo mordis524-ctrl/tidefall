@@ -1,6 +1,6 @@
 // THE NEW DROWNED KEEP: jumping over the low walls.   node tools/deep/falls.mjs      Down the whole shaft, past a shut gate, onto a lower stair, off the Lookout.
 import { open } from '../speed/harness.mjs'; import path from 'path'; import { fileURLToPath } from 'url';
-const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'), G = await open(REPO, `?play&zone=drownedKeep&lvl=6&new=nearAll,newKeep&seed=11`, { w: 640, h: 360 }), p = G.p; let bad = 0; await G.load(400);
+const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'), G = await open(REPO, `?play&zone=drownedKeep&lvl=6&new=${process.env.NEW || "nearAll,newKeep"}&seed=11`, { w: 640, h: 360 }), p = G.p; let bad = 0; await G.load(400);
 const jump = async (name, [x, z, y], yaw, seconds, want, free) => {
   if (free) { await p.evaluate(() => { const S = tfRun.info().S; for (const i in S.st) if (!tfRun.layout.rooms[i].def.boss) S.st[i] = 'cleared'; for (const q of tfRun.map.paths) S.open[q.id] = 1; }); await G.step(10, false); }
   await p.evaluate(([x, z, y, yaw]) => { tfRun.teleport(x, z, 0, y); tfOpen.rig.look(yaw, 10); }, [x, z, y, yaw]); await G.step(20, false); const a = await p.evaluate(() => { tfOpen.st.hp = tfOpen.st.maxHp; return { y: tfOpen.lift.heroY, x: tfOpen.P.x, z: tfOpen.P.z }; });

@@ -137,7 +137,16 @@ class Keep(Ruin):
                 self.bay(a, b, y0, y1, z, (c, y0 + sill, hw, hh), depth, sl, skin, reveal='deep', back='dark' if self.rnd() < .55 else 'deep', backskin=STONE, frame=frame, fw=.26, fd=.18, sharp=1.0, n=8); t = self.rnd()
                 if t < .62: self.lattice(c, y0 + sill, hw, hh, z - depth * .55, 'stoneDim', broken)
                 elif t < .8: self.walled(c, y0 + sill, hw, hh * .55, z - .25, 'shade')
+                self.window(c, y0 + sill, hw, hh, z - depth + .04, t)          # KEEPDRESS
                 self.knobs(a + .2, b - .2, y0 + .3, y0 + sill - .3, z, 1)
+    glassy = None          # KEEPDRESS (dress.py sets it): a function that says whether this blind arch is a window, and what light stands behind it
+    def window(self, c, y, w, h, z, t):
+        tone = self.glassy and self.glassy(self, c, y, w, h, z, t)
+        if not tone: return
+        A, top = self.head(c, y + h - w * .866, w, 1.0, 8); n = 4; self.fill([(c + w / 2, y)] + A + [(c - w / 2, y)], z, 'glass', PLAIN); m = .045
+        for i in range(1, n): x = c - w / 2 + w * i / n; self.box(x, z + .03, m, .05, y, y + h * (.80 if i != 2 else .97), 'iron', PLAIN, cut=0)
+        for j in range(1, 1 + int(h / .55)): yy = y + j * .55; ww = w if yy < y + h - w * .866 else w * max(0, 1 - (yy - (y + h - w * .866)) / (w * .95)); self.box(c, z + .03, ww, .05, yy - m / 2, yy + m / 2, 'iron', PLAIN, cut=0) if ww > .2 else None
+        self.pane(c, y + h * .45, z + .12, 0, w * .85, h * .8, tone)
     def knobs(self, x0, x1, y0, y1, z, n, slots=('shade', 'deep', 'slate', 'stoneDim')):          # single stones that stand out a little, on the joints of the picture
         for _ in range(n):
             if x1 - x0 > 1 and y1 - y0 > .4: self.boss(self.rnd(x0 + .4, x1 - .4), round(self.rnd(y0, y1) * 2) / 2 + .25, z, self.rnd(.6, 1.15), .47, self.rnd(.05, .16), self.pick(slots))
