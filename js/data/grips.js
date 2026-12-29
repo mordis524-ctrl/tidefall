@@ -101,6 +101,7 @@ const RAD = Math.PI / 180;
 export const rad = v => Array.isArray(v) ? v.map(n => n * RAD) : v * RAD;
 import { ARMOR } from './armor.js';
 import { ARMS } from './newLooks.js';
+import { closeGrip } from './swordHold.js';
 // GEAR TYPES: every gear model (WEAPONS id) belongs to one type; a new model without a row here is 'other'.
 export const TYPE_NAMES = {
   sword: 'One-handed swords', sword2h: 'Two-handed swords', axe: 'Axes', mace: 'Maces', dagger: 'Daggers',
@@ -127,6 +128,6 @@ export function placementFor(id, model) {
   return { pos: add(T.pos, I.pos), rot: add(T.rot, I.rot), size: (T.size ?? 1) * (I.size ?? 1), thin: ARMS[id]?.thin ?? I.thin ?? T.thin ?? 1, lean: I.lean ?? T.lean ?? 0 };
 }
 // The finger curl for an item: its own, else its type's, else the default.
-export const fistFor = (id, model) => itemFor(id, model)?.fist || typeFor(id, model)?.fist || GRIPS.fist;
+export const fistFor = (id, model, side = 'Right') => closeGrip(typeOf(id), model, side)?.fist || itemFor(id, model)?.fist || typeFor(id, model)?.fist || GRIPS.fist;
 // The left-hand curl for an off-hand item, or null to leave the hand open.
-export const offFistFor = (id, model) => itemFor(id, model)?.fist || typeFor(id, model)?.fist || null;
+export const offFistFor = (id, model) => closeGrip(typeOf(id), model, 'Left')?.fist || itemFor(id, model)?.fist || typeFor(id, model)?.fist || null;
