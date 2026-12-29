@@ -50,7 +50,7 @@ export const WEAPONS = {
 };
 
 // NEW LOOKS: weapons made in Blender (js/data/newLooks.js): one unit tall, standing up, with the grip height given
-for (const [id, a] of Object.entries(ARMS)) WEAPONS[id] = { name: a.item, url: a.url, length: a.length, grip: [0, a.grip, 0], dir: [0, 1, 0], fxStart: (a.fx - a.grip) / (.5 - a.grip), slim: a.slim, hold: a.hold, metal: a.metal, square: a.square, turn: a.turn, handle: a.handle, ink: a.ink, stance: a.stance, alive: a.alive };
+for (const [id, a] of Object.entries(ARMS)) WEAPONS[id] = { name: a.item, url: a.url, length: a.length, grip: [0, a.grip, 0], dir: [0, 1, 0], fxStart: (a.fx - a.grip) / (.5 - a.grip), slim: a.slim, hold: a.hold, metal: a.metal, square: a.square, turn: a.turn, handle: a.handle, ink: a.ink, stance: a.stance, alive: a.alive, low: a.low, noInk: a.noInk };
 
 const protos = {};   // id -> Promise of { obj (grip at origin, blade along +Y), length }
 
@@ -96,6 +96,7 @@ function loadProto(id) {
     norm.scale.setScalar(1 / G.length);
     if (def.slim) { norm.scale.x *= def.slim; norm.scale.z *= def.slim; }   // thinner shaft so it doesn't poke through the fingers
     ink(norm, def.ink ?? .012);
+    if (def.noInk) for (const n of def.noInk) { const o = norm.getObjectByName(n); for (const c of [...(o?.children || [])]) if (c.userData.ol) o.remove(c); }   // light and glass have no dark line
     return { obj: norm, length: def.length };
   });
   return protos[id];
@@ -209,7 +210,7 @@ function thinHandle(adj, id) {
   let m = adj; while (m && !m.userData.modelKey) m = m.parent;
   const hold = adj.userData.hold, k = hold ? hold.thin : placementFor(id, m?.userData.modelKey).thin; if (!k || k === 1) return;
   const g = WEAPONS[id].grip || [0, 0, 0], [lo, hi] = hold?.handle || [], HANDLE = WEAPONS[id].handle || HANDLE_;
-  const down = !hold && m?.userData.both ? Math.max(0, Math.min(.16, g[1] + .5 - HANDLE[1])) : 0;          // a body that swings with both hands: also where the left fist goes, down to the end of the handle
+  const down = !hold && m?.userData.both ? (WEAPONS[id].low ?? Math.max(0, Math.min(.16, g[1] + .5 - HANDLE[1]))) : 0;          // a body that swings with both hands: also where the left fist goes, down to the end of the handle
   adj.traverse(o => {
     if (!o.isMesh || o.userData.string || o.parent.userData.string) return;   // (nor the string's ink line)
     const key = o.geometry.uuid + '|' + k + (hold ? 'two' : '') + (down ? 'both' : '');

@@ -14,7 +14,7 @@ const shots = []; const snap = async n => { await step(1, true); await p.evaluat
 const list = (process.argv[3] || await p.evaluate(() => [I.st.eq.weapon, ...I.st.inv].slice(0, 6).map(i => i.name).join(','))).split(',');
 for (const name of list) {
   shots.length = 0;
-  const put = await p.evaluate(async name => { if (I.st.eq.weapon?.name === name) return 'worn'; I.toggleInv(true); const i = I.st.inv.findIndex(x => x.name === name), b = document.querySelectorAll('#bag .slot')[i]; if (!b) return 'missing'; b.dispatchEvent(new MouseEvent('dblclick', { bubbles: true })); I.toggleInv(false); return I.st.eq.weapon.name; }, name);
+  const put = await p.evaluate(async name => { if (I.st.eq.weapon?.name === name) return 'worn'; I.toggleInv(true); const b = [...document.querySelectorAll('#bag .slot')].find(x => (x.getAttribute('aria-label') || x.title).startsWith(name)) || document.querySelectorAll('#bag .slot')[I.st.inv.findIndex(x => x.name === name)]; if (!b) return 'missing'; b.dispatchEvent(new MouseEvent('dblclick', { bubbles: true })); I.toggleInv(false); return I.st.eq.weapon.name; }, name);
   for (let i = 0; i < 200 && !await p.evaluate(() => { const a = I.heroModel.body.getObjectByName('gripAdj'); return a && a.children.length > 0; }); i++) { await step(2); await p.waitForTimeout(40); }
   if (near) await p.evaluate(() => { tfOpen.rig.look(0, 13); tfOpen.rig.reset(); I.player.rotation.y = Math.PI; });
   await step(70); const rest = await step(40); await snap('stand');

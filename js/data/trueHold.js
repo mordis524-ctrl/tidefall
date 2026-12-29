@@ -1,6 +1,6 @@
 // HUMAN HANDS ON A HEAVY WEAPON (switch `trueHold`, js/looks/trueHold.js): every number. The new swings themselves: assets/models/open/solar_true.json, made by tools/blender-heroes/rig/solar_true.py
 export const HOLD = {
-  oneSided: ['hook', 'cutlass', 'sabre', 'cleaver', 'walkingKiln'],      // sharp on one side only: turned over before the second hit, which comes back up. Everything else has two edges. A NEW ONE-SIDED BLADE GETS ITS NAME HERE
+  oneSided: ['hook', 'cutlass', 'sabre', 'cleaver', 'walkingKiln', 'moonAntler', 'honeyStinger', 'carvingKnife', 'tessFirst'],      // sharp on one side only: turned over before the second hit, which comes back up. Everything else has two edges. A NEW ONE-SIDED BLADE GETS ITS NAME HERE
   wrist: { little: 28, thumb: 20, fold: 58, from: .7 },      // degrees a hand bends at most: toward the little finger, toward the thumb, forward and back. From this share of it on it gives way softly
   slant: 27,      // the handle lies this far slanted in his left fist at most (degrees)
   apart: .15,      // his fists are never further apart than this on a long handle (meters): wider, and the left wrist bends too far toward the thumb

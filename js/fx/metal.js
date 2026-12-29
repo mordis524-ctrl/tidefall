@@ -21,5 +21,6 @@ export function metalOf(m, { shine = 1, glow = 1, bumps = 1 } = {}) {
   const o = new T.MeshStandardMaterial({ map: m.map, normalMap: m.normalMap, normalScale: new T.Vector2(bumps, bumps), roughnessMap: m.roughnessMap, metalnessMap: m.metalnessMap, roughness: 1, metalness: 1, aoMap: m.aoMap, aoMapIntensity: .9,
     emissiveMap: m.emissiveMap, emissive: new T.Color(1, 1, 1), emissiveIntensity: glow, envMap: mirror(), envMapIntensity: shine });
   for (const t of [m.map, m.normalMap]) if (t) t.anisotropy = 4;
+  if (m.transparent) { o.transparent = true; o.opacity = m.opacity; o.depthWrite = false; o.emissiveIntensity = glow * .2; }   // glass: what is inside stays visible
   o.name = m.name; return o;
 }

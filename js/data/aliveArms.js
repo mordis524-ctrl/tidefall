@@ -15,3 +15,13 @@ export const DEBT = {
   rise: .265, sway: .046,                      // at rest: how high the wisps climb and how far they wander, in meters
   trail: .155,                                 // seconds the wisps hang behind after a swing
 };
+
+// ChatGPT's ten swords (Dec 29), js/fx/tenSwords.js. glow = [softest, brightest], beat = seconds from bright to bright
+export const TEN = {
+  moon: { glow: [.75, 1.25], beat: 5 },            // Moon Antler: the moon breathes
+  dawn: { glow: [.95, 1.5], beat: 6.5 },           // Stolen Morning: the light in the cage
+  bolt: { glow: 1.5, dips: .55, struck: 3.2, fade: .28 },      // Struck Twice: how far the flicker dips (0 to 1), how bright a strike makes it, seconds until calm
+  honey: { slow: 4, rest: .35, slosh: .075, loose: 1.6 },      // Honey Stinger: seconds for one slow wave, how big it is at rest, how much a swing adds, seconds until it is calm
+  drill: { idle: .5, swing: 34, up: .10, down: .9 },           // Drillhead: turns in radians a second at rest and in a swing, seconds to get fast and slow again
+  petal: { open: 12, up: .07, down: .45 },         // Black Petal: degrees the petals open in a swing, seconds out and back
+};
