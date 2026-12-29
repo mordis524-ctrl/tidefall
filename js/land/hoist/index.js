@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { renderer, sunDir, sky as oldSky } from '../../core.js';
 import { ZONE } from '../../world.js';
-import { createLift } from '../lift.js'; import { createViews } from '../views.js';
+import { createLift } from '../lift.js'; import { createRoofs } from '../roofs.js'; import { createViews } from '../views.js';
 import { createSky } from '../newvale/sky.js'; import { createWater } from '../newvale/water.js'; import { createForest } from '../newvale/forest.js'; import { createNear } from '../newvale/solid.js';
 import { shadeUniforms, shadeSun } from '../bloom/shade.js';
 import { createGround } from './ground.js'; import { createRock, soilPicture } from './rock.js'; import { createStreets } from './streets.js'; import { createRopes } from './ropes.js'; import { createLight } from './light.js';
@@ -15,6 +15,7 @@ import { createClock } from '../../town/clock.js'; import { createTown } from '.
 import { QUESTS, SCENES } from '../../data/quests/hoist/index.js'; import { createTales } from './tales.js';
 import { createTunnel } from './tunnel.js'; import { createSigns } from './signs.js'; import { SIGNS } from '../../data/land/hoist/town.js';
 
+const ROOFED = /^(nv:homes|nv:tavern|house:(kiln|boatbuilder|forge))$/, called = (o, end) => { for (let q = o; q && q !== end; q = q.parent) if (q.name) return q.name; return ''; };
 const mark = (name, fn) => { const t = performance.now(), r = fn(); performance.measure('land ' + name, { start: t }); return r; };
 export function createHoist(env) {
   const { scene, player, st, enemies, toast } = env, { land, H, me, regionAt } = ZONE.land, params = new URLSearchParams(location.search), clock = { value: 0 }, G = env.game.G;
@@ -28,6 +29,8 @@ export function createHoist(env) {
 
   if (env.atlas) { const S = ZONE.size, [x0, z0, x1, z1] = land.bounds, art = document.createElement('canvas'); art.width = art.height = 960; const g = art.getContext('2d'), k = 960 / (S * 2); drawMap(g, k, S, wide.image, x0, z0, x1, z1); env.atlas.art = art; env.atlas.vale = { hint: 'Baskets go up, stairs go everywhere.', location: () => [player.position.x, player.position.z], survey: (hero, log) => land.spots.filter(s => s.map && log.seen(s.at)).map(s => ({ at: s.at, name: s.name, icon: s.map, color: '#ffda81' })), status: () => [regionAt().name, ''], atBell: () => false }; }
 
+  // ROOFS: the shape of all of them, once, as soon as the houses are there. Nobody plays before (behind the loading screen)
+  const roofs = createRoofs(H, land); let roofed = false; parts.push({ ready: () => roofed || !(streets.ready() && rooms.every(r => r.ready())) ? roofed : (root.traverse(o => { if (o.isMesh && !o.isInstancedMesh && !o.userData.ol && ROOFED.test(called(o, root))) roofs.learn(root, o); }), roofs.close(), H.roofs = roofs, roofed = true) });
   const review = params.has('play') && land.spots.find(s => s.id === params.get('spot')), tales = createTales({ root, H, rooms, streets, ropes, player: env.player }), town = createTown({ env, land, H, lift, clock: hours, data: TOWN, quests: { QUESTS, SCENES }, rooms: ROOMS, tools: { ropes, exits: tales.exits, things: tales.things, story: tales.story } }); parts.push(town.part);
   const stand = NEW.evershore ? createStand({ env, land, H, lift, calm: () => ropes.up < .02 || !H.bridgeAt?.(player.position.x, player.position.z) }) : null; if (stand) { const end = createEnding({ G, st, save: env.save, sfx: env.sfx, quiet: () => G.running && !town.story.talking && !G.open?.busy }); parts.push({ update: stand.update }, end); }   // EVERSHORE
   let last = performance.now(), hudT = 0;
