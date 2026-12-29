@@ -12,6 +12,7 @@ export const NEW = {
   heroRanger: true,     // Verdant, the Ranger
   newWarrior: true,     // on by the owner's word (Dec 24, 7:50 am). The new Warrior in blue, steel and gold; the old one: &old=newWarrior on a game link
   nearWarrior: false,   // the Warrior made for the camera behind the hero (the owner's Meshy model, Dec 25): sun on his back, live skirt and hair, shining steel. Waits for the owner: &new=nearWarrior, together with the test: &new=openCamera,nearWarrior
+  nolan: false,         // NOLAN, the main hero, in the Warrior's place (docs/NOLAN.md). Not in nearAll. Waits for the owner: &new=nearAll,packHits,lowBlade,nolan
   trueHold: false,      // HUMAN HANDS for the new Warrior: his wrists and forearms stay within what a real arm can do, the sharp side leads, no weapon goes through the ground (js/looks/trueHold.js, numbers js/data/trueHold.js). Not in nearAll until the owner says yes: &new=nearAll,trueHold
   oneHand: false,       // ONE HAND for the new Warrior's small weapons: the free arm keeps one place, bent, fist closed, and pulls back against each swing (js/looks/freeArm.js, numbers js/data/oneHand.js). Big weapons keep both hands. Turns trueHold on. Not in nearAll until the owner says yes: &new=nearAll,oneHand
   animeSwing: false,    // ANIME: the new Warrior's third hit with a twisted wind-up, a very quick cut and a deep lunge (js/data/animeSwing.js). Only with both hands on one weapon. Waits for the owner: &new=openCamera,nearWarrior,animeSwing
@@ -170,6 +171,7 @@ export const NEW = {
   if (NEW.packHits) NEW.oneHand = NEW.animeSwing = true;
   if (NEW.oneHand) NEW.trueHold = true;
   if (NEW.nearAll) NEW.openCamera = NEW.nearWarrior = NEW.nearFoes = NEW.nearBloom = NEW.clearBlows = NEW.dangerMarks = NEW.openKeep = NEW.captainNear = NEW.stillWater = true;
+  if (NEW.nolan) NEW.openCamera = NEW.nearWarrior = true;   // NOLAN: he moves like the Warrior of that camera
   if (NEW.villageHomes || NEW.playerBoat || NEW.tavernRoom) NEW.newBellwake = true;   // HOMES, OWNBOAT
   if (NEW.tavernRoom || NEW.hoist) NEW.townCalm = true;   // TOWNCALM
   if (P.has('coop')) NEW.villageRaid = false; if (NEW.villageRaid) NEW.newBellwake = true;   // RAID: alone only, for now
@@ -198,7 +200,7 @@ const off = { tint: undefined, fire: undefined, weapon: undefined, tauntOnSpawn:
 // props = things held in their own files:
 // bone, length, grip height, shaft direction and striking side, all in the resting pose (from the .json beside each file).
 const walk = { walking: 'walk', running: 'walk', run: 'idle' };
-export const LOW_BODIES = ['heroSolar'];   // LOWBLADE: bodies (js/models.js) whose lighter weapons hang as low as the heavy ones. For another hero: give his body the clip IdleBig (tools/blender-heroes/rig/stances.py), then write his name here
+export const LOW_BODIES = ['heroSolar', 'heroNolan'];   // LOWBLADE: bodies (js/models.js) whose lighter weapons hang as low as the heavy ones. For another hero: give his body the clip IdleBig (tools/blender-heroes/rig/stances.py), then write his name here
 export const LOW_ROOM = .35;   // LOWBLADE: the Bag leaves this much more room beside him for them (meters of weapon), so no tip leaves the picture while he sways
 export const NEW_MODELS = {
   bossCaptain: NEW.newCaptain ? { url: B + 'captain_new.glb', height: 4.1, alias: walk, host: true, inkBack: .10, props: [{ name: 'anchor', url: B + 'captain_new_anchor.glb', bone: 'weapon', length: 3.1, grip: -.16, dir: [.0243, .0971, .995], face: [.9997, -.0024, -.0242] }] } : { url: B + (NEW.captainFine ? 'drowned_captain_near.glb' : 'drowned_captain.glb'), height: 5, alias: walk, props: [

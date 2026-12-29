@@ -1,6 +1,6 @@
 // CLOTH AND HAIR THAT MOVE BY THEMSELVES: a skirt that swings with every step, spin and stop, and is pushed by the real legs, whatever animation
 // plays. Nothing is baked into the clips. It runs right before the body is drawn (Skeleton.update), so it also follows bones that somebody bent
-// after the animation (js/openCamera/body.js). Looks only: no game rule reads it. Numbers: js/data/heroFlow.js.
+// after the animation (js/openCamera/body.js). A stiff collar (bone x_collar on the chest) leans with the head. Looks only: no game rule reads it. Numbers: js/data/heroFlow.js.
 import * as THREE from 'three';
 import { FLOW } from '../data/heroFlow.js';
 
@@ -15,7 +15,8 @@ function hook(sk, F) {
   const bone = n => sk.bones.find(b => b.name.replace('mixamorig', '').replace(':', '') === n), hips = bone('Hips'), head = bone('Head'), chains = [];
   for (let c = 0; bone(`x_skirt${c}_0`); c++) { const row = []; for (let r = 0; bone(`x_skirt${c}_${r}`); r++) row.push(bone(`x_skirt${c}_${r}`)); chains.push(chain(row, hips)); }
   for (const p of F.panels) p.forEach((c, i) => { if (chains[c]) chains[c].near = [chains[p[i - 1]], chains[p[i + 1]]].filter(Boolean); });
-  const hair = []; for (let c = 0; bone('x_hair' + c); c++) hair.push(chain([bone('x_hair' + c)], head));
+  const hair = []; for (let c = 0; bone('x_hair' + c); c++) { const h = chain([bone('x_hair' + c)], head); h.own = F.hair.each?.[c] || null; hair.push(h); }
+  const collar = F.collar && bone('x_collar') && collarOf();
   const legs = ['Left', 'Right'].map(s => [bone(s + 'UpLeg'), bone(s + 'Leg'), bone(s + 'Foot')]), J = legs.map(() => [V(), V(), V()]);
   const spots = [{ at: V(), q: new THREE.Quaternion() }, { at: V(), q: new THREE.Quaternion() }]; let last = 0, fresh = true, clock = 0, soft = 1; const update = sk.update;
 
@@ -49,7 +50,7 @@ function hook(sk, F) {
       s.jump = false; if (fresh) continue;
       for (let k = 0; k < n2; k++) {
         for (const c of list) c.p.forEach((p, i) => {
-          const v = c.v[i], pull = Array.isArray(C.pull) ? C.pull[i] : C.pull, L = c.len[i] * scale; a.copy(p);
+          const v = c.v[i], pull = c.own?.pull ?? (Array.isArray(C.pull) ? C.pull[i] : C.pull), L = c.len[i] * scale; a.copy(p);
           v.multiplyScalar(Math.exp(-C.drag * h)); if (C === F) { v.y -= F.weight * h * .35; if (F.air) v.addScaledVector(c.side, F.air * Math.sin(clock * 2.1 + c.out.x * 3 + c.out.z * 2) * h * 4); }
           v.addScaledVector(b.subVectors(c.goal[i], p), pull * pull * h * .55); p.addScaledVector(v, h);
           const o = i ? c.p[i - 1] : c.top;
@@ -65,7 +66,8 @@ function hook(sk, F) {
   }
   // the right length, and not farther from its own shape than it may
   function hold(p, o, c, i, L, s, C) {
-    d.subVectors(p, o).normalize(); b.copy(c.dir[i]).applyQuaternion(s.q); const most = (Array.isArray(C.most) ? C.most[i] : C.most) * RAD, ang = d.angleTo(b); if (ang > most) { n.crossVectors(b, d).normalize(); d.copy(b).applyAxisAngle(n, most); }
+    d.subVectors(p, o).normalize(); b.copy(c.dir[i]).applyQuaternion(s.q); let most = (c.own?.most ?? (Array.isArray(C.most) ? C.most[i] : C.most)) * RAD; const ang = d.angleTo(b); if (c.own?.inward && ang > 1e-4) { n.set(0, 0, 1).applyQuaternion(s.q); const to = n2_.copy(d).addScaledVector(b, -d.dot(b)).normalize().dot(n); if (to < 0) most += (c.own.inward * RAD - most) * -to; }          // a loose piece in front swings less toward his face than away from it
+    if (ang > most) { n.crossVectors(b, d).normalize(); d.copy(b).applyAxisAngle(n, most); }
     p.copy(o).addScaledVector(d, L);
   }
   function push(p, o, c, L, s, i) {
@@ -75,7 +77,16 @@ function hook(sk, F) {
     if (!i) { a_.subVectors(p, c.goal[0]); const inn = a_.dot(c.side); if (inn < 0) p.addScaledVector(c.side, -inn * .9); }
     if (hit) { d.subVectors(p, o).setLength(L); p.copy(o).add(d); } return hit;
   }
-  const a_ = V(), b2 = V(), up = new THREE.Quaternion(), was = V(), now = V();
+  // how his head leans against his chest, seen from the pose the model was made in: that lean, and a part of its turn, is the collar's
+  function collarOf() {
+    const me = bone('x_collar'), on = bone('Spine2'), rest = b => { sk.boneInverses[sk.bones.indexOf(b)].clone().invert().decompose(a, q, one); return q.clone(); }, back = rest(on).invert(), top = rest(head).invert(), mine = rest(me), up = V(), Y = V().set(0, 1, 0), lean = new THREE.Quaternion(), way = new THREE.Quaternion(), rel = new THREE.Quaternion(), C = F.collar;
+    return () => {
+      on.getWorldQuaternion(q).multiply(back); head.getWorldQuaternion(q2).multiply(top); rel.copy(q).invert().multiply(q2);          // the chest's and the head's turn since the resting pose
+      up.copy(Y).applyQuaternion(rel); lean.setFromUnitVectors(Y, up); way.copy(lean).invert().multiply(rel); const turn = 2 * Math.atan2(way.y, way.w), an = Y.angleTo(up); if (an > 1e-4) lean.setFromAxisAngle(a.crossVectors(Y, up).normalize(), an * C.lean);
+      me.quaternion.copy(back).multiply(lean).multiply(way.setFromAxisAngle(Y, Math.atan2(Math.sin(turn), Math.cos(turn)) * C.turn)).multiply(mine); me.updateMatrix(); me.matrixWorld.multiplyMatrices(on.matrixWorld, me.matrix);
+    };
+  }
+  const n2_ = V(), a_ = V(), b2 = V(), up = new THREE.Quaternion(), was = V(), now = V();
   function pose(c, s) {
     up.copy(s.q);
     c.row.forEach((bone, i) => {
@@ -84,5 +95,5 @@ function hook(sk, F) {
       bone.quaternion.copy(up).invert().multiply(q); bone.updateMatrix(); bone.matrixWorld.multiplyMatrices(bone.parent.matrixWorld, bone.matrix); up.copy(q);
     });
   }
-  sk.update = function () { const t = performance.now() / 1000, dt = t - last; if (dt > .0005) { last = t; step(clamp(dt, .001, .05)); } update.call(sk); };
+  sk.update = function () { const t = performance.now() / 1000, dt = t - last; if (dt > .0005) { last = t; step(clamp(dt, .001, .05)); if (collar) collar(); } update.call(sk); };
 }

@@ -9,4 +9,10 @@ export const NEAR = {
     edge: .22,                                  // how much of the world's edge light he takes (1 = as the others): cloth went milky with it          // a little more color; brighter as a whole; darker toward the ground
     ink: [.16, .15, .20], line: .62,            // the line: his own paint times this, and how thin (1 = as the other heroes)
   },
+  // NOLAN: the green of his dye map is rope, not gold, so nothing shines there; the brass buckles catch a little sun
+  nolan: {
+    shade: [[0, .30], [.36, .42], [.62, .80], [1, 1]], steel: [.30, .02, .18, 0], gold: [0, 0, 0, 0],
+    color: 1.10, lift: -.14, depth: .18, shoulder: [.34, .9, .34], tintSteel: [1.04, .97, .84], tintGold: [1, .97, .92], tintBare: [.96, .90, .84],
+    edge: .22, ink: [.16, .15, .20], line: .62,
+  },
 };
