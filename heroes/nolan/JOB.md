@@ -6,7 +6,10 @@
 Old, don't build with these:
 - `nolan_front_picture.png` and `nolan_meshy_1.glb`: his first picture and Meshy model. The owner does not like the hair ("a flock of seagulls", "an 80s rock band" from the side).
 
-**State:** the new Meshy model is not made yet. Make it from the front and back pictures together. Judge the hair from the side and from behind first. Under 8 out of 10, it gets redone.
+**State (Dec 29):** `nolan_meshy_3.glb` is the best model so far, sent by the owner. He has not given his final yes yet. Not rigged. 1,061,616 triangles, so it has to be slimmed down (the other heroes have about 30,000).
+- Good: face, side of the head, collar, coat, arms, pants, boots. The back of the coat is plain.
+- Missing on the hair, compared with `nolan_v2_back.png`: the low knot, and the cream lock, which stops at his temple and has to run back into the knot.
+- An earlier Smart Topology try (Dec 29, only on his Meshy account, "Rogue Tide Adventurer") is worse: hook-shaped front lock, angry face, no knot.
 
 ## Rules
 - **The owner does not rig him on the Meshy website.** Claude rigs him in Blender (AGENTS.md, "Characters"), on the heroes' 52 bones with fingers, so he can use the shared moves.
