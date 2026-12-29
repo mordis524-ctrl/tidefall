@@ -3,6 +3,13 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 
 The live game asks for the password first.
 
+## The new Hauler (Dec 29, evening), newest
+Switch `newHauler`, on wherever the crew is, the demo too.
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **The Hauler and Tess:** he comes, throws the rope, then you fight him | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=8&new=nearAll,packHits,lowBlade,villageRaid&spot=raid&raid=grab&noarrival&fps | 1. Does he fit the world? 2. Is the slam heavy enough? 3. Are his hands really fine? 4. FPS? | 8.5 | |
+| The first Hauler | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=8&new=nearAll,packHits,lowBlade,villageRaid&spot=raid&raid=grab&noarrival&fps&old=newHauler | Only to compare | | |
+
 ## Nolan really holds his sword (Dec 29, evening), newest
 Switch `swordHold`, off for everybody. docs/NOLAN.md, "How he holds a sword". Every weapon is in the Bag. The echo around him is gone in every link.
 | What | Link | Questions | Claude's score | His answer |

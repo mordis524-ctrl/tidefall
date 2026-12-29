@@ -2,6 +2,13 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2026-12-29 (evening) - Claude (Opus 5.6): the Hauler's new body, on main, ON (`newHauler`, his go)
+- **New:** ChatGPT's second Hauler in place of the first, in the village attack and the new Keep. Own skeleton with fingers, coat tails and shoulders, all twelve moves carried over, the slam now reaches the ground. 51 MB to 0.9 MB, about 15,000 triangles (the first had 9,800). docs/RAIDERS.md. Back: `&old=newHauler`. Original on `originals`, raiders/Hauler_v2.glb.
+- **Checked:** pictures of his moves, both places load him without errors, the rope scene up to Tess on the wall.
+- **Not checked:** real FPS, a whole fight against him in the Keep, the dragging after the rope scene.
+- **Weak:** Cook, Harpooner and Table Boy look plainer beside him now.
+- **Next:** his answers (top of docs/TEST_LINKS.md).
+
 ## 2026-12-29 (late afternoon) - Claude (Opus 5.6): the new Captain's own fight, on main, still off (`newCaptain`)
 - **New attacks** (js/boss/captainOwn.js, numbers js/data/captainOwn.js): Tablecloth Pull, Chain Swing, Silverware, Lights Out (second half), The Thirty (at half health). Gone: spin, leap, crew, ghost ship. Swing, smash and throw kept, with new motion.
 - **Giant half-melted candles** instead of the pillars: you hide behind them, his chain snags on them, his own swing cuts them down.
