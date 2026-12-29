@@ -2,6 +2,11 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2026-12-29 (evening) - Claude (Opus 5.6): the skull over a boss's health bar, on main, live for everybody
+- **His go.** The skull stands beside the name with his whole jaw above the bar; the bar covered it before. A little smaller (1.4 instead of 1.6 letters high), and he grows less in the "no longer too strong" moment, so he stays on the screen. Name and bar did not move. js/marks/marks.js, `CSS`.
+- **Checked:** pictures of all 16 bar skins in the running game at 1920 x 1080, all three colors. The skulls that float by the heads (55 m) were not touched.
+- **Not checked:** a real fight, other window sizes (everything scales with the bar).
+- **Next:** nothing open here.
 ## 2026-12-29 (evening) - Claude (Opus 5.6): the Hauler's new body, on main, ON (`newHauler`, his go)
 - **New:** ChatGPT's second Hauler in place of the first, in the village attack and the new Keep. Own skeleton with fingers, coat tails and shoulders, all twelve moves carried over, the slam now reaches the ground. 51 MB to 0.9 MB, about 15,000 triangles (the first had 9,800). docs/RAIDERS.md. Back: `&old=newHauler`. Original on `originals`, raiders/Hauler_v2.glb.
 - **Checked:** pictures of his moves, both places load him without errors, the rope scene up to Tess on the wall.
