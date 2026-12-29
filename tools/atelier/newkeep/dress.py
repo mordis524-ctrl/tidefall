@@ -240,5 +240,89 @@ def small(k):          # the small places
         with k.hall(id):
             foot(k, hx, hz)
             if id != 'cells': beards(k, hx, hz, y, .4, (.8, 2.0), z=.30)
+# ---------- the passages: kelp under the vault, and at the foot of the walls what the water left. The middle stays free ----------
+def ways(k):
+    for s in WAYS:
+        L = s['line']; w = s['w'] / 2; big = w > 2.2; k.part(s['id']); run = 0; due = {-1: k.rnd(1.5, 3), 1: k.rnd(2.5, 4.5)}; wet = 3.0; dress = s['id'] in ('wet1', 'wet2', 'Chap', 'altar', 'seaStair', 'final', 'behindWay')
+        for a, b in zip(L, L[1:]):
+            l = hyp(b[0] - a[0], b[1] - a[1])
+            if l < .05: continue
+            dx, dz = (b[0] - a[0]) / l, (b[1] - a[1]) / l; q = 0; rise = abs(b[2] - a[2]) / l
+            while q < l:
+                x, z, y = a[0] + dx * q, a[1] + dz * q, a[2] + (b[2] - a[2]) * q / l; here = run + q; q += .5
+                if hyp(x - SX, z - SZ) < R + 1.2: continue
+                room = lambda px, pz, py: any(lo - .4 < py < hi + .4 for lo, hi in others(px, pz, s, 0))          # another way or a hall opens there: nothing may hang in it
+                if any(room(x + dx * t - dz * u, z + dz * t + dx * u, y + 1.5) for t in (-1.3, 0, 1.3) for u in (-w - .3, w + .3)): continue
+                for sg in (-1, 1):
+                    if here < due[sg]: continue
+                    due[sg] = here + k.rnd(2.4, 5.2) * (.75 if dress else 1); px, pz = x - dz * sg * w, z + dx * sg * w; yaw = math.degrees(math.atan2(dz * sg, -dx * sg)); g = k.rnd()
+                    if all(hyp(f[1].x - px, f[1].z - pz) > 1.7 for f in k.fires) and g < .72: curtain(k, px + dz * sg * .06, y + (3.5 if big else 2.95), pz - dx * sg * .06, k.rnd(.7, 1.5), k.rnd(.6, 1.7 if dress else 1.2), yaw, ('ivy', 'moss', 'teal', 'leaf') if dress else ('ivy', 'moss', 'leaf'))
+                    fx, fz = px + dz * sg * .34, pz - dx * sg * .34
+                    if g > .30 and rise < .5: coral(k, fx, fz, k.rnd(.34, .56), k.pick(('coral', 'rose', 'saffron', 'teal')), y) if g > .52 else shell(k, fx, fz, k.rnd(.2, .3), k.pick(('cream', 'saffron')), y + .04)
+                    if g < .34 and rise < .1: star(k, fx, fz, k.rnd(.14, .2), k.pick(('coral', 'saffron')), y + .01)
+                if rise < .01 and here > wet and l > 2.2 and 1.1 < q < l - 1.1:          # still water, only where the floor is level
+                    wet = here + k.rnd(7, 11); puddle(k, x, z, .62 * w, 1.2, math.degrees(math.atan2(dx, dz))); k.puddles[-1][0] = s['id']; k.puddles[-1][2] = round(y, 2)
+            run += l
+# ---------- the shaft ----------
+def clear(a, y0, y1, half=3):          # neither a stair nor a door anywhere between these heights, that far to both sides
+    from shaft import surf_at, DOORS
+    y = y0
+    while y <= y1:
+        if any(surf_at(a + q, y, 1.1) for q in (-half, 0, half)): return False
+        y += 1.0
+    return not any(abs((d[0] - a + 180) % 360 - 180) * DEG * R < d[2] / 2 + 2.6 + half * DEG * R * .5 and y0 < d[1] + 8 and y1 > d[1] - 1.2 for d in DOORS)
+SHIP = (196, 20.4)          # where she came through the wall: angle, height. Between two of the eleven ropes. Her bowsprit ends above the fire on the Landing, five meters up
+def ship(k):          # the flood drove a ship straight through the wall. Her bow still hangs over the shaft, and somebody keeps her lantern lit
+    a, y = SHIP; x, z = around(a, R); k.part('shaft:mid')
+    with k.at(x, y, z, -a, 8, 7, 1.15):          # +z = out into the shaft, a little nose down, leaning to one side
+        L, m, rows = 7.4, 9, 5; T = lambda i: i / m; half = lambda t: 3.05 * (1 - max(0, t) ** 2.3) ** .72; keel = lambda t: -3.0 + 2.7 * t ** 2.6; deck = lambda t: 2.0 + 1.15 * t ** 1.7; Z = lambda t: -1.6 + (L + 1.6) * t
+        def P(t, v): u = v ** .62; return V(half(t) * u * (1 - .12 * (1 - v)), keel(t) + (deck(t) - keel(t)) * v, Z(t) + .55 * t * v)
+        for i in range(m):
+            for j in range(rows):
+                gone = (i, j) in ((3, 2), (4, 2), (5, 3)); slot = ('woodDark', 'wood', 'woodDark', 'teal', 'cream')[j]
+                for sg in (-1, 1):
+                    if gone and sg > 0: continue          # planks are missing on one side: one looks into her
+                    q = [P(T(i), j / rows), P(T(i + 1), j / rows), P(T(i + 1), (j + 1) / rows), P(T(i), (j + 1) / rows)]; q = [V(p.x * sg, p.y, p.z) for p in q]; q = q if sg > 0 else q[::-1]; k.face(q[::-1], slot, PLANKS); k.face(q, 'woodDark', PLANKS)
+            for sg in (-1, 1):
+                for v, r_, sl in ((1, .15, 'wood'), (3 / rows, .10, 'woodPale')): p, q = P(T(i), v), P(T(i + 1), v); k.rod((p.x * sg, p.y, p.z), (q.x * sg, q.y, q.z), r_, sl, PLANKS, 5)
+                if i % 2 and i < 8: p = P(T(i), 1); k.rod((p.x * sg, p.y, p.z), (p.x * sg, p.y + .85, p.z), .08, 'woodPale', PLANKS, 5); q = P(T(min(m, i + 2)), 1); (i < 6) and k.rod((p.x * sg, p.y + .85, p.z), (q.x * sg, q.y + .85, q.z), .07, 'wood', PLANKS, 5)
+                for v in (.18, .4, .62): p = P(T(i), v); (i % 2 == 0) and k.rod((p.x * sg * .95, p.y, p.z), (P(T(i), v + .2).x * sg * .95, P(T(i), v + .2).y, p.z), .10, 'woodDark', PLANKS, 4)          # her ribs, seen through the hole
+            p, q = P(T(i), 0), P(T(i + 1), 0); k.rod((0, p.y - .08, p.z), (0, q.y - .08, q.z), .17, 'woodDark', PLANKS, 6)
+            if i < m - 1: d0, d1 = deck(T(i)) - .22, deck(T(i + 1)) - .22; h0, h1 = half(T(i)) * .97, half(T(i + 1)) * .97; k.quad((-h0, d0, Z(T(i))), (h0, d0, Z(T(i))), (h1, d1, Z(T(i + 1))), (-h1, d1, Z(T(i + 1))), 'woodPale', PLANKS); k.quad((-h1, d1, Z(T(i + 1))), (h1, d1, Z(T(i + 1))), (h0, d0, Z(T(i))), (-h0, d0, Z(T(i))), 'woodDark', PLANKS)
+        tip = P(1, 1); stem = P(1, 0); k.rod((0, stem.y - .1, stem.z), (0, tip.y + .5, tip.z + .1), .2, 'wood', PLANKS, 6)
+        end_ = V(0, tip.y + 2.3, tip.z + 4.2); k.rod((0, tip.y - .1, tip.z - 2.2), end_, .2, 'wood', PLANKS, 7, .09); mast = V(0, deck(.45) + 4.6, Z(.42)); k.rod((0, deck(.42) - .3, Z(.42)), mast, .24, 'wood', PLANKS, 8, .19); [k.box(math.sin(q * 2.1) * .12, Z(.42) + math.cos(q * 2.1) * .12, .16, .16, mast.y - .1, mast.y + .25 + .3 * (q % 2), 'woodPale', PLANKS, cut=.03) for q in range(3)]          # the mast broke off
+        k.rod(mast, end_, .035, 'rope', PLAIN, 4); k.rod(mast, (2.2, deck(.2), Z(.12)), .03, 'rope', PLAIN, 4); k.rod(mast, (-2.2, deck(.2), Z(.12)), .03, 'rope', PLAIN, 4)
+        n = 7; S_ = lambda u, v: mast + (end_ - mast) * (.10 + .80 * u) + V(.34 * math.sin(u * 5 + v * 2) * v, -v * (2.5 - 1.5 * abs(u - .35)) * (1 + .22 * math.sin(u * 23)), 0)          # what is left of her foresail
+        for i in range(n):
+            for j in range(4):
+                if (i, j) in ((2, 3), (5, 3), (4, 2), (6, 2), (0, 3)): continue
+                q = [S_(i / n, (j + 1) / 4), S_((i + 1) / n, (j + 1) / 4), S_((i + 1) / n, j / 4), S_(i / n, j / 4)]; sl = 'cream' if j % 2 else 'sand'; k.face(q, sl, PLAIN); k.face(q[::-1], sl, PLAIN)
+        c = V(0, tip.y - .5, tip.z + 1.0); k.rod((0, tip.y + .75, tip.z + 1.4), c + V(0, .5, .4), .04, 'iron', PLAIN, 4)          # the lantern under the bowsprit
+        with k.at(c.x, c.y - .5, c.z + .4): [k.box(math.cos(q * math.pi / 2 + .78) * .26, math.sin(q * math.pi / 2 + .78) * .26, .07, .07, .02, .72, 'iron', PLAIN, cut=.01) for q in range(4)]; k.box(0, 0, .6, .6, -.06, .06, 'iron', PLAIN, cut=.03); k.turn(0, 0, [(.42, .7), (.2, .95), (.05, 1.1), (0, 1.12)], 8, 'iron', PLAIN); k.fire(0, .22, 0, .42, 2.4)
+        for sg, t in ((1, .74), (-1, .5)): p = P(t, .86); k.boulder(p.x * sg, p.y, p.z, .22, 'iron', PLAIN, 1, 1)
+        p = P(.74, .86); Hall.chain(k, (p.x, p.y, p.z), (p.x + .6, p.y - 4.4, p.z + .1), .10)          # her anchor never reached the ground
+        with k.at(p.x + .6, p.y - 7.0, p.z + .1, 24, 0, 6): anchor(k, 2.5)
+        for t, v, sg, w_, l_ in ((.12, 1, -1, 1.3, 2.6), (.34, 1, -1, 1.5, 3.2), (.58, 1, -1, 1.0, 2.2), (.2, 1, 1, 1.4, 2.4), (.62, 1, 1, .9, 1.8)): p = P(t, v); curtain(k, (p.x + .1) * sg, p.y + .06, p.z, w_, l_, 90 * sg)
+        for t in (.1, .32, .55, .76): p = P(t, 0); curtain(k, 0, p.y - .1, p.z, .5, k.rnd(1.6, 3.4), 90 if t > .3 else 0, n=5)
+        for t, s_ in ((.16, 1.0), (.3, .7)): coral(k, (-1.5 if t < .2 else 1.7), Z(t), s_, 'coral' if t < .2 else 'rose', deck(t) - .2, 0 if t < .2 else 1)
+    r_ = random.Random(4)          # the stones she pushed out: a rough ring where she came through
+    for i in range(26):
+        t = i / 26 * math.tau; ex, ey = math.cos(t) * 4.0, math.sin(t) * 3.5 - .5; q = a + ex / R / DEG; bx, bz = around(q, R - .35)
+        with k.at(bx, y + ey, bz, -q + r_.uniform(-16, 16), r_.uniform(-14, 14), r_.uniform(-24, 24)): h = r_.uniform(.5, .95); k.box(0, 0, h * 1.5, r_.uniform(.9, 1.7), -h / 2, h / 2, r_.choice(('shade', 'deep', 'stoneDim', 'slate')), cut=.12, bottom=True)
+def shaft(k):
+    from shaft import STORY, DOORS
+    m = k.mark(); f = len(k.fires); zone = lambda y: 'shaft:low' if y < -5 else 'shaft:mid' if y < 20 else 'shaft:high'; full = lambda a, y: abs((a - SHIP[0] + 180) % 360 - 180) < 15 and 9 < y < 29
+    for j, (y, share, long, col) in enumerate(((STORY[1], .72, (1.6, 4.4), 1), (STORY[2], .62, (1.4, 4.6), 1), (STORY[3], .46, (1.0, 3.6), .4), (STORY[4], .30, (.9, 2.4), 0))):          # kelp from every ledge, thickest near the water
+        a = 0
+        while a < 360:
+            w = k.rnd(1.2, 3.4); st = w / R / DEG
+            if k.rnd() < share and clear(a + st / 2, y - long[1] - .8, y + 1.6, st / 2 + 1.5) and not full(a, y): k.part(zone(y - 1)); curtain(k, X(a + st / 2), y + .02, .52, w, k.rnd(*long), 0, ('ivy', 'moss', 'teal', 'leaf') if j < 2 else ('ivy', 'moss', 'leaf'))
+            elif col and k.rnd() < .55 * col and clear(a + st / 2, y - .5, y + 2.0, st / 2 + 1): k.part(zone(y + 1)); coral(k, X(a + st / 2), .30, k.rnd(.7, 1.25), k.pick(('coral', 'rose', 'saffron')), y + .1)
+            a += st + k.rnd(2, 7)
+    for a, y, w, h in ((112, 21.5, 6.2, 3.6), (246, 20.6, 5.6, 4.2), (120, 1.8, 5.4, 3.2), (57, -13.5, 5.2, 3.0), (232, -8.0, 6.0, 4.4), (320, -10.4, 5.4, 3.6)):          # nets that were washed against the wall and stayed
+        if clear(a, y - h - 1, y + 1, 9): 
+            k.part(zone(y - 1))
+            with k.at(X(a), y, .55): net(k, w, h)
+    k.bend_in(m, f); ship(k)
 def build(k):
-    for f in (toll, drying, lock, table, chapel, end, small): a = sum(len(q) - 2 for q in k.F); f(k); print('   dress', f.__name__, sum(len(q) - 2 for q in k.F) - a, flush=True)
+    for f in (toll, drying, lock, table, chapel, end, small, ways): a = sum(len(q) - 2 for q in k.F); f(k); print('   dress', f.__name__, sum(len(q) - 2 for q in k.F) - a, flush=True)
