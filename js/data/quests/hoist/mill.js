@@ -27,7 +27,7 @@ export const SCENES = [
     { who: 'bev', text: 'He can see the mill from up there. So I keep it turning, and that way he knows his mother’s all right.' },
     { who: 'bev', text: 'I’d go see him myself, but my knees won’t make it up that hill. Would you check on him for me? And tell him I’ve still got his blue sweater, if he’s cold.' } ] },
   { id: 'hm.curt', lines: [
-    { who: 'curt', text: 'You’re not going up to the castle, are you? It’s shut, and there’s something big asleep in front of the gate.', when: { not: { won: 'orren' } } },
+    { who: 'curt', text: 'You’re not going up to the castle, are you? It’s shut, and there’s something scary asleep in front of the gate.', when: { not: { won: 'orren' } } },
     { who: 'curt', text: 'Wait, my mom sent you? How is she? She forgets to eat when she’s worried, and she’d never tell you that.' },
     { who: 'curt', text: 'I can’t see the mill from here. Part of that ridge came down in the storm, and it’s been in the way ever since. I didn’t know she was still running it at night.' },
     { who: 'curt', text: 'She has to climb up on the roof to fix those sails. She’s been doing that for me this whole time? Look, don’t tell her I can’t see it. Just say I look at it every day. Please.' } ] },
