@@ -137,6 +137,7 @@ export const NEW = {
   captainNear: false,   // THE CAPTAIN FROM BEHIND THE HERO: slower to read, four blows with four answers, a second half that changes the yard (js/data/captainNear.js, js/boss/captainNear.js). Turns on movingBosses and bossDeaths. Waits for the owner: together with openKeep
   nearAll: false,       // everything made for the camera behind the hero at once, for the owner's test: &new=nearAll. A single one off again: &new=nearAll&old=nearWarrior
   keepDress: false,     // KEEPDRESS: the halls of the new Drowned Keep with everything the sea left in them, puddles and silt on the floors (tools/atelier/newkeep/dress.py, js/kit/deep/stone.js, docs/NEWKEEP.md). Turns on newKeep. Not in nearAll. Waits for the owner: ?play&zone=drownedKeep&lvl=6&new=nearAll,newKeep,keepDress
+  keepCrew: false,      // KEEPCREW: the Captain's crew (Table Boy, Cook, Harpooner, Hauler) in the halls of the new Drowned Keep instead of sailors, skeletons, gunners and crabs (js/runs/deep/crew.js, waves in js/data/dungeons/newKeep.js, docs/RAIDERS.md). Turns on newKeep. In the demo: &new=nearAll,keepDress,keepCrew elsewhere
   softCliffs: false,    // SOFTCLIFFS: walls of rock with a dark foot, a lit brow and cracks, and ground that climbs into them, stones and ferns at their feet: Halfstorm, Hoist, the Dandledown (js/land/softCliffs.js, numbers js/data/softCliffs.js, docs/SOFT_CLIFFS.md). Not in nearAll. Waits for the owner: &new=nearAll,softCliffs
   nearFoes: false,      // NEARFOES: Clockmane, the Pick-Me-Not and the small creatures of the Dandledown for the camera behind the hero: no black line around the big ones, new paint for Clockmane, a thin line in their own dark color around the small ones (js/fx/nearFoes.js, numbers js/data/nearFoes.js). Waits for the owner: &new=openCamera,nearFoes
   newScreens: false,    // SCREENS: the fight screen that fades while exploring, and the full-screen Bag with the hero standing big, both for the camera behind the hero (js/screens/, numbers and words js/data/newScreens.js, docs/NEW_SCREENS.md). Turns on glassTide and dangerMarks. In nearAll (through stillWater) and in the demo since Dec 28, his yes
@@ -170,11 +171,11 @@ export const NEW = {
   if (NEW.tavernRoom || NEW.hoist) NEW.townCalm = true;   // TOWNCALM
   if (P.has('coop')) NEW.villageRaid = false; if (NEW.villageRaid) NEW.newBellwake = true;   // RAID: alone only, for now
   if (NEW.hoist) NEW.newBellwake = true;   // HOIST: its quests lead out to the mill, the forest and the castle road
-  if (NEW.keepDress) NEW.newKeep = true;   // KEEPDRESS (stands before the line that decides about newKeep)
+  if (NEW.keepDress || NEW.keepCrew) NEW.newKeep = true;   // KEEPDRESS (stands before the line that decides about newKeep)
   if (NEW.softCliffs) NEW.nearBloom = true;   // SOFTCLIFFS
   if (NEW.newBellwake) NEW.valeLife = NEW.openCamera = NEW.nearBloom = true;   // NEWVALE: made for the camera behind the hero, and with the finer grass, flowers and stone
   if (P.has('coop')) NEW.openKeep = NEW.captainNear = false;   // OPENCAM IN A DUNGEON: alone only. With the high camera its high walls would hide the rooms
-  if (P.has('coop') || P.has('demo') || (CREATOR && P.has('edit')) || P.has('horde')) NEW.newKeep = NEW.keepDress = false; if (NEW.newKeep) NEW.openKeep = true;   // NEWKEEP
+  if (P.has('coop') || P.has('demo') || (CREATOR && P.has('edit')) || P.has('horde')) NEW.newKeep = NEW.keepDress = NEW.keepCrew = false; if (NEW.newKeep) NEW.openKeep = true;   // NEWKEEP
   if (NEW.openKeep) NEW.openCamera = NEW.demoKeep = true;
   if (NEW.openCamera) NEW.bloomland = NEW.windmill = NEW.controller = NEW.quickDodge = NEW.heroRuns = NEW.heroMark = NEW.softBuild = NEW.lightLand = NEW.autoSharp = true;   // OPENCAM
   if (NEW.soulDemo) NEW.bloomland = NEW.windmill = NEW.lightLand = NEW.newScreens = NEW.dangerMarks = false;   // SOULDEMO: nothing of the big lands

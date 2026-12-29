@@ -16,7 +16,7 @@ import { G, PARAMS, TIER, banner, bowM, buildCrab, buildSailorShape, enemies, fi
 export function makeEnemy(type,x,z,local){const slot=type;if(!local)type=standIn(type,ZONE.id,rng());/* NEW LOOKS: Ice Caverns has its own small enemies */const df=local??spawnStats(type,G.wave,coop.on?coop.levels():[st.lvl],ZONE.id,TIER());/* SCALING: level = hero level (zone floor), room step = wave */let g,arm=null,mdl=null,crabMdl=null,crab=null,legs=null,claws=null,barY=2.15;
   if(ZONE.openVale&&type==='orison')g=new THREE.Group();else // OPENWORLD: the brain attaches the articulated whale
   if(type==='crab'){const c=buildCrab(takeBody(type,df)||undefined,df.flipY);g=c.g;crab=c.crab;legs=c.legs;claws=c.claws;barY=c.mdl?2.35:1.85;crabMdl=c.mdl;}
-  else if(df.puppet&&G.vale?.foes){mdl=G.vale.foes.body(type);g=new THREE.Group();g.add(mdl.body);barY=df.tall+.35;}   // LAND: a body of its own (js/land/foes/)
+  else if(df.puppet&&(G.vale?.foes||G.crew)){mdl=(G.vale?.foes||G.crew/* KEEPCREW */).body(type);g=new THREE.Group();g.add(mdl.body);barY=df.tall+.35;}   // LAND: a body of its own (js/land/foes/)
   else{mdl=local?buildBody(type,df,bowM):takeBody(type,df,bowM);if(mdl){g=new THREE.Group();g.add(mdl.body);   // SPEED: a ready body (js/enemyPool.js); named foes get their own
     // health bar above tall models' heads
     if(!df.boss)barY=Math.max(barY,(MODELS[df.model||'sailor']?.height||1.8)+.4+(df.hover||0));}else{const f=buildSailorShape();g=f.g;arm=f.arm;barY=2.05;}}   // FIRE: floaters (df.hover) get their bar higher

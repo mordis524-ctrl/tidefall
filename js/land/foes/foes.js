@@ -27,7 +27,7 @@ import { WANDER_FOES } from '../../data/wanderers.js';
 import { NEW } from '../../data/newLooks.js';
 import { createTells } from './tells.js';   // BLOWS: clear blows for the camera behind the hero
 
-const BRAINS = { ...WILD, ...BLOOM_BRAINS, ...WANDER_BRAINS, ...VALE_BRAINS, ...RAIDER_BRAINS }, FOES = { ...REDMOON_FOES, ...BLOOM_FOES, ...WANDER_FOES, ...VALE_FOES, ...RAIDER_FOES }, OWN = { bloomland: BLOOM_FOES, bellwake: WANDER_FOES, newBellwake: NEW.villageRaid ? { ...VALE_FOES, ...RAIDER_FOES } : VALE_FOES };   // BLOOM: PEACE: OWN = lands whose creatures are drawn once under the loading screen
+const BRAINS = { ...WILD, ...BLOOM_BRAINS, ...WANDER_BRAINS, ...VALE_BRAINS, ...RAIDER_BRAINS }, FOES = { ...REDMOON_FOES, ...BLOOM_FOES, ...WANDER_FOES, ...VALE_FOES, ...RAIDER_FOES }, OWN = { bloomland: BLOOM_FOES, bellwake: WANDER_FOES, newBellwake: NEW.villageRaid ? { ...VALE_FOES, ...RAIDER_FOES } : VALE_FOES, keepCrew: RAIDER_FOES /* KEEPCREW */ };   // BLOOM: PEACE: OWN = lands whose creatures are drawn once under the loading screen
 
 const harpoonSource = () => valeScene('harpooner').catch(() => null);   // RAID:
 const COLORS = { ink: '#1a1230', danger: '#ff5a4a', edge: '#ffd2a0', safe: '#4ad0b0', safeEdge: '#c9fff0' };   // the warning colors of the whole game
@@ -42,10 +42,10 @@ export function createWildFoes(env, { water = () => null, land = 'redmoon' } = {
     puff: (x, z) => env.puff(x, z), shake: v => env.shake(v), to, turn, go, sign, strike, blow, hurt, shove, slowHero, nudge: say, far: (f, x, z) => Math.hypot(f.e.g.position.x - x, f.e.g.position.z - z), fits,
     host: () => !coop.guest, start: f => !I || I.mayStart(f.e), minions: () => coop.guest || !I ? [] : I.minions.rules.list.filter(m => !m.dead && !(m.rise > 0)) };
   if (land === 'newBellwake') W.stone = pebbles(scene);   // VALELIFE: what the pelican spits, made beforehand
-  if (NEW.villageRaid && land === 'newBellwake') { W.height = heightOn; harpoonSource().then(s => { if (s) W.harpoons = createHarpoons(scene, s); }); }   // RAID: her harpoon is an object of its own
+  if (NEW.villageRaid && land === 'newBellwake' || land === 'keepCrew') { W.height = heightOn; harpoonSource().then(s => { if (s) W.harpoons = createHarpoons(scene, s); }); }   // RAID: her harpoon is an object of its own
   const left = W.left = createLeftovers(W), more = land === 'bloomland' ? bloomTools(W) : null;   // BLOOM: seeds, and nothing new to build in the middle of a fight
 
-  const tells = NEW.clearBlows && NEW.openCamera && (land === 'bloomland' || land === 'newBellwake') ? createTells(W) : null; W.eye = camera;   // BLOWS:
+  const tells = NEW.clearBlows && NEW.openCamera && (land === 'bloomland' || land === 'newBellwake' || land === 'keepCrew') ? createTells(W) : null; W.eye = camera;   // BLOWS:
 
   // ---------- one creature ----------
   function rec(e) {

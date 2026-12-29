@@ -14,7 +14,7 @@ export const DEMO = {
 };
 // Which switches it turns on (js/data/newLooks.js). The ones he was asked about have a line of their own: true = in the demo
 export const IN = ['nearAll', 'packHits', 'newBellwake', 'villageRaid', 'hoist', 'hoistPieces', 'newKeep', 'abilityUnlocks', 'mistraluneNear' /* his finer body: he is 15 m tall now */];
-export const ASKED = { newScreens: true, stillWater: true, lowBlade: true, freeSounds: true, keepDress: true };          // the owner said yes to all five, Dec 28
+export const ASKED = { newScreens: true, stillWater: true, lowBlade: true, freeSounds: true, keepDress: true, keepCrew: true };          // the owner said yes to all of them, Dec 28
 
 // ---------- the Keep's door on top of the cliff ----------
 // step = the step of "The Night After" from which on it opens: Tess has told where Hank is

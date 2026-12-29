@@ -41,7 +41,7 @@ export function updateEnemies(dt){const pp=player.position;
     else if(e.calm)mvF=calmStep(e,p,dt,pp,G.t);   // LIVING CAMPS (js/bellwake/calm.js)
     else if(df.boss){mvF=BRAINS[e.type]?BRAINS[e.type].think(e,d,dx,dz,p,dt):bossThink(e,d,dx,dz,p,dt);}
     else if(e.hold>0)e.hold-=dt;   // FIRE: a spawn taunt holds the enemy in place
-    else if(df.puppet&&G.vale?.foes)mvF=G.vale.foes.think(e,p,dt,mt);   // LAND: a brain of its own (js/land/foes/)
+    else if(df.puppet&&(G.vale?.foes||G.crew))mvF=(G.vale?.foes||G.crew/* KEEPCREW */).think(e,p,dt,mt);   // LAND: a brain of its own (js/land/foes/)
     else if(e.stun<=0&&!air){
       if(df.ranged){
         if(e.aim>0){e.aim-=dt;updAim(e);if(e.aim<=0)fireArrow(e);}

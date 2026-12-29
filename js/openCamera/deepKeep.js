@@ -8,6 +8,8 @@ import { KEEP, DEEP } from '../data/openCamera.js';
 import { FALL } from '../data/openCombat.js';
 import { blocks } from '../kit/deep/solids.js';
 import { KNEE } from '../runs/deep/floors.js';
+import { NEW } from '../data/newLooks.js';
+const { createCrew } = NEW.keepCrew ? await import('../runs/deep/crew.js') : {};          // KEEPCREW
 
 export function deepPlace(game) {
   const { ZONE, renderer, scene, player, st, dungeon, enemies, G } = game, { deep } = ZONE, { L, me } = deep, P = player.position, SH = L.shaft; deep.hero = P; let lift = null;
@@ -36,7 +38,7 @@ export function deepPlace(game) {
   // ---------- the camera ----------
   const block = blocks(L), solid = (x, z, under, y) => Math.max(L.solid(x, z, y ?? from()), block(x, z, y ?? from())), ceiling = (x, z) => L.ceiling(x, z, me.y);
   const land = { solids: [], plants: [], start: ZONE.playerStart, farFog: null, dungeon: true };
-  const vale = { lift, land, parts: [], foes: null, root: null, lookFar: false, pace: () => 1, clearSeat() {}, clickAt: () => false, views: null };
+  const vale = { lift, land, parts: [], foes: null, root: null, lookFar: false, pace: () => 1, clearSeat() {}, clickAt: () => false, views: null }; createCrew?.(game, vale);
   const looks = dungeon.looks, step = looks.update; looks.update = function (dt, t) { for (const p of vale.parts) p.update?.(dt); return step.call(this, dt, t); };
   const scale = dungeon.moveScale; dungeon.moveScale = () => (scale?.() ?? 1) * vale.pace();
   const again = dungeon.start; dungeon.start = (...a) => { for (const p of vale.parts) p.reset?.(); return again(...a); };
