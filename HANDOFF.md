@@ -260,16 +260,3 @@
 - **Weak:** footprint 6 x 5 instead of 6 x 6, roofs can't be turned. Score 9.
 - **Next:** his answers (top of docs/TEST_LINKS.md). Then the Kiln House the same way, then the plan for the real village.
 
-## 2026-12-26 (evening) - Claude (Opus 5.6): the rule "Build it once, use it everywhere", notes only, no game file touched
-- **New:** the rule with one set of sizes (docs/ONE_WORLD.md), the list of all building pieces we have (docs/PIECES.md, written by `node tools/pieces.mjs`, words in tools/piecesShelves.mjs), the short rules for ChatGPT and the prompt for three village homes that stack (docs/SCULPT_KIT.md).
-- **Checked:** sizes come from the model files. **Not checked:** pieces that exist only in code are not in the list.
-- **My picks, the owner may change them:** which pieces are "own" to their land, homes of 6 x 6 m.
-- **Next:** the owner sends the homes from ChatGPT: check that they really stack, then put them in like the boatbuilder's house (docs/PACKS.md). Also waiting: the Kiln House (calmer door and fish, smoke, fish that sway), he has the files.
-
-## 2026-12-26 (evening) - Claude (Opus 5.6): the new Bellwake Vale, step 2 of 3, the beauty, on main, off (`newBellwake`)
-- **Built, all of the plan:** real cliffs, trees, flowers, water and sky, castle, gate, mill, bridges, boats. The Drowned Keep is the whole northwest cliff, the sea stands at its foot. Cave, grotto and the hollow behind the top waterfall are carved rock. The village is a shell in a cove. A first look with the title card, once per hero. **Read docs/NEWBELLWAKE.md.**
-- **New for every land:** the mason's kit in tools/atelier/newvale/ (stone buildings and ruins from Blender), cave carving there too, dead ends in js/land/tunnels.js (`cap`), leaks.mjs runs in lands without camps.
-- **Measured:** 90 random views, middle 632,000 triangles, heaviest 999,000 (Dandledown 781,000 and 1,068,000). built.mjs 0, leaks.mjs flat, every road and cave run by script, 540 jumps, no errors. The old Bellwake and the Dandledown load as before.
-- **Not checked:** a person, real FPS, controller, two players, adblock.mjs (its module is missing).
-- **Weak:** quiet without creatures, far cliffs are simpler, the crystal caps look like mushrooms from far away, no sounds. Score 8.5.
-- **Next:** he played it (5:32 pm): one more pass first, holes in the cliffs, more wow, darker castle, new first look. docs/NEWBELLWAKE.md, "His walk through step 2".
