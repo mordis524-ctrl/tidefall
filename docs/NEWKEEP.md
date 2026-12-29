@@ -81,6 +81,18 @@ A full redesign of the inside, for the camera behind the hero. **Steps 1 (the sh
 - **Weak:** an egg window can pop up right over the loot. (The ring in a crowd is gone since Dec 27.) Score 9, only my own.
 - **New wish for step 3** (board, Dec 26): a boss door opens only when he presses the button, not by walking up to it.
 
+## The halls dressed (Dec 28, switch `keepDress`, off)
+The owner, Dec 28: fill the bare floors and walls. Enemies, bosses and doors untouched. **To see it:** `?play&zone=drownedKeep&lvl=6&new=nearAll,newKeep,keepDress`.
+| What | Where |
+|---|---|
+| Everything that was added | `tools/atelier/newkeep/dress.py`, on top of halls.py. `python3 tools/atelier/newkeep/build.py dress` writes `hallsDress.glb` and `thingsDress.json` with their own light; `halls.glb` stays as it was. **After a change of halls.py build both** |
+| One big thing for each hall | Toll Gate: an anchor that nobody paid for, and a heap of luggage. Drying Room: a fishing boat hung up to dry. Lock: a broken gear, weed over the water doors. Captain: a ship's wheel with candles, torn sails. Chapel: candles, corals. Toll House: the great scales, everybody's gold against one small boot |
+| Along the walls | kelp from the ledges, coral, shells, drifts of sand, stones, chests, nets. The floor one fights on stays free, `free()` keeps doorways open, whatever is higher than a knee is solid |
+| Windows | `glassy` in dress.py: some of the blind arches are windows now, evening light above the sea, green water below it |
+| Puddles | `puddle()` in dress.py, drawn by js/kit/deep/life.js with the fires of the hall in them, colors `puddle` in js/data/deepLooks.js |
+| Damp and silt on the floors | js/kit/deep/stone.js |
+**Not dressed:** the shaft with its stairs, the tower and the bottom, the passages.
+
 ## Read this before you build: two problems (both solved in step 1, kept for the reasons)
 1. **The game knows one floor for each spot.** `floorAt` in js/runs/mapLayout.js gives one height per (x, z), bridges and js/land/tunnels.js give two in narrow places. The drawing shows halls right above each other, because it is a cut. **So the halls stand around the shaft like petals,** each in its own direction and at its own height, set back by a walled passage of about 8 to 10 m (closer they bump into each other). From inside it looks as drawn, and closed passages hide rooms nobody is in. **Only the shaft itself needs several floors:** bottom, bridge, balconies, stairs. Let some of the way down run through the passages, so the stairs pass over themselves as little as possible.
 2. **Speed.** A shaft 36 m wide and 75 m deep shows a lot at once. Build it first, plain, with stairs and moving enemies, and count triangles and draw calls. Too heavy: mist hides the bottom.

@@ -1,7 +1,9 @@
 // THE NEW DROWNED KEEP (switch `newKeep`): the colors and the light of everything in it that isn't stone. The stones: tools/atelier/newkeep/ and KEEP.tints in js/data/land/newvale/buildings.js.
+import { NEW } from './newLooks.js';
 export const DEEP_STONE = {
-  files: ['shaft', 'halls'],          // assets/models/blender/newkeep/
+  files: ['shaft', NEW.keepDress ? 'hallsDress' : 'halls'], things: NEW.keepDress ? 'thingsDress' : 'things',          // assets/models/blender/newkeep/
   tints: { glass: '#ffffff', rope: '#d2b9a4', moss: '#3d6a60' }, moss: ['#3f6262', '#6f8a68'],          // glass: its color is in the light behind it. Moss: a little grayer than out in the sun
+  puddle: { deep: '#151433', body: '#2c2c5c', light: '#c9a6d8', rim: '#4a4470' },          // KEEPDRESS
   water: { deep: '#123a55', body: '#1f7487', light: '#8fe3da', foam: '#dcf5ee' }, fire: { low: '#ff5a1c', mid: '#ffab2e', core: '#fff0b4' }, beam: { at: [248, 43], color: '#ffd39a', bands: 9 }, dust: '#ffe2b8',
 };
 // The view out of the Captain's window and the big gate (js/kit/deep/vista.js). Places in meters: west is -x, north is -z, the sea lies at 0. rocks: [x, z, height, half width, how far the top leans]
