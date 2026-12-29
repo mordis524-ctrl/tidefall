@@ -3,7 +3,7 @@
 // How it knows top and foot: one small picture of the land's heights, R = height, G = how much a wall towers over this spot. Numbers: SOFT in js/data/softCliffs.js.
 import * as THREE from 'three';
 import { NEW } from '../data/newLooks.js';
-import { SOFT as S } from '../data/softCliffs.js';
+import { SOFT as S, sunk } from '../data/softCliffs.js';
 
 export const SOFTCLIFFS = NEW.softCliffs, CLIFFFILE = SOFTCLIFFS ? S.sculpt : 'cliffs', TAG = SOFTCLIFFS ? '-soft' : '';          // TAG: a program of its own, or the old one would be taken from the shelf
 const known = new WeakMap(), f = x => Number(x).toFixed(3), v3 = c => `vec3(${c.map(f)})`;
@@ -21,6 +21,14 @@ export function softPicture(land, H) {
     P[(j * W + i) * 2] = half(o); P[(j * W + i) * 2 + 1] = half(Math.min(1, most)); }
   const t = new THREE.DataTexture(P, W, D, THREE.RGFormat, THREE.HalfFloatType); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; softUniforms(land).sHigh.value = t;
 }
+// Where a row of cliffs ends, nobody stands beside the last piece: it used to stop in a sharp upright cut in the middle of the grass. Now such an end goes down into the ground.
+// One rule for the picture (here), the simple far shape (sinkFar) and what stops hero and camera (js/land/newvale/rockSolid.js, sunk in js/data/softCliffs.js). `ends` = 9: nobody there
+export const SOFTEND = SOFTCLIFFS ? `{ float k=smoothstep(${f(S.end[0])},${f(S.end[1])},abs(position.x))*step(8.9,position.x<0.?ends.x:ends.y); transformed.y=position.y*(1.-${f(S.sink)}*k)-.06*k;
+      // the part of a piece that reaches back into the hill never stands higher than the ground there: where the hill is thin, a flat dark corner stuck out on its other side, beside the road
+      if(position.z<-.3&&color.g<.5){ vec3 w=(instanceMatrix*vec4(transformed,1.)).xyz; float over=w.y+.12-texture2D(sHigh,(w.xz-sAt.xy)/sAt.zw).r; if(over>0.) transformed.y-=over/max(.5,instanceMatrix[1].y)*smoothstep(.3,1.1,-position.z); } }` : '';
+export const SOFTVERTEX = SOFTCLIFFS ? 'uniform sampler2D sHigh; uniform vec4 sAt;\n' : '';
+export function sinkFar(g, ends, m, H) {          // m = its place (wallAt)
+  if (!SOFTCLIFFS) return g; const P = g.attributes.position, C = g.attributes.color; for (let i = 0; i < P.count; i++) { const x = P.getX(i), z = P.getZ(i); let y = sunk(x, P.getY(i), ends); if (z < -.3 && C.getY(i) < .5) { const w = k => m[k] * x + m[3 + k] * y + m[6 + k] * z + m[9 + k], over = w(1) + .12 - H.groundAt(w(0), w(2)); if (over > 0) y -= over / Math.max(.5, m[4]); } P.setY(i, y); } return g; }
 // needs `grain`
 export const SOFTGLSL = SOFTCLIFFS ? `
 uniform sampler2D sHigh; uniform vec4 sAt;

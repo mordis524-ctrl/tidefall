@@ -15,6 +15,7 @@ function neighbors(L) {
   const end = (c, e) => [c[0] + e * .5 * c[8] * Math.cos(c[6]), c[2] - e * .5 * c[8] * Math.sin(c[6])], ends = L.flatMap((c, i) => [-1, 1].map(e => [...end(c, e), i, e])), cells = new Map(), key = (x, z) => Math.floor(x / 4) + ',' + Math.floor(z / 4), out = L.map(() => [9, 9]);
   for (const q of ends) { const k = key(q[0], q[1]); if (!cells.has(k)) cells.set(k, []); cells.get(k).push(q); }
   for (const [x, z, i, e] of ends) { let best = 4.4; for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (const q of cells.get(key(x + a * 4, z + b * 4)) || []) { if (q[3] === e || q[2] === i) continue; const c = L[i], n = L[q[2]], d = Math.hypot(q[0] - x, q[1] - z) + .05 * Math.abs(n[4] - c[4]), turn = Math.atan2(Math.sin(n[6] - c[6]), Math.cos(n[6] - c[6])); if (d < best && Math.abs(turn) < 1.7 && n[1] > c[4] + 1 && c[1] > n[4] + 1) { best = d; out[i][e < 0 ? 0 : 1] = turn; } } }
+  for (const [i, o] of out.entries()) if (L[i][7] > 5) for (const e of [0, 1]) if (o[e] === 9) o[e] = 8.5;          // SOFTCLIFFS: only the low end of a row goes down into the ground
   return new Map(L.map((c, i) => [c, out[i]]));
 }
 export function createCliffs({ land, root, wide, veil }) {

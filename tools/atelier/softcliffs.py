@@ -64,18 +64,18 @@ def make(name, W, layers, seed, blades, far=False, back=1.0):
     # A little uneven like the front, so it reads as the rock going round the corner. Neighbors overlap, there nobody sees them
     SIDES = []
     if back <= 2:
-        deep = (0, 3.6) if far else (0, .8, 1.7, 2.7, 3.9)
+        deep = (0, 3.6) if far else (0, .45, .95, 1.5, 2.1, 2.9, 3.9)
         for sg, i0 in ((-1, 0), (1, nx)):
             S = []
             for j, (zz, l, f) in enumerate(rows):
                 g0 = G[j * m + i0]
                 for q, d in enumerate(deep):
-                    inn = 0 if not q or far else -(.10 + .10 * q) + .18 * n3(d * .7, zz * .55, seed + sg * 11)          # it draws in toward the back, so it never pokes through the wall of a neighbor who stands further in
+                    inn = 0 if not q or far else -(.12 + .10 * d) + .34 * n3(d * 1.3, zz * .42, seed + sg * 11) + .16 * n3(d * 3.1, zz * 1.1, seed + sg * 7) - (.22 if math.sin(d * 2.9 + zz * .35 + seed) > .55 else 0)          # it draws in toward the back, so it never pokes through the wall of a neighbor who stands further in
                     S.append(Vector((g0.x + sg * inn * min(1, H / 6), g0.y + d, g0.z)))
             d_ = len(deep); TS = [(j * d_ + q, j * d_ + q + 1, (j + 1) * d_ + q + 1, (j + 1) * d_ + q) for j in range(len(rows) - 1) for q in range(d_ - 1)]
             me = bpy.data.meshes.new('t'); me.from_pydata(S, [], TS); me.update(); ns = [v.normal.copy() for v in me.vertices]
             if sum(v.x for v in ns) * sg < 0: TS = [t[::-1] for t in TS]; ns = [-v for v in ns]
-            SIDES.append((len(P), len(S))); add(S, [(v + Vector((0, -1.1, 0))).normalized() for v in ns], TS, [[1, 0, (l + f) / 16, .5] for zz, l, f in rows for _ in deep])          # the light half from the front: a corner, not a black slit
+            SIDES.append((len(P), len(S))); add(S, [(v + Vector((0, -1.1, 0))).normalized() for v in ns], TS, [[1, 0, (l + f) / 16, .5 if far else min(1, max(0, .5 + 1.1 * n3(d * 3.1, zz * 1.1, seed + sg * 7) - (.35 if math.sin(d * 2.9 + zz * .35 + seed) > .55 else 0)))] for zz, l, f in rows for d in deep])          # the light half from the front: a corner, not a black slit
     # the turf: one soft roll along the top, hanging over in tongues, thinner toward both ends of the piece so that neighbors run into each other
     n = 5 if far else 26; hang = lambda x: .34 + .55 * max(0, n3(x * .8, seed * 1.7, 0) + .30) + .45 * max(0, n3(x * 2.7, seed + 3, 0)); top = len(layers) - 1; fr = lambda x: max(.18, out(x, H - .1, top, .9)) + .13 + .30 * n3(x * 1.3, seed, 5) + .22 * n3(x * 3.7, seed, 9)
     prof = [(.75, -.22), (.30, -.02), (-.35, .03), (-.80, -.05), (-1.0, -.24), (-.98, -1.0), (-.72, -1.04)] if not far else [(.75, -.35), (-.5, .12), (-1.0, -.15), (-.98, -1)]

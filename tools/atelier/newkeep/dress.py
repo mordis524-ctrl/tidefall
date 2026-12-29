@@ -194,7 +194,7 @@ def table(k):          # over the Captain's table hangs what is left of his ship
             k.turn(0, 0, [(0, -.5), (.3, -.4), (.5, -.1), (.5, .2), (.3, .4), (0, .5)], 10, 'gold', PLAIN); k.chain((0, 4.8, 0), (0, 6.0, 0), .09)
             for i in (0, 3, 5): a = i / 8 * math.tau; k.fire(math.sin(a) * 2.62, .62, math.cos(a) * 2.62, .30, .55)
             for i in range(5): a = i * 1.3; curtain(k, math.sin(a) * 2.6, -.12, math.cos(a) * 2.6, .7, 1.2, math.degrees(a), ('ivy', 'moss'), 3)
-        for x, z, w, yaw in ((-9.5, -11.5, 6.0, 0), (9.5, -11.5, 6.0, 0), (10.0, 3.6, 5.2, 0)):          # sails
+        for x, z, w, yaw in ((9.5, -11.5, 6.0, 0), (10.0, 3.6, 5.2, 0)):          # sails
             with k.at(x, 12.6, z, yaw): 
                 nu, nv = 8, 6; end = [k.rnd(.55, 1.0) for _ in range(nu + 1)]; P = lambda i, j: V((i / nu - .5) * w, -4.2 * j / nv * end[i] - .5 * math.sin(i / nu * math.pi), .55 * math.sin(j / nv * 2.2) * math.sin(i / nu * math.pi) + .12 * math.sin(i * 2.1 + j)); k.rod((-w / 2 - .4, .05, 0), (w / 2 + .4, .05, 0), .11, 'woodDark', PLANKS, 6)
                 for i in range(nu):
