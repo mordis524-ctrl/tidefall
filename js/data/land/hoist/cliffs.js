@@ -1,6 +1,6 @@
 // HOIST, where every piece of its cliffs stands. Pure data for the picture (js/land/hoist/rock.js) and for what stops hero and camera (js/zones/hoist.js), so the two can't drift apart.
 // A piece [x, top, z, foot x, foot y, foot z, turned, high, wide], as in js/data/land/newvale/rocks.js
-import { at, STEPS, STREET, DEG } from './shape.js';
+import { at, STEPS, STREET, DEG, HOLLOW } from './shape.js';
 import { BACK } from './cliffsBack.js';
 const dice = (i, k) => { const s = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return s - Math.floor(s); };
 export const kindOf = (c, i) => { const h = c[7]; return h > 14 ? ['hugeA', 'hugeB', 'hugeC'][i * 7 % 3] : h > 9 ? ['tallA', 'tallB', 'tallC'][i * 5 % 3] : ['cliffA', 'cliffB', 'cliffC'][i * 7 % 3]; };
@@ -13,6 +13,10 @@ export function build(back = BACK) {
   for (const e of [-1, 1]) { const c = Math.cos(STREET.deg * DEG), s = Math.sin(STREET.deg * DEG); for (let i = 0; i < 4; i++) { const out = STREET.r0 + 2.4 + i * 5.2, [x, z] = at(STREET.deg, out), o = e * (STREET.notch + .5), hi = 17 + 3 * dice(i, 40 + e); L.push([x + c * (o + e * 2), hi, z + s * (o + e * 2), x + c * o, -3.4, z + s * o, Math.atan2(-e * c, -e * s), hi + 3.4, 7.4]); } }          // the two sides of the gap
   L.push((() => { const [x, z] = at(STREET.deg, STREET.tunnel - 2.6), [a, b] = at(STREET.deg, STREET.tunnel + 2); return [a, 21, b, x, 3.6, z, -STREET.deg * DEG, 17, 13]; })());
   row(98, 132, 25, -4, 8.5, 8, 3); row(-132, -100, 25, -4, 9, 8, 3); row(100, 136, 40, 3, 15, 11, 4); row(-136, -100, 40, 3, 16, 11, 4);
+  // the hollow behind the last house: its own walls, looking inward. The big ones that hung over it make room (same place in the list, so cliffsBack.js stays right)
+  { const [cx, cz] = HOLLOW.heart, wall = (x, z, look, wide, hi, lo = HOLLOW.h - 1.6) => { const w = look * DEG, s = Math.sin(w), c = Math.cos(w); return [x - s * 1.4, hi, z - c * 1.4, x, lo, z, w, hi - lo, wide]; }, around = (a, r, wide, hi) => wall(cx + Math.sin(a * DEG) * r, cz + Math.cos(a * DEG) * r, a + 180, wide, hi);
+    const N = [around(0, 6, 8, 25), around(60, 5.7, 7, 21), around(-60, 5.9, 7.4, 23), around(112, 5.4, 5.6, 18), around(-116, 5.6, 6, 19), wall(-62.7, 21, 180, 4.6, 18), wall(-54.7, 21.6, 180, 4.6, 17), wall(-61.8, 22.4, 90, 4.2, 18), wall(-55.6, 22.6, -90, 4.2, 17)];
+    L.forEach((q, i) => { if (q[4] > U.h + 1 && Math.hypot(q[3] - cx, q[5] - cz) < 7) L[i] = N.shift(); }); L.push(...N); }
   return L;
 }
 export const CLIFFS = build();

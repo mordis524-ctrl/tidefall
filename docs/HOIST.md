@@ -16,9 +16,19 @@ Three steps around a harbor: quay (forge, Marge's store, boatyard, two jetties, 
 
 ## The end of the village, roofs, doors (after his first walk, Dec 28)
 - **What is solid:** the cliffs exactly as drawn (js/data/land/hoist/cliffs.js, one list for the picture and the rules) and everything outside of what one reaches on foot from the gate (js/land/hoist/edge.js, `H.fence`). The sea is behind it.
-- **Roofs:** js/land/roofs.js reads their shape once behind the loading screen. js/openCamera/jump.js `onRoof`. **Doors:** js/house/doors.js.
+- **Roofs:** js/land/roofs.js reads their shape once behind the loading screen. js/openCamera/jump.js `onRoof`. **Doors:** js/house/doors.js (how they behave now: next chapter).
 - **After moving a house or a cliff:** `node tools/open/hoistRock.mjs` (moves cliffs out of houses, writes cliffsBack.js), then `node tools/open/hoistWalls.mjs` (830 runs and jumps, must say all good; SOFT=1, HOUR=22).
 - **Weak:** no attack on a roof. From far off the end of the market in the west one lands behind the boathouse and slides out slowly.
+
+## After his second walk (Dec 29)
+- **The water:** he just stops, on foot and in the air. `H.brink` in js/land/hoist/edge.js, asked by js/openCamera/jump.js. **Any land by the water gets it:** give its H a `brink(x, z)`. `H.bar(x, z, y, floor)` = shut at the height of a body (the red rope, `barsOf` in town.js, and the drawn hillside).
+- **Docks:** a bridge with `dock: true` (js/land/heights.js) has rails on three sides. `onDock` in the zone file keeps him from shaking in its corners.
+- **Never shot up again:** whoever comes down inside something tall stays down (`LIFT` in jump.js, for every land).
+- **Doors:** stand open while he is outside, shut once he is in, open again when he walks up to one from inside (js/house/doors.js, for every house with real doors). The lanterns stay as decoration.
+- **Baskets:** three ropes end at a house now, at an open window or a balcony (`home`, `hook`, `window` in LINES, drawn by js/land/hoist/baskets.js). After moving a house, a line or a lamp string: `node tools/open/hoistBaskets.mjs`.
+- **The hollow, a secret:** behind the last house of the upper street in the west a cleft leads into the hill, with a chest at its end (`HOLLOW` in shape.js, its walls in cliffs.js, chests.js). Nobody points at it. His idea for later, not before the demo: tunnels under the village (a sewer) with something to fight.
+- **Checks:** hoistWalls.mjs (now also water, docks, rope, hillside), hoistDoors.mjs, hoistBaskets.mjs.
+- **Seen, his call:** Patty's and Marge's walls look flatter than ChatGPT's homes beside them.
 
 ## His small pieces (switch `hoistPieces`, on in the demo)
 ChatGPT's sculpts, put in on Dec 28: big wheel, rope basket (four lines), fish, food and sea stall, flower tubs A, B and C (eleven of them beside doors). **9 out of 10 in the game.** 14 MB became 1 MB, no triangle was taken away (25,652 for all eight), four drawings more than the stand-ins.
