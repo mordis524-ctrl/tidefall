@@ -3,15 +3,12 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 
 The live game asks for the password first.
 
-<<<<<<< HEAD
 ## Nolan, the main hero (Dec 29), newest
 Switch `nolan`, off for everybody. docs/NOLAN.md. The Warrior's moves and numbers, every weapon in the Bag.
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|
 | **Nolan on Halfstorm** | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=14&noarrival&new=nearAll,packHits,lowBlade,newBellwake,nolan&gear=all&fps | 1. Is that Nolan, from behind and from the front? 2. Run, dodge, jump: does anything pass through him? 3. Do knot, front hair and collar move right? 4. Are the colors right in the game's light? 5. FPS? | 8.5 | |
 
-## The new Drowned Captain (Dec 29)
-=======
 ## ChatGPT's ten swords (Dec 29, afternoon), newest
 All ten are the first ones in the Bag (I). They never drop.
 | What | Link | Questions | Claude's score | His answer |
@@ -19,7 +16,6 @@ All ten are the first ones in the Bag (I). They never drop.
 | **Try each one: stand, run, fight** | https://mordis524-ctrl.github.io/tidefall/?play&zone=bloomland&lvl=14&new=nearAll,packHits,lowBlade,stillWater&noarrival&gear=all&fps | 1. Which ones stay? 2. Drillhead: too big in front of you? 3. Unpaid Toll: redo it? 4. Do they sit right in his hand? | 7.5 to 9 | |
 
 ## The new Drowned Captain (Dec 29), newest
->>>>>>> origin/main
 Switch `newCaptain`, off for everybody. docs/NEWCAPTAIN.md. Same fight, new looks and moves.
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|
@@ -37,6 +33,7 @@ Switch `homeIsland`. docs/NORTHLAND.md. Empty on purpose: no enemies, no words, 
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|
 | **Nolan's island** | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&new=nearAll,packHits,lowBlade,homeIsland&fps | 1. Is the size right? 2. Climb the lighthouse: does it feel good, up and down? 3. Is the long sand worth the walk? 4. FPS? | 8.5 | |
+| **The new old walls and steps** (Dec 29, afternoon) | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&new=nearAll,packHits,lowBlade,homeIsland&fps&spot=home | 1. Do they look like real broken stone? 2. Is the broken arch on the hill good there? 3. Can you get through one anywhere? | 8.5 | |
 
 ## Hoist after his first walk (Dec 29)
 | What | Link | Questions | Claude's score | His answer |

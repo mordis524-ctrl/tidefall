@@ -8,6 +8,14 @@
 - **Checked by script:** 7, 6, 5, 3, 2, 1 candles at the right health, one left in his end, the entrance in pictures, no errors.
 - **Not checked:** a person, real FPS.
 - **Next:** his Flow clips cut together and put before the salute; in a new chat his new attacks, moves, end and pillars (board in docs/ONE_WORLD.md).
+## 2026-12-29 (2 pm) - Claude (Opus 5.6): new old walls and steps on the home island, on main, off (`homeIsland`)
+- **His go.** ChatGPT sculpted OldWall_A to F and OldStep_A to C again: broken masonry instead of boulders. Originals on branch `originals`, startisland/northland/ (same names, replaced).
+- **In the game:** same places and sizes. Fewer arches, half the walls mirrored, cream edges no longer washed out, solid shapes measured on the new pieces. docs/NORTHLAND.md, "Weak" says where.
+- **Checked by script:** every way on foot, 690 runs at the walls: on foot nobody gets inside, nobody gets stuck; no errors; built too late 4, the Bag's, as before. Heaviest view +3%, the end of the long sand +15%.
+- **Not checked:** a person, a controller, real FPS.
+- **Weak:** who jumps onto a wall slides off through the stone, an old rule of js/openCamera/jump.js for every rock.
+- **Repaired:** docs/TEST_LINKS.md had a half finished merge at the top.
+- **Next:** his walk, then step 2 of the island.
 ## 2026-12-29 (midday) - Claude (Opus 5.6): Nolan, the main hero, on main, off (`nolan`)
 - **His go:** finish Nolan's locked-in model in Blender, rig him, put him in the game. docs/NOLAN.md says what is where.
 - **In:** knot, cream lock into the knot, sea-green eyes, 30,388 triangles, 1.75 m, the heroes' 52 bones with fingers, joints for knot, front hair and the tall collar, an empty spot for the lantern on his left hip. He uses the Warrior's moves, fitted to his body.

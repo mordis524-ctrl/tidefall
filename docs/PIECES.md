@@ -245,15 +245,15 @@ Folder: `assets/models/blender/northland/`. Load by name with js/land/northland/
 | BlankBoard | 0.6 x 0.1 x 0.6 | 252 |  | northland.glb |
 | LookoutPost | 2.7 x 3.2 x 5.7 | 2,108 |  | northland.glb |
 | OldRing | 4.0 x 0.8 x 1.5 | 1,636 | own | northland.glb |
-| OldStep_A | 2.1 x 1.5 x 0.4 | 1,146 | own | northland.glb |
-| OldStep_B | 2.9 x 1.6 x 0.5 | 1,268 | own | northland.glb |
-| OldStep_C | 3.4 x 1.8 x 0.6 | 1,390 | own | northland.glb |
-| OldWall_A | 1.5 x 1.1 x 1.1 | 1,026 | own | northland.glb |
-| OldWall_B | 2.4 x 1.4 x 1.8 | 1,242 | own | northland.glb |
-| OldWall_C | 3.0 x 1.7 x 1.4 | 1,148 | own | northland.glb |
-| OldWall_D | 3.7 x 1.9 x 2.5 | 1,542 | own | northland.glb |
-| OldWall_E | 4.9 x 2.4 x 2.4 | 1,542 | own | northland.glb |
-| OldWall_F | 6.0 x 2.7 x 3.3 | 1,664 | own | northland.glb |
+| OldStep_A | 2.1 x 1.5 x 0.4 | 1,420 | own | northland.glb |
+| OldStep_B | 2.9 x 1.6 x 0.5 | 1,248 | own | northland.glb |
+| OldStep_C | 3.4 x 1.8 x 0.6 | 1,420 | own | northland.glb |
+| OldWall_A | 1.5 x 1.1 x 1.1 | 2,050 | own | northland.glb |
+| OldWall_B | 2.4 x 1.4 x 1.8 | 2,750 | own | northland.glb |
+| OldWall_C | 3.0 x 1.7 x 1.4 | 2,910 | own | northland.glb |
+| OldWall_D | 3.7 x 1.9 x 2.5 | 3,350 | own | northland.glb |
+| OldWall_E | 4.9 x 2.4 x 2.4 | 3,440 | own | northland.glb |
+| OldWall_F | 6.0 x 2.7 x 3.3 | 3,460 | own | northland.glb |
 | Raft_Half | 3.4 x 2.6 x 0.8 | 2,722 |  | northland.glb |
 | Raft_Done | 3.4 x 2.6 x 2.9 | 3,368 |  | northland.glb |
 | Raft_Broken | 4.6 x 5.1 x 2.2 | 3,228 |  | northland.glb |

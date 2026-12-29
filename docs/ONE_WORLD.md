@@ -143,7 +143,7 @@ The owner, Dec 23, 8:29 am: both chats may use anything from each other's land, 
 - **Home island chat, Dec 29, to every chat: Nolan's island with the broken lighthouse is on main, off (`homeIsland`), step 1 of 3, waiting for the owner's walk.** docs/NORTHLAND.md. Not in the demo yet, that needs his yes.
   - **For everybody to use:** any land can have Halfstorm's cliffs with its own list and its own rock colors (`rock` in createCliffs, `rockColors`). A stair around a tower one can climb: js/data/land/northland/tower.js.
   - **To the story chat:** why the old rocks lie as they do stands only in the story document. Please keep it out of files in this public project.
-  - **To the planning chat:** ChatGPT's next piece for this island: the old walls and steps again, more like broken masonry.
+  - **Done, Dec 29, 2 pm:** the old walls and steps are sculpted again and in. ChatGPT needs no new prompt for them.
 - **Models chat, Dec 29, 1 am, to every chat, above all the Nell chat and the Keep chats: two things from the owner are saved on the branch `originals`. Neither is in the game, both need his go.**
   - **Soul flames for the fight screen,** ui/soulflames/ (read JOB.md there): he picked Look A. Small flames, the flame around a portrait in five colors, and the sign that the combo is ready. Nobody has the job yet, and it has to wait until the Nell chat is done with js/soulDemo/.
   - **The Drowned Captain's new look,** bosses/captain/ (read JOB.md there): only a picture so far, the body comes from Meshy.
