@@ -6,7 +6,17 @@
 Old, don't build with these:
 - `nolan_front_picture.png` and `nolan_meshy_1.glb`: his first picture and Meshy model. The owner does not like the hair ("a flock of seagulls", "an 80s rock band" from the side).
 
-**State (Dec 29):** **`nolan_meshy_3.glb` is Nolan, locked in by the owner.** No new Meshy model. The hair in back gets finished in Blender, for no credits. Not rigged. 1,061,616 triangles, so it has to be slimmed down (the other heroes have about 30,000).
+**State (Dec 29, 1:30 am): part 1 (hair, model, slimming, dye areas) is built and WAITS FOR THE OWNER'S YES. Not rigged, not in the game.** `part1/nolan_part1_check.png` shows him next to the two pictures.
+- `part1/nolan_low.glb`: 29,828 triangles, 1.75 m tall, feet on the ground, front = +z, A-pose, no bones. Two objects: `body` and `knot` (bun, hair tie, loose ends), so the knot can have its own joint.
+- `part1/nolan_dye.png`: red = blue cloth, green = rope trim and rope belt, blue = brass buckles. `part1/nolan_dye_lining.png`: gold lining and cuff. The game's dye shader (js/looks/dye.js) knows three zones, the lining needs a fourth. The two patches and the shoulder stitches are in no zone on purpose.
+- `part1/scripts/`: how it was made, from nolan_meshy_3.glb. Order: load, classify, edit (lock, clean-up), slim, uvbake (needs knot), dye, final, pack. All in one folder with src/ beside them. Needs bpy, trimesh, embreex, pymeshlab (apt: libopengl0), xatlas, scipy, Pillow, matplotlib.
+- The knot stands 2.1 cm clear of the collar. When he looks up it can still meet it: part 2 has to test that.
+- The loose front strands are still one piece with the hair at their roots, but hang free of the face, so joints can move them without a cut.
+- Small things left: tiny dark specks where hair and collar meet in front, gold edge under the boot cuffs (came with the Meshy model).
+
+**Part 2 (after his yes):** rig, see Rules below, then the game behind a switch that is off.
+
+**Before (Dec 29):** **`nolan_meshy_3.glb` is Nolan, locked in by the owner.** No new Meshy model. The hair in back gets finished in Blender, for no credits. Not rigged. 1,061,616 triangles, so it has to be slimmed down (the other heroes have about 30,000).
 - Good: face, side of the head, collar, coat, arms, pants, boots. The back of the coat is plain.
 - Missing on the hair, compared with `nolan_v2_back.png`: the low knot, and the cream lock, which stops at his temple and has to run back into the knot.
 - An earlier Smart Topology try (Dec 29, only on his Meshy account, "Rogue Tide Adventurer") is worse: hook-shaped front lock, angry face, no knot.
