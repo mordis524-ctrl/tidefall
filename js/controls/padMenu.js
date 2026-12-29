@@ -144,6 +144,7 @@ export function createPadMenu({ sfx = () => {} } = {}) {
     window, get on() { return !!win; }, get cur() { return cur; }, get carrying() { return !!carry; }, layer, set pic(f) { pic = f; },
     say(text, seconds = 5) { note.textContent = text; note.hidden = !text; noteT = seconds; lift(host); },
     rest() { if (win) { leaveAll(); win = root = cur = last = null; ring.hidden = legend.hidden = true; legendKey = ''; } },
+    redraw() { legendKey = ''; },          // the signs changed
     // once a frame, also without a window: the word to the player leaves
     tick(dt) { if (noteT > 0 && (noteT -= dt) <= 0) note.hidden = true; },
     step(w, s, dt, now, scene) {

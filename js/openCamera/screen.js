@@ -3,7 +3,7 @@ import { CAMERA as C, KEYS, PAD, SAVED, SETTINGS, WORDS } from '../data/openCame
 import { createButtons, keyWord, of, real } from './buttons.js';
 import { padKeys } from '../controls/scheme.js';
 import { PAD_KEEP } from '../controls/pad.js';
-import { padIcon } from '../ui/padIcons.js';
+import { brand, padIcon } from '../ui/padIcons.js';
 import { peace } from '../places/calm.js';
 
 const $ = id => document.getElementById(id), el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
@@ -45,14 +45,14 @@ export function createScreen(O) {
   let seen = 0; const keys = el('div'); keys.id = 'ocKeys'; keys.style.transition = 'opacity .8s'; document.body.append(keys); let shown = '';
   const row = (pic, word, on) => { const d = el('div', on ? 'on' : ''); d.innerHTML = pic; d.append(el('span', '', word)); return d; };
   function buttons() {
-    const pad = !!padKeys(), key = [pad, peace.on, !!G.screens, settings.jump, ...'QWER'.split('').map(k => G.kit[k]?.name), JSON.stringify(pad ? PAD : KEYS)].join(); if (key === shown) return; shown = key; seen = Math.min(seen, KEYS_FOR - 15); mapped.paint();
+    const pad = !!padKeys(), key = [pad, brand(), peace.on, !!G.screens, settings.jump, ...'QWER'.split('').map(k => G.kit[k]?.name), JSON.stringify(pad ? PAD : KEYS)].join(); if (key === shown) return; shown = key; seen = Math.min(seen, KEYS_FOR - 15); mapped.paint();
     const list = [['light', WORDS.light], ['use', pad && settings.jump && !of(PAD, 'jump') ? WORDS.jumpToo : WORDS.talk], ...'QWER'.split('').map(k => [k, G.kit[k]?.name || '']), ['dodge', WORDS.dash], ['potion', 'Potion'], ...(pad ? [] : [['jump', WORDS.jump], ['lock', WORDS.lock]]), ...(G.screens ? [...(pad ? [['lock', WORDS.lock], ['bag', 'Bag'], ['map', 'Map']] : []), ['show', 'Show everything']] : [])/* SCREENS */].filter(([w]) => of(pad ? PAD : KEYS, w) && !(peace.on && (w === 'light' || w === 'lock' || 'QWER'.includes(w)))/* TOWNCALM: what does nothing here isn't listed */ && (w !== 'jump' || settings.jump));
     keys.replaceChildren(...list.map(([w, word]) => row(G.screens ? G.screens.pic(w) : pad ? padIcon(real(of(PAD, w))) : `<b>${keyWord(of(KEYS, w))}</b>`, word)));
   }
   // ---------- L2 is held: the two big in the corner, and lit in the row at the bottom. Never over him or the ones he fights ----------
   const more = el('div'), cells = []; more.id = 'ocMore'; document.body.append(more); let moreKey = '', shows = false;
   function second() {
-    const on = O.playing && O.hands.holding; if (on !== shows) { shows = on; more.classList.toggle('on', on); document.documentElement.classList.toggle('ocHold', on); for (const [k, what] of Object.entries({ Q: 'Q', W: 'W', E: 'E', R: 'R', S: 'dodge', P: 'potion' })) $('a' + k)?.classList.toggle('ocNow', on && !!of(PAD, what)?.startsWith('more+')); } if (!on) return; const L = Object.keys(PAD).filter(b => b.startsWith('more+')), key = L.map(b => b + PAD[b] + ($('a' + (PAD[b] === 'dodge' ? 'S' : PAD[b] === 'potion' ? 'P' : PAD[b]))?.querySelector('img')?.src)).join();
+    const on = O.playing && O.hands.holding; if (on !== shows) { shows = on; more.classList.toggle('on', on); document.documentElement.classList.toggle('ocHold', on); for (const [k, what] of Object.entries({ Q: 'Q', W: 'W', E: 'E', R: 'R', S: 'dodge', P: 'potion' })) $('a' + k)?.classList.toggle('ocNow', on && !!of(PAD, what)?.startsWith('more+')); } if (!on) return; const L = Object.keys(PAD).filter(b => b.startsWith('more+')), key = L.map(b => b + PAD[b] + ($('a' + (PAD[b] === 'dodge' ? 'S' : PAD[b] === 'potion' ? 'P' : PAD[b]))?.querySelector('img')?.src)).join() + brand();
     if (key !== moreKey) { moreKey = key; cells.length = 0; more.replaceChildren(...L.map(b => { const what = PAD[b], d = el('div'), pic = el('i'), src = $('a' + (what === 'dodge' ? 'S' : what === 'potion' ? 'P' : what))?.querySelector('img')?.src, wait = el('em'); if (src) { const m = el('img'); m.src = src; m.alt = ''; pic.append(m); } pic.insertAdjacentHTML('beforeend', padIcon(b.slice(5))); pic.append(wait); d.append(pic, el('span', '', G.kit[what]?.name || (what === 'dodge' ? WORDS.dash : 'Potion'))); cells.push({ what, d, wait }); return d; })); }
     for (const c of cells) { const left = O.st.cd[c.what === 'dodge' ? 'S' : c.what] || 0; c.d.classList.toggle('wait', left > 0); const t = left > 0 ? String(Math.ceil(left)) : ''; if (c.wait.textContent !== t) c.wait.textContent = t; }
   }

@@ -18,6 +18,8 @@ html.padOn :is(button,input,select,[tabindex]):focus{outline:none!important}
 #padLegend span{display:flex;align-items:center;gap:max(6px,calc(10*var(--u)))}#padLegend .tight{margin-right:calc(-20*var(--u))}
 #padLegend i{display:flex}#padLegend .pad-ic{width:max(24px,calc(38*var(--u)));height:max(24px,calc(38*var(--u)))}
 .pad-ic{display:block;overflow:visible}
+.ocTip .pad-ic{display:inline-block;width:1.8em;height:1.8em;vertical-align:middle}
+#padSigns{margin-top:6px}#padSigns button[aria-pressed=false]{opacity:.6}
 
 /* a word to the player */
 #padNote{position:absolute;left:50%;top:max(16px,calc(30*var(--u)));transform:translateX(-50%);max-width:80vw;padding:max(9px,calc(14*var(--u))) max(20px,calc(34*var(--u)));border-radius:99px;background:linear-gradient(#15477aee,#0b2442f2);box-shadow:0 0 0 max(2px,calc(3*var(--u))) #a8fff2,0 0 0 max(5px,calc(7*var(--u))) var(--ink);font-size:max(16px,calc(28*var(--u)));text-align:center}
@@ -29,6 +31,7 @@ html.padOn #inv .stFoot .stHint{visibility:hidden}
 #padBox{display:grid;gap:6px}#padBox [hidden]{display:none!important}
 #settings #padList{grid-template-columns:1fr 1fr;column-gap:36px}#settings #padList div{display:flex;justify-content:space-between;gap:12px}#settings #padList b{white-space:nowrap}
 
+html.padOn #settings :is(#keyList,#padList) div{min-height:1.8em;align-items:center}
 html.padOn #settings #keyList b,#settings #padList b{font-size:1.35em;line-height:.9}
 
 /* ability bar: the pictures sit where the letters sat, a little bigger */

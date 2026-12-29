@@ -19,6 +19,16 @@ The owner's plan of Dec 27, 2026: is it fun to fight with two souls at your side
 
 **Not built yet, his order:** step 2 = a second power for each soul (one a heal or a shield), a personality (Protector, Fighter, Careful) and up to three rules like "heal me below 30%". After that the choice of two versions when an ability levels up. The butterfly needs another button than L1 if these buttons go into the whole game.
 
+## His second playtest (Dec 28, 7:24 pm), and the screen he can read, built the same night
+**What he said:** pretty fun, but he couldn't tell what the button pictures meant and what was important. He approved a list of six; all of it is built and waits for his next try. **The fight itself is untouched** (no number, no enemy, no move).
+- **Why the pictures were black:** each took its color from a `url(#paint)`, and all with the same id. The first one on the page was hidden, so every other one turned black. The signs now have flat colors only. Never bring ids back.
+- **Signs** (js/ui/padIcons.js, the whole game): triangle, circle, X, square, L1, R1, L2, R2, L3, R3, a cross with one big arrow. Xbox: Y, B, A, X, LB, RB, LT, RT. By the controller's name; unknown = PlayStation. Settings, "Button signs", for programs that make one look like the other. In words: the same signs as a font.
+- **The screen** (hud.js): right the diamond, left the cross with the orders and the potion, over them L2/L1 with Nell and R2/R1 with Wick. The places ask PAD what stands on them, so a changed button moves along. Keyboard: same places, with keys.
+- **Words, places, lesson:** `SAYS`, `SPOTS`, `LESSON` in js/data/soulDemo.js.
+- **Bright and dim:** an ability needs a gem (a mark), an ultimate a full ring, the potion a wound. Both rings full = a big L1 + R1 at the top, lightning between the two.
+- **Lesson** (lesson.js): three hits, an ability, an order, a dodge, the combo. It only watches; the fight goes on. Skip: the small button at the upper left (T on the keyboard). Once done or skipped it stays away (`tf_soul_lesson`); the board at the end has "Show the lesson again".
+- **Claude's picks:** the marks are called gems, the up order is "Attack with me" (Square is Attack already), the lesson waits for full rings instead of giving them away.
+
 ## Nell's own body (Dec 28)
 **The owner:** Nell is the first soul players ever get. A strong young boat rower who drowned in the flood a hundred years ago, and she wears the wave that drowned her as a cape. Brave, stubborn, warm. Real colors, no blue ghost.
 - **Body:** his Meshy model (branch `originals`, souls/nell/, never on main) on the heroes' 52 bones plus two for the rope end, 29,725 triangles, one 2048 picture. With the oar 2.1 MB. The oar's paint is cut out of his picture.
@@ -39,12 +49,13 @@ The owner's plan of Dec 27, 2026: is it fun to fight with two souls at your side
 | The place, the buttons, how the fight goes | js/soulDemo/index.js (js/game/start.js makes it as `G.vale`), js/zones/soulArena.js (the Lighthouse Crab's beach in evening light) |
 | The rings, the marks and the two bumpers, pure rules | js/soulDemo/meters.js |
 | His three abilities | hero.js |
-| The lightning when the combo is ready | sign.js (world), hud.js `spark` (screen) |
+| The lightning when the combo is ready | sign.js (world), hud.js `spark` (screen, from the big L1 to the big R1) |
 | Wave Push, Golden Ray, Tidal Surge, Beacon, Safe Harbor | powers.js (what they do), looks.js (their shapes) |
 | Nell and Wick, how they fight | souls.js. Wick is still a stand-in out of the free people pack |
 | Nell's body, paint, wave, water of the oar | soulBody.js, soulPaint.js, nellWave.js, strokes.js, numbers in js/data/soulBodies.js |
 | Crabs and ogre | foes.js. Barrel crab, and the Frost Troll's body in summer colors with a new shield |
-| Rings, buttons, the board at the end | hud.js |
+| Rings, buttons, the big L1 + R1, the board at the end | hud.js |
+| The lesson of the first fight | lesson.js |
 
 Shared files, tagged `SOULDEMO`, nothing changes without the switch: js/openCamera/hands.js and buttons.js (one line each), js/data/openCamera.js, js/world.js, js/game/start.js, js/data/newLooks.js. **His swings, his dodge and the camera are untouched.**
 

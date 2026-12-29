@@ -3,7 +3,14 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 
 The live game asks for the password first.
 
-## THE DEMO, start to finish (Dec 28), newest
+## The soul fight with a screen he can read (Dec 28, late), newest
+Switch `soulDemo`, only in its arena. docs/SOUL_DEMO.md, "His second playtest".
+
+| What | Link | Ask him | Claude's score | His answer |
+|---|---|---|---|---|
+| **The soul fight, with the lesson** | https://mordis524-ctrl.github.io/tidefall/?play&zone=soulArena&lvl=10&new=soulDemo&fps | 1. Can he read every button at a glance? 2. Did the lesson tell him what matters, too fast or too slow? 3. Does the screen take too much room? | signs 9, screen 8.5, lesson 8.5 | |
+
+## THE DEMO, start to finish (Dec 28)
 Switch `evershore`, off for everybody, its own address and its own heroes. docs/EVERSHORE.md.
 
 | What | Link | Ask him | Claude's score | His answer |

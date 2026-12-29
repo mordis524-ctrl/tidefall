@@ -100,12 +100,36 @@ export const CLEAR = { giant: .78, harbor: .95, small: .92, warned: .62 };      
 export const COLORS = { sea: ['#0a4f8c', '#2fb7d9', '#e6ffff'], gold: ['#c4761a', '#ffc64a', '#fff6d0'], light: '#ffd873', hero: ['#2a1050', '#b06bff', '#ffffff'], sand: ['#e6c9a0', '#b98f6a', '#7d5a58'], warn: { ink: '#1a1230', danger: '#ff4a3c', edge: '#ffd2a0', safe: '#4ad0b0', safeEdge: '#c9fff0', bed: .42 } };
 
 // ---------- the buttons (the owner's list, Dec 27, 9:12 pm) ----------
-export const KEYS = { Mouse0: 'light', Mouse1: 'lock', Mouse2: 'leap', KeyE: 'dash', KeyQ: 'hang', Space: 'jump', ShiftLeft: 'dodge', Digit1: 'nellUlt', Digit2: 'wickUlt', Digit3: 'combo', KeyF: 'potion', KeyZ: 'attack', KeyX: 'guard', KeyC: 'back' };
-export const PAD = { west: 'light', south: 'jump', east: 'dodge', north: 'leap', r2: 'dash', l2: 'hang', l1: 'nellUlt', r1: 'wickUlt', r3: 'lock', l3: 'zoom', up: 'attack', left: 'guard', right: 'back', down: 'potion', start: 'pause' };
+export const KEYS = { Mouse0: 'light', Mouse1: 'lock', Mouse2: 'leap', KeyE: 'dash', KeyQ: 'hang', Space: 'jump', ShiftLeft: 'dodge', Digit1: 'nellUlt', Digit2: 'wickUlt', Digit3: 'combo', KeyF: 'potion', KeyZ: 'attack', KeyX: 'guard', KeyC: 'back', KeyT: 'skip' };
+export const PAD = { west: 'light', south: 'jump', east: 'dodge', north: 'leap', r2: 'dash', l2: 'hang', l1: 'nellUlt', r1: 'wickUlt', r3: 'lock', l3: 'zoom', up: 'attack', left: 'guard', right: 'back', down: 'potion', start: 'pause', select: 'skip' };          // skip = the lesson of the first fight, nothing else
 export const ACTIONS = [['light', 'Attack'], ['leap', HERO.leap.name], ['dash', HERO.dash.name], ['hang', HERO.hang.name], ['nellUlt', 'Nell: Tidal Surge'], ['wickUlt', 'Wick: Beacon'], ['combo', 'Safe Harbor', 'keys'], ['attack', 'Souls: attack my target'], ['guard', 'Souls: guard me'], ['back', 'Souls: back off'], ['dodge', 'Dash'], ['jump', 'Jump'], ['potion', 'Potion'], ['lock', 'Lock on to an enemy'], ['zoom', 'Camera distance', 'pad']];
 
 export const WORDS = {
   start: 'Here they come', ogre: 'Grubbart', shield: `${HERO.leap.name} smashes his shield`, cracked: 'Crack!', broken: 'Shield broken!', again: 'He has a new shield', full: 'Both rings are full',
   won: 'You won', lost: 'You fell', button: 'Fight again', time: 'Time', you: 'Your damage', souls: 'Nell and Wick', potion: 'Potion', combo: 'Safe Harbor',
-  setOff: 'Set them off', orders: 'Nell and Wick', attack: 'Attack', guard: 'Guard me', back: 'Back off',
+  setOff: 'Set them off', setOffSay: 'Press again: all three hit', gems: 'Each ability costs one gem', orders: 'Nell and Wick', attack: 'Attack', guard: 'Guard me', back: 'Back off',
+};
+
+// ---------- the fight screen: what each button does, in a few plain words (the owner, Dec 28) ----------
+export const SAYS = {
+  light: ['Attack', 'Hits fill gems'], leap: [HERO.leap.name, 'Jump up and smash the ground'], dash: [HERO.dash.name, 'Dash through them all'], hang: [HERO.hang.name, 'Three cuts wait in the air'],
+  dodge: ['Dodge', 'Get out of the red'], jump: ['Jump', 'Hit from the air'], potion: ['Potion', 'Drink it to heal'],
+  attack: ['Attack with me', 'Souls hit your target'], guard: ['Guard me', 'Souls protect you'], back: ['Back off', 'Souls rest and heal'],
+  nellUlt: [SOULS.nell.ultimate.name, 'Nell sends a giant wave'], wickUlt: [SOULS.wick.ultimate.name, 'Wick burns them with light'], combo: [ULTIMATES.harbor.name, 'Press both: Nell and Wick strike together'], comboKey: 'Nell and Wick strike together',
+};
+// the places on the screen, the same as on the controller. With keyboard and mouse everything stays where it is, and the keys stand there instead
+export const SPOTS = { left: { shoulder: ['l2', 'l1'], cross: ['up', 'left', 'right', 'down'] }, right: { shoulder: ['r2', 'r1'], cross: ['north', 'west', 'east', 'south'] } };
+
+// ---------- the short lesson of the first fight. {light} = the sign of the button that does it. The fight goes on all the while, nothing in it is changed ----------
+// done: hits = so many blows that land, ability = one of the three, order = any order, dodge, combo
+export const LESSON = {
+  saved: 'tf_soul_lesson', wait: 1.7, good: .8, bye: 2.4,          // seconds after the first crabs come, how long it stays green, and the last word
+  steps: [
+    { done: 'hits', times: 3, text: '{light} Hit the enemies', more: 'Your hits fill the purple gems.' },
+    { done: 'ability', text: '{leap} {dash} {hang} Use an ability', more: 'Each one costs one purple gem. Hit again to get gems back.' },
+    { done: 'order', text: '{attack} {guard} {back} Give Nell and Wick an order', more: '{attack} attack with me   {guard} guard me   {back} rest and heal' },
+    { done: 'dodge', text: '{dodge} Dodge', more: 'Red on the ground means a blow is coming. Get out of it in time.' },
+    { done: 'combo', text: 'Fill the rings around Nell and Wick', more: 'Every hit fills both. When they are full, press {combo} together.', moreKey: 'Every hit fills both. When they are full, press {combo}.' },
+  ],
+  end: 'That’s it. You know it all!', skip: '{skip} Skip the lesson', skipPad: '{skip} Skip the lesson (small button, upper left)', again: 'Show the lesson again',
 };

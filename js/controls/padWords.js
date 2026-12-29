@@ -29,13 +29,17 @@ export function padHelp({ coop = false } = {}) {
 }
 
 // Settings: rumble on or off, and the controller's list while the mouse is in use. Comes when a controller has been touched once.
-export function padSettings({ rumble, setRumble, canRumble, inUse, help }) {
+export function padSettings({ rumble, setRumble, canRumble, inUse, help, signs, setSigns }) {
   const list = $('keyList'); if (!list) return; let box = $('padBox');
   if (!box) {
     box = document.createElement('div'); box.id = 'padBox'; const name = document.createElement('div'), row = document.createElement('div'), b = document.createElement('button');
-    name.className = 'lbl'; name.textContent = WORDS.settings.title; row.className = 'row'; b.type = 'button'; b.id = 'padRumble'; b.className = 'alt'; b.addEventListener('click', () => { setRumble(!rumble()); padSettings({ rumble, setRumble, canRumble, inUse, help }); });
+    name.className = 'lbl'; name.textContent = WORDS.settings.title; row.className = 'row'; b.type = 'button'; b.id = 'padRumble'; b.className = 'alt'; b.addEventListener('click', () => { setRumble(!rumble()); padSettings({ rumble, setRumble, canRumble, inUse, help, signs, setSigns }); });
     const more = document.createElement('div'); more.className = 'keys'; more.id = 'padList'; row.append(b); box.append(name, row, more); list.after(box);
+    // which signs: by the controller's own name, or as he says (some programs make a PlayStation controller look like an Xbox one)
+    const which = document.createElement('div'), what = document.createElement('div'); what.className = 'lbl'; what.textContent = WORDS.settings.signs; which.className = 'row'; which.id = 'padSigns';
+    for (const [k, word] of Object.entries(WORDS.settings.kinds)) { const c = document.createElement('button'); c.type = 'button'; c.className = 'alt'; c.dataset.kind = k; c.textContent = word; c.addEventListener('click', () => setSigns(k)); which.append(c); } box.append(what, which);
   }
+  for (const c of $('padSigns').children) c.setAttribute('aria-pressed', c.dataset.kind === signs());
   const b = $('padRumble'), on = rumble(); b.textContent = on ? WORDS.settings.on : WORDS.settings.off; b.setAttribute('aria-pressed', on); b.parentNode.hidden = box.firstChild.hidden = !canRumble() && inUse();
   const more = $('padList'); more.hidden = inUse(); box.firstChild.textContent = canRumble() ? WORDS.settings.title : WORDS.settings.list; b.hidden = !canRumble();
   more.replaceChildren(...help().map(([what, keys]) => { const r = document.createElement('div'), a = document.createElement('span'), k = document.createElement('b'); a.textContent = what; k.textContent = keys; r.append(a, k); return r; }));

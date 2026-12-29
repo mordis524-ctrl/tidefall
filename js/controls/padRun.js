@@ -4,7 +4,7 @@
 // puts mouse and keyboard back, with their own words on the screen (padWords.js).
 //   padRun.on   in use right now     padRun.seen   there was one on this page
 import { SHOWN, STICK, WORDS } from '../data/controller.js';
-import { glyph, loadGlyphs, padIcon } from '../ui/padIcons.js';
+import { chooseSigns, glyph, loadGlyphs, onBrand, padIcon, sawPad, signChoice } from '../ui/padIcons.js';
 import { setStick } from './moveKeys.js';
 import { createPad, PAD_KEEP } from './pad.js';
 import { createPadMenu, key } from './padMenu.js';
@@ -20,13 +20,15 @@ const pad = createPad(); let game = null, sfx = () => {};
 const menu = createPadMenu({ sfx: (...a) => sfx(...a) }); menu.pic = b => padIcon(b);
 let on = false, seen = false, last = 0, wordsT = 0, mouseAt = null, mouseT = 0, told = false, fullT = 0;
 
-const labels = { ...Object.fromEntries(['Q', 'W', 'E', 'R', 'S', 'P'].map(k => [k, glyph(SHOWN[k])])) }, help = () => padHelp({ coop: !!game?.coop });
-const settings = () => padSettings({ rumble: () => rumbles, canRumble: () => pad.canRumble, inUse: () => on, help, setRumble(v) { rumbles = v; try { localStorage.setItem(RUMBLE_KEY, v ? '1' : '0'); } catch { /* session only */ } if (v) game?.tryRumble(); } });
+const labels = () => Object.fromEntries(['Q', 'W', 'E', 'R', 'S', 'P'].map(k => [k, glyph(SHOWN[k])])), help = () => padHelp({ coop: !!game?.coop });
+const settings = () => padSettings({ rumble: () => rumbles, canRumble: () => pad.canRumble, inUse: () => on, help, signs: signChoice, setSigns(v) { chooseSigns(v); settings(); }, setRumble(v) { rumbles = v; try { localStorage.setItem(RUMBLE_KEY, v ? '1' : '0'); } catch { /* session only */ } if (v) game?.tryRumble(); } });
 function use(yes) {
   if (yes === on) return; on = yes; root.classList.toggle('padOn', on); mouseAt = null;
-  if (on) { seen = true; loadGlyphs(); setPad({ labels, help }); applyWords(); } else { menu.rest(); setStick(null); setPad(null); restoreWords(); }
+  if (on) { seen = true; loadGlyphs(); setPad({ labels: labels(), help }); applyWords(); } else { menu.rest(); setStick(null); setPad(null); restoreWords(); }
   settings(); game?.used(on);
 }
+// another make of controller, or he chose the other signs in Settings: every sign on the screen is drawn again
+onBrand(() => { menu.redraw(); if (!on) return; restoreWords(); setPad({ labels: labels(), help }); applyWords(); settings(); game?.signs?.(); });
 export const padRun = {
   get on() { return on; }, get seen() { return seen; }, pad, menu,
   rumble(r) { if (on && rumbles && r) pad.rumble(r); },
@@ -51,6 +53,7 @@ function tick() {
   const now = performance.now() / 1000, dt = Math.min(.05, Math.max(0, now - last)); last = now; menu.tick(dt);
   let s = pad.read(now);
   if (!s) { if (on) { use(false); game?.lost(); } return; }
+  sawPad(pad.raw?.id);
   if (!document.hasFocus()) s = neutral(s);                                  // another window is in front: the buttons are not for us
   if (PAD_KEEP.grab) { setStick(null); PAD_KEEP.grab(s); return; }          // OPENCAM
   if (s.busy) PAD_KEEP.last = performance.now();

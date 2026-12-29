@@ -2,6 +2,15 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2026-12-28 (night) - Claude (Opus 5.6): button signs one can read, and a new screen for the soul fight, on main
+- **New, live for everybody with a controller:** big clear signs in the whole game, PlayStation or Xbox by the controller's name, or chosen in Settings. js/ui/padIcons.js, the font is made again. The old ones were black because they shared one paint id.
+- **New, behind `soulDemo`:** the screen has the shape of the controller, plain words under each ability, bright or dim, a big L1 + R1, a lesson of five steps that can be skipped. docs/SOUL_DEMO.md, "His second playtest". The fight is untouched.
+- **Also mended:** with the new camera and a controller, the list under Settings, Controls showed the old game's buttons. The signs on the skill buttons (`newScreens`) are bigger.
+- **Checked** with a pretend DualSense and a pretend Xbox controller, looked at the pictures: arena, Settings, the board, the Dandledown. tools/souls/check.mjs and rules.mjs, tools/pad/rules.mjs: all right.
+- **Not checked:** a real controller, a person, real FPS, adblock.mjs (its module is missing).
+- **Weak:** on a small window the words get small, and a big enemy can stand behind the panels.
+- **Next:** his answers (top of docs/TEST_LINKS.md), then step 2 of the soul fight.
+
 ## 2026-12-28 (evening) - Claude (Opus 5.6): the demo is one game, pier to thank-you, on main, off (`evershore`)
 - **New:** `?evershore`, with saved heroes of its own. Pier, attack, Hoist, the new Keep, the big gate, Hank, the thank-you. Closing the browser and coming back works in every place. docs/EVERSHORE.md.
 - **Also:** jumping in Hoist mended (and nobody dies in the harbor), boss doors and the secrets' chests with the button, a sandbar as the short way home, its own level curve, an Evershore logo in the old letters.
@@ -246,13 +255,3 @@
 - **Weak:** one man's face and one woman's face for everybody, fine from play distance, plain face to face. A long skirt can let a boot through at the back while walking.
 - **Monster pack:** not CC0, left out, don't add it to this public repo.
 - **Next:** his answers (top of docs/TEST_LINKS.md). Then: the village by Bellwake's docks, and the combo he picks goes to the Warrior chat.
-
-## 2026-12-26 (2:15 pm) - Claude (Opus 5.6): the finer Drowned Captain, on main, ON for everybody since 2:25 pm by the owner's word (`captainFine`)
-- **ChatGPT's finer sculpt** of him, his anchor and his lantern: 33,700 triangles in all, was about 12,000. Same bones, same 12 moves and seconds. 1.6 MB, was 1.1. Looks only: his fight for the close camera is still `captainNear`. Not in `nearAll`.
-- **Fixed on top** (source/drowned_captain_near.py, runs from ChatGPT's .blend, the repaired one lies beside it):
-  - The lamp at the front of his ship hung in the air, it has a post now.
-  - **Hair, hands, railings and rope came out gray in the game.** Their colors were 16 stripes, 32 pixels thin, and the small versions of the picture mixed them. Now 16 thick fields with a margin. Blender doesn't show this: **look at every new sculpt in the game.**
-  - The teal of hair, beard and hands is deeper, the game's light washed it out.
-- **Checked in the game:** all 12 moves with anchor and lantern, entrance, two whole fights, death, built.mjs 0 late, no page errors, off = the old one. **Not checked:** two players, adblock.mjs (its module is missing).
-- **Weak:** the gold cuffs still have corners.
-- **His answer:** better than the old one 100%, hair good, FPS no issue, perfect for an early dungeon boss. Small things may come up later. **Next:** Brasscap from ChatGPT.

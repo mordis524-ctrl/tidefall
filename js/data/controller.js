@@ -140,7 +140,7 @@ export const WORDS = {
   full: 'Your browser wants a mouse click or a key for full screen.',
   gate: 'Press a button to begin', skip: 'Press any button to skip',
   board: { title: 'Write it down', name: 'What’s your name?', space: 'Space', erase: 'Erase', big: 'Big letters', small: 'Small letters', surprise: 'Surprise me', done: 'Done' },
-  settings: { title: 'Controller', on: 'Rumble: on', off: 'Rumble: off', list: 'With a controller' },
+  settings: { title: 'Controller', on: 'Rumble: on', off: 'Rumble: off', list: 'With a controller', signs: 'Button signs', kinds: { auto: 'By itself', ps: 'PlayStation', xbox: 'Xbox' } },
 };
 
 // The Controls list in Settings while a controller is in use. [what, buttons]; when = only once that exists for this hero
