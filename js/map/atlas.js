@@ -1,4 +1,5 @@
 import { icon } from '../ui/icons.js';
+import { hide } from '../ui/say.js';   // SPEED
 import {startIsland, style, ink, world } from '../data/worldMap.js';
 import { NEW } from '../data/newLooks.js';   // EVERSHORE
 import { survey, journal, localPins, knownLands } from './explore.js';
@@ -58,10 +59,10 @@ export function createAtlas({zone,arena,dungeon,hero,player,ready,pause}){
     return Math.min((w-margin*2)/(r-l),(h-margin*2)/(b-t));
   }
   map.update=t=>{
-    if(!ready()){mini.hidden=true;return;}
+    if(!ready()){hide(mini,true);return;}
     if(!mini.hidden&&t-last<style.refresh)return;
-    last=t;if(document.documentElement.classList.contains('fs')){mini.hidden=true;read();return;}   // SCREENS: no small map, but what he has explored is still written down
-    mini.hidden=false;read();
+    last=t;if(document.documentElement.classList.contains('fs')){hide(mini,true);read();return;}   // SCREENS: no small map, but what he has explored is still written down
+    hide(mini,false);read();
     const [name,text]=note();
     if(title.textContent!==name)title.textContent=name;
     if(line.textContent!==text)line.textContent=text;

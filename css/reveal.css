@@ -46,10 +46,11 @@ body #treasure.screen button:is(.coffer,.relic):not(#cHair button){
 #treasure .relic{width:min(15vw,25vh);aspect-ratio: .70;perspective:950px;transform:rotate(var(--lean))}
 #treasure .dealing .relic{animation:deal .43s var(--deal) backwards}
 #treasure .many .relic{width:min(11.7vw,18vh)}
-#treasure .spread:has(> :nth-child(6):last-child) .relic,
-#treasure .spread:has(> :nth-child(11)) .relic{width:min(9.8vw,16vh)}
-#treasure .spread:has(> :nth-child(7)):not(:has(> :nth-child(9))) .relic{width:min(13.6vw,19vh)}
-#treasure .spread:has(> :nth-child(13)){overflow:auto;align-content:safe center}
+/* SPEED: `.relic` stands inside :has() on purpose. A :has() that would fit ANY element makes the browser look through the whole page again (3 ms) for every new element anywhere, for example every damage number */
+#treasure .spread:has(> .relic:nth-child(6):last-child) .relic,
+#treasure .spread:has(> .relic:nth-child(11)) .relic{width:min(9.8vw,16vh)}
+#treasure .spread:has(> .relic:nth-child(7)):not(:has(> .relic:nth-child(9))) .relic{width:min(13.6vw,19vh)}
+#treasure .spread:has(> .relic:nth-child(13)){overflow:auto;align-content:safe center}
 #treasure .relic:is(:hover,:focus-visible){transform:translateY(-1.7vh) scale(1.06);z-index:3}
 @keyframes deal{from{transform:translate(var(--origin-x),var(--origin-y)) rotate(-22deg) scale(.12);opacity:0}to{opacity:1}}
 .relic .tilt,.relic .turn,.relic .face{position:absolute;inset:0;border-radius:9% / 6%;transform-style:preserve-3d}

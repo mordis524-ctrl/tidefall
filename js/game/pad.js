@@ -2,6 +2,7 @@
 // enough to use, the trembling in the hands. Reading and menus: js/controls/padRun.js. Rules: js/controls/padAim.js. Numbers: js/data/controller.js.
 // js/game/start.js makes it as G.pad after everything else (null without the switch). Hooks in other files are marked CONTROLLER.
 import { peace } from '../places/calm.js';   // TOWNCALM
+import { hide } from '../ui/say.js';   // SPEED
 import * as THREE from 'three';
 import { $, camera, renderer, scene } from '../core.js';
 import { sfx } from '../audio.js';
@@ -65,7 +66,7 @@ export function createPadPlay() {
       use = best && (best.first || quiet()) ? best : null;
       if (lit !== (use?.loot?.l || null)) { lit?.classList.remove('padNear'); lit = use?.loot?.l || null; lit?.classList.add('padNear'); }
     }
-    line.hidden = !use || !!button(); if (line.hidden) return;
+    hide(line, !use || !!button()); if (line.hidden) return;
     if (use.text + brand() !== said) { said = use.text + brand(); line.innerHTML = G.open ? G.open.useKey/* OPENCAM */ : padIcon(PLAY.south === 'attack' ? 'south' : 'south'); line.append(use.text); }
     v.set(use.x, groundY(use.x, use.z) + raise(use.x, use.z) + (use.up ?? -.1), use.z).project(camera); const w = line.offsetWidth / 2 + 8;
     line.style.transform = `translate(${Math.max(w, Math.min(innerWidth - w, (v.x + 1) / 2 * innerWidth)).toFixed(1)}px,${Math.max(30, Math.min(innerHeight * .74, (1 - v.y) / 2 * innerHeight)).toFixed(1)}px) translate(-50%,${use.up ? '-50%' : '20%'})`;

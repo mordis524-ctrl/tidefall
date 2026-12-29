@@ -5,6 +5,7 @@ import { padKeys } from '../controls/scheme.js';
 import { PAD_KEEP } from '../controls/pad.js';
 import { brand, padIcon } from '../ui/padIcons.js';
 import { peace } from '../places/calm.js';
+import { say } from '../ui/say.js';          // SPEED
 
 const $ = id => document.getElementById(id), el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
 const CSS = `#ocKeys{position:fixed;right:max(14px,2vw);bottom:max(48px,7.5vh);z-index:12;display:grid;grid-template-columns:auto auto;gap:5px 14px;pointer-events:none;color:#f4fffd;font:700 max(14px,min(1.05vw,20px))/1.2 Nunito,system-ui,sans-serif;text-shadow:0 0 4px #07122e,0 1px 3px #07122e,0 0 2px #07122e}
@@ -40,7 +41,7 @@ export function createScreen(O) {
   }
   // does the game see a controller? A sleeping one can't be seen, and nothing told him so
   const seenPad = el('div', 'lbl'); box.append(seenPad); const pads = () => { try { return [...(navigator.getGamepads?.() || [])].filter(Boolean); } catch { return []; } }; let had = pads().length > 0;
-  function lookForPad() { const p = pads(), now = p.length > 0; seenPad.textContent = now ? `Controller found: ${p[0].id.replace(/\s*\(.*$/, '')}. Press any of its buttons to play with it.` : 'No controller found. Press its PS or Xbox button until the light stays on, then any other button.'; if (now !== had) { had = now; game.toast(now ? 'Controller found' : 'The controller went to sleep. Press its PS or Xbox button.'); } PAD_KEEP.on = !!settings.pad && now; }
+  function lookForPad() { const p = pads(), now = p.length > 0; say(seenPad, now ? `Controller found: ${p[0].id.replace(/\s*\(.*$/, '')}. Press any of its buttons to play with it.` : 'No controller found. Press its PS or Xbox button until the light stays on, then any other button.'); if (now !== had) { had = now; game.toast(now ? 'Controller found' : 'The controller went to sleep. Press its PS or Xbox button.'); } PAD_KEEP.on = !!settings.pad && now; }
   // ---------- the buttons ----------
   let seen = 0; const keys = el('div'); keys.id = 'ocKeys'; keys.style.transition = 'opacity .8s'; document.body.append(keys); let shown = '';
   const row = (pic, word, on) => { const d = el('div', on ? 'on' : ''); d.innerHTML = pic; d.append(el('span', '', word)); return d; };

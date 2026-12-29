@@ -30,7 +30,7 @@ export function createThin(O, root) {
   return {
     get far() { return on; }, get mill() { return mill; },
     frame(cam, all) {
-      if (!mill && tries < 4000) { tries++; const m = root.getObjectByName('windmill'); if (m) meet(m); }
+      if (!mill && tries < 4000 && tries++ % 15 === 0) {          /* SPEED: looking through the whole land by name takes half a ms, and most lands have no mill */ const m = root.getObjectByName('windmill'); if (m) meet(m); }
       if (all) for (const o of [...root.children]) if (o.isMesh && (o.name === 'lip' || o.name === 'fords') && !cut.has(o) && o.visible) carve(o);
       if (light) { const d = S.setFromMatrixPosition(mill.matrixWorld).distanceTo(cam.position); if (on ? d < FAR - 4 : d > FAR) light(on = !on); else if (!on) light(false); }
     },

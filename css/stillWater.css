@@ -78,7 +78,7 @@ html.still.nb.glassTide:not(#_#__#___#____#_____#______){--two:min(1,(var(--ts,1
 &.padOn #inv #stats#stats{bottom:calc(var(--Y) + 30*var(--u) + var(--foot))}
 &.padOn #inv #nbMore{left:calc(var(--X) + (50 + (6 + 290*var(--ts,1))*var(--two))*var(--u));bottom:calc(var(--Y) + var(--row) + 46*(1 - var(--two))*var(--u))}
 &.padOn #inv:not(.hubOther) .sheet .heroWin{height:calc((940 - 146*var(--two)*var(--ts,1))*var(--u))}
-&.padOn #inv .weaponCard,&.padOn body #tip.nbDock:has(.nbNums){height:calc((830 - 124*var(--two)*var(--ts,1))*var(--u))}
+&.padOn #inv .weaponCard,&.padOn body #tip.nbDock.nbHas{height:calc((830 - 124*var(--two)*var(--ts,1))*var(--u))}
 &.padOn #inv .tabPage[data-tab=bag]:not([hidden]){height:calc((820 - 60*var(--two)*var(--ts,1))*var(--u))}
 
 /* ---------- numbers: big, what they are under them ---------- */
@@ -95,7 +95,7 @@ html.still.nb.glassTide:not(#_#__#___#____#_____#______){--two:min(1,(var(--ts,1
 & em.same{font-size:var(--t);font-weight:500;color:#a9cbd3}
 
 /* ---------- middle: one weapon, hanging tall. The one he looks at, or else the one in his hand ---------- */
-& #inv .weaponCard,& body #tip.nbDock:has(.nbNums){border:0!important;border-radius:0;background:none;box-shadow:none;text-shadow:0 0 calc(10*var(--u)) #020a10,0 0 calc(20*var(--u)) #020a10;box-sizing:border-box;padding:0;overflow:visible}
+& #inv .weaponCard,& body #tip.nbDock.nbHas{border:0!important;border-radius:0;background:none;box-shadow:none;text-shadow:0 0 calc(10*var(--u)) #020a10,0 0 calc(20*var(--u)) #020a10;box-sizing:border-box;padding:0;overflow:visible}
 & #inv .weaponCard{left:var(--mx);top:calc(var(--Y) + 142*var(--u));width:var(--mw);height:calc((830 - 70*var(--two)*var(--ts,1))*var(--u));max-height:none;grid-template-columns:calc((206 - 40*var(--g))*var(--u)) 1fr;grid-template-rows:auto auto auto auto auto auto auto 1fr;gap:0 calc(26*var(--u));align-items:start;transition:opacity .1s}
 & #inv .weaponCard :is(.wName,.wLine){grid-column:1/-1}
 & #inv .weaponCard .wName{font-size:calc((66 - 6*var(--g))*var(--u));line-height:1.06;font-weight:500;color:#fff!important}
@@ -132,14 +132,14 @@ html.still.nb.glassTide:not(#_#__#___#____#_____#______){--two:min(1,(var(--ts,1
 & #inv .weaponCard.two>*{flex:none}
 & #inv .weaponCard.two .nbNum:first-child b{font-size:calc(var(--t)*1.75)}
 /* the one he looks at takes the same place, so the eye stays where it is */
-& body #tip.nbDock:has(.nbNums){left:calc(50vw - 960*var(--u) + (736 - 96*var(--g))*var(--u))!important;top:calc(50vh - 540*var(--u) + 142*var(--u))!important;bottom:auto!important;width:calc((510 + 96*var(--g))*var(--u));height:calc((830 - 70*var(--two)*var(--ts,1))*var(--u));max-height:none;font-weight:500;line-height:1.25;color:#d5e9ed}
-& body #tip.nbDock[style*="block"]:has(.nbNums){display:grid!important;grid-template-columns:calc((206 - 40*var(--g))*var(--u)) 1fr;grid-template-rows:auto auto auto auto auto auto auto 1fr;column-gap:calc(26*var(--u));align-items:start;align-content:start}
+& body #tip.nbDock.nbHas{left:calc(50vw - 960*var(--u) + (736 - 96*var(--g))*var(--u))!important;top:calc(50vh - 540*var(--u) + 142*var(--u))!important;bottom:auto!important;width:calc((510 + 96*var(--g))*var(--u));height:calc((830 - 70*var(--two)*var(--ts,1))*var(--u));max-height:none;font-weight:500;line-height:1.25;color:#d5e9ed}
+& body #tip.nbDock.nbHas[style*="block"]{display:grid!important;grid-template-columns:calc((206 - 40*var(--g))*var(--u)) 1fr;grid-template-rows:auto auto auto auto auto auto auto 1fr;column-gap:calc(26*var(--u));align-items:start;align-content:start}
 & body.dragging #tip.nbDock{display:none!important}
-& body #tip.nbDock:has(.nbNums)>*{grid-column:2;margin:calc(18*var(--u)) 0 0}
-& body #tip.nbDock:has(.nbNums) .n+.t{grid-column:1/-1;grid-row:2;filter:brightness(1.12);font-weight:500;margin:calc(8*var(--u)) 0 calc((26 - 18*var(--g))*var(--u));font-size:calc(var(--t)*1.14)}
-& body #tip.nbDock:has(.nbNums) .n{grid-column:1/-1;grid-row:1;margin:0;font-size:calc((66 - 6*var(--g))*var(--u));line-height:1.06;font-weight:500;color:#fff!important}
-& body #tip.nbDock:has(.nbNums)>.tip3d{grid-column:1;grid-row:3/span 6;margin:0;float:none}
-& body #tip.nbDock:has(.nbNums)>.itemArt{grid-column:1;grid-row:3/span 6;float:none;width:100%;margin:0}
+& body #tip.nbDock.nbHas>*{grid-column:2;margin:calc(18*var(--u)) 0 0}
+& body #tip.nbDock.nbHas .n+.t{grid-column:1/-1;grid-row:2;filter:brightness(1.12);font-weight:500;margin:calc(8*var(--u)) 0 calc((26 - 18*var(--g))*var(--u));font-size:calc(var(--t)*1.14)}
+& body #tip.nbDock.nbHas .n{grid-column:1/-1;grid-row:1;margin:0;font-size:calc((66 - 6*var(--g))*var(--u));line-height:1.06;font-weight:500;color:#fff!important}
+& body #tip.nbDock.nbHas>.tip3d{grid-column:1;grid-row:3/span 6;margin:0;float:none}
+& body #tip.nbDock.nbHas>.itemArt{grid-column:1;grid-row:3/span 6;float:none;width:100%;margin:0}
 & body #tip.nbDock .nbNums{padding:0;margin-top:calc(26*var(--u))!important}
 & body #tip.nbDock .nbSock{gap:.5em;font-weight:500;color:#d5e9ed;-webkit-text-fill-color:currentColor}
 & body #tip.nbDock .nbSock{align-items:flex-start}
@@ -148,9 +148,9 @@ html.still.nb.glassTide:not(#_#__#___#____#_____#______){--two:min(1,(var(--ts,1
 & body #tip.nbDock .rings i{width:calc(38*var(--u));height:calc(38*var(--u));border-radius:50%;background:url(../assets/ui/still/socket.webp) center/contain no-repeat}
 & body #tip.nbDock .rings i.on{background:radial-gradient(circle at 36% 30%,#ffffffb0,#0000 38%),var(--g);box-shadow:inset 0 0 0 calc(3*var(--u)) #cdeef3,0 0 calc(12*var(--u)) var(--g)}
 & body #tip.nbDock .f{color:#a9cbd3;font-style:italic}
-& body:has(#tip.nbDock[style*="block"] .nbNums):not(.dragging) #inv .weaponCard{opacity:0}
+& body:not(.dragging) #tip.nbDock.nbHas[style*="block"]~#inv .weaponCard{opacity:0}   /* SPEED: never body:has(... [style ...]): then every bar and number that moves anywhere makes the browser look through the whole page again (3 ms) */
 /* a stone's card: small, at the foot of the page, the weapon stays in sight */
-& body #tip.nbDock:not(:has(.nbNums)){left:calc(50vw - 960*var(--u) + (716 - 96*var(--g))*var(--u))!important;bottom:calc(50vh - 540*var(--u) + 84*var(--u));width:calc((540 + 96*var(--g))*var(--u));border:calc(2*var(--u)) solid #8fc4cf88!important;border-radius:calc(26*var(--u));background:#04121bf2;box-shadow:0 calc(10*var(--u)) calc(40*var(--u)) #000a;font-weight:500}
+& body #tip.nbDock:not(.nbHas){left:calc(50vw - 960*var(--u) + (716 - 96*var(--g))*var(--u))!important;bottom:calc(50vh - 540*var(--u) + 84*var(--u));width:calc((540 + 96*var(--g))*var(--u));border:calc(2*var(--u)) solid #8fc4cf88!important;border-radius:calc(26*var(--u));background:#04121bf2;box-shadow:0 calc(10*var(--u)) calc(40*var(--u)) #000a;font-weight:500}
 
 /* ---------- right: what he carries. Everything lies in a pool of its own color ---------- */
 & #inv .packTabs{left:calc(var(--X) + 1290*var(--u));top:calc(var(--Y) + 112*var(--u));width:calc(474*var(--u));justify-content:space-between;gap:0}
@@ -214,8 +214,8 @@ html.still.nb.glassTide:not(#_#__#___#____#_____#______){--two:min(1,(var(--ts,1
 & #wardrobe .aura.aura,& #minionsBody .gtMinions li.li,& #minionsBody .gtMinions li{background:radial-gradient(closest-side,#8fd3dd66,#8fd3dd00) center calc(74*var(--u))/calc(200*var(--u)) calc(64*var(--u)) no-repeat}
 & #minionsBody .gtMinions li:nth-child(n){background-position:center calc(236*var(--u))}
 & #wardrobe .sw button.on{box-shadow:0 0 0 calc(5*var(--u)) #04121b,0 0 0 calc(8*var(--u)) #dffcff}
-& body #tip.nbDock:not(:has(.nbNums)) *{font-weight:500}
-& body #tip.nbDock:not(:has(.nbNums)) .n{font-size:calc(var(--t)*1.4)}
+& body #tip.nbDock:not(.nbHas) *{font-weight:500}
+& body #tip.nbDock:not(.nbHas) .n{font-size:calc(var(--t)*1.4)}
 
 /* ---------- the controller in the Bag: a thin ring, the line of signs on the right ---------- */
 & body:has(#inv.open) #padRing{border:max(1.5px,calc(2.5*var(--u))) solid #dffcff;box-shadow:0 0 calc(26*var(--u)) #8fe3ee55;animation:none}
