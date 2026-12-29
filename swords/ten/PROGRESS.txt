@@ -1,0 +1,27 @@
+Done 10 of 10    |    Next step    None
+Grip Y is in GLB units. Multiply by the listed length for meters. Scores are my visual assessment.
+01  Moon Antler  |  9,500 tris  |  Grip Y -0.306333  |  30.0 cm grip  |  1.65 m  |  8.7/10
+    Moss reads as a leaf cluster at distance. Opened the tine gaps and blended the roots.
+02  Stolen Morning  |  9,448 tris  |  Grip Y -0.322333  |  28.2 cm grip  |  1.65 m  |  8.9/10
+    The door is clearest edge-on. Swung it farther outward so the front view shows the frame.
+03  Unpaid Toll  |  9,872 tris  |  Grip Y -0.316333  |  28.4 cm grip  |  1.65 m  |  8.6/10
+    Rounder coins and stamped rims helped. The relief still disappears at eight meters.
+04  Honey Stinger  |  9,520 tris  |  Grip Y -0.321333  |  28.1 cm grip  |  1.65 m  |  9.0/10
+    The far edge nearly vanishes on grass. Darkened the amber and added a repair band to the left claw.
+05  Lion's Tooth  |  9,294 tris  |  Grip Y -0.336000  |  13.4 cm grip  |  1.10 m  |  8.7/10
+    The puff loses its individual tufts at range. A shorter pommel leaves more hand clearance.
+06  The Carving Knife  |  8,920 tris  |  Grip Y -0.324000  |  17.5 cm grip  |  1.10 m  |  8.6/10
+    The barnacles read well up close but merge into the pommel at range. The prongs carry the silhouette.
+07  Black Petal  |  9,260 tris  |  Grip Y -0.349000  |  16.9 cm grip  |  1.10 m  |  8.8/10
+    The pale seam is narrow at 45 degrees. Curled the petal tips and widened the gaps.
+08  Drillhead  |  9,200 tris  |  Grip Y -0.318333  |  28.1 cm grip  |  1.65 m  |  8.8/10
+    The basalt facets merge at range. Set the amber seam deeper and dented two drill ridges.
+09  Struck Twice  |  9,660 tris  |  Grip Y -0.356000  |  14.1 cm grip  |  1.10 m  |  8.9/10
+    The lightning hides behind the steel edge-on. Its uneven bends stay clear from the other two angles.
+10  Tess's First  |  8,680 tris  |  Grip Y -0.365000  |  14.7 cm grip  |  1.10 m  |  8.7/10
+    The crack fades at range, but the three copper rivets remain distinct.
+
+EightMeters.png shows 0°, 45° and 90° from left to right. The top row uses grass and the lower row uses a cave backdrop.
+The Blender sources use Z up. The GLBs use Y up and face +Z. Grip sits 55 mm below the upper end of each grip at full size.
+Honey has a 4-second looping shape animation. CageDoor and Drill rotate around local Y in the GLB. Each Petal pivots at its base.
+The texture channels are base color, roughness in green and metal in blue, tangent-space normal, and emission.
