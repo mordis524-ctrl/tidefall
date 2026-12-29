@@ -13,5 +13,5 @@ window.raidBot = async skill => {
     if (st.hp < st.maxHp * .4 && st.pots > 0 && Math.random() < dt * 2) { O.hands.press('potion'); log.potions++; } if (d < 2.6 && Math.random() < dt * .3) O.hands.press(['q', 'e', 'f'][0]);
   };
   // n seconds of play without drawing. stop = a phase to stop at
-  window.__run = async (seconds, stop) => { window.__draw = false; for (let i = 0; i < seconds * 30; i++) { window.__bot(1 / 30); window.__pump(1000 / 30); if (stop && R.phase === stop) break; if (i % 90 === 0) await new Promise(q => setTimeout(q)); } return { phase: R.phase, t: +R.t.toFixed(1), wave: R.wave, hp: Math.round(st.hp) + '/' + st.maxHp, up: R.crew.filter(c => c.e && !c.e.dead).map(c => c.kind + ':' + c.state).join(' '), log }; };
+  window.__run = async (seconds, stop) => { window.__draw = false; for (let i = 0; i < seconds * 30; i++) { window.__bot(1 / 30); window.__pump(1000 / 30); if (stop && R.phase === stop) break; if (R.phase === 'film' || R.phase === 'dusk' && R.clip.state === 'loading') await new Promise(q => setTimeout(q, 33));/* the cutscene runs in real time */ else if (i % 90 === 0) await new Promise(q => setTimeout(q)); } return { phase: R.phase, t: +R.t.toFixed(1), wave: R.wave, hp: Math.round(st.hp) + '/' + st.maxHp, up: R.crew.filter(c => c.e && !c.e.dead).map(c => c.kind + ':' + c.state).join(' '), log }; };
 };

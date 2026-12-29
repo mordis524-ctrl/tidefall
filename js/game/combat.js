@@ -26,6 +26,7 @@ import { G, ailment, bareBody, bossScene, IS_TOWN, banner, burst, clearAim, comp
 // kind = hit, burn, poison, storm or frost: bosses shrug off some and hate others (js/data/bossRules.js).
 export function damageEnemy(e,amt,kbFrom,kbForce=0,stun=0,petHit=false,style=null,weight=petHit?'none':'light',kind='hit'){if(e.dead||e.spawn<1||e.entering||e.dying||e.gone/* THE HUSH: nobody is there */)return;if(e.peace&&!struck(e,petHit))return;/* PEACE: helpers leave it alone, a hero's hit wakes its temper */   // BOSS SCENES
   if(e.elite&&elites.blocks(e)){if(coop.on)coop.blocked(e);return;}if(!petHit){souls.onHit(e);minions.heroHit(e);}/* MINIONS: they help on what the hero hits */   // ELITES: Warded blocks the first hits · SOULS: Forge Heat counts hero hits
+  if(e.proof){const word=e.proof(petHit);if(word)num(word,e.g.position,'');return false;}   // RAID: nothing hurts him yet (js/land/newvale/raid/index.js)
   if(kind==='burn')e.ablaze?.();/* BLOOM: hay catches fire (js/land/foes/bloomBrains.js) */const crit=!petHit&&rng()<st.crit+bonus('critChance');let d=petHit?Math.round(amt*(st.petMul||1)):Math.round(amt*Math.max(st.buff>0?(st.buffA||G.kit.R).selfDamageMultiplier??1:1,coop.team?.mul||1/* CO-OP: the friend's War Cry */)*(crit?st.critMul||1.8:1)*R(.9,1.1));/* BALANCE: class crit damage, Summoner pet power */const df=e.def||ENEMIES.sailor;let blocked=false;
   if(e.exposed>0)d=Math.round(d*(e.exposedMul||1.5));   // free-hits window (gold shine)
   if(e.takes)d=Math.max(1,Math.round(d*e.takes));   // LAND: somebody wears the Good Coat
