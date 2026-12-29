@@ -6,7 +6,7 @@
 Old, don't build with these:
 - `nolan_front_picture.png` and `nolan_meshy_1.glb`: his first picture and Meshy model. The owner does not like the hair ("a flock of seagulls", "an 80s rock band" from the side).
 
-**State (Dec 29):** `nolan_meshy_3.glb` is the best model so far, sent by the owner. He has not given his final yes yet. Not rigged. 1,061,616 triangles, so it has to be slimmed down (the other heroes have about 30,000).
+**State (Dec 29):** **`nolan_meshy_3.glb` is Nolan, locked in by the owner.** No new Meshy model. The hair in back gets finished in Blender, for no credits. Not rigged. 1,061,616 triangles, so it has to be slimmed down (the other heroes have about 30,000).
 - Good: face, side of the head, collar, coat, arms, pants, boots. The back of the coat is plain.
 - Missing on the hair, compared with `nolan_v2_back.png`: the low knot, and the cream lock, which stops at his temple and has to run back into the knot.
 - An earlier Smart Topology try (Dec 29, only on his Meshy account, "Rogue Tide Adventurer") is worse: hook-shaped front lock, angry face, no knot.
@@ -19,7 +19,7 @@ Old, don't build with these:
 - His left arm has the sleeve with the gold cuff. His right arm is bare with the wrapped forearm.
 - Height: 1.75 meters.
 
-## To fix after the new model
+## Also to fix
 - Eyes a little more sea-green, less blue.
 - The rope belt is missing in the back picture. It goes all the way around him.
 - The back of the coat stays plain blue, for a symbol.
