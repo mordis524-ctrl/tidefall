@@ -10,6 +10,23 @@
 - **Not checked:** a person, a controller, real FPS.
 - **Next:** his walk (top of docs/TEST_LINKS.md). Then the rest of step 2, the beauty outside.
 
+## 2026-12-29 (evening) - Claude (Opus 5.6): the townsman, one body for many townspeople, on main, not in the game yet
+- **New:** ChatGPT's townsman mended, rigged with the pack people's bones (fingers, blinking, a moving mouth) and taken apart into pieces to wear. Eight men from him, a ninth is one line of data. Lighter from 15 m on. docs/PACKS.md, "The townsman". Test page: https://mordis524-ctrl.github.io/tidefall/townsmen-test.html
+- **Shared file:** js/packs/people.js (the old six look and move as before), four new paint names in js/data/packPeople.js.
+- **Checked:** pictures of standing, arms crossed, walking, talking, waving, hammering, sweeping, sitting, the far version enlarged, 16 random mixes; the village loads without errors and builds as much too late as before (4).
+- **Not checked:** real FPS, a person's eyes, him inside the village.
+- **Found:** townspeople sit about 35 cm too high (js/town/bodies.js), the old ones too. Not touched, waits for the owner.
+- **Corrected the same evening:** beside Nolan in the real village he doesn't match (7 from far, 5.5 close up). Don't swap the village's men. Next: a new body from a picture in Nolan's style, docs/PACKS.md.
+
+## 2026-12-29 (evening, 2) - Claude (Opus 5.6): the dust of a dragged sword hid the hero, live
+- **What he saw:** he nearly vanishes while he drags a two-handed sword. The dust he leaves behind drifts past the camera, and a puff right beside the camera was drawn as wide as the whole picture, pale and shining by itself.
+- **Fixed** (js/looks/drag.js, js/data/drag.js): a puff has a largest size, is darker and shorter, and fades away once it is well in front of him. Smaller sparks. Check: `node tools/heroes/drag-check.mjs`, close behind him: 41 before, 0 now. The dust is faint, `DRAG.dust.opacity` makes it stronger.
+- **Not checked:** a person, real FPS.
+## 2026-12-29 (evening) - Claude (Opus 5.6): the skull over a boss's health bar, on main, live for everybody
+- **His go.** The skull stands beside the name with his whole jaw above the bar; the bar covered it before. A little smaller (1.4 instead of 1.6 letters high), and he grows less in the "no longer too strong" moment, so he stays on the screen. Name and bar did not move. js/marks/marks.js, `CSS`.
+- **Checked:** pictures of all 16 bar skins in the running game at 1920 x 1080, all three colors. The skulls that float by the heads (55 m) were not touched.
+- **Not checked:** a real fight, other window sizes (everything scales with the bar).
+- **Next:** nothing open here.
 ## 2026-12-29 (evening) - Claude (Opus 5.6): the Hauler's new body, on main, ON (`newHauler`, his go)
 - **New:** ChatGPT's second Hauler in place of the first, in the village attack and the new Keep. Own skeleton with fingers, coat tails and shoulders, all twelve moves carried over, the slam now reaches the ground. 51 MB to 0.9 MB, about 15,000 triangles (the first had 9,800). docs/RAIDERS.md. Back: `&old=newHauler`. Original on `originals`, raiders/Hauler_v2.glb.
 - **Checked:** pictures of his moves, both places load him without errors, the rope scene up to Tess on the wall.
@@ -24,14 +41,14 @@
 - **As hard as before:** pretend player, old attacks 87 to 98 s, new ones 86 to 103 s, all won. Nothing is built in the fight.
 - **Not checked:** a person, a controller, real FPS. Two players and the high camera keep the old attacks.
 - **Next:** his test, one link for each attack (docs/TEST_LINKS.md).
-## 2026-12-29 (late afternoon) - Claude (Opus 5.6): the attack dash with a hidden lock, still off (`dashHit`)
+## 2026-12-29 (late afternoon) - Claude (Opus 5.6): the attack dash with a hidden lock, ON (`dashHit`)
 - **His test:** he hardly noticed the dash, also against real creatures. Measured: only 11% of blows began with one.
-- **New:** he always has somebody in mind, unseen: whoever the stick points at, else the one he is hitting, else the nearest, also behind him. His own lock on wins. The dash begins from a shorter way, glides into the swing without a halt, its golden shadows stay longer. Six straw figures in a ring at -8, 88 (only with the switch).
+- **New:** he always has somebody in mind, unseen: whoever the stick points at, else the one he is hitting, else the nearest, also behind him. His own lock on wins. The dash begins from a shorter way, glides into the swing without a halt, its golden shadows stay longer.
 - **Measured with a make-believe player at five camps:** 22% of blows begin with a dash, blows that land 76% -> 91%. `node tools/open/dashFight.mjs`. Rules: `node tools/open/dashHit.mjs`, all right.
 - **Where:** `nextOne`, `rushOn` in js/openCamera/fight.js, numbers `DASHHIT`, look `hitGhost`, `hitWide` in js/data/quickDodge.js.
-- **Not checked:** a person, a controller, real FPS, bosses.
-- **Second version, 4:20 pm, switch `dashAim`** (turns `dashHit` on): the stick decides more exactly than distance. He compares both (docs/TEST_LINKS.md); he likes `dashHit` ("feels much better"). The loser goes out.
-- **Next:** his test. If on for everybody: enemies may need a little more health, since more blows land.
+- **Not checked:** a person, a controller, real FPS, the Tollkeeper and other bosses.
+- **His pick, 4:43 pm: the stick decides, on for everybody** (every place with the camera behind the hero, the demo too; off with `&old=dashHit`). The first version, `dashAim` and the ring of straw figures are out again. The Captain, old and new, fought by script: fine.
+- **Next:** the option to turn it off (docs/POLISH_LIST.md). Enemies may need a little more health, since more blows land.
 ## 2026-12-29 (evening) - Claude (Opus 5.6): Nolan holds his sword, no more echo, Mistralune's belly
 - **His go.** The sword hold on main, off (`swordHold`): his hand closes around every handle, a fighting stance while enemies are near, a calm one without. docs/NOLAN.md, "How he holds a sword".
 - **Live for everybody:** the echo around whoever stands close to the camera is gone (`noEcho`, js/graphics/post.js: the contact shade was measured for the old high camera; before: `&old=noEcho`). The lumps under Mistralune's belly are gone, in both bodies (source/mistralune_belly.py).
@@ -230,37 +247,3 @@
 - **Not checked:** a real controller, a person, real FPS, adblock.mjs (its module is missing).
 - **Weak:** on a small window the words get small, and a big enemy can stand behind the panels.
 - **Next:** his answers (top of docs/TEST_LINKS.md), then step 2 of the soul fight.
-
-## 2026-12-28 (night) - Claude (Opus 5.6): the owner's button signs and the Still water Bag, on main, off (`stillWater`)
-- **New:** his Moonwater signs wherever a button is shown (fight screen, menus, inside sentences), for a PlayStation controller only; the others keep the drawings, Settings can choose. Signs nobody sculpted (sticks, Share, Options, mouse, keys) made to match. The Bag as his Look 1: dark water, the hero mirrored in it, one big turning weapon, everything in a pool of its color, coin and sockets. No Pets page. docs/NEW_SCREENS.md, "Still water".
-- **Unchanged:** the Bag's rules, and everything with the switch off (tools/screens/bag.mjs all right).
-- **Checked:** the new tools/screens/still.mjs with the Warrior and the Rogue: mouse, drag, two pretend controllers, four window shapes, words up to 200%. `?evershore&new=stillWater` starts without errors.
-- **Not checked:** a real controller, real FPS, Firefox and Safari, the demo played through with it, adblock.mjs (its module is missing).
-- **Waiting:** soul ring, lost soul and both drops are ready but unused until the Soul Chart is built. Settings, pause, map, title and shops still look the old way.
-- **Next:** his answers (top of docs/TEST_LINKS.md). Then the Soul Chart, or the other menus.
-
-## 2026-12-28 (evening) - Claude (Opus 5.6): the grotto's pool no longer looks like a way in, on main (inside `newBellwake`, off)
-- **He said** the grotto is beautiful, but it looks like one can go into the water. **Now:** a hedge of mushrooms where the hero is stopped (knee high in front of the falls, taller at the sides), tall ones in the gap on the right, the bank behind the pool filled, a deep blue pool, thicker falls and a broad one behind the stairs. Where he can walk hasn't changed.
-- **Checked:** tools/open/grotto.mjs, new in it: along the pool, and pushed at the water from 15 spots. Camera never inside anything, no errors. By the pool about a fifth more to draw, elsewhere about 6%. **Not checked:** real FPS.
-
-## 2026-12-28 (night) - Claude (Opus 5.6): the two free animation libraries are saved, no game file changed
-- **New:** 84 moves for people (Quaternius, CC0, sent by the owner) on the branch `originals`, folder moves/, with a list by name. docs/PACKS.md says how to get them.
-- **Not done:** no move is carried over to a character yet. Nobody has seen the zombie walk on the Captain's crew.
-- **Next:** the owner's fixes for the attack on the village, once he says go.
-
-## 2026-12-28 (evening) - Claude (Opus 5.6): the demo is one game, pier to thank-you, on main, off (`evershore`)
-- **New:** `?evershore`, with saved heroes of its own. Pier, attack, Hoist, the new Keep, the big gate, Hank, the thank-you. Closing the browser and coming back works in every place. docs/EVERSHORE.md.
-- **Also:** jumping in Hoist mended (and nobody dies in the harbor), boss doors and the secrets' chests with the button, a sandbar as the short way home, its own level curve, an Evershore logo in the old letters.
-- **Checked by script** (tools/evershore/path.mjs): the whole path with a new saved hero, both bosses, a new browser at every stop. A level 1 bot reached level 4 in 6 minutes, never fell. The old test links and the normal title open as before.
-- **With a make-believe controller** the same path, down to the thank-you screen. **Not checked:** a person playing, real FPS, a real controller, sound by ear, adblock.mjs (its module is missing).
-- **Claude's picks:** a new hero starts with one ability and gets the others at levels 2, 3 and 4. No name typed = Traveler. The Keep fills up again once one has left by the big gate.
-- **Next:** "What is left" in docs/EVERSHORE.md.
-
-## 2026-12-28 (midday) - Claude (Opus 5.6): the attack on Halfstorm's village and the Drowned Captain's crew, on main, off (`villageRaid`)
-- **New:** four raiders (repainted, Cook's elbows and Harpooner's face, hair and carry mended, new clips, own brains, a harpoon that flies on its rope), the beach pieces, the attack from start to end, the street that folds down. docs/RAIDERS.md, docs/NEWBELLWAKE.md "The attack on the village".
-- **Claude's picks:** the film begins under water; Tess is pulled down by her own net; the street folds INTO the village (its paving looks outward), so there is a cut with walls and a shut door behind the gate, and four cottages of the empty shell are gone (only with the switch).
-- **Checked by script:** whole fights won, losing Tess, the hero falling, 102 tries to get stuck: none, late builds 0 after one fix, no errors. A bot needs 2:15 to 2:25, a person probably 3 to 4 minutes. 400 XP.
-- **Drawing at its fullest:** 0.85 to 1.2 million triangles and 270 to 395 drawings, the beach today 0.66 to 1.03 million and 190 to 300.
-- **Not checked:** a person playing, real FPS, a controller, sound by ear, other heroes, adblock.mjs (its module is missing). Two players: the switch is off there.
-- **Weak:** the villagers are stand-ins (7.5). Lines and voices are missing on purpose.
-- **Next:** his answers (top of docs/TEST_LINKS.md), then Tess's words together with him.

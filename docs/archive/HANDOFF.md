@@ -2,6 +2,40 @@
 
 Search this file, never read it whole. Newest on top.
 
+## 2026-12-28 (night) - Claude (Opus 5.6): the owner's button signs and the Still water Bag, on main, off (`stillWater`)
+- **New:** his Moonwater signs wherever a button is shown (fight screen, menus, inside sentences), for a PlayStation controller only; the others keep the drawings, Settings can choose. Signs nobody sculpted (sticks, Share, Options, mouse, keys) made to match. The Bag as his Look 1: dark water, the hero mirrored in it, one big turning weapon, everything in a pool of its color, coin and sockets. No Pets page. docs/NEW_SCREENS.md, "Still water".
+- **Unchanged:** the Bag's rules, and everything with the switch off (tools/screens/bag.mjs all right).
+- **Checked:** the new tools/screens/still.mjs with the Warrior and the Rogue: mouse, drag, two pretend controllers, four window shapes, words up to 200%. `?evershore&new=stillWater` starts without errors.
+- **Not checked:** a real controller, real FPS, Firefox and Safari, the demo played through with it, adblock.mjs (its module is missing).
+- **Waiting:** soul ring, lost soul and both drops are ready but unused until the Soul Chart is built. Settings, pause, map, title and shops still look the old way.
+- **Next:** his answers (top of docs/TEST_LINKS.md). Then the Soul Chart, or the other menus.
+
+## 2026-12-28 (evening) - Claude (Opus 5.6): the grotto's pool no longer looks like a way in, on main (inside `newBellwake`, off)
+- **He said** the grotto is beautiful, but it looks like one can go into the water. **Now:** a hedge of mushrooms where the hero is stopped (knee high in front of the falls, taller at the sides), tall ones in the gap on the right, the bank behind the pool filled, a deep blue pool, thicker falls and a broad one behind the stairs. Where he can walk hasn't changed.
+- **Checked:** tools/open/grotto.mjs, new in it: along the pool, and pushed at the water from 15 spots. Camera never inside anything, no errors. By the pool about a fifth more to draw, elsewhere about 6%. **Not checked:** real FPS.
+
+## 2026-12-28 (night) - Claude (Opus 5.6): the two free animation libraries are saved, no game file changed
+- **New:** 84 moves for people (Quaternius, CC0, sent by the owner) on the branch `originals`, folder moves/, with a list by name. docs/PACKS.md says how to get them.
+- **Not done:** no move is carried over to a character yet. Nobody has seen the zombie walk on the Captain's crew.
+- **Next:** the owner's fixes for the attack on the village, once he says go.
+
+## 2026-12-28 (evening) - Claude (Opus 5.6): the demo is one game, pier to thank-you, on main, off (`evershore`)
+- **New:** `?evershore`, with saved heroes of its own. Pier, attack, Hoist, the new Keep, the big gate, Hank, the thank-you. Closing the browser and coming back works in every place. docs/EVERSHORE.md.
+- **Also:** jumping in Hoist mended (and nobody dies in the harbor), boss doors and the secrets' chests with the button, a sandbar as the short way home, its own level curve, an Evershore logo in the old letters.
+- **Checked by script** (tools/evershore/path.mjs): the whole path with a new saved hero, both bosses, a new browser at every stop. A level 1 bot reached level 4 in 6 minutes, never fell. The old test links and the normal title open as before.
+- **With a make-believe controller** the same path, down to the thank-you screen. **Not checked:** a person playing, real FPS, a real controller, sound by ear, adblock.mjs (its module is missing).
+- **Claude's picks:** a new hero starts with one ability and gets the others at levels 2, 3 and 4. No name typed = Traveler. The Keep fills up again once one has left by the big gate.
+- **Next:** "What is left" in docs/EVERSHORE.md.
+
+## 2026-12-28 (midday) - Claude (Opus 5.6): the attack on Halfstorm's village and the Drowned Captain's crew, on main, off (`villageRaid`)
+- **New:** four raiders (repainted, Cook's elbows and Harpooner's face, hair and carry mended, new clips, own brains, a harpoon that flies on its rope), the beach pieces, the attack from start to end, the street that folds down. docs/RAIDERS.md, docs/NEWBELLWAKE.md "The attack on the village".
+- **Claude's picks:** the film begins under water; Tess is pulled down by her own net; the street folds INTO the village (its paving looks outward), so there is a cut with walls and a shut door behind the gate, and four cottages of the empty shell are gone (only with the switch).
+- **Checked by script:** whole fights won, losing Tess, the hero falling, 102 tries to get stuck: none, late builds 0 after one fix, no errors. A bot needs 2:15 to 2:25, a person probably 3 to 4 minutes. 400 XP.
+- **Drawing at its fullest:** 0.85 to 1.2 million triangles and 270 to 395 drawings, the beach today 0.66 to 1.03 million and 190 to 300.
+- **Not checked:** a person playing, real FPS, a controller, sound by ear, other heroes, adblock.mjs (its module is missing). Two players: the switch is off there.
+- **Weak:** the villagers are stand-ins (7.5). Lines and voices are missing on purpose.
+- **Next:** his answers (top of docs/TEST_LINKS.md), then Tess's words together with him.
+
 ## 2026-12-28 - Claude (Opus 5.6): free recorded sounds by Kenney, on main, off (`freeSounds`)
 - **New:** 67 short recordings (183 KB, CC0) for the hero's steps on five floors, hit, critical, block, swing, dodge, jump, two landings, coins, picking up, gear, house doors and all menus. The old sounds stay as the backup: `sfx('hitNew|hit')`. docs/FREE_SOUNDS.md.
 - **Checked:** loudness of each against the old one, every step within 17 ms of the foot touching the ground (Warrior, Halfstorm), no steps in the air, never the same take twice, crowd limit, every button of free-sounds-test.html on a phone-sized screen, a scripted walk (tools/free-sounds/game.mjs), built too late 0, adblock clean, nothing downloaded with the switch off.

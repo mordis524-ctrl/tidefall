@@ -156,8 +156,7 @@ export const NEW = {
   quickDodge: false,    // DODGE: a quick flash out of the way instead of leaning back, for every class (js/fx/quickDodge.js, looks in js/data/quickDodge.js). Same distance, time and safety. Waits for the owner: &new=quickDodge
   stillWater: false,    // STILL WATER: the owner's button signs on a PlayStation controller, and the Bag as dark, still water (his Look 1 of Dec 28). Turns on newScreens (js/ui/stillSigns.js, js/screens/stillBag.js, js/hud/stillStage.js, css/stillWater.css, docs/NEW_SCREENS.md). In nearAll and in the demo since Dec 28, his yes
   lowBlade: false,      // LOWBLADE: the new Warrior's lighter weapons point down at the same angle as his heavy ones when he stands, in the Bag and in the world (js/looks/stand.js, bodies: LOW_BODIES below). Not in nearAll. In the demo since Dec 28, his yes. Elsewhere: &new=nearAll,packHits,newScreens,lowBlade
-  dashHit: false,       // DASHHIT: an attack at somebody a few steps away begins with a dash up to him (DASHHIT in js/data/openCombat.js, js/openCamera/fight.js). Only with the camera behind the hero. Not in nearAll. Waits for the owner, who compares: ?play&zone=bloomland&lvl=14&new=nearAll,packHits,lowBlade,stillWater,dashHit&noarrival&gear=all&fps
-  dashAim: false,       // DASHAIM: the attack dash goes to whoever the stick points at most exactly, even if somebody a little to the side is closer (the owner, Dec 29). Turns dashHit on. Waits for the owner, who compares it with dashHit alone
+  dashHit: false,       // DASHHIT: an attack at somebody a few steps away begins with a dash up to him, to whoever the stick points at (DASHHIT in js/data/openCombat.js, js/openCamera/fight.js). On wherever the camera is behind the hero since Dec 29, his yes. Off: &old=dashHit
   heroRuns: false,      // RUNS: the Rogue and the Warrior run in their own way, with one weapon, two, or a very big sword (js/looks/stand.js, clips by tools/blender-heroes/rig/runs.py). Waits for the owner: &new=heroRuns
   soulDemo: false,      // SOULDEMO: the soul fight, a small arena with Nell and Wick at the hero's side (js/soulDemo/, numbers and words js/data/soulDemo.js, docs/SOUL_DEMO.md). Works only there: ?play&zone=soulArena&lvl=10&new=soulDemo. Not in nearAll. Waits for the owner
   opening: false,       // OPENING (?zone=startIsland&opening): waking on the beach, js/opening/. Turns on abilityUnlocks too
@@ -177,7 +176,6 @@ export const NEW = {
   if (globalThis.tfOnlyEvershore) NEW.evershore = true; else if (P.has(DEMO.param) && !P.has('coop') && !P.has('demo') && !P.has('edit')) NEW.evershore = true; if (NEW.evershore) { for (const k of IN) NEW[k] = true; for (const k in ASKED) if (ASKED[k]) NEW[k] = true; }   // EVERSHORE
   if (NEW.soulDemo && (P.get('zone') !== 'soulArena' || P.has('coop') || P.has('demo'))) NEW.soulDemo = false; if (NEW.soulDemo) NEW.openCamera = NEW.nearWarrior = NEW.packHits = NEW.lowBlade = true;   // SOULDEMO: today's Warrior, only in the arena, only alone
   if (NEW.packHits) NEW.oneHand = NEW.animeSwing = true;
-  if (NEW.dashAim) NEW.dashHit = true;   // DASHAIM
   if (NEW.oneHand) NEW.trueHold = true;
   if (NEW.nearAll) NEW.openCamera = NEW.nearWarrior = NEW.nearFoes = NEW.nearBloom = NEW.clearBlows = NEW.dangerMarks = NEW.openKeep = NEW.captainNear = NEW.stillWater = true;
   if (NEW.nolan) NEW.openCamera = NEW.nearWarrior = true;   // NOLAN: he moves like the Warrior of that camera
@@ -193,7 +191,7 @@ export const NEW = {
   if (P.has('coop')) NEW.openKeep = NEW.captainNear = false;   // OPENCAM IN A DUNGEON: alone only. With the high camera its high walls would hide the rooms
   if (P.has('coop') || P.has('demo') || (CREATOR && P.has('edit')) || P.has('horde')) NEW.newKeep = NEW.keepDress = NEW.keepCrew = false; if (NEW.newKeep) NEW.openKeep = true;   // NEWKEEP
   if (NEW.openKeep) NEW.openCamera = NEW.demoKeep = true;
-  if (NEW.openCamera) NEW.bloomland = NEW.windmill = NEW.controller = NEW.quickDodge = NEW.heroRuns = NEW.heroMark = NEW.softBuild = NEW.lightLand = NEW.autoSharp = true;   // OPENCAM
+  if (NEW.openCamera) NEW.bloomland = NEW.windmill = NEW.controller = NEW.quickDodge = NEW.dashHit = NEW.heroRuns = NEW.heroMark = NEW.softBuild = NEW.lightLand = NEW.autoSharp = true;   // OPENCAM
   if (NEW.soulDemo) NEW.bloomland = NEW.windmill = NEW.lightLand = NEW.newScreens = NEW.dangerMarks = false;   // SOULDEMO: nothing of the big lands
   if (NEW.stillWater) NEW.newScreens = !NEW.soulDemo;   // STILL WATER
   if (NEW.newScreens) NEW.glassTide = NEW.dangerMarks = true;   // SCREENS

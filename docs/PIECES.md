@@ -269,7 +269,7 @@ Folder: `assets/models/blender/northland/`. Load by name with js/land/northland/
 | WashedUp_B | 1.5 x 1.5 x 1.4 | 2,724 |  | northland.glb |
 | WashedUp_C | 3.0 x 1.9 x 0.7 | 1,312 |  | northland.glb |
 | WashedUp_D | 2.2 x 1.6 x 0.8 | 2,106 |  | northland.glb |
-| room | 8.4 x 8.4 x 3.9 | 68,080 |  | room.glb |
+| room | 8.4 x 8.4 x 3.9 | 68,080 | own | room.glb |
 
 ## New Bellwake
 Big stone buildings, bridges, farm things and cliffs. Cliffs are 1 m tall and get stretched by the loader. "Far" = the simple one for the distance. The caves are carved to fit this land and are not in the list. gateOpen = the village gate in parts that move. raidBeach = the merchant's stall, a wrecked fishing boat, a barricade whole and broken, nets, rocks and a basket of rocks: for any beach. More ruins and castles: the mason's kit, tools/atelier/newvale/.

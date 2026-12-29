@@ -3,8 +3,10 @@
 // A new villager = one more color set, no new file to download.
 export const PEOPLE_FOLDER = 'assets/models/packs/people/', PEOPLE_MOVES = 'assets/models/packs/people_moves.glb';
 // the order is the number in a body's second picture (tools/atelier/packs/people.py)
-export const PARTS = ['skin', 'eyes', 'hair', 'shirt', 'vest', 'trousers', 'leather', 'dark', 'metal', 'cap', 'skirt', 'apron', 'brow', 'sleeves'];
+export const PARTS = ['skin', 'eyes', 'hair', 'shirt', 'vest', 'trousers', 'leather', 'dark', 'metal', 'cap', 'skirt', 'apron', 'brow', 'sleeves', 'rope', 'band', 'scarf', 'iris'];
 const base = { eyes: '#ffffff', leather: '#a8683a', dark: '#5a3426', metal: '#c9b98f', sleeves: '#eadfc6' };
+// the townsman's own colors, as he was painted
+const TM = { eyes: '#ffffff', skin: '#e8b087', hair: '#60402c', brow: '#503325', iris: '#6d422e', shirt: '#eadabb', vest: '#6f8a70', trousers: '#86654c', leather: '#674430', dark: '#482511', metal: '#c08148', rope: '#b48958', apron: '#506a85', cap: '#cc9c5a', band: '#a34431', scarf: '#a94032' };
 // legs = how much closer together he puts his feet when he stands (degrees)
 // stoop = how far he bends forward (degrees), pace = how quickly he moves, idle = how he stands
 export const PACK_PEOPLE = {
@@ -39,4 +41,18 @@ export const PACK_PEOPLE = {
     { ...base, skin: '#c78a64', hair: '#5b5450', brow: '#48423f', shirt: '#7d8a4a', vest: '#5a4a3a', trousers: '#7a5c44' },
     { ...base, skin: '#e6a67e', hair: '#3b2a22', brow: '#2f211b', shirt: '#e8dcc0', vest: '#46587a', trousers: '#5a4a3e' },
     { ...base, skin: '#7fa6a0', hair: '#2c4a44', brow: '#2c4a44', shirt: '#8fa39a', vest: '#3f5a5a', trousers: '#37504f', leather: '#5a6a5a', dark: '#2f4544', metal: '#8fa89a', sleeves: '#9fb0a6' } /* drowned */] },
+  // THE TOWNSMAN (ChatGPT's sculpt, Dec 29): one body with pieces to put on. docs/PACKS.md, "The townsman". A new villager = one more line here, no new file.
+  // wear: body, shirt, collar, trousers, boots are always on. Hair: windblown, crop, swept (hats only over crop). beard, longBeard, mustache. vest or not, belt or apron, strawHat, watchCap, flatCap, scarf (takes the collar's place).
+  // face: how much wider, taller... than the sculpt (1 = as it is): wide, tall, jaw, chin, nose, and brow (centimeters up). size = all of him, broad = shoulders and belly. how = other ways to stand and walk than the line below.
+  // mend: his sleeves are thick, so so in the crossed arms move his left arm is a little higher and the fingers of his right hand are bent (nothing goes through). curl: relaxed fingers, degrees
+  townsman: { mend: { arms: { upperarm_l: [-0.0516, -0.0169, 0.0681, 0.9962], index_01_r: [0.2079, 0.0, 0.0, 0.9781], index_02_r: [0.309, 0.0, 0.0, 0.9511], index_03_r: [0.2588, 0.0, 0.0, 0.9659], middle_01_r: [0.2079, 0.0, 0.0, 0.9781], middle_02_r: [0.309, 0.0, 0.0, 0.9511], middle_03_r: [0.2588, 0.0, 0.0, 0.9659], ring_01_r: [0.2079, 0.0, 0.0, 0.9781], ring_02_r: [0.309, 0.0, 0.0, 0.9511], ring_03_r: [0.2588, 0.0, 0.0, 0.9659], pinky_01_r: [0.2079, 0.0, 0.0, 0.9781], pinky_02_r: [0.309, 0.0, 0.0, 0.9511], pinky_03_r: [0.2588, 0.0, 0.0, 0.9659] } }, curl: { stand: 1, walk: 1, stroll: 1, talk: .5 }, legs: 5, say: 'Townsman', stoop: 0, pace: .98, idle: 'stand', walk: 'walk', ready: ['body', 'shirt', 'collar', 'trousers', 'boots'], sets: [
+    { ...TM, say: 'As he was sculpted', wear: ['windblown', 'vest', 'belt'] },
+    { ...TM, say: 'Dockhand', skin: '#c98a62', hair: '#2f221e', brow: '#251a17', iris: '#54392a', shirt: '#d8dcd4', vest: '#3a5470', trousers: '#5a5348', leather: '#4a342a', cap: '#9c5046', wear: ['crop', 'vest', 'belt', 'watchCap', 'beard'], face: { wide: 1.05, jaw: 1.08, nose: 1.12 }, size: 1.04, broad: 1.07, how: { idle: 'arms', legs: 9, pace: .94 } },
+    { ...TM, say: 'Baker', skin: '#f0b896', hair: '#94603c', brow: '#7a4a2c', iris: '#5b7f5a', shirt: '#f2ead8', vest: '#a8654a', trousers: '#6d6257', apron: '#e9dcc0', leather: '#8a5a38', wear: ['swept', 'vest', 'apron', 'mustache'], face: { wide: 1.07, tall: .97, nose: 1.1, chin: .8 }, size: .98, broad: 1.12 },
+    { ...TM, say: 'Farmer', skin: '#d99a70', hair: '#c79a55', brow: '#a67c3e', iris: '#5d86a8', shirt: '#bb7663', trousers: '#4f6480', leather: '#7a5236', cap: '#e2b65c', band: '#3f6a5c', rope: '#8a6a44', wear: ['crop', 'shirtOpen', 'belt', 'strawHat'], face: { wide: .97, tall: 1.03, jaw: .94 }, size: 1.02, broad: .98 },
+    { ...TM, say: 'Old fisherman', skin: '#d3946c', hair: '#e4dfd4', brow: '#d5cfc2', iris: '#6d93a5', shirt: '#e6d8b4', vest: '#8a5a34', trousers: '#46566a', leather: '#50392c', cap: '#6b5a48', scarf: '#c9902f', wear: ['crop', 'vest', 'belt', 'flatCap', 'longBeard', 'scarf'], face: { nose: 1.16, brow: -.25 }, size: .96, how: { stoop: 11, pace: .78 } },
+    { ...TM, say: 'Young man', skin: '#7a4a31', hair: '#241916', brow: '#1e1513', iris: '#4a2f22', shirt: '#e8c46a', trousers: '#6f5a46', leather: '#5e3c2a', rope: '#d8bd84', wear: ['windblown', 'shirtOpen', 'belt'], face: { wide: .94, tall: .99, jaw: .92, nose: .94, brow: .2 }, size: .97, broad: .93, how: { pace: 1.1 } },
+    { ...TM, say: 'Shopkeeper', skin: '#e2a47c', hair: '#6d6763', brow: '#575250', iris: '#6a5a3a', shirt: '#cfdcdc', vest: '#6a3f52', trousers: '#3f4350', leather: '#3d2c28', metal: '#e0b85a', wear: ['swept', 'vest', 'beard'], face: { wide: .96, tall: 1.03, nose: 1.05, jaw: .96 }, size: 1.01, how: { idle: 'arms', legs: 9 } },
+    { ...TM, say: 'Woodcutter', skin: '#ecab84', hair: '#7c4730', brow: '#653826', iris: '#4f7a62', shirt: '#74463f', trousers: '#5b4a3a', leather: '#6b4a34', scarf: '#74845a', rope: '#a88858', wear: ['windblown', 'shirtOpen', 'belt', 'beard', 'scarf'], face: { wide: 1.06, jaw: 1.12, chin: 1.2, nose: 1.08, brow: -.15 }, size: 1.06, broad: 1.1, how: { idle: 'arms', legs: 9, pace: .92 } },
+  ] },
 };
