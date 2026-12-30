@@ -43,9 +43,9 @@ export function createQuickDodge({ scene, player, heroModel, addFx, groundY, lin
   // ---- one dodge ----
   let run = null; const to = new T.Vector3(), q0 = new Map();
   // live = () => still going? Without it the game's own dodge (st.dodge) says so. DASHHIT: the dash up to an enemy wears the same look
-  function start(dx, dz, seconds, speed, live_ = null) {
-    if (!fit()) return; const c = COL[lineOf()] || COL.warrior, p = player.position, yaw = Math.atan2(dx, dz); let r = yaw - player.rotation.y; r = Math.atan2(Math.sin(r), Math.cos(r)); for (const g of ghosts) if (g.t > 1) g.hide(); run = { live: live_, c, dx, dz, yaw, turn: r, T: seconds, D: seconds * speed, t: 0, n: 0, x0: p.x, z0: p.z, x: p.x, z: p.z, lead: 0, end: 0, next: 0, w: run?.w || 0 };
-    const wide = live_ ? DASH.hitWide : 1, y = groundY(p.x, p.z), { x, z } = p, sin = Math.sin, cos = Math.cos, R = Math.random, D = run.D, me = run;
+  function start(dx, dz, seconds, speed, live_ = null, more = null) {          // more = DASHFEEL { ghost, stroke }
+    if (!fit()) return; const c = COL[lineOf()] || COL.warrior, p = player.position, yaw = Math.atan2(dx, dz); let r = yaw - player.rotation.y; r = Math.atan2(Math.sin(r), Math.cos(r)); for (const g of ghosts) if (g.t > 1) g.hide(); run = { live: live_, long: more?.ghost || DASH.hitGhost, c, dx, dz, yaw, turn: r, T: seconds, D: seconds * speed, t: 0, n: 0, x0: p.x, z0: p.z, x: p.x, z: p.z, lead: 0, end: 0, next: 0, w: run?.w || 0 };
+    const wide = live_ ? more?.stroke || DASH.hitWide : 1, y = groundY(p.x, p.z), { x, z } = p, sin = Math.sin, cos = Math.cos, R = Math.random, D = run.D, me = run;
     paint.floor({ x, z }, 'burst', c.ink, 1.5, .26, { strength: 1 });
     // two long strokes of light beside him, thin at the back; dust and small things that stay behind
     const side = [0, -1, 1].map((s, i) => [s * (.26 + .10 * R()), [.95, .40, 1.50][i] + .08 * R(), [2.1, .7, .9][i]]), bits = Array.from({ length: DASH.bits }, () => [R() * .85, (R() - .5) * .9, .35 + R() * 1.3, (R() - .5) * 1.6, .4 + R() * 1.1, R() * 6, .13 + .13 * R()]), dust = Array.from({ length: DASH.dust }, (_, i) => [i / DASH.dust * .8, (R() - .5) * .7, .20 + .2 * R(), R() * 6]);
@@ -72,7 +72,7 @@ export function createQuickDodge({ scene, player, heroModel, addFx, groundY, lin
     body.userData.dashScale ??= body.scale.clone(); const S = body.userData.dashScale, e = DASH.stretch * w * (on ? Math.sin(k * Math.PI) : 0); body.scale.set(S.x * (1 - e * .5), S.y * (1 - e * .4), S.z * (1 + e)); bend(w * .94, k); body.updateMatrixWorld(true);
     // light: strongest at once, gone when he stands
     const glow = on ? r.c.flash * (1 - clamp((k - .30) / .70) ** 1.4 * .8) : r.c.flash * .2 * (1 - back) ** 2; live.m.uniforms.deep.value.copy(r.c.B); live.m.uniforms.bright.value.copy(r.c.C); live.m.uniforms.solid.value = r.c.flash; live.m.uniforms.a.value = glow; if (glow > .01) live.put(); else live.hide();
-    if (on && r.n < ghosts.length && k >= r.next) { const g = ghosts[r.n]; g.m.uniforms.deep.value.copy(r.c.D); g.m.uniforms.bright.value.copy(r.c.B); g.m.uniforms.solid.value = .15; g.k = .95 - .06 * r.n; g.t = 0; g.long = r.live ? DASH.hitGhost : 0; g.m.uniforms.a.value = 0; g.put(); r.n++; r.next = r.n / ghosts.length; }
+    if (on && r.n < ghosts.length && k >= r.next) { const g = ghosts[r.n]; g.m.uniforms.deep.value.copy(r.c.D); g.m.uniforms.bright.value.copy(r.c.B); g.m.uniforms.solid.value = .15; g.k = .95 - .06 * r.n; g.t = 0; g.long = r.live ? r.long : 0; g.m.uniforms.a.value = 0; g.put(); r.n++; r.next = r.n / ghosts.length; }
     if (!on && !r.landed) { r.landed = true; paint.floor({ x: p.x, z: p.z }, 'burst', [[.45, .30, .32], [1.0, .90, .80]], 1.25, .34, { strength: .8 }); }
     if (back >= 1) { rest(); live.hide(); run = null; }
   }

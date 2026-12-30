@@ -43,6 +43,16 @@ export const DASHHIT = {
   spin: 40,                                 // how quickly he turns to somebody behind him
   step: 1.0,                                // ground that falls or climbs more than this from one half meter to the next: he doesn't dash there
 };
+// DASHFEEL (switch `dashFeel`): the same dash, as far as before (5 m at most), only easier to see and feel. Before, the camera was nailed to him: he shot forward and stayed on the same spot of the picture,
+// and most dashes were over in a tenth of a second. Looks and feel only, no more damage
+export const DASHFEEL = {
+  speed: 17,                                // meters a second instead of 24, so the eye can follow: 3 m take .18 s
+  hang: .80, most: 2.8, back: 5.5,          // the camera stays behind by this share of the way, at most so many meters, and catches up this fast (share a second)
+  wide: 5, wideIn: 26, wideOut: 7,          // degrees the view opens while he is on his way, how fast it opens and closes
+  ghost: .62, stroke: 2.3,                  // his shadows stay so long, the strokes of light are so wide (js/data/quickDodge.js hitGhost, hitWide without the switch)
+  push: { volume: .85, pitch: .92, rumble: { strong: .28, weak: .45, ms: 70 } },          // the push-off
+  hit: { stop: .085, rattle: .09, kick: 1.3, dip: .9, sparks: 15, rumble: { strong: .55, weak: .4, ms: 95 } },          // the first blow after a dash lands like a heavy one
+};
 export const SPREAD = { apart: 2.4, hero: 1.0, speed: 3.6, lens: 1.5, turns: 2, wait: .35 };      // enemies keep this many times their size between them and this far from him (meters), at most `turns` of them strike at once, the others wait; `lens`: how wide the lane from the camera to him stays free; they make room this fast
 // how his body moves. Speeds are shares of his normal run (6.5 m a second), times in seconds, leans in degrees. Why: docs/research/21-fast-fighting-feel.md
 export const MOVE = {

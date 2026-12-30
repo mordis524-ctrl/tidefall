@@ -34,6 +34,8 @@ CLIFFS.forEach(([x, y, z, fx, fy, fz, w, h, , step], i) => { if (step) return; c
   if (u(1) < .55) { const S = .8 + 1.0 * u(2), t = (u(3) - .5) * 3; put(fx + c * t + s * .15, fz - s * t + c * .15, fy + .15 + .20 * S, S); if (u(4) < .7) put(fx + c * (t + 1.5 * S) + s * .35, fz - s * (t + 1.5 * S) + c * .35, fy + .22, .42 + .35 * u(5)); }
   if (u(6) < .24) { const t = (u(7) - .5) * 3; put(x + c * t + s * .25, z - s * t + c * .25, y + .05, .7 + .8 * u(8)); } });
 
+for (const c of CLIFFS) if (c[9] && (Math.hypot(c[0] - 119.4, c[2] + 3.7) < 1.5 || Math.hypot(c[0] - 122.1, c[2] - 5.5) < 1)) { c[1] -= 30; c[4] -= 30; }          // by hand (the owner, Dec 29): three broad steps stood out of the end of the wall like green slabs. Under the ground, not out of the list: a piece's number decides how it looks
+{ const q = SCREE.find(q => Math.hypot(q[0] - 82.67, q[1] + 5.61) < .1); if (q) [q[1], q[2], q[3]] = [-8.6, 42, 1.5]; }          // by hand (the owner, Dec 29): it was the size of a house and hung over the shelf road
 const r = (L, n) => '[\n' + L.map(q => '[' + q.map(v => +v.toFixed(2)).join(',') + ']').reduce((a, v, i) => a + v + (i % n === n - 1 ? ',\n' : ','), '') + '\n]';
 const text = `// Written by tools/land/bakeVale.mjs, do not edit by hand.\n// SCREE = loose rocks: x, z, height, size, which way. CLIFFS = pieces of cliff: top x, y, z, foot x, y, z, which way, height, width, 1 = a broad step.\nexport const SCREE = ${r(SCREE, 8)};\nexport const CLIFFS = ${r(CLIFFS, 5)};\n`;
 if (process.argv[2] === 'check') { const same = readFileSync(FILE, 'utf8') === text; console.log(same ? 'cliffs fit the land' : 'cliffs are old: run node tools/land/bakeVale.mjs'); process.exit(same ? 0 : 1); }

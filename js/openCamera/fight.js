@@ -3,7 +3,7 @@
 import { NEW } from '../data/newLooks.js';
 import { createLockFrame } from '../screens/lockFrame.js';          // SCREENS
 import * as THREE from 'three';
-import { AIM, BEHIND, DASHHIT, DODGE, LAND, MOVE, PACE, SPREAD, SWINGS } from '../data/openCombat.js';
+import { AIM, BEHIND, DASHFEEL as DF, DASHHIT, DODGE, LAND, MOVE, PACE, SPREAD, SWINGS } from '../data/openCombat.js';
 import { MARK } from '../data/controller.js';
 import { attackScale } from '../data/creatorStats.js';
 import { moveDir } from '../controls/moveKeys.js';
@@ -12,7 +12,8 @@ import { createCombo } from './combo.js';
 const DEG = 180 / Math.PI, QUIET = new Set(['walk', 'idle', 'bald', 'grow', 'stuck', 'tangled', 'spent', 'back', 'rise']), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), turnTo = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
 export function createFight(O) {
   const { G, st, game, P, player, enemies } = O, { damageEnemy, marks, visuals, sfx, burst, looks, folk, stepHero, feelHit, spinHits } = game, combo = createCombo(), front = new THREE.Vector3(), to = new THREE.Vector3(), color = new THREE.Color();
-  let rush = null;          // DASHHIT: on his way to somebody
+  let rush = null, fresh = false;          // DASHHIT: on his way to somebody · DASHFEEL fresh = the blow that comes out of a dash
+  const SPEED = NEW.dashFeel ? DF.speed : DASHHIT.speed;
   let mine = null, lock = null, aim = null, left = 0, lunge = null, late = 0, dodgeT = 9, air = null, landing = 0, landed = null, gone = 0, wait = 0;
   const at = e => e.g.position, far = e => Math.hypot(at(e).x - P.x, at(e).z - P.z), size = e => .5 * (e.def?.size || 1), edge = e => far(e) - size(e), alive = e => e && !e.dead && !(e.spawn < 1) && enemies.includes(e);
   const angle = e => Math.atan2(at(e).x - P.x, at(e).z - P.z), facing = () => player.rotation.y;
@@ -46,17 +47,17 @@ export function createFight(O) {
     if (NEW.dashHit) {
       const e = nextOne();
       if (e && away(e) >= DASHHIT.from && clear(e)) {
-        const d = away(e) - DASHHIT.stop, T = d / DASHHIT.speed, a = angle(e), me2 = rush = { name, e, t: 0, most: T + DASHHIT.late }; mine = e; aim = a; left = SWINGS[name].long;
-        game.quickDodge?.start(Math.sin(a), Math.cos(a), T, DASHHIT.speed, () => rush === me2); sfx('dodgeNew|quickDash', { volume: .55, pitch: 1.12 }); return;
+        const d = away(e) - DASHHIT.stop, T = d / SPEED, a = angle(e), me2 = rush = { name, e, t: 0, most: T + DASHHIT.late }; mine = e; aim = a; left = SWINGS[name].long;
+        game.quickDodge?.start(Math.sin(a), Math.cos(a), T, SPEED, () => rush === me2, NEW.dashFeel ? DF : null); sfx('dodgeNew|quickDash', NEW.dashFeel ? { volume: DF.push.volume, pitch: DF.push.pitch } : { volume: .55, pitch: 1.12 }); if (NEW.dashFeel && O.hands.pad) G.pad?.rumble(DF.push.rumble); return;
       }
     }
     strike(name);
   }
   // one frame of the way there. The clock of the swing stands still meanwhile, so the blow comes as long after the start of the swing as always
   function rushOn(dt) {
-    const r = rush, k = Math.min(dt, r.most - r.t) * Math.min(1, .55 + r.t / DASHHIT.rise * .45); r.t += dt; const goes = alive(r.e) && !r.e.gone && k > 0, want = goes ? Math.min(DASHHIT.speed * k, away(r.e) - DASHHIT.stop) : 0; left = SWINGS[r.name].long;
+    const r = rush, k = Math.min(dt, r.most - r.t) * Math.min(1, .55 + r.t / DASHHIT.rise * .45); r.t += dt; const goes = alive(r.e) && !r.e.gone && k > 0, want = goes ? Math.min(SPEED * k, away(r.e) - DASHHIT.stop) : 0; left = SWINGS[r.name].long;
     if (want > .02) { const a = aim = angle(r.e), X = P.x, Z = P.z; player.rotation.y += turnTo(facing(), a) * Math.min(1, dt * DASHHIT.spin); if (Math.abs(O.ground(X + Math.sin(a) * (want + .3), Z + Math.cos(a) * (want + .3)) - O.ground(X, Z)) <= DASHHIT.step + want * .6) { stepHero(P, X + Math.sin(a) * want, Z + Math.cos(a) * want); if (Math.hypot(P.x - X, P.z - Z) > want * .4 && away(r.e) - DASHHIT.stop > .02 && r.t < r.most) return; } }
-    rush = null; strike(r.name, alive(r.e) && !r.e.gone ? r.e : null);
+    rush = null; fresh = NEW.dashFeel; strike(r.name, alive(r.e) && !r.e.gone ? r.e : null);
   }
   function strike(name, who = null) {
     const S = SWINGS[name]; mine = who || choose(); left = S.long; const s = moveDir(); aim = mine ? angle(mine) : s ? Math.atan2(s.x, s.z) : facing(); O.body.swing(name, S.long / haste());
@@ -70,12 +71,12 @@ export function createFight(O) {
     for (const e of O.foes(S.reach + 3)) if (e !== mine && edge(e) < S.reach && (S.wide >= 180 || Math.abs(turnTo(way, angle(e))) * DEG < S.wide || far(e) < .9)) hits.push(e); hits.sort((a, b) => (b === mine) - (a === mine) || far(a) - far(b));
     O.body.cut(name, way); const dmg = st.dmg * (st.basicMul || 1) * attackScale('basic') * power * (late > 0 ? DODGE.bonus : 1); let n = 0;
     // the push goes the way the blade went: away from him, and along the cut
-    const side = LAND.sweep[name] * LAND.aside, L = S.big ? LAND.big : LAND.light;
+    const side = LAND.sweep[name] * LAND.aside, hard = fresh && !S.big, L = S.big ? LAND.big : hard ? DF.hit : LAND.light; fresh = false;
     for (const e of hits) {
       const p = at(e).clone(), a = angle(e), push = { x: P.x - Math.cos(a) * side * Math.max(.8, far(e)), y: 0, z: P.z + Math.sin(a) * side * Math.max(.8, far(e)) };
-      const k = n ? S.others : 1, hit = () => damageEnemy(e, dmg * k, push, S.knock * (n ? .6 : 1), 0, false, null, S.feel === 'heavy' && n < 4 ? 'heavy' : S.feel === 'medium' || !n ? 'medium' : 'light'); if (n ? hit() : marks.strike(hit)) { spark(p, e, S); struck(e, L, S.big, way + LAND.sweep[name] * Math.PI / 2); } n++;      // Tidemarks count one basic strike, not one for everybody in the arc
+      const k = n ? S.others : 1, hit = () => damageEnemy(e, dmg * k, push, S.knock * (n ? .6 : 1), 0, false, null, S.feel === 'heavy' && n < 4 ? 'heavy' : S.feel === 'medium' || !n ? 'medium' : 'light'); if (n ? hit() : marks.strike(hit)) { spark(p, e, S, hard); struck(e, L, S.big, way + LAND.sweep[name] * Math.PI / 2); } n++;      // Tidemarks count one basic strike, not one for everybody in the arc
     }
-    if (n) { O.body.land(name); O.nudge(-LAND.sweep[name] * L.kick, L.dip); feel(S, at(hits[0])); }
+    if (n) { O.body.land(name, hard ? L.stop : 0); O.nudge(-LAND.sweep[name] * L.kick, L.dip); feel(S, at(hits[0]), hard); }
     if (good && n) O.body.glint();
   }
   // ---------- whoever was hit: rattles while the blow stands still, and the third one throws small ones up. Only the picture: `show` moves them just before they are drawn, `hide` puts them back ----------
@@ -86,9 +87,9 @@ export function createFight(O) {
     hide(); for (const [e, q] of shaken) { q.t += dt; const still = q.t < q.stop, up = (q.t - q.stop) / LAND.pop.seconds; if (!e.g.parent || !still && (!q.high || up >= 1)) { shaken.delete(e); continue; }
       const k = still ? q.by * (1 - q.t / q.stop * .5) * (Math.floor(q.t * 60) % 2 ? -1 : 1) : 0, x = Math.sin(q.way) * k, z = Math.cos(q.way) * k, y = still || !q.high ? 0 : 4 * q.high * up * (1 - up); q.on = { o: e.g, x, y, z }; e.g.position.x += x; e.g.position.y += y; e.g.position.z += z; }
   }
-  function spark(p, e, S) { const y = Math.min(2.2, 1.05 * (e.def?.size || 1)); color.setRGB(2.6, 2, .9); burst(p.x, y, p.z, color, S.big ? 16 : 8); }
+  function spark(p, e, S, hard) { const y = Math.min(2.2, 1.05 * (e.def?.size || 1)); color.setRGB(2.6, 2, .9); burst(p.x, y, p.z, color, S.big ? 16 : hard ? DF.hit.sparks : 8); }
   // light, sound and the controller. The stop itself is not in here: visuals.impact would hold the whole picture and let it jump afterward, which looks like a stutter
-  function feel(S, p) { if (!p) return; const k = S.big ? 1 : S.feel === 'medium' ? .6 : .35; visuals.impact({ paint: { glow: '#bfe9ff', intensity: 1 }, hold: 0, punch: 0, light: 14 + 30 * k, flash: 0, shake: S.big ? .10 : .02, shakeDuration: S.big ? .2 : .08, rank: S.big ? 3 : 1 }, new THREE.Vector3(p.x, P.y, p.z)); sfx('hitHeavy', S.big ? {} : { volume: .30, pitch: 1.28 + Math.random() * .12 }); if (O.hands.pad) G.pad?.rumble(S.big ? { strong: .5, weak: .4, ms: 110 } : { strong: .12, weak: .3, ms: 45 }); }
+  function feel(S, p, hard) { if (!p) return; const k = S.big || hard ? 1 : S.feel === 'medium' ? .6 : .35; visuals.impact({ paint: { glow: '#bfe9ff', intensity: 1 }, hold: 0, punch: 0, light: 14 + 30 * k, flash: 0, shake: S.big ? .10 : .02, shakeDuration: S.big ? .2 : .08, rank: S.big ? 3 : 1 }, new THREE.Vector3(p.x, P.y, p.z)); sfx('hitHeavy', S.big ? {} : hard ? { volume: .62, pitch: 1.1 } : { volume: .30, pitch: 1.28 + Math.random() * .12 }); if (O.hands.pad) G.pad?.rumble(hard ? DF.hit.rumble : S.big ? { strong: .5, weak: .4, ms: 110 } : { strong: .12, weak: .3, ms: 45 }); }
 
   // room to see: enemies who only walk about don't stand inside each other or inside him. Whoever is in the middle of a blow stays where he aimed from
   function room(dt) {
@@ -106,7 +107,7 @@ export function createFight(O) {
     combo, get locked() { return lock; }, get target() { return mine; }, get aiming() { return left > 0 && aim !== null && !(gone > 1 && moveDir()) || !!lock && O.playing && !moveDir(); }, get late() { return late; }, get rushing() { return !!rush; },
     press() { if (O.jump.air) { air = true; return; } combo.press(); }, release() { combo.release(); }, letGo() { combo.letGo(); },
     // a dodge or a skill: the swing ends here, whatever it was
-    breakOff() { combo.stop(); left = 0; lunge = rush = null; O.body.stopSwing(); }, reset() { combo.reset(); me.breakOff(); lock = mine = air = null; },
+    breakOff() { fresh = false; combo.stop(); left = 0; lunge = rush = null; O.body.stopSwing(); }, reset() { combo.reset(); me.breakOff(); lock = mine = air = null; },
     dodged() { dodgeT = 0; },
     pace: () => { if (rush) return 0; if (!(left > 0) || O.jump.air) return 1; return PACE + (1 - PACE) * clamp(gone - 1, 0, 1); },
     front() { const s = moveDir(), a = s ? Math.atan2(s.x, s.z) : facing(); return front.set(P.x + Math.sin(a) * 4, 0, P.z + Math.cos(a) * 4); },
