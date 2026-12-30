@@ -6,6 +6,7 @@ Scores are from a scorer who had not seen the builder's score, from still pictur
 
 ## MUST BE FIXED BEFORE LAUNCH (the owner's word)
 
+- [ ] **Halfstorm, castle road, cliff at [76 to 90, -103 to -118]** (Dec 30): flat green sheets and black shards stick out beside the road (not the shelf road, that one is done). They are the backs of pieces 384 to 389 in `CLIFFS`: the hill behind them is too thin to hide them. Half a repair, off, on the branch `cliff-thin-hills` (`thinHills`): most of it is gone, but a few green flaps are left and a gray-green strip appears on the tall wall. Next idea: end these pieces at the height of the hill's own crest.
 - [ ] **An option to turn the attack dash off** (the owner, Dec 29, 4:15 pm: for people who don't like it; not needed right now). In the settings, next to the camera's. Today only the switch `dashHit` does it (js/openCamera/fight.js, numbers `DASHHIT` in js/data/openCombat.js); off = the normal step up to an enemy.
 - [ ] **The Warrior's hand in his third hit** (Dec 26, 5:49 pm, switch `packHits`). His words: "His hand like turns a weird way still when he's doing it, instead of like the way a normal hand would come down. And it's very noticeable if you're looking at him from the front", so other players will see it in multiplayer.
   - **Not today, by his word.** The rest is "good enough for now".
