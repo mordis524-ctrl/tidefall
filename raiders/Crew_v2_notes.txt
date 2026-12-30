@@ -1,0 +1,15 @@
+DROWNED CREW   /   v2
+
+Counts include every prop. Scores are my visual estimates against the supplied Hauler after the second pass. I used Blender mesh construction and procedural painted textures. Each character uses one material with packed 2048 px color, tangent normal and roughness/metallic maps (G roughness, B metal). The Blender scenes use meters, Z up, front toward -Y. GLB files use standard glTF axes and return to that orientation in Blender.
+
+Table Boy    16,562 / 18,000    8.1/10
+I tied the tablecloth itself as the dinner napkin. The knee tears use irregular skin-colored inserts over closed trousers. I would deepen the frayed folds around those openings and soften the cape at the underarms.
+
+Cook    23,922 / 24,000    8.2/10
+I crossed the apron straps at the back. Both loaves and the bone-in ham are part of Sack, with the grip at the cord. I would give the shoulders a smoother slope, soften the cleaver's surface around the hanging hole and vary the comb-over more.
+
+Harpooner    23,940 / 24,000    8.4/10
+I split the hair into shorter chest locks and a longer back layer. I placed the harpoon pivot 1.104 m from the butt and the coil pivot on the top binding. I would further vary the crown strands and soften the transition from the fitted waist to the skirt.
+
+Rigging notes
+The models use overlapping closed mesh sections within each named object. Weight adjacent sections together at joints. Cloth has modeled thickness, with shared UV space on the reverse. Allow separate weighting for the free hair, cloth and coat tails. No bones or animation are included. Bending and in-game appearance are untested.
