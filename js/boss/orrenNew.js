@@ -72,7 +72,7 @@ export function createOrrenNew(env) {
     // his cage swings open: everything he had on the way is gone, and the stolen morning pours out
     stop(seconds, why) {
       const e = boss; quiet(); e.act = null; e.face = null; e.lift = 0; cue(e, null); e.stun = Math.max(e.stun, seconds); skin.stop(seconds); props.open(e.g.position.x, e.g.position.z, seconds); sfx('ornFree'); env.shake(.55); props.wave(e.g.position.x, e.g.position.z);
-      looks.dizzy(K.trick.dizzy, actorOf(e), seconds); SHOW.expose(seconds); if (SAY[why]) later.push({ t: .5, f: () => env.toast(SAY[why]) });
+      looks.dizzy(K.trick.dizzy, actorOf(e), seconds); SHOW.expose(seconds); if (SAY[why]) later.push({ t: .5, f: () => env.toast(SAY[why], 4) });
     },
   };
   const share = (name, ...a) => { env.share?.(name, a); return SHOW[name](...a); };

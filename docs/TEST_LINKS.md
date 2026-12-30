@@ -13,7 +13,7 @@ Switch `newTownswomen`, off. docs/PACKS.md, "The townswoman". This link shows th
 Switch `newOrren`, off. docs/NEWORREN.md. You stand in front of him: press "Wake him".
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|
-| **The whole fight, entrance and death** | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=30&new=nearAll,packHits,lowBlade,nolan,swordHold,softCliffs,newScreens,stillWater,newBellwake,newOrren&noarrival&spot=castle&fps | 1. The cage: gorgeous? 2. Creepy enough? 3. Does anything still feel like a clock? 4. No Way Past and Stolen Morning: clear where to stand? 5. FPS? | 9 | |
+| **The whole fight, entrance and death** | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=30&new=nearAll,packHits,lowBlade,nolan,swordHold,softCliffs,newScreens,stillWater,newBellwake,newOrren&noarrival&spot=castle&fps | 1. The cage: gorgeous? 2. Creepy enough? 3. Does anything still feel like a clock? 4. No Way Past and Stolen Morning: clear where to stand? 5. FPS? | 9 | Dec 29, 10:58 pm: "absolutely crazy and amazing", felt fun. Five new lines approved, on. Wants more potions for weaker players |
 ## A basic attack for Brasscap and Mistralune (Dec 29, night), newest
 Switch `giantSwings`, off. docs/NEWBELLWAKE.md, "Swings". Neither starts a fight: hit him first.
 | What | Link | Questions | Claude's score | His answer |

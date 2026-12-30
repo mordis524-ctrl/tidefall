@@ -1,5 +1,7 @@
 # The new Orren (switch `newOrren`, off)
 The castle's guardian on Halfstorm, level 30, in the owner's Meshy body (Dec 27): a dark royal guard without legs, a real birdcage in his chest with a stolen morning in it, two swords. **No clock anywhere** (Clockmane is the clock). Place, level, health, damage, story and loot are the old ones (js/data/duskGuardian.js). The old Orren stays as he is; js/data/orrenNow.js picks one of the two.
+**The owner's test, Dec 29, 10:58 pm: "That fight was absolutely crazy and amazing. Very good job ... that felt fun."** The fight is approved as it is. The switch stays off in the demo until he says so.
+**His wish, not built:** places where more potions can drop, for people who aren't as good at the game. He expects the new class system (better ultimates, healing) to help too. Today nothing drops a potion during this fight. Claude's idea, 8 of 10, waits for his yes: one potion each time he changes phase, two per fight.
 **To play:** https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=30&new=nearAll,packHits,lowBlade,nolan,swordHold,softCliffs,newScreens,stillWater,newBellwake,newOrren&noarrival&spot=castle&fps (you stand in front of him, press "Wake him"). Only his body: orren-new-test.html
 
 | What | Where |
@@ -19,6 +21,6 @@ The castle's guardian on Halfstorm, level 30, in the owner's Meshy body (Dec 27)
 **Measured:** 10 to 15 more draw calls than the old Orren, "built too late" 4 as before, plus the same two in his fight as with the old one. Real FPS: only the owner can see it.
 **Good to know**
 - js/openCamera put the camera back behind the hero in the middle of every boss scene on Halfstorm. js/game/start.js gives the scene the last word, only with this switch. The old Orren still has that fault.
-- **Words:** `SAID` in js/data/orrenNew.js is false until the owner has said yes to the five new lines. Until then those lines are not shown.
+- **Words:** the owner said yes to the five new lines (Dec 29, 10:58 pm), `SAID` in js/data/orrenNew.js is true. On Halfstorm the two lines while he sleeps come once each when you walk up to him, 5 seconds, and "Fight him again" once he is beaten (js/land/newvale/index.js). "You dodged all of it!" stays 4 seconds.
 - Not built: his level locking in at 2 above the hero after the first real fight (story document, Dec 27).
 - tools/bots/bot.js knows only the old fight. Two players: every blow goes through share() as before, not played by two.
