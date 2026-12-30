@@ -57,7 +57,7 @@ Made for the owner, he asked for it. Take a line out when it is done.
 6. The demo's own copy and link (step 4 below).
 7. He plays all of it once from start to finish.
 
-**Nice to have:** his tavern, store and forge from ChatGPT in Hoist; Cook, Harpooner and Table Boy redone like the Hauler; Orren's new body; a new title card for Halfstorm; weapons in the Bag that aren't flat first.
+**Nice to have:** his tavern, store and forge from ChatGPT in Hoist; Cook, Harpooner and Table Boy redone like the Hauler; a new title card for Halfstorm; weapons in the Bag that aren't flat first.
 
 **The very last thing, when everything else is in (his decision, Dec 29, 10 pm): one big speed pass.** Nothing of it is started before the game is fully done. Zone by zone: find what costs the most, don't load or draw what nobody can see, lighter versions far away, without a poorer look. Then measure on a real laptop, on High and on Low. (A first laptop test, only playing and writing down the FPS, comes sooner: he is waiting for the person with the laptop to log on.) Only if those two aren't enough: a Medium (today's Low) and a new, lower Low. This replaces "a lower Low setting for laptops".
 

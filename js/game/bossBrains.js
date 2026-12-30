@@ -166,7 +166,7 @@ BRAINS.unfinished = createUnfinished({
 { const at=()=>{const r=ORREN_PLACE.room,[x,z]=ZONE.id==='bellwake'||ZONE.id==='newBellwake'?ORREN_PLACE.center:[0,0];return {x,z,w:r.x,north:r.north,south:r.south};};
 BRAINS.orren = (NEW_ORREN?createOrrenNew:createOrren)({
   hint:(id,text)=>{if(told.has(id))return;told.add(id);toast(text);},
-  player, st, sfx, banner, toast, groundY, rand:R, ...CO, skin:NEW_ORREN?orrenLight:orrenSkin, unveil, room:at, knock:(x,z,force)=>BRAIN_KNOCK(x,z,force),
+  player, st, sfx, banner, toast:(m,s)=>{toast(m);if(s)G.toastT=s;}, groundY, rand:R, ...CO, skin:NEW_ORREN?orrenLight:orrenSkin, unveil, room:at, knock:(x,z,force)=>BRAIN_KNOCK(x,z,force),
   looks:bossLooks({scene,groundY,play:(id,o)=>visuals.play(id,o),burst,ringFx,sfx,glowTex,colors:ORREN_KIT.colors,lights:{hemi,sun}}),
   props:(NEW_ORREN?orrenNewProps:orrenProps)({scene,groundY,K:ORREN_KIT,room:at,sfx,body:()=>spawnModel('bossOrrenDusk')}),
   hurt:(d,noRoll)=>hurtPlayer(d,undefined,noRoll),
