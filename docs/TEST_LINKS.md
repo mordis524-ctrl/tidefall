@@ -3,6 +3,12 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 
 The live game asks for the password first.
 
+## The demo without the "building new effects" hiccups (Dec 30, after midnight), newest
+Live. Nothing should look different. Compare with "The demo on two computers" below.
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **The demo with the meter.** Fight, open the Bag a few times, put on a sword you found. A photo of the meter after a while, on his PC and on the laptop (Low) | https://mordis524-ctrl.github.io/tidefall/?evershore&fps | 1. How many hiccups, and what do the five worst say? 2. Does anything look different? | no late effects by script, real FPS not measured | |
+
 ## His playtest fixes on Halfstorm: fireball, cliff, dash (Dec 29, late night), newest
 Fireball and cliff are live. The dash waits behind `dashFeel`, off. You stand on the dirt road by the pink tree.
 | What | Link | Questions | Claude's score | His answer |

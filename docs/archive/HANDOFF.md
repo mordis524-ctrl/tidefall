@@ -2,6 +2,32 @@
 
 Search this file, never read it whole. Newest on top.
 
+## 2026-12-29 (midday) - Claude (Opus 5.6): Nolan, the main hero, on main, off (`nolan`)
+- **His go:** finish Nolan's locked-in model in Blender, rig him, put him in the game. docs/NOLAN.md says what is where.
+- **In:** knot, cream lock into the knot, sea-green eyes, 30,388 triangles, 1.75 m, the heroes' 52 bones with fingers, joints for knot, front hair and the tall collar, an empty spot for the lantern on his left hip. He uses the Warrior's moves, fitted to his body.
+- **For any model:** a fourth dye, `lining`. `movesOf` in js/models.js: a body that moves like another one, no copies.
+- **Checked by script:** every picture of running, dodging, jumping, hits and four abilities with a small and a big weapon, the four dyes, built too late 4 with and without him. With the switch off: same Warrior, his file isn't loaded, no new errors.
+- **Not checked:** a person, a controller, real FPS, two players, cutscenes with him.
+- **Weak:** shoulder stitches stretch when he lifts the bare arm. In the hardest hits the back of his head comes up to 3.8 cm into the inside of the collar, not seen in the pictures.
+- **Next:** his test (docs/TEST_LINKS.md). Then the lantern and the loose rope ends.
+
+## 2026-12-29 (afternoon) - Claude (Opus 5.6): ChatGPT's ten swords, on main, as test items
+- **His go.** Tess's First, Lion's Tooth, The Carving Knife, Black Petal, Struck Twice (one hand), Moon Antler, Unpaid Toll, Stolen Morning, Honey Stinger, Drillhead (two hands). They never drop. `&gear=all` has them first in the Warrior's Bag; colors and damage there are only for the test.
+- **Where:** rows in `NEW_ARMS`, moving parts js/fx/tenSwords.js, numbers `TEN` in js/data/aliveArms.js, originals on branch `originals`, swords/ten/, light copies by tools/atelier/arms/ten.mjs (24 MB down to 5.5).
+- **New for any weapon row:** `low` (how far down the handle is slim), `noInk` (parts without a dark line); see-through paint now stays see-through (js/fx/metal.js).
+- **Repaired:** tools/open/weapons.mjs photographed the weapon before the one asked for.
+- **Checked by script:** all ten in his hand in the Bag and in play, every moving part measured, no errors, built too late 4, the same as without them.
+- **Not checked:** a person, a controller, real FPS, other heroes.
+- **Next:** his test (docs/TEST_LINKS.md). The Bag holds 20, so the last ordinary weapons don't fit in the test Bag anymore.
+
+## 2026-12-29 (early morning) - Claude (Opus 5.6): the new Drowned Captain, on main, off (`newCaptain`)
+- **His go:** rig, dress and animate his Meshy Captain. docs/NEWCAPTAIN.md says what is where.
+- **In:** 123 bones with fingers, live tablecloth cape and coat, seven flames, chain, new anchor and chair, 21 clips, a new entrance and a bow at the end. The fight and its numbers are the old ones.
+- **Checked by script:** 8 whole fights with him (7 won, 1 lost), 7 with the old one (7 won), 86 to 100 s with either; every move, entrance and end in pictures; built too late 4, the same as without him. No new errors.
+- **Not checked:** a person, a controller, real FPS, two players.
+- **Found, not fixed:** tools/deep/after.mjs fails at the Tollkeeper's door, also without this work (board). The old Captain throws a black stand-in anchor when the fight was warmed up under the loading screen; only the new one is repaired.
+- **Next:** his test (docs/TEST_LINKS.md), then on for everybody. Open idea: candles that go out with his health (`captainCandles`, works, off).
+
 ## 2026-12-29 (late night) - Claude (Opus 5.6): Keep and speed for the demo, on main
 - **Live in the demo:** the Keep dressed (`keepDress`), its enemies are the Captain's crew (`keepCrew`, new), and the shaft and the passages are dressed too: a ship's bow through the wall over the Landing.
 - **Hiccups on Halfstorm:** four causes in game code gone (grass, camps, new creatures, the health bar). In my walk pictures over 25 ms went from 43 to 11 with the cliffs, from 19 to 8 without. The cliffs were not the cause. docs/CODE_MAP.md, "Hiccups on Halfstorm". New finders: tools/speed/spikes.mjs, cost.mjs.

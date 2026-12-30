@@ -2,6 +2,14 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2026-12-30 (after midnight) - Claude (Opus 5.6): no more effects built in the middle of the demo, live (no switch, nothing looks different)
+- **Ready behind the loading screen now:** the Bag's four effects (they were built again at EVERY opening: its stage is kept, `rest` and `prepare` in js/items3d/bagStage.js), glow and drag dust of a found weapon, pets out of an egg, Nolan in his spin, a rare that burns, the lawn, the glow when Low is switched to High, Orren's entrance, the mark "Left Behind".
+- **"Loading a picture":** ground squares and weapon pictures go to the graphics card in strips, one a frame (js/graphics/sendSoon.js). Dot for dot the same: `node tools/speed/strips.mjs`.
+- **Checked by script on High and Low, with the second batch on:** the whole demo, walks, fights, giants, Orren, loot, twelve weapons, pets, Bag, menus: built too late 0 (was up to 13 in one run). Loading: about the same (30 small effects more).
+- **Not checked:** real hiccups on a real computer. Two players.
+- **For the next check:** a hand-written paint keeps its first program. For the light of the Bag's stage it needs `needsUpdate` (`blade.anew`, js/game/warmFight.js).
+- **Next:** his meter and the laptop's (top of docs/TEST_LINKS.md). The big speed pass waits until the game is done.
+
 ## 2026-12-29 (late night) - Claude (Opus 5.6): the new townspeople are on for everybody (`newFolk`), skirts work sitting down
 - **His word:** "we want them both switched on", and "if I say they're finished, we want them switched on" (now a rule in AGENTS.md). Two chats did this job at once. Kept: `FOLK` and the sitting height of the demo chat. Added here: the rest.
 - **Skirts:** eight bones instead of four, so the cloth lies on her lap and falls from the knees. Trudy, Rosa and Doreen have skirts again. Hands rest on the lap (js/town/poses.js, for everybody who sits).
@@ -252,26 +260,3 @@
 - **Weak:** who jumps onto a wall slides off through the stone, an old rule of js/openCamera/jump.js for every rock.
 - **Repaired:** docs/TEST_LINKS.md had a half finished merge at the top.
 - **Next:** his walk, then step 2 of the island.
-## 2026-12-29 (midday) - Claude (Opus 5.6): Nolan, the main hero, on main, off (`nolan`)
-- **His go:** finish Nolan's locked-in model in Blender, rig him, put him in the game. docs/NOLAN.md says what is where.
-- **In:** knot, cream lock into the knot, sea-green eyes, 30,388 triangles, 1.75 m, the heroes' 52 bones with fingers, joints for knot, front hair and the tall collar, an empty spot for the lantern on his left hip. He uses the Warrior's moves, fitted to his body.
-- **For any model:** a fourth dye, `lining`. `movesOf` in js/models.js: a body that moves like another one, no copies.
-- **Checked by script:** every picture of running, dodging, jumping, hits and four abilities with a small and a big weapon, the four dyes, built too late 4 with and without him. With the switch off: same Warrior, his file isn't loaded, no new errors.
-- **Not checked:** a person, a controller, real FPS, two players, cutscenes with him.
-- **Weak:** shoulder stitches stretch when he lifts the bare arm. In the hardest hits the back of his head comes up to 3.8 cm into the inside of the collar, not seen in the pictures.
-- **Next:** his test (docs/TEST_LINKS.md). Then the lantern and the loose rope ends.
-## 2026-12-29 (afternoon) - Claude (Opus 5.6): ChatGPT's ten swords, on main, as test items
-- **His go.** Tess's First, Lion's Tooth, The Carving Knife, Black Petal, Struck Twice (one hand), Moon Antler, Unpaid Toll, Stolen Morning, Honey Stinger, Drillhead (two hands). They never drop. `&gear=all` has them first in the Warrior's Bag; colors and damage there are only for the test.
-- **Where:** rows in `NEW_ARMS`, moving parts js/fx/tenSwords.js, numbers `TEN` in js/data/aliveArms.js, originals on branch `originals`, swords/ten/, light copies by tools/atelier/arms/ten.mjs (24 MB down to 5.5).
-- **New for any weapon row:** `low` (how far down the handle is slim), `noInk` (parts without a dark line); see-through paint now stays see-through (js/fx/metal.js).
-- **Repaired:** tools/open/weapons.mjs photographed the weapon before the one asked for.
-- **Checked by script:** all ten in his hand in the Bag and in play, every moving part measured, no errors, built too late 4, the same as without them.
-- **Not checked:** a person, a controller, real FPS, other heroes.
-- **Next:** his test (docs/TEST_LINKS.md). The Bag holds 20, so the last ordinary weapons don't fit in the test Bag anymore.
-## 2026-12-29 (early morning) - Claude (Opus 5.6): the new Drowned Captain, on main, off (`newCaptain`)
-- **His go:** rig, dress and animate his Meshy Captain. docs/NEWCAPTAIN.md says what is where.
-- **In:** 123 bones with fingers, live tablecloth cape and coat, seven flames, chain, new anchor and chair, 21 clips, a new entrance and a bow at the end. The fight and its numbers are the old ones.
-- **Checked by script:** 8 whole fights with him (7 won, 1 lost), 7 with the old one (7 won), 86 to 100 s with either; every move, entrance and end in pictures; built too late 4, the same as without him. No new errors.
-- **Not checked:** a person, a controller, real FPS, two players.
-- **Found, not fixed:** tools/deep/after.mjs fails at the Tollkeeper's door, also without this work (board). The old Captain throws a black stand-in anchor when the fight was warmed up under the loading screen; only the new one is repaired.
-- **Next:** his test (docs/TEST_LINKS.md), then on for everybody. Open idea: candles that go out with his health (`captainCandles`, works, off).
