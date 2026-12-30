@@ -145,3 +145,5 @@ Drying Room and Lookout 8, stone right beside the camera is smooth, no sounds of
 - [ ] No sounds of their own yet: water running off them, wet steps, the harpoon's rope: 7.
 
 - [ ] **ChatGPT's ten swords** (Dec 29, test items, Claude's scores from pictures): Unpaid Toll 7.5 (coins read as mosaic, flat slab), Drillhead 8.3 (very wide), The Carving Knife 8.5, Tess's First 8.5, Stolen Morning 8.6, Honey Stinger 8.7, Lion's Tooth 8.8, Moon Antler 8.9 (moss reads as loose dots). Wait for his picks first.
+- [ ] The new Table Boy (`newCrew`): his face is still a bit handsome for somebody who starved, his trousers get dark at dusk: 8.3.
+- [ ] The new Cook and Harpooner (`newCrew`): his hair and hers are chunky from close up: 8.6.

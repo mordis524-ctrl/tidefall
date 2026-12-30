@@ -2,6 +2,14 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2026-12-30 (night) - Claude (Opus 5.6): second bodies for the Table Boy, Cook and Harpooner, on main, OFF (`newCrew`)
+- **New:** ChatGPT's three sculpts of Dec 30, made to match the new Hauler. Doll wrists closed, Harpooner's waist and Cook's shoulders smoothed, Table Boy thinner and hunched, folds and shade painted into the color sheet, new skeletons (fingers, hair, coat, cape, apron, sack), all moves of the first bodies carried over. 8,500 to 12,300 triangles, 640 to 780 KB. `tools/atelier/raiders/crew2.py`, docs/RAIDERS.md. Originals: branch `originals`, raiders/*_v2.*.
+- **Scores:** Harpooner 8.6, Cook 8.6, Table Boy 8.3.
+- **Checked:** the whole village attack played by script with them, no errors, nothing built too late; the Cook still drops his sack; the new Keep loads with them (room 3).
+- **Not checked:** real FPS, a whole fight in the Keep, a person playing. They have about a quarter to a half more triangles than the first bodies.
+- **Keep the first files** (crew/tableboy.glb, cook.glb, harpooner.glb): the moves come from there.
+- **Next:** his yes. Then `newCrew: true` in js/data/newLooks.js, that is all (the demo follows). Links: top of docs/TEST_LINKS.md.
+
 ## 2026-12-30 (just after midnight) - Claude (Opus 5.6): the new dash is on everywhere (`dashFeel`)
 - **His word:** "All of it feels good. Please let it go live." On in the demo (`ASKED`) and wherever the camera is behind the hero, like `dashHit`. Back: `&old=dashFeel`.
 - **Checked by script:** dashHit.mjs all ok, the demo loads with it on, no new errors. **Not checked:** a controller.

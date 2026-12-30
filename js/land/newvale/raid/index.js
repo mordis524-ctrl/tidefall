@@ -105,13 +105,13 @@ export function createRaid({ env, H, root, scene, foes, views, air, sea, params 
 
   // ---------- it is over ----------
   function won() {
-    env.bar(null); go('leave'); stage.start(); W.marks.clear(); let i = 0; for (const c of crew) if (!c.wave && up(c)) { c.e.g.visible = true; c.low = 0; c.e.g.position.set(c.x, 0, 183.6); c.e.face = c.e.g.rotation.y = Math.PI; } for (const c of crew) if (up(c)) { c.e.proof = null; c.e.orders = null; c.e.guards = null; c.e.staged = c.e.away = true; tags(c, false); c.state = 'leaves'; c.wait = 1.9 + c.ph * 1.1; c.sack = null; c.e.g.traverse(o => { if (o.name === 'Sack') c.sack = o; }); c.n = i++; pose(c, 'stand'); }
+    env.bar(null); go('leave'); stage.start(); W.marks.clear(); let i = 0; for (const c of crew) if (!c.wave && up(c)) { c.e.g.visible = true; c.low = 0; c.e.g.position.set(c.x, 0, 183.6); c.e.face = c.e.g.rotation.y = Math.PI; } for (const c of crew) if (up(c)) { c.e.proof = null; c.e.orders = null; c.e.guards = null; c.e.staged = c.e.away = true; tags(c, false); c.state = 'leaves'; c.wait = 1.9 + c.ph * 1.1; c.sack = c.neck = null; c.e.g.traverse(o => { if (o.name === 'Sack') c.sack = o; if (o.name === 'Neck') c.neck = o; }); c.n = i++; pose(c, 'stand'); }
     quietWorld([[.1, .25], [2.6, .25], [5, 1]]); sfx('tideEbb', { volume: .7 });
   }
   function leaving(dt) {
     let left = 0; for (const c of crew) {
       if (!up(c) || c.state !== 'leaves') continue; const p = c.e.g.position; if (t < c.wait) { pose(c, 'stand'); left++; continue; }
-      if (!c.put) { c.put = true; const q = c.sack && sacks.find(s => s.position.y < -200); if (q) { c.sack.visible = false; const f = c.e.face, x = p.x + C(f) * .8, z = p.z - S(f) * .8, gy = H.groundAt(x, z); q.position.set(x, Math.max(gy, -.25) - .03, z); q.rotation.set(0, f, .25); sfx('land', { pitch: .7, volume: .4 }); } if (c.kind === 'harpooner') rec(c)?.B.show(true); }
+      if (!c.put) { c.put = true; const q = c.sack && sacks.find(s => s.position.y < -200); if (q) { c.sack.visible = false; if (c.neck) c.neck.visible = false; const f = c.e.face, x = p.x + C(f) * .8, z = p.z - S(f) * .8, gy = H.groundAt(x, z); q.position.set(x, Math.max(gy, -.25) - .03, z); q.rotation.set(0, f, .25); sfx('land', { pitch: .7, volume: .4 }); } if (c.kind === 'harpooner') rec(c)?.B.show(true); }
       const z = deep(p.x, SINK[c.kind] - .2); if (walkTo(c, p.x + (c.ph - .5) * 2 * dt, z, .92, dt, 'leave') || H.groundAt(p.x, p.z) < SINK[c.kind] + .05) { c.state = 'gone'; c.e.g.visible = false; } else left++;
     }
     return left;
