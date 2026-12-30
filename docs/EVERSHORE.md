@@ -50,7 +50,7 @@ Halfstorm in one piece, with a real saved hero: pier and opening, the island, th
 Made for the owner, he asked for it. Take a line out when it is done.
 **Must:**
 1. Souls in his new way: two at a time, called and not following, the soul board, memories. Nell first. Stonewords come out with it.
-2. Nolan's island: the beauty outside (built Dec 30, `islandBeauty`, off, waits for his walk), the three days, a way from the title to it and from it to Halfstorm.
+2. Nolan's island: the beauty outside is done and on (`islandBeauty`, his yes, Dec 30). Left: the three days, a way from the title to it and from it to Halfstorm.
 3. The demo's own copy and link (step 4 below).
 4. He plays all of it once from start to finish.
 

@@ -2,12 +2,12 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
-## 2026-12-30 (night) - Claude (Opus 5.6): Nolan's island blooms, on main, off (`islandBeauty`)
+## 2026-12-30 (night) - Claude (Opus 5.6): Nolan's island blooms, on by the owner's word (`islandBeauty`)
 - **New:** grass, a river of white flowers along the old stones out to sea, blossoms on the cliffs, his whole camp (kitchen, fish rack, food store, washing, spinners), shells, driftwood, crab traps, gulls. docs/NORTHLAND.md, "Step 2".
 - **Live:** the far rocks' feet no longer show through the shallow water of that island.
 - **Shared files touched:** cover.js, critters.js, dress.js, beauty.js in js/land/newvale/ take another land's rules. Halfstorm checked: same number of plants, no errors.
 - **Checked by script:** walking test, nobody stuck, nothing new built late. **Not checked:** a person, a controller, real FPS (a third more triangles than before, fewer than Hoist).
-- **Next:** his walk (top of docs/TEST_LINKS.md). On his yes: on for that zone. Then the way in and out.
+- **On since 0:47 am, his yes** ("Yes, turn it on"), in the demo too as soon as the demo leads to the island. Back: `&old=islandBeauty`. **Next:** the way in and out, in the chat he has already opened.
 
 ## 2026-12-30 (after midnight) - Claude (Opus 5.6): no more effects built in the middle of the demo, live (no switch, nothing looks different)
 - **Ready behind the loading screen now:** the Bag's four effects (they were built again at EVERY opening: its stage is kept, `rest` and `prepare` in js/items3d/bagStage.js), glow and drag dust of a found weapon, pets out of an egg, Nolan in his spin, a rare that burns, the lawn, the glow when Low is switched to High, Orren's entrance, the mark "Left Behind".
