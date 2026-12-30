@@ -45,6 +45,9 @@ On since Dec 30, 0:47 am, the owner: "Yes, turn it on." The island as before: `&
 - **Checked by script:** the walking test, all ways, 766 pushes against every piece, nobody stuck. Built too late: 0. 1.16 million triangles in the heaviest view (0.83 before; Hoist has 1.32). Halfstorm grows as many plants as before.
 - **Score:** 8.8. **Weak:** the raft beach is in shadow and its cliff half bare; the camp's things can't be used yet.
 
+## The way in and out (`homeStart`, Dec 30, off, waits for the owner's walk)
+The demo begins at his door, a stand-in boat on the big beach takes him to Halfstorm's pier, one way. To see it: `?evershore&new=homeStart`, New Hero. Words, places: `HOME` in js/data/evershore.js. Code: js/evershore/home.js. Check: `node tools/evershore/home.mjs <folder>`. The boat lies at [8, 68.6], half in the water; [10, 50] stays free. When the three days are built, its line and the stand-in go.
+
 ## The room (`lightRoom`, live on this island since Dec 29, the owner: "it all looks great", 120 FPS inside and outside)
 **Done, nobody needs to work on it.** Seeing outside from in there and similar extras: the owner says not worth it.
 Nolan's room behind the door of the lighthouse, sculpted by ChatGPT. Turns on `homeIsland` and `townCalm`. **9 out of 10** as a model, 8.8 in the game.

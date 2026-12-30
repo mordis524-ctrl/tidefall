@@ -6,9 +6,11 @@ import { bakeHeights, distances, inPoly } from '../land/heights.js';
 import { createRocks, shutRock } from '../land/newvale/rockSolid.js';
 import { withRoom } from '../data/land/northland/room.js'; import { NEW } from '../data/newLooks.js';          // LIGHTROOM
 import { campSolids } from '../data/land/northland/camp.js'; import { brushNorth } from '../data/land/northland/flora.js'; import { ground } from '../data/land/northland/shape.js';          // ISLANDBEAUTY
+import { boatSolids } from '../data/evershore.js';
 import { ZONE_LOOKS } from '../data/zoneLooks.js';
 
 land.banks = NEW.banks; if (NEW.islandBeauty) { land.solids.push(...campSolids(ground)); land.brush = brushNorth; }          // ISLANDBEAUTY
+if (NEW.homeStart) land.solids.push(...boatSolids());          // HOMESTART
  const bare = bakeHeights(land), rocks = createRocks(bare.groundAt, { cliffs: CLIFFS, scree: SCREE, boulders: [] }), me = { hero: null };
 shutRock(bare, rocks, distances, []); towerGround(bare); bare.rocks = rocks; bare.tunnels = { at: () => null }; const H = NEW.lightRoom ? withRoom(bare, land, me) : bare;          // the tower last: its stair is nobody's cliff
 ZONE_LOOKS.homeIsland = land.look;

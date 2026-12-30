@@ -11,7 +11,7 @@ import {TALK} from '../data/questLook.js';
 const ROOT=new URL('../../assets/audio/voices/',import.meta.url).href,KEEP=48;
 const lists=new Map(),sounds=new Map();                                 // land -> the list; file -> promise of {data} (then {buffer})
 const wanted=()=>voiceLevel()>0&&getVolume()>0;
-const MUTE=new Set(['hoist','newBellwake']);   // TOWNS: nothing recorded there yet, so nothing is asked for
+const MUTE=new Set(['hoist','newBellwake','homeIsland']);   // TOWNS: nothing recorded there yet, so nothing is asked for
 const listOf=land=>{if(MUTE.has(land))return Promise.resolve({});if(!lists.has(land))lists.set(land,fetch(ROOT+land+'/lines.json').then(r=>r.ok?r.json():{}).catch(()=>({})));return lists.get(land);};
 function load(file){
   let s=sounds.get(file);if(s){sounds.delete(file);sounds.set(file,s);return s;}                                 // the last ones used stay

@@ -3,7 +3,7 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 
 The live game asks for the password first.
 
-## The soul board, the look (Dec 30, midday), newest
+## The soul board, the look (Dec 30, midday)
 A page of its own, no password. J = a soul joins, M = 6 memories more. `&fps` shows the FPS.
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|
@@ -12,12 +12,18 @@ A page of its own, no password. J = a soul joins, M = 6 memories more. `&fps` sh
 | **12 souls** | https://mordis524-ctrl.github.io/tidefall/soul-board-test.html?souls=12 | | 8.8 | |
 | **40 souls** | https://mordis524-ctrl.github.io/tidefall/soul-board-test.html?souls=40&fps | Can you still read it? FPS? | 8.8 | |
 
-## The new Table Boy, Cook and Harpooner (Dec 30, night)
-Switch `newCrew`, off. Belongs to the new Hauler.
+## The demo begins on Nolan's island (Dec 30, midday), newest
+Switch `homeStart`, off. Heroes you already have stay where they are, so make a new one.
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|
-| **The village attack with the new crew** (starts by itself) | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=6&new=nearAll,packHits,lowBlade,villageRaid,newCrew&spot=raid&raid=now&noarrival&fps | 1. Do they fit beside the Hauler? 2. Can you tell who is who in the dusk? 3. Anything odd when they walk or strike? 4. FPS? | Harpooner 8.6, Cook 8.6, Table Boy 8.3 | |
-| The same with the first bodies | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=6&new=nearAll,packHits,lowBlade,villageRaid&spot=raid&raid=now&noarrival&fps | Only to compare | | |
+| **New Hero, down to the big beach, take the boat, arrive at the pier** | https://mordis524-ctrl.github.io/tidefall/?evershore&new=homeStart&fps | 1. Did you find the boat without help? 2. Does the trip to Halfstorm feel right? 3. FPS on the island? | works by script | |
+
+## The new Table Boy, Cook and Harpooner (Dec 30, night), newest
+Live since Dec 30, his yes, in the demo too. Before: add `&old=newCrew`. Belongs to the new Hauler.
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **The village attack with the new crew** (starts by itself) | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=6&new=nearAll,packHits,lowBlade,villageRaid,newCrew&spot=raid&raid=now&noarrival&fps | 1. Do they fit beside the Hauler? 2. Can you tell who is who in the dusk? 3. Anything odd when they walk or strike? 4. FPS? | Harpooner 8.6, Cook 8.6, Table Boy 8.3 | "The new crew is a yes." |
+| The same with the first bodies | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=6&new=nearAll,packHits,lowBlade,villageRaid&spot=raid&raid=now&noarrival&fps&old=newCrew | Only to compare | | |
 | **The Drowned Keep with them** | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=6&new=nearAll,packHits,lowBlade,keepDress,keepCrew,newCrew&room=3&fps | 1. Do they fit in there? 2. FPS with a full hall? | | |
 
 ## Nolan's island, the beauty outside (Dec 30), newest

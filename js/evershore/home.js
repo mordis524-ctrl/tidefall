@@ -1,0 +1,21 @@
+// NOLAN'S ISLAND AS THE BEGINNING OF THE DEMO (switch `homeStart`): one line in the corner, and a stand-in boat on the big beach that takes him to Halfstorm's pier. Words, places: HOME in js/data/evershore.js.
+// The corner, the journal and the roads are the towns' own (js/town/town.js), only with nobody in it. The three days bring the real story: then the boat and the line go.
+import * as THREE from 'three';
+import { HOME } from '../data/evershore.js';
+import { gltfLoader } from '../models.js'; import { toonOf } from '../core.js';
+import { createTown } from '../town/town.js'; import { questState } from '../quests/rules.js';
+import { createStand } from './stand.js';
+
+const D = Math.PI / 180, B = HOME.boat, U = HOME.use, ID = HOME.quest;
+const quest = { id: ID, name: HOME.place.name, giver: null, land: HOME.id, kind: 'main', level: 1, needs: {}, tale: HOME.note, steps: { boat: { note: HOME.note, lead: U.at } }, end: {} };
+export function createHome({ env, land, H, lift, root }) {
+  let left = 1; const boat = new THREE.Group(); boat.name = 'nl:boat'; boat.rotation.order = 'YXZ'; boat.position.set(B.at[0], B.y, B.at[1]); boat.rotation.set(B.lean * D, B.deg * D, 0); root.add(boat);
+  gltfLoader.loadAsync(B.file).then(g => { const m = g.scene; m.rotation.y = -Math.PI / 2;          // the file's bow looks along +x, here 0 = out to sea
+    m.traverse(o => { if (o.isMesh) { o.material = toonOf(o.material); o.castShadow = o.receiveShadow = true; } }); boat.userData.painted = true; boat.add(m); }).catch(e => console.warn('home, boat:', e.message)).finally(() => { left = 0; });
+  const clock = { hour: 11, day: 1, held: true, night: () => false, hold() {}, skip() {} }, town = createTown({ env, land, H, lift, clock, data: { id: HOME.id, places: {}, people: [], hour: 11, quiet: true }, quests: { QUESTS: [quest], SCENES: [] }, tools: { meet: begin } });
+  const mine = () => { const h = env.hero(); return h && !env.game.G.quickHero ? h : null; }, stand = createStand({ env, land, H, lift });
+  // the line belongs to the island only: it is begun by hand, and gone from his journal as soon as he sails
+  function begin(h) { questState(h); h.quests[ID] = { step: 'boat', out: null, t: 0, was: ['boat'] }; h.questsTracked = ID; }
+  function sail() { const h = env.hero(); if (h) { delete h.quests?.[ID]; if (h.questsTracked === ID) h.questsTracked = null; } town.leave(U); }
+  return { town, parts: [town.part, { ready: () => !left, update: stand.update, *things() { yield { x: U.at[0], z: U.at[1], up: U.up, far: U.far, text: U.text, run: sail }; } }], put: () => !!mine() && stand.put() };
+}

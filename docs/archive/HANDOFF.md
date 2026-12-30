@@ -2,6 +2,14 @@
 
 Search this file, never read it whole. Newest on top.
 
+## 2026-12-29 (afternoon) - Claude (Opus 5.6): more ruins on the home island, the landing at the lamp, on main, off (`homeIsland`)
+- **His walk:** loves the look, wants a few more ruins, also out where it fell. At the top of the stair he stood in the air.
+- **Done:** the landing is a straight strip now, as it is drawn (`side` in js/data/land/northland/tower.js; before, 43 of 1,728 measured spots had no floor, now 0). 6 more old walls, 4 curved pieces of tower, one a ring to walk through, 16 loose blocks (fallen.js in js/data/land/northland/ and js/land/northland/).
+- **Checked by script:** every way on foot, 488 runs with and without a jump: nobody stuck; new stone solid everywhere at foot height; ten runs and jumps at the landing's rail; no errors; built too late 4, the Bag's, as before. Triangles at most 8% more in the views compared.
+- **Not touched:** js/openCamera/jump.js. Whoever jumps onto a wall still slides off.
+- **Not checked:** a person, a controller, real FPS.
+- **Next:** his look, then step 2 of the island.
+
 ## 2026-12-29 (afternoon, 3) - Claude (Opus 5.6): his sword test: the hole in the hero, the hiccups, no pet food, the attack dash
 - **The hole in him:** a shadow of the dodge stayed in the world, unseen, after every weapon change in the Bag, and cut him out of the picture near other figures. Fixed (js/fx/quickDodge.js `rest`). Before: 88 pieces left after 8 changes, now 0.
 - **Hiccups of new weapons:** all weapons in the Bag are drawn once behind the loading screen (js/graphics/warmArms.js), the sword trail keeps its paint (js/fx/heavyTrail.js). 21 weapons in a row: built too late 47 before, now 5, none of them in play. Check: `node tools/speed/swaps.mjs`.

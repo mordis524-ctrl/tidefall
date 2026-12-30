@@ -10,6 +10,18 @@
 - **Examples, not decided:** partners, fused ultimates, the powers of the Tollkeeper, Mistralune and Orren, what the spots do.
 - **Next:** his yes to the look. Then his four open questions, one at a time, then step 2 (save) and step 3 (Bag, switch `soulBoard`).
 
+## 2026-12-30 (midday) - Claude (Opus 5.6): the demo can begin on Nolan's island, on main, OFF (`homeStart`)
+- **New:** New Hero starts at the lighthouse door. One line in the corner ("There's a boat down on the big beach."), a stand-in boat on that beach (Redmoon's little fishing boat), button "Take the boat", the screen goes dark, Halfstorm's pier with its opening. One way only. Heroes saved before stay where they are.
+- **Where:** words and places `HOME` in js/data/evershore.js, code js/evershore/home.js. The island has the towns' corner line and journal now, with nobody in it (only with the switch).
+- **Checked by script:** `node tools/evershore/home.mjs <folder>`: the whole way on foot (14 seconds from door to boat), pushing and jumping at the boat, the browser closed on the island and on the pier, no errors. Built too late: 0. Without the switch: New Hero on Halfstorm as before.
+- **Not checked:** a person, a controller, real FPS.
+- **Next:** his walk (top of docs/TEST_LINKS.md). On his yes: `homeStart: true` in `ASKED`, js/data/evershore.js, and the first step of tools/evershore/path.mjs has to go through the island. Then a short plan for the three days (what happens and where, no dialogue), built only after his yes. Souls after that, in a chat of their own.
+
+## 2026-12-30 (noon) - Claude (Opus 5.6): the new crew is on everywhere (`newCrew`)
+- **His word:** "The new crew is a yes." The new Table Boy, Cook and Harpooner are in the village attack and the new Keep, in the game and the demo. Back: `&old=newCrew`.
+- **Checked by script:** the demo's village attack and the new Keep load with all four new bodies, `&old=newCrew` brings the first ones back, no errors.
+- **Not checked:** real FPS, a person playing a whole fight in the Keep.
+
 ## 2026-12-30 (night) - Claude (Opus 5.6): second bodies for the Table Boy, Cook and Harpooner, on main, OFF (`newCrew`)
 - **New:** ChatGPT's three sculpts of Dec 30, made to match the new Hauler. Doll wrists closed, Harpooner's waist and Cook's shoulders smoothed, Table Boy thinner and hunched, folds and shade painted into the color sheet, new skeletons (fingers, hair, coat, cape, apron, sack), all moves of the first bodies carried over. 8,500 to 12,300 triangles, 640 to 780 KB. `tools/atelier/raiders/crew2.py`, docs/RAIDERS.md. Originals: branch `originals`, raiders/*_v2.*.
 - **Scores:** Harpooner 8.6, Cook 8.6, Table Boy 8.3.
@@ -277,12 +289,4 @@
 - **Not checked:** a person, a controller, real FPS.
 - **Found, not fixed:** tools/screens/still.mjs says dragging the weapon in his hand into a full list doesn't take it off, also without this work. `hw.tess` contradicts the attack (coal bin).
 - **Next:** his playtest. When combat is settled: a plain blow for Mistralune, Brasscap and every other boss without one.
-
-## 2026-12-29 (afternoon) - Claude (Opus 5.6): more ruins on the home island, the landing at the lamp, on main, off (`homeIsland`)
-- **His walk:** loves the look, wants a few more ruins, also out where it fell. At the top of the stair he stood in the air.
-- **Done:** the landing is a straight strip now, as it is drawn (`side` in js/data/land/northland/tower.js; before, 43 of 1,728 measured spots had no floor, now 0). 6 more old walls, 4 curved pieces of tower, one a ring to walk through, 16 loose blocks (fallen.js in js/data/land/northland/ and js/land/northland/).
-- **Checked by script:** every way on foot, 488 runs with and without a jump: nobody stuck; new stone solid everywhere at foot height; ten runs and jumps at the landing's rail; no errors; built too late 4, the Bag's, as before. Triangles at most 8% more in the views compared.
-- **Not touched:** js/openCamera/jump.js. Whoever jumps onto a wall still slides off.
-- **Not checked:** a person, a controller, real FPS.
-- **Next:** his look, then step 2 of the island.
 
