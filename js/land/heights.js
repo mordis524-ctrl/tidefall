@@ -9,6 +9,8 @@
 
 export const MARGIN = 1.6;        // meters beside a deck that still belong to its footprint
 const STEEP = .92;                // rise per meter that stops being a slope and becomes a wall
+// BANKS (switch `banks`): a short, steep bank is no wall. steep = rise per meter one still gets up, tall = the ground around it (within `reach` meters) may differ by no more than this: a real cliff is taller and stays shut
+export const BANK = { steep: 2.1, tall: 3.8, reach: 3 };
 const BAND = .8;                  // nobody's middle gets closer than this to the line of a cliff
 const FAR = 1e6;
 
@@ -86,9 +88,12 @@ export function bakeHeights(land) {
 
   // ---- 2. cliffs: wherever two neighbors differ too much ----
   const wall = new Uint8Array(N), limit = step * STEEP;
+  const low = land.banks ? step * BANK.steep : 0, R = Math.round(BANK.reach / step);
+  const bank = (i, j) => { let a = 1e9, b = -1e9; for (let v = Math.max(0, j - R); v <= Math.min(nz - 1, j + R); v++) for (let u = Math.max(0, i - R); u <= Math.min(nx - 1, i + R); u++) { if ((u - i) ** 2 + (v - j) ** 2 > R * R) continue; const g = ground[v * nx + u]; if (g < a) a = g; if (g > b) b = g; if (b - a > BANK.tall) return false; } return true; };
+  const shut = (d, i, j) => d > limit && !(d <= low && bank(i, j));
   for (let j = 0, k = 0; j < nz; j++) for (let i = 0; i < nx; i++, k++) {
-    if (i + 1 < nx && Math.abs(ground[k] - ground[k + 1]) > limit) wall[k] = wall[k + 1] = 1;
-    if (j + 1 < nz && Math.abs(ground[k] - ground[k + nx]) > limit) wall[k] = wall[k + nx] = 1;
+    if (i + 1 < nx && shut(Math.abs(ground[k] - ground[k + 1]), i, j)) wall[k] = wall[k + 1] = 1;
+    if (j + 1 < nz && shut(Math.abs(ground[k] - ground[k + nx]), i, j)) wall[k] = wall[k + nx] = 1;
   }
   const d2 = distances(wall, nx, nz);
   const clear = new Float32Array(N);

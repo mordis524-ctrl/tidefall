@@ -7,7 +7,7 @@ import { createRocks, shutRock } from '../land/newvale/rockSolid.js';
 import { withRoom } from '../data/land/northland/room.js'; import { NEW } from '../data/newLooks.js';          // LIGHTROOM
 import { ZONE_LOOKS } from '../data/zoneLooks.js';
 
-const bare = bakeHeights(land), rocks = createRocks(bare.groundAt, { cliffs: CLIFFS, scree: SCREE, boulders: [] }), me = { hero: null };
+land.banks = NEW.banks; const bare = bakeHeights(land), rocks = createRocks(bare.groundAt, { cliffs: CLIFFS, scree: SCREE, boulders: [] }), me = { hero: null };
 shutRock(bare, rocks, distances, []); towerGround(bare); bare.rocks = rocks; bare.tunnels = { at: () => null }; const H = NEW.lightRoom ? withRoom(bare, land, me) : bare;          // the tower last: its stair is nobody's cliff
 ZONE_LOOKS.homeIsland = land.look;
 const regionAt = (x, z) => land.regions.find(r => inPoly(x, z, r.poly)) || land.regions.at(-1);

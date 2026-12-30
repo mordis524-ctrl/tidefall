@@ -2,6 +2,14 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2026-12-29 (7 pm) - Claude (Opus 5.6): steep banks can be walked, and the clean landings are on in the demo
+- **His playtest:** he stood in front of a slant one couldn't get up (Halfstorm, the bank between the castle road and the boar camp [84, -16]). His yes, 5:58 pm, to both.
+- **Banks (`banks`, on):** any rise over 42 degrees was a wall. Now a short, steep bank (up to 64 degrees, ground around it differs by at most 3.8 m) is walked up, a little slower. Real cliffs and drawn rock stay shut. js/land/heights.js `BANK`, js/openCamera/index.js `uphill`. Halfstorm, the home island, the Dandledown. Not Hoist, not Redmoon. Off: `&old=banks`.
+- **`cleanFalls` is on in the demo** (`ASKED` in js/data/evershore.js). Elsewhere still off.
+- **Checked by script:** that bank up, down and across, also with the demo's switches; 150 newly opened banks, 0 stuck; 260 jumps, 0 stuck, 0 old pulls; checks of all three lands good; demo, Keep and Dandledown load.
+- **Known:** the WALK test of tools/open/homeIsland.mjs breaks off since `lightRoom` is live there (H.walk without a walker in js/land/tunnels.js). With `MORE='&old=lightRoom'` it runs, all good.
+- **Next:** his walk (top of docs/TEST_LINKS.md).
+
 ## 2026-12-29 (evening) - Claude (Opus 5.6): Glassmaw, the volcanic crocodile, model and moves done, NOT in the game (test page only)
 - **New:** assets/models/blender/bosses/glassmaw.glb (39,756 triangles, 2.8 MB, 40 bones), page glassmaw-test.html, code js/boss/glassmaw/testPage.js. ChatGPT's second sculpt, then on the owner's go: thicker legs and chest, higher off the ground, bigger spikes, purple back, softer glow, new bite and new death. How: tools/atelier/glassmaw/README.md.
 - **Moves:** Idle, Walk (0.86 m a second at his own size), Attack1 bite (2 s, the jaws shut at 0.9 s, he lunges 0.7 m), Attack2 tail swipe (hits at about 1.1 s, splinters fly), Attack3 crystal slam (lands at 1.05 s, ten crystals come out of the ground), Hit, Hidden, Entrance (roar at about 2.3 s), Death (5 s, his fire goes out from 2.7 s: the page does that, not the file).
@@ -243,10 +251,3 @@
 ## 2026-12-28 (10:30 pm) - Claude (Opus 5.6): the title's menu is locked until the loading screen is gone, on main, live
 - **He said** one can already pick a name while it loads. Keys and the controller reached the menu behind the screen; mashing them even made a hero and started the game. **Now** both are stopped until the screen has faded (`locked()` in js/ui/loading.js, js/controls/padRun.js). A key held from before does nothing. It loads as early as before.
 - **Checked:** tools/open/loadlock.mjs on the demo and the normal title, with "Click to begin" too, naming a hero afterwards. The old version fails it. **Not checked:** a real controller, the co-op lobby (it is left out of the lock).
-
-## 2026-12-28 (10 pm) - Claude (Opus 5.6): the Still water menus are ON in the demo and in `nearAll`, on main, live
-- **His go, Dec 28, 9:46 pm.** The demo (`?evershore`): `newScreens`, `stillWater`, `lowBlade`, `freeSounds` (`ASKED` in js/data/evershore.js). `nearAll`: `stillWater`, which brings `newScreens`. The plain game is unchanged. One off again: `&old=stillWater`.
-- **Mended:** the story line in the corner stood on the coins and the closing button of the Bag, it hides while the Bag is open (css/newBag.css).
-- **Checked:** the demo with a new hero up to the pier, Continue, Bag open and closed; a `nearAll` link; the plain game. No errors.
-- **Not checked:** the whole demo played through with it, a real controller, real FPS, how the sounds sound.
-- **Next:** the flat weapons are done (entry below), then the other menus in the same look.

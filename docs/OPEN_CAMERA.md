@@ -132,7 +132,7 @@ Alone and with the Warrior only. `?play&zone=drownedKeep&lvl=5&new=openKeep,capt
 - **Tools:** `node tools/open/keep.mjs <folder> [spots]` (pictures of every room), keepwalk.mjs (from the beach to the Captain's chest), keepcheck.mjs (every button, falling in, dying, the great door), keepcost.mjs `old|open`, keepfight.mjs `<folder> careful|good|new|stand` (a pretend player, counted).
 - **Another dungeon needs:** its walls in a place like keep.js (heights, vaults, what lies beside the floor), a kit that gives its rooms walls on the south side and an upper end, baking, and its boss gone through blow by blow.
 
-## Clean landings (Dec 29, switch `cleanFalls`, off)
+## Clean landings (Dec 29, switch `cleanFalls`, on in the demo)
 The owner: jumping off cliffs and over things "always glitches out". **What it was:** whoever came down where nobody may stand (beside an edge, on a rock, at the foot of a wall) was pulled to the next free spot in the pose of a fall. That was 65% of 260 jumps at edges on the home island, 64% in the village, 48% on Halfstorm. Now: none.
 - **In this order** (js/openCamera/clean.js, numbers js/data/cleanFalls.js): a free spot on the same level = he lands and is there with his next step. Something flat enough on top = he **stands** on it, runs, jumps, hits from there. He holds the stick over an edge = he goes over it. Else he **slides** down the rock, sitting, never faster than a fall. In the air against something up to .8 m over his feet = he **climbs** up.
 - **Falling stays real:** what he falls before he touches rock counts in full. A slide after that is gentle. 260 jumps on Halfstorm: 11 deaths, 20 before.
@@ -142,3 +142,9 @@ The owner: jumping off cliffs and over things "always glitches out". **What it w
 - **Rocks one can stand on in a land:** the sculpted ones (`H.rocks`) and boxes with a `top` by themselves; other pieces with `createRoofs(H, land, { low: .3 })`.
 - **Test:** `node tools/open/clean.mjs '<link>' 260`, `HURT=1` counts falls. `oldPull`, `forced`, `stuck` should be 0. In the village 2 of 260 stand in a narrow corner, the same as before.
 - **Weak:** no dodge and no abilities while he stands on a rock. From a rock one may reach a ledge one couldn't before.
+
+## Banks (Dec 29, switch `banks`, on)
+The owner: "a slant that you can't get up". Any rise over .92 per meter was a wall, so a bank of 3 m beside a road stopped him like a cliff.
+- **Now** (`BANK` in js/land/heights.js): rises up to 2.1 per meter can be walked where the ground within 3 m differs by no more than 3.8 m. Taller or steeper = cliff, shut as before. Drawn rock stays shut (rockSolid.js).
+- **A land asks for it** with `land.banks` (set in its zone file from the switch): Halfstorm, the home island, the Dandledown. A town with steps and quays (Hoist) stays as it is.
+- **Up a bank he goes slower**, down to 58% (`uphill` in js/openCamera/index.js). Everything he could walk before keeps its speed.

@@ -13,7 +13,7 @@ if (NEW.playerBoat) moor(land);          // OWNBOAT: the hero's own boat beside 
 
 if (NEW.hoist) land.solids.push(...logBoxes(land.wild));          // HOIST: the three trees the storm threw down (js/land/newvale/hoistTales.js)
 
-const base = bakeHeights(land), rocks = createRocks(base.groundAt); export const shut = shutRock(base, rocks, distances);          // the drawn rock stands out in front of the slopes: nobody walks into it
+land.banks = NEW.banks; const base = bakeHeights(land), rocks = createRocks(base.groundAt); export const shut = shutRock(base, rocks, distances);          // the drawn rock stands out in front of the slopes: nobody walks into it
 if (NEW.playerBoat) deckGround(base);          // OWNBOAT: its deck and plank are ground to stand on
 if (NEW.villageRaid) openStreet(base);          // RAID
 if (NEW.tavernRoom) roomsOf(base);          // FURNITURE: after the boat, so both keep their own

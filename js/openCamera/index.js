@@ -74,7 +74,9 @@ export function createOpen(game) {
   // once a frame while the world runs, before the hero moves (js/land/bloom/index.js updates its parts then)
   vale.parts.push({ update(d) { dt = d; O.hands.keys(); O.fight.step(d); O.jump.step(d); O.dummies.step(d); }, reset() { O.jump.reset(); O.fight.reset(); rig.reset(); y = null; } });
   vale.parts.push({ frame(cam) { if (!ended) O.hide.frame(cam); } });          // last of all, after everybody has decided what shows
-  { const pace = vale.pace; vale.pace = () => pace() * O.fight.pace() * (game.heroModel.striking ? PACE : 1)/* the slash: he puts his weight into it */ * (O.run.dir ? O.run.pace : 1); }
+  { const pace = vale.pace; vale.pace = () => pace() * O.fight.pace() * (game.heroModel.striking ? PACE : 1)/* the slash: he puts his weight into it */ * (O.run.dir ? O.run.pace : 1) * uphill(); }
+  // BANKS: up something steeper than any road he goes slower. Everything one could walk up before keeps its speed
+  function uphill() { const r = O.run.dir; if (!land?.banks || !r || O.jump.air || lift.hero.under) return 1; const up = (H.heightAt(P.x + r.x * .4, P.z + r.z * .4) - H.heightAt(P.x, P.z)) / .4; return up <= .95 ? 1 : 1 - .42 * Math.min(1, (up - .95) / .8); }
   vale.lookFar = true;
 
   let shown = null;          // where the boss stood in the last picture of his entrance

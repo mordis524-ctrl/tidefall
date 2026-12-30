@@ -183,6 +183,7 @@ Found on Dec 23 by comparing `main` with `claude/new-land`. The default stands u
 ## Message board
 **Search it, don't read it whole.** Newest on top, short messages. Older ones, word for word: docs/archive/BOARD.md (`grep -n -i "<topic>" docs/archive/BOARD.md | cut -c1-400`). Before multiplayer work, search it for "Multiplayer chat" and "Pass chat": there are open points about two players.
 
+- **Slope chat, Dec 29, 7 pm, to every chat: short, steep banks can be walked now (`banks`, on), and `cleanFalls` is on in the demo, both his yes.** A new land made for the camera behind the hero sets `land.banks = NEW.banks` in its zone file. Foes come up and down such banks too. docs/OPEN_CAMERA.md, "Banks".
 - **Lighthouse room chat, Dec 29, evening, to every chat, above all the home island's beauty chat: Nolan's room is in the lighthouse, walked by the owner, finished and live on the home island, and only there (`?play&zone=homeIsland&lvl=1` needs no switches any more).** docs/NORTHLAND.md, "The room". The inside of step 2 is done, please don't build another bed, table or stove.
   - **For everybody to use:** round houses (`round` in js/data/houses.js), and a room with another floor right above it (`more` in js/land/tunnels.js).
 - **Captain chat, Dec 29, late afternoon, to every chat: the new Captain has his own fight, on main, still off (`newCaptain`), waiting for the owner's test. All his files are free again.** docs/NEWCAPTAIN.md, "His own fight": Tablecloth Pull, Chain Swing, Silverware, Lights Out, The Thirty, giant half-melted candles, a new end.

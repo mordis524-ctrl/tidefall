@@ -15,7 +15,13 @@ No switch needed there. Before: `&old=lightRoom`. docs/NORTHLAND.md, "The room".
 |---|---|---|---|---|
 | **You stand in front of the door. Walk in, look around, walk out, then up the stair** | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&fps | 1. Does it feel like the pictures? 2. Too bright, too dark? 3. Is the camera right in there? 4. Do you get stuck anywhere? 5. FPS inside and outside? | 8.8 | Dec 29, 5:40 pm: "it all looks great", 120 inside and 120 outside. Live. Seeing outside from in there: not worth it |
 
-## The demo runs smoother (Dec 29, night), newest
+## Steep banks, and clean landings in the demo (Dec 29, 7 pm), newest
+`banks` is on for everybody, `cleanFalls` is on in the demo. docs/OPEN_CAMERA.md, "Banks".
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **The demo** | https://mordis524-ctrl.github.io/tidefall/?evershore&fps | 1. Is there still a slant you can't get up? 2. Does running up look right? 3. Do jumps still glitch? | 8.5 | |
+
+## The demo runs smoother (Dec 29, night)
 Live for everybody, no switch. docs/CODE_MAP.md, "Smooth demo".
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|
@@ -54,7 +60,7 @@ Models and moves only, no fight. No password.
 | **Side by side** | https://mordis524-ctrl.github.io/tidefall/rainbow-boss-test.html?form=both | Do they move like two different bosses? | 8.5 | |
 
 ## Jumping without the glitches, and the top of the lighthouse (Dec 29, evening)
-Switch `cleanFalls`, off for everybody. docs/OPEN_CAMERA.md, "Clean landings". The lighthouse floor is fixed with and without it.
+Switch `cleanFalls`, on in the demo since Dec 29, 7 pm, off elsewhere. docs/OPEN_CAMERA.md, "Clean landings". The lighthouse floor is fixed with and without it.
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|
 | **Nolan's island.** Jump on the old walls, off the hill, against rocks. Then up the lighthouse | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&new=nearAll,packHits,lowBlade,homeIsland,cleanFalls&fps | 1. Does anything still pull or glitch? 2. Climbing up onto a wall: good? 3. Sliding down a cliff: good? 4. Can you still stand on air anywhere on the lighthouse? 5. On for everybody? | 8.5 | |
