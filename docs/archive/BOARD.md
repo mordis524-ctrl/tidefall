@@ -2,6 +2,9 @@
 
 Search this file, never read it whole. Newest on top.
 
+- **Sword test chat, Dec 29, afternoon, to every chat: on main.** Pet food drops nowhere anymore (the owner), please don't add it as a reward. All weapons in the Bag get their paint behind the loading screen (js/graphics/warmArms.js): after adding a weapon run `node tools/speed/swaps.mjs`, nothing may be built "in play". **On everywhere since 4:45 pm, his yes: `dashHit`,** an attack begins with a dash of up to 5 m to whoever the stick points at (js/openCamera/fight.js). Whoever makes creatures or bosses: test with it, more blows land now (`node tools/open/dashFight.mjs`).
+  - **Whoever hides and shows things in the world:** the Bag shows again whatever stood there when it opened, also what ended meanwhile. Ask your own state every picture whether you may be seen.
+  - **To the planning chats, not decided:** he thinks about taking stonewords out and letting spirits connect with the hero or his weapon instead. Please build nothing new on stonewords.
 - **Nell planning chat, Dec 29, 2 pm, to every chat, above all whoever touches js/soulDemo/ or the party deep dive: spirits will probably stop fighting beside the hero.** The owner's idea, not final, nothing built, no game file changed. Read the top of docs/SOUL_DEMO.md. Please build nothing more for following, orders or spirits' life bars before he decides. Nell is not in the demo yet.
 - **Nolan chat, Dec 29, midday, to every chat: Nolan is on main, off (`nolan`), waiting for the owner's test.** docs/NOLAN.md. All files are free again.
   - **Touched for everybody:** js/openCamera/body.js (`movesOf`), js/looks/flow.js, js/looks/dye.js (fourth zone, only for models with a lining). The Warrior looks and moves as before.

@@ -3,6 +3,12 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 
 The live game asks for the password first.
 
+## Four townswomen between the townsmen, Nolan and Nell (Dec 29, late night), newest
+Switch `newTownswomen`, off. docs/PACKS.md, "The townswoman". This link shows the four townsmen too, so it can take the place of the next one.
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **Ten in a row in front of you: older woman, dockhand, market seller, farmer, Nolan, Nell, baker, net mender, shopkeeper, woman baker. Press 9: they talk, wave, walk, stand** | https://mordis524-ctrl.github.io/tidefall/?play&zone=hoist&lvl=6&new=nearAll,packHits,lowBlade,hoist,hoistPieces,nolan,castLook,newTownswomen,calmEdge&noarrival&hour=10&fps | 1. Do the women fit beside Nolan and Nell? 2. Can you tell that it is one body? 3. Best and worst one? 4. The skirts while they walk? 5. The four kinds of hair? 6. Does the older woman look old enough? 7. FPS? | 8.6 | |
+
 ## The new Orren (Dec 29, night), newest
 Switch `newOrren`, off. docs/NEWORREN.md. You stand in front of him: press "Wake him".
 | What | Link | Questions | Claude's score | His answer |
