@@ -2,6 +2,10 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2026-12-29 (9:30 pm) - Claude (Opus 5.6): future places, ideas only, no code
+- **New:** docs/ideas/future-places.md: his cloud canyon and giant bridge (with pictures), the tower, a casino island, an island that is a tree, and seven ideas from Claude. Nothing is decided.
+- **Next:** he picks. The first question is whether the tower joins The Tower Nobody Finished.
+
 ## 2026-12-29 (6:50 pm) - Claude (Opus 5.6): Nolan and Minnow in Nell's paint, on main, off (`castLook`)
 - **New:** her paint for anybody, one row in js/data/castLook.js. No ink line, a warm edge of light (sea green stays for souls). Dyes and hair colors go on working.
 - **Nolan:** 1.83 m (was 1.75), head 7% bigger, bigger eyes, bolder and darker brows, all on the model he has. **Minnow:** her skin is no longer white outside her own scene (a light for enemies was on her).
