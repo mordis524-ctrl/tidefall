@@ -26,11 +26,11 @@ export function createTownShow({ scene, player, free = () => true }) {
   function place() { face = player.rotation.y; const s = Math.sin(face), c = Math.cos(face); spot.set(player.position.x + s * AHEAD - c * ASIDE, 0, player.position.z + c * AHEAD + s * ASIDE); placed = true; say(); bar.style.display = 'block'; }
   const at = (side, ahead = 0) => [spot.x - Math.cos(face) * GAP * side - Math.sin(face) * ahead, spot.z + Math.sin(face) * GAP * side - Math.cos(face) * ahead];          // side: minus = the player's left. ahead: toward the player
   return {
-    ready: () => ready, loaded, next, at, get crew() { return crew; }, get doing() { return DO[now][0]; },
+    ready: () => ready, loaded, next, at, get crew() { return crew; }, get nell() { return nell; }, fight: false, get doing() { return DO[now][0]; },
     update(dt) {
       if (!ready) return; if (!placed) { if (!free()) return; place(); } const look = face + Math.PI; clock += dt;
       const [x, z] = at(NOLAN); nolan.g.position.set(x, 0, z); nolan.g.rotation.y = look; nolan.b.mixer.update(dt);
-      const [nx, nz] = at(NELL); nell.step(dt, { x: nx, z: nz, y: 0, face: look, vx: 0, vz: 0, fight: false, down: false, a: 1, look: null, watch: false, hot: 0 });
+      const [nx, nz] = at(NELL); nell.step(dt, { x: nx, z: nz, y: 0, face: look, vx: 0, vz: 0, fight: !!globalThis.tfTown?.fight, down: false, a: 1, look: null, watch: false, hot: 0 });
       crew.list.forEach((m, i) => {
         let go = 0, turn = 0; if (DO[now][0] === 'walk') { const LONG = 3.2, t = Math.max(0, clock - i * .5) * WALK / LONG, k = t % 2, e = Math.min(1, (k % 1) * LONG / .5); go = (k < 1 ? k : 2 - k) * LONG; turn = t < 1 ? 0 : k < 1 ? Math.PI * (1 - e) : Math.PI * e; m.walk(t > 0); }          // toward the player, around, and back
         const [mx, mz] = at(MEN[i][1], go); m.root.position.set(mx, 0, mz); m.root.rotation.y = look + turn;

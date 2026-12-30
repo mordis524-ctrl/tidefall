@@ -7,7 +7,7 @@ The live game asks for the password first.
 Switch `newTownsmen`, off. docs/PACKS.md, "The new townsman". Nolan has his new look (`castLook`) in this link.
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|
-| **They stand in a row in front of you: dockhand, farmer, Nolan, Nell, baker, shopkeeper. Press 9: they talk, wave, walk, stand** | https://mordis524-ctrl.github.io/tidefall/?play&zone=hoist&lvl=6&new=nearAll,packHits,lowBlade,hoist,hoistPieces,nolan,castLook,newTownsmen&noarrival&hour=10&fps | 1. Do they fit beside Nolan and Nell? 2. Can you tell that it is one body? 3. Which one looks best, which one worst? 4. Do walking and talking look right? 5. FPS? | 8.7 | |
+| **They stand in a row in front of you: dockhand, farmer, Nolan, Nell, baker, shopkeeper. Press 9: they talk, wave, walk, stand** | https://mordis524-ctrl.github.io/tidefall/?play&zone=hoist&lvl=6&new=nearAll,packHits,lowBlade,hoist,hoistPieces,nolan,castLook,newTownsmen,calmEdge&noarrival&hour=10&fps | 1. Do they fit beside Nolan and Nell? 2. Can you tell that it is one body? 3. Which one looks best, which one worst? 4. Do walking and talking look right? 5. FPS? 6. The new wave? 7. Nell without the green edge (it only comes while she fights now)? | 8.7 | First look, Dec 29, 9:39 pm: "looks really good". Nell's green edge looked weird, the wave looked like a car door. Both changed |
 
 ## One look: Nolan and Minnow in Nell's paint (Dec 29, 6:50 pm)
 Switch `castLook`, off. docs/CAST_LOOK.md.

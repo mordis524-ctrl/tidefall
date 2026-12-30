@@ -77,7 +77,7 @@ The owner's Meshy model from his Flow picture, Dec 29 (original: branch `origina
 - **Left out:** the first townsman's hair and beards (too rough beside this face).
 - **Nell's paint** comes from `cast: true` in his line (js/looks/castPaint.js), without an ink line.
 - **He blinks with real lids** (`x_lids`) and his mouth is cut open, dark inside.
-- **Weak:** the vest is part of him, it only changes color. Same face shape for everybody, only wider, longer, other nose and jaw. An arm lifted straight up pinches at the shoulder. The knitted cap is a little angular up close. No women, no children, nobody fat.
+- **Weak:** the vest is part of him, it only changes color. Same face shape for everybody, only wider, longer, other nose and jaw. An arm lifted straight up pinches at the shoulder (waving no longer does that). The knitted cap is a little angular up close. No women, no children, nobody fat.
 - **Test:** four of them in a row with Nolan and Nell: `newTownsmen` in Hoist (js/looks/townShow.js), key 9 = stand, talk, wave, walk. By script: tools/open/townsmen.mjs.
 - **Made again with:** tools/atelier/packs/townsman2.py (paint: townsman2_paint.py), then townsman2.mjs.
 

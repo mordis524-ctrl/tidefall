@@ -53,12 +53,21 @@ function soften(clip, { mend = {}, curl = {} }) {
 const EYE = new T.Vector3(), Q = new T.Quaternion(), P = new T.Quaternion(), R0 = new T.Quaternion(), AX = new T.Vector3(), LEAN = [.45, .35, .2, .25, -1];
 // turn a bone around one of his own three directions (x = his side, y = up, z = where he looks)
 function turn(b, axis, a) { b.parent.getWorldQuaternion(P); Q.setFromAxisAngle(axis.applyQuaternion(R0), a); b.quaternion.premultiply(P.clone().invert().multiply(Q).multiply(P)); b.updateMatrixWorld(true); }
+// AIM, for poses that must look the same whatever the clip does: point a bone at a direction (x = his side, y = up, z = where he looks), and turn a raised arm until the palm looks ahead.
+const V0 = new T.Vector3(), V1 = new T.Vector3(), V2 = new T.Vector3(), V3 = new T.Vector3(), NONE = new T.Quaternion();
+function worldTurn(b, q, k) { if (k < 1) q.slerp(NONE, 1 - k); b.parent.getWorldQuaternion(P); b.quaternion.premultiply(P.clone().invert().multiply(q).multiply(P)); b.updateMatrixWorld(true); }
+function aim(b, to, x, y, z, k = 1) { V0.setFromMatrixPosition(to.matrixWorld).sub(V1.setFromMatrixPosition(b.matrixWorld)).normalize(); worldTurn(b, Q.setFromUnitVectors(V0, V2.set(x, y, z).normalize().applyQuaternion(R0)), k); }
+function palm(b, hand, k = 1) {
+  const s = hand.name.slice(-1), at = (n, v) => v.setFromMatrixPosition(hand.getObjectByName(n + '_01_' + s).matrixWorld); at('middle', V0).sub(V1.setFromMatrixPosition(hand.matrixWorld)).normalize(); at('index', V2).sub(at('pinky', V3)); V2.cross(V0); if (s === 'l') V2.negate();          // V0 along the fingers, V2 out of the palm
+  V1.set(0, 0, 1).applyQuaternion(R0); V1.addScaledVector(V0, -V1.dot(V0)).normalize(); V2.addScaledVector(V0, -V2.dot(V0)).normalize(); worldTurn(b, Q.setFromAxisAngle(V0, Math.atan2(V3.crossVectors(V2, V1).dot(V0), V2.dot(V1)) * k), 1);
+}
 const fitted = new Map();          // the townsman's moves are fitted once for all of him
+const bender = Object.assign((b, x, y, z, a) => turn(b, AX.set(x, y, z), a), { aim, palm });
 export async function createPackPeople({ scene, people, ink = true }) {
   const moves = await packMoves(), list = await Promise.all(people.map(async p => {
     const def = setOf(p.look, p.set || 0), own = def.own, src = await packBody(p.look, p.set || 0), root = new T.Group(), body = src.root, fat = own?.broad || 1; body.scale.multiplyScalar(src.tall * (p.size || 1) * (own?.size || 1)); body.scale.x *= fat; body.scale.z *= fat; root.add(body); if (own) shape(body, own); if (ink) outlineSkinned(body);
     root.position.set(p.at?.[0] || 0, p.y || 0, p.at?.[1] || 0); root.rotation.y = p.face || 0; scene.add(root);
-    const mixer = new T.AnimationMixer(body), clips = (def.ready && fitted.get(p.look)) || fitMoves(body, moves, def), bones = ['spine_01', 'spine_02', 'spine_03', 'neck_01', 'Head'].map(n => body.getObjectByName(n)), legs = ['thigh_l', 'thigh_r', 'foot_l', 'foot_r'].map(n => body.getObjectByName(n)), arms = p.alive ? ['upperarm_l', 'upperarm_r', 'lowerarm_l', 'lowerarm_r', 'calf_l', 'calf_r'].map(n => body.getObjectByName(n)) : [], bent = [...(def.stoop || p.alive ? bones : []), ...legs, ...arms]; if (def.ready) fitted.set(p.look, clips); const face = alive(body), skins = []; body.traverse(o => { if (o.isSkinnedMesh) skins.push(o); }); let now = null, name = '', still = 1, light = false;
+    const mixer = new T.AnimationMixer(body), clips = (def.ready && fitted.get(p.look)) || fitMoves(body, moves, def), bones = ['spine_01', 'spine_02', 'spine_03', 'neck_01', 'Head'].map(n => body.getObjectByName(n)), legs = ['thigh_l', 'thigh_r', 'foot_l', 'foot_r'].map(n => body.getObjectByName(n)), arms = p.alive ? ['upperarm_l', 'upperarm_r', 'lowerarm_l', 'lowerarm_r', 'calf_l', 'calf_r', 'hand_l', 'hand_r'].map(n => body.getObjectByName(n)) : [], bent = [...(def.stoop || p.alive ? bones : []), ...legs, ...arms]; if (def.ready) fitted.set(p.look, clips); const face = alive(body), skins = []; body.traverse(o => { if (o.isSkinnedMesh) skins.push(o); }); let now = null, name = '', still = 1, light = false;
     if (p.head) bones[4].scale.multiplyScalar(p.head);          // TOWNS: children have bigger heads
     const me = { def, root, body, mixer, bones: { chest: bones[2], neck: bones[3], head: bones[4], legs, arms }, after: null /* TOWNS: (turn) => bends more bones after the clip, js/town/poses.js */, get doing() { return name; },
       play(n, soft = .3) { if (n === 'walk') n = def.walk; if (n === name || !clips[n]) return me; const a = mixer.clipAction(clips[n]); a.reset().setEffectiveTimeScale(def.pace * (p.pace || 1)).setEffectiveWeight(1).play(); if (now) now.crossFadeTo(a, soft, false); else a.time = Math.random() * clips[n].duration; now = a; name = n; return me; },
@@ -70,7 +79,7 @@ export async function createPackPeople({ scene, people, ink = true }) {
         body.updateMatrixWorld(true); root.getWorldQuaternion(R0); still += ((/walk|stroll/.test(name) ? 0 : 1) - still) * Math.min(1, dt * 5);
         if (def.stoop) bones.forEach((b, i) => turn(b, AX.set(1, 0, 0), def.stoop * Math.PI / 180 * LEAN[i]));
         const c = (def.legs || 0) * Math.PI / 180 * (me.sitting ? 0 : still); legs.forEach((b, i) => turn(b, AX.set(0, 0, 1), c * (i < 2 ? 1 : -1) * (i % 2 ? 1 : -1)));
-        me.after?.((b, x, y, z, a) => turn(b, AX.set(x, y, z), a));
+        me.after?.(bender);
       } };
     return me.play(p.do || def.idle);
   }));

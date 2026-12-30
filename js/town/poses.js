@@ -1,12 +1,13 @@
 // HOW TOWNSPEOPLE HOLD THEMSELVES, on top of the five free clips (js/packs/people.js): sitting, waving, hammering, pushing the big wheel, cheering, turning a head after somebody.
 // A pose bends bones a little after the clip has moved them. x = his side, y = up, z = where he looks. Angles in degrees. Pure except for the bones it is given.
-//   POSES[name](bend, B, t, k)      bend(bone, x, y, z, radians)   B = { chest, neck, head, legs: [thigh l, r, foot l, r], arms: [upper l, r, lower l, r, calf l, r] }   k = 0..1 how much of it
+//   POSES[name](bend, B, t, k)      bend(bone, x, y, z, radians)   B = { chest, neck, head, legs: [thigh l, r, foot l, r], arms: [upper l, r, lower l, r, calf l, r, hand l, r] }   k = 0..1 how much of it
 const D = Math.PI / 180, S = Math.sin;
 const arm = (bend, B, side, fwd, out, elbow = 0, k = 1) => { const i = side === 'l' ? 0 : 1, m = i ? -1 : 1; if (out) bend(B.arms[i], 0, 0, 1, m * out * D * k); if (fwd) bend(B.arms[i], 1, 0, 0, -fwd * D * k); if (elbow) bend(B.arms[i + 2], 1, 0, 0, -elbow * D * k); };
 export const POSES = {
   sit(b, B, t, k) { for (const i of [0, 1]) { b(B.legs[i], 1, 0, 0, -84 * D * k); b(B.arms[i + 4], 1, 0, 0, 82 * D * k); } arm(b, B, 'l', 34, -4, 42, k); arm(b, B, 'r', 34, -4, 42, k); },
   eat(b, B, t, k) { POSES.sit(b, B, t, k); const u = Math.max(0, S(t * .9)) ** 3; arm(b, B, 'r', 30 * u, 0, 62 * u, k); b(B.head, 1, 0, 0, 8 * D * k); },
-  wave(b, B, t, k) { arm(b, B, 'r', 0, 142, 0, k); b(B.arms[3], 0, 0, 1, -(18 + 26 * S(t * 9)) * D * k); },
+  // elbow bent beside him, forearm up, palm to whoever he waves at: only forearm and hand rock, the hand a little late (the owner, Dec 29: the straight arm looked like a car door)
+  wave(b, B, t, k) { const up = B.arms[1], fore = B.arms[3], hand = B.arms[7], r = S(t * 8), late = S(t * 8 - .7); b.aim(up, fore, -.72, -.58, .38, k); b.aim(fore, hand, -.27 + .28 * r, 1, .26, k); b.palm(fore, hand, .5 * k); b.palm(hand, hand, k); b.aim(hand, hand.getObjectByName('middle_01_r'), -.23 + .42 * late, 1, .10, k); b(B.head, 0, 0, 1, 3 * D * k); },
   cheer(b, B, t, k) { const u = 8 * S(t * 11); arm(b, B, 'r', 0, 150 + u, 20, k); arm(b, B, 'l', 0, 150 - u, 20, k); },
   hammer(b, B, t, k) { const c = t * 1.15 % 1, u = c < .62 ? c / .62 : 1 - (c - .62) / .38 * 1.0, e = u * u * (3 - 2 * u); b(B.chest, 1, 0, 0, (16 - 14 * e) * D * k); arm(b, B, 'r', 40 + 95 * e, 6, 30 + 40 * e, k); arm(b, B, 'l', 42, -6, 38, k); b(B.head, 1, 0, 0, 12 * D * k); },
   push(b, B, t, k) { b(B.chest, 1, 0, 0, 24 * D * k); arm(b, B, 'l', 78, 4, 14, k); arm(b, B, 'r', 78, 4, 14, k); b(B.head, 1, 0, 0, -14 * D * k); },
