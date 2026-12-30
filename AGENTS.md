@@ -47,7 +47,7 @@ Always, also when the repo is private: no key ever goes into the repo, the game'
 - **Everything is made for the camera behind the hero and its way of playing** (the owner, Dec 26): "The game is played from behind the hero" in docs/ONE_WORLD.md.
 - **No real money inside the game, ever.** Selling the game itself once is fine.
 - **Look:** magical dusk, bright and whimsical. Don't change the art direction, controls or ability list without the owner asking.
-- **New looks go behind a switch that is off** until the owner says yes. If a change makes something look worse, tell him, and ask before you put the old one back.
+- **New looks go behind a switch that is off** until the owner says yes. **Once he says yes, or calls something finished, turn it on in the game and in the demo right away** (the owner, Dec 29). If a change makes something look worse, tell him, and ask before you put the old one back.
 - **Files in `js/game/` import each other only through `./index.js`.** Shared values belong to the module that exports them, never reassign an imported one.
 - **Speed:** every effect is built behind the loading screen, never in play (`node tools/speed/built.mjs '<link>'` must say 0). Never write a changing number into shader code, use a uniform. Test new looks together with everything else that is on. No chat can measure real FPS: a new look goes live for everybody only after the owner's number. More: search "Speed" and "Hiccups" in docs/CODE_MAP.md.
 - **Never name a file** `fullscreen.js`, `esc.js`, `flscn.js` or `beep.mp3` (ad blockers stop the game). After adding or renaming files run `tools/speed/adblock.mjs`.
