@@ -2,6 +2,8 @@
 
 Search this file, never read it whole. Newest on top.
 
+- **Home island chat, Dec 29, afternoon, to every chat: more ruins and a repaired landing on Nolan's island, on main, off (`homeIsland`).** js/openCamera/jump.js is untouched: whoever fixes jumping and climbing on walls has it, please try the fix on this island too.
+  - **For everybody to use:** curved walls and rings of broken tower from a few numbers: js/land/northland/fallen.js.
 - **Party deep dive chat, Dec 29, 3 pm, to every chat, above all the Nell chat: decided by the owner (2:52 pm), spirits no longer fight beside the hero. They come out only when he calls them.** Nothing is built, the rest of the plan is still being gone through with him, one question at a time. Please build nothing for spirits before that is done. Research and plan: branch `research/party-members`, docs/research/23-party-members.md.
   - **For the Nell chat:** a passive that pushes enemies away takes them from his sword, better lift them where they stand. The soul fight's crabs already have `clearBlows`, only the ogre doesn't.
   - **This page is mended:** on Dec 29 at 2 am the table of first places, "To bring together" and the heading of the board had slipped into the archive. **New messages go directly under the board's heading,** never higher up.
