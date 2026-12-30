@@ -10,6 +10,7 @@ import { createSky } from '../newvale/sky.js'; import { createWater } from '../n
 import { shadeUniforms, shadeSun } from '../bloom/shade.js';
 import { CLIFFS, SCREE } from '../../data/land/northland/rocks.js'; import { ROCK } from '../../data/land/northland/colors.js';
 import { createNolansRoom } from './room.js';          // LIGHTROOM
+import { createCover } from '../newvale/cover.js'; import { createDress } from '../newvale/dress.js'; import { createCritters } from '../newvale/critters.js'; import { createBeauty } from '../newvale/beauty.js'; import { createCamp } from './camp.js'; import { GROWS, HANGS } from '../../data/land/northland/flora.js'; import { LIES, GULLS } from '../../data/land/northland/camp.js';          // ISLANDBEAUTY
 import { createGround } from './ground.js'; import { createPieces } from './pieces.js';
 
 const mark = (name, fn) => { const t = performance.now(), r = fn(); performance.measure('land ' + name, { start: t }); return r; };
@@ -19,6 +20,7 @@ export function createHomeIsland(env) {
   const lift = createLift({ renderer, scene, heights: H, player, st }); me.hero = lift.hero; const root = new THREE.Group(); root.name = 'land'; lift.addLand(root); shadeSun.value.copy(sunDir);
   const rock = { cliffs: CLIFFS, scree: SCREE, boulders: [], walled: walledBy(CLIFFS) }, own = { land, H, root, scene, sunDir, clock, lift, player, rock, noBushes: true }, house = NEW.lightRoom ? createNolansRoom(own) : null, ground = mark('ground', () => createGround(own)); own.wide = ground.wide;
   const sky = mark('sky', () => createSky(own)), sea = mark('water', () => createWater(own)), parts = [sky, sea, mark('cliffs', () => createCliffs(own)), mark('forest', () => createForest(own)), createPieces({ ...own, house }), ...(house ? [house] : [])];
+  if (NEW.islandBeauty) parts.push(mark('cover', () => createCover({ ...own, grows: { ...GROWS, CLIFFS, walled: rock.walled } })), mark('beauty', () => createBeauty({ ...own, hangs: { CLIFFS, look: HANGS } })), mark('dress', () => createDress({ ...own, lies: LIES })), createCritters({ ...own, grows: GROWS, gullsAt: GULLS }), createCamp(own));          // ISLANDBEAUTY: grass, flowers, blossoms on the cliffs, the camp, shells, gulls
   if (NEW.cleanFalls) { const tops = createRoofs(H, land, { low: .3 }); let known = false; parts.push({ ready: () => known || !parts[4].ready() ? known : (root.traverse(o => { if (/^nl:(oldWall|fallen|arch|things)/.test(o.name)) tops.learn(root, o); }), tops.close(), H.roofs = tops, known = true) }); }          // CLEANFALLS: one can stand on the old walls as they are drawn
   const near = createNear({ land, H, lift }), views = createViews({ player, st, enemies, scene, land: { ...land, overlooks: [] }, lift, toast }), kept = { p: new THREE.Vector3(), q: new THREE.Quaternion() };
   near.look = P => { const s = land.spots.find(s => s.look !== undefined && Math.hypot(P.x - s.at[0], P.z - s.at[1]) < 3); return s ? s.look : Math.atan2(-P.x, P.z + 10) * 180 / Math.PI; };
@@ -28,7 +30,8 @@ export function createHomeIsland(env) {
     env.atlas.vale = { hint: 'The stairs around the lighthouse go all the way up.', location: () => [player.position.x, player.position.z], survey: (hero, log) => land.spots.filter(s => s.map && log.seen(s.at)).map(s => ({ at: s.at, name: s.name, icon: s.map, color: '#ffda81' })), status: () => [regionAt(player.position.x, player.position.z).name, ''], atBell: () => false };
   }
   // what belongs to other islands isn't seen from here: the flower land and the whale come much later
-  const away = () => root.traverse(o => { if (/^nv:(orison|flowerland)$/.test(o.name) || o.name === 'nv:isle' && o.geometry.boundingSphere.center.y > 60) o.visible = false; }); let hid = false, last = frameTime.now, region = null, soon = 0; const review = params.has('play') && land.spots.find(s => s.id === params.get('spot'));
+  const away = () => root.traverse(o => { if (/^nv:(orison|flowerland)$/.test(o.name) || o.name === 'nv:isle' && o.geometry.boundingSphere.center.y > 60) o.visible = false;
+    else if (o.name === 'nv:isle') { const P = o.geometry.attributes.position; for (let i = 0; i < P.count; i++) if (P.getY(i) < land.water - .4) P.setY(i, land.water - .4); P.needsUpdate = true; } });          /* their feet under the sea showed through the shallow water at the beach, as dark squares */ let hid = false, last = frameTime.now, region = null, soon = 0; const review = params.has('play') && land.spots.find(s => s.id === params.get('spot'));
   const live = {
     land, H, lift, root, near, views, parts, bridges: [], people: [], foes: { live: [], update() {}, clear() {} }, look: views.look, struck: () => [], cast() {}, act: () => false, clickAt: () => false, pace: () => 1, fall: () => false, hands: () => false, covered: () => !parts.some(p => p.ready && !p.ready()),
     update(dt) { for (const p of parts) p.update?.(dt, clock.value, player.position); const r = regionAt(player.position.x, player.position.z); if (!region) region = r; else if (r !== region) { soon += dt; if (soon > .6) { region = r; soon = 0; banner(r.name); } } else soon = 0; env.hud(region.name); },

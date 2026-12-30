@@ -91,7 +91,7 @@ export function placeNumber(q, txt, pos, cls, style) {
 export function updateHeroMark(dt) {
   if (!on) return; const p = player.position, off = !warm && (bossScene.active || stage.on || st.dead || !!G.showcase || !G.hero);
   if (off) { me.k = me.pile = me.cover = 0; mine.hide(); } else {
-    look(p, me, dt); mine.update({ body: heroModel.body, k: warm ? 1 : me.k, cover: warm ? 1 : me.cover, far: camera.position.distanceTo(p), late: !(st.spin > 0) /* the Warrior's spin looks as it always did */ }, dt); }
+    look(p, me, dt); mine.update({ body: heroModel.body, k: warm ? 1 : me.k, cover: warm ? 1 : me.cover, far: camera.position.distanceTo(p), late: warm ? warm !== 'spin' : !(st.spin > 0) /* the Warrior's spin looks as it always did */ }, dt); }
   if (lamp ??= player.children.find(o => o.isPointLight)) { lamp.userData.full ??= lamp.intensity; lamp.intensity = lamp.userData.full * (1 - .8 * me.k); }   // the blue light he carries would tint him
   camera.updateMatrixWorld(); v.set(p.x, p.y + .95, p.z).applyMatrix4(camera.matrixWorldInverse); dimAt.value.set(v.x, v.y, v.z, me.pile); heroLift.value = M.lift * me.k;
   if (coop.on) {   // CO-OP: the friend has the same
@@ -101,5 +101,5 @@ export function updateHeroMark(dt) {
   quietBars(dt, off);
 }
 // Drawn once behind the loading screen (js/game/warmFight.js)
-export const warmHeroMark = yes => { warm = on && yes; heroShadow.warm = yes; };
+export const warmHeroMark = yes => { warm = on && yes; heroShadow.warm = !!yes; };          // 'spin' = as he is drawn in the Warrior's spin
 globalThis.tfHeroMark = heroMark;   // for automated checks

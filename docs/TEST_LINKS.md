@@ -12,13 +12,34 @@ Switch `newCrew`, off. Belongs to the new Hauler.
 | **The Drowned Keep with them** | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=6&new=nearAll,packHits,lowBlade,keepDress,keepCrew,newCrew&room=3&fps | 1. Do they fit in there? 2. FPS with a full hall? | | |
 
 ## His playtest fixes on Halfstorm: fireball, cliff, dash (Dec 29, late night), newest
+
+## Nolan's island, the beauty outside (Dec 30), newest
+Live since Dec 30, 0:47 am, his yes. Before: add `&old=islandBeauty`.
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **1. From the door:** the camp, then down to the beach | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&new=islandBeauty,nolan,castLook,swordHold&fps | 1. Is it beautiful? 2. Does anything stand in the wrong place? 3. FPS? | 8.8 | "Yes, turn it on." |
+| **2. The long sand:** follow the white flowers out to sea | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&new=islandBeauty,nolan,castLook,swordHold&fps&spot=tongue | Do you like the river of flowers? | 9 | |
+
+## The demo without the "building new effects" hiccups (Dec 30, after midnight)
+Live. Nothing should look different. Compare with "The demo on two computers" below.
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **The demo with the meter.** Fight, open the Bag a few times, put on a sword you found. A photo of the meter after a while, on his PC and on the laptop (Low) | https://mordis524-ctrl.github.io/tidefall/?evershore&fps | 1. How many hiccups, and what do the five worst say? 2. Does anything look different? | no late effects by script, real FPS not measured | |
+
+## His playtest fixes on Halfstorm: fireball, cliff, dash (Dec 29, late night)
 Fireball, cliff and dash (`dashFeel`) are live, his yes, Dec 30, 0:11 am. Before: add `&old=dashFeel`. You stand on the dirt road by the pink tree.
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|
 | **1. The new dash feel, the cliff and no fireball.** Run at the rams up on the shelf and attack from a few steps away | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=10&evershore&noarrival&gear=all&spot=shelfRoad&fps&new=dashFeel | 1. Can you feel the dash now? 2. Is the camera hanging back too much, too little, right? 3. Is the wall natural now? | 8.7 | "All of it feels good. Please let it go live." |
 | **2. The same without the new dash feel** | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=10&evershore&noarrival&gear=all&spot=shelfRoad&fps&old=dashFeel | Which one is better? | | |
 
-## The new townspeople, on for everybody (Dec 29, late night), newest
+## Nobody stares any more (Dec 30, 1 am), newest
+On for everybody, in the game and the demo.
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **Hoist in the evening. Walk by people, then talk to Rosa on her bench from the front, the side and behind, and to somebody at a table in the tavern** | https://mordis524-ctrl.github.io/tidefall/?play&zone=hoist&lvl=6&new=nearAll,packHits,lowBlade,hoist,hoistPieces,nolan,castLook&noarrival&hour=20&fps | 1. Does anybody still stare? 2. Do they stay seated right while you talk? 3. The camera that comes around to their face: good, or too much? | 9 | |
+
+## The new townspeople, on for everybody (Dec 29, late night)
 Switch `newFolk`, on in the game and the demo. Before: add `&old=newFolk`.
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|

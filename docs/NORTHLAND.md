@@ -7,7 +7,7 @@ What happens here: the story document, "The three days on the island" and "The N
 
 ## The three steps (his go, Dec 29, 0:56 am)
 1. **The shape:** beach, lighthouse, ring of old walls, crab arch, ways. Done.
-2. **The beauty:** all the small pieces (rain barrel, cook spot, food store, fish rack, washing line, crab traps, shells, washed up wood), grass and flowers of its own, the inside of the lighthouse with his bed, table and stove.
+2. **The beauty (done, on since Dec 30, his yes, switch `islandBeauty`; see "Step 2" below):** all the small pieces (rain barrel, cook spot, food store, fish rack, washing line, crab traps, shells, washed up wood), grass and flowers of its own, the inside of the lighthouse with his bed, table and stove.
 3. **The three days:** raft half, done, broken; camp whole, then broken by the storm; crabs. No new dialogue: that needs docs/WRITING.md and his yes.
 
 ## Where things are (meters, x east, z south)
@@ -34,6 +34,16 @@ What happens here: the story document, "The three days on the island" and "The N
 | ChatGPT's pieces, 24 files of 30 MB in one of 3.1 MB, no triangle taken away | assets/models/blender/northland/, made by tools/atelier/packs/northland.mjs. Originals: branch `originals`, startisland/ |
 
 **For any land since today:** `createRocks`, `createCliffs` and `walledBy` take a land's own list of cliffs, `rockColors` its own rock colors.
+
+## Step 2, the beauty outside (`islandBeauty`, Dec 30)
+On since Dec 30, 0:47 am, the owner: "Yes, turn it on." The island as before: `&old=islandBeauty`.
+- **What grows:** js/data/land/northland/flora.js, drawn by Halfstorm's cover.js. **One river of white and gold flowers** runs along the old stones from the lighthouse out to sea, over the sand too. White grows nowhere else on the ground, so keep it that way. The rest is sea blue and pink. No dandelions: they belong to the Dandledown. No blue butterfly.
+- **The camp and what the sea left:** js/data/land/northland/camp.js (places, what is solid, shells and sticks by dice), js/land/northland/camp.js (pictures: washing in the wind, three spinners, fire under the pot). The camp is whole. For the three days wait: `FoodStore_Broken`, `FishRack_Broken`, `Raft_Done`, `Raft_Broken`, `CrabWood`, `LampGlass`, `BlankBoard`.
+- **Free on purpose:** 9 m around [10, 50] on the big beach, and the whole cove.
+- **Halfstorm's makers now take another land's rules** (without them they do what they did): `grows` in cover.js and critters.js, `lies` in dress.js, `hangs` in beauty.js, all in js/land/newvale/.
+- **Live without the switch:** the feet of the far rocks no longer show through the shallow water (they were dark squares).
+- **Checked by script:** the walking test, all ways, 766 pushes against every piece, nobody stuck. Built too late: 0. 1.16 million triangles in the heaviest view (0.83 before; Hoist has 1.32). Halfstorm grows as many plants as before.
+- **Score:** 8.8. **Weak:** the raft beach is in shadow and its cliff half bare; the camp's things can't be used yet.
 
 ## The room (`lightRoom`, live on this island since Dec 29, the owner: "it all looks great", 120 FPS inside and outside)
 **Done, nobody needs to work on it.** Seeing outside from in there and similar extras: the owner says not worth it.

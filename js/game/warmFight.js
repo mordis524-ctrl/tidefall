@@ -14,10 +14,12 @@ import { createWeaponLook } from '../fx/weaponFx.js';
 import { WAR_GLOW } from '../data/ultimates.js';
 import { keepPrograms, paintSamples, shadowSamples, solidSamples, stage } from '../graphics/warmUp.js';
 import { createWarmArms } from '../graphics/warmArms.js';
+import { petSample } from '../pets/meshyPets.js';
+import { dragSample } from '../looks/drag.js';
 import { modelFor } from '../data/gear.js';
 import { stillLoading, wholeZone } from '../graphics/warmZone.js';
 import { up as coverUp } from '../ui/loading.js';
-import { BRAINS, bossScene, G, IS_TOWN, PARAMS, EDITING, st, bossType, bowM, dungeon, horde, elites, fireFx, flashBody, fx, heroModel, lens, statusSamples, tryOn, warmHeroMark, markLooks, marks, minions, rares, souls, stage as heroStage, visuals, warmSplash } from './index.js';
+import { BRAINS, bag, composer, bossScene, G, IS_TOWN, PARAMS, EDITING, st, bossType, bowM, dungeon, horde, elites, fireFx, flashBody, fx, heroModel, lens, statusSamples, tryOn, warmHeroMark, markLooks, marks, minions, rares, souls, stage as heroStage, visuals, warmSplash } from './index.js';
 
 // enemy type -> how many bodies to have ready: the most one wave can be expected to bring, plus one
 function wanted() {
@@ -54,8 +56,11 @@ const arms = createWarmArms(), armsOf = () => [st.eq?.weapon, st.eq?.left, ...(s
 function warmWeapon() {
   const pivot = new THREE.Group(); pivot.position.set(0, -60, 0); pivot.scale.setScalar(.05); pivot.add(new THREE.Mesh(new THREE.BoxGeometry(.1, 1, .1).translate(0, .5, 0), toonOf(new THREE.MeshStandardMaterial()))); scene.add(pivot);
   const fx = createWeaponLook({ pivot, look: WAR_GLOW.weapon, scene }); for (let i = 0; i < 3; i++) { pivot.rotation.z = i; fx.update(.033, {}); } fx.flash(); fx.update(.033, {});
-  for (const root of [pivot, fx.world]) root.traverse(o => { o.visible = true; o.frustumCulled = false; });
-  blade = () => { pivot.visible = fx.world.visible = false; };
+  const drag = dragSample(); drag.mesh.position.set(0, -60, 0); const pet = petSample(glowTex); pet.position.set(0, -60, 0); scene.add(drag.mesh, pet);          // the dust of a sword that drags, and a pet out of an egg
+  for (const root of [pivot, fx.world, drag.mesh, pet]) root.traverse(o => { o.visible = true; o.frustumCulled = false; });
+  pivot.userData.stageKeep = pet.userData.stageKeep = true;          // also in the light of the Bag's stage: a weapon he found built three effects when he put it on there
+  blade = () => { pivot.visible = fx.world.visible = false; drag.done(); pet.removeFromParent(); };
+  blade.anew = () => { for (const root of [pivot, fx.world, drag.mesh, pet]) root.traverse(o => { if (o.material) o.material.needsUpdate = true; }); };          // a hand-written paint only asks for its program again when it is told to
 }
 // How far it is (0 to 1), for the bar of the loading screen (js/ui/loading.js)
 export const warmShare = () => state === 'done' ? 1 : state === 'wait' ? 0 : !tried ? .45 : tried.length ? .7 : .9;
@@ -65,16 +70,17 @@ const oneOfEach = () => { const by = new Map(); eachWaiting((m, type) => { if (E
 //   every kind of shadow (shadowSamples)
 //   the hero in the middle of a pile (his paints count as see-through then, js/fx/heroMark.js), in his own colors: with a status on he was drawn above
 //   the Bag: its pond and the hero in the light of that stage. The first look into the Bag built 11 programs in every land (close to a second on the owner's PC, Dec 25)
-let step = 0, kept = null, shades = null; const again = () => heroModel.body?.traverse(o => { if (o.isMesh && o.material && !Array.isArray(o.material) && !o.material.isShaderMaterial) o.material.needsUpdate = true; });
+let bagSince = 0, step = 0, kept = null, shades = null; const again = () => heroModel.body?.traverse(o => { if (o.isMesh && o.material && !Array.isArray(o.material) && !o.material.isShaderMaterial) o.material.needsUpdate = true; });
 // what he wears and holds is drawn in these pictures wherever the camera looks: a weapon just outside the picture used to be built in his first fight with a status on
 const whole = () => { heroModel.body?.traverse(o => { if (o.isMesh && o.frustumCulled) { o.frustumCulled = false; (kept ||= { far: [] }).far.push(o); } }); };
 const after = () => { for (const o of kept?.far || []) o.frustumCulled = true; if (kept) kept.far = []; blade?.(); blade = null; arms.done(); };
 function last(may) {
-  if (step === 0) { step = may() ? 1 : 9; if (step === 9) after(); if (step === 1) { warmHeroMark(true); return false; } }
+  if (step === 0) { step = may() ? 1 : 9; if (step === 9) after(); if (step === 1) { warmHeroMark(true); composer.warm?.(true); return false; } }
   if (step === 1) { again(); shades = shadowSamples(scene, camera, glowTex); step = 2; return false; }                      // dressed for the pile, every paint asked for anew
-  if (step === 2) { shades(); tryOn([heroModel.body], true); again(); step = 2.5; return false; }                                       // in the pile with a status on
+  if (step === 2) { shades(); tryOn([heroModel.body], true); again(); composer.warm?.(false); step = 2.4; return false; }                                       // in the pile with a status on
+  if (step === 2.4) { warmHeroMark('spin'); step = 2.5; return false; }          // and in the pile while he spins (js/fx/heroMark.js, `late`)
   if (step === 2.5) { again(); tryOn([heroModel.body], false); warmHeroMark(false); step = 3; return false; }
-  if (step === 3) { again(); whole(); (kept ||= { far: [] }).p = camera.position.clone(); kept.q = camera.quaternion.clone(); /* the stage's camera is still on its way: what he holds must be drawn anyway */ heroStage.show({ isolate: true }); step = 4; return false; }
+  if (step === 3) { again(); blade?.anew(); whole(); (kept ||= { far: [] }).p = camera.position.clone(); kept.q = camera.quaternion.clone(); /* the stage's camera is still on its way: what he holds must be drawn anyway */ heroStage.show({ isolate: true }); step = 4; return false; }
   if (step < 6) { step++; return false; }
   if (step === 6) { heroStage.hide(); after();          // in this order: hiding the stage shows again whatever stood there before
     camera.position.copy(kept.p); camera.quaternion.copy(kept.q); step = 7; return false; }
@@ -90,7 +96,7 @@ export function warmFight() {
     if (!G.hero) return false;
     if (IS_TOWN && !coverUp()) { state = 'done'; return true; }   // picked on the title screen: nothing hides these pictures, so they are not drawn
     if ((Object.keys(list).filter(t => !bodyReady(t, ENEMIES[t])).length || NAMED.some(k => !MODELS[k].ready && !MODELS[k].failed) || bossScene.waiting || souls.waiting() || !heroModel.ready || minions.waiting() || G.vale?.waiting?.() || G.crew?.waiting()) && performance.now() - t0 < WAIT) return false;
-    arms.load(armsOf()); if (arms.waiting()) return false;
+    if (!arms.asked) { arms.asked = true; if (st.eq?.weapon) bag.view.prepare(st.eq.weapon); } arms.load(armsOf()); if (arms.waiting()) return false;
     // the last pictures and people of the zone: a little patience (4 s at most), so they are drawn now and not when you meet them
     calm ||= performance.now(); if (stillLoading() && performance.now() - calm < 4000) return false;
     arms.dress(heroModel.body);
@@ -106,7 +112,7 @@ export function warmFight() {
     if (bossScene.guard) { let m2 = null; eachWaiting(m => { if (m.body.userData.modelKey === modelOf('orren', ENEMIES.orren)) m2 ??= m; }); const a = acts, b = bossScene.warm('orren', m2, ENEMIES.orren); acts = { objects: [...a.objects, ...b.objects], done() { a.done(); b.done(); } }; }   // THE GUARDIAN
     left = bossScene.his ? BRAINS.vesperlock.props.warm() : { objects: [], done() {} };   // BOSS SCENES
     if (bossScene.guard) { const a = left, b = BRAINS.orren.props.warm(); left = { objects: [...a.objects, ...b.objects], done() { a.done(); b.done(); } }; }
-    clear = stage(scene, new THREE.Vector3(0, -60, 0), [...all, ...acts.objects, ...left.objects, ...(IS_TOWN ? [] : [...elites.warm(oneOfEach()), ...rares.warm(), ...souls.warm()]), ...minions.warm(), ...(G.vale?.warm?.() || G.crew?.warm() || []), ...warmUltimates(one), ...(IS_TOWN ? [] : Object.keys(SHOTS).map(makeShot)), ...markLooks.samples(marks.has('leftBehind')), ...statusSamples(), ...(IS_TOWN ? [] : [...paintSamples(glowTex), ...solidSamples(toonOf, glowTex)])]);
+    clear = stage(scene, new THREE.Vector3(0, -60, 0), [...all, ...acts.objects, ...left.objects, ...(IS_TOWN ? [] : [...elites.warm(oneOfEach()), ...rares.warm(), ...souls.warm()]), ...minions.warm(), ...(G.vale?.warm?.() || G.crew?.warm() || []), ...warmUltimates(one), ...(IS_TOWN ? [] : Object.keys(SHOTS).map(makeShot)), ...markLooks.samples(marks.has('leftBehind') || NEW.evershore && !IS_TOWN /* SPEED: any sword he finds may have it */), ...statusSamples(), ...(IS_TOWN ? [] : [...paintSamples(glowTex), ...solidSamples(toonOf, glowTex)])]);
     // the abilities and boss moves themselves, taken out again before they can play on
     const at = new THREE.Vector3(0, -60, 0), n = fx.length;
     for (const id of visuals.samples(IS_TOWN ? G.kit : ZONE.visitors && [G.kit, ANYWHERE, G.vale?.looks || 0 /* what the land's own bosses bring up (js/boss/halfstormGiants.js) */])) visuals.play(id, { origin: at });
@@ -123,7 +129,7 @@ export function warmFight() {
   // RARES: and one frame in the pink of a rare
   if (warmed && !dressed) { dressed = rares.tryOn([...oneOfEach(), ...(G.vale?.plain?.() || G.crew?.plain() || [])]);   // BLOOM: a land with creatures of its own hands them over too
     return false; }
-  if (warmed && !both) { both = oneOfEach(); tryOn(both, true); return false; }   // and a rare that is chilled or burning
+  if (warmed && !both) { both = [...oneOfEach(), ...(G.vale?.plain?.() || G.crew?.plain() || [])]; tryOn(both, true); return false; }   // and a rare that is chilled or burning
   if (both?.length) { tryOn(both, false); both = []; }
   dressed?.(); dressed = () => {};
   // HITFEEL: one more frame with every body in its bright copy (js/game/hitReact.js puts them back by itself)
@@ -131,6 +137,7 @@ export function warmFight() {
   if (warmed) { for (const b of [...warmed, ...(G.vale?.plain?.() || G.crew?.plain() || [])]) flashBody(b, .8, .001); warmed = null; return false; }
   if (clear) { clear(); clear = null; room?.(); room = null; left.done(); left = null; }   // (the glow of a weapon stays until the Bag has been drawn: after())
   if (!last(() => coverUp() && !heroStage.on)) return false;
+  if (bag.view.preparing && coverUp() && (bagSince ||= performance.now()) > performance.now() - 1500) return false;          // the Bag's own small stage (js/items3d/bagStage.js), usually long done
   state = 'done'; return true;
 }
 // Programs three.js would throw away with a finished effect are kept for next time.

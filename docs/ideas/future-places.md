@@ -65,6 +65,11 @@ The rule for all of them (the owner): take the feeling, never the exact thing. S
 | **The Caretaker's Garden** | A sky island, perfectly kept, with nobody on it but an old stone servant. He has swept it for ages and still thinks they are coming back. You decide whether to tell him | Castle in the Sky (the last guardian of an empty sky castle) | A robot with long arms, a tree growing through the castle, a floating crystal | 8.5 |
 | **The Town in the Lake** | A lake so still that it shows the town upside down. The one in the water is the town as it used to be, and you can go in | Patema Inverted (two worlds, one upside down) | Turning the whole camera over | 8, the same town has to be built twice |
 
+## The Town That Stares (the owner, Dec 30, 12:29 am: "don't forget")
+**Where it comes from:** a bug. Everybody in Hoist turned his whole body toward the hero as he walked by, and it felt creepy. He wants exactly that feeling on purpose, in a later town that hides secrets or something weird.
+**How it stays strong:** no other town may do it (docs/TOWNS.md: nobody turns because you walk by), so players notice that something is wrong before anybody says a word.
+**Easy to build:** one setting for a town. Bodies turn (js/quests/world.js `people`), heads follow (js/town/react.js), talk stops when he comes near.
+
 **Looked at and left out:** a land of candy or cake (everybody has one), a castle whose rooms keep shifting (too close to Demon Slayer, and our dungeons are fixed), a floating castle of 100 floors (Sword Art Online), a city behind giant walls (Attack on Titan), flying whales (his no, Dec 25).
 
 **The full-size pictures:** branch `originals`, folder `places/`.
