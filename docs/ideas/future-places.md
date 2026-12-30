@@ -1,6 +1,6 @@
 # Future places (started Dec 29, 2026)
 
-**Ideas only. Nothing here is decided and nothing gets built from it** until the owner picks a place and says go. Halfstorm and the Dandledown come first. All names are working names, not searched yet. How a place touches the main story is talked about with him only, not here (this repo is public).
+**Ideas only. Nothing gets built from it** until the owner picks a place and says go. Halfstorm and the Dandledown come first. All names are working names, not searched yet. How a place touches the main story is talked about with him only, not here (this repo is public).
 
 The rule for all of them (the owner): take the feeling, never the exact thing. So each place has a "stay away from" line.
 
@@ -21,12 +21,26 @@ The rule for all of them (the owner): take the feeling, never the exact thing. S
 **Watch out:** the Redmoon Coast has the Broken Aqueduct. This one has to be about ten times bigger and stand in the sea. One arch repeats, so it is cheap to draw.
 **Score: 9.5. The best of the five to build first:** strong from far away, and it can grow one pillar at a time.
 
-### 3. The Tower
-**What he wants:** something like the tower in Hunter x Hunter, not a copy. It is called **Heavens Arena**: fighters win a match and move up, with better prizes and later a room of their own.
-**We already have one:** The Tower Nobody Finished (docs/ideas/next-lands.md, part 1, and docs/design/tower.md). Eight floors are written, no code. About half its floors are fights, the rest are odd tests.
-**Claude's idea:** join them. The lower tower is the fighting part, with a crowd, a town at its foot that lives off the fights, and a room of your own once you are good enough. Above it begins the part nobody finished.
-**Stay away from:** the name, 251 floors, the 200th floor as the big step, judges who count points, "Floor Masters".
-**Score: 9.5 joined, 7 as a plain fight ladder.**
+### 3. The Tournament Island (the tower)
+**Decided by the owner, Dec 29, 9:29 pm:** the tower like the one in Hunter x Hunter joins our own (The Tower Nobody Finished) as one big place. What he wants from it: you work your way up through a tournament, with rules and rankings, up to being the best, and really cool fights near the top. You keep coming back to it to get stronger, like the coliseum in the Tales games. Winning fights gets you in, but winning alone isn't enough. It can be a whole island, and it doesn't have to be a tower. Our own system, not theirs.
+
+**What we can reuse**
+- **The Count's Big Ring is built and sits in the old Redmoon** (docs/design/big-ring.md): seven opponents who think for themselves, a crowd, rules that change per fight, name cards, prizes, a saved record. Redmoon gets rebuilt from the ground up, so take the ring out first and bring it here. It was made for the old high camera: moves and warnings need another pass.
+- **The Tower Nobody Finished** (docs/design/tower.md): the floor ideas are good (9). The lines aren't (6): too many cute jokes, and a narrator who explains. Keep the ideas, write every line again after docs/WRITING.md.
+
+**Claude's ideas for the ranking, not decided**
+| Idea | Why | Score |
+|---|---|---|
+| **One big board with every fighter's name on it,** yours too. The others move while you are away. You come back and somebody took your spot | A reason to come back | 9.5 |
+| **Whoever is at the top makes one rule that everybody below has to fight by** (no potions, no jumping, one weapon). Get there and you choose it | Nobody else has it. The whole island changes with its champion | 9.5 |
+| **Each step up asks for something besides wins:** a fight under a rule you hate, the crowd on your side, or somebody you beat who speaks up for you | His "you don't just make it in by winning" | 9 |
+| **The crowd gives you a nickname** from how you fight, and shouts it | Feels personal, cheap to make | 9 |
+| **People and bosses from your journey turn up as fighters** | Ties it to the islands | 9 |
+
+**Watching fights: possible live in the game, without Flow or Blender.** The ring's opponents already have a mind of their own, so two of them can fight each other while you sit in the crowd. Use: see the next opponent's moves before you face him. Not built, not tested. Needs: a fighter as the target of another fighter, and a seat camera.
+**How big:** start with about 12 fighters who have a name and their own moves, the seven from the ring among them. Not 100, each one is real work.
+**Stay away from:** the name Heavens Arena, 251 floors, the 200th floor as the big step, judges who count points, "Floor Masters".
+**Score: 9.5.**
 
 ### 4. The Casino Island
 **We already have a start:** Merry Copperluck's house (docs/ideas/next-lands.md, part 2) with three made-up games. He now wants a whole island.
