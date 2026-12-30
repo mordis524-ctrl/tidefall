@@ -3,6 +3,12 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 
 The live game asks for the password first.
 
+## The demo begins on Nolan's island (Dec 30, midday), newest
+Switch `homeStart`, off. Heroes you already have stay where they are, so make a new one.
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **New Hero, down to the big beach, take the boat, arrive at the pier** | https://mordis524-ctrl.github.io/tidefall/?evershore&new=homeStart&fps | 1. Did you find the boat without help? 2. Does the trip to Halfstorm feel right? 3. FPS on the island? | works by script | |
+
 ## The new Table Boy, Cook and Harpooner (Dec 30, night), newest
 Live since Dec 30, his yes, in the demo too. Before: add `&old=newCrew`. Belongs to the new Hauler.
 | What | Link | Questions | Claude's score | His answer |

@@ -20,6 +20,16 @@ export const ASKED = { newScreens: true, stillWater: true, lowBlade: true, freeS
   giantSwings: true, castLook: true, newFolk: true /* Dec 29, 11:07 pm: "go on all of those things" */,
   dashFeel: true /* Dec 30, 0:11 am: "All of it feels good. Please let it go live" */ };          // the owner said yes to all of them, Dec 28 to 30
 
+// ---------- Nolan's island comes first (switch `homeStart`, off until the owner's yes; code: js/evershore/home.js) ----------
+// place = how it stands among the demo's places while the switch is on. note = the line in the corner. boat = the stand-in at the big beach (meters, x east, z south; deg 0 = its bow points out to sea,
+// lean = its bow lies lower, in the water), use = where one stands to take it. [10, 50] on that beach stays free for whoever washes up. It goes one way
+export const HOME = {
+  id: 'homeIsland', place: { name: 'Home', line: 'The broken lighthouse.', icon: 'wheel' }, quest: 'evershore.home', note: 'There’s a boat down on the big beach.',
+  boat: { file: 'assets/models/blender/redmoon/fishing_boat.glb', at: [8, 68.6], y: -.42, deg: 0, lean: 7, box: [2.5, 6] }, use: { at: [8, 64.6], far: 3.4, up: 1.2, text: 'Take the boat', zone: 'newBellwake', name: 'Halfstorm' },
+};
+// what stops the feet and the camera there, for the land's solids (js/zones/homeIsland.js)
+export const boatSolids = ({ box: [w, d], at: [x, z], y, deg } = HOME.boat) => { const at = { x, z, yaw: deg * Math.PI / 180 }; return [{ ...at, w, d, top: y + 1.1 }, { ...at, w: w + .5, d: d + .5, slim: true }]; };
+
 // ---------- the Keep's door on top of the cliff ----------
 // step = the step of "The Night After" from which on it opens: Tess has told where Hank is
 export const KEEPDOOR = { at: [-178, -134.8], far: 6.5, up: 1.8, zone: 'drownedKeep', quest: 'hoist.welcome', steps: ['keep', 'hank'], open: 'Go down into the Keep', shut: 'Try the door', said: 'It won’t move. Something down there is dripping.' };

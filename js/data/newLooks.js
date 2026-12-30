@@ -3,7 +3,7 @@
 // TO SWITCH ONE BACK TO ITS OLD MODEL: change its `true` to `false` in NEW. That is the only line to touch.
 // To compare without changing anything: add &old=captain,crab (or &old=all) to a game link.
 import { CREATOR } from './creator.js';   // CREATOR MODE is off
-import { ASKED, DEMO, IN } from './evershore.js';   // EVERSHORE
+import { ASKED, DEMO, HOME, IN } from './evershore.js';   // EVERSHORE
 export const NEW = {
   // heroes
   mage: false,          // the Comet Mage. OFF until the owner says yes; try him with &new=mage on a game link
@@ -60,6 +60,7 @@ export const NEW = {
   hoistPieces: false,   // PIECES: the owner's eight small pieces in Hoist (ChatGPT's sculpts): big wheel, rope baskets, three stalls, flower tubs (js/data/land/hoist/pieces.js, docs/HOIST.md). On in the demo (IN in js/data/evershore.js). Off = the stand-ins. Try: ?play&zone=hoist&lvl=6&new=nearAll,packHits,lowBlade,hoist,hoistPieces&noarrival&fps
   homeIsland: false,    // HOMEISLAND: Nolan's island with the broken lighthouse, a zone of its own made for the camera behind the hero (js/data/land/northland/, js/land/northland/, docs/NORTHLAND.md). Not in nearAll. Live by its own address, ?play&zone=homeIsland&lvl=1 (below); false here keeps every other land as it is
   islandBeauty: true,    // ISLANDBEAUTY: step 2 of Nolan's island: grass, a river of white flowers along the old stones, blossoms on the cliffs, his camp, shells and washed up things, gulls (js/data/land/northland/flora.js, camp.js, js/land/northland/camp.js). Only on that island. On since Dec 30, 0:47 am, his yes. Before: ?play&zone=homeIsland&lvl=1&old=islandBeauty
+  homeStart: false,     // HOMESTART: the demo begins on Nolan's island, and a stand-in boat on its big beach takes him to Halfstorm's pier (HOME in js/data/evershore.js, js/evershore/home.js). Only with evershore. Waits for the owner. Try: ?evershore&new=homeStart, New Hero. On his yes: homeStart: true in ASKED, js/data/evershore.js
   hoist: false,         // HOIST: the fishing village of Halfstorm, a zone of its own: streets, people with a day of their own, a tavern, a store, four side quests, and towns that talk about what you did (js/town/, js/fame/, docs/HOIST.md). Also turns on newBellwake, where two of its quests lead. Not in nearAll. Waits for the owner. Try: ?play&zone=hoist&lvl=6&new=nearAll,packHits,lowBlade,hoist
   villageRaid: false,   // RAID: the Drowned Captain's crew comes out of the sea and attacks Halfstorm's village, with the pieces on the beach and the street that comes down (js/data/land/newvale/raid.js, js/land/newvale/raid/, docs/NEWBELLWAKE.md "The attack"). Not in nearAll. Turns on newBellwake. Waits for the owner. Try: ?play&zone=newBellwake&lvl=5&new=nearAll,villageRaid&spot=raid&raid=now&noarrival
   tessAtGate: false,    // TESSGATE: after the attack on the beach Tess stands by the drawbridge, thanks him and sends him in to Ike (TESS in js/data/evershore.js). On in the demo since Dec 29, his yes (ASKED in js/data/evershore.js). Off (?evershore&old=tessAtGate) = only the line in the corner and the light lead him in
@@ -187,6 +188,7 @@ export const NEW = {
   if (P.has('opening')) NEW.opening = NEW.abilityUnlocks = true;   // OPENING
   if (on) for (const k of on.split(',')) if (k in NEW) NEW[k] = true;
   if (globalThis.tfOnlyEvershore) NEW.evershore = true; else if (P.has(DEMO.param) && !P.has('coop') && !P.has('demo') && !P.has('edit')) NEW.evershore = true; if (NEW.evershore) { for (const k of IN) NEW[k] = true; for (const k in ASKED) if (ASKED[k]) NEW[k] = true; }   // EVERSHORE
+  if (!NEW.evershore || q?.split(',').includes('homeStart')) NEW.homeStart = false; if (NEW.homeStart) { DEMO.zones[HOME.id] = HOME.place; if (P.get('zone') === HOME.id) NEW.lightRoom = true; }   // HOMESTART: his room too, and only on that island
   if (NEW.soulDemo && (P.get('zone') !== 'soulArena' || P.has('coop') || P.has('demo'))) NEW.soulDemo = false; if (NEW.soulDemo) NEW.openCamera = NEW.nearWarrior = NEW.packHits = NEW.lowBlade = true;   // SOULDEMO: today's Warrior, only in the arena, only alone
   if (P.get('zone') === 'homeIsland' && !NEW.evershore && !['demo', 'coop', 'edit'].some(k => P.has(k))) NEW.nearAll = NEW.packHits = NEW.lowBlade = NEW.lightRoom = true;   // LIGHTROOM: live on the home island, and only there (the owner, Dec 29, 5:51 pm). With the camera and fighting he walked it with. Everywhere else both switches stay off, because they would change the camera of every land
   if (NEW.packHits) NEW.oneHand = NEW.animeSwing = true;
