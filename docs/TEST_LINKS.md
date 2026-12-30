@@ -23,7 +23,13 @@ Fireball, cliff and dash (`dashFeel`) are live, his yes, Dec 30, 0:11 am. Before
 | **1. The new dash feel, the cliff and no fireball.** Run at the rams up on the shelf and attack from a few steps away | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=10&evershore&noarrival&gear=all&spot=shelfRoad&fps&new=dashFeel | 1. Can you feel the dash now? 2. Is the camera hanging back too much, too little, right? 3. Is the wall natural now? | 8.7 | "All of it feels good. Please let it go live." |
 | **2. The same without the new dash feel** | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=10&evershore&noarrival&gear=all&spot=shelfRoad&fps&old=dashFeel | Which one is better? | | |
 
-## The new townspeople, on for everybody (Dec 29, late night), newest
+## Nobody stares any more (Dec 30, 1 am), newest
+On for everybody, in the game and the demo.
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **Hoist in the evening. Walk by people, then talk to Rosa on her bench from the front, the side and behind, and to somebody at a table in the tavern** | https://mordis524-ctrl.github.io/tidefall/?play&zone=hoist&lvl=6&new=nearAll,packHits,lowBlade,hoist,hoistPieces,nolan,castLook&noarrival&hour=20&fps | 1. Does anybody still stare? 2. Do they stay seated right while you talk? 3. The camera that comes around to their face: good, or too much? | 9 | |
+
+## The new townspeople, on for everybody (Dec 29, late night)
 Switch `newFolk`, on in the game and the demo. Before: add `&old=newFolk`.
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|

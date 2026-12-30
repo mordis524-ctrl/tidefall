@@ -63,14 +63,14 @@ function palm(b, hand, k = 1) {
 }
 // A SKIRT has eight bones of its own (townswoman.py): x_skirt_f, _b, _l, _r (ahead, behind, left, right) from her hips, and the same with a 2 from her knees down. They hang straight down whatever her hips do, swing a little
 // with her legs, and give way before a leg reaches the cloth. When both legs point ahead she sits: then the cloth lies on her lap, flat, and falls from her knees. Degrees, meters.
-const SWING = { ahead: [.40, 15], behind: [.45, 6], side: .8, sits: [42, 72], flat: .66, over: 1, knee: 6 }, DEG = 180 / Math.PI, AZ = new T.Vector3(0, 0, 1), Q2 = new T.Quaternion();
+const SWING = { ahead: [.40, 15], behind: [.45, 6], side: .8, sits: [42, 72], flat: .66, over: 1, knee: 6, wide: 7 }, DEG = 180 / Math.PI, AZ = new T.Vector3(0, 0, 1), Q2 = new T.Quaternion();
 function skirt(body) {
   const b = n => body.getObjectByName(n), S = ['f', 'b', 'l', 'r'].map(k => b('x_skirt_' + k)); if (!S[0]) return null; const low = ['f', 'b', 'l', 'r'].map(k => b('x_skirt_' + k + '2')), hips = S[0].parent, legs = ['l', 'r'].map(s => [b('thigh_' + s), b('calf_' + s), b('foot_' + s)]), back = new T.Quaternion(), inv = new T.Quaternion(), down = new T.Vector3(), rest = S.map((o, i) => low[i].position.distanceTo(o.position));
   const set = (o, x, z) => o.quaternion.copy(inv).multiply(R0).multiply(Q.setFromAxisAngle(X1, x / DEG)).multiply(Q2.setFromAxisAngle(AZ, z / DEG));
   return () => {          // R0: which way she looks
     hips.getWorldQuaternion(inv).invert(); back.copy(R0).invert(); let f = 0, r = 0, both = 180, lap = 0; const out = [0, 0];
     legs.forEach(([hip, knee, foot], i) => { V0.setFromMatrixPosition(hip.matrixWorld); let k = 0; for (const o of [foot, knee]) { V1.setFromMatrixPosition(o.matrixWorld).sub(V0).applyQuaternion(back); k = Math.atan2(V1.z, -V1.y) * DEG; f = Math.max(f, k); r = Math.max(r, -k); } both = Math.min(both, k); lap = Math.max(lap, k + SWING.over); V1.setFromMatrixPosition(foot.matrixWorld).sub(V0).applyQuaternion(back); out[i] = Math.max(-8, Math.min(40, Math.atan2(i ? -V1.x : V1.x, Math.hypot(V1.y, V1.z)) * DEG - 6)) * SWING.side; });
-    let sit = Math.max(0, Math.min(1, (both - SWING.sits[0]) / (SWING.sits[1] - SWING.sits[0]))); sit *= sit * (3 - 2 * sit); const mix = (a, b) => a + (b - a) * sit, A0 = Math.max(SWING.ahead[0] * f, f - SWING.ahead[1]), B0 = Math.max(SWING.behind[0] * r, r - SWING.behind[1]), m = (A0 - B0) / 2, up = [mix(A0, lap), mix(-B0, both), mix(m, both), mix(m, both)], side = [0, 0, mix(out[0], 0), -mix(out[1], 0)], flat = mix(1, SWING.flat);
+    let sit = Math.max(0, Math.min(1, (both - SWING.sits[0]) / (SWING.sits[1] - SWING.sits[0]))); sit *= sit * (3 - 2 * sit); const mix = (a, b) => a + (b - a) * sit, A0 = Math.max(SWING.ahead[0] * f, f - SWING.ahead[1]), B0 = Math.max(SWING.behind[0] * r, r - SWING.behind[1]), m = (A0 - B0) / 2, up = [mix(A0, lap), mix(-B0, both), mix(m, both), mix(m, both)], side = [0, 0, mix(out[0], SWING.wide), -mix(out[1], SWING.wide)], flat = mix(1, SWING.flat);
     S.forEach((o, i) => { set(o, -up[i], side[i]); o.scale.z = flat; const l = low[i]; l.position.copy(o.position).add(down.set(0, -rest[i], 0).applyQuaternion(o.quaternion)); set(l, -mix(up[i], SWING.knee), side[i]); l.scale.z = flat; o.updateMatrixWorld(true); l.updateMatrixWorld(true); });
   };
 }

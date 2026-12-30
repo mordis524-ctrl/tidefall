@@ -10,7 +10,7 @@ import { createQuests } from '../quests/world.js'; import { VIEW } from '../demo
 import { know, storyState } from '../story/facts.js';
 import { fighting } from '../bellwake/calm.js'; import { menuOpen } from '../menus.js'; import { PAGE_KEYS } from '../data/controls.js';
 import { STALLS } from '../data/stalls.js'; import { newOnStall } from '../smith/stallRules.js';
-import { createBodies } from './bodies.js'; import { createBubbles } from './bubbles.js'; import { createReact } from './react.js'; import { between } from './clock.js'; import { pack, roadTo } from './carry.js'; import { testPast } from './testPast.js';
+import { createBodies } from './bodies.js'; import { SITS } from './poses.js'; import { createBubbles } from './bubbles.js'; import { createReact } from './react.js'; import { between } from './clock.js'; import { pack, roadTo } from './carry.js'; import { testPast } from './testPast.js';
 
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 export function createTown({ env, land, H, lift, clock, data, quests: told, rooms = [], tools = {}, sfx = env.sfx }) {
@@ -39,6 +39,11 @@ export function createTown({ env, land, H, lift, clock, data, quests: told, room
   // ---------- what the camera of a talk can see, and the room it has to stay in ----------
   const walls = land.solids.filter(s => !s.slim && s.w && s.top !== undefined).map(s => ({ ...s, r: Math.hypot(s.w, s.d) / 2 }));
   function clear(a, b) { const base = lift.base, l = Math.hypot(a[0] - b[0], a[2] - b[2]); for (const w of walls) { if (Math.hypot((a[0] + b[0]) / 2 - w.x, (a[2] + b[2]) / 2 - w.z) > l / 2 + w.r + 1) continue; for (let k = .06; k <= 1.12; k += .08) { const x = b[0] + (a[0] - b[0]) * k, z = b[2] + (a[2] - b[2]) * k, y = b[1] + (a[1] - b[1]) * k + base; if (y < w.top && boxDist(x, z, w) < .25) return false; } } return true; }
+  // clear, and no post, tree or person in between either (js/quests/world.js: the camera of a talk)
+  function seen(a, b) {
+    if (!clear(a, b)) return false; const dx = b[0] - a[0], dz = b[2] - a[2], l = Math.hypot(dx, dz) || 1, r0 = inRoom(P.x, P.z); if (r0) return !blocked(a, b, dx, dz, l); return H.heightAt(a[0], a[2]) < a[1] + lift.base - .3 && !blocked(a, b, dx, dz, l);
+  }
+  function blocked(a, b, dx, dz, l) { for (const c of env.circles) { if (c.r > 2.5) continue; const u = ((c.x - a[0]) * dx + (c.z - a[2]) * dz) / l; if (u > -c.r - .3 && u < l - c.r - .5 && Math.abs((c.x - a[0]) * dz - (c.z - a[2]) * dx) / l < c.r + .12) return true; } return false; }
   function within(p) { const r = inRoom(P.x, P.z); if (!r) return; const c = Math.cos(r.turn), n = Math.sin(r.turn), dx = p.x - r.at[0], dz = p.z - r.at[1], u = Math.max(r.x[0] + .3, Math.min(r.x[1] - .3, dx * c - dz * n)), v = Math.max(r.z[0] + .3, Math.min(r.z[1] - .3, dx * n + dz * c)); p.x = r.at[0] + u * c + v * n; p.z = r.at[1] - u * n + v * c; p.y = Math.min(p.y, r.foot + r.high - .5 - lift.base); }
 
   // ---------- shops ----------
@@ -48,10 +53,12 @@ export function createTown({ env, land, H, lift, clock, data, quests: told, room
   function meet(h) {
     quests?.dispose(); hero = h; storyState(h); tools.meet?.(h); hero.gold = st.gold; hero.lvl = st.lvl; if (data.arrive) h.story.done[data.arrive] ??= 1; if (G.quickHero && !h.townPast) { h.townPast = 1; testPast(h, data.id, told.QUESTS, params); } const saved = h.towns?.[data.id]; if (saved && !params.has('hour')) { clock.hour = saved.hour; clock.day = saved.day; } if (params.has('hour')) clock.hour = +params.get('hour') || 0; wasHour = clock.hour; h.mornings ??= 0;
     quests = createQuests({ quests: told.QUESTS, scenes: told.SCENES, people, scene, player, hero, camera, zone: data.id, sfx, toast: env.toast, banner: env.banner, view: VIEW, raise: (x, z) => lift.raise(x, z), place: (x, z) => [x, 0, z], now,
-      save() { hero.gold = st.gold; env.save(); }, walkTo(x, z) { env.walkTo(x, z); }, path: (a, b, who) => !who || who === 'guide' ? null : ways.ask(who, a, b), clear, within, free: (x, z) => H.walk(x, z, null, null, true) && (!!H.bridgeAt?.(x, z) || H.clearAt(x, z) > .3),
+      save() { hero.gold = st.gold; env.save(); }, walkTo(x, z) { env.walkTo(x, z); }, path: (a, b, who) => !who || who === 'guide' ? null : ways.ask(who, a, b), clear, seen, within, free: (x, z) => H.walk(x, z, null, null, true) && (!!H.bridgeAt?.(x, z) || H.clearAt(x, z) > .3),
       give(r) { if (r.gold) env.gold(r.gold); if (r.xp) env.game.xp(r.xp); hero.gold = st.gold; hero.lvl = st.lvl; }, fight: async () => true,
       busy: () => !live() || enemies.some(e => fighting(e) && Math.hypot(e.g.position.x - P.x, e.g.position.z - P.z) < 14), turn(a, dt) { const d = wrap(a - player.rotation.y); player.rotation.y += d * (1 - Math.exp(-dt * 7)); },
       pause(on) { G.paused = on; G.running = !on && !!G.hero && !st.dead; if (on) { G.moving = G.held = false; env.save(); } },
+      // who sits or works only turns his head. Who stands turns too, but only as far as his head needs
+      faces(id, you, rest) { const b = bodies.get(id), d = wrap(you - rest); return !b || b.p.child ? you : b.fixed || Math.abs(d) < .8 ? rest : you - Math.sign(d) * .45; }, lean: id => bodies.get(id)?.lean(), gaze(id) { const b = bodies.get(id); return b ? b.root.rotation.y + b.yaw * .9 : null; },
       away: p => { const b = bodies?.get(p.id), q = b && placeOf(b), in_ = !!q?.home && Math.hypot(b.root.position.x - q.at[0], b.root.position.z - q.at[1]) < .7; if (b) { if (in_) b.root.userData.fromDoor = true; b.home = in_; } return in_; },
       shop, tells: p => react?.tells(cast.get(p.id) || p) || null, onEvent }); sync();
     react = createReact({ G, st, player, town: data.id, people, bodies, bubbles, clock, lift, H, sfx, gossip: (data.gossip || []).map(g => ({ ...g, fits: h => know(h, g.when, now()) })) }); if (!data.quiet) react.meet(hero); else react.meet(hero);
@@ -83,7 +90,7 @@ export function createTown({ env, land, H, lift, clock, data, quests: told, room
   function dress(dt) {
     const here = mine(), near = []; for (const b of bodies.list) {
       const q = placeOf(b), p = b.root.position, d = Math.hypot(p.x - P.x, p.z - P.z), room = inRoom(p.x, p.z); if (!b.home && b.root.visible && d < 78) near.push({ b, d: d + (room && !here ? 24 : 0), room }); else b.show(false);
-      const there = q && Math.hypot(p.x - q.at[0], p.z - q.at[1]) < .3; if (!q?.kid) { b.pose(q?.wheel !== undefined && tools.ropes?.moving ? 'push' : there && !(talking() && quests.focusOn === b.id) ? q.pose || '' : ''); b.seat(there && q.seat ? [q.seat[0] - p.x, q.seat[1] - p.z] : null, q?.y || 0, !!q?.shift); }
+      const there = q && Math.hypot(p.x - q.at[0], p.z - q.at[1]) < .3; if (!q?.kid) { const work = there && q.pose || ''; b.fixed = !!there && !!(work || q.seat || q.shift); b.pose(q?.wheel !== undefined && tools.ropes?.moving ? 'push' : talking() && quests.focusOn === b.id ? SITS.has(work) ? 'sit' : '' /* he puts down what he does, but stays where he sits */ : work); b.seat(there && q.seat ? [q.seat[0] - p.x, q.seat[1] - p.z] : null, q?.y || 0, !!q?.shift); }
       if (b.home && !b.root.userData.leaving) b.root.userData.fromDoor = true; else if (b.root.visible && b.walking) b.root.userData.fromDoor = false;
       let c = bumps.get(b.id); if (!c) { bumps.set(b.id, c = { x: 0, z: 9999, r: .34 }); env.circles.push(c); } const on = b.root.visible && !b.walking && !b.home && !b.p.child && Math.abs(H.heightAt(p.x, p.z) - lift.heroY) < 2.5; c.x = on ? p.x : 0; c.z = on ? p.z : 9999; c.r = here ? .22 : .34;
     }
@@ -107,11 +114,11 @@ export function createTown({ env, land, H, lift, clock, data, quests: told, room
     hold(from, until) { held = from !== null; clock.hold(from, until); },
     story: { get quests() { return quests; }, get talking() { return talking(); } },
     clickAt: (p, e) => !!quests && quests.clickAt({ x: p.x, z: p.z, sx: e?.clientX, sy: e?.clientY }),
-    lens(cam) { if (quests && G.hero === hero) quests.camera(cam); },
+    lens(cam) { const { x, z } = cam.position; if (quests && G.hero === hero) quests.camera(cam); const p = cam.position; if (G.open) G.open.talkEye = p.x !== x || p.z !== z ? { x: p.x, y: p.y + lift.base, z: p.z } : null; },
     frame(cam, dt) {
       begin(); if (!quests) return; cam.updateMatrixWorld(); ways.update(); if (talking()) { if (enemies.some(e => fighting(e) && Math.hypot(e.g.position.x - P.x, e.g.position.z - P.z) < 24)) st.invuln = Math.max(st.invuln || 0, .3); G.moving = G.held = false; } const step = Math.min(.1, due); due = 0;
       if (step) { if (wasHour < 6 && clock.hour >= 6 && clock.hour < 12) hero.mornings = (hero.mornings || 0) + 1; wasHour = clock.hour; street(step); kids(step); if ((saveT -= step) < 0) { saveT = 5; keep(); } }
-      quests.update(step); dress(step); const s = quests.talk.state, who = talking() && s ? quests.book.scenes.get(s.scene)?.lines : null, sp = who && s.speaking ? who[s.n]?.who : null; for (const b of bodies.list) if (talking()) { b.say(b.id === sp); if (Math.hypot(b.root.position.x - P.x, b.root.position.z - P.z) < 5) b.look(P.x, P.z); }
+      quests.update(step); dress(step); const s = quests.talk.state, who = talking() && s ? quests.book.scenes.get(s.scene)?.lines : null, sp = who && s.speaking ? who[s.n]?.who : null; for (const b of bodies.list) if (talking()) { b.say(b.id === sp); if (b.id === quests.focusOn || who?.some(l => l.who === b.id) && Math.hypot(b.root.position.x - P.x, b.root.position.z - P.z) < 9) b.look(P.x, P.z, .4); }
       react.update(step, quiet(), !!inside()); bodies.update(step || (G.paused ? 0 : Math.min(dt, .05)), P); bubbles.update(step, quiet()); if ((tick -= step) < 0) { tick = .5; tools.story?.(hero, { type: 'tick' }, api); }
       if (G.open?.game.stage?.on) for (const b of bodies.list) b.root.visible = false;          // the Bag shows the hero on a stage of his own: nobody of the town stands on it
     },

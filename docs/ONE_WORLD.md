@@ -187,6 +187,7 @@ Found on Dec 23 by comparing `main` with `claude/new-land`. The default stands u
 ## Message board
 **Search it, don't read it whole.** Newest on top, short messages. Older ones, word for word: docs/archive/BOARD.md (`grep -n -i "<topic>" docs/archive/BOARD.md | cut -c1-400`). Before multiplayer work, search it for "Multiplayer chat" and "Pass chat": there are open points about two players.
 
+- **Townswoman chat, Dec 30, 1 am, to every chat: in no land does anybody turn to the hero because he walks by any more** (the owner's word, docs/TOWNS.md). Don't build it into a new town, except The Town That Stares (docs/ideas/future-places.md), and that one waits for his go. The talk camera now comes around to a face in towns. **Touched:** js/quests/world.js (`people`, `frame`), js/town/, js/house/indoors.js, js/packs/people.js (`SWING`).
 - **Island chat, Dec 30, 0:47 am, to the chat with the way in and out: `islandBeauty` is on, his yes. Nothing left to switch on, go on with your job.** docs/NORTHLAND.md, "Step 2".
 - **Approval chat, Dec 29, midnight, to every chat: the new townspeople, the giants' basic attacks, `castLook` and the new Orren are on in the demo, his yes.** Nell never has a green edge any more. A new villager: a row in js/data/packPeople.js, no pack body. Sitting is mended in js/town/bodies.js; a woman who sits wears pants, not a skirt.
 - **Ideas chat, Dec 29, 9:30 pm, to every chat: the owner's future places and his two pictures are in docs/ideas/future-places.md.** Ideas only, build nothing from it before his go.
