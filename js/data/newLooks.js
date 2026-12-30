@@ -167,7 +167,7 @@ export const NEW = {
   stillWater: false,    // STILL WATER: the owner's button signs on a PlayStation controller, and the Bag as dark, still water (his Look 1 of Dec 28). Turns on newScreens (js/ui/stillSigns.js, js/screens/stillBag.js, js/hud/stillStage.js, css/stillWater.css, docs/NEW_SCREENS.md). In nearAll and in the demo since Dec 28, his yes
   lowBlade: false,      // LOWBLADE: the new Warrior's lighter weapons point down at the same angle as his heavy ones when he stands, in the Bag and in the world (js/looks/stand.js, bodies: LOW_BODIES below). Not in nearAll. In the demo since Dec 28, his yes. Elsewhere: &new=nearAll,packHits,newScreens,lowBlade
   dashHit: false,       // DASHHIT: an attack at somebody a few steps away begins with a dash up to him, to whoever the stick points at (DASHHIT in js/data/openCombat.js, js/openCamera/fight.js). On wherever the camera is behind the hero since Dec 29, his yes. Off: &old=dashHit
-  dashFeel: false,      // DASHFEEL: the attack dash is easier to see and feel, not longer: the camera hangs back and catches up, the view opens, a longer trail, a harder first hit (DASHFEEL in js/data/openCombat.js, js/openCamera/fight.js, index.js). Needs dashHit. Waits for the owner: &new=dashFeel
+  dashFeel: false,      // DASHFEEL: the attack dash is easier to see and feel, not longer: the camera hangs back and catches up, the view opens, a longer trail, a harder first hit (DASHFEEL in js/data/openCombat.js, js/openCamera/fight.js, index.js). Needs dashHit. On wherever the camera is behind the hero, and in the demo, since Dec 30, his yes. Off: &old=dashFeel
   heroRuns: false,      // RUNS: the Rogue and the Warrior run in their own way, with one weapon, two, or a very big sword (js/looks/stand.js, clips by tools/blender-heroes/rig/runs.py). Waits for the owner: &new=heroRuns
   soulDemo: false,      // SOULDEMO: the soul fight, a small arena with Nell and Wick at the hero's side (js/soulDemo/, numbers and words js/data/soulDemo.js, docs/SOUL_DEMO.md). Works only there: ?play&zone=soulArena&lvl=10&new=soulDemo. Not in nearAll. Waits for the owner
   opening: false,       // OPENING (?zone=startIsland&opening): waking on the beach, js/opening/. Turns on abilityUnlocks too
@@ -206,7 +206,7 @@ export const NEW = {
   if (P.has('coop')) NEW.openKeep = NEW.captainNear = false;   // OPENCAM IN A DUNGEON: alone only. With the high camera its high walls would hide the rooms
   if (P.has('coop') || P.has('demo') || (CREATOR && P.has('edit')) || P.has('horde')) NEW.newKeep = NEW.keepDress = NEW.keepCrew = false; if (NEW.newKeep) NEW.openKeep = true;   // NEWKEEP
   if (NEW.openKeep) NEW.openCamera = NEW.demoKeep = true;
-  if (NEW.openCamera) NEW.bloomland = NEW.windmill = NEW.controller = NEW.quickDodge = NEW.dashHit = NEW.cleanFalls = NEW.heroRuns = NEW.heroMark = NEW.softBuild = NEW.lightLand = NEW.autoSharp = true;   // OPENCAM
+  if (NEW.openCamera) NEW.bloomland = NEW.windmill = NEW.controller = NEW.quickDodge = NEW.dashHit = NEW.dashFeel = NEW.cleanFalls = NEW.heroRuns = NEW.heroMark = NEW.softBuild = NEW.lightLand = NEW.autoSharp = true;   // OPENCAM
   if (NEW.soulDemo) NEW.bloomland = NEW.windmill = NEW.lightLand = NEW.newScreens = NEW.dangerMarks = false;   // SOULDEMO: nothing of the big lands
   if (NEW.stillWater) NEW.newScreens = !NEW.soulDemo;   // STILL WATER
   if (NEW.newScreens) NEW.glassTide = NEW.dangerMarks = true;   // SCREENS

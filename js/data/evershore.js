@@ -17,7 +17,8 @@ export const IN = ['nearAll', 'packHits', 'newBellwake', 'villageRaid', 'hoist',
 export const ASKED = { newScreens: true, stillWater: true, lowBlade: true, freeSounds: true, keepDress: true, keepCrew: true, tessAtGate: true /* Dec 29, 3:33 pm */, cleanFalls: true /* Dec 29, 5:58 pm */,
   newOrren: true /* Dec 29, 11:24 pm: "put the new Orren in the demo" */,
   newCaptain: true, nolan: true, swordHold: true, softCliffs: true /* Dec 29, 5:41 pm: "turn everything on that we have waiting for approval" */,
-  giantSwings: true, castLook: true, newFolk: true /* Dec 29, 11:07 pm: "go on all of those things" */ };          // the owner said yes to all of them, Dec 28 and 29
+  giantSwings: true, castLook: true, newFolk: true /* Dec 29, 11:07 pm: "go on all of those things" */,
+  dashFeel: true /* Dec 30, 0:11 am: "All of it feels good. Please let it go live" */ };          // the owner said yes to all of them, Dec 28 to 30
 
 // ---------- the Keep's door on top of the cliff ----------
 // step = the step of "The Night After" from which on it opens: Tess has told where Hank is

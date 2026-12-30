@@ -10,6 +10,11 @@
 - **For the next check:** a hand-written paint keeps its first program. For the light of the Bag's stage it needs `needsUpdate` (`blade.anew`, js/game/warmFight.js).
 - **Next:** his meter and the laptop's (top of docs/TEST_LINKS.md). The big speed pass waits until the game is done.
 
+## 2026-12-30 (just after midnight) - Claude (Opus 5.6): the new dash is on everywhere (`dashFeel`)
+- **His word:** "All of it feels good. Please let it go live." On in the demo (`ASKED`) and wherever the camera is behind the hero, like `dashHit`. Back: `&old=dashFeel`.
+- **Checked by script:** dashHit.mjs all ok, the demo loads with it on, no new errors. **Not checked:** a controller.
+- **Next:** job 2, Nolan's island: the beauty outside, the way in and out, then a plan for the three days. Waits for his go. Souls after that, in a chat of their own.
+
 ## 2026-12-29 (late night) - Claude (Opus 5.6): the new townspeople are on for everybody (`newFolk`), skirts work sitting down
 - **His word:** "we want them both switched on", and "if I say they're finished, we want them switched on" (now a rule in AGENTS.md). Two chats did this job at once. Kept: `FOLK` and the sitting height of the demo chat. Added here: the rest.
 - **Skirts:** eight bones instead of four, so the cloth lies on her lap and falls from the knees. Trudy, Rosa and Doreen have skirts again. Hands rest on the lap (js/town/poses.js, for everybody who sits).
@@ -156,6 +161,7 @@
 - **Not checked:** a person, a controller, real FPS, a laptop.
 - **Weak:** once or twice in a walk the browser clears its memory (about 55 ms here).
 - **Next:** his three numbers (top of docs/TEST_LINKS.md), then `softCliffs` in the demo or not. New finders: tools/speed/page.mjs, jerk.mjs. docs/CODE_MAP.md, "Smooth demo".
+
 ## 2026-12-29 (evening) - Claude (Opus 5.6): the townsman, one body for many townspeople, on main, not in the game yet
 - **New:** ChatGPT's townsman mended, rigged with the pack people's bones (fingers, blinking, a moving mouth) and taken apart into pieces to wear. Eight men from him, a ninth is one line of data. Lighter from 15 m on. docs/PACKS.md, "The townsman". Test page: https://mordis524-ctrl.github.io/tidefall/townsmen-test.html
 - **Shared file:** js/packs/people.js (the old six look and move as before), four new paint names in js/data/packPeople.js.
@@ -168,11 +174,13 @@
 - **What he saw:** he nearly vanishes while he drags a two-handed sword. The dust he leaves behind drifts past the camera, and a puff right beside the camera was drawn as wide as the whole picture, pale and shining by itself.
 - **Fixed** (js/looks/drag.js, js/data/drag.js): a puff has a largest size, is darker and shorter, and fades away once it is well in front of him. Smaller sparks. Check: `node tools/heroes/drag-check.mjs`, close behind him: 41 before, 0 now. The dust is faint, `DRAG.dust.opacity` makes it stronger.
 - **Not checked:** a person, real FPS.
+
 ## 2026-12-29 (evening) - Claude (Opus 5.6): the skull over a boss's health bar, on main, live for everybody
 - **His go.** The skull stands beside the name with his whole jaw above the bar; the bar covered it before. A little smaller (1.4 instead of 1.6 letters high), and he grows less in the "no longer too strong" moment, so he stays on the screen. Name and bar did not move. js/marks/marks.js, `CSS`.
 - **Checked:** pictures of all 16 bar skins in the running game at 1920 x 1080, all three colors. The skulls that float by the heads (55 m) were not touched.
 - **Not checked:** a real fight, other window sizes (everything scales with the bar).
 - **Next:** nothing open here.
+
 ## 2026-12-29 (evening) - Claude (Opus 5.6): the Hauler's new body, on main, ON (`newHauler`, his go)
 - **New:** ChatGPT's second Hauler in place of the first, in the village attack and the new Keep. Own skeleton with fingers, coat tails and shoulders, all twelve moves carried over, the slam now reaches the ground. 51 MB to 0.9 MB, about 15,000 triangles (the first had 9,800). docs/RAIDERS.md. Back: `&old=newHauler`. Original on `originals`, raiders/Hauler_v2.glb.
 - **Checked:** pictures of his moves, both places load him without errors, the rope scene up to Tess on the wall.
@@ -187,6 +195,7 @@
 - **As hard as before:** pretend player, old attacks 87 to 98 s, new ones 86 to 103 s, all won. Nothing is built in the fight.
 - **Not checked:** a person, a controller, real FPS. Two players and the high camera keep the old attacks.
 - **Next:** his test, one link for each attack (docs/TEST_LINKS.md).
+
 ## 2026-12-29 (late afternoon) - Claude (Opus 5.6): the attack dash with a hidden lock, ON (`dashHit`)
 - **His test:** he hardly noticed the dash, also against real creatures. Measured: only 11% of blows began with one.
 - **New:** he always has somebody in mind, unseen: whoever the stick points at, else the one he is hitting, else the nearest, also behind him. His own lock on wins. The dash begins from a shorter way, glides into the swing without a halt, its golden shadows stay longer.
@@ -195,6 +204,7 @@
 - **Not checked:** a person, a controller, real FPS, the Tollkeeper and other bosses.
 - **His pick, 4:43 pm: the stick decides, on for everybody** (every place with the camera behind the hero, the demo too; off with `&old=dashHit`). The first version, `dashAim` and the ring of straw figures are out again. The Captain, old and new, fought by script: fine.
 - **Next:** the option to turn it off (docs/POLISH_LIST.md). Enemies may need a little more health, since more blows land.
+
 ## 2026-12-29 (evening) - Claude (Opus 5.6): Nolan holds his sword, no more echo, Mistralune's belly
 - **His go.** The sword hold on main, off (`swordHold`): his hand closes around every handle, a fighting stance while enemies are near, a calm one without. docs/NOLAN.md, "How he holds a sword".
 - **Live for everybody:** the echo around whoever stands close to the camera is gone (`noEcho`, js/graphics/post.js: the contact shade was measured for the old high camera; before: `&old=noEcho`). The lumps under Mistralune's belly are gone, in both bodies (source/mistralune_belly.py).
@@ -202,12 +212,14 @@
 - **Checked by script:** 21 weapons, every finger touches the handle; stances, hits, run, dodge, jump, abilities no more jerky than before; hair and collar as before; echo compared on the beach before and after; built too late 4, the Bag's, as before; no errors.
 - **Not checked:** a person, a controller, real FPS, two players, two weapons at once.
 - **Next:** his test (top of docs/TEST_LINKS.md). Later: dyes for pants and boots, his idea of calling Mistralune "Mr. Lou", the sword on his back while exploring (Claude's idea).
+
 ## 2026-12-29 (afternoon) - Claude (Opus 5.6): Hoist after the owner's second walk, on main, live in the demo
 - **His list, all in:** baskets end at open windows, the hillside in the west is solid with a hidden hollow and a chest behind it, docks one can walk on, the water just stops him, no launch at the red rope, doors open outside and shut once he is in. docs/HOIST.md, "After his second walk".
 - **Shared files changed:** js/openCamera/jump.js (`LIFT` for every land; `brink`, `bar` only where a land has them), js/land/heights.js (`dock`), js/game/heroMoves.js (`onDock`), js/house/doors.js, js/land/newvale/treasures.js (own list of chests).
 - **Checked by script:** hoistWalls by day and night (about 1,300 runs and jumps), hoistDoors, hoistBaskets, built too late 4, all from the Bag, as before.
 - **Not checked:** a person, a controller, real FPS.
 - **Next:** his walk (docs/TEST_LINKS.md). Later: tunnels under the village.
+
 ## 2026-12-29 (evening) - Claude (Opus 5.6): both forms of the rainbow portal boss, models only, on main
 - **His go:** Job 1 of bosses/rainbow-unicorn/JOB.md (branch `originals`): light copies, bones, moves, test page. No fight, nothing in the game uses them yet.
 - **In:** assets/models/blender/bosses/razzmatazz.glb (30,455 triangles and a gum bubble of its own, 2.9 MB) and unwrapped.glb (31,760, 3.6 MB). 70 bones, the same names in both, 16 loose wheels each, 11 moves each, the demon's jaw opens. Made in Blender, no Meshy credits.
@@ -217,6 +229,7 @@
 - **Not checked:** a person, real FPS, the game's own light.
 - **Weak:** the demon's left feeler is grown into his mane and moves less than the right one; his neck creases when the head tips over 70 degrees.
 - **Next:** his look at the page, then Job 2 (fight, arena change) in a new chat. The prompt is at the end of JOB.md.
+
 ## 2026-12-29 (evening) - Claude (Opus 5.6): no more glitches after a jump (`cleanFalls`, off)
 - **The landing at the lamp** was mended by the home island chat meanwhile, theirs is in. New: the island's walking test looks for a drawn floor under every spot of the lighthouse and jumps at its rails.
 - **Jumps, in every land:** he no longer gets pulled to the next free spot. He steps aside, climbs up to .8 m, stands on rocks and walls, slides down steep ones, or falls clean. docs/OPEN_CAMERA.md, "Clean landings".
@@ -224,6 +237,7 @@
 - **Not checked:** a person, a controller, real FPS, Redmoon. In the Dandledown only about 85 jumps, a title stopped the script.
 - **Weak:** no dodge or abilities while standing on a rock; from a rock one may reach a ledge one couldn't before.
 - **Next:** his test (top of docs/TEST_LINKS.md). Yes = `cleanFalls` into `nearAll` and `ASKED`. The island's beauty (step 2) is another chat's job.
+
 ## 2026-12-29 (late afternoon) - Claude (Opus 5.6): the demo after his playtest, six fixes, on main, live
 - **His go: everything but combat.** The way into the village after the beach fight (line, star in the gate, also for a stuck save), the open ends of all three bridges, a lighter Bag, boss names from 55 m with skulls that stay by the head, no victory tune over a stoneword's own sound. docs/EVERSHORE.md, "After his playtest (Dec 29, midday)".
 - **On since 3:33 pm, his yes:** Tess by the drawbridge (`tessAtGate`). A real demo is now meant for next week.
@@ -231,6 +245,7 @@
 - **Not checked:** a person, a controller, real FPS.
 - **Found, not fixed:** tools/screens/still.mjs says dragging the weapon in his hand into a full list doesn't take it off, also without this work. `hw.tess` contradicts the attack (coal bin).
 - **Next:** his playtest. When combat is settled: a plain blow for Mistralune, Brasscap and every other boss without one.
+
 ## 2026-12-29 (afternoon) - Claude (Opus 5.6): more ruins on the home island, the landing at the lamp, on main, off (`homeIsland`)
 - **His walk:** loves the look, wants a few more ruins, also out where it fell. At the top of the stair he stood in the air.
 - **Done:** the landing is a straight strip now, as it is drawn (`side` in js/data/land/northland/tower.js; before, 43 of 1,728 measured spots had no floor, now 0). 6 more old walls, 4 curved pieces of tower, one a ring to walk through, 16 loose blocks (fallen.js in js/data/land/northland/ and js/land/northland/).
@@ -238,6 +253,7 @@
 - **Not touched:** js/openCamera/jump.js. Whoever jumps onto a wall still slides off.
 - **Not checked:** a person, a controller, real FPS.
 - **Next:** his look, then step 2 of the island.
+
 ## 2026-12-29 (afternoon, 3) - Claude (Opus 5.6): his sword test: the hole in the hero, the hiccups, no pet food, the attack dash
 - **The hole in him:** a shadow of the dodge stayed in the world, unseen, after every weapon change in the Bag, and cut him out of the picture near other figures. Fixed (js/fx/quickDodge.js `rest`). Before: 88 pieces left after 8 changes, now 0.
 - **Hiccups of new weapons:** all weapons in the Bag are drawn once behind the loading screen (js/graphics/warmArms.js), the sword trail keeps its paint (js/fx/heavyTrail.js). 21 weapons in a row: built too late 47 before, now 5, none of them in play. Check: `node tools/speed/swaps.mjs`.
@@ -246,12 +262,14 @@
 - **Not checked:** a person, a controller, real FPS, a laptop. A weapon found in play is still built when he first puts it on. With the test Bag loading may take up to 9 s longer.
 - **Found, not fixed:** tools/check-pass-10.mjs stops at its stage line, also without this work.
 - **Next:** he compares with and without the dash (docs/TEST_LINKS.md). Not decided: stonewords out, spirits that wake something in a weapon instead.
+
 ## 2026-12-29 (afternoon) - Claude (Opus 5.6): the new Captain after the owner's test, on main, still off (`newCaptain`)
 - **His test:** likes him and the candles. Too stiff, the hand in his death scene is bent wrong, he walked through the table, wants his own attacks and other pillars.
 - **Done:** candles go out one by one with his health, with smoke and a sound, and never light up again (js/boss/captainHost.js `burning`, `CANDLES.fades`); his way leads around the table (js/boss/acts/captainHost.js). **His entrance is now a film of 12 s** from the owner's two Flow clips (js/boss/captainFilm.js, docs/NEWCAPTAIN.md), first meeting only.
 - **Checked by script:** 7, 6, 5, 3, 2, 1 candles at the right health, one left in his end; the film plays, can be skipped, and without the file his old entrance plays; no errors.
 - **Not checked:** a person, real FPS.
 - **Next:** his test of the film; in a new chat his new attacks, moves, end and pillars (board in docs/ONE_WORLD.md).
+
 ## 2026-12-29 (2 pm) - Claude (Opus 5.6): new old walls and steps on the home island, on main, off (`homeIsland`)
 - **His go.** ChatGPT sculpted OldWall_A to F and OldStep_A to C again: broken masonry instead of boulders. Originals on branch `originals`, startisland/northland/ (same names, replaced).
 - **In the game:** same places and sizes. Fewer arches, half the walls mirrored, cream edges no longer washed out, solid shapes measured on the new pieces. docs/NORTHLAND.md, "Weak" says where.

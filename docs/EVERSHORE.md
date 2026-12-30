@@ -51,9 +51,8 @@ Made for the owner, he asked for it. Take a line out when it is done.
 **Must:**
 1. Souls in his new way: two at a time, called and not following, the soul board, memories. Nell first. Stonewords come out with it.
 2. Nolan's island: the beauty outside, the three days, a way from the title to it and from it to Halfstorm.
-3. The dash he can feel (`dashFeel`): built Dec 29, late night, off, waits for his test. On his yes: into `ASKED` in js/data/evershore.js. The fireball and the slabs in the cliff are done and live.
-4. The demo's own copy and link (step 4 below).
-5. He plays all of it once from start to finish.
+3. The demo's own copy and link (step 4 below).
+4. He plays all of it once from start to finish.
 
 **Nice to have:** a new body for the three children (they still have the old ones); bodies of their own for Tess, Hank, Trudy and Old Wendell; his tavern, store and forge from ChatGPT in Hoist; Cook, Harpooner and Table Boy redone like the Hauler; a new title card for Halfstorm; weapons in the Bag that aren't flat first.
 
