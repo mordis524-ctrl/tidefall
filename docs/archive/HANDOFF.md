@@ -2,6 +2,27 @@
 
 Search this file, never read it whole. Newest on top.
 
+## 2026-12-28 (late night) - Claude (Opus 5.6): the free sounds are ON for everybody, and the grotto's water has a new sound
+- **`freeSounds` is on by his word,** in the normal game and in the demo. Back: `&old=freeSounds`, or one word in js/data/newLooks.js. He hasn't said yet which ones he likes.
+- **The grotto's water** "sounded like an alien spaceship going bloop": it was the bubbles. Now only rushing noise (js/land/newvale/fallNoise.js). No ElevenLabs for this: he saves his credits for the voices of the opening island.
+- **Checked:** nothing in the water beeps (tools/open/fallsound.mjs), steps on time with Warrior and Mage, a round through fight, coins, Bag and door, built too late 0, no errors. **Not checked:** by ear.
+
+## 2026-12-28 (late night) - Claude (Opus 5.6): no more flat weapon in the Still water Bag, on main, live in the demo and `nearAll`
+- **Changed:** the big weapon and the card of one he points at start with the pool of light, then the real weapon fades in. Carried weapons load during play. docs/NEW_SCREENS.md, "No flat weapon".
+- **For everybody:** a weapon file that failed to load is asked for again next time (`loadWeaponModel`, js/weapons.js).
+- **Checked:** tools/screens/stillReal.mjs (new, Warrior and Rogue), still.mjs, bag.mjs: all right.
+- **Not checked:** real FPS, a slow line, Firefox and Safari.
+- **Open:** the Rogue's two big weapons stay flat pictures the whole time, as before.
+
+## 2026-12-28 (night) - Claude (Opus 5.6): button signs one can read, and a new screen for the soul fight, on main
+- **New, live for everybody with a controller:** big clear signs in the whole game, PlayStation or Xbox by the controller's name, or chosen in Settings. js/ui/padIcons.js, the font is made again. The old ones were black because they shared one paint id.
+- **New, behind `soulDemo`:** the screen has the shape of the controller, plain words under each ability, bright or dim, a big L1 + R1, a lesson of five steps that can be skipped. docs/SOUL_DEMO.md, "His second playtest". The fight is untouched.
+- **Also mended:** with the new camera and a controller, the list under Settings, Controls showed the old game's buttons. The signs on the skill buttons (`newScreens`) are bigger.
+- **Checked** with a pretend DualSense and a pretend Xbox controller, looked at the pictures: arena, Settings, the board, the Dandledown. tools/souls/check.mjs and rules.mjs, tools/pad/rules.mjs: all right.
+- **Not checked:** a real controller, a person, real FPS, adblock.mjs (its module is missing).
+- **Weak:** on a small window the words get small, and a big enemy can stand behind the panels.
+- **Next:** his answers (top of docs/TEST_LINKS.md), then step 2 of the soul fight.
+
 ## 2026-12-28 (night) - Claude (Opus 5.6): the owner's button signs and the Still water Bag, on main, off (`stillWater`)
 - **New:** his Moonwater signs wherever a button is shown (fight screen, menus, inside sentences), for a PlayStation controller only; the others keep the drawings, Settings can choose. Signs nobody sculpted (sticks, Share, Options, mouse, keys) made to match. The Bag as his Look 1: dark water, the hero mirrored in it, one big turning weapon, everything in a pool of its color, coin and sockets. No Pets page. docs/NEW_SCREENS.md, "Still water".
 - **Unchanged:** the Bag's rules, and everything with the switch off (tools/screens/bag.mjs all right).

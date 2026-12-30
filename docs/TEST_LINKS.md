@@ -3,6 +3,12 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 
 The live game asks for the password first.
 
+## Glassmaw, the volcanic crocodile (Dec 29, evening), newest
+A test page of its own, he is not in the game.
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **Glassmaw with all nine moves,** buttons for places, size and Nolan beside him | https://mordis524-ctrl.github.io/tidefall/glassmaw-test.html | 1. Does he look like the picture now? 2. Which size, normal or much bigger? 3. Which move needs work? | 8.7 | |
+
 ## Nolan's room in the lighthouse (Dec 29, evening): walked, done, live on the home island
 No switch needed there. Before: `&old=lightRoom`. docs/NORTHLAND.md, "The room".
 | What | Link | Questions | Claude's score | His answer |

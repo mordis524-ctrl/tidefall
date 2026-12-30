@@ -1,0 +1,27 @@
+<!doctype html>
+<!-- GLASSMAW, the volcanic crocodile: turn him around, play every move. A model only, no fight yet.
+  glassmaw-test.html?move=Attack1    &place=cave | day | plain    &big -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Glassmaw</title>
+<style>
+:root{--ink:#2a1c33;--line:#7d5a8e;--hot:#ff9a3d;--text:#fff1df}
+*{box-sizing:border-box}
+body{margin:0;background:#1a101f;color:var(--text);font:600 17px/1.35 "Trebuchet MS",system-ui,sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;display:block;touch-action:none}
+header{position:fixed;left:20px;top:16px;pointer-events:none;text-shadow:0 2px 6px #0009}
+h1{margin:0;font-size:30px;letter-spacing:.01em}
+header p{margin:4px 0 0;font-size:16px;opacity:.9}
+nav{position:fixed;left:0;right:0;bottom:0;padding:14px 20px 18px;background:linear-gradient(#1a101f00,#1a101fd9 38%);display:flex;flex-direction:column;gap:10px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:inherit;color:var(--text);background:var(--ink);border:2px solid var(--line);border-radius:10px;padding:9px 15px;cursor:pointer;min-height:44px}
+button:hover{background:#43294f}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button[aria-pressed=true]{background:var(--hot);border-color:#ffe0b8;color:#2a1203}
+.sep{width:2px;height:28px;background:var(--line);margin:0 6px}
+#wait{position:fixed;inset:0;display:grid;place-items:center;font-size:22px;pointer-events:none}
+</style></head><body>
+<header><h1>Glassmaw</h1><p>Drag to turn. Wheel to zoom.</p></header>
+<div id="wait">Loading Glassmaw…</div>
+<nav><div class="row" id="moves"></div><div class="row" id="opts"></div></nav>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module" src="js/boss/glassmaw/testPage.js"></script>
+</body></html>
