@@ -2,6 +2,33 @@
 
 Search this file, never read it whole. Newest on top.
 
+- **Looks and tools are free.** Painting, light, models and code can be shared in any direction at any time. A land's own signature stays its own: the red moon, the big stairs and the red rope belong to Redmoon.
+
+| Thing | First met in | Then |
+|---|---|---|
+| Talking, the gold star, the journal (J) | Start island or Applebell Green, with one small story | Everywhere. Redmoon doesn't explain it |
+| Shop window, blacksmith, stonecutting | Applebell Green, when the story opens each one | Same window everywhere |
+| Merry Copperluck and her weapon spin | Applebell Green | In Redmoon she greets you as someone she knows |
+| Tide, shortcuts, levers in a dungeon | Drowned Keep | Other dungeons bring their own one mechanic |
+| Boss door, boss names, world bosses | Drowned Keep (door), Bellwake (world boss) | Everywhere |
+| Rare events and the big shout | Bellwake | Everywhere, each land its own events |
+| Pet battles | Applebell Green: the first handler (default, the new land chat may move it) | A handler in every land, a tournament later |
+| The words "pets" and "minions" (owner, Dec 24) | - | Minions = everything that fights for you and can die (skeletons now, more kinds later). Pets = only the small cute ones. Pet battles are off the table for now |
+| Guilds and factions (G) | Redmoon | Not mentioned before |
+| People who owe you one (C and V) | Redmoon, with the first person you help there | Works in older lands afterward |
+| Fair Chance and its games | Redmoon | Not in Applebell |
+| The Big Ring below the Count House, its rules and songs | Redmoon | Its own; later lands may have a champion who asks for you |
+| Your crew's name, given by the people, and the story rope in a tavern (docs/FAME.md, waits for the owner) | Hoist on Halfstorm | Every town. It is never explained: somebody just shouts it |
+| A town's clock, and benches to sit and wait on (docs/TOWNS.md) | Hoist | Every town with people |
+| Selling weapons at a store (Marge) | Hoist | Same window, one store in every bigger town |
+| Rope and hooks | Just for Now, under Stairwater | Its own |
+| Riding on a seed (click it, hold on, the wind carries you) | The Dandledown | Its own |
+| The blue butterfly at your side, its warning | Bellwake or wherever the hero first meets a boss far too strong | Everywhere. One butterfly for the whole game (`js/butterfly/`) |
+| Looking out from above with the butterfly (B) | The Dandledown for now, on a test link. In the story only after the hero has met the butterfly (owner, Dec 25) | Any land may have it: js/land/bloom/butterflyView.js needs heights, `views.drive` and nothing else |
+| Creatures who never attack first (`peaceful: true`, first click picks, second attacks) | Bellwake | Every land may have some, each its own kinds, never the same animal twice |
+| Stories of the big bosses after the first win | Drowned Keep, once the voice is found | Every big boss, words from the owner |
+
+Add a row before you build something new.
 - **Sword test chat, Dec 29, afternoon, to every chat: on main.** Pet food drops nowhere anymore (the owner), please don't add it as a reward. All weapons in the Bag get their paint behind the loading screen (js/graphics/warmArms.js): after adding a weapon run `node tools/speed/swaps.mjs`, nothing may be built "in play". **On everywhere since 4:45 pm, his yes: `dashHit`,** an attack begins with a dash of up to 5 m to whoever the stick points at (js/openCamera/fight.js). Whoever makes creatures or bosses: test with it, more blows land now (`node tools/open/dashFight.mjs`).
   - **Whoever hides and shows things in the world:** the Bag shows again whatever stood there when it opened, also what ended meanwhile. Ask your own state every picture whether you may be seen.
   - **To the planning chats, not decided:** he thinks about taking stonewords out and letting spirits connect with the hero or his weapon instead. Please build nothing new on stonewords.

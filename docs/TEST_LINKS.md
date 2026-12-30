@@ -3,6 +3,11 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 
 The live game asks for the password first.
 
+## The demo with the second batch (Dec 29, midnight), newest
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **The whole demo: new townspeople, new look, bosses' basic attacks, new Orren, Nell without the green edge** | https://mordis524-ctrl.github.io/tidefall/?evershore&fps | 1. Do the villagers fit? 2. People on benches? 3. Fair swings from Brasscap and Mistralune? 4. FPS in Hoist? | - | |
+
 ## Four townswomen between the townsmen, Nolan and Nell (Dec 29, late night), newest
 Switch `newTownswomen`, off. docs/PACKS.md, "The townswoman". This link shows the four townsmen too, so it can take the place of the next one.
 | What | Link | Questions | Claude's score | His answer |
@@ -15,7 +20,7 @@ Switch `newOrren`, on in the demo since Dec 29, off elsewhere. docs/NEWORREN.md.
 |---|---|---|---|---|
 | **The whole fight, entrance and death** | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=30&new=nearAll,packHits,lowBlade,nolan,swordHold,softCliffs,newScreens,stillWater,newBellwake,newOrren&noarrival&spot=castle&fps | 1. The cage: gorgeous? 2. Creepy enough? 3. Does anything still feel like a clock? 4. No Way Past and Stolen Morning: clear where to stand? 5. FPS? | 9 | Dec 29, 10:58 pm: "absolutely crazy and amazing", felt fun. Five new lines approved, on. Wants more potions for weaker players |
 ## A basic attack for Brasscap and Mistralune (Dec 29, night), newest
-Switch `giantSwings`, off. docs/NEWBELLWAKE.md, "Swings". Neither starts a fight: hit him first.
+Switch `giantSwings`, on in the demo since Dec 29. docs/NEWBELLWAKE.md, "Swings". Neither starts a fight: hit him first.
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|
 | **Brasscap:** claw swipes between his big moves | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&spot=arena&lvl=6&new=nearAll,packHits,lowBlade,newBellwake,nolan,swordHold,mistraluneNear,giantSwings&noarrival&fps | 1. Is the warning long enough? 2. Too many swings, too few? 3. Enough time to hit back? | 8.7 | |

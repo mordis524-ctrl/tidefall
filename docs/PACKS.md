@@ -99,7 +99,8 @@ ChatGPT's sculpt from the owner's Flow picture, Dec 29 (original: branch `origin
 - **He blinks, and his mouth moves while he talks,** by himself (js/packs/people.js `alive`). Bones for it: x_eyes, x_mouth, x_jaw, x_nose, x_brow. Everything else is the skeleton of the pack people, fingers too.
 - **Mended on the sculpt:** collar close to the neck, collar points on the vest, no collar under the scarf, a chin, all strands of the swept hair new, tighter belt without a vest, no skin under clothes.
 - **Weak:** everybody has a patch on the same knee. No women, no children, nobody fat. One beard shape in two lengths.
-- **Sitting:** js/town/bodies.js puts everybody about 35 cm too high over a 50 cm seat (the pack people too, measured Dec 29). The test page works around it. Not mended: the village is live, waits for the owner's word.
+- **Sitting: mended Dec 29.** js/town/bodies.js sinks everybody by his own hip height. A skirt still opens in front when she sits, so whoever sits in Hoist wears pants.
+- **In the village since Dec 29, his yes (`newFolk`, on in the demo):** 13 men and 12 women, `FOLK` in js/data/packPeople.js says who gets which. No child yet.
 - **Made again with:** tools/atelier/packs/townsman.py, then townsman.mjs.
 
 ## Using a piece

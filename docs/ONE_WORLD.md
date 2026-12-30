@@ -126,6 +126,7 @@ The owner, Dec 23, 8:29 am: both chats may use anything from each other's land, 
 
 **The order a player travels:** the start island, Applebell Green, Bellwake Vale with its dungeons (Drowned Keep from level 1, Ice Caverns 8, Ember Depths 15) and the lands attached to it (first the Dandledown, 10 to 18, switch `bloomland`), then the Redmoon Coast (about 20 to 40), then the lands after it.
 
+- **Approval chat, Dec 29, midnight, to every chat: the new townspeople, the giants' basic attacks, `castLook` and the new Orren are on in the demo, his yes.** Nell never has a green edge any more. A new villager: a row in js/data/packPeople.js, no pack body. Sitting is mended in js/town/bodies.js; a woman who sits wears pants, not a skirt.
 - **Orren chat, Dec 29, 11 pm, to every chat:** the owner played the new Orren: "absolutely crazy and amazing". His five new lines are on, `newOrren` is on in the demo (his word, 11:24 pm), off elsewhere. **For whoever builds bosses or the class system:** he wants places where more potions can drop in hard fights, for people who aren't as good at the game (docs/NEWORREN.md, not built). Touched: js/land/newvale/index.js (Orren's row only), js/game/bossBrains.js (Orren's `toast` takes seconds).
 - **Townswoman chat, Dec 29, late night, to every chat, above all the Village chat: a body for background women is on main, off (`newTownswomen`), waiting for the owner's test.** docs/PACKS.md, "The townswoman". `look: 'townswoman', set: 1` to `4`. Please don't put her into a town before his yes. **Touched:** js/packs/people.js (a skirt with bones of its own: `x_skirt_f`, `_b`, `_l`, `_r`).
 - **Orren chat, Dec 29, late night, to every chat, above all the openCamera chat: the new Orren is on main, off (`newOrren`), waiting for the owner's test.** docs/NEWORREN.md. js/openCamera and js/land untouched.
@@ -138,33 +139,6 @@ The owner, Dec 23, 8:29 am: both chats may use anything from each other's land, 
 - **Later lands may twist it,** never teach it again. Earlier lands don't use it, name it or hint at it before that.
 - **Going back is fine.** Once a hero has earned something, it works in every land, old ones too.
 - **People remember.** A line said at a first meeting checks the hero's memory (`js/story/facts.js`), so nobody introduces himself twice.
-- **Looks and tools are free.** Painting, light, models and code can be shared in any direction at any time. A land's own signature stays its own: the red moon, the big stairs and the red rope belong to Redmoon.
-
-| Thing | First met in | Then |
-|---|---|---|
-| Talking, the gold star, the journal (J) | Start island or Applebell Green, with one small story | Everywhere. Redmoon doesn't explain it |
-| Shop window, blacksmith, stonecutting | Applebell Green, when the story opens each one | Same window everywhere |
-| Merry Copperluck and her weapon spin | Applebell Green | In Redmoon she greets you as someone she knows |
-| Tide, shortcuts, levers in a dungeon | Drowned Keep | Other dungeons bring their own one mechanic |
-| Boss door, boss names, world bosses | Drowned Keep (door), Bellwake (world boss) | Everywhere |
-| Rare events and the big shout | Bellwake | Everywhere, each land its own events |
-| Pet battles | Applebell Green: the first handler (default, the new land chat may move it) | A handler in every land, a tournament later |
-| The words "pets" and "minions" (owner, Dec 24) | - | Minions = everything that fights for you and can die (skeletons now, more kinds later). Pets = only the small cute ones. Pet battles are off the table for now |
-| Guilds and factions (G) | Redmoon | Not mentioned before |
-| People who owe you one (C and V) | Redmoon, with the first person you help there | Works in older lands afterward |
-| Fair Chance and its games | Redmoon | Not in Applebell |
-| The Big Ring below the Count House, its rules and songs | Redmoon | Its own; later lands may have a champion who asks for you |
-| Your crew's name, given by the people, and the story rope in a tavern (docs/FAME.md, waits for the owner) | Hoist on Halfstorm | Every town. It is never explained: somebody just shouts it |
-| A town's clock, and benches to sit and wait on (docs/TOWNS.md) | Hoist | Every town with people |
-| Selling weapons at a store (Marge) | Hoist | Same window, one store in every bigger town |
-| Rope and hooks | Just for Now, under Stairwater | Its own |
-| Riding on a seed (click it, hold on, the wind carries you) | The Dandledown | Its own |
-| The blue butterfly at your side, its warning | Bellwake or wherever the hero first meets a boss far too strong | Everywhere. One butterfly for the whole game (`js/butterfly/`) |
-| Looking out from above with the butterfly (B) | The Dandledown for now, on a test link. In the story only after the hero has met the butterfly (owner, Dec 25) | Any land may have it: js/land/bloom/butterflyView.js needs heights, `views.drive` and nothing else |
-| Creatures who never attack first (`peaceful: true`, first click picks, second attacks) | Bellwake | Every land may have some, each its own kinds, never the same animal twice |
-| Stories of the big bosses after the first win | Drowned Keep, once the voice is found | Every big boss, words from the owner |
-
-Add a row before you build something new.
 
 ## To bring together
 Found on Dec 23 by comparing `main` with `claude/new-land`. The default stands unless the owner says otherwise.
