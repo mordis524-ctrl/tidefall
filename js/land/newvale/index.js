@@ -6,6 +6,7 @@
 //   buildings.js  the castle, Keep, mill, village gate, bridges, pier     sky.js  sky and Orison     solid.js  what the camera must not go through
 import { frameTime } from '../../graphics/frameTime.js';          // SPEED
 import * as THREE from 'three';
+import { sendPicture } from '../../graphics/sendSoon.js';          // SPEED
 import { renderer, sunDir, sky as oldSky } from '../../core.js';
 import { ZONE } from '../../world.js';
 import { createLift } from '../lift.js';
@@ -66,10 +67,10 @@ export function createNewVale(env) {
   if (typeof Worker === 'function' && typeof OffscreenCanvas === 'function') try {
     worker = new Worker(new URL('./paintWorker.js', import.meta.url), { type: 'module' });
     worker.onerror = () => { worker = null; busy = 0; for (const t of tiles.values()) t.asked = !!t.near; };
-    worker.onmessage = ({ data }) => { busy--; const t = tiles.get(data.key); if (!data.image) { console.warn('land painter:', data.error); worker = null; return; } if (t?.asked && !t.near) wear(t, data.image); else data.image.close(); };
+    worker.onmessage = ({ data }) => { busy--; const t = tiles.get(data.key); if (!data.image) { console.warn('land painter:', data.error); worker = null; return; } if (t?.asked && !t.near && !t.coming) wear(t, data.image); else data.image.close(); };
   } catch { worker = null; }
-  function wear(t, picture) { const map = new THREE.CanvasTexture(picture), n = TILE * PX, full = n + RIM * 2; map.colorSpace = THREE.SRGBColorSpace; map.repeat.setScalar(n / full); map.offset.setScalar(RIM / full); map.anisotropy = 12; renderer.initTexture(map); t.near = skin.paint(map); t.top.material = t.near; }
-  function strip(t) { if (t.near) { t.top.material = farPaint; t.near.map.dispose(); t.near.map.image?.close?.(); t.near.dispose(); t.near = null; } t.asked = false; }
+  function wear(t, picture) { const map = new THREE.CanvasTexture(picture), n = TILE * PX, full = n + RIM * 2; map.colorSpace = THREE.SRGBColorSpace; map.repeat.setScalar(n / full); map.offset.setScalar(RIM / full); map.anisotropy = 12; t.coming = { map, job: null }; t.coming.job = sendPicture(map, () => { t.coming = null; t.near = skin.paint(map); t.top.material = t.near; }); }          // SPEED: in strips, js/graphics/sendSoon.js
+  function strip(t) { if (t.coming) { const { map, job } = t.coming; job?.stop(); map.dispose(); map.image?.close?.(); t.coming = null; } if (t.near) { t.top.material = farPaint; t.near.map.dispose(); t.near.map.image?.close?.(); t.near.dispose(); t.near = null; } t.asked = false; }
   const gap = (t, x, z) => Math.hypot(Math.max(t.x - x, 0, x - t.x - TILE), Math.max(t.z - z, 0, z - t.z - TILE));
   let arrival = null; const focus = () => arrival?.playing ? arrival.at : player.position;          // what is painted and planted finely: around the hero, and around the camera while the first look flies
   function stream() {
@@ -112,7 +113,7 @@ export function createNewVale(env) {
   if (stand) parts.push({ update: stand.update }, keepDoor({ env, H }), gateStar({ scene, player, lift, hero: env.hero, quiet: () => !!town?.story?.talking || !!raid && raid.phase !== 'done' }));          // EVERSHORE: where a saved hero stands, and the door on top of the cliff
   var live; let last = frameTime.now, region = null, soon = 0; const review = params.has('play') && land.spots.find(s => s.id === params.get('spot'));
   live = {
-    dusk, struck: () => dusk?.struck() || [], cast(slot) { dusk?.cast(slot); }, land, H, lift, root, near, views, parts, foes, camps, giants, covered, bridges: [], people: [], looks: giants?.looks, look: views.look, act: id => parts.some(p => p.act?.(id)), clickAt: (p, e) => !!dusk?.clickAt(e) || !!town?.clickAt(p, e), town, story: town?.story, pace: () => foes.pace(), fall: () => raid?.fall() || false, raid, hands: () => false,
+    dusk, struck: () => dusk?.struck() || [], cast(slot) { dusk?.cast(slot); }, land, H, lift, root, near, views, parts, foes, camps, giants, covered, bridges: [], people: [], looks: [giants?.looks || 0, dusk ? ['arenaTint', 'vesperShards'] : 0] /* SPEED: what the bosses and Orren's scenes bring up */, look: views.look, act: id => parts.some(p => p.act?.(id)), clickAt: (p, e) => !!dusk?.clickAt(e) || !!town?.clickAt(p, e), town, story: town?.story, pace: () => foes.pace(), fall: () => raid?.fall() || false, raid, hands: () => false,
     update(dt) {
       const eyes = focus(); for (const p of parts) p.update?.(dt, clock.value, eyes); arrival.update(dt, clock.value, player.position); if (!arrival.playing) { camps.update(dt); foes.update(dt); giants?.update(dt); if (dusk) { duskState.reading = null; dusk.update(clock.value, dt, false); const line = NEW_ORREN && duskState.reading?.[1]; if (line && !orrenTold.has(line) && (line === ORREN_SAYS.asleep || line === ORREN_SAYS.sleeps)) { orrenTold.add(line); toast(line); env.game.G.toastT = 5; } }          /* the new Orren's two lines while he sleeps: once each, when you come up to him */ claws?.update(dt, st.lvl); }
       const { x, z } = player.position, r = lift.hero.under && H.groundAt(x, z) > lift.heroY + 2 ? INSIDE[H.tunnels.at(x, z)?.cave?.id] || INSIDE.cave : lift.heroY < 6 && regionAt(x, z).id !== 'keep' ? BEACH : regionAt(x, z); if (!region) region = r; /* no words over the first look at the castle */ else if (r !== region) { soon += dt; if (soon > .6) { region = r; soon = 0; if (!document.body.classList.contains('led')) banner(r.name); } } else soon = 0; env.hud(region?.name || land.name);

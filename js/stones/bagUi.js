@@ -200,7 +200,7 @@ export function createBag(deps) {
   for (const b of document.querySelectorAll('#packTabs button')) b.addEventListener('click', () => { tab = b.dataset.tab; hideTip(); render(); });
   dropSpot(document.querySelector('#packTabs [data-tab=bag]'), ['worn', 'wornLeft']); dropSpot(document.querySelector('#packTabs [data-tab=stones]'), ['setStone']);   // DRAG: the tab names take drops too
 
-  const api = { render, showTip, hideTip, close3d: view.dispose, view, settleGear, fresh, ctx, setTab(t) { tab = t; } };
+  const api = { render, showTip, hideTip, close3d: view.rest, view, settleGear, fresh, ctx, setTab(t) { tab = t; } };
   setupStill(); loadAhead(view, st, deps.hero); const more = setup(api); if (more) { const was = api.render; api.render = render = () => { was(); more(); }; }   // SCREENS
   return api;
 }
