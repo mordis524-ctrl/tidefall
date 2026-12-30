@@ -1,0 +1,49 @@
+<!doctype html><meta charset="utf-8"><base href="/"><style>body{margin:0;background:#223}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<div style="display:none"><canvas id="c"></canvas></div>
+<script type="module">
+// THE SOUL BOARD'S PICTURES: photographs our own 3D models. tools/soulBoard/pictures.mjs drives this page. Not part of the game.
+// Three pictures for one soul, all with a clear background: `face`, `body` (soft light, no direction) and `bump` (which way every spot looks, so the board can light it itself).
+import * as T from 'three'; import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'; import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+const at = f => import('/js/' + f), load = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), file = f => load.loadAsync('/assets/models/' + f);
+const r = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); r.setClearColor(0, 0); r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap; r.toneMapping = T.NoToneMapping;
+const ramp = (() => { const S = [[0, .30], [.30, .46], [.58, .88], [1, 1]], n = 64, d = new Uint8Array(n); for (let i = 0; i < n; i++) { const x = i / (n - 1); let v = S[0][1]; for (let k = 1; k < S.length; k++) if (x >= S[k - 1][0]) { const t = Math.min(1, (x - S[k - 1][0]) / (S[k][0] - S[k - 1][0])); v = S[k - 1][1] + (S[k][1] - S[k - 1][1]) * t * t * (3 - 2 * t); } d[i] = v * 255; } const t = new T.DataTexture(d, n, 1, T.RedFormat); t.minFilter = t.magFilter = T.LinearFilter; t.needsUpdate = true; return t; })();
+const RIM = { value: new T.Color() }, RIMK = { value: 1 };
+function paint(m) {          // the paint everybody in the game's cast wears, with an edge of light in the color of the soul's own flame
+  if (m.isShaderMaterial) return m; const map = m.map || null, glow = m.emissiveMap || null; if (map) map.anisotropy = 8;
+  const n = new T.MeshToonMaterial({ map, color: m.color?.clone() || 0xffffff, gradientMap: ramp, side: m.side, alphaTest: m.transparent || m.alphaTest ? .4 : 0, vertexColors: m.vertexColors });
+  if (map) { n.emissiveMap = map; n.emissive = new T.Color(.2, .2, .2); } if (glow || (!map && m.emissive && m.emissive.getHex())) { n.emissiveMap = glow; n.emissive = m.emissive.clone().multiplyScalar(Math.min(1.6, m.emissiveIntensity || 1)); }
+  n.onBeforeCompile = s => { s.uniforms.uRim = RIM; s.uniforms.uRimK = RIMK; s.fragmentShader = 'uniform vec3 uRim;uniform float uRimK;\n' + s.fragmentShader.replace('#include <opaque_fragment>', `{vec3 rN=normalize(normal);float f=1.-clamp(abs(dot(rN,normalize(vViewPosition))),0.,1.);float up=.35+.65*clamp(rN.y*.5+.5+abs(rN.x)*.4,0.,1.);outgoingLight+=uRim*smoothstep(.55,1.,f)*up*uRimK;}\n#include <opaque_fragment>`); };
+  return n;
+}
+async function glb(o) {
+  const g = await file(o.file), root = g.scene, mix = new T.AnimationMixer(root), clip = g.animations.find(c => c.name === (o.clip || 'idle')) || g.animations.find(c => /idle/i.test(c.name)) || g.animations[0];
+  root.traverse(m => { if (m.isMesh) { m.frustumCulled = false; m.castShadow = m.receiveShadow = true; const mm = Array.isArray(m.material) ? m.material : [m.material]; const p = mm.map(paint); m.material = Array.isArray(m.material) ? p : p[0]; } });
+  if (clip) { mix.clipAction(clip).play(); mix.setTime(o.t ?? .4); }
+  for (const h of o.hold || []) { const q = await file(h.file), b = root.getObjectByName(h.bone); q.scene.traverse(m => { if (m.isMesh) { m.material = paint(m.material); m.castShadow = true; } }); q.scene.scale.setScalar(h.scale || 1); b?.add(q.scene); }
+  return { root };
+}
+async function person(o) {          // a background person: js/packs/people.js puts the clothes on
+  const { packBody, packMoves, fitMoves } = await at('packs/people.js'), b = await packBody(o.look, o.set), mv = await packMoves(), clips = fitMoves(b.root, mv, {}), mix = new T.AnimationMixer(b.root), c = clips[o.clip || 'stand'] || Object.values(clips)[0];
+  mix.clipAction(c).play(); mix.setTime(o.t ?? .3); const lid = b.root.getObjectByName('x_lids'); lid?.scale.setScalar(.001); /* eyes open */ return { root: b.root };
+}
+async function nell() {
+  const { SOUL_BODIES } = await at('data/soulBodies.js'), { createSoulBody } = await at('soulDemo/soulBody.js'), { createNellWave } = await at('soulDemo/nellWave.js'), hold = new T.Scene(), eye = new T.Vector3(0, 1.4, 4);
+  const body = await createSoulBody(SOUL_BODIES.nell, { scene: hold }), wave = createNellWave(hold), s = { x: 0, y: 0, z: 0, face: 0, vx: 0, vz: 0, fight: false, down: false, a: 1, look: null }, A = new T.Vector3(), H = { left: new T.Vector3(), right: new T.Vector3(), hips: new T.Vector3() };
+  const step = dt => { body.step(dt, s); body.shoulder(A); body.shoulder(H.left, 'left'); body.shoulder(H.right, 'right'); body.hips(H.hips); wave.step(dt, { at: A, ...H, yaw: 0, vx: 0, vz: 0, eye, a: 1, down: false, low: false }); };
+  for (let i = 0; i < 40; i++) step(.033); const root = new T.Group(); for (const c of [...hold.children]) root.add(c); root.traverse(m => { if (m.isMesh) m.castShadow = false; }); return { root, close: on => root.traverse(m => { if (m.isMesh && /oar/i.test(m.name + (m.parent?.name || ''))) m.visible = !on; }), names: () => { const l = []; root.traverse(m => m.isMesh && l.push(m.name + '<' + m.parent?.name)); return l; }, frame: cam => { eye.copy(cam.position); step(0); wave.frame(cam); } };
+}
+const V = () => new T.Vector3(), one = new T.Scene(), key = new T.DirectionalLight('#fff1e2', 2.5), fill = new T.HemisphereLight('#c9d6ff', '#5b4a63', 1.15); key.castShadow = true; key.shadow.intensity = .45; key.shadow.mapSize.set(2048, 2048); one.add(key, key.target, fill);
+function box(root) { const b = new T.Box3(), p = V(); root.updateMatrixWorld(true); root.traverse(m => { if (!m.isMesh || !m.visible || m.material?.isShaderMaterial || m.material?.colorWrite === false) return; const a = m.geometry.attributes.position, idx = m.geometry.index, n = idx ? idx.count : a.count; for (let i = 0; i < n; i += 7) { const k = idx ? idx.getX(i) : i; m.getVertexPosition(k, p); p.applyMatrix4(m.matrixWorld); b.expandByPoint(p); } }); return b; }
+window.photo = async (o, want) => {
+  const it = o.nell ? await nell() : o.look ? await person(o) : await glb(o), root = it.root; one.add(root); RIM.value.set(o.rim || '#8fd8ff'); const B = box(root), H = B.max.y - B.min.y, mid = B.getCenter(V());
+  let head = null; root.traverse(b => { if (!head && b.isBone && /head$/i.test(b.name)) head = b; }); const h = head ? head.getWorldPosition(V()) : new T.Vector3(mid.x, B.max.y - H * .12, mid.z), c = o.cam || {}, out = {};
+  const light = (target, size, ang) => { key.target.position.copy(target); key.position.copy(target).add(new T.Vector3(Math.sin(ang + .75) * 3, 2.6, Math.cos(ang + .75) * 3).multiplyScalar(size)); key.target.updateMatrixWorld(); const k = key.shadow.camera; k.left = k.bottom = -size * 1.3; k.right = k.top = size * 1.3; k.near = .01 * size; k.far = 9 * size; k.updateProjectionMatrix(); key.shadow.normalBias = .012 * size; key.shadow.radius = 4; };
+  const shot = (cam, w, hh, name) => { r.setSize(w, hh, false); it.frame?.(cam); r.render(one, cam); out[name] = r.domElement.toDataURL('image/png'); };
+  if (want.includes('face')) { const size = (c.size || .255) * H, a = c.ang ?? .32, t = h.clone().add(new T.Vector3((c.dx || 0) * H, (c.dy ?? .04) * H, (c.dz ?? .035) * H)), cam = new T.PerspectiveCamera(22, 1, .01, 200), d = size / 2 / Math.tan(11 * Math.PI / 180), up = c.up ?? .03; cam.position.set(t.x + Math.sin(a) * d * Math.cos(up), t.y + Math.sin(up) * d, t.z + Math.cos(a) * d * Math.cos(up)); cam.lookAt(t); cam.updateMatrixWorld(); light(t, size * 1.6, a); fill.intensity = 1.0 * (c.bright || 1); key.intensity = 2.6 * (c.bright || 1); RIMK.value = .9; it.close?.(true); shot(cam, 768, 768, 'face'); it.close?.(false); }
+  if (want.includes('body')) { const a = c.turn ?? .22, W = o.wide || .62, hh = H * 1.06, cam = new T.OrthographicCamera(-hh * W / 2, hh * W / 2, hh / 2, -hh / 2, .01, H * 20); cam.position.set(mid.x + Math.sin(a) * H * 5, mid.y, mid.z + Math.cos(a) * H * 5); cam.lookAt(mid); cam.updateMatrixWorld(); cam.updateProjectionMatrix(); light(mid, H * .8, a - .4); fill.intensity = 2.2 * (c.bright || 1); key.intensity = 1.3 * (c.bright || 1); RIMK.value = 0; shot(cam, Math.round(1200 * W), 1200, 'body');
+    const back = []; root.traverse(m => { if (m.isMesh) { back.push([m, m.material, m.visible]); if (m.material.isShaderMaterial || m.material.colorWrite === false) m.visible = false; else m.material = new T.MeshNormalMaterial({ side: (Array.isArray(m.material) ? m.material[0] : m.material).side }); } }); shot(cam, Math.round(1200 * W), 1200, 'bump'); for (const [m, k, v] of back) { m.material = k; m.visible = v; } }
+  one.remove(root); return { ...out, info: [H, h.y - B.min.y, (B.max.x - B.min.x) / H], names: it.names?.() };
+};
+window.ready = true;
+</script>

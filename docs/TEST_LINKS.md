@@ -3,7 +3,16 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 
 The live game asks for the password first.
 
-## The new Table Boy, Cook and Harpooner (Dec 30, night), newest
+## The soul board, the look (Dec 30, midday), newest
+A page of its own, no password. J = a soul joins, M = 6 memories more. `&fps` shows the FPS.
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **Nell alone** | https://mordis524-ctrl.github.io/tidefall/soul-board-test.html?souls=1 | Does it look finished with only her? | 9 | |
+| **3 souls** | https://mordis524-ctrl.github.io/tidefall/soul-board-test.html?souls=3 | Is it beautiful? Do a joining soul and a memory feel great? | 9 | |
+| **12 souls** | https://mordis524-ctrl.github.io/tidefall/soul-board-test.html?souls=12 | | 8.8 | |
+| **40 souls** | https://mordis524-ctrl.github.io/tidefall/soul-board-test.html?souls=40&fps | Can you still read it? FPS? | 8.8 | |
+
+## The new Table Boy, Cook and Harpooner (Dec 30, night)
 Switch `newCrew`, off. Belongs to the new Hauler.
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|
