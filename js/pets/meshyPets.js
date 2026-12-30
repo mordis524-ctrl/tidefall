@@ -55,6 +55,14 @@ function petOutline(inst, line) {
   }
   return uniform;
 }
+// SPEED: a small thing in the same two paints, for the loading screen (js/game/warmFight.js): the first pet out of an egg used to build them in the middle of play
+export function petSample(map) {
+  const g = new THREE.BoxGeometry(.1, .1, .1), n = g.attributes.position.count, bone = new THREE.Bone(), root = new THREE.Group();
+  g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(new Uint16Array(n * 4), 4)); g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(Array.from({ length: n * 4 }, (_, i) => i % 4 ? 0 : 1), 4));
+  root.add(bone); const bones = new THREE.Skeleton([bone]);
+  for (const side of [THREE.FrontSide, THREE.DoubleSide]) { const m = toonOf(new THREE.MeshStandardMaterial({ map, side })).clone(); m.emissiveMap = map; const o = new THREE.SkinnedMesh(g, m); o.bind(bones); o.castShadow = true; root.add(o); }          // some pets are painted on both sides
+  petOutline(root, '#2a1a22'); return root;
+}
 // Aim helper: the horizontal direction of the spine, tail base to neck, in world space.
 const vA = new THREE.Vector3(), vB = new THREE.Vector3();
 function spineForward(a, b, out) {

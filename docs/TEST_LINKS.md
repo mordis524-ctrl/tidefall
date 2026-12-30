@@ -10,6 +10,12 @@ Switch `islandBeauty`, off. Without it: take it out of the link.
 | **1. From the door:** the camp, then down to the beach | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&new=islandBeauty,nolan,castLook,swordHold&fps | 1. Is it beautiful? 2. Does anything stand in the wrong place? 3. FPS? | 8.8 | |
 | **2. The long sand:** follow the white flowers out to sea | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&new=islandBeauty,nolan,castLook,swordHold&fps&spot=tongue | Do you like the river of flowers? | 9 | |
 
+## The demo without the "building new effects" hiccups (Dec 30, after midnight)
+Live. Nothing should look different. Compare with "The demo on two computers" below.
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **The demo with the meter.** Fight, open the Bag a few times, put on a sword you found. A photo of the meter after a while, on his PC and on the laptop (Low) | https://mordis524-ctrl.github.io/tidefall/?evershore&fps | 1. How many hiccups, and what do the five worst say? 2. Does anything look different? | no late effects by script, real FPS not measured | |
+
 ## His playtest fixes on Halfstorm: fireball, cliff, dash (Dec 29, late night)
 Fireball, cliff and dash (`dashFeel`) are live, his yes, Dec 30, 0:11 am. Before: add `&old=dashFeel`. You stand on the dirt road by the pink tree.
 | What | Link | Questions | Claude's score | His answer |

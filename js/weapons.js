@@ -7,6 +7,7 @@
 // A weapon can override the automatic grip with grip: [x, y, z] and dir: [x, y, z] in its own units.
 import * as THREE from 'three';
 import { gltfLoader } from './models.js';
+import { sendAll } from './graphics/sendSoon.js';
 import { metalOf } from './fx/metal.js';
 import { awaken } from './fx/aliveArms.js';
 import { toonOf, outline, outlineFine } from './core.js';
@@ -99,7 +100,7 @@ function loadProto(id) {
     ink(norm, def.ink ?? .012);
     if (def.noInk) for (const n of def.noInk) { const o = norm.getObjectByName(n); for (const c of [...(o?.children || [])]) if (c.userData.ol) o.remove(c); }   // light and glass have no dark line
     return { obj: norm, length: def.length };
-  });
+  }).then(p => sendAll(p.obj).then(() => p));          // SPEED: found while he plays: its pictures go to the graphics card in strips before he holds it
   return protos[id];
 }
 // STONEFX: the normalized weapon model (grip at 0, blade along +Y, 1 long) for test pages (weapons-fx-test.html).

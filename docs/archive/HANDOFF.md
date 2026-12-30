@@ -2,6 +2,15 @@
 
 Search this file, never read it whole. Newest on top.
 
+## 2026-12-29 (midday) - Claude (Opus 5.6): Nolan, the main hero, on main, off (`nolan`)
+- **His go:** finish Nolan's locked-in model in Blender, rig him, put him in the game. docs/NOLAN.md says what is where.
+- **In:** knot, cream lock into the knot, sea-green eyes, 30,388 triangles, 1.75 m, the heroes' 52 bones with fingers, joints for knot, front hair and the tall collar, an empty spot for the lantern on his left hip. He uses the Warrior's moves, fitted to his body.
+- **For any model:** a fourth dye, `lining`. `movesOf` in js/models.js: a body that moves like another one, no copies.
+- **Checked by script:** every picture of running, dodging, jumping, hits and four abilities with a small and a big weapon, the four dyes, built too late 4 with and without him. With the switch off: same Warrior, his file isn't loaded, no new errors.
+- **Not checked:** a person, a controller, real FPS, two players, cutscenes with him.
+- **Weak:** shoulder stitches stretch when he lifts the bare arm. In the hardest hits the back of his head comes up to 3.8 cm into the inside of the collar, not seen in the pictures.
+- **Next:** his test (docs/TEST_LINKS.md). Then the lantern and the loose rope ends.
+
 ## 2026-12-29 (afternoon) - Claude (Opus 5.6): ChatGPT's ten swords, on main, as test items
 - **His go.** Tess's First, Lion's Tooth, The Carving Knife, Black Petal, Struck Twice (one hand), Moon Antler, Unpaid Toll, Stolen Morning, Honey Stinger, Drillhead (two hands). They never drop. `&gear=all` has them first in the Warrior's Bag; colors and damage there are only for the test.
 - **Where:** rows in `NEW_ARMS`, moving parts js/fx/tenSwords.js, numbers `TEN` in js/data/aliveArms.js, originals on branch `originals`, swords/ten/, light copies by tools/atelier/arms/ten.mjs (24 MB down to 5.5).
@@ -112,7 +121,6 @@ Search this file, never read it whole. Newest on top.
 - **He said** one can already pick a name while it loads. Keys and the controller reached the menu behind the screen; mashing them even made a hero and started the game. **Now** both are stopped until the screen has faded (`locked()` in js/ui/loading.js, js/controls/padRun.js). A key held from before does nothing. It loads as early as before.
 - **Checked:** tools/open/loadlock.mjs on the demo and the normal title, with "Click to begin" too, naming a hero afterwards. The old version fails it. **Not checked:** a real controller, the co-op lobby (it is left out of the lock).
 
-
 ## 2026-12-28 (10 pm) - Claude (Opus 5.6): the Still water menus are ON in the demo and in `nearAll`, on main, live
 - **His go, Dec 28, 9:46 pm.** The demo (`?evershore`): `newScreens`, `stillWater`, `lowBlade`, `freeSounds` (`ASKED` in js/data/evershore.js). `nearAll`: `stillWater`, which brings `newScreens`. The plain game is unchanged. One off again: `&old=stillWater`.
 - **Mended:** the story line in the corner stood on the coins and the closing button of the Bag, it hides while the Bag is open (css/newBag.css).
@@ -203,6 +211,7 @@ Search this file, never read it whole. Newest on top.
 - **Checked:** every new pack in a fight, Long Rumble standing, dodging and running, newvale.mjs, check-marks.mjs, built too late 0, pictures of every fix, Dandledown, old Bellwake and Keep load. **Not checked:** a person, real FPS, a controller, two players.
 - **Weak:** not every one of the 594 pieces of cliff was looked at. About 7 to 12% more triangles near a wall.
 - **Next:** his walk (docs/TEST_LINKS.md, on top).
+
 ## 2026-12-27 (late night) - Claude (Opus 5.6): the grotto on Halfstorm, new mushrooms and a waterfall, on main (inside `newBellwake`, off)
 - **New:** five giant mushrooms as a staircase, water from the rock over all of them into the pool, two veils beside it, five kinds of real mushrooms instead of the crystal caps, mushrooms that wake near the hero, spores, colored light, water sound. The tunnel is darker. docs/NEWBELLWAKE.md, "The grotto".
 - **Files:** the grotto left caves.glb and has its own grotto.glb. The long cave and the hollow are the same bytes as before and the same pictures, dot for dot. The back wall got a tall bay for the water, the rest of the cave's shape is unchanged. One line in solid.js keeps the camera out of the tall mushrooms. The picture's contact shade rests in the grotto (it drew ghost edges through the water).
@@ -234,10 +243,12 @@ Search this file, never read it whole. Newest on top.
 - **Checked:** tools/souls/: rules, every key, mouse button and controller button, winning, losing, restarting, no errors, built too late 0 in the fight, half the triangles of the Dandledown. A pretend player: 72 to 79 s, the souls do 31 to 32%, rings full after about 40 s. **Not checked:** a person, real FPS, a real controller, adblock.mjs (its module is missing).
 - **Weak:** the two souls are stand-ins from the free pack; one ogre only; opening the Bag in the middle of a fight builds 5 shadow paints.
 - **Next:** the owner's answers (top of docs/TEST_LINKS.md). Leveling, Soul Chart and all the rest only after that.
+
 ## 2026-12-27 (night) - Claude (Opus 5.6): Halfstorm's six monsters have their own bodies, on main, off (`newBellwake`)
 - **New:** Pincher, Gullet, Rammer, Snatcher, Rotjaw, Cur (ChatGPT's sculpts) in all 21 camps, their weak spots fixed in code. docs/NEWBELLWAKE.md, "Step 3". Replaces "Missing" in the entry below.
 - **Checked:** every camp in a fight, built too late 0, no errors. **Not checked:** a person, real FPS, two players.
 - **Next:** his walk (docs/TEST_LINKS.md, on top). ChatGPT's four castle enemies are another set and not in.
+
 ## 2026-12-27 (evening) - Claude (Opus 5.6): Halfstorm's life and a beauty pass, on main, off (`newBellwake`)
 - **New:** 21 monster camps with their brains and rules, red claws, Brasscap, Mistralune on his walk, Orren at the gate, six chests; beach finds, thieves' camps, holes, trunks, old paving, gulls, butterflies. docs/NEWBELLWAKE.md, "Step 3".
 - **Missing:** the six sculpts (halfstorm-enemies.zip). The camps stay empty without them, `&standins` borrows the cavern's creatures.
@@ -245,6 +256,7 @@ Search this file, never read it whole. Newest on top.
 - **Checked:** every camp, all three bosses (fight, death, rematch), every chest, newvale.mjs, newvalewalk.mjs, built too late 0, Dandledown and old Bellwake load. **Not checked:** a person, real FPS, a controller, two players, adblock.mjs (its module is missing).
 - **Weak:** Orren has his old look; how hard the bosses are is worked out, not played.
 - **Next:** the sculpts, then his walk (docs/TEST_LINKS.md, on top).
+
 ## 2026-12-27 (evening) - Claude (Opus 5.6): the furniture kit and a test tavern, on main, off (`tavernRoom`). Creator mode off
 - **New:** 24 pieces for tavern, store and home (ChatGPT's sculpt), one shape file, one picture, one paint, four color sets, `F.make('table_round', { set: 'tavern' })`. js/packs/furniture.js, data js/data/furniture.js, notes docs/PACKS.md "The furniture kit". A test house with three rooms on Halfstorm's meadow.
 - **Changed for everybody (the owner's word):** creator mode is off, buttons gone, `?edit` and `?zone=custom:` do nothing. Nothing deleted: `CREATOR` in js/data/creator.js.
@@ -266,6 +278,7 @@ Search this file, never read it whole. Newest on top.
 - **Checked:** Dandledown, new Drowned Keep, town, a crowd, a jump, two players (tools/coop/crowd.mjs with the switch on). No errors, built too late: 0 (Dandledown).
 - **Not checked:** real FPS, stairs and steep slopes by eye. Two players still have the high camera, there a hero is harder to find in a pile than before.
 - **Next:** the owner tests. If he loses himself in a crowd: raise `dim` in js/data/heroMark.js, no line and no circle.
+
 ## 2026-12-27 (night) - Claude (Opus 5.6): the new fight screen and the full-screen Bag, on main, off (`newScreens`)
 - **New:** health and skills fade while exploring (Settings: fade or always, text size up to 200%), marble skills in the corner (PlayStation shape or a row of keys), buffs in words, a strength symbol on every enemy, four corners around the locked one, no small map. The Bag: hero big, both weapons beside each other with green and red arrows, one click equips, "More stats". **Read docs/NEW_SCREENS.md.**
 - **F and L1 are free** for the blue butterfly, Spin is on the right mouse button (only with the switch).
@@ -273,18 +286,21 @@ Search this file, never read it whole. Newest on top.
 - **Checked:** tools/screens/fight.mjs and bag.mjs (real keys, mouse, pretend controller, four window shapes, words at 100 to 200%), built.mjs 0, the same workload as before (cost.mjs), tools/open/input.mjs with the switch off. **Not checked:** a person, real FPS, a real controller, two players, tools/pad/check.mjs (too slow here, stopped), adblock.mjs (its module is missing).
 - **Weak:** docs/POLISH_LIST.md. Score: fight 8.5, Bag 8.7, only my own.
 - **Next:** his answers (top of docs/TEST_LINKS.md). Then the abilities, 2 or 3 instead of 4, only talking first.
+
 ## 2026-12-26 (11:30 pm) - Claude (Opus 5.6): Halfstorm's new opening, on main (the island itself is still off, `newBellwake`)
 - **The owner:** the name Halfstorm stays. The butterfly must never fly to the castle (it stays shut), and the opening must not give too much away, like the Keep.
 - **Built:** 27 s instead of 41: castle from far away, forest, mill and falls with the name, meadow, beach, the butterfly lands on the pier. Hero, Keep, grotto and Mistralune's clearing are not in it. `TOUR` in js/land/newvale/arrival.js, the normal opening now. Old flight: `&arrival=old`.
 - **Checked:** newvaleflight.mjs TOUR (nothing nearer than 3.7 m), pictures, nothing built late, a key ends it, the hero is back afterward, no page errors, triangles most 721,000. **Not checked:** a person, real FPS.
 - **Open:** boss videos are skipped by holding a button, this opening still by any key.
 - **Next:** his answers (docs/TEST_LINKS.md, Halfstorm).
+
 ## 2026-12-26 (late night) - Claude (Opus 5.6): the new Drowned Keep after the owner's walk, on main, off (`newKeep`)
 - **Built, all nine points:** the Captain sits at his table with his back to you, seen from the Lookout too. An evening sea with something huge far out. Doorways solid from both sides. Water down the steps. A statue of the Lightkeeper. The toll house closed. No circle around him. No chest and no portal, bosses drop their loot. The big gate opens after the Tollkeeper and leads outside.
 - **Live for everybody:** boss videos are skipped by holding Space or X for a second, no longer by a press.
 - **Checked:** all scripts in tools/deep/, both walks with both bosses, no effect built in play, pictures 606,000 triangles at most. The old Keep and the Dandledown load nothing of it. **Not checked:** a person, real FPS, a real controller, adblock.mjs (its module is missing).
 - **Weak:** an egg window can cover the loot. The stair up to the gate may be long after a boss.
 - **Next:** his second walk (top of docs/TEST_LINKS.md). Then step 3 in a new chat: enemies, chests, blacksmith and key, the fall, boss doors that open on a button. Notes: docs/NEWKEEP.md.
+
 ## 2026-12-26 (10:30 pm) - Claude (Opus 5.6): Halfstorm (was the new Bellwake Vale): name, title card, cliffs, dandelions, a draft opening, on main, off (`newBellwake`)
 - **His walk, 8:36 pm, fixed:** grass that showed through cracks in the cliffs (grass-capped boulders stuck in the wall, lawn behind it), moss that "grew" when he came closer, dandelions that floated. Four small islands now climb to the Dandledown.
 - **New name, he let Claude pick:** Halfstorm. Only what players read changed, every id stays `newBellwake`. His idea for the card: storm on top, pink below (place_halfstorm.py).
@@ -292,6 +308,7 @@ Search this file, never read it whole. Newest on top.
 - **Checked:** newvale.mjs, both flights, built.mjs 0 (before the card), no page errors. 12 views: triangles middle 734,000 -> 764,000, most 961,000 -> 1,021,000 (Dandledown most 1,068,000). **Not checked:** a person, real FPS, clip and walk tests (rock shapes unchanged), adblock.mjs (its module is missing).
 - **Weak:** the story document and quests still say Bellwake. 41 s may be too long.
 - **Next:** his answers (top of docs/TEST_LINKS.md). Then step 3, the life. Notes: docs/NEWBELLWAKE.md.
+
 ## 2026-12-26 (night) - Claude (Opus 5.6): the hero's own boat, on main, off (`playerBoat`)
 - **New:** ChatGPT's boat out of loose pieces, beside the pier of the new Bellwake: walk over the plank, once around the deck, change every piece, the size and the colors at its wheel. **Read docs/BOAT.md.**
 - **Shared files touched:** js/openCamera/jump.js (`H.railed`: nobody jumps overboard, he is put back on deck), js/openCamera/index.js (any part of a land may offer `things()` to use), js/land/newvale/water.js (`H.bed`: water under the boat). Without the switch nothing changes.
@@ -334,6 +351,7 @@ Search this file, never read it whole. Newest on top.
 - **Checked:** tools/open/homes.mjs (around every home, 210 pushes and 262 jumps against the walls, 712 camera spots), 260 jumps on the cliffs, newvale.mjs, built.mjs 0. Pictures 560,000 to 840,000 triangles. **Not checked:** a person, real FPS, adblock.mjs.
 - **Weak:** footprint 6 x 5 instead of 6 x 6, roofs can't be turned. Score 9.
 - **Next:** his answers (top of docs/TEST_LINKS.md). Then the Kiln House the same way, then the plan for the real village.
+
 ## 2026-12-26 (evening) - Claude (Opus 5.6): the rule "Build it once, use it everywhere", notes only, no game file touched
 - **New:** the rule with one set of sizes (docs/ONE_WORLD.md), the list of all building pieces we have (docs/PIECES.md, written by `node tools/pieces.mjs`, words in tools/piecesShelves.mjs), the short rules for ChatGPT and the prompt for three village homes that stack (docs/SCULPT_KIT.md).
 - **Checked:** sizes come from the model files. **Not checked:** pieces that exist only in code are not in the list.
@@ -618,6 +636,7 @@ Search this file, never read it whole. Newest on top.
 - **Checked:** every link; Orren woken by box, by clicks, by an ability, and after a fall; his story after a real win; first click with the mouse and with WASD; all moves of both creatures; the butterfly at both boats (never closer than 9 m); co-op rules (17 of 17); every zone with all switches off (nothing of it runs); no shader built late on a walk; ad blockers; sounds measured. **Not checked:** the feel, sounds by ear, the frame rate on his PC, two players in Bellwake.
 - **Found on the way:** Orren could be woken while his guards fought, and they stood in his scene. Now they come first.
 - **Next:** his answers in docs/TEST_LINKS.md, then the switches one by one. Voices when he has picked them.
+
 ## 2026-12-24 (11:50 pm) - Claude (Opus 5.6): small fixes from the owner's first demo run, on main, off (`smallFixes`); `demoFix` is on
 - **Stuck at Lookout Hill:** the camera stood inside the rock, so every click landed on the camera, 10 m behind him, and he walked into the wall (measured: 5 of 5 clicks). Now the camera leans forward there, a click passes through the rock (js/land/lift.js, for Redmoon too), and the race trail no longer runs through the hill.
 - **White box in the Bag:** the moon's paint was built behind the loading screen before it had its picture. Reproduced and fixed (js/hud/pondStage.js).
@@ -652,6 +671,7 @@ Search this file, never read it whole. Newest on top.
 - **Without the switch:** test links keep `new` and `old` through the title and portals; the empty sheet of the ability moment is hidden while nothing is on it.
 - **Checked:** pictures old and new at 16 spots, 0 programs built late on a walk through the Vale, the story up to the Keep's door. **Not checked:** the real frame rate (no graphics card here), two players.
 - **Next:** his number. Then the blue butterfly as the guide (a key, his idea: 3).
+
 ## 2026-12-24 (10:15 pm) - Claude (Opus 5.6): calm wrists, the line between her eyebrows, three weapons of real metal
 - **Wrists, live (Rogue and new Warrior):** the sword hands were bent up to 50 degrees sideways (the Warrior stood at 46 all the time, his empty hand at 37). Now never more than 22, the empty hand 12, in every clip, two weapons too. `tools/blender-heroes/rig/wrists.py` turns the hands back inside the finished files: **run it again after build.py or dualwield.py.** The blades keep their aim: `lean` in js/data/grips.js, the handle runs a little diagonally through the fist.
 - **The Rogue's face, live:** the leather patch next to her face leaked into its edge. `tools/blender-heroes/rig/face_seams.py`, run it again after build.py rogue.
@@ -817,6 +837,7 @@ Scores are my visual estimates after one or two passes. Clip lengths are seconds
 - **Not checked:** real frame rate on a graphics card, sounds, the totems' final tilt in a fight.
 - **ChatGPT may be on `chat/shore-kit`** (boat, dock, shore props, sea creatures; new files only).
 - **Overnight queue the owner has seen, waiting for his go:** night title screen with castle and lighthouse in Blender (no glass box, big logo in the sky), the picked HUD and Bag look, Glimmergut's fight, Vesperlock's fight (decided: hidden secret boss), Lighthouse Crab moves, painted Keep walls and floors, a deep dive on lands, dungeon styles and features. Human heroes: the owner makes them in Meshy, Claude adds moves; the Blender Mage stays off.
+
 ## 2026-12-22 — ChatGPT, Blender shore kit ready for Claude’s review
 
 `chat/shore-kit` from `7474a3a`. Fourteen individual asset commits. No runtime changes, placement, gameplay hooks, paid services or merge. GLBs live in `assets/models/blender/shore/`. From the repository root, rebuild any stem with Blender 4.3.2 using e.g. `blender -b -t 4 -P tools/atelier/shore/wendell_ferry.py`. Uses the existing atelier paint and forge helpers. Shots and test harness changes were kept out of the repo.
@@ -1092,7 +1113,6 @@ Bots played full Keep, Ice, Ember chains as a brand-new hero (all five starter c
 - `node tools/check-runs.mjs` passed. All five zones loaded without console errors. Same colliders, walk polygons and next zone random roll on all three seeds. The Captain's warning stayed distinct over the compass.
 - **Needs owner review** — try `?play&zone=drownedKeep&seed=123` for the pearl and wheel, then `&room=boss` for the gate. After two passes the repeated rock profile still shows in clusters. Peak draw-call increase was 7.1%, but triangles rose up to 23.4% in Kelp Shallows. Check spawn stutter on PC during a fight. These were scenery measurements.
 
-
 ## 2026-12-21 (night) - Claude (Opus 5.6): Gladiator third-hit combo merged
 - **Gladiator and Champion: every third basic attack in a row hits for 1.6x** with a big gold and crimson finisher, its own number and sound; a twinkle on the weapon says the next one is big. Tune it at the top of `js/data/combos.js`. Works in both movement modes; other forms unchanged.
 - **Needs owner review:** sound volume, shake strength, whether the star hides small enemies too much. Not tested with a dual-wield pair or Tidestones.
@@ -1233,6 +1253,7 @@ The two lookout snapshots measured 182 and 151 calls. They have no equivalent ca
 - Run starts • https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep • https://mordis524-ctrl.github.io/tidefall/?play&zone=iceCaverns • https://mordis524-ctrl.github.io/tidefall/?play&zone=emberDepths
 - Chromium with SwiftShader, pinned Three.js served locally. All three quick links loaded without uncaught page errors. Standalone Bellwake rendered all three doors and villagers. Checked discovery and failed-save rollback for all doors in rules tests. With intermediate draws skipped, a saved hero visited the Vale from town, unlocked Keep, returned to town, lit Ice and Ember, and entered the Ember run. Separate travel UI check at 1280×720 with a saved hero verified all four cards and the Ice fade and arrival data.
 - **Needs owner review** • Switching pages quickly in the browser tests logged GLTFLoader blob texture failures (four during the town → Bellwake switch). Standalone Bellwake was clean. The full test timed out on the second town return, from Ember. Please check transitions and GPU pacing on PC. Tests moved the hero to the approaches and did not play whole runs. Claude to review before merge.
+
 ## 2026-12-21 - Claude helper (shuffle): shuffled dungeon rooms
 - **What changed:** every dungeon run (Drowned Keep, Ice Caverns, Ember Depths) now picks its rooms fresh on each trip, Hades style, from hand-made rooms. Each run has a room pool and a plan in `js/data/runs.js`: 3 or 4 fight rooms (the 4th is a coin flip; a horde room can take a fight slot), then the elite room, the treasure room and the boss. New `js/runs/runPicker.js` picks one room per slot from the page's seed (no repeats, no two same-shape rooms back to back), picks each turn between rooms, lays the run out and rerolls the turns (then the rooms) until no rooms cross or crowd. Boss arenas stay fixed; the treasure room always sits straight in front of the boss door.
 - **Difficulty comes from the slot:** room level = its place in the plan (fight rooms 1, 2, 3, 4; elite next; treasure same as elite; boss 5). The first room plays at most 2 waves, big enemies (Brute, Titan, Colossus, Crab, Salamander) stay out of early rooms (`heavy`), and a level 5 room adds 1 enemy per wave (`SLOT_RULES`).
@@ -1250,6 +1271,7 @@ The two lookout snapshots measured 182 and 151 calls. They have no equivalent ca
   - Jump ahead still works: https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&seed=5&room=3 and https://mordis524-ctrl.github.io/tidefall/?play&zone=iceCaverns&seed=5&room=boss
 - **Tests:** `node tools/check-runs.mjs` (200 seeds per run; also passes at 1000): no crossings, no repeats, plans follow the owner rule, same seed = same layout, decor on its floor and out of door lanes, every room gets picked. In the browser (headless, SwiftShader): walked 3 Ember, 2 Keep and 2 Ice seeds room by room to the boss with `tfRun` (every boss spawned), plus checks on each room that its floor is walkable, the ground 1.6 m past its edge is not, and the hero's entry spot is free. Screenshots of all 15 new rooms. No page errors on run zones, `?play&wave=2`, the town or the builder. `tfRun.info()` now shows `seed` and `rooms`.
 - **Needs owner review:** (1) how the new rooms look and play on the PC (judged from headless screenshots only; looks 8.5 to 9 to my eye, the Bellows Ring and the Pine Shelf are the plainest); (2) runs with 4 fight rooms are about one room longer, and in those the elite room is level 5 (+1 enemy per wave): say if that is too long or too hard; (3) dying and restarting replays the same rooms (the layout is built with the page); a new trip into the zone gets new rooms; (4) the design doc suggests 8 to 10 fight rooms and 3 elite rooms per zone over time; pools are 7 and 2 now.
+
 ## 2026-12-21 - Claude helper (rares)
 - **Elite buff (owner):** elites now x4 health (was x3) and x1.5 damage (was x1.25), in js/data/elites.js. Nothing else about elites changed.
 - **Rares, a new kind of enemy:** 1 in 100 normal wave spawns (rolled before the elite roll, so a spawn is never both). x1.2 size, x5 health, x1.5 damage, x6 xp and x6 gold (elites x3). Name "Rare <title>" per enemy type (Rare Tidecaller, Rare Grave Lord, Rare Cinder Scarab...).
@@ -1261,6 +1283,7 @@ The two lookout snapshots measured 182 and 151 calls. They have no equivalent ca
 - Tested (Chromium SwiftShader, headless): `?play&wave=2&rare`, `?play&zone=iceCaverns&rare`, `?play&zone=emberDepths&rare`, `?play&zone=iceCaverns&wave=2&rare`, `?play&wave=2&elite` (elite hp x4, dmg x1.5, no rares), plain `?play`: no page errors. Killed rares through `tfRares.kill()`: coins, Tidestone, weapon on the ground with its drop beam. Node checks: rare rate 1%, never both, stats x5/x1.5/x6, stone 100%, weapon about 1 in 3; both sounds run in a mock audio context.
 - Owner to check on PC: how loud the "dun, DON" is next to the music, the drop beam brightness with real bloom, and whether 1 in 100 feels right.
 - Test links: https://mordis524-ctrl.github.io/tidefall/?play&wave=2&rare , https://mordis524-ctrl.github.io/tidefall/?play&zone=iceCaverns&rare , https://mordis524-ctrl.github.io/tidefall/?play&zone=emberDepths&rare , https://mordis524-ctrl.github.io/tidefall/?play&wave=2&elite
+
 ## 2026-12-21 - Claude helper (lookstd) (lamp post, flower bed and grass to the look standard, nothing live changed)
 - **Three new kit pieces, shown only on look-test.html** (js/kit/townLook.js, colors in js/data/townLooks.js; no zone uses them, town and all zones look the same as before):
   - `lanternPost` (was `townLampPost`, **6 -> 9**): painted paper lantern (glowing core, ribs, frame bars, gold flower motif, `toneMapped:false` so the bloom catches it) under a small teal pagoda cap with a gold finial, on a two-link chain from a scroll arm; fluted post with ink outline on a stone plinth; ground glow pool and contact shade; fireflies like the old lamp. The head swings gently on its chain through `ctx.anim.lanterns` (main.js needs no change). Option `basket` (true/false; left out = about 1 in 3): a hanging flower basket on a bracket behind the post.
@@ -1600,6 +1623,7 @@ Next for Claude — review the previews over HTTP before live integration. Use a
 - (later the same day) Downloads from Meshy work now (owner allowed assets.meshy.ai / api.meshy.ai). Idle + slash animation files are in assets/models/anim_{f,m}_{idle,slash}.glb, stripped to bones only (~35-67 KB). Clips are retargeted at load (target rest * inverse(source rest) * key) because the API rig rests its bones at different angles than the website rig; without it the hero lay sideways. Meshy's library "Idle" (action 0) turns the whole body around, so the idle uses its upper body only (upperOnly in js/models.js). A better idle from the library is worth trying.
 
 <!-- // TRAVEL: dated handoff for the complete unmerged travel batch. -->
+
 ## 2026-12-17 · ChatGPT (chat-pass-5)
 
 Branched from latest main `528cfcf48eacee516de88aa2901ded4ea29ed45e`. Four focused commits, pushed individually to **chat-pass-5**; no merge into main. Direct GitHub push lacked CLI credentials, so the same trees were committed/pushed through the authenticated GitHub connector (remote commit SHAs differ from local ones).
@@ -1766,6 +1790,7 @@ Branched from latest main `528cfcf48eacee516de88aa2901ded4ea29ed45e`. Four focus
 - Three Suno tracks (made by the owner on a paid plan): town = Springtime in the Village, keep = Tidestone Ruins, ice = Frozen Bell Cave. `tools/mkloop.py` finds a loop point (beat-aligned, matched by sound), bakes a 3 s crossfade, levels to about -24 LUFS and encodes 128 kbps MP3 (about 2 MB each). First play starts at 0 so the intro is heard once, then it loops from `loopStart` in `js/data/music.js` to the end of the file.
 - `js/music.js` plays the track for the current zone with Web Audio (no gap), starting after the first click or key press. Built levels use their kind (town = town track, combat = keep track). Settings screen has a Music slider (default 70%) and a Music on/off button; the Sound M key / volume 0 also silences music; music fades out when travelling and when the tab is hidden. audio.js now exports `audioContext()` and fires a `tf-volume` event; travel.js fires `tf-leave`.
 - Checked: lint clean; each zone loads and plays its track with no page errors; decoded lengths match the loop files exactly; seam energy and spectrum are within normal variation. Not checked by ear: the owner should listen for the loop joins and the volume. Default level is a tuning point (music gain in `js/music.js`, file level in `tools/mkloop.py`).
+
 ## 2026-12-17 — ChatGPT (chat-pass-7)
 
 - Branch `chat-pass-7`, based on main `d1479f090f8758642d590f661f6c8ead14467b4a` (latest at start). Claude reviews/merges; no live game code, pet controller, existing data or existing assets edited. New files only plus this note.
@@ -1820,6 +1845,7 @@ Triangle counts are measured, not requested target counts; each is <8 MB and wit
 - Looks only: no attacks, heals or passives yet. Wait for pass 9 (hard pets) and pass 11 (balance), then connect `PETS` roles.
 - TEMPORARY: the pause-menu button cycles through all five pets for free, Raven included. Replace it with the egg/hatch flow and an owned list (`hero.pets.owned`) before friends test.
 - Tested: town and Drowned Keep, saved hero reloads its pet (Raven), switching saves (Owl). Pet walks over walls (no collision) and snaps to the hero if farther than 14 m.
+
 ## 2026-12-17 — ChatGPT (chat-pass-9)
 
 - Based on latest main at start (`003ff55a72b0459df9f132e28d93f74c375976d4`). New files only plus this handoff; no live game code, menu, CSS, save data, original pet definitions or assets changed. Claude reviews and merges.
@@ -2188,6 +2214,7 @@ Lamps touched up, not browser-tested.
 - `GRIPS.types[type]` holds shared placement and fingers for the whole type; `GRIPS.items[id]` is an optional nudge on top (slide and turn add up, size multiplies; an item's own fingers win, then the type's, then the default). `placementFor(id)` and `fistFor(id)` combine them; `setAdj` in js/weapons.js uses `placementFor`.
 - Editor: "Edit all <type>" (default) or "Just <item>"; a handle drag stores only the difference from the other layer; reset buttons reset the type or the item. "Copy for Claude" now gives `types` and `items`.
 - Checked in Chrome: a staff-type turn shows on both staffs, an item-only nudge stays on its item, the copy text has both. No page errors; lint clean.
+
 ## 2026-12-18 — ChatGPT: modular armor search
 - Imported five standalone Quaternius GLBs (CC0 1.0, no credit required). Three cuirasses, one helmet and one glove. Each has one mesh, 17–58 KB. Meshy Community opened successfully. Catalog and source links: docs/ARMOR_CANDIDATES.md. Overall 7/10 pending hero fitting. Independent shoulders, leg guards and boots are still missing. No generation credits spent.
 
@@ -2241,47 +2268,41 @@ Lamps touched up, not browser-tested.
 - Next for Chat (prompt given to the owner, posted when Chat's limit resets): painted Mage badges (firebolt/frostnova/arcstep/stormfall *_painted.png) and docs/design/ARMOR_SETS.md (10 sets with Meshy prompts). Then: first pass of the asset catalog with tags.
 - Suggested next for Claude: an `own head` / `hero face` switch per outfit (js/data/armor.js) for the first fully helmed Meshy set.
 
-
 ## 2026-12-18 — Claude: Star Volley stars and Wildheart Bloom flower
 - **Star Volley (Ranger R):** new draw `stars` in js/combatFx.js. Area look `starRain` (12 puffy five-point stars fall at a slant across the cast, each with a twinkling trail and a burst of little stars plus a soft flash where it lands) and hit look `starStrike` (one bigger star on the enemy each tick hits). Replaces `starfall` + `volley` in starVolley.look. Gold, toned so bloom doesn't wash it white.
 - **Wildheart Bloom (Keeper R):** new draw `bloom`, look `wildBloom` (js/data/animations.js). A big flower rises out of the ground (green leaves, pink petals, inner cream petals, gold glowing heart and pollen), opens, then the petals come loose, spread, turn over and drift up as they fade. Size follows the ability radius (6 m, 7 m at rank 2). Green healing pluses (`heal` on arrive) unchanged. Old `starfall` / `bloomLight` entries removed.
 - Damage, timing and balance unchanged (looks only). Checked in the Lab for both classes: no page errors; lint clean. Rating 9/10 stars, 8.5/10 flower (seen from the overhead camera the drift reads mostly as petals spreading out and fading).
-
 
 ## 2026-12-19 — ChatGPT — Expand Applebell Green and open the east siege road
 - 8/10. Core and portal 9, west market 8, forge yard 8, rabbit pen 8, training 8, walls and field 8. Width and depth +50%, original grass extent retained. Relocated four fence panels in place for access. Added lamp-lined roads, watchtowers, wildlife and chimney smoke. Check east road clearance and outer districts.
 - Test http://localhost:8000/?play&zone=applebellGreen
 - Needs owner review — provisional design scores only. Browser launch failed and local workspace became inaccessible. Verify WebGL load, console, FPS, occlusion and terrain seams in play. No live JPG captures available.
 
-
 ## 2026-12-19 — ChatGPT — Frame Ice Caverns with twin frozen cascades
 - 8.5/10. North falls 9, central frost and southern approach 8, side shelves 8. Mist sprites, crystal fans, snow caps, pines and luminous veins use existing lighting and snow. No new solid objects on the fighting floor. Check vein depth against lake surfaces and north arch sightline.
 - Test http://localhost:8000/?play&zone=iceCaverns
 - Needs owner review — provisional design scores only. Browser launch failed and local workspace became inaccessible. Verify WebGL load, console, FPS, occlusion and terrain seams in play. No live JPG captures available.
-
 
 ## 2026-12-19 — ChatGPT — Add reef gardens and dusk watch lights to Drowned Keep
 - 8.5/10. Court 9, wall gardens 8, skyline and dock 8.5. Preserved original layout and spawns. Low accents are passable. Check lighthouse visibility in fog and side approaches.
 - Test http://localhost:8000/?play&zone=drownedKeep
 - Needs owner review — provisional design scores only. Browser launch failed and local workspace became inaccessible. Verify WebGL load, console, FPS, occlusion and terrain seams in play. No live JPG captures available.
 
-
 ## 2026-12-19 — ChatGPT — Open Ember Depths through expedition travel
 - 7.5/10. Forge 8, banks 8, central shelf 7. Shared town destination beside Ice with same unlock, Captain and standard post-victory return. Warm currents, violet glass, ash and embers. Also corrected tide kit registration in the shared dispatch. JS smoke test with renderer doubles exercised new builders and ticks. Verified six spawn points on rock and three lava samples outside. Check return travel, arena contrast, combat near inlets and menu height. No pre-existing fire map for a before image.
 - Test http://localhost:8000/?play&zone=emberDepths
 - Needs owner review — provisional design scores only. Browser launch failed and local workspace became inaccessible. Verify WebGL load, console, FPS, occlusion and terrain seams in play. No live JPG captures available.
-
 
 ## 2026-12-19 — ChatGPT — Polish Ember Depths with brass floor seal and paired spillways
 - Second pass 8/10. Center 8, foundry and spillways 8.5, banks 8. Low-contrast anvil mosaic for orientation, varied crust heights to reduce flicker, twin lava falls behind the boss. No new combat-floor colliders. All new builders passed the mock scene check. Verify readability of combat warnings and frame times on hardware.
 - Test http://localhost:8000/?play&zone=emberDepths
 - Needs owner review — provisional design scores only. Browser launch failed and local workspace became inaccessible. Verify WebGL load, console, FPS, occlusion and terrain seams in play. No live JPG captures available.
 
-
 ## 2026-12-19 — ChatGPT — Applebell road clearance and four-zone scene checks
 - Moved two solid flower beds off the east and west roads, extended the cobblestone pattern and kept grass and verge plants out of junctions. Batched wings per flock. Town mesh objects dropped from 494 to 440 compared with 7ffebe0, with no claim about rendered FPS.
 - Ran the Three.js world builder with stubbed browser canvas and renderer for Applebell Green, Ice Caverns, Drowned Keep and Ember Depths. All registered pieces built, ticks ran at 0, 1 and 20 seconds, and transforms were finite. Spawn samples passed at radius 0.5. Three lava samples rejected. Town road passed at z=2.35 and 2.85 from x=-17 to 33.5 in half-unit steps. Benches still border the south side near the plaza.
 - Needs owner review — ratings above remain provisional. Headless browsers exited before capture and local preview timed out. No WebGL screenshots, live console or performance results. Check the roads and portal round trip in play. No changes to combat or saves.
+
 ## 2026-12-19 — Claude: four Meshy trees and the Rattling Skeleton enemy
 - **Trees (new kit piece `modelTree`, js/kit/treeKit.js):** Nebula evergreen (purple pine), Midnight azure maple (blue), Icebolt tree (icy blue), Indigo twilight tree (purple and magenta). Shrunk from 50-90 MB and up to 2.4M triangles to 0.5-1.1 MB and 7-19k triangles each, textures 1024 webp (assets/models/trees/). Zone use: `{ type: 'modelTree', model: 'nebulaEvergreen', x, z, height: 7 }`, plus rot/scale like any piece. Each adds a trunk collider. They are in the builder under Nature. **ChatGPT: use these in the zone beauty pass** (icy ones for Ice Caverns, the others for Applebell Green and Drowned Keep edges).
 - Known: tint/hue/colors options don't reach these trees (the model loads after the piece is built).
@@ -2353,7 +2374,6 @@ Both use the boss-brain system from the Ice Giant (js/boss/, numbers in js/data/
 - New test shortcut `?enemy=<id>` spawns only that enemy (e.g. ?play&zone=iceCaverns&wave=2&enemy=frostTitan).
 - models-test.html shows both, cycling idle, running and attack.
 - Checked: both load, animate and fight; no page errors; lint clean. Rating 8.5/10 (no real idle clip; the walk-as-idle can look like slow-motion walking).
-
 
 ## 2026-12-19 — Helper 4 (Claude) - Enemy look pass
 - **New look fields on any model** (js/fx/enemyGlow.js, applied in js/models.js, marked `// LOOK:`). They're visual only:
@@ -2571,6 +2591,7 @@ Branch `claude-ember`. The zone was a flat, bright orange hex floor; now it is a
 - Test page: fire-test.html (every model cycling its clips with fire; ?m=forgeTyrant, ?clip=name&t=1.2, ?top, ?nofire, ?grip=x,y,z,size to try a hand placement).
 - Ratings: models in game 9, Forge Tyrant moves 8.5 (timings picked from frame strips; owner judges real speed), fire looks 8.5, beetle/skull code motion 8.5, salamander throw 8.5, brute 9.
 - Needs owner review: speed of every move at real frame rate; skull flame size; whether the Tyrant's hammer flame and hit sparks are strong enough.
+
 ## Dec 20 (night) – Claude helper (Helper C) - Drowned Keep look pass
 Branch `claude-keep`. The plaza was a flat, evenly lit pinkish brick floor; now it has varied stone, wet and worn ground, a frame along the walls and teal-against-warm light.
 - **New file `js/kit/keepLook.js`** (all new pieces, registered in js/kit.js and js/kitInfo.js):
@@ -2587,6 +2608,7 @@ Branch `claude-keep`. The plaza was a flat, evenly lit pinkish brick floor; now 
 - Checked headless at game camera (zoom .55, 1, 1.7) all over the plaza, wave 2, captain boss test, builder: no page errors, enemies easy to see.
 - **Ratings:** floor 9, light 9, puddles 8.5, wall ledges 8.5, fallen columns 9, slabs 7.5 (kept few), zone overall at game camera 8.5-9 (was 7).
 - **Needs owner review:** puddle reflections at real speed (they slide with the camera, which is the point); whether the ledges should be taller; the `keepDusk` light is global, so if the builder switches from a Drowned Keep copy to another preset without reloading, the keep light stays until reload.
+
 ## Dec 20 (night) – Claude helper (Helper B) - Living 3D title screen
 Branch `claude-title`. The painted AI title image is gone; the title is now a 3D scene built in code from the game's own kit.
 - **The scene** (`js/title/titleScene.js` layout + lifecycle, `js/title/titleArt.js` sky/sea/cliffs/effects): a keep on a sea cliff at magical dusk, built from KIT pieces (7 `tower`s with teal and red roofs, `gate`, `wall`s, `banner`s, `townLampPost`s, 4 `blossomTree`s with lanterns) with lit windows and glowing runes; a waterfall pouring off the cliff with mist and foam; two grassy headlands framing the view with glowing flowers and grass; a rolling sea (GPU waves, sky reflection, sun glitter path) with shore foam that hugs each island's real outline; a dusk sky shader (peach horizon, pink band, violet, indigo/teal top, twinkling stars, crescent moon, faint far mountains); painted two-tone cel clouds drifting; cherry petals blowing and tumbling, gold/teal motes, 18 paper sky lanterns rising over the water; a tiny lighthouse isle (seen on wide screens). Cel shaded with outlines like the game; its own bloom pass; Neutral tone mapping for richer dusk colors.
@@ -2612,6 +2634,7 @@ Branch `claude-run`. Ember Depths no longer plays as one arena with endless wave
 - **Checked headless:** a scripted walk of the whole run (killAll per room via `tfRun`): every room spawned inside itself, cleared, opened its gate, sealed the gate behind on entry; elite room spawned 3 elites; chest opened (gold 39 → 221, stones, potions) and opened the boss gate; boss room sealed the gate, the Tyrant spawned, killing him gave Victory + the portal home; teleporting past a closed gate is pushed back; restart resets the run. ?room=4/5/boss, bossTest, Ice Caverns wave 2, Drowned Keep, Ember wave 2, the title screen and the Creator load with no page errors.
 - **Ratings:** run flow and rules 9, data-driven setup 9, gates 9, treasure chest 9, room floors/look at the game camera 8.5, elite room 8.5, banners/pips 8.5.
 - **Needs owner review:** pacing at real speed (wave sizes, the 2.6 s start delay, the boss gate opening 1.4 s after the chest); whether death should send you back to Room 1 (now) or to the room you died in (a one-line change in restartRun: `dungeon.start(dungeon.info().cur)`); the corridor mouths show the floor's straight edges at a slight angle; rooms are a little brighter (more seam glow near banks) than the caldera's calm middle; the far columns of the caldera's back ring were thinned where the path passes.
+
 ## Dec 20 (night) – Claude helper (MINIONS) - Minion system + Necromancer kit
 Branch `claude-minions`. Real minions (summoned fighters, not the cute pets in js/pets/, which are untouched), shown off by a Necromancer kit.
 - **Minion system** (generic, any class can use it):
@@ -2763,3 +2786,4 @@ Check frame rate on a mid-range laptop and the hero silhouette during peak Avala
 - Four optional guard flags weaken Orison at the northern crown. Each cuts 7.5% HP and grants 85 ms more warning. Three phases, Q split lanes, W hollow ring, E tracking comets, R mint shelter then free hits. Uses normal victory loot. Palette/layout in js/zones/bellwake.js, kit in js/bellwake/orisonKit.js, brain in js/boss/orison.js.
 - Both test URLs (Bellwake and drownedKeep) loaded without console errors. Headless Chromium 1280x720 SwiftShader, no GPU, local Three 0.170.0. Bellwake 2.65 FPS at ferry (12 frames), 1.13 FPS moving across Honeyfields (24 frames, 15–16 live tiles), Keep 1.16 FPS at start (24 frames). Isolated zone update + culling p99 5.8 ms over 960 steps after worker change, excludes rendering. Triggered phases and victory with test damage.
 - Needs owner review on a gaming PC for FPS, camera and fight balance. Fast travel builds the nearest tiles synchronously and can hitch. Water is a shallow ford. Try a full unassisted route before integrating. A bell keeper at Threewinds could introduce the guard quest.
+

@@ -39,3 +39,5 @@ export function createDrag(body, pivot, weapon) {
   };
 }
 const turn2 = new THREE.Quaternion();
+// SPEED: its paint for the loading screen (js/game/warmFight.js), so the first big sword he finds builds nothing
+export const dragSample = () => { const d = cloud(1, puff(), THREE.NormalBlending); return { mesh: d.mesh, done: () => d.gone() }; };

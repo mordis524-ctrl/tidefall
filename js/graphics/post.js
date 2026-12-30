@@ -126,7 +126,8 @@ export function gamePost(renderer,scene,camera,look) {
     bloom.enabled=high;if(grade)grade.uniforms.glow.value=high?1:0;
   }
   // closeUp (OPENING): the soft contact shade is measured for the high play camera; up close it draws ghost edges, so it rests
-  const out={closeUp:false,outside(v){composer.insertPass(v.pass,1);out.veil=v;},veil:null/* HOUSES: what is not in the house he is in (js/house/dark.js) */,setSize:resize,share(k){if(k!==share){share=k;resize();}},get dots(){return [composer.readBuffer.width,composer.readBuffer.height];},render(){
+  // SPEED: on Low the glow is off, and its seven effects were built when somebody chose High in the middle of play. warm(true) = one picture with the glow working for nothing, behind the loading screen (js/game/warmFight.js)
+  const out={closeUp:false,warm(on){if(!high)bloom.enabled=on;},outside(v){composer.insertPass(v.pass,1);out.veil=v;},veil:null/* HOUSES: what is not in the house he is in (js/house/dark.js) */,setSize:resize,share(k){if(k!==share){share=k;resize();}},get dots(){return [composer.readBuffer.width,composer.readBuffer.height];},render(){
     if(high!==graphics.high) resize();
     if(grade) {
       grade.uniforms.planes.value.set(camera.near,camera.far);

@@ -42,7 +42,7 @@ To see it: `?play&zone=homeIsland&lvl=1&new=islandBeauty`. Off = the island as b
 - **Free on purpose:** 9 m around [10, 50] on the big beach, and the whole cove.
 - **Halfstorm's makers now take another land's rules** (without them they do what they did): `grows` in cover.js and critters.js, `lies` in dress.js, `hangs` in beauty.js, all in js/land/newvale/.
 - **Live without the switch:** the feet of the far rocks no longer show through the shallow water (they were dark squares).
-- **Checked by script:** the walking test, all ways, 766 pushes against every piece, nobody stuck. Built too late: only the Bag's four. 1.16 million triangles in the heaviest view (0.83 before; Hoist has 1.32). Halfstorm grows as many plants as before.
+- **Checked by script:** the walking test, all ways, 766 pushes against every piece, nobody stuck. Built too late: 0. 1.16 million triangles in the heaviest view (0.83 before; Hoist has 1.32). Halfstorm grows as many plants as before.
 - **Score:** 8.8. **Weak:** the raft beach is in shadow and its cliff half bare; the camp's things can't be used yet.
 
 ## The room (`lightRoom`, live on this island since Dec 29, the owner: "it all looks great", 120 FPS inside and outside)
