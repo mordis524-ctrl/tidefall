@@ -3,6 +3,12 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 
 The live game asks for the password first.
 
+## Halfstorm's new name (Dec 29, 10 pm), newest
+Switch `halfstormCard`, on. Before: add `&old=halfstormCard`.
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **The opening; the name comes after about 11 seconds** | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=10&new=nearAll,newBellwake&arrival&fps | 1. Right size and place? 2. Up long enough? | 8.7 | |
+
 ## Four new townspeople beside Nolan and Nell (Dec 29, night), newest
 Switch `newTownsmen`, off. docs/PACKS.md, "The new townsman". Nolan has his new look (`castLook`) in this link.
 | What | Link | Questions | Claude's score | His answer |
