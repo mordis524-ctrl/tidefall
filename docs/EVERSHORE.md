@@ -51,7 +51,7 @@ Made for the owner, he asked for it. Take a line out when it is done.
 **Must:**
 1. Souls in his new way: two at a time, called and not following, the soul board, memories. Nell first. Stonewords come out with it.
 2. Nolan's island: the beauty outside, the three days, a way from the title to it and from it to Halfstorm.
-3. Fixes from his playtest of Dec 29, 5:20 pm: a fireball floating near a pink tree, flat slabs in the cliff by the dirt path next to it, dashes he can't feel.
+3. The dash he can feel (`dashFeel`): built Dec 29, late night, off, waits for his test. On his yes: into `ASKED` in js/data/evershore.js. The fireball and the slabs in the cliff are done and live.
 4. The demo's own copy and link (step 4 below).
 5. He plays all of it once from start to finish.
 

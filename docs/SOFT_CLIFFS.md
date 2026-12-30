@@ -11,7 +11,7 @@ The owner, Dec 28: a pass on the cliffs, because they looked flat, with sharp co
 | How it knows edges and gaps | the fourth number of a corner's color: .5 = even, more = edge, less = gap |
 | **Ends of rows** | a low end (up to 5 m) goes down into the ground, `sunk` in js/data/softCliffs.js, the same for the picture and for what is solid. The buried back of a piece never stands higher than the ground: before, flat dark corners stuck out beside the castle road |
 
-**Tried and thrown out:** cracks painted on a flat wall (looked like rust), blocks in rows (looked like a brick wall). A wall needs shape, not paint.
+**Tried and thrown out:** tufts of grass on the ledges in the wall (the owner, Dec 29: flat slabs that stick out; the Dandledown's file still has them), cracks painted on a flat wall (looked like rust), blocks in rows (looked like a brick wall). A wall needs shape, not paint.
 
 **Rocks from ChatGPT:** one plain material is enough, `rockPaint(land, soil, 'loose')` colors them for the land.
 

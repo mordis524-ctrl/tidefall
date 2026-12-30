@@ -3,6 +3,13 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 
 The live game asks for the password first.
 
+## His playtest fixes on Halfstorm: fireball, cliff, dash (Dec 29, late night), newest
+Fireball and cliff are live. The dash waits behind `dashFeel`, off. You stand on the dirt road by the pink tree.
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **1. The new dash feel, the cliff and no fireball.** Run at the rams up on the shelf and attack from a few steps away | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=10&evershore&noarrival&gear=all&spot=shelfRoad&fps&new=dashFeel | 1. Can you feel the dash now? 2. Is the camera hanging back too much, too little, right? 3. Is the wall natural now? | 8.7 | |
+| **2. The same without the new dash feel** | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=10&evershore&noarrival&gear=all&spot=shelfRoad&fps | Which one is better? | | |
+
 ## The demo with the second batch (Dec 29, midnight), newest
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|

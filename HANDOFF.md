@@ -2,6 +2,14 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2026-12-29 (late night) - Claude (Opus 5.6): his playtest fixes on Halfstorm: fireball and cliff live, a dash one can feel, off (`dashFeel`)
+- **Fireball, live for every land:** it was the glow behind an elite (orange = Molten). It stands a step behind him, and beside a cliff the ground there is the top of the wall: it hung meters over him. Now it takes HIS height (js/elites.js, `heightOn`). Not the stonewords. Also: a campfire's flames no longer show without their logs from 120 to 140 m.
+- **Cliff on the shelf road, live:** what he saw was the old cliffs, `softCliffs` came on 20 minutes later. Still wrong were flat green tufts on every wall (out, tools/atelier/softcliffs.py), a huge rock over the road and three green steps at the wall's end (by hand, also in tools/land/bakeVale.mjs).
+- **Dash, why nobody felt it:** the camera was nailed to him, so he stayed on the same spot of the picture, and it was over in .1 to .2 s. `dashFeel`: the camera hangs back and catches up, the view opens a bit, 17 m/s instead of 24, longer trail, the first blow lands like a heavy one. Same distance and damage. Numbers `DASHFEEL`, js/data/openCombat.js.
+- **Checked by script:** dashHit.mjs 23 of 23 with and without, the ram beside the cliff before and after, pictures, no errors.
+- **Not checked:** a person, a controller, real FPS, Hoist's cliffs (same pieces). The Dandledown still has such tufts.
+- **Next:** his test (top of docs/TEST_LINKS.md). Then job 2, Nolan's island, in a new chat.
+
 ## 2026-12-29 (midnight) - Claude (Opus 5.6): the owner's second batch is on in the demo
 - **His go, 11:07 pm:** new townspeople (`newFolk`, new), basic attacks of Brasscap and Mistralune (`giantSwings`), new look of Nolan and Minnow (`castLook`), the new Orren. All in `ASKED`, js/data/evershore.js.
 - **`newFolk`:** every grown-up of Hoist, Halfstorm and the village attack wears one of 25 looks out of the two new bodies (`FOLK`, js/data/packPeople.js; swapped in js/town/bodies.js). The three children keep the old bodies.
@@ -259,11 +267,3 @@
 - **Not checked:** a person, a controller, real FPS, two players.
 - **Found, not fixed:** tools/deep/after.mjs fails at the Tollkeeper's door, also without this work (board). The old Captain throws a black stand-in anchor when the fight was warmed up under the loading screen; only the new one is repaired.
 - **Next:** his test (docs/TEST_LINKS.md), then on for everybody. Open idea: candles that go out with his health (`captainCandles`, works, off).
-## 2026-12-29 (late night) - Claude (Opus 5.6): Keep and speed for the demo, on main
-- **Live in the demo:** the Keep dressed (`keepDress`), its enemies are the Captain's crew (`keepCrew`, new), and the shaft and the passages are dressed too: a ship's bow through the wall over the Landing.
-- **Hiccups on Halfstorm:** four causes in game code gone (grass, camps, new creatures, the health bar). In my walk pictures over 25 ms went from 43 to 11 with the cliffs, from 19 to 8 without. The cliffs were not the cause. docs/CODE_MAP.md, "Hiccups on Halfstorm". New finders: tools/speed/spikes.mjs, cost.mjs.
-- **`softCliffs` stays off** until he has compared links 1 and 2 at the top of docs/TEST_LINKS.md.
-- **Checked by script:** the demo from start to thank-you, both ways through the Keep with both bosses, no errors. After the last merges only: every place loads, the four fight.
-- **Not checked:** a person, a controller, real FPS, a laptop.
-- **Weak:** the passages are the plainest part. In the wet way to the chapel a pale jagged patch climbs the wall, it was there before.
-- **Next:** his numbers, then `softCliffs: true` in `ASKED` (js/data/evershore.js) or not.

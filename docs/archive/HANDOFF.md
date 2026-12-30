@@ -2,6 +2,15 @@
 
 Search this file, never read it whole. Newest on top.
 
+## 2026-12-29 (late night) - Claude (Opus 5.6): Keep and speed for the demo, on main
+- **Live in the demo:** the Keep dressed (`keepDress`), its enemies are the Captain's crew (`keepCrew`, new), and the shaft and the passages are dressed too: a ship's bow through the wall over the Landing.
+- **Hiccups on Halfstorm:** four causes in game code gone (grass, camps, new creatures, the health bar). In my walk pictures over 25 ms went from 43 to 11 with the cliffs, from 19 to 8 without. The cliffs were not the cause. docs/CODE_MAP.md, "Hiccups on Halfstorm". New finders: tools/speed/spikes.mjs, cost.mjs.
+- **`softCliffs` stays off** until he has compared links 1 and 2 at the top of docs/TEST_LINKS.md.
+- **Checked by script:** the demo from start to thank-you, both ways through the Keep with both bosses, no errors. After the last merges only: every place loads, the four fight.
+- **Not checked:** a person, a controller, real FPS, a laptop.
+- **Weak:** the passages are the plainest part. In the wet way to the chapel a pale jagged patch climbs the wall, it was there before.
+- **Next:** his numbers, then `softCliffs: true` in `ASKED` (js/data/evershore.js) or not.
+
 ## 2026-12-29 (2 am) - Claude (Opus 5.6): the attack on Halfstorm's village, second round, on main, live in the demo
 - **His go, three things from his playtest:** (1) the Hauler throws a hooked rope up at Tess, she fights it, he yanks her off the wall and drags her by it (raid/catch.js, tow.js, js/land/foes/mould.js). (2) Waves of 6, 7, 8, 9, overlapping, same XP altogether. (3) A plain plank drawbridge, no shops (tools/atelier/newvale/gate.py `panel`), still folds inward.
 - **Found and fixed:** raiders came out of the sea as stiff statues, the game doesn't animate `e.staged`. Probably what looked like sliding to him.
