@@ -2,6 +2,13 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2026-12-30 (night) - Claude (Opus 5.6): Nolan's island blooms, on main, off (`islandBeauty`)
+- **New:** grass, a river of white flowers along the old stones out to sea, blossoms on the cliffs, his whole camp (kitchen, fish rack, food store, washing, spinners), shells, driftwood, crab traps, gulls. docs/NORTHLAND.md, "Step 2".
+- **Live:** the far rocks' feet no longer show through the shallow water of that island.
+- **Shared files touched:** cover.js, critters.js, dress.js, beauty.js in js/land/newvale/ take another land's rules. Halfstorm checked: same number of plants, no errors.
+- **Checked by script:** walking test, nobody stuck, nothing new built late. **Not checked:** a person, a controller, real FPS (a third more triangles than before, fewer than Hoist).
+- **Next:** his walk (top of docs/TEST_LINKS.md). On his yes: on for that zone. Then the way in and out.
+
 ## 2026-12-30 (just after midnight) - Claude (Opus 5.6): the new dash is on everywhere (`dashFeel`)
 - **His word:** "All of it feels good. Please let it go live." On in the demo (`ASKED`) and wherever the camera is behind the hero, like `dashHit`. Back: `&old=dashFeel`.
 - **Checked by script:** dashHit.mjs all ok, the demo loads with it on, no new errors. **Not checked:** a controller.
@@ -265,11 +272,3 @@
 - **Not checked:** a person, a controller, real FPS, two players, cutscenes with him.
 - **Weak:** shoulder stitches stretch when he lifts the bare arm. In the hardest hits the back of his head comes up to 3.8 cm into the inside of the collar, not seen in the pictures.
 - **Next:** his test (docs/TEST_LINKS.md). Then the lantern and the loose rope ends.
-## 2026-12-29 (afternoon) - Claude (Opus 5.6): ChatGPT's ten swords, on main, as test items
-- **His go.** Tess's First, Lion's Tooth, The Carving Knife, Black Petal, Struck Twice (one hand), Moon Antler, Unpaid Toll, Stolen Morning, Honey Stinger, Drillhead (two hands). They never drop. `&gear=all` has them first in the Warrior's Bag; colors and damage there are only for the test.
-- **Where:** rows in `NEW_ARMS`, moving parts js/fx/tenSwords.js, numbers `TEN` in js/data/aliveArms.js, originals on branch `originals`, swords/ten/, light copies by tools/atelier/arms/ten.mjs (24 MB down to 5.5).
-- **New for any weapon row:** `low` (how far down the handle is slim), `noInk` (parts without a dark line); see-through paint now stays see-through (js/fx/metal.js).
-- **Repaired:** tools/open/weapons.mjs photographed the weapon before the one asked for.
-- **Checked by script:** all ten in his hand in the Bag and in play, every moving part measured, no errors, built too late 4, the same as without them.
-- **Not checked:** a person, a controller, real FPS, other heroes.
-- **Next:** his test (docs/TEST_LINKS.md). The Bag holds 20, so the last ordinary weapons don't fit in the test Bag anymore.

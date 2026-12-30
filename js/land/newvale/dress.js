@@ -1,7 +1,7 @@
 // WHAT LIES AROUND ON HALFSTORM. Places: js/data/land/newvale/dress.js. One instanced mesh per kind, only what is near is drawn (each kind has its own distance), nothing is built later.
 import * as THREE from 'three';
 import { sculpt, glow } from '../bloom/kit.js';
-import { PLACED, strew } from '../../data/land/newvale/dress.js';
+import { PLACED as VALEPLACED, strew as valeStrew } from '../../data/land/newvale/dress.js';
 const S = Math.sin, C = Math.cos, TAU = 6.2832, r = (i, n = 0) => { const s = S(i * 127.1 + n * 311.7) * 43758.5453; return s - Math.floor(s); };
 const DRIFT = ['#7a6678', '#b8a49c', '#efe2cc'], WOOD = ['#4e2c30', '#8a5440', '#c48a5c'], DIRT = ['#4a2c38', '#7e5040', '#b98a5a'], CLOTH = ['#5c3a4a', '#a8604c', '#e0a068'], PATCH = ['#3c4a70', '#6a7ca0', '#a8b4c4'], GRAIN = ['#9a7848', '#d0ac6c', '#f0d8a0'], ROPE = ['#9a7a50', '#d8bc84'], WEED = ['#2c4a3c', '#54703c', '#94a050'], STONE = ['#5c4a78', '#9484a4', '#dccad0'], MOSS = ['#2f6a4c', '#6cb060', '#b4dc78'];
 const MAKE = {
@@ -20,7 +20,8 @@ const MAKE = {
   sack: [80, () => sculpt(o => { o.lathe(GRAIN, [[.02, 0], [.30, .02], [.37, .20], [.33, .46], [.16, .62], [.10, .68], [.19, .82], [.02, .80]], 0, 0, 0, { n: 11 }); o.ring(['#8a4030', '#c86848'], .115, .03, 0, .67, 0, { turn: [Math.PI / 2, 0, 0], n: 10 }); }, { ink: 0 })],
   box: [90, () => sculpt(o => { o.box(WOOD, .9, .72, .8, 0, .37, 0, { r: .03 }); for (const y of [.14, .60]) for (const z of [-.42, .42]) o.box(['#6a4034', '#b07850'], .98, .12, .05, 0, y, z, { r: .02 }); for (const x of [-.44, .44]) for (const z of [-.42, .42]) o.box(['#5a342c', '#a06c48'], .1, .78, .06, x, .38, z, { r: .02 }); }, { ink: 0 })],
 };
-export function createDress({ root, land, H, clock }) {
+export function createDress({ root, land, H, clock, lies = null }) {          // lies = another land's own { PLACED, strew } (ISLANDBEAUTY)
+  const { PLACED, strew } = lies || { PLACED: VALEPLACED, strew: valeStrew };
   const sets = new Map(), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), T = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), N = new THREE.Vector3(), P = new THREE.Vector3(), Z = new THREE.Vector3(), flat = new Set(['tent', 'sack', 'box', 'dune', 'fire']), all = [...PLACED, ...strew(land, H)];
   for (const [k, x, z, deg, s] of all) { if (!sets.has(k)) sets.set(k, []); const e = k === 'drift' || k === 'trunk' || k === 'net' ? 1.2 : .4, y = H.groundAt(x, z); N.set(H.groundAt(x - e, z) - H.groundAt(x + e, z), 2 * e, H.groundAt(x, z - e) - H.groundAt(x, z + e)).normalize(); if (flat.has(k)) N.lerp(UP, .8).normalize(); Q.setFromUnitVectors(UP, N).multiply(T.setFromAxisAngle(UP, deg / 57.2958)); sets.get(k).push(M.compose(P.set(x, y - .03 * s, z), Q, Z.setScalar(s)).clone()); }
   const paints = new Map(), bright = m => { if (paints.has(m)) return paints.get(m); const c = m.clone(); if (!m.isMeshBasicMaterial) c.color.multiplyScalar(1.95); paints.set(m, c); return c; };          // the land's light is soft: old wood and rope would turn black in it

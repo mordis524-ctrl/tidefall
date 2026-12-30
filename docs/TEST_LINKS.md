@@ -3,7 +3,14 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 
 The live game asks for the password first.
 
-## His playtest fixes on Halfstorm: fireball, cliff, dash (Dec 29, late night), newest
+## Nolan's island, the beauty outside (Dec 30), newest
+Switch `islandBeauty`, off. Without it: take it out of the link.
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **1. From the door:** the camp, then down to the beach | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&new=islandBeauty,nolan,castLook,swordHold&fps | 1. Is it beautiful? 2. Does anything stand in the wrong place? 3. FPS? | 8.8 | |
+| **2. The long sand:** follow the white flowers out to sea | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&new=islandBeauty,nolan,castLook,swordHold&fps&spot=tongue | Do you like the river of flowers? | 9 | |
+
+## His playtest fixes on Halfstorm: fireball, cliff, dash (Dec 29, late night)
 Fireball, cliff and dash (`dashFeel`) are live, his yes, Dec 30, 0:11 am. Before: add `&old=dashFeel`. You stand on the dirt road by the pink tree.
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|

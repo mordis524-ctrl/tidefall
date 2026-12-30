@@ -1,7 +1,7 @@
 // THE NEW BELLWAKE VALE, what makes it bloom: curtains of blossoms that hang down the bright cliffs (each picture lies on the rock as it is drawn, rockSolid.js), the late sun standing between
 // the trees of the forest, and a rainbow in the spray of the two falls. Looks only, nobody bumps into any of it. None of it near the castle, there nothing blooms.
 import * as THREE from 'three';
-import { CLIFFS } from '../../data/land/newvale/rocks.js';
+import { CLIFFS as VALECLIFFS } from '../../data/land/newvale/rocks.js';
 import { noise, dice, inForest, CLEARING } from '../../data/land/newvale/shape.js';
 import { BAD } from '../../data/land/newvale/grove.js';
 import { pile, ROLE } from './crown.js';
@@ -9,16 +9,18 @@ import { lookOf } from './forest.js';
 import { wallAt } from './rockSolid.js';
 
 const SQUARE = 50, NEAR = 170, END = '\n#include <colorspace_fragment>\n';
-export function createBeauty({ root, H, clock, leafPaint, sunDir }) {
+export function createBeauty({ root, H, clock, leafPaint, sunDir, hangs = null }) {          // hangs = another land's own { CLIFFS, look(cliff, its number) = two colors or null } (ISLANDBEAUTY): only the blossoms on its cliffs, no sun beams, no rainbow
+  const CLIFFS = hangs?.CLIFFS || VALECLIFFS;
   const add = (o, name) => { o.userData.painted = true; o.name = 'nv:' + name; root.add(o); return o; };
   // ---------- blossoms on the cliffs ----------
   const squares = new Map(), rocks = H.rocks.all.filter(r => r.wall), hanging = []; let cards = 0;
-  CLIFFS.forEach((c, i) => { const [x, y, z, , fy, , w, h, , step] = c; if (step || h < 5 || y > BAD || y < 12 || noise(x / 21 + 5, z / 21 + 11) < .47) return; const m = wallAt(c), rock = rocks[i], S = rock.S, out = (u, v) => { const q = Math.min(S.na - 1, Math.max(0, Math.floor((u - S.a0) / (S.a1 - S.a0) * S.na))), k = Math.min(S.nb - 1, Math.max(0, Math.floor((v - S.b0) / (S.b1 - S.b0) * S.nb))), d = S.D[k * S.na + q]; return d < -90 ? .4 : d; };
-    const wood = inForest(x, z) > -6, look = wood ? ['fern', 'violet'] : y < 30 ? (x < -40 && x > -170 ? ['fern', 'amber'] : ['fern', 'pink']) : ['fern', 'lilac'], id = Math.floor(x / SQUARE) + ',' + Math.floor(z / SQUARE) + ',' + look[1]; if (!squares.has(id)) squares.set(id, { M: pile(), look, x, z }); const M = squares.get(id).M, s = Math.sin(w), k = Math.cos(w);
+  CLIFFS.forEach((c, i) => { const [x, y, z, , fy, , w, h, , step] = c; const own = hangs?.look(c, i); if (step || (hangs ? !own : h < 5 || y > BAD || y < 12 || noise(x / 21 + 5, z / 21 + 11) < .47)) return; const m = wallAt(c), rock = rocks[i], S = rock.S, out = (u, v) => { const q = Math.min(S.na - 1, Math.max(0, Math.floor((u - S.a0) / (S.a1 - S.a0) * S.na))), k = Math.min(S.nb - 1, Math.max(0, Math.floor((v - S.b0) / (S.b1 - S.b0) * S.nb))), d = S.D[k * S.na + q]; return d < -90 ? .4 : d; };
+    const wood = inForest(x, z) > -6, look = own || (wood ? ['fern', 'violet'] : y < 30 ? (x < -40 && x > -170 ? ['fern', 'amber'] : ['fern', 'pink']) : ['fern', 'lilac']), id = Math.floor(x / SQUARE) + ',' + Math.floor(z / SQUARE) + ',' + look[1]; if (!squares.has(id)) squares.set(id, { M: pile(), look, x, z }); const M = squares.get(id).M, s = Math.sin(w), k = Math.cos(w);
     for (let e = 0; e < 7; e++) { const u0 = -.46 + .153 * e + .09 * (dice(i, e, 1) - .5), long = Math.min(h * .72, .7 + 6.4 * dice(i, e, 2) ** 2.4), n = Math.max(2, Math.round(long / .52));          // one thick cushion along the edge, and out of it a few long ones and many short ones
 
       for (let q = 0; q < n; q++) { const t = q / n, v = 1 - (.05 + long * t) / h, u = u0 + .035 * Math.sin(q * 1.3 + e), d = out(u, v) + .16, X = m[0] * u + m[3] * v + m[6] * d + m[9], Y = m[4] * v + m[10], Z = m[2] * u + m[5] * v + m[8] * d + m[11], half = (.86 - .46 * t) * (.8 + .45 * dice(i * 7 + e, q, 3)), bloom = dice(i * 5 + e, q, 4) < .62; M.card(X, Y, Z, s, .12, k, 0, 1, 0, half, half * 1.05, .20 + .34 * (1 - t) + .22 * dice(i, q + e * 9, 6), bloom ? ROLE.bloom : ROLE.leaf, bloom ? (q % 2 ? 4 : 0) : (q % 2 ? 5 : 2)); cards++; } } });
   const mat = leafPaint.leaves({ tall: 3 }), one = new THREE.Matrix4(); for (const { M, look, x, z } of squares.values()) { if (!M.n) continue; const g = M.done(); g.setAttribute('look', new THREE.InstancedBufferAttribute(new Float32Array(lookOf(look[0], look[1], x, z)), 4)); g.computeBoundingSphere(); const o = add(new THREE.InstancedMesh(g, mat, 1), 'hanging'); o.setMatrixAt(0, one); o.boundingSphere = g.boundingSphere.clone(); o.boundingSphere.radius += 1; o.matrixAutoUpdate = false; hanging.push(o); }
+  if (hangs) return { cards, frame(cam) { for (const o of hanging) { const c = o.boundingSphere.center; o.visible = Math.hypot(c.x - cam.position.x, c.z - cam.position.z) < NEAR + o.boundingSphere.radius; } }, big: () => hanging };
   // ---------- the sun between the trees ----------
   const sun = sunDir.clone().normalize(), L = []; for (let i = 0; i < 60 && L.length < 26; i++) { const a = dice(i, 3, 80) * 6.2832, near = i % 2, x = near ? CLEARING.at[0] + Math.sin(a) * (CLEARING.r + 1 + 9 * dice(i, 4, 80)) : 140 + 100 * dice(i, 5, 80), z = near ? CLEARING.at[1] + Math.cos(a) * (CLEARING.r + 1 + 9 * dice(i, 4, 80)) : -130 + 230 * dice(i, 6, 80); if (inForest(x, z) < 3) continue; L.push([x, H.groundAt(x, z), z, 2.2 + 3.2 * dice(i, 7, 80), 17 + 8 * dice(i, 8, 80), dice(i, 9, 80)]); }
   const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-.5, 0, 0, .5, 0, 0, .5, 1, 0, -.5, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]); g.setAttribute('at', new THREE.InstancedBufferAttribute(new Float32Array(L.flatMap(p => p.slice(0, 3))), 3)); g.setAttribute('what', new THREE.InstancedBufferAttribute(new Float32Array(L.flatMap(p => p.slice(3))), 3)); g.instanceCount = L.length;
