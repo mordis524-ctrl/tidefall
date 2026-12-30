@@ -1,7 +1,14 @@
 # The soul board (switch `soulBoard`, comes with step 3)
 
 The screen where the player sees every soul who has joined, picks two to take along and makes them stronger with memories. The owner's decisions: his private story document, Dec 29, 5:11 to 5:29 pm.
-**Where it stands (Dec 30): step 1, the look, waits for his yes.** Test page: https://mordis524-ctrl.github.io/tidefall/soul-board-test.html?souls=1 (also 3, 12, 40). Nothing in the game leads to it. Step 2: his four open questions, then the save. Step 3: into the Bag in place of the Souls page.
+**Where it stands (Dec 30, 4 pm): step 1, the look, is a yes from the owner** ("I really like the look, I like that the souls connect, I like the different colors"). The exact positions can wait until there are more souls. Test page: https://mordis524-ctrl.github.io/tidefall/soul-board-test.html?souls=1 (also 3, 12, 40). Nothing in the game leads to it.
+
+## Next: step 2, then step 3
+1. **Ask him these four, one at a time, each with your own pick and a score:** Does each spot offer a choice between two upgrades, or just one? Can memories be taken back out for free? How many memories does Halfstorm give (an earlier idea: about 6)? What do Nell's three spots do?
+2. **Colors get a meaning** (his decision, Dec 30): green support, blue magic, red attacker, gold a very rare ultimate soul. No violet and no status effects for now. White as protector is Claude's pick, he hasn't said no. So: Nell blue, Tollkeeper red, Mistralune blue, Orren white (Claude's picks). Red has to be added to `FLAMES`. The meaning stands as a word under the name, nobody should have to guess by color.
+3. **Step 2:** pick two (works already), memories, save it with the hero. Old saves must still load.
+4. **Step 3:** into the Bag where the Souls page is, behind the switch `soulBoard`, off until his yes. The game pauses while it is open. One test link with several souls and many memories. Then his FPS.
+**Keep room for, don't build:** souls that evolve (some, not all; Claude's idea: the person comes up and stands on the water), people playing as a soul in multiplayer (one of his major things). Only abilities fuse, never people.
 
 ## In one sentence
 Every soul is a flame on black water at night, the person it used to be still stands under the water, and every memory makes that person clearer.
