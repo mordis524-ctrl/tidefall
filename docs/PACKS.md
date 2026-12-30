@@ -70,7 +70,18 @@ ChatGPT's sculpt, Dec 27 (his file: branch `chat-upload-furniture`, folder inbox
 - Weak: mugs and food are blocky up close.
 - Made by `node tools/atelier/packs/pack.mjs furniture <his folder> <node_modules folder>`. Test: tools/open/tavern.mjs, switch `tavernRoom`.
 
-## The townsman
+## The new townsman (use this one)
+The owner's Meshy model from his Flow picture, Dec 29 (original: branch `originals`, people/townsman_v2/). **On main, off (switch `newTownsmen`), waiting for the owner's test.** One body, many townspeople: 831 KB for all of them together, about 13,000 triangles dressed (up to 14,000 with hat and beard), 3,000 from 15 m on. **8.7 out of 10, scored beside Nolan and Nell in Hoist** (9 from the game's distance, 8.3 face to face).
+- **A new townsman = one more line** in `townsman2.sets`, js/data/packPeople.js: what he wears, his colors, `face` (jaw, nose, chin, width), `size`, `broad`, `how` (stoop, pace, arms crossed). In a town: `look: 'townsman2', set: 1`. All moves and all poses of js/town/poses.js fit, he has the bones of the pack people.
+- **To wear:** `hair`, `hairFlip`, `hairBack`, `hairShort`, or no hair (short hair is painted on his skull, that is what goes under a hat). `beard`, `longBeard`, `mustache`: made out of his own jaw, so they always fit. `strawHat`, `watchCap`, `flatCap`, `scarf`, `apron`: the first townsman's, made smaller.
+- **Left out:** the first townsman's hair and beards (too rough beside this face).
+- **Nell's paint** comes from `cast: true` in his line (js/looks/castPaint.js), without an ink line.
+- **He blinks with real lids** (`x_lids`) and his mouth is cut open, dark inside.
+- **Weak:** the vest is part of him, it only changes color. Same face shape for everybody, only wider, longer, other nose and jaw. An arm lifted straight up pinches at the shoulder. The knitted cap is a little angular up close. No women, no children, nobody fat.
+- **Test:** four of them in a row with Nolan and Nell: `newTownsmen` in Hoist (js/looks/townShow.js), key 9 = stand, talk, wave, walk. By script: tools/open/townsmen.mjs.
+- **Made again with:** tools/atelier/packs/townsman2.py (paint: townsman2_paint.py), then townsman2.mjs.
+
+## The first townsman (ChatGPT's, not good enough, replaced)
 ChatGPT's sculpt from the owner's Flow picture, Dec 29 (original: branch `originals`, people/townsman/). **One body, many townspeople.** **Score corrected the same evening, beside Nolan in the real village: 7 from far, 5.5 close up. Not good enough, he stays out of the game.** Head, hands and boots too big, thick arms and legs, a soft cartoon face with sad eyes and wrinkles against Nolan's sharp anime face, and his skin turns pink in the village light where Nolan's does not. The first score came from a test page without a fair Nolan. Next body: a picture first. Claude's advice after standing Nell, Nolan and Minnow side by side (Dec 29, the owner hasn't decided): **Nell is the style to match** for faces and paint (bold brows, big clear eyes, painted cloth), Nolan's and Nell's slim build for the body. Bones, moves, colors, far version and pieces to wear can be used again. 551 KB for all of them together, 13,600 triangles dressed, 3,800 from 15 m on (by itself). **Not in the game yet, the owner decides.** Test page: townsmen-test.html.
 - **A new townsman = one more line** in `townsman.sets`, js/data/packPeople.js: what he wears, his colors, `face` (jaw, nose, chin, brows, width), `size`, `broad`, `how` (stoop, pace, arms crossed). No new file. In a town: `look: 'townsman', set: 3`, like any other body. All poses of js/town/poses.js fit.
 - **He blinks, and his mouth moves while he talks,** by himself (js/packs/people.js `alive`). Bones for it: x_eyes, x_mouth, x_jaw, x_nose, x_brow. Everything else is the skeleton of the pack people, fingers too.

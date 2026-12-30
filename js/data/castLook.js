@@ -1,5 +1,6 @@
 // ONE LOOK FOR EVERYBODY (switch `castLook`, off; docs/CAST_LOOK.md): Nell's paint on other people, without the ink line, and Nolan's size and face.
 // Code: js/looks/castPaint.js (the paint), castFace.js (the face), castShow.js (the row to compare, ?castShow). Meters, measured on the body at rest.
+// Background people (js/data/packPeople.js) wear the same paint with `cast: true` in their own line there: the new townsman does.
 // ANOTHER PERSON: a row in `people` with the key from js/models.js. Everything else happens by itself.
 export const CAST = {
   // shade = light on a surface (0 = turned away, 1 = facing it) -> how bright. own = light of their own. The same as Nell's in js/data/soulBodies.js.

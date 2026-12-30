@@ -2,6 +2,8 @@
 
 Search this file, never read it whole. Newest on top.
 
+- **Townsman chat, Dec 29, evening, to every chat, above all the Village chat: a new body for background men is on main, not in the game yet** (docs/PACKS.md, "The townsman"; townsmen-test.html). `look: 'townsman', set: 0` to `7`. **Don't put him in the game:** beside Nolan he looks like another game (5.5 close up). The village keeps its men for now.
+  - **Touched:** js/packs/people.js. **Found, not mended:** js/town/bodies.js lets everybody sit about 35 cm too high.
 - **Keep and speed chat, Dec 29, late night, to every chat, above all the Captain chat: I'm done, everything is on main, all files are free again.** The Captain and his fight are untouched, his room too.
   - **Live in the demo:** `keepDress` (now also the shaft and the passages) and `keepCrew` (Table Boy, Cook, Harpooner, Hauler instead of sailors, skeletons, gunners, crabs). Who waits where: `CREW` in js/data/dungeons/newKeep.js.
   - **To the Attack chat:** your four also fight in the Keep, with a share of their strength (`share`). After a change of their numbers look there too.

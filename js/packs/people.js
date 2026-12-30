@@ -4,14 +4,14 @@
 // alive: true gives more bones to bend (poses, looking around): js/town/bodies.js. See docs/PACKS.md, docs/TOWNS.md.
 import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'; import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'; import { clone } from 'three/addons/utils/SkeletonUtils.js';
-import { camera, outlineSkinned, toonOf } from '../core.js'; import { PACK_PEOPLE, PARTS, PEOPLE_FOLDER, PEOPLE_MOVES } from '../data/packPeople.js';
+import { castPaint } from '../looks/castPaint.js'; import { camera, outlineSkinned, toonOf } from '../core.js'; import { PACK_PEOPLE, PARTS, PEOPLE_FOLDER, PEOPLE_MOVES } from '../data/packPeople.js';
 const X1 = new T.Vector3(1, 0, 0), loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), files = new Map(), looks = new Map(), paints = new Map(), HALF = .62;     // HALF: how bright the paint is on average (people.py)
 const file = f => files.get(f) || files.set(f, loader.loadAsync(f)).get(f);
 
 // A body with pieces (the townsman): all corners lie on the graphics card once, for everybody. What somebody wears is only a list of triangles, one for near and a light one for far away.
 const clothes = new Map();
 function dressed(look, set, { near, far, geo }) {
-  const key = look + '|' + set, has = clothes.get(key); if (has) return has; const P = PACK_PEOPLE[look], on = [...P.ready, ...P.sets[set].wear], list = on.filter(p => !(p === 'collar' && on.includes('scarf'))).map(p => p === 'belt' && !on.includes('vest') ? 'beltIn' : p);
+  const key = look + '|' + set, has = clothes.get(key); if (has) return has; const P = PACK_PEOPLE[look], on = [...P.ready, ...P.sets[set].wear], list = on.filter(p => !(p === 'collar' && on.includes('scarf'))).map(p => p === 'belt' && near.beltIn && !on.includes('vest') ? 'beltIn' : p);
   const cut = R => { const g = new T.BufferGeometry(), I = geo.index.array, n = list.reduce((a, p) => a + R[p][1], 0), out = new I.constructor(n); let k = 0; for (const p of list) { out.set(I.subarray(R[p][0], R[p][0] + R[p][1]), k); k += R[p][1]; } for (const a in geo.attributes) g.setAttribute(a, geo.attributes[a]); g.setIndex(new T.BufferAttribute(out, 1)); g.boundingBox = geo.boundingBox; g.boundingSphere = geo.boundingSphere; return g; };
   const v = { near: cut(near), far: cut(far) }; clothes.set(key, v); return v;
 }
@@ -21,8 +21,8 @@ function shape(body, own) {
 }
 // He blinks, and his mouth moves while he talks.
 function alive(body) {
-  const eyes = body.getObjectByName('x_eyes'), mouth = body.getObjectByName('x_mouth'); if (!eyes || !mouth) return null; const y = mouth.position.y; let t = Math.random() * 9, wait = 1 + Math.random() * 3, open = 0;
-  return (dt, talks) => { t += dt; if ((wait -= dt) < -.16) wait = Math.random() < .15 ? .12 : 1.8 + Math.random() * 3.6; const k = wait < 0 ? Math.sin(Math.min(1, -wait / .16) * Math.PI) : 0; eyes.scale.y = 1 - .93 * k;
+  const eyes = body.getObjectByName('x_eyes'), lids = body.getObjectByName('x_lids') /* the new townsman: lids come down over his eyes, the first one's eyes were pressed flat */, mouth = body.getObjectByName('x_mouth'); if (!(eyes || lids) || !mouth) return null; const y = mouth.position.y; lids?.scale.setScalar(.001); let t = Math.random() * 9, wait = 1 + Math.random() * 3, open = 0;
+  return (dt, talks) => { t += dt; if ((wait -= dt) < -.16) wait = Math.random() < .15 ? .12 : 1.8 + Math.random() * 3.6; const k = wait < 0 ? Math.sin(Math.min(1, -wait / .16) * Math.PI) : 0; if (lids) { lids.scale.setScalar(k ? 1 : .001); lids.scale.y = Math.max(.001, k); } else eyes.scale.y = 1 - .93 * k;
     const want = talks ? Math.max(0, Math.sin(t * 13.1) * .5 + Math.sin(t * 7.3 + 1) * .45 + .22) * (Math.sin(t * 1.7) > -.72 ? 1 : 0) : 0; open += (want - open) * Math.min(1, dt * 22); mouth.position.y = y - .0105 * open; };
 }
 // One body in one set of colors. Shape and paint are the same for everybody with that body; a new set of colors is only 14 numbers for the shader.
@@ -34,7 +34,7 @@ export async function packBody(look, set = 0) {
     const pal = PACK_PEOPLE[look].sets[set], rgb = PARTS.map(p => p === 'eyes' ? new T.Color(1, 1, 1) : new T.Color(pal[p] || '#b09a80').multiplyScalar(1 / HALF)), m = toonOf(new T.MeshStandardMaterial({ map: src.map, side: src.pieces ? T.DoubleSide : T.FrontSide })); m.emissiveMap = src.map; m.emissive.set('#3c3c3c');
     m.onBeforeCompile = s => { s.uniforms.packPal = { value: rgb }; s.uniforms.packParts = { value: src.parts }; s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform vec3 packPal[${PARTS.length}];uniform sampler2D packParts;vec3 packTint;`)
       .replace('#include <map_fragment>', `#include <map_fragment>\n packTint=packPal[int(min(texture2D(packParts,vMapUv).r*255.0+.5,${PARTS.length - 1}.0))];diffuseColor.rgb*=packTint;`).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance*=packTint;'); };
-    m.customProgramCacheKey = () => 'packPeople'; paints.set(key, m); }
+    m.customProgramCacheKey = () => 'packPeople'; if (PACK_PEOPLE[look].cast) castPaint(m, look); /* CAST LOOK: Nell's paint */ paints.set(key, m); }
   const root = clone(src.root), geo = src.pieces && dressed(look, set, src.pieces); root.traverse(o => { if (o.isMesh) { if (geo) o.geometry = geo.near; o.material = paints.get(key); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; } }); return { root, tall: src.tall, geo };
 }
 export const setOf = (look, set) => { const P = PACK_PEOPLE[look], s = P.sets[set] || P.sets[0]; return P.ready ? { ...P, ...s.how, own: s } : P; };

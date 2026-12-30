@@ -22,3 +22,5 @@ The owner: Nell looks fantastic, Nolan doesn't quite feel like the same cast, Mi
 - **Watch out:** Nolan's dyes, flow hair, near paint, weapons in his hand and fitted moves hang on his size and material. All behind a switch that is off.
 
 **New people:** always attach the same style photo to the picture prompt, `souls/nell/clean_picture.png` on the branch `originals` (Claude's advice, the owner's idea was a photo of Nolan), and say that only the style is copied, not her face, hair or clothes. Main characters: high detail in Meshy, then slimmed to about 30,000 triangles. Background people: smart topology, a few bodies, recolored.
+
+**Background people** wear the same paint with `cast: true` in their line in js/data/packPeople.js. The first one: the new townsman (docs/PACKS.md, "The new townsman").

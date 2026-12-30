@@ -2,6 +2,31 @@
 
 Search this file, never read it whole. Newest on top.
 
+## 2026-12-28 (late night) - Claude (Opus 5.6): eleven fixes from his demo playtest, on main
+- **Done:** docs/EVERSHORE.md, "After his playtest", says what and where. Skull for bosses, Mistralune 15 m tall, Brasscap's rings, slower levels, tougher enemies, dogs only by the castle, solid fallen trees, no outlines on villagers, the stand off the road, Ike waves.
+- **Everywhere, not only in the demo:** the skull, villagers without outlines. On Halfstorm without the demo's switch: Mistralune's size (old body), Brasscap, the dogs. **Only in the demo:** levels and tougher enemies.
+- **Checked by script:** the whole demo with a new hero, pier to thank-you, both bosses; the attack 179 to 191 s, never fell, level 5 after it. All five village quests begin. Long Rumble: one blow standing still, none for whoever steps in or walks away. 156 looks at Brasscap in the ground: never hurt. 56 runs and jumps at fallen trees: never inside. Mistralune's walk: nearest leaf 6.9 m.
+- **Weak:** built.mjs says 6 instead of 4 in the demo (the hero's line when the camera is very close, in the forest). Four are the Bag's, see the board.
+- **Not checked:** a person playing, a controller, real FPS.
+- **Next:** the deep dive on how good games write dialogue, then Curt and every village quest (docs/EVERSHORE.md). Gus and Bev are in.
+
+## 2026-12-28 (11 pm) - Claude (Opus 5.6): the soul fight has a clean screen, soul flames and lessons that pause, on main, behind `soulDemo`
+- **His words:** "way messy, too much stuff". Gone: the cross, the words, the big L1 + R1. Left: three abilities with his soul flames; Nell and Wick with their health and a flame in their own color that fills = the ultimate; his own health, thin. Only during a fight.
+- **Soul flames** (were gems): Late Cut 1, Breaker 2, Hanging Blades 3. A fourth one floats in the arena after the crabs. The two dear ones hit harder.
+- **Lessons:** Nell tells four short tips, the game stands still, each waits until he has done it. **Orders:** up attack, down help, left get back, potion right; his line stands on the screen until he has a voice.
+- **New for the demo too:** Controls in the pause menu (js/ui/controlsPage.js, `evershore` and `soulDemo`).
+- **Corrected by the owner: not every soul is someone who drowned.** Story document and docs/SOUL_DEMO.md.
+- **Checked:** tools/souls/rules.mjs, check.mjs, bot.mjs (88 to 96 s a fight, before 75 to 86), pretend controller, `?evershore` starts, plain game unchanged. **Not checked:** a real controller, real FPS, a person.
+- **Next:** his answers. Then his voice for the orders, a short scene for one ultimate. **Souls aren't in the Evershore demo itself yet,** only in the arena.
+
+## 2026-12-28 (10:45 pm) - Claude (Opus 5.6): his 8 small pieces stand in Hoist, on main, ON in the demo (`hoistPieces`)
+- **New:** ChatGPT's wheel, rope basket, three stalls and flower tubs in place of the stand-ins, 14 MB down to 1. Base stands, Turn goes around with the street, the crew walks right behind the handles. The loud blue and the reds of the stalls sit closer to the village. docs/HOIST.md, "His small pieces". Back: `&old=hoistPieces`.
+- **Checked:** tools/open/hoistPieces.mjs (240 pushes and jumps against stalls, tubs and wheel, nobody inside or stuck; street up and down), tools/check-town.mjs, the demo with a new hero from the pier until Tess has told about Hank. Market: 256 drawings instead of 252, 2% more triangles.
+- **Not checked:** real FPS (his number), the Keep and the way home (nothing changed there), the separate copy.
+- **Weak:** one walks through the wheel's handles; Patty's window boxes are still cubes.
+- **Found, not mine:** opening the Bag builds 4 effects in play (`built.mjs`), with and without the pieces. Written on the board for the Still water chat.
+- **Next:** he walks through the town (docs/TEST_LINKS.md). After the demo: his Tavern, General Store and Forge.
+
 ## 2026-12-28 (night) - Claude (Opus 5.6): cliffs with real shape, and the new Keep's halls dressed, on main, both off (`softCliffs`, `keepDress`)
 - **New:** the pieces of cliff of Halfstorm, Hoist and the Dandledown sculpted anew, with new paint and softer feet (docs/SOFT_CLIFFS.md). The Keep's halls: lit windows, puddles, kelp, coral, chests, one big thing for each hall (docs/NEWKEEP.md, "The halls dressed"). Enemies, bosses and doors untouched.
 - **Checked by script:** the whole demo with both on, both bosses, to the thank-you. Halfstorm's roads and jumps. Built too late 0 in all four places. Rock in his body in 161 pictures of the push test (385 before), camera 163 (182 before). Keep: both walks, no holes.

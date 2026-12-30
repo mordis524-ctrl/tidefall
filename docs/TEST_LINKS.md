@@ -3,7 +3,13 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 
 The live game asks for the password first.
 
-## One look: Nolan and Minnow in Nell's paint (Dec 29, 6:50 pm), newest
+## Four new townspeople beside Nolan and Nell (Dec 29, night), newest
+Switch `newTownsmen`, off. docs/PACKS.md, "The new townsman". Nolan has his new look (`castLook`) in this link.
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **They stand in a row in front of you: dockhand, farmer, Nolan, Nell, baker, shopkeeper. Press 9: they talk, wave, walk, stand** | https://mordis524-ctrl.github.io/tidefall/?play&zone=hoist&lvl=6&new=nearAll,packHits,lowBlade,hoist,hoistPieces,nolan,castLook,newTownsmen&noarrival&hour=10&fps | 1. Do they fit beside Nolan and Nell? 2. Can you tell that it is one body? 3. Which one looks best, which one worst? 4. Do walking and talking look right? 5. FPS? | 8.7 | |
+
+## One look: Nolan and Minnow in Nell's paint (Dec 29, 6:50 pm)
 Switch `castLook`, off. docs/CAST_LOOK.md.
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|

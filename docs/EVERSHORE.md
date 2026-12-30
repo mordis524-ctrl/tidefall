@@ -49,7 +49,7 @@ Halfstorm in one piece, with a real saved hero: pier and opening, the island, th
 ## Left before the demo (Dec 29, night; without voices and story)
 Made for the owner, he asked for it. Take a line out when it is done.
 **Must:**
-1. Townspeople who fit beside Nolan (docs/PACKS.md, "The townsman").
+1. Townspeople who fit beside Nolan (docs/PACKS.md, "The new townsman": on main, off, waits for his yes).
 2. Mistralune and Brasscap: a basic attack each (his rule for every boss).
 3. Souls in his new way: two at a time, called and not following, the soul board, memories. Nell first. Stonewords come out with it.
 4. Nolan's island: the beauty outside, the three days, a way from the title to it and from it to Halfstorm.

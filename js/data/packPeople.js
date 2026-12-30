@@ -7,6 +7,8 @@ export const PARTS = ['skin', 'eyes', 'hair', 'shirt', 'vest', 'trousers', 'leat
 const base = { eyes: '#ffffff', leather: '#a8683a', dark: '#5a3426', metal: '#c9b98f', sleeves: '#eadfc6' };
 // the townsman's own colors, as he was painted
 const TM = { eyes: '#ffffff', skin: '#e8b087', hair: '#60402c', brow: '#503325', iris: '#6d422e', shirt: '#eadabb', vest: '#6f8a70', trousers: '#86654c', leather: '#674430', dark: '#482511', metal: '#c08148', rope: '#b48958', apron: '#506a85', cap: '#cc9c5a', band: '#a34431', scarf: '#a94032' };
+// the new townsman's colors, as he came from Meshy
+const TM2 = { eyes: '#ffffff', skin: '#f0b297', hair: '#4a3427', brow: '#38271f', iris: '#5e3f35', shirt: '#e6dfd0', vest: '#56734c', trousers: '#6a5e55', leather: '#5b3b29', dark: '#4a1f1a', metal: '#b98f52', rope: '#b48958', apron: '#506a85', cap: '#cc9c5a', band: '#a34431', scarf: '#a94032' };
 // legs = how much closer together he puts his feet when he stands (degrees)
 // stoop = how far he bends forward (degrees), pace = how quickly he moves, idle = how he stands
 export const PACK_PEOPLE = {
@@ -54,5 +56,14 @@ export const PACK_PEOPLE = {
     { ...TM, say: 'Young man', skin: '#7a4a31', hair: '#241916', brow: '#1e1513', iris: '#4a2f22', shirt: '#e8c46a', trousers: '#6f5a46', leather: '#5e3c2a', rope: '#d8bd84', wear: ['windblown', 'shirtOpen', 'belt'], face: { wide: .94, tall: .99, jaw: .92, nose: .94, brow: .2 }, size: .97, broad: .93, how: { pace: 1.1 } },
     { ...TM, say: 'Shopkeeper', skin: '#e2a47c', hair: '#6d6763', brow: '#575250', iris: '#6a5a3a', shirt: '#cfdcdc', vest: '#6a3f52', trousers: '#3f4350', leather: '#3d2c28', metal: '#e0b85a', wear: ['swept', 'vest', 'beard'], face: { wide: .96, tall: 1.03, nose: 1.05, jaw: .96 }, size: 1.01, how: { idle: 'arms', legs: 9 } },
     { ...TM, say: 'Woodcutter', skin: '#ecab84', hair: '#7c4730', brow: '#653826', iris: '#4f7a62', shirt: '#74463f', trousers: '#5b4a3a', leather: '#6b4a34', scarf: '#74845a', rope: '#a88858', wear: ['windblown', 'shirtOpen', 'belt', 'beard', 'scarf'], face: { wide: 1.06, jaw: 1.12, chin: 1.2, nose: 1.08, brow: -.15 }, size: 1.06, broad: 1.1, how: { idle: 'arms', legs: 9, pace: .92 } },
+  ] },
+  // THE NEW TOWNSMAN (the owner's Meshy model from his Flow picture, Dec 29; switch `newTownsmen`): docs/PACKS.md, "The new townsman". Same bones and moves, Nell's paint (`cast`).
+  // wear: hair, hairFlip (parted on the other side), hairBack (combed back), hairShort, or none under a hat (his skull has short hair painted on). beard, longBeard, mustache. strawHat, watchCap, flatCap, scarf, apron. The vest is part of him: another color, never off.
+  townsman2: { cast: true, curl: { stand: .35, walk: .35, stroll: .35 }, legs: 5, say: 'Townsman', stoop: 0, pace: .98, idle: 'stand', walk: 'walk', ready: ['body', 'eyes', 'brows', 'lids', 'inside', 'holes', 'buttons', 'arms', 'sleeves', 'boots', 'belt'], sets: [
+    { ...TM2, say: 'As he was modeled', wear: ['hair'] },
+    { ...TM2, say: 'Dockhand', skin: '#c98358', hair: '#2e211d', brow: '#221815', iris: '#4a3328', shirt: '#d5d9d6', vest: '#2f4766', trousers: '#5c5348', leather: '#4a3226', cap: '#a5493d', wear: ['watchCap', 'beard'], face: { wide: 1.03, jaw: 1.06, nose: 1.10 }, size: 1.02, broad: 1.06, how: { idle: 'arms', legs: 8, pace: .94 } },
+    { ...TM2, say: 'Baker', skin: '#efa684', hair: '#a4552f', brow: '#7c3f24', iris: '#4f7a5c', shirt: '#f3ead6', vest: '#a9673f', trousers: '#6e6459', leather: '#7a5032', apron: '#efe5cd', wear: ['hairBack', 'mustache', 'apron'], face: { wide: 1.05, tall: .98, nose: 1.06, chin: .8 }, size: .98, broad: 1.09 },
+    { ...TM2, say: 'Farmer', skin: '#de9468', hair: '#d9ad62', brow: '#ab7f3e', iris: '#4f86ad', shirt: '#d98a72', vest: '#7b6a3c', trousers: '#4c6484', leather: '#754c30', cap: '#ecc26a', band: '#3f6f62', wear: ['strawHat'], face: { wide: .97, tall: 1.02, jaw: .95 }, size: 1, broad: .97, how: { pace: 1.05 } },
+    { ...TM2, say: 'Shopkeeper', skin: '#e59f7b', hair: '#918a86', brow: '#6b6460', iris: '#6a5a3a', shirt: '#dfe6e6', vest: '#6b3c57', trousers: '#41454f', leather: '#3b2a26', metal: '#e3bd5e', wear: ['hairFlip', 'beard'], face: { wide: .97, tall: 1.03, nose: 1.05 }, size: 1.01, how: { legs: 6, pace: .92 } },
   ] },
 };
