@@ -4,11 +4,11 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 The live game asks for the password first.
 
 ## The new Table Boy, Cook and Harpooner (Dec 30, night), newest
-Switch `newCrew`, off. Belongs to the new Hauler.
+Live since Dec 30, his yes, in the demo too. Before: add `&old=newCrew`. Belongs to the new Hauler.
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|
-| **The village attack with the new crew** (starts by itself) | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=6&new=nearAll,packHits,lowBlade,villageRaid,newCrew&spot=raid&raid=now&noarrival&fps | 1. Do they fit beside the Hauler? 2. Can you tell who is who in the dusk? 3. Anything odd when they walk or strike? 4. FPS? | Harpooner 8.6, Cook 8.6, Table Boy 8.3 | |
-| The same with the first bodies | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=6&new=nearAll,packHits,lowBlade,villageRaid&spot=raid&raid=now&noarrival&fps | Only to compare | | |
+| **The village attack with the new crew** (starts by itself) | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=6&new=nearAll,packHits,lowBlade,villageRaid,newCrew&spot=raid&raid=now&noarrival&fps | 1. Do they fit beside the Hauler? 2. Can you tell who is who in the dusk? 3. Anything odd when they walk or strike? 4. FPS? | Harpooner 8.6, Cook 8.6, Table Boy 8.3 | "The new crew is a yes." |
+| The same with the first bodies | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=6&new=nearAll,packHits,lowBlade,villageRaid&spot=raid&raid=now&noarrival&fps&old=newCrew | Only to compare | | |
 | **The Drowned Keep with them** | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=6&new=nearAll,packHits,lowBlade,keepDress,keepCrew,newCrew&room=3&fps | 1. Do they fit in there? 2. FPS with a full hall? | | |
 
 ## Nolan's island, the beauty outside (Dec 30), newest
