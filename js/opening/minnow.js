@@ -6,6 +6,7 @@ import { MINNOW, PLACES } from '../data/opening.js';
 import { MODELS, needModel } from '../models.js';
 import { person } from '../favors/people.js';
 import { glowTex } from '../core.js';
+import { castPaint } from '../looks/castPaint.js';   // CAST LOOK
 
 // x = her left, y = up, z = forward
 const SIT = { spine: [.16, 0, 0], RL: [-.16, -.10, 1], RK: [-.02, -1, .10], LL: [.13, -.06, 1], LK: [-.05, -1, -.26], RA: [-.15, -1, .27], RF: [.16, -.60, .80], LA: [.15, -1, .25], LF: [-.13, -.62, .80] };
@@ -26,7 +27,7 @@ export function createMinnow({ group, G, groundY }) {
     M.clips.calm = c; return true;
   }
   const play = (name, speed = 1) => her.play(name === 'idle' ? 'calm' : name, name === 'idle' ? .7 : speed);
-  function dress() { if (dressed || !her.body) return; dressed = true; her.body.traverse(o => { if (!o.isMesh || o.userData.ol) return; o.castShadow = true; o.material = o.material.clone(); o.material.color.set(WARM); const was = o.material.onBeforeCompile;
+  function dress() { if (dressed || !her.body) return; dressed = true; her.body.traverse(o => { if (!o.isMesh || o.userData.ol) return; o.castShadow = true; o.material = o.material.clone(); if (MODELS.minnow.cast) castPaint(o.material, 'minnow'); o.material.color.set(WARM); const was = o.material.onBeforeCompile;
       // her colors are as rich as the island's, and the fire lights the side it can see
       o.material.onBeforeCompile = function (sh, r) { was?.call(this, sh, r); Object.assign(sh.uniforms, { fireAt, beat: t_ }); sh.fragmentShader = 'uniform vec3 fireAt;uniform float beat;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', `{float l=dot(outgoingLight,vec3(.3,.55,.15));outgoingLight=max(vec3(0.),mix(vec3(l),outgoingLight,1.22));outgoingLight*=mix(.90,1.10,smoothstep(.05,.7,l));
         vec3 P=-vViewPosition,F=(viewMatrix*vec4(fireAt,1.)).xyz-P;float d=length(F);F/=d;vec3 N=normalize(normal),E=normalize(vViewPosition);float side=smoothstep(-.15,.75,dot(N,F)),rim=pow(1.-max(0.,dot(N,E)),1.7);float k=(smoothstep(.30,.95,dot(N,F))*.34+rim*smoothstep(-.2,.6,dot(N,F))*1.5)*smoothstep(4.6,1.0,d)*(.88+.12*sin(beat*9.1)+.06*sin(beat*14.7));outgoingLight+=vec3(1.,.44,.10)*k*(.45+l);}

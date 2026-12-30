@@ -14,6 +14,8 @@ export const NEW = {
   nearWarrior: false,   // the Warrior made for the camera behind the hero (the owner's Meshy model, Dec 25): sun on his back, live skirt and hair, shining steel. Waits for the owner: &new=nearWarrior, together with the test: &new=openCamera,nearWarrior
   nolan: false,         // NOLAN, the main hero, in the Warrior's place (docs/NOLAN.md). Not in nearAll. In the demo since Dec 29, his yes (ASKED in js/data/evershore.js). Elsewhere: &new=nearAll,packHits,lowBlade,nolan
   noEcho: true,         // NO ECHO (the owner, Dec 29: "a weird echo around him when he's moving"): the soft contact shade no longer draws ghost edges around whoever stands close to the camera (js/graphics/post.js). Before: &old=noEcho
+  castLook: false,      // CAST LOOK: Nell's paint on Nolan and Minnow, no ink line; Nolan 1.83 m with bigger eyes and bolder brows (js/looks/castPaint.js, castFace.js, numbers js/data/castLook.js, docs/CAST_LOOK.md). Not in nearAll. Waits for the owner: &new=nolan,castLook. ?castShow in Hoist = the three in a row, before and after
+  castShow: false,      // CAST LOOK: only by ?castShow, never by itself
   swordHold: false,     // SWORD HOLD: Nolan's hand really closes around the handle (js/data/swordHold.js, tools/heroes/close_grip.py), a fighting stance out of the free move pack while enemies are near, and a calm one while there are none (js/openCamera/ready.js). Not in nearAll. In the demo since Dec 29, his yes (ASKED in js/data/evershore.js). Elsewhere: &new=nearAll,packHits,lowBlade,nolan,swordHold
   trueHold: false,      // HUMAN HANDS for the new Warrior: his wrists and forearms stay within what a real arm can do, the sharp side leads, no weapon goes through the ground (js/looks/trueHold.js, numbers js/data/trueHold.js). Not in nearAll until the owner says yes: &new=nearAll,trueHold
   oneHand: false,       // ONE HAND for the new Warrior's small weapons: the free arm keeps one place, bent, fist closed, and pulls back against each swing (js/looks/freeArm.js, numbers js/data/oneHand.js). Big weapons keep both hands. Turns trueHold on. Not in nearAll until the owner says yes: &new=nearAll,oneHand
@@ -180,6 +182,7 @@ export const NEW = {
   if (NEW.packHits) NEW.oneHand = NEW.animeSwing = true;
   if (NEW.oneHand) NEW.trueHold = true;
   if (NEW.nearAll) NEW.openCamera = NEW.nearWarrior = NEW.nearFoes = NEW.nearBloom = NEW.clearBlows = NEW.dangerMarks = NEW.openKeep = NEW.captainNear = NEW.stillWater = true;
+  if (P.has('castShow') && P.get('zone') === 'hoist') NEW.castShow = NEW.castLook = NEW.nolan = true;   // CAST LOOK: the row to compare
   if (NEW.nolan) NEW.openCamera = NEW.nearWarrior = true;   // NOLAN: he moves like the Warrior of that camera
   if (NEW.villageHomes || NEW.playerBoat || NEW.tavernRoom) NEW.newBellwake = true;   // HOMES, OWNBOAT
   if (NEW.lightRoom) NEW.homeIsland = true;   // LIGHTROOM

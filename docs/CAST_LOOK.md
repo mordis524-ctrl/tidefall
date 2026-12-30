@@ -1,4 +1,13 @@
-# One look for everybody (Dec 29, tried in pictures only, nothing in the game is changed)
+# One look for everybody (Dec 29)
+**Built, on main, off (switch `castLook`), waiting for the owner's test (evening, his go for the build, 6 pm).** Test: `?castShow` in Hoist, link on top of docs/TEST_LINKS.md: Nolan, Nell and Minnow in a row, the key 9 changes before and after.
+- **Numbers:** js/data/castLook.js. **Another person gets the paint with one row there** (`people`, the key from js/models.js). Code: js/looks/castPaint.js (paint), castFace.js (face), castShow.js (the row, only fetched for the test).
+- **The paint lies over the material they have,** so dyes, hair colors and the hero's light in a crowd go on working. No ink line, without the world's extra light (`calm` in js/graphics/actors.js), as Nell.
+- **Nolan:** 1.83 m, head 7% bigger, eyes 10% wider and 16% taller, brows 38% thicker and darker. His own mesh is stretched once when it has loaded: no new file, no new rig, Meshy not needed.
+- **Minnow's white skin:** `glow` in her entry is a light meant for enemies (js/fx/enemyGlow.js). Only her own scene at the fire dropped it by accident. Whoever puts a person anywhere: no `glow` without a look at the skin.
+- **Checked by script:** nothing through him in runs, jumps, dodges and hits (hair at most 4.2 cm at the inside of the collar in hard hits, was 3.8), hand closes on Hook and Warhammer, dyes and hair colors, Minnow at her fire, built too late 4 with and without. **Not checked:** a person, real FPS, cutscenes, the Bag's picture by eye.
+- **Weak:** at her fire Minnow's arms stand out less against the pale sand without the line. Weapons in the hand keep their ink line.
+
+## What was found first
 The owner: Nell looks fantastic, Nolan doesn't quite feel like the same cast, Minnow looks roughest. He doesn't want to remake Nolan if it can be helped.
 
 **Found out by standing them side by side in Hoist:** most of the difference is the PAINT in the game, not the models. Three people, three ways of drawing. With Nell's paint on all three they look like one cast, and no Meshy credits are needed.
@@ -10,7 +19,6 @@ The owner: Nell looks fantastic, Nolan doesn't quite feel like the same cast, Mi
 | Minnow | glow 0x2e2e2e and ink line: her skin goes white outside her own scene | Nell's paint, no ink line. Good enough, no new model needed |
 
 - **The paint:** `createSoulPaint({ ...SOUL_BODIES.nell.paint, rim: '#ffe2c8', rimK: .16 }, hair).skin(map, false, false)`, then `transparent = false`. The sea green rim stays only for souls (whether Minnow gets it is a story secret, ask the owner).
-- **Still to try on Nolan:** eyes about 10% bigger and bolder brows, on his own picture and mesh. No new model, no new rig.
 - **Watch out:** Nolan's dyes, flow hair, near paint, weapons in his hand and fitted moves hang on his size and material. All behind a switch that is off.
 
 **New people:** always attach the same style photo to the picture prompt, `souls/nell/clean_picture.png` on the branch `originals` (Claude's advice, the owner's idea was a photo of Nolan), and say that only the style is copied, not her face, hair or clothes. Main characters: high detail in Meshy, then slimmed to about 30,000 triangles. Background people: smart topology, a few bodies, recolored.

@@ -13,6 +13,7 @@ import * as THREE from 'three';
 import { MODELS } from '../models.js';
 import { DYES } from '../data/dyes.js';
 import { nearPaint } from './nearPaint.js';
+import { castPaint } from './castPaint.js';   // CAST LOOK
 
 const ZONES = ['main', 'trim', 'metal'];
 const maps = new Map();
@@ -24,7 +25,7 @@ export function tickDyes(dt) { DYE_TIME.value += dt; }
 // The dye map of a model: { state: 'loading' | 'ready' | 'none', tex, lum: [main, trim, metal] }. Starts loading on first ask.
 export function dyeMap(key) {
   if (maps.has(key)) return maps.get(key);
-  const entry = { state: 'loading', tex: null, lum: [.2, .2, .2], lining: 0, hair: null, hairLum: .11, hairLum2: 0, emb: null, embCol: null, embLum: .35, near: MODELS[key]?.near };
+  const entry = { state: 'loading', tex: null, lum: [.2, .2, .2], lining: 0, hair: null, hairLum: .11, hairLum2: 0, emb: null, embCol: null, embLum: .35, near: MODELS[key]?.near, cast: MODELS[key]?.cast };
   maps.set(key, entry);
   const url = MODELS[key]?.url;
   if (!url) { entry.state = 'none'; return entry; }
@@ -134,5 +135,6 @@ export function lookMaterial(mat, { hair = null, hair2 = null, dye = null } = {}
   };
   m.customProgramCacheKey = () => 'look' + (useDye ? 'D' : '') + (hair ? 'H' : '') + (hairMap ? 'M' : '') + (hair2 ? '2' : '') + (emb ? 'E' : '') + (four ? '4' : '');
   if (map?.near) nearPaint(m, map.near, map);   // NEAR
+  if (map?.cast) castPaint(m, map.cast);   // CAST LOOK
   cache.set(key, m); return m;
 }

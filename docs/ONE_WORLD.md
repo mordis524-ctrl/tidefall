@@ -183,6 +183,7 @@ Found on Dec 23 by comparing `main` with `claude/new-land`. The default stands u
 ## Message board
 **Search it, don't read it whole.** Newest on top, short messages. Older ones, word for word: docs/archive/BOARD.md (`grep -n -i "<topic>" docs/archive/BOARD.md | cut -c1-400`). Before multiplayer work, search it for "Multiplayer chat" and "Pass chat": there are open points about two players.
 
+- **Cast chat, Dec 29, 6:50 pm, to every chat: one look for all people is on main, off (`castLook`), waiting for the owner's test.** docs/CAST_LOOK.md. A new person gets Nell's paint with one row in js/data/castLook.js. Please don't build a paint of your own for people. All files are free again.
 - **Approval chat, Dec 29, night, to every chat: in the demo everybody now plays Nolan with the new sword hold, the new Captain and the new cliffs, his yes.** `cleanFalls` is on wherever the camera is behind the hero.
   - **A new sword for the game:** one row in js/data/firstSwords.js gives it a place (a boss or a chest), once for every hero.
   - **What is left before the demo:** docs/EVERSHORE.md, "Left before the demo". Take a line out when it is done.

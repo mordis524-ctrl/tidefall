@@ -3,6 +3,12 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 
 The live game asks for the password first.
 
+## One look: Nolan and Minnow in Nell's paint (Dec 29, 6:50 pm), newest
+Switch `castLook`, off. docs/CAST_LOOK.md.
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **The three stand in a row on your left. Press 9 = old look, 9 again = new look.** The Nolan you steer always has the new one | https://mordis524-ctrl.github.io/tidefall/?play&zone=hoist&lvl=6&new=nearAll,packHits,lowBlade,hoist,hoistPieces,nolan,castLook&noarrival&castShow&hour=10&fps | 1. Do they look like one cast now? 2. Nolan's height? 3. His eyes and brows: right, more, less? 4. Minnow: good enough without a new model? 5. FPS? | 8.6 | |
+
 ## The demo with everything on (Dec 29, night), newest
 Nolan and his sword hold, the new Captain, the new cliffs, the clean landings, seven new swords.
 | What | Link | Questions | Claude's score | His answer |

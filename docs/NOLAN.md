@@ -19,7 +19,7 @@ His look is locked in by the owner (branch `originals`, heroes/nolan/, JOB.md). 
 - **Check:** `node tools/heroes/nolan-check.mjs [weapon] [folder]` measures every picture on his drawn skin. Dec 29, Hook and Claymore: running, dodging, jumping: knot at most .1 cm in the collar, hair .4, loose hair .5 in the face. Hard hits and the spin: knot 1.0, hair 3.8 at the inside of the collar, nothing seen of it in the pictures. Built too late: 4 with and without him.
 - **Not checked:** a person, a controller, real FPS, two players, cutscenes and the opening with him in it.
 - **Weak:** the stitches on his shoulder stretch when he lifts that arm. A few tiny dark dots where hair and collar meet in front. The front of the cream lock stands up a little more than in the picture. The Warrior's odd hand in hit three (docs/POLISH_LIST.md) is his too.
-- **Height:** 1.75 m by the owner's word, the Warrior is 1.95 m.
+- **Height:** 1.75 m by the owner's word, the Warrior is 1.95 m. With `castLook` (off, his wish of Dec 29) 1.83 m, Nell's paint, bigger eyes, bolder brows: docs/CAST_LOOK.md.
 
 ## How he holds a sword (switch `swordHold`, Dec 29)
 - **What was wrong:** the grip had been set by hand for the Warrior's glove, whose hand is 40% longer. The handle lay up to 5 cm away from the curled little finger. And his standing pose was typed in by hand.

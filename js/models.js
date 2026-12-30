@@ -6,7 +6,7 @@ import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import {isTouch,mulberry32,rng,R,H,$,renderer,scene,FOG,camera,sunDir,skyMat,skyGeo,sky,pmrem,skyScene,hemi,sun,makeTex,speckle,stone,texFlag,texWall,texWood,texNoise,glowTex,M,glowMat,toonRamp,toonCache,toonOf,OUTLINE_COL,olCache,outlineMat,outline,skinOlMat,outlineSkinned} from './core.js';
 import {NEW,NEW_MODELS} from './data/newLooks.js';
 import {nearGiant,nearWait} from './fx/nearFoes.js';   // NEARFOES: big foes painted for the camera behind the hero
-import {addFlow} from './looks/flow.js';import {dressCaptain,paintCaptain} from './boss/captainDress.js';import {nearInk} from './looks/nearPaint.js';   // NEAR: heroes seen from close behind
+import {addFlow} from './looks/flow.js';import {dressCaptain,paintCaptain} from './boss/captainDress.js';import {nearInk} from './looks/nearPaint.js';import {castDef,castModel} from './looks/castPaint.js';import {CAST} from './data/castLook.js';   // NEAR: heroes seen from close behind
 import {doorPaint,prepare} from './boss/doorPaint.js';
 import {VESPER_MODEL} from './data/vesperlock.js';
 import {ORREN_MODEL} from './data/duskGuardian.js';import {dressOrren} from './fx/orrenSkin.js';   // THE GUARDIAN
@@ -114,6 +114,7 @@ Object.assign(MODELS,{bossHush:HUSH_MODEL,bossUnfinished:UNFIN_MODEL});
 // (js/game/warmFight.js) asks for everything its zone can spawn while the loading screen is up, spawnModel asks for a missing one.
 const ON_DEMAND=new Set([...(NEW.mage?[]:['heroMage']),'heroRogue','heroRanger','heroStarweaver','heroDawnguard','heroSolar','heroNolan',...Object.keys(NEW_MODELS),'bossTollkeeper','bossVesperlock','captain','iceTroll','forgeTyrant','crimsonCrab','basaltBrute','salamander','lavaBeetle','flameSkull','frostTitan','frostColossus']);
 MODELS.minnow=MINNOW.body;ON_DEMAND.add('minnow');   // OPENING
+if(NEW.castLook)for(const k in CAST.people){if(NEW.castShow){MODELS['before_'+k]={...MODELS[k]};ON_DEMAND.add('before_'+k);}castDef(MODELS[k],k);}   // CAST LOOK
 ON_DEMAND.add('bossHush');ON_DEMAND.add('bossUnfinished');
 ON_DEMAND.add('bossLighthouseCrab');ON_DEMAND.add('bossOrrenDusk');
 const gltfLoader=new GLTFLoader();
@@ -146,7 +147,7 @@ function loadModel(key,def){
       if(o.faceFwd!=null)faceForward(sub,sceneM,o.faceFwd,clips[o.ref||'running']);
       clips[k]=sub;}
     const box=new THREE.Box3().setFromObject(sceneM);const sz=box.getSize(new THREE.Vector3());
-    def.scale=def.height/sz.y;def.lift=-box.min.y*def.scale;def.scene=sceneM;def.clips=clips;
+    def.scale=def.height/sz.y;def.lift=-box.min.y*def.scale;def.scene=sceneM;def.clips=clips;if(def.cast)castModel(def,def.cast);/* CAST LOOK */
     const extra=Object.entries(def.anims||{});
     Promise.allSettled(extra.map(([name,spec])=>{const o=typeof spec==='string'?{url:spec}:spec;return gltfLoader.loadAsync(o.url).then(a=>{const c=a.animations[0];if(!c)return;
       // keep only bone rotations for bones this model has, so each hero keeps its own proportions and hip height
@@ -188,7 +189,7 @@ function spawnModel(key,tint){const def=MODELS[key];if(!def||!def.ready){needMod
   if(tint){const tk=tObj?JSON.stringify(tObj):tint;inst.traverse(o=>{if(o.isMesh){const ck=o.material.uuid+tk;if(!tintCache.has(ck)){const m=o.material.clone();if(tCol){m.color.set(tCol);m.emissive.set(tCol).multiplyScalar(.45);}applyLook(m,look);tintCache.set(ck,m);}o.material=tintCache.get(ck);}});}
   inst.traverse(o=>{if(o.isSkinnedMesh)actorMaterial(o.material,key.startsWith('boss')||def.height>=4||key==='forgeTyrant'?'boss':/^hero/.test(key)?'hero':'');});  // GRAPHICS
   inst.scale.setScalar(def.scale);inst.position.y=def.lift;
-  const body=new THREE.Group();body.userData.modelKey=key;if(def.both)body.userData.both=true;body.add(inst);if(!(NEW.nearFoes&&def.near2))outlineSkinned(inst,def.inkBack);if(def.host)dressCaptain(inst,body);/* NEWCAPTAIN */if(def.flow)addFlow(inst,def.flow);if(def.near)nearInk(inst,def.near);if(def.dress==='toll')dressInk(inst);if(def.dress==='hush')inkHush(inst);   // inkBack: see outlineMat in js/core.js. modelKey: per-model grips (js/data/grips.js)
+  const body=new THREE.Group();body.userData.modelKey=key;if(def.both)body.userData.both=true;body.add(inst);if(!(NEW.nearFoes&&def.near2)&&!def.cast)outlineSkinned(inst,def.inkBack);if(def.host)dressCaptain(inst,body);/* NEWCAPTAIN */if(def.flow)addFlow(inst,def.flow);if(def.near)nearInk(inst,def.near);if(def.dress==='toll')dressInk(inst);if(def.dress==='hush')inkHush(inst);   // inkBack: see outlineMat in js/core.js. modelKey: per-model grips (js/data/grips.js)
   if(look.glow)keepTime(inst);addSparkles(body,tObj&&tObj.sparkles?key+JSON.stringify(tObj.sparkles):key,look);   // LOOK
   const mixer=new THREE.AnimationMixer(inst);const acts={};for(const k in def.clips){acts[k]=mixer.clipAction(def.clips[k]);}
   const first=acts.run||Object.values(acts)[0];if(first){first.play();first.time=Math.random()*first.getClip().duration;}
