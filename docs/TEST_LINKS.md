@@ -57,6 +57,15 @@ No switch needed there. Before: `&old=lightRoom`. docs/NORTHLAND.md, "The room".
 |---|---|---|---|---|
 | **The demo** | https://mordis524-ctrl.github.io/tidefall/?evershore&fps | 1. Is there still a slant you can't get up? 2. Does running up look right? 3. Do jumps still glitch? | 8.5 | |
 
+## The demo on two computers (Dec 29, 10:10 and 10:40 pm, his photos of the meter)
+Link: https://mordis524-ctrl.github.io/tidefall/?evershore&fps
+| Computer | FPS | Hiccups | Worst | His words |
+|---|---|---|---|---|
+| His PC (RTX 3080), after at least 2 minutes | average 114, low 77 | 8 | 226 ms building new effects at 1:16, 60 graphics card at 1:16, 37 graphics card at 1:59, 35 and 33 building new effects at 1:17 and 1:20 | "felt really good", noticed none of it |
+| His friend's laptop, on Low, after at least 16 minutes, model not known | average 55, low 37 | 363 | 217 building new effects at 16:27, 183 the same at 13:44, 163 loading a picture at 13:35, 149 building new effects at 13:49, 136 graphics card at 14:04 | no big problems they noticed, "but a lot of hiccups" |
+
+**What it says (Claude):** the laptop stood at sharpness 62%, the last step of js/data/sharpness.js (38% of the dots), and on Low. Nothing is left to turn down there, so the speed pass has to make the zones themselves lighter. Effects are still built in the middle of play on both computers: which ones isn't known.
+
 ## The demo runs smoother (Dec 29, night)
 Live for everybody, no switch. docs/CODE_MAP.md, "Smooth demo".
 | What | Link | Questions | Claude's score | His answer |
