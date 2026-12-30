@@ -48,6 +48,18 @@
    "seconds": 4.6,
    "loop": false,
    "note": "knees give way, he lies down, the moon leaves his antlers at 1.9 s and goes up"
+  },
+  "sweep": {
+   "seconds": 2.5,
+   "loop": false,
+   "hit": 1.2,
+   "note": "bows and draws the antlers over the grass, from his left to his right (tools/atelier/giants/swings.py)"
+  },
+  "sweep_back": {
+   "seconds": 2.5,
+   "loop": false,
+   "hit": 1.2,
+   "note": "the same from the other side"
   }
  }
 }

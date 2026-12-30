@@ -55,6 +55,7 @@ export function halfstormGiants(env, H) {
     open = near;
   }
   return {
+    looks: [LIST, 'brassMound'],          // SPEED: every look they bring up, drawn once behind the loading screen (js/game/warmFight.js)
     update, brains: () => [...live.values()], waiting: () => !LIST.every(here), get open() { return open; }, walks,
     warm: () => LIST.map(s => key(s) && spawnModel(key(s))?.body).filter(Boolean),
     call() { if (!open) return false; called.add(open); env.sfx('boss'); env.banner(open.name + ' answers'); open = null; return true; },

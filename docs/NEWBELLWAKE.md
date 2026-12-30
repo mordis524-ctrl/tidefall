@@ -94,6 +94,7 @@ Shown to him on Dec 26, 3 pm. **He gives his go by pasting the start text into a
 - **Whoever lies in hiding** has no claw and no number until he jumps out, then the claw pops up.
 - **Ordinary enemies are smoke at once**, in every land (`GONE`, `smoke` in js/land/foes/foes.js). Bosses keep their deaths.
 - **Brasscap's Long Rumble** (second half): since Dec 28 three rings that run outward from him (`rings` in js/boss/valeGiants.js).
+- **Swings** (switch `giantSwings`, Dec 29): both bosses have a plain blow between two big moves, one or two, in the second half up to three, half as hard as a big one, then a pause to hit back. Numbers: `SWINGS` in js/data/land/newvale/giants.js. Brain: `basic` in js/boss/valeGiants.js. Look: `giantSwipe`. Clips: tools/atelier/giants/swings.py (Mistralune's bow is new, Brasscap's swipe was lying there unused). Check: `node tools/open/giantSwings.mjs`.
 - **He thought the spin takes no damage. It does**, 11 blows in 30 seconds beside Brasscap, the same as standing still. Nothing was changed.
 - **Cliffs:** a piece was only a front. Now it has two sides that reach into the hill, and the turf on its ledges has blades (tools/atelier/newvale/cliffs.py). About 7 to 12% more triangles near a wall.
 - **Pond on top:** no invisible wall and no ring of earth in it any more.

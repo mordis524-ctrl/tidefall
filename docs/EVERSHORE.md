@@ -50,7 +50,7 @@ Halfstorm in one piece, with a real saved hero: pier and opening, the island, th
 Made for the owner, he asked for it. Take a line out when it is done.
 **Must:**
 1. Townspeople who fit beside Nolan (docs/PACKS.md, "The new townsman": on main, off, waits for his yes).
-2. Mistralune and Brasscap: a basic attack each (his rule for every boss).
+2. Mistralune and Brasscap: a basic attack each (his rule for every boss). **Built Dec 29, night, off (`giantSwings`), waits for his test.** On his yes: into `ASKED` in js/data/evershore.js.
 3. Souls in his new way: two at a time, called and not following, the soul board, memories. Nell first. Stonewords come out with it.
 4. Nolan's island: the beauty outside, the three days, a way from the title to it and from it to Halfstorm.
 5. Fixes from his playtest of Dec 29, 5:20 pm: a fireball floating near a pink tree, flat slabs in the cliff by the dirt path next to it, dashes he can't feel.

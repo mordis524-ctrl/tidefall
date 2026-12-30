@@ -3,6 +3,13 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 
 The live game asks for the password first.
 
+## A basic attack for Brasscap and Mistralune (Dec 29, night), newest
+Switch `giantSwings`, off. docs/NEWBELLWAKE.md, "Swings". Neither starts a fight: hit him first.
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **Brasscap:** claw swipes between his big moves | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&spot=arena&lvl=6&new=nearAll,packHits,lowBlade,newBellwake,nolan,swordHold,mistraluneNear,giantSwings&noarrival&fps | 1. Is the warning long enough? 2. Too many swings, too few? 3. Enough time to hit back? | 8.7 | |
+| **Mistralune:** he bows and sweeps his antlers over the grass | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&spot=clearing&lvl=10&new=nearAll,packHits,lowBlade,newBellwake,nolan,swordHold,mistraluneNear,giantSwings&noarrival&fps | 1. Does it feel heavy? 2. Can you get out in time? 3. Does the moon hide you too much when it passes? | 9 | |
+
 ## Halfstorm's new name (Dec 29, 10 pm), newest
 Switch `halfstormCard`, on. Before: add `&old=halfstormCard`.
 | What | Link | Questions | Claude's score | His answer |
