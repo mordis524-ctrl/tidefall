@@ -2,6 +2,14 @@
 
 Search this file, never read it whole. Newest on top.
 
+## 2026-12-29 (early morning) - Claude (Opus 5.6): the new Drowned Captain, on main, off (`newCaptain`)
+- **His go:** rig, dress and animate his Meshy Captain. docs/NEWCAPTAIN.md says what is where.
+- **In:** 123 bones with fingers, live tablecloth cape and coat, seven flames, chain, new anchor and chair, 21 clips, a new entrance and a bow at the end. The fight and its numbers are the old ones.
+- **Checked by script:** 8 whole fights with him (7 won, 1 lost), 7 with the old one (7 won), 86 to 100 s with either; every move, entrance and end in pictures; built too late 4, the same as without him. No new errors.
+- **Not checked:** a person, a controller, real FPS, two players.
+- **Found, not fixed:** tools/deep/after.mjs fails at the Tollkeeper's door, also without this work (board). The old Captain throws a black stand-in anchor when the fight was warmed up under the loading screen; only the new one is repaired.
+- **Next:** his test (docs/TEST_LINKS.md), then on for everybody. Open idea: candles that go out with his health (`captainCandles`, works, off).
+
 ## 2026-12-29 (late night) - Claude (Opus 5.6): Keep and speed for the demo, on main
 - **Live in the demo:** the Keep dressed (`keepDress`), its enemies are the Captain's crew (`keepCrew`, new), and the shaft and the passages are dressed too: a ship's bow through the wall over the Landing.
 - **Hiccups on Halfstorm:** four causes in game code gone (grass, camps, new creatures, the health bar). In my walk pictures over 25 ms went from 43 to 11 with the cliffs, from 19 to 8 without. The cliffs were not the cause. docs/CODE_MAP.md, "Hiccups on Halfstorm". New finders: tools/speed/spikes.mjs, cost.mjs.
