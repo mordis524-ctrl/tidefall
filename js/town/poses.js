@@ -4,7 +4,7 @@
 const D = Math.PI / 180, S = Math.sin;
 const arm = (bend, B, side, fwd, out, elbow = 0, k = 1) => { const i = side === 'l' ? 0 : 1, m = i ? -1 : 1; if (out) bend(B.arms[i], 0, 0, 1, m * out * D * k); if (fwd) bend(B.arms[i], 1, 0, 0, -fwd * D * k); if (elbow) bend(B.arms[i + 2], 1, 0, 0, -elbow * D * k); };
 export const POSES = {
-  sit(b, B, t, k) { for (const i of [0, 1]) { b(B.legs[i], 1, 0, 0, -84 * D * k); b(B.arms[i + 4], 1, 0, 0, 82 * D * k); } arm(b, B, 'l', 34, -4, 42, k); arm(b, B, 'r', 34, -4, 42, k); },
+  sit(b, B, t, k) { for (const i of [0, 1]) { b(B.legs[i], 1, 0, 0, -84 * D * k); b(B.arms[i + 4], 1, 0, 0, 82 * D * k); } arm(b, B, 'l', 14, -2, 32, k); arm(b, B, 'r', 14, -2, 32, k); /* hands on his lap (Dec 29: they hung in the air) */ },
   eat(b, B, t, k) { POSES.sit(b, B, t, k); const u = Math.max(0, S(t * .9)) ** 3; arm(b, B, 'r', 30 * u, 0, 62 * u, k); b(B.head, 1, 0, 0, 8 * D * k); },
   // elbow bent beside him, forearm up, palm to whoever he waves at: only forearm and hand rock, the hand a little late (the owner, Dec 29: the straight arm looked like a car door)
   wave(b, B, t, k) { const up = B.arms[1], fore = B.arms[3], hand = B.arms[7], r = S(t * 8), late = S(t * 8 - .7); b.aim(up, fore, -.72, -.58, .38, k); b.aim(fore, hand, -.27 + .28 * r, 1, .26, k); b.palm(fore, hand, .5 * k); b.palm(hand, hand, k); b.aim(hand, hand.getObjectByName('middle_01_r'), -.23 + .42 * late, 1, .10, k); b(B.head, 0, 0, 1, 3 * D * k); },

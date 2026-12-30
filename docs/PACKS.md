@@ -71,7 +71,7 @@ ChatGPT's sculpt, Dec 27 (his file: branch `chat-upload-furniture`, folder inbox
 - Made by `node tools/atelier/packs/pack.mjs furniture <his folder> <node_modules folder>`. Test: tools/open/tavern.mjs, switch `tavernRoom`.
 
 ## The new townsman (use this one)
-The owner's Meshy model from his Flow picture, Dec 29 (original: branch `originals`, people/townsman_v2/). **On main, off (switch `newTownsmen`), waiting for the owner's test.** One body, many townspeople: 831 KB for all of them together, about 13,000 triangles dressed (up to 14,000 with hat and beard), 3,000 from 15 m on. **8.7 out of 10, scored beside Nolan and Nell in Hoist** (9 from the game's distance, 8.3 face to face).
+The owner's Meshy model from his Flow picture, Dec 29 (original: branch `originals`, people/townsman_v2/). **In the village for everybody since Dec 29 (`newFolk`).** The test row `newTownsmen` stays off. One body, many townspeople: 831 KB for all of them together, about 13,000 triangles dressed (up to 14,000 with hat and beard), 3,000 from 15 m on. **8.7 out of 10, scored beside Nolan and Nell in Hoist** (9 from the game's distance, 8.3 face to face).
 - **A new townsman = one more line** in `townsman2.sets`, js/data/packPeople.js: what he wears, his colors, `face` (jaw, nose, chin, width), `size`, `broad`, `how` (stoop, pace, arms crossed). In a town: `look: 'townsman2', set: 1`. All moves and all poses of js/town/poses.js fit, he has the bones of the pack people.
 - **To wear:** `hair`, `hairFlip`, `hairBack`, `hairShort`, or no hair (short hair is painted on his skull, that is what goes under a hat). `beard`, `longBeard`, `mustache`: made out of his own jaw, so they always fit. `strawHat`, `watchCap`, `flatCap`, `scarf`, `apron`: the first townsman's, made smaller.
 - **Left out:** the first townsman's hair and beards (too rough beside this face).
@@ -82,14 +82,14 @@ The owner's Meshy model from his Flow picture, Dec 29 (original: branch `origina
 - **Made again with:** tools/atelier/packs/townsman2.py (paint: townsman2_paint.py), then townsman2.mjs.
 
 ## The townswoman (use this one)
-The owner's Meshy model from his Flow picture, Dec 29 (original: branch `originals`, people/townswoman/). **On main, off (switch `newTownswomen`), waiting for the owner's test.** One body, many townswomen, 1.68 m: 840 KB for all of them together, 12,000 to 18,000 triangles dressed (loose hair, vest, skirt and apron is the most), 3,500 from 15 m on. **8.6 out of 10, scored by Claude beside the townsmen, Nolan and Nell in Hoist** (9 from the game's distance, 8.3 face to face). No blind second scorer yet.
+The owner's Meshy model from his Flow picture, Dec 29 (original: branch `originals`, people/townswoman/). **In the village for everybody since Dec 29 (`newFolk`).** The test row `newTownswomen` stays off. One body, many townswomen, 1.68 m: 840 KB for all of them together, 12,000 to 18,000 triangles dressed (loose hair, vest, skirt and apron is the most), 3,500 from 15 m on. **8.6 out of 10, scored by Claude beside the townsmen, Nolan and Nell in Hoist** (9 from the game's distance, 8.3 face to face). No blind second scorer yet.
 - **A new townswoman = one more line** in `townswoman.sets`, js/data/packPeople.js, as for the townsman. In a town: `look: 'townswoman', set: 1` to `4` (market seller, net mender, baker, older woman; 0 = as she was modeled). Same bones and moves, all poses of js/town/poses.js, Nell's paint by `cast: true`.
 - **Hair (one of them):** `hair` (her own low bun), `hairLoose` (to the shoulders, a twisted strand around the back), `hairBraid` (over her left shoulder), `hairHigh` (bun on the crown).
 - **Clothes:** `shirtIn`, or `vest` with `laces` (never both: under a vest that piece of shirt is gone). `pants`, or `skirt` with `stockings`. `belt`, or `apron` (has its own band and bow), `bib` only with `apron`. `shawl` over `shirtIn`. With skirt and belt give `trousers` the skirt's color, the loops on the belt are painted with it.
-- **The skirt has four bones of its own** (`x_skirt_f`, `_b`, `_l`, `_r`), turned in js/packs/people.js `skirt`: it hangs straight, swings a little, and gives way before a leg reaches the cloth. Any new body with these four bones gets it for free.
+- **The skirt has eight bones of its own** (`x_skirt_f`, `_b`, `_l`, `_r`, and the same with a `2` from the knees down), turned in js/packs/people.js `skirt`: it hangs straight, swings a little, gives way before a leg reaches the cloth, and lies on her lap when she sits. Any new body with these bones gets it for free. Numbers: `SWING`.
 - **She blinks with real lids** (`x_lids`), her mouth is cut open, her brows are raised pieces with a bone.
 - **Mended on Meshy's model:** two holes in the forehead, white of the eye on the lower lids, wisps painted on cheek and ears.
-- **Weak:** one young face for everybody, so the older woman lives from gray hair, stoop and shawl. Loose hair is stiff and its locks look like cords up close. Crossed arms pull the shawl, let her stand with `idle: 'stand'`. Sitting in a skirt has not been looked at. No children, nobody fat.
+- **Weak:** one young face for everybody, so the older woman lives from gray hair, stoop and shawl. Loose hair is stiff and its locks look like cords up close. Crossed arms pull the shawl, let her stand with `idle: 'stand'`. No children, nobody fat.
 - **Test:** `newTownswomen` in Hoist (js/looks/townShow.js), key 9 = stand, talk, wave, walk. By script: tools/open/townswomen.mjs.
 - **Made again with:** tools/atelier/packs/townswoman.py (paint: townswoman_paint.py), then townsman2.mjs with `townswoman` at the end.
 
@@ -99,7 +99,8 @@ ChatGPT's sculpt from the owner's Flow picture, Dec 29 (original: branch `origin
 - **He blinks, and his mouth moves while he talks,** by himself (js/packs/people.js `alive`). Bones for it: x_eyes, x_mouth, x_jaw, x_nose, x_brow. Everything else is the skeleton of the pack people, fingers too.
 - **Mended on the sculpt:** collar close to the neck, collar points on the vest, no collar under the scarf, a chin, all strands of the swept hair new, tighter belt without a vest, no skin under clothes.
 - **Weak:** everybody has a patch on the same knee. No women, no children, nobody fat. One beard shape in two lengths.
-- **Sitting:** js/town/bodies.js puts everybody about 35 cm too high over a 50 cm seat (the pack people too, measured Dec 29). The test page works around it. Not mended: the village is live, waits for the owner's word.
+- **Sitting: mended Dec 29.** js/town/bodies.js sinks everybody by his own hip height. Skirts work sitting down too. Seats: benches and stools .5 m, bar stools .8 m (`y` in js/data/town/hoist.js).
+- **In the village since Dec 29, his yes (`newFolk`, on for everybody; before: `&old=newFolk`):** `FOLK` in js/data/packPeople.js says who gets which, `OWN` gives one person by name his own look (Curt). No child yet. Look at all of them: tools/open/villagers.mjs (in rows) and tools/open/villagersHome.mjs (at their places, by the hour).
 - **Made again with:** tools/atelier/packs/townsman.py, then townsman.mjs.
 
 ## Using a piece

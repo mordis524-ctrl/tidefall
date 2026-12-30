@@ -1,6 +1,6 @@
-# The new Orren (switch `newOrren`, off)
+# The new Orren (switch `newOrren`, on in the demo since Dec 29, off elsewhere)
 The castle's guardian on Halfstorm, level 30, in the owner's Meshy body (Dec 27): a dark royal guard without legs, a real birdcage in his chest with a stolen morning in it, two swords. **No clock anywhere** (Clockmane is the clock). Place, level, health, damage, story and loot are the old ones (js/data/duskGuardian.js). The old Orren stays as he is; js/data/orrenNow.js picks one of the two.
-**The owner's test, Dec 29, 10:58 pm: "That fight was absolutely crazy and amazing. Very good job ... that felt fun."** The fight is approved as it is. The switch stays off in the demo until he says so.
+**The owner's test, Dec 29, 10:58 pm: "That fight was absolutely crazy and amazing. Very good job ... that felt fun."** The fight is approved as it is. **On in the demo by his word, Dec 29, 11:24 pm** (`ASKED` in js/data/evershore.js; `&old=newOrren` brings the old one back).
 **His wish, not built:** places where more potions can drop, for people who aren't as good at the game. He expects the new class system (better ultimates, healing) to help too. Today nothing drops a potion during this fight. Claude's idea, 8 of 10, waits for his yes: one potion each time he changes phase, two per fight.
 **To play:** https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=30&new=nearAll,packHits,lowBlade,nolan,swordHold,softCliffs,newScreens,stillWater,newBellwake,newOrren&noarrival&spot=castle&fps (you stand in front of him, press "Wake him"). Only his body: orren-new-test.html
 

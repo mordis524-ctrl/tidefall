@@ -106,6 +106,7 @@ def make(name, W, layers, seed, blades, far=False, back=1.0):
                         u = i / k * 2 - 1; x = c + u * w; e = max(0, 1 - u * u) ** .5; o0 = out(max(-W / 2, min(W / 2, x)), z - .1, l, .95); o1 = out(max(-W / 2, min(W / 2, x)), z + .3, l + 1, .5); drop = (.16 + .30 * abs(math.sin(x * 2.9 + ph)) ** .7 + .14 * n3(x * 2.1, seed, 2)) * e
                         for y, zz in ((-(o1 - .25), .34 * e + .02), (-(o0 * .5 + o1 * .5), .36 * e), (-(o0 + .16 * e), .20 * e), (-(o0 + .27 * e), -.02 * e), (-(o0 + .22 * e), -drop)): Q.append(Vector((x, y, z + zz)))
                     TUFTS.append((Q, 5, k, r2))
+                if soft and not PALE: TUFTS.clear(); continue          # the owner, Dec 29: they stood out of the wall like flat green slabs. Bare rock, the turf stays on top. The dice above are thrown all the same, so every column stays as it was
                 if far: Q = [Q[i * 4 + q] for i in (0, 2, 5, 7) for q in (0, 2, 3)]          # the dice above are thrown all the same, so near and far stay alike
                 rw, k = (3, 3) if far else (5, k)
                 b0 = [(i * rw + q, i * rw + q + 1, (i + 1) * rw + q + 1, (i + 1) * rw + q) for i in range(k) for q in range(rw - 1)]; me = bpy.data.meshes.new('t'); me.from_pydata(Q, [], b0); me.update(); nn = [v.normal.copy() for v in me.vertices]

@@ -2,6 +2,7 @@
 // main.js calls: maybe(e) after a wave spawn, blocks(e) / afterHit(e) in damageEnemy, onHitPlayer(e, dmg) when an
 // enemy's hit lands, onKill(e), update(dt, t) every frame, clear() when a run resets.
 // Game rules (traits, health, splitting, fire damage) live here next to the looks; all state sits on the enemy (e.elite).
+import { heightOn } from './land/lift.js';
 import * as THREE from 'three';
 import { ELITE_RULES as K, ELITE_TRAITS as TRAITS, ELITE_TITLES, TRAIT_ORDER } from './data/elites.js';
 import { MODELS } from './models.js';
@@ -222,7 +223,8 @@ export function createElites(ctx) {
       const pulse = .5 + .5 * Math.sin(t * 2.4 + el.ph), h = heightOf(e) * Math.min(1, e.spawn);
       el.glow.material.opacity = .42 + .38 * pulse;
       el.glow.scale.setScalar(h * (1.5 + .3 * pulse) + .01);
-      el.glow.position.set(e.g.position.x + camDir.x * h * .45, e.g.position.y + h * .55, e.g.position.z + camDir.z * h * .45);
+      const gx = e.g.position.x + camDir.x * h * .45, gz = e.g.position.z + camDir.z * h * .45;
+      el.glow.position.set(gx, e.g.position.y + h * .55 + heightOn(e.g.position.x, e.g.position.z) - heightOn(gx, gz), gz);          // LAND: it stands as high as HE does. Behind him the ground may be the top of a cliff: there it hung over him like a fireball (the owner, Dec 29)
       el.ring.material.opacity = .3 + .35 * pulse; el.ring.rotation.y += dt * .6;
       if (el.bubble) { const u = el.bubble.material.uniforms.a; u.value += (.55 + .1 * pulse - u.value) * Math.min(1, dt * 4); }
       if (el.traits.includes('molten')) {
