@@ -40,7 +40,32 @@ After that: the voice, sound (water, wind, the roar and the boom, Flow's own sou
 - **The whole opening keeps the look of shot 1.** Nothing fancier.
 - Leave small details in the pictures as they are, they are there on purpose.
 
-## The flood (shot 6): one video with a START and an END picture
+## The flood (shot 6): NEW PLAN, Dec 30, 0:28 am. This replaces everything under "older plan"
+**He says pictures he puts into Flow don't show up at the moment, so prompts must work without a reference picture, and he wants only ONE picture for this shot,** with a much bigger crater and explosion. He has the prompt below. If the new picture is better than pictures/6_broken_start.png, it takes its place.
+Pictures that Flow made itself are still in his Flow project: he can pick them there as the Start picture, without an upload.
+Then one video prompt from that picture: the wave comes in, the cracks and the crater fill, the water rises and gets still, only the high pieces are left as islands. No end picture, so write out exactly how it has to look in the last second. If the end isn't clear enough as islands, cut to shot 7 while the water still rises. Shot 7 (sunrise, islands) then needs a picture of its own.
+
+```
+A wide 16:9 picture in a soft, hand-painted fantasy style, like a painted background from a beautiful anime adventure movie. Soft painted edges, rich colors, no dark outlines. It is NOT realistic and NOT a photo.
+
+We look down from very high in the sky at a huge fantasy land at night, a few seconds after a gigantic meteor hit it. A long row of snowy mountains stands in the middle of the horizon, far away.
+
+In the middle of the picture is one GIGANTIC round crater. It is enormous: it takes up almost half of the width of the picture. A whole city would look tiny inside it. The crater is very deep, with steep, broken walls of dark brown and pink rock, and its bottom glows bright orange and white-hot like melted rock. A tall column of fire, glowing dust and dark smoke rises out of the crater, high up into the sky. Huge chunks of rock and earth, some with grass and trees still on them, have been thrown up and hang in the air around the crater, with burning orange sparks between them. A wide ring of dust rushes away from the crater across the ground in every direction.
+
+The land around the crater is completely shattered, like broken glass. Very wide, very deep black cracks run from the crater in every direction, all the way to the edges of the picture and back to the mountains. Orange light glows deep down inside the cracks. The cracks cut the whole land into many big, separate pieces with steep, broken cliffs. Some pieces are pushed up high, some have sunk deep, and many are tilted. There are wide gaps between all the pieces, and no two pieces are connected.
+
+On top of the pieces, we still see bright green grass, light tan dirt roads that end at the edge of a cliff, and patches of round, puffy trees in pink, orange, purple and teal. Trees near the crater are knocked over, pointing away from it. A blue river is broken into pieces, and its water falls over the cliffs into the cracks.
+
+In the front on the left and in the front on the right stand two small walled cities with cream stone walls and teal roofs. Both are dark, with no lights in the windows. Their walls are cracked, and some of their towers have fallen. A deep crack splits the city on the right in half.
+
+Far away on the horizon, to the left and to the right of the mountains, a giant, dark blue ocean wave with a white top is coming toward the broken land. It stretches across the whole horizon.
+
+The sky is dark purple and gray with heavy smoke clouds, lit orange from below by the crater. Orange light from the crater shines on the cliffs, the trees and the city walls.
+
+The feeling is enormous, terrifying and beautiful, like the end of the world. No meteor in the sky, no people, no animals, no ships, no lighthouse, no moon, no islands in the sky, no text, no logo, no border.
+```
+
+### Older plan (start and end picture)
 **Start picture, done:** pictures/6_broken_start.png (Dec 30, 9 as a picture). His worry: "not sure if this is enough". Right: it still looks like one land with a flood, all three cities are whole. So it is only the start. The end picture has to show the islands.
 
 **End picture: he has the prompt below and brings the picture to the new chat.** Save it as pictures/6_islands_end.png. Reference for it: the start picture. If it sits a little differently than the start picture (mountains, camera), shift and scale it here until they match before he uses it, and send him the corrected one.
