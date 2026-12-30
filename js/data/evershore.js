@@ -14,13 +14,13 @@ export const DEMO = {
 };
 // Which switches it turns on (js/data/newLooks.js). The ones he was asked about have a line of their own: true = in the demo
 export const IN = ['nearAll', 'packHits', 'newBellwake', 'villageRaid', 'hoist', 'hoistPieces', 'newKeep', 'abilityUnlocks', 'mistraluneNear' /* his finer body: he is 15 m tall now */];
-export const ASKED = { newScreens: true, stillWater: true, lowBlade: true, freeSounds: true, keepDress: true, keepCrew: true, tessAtGate: true /* Dec 29, 3:33 pm */, cleanFalls: true /* Dec 29, 5:58 pm */,
+export const ASKED = { newScreens: true, stillWater: true, lowBlade: true, freeSounds: true, keepDress: true, keepCrew: true, tessAtGate: true /* Dec 29, 3:33 pm */, cleanFalls: true /* Dec 29, 5:58 pm */, homeStart: true /* Dec 30, 3:37 pm */,
   newOrren: true /* Dec 29, 11:24 pm: "put the new Orren in the demo" */,
   newCaptain: true, nolan: true, swordHold: true, softCliffs: true /* Dec 29, 5:41 pm: "turn everything on that we have waiting for approval" */,
   giantSwings: true, castLook: true, newFolk: true /* Dec 29, 11:07 pm: "go on all of those things" */,
   dashFeel: true /* Dec 30, 0:11 am: "All of it feels good. Please let it go live" */ };          // the owner said yes to all of them, Dec 28 to 30
 
-// ---------- Nolan's island comes first (switch `homeStart`, off until the owner's yes; code: js/evershore/home.js) ----------
+// ---------- Nolan's island comes first (switch `homeStart`, on since Dec 30, off with &old=homeStart; code: js/evershore/home.js) ----------
 // place = how it stands among the demo's places while the switch is on. note = the line in the corner. boat = the stand-in at the big beach (meters, x east, z south; deg 0 = its bow points out to sea,
 // lean = its bow lies lower, in the water), use = where one stands to take it. [10, 50] on that beach stays free for whoever washes up. It goes one way
 export const HOME = {

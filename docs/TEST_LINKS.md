@@ -13,10 +13,10 @@ A page of its own, no password. J = a soul joins, M = 6 memories more. `&fps` sh
 | **40 souls** | https://mordis524-ctrl.github.io/tidefall/soul-board-test.html?souls=40&fps | Can you still read it? FPS? | 8.8 | |
 
 ## The demo begins on Nolan's island (Dec 30, midday), newest
-Switch `homeStart`, off. Heroes you already have stay where they are, so make a new one.
+On in the demo since Dec 30, 4 pm, his word; he looks at it when he plays the whole demo. Heroes you already have stay where they are, so make a new one.
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|
-| **New Hero, down to the big beach, take the boat, arrive at the pier** | https://mordis524-ctrl.github.io/tidefall/?evershore&new=homeStart&fps | 1. Did you find the boat without help? 2. Does the trip to Halfstorm feel right? 3. FPS on the island? | works by script | |
+| **New Hero, down to the big beach, take the boat, arrive at the pier** | https://mordis524-ctrl.github.io/tidefall/?evershore&fps | 1. Did you find the boat without help? 2. Does the trip to Halfstorm feel right? 3. FPS on the island? | works by script | |
 
 ## The new Table Boy, Cook and Harpooner (Dec 30, night), newest
 Live since Dec 30, his yes, in the demo too. Before: add `&old=newCrew`. Belongs to the new Hauler.
