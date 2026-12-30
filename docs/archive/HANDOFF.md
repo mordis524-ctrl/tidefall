@@ -2,6 +2,56 @@
 
 Search this file, never read it whole. Newest on top.
 
+## 2026-12-29 (night) - Claude (Opus 5.6): Hoist after his first walk through it, on main, live for everybody who can get there
+- **Mended:** the drawn cliffs were not solid (932 spots half a meter wide where one walked into rock, then through the earth). Now they are, and past the end of the village there is no way, on foot or in the air, the harbor too (js/land/hoist/edge.js). Whoever still gets out is put back where he last stood. One can jump on the jetties (one always ended in the water).
+- **New:** roofs one stands on, runs over and jumps off (js/land/roofs.js, any land); real doors with lit lanterns = one can go in (js/house/doors.js, every furnished room); eleven cliffs moved out of houses (tools/open/hoistRock.mjs); boathouse and forge apart, red rope at the stairs; boats 35 cm higher; Tess sits on a box; people outside aren't drawn while he is in a house; furniture under 1.75 m never disappears; "Click to look around" small at the bottom.
+- **Checked:** tools/open/hoistWalls.mjs, 830 runs and jumps, day, night and `softCliffs`: 0 wrong. check-town, hoistPieces, the demo's parts new, raid, hoist, keep, home. built.mjs says 4, all the Bag's, as before.
+- **Not checked:** a person playing, a controller, real FPS.
+- **Next:** he walks it (docs/TEST_LINKS.md). Then new townspeople that fit the look, once Nolan is final: 4 or 5 mixed bodies plus one each for Marge, Tess and the like.
+
+## 2026-12-29 (night) - Claude (Opus 5.6): his cutscene and the 7 fixes for the attack on Halfstorm's village, on main
+- **His go:** all 7 points of cutscenes/village-attack/JOB.md (branch `originals`). Live in the demo, switch `villageRaid`. docs/NEWBELLWAKE.md, "The attack on the village".
+- **Cutscene:** assets/video/halfstorm-raid.mp4, played by js/land/newvale/raid/clip.js (fits any place). Once per hero, hold Space or X to skip, stands still in the pause menu, follows the Sound setting.
+- **Sliding feet, the real cause:** the crew's walking clips run the wrong way round, the standing foot goes forward. Now played backward, at exactly the speed he walks (`steps` in js/data/raiders.js). **Worth checking on ChatGPT's other creatures.**
+- **Fight:** each group comes up close to the shore. One Hauler: nothing hurts him (`e.proof` in js/game/combat.js) until he has Tess. Cook softer. Up to 45 s between groups at level 5 and below. No glowing eyes, foam, footprints, drops.
+- **Found and fixed:** a Table Boy could stand behind a barricade for ever.
+- **Checked by script:** three whole fights (levels 4 and 5, 120 to 124 s, never fell), the demo from the pier to the end of the attack (149 s), skip, pause, losing, no video. Built too late: 0.
+- **Not checked:** a person, a controller, real FPS. In quick turns the Table Boys' feet still slip a little.
+- **Next:** his playtest. Then a new Meshy model for the Hauler (Claude rigs it) and the zombie walk.
+
+## 2026-12-29 - Claude (Opus 5.6): the writing rules, docs/WRITING.md, on main
+- **What:** his deep dive on how people talk in film, TV and games: 12 hard rules, a checklist, where each came from. Law for every line, quest and scene.
+- **New tool:** `node tools/quests/voice.mjs [scene or person]` marks chopped lines, punch lines at the end and other habits. 62 of 151 lines on Halfstorm and in Hoist had a mark. It only counts, so read the line out loud too.
+- **In the game:** the mill quest, new from start to end, with his yes. Curt stands at the bottom of the castle road now, 50 m below Orren, beside fallen rocks that hide the mill (`FALLEN` in js/data/land/newvale/things.js), and warns people not to go up. His first line is new, the owner hasn't heard it before it went in.
+- **Next:** the rest of Gus's quest, The Night After, A Place Set for Company, Please Don't Vote for Me, one at a time, each read by him first. **Trudy's scene is his own words, don't touch it.** Then a book of quest ideas: docs/QUEST_IDEAS.md (his wish, Dec 29).
+- **Checked:** the quest checker, Curt's new place in the game with pictures. **Not checked:** the whole mill quest played by a person.
+- **Weak:** hardly any source from the writers of Xenoblade, Tales or The Elder Scrolls themselves.
+
+## 2026-12-28 (late night) - Claude (Opus 5.6): eleven fixes from his demo playtest, on main
+- **Done:** docs/EVERSHORE.md, "After his playtest", says what and where. Skull for bosses, Mistralune 15 m tall, Brasscap's rings, slower levels, tougher enemies, dogs only by the castle, solid fallen trees, no outlines on villagers, the stand off the road, Ike waves.
+- **Everywhere, not only in the demo:** the skull, villagers without outlines. On Halfstorm without the demo's switch: Mistralune's size (old body), Brasscap, the dogs. **Only in the demo:** levels and tougher enemies.
+- **Checked by script:** the whole demo with a new hero, pier to thank-you, both bosses; the attack 179 to 191 s, never fell, level 5 after it. All five village quests begin. Long Rumble: one blow standing still, none for whoever steps in or walks away. 156 looks at Brasscap in the ground: never hurt. 56 runs and jumps at fallen trees: never inside. Mistralune's walk: nearest leaf 6.9 m.
+- **Weak:** built.mjs says 6 instead of 4 in the demo (the hero's line when the camera is very close, in the forest). Four are the Bag's, see the board.
+- **Not checked:** a person playing, a controller, real FPS.
+- **Next:** the deep dive on how good games write dialogue, then Curt and every village quest (docs/EVERSHORE.md). Gus and Bev are in.
+
+## 2026-12-28 (11 pm) - Claude (Opus 5.6): the soul fight has a clean screen, soul flames and lessons that pause, on main, behind `soulDemo`
+- **His words:** "way messy, too much stuff". Gone: the cross, the words, the big L1 + R1. Left: three abilities with his soul flames; Nell and Wick with their health and a flame in their own color that fills = the ultimate; his own health, thin. Only during a fight.
+- **Soul flames** (were gems): Late Cut 1, Breaker 2, Hanging Blades 3. A fourth one floats in the arena after the crabs. The two dear ones hit harder.
+- **Lessons:** Nell tells four short tips, the game stands still, each waits until he has done it. **Orders:** up attack, down help, left get back, potion right; his line stands on the screen until he has a voice.
+- **New for the demo too:** Controls in the pause menu (js/ui/controlsPage.js, `evershore` and `soulDemo`).
+- **Corrected by the owner: not every soul is someone who drowned.** Story document and docs/SOUL_DEMO.md.
+- **Checked:** tools/souls/rules.mjs, check.mjs, bot.mjs (88 to 96 s a fight, before 75 to 86), pretend controller, `?evershore` starts, plain game unchanged. **Not checked:** a real controller, real FPS, a person.
+- **Next:** his answers. Then his voice for the orders, a short scene for one ultimate. **Souls aren't in the Evershore demo itself yet,** only in the arena.
+
+## 2026-12-28 (10:45 pm) - Claude (Opus 5.6): his 8 small pieces stand in Hoist, on main, ON in the demo (`hoistPieces`)
+- **New:** ChatGPT's wheel, rope basket, three stalls and flower tubs in place of the stand-ins, 14 MB down to 1. Base stands, Turn goes around with the street, the crew walks right behind the handles. The loud blue and the reds of the stalls sit closer to the village. docs/HOIST.md, "His small pieces". Back: `&old=hoistPieces`.
+- **Checked:** tools/open/hoistPieces.mjs (240 pushes and jumps against stalls, tubs and wheel, nobody inside or stuck; street up and down), tools/check-town.mjs, the demo with a new hero from the pier until Tess has told about Hank. Market: 256 drawings instead of 252, 2% more triangles.
+- **Not checked:** real FPS (his number), the Keep and the way home (nothing changed there), the separate copy.
+- **Weak:** one walks through the wheel's handles; Patty's window boxes are still cubes.
+- **Found, not mine:** opening the Bag builds 4 effects in play (`built.mjs`), with and without the pieces. Written on the board for the Still water chat.
+- **Next:** he walks through the town (docs/TEST_LINKS.md). After the demo: his Tavern, General Store and Forge.
+
 ## 2026-12-28 (night) - Claude (Opus 5.6): cliffs with real shape, and the new Keep's halls dressed, on main, both off (`softCliffs`, `keepDress`)
 - **New:** the pieces of cliff of Halfstorm, Hoist and the Dandledown sculpted anew, with new paint and softer feet (docs/SOFT_CLIFFS.md). The Keep's halls: lit windows, puddles, kelp, coral, chests, one big thing for each hall (docs/NEWKEEP.md, "The halls dressed"). Enemies, bosses and doors untouched.
 - **Checked by script:** the whole demo with both on, both bosses, to the thank-you. Halfstorm's roads and jumps. Built too late 0 in all four places. Rock in his body in 161 pictures of the push test (385 before), camera 163 (182 before). Keep: both walks, no holes.

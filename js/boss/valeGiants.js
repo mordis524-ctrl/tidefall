@@ -24,14 +24,20 @@ function stride(e,pos,x,z,step){
   return true;
 }
 // Is (dx, dz) from the middle of the mark inside it?
-export const caught=(m,dx,dz)=>{const d=Math.hypot(dx,dz);return d<=m.r&&d>=(m.inner||0);};
+// face = the way a swing goes (shape 'cone', half = degrees to each side)
+export const caught=(m,dx,dz,face=0)=>{const d=Math.hypot(dx,dz);if(d>m.r||d<(m.inner||0))return false;if(m.shape!=='cone'||d<.8)return true;const a=Math.atan2(dx,dz)-face;return Math.abs(Math.atan2(Math.sin(a),Math.cos(a)))<=m.half*Math.PI/180;};
 
 // Painted warnings on the ground. Each one fills up over its wind-up, then lands once.
 function marks(env){
-  const live=[],big=NEW.giantBlows&&env.look;   // GIANTS: the shared boss warning, and what comes out of the ground or the sky
+  const live=[],big=NEW.giantBlows&&env.look,RAD=Math.PI/180;   // GIANTS: the shared boss warning, and what comes out of the ground or the sky
   // t = seconds since the move began (a dive has started already) · more = settings for this one time
   function grand(spec,move,x,z,land,more){
     const at=new T.Vector3(x,0,z),mark={position:at,done:false},blow={position:at,done:false},w=move.wind;
+    if(move.shape==='cone'){   // SWINGS
+      env.look(spec.warn,{origin:at,actor:mark,facing:move.face,overrides:{shape:'cone',length:move.r,radius:move.r,span:2*move.half*RAD,duration:w+.05}});
+      env.look(move.look,{origin:at,actor:blow,facing:move.face,overrides:{radius:move.r,half:move.half*RAD,way:move.side,hit:w,duration:w+1.3}});
+      live.push({move,x,z,land,age:0,mark,blow,also:[]});return live.at(-1);
+    }
     env.look(spec.warn,{origin:at,actor:mark,overrides:{shape:move.inner?'ring':'circle',radius:move.r,innerRadius:move.inner||0,duration:w+.05}});
     env.look(move.look,{origin:at,actor:blow,overrides:{radius:move.r,inner:move.inner||0,hit:w,duration:w+move.after,...move.size,...more}});
     live.push({move,x,z,land,age:0,mark,blow,also:[]});return live.at(-1);
@@ -58,7 +64,7 @@ function marks(env){
     for(let i=live.length-1;i>=0;i--){
       const m=live[i];m.age+=dt;
       if(m.fill)m.fill.material.opacity=.2+.45*Math.min(1,m.age/m.move.wind);else if(m.move.hum&&m.age>m.move.wind*.45)env.shake(m.move.hum);
-      if(m.mark&&!m.rung&&m.age>=m.move.wind-(m.move.sound[2]||0)){m.rung=true;env.sfx(m.move.sound[1]);}
+      if(m.mark&&!m.rung&&m.move.sound&&m.age>=m.move.wind-(m.move.sound[2]||0)){m.rung=true;env.sfx(m.move.sound[1]);}
       if(m.age<m.move.wind)continue;
       live.splice(i,1);drop(m);m.land(m);
     }
@@ -71,6 +77,7 @@ function marks(env){
 // VALELIFE: own = the rules of another land (js/boss/halfstormGiants.js): { safe, firm, round(spec, dt) = the next spot of his walk, leash }. spec.waits = he never starts it
 export function patrolBrain(env,e,spec,time,own=null){
   const safeAt=own?own.safe:safe,firmAt=own?own.firm:firm;let home=null;const base=()=>home||spec.at;
+  const B=spec.basic&&env.look&&NEW.giantBlows?spec.basic:null,bs=()=>fury?{...B,...B.fury}:B;let left=0,lap=0,side=0,late=0,lunge=null;   // SWINGS: swings still to come before his next big move · how many strings so far · which side is next · how long he has been walking after somebody
   let state='roam',seen=0,wait=G.grace,turn=0,busy=0,queue=[],fury=false,dive=null;
   const warn=marks(env);
   const hero=()=>env.player.position;
@@ -82,7 +89,7 @@ export function patrolBrain(env,e,spec,time,own=null){
     for(const off of [0,.45,-.45,.9,-.9,1.35,-1.35]){const a=to+off*bend,X=pos.x+Math.sin(a)*far,Z=pos.z+Math.cos(a)*far,r=own.roomAt(X,Z);if(r<spec.room&&r<=now)continue;if(off<0)bend=-bend;pos.x+=Math.sin(a)*s;pos.z+=Math.cos(a)*s;e.face=e.face===undefined?a:e.face+Math.max(-.05,Math.min(.05,Math.atan2(Math.sin(a-e.face),Math.cos(a-e.face))));return true;}
     return false;
   }
-  function calm(){cue(e,null);e.roar=0;warn.clear();queue=[];busy=0;dive=null;e.lift=0;e.gone=false;env.bar(null);}
+  function calm(){left=lap=side=0;late=0;lunge=null;cue(e,null);e.roar=0;warn.clear();queue=[];busy=0;dive=null;e.lift=0;e.gone=false;env.bar(null);}
   function leave(){state='home';bend=1;seen=0;calm();env.toast(spec.name+' loses interest');}
   let stars=0;
   function strike(move,x,z){
@@ -92,7 +99,7 @@ export function patrolBrain(env,e,spec,time,own=null){
       if(e.dead)return;
       const h=hero();if(!m.mark)env.sfx('reveal1');env.shake(m.mark?move.shake:.3);e.swing=.38;
       if(move.dive){dive=null;e.lift=0;e.gone=false;}
-      if(caught(move,h.x-m.x,h.z-m.z)&&!env.st.jump&&!env.st.dodge)env.hurt(Math.round(e.def.dmg*move.hit));
+      if(caught(move,h.x-m.x,h.z-m.z,move.face)&&!env.st.jump&&!env.st.dodge)env.hurt(Math.round(e.def.dmg*move.hit));
     },spec,more);
   }
   function start(move,pos){
@@ -114,6 +121,13 @@ export function patrolBrain(env,e,spec,time,own=null){
     strike(move,h.x,h.z);
     for(let i=1;i<n;i++)queue.push({at:i*move.gap,move});
   }
+  // SWINGS: one plain blow. No name on the screen, a softer sound, and he strikes where the hero stood when it was painted
+  function swing(pos,q){
+    const h=hero(),face=Math.atan2(h.x-pos.x,h.z-pos.z),i=side++%2,wind=q.again&&late<0?q.again:q.wind;
+    e.face=face;env.sfx(q.sound);cue(e,q.clips[i],wind);busy=wind+.22;late=-1;
+    const s=Math.max(0,Math.min(q.step||0,Math.hypot(h.x-pos.x,h.z-pos.z)-2.3)),[x,z]=s?firmAt(pos.x+Math.sin(face)*s,pos.z+Math.cos(face)*s,pos.x,pos.z):[pos.x,pos.z];lunge=s?{x,z,v:s/(wind*.6)}:null;   // the step: he is there well before the blow, and the blow is painted from there
+    strike({name:q.clips[i],shape:'cone',face,side:q.way[i],r:q.r,half:q.half,wind,hit:q.hit,look:q.look,shake:q.shake,sound:['',q.sound+'Lands']},x,z);
+  }
   function think(pos,dt){
     const h=hero(),d=Math.hypot(h.x-pos.x,h.z-pos.z);
     const gone=env.st.dead||safeAt(h.x,h.z)||state!=='roam'&&dist(h.x,h.z,base())>(own?spec.leash:G.leash);
@@ -121,7 +135,7 @@ export function patrolBrain(env,e,spec,time,own=null){
       env.bar(e,spec.name,[.5]);
       if(gone){leave();return false;}
       warn.update(dt);
-      if(!fury&&e.hp<=e.max/2){fury=true;turn=0;wait=1.2;env.banner(spec.fury.line);env.sfx('boss');env.shake(.5);if(!busy){enter(e);e.roar=Math.min(e.roar,1.1);}}
+      if(!fury&&e.hp<=e.max/2){fury=true;turn=0;left=0;wait=1.2;env.banner(spec.fury.line);env.sfx('boss');env.shake(.5);if(!busy){enter(e);e.roar=Math.min(e.roar,1.1);}}
       for(let i=queue.length-1;i>=0;i--)if((queue[i].at-=dt)<=0){const q=queue.splice(i,1)[0];strike(q.move,q.x??h.x,q.z??h.z);}
       if(dive){   // down, across, and up under the mark
         const u=Math.min(1,(dive.t+=dt)/dive.wind);
@@ -132,14 +146,18 @@ export function patrolBrain(env,e,spec,time,own=null){
         }else if(u>(e.def.sculpt?.under??.35)){pos.x+=(dive.x-pos.x)*Math.min(1,dt*7);pos.z+=(dive.z-pos.z)*Math.min(1,dt*7);}
         busy-=dt;return true;
       }
-      if(busy>0){busy-=dt;return false;}
+      if(busy>0){busy-=dt;if(lunge&&!stride(e,pos,lunge.x,lunge.z,lunge.v*dt))lunge=null;return !!lunge;}
       e.face=Math.atan2(h.x-pos.x,h.z-pos.z);
       if(e.stun>0)return false;
       wait-=dt;
       if((e.roar-=dt)>0)return false;   // NEW LOOKS: roars before it comes for you
-      if(wait<=0){
+      if(B&&left>0&&wait<=0){   // SWINGS: close enough? then he swings, otherwise he walks after the hero for a moment and goes on to his next big move
+        const q=bs();
+        if(d<q.reach){swing(pos,q);left--;wait=left?q.gap:q.open;return false;}
+        if((late=Math.max(0,late)+dt)>q.chase){left=0;wait=0;}
+      }else if(wait<=0){
         const list=fury?spec.fury.moves:spec.moves,move=list[turn%list.length];
-        if(!move.reach||d<move.reach){turn++;wait=fury?spec.fury.pause:spec.pause;start(move,pos);return false;}
+        if(!move.reach||d<move.reach){turn++;wait=fury?spec.fury.pause:spec.pause;if(B){const q=bs();left=q.many[lap++%q.many.length];wait=q.after;late=0;}start(move,pos);return false;}
         if(wait<-2.2)turn++;   // the hero keeps away from a close-range move: go on to the next one
       }
       if(spec.room){const c=crumbs.at(-1);if(!c||dist(pos.x,pos.z,c)>2)crumbs.push([pos.x,pos.z]);}
@@ -154,7 +172,7 @@ export function patrolBrain(env,e,spec,time,own=null){
     if(!gone&&d<G.notice){
       if(!seen&&!spec.waits){env.toast('Danger · '+spec.name+' · Lv '+spec.level);env.sfx('telegraph');}
       seen+=dt;
-      if(!spec.waits&&d<G.wake||e.hp<e.max-.5){home=own?[pos.x,pos.z]:null;crumbs.length=0;state='fight';wait=G.grace;env.banner(spec.name);env.sfx('boss');e.face=Math.atan2(h.x-pos.x,h.z-pos.z);enter(e);return false;}
+      if(!spec.waits&&d<G.wake||e.hp<e.max-.5){home=own?[pos.x,pos.z]:null;crumbs.length=0;state='fight';wait=G.grace;left=B?1:0;env.banner(spec.name);env.sfx('boss');e.face=Math.atan2(h.x-pos.x,h.z-pos.z);enter(e);return false;}
     }else seen=0;
     if(own)return own.round(e,pos,spec,dt);return stride(e,pos,...patrol(spec,time()),dt*1.62);
   }

@@ -43,6 +43,12 @@
    "seconds": 2.0,
    "loop": true,
    "note": "dizzy, drill stopped"
+  },
+  "attack_back": {
+   "seconds": 1.2,
+   "loop": false,
+   "hit": 0.5,
+   "note": "the same swipe with the other claw (tools/atelier/giants/swings.py)"
   }
  }
 }

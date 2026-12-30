@@ -15,6 +15,8 @@ export const NEW = {
   nolan: false,         // NOLAN, the main hero, in the Warrior's place (docs/NOLAN.md). Not in nearAll. In the demo since Dec 29, his yes (ASKED in js/data/evershore.js). Elsewhere: &new=nearAll,packHits,lowBlade,nolan
   noEcho: true,         // NO ECHO (the owner, Dec 29: "a weird echo around him when he's moving"): the soft contact shade no longer draws ghost edges around whoever stands close to the camera (js/graphics/post.js). Before: &old=noEcho
   castLook: false,      // CAST LOOK: Nell's paint on Nolan and Minnow, no ink line; Nolan 1.83 m with bigger eyes and bolder brows (js/looks/castPaint.js, castFace.js, numbers js/data/castLook.js, docs/CAST_LOOK.md). Not in nearAll. Waits for the owner: &new=nolan,castLook. ?castShow in Hoist = the three in a row, before and after
+  newTownsmen: false,   // NEW TOWNSMEN: four townspeople out of the owner's Meshy townsman (Dec 29) stand beside Nolan and Nell in Hoist (js/looks/townShow.js, js/data/packPeople.js townsman2, docs/PACKS.md). Only there, and nobody of the village changes. Waits for the owner: &new=...,newTownsmen
+  calmEdge: false,      // CALM EDGE: Nell's sea green edge of light only shows while she fights, else the warm one everybody has (js/soulDemo/soulBody.js, js/data/soulBodies.js `calm`). The owner, Dec 29: it looked like a mistake beside other people. Waits for his yes: &new=...,calmEdge
   castShow: false,      // CAST LOOK: only by ?castShow, never by itself
   swordHold: false,     // SWORD HOLD: Nolan's hand really closes around the handle (js/data/swordHold.js, tools/heroes/close_grip.py), a fighting stance out of the free move pack while enemies are near, and a calm one while there are none (js/openCamera/ready.js). Not in nearAll. In the demo since Dec 29, his yes (ASKED in js/data/evershore.js). Elsewhere: &new=nearAll,packHits,lowBlade,nolan,swordHold
   trueHold: false,      // HUMAN HANDS for the new Warrior: his wrists and forearms stay within what a real arm can do, the sharp side leads, no weapon goes through the ground (js/looks/trueHold.js, numbers js/data/trueHold.js). Not in nearAll until the owner says yes: &new=nearAll,trueHold
@@ -30,6 +32,7 @@ export const NEW = {
   emberTyrant: true,    // The Forge Tyrant and his hammer
   brasscap: true,       // world boss
   mistralune: true,     // world boss
+  giantSwings: false,    // SWINGS: Halfstorm's two bosses have a plain blow of their own between the big ones: Brasscap's claws, Mistralune's antlers over the grass (numbers: SWINGS in js/data/land/newvale/giants.js, clips: tools/atelier/giants/swings.py). Waits for the owner: &new=giantSwings
   mistraluneNear: false, // MISTRALUNE UP CLOSE: ChatGPT's finer sculpt (Dec 26), a mane that lies along his neck, and a death of his own: he lies down and his moon goes back to the sky. Waits for the owner: &new=mistraluneNear
   orren: true,          // Orren, Keeper of Dusk (castle)
   // enemies
@@ -89,6 +92,7 @@ export const NEW = {
   gateTops: true,       // the carved tops of the dungeon gate posts (colors: `top` in GATE_LOOKS, js/data/runs.js)
   // screens
   glassTide: true,       // health bar, boss bar and the Bag: Floating Glass Tide (js/hud/, css/glassTide.css, css/glassTide-bag.css)
+  halfstormCard: true,  // on by the owner's word (Dec 29, 9:53 pm). HALFSTORM'S NEW NAME: ChatGPT's letters, storm stone above and flowers below, alone over the real land in the opening (js/data/zoneTitles.js). The one before, with its painted picture: &old=halfstormCard
   zoneTitles: true,     // the name of a place in its own lettering when you arrive (js/zoneTitle/, pictures and colors in js/data/zoneTitles.js)
   nightTitle: true,     // on by the owner's word (Dec 23). the night title screen (js/title/night/, colors in look.js)
   iceFloor: true,       // Ice Caverns: the painted ice floor (colors in js/data/icePaint.js)
@@ -183,6 +187,7 @@ export const NEW = {
   if (NEW.packHits) NEW.oneHand = NEW.animeSwing = true;
   if (NEW.oneHand) NEW.trueHold = true;
   if (NEW.nearAll) NEW.openCamera = NEW.nearWarrior = NEW.nearFoes = NEW.nearBloom = NEW.clearBlows = NEW.dangerMarks = NEW.openKeep = NEW.captainNear = NEW.stillWater = true;
+  if (NEW.newTownsmen && P.get('zone') !== 'hoist') NEW.newTownsmen = false; if (NEW.newTownsmen) NEW.castLook = NEW.nolan = true;   // NEW TOWNSMEN: only in Hoist, beside Nolan with his new look
   if (P.has('castShow') && P.get('zone') === 'hoist') NEW.castShow = NEW.castLook = NEW.nolan = true;   // CAST LOOK: the row to compare
   if (NEW.nolan) NEW.openCamera = NEW.nearWarrior = true;   // NOLAN: he moves like the Warrior of that camera
   if (NEW.villageHomes || NEW.playerBoat || NEW.tavernRoom) NEW.newBellwake = true;   // HOMES, OWNBOAT
@@ -261,9 +266,9 @@ export const NEW_BOSS = {
   emberTyrant: sculpt('bossTyrant', { stride: 1.2, melee: { reach: 3.2 }, mouth: [2.5, 1.5], moves: {
     roar: ['roar', 1], melee: ['attack', .6], Q: ['magma_lob', .33, { from: .22, rate: 1.3 }], W: ['flame_sweep', 1.07], E: ['floor_eruption', .67], R: ['cataclysm', 1.17], overheat: ['overheat', .2] } }),
   brasscap: sculpt('bossBrasscap', { stride: 1.2, ownLift: true, under: .45, moves: {
-    roar: ['roar', 1], Groundbreak: ['groundbreak', 1.3], Burrow: ['burrow', 1.47, { walks: true }], Aftershock: ['aftershock', 1.37], 'Long Rumble': ['groundbreak', 1.3] } }),
+    roar: ['roar', 1], Groundbreak: ['groundbreak', 1.3], Burrow: ['burrow', 1.47, { walks: true }], Aftershock: ['aftershock', 1.37], 'Long Rumble': ['groundbreak', 1.3], 'Claw': ['attack', .5], 'Claw back': ['attack_back', .5] /* SWINGS */ } }),
   mistralune: sculpt('bossMistralune', { stride: 1.5, ...(NEW.mistraluneNear ? { fall: { clip: 'death', seconds: 5.4, sounds: [[0, 'starCall'], [2, 'haloCall']] } } : {}) /* fall = his death: the clip, how long he stays, [second, sound] */, moves: {
-    roar: ['roar', 1], Starfall: ['starfall', 1.1], 'Moon halo': ['moon_halo', 1.4], 'Falling stars': ['falling_stars', 1] } }),
+    roar: ['roar', 1], Starfall: ['starfall', 1.1], 'Moon halo': ['moon_halo', 1.4], 'Falling stars': ['falling_stars', 1], 'Antlers': ['sweep', 1.2], 'Antlers back': ['sweep_back', 1.2] /* SWINGS */ } }),
   orren: sculpt('bossOrren', { stride: 2.2, melee: { reach: 2.2 }, square: true, moves: {   // square: his swords point along the painted hands
     roar: ['roar', 1], melee: ['attack', .53], 'Minute hands': ['minute_hands', 1.4], 'Caged chorus': ['caged_chorus', 1.67], 'Broken hour': ['broken_hour', 1.17] } }),
 };

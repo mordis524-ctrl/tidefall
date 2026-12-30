@@ -6,6 +6,7 @@
 //   giantPlates    the plates of the floor heave up in a ring, molten light under them
 //   giantStar      a star lights up in the sky, falls with a tail, sticks in a glowing crater and goes out
 //   giantHalo      a ring of moonlight comes down and closes
+//   giantSwipe     SWINGS: claws or antlers go across in front of him: furrows that glow and cool, or a crescent of moonlight
 // Every look starts with the warning: s.hit = seconds until the blow lands, s.duration = everything.
 // SPEED: each layer is one mesh whose pieces move in the shader, so a blow costs a handful of draw calls and no work per frame. Shapes are built
 // once and kept. Sizes and counts go in as uniforms: another text would be another program, and the loading screen can only prepare what it knows.
@@ -244,4 +245,15 @@ function giantHalo({ group, s, focus }) {
     M.at.value = R1 - (R1 - R0) * e; M.line_.value = (a < -.14 ? .15 + .85 * drop : 1) * (1 - sat((a - .12) / .25)); M.fill.value = a > -.14 ? 1 - end : 0; floor.material.uniforms.t.value = t; blades(k, t); cloud(k, t); glow([0, .5, 0], R1 * 1.5, .10 * Math.max(0, 1 - Math.abs(a - .04) / .28));
   };
 }
-export const valeGiantFx = { giantSpikes, giantMound, giantBreakout, giantPlates, giantStar, giantHalo };
+// ====================================================== SWINGS ======================================================
+// The front of the blow runs from one side to the other while the claw or the antlers do (reachT seconds before and after it lands). way 1 = toward +x. claws 1 = three furrows in the ground, 0 = one broad crescent.
+function giantSwipe({ group, s, focus }) {
+  s.focus = focus; const R = s.radius, U = { Rz: { value: R }, half_: { value: s.half }, way: { value: s.way }, hit: { value: s.hit }, reachT: { value: s.reachT }, stand: { value: s.stand }, claws: { value: s.claws } };
+  const floor = shader(group, flatPlane(R * 1.04), s, `float r=length(P.xz)/Rz, g=atan(P.x,P.z)*way, u=(g+half_)/(2.*half_), f=(t-hit)/(2.*reachT)+.5, since=(f-u)*2.*reachT; if(u<0.||u>1.||since<0.)discard; float ends=smoothstep(0.,.10,u)*smoothstep(1.,.86,u), w1=n(P.xz*3.1), w2=n(vec2(g*21.,r*9.));
+    if(claws>.5){ float best=9.; for(int i=0;i<3;i++){ float at=.60+.145*float(i)-.05*u*u+.012*(n(vec2(g*8.,float(i)*5.))-.5); best=min(best,abs(r-at)*Rz); } float wide=.17*ends*(.65+.7*w1), d=best-wide, hot=exp(-since*2.4); c=mix(deep,body*.8,smoothstep(-.10,-.02,d)); c=mix(c,foam,hot*smoothstep(-.02,-.13,d)); a=smoothstep(.015,-.015,d)*.95; float lip=smoothstep(.13,.02,d)*step(0.,d)*(.55+.45*w2); if(lip*.8>a){ c=mix(body,lit,w2); a=lip*.8; } a*=1.-smoothstep(stand,stand+.35,since+.25*w1); }
+    else { float in_=.40+.10*abs(u-.5)*2., b=smoothstep(in_,in_+.16,r)*smoothstep(1.,.95,r), k_=since/stand, thin=smoothstep(k_*1.15-.12,k_*1.15+.10,r*.55+.55*w2), head=exp(-since*13.); c=mix(body,lit,smoothstep(.35,.75,w2)*(1.-.6*k_)); c=mix(c,foam,clamp(head+smoothstep(.90,.95,r)*(1.-k_)+smoothstep(.70,.86,w2)*.6*(1.-k_),0.,1.)); a=b*ends*thin*(.30+.62*exp(-since*3.2)); }
+    if(a<.01)discard;`, { order: 5, more: U }); floor.position.y = .2;
+  const mid = new T.Group(); mid.position.z = R * .72; group.add(mid); const cloud = dust(mid, s, { n: 14, radius: R * .34, out: R * .16, up: .5, size: s.puff, life: .6, at: s.hit - .03 });
+  return (k, t) => { floor.material.uniforms.t.value = t; cloud(k, t); };
+}
+export const valeGiantFx = { giantSwipe, giantSpikes, giantMound, giantBreakout, giantPlates, giantStar, giantHalo };

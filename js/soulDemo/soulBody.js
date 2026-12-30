@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { createSoulPaint } from './soulPaint.js';
+import { NEW } from '../data/newLooks.js';
 
 const V = () => new THREE.Vector3(), Q = () => new THREE.Quaternion(), clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), soft = k => { k = clamp(k); return k * k * (3 - 2 * k); }, turn = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a)), ease = (a, b, k) => a + (b - a) * k;
 const LOWER = /(Hips|UpLeg|Leg|Foot|ToeBase)\./;
@@ -25,6 +26,7 @@ export async function createSoulBody(def, { scene }) {
   const onChest = bones.Spine2.matrixWorld.clone().invert(), hooks = Object.fromEntries(Object.entries(def.hooks || { back: [0, 1.43, -.13] }).map(([k, a]) => [k, V().fromArray(a).applyMatrix4(onChest)]));
   // ---------- the clips: legs and the rest apart, everything runs on our own clock ----------
   const mixer = new THREE.AnimationMixer(root), acts = {}; for (const c of g.animations) { const part = (name, f) => { const a = mixer.clipAction(new THREE.AnimationClip(c.name + name, c.duration, c.tracks.filter(f))); a.play(); a.paused = true; a.enabled = false; return a; }; acts[c.name] = { long: c.duration, low: part('_low', t => LOWER.test(t.name)), up: part('_up', t => !LOWER.test(t.name)), l: 0, u: 0, t: 0, m: def.moves[c.name] || {} }; }
+  let soulRim = null;
   const C = def.clips, over = []; let clock = Math.random() * 9, foot = 0, mix = { move: 0, run: 0, fight: 0, down: 0 }, grip = { both: 0, roll: 0, slide: 0 }, ready = false, seen = 0, glance = 2 + Math.random() * 3, nod = 9, fade = 1, bent = 0;
   const X = V(), Y = V(), Z = V(), S = V(), E = V(), W = V(), A = V(), B = V(), P = V(), N = V(), O = V(), T = V(), q = Q(), q2 = Q(), hq = Q(), M = new THREE.Matrix4(), was = {}, BENT = ['Spine', 'Spine1', 'Neck', 'Head', 'LeftArm', 'LeftForeArm', 'LeftHand', 'x_rope0', 'x_rope1'].filter(n => bones[n]), rope = [0, 0, 0, 0], drag = V(), last = V(), hands4 = [];
   const world = (b, r) => { b.parent.getWorldQuaternion(q2).invert(); b.quaternion.copy(q2.multiply(r)); };          // give a bone a turn in the world
@@ -90,6 +92,7 @@ export async function createSoulBody(def, { scene }) {
     step(dt, s) {
       for (const n of BENT) if (was[n]) bones[n].quaternion.copy(was[n]); blend(dt, s); mixer.update(0); for (const n of BENT) (was[n] ??= Q()).copy(bones[n].quaternion);
       root.position.set(s.x, s.y || 0, s.z); root.rotation.set(s.lean || 0, s.face, s.tilt || 0); root.scale.setScalar(def.size); root.updateMatrixWorld(true); if (bent > .004) for (const n of ['Spine', 'Spine1']) { AX.set(Math.cos(s.face), 0, -Math.sin(s.face)); hq.setFromAxisAngle(AX, bent * .5).multiply(bones[n].getWorldQuaternion(q2)); world(bones[n], hq); bones[n].updateMatrixWorld(true); } look(dt, s); swing(dt, s); hold(); if (grip.both > .01) join(Math.min(1, grip.both)); else kept = null; oar.updateMatrixWorld(true);
+      if (NEW.calmEdge && def.paint.calm) { const c = def.paint.calm; soulRim ??= { hot: paint.u.sRim.value.clone(), calm: new THREE.Color(c.rim) }; paint.u.sRim.value.lerpColors(soulRim.calm, soulRim.hot, mix.fight); paint.u.sK.value = ease(c.rimK, def.paint.rimK, mix.fight); }          // CALM EDGE: green only while she fights
       const u = paint.u; fade = s.a; u.sA.value = fade; u.sT.value += dt * def.hair.speed; u.sHot.value += ((s.hot || 0) - u.sHot.value) * Math.min(1, dt * 12); for (const v of veils) v.visible = fade > .01 && fade < .985; root.visible = oar.visible = fade > .01;
       A.setFromMatrixPosition(bones.Head.matrixWorld); if (dt > 0) { B.copy(A).sub(last).multiplyScalar(1 / dt); if (B.lengthSq() > 400) B.set(0, 0, 0); last.copy(A); drag.lerp(B.multiplyScalar(-def.hair.drag), 1 - Math.exp(-dt * 4)); if (drag.length() > .16) drag.setLength(.16); } bones.Head.getWorldQuaternion(q).multiply(headRest).invert(); u.sDrag.value.copy(drag).applyQuaternion(q);
     },

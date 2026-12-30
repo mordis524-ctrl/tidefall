@@ -109,7 +109,7 @@ export function warmFight() {
     clear = stage(scene, new THREE.Vector3(0, -60, 0), [...all, ...acts.objects, ...left.objects, ...(IS_TOWN ? [] : [...elites.warm(oneOfEach()), ...rares.warm(), ...souls.warm()]), ...minions.warm(), ...(G.vale?.warm?.() || G.crew?.warm() || []), ...warmUltimates(one), ...(IS_TOWN ? [] : Object.keys(SHOTS).map(makeShot)), ...markLooks.samples(marks.has('leftBehind')), ...statusSamples(), ...(IS_TOWN ? [] : [...paintSamples(glowTex), ...solidSamples(toonOf, glowTex)])]);
     // the abilities and boss moves themselves, taken out again before they can play on
     const at = new THREE.Vector3(0, -60, 0), n = fx.length;
-    for (const id of visuals.samples(IS_TOWN ? G.kit : ZONE.visitors && [G.kit, ANYWHERE])) visuals.play(id, { origin: at });
+    for (const id of visuals.samples(IS_TOWN ? G.kit : ZONE.visitors && [G.kit, ANYWHERE, G.vale?.looks || 0 /* what the land's own bosses bring up (js/boss/halfstormGiants.js) */])) visuals.play(id, { origin: at });
     const looks = fx.splice(n); lens.forget();
     for (const f of looks) f.mesh.traverse(o => { o.visible = true; o.frustumCulled = false; });
     const tidy = clear; clear = () => { tidy(); for (const f of looks) { scene.remove(f.mesh); f.mesh.traverse(o => { o.geometry?.isBufferGeometry && !o.isSprite && !o.userData.shared && o.geometry.dispose(); if (!o.material?.isShaderMaterial) o.material?.dispose?.(); /* see keepPrograms */ if (o.isInstancedMesh) o.dispose(); }); } };

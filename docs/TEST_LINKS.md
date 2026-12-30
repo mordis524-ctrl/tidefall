@@ -8,6 +8,24 @@ Switch `newOrren`, off. docs/NEWORREN.md. You stand in front of him: press "Wake
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|
 | **The whole fight, entrance and death** | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=30&new=nearAll,packHits,lowBlade,nolan,swordHold,softCliffs,newScreens,stillWater,newBellwake,newOrren&noarrival&spot=castle&fps | 1. The cage: gorgeous? 2. Creepy enough? 3. Does anything still feel like a clock? 4. No Way Past and Stolen Morning: clear where to stand? 5. FPS? | 9 | |
+## A basic attack for Brasscap and Mistralune (Dec 29, night), newest
+Switch `giantSwings`, off. docs/NEWBELLWAKE.md, "Swings". Neither starts a fight: hit him first.
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **Brasscap:** claw swipes between his big moves | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&spot=arena&lvl=6&new=nearAll,packHits,lowBlade,newBellwake,nolan,swordHold,mistraluneNear,giantSwings&noarrival&fps | 1. Is the warning long enough? 2. Too many swings, too few? 3. Enough time to hit back? | 8.7 | |
+| **Mistralune:** he bows and sweeps his antlers over the grass | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&spot=clearing&lvl=10&new=nearAll,packHits,lowBlade,newBellwake,nolan,swordHold,mistraluneNear,giantSwings&noarrival&fps | 1. Does it feel heavy? 2. Can you get out in time? 3. Does the moon hide you too much when it passes? | 9 | |
+
+## Halfstorm's new name (Dec 29, 10 pm), newest
+Switch `halfstormCard`, on. Before: add `&old=halfstormCard`.
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **The opening; the name comes after about 11 seconds** | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=10&new=nearAll,newBellwake&arrival&fps | 1. Right size and place? 2. Up long enough? | 8.7 | |
+
+## Four new townspeople beside Nolan and Nell (Dec 29, night), newest
+Switch `newTownsmen`, off. docs/PACKS.md, "The new townsman". Nolan has his new look (`castLook`) in this link.
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **They stand in a row in front of you: dockhand, farmer, Nolan, Nell, baker, shopkeeper. Press 9: they talk, wave, walk, stand** | https://mordis524-ctrl.github.io/tidefall/?play&zone=hoist&lvl=6&new=nearAll,packHits,lowBlade,hoist,hoistPieces,nolan,castLook,newTownsmen,calmEdge&noarrival&hour=10&fps | 1. Do they fit beside Nolan and Nell? 2. Can you tell that it is one body? 3. Which one looks best, which one worst? 4. Do walking and talking look right? 5. FPS? 6. The new wave? 7. Nell without the green edge (it only comes while she fights now)? | 8.7 | First look, Dec 29, 9:39 pm: "looks really good". Nell's green edge looked weird, the wave looked like a car door. Both changed |
 
 ## One look: Nolan and Minnow in Nell's paint (Dec 29, 6:50 pm)
 Switch `castLook`, off. docs/CAST_LOOK.md.

@@ -369,6 +369,8 @@ ANIMATIONS.push(
   captain('brassMound', 'He digs toward you', 'giantMound', { ...brass, duration: 2.7, hit: 1.45, dive: .5, from: .6, to: 1.25, radius: 1.75, height: 1.35 }),
   captain('brassBreakout', 'He bursts out of the ground', 'giantBreakout', { ...brass, duration: 3.4, hit: 1.45, radius: 3.5, height: 1.7, stand: 1.1 }),
   captain('brassPlates', 'The floor lifts in a ring', 'giantPlates', { ...brass, duration: 3, hit: 1.35, inner: 3.4, radius: 9, height: 1.7, stand: .26 }),
+  captain('brassSwipe', 'His claws tear across the ground', 'giantSwipe', { ...brass, duration: 2.1, hit: .85, radius: 4.4, half: 1.08, way: 1, reachT: .11, stand: .7, claws: 1, puff: .8 }),   // SWINGS
+  captain('moonSwipe', 'His antlers sweep over the grass', 'giantSwipe', { ...moon, duration: 2.6, hit: 1.3, radius: 9.3, half: .87, way: -1, reachT: .20, stand: .55, claws: 0, puff: 1.5 }),
   captain('moonStar', 'A star falls', 'giantStar', { ...moon, duration: 3, hit: 1.1, lit: .32, radius: 3.7, size: 1.6, stand: 1.1, from: [-7.4, 9.4, -1.6] }),
   captain('moonHalo', 'A ring of moonlight closes', 'giantHalo', { ...moon, edge: [.66, .48, 1.05], foam: [1.16, 1.06, .92], duration: 2.9, hit: 1.4, inner: 3.2, radius: 9, height: 8.5, stand: .6 }),
 );
