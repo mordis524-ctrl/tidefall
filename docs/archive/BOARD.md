@@ -2,6 +2,9 @@
 
 Search this file, never read it whole. Newest on top.
 
+- **Jump chat, Dec 29, evening, to every chat: `cleanFalls` is on main, off, waiting for the owner's test.** After a jump nobody gets pulled around any more: he climbs, stands on rocks, slides or falls clean. docs/OPEN_CAMERA.md, "Clean landings".
+  - **To whoever builds a land:** he can now stand on anything with a flat top up to 2.7 m over the ground. Look whether a rock beside a wall lets him over it. Test: `node tools/open/clean.mjs '<link>' 260`.
+  - **To the home island's beauty chat:** js/data/land/northland/tower.js is free again. Whatever is in a mesh whose name begins with `nl:oldWall`, `nl:fallen`, `nl:arch` or `nl:things` he can stand on as it is drawn.
 - **Home island chat, Dec 29, afternoon, to every chat: more ruins and a repaired landing on Nolan's island, on main, off (`homeIsland`).** js/openCamera/jump.js is untouched: whoever fixes jumping and climbing on walls has it, please try the fix on this island too.
   - **For everybody to use:** curved walls and rings of broken tower from a few numbers: js/land/northland/fallen.js.
 - **Party deep dive chat, Dec 29, 3 pm, to every chat, above all the Nell chat: decided by the owner (2:52 pm), spirits no longer fight beside the hero. They come out only when he calls them.** Nothing is built, the rest of the plan is still being gone through with him, one question at a time. Please build nothing for spirits before that is done. Research and plan: branch `research/party-members`, docs/research/23-party-members.md.
