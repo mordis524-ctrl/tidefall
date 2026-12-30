@@ -9,6 +9,8 @@ const base = { eyes: '#ffffff', leather: '#a8683a', dark: '#5a3426', metal: '#c9
 const TM = { eyes: '#ffffff', skin: '#e8b087', hair: '#60402c', brow: '#503325', iris: '#6d422e', shirt: '#eadabb', vest: '#6f8a70', trousers: '#86654c', leather: '#674430', dark: '#482511', metal: '#c08148', rope: '#b48958', apron: '#506a85', cap: '#cc9c5a', band: '#a34431', scarf: '#a94032' };
 // the new townsman's colors, as he came from Meshy
 const TM2 = { eyes: '#ffffff', skin: '#f0b297', hair: '#4a3427', brow: '#38271f', iris: '#5e3f35', shirt: '#e6dfd0', vest: '#56734c', trousers: '#6a5e55', leather: '#5b3b29', dark: '#4a1f1a', metal: '#b98f52', rope: '#b48958', apron: '#506a85', cap: '#cc9c5a', band: '#a34431', scarf: '#a94032' };
+// the townswoman's colors, as she came from Meshy
+const TW = { eyes: '#ffffff', skin: '#f3b59b', hair: '#4a3427', brow: '#38271f', iris: '#614035', shirt: '#e6dccb', vest: '#56734c', trousers: '#665a51', leather: '#5b3b29', dark: '#4a1f1a', metal: '#b98f52', skirt: '#4f6b86', apron: '#efe5cd', rope: '#dcc89a', band: '#a34431', scarf: '#a94032' };
 // legs = how much closer together he puts his feet when he stands (degrees)
 // stoop = how far he bends forward (degrees), pace = how quickly he moves, idle = how he stands
 export const PACK_PEOPLE = {
@@ -65,5 +67,15 @@ export const PACK_PEOPLE = {
     { ...TM2, say: 'Baker', skin: '#efa684', hair: '#a4552f', brow: '#7c3f24', iris: '#4f7a5c', shirt: '#f3ead6', vest: '#a9673f', trousers: '#6e6459', leather: '#7a5032', apron: '#efe5cd', wear: ['hairBack', 'mustache', 'apron'], face: { wide: 1.05, tall: .98, nose: 1.06, chin: .8 }, size: .98, broad: 1.09 },
     { ...TM2, say: 'Farmer', skin: '#de9468', hair: '#d9ad62', brow: '#ab7f3e', iris: '#4f86ad', shirt: '#d98a72', vest: '#7b6a3c', trousers: '#4c6484', leather: '#754c30', cap: '#ecc26a', band: '#3f6f62', wear: ['strawHat'], face: { wide: .97, tall: 1.02, jaw: .95 }, size: 1, broad: .97, how: { pace: 1.05 } },
     { ...TM2, say: 'Shopkeeper', skin: '#e59f7b', hair: '#918a86', brow: '#6b6460', iris: '#6a5a3a', shirt: '#dfe6e6', vest: '#6b3c57', trousers: '#41454f', leather: '#3b2a26', metal: '#e3bd5e', wear: ['hairFlip', 'beard'], face: { wide: .97, tall: 1.03, nose: 1.05 }, size: 1.01, how: { legs: 6, pace: .92 } },
+  ] },
+  // THE TOWNSWOMAN (the owner's Meshy model from his Flow picture, Dec 29; switch `newTownswomen`): docs/PACKS.md, "The townswoman". Same bones and moves, Nell's paint. A new villager = one more line here, no new file.
+  // wear: one hair (hair = low bun, hairLoose, hairBraid, hairHigh). shirtIn, or vest with laces. pants, or skirt with stockings. belt, or apron (it has a band of its own), bib only with apron. shawl over shirtIn.
+  // With skirt and belt give `trousers` the color of the skirt: the little loops on the belt are painted with it.
+  townswoman: { cast: true, curl: { stand: .35, walk: .35, stroll: .35 }, legs: 5, say: 'Townswoman', stoop: 0, pace: 1, idle: 'stand', walk: 'stroll', ready: ['body', 'eyes', 'brows', 'lids', 'inside', 'arms', 'boots'], sets: [
+    { ...TW, say: 'As she was modeled', wear: ['hair', 'shirtIn', 'pants', 'belt'] },
+    { ...TW, say: 'Market seller', skin: '#f2b196', hair: '#7a4430', brow: '#5a3022', iris: '#4f7a5c', shirt: '#f1e6d0', vest: '#3f6b66', trousers: '#4a3a34', skirt: '#a5714a', apron: '#e9dfc8', leather: '#6b4630', rope: '#e6d3a0', wear: ['hairLoose', 'vest', 'laces', 'skirt', 'stockings', 'apron'], face: { wide: .99, nose: .95 }, size: .99, how: { pace: 1.04 } },
+    { ...TW, say: 'Net mender', skin: '#c98358', hair: '#2b1f1c', brow: '#201714', iris: '#4a3328', shirt: '#cfdde0', vest: '#8a5136', trousers: '#46586c', leather: '#4a3226', band: '#d6a243', wear: ['hairBraid', 'vest', 'laces', 'pants', 'belt'], face: { wide: 1.02, jaw: 1.05, nose: 1.05 }, size: 1.02, broad: 1.02, how: { walk: 'walk', pace: .98 } },
+    { ...TW, say: 'Baker', skin: '#8a5438', hair: '#2a1c18', brow: '#1f1412', iris: '#4a2f22', shirt: '#f0dcb4', trousers: '#4a3236', skirt: '#9c4650', apron: '#f2ead6', leather: '#5a3828', wear: ['hairHigh', 'shirtIn', 'skirt', 'stockings', 'apron', 'bib'], face: { wide: 1.04, tall: .98, chin: .9 }, size: .98, broad: 1.07 },
+    { ...TW, say: 'Older woman', skin: '#e3a688', hair: '#b7b1ad', brow: '#8d8681', iris: '#6a88a0', shirt: '#e2dccb', trousers: '#4c5470', skirt: '#4c5470', leather: '#4a3630', scarf: '#775a70', wear: ['hair', 'shirtIn', 'skirt', 'stockings', 'belt', 'shawl'], face: { wide: 1.02, tall: 1.03, jaw: 1.05, nose: 1.12, chin: 1.2 }, size: .955, broad: 1.03, how: { stoop: 11, pace: .82 } },
   ] },
 };

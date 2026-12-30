@@ -16,6 +16,7 @@ export const NEW = {
   noEcho: true,         // NO ECHO (the owner, Dec 29: "a weird echo around him when he's moving"): the soft contact shade no longer draws ghost edges around whoever stands close to the camera (js/graphics/post.js). Before: &old=noEcho
   castLook: false,      // CAST LOOK: Nell's paint on Nolan and Minnow, no ink line; Nolan 1.83 m with bigger eyes and bolder brows (js/looks/castPaint.js, castFace.js, numbers js/data/castLook.js, docs/CAST_LOOK.md). Not in nearAll. Waits for the owner: &new=nolan,castLook. ?castShow in Hoist = the three in a row, before and after
   newTownsmen: false,   // NEW TOWNSMEN: four townspeople out of the owner's Meshy townsman (Dec 29) stand beside Nolan and Nell in Hoist (js/looks/townShow.js, js/data/packPeople.js townsman2, docs/PACKS.md). Only there, and nobody of the village changes. Waits for the owner: &new=...,newTownsmen
+  newTownswomen: false, // NEW TOWNSWOMEN: four women out of the owner's Meshy townswoman (Dec 29) between them in the same row (js/looks/townShow.js, js/data/packPeople.js townswoman, docs/PACKS.md). Turns newTownsmen on. Waits for the owner: &new=...,newTownswomen
   calmEdge: false,      // CALM EDGE: Nell's sea green edge of light only shows while she fights, else the warm one everybody has (js/soulDemo/soulBody.js, js/data/soulBodies.js `calm`). The owner, Dec 29: it looked like a mistake beside other people. Waits for his yes: &new=...,calmEdge
   castShow: false,      // CAST LOOK: only by ?castShow, never by itself
   swordHold: false,     // SWORD HOLD: Nolan's hand really closes around the handle (js/data/swordHold.js, tools/heroes/close_grip.py), a fighting stance out of the free move pack while enemies are near, and a calm one while there are none (js/openCamera/ready.js). Not in nearAll. In the demo since Dec 29, his yes (ASKED in js/data/evershore.js). Elsewhere: &new=nearAll,packHits,lowBlade,nolan,swordHold
@@ -187,7 +188,8 @@ export const NEW = {
   if (NEW.packHits) NEW.oneHand = NEW.animeSwing = true;
   if (NEW.oneHand) NEW.trueHold = true;
   if (NEW.nearAll) NEW.openCamera = NEW.nearWarrior = NEW.nearFoes = NEW.nearBloom = NEW.clearBlows = NEW.dangerMarks = NEW.openKeep = NEW.captainNear = NEW.stillWater = true;
-  if (NEW.newTownsmen && P.get('zone') !== 'hoist') NEW.newTownsmen = false; if (NEW.newTownsmen) NEW.castLook = NEW.nolan = true;   // NEW TOWNSMEN: only in Hoist, beside Nolan with his new look
+  if (NEW.newTownswomen) NEW.newTownsmen = true;   // NEW TOWNSWOMEN: the same row, with the women in it
+  if (NEW.newTownsmen && P.get('zone') !== 'hoist') NEW.newTownsmen = NEW.newTownswomen = false; if (NEW.newTownsmen) NEW.castLook = NEW.nolan = true;   // NEW TOWNSMEN: only in Hoist, beside Nolan with his new look
   if (P.has('castShow') && P.get('zone') === 'hoist') NEW.castShow = NEW.castLook = NEW.nolan = true;   // CAST LOOK: the row to compare
   if (NEW.nolan) NEW.openCamera = NEW.nearWarrior = true;   // NOLAN: he moves like the Warrior of that camera
   if (NEW.villageHomes || NEW.playerBoat || NEW.tavernRoom) NEW.newBellwake = true;   // HOMES, OWNBOAT
