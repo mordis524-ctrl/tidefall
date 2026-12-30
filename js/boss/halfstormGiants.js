@@ -33,7 +33,7 @@ export function halfstormGiants(env, H) {
   function away(s) { const q = live.get(s); if (!q) return; q.brain.dispose(); retire(q.e); live.delete(s); }
   function pay(s, e) {
     const h = env.hero(), { x, z } = e.g.position, first = !wins(s), got = giantSpoils(first); (h.worldBosses ??= {})[s.id] = wins(s) + 1; const rank = first ? s.rank : s.rank - 1; giveStone(h, { stone: s.stone, rank });
-    env.paid({ level: s.level, tier: 'normal' }); env.reward(got, x, z); const drop = (a, b) => own.firm(x + a, z + b, x, z); if (got.weapon) env.weapon(got.weapon, s.level, ...drop(1.8, 1.2)); if (got.soul) env.soul(s.id, ...drop(-1.8, 1.6));
+    env.paid({ level: s.level, tier: 'normal' }); env.reward(got, x, z); const drop = (a, b) => own.firm(x + a, z + b, x, z); if (got.weapon) env.weapon(got.weapon, s.level, ...drop(1.8, 1.2), s.id /* FIRST SWORDS */); if (got.soul) env.soul(s.id, ...drop(-1.8, 1.6));
     env.save(); env.sfx('victory'); env.banner(s.name + (first ? ' falls!' : ' falls again')); env.toast('Added to pouch · ' + stoneName(s.stone, rank)); if (s.route) Object.assign(walks.get(s.id), { i: 0, k: 0, rest: R.rest });
   }
   // twice as tall: the body, his name and his bar up there, and legs that take longer steps

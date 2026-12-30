@@ -2,6 +2,19 @@
 
 Search this file, never read it whole. Newest on top.
 
+## 2026-12-28 (night) - Claude (Opus 5.6): cliffs with real shape, and the new Keep's halls dressed, on main, both off (`softCliffs`, `keepDress`)
+- **New:** the pieces of cliff of Halfstorm, Hoist and the Dandledown sculpted anew, with new paint and softer feet (docs/SOFT_CLIFFS.md). The Keep's halls: lit windows, puddles, kelp, coral, chests, one big thing for each hall (docs/NEWKEEP.md, "The halls dressed"). Enemies, bosses and doors untouched.
+- **Checked by script:** the whole demo with both on, both bosses, to the thank-you. Halfstorm's roads and jumps. Built too late 0 in all four places. Rock in his body in 161 pictures of the push test (385 before), camera 163 (182 before). Keep: both walks, no holes.
+- **Cost:** Halfstorm about 5 to 15% more triangles, Keep middle 489,000, most 717,000. **Not checked:** a person playing, real FPS, a controller.
+- **Older, not mine:** tools/deep/after.mjs stops at the Tollkeeper's door, also without these switches (the door opens with the button now).
+- **Weak:** the Keep's shaft, stairs and passages are as bare as before. In the push test he hung in the air 5 times out of 902 (2 before).
+- **Next:** his answers (top of docs/TEST_LINKS.md). The hero's new look comes from another chat.
+
+## 2026-12-28 (10:30 pm) - Claude (Opus 5.6): the title's menu is locked until the loading screen is gone, on main, live
+- **He said** one can already pick a name while it loads. Keys and the controller reached the menu behind the screen; mashing them even made a hero and started the game. **Now** both are stopped until the screen has faded (`locked()` in js/ui/loading.js, js/controls/padRun.js). A key held from before does nothing. It loads as early as before.
+- **Checked:** tools/open/loadlock.mjs on the demo and the normal title, with "Click to begin" too, naming a hero afterwards. The old version fails it. **Not checked:** a real controller, the co-op lobby (it is left out of the lock).
+
+
 ## 2026-12-28 (10 pm) - Claude (Opus 5.6): the Still water menus are ON in the demo and in `nearAll`, on main, live
 - **His go, Dec 28, 9:46 pm.** The demo (`?evershore`): `newScreens`, `stillWater`, `lowBlade`, `freeSounds` (`ASKED` in js/data/evershore.js). `nearAll`: `stillWater`, which brings `newScreens`. The plain game is unchanged. One off again: `&old=stillWater`.
 - **Mended:** the story line in the corner stood on the coins and the closing button of the Bag, it hides while the Bag is open (css/newBag.css).

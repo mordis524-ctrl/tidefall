@@ -117,7 +117,7 @@ export function createRaid({ env, H, root, scene, foes, views, air, sea, params 
     return left;
   }
   function reward() {
-    const [x, z] = fromGate(0, 6), b = book(), h = env.hero(); b.raid = 1; if (h) storyState(h).done['hoist.gate'] = 1; env.paid({ level: 5, tier: 'normal' }); env.reward(RAID.loot, x, z); env.weapon(...RAID.weapon, x, z + 1.5); const rest = Math.max(0, RAID.xp - given); if (rest) env.game.xp(rest); env.banner('Halfstorm is safe tonight', 'victory', 4); env.save();
+    const [x, z] = fromGate(0, 6), b = book(), h = env.hero(); b.raid = 1; if (h) storyState(h).done['hoist.gate'] = 1; env.paid({ level: 5, tier: 'normal' }); env.reward(RAID.loot, x, z); env.weapon(...RAID.weapon, x, z + 1.5, 'raid' /* FIRST SWORDS */); const rest = Math.max(0, RAID.xp - given); if (rest) env.game.xp(rest); env.banner('Halfstorm is safe tonight', 'victory', 4); env.save();
   }
   // the street: it hangs a moment longer, the ropes groan, it leans back, and then it is quick
   const falling = u => u < .12 ? .015 * ease(u, 0, .12) : u < .86 ? .015 + .985 * ((u - .12) / .74) ** 2.3 : 1 - .035 * S((u - .86) / .14 * Math.PI) * (1 - (u - .86) / .14);

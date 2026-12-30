@@ -46,6 +46,19 @@ Halfstorm in one piece, with a real saved hero: pier and opening, the island, th
 - **Waits, combat is being worked on:** Mistralune has only two moves in his first half and no plain blow, Brasscap has none either. His rule: every boss in the game needs a basic attack.
 - **Story mistake, not fixed:** in `hw.tess` she says she hid in the coal bin and they never got her, but in the attack the Hauler pulls her off the wall. To be rewritten with him.
 
+## Left before the demo (Dec 29, night; without voices and story)
+Made for the owner, he asked for it. Take a line out when it is done.
+**Must:**
+1. Townspeople who fit beside Nolan (docs/PACKS.md, "The townsman").
+2. Mistralune and Brasscap: a basic attack each (his rule for every boss).
+3. Souls in his new way: two at a time, called and not following, the soul board, memories. Nell first. Stonewords come out with it.
+4. Nolan's island: the beauty outside, the three days, a way from the title to it and from it to Halfstorm.
+5. Fixes from his playtest of Dec 29, 5:20 pm: a fireball floating near a pink tree, flat slabs in the cliff by the dirt path next to it, dashes he can't feel.
+6. The demo's own copy and link (step 4 below).
+7. He plays all of it once from start to finish.
+
+**Nice to have:** his tavern, store and forge from ChatGPT in Hoist; Cook, Harpooner and Table Boy redone like the Hauler; Orren's new body; a new title card for Halfstorm; weapons in the Bag that aren't flat first; a lower Low setting for laptops.
+
 ## What is left (in this order, Dec 28, 4 pm; new goal, his words of Dec 29: a real demo by next week, no rush tonight)
 1. **He plays it,** then his fixes.
 2. **Done, Dec 28, his yes:** `newScreens`, `stillWater`, `lowBlade` and `freeSounds` are on in the demo (`ASKED`). **Still to ask, one question at a time:** may the title card of the branch evershore-title-card be used, and where? Souls and Pets in the pause menu and the Bag: the Soul Altar only works in the old town, so in the demo that page leads nowhere (pick: hide Souls, keep Pets, the Captain drops an egg).

@@ -28,7 +28,8 @@ import { heroOnIsland } from '../kit/shoreKit.js';   // ISLAND
 import { ARENA, EDIT, ZONE, circles, motes, water } from '../world.js';
 import { ENEMIES } from '../data/enemies.js';
 import { CLASSES } from '../data/classes.js';
-import { makeWeapon, landOrange } from '../stones/weaponDrops.js';
+import { TREASURE } from '../data/treasure.js';
+import { makeWeapon, landOrange, firstSword } from '../stones/weaponDrops.js';
 import { status, HERO } from '../status/store.js';   // STATUS
 import { NEW } from '../data/newLooks.js';
 import '../data/tonightSwitches.js';   // MARKS + ORREN: puts tonight's switches into NEW
@@ -61,7 +62,7 @@ G.vale=NEW.soulDemo&&ZONE.id==='soulArena'?await (await import('../soulDemo/inde
   gold(n=0){if(n){st.gold=Math.max(0,st.gold+n);$('gold').textContent=st.gold+' gold';G.saveSoon=true;}return st.gold;}, // STRANGE: the honest thief
   game:{G,moveTo,xp:v=>gainXp(v)}, // LAND: the stories pause, walk and reward (js/land/story.js)
   soul:(id,x,z)=>souls.dropOrb(id,x,z),paid:foe=>{G.runFoe=foe;}, // OPENWORLD: world boss rewards
-  weapon(rar,level,x,z){dropItem(makeWeapon(rng,{rar,kinds:CLASSES[G.hero?.cls||'warrior']?.weapons,level}),x,z);}, // OPENWORLD:
+  weapon(rar,level,x,z,from){const kinds=CLASSES[G.hero?.cls||'warrior']?.weapons,own=firstSword(from,G.hero,{kinds,level,rng});if(own&&st.inv.length<TREASURE.bagSize){st.inv.push(own);sfx('lootRare');toast('New sword in your Bag: '+own.name);GAME.num(own.name,player.position,'gold')/* a stone's own line may cover the other one */;GAME.renderInv();return;}/* FIRST SWORDS: into the Bag at once, he only gets it once */dropItem(own||makeWeapon(rng,{rar,kinds,level}),x,z);}, // OPENWORLD:
   landWeapon(land,boss,level,x,z,sure){const h=G.hero,book=(h.loot??={})[boss]??={},it=landOrange(land,boss,{kinds:CLASSES[h.cls||'warrior']?.weapons,level,book,sure});if(it)dropItem(it,x,z);return it;}, // LAND: the weapons only that land has
   bar(e,name,marks=[]){if(G.boss)return;G.barFoe=e||null;/* GLASS TIDE: whose bar it is */const b=$('bossBar');b.style.display=e?'block':'none';if(!e)return; // OPENWORLD: a world boss borrows the big health bar
     b.querySelector('.nm').textContent=name;b.querySelector('i').style.width=Math.max(0,e.hp/e.max)*100+'%';

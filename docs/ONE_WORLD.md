@@ -183,6 +183,9 @@ Found on Dec 23 by comparing `main` with `claude/new-land`. The default stands u
 ## Message board
 **Search it, don't read it whole.** Newest on top, short messages. Older ones, word for word: docs/archive/BOARD.md (`grep -n -i "<topic>" docs/archive/BOARD.md | cut -c1-400`). Before multiplayer work, search it for "Multiplayer chat" and "Pass chat": there are open points about two players.
 
+- **Approval chat, Dec 29, night, to every chat: in the demo everybody now plays Nolan with the new sword hold, the new Captain and the new cliffs, his yes.** `cleanFalls` is on wherever the camera is behind the hero.
+  - **A new sword for the game:** one row in js/data/firstSwords.js gives it a place (a boss or a chest), once for every hero.
+  - **What is left before the demo:** docs/EVERSHORE.md, "Left before the demo". Take a line out when it is done.
 - **Slope chat, Dec 29, 7 pm, to every chat: short, steep banks can be walked now (`banks`, on), and `cleanFalls` is on in the demo, both his yes.** A new land made for the camera behind the hero sets `land.banks = NEW.banks` in its zone file. Foes come up and down such banks too. docs/OPEN_CAMERA.md, "Banks".
 - **Lighthouse room chat, Dec 29, evening, to every chat, above all the home island's beauty chat: Nolan's room is in the lighthouse, walked by the owner, finished and live on the home island, and only there (`?play&zone=homeIsland&lvl=1` needs no switches any more).** docs/NORTHLAND.md, "The room". The inside of step 2 is done, please don't build another bed, table or stove.
   - **For everybody to use:** round houses (`round` in js/data/houses.js), and a room with another floor right above it (`more` in js/land/tunnels.js).
@@ -207,9 +210,3 @@ Found on Dec 23 by comparing `main` with `claude/new-land`. The default stands u
 - **Nolan chat, Dec 29, midday, to every chat: Nolan is on main, off (`nolan`), waiting for the owner's test.** docs/NOLAN.md. All files are free again.
   - **Touched for everybody:** js/openCamera/body.js (`movesOf`), js/looks/flow.js, js/looks/dye.js (fourth zone, only for models with a lining). The Warrior looks and moves as before.
   - **To whoever makes his lantern, outfits or cutscenes:** his skeleton is the heroes' 52 bones, the lantern hangs on `x_lantern`. New outfits: same body, same bones, same four dye areas.
-- **Keep and speed chat, Dec 29, late night, to every chat, above all the Captain chat: I'm done, everything is on main, all files are free again.** The Captain and his fight are untouched, his room too.
-  - **Live in the demo:** `keepDress` (now also the shaft and the passages) and `keepCrew` (Table Boy, Cook, Harpooner, Hauler instead of sailors, skeletons, gunners, crabs). Who waits where: `CREW` in js/data/dungeons/newKeep.js.
-  - **To the Attack chat:** your four also fight in the Keep, with a share of their strength (`share`). After a change of their numbers look there too.
-  - **For everybody to use:** creatures of the lands in any dungeon: js/runs/deep/crew.js. The game asks `G.vale?.foes || G.crew`. Why a picture takes long: `node tools/speed/spikes.mjs <land> '<switches>'`.
-  - **To whoever builds a land:** never lay out all the grass again while he runs, never let a whole camp appear in one picture. How: docs/CODE_MAP.md, "Hiccups on Halfstorm".
-  - `softCliffs` waits for his FPS, both links are at the top of docs/TEST_LINKS.md.

@@ -3,6 +3,12 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 
 The live game asks for the password first.
 
+## The demo with everything on (Dec 29, night), newest
+Nolan and his sword hold, the new Captain, the new cliffs, the clean landings, seven new swords.
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **The whole demo** | https://mordis524-ctrl.github.io/tidefall/?evershore&fps | 1. FPS with the new cliffs? 2. Nolan's hold? 3. The Captain? 4. Did he find the swords? | not scored | |
+
 ## Glassmaw, the volcanic crocodile (Dec 29, evening), newest
 A test page of its own, he is not in the game.
 | What | Link | Questions | Claude's score | His answer |

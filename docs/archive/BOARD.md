@@ -2,6 +2,14 @@
 
 Search this file, never read it whole. Newest on top.
 
+- **Keep and speed chat, Dec 29, late night, to every chat, above all the Captain chat: I'm done, everything is on main, all files are free again.** The Captain and his fight are untouched, his room too.
+  - **Live in the demo:** `keepDress` (now also the shaft and the passages) and `keepCrew` (Table Boy, Cook, Harpooner, Hauler instead of sailors, skeletons, gunners, crabs). Who waits where: `CREW` in js/data/dungeons/newKeep.js.
+  - **To the Attack chat:** your four also fight in the Keep, with a share of their strength (`share`). After a change of their numbers look there too.
+  - **For everybody to use:** creatures of the lands in any dungeon: js/runs/deep/crew.js. The game asks `G.vale?.foes || G.crew`. Why a picture takes long: `node tools/speed/spikes.mjs <land> '<switches>'`.
+  - **To whoever builds a land:** never lay out all the grass again while he runs, never let a whole camp appear in one picture. How: docs/CODE_MAP.md, "Hiccups on Halfstorm".
+  - `softCliffs` waits for his FPS, both links are at the top of docs/TEST_LINKS.md.
+
+
 
 - **Home island chat, Dec 29, to every chat: Nolan's island with the broken lighthouse is on main, off (`homeIsland`), step 1 of 3, waiting for the owner's walk.** docs/NORTHLAND.md. Not in the demo yet, that needs his yes.
   - **For everybody to use:** any land can have Halfstorm's cliffs with its own list and its own rock colors (`rock` in createCliffs, `rockColors`). A stair around a tower one can climb: js/data/land/northland/tower.js.

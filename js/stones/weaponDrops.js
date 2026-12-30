@@ -4,6 +4,7 @@
 import { RAR, SLOTS, PREFIX, NAMED, WEAPON, WEAPON_KIND, TWO_HANDED, weaponNamesFor } from '../data/items.js';
 import { rollMarks } from '../data/tidemarks.js';
 import { BOSS_TABLES, BOSS_COLORS, BETTER, ORANGE_RULE, LAND_ORANGES, LAND_RULE } from '../data/oranges.js';
+import { FIRST_SWORDS } from '../data/firstSwords.js';
 import { rollTidestone } from '../data/tidestones.js';
 import { fitSockets } from './stoneRules.js';
 
@@ -57,4 +58,10 @@ export function bossLoot(rng, { kinds, level, run, boss, book = {} }) {
 export function landOrange(land, boss, { kinds, level, book = {}, sure = false, rng = Math.random }) {
   const id = LAND_ORANGES[land]?.[boss]; if (!id) return null; book.dry ??= {}; const dry = book.dry[id] || 0;
   if (!sure && dry + 1 < LAND_RULE.sure && rng() >= LAND_RULE.chance) { book.dry[id] = dry + 1; return null; } book.dry[id] = 0; return namedWeapon(id, level, rng, kinds?.[0]);
+}
+// A sword with one place in the world, given once for every hero (js/data/firstSwords.js). from = who or what gives it; hero.swords remembers it. null = none here, he has had it, or his class can't hold a sword.
+export function firstSword(from, hero, { kinds, level = 1, rng = Math.random } = {}) {
+  const row = FIRST_SWORDS[from]; if (!row || !hero || hero.swords?.[from] || kinds && !kinds.includes('sword')) return null; (hero.swords ??= {})[from] = 1;
+  const [name, rar] = row, two = TWO_HANDED.includes(name), S = WEAPON.speed;
+  return fitSockets({ name, rar, slot: 'weapon', icon: SLOTS.weapon.i, hands: two ? 2 : 1, bare: true, ilvl: Math.max(1, level), stats: { dmg: damageOf(rar, level, two), as: Math.round((S.sword + (two ? S.twoHand : 0) + (S.byRarity[rar] || 0)) * 100) / 100 }, marks: rollMarks(rng, rar) });
 }
