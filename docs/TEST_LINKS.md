@@ -11,8 +11,6 @@ Switch `newCrew`, off. Belongs to the new Hauler.
 | The same with the first bodies | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=6&new=nearAll,packHits,lowBlade,villageRaid&spot=raid&raid=now&noarrival&fps | Only to compare | | |
 | **The Drowned Keep with them** | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=6&new=nearAll,packHits,lowBlade,keepDress,keepCrew,newCrew&room=3&fps | 1. Do they fit in there? 2. FPS with a full hall? | | |
 
-## His playtest fixes on Halfstorm: fireball, cliff, dash (Dec 29, late night), newest
-
 ## Nolan's island, the beauty outside (Dec 30), newest
 Live since Dec 30, 0:47 am, his yes. Before: add `&old=islandBeauty`.
 | What | Link | Questions | Claude's score | His answer |
