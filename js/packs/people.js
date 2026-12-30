@@ -66,7 +66,7 @@ const SWING = { ahead: [.40, 15], behind: [.45, 6], side: .8 }, DEG = 180 / Math
 function skirt(body) {
   const b = n => body.getObjectByName(n), S = ['f', 'b', 'l', 'r'].map(k => b('x_skirt_' + k)); if (!S[0]) return null; const legs = ['l', 'r'].map(s => [b('thigh_' + s), b('calf_' + s), b('foot_' + s)]), back = new T.Quaternion(), hang = (o, x, z) => { S[0].parent.getWorldQuaternion(P); o.quaternion.copy(P.invert()).multiply(R0).multiply(Q.setFromAxisAngle(X1, x / DEG)).multiply(Q2.setFromAxisAngle(AZ, z / DEG)); };
   return () => {          // R0: which way she looks
-    back.copy(R0).invert(); let f = 0, r = 0; const out = [0, 0]; legs.forEach(([hip, knee, foot], i) => { V0.setFromMatrixPosition(hip.matrixWorld); for (const o of [knee, foot]) { V1.setFromMatrixPosition(o.matrixWorld).sub(V0).applyQuaternion(back); const a = Math.atan2(V1.z, -V1.y) * DEG; f = Math.max(f, a); r = Math.max(r, -a); } out[i] = Math.max(-8, Math.min(40, Math.atan2(i ? -V1.x : V1.x, -V1.y) * DEG - 6)) * SWING.side; });
+    back.copy(R0).invert(); let f = 0, r = 0; const out = [0, 0]; legs.forEach(([hip, knee, foot], i) => { V0.setFromMatrixPosition(hip.matrixWorld); for (const o of [knee, foot]) { V1.setFromMatrixPosition(o.matrixWorld).sub(V0).applyQuaternion(back); const a = Math.atan2(V1.z, -V1.y) * DEG; f = Math.max(f, a); r = Math.max(r, -a); } out[i] = Math.max(-8, Math.min(40, Math.atan2(i ? -V1.x : V1.x, Math.hypot(V1.y, V1.z)) * DEG - 6)) * SWING.side; });
     const A = Math.max(SWING.ahead[0] * f, f - SWING.ahead[1]), B = Math.max(SWING.behind[0] * r, r - SWING.behind[1]), m = (A - B) / 2; hang(S[0], -A, 0); hang(S[1], B, 0); hang(S[2], -m, out[0]); hang(S[3], -m, -out[1]); for (const o of S) o.updateMatrixWorld(true);
   };
 }

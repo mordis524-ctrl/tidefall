@@ -2,6 +2,28 @@
 
 Search this file, never read it whole. Newest on top.
 
+## 2026-12-29 (2 am) - Claude (Opus 5.6): the attack on Halfstorm's village, second round, on main, live in the demo
+- **His go, three things from his playtest:** (1) the Hauler throws a hooked rope up at Tess, she fights it, he yanks her off the wall and drags her by it (raid/catch.js, tow.js, js/land/foes/mould.js). (2) Waves of 6, 7, 8, 9, overlapping, same XP altogether. (3) A plain plank drawbridge, no shops (tools/atelier/newvale/gate.py `panel`), still folds inward.
+- **Found and fixed:** raiders came out of the sea as stiff statues, the game doesn't animate `e.staged`. Probably what looked like sliding to him.
+- **Checked by script:** fights at level 4 and 5, 131 to 143 s, never fell; losing Tess and starting again in the demo; 128 tries to get stuck on beach and bridge: none; built too late: 0. Up to 11 raiders at once, about 15% more triangles at the worst moment than before.
+- **Not checked:** a person playing, a controller, real FPS, tools/speed/adblock.mjs (its module wasn't here; new names: catch.js, tow.js, mould.js).
+- **Open, his call:** Hoist itself still pulls its street up at nine, and villagers talk about it. The Cook stays softer until he tunes all enemies.
+
+## 2026-12-29 (late night) - Claude (Opus 5.6): Nell's cape and abilities from his sheet, on main, behind `soulDemo`
+- **New:** the cape hangs from both shoulders and breaks at the hem; Water Balls, Healing Wave (15%, 20 s), Wave Push only when somebody is close, Tidal Surge with a rush in front of him, quiet, shadow, sea, rain; how she acts in a fight; a new portrait. docs/SOUL_DEMO.md, "Nell's abilities and how she acts".
+- **Changed for the player:** D-pad down = Nell heals (Wick still guards). The third lesson says so.
+- **Checked:** the new tools/souls/nell-kit.mjs (every line of his sheet), rules, check, nell, five fights by a pretend player (souls 26 to 30% of the damage), built too late 0. nell.mjs had been standing still since the lessons came, repaired.
+- **Not checked:** a person, a real controller, real FPS, how the sounds really sound.
+- **Weak:** outlines of rocks show through the sea for a second.
+- **Next:** his playtest. Then Nell in the Evershore demo itself (she only works in the flat arena), and her voice.
+
+## 2026-12-29 (night) - Claude (Opus 5.6): the home island, step 1 of 3, the shape, on main, off (`homeIsland`)
+- **His go, Dec 29:** ChatGPT's 24 pieces are saved on `originals` (startisland/northland/) and in the game as one file of 2.7 MB. New zone `homeIsland`: beach, cove behind the crab arch, raft beach, lookout, the long sand, and the broken lighthouse whose stair one really climbs. Read docs/NORTHLAND.md.
+- **Shared files, nothing changes without the switch:** rockSolid.js, cliffs.js, walled.js, rock.js take another land's rocks and colors. Halfstorm measured before and after: the same.
+- **Checked by script:** every way, the stair up and down, 400 pushes and jumps, no errors, only the Bag's four late programs. **Not checked:** a person, a controller, real FPS.
+- **Weak:** the old walls look like boulders with pillows. ChatGPT sculpts them again.
+- **Next:** his walk. Then step 2, the beauty (small pieces, grass, the inside of the lighthouse), then step 3, the three days. No new lines before his yes.
+
 ## 2026-12-29 (night) - Claude (Opus 5.6): Hoist after his first walk through it, on main, live for everybody who can get there
 - **Mended:** the drawn cliffs were not solid (932 spots half a meter wide where one walked into rock, then through the earth). Now they are, and past the end of the village there is no way, on foot or in the air, the harbor too (js/land/hoist/edge.js). Whoever still gets out is put back where he last stood. One can jump on the jetties (one always ended in the water).
 - **New:** roofs one stands on, runs over and jumps off (js/land/roofs.js, any land); real doors with lit lanterns = one can go in (js/house/doors.js, every furnished room); eleven cliffs moved out of houses (tools/open/hoistRock.mjs); boathouse and forge apart, red rope at the stairs; boats 35 cm higher; Tess sits on a box; people outside aren't drawn while he is in a house; furniture under 1.75 m never disappears; "Click to look around" small at the bottom.

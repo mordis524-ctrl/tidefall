@@ -2,11 +2,25 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2026-12-29 (midnight) - Claude (Opus 5.6): the owner's second batch is on in the demo
+- **His go, 11:07 pm:** new townspeople (`newFolk`, new), basic attacks of Brasscap and Mistralune (`giantSwings`), new look of Nolan and Minnow (`castLook`), the new Orren. All in `ASKED`, js/data/evershore.js.
+- **`newFolk`:** every grown-up of Hoist, Halfstorm and the village attack wears one of 25 looks out of the two new bodies (`FOLK`, js/data/packPeople.js; swapped in js/town/bodies.js). The three children keep the old bodies.
+- **Nell has no green edge any more, anywhere** (`calmEdge` on). Back: `&old=calmEdge`.
+- **Sitting mended:** everybody sat about 35 cm too high, for every body in the game. A skirt opens in front when she sits, so the three women who sit wear pants.
+- **Checked by script:** the whole demo from title to thank-you before merging with Orren's chat, no errors. After it: both giants' swings, and the castle and the arena load in the demo. Hoist draws 1.32 million triangles instead of 1.50.
+- **Not checked:** a person, real FPS, Orren's whole fight in the demo again, faces of people inside houses.
+- **Next:** docs/EVERSHORE.md, "Left before the demo".
+
+## 2026-12-29 (11:30 pm) - Claude (Opus 5.6): the new Orren is in the demo, by the owner's word
+- **Changed:** `newOrren` in `ASKED`, js/data/evershore.js. Off outside the demo. The old one: `&old=newOrren`.
+- **Checked by script in the demo (?evershore), level 30:** asleep, waking, two of his moves, his end, no errors. One effect is built late, during his fight or end.
+- **Not checked:** a person, real FPS in the demo, a new hero walking there from the pier.
+
 ## 2026-12-29 (11 pm) - Claude (Opus 5.6): Orren's five new lines are on (`newOrren` itself stays off)
 - **His test:** "absolutely crazy and amazing", the five lines approved. `SAID` in js/data/orrenNew.js is true.
 - **Fixed:** three of the five never showed on Halfstorm (only the old Bellwake had a box for them). Now they do, only with `newOrren`. The lines stay up 4 to 5 seconds instead of 1.6.
 - **Checked by script:** all five on Halfstorm, the old Orren unchanged without the switch. **Not checked:** a person, a controller.
-- **Waits for his yes:** potions during hard fights (docs/NEWORREN.md), and whether the new Orren goes into the demo (`ASKED` in js/data/evershore.js).
+- **Waits for his yes:** potions during hard fights (docs/NEWORREN.md).
 
 ## 2026-12-29 (late night) - Claude (Opus 5.6): the townswoman and four women out of her, on main, off (`newTownswomen`)
 - **New:** the owner's Meshy townswoman, 1.68 m, rigged with the pack people's bones, in Nell's paint, every part another color. Four kinds of hair, vest, skirt, apron, bib and shawl as pieces of their own. docs/PACKS.md, "The townswoman". No Meshy credits spent. Original on `originals`, people/townswoman/.
@@ -253,22 +267,3 @@
 - **Not checked:** a person, a controller, real FPS, a laptop.
 - **Weak:** the passages are the plainest part. In the wet way to the chapel a pale jagged patch climbs the wall, it was there before.
 - **Next:** his numbers, then `softCliffs: true` in `ASKED` (js/data/evershore.js) or not.
-## 2026-12-29 (2 am) - Claude (Opus 5.6): the attack on Halfstorm's village, second round, on main, live in the demo
-- **His go, three things from his playtest:** (1) the Hauler throws a hooked rope up at Tess, she fights it, he yanks her off the wall and drags her by it (raid/catch.js, tow.js, js/land/foes/mould.js). (2) Waves of 6, 7, 8, 9, overlapping, same XP altogether. (3) A plain plank drawbridge, no shops (tools/atelier/newvale/gate.py `panel`), still folds inward.
-- **Found and fixed:** raiders came out of the sea as stiff statues, the game doesn't animate `e.staged`. Probably what looked like sliding to him.
-- **Checked by script:** fights at level 4 and 5, 131 to 143 s, never fell; losing Tess and starting again in the demo; 128 tries to get stuck on beach and bridge: none; built too late: 0. Up to 11 raiders at once, about 15% more triangles at the worst moment than before.
-- **Not checked:** a person playing, a controller, real FPS, tools/speed/adblock.mjs (its module wasn't here; new names: catch.js, tow.js, mould.js).
-- **Open, his call:** Hoist itself still pulls its street up at nine, and villagers talk about it. The Cook stays softer until he tunes all enemies.
-## 2026-12-29 (late night) - Claude (Opus 5.6): Nell's cape and abilities from his sheet, on main, behind `soulDemo`
-- **New:** the cape hangs from both shoulders and breaks at the hem; Water Balls, Healing Wave (15%, 20 s), Wave Push only when somebody is close, Tidal Surge with a rush in front of him, quiet, shadow, sea, rain; how she acts in a fight; a new portrait. docs/SOUL_DEMO.md, "Nell's abilities and how she acts".
-- **Changed for the player:** D-pad down = Nell heals (Wick still guards). The third lesson says so.
-- **Checked:** the new tools/souls/nell-kit.mjs (every line of his sheet), rules, check, nell, five fights by a pretend player (souls 26 to 30% of the damage), built too late 0. nell.mjs had been standing still since the lessons came, repaired.
-- **Not checked:** a person, a real controller, real FPS, how the sounds really sound.
-- **Weak:** outlines of rocks show through the sea for a second.
-- **Next:** his playtest. Then Nell in the Evershore demo itself (she only works in the flat arena), and her voice.
-## 2026-12-29 (night) - Claude (Opus 5.6): the home island, step 1 of 3, the shape, on main, off (`homeIsland`)
-- **His go, Dec 29:** ChatGPT's 24 pieces are saved on `originals` (startisland/northland/) and in the game as one file of 2.7 MB. New zone `homeIsland`: beach, cove behind the crab arch, raft beach, lookout, the long sand, and the broken lighthouse whose stair one really climbs. Read docs/NORTHLAND.md.
-- **Shared files, nothing changes without the switch:** rockSolid.js, cliffs.js, walled.js, rock.js take another land's rocks and colors. Halfstorm measured before and after: the same.
-- **Checked by script:** every way, the stair up and down, 400 pushes and jumps, no errors, only the Bag's four late programs. **Not checked:** a person, a controller, real FPS.
-- **Weak:** the old walls look like boulders with pillows. ChatGPT sculpts them again.
-- **Next:** his walk. Then step 2, the beauty (small pieces, grass, the inside of the lighthouse), then step 3, the three days. No new lines before his yes.

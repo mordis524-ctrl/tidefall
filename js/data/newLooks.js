@@ -14,10 +14,11 @@ export const NEW = {
   nearWarrior: false,   // the Warrior made for the camera behind the hero (the owner's Meshy model, Dec 25): sun on his back, live skirt and hair, shining steel. Waits for the owner: &new=nearWarrior, together with the test: &new=openCamera,nearWarrior
   nolan: false,         // NOLAN, the main hero, in the Warrior's place (docs/NOLAN.md). Not in nearAll. In the demo since Dec 29, his yes (ASKED in js/data/evershore.js). Elsewhere: &new=nearAll,packHits,lowBlade,nolan
   noEcho: true,         // NO ECHO (the owner, Dec 29: "a weird echo around him when he's moving"): the soft contact shade no longer draws ghost edges around whoever stands close to the camera (js/graphics/post.js). Before: &old=noEcho
-  castLook: false,      // CAST LOOK: Nell's paint on Nolan and Minnow, no ink line; Nolan 1.83 m with bigger eyes and bolder brows (js/looks/castPaint.js, castFace.js, numbers js/data/castLook.js, docs/CAST_LOOK.md). Not in nearAll. Waits for the owner: &new=nolan,castLook. ?castShow in Hoist = the three in a row, before and after
+  castLook: false,      // CAST LOOK: Nell's paint on Nolan and Minnow, no ink line; Nolan 1.83 m with bigger eyes and bolder brows (js/looks/castPaint.js, castFace.js, numbers js/data/castLook.js, docs/CAST_LOOK.md). Not in nearAll. In the demo since Dec 29, his yes. Elsewhere: &new=nolan,castLook. ?castShow in Hoist = the three in a row, before and after
   newTownsmen: false,   // NEW TOWNSMEN: four townspeople out of the owner's Meshy townsman (Dec 29) stand beside Nolan and Nell in Hoist (js/looks/townShow.js, js/data/packPeople.js townsman2, docs/PACKS.md). Only there, and nobody of the village changes. Waits for the owner: &new=...,newTownsmen
   newTownswomen: false, // NEW TOWNSWOMEN: four women out of the owner's Meshy townswoman (Dec 29) between them in the same row (js/looks/townShow.js, js/data/packPeople.js townswoman, docs/PACKS.md). Turns newTownsmen on. Waits for the owner: &new=...,newTownswomen
-  calmEdge: false,      // CALM EDGE: Nell's sea green edge of light only shows while she fights, else the warm one everybody has (js/soulDemo/soulBody.js, js/data/soulBodies.js `calm`). The owner, Dec 29: it looked like a mistake beside other people. Waits for his yes: &new=...,calmEdge
+  calmEdge: true,       // CALM EDGE: Nell has the warm edge of light everybody has, never the sea green one, in a fight neither (js/soulDemo/soulBody.js, js/data/soulBodies.js `calm`). The owner, Dec 29, 11:07 pm. The green one: &old=calmEdge
+  newFolk: false,       // NEW FOLK: everybody grown up in Hoist, on Halfstorm and at the attack wears the owner's townsman or townswoman (FOLK in js/data/packPeople.js, js/town/bodies.js). Not in nearAll. In the demo since Dec 29, his yes. Elsewhere: &new=...,newFolk
   castShow: false,      // CAST LOOK: only by ?castShow, never by itself
   swordHold: false,     // SWORD HOLD: Nolan's hand really closes around the handle (js/data/swordHold.js, tools/heroes/close_grip.py), a fighting stance out of the free move pack while enemies are near, and a calm one while there are none (js/openCamera/ready.js). Not in nearAll. In the demo since Dec 29, his yes (ASKED in js/data/evershore.js). Elsewhere: &new=nearAll,packHits,lowBlade,nolan,swordHold
   trueHold: false,      // HUMAN HANDS for the new Warrior: his wrists and forearms stay within what a real arm can do, the sharp side leads, no weapon goes through the ground (js/looks/trueHold.js, numbers js/data/trueHold.js). Not in nearAll until the owner says yes: &new=nearAll,trueHold
@@ -33,7 +34,7 @@ export const NEW = {
   emberTyrant: true,    // The Forge Tyrant and his hammer
   brasscap: true,       // world boss
   mistralune: true,     // world boss
-  giantSwings: false,    // SWINGS: Halfstorm's two bosses have a plain blow of their own between the big ones: Brasscap's claws, Mistralune's antlers over the grass (numbers: SWINGS in js/data/land/newvale/giants.js, clips: tools/atelier/giants/swings.py). Waits for the owner: &new=giantSwings
+  giantSwings: false,    // SWINGS: Halfstorm's two bosses have a plain blow of their own between the big ones: Brasscap's claws, Mistralune's antlers over the grass (numbers: SWINGS in js/data/land/newvale/giants.js, clips: tools/atelier/giants/swings.py). In the demo since Dec 29, his yes. Elsewhere: &new=giantSwings
   mistraluneNear: false, // MISTRALUNE UP CLOSE: ChatGPT's finer sculpt (Dec 26), a mane that lies along his neck, and a death of his own: he lies down and his moon goes back to the sky. Waits for the owner: &new=mistraluneNear
   orren: true,          // Orren, Keeper of Dusk (castle)
   // enemies
@@ -76,7 +77,7 @@ export const NEW = {
   bossStories: false,   // STORIES: after the first win over a big boss, a voice tells who he was. Read them again in the pause menu (js/stories/, words js/data/bossStories.js). Waits for the owner
   wanderers: false,     // PEACE: creatures who walk about and never attack first (js/peace/, js/data/wanderers.js). Waits for the owner
   duskGuardian: false,  // Orren, Keeper of Dusk, as the brutal guardian of Larkglass Castle (js/data/duskGuardian.js, js/boss/orren.js). Waits for the owner
-  newOrren: false,      // THE NEW ORREN (the owner's Meshy body, Dec 27): a dark royal guard without legs, a real cage with a morning and four birds in his chest, a fight without a clock (js/data/orrenNew.js, docs/NEWORREN.md). Waits for the owner. Turns nothing else on
+  newOrren: false,      // THE NEW ORREN (the owner's Meshy body, Dec 27): a dark royal guard without legs, a real cage with a morning and four birds in his chest, a fight without a clock (js/data/orrenNew.js, docs/NEWORREN.md). In the demo since Dec 29, his yes (ASKED in js/data/evershore.js). Turns nothing else on
   soulFlames: true,     // on by the owner's word (Dec 24; frozen glass with black marks, 1:28 pm). SOULS: all twelve are flames of glass with their own mark cut in. The old balls: &old=soulFlames (js/data/soulFlames.js)
   tidestones: true,     // the five gem pictures, one per rank
   // extras

@@ -49,15 +49,13 @@ Halfstorm in one piece, with a real saved hero: pier and opening, the island, th
 ## Left before the demo (Dec 29, night; without voices and story)
 Made for the owner, he asked for it. Take a line out when it is done.
 **Must:**
-1. Townspeople who fit beside Nolan (docs/PACKS.md, "The new townsman": on main, off, waits for his yes).
-2. Mistralune and Brasscap: a basic attack each (his rule for every boss). **Built Dec 29, night, off (`giantSwings`), waits for his test.** On his yes: into `ASKED` in js/data/evershore.js.
-3. Souls in his new way: two at a time, called and not following, the soul board, memories. Nell first. Stonewords come out with it.
-4. Nolan's island: the beauty outside, the three days, a way from the title to it and from it to Halfstorm.
-5. Fixes from his playtest of Dec 29, 5:20 pm: a fireball floating near a pink tree, flat slabs in the cliff by the dirt path next to it, dashes he can't feel.
-6. The demo's own copy and link (step 4 below).
-7. He plays all of it once from start to finish.
+1. Souls in his new way: two at a time, called and not following, the soul board, memories. Nell first. Stonewords come out with it.
+2. Nolan's island: the beauty outside, the three days, a way from the title to it and from it to Halfstorm.
+3. Fixes from his playtest of Dec 29, 5:20 pm: a fireball floating near a pink tree, flat slabs in the cliff by the dirt path next to it, dashes he can't feel.
+4. The demo's own copy and link (step 4 below).
+5. He plays all of it once from start to finish.
 
-**Nice to have:** his tavern, store and forge from ChatGPT in Hoist; Cook, Harpooner and Table Boy redone like the Hauler; Orren's new body; a new title card for Halfstorm; weapons in the Bag that aren't flat first.
+**Nice to have:** a new body for the three children (they still have the old ones); bodies of their own for Tess, Hank, Trudy and Old Wendell; his tavern, store and forge from ChatGPT in Hoist; Cook, Harpooner and Table Boy redone like the Hauler; a new title card for Halfstorm; weapons in the Bag that aren't flat first.
 
 **The very last thing, when everything else is in (his decision, Dec 29, 10 pm): one big speed pass.** Nothing of it is started before the game is fully done. Zone by zone: find what costs the most, don't load or draw what nobody can see, lighter versions far away, without a poorer look. Then measure on a real laptop, on High and on Low. (A first laptop test, only playing and writing down the FPS, comes sooner: he is waiting for the person with the laptop to log on.) Only if those two aren't enough: a Medium (today's Low) and a new, lower Low. This replaces "a lower Low setting for laptops".
 
