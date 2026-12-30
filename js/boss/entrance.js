@@ -21,7 +21,7 @@ import * as hush from './acts/hush.js';
 import * as lighthouseCrab from './acts/lighthouseCrab.js';
 
 import * as unfinished from './acts/unfinished.js';
-import * as orren from './acts/orren.js';   // THE GUARDIAN
+import * as orrenOld from './acts/orren.js'; import * as orrenNew from './acts/orrenNew.js'; import { NEW_ORREN } from '../data/orrenNow.js'; const orren = NEW_ORREN ? orrenNew : orrenOld;   // THE GUARDIAN, old and new
 
 const FILES = { hush, captain, captainTable, iceGiant, forgeTyrant, tollkeeper, vesperlock };
 FILES.unfinished = unfinished;

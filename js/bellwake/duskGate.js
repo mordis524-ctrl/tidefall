@@ -6,10 +6,10 @@
 // The gate stays shut whatever happens. Four windows over it are lit. When he falls, somebody inside puts them out (dusk.lights, called by his
 // last scene, js/boss/acts/orren.js), and they stay dark for this hero.
 import * as T from 'three';
-import { ORREN_PLACE as AT, ORREN_ROAD as ROAD, ORREN_WORDS as SAY, ORREN_LEVEL } from '../data/duskGuardian.js';
+import { ORREN_PLACE as AT, ORREN_ROAD as ROAD, ORREN_LEVEL } from '../data/duskGuardian.js'; import { NEW_ORREN, ORREN_WORDS as SAY } from '../data/orrenNow.js';
 import { lacquer as p } from '../data/larkglass.js';
 import { spawnModel } from '../models.js';
-import { orrenSkin } from '../fx/orrenSkin.js';
+import { orrenSkin as oldSkin } from '../fx/orrenSkin.js'; import { orrenLight } from '../fx/orrenCage.js'; const orrenSkin = NEW_ORREN ? orrenLight : oldSkin;   // THE NEW ORREN: he is dark while he sleeps, and it is night in his chest
 import { duskPlane, set } from '../fx/orrenPaint.js';
 import { carve, finish } from './carve.js';
 
@@ -64,7 +64,7 @@ export function duskGate(env, state, { bare = false } = {}) {
   function road(dt, there) {
     const d = range(...AT.spot), want = there && !env.enemies.some(e => !e.dead && !e.calm && Math.hypot(e.g.position.x - player.position.x, e.g.position.z - player.position.z) < 15) ? onRoad() * (1 - sm(d, ROAD.opens[1], ROAD.opens[0])) * sm(d, ROAD.closes[1], ROAD.closes[0]) : 0; view += (want - view) * (1 - Math.exp(-dt * ROAD.ease)); if (view < .001) view = 0;
     const K = ROAD.tick; if (!there || d > K.from) { tickIn = Math.min(tickIn, .4); return; } if ((tickIn -= dt) > 0) return; tickIn = K.every; tock = !tock;
-    const k = 1 - Math.max(0, Math.min(1, (d - K.near) / (K.from - K.near))); sfx(tock && d < K.heavy ? 'orrenTock' : 'orrenTick', { volume: K.soft + (K.loud - K.soft) * k * k });
+    const k = 1 - Math.max(0, Math.min(1, (d - K.near) / (K.from - K.near))); if (NEW_ORREN) { tickIn = 3.2 + 2.6 * Math.random(); sfx(tock ? 'ornCreak' : 'ornStir', { volume: .8 * (K.soft + (K.loud - K.soft) * k * k) }); } else sfx(tock && d < K.heavy ? 'orrenTock' : 'orrenTick', { volume: K.soft + (K.loud - K.soft) * k * k });
   }
   // WAKING HIM BY HAND
   const ray = new T.Raycaster(), foot = new T.Vector3(AT.spot[0], .4, AT.spot[1]), crown = new T.Vector3(AT.spot[0], 6.6, AT.spot[1]), known = () => wins() > 0 || met() > 0 && !sure;
@@ -76,7 +76,7 @@ export function duskGate(env, state, { bare = false } = {}) {
   function clickAt(e) {
     if (!sleeps() || !e || range(...AT.spot) > 26) return false; ray.setFromCamera({ x: e.clientX / innerWidth * 2 - 1, y: 1 - e.clientY / innerHeight * 2 }, env.camera); if (ray.ray.distanceSqToSegment(foot, crown) > 1.9) { picked = 0; strike = false; return false; }
     if (guards()) { if (t > hint) { hint = t + 9; toast(SAY.guards); } picked = 0; strike = false; return false; }   // the click goes on to whoever is there
-    if (picked > 0) { strike = true; } else { sfx('orrenDraw'); toast(SAY.picked); } picked = 8; idle = 0; st.target = null; const a = Math.atan2(player.position.x - AT.spot[0], player.position.z - AT.spot[1]); env.game.moveTo.set(AT.spot[0] + Math.sin(a) * 2.6, 0, AT.spot[1] + Math.cos(a) * 2.6); env.game.G.moving = true; env.game.G.held = false; return true;
+    if (picked > 0) { strike = true; } else { sfx(NEW_ORREN ? 'ornDraw' : 'orrenDraw'); toast(SAY.picked); } picked = 8; idle = 0; st.target = null; const a = Math.atan2(player.position.x - AT.spot[0], player.position.z - AT.spot[1]); env.game.moveTo.set(AT.spot[0] + Math.sin(a) * 2.6, 0, AT.spot[1] + Math.cos(a) * 2.6); env.game.G.moving = true; env.game.G.held = false; return true;
   }
   function hand(dt) {
     if (picked > 0) picked -= dt; if (!strike) return; idle = env.game.G.moving ? 0 : idle + dt;
@@ -112,7 +112,7 @@ export function duskGate(env, state, { bare = false } = {}) {
     get beaten() { return wins() > 0; }, get met() { return met() > 0; }, get fighting() { return busy; }, get gone() { return gone; },
     // you fell: he waits. Beaten before and called back = he wakes again as well
     again() { busy = false; gone = false; called = false; show(true); },
-    act(id) { if (id !== SAY.again.id && id !== SAY.wake.id || !near() || busy) return false; sfx('orrenWind'); return rouse(); },
+    act(id) { if (id !== SAY.again.id && id !== SAY.wake.id || !near() || busy) return false; sfx(NEW_ORREN ? 'ornCreak' : 'orrenWind'); return rouse(); },
     clickAt, get view() { return view; },
     // an ability that reaches him counts as hitting him: `struck` for everything the ability engine flies (js/game/systems.js), `cast` for the Warrior's own
     struck: () => canWake() ? [{ ref: self, x: AT.spot[0], z: AT.spot[1], r: 1.5 }] : [], cast(slot) { if (slot !== 'S' && slot !== 'P' && canWake() && range(...AT.spot) < 5.2) rouse(); },

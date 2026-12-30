@@ -13,7 +13,7 @@
 //   echo     0 to 1: how much of the big-room echo      big    true = its own way to the speakers, past the shared compressor,
 //                                                            so a huge sound is not the one that gets pushed down most
 //   duck     seconds the music (and, for the first half second, every other sound) steps back for it
-import { ORREN_WISHES } from '../audio/orrenSounds.js';
+import { ORREN_WISHES } from '../audio/orrenSounds.js'; import { ORN_WISHES } from '../audio/orrenNewSounds.js';
 import { BUTTERFLY_WISHES } from '../audio/butterflySounds.js';
 import { WANDER_WISHES } from '../audio/wanderSounds.js';
 import { FREE_SOUNDS } from './freeSounds.js';   // FREESOUNDS: empty while the switch is off
@@ -22,7 +22,7 @@ const wish = (id, seconds, volume, want, more = {}) => ({ files: Array.from({ le
 const have = (...a) => ({ ...wish(...a), here: true });
 
 export const SOUNDS_DATA = {
-  ...ORREN_WISHES(wish),   // THE GUARDIAN: js/audio/orrenSounds.js
+  ...ORREN_WISHES(wish), ...ORN_WISHES(wish),   // THE GUARDIAN: js/audio/orrenSounds.js
   ...BUTTERFLY_WISHES(wish),   // FLUTTER: js/audio/butterflySounds.js
   ...WANDER_WISHES(wish),   // PEACE: js/audio/wanderSounds.js
   ...FREE_SOUNDS,   // FREESOUNDS: js/data/freeSounds.js

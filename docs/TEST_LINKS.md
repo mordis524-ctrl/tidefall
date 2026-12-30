@@ -3,7 +3,13 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 
 The live game asks for the password first.
 
-## One look: Nolan and Minnow in Nell's paint (Dec 29, 6:50 pm), newest
+## The new Orren (Dec 29, night), newest
+Switch `newOrren`, off. docs/NEWORREN.md. You stand in front of him: press "Wake him".
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **The whole fight, entrance and death** | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=30&new=nearAll,packHits,lowBlade,nolan,swordHold,softCliffs,newScreens,stillWater,newBellwake,newOrren&noarrival&spot=castle&fps | 1. The cage: gorgeous? 2. Creepy enough? 3. Does anything still feel like a clock? 4. No Way Past and Stolen Morning: clear where to stand? 5. FPS? | 9 | |
+
+## One look: Nolan and Minnow in Nell's paint (Dec 29, 6:50 pm)
 Switch `castLook`, off. docs/CAST_LOOK.md.
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|

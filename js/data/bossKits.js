@@ -6,7 +6,7 @@
 import { NEW } from './newLooks.js';
 import { makeFair } from './bossFair.js';
 import { VESPER_KIT } from './vesperlock.js';
-import { ORREN_KIT } from './duskGuardian.js';
+import { ORREN_KIT } from './orrenNow.js';
 import { TOLL_KIT } from './tollkeeper.js';
 import { HUSH_KIT } from './hush.js';
 import { UNFIN_KIT } from './unfinished.js';

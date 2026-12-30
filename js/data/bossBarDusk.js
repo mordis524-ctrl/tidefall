@@ -2,6 +2,7 @@
 // On the left his dial: its hands go from six o'clock to midnight as he loses. On the right the cage, one lark in it for every phase he has
 // not reached yet. What draw(g, b) gets: js/data/bossBars.js.
 import { path } from '../hud/water.js';
+import { NEW_ORREN } from './orrenNow.js';
 import { kept, inside, blob, line, stop, rnd } from './bossBarsRedmoon.js';
 
 const TAU = Math.PI * 2;
@@ -12,7 +13,7 @@ export const DUSK_BAR = {
     const { T, C, t } = b, p = Math.min(2, b.phase - 1), end = T.at(b.hp), cy = T.mid(T.x);
     kept(g, b, 'back', q => {
       path(q, T); q.strokeStyle = C.ink; q.lineWidth = 20; q.stroke(); q.strokeStyle = stop(q, 0, 4, 0, 46, C.gold); q.lineWidth = 14.5; q.stroke(); q.strokeStyle = stop(q, 0, 6, 0, 44, C.lacquer); q.lineWidth = 9; q.stroke();
-      for (let i = 1; i < 24; i++) { const x = T.at(i / 24), big = i % 4 === 0; for (const s of [-1, 1]) line(q, i % 2 ? C.gold[2] : C.gold[0], big ? 3 : 1.6, [x, T.mid(x) + s * (T.r(x) + 1.5)], [x, T.mid(x) + s * (T.r(x) + (big ? 6 : 4))]); }
+      if (!NEW_ORREN) for (let i = 1; i < 24; i++) { const x = T.at(i / 24), big = i % 4 === 0; for (const s of [-1, 1]) line(q, i % 2 ? C.gold[2] : C.gold[0], big ? 3 : 1.6, [x, T.mid(x) + s * (T.r(x) + 1.5)], [x, T.mid(x) + s * (T.r(x) + (big ? 6 : 4))]); }
       path(q, T); q.fillStyle = stop(q, 0, 10, 0, 42, C.night); q.fill();
       inside(q, b, () => { for (let i = 0; i < 90; i++) { const x = T.at(rnd(i)); q.globalAlpha = .35 + .5 * rnd(i + 30); blob(q, x, T.mid(x) + (rnd(i + 60) * 2 - 1) * 10, .7 + rnd(i + 9) * 1.1, .7 + rnd(i + 9) * 1.1, C.star); } q.globalAlpha = 1; });
     });
@@ -33,8 +34,13 @@ export const DUSK_BAR = {
       for (const s of [-14, -7, 0, 7, 14]) { q.strokeStyle = C.gold[1]; q.lineWidth = 1.9; q.beginPath(); q.moveTo(x + s * .55, y - 17); q.quadraticCurveTo(x + s * 1.3, y, x + s * .7, y + 17); q.stroke(); } for (const yy of [-17, 0, 17]) line(q, C.gold[yy ? 1 : 0], yy ? 3.4 : 1.8, [x - (yy ? 10 : 17), y + yy], [x + (yy ? 10 : 17), y + yy]); q.strokeStyle = C.gold[0]; q.lineWidth = 2.2; q.beginPath(); q.arc(x, y - 21, 3.4, 0, TAU); q.stroke(); });
     // his dial on the left
     const x = T.x0 + 10, y = 26, beat = b.phaseTime < 1.2 && b.phase > 1 ? 1 - b.phaseTime / 1.2 : 0;
+    // THE NEW ORREN: his helmet, and nothing but dark behind the slit
+    if (NEW_ORREN) kept(g, b, 'helm', q => { q.save(); q.translate(x, y - 1); const dome = k => { q.beginPath(); q.moveTo(-15 * k, 12 * k); q.lineTo(-16 * k, -4 * k); q.quadraticCurveTo(-15 * k, -21 * k, 0, -23 * k); q.quadraticCurveTo(15 * k, -21 * k, 16 * k, -4 * k); q.lineTo(15 * k, 12 * k); q.lineTo(0, 25 * k); q.closePath(); }; q.lineJoin = 'round'; dome(1); q.lineWidth = 7; q.strokeStyle = C.ink; q.stroke(); q.fillStyle = stop(q, 0, -22, 0, 24, ['#aeb4d6', '#565c86', '#262a4c']); q.fill();
+      q.beginPath(); q.moveTo(-3, -23); q.quadraticCurveTo(0, -31, 3, -23); q.lineTo(1.6, -8); q.lineTo(-1.6, -8); q.closePath(); q.lineWidth = 3; q.strokeStyle = C.ink; q.stroke(); q.fillStyle = C.gold[1]; q.fill(); q.beginPath(); q.moveTo(-13.5, -7); q.lineTo(0, -1.5); q.lineTo(13.5, -7); q.lineTo(12.5, -2.6); q.lineTo(0, 3.6); q.lineTo(-12.5, -2.6); q.closePath(); q.fillStyle = '#04020c'; q.fill(); q.lineWidth = 1.3; q.strokeStyle = '#d5daf2'; q.stroke(); line(q, '#d5daf2', 1.6, [0, 4], [0, 23]); for (const s of [-1, 1]) for (const k of [4.6, 7.6, 10.6]) line(q, '#070514', 1.5, [s * k, 5.4 - k * .3], [s * k, 12.6 - k * .4]); q.restore(); });
+    else {
     kept(g, b, 'dial', q => { q.save(); q.translate(x, y); q.fillStyle = C.ink; q.beginPath(); q.arc(0, 0, 25, 0, TAU); q.fill(); q.fillStyle = stop(q, 0, -22, 0, 22, C.gold); for (let i = 0; i < 16; i++) { q.save(); q.rotate(i / 16 * TAU); q.fillRect(-2.6, -24, 5.2, 7); q.restore(); } q.beginPath(); q.arc(0, 0, 20.5, 0, TAU); q.fill(); q.fillStyle = C.ink; q.beginPath(); q.arc(0, 0, 16.6, 0, TAU); q.fill(); const f = q.createRadialGradient(-4, -6, 1, 0, 0, 16); f.addColorStop(0, C.face[0]); f.addColorStop(.7, C.face[1]); f.addColorStop(1, C.face[2]); q.fillStyle = f; q.beginPath(); q.arc(0, 0, 15.2, 0, TAU); q.fill(); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; line(q, C.hand, i % 3 ? 1.2 : 2.4, [Math.sin(a) * 13.8, Math.cos(a) * 13.8], [Math.sin(a) * (i % 3 ? 12 : 10.5), Math.cos(a) * (i % 3 ? 12 : 10.5)]); } q.restore(); });
     const gone = 1 - b.hp, hand = (a, l, w) => line(g, C.hand, w, [x - Math.sin(a) * 3, y + Math.cos(a) * 3], [x + Math.sin(a) * l, y - Math.cos(a) * l]); hand(Math.PI + gone * Math.PI, 8.5, 4); hand(gone * 6 * TAU, 12.5, 2.6); blob(g, x, y, 2.4, 2.4, C.gold[1]);
+    }
     if (beat) { g.globalAlpha = beat * .8; g.strokeStyle = C.sun; g.lineWidth = 3; g.beginPath(); g.arc(x, y, 20 + (1 - beat) * 16, 0, TAU); g.stroke(); g.globalAlpha = 1; }
   },
 };

@@ -72,6 +72,7 @@ export const NEW = {
   bossStories: false,   // STORIES: after the first win over a big boss, a voice tells who he was. Read them again in the pause menu (js/stories/, words js/data/bossStories.js). Waits for the owner
   wanderers: false,     // PEACE: creatures who walk about and never attack first (js/peace/, js/data/wanderers.js). Waits for the owner
   duskGuardian: false,  // Orren, Keeper of Dusk, as the brutal guardian of Larkglass Castle (js/data/duskGuardian.js, js/boss/orren.js). Waits for the owner
+  newOrren: false,      // THE NEW ORREN (the owner's Meshy body, Dec 27): a dark royal guard without legs, a real cage with a morning and four birds in his chest, a fight without a clock (js/data/orrenNew.js, docs/NEWORREN.md). Waits for the owner. Turns nothing else on
   soulFlames: true,     // on by the owner's word (Dec 24; frozen glass with black marks, 1:28 pm). SOULS: all twelve are flames of glass with their own mark cut in. The old balls: &old=soulFlames (js/data/soulFlames.js)
   tidestones: true,     // the five gem pictures, one per rank
   // extras

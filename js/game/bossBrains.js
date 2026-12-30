@@ -34,9 +34,9 @@ import { unfinSkin } from '../fx/unfinishedSkin.js';
 import { UNFIN_ROOM } from '../data/unfinished.js';
 import { bossLooks } from '../boss/bossStandIns.js';
 import { createOrren } from '../boss/orren.js';   // THE GUARDIAN
-import { orrenProps } from '../boss/orrenProps.js';
+import { orrenProps } from '../boss/orrenProps.js'; import { createOrrenNew } from '../boss/orrenNew.js'; import { orrenNewProps } from '../boss/orrenNewProps.js'; import { orrenLight } from '../fx/orrenCage.js'; import { NEW_ORREN, ORREN_KIT } from '../data/orrenNow.js';   // THE NEW ORREN (switch newOrren)
 import { orrenSkin } from '../fx/orrenSkin.js';
-import { ORREN_KIT, ORREN_PLACE } from '../data/duskGuardian.js';
+import { ORREN_PLACE } from '../data/duskGuardian.js';
 import { spawnModel } from '../models.js';
 import { BOSS_KITS } from '../data/bossKits.js';
 import { ZONE, circles, collide, edgeDist, floorY, groundY, lifted, raised, walkable } from '../world.js';
@@ -164,11 +164,11 @@ BRAINS.unfinished = createUnfinished({
 });
 // THE GUARDIAN: Orren, Keeper of Dusk, in front of the castle gate (js/data/duskGuardian.js)
 { const at=()=>{const r=ORREN_PLACE.room,[x,z]=ZONE.id==='bellwake'||ZONE.id==='newBellwake'?ORREN_PLACE.center:[0,0];return {x,z,w:r.x,north:r.north,south:r.south};};
-BRAINS.orren = createOrren({
+BRAINS.orren = (NEW_ORREN?createOrrenNew:createOrren)({
   hint:(id,text)=>{if(told.has(id))return;told.add(id);toast(text);},
-  player, st, sfx, banner, toast, groundY, rand:R, ...CO, skin:orrenSkin, unveil, room:at,
+  player, st, sfx, banner, toast, groundY, rand:R, ...CO, skin:NEW_ORREN?orrenLight:orrenSkin, unveil, room:at, knock:(x,z,force)=>BRAIN_KNOCK(x,z,force),
   looks:bossLooks({scene,groundY,play:(id,o)=>visuals.play(id,o),burst,ringFx,sfx,glowTex,colors:ORREN_KIT.colors,lights:{hemi,sun}}),
-  props:orrenProps({scene,groundY,K:ORREN_KIT,room:at,sfx,body:()=>spawnModel('bossOrrenDusk')}),
+  props:(NEW_ORREN?orrenNewProps:orrenProps)({scene,groundY,K:ORREN_KIT,room:at,sfx,body:()=>spawnModel('bossOrrenDusk')}),
   hurt:(d,noRoll)=>hurtPlayer(d,undefined,noRoll),
   shake:v=>{G.shake=Math.max(G.shake,v);},
   canStand:(x,z)=>{const p={x,z};collide(p,.45);return Math.abs(p.x-x)<1e-3&&Math.abs(p.z-z)<1e-3&&walkable(x,z);},

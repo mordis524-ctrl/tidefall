@@ -7,7 +7,7 @@
 //   big sounds:    sound -> loud   -> a limiter that only stops clipping -> speakers     (big: true in js/data/sounds.js)
 //   echo:          a share of any sound -> the room -> speakers, past the shared compressor
 //   duck:          the music (js/music.js listens with onDuck) and the small sounds step back for a big moment
-import { orrenSounds } from './audio/orrenSounds.js';
+import { orrenSounds } from './audio/orrenSounds.js'; import { orrenNewSounds } from './audio/orrenNewSounds.js';
 import { butterflySounds } from './audio/butterflySounds.js';   // FLUTTER
 import { wanderSounds } from './audio/wanderSounds.js';   // PEACE
 import { DUCK, ECHO, SOUNDS_DATA } from './data/sounds.js';
@@ -494,7 +494,7 @@ const SOUNDS = {
   armyRise: () => { tone({ type: 'sawtooth', f: 65, f2: 98, dur: 1.4, a: .3, peak: .1 }); tone({ type: 'sawtooth', f: 69, f2: 104, dur: 1.4, a: .3, peak: .08 }); noise({ dur: 1.4, a: .2, peak: .2, type: 'lowpass', f: 250, f2: 1200, q: .6 }); [294, 349, 440].forEach((f, i) => tone({ f, dur: .9, a: .1, peak: .04, delay: .4 + i * .1, detune: 20 })); },
 };
 
-Object.assign(SOUNDS, orrenSounds({ tone, noise, boom, crack, vary }));   // THE GUARDIAN: js/audio/orrenSounds.js
+Object.assign(SOUNDS, orrenSounds({ tone, noise, boom, crack, vary }), orrenNewSounds({ tone, noise, boom, crack, vary }));   // THE GUARDIAN: js/audio/orrenSounds.js
 Object.assign(SOUNDS, butterflySounds({ tone, noise, boom, vary }), wanderSounds({ tone, noise, boom, crack, vary }));   // FLUTTER: js/audio/butterflySounds.js · PEACE: js/audio/wanderSounds.js
 
 // Throttle: the same sound can't restart faster than this (seconds).

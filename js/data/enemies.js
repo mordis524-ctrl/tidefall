@@ -6,7 +6,7 @@ import { BOSS_MOVES } from './bossMoves.js';
 import { HEALTH as NEAR_HEALTH } from './captainNear.js'; import { HEALTH as OWN_HEALTH } from './captainOwn.js';   // CAPTAIN NEAR
 import { UNFIN_BODY } from './unfinished.js';
 import { VESPER_BODY, VESPER_LEVEL } from './vesperlock.js';
-import { ORREN_BODY, ORREN_LEVEL, ORREN_HEALTH, ORREN_BLOW } from './duskGuardian.js';   // THE GUARDIAN
+import { ORREN_LEVEL, ORREN_HEALTH, ORREN_BLOW } from './duskGuardian.js'; import { ORREN_BODY } from './orrenNow.js';   // THE GUARDIAN
 import { redmoonFoes } from './land/redmoonFoes.js';   // LAND:
 import { bloomFoes } from './land/bloomFoes.js';   // BLOOM:
 import { raiderFoes } from './raiders.js';
