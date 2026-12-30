@@ -63,7 +63,7 @@ export const ORREN_NEW_KIT = {
 
 // ---------- words a player reads ----------
 // The owner reads every line before it is in the game (docs/WRITING.md). SAID = true once he said yes, until then the ones that spoke of a clock are simply not there
-export const SAID = false;
+export const SAID = true;          // his yes: Dec 29, 10:58 pm
 export const ORREN_NEW_WORDS = { ...ORREN_WORDS, ...(SAID ? {
   asleep: 'He’s guarding the gate, and he isn’t moving. There are birds asleep in his chest.', sleeps: 'He went back to sleep in front of the gate, but the birds in his chest are still awake.',
   dawn: 'You dodged all of it! His cage is open, so hit him now!', again: { id: 'orren:again', text: 'Fight him again' },

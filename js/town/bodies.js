@@ -3,12 +3,14 @@
 //   crew.get(id): { root, walk(on), pose(name), gesture(name, seconds), look(x, z | null), seat([dx, dz], y), show(on), hop() }      crew.update(dt, eye)
 import * as T from 'three';
 import { createPackPeople } from '../packs/people.js';
-import { POSES, SITS } from './poses.js';
+import { POSES, SITS } from './poses.js'; import { NEW } from '../data/newLooks.js'; import { FOLK } from '../data/packPeople.js';
 const LIMIT = 1.15, clamp = (v, a) => Math.max(-a, Math.min(a, v)), wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 export async function createBodies({ scene, people }) {
+  people = people.map(p => { const n = NEW.newFolk && !p.child && FOLK[p.look]?.[p.set || 0]; return n ? { ...p, look: n[0], set: n[1] } : p; });          // NEW FOLK
   const pack = await createPackPeople({ scene, ink: false /* no black outline, near or far (the owner, Dec 28) */, people: people.map(p => ({ look: p.look, set: p.set, size: p.size || 1, head: p.head, alive: true, pace: p.quick || 1 })) }), byId = new Map(); let turn = 0;
   pack.list.forEach((b, i) => {
     const p = people[i], me = { id: p.id, p, root: b.root, body: b.body, walking: false, t: i * 1.7, name: '', k: 0, was: '', g: null, gk: 0, gt: 0, at: null, yaw: 0, pitch: 0, off: [0, 0, 0], want: [0, 0, 0], up: 0, vy: 0, far: false, sink: 0, deep: 0, idle: b.def.idle === 'arms' ? 'arms' : 'stand' };
+    b.root.updateMatrixWorld(true); me.hip = b.body.getObjectByName('pelvis').getWorldPosition(new T.Vector3()).y - b.root.getWorldPosition(new T.Vector3()).y - .1;          // how far he sinks to sit: his hips, less his own thighs (everybody sat 35 cm too high before Dec 29)
     b.root.name = 'folk:' + p.id; b.root.traverse(o => { if (o.isMesh) o.userData.folk = p.id; });
     me.walk = on => { me.walking = on; }; me.pose = n => { if (n !== me.name) { me.was = me.name; me.name = n || ''; } }; me.gesture = (n, s = 2) => { me.g = n; me.gt = s; }; me.look = (x, z) => { me.at = x === null || x === undefined ? null : [x, z]; };
     me.seat = (d, y = 0, shift = false) => { me.want = d ? [d[0], y, d[1]] : [0, 0, 0]; me.shift = shift; }; /* shift: he only stands somewhere the ground doesn't say, on steps down in the water */ me.show = on => { b.body.visible = on; }; me.hop = (v = 3.4) => { if (me.up <= 0) me.vy = v; }; me.say = on => { me.talking = on; };
@@ -23,7 +25,7 @@ export async function createBodies({ scene, people }) {
       b.sitting = sits; b.play(me.walking || me.name === 'push' ? 'walk' : me.talking ? 'talk' : on && !['think'].includes(me.name) ? 'stand' : me.idle);
       let yaw = 0, pitch = 0; if (me.at) { const a = wrap(Math.atan2(me.at[0] - b.root.position.x, me.at[1] - b.root.position.z) - b.root.rotation.y); if (Math.abs(a) < 2.2) { yaw = clamp(a, LIMIT); if (p.child) pitch = -.28; } } me.yaw += (yaw - me.yaw) * Math.min(1, dt * 5); me.pitch += (pitch - me.pitch) * Math.min(1, dt * 5);
       // onto the stool or the bench: the body moves, the person stays where the way to him ends
-      const c = Math.cos(b.root.rotation.y), s = Math.sin(b.root.rotation.y), [wx, wy, wz] = sits || me.shift ? me.want : [0, 0, 0], lx = wx * c - wz * s, lz = wx * s + wz * c, tall = b.bones.legs[0] ? .47 * b.body.scale.y : .5, e = Math.min(1, dt * 7); if (me.vy || me.up > 0) { me.vy -= 11 * dt; me.up = Math.max(0, me.up + me.vy * dt); if (!me.up) me.vy = 0; }
+      const c = Math.cos(b.root.rotation.y), s = Math.sin(b.root.rotation.y), [wx, wy, wz] = sits || me.shift ? me.want : [0, 0, 0], lx = wx * c - wz * s, lz = wx * s + wz * c, tall = me.hip, e = Math.min(1, dt * 7); if (me.vy || me.up > 0) { me.vy -= 11 * dt; me.up = Math.max(0, me.up + me.vy * dt); if (!me.up) me.vy = 0; }
       me.deep += Math.max(-dt * .55, Math.min(dt * .55, me.sink - me.deep)); me.off[0] += (lx - me.off[0]) * e; me.off[1] += ((sits ? wy - tall : me.shift ? wy : 0) - me.off[1]) * e; me.off[2] += (lz - me.off[2]) * e; b.body.position.set(me.off[0], me.off[1] + me.up - me.deep + (me.name === 'dance' && on ? Math.abs(Math.sin(me.t * 6)) * .07 : 0), me.off[2]);
       if (me.far && (Math.floor(me.t * 20) + i) % 2) return; b.update(me.far ? dt * 2 : dt);
     };
