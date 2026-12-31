@@ -1,5 +1,5 @@
 # The opening movie of Evershore (Google Flow, started Dec 29, 2026)
-**State: shots 1 to 10 are done and he likes them. Shot 11, the home island, is finished and WAITING FOR HIS YES (Dec 31, 2026, about 1 am). 77.3 s together. Shots 5 to 11 have sound, 1 to 4 are silent so far. Next: his yes to shot 11, then the voice (see "The voice"), then shot 12 in the game.** He makes pictures and clips in Flow on his phone, Claude writes the prompts, cuts, repairs and adds the effects. Nothing is in the game yet.
+**State: shots 1 to 10 are done and he likes them. Shot 11, the home island, is finished and WAITING FOR HIS YES (Dec 31, 2026, about 1 am). 77.3 s together. Shots 5 to 11 have sound, 1 to 4 are silent so far. Next: his yes to shot 11, his yes to the voice (it is on), sound for shots 1 to 4 and music, then shot 12 in the game.** He makes pictures and clips in Flow on his phone, Claude writes the prompts, cuts, repairs and adds the effects. Nothing is in the game yet.
 
 `evershore-opening-so-far.mp4` is the cut. `bash build.sh` puts it together again, `bash build.sh fx` also makes the parts with effects again. Tested. New shots go in at the end of build.sh.
 
@@ -35,7 +35,10 @@ After that: the voice, sound (water, wind, the roar and the boom, Flow's own sou
 **The voice:** Imogen on ElevenLabs, the British one, picked by him (Dec 29, 11:42 pm). Record sentence by sentence, never the whole text in one go. **All ten lines are recorded and paid for** (Dec 29, he likes all but "People call that night the Tidefall", she gets too quiet there; he wants to hear it with the film first). They are in his ElevenLabs flow `bWjSCvaOTiknrKzl1mQa`, one box per line. Don't record them again.
 - **They are saved now** (Dec 31, 2026): voice/1.mp3 to 10.mp3, in the order of the words. The list of all lines is voice/LINES.md.
 - **Rule for every new line, any character:** save it here once he has heard it, in the same chat that recorded it. "Yes", "save" or anything other than "redo it" means save. "Redo it" means don't save that take. If he moves on or the chat wraps up without a word about a line, save it anyway and mark it "no verdict yet". One file per line, and add it to LINES.md. Later chats can't get a link to old recordings.
-- **Next:** `python3 voice.py evershore-opening-so-far.mp4 out.mp4`. Every line has its time in there, all get the same loudness (that may already save the quiet one), sea and wind step back while she talks. Tested with stand-in sounds only: listen to every line against its picture.
+- **On the film since Dec 31, 5:30 pm, WAITING FOR HIS YES.** build.sh makes evershore-opening-with-voice.mp4 at the end (not kept on GitHub, it takes seconds: `python3 voice.py evershore-opening-so-far.mp4 evershore-opening-with-voice.mp4`). The times of all lines are in AT in voice.py.
+- She finishes "shattered the land", then the meteor hits (25.63), "into a million islands" comes over the last of the boom. Line 8 is cut in two of her pauses for map, creatures and treasures. Line 10 is cut in one: "waiting for someone..." takes us through the ring to the lighthouse.
+- "People call that night the Tidefall" was lifted (she sank by 3 dB toward the end, now even). Nothing was recorded again. If he still doesn't like it: one new take of that line only.
+- Checked by measuring only (word times, loudness against the sea and the boom), Claude can't hear. Shots 1 to 4 still have no sound under her voice: make that next, then the music.
 
 ## How he works
 - Flow credits are short: **pictures twice are fine, every video once.** Only again if a hand, a face or a shape is wrong. Too slow is no reason, we speed it up here.
