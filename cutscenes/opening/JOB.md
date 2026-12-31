@@ -1,5 +1,5 @@
 # The opening movie of Evershore (Google Flow, started Dec 29, 2026)
-**State: shots 1 to 10 are done and he likes them. Shot 10, the ship: he said yes on Dec 31, 12:00 am. 68.8 s together. Shots 5 to 10 have sound (flood_sound.py, sunrise_sound.py, giant_sound.py, ruin_sound.py, ship_sound.py), 1 to 4 are silent so far. Next: shot 11, the home island, out of the real game.** He makes pictures and clips in Flow on his phone, Claude writes the prompts, cuts, repairs and adds the effects. Nothing is in the game yet.
+**State: shots 1 to 10 are done and he likes them. Shot 11, the home island, is finished and WAITING FOR HIS YES (Dec 31, 2026, about 1 am). 77.3 s together. Shots 5 to 11 have sound, 1 to 4 are silent so far. Next: his yes to shot 11, then the voice (see "The voice"), then shot 12 in the game.** He makes pictures and clips in Flow on his phone, Claude writes the prompts, cuts, repairs and adds the effects. Nothing is in the game yet.
 
 `evershore-opening-so-far.mp4` is the cut. `bash build.sh` puts it together again, `bash build.sh fx` also makes the parts with effects again. Tested. New shots go in at the end of build.sh.
 
@@ -25,14 +25,16 @@ Never mention or show islands in the sky: the first one is a surprise.
 | 8 | An unknown island: three peaks over the mist, a heavy step, the mist tears open, the mountain is a walking giant | Some of them have never even been on a map (peaks only) ... There are creatures out there as big as mountains, (from the first step on, 49.65 s) | Flow, one picture as Start, one video: giant.py, giant_sound.py | done, 9.5, he said yes |
 | 9 | A dark ruin, one beam of light on a treasure | and treasures people have died trying to find. | No video credits, one picture: ruin.py, ruin_sound.py | done, 9.5, he said yes |
 | 10 | A ship with full sails heads for an island one can't make out yet | You never know ... something new. | Flow, one picture as Start, one video: ship.py, ship_sound.py | done, 9.5, he said yes |
-| 11 | Low over the sea to the home island with the broken lighthouse | And it's out there right now ... see it all. | Out of the real game: `tools/speed/harness.mjs`, zone `homeIsland` | open |
+| 11 | Low over the sea to the home island with the broken lighthouse | And it's out there right now ... see it all. | Filmed in the real game: island_film.mjs (uses `tools/speed/harness.mjs`, zone `homeIsland`), island.py, island_sound.py | finished, 9.3, waits for his yes |
 | 12 | Cut: Nolan opens his eyes, the game starts | | In the game | open |
 
 After that: the voice, sound (water, wind, the roar and the boom, Flow's own sound is still in clips/), music, then into the game behind a switch, can be skipped.
 
 **The music** (his wish, Dec 30, 11:17 pm): soft music over the whole opening, like the opening cinematic of a video game, quiet enough that one hears her talking. Not super loud. It goes under the voice and the sounds of the shots, so mix them together at the end.
 
-**The voice:** Imogen on ElevenLabs, the British one, picked by him (Dec 29, 11:42 pm). Record sentence by sentence, never the whole text in one go. Another chat was on it: look there first, don't pay twice.
+**The voice:** Imogen on ElevenLabs, the British one, picked by him (Dec 29, 11:42 pm). Record sentence by sentence, never the whole text in one go. **All ten lines are recorded and paid for** (Dec 29, he likes all but "People call that night the Tidefall", she gets too quiet there; he wants to hear it with the film first). They are in his ElevenLabs flow `bWjSCvaOTiknrKzl1mQa`, one box per line. Don't record them again.
+- **Why they are not in the film yet:** the shell of the chat may not open the site the recordings are stored on (storage.googleapis.com), and the connector gives no link to old recordings. He was asked to download the ten and attach them.
+- **Then:** put them into voice/ as 1 to 10 in the order of the words, `python3 voice.py evershore-opening-so-far.mp4 out.mp4`. Every line has its time in there, all get the same loudness (that may already save the quiet one), sea and wind step back while she talks. Tested with stand-in sounds only: listen to every line against its picture.
 
 ## How he works
 - Flow credits are short: **pictures twice are fine, every video once.** Only again if a hand, a face or a shape is wrong. Too slow is no reason, we speed it up here.
@@ -84,3 +86,12 @@ After that: the voice, sound (water, wind, the roar and the boom, Flow's own sou
 - New in it: mist drifting in front of the island, the light behind it and on the water grows, the camera follows a little closer.
 - `python3 ship.py look 0 60 112 203` writes test pictures to /tmp/w. The full render takes about a minute.
 - It blends over the last 0.6 s of shot 9. Last picture: pictures/10_ship_end.png. The sound fades out in the last half second, so shot 11 can start with water under that fade.
+
+## The home island (shot 11), how it was made
+- 9.25 s, no credits. Low over the sea, through the broken ring of the old tower on the long sand, up to the lighthouse, where the camera comes to rest. Shot 12 (Nolan opens his eyes) can cut in right there.
+- `GAME=<the game, branch main> THREE_DIR=<node_modules/three 0.170> W=1920 node island_film.mjs /tmp/w/raw` films it, about 15 minutes. With seconds behind it (`... /tmp/w/f 0 2.5 5.4`) it only takes those pictures. The flight is island_keys.json: seconds, meters out along the long sand, meters aside, height, turn away from the lighthouse, up and down, lens. `air` = seconds, thickness of the mist, how much of the morning light.
+- **Nothing in the game was changed.** Finer waves, strokes of foam, the warm sky and the sun behind the island are only put on in the page that is filmed. The hero, the menus and the petals are hidden. No islands in the sky.
+- **The handover from the ship:** the horizon, the sun's path on the water and the island lie on the same spot as in pictures/10_ship_end.png, so in the 0.8 s fade the ship melts away and the misty island turns out to be the real one. If the start of the flight is changed, line these three up again.
+- island.py: a fine brush over the picture (strong at first, light at the lighthouse), greener sea and the mist of shot 10 for the first seconds. `python3 island.py look 0 30 60` writes test pictures to /tmp/w. A big brush turned the island into blocks: keep it small.
+- What did not work: foam that is long in the direction of the flight looks like worms, it has to lie across.
+- Checked: no jump between any two pictures, shots 1 to 10 the same as before (51 dB or better). **Weak:** the pink patches of light on the water are a little flat between 1 and 3 s.
