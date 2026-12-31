@@ -1,5 +1,5 @@
 # The opening movie of Evershore (Google Flow, started Dec 29, 2026)
-**State: shots 1 to 9 are done and he likes them. Shot 9, the ruin: he said yes on Dec 30, 11:17 pm. 60.9 s together. Shots 5 to 9 have sound (flood_sound.py, sunrise_sound.py, giant_sound.py, ruin_sound.py), 1 to 4 are silent so far. Next: shot 10, the ship.** He makes pictures and clips in Flow on his phone, Claude writes the prompts, cuts, repairs and adds the effects. Nothing is in the game yet.
+**State: shots 1 to 10 are done and he likes them. Shot 10, the ship: he said yes on Dec 31, 12:00 am. 68.8 s together. Shots 5 to 10 have sound (flood_sound.py, sunrise_sound.py, giant_sound.py, ruin_sound.py, ship_sound.py), 1 to 4 are silent so far. Next: shot 11, the home island, out of the real game.** He makes pictures and clips in Flow on his phone, Claude writes the prompts, cuts, repairs and adds the effects. Nothing is in the game yet.
 
 `evershore-opening-so-far.mp4` is the cut. `bash build.sh` puts it together again, `bash build.sh fx` also makes the parts with effects again. Tested. New shots go in at the end of build.sh.
 
@@ -24,7 +24,7 @@ Never mention or show islands in the sky: the first one is a surprise.
 | 7 | Sunrise, islands to the horizon | But that wasn't the end of the world ... a world of its own. | No credits, one painting: sunrise.py, sunrise_sound.py | done, 9.5, he said yes |
 | 8 | An unknown island: three peaks over the mist, a heavy step, the mist tears open, the mountain is a walking giant | Some of them have never even been on a map (peaks only) ... There are creatures out there as big as mountains, (from the first step on, 49.65 s) | Flow, one picture as Start, one video: giant.py, giant_sound.py | done, 9.5, he said yes |
 | 9 | A dark ruin, one beam of light on a treasure | and treasures people have died trying to find. | No video credits, one picture: ruin.py, ruin_sound.py | done, 9.5, he said yes |
-| 10 | A ship with full sails heads for an island one can't make out yet | You never know ... something new. | Flow, 1 video | open |
+| 10 | A ship with full sails heads for an island one can't make out yet | You never know ... something new. | Flow, one picture as Start, one video: ship.py, ship_sound.py | done, 9.5, he said yes |
 | 11 | Low over the sea to the home island with the broken lighthouse | And it's out there right now ... see it all. | Out of the real game: `tools/speed/harness.mjs`, zone `homeIsland` | open |
 | 12 | Cut: Nolan opens his eyes, the game starts | | In the game | open |
 
@@ -75,3 +75,12 @@ After that: the voice, sound (water, wind, the roar and the boom, Flow's own sou
 - Order follows the words: "treasures" = the beam opens on the chest. "people have died trying to find" = the camera pulls back, the light of the gold reaches the swords, helmets, shield and red cape. First idea was a beam that wanders over the helmets to the gold: wrong order for the words.
 - Every picture point has a rough place in the room (floor, pillars, steps, chest traced by hand). So beam, shadows, gold light and dust fall right. Trace the outlines exactly: a rough outline shows up as a bright edge next to the steps.
 - It blends over the last 0.6 s of shot 8. Last picture: pictures/9_ruin_end.png. The sound fades out in the last half second, so shot 10 can start with water under that fade.
+
+## The ship (shot 10), how it was made
+- 8.5 s. pictures/10_ship_flow.png is his picture from Flow (he made two, this is the better one). The island was too clear, so ship_picture.py put it into the mist: pictures/10_ship_start.png. Too much mist made it look like a cloud in the sky, its foot has to stand in the sea.
+- clips/10_ship.mp4, made once, as it came from Flow an 8.5. Ship, masts, sails and island hold still and stay right. Wrong in it: at 5.4 s the foam at the bow suddenly disappears, and the water is slow.
+- ship.py stitches three clean pieces: pictures 4 to 95, 148 to 183, 46 to 130. The joins are where the foam at the bow is low. A join in the middle of a splash shows. In a join the two ships are bent into each other (optical flow), a plain fade gave double masts and a double flag.
+- The water runs about 1.75 times as fast as Flow made it, the ship rocks at its own speed. Every patch of water is pushed along the way it already flows and starts over at its own time.
+- New in it: mist drifting in front of the island, the light behind it and on the water grows, the camera follows a little closer.
+- `python3 ship.py look 0 60 112 203` writes test pictures to /tmp/w. The full render takes about a minute.
+- It blends over the last 0.6 s of shot 9. Last picture: pictures/10_ship_end.png. The sound fades out in the last half second, so shot 11 can start with water under that fade.
