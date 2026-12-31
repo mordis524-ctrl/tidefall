@@ -23,7 +23,7 @@
 - **Checked by script:** `node tools/evershore/home.mjs <folder>`: the whole way on foot (14 seconds from door to boat), pushing and jumping at the boat, the browser closed on the island and on the pier, no errors. Built too late: 0. Without the switch: New Hero on Halfstorm as before.
 - **Not checked:** a person, a controller, real FPS.
 - **On since his word, 3:37 pm:** he hasn't walked it yet, he looks at it when he plays the whole demo and says then what to fix. Back: `&old=homeStart`. tools/evershore/path.mjs goes through the island now (stages new and raid checked).
-- **Next:** a short plan for the three days (what happens and where, no dialogue), built only after his yes. Souls after that, in a chat of their own.
+- **Next:** the three days. The plan has his yes (Dec 30, 6:03 pm): docs/NORTHLAND.md, "Step 3". One day at a time, day one first, in a new chat. Souls after that, in a chat of their own.
 
 ## 2026-12-30 (noon) - Claude (Opus 5.6): the new crew is on everywhere (`newCrew`)
 - **His word:** "The new crew is a yes." The new Table Boy, Cook and Harpooner are in the village attack and the new Keep, in the game and the demo. Back: `&old=newCrew`.

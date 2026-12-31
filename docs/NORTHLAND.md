@@ -48,6 +48,22 @@ On since Dec 30, 0:47 am, the owner: "Yes, turn it on." The island as before: `&
 ## The way in and out (`homeStart`, on in the demo since Dec 30)
 The demo begins at his door, a stand-in boat on the big beach takes him to Halfstorm's pier, one way. To see it: `?evershore`, New Hero. Words, places: `HOME` in js/data/evershore.js. Code: js/evershore/home.js. Check: `node tools/evershore/home.mjs <folder>`. The boat lies at [8, 68.6], half in the water; [10, 50] stays free. When the three days are built, its line and the stand-in go.
 
+## Step 3: the three days, the plan (his yes, Dec 30, 6:03 pm; nothing built yet)
+Built one day at a time, behind a switch that is off (`threeDays`), and he plays each day before the next one is begun. **The words:** only the lines he approved, exactly as they stand in the story document ("The three days on the island"; private, never copied into this project's notes). Nothing new without his yes in chat.
+| Day | Where | What happens |
+|---|---|---|
+| **1** | His room, rain barrel, lamp | He wakes up, sees his face in the barrel, the butterfly behind him. From the top he sees somebody on the beach |
+| | Big beach [10, 50] | He finds Minnow. A crab comes at her: the first fight |
+| | Beach, then the fire at the camp | A small crab steals his fish, he chases it. They sit by the fire, she asks him to help her get home (the player picks the answer) |
+| **2** | Raft beach [31, -51] | The raft is almost done. The last wood has a new kind of crab under it (`CrabWood`) |
+| | Raft beach, sunset | She gives him her bracelet. He tests the raft and it sinks |
+| | Camp, night | The storm wrecks the camp and takes the food (the `_Broken` pieces) |
+| **3** | End of the long sand | The butterfly leads him to the glass (`LampGlass`) |
+| | Camp | Minnow makes the necklace. They go look for food |
+| | The cove [-50, -9] | The big rock crab stands up, they fight it together. The cove is his yes too, the older idea had it beside the camp |
+| | Big beach, dusk | Wendell's boat comes and takes them to Halfstorm. The stand-in boat and its line go (`homeStart`) |
+- **Missing:** the big rock crab has no model yet. Minnow (assets/models/minnow.glb, `castLook`) and small crabs are there.
+
 ## The room (`lightRoom`, live on this island since Dec 29, the owner: "it all looks great", 120 FPS inside and outside)
 **Done, nobody needs to work on it.** Seeing outside from in there and similar extras: the owner says not worth it.
 Nolan's room behind the door of the lighthouse, sculpted by ChatGPT. Turns on `homeIsland` and `townCalm`. **9 out of 10** as a model, 8.8 in the game.
