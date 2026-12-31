@@ -29,6 +29,7 @@ export function damageEnemy(e,amt,kbFrom,kbForce=0,stun=0,petHit=false,style=nul
   if(e.proof){const word=e.proof(petHit);if(word)num(word,e.g.position,'');return false;}   // RAID: nothing hurts him yet (js/land/newvale/raid/index.js)
   if(kind==='burn')e.ablaze?.();/* BLOOM: hay catches fire (js/land/foes/bloomBrains.js) */const crit=!petHit&&rng()<st.crit+bonus('critChance');let d=petHit?Math.round(amt*(st.petMul||1)):Math.round(amt*Math.max(st.buff>0?(st.buffA||G.kit.R).selfDamageMultiplier??1:1,coop.team?.mul||1/* CO-OP: the friend's War Cry */)*(crit?st.critMul||1.8:1)*R(.9,1.1));/* BALANCE: class crit damage, Summoner pet power */const df=e.def||ENEMIES.sailor;let blocked=false;
   if(e.exposed>0)d=Math.round(d*(e.exposedMul||1.5));   // free-hits window (gold shine)
+  if(G.nell)d=G.nell.more(e,d);   // NELLCALL: Hard Fall
   if(e.takes)d=Math.max(1,Math.round(d*e.takes));   // LAND: somebody wears the Good Coat
   if(e.flip>0)d*=2;else if(df.frontArmor){const fx=Math.sin(e.g.rotation.y),fz=Math.cos(e.g.rotation.y),ax=player.position.x-e.g.position.x,az=player.position.z-e.g.position.z,al=Math.hypot(ax,az)||1;
     if((fx*ax+fz*az)/al>.3){d=Math.round(d*df.frontArmor);blocked=true;}}
@@ -72,9 +73,9 @@ export function gainXp(v,pv=v){   // SCALING: pv = the pet's share (js/scaling.j
 // TRAVEL: town is a safe zone even if damage is called by a future system.
 // noRoll = rolling doesn't get you out of this one (the Captain's wave).
 export function hurtPlayer(d,src,noRoll){if(st.dodge&&!st.dead&&!noRoll){marks.onDodged();if(G.t-(G.run.dodgedAt||-9)>.6){G.run.dodgedAt=G.t;G.run.dodged=(G.run.dodged||0)+1;}}   // TIDEMARKS: Close Call
-  if(IS_TOWN||bossScene.active||st.invuln>0||st.gather>0||st.dead||(st.dodge&&!noRoll))return;d=Math.round(d*treeCombat.hurtMul());   // SKILLTREE: Iron Whirl, Iron Guard
+  if(IS_TOWN||bossScene.active||st.invuln>0||G.nell?.safe/* NELLCALL: behind her wave */||st.gather>0||st.dead||(st.dodge&&!noRoll))return;d=Math.round(d*treeCombat.hurtMul());   // SKILLTREE: Iron Whirl, Iron Guard
   const whole=d;for(const w of Object.values(G.wards))d=absorb(w,d);d=absorb(companion,d);if(d<whole)marks.broke=true;if(!d)return;d=stones.onHurt(d);if(!d)return;   // STONES: Bulwark, Undertow, Last Watch
   if(st.dr>0)d=Math.max(1,Math.round(d*(1-st.dr)));   // BALANCE: class armor (Warrior, Summoner, Emperor/Frostweaver forms)
-  if(G.demo)d=G.demo.guard(d);/* DEMO */d=marks.onHurt(d);if(!d)return;   // TIDEMARKS: Grudge, Second Wind, Not Yet
+  if(G.nell)d=G.nell.guard(d);/* NELLCALL: Safe Water */if(G.demo)d=G.demo.guard(d);/* DEMO */d=marks.onHurt(d);if(!d)return;   // TIDEMARKS: Grudge, Second Wind, Not Yet
   st.hp-=d;souls.onHurt(d);if(src){elites.onHitPlayer(src,d);ailment(src);/* STATUS: ?new=heroAilments */}   // SOULS: Frost Burst, Undying Tide · ELITES: Frostbound, Bloodthirsty
   num('-'+d,player.position,'hurt');sfx('hurt');if(st.hp<=0){st.hp=0;if(G.vale?.fall?.()||G.demo?.fall())return;/* LAND: a fight that ends on one knee */G.run.died=true;G.fame?.fell();/* FAME */if(coop.on){coop.goDown();return;}/* CO-OP: a friend can raise you */st.dead=true;sfx('death');$('dead').style.display='grid';bossScene.fell()||dungeon?.fell?.();/* BOSS SCENES: back at his door in a moment · DUNGEON MAPS: or at the door of this room */resetStreak(st.streak);/* COMBO */}}

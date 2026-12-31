@@ -1,5 +1,6 @@
 // NEW SCREENS (switch `newScreens`, off): every number and word of the fight screen and the full-screen Bag made for the camera behind the hero.
 // Code: js/screens/. Looks: css/newScreens.css (fight), css/newBag.css (Bag). Nothing of it loads while the switch is off. Notes: docs/NEW_SCREENS.md.
+import { NEW } from './newLooks.js';
 export const SAVED = 'tf_screens', TOLD = 'tf_screens_told';          // what he chose in Settings · the one message has been shown
 
 // ---------- when things show ----------
@@ -42,7 +43,7 @@ export const BAG_WORDS = {
   stones: 'Click a stone or drag it onto a socket to set it. Click a set stone to take it out.', left: 'Click: right hand. Shift and click: left hand.',
 };
 // kept free for the blue butterfly (the owner, Dec 26): nobody can put anything on them yet
-export const KEPT = { pad: ['l1'], keys: ['KeyF'] };
+export const KEPT = { pad: NEW.nellCall ? [] /* NELLCALL: it is Nell's */ : ['l1'], keys: ['KeyF'] };
 // the marble pictures there are: assets/icons/marble/ (made by tools/marble-buttons on the branch skills/marble-buttons)
 export const MARBLES = new Set(['arcstep', 'armyofthedead', 'arrowrain', 'bonearmor', 'bonerush', 'briarlash', 'cleave', 'dodge', 'firebolt', 'frostnova', 'guardianbond', 'jump', 'nightfall', 'packsignal', 'piercingshot', 'quickstep', 'raiseskeleton', 'shadowstep', 'spin', 'starvolley', 'stormfall', 'twinstrike', 'venomcloud', 'warcry', 'wildheartbloom']);
 export const marble = name => `assets/icons/marble/${name}.webp`;

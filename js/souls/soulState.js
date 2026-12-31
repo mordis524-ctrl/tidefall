@@ -7,6 +7,9 @@
 //   found:  [soulId]                souls ever found (stays even if you release them)
 //   auras:  [auraId]                auras granted by cosmetic souls (kept so the auras system can catch up)
 import { SOULS, SOUL_RULES, SOUL_RARITY, rankMul } from '../data/souls.js';
+import { NEW } from '../data/newLooks.js';
+// OLDSOULS: the soul board (js/soulBoard/) took the place of all of this (the owner, Dec 31). Nothing drops and nothing on an altar helps; what a hero owns stays in his save, untouched. Back: &old=noOldSouls
+export const over = () => NEW.noOldSouls && NEW.soulBoard;
 
 // Migration + defaults: called once from js/save.js fillDefaults (old heroes get an empty altar).
 export function soulState(hero) {
@@ -113,7 +116,7 @@ let bonuses = {}, powers = {};
 // Recompute after any altar or rank change (and when a hero loads).
 export function refreshBonuses(hero) {
   bonuses = {}; powers = {};
-  if (!hero) return;
+  if (!hero || over()) return;
   const a = soulState(hero).altar;
   for (const id of [a.boss, ...a.minions]) {
     const d = SOULS[id]; if (!d || !owns(hero, id)) continue;

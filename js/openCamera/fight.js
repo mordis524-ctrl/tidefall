@@ -84,9 +84,10 @@ export function createFight(O) {
   // ---------- whoever was hit: rattles while the blow stands still, and the third one throws small ones up. Only the picture: `show` moves them just before they are drawn, `hide` puts them back ----------
   const shaken = new Map();
   function struck(e, L, big, way) { if (e.lab && !big) return shaken.set(e, { t: 0, stop: L.stop, by: L.rattle * .5, way, high: 0 }); const small = big && !e.lab && !e.def?.boss && !e.valeThink && !e.elite && (e.def?.size || 1) <= LAND.pop.most; if (small) e.stun = Math.max(e.stun || 0, LAND.pop.seconds); shaken.set(e, { t: 0, stop: L.stop, by: L.rattle, way, high: small ? LAND.pop.high : 0 }); }
+  function pop(e, high, seconds) { const q = shaken.get(e), up = q && q.stop === 0; if (up && q.high > high) return; e.stun = Math.max(e.stun || 0, seconds); shaken.set(e, { t: 0, stop: 0, by: 0, way: 0, high, long: seconds }); }          // NELLCALL: somebody else throws him up (js/nellCall/water.js)
   function hide() { for (const q of shaken.values()) if (q.on) { const p = q.on; p.o.position.x -= p.x; p.o.position.y -= p.y; p.o.position.z -= p.z; q.on = null; } }
   function show(dt) {
-    hide(); for (const [e, q] of shaken) { q.t += dt; const still = q.t < q.stop, up = (q.t - q.stop) / LAND.pop.seconds; if (!e.g.parent || !still && (!q.high || up >= 1)) { shaken.delete(e); continue; }
+    hide(); for (const [e, q] of shaken) { q.t += dt; const still = q.t < q.stop, up = (q.t - q.stop) / (q.long || LAND.pop.seconds); if (!e.g.parent || !still && (!q.high || up >= 1)) { shaken.delete(e); continue; }
       const k = still ? q.by * (1 - q.t / q.stop * .5) * (Math.floor(q.t * 60) % 2 ? -1 : 1) : 0, x = Math.sin(q.way) * k, z = Math.cos(q.way) * k, y = still || !q.high ? 0 : 4 * q.high * up * (1 - up); q.on = { o: e.g, x, y, z }; e.g.position.x += x; e.g.position.y += y; e.g.position.z += z; }
   }
   function spark(p, e, S, hard) { const y = Math.min(2.2, 1.05 * (e.def?.size || 1)); color.setRGB(2.6, 2, .9); burst(p.x, y, p.z, color, S.big ? 16 : hard ? DF.hit.sparks : 8); }
@@ -132,7 +133,7 @@ export function createFight(O) {
     walk() { const keys = O.playing ? moveDir() : null; st.target = null; if (keys) { G.moving = false; if (st.pick) st.pick = null; looks.cancelTalk?.(); folk?.cancel(); } G.held = false; if (O.jump.air) { O.run.stop(); return null; } O.run.step(O.dt, keys, { calm: !O.near, share: O.hands.push, free: me.pace() }); return O.run.dir; },          // in the air jump.js carries him, and the rules for feet have no say
     // blows that are coming from outside the picture: js/game/offScreen.js puts the mark on that edge
     threat(add) { for (const [e, f] of O.vale.foes?.live || []) if (!e.dead && !e.calm && !QUIET.has(f.state) && far(e) < BEHIND.near) add(e, at(e).x, at(e).z); },
-    nearMiss, draw, hide,
+    nearMiss, draw, hide, pop,
   };
   // a blow would have landed while he slipped away: js/game/combat.js asks nobody, so it is worked out from who is striking right now
   function nearMiss() { if (late > DODGE.seconds - .5) return; late = DODGE.seconds; game.num(DODGE.words, P, 'big'); sfx('comboReady'); O.body.glint(); }

@@ -3,7 +3,7 @@
 // Rules live in soulState.js, numbers in js/data/souls.js, powers in soulPowers.js, screens in soulUi.js.
 import * as THREE from 'three';
 import { SOULS, SOUL_RARITY, SOUL_RULES } from '../data/souls.js';
-import { soulState, addSoul, markSeen, killChance, rollBoss, refreshBonuses, altarHint } from './soulState.js';
+import { soulState, addSoul, markSeen, killChance, rollBoss, refreshBonuses, altarHint, over } from './soulState.js';
 import { createSoulPowers } from './soulPowers.js';
 import { NEW } from '../data/newLooks.js';
 import { FLAME } from '../data/soulFlames.js';
@@ -18,9 +18,10 @@ export function createSouls(ctx) {
 
   // ---------- orbs ----------
   const coreGeo = new THREE.SphereGeometry(.26, 18, 14), moteGeo = new THREE.SphereGeometry(.05, 6, 5);
-  if (NEW.soulFlames) loadFlames().catch(() => {});   // SOUL FLAMES: without its files a soul is the old glowing ball
+  if (NEW.soulFlames && !over()) loadFlames().catch(() => {});   // SOUL FLAMES: without its files a soul is the old glowing ball
   const sparkGeo = new THREE.OctahedronGeometry(.06, 0).scale(.6, 1.5, .6);
   function dropOrb(id, x, z) {
+    if (over()) return;   // OLDSOULS
     const col = new THREE.Color(SOUL_RARITY[SOULS[id].rarity].color), g = new THREE.Group();
     // Colors stay under ~0.8 brightness so bloom keeps the rarity color (a bright core would wash to white).
     const core = new THREE.Mesh(coreGeo, new THREE.MeshBasicMaterial({ color: col.clone().multiplyScalar(.85), transparent: true, opacity: .92 }));
@@ -62,14 +63,14 @@ export function createSouls(ctx) {
   function seen(type) { const h = hero(); if (h && SOULS[type] && markSeen(h, type)) ctx.changed?.(); }
   // any death (main.js killEnemy). Bosses go through onBossKill.
   function onKill(e) {
-    if (e.lab) return;
+    if (e.lab || over()) return;
     powers.onKill(e);
     if (e.def?.boss || e.elite?.child) return;
     if (rng() < killChance(e.soulOf || e.type, !!e.elite, mul)) dropOrb(e.soulOf || e.type, e.g.position.x + (rng() - .5), e.g.position.z + (rng() - .5));
   }
   // boss death: one boss token, then the boss soul / legendary roll.
   function onBossKill(e) {
-    const h = hero(); if (!h) return;
+    const h = hero(); if (!h || over()) return;
     const s = soulState(h); s.tokens += SOUL_RULES.tokensPerBoss;
     const got = rollBoss(e.type, rng, mul), x = e.g.position.x, z = e.g.position.z;
     got.forEach((id, i) => dropOrb(id, x + (i ? 1.6 : -1.2), z + 2.2));
@@ -98,7 +99,7 @@ export function createSouls(ctx) {
 
   // SPEED: drawn once under the loading screen (js/game/warmFight.js), so the first soul doesn't stutter
   const warm = () => { const f = NEW.soulFlames && flamesReady() && [makeFlame('sailor', '#3fc6f0'), makeFlame('captain', '#a855f0')].filter(Boolean); return f ? f.map(x => { x.update(0); return x.g; }) : []; };
-  const waiting = () => NEW.soulFlames && !flamesReady() && !flamesFailed();
+  const waiting = () => NEW.soulFlames && !over() && !flamesReady() && !flamesFailed();
 
   return { warm, waiting, setHero, seen, onKill, onBossKill, update, clear, dropOrb,
     onCast: powers.onCast, onHit: powers.onHit, onHurt: powers.onHurt, powers, orbs: () => orbs.length };

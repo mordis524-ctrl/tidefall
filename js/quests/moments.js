@@ -48,7 +48,7 @@ export function createMoments({sfx=()=>{},openJournal=()=>{},root=document.body}
       for(const e of ev){
         const q=e.quest&&book.quests.get(e.quest);
         if(e.type==='begin'&&q)list.push({kind:'begin',small:'A new story',title:q.name,text:q.tale&&words(q.tale,hero,now),crest:q.guild?crest(GUILDS[q.guild].crest,GUILDS[q.guild].colors):'',sound:'soulFirst'});
-        if(e.type==='end'&&q){
+        if(e.type==='end'&&q&&!q.hush/* NELLCALL: it has a pop-up of its own */){
           const x=q.end[e.out]||{},gains=[],feuds=[];
           if(x.reward?.gold>0)gains.push({art:icon('coin'),text:x.reward.gold+' gold'});if(x.reward?.xp)gains.push({art:icon('star'),text:x.reward.xp+' experience'});
           const seen=new Set();for(const r of ev)if(r.type==='rep'&&!seen.has(r.faction)){const f=FACTIONS[r.faction];seen.add(r.faction);
