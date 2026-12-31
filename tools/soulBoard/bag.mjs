@@ -1,6 +1,6 @@
 // THE SOUL BOARD IN THE BAG (switch `soulBoard`), with keys, a mouse and a pretend controller.   THREE_DIR=<node_modules/three> node tools/soulBoard/bag.mjs <folder for pictures>
 import { open } from '../speed/harness.mjs'; import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url';
-const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'), out = process.argv[2] || '/tmp/bag', Q = process.env.Q || '?play&zone=homeIsland&lvl=5&noarrival&new=soulBoard&soulTest'; fs.mkdirSync(out, { recursive: true });
+const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'), out = process.argv[2] || '/tmp/bag', Q = process.env.Q || '?play&zone=homeIsland&lvl=5&noarrival&soulTest'; fs.mkdirSync(out, { recursive: true });
 const init = () => { const B = Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })); window.__pad = null; window.__mk = id => (window.__pad = { index: 0, id, connected: true, mapping: 'standard', axes: [0, 0, 0, 0], buttons: B, timestamp: 1 }); navigator.getGamepads = () => window.__pad ? [window.__pad] : []; };
 const G = await open(REPO, Q, { w: 1920, h: 1080, init }), p = G.p; let bad = 0; const ok = (t, y, more = '') => { if (!y) bad++; console.log((y ? 'ok    ' : 'WRONG ') + t, more === '' ? '' : JSON.stringify(more)); };
 await G.load(600); const step = (n, d = false) => G.step(n, d), ev = (f, a) => p.evaluate(f, a), shot = async n => { await step(2); await p.screenshot({ path: path.join(out, n + '.jpg'), type: 'jpeg', quality: 86 }); };

@@ -1,7 +1,7 @@
-# The soul board (switch `soulBoard`, off)
+# The soul board (switch `soulBoard`, ON since Dec 31, his yes)
 
 The Bag's Souls page: the player sees every soul who has joined, picks two to take along and makes them stronger with memories. The owner's decisions: his private story document, Dec 29, 5:11 to 5:29 pm, and Dec 30, 3:45 to 3:57 pm and 8:22 to 8:32 pm.
-**Where it stands (Dec 31, after midnight): tried three times by the owner, "looked pretty good, felt pretty good". The tree has a third row now, by his plan. Waits for his fourth test.** Test link: `?play&zone=homeIsland&lvl=5&new=soulBoard&soulTest` (O, or the Bag and then R1): four souls, 40 memories, and he counts as standing on his boat. The page with 1, 3, 12 or 40 souls: soul-board-test.html?souls=3 (`&boat=on`, `&boat=none`).
+**Where it stands (Dec 31, after midnight): tried three times by the owner, "looked pretty good, felt pretty good". The tree has a third row now, by his plan. ON for everybody and in the demo since Dec 31, 12:10 am, his word. Back to the Soul Altar: `&old=soulBoard`.** Test link: `?play&zone=homeIsland&lvl=5&soulTest` (O, or the Bag and then R1): four souls, 40 memories, and he counts as standing on his boat. The page with 1, 3, 12 or 40 souls: soul-board-test.html?souls=3 (`&boat=on`, `&boat=none`).
 
 ## Decided (Dec 30)
 - **Two upgrades in every spot, pick one.** A spot costs 1, 2, 3 memories. A soul can have prices of its own: `costs: [6, 6, 9]` for a gold one, `price: [0, 0, 9]` for one very strong ability (his thought, nobody has it yet).
@@ -51,7 +51,7 @@ The Bag's Souls page: the player sees every soul who has joined, picks two to ta
 - `'splash'`: a drawn stand-in in js/soulBoard/symbols.js, in the soul's color. Nobody uses these anymore.
 - `'marble/nightfall'`: a finished picture, assets/icons/marble/nightfall.webp. Every soul uses the marbles in assets/icons/soul/ now.
 
-**The marble library is here (Dec 30): 150 marbles,** branch `originals`, ui/marbles/, read JOB.md there first. 36 are ready in assets/icons/soul/, glass and all, in the soul's color. **In use since Dec 30, 11:38 pm, his yes.** **Kept for good (the owner, Dec 31, 12:08 am: "It looks fantastic", "Keep them too"). Don't swap them out.** That yes is for the marbles only, not for switching on the board. Another marble or color: tools/soulBoard/marbles.py.
+**The marble library is here (Dec 30): 150 marbles,** branch `originals`, ui/marbles/, read JOB.md there first. 36 are ready in assets/icons/soul/, glass and all, in the soul's color. **In use since Dec 30, 11:38 pm, his yes.** **Kept for good (the owner, Dec 31, 12:08 am: "It looks fantastic", "Keep them too"). Don't swap them out.** Another marble or color: tools/soulBoard/marbles.py.
 - **nell:** passive `soul/splash_blue`, ability `soul/healing_wave_blue`, ultimate `soul/tidal_surge_blue`, wide `soul/splash_wide_blue`, heavy `soul/splash_heavy_blue`, warm `soul/warm_water_blue`, rough `soul/rough_water_blue`, wet `soul/wet_blade_blue`, tide `soul/undertow_blue`
 - **tollkeeper:** passive `soul/cracked_bell_red`, ability `soul/hook_and_chain_red`, ultimate `soul/big_bell_red`, often `soul/clock_gear_red`, loud `soul/music_note_red`, three `soul/chain_of_bolts_red`, slam `soul/ground_slam_red`, twice `soul/double_hit_red`, big `soul/cracked_ground_red`
 - **mistralune:** passive `soul/crescent_and_star_blue`, ability `soul/falling_star_blue`, ultimate `soul/stag_antlers_blue`, day `soul/sun_blue`, full `soul/full_moon_blue`, back `soul/star_ring_blue`, fan `soul/rising_sparkles_blue`, shards `soul/broken_moon_blue`, roll `soul/rolling_moon_blue`
@@ -60,8 +60,8 @@ The Bag's Souls page: the player sees every soul who has joined, picks two to ta
 - **The third row (Dec 31):** nell quick `double_hit`, fall `falling_rocks`, calm `bubble`, crash `whale_tail`, flood `spinning_slash`, high `full_moon`, drag `octopus_arm`. The others: SOULS in tools/soulBoard/marbles.py. Every key has its number there.
 
 ## Next
-1. **His fourth test** (the third row), then his yes: `soulBoard: true` in js/data/newLooks.js. Not before there is a soul to get: without one the page says "No souls yet".
-2. **When it goes on, the old Souls page (the altar) is gone.** The old soul orbs still drop and lead nowhere then: switch them off with it (js/souls/souls.js). Ask him first, their bonuses go too.
+1. **Done, Dec 31: it is on.** Until Nell can join (3), the page says "No souls yet".
+2. **The old Souls page (the altar) is gone, but the old soul orbs still drop** and their message still says "Put it on your Soul Altar in town: press O". What lies on an altar keeps its bonus and can't be changed. Switch them off (js/souls/souls.js) only after his answer, he was asked Dec 31: their bonuses go too.
 3. **A chat of its own: Nell joins on the road to Hoist, and calling her in a fight.** `join(hero.soulBoard, 'nell')`, then `saveNow()`. The fight asks `upgraded(hero.soulBoard, 'nell', 'tide')`, both in js/soulBoard/rules.js.
 4. **Then memories to find:** `hero.soulBoard.memories += 1`.
 5. **His boat:** whoever builds it sets `hero.ownBoat = true` and `G.onOwnBoat = () => is he standing on it`.
