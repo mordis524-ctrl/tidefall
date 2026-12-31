@@ -38,7 +38,7 @@ def stamp(L,A,s,cx,cy,r,al,rot,lum):
 idx=[];p=5.
 while p<118: idx.append(p);p+=1.42-.22*S(20,50,p)
 kT=lambda k:next(i for i,q in enumerate(idx) if q>=k)
-t0=kT(46);COVER=t0+48;CLEAR=COVER+3;CALM=CLEAR+40;N=CALM+80
+t0=kT(46);COVER=t0+48;CLEAR=COVER+3;CALM=CLEAR+40;N=CALM+104
 print('frames',N,N/24,'steam',t0/24,'covered',COVER/24,'clearing',CLEAR/24,'calm',CALM/24)
 # ---- the flat steam out: sky from a later picture, the rest filled in
 plate=F[117].astype(np.uint8)
@@ -79,26 +79,31 @@ def roll(n,sx): s=int(sx)%(int(W*1.5)-W);return tex[n][:,s:s+W]
 def pal(L,warm,cold,glow):
     sh=np.array([.50,.41,.42],np.float32)*(1-cold)+np.array([.64,.57,.53],np.float32)*cold;hi=np.array([.86,.90,.96],np.float32)*(1-cold)+np.array([.88,.87,.86],np.float32)*cold
     l=S(.08,.95,L)[...,None];col=sh*(1-l)+hi*l;return col*(1-glow[...,None]*.75)+glow[...,None]*.75*np.array([.30,.62,1.],np.float32)*(.55+.6*l)
-# ---- the calm islands, made alive
-E=F[191].astype(np.float32)/255;hs=cv2.cvtColor(F[191],cv2.COLOR_BGR2HSV)
-wat=((hs[...,0]>88)&(hs[...,0]<118)&(hs[...,1]>70)&(yy>187)).astype(np.uint8)*255
-wat=cv2.morphologyEx(cv2.morphologyEx(wat,cv2.MORPH_OPEN,np.ones((5,5),np.uint8)),cv2.MORPH_CLOSE,np.ones((5,5),np.uint8))
-for x0,y0,x1,y1 in ((470,355,525,445),(775,365,845,445),(655,490,790,570)): wat[y0:y1,x0:x1]=0      # the teal roofs are not water
-n,l,st,_=cv2.connectedComponentsWithStats(wat);ok=np.isin(l,[i for i in range(1,n) if st[i,4]>900]);wat=cv2.erode(ok.astype(np.uint8),np.ones((3,3),np.uint8)).astype(np.float32);wat=blur(wat,1.6)
-sun=np.exp(-((xx-645)/(60+(yy-187)*.42))**2)*np.exp(-np.clip(yy-187,0,None)/170)
+# ---- the many islands (isles.py), made alive, and a slow pull back
+from wat import water
+P6=next(p for p in ('pictures/6_islands_many.png','6_islands_many.png') if os.path.exists(p));E8=cv2.imread(P6);E=E8.astype(np.float32)/255;EH,EW=E.shape[:2]
+ey,ex=np.mgrid[0:EH,0:EW].astype(np.float32);wat=water(E8).astype(np.float32);wat[285:345,0:48]=0;wat*=S(188,200,ey);K=EW/W;HZ=184;FX,FY=650.,392.
+sun=np.exp(-((ex-752)/(34+np.clip(ey-HZ,0,None)*.34))**2)*np.exp(-np.clip(ey-HZ,0,None)/150);gz=wat.copy();gz[200:300,690:840]=1;gz[232:268,738:800]=0;gz[205:216,690:712]=0
 r2=np.random.default_rng(5);GL=[]
-while len(GL)<520:
-    x,y=r2.uniform(0,W),187+(r2.random()**1.5)*500
-    if wat[int(min(H-1,y)),int(x)]>.9 and r2.random()<.05+.95*sun[int(min(H-1,y)),int(x)]: GL.append((x,y,r2.uniform(0,6.28),r2.uniform(2.2,5.0)))
+while len(GL)<560:
+    x,y=r2.uniform(0,EW-1),198+(r2.random()**1.7)*550
+    if gz[int(min(EH-1,y)),int(x)]>.9 and r2.random()<.06+.94*sun[int(min(EH-1,y)),int(x)]: GL.append((x,y,r2.uniform(0,6.28),r2.uniform(2.2,5.0)))
+PULL=4.6
+def zoom(t): return 1+1.35*(1-min(1,t/PULL))**2.0
 def calm(t):
-    d=np.clip((yy-187)/533,0,1);fq=.62/(.05+d*1.05)
-    dx=wat*(1.0+3.4*d)*np.sin(yy*fq*.8+t*2.1+xx*.012);dy=wat*(.4+1.5*d)*np.sin(xx*.022/(.35+d)+t*1.6+yy*fq*.35)
-    sk=S(150,70,yy);dx+=sk*(-3.4*t+0)*1.0
-    o=cv2.remap(E,xx+dx,yy+dy,cv2.INTER_CUBIC,borderMode=cv2.BORDER_REFLECT);m=np.zeros((H,W),np.float32)
+    z=zoom(t);X=FX+(xx*K-FX)/z;Y=FY+(yy*K-FY)/z                  # where every point of the finished picture lies in the painting
+    wm=cv2.remap(wat,X,Y,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE);d=np.clip((Y-HZ)/(EH-HZ),0,1);fq=.62/(.05+d*1.05)
+    dx=wm*(.5+2.6*d)*np.sin(Y*fq*.8+t*2.1+X*.012);dy=wm*(.25+1.2*d)*np.sin(X*.022/(.35+d)+t*1.6+Y*fq*.35);dx+=S(150,60,Y)*(-3.4*t)
+    o=cv2.remap(E,X+dx,Y+dy,cv2.INTER_CUBIC,borderMode=cv2.BORDER_REFLECT)
+    if z>1.02: o=o+(o-blur(o,1.6))*min(.8,(z-1)*1.1)               # a little sharper while it is enlarged
+    m=np.zeros((H,W),np.float32)
     for x,y,ph,sp in GL:
-        f=max(0,np.sin(t*sp+ph))**5;L=2+9*(y-187)/533+3*f
-        if f>.04: cv2.line(m,(int((x-L)*8),int(y*8)),(int((x+L)*8),int(y*8)),float(f),1,cv2.LINE_AA,3)
-    m=m*wat;m=cv2.GaussianBlur(m,(0,0),sigmaX=2.0,sigmaY=.55)*1.25+blur(m,3)*.9;return 1-(1-o.clip(0,1))*(1-(m[...,None]*np.array([.72,.88,1],np.float32)*(.30+.70*sun[...,None])).clip(0,1))
+        f=max(0,np.sin(t*sp+ph))**5
+        if f>.04:
+            u,v=((x-FX)*z+FX)/K,((y-FY)*z+FY)/K;L=(1.6+9*(y-HZ)/(EH-HZ)+2.4*f)*z
+            if -20<u<W+20 and 0<v<H: cv2.line(m,(int((u-L)*8),int(v*8)),(int((u+L)*8),int(v*8)),float(f),1,cv2.LINE_AA,3)
+    m=cv2.GaussianBlur(m,(0,0),sigmaX=2.0,sigmaY=.55)*1.25+blur(m,3)*.9;sn=cv2.remap(sun,X,Y,cv2.INTER_LINEAR)
+    return 1-(1-o.clip(0,1))*(1-(m[...,None]*np.array([.70,.88,1],np.float32)*(.28+.72*sn[...,None])).clip(0,1))
 EM=[]
 a0,a1=(int(sys.argv[1]),int(sys.argv[2])) if len(sys.argv)>2 else (0,N)
 vw=cv2.VideoWriter('6_flood_fx.avi',cv2.VideoWriter_fourcc(*'FFV1'),24,(W,H))
@@ -131,7 +136,7 @@ for i in range(N):
         for x,y in VENT: glow=np.maximum(glow,np.exp(-np.hypot(xx-x,(yy-y)*1.1)/26)*S(t0+16,t0,i)*.9)
         A=blur(A,1.2);im=im*(1-A[...,None])+pal(L,0,cold,glow)*A[...,None]
     if i>=CLEAR:                                              # a little low mist drifts on over the far water
-        nz=roll(0,120+i*.9);f=S(.50,.95,nz)*S(170,235,yy)*S(420,260,yy)*.34*S(CALM+90,CALM-20,i);im=im*(1-f[...,None])+f[...,None]*np.array([.86,.86,.84],np.float32)
+        nz=roll(0,120+i*.9);f=S(.50,.95,nz)*S(170,235,yy)*S(420,260,yy)*.20*S(1.35,1.02,zoom((i-CLEAR)/24));im=im*(1-f[...,None])+f[...,None]*np.array([.86,.86,.84],np.float32)
     if i<t0+14:                                               # embers
         for _ in range(4): EM.append([rng.uniform(450,860),rng.uniform(380,470),rng.normal(.4,1.2),-rng.uniform(3,8),rng.uniform(.8,2.0),rng.integers(20,46),0])
     m=np.zeros((H,W),np.float32)
@@ -147,5 +152,5 @@ for i in range(N):
     w=S(17,0,i)
     if w>0: im=im*(1-w)+w*np.array([.97,1,1],np.float32);im=np.where(True,im,im)
     out=(im.clip(0,1)*255+.5).astype(np.uint8);vw.write(out)
-    if i==N-1: cv2.imwrite('6_islands_end.png',out)
+    if i==N-1: cv2.imwrite('6_many_islands_end.png',out)
 vw.release()
