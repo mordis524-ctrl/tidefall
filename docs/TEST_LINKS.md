@@ -7,7 +7,7 @@ The live game asks for the password first.
 Switch `soulBoard`, off. Four souls, 24 memories, and you count as standing on your boat. Nothing you pick changes a fight yet. Press O, or open the Bag and press R1.
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|
-| **Put memories in, take them out, pick two souls** | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=5&new=soulBoard&soulTest&fps | 1. Is it clear that you pick one of two? 2. Are the words big enough? 3. Is the note about the boat clear? 4. Does it feel good on the controller? 5. FPS? | 9 | |
+| **Put memories in, take them out, pick two souls** | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=5&new=soulBoard&soulTest&fps | 1. Is it clear that you pick one of two? 2. Are the words big enough? 3. Is the note about the boat clear? 4. Does it feel good on the controller? 5. FPS? | 9, after his test 7 | Dec 30, 9:35 pm: look and feel yes. Can't tell which upgrade he is on, wants a circle to move with the stick |
 
 ## The soul board, the look (Dec 30, midday)
 A page of its own, no password. J = a soul joins, M = 6 memories more. `&fps` shows the FPS.

@@ -1,7 +1,7 @@
 # The soul board (switch `soulBoard`, off)
 
 The Bag's Souls page: the player sees every soul who has joined, picks two to take along and makes them stronger with memories. The owner's decisions: his private story document, Dec 29, 5:11 to 5:29 pm, and Dec 30, 3:45 to 3:57 pm and 8:22 to 8:32 pm.
-**Where it stands (Dec 30, night): steps 1 to 3 are built, the owner hasn't tried it in the Bag yet.** The look has his yes. Test link: `?play&zone=homeIsland&lvl=5&new=soulBoard&soulTest` (O, or the Bag and then R1): four souls, 24 memories, and he counts as standing on his boat. The page with 1, 3, 12 or 40 souls: soul-board-test.html?souls=3 (`&boat=on`, `&boat=none`).
+**Where it stands (Dec 30, night): steps 1 to 3 are built, the owner tried it in the Bag (9:35 pm): the look and the feel yes, reading it and the controller no.** See "His first test". Test link: `?play&zone=homeIsland&lvl=5&new=soulBoard&soulTest` (O, or the Bag and then R1): four souls, 24 memories, and he counts as standing on his boat. The page with 1, 3, 12 or 40 souls: soul-board-test.html?souls=3 (`&boat=on`, `&boat=none`).
 
 ## Decided (Dec 30)
 - **Two upgrades in every spot, pick one.** A spot costs 1, 2, 3 memories. A soul can have prices of its own: `costs: [6, 6, 9]` for a gold one, `price: [0, 0, 9]` for one very strong ability (his thought, nobody has it yet).
@@ -10,8 +10,23 @@ The Bag's Souls page: the player sees every soul who has joined, picks two to ta
 - **Colors mean something:** green support, blue magic, red attacker, gold a very rare ultimate soul, white protector (Claude's pick). No violet and no status effects for now. The word stands under the name.
 - **Nell's six upgrades:** js/data/soulBoard.js. Every upgrade says what happens in plain words, with the number if there is one.
 
+## His first test in the Bag (Dec 30, 9:35 pm)
+**Likes:** "a big fan of the way it looks, for the most part, and the way it feels", that it names the fused ultimate of two souls who work together, the names.
+**Has to change:**
+1. **Up close he can't tell which upgrade he is on:** "it's really hard to figure out which one you're highlighting. I really couldn't tell." Hard to read altogether. Claude agrees: the one he is on is only a little brighter and 12 pixels to the right.
+2. **On the controller he wants a circle he can move around and click with,** like in other games, instead of stepping from one to the next: "if you get like 100 souls, clicking through every one of them is going to be really annoying." In both views, all souls and up close. With mouse and keyboard it is fine.
+3. **Chrome showed the old Souls page, Firefox the new one,** also after Ctrl + F5. Most likely Chrome's stored files (GitHub lets browsers keep them for 10 minutes, and Ctrl + F5 doesn't reach files the game loads later). The other possibility: the board couldn't be built there, then the old page comes without a word (`.catch` in js/game/start.js). Ask him what a private window in Chrome shows.
+
+**The plan (Claude's, he says yes by pasting the prompt):**
+- **A ring for the left stick,** all souls and up close. Slower and a little sticky over something that can be chosen, quick over empty water, at the edge the water moves along when there are many souls. X clicks, holding X puts memories in. The cross still steps, for fine choosing.
+- **The one he is on can't be missed:** a filled bright plate with a frame behind the upgrade, bigger words, everything else clearly darker. On the water: a bright ring around the soul and a bigger name.
+- **Easier to read:** a calm dark ground behind the words, no stars through the letters, bigger smallest words, less on the screen at once.
+- **If the board can't be built, say so** on the page, with the reason.
+- **Test it with 40 souls** (soul-board-test.html?souls=40) and in the Bag (tools/soulBoard/bag.mjs). Judge readability on a picture made small, as from a couch.
+
 ## Next
-1. **His test,** then his yes: `soulBoard: true` in js/data/newLooks.js. Not before there is a soul to get: without one the page says "No souls yet".
+0. **The plan above.**
+1. **His second test,** then his yes: `soulBoard: true` in js/data/newLooks.js. Not before there is a soul to get: without one the page says "No souls yet".
 2. **When it goes on, the old Souls page (the altar) is gone.** The old soul orbs still drop and lead nowhere then: switch them off with it (js/souls/souls.js). Ask him first, their bonuses go too.
 3. **A chat of its own: Nell joins on the road to Hoist, and calling her in a fight.** `join(hero.soulBoard, 'nell')`, then `saveNow()`. The fight asks `upgraded(hero.soulBoard, 'nell', 'tide')`, both in js/soulBoard/rules.js.
 4. **Then memories to find:** `hero.soulBoard.memories += 1`.
