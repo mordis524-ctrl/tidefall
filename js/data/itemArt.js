@@ -39,7 +39,7 @@ export const ITEM_ART = {
 };
 
 // NEW LOOKS: the Blender weapons' cards are drawn from their own models (tools/item-pictures.mjs)
-for (const [id, a] of Object.entries(ARMS)) ITEM_ART[a.item] = 'blender/' + id + '.png';
+for (const [id, a] of Object.entries(ARMS)) ITEM_ART[a.item] = 'blender/' + (a.art || id) + '.png';
 
 // Highlight, shell, shadow, markings, jewel. Add a row for each new pet.
 export const EGG_PALETTES = {

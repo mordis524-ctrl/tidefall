@@ -90,7 +90,7 @@ export function createTown({ env, land, H, lift, clock, data, quests: told, room
   function dress(dt) {
     const here = mine(), near = []; for (const b of bodies.list) {
       const q = placeOf(b), p = b.root.position, d = Math.hypot(p.x - P.x, p.z - P.z), room = inRoom(p.x, p.z); if (!b.home && b.root.visible && d < 78) near.push({ b, d: d + (room && !here ? 24 : 0), room }); else b.show(false);
-      const there = q && Math.hypot(p.x - q.at[0], p.z - q.at[1]) < .3; if (!q?.kid) { const work = there && q.pose || ''; b.fixed = !!there && !!(work || q.seat || q.shift); b.pose(q?.wheel !== undefined && tools.ropes?.moving ? 'push' : talking() && quests.focusOn === b.id ? SITS.has(work) ? 'sit' : '' /* he puts down what he does, but stays where he sits */ : work); b.seat(there && q.seat ? [q.seat[0] - p.x, q.seat[1] - p.z] : null, q?.y || 0, !!q?.shift); }
+      const there = q && Math.hypot(p.x - q.at[0], p.z - q.at[1]) < .3; if (!q?.kid) { const work = there && !(api.sober && ['dance', 'play'].includes(q.pose)) && q.pose || ''; b.fixed = !!there && !!(work || q.seat || q.shift); b.pose(q?.wheel !== undefined && tools.ropes?.moving ? 'push' : talking() && quests.focusOn === b.id ? SITS.has(work) ? 'sit' : '' /* he puts down what he does, but stays where he sits */ : work); b.seat(there && q.seat ? [q.seat[0] - p.x, q.seat[1] - p.z] : null, q?.y || 0, !!q?.shift); }
       if (b.home && !b.root.userData.leaving) b.root.userData.fromDoor = true; else if (b.root.visible && b.walking) b.root.userData.fromDoor = false;
       let c = bumps.get(b.id); if (!c) { bumps.set(b.id, c = { x: 0, z: 9999, r: .34 }); env.circles.push(c); } const on = b.root.visible && !b.walking && !b.home && !b.p.child && Math.abs(H.heightAt(p.x, p.z) - lift.heroY) < 2.5; c.x = on ? p.x : 0; c.z = on ? p.z : 9999; c.r = here ? .22 : .34;
     }
@@ -110,7 +110,7 @@ export function createTown({ env, land, H, lift, clock, data, quests: told, room
 
   addEventListener('keydown', e => { const page = PAGE_KEYS[e.code]; if (!page || page === 'guilds' || e.repeat || e.ctrlKey || e.metaKey || e.altKey || !quests || quests.talking || !live() || menuOpen() || e.target.closest?.('input,textarea,[contenteditable]') || document.querySelector('dialog[open],#inv.open')) return; e.preventDefault(); quests.openJournal(page); });
   const api = {
-    part, clock, places, react: () => react, bubbles, get quests() { return quests; }, get bodies() { return bodies; }, get hero() { return hero; }, inside, ways, leave, get held() { return held; }, hush: false,          // hush: a story wants no small talk right now
+    part, clock, places, react: () => react, bubbles, get quests() { return quests; }, get bodies() { return bodies; }, get hero() { return hero; }, inside, ways, leave, get held() { return held; }, sober: false /* nobody dances or plays tonight (js/tessSword/forge.js) */, hush: false,          // hush: a story wants no small talk right now
     hold(from, until) { held = from !== null; clock.hold(from, until); },
     story: { get quests() { return quests; }, get talking() { return talking(); } },
     clickAt: (p, e) => !!quests && quests.clickAt({ x: p.x, z: p.z, sx: e?.clientX, sy: e?.clientY }),

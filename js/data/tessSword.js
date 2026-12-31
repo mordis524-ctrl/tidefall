@@ -17,12 +17,12 @@ export const WORDS = {
 };
 
 // the chain: at = the middle of the door (x, z), out = the way toward the sea, strands [side, height] in m above the ground there
-export const CHAIN = { at: [-178.79, -135.80], out: [-.677, -.736], link: [.105, .032], step: .2, turn: .6, floor: .12, blow: .24, colors: ['#4a4658', '#5a5262', '#6b5450', '#3f3d50', '#7a5a4c'],
-  strands: [{ from: [-1.98, 4.0], to: [1.98, 1.35], sag: .32, d: .12 }, { from: [1.98, 4.0], to: [-1.98, 1.35], sag: .32, d: .22 }, { from: [-1.98, 2.5], to: [1.98, 2.5], sag: .42, d: .3 }] };
+export const CHAIN = { at: [-178.79, -135.80], out: [-.677, -.736], link: [.15, .048], step: .285, turn: .6, floor: .86, blow: .24, far: 2.3, colors: ['#8d8496', '#9c8f98', '#a5796a', '#7c7890', '#b08468'],
+  strands: [{ from: [-1.98, 4.5], to: [1.98, 1.9], sag: .32, d: .12 }, { from: [1.98, 4.5], to: [-1.98, 1.9], sag: .32, d: .22 }, { from: [-1.98, 3.0], to: [1.98, 3.0], sag: .42, d: .3 }] };
 export const DOOR = { cut: 'Cut the chain', done: 'The chain is gone', said: 'There’s a heavy chain across the door. You can’t get it to move.' };
 // the ore beside Tess, in the crystal cavern's colors, one side burned and dented by Hank. taps = seconds between her small hammer blows
 export const QUEST = 'hoist.welcome';
-export const FORGE = { size: .24, up: .2, side: 1.05, glow: '#241848', colors: ['#8a7bff', '#7465e0', '#9ff2ff', '#6a5cc8', '#a99bff'], burnt: ['#3a3038', '#51404a'], taps: [.42, .42, .3, .5, .38, .38, .3, .55] };
+export const FORGE = { size: .25, up: .2, side: 1.05, turn: -1.1, glow: '#1c1240', colors: ['#8a7bff', '#7465e0', '#9ff2ff', '#6a5cc8', '#a99bff'], burnt: ['#3a3038', '#51404a'], taps: [.42, .42, .3, .5, .38, .38, .3, .55] };
 export const NOTES = {
   tale: 'A supper, a dream, a boat with nothing on it, and an empty chair.', party: 'Go to Patty’s for supper.', tess: 'Tess wanted you to come see her at the forge.', sword: 'Tess is working at the forge.',
   arlo: 'Arlo builds boats. He’s at the west end of the quay from seven in the morning. A bench is a good place to wait.', keep: 'Hank is in the Keep at the north end of Halfstorm. Cut the chain on the door with your new sword and bring him home.',
@@ -30,7 +30,7 @@ export const NOTES = {
 };
 
 // Hank in the middle of his cell: at = from its middle (m), face = toward the door
-export const HANK = { at: [1.4, .6], face: -Math.PI / 2, far: 2.8, head: 1.62, text: 'Talk to Hank' };
+export const HANK = { at: [1.75, .55], face: -2.2, view: 141, far: 2.8, head: 1.62, text: 'Talk to Hank' };
 
 // ---------- what they say. The owner reads every line before the switch goes on (docs/WRITING.md) ----------
 export const GATE = {          // out by the drawbridge, after the fight (the first two are his since Dec 29)

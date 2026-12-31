@@ -16,15 +16,15 @@ export function createHank({ deep, layout: L, game, sfx }) {
   const spot = () => { if (!me) return null; me.root.getWorldPosition(v); v.y += S.head; v.project(camera); return v.z > 1 ? null : [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; };
   const hold = on => { G.moving = G.held = false; st.target = null; G.paused = on; G.running = !on && !!G.hero && !st.dead; };
   function say() {
-    const lines = (has(G.hero, 'seen') ? CELL.slice(-1) : CELL).map(text => ({ who: 'hank', text })), at = spot(); const over = () => { talk.close(); hold(false); if (G.hero) { mark(G.hero, 'seen'); G.saveSoon = true; } };
-    hold(true); me.look(player.position.x, player.position.z, 99); talk.open({ look: 'tide', side: at && at[0] > innerWidth / 2 ? 'left' : 'right', who: () => ({ id: 'hank', name: p.name, job: p.job, color: p.color, voice: p.voice, spot }), scene: { id: 'sword.cell', lines, choices: [] }, onChoose: over, onOver: over, onLeave: over });
+    const lines = (has(G.hero, 'seen') ? CELL.slice(-1) : CELL).map(text => ({ who: 'hank', text })); const over = () => { talk.close(); hold(false); if (G.hero) { mark(G.hero, 'seen'); G.saveSoon = true; } };
+    hold(true); const O = G.open; if (O) O.rig.look(S.view, 9);          /* along the row of cells, he stands beside its middle, so Nolan isn't in front of him */ me.look(player.position.x, player.position.z, 99); talk.open({ look: 'tide', side: 'right', who: () => ({ id: 'hank', name: p.name, job: p.job, color: p.color, voice: p.voice, spot }), scene: { id: 'sword.cell', lines, choices: [] }, onChoose: over, onOver: over, onLeave: over });
   }
   return {
     solid, ready: () => !left, get talking() { return talk.on; }, get body() { return me; },
     *things() { if (here() && !talk.on && level() && D2() < S.far) yield { x, z, up: S.head, far: S.far, first: true, text: S.text, run: say }; },
     update(dt, S2) {          // he goes home once the big gate is open
       if (!me) return; me.root.visible = !S2?.flags.home && level() && D2() < 60; solid.r = me.root.visible ? .4 : 0; if (talk.on) { const w = Math.atan2(x - player.position.x, z - player.position.z), d = w - player.rotation.y; player.rotation.y += Math.atan2(Math.sin(d), Math.cos(d)) * (1 - Math.exp(-dt * 9)); }
-      me.say?.(talk.on); crew.update(dt, player.position); light.show(me.root.visible && !has(G.hero, 'seen') ? 'step' : null); light.update(dt, [x, room.y + S.head + .1 - LIGHTS.height, z], Math.max(0, Math.min(1, (18 - D2()) / 4)), talk.on, 1); talk.update(dt);
+      me.say?.(talk.on); crew.update(dt, player.position); light.show(me.root.visible && !talk.on && !has(G.hero, 'seen') ? 'step' : null); light.update(dt, [x, room.y + S.head + .1 - LIGHTS.height, z], Math.max(0, Math.min(1, (18 - D2()) / 4)), talk.on, 1); talk.update(dt);
     },
   };
 }
