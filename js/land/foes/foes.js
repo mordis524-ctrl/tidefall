@@ -23,11 +23,11 @@ import { VALE_BRAINS } from './valeBrains.js';
 import { RAIDER_FOES } from '../../data/raiders.js'; import { RAIDER_BRAINS } from './raiderBrains.js'; import { createHarpoons } from './harpoon.js'; import { heightOn } from '../lift.js'; import { valeScene } from './valeBodies.js';   // RAID:
 import { bloomTools } from './bloomLeft.js';   // BLOOM:
 import { WANDER_BRAINS } from './wanderBrains.js';   // PEACE: Bellwake's, who only fight back
-import { WANDER_FOES } from '../../data/wanderers.js';
+import { WANDER_FOES } from '../../data/wanderers.js'; import { DAY_FOES } from '../../data/dayOne/crabs.js'; import { DAY_BRAINS } from '../../evershore/dayOne/crabs.js';   // THREEDAYS
 import { NEW } from '../../data/newLooks.js';
 import { createTells } from './tells.js';   // BLOWS: clear blows for the camera behind the hero
 
-const BRAINS = { ...WILD, ...BLOOM_BRAINS, ...WANDER_BRAINS, ...VALE_BRAINS, ...RAIDER_BRAINS }, FOES = { ...REDMOON_FOES, ...BLOOM_FOES, ...WANDER_FOES, ...VALE_FOES, ...RAIDER_FOES }, OWN = { bloomland: BLOOM_FOES, bellwake: WANDER_FOES, newBellwake: NEW.villageRaid ? { ...VALE_FOES, ...RAIDER_FOES } : VALE_FOES, keepCrew: RAIDER_FOES /* KEEPCREW */ };   // BLOOM: PEACE: OWN = lands whose creatures are drawn once under the loading screen
+const BRAINS = { ...WILD, ...BLOOM_BRAINS, ...WANDER_BRAINS, ...VALE_BRAINS, ...RAIDER_BRAINS, ...DAY_BRAINS }, FOES = { ...REDMOON_FOES, ...BLOOM_FOES, ...WANDER_FOES, ...VALE_FOES, ...RAIDER_FOES, ...DAY_FOES }, OWN = { homeIsland: DAY_FOES, bloomland: BLOOM_FOES, bellwake: WANDER_FOES, newBellwake: NEW.villageRaid ? { ...VALE_FOES, ...RAIDER_FOES } : VALE_FOES, keepCrew: RAIDER_FOES /* KEEPCREW */ };   // BLOOM: PEACE: OWN = lands whose creatures are drawn once under the loading screen
 
 const harpoonSource = () => valeScene('harpooner').catch(() => null);   // RAID:
 const COLORS = { ink: '#1a1230', danger: '#ff5a4a', edge: '#ffd2a0', safe: '#4ad0b0', safeEdge: '#c9fff0' };   // the warning colors of the whole game

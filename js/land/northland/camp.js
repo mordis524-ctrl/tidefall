@@ -2,15 +2,15 @@
 // What moves: the washing on its line, the wind spinners, the little fire under the pot. Nothing of it is built later than behind the loading screen.
 import * as THREE from 'three'; import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { loadNorth } from './pieces.js'; import { CAMP } from '../../data/land/northland/camp.js'; import { PIECE } from '../../data/land/northland/colors.js';
-import { glow } from '../bloom/kit.js'; import { toonOf } from '../../core.js';
+import { glow } from '../bloom/kit.js'; import { toonOf } from '../../core.js'; import { NEW } from '../../data/newLooks.js';
 const D = Math.PI / 180, POT = [0, .55, .15];          // the fire under the pot, in the piece's own meters
 export function createCamp({ root, H, clock }) {
-  let left = 1; const spin = [], fires = [], M = new THREE.Matrix4(), Q = new THREE.Quaternion(), T = new THREE.Quaternion(), E = new THREE.Euler(0, 0, 0, 'YXZ'), S = new THREE.Vector3(), V = new THREE.Vector3(), N = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
+  let left = 1; const fire = { level: 1 }, own = { spout: null }; const spin = [], fires = [], M = new THREE.Matrix4(), Q = new THREE.Quaternion(), T = new THREE.Quaternion(), E = new THREE.Euler(0, 0, 0, 'YXZ'), S = new THREE.Vector3(), V = new THREE.Vector3(), N = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
   const place = c => { const e = .7, y = H.bed(c.x, c.z); N.set(H.bed(c.x - e, c.z) - H.bed(c.x + e, c.z), 2 * e, H.bed(c.x, c.z - e) - H.bed(c.x, c.z + e)).normalize(); T.setFromUnitVectors(UP, N); if (!c.sand) T.slerp(new THREE.Quaternion(), .6);          /* what washed up lies as the sand lies, what he built stands nearly straight */
     return M.compose(V.set(c.x, y - c.sunk + (c.up || 0), c.z), T.multiply(Q.setFromEuler(E.set(0, c.deg * D, 0))), S.setScalar(c.size)).clone(); };
   loadNorth().then(P => {
     const show = (g, name, paint = P.paint) => { g.computeBoundingSphere(); const o = new THREE.Mesh(g, paint); o.name = 'nl:' + name; o.userData.painted = true; o.castShadow = o.receiveShadow = true; o.matrixAutoUpdate = false; root.add(o); return o; }, lots = { home: [], south: [], north: [], sand: [] };
-    for (const c of CAMP) { const m = place(c); if (c.name === 'Clothesline') { const o = show(P.shape(c.name), 'washing', washing(P.paint)); o.matrix.copy(m); continue; }
+    for (const c of CAMP) { if (NEW.threeDays && c.name === 'FishingRod') continue;          /* THREEDAYS: it stands at the water, js/evershore/dayOne/things.js */ const m = place(c); if (NEW.threeDays && c.name === 'RainBarrel') { const [spout, rest] = apart(P.shape(c.name, PIECE.all), 1.3); own.spout = show(spout, 'things spout'); own.spout.matrix.copy(m); show(rest, 'things barrel').matrix.copy(m); continue; }          /* THREEDAYS: who looks into the water looks past the spout */ if (c.name === 'Clothesline') { const o = show(P.shape(c.name), 'washing', washing(P.paint)); o.matrix.copy(m); continue; }
       (lots[!c.sand ? 'home' : c.x > 60 ? 'sand' : c.z < 0 ? 'north' : 'south']).push(P.shape(c.name, PIECE.all).applyMatrix4(m));
       if (c.name === 'WindSpinner') { const g = P.shape('WindSpinner:Turn'); g.computeBoundingBox(); const b = g.boundingBox.getCenter(new THREE.Vector3()); g.translate(-b.x, -b.y, -b.z); const o = show(g, 'spinner'); spin.push({ o, m: m.clone().multiply(new THREE.Matrix4().makeTranslation(b.x, b.y, b.z)), v: 1.5 + .35 * spin.length, a: spin.length }); o.matrix.copy(spin.at(-1).m); }
       if (c.name === 'CookSpot') { const p = new THREE.Vector3(...POT).applyMatrix4(m); fires.push(p); } }
@@ -20,7 +20,13 @@ export function createCamp({ root, H, clock }) {
   // the washing: the same paint, only everything below the rope swings with the wind
   function washing(paint) { const m = toonOf(new THREE.MeshStandardMaterial({ map: paint.map, vertexColors: true, side: THREE.DoubleSide })), old = m.onBeforeCompile, key = m.customProgramCacheKey?.bind(m); m.name = 'northland washing'; m.customProgramCacheKey = () => (key ? key() : '') + 'nl-washing';
     m.onBeforeCompile = (sh, r) => { old?.call(m, sh, r); sh.uniforms.wTime = clock; sh.vertexShader = 'uniform float wTime;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n { float hang=max(0.,1.58-position.y)*step(abs(position.x),1.18),g=.55+.45*sin(wTime*.8),w=sin(wTime*2.6+position.x*2.3+position.y*1.6); transformed.z+=hang*(.22*g+.16*w); transformed.x+=hang*.05*sin(wTime*3.1+position.x*4.); transformed.y+=hang*hang*.10*g; }'); }; return m; }
-  return { ready: () => !left,
+  return Object.assign(own, { fire, ready: () => !left,
     update(dt, t) { for (const s of spin) { s.a += dt * s.v * (1.6 + 1.1 * Math.sin(t * .5 + s.v * 7)); s.o.matrix.copy(s.m).multiply(M.makeRotationZ(s.a)); s.o.matrixWorldNeedsUpdate = true; }
-      for (const f of fires) if (f.flames) { f.flames.forEach((o, i) => { const u = (t * (1.1 + i * .17) + i / 3) % 1; o.position.set(.07 * Math.sin(t * 5 + i * 2), .06 + u * .32, .07 * Math.cos(t * 4 + i * 3)); o.scale.set(.46 - u * .26, .62 - u * .26, 1); o.material.opacity = Math.min(1, u * 6) * (1 - u); }); f.pool.material.opacity = .6 + .12 * Math.sin(t * 9) * Math.sin(t * 5.3); } } };
+      for (const f of fires) if (f.flames) { f.flames.forEach((o, i) => { const u = (t * (1.1 + i * .17) + i / 3) % 1; o.position.set(.07 * Math.sin(t * 5 + i * 2), .06 + u * .32, .07 * Math.cos(t * 4 + i * 3)); o.scale.set((.46 - u * .26) * fire.level, (.62 - u * .26) * fire.level, 1); o.material.opacity = Math.min(1, u * 6) * (1 - u); }); f.pool.material.opacity = fire.level * .6 + .12 * Math.sin(t * 9) * Math.sin(t * 5.3); } } });
+}
+// one shape in two: every piece of it that reaches higher than `high` meters, and the rest
+function apart(g, high) {
+  const p = g.attributes.position, I = g.index ? [...g.index.array] : Array.from({ length: p.count }, (_, i) => i), same = new Map(), up = Array.from({ length: p.count }, (_, i) => i), top = a => { while (up[a] !== a) a = up[a] = up[up[a]]; return a; };
+  for (let i = 0; i < p.count; i++) { const k = [p.getX(i), p.getY(i), p.getZ(i)].map(v => Math.round(v * 500)).join(); if (same.has(k)) up[top(i)] = top(same.get(k)); else same.set(k, i); } for (let i = 0; i < I.length; i += 3) { up[top(I[i + 1])] = top(I[i]); up[top(I[i + 2])] = top(I[i]); }
+  const reach = new Map(); for (let i = 0; i < p.count; i++) { const a = top(i); reach.set(a, Math.max(reach.get(a) ?? -9, p.getY(i))); } const lots = [[], []]; for (let i = 0; i < I.length; i += 3) lots[reach.get(top(I[i])) > high ? 0 : 1].push(I[i], I[i + 1], I[i + 2]); return lots.map(l => { const o = g.clone(); o.setIndex(l); return o; });
 }

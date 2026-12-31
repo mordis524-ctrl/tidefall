@@ -1,11 +1,12 @@
 // THE HOME ISLAND, how somebody lives here (switch `islandBeauty`, docs/NORTHLAND.md "Step 2"): what stands around the lighthouse and what the sea has left on the beaches. Pure data and dice.
 // Pieces: ChatGPT's, northland.glb (docs/PIECES.md, "The home island"). Drawn by js/land/northland/camp.js. The camp is WHOLE here; its broken pieces (FoodStore_Broken, FishRack_Broken, Raft_Broken) and the crab's CrabWood wait for the three days.
+import { NEW } from '../../newLooks.js';          // THREEDAYS
 import { out, dice, noise, shore, COVE, LIGHT, POOL, ARCH, DUNE } from './shape.js';
 // name, x, z, degrees (0 = its front looks south), size, meters sunk. trod = radius of bare, trodden ground around it (no grass in there), sand = it stands on the beach
 const at = (name, x, z, deg = 0, more = {}) => ({ name, x, z, deg, size: 1, sunk: .03, ...more });
 export const CAMP = [
   // around the kitchen, west of the door
-  at('CookSpot', -8.8, -1.6, 52, { trod: 2.6 }), at('FishRack_Whole', -12.6, -6.4, 78, { trod: 1.2 }), at('FoodStore_Whole', -12.0, 2.6, 64, { trod: 1.3 }),
+  at('CookSpot', -8.8, -1.6, 52, { trod: NEW.threeDays ? 4.9 : 2.6 /* two sit by the fire: no flowers there */ }), at('FishRack_Whole', -12.6, -6.4, 78, { trod: 1.2 }), at('FoodStore_Whole', -12.0, 2.6, 64, { trod: 1.3 }),
   at('RainBarrel', 3.15, -4.55, 28, { trod: 1 }), at('ShellGarden_Straight', -1.55, -2.35, -64.5, { trod: .6 }), at('ShellGarden_Curved', 2.75, -1.75, -52, { trod: .6 }), at('BuoyPot', -2.65, -.2, 20, { trod: .5 }), at('BuoyPot', 3.9, .35, 200, { size: .85, trod: .5 }),
   at('Clothesline', 11.0, .3, 22, { trod: 1.2 }), at('Washtub', 9.3, -1.5, 40, { trod: .8 }), at('HandCart', .8, 5.4, 128, { trod: 1.1 }), at('WindSpinner', -5.6, 4.6, 24, { trod: .3 }),
   // the lookout: a chair out of half a boat, and the spyglass
