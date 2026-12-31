@@ -14,7 +14,9 @@ export function createWater(O) {
   const { G, st, game, P } = O, { damageEnemy, num, feelHit, sfx } = game, root = new THREE.Group(); root.name = 'nell:water'; O.scene.add(root);
   const looks = createLooks(root), bits = createBits(O.scene, 170), sea = looks.wave(), tide = looks.wave(), glow = looks.pool(), shade = looks.pool(), wash = looks.pool(), small = [looks.wave(), looks.wave(), looks.wave()], crown = looks.wave(), live = [], flying = new Map(); let clock = 0, rain = 0, big = null, rested = false;
   sea.u.thick.value = 1; HEAL.colors.forEach((c, i) => tide.u['s' + i].value.set(c)); glow.u.tint.value.set(HEAL.light); shade.u.tint.value.set('#0a1838'); shade.u.shadow.value = 1; wash.u.tint.value.set('#8fe6f0');
-  const at = e => e.g.position, size = e => .5 * (e.def?.size || 1), foes = r => O.foes(r).filter(e => !e.dying && !e.lab), run = (long, step, end) => { const p = { t: 0, long, step, end }; live.push(p); return p; };
+  const at = e => e.g.position, size = e => .5 * (e.def?.size || 1), eye = new THREE.Vector3(),
+    // in a dungeon her water stops at a wall: whoever stands in the next hall isn't hit. Out on the land it runs over everything
+    behind = e => !!O.keep?.hidden && (eye.set(P.x, O.lift.heroY - O.base + 1.4, P.z), O.keep.hidden(eye, at(e).x, O.ground(at(e).x, at(e).z) + 1.4, at(e).z)), foes = r => O.foes(r).filter(e => !e.dying && !e.lab && !behind(e)), run = (long, step, end) => { const p = { t: 0, long, step, end }; live.push(p); return p; };
   // a normal hit of his sword right now, times the percent the soul board tells. Hers never crit and set nothing off, like a pet's
   const blow = percent => st.dmg * (st.basicMul || 1) * attackScale('basic') * percent / 100 / (st.petMul || 1);
   function hit(e, percent, { from = P, knock = 0, stun = 0, weight = 'medium' } = {}) { if (e.dead) return; damageEnemy(e, blow(percent), from, knock, stun, true, NUMBER, weight); }

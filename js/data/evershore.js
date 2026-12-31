@@ -19,6 +19,7 @@ export const ASKED = { newScreens: true, stillWater: true, lowBlade: true, freeS
   newCaptain: true, nolan: true, swordHold: true, softCliffs: true /* Dec 29, 5:41 pm: "turn everything on that we have waiting for approval" */,
   giantSwings: true, castLook: true, newFolk: true /* Dec 29, 11:07 pm: "go on all of those things" */,
   dashFeel: true /* Dec 30, 0:11 am: "All of it feels good. Please let it go live" */,
+  nellCall: false /* Nell joins on the road to Hoist and comes when he calls: waits for his yes. &new=nellCall, docs/SOUL_CALL.md */,
   threeDays: false /* day one on Nolan's island: waits for his yes. &new=threeDays */ };          // the owner said yes to all of them, Dec 28 to 30
 
 // ---------- Nolan's island comes first (switch `homeStart`, on since Dec 30, off with &old=homeStart; code: js/evershore/home.js) ----------
