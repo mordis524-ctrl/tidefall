@@ -1,5 +1,5 @@
 # The opening movie of Evershore (Google Flow, started Dec 29, 2026)
-**State: shots 1 to 8 are done and he likes them. Shot 8, the giant: he said yes on Dec 30, 10:38 pm. 55.0 s together. Shots 5 to 8 have sound (flood_sound.py, sunrise_sound.py, giant_sound.py), 1 to 4 are silent so far. Next: shot 9, the dark ruin with one beam of light on a treasure (made here from one still picture, picture prompt first).** He makes pictures and clips in Flow on his phone, Claude writes the prompts, cuts, repairs and adds the effects. Nothing is in the game yet.
+**State: shots 1 to 8 are done and he likes them. Shot 8, the giant: he said yes on Dec 30, 10:38 pm. Shot 9, the ruin, is made (Dec 30, 11:10 pm) and waits for his yes. 60.9 s together. Shots 5 to 9 have sound (flood_sound.py, sunrise_sound.py, giant_sound.py, ruin_sound.py), 1 to 4 are silent so far. Next: shot 10, the ship.** He makes pictures and clips in Flow on his phone, Claude writes the prompts, cuts, repairs and adds the effects. Nothing is in the game yet.
 
 `evershore-opening-so-far.mp4` is the cut. `bash build.sh` puts it together again, `bash build.sh fx` also makes the parts with effects again. Tested. New shots go in at the end of build.sh.
 
@@ -23,7 +23,7 @@ Never mention or show islands in the sky: the first one is a surprise.
 | 6 | Out of the white: the broken land, the sea pours in, mist, then calm islands | First nobody talks, only water. Then, over the many islands (from 32.8 s): People call that night the Tidefall. | Flow, one picture as Start, one video: flood.py, flood_sound.py | done, 9.5, he said yes |
 | 7 | Sunrise, islands to the horizon | But that wasn't the end of the world ... a world of its own. | No credits, one painting: sunrise.py, sunrise_sound.py | done, 9.5, he said yes |
 | 8 | An unknown island: three peaks over the mist, a heavy step, the mist tears open, the mountain is a walking giant | Some of them have never even been on a map (peaks only) ... There are creatures out there as big as mountains, (from the first step on, 49.65 s) | Flow, one picture as Start, one video: giant.py, giant_sound.py | done, 9.5, he said yes |
-| 9 | A dark ruin, one beam of light on a treasure | and treasures people have died trying to find. | Try it from one still picture here | open |
+| 9 | A dark ruin, one beam of light on a treasure | and treasures people have died trying to find. | No video credits, one picture: ruin.py, ruin_sound.py | made, 9.5, waits for his yes |
 | 10 | A ship with full sails heads for an island one can't make out yet | You never know ... something new. | Flow, 1 video | open |
 | 11 | Low over the sea to the home island with the broken lighthouse | And it's out there right now ... see it all. | Out of the real game: `tools/speed/harness.mjs`, zone `homeIsland` | open |
 | 12 | Cut: Nolan opens his eyes, the game starts | | In the game | open |
@@ -67,3 +67,9 @@ After that: the voice, sound (water, wind, the roar and the boom, Flow's own sou
 - Steps at 3.17, 6.96 and 7.5 s of the shot: a small bump of the camera, mist pushed outward, leaves shake, sound. The steps also have middle tones, for the phone.
 - It blends over the last 0.6 s of shot 7. The sound fades out in the last half second, so shot 9 can start in silence or under that fade.
 - The giant is calm, not evil. Three peaks, two branch horns, golden eye, long tail. If he ever comes into the game, this is his look.
+
+## The ruin (shot 9), how it was made
+- 6.5 s, from pictures/9_ruin_flow.png (Flow, first try, painted on purpose WITHOUT a light beam, evenly lit). Everything that is light is made in ruin.py. `python3 ruin.py look 30 66 104 150` writes test pictures to /tmp/w. The full render takes about 3 minutes.
+- Order follows the words: "treasures" = the beam opens on the chest. "people have died trying to find" = the camera pulls back, the light of the gold reaches the swords, helmets, shield and red cape. First idea was a beam that wanders over the helmets to the gold: wrong order for the words.
+- Every picture point has a rough place in the room (floor, pillars, steps, chest traced by hand). So beam, shadows, gold light and dust fall right. Trace the outlines exactly: a rough outline shows up as a bright edge next to the steps.
+- It blends over the last 0.6 s of shot 8. Last picture: pictures/9_ruin_end.png. The sound fades out in the last half second, so shot 10 can start with water under that fade.
