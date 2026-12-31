@@ -2,6 +2,25 @@
 
 Search this file, never read it whole. Newest on top.
 
+## 2026-12-29 (evening) - Claude (Opus 5.6): the townsman, one body for many townspeople, on main, not in the game yet
+- **New:** ChatGPT's townsman mended, rigged with the pack people's bones (fingers, blinking, a moving mouth) and taken apart into pieces to wear. Eight men from him, a ninth is one line of data. Lighter from 15 m on. docs/PACKS.md, "The townsman". Test page: https://mordis524-ctrl.github.io/tidefall/townsmen-test.html
+- **Shared file:** js/packs/people.js (the old six look and move as before), four new paint names in js/data/packPeople.js.
+- **Checked:** pictures of standing, arms crossed, walking, talking, waving, hammering, sweeping, sitting, the far version enlarged, 16 random mixes; the village loads without errors and builds as much too late as before (4).
+- **Not checked:** real FPS, a person's eyes, him inside the village.
+- **Found:** townspeople sit about 35 cm too high (js/town/bodies.js), the old ones too. Not touched, waits for the owner.
+- **Corrected the same evening:** beside Nolan in the real village he doesn't match (7 from far, 5.5 close up). Don't swap the village's men. Next: a new body from a picture in Nolan's style, docs/PACKS.md.
+
+## 2026-12-29 (evening, 2) - Claude (Opus 5.6): the dust of a dragged sword hid the hero, live
+- **What he saw:** he nearly vanishes while he drags a two-handed sword. The dust he leaves behind drifts past the camera, and a puff right beside the camera was drawn as wide as the whole picture, pale and shining by itself.
+- **Fixed** (js/looks/drag.js, js/data/drag.js): a puff has a largest size, is darker and shorter, and fades away once it is well in front of him. Smaller sparks. Check: `node tools/heroes/drag-check.mjs`, close behind him: 41 before, 0 now. The dust is faint, `DRAG.dust.opacity` makes it stronger.
+- **Not checked:** a person, real FPS.
+
+## 2026-12-29 (evening) - Claude (Opus 5.6): the skull over a boss's health bar, on main, live for everybody
+- **His go.** The skull stands beside the name with his whole jaw above the bar; the bar covered it before. A little smaller (1.4 instead of 1.6 letters high), and he grows less in the "no longer too strong" moment, so he stays on the screen. Name and bar did not move. js/marks/marks.js, `CSS`.
+- **Checked:** pictures of all 16 bar skins in the running game at 1920 x 1080, all three colors. The skulls that float by the heads (55 m) were not touched.
+- **Not checked:** a real fight, other window sizes (everything scales with the bar).
+- **Next:** nothing open here.
+
 ## 2026-12-29 (evening) - Claude (Opus 5.6): the Hauler's new body, on main, ON (`newHauler`, his go)
 - **New:** ChatGPT's second Hauler in place of the first, in the village attack and the new Keep. Own skeleton with fingers, coat tails and shoulders, all twelve moves carried over, the slam now reaches the ground. 51 MB to 0.9 MB, about 15,000 triangles (the first had 9,800). docs/RAIDERS.md. Back: `&old=newHauler`. Original on `originals`, raiders/Hauler_v2.glb.
 - **Checked:** pictures of his moves, both places load him without errors, the rope scene up to Tess on the wall.

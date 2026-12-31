@@ -2,6 +2,15 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2026-12-31 (after midnight) - Claude (Opus 5.6): Nolan broader at the same height, on main, OFF (`sturdyNolan`), waits for his choice
+- **New:** two broader bodies for Nolan. Body 1: chest and arms 8%, legs 5%. Body 2: chest 15%, arms 17%, legs 12%. Height, face, hands, feet and clothes as before.
+- **Where:** js/looks/sturdy.js, numbers in js/data/castLook.js, docs/CAST_LOOK.md "Broader at the same height". Test: `?sturdyShow`, the key 9 (docs/TEST_LINKS.md, top).
+- **Without the switch nothing changed.**
+- **Checked by script:** old, 1 and 2 in runs, jumps, dodges and fights with the Claymore: nothing new goes through him, a little less hair in the collar. Built too late: 0. No errors.
+- **Not checked:** a person, real FPS, a controller, every weapon's grip, the Bag's picture.
+- **My scores:** body 1 7.5 (hardly seen from the game's camera), body 2 8.5.
+- **Next:** he picks. Then the numbers go in and the switch goes on in the demo. **After that the fishing scene** of day one: plan and findings in docs/NORTHLAND.md, "His first test"; no Meshy credits spent yet, his go for the 26 (at most 39) is still open.
+
 ## 2026-12-30 (midnight) - Claude (Opus 5.6): the marble library is here, 36 of them are the symbols on the soul board, on main, still OFF (`soulBoard`)
 - **New:** assets/icons/soul/, a marble for every power and upgrade of the four souls, in glass of the soul's color, 256 pixels, 560 KB together. In use since his yes, 11:38 pm: `icon: 'soul/splash_blue'` in js/data/soulBoard.js. Which one for which power: docs/SOUL_BOARD.md, "The symbols".
 - **All 150:** branch `originals`, ui/marbles/, read JOB.md there first. Any of them in blue, red, green, white or gold glass: tools/soulBoard/marbles.py, no Blender needed.
@@ -269,23 +278,4 @@
 - **Not checked:** a person, a controller, real FPS, a laptop.
 - **Weak:** once or twice in a walk the browser clears its memory (about 55 ms here).
 - **Next:** his three numbers (top of docs/TEST_LINKS.md), then `softCliffs` in the demo or not. New finders: tools/speed/page.mjs, jerk.mjs. docs/CODE_MAP.md, "Smooth demo".
-
-## 2026-12-29 (evening) - Claude (Opus 5.6): the townsman, one body for many townspeople, on main, not in the game yet
-- **New:** ChatGPT's townsman mended, rigged with the pack people's bones (fingers, blinking, a moving mouth) and taken apart into pieces to wear. Eight men from him, a ninth is one line of data. Lighter from 15 m on. docs/PACKS.md, "The townsman". Test page: https://mordis524-ctrl.github.io/tidefall/townsmen-test.html
-- **Shared file:** js/packs/people.js (the old six look and move as before), four new paint names in js/data/packPeople.js.
-- **Checked:** pictures of standing, arms crossed, walking, talking, waving, hammering, sweeping, sitting, the far version enlarged, 16 random mixes; the village loads without errors and builds as much too late as before (4).
-- **Not checked:** real FPS, a person's eyes, him inside the village.
-- **Found:** townspeople sit about 35 cm too high (js/town/bodies.js), the old ones too. Not touched, waits for the owner.
-- **Corrected the same evening:** beside Nolan in the real village he doesn't match (7 from far, 5.5 close up). Don't swap the village's men. Next: a new body from a picture in Nolan's style, docs/PACKS.md.
-
-## 2026-12-29 (evening, 2) - Claude (Opus 5.6): the dust of a dragged sword hid the hero, live
-- **What he saw:** he nearly vanishes while he drags a two-handed sword. The dust he leaves behind drifts past the camera, and a puff right beside the camera was drawn as wide as the whole picture, pale and shining by itself.
-- **Fixed** (js/looks/drag.js, js/data/drag.js): a puff has a largest size, is darker and shorter, and fades away once it is well in front of him. Smaller sparks. Check: `node tools/heroes/drag-check.mjs`, close behind him: 41 before, 0 now. The dust is faint, `DRAG.dust.opacity` makes it stronger.
-- **Not checked:** a person, real FPS.
-
-## 2026-12-29 (evening) - Claude (Opus 5.6): the skull over a boss's health bar, on main, live for everybody
-- **His go.** The skull stands beside the name with his whole jaw above the bar; the bar covered it before. A little smaller (1.4 instead of 1.6 letters high), and he grows less in the "no longer too strong" moment, so he stays on the screen. Name and bar did not move. js/marks/marks.js, `CSS`.
-- **Checked:** pictures of all 16 bar skins in the running game at 1920 x 1080, all three colors. The skulls that float by the heads (55 m) were not touched.
-- **Not checked:** a real fight, other window sizes (everything scales with the bar).
-- **Next:** nothing open here.
 

@@ -2,12 +2,14 @@
 //   node tools/heroes/nolan-check.mjs [weapon, default Hook] [folder for pictures of the worst moments]      needs: bash tools/lead/setup.sh once
 // knot, hair = how deep (cm) the knot or the back of his head goes into the tall collar · face = how deep a loose piece of hair goes into his face · swing = how far (degrees) each loose piece has moved:
 // 0 would mean it is frozen · hand = how near (cm) the free hand comes to the middle of his body · feet = lowest point of his soles against the ground (cm)
+// ADD=<more of the link>, NINE=<how often to press 9 first>: his broader bodies, ADD=',castLook&sturdyShow' NINE=0 body 1, 1 body 2, 2 the old one
 process.env.THREE_DIR ??= '/home/claude/cdn/node_modules/three';
 import { open } from '../speed/harness.mjs'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
-const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'), out = process.argv[3], g = await open(REPO, `?play&zone=bloomland&lvl=14&noarrival&nogiants&new=nearAll,packHits,lowBlade,nolan&gear=${process.argv[2] || 'Hook'}`, { w: 420, h: 420 }), p = g.p;
+const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'), out = process.argv[3], g = await open(REPO, `?play&zone=bloomland&lvl=14&noarrival&nogiants&new=nearAll,packHits,lowBlade,nolan${process.env.ADD || ''}&gear=${process.argv[2] || 'Hook'}`, { w: 420, h: 420 }), p = g.p;
 if (out) fs.mkdirSync(out, { recursive: true });
 try {
   await g.load(400); await p.evaluate(() => { tfLand.go(-10, 74); }); for (let i = 0; i < 40; i++) { await g.step(3, false); await p.waitForTimeout(30); }
+  for (let i = 0; i < +(process.env.NINE || 0); i++) await p.keyboard.press('Digit9');
   const all = await p.evaluate(async () => {
     const I = window.I = await import('/js/game/index.js'), T = window.T = await import('three'), H = I.heroModel, O = I.G.open, P = I.player, st = I.st, V = () => new T.Vector3(); let sk = null; H.body.traverse(o => { if (o.isSkinnedMesh && !o.userData.ol) sk = o; });
     const G = sk.geometry, S = sk.skeleton, bi = n => S.bones.findIndex(b => b.name.replace('mixamorig', '') === n), si = G.attributes.skinIndex, sw = G.attributes.skinWeight, pos = G.attributes.position, w = (v, b) => { let s = 0; for (let k = 0; k < 4; k++) if (si.getComponent(v, k) === b) s += sw.getComponent(v, k); return s; };

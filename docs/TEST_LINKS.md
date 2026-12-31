@@ -3,6 +3,12 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 
 The live game asks for the password first.
 
+## Nolan's broader body (Dec 31, after midnight), newest
+Switch `sturdyNolan`, off.
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **The key 9 goes through three bodies:** old, a bit broader, broader still | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=6&new=nearAll,packHits,lowBlade,newBellwake,swordHold,softCliffs,giantSwings&noarrival&gear=Hook&fps&sturdyShow | 1. Which body, old, 1 or 2? 2. Does he feel like the hero now, close up and from far away? | body 1: 7.5, body 2: 8.5 | |
+
 ## Tess's sword (Dec 30, night), newest
 Switch `tessSword`, off.
 | What | Link | Questions | Claude's score | His answer |

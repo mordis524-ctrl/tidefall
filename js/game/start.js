@@ -107,6 +107,7 @@ if(NEW.hoist&&!coop.on&&!EDIT)G.fame=(await import('../fame/watch.js')).createWa
 // FPS METER: F8 or ?fps (js/graphics/fpsMeter.js)
 let meter=null;const meterOn=yes=>{try{localStorage.setItem('tf_fps',yes?'1':'0');}catch{/* storage blocked */}if(meter)meter.show(yes);else if(yes)import('../graphics/fpsMeter.js').then(m=>{meter=m.fpsMeter;meter.show(true);});};
 addEventListener('keydown',e=>{if(e.code==='F8'&&!e.repeat){e.preventDefault();meterOn(!meter?.on);}});
+if(NEW.sturdyShow)import('../looks/sturdyShow.js').then(m=>m.createSturdyShow({player,body:()=>heroModel.body}));   // STURDY: the key 9, before and after
 {let was='0';try{was=localStorage.getItem('tf_fps');}catch{/* storage blocked */}if(PARAMS.has('fps')||was==='1')meterOn(true);}
 // SCENE VIEWER (js/boss/viewer.js, test links only): one short step of only what a boss scene is made of, undrawn
 function sceneStep(dt){G.t+=dt;G.vale?.update(dt,G.t,G.boss,G.bossBeaten);updBossSys(dt);updateEnemies(dt);fireFx.update(dt,G.t,enemies);bossScene.update(dt);tickFx(dt);
