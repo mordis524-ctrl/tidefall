@@ -8,7 +8,7 @@
 - **Checked by script** (`tools/evershore/dayOne.mjs`): the whole day with a saved hero, the browser closed at five places, losing the fight, both answers, the boat on the first morning and after the day. The colors with a make-believe controller. Without the switch: as before.
 - **Not checked:** a person, a controller, real FPS, the sounds by ear.
 - **Weak:** the wreck is put together from loose planks and the fishing boat, only the sword is in it. Voices: none recorded. He may give Nolan a real voice in the demo.
-- **When he says yes:** `threeDays: true` in ASKED (js/data/evershore.js) right away. **Next:** day two in a new chat, only after he has played this.
+- **When he says yes:** `threeDays: true` in ASKED (js/data/evershore.js) right away. **He played it, 11:16 pm: no.** Stiff, choppy. **Next:** day one again in a new chat, docs/NORTHLAND.md, "His first test".
 
 ## 2026-12-30 (late) - Claude (Opus 5.6): the big rock crab has bones and moves, on main, nothing in the game loads him yet
 - **New:** ChatGPT's sculpt as a game file: assets/models/blender/bosses/rockcrab.glb, 46 bones, 16 clips (entrance out of the sand, claw slam that gets stuck, sideways rush, rock fold, a stone breaking off, the end). Untouched original on `originals`, bosses/rockcrab/.

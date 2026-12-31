@@ -7,7 +7,7 @@ The live game asks for the password first.
 Switch `threeDays`, off. The first link is the real thing: New Hero, saved between the steps. The others jump into the middle and save nothing.
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|
-| **The whole day** | https://mordis524-ctrl.github.io/tidefall/?evershore&new=threeDays&fps | 1. Did you always know where to go? 2. Is the first fight clear and fun? 3. How does the evening at the fire feel? 4. FPS? | 8.5 | |
+| **The whole day** | https://mordis524-ctrl.github.io/tidefall/?evershore&new=threeDays&fps | 1. Did you always know where to go? 2. Is the first fight clear and fun? 3. How does the evening at the fire feel? 4. FPS? | 8.5, was too high | Dec 30, 11:16 pm: no. Stiff and jittery, the story is choppy. Stopped before the fire. Day one again before day two: docs/NORTHLAND.md, "His first test" |
 | The first fight | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&new=threeDays&fps&day=sword | | | |
 | The fish and the thief | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&new=threeDays&fps&day=fish | | | |
 | The fire | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&new=threeDays&fps&day=back | | | |
