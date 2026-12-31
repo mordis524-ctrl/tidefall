@@ -33,8 +33,9 @@ After that: the voice, sound (water, wind, the roar and the boom, Flow's own sou
 **The music** (his wish, Dec 30, 11:17 pm): soft music over the whole opening, like the opening cinematic of a video game, quiet enough that one hears her talking. Not super loud. It goes under the voice and the sounds of the shots, so mix them together at the end.
 
 **The voice:** Imogen on ElevenLabs, the British one, picked by him (Dec 29, 11:42 pm). Record sentence by sentence, never the whole text in one go. **All ten lines are recorded and paid for** (Dec 29, he likes all but "People call that night the Tidefall", she gets too quiet there; he wants to hear it with the film first). They are in his ElevenLabs flow `bWjSCvaOTiknrKzl1mQa`, one box per line. Don't record them again.
-- **Why they are not in the film yet:** the shell of the chat may not open the site the recordings are stored on (storage.googleapis.com), and the connector gives no link to old recordings. He was asked to download the ten and attach them.
-- **Then:** put them into voice/ as 1 to 10 in the order of the words, `python3 voice.py evershore-opening-so-far.mp4 out.mp4`. Every line has its time in there, all get the same loudness (that may already save the quiet one), sea and wind step back while she talks. Tested with stand-in sounds only: listen to every line against its picture.
+- **They are saved now** (Dec 31, 2026): voice/1.mp3 to 10.mp3, in the order of the words. The list of all lines is voice/LINES.md.
+- **Rule for every new line, any character:** save it here in the same chat that records it, right away, one file per line, and add it to LINES.md. Later chats can't get a link to old recordings. If he doesn't like a take, take it out.
+- **Next:** `python3 voice.py evershore-opening-so-far.mp4 out.mp4`. Every line has its time in there, all get the same loudness (that may already save the quiet one), sea and wind step back while she talks. Tested with stand-in sounds only: listen to every line against its picture.
 
 ## How he works
 - Flow credits are short: **pictures twice are fine, every video once.** Only again if a hand, a face or a shape is wrong. Too slow is no reason, we speed it up here.
