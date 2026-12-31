@@ -2,6 +2,7 @@
 // page 2 = stats, then tabs: Bag (weapons), Tidestones (the pouch), Stonewords (the book).
 // Moved out of js/main.js for the Tidestones redesign. It changes gear only through js/equip.js and js/stones/stoneRules.js.
 //   deps = { st, hero(), recalc(), toast(t), sfx(n), banner(t,cls,sec), drop(it), saveSoon(), wallet(hero) }
+import { fists } from '../tessSword/rules.js'; import { WORDS as SWORDWORDS } from '../data/tessSword.js';   // TESSSWORD
 import { RAR, STAT, SLOTS, weaponNamesFor } from '../data/items.js';
 import { TREASURE } from '../data/treasure.js';
 import { equipLeft, equipWeapon, secondWeapon, unequipLeft, unequipWeapon, settle, swapHands, handsText } from '../equip.js';
@@ -120,7 +121,8 @@ export function createBag(deps) {
   function changed() { deps.recalc(); render(); deps.saveSoon(); checkStoneword(ctx); }
   const ctx = { hero: deps.hero, weapon: () => st.eq.weapon, changed, toast: deps.toast, sfx: deps.sfx, banner: deps.banner, tip: tipApi };
   function equipFromBag(i, hand) {   // hand 'left' (DUAL)
-    const it = st.inv[i]; if (!it) return; const p = (hand === 'left' ? equipLeft : equipWeapon)(deps.hero(), st.eq, it);
+    const it = st.inv[i]; if (!it) return; if (fists(deps.hero())) { deps.sfx('uiNo|'); deps.toast(SWORDWORDS.later); return; }   // TESSSWORD
+    const p = (hand === 'left' ? equipLeft : equipWeapon)(deps.hero(), st.eq, it);
     if (p.error) { deps.sfx('uiNo|'); deps.toast(p.error); return; }
     if (st.inv.length - 1 + p.out.length > TREASURE.bagSize) { st.inv.splice(i, 1); (deps.hero().overflow ??= []).push(p.out.pop()); st.inv.splice(i, 0, ...p.out); st.eq = p.eq; deps.toast('Bag is full, one weapon waits with your treasure'); left?.done(); hideTip(); changed(); return; }
     st.eq = p.eq; st.inv.splice(i, 1, ...p.out); left?.done();

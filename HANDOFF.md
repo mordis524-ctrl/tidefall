@@ -2,6 +2,15 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2026-12-30 (night) - Claude (Opus 5.6): Tess's sword, on main, OFF (`tessSword`)
+- **New:** his sword breaks on the last blow on the beach, only fists (three real punches, 1 damage, no skills, no other weapon) until Tess shapes a new one that night. Quiet supper, the ore, a violet sword, a chain on the Keep's door that only it cuts, Hank in his cell. docs/EVERSHORE.md "Tess's sword".
+- **Without the switch nothing changed** for players. Shared files touched in one or two places: combat.js, heroMoves.js, start.js, rarities.js, townCalm.js, bagUi.js, tradeRules.js, openCamera/fight.js, body.js, hands.js, town.js.
+- **His answers, Dec 30, 9:45 pm:** no skills and no other weapon before hers; the fist rumor is for before launch, not the demo.
+- **Checked by script:** the whole demo from New Hero to the thank-you, with the switch; without it up to the Keep. Three punches = 3 damage. Built too late on the beach: 0. No errors.
+- **Not checked:** a person, a real controller, real FPS, the sounds by ear.
+- **Scores (Claude alone, from still pictures):** 8.8, the punches 8.8, the chain 9.
+- **Next:** his yes to the lines and his test (docs/TEST_LINKS.md, top). Then the switch goes on in the demo (`ASKED`, js/data/evershore.js). After that, in a new chat: the party after the rescue, and Tess leaving.
+
 ## 2026-12-30 (late night) - Claude (Opus 5.6): day one on Nolan's island, on main, OFF (`threeDays`), waits for his test
 - **New:** New Hero is Nolan at once (no name, no character maker). He wakes in his room, picks his colors in the rain barrel, sees somebody from the top of the lighthouse, finds Minnow, a crab comes, he takes the sword from a wreck, the first fight, he fishes, a small crab runs off with the fish, the fire, the promise (`hero.story.picks['dayOne.promise']`: promise or try), the next morning. The stand-in boat works all the time.
 - **Where:** js/evershore/dayOne/, js/data/dayOne/, css/dayOne.css; docs/NORTHLAND.md, "Day one".
@@ -278,13 +287,4 @@
 - **As hard as before:** pretend player, old attacks 87 to 98 s, new ones 86 to 103 s, all won. Nothing is built in the fight.
 - **Not checked:** a person, a controller, real FPS. Two players and the high camera keep the old attacks.
 - **Next:** his test, one link for each attack (docs/TEST_LINKS.md).
-
-## 2026-12-29 (late afternoon) - Claude (Opus 5.6): the attack dash with a hidden lock, ON (`dashHit`)
-- **His test:** he hardly noticed the dash, also against real creatures. Measured: only 11% of blows began with one.
-- **New:** he always has somebody in mind, unseen: whoever the stick points at, else the one he is hitting, else the nearest, also behind him. His own lock on wins. The dash begins from a shorter way, glides into the swing without a halt, its golden shadows stay longer.
-- **Measured with a make-believe player at five camps:** 22% of blows begin with a dash, blows that land 76% -> 91%. `node tools/open/dashFight.mjs`. Rules: `node tools/open/dashHit.mjs`, all right.
-- **Where:** `nextOne`, `rushOn` in js/openCamera/fight.js, numbers `DASHHIT`, look `hitGhost`, `hitWide` in js/data/quickDodge.js.
-- **Not checked:** a person, a controller, real FPS, the Tollkeeper and other bosses.
-- **His pick, 4:43 pm: the stick decides, on for everybody** (every place with the camera behind the hero, the demo too; off with `&old=dashHit`). The first version, `dashAim` and the ring of straw figures are out again. The Captain, old and new, fought by script: fine.
-- **Next:** the option to turn it off (docs/POLISH_LIST.md). Enemies may need a little more health, since more blows land.
 

@@ -12,11 +12,14 @@ import { quietWorld } from '../../../audio.js'; import { holdMusic } from '../..
 import { storyFight } from '../../../places/calm.js'; import { storyState } from '../../../story/facts.js';
 import { PLACES } from '../../../data/land/newvale/buildings.js';
 import { BARRICADES, CLIP, CREW, RAID, RISE, STREET, TAKE, WAVES, forLevel, fromGate, layStreet } from '../../../data/land/newvale/raid.js';
+import { ON as SWORD, mark } from '../../../tessSword/rules.js'; import { createSnap } from '../../../tessSword/snap.js'; import { WORDS as SWORDWORDS } from '../../../data/tessSword.js';   // TESSSWORD
 import { createBeach } from './beach.js'; import { createEvening } from './evening.js'; import { createTide } from './tide.js'; import { createClip } from './clip.js'; import { createFolk } from './village.js'; import { createStage, lookFrom } from './stage.js'; import { createTow } from './tow.js'; import { createCatch } from './catch.js';
 
 const S = Math.sin, C = Math.cos, G = PLACES.gate, ease = (t, a, b) => { const k = Math.min(1, Math.max(0, (t - a) / (b - a))); return k * k * (3 - 2 * k); }, FIGHTS = new Set(['fight', 'grab', 'drag', 'last']);
 export function createRaid({ env, H, root, scene, foes, views, air, sea, params }) {
   const { st, player, sfx } = env, P = player.position, W = foes.W, how = params.get('raid'), beach = createBeach({ root, H }), evening = createEvening({ scene, air, sea }), tide = createTide({ root, H }), stage = createStage({ env, views }), tow = createTow({ root, H, rec: e => foes.live.get(e) }), film = createCatch({ env, H, W, stage, tow, rec: e => foes.live.get(e) }), clip = createClip({ G: env.game.G, file: CLIP.file, seconds: CLIP.seconds });
+  const snap = SWORD ? createSnap({ root, H, sfx, bits: W.bits }) : null;          // TESSSWORD: his sword breaks on the last blow
+  function breaks() { const h = env.hero(); if (!snap || !h || h.story?.done?.['hoist.sword']) return false; const hand = player.getObjectByName('mixamorigRightHand'), at = hand ? hand.getWorldPosition(new THREE.Vector3()) : new THREE.Vector3(P.x, 1, P.z); root.worldToLocal(at); snap.go(at, player.rotation.y); storyState(h); mark(h, 'broke'); env.shake(.25); return true; }
   let folk = null, phase = 'idle', t = 0, wave = 0, check = null, clock = 0, crew = [], taker = null, given = 0, inside = 0, hero = null, gone = 0, asked = how === 'now' || how === 'grab', fell = 0, spare = null, seen = false, cut = 0, told = false; const sacks = []; layStreet(H);
   createFolk({ root, H, env, foes, beach }).then(f => { folk = f; tow.tess = f.tess; }).catch(e => console.warn('raid folk', e.message)); valeScene('cook').then(s => { s.updateMatrixWorld(true); s.traverse(o => { if (o.isMesh && o.name === 'Sack' && !sacks.length) { const g = unpack(o); g.computeBoundingBox(); const b = g.boundingBox, c = b.getCenter(new THREE.Vector3()); g.translate(-c.x, -b.min.y, -c.z); const m = toonOf(o.material); if (o.material.map) m.map = o.material.map; for (let i = 0; i < 5; i++) { const q = new THREE.Mesh(g, m); q.userData.painted = true; q.castShadow = true; q.position.y = -300; q.name = 'nv:raidSack'; root.add(q); sacks.push(q); } } }); }).catch(() => {});
   const book = () => { const h = env.hero(); return h ? (h.halfstorm ??= {}) : {}; }, go = (p, at = 0) => { phase = p; t = at; }, up = c => c.e && !c.e.dead, active = () => crew.filter(c => up(c) && c.state === 'fights'), rec = c => foes.live.get(c.e);
@@ -105,7 +108,7 @@ export function createRaid({ env, H, root, scene, foes, views, air, sea, params 
 
   // ---------- it is over ----------
   function won() {
-    env.bar(null); go('leave'); stage.start(); W.marks.clear(); let i = 0; for (const c of crew) if (!c.wave && up(c)) { c.e.g.visible = true; c.low = 0; c.e.g.position.set(c.x, 0, 183.6); c.e.face = c.e.g.rotation.y = Math.PI; } for (const c of crew) if (up(c)) { c.e.proof = null; c.e.orders = null; c.e.guards = null; c.e.staged = c.e.away = true; tags(c, false); c.state = 'leaves'; c.wait = 1.9 + c.ph * 1.1; c.sack = c.neck = null; c.e.g.traverse(o => { if (o.name === 'Sack') c.sack = o; if (o.name === 'Neck') c.neck = o; }); c.n = i++; pose(c, 'stand'); }
+    env.bar(null); breaks(); go('leave'); stage.start(); W.marks.clear(); let i = 0; for (const c of crew) if (!c.wave && up(c)) { c.e.g.visible = true; c.low = 0; c.e.g.position.set(c.x, 0, 183.6); c.e.face = c.e.g.rotation.y = Math.PI; } for (const c of crew) if (up(c)) { c.e.proof = null; c.e.orders = null; c.e.guards = null; c.e.staged = c.e.away = true; tags(c, false); c.state = 'leaves'; c.wait = 1.9 + c.ph * 1.1; c.sack = c.neck = null; c.e.g.traverse(o => { if (o.name === 'Sack') c.sack = o; if (o.name === 'Neck') c.neck = o; }); c.n = i++; pose(c, 'stand'); }
     quietWorld([[.1, .25], [2.6, .25], [5, 1]]); sfx('tideEbb', { volume: .7 });
   }
   function leaving(dt) {
@@ -117,7 +120,7 @@ export function createRaid({ env, H, root, scene, foes, views, air, sea, params 
     return left;
   }
   function reward() {
-    const [x, z] = fromGate(0, 6), b = book(), h = env.hero(); b.raid = 1; if (h) storyState(h).done['hoist.gate'] = 1; env.paid({ level: 5, tier: 'normal' }); env.reward(RAID.loot, x, z); env.weapon(...RAID.weapon, x, z + 1.5, 'raid' /* FIRST SWORDS */); const rest = Math.max(0, RAID.xp - given); if (rest) env.game.xp(rest); env.banner('Halfstorm is safe tonight', 'victory', 4); env.save();
+    const [x, z] = fromGate(0, 6), b = book(), h = env.hero(); b.raid = 1; if (h) storyState(h).done['hoist.gate'] = 1; env.paid({ level: 5, tier: 'normal' }); env.reward(RAID.loot, x, z); if (h?.story?.done?.['hoist.swordBroke']) setTimeout(() => env.toast(SWORDWORDS.broke), 2600); else env.weapon(...RAID.weapon, x, z + 1.5, 'raid' /* FIRST SWORDS */); const rest = Math.max(0, RAID.xp - given); if (rest) env.game.xp(rest); env.banner('Halfstorm is safe tonight', 'victory', 4); env.save();
   }
   // the street: it hangs a moment longer, the ropes groan, it leans back, and then it is quick
   const falling = u => u < .12 ? .015 * ease(u, 0, .12) : u < .86 ? .015 + .985 * ((u - .12) / .74) ** 2.3 : 1 - .035 * S((u - .86) / .14 * Math.PI) * (1 - (u - .86) / .14);
@@ -131,7 +134,7 @@ export function createRaid({ env, H, root, scene, foes, views, air, sea, params 
     warm() { if (!spare) { const m = W.marks.add({ shape: 'circle', x: P.x, z: P.z, r: 1, wind: 1 }); spare = new THREE.Mesh(m.mesh.geometry.clone(), m.mesh.material.clone()); spare.position.set(P.x, -60, P.z); spare.frustumCulled = false; spare.userData.painted = true; root.add(spare); m.mesh.visible = false; m.gone = true; } return []; },
     fall() { if (phase === 'idle' || phase === 'done' || phase === 'fall' || phase === 'leave') return false; st.hp = 1; lose(); return true; },
     update(dt) {
-      clock += dt; if (spare?.visible && clock > 6) spare.visible = false; const was = t; t += dt; beach.tick(dt); if (!me.ready()) return; if (facing) turnHim(); if (env.hero() !== hero) { hero = env.hero(); if (hero && phase === 'idle' && (book().raid && !asked || how === 'won')) { beach.street(1); beach.smash(); go('done'); T.mode = 'home'; } }
+      clock += dt; snap?.update(dt); if (spare?.visible && clock > 6) spare.visible = false; const was = t; t += dt; beach.tick(dt); if (!me.ready()) return; if (facing) turnHim(); if (env.hero() !== hero) { hero = env.hero(); if (hero && phase === 'idle' && (book().raid && !asked || how === 'won')) { beach.street(1); beach.smash(); go('done'); T.mode = 'home'; } }
       for (const c of crew) { if (c.e.dead && !c.counted) { c.counted = true; if (!c.e.xpPaid) given += c.e.def.xp || 0; } if (phase !== 'leave') step(c, dt); if (up(c)) light(c, dt); }
       folk.update(dt, clock, { calm: phase === 'idle' || phase === 'done', fight: phase === 'fight' || phase === 'grab' || phase === 'drag' || phase === 'last', targets: crew.filter(c => up(c) && c.state === 'fights').map(c => c.e), look: phase === 'idle' || phase === 'done' ? Math.hypot(P.x - G.at[0], P.z - G.at[1]) < 26 ? P : null : { x: -164, z: 190 } }); tessStep(dt);
       if (phase !== 'idle' && phase !== 'done' && phase !== 'dark' && Math.hypot(P.x - RAID.at[0], P.z - RAID.at[1]) > 95) { me.reset(); return; }          // he walked away: they are gone, and come again when he comes back

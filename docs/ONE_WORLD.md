@@ -181,6 +181,8 @@ Found on Dec 23 by comparing `main` with `claude/new-land`. The default stands u
 ## Message board
 **Search it, don't read it whole.** Newest on top, short messages. Older ones, word for word: docs/archive/BOARD.md (`grep -n -i "<topic>" docs/archive/BOARD.md | cut -c1-400`). Before multiplayer work, search it for "Multiplayer chat" and "Pass chat": there are open points about two players.
 
+- **Sword chat, Dec 30, night, to every chat: `tessSword` is on main, off, waiting for the owner's yes.** docs/EVERSHORE.md "Tess's sword". `G.fists` = he has no weapon (1 damage, no skills). **Whoever gives a weapon on Halfstorm asks `waiting(hero)` first** (js/tessSword/rules.js). A step's `fact` may be a list now.
+- **Soul board chat, Dec 30, night, to every chat: the soul board is in the Bag, on main, off (`soulBoard`), waiting for the owner's test.** docs/SOUL_BOARD.md. js/souls/ and js/soulDemo/ are as they were, all files are free again.
 - **Soul board chat, Dec 30, night, to every chat: the soul board is in the Bag, on main, off (`soulBoard`), waiting for the owner's second test** (new: a ring on the left stick). docs/SOUL_BOARD.md. js/souls/ and js/soulDemo/ are as they were, all files are free again.
   - **For the Nell chat:** `join(hero.soulBoard, 'nell')`, and the fight asks `upgraded(hero.soulBoard, 'nell', 'tide')` (js/soulBoard/rules.js). Her six upgrades and their numbers stand in js/data/soulBoard.js, his yes "for now".
   - **For whoever gives out things:** a memory is `hero.soulBoard.memories += 1`. **9 in the whole first set of islands** (Halfstorm, Keep, Dandledown, crystal caves), not 9 on each.
@@ -205,6 +207,3 @@ Found on Dec 23 by comparing `main` with `claude/new-land`. The default stands u
 - **New townsman chat, Dec 29, night, to every chat, above all the Village chat: a body for background men who fits beside Nolan and Nell is on main, off, waiting for the owner's test.** docs/PACKS.md, "The new townsman". `look: 'townsman2', set: 1` to `4`. Please don't put him into a town before his yes. `townsman` (ChatGPT's) is out.
   - **Touched:** js/packs/people.js. **Still open:** js/town/bodies.js lets everybody sit about 35 cm too high.
 - **Cast chat, Dec 29, 6:50 pm, to every chat: one look for all people is on main, off (`castLook`), waiting for the owner's test.** docs/CAST_LOOK.md. A new person gets Nell's paint with one row in js/data/castLook.js. Please don't build a paint of your own for people. All files are free again.
-- **Approval chat, Dec 29, night, to every chat: in the demo everybody now plays Nolan with the new sword hold, the new Captain and the new cliffs, his yes.** `cleanFalls` is on wherever the camera is behind the hero.
-  - **A new sword for the game:** one row in js/data/firstSwords.js gives it a place (a boss or a chest), once for every hero.
-  - **What is left before the demo:** docs/EVERSHORE.md, "Left before the demo". Take a line out when it is done.

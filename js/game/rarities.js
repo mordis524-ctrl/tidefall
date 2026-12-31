@@ -15,6 +15,7 @@ import { giveStone } from '../stones/stoneRules.js';
 import { killGold } from '../scaling.js';
 import { createFireLooks } from '../fire/fireLooks.js';
 import { coop } from '../coop/state.js';   // CO-OP
+import { waiting as swordWaits, hold as holdWeapon } from '../tessSword/rules.js';   // TESSSWORD
 import { G, PARAMS, addFx, banner, burst, cast, damageEnemy, dropGold, dropItem, enemies, gLoot, hurtPlayer, killEnemy, 
   makeEnemy, num, player, ringFx, st, toast } from './index.js';
 
@@ -31,7 +32,7 @@ export const rares=createRares({scene,glowTex,groundY,enemies,sfx,burst,ringFx,r
   all:PARAMS.has('rare'),off:PARAMS.has('elite')&&!PARAMS.has('rare'),   // ?elite alone: every spawn an elite, so no rares
   dropGold:(x,z,e)=>dropGold(x,z,killGold(e?.def?.level,e?.def?.tier,G.wave,rng())),/* SCALING: gold follows the enemy level */
   onRareStone:(e,x,z)=>{if(!G.hero)return;const t=rollTidestone(rng,{source:'elite'});giveStone(G.hero,t);toast('+ '+stoneName(t.stone,t.rank));G.saveSoon=true;},
-  onRareWeapon:(e,rar,x,z)=>dropItem(makeWeapon(rng,{rar,kinds:CLASSES[G.hero?.cls||'warrior']?.weapons,level:e.def?.level||G.wave}),x+R(-.4,.4),z+R(-.4,.4),true),   // quiet: the rare drop has its own sound
+  onRareWeapon:(e,rar,x,z)=>swordWaits(G.hero)?(holdWeapon(G.hero,makeWeapon(rng,{rar,kinds:CLASSES[G.hero?.cls||'warrior']?.weapons,level:e.def?.level||G.wave})),null)/* TESSSWORD */:dropItem(makeWeapon(rng,{rar,kinds:CLASSES[G.hero?.cls||'warrior']?.weapons,level:e.def?.level||G.wave}),x+R(-.4,.4),z+R(-.4,.4),true),   // quiet: the rare drop has its own sound
   itemOnGround:gi=>gLoot.includes(gi)});
 globalThis.tfRares={rares,enemies,player,hero:()=>G.hero,gLoot:()=>gLoot.length,   // for automated checks
   list:()=>enemies.filter(e=>e.rare&&!e.dead).map(e=>({type:e.type,name:e.def.name,hp:e.hp,max:e.max,dmg:e.def.dmg,xp:e.def.xp,elite:!!e.elite})),

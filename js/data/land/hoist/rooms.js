@@ -1,6 +1,7 @@
 // HOIST, the two houses one walks into: Patty's tavern on the market step and Marge's store on the quay. Pure data. Drawn by js/house/room.js, which any land may use.
 // A ROOM { id, at, turn, foot, x, z (inside measures), high, thick, walls, windows, inside, opens, loose, hangs, fire, lamps, beams, rise, roof (color), wall (color) }, front = +z. Pieces: js/data/furniture.js
 import { place, TAVERN_AT, STORE_AT } from './town.js';
+import { NEW } from '../../newLooks.js';
 import { FURNITURE_ROOM } from '../../furniture.js';
 const R = Math.PI / 2, set = s => ({ set: s }), T = set('tavern'), S = set('store');
 const round = (x, z, turn, n = 4, skip = []) => [['table_round', x, 0, z, turn, T], ...Array.from({ length: n }, (_, i) => i).filter(i => !skip.includes(i)).map(i => { const a = turn + i * R; return ['chair', x + Math.sin(a) * .92, 0, z + Math.cos(a) * .92, a + Math.PI, T]; })];
@@ -18,7 +19,7 @@ export const TAVERN = {
     ...[-6.6, -5.4, -4.2].map((x, i) => ['bar_stool', x, 0, -1.45, i * .7, T]), ['mug_full', -5.6, 1.1, -2.12, .6], ['mug_empty', -4.5, 1.1, -2.4, 2.2], ['mug_tipped', -2.9, 1.1, -2.2, 1.1], ['candle', -6.7, 1.1, -2.35, 0],
     ...round(-5.4, 2.6, .3), ['candle', -5.4, .8, 2.6, 0], ['mug_full', -5, .8, 2.9, 1], ['fish_plate', -5.75, .8, 2.35, .4], ['loaf', -5.3, .8, 2.15, 0],
     ['table_long', 2.9, 0, 1.2, 0, T], ...[1.8, 2.9, 4].flatMap((x, i) => [['stool', x, 0, .3, i, T], ['stool', x + .1, 0, 2.12, i * 2, T]]), ['candle', 2.9, .8, 1.2, 0], ['loaf', 2.2, .8, 1.3, .3], ['fish_plate', 3.6, .8, 1.05, 0], ['stew', 1.85, .8, .95, 0], ['mug_full', 4, .8, 1.45, 2], ['mug_full', 2.65, .8, 1.5, 0], ['cheese', 3.3, .8, 1.45, 0],
-    ...round(5.9, 3.6, -.2, 4, [0]), ['mug_empty', 5.6, .8, 3.8, 3], ['stew', 6.2, .8, 3.4, 0],
+    ...round(5.9, 3.6, -.2, 4, [0]), ['mug_empty', 5.6, .8, 3.8, 3], ['stew', 6.2, .8, 3.4, 0], ...(NEW.tessSword ? [['chair', 5.72, 0, 4.42, Math.PI - .2, T], ['stew', 5.79, .8, 4.03, .8], ['loaf', 6.12, .8, 4.02, .4]] : []) /* Hank's chair, with a plate in front of it */,
     ['fireplace', 7.45, 0, -.9, -R, T], ['rug', 5.3, .015, -.9, 0, T], ['armchair', 5.2, 0, -1.9, R - .5, T],
   ],
   opens: [], loose: [['barrel', -7.4, .1, 0], ['crate', -7.3, 4.4, .1], ['barrel', 7.4, 4.5, 0]], hangs: [[-3.2, 5.6, .9], [3.1, 5.6, .9]],
