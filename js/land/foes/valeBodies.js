@@ -7,9 +7,9 @@ import { clone as cloneRig } from 'three/addons/utils/SkeletonUtils.js';
 import { gltfLoader } from '../../models.js';
 import { outlineSkinned, toonOf } from '../../core.js';
 import { sculpted, VALE_BODIES } from '../../data/land/newvale/foes.js';
-import { NEW } from '../../data/newLooks.js'; import { RAIDER_BODIES } from '../../data/raiders.js';   // RAID: the Drowned Captain's crew (docs/RAIDERS.md)
-if (NEW.villageRaid || NEW.keepCrew) Object.assign(VALE_BODIES, RAIDER_BODIES);
-export const crewKinds = Object.keys(RAIDER_BODIES);          // KEEPCREW: all the Keep needs
+import { NEW } from '../../data/newLooks.js'; import { DAY_BODIES } from '../../data/dayOne/crabs.js'; import { RAIDER_BODIES } from '../../data/raiders.js';   // RAID: the Drowned Captain's crew (docs/RAIDERS.md)
+if (NEW.villageRaid || NEW.keepCrew) Object.assign(VALE_BODIES, RAIDER_BODIES); if (NEW.threeDays) Object.assign(VALE_BODIES, DAY_BODIES);   // THREEDAYS
+export const dayKinds = NEW.threeDays ? Object.keys(DAY_BODIES) : []; export const crewKinds = Object.keys(RAIDER_BODIES);          // KEEPCREW: all the Keep needs
 
 const here = new Map(), S = Math.sin, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), soft = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 export const valeKinds = Object.keys(VALE_BODIES), valeHere = kind => here.has(VALE_BODIES[kind].file);

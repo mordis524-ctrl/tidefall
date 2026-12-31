@@ -9,7 +9,7 @@ import { VESPER_BODY, VESPER_LEVEL } from './vesperlock.js';
 import { ORREN_LEVEL, ORREN_HEALTH, ORREN_BLOW } from './duskGuardian.js'; import { ORREN_BODY } from './orrenNow.js';   // THE GUARDIAN
 import { redmoonFoes } from './land/redmoonFoes.js';   // LAND:
 import { bloomFoes } from './land/bloomFoes.js';   // BLOOM:
-import { raiderFoes } from './raiders.js';
+import { raiderFoes } from './raiders.js'; import { dayFoes } from './dayOne/crabs.js';   // THREEDAYS
 import { valeFoes } from './land/newvale/foes.js';   // VALELIFE:
 import { wanderFoes } from './wanderers.js';   // PEACE:
 import { ICE_MOBS, SNAIL, NEW, NEW_BOSS, NEW_ENEMY } from './newLooks.js';
@@ -73,6 +73,7 @@ Object.assign(ENEMIES,redmoonFoes(ENEMIES));   // LAND: the Redmoon Coast's own 
 Object.assign(ENEMIES,wanderFoes(ENEMIES));   // PEACE: Bellwake's peaceful creatures
 Object.assign(ENEMIES,raiderFoes(ENEMIES));   // RAID: the Drowned Captain's crew (js/data/raiders.js)
 Object.assign(ENEMIES,valeFoes(ENEMIES));   // VALELIFE: Halfstorm's own creatures
+Object.assign(ENEMIES,dayFoes(ENEMIES));   // THREEDAYS: the two crabs of Nolan's first day
 Object.assign(ENEMIES,bloomFoes(ENEMIES));   // BLOOM: the windy flower hills' own creatures
 // NEW LOOKS (Dec 22): puts the Blender models on, one switch each in js/data/newLooks.js. Numbers above stay as they are.
 // OLD_LOOKS = the entries as they were, for named foes switched back to their old model (js/bellwake/foes.js).

@@ -48,7 +48,7 @@ On since Dec 30, 0:47 am, the owner: "Yes, turn it on." The island as before: `&
 ## The way in and out (`homeStart`, on in the demo since Dec 30)
 The demo begins at his door, a stand-in boat on the big beach takes him to Halfstorm's pier, one way. To see it: `?evershore`, New Hero. Words, places: `HOME` in js/data/evershore.js. Code: js/evershore/home.js. Check: `node tools/evershore/home.mjs <folder>`. The boat lies at [8, 68.6], half in the water; [10, 50] stays free. When the three days are built, its line and the stand-in go.
 
-## Step 3: the three days, the plan (his yes, Dec 30, 6:03 pm; nothing built yet)
+## Step 3: the three days, the plan (his yes, Dec 30, 6:03 pm; day one is built, off)
 Built one day at a time, behind a switch that is off (`threeDays`), and he plays each day before the next one is begun. **The words:** only the lines he approved, exactly as they stand in the story document ("The three days on the island"; private, never copied into this project's notes). Nothing new without his yes in chat.
 | Day | Where | What happens |
 |---|---|---|
@@ -62,7 +62,19 @@ Built one day at a time, behind a switch that is off (`threeDays`), and he plays
 | | Camp | Minnow makes the necklace. They go look for food |
 | | The cove [-50, -9] | The big rock crab stands up, they fight it together. The cove is his yes too, the older idea had it beside the camp |
 | | Big beach, dusk | Wendell's boat comes and takes them to Halfstorm. The stand-in boat and its line go (`homeStart`) |
-- **Missing:** the big rock crab has no model yet. Minnow (assets/models/minnow.glb, `castLook`) and small crabs are there.
+- **The big rock crab:** his body is done (Dec 30), his fight is not: docs/ROCKCRAB.md. Minnow (assets/models/minnow.glb, `castLook`) and small crabs are there.
+
+## Day one (`threeDays`, off, waits for his test)
+To see it: `?evershore&new=threeDays`, New Hero. One step alone: `?play&zone=homeIsland&lvl=1&evershore&new=threeDays&day=<step>`.
+- **Steps** (`QUEST` in js/data/dayOne/story.js): wake, face, top, her, crab, arm, sword, claw, fight, won, fish, thief, back, sit, eat, dark, promise, night. The step is saved with the hero (`hero.quests['evershore.dayOne']`), facts in `hero.story.done['dayOne.*']`, the answer in `hero.story.picks['dayOne.promise']`. Whoever closes the browser begins at the start of the step he was in.
+- **Words, places, numbers:** js/data/dayOne/story.js (`AT` = every place) and crabs.js (`CLAW`, `FLEE`). His words only, exactly; a new one needs his yes.
+- **Code, js/evershore/dayOne/:** index.js the director (what happens in which step), barrel.js the water and the color window, minnow.js and figure.js how she and he sit, lie and hold things, film.js short films, night.js evening and night, things.js wreck, rod, line, fish, crabs.js how the two crabs think.
+- **The first crab:** lifts its claw for 1 second, slams, the claw is stuck for 2.5 seconds. Only then a blow does all its damage (`armor`). Losing costs nothing: he stands up at the wreck and it begins again.
+- **The thief:** faster when he is far, slower when he is near, tired after 7 seconds. It can't get away.
+- **The boat** works all day. Whoever sails before the day is over leaves the day behind.
+- **Off:** nothing on the island is different, js/evershore/dayOne/ isn't loaded.
+- **Check:** `node tools/evershore/dayOne.mjs <folder>` (12 minutes), `TRY=1` = the other answer.
+- **Weak:** the wreck is made of planks and the little fishing boat, it could be a real model one day. The first crab is the beach crab made bigger.
 
 ## The room (`lightRoom`, live on this island since Dec 29, the owner: "it all looks great", 120 FPS inside and outside)
 **Done, nobody needs to work on it.** Seeing outside from in there and similar extras: the owner says not worth it.

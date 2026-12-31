@@ -11,6 +11,29 @@
 - **Scores (Claude alone, from still pictures):** 8.8, the punches 8.8, the chain 9.
 - **Next:** his yes to the lines and his test (docs/TEST_LINKS.md, top). Then the switch goes on in the demo (`ASKED`, js/data/evershore.js). After that, in a new chat: the party after the rescue, and Tess leaving.
 
+## 2026-12-30 (late night) - Claude (Opus 5.6): day one on Nolan's island, on main, OFF (`threeDays`), waits for his test
+- **New:** New Hero is Nolan at once (no name, no character maker). He wakes in his room, picks his colors in the rain barrel, sees somebody from the top of the lighthouse, finds Minnow, a crab comes, he takes the sword from a wreck, the first fight, he fishes, a small crab runs off with the fish, the fire, the promise (`hero.story.picks['dayOne.promise']`: promise or try), the next morning. The stand-in boat works all the time.
+- **Where:** js/evershore/dayOne/, js/data/dayOne/, css/dayOne.css; docs/NORTHLAND.md, "Day one".
+- **Checked by script** (`tools/evershore/dayOne.mjs`): the whole day with a saved hero, the browser closed at five places, losing the fight, both answers, the boat on the first morning and after the day. The colors with a make-believe controller. Without the switch: as before.
+- **Not checked:** a person, a controller, real FPS, the sounds by ear.
+- **Weak:** the wreck is put together from loose planks and the fishing boat, only the sword is in it. Voices: none recorded. He may give Nolan a real voice in the demo.
+- **When he says yes:** `threeDays: true` in ASKED (js/data/evershore.js) right away. **Next:** day two in a new chat, only after he has played this.
+
+## 2026-12-30 (late) - Claude (Opus 5.6): the big rock crab has bones and moves, on main, nothing in the game loads him yet
+- **New:** ChatGPT's sculpt as a game file: assets/models/blender/bosses/rockcrab.glb, 46 bones, 16 clips (entrance out of the sand, claw slam that gets stuck, sideways rush, rock fold, a stone breaking off, the end). Untouched original on `originals`, bosses/rockcrab/.
+- **Changed on the sculpt, the owner's wish:** the round blue spot low on his back end is gone. A jagged crack across the shell instead, two stones can break off (`chunk1`, `chunk2`).
+- **Checked by script:** loads in a browser, every clip there, feet stay on the ground, no leg whips around. **Not checked:** the game's own light, FPS, a person.
+- **My score:** 9.
+- **Next, his yes to the plan is given (Dec 30, 10:37 pm):** the fight in the cove, in a new chat, Opus 5.6 high. Everything for it: docs/ROCKCRAB.md.
+
+## 2026-12-30 (late) - Claude (Opus 5.6): the soul board after his first test, on main, still OFF (`soulBoard`)
+- **New:** a ring on the left stick (X clicks, the cross still steps, the water moves along with many souls), one bright plate on whatever he is on, dark ground and bigger words, and a page that says why if the board can't be built.
+- **Old fault gone:** the panel faded in again with every step.
+- **Checked by script:** bag.mjs (keys, mouse, pretend controller, the ring), fail.mjs, 40 souls on pictures of couch size, built too late 0. **Not checked:** a person, a real controller (the ring's speed: `SPEED`, `SLOW` in js/soulBoard/padRing.js), real FPS, tools/speed/adblock.mjs.
+- **My score:** 9.
+- **Open:** what his private Chrome window showed.
+- **Next:** his second test (docs/TEST_LINKS.md, top), then "Next" in docs/SOUL_BOARD.md.
+
 ## 2026-12-30 (night) - Claude (Opus 5.6): the soul board, steps 2 and 3: in the Bag, on main, OFF (`soulBoard`)
 - **New:** the Souls page of the Bag is the soul board. Two upgrades in every spot, memories back out for free only on his boat (a note before the first one), colors with a word (Magic, Attacker, Support, Protector, Ultimate), prices of its own for a soul or a spot, saved with the hero. All from his answers of Dec 30, 8:22 to 8:32 pm.
 - **Without the switch nothing changed.** Shared files, one line each: js/game/start.js, js/game/hubScreens.js, js/save.js, js/controls/pad.js, padRun.js.
@@ -264,21 +287,4 @@
 - **As hard as before:** pretend player, old attacks 87 to 98 s, new ones 86 to 103 s, all won. Nothing is built in the fight.
 - **Not checked:** a person, a controller, real FPS. Two players and the high camera keep the old attacks.
 - **Next:** his test, one link for each attack (docs/TEST_LINKS.md).
-
-## 2026-12-29 (late afternoon) - Claude (Opus 5.6): the attack dash with a hidden lock, ON (`dashHit`)
-- **His test:** he hardly noticed the dash, also against real creatures. Measured: only 11% of blows began with one.
-- **New:** he always has somebody in mind, unseen: whoever the stick points at, else the one he is hitting, else the nearest, also behind him. His own lock on wins. The dash begins from a shorter way, glides into the swing without a halt, its golden shadows stay longer.
-- **Measured with a make-believe player at five camps:** 22% of blows begin with a dash, blows that land 76% -> 91%. `node tools/open/dashFight.mjs`. Rules: `node tools/open/dashHit.mjs`, all right.
-- **Where:** `nextOne`, `rushOn` in js/openCamera/fight.js, numbers `DASHHIT`, look `hitGhost`, `hitWide` in js/data/quickDodge.js.
-- **Not checked:** a person, a controller, real FPS, the Tollkeeper and other bosses.
-- **His pick, 4:43 pm: the stick decides, on for everybody** (every place with the camera behind the hero, the demo too; off with `&old=dashHit`). The first version, `dashAim` and the ring of straw figures are out again. The Captain, old and new, fought by script: fine.
-- **Next:** the option to turn it off (docs/POLISH_LIST.md). Enemies may need a little more health, since more blows land.
-
-## 2026-12-29 (evening) - Claude (Opus 5.6): Nolan holds his sword, no more echo, Mistralune's belly
-- **His go.** The sword hold on main, off (`swordHold`): his hand closes around every handle, a fighting stance while enemies are near, a calm one without. docs/NOLAN.md, "How he holds a sword".
-- **Live for everybody:** the echo around whoever stands close to the camera is gone (`noEcho`, js/graphics/post.js: the contact shade was measured for the old high camera; before: `&old=noEcho`). The lumps under Mistralune's belly are gone, in both bodies (source/mistralune_belly.py).
-- **Hiccups of new swords:** already fixed by the sword test chat. Checked with Nolan and the new hold: 14 weapons in a row, 1 built late, in the Bag, none in play.
-- **Checked by script:** 21 weapons, every finger touches the handle; stances, hits, run, dodge, jump, abilities no more jerky than before; hair and collar as before; echo compared on the beach before and after; built too late 4, the Bag's, as before; no errors.
-- **Not checked:** a person, a controller, real FPS, two players, two weapons at once.
-- **Next:** his test (top of docs/TEST_LINKS.md). Later: dyes for pants and boots, his idea of calling Mistralune "Mr. Lou", the sword on his back while exploring (Claude's idea).
 

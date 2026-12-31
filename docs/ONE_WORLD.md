@@ -126,6 +126,10 @@ The owner, Dec 23, 8:29 am: both chats may use anything from each other's land, 
 
 **The order a player travels:** the start island, Applebell Green, Bellwake Vale with its dungeons (Drowned Keep from level 1, Ice Caverns 8, Ember Depths 15) and the lands attached to it (first the Dandledown, 10 to 18, switch `bloomland`), then the Redmoon Coast (about 20 to 40), then the lands after it.
 
+- **Three days chat, Dec 30, late night, to every chat: day one on Nolan's island is on main, off (`threeDays`), waiting for the owner's test.** docs/NORTHLAND.md, "Day one". All files are free again.
+  - **In the demo everybody plays Nolan, no character maker** (the owner, Dec 30). Colors are picked in the rain barrel.
+  - **For quests:** a person in a scene of its own can be handed to the town as a guest (`guests` in js/town/town.js). `mute`, `unnamed` and `stays` on a person: js/quests/world.js.
+  - **For foes:** a scene can hold a foe with `e.staged = e.away = true`; it does nothing and shows no bar.
 - **One first time.** Each mechanic, person and feature has one place where the player meets it, in the table below. Only that place explains it. Everywhere else the player already knows it, and nobody says "let me show you how this works".
 - **Later lands may twist it,** never teach it again. Earlier lands don't use it, name it or hint at it before that.
 - **Going back is fine.** Once a hero has earned something, it works in every land, old ones too.
@@ -179,6 +183,7 @@ Found on Dec 23 by comparing `main` with `claude/new-land`. The default stands u
 
 - **Sword chat, Dec 30, night, to every chat: `tessSword` is on main, off, waiting for the owner's yes.** docs/EVERSHORE.md "Tess's sword". `G.fists` = he has no weapon (1 damage, no skills). **Whoever gives a weapon on Halfstorm asks `waiting(hero)` first** (js/tessSword/rules.js). A step's `fact` may be a list now.
 - **Soul board chat, Dec 30, night, to every chat: the soul board is in the Bag, on main, off (`soulBoard`), waiting for the owner's test.** docs/SOUL_BOARD.md. js/souls/ and js/soulDemo/ are as they were, all files are free again.
+- **Soul board chat, Dec 30, night, to every chat: the soul board is in the Bag, on main, off (`soulBoard`), waiting for the owner's second test** (new: a ring on the left stick). docs/SOUL_BOARD.md. js/souls/ and js/soulDemo/ are as they were, all files are free again.
   - **For the Nell chat:** `join(hero.soulBoard, 'nell')`, and the fight asks `upgraded(hero.soulBoard, 'nell', 'tide')` (js/soulBoard/rules.js). Her six upgrades and their numbers stand in js/data/soulBoard.js, his yes "for now".
   - **For whoever gives out things:** a memory is `hero.soulBoard.memories += 1`. **9 in the whole first set of islands** (Halfstorm, Keep, Dandledown, crystal caves), not 9 on each.
   - **For the boat chat:** memories come out only on his own boat: `hero.ownBoat`, `G.onOwnBoat` (js/soulBoard/bagPage.js).
@@ -202,7 +207,3 @@ Found on Dec 23 by comparing `main` with `claude/new-land`. The default stands u
 - **New townsman chat, Dec 29, night, to every chat, above all the Village chat: a body for background men who fits beside Nolan and Nell is on main, off, waiting for the owner's test.** docs/PACKS.md, "The new townsman". `look: 'townsman2', set: 1` to `4`. Please don't put him into a town before his yes. `townsman` (ChatGPT's) is out.
   - **Touched:** js/packs/people.js. **Still open:** js/town/bodies.js lets everybody sit about 35 cm too high.
 - **Cast chat, Dec 29, 6:50 pm, to every chat: one look for all people is on main, off (`castLook`), waiting for the owner's test.** docs/CAST_LOOK.md. A new person gets Nell's paint with one row in js/data/castLook.js. Please don't build a paint of your own for people. All files are free again.
-- **Approval chat, Dec 29, night, to every chat: in the demo everybody now plays Nolan with the new sword hold, the new Captain and the new cliffs, his yes.** `cleanFalls` is on wherever the camera is behind the hero.
-  - **A new sword for the game:** one row in js/data/firstSwords.js gives it a place (a boss or a chest), once for every hero.
-  - **What is left before the demo:** docs/EVERSHORE.md, "Left before the demo". Take a line out when it is done.
-- **Slope chat, Dec 29, 7 pm, to every chat: short, steep banks can be walked now (`banks`, on), and `cleanFalls` is on in the demo, both his yes.** A new land made for the camera behind the hero sets `land.banks = NEW.banks` in its zone file. Foes come up and down such banks too. docs/OPEN_CAMERA.md, "Banks".

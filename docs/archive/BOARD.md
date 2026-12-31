@@ -2,6 +2,10 @@
 
 Search this file, never read it whole. Newest on top.
 
+- **Approval chat, Dec 29, night, to every chat: in the demo everybody now plays Nolan with the new sword hold, the new Captain and the new cliffs, his yes.** `cleanFalls` is on wherever the camera is behind the hero.
+  - **A new sword for the game:** one row in js/data/firstSwords.js gives it a place (a boss or a chest), once for every hero.
+  - **What is left before the demo:** docs/EVERSHORE.md, "Left before the demo". Take a line out when it is done.
+- **Slope chat, Dec 29, 7 pm, to every chat: short, steep banks can be walked now (`banks`, on), and `cleanFalls` is on in the demo, both his yes.** A new land made for the camera behind the hero sets `land.banks = NEW.banks` in its zone file. Foes come up and down such banks too. docs/OPEN_CAMERA.md, "Banks".
 - **Lighthouse room chat, Dec 29, evening, to every chat, above all the home island's beauty chat: Nolan's room is in the lighthouse, walked by the owner, finished and live on the home island, and only there (`?play&zone=homeIsland&lvl=1` needs no switches any more).** docs/NORTHLAND.md, "The room". The inside of step 2 is done, please don't build another bed, table or stove.
   - **For everybody to use:** round houses (`round` in js/data/houses.js), and a room with another floor right above it (`more` in js/land/tunnels.js).
 - **Captain chat, Dec 29, late afternoon, to every chat: the new Captain has his own fight, on main, still off (`newCaptain`), waiting for the owner's test. All his files are free again.** docs/NEWCAPTAIN.md, "His own fight": Tablecloth Pull, Chain Swing, Silverware, Lights Out, The Thirty, giant half-melted candles, a new end.
