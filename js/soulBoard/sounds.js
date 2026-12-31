@@ -28,6 +28,8 @@ export function createSounds({ context, out, volume = () => 1 }) {
     memory: ({ n, level }) => { tone(73.4, { dur: 1.3, a: .006, peak: .30, to: 55, echo: .3 }); air({ dur: 1.6, a: .05, peak: .10, type: 'lowpass', f: 500, to: 3400, echo: .8 }); air({ at: .5, dur: 1.8, a: .2, peak: .05, type: 'lowpass', f: 3000, to: 300, echo: .8 });
       const b = n % 12, chord = level === 1 ? [b, b + 7] : level === 2 ? [b, b + 7, b + 16] : [b, b + 7, b + 12, b + 16, b + 19]; chord.forEach((x, i) => bowl(x + 12, { at: .06 + i * .085, peak: .085, long: 2.6 + level * .5, pan: (i - 1.5) * .22 })); swell(chord.slice(0, 3), { at: .05, dur: 2.4 + level * .7, peak: .05 + level * .02 });
       if (level === 3) { [24, 28, 31, 36, 31, 36, 40].forEach((x, i) => bowl(b + x, { at: .75 + i * .095, peak: .036, long: 1.7, pan: Math.sin(i * 2) * .6 })); tone(hz(b - 12), { at: .1, dur: 4, a: .5, peak: .11, type: 'triangle' }); } },
+    // out again: the drops leave the water, one note higher each
+    out: ({ n, k }) => { air({ dur: .7, a: .12, peak: .07, type: 'lowpass', f: 400, to: 2600, echo: .7 }); for (let i = 0; i < Math.min(4, k); i++) plop(i * .12, 1.3 + i * .14); [0, 4, 7].forEach((x, i) => bowl(n % 12 + 24 - x, { at: .5 + i * .1, peak: .04, long: 1.4 })); },
     // a soul joins: the night holds its breath, a star falls, the water takes it, the flame is there
     hold: () => { swell([-12, -5], { dur: 3, peak: .10 }); air({ dur: 2.2, a: 1.4, peak: .03, type: 'lowpass', f: 180, to: 500 }); },
     fall: ({ pan }) => { air({ dur: 1.25, a: .95, peak: .34, f: 5200, to: 700, q: 1.6, echo: .8, pan }); tone(2100, { dur: 1.2, a: .8, peak: .06, to: 480, echo: .9, pan }); },

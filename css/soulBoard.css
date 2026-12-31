@@ -1,7 +1,7 @@
 /* THE SOUL BOARD (js/soulBoard/words.js). Words stand straight on the water, no frames, as in the owner's still water Bag. --u = one pixel of a 1920 x 1080 screen, --ts = the player's text size. */
 @font-face{font-family:Figtree;src:url(../assets/fonts/Figtree.woff2) format('woff2');font-weight:300 900;font-display:swap}
 @font-face{font-family:'Reem Kufi';src:url(../assets/fonts/ReemKufi.woff2) format('woff2');font-weight:400 700;font-display:swap}
-.sb{position:absolute;inset:0;overflow:hidden;background:#02060b;color:#eaf6f7;font-family:Figtree,system-ui,sans-serif;-webkit-user-select:none;user-select:none;--t:calc(28*var(--u)*var(--ts,1))}
+.sb{all:initial;display:block;box-sizing:content-box;position:absolute;inset:0;overflow:hidden;background:#02060b;color:#eaf6f7;font-family:Figtree,system-ui,sans-serif;-webkit-user-select:none;user-select:none;--t:calc(28*var(--u)*var(--ts,1))}
 .sb canvas{display:block}.sb>canvas{position:absolute;inset:0;width:100%;height:100%}
 .sbWords{position:absolute;inset:0;pointer-events:none;text-shadow:0 0 calc(8*var(--u)) #02080d,0 0 calc(18*var(--u)) #02080d}
 .sbWords button{pointer-events:auto;border:0;background:none;color:inherit;font:inherit;text-shadow:inherit;text-align:left;padding:0;cursor:pointer}
@@ -9,47 +9,78 @@
 /* names */
 .sbNames{position:absolute;inset:0;transition:opacity .4s}.sbNames.off{opacity:0}
 .sbName{transform-origin:50% 0;position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;transition:opacity .35s;white-space:nowrap;line-height:1}
+.sbShade{display:none;position:absolute;inset:0;background:linear-gradient(#02080df0,#02080d00 13%,#02080d00 76%,#02080df5 88%)}.many[data-mode=web] .sbShade{display:block}
 .sbName[hidden]{display:none}
-.sbName b{font-size:calc(34*var(--u)*var(--k,1)*var(--ts,1));color:#dcebee}.sbName.me b{color:#fff}
+.sbName b{font-size:calc(36*var(--u)*var(--k,1)*var(--ts,1));color:#dcebee}.sbName.me b{color:#fff}
 .sbName em{font:600 calc(24*var(--u)*var(--ts,1))/1.1 Figtree,sans-serif;color:var(--c);margin-top:calc(3*var(--u))}.sbName em:empty{display:none}
+.sbName::before{content:'';position:absolute;z-index:-1;inset:calc(-9*var(--u)) calc(-22*var(--u));border-radius:calc(30*var(--u));background:#02080d;opacity:.62;filter:blur(calc(9*var(--u)))}
+.sbName.me{z-index:2}.sbName.me::before{opacity:.94}.sbName:not(.me){filter:brightness(.86)}
+/* the soul he is on: a bright ring around it */
+.sbHalo{position:absolute;left:0;top:0;box-sizing:border-box;border-radius:50%;border:max(3px,calc(6*var(--u))) solid #fff;opacity:0;transition:opacity .2s;box-shadow:0 0 0 max(2px,calc(4*var(--u))) #02080dcc,0 0 calc(26*var(--u)) calc(6*var(--u)) var(--c),inset 0 0 calc(18*var(--u)) var(--c)}
+/* the ring the left stick moves (js/soulBoard/padRing.js) */
+.sbRing{position:absolute;left:0;top:0;width:0;height:0;z-index:8;pointer-events:none}.sbRing[hidden]{display:none}
+.sbRing i{position:absolute;box-sizing:border-box;width:calc(74*var(--u));height:calc(74*var(--u));margin:calc(-37*var(--u));border-radius:50%;border:max(3px,calc(6*var(--u))) solid #ffe9b8;box-shadow:0 0 0 max(2px,calc(3*var(--u))) #02080d,inset 0 0 0 max(2px,calc(3*var(--u))) #02080d,0 0 calc(20*var(--u)) #000a;transition:transform .14s}
+.sbRing i::before{content:'';position:absolute;inset:0;margin:auto;width:calc(11*var(--u));height:calc(11*var(--u));border-radius:50%;background:#ffe9b8;box-shadow:0 0 0 max(1px,calc(2*var(--u))) #02080d}
+.sbRing i::after{content:'';position:absolute;inset:calc(-19*var(--u));border-radius:50%;background:conic-gradient(#ffb347 calc(var(--hold,0)*360deg),#0000 0);-webkit-mask:radial-gradient(closest-side,#0000 82%,#000 84%);mask:radial-gradient(closest-side,#0000 82%,#000 84%)}
+.sbRing.over i{transform:scale(.86)}
 .sbPips{display:flex;gap:calc(5*var(--u));margin-top:calc(6*var(--u))}
 .sbPips i{width:calc(12*var(--u)*var(--k,1));height:calc(17*var(--u)*var(--k,1));background:#8fb4bc66;-webkit-mask:url(../assets/ui/soulBoard/drop.svg) center/contain no-repeat;mask:url(../assets/ui/soulBoard/drop.svg) center/contain no-repeat}
 .sbPips i.on{background:var(--c)}
+/* nobody has joined yet */
+.sbEmpty{position:absolute;left:0;right:0;top:38%;display:none;flex-direction:column;align-items:center;gap:calc(12*var(--u));text-align:center}[data-mode=empty] .sbEmpty{display:flex}[data-mode=empty] :is(.sbPair,.sbTop){display:none}
+.sbEmpty b{font:500 calc(72*var(--u))/1 'Reem Kufi',Figtree,sans-serif;color:#fff;word-spacing:.08em}.sbEmpty span{font-size:calc(var(--t)*1.2);color:#b6d3da}
 /* the soul one looks at */
-.sbSide{position:absolute;left:50.5%;right:4%;top:calc(50% - 440*var(--u));opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+.sbSide{--t:calc(32*var(--u)*var(--ts,1)*var(--fit,1));position:absolute;left:48%;right:3%;top:calc(50% - 446*var(--u));opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
 [data-mode=close] .sbSide{opacity:1;visibility:visible}
-.sbSide::before{content:'';position:absolute;inset:-16% -12% -14% -14%;background:radial-gradient(closest-side,#02080ddd,#02080daa 55%,#02080d00);z-index:-1}
+/* calm dark ground behind the words: no star shines through a letter */
+.sbWords::before{content:'';position:absolute;top:0;bottom:0;right:0;width:64%;background:linear-gradient(90deg,#03090f00,#03090fd0 16%,#03090ff5 27%);opacity:0;transition:opacity .35s}.sbWords[data-mode=close]::before{opacity:1}
 .sbSide.in>*{animation:sbIn .55s cubic-bezier(.2,.8,.3,1) both}.sbSide.in>:nth-child(3){animation-delay:.06s}.sbSide.in>:nth-child(4){animation-delay:.12s}.sbSide.in>:nth-child(5){animation-delay:.18s}.sbSide.in>:nth-child(6){animation-delay:.24s}
 @keyframes sbIn{from{opacity:0;transform:translateX(calc(34*var(--u)))}}
-.sbSide h2{margin:0;font-size:calc(92*var(--u));line-height:1;color:#fff}
-.sbSide .who{margin:calc(10*var(--u)) 0 calc(22*var(--u));font-size:calc(var(--t)*1.12);color:#b6d3da}
-.sbSpot{position:relative;display:flex!important;width:100%;gap:calc(26*var(--u));padding:calc(15*var(--u)) calc(20*var(--u)) calc(15*var(--u)) calc(8*var(--u))!important;align-items:center;opacity:.80;transition:opacity .18s,transform .22s}
-.sbSpot.me{opacity:1;transform:translateX(calc(10*var(--u)))}
-.sbSpot::before{content:'';position:absolute;inset:calc(-46*var(--u)) 20% calc(-46*var(--u)) calc(-120*var(--u));z-index:-1;opacity:0;transition:opacity .2s;background:radial-gradient(closest-side,color-mix(in srgb,var(--g) 30%,#0000),color-mix(in srgb,var(--g) 11%,#0000) 50%,#0000)}
-.sbSpot.me::before{opacity:1}
-.sbDrop{position:relative;flex:none;width:calc(90*var(--u));height:calc(112*var(--u));transition:transform .2s}
+.sbSide h2{margin:0;font-size:calc(78*var(--u));line-height:1;color:#fff}
+.sbSide .who{margin:calc(8*var(--u)) 0 calc(12*var(--u)*var(--fit,1));font-size:calc(var(--t)*1.12);color:#b6d3da}.sbSide .who b{color:var(--c);font-weight:600;margin-right:.7em}
+.sbSpot,.sbPick{position:relative;width:100%;align-items:center}
+.sbSpot.shut{margin-top:calc(9*var(--u)*var(--fit,1))!important;box-sizing:border-box;display:flex;gap:calc(20*var(--u));padding:calc(7*var(--u)*var(--fit,1)) calc(14*var(--u))!important;border-radius:calc(20*var(--u));opacity:.74;transition:opacity .18s}.sbSpot.shut:hover{opacity:1}
+.sbSpot.shut .sbDrop{width:calc(66*var(--u)*var(--fit,1));height:calc(82*var(--u)*var(--fit,1))}
+.sbSpot.shut .sbText{display:grid;grid-template-columns:auto 1fr;column-gap:calc(18*var(--u));align-items:baseline}.sbSpot.shut small{grid-column:1/-1}.sbSpot.shut b{font-size:calc(var(--t)*1.3)}.sbSpot.shut em{margin:0;align-self:center}
+.sbSpot.open{padding:calc(6*var(--u)*var(--fit,1)) 0 calc(12*var(--u)*var(--fit,1))}
+.sbOr{display:flex;align-items:center;gap:calc(8*var(--u));font-size:calc(var(--t)*.98);font-weight:600;color:#ffeccb;margin-top:calc(8*var(--u)*var(--fit,1))}
+.sbPick{box-sizing:border-box;border-radius:calc(20*var(--u));display:flex;gap:calc(20*var(--u));padding:calc(8*var(--u)*var(--fit,1)) calc(12*var(--u)) calc(8*var(--u)*var(--fit,1)) calc(14*var(--u))!important;opacity:.72;margin-top:calc(10*var(--u)*var(--fit,1))}
+/* the one he is on: a bright plate with dark words and a frame. Only one thing on the screen looks like this */
+:is(.sbWords:not(.away) .sbPick.me,.sbWords .at){opacity:1!important;color:#04161f;text-shadow:none;background:linear-gradient(color-mix(in srgb,var(--c,#5fefff) 22%,#fff),color-mix(in srgb,var(--c,#5fefff) 52%,#fff))!important;box-shadow:0 0 0 calc(5*var(--u)) #02080d,0 0 0 calc(10*var(--u)) var(--c,#5fefff),0 0 calc(44*var(--u)) calc(8*var(--u)) color-mix(in srgb,var(--c,#5fefff) 45%,#0000)}
+:is(.sbWords:not(.away) .sbPick.me,.sbWords .at) :is(b,small,em,span){color:#04161f!important}
+:is(.sbWords:not(.away) .sbPick.me,.sbWords .at) .sbText>span{font-weight:600}
+.sbWords :is(.sbKeys,.sbNote,.sbPair) .at{border-radius:calc(20*var(--u));padding:0 calc(16*var(--u));margin:0 calc(-16*var(--u))}
+.sbPick.other{opacity:.42}
+.sbPick .sbText b{font-size:calc(var(--t)*1.22)}.sbPick.full .sbText b{color:var(--c)}
+.sbBoat{margin:calc(8*var(--u)*var(--fit,1)) 0 0;font-size:calc(var(--t)*.98);color:#a9cbd3;transition:color .2s}.sbBoat.me{color:#ffeccb}
+.shake{animation:sbShake .38s}@keyframes sbShake{0%,100%{transform:none}20%,60%{transform:translateX(calc(-9*var(--u)))}40%,80%{transform:translateX(calc(9*var(--u)))}}
+/* before his first memory goes in */
+.sbNote{position:absolute;inset:0;z-index:5;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:calc(18*var(--u));pointer-events:auto;background:#01050af7}.sbNote.on{display:flex;animation:sbFade .25s both}@keyframes sbFade{from{opacity:0}}
+.sbNote>b{font:500 calc(84*var(--u))/1 'Reem Kufi',Figtree,sans-serif;color:#fff;word-spacing:.08em}.sbNote p{margin:0;max-width:min(90%,calc(1000*var(--u)*var(--ts,1)));font-size:calc(var(--t)*1.3);line-height:1.35;color:#dcebee}
+.sbNote div{display:flex;gap:calc(60*var(--u));margin-top:calc(20*var(--u));font-size:calc(var(--t)*1.15)}.sbNote button{display:flex;align-items:center;gap:calc(12*var(--u))}
+.sbDrop{position:relative;flex:none;width:calc(74*var(--u)*var(--fit,1));height:calc(92*var(--u)*var(--fit,1));transition:transform .2s}
 .sbDrop i,.sbDrop u{position:absolute;inset:0;background:url(../assets/ui/soulBoard/memory_empty.webp) center/contain no-repeat}
 .sbDrop u{background-image:url(../assets/ui/soulBoard/memory.webp);opacity:0;transition:opacity .5s}
-.sbSpot.full .sbDrop u,.sbSpot.lit .sbDrop u{opacity:1}
-.sbSpot.lit .sbDrop{animation:sbLand .9s cubic-bezier(.2,1.6,.4,1)}
+:is(.sbSpot.full,.sbPick:is(.full,.lit)) .sbDrop u{opacity:1}
+.sbPick.lit .sbDrop{animation:sbLand .9s cubic-bezier(.2,1.6,.4,1)}
 @keyframes sbLand{0%{transform:scale(.7)}30%{transform:scale(1.35);filter:brightness(2.4) drop-shadow(0 0 calc(30*var(--u)) var(--c))}100%{transform:none;filter:none}}
-.sbSpot.pull .sbDrop u{opacity:1;transition:none;clip-path:inset(calc((1 - var(--hold,0))*86% + 4%) 0 0 0)}
-.sbSpot.pull .sbDrop{transform:scale(calc(1 + var(--hold,0)*.18))}
+.sbPick.pull .sbDrop u{opacity:1;transition:none;clip-path:inset(calc((1 - var(--hold,0))*86% + 4%) 0 0 0)}
+.sbPick.pull .sbDrop{transform:scale(calc(1 + var(--hold,0)*.18))}
 .sbText{display:flex;flex-direction:column;line-height:1.18;font-size:var(--t);min-width:0}
 .sbText small,.sbFuse small,.sbBond small{font-size:calc(var(--t)*.93);font-weight:600;color:#a9cbd3}
 .sbText b{font-size:calc(var(--t)*1.55);line-height:1.12;color:#fff}
 .sbText>span{color:#dcebee}
 .sbText em{font-style:normal;color:#9fbcc4;display:flex;align-items:center;gap:calc(10*var(--u));margin-top:calc(3*var(--u))}
-.sbSpot.me em{color:#ffeccb}.sbSpot:is(.full,.lit) em{color:var(--c)}
-.sbDrops{display:inline-flex;gap:0;flex:none}.sbSpot.lit .sbDrops{display:none}.sbDrops i{width:calc(27*var(--u));height:calc(34*var(--u));background:url(../assets/ui/soulBoard/memory.webp) center/contain no-repeat}
+.sbSpot.full em{color:var(--c);font-weight:600}
+.sbDrops{display:inline-flex;gap:0;flex:none}.sbDrops i{width:calc(27*var(--u));height:calc(34*var(--u));background:url(../assets/ui/soulBoard/memory.webp) center/contain no-repeat}
 .sbSpot.far .sbDrops{opacity:.5}
 .sbFuse{display:flex;align-items:center;gap:calc(14*var(--u));margin-top:calc(8*var(--u))}
-.sbFuse canvas{width:calc(104*var(--u));height:calc(104*var(--u));margin:calc(-10*var(--u)) 0 0 calc(-4*var(--u))}.sbFuse span{display:flex;flex-direction:column;line-height:1.15}.sbFuse b{font-size:calc(var(--t)*1.3)}
+.sbFuse canvas{width:calc(84*var(--u));height:calc(84*var(--u));margin:calc(-10*var(--u)) 0 0 calc(-4*var(--u))}.sbFuse span{display:flex;flex-direction:column;line-height:1.15}.sbFuse b{font-size:calc(var(--t)*1.3)}
 /* memories left */
 .sbTop{position:absolute;right:calc(56*var(--u));top:calc(34*var(--u));display:flex;align-items:center;gap:calc(10*var(--u));font-size:calc(var(--t)*1.1)}
 .sbTop b{font:600 calc(54*var(--u))/1 Figtree,sans-serif}.sbTop .sbDrops i{width:calc(62*var(--u));height:calc(78*var(--u));background-size:contain}
 /* the two who come along */
-.sbHand{position:absolute;bottom:calc(20*var(--u));display:flex;align-items:center;gap:calc(2*var(--u))}
+.sbPair{--room:10.5}.sbHand{position:absolute;bottom:calc(20*var(--u));display:flex;align-items:center;gap:calc(2*var(--u))}
 .sbHand.left{left:calc(34*var(--u))}.sbHand.right{right:calc(34*var(--u));flex-direction:row-reverse}
 .sbHand canvas{width:calc(190*var(--u));height:calc(190*var(--u));margin-bottom:calc(-14*var(--u))}
 .sbHand>span{display:flex;flex-direction:column;gap:calc(8*var(--u));align-items:flex-start}.sbHand.right>span{align-items:flex-end}
@@ -61,7 +92,7 @@
 /* buttons */
 .sbKeys{position:absolute;left:0;right:0;bottom:calc(30*var(--u));display:flex;justify-content:center;gap:calc(46*var(--u));font-size:var(--t)}
 .sbKeys button{display:flex;align-items:center;gap:calc(12*var(--u));color:#eaf6f7}.sbKeys .off{color:#9fbcc4}
-.sbSign{height:calc(50*var(--u));display:block}.sbSign.wide{height:calc(46*var(--u))}
+.sbSign,.sbWords .pad-ic{height:calc(50*var(--u));width:auto;display:block}.sbSign.wide{height:calc(46*var(--u))}
 .sbWords kbd{box-sizing:border-box;display:inline-grid;place-items:center;min-width:1.7em;height:1.5em;padding:0 .45em;border-radius:.42em;font:700 var(--t)/1 Figtree,sans-serif;color:#eaf6f7;background:linear-gradient(#3f6a76 0,#12303c 16%,#0a222d 60%,#1b4d5a);box-shadow:inset 0 0 0 max(1.5px,.055em) #cdeef3,0 0 0 max(1px,.05em) #04121bcc}
 /* somebody joined */
 .sbSay{position:absolute;left:0;right:0;bottom:calc(56*var(--u));text-align:center;opacity:0;display:flex;flex-direction:column;align-items:center}
@@ -69,4 +100,7 @@
 .sbSay b{font-size:calc(120*var(--u));line-height:1;color:#fff;filter:drop-shadow(0 0 calc(26*var(--u)) var(--c))}.sbSay span{font-size:calc(40*var(--u));color:var(--c);margin-top:calc(8*var(--u))}
 .sbSay.on{animation:sbSay 4.2s both}@keyframes sbSay{0%{opacity:0;transform:scale(1.06)}12%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}
 .sb.busy :is(.sbKeys,.sbPair){opacity:.0;transition:opacity .3s}.sb :is(.sbKeys,.sbPair){transition:opacity .5s}
-@media (prefers-reduced-motion:reduce){.sbSide.in>*,.sbSpot.lit .sbDrop{animation:none}}
+@media (prefers-reduced-motion:reduce){.sbSide.in>*,.sbPick.lit .sbDrop{animation:none}}
+/* in the Bag it stands in a shadow root, so none of the Bag's styles reach it (js/soulBoard/bagPage.js, css/soulBoardPage.css). The row of pages stays over it */
+:host .sbBond{top:calc(112*var(--u))}
+:host .sbSide{top:calc(50% - 426*var(--u))}

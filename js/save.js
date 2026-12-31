@@ -43,6 +43,7 @@ import {syncSkills,slotsFor} from './skills.js';
 import {keepLearned} from './abilityUnlocks.js';   // UNLOCK: hero.learned
 import {petState} from './pets/eggs.js';
 import {migrateStones,migrateMarks} from './stones/migrate.js';   // STONES: one-time armor -> gold + Tidestones conversion
+import {tidyBoard} from './soulBoard/rules.js';   // SOULBOARD: hero.soulBoard (who has joined, memories)
 import {soulState} from './souls/soulState.js';   // SOULS: hero.souls defaults (owned, ranks, altar, essence, tokens, codex)
 import {migrateLooks} from './looks/heroLooks.js';
 import {noTitles,titlesState} from './zoneTitle/seen.js';   // ZONE TITLES: hero.titles = { v, seen }
@@ -74,6 +75,7 @@ function fillDefaults(h, bosses = []) {
   migrateLooks(h);keepLearned(h,slotsFor(h));/* UNLOCK: before the ranks are tidied */petState(h);syncSkills(h);   // LOOKS: class lines, Keeper -> Summoner, dye/aura slots (js/looks/heroLooks.js)
   migrateStones(h);   // STONES
   migrateMarks(h);h.loot??={};   // TIDEMARKS: old weapons once; hero.loot[boss] = {wins, dry} (js/stones/weaponDrops.js bossLoot)
+  if(NEW.soulBoard||h.soulBoard)h.soulBoard=tidyBoard(h.soulBoard);   // SOULBOARD
   soulState(h);   // SOULS: adds hero.souls to old and new heroes
   scalingState(h, bosses);   // SCALING: hero.scaling = { tier, beaten }
   return h;

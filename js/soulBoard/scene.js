@@ -18,7 +18,7 @@ function ramps() {
   const t = new T.DataTexture(d, n, NAMES.length); t.colorSpace = T.SRGBColorSpace; t.magFilter = T.LinearFilter; t.minFilter = T.LinearFilter; t.needsUpdate = true; return t;
 }
 
-export async function createScene({ canvas, souls, base = '' }) {
+export async function createScene({ canvas, souls, base = '', high = false }) {
   const r = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); r.toneMapping = T.NoToneMapping; r.setClearColor(0x02060b, 1);
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(FOV, 16 / 9, .1, 400), tl = new T.TextureLoader(), pic = async (u, srgb, pre) => { const t = await tl.loadAsync(base + u); t.premultiplyAlpha = !!pre; t.colorSpace = srgb ? T.SRGBColorSpace : T.NoColorSpace; t.anisotropy = 4; return t; };
   const uTime = { value: 0 }, uRing = { value: Array.from({ length: RINGS }, () => new T.Vector4(0, 0, 0, 0)) }, uEye = { value: V() }, shared = { uTime, uRing, uEye, uCalm: { value: 1 } };
@@ -71,18 +71,18 @@ export async function createScene({ canvas, souls, base = '' }) {
     // how steep one looks down: just enough that nobody stands in front of anybody else
     let need = 0; for (const a of l) for (const b of l) { const dz = b.z - a.z; if (dz > .4) need = Math.max(need, Math.min(.86, 2.12 / dz) * (1 - T.MathUtils.smoothstep(Math.abs(a.x - b.x), 1.5, 2.3))); }
     const pitch = Math.max(.15, Math.asin(need)), k = T.MathUtils.smoothstep(pitch, .15, .75), c = { x: (x0 + x1) / 2, z: (z0 + z1) / 2, y: T.MathUtils.lerp(-.12, .55, k), d: 9, p: pitch, ox: 0 }, was = { p: cam.position.clone(), r: cam.rotation.clone() };
-    cam.clearViewOffset(); cam.updateProjectionMatrix(); const A = size[0] / size[1], TOP = .80, LOW = -.72, side = Math.tan(FOV / 2 * Math.PI / 180);
+    cam.clearViewOffset(); cam.updateProjectionMatrix(); const A = size[0] / size[1], TOP = high ? .66 : .80/* high: the Bag's row of pages stands over it */, LOW = -.72, side = Math.tan(FOV / 2 * Math.PI / 180);
     // how much of the picture somebody takes: the flame above, below it the name, the drops and the hand; seen across the water, also half the person
     const reach = o => { const [x, y] = project(o.x, FLOAT, o.z), w = project(o.x + RING * (.5 + .09 * k), FLOAT, o.z)[0] - x, body = project(o.x, -1.85, o.z)[1]; return { x: Math.abs(x) + w, hi: y + w * A * 1.18, lo: Math.min(y - w * A * .84 - .15, k < .25 ? body : 9) }; };
     for (let turn = 0; turn < 7; turn++) { let a = 5, b = 90; for (let i = 0; i < 16; i++) { c.d = (a + b) / 2; pose(c); let x = 0, hi = -9, lo = 9; for (const o of l) { const q = reach(o); x = Math.max(x, q.x); hi = Math.max(hi, q.hi); lo = Math.min(lo, q.lo); } x > .95 || hi - lo > TOP - LOW ? a = c.d : b = c.d; } c.d = b; pose(c);
       let lo = 9, hi = -9; for (const o of l) { const q = reach(o); lo = Math.min(lo, q.lo); hi = Math.max(hi, q.hi); } const off = ((lo + hi) - (TOP + LOW)) / 2 * c.d * side; if (k < .25) c.y += off; else c.z -= off / Math.sin(c.p); }
     cam.position.copy(was.p); cam.rotation.copy(was.r); offset(); return c;
   }
-  let whole = null; const offset = () => { cam.setViewOffset(size[0], size[1], -now.ox * size[0], 0, size[0], size[1]); };
+  let whole = null, edge = null/* how far the outer souls reach */; const pan = { x: 0, z: 0 }/* what the zoomed picture looks at */, offset = () => { cam.setViewOffset(size[0], size[1], -now.ox * size[0], 0, size[0], size[1]); };
   function aim() {
-    whole ??= overall(); const o = list.get(mode.id);
+    if (!whole) { whole = overall(); const l = live(); edge = l.length ? [Math.min(...l.map(o => o.x)), Math.max(...l.map(o => o.x)), Math.min(...l.map(o => o.z)), Math.max(...l.map(o => o.z))] : null; } const o = list.get(mode.id);
     if (mode.close && o) { Object.assign(want, { x: o.x, z: o.z, y: -.13 - (o.tall - TALL) * .3, d: 8.7 + (o.tall - TALL) * 2, p: .125, ox: -.205 }); return; }
-    Object.assign(want, whole); if (o && mode.zoom > 0) { const near = { x: o.x, z: o.z + .3, y: .4, d: Math.min(whole.d, 15), p: Math.min(whole.p, .62), ox: 0 }; for (const k in near) want[k] = T.MathUtils.lerp(whole[k], near[k], mode.zoom); }
+    Object.assign(want, whole); if (o && mode.zoom > 0) { const near = { x: pan.x, z: pan.z + .3, y: .4, d: Math.min(whole.d, 15), p: Math.min(whole.p, .62), ox: 0 }; for (const k in near) want[k] = T.MathUtils.lerp(whole[k], near[k], mode.zoom); }
   }
   const api = {
     list, threads, cam, renderer: r, live, dot, now, want,
@@ -91,6 +91,9 @@ export async function createScene({ canvas, souls, base = '' }) {
       for (const [id, o] of list) { const on = st.joined.includes(id); if (on !== o.on) { o.on = on; o.g.visible = on; whole = null; } const n = countOf(st, id); o.count = n; o.held = st.left === id ? 'left' : st.right === id ? 'right' : null; if (quiet && o.front > 1.5) { o.clear = o.next = CLEAR[n]; o.deepTo = DEEP[n]; if (first) o.deep = DEEP[n]; } }
       for (const t of threads) { const on = list.get(t.a).on && list.get(t.b).on; t.up.visible = t.low.visible = on && !t.wait; t.both = on && list.get(t.a).held && list.get(t.b).held; }
     },
+    // the zoomed picture looks at this soul        slide: it moves over the water by so many pixels, as far as there are souls, and says how many it really were
+    centre(id) { const o = list.get(id); if (o) { pan.x = o.x; pan.z = o.z; } },
+    slide(px, py) { if (!mode.zoom || mode.close || !edge || !(px || py)) return [0, 0]; const u = size[1] / (2 * Math.tan(FOV / 2 * Math.PI / 180) * want.d), v = u * Math.max(.3, Math.sin(want.p)), x = T.MathUtils.clamp(pan.x + px / u, edge[0], edge[1]), z = T.MathUtils.clamp(pan.z + py / v, edge[2], edge[3]), m = [(x - pan.x) * u, (z - pan.z) * v]; pan.x = x; pan.z = z; return m; },
     look(m) { Object.assign(mode, m); }, get mode() { return mode; }, snap() { aim(); Object.assign(now, want); },
     set night(v) { wantNight = v; }, set softness(v) { soft = v; }, nudge(v) { nudge = v; }, whole() { whole = null; },
     ring(x, z, w = 1) { let k = 0, old = -1; uRing.value.forEach((q, i) => { const a = q.w <= 0 ? 1e9 : q.z; if (a > old) { old = a; k = i; } }); uRing.value[k].set(x, z, 0, w); },
@@ -125,7 +128,7 @@ export async function createScene({ canvas, souls, base = '' }) {
     dispose() { for (const o of list.values()) { for (const m of [o.mb, o.mp, o.mf]) { for (const u of [m.uniforms.uMap, m.uniforms.uBump, m.uniforms.uFace]) u?.value?.dispose(); m.dispose(); } } for (const t of threads) { t.up.geometry.dispose(); t.up.material.dispose(); t.low.material.dispose(); } flat.dispose(); disc.dispose(); tri.dispose(); for (const c of [sparks, drops]) { c.dg.dispose(); c.dm.dispose(); } water.material.dispose(); flameTex.dispose(); dropTex.dispose(); ramp.dispose(); r.dispose(); },
   };
   // Everything is built and every picture is on the graphics card before anybody sees it.
-  for (const o of list.values()) o.g.visible = true; for (const t of threads) t.up.visible = t.low.visible = true; pose(now); r.compile(scene, cam); for (const o of list.values()) for (const u of [o.mb.uniforms.uMap, o.mb.uniforms.uBump, o.mf.uniforms.uFace]) r.initTexture(u.value); r.initTexture(flameTex); r.initTexture(ramp);
+  for (const o of list.values()) o.g.visible = true; for (const t of threads) t.up.visible = t.low.visible = true; pose(now); r.compile(scene, cam); for (const o of list.values()) for (const u of [o.mb.uniforms.uMap, o.mb.uniforms.uBump, o.mf.uniforms.uFace]) r.initTexture(u.value); r.initTexture(flameTex); r.initTexture(ramp); r.render(scene, cam);          // one real picture, so that the first one he sees doesn't wait for anything
   for (const o of list.values()) o.g.visible = false; for (const t of threads) t.up.visible = t.low.visible = false;
   return api;
 }

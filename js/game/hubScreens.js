@@ -33,18 +33,18 @@ export const petUi=createPetUi({damage:()=>st.dmg,preview(pet,happy){
 // SOULS: the Soul Altar / Spirit Medium / Soul Codex screen (Pause menu: Souls). Swaps, ranks and trades only in town.
 export const soulUi=createSoulUi({getHero:()=>G.hero,inTown:()=>IS_TOWN,toast:t=>toast(t),save:()=>{saveNow();},
   changed:()=>{refreshBonuses(G.hero);recalc();renderInv();soulDot();}});
-export function soulDot(){G.hub?.alert('souls',IS_TOWN&&!!G.hero&&altarHint(G.hero));}   // SOULS: dot on the Souls tab in town while a soul waits for the altar
+export function soulDot(){G.hub?.alert('souls',!G.soulBoard/* SOULBOARD: no altar there */&&IS_TOWN&&!!G.hero&&altarHint(G.hero));}   // SOULS: dot on the Souls tab in town while a soul waits for the altar
 // HUB (Dec 20): the Bag screen is the inventory hub. Tabs: Bag, Skills, Souls, Pets, Minions, Looks (js/hub.js).
 // The old screens are moved into it while their tab is open; the hero window stays on the left for every tab.
 export const HUB_KEYS={i:'bag',k:'skills',o:'souls',p:'pets'};
 G.hub=createHub({inv,pages:{
   skills:{screen:'skills',open:showSkills},
-  souls:{screen:'souls',open:()=>soulUi.open()},
+  get souls(){return G.soulBoard?{screen:'soulBoardPage',open:()=>G.soulBoard.open()}/* SOULBOARD */:{screen:'souls',open:()=>soulUi.open()};},
   pets:{screen:'pets',open:()=>petUi.render()},
   minions:{screen:'minionsPage',open:renderMinionPage},
   looks:{screen:'wardrobe',open:()=>looks.wardrobe(G.hero,$('wardrobeBody'),()=>{saveNow();})},
 },onTab(id){if(id!=='pets')stage.preview(null);hideTip();if(id==='bag')renderInv();
-  if(inv.classList.contains('open'))requestAnimationFrame(()=>{if(G.hub.tab==='skills')stage.hide();else showSheetStage();});}});   // the hero window moves when the right page changes width; the Skills tab is full screen (no hero window)
+  if(inv.classList.contains('open'))requestAnimationFrame(()=>{if(G.hub.tab==='skills'||G.hub.tab==='souls'&&G.soulBoard/* SOULBOARD */)stage.hide();else showSheetStage();});}});   // the hero window moves when the right page changes width; the Skills tab is full screen (no hero window)
 export function openHub(tab){if(!inv.classList.contains('open'))toggleInv(true);if(inv.classList.contains('open'))G.hub.select(tab);}
 export function hubKey(tab){if(!inv.classList.contains('open'))openHub(tab);else if(G.hub.tab===tab)toggleInv(false);else G.hub.select(tab);}
 // Minions tab: who is up right now and how many the hero can raise (living list from js/minions/minionRules.js)

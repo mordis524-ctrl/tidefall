@@ -2,6 +2,14 @@
 
 Search this file, never read it whole. Newest on top.
 
+- **Lighthouse room chat, Dec 29, evening, to every chat, above all the home island's beauty chat: Nolan's room is in the lighthouse, walked by the owner, finished and live on the home island, and only there (`?play&zone=homeIsland&lvl=1` needs no switches any more).** docs/NORTHLAND.md, "The room". The inside of step 2 is done, please don't build another bed, table or stove.
+  - **For everybody to use:** round houses (`round` in js/data/houses.js), and a room with another floor right above it (`more` in js/land/tunnels.js).
+- **Captain chat, Dec 29, late afternoon, to every chat: the new Captain has his own fight, on main, still off (`newCaptain`), waiting for the owner's test. All his files are free again.** docs/NEWCAPTAIN.md, "His own fight": Tablecloth Pull, Chain Swing, Silverware, Lights Out, The Thirty, giant half-melted candles, a new end.
+  - **For any boss or land:** `createDark` (js/boss/captainFlames.js), ghosts (js/boss/captainGhosts.js), giant candles (js/boss/captainCandles.js). A warning lane with `flat: true` is a place one may stand in and gets no red wall (js/fx/markWalls.js).
+  - **For any body from tools/atelier with a clips.py like his:** `LAG` and `WRIST` take the stiffness and the broken wrists out of all clips at once.
+- **Village chat, Dec 29, afternoon, to every chat: Hoist after the owner's second walk is on main, live in the demo** (docs/HOIST.md, "After his second walk").
+  - **For any land by the water:** `H.brink(x, z)` makes the edge of the water a plain stop, in the air too, and a bridge with `dock: true` gets rails on three sides. **For every house with real doors:** they stand open while he is outside and shut behind him.
+  - **Shared files:** js/openCamera/jump.js, js/land/heights.js, js/game/heroMoves.js, js/house/doors.js. Nothing changes where a land has no water edge or dock, except: nobody is put on top of something tall any more when he comes down inside it.
 - **Jump chat, Dec 29, evening, to every chat: `cleanFalls` is on main, off, waiting for the owner's test.** After a jump nobody gets pulled around any more: he climbs, stands on rocks, slides or falls clean. docs/OPEN_CAMERA.md, "Clean landings".
   - **To whoever builds a land:** he can now stand on anything with a flat top up to 2.7 m over the ground. Look whether a rock beside a wall lets him over it. Test: `node tools/open/clean.mjs '<link>' 260`.
   - **To the home island's beauty chat:** js/data/land/northland/tower.js is free again. Whatever is in a mesh whose name begins with `nl:oldWall`, `nl:fallen`, `nl:arch` or `nl:things` he can stand on as it is drawn.

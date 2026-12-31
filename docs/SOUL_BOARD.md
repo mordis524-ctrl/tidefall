@@ -1,13 +1,38 @@
-# The soul board (switch `soulBoard`, comes with step 3)
+# The soul board (switch `soulBoard`, off)
 
-The screen where the player sees every soul who has joined, picks two to take along and makes them stronger with memories. The owner's decisions: his private story document, Dec 29, 5:11 to 5:29 pm.
-**Where it stands (Dec 30, 4 pm): step 1, the look, is a yes from the owner** ("I really like the look, I like that the souls connect, I like the different colors"). The exact positions can wait until there are more souls. Test page: https://mordis524-ctrl.github.io/tidefall/soul-board-test.html?souls=1 (also 3, 12, 40). Nothing in the game leads to it.
+The Bag's Souls page: the player sees every soul who has joined, picks two to take along and makes them stronger with memories. The owner's decisions: his private story document, Dec 29, 5:11 to 5:29 pm, and Dec 30, 3:45 to 3:57 pm and 8:22 to 8:32 pm.
+**Where it stands (Dec 30, late): built, tried once by the owner (look and feel yes, reading it and the controller no), then changed by his plan. Waits for his second test.** Test link: `?play&zone=homeIsland&lvl=5&new=soulBoard&soulTest` (O, or the Bag and then R1): four souls, 24 memories, and he counts as standing on his boat. The page with 1, 3, 12 or 40 souls: soul-board-test.html?souls=3 (`&boat=on`, `&boat=none`).
 
-## Next: step 2, then step 3
-1. **Ask him these four, one at a time, each with your own pick and a score:** Does each spot offer a choice between two upgrades, or just one? Can memories be taken back out for free? How many memories does Halfstorm give (an earlier idea: about 6)? What do Nell's three spots do?
-2. **Colors get a meaning** (his decision, Dec 30): green support, blue magic, red attacker, gold a very rare ultimate soul. No violet and no status effects for now. White as protector is Claude's pick, he hasn't said no. So: Nell blue, Tollkeeper red, Mistralune blue, Orren white (Claude's picks). Red has to be added to `FLAMES`. The meaning stands as a word under the name, nobody should have to guess by color.
-3. **Step 2:** pick two (works already), memories, save it with the hero. Old saves must still load.
-4. **Step 3:** into the Bag where the Souls page is, behind the switch `soulBoard`, off until his yes. The game pauses while it is open. One test link with several souls and many memories. Then his FPS.
+## Decided (Dec 30)
+- **Two upgrades in every spot, pick one.** A spot costs 1, 2, 3 memories. A soul can have prices of its own: `costs: [6, 6, 9]` for a gold one, `price: [0, 0, 9]` for one very strong ability (his thought, nobody has it yet).
+- **Memories come out for free, only on his boat,** and he does it himself. The board says so in the panel and asks once before the first memory goes in (`told`). On the boat the other upgrade can also be taken right away.
+- **9 memories in the first set of islands** (Halfstorm, Keep, Dandledown, crystal caves). Claude's split, not decided: 3, 2, 2, 2. Nobody maxes out on the first island.
+- **Colors mean something:** green support, blue magic, red attacker, gold a very rare ultimate soul, white protector (Claude's pick). No violet and no status effects for now. The word stands under the name.
+- **Nell's six upgrades:** js/data/soulBoard.js. Every upgrade says what happens in plain words, with the number if there is one.
+
+## His first test in the Bag (Dec 30, 9:35 pm)
+**Likes:** "a big fan of the way it looks, for the most part, and the way it feels", that it names the fused ultimate of two souls who work together, the names.
+**Has to change:**
+1. **Up close he can't tell which upgrade he is on:** "it's really hard to figure out which one you're highlighting. I really couldn't tell." Hard to read altogether. Claude agrees: the one he is on is only a little brighter and 12 pixels to the right.
+2. **On the controller he wants a circle he can move around and click with,** like in other games, instead of stepping from one to the next: "if you get like 100 souls, clicking through every one of them is going to be really annoying." In both views, all souls and up close. With mouse and keyboard it is fine.
+3. **Chrome showed the old Souls page, Firefox the new one,** also after Ctrl + F5. Most likely Chrome's stored files (GitHub lets browsers keep them for 10 minutes, and Ctrl + F5 doesn't reach files the game loads later). The other possibility: the board couldn't be built there, then the old page comes without a word (`.catch` in js/game/start.js). Ask him what a private window in Chrome shows.
+
+**Built after it (Dec 30, late, his yes to the plan):**
+- **A ring on the left stick** (js/soulBoard/padRing.js), all souls and up close: slow over something that can be clicked, quick over empty water, let go over a soul and it settles on it. X clicks what is under it: a soul, an upgrade (hold), a closed spot, the two hands at the bottom, All souls, the note. On empty water X still means the one that is lit. The cross steps, and the ring goes along.
+- **More than 14 souls:** with the controller the picture starts closer, and the water moves along when the ring comes near the edge. Triangle: all of them at once.
+- **Only one thing is lit:** a bright plate with dark words and a frame. On the water a bright ring around the soul and a bigger name.
+- **Easier to read:** dark ground behind the panel and the names, words a seventh bigger, the line about the boat only where a memory is in.
+- **An old fault, gone:** with every step up or down the whole panel faded in again.
+- **The board can't be built:** its page says so, with the reason (js/soulBoard/failed.js). Before, a part that didn't load could even stop the game from starting.
+- **Still open:** what his private Chrome window showed. His message had both answers in it ("new board / old page").
+
+## Next
+1. **His second test,** then his yes: `soulBoard: true` in js/data/newLooks.js. Not before there is a soul to get: without one the page says "No souls yet".
+2. **When it goes on, the old Souls page (the altar) is gone.** The old soul orbs still drop and lead nowhere then: switch them off with it (js/souls/souls.js). Ask him first, their bonuses go too.
+3. **A chat of its own: Nell joins on the road to Hoist, and calling her in a fight.** `join(hero.soulBoard, 'nell')`, then `saveNow()`. The fight asks `upgraded(hero.soulBoard, 'nell', 'tide')`, both in js/soulBoard/rules.js.
+4. **Then memories to find:** `hero.soulBoard.memories += 1`.
+5. **His boat:** whoever builds it sets `hero.ownBoat = true` and `G.onOwnBoat = () => is he standing on it`.
+6. **Open with him:** who the souls of the first set are (not too many), the powers and upgrades of the Tollkeeper, Mistralune and Orren (examples now).
 **Keep room for, don't build:** souls that evolve (some, not all; Claude's idea: the person comes up and stands on the water), people playing as a soul in multiplayer (one of his major things). Only abilities fuse, never people.
 
 ## In one sentence
@@ -15,17 +40,18 @@ Every soul is a flame on black water at night, the person it used to be still st
 
 ## Add a soul
 One entry in `SOULS`, js/data/soulBoard.js (the head of that file explains every field), and three pictures: a line in tools/soulBoard/who.mjs, then `node tools/soulBoard/pictures.mjs <id>`. Place: 2.4 from a partner, 3.2 from everybody else, and no thread behind a third soul. The camera finds its own height and distance.
-**Still examples, not decided:** who works with whom, the powers of the Tollkeeper, Mistralune and Orren, all `spots`, all fused ultimates.
+**Still examples, not decided:** who works with whom, the powers and upgrades of the Tollkeeper, Mistralune and Orren, all fused ultimates.
 
 ## Files
 - js/data/soulBoard.js: the souls, colors, prices (1, 2, 3). **The fight reads the same file.**
-- js/soulBoard/rules.js: joined, left, right, filled, memories. Plain data, no page, one state per player.
-- scene.js + shaders.js: water, stars, people, flames, threads, camera. moments.js: a soul joins, a memory goes in. sounds.js: made in code, every soul has its own note, partners make a chord. words.js + css/soulBoard.css: names and buttons. index.js: what the player does.
+- js/soulBoard/rules.js: joined, left, right, filled (0, 1 or 2 for each spot), memories, told. Plain data, no page, one state per player: `hero.soulBoard`, tidied in js/save.js. Old saves load.
+- bagPage.js + css/soulBoardPage.css: the board in the Bag, built behind the loading screen. It stands in a shadow root, so the Bag's styles can't reach it. While it is open the game draws nothing, and the controller belongs to it (`PAD_KEEP.page`), except L1, R1 and Options.
+- scene.js + shaders.js: water, stars, people, flames, threads, camera. moments.js: a soul joins, a memory goes in, comes out, or the other upgrade. sounds.js: made in code, every soul has its own note, partners make a chord. words.js + css/soulBoard.css: names and buttons. index.js: what the player does.
 - testSouls.js, testPage.js, soul-board-test.html, assets/ui/soulBoard/test/: only for the test page, delete them when the board is done.
-- tools/soulBoard/: pictures (our own models), flames.py (his Look A in any color, off by less than 1 %), drops.py, shot.mjs (pictures of the board).
+- tools/soulBoard/: pictures (our own models), flames.py (his Look A in any color, off by less than 1 %), drops.py, shot.mjs (pictures of the board), **bag.mjs (plays it in the game with keys, mouse, controller and the ring), fail.mjs (the board can't be built), save.mjs (old and new saves).**
 
 ## Controls
-Cross or left stick: from soul to soul. X: closer, then hold X to put memories in (letting go early keeps them). Circle: back. L2, R2: take along left, right. Again on the same side: put down. Triangle: zoom (more than 14 souls). Keyboard: arrows or WASD, Enter, Esc, Q, E, Tab. Mouse: click, wheel.
+Left stick: the ring. Cross: from soul to soul, up close: up and down through the six upgrades. X: closer, then hold X to put memories in, take them out or change over (letting go early changes nothing). Circle: back. L2, R2: take along left, right. Again on the same side: put down. Triangle: zoom (more than 14 souls). Keyboard: arrows or WASD, Enter, Esc, Q, E, Tab. Mouse: click, hold, wheel.
 
 ## Speed
 All programs and pictures are ready before it opens. About three draws a soul, one for water and sky. Real FPS: not measured, `&fps` on the test page.

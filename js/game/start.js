@@ -1,6 +1,7 @@
 // Builds the open world if this zone is one, starts the game (js/game/boot.js) and runs the frame loop.
 import { createAtlas } from '../map/atlas.js';
 import { graphics } from '../graphics/preferences.js';
+import { failedPage } from '../soulBoard/failed.js';   // SOULBOARD
 import { sendOne } from '../graphics/sendSoon.js';   // SPEED
 import { softBuild } from '../graphics/softBuild.js';   // SPEED
 import { say } from '../ui/say.js';   // SPEED
@@ -39,7 +40,7 @@ import { townCalm, basicAttack, bossScene, updateOffScreen, BOSS_WAVE, BRAINS, E
   elites, enemies, engine, fireFx, fx, heroModel, hurtPlayer, labTick, lens, looks, makeEnemy, marker, minions, 
   petFollow, pickType, player, rares, revealLater, revealTreasure, runTreasure, safeSpot, saveNow, souls, spawnBoss, 
   st, poof, clearAim, startGame, startWave, stones, tickHits, tickStatuses, toast, travel, updBossSys, updateArrows, updateCamera, updateEnemies, updateHero, 
-  quickDodge, gainXp, moveTo, updateHud, lookAtHud, updatePickups, updateScenery, driftMotes, keepMotes, updateStatusLooks, updateHeroMark, updateHeroShadow, updateCrowd, updateSharpness, updateWarGlow, updateWater, warWeapon, visuals, warmFight, warmShare, WAIT, folk, horde, weaponLooks, keepShaders, PARAMS } from './index.js';
+  toggleInv, quickDodge, gainXp, moveTo, updateHud, lookAtHud, updatePickups, updateScenery, driftMotes, keepMotes, updateStatusLooks, updateHeroMark, updateHeroShadow, updateCrowd, updateSharpness, updateWarGlow, updateWater, warWeapon, visuals, warmFight, warmShare, WAIT, folk, horde, weaponLooks, keepShaders, PARAMS } from './index.js';
 
 import { boatHere } from '../data/boat.js';   // ISLAND
 import * as GAME from './index.js';import * as WORLD from '../world.js';import { createFavors } from '../favors/favors.js'; // FAVORS:
@@ -86,6 +87,7 @@ if(NEW.openCamera&&(ZONE.id==='bloomland'||ZONE.id==='newBellwake'/* NEWVALE */|
 if((NEW.soulDemo||NEW.evershore)&&!EDIT)(await import('../ui/controlsPage.js')).addControlsPage();   // CONTROLS: a page of its own in the pause menu
 if(NEW.newScreens&&G.open)G.screens=(await import('../screens/fightScreen.js')).createFightScreen({G,st,O:G.open,heroBar:GAME.heroBar,toast,menuOpen});   // SCREENS
 if(G.open)renderer.setOpaqueSort(drawOrder);   // SPEED: the ground last
+if(NEW.soulBoard&&!EDIT&&!EDITING&&!LAB)G.soulBoard=await import('../soulBoard/bagPage.js').then(m=>m.createBagPage({G,saveNow,close:()=>toggleInv(false),test:PARAMS.has('soulTest')})).catch(failedPage);   // SOULBOARD: two souls and their memories, in the Bag
 startGame();
 heroOnIsland.at=player.position;   // ISLAND: so tall things can open a view on the hero
 
@@ -121,7 +123,7 @@ function frame(at,hidden){tick(hidden?0:at);/* SPEED: js/graphics/frameTime.js *
     else if(soft.busy()){requestAnimationFrame(frame);return;}   // SPEED: the browser is still building what the last picture needs
     else if(soft.takeMissed()){again();requestAnimationFrame(frame);return;}}   // SPEED: now it is all there: the same picture again, whole
   const dt=G.film?G.film.dt:Math.min(frameTime.dt,.05);   // CO-OP: hidden = this tab is in the background; the fight goes on, undrawn
-  if(atlas?.isOpen()&&!coop.on){requestAnimationFrame(frame);return;} // MAP: freeze simulation and effects
+  if((atlas?.isOpen()||G.soulBoard?.isOpen/* SOULBOARD: it covers the whole picture */)&&!coop.on){requestAnimationFrame(frame);return;} // MAP: freeze simulation and effects
   G.t+=dt;
   if((titleHolds()||coverUp())&&G.hero)G.vale?.stream?.();   // ZONE TITLES: Bellwake's ground streams in behind the title
   if(titleTick(!!G.hero&&!!G.warm&&heroModel.ready&&(!G.vale||G.vale.covered()),menuOpen()))G.saveSoon=true;   // ZONE TITLES: leaves when all is built; the first visit is saved
