@@ -7,7 +7,9 @@ import { WOOD } from '../../data/land/hoist/look.js';
 import { known } from '../../fame/rules.js';
 import { tinted } from './streets.js';
 const bare = g => { if (g.attributes.uv) g.deleteAttribute('uv'); return g; }, box = (w, h, d, c, x = 0, y = 0, z = 0) => bare(tinted(new THREE.BoxGeometry(w, h, d), c)).translate(x, y, z), cyl = (a, b, h, c, x = 0, y = 0, z = 0, n = 12) => bare(tinted(new THREE.CylinderGeometry(a, b, h, n), c)).translate(x, y, z);
-export function createTales({ root, H, rooms, streets, ropes, player }) {
+import { NEW } from '../../data/newLooks.js'; import { createForge } from '../../tessSword/forge.js'; import { FORGE as ORE } from '../../data/tessSword.js'; import { FORGE, SEAT, place } from '../../data/land/hoist/town.js';          // TESSSWORD
+export function createTales({ root, H, rooms, streets, ropes, player, sfx }) {
+  const F = place(FORGE.deg, FORGE.r, FORGE.turn), beside = (x, z) => [F.at[0] + x * Math.cos(F.yaw) + z * Math.sin(F.yaw), F.at[1] - x * Math.sin(F.yaw) + z * Math.cos(F.yaw)], forge = NEW.tessSword ? createForge({ root, H, at: beside(SEAT[0] - ORE.side, SEAT[1] + .1), yaw: F.yaw, sfx }) : null;
   const paint = new THREE.MeshLambertMaterial({ vertexColors: true }), show = (list, to = root, name = 'tale') => { const o = new THREE.Mesh(mergeGeometries(list), paint); o.castShadow = o.receiveShadow = true; o.userData.painted = true; o.name = 'nv:' + name; to.add(o); return o; };
   // a place set for company: a cloth, a plate, a cup, a fork, a stub of candle
   const setting = () => [box(.95, .02, .62, '#e9dcc0', 0, .01), cyl(.2, .15, .03, '#dfe6ea', 0, .035), cyl(.12, .12, .02, '#c98a52', .01, .055), cyl(.055, .045, .13, '#8a9aa6', .3, .08, -.1), box(.02, .012, .22, '#b9c2c8', -.28, .03), cyl(.03, .035, .1, '#f4ead2', .34, .07, .17), cyl(.012, .02, .05, '#ffcf6a', .34, .145, .17)];
@@ -35,7 +37,7 @@ export function createTales({ root, H, rooms, streets, ropes, player }) {
     // once in a while, and after everything that happens in a story
     story(hero, e, town) {
       const q = id => hero.quests?.[id], w = q('hoist.welcome'), j = q('hoist.joan'), step = j && !j.out ? j.step : null, picked = hero.story.picks || {}, home = !!hero.scaling?.beaten?.drownedKeep?.length; streets.coals.value += ((home ? 1 : 0) - streets.coals.value) * (first ? 1 : .2); first = false;
-      const party = !hero.story.done['hoist.party'] && (!w || !w.out && ['start', 'party', 'trudy'].includes(w.step)); if (party && !town.held) town.hold(19.3, 20.3); else if (!party && town.held && step !== 'see') town.hold(null);
+      const party = !hero.story.done['hoist.party'] && (!w || !w.out && ['start', 'party', 'trudy', ...(NEW.tessSword ? ['tess', 'sword'] : [])].includes(w.step)); forge?.story(hero, e, town); if (party && !town.held) town.hold(19.3, 20.3); else if (!party && town.held && step !== 'see') town.hold(null);
       if (step === 'see' && !town.held) town.hold(town.clock.hour, town.clock.hour + .01); const night = town.clock.hour >= 21.95 || town.clock.hour < 5, sets = picked['hoist.joan'] !== 'told' && picked['hoist.joan'] !== 'moved' && !!hero.story.done['hoist.boat']; plate.visible = sets && night; boards.visible = picked['hoist.joan'] === 'told'; table.visible = picked['hoist.joan'] === 'moved'; lamp.visible = glow.visible = town.clock.hour >= 18.5 || town.clock.hour < 6;
       // the first evening: Ike looks at him and waves until somebody has talked to him (it said so in the corner, but he only stood there)
       const ike = town.bodies?.get('ike'), P = player.position; if (ike && !ike.walking && (!w || !w.out && w.step === 'start') && Math.hypot(ike.root.position.x - P.x, ike.root.position.z - P.z) < 34) { ike.look(P.x, P.z); if (!ike.g && performance.now() > waved) { waved = performance.now() + 4200; ike.gesture('wave', 2.6); } }

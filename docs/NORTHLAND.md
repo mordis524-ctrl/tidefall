@@ -48,7 +48,7 @@ On since Dec 30, 0:47 am, the owner: "Yes, turn it on." The island as before: `&
 ## The way in and out (`homeStart`, on in the demo since Dec 30)
 The demo begins at his door, a stand-in boat on the big beach takes him to Halfstorm's pier, one way. To see it: `?evershore`, New Hero. Words, places: `HOME` in js/data/evershore.js. Code: js/evershore/home.js. Check: `node tools/evershore/home.mjs <folder>`. The boat lies at [8, 68.6], half in the water; [10, 50] stays free. When the three days are built, its line and the stand-in go.
 
-## Step 3: the three days, the plan (his yes, Dec 30, 6:03 pm; nothing built yet)
+## Step 3: the three days, the plan (his yes, Dec 30, 6:03 pm; day one is built, off)
 Built one day at a time, behind a switch that is off (`threeDays`), and he plays each day before the next one is begun. **The words:** only the lines he approved, exactly as they stand in the story document ("The three days on the island"; private, never copied into this project's notes). Nothing new without his yes in chat.
 | Day | Where | What happens |
 |---|---|---|
@@ -62,7 +62,26 @@ Built one day at a time, behind a switch that is off (`threeDays`), and he plays
 | | Camp | Minnow makes the necklace. They go look for food |
 | | The cove [-50, -9] | The big rock crab stands up, they fight it together. The cove is his yes too, the older idea had it beside the camp |
 | | Big beach, dusk | Wendell's boat comes and takes them to Halfstorm. The stand-in boat and its line go (`homeStart`) |
-- **Missing:** the big rock crab has no model yet. Minnow (assets/models/minnow.glb, `castLook`) and small crabs are there.
+- **The big rock crab:** his body is done (Dec 30), his fight is not: docs/ROCKCRAB.md. Minnow (assets/models/minnow.glb, `castLook`) and small crabs are there.
+
+## Day one (`threeDays`, off, waits for his test)
+To see it: `?evershore&new=threeDays`, New Hero. One step alone: `?play&zone=homeIsland&lvl=1&evershore&new=threeDays&day=<step>`.
+- **Steps** (`QUEST` in js/data/dayOne/story.js): wake, face, top, her, crab, arm, sword, claw, fight, won, fish, thief, back, sit, eat, dark, promise, night. The step is saved with the hero (`hero.quests['evershore.dayOne']`), facts in `hero.story.done['dayOne.*']`, the answer in `hero.story.picks['dayOne.promise']`. Whoever closes the browser begins at the start of the step he was in.
+- **Words, places, numbers:** js/data/dayOne/story.js (`AT` = every place) and crabs.js (`CLAW`, `FLEE`). His words only, exactly; a new one needs his yes.
+- **Code, js/evershore/dayOne/:** index.js the director (what happens in which step), barrel.js the water and the color window, minnow.js and figure.js how she and he sit, lie and hold things, film.js short films, night.js evening and night, things.js wreck, rod, line, fish, crabs.js how the two crabs think.
+- **The first crab:** lifts its claw for 1 second, slams, the claw is stuck for 2.5 seconds. Only then a blow does all its damage (`armor`). Losing costs nothing: he stands up at the wreck and it begins again.
+- **The thief:** faster when he is far, slower when he is near, tired after 7 seconds. It can't get away.
+- **The boat** works all day. Whoever sails before the day is over leaves the day behind.
+- **Off:** nothing on the island is different, js/evershore/dayOne/ isn't loaded.
+- **Check:** `node tools/evershore/dayOne.mjs <folder>` (12 minutes), `TRY=1` = the other answer.
+- **His first test (Dec 30, 11:16 pm): not good enough. Day one gets better before day two or three begins.** What he said about the story is in the story document, "Day one, after the first test". What was found that night, nothing is fixed yet:
+  - **Stiff:** minnow.glb has 28 bones, no fingers, and only idle, walk and run. Lying, sitting up, scared, happy and by the fire are single poses set by code (`MODES` in minnow.js), so nothing in her body moves along. Nolan has no movement of his own for the barrel, taking the sword, fishing and sitting (`arms()` in index.js). Nell for comparison: 54 bones, 11 movements. The way out: a new skeleton for Minnow and real movements made in Blender for both, no poses by code.
+  - **The bouncing after the crab:** `cheer` lifts her whole body like a statue, 7 times a second in a sine. Then `call()` in js/quests/world.js brings her to him and sends her back to `AT.wait`. She is gone when the thief comes because she is simply put at the fire.
+  - **The crab** plays idle for lift, slam and stuck, only its claw is turned by code. Its file has an attack nobody uses.
+  - **Color splotch behind the jacket in the barrel:** the lining's color doesn't reach the whole lining, patches at the collar keep the old gold.
+  - **Not found yet:** the echo around Minnow (`noEcho` is on, so it is something else) and why Nolan looks rougher here than elsewhere (light, close cameras or the poses). Compare in moving pictures, not single ones.
+  - **The check script only looks whether things happen.** How they move was never looked at: judge every scene frame by frame before he gets it again.
+- **Weak:** the wreck is made of planks and the little fishing boat, it could be a real model one day. The first crab is the beach crab made bigger.
 
 ## The room (`lightRoom`, live on this island since Dec 29, the owner: "it all looks great", 120 FPS inside and outside)
 **Done, nobody needs to work on it.** Seeing outside from in there and similar extras: the owner says not worth it.

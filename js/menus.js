@@ -25,7 +25,7 @@ import { initControls } from './controls/controlsUi.js';   // WASD: the Movement
 import {CLASSES} from './data/classes.js';
 import {NEW} from './data/tonight.js';import {drawTiers} from './ui/difficulty.js';   // STORY
 import {CLASS_WORDS} from './data/demo/classes.js';   // DEMO
-import {DEMO} from './data/evershore.js';   // EVERSHORE: one class, no class cards, no way to another town
+import {DAY} from './data/dayOne/story.js'; import {DEMO} from './data/evershore.js';   // EVERSHORE: one class, no class cards, no way to another town
 import {leave} from './ui/loading.js';import {carryScheme} from './controls/scheme.js';const withScheme=p=>{carryScheme(p);return p;};   // DEMO: off to the beach
 import {openReport} from './ui/report.js';   // REPORT: "Report a problem"
 import {icon} from './ui/icons.js';   // ICONS: drawn glyphs (class cards, swatches)
@@ -58,6 +58,7 @@ function openTitle() {
 // DEMO + OPENING: a new hero wakes on the beach (js/opening/), the way through the class cards stays for somebody who has seen it
 const beach = NEW.demo && NEW.opening;
 function newOne() {
+  if (NEW.threeDays && listHeroes().length < MAX_HEROES) { const hero = newHero({ name: DAY.name, cls: DEMO.cls, body: lineOf(DEMO.cls).gender }); saveHero(hero); play(hero); return; }   // THREEDAYS: he is Nolan, and his colors are picked at the rain barrel
   if (!beach || listHeroes().length >= MAX_HEROES) return openCreate();   // full: openCreate says so
   leave('The Island'); location.assign('?' + withScheme(new URLSearchParams({ zone: 'startIsland', demo: '', new: 'opening' })));
 }

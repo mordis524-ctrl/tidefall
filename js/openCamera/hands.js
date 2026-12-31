@@ -54,6 +54,7 @@ export function createHands(O) {
   function press(what) {
     if (!what || !O.playing) return;
     if (peace.on && (what === 'light' || 'QWER'.includes(what))) return true;          // TOWNCALM: no weapons here (js/places/calm.js)
+    if (G.fists && 'QWER'.includes(what)) { cast(what, null); return true; }          // TESSSWORD: nothing without a sword, cast() says so
     if (!peace.on && O.souls?.press(what)) return true;          // SOULDEMO: js/soulDemo/index.js
     if (what === 'light') O.fight.press(); else if (what === 'jump') { if (O.screen.settings.jump) O.jump.press(); } else if (what === 'dodge') remember('dodge'); else if (what === 'lock') O.fight.lock();
     else if (what === 'use') use(); else if (what === 'potion') drink(); else if (what === 'show') G.screens?.look(); else if ('QWER'.includes(what)) remember(what); else return false; return true;

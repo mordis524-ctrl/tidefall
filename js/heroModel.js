@@ -131,7 +131,7 @@ export function createHero(player) {
     get paused() { return !!hero.paused; },
     regear() { holdGear(); },
     // TOWNCALM: he stands and walks as if his hands were empty (js/looks/bareHands.js, rule js/places/calm.js)
-    get bare() { return bare.on; }, set bare(v) { bare.turn(!!v); },
+    empty() { bare.empty(); }, get bare() { return bare.on; }, set bare(v) { bare.turn(!!v); },
     // the model that plays the animations and holds the gear
     get body() { return hero.mdl?.body || null; },
     runClip() { return hero.mdl?.acts.run?.getClip() || null; },   // DODGE: the lunge is a stride of his own run

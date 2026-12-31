@@ -80,13 +80,13 @@ export function createQuests(o){
   const castOf=scene=>{const ids=new Set(),done=new Set(),todo=[scene];while(todo.length){const x=book.scenes.get(todo.pop());if(!x||done.has(x))continue;done.add(x);for(const l of x.lines)if(l.who&&l.who!=='hero'&&!l.off)ids.add(l.who);todo.push(x.next,...(x.choices||[]).map(c=>c.to));}return ids;};
   let cast=new Set();                                                       // who has words in the talk that is going on: they stay, everybody else may walk on
   function call(scene){
-    let n=0;for(const id of cast){const p=book.people.get(id),b=bodies.get(id);if(!b||!p.at||p.floor||!here(p)||dist(p)<6)continue;
+    let n=0;for(const id of cast){const p=book.people.get(id),b=bodies.get(id);if(!b||!p.at||p.floor||p.stays/* THREEDAYS: she calls from where she is */||!here(p)||dist(p)<6)continue;
       const a=[-.75,.55,-1.7,1.5][n++%4],P=player.position,to=[P.x+Math.sin(a)*2.5,P.z-Math.cos(a)*2.5],s=onScreen(b.position.x,1,b.position.z);called.set(id,to);
       if(s[0]<-40||s[0]>innerWidth+40||s[1]<-40||s[1]>innerHeight+40||dist(p)>40){b.position.x=to[0];b.position.z=to[1];b.rotation.y=a+Math.PI;}}
   }
   // Somebody speaks who isn't here (a knock at the door, a window that opens): they step into the picture for this talk.
   function bring(p){
-    const b=p&&bodies.get(p.id);if(!b||!p.at||p.floor||giant(p)||called.has(p.id)||here(p)&&dist(p)<9)return;
+    const b=p&&bodies.get(p.id);if(!b||!p.at||p.floor||p.stays||giant(p)||called.has(p.id)||here(p)&&dist(p)<9)return;
     const P=player.position,free=o.free||(()=>true);let to=null,from=null;
     for(const a of [.75,-.75,1.7,-1.7,.1,2.6,-2.6]){const x=P.x+Math.sin(a)*2.4,z=P.z-Math.cos(a)*2.4;if(!free(x,z)||(o.people||[]).some(q=>q!==p&&q.at&&here(q)&&Math.hypot(flat(q)[0]-x,flat(q)[1]-z)<1.1))continue;
       to=[x,z];from=to;for(let d=2.9;d<8;d+=.5){const u=P.x+Math.sin(a)*d,w=P.z-Math.cos(a)*d;if(!free(u,w))break;from=[u,w];}break;}
@@ -258,7 +258,7 @@ export function createQuests(o){
     // CURSOR: who a click there would reach, or null. Nothing happens
     under({x,z,sx,sy}={}){
       let best=null,least=1e9;      // 45 m: the people inside the halls stand far off the land, all of them behind one spot of the screen
-      for(const p of o.people||[]){if(!p.at&&!bodies.has(p.id)||!here(p)||dist(p)>45||comes(p.id)&&!topics(book,hero,p.id,now()).length)continue;const [px,py,pz]=spot(p);let d=1e9;
+      for(const p of o.people||[]){if(!p.at&&!bodies.has(p.id)||!here(p)||dist(p)>45||(comes(p.id)||p.mute/* THREEDAYS: nothing to say right now */)&&!topics(book,hero,p.id,now()).length)continue;const [px,py,pz]=spot(p);let d=1e9;
         if(x!==undefined)d=Math.hypot(px-x,pz-z)/1.15;
         if(sx!==undefined){const h0=py+hill(px,pz),a=onScreen(px,h0+.1,pz),b=onScreen(px,h0+LIGHTS.height*tall(p),pz),h=Math.max(20,a[1]-b[1]),cy=(a[1]+b[1])/2;if(a[2]&&b[2]&&a[1]<innerHeight*1.4/* not somebody under or behind the camera */)d=Math.min(d,Math.max(Math.abs(sx-a[0])/(h*.3),Math.abs(sy-cy)/(h*.6)));}
         if(d<1&&d<least){least=d;best=p;}}
@@ -275,11 +275,11 @@ export function createQuests(o){
       return true;
     },
     // CONTROLLER: the closest one within r meters who would answer a click {id,name,x,z}, or null (js/game/pad.js)
-    near(r){if(!hero||talk.on||o.busy?.())return null;let best=null,least=r;for(const p of o.people||[]){if(!p.at&&!bodies.has(p.id)||!here(p)||comes(p.id)&&!topics(book,hero,p.id,now()).length)continue;const d=dist(p);if(d<least){least=d;best=p;}}if(!best)return null;const [x,z]=flat(best);return {id:best.id,name:best.name,x,z};},
+    near(r){if(!hero||talk.on||o.busy?.())return null;let best=null,least=r;for(const p of o.people||[]){if(!p.at&&!bodies.has(p.id)||!here(p)||(comes(p.id)||p.mute)&&!topics(book,hero,p.id,now()).length)continue;const d=dist(p);if(d<least){least=d;best=p;}}if(!best)return null;const [x,z]=flat(best);return {id:best.id,name:best.name,x,z};},
     talkTo(id){const p=book.people.get(id);if(p&&!talk.on)greet(p);},
     goal:()=>goal(tracked()),                                                // {at:[x,z], person} of the next step, or null
     where(id){return flat(book.people.get(id));},                             // [x,z] of a person right now
-    openJournal(page){if(!talk.on)journal.open(page);},
+    openJournal(page){if(!talk.on&&!o.film?.()/* THREEDAYS: not in the middle of a film */)journal.open(page);},
     tell(list){take(list);},                                                  // CO-OP: events that came from the host
     update(dt){
       const p=player.position,busy=!!o.busy?.()||fighting;
@@ -297,7 +297,7 @@ export function createQuests(o){
       if(talk.on&&with_&&o.turn){const w=heads(with_.id)||spot(with_);o.turn(Math.atan2(w[0]-p.x,w[2]-p.z),dt);}
       const way=g&&!talk.on&&!busy&&!NEW.demoFix/* the owner: no yellow trail, the blue butterfly will show the way */?(o.path?o.path([p.x,p.z],g.at,'guide'):[[p.x,p.z],g.at]):null;
       guide.update(dt,way,place,!!way);const door=g&&o.through?.([p.x,p.z],g.at);ring.update(dt,g&&door!==false&&(door||!g.person)&&!busy&&!talk.on?place(...(door||g.at)):null);
-      let close=null,least=REACH+.9;if(!talk.on&&!busy)for(const x of o.people||[])if(here(x)&&dist(x)<least){least=dist(x);close=x;}
+      let close=null,least=REACH+.9;if(!talk.on&&!busy)for(const x of o.people||[])if(here(x)&&!x.unnamed/* THREEDAYS: nobody has told him the name yet */&&dist(x)<least){least=dist(x);close=x;}
       if(close){const h=heads(close.id),s=onScreen(h[0],h[1]+(lights.get(close.id).kind?(LIGHTS.height-HEAD)*tall(close)+.85:.95),h[2]);moments.name(close,s);}else moments.name(null);
       talk.update(dt);moments.update(dt,{hide:talk.on||journal.on});
       const want=talk.on?1:0;k+=(want-k)*(1-Math.exp(-dt*TALK.view.ease));if(k<.001)k=0;if(!k){settled=false;lowNow=0;peek=0;swing=lookOut=0;pickOf=null;o.sight?.end();}lag=dt;
@@ -314,7 +314,7 @@ export function createQuests(o){
         [off.x,off.z]=turned(t);}
       // he can't turn around to the camera on his bench, so the camera comes around to his face, and not where the hero hides him
       // and to where no wall, post or person stands in between (js/town/town.js seen). It picks a place, and another one only when that one gets bad.
-      const face=w&&!big&&o.gaze?o.gaze(with_.id):null;if(face!=null){const wrap=t=>Math.atan2(Math.sin(t),Math.cos(t)),c=Math.atan2(off.x,off.z),h=Math.atan2(P.x-w[0],P.z-w[2]),hero_=heads('hero');
+      const face=w&&with_/* THREEDAYS: he talks and nobody stands close */&&!big&&o.gaze?o.gaze(with_.id):null;if(face!=null){const wrap=t=>Math.atan2(Math.sin(t),Math.cos(t)),c=Math.atan2(off.x,off.z),h=Math.atan2(P.x-w[0],P.z-w[2]),hero_=heads('hero');
         const cost=t=>{const up=off.y*V.back*V.low,out=Math.sqrt(Math.max(.1,far*far-up*up))*.92,sx=Math.sin(t),cz=Math.cos(t),q=2*Math.hypot(out,up)*Math.tan(camera.fov*Math.PI/360)*camera.aspect*V.aside*(side==='right'?1:-1),e=eyeAt.set(aim.x+sx*out+cz*q,aim.y+.25+up,aim.z+cz*out-sx*q);o.within?.(e);
           const b=Math.atan2(e.x-w[0],e.z-w[2]),C=[e.x,e.y,e.z];return Math.max(0,Math.abs(wrap(b-face))-1.1)*2+Math.max(0,.45-Math.abs(wrap(b-h)))*3+(o.seen(C,w)?0:3)+(o.seen(C,hero_)?0:1);};
         if((lookOut-=lag)<0){lookOut=.35;if(pickOf!==with_.id||cost(pickAt)>1){pickOf=with_.id;let least=cost(c);pickAt=c;for(let n=1;n<=10;n++)for(const t of [c+n*.3,c-n*.3]){const k_=cost(t)+n*.08+.2;if(k_<least){least=k_;pickAt=t;}}}}

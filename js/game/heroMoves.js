@@ -9,6 +9,7 @@ import { moveDir } from '../controls/moveKeys.js';
 import { status, HERO } from '../status/store.js';   // STATUS
 import { coop } from '../coop/state.js';   // CO-OP
 import { peace } from '../places/calm.js';   // TOWNCALM
+import { noSword } from './swordless.js';   // TESSSWORD
 import { G, afterBlow, aim, banner, beginUltimate, damageEnemy, enemies, engine, feelHit, hasAim, heroModel, marks, minions, moveTo, nightStep, player, refreshAim, souls, st, stones, tmpV, 
   quickDodge, toast, treeCombat, ultimateOf, visuals, learning } from './index.js';
 
@@ -38,7 +39,7 @@ const SLIDE=[.45,-.45,.85,-.85,1.22,-1.22];
 let heroSafe=null;
 export function heroFence(pp){if(walkable(pp.x,pp.z)){if(!heroSafe)heroSafe={x:pp.x,z:pp.z};else{heroSafe.x=pp.x;heroSafe.z=pp.z;}}else if(heroSafe&&!st.jump&&!G.open?.flying/* OPENCAM */){pp.x=heroSafe.x;pp.z=heroSafe.z;}}
 // Each ability runs by its effect type (data), not by its key, so any ability can sit on any key or class.
-export function cast(k,at){if(G.vale?.hands?.(k,at||facePoint()))return;/* LAND: hands full, so this throws it or puts it down */if(peace.on&&k!=='S')return;/* TOWNCALM: no weapons here */if(k==='R'&&nightStep())return;   // ULTIMATES: Nightfall, the key pressed again
+export function cast(k,at){if(G.vale?.hands?.(k,at||facePoint()))return;/* LAND: hands full, so this throws it or puts it down */if(peace.on&&k!=='S')return;/* TOWNCALM: no weapons here */if(G.fists&&k!=='S'){noSword();return;}/* TESSSWORD */if(k==='R'&&nightStep())return;   // ULTIMATES: Nightfall, the key pressed again
   if(!learning.allows(k))return;   // UNLOCK: not remembered yet
   if(st.dead||st.cd[k]>0||st.jump||st.frozen>0||st.gather>0)return;const a=G.kit[k];const fp=(at||facePoint()).clone();const ang=Math.atan2(fp.x-player.position.x,fp.z-player.position.z);const U=ultimateOf(a);
   if(U&&beginUltimate(k,a,U,fp,ang))return;   // ULTIMATES: the wind-up first; js/game/ultimates.js calls landAbility after it

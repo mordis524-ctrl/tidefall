@@ -23,11 +23,11 @@ import { VALE_BRAINS } from './valeBrains.js';
 import { RAIDER_FOES } from '../../data/raiders.js'; import { RAIDER_BRAINS } from './raiderBrains.js'; import { createHarpoons } from './harpoon.js'; import { heightOn } from '../lift.js'; import { valeScene } from './valeBodies.js';   // RAID:
 import { bloomTools } from './bloomLeft.js';   // BLOOM:
 import { WANDER_BRAINS } from './wanderBrains.js';   // PEACE: Bellwake's, who only fight back
-import { WANDER_FOES } from '../../data/wanderers.js';
+import { WANDER_FOES } from '../../data/wanderers.js'; import { DAY_FOES } from '../../data/dayOne/crabs.js'; import { DAY_BRAINS } from '../../evershore/dayOne/crabs.js';   // THREEDAYS
 import { NEW } from '../../data/newLooks.js';
 import { createTells } from './tells.js';   // BLOWS: clear blows for the camera behind the hero
 
-const BRAINS = { ...WILD, ...BLOOM_BRAINS, ...WANDER_BRAINS, ...VALE_BRAINS, ...RAIDER_BRAINS }, FOES = { ...REDMOON_FOES, ...BLOOM_FOES, ...WANDER_FOES, ...VALE_FOES, ...RAIDER_FOES }, OWN = { bloomland: BLOOM_FOES, bellwake: WANDER_FOES, newBellwake: NEW.villageRaid ? { ...VALE_FOES, ...RAIDER_FOES } : VALE_FOES, keepCrew: RAIDER_FOES /* KEEPCREW */ };   // BLOOM: PEACE: OWN = lands whose creatures are drawn once under the loading screen
+const BRAINS = { ...WILD, ...BLOOM_BRAINS, ...WANDER_BRAINS, ...VALE_BRAINS, ...RAIDER_BRAINS, ...DAY_BRAINS }, FOES = { ...REDMOON_FOES, ...BLOOM_FOES, ...WANDER_FOES, ...VALE_FOES, ...RAIDER_FOES, ...DAY_FOES }, OWN = { homeIsland: DAY_FOES, bloomland: BLOOM_FOES, bellwake: WANDER_FOES, newBellwake: NEW.villageRaid ? { ...VALE_FOES, ...RAIDER_FOES } : VALE_FOES, keepCrew: RAIDER_FOES /* KEEPCREW */ };   // BLOOM: PEACE: OWN = lands whose creatures are drawn once under the loading screen
 
 const harpoonSource = () => valeScene('harpooner').catch(() => null);   // RAID:
 const COLORS = { ink: '#1a1230', danger: '#ff5a4a', edge: '#ffd2a0', safe: '#4ad0b0', safeEdge: '#c9fff0' };   // the warning colors of the whole game
@@ -115,7 +115,7 @@ export function createWildFoes(env, { water = () => null, land = 'redmoon' } = {
     body: make, think, update, live, marks, left, W, ready: () => here, nudge(e, what) { rec(e).K.nudge?.(rec(e), what, W); },
     hear(e, state, a, foeOf) { if (a?.on != null) a.on = foeOf(a.on); apply(rec(e), state, a || {}); },
     // BLOOM: js/game/warmFight.js draws one of each under the loading screen, plain and in the paint of a status, so the first fire in a fight builds nothing
-    plain: () => bodiesOnce, waiting: () => !!OWN[land] && (!here || !I), warm() { if (!OWN[land]) return []; for (const k of ['leaf', 'chip', 'dust']) bits.spray(k, P.x, -50, P.z, 1, '#fff', { speed: 0, up: 0, pull: 0, life: 6 }); bits.update(0);/* one of each, deep under the ground: the first puff in a walk builds nothing */ const kinds = Object.keys(OWN[land]), one = kinds.map(k => body(k).root), two = kinds.map(k => body(k).root); I.tryOn(two, true); tried = two; two.t = 1.5; bodiesOnce = one; return [...one, ...two]; },
+    plain: () => bodiesOnce, waiting: () => !!OWN[land] && (!here || !I), warm() { if (!OWN[land]) return []; for (const k of ['leaf', 'chip', 'dust']) bits.spray(k, P.x, -50, P.z, 1, '#fff', { speed: 0, up: 0, pull: 0, life: 6, floor: -60 /* without it they came up to his feet and lay there for 6 seconds */ }); bits.update(0);/* one of each, deep under the ground: the first puff in a walk builds nothing */ const kinds = Object.keys(OWN[land]), one = kinds.map(k => body(k).root), two = kinds.map(k => body(k).root); I.tryOn(two, true); tried = two; two.t = 1.5; bodiesOnce = one; return [...one, ...two]; },
     pace() { let k = 1; for (const s of slows.values()) k *= 1 - s.share; return Math.max(.45, k); },
     clear() { for (const f of [...live.values()]) gone(f, false); for (const q of bows.splice(0)) { q.B.root.removeFromParent(); q.B.free(); } shoves.length = 0; slows.clear(); strange.clear(); left.clear(); marks.clear(); bits.clear(); shocks.clear(); pools.clear(); more?.clear(); W.harpoons?.clear(); tells?.clear(); },
   };

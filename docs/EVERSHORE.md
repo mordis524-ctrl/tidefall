@@ -46,11 +46,22 @@ Halfstorm in one piece, with a real saved hero: pier and opening, the island, th
 - **Waits, combat is being worked on:** Mistralune has only two moves in his first half and no plain blow, Brasscap has none either. His rule: every boss in the game needs a basic attack.
 - **Story mistake, not fixed:** in `hw.tess` she says she hid in the coal bin and they never got her, but in the attack the Hauler pulls her off the wall. To be rewritten with him.
 
+## Tess's sword (Dec 30, night, switch `tessSword`, OFF, waits for his yes)
+The owner's story: "Tess's sword" in the story document. **In one sentence:** his first sword breaks on the last blow against the Hauler, he has only his fists until Tess shapes a new one out of an ore from the sky, and only that sword cuts the chain on the Keep's door.
+- **Every word, place and number:** js/data/tessSword.js. **Rules:** js/tessSword/rules.js (`fists`, `waiting`, `has`). Remembered in `hero.story.done`: hoist.swordBroke, hoist.sword, hoist.chain, hoist.hankCell.
+- **The break:** `breaks()` in js/land/newvale/raid/index.js, the flying blade js/tessSword/snap.js. The beach no longer gives a sword.
+- **Fists:** always 1 damage, no skills (js/game/swordless.js, `G.fists`). Three punches out of the free move pack: assets/models/open/solar_fists.json, made by tools/blender-heroes/rig/solar_fists.py, played by js/openCamera/body.js.
+- **No other weapon before hers,** from the first step of the demo on: all six chests of Halfstorm stay shut, what a boss or a rare enemy would give waits in `hero.heldWeapons` and is in his Bag together with her sword, Marge sells none.
+- **The first night** (js/data/quests/hoist/sword.js): quiet supper with Hank's empty chair > Trudy, untouched > Tess at the cold forge, the ore beside her > dark, small taps > the sword, in his hand > Arlo in the morning > the Keep. The old evening is still in welcome.js. Hank was taken a week ago now, that mends the coal bin mistake.
+- **The sword:** "Tess's First" in violet and ice blue with a grain like wood, tools/atelier/arms/tess_sky.py.
+- **The chain:** js/tessSword/chain.js. **Hank in the Cells:** js/tessSword/hank.js. Whoever walks past his cell misses that talk, nothing gets stuck.
+- **Check:** `Q='?evershore&new=tessSword' node tools/evershore/path.mjs <folder>`. **Not done:** voices, the party after the rescue, Tess leaving. **Not in the demo, his word:** the fist rumor (docs/POLISH_LIST.md).
+
 ## Left before the demo (Dec 29, night; without voices and story)
 Made for the owner, he asked for it. Take a line out when it is done.
 **Must:**
 1. Souls in his new way: two at a time, called and not following, the soul board, memories. Nell first. Stonewords come out with it.
-2. Nolan's island: the beauty outside is done and on (`islandBeauty`, his yes, Dec 30). Left: the three days. The way from the title to it and from it to Halfstorm is built (`homeStart`, on since Dec 30).
+2. Nolan's island: the beauty outside is done and on (`islandBeauty`, his yes, Dec 30). Left: the three days (day one is built, off, `threeDays`, waits for his test). The way from the title to it and from it to Halfstorm is built (`homeStart`, on since Dec 30).
 3. The demo's own copy and link (step 4 below).
 4. He plays all of it once from start to finish.
 

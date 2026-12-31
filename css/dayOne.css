@@ -1,0 +1,14 @@
+/* DAY ONE (switch threeDays): eyelids, and the colors beside the rain barrel. Same glass as every window (css/tideglass.css) */
+.dayLid{position:fixed;left:-15%;right:-15%;height:64%;background:#02040a;z-index:58;pointer-events:none;transition:transform var(--t,.9s) cubic-bezier(.5,0,.3,1)}
+.dayLid.up{top:-3%;border-radius:0 0 50% 50%/0 0 34% 34%}.dayLid.low{bottom:-3%;border-radius:50% 50% 0 0/34% 34% 0 0}
+.dayLid.up.half{transform:translateY(-36%)}.dayLid.low.half{transform:translateY(36%)}.dayLid.up.open{transform:translateY(-115%)}.dayLid.low.open{transform:translateY(115%)}
+dialog.dayLook{position:fixed;inset:auto clamp(16px,3.4vw,64px) auto auto;top:50%;translate:0 -50%;margin:0;z-index:70;box-sizing:border-box;width:clamp(300px,27vw,460px);max-height:94vh;overflow:auto;padding:clamp(16px,2.6vh,30px) clamp(18px,1.7vw,32px);color:var(--tg-ink,#eafffb);border:1px solid var(--tg-edge,#b9fff366);border-radius:26px;background:var(--tg-glass-solid,#0d2a4f);box-shadow:var(--tg-shadow,0 24px 60px #0009);font:700 clamp(15px,1.7vh,19px)/1.3 Nunito,system-ui,sans-serif}
+.dayLook h2{margin:0 0 .3em;font:700 clamp(24px,3.6vh,38px)/1.05 Fraunces,Georgia,serif;color:#ffe08a;text-shadow:0 2px 0 #0a1d3d}
+.dayLook .lbl{margin:clamp(8px,1.5vh,16px) 0 clamp(5px,.8vh,9px);color:#b6f2e8}
+.daySw{display:flex;flex-wrap:wrap;gap:clamp(6px,.9vh,10px)}
+.daySw button{width:clamp(26px,3.5vh,38px);height:clamp(26px,3.5vh,38px);padding:0;border-radius:50%;border:2px solid #ffffff66;cursor:pointer;transition:transform .12s}
+.daySw button:hover{transform:scale(1.12)}.daySw button.on{border-color:#ffe08a;box-shadow:0 0 0 3px #ffe08a88;transform:scale(1.1)}
+.daySw button.own{background:repeating-linear-gradient(45deg,#e9dcc0 0 6px,#b99f78 6px 12px)}
+.dayGo{display:block;width:100%;margin-top:clamp(14px,2.4vh,26px);padding:.62em 1em;font:800 clamp(17px,2.2vh,24px)/1 Nunito,sans-serif;color:#2b1500;border-radius:99px;border:2px solid #fff2c4;background:linear-gradient(#ffe08a,#f0a33c);cursor:pointer;box-shadow:0 4px 0 #8a4a10}
+.dayGo:hover{filter:brightness(1.08)}.dayGo:focus-visible,.daySw button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+html.dayLooking :is(#qTrack,#top,#bottom,#tfMini,#toast,#banner,#padUse,#ocKeys,#ocMore){opacity:0!important;pointer-events:none!important}
