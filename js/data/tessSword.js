@@ -30,7 +30,7 @@ export const NOTES = {
 };
 
 // Hank in the middle of his cell: at = from its middle (m), face = toward the door
-export const HANK = { at: [1.75, .55], face: -2.2, view: 141, far: 2.8, head: 1.62, text: 'Talk to Hank' };
+export const HANK = { at: [2.15, 1.35], wide: .26, face: -2.2, view: 141, far: 2.8, head: 1.62, text: 'Talk to Hank' };
 
 // ---------- what they say. The owner reads every line before the switch goes on (docs/WRITING.md) ----------
 export const GATE = {          // out by the drawbridge, after the fight (the first two are his since Dec 29)

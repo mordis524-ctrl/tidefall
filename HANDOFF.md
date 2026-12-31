@@ -2,6 +2,15 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2026-12-30 (night) - Claude (Opus 5.6): Tess's sword, on main, OFF (`tessSword`)
+- **New:** his sword breaks on the last blow on the beach, only fists (three real punches, 1 damage, no skills, no other weapon) until Tess shapes a new one that night. Quiet supper, the ore, a violet sword, a chain on the Keep's door that only it cuts, Hank in his cell. docs/EVERSHORE.md "Tess's sword".
+- **Without the switch nothing changed** for players. Shared files touched in one or two places: combat.js, heroMoves.js, start.js, rarities.js, townCalm.js, bagUi.js, tradeRules.js, openCamera/fight.js, body.js, hands.js, town.js.
+- **His answers, Dec 30, 9:45 pm:** no skills and no other weapon before hers; the fist rumor is for before launch, not the demo.
+- **Checked by script:** the whole demo from New Hero to the thank-you, with the switch; without it up to the Keep. Three punches = 3 damage. Built too late on the beach: 0. No errors.
+- **Not checked:** a person, a real controller, real FPS, the sounds by ear.
+- **Scores (Claude alone, from still pictures):** 8.8, the punches 8.8, the chain 9.
+- **Next:** his yes to the lines and his test (docs/TEST_LINKS.md, top). Then the switch goes on in the demo (`ASKED`, js/data/evershore.js). After that, in a new chat: the party after the rescue, and Tess leaving.
+
 ## 2026-12-30 (night) - Claude (Opus 5.6): the soul board, steps 2 and 3: in the Bag, on main, OFF (`soulBoard`)
 - **New:** the Souls page of the Bag is the soul board. Two upgrades in every spot, memories back out for free only on his boat (a note before the first one), colors with a word (Magic, Attacker, Support, Protector, Ultimate), prices of its own for a soul or a spot, saved with the hero. All from his answers of Dec 30, 8:22 to 8:32 pm.
 - **Without the switch nothing changed.** Shared files, one line each: js/game/start.js, js/game/hubScreens.js, js/save.js, js/controls/pad.js, padRun.js.
@@ -273,9 +282,3 @@
 - **Not checked:** a person, a controller, real FPS, two players, two weapons at once.
 - **Next:** his test (top of docs/TEST_LINKS.md). Later: dyes for pants and boots, his idea of calling Mistralune "Mr. Lou", the sword on his back while exploring (Claude's idea).
 
-## 2026-12-29 (afternoon) - Claude (Opus 5.6): Hoist after the owner's second walk, on main, live in the demo
-- **His list, all in:** baskets end at open windows, the hillside in the west is solid with a hidden hollow and a chest behind it, docks one can walk on, the water just stops him, no launch at the red rope, doors open outside and shut once he is in. docs/HOIST.md, "After his second walk".
-- **Shared files changed:** js/openCamera/jump.js (`LIFT` for every land; `brink`, `bar` only where a land has them), js/land/heights.js (`dock`), js/game/heroMoves.js (`onDock`), js/house/doors.js, js/land/newvale/treasures.js (own list of chests).
-- **Checked by script:** hoistWalls by day and night (about 1,300 runs and jumps), hoistDoors, hoistBaskets, built too late 4, all from the Bag, as before.
-- **Not checked:** a person, a controller, real FPS.
-- **Next:** his walk (docs/TEST_LINKS.md). Later: tunnels under the village.

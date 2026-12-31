@@ -3,6 +3,14 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 
 The live game asks for the password first.
 
+## Tess's sword (Dec 30, night), newest
+Switch `tessSword`, off.
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **From the big raider on: the sword breaks, supper, Tess, the chain** | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&spot=raid&raid=grab&lvl=5&new=evershore,tessSword&noarrival&fps | 1. Did you notice the sword break? 2. Do the punches look right? 3. Did you always know where to go? 4. Is the chain fun to cut? 5. FPS? | 8.8 | |
+| **Hank in his cell** | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=6&new=evershore,tessSword&noarrival&gear=Tess's%20First&fps | After the Captain, behind the chapel. Do his lines work? | 8.8 | |
+| **The whole demo with it, a new hero** | https://mordis524-ctrl.github.io/tidefall/?evershore&new=tessSword&fps | Anything that got stuck? | works by script | |
+
 ## The soul board in the Bag (Dec 30, night), newest
 Switch `soulBoard`, off. Four souls, 24 memories, and you count as standing on your boat. Nothing you pick changes a fight yet. Press O, or open the Bag and press R1.
 | What | Link | Questions | Claude's score | His answer |
