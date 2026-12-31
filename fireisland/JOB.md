@@ -32,7 +32,7 @@ Sculpted by ChatGPT in Blender, zip sent by the owner Dec 30, 2026. Untouched (o
 | Curl14 | 6.5 | 8 | looks like a glove, the riskiest one |
 | Crown2, Crown4, Crown6 | 7 | 8 | look like jester hats: thinner rims and tips |
 | Tree13 / Tree5 / Tree8 | 7.5 / 6.5 / 6 | 8.5 | keep the trunks, replace the folded paper crowns with painted leaf cards (docs/LOOK_STANDARD.md) |
-| HeatFlower / Grass / Bush | 6.5 / 6 / 6 | 8 | same, leaf cards |
+| HeatFlower / Grass / Bush | 7.5 (new one) / 6 / 6 | 8 | same, leaf cards. **Flower: use `05_CoralGrove/HeatFlower/New/`** (ChatGPT's later version, saved Dec 30, 400 triangles, same size and picture). Its gold center is too plain and the back is bare |
 | StepsA, StepsB, StepsC | 7.5 | 8 | hard-edged paint patches. Every step is an object of its own |
 | Plate3, Plate4 | 7.5 | 8 | paint patches |
 | Bridge | 7.5 | 8 | cream paint under the beams by mistake |
