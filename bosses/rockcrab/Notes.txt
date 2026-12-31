@@ -1,0 +1,25 @@
+ROCK CRAB
+
+24,420 triangles across 43 rigid mesh objects
+5.96 m wide × 4.53 m deep × 3.60 m tall
+Blender uses meters, Z up, facing −Y. L and R are the crab’s own sides.
+Both files open standing. The GLB uses glTF’s standard Y-up conversion.
+One material with embedded 2048 × 2048 color and tangent-space normal maps.
+
+Boulder test
+The crab folds to 2.80 m. All parts stay present at full scale. The limbs
+tuck into the solid rock volume, so internal overlap is intentional.
+The Blender text “Folded pose reference.txt” lists the world transforms
+for this static check. There is no rig or animation.
+From 8 m behind, about 1.17 m of pale shell shows across the broken rim.
+
+My scores after three refinement rounds
+Outline     8.5/10   The rock has a wider overhang in profile than I wanted.
+Face        9.0/10   The angled lids and gold irises carry the scowl.
+Claws       8.5/10   The big palm still has a fairly regular plate pattern.
+Paint       8.0/10   The moss and stone have less brushwork than the drawing.
+Back        9.0/10   The pale shell is easy to pick out between the rocks.
+
+Next I’d vary the size of the stone plates on the big claw, give the base
+more weight in the folded side view, and paint broader broken highlights
+along the shell ridges and the edges of the moss.
