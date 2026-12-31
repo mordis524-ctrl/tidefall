@@ -5,7 +5,7 @@
 ## 2026-12-31 (12:30 am) - Claude (Opus 5.6): the soul board is ON, in the game and the demo (`soulBoard`)
 - **The owner's word, 12:10 am.** Back: `&old=soulBoard`. His test link no longer needs `&new=`: `?play&zone=homeIsland&lvl=5&soulTest`.
 - **Checked by script:** a new and an old demo save, closed and back, the old town, no errors.
-- **Known:** nobody can join yet, so players see "No souls yet". The old soul orbs still drop and still say "Soul Altar"; he was asked whether they go.
+- **Known:** nobody can join yet, so players see "No souls yet". The old soul orbs still drop and still say "Soul Altar"; he was told, not asked yet: the next chat asks whether they go.
 - **Next:** Nell joins on the road to Hoist and can be called in a fight: "Next" 3 in docs/SOUL_BOARD.md.
 
 ## 2026-12-31 (after midnight) - Claude (Opus 5.6): Nolan broader at the same height, on main, OFF (`sturdyNolan`), waits for his choice

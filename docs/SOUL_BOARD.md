@@ -61,7 +61,7 @@ The Bag's Souls page: the player sees every soul who has joined, picks two to ta
 
 ## Next
 1. **Done, Dec 31: it is on.** Until Nell can join (3), the page says "No souls yet".
-2. **The old Souls page (the altar) is gone, but the old soul orbs still drop** and their message still says "Put it on your Soul Altar in town: press O". What lies on an altar keeps its bonus and can't be changed. Switch them off (js/souls/souls.js) only after his answer, he was asked Dec 31: their bonuses go too.
+2. **The old Souls page (the altar) is gone, but the old soul orbs still drop** and their message still says "Put it on your Soul Altar in town: press O". What lies on an altar keeps its bonus and can't be changed. Switch them off (js/souls/souls.js) only after his yes, **the Nell chat asks him first thing**: their bonuses go too.
 3. **A chat of its own: Nell joins on the road to Hoist, and calling her in a fight.** `join(hero.soulBoard, 'nell')`, then `saveNow()`. The fight asks `upgraded(hero.soulBoard, 'nell', 'tide')`, both in js/soulBoard/rules.js.
 4. **Then memories to find:** `hero.soulBoard.memories += 1`.
 5. **His boat:** whoever builds it sets `hero.ownBoat = true` and `G.onOwnBoat = () => is he standing on it`.
