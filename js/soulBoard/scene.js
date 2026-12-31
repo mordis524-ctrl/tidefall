@@ -78,11 +78,11 @@ export async function createScene({ canvas, souls, base = '', high = false }) {
       let lo = 9, hi = -9; for (const o of l) { const q = reach(o); lo = Math.min(lo, q.lo); hi = Math.max(hi, q.hi); } const off = ((lo + hi) - (TOP + LOW)) / 2 * c.d * side; if (k < .25) c.y += off; else c.z -= off / Math.sin(c.p); }
     cam.position.copy(was.p); cam.rotation.copy(was.r); offset(); return c;
   }
-  let whole = null; const offset = () => { cam.setViewOffset(size[0], size[1], -now.ox * size[0], 0, size[0], size[1]); };
+  let whole = null, edge = null/* how far the outer souls reach */; const pan = { x: 0, z: 0 }/* what the zoomed picture looks at */, offset = () => { cam.setViewOffset(size[0], size[1], -now.ox * size[0], 0, size[0], size[1]); };
   function aim() {
-    whole ??= overall(); const o = list.get(mode.id);
+    if (!whole) { whole = overall(); const l = live(); edge = l.length ? [Math.min(...l.map(o => o.x)), Math.max(...l.map(o => o.x)), Math.min(...l.map(o => o.z)), Math.max(...l.map(o => o.z))] : null; } const o = list.get(mode.id);
     if (mode.close && o) { Object.assign(want, { x: o.x, z: o.z, y: -.13 - (o.tall - TALL) * .3, d: 8.7 + (o.tall - TALL) * 2, p: .125, ox: -.205 }); return; }
-    Object.assign(want, whole); if (o && mode.zoom > 0) { const near = { x: o.x, z: o.z + .3, y: .4, d: Math.min(whole.d, 15), p: Math.min(whole.p, .62), ox: 0 }; for (const k in near) want[k] = T.MathUtils.lerp(whole[k], near[k], mode.zoom); }
+    Object.assign(want, whole); if (o && mode.zoom > 0) { const near = { x: pan.x, z: pan.z + .3, y: .4, d: Math.min(whole.d, 15), p: Math.min(whole.p, .62), ox: 0 }; for (const k in near) want[k] = T.MathUtils.lerp(whole[k], near[k], mode.zoom); }
   }
   const api = {
     list, threads, cam, renderer: r, live, dot, now, want,
@@ -91,6 +91,9 @@ export async function createScene({ canvas, souls, base = '', high = false }) {
       for (const [id, o] of list) { const on = st.joined.includes(id); if (on !== o.on) { o.on = on; o.g.visible = on; whole = null; } const n = countOf(st, id); o.count = n; o.held = st.left === id ? 'left' : st.right === id ? 'right' : null; if (quiet && o.front > 1.5) { o.clear = o.next = CLEAR[n]; o.deepTo = DEEP[n]; if (first) o.deep = DEEP[n]; } }
       for (const t of threads) { const on = list.get(t.a).on && list.get(t.b).on; t.up.visible = t.low.visible = on && !t.wait; t.both = on && list.get(t.a).held && list.get(t.b).held; }
     },
+    // the zoomed picture looks at this soul        slide: it moves over the water by so many pixels, as far as there are souls, and says how many it really were
+    centre(id) { const o = list.get(id); if (o) { pan.x = o.x; pan.z = o.z; } },
+    slide(px, py) { if (!mode.zoom || mode.close || !edge || !(px || py)) return [0, 0]; const u = size[1] / (2 * Math.tan(FOV / 2 * Math.PI / 180) * want.d), v = u * Math.max(.3, Math.sin(want.p)), x = T.MathUtils.clamp(pan.x + px / u, edge[0], edge[1]), z = T.MathUtils.clamp(pan.z + py / v, edge[2], edge[3]), m = [(x - pan.x) * u, (z - pan.z) * v]; pan.x = x; pan.z = z; return m; },
     look(m) { Object.assign(mode, m); }, get mode() { return mode; }, snap() { aim(); Object.assign(now, want); },
     set night(v) { wantNight = v; }, set softness(v) { soft = v; }, nudge(v) { nudge = v; }, whole() { whole = null; },
     ring(x, z, w = 1) { let k = 0, old = -1; uRing.value.forEach((q, i) => { const a = q.w <= 0 ? 1e9 : q.z; if (a > old) { old = a; k = i; } }); uRing.value[k].set(x, z, 0, w); },

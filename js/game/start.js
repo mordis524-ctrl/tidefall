@@ -1,6 +1,7 @@
 // Builds the open world if this zone is one, starts the game (js/game/boot.js) and runs the frame loop.
 import { createAtlas } from '../map/atlas.js';
 import { graphics } from '../graphics/preferences.js';
+import { failedPage } from '../soulBoard/failed.js';   // SOULBOARD
 import { sendOne } from '../graphics/sendSoon.js';   // SPEED
 import { softBuild } from '../graphics/softBuild.js';   // SPEED
 import { say } from '../ui/say.js';   // SPEED
@@ -86,7 +87,7 @@ if(NEW.openCamera&&(ZONE.id==='bloomland'||ZONE.id==='newBellwake'/* NEWVALE */|
 if((NEW.soulDemo||NEW.evershore)&&!EDIT)(await import('../ui/controlsPage.js')).addControlsPage();   // CONTROLS: a page of its own in the pause menu
 if(NEW.newScreens&&G.open)G.screens=(await import('../screens/fightScreen.js')).createFightScreen({G,st,O:G.open,heroBar:GAME.heroBar,toast,menuOpen});   // SCREENS
 if(G.open)renderer.setOpaqueSort(drawOrder);   // SPEED: the ground last
-if(NEW.soulBoard&&!EDIT&&!EDITING&&!LAB)G.soulBoard=await(await import('../soulBoard/bagPage.js')).createBagPage({G,saveNow,close:()=>toggleInv(false),test:PARAMS.has('soulTest')}).catch(e=>{console.warn('The soul board could not be built, the old Souls page stays',e);return null;});   // SOULBOARD: two souls and their memories, in the Bag
+if(NEW.soulBoard&&!EDIT&&!EDITING&&!LAB)G.soulBoard=await import('../soulBoard/bagPage.js').then(m=>m.createBagPage({G,saveNow,close:()=>toggleInv(false),test:PARAMS.has('soulTest')})).catch(failedPage);   // SOULBOARD: two souls and their memories, in the Bag
 startGame();
 heroOnIsland.at=player.position;   // ISLAND: so tall things can open a view on the hero
 

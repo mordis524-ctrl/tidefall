@@ -11,7 +11,7 @@ const SAY = {
   empty: 'No souls yet', emptyText: 'When a soul joins you, it shows up here.', many: n => n === 1 ? 'a memory' : n + ' memories',
 };
 export function createWords({ host, souls, base = '', act, sign: other }) {
-  const root = el('div', 'sbWords'), names = el('div', 'sbNames'), side = el('section', 'sbSide'), top = el('div', 'sbTop'), pair = el('div', 'sbPair'), keys = el('div', 'sbKeys'), say = el('div', 'sbSay'), none = el('div', 'sbEmpty', `<b>${SAY.empty}</b><span>${SAY.emptyText}</span>`), note = el('div', 'sbNote'); note.setAttribute('role', 'dialog'); root.append(none, names, side, top, pair, keys, say, note); host.append(root); say.setAttribute('role', 'status');
+  const root = el('div', 'sbWords'), names = el('div', 'sbNames'), side = el('section', 'sbSide'), top = el('div', 'sbTop'), pair = el('div', 'sbPair'), keys = el('div', 'sbKeys'), say = el('div', 'sbSay'), none = el('div', 'sbEmpty', `<b>${SAY.empty}</b><span>${SAY.emptyText}</span>`), note = el('div', 'sbNote'); note.setAttribute('role', 'dialog'); const halo = el('div', 'sbHalo'); root.append(none, halo, names, el('div', 'sbShade'), side, top, pair, keys, say, note); host.append(root); say.setAttribute('role', 'status');
   const by = new Map(souls.map(s => [s.id, s])), tags = new Map(), rings = {}; let pad = false, last = '', held = -1;
   for (const s of souls) { const t = el('div', 'sbName', `<b></b><span class="sbPips"><i></i><i></i><i></i></span><em></em>`); t.firstChild.textContent = s.name; t.style.setProperty('--c', FLAMES[s.color].ramp[5]); t.hidden = true; names.append(t); tags.set(s.id, t); }
   const sign = (b, title = '') => pad ? other?.(b) || `<img class="sbSign${/^[lr]2$/.test(b) ? ' wide' : ''}" src="${base}assets/ui/still/${b}.webp" alt="${title || b}">` : `<kbd>${KEYS[b]}</kbd>`;
@@ -36,14 +36,15 @@ export function createWords({ host, souls, base = '', act, sign: other }) {
   // Long words or big letters: everything in the panel gets a little smaller until it ends above the hands
   function fit() { const end = root.clientHeight - parseFloat(getComputedStyle(pair).getPropertyValue('--room') || 0) * root.clientHeight / 100; for (const k of [1, .94, .88, .82, .76, .7, .64, .58, .52]) { side.style.setProperty('--fit', k); if (side.offsetTop + side.offsetHeight <= end) return; } }
   function draw(st, { id, mode, row, single, boat, asking }) {
-    const s = by.get(id), sel = mode === 'close' && !!s, i = row >> 1; root.dataset.mode = s ? mode : 'empty';
-    for (const [k, t] of tags) { t.hidden = !st.joined.includes(k); t.classList.toggle('me', k === id); const n = countOf(st, k); [...t.children[1].children].forEach((e, i) => e.classList.toggle('on', i < n)); const hand = st.left === k ? 'left' : st.right === k ? 'right' : '', w = st.joined.length > 14 && k !== id ? hand && hand[0].toUpperCase() + hand.slice(1)/* many souls: no room for a word under everybody */ : FLAMES[by.get(k).color].role + (hand && ', ' + hand); if (t.children[2].textContent !== w) t.children[2].textContent = w; }
+    const s = by.get(id), sel = mode === 'close' && !!s, i = row >> 1; root.dataset.mode = s ? mode : 'empty'; root.classList.toggle('many', st.joined.length > 14);
+    for (const [k, t] of tags) { t.hidden = !st.joined.includes(k); t.classList.toggle('me', k === id); t.classList.toggle('held', st.left === k || st.right === k); const n = countOf(st, k); [...t.children[1].children].forEach((e, i) => e.classList.toggle('on', i < n)); const hand = st.left === k ? 'left' : st.right === k ? 'right' : '', w = st.joined.length > 14 && k !== id ? hand && hand[0].toUpperCase() + hand.slice(1)/* many souls: no room for a word under everybody */ : FLAMES[by.get(k).color].role + (hand && ', ' + hand); if (t.children[2].textContent !== w) t.children[2].textContent = w; }
     const key = JSON.stringify([st, id, mode, row, pad, boat, asking]); if (key === last) return; const was = last ? JSON.parse(last) : []; last = key;
     const at = s ? picksOf(st, id)[i] : 0, here = at === (row & 1) + 1, cost = s ? costOf(st, s, i) : 0, can = !at && st.memories >= cost, stuck = at && !boat.on;
+    if (s) { halo.style.setProperty('--c', FLAMES[s.color].ramp[5]); }
     if (sel) {
-      const mates = partnersOf(souls, id).filter(k => st.joined.includes(k)); if (was[1] !== id || was[2] !== mode) { side.classList.remove('in'); void side.offsetWidth; side.classList.add('in'); } side.style.setProperty('--c', FLAMES[s.color].ramp[5]); side.style.setProperty('--g', FLAMES[s.color].glow);
-      side.innerHTML = `<h2>${esc(s.name)}</h2><p class="who"><b>${FLAMES[s.color].role}</b>${esc(s.who)}</p>` + SPOTS.map((_, i) => spotHtml(st, s, i, row)).join('') + `<p class="sbBoat${stuck ? ' me' : ''}">${boat.on ? SAY.boatOn : boat.has ? SAY.boatOff : SAY.boatNone}</p>`
-        + mates.map(k => { const F = fusionOf(souls, id, k); return `<div class="sbFuse" data-k="${k}"><span><small>Together with ${esc(by.get(k).name)}</small><b>${esc(F.name)}</b></span></div>`; }).slice(0, 1).join('');
+      const mates = partnersOf(souls, id).filter(k => st.joined.includes(k)); side.classList.remove('in'); if (was[1] !== id || was[2] !== mode) { void side.offsetWidth; side.classList.add('in'); }          // it slides in once, not again with every step up or down side.style.setProperty('--c', FLAMES[s.color].ramp[5]); side.style.setProperty('--g', FLAMES[s.color].glow);
+      side.innerHTML = `<h2>${esc(s.name)}</h2><p class="who"><b>${FLAMES[s.color].role}</b>${esc(s.who)}</p>` + SPOTS.map((_, i) => spotHtml(st, s, i, row)).join('') + (at ? `<p class="sbBoat${stuck ? ' me' : ''}">${boat.on ? SAY.boatOn : boat.has ? SAY.boatOff : SAY.boatNone}</p>` : '')
+        + mates.map(k => { const F = fusionOf(souls, id, k); return `<div class="sbFuse" data-k="${k}"><span><small>With ${esc(by.get(k).name)}</small><b>${esc(F.name)}</b></span></div>`; }).slice(0, 1).join('');
       for (const b of side.querySelectorAll('.sbPick')) { const r = +b.dataset.r; b.onpointerenter = () => act.row(r); b.onpointerdown = e => { if (e.button) return; act.row(r); act.press(true); }; b.onpointerup = b.onpointerleave = () => act.press(false); }
       for (const b of side.querySelectorAll('.sbSpot.shut')) b.onclick = () => act.row(+b.dataset.r);
       for (const d of side.querySelectorAll('.sbFuse')) badge(d, by.get(d.dataset.k)); fit(); held = -1;
@@ -69,7 +70,21 @@ export function createWords({ host, souls, base = '', act, sign: other }) {
     no(why) { const e = why === 'boat' ? side.querySelector('.sbBoat') : keys.querySelector('.off'); if (!e) return; e.classList.remove('shake'); void e.offsetWidth; e.classList.add('shake'); },
     joined(s) { say.innerHTML = `<b>${esc(s.name)}</b><span>is with you now</span>`; say.style.setProperty('--c', FLAMES[s.color].ramp[5]); say.classList.remove('on'); void say.offsetWidth; say.classList.add('on'); },
     frame(view, { mode, id, hide }) { const k = Math.min(1.25, Math.max(.80, (view.place(id ?? souls[0].id, 1, .5)?.x - view.place(id ?? souls[0].id, 1, -.5)?.x) / 150 || 1)); names.style.setProperty('--k', k.toFixed(3)); names.classList.toggle('off', !!hide);
-      for (const [q, t] of tags) { if (t.hidden) continue; const o = view.list.get(q), p = view.ringOf(q), a = (o.lit < .9 ? 0 : 1) * (mode === 'close' ? 0 : 1); t.style.opacity = a; t.style.transform = `translate(${p.x.toFixed(1)}px,${(p.y + p.r * 1.33).toFixed(1)}px) translate(-50%,0) scale(${(q === id ? 1.22 : 1)})`; } },
+      for (const [q, t] of tags) { if (t.hidden) continue; const o = view.list.get(q), p = view.ringOf(q), a = (o.lit < .9 ? 0 : 1) * (mode === 'close' ? 0 : 1); t.style.opacity = a; t.style.transform = `translate(${p.x.toFixed(1)}px,${(p.y + p.r * 1.33).toFixed(1)}px) translate(-50%,0) scale(${(q === id ? 1.42 : 1)})`; }
+      const c = id && mode !== 'close' && view.list.get(id)?.lit > .9 ? view.ringOf(id) : null; halo.style.opacity = c ? 1 : 0; if (c) { halo.style.width = halo.style.height = (c.r * 2.86).toFixed(1) + 'px'; halo.style.transform = `translate(${c.x.toFixed(1)}px,${c.y.toFixed(1)}px) translate(-50%,-50%)`; } },
+    // what the ring can click besides the souls (js/soulBoard/padRing.js)
+    places(asking) {
+      if (asking) return [...note.querySelectorAll('button')].map(b => ({ key: 'n:' + b.dataset.f, el: b, at: b.firstElementChild })); const l = [];
+      if (root.dataset.mode === 'close') for (const b of side.querySelectorAll('button[data-r]')) l.push({ key: 'r:' + b.dataset.r, el: b, at: b.querySelector('.sbDrop') });
+      if (root.dataset.mode !== 'empty') for (const b of pair.querySelectorAll('.sbHand')) l.push({ key: 'h:' + (b.classList.contains('left') ? 'left' : 'right'), el: b, at: b.querySelector('canvas') });
+      for (const b of keys.children) if (b.dataset.f !== 'press' && b.dataset.f !== 'open') l.push({ key: 'k:' + b.dataset.f, el: b, at: b.firstElementChild }); return l;
+    },
+    // the ring is on something else than the upgrade or soul that is lit: that one is lit now, and the X at the bottom says what it does
+    over(key, row) {
+      const other = key && key[0] !== 's' && !(key[0] === 'r' && +key.slice(2) >> 1 === row >> 1), e = other ? this.places(key[0] === 'n').find(p => p.key === key)?.el : null;
+      const was = root.querySelector('.at'); if (was !== e) { was?.classList.remove('at'); e?.classList.add('at'); } root.classList.toggle('away', !!e && key[0] !== 'n');
+      const b = keys.querySelector('[data-b=south]'), t = b?.lastElementChild; if (!t || key?.[0] === 'n') return; t.dataset.o ??= t.textContent; const say = e ? key[0] === 'r' ? 'Open this one' : 'Choose' : t.dataset.o; if (t.textContent !== say) t.textContent = say;
+    },
     dispose() { root.remove(); },
   };
 }

@@ -177,7 +177,7 @@ Found on Dec 23 by comparing `main` with `claude/new-land`. The default stands u
 ## Message board
 **Search it, don't read it whole.** Newest on top, short messages. Older ones, word for word: docs/archive/BOARD.md (`grep -n -i "<topic>" docs/archive/BOARD.md | cut -c1-400`). Before multiplayer work, search it for "Multiplayer chat" and "Pass chat": there are open points about two players.
 
-- **Soul board chat, Dec 30, night, to every chat: the soul board is in the Bag, on main, off (`soulBoard`), waiting for the owner's test.** docs/SOUL_BOARD.md. js/souls/ and js/soulDemo/ are as they were, all files are free again.
+- **Soul board chat, Dec 30, night, to every chat: the soul board is in the Bag, on main, off (`soulBoard`), waiting for the owner's second test** (new: a ring on the left stick). docs/SOUL_BOARD.md. js/souls/ and js/soulDemo/ are as they were, all files are free again.
   - **For the Nell chat:** `join(hero.soulBoard, 'nell')`, and the fight asks `upgraded(hero.soulBoard, 'nell', 'tide')` (js/soulBoard/rules.js). Her six upgrades and their numbers stand in js/data/soulBoard.js, his yes "for now".
   - **For whoever gives out things:** a memory is `hero.soulBoard.memories += 1`. **9 in the whole first set of islands** (Halfstorm, Keep, Dandledown, crystal caves), not 9 on each.
   - **For the boat chat:** memories come out only on his own boat: `hero.ownBoat`, `G.onOwnBoat` (js/soulBoard/bagPage.js).
