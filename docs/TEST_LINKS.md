@@ -3,6 +3,15 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 
 The live game asks for the password first.
 
+## Day one on Nolan's island (Dec 30, late night), newest
+Switch `threeDays`, off. The first link is the real thing: New Hero, saved between the steps. The others jump into the middle and save nothing.
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **The whole day** | https://mordis524-ctrl.github.io/tidefall/?evershore&new=threeDays&fps | 1. Did you always know where to go? 2. Is the first fight clear and fun? 3. How does the evening at the fire feel? 4. FPS? | 8.5 | |
+| The first fight | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&new=threeDays&fps&day=sword | | | |
+| The fish and the thief | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&new=threeDays&fps&day=fish | | | |
+| The fire | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&new=threeDays&fps&day=back | | | |
+
 ## The soul board in the Bag (Dec 30, night), newest
 Switch `soulBoard`, off. Four souls, 24 memories, and you count as standing on your boat. Nothing you pick changes a fight yet. Press O, or open the Bag and press R1.
 | What | Link | Questions | Claude's score | His answer |

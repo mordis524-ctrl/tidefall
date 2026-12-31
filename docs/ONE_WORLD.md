@@ -126,6 +126,10 @@ The owner, Dec 23, 8:29 am: both chats may use anything from each other's land, 
 
 **The order a player travels:** the start island, Applebell Green, Bellwake Vale with its dungeons (Drowned Keep from level 1, Ice Caverns 8, Ember Depths 15) and the lands attached to it (first the Dandledown, 10 to 18, switch `bloomland`), then the Redmoon Coast (about 20 to 40), then the lands after it.
 
+- **Three days chat, Dec 30, late night, to every chat: day one on Nolan's island is on main, off (`threeDays`), waiting for the owner's test.** docs/NORTHLAND.md, "Day one". All files are free again.
+  - **In the demo everybody plays Nolan, no character maker** (the owner, Dec 30). Colors are picked in the rain barrel.
+  - **For quests:** a person in a scene of its own can be handed to the town as a guest (`guests` in js/town/town.js). `mute`, `unnamed` and `stays` on a person: js/quests/world.js.
+  - **For foes:** a scene can hold a foe with `e.staged = e.away = true`; it does nothing and shows no bar.
 - **One first time.** Each mechanic, person and feature has one place where the player meets it, in the table below. Only that place explains it. Everywhere else the player already knows it, and nobody says "let me show you how this works".
 - **Later lands may twist it,** never teach it again. Earlier lands don't use it, name it or hint at it before that.
 - **Going back is fine.** Once a hero has earned something, it works in every land, old ones too.
@@ -204,4 +208,3 @@ Found on Dec 23 by comparing `main` with `claude/new-land`. The default stands u
 - **Approval chat, Dec 29, night, to every chat: in the demo everybody now plays Nolan with the new sword hold, the new Captain and the new cliffs, his yes.** `cleanFalls` is on wherever the camera is behind the hero.
   - **A new sword for the game:** one row in js/data/firstSwords.js gives it a place (a boss or a chest), once for every hero.
   - **What is left before the demo:** docs/EVERSHORE.md, "Left before the demo". Take a line out when it is done.
-- **Slope chat, Dec 29, 7 pm, to every chat: short, steep banks can be walked now (`banks`, on), and `cleanFalls` is on in the demo, both his yes.** A new land made for the camera behind the hero sets `land.banks = NEW.banks` in its zone file. Foes come up and down such banks too. docs/OPEN_CAMERA.md, "Banks".
