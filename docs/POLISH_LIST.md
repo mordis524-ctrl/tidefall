@@ -14,6 +14,10 @@ Scores are from a scorer who had not seen the builder's score, from still pictur
   - **Where:** `SLASH` in tools/blender-heroes/rig/solar_pack.py. A pose that lets the forearm roll less fixes it, a softer limit only hides it. Keep the slash he likes: laid back over the shoulder, high right to low left, no spin of the sword in his fist.
   - **Then for everybody:** run it again for each hero who got these moves, so the fix reaches them all.
 
+## FUN EXTRAS FOR BEFORE LAUNCH (the owner's word, not in the demo)
+
+- [ ] **The fist rumor** (the owner, Dec 30, 9:46 pm: "a fun little thing before we launch game"). Whoever beats Brasscap with only his fists, before he has Tess's new sword, starts a rumor. Only a few lines on each island, and the story gets bigger every time. The people telling it don't realize they are talking to him. It fits a deed in js/data/fame.js. Lines go to the owner first (docs/WRITING.md).
+
 ## In the game, under 9
 
 | What | Score | What holds it back | First fix | Switch |
