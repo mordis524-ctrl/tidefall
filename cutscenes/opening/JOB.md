@@ -1,5 +1,5 @@
 # The opening movie of Evershore (Google Flow, started Dec 29, 2026)
-**State: shots 1 to 7 are done and he likes them. Shot 7, the sunrise: he said yes on Dec 30, 9:56 pm. 47.1 s together. Shots 5 to 7 have sound (flood_sound.py, sunrise_sound.py), 1 to 4 are silent so far. Next: shot 8, the unknown island with something as big as a mountain in the mist (picture prompt first).** He makes pictures and clips in Flow on his phone, Claude writes the prompts, cuts, repairs and adds the effects. Nothing is in the game yet.
+**State: shots 1 to 8 are done and he likes them. Shot 8, the giant: he said yes on Dec 30, 10:38 pm. 55.0 s together. Shots 5 to 8 have sound (flood_sound.py, sunrise_sound.py, giant_sound.py), 1 to 4 are silent so far. Next: shot 9, the dark ruin with one beam of light on a treasure (made here from one still picture, picture prompt first).** He makes pictures and clips in Flow on his phone, Claude writes the prompts, cuts, repairs and adds the effects. Nothing is in the game yet.
 
 `evershore-opening-so-far.mp4` is the cut. `bash build.sh` puts it together again, `bash build.sh fx` also makes the parts with effects again. Tested. New shots go in at the end of build.sh.
 
@@ -22,7 +22,7 @@ Never mention or show islands in the sky: the first one is a surprise.
 | 5 | The meteor falls and hits | And during his attack ... a million islands. | Flow, gets faster, sparks, shake, flash, ends white: meteor.py | done, 10 |
 | 6 | Out of the white: the broken land, the sea pours in, mist, then calm islands | First nobody talks, only water. Then, over the many islands (from 32.8 s): People call that night the Tidefall. | Flow, one picture as Start, one video: flood.py, flood_sound.py | done, 9.5, he said yes |
 | 7 | Sunrise, islands to the horizon | But that wasn't the end of the world ... a world of its own. | No credits, one painting: sunrise.py, sunrise_sound.py | done, 9.5, he said yes |
-| 8 | An unknown island, something as big as a mountain walks in the mist | Some of them have never even been on a map ... as big as mountains, | Flow, 1 video | open |
+| 8 | An unknown island: three peaks over the mist, a heavy step, the mist tears open, the mountain is a walking giant | Some of them have never even been on a map (peaks only) ... There are creatures out there as big as mountains, (from the first step on, 49.65 s) | Flow, one picture as Start, one video: giant.py, giant_sound.py | done, 9.5, he said yes |
 | 9 | A dark ruin, one beam of light on a treasure | and treasures people have died trying to find. | Try it from one still picture here | open |
 | 10 | A ship with full sails heads for an island one can't make out yet | You never know ... something new. | Flow, 1 video | open |
 | 11 | Low over the sea to the home island with the broken lighthouse | And it's out there right now ... see it all. | Out of the real game: `tools/speed/harness.mjs`, zone `homeIsland` | open |
@@ -57,3 +57,13 @@ After that: the voice, sound (water, wind, the roar and the boom, Flow's own sou
 - The light on the water: noise in perspective, short and flat. With tall ripples it looked like white blobs.
 - The last picture is pictures/7_sunrise_end.png. The water sound fades out in the last half second of shot 7. If water goes on in shot 8, start it under that fade, as sunrise_sound.py does.
 - Still open: the voice, the music (it picks up in shot 7), the sound for shots 1 to 4.
+
+## The giant (shot 8), how it was made
+- 8.5 s. pictures/8_giant_flow.png is his picture from Flow (he made two, this is the better one). The giant looked too close and too sharp, so giant_picture.py pushed him far away with haze and mist: pictures/8_giant_start.png. That was the Start picture for the video.
+- clips/8_giant.mp4, made once, as it came from Flow an 8.5. Shape, legs and walk are right, the camera never moves. Wrong in it: curly cartoon puffs after the steps, birds that cross his face or melt on his body.
+- giant.py: slow until the first foot lands (picture 57), then as it came. `python3 giant.py look 0 90 100 204` writes test pictures to /tmp/w. The full render takes about 3 minutes.
+- The mist is a layer of its own: behind the cliffs, the forest and the birds (mask from the clip itself), in front of him. Its color comes from the sky of the picture with the giant filled out. Its shapes are round heaps with soft creases, lit from the upper right. Plain noise looked flat and empty.
+- First only the peaks look out. After the step the mist opens in this order: front leg, neck, head last. Just fading the head in looked like a ghost.
+- Steps at 3.17, 6.96 and 7.5 s of the shot: a small bump of the camera, mist pushed outward, leaves shake, sound. The steps also have middle tones, for the phone.
+- It blends over the last 0.6 s of shot 7. The sound fades out in the last half second, so shot 9 can start in silence or under that fade.
+- The giant is calm, not evil. Three peaks, two branch horns, golden eye, long tail. If he ever comes into the game, this is his look.
