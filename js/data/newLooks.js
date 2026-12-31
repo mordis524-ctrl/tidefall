@@ -15,7 +15,7 @@ export const NEW = {
   nolan: false,         // NOLAN, the main hero, in the Warrior's place (docs/NOLAN.md). Not in nearAll. In the demo since Dec 29, his yes (ASKED in js/data/evershore.js). Elsewhere: &new=nearAll,packHits,lowBlade,nolan
   noEcho: true,         // NO ECHO (the owner, Dec 29: "a weird echo around him when he's moving"): the soft contact shade no longer draws ghost edges around whoever stands close to the camera (js/graphics/post.js). Before: &old=noEcho
   castLook: false,      // CAST LOOK: Nell's paint on Nolan and Minnow, no ink line; Nolan 1.83 m with bigger eyes and bolder brows (js/looks/castPaint.js, castFace.js, numbers js/data/castLook.js, docs/CAST_LOOK.md). Not in nearAll. In the demo since Dec 29, his yes. Elsewhere: &new=nolan,castLook. ?castShow in Hoist = the three in a row, before and after
-  sturdyNolan: false,   // STURDY: Nolan broader at the same height (js/looks/sturdy.js, numbers `sturdy` in js/data/castLook.js, docs/CAST_LOOK.md). Needs castLook. Not in nearAll. Waits for the owner: &new=nolan,castLook,sturdyNolan. ?sturdyShow = the key 9 goes through old, broader, broadest on the Nolan one plays
+  sturdyNolan: true,    // on by the owner's word (Dec 31, 5:09 pm: "2 looks better"). STURDY: Nolan broader at the same height, wherever he wears castLook (js/looks/sturdy.js, numbers `sturdy` in js/data/castLook.js, docs/CAST_LOOK.md). Before: &old=sturdyNolan. ?sturdyShow = the key 9 goes back and forth
   sturdyShow: false,    // STURDY: only by ?sturdyShow, never by itself
   newTownsmen: false,   // NEW TOWNSMEN: four townspeople out of the owner's Meshy townsman (Dec 29) stand beside Nolan and Nell in Hoist (js/looks/townShow.js, js/data/packPeople.js townsman2, docs/PACKS.md). Only there, and nobody of the village changes. Waits for the owner: &new=...,newTownsmen
   newTownswomen: false, // NEW TOWNSWOMEN: four women out of the owner's Meshy townswoman (Dec 29) between them in the same row (js/looks/townShow.js, js/data/packPeople.js townswoman, docs/PACKS.md). Turns newTownsmen on. Waits for the owner: &new=...,newTownswomen
@@ -205,7 +205,7 @@ export const NEW = {
   if (NEW.newTownswomen) NEW.newTownsmen = true;   // NEW TOWNSWOMEN: the same row, with the women in it
   if (NEW.newTownsmen && P.get('zone') !== 'hoist') NEW.newTownsmen = NEW.newTownswomen = false; if (NEW.newTownsmen) NEW.castLook = NEW.nolan = true;   // NEW TOWNSMEN: only in Hoist, beside Nolan with his new look
   if (P.has('castShow') && P.get('zone') === 'hoist') NEW.castShow = NEW.castLook = NEW.nolan = true;   // CAST LOOK: the row to compare
-  if (P.has('sturdyShow')) NEW.sturdyShow = NEW.sturdyNolan = true; if (NEW.sturdyNolan) NEW.castLook = NEW.nolan = true;   // STURDY
+  if (P.has('sturdyShow')) NEW.sturdyShow = NEW.sturdyNolan = NEW.castLook = NEW.nolan = true;   // STURDY
   if (NEW.nolan) NEW.openCamera = NEW.nearWarrior = true;   // NOLAN: he moves like the Warrior of that camera
   if (NEW.villageHomes || NEW.playerBoat || NEW.tavernRoom) NEW.newBellwake = true;   // HOMES, OWNBOAT
   if (NEW.lightRoom) NEW.homeIsland = true;   // LIGHTROOM

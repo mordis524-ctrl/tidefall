@@ -12,12 +12,6 @@ Switch `nellCall`, off. Keyboard: 3 = Healing Wave, 4 = Tidal Surge. Controller:
 | **All upgrades to pick (press O), then fight** | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=6&new=evershore,nellCall&noarrival&soulTest&spot=meadow&fps | 1. Do you feel each upgrade? 2. Is anything too strong? | 8.5 | |
 | **In the Keep** | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=6&new=evershore,nellCall&soulTest&room=3&fps | Is the big wave okay in a narrow hall? | 8.5 | |
 
-## Nolan's broader body (Dec 31, after midnight)
-Switch `sturdyNolan`, off.
-| What | Link | Questions | Claude's score | His answer |
-|---|---|---|---|---|
-| **The key 9 goes through three bodies:** old, a bit broader, broader still | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=6&new=nearAll,packHits,lowBlade,newBellwake,swordHold,softCliffs,giantSwings&noarrival&gear=Hook&fps&sturdyShow | 1. Which body, old, 1 or 2? 2. Does he feel like the hero now, close up and from far away? | body 1: 7.5, body 2: 8.5 | |
-
 ## Tess's sword (Dec 30, night), newest
 Switch `tessSword`, off.
 | What | Link | Questions | Claude's score | His answer |

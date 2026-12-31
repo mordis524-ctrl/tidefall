@@ -11,11 +11,7 @@ export const CAST = {
     heroNolan: {
       height: 1.83, head: 1.07,          // he was 1.75. head = his head bone, on top of that
       // STURDY (switch `sturdyNolan`): broader at the same height, js/looks/sturdy.js. trunk = [wide, deep] of each part of his body, the arms and legs move apart with chest and hips. limbs = how much thicker, [at its beginning, at its end]
-      sturdy: {
-        trunk: { Hips: [1.04, 1.04], Spine: [1.04, 1.04], Spine1: [1.06, 1.06], Spine2: [1.08, 1.07] },
-        limbs: { Arm: [1.08, 1.08], ForeArm: [1.08, 1.03], UpLeg: [1.05, 1.05], Leg: [1.05, 1.03] },
-      },
-      sturdyMore: {          // the stronger one, only in the test (?sturdyShow). The one the owner doesn't take goes
+      sturdy: {          // the broader of two, the owner's pick, Dec 31, 5:09 pm
         trunk: { Hips: [1.08, 1.07], Spine: [1.08, 1.07], Spine1: [1.12, 1.10], Spine2: [1.15, 1.12] },
         limbs: { Arm: [1.17, 1.17], ForeArm: [1.17, 1.05], UpLeg: [1.12, 1.12], Leg: [1.12, 1.06] },
       },

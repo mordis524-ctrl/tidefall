@@ -2,6 +2,12 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2026-12-31 (evening) - Claude (Opus 5.6): Nolan's broader body is ON (`sturdyNolan`), game and demo
+- **His word, 5:09 pm:** body 2. Chest 15%, arms 17%, legs 12% broader, same height, face, hands. Before: `&old=sturdyNolan`. docs/CAST_LOOK.md.
+- **Checked by script:** on in the demo and on the home island, other heroes as before, no errors. **Not checked:** real FPS, every weapon's grip, the Bag's picture.
+- **Open:** is the camera too far away? Compared with four games, docs/CAST_LOOK.md. Claude's advice 6.5 m instead of 8. Nothing changed, he tries it in Settings first.
+- **Next:** his number for the camera. Then the fishing scene of day one: docs/NORTHLAND.md, "His first test"; his go for the 26 Meshy credits (at most 39) is still open.
+
 ## 2026-12-31 (afternoon) - Claude (Opus 5.6): Nell joins and comes when he calls, on main, OFF (`nellCall`), waits for his test
 - **New:** she sits on her old rowboat beside the road to Hoist. The owner's five lines, she flies to him as a flame, his pop-up, then she is on the soul board. In a fight: Healing Wave (left on the cross, 3), Tidal Surge (L1, 4), a soaked sword, a splash on his third hit. All her upgrades count, also the third row. docs/SOUL_CALL.md.
 - **ON since his yes:** the old soul orbs, boss tokens and altar bonuses are gone (`noOldSouls`).
@@ -16,15 +22,6 @@
 - **Checked by script:** a new and an old demo save, closed and back, the old town, no errors.
 - **Known:** nobody can join yet, so players see "No souls yet". The old soul orbs still drop and still say "Soul Altar"; he was told, not asked yet: the next chat asks whether they go.
 - **Next:** Nell joins on the road to Hoist and can be called in a fight: "Next" 3 in docs/SOUL_BOARD.md.
-
-## 2026-12-31 (after midnight) - Claude (Opus 5.6): Nolan broader at the same height, on main, OFF (`sturdyNolan`), waits for his choice
-- **New:** two broader bodies for Nolan. Body 1: chest and arms 8%, legs 5%. Body 2: chest 15%, arms 17%, legs 12%. Height, face, hands, feet and clothes as before.
-- **Where:** js/looks/sturdy.js, numbers in js/data/castLook.js, docs/CAST_LOOK.md "Broader at the same height". Test: `?sturdyShow`, the key 9 (docs/TEST_LINKS.md, top).
-- **Without the switch nothing changed.**
-- **Checked by script:** old, 1 and 2 in runs, jumps, dodges and fights with the Claymore: nothing new goes through him, a little less hair in the collar. Built too late: 0. No errors.
-- **Not checked:** a person, real FPS, a controller, every weapon's grip, the Bag's picture.
-- **My scores:** body 1 7.5 (hardly seen from the game's camera), body 2 8.5.
-- **Next:** he picks. Then the numbers go in and the switch goes on in the demo. **After that the fishing scene** of day one: plan and findings in docs/NORTHLAND.md, "His first test"; no Meshy credits spent yet, his go for the 26 (at most 39) is still open.
 
 ## 2026-12-31 (after midnight) - Claude (Opus 5.6): the soul board has a third row of upgrades, on main, still OFF (`soulBoard`)
 - **New:** every upgrade leads to one more, a few to two; room for 7 circles on each power; prices 2, 3, 4 (a full soul = 15); numbers on everything that deals damage, heals or blocks. From his third test, 11:40 pm.

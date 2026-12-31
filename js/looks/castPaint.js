@@ -29,7 +29,7 @@ export function castPaint(m, who) {
   };
 }
 export function castModel(def, key) {
-  const W = CAST.people[key], S = def.scene; S.traverse(o => { if (!o.isMesh) return; castPaint(o.material, key); if (W.face && o.isSkinnedMesh) reshape(o, W.face); if (NEW.sturdyNolan && W.sturdy && o.isSkinnedMesh) makeSturdy(o, NEW.sturdyShow ? [W.sturdy, W.sturdyMore] : [W.sturdy]); });
+  const W = CAST.people[key], S = def.scene; S.traverse(o => { if (!o.isMesh) return; castPaint(o.material, key); if (W.face && o.isSkinnedMesh) reshape(o, W.face); if (NEW.sturdyNolan && W.sturdy && o.isSkinnedMesh) makeSturdy(o, [W.sturdy]); });
   if (W.head) S.getObjectByName('mixamorigHead').scale.setScalar(W.head);
 }
 // what changes about a model before its file is asked for

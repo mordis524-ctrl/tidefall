@@ -7,13 +7,15 @@
 - **Checked by script:** nothing through him in runs, jumps, dodges and hits (hair at most 4.2 cm at the inside of the collar in hard hits, was 3.8), hand closes on Hook and Warhammer, dyes and hair colors, Minnow at her fire, built too late 4 with and without. **Not checked:** a person, real FPS, cutscenes, the Bag's picture by eye.
 - **Weak:** at her fire Minnow's arms stand out less against the pale sand without the line. Weapons in the hand keep their ink line.
 
-## Broader at the same height (`sturdyNolan`, off, waits for his choice, Dec 31)
-The owner, Dec 30, 11:41 pm: does Nolan feel too small in our world, smaller and not as thick as the Warrior? Compared on the home island, in Hoist and in an open fighting area: his height is right (1.83 m, the Warrior 1.91), he is narrow (shoulder joints 39 cm apart, the Warrior 42, and the armor on top of that).
-- **How:** js/looks/sturdy.js, once at loading, no new file and no new skeleton. Hands, feet, neck, head, hair and height stay as they are. Numbers: `sturdy` (body 1) and `sturdyMore` (body 2) in js/data/castLook.js.
-- **Body 1:** chest 8%, arms 8%, legs 5% (what he said yes to). Hardly seen from the game's camera. **Body 2:** chest 15%, arms 17%, legs 12%, shoulder joints 45 cm. Claude's pick.
-- **Test:** `?sturdyShow` in any land, the key 9.
-- **Checked by script,** all three bodies with the Claymore, running, jumping, dodging, fighting: nothing new goes through him, hair in the collar 2.5 cm at worst with body 2 (3.7 before). Built too late: 0. **Not checked:** a person, real FPS, every weapon's grip, the Bag's picture.
-- **When he has chosen:** his numbers into `sturdy`, `sturdyMore` out, `sturdyNolan: true` in ASKED (js/data/evershore.js).
+## Broader at the same height (`sturdyNolan`, ON since Dec 31, 5:09 pm, the owner: "I definitely think 2 looks better")
+His question, Dec 30, 11:41 pm: does Nolan feel too small in our world? His height is right (1.83 m, the Warrior 1.91), he was narrow (shoulder joints 39 cm apart, the Warrior 42, and armor on top).
+- **Now:** chest 15%, arms 17%, legs 12% broader, shoulder joints 45 cm. Hands, feet, neck, head, hair and height as before. It works wherever he wears `castLook`, so in the demo.
+- **How:** js/looks/sturdy.js, once at loading, no new file and no new skeleton. Numbers: `sturdy` in js/data/castLook.js. Before: `&old=sturdyNolan`; back and forth with the key 9: `?sturdyShow`.
+- **Checked by script** with the Claymore, running, jumping, dodging, fighting: nothing new goes through him, hair in the collar 2.5 cm at worst (3.7 before). Built too late: 0. **Not checked:** real FPS, every weapon's grip, the Bag's picture.
+
+## Is the camera too far away? (his question, Dec 31; nothing changed yet, waits for his number)
+How tall the hero stands, as a share of the screen's height, measured on pictures of real play: **ours 23% (8 m, fights 9.2 m), Zelda Breath of the Wild 23%, Xenoblade 3 about 38% (camera low), Tales of Arise about 40% (camera low, feet cut off), Amalur 59%** (players ask for a way to zoom out). One or two pictures each, so rough. Looking up from low, ours comes closer too (`lowNear`).
+- **Claude's advice:** 6.5 m instead of 8 (27%), fights 7.5 m. He tries it in Settings, "Camera distance". Then `CAMERA.far` in js/data/openCamera.js, and look at `steps` and the big bosses.
 
 ## What was found first
 The owner: Nell looks fantastic, Nolan doesn't quite feel like the same cast, Minnow looks roughest. He doesn't want to remake Nolan if it can be helped.
