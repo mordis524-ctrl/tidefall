@@ -5,6 +5,7 @@ const H = await get('js/data/quests/hoist/index.js'), A = await get('js/data/tow
 for (const s of H.SCENES) for (const l of s.lines || []) if (l.who !== 'hero') out.push([s.id, l.who, l.text]);
 for (const p of [...A.PEOPLE, ...B.PEOPLE]) for (const l of p.lines || []) out.push(['line', p.id, l.text || l]);
 { const { TESS: T } = await get('js/data/evershore.js'); for (const t of [...T.scene, T.after]) out.push(['ev.tess', 'tess', t]); }
+{ const S = await get('js/data/tessSword.js'); for (const [k, who] of [['GATE', 'tess'], ['PATTY', 'patty'], ['TESS', 'tess'], ['DONE', 'tess'], ['CELL', 'hank']]) for (const t of S[k].scene ? [...S[k].scene, S[k].after] : S[k]) out.push(['sword.' + k, who, t]); for (const l of S.HOME) out.push(['sword.HOME', l.who, l.text]); out.push(['sword.ARLO', 'arlo', S.ARLO], ['sword.WAITS', 'tess', S.TESS_WAITS]); }
 const RULES = [
   ['chopped', t => { const s = t.split(/(?<=[.!?…])\s+/).filter(Boolean), short = s.map(x => x.split(/\s+/).length < 5); let run = 0; for (const x of short) { run = x ? run + 1 : 0; if (run > 1) return true; } return s.length > 2 && short.filter(Boolean).length / s.length >= .5; }],
   ['ends on a punch line', t => { const s = t.split(/(?<=[.!?…])\s+/); return s.length > 2 && s.at(-1).split(/\s+/).length <= 5 && !/\?$/.test(s.at(-1)); }],
