@@ -1,0 +1,39 @@
+# Nell joins, and comes when he calls (switch `nellCall`, OFF, waits for the owner)
+
+His go: Dec 31, 2:56 pm. **Play:** `?evershore&new=nellCall`, New Hero. All links: docs/TEST_LINKS.md, top. Without the switch nothing of it loads.
+
+**In one sentence:** Nell sits on her old upside-down rowboat beside the road to Hoist, he is the first one who sees her, she goes along with him, and in a fight she comes out of nowhere, does one big thing and is gone.
+
+## How it plays
+- **The first line in the corner of Halfstorm leads to her** (step `nell` in js/evershore/quests.js). A soul flame in her color floats over her head. Whoever walks past her can come back any time.
+- **The talk:** the owner's five lines and his pop-up, letter for letter (js/data/nellCall.js `SCENE`, `POPUP`). The second page of the pop-up (which button does what), the line in the corner and the line in the journal are Claude's, he hasn't read them yet.
+- **Everybody is Nolan now** in the demo with this switch: no name, no character maker (his word, Dec 30). He says "I'm Nolan".
+- She gets up, turns into light and flies to him. Then she is on the soul board, left side.
+
+## In a fight
+| | Controller | Keyboard | What |
+|---|---|---|---|
+| Healing Wave | left on the cross | 3 | she sweeps her oar at his side, a green wave, 15%, every 20 s. When he is full she keeps it. **Once in a fight she comes by herself,** when he is under 30% |
+| Tidal Surge | L1 | 4 | her flame must be full. He lifts his sword, she jumps in front of him, it goes quiet, the sea runs. Nothing hits him meanwhile. Then his sword is soaked for 6 s and every third hit throws a small wave |
+| Splash | | | his third hit throws small enemies up where they stand |
+- L1 and left on the cross were free, **no old button moved.** Settings, "Your buttons" has both. L1 was kept for the butterfly.
+- Her flame fills from his hits, abilities and late dodges (`FILL`): about 40 hits, two to three camps. It stays full through doors.
+- **She never fights alone, nobody can hit her, and enemies never go for her.** Her damage counts as his, never crits, sets no stones off.
+- **Percent = of a normal sword hit** (st.dmg, his basic attack), from js/data/soulBoard.js. Never write such a number twice.
+- **All of her upgrades work,** the third row too: `powersOf` in js/nellCall/rules.js. Check: `node tools/souls/call-rules.mjs`.
+
+## Files
+js/data/nellCall.js: places, words, seconds, meters, buttons. js/nellCall/: index.js (when), rules.js (pure), spirit.js (her body on hills), water.js (waves and hits), hud.js, popup.js, flame.js, meet.js (the boat, the talk). css/nellCall.css.
+- **On hills:** her body, oar and cape stand in one group the lift leaves alone (`userData.tfLand`), at true heights. The waves hang in one group in the middle of the scene, so js/land/lift.js lays every corner on its own ground.
+- **Everywhere he fights:** Halfstorm, the attack, the Keep. Not in Hoist and not on his island.
+- `O.fight.pop(enemy, high, seconds)` (js/openCamera/fight.js) throws somebody up. `G.nell.guard`, `.more`, `.safe` in js/game/combat.js.
+- Sitting is new in js/soulDemo/soulBody.js (`sit`, `seat`): only her legs are folded, the rest moves as in her idle.
+
+## The next soul
+Everything is Nell's for now. Shared already: the flame over a head, the pop-up, the meter. When the second one comes: one entry each for powers, buttons on R1 and another cross, and the fused ultimate (`fusionOf` in js/soulBoard/rules.js).
+
+## The old souls are gone (switch `noOldSouls`, ON, his yes, Dec 31)
+No soul orbs, no boss tokens, no bonus from an altar. What a hero owned stays in his save. Back: `&old=noOldSouls`.
+
+## Not done
+Voices (her five lines, "Get behind me!", "Not yet!", the pop-up). Memories to find, so on a real hero the upgrades can't be bought yet. Minnow running ahead (she isn't in the demo). The second soul and fused ultimates.
