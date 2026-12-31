@@ -80,6 +80,7 @@ To see it: `?evershore&new=threeDays`, New Hero. One step alone: `?play&zone=hom
   - **The crab** plays idle for lift, slam and stuck, only its claw is turned by code. Its file has an attack nobody uses.
   - **Color splotch behind the jacket in the barrel:** the lining's color doesn't reach the whole lining, patches at the collar keep the old gold.
   - **Not found yet:** the echo around Minnow (`noEcho` is on, so it is something else) and why Nolan looks rougher here than elsewhere (light, close cameras or the poses). Compare in moving pictures, not single ones.
+  - **The way he wants it (Dec 30, 11:29 pm):** in films a copy of the person that can be moved freely, every joint. So: a body for films with controls for hands, feet, hips, spine, head, eyes and fingers, and real recorded movement under it. Not a ragdoll: that is a body without muscles. Movement can come from the Meshy connector (library, 3 credits each; from words, 10 and 3 more), put onto OUR skeletons; he does nothing on Meshy's site. One scene first, the fishing, then he looks.
   - **The check script only looks whether things happen.** How they move was never looked at: judge every scene frame by frame before he gets it again.
 - **Weak:** the wreck is made of planks and the little fishing boat, it could be a real model one day. The first crab is the beach crab made bigger.
 
