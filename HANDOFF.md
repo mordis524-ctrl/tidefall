@@ -10,6 +10,7 @@
 - **Not checked:** a person, real FPS, a controller, every weapon's grip, the Bag's picture.
 - **My scores:** body 1 7.5 (hardly seen from the game's camera), body 2 8.5.
 - **Next:** he picks. Then the numbers go in and the switch goes on in the demo. **After that the fishing scene** of day one: plan and findings in docs/NORTHLAND.md, "His first test"; no Meshy credits spent yet, his go for the 26 (at most 39) is still open.
+
 ## 2026-12-31 (after midnight) - Claude (Opus 5.6): the soul board has a third row of upgrades, on main, still OFF (`soulBoard`)
 - **New:** every upgrade leads to one more, a few to two; room for 7 circles on each power; prices 2, 3, 4 (a full soul = 15); numbers on everything that deals damage, heals or blocks. From his third test, 11:40 pm.
 - **For the fight:** `upgraded(board, 'nell', 'drag')` and `numbersOf('nell', 'rough')` in js/soulBoard/rules.js. The save has `last` beside `filled`.
