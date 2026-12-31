@@ -1,5 +1,5 @@
 # The opening movie of Evershore (Google Flow, started Dec 29, 2026)
-**State: shots 1 to 5 are done and he likes them. Shot 6, the flood, was cut on Dec 30, 9 pm (sent to him, he has not said yes or no yet). 36.1 s together. Only shot 6 has sound so far. Next: shot 7, the sunrise.** He makes pictures and clips in Flow on his phone, Claude writes the prompts, cuts, repairs and adds the effects. Nothing is in the game yet.
+**State: shots 1 to 5 are done and he likes them. Shot 6, the flood, was cut on Dec 30, 9 pm (sent to him, he has not said yes or no yet). 36.1 s together. Shots 5 and 6 have sound (flood_sound.py makes both in one piece), 1 to 4 are silent so far. Next: shot 7, the sunrise.** He makes pictures and clips in Flow on his phone, Claude writes the prompts, cuts, repairs and adds the effects. Nothing is in the game yet.
 
 `evershore-opening-so-far.mp4` is the cut. `bash build.sh` puts it together again, `bash build.sh fx` also makes the parts with effects again. Tested. New shots go in at the end of build.sh.
 
@@ -46,3 +46,4 @@ After that: the voice, sound (water, wind, the roar and the boom, Flow's own sou
 - flood.py uses only 0.2 to about 4.4 s (1.2 to 1.4 times as fast) and the last picture. The flat steam gets soft edges and painted light, it grows into a wall of mist, the mist covers the jump and opens on the islands.
 - What did not work: filling in behind the steam with inpaint (gray smears), puffs with hard folds (looked like crumpled rock).
 - The teal roofs count as water by their color: they are left out by hand in flood.py, or they wobble.
+- His note, Dec 30, 9:05 pm: "not bad", but the boom came after the hit. It sat at the start of shot 6. Now it is on the flash of the hit in shot 5 (25.63 s). A hit always needs middle tones too: he listens on his phone, which can't play the deep ones.
