@@ -62,7 +62,7 @@ Built one day at a time, behind a switch that is off (`threeDays`), and he plays
 | | Camp | Minnow makes the necklace. They go look for food |
 | | The cove [-50, -9] | The big rock crab stands up, they fight it together. The cove is his yes too, the older idea had it beside the camp |
 | | Big beach, dusk | Wendell's boat comes and takes them to Halfstorm. The stand-in boat and its line go (`homeStart`) |
-- **Missing:** the big rock crab has no model yet. Minnow (assets/models/minnow.glb, `castLook`) and small crabs are there.
+- **The big rock crab:** his body is done (Dec 30), his fight is not: docs/ROCKCRAB.md. Minnow (assets/models/minnow.glb, `castLook`) and small crabs are there.
 
 ## Day one (`threeDays`, off, waits for his test)
 To see it: `?evershore&new=threeDays`, New Hero. One step alone: `?play&zone=homeIsland&lvl=1&evershore&new=threeDays&day=<step>`.
