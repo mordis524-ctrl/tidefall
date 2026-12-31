@@ -34,7 +34,7 @@ After that: the voice, sound (water, wind, the roar and the boom, Flow's own sou
 
 **The voice:** Imogen on ElevenLabs, the British one, picked by him (Dec 29, 11:42 pm). Record sentence by sentence, never the whole text in one go. **All ten lines are recorded and paid for** (Dec 29, he likes all but "People call that night the Tidefall", she gets too quiet there; he wants to hear it with the film first). They are in his ElevenLabs flow `bWjSCvaOTiknrKzl1mQa`, one box per line. Don't record them again.
 - **They are saved now** (Dec 31, 2026): voice/1.mp3 to 10.mp3, in the order of the words. The list of all lines is voice/LINES.md.
-- **Rule for every new line, any character:** save it here in the same chat that records it, right away, one file per line, and add it to LINES.md. Later chats can't get a link to old recordings. If he doesn't like a take, take it out.
+- **Rule for every new line, any character:** save it here once he has heard it, in the same chat that recorded it. "Yes", "save" or anything other than "redo it" means save. "Redo it" means don't save that take. If he moves on or the chat wraps up without a word about a line, save it anyway and mark it "no verdict yet". One file per line, and add it to LINES.md. Later chats can't get a link to old recordings.
 - **Next:** `python3 voice.py evershore-opening-so-far.mp4 out.mp4`. Every line has its time in there, all get the same loudness (that may already save the quiet one), sea and wind step back while she talks. Tested with stand-in sounds only: listen to every line against its picture.
 
 ## How he works

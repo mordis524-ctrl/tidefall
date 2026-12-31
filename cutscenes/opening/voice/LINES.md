@@ -1,5 +1,5 @@
 # Recorded voice lines, the opening
-One file per line. Add every new line right when it is recorded.
+One file per line. Add every new line once he has heard it, unless he says "redo it". The full rule is in ../JOB.md.
 
 | File | Who | Words | His verdict |
 |---|---|---|---|
