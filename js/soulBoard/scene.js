@@ -18,7 +18,7 @@ function ramps() {
   const t = new T.DataTexture(d, n, NAMES.length); t.colorSpace = T.SRGBColorSpace; t.magFilter = T.LinearFilter; t.minFilter = T.LinearFilter; t.needsUpdate = true; return t;
 }
 
-export async function createScene({ canvas, souls, base = '' }) {
+export async function createScene({ canvas, souls, base = '', high = false }) {
   const r = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); r.toneMapping = T.NoToneMapping; r.setClearColor(0x02060b, 1);
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(FOV, 16 / 9, .1, 400), tl = new T.TextureLoader(), pic = async (u, srgb, pre) => { const t = await tl.loadAsync(base + u); t.premultiplyAlpha = !!pre; t.colorSpace = srgb ? T.SRGBColorSpace : T.NoColorSpace; t.anisotropy = 4; return t; };
   const uTime = { value: 0 }, uRing = { value: Array.from({ length: RINGS }, () => new T.Vector4(0, 0, 0, 0)) }, uEye = { value: V() }, shared = { uTime, uRing, uEye, uCalm: { value: 1 } };
@@ -71,7 +71,7 @@ export async function createScene({ canvas, souls, base = '' }) {
     // how steep one looks down: just enough that nobody stands in front of anybody else
     let need = 0; for (const a of l) for (const b of l) { const dz = b.z - a.z; if (dz > .4) need = Math.max(need, Math.min(.86, 2.12 / dz) * (1 - T.MathUtils.smoothstep(Math.abs(a.x - b.x), 1.5, 2.3))); }
     const pitch = Math.max(.15, Math.asin(need)), k = T.MathUtils.smoothstep(pitch, .15, .75), c = { x: (x0 + x1) / 2, z: (z0 + z1) / 2, y: T.MathUtils.lerp(-.12, .55, k), d: 9, p: pitch, ox: 0 }, was = { p: cam.position.clone(), r: cam.rotation.clone() };
-    cam.clearViewOffset(); cam.updateProjectionMatrix(); const A = size[0] / size[1], TOP = .80, LOW = -.72, side = Math.tan(FOV / 2 * Math.PI / 180);
+    cam.clearViewOffset(); cam.updateProjectionMatrix(); const A = size[0] / size[1], TOP = high ? .66 : .80/* high: the Bag's row of pages stands over it */, LOW = -.72, side = Math.tan(FOV / 2 * Math.PI / 180);
     // how much of the picture somebody takes: the flame above, below it the name, the drops and the hand; seen across the water, also half the person
     const reach = o => { const [x, y] = project(o.x, FLOAT, o.z), w = project(o.x + RING * (.5 + .09 * k), FLOAT, o.z)[0] - x, body = project(o.x, -1.85, o.z)[1]; return { x: Math.abs(x) + w, hi: y + w * A * 1.18, lo: Math.min(y - w * A * .84 - .15, k < .25 ? body : 9) }; };
     for (let turn = 0; turn < 7; turn++) { let a = 5, b = 90; for (let i = 0; i < 16; i++) { c.d = (a + b) / 2; pose(c); let x = 0, hi = -9, lo = 9; for (const o of l) { const q = reach(o); x = Math.max(x, q.x); hi = Math.max(hi, q.hi); lo = Math.min(lo, q.lo); } x > .95 || hi - lo > TOP - LOW ? a = c.d : b = c.d; } c.d = b; pose(c);
@@ -125,7 +125,7 @@ export async function createScene({ canvas, souls, base = '' }) {
     dispose() { for (const o of list.values()) { for (const m of [o.mb, o.mp, o.mf]) { for (const u of [m.uniforms.uMap, m.uniforms.uBump, m.uniforms.uFace]) u?.value?.dispose(); m.dispose(); } } for (const t of threads) { t.up.geometry.dispose(); t.up.material.dispose(); t.low.material.dispose(); } flat.dispose(); disc.dispose(); tri.dispose(); for (const c of [sparks, drops]) { c.dg.dispose(); c.dm.dispose(); } water.material.dispose(); flameTex.dispose(); dropTex.dispose(); ramp.dispose(); r.dispose(); },
   };
   // Everything is built and every picture is on the graphics card before anybody sees it.
-  for (const o of list.values()) o.g.visible = true; for (const t of threads) t.up.visible = t.low.visible = true; pose(now); r.compile(scene, cam); for (const o of list.values()) for (const u of [o.mb.uniforms.uMap, o.mb.uniforms.uBump, o.mf.uniforms.uFace]) r.initTexture(u.value); r.initTexture(flameTex); r.initTexture(ramp);
+  for (const o of list.values()) o.g.visible = true; for (const t of threads) t.up.visible = t.low.visible = true; pose(now); r.compile(scene, cam); for (const o of list.values()) for (const u of [o.mb.uniforms.uMap, o.mb.uniforms.uBump, o.mf.uniforms.uFace]) r.initTexture(u.value); r.initTexture(flameTex); r.initTexture(ramp); r.render(scene, cam);          // one real picture, so that the first one he sees doesn't wait for anything
   for (const o of list.values()) o.g.visible = false; for (const t of threads) t.up.visible = t.low.visible = false;
   return api;
 }

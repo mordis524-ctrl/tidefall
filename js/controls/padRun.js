@@ -66,6 +66,7 @@ function tick() {
   // full screen may only follow a click or a key in some browsers: then say so
   if (s.hit.south && menu.cur?.matches?.('#setFull,#pFull')) fullT = .7; if (fullT > 0 && (fullT -= dt) <= 0 && !document.fullscreenElement && /off|^Full/.test(menu.cur?.textContent || '')) menu.say(WORDS.full, 5);
   const w = menu.window();
+  if (w?.root === '#inv.open' && PAD_KEEP.page) { menu.rest(); setStick(null); game?.idle(); PAD_KEEP.page(s); return; }          // SOULBOARD: a page of the Bag that reads the buttons itself
   if (w && !w.soft) { setStick(null); game?.idle(); menu.step(w, s, dt, now, game?.scene); wordsT = Math.min(wordsT, s.any || s.step ? 0 : wordsT); return; }
   if (w && (!game || game.quiet())) menu.soft(w, s); else menu.rest();
   if (game) game.step(s, dt); else if (s.any) key('Enter');

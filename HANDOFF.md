@@ -2,6 +2,14 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2026-12-30 (night) - Claude (Opus 5.6): the soul board, steps 2 and 3: in the Bag, on main, OFF (`soulBoard`)
+- **New:** the Souls page of the Bag is the soul board. Two upgrades in every spot, memories back out for free only on his boat (a note before the first one), colors with a word (Magic, Attacker, Support, Protector, Ultimate), prices of its own for a soul or a spot, saved with the hero. All from his answers of Dec 30, 8:22 to 8:32 pm.
+- **Without the switch nothing changed.** Shared files, one line each: js/game/start.js, js/game/hubScreens.js, js/save.js, js/controls/pad.js, padRun.js.
+- **Checked by script:** keys, mouse, a pretend controller, old saves with and without the switch, big letters, 4 window shapes, built too late 0, no errors. **Not checked:** a person, a real controller, real FPS, the sounds by ear, tools/speed/adblock.mjs (its package isn't here).
+- **My score:** 9.
+- **What isn't there:** a soul to get, memories to find, Nell's powers in a fight. The picks change nothing yet.
+- **Next:** his test (docs/TEST_LINKS.md, top), then a new chat for Nell: "Next" in docs/SOUL_BOARD.md.
+
 ## 2026-12-30 (evening) - Claude (Opus 5.6): ChatGPT's 51 fire island pieces checked and saved, nothing in the game changed
 - **Where:** branch `originals`, folder fireisland/, untouched. **Read fireisland/JOB.md first:** score of each piece, what to clean, what not to use.
 - **Pack: 7.** 16 ready with small fixes (Ship in Glass 9, the town pieces, Flame Bud, props), 25 to clean up (Great Wave 7.5, curls, arches, crowns, trees, plants, steps, shore), 10 not to use (lava, rivers, cliffs, two rocks, vine): Claude makes the lava and the cliffs in the game.
@@ -271,30 +279,3 @@
 - **Checked by script:** hoistWalls by day and night (about 1,300 runs and jumps), hoistDoors, hoistBaskets, built too late 4, all from the Bag, as before.
 - **Not checked:** a person, a controller, real FPS.
 - **Next:** his walk (docs/TEST_LINKS.md). Later: tunnels under the village.
-
-## 2026-12-29 (evening) - Claude (Opus 5.6): both forms of the rainbow portal boss, models only, on main
-- **His go:** Job 1 of bosses/rainbow-unicorn/JOB.md (branch `originals`): light copies, bones, moves, test page. No fight, nothing in the game uses them yet.
-- **In:** assets/models/blender/bosses/razzmatazz.glb (30,455 triangles and a gum bubble of its own, 2.9 MB) and unwrapped.glb (31,760, 3.6 MB). 70 bones, the same names in both, 16 loose wheels each, 11 moves each, the demon's jaw opens. Made in Blender, no Meshy credits.
-- **Repaired:** pink specks gone, clean golden eyes, all rainbow on the demon burnt to ember, glow map, smoother gum and drips.
-- **Page:** rainbow-boss-test.html, code js/boss/rainbow/testPage.js. How they were made: tools/atelier/rainbow/README.md.
-- **Checked by script:** every move in pictures, every button, no errors, loops close, no skate under the floor.
-- **Not checked:** a person, real FPS, the game's own light.
-- **Weak:** the demon's left feeler is grown into his mane and moves less than the right one; his neck creases when the head tips over 70 degrees.
-- **Next:** his look at the page, then Job 2 (fight, arena change) in a new chat. The prompt is at the end of JOB.md.
-
-## 2026-12-29 (evening) - Claude (Opus 5.6): no more glitches after a jump (`cleanFalls`, off)
-- **The landing at the lamp** was mended by the home island chat meanwhile, theirs is in. New: the island's walking test looks for a drawn floor under every spot of the lighthouse and jumps at its rails.
-- **Jumps, in every land:** he no longer gets pulled to the next free spot. He steps aside, climbs up to .8 m, stands on rocks and walls, slides down steep ones, or falls clean. docs/OPEN_CAMERA.md, "Clean landings".
-- **Checked by script:** 260 jumps at edges each on the home island, Halfstorm and the village: pulled 0 (before 170, 125, 166), forced 0. The new Keep: 200 jumps, 0, its falls test passes. Every way on the island on foot.
-- **Not checked:** a person, a controller, real FPS, Redmoon. In the Dandledown only about 85 jumps, a title stopped the script.
-- **Weak:** no dodge or abilities while standing on a rock; from a rock one may reach a ledge one couldn't before.
-- **Next:** his test (top of docs/TEST_LINKS.md). Yes = `cleanFalls` into `nearAll` and `ASKED`. The island's beauty (step 2) is another chat's job.
-
-## 2026-12-29 (late afternoon) - Claude (Opus 5.6): the demo after his playtest, six fixes, on main, live
-- **His go: everything but combat.** The way into the village after the beach fight (line, star in the gate, also for a stuck save), the open ends of all three bridges, a lighter Bag, boss names from 55 m with skulls that stay by the head, no victory tune over a stoneword's own sound. docs/EVERSHORE.md, "After his playtest (Dec 29, midday)".
-- **On since 3:33 pm, his yes:** Tess by the drawbridge (`tessAtGate`). A real demo is now meant for next week.
-- **Checked by script:** the demo from the beach fight to Tess at the forge, no errors; a stuck save; all three bridges in pictures; Bag cards with four long texts at three word sizes; all five stonewords.
-- **Not checked:** a person, a controller, real FPS.
-- **Found, not fixed:** tools/screens/still.mjs says dragging the weapon in his hand into a full list doesn't take it off, also without this work. `hw.tess` contradicts the attack (coal bin).
-- **Next:** his playtest. When combat is settled: a plain blow for Mistralune, Brasscap and every other boss without one.
-

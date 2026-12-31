@@ -3,6 +3,12 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 
 The live game asks for the password first.
 
+## The soul board in the Bag (Dec 30, night), newest
+Switch `soulBoard`, off. Four souls, 24 memories, and you count as standing on your boat. Nothing you pick changes a fight yet. Press O, or open the Bag and press R1.
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **Put memories in, take them out, pick two souls** | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=5&new=soulBoard&soulTest&fps | 1. Is it clear that you pick one of two? 2. Are the words big enough? 3. Is the note about the boat clear? 4. Does it feel good on the controller? 5. FPS? | 9 | |
+
 ## The soul board, the look (Dec 30, midday)
 A page of its own, no password. J = a soul joins, M = 6 memories more. `&fps` shows the FPS.
 | What | Link | Questions | Claude's score | His answer |
