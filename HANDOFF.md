@@ -2,6 +2,13 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2026-12-30 (evening) - Claude (Opus 5.6): ChatGPT's 51 fire island pieces checked and saved, nothing in the game changed
+- **Where:** branch `originals`, folder fireisland/, untouched. **Read fireisland/JOB.md first:** score of each piece, what to clean, what not to use.
+- **Pack: 7.** 16 ready with small fixes (Ship in Glass 9, the town pieces, Flame Bud, props), 25 to clean up (Great Wave 7.5, curls, arches, crowns, trees, plants, steps, shore), 10 not to use (lava, rivers, cliffs, two rocks, vine): Claude makes the lava and the cliffs in the game.
+- **Checked:** from all sides beside Nolan, and set up like the boat picture: from the boat it works. No holes, one shared picture. **Not checked:** the game's own light.
+- **Missing:** homes and a dock.
+- **Decided by him:** Claude cleans up and builds the island when its turn comes. **Next:** nothing now. Then: a plan, his go, the Great Wave group first.
+
 ## 2026-12-30 (midday) - Claude (Opus 5.6): the soul board, step 1: the look, on a test page only
 - **New:** a page to click through with 1, 3, 12 and 40 souls: flames on black water, the person under it clearer with every memory, threads between partners, a soul joining (a star falls), a memory going in. docs/SOUL_BOARD.md. Folder js/soulBoard/, data js/data/soulBoard.js, pictures from our own models.
 - **Nothing in the game leads to it, nothing in the game was changed.**
