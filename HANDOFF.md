@@ -2,6 +2,15 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2026-12-31 (after midnight) - Claude (Opus 5.6): the soul board has a third row of upgrades, on main, still OFF (`soulBoard`)
+- **New:** every upgrade leads to one more, a few to two; room for 7 circles on each power; prices 2, 3, 4 (a full soul = 15); numbers on everything that deals damage, heals or blocks. From his third test, 11:40 pm.
+- **For the fight:** `upgraded(board, 'nell', 'drag')` and `numbersOf('nell', 'rough')` in js/soulBoard/rules.js. The save has `last` beside `filled`.
+- **New pictures:** 24 marbles more in assets/icons/soul/ (tools/soulBoard/marbles.py).
+- **Changed:** memories in the first set of islands about 15, not 9 (his yes).
+- **Checked by script:** bag.mjs, save.mjs, built too late 0, letters at 150 %. **Not checked:** a person, a real controller, real FPS. **No number was tried in a fight yet.**
+- **My score:** 9.
+- **Next:** his fourth test (docs/TEST_LINKS.md, top), then "Next" in docs/SOUL_BOARD.md.
+
 ## 2026-12-30 (midnight) - Claude (Opus 5.6): the marble library is here, 36 of them are the symbols on the soul board, on main, still OFF (`soulBoard`)
 - **New:** assets/icons/soul/, a marble for every power and upgrade of the four souls, in glass of the soul's color, 256 pixels, 560 KB together. In use since his yes, 11:38 pm: `icon: 'soul/splash_blue'` in js/data/soulBoard.js. Which one for which power: docs/SOUL_BOARD.md, "The symbols".
 - **All 150:** branch `originals`, ui/marbles/, read JOB.md there first. Any of them in blue, red, green, white or gold glass: tools/soulBoard/marbles.py, no Blender needed.
@@ -282,10 +291,3 @@
 - **What he saw:** he nearly vanishes while he drags a two-handed sword. The dust he leaves behind drifts past the camera, and a puff right beside the camera was drawn as wide as the whole picture, pale and shining by itself.
 - **Fixed** (js/looks/drag.js, js/data/drag.js): a puff has a largest size, is darker and shorter, and fades away once it is well in front of him. Smaller sparks. Check: `node tools/heroes/drag-check.mjs`, close behind him: 41 before, 0 now. The dust is faint, `DRAG.dust.opacity` makes it stronger.
 - **Not checked:** a person, real FPS.
-
-## 2026-12-29 (evening) - Claude (Opus 5.6): the skull over a boss's health bar, on main, live for everybody
-- **His go.** The skull stands beside the name with his whole jaw above the bar; the bar covered it before. A little smaller (1.4 instead of 1.6 letters high), and he grows less in the "no longer too strong" moment, so he stays on the screen. Name and bar did not move. js/marks/marks.js, `CSS`.
-- **Checked:** pictures of all 16 bar skins in the running game at 1920 x 1080, all three colors. The skulls that float by the heads (55 m) were not touched.
-- **Not checked:** a real fight, other window sizes (everything scales with the bar).
-- **Next:** nothing open here.
-

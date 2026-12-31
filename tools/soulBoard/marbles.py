@@ -19,10 +19,10 @@ lib = Path(sys.argv[1])
 
 # Which marble for which power: soul: (color, {power or key of the upgrade: number}). Nell's nine were made for her, the others are Claude's picks for powers that are still examples
 SOULS = {
-    'nell': ('blue', dict(passive=1, ability=4, ultimate=7, wide=2, heavy=3, warm=5, rough=6, wet=8, tide=9)),
-    'tollkeeper': ('red', dict(passive=138, ability=99, ultimate=137, often=136, loud=140, three=32, slam=103, twice=109, big=43)),
-    'mistralune': ('blue', dict(passive=73, ability=74, ultimate=149, day=71, full=72, back=77, fan=126, shards=78, roll=79)),
-    'orren': ('white', dict(passive=115, ability=102, ultimate=29, again=135, thorn=116, four=100, guard=117, long=101, safe=113)),
+    'nell': ('blue', dict(passive=1, ability=4, ultimate=7, wide=2, heavy=3, warm=5, rough=6, wet=8, tide=9, quick=109, fall=47, calm=10, crash=145, flood=102, high=72, drag=143)),
+    'tollkeeper': ('red', dict(passive=138, ability=99, ultimate=137, often=136, loud=140, three=32, slam=103, twice=109, big=43, steady=135, shatter=30, lock=120, weight=41, thrice=36, crack=106)),
+    'mistralune': ('blue', dict(passive=73, ability=74, ultimate=149, day=71, full=72, back=77, fan=126, shards=78, roll=79, bright=75, veil=111, third=55, storm=24, dust=47, boulder=42, twin=82)),
+    'orren': ('white', dict(passive=115, ability=102, ultimate=29, again=135, thorn=116, four=100, guard=117, long=101, safe=113, fresh=118, teeth=65, blades=108, counter=105, deep=84, dawn=121)),
 }
 read = lambda p: np.asarray(Image.open(p).convert('RGBA'), dtype='f')
 

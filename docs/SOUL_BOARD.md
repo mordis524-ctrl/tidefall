@@ -1,12 +1,12 @@
 # The soul board (switch `soulBoard`, off)
 
 The Bag's Souls page: the player sees every soul who has joined, picks two to take along and makes them stronger with memories. The owner's decisions: his private story document, Dec 29, 5:11 to 5:29 pm, and Dec 30, 3:45 to 3:57 pm and 8:22 to 8:32 pm.
-**Where it stands (Dec 30, 11 pm): tried twice by the owner. The skill page is a tree now, by his plan. Waits for his third test.** Test link: `?play&zone=homeIsland&lvl=5&new=soulBoard&soulTest` (O, or the Bag and then R1): four souls, 24 memories, and he counts as standing on his boat. The page with 1, 3, 12 or 40 souls: soul-board-test.html?souls=3 (`&boat=on`, `&boat=none`).
+**Where it stands (Dec 31, after midnight): tried three times by the owner, "looked pretty good, felt pretty good". The tree has a third row now, by his plan. Waits for his fourth test.** Test link: `?play&zone=homeIsland&lvl=5&new=soulBoard&soulTest` (O, or the Bag and then R1): four souls, 40 memories, and he counts as standing on his boat. The page with 1, 3, 12 or 40 souls: soul-board-test.html?souls=3 (`&boat=on`, `&boat=none`).
 
 ## Decided (Dec 30)
 - **Two upgrades in every spot, pick one.** A spot costs 1, 2, 3 memories. A soul can have prices of its own: `costs: [6, 6, 9]` for a gold one, `price: [0, 0, 9]` for one very strong ability (his thought, nobody has it yet).
 - **Memories come out for free, only on his boat,** and he does it himself. The board says so in the panel and asks once before the first memory goes in (`told`). On the boat the other upgrade can also be taken right away.
-- **9 memories in the first set of islands** (Halfstorm, Keep, Dandledown, crystal caves). Claude's split, not decided: 3, 2, 2, 2. Nobody maxes out on the first island.
+- **About 15 memories in the first set of islands** (Halfstorm, Keep, Dandledown, crystal caves), it was 9 before the third row (his yes, Dec 30, 11:42 pm). Claude's split, not decided: 5, 4, 3, 3. That fills one soul, never all of them. Nobody maxes out on the first island.
 - **Colors mean something:** green support, blue magic, red attacker, gold a very rare ultimate soul, white protector (Claude's pick). No violet and no status effects for now. The word stands under the name.
 - **Nell's six upgrades:** js/data/soulBoard.js. Every upgrade says what happens in plain words, with the number if there is one.
 
@@ -36,6 +36,16 @@ The Bag's Souls page: the player sees every soul who has joined, picks two to ta
 - **Lettering on this page:** smaller and thinner.
 - **A resting mouse no longer picks** the circle that appears under it.
 
+## His third test (Dec 30, 11:40 pm)
+**He said:** "it looked pretty good, felt pretty good." The upgrades should go one step further, "because then you can keep using a character for a while": there won't be many souls at first. "They don't always have to" split in two, "maybe it just gives another one". There must be enough room, or the circles get smaller. More memories may drop for it. **Everything that does damage shows a number or a percent** ("deals 15% more damage", "blocks 80% more"). He likes "Now: he drags one enemy. With this: three."
+
+**Built after it (his yes to the plan, 11:42 pm):**
+- **The third row:** `next` of every upgrade in js/data/soulBoard.js, mostly one, sometimes two (Undertow and Rolling Moon). Small and dark from the start, free to take once its upgrade is in. Up to 7 circles on each power fit (the made-up souls on the test page have them all: soul-board-test.html?souls=12).
+- **Prices:** first row 1, 2, 3 as before, third row 2, 3, 4 (`LATER`). A full soul = 15. An upgrade that comes out or is changed over gives back what hung on it, too.
+- **In the save:** `last` beside `filled` (js/soulBoard/rules.js). `upgraded(board, 'nell', 'drag')` works for the third row as well.
+- **The numbers:** `n` (percent), `sec`, `was` in js/data/soulBoard.js, once for the words and for the fight: `numbersOf('nell', 'rough').n`. "Of a sword hit" = a normal hit of the hero right now, so it grows with him. **Nell's upgrades and their numbers have his yes. The numbers of her powers (big wave 400%) and all the others are Claude's first guess. Nothing was tried in a fight yet.**
+- **On the front page** a drop under a name turns white when its third row is in.
+
 ## The symbols
 `icon` of every power and upgrade in js/data/soulBoard.js. Two kinds:
 - `'splash'`: a drawn stand-in in js/soulBoard/symbols.js, in the soul's color. Nobody uses these anymore.
@@ -47,8 +57,10 @@ The Bag's Souls page: the player sees every soul who has joined, picks two to ta
 - **mistralune:** passive `soul/crescent_and_star_blue`, ability `soul/falling_star_blue`, ultimate `soul/stag_antlers_blue`, day `soul/sun_blue`, full `soul/full_moon_blue`, back `soul/star_ring_blue`, fan `soul/rising_sparkles_blue`, shards `soul/broken_moon_blue`, roll `soul/rolling_moon_blue`
 - **orren:** passive `soul/chest_plate_white`, ability `soul/spinning_slash_white`, ultimate `soul/lantern_white`, again `soul/hourglass_white`, thorn `soul/spiked_ribs_white`, four `soul/four_crossed_blades_white`, guard `soul/parry_white`, long `soul/triple_slash_white`, safe `soul/glass_dome_white`
 
+- **The third row (Dec 31):** nell quick `double_hit`, fall `falling_rocks`, calm `bubble`, crash `whale_tail`, flood `spinning_slash`, high `full_moon`, drag `octopus_arm`. The others: SOULS in tools/soulBoard/marbles.py. Every key has its number there.
+
 ## Next
-1. **His third test** (the tree), then his yes: `soulBoard: true` in js/data/newLooks.js. Not before there is a soul to get: without one the page says "No souls yet".
+1. **His fourth test** (the third row), then his yes: `soulBoard: true` in js/data/newLooks.js. Not before there is a soul to get: without one the page says "No souls yet".
 2. **When it goes on, the old Souls page (the altar) is gone.** The old soul orbs still drop and lead nowhere then: switch them off with it (js/souls/souls.js). Ask him first, their bonuses go too.
 3. **A chat of its own: Nell joins on the road to Hoist, and calling her in a fight.** `join(hero.soulBoard, 'nell')`, then `saveNow()`. The fight asks `upgraded(hero.soulBoard, 'nell', 'tide')`, both in js/soulBoard/rules.js.
 4. **Then memories to find:** `hero.soulBoard.memories += 1`.
