@@ -1,0 +1,3 @@
+FIRE ISLAND — All 51 pieces, current saved versions
+
+Each piece has one Blender file and one GLB, organized by job. GreatWave also includes its distance LOD. Asset_Manifest.csv identifies the exact selected saved pass and score for each model. Latest exported revision was selected even when its artistic score was lower than an earlier pass; this is a work-in-progress snapshot. The reference ledger and earlier contact sheets document the ongoing review and can differ from the selected saved model versions. The original brief truncates in Job 8; assumptions are included. No game integration or new modeling was performed in compiling this archive.

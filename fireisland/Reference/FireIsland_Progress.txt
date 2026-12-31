@@ -1,0 +1,699 @@
+FIRE ISLAND   /   51 pieces     •     metres, Z up, front −Y
+Review order in each sheet: front, rear, side. Top distant, bottom eye height.
+Review-only figure 1.8 m. Scores are artistic judgments. A dash means unscored.
+Message ended during 8a at “empty copper”. Items 42–51 are proposed additions, documented in Assumptions.txt.
+
+01   J1   GreatWave           pass 6     9.0    finished
+02   J2   Curl8               pass 5     9.0    finished
+03   J2   Curl14              pass 5     9.0    finished
+04   J2   Curl22              pass 5     9.1    finished
+05   J2   ArchA               pass 5     9.1    finished
+06   J2   ArchB               pass 5     9.0    finished
+07   J2   Crown2              pass 5     9.0    finished
+08   J2   Crown4              pass 5     9.0    finished
+09   J2   Crown6              pass 5     9.0    finished
+10   J3   Rock1               pass 12     8.7    revisit
+11   J3   Rock2               pass 12     8.5    revisit
+12   J3   Rock3               pass 6     9.0    finished
+13   J3   Rock4               pass 12     8.6    revisit
+14   J3   Rock6               pass 6     9.0    finished
+15   J3   StepsA              pass 12     8.4    revisit
+16   J3   StepsB              pass 12     8.4    revisit
+17   J3   StepsC              pass 12     8.3    revisit
+18   J3   CliffA              pass 12     8.3    revisit
+19   J3   CliffB              pass 6     9.0    finished
+20   J3   CliffC              pass 12     8.4    revisit
+21   J4   LavaFall            pass 17     8.9    refine
+22   J4   RiverStraight       pass 15     8.4    refine
+23   J4   RiverBend           pass 15     8.6    refine
+24   J4   Plate2              pass 14     8.7    refine
+25   J4   Plate3              pass 6     9.0    finished
+26   J4   Plate4              pass 6     9.0    finished
+27   J4   Bridge              pass 14     8.6    refine
+28   J4   BrokenEnd           pass 14     8.7    refine
+29   J5   Tree5               pass 14     8.5    refine
+30   J5   Tree8               pass 14     8.3    refine
+31   J5   Tree13              pass 12     8.5    revisit
+32   J5   Grass               pass 12     7.8    revisit
+33   J5   Bush                pass 12     7.5    revisit
+34   J5   HeatFlower          pass 12     8.0    revisit
+35   J5   Vine                pass 12     7.2    revisit
+36   J6   ShipInGlass         pass 12     8.9    revisit
+37   J7   FurnaceHall         pass 12     8.6    revisit
+38   J7   Bathhouse           pass 12     8.5    revisit
+39   J7   Gate                pass 12     8.7    revisit
+40   J7   Stall               pass 12     8.4    revisit
+41   J8   FlameBud            pass 12     8.8    revisit
+42   J8   PipeRack            pass 12     8.1    revisit
+43   J8   Bellows             pass 12     8.1    revisit
+44   J8   SandBarrel          pass 12     8.2    revisit
+45   J8   QuenchPitcher       pass 12     8.4    revisit
+46   J8   Float               pass 12     8.1    revisit
+47   J8   StopperedUrn        pass 12     8.2    revisit
+48   J8   Handcart            pass 12     8.1    revisit
+49   J9   AshSpit             pass 12     8.0    revisit
+50   J9   TideBasin           pass 12     8.3    revisit
+51   J9   BreakerLedge        pass 12     8.3    revisit
+
+GreatWave
+  P1   Crest pinches together in profile  /  Foot runs to a single needle  /  Back reads as a smooth tube  →  6.4/10   refine
+  P2   Equal-length drops crowd the lip  /  Rounded outside arc lacks a kick of spray  /  Unbroken dark throat loses the direction of flow  →  7.1/10   refine
+  P3   Crossing seams flare into orange wedges inside  /  Crest loop closes against the skyline  /  Heavy heel has no separate wash and mesh over budget at 35124  →  7.5/10   refine
+  P4   Orange cuts across the raised front fold  /  Belly looks smooth and empty from below  /  Two equally long toe prongs distract from the crest  →  8.1/10   refine
+  P5   Tight crest folds self-intersect  /  Over-rippled flank breaks long reflections  /  Light plum edge accents missing on the upper roll  →  8.3/10   refine
+  P6   Two outer tips still echo one another  /  Upper loop partly disappears at low angles  /  Far copy loses the smallest inner seams  →  9.0/10   finished
+
+Curl8
+  P1   Single smooth cap  /  Paddle-like front toe  /  Flank lacks the crest's sweep  →  6.1/10   refine
+  P2   Crest tip looks sawed off  /  Little hook nearly tangents lip  /  No hot current  →  7.2/10   refine
+  P3   Rigid corner in the fire seam  /  Flat lower face  /  204 triangles over  →  7.8/10   refine
+  P4   Blunt cap crest  /  Shadowed underside hard to read  /  Rear stroke broadens abruptly  →  8.4/10   refine
+  P5   At end-on angles the far tail disappears  /  Fire splits briefly near lip  /  Smallest spur softens at distance  →  9.0/10   finished
+
+Curl14
+  P1   Back hides second drop  /  Nearly vertical outer wall  /  Foot resembles a handle  →  6.3/10   refine
+  P2   Back wall blank  /  Tail stiff at ground  /  Too many dark overlapping tips  →  7.3/10   refine
+  P3   Blocky plum band  /  Hot line cuts across crown  /  60 triangles over  →  7.8/10   refine
+  P4   Tail bare at base  /  Staggered tips merge from low angle  /  Outer spur stiff  →  8.4/10   refine
+  P5   Back spur foreshortens  /  Two prongs still overlap in profile  /  Rear paint heavier than front  →  9.0/10   finished
+
+Curl22
+  P1   Drops nearly kiss  /  Rear crest featureless  /  Stiff straight tail  →  6.5/10   refine
+  P2   Front two tips overlap  /  Rear shoulder too uniform  /  Unlit curls  →  7.5/10   refine
+  P3   Identical fire rhythm to small curl  /  Uniform back  /  72 triangles over  →  7.9/10   refine
+  P4   Tips still stack in profile  /  Inner trough has little motion  /  Trailing foot stubby  →  8.5/10   refine
+  P5   Toe hook sits close to the lip in projection  /  Narrow streak at crest  /  Flatter rear ankle  →  9.1/10   finished
+
+ArchA
+  P1   Hoop silhouette  /  No sense of splashing  /  Round identical foot cuts  →  5.7/10   refine
+  P2   Paired toe ornaments too similar  /  Right wall needs another rhythm  /  Dark span reads flat  →  7.2/10   refine
+  P3   Broken upper seam  /  Left wall too straight  /  684 triangles over  →  7.6/10   refine
+  P4   Right upright empty  /  Rear corner pinched  /  No fire visible approaching from center  →  8.3/10   refine
+  P5   Crown loop disappears end-on  /  One broad dark ankle  /  Small drip can hide in overhead span  →  9.1/10   finished
+
+ArchB
+  P1   Central drop too subtle  /  Plain sloping crown  /  Thin leg lacks a secondary current  →  6.1/10   refine
+  P2   Left foot blocky  /  Small spur too straight  /  Competing dark tips merge  →  7.5/10   refine
+  P3   Tiny orange patch on crown  /  Dark central fold  /  690 triangles over  →  7.7/10   refine
+  P4   Thin side spur pinholes  /  Featureless left base  /  Seam glances over loop  →  8.2/10   refine
+  P5   Less sky under rear lip  /  Two small openings read as one in profile  /  Right leg catches less fire  →  9.0/10   finished
+
+Crown2
+  P1   Spokes have plain rounded tips  /  Uniform wall  /  Shallow center  →  5.6/10   refine
+  P2   Low toes look like feet  /  Too many offshoots  /  Cup hidden from level  →  6.3/10   refine
+  P3   Skirt feels like a pedestal  /  Even petal pattern  /  Heat lost in cup  →  7.1/10   refine
+  P4   Square flecks under rim  /  Tips still too angular  /  Foot spreads in lobes  →  7.4/10   refine
+  P5   Heat mostly hidden at low angles  /  Low right lobe foreshortens  /  Double peak merges from behind  →  9.0/10   finished
+
+Crown4
+  P1   Upright lobes read like fingers  /  No pooling around base  /  Each side has equal weight  →  5.8/10   refine
+  P2   Tall tips droop like fingers  /  Repeated knobs around foot  /  Rim broken into separate stems  →  6.5/10   refine
+  P3   Tips too angular  /  Narrow neck  /  Rim color too even  →  7.3/10   refine
+  P4   Rim folds into wall  /  Hard painted tip bars  /  Foot corners feel heavy  →  7.1/10   refine
+  P5   Low rim shadows the inner seam  /  Paired hooks echo from one side  /  Back wash flatter at the base  →  9.0/10   finished
+
+Crown6
+  P1   Rear reads like battlements  /  Center prong is rigid  /  Narrow base for its height  →  5.9/10   refine
+  P2   Upright center lobe like a neck  /  Busy growth at base  /  Back has no visible lip  →  6.6/10   refine
+  P3   Sharp points read as shards  /  Streaks too vertical  /  Foot looks machined  →  7.2/10   refine
+  P4   Side wall overlaps  /  Tips read like fins  /  Angular hot marks  →  7.1/10   refine
+  P5   Tallest pair align in profile  /  Broad plum band at rear  /  Fire is subtle from outside  →  9.0/10   finished
+
+Rock1
+  P1   Bean silhouette  /  Abrupt floor cut  /  Blank shoulder  →  5.1/10   refine
+  P2   Rock looks soft  /  Shallow divide  /  Top folds too evenly  →  6.9/10   refine
+  P3   Busy top  /  Boxy plum side  /  Sharp paint edges  →  7.7/10   refine
+  P4   Abrupt short spark  /  Top ridge loses edge  /  Dim heel  →  8.1/10   refine
+  P5   Pinch at hot seam  /  Little splash of light on nose  /  Dark side  →  8.1/10   refine
+  P6   Low pebble reads like compressed stack  /  Too dark from rear  /  Need a single wind-cut plane  →  8.6/10   revisit
+  P7   Top lip too thin  /  Strong tangent at top edge  /  Little color from rear  →  8.4/10   refine
+  P8   Over budget by 16  /  Sharp block of purple  /  Cut is too wide  →  8.5/10   refine
+  P9   Jagged core  /  Seam bloat now 262 triangles too many  /  Side reads as a horizontal split  →  8.0/10   refine
+  P10   Two dark stacked layers  /  Hard step on right  /  Cut seam fades from front  →  8.1/10   refine
+  P11   Fire too long at toe  /  Blunt side seam  /  Little definition of lighter strata  →  8.3/10   refine
+  P12   Long low tail  /  Top plane too clean  /  End view still dark  →  8.7/10   revisit
+
+Rock2
+  P1   Flat broad wall  /  Unconvincing ridge  /  Smooth sides  →  5.4/10   refine
+  P2   Looks stacked  /  Blank side  /  Foot flare slight  →  7.0/10   refine
+  P3   Beige patch looks pasted  /  Straight orange ends  /  Uniform base  →  7.8/10   refine
+  P4   Thick side crack  /  Square dabs  /  Dim lip  →  8.3/10   refine
+  P5   Dim fire on front  /  Broad purple blocks  /  Hard ridge  →  8.6/10   refine
+  P6   Two nearly continuous belts  /  Top line very even  /  Needs a more distinctive tilted slice  →  8.5/10   revisit
+  P7   Recess too round  /  Base belts still distracting  /  Little glint on rear  →  8.4/10   refine
+  P8   Over budget by 98  /  Dark circle looks like eye  /  Crest too pointed  →  8.2/10   refine
+  P9   Too many seam triangles  /  Stiff horizontal flare  /  Small tip still too thin  →  8.1/10   refine
+  P10   Sharp end of orange stroke  /  Rectangular glint  /  Hard lip  →  8.0/10   refine
+  P11   Bulging shoulder  /  Lost plum highlights  /  Top seam ends abruptly  →  8.0/10   refine
+  P12   Back paint stripe even  /  Glow kinks to side  /  Crest has tiny flat facet  →  8.5/10   revisit
+
+Rock3
+  P1   Pointed upper corner  /  Leaning weight unsupported  /  No visible strata  →  5.9/10   refine
+  P2   Lean barely visible  /  No hot core  /  Center belt too straight  →  7.3/10   refine
+  P3   Deep crease in top  /  Uneven glint widths  /  Side flat  →  8.0/10   refine
+  P4   Orange stripes parallel  /  Stiff terminus  /  Dark leading edge  →  8.4/10   refine
+  P5   Clipping near heel  /  Narrow right seam  /  Off-center glint  →  8.4/10   refine
+  P6   Lower rear seam is faint  /  Tight crest crease  /  Side heavier than front  →  9.0/10   finished
+
+Rock4
+  P1   Rectangle silhouette  /  Plain end cap  /  Too soft across the top  →  5.6/10   refine
+  P2   Rectangular front  /  Equally spaced layers  /  Smooth summit  →  6.8/10   refine
+  P3   Patch on top  /  Straight orange ribbons  /  Rim lacks chips  →  7.7/10   refine
+  P4   Plain front  /  Belt too long  /  Tiny hot spot at summit side  →  8.1/10   refine
+  P5   Pinch at rear  /  Dark upper groove  /  Belt reads straight  →  8.2/10   refine
+  P6   Rectangular mass  /  Long smile-like lower seam  /  Needs a split saddle  →  8.2/10   revisit
+  P7   Equal peaks  /  Rear reads chunky  /  Both fire strips end together at right  →  8.5/10   refine
+  P8   Bullseye in saddle  /  Sliver of orange behind  /  Lower half still stiff  →  8.6/10   refine
+  P9   Upturned seat silhouette  /  Little color along cut  /  Large bright line in side  →  8.6/10   refine
+  P10   Ember interrupted by deep hollow  /  Upper horn blocky  /  Hollow looks machined  →  7.9/10   refine
+  P11   Self-intersection in scoop  /  Thin top edge  /  Ember now too large  →  6.8/10   refine
+  P12   Dark broad base  /  Hollow too smooth near rim  /  Crown blocky seen from behind  →  8.6/10   revisit
+
+Rock6
+  P1   Point leans like a tooth  /  Narrow footing  /  Broad blank rear  →  5.8/10   refine
+  P2   Too much like third stone  /  Narrow highlights  /  Rounded top  →  7.2/10   refine
+  P3   Repeated stripe  /  Dark backside  /  Squared hot tips  →  8.0/10   refine
+  P4   Broad dark planes  /  Thick glow  /  Uniform lower rim  →  8.4/10   refine
+  P5   Pinched side fissure  /  Sudden paint cut  /  Tall dark center  →  8.4/10   refine
+  P6   Broad dark shoulder  /  Back has fewer light catches  /  Base quite regular  →  9.0/10   finished
+
+StepsA
+  P1   Factory-cut identical steps  /  Razor corners  /  No visible break at tread  →  5.8/10   refine
+  P2   Narrow dividing bands  /  Flat paint  /  Treads hard to read  →  6.7/10   refine
+  P3   Straight collars  /  Tread feels inset  /  Harsh shading  →  7.8/10   refine
+  P4   Squared vertical highlights  /  Plain tread  /  Orange stops square  →  8.2/10   refine
+  P5   Speckled tops  /  Triangles in wall  /  Uneven rim  →  8.6/10   refine
+  P6   Smooth post sides  /  Repetitive collars  /  Needs natural fluting  →  8.7/10   revisit
+  P7   Ash ends in star points  /  Dark flat uprights  /  Rear light strokes too straight  →  8.0/10   refine
+  P8   Hex shoulder very plain  /  Pale fill too large  /  Lack of surface grain  →  8.1/10   refine
+  P9   Pale centered caps  /  Flat dark middle walls  /  Need more winding side  →  8.0/10   refine
+  P10   Twisted crack intersects  /  Pale centers like caps  /  Tall post lacks wear  →  6.7/10   refine
+  P11   Very regular seams  /  Rear broad and dark  /  Pale landing centers still distracting  →  8.3/10   refine
+  P12   Pale centers still regular  /  Leading post too squat  /  Tall rear dark  →  8.4/10   revisit
+
+StepsB
+  P1   Starts behind last rise  /  Plain rear sprout  /  Corners square  →  6.2/10   refine
+  P2   Empty rear walls  /  Stacked cylinders  /  Tops indistinct  →  7.0/10   refine
+  P3   Pinstripes  /  Rigid corners  /  Uniform hot seam  →  7.9/10   refine
+  P4   End post looks too smooth  /  Large dark facets  /  Blank treads  →  8.3/10   refine
+  P5   Polygonal marks  /  Shadowed lower wall  /  Narrow hot corner  →  8.6/10   refine
+  P6   Rear columns read together  /  Dark corner  /  Repeated hex taper  →  8.8/10   revisit
+  P7   Crossing on third column  /  Awkward skinny neck  /  Vertical stripes blocky  →  7.4/10   refine
+  P8   Bands seem painted on  /  Top bevel regular  /  Tiny white streaks on sides  →  8.0/10   refine
+  P9   Straight upper lip  /  Uniform ash on top  /  Wide flat wall faces  →  8.1/10   refine
+  P10   Corner folds on low post  /  Sharp orange ends  /  Symmetric collars  →  6.8/10   refine
+  P11   Abrupt vertical strokes  /  Back lacks orange  /  Little variety in collar height  →  8.5/10   refine
+  P12   Angular glow wraps  /  Repeated sharp bevel  /  Ash caps read as deliberate inlays  →  8.4/10   revisit
+
+StepsC
+  P1   Tallest post like a tube  /  Uniform widths  /  No broken planes  →  6.1/10   refine
+  P2   Bands like bindings  /  Steps look very similar  /  Poor rim definition  →  6.8/10   refine
+  P3   Same collar height  /  Blocky rim  /  Tread looks like button  →  7.8/10   refine
+  P4   Upper facets wide  /  Few rim chips  /  Seam at second landing too even  →  8.3/10   refine
+  P5   Busy treads  /  Large triangles  /  Heavy final pillar  →  8.5/10   refine
+  P6   Plain tall faces  /  Upper landings lack chips  /  Little sideways motion  →  8.6/10   revisit
+  P7   Ash all the same size  /  Regular upper edges  /  Catches end square  →  7.7/10   refine
+  P8   Flat tall column face  /  Right tip too upright  /  Chalky rings  →  8.1/10   refine
+  P9   Last tower too still  /  No chip along tread  /  Tall face reads like a tube  →  8.0/10   refine
+  P10   Bad seam joints  /  Repeated straight waist  /  Pinched low steps  →  6.9/10   refine
+  P11   Upper landing has plain front  /  Tallest stack merges at side  /  Back colors all alike  →  8.4/10   refine
+  P12   Large flat pillars  /  Triangular glints  /  Back crack straight  →  8.3/10   revisit
+
+CliffA
+  P1   Plain block  /  No depth variation  /  Sharp upper edge  →  4.8/10   refine
+  P2   Accordion ripples  /  Unbroken plum stripe  /  Blank ends  →  6.6/10   refine
+  P3   Wide top stripe  /  Glow ends abruptly  /  Vertical light dabs  →  7.8/10   refine
+  P4   Broad upper dabs  /  Even orange stripes  /  Pink spots at edge  →  8.2/10   refine
+  P5   Dotted highlights  /  Repeated triangles  /  Dark ends  →  8.5/10   refine
+  P6   Similar spacing across tiers  /  Sawlike summit  /  Needs deep shelves  →  8.6/10   revisit
+  P7   Top wall folds into itself  /  Center bulges too far  /  Bottom ledge too busy  →  6.3/10   refine
+  P8   Peak exceeds height  /  Rectangular reflection patches  /  Repeated saw edges in front  →  7.9/10   refine
+  P9   Lilac blocks across top  /  Paired short embers  /  Top stripe corners exaggerated  →  7.8/10   refine
+  P10   Fire lines repeat  /  Two bulky middle folds  /  Overly even edge color  →  8.3/10   refine
+  P11   Upper patches look stuck on  /  No relief at lower lip  /  Front curves too regular  →  8.4/10   refine
+  P12   Front corner glints blocky  /  Short ember at seam  /  Center valley narrow  →  8.3/10   revisit
+
+CliffB
+  P1   Very like first wall  /  Sides too smooth  /  Top line uninteresting  →  4.8/10   refine
+  P2   Mirror-similar strata  /  Shallow dip  /  Uniform crown  →  6.5/10   refine
+  P3   Foldover at dip  /  Pinched shelf  /  Blocky glints  →  7.3/10   refine
+  P4   Many rectangular flashes  /  Straight lines at notch  /  Bare cap  →  8.4/10   refine
+  P5   Speckled rim  /  Abrupt light  /  Dark ends  →  8.6/10   refine
+  P6   Busy valley edge  /  Warm seam narrow at rear  /  End has limited interest  →  9.0/10   finished
+
+CliffC
+  P1   Center dip too narrow  /  Bottom lacks weight  /  No change across back  →  4.9/10   refine
+  P2   Middle pinch  /  Little relief on rear  /  Flat join  →  6.6/10   refine
+  P3   Crease intersection  /  Top too flat in color  /  Wide stripes  →  7.3/10   refine
+  P4   Squarish highlight  /  Rigid color blocks  /  Middle stripe broad  →  8.3/10   refine
+  P5   Sawtooth dabs  /  Harsh faces  /  Plain shelf  →  8.5/10   refine
+  P6   Center feels pinched  /  Uniform shelf depths  /  Upper plane lacks relief  →  8.7/10   revisit
+  P7   Orange line thickens  /  Too broad across middle  /  Top flat at ends  →  8.1/10   refine
+  P8   Sharp seam peak  /  Dark center  /  Broad square glint patches  →  8.0/10   refine
+  P9   Random purple patches  /  Thick ember in center  /  Top band unbroken  →  7.9/10   refine
+  P10   Center looks pinched  /  Glints are square  /  Heat fades at side  →  8.2/10   refine
+  P11   Dark middle band  /  Front glints rectangular  /  Center flat in silhouette  →  8.5/10   refine
+  P12   Vertical front catch  /  Middle peak angular  /  Upper plum edge stops abruptly  →  8.4/10   revisit
+
+LavaFall
+  P1   Vertical board shape  /  No stone spring  /  Base bends oddly  →  4.4/10   refine
+  P2   Flat curtain  /  Fold near margin  /  Abrupt black lines  →  6.3/10   refine
+  P3   Still too straight  /  Repeating dark ribbons  /  Rough mouth looks soft  →  7.6/10   refine
+  P4   Choppy mantle  /  Flow overly orange  /  Source lip dark  →  8.1/10   refine
+  P5   Streaks angular  /  Stone sides small  /  Glow looks pale in sun  →  8.3/10   refine
+  P6   Source like a bowl  /  Stripes dominate  /  Needs a divided spill  →  8.1/10   revisit
+  P7   Lava juts out of the back  /  Intersections at foot and crown  /  Falls merge too soon  →  6.5/10   refine
+  P8   Square crust streaks  /  Unconvincing hanging blocks at rear  /  Twin flat hems  →  7.2/10   refine
+  P9   Circular saucer foot  /  Small isolated crust flecks  /  Front glow almost solid  →  7.4/10   refine
+  P10   Too many foot triangles  /  Lava like rectangular tape  /  Side rock looks suspended  →  7.8/10   refine
+  P11   Two jets share the same arc  /  Rim is flat across the top  /  A thin sliver of lava sticks out at the base  →  8.1/10   refine
+  P12   Straight cuts across two crust streaks  /  Rear shoulder too regular  /  Rim of pool still looks shallow  →  8.4/10   revisit
+  P13   The orange channels dominate the front silhouette  /  The source crown is too blocky from the rear  /  The lower black lip reads like a separate plinth  →  8.5/10   refine
+  P14   Fire is now narrow but breaks into floating islands on the front  /  The rear source still has a flat cap  /  The side view loses the original split between the two falls  →  8.7/10   refine
+  P15   The fire still reads as isolated wedges at the eye-height front  /  The upper crown has a dark flat shelf  /  The right outfall ends in a blunt orange strip  →  8.8/10   refine
+  P16   The front fork is still more graphic than liquid  /  The crown has a repeated dark ledge  /  The right side outfall lacks a small terminal drip  →  8.8/10   refine
+  P17   The new side drip is still visually separate from the main fall  /  The source cap repeats three similar lobes  /  The back has a broad unlit field  →  8.9/10   refine
+
+RiverStraight
+  P1   Straight trough  /  Cap folds  /  Flat orange mat  →  4.1/10   refine
+  P2   Random dark chunks  /  Unvaried banks  /  Missing direction  →  6.1/10   refine
+  P3   Serrated blobs  /  Angular banks  /  End pattern mismatches  →  6.8/10   refine
+  P4   Center specks  /  Hot area too flat  /  Banks scalloped  →  7.6/10   refine
+  P5   Too many round clots  /  Broken center flow  /  Overbright in preview  →  8.0/10   refine
+  P6   Uniform banks  /  Floating streaks  /  Flat central current  →  8.0/10   revisit
+  P7   Scalloped banks too even  /  Pinched middle tongue  /  Bleached orange plane  →  7.1/10   refine
+  P8   Middle reads empty  /  Small triangular flecks  /  Ends too bare  →  7.4/10   refine
+  P9   Crossing dark paths  /  Jagged banks  /  Wide blank end strips  →  7.5/10   refine
+  P10   Gullies end abruptly  /  Black chips detached from shore  /  Left bank still blocky  →  7.7/10   refine
+  P11   Two isolated dark triangles  /  Center feels empty  /  Bank edge triangles show  →  7.9/10   refine
+  P12   Island of crust still broad  /  Thin black edge along inlet  /  Two ridges read similarly  →  8.1/10   revisit
+  P13   Broad orange surface reads flat  /  Side profile lacks a convincing liquid taper  /  Front bank rhythm is too regular  →  8.3/10   refine
+  P14   Stripe-like orange accents clutter the face  /  The fire does not feel recessed enough  /  The long banks remain visually uniform  →  7.9/10   refine
+  P15   Orange still forms a broad slab at distance  /  The trough needs a stronger central current  /  Bank silhouettes are clean but repetitive  →  8.4/10   refine
+
+RiverBend
+  P1   Pipe-like bank  /  Overlapping end triangles  /  No ripples  →  4.5/10   refine
+  P2   Same width black dashes  /  Blank entry  /  Outer bank uniform  →  6.4/10   refine
+  P3   Serrated crust  /  Little flow  /  Bank edge regular  →  6.9/10   refine
+  P4   Short dashes  /  Abrupt dark margins  /  Limited eddies  →  7.8/10   refine
+  P5   Staccato short edges  /  Overbright in sunlight  /  Fine outer strand  →  8.4/10   refine
+  P6   Thin dark tails  /  Regular bend  /  No eddy behind bank  →  8.5/10   revisit
+  P7   No turn eddy yet  /  Narrow inner bank  /  Loose central fleck  →  7.4/10   refine
+  P8   Eddy barely visible  /  Broken little dark trails  /  Orange floods the inside  →  7.3/10   refine
+  P9   Eddy has spikes  /  Thin tail near outlet  /  Bank height monotonous  →  7.6/10   refine
+  P10   Specks in eddy  /  Parallel slashes  /  Mound at turn too abrupt  →  7.7/10   refine
+  P11   Eddy ends abruptly  /  Inside glows uniformly  /  Too many short flecks  →  8.0/10   refine
+  P12   Eddy center sharp  /  Outer edge lacks glints  /  Bank pinches at far end  →  8.2/10   revisit
+  P13   The inner ribbon is still too broad from the front  /  The orange bends into a hard zigzag at the turn  /  The low back view has little readable flow  →  8.5/10   refine
+  P14   The inner ribbon is still too broad from the front  /  The orange bends into a hard zigzag at the turn  /  The low back view has little readable flow  →  8.5/10   refine
+  P15   The front orange still reads as a sheet rather than recessed fire  /  The turn needs a more elegant taper into the outlet  /  The back silhouette remains too low and even  →  8.6/10   refine
+
+Plate2
+  P1   Cookie profile  /  Cap blank  /  Base too even  →  5.0/10   refine
+  P2   Beige border  /  Radial ticks  /  Plain top  →  6.6/10   refine
+  P3   Parallel thin lines  /  Busy flecks  /  Sponge-like outline  →  7.6/10   refine
+  P4   Separate slits  /  Rim abrupt  /  Similar width cracks  →  8.1/10   refine
+  P5   Cracks almost touch  /  Thin rim  /  Dense highlights  →  8.6/10   refine
+  P6   Edge light intermittent  /  Small inner fork  /  Base still heavy  →  8.7/10   revisit
+  P7   Sawtooth highlights  /  Broad blank top  /  Lower glint subdued  →  7.7/10   refine
+  P8   Crack line loses its ends  /  Rim shades too uniformly  /  Top dark  →  7.9/10   refine
+  P9   Spiky highlights return  /  Crooked lower toe  /  Cracks crowd center  →  8.0/10   refine
+  P10   Fine hot edge vanishes  /  Forks separate too much  /  Crease looks painted  →  8.1/10   refine
+  P11   Thin lower crack  /  Upper band lacks variation  /  Fine branch cut disappears  →  8.3/10   refine
+  P12   Faint crack on rear  /  Broad left edge  /  Small glints disappear at distance  →  8.5/10   revisit
+  P13   The central fork is still too graphic from above  /  The underside rim remains a heavy dark band  /  The plum shoulder is only visible from one side  →  8.6/10   refine
+  P14   The new right-hand heat mark ends abruptly  /  The top still lacks a distinct cooled-crust patch  /  The front silhouette has a slightly inflated left lobe  →  8.7/10   refine
+
+Plate3
+  P1   Symmetric  /  Sharp vertical perimeter  /  Bland upper surface  →  5.0/10   refine
+  P2   Cookie rim  /  Identical depth  /  No interior cracks  →  6.5/10   refine
+  P3   Two similar cracks  /  Repeated ticks  /  Keeps thick light edge  →  7.7/10   refine
+  P4   Fork appears cut across top  /  Stiff light rim  /  Edges too soft  →  8.0/10   refine
+  P5   Central crack has thick turn  /  Pale edge  /  Flat base  →  8.7/10   refine
+  P6   Slightly bright corner  /  Deep red scarce  /  A short crack disappears at distance  →  9.0/10   finished
+
+Plate4
+  P1   Same wafer  /  Too even from side  /  No fractures  →  5.1/10   refine
+  P2   Too rounded  /  Bare center  /  Similar outer stripe  →  6.5/10   refine
+  P3   Small cracks  /  No branching  /  Uniform crust around edge  →  7.7/10   refine
+  P4   Parallel broad veins  /  Regular circular bevel  /  Plain side  →  8.2/10   refine
+  P5   Leaflike glints  /  Long unbroken seam  /  Even split  →  8.6/10   refine
+  P6   Broad surface  /  Subtle heel  /  Minor seam on rim  →  9.0/10   finished
+
+Bridge
+  P1   Even rail ties  /  Bare joists  /  Square ends  →  5.7/10   refine
+  P2   Planks lack grain  /  Rivets too small  /  No patch  →  6.4/10   refine
+  P3   Hardware too dainty  /  Plank shading repeats  /  Straight cuts  →  7.5/10   refine
+  P4   Offset joint  /  Timber very regular  /  Light trim blends with wood  →  7.9/10   refine
+  P5   Broad triangular marks  /  Similar plank cuts  /  Few wood splits  →  8.1/10   refine
+  P6   Square hardware placement  /  Grain reads like diagonal cuts  /  Too pristine  →  8.4/10   revisit
+  P7   Studs overlap copper  /  Blank board centers  /  Flat underside  →  7.6/10   refine
+  P8   Obvious plank rectangles  /  Paired brown patches  /  Regular beam edge  →  7.4/10   refine
+  P9   No big repair  /  Side offsets too subtle  /  Nails too chunky  →  7.8/10   refine
+  P10   Straps without fasteners  /  Both repairs look new  /  Dark banding too regular  →  8.1/10   refine
+  P11   Underside lacks reinforcement  /  Clean end plank  /  Repeated copper lengths  →  8.3/10   refine
+  P12   Repetitive plank widths  /  Simple undercarriage  /  Hardware contrast subtle  →  8.5/10   revisit
+  P13   The first repaint darkened too much of the deck  /  The copper repair bands read as flat patches  /  The underside still lacks a clear structural rhythm  →  8.3/10   refine
+  P14   The deck is still too uniform in warm wood  /  Several repair bands look newly painted  /  The front edge could use a more irregular broken plank rhythm  →  8.6/10   refine
+
+BrokenEnd
+  P1   Shortened boards look sawn  /  Both stringers intact  /  Missing hardware  →  4.8/10   refine
+  P2   Ends cross through cap  /  Shortened beam plain  /  No heavy hardware  →  6.0/10   refine
+  P3   Square snapping point  /  Unused projecting beam  /  Light copper  →  7.6/10   refine
+  P4   Beam offset  /  End profile too stable  /  Pins look bright  →  8.0/10   refine
+  P5   Broad patch paint  /  Blunt break  /  Front plank has little wear  →  8.1/10   refine
+  P6   Tips look sawn  /  Joists level  /  Few signs of strain  →  8.1/10   revisit
+  P7   Last board folds  /  Stringers collide  /  A pin lifts  →  6.3/10   refine
+  P8   Last board still intersects  /  Break too square  /  Joist looks sawn  →  6.7/10   refine
+  P9   Joist ends in slot  /  Symmetric splits  /  Lack of discoloration  →  7.6/10   refine
+  P10   Scorched outlines too clean  /  Bare brace  /  Stringer ends in identical points  →  8.0/10   refine
+  P11   Joist ends shy of center  /  Warm patch needs tarnish  /  Long opening between rails  →  8.2/10   refine
+  P12   Last planks slightly square  /  Joist notch deep  /  Rear brace bends suddenly  →  8.4/10   revisit
+  P13   The broken tip still reads as a clean cut  /  The underside brace is darker but too straight  /  The warm repair plank blends into the deck  →  8.6/10   refine
+  P14   The tip still lacks a ragged wood break  /  The new copper mark is subtle at game distance  /  The long front boards remain very even  →  8.7/10   refine
+
+Tree5
+  P1   Pancake crowns  /  Stumpy trunk  /  No root spread  →  4.3/10   refine
+  P2   Thin left fan  /  Pale blank trunk  /  Static color  →  7.2/10   refine
+  P3   Gold too large  /  Leaf shapes mechanical  /  Bare undersides  →  8.0/10   refine
+  P4   Repeated glints  /  Low trunk plain  /  Crown feels too horizontal  →  8.4/10   refine
+  P5   Pale canopy  /  Stiff stem join  /  Compact flat middle  →  8.1/10   refine
+  P6   Repeating flat leaf patches  /  Middle canopy compressed  /  Trunk branches end abruptly  →  8.5/10   revisit
+  P7   Upper canopy dense in the middle  /  Spade tips  /  Flat underside  →  7.7/10   refine
+  P8   Intersections at back  /  Top and back look like hands  /  Leaves too thick  →  7.3/10   refine
+  P9   Clipped leaf ends  /  Branch stops at flat disk  /  Some roots needle-like  →  7.9/10   refine
+  P10   Underside dark  /  Triangular outermost tip  /  Rear crown has narrow peak  →  8.3/10   refine
+  P11   Top left canopy bunches  /  Back peak still tall  /  Dark flat branch fork  →  8.5/10   refine
+  P12   Crowded left tier  /  Narrow rear gap  /  A fork disappears under the front fan  →  8.6/10   revisit
+  P13   The lower canopy became too pale  /  Gold tips cluster in one crown  /  The middle canopy still reads as a flat stack  →  8.2/10   refine
+  P14   The gold still concentrates on the highest crown  /  The middle tier remains a little too horizontal  /  The rear silhouette has one blunt leaf fan  →  8.5/10   refine
+
+Tree8
+  P1   Round caps  /  Straight bare base  /  Top feels isolated  →  4.5/10   refine
+  P2   Upper crown folds  /  Straight canopy line  /  Unmarked branches  →  7.0/10   refine
+  P3   Flat outer tier  /  Heavy shadow color  /  Similar fan sizes  →  8.0/10   refine
+  P4   Top light dabs  /  Pale roots  /  Thin rear canopy  →  8.3/10   refine
+  P5   Evenly spaced fans  /  Too level  /  Bare trunk  →  8.3/10   refine
+  P6   Top crown isolated  /  Underside seems heavy  /  Little bark detail  →  8.4/10   revisit
+  P7   Little autumn contrast  /  Matched horizontal fans  /  Top feels pinched  →  7.8/10   refine
+  P8   Flat shelf in rear  /  Heavy gold blocks  /  Open gap over lower branch  →  7.8/10   refine
+  P9   Top edges point sideways  /  Regular gold triangles  /  Canopy sparse in profile  →  7.9/10   refine
+  P10   Fold on middle tier  /  Top tilts too far  /  Lower branches crowd together  →  7.8/10   refine
+  P11   Almost flat base tier  /  Side view top-heavy  /  Thin wingtip at left  →  8.4/10   refine
+  P12   Point on upper crown  /  Heavy dark underside at eye height  /  Trunk a little stiff  →  8.0/10   revisit
+  P13   Gold marks spread across too many fans  /  The lower underside still forms a dark shelf  /  The top crown points sideways in profile  →  8.2/10   refine
+  P14   Gold remains too evenly distributed across the canopy  /  The rear profile still has a dark flat shelf  /  The upper silhouette remains pointed toward the side  →  8.3/10   refine
+
+Tree13
+  P1   Crown too narrow  /  Spindly forks  /  Flat side view  →  4.6/10   refine
+  P2   Sparse lowest tier  /  Upper leaves merge  /  Smooth pole trunk  →  7.3/10   refine
+  P3   Trunk bright near foot  /  Straight twig  /  Regular canopy teeth  →  8.2/10   refine
+  P4   Interior fold  /  Bright leaf tips  /  Back branch pale  →  8.1/10   refine
+  P5   Bare lower branch  /  Oversized top  /  Regular red plates  →  8.3/10   refine
+  P6   Broad leaf planes  /  Long straight low arm  /  Regular root tips  →  8.6/10   revisit
+  P7   Upper canopy crosses  /  Lowest limb runs straight  /  Blade ends angular  →  7.3/10   refine
+  P8   Crossing at crown  /  Finger-shaped limbs  /  Top layers too close  →  7.4/10   refine
+  P9   Front has patterned triangles  /  All layers share a height rhythm  /  Chunky root toes  →  8.0/10   refine
+  P10   Low arm lengthy  /  Small lower tier is flat  /  Little red variation  →  8.4/10   refine
+  P11   Intersections on one upper fan  /  Top too smooth  /  Lowest canopy edge long  →  7.9/10   refine
+  P12   Isolated lower canopy  /  Trunk fork looks smooth  /  Repetitive horizontal planes from the rear  →  8.5/10   revisit
+
+Grass
+  P1   Pointed triangles  /  Sparse  /  Too wide  →  4.0/10   refine
+  P2   Crossing points at center  /  Uniform red  /  Sharp leaf tips  →  5.9/10   refine
+  P3   Point base  /  Sparse tips  /  Little sweep  →  6.5/10   refine
+  P4   Intersecting center  /  Too radial  /  Narrow foot  →  6.2/10   refine
+  P5   Too upright  /  Little tip contrast  /  Even surrounding spread  →  7.4/10   refine
+  P6   Tips feel clipped  /  Sparse blades  /  No pale stalks  →  7.6/10   revisit
+  P7   Still sparse  /  Tips abrupt  /  Pale stalks too short  →  7.7/10   refine
+  P8   Outer blades straight  /  White straw base thick  /  Thin from side  →  7.7/10   refine
+  P9   Grass silhouette shows bare center  /  Several tips too low  /  Colors in bands  →  7.7/10   refine
+  P10   Even blades  /  Heavy pale lower stalks  /  Bare center  →  7.8/10   refine
+  P11   Bare leaf stalks  /  Skinny bent tips  /  Slightly scrawny base  →  7.6/10   refine
+  P12   Evenly spaced red spikes  /  Pale detail subtle  /  Low density on left  →  7.8/10   revisit
+
+Bush
+  P1   Spiny outer ring  /  No lower cover  /  Symmetrical  →  4.8/10   refine
+  P2   Overlapping lip  /  Droopy top  /  Bald underside  →  5.6/10   refine
+  P3   Crystalline leaves  /  Stiff rosette  /  Obvious yellow triangles  →  6.0/10   refine
+  P4   Folds collide  /  Thin lower tier  /  Sharp triangular tips  →  5.4/10   refine
+  P5   Tiered cake profile  /  Straight cap  /  Rigid aligned corners  →  6.4/10   refine
+  P6   Stacked terraces  /  Angular silhouette  /  Uniform color  →  6.7/10   revisit
+  P7   Leafs overlap  /  Two hard tiers  /  Leaf tips like chisels  →  5.4/10   refine
+  P8   Pile of spades  /  Gaps between layers  /  Gold blocks dominate  →  6.6/10   refine
+  P9   Large open middle  /  Tall hard wedges  /  Radial arrangement too perfect  →  6.9/10   refine
+  P10   Stiff corners everywhere  /  Brown center  /  Open side holes  →  7.1/10   refine
+  P11   Bush reads like grass  /  Open middle  /  Short leaf crossing near side  →  7.2/10   refine
+  P12   Reads as a single large rosette  /  Angular top stalks  /  Single gold patch dominates the front  →  7.5/10   revisit
+
+HeatFlower
+  P1   Stiff pointed petals  /  Featureless core  /  Upright  →  5.0/10   refine
+  P2   Gold blob  /  Sharp base  /  Flat outer ring  →  6.2/10   refine
+  P3   Hard petals  /  All petals share root  /  Wide gold triangles  →  7.1/10   refine
+  P4   Thin base  /  Fairly planar  /  Gold cup angular  →  7.4/10   refine
+  P5   Gold center large  /  Outer petals straight  /  Heavy base  →  8.2/10   refine
+  P6   Chunky central cup  /  Few inner petals  /  Rim looks straight  →  8.3/10   revisit
+  P7   Severe crosses  /  Inner crown too high  /  Rectangular petals  →  5.2/10   refine
+  P8   Robotic inner petals  /  No bright center  /  Upright near rim  →  6.6/10   refine
+  P9   Small yellow seed  /  Blocky edges  /  Red middle too tall  →  7.0/10   refine
+  P10   Cup too high  /  Top of trumpet flat  /  Petals straight  →  7.4/10   refine
+  P11   Uneven core  /  Inner petals mask center  /  No clear heat direction from far  →  7.5/10   refine
+  P12   Thick flared trumpet  /  Unclear direction from the rear  /  Square plane transitions  →  8.0/10   revisit
+
+Vine
+  P1   Angular leaf tips  /  Uniform spacing  /  Rigid stem  →  4.3/10   refine
+  P2   Wide pads  /  Flat white stem  /  Even rhythm  →  6.1/10   refine
+  P3   Sparse  /  Thick white stem  /  Shallow curls  →  7.2/10   refine
+  P4   Sparse taper  /  Tips blunt  /  Stem highly regular  →  7.4/10   refine
+  P5   Triangular leaf masses  /  Regular alternation  /  Flat top  →  6.9/10   refine
+  P6   Triangular side silhouette  /  Unbroken pale stem  /  Leaves equally spaced  →  6.7/10   revisit
+  P7   Twisted stems  /  Floating appearance from side  /  Leaves like forks  →  5.2/10   refine
+  P8   Fourth joint crosses  /  Wire-thin links  /  Leaves same upright angle  →  6.4/10   refine
+  P9   Crease at tenth node  /  Short upright leaf tips  /  Vine too red  →  6.6/10   refine
+  P10   Leaves resemble spoons  /  Exposed pale root  /  Right edge low  →  7.2/10   refine
+  P11   Small angular blades  /  Vine like fence  /  Two same height leaves  →  7.1/10   refine
+  P12   Very regular stem joints  /  Leaves still look angular at eye height  /  Open area on right side  →  7.2/10   revisit
+
+ShipInGlass
+  P1   Drilled hole  /  Glass looks like stand  /  Sail too rigid  →  5.4/10   refine
+  P2   Inverted sail edge  /  Glass ends abruptly  /  Underside and rim lack light  →  7.0/10   refine
+  P3   Hold reads as black cutout  /  Empty sail panel  /  Rigging intersects hull  →  8.0/10   refine
+  P4   Blank stern glass  /  Unreinforced sail corners  /  Sparse detailing along rails  →  8.3/10   refine
+  P5   Over budget by 522  /  Second bright corner too wide  /  Thin rear fire line  →  8.6/10   refine
+  P6   Smooth bow still too clean  /  Dark hold needs structural ribs  /  Triangle patches distract on rear glass  →  8.8/10   revisit
+  P7   The short forward splash points straight up like a tooth  /  From the bow the bowsprit is just a stick  /  The sail has no identity between the patch and tears  →  8.6/10   refine
+  P8   The pale crescent is faceted across the sail  /  The stay has an abrupt elbow in midair  /  The wet wood and canvas reflect just as much sky as glass  →  8.7/10   refine
+  P9   The hold reads as a dark void through the breach  /  The stern stay splits into two shells at its attachment  /  The low edge of the splash on the back runs straight like a plinth  →  8.7/10   refine
+  P10   The long rear streak sits across the new splash at a sharp angle  /  The heat seam flattens into a zigzag across the lower front  /  The bullnose at the far end below the bow sticks out past the curl  →  8.8/10   refine
+  P11   The eye-level bow is a large wedge of uninterrupted warmth  /  The circle cuts on the opposite hull are plain drilled holes  /  The scroll stops in a squared-off tail beside the bowsprit and the contact test finds a minute hull overlap  →  8.8/10   refine
+  P12   The hatch admits light but the lower ribs still vanish in shade  /  The front glass tip ends abruptly against the hull  /  The rear loop looks tubular at a distance and needs a wider folding lip  →  8.9/10   revisit
+
+FurnaceHall
+  P1   Flat disk of fire  /  Two posts stop short  /  Wave disconnected from kiln base  →  4.9/10   refine
+  P2   Unframed orange opening  /  Thin shelter  /  Columns poke through roof  →  6.1/10   refine
+  P3   Plain round glow  /  Weak connection to roof  /  Chimney looks bent flat  →  7.1/10   refine
+  P4   Stark furnace circle  /  No workshop props  /  Flat front beam  →  7.5/10   refine
+  P5   Fire reads as a coin  /  Narrow roof fascia  /  Blank kiln shoulder  →  8.1/10   refine
+  P6   Interior still reads as flat orange  /  Chimney elbow lacks riveted seams  /  Flanks of shop feel bare  →  8.4/10   revisit
+  P7   The new fire has a flat lower edge like an emblem  /  The side fabric folds back on itself under the rod  /  The rear kiln has no structure between shoulder and floor  →  8.0/10   refine
+  P8   The fire is still isolated from the stone rim  /  The peak of the rear wave nearly touches the chimney in profile  /  The roof consumes too many triangles for its plain outline  →  8.1/10   refine
+  P9   The forge grate masks the base of the flame  /  The empty left bay has no evidence of work  /  The back of the wave is an unbroken dark crescent  →  8.3/10   refine
+  P10   The glass tip visually merges with the flue at the back  /  The slab under the front posts has a dead straight edge  /  The color of the shoulder runs into the stone arch  →  8.5/10   refine
+  P11   The hot line now drops out near the high crest  /  The front gable has an empty triangle of sky  /  The new crust belt wraps the kiln too uniformly  →  8.6/10   refine
+  P12   The orange cut still reads like a symbol from directly ahead  /  The two work benches do little to break up the silhouette  /  From the rear the widest part of the wave leaves a large plain surface  →  8.6/10   revisit
+
+Bathhouse
+  P1   Spindly shelter  /  Dish-like pools  /  No privacy or back  →  4.1/10   refine
+  P2   Bare tall posts  /  Plain rims  /  Blank screen  →  5.7/10   refine
+  P3   Roof floats  /  Rear screen too uniform  /  Rear pool hidden  →  6.7/10   refine
+  P4   Bare pools  /  Lobby empty  /  Side curtains disappear from front  →  7.2/10   refine
+  P5   Empty upper tier  /  Pool bases plain  /  Same texture on every step  →  8.0/10   refine
+  P6   Screen could use curved slats  /  Slab too uniform  /  Cloth stiff at edges  →  8.3/10   revisit
+  P7   The rear slats wobble like bars  /  The pools are plain disks of blue  /  The two sets of front steps match too closely  →  8.3/10   refine
+  P8   The back boards form a tall blank fence  /  The eaves point straight out instead of lifting  /  The upper fabric edge is nailed flat  →  8.4/10   refine
+  P9   The water line is almost hidden by the rim  /  The new rails leave a big empty panel behind the pools  /  The side curtain hems look bleached out  →  8.4/10   refine
+  P10   The copper back curves sit clear of the planking  /  The little gap where they meet feels accidental  /  The front posts still have no connection to the blue of the pools  →  8.2/10   refine
+  P11   The central boss is too dark against the wood  /  The four blue ankle bands look identical  /  Thin slat bevels use budget without improving the rear silhouette  →  8.5/10   refine
+  P12   The pale steps merge with the base in side view  /  From eye height the right basin hides most of the taps  /  The turquoise curtains still look heavy over the slim rear screen  →  8.5/10   revisit
+
+Gate
+  P1   Too even  /  Thick pipes  /  Narrow side  →  4.5/10   refine
+  P2   Matched tongs  /  No liquid streaks  /  Stubby side lobes  →  6.0/10   refine
+  P3   Empty side silhouette  /  Both tips look alike  /  Glint too uniform  →  7.4/10   refine
+  P4   Almost mirrored crest  /  Ember stops abruptly  /  Thick base  →  8.1/10   refine
+  P5   Back reads dark  /  Base lobes rigid  /  One footing sits slightly high  →  8.6/10   refine
+  P6   Lower glass reads as hooks  /  Abrupt front ember ends  /  Sides could carry a finer crest  →  8.8/10   revisit
+  P7   The bottom scrolls resemble handles in profile  /  The back lacks the fine fire line of the front  /  The two crest tips are short prongs from eye height  →  8.5/10   refine
+  P8   From the end the arch resembles a blunt pillar  /  The straight-on front glow is interrupted by the rising small curl  /  Both low scrolls almost kiss the main legs  →  8.6/10   refine
+  P9   The rear hooks line up vertically from the end  /  The very front toes terminate in blunt points  /  The inner crests converge like beaks  →  8.7/10   refine
+  P10   The front curl cuts the glow on the right  /  The upper sprays are almost symmetrical from below  /  The rear glass feels uniform where it meets the ground  →  8.7/10   refine
+  P11   The left upper curl flattens to a stub  /  The new line at the roots costs too much for its narrow width  /  The front flare on the right is truncated from the side  →  8.6/10   refine
+  P12   The upper curls end in angular cuts  /  The lower front lip touches the crack at a tangent  /  Looking from the side too many small curls stack against one another  →  8.7/10   revisit
+
+Stall
+  P1   Empty shelving  /  Unsupported canopy  /  Blank box  →  4.6/10   refine
+  P2   Empty counter face  /  Identical jars  /  Poles through cloth  →  5.8/10   refine
+  P3   Stiff roof  /  Short jars all alike  /  Unconvincing patch  →  6.8/10   refine
+  P4   Plain box counter  /  Dull trim  /  Back looks temporary  →  7.3/10   refine
+  P5   Uniform cotton border  /  Counter lacks edge trim  /  Fabric needs movement  →  8.0/10   refine
+  P6   Jar shoulders angular  /  Back brace generic  /  Shelves too uniform  →  8.2/10   revisit
+  P7   The reversed V brace leaves a gap at its peak  /  The top shelf jars touch the roof trim from a distance  /  The pale repair squares dominate both ends of the roof  →  8.1/10   refine
+  P8   The valance is hidden by the projecting beam  /  The front counter has an empty panel on the left  /  From the side the tallest stock almost grazes the roof  →  8.3/10   refine
+  P9   The cloth hangs from the strap without rolling onto the counter  /  The top row now looks squashed  /  The plain ends of the shelves appear unsupported from the aisle  →  8.4/10   refine
+  P10   The shelf cheeks broke into short panels around the shelves  /  The runner is bare despite its prominent spot  /  The rear brass fastening is visually lost against the wood  →  8.3/10   refine
+  P11   The new side panels look like blank planks  /  The stack of three blue jars crowds one side  /  The runner has a square front fold that needs a softer outline  →  8.5/10   refine
+  P12   The valance pinches into sharp triangles  /  The shelf lips are too fine against the heavy jars  /  A far dark jar appears stacked on the blue counter vase from the front corner  →  8.4/10   revisit
+
+FlameBud
+  P1   Onion outline  /  Broad featureless floor  /  Straight petal seams  →  5.0/10   refine
+  P2   Point too central  /  No ember under ribs  /  Floor still empty in middle distance  →  6.0/10   refine
+  P3   Embers terminate square  /  Tip barely leans  /  Floor flower reads flat  →  7.2/10   refine
+  P4   Radial dais too regular  /  Thin line fire nearly invisible  /  Back tip looks folded over  →  7.8/10   refine
+  P5   Base still pinched  /  Petal shoulders blend into one  /  Floor motif too similar to star  →  8.2/10   refine
+  P6   Sliver of light through the upper seam  /  Squared off glints  /  Floor needs finer stonework near center  →  8.6/10   revisit
+  P7   The polished floor still reads as a pointed star  /  The neck of the bud is very straight  /  Each rib catches the same light at almost the same height  →  8.5/10   refine
+  P8   Long triangles overlap at the tips of the floor motif  /  The fattest petal touches the floor at 65 degrees  /  The open petals look pointed like thorns  →  7.9/10   refine
+  P9   The tips fold through themselves near the seam  /  The rounded floor petals look flat and blank  /  The interior appears empty above the little copper bowl  →  6.9/10   refine
+  P10   The floor looks stamped with concentric petals  /  The open bowls of the petals are too dark  /  The outside embers stop at very similar heights  →  8.6/10   refine
+  P11   The offset floor inlay reverses 24 faces at its narrow points  /  There is a pinhole of daylight at the apex  /  The outer rim vanishes in pale sand  →  8.0/10   refine
+  P12   The opening silhouette has sharp tips viewed from the side  /  The floor outline still facets at its widest parts  /  The copper bowl feels rather plain among the open petals  →  8.8/10   revisit
+
+PipeRack
+  P1   Uprights too square  /  Pipes look solid  /  Rack lacks iron sockets  →  4.1/10   refine
+  P2   Dark shafts disappear  /  Stubby columns  /  Unbroken base beam  →  5.8/10   refine
+  P3   Pipes lack grip distinction  /  Fresh wood rail  /  Small feet feel loose  →  6.2/10   refine
+  P4   Footing too plain  /  Side posts lack bracing  /  Iron bases too uniform  →  6.9/10   refine
+  P5   Grip spacing rigid  /  Knees look skinny  /  Bottom rail empty  →  7.5/10   refine
+  P6   Irons look a little like pencils  /  Posts very regular  /  Flat ledge edges  →  7.7/10   revisit
+  P7   The identical mouths look like nails  /  The middle bar is underdressed  /  From the side the support looks like a cone  →  7.9/10   refine
+  P8   The iron tips all end in copper  /  The projecting board feels square at each end  /  The two closest shafts are parallel all the way down  →  8.0/10   refine
+  P9   The handles are all the same color  /  There is little visual weight at the bottom  /  Viewed from the end the wood supports have no character  →  7.9/10   refine
+  P10   Iron spacing is mechanical  /  The plinth is now too pale  /  The straps blend into the ledge  →  7.9/10   refine
+  P11   The highest tool runs into the strap visually  /  The ledge front is very plain  /  The feet look short  →  8.0/10   refine
+  P12   The longest irons still have pencil-like ends  /  The lower rail reads as a single heavy block  /  The legs look identical head on  →  8.1/10   revisit
+
+Bellows
+  P1   Round biscuit shape  /  No hide folds  /  Nozzle ends flat  →  3.8/10   refine
+  P2   Pleats hard to read  /  Handle is a stick  /  Paddle surface blank  →  5.7/10   refine
+  P3   Plain upper paddle  /  Handles visually detached  /  Bright even pleats  →  6.4/10   refine
+  P4   Pleats sink into dark  /  Straight grips  /  Empty inset  →  7.0/10   refine
+  P5   Pleats low contrast  /  Vent flat like a sticker  /  Nozzle a single color  →  7.6/10   refine
+  P6   Vent hard to read at distance  /  Pleats stack too evenly  /  Nozzle lacks a flared cuff  →  7.9/10   revisit
+  P7   The folds lack separation  /  The body looks too round  /  The handles barely extend past the base  →  8.1/10   refine
+  P8   The vent seems perched on the surface  /  The top paddle is bare near the spout  /  The two copper grips form heavy cubes  →  8.0/10   refine
+  P9   The shoulder stud floats visually on an empty field  /  One handle merges into the other from above  /  The lower lip is too dark  →  8.1/10   refine
+  P10   The offset grips slip out of their cuffs  /  The nozzle reads as a stack of cylinders  /  The paddle edge is blocky from the end  →  8.0/10   refine
+  P11   The vent needs a darker well  /  The paddle has a rigid border  /  The mouth is hard to read end-on  →  8.2/10   refine
+  P12   The tails are chunky and blunt  /  The vent looks shallow from far away  /  The fold nearest the nozzle has little visible weight  →  8.1/10   revisit
+
+SandBarrel
+  P1   Smooth vat  /  Missing hoops  /  Sand looks like milk  →  4.2/10   refine
+  P2   Hoops vanished into barrel  /  Sand occluded  /  Dark vertical stripes too thick  →  4.8/10   refine
+  P3   New staves identical  /  Smooth sand dome  /  Plain iron straps  →  6.9/10   refine
+  P4   Nearly lost hoops against timber  /  No repairs  /  Sand featureless  →  7.1/10   refine
+  P5   Repair plate too bland  /  Top rim lacks bevel  /  Sand sits symmetrically  →  7.7/10   refine
+  P6   Repair sits too straight  /  Sand is smooth  /  Staves end abruptly near bands  →  8.0/10   revisit
+  P7   The overly dark hoop below the rim hides the grain  /  The pale sand blends into the top  /  The cask reads cylindrical  →  7.9/10   refine
+  P8   The bulge now comes to a point at the belt  /  The sand runs uphill too fast  /  The repair disappears from a distance  →  7.8/10   refine
+  P9   The sand has a blank white center  /  The two feet of the repair look evenly cut  /  The bottom hoop blends into the darkest timber  →  8.0/10   refine
+  P10   The upper sand slope is pointy  /  The repair is lost in the wood  /  There is no wear at the barrel mouth  →  8.1/10   refine
+  P11   The wood along the repair shares its hue  /  The upper hoop sits too high  /  The mound has an even colored ring  →  8.1/10   refine
+  P12   The hoop ends feel flat  /  The dark stave runs into both rivets  /  The top sand ridge still looks like a flat diagonal  →  8.2/10   revisit
+
+QuenchPitcher
+  P1   Hard handle corners  /  No pouring lip  /  Angular shoulder  →  4.6/10   refine
+  P2   Plain blue glaze  /  Handle bulges at foot  /  Simple lip  →  6.5/10   refine
+  P3   Collar like a flat stripe  /  Plain body  /  Handle abrupt at shoulder  →  7.2/10   refine
+  P4   Spout tip sharp  /  Wave trim nearly collides at back  /  Top handle join narrow  →  7.7/10   refine
+  P5   Flared lip looks squared  /  Top collar blocky  /  Plain handle  →  8.2/10   refine
+  P6   Angular handle loop  /  Lip reads thin at tip  /  Wave stripe bends in short segments  →  8.2/10   revisit
+  P7   The tiny lip stripe fades against the water blue  /  The lower ripple sits too low  /  The handle is plain at its top  →  8.4/10   refine
+  P8   The raised ripple folds through the upper wall  /  The spout seems too flat from the front  /  The blue base is too light  →  6.6/10   refine
+  P9   The wave band needs more contrast on the rear  /  The handle looks pinched where it touches the upper neck  /  The base flares too abruptly  →  8.4/10   refine
+  P10   The foot looks too small from the side  /  The thin lower ripple fades  /  The handle misses a distinctive attachment  →  8.5/10   refine
+  P11   The upper copper socket is a harsh cut  /  The jug is very blue below the waist  /  The high spout ends thin  →  8.4/10   refine
+  P12   The lower band sweeps too high in front  /  The handle has a sharp copper seam  /  The shoulder runs quickly into the lip  →  8.4/10   revisit
+
+Float
+  P1   Bare sphere  /  Blunt neck  /  No way to tie it off  →  3.5/10   refine
+  P2   Loop looks too high  /  Even net ribs like a melon  /  Bottom knot too thick  →  5.9/10   refine
+  P3   Top bleaches out  /  Equator too even  /  Single stripe reads mechanical  →  6.8/10   refine
+  P4   Net resembles cross  /  Spindly ring seen edge on  /  Too few glass colors  →  7.1/10   refine
+  P5   Heavy copper loop  /  Net still too axial  /  Blank lower hemisphere  →  7.6/10   refine
+  P6   Loop base broad  /  Rope segments faceted  /  Lower glass dark in back  →  7.8/10   revisit
+  P7   The ring base still overpowers the knot  /  The middle cord is low on one face  /  The dark bottom half wipes out the purple  →  7.7/10   refine
+  P8   The rope knot has split into separate shells  /  The pale latitude band is now too horizontal  /  The top loop is thin from the side  →  7.1/10   refine
+  P9   The upper cord stops below the eye bracket  /  The two dark lower bands read as one  /  The body is too perfectly round  →  7.2/10   refine
+  P10   The collar now dominates the eye  /  The lower diagonal cord appears too straight  /  The middle glass bands still have hard edges  →  7.9/10   refine
+  P11   The nearly straight rear rope crosses all the color  /  The dark underside lacks a highlight of glass  /  The loop seems almost rectangular  →  7.8/10   refine
+  P12   The eye has a faceted outer edge  /  The net lacks the bulk of a real knot  /  The lower glass is dark even near the rope  →  8.1/10   revisit
+
+StopperedUrn
+  P1   Stopper looks like a cork nub  /  Sharp belly  /  Plain shoulders  →  4.4/10   refine
+  P2   Empty belly  /  Short neck  /  Stopper lacks silhouette  →  6.1/10   refine
+  P3   Neck intersects inner wall  /  Spiral kinks  /  Stopper shoulder looks pinched  →  5.8/10   refine
+  P4   Slightly angular stripes  /  Stopper top faceted  /  Plain foot  →  7.5/10   refine
+  P5   Even spirals  /  Large stopper  /  Light glass dominates  →  8.1/10   refine
+  P6   Spiral kink below neck  /  Stopper looks like a cap  /  Foot band interrupted  →  8.1/10   revisit
+  P7   The stopper knob is chunky  /  The swirl neck straightens suddenly  /  The body is a near sphere  →  8.3/10   refine
+  P8   The large purple channels flatten into the neck  /  The stopper lacks a contrasting collar  /  The foot seems too light  →  8.2/10   refine
+  P9   The abrupt bronze button breaks the flow of glass  /  The foot is narrow under the full shoulders  /  Inside the mouth feels flat  →  8.3/10   refine
+  P10   The violet bead cap looks glued on  /  The stopper shoulder is square  /  The body has a blank low band  →  8.3/10   refine
+  P11   The flat cutoff on the knob is stark  /  The lower belly carries too much weight  /  The curls read as flat stripes at the base  →  8.3/10   refine
+  P12   The spiral breaks into visible elbows near the shoulder  /  The knob has a bright straight band  /  The foot feels too angular in profile  →  8.2/10   revisit
+
+Handcart
+  P1   Axle off center  /  Wheel discs  /  Single box bed  →  4.5/10   refine
+  P2   Axle cut off  /  Floating upper boards  /  Grips too straight  →  5.6/10   refine
+  P3   Clean upper rails  /  Flat ends  /  Shaft grips feel glued on  →  6.6/10   refine
+  P4   Empty corners  /  Wheels blend into wood  /  Matched wear  →  7.2/10   refine
+  P5   Bed too boxy  /  New grips  /  Bare ends outside  →  7.6/10   refine
+  P6   Boxy shafts  /  Evenly spaced rails  /  Notches too deliberate  →  7.7/10   revisit
+  P7   The wood grips meld into the rods  /  The wheels are too dark  /  The upper planks lack variation  →  7.9/10   refine
+  P8   The wheel edging is too bright  /  The box shape still looks new  /  The shafts meet the handles very abruptly  →  8.0/10   refine
+  P9   The wheel boss disappears from the side  /  The front end has an isolated circular patch  /  One high rail notch is cut with a flat edge  →  8.0/10   refine
+  P10   The spokes meet in a heavy patch  /  The handle cuffs disappear behind the grips  /  A large dark patch along the rail obscures the stake  →  8.0/10   refine
+  P11   The lower board reads as stone  /  The wheel rim looks like a single rubber tire  /  The uprights stop abruptly  →  7.9/10   refine
+  P12   The notch is too round to suggest a break  /  The shafts are plain from above  /  Wheel spokes look heavier near the hub  →  8.1/10   revisit
+
+AshSpit
+  P1   Front too flat  /  No grain ridges  /  Tail ends in point  →  3.8/10   refine
+  P2   Folded underside near tip  /  Sand reads white  /  Ridge lines too even  →  4.6/10   refine
+  P3   Painted lines have square ends  /  Low silhouette unremarkable  /  Lumpy center  →  5.8/10   refine
+  P4   No glass intrusion  /  Three disconnected dashes  /  Profile too shallow at back  →  6.2/10   refine
+  P5   Glass looks like parallel handles  /  Left tip seems to float  /  Tail has too little movement  →  6.6/10   refine
+  P6   Tail reads like flat cloth  /  Dark fins merge at left  /  Blank middle stretch needs wind-cut relief  →  7.3/10   revisit
+  P7   Both fins resemble carry handles  /  The sand trough points across the length of the spit  /  The far point barely clears the beach  →  7.4/10   refine
+  P8   The high curl looks like a hook from behind  /  The small arch barely leaves the sand  /  The glow is hidden on the high lip  →  7.8/10   refine
+  P9   The glow is a fixed-width orange stripe  /  The thin tail is still empty  /  The smaller glass rib blends into the larger curl from below  →  8.0/10   refine
+  P10   The tail fin pushes through the flat underside  /  The main glow is too visible near its tip  /  The front shore has an uninterrupted smooth skirt  →  8.0/10   refine
+  P11   The scallops have folded the bottom faces  /  The right edge looks scalloped like icing  /  The small fin makes a hard point at the shore  →  7.2/10   refine
+  P12   The fins still feel attached to the sand  /  The central ridge vanishes against the pale surface  /  The inner curl glows up to the tip  →  8.0/10   revisit
+
+TideBasin
+  P1   Rigid oval  /  Unbroken rubber tube rim  /  Water appears solidly attached  →  3.2/10   refine
+  P2   Rim too round  /  Flat blue fill  /  Back needs a current  →  5.6/10   refine
+  P3   Water reads as enamel  /  Front hides pool  /  Back crest lacks heat  →  6.5/10   refine
+  P4   Ripple arcs too regular  /  No inward curl at back  /  Front still uniform  →  7.3/10   refine
+  P5   Top edge looks rubbery  /  Pool surface reads flat  /  Straight front lip  →  7.7/10   refine
+  P6   Too regular a rim in front  /  White strokes too straight at ends  /  Peak lacks a folded return  →  8.1/10   revisit
+  P7   The rear face is a flat ramp of glass  /  The pale water strokes still look concentric  /  The low edge has no undercut  →  8.1/10   refine
+  P8   The rear wall still looks smooth like a tub  /  The two white marks overlap visually on the left  /  The pool is nearly invisible from the low front  →  8.2/10   refine
+  P9   The water marks are too tiny to read  /  The straight low side could use a second scallop  /  There is no reflected curve inside the big lip  →  8.1/10   refine
+  P10   The large crack has a wide middle at the back  /  The pool has only a sliver of visible blue at eye height  /  The high crest casts a square silhouette  →  8.2/10   refine
+  P11   The inside edge looks heavy on the left  /  The pale line in the water curls tightly at one end  /  The upper right lip comes to a point  →  8.3/10   refine
+  P12   The rear edge still transitions abruptly at the notch  /  A straight cut ends the near plum ribbon  /  The water has more empty space than movement  →  8.3/10   revisit
+
+BreakerLedge
+  P1   Straight slope  /  Cut ends  /  Broad featureless front  →  4.0/10   refine
+  P2   Empty back  /  Thick horizontal stripes  /  Sand covers uniformly  →  5.5/10   refine
+  P3   Abrupt high cut  /  Unbroken pale surface  /  No strong leading edge  →  6.6/10   refine
+  P4   Tiny end cap crossings  /  Ridge ends abruptly  /  Dark side of ledge feels bare  →  7.0/10   refine
+  P5   Back fire too close to edge glint  /  Sand silhouette abrupt at high end  /  Undercut too shallow  →  7.9/10   refine
+  P6   Fire widens abruptly on left  /  Clean ash edge  /  Top surface almost featureless  →  8.3/10   revisit
+  P7   The front fire narrows to a hairline  /  The new raised sand flicks disappear in profile  /  The rear edge has a straight band of dark plum  →  8.1/10   refine
+  P8   The sheer edge reads like a stack of layers  /  The ash line forms an even stripe on the right  /  The far left corner of the shelf is blunt  →  8.2/10   refine
+  P9   The dip between crests is very steep  /  The front fire still turns off abruptly  /  The underside has a straight edge beneath an ornate top  →  8.2/10   refine
+  P10   The underside stripe reads as an artificial band  /  The short upper ash curl ends in a sharp turn  /  The rear hot seam starts at a dot  →  8.3/10   refine
+  P11   The front ash line has only one level  /  The middle is still featureless at ground level  /  The glass peak feels too smooth in profile  →  8.2/10   refine
+  P12   The blunt left edge seems sawn off  /  The front stripe turns a sharp corner  /  The sand is too smooth for a windblown ledge  →  8.3/10   revisit

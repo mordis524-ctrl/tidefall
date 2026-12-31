@@ -1,0 +1,21 @@
+DESIGN CHOICES FOR THE UNSPECIFIED END OF THE BRIEF
+
+The message ends at “Inside is an empty copper”. The missing object is interpreted as a shallow copper fire bowl. It stays empty even when the bud opens. The six petal pivots are on the outer base edges. Each petal is one solid object, including any hot seam. No animation is baked.
+
+I chose seven reusable props connected to the glassmakers and their customers. These names and limits are my choices, not recovered instructions.
+
+42  PipeRack        A rack of long glassblowing irons.
+43  Bellows         Timber and folded hide with copper nozzle.
+44  SandBarrel      A coopered barrel of the island's pale sand.
+45  QuenchPitcher   A blue pitcher for the glass bench.
+46  Float           A plum fishing float held in pale rope.
+47  StopperedUrn    A swirl-glass vessel with a separate stopper.
+48  Handcart        A battered two-wheel cart for carrying sand and glass.
+
+I reserved the last three slots for the shoreline seen in the boat guide. Each is intended to sit in or on the pale sand.
+
+49  AshSpit         A low beach spur with wind-swept ridges.
+50  TideBasin       An oval pool held by thin curls of cooled dark glass.
+51  BreakerLedge    A sloping ledge where ash has collected on a folding glass shelf.
+
+I kept the shared atlas for all pieces. Working ceilings are 15,000 triangles for the complete bud and dais, 3,000 for each small prop, and 5,000 for each shore piece.
