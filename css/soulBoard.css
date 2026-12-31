@@ -25,7 +25,7 @@
 .sbRing.over i{transform:scale(.86)}
 .sbPips{display:flex;gap:calc(5*var(--u));margin-top:calc(6*var(--u))}
 .sbPips i{width:calc(12*var(--u)*var(--k,1));height:calc(17*var(--u)*var(--k,1));background:#8fb4bc66;-webkit-mask:url(../assets/ui/soulBoard/drop.svg) center/contain no-repeat;mask:url(../assets/ui/soulBoard/drop.svg) center/contain no-repeat}
-.sbPips i.on{background:var(--c)}
+.sbPips i.on{background:var(--c)}.sbPips i.two{background:#fff;filter:drop-shadow(0 0 calc(5*var(--u)) var(--c))}
 /* nobody has joined yet */
 .sbEmpty{position:absolute;left:0;right:0;top:38%;display:none;flex-direction:column;align-items:center;gap:calc(12*var(--u));text-align:center}[data-mode=empty] .sbEmpty{display:flex}[data-mode=empty] :is(.sbPair,.sbTop){display:none}
 .sbEmpty b{font:500 calc(72*var(--u))/1 'Reem Kufi',Figtree,sans-serif;color:#fff;word-spacing:.08em}.sbEmpty span{font-size:calc(var(--t)*1.2);color:#b6d3da}
@@ -37,12 +37,12 @@
 /* the skill tree (js/soulBoard/tree.js): three circles, each branches into two. --v = a pixel of a 1920 screen, smaller when the letters are big. --c, --d = the soul's bright and dark color */
 .sbHead{display:grid;grid-template-columns:1fr auto;align-items:center;width:calc(930*var(--u))}.sbHead .who{grid-column:1/-1;grid-row:2}.sbHead .sbFuse{grid-column:2;grid-row:1}
 .sbHead h2{margin:0;font-size:calc(66*var(--v));line-height:1;color:#fff}.sbHead .who{margin:calc(6*var(--v)) 0 0;font-size:var(--t);color:#b6d3da}.sbHead .who b{color:var(--c);font-weight:600;margin-right:.7em}
-.sbFuse{--t:calc(27*var(--u)*min(var(--ts,1),1.15));margin-top:calc(8*var(--u));display:flex;align-items:center;gap:calc(4*var(--v));line-height:1.15;white-space:nowrap}.sbFuse canvas{width:calc(92*var(--v));height:calc(92*var(--v));margin:calc(-22*var(--v)) 0 calc(-12*var(--v))}.sbFuse span{display:flex;flex-direction:column}.sbFuse small{font-size:calc(var(--t)*.84);font-weight:500;color:#a9cbd3}.sbFuse b{font-size:calc(var(--t)*1.06);color:#fff}
-.sbTree{position:relative;width:calc(930*var(--v));height:calc(502*var(--v));margin-top:calc(16*var(--v))}
+.sbFuse{--t:calc(27*var(--u)*min(var(--ts,1),1.15));margin-top:calc(18*var(--u));display:flex;align-items:center;gap:calc(4*var(--v));line-height:1.15;white-space:nowrap}.sbFuse canvas{width:calc(92*var(--v));height:calc(92*var(--v));margin:calc(-22*var(--v)) 0 calc(-12*var(--v))}.sbFuse span{display:flex;flex-direction:column}.sbFuse small{font-size:calc(var(--t)*.84);font-weight:500;color:#a9cbd3}.sbFuse b{font-size:calc(var(--t)*1.06);color:#fff}
+.sbTree{position:relative;width:calc(930*var(--v));height:calc(494*var(--v));margin-top:calc(14*var(--v))}
 .sbLines{position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:none;stroke-linecap:round}
 .sbLines .u{stroke:color-mix(in srgb,var(--c) 34%,#0d2530);stroke-width:7}.sbLines .o{stroke:var(--c);stroke-width:9;stroke-dasharray:1 1.2;stroke-dashoffset:1.1;transition:stroke-dashoffset .9s cubic-bezier(.3,.1,.2,1);filter:drop-shadow(0 0 5px var(--c))}
-.sbLines .full .o{stroke-dashoffset:0}.sbLines .other .u{stroke:#16303a}
-.sbNode{position:absolute;width:0;height:0;overflow:visible;--r:calc(56*var(--v))}.sbNode.big{--r:calc(76*var(--v))}
+.sbLines .full .o{stroke-dashoffset:0}.sbLines .other .u{stroke:#16303a}.sbLines .last .u{stroke-width:5}.sbLines .last .o{stroke-width:7}.sbLines .last.locked .u{stroke:color-mix(in srgb,var(--c) 14%,#0d2530)}
+.sbNode{position:absolute;width:0;height:0;overflow:visible;--r:calc(45*var(--v))}.sbNode.big{--r:calc(61*var(--v))}.sbNode.last{--r:calc(33*var(--v))}
 .sbOrb{position:absolute;box-sizing:border-box;left:calc(-1*var(--r));top:calc(-1*var(--r));width:calc(2*var(--r));height:calc(2*var(--r));border-radius:50%;transition:transform .2s cubic-bezier(.2,1.4,.4,1),filter .3s}
 .sbGlass{position:absolute;inset:0;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 46% 44%,color-mix(in srgb,var(--c) 42%,var(--d)) 0,var(--d) 42%,color-mix(in srgb,var(--d) 34%,#04070f) 74%);box-shadow:0 0 0 calc(3*var(--v)) #02080d}
 .sbGlass::after{content:'';position:absolute;inset:0;border-radius:50%;background:radial-gradient(ellipse 15% 6.5% at 31% 21%,#fffffff0 60%,#fff0 100%);transform:rotate(-14deg);box-shadow:inset calc(-7*var(--v)) calc(-9*var(--v)) calc(13*var(--v)) calc(-1*var(--v)) color-mix(in srgb,var(--c) 78%,#0000),inset 0 0 0 calc(3*var(--v)) color-mix(in srgb,var(--c) 70%,#04121b)}
@@ -51,13 +51,14 @@
 .sbGlass .a{fill:color-mix(in srgb,var(--c) 38%,#fff);stroke:#06101c;stroke-width:2;paint-order:stroke}.sbGlass .b{fill:color-mix(in srgb,var(--c) 78%,#fff);stroke:#06101c;stroke-width:2;paint-order:stroke}.sbGlass .k{fill:#05070f;stroke:color-mix(in srgb,var(--c) 60%,#fff);stroke-width:2}.sbGlass .h{fill:#8dffb0;stroke:#06321e;stroke-width:2;paint-order:stroke}
 .sbGlass .l{fill:none;stroke:color-mix(in srgb,var(--c) 60%,#0b3550);stroke-width:2.2}.sbGlass .n{fill:none;stroke:color-mix(in srgb,var(--c) 45%,#fff);stroke-width:4}.sbGlass .n.w{stroke-width:6}
 .sbTag{position:absolute;display:flex;flex-direction:column;align-items:center;text-align:center;left:calc(-59*var(--v));width:calc(118*var(--v));top:calc(var(--r) + 11*var(--v));line-height:1.08;--ts2:min(var(--ts,1),1.25)}
-.sbTag b{font:500 calc(24*var(--v)*var(--ts2))/1.12 Figtree,sans-serif;color:#c9dee2;transition:color .2s}
-.big .sbTag{top:auto;bottom:calc(var(--r) + 8*var(--v));left:calc(-155*var(--v));width:calc(310*var(--v))}.big .sbTag small{font:500 calc(22*var(--v)*var(--ts2))/1.15 Figtree,sans-serif;color:#9fc2ca}.big .sbTag b{font:500 calc(32*var(--v)*var(--ts2))/1.1 'Reem Kufi',Figtree,sans-serif;word-spacing:.08em;color:#fff}
+.sbTag b{font:500 calc(22*var(--v)*var(--ts2))/1.12 Figtree,sans-serif;color:#c9dee2;transition:color .2s}
+.sbNode:not(.big) .sbTag::before{content:'';position:absolute;z-index:-1;inset:calc(-3*var(--v)) calc(4*var(--v));border-radius:calc(12*var(--v));background:#03090f}
+.big .sbTag{top:auto;bottom:calc(var(--r) + 8*var(--v));left:calc(-155*var(--v));width:calc(310*var(--v))}.big .sbTag small{font:500 calc(22*var(--v)*var(--ts2))/1.15 Figtree,sans-serif;color:#9fc2ca}.big .sbTag b{font:500 calc(30*var(--v)*var(--ts2))/1.1 'Reem Kufi',Figtree,sans-serif;word-spacing:.08em;color:#fff}
 /* not his yet: calm. His: bright. The one he left behind: dark */
-.sbNode:not(.full) .sbOrb{filter:saturate(.62) brightness(.68)}.sbNode.other .sbOrb{filter:saturate(.25) brightness(.4)}.sbNode.other .sbTag{opacity:.5}
+.sbNode:not(.full) .sbOrb{filter:saturate(.62) brightness(.68)}.sbNode.other .sbOrb{filter:saturate(.25) brightness(.4)}.sbNode.other .sbTag b{opacity:.45}.sbNode.locked .sbOrb{filter:saturate(.3) brightness(.42)}.sbNode.last{z-index:1}
 .sbNode.full:not(.big) .sbGlass{box-shadow:0 0 0 calc(3*var(--v)) #02080d,0 0 calc(26*var(--v)) calc(3*var(--v)) color-mix(in srgb,var(--c) 75%,#0000)}.sbNode.full:not(.big) .sbTag b{color:var(--c);font-weight:600}
 /* the one he is on: bigger, with the same white ring as with all the souls. Only one thing on the screen looks like this */
-.sbNode.me{z-index:2}.sbNode.me .sbOrb{transform:scale(1.13);filter:none;transition:transform .2s cubic-bezier(.2,1.4,.4,1)}.sbNode.me.other .sbOrb{filter:saturate(.6) brightness(.75)}.sbNode.me .sbTag{opacity:1}.sbNode.me .sbTag b{color:#fff;font-weight:600}.sbNode.me:not(.big) .sbTag{top:calc(var(--r) + 23*var(--v))}.sbNode.me.big .sbTag{bottom:calc(var(--r) + 25*var(--v))}
+.sbNode.me{z-index:2}.sbNode.me .sbOrb{transform:scale(1.13);filter:none;transition:transform .2s cubic-bezier(.2,1.4,.4,1)}.sbNode.me.other .sbOrb,.sbNode.me.locked .sbOrb{filter:saturate(.6) brightness(.75)}.sbNode.me .sbTag b{opacity:1!important;color:#fff;font-weight:600}.sbNode.me:not(.big) .sbTag{top:calc(var(--r) + 19*var(--v))}.sbNode.me.big .sbTag{bottom:calc(var(--r) + 21*var(--v))}
 .sbNode.me .sbOrb::before{content:'';position:absolute;inset:calc(-9*var(--v));border-radius:50%;border:max(3px,calc(5*var(--v))) solid #fff;box-shadow:0 0 0 max(2px,calc(3*var(--v))) #02080dcc,0 0 calc(30*var(--v)) calc(6*var(--v)) var(--c),inset 0 0 calc(10*var(--v)) var(--c)}
 /* holding: the ring fills */
 .sbOrb>i{position:absolute;inset:calc(-19*var(--v));border-radius:50%;opacity:0;background:conic-gradient(#ffb347 calc(var(--hold,0)*360deg),#0000 0);-webkit-mask:radial-gradient(closest-side,#0000 88%,#000 89%);mask:radial-gradient(closest-side,#0000 88%,#000 89%)}.pull .sbOrb>i{opacity:1}
@@ -68,7 +69,7 @@
 .sbInfo dl{display:grid;grid-template-columns:max-content 1fr;gap:calc(5*var(--v)) calc(22*var(--v));margin:calc(8*var(--v)) 0 0}.sbInfo dt{color:#9fbcc4}.sbInfo dd{margin:0;color:#b9d0d5}.sbInfo .new{color:#fff;font-weight:500}.sbInfo dt.new{color:var(--c)}
 .sbBoat{font-size:calc(var(--t)*.92);color:#9fbcc4}.sbBoat.me{color:#ffe2b0}
 /* the tree grows in once: a power, its branches, its upgrades */
-.sbSide.in :is(.sbHead,.sbInfo){animation:sbFade .4s both}.sbSide.in .sbOrb,.sbSide.in .sbTag{animation:sbGrow .45s cubic-bezier(.2,1.3,.4,1) both}.sbSide.in .sbNode:not(.big) :is(.sbOrb,.sbTag){animation-delay:.3s}.sbSide.in .sbLines .u{stroke-dasharray:240;animation:sbDraw .4s .12s ease-out both}
+.sbSide.in :is(.sbHead,.sbInfo){animation:sbFade .4s both}.sbSide.in .sbOrb,.sbSide.in .sbTag{animation:sbGrow .45s cubic-bezier(.2,1.3,.4,1) both}.sbSide.in .sbNode:not(.big) :is(.sbOrb,.sbTag){animation-delay:.3s}.sbSide.in .sbNode.last .sbOrb{animation-delay:.5s}.sbSide.in .sbLines .last .u{animation-delay:.36s}.sbSide.in .sbLines .u{stroke-dasharray:240;animation:sbDraw .4s .12s ease-out both}
 @keyframes sbGrow{from{opacity:0;scale:.6}}@keyframes sbDraw{from{stroke-dashoffset:240}to{stroke-dashoffset:0}}
 .sbWords :is(.sbKeys,.sbPair) .at{color:#04161f;text-shadow:none;background:linear-gradient(#e2fbff,#aef0ff);box-shadow:0 0 0 calc(5*var(--u)) #02080d,0 0 0 calc(10*var(--u)) #5fefff;border-radius:calc(20*var(--u));padding:0 calc(16*var(--u));margin:0 calc(-16*var(--u))}.sbWords :is(.sbKeys,.sbPair) .at :is(b,span){color:#04161f}
 .shake{animation:sbShake .38s!important}@keyframes sbShake{0%,100%{transform:none}20%,60%{transform:translateX(calc(-9*var(--u)))}40%,80%{transform:translateX(calc(9*var(--u)))}}

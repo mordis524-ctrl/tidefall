@@ -1,6 +1,6 @@
 // THE SOUL BOARD, its words: names on the water, the soul one looks at, the two who come along, the buttons. Only the page, no rules. Look: css/soulBoard.css.
-import { FLAMES, FLAME_PICTURE, RAMP_AT, SPOTS } from '../data/soulBoard.js'; import { createTree, isPower, spotOf } from './tree.js'; import { isPicture, urlOf } from './symbols.js';
-import { costOf, countOf, fusionOf, partnersOf, picksOf, worthOf } from './rules.js';
+import { FLAMES, FLAME_PICTURE, RAMP_AT, SPOTS } from '../data/soulBoard.js'; import { createTree, isLast, isPower, parentOf, spotOf, thing } from './tree.js'; import { isPicture, urlOf } from './symbols.js';
+import { costOf, countOf, fusionOf, lastOf, laterCost, laterWorth, partnersOf, worthOf } from './rules.js';
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const KEYS = { south: 'Enter', east: 'Esc', north: 'Tab', l2: 'Q', r2: 'E' };
 
@@ -23,14 +23,14 @@ export function createWords({ host, souls, base = '', act, sign: other }) {
   const faces = new Map(), face = s => faces.get(s.id) || faces.set(s.id, load(s.face)).get(s.id);
   async function badge(box, s) { const cv = el('canvas'); cv.width = cv.height = N; box.prepend(cv); await ready; const g = cv.getContext('2d'); g.drawImage(rings[s ? s.color : 'none'], 0, 0); if (!s) return; const im = await face(s), R = N * .25, x = N / 2, y = N * .592, w = R * 2.12; g.globalCompositeOperation = 'destination-over'; g.save(); g.beginPath(); g.arc(x, y, R * 1.02, 0, 7); g.clip(); g.drawImage(im, x - w / 2, y - w / 2 - N * .012, w, w); g.fillStyle = '#06141d'; g.fillRect(0, 0, N, N); g.restore(); }
 
-  const tree = createTree({ side, act, base, badge }), pictures = souls.flatMap(s => [...SPOTS.map(k => s[k]), ...s.spots.flat()]).map(o => o.icon).filter(isPicture);          // the symbols that are pictures: ready before the board opens
+  const tree = createTree({ side, act, base, badge }), pictures = souls.flatMap(s => [...SPOTS.map(k => s[k]), ...s.spots.flat(), ...s.spots.flat().flatMap(o => o.next || [])]).map(o => o.icon).filter(isPicture);          // the symbols that are pictures: ready before the board opens
   const button = (b, w, fn, off) => `<button data-b="${b}" data-f="${fn}"${off ? ' class="off"' : ''} tabindex="-1">${sign(b)}<span>${w}</span></button>`;
   const fit = () => tree.fit(root.clientHeight - parseFloat(getComputedStyle(pair).getPropertyValue('--room') || 0) * root.clientHeight / 100);
   function draw(st, { id, mode, row, single, boat, asking }) {
     const s = by.get(id), sel = mode === 'close' && !!s, i = spotOf(row), power = isPower(row); root.dataset.mode = s ? mode : 'empty'; root.classList.toggle('many', st.joined.length > 14);
-    for (const [k, t] of tags) { t.hidden = !st.joined.includes(k); t.classList.toggle('me', k === id); t.classList.toggle('held', st.left === k || st.right === k); const n = countOf(st, k); [...t.children[1].children].forEach((e, i) => e.classList.toggle('on', i < n)); const hand = st.left === k ? 'left' : st.right === k ? 'right' : '', w = st.joined.length > 14 && k !== id ? hand && hand[0].toUpperCase() + hand.slice(1)/* many souls: no room for a word under everybody */ : FLAMES[by.get(k).color].role + (hand && ', ' + hand); if (t.children[2].textContent !== w) t.children[2].textContent = w; }
+    for (const [k, t] of tags) { t.hidden = !st.joined.includes(k); t.classList.toggle('me', k === id); t.classList.toggle('held', st.left === k || st.right === k); const n = countOf(st, k), far = lastOf(st, k).filter(Boolean).length; [...t.children[1].children].forEach((e, i) => { e.classList.toggle('on', i < n); e.classList.toggle('two', i < far); }); const hand = st.left === k ? 'left' : st.right === k ? 'right' : '', w = st.joined.length > 14 && k !== id ? hand && hand[0].toUpperCase() + hand.slice(1)/* many souls: no room for a word under everybody */ : FLAMES[by.get(k).color].role + (hand && ', ' + hand); if (t.children[2].textContent !== w) t.children[2].textContent = w; }
     const key = JSON.stringify([st, id, mode, row, pad, boat, asking]); if (key === last) return; const was = last ? JSON.parse(last) : []; last = key;
-    const at = s && !power ? picksOf(st, id)[i] : 0, here = at === (row & 1) + 1, cost = s ? costOf(st, s, i) : 0, can = !at && st.memories >= cost;
+    const end = isLast(row), cost = !s ? 0 : end ? laterCost(st, s) : costOf(st, s, i), can = st.memories >= cost;
     if (s) { halo.style.setProperty('--c', FLAMES[s.color].ramp[5]); }
     if (sel) {
       const mates = partnersOf(souls, id).filter(k => st.joined.includes(k)), fresh = was[1] !== id || was[2] !== mode || !was.length; side.style.setProperty('--c', FLAMES[s.color].ramp[5]); side.style.setProperty('--g', FLAMES[s.color].glow); side.style.setProperty('--d', FLAMES[s.color].ramp[0]);
@@ -41,7 +41,7 @@ export function createWords({ host, souls, base = '', act, sign: other }) {
     const F = fusionOf(souls, st.left, st.right), P = JSON.stringify([st.left, st.right, pad, st.joined.length > 1]); if (pair.dataset.k !== P) { pair.dataset.k = P; pair.innerHTML = '';
       for (const sd of ['left', 'right']) { const q = by.get(st[sd]), b = el('button', 'sbHand ' + sd + (q ? '' : ' none'), `<span>${sign(sd === 'left' ? 'l2' : 'r2')}<b>${q ? esc(q.name) : sd === 'left' ? 'Left' : 'Right'}</b></span>`); b.tabIndex = -1; b.onclick = () => act.take(sd); badge(b, q); pair.append(b); }
       if (F) { const b = el('div', 'sbBond', `<small>Fused ultimate</small><b>${esc(F.name)}</b>`); b.style.setProperty('--a', FLAMES[by.get(st.left).color].ramp[5]); b.style.setProperty('--b', FLAMES[by.get(st.right).color].ramp[5]); pair.append(b); } }
-    const hold = power ? ['See its upgrades', false] : !at ? [can ? `Hold: put in ${SAY.many(cost)}` : `Needs ${SAY.many(cost)}`, !can] : boat.on ? [here ? `Hold: take out ${SAY.many(worthOf(st, s, i))}` : 'Hold: switch to this one', false] : null;
+    const is = sel ? tree.stand(row) : '', hold = power ? ['See its upgrades', false] : is === 'locked' ? [`Get ${esc(thing(s, parentOf(row)).name)} first`, true] : is === 'free' ? [can ? `Hold: put in ${SAY.many(cost)}` : `Needs ${SAY.many(cost)}`, !can] : boat.on ? [is === 'mine' ? `Hold: take out ${SAY.many((end ? laterWorth : worthOf)(st, s, i))}` : 'Hold: switch to this one', false] : null;
     keys.innerHTML = !s ? button('east', 'Back', 'back') : sel ? (hold ? button('south', hold[0], 'press', hold[1]) : '') + (single ? '' : button('east', 'All souls', 'back')) : button('south', 'Look closer', 'open') + button('east', 'Back', 'back') + (st.joined.length > 14 ? button('north', 'Zoom', 'zoom') : '');
     for (const b of keys.children) { const w = b.dataset.f; if (w === 'press') { b.onpointerdown = () => act.press(true); b.onpointerup = b.onpointerleave = () => act.press(false); } else b.onclick = () => act[w](); }
   }
