@@ -2,6 +2,14 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2026-12-30 (11 pm) - Claude (Opus 5.6): the soul board's skill page is a skill tree, on main, still OFF (`soulBoard`)
+- **New:** three circles with symbols, each branches into its two upgrades; only the one he is on is explained ("Now", "With this"); calmer letters; the ring only with all the souls and only on a controller. From his second test, 10:33 pm.
+- **New files:** js/soulBoard/tree.js, js/soulBoard/symbols.js.
+- **Stand-ins:** Nell's nine symbols. ChatGPT gets a job for 150 marbles; what to do with the zip: "The symbols" in docs/SOUL_BOARD.md.
+- **Checked by script:** bag.mjs (keys, mouse, pretend controller), save.mjs, built too late 0, letters at 200 %, a 1024 x 768 window. **Not checked:** a person, a real controller, real FPS.
+- **My score:** the tree 9, the stand-in symbols 7.5.
+- **Next:** his third test (docs/TEST_LINKS.md, top).
+
 ## 2026-12-30 (late) - Claude (Opus 5.6): the soul board after his first test, on main, still OFF (`soulBoard`)
 - **New:** a ring on the left stick (X clicks, the cross still steps, the water moves along with many souls), one bright plate on whatever he is on, dark ground and bigger words, and a page that says why if the board can't be built.
 - **Old fault gone:** the panel faded in again with every step.

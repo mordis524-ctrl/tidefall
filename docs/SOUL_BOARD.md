@@ -1,7 +1,7 @@
 # The soul board (switch `soulBoard`, off)
 
 The Bag's Souls page: the player sees every soul who has joined, picks two to take along and makes them stronger with memories. The owner's decisions: his private story document, Dec 29, 5:11 to 5:29 pm, and Dec 30, 3:45 to 3:57 pm and 8:22 to 8:32 pm.
-**Where it stands (Dec 30, late): built, tried once by the owner (look and feel yes, reading it and the controller no), then changed by his plan. Waits for his second test.** Test link: `?play&zone=homeIsland&lvl=5&new=soulBoard&soulTest` (O, or the Bag and then R1): four souls, 24 memories, and he counts as standing on his boat. The page with 1, 3, 12 or 40 souls: soul-board-test.html?souls=3 (`&boat=on`, `&boat=none`).
+**Where it stands (Dec 30, 11 pm): tried twice by the owner. The skill page is a tree now, by his plan. Waits for his third test.** Test link: `?play&zone=homeIsland&lvl=5&new=soulBoard&soulTest` (O, or the Bag and then R1): four souls, 24 memories, and he counts as standing on his boat. The page with 1, 3, 12 or 40 souls: soul-board-test.html?souls=3 (`&boat=on`, `&boat=none`).
 
 ## Decided (Dec 30)
 - **Two upgrades in every spot, pick one.** A spot costs 1, 2, 3 memories. A soul can have prices of its own: `costs: [6, 6, 9]` for a gold one, `price: [0, 0, 9]` for one very strong ability (his thought, nobody has it yet).
@@ -26,8 +26,25 @@ The Bag's Souls page: the player sees every soul who has joined, picks two to ta
 - **The board can't be built:** its page says so, with the reason (js/soulBoard/failed.js). Before, a part that didn't load could even stop the game from starting.
 - **Still open:** what his private Chrome window showed. His message had both answers in it ("new board / old page").
 
+## His second test (Dec 30, 10:33 pm)
+**He said:** the circle on the stick is only for the controller ("everyone else will just click") and only for "the front part of the soul menu", not the skill page. The skill page "is really hard to read now", you don't see "which one's an upgrade to what". He wants it "like a skill tree": every ability in a circle with a cool symbol, what it does, "and then branch it so you literally see it branching". Plainer English. The letters are "really big and kind of blocky", maybe in the whole game: that waits until he has played the demo from start to end (docs/POLISH_LIST.md).
+
+**Built after it (Dec 30, 11 pm, his yes to the plan):**
+- **The skill page is a tree** (js/soulBoard/tree.js): three big circles, each one branches into its two upgrades. Yours: the branch and the circle light up. The one you left: dark. The one you are on has the white ring of the front page.
+- **Only the circle you are on is explained,** under the tree: "Now" and "With this" (or "Before" and "Now" once you have it), one short sentence each: `now` and `text` in js/data/soulBoard.js.
+- **No ring up close.** Cross or left stick: from circle to circle. X on a power: down into its branch. The ring is only on the front page and only with a controller.
+- **Lettering on this page:** smaller and thinner.
+- **A resting mouse no longer picks** the circle that appears under it.
+
+## The symbols
+`icon` of every power and upgrade in js/data/soulBoard.js. Two kinds:
+- `'splash'`: a drawn stand-in in js/soulBoard/symbols.js, in the soul's color. **All of Nell's nine are stand-ins.**
+- `'marble/nightfall'`: a finished picture, assets/icons/marble/nightfall.webp. In use: the moon and the star bow (Mistralune), the ribs and the crossed swords (Orren).
+
+**Coming: the marble library.** The owner has a prompt for ChatGPT (Dec 30): 150 marbles in 15 groups, zip `marble-library.zip`, names like `water_01_splash.webp` (finished) and `water_01_splash_symbol.webp` (only the object, see-through), list.csv with a score. Nell's nine are numbers 1 to 9: splash, splash_wide, splash_heavy, healing_wave, warm_water, rough_water, tidal_surge, wet_blade, undertow. When it is here: check the scores, make them 256 pixels, a folder under assets/icons/, then only change `icon`. The `_symbol` files can stand on the glass of css/soulBoard.css (`.sbGlass`), so every soul keeps its own color. Only what is used goes into the game, the rest on the branch `originals`.
+
 ## Next
-1. **His second test,** then his yes: `soulBoard: true` in js/data/newLooks.js. Not before there is a soul to get: without one the page says "No souls yet".
+1. **His third test** (the tree), then his yes: `soulBoard: true` in js/data/newLooks.js. Not before there is a soul to get: without one the page says "No souls yet".
 2. **When it goes on, the old Souls page (the altar) is gone.** The old soul orbs still drop and lead nowhere then: switch them off with it (js/souls/souls.js). Ask him first, their bonuses go too.
 3. **A chat of its own: Nell joins on the road to Hoist, and calling her in a fight.** `join(hero.soulBoard, 'nell')`, then `saveNow()`. The fight asks `upgraded(hero.soulBoard, 'nell', 'tide')`, both in js/soulBoard/rules.js.
 4. **Then memories to find:** `hero.soulBoard.memories += 1`.
@@ -46,12 +63,12 @@ One entry in `SOULS`, js/data/soulBoard.js (the head of that file explains every
 - js/data/soulBoard.js: the souls, colors, prices (1, 2, 3). **The fight reads the same file.**
 - js/soulBoard/rules.js: joined, left, right, filled (0, 1 or 2 for each spot), memories, told. Plain data, no page, one state per player: `hero.soulBoard`, tidied in js/save.js. Old saves load.
 - bagPage.js + css/soulBoardPage.css: the board in the Bag, built behind the loading screen. It stands in a shadow root, so the Bag's styles can't reach it. While it is open the game draws nothing, and the controller belongs to it (`PAD_KEEP.page`), except L1, R1 and Options.
-- scene.js + shaders.js: water, stars, people, flames, threads, camera. moments.js: a soul joins, a memory goes in, comes out, or the other upgrade. sounds.js: made in code, every soul has its own note, partners make a chord. words.js + css/soulBoard.css: names and buttons. index.js: what the player does.
+- scene.js + shaders.js: water, stars, people, flames, threads, camera. moments.js: a soul joins, a memory goes in, comes out, or the other upgrade. sounds.js: made in code, every soul has its own note, partners make a chord. words.js + css/soulBoard.css: names and buttons. **tree.js: the skill page. symbols.js: the symbols in its circles.** index.js: what the player does.
 - testSouls.js, testPage.js, soul-board-test.html, assets/ui/soulBoard/test/: only for the test page, delete them when the board is done.
 - tools/soulBoard/: pictures (our own models), flames.py (his Look A in any color, off by less than 1 %), drops.py, shot.mjs (pictures of the board), **bag.mjs (plays it in the game with keys, mouse, controller and the ring), fail.mjs (the board can't be built), save.mjs (old and new saves).**
 
 ## Controls
-Left stick: the ring. Cross: from soul to soul, up close: up and down through the six upgrades. X: closer, then hold X to put memories in, take them out or change over (letting go early changes nothing). Circle: back. L2, R2: take along left, right. Again on the same side: put down. Triangle: zoom (more than 14 souls). Keyboard: arrows or WASD, Enter, Esc, Q, E, Tab. Mouse: click, hold, wheel.
+All souls: left stick = the ring, cross = from soul to soul. Up close: stick or cross from circle to circle. X: closer, on a power into its branch, on an upgrade hold X to put memories in, take them out or change over (letting go early changes nothing). Circle: back. L2, R2: take along left, right. Again on the same side: put down. Triangle: zoom (more than 14 souls). Keyboard: arrows or WASD, Enter, Esc, Q, E, Tab. Mouse: click, hold, wheel.
 
 ## Speed
 All programs and pictures are ready before it opens. About three draws a soul, one for water and sky. Real FPS: not measured, `&fps` on the test page.
