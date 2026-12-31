@@ -1,5 +1,5 @@
 # The opening movie of Evershore (Google Flow, started Dec 29, 2026)
-**State: shots 1 to 5 are done and he likes them. Shot 6, the flood, was cut on Dec 30, 9 pm (sent to him, he has not said yes or no yet). 37.1 s together. Shots 5 and 6 have sound (flood_sound.py makes both in one piece), 1 to 4 are silent so far. Next: shot 7, the sunrise.** He makes pictures and clips in Flow on his phone, Claude writes the prompts, cuts, repairs and adds the effects. Nothing is in the game yet.
+**State: shots 1 to 5 are done and he likes them. Shot 6, the flood, too: he said yes on Dec 30, 9:36 pm. 37.1 s together. Shots 5 and 6 have sound (flood_sound.py makes both in one piece), 1 to 4 are silent so far. Next: shot 7, the sunrise.** He makes pictures and clips in Flow on his phone, Claude writes the prompts, cuts, repairs and adds the effects. Nothing is in the game yet.
 
 `evershore-opening-so-far.mp4` is the cut. `bash build.sh` puts it together again, `bash build.sh fx` also makes the parts with effects again. Tested. New shots go in at the end of build.sh.
 
@@ -20,7 +20,7 @@ Never mention or show islands in the sky: the first one is a surprise.
 | 3 | The girl and her father, the star | Until the night everything changed. | Flow, 1.22 times as fast, star's glow and white light: star.py | done, 9.5 |
 | 4 | The old painting comes alive | The Demon King waged war on the gods. | One still picture, all movement in paint.py | done, 10 |
 | 5 | The meteor falls and hits | And during his attack ... a million islands. | Flow, gets faster, sparks, shake, flash, ends white: meteor.py | done, 10 |
-| 6 | Out of the white: the broken land, the sea pours in, mist, then calm islands | First nobody talks, only water. Then, over the many islands (from 32.8 s): People call that night the Tidefall. | Flow, one picture as Start, one video: flood.py, flood_sound.py | cut, my rating 9, waiting for his word |
+| 6 | Out of the white: the broken land, the sea pours in, mist, then calm islands | First nobody talks, only water. Then, over the many islands (from 32.8 s): People call that night the Tidefall. | Flow, one picture as Start, one video: flood.py, flood_sound.py | done, 9.5, he said yes |
 | 7 | Sunrise, islands to the horizon, the music picks up | But that wasn't the end of the world ... a world of its own. | pictures/6_many_islands_end.png is the very last picture of shot 6: go on from exactly there, made alive here (calm() in flood.py moves the water and the clouds), no credits | open |
 | 8 | An unknown island, something as big as a mountain walks in the mist | Some of them have never even been on a map ... as big as mountains, | Flow, 1 video | open |
 | 9 | A dark ruin, one beam of light on a treasure | and treasures people have died trying to find. | Try it from one still picture here | open |
@@ -48,3 +48,11 @@ After that: the voice, sound (water, wind, the roar and the boom, Flow's own sou
 - What did not work: filling in behind the steam with inpaint (gray smears), puffs with hard folds (looked like crumpled rock).
 - Islands put in from one picture: big ones look for their place first, in groups, hazier with distance. Many tiny ones of one size look like specks.
 - His note, Dec 30, 9:05 pm: "not bad", but the boom came after the hit. It sat at the start of shot 6. Now it is on the flash of the hit in shot 5 (25.63 s). A hit always needs middle tones too: he listens on his phone, which can't play the deep ones.
+
+## The sunrise (shot 7): PLAN, not started, he has not seen it yet
+Show him this as a short list with the best model and effort, then wait for his go.
+- Words over it: "But that wasn't the end of the world. The sea came in, and every one of those islands turned into a world of its own." About 8 seconds.
+- No Flow credits: made here from pictures/6_islands_many.png. It has to go on without a cut from pictures/6_many_islands_end.png, the last picture of shot 6. flood.py ends with calm(t) at zoom 1, t = (N - CLEAR) / 24: keep counting t from there, or the water and the clouds jump.
+- The sun comes up behind the snowy mountains. Warm light runs over the water toward us and over the islands one after another, far ones first. Grass and trees get their full colors, the clouds turn gold and pink, the low mist glows and thins out.
+- The camera stays or moves very slowly. The end must be bright and hopeful, the look stays that of shot 1.
+- Sound: calm water goes on. The music picks up here later. After shot 7: the sound for shots 1 to 4 is still missing.
