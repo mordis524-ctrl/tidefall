@@ -8,4 +8,4 @@
 
 **glass/** = the empty marble in the souls' five colors and the shine on top. tools/soulBoard/marbles.py on main puts any picture without its glass into any of them and makes it small for the game.
 
-**In the game's files:** 36, one for each ability of Nell, the Tollkeeper, Mistralune and Orren (js/data/soulMarbles.js). Nell's nine were made for her: numbers 1 to 9.
+**In the game's files:** 36, one for each ability of Nell, the Tollkeeper, Mistralune and Orren (assets/icons/soul/, list in docs/SOUL_BOARD.md). Nell's nine were made for her: numbers 1 to 9.
