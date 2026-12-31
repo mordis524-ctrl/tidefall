@@ -2,13 +2,13 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
-## 2026-12-30 (midnight) - Claude (Opus 5.6): the marble library is here, 36 pictures ready for the soul board's circles, on main, not in use yet
-- **New:** assets/icons/soul/, a marble for every power and upgrade of the four souls, in glass of the soul's color, 256 pixels, 560 KB together. Use: `icon: 'soul/splash_blue'` in js/data/soulBoard.js. Which one for which power: docs/SOUL_BOARD.md, "The symbols".
+## 2026-12-30 (midnight) - Claude (Opus 5.6): the marble library is here, 36 of them are the symbols on the soul board, on main, still OFF (`soulBoard`)
+- **New:** assets/icons/soul/, a marble for every power and upgrade of the four souls, in glass of the soul's color, 256 pixels, 560 KB together. In use since his yes, 11:38 pm: `icon: 'soul/splash_blue'` in js/data/soulBoard.js. Which one for which power: docs/SOUL_BOARD.md, "The symbols".
 - **All 150:** branch `originals`, ui/marbles/, read JOB.md there first. Any of them in blue, red, green, white or gold glass: tools/soulBoard/marbles.py, no Blender needed.
 - **Eight weak ones sculpted again by Claude** (the owner's go), among them Nell's Warm Water and Rough Water.
 - **My scores:** the pack 8.5, the eight now 8.3 to 9. Nell's nine fit exactly. Weakest matches: the Tollkeeper's Three Chains (three linked balls) and Bigger Bell (cracked ground).
-- **Checked:** every power has its picture, readable at 44 pixels. **Not checked:** on the board itself, a person.
-- **Next:** the owner's yes, then change the `icon` words, look once, and take out the drawn stand-ins nobody uses.
+- **Checked by script:** the skill trees of all four souls on the test page, 9 pictures each, none missing. **Not checked:** in the Bag, a person, real FPS.
+- **Next:** his third test (docs/TEST_LINKS.md, top). When he likes them: take the drawn stand-ins out of js/soulBoard/symbols.js, nobody uses them now.
 
 ## 2026-12-30 (11 pm) - Claude (Opus 5.6): the soul board's skill page is a skill tree, on main, still OFF (`soulBoard`)
 - **New:** three circles with symbols, each branches into its two upgrades; only the one he is on is explained ("Now", "With this"); calmer letters; the ring only with all the souls and only on a controller. From his second test, 10:33 pm.

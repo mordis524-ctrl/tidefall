@@ -38,10 +38,10 @@ The Bag's Souls page: the player sees every soul who has joined, picks two to ta
 
 ## The symbols
 `icon` of every power and upgrade in js/data/soulBoard.js. Two kinds:
-- `'splash'`: a drawn stand-in in js/soulBoard/symbols.js, in the soul's color. **All of Nell's nine are stand-ins.**
-- `'marble/nightfall'`: a finished picture, assets/icons/marble/nightfall.webp. In use: the moon and the star bow (Mistralune), the ribs and the crossed swords (Orren).
+- `'splash'`: a drawn stand-in in js/soulBoard/symbols.js, in the soul's color. Nobody uses these anymore.
+- `'marble/nightfall'`: a finished picture, assets/icons/marble/nightfall.webp. Every soul uses the marbles in assets/icons/soul/ now.
 
-**The marble library is here (Dec 30): 150 marbles,** branch `originals`, ui/marbles/, read JOB.md there first. 36 are ready in assets/icons/soul/, glass and all, in the soul's color. **Not in use yet: waits for the owner's yes, then only change `icon`.** Another marble or color: tools/soulBoard/marbles.py.
+**The marble library is here (Dec 30): 150 marbles,** branch `originals`, ui/marbles/, read JOB.md there first. 36 are ready in assets/icons/soul/, glass and all, in the soul's color. **In use since Dec 30, 11:38 pm, his yes.** Another marble or color: tools/soulBoard/marbles.py.
 - **nell:** passive `soul/splash_blue`, ability `soul/healing_wave_blue`, ultimate `soul/tidal_surge_blue`, wide `soul/splash_wide_blue`, heavy `soul/splash_heavy_blue`, warm `soul/warm_water_blue`, rough `soul/rough_water_blue`, wet `soul/wet_blade_blue`, tide `soul/undertow_blue`
 - **tollkeeper:** passive `soul/cracked_bell_red`, ability `soul/hook_and_chain_red`, ultimate `soul/big_bell_red`, often `soul/clock_gear_red`, loud `soul/music_note_red`, three `soul/chain_of_bolts_red`, slam `soul/ground_slam_red`, twice `soul/double_hit_red`, big `soul/cracked_ground_red`
 - **mistralune:** passive `soul/crescent_and_star_blue`, ability `soul/falling_star_blue`, ultimate `soul/stag_antlers_blue`, day `soul/sun_blue`, full `soul/full_moon_blue`, back `soul/star_ring_blue`, fan `soul/rising_sparkles_blue`, shards `soul/broken_moon_blue`, roll `soul/rolling_moon_blue`
