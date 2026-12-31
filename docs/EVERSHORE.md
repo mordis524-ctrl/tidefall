@@ -60,7 +60,7 @@ The owner's story: "Tess's sword" in the story document. **In one sentence:** hi
 ## Left before the demo (Dec 29, night; without voices and story)
 Made for the owner, he asked for it. Take a line out when it is done.
 **Must:**
-1. Souls in his new way: two at a time, called and not following, the soul board, memories. Nell first. Stonewords come out with it.
+1. Souls in his new way: two at a time, called and not following, the soul board, memories. Nell first. Stonewords come out with it. **Nell is built, off (`nellCall`), waits for his test (Dec 31): docs/SOUL_CALL.md. Left: memories to find, stonewords out, a second soul.**
 2. Nolan's island: the beauty outside is done and on (`islandBeauty`, his yes, Dec 30). Left: the three days (day one is built, off, `threeDays`. **Not needed for the demo**, the owner, Dec 30, 11:29 pm: it stays off, gets fixed on the side). The way from the title to it and from it to Halfstorm is built (`homeStart`, on since Dec 30).
 3. The demo's own copy and link (step 4 below).
 4. He plays all of it once from start to finish.
@@ -74,6 +74,6 @@ Made for the owner, he asked for it. Take a line out when it is done.
 2. **Done, Dec 28, his yes:** `newScreens`, `stillWater`, `lowBlade` and `freeSounds` are on in the demo (`ASKED`). **Still to ask, one question at a time:** may the title card of the branch evershore-title-card be used, and where? Souls and Pets in the pause menu and the Bag: the Soul Altar only works in the old town, so in the demo that page leads nowhere (pick: hide Souls, keep Pets, the Captain drops an egg).
    **Dec 29:** `keepDress` (the Keep dressed) and `keepCrew` (the Captain's crew as its enemies) are on too. `softCliffs` waits for his FPS with and without it.
 3. **ChatGPT's pieces for Hoist: in** since Dec 28, late (`hoistPieces`, docs/HOIST.md, "His small pieces"). Back to the stand-ins: `&old=hoistPieces`.
-4. **The separate copy:** tools/evershore/copy.mjs, its three steps are at its top. Written, never run yet. It needs a new, empty, PUBLIC project on his GitHub (for example `evershore`), he makes it himself: one step at a time. Then push the copy there, he turns on Pages (branch main, folder root), and the link is https://mordis524-ctrl.github.io/<name>/.
+4. **The separate copy:** tools/evershore/copy.mjs, its three steps are at its top. **Built and played by a script from New Hero to the thank-you, both bosses, no errors (Dec 31, 1,787 files, 154 MB), without `nellCall`.** Before that it didn't let Nolan's island in. Build it again right before it goes up: it takes the game as it is that day. It needs a new, empty, PUBLIC project on his GitHub (for example `evershore`), he makes it himself: one step at a time. Then push the copy there, he turns on Pages (branch main, folder root), and the link is https://mordis524-ctrl.github.io/<name>/.
 5. **The whole path once more** on the copy: `REPO=<copy> Q= node tools/evershore/path.mjs <folder>`, with and without `PAD=1`.
 If the Keep isn't working by Tuesday afternoon the demo ends at its door. Today it works.

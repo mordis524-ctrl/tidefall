@@ -3,7 +3,16 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 
 The live game asks for the password first.
 
-## Nolan's broader body (Dec 31, after midnight), newest
+## Nell joins and comes when he calls (Dec 31, afternoon), newest
+Switch `nellCall`, off. Keyboard: 3 = Healing Wave, 4 = Tidal Surge. Controller: left on the cross, L1.
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **The real thing: a new hero, the island, Nell by the road, then fight** | https://mordis524-ctrl.github.io/tidefall/?evershore&new=nellCall&fps | 1. Did you find her without looking? 2. Do her lines sound right out loud? 3. Is the pop-up clear? 4. Does the fight still feel like the demo when she's on? 5. FPS? | 9 | |
+| **Right beside her, level 4** | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=4&new=evershore,nellCall&noarrival&spot=raid&fps | Walk back east along the road. Or straight into the attack | 9 | |
+| **All upgrades to pick (press O), then fight** | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=6&new=evershore,nellCall&noarrival&soulTest&spot=meadow&fps | 1. Do you feel each upgrade? 2. Is anything too strong? | 8.5 | |
+| **In the Keep** | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=6&new=evershore,nellCall&soulTest&room=3&fps | Is the big wave okay in a narrow hall? | 8.5 | |
+
+## Nolan's broader body (Dec 31, after midnight)
 Switch `sturdyNolan`, off.
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|

@@ -4,7 +4,7 @@
 // The next soul: most of this is Nell's own. What every soul shares: rules.js (the flame), hud.js, popup.js, flame.js, meet.js. The buttons: BUTTONS in js/data/nellCall.js.
 import * as THREE from 'three';
 import { COMES, DONE, FLAME, HEAL, JOINS, PLACE, POPUP, SAVED, SAYS, SURGE } from '../data/nellCall.js';
-import { FLAMES, SOULS } from '../data/soulBoard.js';
+import { FLAMES, SOULS, TEST } from '../data/soulBoard.js';
 import { SWINGS } from '../data/openCombat.js';
 import { join } from '../soulBoard/rules.js';
 import { frameTime } from '../graphics/frameTime.js';
@@ -19,7 +19,7 @@ import { openPopup } from './popup.js';
 import { createFlame as createMeter, powersOf, withHim } from './rules.js';
 
 const soft = k => { k = Math.min(1, Math.max(0, k)); return k * k * (3 - 2 * k); }, wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
-export async function createNell(O, { saveNow }) {
+export async function createNell(O, { saveNow, test = false }) {
   const { G, st, P, player, game } = O, { sfx } = game, spirit = await createSpirit(O), water = createWater(O), hud = createHud(O), meet = G.nellMeet || null, air = new THREE.Group(), light = createFlame(air, FLAMES[SOULS.find(s => s.id === 'nell').color]);
   air.name = 'nell:flame'; air.userData.tfLand = true; O.scene.add(air);          // true heights, like her: js/land/lift.js leaves it alone
   let kept = 0; try { kept = +sessionStorage.getItem(SAVED) || 0; } catch { /* storage blocked */ } const meter = createMeter(kept), HEADS = new THREE.Vector3(), EYES = new THREE.Vector3(), FROM = new THREE.Vector3();
@@ -66,6 +66,7 @@ export async function createNell(O, { saveNow }) {
   // ---------- once a frame while the world runs ----------
   function update(dt) {
     t += dt; if (!coverUp() && !water.rested && ++warmed > 2) { water.rest(); spirit.gone(); spirit.rest(); } if (!G.hero) return; if (meet && !started) { started = true; meet.begin(G.hero); }
+    if (test && board() && !board().joined.length) { for (const s of SOULS) join(board(), s.id); board().memories = TEST.memories; ((G.hero.story ??= {}).done ??= {})[DONE] = 1; }          // ?soulTest, the same as on the board itself
     if (!joining && !pop && G.hero.story?.done?.[DONE] && board() && !board().joined.includes('nell')) { join(board(), 'nell'); if (meet && Math.hypot(P.x - PLACE.sit[0], P.z - PLACE.sit[1]) < 14) { joining = { t: 0 }; spirit.show(true); } saveNow(); }
     rest = Math.max(0, rest - dt); wet = Math.max(0, wet - dt); guard = Math.max(0, guard - dt); const l = O.fight.late; if (l > late + .2) fill('dodge'); late = l; for (const k of 'QWER') { if ((st.cd[k] || 0) > (cds[k] || 0) + .05 && O.near) fill('skill'); cds[k] = st.cd[k] || 0; }
     // once in a fight she comes by herself, when he is about to fall
