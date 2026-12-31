@@ -24,7 +24,7 @@ film,out=sys.argv[1:3];M=rd(film);V=np.zeros_like(M);last=0
 for n in range(1,11):
     f=glob.glob(f'voice/{n}.*')
     if not f: print('missing line',n);continue
-    x=level(even(trim(rd(f[0])),.8 if n==6 else .35));P=[(str(n),x)]
+    x=level(even(trim(rd(f[0])),.7 if n in (3,6) else .35));P=[(str(n),x)]
     if n==8: a,b=pauses(x,(.31,.63));P=[('8a',trim(x[:a])),('8b',trim(x[a:b])),('8c',trim(x[b:]))]
     if n==10: a,=pauses(x,(.5,));P=[('10a',trim(x[:a])),('10b',trim(x[a:]))]
     for k,y in P:
