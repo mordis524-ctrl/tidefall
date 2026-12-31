@@ -1,5 +1,5 @@
 # The opening movie of Evershore (Google Flow, started Dec 29, 2026)
-**State: shots 1 to 5 are done and he likes them. Shot 6, the flood, too: he said yes on Dec 30, 9:36 pm. 37.1 s together. Shots 5 and 6 have sound (flood_sound.py makes both in one piece), 1 to 4 are silent so far. Next: shot 7, the sunrise.** He makes pictures and clips in Flow on his phone, Claude writes the prompts, cuts, repairs and adds the effects. Nothing is in the game yet.
+**State: shots 1 to 7 are done and he likes them. Shot 7, the sunrise: he said yes on Dec 30, 9:56 pm. 47.1 s together. Shots 5 to 7 have sound (flood_sound.py, sunrise_sound.py), 1 to 4 are silent so far. Next: shot 8, the unknown island with something as big as a mountain in the mist (picture prompt first).** He makes pictures and clips in Flow on his phone, Claude writes the prompts, cuts, repairs and adds the effects. Nothing is in the game yet.
 
 `evershore-opening-so-far.mp4` is the cut. `bash build.sh` puts it together again, `bash build.sh fx` also makes the parts with effects again. Tested. New shots go in at the end of build.sh.
 
@@ -21,7 +21,7 @@ Never mention or show islands in the sky: the first one is a surprise.
 | 4 | The old painting comes alive | The Demon King waged war on the gods. | One still picture, all movement in paint.py | done, 10 |
 | 5 | The meteor falls and hits | And during his attack ... a million islands. | Flow, gets faster, sparks, shake, flash, ends white: meteor.py | done, 10 |
 | 6 | Out of the white: the broken land, the sea pours in, mist, then calm islands | First nobody talks, only water. Then, over the many islands (from 32.8 s): People call that night the Tidefall. | Flow, one picture as Start, one video: flood.py, flood_sound.py | done, 9.5, he said yes |
-| 7 | Sunrise, islands to the horizon, the music picks up | But that wasn't the end of the world ... a world of its own. | pictures/6_many_islands_end.png is the very last picture of shot 6: go on from exactly there, made alive here (calm() in flood.py moves the water and the clouds), no credits | open |
+| 7 | Sunrise, islands to the horizon | But that wasn't the end of the world ... a world of its own. | No credits, one painting: sunrise.py, sunrise_sound.py | done, 9.5, he said yes |
 | 8 | An unknown island, something as big as a mountain walks in the mist | Some of them have never even been on a map ... as big as mountains, | Flow, 1 video | open |
 | 9 | A dark ruin, one beam of light on a treasure | and treasures people have died trying to find. | Try it from one still picture here | open |
 | 10 | A ship with full sails heads for an island one can't make out yet | You never know ... something new. | Flow, 1 video | open |
@@ -49,10 +49,11 @@ After that: the voice, sound (water, wind, the roar and the boom, Flow's own sou
 - Islands put in from one picture: big ones look for their place first, in groups, hazier with distance. Many tiny ones of one size look like specks.
 - His note, Dec 30, 9:05 pm: "not bad", but the boom came after the hit. It sat at the start of shot 6. Now it is on the flash of the hit in shot 5 (25.63 s). A hit always needs middle tones too: he listens on his phone, which can't play the deep ones.
 
-## The sunrise (shot 7): PLAN, not started, he has not seen it yet
-Show him this as a short list with the best model and effort, then wait for his go.
-- Words over it: "But that wasn't the end of the world. The sea came in, and every one of those islands turned into a world of its own." About 8 seconds.
-- No Flow credits: made here from pictures/6_islands_many.png. It has to go on without a cut from pictures/6_many_islands_end.png, the last picture of shot 6. flood.py ends with calm(t) at zoom 1, t = (N - CLEAR) / 24: keep counting t from there, or the water and the clouds jump.
-- The sun comes up behind the snowy mountains. Warm light runs over the water toward us and over the islands one after another, far ones first. Grass and trees get their full colors, the clouds turn gold and pink, the low mist glows and thins out.
-- The camera stays or moves very slowly. The end must be bright and hopeful, the look stays that of shot 1.
-- Sound: calm water goes on. The music picks up here later. After shot 7: the sound for shots 1 to 4 is still missing.
+## The sunrise (shot 7), how it was made
+- 10 s, no Flow credits, from pictures/6_islands_many.png. `python3 sunrise.py still` or `look 0 100 239` writes test pictures to /tmp/w (make that folder first).
+- day() paints the same picture again in full morning light (sky, sea, land, mountains each on their own, colors of shot 1). The light then goes over from the old picture to the new one: sky from the sun outward, sea and islands from far to near, every island a little as a whole.
+- It uses flood.py's own water, clouds and glints and keeps counting its time, so nothing jumps. What the compression of parts/6_flood.mp4 left over fades away in the first half second. Checked: no jump at 37.08 s.
+- At the left edge the drifting clouds showed a mirror image. pad() puts a piece of sky there instead.
+- The light on the water: noise in perspective, short and flat. With tall ripples it looked like white blobs.
+- The last picture is pictures/7_sunrise_end.png. The water sound fades out in the last half second of shot 7. If water goes on in shot 8, start it under that fade, as sunrise_sound.py does.
+- Still open: the voice, the music (it picks up in shot 7), the sound for shots 1 to 4.
