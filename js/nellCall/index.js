@@ -41,7 +41,7 @@ export async function createNell(O, { saveNow, test = false }) {
     hud.says(SAYS.surge); O.body.play('light3', 2.6); out.raise = true; const px = P.x, pz = P.z;
     water.surge(px, pz, yaw, { ...S.surge }, () => { wet = S.wet.sec; O.body.play('light3', SWINGS.light3.long); if (O.hands.pad) G.pad?.rumble({ strong: .6, weak: .6, ms: 200 }); }); return true;
   }
-  const keep = () => { try { sessionStorage.setItem(SAVED, meter.v.toFixed(3)); } catch { /* this page only */ } }, fill = kind => { if (!mine()) return; if (meter.add(kind)) { nellSfx('warm'); keep(); } };
+  const keep = () => { try { sessionStorage.setItem(SAVED, meter.v.toFixed(3)); } catch { /* this page only */ } }, fill = kind => { if (!mine()) return; if (meter.add(kind)) { nellSfx('full'); keep(); } };
   // the buttons come here first (js/openCamera/hands.js). A press a moment too early is played as soon as it can be
   function press(what) { if (what !== 'soulUlt' && what !== 'soulHeal') return false; if (!mine() || joining) return true; want = what; wantT = .35; return true; }
   function wants(dt) { if (!want) return; if ((wantT -= dt) < 0) { want = null; return; } if (!O.playing || peace.on || st.jump || st.dodge || st.frozen > 0 || O.jump.air || O.fight.rushing) return; const w = want; want = null; w === 'soulUlt' ? surge() : heal(); }
@@ -76,19 +76,19 @@ export async function createNell(O, { saveNow, test = false }) {
       if (out.go && out.t >= out.at) { out.go(); out.go = null; } if (!out.leaves && out.t > out.long - COMES.out) { out.leaves = true; spirit.show(false, COMES.out); water.light(spirit.x, 1, spirit.z, 14); } if (out.t >= out.long) { out = null; spirit.guard = false; spirit.hot = 0; }
     }
     water.step(dt); if (wet > 0) water.drip(blade, dt); if ((saveT -= dt) < 0) { saveT = 3; keep(); }
-    hud.step(dt, { on: mine() && !joining && !pop && !peace.on, v: meter.v, rest, left: rest / HEAL.rest, wet: wet > 0 });
+    hud.ready(st, G.kit); hud.step(dt, { on: mine() && !joining && !pop && !peace.on, v: meter.v, rest, left: rest / HEAL.rest, wet: wet > 0 });
   }
   let sword = null, ofBody = null; function blade(v) { const b = game.heroModel.body; if (b !== ofBody) { ofBody = b; sword = null; b?.traverse(o => { if (o.isBone && /RightHand$/.test(o.name)) sword = o; }); } const h = sword?.children.find(c => c.userData.weapon && c.children.length); if (!h) return v.set(P.x, 1, P.z); h.updateWorldMatrix(true, false); return h.localToWorld(v.set(0, .25 + Math.random() * .75, 0)); }
   // ---------- every picture, also while a talk stands still ----------
   function frame(cam) {
-    const now = frameTime.now, dt = Math.min(.1, (now - last) / 1000); last = now; if (!water.rested && coverUp()) return; EYES.set(P.x, O.lift.heroY - O.base + 1.62, P.z); const sits = waiting() && Math.hypot(P.x - PLACE.sit[0], P.z - PLACE.sit[1]) < 90;
+    const now = frameTime.now; let dt = Math.min(.1, (now - last) / 1000); last = now; if (!water.rested && coverUp()) return; const real = dt; if (water.stopped) dt *= SURGE.land.crawl; EYES.set(P.x, O.lift.heroY - O.base + 1.62, P.z); const sits = waiting() && Math.hypot(P.x - PLACE.sit[0], P.z - PLACE.sit[1]) < 90;
     if (sits && !out) { if (!(spirit.a > 0)) { spirit.put(...PLACE.sit, PLACE.face); spirit.seat = PLACE.seat; spirit.sit = 1; } spirit.show(true, .3); spirit.guard = false; const d = Math.hypot(P.x - spirit.x, P.z - spirit.z); spirit.eyes = d < 11 ? EYES : null; } else if (!sits && !out && !joining && spirit.a > 0) spirit.show(false, .3);
     if (joining && G.running) joins(dt); spirit.frame(dt, cam);
-    if (sits) { const h = spirit.head(HEADS); light.at(h.x, h.y + FLAME.up + Math.sin(now / 700) * FLAME.bob, h.z); light.size = FLAME.size; light.show(1); } else if (!joining) light.show(0); light.step(dt, cam);
+    if (sits) { const h = spirit.head(HEADS); light.at(h.x, h.y + FLAME.up + Math.sin(now / 700) * FLAME.bob, h.z); light.size = FLAME.size; light.show(1); } else if (!joining) light.show(0); light.step(real, cam);
   }
   const part = { update, frame, waiting: () => false, warm() { water.warm(); spirit.warm(); return []; }, reset() { water.clear(); out = null; want = null; wet = guard = 0; spirit.guard = false; if (!waiting()) spirit.gone(); } }; O.vale.parts.push(part);
   const api = {
-    part, spirit, water, hud, meter, press, get rest() { return rest; }, set rest(v) { rest = v; }, get safe() { return out?.what === 'surge' && out.t < SURGE.lead + SURGE.safe; }, get wet() { return wet; }, get out() { return out; }, get joining() { return joining; }, get popup() { return pop; }, powers,
+    part, still: dt => water.still(dt), spirit, water, hud, meter, press, get rest() { return rest; }, set rest(v) { rest = v; }, get safe() { return out?.what === 'surge' && out.t < SURGE.lead + SURGE.safe; }, get wet() { return wet; }, get out() { return out; }, get joining() { return joining; }, get popup() { return pop; }, powers,
     guard: d => guard > 0 ? Math.max(1, Math.round(d * (1 - guardBy))) : d, more: (e, d) => { const m = water.more(e); return m ? Math.round(d * (1 + m)) : d; },          // Safe Water, Hard Fall (js/game/combat.js)
   };
   globalThis.tfNell = api; return api;          // for automated checks

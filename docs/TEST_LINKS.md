@@ -7,6 +7,7 @@ The live game asks for the password first.
 Switch `nellCall`, off. Keyboard: 3 = Healing Wave, 4 = Tidal Surge. Controller: left on the cross, L1.
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|
+| **Second test: the big wave hits harder, the outline, the bells** | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=6&new=evershore,nellCall&noarrival&soulTest&spot=meadow&fps | 1. Does the big wave hit hard enough now? 2. Do you see at once what is ready, also in a big fight? 3. Do you hear the bells when her flame is full? | 9 by script and picture, the sounds not heard | |
 | **The real thing: a new hero, the island, Nell by the road, then fight** | https://mordis524-ctrl.github.io/tidefall/?evershore&new=nellCall&fps | 1. Did you find her without looking? 2. Do her lines sound right out loud? 3. Is the pop-up clear? 4. Does the fight still feel like the demo when she's on? 5. FPS? | 9 | |
 | **Right beside her, level 4** | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=4&new=evershore,nellCall&noarrival&spot=raid&fps | Walk back east along the road. Or straight into the attack | 9 | |
 | **All upgrades to pick (press O), then fight** | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=6&new=evershore,nellCall&noarrival&soulTest&spot=meadow&fps | 1. Do you feel each upgrade? 2. Is anything too strong? | 8.5 | |

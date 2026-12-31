@@ -1,0 +1,15 @@
+/* THE OUTLINE OF AN ABILITY THAT IS READY (js/ui/readyRing.js), the same on Nolan's and on Nell's. Warm gold on a dark rim: nothing else on the fight screen is that color, so it reads against water, grass and night. em = a share of the button, whatever its size */
+.rdRing.rdRing{position:absolute;inset:0;z-index:2;display:block;pointer-events:none;opacity:0;visibility:hidden;container-type:size}
+.rdRing.rdRing.on{opacity:1;visibility:visible}
+.rdRing>i{position:absolute;display:block;border-radius:50%;box-sizing:border-box}
+.rdLine{inset:-10%;border:max(3.5px,8cqw) solid #fff0a3;box-shadow:0 0 0 max(1.5px,2.2cqw) #07122e,inset 0 0 0 max(1px,1.6cqw) #07122e}
+.rdGlow{inset:-10%;box-shadow:0 0 26cqw 12cqw #ffc83dee}
+.rdFlash{inset:-7%;opacity:0;background:radial-gradient(circle,#fffbe6 30%,#ffe27a 70%);box-shadow:0 0 34cqw 16cqw #ffe9a0}
+.on>.rdLine{animation:rdLine .95s ease-in-out infinite alternate}.on>.rdGlow{animation:rdGlow .95s ease-in-out infinite alternate}
+.now>.rdFlash{animation:rdFlash .55s ease-out}.now>.rdLine{animation:rdPop .5s cubic-bezier(.2,1.4,.4,1),rdLine .95s ease-in-out .5s infinite alternate}
+@keyframes rdLine{from{transform:scale(1)}to{transform:scale(1.07)}}
+@keyframes rdGlow{from{opacity:.35}to{opacity:1}}
+@keyframes rdPop{from{transform:scale(1.7);opacity:.2}}
+@keyframes rdFlash{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(1.55)}}
+.scSmall>.rdRing>.rdGlow{animation:none;opacity:.35}
+@media (prefers-reduced-motion:reduce){.rdRing>i{animation:none!important}.rdFlash{display:none!important}}

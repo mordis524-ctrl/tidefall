@@ -2,6 +2,13 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2026-12-31 (evening) - Claude (Opus 5.6): Nell after his first test ("felt pretty good"), on main, still OFF (`nellCall`)
+- **New:** Tidal Surge lands harder (the fight stands still .12 s, boom, shake, rumble, more water; same damage, the camera never stops). One gold outline for every ready ability, hers and Nolan's. Two bells when her flame is full. docs/SOUL_CALL.md.
+- **Shared files:** js/game/start.js runs the fight on `w`, the picture on `dt` (the same number unless her wave lands). `feelHit` has a third argument.
+- **Checked by script:** the freeze with the camera turning in it, damage as before, the outline on and off, her rules, no errors with the switch off, ad blockers.
+- **Not checked:** the sounds by ear, a real controller's rumble, real FPS, the Keep.
+- **Next:** his test (docs/TEST_LINKS.md, top) and his yes to the four "too early" lines. When he says yes to her: `nellCall: true` in ASKED (js/data/evershore.js).
+
 ## 2026-12-31 (evening) - Claude (Opus 5.6): Nolan's broader body is ON (`sturdyNolan`), game and demo
 - **His word, 5:09 pm:** body 2. Chest 15%, arms 17%, legs 12% broader, same height, face, hands. Before: `&old=sturdyNolan`. docs/CAST_LOOK.md.
 - **Checked by script:** on in the demo and on the home island, other heroes as before, no errors. **Not checked:** real FPS, every weapon's grip, the Bag's picture.
@@ -282,21 +289,3 @@
 - **How:** `?play&zone=homeIsland&lvl=1` turns on what he walked with by itself (one line in js/data/newLooks.js): nearAll, packHits, lowBlade, lightRoom. `&old=lightRoom` = without the room.
 - **Checked by script:** the switches of seven other addresses are the same as before (demo, evershore, Halfstorm, Hoist, co-op); tools/open/lightRoom.mjs on the plain address, all good; the demo's title and Halfstorm load.
 - **Open:** nothing in the game leads to the island yet, the demo begins on Halfstorm. docs/NORTHLAND.md says how to hook it up.
-
-## 2026-12-29 (evening) - Claude (Opus 5.6): Nolan's room in the broken lighthouse, on main, live since 6 pm (`lightRoom`)
-- **New:** ChatGPT's room (9 of 10) behind the real door, one walks in. The door stands open while he is outside and shuts behind him. The room lies under the platform with the lamp, the stair above works as before. docs/NORTHLAND.md, "The room".
-- **Changed on his file:** 11.6 MB to 2.2 MB, 114 pieces drawn as 2, walls a little narrower at the top so they stay in the tower, 12 scratched days became 62. Original on `originals`, startisland/room/.
-- **Shared files touched:** js/land/tunnels.js (`more`), js/data/houses.js (`round`, `here`), js/house/indoors.js (`around`). Nothing changes where a land doesn't use them.
-- **Checked by script:** in and out, 160 runs and jumps, camera all the way around, stair and lamp, also with `cleanFalls` and `nolan`; the island's own walking test without the switch; built too late 4, the Bag's, as before; no errors.
-- **Not checked:** a person, a controller, real FPS.
-- **Next:** his walk (top of docs/TEST_LINKS.md). Then the rest of step 2, the beauty outside.
-
-## 2026-12-29 (night) - Claude (Opus 5.6): the demo runs smoother, on main, live for everybody
-- **The uneven running had a cause:** every step was as long as the browser had been busy just then. Now all goes by the picture's own time (js/graphics/frameTime.js). With 3 ms of delay his speed jumped by 3.4 m/s between two pictures, now by .04.
-- **The page over the game** was styled anew in 293 of 300 pictures, 3.6 ms each time. Now 1 of 300 (js/ui/say.js, two rules in css/).
-- **Also:** the ground is painted last, the glow is folded into the color pass, no second smoothing of the canvas in the demo, ready shadow paints, hidden land waits.
-- **Pictures over 25 ms in my walks, before and after:** Halfstorm 173 -> 35, Hoist 26 -> 13, Keep 8 -> 3. Painting about 5% less.
-- **Checked by script:** the demo from title to thank-you, no errors; the picture before and after the new order dot by dot; Bag and title; running, bends, stops; built too late 4, the Bag's, as before.
-- **Not checked:** a person, a controller, real FPS, a laptop.
-- **Weak:** once or twice in a walk the browser clears its memory (about 55 ms here).
-- **Next:** his three numbers (top of docs/TEST_LINKS.md), then `softCliffs` in the demo or not. New finders: tools/speed/page.mjs, jerk.mjs. docs/CODE_MAP.md, "Smooth demo".

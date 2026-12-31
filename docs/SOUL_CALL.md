@@ -16,6 +16,9 @@ His go: Dec 31, 2:56 pm. **Play:** `?evershore&new=nellCall`, New Hero. All link
 | Healing Wave | left on the cross | 3 | she sweeps her oar at his side, a green wave, 15%, every 20 s. When he is full she keeps it. **Once in a fight she comes by herself,** when he is under 30% |
 | Tidal Surge | L1 | 4 | her flame must be full. He lifts his sword, she jumps in front of him, it goes quiet, the sea runs. Nothing hits him meanwhile. Then his sword is soaked for 6 s and every third hit throws a small wave |
 | Splash | | | his third hit throws small enemies up where they stand |
+- **The big wave lands (his test, Dec 31: it has to hit harder):** at the first enemy the fight stands still for .12 s, a deep boom, stronger shake and rumble, a crown and a column of water on everybody. Numbers: `SURGE.land` in js/data/nellCall.js. Damage unchanged. **The camera never stops:** js/game/start.js runs the fight on `w` and the picture on `dt`, `feelHit(..., false)` doesn't hold the picture.
+- **Ready = a bright gold outline** (js/ui/readyRing.js, css/readyRing.css) on her two powers and on Nolan's Q W E R: flashes once, pulses until used. The next soul uses the same one. Only with this switch.
+- **Her flame is full:** two clear bells (`nellSfx('full')`).
 - L1 and left on the cross were free, **no old button moved.** Settings, "Your buttons" has both. L1 was kept for the butterfly.
 - Her flame fills from his hits, abilities and late dodges (`FILL`): about 40 hits, two to three camps. It stays full through doors.
 - **She never fights alone, nobody can hit her, and enemies never go for her.** Her damage counts as his, never crits, sets no stones off.
@@ -34,6 +37,13 @@ Everything is Nell's for now. Shared already: the flame over a head, the pop-up,
 
 ## The old souls are gone (switch `noOldSouls`, ON, his yes, Dec 31)
 No soul orbs, no boss tokens, no bonus from an altar. What a hero owned stays in his save. Back: `&old=noOldSouls`.
+
+## Lines when he presses too early (waiting for his yes, not in the game, not recorded)
+Shown to him Dec 31, evening. In the game it is still only "Not yet!" (`SAYS.wait`).
+1. Not yet!
+2. Hang on, I'm not ready!
+3. Give me a second!
+4. I need a little more time!
 
 ## Not done
 Voices (her five lines, "Get behind me!", "Not yet!", the pop-up). Memories to find, so on a real hero the upgrades can't be bought yet. Minnow running ahead (she isn't in the demo). The second soul and fused ultimates.

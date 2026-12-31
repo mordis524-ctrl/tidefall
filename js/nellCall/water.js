@@ -12,7 +12,7 @@ import { flies } from './rules.js';
 const soft = k => { k = Math.min(1, Math.max(0, k)); return k * k * (3 - 2 * k); }, out = k => 1 - (1 - Math.min(1, Math.max(0, k))) ** 2, turn = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a)), WHITE = ['#e6ffff', '#8fe6f0'];
 export function createWater(O) {
   const { G, st, game, P } = O, { damageEnemy, num, feelHit, sfx } = game, root = new THREE.Group(); root.name = 'nell:water'; O.scene.add(root);
-  const looks = createLooks(root), bits = createBits(O.scene, 170), sea = looks.wave(), tide = looks.wave(), glow = looks.pool(), shade = looks.pool(), wash = looks.pool(), small = [looks.wave(), looks.wave(), looks.wave()], crown = looks.wave(), live = [], flying = new Map(); let clock = 0, rain = 0, big = null, rested = false;
+  const looks = createLooks(root), bits = createBits(O.scene, SURGE.land.more), sea = looks.wave(), tide = looks.wave(), glow = looks.pool(), shade = looks.pool(), wash = looks.pool(), small = [looks.wave(), looks.wave(), looks.wave()], crown = looks.wave(), live = [], flying = new Map(); let clock = 0, rain = 0, stop = 0, big = null, rested = false;
   sea.u.thick.value = 1; HEAL.colors.forEach((c, i) => tide.u['s' + i].value.set(c)); glow.u.tint.value.set(HEAL.light); shade.u.tint.value.set('#0a1838'); shade.u.shadow.value = 1; wash.u.tint.value.set('#8fe6f0');
   const at = e => e.g.position, size = e => .5 * (e.def?.size || 1), eye = new THREE.Vector3(),
     // in a dungeon her water stops at a wall: whoever stands in the next hall isn't hit. Out on the land it runs over everything
@@ -22,6 +22,9 @@ export function createWater(O) {
   function hit(e, percent, { from = P, knock = 0, stun = 0, weight = 'medium' } = {}) { if (e.dead) return; damageEnemy(e, blow(percent), from, knock, stun, true, NUMBER, weight); }
   function toss(e, high, seconds, S = null) { if (e.dead) return; O.fight.pop?.(e, high, seconds); flying.set(e, { t: seconds, more: S?.air || 0 }); }
   const spray = (x, z, n, s = {}) => bits.spray('drop', x, s.y ?? .7, z, n, WHITE, { speed: 4, up: 5, size: .17, life: .6, ...s });
+
+  // the sea breaks over somebody: a crown of water out to all sides, pushed along by the wave, and a column that shoots up out of the middle. Bigger on somebody big
+  function burst(e, fx, fz) { const { x, z } = at(e), L = SURGE.land, k = Math.min(1.8, Math.max(.8, e.def?.size || 1)); spray(x, z, L.drops, { y: .5, speed: 8 * k, up: 7 * k, size: .27 * k, life: .8, spread: .5 * k, dir: [fx * 3, fz * 3] }); spray(x, z, L.column, { y: .3, tall: 1.6 * k, speed: 1.3, up: 13 * k, size: .34 * k, life: .95, spread: .35 * k }); }
 
   // ---------- the Healing Wave: low, soft and green, out of her in every direction ----------
   function heal(x, z, S, better) {
@@ -47,7 +50,7 @@ export function createWater(O) {
       if (fade > .2) for (let i = 0; i < 3; i++) { const q = (Math.random() - .5) * U.wide * .85, w = back ? -5 : 8; spray(x + fx * s + fz * q, z + fz * s - fx * q, 2, { y: .8 + Math.random() * 2, speed: 1.6, dir: [fx * w, fz * w] }); }
       for (const e of foes(U.run + 16)) {
         const [a, wide] = inside(e); if (!wide || a < -1.5) continue;
-        if (!back) { if (done.has(e) || a - size(e) > s) continue; done.add(e); if (!met) { met = true; nellSfx('crash'); G.shake = Math.max(G.shake, .34); if (O.hands.pad) G.pad?.rumble({ strong: 1, weak: .8, ms: 320 }); } hit(e, S.percent, { from: { x: at(e).x - fx, y: 0, z: at(e).z - fz }, knock: U.knock, stun: S.stun, weight: 'heavy' }); if (flies(e, { most: 1.6, elites: true })) toss(e, ...U.fly); spray(at(e).x, at(e).z, 10, { y: 1, speed: 5, up: 6 }); feelHit('heavy', at(e)); }
+        if (!back) { if (done.has(e) || a - size(e) > s) continue; done.add(e); if (!met) { met = true; stop = U.land.stop; nellSfx('surgeLand'); G.shake = Math.max(G.shake, U.land.shake); O.nudge(0, U.land.dip); if (O.hands.pad) G.pad?.rumble(U.land.rumble); } hit(e, S.percent, { from: { x: at(e).x - fx, y: 0, z: at(e).z - fz }, knock: U.knock, stun: S.stun, weight: 'heavy' }); if (flies(e, { most: 1.6, elites: true })) toss(e, ...U.fly); burst(e, fx, fz); feelHit('heavy', at(e), false); }
         else if (b > 0 && !again.has(e) && a > s - size(e) - .4) { again.add(e); if (!met2) { met2 = true; nellSfx('crash'); G.shake = Math.max(G.shake, .2); } hit(e, S.percent * S.back, { from: { x: at(e).x + fx, y: 0, z: at(e).z + fz }, knock: S.drag ? 0 : B.knock, stun: S.drag || B.stun, weight: 'heavy' }); spray(at(e).x, at(e).z, 8, { y: 1, dir: [-fx * 4, -fz * 4] }); feelHit('medium', at(e)); }
         // Drag Down: whoever it has caught comes along, to one place in front of him. Nobody through a wall
         if (back && S.drag && again.has(e) && !e.dead && !e.def?.boss && !e.valeThink && !e.def?.giant) { const g = [x + fx * B.drag[0], z + fz * B.drag[0]], p = at(e), k2 = B.drag[1] * .16, n = { x: p.x + (g[0] - p.x) * k2, z: p.z + (g[1] - p.z) * k2 }; if (Math.hypot(g[0] - p.x, g[1] - p.z) > 1 + size(e)) { game.collide(n, .35 * (e.def?.size || 1)); if (game.walkable(n.x, n.z, p.x, p.z, 1)) { p.x = n.x; p.z = n.z; } } }
@@ -76,6 +79,8 @@ export function createWater(O) {
     heal, surge, wave, splash, hit, bits, get giant() { return !!big; }, blow, more: e => flying.get(e)?.more || 0,
     drip(where, dt) { if (Math.random() < dt * 26) { where(tip); bits.spray('drop', tip.x, Math.max(.1, tip.y), tip.z, 1, WHITE, { speed: .4, up: .3, size: .075, life: .5, spread: .08 }); } },
     light(x, y, z, n = 8) { bits.spray('wisp', x, y, z, n, ['#5fefff', '#a3ffff', '#ffffff'], { speed: 1.2, up: 2, size: .14, life: .9, pull: -.5, spread: .35 }); },
+    // the moment the wave lands: how fast the fight runs in this picture (1 = as always). dt = real seconds. js/game/start.js asks, the camera doesn't
+    still(dt) { if (!(stop > 0)) return 1; stop -= dt; return SURGE.land.crawl; }, get stopped() { return stop > 0; },
     step(dt) {
       clock += dt; for (const [e, q] of flying) if ((q.t -= dt) <= 0 || e.dead) flying.delete(e);
       if (rain > 0) { rain -= dt; const k = Math.min(1, rain); for (let i = 0; i < 4; i++) if (Math.random() < k) { const a = Math.random() * 6.283, l = 3 + Math.sqrt(Math.random()) * 9; if (Math.hypot(P.x + Math.sin(a) * l - O.eye.position.x, P.z + Math.cos(a) * l - O.eye.position.z) > 4) bits.spray('drop', P.x + Math.sin(a) * l, 7.5, P.z + Math.cos(a) * l, 1, ['#e6ffff', '#a9e6f5'], { speed: .3, up: -5, size: .085, life: .8 }); } }
@@ -83,6 +88,6 @@ export function createWater(O) {
     },
     // SPEED: every shape is drawn once behind the loading screen (they wait at y = -60), after that only what is in use
     rest() { if (!rested) { rested = true; looks.rest(); } }, get rested() { return rested; }, warm() { for (const k of ['drop', 'wisp']) bits.spray(k, P.x, -50, P.z, 1, '#fff', { speed: 0, up: 0, pull: 0, life: 60, floor: -99 }); bits.update(0); },
-    clear() { for (const p of live.splice(0)) p.end(); flying.clear(); rain = 0; bits.clear(); }, sfx, num,
+    clear() { for (const p of live.splice(0)) p.end(); flying.clear(); rain = stop = 0; bits.clear(); }, sfx, num,
   };
 }

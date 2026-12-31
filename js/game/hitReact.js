@@ -78,10 +78,10 @@ export function leanBody(e, dt) {
 
 // ---------- what the player who hit feels: once per cast, never once per enemy ----------
 let held = 0;
-export function feelHit(weight, at) {
+export function feelHit(weight, at, still = true) {          // still = false: the picture itself never holds (js/nellCall/water.js)
   if (!NEW.hitFeel) return;
   const F = HIT_FEEL[weight]; if (!F?.shake) return;
-  const hold = held > 0 ? 0 : F.hold; if (hold) held = HIT_LOOK.holdEvery;
+  const hold = held > 0 || !still ? 0 : F.hold; if (hold) held = HIT_LOOK.holdEvery;
   if (weight === 'heavy') sfx('hitHeavy');
   visuals.impact({ paint: { glow: HIT_LOOK.color[G.hero?.cls] || '#ffffff', intensity: 1 }, hold, punch: F.punch, light: F.light, flash: 0,
     shake: F.shake * .6, shakeDuration: .16 + F.shake * .5, rank: WEIGHTS.indexOf(weight) }, new THREE.Vector3(at.x, at.y ?? player.position.y, at.z));

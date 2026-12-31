@@ -6,6 +6,7 @@ import { onPad, onScheme, padKeys } from '../controls/scheme.js';
 import { keyWord, of, real } from '../openCamera/buttons.js';
 import { mouseIcon } from '../screens/skillPad.js';
 import { padIcon } from '../ui/padIcons.js';
+import { readyRing } from '../ui/readyRing.js';
 
 const NELL = SOULS.find(s => s.id === 'nell'), el = (tag, cls, inside = '') => { const e = document.createElement(tag); e.className = cls; e.innerHTML = inside; return e; };
 export const signOf = what => { const p = padKeys(), at = of(p ? PAD : KEYS, what); return !at ? '' : p ? padIcon(real(at)) : mouseIcon(at) || `<b>${keyWord(at)}</b>`; };
@@ -20,13 +21,17 @@ export function createHud(O) {
   const power = (key, what) => { const b = el('div', 'ncPower ' + key, `<img alt="" src="assets/icons/${NELL[key].icon}.webp"><i class="ncRest"></i><em></em><small></small>`); b.what = what; box.append(b); return b; }, heal = power('ability', 'soulHeal'), ult = power('ultimate', 'soulUlt'), say = el('p', 'ncSay'); say.hidden = true; document.body.append(box, say);
   rings(two => { face.querySelector('.low').append(two[0]); face.querySelector('.high').append(two[1]); });
   const signs = () => { for (const b of [heal, ult]) { const s = b.querySelector('small'), h = signOf(b.what); if (s.innerHTML !== h) s.innerHTML = h; s.hidden = !h; } }; onPad(signs); onScheme(signs); addEventListener('tf-signs', signs); signs();
+  // whatever is ready has the same bright outline: her two powers, and Nolan's own four on the right
+  const rings4 = ['Q', 'W', 'E', 'R'].map(k => { const b = document.getElementById('a' + k); return { k, b, r: readyRing(b) }; }), healRing = readyRing(heal), ultRing = readyRing(ult);
   const set = (e, k, v) => { if (e.style.getPropertyValue(k) !== v) e.style.setProperty(k, v); }, flag = (e, c, on) => { if (e.classList.contains(c) !== !!on) e.classList.toggle(c, !!on); }, put = (e, t) => { if (e.textContent !== t) e.textContent = t; }; let talk = 0, no = 0;
   return {
     box, signs,
+    // Nolan's: st.cd = seconds left. Nothing on a slot that is empty or still locked
+    ready(st, kit) { for (const { k, b, r } of rings4) r.set(!!(kit[k]?.id || kit[k]?.name) && !b.classList.contains('asleep') && !(st.cd[k] > 0)); },
     // one short line of hers, over the row of her powers, never in the middle of the picture
     says(text) { put(say, `Nell: ${text}`); say.hidden = false; talk = 1.8; }, no(what) { no = .35; flag(what === 'ult' ? ult : heal, 'ncNo', true); this.says(SAYS.wait); },
     step(dt, { on, v, rest, left, wet }) {
-      if (box.hidden === on) box.hidden = !on; if (!on) return; const full = v >= 1; set(face, '--v', v.toFixed(2)); flag(face, 'full', full); flag(ult, 'ready', full); flag(ult, 'dim', !full); flag(heal, 'ready', rest <= 0); flag(heal, 'dim', rest > 0); set(heal, '--r', (rest > 0 ? left : 0).toFixed(3)); set(ult, '--r', (1 - Math.min(1, v)).toFixed(3)); put(heal.querySelector('em'), rest > 0 ? String(Math.ceil(rest)) : ''); flag(ult, 'wet', wet);
+      if (box.hidden === on) box.hidden = !on; if (!on) return; const full = v >= 1; set(face, '--v', v.toFixed(2)); flag(face, 'full', full); ultRing.set(full); flag(ult, 'dim', !full); healRing.set(rest <= 0); flag(heal, 'dim', rest > 0); set(heal, '--r', (rest > 0 ? left : 0).toFixed(3)); set(ult, '--r', (1 - Math.min(1, v)).toFixed(3)); put(heal.querySelector('em'), rest > 0 ? String(Math.ceil(rest)) : ''); flag(ult, 'wet', wet);
       if (talk > 0 && (talk -= dt) <= 0) say.hidden = true; if (no > 0 && (no -= dt) <= 0) for (const b of [heal, ult]) flag(b, 'ncNo', false);
     },
   };

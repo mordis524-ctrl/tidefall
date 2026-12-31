@@ -41,6 +41,8 @@ export const HEAL = { rest: 20, alone: .30, seconds: 1.5, r: 9.5, high: .7, out:
 export const SURGE = {
   lead: 1.15, rush: .30, ahead: 2.3, aside: 1.15, drip: .62, shade: [7.5, 8.5], seconds: 1.7, from: .7, run: 20, wide: 17, high: 4.6, knock: 20, stun: 1.2, fly: [2.6, .75], rain: 2.8, slow: .22, safe: .35,          // slow = how fast he may walk while she winds up, safe = nothing hits him from the button until so long after the wave has started
   back: { wait: .25, seconds: 1.15, high: 2.7, knock: 12, stun: .5, drag: [4.2, .55] },          // Undertow: it comes back in. drag = to so far in front of him they are pulled, and how strongly
+  // the moment it reaches the first enemy. stop = the fight stands still this long, the camera never does. crawl = what is left of the speed meanwhile. dip = degrees the view gives way
+  land: { stop: .12, crawl: .04, shake: .62, dip: 3.2, rumble: { strong: 1, weak: 1, ms: 620 }, drops: 26, column: 14, more: 520 },          // drops, column = water on each enemy, out to the sides and straight up. more = the most drops in the air at once
   out: 1.5,          // she stays so long after the wave, then she is gone
 };
 export const WET = { reach: 7.5, half: 1.5, seconds: .55, high: 1.25, knock: 9, stun: .35, sec: 6 };          // the small waves of a soaked sword. sec = without the upgrade (its `was`)

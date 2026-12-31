@@ -12,5 +12,9 @@ export const nellSfx = soundTable(({ tone, noise, boom, vary }) => ({
   drip: () => { tone({ f: 1050, f2: 1850, dur: .11, a: .002, peak: .20 }); tone({ f: 1120, f2: 1950, dur: .10, a: .002, peak: .06, delay: .19 }); tone({ f: 1050, f2: 1800, dur: .09, a: .002, peak: .025, delay: .38 }); },
   roar: () => { boom(62, 26, 1.9, .9); noise({ long: true, dur: 2.2, a: .05, peak: .56, type: 'lowpass', f: 700, f2: 3200, q: .5 }); noise({ long: true, dur: 2.0, a: .3, peak: .18, f: 1500, f2: 3800, q: .5 }); },
   crash: () => { boom(88, 24, 1.5, 1); boom(150, 50, .5, .5); noise({ long: true, dur: 1.5, a: .003, peak: .55, type: 'lowpass', f: 4200, f2: 260 }); },
+  // Tidal Surge reaches the first one: a hit under everything, a deep boom that rolls on, and the sea breaking over them
+  surgeLand: () => { noise({ dur: .05, a: .001, peak: .5, f: 1800, f2: 500, q: .7 }); boom(105, 30, .55, 1); boom(52, 24, 2.2, 1, .02); boom(170, 60, .3, .55); noise({ long: true, dur: 1.9, a: .003, peak: .68, type: 'lowpass', f: 5200, f2: 220 }); noise({ long: true, dur: 1.1, a: .06, peak: .20, type: 'highpass', f: 2600, delay: .08 }); },
+  // her flame is full: two clear bells, up. Short, and higher than anything a fight sounds like
+  full: () => { [[1046.5, 0, .30], [1568, .11, .40]].forEach(([f, d, p]) => { tone({ type: 'sine', f, dur: .62, a: .003, peak: p, delay: d }); tone({ type: 'triangle', f, dur: .22, a: .002, peak: p * .5, delay: d }); tone({ type: 'sine', f: f * 2, dur: .3, a: .002, peak: p * .28, delay: d }); }); },
   rain: () => { noise({ long: true, dur: 3.4, a: .5, peak: .10, type: 'highpass', f: 2400, f2: 3400 }); for (let i = 0; i < 16; i++) tone({ f: vary(1500, .4), f2: vary(2300, .3), dur: .04, a: .001, peak: .016, delay: .3 + Math.random() * 2.6 }); },
-}), { scoop: .3, bat: .1, splat: .08, shore: 1, warm: 1, drip: .5, roar: 1, crash: .4, rain: 2 });
+}), { scoop: .3, bat: .1, splat: .08, shore: 1, warm: 1, drip: .5, roar: 1, crash: .4, surgeLand: 1, full: 1, rain: 2 });

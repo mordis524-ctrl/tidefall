@@ -134,48 +134,49 @@ function frame(at,hidden){tick(hidden?0:at);/* SPEED: js/graphics/frameTime.js *
   if(titleFrame(renderer,dt)){requestAnimationFrame(frame);return;}   // TITLESCENE: the title backdrop covers the world, so skip the game's frame
   if(G.petBattle?.frame(dt)){heroModel.update(dt,{walking:false,speed:1,swing:0,spin:0});requestAnimationFrame(frame);return;}   // LAND: a pet battle has a stage of its own (js/battles/corner.js)
   if(G.running&&G.hero){G.hero.playTime=(G.hero.playTime||0)+dt;G.saveT-=dt;if(G.saveT<=0||G.saveSoon)saveNow();}
+  const w=G.nell&&!coop.on?dt*G.nell.still(dt):dt;   // NELLCALL: her big wave lands and the fight stands still for a blink. w = the fight's seconds, dt = the picture's and the camera's
   if((coop.on?coop.live:G.running&&!st.dead&&!titleHolds()&&!(coverUp()&&(!G.vale||G.vale.stream||G.vale.covered())))&&G.warm){   // SPEED: nothing moves or spawns until the zone's models are here (js/game/warmFight.js) and the loading screen is gone. LAND: a land loads its ground in its own update, so that one runs behind the screen until the ground is there
-    for(const k in st.cd)st.cd[k]=Math.max(0,st.cd[k]-dt);st.buff=Math.max(0,st.buff-dt);st.atkCd=Math.max(0,st.atkCd-dt);st.potCd=Math.max(0,st.potCd-dt);st.swing=Math.max(0,st.swing-dt);
-    if(!st.dead)st.hp=Math.min(st.maxHp,st.hp+dt*st.regen*(1+bonus('healingReceived')+stones.stat('heal')+soulBonus('healing')+(st.healBonus||0)));   // STONES: Bloom · SOULS: healing · BALANCE: class healing
+    for(const k in st.cd)st.cd[k]=Math.max(0,st.cd[k]-w);st.buff=Math.max(0,st.buff-w);st.atkCd=Math.max(0,st.atkCd-w);st.potCd=Math.max(0,st.potCd-w);st.swing=Math.max(0,st.swing-w);
+    if(!st.dead)st.hp=Math.min(st.maxHp,st.hp+w*st.regen*(1+bonus('healingReceived')+stones.stat('heal')+soulBonus('healing')+(st.healBonus||0)));   // STONES: Bloom · SOULS: healing · BALANCE: class healing
     // TRAVEL: town movement and abilities run normally, but never spawn enemies or bosses.
     if(!IS_TOWN){
     const alive=enemies.filter(e=>!e.dead).length;
-    if(G.vale)G.vale.update(dt,G.t,G.boss,G.bossBeaten);else // OPENWORLD: camps instead of waves
-    if(dungeon){if(!coop.guest)dungeon.update(dt);dungeon.looks.update(dt,G.t);}   // RUNS: rooms instead of the wave loop
-    else if(horde)horde.update(dt);   // HORDES: the test room instead of the endless waves
-    else if(!LAB&&G.toSpawn===0&&alive===0&&!G.boss&&!G.bossBeaten){G.waveTimer-=dt;if(G.waveTimer<=0){if(G.wave===BOSS_WAVE&&!G.bossBeaten)spawnBoss();else startWave();G.waveTimer=3;}}
-    updBossSys(dt);
-    elites.update(dt,G.t);rares.update(dt,G.t);/* RARES: glow pulse, drop beams */souls.update(dt,G.t);   // ELITES: glow, fire patches, hero slow · SOULS: orbs and powers (after the boss brains, before the hero moves)
-    if(G.toSpawn>0){G.spawnTick-=dt;if(G.spawnTick<=0){const s=SPAWNS[Math.floor(rng()*SPAWNS.length)];{const sp=safeSpot(s[0],s[1],1.5,1);makeEnemy(pickType(),sp[0],sp[1]);if(!rares.maybe(enemies[enemies.length-1]))elites.maybe(enemies[enemies.length-1]);}/* RARES: 1 in 100 first (?rare: all), then the elite roll */   // ELITES: 1 in 40 wave spawns (?elite: all)
+    if(G.vale)G.vale.update(w,G.t,G.boss,G.bossBeaten);else // OPENWORLD: camps instead of waves
+    if(dungeon){if(!coop.guest)dungeon.update(w);dungeon.looks.update(w,G.t);}   // RUNS: rooms instead of the wave loop
+    else if(horde)horde.update(w);   // HORDES: the test room instead of the endless waves
+    else if(!LAB&&G.toSpawn===0&&alive===0&&!G.boss&&!G.bossBeaten){G.waveTimer-=w;if(G.waveTimer<=0){if(G.wave===BOSS_WAVE&&!G.bossBeaten)spawnBoss();else startWave();G.waveTimer=3;}}
+    updBossSys(w);
+    elites.update(w,G.t);rares.update(w,G.t);/* RARES: glow pulse, drop beams */souls.update(w,G.t);   // ELITES: glow, fire patches, hero slow · SOULS: orbs and powers (after the boss brains, before the hero moves)
+    if(G.toSpawn>0){G.spawnTick-=w;if(G.spawnTick<=0){const s=SPAWNS[Math.floor(rng()*SPAWNS.length)];{const sp=safeSpot(s[0],s[1],1.5,1);makeEnemy(pickType(),sp[0],sp[1]);if(!rares.maybe(enemies[enemies.length-1]))elites.maybe(enemies[enemies.length-1]);}/* RARES: 1 in 100 first (?rare: all), then the elite roll */   // ELITES: 1 in 40 wave spawns (?elite: all)
    G.toSpawn--;G.spawnTick=.35;}}
     }
-    if(!st.dead)updateHero(dt);
-    if(coop.guest)coop.updateFoes(dt);else updateEnemies(dt);
-    fireFx.update(dt,G.t,enemies);   // FIRE
-    tickStatuses(dt);   // STATUS
-    updateArrows(dt);
-    if(!st.dead)updatePickups(dt);
+    if(!st.dead)updateHero(w);
+    if(coop.guest)coop.updateFoes(w);else updateEnemies(w);
+    fireFx.update(w,G.t,enemies);   // FIRE
+    tickStatuses(w);   // STATUS
+    updateArrows(w);
+    if(!st.dead)updatePickups(w);
     // TRAVEL: collision-based arrival in the portal; paused while choosing.
     G.vale?.pollDoors(); // OPENWORLD: check the final position after movement and combat
     if(!coop.on||coop.gate&&IS_TOWN)travel.poll();   // TOGETHER IN TOWN: the portal asks both
   }
   if(coop.on)coop.update(dt);   // CO-OP: the friend, raising, messages
-  bossScene.update(dt);updateOffScreen(dt);   // BOSS SCENES · FAIR FIGHTS: marks on the edge
+  bossScene.update(w);updateOffScreen(w);   // BOSS SCENES · FAIR FIGHTS: marks on the edge
   // fx
   atlas?.update(G.t); // MAP: sample after movement
-  tickHits(dt);   // HITFEEL
-  engine.update(dt);if(G.running&&!G.paused)minions.update(dt);/* MINIONS */if(LAB)labTick();if(G.godMode&&!st.dead)st.hp=st.maxHp;
-  tickFx(dt);
-  if(marker.material.opacity>0){marker.material.opacity=Math.max(0,marker.material.opacity-dt*1.6);marker.scale.multiplyScalar(1+dt*.8);}
+  tickHits(w);   // HITFEEL
+  engine.update(w);if(G.running&&!G.paused)minions.update(w);/* MINIONS */if(LAB)labTick();if(G.godMode&&!st.dead)st.hp=st.maxHp;
+  tickFx(w);
+  if(marker.material.opacity>0){marker.material.opacity=Math.max(0,marker.material.opacity-w*1.6);marker.scale.multiplyScalar(1+w*.8);}
   // camera
   folk?.update(dt,!!G.hero&&G.running&&!G.paused&&!menuOpen());   // SHOPS
   player.userData.dodging=!!st.dodge;   // for an aura that opens on a dodge
   looks.update(dt,!!G.hero||!!G.showcase,!!G.hero&&G.running&&!G.paused&&!menuOpen());   // LOOKS: worn aura, Class Master NPC
   townCalm();   // TOWNCALM
-  heroModel.update(NEW.statusLooks&&G.running&&st.frozen>0&&status.has(HERO,'freeze')?0:dt/* STATUS: stiff in the ice */,{walking:G.heroWalk&&G.running&&!st.dead,speed:1.15*(1+st.ms+bonus('moveSpeed')),swing:st.swing,spin:st.spin});
+  heroModel.update(NEW.statusLooks&&G.running&&st.frozen>0&&status.has(HERO,'freeze')?0:w/* STATUS: stiff in the ice */,{walking:G.heroWalk&&G.running&&!st.dead,speed:1.15*(1+st.ms+bonus('moveSpeed')),swing:st.swing,spin:st.spin});
   G.steps?.update(G.running&&!G.paused?dt:0);   // FREESOUNDS
-  quickDodge?.after(G.running&&!G.paused?dt:0);   // DODGE: his body leans into it, after his own animation
-  updateStatusLooks(G.running&&!G.paused?dt:0);   // STATUS
+  quickDodge?.after(G.running&&!G.paused?w:0);   // DODGE: his body leans into it, after his own animation
+  updateStatusLooks(G.running&&!G.paused?w:0);   // STATUS
   updateWarGlow(dt,coop.friend&&coop.friendBody?.());weaponLooks.update(dt,{weapon:bossScene.sheathed||heroModel.bare/* TOWNCALM */?null:st.eq.weapon,left:st.two&&!bossScene.sheathed&&!heroModel.bare?st.eq.left:null/* DUAL */,boost:st.spin>0,power:warWeapon()});   // STONEFX: on/off live as stones or weapons change
   G.opening?.update(dt);   // OPENING
   G.boatTrip?.update(dt);   // ISLAND: before the camera, which follows the hero on board
