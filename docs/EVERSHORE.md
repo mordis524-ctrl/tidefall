@@ -61,7 +61,7 @@ The owner's story: "Tess's sword" in the story document. **In one sentence:** hi
 Made for the owner, he asked for it. Take a line out when it is done.
 **Must:**
 1. Souls in his new way: two at a time, called and not following, the soul board, memories. Nell first. Stonewords come out with it.
-2. Nolan's island: the beauty outside is done and on (`islandBeauty`, his yes, Dec 30). Left: the three days (day one is built, off, `threeDays`, waits for his test). The way from the title to it and from it to Halfstorm is built (`homeStart`, on since Dec 30).
+2. Nolan's island: the beauty outside is done and on (`islandBeauty`, his yes, Dec 30). Left: the three days (day one is built, off, `threeDays`. **Not needed for the demo**, the owner, Dec 30, 11:29 pm: it stays off, gets fixed on the side). The way from the title to it and from it to Halfstorm is built (`homeStart`, on since Dec 30).
 3. The demo's own copy and link (step 4 below).
 4. He plays all of it once from start to finish.
 
