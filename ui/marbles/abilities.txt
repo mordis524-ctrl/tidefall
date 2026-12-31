@@ -1,0 +1,15 @@
+splash strike knockback|radial push slow|geyser launch stun|regeneration cleanse soothe|warmth recovery comfort|riptide bite stagger|deluge crush sweep|drench slash imbue|pull vortex trap|float shield breathe
+chill freeze slow|pierce shatter pin|freeze resolve resist|barrier cover block|frost slash cleave|throw stun chill|track snare glide|dominion freeze command|shatter fracture weaken|blizzard blind slow
+ignite burn scorch|burn surround ward|sear cleave enchant|impact blast bombard|eruption lava splatter|ignite grasp channel|rebirth revive kindle|whirl ignite pull|reveal guide warmth|blast knockback burst
+shock strike stun|chain arc bounce|pierce charge shock|punch paralyze smash|orbit discharge pulse|rally thunder intimidate|charge slash electrify|forecast focus reveal|ward stun discharge|sunder split smite
+block crush hurl|punch quake stun|rupture slow destabilize|impale erupt stagger|fortify endure resist|harvest amplify reflect|bombard stun crush|raise block shelter|blind scour obscure|armor guard harden
+lift scatter spin|slice shear cut|glide dodge drift|float conceal soften|repel spin cool|soar scout lift|flight glide escape|shoot pierce accelerate|scatter spread carry|deflect swirl repel
+grow renew nourish|entangle bind immobilize|plant awaken sprout|poison spores sleep|reflect pierce retaliate|revive sustain flourish|sweeten restore slow|luck fortune discovery|grasp root drain|sunlight blossom recover
+illuminate burn reveal|restore reflect awaken|dream veil guide|wish strike summon|smite cleanse focus|beacon rally navigate|orbit protect empower|shatter curse eclipse|roll rush crush|transform evade guide
+summon kindle resurrect|link exchange drain|haunt grasp steal|watch reveal curse|ambush drain slash|portal vanish return|hex fear burn|raise ward summon|scout steal foretell|deceive break expose
+cleave sweep overpower|slice counter dodge|stab ambush bleed|chop sunder execute|crush stun knockdown|thrust reach charge|reap drain sweep|cast focus channel|hook pull grapple|flurry spin counter
+slice combo bleed|spin sweep cleave|slam stun stagger|punch launch stagger|lunge pierce rush|sunder expose weaken|aim mark focus|barrage impale pin|combo echo repeat|rend shred maul
+block bash defend|brace shelter taunt|barrier reflect protect|resist endure guard|fortify absorb reduce|retaliate deflect pierce|parry riposte counter|harden resist brace|intercept rescue shield|seal bind prevent
+heal renew sustain|revive restore mend|cleanse soothe cure|drink recover replenish|share transfer heal|uplift bless inspire|mend stabilize recover|assist bond protect|rally inspire empower|rest gather recover
+sprint haste glide|dash evade rush|track sneak follow|jump vault launch|slow reverse delay|accelerate rewind reset|summon alert awaken|silence disrupt shatter|charm calm restore|echo pulse resonate
+anchor halt resist|steer rally navigate|grab drag bind|ambush hunt pursue|dive breach splash|pinch trap crush|guard echo shelter|hunt track howl|bless dream summon|intimidate reveal burn

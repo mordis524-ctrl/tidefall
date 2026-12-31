@@ -1,0 +1,151 @@
+file name,group,what it shows,ability keywords,score
+water_01_splash.webp,water,Water crown with flying drops,splash strike knockback,9.2
+water_02_splash_wide.webp,water,Low spreading ring of water,radial push slow,8.8
+water_03_splash_heavy.webp,water,Water column launching a boulder,geyser launch stun,8.9
+water_04_healing_wave.webp,water,Curling wave with a green heart,regeneration cleanse soothe,9.2
+water_05_warm_water.webp,water,Water hands holding golden light,warmth recovery comfort,9.1
+water_06_rough_water.webp,water,Jagged wave with foam teeth,riptide bite stagger,8.6
+water_07_tidal_surge.webp,water,Tall wave about to break,deluge crush sweep,9.1
+water_08_wet_blade.webp,water,Water streaming around a sword,drench slash imbue,9.3
+water_09_undertow.webp,water,Whirlpool viewed from above,pull vortex trap,9.1
+water_10_bubble.webp,water,Large bubble with a smaller companion,float shield breathe,9
+ice_11_snowflake.webp,ice,Snowflake,chill freeze slow,9.4
+ice_12_icicle_spear.webp,ice,Icicle spear,pierce shatter pin,9
+ice_13_frozen_heart.webp,ice,Frozen heart,freeze resolve resist,9.1
+ice_14_ice_wall.webp,ice,Ice wall,barrier cover block,8.8
+ice_15_ice_sword.webp,ice,Ice sword,frost slash cleave,9.1
+ice_16_snowball.webp,ice,Snowball,throw stun chill,8.6
+ice_17_frozen_footprint.webp,ice,Frozen footprint,track snare glide,9.1
+ice_18_ice_crown.webp,ice,Ice crown,dominion freeze command,9
+ice_19_cracked_ice.webp,ice,Cracked ice,shatter fracture weaken,9
+ice_20_blizzard_swirl.webp,ice,Blizzard swirl,blizzard blind slow,9.2
+fire_21_single_flame.webp,fire,Single flame,ignite burn scorch,9.4
+fire_22_fire_ring.webp,fire,Fire ring,burn surround ward,9.2
+fire_23_burning_sword.webp,fire,Burning sword,sear cleave enchant,9.2
+fire_24_meteor.webp,fire,Meteor,impact blast bombard,9
+fire_25_volcano.webp,fire,Volcano,eruption lava splatter,9
+fire_26_ember_hand.webp,fire,Ember hand,ignite grasp channel,9
+fire_27_phoenix_feather.webp,fire,Phoenix feather,rebirth revive kindle,9.2
+fire_28_fire_tornado.webp,fire,Fire tornado,whirl ignite pull,9
+fire_29_lantern.webp,fire,Lantern,reveal guide warmth,9.2
+fire_30_explosion.webp,fire,Explosion,blast knockback burst,9.1
+lightning_31_single_bolt.webp,lightning,Single bolt,shock strike stun,9.4
+lightning_32_chain_of_bolts.webp,lightning,Arcs between three charged spheres,chain arc bounce,9.1
+lightning_33_lightning_spear.webp,lightning,Lightning spear,pierce charge shock,9.1
+lightning_34_lightning_fist.webp,lightning,Lightning fist,punch paralyze smash,9.2
+lightning_35_ball_lightning.webp,lightning,Ball lightning,orbit discharge pulse,9
+lightning_36_thunder_drum.webp,lightning,Thunder drum,rally thunder intimidate,9.2
+lightning_37_charged_sword.webp,lightning,Charged sword,charge slash electrify,9
+lightning_38_storm_eye.webp,lightning,Storm eye,forecast focus reveal,9.3
+lightning_39_lightning_ring.webp,lightning,Lightning ring,ward stun discharge,9.2
+lightning_40_split_tree.webp,lightning,Bolt splitting a tree,sunder split smite,9
+earth_41_boulder.webp,earth,Boulder,block crush hurl,9
+earth_42_stone_fist.webp,earth,Stone fist,punch quake stun,9
+earth_43_cracked_ground.webp,earth,Cracked ground,rupture slow destabilize,9.1
+earth_44_stone_spikes.webp,earth,Stone spikes,impale erupt stagger,9
+earth_45_mountain.webp,earth,Mountain,fortify endure resist,9
+earth_46_crystal_cluster.webp,earth,Crystal cluster,harvest amplify reflect,9.3
+earth_47_falling_rocks.webp,earth,Falling rocks,bombard stun crush,8.8
+earth_48_stone_pillar.webp,earth,Stone pillar,raise block shelter,9.1
+earth_49_sandstorm.webp,earth,Sandstorm,blind scour obscure,9
+earth_50_stone_armor.webp,earth,Stone armor,armor guard harden,9.1
+wind_51_tornado.webp,wind,Tornado,lift scatter spin,9.2
+wind_52_wind_blade.webp,wind,Wind blade,slice shear cut,9.1
+wind_53_feather_gust.webp,wind,Feather gust,glide dodge drift,9
+wind_54_cloud_puff.webp,wind,Cloud puff,float conceal soften,9
+wind_55_spinning_fan.webp,wind,Spinning fan,repel spin cool,9.3
+wind_56_kite.webp,wind,Kite,soar scout lift,9.2
+wind_57_wings.webp,wind,Wings,flight glide escape,9
+wind_58_wind_arrow.webp,wind,Wind arrow,shoot pierce accelerate,9.1
+wind_59_dandelion_seeds.webp,wind,Dandelion seeds on the wind,scatter spread carry,8.8
+wind_60_air_ring.webp,wind,Air ring,deflect swirl repel,9
+nature_61_sprout.webp,nature,Sprout,grow renew nourish,9.1
+nature_62_vine_trap.webp,nature,Vine trap,entangle bind immobilize,9
+nature_63_giant_seed.webp,nature,Giant seed,plant awaken sprout,9
+nature_64_mushroom.webp,nature,Mushroom,poison spores sleep,9.4
+nature_65_thorn_ball.webp,nature,Thorn ball,reflect pierce retaliate,9
+nature_66_tree_of_life.webp,nature,Tree of life,revive sustain flourish,9.2
+nature_67_honey_drop.webp,nature,Honey drop,sweeten restore slow,9.2
+nature_68_four_leaf_clover.webp,nature,Four leaf clover,luck fortune discovery,9.2
+nature_69_root_hand.webp,nature,Root hand,grasp root drain,8.7
+nature_70_sunflower.webp,nature,Sunflower,sunlight blossom recover,9.3
+light_and_sky_71_sun.webp,light and sky,Sun,illuminate burn reveal,9.3
+light_and_sky_72_full_moon.webp,light and sky,Full moon,restore reflect awaken,8.9
+light_and_sky_73_crescent_and_star.webp,light and sky,Crescent and star,dream veil guide,9.4
+light_and_sky_74_falling_star.webp,light and sky,Falling star,wish strike summon,9.2
+light_and_sky_75_light_beam.webp,light and sky,Light beam,smite cleanse focus,9
+light_and_sky_76_lighthouse.webp,light and sky,Lighthouse,beacon rally navigate,9.3
+light_and_sky_77_star_ring.webp,light and sky,Star ring,orbit protect empower,9.2
+light_and_sky_78_broken_moon.webp,light and sky,Moon shedding fragments,shatter curse eclipse,9
+light_and_sky_79_rolling_moon.webp,light and sky,Moon in motion with a trail,roll rush crush,9
+light_and_sky_80_blue_butterfly.webp,light and sky,Luminous blue butterfly,transform evade guide,9.4
+spirits_and_shadow_81_soul_flame.webp,spirits and shadow,Soul flame,summon kindle resurrect,9.1
+spirits_and_shadow_82_two_souls.webp,spirits and shadow,Two circling souls,link exchange drain,9.4
+spirits_and_shadow_83_ghost_hand.webp,spirits and shadow,Ghost hand,haunt grasp steal,9
+spirits_and_shadow_84_shadow_eye.webp,spirits and shadow,Shadow eye,watch reveal curse,9.2
+spirits_and_shadow_85_shadow_blade.webp,spirits and shadow,Shadow blade,ambush drain slash,9.1
+spirits_and_shadow_86_dark_door.webp,spirits and shadow,Dark door,portal vanish return,9.1
+spirits_and_shadow_87_skull_with_flame.webp,spirits and shadow,Skull with flame,hex fear burn,9.2
+spirits_and_shadow_88_bone_circle.webp,spirits and shadow,Bone circle,raise ward summon,9
+spirits_and_shadow_89_raven.webp,spirits and shadow,Raven,scout steal foretell,8.5
+spirits_and_shadow_90_broken_mask.webp,spirits and shadow,Broken mask,deceive break expose,9.2
+weapons_91_greatsword.webp,weapons,Greatsword,cleave sweep overpower,9.3
+weapons_92_curved_sword.webp,weapons,Curved sword,slice counter dodge,9.2
+weapons_93_dagger.webp,weapons,Dagger,stab ambush bleed,9.1
+weapons_94_battle_axe.webp,weapons,Battle axe,chop sunder execute,9.2
+weapons_95_war_hammer.webp,weapons,War hammer,crush stun knockdown,9.2
+weapons_96_spear.webp,weapons,Spear,thrust reach charge,9
+weapons_97_scythe.webp,weapons,Scythe,reap drain sweep,9.3
+weapons_98_magic_staff.webp,weapons,Magic staff,cast focus channel,9.4
+weapons_99_hook_and_chain.webp,weapons,Hook and chain,hook pull grapple,9.1
+weapons_100_four_crossed_blades.webp,weapons,Four crossed blades,flurry spin counter,9
+attack_moves_101_triple_slash.webp,attack moves,Triple slash,slice combo bleed,9.1
+attack_moves_102_spinning_slash.webp,attack moves,Spinning slash,spin sweep cleave,9.2
+attack_moves_103_ground_slam.webp,attack moves,Ground slam,slam stun stagger,9.1
+attack_moves_104_punch_impact.webp,attack moves,Punch impact,punch launch stagger,9.1
+attack_moves_105_sword_thrust.webp,attack moves,Thrusting sword with speed lines,lunge pierce rush,9.3
+attack_moves_106_broken_shield.webp,attack moves,Broken shield,sunder expose weaken,9.1
+attack_moves_107_target_mark.webp,attack moves,Target mark,aim mark focus,9.3
+attack_moves_108_blade_rain.webp,attack moves,Blade rain,barrage impale pin,9
+attack_moves_109_double_hit.webp,attack moves,Double hit,combo echo repeat,9
+attack_moves_110_claw_marks.webp,attack moves,Claw marks,rend shred maul,9.1
+protection_111_round_shield.webp,protection,Round shield,block bash defend,9.3
+protection_112_tower_shield.webp,protection,Tower shield,brace shelter taunt,9.2
+protection_113_glass_dome.webp,protection,Glass dome,barrier reflect protect,9
+protection_114_helmet.webp,protection,Helmet,resist endure guard,9.4
+protection_115_chest_plate.webp,protection,Chest plate,fortify absorb reduce,9.1
+protection_116_spiked_ribs.webp,protection,Spiked ribs,retaliate deflect pierce,9
+protection_117_parry.webp,protection,Two blades meeting in a spark,parry riposte counter,9.3
+protection_118_iron_skin_arm.webp,protection,Iron skin arm,harden resist brace,9
+protection_119_guardian_wings.webp,protection,Guardian wings,intercept rescue shield,9.2
+protection_120_lock.webp,protection,Lock,seal bind prevent,9.2
+healing_and_support_121_heart.webp,healing and support,Heart,heal renew sustain,9.1
+healing_and_support_122_heart_with_plus_sign.webp,healing and support,Heart with plus sign,revive restore mend,9.2
+healing_and_support_123_healing_drop.webp,healing and support,Healing drop,cleanse soothe cure,9
+healing_and_support_124_potion.webp,healing and support,Potion,drink recover replenish,9.4
+healing_and_support_125_shared_heart.webp,healing and support,Two hands sharing a divided heart,share transfer heal,9
+healing_and_support_126_rising_sparkles.webp,healing and support,Rising sparkles,uplift bless inspire,9
+healing_and_support_127_bandage.webp,healing and support,Bandage,mend stabilize recover,9.3
+healing_and_support_128_holding_hands.webp,healing and support,Holding hands,assist bond protect,8.4
+healing_and_support_129_raised_banner.webp,healing and support,Raised banner,rally inspire empower,9.2
+healing_and_support_130_campfire.webp,healing and support,Campfire,rest gather recover,9.1
+movement_sound_and_time_131_winged_boot.webp,movement sound and time,Winged boot,sprint haste glide,9.1
+movement_sound_and_time_132_dash_trail.webp,movement sound and time,Dash trail,dash evade rush,9
+movement_sound_and_time_133_footprints.webp,movement sound and time,Footprints,track sneak follow,9.2
+movement_sound_and_time_134_spring_jump.webp,movement sound and time,Spring jump,jump vault launch,8.9
+movement_sound_and_time_135_hourglass.webp,movement sound and time,Hourglass,slow reverse delay,9.3
+movement_sound_and_time_136_clock_gear.webp,movement sound and time,Clock gear,accelerate rewind reset,9.3
+movement_sound_and_time_137_big_bell.webp,movement sound and time,Big bell,summon alert awaken,9.1
+movement_sound_and_time_138_cracked_bell.webp,movement sound and time,Ringing bell with a crack,silence disrupt shatter,9.2
+movement_sound_and_time_139_harp.webp,movement sound and time,Harp,charm calm restore,9.1
+movement_sound_and_time_140_music_note.webp,movement sound and time,Musical note and sound waves,echo pulse resonate,9
+sea_and_beasts_141_anchor.webp,sea and beasts,Anchor,anchor halt resist,9.1
+sea_and_beasts_142_ship_wheel.webp,sea and beasts,Ship wheel,steer rally navigate,9.3
+sea_and_beasts_143_octopus_arm.webp,sea and beasts,Octopus arm,grab drag bind,9
+sea_and_beasts_144_shark_fin.webp,sea and beasts,Shark fin,ambush hunt pursue,9
+sea_and_beasts_145_whale_tail.webp,sea and beasts,Whale tail,dive breach splash,9
+sea_and_beasts_146_crab_claw.webp,sea and beasts,Crab claw,pinch trap crush,9.1
+sea_and_beasts_147_seashell.webp,sea and beasts,Seashell,guard echo shelter,9.2
+sea_and_beasts_148_wolf_head.webp,sea and beasts,Wolf head,hunt track howl,9.2
+sea_and_beasts_149_stag_antlers.webp,sea and beasts,Stag antlers cradling a moon,bless dream summon,9.1
+sea_and_beasts_150_dragon_eye.webp,sea and beasts,Dragon eye,intimidate reveal burn,9.2

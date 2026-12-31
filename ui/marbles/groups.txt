@@ -1,0 +1,15 @@
+water splash splash_wide splash_heavy healing_wave warm_water rough_water tidal_surge wet_blade undertow bubble
+ice snowflake icicle_spear frozen_heart ice_wall ice_sword snowball frozen_footprint ice_crown cracked_ice blizzard_swirl
+fire single_flame fire_ring burning_sword meteor volcano ember_hand phoenix_feather fire_tornado lantern explosion
+lightning single_bolt chain_of_bolts lightning_spear lightning_fist ball_lightning thunder_drum charged_sword storm_eye lightning_ring split_tree
+earth boulder stone_fist cracked_ground stone_spikes mountain crystal_cluster falling_rocks stone_pillar sandstorm stone_armor
+wind tornado wind_blade feather_gust cloud_puff spinning_fan kite wings wind_arrow dandelion_seeds air_ring
+nature sprout vine_trap giant_seed mushroom thorn_ball tree_of_life honey_drop four_leaf_clover root_hand sunflower
+light_and_sky sun full_moon crescent_and_star falling_star light_beam lighthouse star_ring broken_moon rolling_moon blue_butterfly
+spirits_and_shadow soul_flame two_souls ghost_hand shadow_eye shadow_blade dark_door skull_with_flame bone_circle raven broken_mask
+weapons greatsword curved_sword dagger battle_axe war_hammer spear scythe magic_staff hook_and_chain four_crossed_blades
+attack_moves triple_slash spinning_slash ground_slam punch_impact sword_thrust broken_shield target_mark blade_rain double_hit claw_marks
+protection round_shield tower_shield glass_dome helmet chest_plate spiked_ribs parry iron_skin_arm guardian_wings lock
+healing_and_support heart heart_with_plus_sign healing_drop potion shared_heart rising_sparkles bandage holding_hands raised_banner campfire
+movement_sound_and_time winged_boot dash_trail footprints spring_jump hourglass clock_gear big_bell cracked_bell harp music_note
+sea_and_beasts anchor ship_wheel octopus_arm shark_fin whale_tail crab_claw seashell wolf_head stag_antlers dragon_eye
