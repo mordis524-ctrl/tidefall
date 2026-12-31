@@ -36,7 +36,7 @@ const book=makeBook({quests:[...quests.values()],scenes:[...scenes.values()],peo
 let walkable=null;try{const g=await import(pathToFileURL(path.join(root,'js/land/heights.js')));if(typeof g.walk==='function')walkable=g.walk;}catch{/* not there yet, or needs a page */}
 
 // TOWNS: facts that a step, an ending or a thing in the world sets (js/town/town.js)
-const TOWNFACTS=new Set(['hoist.trap','hoist.gate','crew.tess','crew.minnow',...[...quests.values()].flatMap(q=>[...Object.values(q.steps||{}),...Object.values(q.end||{})].map(s=>s.fact)).filter(Boolean)]);
+const TOWNFACTS=new Set(['hoist.trap','hoist.gate','crew.tess','crew.minnow',...[...quests.values()].flatMap(q=>[...Object.values(q.steps||{}),...Object.values(q.end||{})].flatMap(s=>s.fact)).filter(Boolean)]);
 // ---- the words of a condition ----
 const picks=new Map(Object.entries(CHOICES).map(([k,v])=>[k,new Set(v.answers)]));
 const TOWER=(await import('../../js/data/tower/index.js')).SCENES;       // the tower's own talks (checked by spoken.mjs): their answers count here too

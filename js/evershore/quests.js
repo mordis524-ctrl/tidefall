@@ -1,10 +1,11 @@
 // WHAT THE DEMO ADDS TO THE STORIES (switch `evershore`): one small guide from the pier to the village, and where on Halfstorm "The Night After" goes on. Nobody talks in it, it is only the line in the corner.
 // Words: AHEAD in js/data/evershore.js. Rules: js/quests/rules.js. A quest is begun here by hand, because nobody gives it.
-import { AHEAD, KEEPDOOR, TESS } from '../data/evershore.js';
+import { AHEAD, KEEPDOOR, TESS as OLD } from '../data/evershore.js';
+import { GATE } from '../data/tessSword.js'; import { settle } from '../tessSword/rules.js';          // TESSSWORD
 import { NEW } from '../data/newLooks.js';
 import { questState } from '../quests/rules.js'; import { personLight } from '../quests/lights.js'; import { LIGHTS } from '../data/questLook.js';
 
-const ID = 'evershore.ashore', HERE = NEW.tessAtGate;          // HERE: Tess waits by the drawbridge
+const TESS = NEW.tessSword ? GATE : OLD, ID = 'evershore.ashore', HERE = NEW.tessAtGate;          // HERE: Tess waits by the drawbridge
 export const ashore = {
   id: ID, name: AHEAD.name, giver: null, land: 'newBellwake', kind: 'main', level: 1, needs: {}, tale: AHEAD.tale,
   steps: {
@@ -24,7 +25,7 @@ export const neighbors = (town, tess, spot, face) => !NEW.evershore || !HERE ? t
   people: [...town.people, { ...tess, still: true, spots: [], when: { done: 'hoist.gate', quest: [ID, 'on'] }, day: [[0, 'tessGate']], lines: [TESS.after] }] };
 // A new hero begins it on the pier. Whoever has won the fight but never talked to Ike gets the way in again, also in a save from before Dec 29
 export function begin(h) {
-  questState(h); if (h.quests['hoist.welcome']) return; const r = h.quests[ID]; if (r && !r.out) { h.questsTracked = ID; return; } const won = h.story.done['hoist.gate']; if (r && !won) return;
+  questState(h); settle(h); if (h.quests['hoist.welcome']) return; const r = h.quests[ID]; if (r && !r.out) { h.questsTracked = ID; return; } const won = h.story.done['hoist.gate']; if (r && !won) return;
   const step = !won ? 'start' : !HERE || r?.was?.includes('tess') ? 'inside' : 'tess'; h.quests[ID] = { step, out: null, t: r?.t || 0, was: [...new Set([...(r?.was || []), step])] }; h.questsTracked = ID;
 }
 // The star in the open gate while the way in is what comes next

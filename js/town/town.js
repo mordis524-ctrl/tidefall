@@ -65,7 +65,7 @@ export function createTown({ env, land, H, lift, clock, data, quests: told, room
     for (const b of bodies.list) quests.body(b.id, b.root, { walk: b.walk }); tools.story?.(hero, null, api);
   }
   // facts that a step or an ending leaves behind, whatever way he got there
-  function sync() { for (const q of told.QUESTS) { const r = hero.quests[q.id]; if (!r) continue; for (const s of r.was || []) if (q.steps[s]?.fact) hero.story.done[q.steps[s].fact] = 1; if (r.out && q.end[r.out]?.fact) hero.story.done[q.end[r.out].fact] = 1; } }
+  function sync() { for (const q of told.QUESTS) { const r = hero.quests[q.id]; if (!r) continue; for (const s of r.was || []) for (const f of [].concat(q.steps[s]?.fact || [])) hero.story.done[f] = 1; if (r.out && q.end[r.out]?.fact) hero.story.done[q.end[r.out].fact] = 1; } }
   function onEvent(e) { if (e.type === 'scene') { G.moving = G.held = false; bubbles.hush(); } if (e.type === 'begin' || e.type === 'end') react?.hold(8);          // the big words of a story first
     if (e.type === 'step' || e.type === 'end') { sync(); setTimeout(() => react?.gather(), 0); } tools.story?.(hero, e, api); }
   function begin() { if (bodies && G.hero && G.hero !== hero) meet(G.hero); }

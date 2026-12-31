@@ -64,6 +64,7 @@ export const NEW = {
   hoist: false,         // HOIST: the fishing village of Halfstorm, a zone of its own: streets, people with a day of their own, a tavern, a store, four side quests, and towns that talk about what you did (js/town/, js/fame/, docs/HOIST.md). Also turns on newBellwake, where two of its quests lead. Not in nearAll. Waits for the owner. Try: ?play&zone=hoist&lvl=6&new=nearAll,packHits,lowBlade,hoist
   villageRaid: false,   // RAID: the Drowned Captain's crew comes out of the sea and attacks Halfstorm's village, with the pieces on the beach and the street that comes down (js/data/land/newvale/raid.js, js/land/newvale/raid/, docs/NEWBELLWAKE.md "The attack"). Not in nearAll. Turns on newBellwake. Waits for the owner. Try: ?play&zone=newBellwake&lvl=5&new=nearAll,villageRaid&spot=raid&raid=now&noarrival
   tessAtGate: false,    // TESSGATE: after the attack on the beach Tess stands by the drawbridge, thanks him and sends him in to Ike (TESS in js/data/evershore.js). On in the demo since Dec 29, his yes (ASKED in js/data/evershore.js). Off (?evershore&old=tessAtGate) = only the line in the corner and the light lead him in
+  tessSword: false,     // TESSSWORD: his sword breaks on the last blow on the beach, nothing but fists until Tess has made him a new one at the cold forge, a chain on the Keep's door only that sword cuts, Hank in his cell (js/data/tessSword.js, js/tessSword/, docs/EVERSHORE.md "Tess's sword"). Only with hoist and villageRaid. Waits for the owner. Try: ?evershore&new=tessSword
   evershore: false,     // EVERSHORE: the demo of Halfstorm in one piece, pier to lit forge, with heroes of its own (js/evershore/, js/data/evershore.js, docs/EVERSHORE.md). Alone, only the Warrior. Its own address: ?evershore. Waits for the owner
   valeLife: false,      // VALELIFE: Halfstorm's monsters, bosses and chests (js/data/land/newvale/camps.js, docs/NEWBELLWAKE.md "Step 3"). Comes on with newBellwake. Without them: &old=valeLife
   newBellwake: false,   // NEWVALE: the redesigned Bellwake Vale for the camera behind the hero, a land of its own beside the old one (docs/NEWBELLWAKE.md). Waits for the owner. Try: ?play&zone=newBellwake&lvl=10&new=nearAll,newBellwake
@@ -203,6 +204,7 @@ export const NEW = {
   if (NEW.lightRoom) NEW.homeIsland = true;   // LIGHTROOM
   if (NEW.tavernRoom || NEW.hoist || NEW.lightRoom) NEW.townCalm = true;   // TOWNCALM
   if (P.has('coop')) NEW.villageRaid = false; if (NEW.villageRaid) NEW.newBellwake = true;   // RAID: alone only, for now
+  if (!NEW.hoist || P.has('coop')) NEW.tessSword = false;   // TESSSWORD
   if (NEW.hoist) NEW.newBellwake = true;   // HOIST: its quests lead out to the mill, the forest and the castle road
   if (NEW.keepDress || NEW.keepCrew) NEW.newKeep = true;   // KEEPDRESS (stands before the line that decides about newKeep)
   if (NEW.homeIsland) NEW.openCamera = NEW.nearBloom = true;   // HOMEISLAND

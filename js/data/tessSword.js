@@ -5,12 +5,32 @@ export const FACTS = { broke: 'hoist.swordBroke', made: 'hoist.sword', cut: 'hoi
 
 // the sword: "Tess's First" out of ChatGPT's ten (js/data/newLooks.js tessFirst), steel in the colors of the crystal cavern in the Dandledown. Given by the forge now, not by the beach
 export const SWORD = { from: 'raid', level: 5, rarity: 'rare' };
-export const FISTS = { damage: 1, reach: 1.7, wide: 55, knock: .6 };
+// always 1 damage (js/game/combat.js). gap = how close he steps up, hit = what differs from the sword's hits (SWINGS in js/data/openCombat.js)
+export const FISTS = { gap: .72, hit: { reach: 1.7, wide: 50, others: 1, knock: .7, feel: 'light' } };
+
+// the front half of the old blade: how it flies off (m, m/s), and its steel
+export const SNAP = { long: .55, out: 2.6, up: 5.2, side: .9, steel: '#c9d3de', shine: '#3a4452', chips: ['#ffffff', '#dfe9f4', '#9fb4c8', '#ffd98a'] };
 
 export const WORDS = {
   broke: 'Your sword broke', bare: 'All you have left is your fists', later: 'You don’t have a sword right now. Tess at the forge might be able to help.',
   chest: 'It’s locked tight. You’d need a good sword to get it open.', got: 'Tess gave you a new sword', note: 'Go see Tess at the forge about a new sword.',
 };
+
+// the chain: at = the middle of the door (x, z), out = the way toward the sea, strands [side, height] in m above the ground there
+export const CHAIN = { at: [-178.79, -135.80], out: [-.677, -.736], link: [.105, .032], step: .2, turn: .6, floor: .12, blow: .24, colors: ['#4a4658', '#5a5262', '#6b5450', '#3f3d50', '#7a5a4c'],
+  strands: [{ from: [-1.98, 4.0], to: [1.98, 1.35], sag: .32, d: .12 }, { from: [1.98, 4.0], to: [-1.98, 1.35], sag: .32, d: .22 }, { from: [-1.98, 2.5], to: [1.98, 2.5], sag: .42, d: .3 }] };
+export const DOOR = { cut: 'Cut the chain', done: 'The chain is gone', said: 'There’s a heavy chain across the door. You can’t get it to move.' };
+// the ore beside Tess, in the crystal cavern's colors, one side burned and dented by Hank. taps = seconds between her small hammer blows
+export const QUEST = 'hoist.welcome';
+export const FORGE = { size: .24, up: .2, side: 1.05, glow: '#241848', colors: ['#8a7bff', '#7465e0', '#9ff2ff', '#6a5cc8', '#a99bff'], burnt: ['#3a3038', '#51404a'], taps: [.42, .42, .3, .5, .38, .38, .3, .55] };
+export const NOTES = {
+  tale: 'A supper, a dream, a boat with nothing on it, and an empty chair.', party: 'Go to Patty’s for supper.', tess: 'Tess wanted you to come see her at the forge.', sword: 'Tess is working at the forge.',
+  arlo: 'Arlo builds boats. He’s at the west end of the quay from seven in the morning. A bench is a good place to wait.', keep: 'Hank is in the Keep at the north end of Halfstorm. Cut the chain on the door with your new sword and bring him home.',
+  waits: 'Did you get into the Keep yet? I keep thinking I hear him coming up the street.',
+};
+
+// Hank in the middle of his cell: at = from its middle (m), face = toward the door
+export const HANK = { at: [1.4, .6], face: -Math.PI / 2, far: 2.8, head: 1.62, text: 'Talk to Hank' };
 
 // ---------- what they say. The owner reads every line before the switch goes on (docs/WRITING.md) ----------
 export const GATE = {          // out by the drawbridge, after the fight (the first two are his since Dec 29)
@@ -19,12 +39,17 @@ export const GATE = {          // out by the drawbridge, after the fight (the fi
     'I saw your sword break, too, and that’s kind of my fault. Get something to eat first, and then come find me at the forge. I might have something for you.'],
   after: 'Go on in, Ike’s right by the big wheel. I’ll be over at the forge when you’re done eating.',
 };
+export const IKE = [
+  'There they are! Watch the boards, the street’s still got sand all over it.',
+  'Listen. We stood on that beach and you stood there with us, and you didn’t run. So you don’t pay for anything tonight, and if somebody tries to let you, you send them to me.',
+  'Patty’s got supper on, so go on over there and eat something. I’ve got to pull this street up in a while, and I’d like you to be on this side of it when I do.',
+];
 export const PATTY = [
   'Come in and sit down. You can have any seat you want except the one over there with the plate in front of it. That’s Hank’s chair. He’s our blacksmith, and they took him a week ago.',
   'His daughter hasn’t eaten in here since. That’s Tess, the girl you saved down on the beach tonight. If you see her, tell her she needs to eat something.',
   'And go say hi to Trudy over by the fire before you leave. She’s been asking about you since Wendell brought you in.',
 ];
-export const ARLO = 'Gus cuts wood out by the forest, and Bev up at the mill has the only sailcloth on Halfstorm. The iron always came from Hank, so I can’t finish her until you bring him home.';
+export const ARLO = ['Gus cuts wood out by the forest, and Bev up at the mill has the only sailcloth on Halfstorm.', 'The iron always came from Hank, so I can’t finish her until you bring him home.'];          // the second half only while Hank is gone
 export const TESS = [
   'You found me. Sorry it’s so cold in here. I’ve lit this forge every morning since I was seven, and ever since they took my dad, I can’t get it to stay lit.',
   'He heard them coming that night, so he put me in the coal bin and sat on the lid. They didn’t even hurt him. They had a chair with them, and they pulled it out for him like he was coming over for dinner.',
@@ -38,7 +63,6 @@ export const DONE = [
   'It’s yours, go ahead. It’s the first sword I ever made without him standing behind me, so if anything’s wrong with it, don’t tell me until you get back.',
   'If it’s as hard as I think it is, it’ll go right through that chain. So please, go get my dad. He’s got red hair and he talks too much. And tell him I’m not mad about the coal bin.',
 ];
-export const TESS_WAITS = 'Did you get into the Keep yet? I keep thinking I hear him coming up the street.';
 export const CELL = [          // Hank in the Keep, after the Captain has fallen
   'Hey, over here! Please tell me you’re alive. I’ve been having supper with dead people for a week, and not one of them knows how to hold a conversation.',
   'Wait a minute. Where did you get that sword? That’s my ore. I worked on that thing for years. I burned it, I beat on it with every hammer I own, and all I ever did was dent it.',

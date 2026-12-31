@@ -1,11 +1,11 @@
 // DOES IT SOUND LIKE A PERSON?   node tools/quests/voice.mjs [words in a scene or person id, e.g. hw. or gus]
 // Finds the habits docs/WRITING.md forbids, in every line of Halfstorm and Hoist. It can only find what can be counted: a line without a mark is not yet a good line. Read it out loud.
-globalThis.location = { search: '?evershore' }; const root = new URL('../../', import.meta.url), get = p => import(new URL(p, root)), only = process.argv[2];
+globalThis.location = { search: process.env.Q || '?evershore' }; const root = new URL('../../', import.meta.url), get = p => import(new URL(p, root)), only = process.argv[2];
 const H = await get('js/data/quests/hoist/index.js'), A = await get('js/data/town/hoist.js'), B = await get('js/data/town/halfstorm.js'), out = [];
 for (const s of H.SCENES) for (const l of s.lines || []) if (l.who !== 'hero') out.push([s.id, l.who, l.text]);
 for (const p of [...A.PEOPLE, ...B.PEOPLE]) for (const l of p.lines || []) out.push(['line', p.id, l.text || l]);
 { const { TESS: T } = await get('js/data/evershore.js'); for (const t of [...T.scene, T.after]) out.push(['ev.tess', 'tess', t]); }
-{ const S = await get('js/data/tessSword.js'); for (const [k, who] of [['GATE', 'tess'], ['PATTY', 'patty'], ['TESS', 'tess'], ['DONE', 'tess'], ['CELL', 'hank']]) for (const t of S[k].scene ? [...S[k].scene, S[k].after] : S[k]) out.push(['sword.' + k, who, t]); for (const l of S.HOME) out.push(['sword.HOME', l.who, l.text]); out.push(['sword.ARLO', 'arlo', S.ARLO], ['sword.WAITS', 'tess', S.TESS_WAITS]); }
+{ const S = await get('js/data/tessSword.js'); for (const [k, who] of [['GATE', 'tess'], ['IKE', 'ike'], ['PATTY', 'patty'], ['TESS', 'tess'], ['DONE', 'tess'], ['CELL', 'hank']]) for (const t of S[k].scene ? [...S[k].scene, S[k].after] : S[k]) out.push(['sword.' + k, who, t]); for (const l of S.HOME) out.push(['sword.HOME', l.who, l.text]); out.push(['sword.ARLO', 'arlo', S.ARLO.join(' ')], ['sword.WAITS', 'tess', S.NOTES.waits]); }
 const RULES = [
   ['chopped', t => { const s = t.split(/(?<=[.!?…])\s+/).filter(Boolean), short = s.map(x => x.split(/\s+/).length < 5); let run = 0; for (const x of short) { run = x ? run + 1 : 0; if (run > 1) return true; } return s.length > 2 && short.filter(Boolean).length / s.length >= .5; }],
   ['ends on a punch line', t => { const s = t.split(/(?<=[.!?…])\s+/); return s.length > 2 && s.at(-1).split(/\s+/).length <= 5 && !/\?$/.test(s.at(-1)); }],

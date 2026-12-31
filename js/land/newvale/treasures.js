@@ -1,5 +1,6 @@
 // THE CHESTS OF HALFSTORM and the tombstones one touches (js/data/land/newvale/chests.js). A part of the land like the others: update, things (what one can use), warm, reset.
 import * as THREE from 'three';
+import { waiting } from '../../tessSword/rules.js'; import { WORDS } from '../../data/tessSword.js';   // TESSSWORD
 import { createLootChest } from '../../fx/lootChest.js';
 import { CHESTS, CHEST_WORDS as W } from '../../data/land/newvale/chests.js';
 export function createTreasures({ env, H, lift, giants, chests = CHESTS /* another land's own: js/data/land/hoist/chests.js */ }) {
@@ -11,7 +12,7 @@ export function createTreasures({ env, H, lift, giants, chests = CHESTS /* anoth
   let clock = 0, hero = null;
   const level = c => Math.abs((lift.heroY ?? 0) - c.y) < 2.5;
   function take(c) {
-    if (c.open) return; c.open = true; c.box.open(clock); env.sfx('reveal3'); const [x, z] = c.at, dx = P.x - x, dz = P.z - z, l = Math.hypot(dx, dz) || 1, a = x + dx / l * 1.5, b = z + dz / l * 1.5;
+    if (c.open) return; if (waiting(env.hero())) { env.sfx('lockGroan', { volume: .4 }); env.toast(WORDS.chest); return; } c.open = true; c.box.open(clock); env.sfx('reveal3'); const [x, z] = c.at, dx = P.x - x, dz = P.z - z, l = Math.hypot(dx, dz) || 1, a = x + dx / l * 1.5, b = z + dz / l * 1.5;
     env.paid({ level: c.weapon[1], tier: 'normal' }); env.reward(c.loot, a, b); env.weapon(c.weapon[0], c.weapon[1], a, b, 'chest:' + c.id /* FIRST SWORDS */); book()[c.id] = 1; env.save();
   }
   return {

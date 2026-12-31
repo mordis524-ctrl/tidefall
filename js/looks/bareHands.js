@@ -16,6 +16,7 @@ export function createBare() {
   const held = b => { const out = []; for (const n of ['RightHand', 'LeftHand', 'LeftForeArm']) for (const c of b.getObjectByName('mixamorig' + n)?.children || []) if (c.userData.weapon) out.push(c); return out; };
   function meet(b) { if (b === body) return; body = b; bones = []; left = 0; dirty = false; b.traverse(o => { if (o.isBone) bones.push({ o, raw: o.quaternion.clone(), from: o.quaternion.clone() }); }); }
   return {
+    empty() { shown = 0; },          // TESSSWORD: it broke, so it is gone at once
     get on() { return on; }, get shown() { return shown; },
     turn(v) { if (v === on) return; on = v; if (body) { left = CALM.ease; for (const b of bones) b.from.copy(b.o.quaternion); } },
     // before his animation plays: what was laid over it in the last picture is taken off

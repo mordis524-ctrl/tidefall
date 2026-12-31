@@ -8,11 +8,13 @@ import { MARK } from '../data/controller.js';
 import { attackScale } from '../data/creatorStats.js';
 import { moveDir } from '../controls/moveKeys.js';
 import { createCombo } from './combo.js';
+import { FISTS } from '../data/tessSword.js';          // TESSSWORD
 
 const DEG = 180 / Math.PI, QUIET = new Set(['walk', 'idle', 'bald', 'grow', 'stuck', 'tangled', 'spent', 'back', 'rise']), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), turnTo = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
 export function createFight(O) {
   const { G, st, game, P, player, enemies } = O, { damageEnemy, marks, visuals, sfx, burst, looks, folk, stepHero, feelHit, spinHits } = game, combo = createCombo(), front = new THREE.Vector3(), to = new THREE.Vector3(), color = new THREE.Color();
   let rush = null, fresh = false;          // DASHHIT: on his way to somebody · DASHFEEL fresh = the blow that comes out of a dash
+  const gapNow = () => G.fists ? FISTS.gap : AIM.gap;
   const SPEED = NEW.dashFeel ? DF.speed : DASHHIT.speed;
   let mine = null, lock = null, aim = null, left = 0, lunge = null, late = 0, dodgeT = 9, air = null, landing = 0, landed = null, gone = 0, wait = 0;
   const at = e => e.g.position, far = e => Math.hypot(at(e).x - P.x, at(e).z - P.z), size = e => .5 * (e.def?.size || 1), edge = e => far(e) - size(e), alive = e => e && !e.dead && !(e.spawn < 1) && enemies.includes(e);
@@ -31,13 +33,13 @@ export function createFight(O) {
   }
   // DASHHIT: is the way to him free? Nothing in between, and no step where the ground falls away or stands up
   function clear(e) {
-    const a = angle(e), long = far(e) - size(e) - AIM.gap, s = Math.sin(a), c = Math.cos(a); let h = O.ground(P.x, P.z), x = P.x, z = P.z;
+    const a = angle(e), long = far(e) - size(e) - gapNow(), s = Math.sin(a), c = Math.cos(a); let h = O.ground(P.x, P.z), x = P.x, z = P.z;
     for (let d = .5; d < long + .5; d += .5) { const X = P.x + s * Math.min(d, long), Z = P.z + c * Math.min(d, long), g = O.ground(X, Z), p = { x: X, z: Z }; if (!game.walkable(X, Z, x, z) || Math.abs(g - h) > DASHHIT.step) return false; game.collide(p, .45); if (Math.hypot(p.x - X, p.z - Z) > .3 && long - d > .5) return false; h = g; x = X; z = Z; }
     return true;
   }
-  const away = e => far(e) - size(e) - AIM.gap;
+  const away = e => far(e) - size(e) - gapNow();
   // the hidden lock: who comes next (rules: DASHHIT). Sorted, so somebody he can't get to doesn't stop him from going for the next one
-  const near = e => far(e) - size(e) < AIM.gap + DASHHIT.from + .2;
+  const near = e => far(e) - size(e) < gapNow() + DASHHIT.from + .2;
   function nextOne() {
     if (lock) return !lock.gone && edge(lock) < DASHHIT.range ? lock : null; const s = moveDir(), way = s ? Math.atan2(s.x, s.z) : facing(), all = [];
     for (const e of O.foes(DASHHIT.range + 6)) { const d = Math.max(0, edge(e)), a = Math.abs(turnTo(way, angle(e))) * DEG; if (e.calm || e.gone || d > DASHHIT.range) continue; all.push([s && a < DASHHIT.cone ? d + a / DASHHIT.aim - (e === mine ? DASHHIT.aimStay : 0) : (s ? 100 : 0) + d + a / 180 * DASHHIT.turn - (e === mine ? DASHHIT.stay : 0), e]); }
@@ -61,13 +63,13 @@ export function createFight(O) {
   }
   function strike(name, who = null) {
     const S = SWINGS[name]; mine = who || choose(); left = S.long; const s = moveDir(); aim = mine ? angle(mine) : s ? Math.atan2(s.x, s.z) : facing(); O.body.swing(name, S.long / haste());
-    const gap = mine ? clamp(far(mine) - size(mine) - AIM.gap, 0, AIM.lunge) : S.step * .5; lunge = S.step && gap > .05 ? { d: gap, t: S.hit * .95, long: S.hit * .95 } : null;
+    const gap = mine ? clamp(far(mine) - size(mine) - gapNow(), 0, AIM.lunge) : S.step * .5; lunge = S.step && gap > .05 ? { d: gap, t: S.hit * .95, long: S.hit * .95 } : null;
     sfx('swingNew|swing', { volume: S.sound * .7, pitch: (S.big ? .8 : name === 'light2' ? 1.08 : 1) * (.95 + Math.random() * .1) });          // never twice the same sound in a row
   }
   const haste = () => 1 + (st.as ?? st.gb.as ?? 0);
   // ---------- the blade meets whoever stands in its way ----------
   function land(name, power, good) {
-    const S = SWINGS[name], hits = [], way = aim ?? facing(); if (mine && alive(mine) && !mine.gone && edge(mine) < S.reach) hits.push(mine);
+    const S = G.fists ? { ...SWINGS[name], ...FISTS.hit, big: false } : SWINGS[name], hits = [], way = aim ?? facing(); if (mine && alive(mine) && !mine.gone && edge(mine) < S.reach) hits.push(mine);
     for (const e of O.foes(S.reach + 3)) if (e !== mine && edge(e) < S.reach && (S.wide >= 180 || Math.abs(turnTo(way, angle(e))) * DEG < S.wide || far(e) < .9)) hits.push(e); hits.sort((a, b) => (b === mine) - (a === mine) || far(a) - far(b));
     O.body.cut(name, way); const dmg = st.dmg * (st.basicMul || 1) * attackScale('basic') * power * (late > 0 ? DODGE.bonus : 1); let n = 0;
     // the push goes the way the blade went: away from him, and along the cut
@@ -123,7 +125,7 @@ export function createFight(O) {
       if (O.jump.air) { if (combo.busy) me.breakOff(); if (air) { O.jump.strike(); air = null; } return; } air = null;
       if (st.spin > 0) { rush = null; return; } if (rush) return rushOn(dt); if (landed !== null) { landed += dt; gone = 1 + (landed - wait) / MOVE.freeIn; } for (const e of combo.step(dt * haste())) { if (e.swing) { begin(e.swing); landed = null; gone = 0; } if (e.hit) { land(e.hit, e.power, e.good); landed = 0; wait = SWINGS[e.hit]?.big ? MOVE.freeBig : MOVE.free; } }
       if (aim !== null && left > 0) { if (mine && alive(mine)) aim = angle(mine); player.rotation.y += turnTo(facing(), aim) * Math.min(1, dt * AIM.turn); } else if (lock && !moveDir()) player.rotation.y += turnTo(facing(), angle(lock)) * Math.min(1, dt * 10); if (left <= 0) aim = null;
-      if (lunge) { const k = Math.min(dt, lunge.t) / lunge.long, a = aim ?? facing(); lunge.t -= dt; if (mine && edge(mine) < AIM.gap) lunge = null; else { stepHero(P, P.x + Math.sin(a) * lunge.d * k, P.z + Math.cos(a) * lunge.d * k); if (lunge.t <= 0) lunge = null; } }
+      if (lunge) { const k = Math.min(dt, lunge.t) / lunge.long, a = aim ?? facing(); lunge.t -= dt; if (mine && edge(mine) < gapNow()) lunge = null; else { stepHero(P, P.x + Math.sin(a) * lunge.d * k, P.z + Math.cos(a) * lunge.d * k); if (lunge.t <= 0) lunge = null; } }
     },
     airHit(name, way) { mine = choose(); aim = mine ? angle(mine) : way; player.rotation.y = aim; land(name, SWINGS[name].power, false); aim = null; O.jump.target.struck(P, SWINGS[name].reach); },
     // one frame of his feet (js/game/wasd.js): the way he runs, or null

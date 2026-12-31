@@ -1,5 +1,5 @@
 // Towns, checked without a screen: node tools/check-town.mjs   Every place is somewhere feet fit, every day names real places, every shop has a keeper, nobody has two names.
-globalThis.location = { search: '?new=hoist' }; const root = new URL('../', import.meta.url).href, imp = p => import(root + p); let bad = 0; const fail = t => { bad++; console.log('BAD  ' + t); };
+globalThis.location = { search: process.env.Q || '?new=hoist' }; const root = new URL('../', import.meta.url).href, imp = p => import(root + p); let bad = 0; const fail = t => { bad++; console.log('BAD  ' + t); };
 const { bakeHeights } = await imp('js/land/heights.js'), { HOIST } = await imp('js/data/land/hoist/land.js'), { PACK_PEOPLE } = await imp('js/data/packPeople.js'), { POSES } = await imp('js/town/poses.js'), Z = Object.values(await imp('js/zones/newBellwake.js')).find(v => v?.land);
 const towns = [['hoist', await imp('js/data/town/hoist.js'), bakeHeights(HOIST)], ['halfstorm', await imp('js/data/town/halfstorm.js'), Z.land.H]], names = new Set();
 for (const [id, T, H] of towns) {
