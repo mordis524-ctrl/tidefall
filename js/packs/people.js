@@ -74,13 +74,23 @@ function skirt(body) {
     S.forEach((o, i) => { set(o, -up[i], side[i]); o.scale.z = flat; const l = low[i]; l.position.copy(o.position).add(down.set(0, -rest[i], 0).applyQuaternion(o.quaternion)); set(l, -mix(up[i], SWING.knee), side[i]); l.scale.z = flat; o.updateMatrixWorld(true); l.updateMatrixWorld(true); });
   };
 }
+// THE ENDS OF A ROPE BELT (Wendell) hang on one bone, x_rope: straight down whatever his hips do, a little late when he moves, and never into a leg that comes ahead. Sitting, they lie on his lap.
+function rope(body) {
+  const o = body.getObjectByName('x_rope'); if (!o) return null; const hips = o.parent, legs = ['l', 'r'].map(s => [body.getObjectByName('thigh_' + s), body.getObjectByName('calf_' + s)]), inv = new T.Quaternion(), back = new T.Quaternion(), at = new T.Vector3(), was = new T.Vector3(); let sx = 0, sz = 0, vx = 0, vz = 0, first = true;
+  return dt => {
+    hips.getWorldQuaternion(inv).invert(); back.copy(R0).invert(); let lift = 0; for (const [hip, knee] of legs) { V1.setFromMatrixPosition(knee.matrixWorld).sub(V0.setFromMatrixPosition(hip.matrixWorld)).applyQuaternion(back); lift = Math.max(lift, Math.atan2(V1.z, -V1.y)); }
+    at.setFromMatrixPosition(o.matrixWorld); if (first || dt <= 0 || at.distanceTo(was) > .5) { first = false; was.copy(at); } const t = Math.min(dt, .05) || .016; V1.copy(at).sub(was).divideScalar(t).applyQuaternion(back); was.copy(at);          // a light pendulum: pulled down, slowed, pushed by how he moves
+    const wantX = Math.max(-.35, Math.min(.35, V1.z * .12)), wantZ = Math.max(-.3, Math.min(.3, -V1.x * .5)); vx += ((wantX - sx) * 90 - vx * 9) * t; vz += ((wantZ - sz) * 90 - vz * 9) * t; sx += vx * t; sz += vz * t;
+    const up = Math.max(-sx, lift > .9 ? lift : lift * .55 - .02, -.05); o.quaternion.copy(inv).multiply(R0).multiply(Q.setFromAxisAngle(X1, -up)).multiply(Q2.setFromAxisAngle(AZ, sz)); o.updateMatrixWorld(true);
+  };
+}
 const fitted = new Map();          // the townsman's moves are fitted once for all of him
 const bender = Object.assign((b, x, y, z, a) => turn(b, AX.set(x, y, z), a), { aim, palm });
 export async function createPackPeople({ scene, people, ink = true }) {
   const moves = await packMoves(), list = await Promise.all(people.map(async p => {
     const def = setOf(p.look, p.set || 0), own = def.own, src = await packBody(p.look, p.set || 0), root = new T.Group(), body = src.root, fat = own?.broad || 1; body.scale.multiplyScalar(src.tall * (p.size || 1) * (own?.size || 1)); body.scale.x *= fat; body.scale.z *= fat; root.add(body); if (own) shape(body, own); if (ink) outlineSkinned(body);
     root.position.set(p.at?.[0] || 0, p.y || 0, p.at?.[1] || 0); root.rotation.y = p.face || 0; scene.add(root);
-    const mixer = new T.AnimationMixer(body), clips = (def.ready && fitted.get(p.look)) || fitMoves(body, moves, def), bones = ['spine_01', 'spine_02', 'spine_03', 'neck_01', 'Head'].map(n => body.getObjectByName(n)), legs = ['thigh_l', 'thigh_r', 'foot_l', 'foot_r'].map(n => body.getObjectByName(n)), arms = p.alive ? ['upperarm_l', 'upperarm_r', 'lowerarm_l', 'lowerarm_r', 'calf_l', 'calf_r', 'hand_l', 'hand_r'].map(n => body.getObjectByName(n)) : [], bent = [...(def.stoop || p.alive ? bones : []), ...legs, ...arms]; if (def.ready) fitted.set(p.look, clips); const face = alive(body), cloth = skirt(body), skins = []; body.traverse(o => { if (o.isSkinnedMesh) skins.push(o); }); let now = null, name = '', still = 1, light = false;
+    const mixer = new T.AnimationMixer(body), clips = (def.ready && fitted.get(p.look)) || fitMoves(body, moves, def), bones = ['spine_01', 'spine_02', 'spine_03', 'neck_01', 'Head'].map(n => body.getObjectByName(n)), legs = ['thigh_l', 'thigh_r', 'foot_l', 'foot_r'].map(n => body.getObjectByName(n)), arms = p.alive ? ['upperarm_l', 'upperarm_r', 'lowerarm_l', 'lowerarm_r', 'calf_l', 'calf_r', 'hand_l', 'hand_r'].map(n => body.getObjectByName(n)) : [], bent = [...(def.stoop || p.alive ? bones : []), ...legs, ...arms]; if (def.ready) fitted.set(p.look, clips); const face = alive(body), cloth = skirt(body), ends = rope(body), skins = []; body.traverse(o => { if (o.isSkinnedMesh) skins.push(o); }); let now = null, name = '', still = 1, light = false;
     if (p.head) bones[4].scale.multiplyScalar(p.head);          // TOWNS: children have bigger heads
     const me = { def, root, body, mixer, bones: { chest: bones[2], neck: bones[3], head: bones[4], legs, arms }, after: null /* TOWNS: (turn) => bends more bones after the clip, js/town/poses.js */, get doing() { return name; },
       play(n, soft = .3) { if (n === 'walk') n = def.walk; if (n === name || !clips[n]) return me; const a = mixer.clipAction(clips[n]); a.reset().setEffectiveTimeScale(def.pace * (p.pace || 1)).setEffectiveWeight(1).play(); if (now) now.crossFadeTo(a, soft, false); else a.time = Math.random() * clips[n].duration; now = a; name = n; return me; },
@@ -92,7 +102,7 @@ export async function createPackPeople({ scene, people, ink = true }) {
         body.updateMatrixWorld(true); root.getWorldQuaternion(R0); still += ((/walk|stroll/.test(name) ? 0 : 1) - still) * Math.min(1, dt * 5);
         if (def.stoop) bones.forEach((b, i) => turn(b, AX.set(1, 0, 0), def.stoop * Math.PI / 180 * LEAN[i]));
         const c = (def.legs || 0) * Math.PI / 180 * (me.sitting ? 0 : still); legs.forEach((b, i) => turn(b, AX.set(0, 0, 1), c * (i < 2 ? 1 : -1) * (i % 2 ? 1 : -1)));
-        me.after?.(bender); cloth?.();
+        me.after?.(bender); cloth?.(); ends?.(dt);
       } };
     return me.play(p.do || def.idle);
   }));

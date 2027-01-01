@@ -3,10 +3,10 @@
 //   crew.get(id): { root, walk(on), pose(name), gesture(name, seconds), look(x, z | null), seat([dx, dz], y), show(on), hop() }      crew.update(dt, eye)
 import * as T from 'three';
 import { createPackPeople } from '../packs/people.js';
-import { POSES, SITS } from './poses.js'; import { NEW } from '../data/newLooks.js'; import { FOLK, OWN } from '../data/packPeople.js';
+import { POSES, SITS } from './poses.js'; import { NEW } from '../data/newLooks.js'; import { FOLK, OWN, WAITING } from '../data/packPeople.js';
 const LIMIT = 1.15, clamp = (v, a) => Math.max(-a, Math.min(a, v)), wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 export async function createBodies({ scene, people }) {
-  people = people.map(p => { const n = NEW.newFolk && !p.child && (OWN[p.id] || FOLK[p.look]?.[p.set || 0]); return n ? { ...p, look: n[0], set: n[1] } : p; });          // NEW FOLK
+  people = people.map(p => { const w = WAITING[p.id], n = w && NEW[w[0]] ? w.slice(1) : NEW.newFolk && !p.child && (OWN[p.id] || FOLK[p.look]?.[p.set || 0]); return n ? { ...p, look: n[0], set: n[1] } : p; });          // NEW FOLK
   const pack = await createPackPeople({ scene, ink: false /* no black outline, near or far (the owner, Dec 28) */, people: people.map(p => ({ look: p.look, set: p.set, size: p.size || 1, head: p.head, alive: true, pace: p.quick || 1 })) }), byId = new Map(); let turn = 0;
   pack.list.forEach((b, i) => {
     const p = people[i], me = { id: p.id, p, root: b.root, body: b.body, walking: false, t: i * 1.7, name: '', k: 0, was: '', g: null, gk: 0, gt: 0, at: null, yaw: 0, pitch: 0, hold: 0, from: '', fm: 0, fixed: false, off: [0, 0, 0], want: [0, 0, 0], up: 0, vy: 0, far: false, sink: 0, deep: 0, idle: b.def.idle === 'arms' ? 'arms' : 'stand' };

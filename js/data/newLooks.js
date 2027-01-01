@@ -20,6 +20,8 @@ export const NEW = {
   sturdyShow: false,    // STURDY: only by ?sturdyShow, never by itself
   newTownsmen: false,   // NEW TOWNSMEN: four townspeople out of the owner's Meshy townsman (Dec 29) stand beside Nolan and Nell in Hoist (js/looks/townShow.js, js/data/packPeople.js townsman2, docs/PACKS.md). Only there, and nobody of the village changes. Waits for the owner: &new=...,newTownsmen
   newTownswomen: false, // NEW TOWNSWOMEN: four women out of the owner's Meshy townswoman (Dec 29) between them in the same row (js/looks/townShow.js, js/data/packPeople.js townswoman, docs/PACKS.md). Turns newTownsmen on. Waits for the owner: &new=...,newTownswomen
+  newWendell: false,    // NEWWENDELL: Old Wendell in Hoist out of the owner's Meshy model (Jan 1, 2027): assets/models/packs/people/wendell.glb (tools/atelier/packs/wendell.py, docs/PACKS.md "Old Wendell"). Off until his yes: &new=newWendell. ?wendellShow in Hoist = he stands in a row with Nolan, Nell and two villagers
+  wendellShow: false,   // NEWWENDELL: only by ?wendellShow, never by itself
   calmEdge: true,       // CALM EDGE: Nell has the warm edge of light everybody has, never the sea green one, in a fight neither (js/soulDemo/soulBody.js, js/data/soulBodies.js `calm`). The owner, Dec 29, 11:07 pm. The green one: &old=calmEdge
   newFolk: true,        // NEW FOLK: everybody grown up in Hoist, on Halfstorm and at the attack wears the owner's townsman or townswoman (FOLK in js/data/packPeople.js, js/town/bodies.js). On for everybody since Dec 29, his word ("we want them both switched on"). Before: &old=newFolk
   castShow: false,      // CAST LOOK: only by ?castShow, never by itself
@@ -214,6 +216,7 @@ export const NEW = {
   if (NEW.oneHand) NEW.trueHold = true;
   if (NEW.nearAll) NEW.openCamera = NEW.nearWarrior = NEW.nearFoes = NEW.nearBloom = NEW.clearBlows = NEW.dangerMarks = NEW.openKeep = NEW.captainNear = NEW.stillWater = true;
   if (NEW.newTownswomen) NEW.newTownsmen = true;   // NEW TOWNSWOMEN: the same row, with the women in it
+  if (P.has('wendellShow') && P.get('zone') === 'hoist') NEW.wendellShow = NEW.newWendell = NEW.newTownsmen = true;   // NEWWENDELL: the row to compare
   if (NEW.newTownsmen && P.get('zone') !== 'hoist') NEW.newTownsmen = NEW.newTownswomen = false; if (NEW.newTownsmen) NEW.castLook = NEW.nolan = true;   // NEW TOWNSMEN: only in Hoist, beside Nolan with his new look
   if (P.has('castShow') && P.get('zone') === 'hoist') NEW.castShow = NEW.castLook = NEW.nolan = true;   // CAST LOOK: the row to compare
   if (P.has('chestShow')) NEW.chestShow = NEW.newChests = true;   // NEWCHESTS

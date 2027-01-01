@@ -106,9 +106,15 @@ export const PACK_PEOPLE = {
     { ...TW, say: 'Ruth', skin: '#f0ba98', hair: '#e3b65c', brow: '#a97d38', iris: '#4f86ad', shirt: '#dfe9e6', vest: '#5a4a7e', trousers: '#6f8fa3', leather: '#4a3630', skirt: '#6f8fa3', wear: ['hairLoose', 'vest', 'laces', 'skirt', 'stockings', 'belt'], face: { wide: .97, nose: .95 }, size: 1 },
     { ...TW, say: 'Rosa', skin: '#c98a62', hair: '#4a2c22', brow: '#38211a', iris: '#4a3328', shirt: '#f4ead2', vest: '#c9654f', trousers: '#66804d', skirt: '#66804d', apron: '#e9dfc8', wear: ['hairBraid', 'vest', 'laces', 'skirt', 'stockings', 'apron'], face: { wide: 1.01 }, size: .985, broad: 1.02 },
   ] },
+  // OLD WENDELL (the owner's Meshy model, Jan 1, 2027; switch `newWendell`): docs/PACKS.md, "Old Wendell". One man, not a body for many, but every part takes another color: here `cap` is the cloth of his hat, `band` its clips,
+  // `shirt` the sweater, `vest` with its patches, `sleeves` his socks, `rope` the belt, `leather` the boots, `dark` their soles, `hair` with the beard. `hat` and `lures` can stay off, his head is whole under it. The ends of his belt swing (x_rope).
+  wendell: { cast: true, curl: { stand: .2, walk: .2, stroll: .2 }, legs: 4, say: 'Old Wendell', stoop: 5, pace: .84, idle: 'stand', walk: 'walk', ready: ['body', 'eyes', 'brows', 'lids', 'beard', 'sweater', 'lining', 'vest', 'arms', 'trousers', 'boots', 'belt', 'rope'], sets: [
+    { eyes: '#ffffff', skin: '#f2b296', hair: '#e4e1db', brow: '#c9c3ba', iris: '#8a5a34', shirt: '#93483d', vest: '#686a4d', trousers: '#665647', leather: '#604537', dark: '#3e3731', metal: '#595641', cap: '#bba06c', sleeves: '#9a8d7c', rope: '#a3895f', band: '#a39a81', wear: ['hat', 'lures'] }] },
 };
 // Who stands in for the old six bodies (switch `newFolk`, js/town/bodies.js): [old look][old set] = [new body, its set]. Children keep the old ones, the new bodies have no child yet.
 const row = (look, from) => [0, 1, 2, 3, 4].map(i => [look, from + i]);
 export const FOLK = { man: row('townsman2', 5), oldman: row('townsman2', 10).slice(0, 4), youngman: row('townsman2', 14).slice(0, 4), woman: row('townswoman', 5).slice(0, 4), oldwoman: row('townswoman', 9).slice(0, 4), youngwoman: row('townswoman', 13).slice(0, 4) };
 // Two who had the same old body: somebody named here has a line of his own.
 export const OWN = { curt: ['townsman2', PACK_PEOPLE.townsman2.sets.findIndex(s => s.say.startsWith('Curt'))] };
+// The same behind a switch of his own: id: [switch, body, set]
+export const WAITING = { 'hoist.wendell': ['newWendell', 'wendell', 0] };
