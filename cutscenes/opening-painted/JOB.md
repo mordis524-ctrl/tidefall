@@ -1,7 +1,9 @@
 # The painted opening of Evershore (the owner's idea, Dec 31, 2026)
-**State: first full version made and sent to him, Dec 31, about 9 pm. He hasn't judged it yet. 60.25 s, with her voice and sounds, no music yet. Not in the game.** The first opening (77 s) stays untouched in ../opening: this one uses its voice, its sunrise and its shots 8 to 11.
+**State: second version, slower, 70.9 s, sent to him Dec 31, about 9:25 pm, not judged yet. With her voice and sounds, no music yet. Not in the game.** His words about the first one (60 s): "absolutely amazing and beautiful", but "she kind of rushes through her speech", 70 seconds are fine. So: every line 6% slower without getting deeper, her own pauses inside the lines longer, 0.75 to 1.05 s between the lines (was 0.3 to 0.65). Nothing recorded again. The first opening (77 s) stays untouched in ../opening: this one uses its voice, its sunrise and its shots 8 to 11.
 
 **The idea:** the Seer tells something that happened over a hundred years ago, so we see it as old paintings on one long wall. A torch walks along it. On "But that wasn't the end of the world" the painted islands turn into the real ones. His reason: the old one had silent spots that felt dead. Here her voice sets the pace.
+
+Seconds of the first version, the wall's own clock. times.py (`warp`) turns them into the film's time.
 
 | Seconds | What | How |
 |---|---|---|
@@ -17,7 +19,7 @@
 
 **Files:** times.py = every time in one place, prep.py = cleans the paintings, wall.py = wall, torch, all movement (`python3 wall.py look 5.9 23.8` writes single pictures to /tmp/w/L), end.py, sound.py, build.sh = everything (about 10 minutes, `bash build.sh join` only joins and mixes again). pictures/ = his paintings as they came out of Flow.
 
-- **Checked:** every half second by eye, no sudden jumps, pauses between her lines 0.3 to 0.65 s. The giant's foot lands right before "creatures", the light on the gold with "treasures". **Claude can't hear:** the sounds are only measured. The loudest spot beside her voice is the giant's step at 39.7 s.
+- **Checked:** every half second by eye, no sudden jumps, her longer breaths are cut where she is silent. The giant's foot lands right before "creatures", the light on the gold with "treasures". **Claude can't hear:** the sounds are only measured. The loudest spot beside her voice is the giant's step at 47 s.
 - **What did not work:** moving the meteor by bending the picture on the screen (the mountains bent too); the weight of the bend belongs to the painting, see p4. Cracks with soft curves looked like twigs.
 - **Next:** his notes, then soft music under everything (his wish, quiet enough to hear her), then the cut to the game, then into the game behind a switch, can be skipped.
 - Don't explain details of the pictures here, this project is public. What they mean is in the private story pages.

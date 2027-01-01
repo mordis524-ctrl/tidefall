@@ -1,8 +1,8 @@
-# the painted wall, 0 to 37.2 s: python3 wall.py [a b out.avi]   or  python3 wall.py look 2.5 7.1 ...  (pictures to /tmp/w/L)
+# the painted wall, the first 44 s: python3 wall.py [a b out.avi]   or  python3 wall.py look 2.5 7.1 ...  (pictures to /tmp/w/L)
 # One long wall with seven paintings side by side. A torch walks along it: real relief, real falloff, gold that shines. What moves in the paint is done per painting (p0 to p6).
 import cv2,numpy as np,sys,os
 from scipy.interpolate import RBFInterpolator
-from times import *
+from times import warp,WSPEAK as SPEAK,WHIT as HIT,WDARK as DARK,WAGAIN as AGAIN,WREAL as REAL   # the wall's own clock, see times.py
 cv2.setNumThreads(1)
 P='/tmp/w/p/';H,W=756,1344;OW,OH=1280,720;GAP=180;PX=W+GAP;MY=220;CH=H+2*MY;CW=7*PX+600;X0=300
 S=lambda a,b,v:(lambda u:u*u*(3-2*u))(np.clip((v-a)/(b-a),0,1))
@@ -283,8 +283,8 @@ if __name__=='__main__':
     a=sys.argv[1:]
     if a and a[0]=='look':
         os.makedirs('/tmp/w/L',exist_ok=True)
-        for t in map(float,a[1:]): cv2.imwrite(f'/tmp/w/L/{t:06.2f}.jpg',frame(t))
+        for t in map(float,a[1:]): cv2.imwrite(f'/tmp/w/L/{t:06.2f}.jpg',frame(float(warp(t))))
     else:
         i0,i1=int(a[0]),int(a[1]);vw=cv2.VideoWriter(a[2],cv2.VideoWriter_fourcc(*'FFV1'),24,(OW,OH))
-        for i in range(i0,i1): vw.write(frame(i/24))
+        for i in range(i0,i1): vw.write(frame(float(warp(i/24))))
         vw.release()
