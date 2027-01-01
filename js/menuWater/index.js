@@ -48,7 +48,8 @@ function create() {
       show = Math.min(1, show + (turn ? 0 : dt * 2)); drops = drops.filter(d => time - d.t < 5);
       if (!calmer.matches && b && time - idle > M.calmEvery) { const at = words.at(); if (at) drop(at[0], at[1], M.calm); idle = time; }
       fill(dt); draw.step(dt, S); fly.step(calmer.matches ? 0 : dt);
-      if (turn && (!a || !b) || coop.on && land !== 'title' || grab) { later = true; return false; }
+      const live = screen === 'settings' && land !== 'title' && (pages.page === 'controls' || pages.page === 'keys');          // these two pages watch the controller in the game's own frame
+      if (turn && (!a || !b) || coop.on && land !== 'title' || grab || live) { later = true; return false; }
       draw.draw(renderer, S); painted = true; return true;
     },
     after(renderer) { if (!later) return; later = false; if (grab) { grab = false; draw.grab(renderer); } draw.draw(renderer, S); painted = true; },

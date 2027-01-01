@@ -86,7 +86,7 @@ export const WINDOWS = [
   { root: '#create.on', at: '#cName', turn: '#create' },
   { root: '#select.on', at: '.hero .go, #sNew' },
   { root: '#pause.on', at: '#pResume' },
-  { root: '#settings.on', at: '#volR' },
+  { root: '#settings.on', at: '#wmTabs [aria-pressed=true], #volR', tabs: '#wmTabs button' /* WATERMENUS: its pages */ },
   { root: '#confirm.on', at: '#cfNo' },
   { root: '.screen.on:not(.hubPage)' },
   { root: '#inv.open', at: '#bag .slot:not(.empty), #inv[data-page=stones] #pouch .slot, #weaponCard .slot, .hubPage .stNode, .hubPage button', tabs: '#hubTabs button', tabs2: '#packTabs button, .hubPage [data-tab]', turn: '#heroWin' },

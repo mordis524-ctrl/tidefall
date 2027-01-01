@@ -20,6 +20,8 @@ void main(){ vec2 c=vec2(gl_FragCoord.x/D,R.y-gl_FragCoord.y/D); float e; int s=
  for(int i=0;i<${DROPS};i++){ if(i>=many) break; vec4 q=drop[i]; vec2 v=(c-q.xy)*sq; float r=length(v)+.001,f=r-q.z*speed,w=size*(1.+q.z*.9); if(f>w*2.6||f<-w*6.) continue;
   float env=exp(-f*f/(w*w)*(f>0.?1.:.16))*exp(-q.z*1.15)*smoothstep(4.5,3.,q.z); g+=v/r*cos(f/size*2.5)*env*q.w/(1.+r/L*1.3); }
  o=vec4(g,0.,1.); }`;
+// the last picture of the game for a land without one of its own, a little lighter: water under an open sky
+export const COPY = `precision highp float; uniform sampler2D map; uniform float lift; out vec4 o; void main(){ vec3 c=texture(map,gl_FragCoord.xy/vec2(1024.,576.)).rgb; o=vec4(c*(1.+.18*lift),1.); }`;
 export const WATER = HEAD + `
 uniform sampler2D pTitle,pLand,rings; uniform vec2 titleSize,landSize; uniform float keep,shade,upside; uniform vec3 deepA,deepB;
 vec2 slope(vec2 c){ return texture(rings,vec2(c.x,R.y-c.y)/R).xy; }
@@ -40,11 +42,11 @@ vec3 water(vec2 c){ vec2 p=c/L, g=slope(c)*1.25;
  // we look down: the land stands on its head in it
  float s=max(R.x/landSize.x,R.y/landSize.y); vec2 q=vec2((c.x+(landSize.x*s-R.x)*.5)/s/landSize.x,1.-(c.y+(landSize.y*s-R.y)*.15)/s/landSize.y)+n*vec2(.031,.10)*vec2(1.,.436/1.4*landSize.x/landSize.y); q=clamp(q,.003,.997); q.y=mix(q.y,1.-q.y,upside);
  float b=log2(max(landSize.x/1400.,.25)); vec3 rf=mix(textureLod(pLand,q,1.1+b).rgb,textureLod(pLand,q,3.5+b).rgb,.25);
- rf=mix(vec3(dot(rf,vec3(.3,.6,.1))),rf,1.4); float depth=fbm(p*1.3+3.+w);
+ rf=mix(vec3(dot(rf,vec3(.3,.6,.1))),rf,1.26); float depth=fbm(p*1.3+3.+w);
  vec3 a=mix(pow(max(rf,0.),vec3(1.28))*vec3(.95,.99,1.05),mix(deepA,deepB,depth),.25);
- float ca=abs(noise(p*6.+w*2.+T*.12)-noise(p*6.+5.3-w*2.-T*.1)); a+=vec3(.35,.5,.42)*pow(1.-ca,9.)*.13;          // light on the bottom, soft and slow
+ float ca=abs(noise(p*6.+w*2.+T*.12)-noise(p*6.+5.3-w*2.-T*.1)); a+=vec3(.35,.5,.42)*pow(1.-ca,6.)*.06;          // light on the bottom, soft and slow
  float up=dot(n,normalize(vec2(-.6,-1.))); a+=vec3(.85,1.,1.)*pow(max(up*1.35,0.),2.)*.7; a-=vec3(.16,.13,.08)*max(-up*1.5,0.);
  return mix(a,deepA*vec3(.5,.72,.64),smoothstep(shade+.35,shade-.4,c.x/R.x)*.38); }          // darker where the words stand
 void main(){ vec2 c=vec2(gl_FragCoord.x/D,R.y-gl_FragCoord.y/D); float e; int s=which(c,e); float rim=turn.w>.5?exp(-abs(e)/L*22.):0.;
- if(s==0){ float k=rim*.75; o=vec4(vec3(.55,.8,.85)*k,k*.5); return; }          // premultiplied: a bright edge runs ahead over the game
- vec3 a=s==1?title(c):water(c); a+=rim*vec3(.55,.8,.85)*.75; a+=(h1(gl_FragCoord.xy)-.5)/255.; o=vec4(a,1.); }`;
+ if(s==0){ float k=rim*rim*.7; o=vec4(vec3(.62,.86,.9)*k,k*.6); return; }          // premultiplied: a bright edge runs ahead over the game
+ vec3 a=s==1?title(c):water(c); a+=rim*rim*vec3(.55,.8,.85)*.62; a+=(h1(gl_FragCoord.xy)-.5)/255.; o=vec4(a,1.); }`;

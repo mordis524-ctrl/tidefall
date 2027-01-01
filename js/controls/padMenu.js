@@ -163,7 +163,7 @@ export function createPadMenu({ sfx = () => {} } = {}) {
       const step = w.map && !s.down.up && !s.down.down && !s.down.left && !s.down.right ? null : s.step;
       if (step && !(scene?.(s, w))) {
         const flat = step === 'left' || step === 'right';
-        if (!(flat && cur && nudge(cur, step === 'left' ? -1 : 1))) { const list = things(), boxes = list.map(boxOf), i = cur ? nextTo(boxOf(cur), boxes, step) : closest(last || root.getBoundingClientRect(), boxes); if (i >= 0) choose(list[i]); }
+        if (!(flat && cur && nudge(cur, step === 'left' ? -1 : 1))) if (cur && root.tfNext) { const to = root.tfNext(cur, step); if (to) choose(to); /* WATERMENUS: a window that knows its own lines */ } else { const list = things(), boxes = list.map(boxOf), i = cur ? nextTo(boxOf(cur), boxes, step) : closest(last || root.getBoundingClientRect(), boxes); if (i >= 0) choose(list[i]); }
       }
       // buttons
       const r = rule(cur);

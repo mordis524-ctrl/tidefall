@@ -139,7 +139,7 @@ function frame(at,hidden){tick(hidden?0:G.photo?G.photo.at(at):at);/* SPEED: js/
   if((titleHolds()||coverUp())&&G.hero)G.vale?.stream?.();   // ZONE TITLES: Bellwake's ground streams in behind the title
   if(titleTick(!!G.hero&&!!G.warm&&heroModel.ready&&(!G.vale||G.vale.covered()),menuOpen()))G.saveSoon=true;   // ZONE TITLES: leaves when all is built; the first visit is saved
   G.ambience?.update(dt);bossMusic(G.hero&&G.boss?.type||null);   // VALE SOUNDS · MUSIC: a boss with a song of his own (js/data/music.js)
-  if(waterMenus.frame(renderer,dt)){requestAnimationFrame(frame);return;}   // WATERMENUS: the water covers the world
+  if(waterMenus.frame(renderer,dt)){if(G.toastT>0&&(G.toastT-=dt)<=0)$('toast').style.opacity=0;requestAnimationFrame(frame);return;}   // WATERMENUS: the water covers the world
   if(titleFrame(renderer,dt)){requestAnimationFrame(frame);return;}   // TITLESCENE: the title backdrop covers the world, so skip the game's frame
   if(G.running&&G.hero){G.hero.playTime=(G.hero.playTime||0)+dt;G.saveT-=dt;if(G.saveT<=0||G.saveSoon)saveNow();}
   const w=G.nell&&!coop.on?dt*G.nell.still(dt):dt;   // NELLCALL: her big wave lands and the fight stands still for a blink. w = the fight's seconds, dt = the picture's and the camera's
