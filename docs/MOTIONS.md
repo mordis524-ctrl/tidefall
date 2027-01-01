@@ -1,6 +1,13 @@
 # Motions from Mixamo on our own people
 A test, nothing of the game uses it yet. Link: https://mordis524-ctrl.github.io/tidefall/motions-test.html . The owner, Jan 1, 2027: try them on Nell first, Nolan gets a new model.
 
+
+## The owner's answer (Jan 1, 2027, 12:49 pm)
+"They're not perfect, but they work for what we're going for." Good enough as basic motion for the world. Not yet said: which ones go in where.
+- **LookAround: don't use it.** "Like she's holding guns or something. That's really weird." It needs another Mixamo motion with the arms hanging down.
+- **The hands are the worst part, in most of them.** Claude's idea, not decided: throw the recorded fingers away and use hand poses of our own (relaxed, resting on a knee, holding, fist), blended per clip. One fix in tools/films/motions.py, then it is right for everybody.
+- **Clipping when she kneels down,** and in a few other places.
+
 ## Put them on somebody else (the new Nolan, Minnow, a villager): no .fbx needed
 The body needs our usual skeleton (`mixamorig:` bones with three per finger, as in nell.glb).
 1. `pip install bpy scipy`, then `python3 tools/films/motions.py assets/films/motions/nell.glb <body.glb> assets/films/motions/<name>.glb` (2 minutes). It fits size, legs, fingers, floor and hands to the new body.
@@ -14,7 +21,8 @@ Tried on today's Nolan: it runs through, all clips join within 2 mm. Measured on
 | SitDown, SitIdle, StandUp | one chain on one spot. Nell's seat is 0.38 m high | 8.5 |
 | KneelDown, KneelIdle | down on one knee, then both. Getting up = KneelDown backwards | 7.5 |
 | Sleep, GetUp | she rolls around; GetUp starts at second 7.6 of Sleep, when she lies on her back, and ends with her fists up | 6.5 |
-| Talk, LookAround, WalkBack | loops. WalkBack = 0.99 m a second | 8.5, 8, 8.5 |
+| Talk, WalkBack | loops. WalkBack = 0.99 m a second | 8.5 |
+| LookAround | loop. The owner: no, see above | out |
 | PickUp | cut from 9.6 to 5.8 seconds. Something about 15 cm high | 8 |
 | Terrified | 20 seconds, once | 8 |
 

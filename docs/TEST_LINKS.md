@@ -8,7 +8,7 @@ The live game asks for the password first.
 A test page, nothing in the game. docs/MOTIONS.md.
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|
-| **All 12 motions, a button for each** | https://mordis524-ctrl.github.io/tidefall/motions-test.html | 1. Which ones do you want in the game? 2. Are the hands all right now (button Hands)? 3. Is "Terrified" too much? | sit, talk, walk back 8.5; look around, pick up, terrified 8; kneel 7.5; sleep 6.5 | |
+| **All 12 motions, a button for each** | https://mordis524-ctrl.github.io/tidefall/motions-test.html | 1. Which ones do you want in the game? 2. Are the hands all right now (button Hands)? 3. Is "Terrified" too much? | sit, talk, walk back 8.5; look around, pick up, terrified 8; kneel 7.5; sleep 6.5 | Jan 1, 12:49 pm: not perfect, but they work as basic motion. Look around: no, as if she held guns. Hands are the worst part. Some clipping, kneeling most. |
 
 ## The new Nolan (Jan 1, 2027, 12:40 pm), newest
 Off for everybody until his yes. With `new=newNolan` only this link has him.

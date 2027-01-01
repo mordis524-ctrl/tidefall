@@ -9,7 +9,8 @@
 - **The raw .fbx files are not in the repo and must not be** (Adobe's rule, the repo is public).
 - **Checked by script:** no jumps between clips, standing feet stay put, close pictures of hands, page without errors. **Not checked:** other bodies in pictures, real FPS, inside the game.
 - **Weak:** Nell sleeps with open eyes (no eyelids), a hand in her face in Sleep, the rope's end when she sits.
-- **Next:** his pick, then the new Nolan.
+- **His answer, 12:49 pm:** good enough as basic motion; LookAround is out; the hands are the worst part. docs/MOTIONS.md.
+- **Next:** hands, then the new Nolan.
 
 ## 2027-01-01 (12:40 pm) - Claude: the new Nolan, on main, OFF (`newNolan`)
 - **New:** the owner's newest Meshy model, mended in Blender and rigged with fingers, 1.83 m, own files (`hero_nolan2`). Old Nolan and the demo unchanged. docs/NOLAN.md (top), build pieces on `originals` heroes/nolan/part2/.
