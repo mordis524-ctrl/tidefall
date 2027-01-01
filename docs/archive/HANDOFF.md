@@ -2,6 +2,15 @@
 
 Search this file, never read it whole. Newest on top.
 
+## 2026-12-29 (6:50 pm) - Claude (Opus 5.6): Nolan and Minnow in Nell's paint, on main, off (`castLook`)
+- **New:** her paint for anybody, one row in js/data/castLook.js. No ink line, a warm edge of light (sea green stays for souls). Dyes and hair colors go on working.
+- **Nolan:** 1.83 m (was 1.75), head 7% bigger, bigger eyes, bolder and darker brows, all on the model he has. **Minnow:** her skin is no longer white outside her own scene (a light for enemies was on her).
+- **Test:** `?castShow` in Hoist: the three in a row, key 9 = before and after. Top of docs/TEST_LINKS.md. Notes: docs/CAST_LOOK.md.
+- **Shared files touched:** js/models.js, js/looks/dye.js, js/graphics/actors.js (`calm`), js/opening/minnow.js, js/land/hoist/index.js. Nothing changes with the switch off.
+- **Checked by script:** running, jumping, dodging, hitting (hair in the collar 4.2 cm at worst, was 3.8), the grip of two weapons, dyes, Minnow at her fire, built too late 4 as before, no errors.
+- **Not checked:** a person, real FPS, cutscenes.
+- **Also:** a Google Flow prompt for one plain townsman is with the owner, Nell's picture as the style photo. Next: his picture, then the body.
+
 ## 2026-12-29 (night) - Claude (Opus 5.6): everything that waited for his yes is on in the demo, and seven of ChatGPT's swords can be found
 - **His word, 5:41 pm:** "turn everything on that we have waiting for approval". On in the demo (`ASKED` in js/data/evershore.js): `newCaptain`, `nolan`, `swordHold`, `softCliffs`. `cleanFalls` is on wherever the camera is behind the hero.
 - **Swords:** js/data/firstSwords.js, rule `firstSword` in js/stones/weaponDrops.js. Once per hero, certain: Tess's First (village safe), Drillhead (Brasscap), Moon Antler (Mistralune), The Carving Knife (Captain), Unpaid Toll (Tollkeeper), Struck Twice (chest behind the waterfall), Stolen Morning (north chest). `hero.swords` remembers. In the lands they go right into the Bag, so none gets lost. Three wait for the Dandledown.

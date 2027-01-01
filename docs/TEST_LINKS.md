@@ -3,7 +3,14 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 
 The live game asks for the password first.
 
-## Nell joins and comes when he calls (Dec 31, afternoon), newest
+## Memories to find (Dec 31, night), newest
+Switch `memories`, off. Nell is with you and you have no memories yet.
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **The Captain's memory: beat him, touch the gold drop, pick her first upgrade** | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=6&new=evershore,memories&memoryTest&room=6&fps | 1. Does finding it feel big enough? 2. Does the face look good or strange? 3. Is the pop-up clear? 4. Sounds? 5. FPS? | 8.8 from pictures, the sounds not heard | |
+| **The hidden one: stand by the altar in the chapel, go down, win the fight** | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=6&new=evershore,memories&memoryTest&room=7&fps | The Captain's comes to you right away here. Is the hidden one worth the fight? | 8.8 | |
+
+## Nell joins and comes when he calls (Dec 31, afternoon)
 Switch `nellCall`, **on since Dec 31, 6:01 pm, his yes.** Keyboard: 3 = Healing Wave, 4 = Tidal Surge. Controller: left on the cross, L1.
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|
