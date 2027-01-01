@@ -1,0 +1,8 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Evershore: the button villagers</title>
+<!-- Button Island's people, mixed out of 25 parts (js/packs/buttonFolk.js, js/data/buttonFolk.js, docs/BUTTONFOLK.md). Drag = look around, wheel = nearer. ?view=life|row|face  ?seed=3  ?count=40  ?do=walk|talk|wave|cheer  ?feel=sad  ?turn=3.1  ?far=5  ?nolan -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=Nunito:wght@700&display=swap">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+const q = new URLSearchParams(location.search); if (!q.has('new')) { q.set('new', 'nolan,castLook,newNolan'); history.replaceState(null, '', '?' + decodeURIComponent(q)); }          // Nolan as he looks in the game
+await import('./js/packs/buttonPage.js');
+</script></html>

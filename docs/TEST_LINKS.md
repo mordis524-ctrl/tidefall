@@ -4,7 +4,13 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 The live game asks for the password first.
 
 
-## Mixamo motions on Nell (Jan 1, 2027, afternoon), newest
+## The button villagers (Jan 1, 2027, 1:30 pm), newest
+A test page, nothing in the game. docs/BUTTONFOLK.md.
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **A village of 40, and every move and face** | https://mordis524-ctrl.github.io/tidefall/button-villagers-test.html | 1. Do you like how they walk? 2. Too many capes, too few, or right? 3. Are the children the right size? 4. Which FPS does it say top right? | 9 | |
+
+## Mixamo motions on Nell (Jan 1, 2027, afternoon)
 A test page, nothing in the game. docs/MOTIONS.md.
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|

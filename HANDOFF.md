@@ -8,6 +8,14 @@
 - **Made with:** `originals` heroes/nolan/part2/hairfix.py, then tools/blender-heroes/rig/nolan2_hair.py. docs/NOLAN.md.
 - **Checked by script:** pictures from 10 sides in 5 colors, the demo loads, nolan-check as good as before. **Not checked:** a person, real FPS.
 
+## 2027-01-01 (1:30 pm) - Claude (Opus 5.6): the button villagers can walk, wave and talk, a test page only
+- **The owner, 1:04 pm:** go (bones, lighter version, heights, no-cape option, mixer, one test link).
+- **New:** button-villagers-test.html, js/packs/buttonFolk.js + buttonPage.js, js/data/buttonFolk.js, tools/atelier/packs/buttonfolk.py + .mjs, tools/open/buttonFolk.mjs, docs/BUTTONFOLK.md. Three files in assets/models/packs/people/. Nothing in the game was changed.
+- **Originals:** branch `originals`, buttonisland/villagers/.
+- **Checked by script:** feet don't slide or sink, no twins in thirty villages of 40, every button of the page, ad blockers, pictures in Hoist beside Nolan and Nell. **Not checked:** a person, real FPS.
+- **Weak:** they can't hold things or sit yet.
+- **Next:** his answers (top of docs/TEST_LINKS.md). Then hats, aprons and scarves from ChatGPT, or the island itself.
+
 ## 2027-01-01 (1 pm) - Claude (Opus 5.6): the new Nolan is ON (`newNolan`), in the demo and wherever Nolan plays
 - **The owner, 12:56 and 12:58 pm:** "he looks significantly better", "Turn Nolan on."
 - **Off again:** `&old=newNolan`. Lands without Nolan keep their hero. `?sturdyShow` still shows the old body.
@@ -282,26 +290,3 @@
 - **Checked by script:** loads in a browser, every clip there, feet stay on the ground, no leg whips around. **Not checked:** the game's own light, FPS, a person.
 - **My score:** 9.
 - **Next, his yes to the plan is given (Dec 30, 10:37 pm):** the fight in the cove, in a new chat, Opus 5.6 high. Everything for it: docs/ROCKCRAB.md.
-
-## 2026-12-30 (late) - Claude (Opus 5.6): the soul board after his first test, on main, still OFF (`soulBoard`)
-- **New:** a ring on the left stick (X clicks, the cross still steps, the water moves along with many souls), one bright plate on whatever he is on, dark ground and bigger words, and a page that says why if the board can't be built.
-- **Old fault gone:** the panel faded in again with every step.
-- **Checked by script:** bag.mjs (keys, mouse, pretend controller, the ring), fail.mjs, 40 souls on pictures of couch size, built too late 0. **Not checked:** a person, a real controller (the ring's speed: `SPEED`, `SLOW` in js/soulBoard/padRing.js), real FPS, tools/speed/adblock.mjs.
-- **My score:** 9.
-- **Open:** what his private Chrome window showed.
-- **Next:** his second test (docs/TEST_LINKS.md, top), then "Next" in docs/SOUL_BOARD.md.
-
-## 2026-12-30 (night) - Claude (Opus 5.6): the soul board, steps 2 and 3: in the Bag, on main, OFF (`soulBoard`)
-- **New:** the Souls page of the Bag is the soul board. Two upgrades in every spot, memories back out for free only on his boat (a note before the first one), colors with a word (Magic, Attacker, Support, Protector, Ultimate), prices of its own for a soul or a spot, saved with the hero. All from his answers of Dec 30, 8:22 to 8:32 pm.
-- **Without the switch nothing changed.** Shared files, one line each: js/game/start.js, js/game/hubScreens.js, js/save.js, js/controls/pad.js, padRun.js.
-- **Checked by script:** keys, mouse, a pretend controller, old saves with and without the switch, big letters, 4 window shapes, built too late 0, no errors. **Not checked:** a person, a real controller, real FPS, the sounds by ear, tools/speed/adblock.mjs (its package isn't here).
-- **My score:** 9.
-- **What isn't there:** a soul to get, memories to find, Nell's powers in a fight. The picks change nothing yet.
-- **Next:** his test (docs/TEST_LINKS.md, top), then a new chat for Nell: "Next" in docs/SOUL_BOARD.md.
-
-## 2026-12-30 (evening) - Claude (Opus 5.6): ChatGPT's 51 fire island pieces checked and saved, nothing in the game changed
-- **Where:** branch `originals`, folder fireisland/, untouched. **Read fireisland/JOB.md first:** score of each piece, what to clean, what not to use.
-- **Pack: 7.** 16 ready with small fixes (Ship in Glass 9, the town pieces, Flame Bud, props), 25 to clean up (Great Wave 7.5, curls, arches, crowns, trees, plants, steps, shore), 10 not to use (lava, rivers, cliffs, two rocks, vine): Claude makes the lava and the cliffs in the game.
-- **Checked:** from all sides beside Nolan, and set up like the boat picture: from the boat it works. No holes, one shared picture. **Not checked:** the game's own light.
-- **Missing:** homes and a dock.
-- **Decided by him:** Claude cleans up and builds the island when its turn comes. **Next:** nothing now. Then: a plan, his go, the Great Wave group first.
