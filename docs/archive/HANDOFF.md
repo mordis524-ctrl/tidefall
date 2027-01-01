@@ -2,6 +2,28 @@
 
 Search this file, never read it whole. Newest on top.
 
+## 2026-12-30 (after midnight) - Claude (Opus 5.6): no more effects built in the middle of the demo, live (no switch, nothing looks different)
+- **Ready behind the loading screen now:** the Bag's four effects (they were built again at EVERY opening: its stage is kept, `rest` and `prepare` in js/items3d/bagStage.js), glow and drag dust of a found weapon, pets out of an egg, Nolan in his spin, a rare that burns, the lawn, the glow when Low is switched to High, Orren's entrance, the mark "Left Behind".
+- **"Loading a picture":** ground squares and weapon pictures go to the graphics card in strips, one a frame (js/graphics/sendSoon.js). Dot for dot the same: `node tools/speed/strips.mjs`.
+- **Checked by script on High and Low, with the second batch on:** the whole demo, walks, fights, giants, Orren, loot, twelve weapons, pets, Bag, menus: built too late 0 (was up to 13 in one run). Loading: about the same (30 small effects more).
+- **Not checked:** real hiccups on a real computer. Two players.
+- **For the next check:** a hand-written paint keeps its first program. For the light of the Bag's stage it needs `needsUpdate` (`blade.anew`, js/game/warmFight.js).
+- **Next:** his meter and the laptop's (top of docs/TEST_LINKS.md). The big speed pass waits until the game is done.
+
+## 2026-12-30 (just after midnight) - Claude (Opus 5.6): the new dash is on everywhere (`dashFeel`)
+- **His word:** "All of it feels good. Please let it go live." On in the demo (`ASKED`) and wherever the camera is behind the hero, like `dashHit`. Back: `&old=dashFeel`.
+- **Checked by script:** dashHit.mjs all ok, the demo loads with it on, no new errors. **Not checked:** a controller.
+- **Next:** job 2, Nolan's island: the beauty outside, the way in and out, then a plan for the three days. Waits for his go. Souls after that, in a chat of their own.
+
+## 2026-12-30 (1 am) - Claude (Opus 5.6): nobody turns because you walk by, live for every land
+- **His words:** people on benches turned their whole body and clipped through things; and why would everybody look at him only because he walks past.
+- **Now:** walking by does nothing. Whoever sits or works only turns his head in a talk (up to 66 degrees, with a little shoulder) and stays seated. Whoever stands turns his body only as far as his head needs. Two who gossip still go quiet and look, and somebody who says something to you in passing looks at you while he says it.
+- **Where:** `people` and `frame` in js/quests/world.js (`faces`, `lean`, `gaze`, `seen` from js/town/town.js), js/town/bodies.js, js/town/react.js. The talk camera comes around to the face when it would see the back of a head, and house walls follow that camera (`talkEye`, js/house/indoors.js).
+- **Rosa's skirt:** the boot no longer pokes through (`SWING.wide`, js/packs/people.js).
+- **Checked by script:** tools/open/villagersTalk.mjs, new: 17 people in Hoist at 10:00 and 20:00, hero in front, beside, behind, walking by and talking. Also Halfstorm, Hoist in the demo, the attack (0 built late), Redmoon opens. No errors.
+- **Not checked:** a person, a controller, real FPS. From more than 15 m an apron on a lap looks torn (the light version of the body). A passer-by can stand in front of the talk camera.
+- **Next:** his test (top of docs/TEST_LINKS.md).
+
 ## 2026-12-29 (late night) - Claude (Opus 5.6): the new townspeople are on for everybody (`newFolk`), skirts work sitting down
 - **His word:** "we want them both switched on", and "if I say they're finished, we want them switched on" (now a rule in AGENTS.md). Two chats did this job at once. Kept: `FOLK` and the sitting height of the demo chat. Added here: the rest.
 - **Skirts:** eight bones instead of four, so the cloth lies on her lap and falls from the knees. Trudy, Rosa and Doreen have skirts again. Hands rest on the lap (js/town/poses.js, for everybody who sits).

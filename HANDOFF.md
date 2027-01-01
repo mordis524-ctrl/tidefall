@@ -2,6 +2,14 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2027-01-01 (0:20 am) - Claude (Opus 5.6): a closed place never opens the old Keep any more, live
+- **The owner, 11:27 pm:** a test link "brings you to that keep that we shouldn't be able to go to anymore". The link asked for Redmoon, which is locked on the live site and always open on localhost, and every place the game didn't know fell back to the old Drowned Keep.
+- **Now** (js/zones/lost.js, asked by js/world.js): `?play` with a closed or unknown place = Halfstorm as in the demo; without `?play` = the demo's first page; a saved hero on his way or two players = the town. The real Keep is as it was. A bare `?play` without any place still opens the old Keep, many tools use that.
+- **New:** `&talkPractice` in Hoist, Old Wendell with recorded lines and a locked answer, for the `newTalk` test (js/talk/practice.js, goes away with the pick).
+- **Every chat: no test links to Redmoon without the owner's word for it.** Test with the lock closed: copy the repo, in js/lock.js `LOCKED = false` and `home = false`.
+- **Checked by script, lock closed:** six kinds of links, the whole practice talk, sounds counted, no errors.
+- **Next:** he likes Wet Brush best so far. Waits for his final pick and the sound (entry below).
+
 ## 2026-12-31 (near midnight) - Claude (Opus 5.6): the opening film is in the demo, off (`openingFilm`)
 - **His job:** "Put the opening video in the game", the version with music. `?evershore&new=openingFilm`, New Hero.
 - **New:** js/evershore/openingFilm.js (player: streams, hold Space or X to skip, Esc, P or the menu button pauses), OPENING_FILM in js/data/evershore.js, assets/video/opening.mp4 (25 MB, made smaller from `originals`, cutscenes/opening-painted/evershore-painted-opening-music.mp4: x264, crf 24.5, maxrate 3600k, faststart). Hooked into `newOne` in js/menus.js. The hero is saved after the film.
@@ -265,26 +273,4 @@
 - **Shared files touched:** cover.js, critters.js, dress.js, beauty.js in js/land/newvale/ take another land's rules. Halfstorm checked: same number of plants, no errors.
 - **Checked by script:** walking test, nobody stuck, nothing new built late. **Not checked:** a person, a controller, real FPS (a third more triangles than before, fewer than Hoist).
 - **On since 0:47 am, his yes** ("Yes, turn it on"), in the demo too as soon as the demo leads to the island. Back: `&old=islandBeauty`. **Next:** the way in and out, in the chat he has already opened.
-
-## 2026-12-30 (after midnight) - Claude (Opus 5.6): no more effects built in the middle of the demo, live (no switch, nothing looks different)
-- **Ready behind the loading screen now:** the Bag's four effects (they were built again at EVERY opening: its stage is kept, `rest` and `prepare` in js/items3d/bagStage.js), glow and drag dust of a found weapon, pets out of an egg, Nolan in his spin, a rare that burns, the lawn, the glow when Low is switched to High, Orren's entrance, the mark "Left Behind".
-- **"Loading a picture":** ground squares and weapon pictures go to the graphics card in strips, one a frame (js/graphics/sendSoon.js). Dot for dot the same: `node tools/speed/strips.mjs`.
-- **Checked by script on High and Low, with the second batch on:** the whole demo, walks, fights, giants, Orren, loot, twelve weapons, pets, Bag, menus: built too late 0 (was up to 13 in one run). Loading: about the same (30 small effects more).
-- **Not checked:** real hiccups on a real computer. Two players.
-- **For the next check:** a hand-written paint keeps its first program. For the light of the Bag's stage it needs `needsUpdate` (`blade.anew`, js/game/warmFight.js).
-- **Next:** his meter and the laptop's (top of docs/TEST_LINKS.md). The big speed pass waits until the game is done.
-
-## 2026-12-30 (just after midnight) - Claude (Opus 5.6): the new dash is on everywhere (`dashFeel`)
-- **His word:** "All of it feels good. Please let it go live." On in the demo (`ASKED`) and wherever the camera is behind the hero, like `dashHit`. Back: `&old=dashFeel`.
-- **Checked by script:** dashHit.mjs all ok, the demo loads with it on, no new errors. **Not checked:** a controller.
-- **Next:** job 2, Nolan's island: the beauty outside, the way in and out, then a plan for the three days. Waits for his go. Souls after that, in a chat of their own.
-
-## 2026-12-30 (1 am) - Claude (Opus 5.6): nobody turns because you walk by, live for every land
-- **His words:** people on benches turned their whole body and clipped through things; and why would everybody look at him only because he walks past.
-- **Now:** walking by does nothing. Whoever sits or works only turns his head in a talk (up to 66 degrees, with a little shoulder) and stays seated. Whoever stands turns his body only as far as his head needs. Two who gossip still go quiet and look, and somebody who says something to you in passing looks at you while he says it.
-- **Where:** `people` and `frame` in js/quests/world.js (`faces`, `lean`, `gaze`, `seen` from js/town/town.js), js/town/bodies.js, js/town/react.js. The talk camera comes around to the face when it would see the back of a head, and house walls follow that camera (`talkEye`, js/house/indoors.js).
-- **Rosa's skirt:** the boot no longer pokes through (`SWING.wide`, js/packs/people.js).
-- **Checked by script:** tools/open/villagersTalk.mjs, new: 17 people in Hoist at 10:00 and 20:00, hero in front, beside, behind, walking by and talking. Also Halfstorm, Hoist in the demo, the attack (0 built late), Redmoon opens. No errors.
-- **Not checked:** a person, a controller, real FPS. From more than 15 m an apron on a lap looks torn (the light version of the body). A passer-by can stand in front of the talk camera.
-- **Next:** his test (top of docs/TEST_LINKS.md).
 

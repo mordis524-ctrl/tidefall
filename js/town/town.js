@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { NEW } from '../data/newLooks.js';
 import { createPaths } from '../land/paths.js'; import { boxDist } from '../land/heights.js';
-import { createQuests } from '../quests/world.js'; import { VIEW } from '../demo/talkView.js';
+import { createQuests } from '../quests/world.js'; import { PRACTICE } from '../talk/practice.js'; import { VIEW } from '../demo/talkView.js';
 import { know, storyState } from '../story/facts.js';
 import { fighting } from '../bellwake/calm.js'; import { menuOpen } from '../menus.js'; import { PAGE_KEYS } from '../data/controls.js';
 import { STALLS } from '../data/stalls.js'; import { newOnStall } from '../smith/stallRules.js';
@@ -52,7 +52,7 @@ export function createTown({ env, land, H, lift, clock, data, quests: told, room
   // ---------- the hero of this visit ----------
   function meet(h) {
     quests?.dispose(); hero = h; storyState(h); tools.meet?.(h); hero.gold = st.gold; hero.lvl = st.lvl; if (data.arrive) h.story.done[data.arrive] ??= 1; if (G.quickHero && !h.townPast) { h.townPast = 1; testPast(h, data.id, told.QUESTS, params); } const saved = h.towns?.[data.id]; if (saved && !params.has('hour')) { clock.hour = saved.hour; clock.day = saved.day; } if (params.has('hour')) clock.hour = +params.get('hour') || 0; wasHour = clock.hour; h.mornings ??= 0;
-    const some = id => bodies.get(id) || guests?.get(id); quests = createQuests({ quests: told.QUESTS, scenes: told.SCENES, people: data.guests ? [...people, ...data.guests] : people, scene, player, hero, camera, zone: data.id, sfx, toast: env.toast, banner: env.banner, view: VIEW, raise: (x, z) => lift.raise(x, z), place: (x, z) => [x, 0, z], now,
+    const some = id => bodies.get(id) || guests?.get(id); quests = createQuests({ quests: told.QUESTS, scenes: PRACTICE ? [...told.SCENES, ...PRACTICE.scenes] : told.SCENES, greet: PRACTICE?.greet, people: data.guests ? [...people, ...data.guests] : people, scene, player, hero, camera, zone: data.id, sfx, toast: env.toast, banner: env.banner, view: VIEW, raise: (x, z) => lift.raise(x, z), place: (x, z) => [x, 0, z], now,
       save() { hero.gold = st.gold; env.save(); }, walkTo(x, z) { env.walkTo(x, z); }, path: (a, b, who) => !who || who === 'guide' ? null : ways.ask(who, a, b), clear, seen, within, free: (x, z) => H.walk(x, z, null, null, true) && (!!H.bridgeAt?.(x, z) || H.clearAt(x, z) > .3),
       give(r) { if (r.gold) env.gold(r.gold); if (r.xp) env.game.xp(r.xp); hero.gold = st.gold; hero.lvl = st.lvl; }, fight: async () => true,
       film: () => !!tools.still?.(), busy: () => !live() || tools.still?.() || enemies.some(e => fighting(e) && Math.hypot(e.g.position.x - P.x, e.g.position.z - P.z) < 14), turn(a, dt) { if (tools.still?.()) return; const d = wrap(a - player.rotation.y); player.rotation.y += d * (1 - Math.exp(-dt * 7)); },

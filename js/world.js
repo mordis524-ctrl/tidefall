@@ -14,6 +14,7 @@ import { ICE_SHAPE } from './zones/iceCaverns.js';
 // TRAVEL: the hilltop has a flat village green instead of a shoreline.
 import { TOWN_SHAPE } from './zones/applebellGreen.js';
 import { PRESETS, loadZone, copyOfPreset } from './zoneStore.js';
+import { elsewhere } from './zones/lost.js';
 import { open as landOpen } from './land/gate.js';   // LAND: only with the test link
 
 // ================= ground shapes =================
@@ -51,12 +52,15 @@ function pickZone(){
   if(!zp&&TEST_ROOMS[PARAMS.get('bossTest')])return testRoom(PARAMS.get('bossTest'));
   if(!zp&&PARAMS.get('bossTest')){const z=Object.values(PRESETS).find(p=>p.boss===PARAMS.get('bossTest'));if(z)return z;}
   if(CREATOR&&zp.startsWith('custom:')){const z=loadZone(zp.slice(7));if(z)return z;}
-  return PRESETS[zp]||PRESETS.drownedKeep;
+  return PRESETS[zp]||(zp?PRESETS.applebellGreen:null)||PRESETS.drownedKeep;   // zp = a name nobody knows, from a saved hero or two players: the town
 }
 const VESPER=!EDIT&&PARAMS.get('bossTest')==='vesperlock'&&!PARAMS.get('zone');   // VESPERLOCK: his test link opens the Vale at his door
 const DUSK=!EDIT&&PARAMS.get('bossTest')==='orren'&&!PARAMS.get('zone');   // THE GUARDIAN: his test link opens the Vale in the castle court
 const CRAB=!EDIT&&PARAMS.get('bossTest')==='lighthouseCrab'&&!PARAMS.get('zone');   // LIGHTHOUSE CRAB: his test link opens a beach at night
 const NEW_LAND=PARAMS.get('zone')==='newBellwake'&&NEW.newBellwake;   // NEWVALE: the redesigned Bellwake Vale, only with its switch
+// A PLACE THAT ISN'T OPEN: never the old Keep by accident (js/zones/lost.js)
+{const zp=PARAMS.get('zone'),known=!!PRESETS[zp]||zp==='bellwake'||zp==='bloomland'||zp==='custom'||!!zp?.startsWith('custom:')||NEW_LAND||landOpen||!!NEW.homeIsland&&zp==='homeIsland'||!!NEW.hoist&&zp==='hoist'||!!NEW.soulDemo&&zp==='soulArena',
+  to=TITLE?null:elsewhere(PARAMS,known);if(to){location.replace(location.pathname+to);await new Promise(()=>{});}}
 let ZONE=TITLE?(await import('./evershore/titleZone.js')).titleZone:!EDIT&&NEW.soulDemo&&PARAMS.get('zone')==='soulArena'?(await import('./zones/soulArena.js')).SOUL_ARENA /* SOULDEMO: docs/SOUL_DEMO.md */:CRAB?(await import('./zones/crabBeach.js')).CRAB_BEACH:DUSK?{...(await import('./zones/bellwake.js')).vale,boss:'orren',bossSpawn:[49,-98.3]}:VESPER?{...(await import('./zones/bellwake.js')).vale,boss:'vesperlock',bossSpawn:[64,-64.5]}:!EDIT&&PARAMS.get('zone')==='bellwake' ? (await import('./zones/bellwake.js')).vale : !EDIT&&PARAMS.get('zone')==='bloomland' ? (await import('./zones/bloomland.js')).bloomland /* BLOOM: js/zones/bloomland.js */: !EDIT&&NEW_LAND?(await import('./zones/newBellwake.js')).newBellwake /* NEWVALE: docs/NEWBELLWAKE.md */: !EDIT&&NEW.homeIsland&&PARAMS.get('zone')==='homeIsland'?(await import('./zones/homeIsland.js')).homeIsland /* HOMEISLAND: docs/NORTHLAND.md */: !EDIT&&NEW.hoist&&PARAMS.get('zone')==='hoist'?(await import('./zones/hoist.js')).hoist /* HOIST: docs/HOIST.md */: !EDIT&&landOpen ? (await import('./zones/redmoon.js')).redmoon /* LAND: */ : pickZone(); // OPENWORLD: saved arrivals, Continue and quick play
 // DUNGEON MAPS: &map=new = this dungeon as a real map (js/zones/maps/). Without it nothing of it is loaded.
 if(!EDIT&&mapFor(ZONE.id)&&ZONE.run&&!['boss','bossTest','wave','lab','grip','pose'].some(k=>PARAMS.has(k)))ZONE=(await import('./zones/maps/index.js')).mapZone(ZONE,mapFor(ZONE.id))||ZONE;
