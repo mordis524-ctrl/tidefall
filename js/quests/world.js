@@ -40,7 +40,7 @@
 //   quests.update(dt)                     every frame
 //   quests.clickAt({x,z,sx,sy})->bool     a click: the flat point under the mouse and/or window pixels. true = it was for a person
 //   quests.body(id, object3d, {walk(on)}) a person's body: it is moved to where the person stands, turned, shown and hidden; walk tells it to play
-//                                         its walking or standing clip. The talk points at its face.
+//                                         its walking or standing clip (rising(): true while he still gets up from a seat). The talk points at its face.
 //   quests.frame(camPos, lookAt)          put this last in the camera code: eases both vectors in while people talk
 //   quests.camera(cam)                    the same for a camera that already has its place this frame (put it back yourself after drawing)
 //   quests.openJournal(page), quests.state(), quests.talking, quests.dispose()
@@ -113,7 +113,7 @@ export function createQuests(o){
   function people(dt){
     const P=player.position;
     for(const p of o.people||[]){
-      if(!inTalk()){seen.set(p.id,know(hero,p.when,now()));stand.set(p.id,standsAt(hero,p,now()));}
+      if(!inTalk()){seen.set(p.id,know(hero,p.when,now()));stand.set(p.id,o.detour?.(p.id)||standsAt(hero,p,now()));}
       const call=called.get(p.id)||(held.has(p.id)&&(expects(p.id)?held.get(p.id):held.delete(p.id)&&null))||null;
       const b=bodies.get(p.id),st=stand.get(p.id)||standsAt(hero,p,now());if(!b)continue;b.userData.stand=st;
       if(p.id===rival&&o.ownBody){b.visible=true;b.userData.fought=true;continue;}                // js/land/duels.js moves them now
@@ -123,17 +123,18 @@ export function createQuests(o){
       b.userData.along=along;
       // the other side of a door: walk to it when he can see that, then be there
       const door=o.through?.([x,z],to);if(door){if(Math.hypot(P.x-x,P.z-z)>22||Math.hypot(door[0]-x,door[1]-z)<.7||!was){b.position.x=x+=to[0]-x;b.position.z=z+=to[1]-z;b.rotation.y=st.face;}else{to=door;stop=.5;}}
-      let dx=to[0]-x,dz=to[1]-z,l=Math.hypot(dx,dz),walking=false;
+      let dx=to[0]-x,dz=to[1]-z,l=Math.hypot(dx,dz),walking=false,rises=false;
       if(l>stop&&(!inTalk()||call||p!==with_&&!cast.has(p.id))){
         const lost=l>(along?18:26)&&Math.hypot(P.x-x,P.z-z)>16;               // far away and nobody looks: simply be there
-        if(lost&&was&&!along&&!b.userData.new&&unseen(b,p,x,z,to,dt)){}
+        if(!lost&&legs.get(p.id)?.rising?.())rises=true;                                  // TOWNMOTIONS: he sits, and gets up before he goes or turns
+        else if(lost&&was&&!along&&!b.userData.new&&unseen(b,p,x,z,to,dt)){}
         else if(!was&&!b.userData.fromDoor/* TOWNS: he was at home and comes out of his door */||lost||b.userData.new){b.position.x=along?P.x-1.6:to[0];b.position.z=along?P.z+1.2:to[1];b.rotation.y=st.face;}
         else{const way=o.path?.([x,z],to,p.id)?.[1];if(b.userData.late)speed=Math.max(speed,4.4);if(way){dx=way[0]-x;dz=way[1]-z;l=Math.hypot(dx,dz)||1;}const s=Math.min(l,speed*dt);b.position.x+=dx/l*s;b.position.z+=dz/l*s;walking=true;}
       }
       if(!walking)b.userData.late=false;b.userData.new=false;b.position.y=place(b.position.x,b.position.z)[1];
       // Nobody turns because you walk by (the owner, Dec 30). Only who talks with you, or walks along with you. still: he sits and looks at something else
       const mine=!p.still&&(along||inTalk()&&(with_===p||cast.has(p.id))),you=Math.atan2(P.x-b.position.x,P.z-b.position.z),a=walking?Math.atan2(dx,dz):mine?along||!o.faces?you:o.faces(p.id,you,st.face):st.face,turn=a-b.rotation.y;
-      b.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*(1-Math.exp(-dt*(walking?9:5)));
+      if(!rises)b.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*(1-Math.exp(-dt*(walking?9:5)));
       if(legs.get(p.id)?.on!==walking){const g=legs.get(p.id);if(g){g.on=walking;g.walk?.(walking);}}
     }
   }
@@ -254,7 +255,7 @@ export function createQuests(o){
   const api={
     get talking(){return talk.on;},talk,book,
     get focusOn(){return talk.on&&with_?with_.id:null;},                       // who the hero talks with right now (js/town/town.js)
-    body(id,b,{walk}={}){bodies.set(id,b);legs.set(id,{on:false,walk});b.userData.new=true;people(0);refresh();},
+    body(id,b,{walk,rising}={}){bodies.set(id,b);legs.set(id,{on:false,walk,rising});b.userData.new=true;people(0);refresh();},
     // CURSOR: who a click there would reach, or null. Nothing happens
     under({x,z,sx,sy}={}){
       let best=null,least=1e9;      // 45 m: the people inside the halls stand far off the land, all of them behind one spot of the screen

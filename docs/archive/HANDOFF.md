@@ -2,6 +2,14 @@
 
 Search this file, never read it whole. Newest on top.
 
+## 2026-12-31 (night) - Claude (Opus 5.6): memories to find, on main, on in the demo since his go (`memories`)
+- **New:** three golden drops in the Drowned Keep that buy Nell's upgrades: the Captain's, one under the altar, the Tollkeeper's. The first one is explained, with a button to the Souls page. docs/MEMORIES.md.
+- **The owner, 6:56 to 7:14 pm:** characters were getting strong far too fast. 3 in the demo instead of 9, 6 in the first set of islands instead of 15, none before one has used Nell's powers.
+- **Shared files:** one line each in js/game/start.js and js/openCamera/index.js.
+- **Checked by script:** all three, the pop-up, the board, nothing twice, switch off as before, no effect built in play. **Not checked:** sounds by ear, real FPS, a controller, ad blockers.
+- **Weak:** the Captain's loot lies right beside the drop, it's busy there. Score 8.8.
+- **Next:** his test (docs/TEST_LINKS.md, top). On his yes: `memories: true` in js/data/newLooks.js. Later, a talk about every fight and secret (docs/NEXT_PLAN.md).
+
 ## 2026-12-31 (7 pm) - Claude (Opus 5.6): the demo without the island story, two lines changed
 - **The owner:** no Minnow and no island story in the demo. Day one is thought through again from zero for the launch. Wendell stays in the village to talk to.
 - **Changed:** Patty and Trudy no longer say Wendell found him, in the demo only (js/data/quests/hoist/demo.js). Checked in the game: demo new, full story as before.

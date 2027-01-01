@@ -10,12 +10,12 @@ import { createQuests } from '../quests/world.js'; import { VIEW } from '../demo
 import { know, storyState } from '../story/facts.js';
 import { fighting } from '../bellwake/calm.js'; import { menuOpen } from '../menus.js'; import { PAGE_KEYS } from '../data/controls.js';
 import { STALLS } from '../data/stalls.js'; import { newOnStall } from '../smith/stallRules.js';
-import { createBenches } from './benches.js'; import { createBodies } from './bodies.js'; import { SITS } from './poses.js'; import { createBubbles } from './bubbles.js'; import { createReact } from './react.js'; import { between } from './clock.js'; import { pack, roadTo } from './carry.js'; import { testPast } from './testPast.js';
+import { createBenches } from './benches.js'; import { createBodies } from './bodies.js'; import { SITS } from './poses.js'; import { createBubbles } from './bubbles.js'; import { createReact } from './react.js'; import { createErrands } from './errands.js'; import { between } from './clock.js'; import { pack, roadTo } from './carry.js'; import { testPast } from './testPast.js';
 
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 export function createTown({ env, land, H, lift, clock, data, quests: told, rooms = [], tools = {}, guests = null /* people whose bodies come from somewhere else: Map(id -> { root, walk, p, lean(), yaw }), and data.guests = who they are (js/evershore/dayOne/) */, sfx = env.sfx }) {
   const { scene, player, camera, st, enemies } = env, { G } = env.game, P = player.position, params = new URLSearchParams(location.search), ways = createPaths(H), places = {}, byAt = new Map(), bumps = new Map();
-  let bodies = null, quests = null, hero = null, react = null, ready = false, due = 0, wasHour = clock.hour, chase = null, kidT = 0, tick = 0, held = false, streetCall = 0, saveT = 5; const bubbles = createBubbles({ camera });
+  let bodies = null, errands = null, quests = null, hero = null, react = null, ready = false, due = 0, wasHour = clock.hour, chase = null, kidT = 0, tick = 0, held = false, streetCall = 0, saveT = 5; const bubbles = createBubbles({ camera });
 
   // ---------- places: every one is moved to where feet really fit ----------
   function fits(x, z, need = .3) { return H.walk(x, z) && (H.bridgeAt?.(x, z) || H.clearAt(x, z) >= need); }
@@ -29,7 +29,7 @@ export function createTown({ env, land, H, lift, clock, data, quests: told, room
     const first = own.at(-1); return { ...p, at: first.at, face: first.face, spots: own, manner: p.manner, lines: p.lines || [], pack: p.look, look: { scale: (p.size || 1) * .96 }, pace: p.child ? 3 : p.pace || 1.5 };
   });
   const cast = new Map(people.map(p => [p.id, p])), placeOf = b => byAt.get(b.root.userData.stand?.at) || null, now = () => ({ zone: data.id, hour: clock.hour });
-  createBodies({ scene, people: people.map(p => ({ ...p, look: p.pack })) }).then(b => { bodies = b; for (const m of b.list) m.root.visible = false; begin(); }).catch(e => console.warn('town:', e.message)).finally(() => { ready = true; });
+  createBodies({ scene, motions: !!data.motions, people: people.map(p => ({ ...p, look: p.pack })) }).then(b => { bodies = b; for (const m of b.list) m.root.visible = false; begin(); if (data.motions && NEW.townMotions) return createErrands({ scene, town: data.id, bodies: b, places, circles: env.circles }).then(e => { errands = e; }); }).catch(e => console.warn('town:', e.message)).finally(() => { ready = true; });
 
   // ---------- whose house is he in ----------
   const inRoom = (x, z) => { for (const r of rooms) { const c = Math.cos(r.turn), n = Math.sin(r.turn), dx = x - r.at[0], dz = z - r.at[1], u = dx * c - dz * n, v = dx * n + dz * c; if (u > r.x[0] - .3 && u < r.x[1] + .3 && v > r.z[0] - .3 && v < r.z[1] + .3) return r; } return null; };
@@ -53,7 +53,7 @@ export function createTown({ env, land, H, lift, clock, data, quests: told, room
   function meet(h) {
     quests?.dispose(); hero = h; storyState(h); tools.meet?.(h); hero.gold = st.gold; hero.lvl = st.lvl; if (data.arrive) h.story.done[data.arrive] ??= 1; if (G.quickHero && !h.townPast) { h.townPast = 1; testPast(h, data.id, told.QUESTS, params); } const saved = h.towns?.[data.id]; if (saved && !params.has('hour')) { clock.hour = saved.hour; clock.day = saved.day; } if (params.has('hour')) clock.hour = +params.get('hour') || 0; wasHour = clock.hour; h.mornings ??= 0;
     const some = id => bodies.get(id) || guests?.get(id); quests = createQuests({ quests: told.QUESTS, scenes: told.SCENES, people: data.guests ? [...people, ...data.guests] : people, scene, player, hero, camera, zone: data.id, sfx, toast: env.toast, banner: env.banner, view: VIEW, raise: (x, z) => lift.raise(x, z), place: (x, z) => [x, 0, z], now,
-      save() { hero.gold = st.gold; env.save(); }, walkTo(x, z) { env.walkTo(x, z); }, path: (a, b, who) => !who || who === 'guide' ? null : ways.ask(who, a, b), clear, seen, within, free: (x, z) => H.walk(x, z, null, null, true) && (!!H.bridgeAt?.(x, z) || H.clearAt(x, z) > .3),
+      save() { hero.gold = st.gold; env.save(); }, walkTo(x, z) { env.walkTo(x, z); }, detour: id => errands?.place(id) || null, path: (a, b, who) => !who || who === 'guide' ? null : ways.ask(who, a, b), clear, seen, within, free: (x, z) => H.walk(x, z, null, null, true) && (!!H.bridgeAt?.(x, z) || H.clearAt(x, z) > .3),
       give(r) { if (r.gold) env.gold(r.gold); if (r.xp) env.game.xp(r.xp); hero.gold = st.gold; hero.lvl = st.lvl; }, fight: async () => true,
       film: () => !!tools.still?.(), busy: () => !live() || tools.still?.() || enemies.some(e => fighting(e) && Math.hypot(e.g.position.x - P.x, e.g.position.z - P.z) < 14), turn(a, dt) { if (tools.still?.()) return; const d = wrap(a - player.rotation.y); player.rotation.y += d * (1 - Math.exp(-dt * 7)); },
       pause(on) { G.paused = on; G.running = !on && !!G.hero && !st.dead; if (on) { G.moving = G.held = false; env.save(); } },
@@ -62,7 +62,7 @@ export function createTown({ env, land, H, lift, clock, data, quests: told, room
       away: p => { const b = bodies?.get(p.id), q = b && placeOf(b), in_ = !!q?.home && Math.hypot(b.root.position.x - q.at[0], b.root.position.z - q.at[1]) < .7; if (b) { if (in_) b.root.userData.fromDoor = true; b.home = in_; } return in_; },
       shop, tells: p => p.guest ? null : react?.tells(cast.get(p.id) || p) || null, onEvent }); sync();
     react = createReact({ G, st, player, town: data.id, people, bodies, bubbles, clock, lift, H, sfx, gossip: (data.gossip || []).map(g => ({ ...g, fits: h => know(h, g.when, now()) })) }); if (!data.quiet) react.meet(hero); else react.meet(hero);
-    for (const b of [...bodies.list, ...(guests?.values() || [])]) quests.body(b.id, b.root, { walk: b.walk }); tools.story?.(hero, null, api);
+    for (const b of [...bodies.list, ...(guests?.values() || [])]) quests.body(b.id, b.root, { walk: b.walk, rising: b.rising }); tools.story?.(hero, null, api);
   }
   // facts that a step or an ending leaves behind, whatever way he got there
   function sync() { for (const q of told.QUESTS) { const r = hero.quests[q.id]; if (!r) continue; for (const s of r.was || []) for (const f of [].concat(q.steps[s]?.fact || [])) hero.story.done[f] = 1; if (r.out && q.end[r.out]?.fact) hero.story.done[q.end[r.out].fact] = 1; } }
@@ -90,7 +90,7 @@ export function createTown({ env, land, H, lift, clock, data, quests: told, room
   function dress(dt) {
     const here = mine(), near = []; for (const b of bodies.list) {
       const q = placeOf(b), p = b.root.position, d = Math.hypot(p.x - P.x, p.z - P.z), room = inRoom(p.x, p.z); if (!b.home && b.root.visible && d < 78) near.push({ b, d: d + (room && !here ? 24 : 0), room }); else b.show(false);
-      const there = q && Math.hypot(p.x - q.at[0], p.z - q.at[1]) < .3; if (!q?.kid) { const work = there && !(api.sober && ['dance', 'play'].includes(q.pose)) && q.pose || ''; b.fixed = !!there && !!(work || q.seat || q.shift); b.pose(q?.wheel !== undefined && tools.ropes?.moving ? 'push' : talking() && quests.focusOn === b.id ? SITS.has(work) ? 'sit' : '' /* he puts down what he does, but stays where he sits */ : work); b.seat(there && q.seat ? [q.seat[0] - p.x, q.seat[1] - p.z] : null, q?.y || 0, !!q?.shift); }
+      const there = q && Math.hypot(p.x - q.at[0], p.z - q.at[1]) < .3; if (!q?.kid) { const work = there && !(api.sober && ['dance', 'play'].includes(q.pose)) && q.pose || ''; b.spot = there ? q.id : ''; b.fixed = !!there && !!(work || q.seat || q.shift); b.pose(q?.wheel !== undefined && tools.ropes?.moving ? 'push' : talking() && quests.focusOn === b.id ? SITS.has(work) ? 'sit' : '' /* he puts down what he does, but stays where he sits */ : work); b.seat(there && q.seat ? [q.seat[0] - p.x, q.seat[1] - p.z] : null, q?.y || 0, !!q?.shift, q?.swing); }
       if (b.home && !b.root.userData.leaving) b.root.userData.fromDoor = true; else if (b.root.visible && b.walking) b.root.userData.fromDoor = false;
       let c = bumps.get(b.id); if (!c) { bumps.set(b.id, c = { x: 0, z: 9999, r: .34 }); env.circles.push(c); } const on = b.root.visible && !b.walking && !b.home && !b.p.child && Math.abs(H.heightAt(p.x, p.z) - lift.heroY) < 2.5; c.x = on ? p.x : 0; c.z = on ? p.z : 9999; c.r = here ? .22 : .34;
     }
@@ -110,7 +110,7 @@ export function createTown({ env, land, H, lift, clock, data, quests: told, room
 
   addEventListener('keydown', e => { const page = PAGE_KEYS[e.code]; if (!page || page === 'guilds' || e.repeat || e.ctrlKey || e.metaKey || e.altKey || !quests || quests.talking || !live() || menuOpen() || e.target.closest?.('input,textarea,[contenteditable]') || document.querySelector('dialog[open],#inv.open')) return; e.preventDefault(); quests.openJournal(page); });
   const api = {
-    part, clock, places, benches, react: () => react, bubbles, get quests() { return quests; }, get bodies() { return bodies; }, get hero() { return hero; }, inside, ways, leave, get held() { return held; }, sober: false /* nobody dances or plays tonight (js/tessSword/forge.js) */, hush: false,          // hush: a story wants no small talk right now
+    part, clock, places, benches, react: () => react, bubbles, get quests() { return quests; }, get bodies() { return bodies; }, get errands() { return errands; }, get hero() { return hero; }, inside, ways, leave, get held() { return held; }, sober: false /* nobody dances or plays tonight (js/tessSword/forge.js) */, hush: false,          // hush: a story wants no small talk right now
     hold(from, until) { held = from !== null; clock.hold(from, until); },
     story: { get quests() { return quests; }, get talking() { return talking(); } },
     clickAt: (p, e) => !!quests && quests.clickAt({ x: p.x, z: p.z, sx: e?.clientX, sy: e?.clientY }),
@@ -119,7 +119,7 @@ export function createTown({ env, land, H, lift, clock, data, quests: told, room
       begin(); if (!quests) return; cam.updateMatrixWorld(); ways.update(); if (talking()) { if (enemies.some(e => fighting(e) && !e.staged && Math.hypot(e.g.position.x - P.x, e.g.position.z - P.z) < 24)) st.invuln = Math.max(st.invuln || 0, .3); G.moving = G.held = false; } const step = Math.min(.1, due); due = 0;
       if (step) { if (wasHour < 6 && clock.hour >= 6 && clock.hour < 12) hero.mornings = (hero.mornings || 0) + 1; wasHour = clock.hour; street(step); kids(step); if ((saveT -= step) < 0) { saveT = 5; keep(); } }
       quests.update(step); dress(step); const s = quests.talk.state, who = talking() && s ? quests.book.scenes.get(s.scene)?.lines : null, sp = who && s.speaking ? who[s.n]?.who : null; for (const b of bodies.list) if (talking()) { b.say(b.id === sp); if (b.id === quests.focusOn || who?.some(l => l.who === b.id) && Math.hypot(b.root.position.x - P.x, b.root.position.z - P.z) < 9) b.look(P.x, P.z, .4); }
-      react.update(step, quiet(), !!inside()); bodies.update(step || (G.paused ? 0 : Math.min(dt, .05)), P); bubbles.update(step, quiet()); if ((tick -= step) < 0) { tick = .5; tools.story?.(hero, { type: 'tick' }, api); }
+      react.update(step, quiet(), !!inside()); bodies.update(step || (G.paused ? 0 : Math.min(dt, .05)), P); errands?.update(step, { P, quiet: quiet() || !!chase || clock.flying, sees: q => { const h = mine(); return !h || inRoom(...q.at) === h; }, talksTo: talking() ? quests.focusOn : null }); bubbles.update(step, quiet()); if ((tick -= step) < 0) { tick = .5; tools.story?.(hero, { type: 'tick' }, api); }
       if (G.open?.game.stage?.on) for (const b of bodies.list) b.root.visible = false;          // the Bag shows the hero on a stage of his own: nobody of the town stands on it
     },
     plain: () => [], arrive() { chase = null; benches?.stop(); if (bodies && hero) quests.refresh?.(); }, fast(id) { const b = bodies.get(id), q = placeOf(b); if (q) { b.root.position.x = q.at[0]; b.root.position.z = q.at[1]; } },

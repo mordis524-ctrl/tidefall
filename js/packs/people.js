@@ -4,7 +4,7 @@
 // alive: true gives more bones to bend (poses, looking around): js/town/bodies.js. See docs/PACKS.md, docs/TOWNS.md.
 import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'; import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'; import { clone } from 'three/addons/utils/SkeletonUtils.js';
-import { castPaint } from '../looks/castPaint.js'; import { camera, outlineSkinned, toonOf } from '../core.js'; import { PACK_PEOPLE, PARTS, PEOPLE_FOLDER, PEOPLE_MOVES } from '../data/packPeople.js';
+import { castPaint } from '../looks/castPaint.js'; import { camera, outlineSkinned, toonOf } from '../core.js'; import { PACK_PEOPLE, PARTS, PEOPLE_FOLDER, PEOPLE_MOVES } from '../data/packPeople.js'; import { bodyMotions, hasMotions } from './motions.js';
 const X1 = new T.Vector3(1, 0, 0), loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), files = new Map(), looks = new Map(), paints = new Map(), HALF = .62;     // HALF: how bright the paint is on average (people.py)
 const file = f => files.get(f) || files.set(f, loader.loadAsync(f)).get(f);
 
@@ -63,14 +63,16 @@ function palm(b, hand, k = 1) {
 }
 // A SKIRT has eight bones of its own (townswoman.py): x_skirt_f, _b, _l, _r (ahead, behind, left, right) from her hips, and the same with a 2 from her knees down. They hang straight down whatever her hips do, swing a little
 // with her legs, and give way before a leg reaches the cloth. When both legs point ahead she sits: then the cloth lies on her lap, flat, and falls from her knees. Degrees, meters.
-const SWING = { ahead: [.40, 15], behind: [.45, 6], side: .8, sits: [42, 72], flat: .66, over: 1, knee: 6, wide: 7 }, DEG = 180 / Math.PI, AZ = new T.Vector3(0, 0, 1), Q2 = new T.Quaternion();
+const SWING = { ahead: [.40, 15], behind: [.45, 6], side: .8, sits: [42, 72], flat: .66, over: 1, knee: 6, wide: 7, bends: [18, 40], thick: .1, hip: .02 }, DEG = 180 / Math.PI, AZ = new T.Vector3(0, 0, 1), Q2 = new T.Quaternion();
 function skirt(body) {
-  const b = n => body.getObjectByName(n), S = ['f', 'b', 'l', 'r'].map(k => b('x_skirt_' + k)); if (!S[0]) return null; const low = ['f', 'b', 'l', 'r'].map(k => b('x_skirt_' + k + '2')), hips = S[0].parent, legs = ['l', 'r'].map(s => [b('thigh_' + s), b('calf_' + s), b('foot_' + s)]), back = new T.Quaternion(), inv = new T.Quaternion(), down = new T.Vector3(), rest = S.map((o, i) => low[i].position.distanceTo(o.position));
+  const b = n => body.getObjectByName(n), S = ['f', 'b', 'l', 'r'].map(k => b('x_skirt_' + k)); if (!S[0]) return null; const low = ['f', 'b', 'l', 'r'].map(k => b('x_skirt_' + k + '2')), hips = S[0].parent, legs = ['l', 'r'].map(s => [b('thigh_' + s), b('calf_' + s), b('foot_' + s)]), back = new T.Quaternion(), inv = new T.Quaternion(), down = new T.Vector3(), rest = S.map((o, i) => low[i].position.distanceTo(o.position)), upright = new T.Vector3(0, 1, 0).applyQuaternion(hips.getWorldQuaternion(new T.Quaternion()).invert()) /* she stands at rest now */;
   const set = (o, x, z) => o.quaternion.copy(inv).multiply(R0).multiply(Q.setFromAxisAngle(X1, x / DEG)).multiply(Q2.setFromAxisAngle(AZ, z / DEG));
   return () => {          // R0: which way she looks
     hips.getWorldQuaternion(inv).invert(); back.copy(R0).invert(); let f = 0, r = 0, both = 180, lap = 0; const out = [0, 0];
     legs.forEach(([hip, knee, foot], i) => { V0.setFromMatrixPosition(hip.matrixWorld); let k = 0; for (const o of [foot, knee]) { V1.setFromMatrixPosition(o.matrixWorld).sub(V0).applyQuaternion(back); k = Math.atan2(V1.z, -V1.y) * DEG; f = Math.max(f, k); r = Math.max(r, -k); } both = Math.min(both, k); lap = Math.max(lap, k + SWING.over); V1.setFromMatrixPosition(foot.matrixWorld).sub(V0).applyQuaternion(back); out[i] = Math.max(-8, Math.min(40, Math.atan2(i ? -V1.x : V1.x, Math.hypot(V1.y, V1.z)) * DEG - 6)) * SWING.side; });
-    let sit = Math.max(0, Math.min(1, (both - SWING.sits[0]) / (SWING.sits[1] - SWING.sits[0]))); sit *= sit * (3 - 2 * sit); const mix = (a, b) => a + (b - a) * sit, A0 = Math.max(SWING.ahead[0] * f, f - SWING.ahead[1]), B0 = Math.max(SWING.behind[0] * r, r - SWING.behind[1]), m = (A0 - B0) / 2, up = [mix(A0, lap), mix(-B0, both), mix(m, both), mix(m, both)], side = [0, 0, mix(out[0], SWING.wide), -mix(out[1], SWING.wide)], flat = mix(1, SWING.flat);
+    // she bends far over (MOTIONS): her belt tips forward and the cloth hangs from a lower place, so it is led over her knees from there
+    let bow = 0; const tip = Math.acos(Math.max(-1, Math.min(1, V2.copy(upright).applyQuaternion(hips.getWorldQuaternion(Q)).y))) * DEG, much = Math.max(0, Math.min(1, (tip - SWING.bends[0]) / (SWING.bends[1] - SWING.bends[0]))); if (much) { V0.setFromMatrixPosition(S[0].matrixWorld); legs.forEach(([, knee], i) => { V2.setFromMatrixPosition(knee.matrixWorld); V1.copy(V2).sub(V0).applyQuaternion(back); if (V1.y < -.05) bow = Math.max(bow, Math.atan2(V1.z + SWING.thick, -V1.y) * DEG * much); V1.copy(V2).sub(V3.setFromMatrixPosition(S[2 + i].matrixWorld)).applyQuaternion(back); if (V1.y < -.05) out[i] = Math.max(out[i], Math.atan2((i ? -V1.x : V1.x) + SWING.hip, -V1.y) * DEG * much); }); }
+    let sit = Math.max(0, Math.min(1, (both - SWING.sits[0]) / (SWING.sits[1] - SWING.sits[0]))); sit *= sit * (3 - 2 * sit); const mix = (a, b) => a + (b - a) * sit, A0 = Math.max(SWING.ahead[0] * f, f - SWING.ahead[1], bow), B0 = Math.max(SWING.behind[0] * r, r - SWING.behind[1]), m = (A0 - B0) / 2, up = [mix(A0, lap), mix(-B0, both), mix(m, both), mix(m, both)], side = [0, 0, mix(out[0], SWING.wide), -mix(out[1], SWING.wide)], flat = mix(1, SWING.flat);
     S.forEach((o, i) => { set(o, -up[i], side[i]); o.scale.z = flat; const l = low[i]; l.position.copy(o.position).add(down.set(0, -rest[i], 0).applyQuaternion(o.quaternion)); set(l, -mix(up[i], SWING.knee), side[i]); l.scale.z = flat; o.updateMatrixWorld(true); l.updateMatrixWorld(true); });
   };
 }
@@ -85,23 +87,28 @@ function rope(body) {
   };
 }
 const fitted = new Map();          // the townsman's moves are fitted once for all of him
+const UPRIGHT = new Set(['SitDown', 'SitIdle', 'StandUp', 'PickUp', 'KneelDown', 'KneelIdle', 'Sleep', 'GetUp']);          // MOTIONS: in these his hands lie on something, so nobody's stoop bends them into it
 const bender = Object.assign((b, x, y, z, a) => turn(b, AX.set(x, y, z), a), { aim, palm });
-export async function createPackPeople({ scene, people, ink = true }) {
+export async function createPackPeople({ scene, people, ink = true, motions = false /* the Mixamo motions too, for bodies that have a file (js/packs/motions.js): Talk, SitDown, SitIdle, StandUp, PickUp, ... */ }) {
   const moves = await packMoves(), list = await Promise.all(people.map(async p => {
-    const def = setOf(p.look, p.set || 0), own = def.own, src = await packBody(p.look, p.set || 0), root = new T.Group(), body = src.root, fat = own?.broad || 1; body.scale.multiplyScalar(src.tall * (p.size || 1) * (own?.size || 1)); body.scale.x *= fat; body.scale.z *= fat; root.add(body); if (own) shape(body, own); if (ink) outlineSkinned(body);
+    const def = setOf(p.look, p.set || 0), self = def.own, src = await packBody(p.look, p.set || 0), root = new T.Group(), body = src.root, fat = self?.broad || 1; body.scale.multiplyScalar(src.tall * (p.size || 1) * (self?.size || 1)); body.scale.x *= fat; body.scale.z *= fat; root.add(body); if (self) shape(body, self); if (ink) outlineSkinned(body);
     root.position.set(p.at?.[0] || 0, p.y || 0, p.at?.[1] || 0); root.rotation.y = p.face || 0; scene.add(root);
-    const mixer = new T.AnimationMixer(body), clips = (def.ready && fitted.get(p.look)) || fitMoves(body, moves, def), bones = ['spine_01', 'spine_02', 'spine_03', 'neck_01', 'Head'].map(n => body.getObjectByName(n)), legs = ['thigh_l', 'thigh_r', 'foot_l', 'foot_r'].map(n => body.getObjectByName(n)), arms = p.alive ? ['upperarm_l', 'upperarm_r', 'lowerarm_l', 'lowerarm_r', 'calf_l', 'calf_r', 'hand_l', 'hand_r'].map(n => body.getObjectByName(n)) : [], bent = [...(def.stoop || p.alive ? bones : []), ...legs, ...arms]; if (def.ready) fitted.set(p.look, clips); const face = alive(body), cloth = skirt(body), ends = rope(body), skins = []; body.traverse(o => { if (o.isSkinnedMesh) skins.push(o); }); let now = null, name = '', still = 1, light = false;
+    const mixer = new T.AnimationMixer(body), own5 = (def.ready && fitted.get(p.look)) || fitMoves(body, moves, def), more = motions && hasMotions(p.look) ? await bodyMotions(p.look, body).catch(e => { console.warn('motions:', e.message); return null; }) : null, clips = more ? { ...own5, ...more } : own5, bones = ['spine_01', 'spine_02', 'spine_03', 'neck_01', 'Head'].map(n => body.getObjectByName(n)), legs = ['thigh_l', 'thigh_r', 'foot_l', 'foot_r'].map(n => body.getObjectByName(n)), arms = p.alive ? ['upperarm_l', 'upperarm_r', 'lowerarm_l', 'lowerarm_r', 'calf_l', 'calf_r', 'hand_l', 'hand_r'].map(n => body.getObjectByName(n)) : [], bent = [...(def.stoop || p.alive ? bones : []), ...legs, ...arms]; if (def.ready) fitted.set(p.look, own5); const face = alive(body), cloth = skirt(body), ends = rope(body), skins = []; body.traverse(o => { if (o.isSkinnedMesh) skins.push(o); }); let now = null, name = '', still = 1, light = false, straight = 0, own = 0;
     if (p.head) bones[4].scale.multiplyScalar(p.head);          // TOWNS: children have bigger heads
     const me = { def, root, body, mixer, bones: { chest: bones[2], neck: bones[3], head: bones[4], legs, arms }, after: null /* TOWNS: (turn) => bends more bones after the clip, js/town/poses.js */, get doing() { return name; },
-      play(n, soft = .3) { if (n === 'walk') n = def.walk; if (n === name || !clips[n]) return me; const a = mixer.clipAction(clips[n]); a.reset().setEffectiveTimeScale(def.pace * (p.pace || 1)).setEffectiveWeight(1).play(); if (now) now.crossFadeTo(a, soft, false); else a.time = Math.random() * clips[n].duration; now = a; name = n; return me; },
+      has: n => !!clips[n], long: n => clips[n].duration, motions: !!more, get action() { return now; },
+      // once: to its end and stay there. back: the other way around, from its end. from: where in it he begins (seconds)
+      play(n, soft = .3, { once = false, back = false, from = 0 } = {}) {
+        if (n === 'walk') n = def.walk; if (n === name && !once || !clips[n]) return me; const a = mixer.clipAction(clips[n]), was = now; if (was === a) { a.paused = false; } else a.reset(); const pace = def.pace * (p.pace || 1); a.setLoop(once ? T.LoopOnce : T.LoopRepeat); a.clampWhenFinished = once; a.setEffectiveTimeScale(back ? -pace : pace).setEffectiveWeight(1).play();
+        if (was && was !== a) { if (soft > 0) was.crossFadeTo(a, soft, false); else was.stop(); } if (once) a.time = back ? clips[n].duration : from; else if (!was) a.time = Math.random() * clips[n].duration; now = a; name = n; return me; },
       // The mixer leaves a bone alone when its turn has not changed. So every bone we bend goes back to where the mixer had it first.
       update(dt) {
         if (src.geo) { const d = EYE.setFromMatrixPosition(root.matrixWorld).distanceTo(camera.position), l = me.light ?? (light ? d > 13 : d > 15); if (l !== light) { light = l; for (const o of skins) o.geometry = l ? src.geo.far : src.geo.near; } }
-        if (!light) face?.(dt, name === 'talk');
+        if (!light) face?.(dt, me.speaks || name === 'talk');
         for (const b of bent) if (b.userData.was) b.quaternion.copy(b.userData.was); mixer.update(dt); for (const b of bent) (b.userData.was ??= new T.Quaternion()).copy(b.quaternion);
-        body.updateMatrixWorld(true); root.getWorldQuaternion(R0); still += ((/walk|stroll/.test(name) ? 0 : 1) - still) * Math.min(1, dt * 5);
-        if (def.stoop) bones.forEach((b, i) => turn(b, AX.set(1, 0, 0), def.stoop * Math.PI / 180 * LEAN[i]));
-        const c = (def.legs || 0) * Math.PI / 180 * (me.sitting ? 0 : still); legs.forEach((b, i) => turn(b, AX.set(0, 0, 1), c * (i < 2 ? 1 : -1) * (i % 2 ? 1 : -1)));
+        body.updateMatrixWorld(true); body.getWorldQuaternion(R0) /* his body, not the spot he stands on: on a stool and at a box he turns on it (js/town/) */; still += ((/walk|stroll/.test(name) ? 0 : 1) - still) * Math.min(1, dt * 5);
+        straight += ((UPRIGHT.has(name) ? 1 : 0) - straight) * Math.min(1, dt * 5); if (def.stoop && straight < .99) bones.forEach((b, i) => turn(b, AX.set(1, 0, 0), def.stoop * Math.PI / 180 * LEAN[i] * (1 - straight)));
+        own += ((more?.[name] ? 1 : 0) - own) * Math.min(1, dt * 6); const c = (def.legs || 0) * Math.PI / 180 * (me.sitting ? 0 : still) * (1 - own) /* in a motion of his own his feet already stand right */; legs.forEach((b, i) => turn(b, AX.set(0, 0, 1), c * (i < 2 ? 1 : -1) * (i % 2 ? 1 : -1)));
         me.after?.(bender); cloth?.(); ends?.(dt);
       } };
     return me.play(p.do || def.idle);

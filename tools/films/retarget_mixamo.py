@@ -9,7 +9,9 @@ from scipy.spatial.transform import Rotation as Q, Slerp, RotationSpline
 from scipy.interpolate import PchipInterpolator
 from scipy.spatial import cKDTree
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'blender-heroes' / 'rig'))
-from glb import read_glb, accessor, bare, quat_mat
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from glb import read_glb, accessor, quat_mat
+from names import usual as bare          # both skeletons our people have, by one name
 
 LEAD, TAIL, FPS = .7, 1.3, 60           # seconds he stands before and sits after
 EASE = .4                               # the first seconds of the recording start softly

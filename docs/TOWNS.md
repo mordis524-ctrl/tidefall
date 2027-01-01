@@ -12,6 +12,7 @@ People with a day of their own who react to you, for any land with real heights.
 - **Their day:** they walk around walls and up stairs, sit, hammer, mend, sweep, eat, play, dance (js/town/poses.js), go home through their own door and come out of it again.
 - **They look at you** when you come near, from farther away the better they know you.
 - **They say something when you** are hurt, wet, run past, bump into them, jump around, climb on things, stare, are out late, have a new weapon, have grown, were dead, were gone for more than a day. Words: js/data/town/reactions.js, the same for every town. Six manners: warm, sour, shy, loud, old, kid.
+- **`motions: true` in the town's data** = they sit down, get up, talk and pick things up with the Mixamo motions (docs/MOTIONS.md "In a town"). Places: `swing` for stools at a table. Who gets up now and then and who keeps a box beside the stall: js/data/townMotions.js.
 - **Nobody turns because you walk by** (the owner, Dec 30). In a talk, whoever sits or works only turns his head and stays seated, whoever stands turns as far as his head needs, and the camera comes around to the face. Only who says something to you in passing looks at you. Test: tools/open/villagersTalk.mjs. A town that stares on purpose is an idea for later: docs/ideas/future-places.md.
 - **Two who stand together gossip,** half of the time about you. Come close and they stop.
 - **Children** play tag, and once you are known they run after you and act out your fights.

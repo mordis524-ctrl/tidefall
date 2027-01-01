@@ -48,29 +48,41 @@ def fingers(B, name, poses):
 
 # ---- arms and hands out of the legs ----
 def part(B, *ends): return np.array([m.endswith(ends) for m in B.main])
+def skirt_of(B): return np.array([m.startswith('x_skirt_') for m in B.main])
+def outside(B, T):
+    """under a skirt: no thighs, and of the cloth only the side one sees (its lining looks the other way and would push a hand in)"""
+    cloth = skirt_of(B)[T].any(1); t = B.V[T]; n = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]); r = (t.mean(1) - B.P['Hips']) * [1, 0, 1]; thigh = part(B, 'UpLeg')[T].any(1) & ~cloth
+    return T[np.where(cloth, (r * n).sum(1) > 0, ~thigh)]
 class Legs:
     """the skin of the legs (or of other bones) as a close net of points that know which way is out"""
     def __init__(self, B, *bones, fine=True):
-        on = np.isin(B.main, bones) if bones else part(B, 'UpLeg', 'Leg', 'Hips'); self.T = B.T[on[B.T].all(1)]; self.mix = np.array([[1, 1, 1], [4, 1, 1], [1, 4, 1], [1, 1, 4], [3, 3, .3], [3, .3, 3], [.3, 3, 3]], float); self.mix /= self.mix.sum(1, keepdims=True); self.mix = self.mix if fine else self.mix[:1]; self.hips = np.tile(part(B, 'Hips')[self.T].any(1), len(self.mix)); self.B = B
-    def at(self, v): n = normals(v, self.B.T)[self.T]; t = v[self.T]; c = np.concatenate([np.einsum('k,nkj->nj', m, t) for m in self.mix]); N = np.concatenate([np.einsum('k,nkj->nj', m, n) for m in self.mix]); return c, N / np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-9)
+        on = np.isin(B.main, bones) if bones else part(B, 'UpLeg', 'Leg', 'Hips') | skirt_of(B); self.T = B.T[on[B.T].all(1)]
+        self.soft = not bones and getattr(B, 'skirted', False)
+        if self.soft: self.T = outside(B, self.T)
+        self.mix = np.array([[1, 1, 1], [4, 1, 1], [1, 4, 1], [1, 1, 4], [3, 3, .3], [3, .3, 3], [.3, 3, 3]], float); self.mix /= self.mix.sum(1, keepdims=True); self.mix = self.mix if fine else self.mix[:1]; self.hips = np.tile(part(B, 'Hips')[self.T].any(1), len(self.mix)); self.B = B
+    def at(self, v):
+        n = normals(v, self.T)[self.T]; t = v[self.T]; c = np.concatenate([np.einsum('k,nkj->nj', m, t) for m in self.mix]); N = np.concatenate([np.einsum('k,nkj->nj', m, n) for m in self.mix])
+        if self.soft: N = N / np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-9); N = N[cKDTree(c[:len(t)]).query(c, k=40)[1]].mean(1)          # folds, hems and the edge of an apron look every way: a skirt as a whole says what is outside
+        return c, N / np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-9)
 def deep(x, c, n, margin, reach):
     """how deep each point is inside, and the way out"""
     d, i = cKDTree(c).query(x); k = margin - np.einsum('ij,ij->i', x - c[i], n[i]); k[(d > reach) | (k < 0)] = 0; return k, n[i]
 HAND, ARM = .008, .004          # how far the skin of a hand and of an arm stays off the leg (meters)
 
+def reach_of(B): return .16 if getattr(B, 'skirted', False) else .10
 def sunk_arms(B, poses, step=1):
     """deepest point of each hand and each forearm inside a leg, per picture (meters)"""
     legs = Legs(B); out = {}
     for s in SIDES:
         h = np.array([m.startswith(s + 'Hand') for m in B.main]); a = part(B, s + 'ForeArm', s + 'Arm'); r = []
-        for W, hp in poses[::step]: v = B.skin(W, B.places(W, hp)); c, n = legs.at(v); r.append((deep(v[h], c, n, 0, .10)[0].max(), deep(v[a], c[~legs.hips], n[~legs.hips], 0, .10)[0].max()))
+        for W, hp in poses[::step]: v = B.skin(W, B.places(W, hp)); c, n = legs.at(v); r.append((deep(v[h], c, n, 0, reach_of(B))[0].max(), deep(v[a], c[~legs.hips], n[~legs.hips], 0, reach_of(B))[0].max()))
         out[s] = np.array(r)
     return out
 
 def arms_out(B, name, poses, rounds=5):
     """Where a hand or an arm is inside a leg or the head: the smallest turn of upper arm and forearm that gets all of it out, without pushing it into the belly instead.
     Picture by picture, then softened in time and solved again from there, so nothing jerks. The hand keeps the way it looks"""
-    legs, head, trunk = Legs(B), Legs(B, 'Head', 'Neck', fine=False), Legs(B, 'Spine', 'Spine1', 'Spine2', 'Hips', fine=False); thigh = ~legs.hips; rng = np.random.default_rng(1)
+    legs, head, trunk = Legs(B), Legs(B, 'Head', 'Neck', fine=False), Legs(B, 'Spine', 'Spine1', 'Spine2', 'Hips', fine=False); thigh = ~legs.hips; rng = np.random.default_rng(1); far = reach_of(B) + (.01 if reach_of(B) < .12 else 0)
     for s in SIDES:
         A, E, H = s + 'Arm', s + 'ForeArm', s + 'Hand'; of = {A: np.where(part(B, A))[0], E: np.where(part(B, E))[0], H: np.where([m.startswith(H) for m in B.main])[0]}; of = {k: rng.permutation(i)[:110] for k, i in of.items()}
         def look(W, hp):
@@ -79,7 +91,7 @@ def arms_out(B, name, poses, rounds=5):
             (all_, n), (leg, ln), (belly, tn), (face, fn) = close(c, n), close(c[thigh], n[thigh]), close(tc, tn), close(fc, fn)
             def into(tree, n, q, margin, reach):          # inside only where the skin all around says so: hems and belts have an inner side that says the opposite
                 d, i = tree.query(q, k=6); k = margin - np.einsum('ikj,ikj->ik', q[:, None] - tree.data[i], n[i]); return np.where((d[:, 0] < reach) & ((k > 0).sum(1) >= 5), np.maximum(0, k[:, 0]), 0)
-            f = lambda q, all_=all_, leg=leg, n=n, ln=ln, fn=fn: np.concatenate([into(leg, ln, q[A], ARM, .11), into(leg, ln, q[E], ARM, .11), into(all_, n, q[H], HAND, .11), into(face, fn, q[H], -.008, .08)])          # a hand may touch hair and cheek, it doesn't go in
+            f = lambda q, all_=all_, leg=leg, n=n, ln=ln, fn=fn: np.concatenate([into(leg, ln, q[A], ARM, far), into(leg, ln, q[E], ARM, far), into(all_, n, q[H], HAND, far), into(face, fn, q[H], -.008, .08)])          # a hand may touch hair and cheek, it doesn't go in
             g = lambda q, belly=belly, tn=tn: np.concatenate([into(belly, tn, q[E], -.008, .11), into(belly, tn, q[H], -.004, .11)])
             return P, x, f, g, g(x)
         def far_in(p): _, x, f, *_ = look(*p); return f(x).max()
@@ -100,7 +112,8 @@ def arms_out(B, name, poses, rounds=5):
                 if turn and f(moved(P, x, goal[i])).max() < .001: T[i] = goal[i]; continue
                 fits = [least_squares(cost, t, method='trf', max_nfev=25) for t in starts]; T[i] = min(fits, key=lambda r: r.cost + .15 * np.linalg.norm(r.x - (T[i - 1] if i else 0)) ** 2).x
             goal = soften(T, 3. if turn == 0 else 2.)
-        T = goal; left = np.array([c[2](moved(c[0], c[1], t)).max() for c, t in zip(scene, T) if c])
+        T = goal if name != 'SitIdle' else np.tile(goal.mean(0), (N, 1))         # he only breathes there: one turn for all of it, so the hands lie still
+        left = np.array([c[2](moved(c[0], c[1], t)).max() for c, t in zip(scene, T) if c])
         for (W, hp), t in zip(poses, T): W[A] = Q.from_rotvec(t[:3]).as_matrix() @ W[A]; W[E] = Q.from_rotvec(t[3:]).as_matrix() @ W[E]
         print('   %s %s: %.1f cm too deep before, %.1f after, arm turned by up to %.0f degrees, fastest change %.1f degrees a picture' % (name, s.lower(), 100 * before.max(), 100 * left.max(), np.degrees(np.linalg.norm(T.reshape(-1, 2, 3), axis=2).max()), np.degrees(np.linalg.norm(np.diff(T, axis=0).reshape(-1, 2, 3), axis=2).max())))
 

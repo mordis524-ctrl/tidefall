@@ -10,6 +10,23 @@
 - **Checked by script:** jerks per crab and second 20 before, 0 now; thieves on Halfstorm the same as before; the whole fight won by the bot; the end, the throw and the arrow by eye; ad blockers good. **Built too late: 1** (a MeshBasicMaterial in the first pictures), it was there before. **Not checked:** a person, a controller, real FPS, two players.
 - **Next:** his answers (top of docs/TEST_LINKS.md).
 
+## 2027-01-01 (night) - Claude (Opus 5.6): the button castle and the giant zipper, a test page only
+- **The owner, 5:15 pm:** go for the plan (save ChatGPT's castle kit, mend it, more towers, zipper door, gate, giant zipper, a page to walk on).
+- **New:** js/packs/buttonCastle.js, giantZip.js, buttonCastlePage.js, js/data/buttonCastle.js, button-castle-test.html, assets/models/packs/village/buttoncastle*, tools/atelier/packs/buttoncastle.py + .mjs, tools/open/buttonCastle.mjs, docs/BUTTONCASTLE.md. Originals: branch `originals`, buttonisland/castle/.
+- **Shared files touched:** js/packs/zipDoor.js (takes measures for another door), js/packs/zipSound.js (`deep`). The houses' page checked again: as before. No file of the game touched.
+- **Checked by script:** over the bridge, into the hall, through the gate, around the yard, under the bridge, five minutes of running without getting into a wall, camera never in a tower, zipper opens and shuts, no errors. **Not checked:** a person, real FPS, a controller, the noises.
+- **Score:** castle 9, giant zipper 8.5. **Weak:** no rooms, no waterfall yet.
+- **Next:** his answers (docs/TEST_LINKS.md). Then the island itself.
+
+## 2027-01-01 (6:00 pm) - Claude (Opus 5.6): the Mixamo motions on everybody in Hoist, ON (`townMotions`)
+- **The owner, 3:28 pm:** go. Every humanoid gets them from now on.
+- **New:** js/data/townMotions.js, boneNames.js, js/packs/motions.js, js/town/seating.js, errands.js, assets/films/motions/ townsman, townswoman, wendell, minnow_more.glb, tools/films/ names.py, villager.py, seats.py, motions_check.py, tools/open/villagersMoves.mjs.
+- **Shared files touched:** js/packs/people.js (clips, skirt when she bends), js/town/bodies.js, poses.js, town.js, js/quests/world.js (`rising`, `detour`), js/looks/handPose.js, minnowBody.js.
+- **Score, Claude's own:** 8.7 from the playing distance. No second scorer.
+- **Checked by script:** hands against legs and skirt, every seat, a whole evening with people coming and going home, talks with all, built late 0, no errors in Hoist, Halfstorm and the demo. **Not checked:** a person, real FPS (the bodies cost 0.2 ms as before).
+- **Found:** tools/check-town.mjs stops in the store rules (`pouch`), before this work too.
+- **Weak:** docs/POLISH_LIST.md, docs/MOTIONS.md "Weak spots". **Next:** his look; a second talking motion.
+
 ## 2027-01-01 (5:30 pm) - Claude (Opus 5.6): day one on Nolan's island, built again from zero, ON in the demo (`threeDays`)
 - **The owner, 3:24 pm:** go. His script word for word, his recorded voices, no acted scenes. The old day one and both fishing films are deleted.
 - **New:** js/evershore/dayOne/ (most files), wreck.glb, minnow.glb (two motions), tools/evershore/voices.py, tools/atelier/northland/day_wreck.py. All about it: docs/NORTHLAND.md "Day one".
@@ -273,12 +290,3 @@
 - **Checked by script:** the whole demo from New Hero to the thank-you, both bosses, no errors (after the merge again from Hoist on); nothing built in play in the Keep (before the merge). tools/deep/walk.mjs closes the memory pop-up now.
 - **Not checked:** a person, a real controller, real FPS, ad blockers, sounds by ear.
 - **Next:** he plays it once from start to finish (docs/TEST_LINKS.md, top), his fixes, then the speed pass, then the demo's own link. A second soul is for the big demo.
-
-## 2026-12-31 (night) - Claude (Opus 5.6): memories to find, on main, on in the demo since his go (`memories`)
-- **New:** three golden drops in the Drowned Keep that buy Nell's upgrades: the Captain's, one under the altar, the Tollkeeper's. The first one is explained, with a button to the Souls page. docs/MEMORIES.md.
-- **The owner, 6:56 to 7:14 pm:** characters were getting strong far too fast. 3 in the demo instead of 9, 6 in the first set of islands instead of 15, none before one has used Nell's powers.
-- **Shared files:** one line each in js/game/start.js and js/openCamera/index.js.
-- **Checked by script:** all three, the pop-up, the board, nothing twice, switch off as before, no effect built in play. **Not checked:** sounds by ear, real FPS, a controller, ad blockers.
-- **Weak:** the Captain's loot lies right beside the drop, it's busy there. Score 8.8.
-- **Next:** his test (docs/TEST_LINKS.md, top). On his yes: `memories: true` in js/data/newLooks.js. Later, a talk about every fight and secret (docs/NEXT_PLAN.md).
-

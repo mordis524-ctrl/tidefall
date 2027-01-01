@@ -9,9 +9,11 @@ import { SOUL_BODIES } from '../data/soulBodies.js';
 import { createSoulPaint } from '../soulDemo/soulPaint.js';
 import { handAt } from '../data/handPoses.js';
 import { handsOf } from '../looks/handPose.js';
+import { usualName } from '../data/boneNames.js';
 
 const BODIES = { nell: { file: SOUL_BODIES.nell.file, moves: './assets/films/motions/nell.glb', def: SOUL_BODIES.nell },
-  nolan: { moves: './assets/films/motions/nolan.glb', hero: 'heroNolan' } };          // a hero comes as the game dresses him: paint, hair and collar (motions-test.html adds the switches to the link)
+  nolan: { moves: './assets/films/motions/nolan.glb', hero: 'heroNolan' }, minnow: { moves: './assets/films/motions/minnow_more.glb', minnow: true },
+  townsman: { folk: ['townsman2', 6] }, townswoman: { folk: ['townswoman', 11] }, pants: { folk: ['townswoman', 12] }, wendell: { folk: ['wendell', 0] } };          // folk: a villager out of js/packs/people.js, his file is found through js/data/townMotions.js          // a hero comes as the game dresses him: paint, hair and collar (motions-test.html adds the switches to the link)
 // a hero's body, the way js/looks/castShow.js stands him up
 async function heroBody(key) {
   const [{ MODELS, needModel, spawnModel }, { dyeMap, dyeReady, lookMaterial, markHead }, { actorMaterial }] = await Promise.all([import('../models.js'), import('../looks/dye.js'), import('../graphics/actors.js')]), wait = () => new Promise(r => setTimeout(r, 60));
@@ -41,20 +43,24 @@ let turn = VIEWS.Corner[0], tilt = .08, far = 4.2, mid = .85, aim = null, playin
 const press = (id, label) => { for (const b of $(id).querySelectorAll('button')) b.setAttribute('aria-pressed', b.textContent === label); };
 const button = (id, label, f) => { const b = document.createElement('button'); b.textContent = label; b.onclick = f; $(id).append(b, ' '); };
 const view = n => { [turn, tilt, far, mid, aim] = VIEWS[n]; press('views', n); }, stop = on => { playing = !on; $('toggle').textContent = on ? 'Play' : 'Pause'; };
-for (const [n, label] of [['nell', 'Nell'], ['nolan', 'Nolan']]) { button('who', label, () => { location.search = '?body=' + n; }); } press('who', new URLSearchParams(location.search).get('body') === 'nolan' ? 'Nolan' : 'Nell');
+const WHO = { nell: 'Nell', nolan: 'Nolan', minnow: 'Minnow', townsman: 'Hank', townswoman: 'Doreen', pants: 'Joan', wendell: 'Wendell' }; for (const n in WHO) button('who', WHO[n], () => { location.search = '?body=' + n; }); press('who', WHO[new URLSearchParams(location.search).get('body')] || 'Nell');
 for (const n in VIEWS) button('views', n, () => view(n)); for (const [n, v] of [['Normal', 1], ['Slow', .3]]) button('speeds', n, () => { speed = v; press('speeds', n); }); press('speeds', 'Normal'); view('Corner'); $('toggle').onclick = () => stop(playing);
 const canvas = renderer.domElement; canvas.onpointerdown = e => { drag = [e.clientX, e.clientY]; canvas.setPointerCapture(e.pointerId); }; canvas.onpointerup = canvas.onpointercancel = () => drag = null;
 canvas.onpointermove = e => { if (!drag) return; turn -= (e.clientX - drag[0]) * .008; tilt = Math.max(-.02, Math.min(1.3, tilt + (e.clientY - drag[1]) * .005)); drag = [e.clientX, e.clientY]; press('views', ''); };
 canvas.onwheel = e => { far = Math.max(.5, Math.min(8, far * (1 + Math.sign(e.deltaY) * .1))); };
 const size = () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.fov = 32; camera.updateProjectionMatrix(); post.setSize(); }; addEventListener('resize', size);
 
+// a villager comes with his mixer, his skirt or rope, and his hands already laid into the motions
+async function villager([look, set]) { const { createPackPeople } = await import('../packs/people.js'), { list } = await createPackPeople({ scene, ink: false, motions: true, people: [{ look, set, alive: true }] }), me = list[0]; me.light = false; return me; }
+async function minnowBody() { const { createMinnowBody } = await import('../looks/minnowBody.js'), her = createMinnowBody({ scene }); while (!her.ready()) await new Promise(r => setTimeout(r, 60)); her.update(0); return her; }
 async function start() {
-  const who = BODIES[new URLSearchParams(location.search).get('body')] || BODIES.nell, load = new GLTFLoader(), [body, m] = await Promise.all([who.hero ? heroBody(who.hero) : load.loadAsync(who.file).then(g => g.scene), load.loadAsync(who.moves)]), bones = {}, paint = who.def && createSoulPaint(who.def.paint, who.def.hair), calm = who.def?.paint.calm;
-  if (paint) { paint.u.sRim.value.set(calm.rim); paint.u.sK.value = calm.rimK; } body.traverse(o => { if (o.isBone) bones[o.name.replace('mixamorig', '')] = o; if (o.isMesh) { if (paint) o.material = paint.skin(o.material.map, true); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; } }); scene.add(body);
+  const who = BODIES[new URLSearchParams(location.search).get('body')] || BODIES.nell, load = new GLTFLoader(), folk = who.folk && await villager(who.folk), her = who.minnow && await minnowBody(), [body, m] = folk ? [folk.body, { animations: [] }] : await Promise.all([her ? her.body : who.hero ? heroBody(who.hero) : load.loadAsync(who.file).then(g => g.scene), load.loadAsync(who.moves)]), bones = {}, paint = who.def && createSoulPaint(who.def.paint, who.def.hair), calm = who.def?.paint.calm;
+  if (paint) { paint.u.sRim.value.set(calm.rim); paint.u.sK.value = calm.rimK; } body.traverse(o => { if (o.isBone) bones[usualName(o.name)] = o; if (o.isMesh) { if (paint) o.material = paint.skin(o.material.map, true); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; } }); if (!folk && !her) scene.add(body);
   const clips = Object.fromEntries(m.animations.map(c => [c.name, { long: c.duration, tracks: c.tracks.map(t => { const p = T.PropertyBinding.parseTrackName(t.name); return [body.getObjectByName(p.nodeName), p.propertyName === 'position' ? 'position' : 'quaternion', t.createInterpolant()]; }) }]));
-  const set = (name, t) => { for (const [b, what, track] of clips[name].tracks) b[what].fromArray(track.evaluate(t)); };
-  const hands = handsOf(body);          // the motions have no fingers: our own poses go on top of every picture
-  const rope = { a: !!bones.x_rope0 }, q = new T.Quaternion(), q2 = new T.Quaternion(), A = V(), X = V(), UP = new T.Vector3(0, 1, 0); body.updateMatrixWorld(true);
+  if (folk) for (const n of ['SitDown', 'SitIdle', 'StandUp', 'KneelDown', 'KneelIdle', 'Sleep', 'GetUp', 'Talk', 'PickUp', 'Terrified', 'WalkBack']) if (folk.has(n)) clips[n] = { long: folk.long(n) };
+  const set = (name, t) => { if (folk) { folk.play(name, 0, { once: true }); folk.action.paused = true; folk.action.time = Math.min(t, clips[name].long - .001); folk.update(0); return; } for (const [b, what, track] of clips[name].tracks) b[what].fromArray(track.evaluate(t)); };
+  const hands = folk ? {} : handsOf(body);          // the motions have no fingers: our own poses go on top of every picture
+  const rope = { a: !!bones.x_rope0 && !folk }, q = new T.Quaternion(), q2 = new T.Quaternion(), A = V(), X = V(), UP = new T.Vector3(0, 1, 0); body.updateMatrixWorld(true);
   // the loose end of her rope hangs straight down; a thigh that comes up takes it along, lying on top of it
   const R = new T.Quaternion(), H = new T.Quaternion(), F = new T.Quaternion(), down = V(), side = V(), rest = {}, lay = (b, r, from) => { q.copy(r).multiply(from); b.quaternion.copy(b.parent.getWorldQuaternion(q2).invert().multiply(q)); b.updateMatrixWorld(true); };
   if (rope.a) for (const n of ['x_rope0', 'x_rope1', 'LeftUpLeg', 'Hips']) rest[n] = bones[n].getWorldQuaternion(new T.Quaternion());

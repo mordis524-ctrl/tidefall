@@ -1,6 +1,7 @@
 """Many Mixamo motions put onto one of our people, all into one small file of moves (a .glb with bones and clips, no body).
   python3 tools/films/motions.py <folder with the .fbx files> <body.glb> <out.glb> [clip,clip]
   python3 tools/films/motions.py tools/films/moves.glb <body.glb> <out.glb> [clip,clip]          the same without any .fbx: moves.glb = all clips fitted to Nell, before hands and arms were mended (so each body gets its own mending)
+With [clip,clip] only these are made again, the others stay in the file.
 What each clip needs (loop, trim, pin in place) stands in motions.json beside this file, so a new body needs no new work: run it again with his .glb.
 The .fbx files never go into the repo (Adobe: no raw files handed out). A clip with "from" is read from one of our own moves instead.
 The recorded fingers are thrown away: our own poses come from js/data/handPoses.js, set by js/looks/handPose.js while a motion plays, so there are no fingers in the file.
@@ -14,13 +15,8 @@ from scipy.spatial.transform import Rotation as Q
 HERE = Path(__file__).resolve().parent; REPO = HERE.parents[1]; sys.path.insert(0, str(HERE))
 from retarget_mixamo import read_fbx, Body, arc, unit, frame, soften, smooth
 from hands import fingers, arms_out, tips_up
-_full = Body.skin
-def _solid(self, W, P):          # a long skirt gives way by itself (bones x_...): it doesn't count when its wearer lies or kneels on the ground
-    v = _full(self, W, P)
-    if not hasattr(self, 'cloth'): self.cloth = np.array([m.startswith('x_') for m in self.main]) if sum(m.startswith('x_') for m in self.names) > 20 else None
-    if self.cloth is not None: v[self.cloth, 1] += 9
-    return v
-Body.skin = _solid
+from seats import Dressed, feet_up, raise_seat
+from villager import packed, plain
 FPS = 30; FINGERS = ('Thumb', 'Index', 'Middle', 'Ring', 'Pinky'); SIDES = ('Left', 'Right')
 
 def read_own(path, body):
@@ -51,7 +47,7 @@ def read_moves(path, body):
 def tips(B, s, f):
     """where the three joints of a finger and its tip are, at rest"""
     a = [B.P[f'{s}Hand{f}{i}'] for i in (1, 2, 3)]; v = B.V[B.main == f'{s}Hand{f}3']; way = unit(a[2] - a[1]); far = (v - a[2]) @ way
-    return a + [v[far > np.quantile(far, .85)].mean(0) if len(v) > 4 else a[2] + way * .02]
+    return a + [v[far >= np.quantile(far, .85)].mean(0) if len(v) > 4 else a[2] + way * .02]
 
 def match(B, rest, src=None):
     """C: his bones turned to point as the motion's rest pose does"""
@@ -112,7 +108,7 @@ def put(B, source, opt):
             P = B.places(W, hips[f])
             for s in SIDES: leg_to(B, W, P, s, ankle[s][f], turn['Hips'][f] @ [0, 0, 1.])
         poses.append((W, hips[f].copy()))
-    low = np.array([B.skin(W, B.places(W, h))[:, 1].min() for W, h in poses[::3]]); low = np.interp(np.arange(N), np.arange(0, N, 3), low)
+    low = np.array([B.low(W, h) for W, h in poses[::3]]); low = np.interp(np.arange(N), np.arange(0, N, 3), low)
     if opt.get('floor'):          # knees or back on the floor: nothing sinks in, nothing floats
         up = soften(-low[:, None], 3.); poses = [(W, h + [0, up[i, 0], 0]) for i, (W, h) in enumerate(poses)]
     print('   size %.3f, hips lowered %.3f, lowest skin %.3f to %.3f%s' % (k, drop.max(), low.min(), low.max(), ' (corrected)' if opt.get('floor') else '')); return poses
@@ -137,7 +133,7 @@ def join(B, clips, name, opt):
         names = ['Head', 'LeftArm', 'RightArm', 'LeftLeg', 'RightLeg']; A, Z = B.places(*mine[edge]), B.places(*goal); a, z = (np.stack([P[n] - P['Hips'] for n in names]) for P in (A, Z)); yaw = np.arctan2((a[:, 2] * z[:, 0] - a[:, 0] * z[:, 2]).sum(), (a[:, 0] * z[:, 0] + a[:, 2] * z[:, 2]).sum())
     mine = [turned(p, yaw, 0) for p in mine]; d = (spot(goal) - spot(mine[edge])) * [1, 0, 1]; mine = [(W, h + d) for W, h in mine]; n = int(round(sec * FPS)); ks = [float(smooth(i / n)) for i in range(1, n)]
     way = [between(B, mine[-1], goal, k, J.get('lift', 0)) for k in ks] + [goal] if edge else [goal] + [between(B, goal, mine[0], k, 0, opt.get('floor')) for k in ks]
-    low = np.array([B.skin(W, B.places(W, h))[:, 1].min() for W, h in way]); print('  ', name, 'joined with', other, 'turned %.0f degrees, lowest skin on the way %.3f' % (np.degrees(yaw), low.min()))
+    low = np.array([B.low(W, h) for W, h in way]); print('  ', name, 'joined with', other, 'turned %.0f degrees, lowest skin on the way %.3f' % (np.degrees(yaw), low.min()))
     if opt.get('floor'): up = soften(-low[:, None], 1.); way = [(W, h + [0, up[i, 0], 0]) for i, (W, h) in enumerate(way)]
     clips[name] = mine + way if edge else way + mine
 
@@ -157,7 +153,9 @@ def cut_ends(clips, info):          # "last": the second where a clip stops, whe
     for n in clips:
         if 'last' in info[n]: clips[n] = clips[n][:int(round(info[n]['last'] * FPS)) + 1]
 def finish_one(B, name, poses, opt):
+    if not opt.get('floor') and not opt.get('lying'): feet_up(B, name, poses)
     fingers(B, name, poses)
+    if name == 'GetUp': B.skirted = False          # lying down a skirt says nothing about where her legs are
     if opt.get('hands'): arms_out(B, name, poses)
     tips_up(B, name, poses); return name, poses
 def finish(B, clips, info):
@@ -194,9 +192,29 @@ def write(B, body, clips, out):
     roots = [i for i, o in enumerate(keep) if up.get(o) not in num]; j = json.dumps(dict(asset=dict(version='2.0', generator='tidefall motions.py'), scene=0, scenes=[dict(nodes=roots)], nodes=nodes, animations=anim, accessors=acc, bufferViews=views, buffers=[dict(byteLength=len(bin_))]), separators=(',', ':')).encode()
     j += b' ' * (-len(j) % 4); open(out, 'wb').write(struct.pack('<4sII', b'glTF', 2, 28 + len(j) + len(bin_)) + struct.pack('<I4s', len(j), b'JSON') + j + struct.pack('<I4s', len(bin_), b'BIN\0') + bytes(bin_)); print(out, '%.2f MB' % (Path(out).stat().st_size / 1e6))
 
+def keep_rest(old, new):
+    """only some clips were made again: the others stay in the file as they are"""
+    def read(p): b = open(p, 'rb').read(); n = struct.unpack_from('<I', b, 12)[0]; return json.loads(b[20:20 + n]), b[28 + n:]
+    (a, raw), (j, mine) = read(old), read(new); names = [x['name'] for x in j['animations']]; data = bytearray(mine[:j['buffers'][0]['byteLength']])
+    if [x.get('name') for x in a['nodes']] != [x.get('name') for x in j['nodes']]: raise SystemExit('another body in ' + str(old))
+    for x in a['animations']:
+        if x['name'] in names: continue
+        got = {}
+        def take(i):
+            if i not in got:
+                acc = dict(a['accessors'][i]); v = a['bufferViews'][acc['bufferView']]
+                while len(data) % 4: data.append(0)
+                j['bufferViews'].append(dict(buffer=0, byteOffset=len(data), byteLength=v['byteLength'])); data.extend(raw[v['byteOffset']:v['byteOffset'] + v['byteLength']]); acc['bufferView'] = len(j['bufferViews']) - 1; j['accessors'].append(acc); got[i] = len(j['accessors']) - 1
+            return got[i]
+        j['animations'].append({**x, 'samplers': [{**q, 'input': take(q['input']), 'output': take(q['output'])} for q in x['samplers']]})
+    while len(data) % 4: data.append(0)
+    j['buffers'] = [dict(byteLength=len(data))]; t = json.dumps(j, separators=(',', ':')).encode(); t += b' ' * (-len(t) % 4); open(new, 'wb').write(struct.pack('<4sII', b'glTF', 2, 28 + len(t) + len(data)) + struct.pack('<I4s', len(t), b'JSON') + t + struct.pack('<I4s', len(data), b'BIN\0') + bytes(data)); print('kept from before:', ', '.join(x['name'] for x in a['animations'] if x['name'] not in names))
+
 def body_of(moves): return REPO / json.load(open(HERE / 'motions_bodies.json'))[Path(moves).stem]
 def main(folder, body, out, only=None):
-    B = Body(body); clips = {}; info = json.load(open(HERE / 'motions.json'))
+    who = json.load(open(HERE / 'motions_people.json')).get(Path(body).stem, {})          # villagers: which pieces count as body, how high their seats are
+    if packed(body): import tempfile; file = os.path.join(tempfile.mkdtemp(), Path(body).name); plain(body, file, who.get('wear')); body = file
+    B = Dressed(body); clips = {}; info = json.load(open(HERE / 'motions.json'))
     if str(folder).endswith('.glb'):          # from a person who has them already
         own = Path(body).resolve() == body_of(folder).resolve()
         for name, source in read_moves(folder, body_of(folder)).items():
@@ -204,7 +222,9 @@ def main(folder, body, out, only=None):
             print(name); clips[name] = [({n: source[0][n][i] @ B.R[n] if n in source[0] else None for n in B.order}, source[1]['Hips'][i]) for i in range(len(source[1]['Hips']))] if own else put(B, source, {**info[name], 'stay': False, 'spread': 1})
             for W, _ in clips[name]:
                 for n in B.order: W[n] = W[B.parent[n]] @ B.R[B.parent[n]].T @ B.R[n] if W[n] is None else W[n]
-        cut_ends(clips, info); finish(B, clips, info); write(B, body, clips, out); return B, clips
+        cut_ends(clips, info)
+        if who.get('seat') and 'SitIdle' in clips: raise_seat(B, clips, who['seat'])
+        finish(B, clips, info); write(B, body, clips, out); return B, clips
     files = {re.sub(r'^[0-9a-f]{8}-', '', f.stem).replace(' ', '_'): f for f in Path(folder).glob('*.fbx')}
     for name, opt in info.items():
         if only and name not in only.split(','): continue
@@ -219,4 +239,8 @@ def main(folder, body, out, only=None):
         if 'seconds' in (info[name].get('into') or info[name].get('outof') or {}): join(B, clips, name, info[name])
     cut_ends(clips, info); finish(B, clips, info); write(B, body, clips, out); return B, clips
 
-if __name__ == '__main__': main(*sys.argv[1:5])
+if __name__ == '__main__':
+    out = Path(sys.argv[3]); was = out.with_suffix('.before.glb')
+    if len(sys.argv) > 4 and out.exists(): out.rename(was)
+    main(*sys.argv[1:5])
+    if was.exists(): keep_rest(was, out); was.unlink()
