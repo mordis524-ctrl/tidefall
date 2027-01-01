@@ -8,7 +8,8 @@
 - **Found on the way:** in Talk and WalkBack Nell's whole hands were inside her thighs. Mended with the same tool.
 - **Checked by script:** both people, all clips: hands and arms against legs, joins 0 mm, page and tool bend fingers the same. Close pictures of both. Grip Editor: poses, limits, weapon comes back. **Not checked:** a person, other bodies, inside the game.
 - **Weak:** open eyes in Sleep, hand in hair and cheek there (7 of 10).
-- **Next:** his look at the kneel. Then the motions for townspeople (his yes, 3:02 pm), then Minnow.
+- **3:27 pm, he looked:** "all really good", ready to move on. Nolan's face warps a little when his head turns far: limit and cause in docs/MOTIONS.md.
+- **Next:** the motions for townspeople (his yes, 3:02 pm), then Minnow.
 
 ## 2027-01-01 (3:30 pm) - Claude (Opus 5.6), planning chat: the owner's yes list, the new Minnow is ON (`newMinnow`)
 - **The owner, 3:02 pm:** "a yes to all". All answers in one place: message board, docs/ONE_WORLD.md.

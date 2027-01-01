@@ -6,6 +6,9 @@ A test page, no part of the game plays them yet. Nell and the new Nolan, a butto
 - **LookAround is out:** "like she's holding guns or something. That's really weird." A new one needs another Mixamo motion with the arms hanging down.
 - **3:02 pm (told to the planning chat): yes, use them for townspeople,** without LookAround, and without the kneel until its clipping is fixed. It is fixed now, he has to see it first. Nobody has built them in yet.
 - 1:03 pm, his go: our own hands instead of the recorded fingers, made with the Grip Editor and true to human anatomy, no clipping when kneeling, and the motions on the new Nolan. Done the same day, waits for his look.
+- **3:27 pm, after looking at all of it on the test page: "I think this is all really good", ready to move on.** That is his yes to the hands and the kneel too. One thing: Nolan's face warps a little when he turns his head a certain way; fine if scenes avoid it.
+
+**Nolan's head in scenes, until it is mended:** measured, 1,454 points of his face, 306 of them hang partly on other bones, most of those (266) on the neck, so chin and jaw stay behind when the head turns. Keep his head **within about 30 degrees of his chest, and no deep nod on top of a turn** (let chest and hips turn along). Worst today: the end of Terrified (65 degrees), Sleep at 17 s (56), SitDown at 0.7 s (58). The mend is a small one, in the skin weights of tools/blender-heroes/rig/nolan2.py: face, jaw and chin fully on the head, the soft part only on the neck. Not asked for yet.
 
 ## Hands: our own poses, the recorded fingers are thrown away
 - **Five poses:** relaxed, flat, pickUp, fist, scared. Numbers, limits and which motion uses which pose when: js/data/handPoses.js. Code: js/looks/handPose.js (`handsOf(body)`, then every picture after the animation `hands.Left.apply(handAt(clip, 'Left', second))`).

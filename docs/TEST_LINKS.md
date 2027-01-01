@@ -35,9 +35,9 @@ A test page, nothing in the game. docs/BUTTONFOLK.md.
 A test page and the Grip Editor, nothing in the game. docs/MOTIONS.md.
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|
-| **Nolan, 7 buttons** | https://mordis524-ctrl.github.io/tidefall/motions-test.html?body=nolan | 1. Are the hands right now? 2. Which motions go into the game? | sit, talk, walk back 9; kneel, pick up, terrified 8.5; sleep 7 | |
-| **Nell, the same** | https://mordis524-ctrl.github.io/tidefall/motions-test.html | Kneel: does her arm rest right on her leg? | the same | |
-| **The five hand poses, with sliders** | https://mordis524-ctrl.github.io/tidefall/?grip&zone=applebellGreen&new=newNolan then the button Empty hands | Does any pose look wrong? | 9 | |
+| **Nolan, 7 buttons** | https://mordis524-ctrl.github.io/tidefall/motions-test.html?body=nolan | 1. Are the hands right now? 2. Which motions go into the game? | sit, talk, walk back 9; kneel, pick up, terrified 8.5; sleep 7 | Jan 1, 3:27 pm: "all really good", ready to move on. His face warps a little when he turns his head a certain way, avoid it in scenes. |
+| **Nell, the same** | https://mordis524-ctrl.github.io/tidefall/motions-test.html | Kneel: does her arm rest right on her leg? | the same | Jan 1, 3:27 pm: "all really good", ready to move on. |
+| **The five hand poses, with sliders** | https://mordis524-ctrl.github.io/tidefall/?grip&zone=applebellGreen&new=newNolan then the button Empty hands | Does any pose look wrong? | 9 | Jan 1, 3:27 pm: "all really good", ready to move on. |
 
 ## Mixamo motions on Nell (Jan 1, 2027, afternoon)
 A test page, nothing in the game. docs/MOTIONS.md.
