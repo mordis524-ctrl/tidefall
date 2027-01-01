@@ -1,6 +1,6 @@
 // DAY ONE ON NOLAN'S ISLAND (switch `threeDays`), the director: he wakes up, sees his face in the barrel, sees somebody on the beach, the first fight, the thief, the fire. Notes: docs/NORTHLAND.md "Step 3".
 // Words, steps and places: js/data/dayOne/story.js. The quest rules (js/quests/) say which step it is and save it; this file only sets the island up for that step, so closing the browser anywhere starts the same step again.
-//   barrel.js water and colors · minnow.js her body · things.js wreck, rod, fish · crabs.js the two crabs · film.js short scenes · night.js the light
+//   acting.js moves made in Blender (the fishing) · barrel.js water and colors · minnow.js her body · things.js wreck, rod, fish · crabs.js the two crabs · film.js short scenes · night.js the light
 // A test: ?play&zone=homeIsland&lvl=1&evershore&new=threeDays&day=<step> begins at that step with a hero who is never saved.
 import * as T from 'three';
 import { renderer } from '../../core.js'; import { ENEMIES } from '../../data/enemies.js'; import { enemyStats } from '../../scaling.js';
@@ -9,7 +9,7 @@ import { questState } from '../../quests/rules.js'; import { choose } from '../.
 import { storyFight } from '../../places/calm.js'; import { makeButterfly } from '../../fx/butterflyLook.js'; import { posed } from '../../land/people.js';
 import { up as coverUp } from '../../ui/loading.js'; import { holds as titleHolds } from '../../zoneTitle/zoneTitle.js'; import { menuOpen } from '../../menus.js';
 import { createStage, lookFrom } from '../../land/newvale/raid/stage.js';
-import { createBarrel, colorWindow } from './barrel.js'; import { createMinnow } from './minnow.js'; import { createThings } from './things.js'; import { createFilm } from './film.js'; import { createNight } from './night.js'; import { createFigure } from './figure.js';
+import { createBarrel, colorWindow } from './barrel.js'; import { createMinnow } from './minnow.js'; import { createThings } from './things.js'; import { createFilm } from './film.js'; import { createNight } from './night.js'; import { createFigure } from './figure.js'; import { createActing } from './acting.js';
 
 const S = Math.sin, C = Math.cos, D = Math.PI / 180, ID = DAY.id, ORDER = Object.keys(QUEST.steps), from = (s, x) => ORDER.indexOf(s) >= ORDER.indexOf(x), soft = k => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); };
 const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = new URL('../../../css/dayOne.css', import.meta.url).href; document.head.append(css);
@@ -17,7 +17,7 @@ export const dayQuest = QUEST, dayScenes = SCENES;
 
 export function createDayOne({ env, land, H, lift, root, views, air, sea, foes, camp = null }) {
   const { scene, player, camera, st, sfx, game } = env, G = game.G, P = player.position, params = new URLSearchParams(location.search), test = params.get('day'), g = (x, z) => H.groundAt(x, z);
-  const fireAt = [AT.fire[0], g(...AT.fire) + .95, AT.fire[1]], stage = createStage({ env, views }), film = createFilm({ stage, player }), kid = createMinnow({ scene }), stuff = createThings({ scene, root, H }), night = createNight({ scene, air, sea, root, fireAt }), barrel = createBarrel({ scene, renderer, root, H, player }), star = personLight(scene);
+  const fireAt = [AT.fire[0], g(...AT.fire) + .95, AT.fire[1]], stage = createStage({ env, views }), film = createFilm({ stage, player }), kid = createMinnow({ scene }), acting = createActing({ url: new URL('../../../assets/models/open/nolan_fishing.json', import.meta.url).href, body: () => model()?.body }), stuff = createThings({ scene, root, H, acting }), night = createNight({ scene, air, sea, root, fireAt }), barrel = createBarrel({ scene, renderer, root, H, player }), star = personLight(scene);
   const fly = makeButterfly({ size: .27 }); fly.root.visible = false; scene.add(fly.root); barrel.guest = fly.root;
   const who = { ...MINNOW, at: [...AT.her], face: AT.herFace, mute: true, unnamed: true }; kid.root.position.set(AT.her[0], 0, AT.her[1]); kid.root.rotation.y = AT.herFace;
   const lids = ['up', 'low'].map(c => { const o = document.createElement('div'); o.className = 'dayLid ' + c; o.hidden = true; document.body.append(o); return o; }), eyes = (how, s = .6) => { for (const l of lids) { l.hidden = how === 'gone'; l.style.setProperty('--t', s + 's'); l.classList.toggle('half', how === 'half'); l.classList.toggle('open', how === 'open'); } };
@@ -86,15 +86,37 @@ export function createDayOne({ env, land, H, lift, root, views, air, sea, foes, 
   const burst = (x, y, z) => foes.W.bits.spray('wisp', x, y, z, 12, ['#fff3c4', '#ffd36b', '#ffffff'], { speed: 2.2, up: 2.4, size: .14, life: .8, pull: 1.4 });
   const arm = v => { for (const r of land.regions) if (v) delete r.noWeapons; else r.noWeapons = true; };          // his hands are empty until he has the sword (js/places/calm.js)
 
+  // he catches a fish. His body, the pole and the fish in his arms: one move of 7.9 seconds made in Blender (acting.js). `now` is its clock, the camera cuts where it likes
+  const CUT = [0, 1.12, 3.42, 5.6, 7.9], BITE = 1.10, LOOSE = 3.42, f3 = new T.Vector3(), t3 = new T.Quaternion(), spin = new T.Quaternion(), UPX = new T.Vector3(1, 0, 0);
+  const floats = (pull = 0) => [AT.hook[0] + .05 * S(clock * .8), land.water + .05 + .035 * S(clock * 2.3) - pull, AT.hook[1]];
   function fishing() {
-    const f = AT.fishing, k = AT.hook, y = g(...f), hy = land.water + .02, c = AT.thief, fish = stuff.fish; put(...f); player.rotation.y = 0; arm(false); fish.scale.setScalar(1.7); let dip = 0, got = 0;
+    const f = AT.fishing, y = g(...f), c = AT.thief, fish = stuff.fish, to = [f[0] - .18, f[1] - .42]; put(...f); player.rotation.y = 0; arm(false); arms(null); fish.scale.setScalar(1.7); fish.visible = false; const heard = new Set(), once = (k, t, at, run) => { if (t >= at && !heard.has(k)) { heard.add(k); run(); } };
+    const splash = (k, n) => { const w = floats(); foes.W.bits.spray('dust', w[0], w[1] - lift.base, w[2], n, ['#ffffff', '#d6f6f4', '#9fe3e0'], { speed: 1.6 * k, up: 3.2 * k, size: .34, life: .7, pull: 5 }); };
+    const play = now => {
+      acting.at(now); stuff.bow(...acting.pole(now)); acting.fish(now, f3, t3); f3.add(P);
+      once('bite', now, BITE, () => { sfx('wave', { volume: .5, pitch: 1.7 }); splash(.5, 5); }); once('one', now, 1.95, () => sfx('swing', { volume: .35, pitch: .7 })); once('slip', now, 2.42, () => { sfx('wave', { volume: .4, pitch: 1.5 }); splash(.7, 6); }); once('two', now, 3.02, () => sfx('swing', { volume: .5, pitch: .6 }));
+      once('loose', now, LOOSE, () => { sfx('wave', { volume: .9, pitch: 1.1 }); sfx('swing', { volume: .5, pitch: 1.5 }); splash(1.3, 14); }); once('got', now, acting.data?.catch ?? 4.12, () => sfx('itemNew|pickup'));
+      const got = acting.data?.catch ?? 4.12, lost = acting.data?.stolen ?? 6.55;
+      if (now < LOOSE) { const tug = now > BITE ? .16 + .10 * S(now * 21) + .06 * S(now * 33) : 0, w = floats(tug); w[0] += now > 1.5 ? .35 * S(now * 3.1) : 0; stuff.cast(w, now > BITE + .2 ? .05 : .55); }
+      else if (now < got) {          // out of the water, past the pole, into his arms
+        const u = (now - LOOSE) / (got - LOOSE), a = floats(), ay = a[1] - lift.base, away = .55 * S(u * Math.PI); fish.visible = true; fish.position.set(a[0] + (f3.x - a[0]) * u + away, ay + (f3.y - ay) * u + 5.2 * u * (1 - u), a[2] + (f3.z - a[2]) * u); fish.quaternion.copy(t3).multiply(spin.setFromAxisAngle(UPX, -(1 - u) * 5.2)); stuff.cast([fish.position.x, fish.position.y + lift.base, fish.position.z], .25, false);
+      } else { stuff.cast(null); if (now < lost) { fish.visible = true; fish.position.copy(f3); fish.quaternion.copy(t3); } }
+      // the crab: runs in, jumps, has it, runs
+      if (now < CUT[3]) return; const e = thief; if (!e) return; const p = e.g.position, run = lost - .25, dt = now - last;
+      if (now < run) { const k = (now - CUT[3]) / (run - CUT[3]); p.x = c[0] + (to[0] - .55 - c[0]) * k; p.z = c[1] + (to[1] - c[1]) * k; e.mv = true; e.hop = 0; turn(e, yawTo(c, to)); }
+      else if (now < run + .5) { const u = (now - run) / .5; p.x = to[0] - .55 + .5 * S(u * Math.PI); p.z = to[1]; e.hop = .95 * S(u * Math.PI); e.mv = false; }
+      else { e.hop = 0; turn(e, yawTo([p.x, p.z], AT.run[0])); walkCrab(e, ...AT.run[0], 5.2, dt); }
+      if (e.hop > .01) { sandY ??= p.y; p.y = sandY + e.hop; } else if (sandY !== null) { p.y = sandY; sandY = null; }          // off the sand
+      if (now >= lost) { once('stolen', now, lost, () => { sfx('hurt', { volume: .5, pitch: 1.6 }); sfx('swing', { pitch: 1.6 }); }); const k = Math.min(1, (now - lost) / .12); if (k < 1) { f3.copy(fish.position); t3.copy(fish.quaternion); carry(); fish.position.lerpVectors(f3, fish.position.clone(), k); } else carry(); }
+    };
+    let last = 0, sandY = null; const shot = (n, o) => ({ hero: true, s: CUT[n + 1] - CUT[n], ...o, run(t) { const now = Math.min(CUT[n] + t, CUT[4] - .001); pin = () => play(now); play(now); last = now; } }), at = (x, h, z) => [f[0] + x, y + h, f[1] + z];
     film.play([
-      { s: 3.1, hero: true, from: [f[0] - 3.3, y + 2.2, f[1] - 3.6], to: [f[0] - 2.9, y + 2.05, f[1] - 3.2], at: [k[0] - 1.4, hy + .8, k[1] - 3], begin() { sfx('swing', { volume: .4, pitch: 1.5 }); }, run(t) { const bob = .05 * S(t * 3), pull = t > 2 ? .28 * Math.abs(S((t - 2) * 13)) : 0, z = t < .5 ? soft(t / .5) : 1; stuff.cast([f[0] + (k[0] - f[0]) * z, hy + bob - pull + (1 - z) * 2, f[1] + (k[1] - f[1]) * z], t > 2 ? .15 : .9); if (t > 2 && !dip) { dip = 1; sfx('wave', { volume: .5, pitch: 1.7 }); } if (t > .1) arms({ RA: [-.15, -.35, 1], RF: [.05, .15, 1], LA: [.15, -.45, 1], LF: [-.05, .05, 1] }); } },
-      { s: 1.5, hero: true, from: [f[0] + 2.5, y + 1.5, f[1] + 3.0], to: [f[0] + 2.0, y + 1.5, f[1] + 2.5], at: [f[0], y + 1.35, f[1]], begin() { fish.visible = true; sfx('wave', { volume: .8, pitch: 1.2 }); stuff.cast(null); }, run(t) { const u = Math.min(1, t / .62); arms({ RA: [-.18, .12, 1], RF: [.12, .55, 1], LA: [.2, .05, 1], LF: [-.12, .5, 1], head: [.10, 0, 0] }); const h = { x: P.x, y: 1.35, z: P.z + .5 }; if (u < 1) fish.position.set(k[0] + (h.x - .1 - k[0]) * u, .1 + 3.4 * u * (1 - u) + h.y * u, k[1] - 5 + (h.z - k[1] + 5) * u); else { pin = () => hold(t); if (!got) { got = 1; sfx('itemNew|pickup'); } } fish.rotation.set(u < 1 ? -1.2 + 2 * u : 0, Math.PI / 2 + .3 * S(t * 26) * (u < 1 ? 1 : .6), .35 * S(t * 31)); } },
-      { s: 1.9, hero: true, from: [c[0] - 1.9, g(...c) + .75, c[1] + 2.6], to: [c[0] - 2.1, g(...c) + .8, c[1] + 2.4], at: [f[0] - .8, y + .85, f[1]], begin() { drop(thief); thief = make('fishThief', ...c); turn(thief, yawTo(c, f)); sfx('cardTick', { pitch: .8 }); foes.W.bits.spray('dust', c[0], .1, c[1], 8, ['#f2d9a4', '#e0bd84'], { speed: 2.2, up: 2.4, size: .4, life: .6, pull: 1 }); }, run(t, _, dt) { if (!thief) return; const p = thief.g.position; if (t < .75) { pin = () => hold(t); arms({ RA: [-.18, .12, 1], RF: [.12, .55, 1], LA: [.2, .05, 1], LF: [-.12, .5, 1] }); walkCrab(thief, f[0] - .75, f[1] + .1, 4, dt); thief.hop = 0; } else if (t < 1.15) { const u = (t - .75) / .4; thief.hop = S(u * Math.PI) * 1.05; if (u > .5) { if (!got || got < 2) { got = 2; sfx('hurt', { volume: .5, pitch: 1.6 }); sfx('swing', { pitch: 1.6 }); } pin = null; carry(t); arms({ RA: [-.5, .3, .8], RF: [-.5, .7, .4], LA: [.5, .2, .9], LF: [.5, .6, .4] }); } else pin = () => hold(t); } else { thief.hop = 0; turn(thief, yawTo([p.x, p.z], AT.run[0])); walkCrab(thief, ...AT.run[0], 5.2, dt); carry(t); arms({ RA: [-.2, 0, 1], RF: [0, .3, 1] }); } } },
-    ], () => { pin = null; arms(null); arm(true); if (!thief) { drop(thief); thief = make('fishThief', ...c); } flee(); view(thief.g.position.x, thief.g.position.z); done('fish'); });
+      shot(0, { from: at(-2.9, 2.0, -2.7), to: at(-2.75, 1.95, -2.45), at: at(.35, .95, 2.4) }),
+      shot(1, { from: at(-2.45, 1.2, 1.35), to: at(-1.95, 1.15, 1.10), at: at(.05, 1.12, .16), atTo: at(.05, 1.16, .05) }),
+      shot(2, { from: at(2.25, 1.15, 2.75), to: at(2.0, 1.2, 2.3), at: at(.40, 1.28, -.45), atTo: at(.40, 1.36, -.45) }),
+      shot(3, { from: at(-3.05, 1.45, 1.25), to: at(-2.75, 1.4, .95), at: at(.02, .98, -.40), atTo: at(.10, 1.05, -.42), begin() { drop(thief); thief = make('fishThief', ...c); turn(thief, yawTo(c, to)); sfx('cardTick', { pitch: .8 }); } }),
+    ], () => { pin = null; acting.stop(); stuff.bow(); stuff.cast(null); arm(true); if (!thief) thief = make('fishThief', ...c); put(f[0] + .35, f[1] - .45); flee(); face(thief.g.position.x, thief.g.position.z); view(thief.g.position.x, thief.g.position.z); done('fish'); });
   }
-  const hold = t => { const a = heroHand('RH').clone(), b = heroHand('LH'); stuff.fish.position.set((a.x + b.x) / 2, (a.y + b.y) / 2 + .05, (a.z + b.z) / 2); stuff.fish.rotation.set(0, player.rotation.y + Math.PI / 2, .06 * S(t * 9)); };
   const carry = () => { if (!thief) return; const p = thief.g.position, f = stuff.fish; f.visible = true; f.position.set(p.x + S(thief.face) * .10, .58 + (thief.hop || 0) + .04 * S(clock * 17), p.z + C(thief.face) * .12); f.rotation.set(0, thief.face + Math.PI / 2, .18 * S(clock * 15)); };
   function flee() { free(thief); thief.hop = 0; stuff.fish.visible = true; for (let i = 0; i < 3; i++) thief.mdl?.play?.(thief, 0); const f = foes.live.get(thief); if (f) { f.route = AT.run; f.leg = 0; foes.W.go(f, 'flee'); } else pauseT = .01; }
 
@@ -109,7 +131,7 @@ export function createDayOne({ env, land, H, lift, root, views, air, sea, foes, 
   // ---------- one step begins. first = the game was just opened here: everything has to stand as this step wants it ----------
   function enter(s, first) {
     step = s; t = 0; again = .35; told = ''; who.mute = true; who.stays = s === 'claw' || s === 'back'; who.unnamed = !from(s, 'crab'); arm(from(s, 'claw') && !from(s, 'sit')); const near = first || film.on;
-    if (first) { later = []; film.stop(); pin = null; drop(crab); drop(thief); crab = thief = null; seat = false; cam = null; stuff.fish.visible = false; stuff.cast(null); fly.root.userData.here = false; barrel.on = false; eyes('gone'); posed(player, null, 5); }
+    if (first) { later = []; film.stop(); pin = null; drop(crab); drop(thief); crab = thief = null; seat = false; cam = null; acting.stop(); stuff.bow(); stuff.fish.visible = false; stuff.cast(null); fly.root.userData.here = false; barrel.on = false; eyes('gone'); posed(player, null, 5); }
     const light = from(s, 'dark') ? 2 : from(s, 'sit') ? 1.7 : from(s, 'back') ? 1.45 : from(s, 'thief') ? 1 : from(s, 'fish') ? .55 : 0; night.pace = from(s, 'back') ? 14 : 22; if (first) night.set(light); else night.want = light; night.fire = from(s, 'back') ? 1 : .6;
     if (!from(s, 'crab')) her('lie', AT.her, AT.herFace, first);
     else if (s === 'crab') { her('sand', AT.her, who.face, first); crabComes(); }
@@ -145,7 +167,7 @@ export function createDayOne({ env, land, H, lift, root, views, air, sea, foes, 
       if (step === 'face') yield b(AT.barrel, BUTTONS.face, wash, 2.5); else if (step === 'top' && lift.heroY > F() + AT.over) yield b(AT.top, BUTTONS.top, sees, 4.5); else if (step === 'sword') yield b(AT.sword, BUTTONS.sword, takeSword, 3); else if (step === 'fish') yield b(AT.rod, BUTTONS.fish, fishing, 3); else if (step === 'sit') yield b(AT.sit, BUTTONS.sit, () => sitDown(), 3.6);
     },
     update(dt) {
-      clock += dt; t += dt; kid.before(); fig?.before(); if (pauseT && live(thief) && foes.live.get(thief)) { pauseT = 0; flee(); } barrel.update(dt); film.update(dt); stage.update(dt); for (const l of later.slice()) if ((l.t -= dt) <= 0) { later.splice(later.indexOf(l), 1); l.f(); }
+      clock += dt; t += dt; kid.before(); acting.before(); fig?.before(); if (pauseT && live(thief) && foes.live.get(thief)) { pauseT = 0; flee(); } barrel.update(dt); film.update(dt); stage.update(dt); for (const l of later.slice()) if ((l.t -= dt) <= 0) { later.splice(later.indexOf(l), 1); l.f(); }
       if (step === 'back') cam = town?.quests?.talking ? herAtFire : null;
       if (cam && !film.on) { const q = cam.drift ? cam.drift * S(clock * .23) : 0; views.drive(lookFrom([cam.from[0] + q, cam.from[2]], cam.from[1], [cam.at[0], cam.at[2]], cam.at[1]), 0); camOn = true; player.visible = !win; st.frozen = Math.max(st.frozen || 0, .15); st.target = null; } else if (camOn && !film.on) { camOn = false; views.drive(null); player.visible = true; }
       if (!hero || hero !== env.hero()) return; const r = rec(); if (fresh) { if (!town?.quests || !foes.ready() || !foes.W.I || !me.ready()) return; fresh = false; enter(r.step, true); } if (!step) return; if (r && !r.out && r.step !== step) enter(r.step, false); else if (r?.out) { step = null; return; }
@@ -153,6 +175,7 @@ export function createDayOne({ env, land, H, lift, root, views, air, sea, foes, 
       const talking = !!town?.quests?.talking, open = !coverUp() && !titleHolds() && G.running; if (!film.on && !win && open && step === 'wake' && t > .4 && !has('up')) { if (!bobbing) { bobbing = true; wake(); } }
       const comes = step === 'won' && t < 5 && Math.hypot(kid.root.position.x - who.at[0], kid.root.position.z - who.at[1]) > .25;
       if (TOLD.has(step) && open && !talking && !film.on && !comes && (again -= dt) < 0 && !(step === 'claw' && st.jump)) tell(QUEST.steps[step].talk);
+      if (step === 'fish' && !film.on && !has('fish')) stuff.cast(floats(), .55);          // the line is out already: the pole fishes by itself
       if (step === 'her') { if (talking) { if (kid.mode === 'lie') { her('sand'); kid.eyes = player; } const l = town.quests.talk.state; if (l && l.line >= 2) who.unnamed = false; } }
       for (const e of [crab, thief]) if (live(e) && e.staged) { e.lift = e.hop || 0; e.mdl?.play?.(e, dt); }
       if (live(crab) && crab.staged && !film.on && ['arm', 'sword', 'claw'].includes(step)) { const u = clock * .55, a = AT.crab.sand, w = [a[0] - .8 + 1.7 * S(u), a[1] - 2.6 + .7 * C(u * 1.7)]; walkCrab(crab, ...w, 1.4, talking ? 0 : dt); turn(crab, yawTo([crab.g.position.x, crab.g.position.z], step === 'claw' ? [P.x, P.z] : AT.wait)); kid.eyes = step === 'claw' ? player : crab.g; }
@@ -161,7 +184,7 @@ export function createDayOne({ env, land, H, lift, root, views, air, sea, foes, 
       if (seat) { const [x, z] = AT.his; P.x = x; P.z = z; player.rotation.y = HIS; const e = step === 'eat'; arms(e ? { RA: [-.10, -.30, 1], RF: [.10, .22, 1], LA: [.24, -.9, .35], LF: [-.2, -.35, .9] } : { RA: [-.14, -.74, .66], RF: [.40, -.10, .9], LA: [.14, -.74, .66], LF: [-.40, -.10, .9] }); if (e) { stuff.fish.visible = true; stuff.fish.scale.setScalar(1.25); pin = () => { const h = heroHand('RH'); stuff.fish.position.set(h.x, h.y + .10, h.z); stuff.fish.rotation.set(0, player.rotation.y + 1.2, 0); }; } else { pin = null; stuff.fish.visible = false; } if (camp?.fire) camp.fire.level = from(step, 'dark') ? .55 : 1; night.fire = from(step, 'dark') ? .62 : 1; } else stuff.fish.scale.setScalar(1.7);
       if (talking) { const s = town.quests.talk.state; kid.talking = !!s?.speaking && town.quests.book.scenes.get(s.scene)?.lines[s.n]?.who === 'minnow'; if (seat) kid.eyes = step === 'promise' && s?.scene === 'd1.promise' && s.speaking ? offshore : player; } else kid.talking = false;
     },
-    frame(_, dt) { if (seat) posed(player, 'floor', dt); fig?.after(dt); pin?.(); if (hero && step === null) kid.eyes = Math.hypot(P.x - kid.root.position.x, P.z - kid.root.position.z) < 6 ? player : null; kid.after(dt); night.frame(dt); mark(dt); },
+    frame(_, dt) { if (seat) posed(player, 'floor', dt); fig?.after(dt); acting.after(); pin?.(); if (hero && step === null) kid.eyes = Math.hypot(P.x - kid.root.position.x, P.z - kid.root.position.z) < 6 ? player : null; kid.after(dt); night.frame(dt); mark(dt); },
   };
   const offshore = new T.Vector3(-6, 1, 40); let camOn = false, fled = 0, fresh = false, pin = null;          // pin: what he holds goes to his hands when they have their place void camera; void V; void top; void choose;
   globalThis.tfDay = me; return me;

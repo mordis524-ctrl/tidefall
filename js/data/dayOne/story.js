@@ -27,7 +27,7 @@ export const AT = {
   wait: [14.2, 50.8],                                       // where she goes while he fights
   wreck: { at: [-2.4, 55.2], yaw: .62, size: 1.3 }, sword: [.9, 53.4],
   crab: { sea: [17.5, 67.5], sand: [15.4, 60.4] },
-  rod: [24.6, 57.4], fishing: [24.2, 58.4], hook: [27.2, 68.5], thief: [21.6, 57.6],
+  rod: [24.6, 57.4], fishing: [24.6, 56.86], hook: [25.5, 64.9], thief: [21.5, 57.5],          // fishing: made in Blender for exactly this place (tools/blender-heroes/film/fishing.py), rod and he move together
   run: [[17, 52.4], [9, 47.4], [0, 48.4], [-8, 47], [-16.5, 46.6], [-23, 50.6], [-30, 51.6]],          // the way the thief takes along the beach
   fire: [-8.8, -1.6], hers: [-10.15, .95], his: [-7.35, .95], sit: [-7.2, 1.2],          // the cook spot, where the two sit
   door: [-.6, -2.6], morning: [-6.4, 1.6],
