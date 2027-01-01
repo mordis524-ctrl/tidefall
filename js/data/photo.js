@@ -36,6 +36,13 @@ export const PLACES = {
     { name: 'Napwater', at: [-88, 6, 82], to: [-118, 2, 36] }, { name: 'Spillover Falls', at: [58, 5, 10], to: [58, 6, -24] }, { name: 'The Eyebrow', at: [108, 6, 72], to: [124, 8, 44] }, { name: 'The Shelves', at: [168, 8, 26], to: [110, 4, -50] },
     { name: 'The end of the world', at: [14, 8, -172], to: [10, 0, -400] }, { name: 'The whole land', at: [0, 120, 190], to: [0, 0, -20], true: true },
   ] },
+  // the fire island, off in the game (`fireIsland`). True heights: its top lies 250 m over the sea
+  fireIsland: { name: 'The fire island', spots: true, sights: [
+    { name: 'The great wave over Crafter’s Town', at: [60, 264, -130], to: [-20, 290, -200], true: true }, { name: 'The square of Volcano’s Way', at: [0, 255, 246], to: [0, 262, 180], true: true }, { name: 'Into the reverse volcano', at: [0, 262, 138], to: [14, 90, -30], true: true },
+    { name: 'From the floor of the volcano', at: [-14, 20, 26], to: [60, 110, 0], true: true }, { name: 'The river of lava', at: [150, 268, -20], to: [214, 258, -90], true: true }, { name: 'The hot pools', at: [-140, 272, 60], to: [-230, 256, 4], true: true },
+    { name: 'The hall in the glass', at: [-90, 295, -192], to: [-106, 297, -178], true: true, under: true }, { name: 'The whole island', at: [-420, 330, 330], to: [0, 215, 0], true: true },
+  ] },
+  fireFoot: { name: 'The fire island, from the sea', spots: true, sights: [{ name: 'The pillar', at: [60, 8, 420], to: [0, 120, 0], true: true }, { name: 'The landing', at: [22, 9, 340], to: [0, 6, 300], true: true }] },
   drownedKeep: { name: 'The Drowned Keep', sights: [] },
 };
 export const ROOM_BOSSES = { table: 'The Captain’s Table (the Drowned Captain)', end: 'The Toll House (the Tollkeeper)' };          // the Keep's two boss rooms
