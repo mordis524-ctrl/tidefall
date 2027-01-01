@@ -71,11 +71,11 @@ def raise_seat(B, clips, height):
 SWING = dict(ahead=(.40, 15), behind=(.45, 6), side=.8, sits=(42, 72), flat=.66, over=1, knee=6, wide=7, bends=(18, 40), thick=.1, hip=.02)
 class Dressed(Body):
     """a body whose skirt hangs and lies as the game lets it"""
-    def __init__(self, path): super().__init__(path); self.skirted = 'x_skirt_f' in self.names; self.cloth = np.array([m.startswith('x_skirt_') for m in self.main])
+    def __init__(self, path): super().__init__(path); self.skirted = 'x_skirt_f' in self.names; self.cloth = np.array([m.startswith('x_') for m in self.main]) if self.skirted or sum(n.startswith('x_') for n in self.names) > 20 else np.zeros(len(self.main), bool)          # a long skirt gives way by itself
     def skin(self, W, P, cloth=True):
         if self.skirted and cloth: W, P = dict(W), dict(P); self.skirt(W, P)
         return super().skin(W, P)
-    def low(self, W, h): v = super().skin(W, self.places(W, h)); return v[~self.cloth, 1].min() if self.skirted else v[:, 1].min()          # his lowest skin. A skirt may touch the ground, it doesn't carry her
+    def low(self, W, h): v = super().skin(W, self.places(W, h)); return v[~self.cloth, 1].min()          # his lowest skin. A skirt may touch the ground, it doesn't carry her
     def skirt(self, W, P):
         S = SWING; f = r = lap = 0.; both = 180.; out = []; deg = lambda a, b: np.degrees(np.arctan2(a, b))
         for s, m in (('Left', 1), ('Right', -1)):

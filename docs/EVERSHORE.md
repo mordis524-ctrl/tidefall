@@ -47,10 +47,10 @@ Halfstorm in one piece, with a real saved hero: pier and opening, the island, th
 - **Story mistake, not fixed:** in `hw.tess` she says she hid in the coal bin and they never got her, but in the attack the Hauler pulls her off the wall. To be rewritten with him.
 
 ## The three days ARE in the demo (the owner, Jan 1, 2027, 2:23 pm)
-He feels they are close, goal Sunday, Jan 3. This beats the section below and every "not needed for the demo". The order and who waits for whom: message board in docs/ONE_WORLD.md. `threeDays` goes on once it has the new script. Then the lines in js/data/quests/hoist/demo.js have to change again: Wendell brings Nolan and Minnow to Halfstorm. New lines need his yes.
+He feels they are close, goal Sunday, Jan 3. This beats the section below and every "not needed for the demo". The order and who waits for whom: message board in docs/ONE_WORLD.md. **Day one is in and on since Jan 1 (`threeDays`).** With day three the lines in js/data/quests/hoist/demo.js have to change again (`wendellBrings`): Wendell brings Nolan and Minnow to Halfstorm. New lines need his yes.
 
 ## OLD: no island story in the demo (the owner, Dec 31, 6:55 pm)
-- **His word:** the storyline doesn't have to be in the demo, it is for the launch. Minnow isn't needed in the demo at all. `threeDays` stays off, and **day one gets thought through again from zero, nothing in it is sacred** ("do not be afraid to cut or rewrite the whole entire thing"). Every scene has to answer: would it really happen like that?
+- **Out of date since Jan 1: the three days ARE in the demo now.** His word before: the storyline doesn't have to be in the demo, it is for the launch. Minnow isn't needed in the demo at all. `threeDays` stays off, and **day one gets thought through again from zero, nothing in it is sacred** ("do not be afraid to cut or rewrite the whole entire thing"). Every scene has to answer: would it really happen like that?
 - **Old Wendell stays in Hoist and one can talk to him,** on purpose: whoever plays the full story later thinks "oh, that's the fisherman from the village" and thinks no more about him. He needs a body of his own in the cast's look (docs/CAST_LOOK.md), not now.
 - **Lines that are different in the demo:** js/data/quests/hoist/demo.js. He takes the boat himself, so nobody found him. The full story's lines are untouched.
 - **Found while reading every line:** all mended on Dec 31, see "His answers" below.
@@ -86,7 +86,7 @@ His words: "I don't want to just recolor the boss warnings, I actually want to m
 Made for the owner, he asked for it. Take a line out when it is done.
 **Must:**
 1. Souls in his new way: two at a time, called and not following, the soul board, memories. Nell first. Stonewords come out with it. **Done, Dec 31:** Nell, three memories in the Keep, stonewords out. The second soul waits for the big demo.
-2. Nolan's island: the beauty outside is done and on (`islandBeauty`, his yes, Dec 30). Left: the three days (day one is built, off, `threeDays`. **Not needed for the demo**, the owner, Dec 30, 11:29 pm: it stays off, gets fixed on the side). The way from the title to it and from it to Halfstorm is built (`homeStart`, on since Dec 30).
+2. Nolan's island: the beauty outside is done and on (`islandBeauty`, his yes, Dec 30). Left: the three days (day one is on, `threeDays`; the crab fight of day two is built, `rockCrab`). The way from the title to it and from it to Halfstorm is built (`homeStart`, on since Dec 30).
 3. The demo's own copy and link (step 4 below).
 4. He plays all of it once from start to finish.
 

@@ -204,7 +204,7 @@ export function createQuests(o){
     const first=topic&&view(topic.scene);if(topic&&!p)call(topic.scene);p??=nearby(first?.lines.find(l=>nearby(l.who))?.who);p??=(o.people||[]).filter(x=>x.at&&here(x)&&dist(x)<5).sort((x,y)=>dist(x)-dist(y))[0]||null;with_=p;
     const opts=options(p);
     if(topic){
-      talk.open({...opts,land:book.quests.get(topic.quest)?.land||o.zone,ahead,scene:first,onChoose:i=>send({type:'choose',scene:talk.state.scene,choice:i}),onOver:()=>send({type:'over',scene:talk.state.scene})});
+      talk.open({...opts,...(book.scenes.get(topic.scene)?.stays?{onLeave:null}:{})/* THREEDAYS: nobody walks out of the middle of it */,land:book.quests.get(topic.quest)?.land||o.zone,ahead,scene:first,onChoose:i=>send({type:'choose',scene:talk.state.scene,choice:i}),onOver:()=>send({type:'over',scene:talk.state.scene})});
       return;
     }
     const m=meanwhile(book,hero,p.id),l=m?null:o.tells?.(p)/* TOWNS: what they have heard about you */||lineFor(lines,hero,p.id,now()),text=m||l?.text,shop=sells(p);
@@ -330,6 +330,8 @@ export function createQuests(o){
       {lens.projectionMatrix.copy(camera.projectionMatrix);lens.projectionMatrixInverse.copy(camera.projectionMatrixInverse);lens.position.copy(cam);lens.lookAt(look);lens.updateMatrixWorld();lensOn=true;}
       return true;
     },
+    // THREEDAYS: the picture was taken by somebody else's camera (js/evershore/dayOne/): the name and the answers have to know where the faces are in it
+    shot(cam){lens.copy(cam);lens.updateMatrixWorld();lensOn=true;},
     state(){const q=tracked();return {talk:talk.state,tracked:q&&{id:q.id,...record(hero,q.id)},quests:hero.quests,rep:hero.rep,guilds:hero.guilds,lights:Object.fromEntries([...lights].map(([id,l])=>[id,l.kind])),fighting,journal:journal.on};},
     // TOWNS: something to read (the story rope in a tavern): the storyteller says it line by line, nothing in a quest moves
     tale(list){if(talk.on||!list.length)return;with_=null;talk.open({...options(null),scene:{id:null,lines:list.map(text=>({who:null,text})),choices:[]},onOver:()=>{stop();refresh();}});},

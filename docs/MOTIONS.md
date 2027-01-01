@@ -63,6 +63,6 @@ Without skin, 30 pictures a second, .fbx. A line in tools/films/motions.json (`l
 - Terrified: his hands touch his face and each other here and there. Kneel: his left thumb touches the other hand for a moment.
 - The end of Nell's rope stands up a little when she sits. Some white shirt shows through her jacket when she bends far over.
 - **A villager's skirt doesn't know the ground yet:** kneeling, sleeping and getting up it hangs through the floor. For those scenes take somebody in trousers (Joan, Tess) or mend `skirt` in js/packs/people.js first.
-- **Minnow on the ground:** lying on her back her dress falls open, so she has no Mixamo Sleep or GetUp. Her own `sleep` is fine.
+- **Minnow on the ground:** lying flat on her back her dress can fall open. Day one plays Sleep and GetUp out of a file of its own (minnow.glb), the other five are in minnow_more.glb.
 - Bending far over, a skirt still swings out wide. Villagers turn on the spot with small steps, one sees it is a turn and not a walk. Somebody mending a net has no net in his hands.
 - Nell's water cape isn't on the page.

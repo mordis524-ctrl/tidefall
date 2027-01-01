@@ -12,7 +12,7 @@ import { handsOf } from '../looks/handPose.js';
 import { usualName } from '../data/boneNames.js';
 
 const BODIES = { nell: { file: SOUL_BODIES.nell.file, moves: './assets/films/motions/nell.glb', def: SOUL_BODIES.nell },
-  nolan: { moves: './assets/films/motions/nolan.glb', hero: 'heroNolan' }, minnow: { moves: './assets/films/motions/minnow.glb', minnow: true },
+  nolan: { moves: './assets/films/motions/nolan.glb', hero: 'heroNolan' }, minnow: { moves: './assets/films/motions/minnow_more.glb', minnow: true },
   townsman: { folk: ['townsman2', 6] }, townswoman: { folk: ['townswoman', 11] }, pants: { folk: ['townswoman', 12] }, wendell: { folk: ['wendell', 0] } };          // folk: a villager out of js/packs/people.js, his file is found through js/data/townMotions.js          // a hero comes as the game dresses him: paint, hair and collar (motions-test.html adds the switches to the link)
 // a hero's body, the way js/looks/castShow.js stands him up
 async function heroBody(key) {
