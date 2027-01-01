@@ -19,12 +19,13 @@ export function createThings({ scene, root, H, acting }) {
   let left = 2; const W = AT.wreck, wreck = new T.Group(); wreck.position.set(W.at[0], H.groundAt(...W.at) - .16, W.at[1]); wreck.rotation.y = W.yaw; wreck.scale.setScalar(W.size); wreck.name = 'nl:wreck'; root.add(wreck);
   gltfLoader.loadAsync('assets/models/blender/newvale/raidBeach.glb').then(g => { g.scene.updateMatrixWorld(true); g.scene.traverse(o => { if (o.isMesh && /^Wreck_/.test(o.name)) wreck.add(own(new T.Mesh(unpack(o), toonOf(o.material)), 'nl:' + o.name)); }); }).catch(e => console.warn('day one, wreck:', e.message)).finally(() => { left--; });
   // the rod: ChatGPT's, in its boot in the sand, bowed to the sea. The boot stands still, the pole leans and bends (js/evershore/dayOne/acting.js says how far). The little weight on its string is gone: the real line hangs there
-  const rod = new T.Group(), [rx, rz] = AT.rod; rod.position.set(rx, H.groundAt(rx, rz) - .06, rz); rod.name = 'nl:dayRod'; root.add(rod); const tip = new T.Vector3(0, 2.38, .46), lean = new T.Group(), BOW = 1.06/* above this height, from where it turns, it bends */; rod.add(lean); const held = new T.Group(); held.name = 'nl:rodHeld'; held.visible = false; root.add(held);          // held: the rod out of its stand, for the film body (js/films/rodParts.js). No scene uses it yet
+  const rod = new T.Group(), [rx, rz] = AT.rod; rod.position.set(rx, H.groundAt(rx, rz) - .06, rz); rod.name = 'nl:dayRod'; root.add(rod); const tip = new T.Vector3(0, 2.38, .46), lean = new T.Group(), BOW = 1.06/* above this height, from where it turns, it bends */; rod.add(lean); const held = new T.Group(); held.name = 'nl:rodHeld'; held.visible = false; root.add(held);          // held: the rod out of its stand, for the film body (js/films/rodParts.js, the long fishing in fishing.js)
+  const straightTip = new T.Vector3(), bentTip = new T.Vector3(); let pole = null, straight = null, was = 0;
   let long = null, rest = null, bent = 0, end = null;
   loadNorth().then(async P => {
     while (!acting.ready()) await new Promise(r => setTimeout(r, 30)); const g = P.shape('FishingRod').clone().applyMatrix4(new T.Matrix4().makeRotationY(-Math.PI / 2)), I = g.index.array, d = acting.data, boot = new Set(d?.boot), gone = new Set(d?.gone), a = [], b = []; for (let i = 0; i < I.length; i += 3) { const t = [I[i], I[i + 1], I[i + 2]]; if (!t.some(v => gone.has(v))) (t.some(v => boot.has(v)) ? a : b).push(...t); }
     const still = g.clone(); still.setIndex(a); rod.add(own(new T.Mesh(still, P.paint), 'nl:rodBoot')); const at = d?.pivot || [0, 0, 0]; lean.position.set(...at); g.setIndex(b); g.translate(-at[0], -at[1], -at[2]); long = own(new T.Mesh(g, P.paint), 'nl:rod'); long.frustumCulled = false; lean.add(long); rest = g.attributes.position.clone();
-    const R = splitRod(P.shape('FishingRod')), h = own(new T.Mesh(R.rod, P.paint), 'nl:rod:held'); h.frustumCulled = false; held.add(h); held.userData.tip = R.tip;
+    const R = splitRod(P.shape('FishingRod')), h = own(new T.Mesh(R.rod, P.paint), 'nl:rod:held'); h.frustumCulled = false; held.add(h); pole = h.geometry.attributes.position; straight = pole.array.slice(); straightTip.copy(R.tip); bentTip.copy(R.tip);
     let best = -9; for (const i of b) if (rest.getY(i) > best) { best = rest.getY(i); end = i; }
   }).catch(e => console.warn('day one, rod:', e.message)).finally(() => { left--; });
   function bow(turn = 0, bend = 0) {
@@ -34,8 +35,12 @@ export function createThings({ scene, root, H, acting }) {
   const N = 18, line = new T.Line(new T.BufferGeometry().setAttribute('position', new T.BufferAttribute(new Float32Array(N * 3), 3)), new T.LineBasicMaterial({ color: '#fff8e6', transparent: true, opacity: .8 })); line.frustumCulled = false; line.userData.painted = true; line.name = 'nl:line'; line.visible = false; root.add(line);
   const float = new T.Group(); for (const [y, r, c] of [[.06, .085, '#e8503a'], [-.03, .08, '#fff6e2']]) { const m = own(new T.Mesh(new T.SphereGeometry(r, 14, 10), toonOf(new T.MeshStandardMaterial({ color: c }))), 'nl:float'); m.position.y = y; float.add(m); } float.visible = false; float.scale.setScalar(1.9); root.add(float);
   const fish = makeFish(); scene.add(fish); const a = new T.Vector3();
-  return { wreck, rod, held, lift(v) { held.visible = v; lean.visible = !v; }, float, line, fish, bow, ready: () => !left,
+  return { wreck, rod, held, lift(v) { held.visible = v; lean.visible = !v; float.scale.setScalar(v ? 1 : 1.9); },
+    // the rod in his hands gives way, 1 = as far as it goes: nothing at his hands, most at its tip      tipAt(v) = where the line leaves it, true heights
+    bend(k) { if (!pole || Math.abs(k - was) < .002) return; was = k; const L = straightTip.y, by = y => Math.max(0, y / L) ** 2.1 * k * .78; for (let i = 0; i < pole.count; i++) { const y = straight[i * 3 + 1], d = by(y); pole.setXYZ(i, straight[i * 3] + d, y - d * Math.abs(k) * .42, straight[i * 3 + 2]); } pole.needsUpdate = true; const d = by(L); bentTip.set(straightTip.x + d, L - d * Math.abs(k) * .42, 0); },
+    tipAt: v => v.copy(bentTip).applyQuaternion(held.quaternion).add(held.position),
+    float, line, fish, bow, ready: () => !left,
     // from the tip of the rod to [x, y, z] (true heights), or away
-    cast(to, slack = 1, bob = true) { line.visible = !!to; float.visible = !!to && bob; if (!to) return; a.copy(tip).add(rod.position); const p = line.geometry.attributes.position; for (let i = 0; i < N; i++) { const k = i / (N - 1); p.setXYZ(i, a.x + (to[0] - a.x) * k, a.y + (to[1] - a.y) * k - slack * 4 * k * (1 - k), a.z + (to[2] - a.z) * k); } p.needsUpdate = true; float.position.set(...to); } };
+    cast(to, slack = 1, bob = true, by = null) { line.visible = !!to; float.visible = !!to && bob; if (!to) return; if (by) a.copy(by); else a.copy(tip).add(rod.position); const p = line.geometry.attributes.position; for (let i = 0; i < N; i++) { const k = i / (N - 1); p.setXYZ(i, a.x + (to[0] - a.x) * k, a.y + (to[1] - a.y) * k - slack * 4 * k * (1 - k), a.z + (to[2] - a.z) * k); } p.needsUpdate = true; float.position.set(...to); } };
 }
 void S; void C;

@@ -2,6 +2,14 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2026-12-31 (night) - Claude (Opus 5.6): a second, longer film of the fishing, `&film=long` (`threeDays` stays OFF). He picks one of the two
+- **Two chats built the same scene in the same hour.** The short one (8 s, entry below) plays as before, nothing of it is changed. This one only with `&film=long`.
+- **New:** 15 seconds, nine cameras. He has the rod in his hands, casts, waits, fights the fish, catches it, holds it over his head, the crab jumps and takes it. His eyes, lids, mouth, brows and fingers move. docs/FILMS.md. 0 Meshy credits.
+- **Checked by script:** picture by picture, dyed colors, skipping, the whole day, ad blockers, built late 0; after the merge both films once more. **Not checked:** real FPS, sounds by ear, a person.
+- **My score, alone: 8.8.** Weak: the fish is a simple shape, the crab's claw doesn't close on it.
+- **For the short one:** its float sits at `land.water`, but the open sea lies at height 0, so it is under water.
+- **Next:** his pick (docs/TEST_LINKS.md), then the other film goes. Then Minnow the same way.
+
 ## 2026-12-31 (evening) - Claude (Opus 5.6): the fishing scene of day one, made in Blender, on main, still OFF (`threeDays`)
 - **The owner, 5:50 pm:** the Meshy motion looked terrible, do it in Blender, and look at the scene first. So: one move of 7.9 seconds by hand, both hands on the pole, the fish in his arms, the crab jumps for it. No credits. docs/NORTHLAND.md "The fishing is DONE in a new way".
 - **New files:** js/evershore/dayOne/acting.js, assets/models/open/nolan_fishing.json, tools/blender-heroes/film/fishing.py, tools/evershore/filmBody.mjs. Changed: `fishing()` in index.js, the rod in things.js, two places in story.js.
@@ -280,20 +288,4 @@
 - **Checked by script:** running, jumping, dodging, hitting (hair in the collar 4.2 cm at worst, was 3.8), the grip of two weapons, dyes, Minnow at her fire, built too late 4 as before, no errors.
 - **Not checked:** a person, real FPS, cutscenes.
 - **Also:** a Google Flow prompt for one plain townsman is with the owner, Nell's picture as the style photo. Next: his picture, then the body.
-
-## 2026-12-29 (night) - Claude (Opus 5.6): everything that waited for his yes is on in the demo, and seven of ChatGPT's swords can be found
-- **His word, 5:41 pm:** "turn everything on that we have waiting for approval". On in the demo (`ASKED` in js/data/evershore.js): `newCaptain`, `nolan`, `swordHold`, `softCliffs`. `cleanFalls` is on wherever the camera is behind the hero.
-- **Swords:** js/data/firstSwords.js, rule `firstSword` in js/stones/weaponDrops.js. Once per hero, certain: Tess's First (village safe), Drillhead (Brasscap), Moon Antler (Mistralune), The Carving Knife (Captain), Unpaid Toll (Tollkeeper), Struck Twice (chest behind the waterfall), Stolen Morning (north chest). `hero.swords` remembers. In the lands they go right into the Bag, so none gets lost. Three wait for the Dandledown.
-- **Left off on purpose:** `soulDemo` (his new soul plan replaces it), the townsman (doesn't match Nolan), Nolan's island (no way there from the demo yet).
-- **Checked by script:** the demo from title to thank-you with all of it on, no errors. The Keep's two swords, the one at the village and the north chest's were really handed out; Brasscap's, Mistralune's and the waterfall chest's go the same way, not played.
-- **Not checked:** a person, a controller, real FPS. `softCliffs` went on without his number: if it runs badly, set it to false in `ASKED`.
-- **Next:** docs/EVERSHORE.md, "Left before the demo".
-
-## 2026-12-29 (7 pm) - Claude (Opus 5.6): steep banks can be walked, and the clean landings are on in the demo
-- **His playtest:** he stood in front of a slant one couldn't get up (Halfstorm, the bank between the castle road and the boar camp [84, -16]). His yes, 5:58 pm, to both.
-- **Banks (`banks`, on):** any rise over 42 degrees was a wall. Now a short, steep bank (up to 64 degrees, ground around it differs by at most 3.8 m) is walked up, a little slower. Real cliffs and drawn rock stay shut. js/land/heights.js `BANK`, js/openCamera/index.js `uphill`. Halfstorm, the home island, the Dandledown. Not Hoist, not Redmoon. Off: `&old=banks`.
-- **`cleanFalls` is on in the demo** (`ASKED` in js/data/evershore.js). Elsewhere still off.
-- **Checked by script:** that bank up, down and across, also with the demo's switches; 150 newly opened banks, 0 stuck; 260 jumps, 0 stuck, 0 old pulls; checks of all three lands good; demo, Keep and Dandledown load.
-- **Known:** the WALK test of tools/open/homeIsland.mjs breaks off since `lightRoom` is live there (H.walk without a walker in js/land/tunnels.js). With `MORE='&old=lightRoom'` it runs, all good.
-- **Next:** his walk (top of docs/TEST_LINKS.md).
 

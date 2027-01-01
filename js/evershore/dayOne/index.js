@@ -10,6 +10,7 @@ import { storyFight } from '../../places/calm.js'; import { makeButterfly } from
 import { up as coverUp } from '../../ui/loading.js'; import { holds as titleHolds } from '../../zoneTitle/zoneTitle.js'; import { menuOpen } from '../../menus.js';
 import { createStage, lookFrom } from '../../land/newvale/raid/stage.js';
 import { createBarrel, colorWindow } from './barrel.js'; import { createMinnow } from './minnow.js'; import { createThings } from './things.js'; import { createFilm } from './film.js'; import { createNight } from './night.js'; import { createFigure } from './figure.js'; import { createActing } from './acting.js';
+const LONG = new URLSearchParams(location.search).get('film') === 'long', { createFishing } = LONG ? await import('./fishing.js') : {};          // two films of the fishing, the owner picks one: fishing() below (8 s) or, with &film=long, fishing.js (15 s). The other one goes
 
 const S = Math.sin, C = Math.cos, D = Math.PI / 180, ID = DAY.id, ORDER = Object.keys(QUEST.steps), from = (s, x) => ORDER.indexOf(s) >= ORDER.indexOf(x), soft = k => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); };
 const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = new URL('../../../css/dayOne.css', import.meta.url).href; document.head.append(css);
@@ -89,7 +90,9 @@ export function createDayOne({ env, land, H, lift, root, views, air, sea, foes, 
   // he catches a fish. His body, the pole and the fish in his arms: one move of 7.9 seconds made in Blender (acting.js). `now` is its clock, the camera cuts where it likes
   const CUT = [0, 1.12, 3.42, 5.6, 7.9], BITE = 1.10, LOOSE = 3.42, f3 = new T.Vector3(), t3 = new T.Quaternion(), spin = new T.Quaternion(), UPX = new T.Vector3(1, 0, 0);
   const floats = (pull = 0) => [AT.hook[0] + .05 * S(clock * .8), land.water + .05 + .035 * S(clock * 2.3) - pull, AT.hook[1]];
+  const catchIt = LONG && createFishing({ player, heroModel: { get body() { return model()?.body; }, get modelKey() { return model()?.modelKey; } }, film, stuff, sfx, lift, ground: g, water: () => 0/* the open sea lies at height 0. land.water is the bottom of the streams */, put, turn, make: (x, z) => { drop(thief); return thief = make('fishThief', x, z); }, carry: () => carry(), spray: (...a) => foes.W.bits.spray(...a) });
   function fishing() {
+    if (catchIt) { arm(false); catchIt.play(() => { pin = null; arms(null); arm(true); if (!live(thief)) { drop(thief); thief = make('fishThief', ...AT.thief); } flee(); view(thief.g.position.x, thief.g.position.z); done('fish'); }); return; }
     const f = AT.fishing, y = g(...f), c = AT.thief, fish = stuff.fish, to = [f[0] - .18, f[1] - .42]; put(...f); player.rotation.y = 0; arm(false); arms(null); fish.scale.setScalar(1.7); fish.visible = false; const heard = new Set(), once = (k, t, at, run) => { if (t >= at && !heard.has(k)) { heard.add(k); run(); } };
     const splash = (k, n) => { const w = floats(); foes.W.bits.spray('dust', w[0], w[1] - lift.base, w[2], n, ['#ffffff', '#d6f6f4', '#9fe3e0'], { speed: 1.6 * k, up: 3.2 * k, size: .34, life: .7, pull: 5 }); };
     const play = now => {
@@ -150,7 +153,7 @@ export function createDayOne({ env, land, H, lift, root, views, air, sea, foes, 
 
   const me = {
     who, kid, film, night, barrel, stuff, get step() { return step; }, get crab() { return crab; }, get thief() { return thief; }, get cam() { return cam; }, get window() { return win; }, still: () => seat || !!win || film.on, guests: new Map([['minnow', kid]]), quest: QUEST, scenes: SCENES,
-    town(t) { town = t; }, ready: () => stuff.ready() && kid.ready(), waiting: () => !me.ready(),
+    town(t) { town = t; }, ready: () => stuff.ready() && kid.ready() && (!catchIt || catchIt.ready()), waiting: () => !me.ready(),
     // a hero who has not been through this day yet begins it (or goes on). false = the day is over, or this is no hero of the demo
     begin(h) {
       hero = null; step = null; if (G.quickHero && !test) return false; questState(h); if (h.story.done['dayOne.over'] || h.quests[ID]?.out) { hero = h; me.rest(); return false; }
@@ -184,7 +187,7 @@ export function createDayOne({ env, land, H, lift, root, views, air, sea, foes, 
       if (seat) { const [x, z] = AT.his; P.x = x; P.z = z; player.rotation.y = HIS; const e = step === 'eat'; arms(e ? { RA: [-.10, -.30, 1], RF: [.10, .22, 1], LA: [.24, -.9, .35], LF: [-.2, -.35, .9] } : { RA: [-.14, -.74, .66], RF: [.40, -.10, .9], LA: [.14, -.74, .66], LF: [-.40, -.10, .9] }); if (e) { stuff.fish.visible = true; stuff.fish.scale.setScalar(1.25); pin = () => { const h = heroHand('RH'); stuff.fish.position.set(h.x, h.y + .10, h.z); stuff.fish.rotation.set(0, player.rotation.y + 1.2, 0); }; } else { pin = null; stuff.fish.visible = false; } if (camp?.fire) camp.fire.level = from(step, 'dark') ? .55 : 1; night.fire = from(step, 'dark') ? .62 : 1; } else stuff.fish.scale.setScalar(1.7);
       if (talking) { const s = town.quests.talk.state; kid.talking = !!s?.speaking && town.quests.book.scenes.get(s.scene)?.lines[s.n]?.who === 'minnow'; if (seat) kid.eyes = step === 'promise' && s?.scene === 'd1.promise' && s.speaking ? offshore : player; } else kid.talking = false;
     },
-    frame(_, dt) { if (seat) posed(player, 'floor', dt); fig?.after(dt); acting.after(); pin?.(); if (hero && step === null) kid.eyes = Math.hypot(P.x - kid.root.position.x, P.z - kid.root.position.z) < 6 ? player : null; kid.after(dt); night.frame(dt); mark(dt); },
+    frame(_, dt) { if (seat) posed(player, 'floor', dt); fig?.after(dt); acting.after(); pin?.(); if (catchIt) catchIt.frame(dt); if (hero && step === null) kid.eyes = Math.hypot(P.x - kid.root.position.x, P.z - kid.root.position.z) < 6 ? player : null; kid.after(dt); night.frame(dt); mark(dt); },
   };
   const offshore = new T.Vector3(-6, 1, 40); let camOn = false, fled = 0, fresh = false, pin = null;          // pin: what he holds goes to his hands when they have their place void camera; void V; void top; void choose;
   globalThis.tfDay = me; return me;

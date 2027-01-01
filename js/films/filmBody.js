@@ -20,7 +20,7 @@ export function createFilmBody({ player, heroModel }) {
   }
   const put = (L, i, k, f, out) => { a.fromArray(L, (i * bones.length + k) * 4).normalize(); b.fromArray(L, (Math.min(now.n - 1, i + 1) * bones.length + k) * 4).normalize(); return out.copy(a).slerp(b, f); };
   const me = {
-    get on() { return on; }, get body() { return body; }, get face() { return face; }, get bones() { return all; }, ready: name => (load(name), make() && !!load(name)), get long() { return now ? (now.n - 1) / now.fps : 0; }, clip: load,
+    get on() { return on; }, get nobody() { return !!heroModel.body && !FACES[heroModel.modelKey]; }/* this hero has no film face: no film */, get body() { return body; }, get face() { return face; }, get bones() { return all; }, ready: name => (load(name), make() && !!load(name)), get long() { return now ? (now.n - 1) / now.fps : 0; }, clip: load, forget(n) { clips.delete(n); },
     begin(name) { if (!me.ready(name)) return false; now = load(name); bones = now.bones.map(n => all[n]); on = true; body.visible = true; me.at(0); return true; },
     // he is hidden as long as the film runs. Every picture, because the game shows him again
     at(s) {

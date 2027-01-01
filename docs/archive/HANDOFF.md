@@ -2,6 +2,22 @@
 
 Search this file, never read it whole. Newest on top.
 
+## 2026-12-29 (night) - Claude (Opus 5.6): everything that waited for his yes is on in the demo, and seven of ChatGPT's swords can be found
+- **His word, 5:41 pm:** "turn everything on that we have waiting for approval". On in the demo (`ASKED` in js/data/evershore.js): `newCaptain`, `nolan`, `swordHold`, `softCliffs`. `cleanFalls` is on wherever the camera is behind the hero.
+- **Swords:** js/data/firstSwords.js, rule `firstSword` in js/stones/weaponDrops.js. Once per hero, certain: Tess's First (village safe), Drillhead (Brasscap), Moon Antler (Mistralune), The Carving Knife (Captain), Unpaid Toll (Tollkeeper), Struck Twice (chest behind the waterfall), Stolen Morning (north chest). `hero.swords` remembers. In the lands they go right into the Bag, so none gets lost. Three wait for the Dandledown.
+- **Left off on purpose:** `soulDemo` (his new soul plan replaces it), the townsman (doesn't match Nolan), Nolan's island (no way there from the demo yet).
+- **Checked by script:** the demo from title to thank-you with all of it on, no errors. The Keep's two swords, the one at the village and the north chest's were really handed out; Brasscap's, Mistralune's and the waterfall chest's go the same way, not played.
+- **Not checked:** a person, a controller, real FPS. `softCliffs` went on without his number: if it runs badly, set it to false in `ASKED`.
+- **Next:** docs/EVERSHORE.md, "Left before the demo".
+
+## 2026-12-29 (7 pm) - Claude (Opus 5.6): steep banks can be walked, and the clean landings are on in the demo
+- **His playtest:** he stood in front of a slant one couldn't get up (Halfstorm, the bank between the castle road and the boar camp [84, -16]). His yes, 5:58 pm, to both.
+- **Banks (`banks`, on):** any rise over 42 degrees was a wall. Now a short, steep bank (up to 64 degrees, ground around it differs by at most 3.8 m) is walked up, a little slower. Real cliffs and drawn rock stay shut. js/land/heights.js `BANK`, js/openCamera/index.js `uphill`. Halfstorm, the home island, the Dandledown. Not Hoist, not Redmoon. Off: `&old=banks`.
+- **`cleanFalls` is on in the demo** (`ASKED` in js/data/evershore.js). Elsewhere still off.
+- **Checked by script:** that bank up, down and across, also with the demo's switches; 150 newly opened banks, 0 stuck; 260 jumps, 0 stuck, 0 old pulls; checks of all three lands good; demo, Keep and Dandledown load.
+- **Known:** the WALK test of tools/open/homeIsland.mjs breaks off since `lightRoom` is live there (H.walk without a walker in js/land/tunnels.js). With `MORE='&old=lightRoom'` it runs, all good.
+- **Next:** his walk (top of docs/TEST_LINKS.md).
+
 ## 2026-12-29 (evening) - Claude (Opus 5.6): Glassmaw, the volcanic crocodile, model and moves done, NOT in the game (test page only)
 - **New:** assets/models/blender/bosses/glassmaw.glb (39,756 triangles, 2.8 MB, 40 bones), page glassmaw-test.html, code js/boss/glassmaw/testPage.js. ChatGPT's second sculpt, then on the owner's go: thicker legs and chest, higher off the ground, bigger spikes, purple back, softer glow, new bite and new death. How: tools/atelier/glassmaw/README.md.
 - **Moves:** Idle, Walk (0.86 m a second at his own size), Attack1 bite (2 s, the jaws shut at 0.9 s, he lunges 0.7 m), Attack2 tail swipe (hits at about 1.1 s, splinters fly), Attack3 crystal slam (lands at 1.05 s, ten crystals come out of the ground), Hit, Hidden, Entrance (roar at about 2.3 s), Death (5 s, his fire goes out from 2.7 s: the page does that, not the file).
