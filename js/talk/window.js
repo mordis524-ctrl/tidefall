@@ -1,19 +1,39 @@
-// TALKING TO SOMEONE, without a box (switch `newTalk`, the owner, Dec 31). Big clean words near the bottom, a soft dark behind them, the name in gold, Nolan's answers on the right.
-// A whole line is there at once. A recorded line plays alone; a line without a recording makes one soft sound (js/talk/soft.js). Nobody mumbles.
-// The same `createTalk` as js/quests/talk.js, its top says what open(), show() and the rest take. `side` and `others` are not used here: the answers are always on the right.
-// Versions and numbers: js/data/talkLook.js. What lights up an answer: light.js. Layout and type: css/talk.css.
-import { TALK_LOOKS, TALK_NOW as NOW } from '../data/talkLook.js';
-import { badge } from '../quests/talk.js';
+// TALKING TO SOMEONE. One window for the whole game, without a box (the owner's pick, Dec 31, 11:50 pm: "Wet Brush"). Big clean words near the bottom, dark ink washed behind them, the name in gold under
+// whoever speaks, Nolan's answers on the right, a stroke of sea color under the one he is on. A whole line is there at once. A recorded line plays alone; a line without a recording makes one soft sound.
+//   const talk=createTalk();
+//   talk.open({
+//     scene,                          what sceneFor() gives (js/quests/rules.js): {lines, choices}
+//     who(id) -> {name, job, color, voice, spot()->[x,y] on the window or null},       id 'hero' and null (the storyteller) too
+//     land:'redmoon',                 where to look for recorded lines (js/quests/recorded.js); ahead(scene id) -> ids of the talks that may follow
+//     onLine(id), onChoose(i), onOver(), onLeave() })      onLeave = he pressed Esc; leave it out where nobody may walk away
+//   talk.show(scene)                  the next scene of the same talk: the panel stays where it is
+//   talk.close(), talk.update(dt), talk.on
+// The answers are always on the right, so a camera of your own puts the people on the left half, faces above the lowest third.
+// Numbers: js/data/talkLook.js. Brush and ink: brush.js. The sound: soft.js. Layout and type: css/talk.css. Checks: tools/talk/.
+import { TALK_NOW as NOW } from '../data/talkLook.js';
+import { FACTIONS } from '../data/factions.js';
+import { GUILDS } from '../data/guilds.js';
+import { crest } from '../quests/crests.js';
 import { recorded } from '../quests/recorded.js';
 import { mouse } from '../ui/stillSigns.js';
+import { iconEl } from '../ui/icons.js';
 import { padIcon } from '../ui/padIcons.js';
 import { windowUnit as unit } from '../ui/size.js';
 import { lantern } from './lantern.js';
-import { createLight, ink } from './light.js';
+import { createBrush, ink } from './brush.js';
 import { soft } from './soft.js';
 
 if (typeof document !== 'undefined' && !document.querySelector('link[href*="css/talk.css"]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('../../css/talk.css', import.meta.url).href; document.head.append(l); }
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+const CLASS_ICON={warrior:'sword',rogue:'daggers',ranger:'bow',mage:'staff',summoner:'orb'};
+// The small badge on an answer that asks for something: a crest, a class sign, a coin.
+export function badge(ask){
+  if(!ask)return null;const s=el('span','qBadge');
+  const g=ask.kind==='guild'&&GUILDS[ask.id]||ask.kind==='faction'&&FACTIONS[ask.id];
+  if(g)s.innerHTML=crest(g.crest,g.colors);
+  else s.append(iconEl(ask.kind==='cls'?CLASS_ICON[ask.id]||'star':ask.kind==='gold'?'coin':'star'));
+  return s;
+}
 const again = (e, cls) => { e.classList.remove(cls); void e.offsetWidth; e.classList.add(cls); };
 // what he holds right now: the controller (js/controls/padRun.js says so), the keyboard or the mouse
 let last = 'keys', mx = 0, my = 0, moved = false; const hand = () => document.documentElement.classList.contains('padOn') ? 'pad' : last;
@@ -23,16 +43,16 @@ if (typeof addEventListener !== 'undefined') {
   addEventListener('pointermove', e => { if (!e.isTrusted || e.pointerType !== 'mouse') return; moved = e.clientX !== mx || e.clientY !== my; if (Math.hypot(e.clientX - mx, e.clientY - my) > 3) last = 'mouse'; mx = e.clientX; my = e.clientY; }, { capture: true, passive: true });
 }
 const SIGNS = {
-  pad: { go: () => padIcon('south'), back: () => padIcon('east'), sound: () => padIcon('north') },
-  keys: { go: () => '<kbd>Space</kbd>', back: () => '<kbd>Esc</kbd>', sound: () => '<kbd>V</kbd>' },
-  mouse: { go: () => mouse(0), back: () => '<kbd>Esc</kbd>', sound: () => '<kbd>V</kbd>' },
+  pad: { go: () => padIcon('south'), back: () => padIcon('east') },
+  keys: { go: () => '<kbd>Space</kbd>', back: () => '<kbd>Esc</kbd>' },
+  mouse: { go: () => mouse(0), back: () => '<kbd>Esc</kbd>' },
 };
 
 export function createTalk({ root = document.body } = {}) {
-  const V = TALK_LOOKS[NOW.look], box = el('section'), dark = el('div', 'tkDark'), night = el('div', 'tkNight'), behind = el('div', 'tkLight'), name = el('div', 'tkName'), line = el('p', 'tkLine'), list = el('div', 'tkAnswers'), signs = el('div', 'tkSigns'), heard = el('span', 'tkHeard');
-  box.id = 'qTalk'; box.className = 'newTalk look-' + NOW.look; box.hidden = true; box.setAttribute('aria-label', 'Conversation'); heard.setAttribute('aria-live', 'polite'); name.setAttribute('aria-hidden', 'true'); line.setAttribute('aria-hidden', 'true');
-  const test = NOW.testing ? el('div', 'tkTry') : null, pools = V.ink ? [document.createElement('canvas'), document.createElement('canvas')] : null; if (pools) { dark.append(pools[0]); night.append(pools[1]); }
-  box.append(dark, night, behind, name, line, list, signs, heard); if (test) box.append(test); root.append(box); const light = createLight(V.light, behind);
+  const box = el('section'), dark = el('div', 'qDark'), night = el('div', 'qNight'), behind = el('div', 'qLight'), name = el('div', 'qName'), line = el('p', 'qLine'), list = el('div', 'qAnswers'), signs = el('div', 'qSigns'), heard = el('span', 'qHeard');
+  box.id = 'qTalk'; box.hidden = true; box.setAttribute('aria-label', 'Conversation'); heard.setAttribute('aria-live', 'polite'); name.setAttribute('aria-hidden', 'true'); line.setAttribute('aria-hidden', 'true');
+  const pools = [document.createElement('canvas'), document.createElement('canvas')]; dark.append(pools[0]); night.append(pools[1]);
+  box.append(dark, night, behind, name, line, list, signs, heard); root.append(box); const light = createBrush(behind);
   let o = null, scene = null, at = 0, pages = [], page = 0, person = null, voice = null, turn = 0, out = 0, later = null, asking = 0, since = 0, talks = 0, on = -1, held = '', nameX = null, look = 0, poolKey = '';
 
   // ---- one line ----
@@ -70,12 +90,12 @@ export function createTalk({ root = document.body } = {}) {
   }
 
   // ---- the answers ----
-  function clear() { asking = 0; on = -1; list.replaceChildren(); list.className = 'tkAnswers'; box.classList.remove('asks'); light.to(null); held = ''; }
+  function clear() { asking = 0; on = -1; list.replaceChildren(); list.className = 'qAnswers'; box.classList.remove('asks'); light.to(null); held = ''; }
   function answers() {
     asking = 0; if (list.children.length) return; since = 0; box.classList.add('asks'); held = '';
     scene.choices.slice(0, 9).forEach((c, n) => {
-      const b = el('button', 'tkAnswer' + (c.open ? '' : ' shut')), words = el('span', 'tkWords'), mark = badge(c.ask); b.type = 'button'; b.style.setProperty('--n', n);
-      if (c.open && c.ask) words.append(el('em', 'tkTag', c.ask.tag)); words.append(c.text); if (!c.open) { words.append(el('small', 'tkWhy', c.why)); b.setAttribute('aria-disabled', 'true'); }
+      const b = el('button', 'qAnswer' + (c.open ? '' : ' shut')), words = el('span', 'qWords'), mark = badge(c.ask); b.type = 'button'; b.style.setProperty('--n', n);
+      if (c.open && c.ask) words.append(el('em', 'qTag', c.ask.tag)); words.append(c.text); if (!c.open) { words.append(el('small', 'qWhy', c.why)); b.setAttribute('aria-disabled', 'true'); }
       if (c.counts && c.open) words.append(lantern()); if (mark) b.append(mark); b.append(words); 
       b.onclick = () => pick(n); b.onfocus = () => choose(n); b.onpointerenter = e => { if (e.pointerType !== 'mouse') choose(n); }; b.onpointermove = () => { if (moved && on !== n) choose(n); }; list.append(b);
     });
@@ -100,28 +120,28 @@ export function createTalk({ root = document.body } = {}) {
     for (const [w, low] of [[wide, false], [wide, true], [Math.max(430 * u, Math.min(wide, right - edge)), false], [Math.max(430 * u, Math.min(wide, right - edge)), true]]) { const f = fit(right - w, w, low); if (!best || f.hits < best.hits) best = f; if (!best.hits) break; }
     const k = [best.x, best.y, best.w].map(Math.round).join(); list.style.width = best.w + 'px'; if (k === held) return; held = k; list.style.left = best.x + 'px'; list.style.top = best.y + 'px'; if (!first && on >= 0) light.to(rect(list.children[on]), !scene.choices[on].open);
   }
-  // The brush version writes the name under whoever speaks; the other two keep one place (css/talk.css).
+  // The name stands under whoever speaks.
   function stand(dt = 0) {
-    name.style.top = line.offsetTop - name.offsetHeight + 'px'; if (V.name !== 'speaker' || name.hidden) return;
+    name.style.top = line.offsetTop - name.offsetHeight + 'px'; if (name.hidden) return;
     const u = unit(), s = person?.spot?.(), from = line.offsetLeft, to = from + line.offsetWidth * .62 - name.offsetWidth, want = inside(s) ? Math.max(from, Math.min(to, s[0] - name.offsetWidth / 2)) : from;
     nameX = nameX === null || !dt ? want : Math.abs(want - nameX) < 3 * u ? nameX : nameX + (want - nameX) * (1 - Math.exp(-dt * 4)); name.style.left = nameX + 'px';
   }
-  function pool() { if (!pools) return; const k = innerWidth + 'x' + innerHeight; if (k === poolKey) return; poolKey = k; ink(pools[0], innerWidth, innerHeight * .58, 'foot'); ink(pools[1], innerWidth * .66, innerHeight, 'night'); }
+  function pool() { const k = innerWidth + 'x' + innerHeight; if (k === poolKey) return; poolKey = k; ink(pools[0], innerWidth, innerHeight * .58, 'foot'); ink(pools[1], innerWidth * .66, innerHeight, 'night'); }
   pool();                                                                 // painted while the place still loads, never in the middle of the game
   let signKey = '';
   function tell() {
-    const h = hand(), asks = list.children.length > 0, k = [h, asks, !!o.onLeave, soft.id, h === 'pad' && padIcon('south')].join(); if (k === signKey) return; signKey = k; const S = SIGNS[h], row = (s, t) => `<span>${s}${t}</span>`;
-    signs.innerHTML = row(S.go(), asks ? 'Choose' : 'Go on') + (o.onLeave ? row(S.back(), 'Leave') : ''); if (test) test.innerHTML = `${S.sound()}<span>Sound ${soft.place} of ${soft.count}: ${soft.name}</span>`;
+    const h = hand(), asks = list.children.length > 0, k = [h, asks, !!o.onLeave, h === 'pad' && padIcon('south')].join(); if (k === signKey) return; signKey = k; const S = SIGNS[h], row = (s, t) => `<span>${s}${t}</span>`;
+    signs.innerHTML = row(S.go(), asks ? 'Choose' : 'Go on') + (o.onLeave ? row(S.back(), 'Leave') : '');
   }
 
   // ---- hands ----
   for (const e of ['pointerdown', 'mousedown']) box.addEventListener(e, x => x.stopPropagation());
-  box.addEventListener('click', e => { e.stopPropagation(); if (test?.contains(e.target)) soft.next(); else if (!e.target.closest('.tkAnswer')) next(); }); box.addEventListener('contextmenu', e => { e.preventDefault(); e.stopPropagation(); });
+  box.addEventListener('click', e => { e.stopPropagation(); if (!e.target.closest('.qAnswer')) next(); }); box.addEventListener('contextmenu', e => { e.preventDefault(); e.stopPropagation(); });
   const go = by => { const n = list.children.length; if (!n) return; const to = ((on < 0 ? by > 0 ? -1 : 0 : on) + by + n) % n; list.children[to].focus({ preventScroll: true }); choose(to); };
   const keys = e => {
     if (!o || e.ctrlKey || e.metaKey || e.altKey) return; e.stopImmediatePropagation(); const n = /^(Digit|Numpad)([1-9])$/.exec(e.code)?.[2]; if (/^F\d/.test(e.code)) return; e.preventDefault();
     if (e.code === 'ArrowDown' || e.code === 'KeyS' || e.code === 'Tab' && !e.shiftKey) return go(1); if (e.code === 'ArrowUp' || e.code === 'KeyW' || e.code === 'Tab') return go(-1); if (e.repeat) return;
-    if (e.code === 'Escape') { if (o.onLeave && !out) o.onLeave(); return; } if (test && e.code === 'KeyV') return soft.next();
+    if (e.code === 'Escape') { if (o.onLeave && !out) o.onLeave(); return; }
     if (n) return list.children.length ? pick(n - 1) : next(); if (['Space', 'Enter', 'NumpadEnter', 'KeyX'].includes(e.code)) list.children.length ? pick(on) : next();
   };
   const resize = () => { if (!o) return; pool(); const asks = list.children.length, l = scene.lines[at]; if (l) { const p = page; pages = cut(l.text); page = Math.min(p, pages.length - 1); line.textContent = pages[page]; stand(); } held = ''; if (asks) place(); };
@@ -129,7 +149,7 @@ export function createTalk({ root = document.body } = {}) {
 
   const api = {
     get on() { return !!o; },
-    get state() { return o ? { scene: scene.id, line: at, n: scene.lines[at]?.n ?? at, speaking: !!voice || since < talks, answers: [...list.children].map(b => b.querySelector('.tkWords').textContent), side: 'right' } : null; },
+    get state() { return o ? { scene: scene.id, line: at, n: scene.lines[at]?.n ?? at, speaking: !!voice || since < talks, answers: [...list.children].map(b => b.querySelector('.qWords').textContent), side: 'right' } : null; },
     open(opts) { o = opts; later = null; out = 0; signKey = ''; box.hidden = false; pool(); document.documentElement.classList.add('qTalking'); requestAnimationFrame(() => box.classList.add('on')); api.show(opts.scene); },
     show(s) { scene = s; at = 0; out = 0; later = null; say(); if (s.id && o) recorded.prepare(o.land, [s.id]).then(() => o && recorded.prepare(o.land, o.ahead?.(s.id) || [])); },
     close() { if (!o) return; o = null; turn++; voice?.stop(); voice = null; out = 0; asking = 0; box.classList.remove('on'); document.documentElement.classList.remove('qTalking'); setTimeout(() => { if (!o) { box.hidden = true; clear(); name.textContent = ''; } }, 260); },
@@ -139,7 +159,7 @@ export function createTalk({ root = document.body } = {}) {
     faces,
     update(dt) {
       if (!o) return; since += dt; if (out > 0 && (out -= dt) <= 0) { out = 0; const f = later; later = null; f?.(); if (!o) return; }
-      if (asking > 0 && (asking -= dt) <= 0) answers(); light.update(dt); stand(dt); if ((look -= dt) < 0) { look = .2; tell(); place(); }
+      if (asking > 0 && (asking -= dt) <= 0) answers(); stand(dt); if ((look -= dt) < 0) { look = .2; tell(); place(); }
     },
   };
   return api;

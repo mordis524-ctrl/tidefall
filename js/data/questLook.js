@@ -1,23 +1,13 @@
-// HOW THE QUEST SCREENS LOOK AND FEEL: every color and number the talk panel, the journal and the lights in the world draw with.
-// Code: js/quests/paint.js (the brush), talk.js, journal.js, guildPage.js, world.js. Layout and type: css/quests.css.
+// HOW THE QUEST SCREENS LOOK AND FEEL: every color and number the journal and the lights in the world draw with, the camera and the loudness of a talk.
+// The window of a talk: js/data/talkLook.js. Code: js/quests/paint.js (the brush), journal.js, guildPage.js, world.js. Layout and type: css/quests.css.
 // A land may bring its own `look`; people may bring `color` (the brush stroke behind their name).
 export const TALK={
-  // the panel is a piece of deep water, painted by hand: base = top left to bottom right, strokes = the brush, water = the tide along the bottom
+  // the journal is a piece of deep water, painted by hand: base = top left to bottom right, strokes = the brush, water = the tide along the bottom
   looks:{
     tide:{ink:'#07122e',rim:'#a8fff2',rimSoft:'#a8fff266',base:['#1f7688','#0f3a5f','#0a1a40'],strokes:['#2b98a0','#1b5f80','#123a6a','#16245a','#3fb6ae'],
-      water:['#17708acc','#1f93a0b8','#54d6cc66'],foam:'#e6fffa',mote:'#ffe9b0',name:'#d6426b'},
-    redmoon:{ink:'#150a24',rim:'#ffd9a0',rimSoft:'#ffd9a05c',base:['#6d2a56','#3c1a50','#1a0f38'],strokes:['#8f3560','#5c2560','#3a1c58','#261448','#b04a62'],
-      water:['#1d6f6acc','#2a9a86b0','#7af0c466'],foam:'#eafff2',mote:'#ffcf8a',name:'#c9482f',
-      answer:{base:['#5a2650','#36194a','#1d1138'],strokes:['#74305a','#48205a','#2a1746'],rim:'#f2c08c'}},
-    // the storyteller: the same water at night, no name
-    story:{ink:'#07122e',rim:'#c9c4ff',rimSoft:'#c9c4ff55',base:['#3d3a86','#241f62','#120f3c'],strokes:['#5450a4','#37327e','#272060','#1a1548','#6a62b4'],
-      water:['#2c2a78cc','#4a469cb0','#a49cf066'],foam:'#f0edff',mote:'#ffe9b0',name:'#6a5ac0'}
+      water:['#17708acc','#1f93a0b8','#54d6cc66'],foam:'#e6fffa',mote:'#ffe9b0',name:'#d6426b'}
   },
-  answer:{base:['#123d5c','#0c2a4c','#0a1c40'],strokes:['#1a5a72','#12406a','#0e2a58'],rim:'#8fe6de'},
-  chosen:{base:['#ff8f7a','#ec4a68','#b0245a'],strokes:['#ffab8c','#ff6f74','#d93a66','#a01f58'],rim:'#fff3ee'},
-  shut:{base:['#2a3456','#1f2848','#1a2140'],strokes:['#333f64','#28325a','#1e2748'],rim:'#7688ac'},
-  splash:7,calm:2.2,                    // how high the tide in the panel jumps with every syllable, and how it lies when nobody talks
-  voice:{volume:1.15,music:.5,wait:1.2},   // recorded lines: loudness next to the mumble, how much of the music stays (.5 = 6 dB less), longest wait for a file in seconds
+  voice:{volume:1.15,music:.5,wait:1.2},   // recorded lines: loudness, how much of the music stays (.5 = 6 dB less), longest wait for a file in seconds
   // the camera while people talk (world.js `view`): share of the usual distance, how low it comes, how far the two stand off the middle (share of the window)
   view:{back:.47,low:.46,aside:.165,ease:3.2},
   giant:{back:1.15,low:.42,near:.42}                         // the same for somebody as tall as a house; near: how close to him the camera looks (0 the hero, 1 him)

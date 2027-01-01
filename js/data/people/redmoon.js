@@ -1,6 +1,6 @@
 // THE PEOPLE OF THE REDMOON COAST, for everything written so far. How they talk is described in docs/design/redmoon-stories.md.
 // at = where they stand. spots = [{when, at, face}], the first that fits wins, else `at` (they get around). face = radians, 0 looks at the camera.
-// look = a body from js/models.js with dyes (js/data/dyes.js), or a creature. voice = numbers as in js/data/voices.js.
+// look = a body from js/models.js with dyes (js/data/dyes.js), or a creature. voice = old numbers, nothing uses them any more.
 // lines = what they say when no quest needs them. Picked by js/story/facts.js: once = one time only, weight = goes first.
 import {AT} from '../quests/redmoon/places.js';
 const by=(p,x,z)=>[p[0]+x,p[1]+z];   // beside a spot, so people move along when it does

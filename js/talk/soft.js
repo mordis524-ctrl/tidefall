@@ -1,11 +1,10 @@
 // THE ONE SOFT SOUND OF A CONVERSATION: when he picks an answer, and once when a line appears that nobody has recorded. Made in code, no bells, no chimes.
-//   soft.play()           the chosen one, never twice within a blink        soft.next()   the next of the three (test links)
+//   soft.play()           never twice within a blink
 //   make(ctx, out, id)    writes one into any sound context, also for the check in tools/talk/check.mjs
 import { audioContext, getVolume, mixOut } from '../audio.js';
 import { SOFT } from '../data/talkLook.js';
 
-const ids = Object.keys(SOFT.list), KEY = 'tf_talk_sound'; let id = SOFT.first, last = -9; const airs = new WeakMap();
-try { const s = localStorage.getItem(KEY); if (ids.includes(s)) id = s; } catch { /* this visit only */ }
+let last = -9; const airs = new WeakMap();
 function air(c) { if (!airs.has(c)) { const b = c.createBuffer(1, c.sampleRate * .4, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; airs.set(c, b); } return airs.get(c); }
 function low(c, out, t, { f, to, slide, attack, fade, peak, type = 'sine' }) {
   const o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(to, t + slide);
@@ -25,11 +24,10 @@ const MAKE = {
 };
 export const make = (c, out, which, at = 0) => MAKE[which](c, out, at);
 export const soft = {
-  get id() { return id; }, get name() { return SOFT.list[id]; }, get place() { return ids.indexOf(id) + 1; }, count: ids.length, heard: 0,
+  heard: 0,
   play() {
     const now = performance.now() / 1000; if (now - last < .45) return; last = now; soft.heard++;      // a pick and the line that answers it are one press, so one sound
     const c = audioContext(), to = mixOut(); if (!c || !to || getVolume() <= 0) return;
-    const g = c.createGain(); g.gain.value = getVolume() * SOFT.volume; g.connect(to); make(c, g, id, c.currentTime + .005); setTimeout(() => g.disconnect(), 700);
+    const g = c.createGain(); g.gain.value = getVolume() * SOFT.volume; g.connect(to); make(c, g, SOFT.use, c.currentTime + .005); setTimeout(() => g.disconnect(), 700);
   },
-  next() { id = ids[(ids.indexOf(id) + 1) % ids.length]; try { localStorage.setItem(KEY, id); } catch { /* this visit only */ } last = -9; soft.play(); },
 };

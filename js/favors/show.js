@@ -11,8 +11,7 @@ import * as T from 'three';
 import { hemi, sun, sunDir } from '../core.js';
 import { graphics } from '../graphics/preferences.js';
 import { lookFor } from '../data/zoneLooks.js';
-import { speak } from '../talk/mumble.js';
-import { VOICES } from '../data/voices.js';
+import { soft } from '../talk/soft.js';
 import { PEOPLE } from '../data/people/redmoon.js';
 import { getVolume } from '../audio.js';
 import { loadPiece } from '../kit/stairwater.js';
@@ -20,8 +19,7 @@ import * as paint from './paint.js';
 import { person } from './people.js';
 import { play as sound } from './sounds.js';
 
-const HOLES = 8, folk = new Map(PEOPLE.map(p => [p.id, p])); let last = null;
-for (const p of PEOPLE) if (p.voice && !VOICES['favor.' + p.id]) VOICES['favor.' + p.id] = p.voice;
+const HOLES = 8, folk = new Map(PEOPLE.map(p => [p.id, p]));
 
 export function createStage(env) {
   paint.screenColors.value = lookFor(env.ZONE) || env.painted ? 1 : 0; const { scene, camera, player } = env, raise = env.raise || (() => 0), V = new T.Vector3();
@@ -45,9 +43,9 @@ export function createStage(env) {
   const layer = document.createElement('div'); layer.id = 'favorSay'; layer.setAttribute('aria-live', 'polite'); document.body.append(layer); const said = [];
   function say(K, text, { over = null, loud = false, small = false, seconds, voice, lift = .35, side = 0, note = false } = {}) {
     if (!text) return; if (text.length > 27) { const mid = text.length / 2; let cut = -1; for (let i = 0; i < text.length; i++) if (text[i] === ' ' && Math.abs(i - mid) - (/[.!?…]/.test(text[i - 1]) ? 7 : 0) < Math.abs(cut - mid) - (cut > 0 && /[.!?…]/.test(text[cut - 1]) ? 7 : 0)) cut = i; if (cut > 0) text = text.slice(0, cut) + '\n' + text.slice(cut + 1); }   // two even lines
-    const el = document.createElement('div'), inner = document.createElement('span'), rest = document.createElement('i'); el.className = 'fvSay' + (loud ? ' loud' : '') + (small ? ' small' : '') + (note ? ' note' : ''); el.style.setProperty('--card', K.F.colors.card); el.style.setProperty('--ink', K.F.colors.ink); el.style.setProperty('--edge', K.F.colors.edge); el.append(inner, rest); inner.textContent = text; layer.append(el);
+    const el = document.createElement('div'), inner = document.createElement('span'); el.className = 'fvSay' + (loud ? ' loud' : '') + (small ? ' small' : '') + (note ? ' note' : ''); el.style.setProperty('--card', K.F.colors.card); el.style.setProperty('--ink', K.F.colors.ink); el.style.setProperty('--edge', K.F.colors.edge); el.append(inner); inner.textContent = text; layer.append(el);
     const s = { el, K, over, side, lift, t: 0, long: seconds ?? Math.min(3.4, 1.5 + text.length * .034), x: 0, y: 0 }; said.push(s);
-    if (voice && !env.still) { try { last?.stop?.(); last = speak(text.replace(/…/g, ' '), 'favor.' + voice, { onLetters: n => { inner.textContent = text.slice(0, n); rest.textContent = text.slice(n); }, onDone: () => { inner.textContent = text; rest.textContent = ''; } }); } catch { inner.textContent = text; rest.textContent = ''; } }
+    if (voice && !env.still) soft.play();
     place(s); return s;
   }
   function place(s) {
@@ -106,7 +104,7 @@ export function createStage(env) {
       if (world.k > .004) { borrowed ??= { sc: sun.color.clone(), s: sun.intensity, hc: hemi.color.clone(), gc: hemi.groundColor.clone(), h: hemi.intensity, d: sunDir.clone() }; const B = borrowed, k = Math.min(1, world.k); col.set(world.color); sun.color.copy(B.sc).lerp(col, k); hemi.color.copy(B.hc).lerp(col, k * .8); hemi.groundColor.copy(B.gc).lerp(col, k * .55); sun.intensity = B.s * (1 + (world.power - 1) * k); hemi.intensity = B.h * (1 + (world.power - 1) * .8 * k); if (world.dir) sunDir.copy(B.d).lerp(V.set(...world.dir), k).normalize(); } else giveBack();
       for (let i = said.length - 1; i >= 0; i--) { const s = said[i]; s.t += dt; if (s.t >= s.long) { s.el.remove(); said.splice(i, 1); } else place(s); }
     },
-    clear() { quiet(); want = dim = 0; sheet.visible = false; giveBack(); if (cam.now !== 1) { cam.now = 1; camera.zoom = 1; camera.updateProjectionMatrix(); } last?.stop?.(); },
+    clear() { quiet(); want = dim = 0; sheet.visible = false; giveBack(); if (cam.now !== 1) { cam.now = 1; camera.zoom = 1; camera.updateProjectionMatrix(); } },
     warm(on) { sheet.visible = on; dimU.value = on ? .004 : 0; }, get muted() { return getVolume() <= 0; },
   };
 }

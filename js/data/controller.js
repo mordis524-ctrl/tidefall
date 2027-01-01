@@ -75,7 +75,7 @@ export const WINDOWS = [
   { root: '#favorPage', at: '.fvCard button', back: '.fvClose' },
   { root: '#fair:not([hidden])', at: '.body button', back: '.close' },
   { root: '#coopLobby', at: '#coHost, button', back: '#coBack' },
-  { root: 'html.qTalking #qTalk', talk: true, at: ':is(.qAnswer,.tkAnswer)', north: '.tkTry'/* NEWTALK: the other sound, only on the test links */, quiet: '.newTalk'/* makes its own one sound, nothing else is heard there */ },
+  { root: 'html.qTalking #qTalk', talk: true, at: '.qAnswer', quiet: '#qTalk'/* makes its own one sound, nothing else is heard there */ },
   { root: '#coop .coCard:not([hidden])', at: 'button' },
   { root: '#readyAsk.on', at: '.rdYes:not([hidden]), .rdNo' },
   { root: '#travelPanel.on', at: '.travelCard:not(:disabled)' },
@@ -95,7 +95,6 @@ export const WINDOWS = [
   { root: '#win', stay: true, shown: 'grid', at: '#winGo' },
   { root: '#dead', stay: true, shown: 'grid', at: '#again' },
   // these stand on the fight screen; the game goes on
-  { root: 'section[aria-label="Bellwake conversation"]:not([hidden])', soft: true },
   { root: '#towerBelt:not([hidden])', soft: true },
 ];
 // What can be walked to

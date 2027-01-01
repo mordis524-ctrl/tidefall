@@ -4,7 +4,7 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 The live game asks for the password first.
 
 ## The opening film in the game (Dec 31, near midnight), newest
-Switch `openingFilm`, off for everybody. The painted film with music, between New Hero and Nolan's island.
+**On in the demo since Jan 1, 12:31 am, his yes.** Switch `openingFilm`. The painted film with music, between New Hero and Nolan's island.
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|
 | **Click New Hero.** Hold Space (X on a controller) to skip, Esc pauses | https://mordis524-ctrl.github.io/tidefall/?evershore&new=openingFilm | 1. Her voice and the music: loud enough, too loud? 2. Does it start right away and never stop? 3. Is the loading screen after it all right? | | |
@@ -15,14 +15,13 @@ Switch `newChests`, off for everybody. Sculpted by ChatGPT, cleaned up by Claude
 |---|---|---|---|---|
 | **All three side by side.** X (the use button) opens and shuts them, as often as you like, no loot | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=6&new=evershore&noarrival&chestShow&spot=chests&fps | 1. Do they fit the world? 2. Are the sizes right beside Nolan? 3. Is the light inside strong enough? 4. FPS? | Traveler 9, Sunken 8.5, Grand 9 | |
 
-## Talking to people without a box, three versions (Dec 31, night), newest
-Switch `newTalk`, off everywhere until he picks one. Talk to **Joan on the harbor steps**, a few steps from where he starts. **V, or triangle, changes the soft sound** (the line at the top left, only on these links).
+## Talking to people: one window for the whole game (Jan 1, after midnight)
+On in the game and the demo, his pick: Dec 31, 11:27 pm "number 2 is my favorite", 11:50 pm "Sure, that works. Let's go." He named no sound, so it is the felt tap. To change it: `use` in js/data/talkLook.js.
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|
-| **1. Low Sun:** words in the middle, the answer lies in gold light on water | https://mordis524-ctrl.github.io/tidefall/?play&zone=hoist&lvl=6&new=nearAll,packHits,lowBlade,hoist,hoistPieces,nolan,castLook,newScreens,stillWater,freeSounds,newTalk&talkLook=sun&noarrival&spot=quay&at=hoist.welcome:keep,hoist.joan:see&hour=23 | 1. Which of the three? 2. Which sound? 3. Easy to read from the couch? 4. Is a face ever covered? | 8.5 | |
-| **2. Wet Brush:** dark ink, the name stands under whoever speaks, a stroke of sea color | https://mordis524-ctrl.github.io/tidefall/?play&zone=hoist&lvl=6&new=nearAll,packHits,lowBlade,hoist,hoistPieces,nolan,castLook,newScreens,stillWater,freeSounds,newTalk&talkLook=brush&noarrival&spot=quay&at=hoist.welcome:keep,hoist.joan:see&hour=23 | Same | 9 | Dec 31, 11:27 pm: "so far, number 2 is my favorite". Not picked yet |
-| **3. Night Beam:** it gets dark on the right, a lighthouse beam swings to the answer | https://mordis524-ctrl.github.io/tidefall/?play&zone=hoist&lvl=6&new=nearAll,packHits,lowBlade,hoist,hoistPieces,nolan,castLook,newScreens,stillWater,freeSounds,newTalk&talkLook=beam&noarrival&spot=quay&at=hoist.welcome:keep,hoist.joan:see&hour=23 | Same | 8.5 | |
-| **Recorded voices and a locked answer.** Talk to **Wendell**, right in front of him on the jetty in Hoist. A practice talk, only with this link | https://mordis524-ctrl.github.io/tidefall/?play&zone=hoist&lvl=6&new=nearAll,packHits,lowBlade,hoist,hoistPieces,nolan,castLook,newScreens,stillWater,freeSounds,newTalk&talkLook=brush&talkPractice&noarrival&spot=jetty&at=hoist.welcome:keep&hour=9 | 1. Only the voice, nothing on top? 2. Is it clear why the last answer is locked? | 9 | |
+| **The demo from the start** | https://mordis524-ctrl.github.io/tidefall/?evershore | Does every talk look right? | 9 by script and picture | |
+| **Joan on the harbor steps,** long lines and three answers | https://mordis524-ctrl.github.io/tidefall/?play&zone=hoist&lvl=6&new=evershore&noarrival&spot=quay&at=hoist.welcome:keep,hoist.joan:see&hour=23 | The same as in the test? | 9 | |
+| **Hank in his cell** | https://mordis524-ctrl.github.io/tidefall/?evershore | Play up to the Cells in the Keep | 8.5: both stand in the middle, a little far away | |
 
 ## Glassmaw's new body from Meshy, now with clear crystals (Dec 31, 10:25 pm), newest
 A test page of its own, he is not in the game. The old body is on the same page.

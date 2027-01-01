@@ -1,8 +1,8 @@
 // RECORDED VOICES for the talk screen. assets/audio/voices/<land>/lines.json: { "<scene id>.<line number>": [file, seconds] }, the number
-// is the line's place in the scene's `lines`, before anything is left out. No recording, no sound, or the Voices slider off = the mumble.
+// is the line's place in the scene's `lines`, before anything is left out. No recording, no sound, or the Voices slider off = one soft sound (js/talk/soft.js).
 //   recorded.prepare(land, sceneIds)    load the files of these talks, so nobody has to wait
 //   recorded.find(land, sceneId, line)  -> null, or a promise of a sound (null if it can't be loaded, or not in time)
-//   recorded.play(sound, text, {onLetters, onDone}) -> {skip, stop, done}, the same shape as speak() in js/talk/mumble.js
+//   recorded.play(sound, text, {onLetters, onDone}) -> {skip, stop, done}; onLetters = how far the voice is in the text
 import {audioContext,getVolume,mixOut} from '../audio.js';
 import {duckMusic} from '../music.js';
 import {voiceLevel} from '../talk/level.js';
@@ -31,7 +31,7 @@ export const recorded={
   find(land,scene,n,file=null){
     if(!wanted()||!audioContext()||!file&&!land)return null;
     const got=file?ready(file):listOf(land).then(l=>{const e=l[scene+'.'+n];return e?ready(land+'/'+e[0],e[1]):null;});
-    return Promise.race([got,new Promise(r=>setTimeout(()=>r(null),TALK.voice.wait*1000))]);                  // a slow line is mumbled instead
+    return Promise.race([got,new Promise(r=>setTimeout(()=>r(null),TALK.voice.wait*1000))]);                  // a slow line goes on without its voice
   },
   play(sound,text,{onLetters=()=>{},onDone=()=>{}}={}){
     const ctx=audioContext(),src=ctx.createBufferSource(),g=ctx.createGain(),t0=ctx.currentTime,w0=performance.now(),long=sound.seconds;let over=false,frame=0,dip=0;

@@ -5,7 +5,7 @@ import * as T from 'three';
 import { PLACES, MINNOW, WORDS, HINTS, CLASS_ORDER } from '../data/opening.js';
 import { CLASSES } from '../data/classes.js';
 import { lineOf, formOf } from '../data/classLines.js';
-import { createTalk } from '../quests/talk.js';
+import { createTalk } from '../talk/window.js';
 import { loadWeaponModel } from '../weapons.js';
 import { needModel, MODELS } from '../models.js';
 import { makeButterfly } from '../fx/butterflyLook.js';
@@ -33,7 +33,7 @@ export const wantsOpening = () => !byBoat && !Q.has('travel');
 
 export function createOpening(g) {
   const { scene, camera, renderer, player, G, st, heroModel, applyHero, restartRun, moveTo, groundY, circles, enemies, makeEnemy, sfx, burst, ringFx, poof, saveNow, gameCam } = g;
-  const canvas = renderer.domElement, talk = createTalk({ sfx }), group = new T.Group(); scene.add(group);
+  const canvas = renderer.domElement, talk = createTalk(), group = new T.Group(); scene.add(group);
   let S = null, sparks = null, pool = null, crab = null, fly = null, weapons = [], running = false, clickable = null, tick = null, hover = -1, chosen = -1, bob = 0, walkOn = 0, gray = 0, goalGray = 0, shownGray = -1;
   // ---------- Minnow ----------
   const kid = createMinnow({ group, G, groundY }), headAt = kid.headAt, stand = kid.stand, faceTo = kid.faceTo, kidTick = kid.update, girl = kid;
@@ -65,7 +65,7 @@ export function createOpening(g) {
   const px = p => { const v = p.clone().project(camera); return v.z > 1 ? null : [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; };
   const who = id => id === 'minnow' ? { id, name: MINNOW.name, color: MINNOW.color, voice: 'minnow', spot: () => px(headAt()) } : id === 'hero' ? { id, name: draft.name || 'You', color: '#8a5a2c', voice: 'hero' } : { voice: 'darkWater' };
   // one after the other in the talk window; answers = [[id, text], ...]: gives back the id
-  const speakAll = (lines, answers = null, side = 'right') => new Promise(done => { talk.open({ look: 'tide', side, who, scene: { id: null, lines: lines.map(l => typeof l === 'string' ? { who: null, text: l } : { who: l[0], text: l[1] }), choices: (answers || []).map(([id, text], i) => ({ i, text, open: true, ask: null, id })) }, onChoose: i => { talk.close(); done(answers[i][0]); }, onOver: () => { talk.close(); done(null); } }); });
+  const speakAll = (lines, answers = null, side = 'right') => new Promise(done => { talk.open({ who, scene: { id: null, lines: lines.map(l => typeof l === 'string' ? { who: null, text: l } : { who: l[0], text: l[1] }), choices: (answers || []).map(([id, text], i) => ({ i, text, open: true, ask: null, id })) }, onChoose: i => { talk.close(); done(answers[i][0]); }, onOver: () => { talk.close(); done(null); } }); });
   const call = (text, low) => S.say(MINNOW.name, text, 'minnow', low);
   const clicked = (at, r) => new Promise(done => { clickable = { at: at.map(p => V(...p)), r, done: () => { clickable = null; sfx('comboReady'); done(); } }; });
 

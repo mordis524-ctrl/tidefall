@@ -23,7 +23,6 @@ html body:not(#_):not(#__) #smith .smithKeys .cut{width:100%;margin:0;padding:7p
 .shopSockets i{width:17px;height:17px;border-radius:50%;box-sizing:border-box;border:2.5px solid #e8c98a;background:radial-gradient(circle at 60% 70%,#2f6bb0,#0b1f45 70%);box-shadow:0 1px 3px #000a}
 .shopSockets i.on{border-color:#fff1c4;background:radial-gradient(circle at 35% 30%,#fff 0 16%,var(--g) 48%,color-mix(in srgb,var(--g) 55%,#000));box-shadow:0 0 8px var(--g)}
 html body :is(#smith,#gambler) .itemArt .pips{display:none}
-.unsaid{opacity:.45}
 .shopNote{display:inline-block;padding:3px 26px;font:700 18px/1.3 Nunito;color:#ffe9b0;background:linear-gradient(90deg,#ffb84800,#ffb8484d 18%,#ffb8484d 82%,#ffb84800);animation:shopNote .5s cubic-bezier(.2,1.3,.4,1) both}
 :is(#smithLine,#gamblerLine){min-height:30px;margin:0!important}
 #smith .smithTop{display:grid;grid-template-columns:176px minmax(0,1fr);gap:16px;align-items:center;margin-bottom:10px}#smith .smithTop .smithLine{margin:8px 0 0}

@@ -13,8 +13,7 @@ import { sawStall } from '../smith/stallRules.js';   // LAND
 import { storyState } from '../story/facts.js';
 import { deedDone, hasNews, sawNews } from '../smith/smithRules.js';
 import { stoneTipHtml } from '../stones/stoneUi.js';
-import { speak } from '../talk/mumble.js';
-import { VOICES } from '../data/voices.js';
+import { soft } from '../talk/soft.js';
 import { G, IS_TOWN, PARAMS, hideTip, player, renderInv, recalc, saveNow, showTip, st, toast } from './index.js';
 
 // The screens change the hero's own lists, the same ones the game plays with.
@@ -27,9 +26,8 @@ export function openStall(person, stall, line) { keeper = { ...person, stall, he
 let last = -1;
 // what just happened takes the place of the shopkeeper's line for a while: never over a name, a card or a button
 function note(id, text) {
-  const line = $(id + 'Line'), p = document.createElement('b'); talk?.stop(); p.className = 'shopNote'; p.textContent = text; line.replaceChildren(p);
+  const line = $(id + 'Line'), p = document.createElement('b'); p.className = 'shopNote'; p.textContent = text; line.replaceChildren(p);
 }
-let talk = null;
 export function showShop(id) {
   if (keeper) { const s = $(id === 'stonecutter' ? 'stoneBack' : id + 'Back'); s.textContent = keeper.stall.back; $(id).querySelector('h2').textContent = keeper.name; if (id === 'stonecutter') return; }   // LAND
   const h = hero(), box = $(id + 'Body'), who = keeper || FOLK.find(f => f.id === id), ctx = {
@@ -40,11 +38,8 @@ export function showShop(id) {
     tip: { weapon: (it, e) => showTip(it, e, false), stone: (key, e) => { const t = $('tip'); t.innerHTML = stoneTipHtml(key); t.style.display = 'block'; t.style.left = Math.min(innerWidth - 330, e.clientX + 16) + 'px'; t.style.top = Math.min(innerHeight - 240, e.clientY + 12) + 'px'; }, hide: hideTip },
   };
   // one line, never the same twice in a row
-  const line = $(id + 'Line'); last = (last + 1 + Math.floor(Math.random() * (who.hello.length - 1))) % who.hello.length; const words = who.hello[last], said = document.createElement('span'), rest = document.createElement('span');
-  // the whole line can be read from the start; it lights up as it is spoken
-  rest.className = 'unsaid'; rest.textContent = words; line.replaceChildren(said, rest);
-  let voice = id; if (keeper) { voice = 'person:' + keeper.id; if (keeper.voice) VOICES[voice] = keeper.voice; else voice = 'anyone'; } else { const met = storyState(h).met; met[id] = (met[id] || 0) + 1; }   // LAND: people remember him in other lands
-  talk = speak(words, voice, { onLetters: n => { said.textContent = words.slice(0, n); rest.textContent = words.slice(n); } });
+  const line = $(id + 'Line'); last = (last + 1 + Math.floor(Math.random() * (who.hello.length - 1))) % who.hello.length; line.textContent = who.hello[last]; soft.play();
+  if (!keeper) { const met = storyState(h).met; met[id] = (met[id] || 0) + 1; }   // LAND: people remember him in other lands
   if (keeper?.stall.opens === 'wares') { renderStall(box, ctx, keeper.id); sawStall(h, keeper.id); return; }   // LAND
   if (keeper?.stall.opens === 'trade') { ctx.spent = n => G.fame?.count('spent', n); renderTrade(box, ctx, keeper.id, h.mornings || 0); return; }   // TOWNS: a store that buys and sells
   (id === 'smith' ? renderSmith : renderGambler)(box, ctx); sawNews(h, id);

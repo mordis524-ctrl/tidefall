@@ -32,8 +32,8 @@ body.opDeep #qTalk .qPanel{text-align:center;margin-top:calc(110*var(--u))}body.
 .opLid.up.half{transform:translateY(-34%)}.opLid.low.half{transform:translateY(34%)}
 .opSay{position:absolute;left:50%;top:calc(120*var(--u));transform:translate(-50%,calc(-14*var(--u)));opacity:0;transition:opacity .25s,transform .25s;text-align:center;width:min(92vw,max(560px,calc(1180*var(--u))))}
 .opSay.on{opacity:1;transform:translate(-50%,0)}.opSay.low{top:calc(100vh - 190*var(--u))}
-.opSay b{display:block;font:700 max(14px,calc(27*var(--u)))/1.1 Fraunces,Georgia,serif;color:#9ff0df}
-.opSay span{display:block;font:700 max(20px,calc(44*var(--u)))/1.16 Fraunces,Georgia,serif;text-wrap:balance}
+.opSay b{display:block;font:700 max(17px,calc(36*var(--u)))/1.15 Philosopher,Georgia,serif;color:#ffd45e}   /* the letters and the gold of every talk, css/talk.css */
+.opSay span{display:block;font:700 max(20px,calc(44*var(--u)))/1.16 Philosopher,Georgia,serif;text-wrap:balance}
 .opSay :is(b,span),.opHint{-webkit-text-stroke:calc(9*var(--u)) var(--ink);paint-order:stroke fill;stroke-linejoin:round;text-shadow:0 calc(4*var(--u)) calc(14*var(--u)) #0008}
 .opHint{position:absolute;left:50%;bottom:calc(236*var(--u));transform:translateX(-50%);font-size:max(18px,calc(40*var(--u)));color:#ffe9a8;opacity:0;transition:opacity .3s;white-space:nowrap;animation:opPulse 1.5s ease-in-out infinite alternate}
 .opHint.on{opacity:1}@keyframes opPulse{to{color:#fff}}

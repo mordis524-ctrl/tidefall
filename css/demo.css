@@ -1,5 +1,5 @@
 /* DEMO: the shout in a fight, the small "Talk to" sign over somebody, the closing page. --u as in css/quests.css */
-:is(#demoShout,#demoLook,#demoEnd){--u:min(calc(100vw/1920),calc(100vh/1080));--ink:#07122e;font-family:Nunito,system-ui,sans-serif;font-weight:800;box-sizing:border-box}
+:is(#demoShout,#demoEnd){--u:min(calc(100vw/1920),calc(100vh/1080));--ink:#07122e;font-family:Nunito,system-ui,sans-serif;font-weight:800;box-sizing:border-box}
 #demoShout{position:fixed;left:0;top:0;opacity:0;scale:.9;transition:opacity .2s,scale .25s cubic-bezier(.2,1.4,.4,1);z-index:9;pointer-events:none;text-align:center;max-width:min(620px,38vw);padding:calc(16*var(--u)) calc(30*var(--u)) calc(18*var(--u));border-radius:calc(26*var(--u));border:max(1.5px,calc(3*var(--u))) solid #a8fff2;outline:calc(5*var(--u)) solid var(--ink);background:linear-gradient(165deg,#1f7688f2,#0a1a40f7)}
 #demoShout.on{opacity:1;scale:1}
 #demoShout:after{content:'';position:absolute;width:calc(26*var(--u));height:calc(26*var(--u));background:#0f3050;border:solid #a8fff2;border-width:0 max(1.5px,calc(3*var(--u))) max(1.5px,calc(3*var(--u))) 0;rotate:45deg;display:none}
@@ -7,11 +7,9 @@
 #demoShout[data-tail=left]:after{display:block;left:calc(-15*var(--u));top:32%;rotate:135deg}#demoShout[data-tail=right]:after{display:block;right:calc(-15*var(--u));top:32%;rotate:-45deg}
 #demoShout b{display:block;font:700 max(13px,calc(24*var(--u)))/1.1 Fraunces,Georgia,serif;color:#ffe08a}
 #demoShout span{display:block;font:700 max(18px,calc(36*var(--u)))/1.16 Fraunces,Georgia,serif;color:#fff;text-wrap:balance}
-#demoLook{position:fixed;left:0;top:0;z-index:8;cursor:pointer;padding:calc(9*var(--u)) calc(24*var(--u));border-radius:calc(26*var(--u));border:max(1.5px,calc(2.5*var(--u))) solid #a8fff2;outline:calc(4*var(--u)) solid var(--ink);background:linear-gradient(#1f7688,#0a1a40);color:#f4fffd;font:800 max(14px,calc(25*var(--u)))/1.2 Nunito,sans-serif;white-space:nowrap}
-#demoLook[hidden]{display:none}#demoLook:hover{background:linear-gradient(#ff8f7a,#b0245a)}
-html.qTalking :is(#demoShout,#demoLook,#zoneTitle,#demoFound){opacity:0!important;pointer-events:none!important}
+html.qTalking :is(#demoShout,#talkAsk,#zoneTitle,#demoFound){opacity:0!important;pointer-events:none!important}
 /* ---------- the closing page: the hero on the night pond at the left, a cream place card, a sheet of deep water at the right ---------- */
-body.demoEnded :is(#bottom,#top,#tfMini,#toast,#bossBar,#banner,#qTrack,#qWho,#qMoment,#wave,#zoneTitle,#demoLook,#demoShout,#loot){opacity:0!important;pointer-events:none!important}
+body.demoEnded :is(#bottom,#top,#tfMini,#toast,#bossBar,#banner,#qTrack,#qWho,#qMoment,#wave,#zoneTitle,#talkAsk,#demoShout,#loot){opacity:0!important;pointer-events:none!important}
 #demoEnd{position:fixed;inset:0;z-index:40;color:#f4fffd;opacity:0;transition:opacity .5s;background:linear-gradient(90deg,#0000 38%,#07122e66 60%,#07122ecc)}
 #demoEnd.on{opacity:1}#demoEnd *{box-sizing:border-box}
 #demoEnd .deHero{position:absolute;left:calc(50vw - 900*var(--u));top:calc(50vh - 455*var(--u));width:calc(720*var(--u));height:calc(880*var(--u))}
