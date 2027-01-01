@@ -2,6 +2,14 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2027-01-01 (10:11 am) - Claude (Opus 5.6): pet battles are out, the old Redmoon is reference only
+- **The owner, 9:49 am:** pet battles completely out for now, maybe back later in a better system. **9:55 am:** Redmoon gets rebuilt from the ground up, "we're not going to go back to that version".
+- **Saved first:** the whole game as it was, branch `saved-redmoon-and-pet-battles` (62a65fd9).
+- **Cut:** js/battles, its data, sounds, css, bodies, tools and test page, Winnie with her mat and lines, the controller row. Saved heroes may still carry `petBattles`, nothing reads it.
+- **Redmoon:** not touched otherwise, still locked, the owner's key still opens it. Don't delete its files: about 30 others import from them.
+- **Checked by script:** old Redmoon loads and its people talk, Halfstorm as in the demo loads, Pip, Kip and the Raven follow the hero, 981 talks by tools/quests/check.mjs, no missing imports.
+- **Also:** the talk chat's message stood in the wrong part of docs/ONE_WORLD.md, now it is on the board.
+
 ## 2027-01-01 (2 am) - Claude (Opus 5.6): the fire island stands, shape and look, on main, OFF (`fireIsland`)
 - **The owner, midnight:** build it overnight like the Dandledown, free hand, 300,000 m², no story, no creatures. docs/FIREISLAND.md has his words, the map and the weak spots.
 - **New:** two zones. `fireFoot` = the landing in the sea, an elevator and a 1 km hike up a pillar. `fireIsland` = the top, 250 m up: two towns, a volcano one walks down into (its elevator is broken until he fixes it at the bottom), a river of lava that falls into it, a cave in the glass wave, four hidden places. No Glassmaw in it yet.
@@ -271,7 +279,3 @@
 - **On since his word, 3:37 pm:** he hasn't walked it yet, he looks at it when he plays the whole demo and says then what to fix. Back: `&old=homeStart`. tools/evershore/path.mjs goes through the island now (stages new and raid checked).
 - **Next:** the three days. The plan has his yes (Dec 30, 6:03 pm): docs/NORTHLAND.md, "Step 3". One day at a time, day one first, in a new chat. Souls after that, in a chat of their own.
 
-## 2026-12-30 (noon) - Claude (Opus 5.6): the new crew is on everywhere (`newCrew`)
-- **His word:** "The new crew is a yes." The new Table Boy, Cook and Harpooner are in the village attack and the new Keep, in the game and the demo. Back: `&old=newCrew`.
-- **Checked by script:** the demo's village attack and the new Keep load with all four new bodies, `&old=newCrew` brings the first ones back, no errors.
-- **Not checked:** real FPS, a person playing a whole fight in the Keep.

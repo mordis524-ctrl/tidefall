@@ -139,7 +139,6 @@ function frame(at,hidden){tick(hidden?0:G.photo?G.photo.at(at):at);/* SPEED: js/
   if(titleTick(!!G.hero&&!!G.warm&&heroModel.ready&&(!G.vale||G.vale.covered()),menuOpen()))G.saveSoon=true;   // ZONE TITLES: leaves when all is built; the first visit is saved
   G.ambience?.update(dt);bossMusic(G.hero&&G.boss?.type||null);   // VALE SOUNDS · MUSIC: a boss with a song of his own (js/data/music.js)
   if(titleFrame(renderer,dt)){requestAnimationFrame(frame);return;}   // TITLESCENE: the title backdrop covers the world, so skip the game's frame
-  if(G.petBattle?.frame(dt)){heroModel.update(dt,{walking:false,speed:1,swing:0,spin:0});requestAnimationFrame(frame);return;}   // LAND: a pet battle has a stage of its own (js/battles/corner.js)
   if(G.running&&G.hero){G.hero.playTime=(G.hero.playTime||0)+dt;G.saveT-=dt;if(G.saveT<=0||G.saveSoon)saveNow();}
   const w=G.nell&&!coop.on?dt*G.nell.still(dt):dt;   // NELLCALL: her big wave lands and the fight stands still for a blink. w = the fight's seconds, dt = the picture's and the camera's
   if((coop.on?coop.live:G.running&&!st.dead&&!titleHolds()&&!(coverUp()&&(!G.vale||G.vale.stream||G.vale.covered())))&&G.warm){   // SPEED: nothing moves or spawns until the zone's models are here (js/game/warmFight.js) and the loading screen is gone. LAND: a land loads its ground in its own update, so that one runs behind the screen until the ground is there

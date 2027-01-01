@@ -30,6 +30,6 @@
 .lnWords.over h3{justify-content:center;transform-origin:50% 100%}
 .lnWords.over p{padding:0 14px}
 /* out of the way of every screen, the same as the bar */
-body:is(.inMenu,.titleScene) #learn,body:has(#inv.open,#skills.on,#pets.on,#hatch.on,#souls.on,#wardrobe.on,#classMaster.on,#evoScreen.on,#stonecutter.on) #learn,html:is(.qTalking,.landFilmOn,.petBattleOn,.seated) #learn{visibility:hidden}
-body:is(.inMenu,.titleScene) .lnWords,body:has(#inv.open,#skills.on,#pets.on,#hatch.on,#souls.on,#wardrobe.on,#classMaster.on,#evoScreen.on,#stonecutter.on) .lnWords,html:is(.qTalking,.landFilmOn,.petBattleOn,.seated) .lnWords{visibility:hidden}
+body:is(.inMenu,.titleScene) #learn,body:has(#inv.open,#skills.on,#pets.on,#hatch.on,#souls.on,#wardrobe.on,#classMaster.on,#evoScreen.on,#stonecutter.on) #learn,html:is(.qTalking,.landFilmOn,.seated) #learn{visibility:hidden}
+body:is(.inMenu,.titleScene) .lnWords,body:has(#inv.open,#skills.on,#pets.on,#hatch.on,#souls.on,#wardrobe.on,#classMaster.on,#evoScreen.on,#stonecutter.on) .lnWords,html:is(.qTalking,.landFilmOn,.seated) .lnWords{visibility:hidden}
 @media (prefers-reduced-motion:reduce){.ab.fresh>img{animation:none;box-shadow:0 0 0 calc(5*var(--lu)) var(--fresh)}}

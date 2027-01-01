@@ -104,4 +104,4 @@ body.demoEnded #coop{opacity:0;pointer-events:none}
 #coWheel [data-at="0"]{left:0;top:-80px}#coWheel [data-at="1"]{left:80px;top:0}#coWheel [data-at="2"]{left:0;top:80px}#coWheel [data-at="3"]{left:-80px;top:0}
 #coWheel>div.on{--c:#ffd98a;transform:scale(1.14)}
 #coWheel u{position:absolute;width:12px;height:12px;margin:-6px;border-radius:50%;background:#ffd98a;box-shadow:0 0 0 3px #04162a}
-body.demoEnded #coPings,html.petBattleOn #coPings{visibility:hidden}
+body.demoEnded #coPings{visibility:hidden}

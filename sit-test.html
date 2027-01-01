@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Tidefall · Nolan sits down (motion test)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;background:#12162a;color:#fff8dc;font:14px system-ui}
+canvas{display:block;cursor:grab;touch-action:none}
+nav,footer{position:fixed;left:50%;transform:translateX(-50%);display:flex;gap:5px;align-items:center;flex-wrap:wrap;justify-content:center;
+ width:max-content;max-width:98%;background:#101930ee;border:1px solid #b48e4eab;border-radius:13px;padding:7px}
+nav{top:10px}footer{bottom:10px}
+button{font:600 13px system-ui;background:#263753;border:1px solid #526787;color:#e7f4ff;padding:8px 11px;border-radius:7px;cursor:pointer}
+button[aria-pressed=true]{color:#181c37;background:#ffda8c;border-color:#ffedae}
+input[type=range]{width:min(420px,60vw);accent-color:#eabc63}
+#status{position:fixed;top:46%;left:50%;transform:translate(-50%,0);background:#0b1538cc;border-radius:8px;padding:14px;font-size:16px}
+</style>
+<nav id="views"></nav>
+<footer><button id="toggle">Pause</button><span id="speeds"></span><button id="seat" aria-pressed="false">Seat</button>
+<input aria-label="Where in the motion" id="time" type="range" min="0" max="1000" value="0"></footer>
+<div id="status">Loading Nolan…</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+// MOTION TEST ONLY: a Mixamo motion on Nolan's own bones (tools/films/retarget_mixamo.py). No part of the game reads this page.
+import * as T from 'three';
+import {renderer,scene,camera,sun,hemi} from './js/core.js';
+import {MODELS,spawnModel,needModel} from './js/models.js';
+import {gamePost} from './js/graphics/post.js';
+import {actorLight} from './js/graphics/actors.js';
+import {ZONE_LOOKS} from './js/data/zoneLooks.js';
+
+const $=id=>document.getElementById(id),look=ZONE_LOOKS.drownedKeep;
+sun.color.set(look.sun.color);sun.intensity=look.sun.strength;sun.position.set(-4,9,7);
+hemi.color.set(look.fill.sky);hemi.groundColor.set(look.fill.ground);hemi.intensity=look.fill.strength*1.25;
+scene.background=new T.Color('#2a3158');scene.fog=null;
+const post=gamePost(renderer,scene,camera,look);
+// a tiled floor, so a sliding foot would show against the lines
+const floor=new T.Mesh(new T.PlaneGeometry(30,30).rotateX(-Math.PI/2),new T.MeshLambertMaterial({color:'#596184'}));floor.receiveShadow=true;floor.position.y=-.002;scene.add(floor);
+const grid=new T.GridHelper(30,120,'#9aa3c9','#808ab2');grid.position.y=.001;scene.add(grid);
+const seat=new T.Mesh(new T.BoxGeometry(1,1,1),new T.MeshLambertMaterial({color:'#8a6a4a'}));seat.visible=false;seat.receiveShadow=true;scene.add(seat);
+
+let turn=.75,tilt=.06,far=4.2,mid=.9,playing=true,speed=1,at=0;
+const VIEWS={Front:[0,.04,4.2,.9],Corner:[.75,.06,4.2,.9],Side:[Math.PI/2,.04,4.2,.9],Back:[2.5,.1,4.2,.9],Hands:[.55,.35,1.7,.65],Feet:[1.15,.3,1.7,.2]};
+const press=(box,label)=>{for(const b of box.children)b.setAttribute('aria-pressed',b.textContent===label);};
+for(const name in VIEWS){const b=document.createElement('button');b.textContent=name;b.onclick=()=>{[turn,tilt,far,mid]=VIEWS[name];press($('views'),name);};$('views').append(b);}
+press($('views'),'Corner');
+for(const [label,v] of [['Normal',1],['Half',.5],['Slow',.2]]){const b=document.createElement('button');b.textContent=label;b.onclick=()=>{speed=v;press($('speeds'),label);};$('speeds').append(b);}
+press($('speeds'),'Normal');
+const stop=on=>{playing=!on;$('toggle').textContent=on?'Play':'Pause';};
+$('toggle').onclick=()=>stop(playing);
+$('seat').onclick=()=>{seat.visible=!seat.visible;$('seat').setAttribute('aria-pressed',seat.visible);};
+
+const canvas=renderer.domElement;let drag=null;
+canvas.onpointerdown=e=>{drag=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId);};
+canvas.onpointerup=()=>drag=null;
+canvas.onpointermove=e=>{if(!drag)return;turn-=(e.clientX-drag[0])*.008;tilt=Math.max(-.05,Math.min(1.1,tilt+(e.clientY-drag[1])*.005));drag=[e.clientX,e.clientY];press($('views'),'');};
+canvas.onwheel=e=>{far=Math.max(1,Math.min(8,far*(1+Math.sign(e.deltaY)*.1)));};
+const size=()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.fov=32;camera.updateProjectionMatrix();post.setSize();};
+addEventListener('resize',size);
+
+async function start(){
+  const motion=await (await fetch('./assets/films/sit_test.json')).json();
+  needModel('heroNolan');
+  for(let n=0;!MODELS.heroNolan.ready;n++){if(MODELS.heroNolan.failed||n>900)throw Error('Nolan did not load');await new Promise(r=>setTimeout(r,50));}
+  const nolan=spawnModel('heroNolan');nolan.mixer.stopAllAction();scene.add(nolan.body);actorLight(look,false);
+  const clean=T.PropertyBinding.sanitizeNodeName,bones={};
+  nolan.body.traverse(o=>{if(o.isSkinnedMesh){o.frustumCulled=false;o.castShadow=true;}if(o.isBone)bones[o.name]=o;});
+  const list=Object.entries(motion.bones).map(([name,v])=>{const b=bones[clean(name)];if(!b)throw Error('No bone '+name);return [b,v];});
+  const hips=bones[clean('mixamorig:Hips')],qa=new T.Quaternion(),qb=new T.Quaternion(),last=motion.frames-1,long=last/motion.fps;
+  const pose=t=>{const x=Math.max(0,Math.min(last,t*motion.fps)),i=Math.floor(x),j=Math.min(last,i+1),f=x-i;
+    for(const [b,v] of list)b.quaternion.copy(qa.fromArray(v,i*4).slerp(qb.fromArray(v,j*4),f));
+    const h=motion.hips;hips.position.set(h[i*3]+(h[j*3]-h[i*3])*f,h[i*3+1]+(h[j*3+1]-h[i*3+1])*f,h[i*3+2]+(h[j*3+2]-h[i*3+2])*f);};
+  // the seat: put where he ends up
+  pose(long);nolan.body.updateMatrixWorld(true);const s=motion.seat,p=new T.Vector3();hips.getWorldPosition(p);
+  seat.scale.set(s.wide,s.top,s.deep);seat.position.set(p.x,s.top/2,p.z+s.back);
+  $('time').oninput=()=>{stop(true);at=$('time').value/1000*long;};
+  window.sit={long,go:(t,view)=>{stop(true);at=t;$('time').value=Math.min(1,t/long)*1000;if(view){[turn,tilt,far,mid]=VIEWS[view];press($('views'),view);}}};
+  size();$('status').hidden=true;
+  let before=performance.now();
+  (function draw(){
+    const now=performance.now(),d=Math.min(.075,(now-before)/1000);before=now;
+    if(playing){at+=d*speed;if(at>long+.6)at=0;$('time').value=Math.min(1,at/long)*1000;}
+    pose(at);
+    camera.position.set(Math.sin(turn)*Math.cos(tilt)*far,mid+Math.sin(tilt)*far,-.2+Math.cos(turn)*Math.cos(tilt)*far);camera.lookAt(0,mid,-.2);
+    post.render();requestAnimationFrame(draw);
+  })();
+}
+start().catch(e=>{$('status').textContent='Could not load: '+e.message;console.error(e);});
+</script>
+</html>

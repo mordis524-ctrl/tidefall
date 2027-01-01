@@ -1,5 +1,11 @@
 # Pet battles and the Paper Crown
 
+**CUT FROM THE GAME, Jan 1 2027 (the owner).** "It was a cool concept, but it was honestly trying to do too much too fast." He wants to think about bringing it back later, **in a better system**. Nobody builds on this page before he says so.
+- **What he said was wrong** (Dec 23): too complicated, and three on three too slow.
+- **What he asked for then:** one on one, plain words, numbers and percentages on the buttons for what each attack does.
+- **What he liked as an idea:** collecting pets and battling them around the world, a tournament at the end, turn-based, beautiful to look at, never a copy of Pokemon.
+- **Everything that was built** (code, screen, sounds, Bud and Zip, Winnie, the checker) is on the branch `saved-redmoon-and-pet-battles`. The files named below are only there.
+
 Status (Dec 23): **steps 1 and 2 are built. The owner plays now, nothing beyond them is started.** See "What is built" right below; the rest of this page is the plan.
 **The owner decided (Dec 23, 7:26 and 7:43 am):** collect pets, battle them all over the world, and in the end join a big tournament. The battles are **turn-based**, slow and fun, with **no dodging and no quick reactions**, and they should look beautiful in our game. He named Pokemon as the kind of battle and Rogue Galaxy's beetles as the feeling. His main rule holds: inspiration, never a copy.
 Everything marked (?) is Claude's suggestion and waits for his yes.
