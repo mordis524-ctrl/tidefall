@@ -32,7 +32,7 @@ export function createArrival({ land, env, views, params, strike, root }) {
     const r = guide.root, come = 1 - ease(t, 2, 3.6), drift = Math.cos(t * .83) * 22 + Math.cos(t * 2.1 + 1) * 20; r.position.copy(spot); r.visible = true; r.rotation.set((8 + 14 * Math.cos(t * 1.27) * (1 - k)) * RAD, -(c.yaw + 180 * come + drift * (1 - k) + 55 * k) * RAD, -drift * .5 * RAD * (1 - k), 'YXZ'); guide.update(dt, k < 1 ? { flap: 5.5, open: .35 } : { flap: .5, open: .5 });
   }
   return {
-    get playing() { return t >= 0; }, at, start, seek(s) { if (t < 0) start(); t = s; },
+    get playing() { return t >= 0; }, get time() { return t; }, at, start, seek(s) { if (t < 0) start(); t = s; },
     update(dt, clock, p) {
       if (t < 0) { if (!done && !env.st.dead) { if (!never && (always || !seen()) && Math.hypot(p.x - land.start[0], p.z - land.start[1]) < 14) start(); done = true; } return; }
       t += dt; env.player.visible = false;          // the hero is never shown in a film (the owner, Dec 24)

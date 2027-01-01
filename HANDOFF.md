@@ -2,6 +2,37 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2027-01-01 (4:15 pm) - Claude (Opus 5.6): Nolan sits on the benches, Nell sits for real on her rowboat (`benchSit`, ON)
+- **The owner, 3:31 pm:** go for the plan (the people the motions chat left out).
+- **New:** js/looks/sitMotion.js (sitting on a seat of any height), js/town/benches.js, tools/open/benches.mjs, tools/open/nellSits.mjs. **Changed:** js/town/town.js, js/heroModel.js (`over`: a motion laid over everything he does), js/soulDemo/soulBody.js, js/nellCall/index.js and spirit.js, js/data/nellCall.js.
+- **Found on the way:** Nell floated in front of her boat, she sat on air. Now 25 cm farther back, on the planks.
+- **Checked by script:** all six benches from the front, five of six from behind, day and night, Nell sitting and getting up, built late 0 in Hoist. Pictures: 9 both. **Not checked:** a person, real FPS, co-op, the ad blocker list (its package isn't here).
+- **Next:** once the motions chat says done: Bev, Curt, Gus, Tess, the helpers on the gate, Hank in his cell.
+
+## 2027-01-01 (evening) - Claude (Opus 5.6): Orison flies over Halfstorm, ON (`newOrison`)
+- **The owner, 2:50 pm:** go for the whole job, on in the game and the demo when he is finished.
+- **New:** assets/models/blender/newvale/orison.glb, js/land/newvale/orison.js, js/data/land/newvale/orison.js, tools/atelier/orison/, tools/open/orison.mjs. All about him: docs/NEWBELLWAKE.md "Orison".
+- **Shared files touched:** js/land/newvale/sky.js (`giant`: here, far or null), shade.js (`tfGiant`), arrival.js (`time`), js/land/bloom/shade.js (three uniforms), js/land/hoist/index.js, js/land/northland/index.js.
+- **Score:** 9 from the ground (my own, no second scorer).
+- **Checked by script:** his whole round against everything that stands there, the first look, pictures from pier, beach, meadow, shelf and from beside him, built too late 0, home island without him, old Bellwake, Hoist, demo starts. **Not checked:** real FPS (his shadow is worked out for every dot of the ground), a person, two players.
+- **Weak:** trees and people stay bright in his shadow. He doesn't blink. From the shelf trees often hide him.
+- **Next:** his answers (top of docs/TEST_LINKS.md).
+
+## 2027-01-01 (6 pm) - Claude (Opus 5.6): the crab fight for day two on Nolan's island, its own link only (`rockCrab`)
+- **The owner, 3:21 pm:** go for the plan (raft beach before sunrise, small crabs down the hill, dodge sign, Minnow close behind, big crab ends on the raft). Day one's files not touched.
+- **New:** js/evershore/crabFight/ (7 files), js/boss/rockCrab.js, js/data/rockCrab.js, css/crabFight.css, tools/open/crabFight.mjs. docs/ROCKCRAB.md is new.
+- **Shared files touched, a line or two each, all behind the switch:** js/land/northland/index.js and pieces.js, js/data/land/northland/camp.js, js/land/foes/foes.js and valeBodies.js, js/data/blows.js, enemies.js, bossSigns.js, js/fx/bossSigns.js (picture 5).
+- **Score:** 9. **Checked by script:** the whole way to the end, losing, all moves, both films, built too late 0, day one and Halfstorm load as before. **Not checked:** a person, a controller, real FPS, the sounds. Ad blocker check not run (its lists can't be fetched here).
+- **Link:** https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&new=rockCrab&fps
+- **Next:** his answers (top of docs/TEST_LINKS.md). Whoever builds day two: "For whoever builds day two around it" in docs/ROCKCRAB.md.
+
+## 2027-01-01 (evening) - Claude (Opus 5.6): Nolan's face, and mouths that follow the recorded lines (`nolanFace`, ON)
+- **The owner, 3:30 pm:** go. Same bones and code as Minnow's face: eyes, lids, brows, mouth with teeth, moods, new mood `worried`. Chin and jaw hang on his head, the warp is gone.
+- **New:** tools/blender-heroes/rig/nolan2_face.py, tools/voices/lips.py, js/data/lips.js, `.say()` and `.hush()` in js/looks/face.js, faces-test.html, assets/audio/voices/threeDays/ (64 files), tools/heroes/nolan-face.mjs. His body without the face: hero_nolan2_plain.glb.
+- **Checked by script:** blinks, shuts and opens his eyes, mouth stops with the line, hair and collar in every fight move as before, built too late 0 in the demo, test page plays both voices. **Not checked:** a person, real FPS, two players, his face in the day one scenes (that chat connects it).
+- **Score:** 9 close up beside Nell and Minnow.
+- **Next:** day one chat plays its lines with `.say`. Day two and three are free, except the rock crab fight.
+
 ## 2027-01-01 (3:50 pm) - Claude (Opus 5.6): our own hands on the motions, kneeling mended, all of it on the new Nolan
 - **The owner, 1:03 pm:** go. Recorded fingers out, our poses in, set with the Grip Editor and true to anatomy; no clipping when she kneels; LookAround out.
 - **New:** js/data/handPoses.js, js/looks/handPose.js, "Empty hands" in js/gripEditor.js, tools/films/hands.py, tools/films/moves.glb, assets/films/motions/nolan.glb. Nothing in the game plays the motions.
@@ -254,38 +285,3 @@
 - **Checked by eye in the game:** all expressions, two old Meshy moves on him, the grip. **Not checked:** speed, ad blockers, his dyed colors on the copy.
 - **Broken:** nothing known. The old fishing film still plays as before.
 - **Next:** he hands over two Meshy motions as files (cast, wait, bite, pull; catch, happy, startled). Then tools/films/fishing.py, a new `fishing()` in js/evershore/dayOne/index.js, frame by frame, one test link and a score.
-## 2026-12-31 (6 pm) - Claude (Opus 5.6): Nell is ON, in the game and the demo (`nellCall`)
-- **The owner's word, 6:01 pm,** after her second test: the big wave hits really well, he sees what is ready, he hears the bells, "seems like a success for me". Before: `&old=nellCall`.
-- **Changed:** only the switch (js/data/newLooks.js, ASKED in js/data/evershore.js) and the notes.
-- **Checked by script:** the demo with a new hero (meeting her, the pop-up, calling her, closing and coming back), the old town, the Dandledown and the Keep load without errors. **Not checked:** real FPS with her on.
-- **Still open:** his yes to the four "too early" lines (docs/SOUL_CALL.md), her voice, a real controller's rumble.
-- **Next:** memories to find, so her upgrades can be bought: "Next" 4 in docs/SOUL_BOARD.md.
-
-## 2026-12-31 (evening) - Claude (Opus 5.6): Nell after his first test ("felt pretty good"), on main, still OFF (`nellCall`)
-- **New:** Tidal Surge lands harder (the fight stands still .12 s, boom, shake, rumble, more water; same damage, the camera never stops). One gold outline for every ready ability, hers and Nolan's. Two bells when her flame is full. docs/SOUL_CALL.md.
-- **Shared files:** js/game/start.js runs the fight on `w`, the picture on `dt` (the same number unless her wave lands). `feelHit` has a third argument.
-- **Checked by script:** the freeze with the camera turning in it, damage as before, the outline on and off, her rules, no errors with the switch off, ad blockers.
-- **Not checked:** the sounds by ear, a real controller's rumble, real FPS, the Keep.
-- **Next:** his test (docs/TEST_LINKS.md, top) and his yes to the four "too early" lines. When he says yes to her: `nellCall: true` in ASKED (js/data/evershore.js).
-
-## 2026-12-31 (evening) - Claude (Opus 5.6): Nolan's broader body is ON (`sturdyNolan`), game and demo
-- **His word, 5:09 pm:** body 2. Chest 15%, arms 17%, legs 12% broader, same height, face, hands. Before: `&old=sturdyNolan`. docs/CAST_LOOK.md.
-- **Checked by script:** on in the demo and on the home island, other heroes as before, no errors. **Not checked:** real FPS, every weapon's grip, the Bag's picture.
-- **Open:** is the camera too far away? Compared with four games, docs/CAST_LOOK.md. Claude's advice 6.5 m instead of 8. Nothing changed, he tries it in Settings first.
-- **Next:** his number for the camera. Then the fishing scene of day one: docs/NORTHLAND.md, "His first test"; his go for the 26 Meshy credits (at most 39) is still open.
-
-## 2026-12-31 (afternoon) - Claude (Opus 5.6): Nell joins and comes when he calls, on main, OFF (`nellCall`), waits for his test
-- **New:** she sits on her old rowboat beside the road to Hoist. The owner's five lines, she flies to him as a flame, his pop-up, then she is on the soul board. In a fight: Healing Wave (left on the cross, 3), Tidal Surge (L1, 4), a soaked sword, a splash on his third hit. All her upgrades count, also the third row. docs/SOUL_CALL.md.
-- **ON since his yes:** the old soul orbs, boss tokens and altar bonuses are gone (`noOldSouls`).
-- **Demo copy** (tools/evershore/copy.mjs): it didn't let Nolan's island in, New Hero would never have started. Fixed. How far the copy was played: docs/EVERSHORE.md, "What is left" 4.
-- **Checked by script:** the whole demo with her, New Hero to the thank-you; meeting her with keys and with a make-believe controller; every upgrade's number on real enemies; the attack; a hall in the Keep. No errors.
-- **Not checked:** a person, a real controller, real FPS, the sounds by ear. Built too late: 0.
-- **My scores (alone, from still pictures):** meeting her 9, Tidal Surge 9, Healing Wave 8.5, splash 8.5.
-- **Next:** his test (docs/TEST_LINKS.md, top). When he says yes: `nellCall: true` in ASKED (js/data/evershore.js) right away. Then memories to find.
-
-## 2026-12-31 (12:30 am) - Claude (Opus 5.6): the soul board is ON, in the game and the demo (`soulBoard`)
-- **The owner's word, 12:10 am.** Back: `&old=soulBoard`. His test link no longer needs `&new=`: `?play&zone=homeIsland&lvl=5&soulTest`.
-- **Checked by script:** a new and an old demo save, closed and back, the old town, no errors.
-- **Known:** nobody can join yet, so players see "No souls yet". The old soul orbs still drop and still say "Soul Altar"; he was told, not asked yet: the next chat asks whether they go.
-- **Next:** Nell joins on the road to Hoist and can be called in a fight: "Next" 3 in docs/SOUL_BOARD.md.
-

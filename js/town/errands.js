@@ -47,9 +47,9 @@ export async function createErrands({ scene, town, bodies, places, circles }) {
   // ---------- getting up for a moment ----------
   let wait = D ? between(D.wait) * .6 : 0, trip = null;
   function stroll(dt, o) {
-    if (!D) return; if (trip) { const b = trip.b, p = b.root.position; if (trip.home) { if (b.seated || !b.root.visible || (trip.t += dt) > 30) { trip = null; wait = between(D.wait); } return; } const there = Math.hypot(p.x - trip.at[0], p.z - trip.at[1]) < .35; if (there) trip.t += dt; trip.all += dt; if (trip.t > trip.w.stay || trip.all > 40) { trip.home = true; trip.t = 0; } return; }
-    if (o.quiet || (wait -= dt) > 0) return; wait = 4; const can = D.ways.filter(w => places[w.to] && bodies.list.some(b => b.seated && b.spot === w.from && !b.talking && !b.busyWith && b.body.visible && Math.hypot(b.root.position.x - o.P.x, b.root.position.z - o.P.z) < D.near && !o.keeps?.(b.id))); if (!can.length) return;
-    const w = can[Math.floor(Math.random() * can.length)], b = bodies.list.find(b => b.seated && b.spot === w.from); trip = { w, b, id: b.id, at: places[w.to].at, t: 0, all: 0, home: false };
+    if (!D) return; if (trip) { const b = trip.b, p = b.root.position; if (trip.home) { if (b.sat || !b.root.visible || (trip.t += dt) > 30) { trip = null; wait = between(D.wait); } return; } const there = Math.hypot(p.x - trip.at[0], p.z - trip.at[1]) < .35; if (there) trip.t += dt; trip.all += dt; if (trip.t > trip.w.stay || trip.all > 40) { trip.home = true; trip.t = 0; } return; }
+    if (o.quiet || (wait -= dt) > 0) return; wait = 4; const can = D.ways.filter(w => places[w.to] && bodies.list.some(b => b.sat && b.spot === w.from && !b.talking && !b.busyWith && b.body.visible && Math.hypot(b.root.position.x - o.P.x, b.root.position.z - o.P.z) < D.near && !o.keeps?.(b.id))); if (!can.length) return;
+    const w = can[Math.floor(Math.random() * can.length)], b = bodies.list.find(b => b.sat && b.spot === w.from); trip = { w, b, id: b.id, at: places[w.to].at, t: 0, all: 0, home: false };
   }
   return {
     shops, get trip() { return trip; }, place: id => trip && trip.id === id && !trip.home ? places[trip.w.to] : null, now(from) { wait = 0; if (from) D.ways = D.ways.filter(w => w.from === from); },

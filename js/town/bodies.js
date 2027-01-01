@@ -21,7 +21,7 @@ export async function createBodies({ scene, people, motions = false }) {
     me.rising = () => (!!sitter?.state && sitter.state !== 'back' || !!me.task) && !me.far && b.body.visible && b.root.visible;
     // small errands (js/town/errands.js): task = { clip, t: which second of it, yaw: how far he turns from where he looks, step: he walks on the spot while he turns }
     me.picks = b.has('PickUp'); me.handTime = (clip, bone, high, from, to) => { const n = 40, ts = Array.from({ length: n + 1 }, (_, i) => from + (to - from) * i / n), h = b.heights(clip, bone, ts).map(y => Math.abs(y / b.body.scale.y - high)); return ts[h.indexOf(Math.min(...h))]; };
-    Object.defineProperty(me, 'seated', { get: () => sitter?.state === 'sat' });
+    Object.defineProperty(me, 'sat', { get: () => sitter?.state === 'sat' }); me.seated = () => me.has && me.name && !me.walking ? [b.root.position.x + me.want[0], b.root.position.z + me.want[2]] : null;          // where he sits: js/town/benches.js keeps that place free
     b.after = bend => {
       const B = b.bones, t = me.t; if (sitter?.state) { sitter.plant(bend); if (bare && sitter.down > .01) for (const i of [0, 1]) bend(B.arms[i], 1, 0, 0, bare * sitter.down * (me.name === 'eat' || me.name === 'mend' ? 1 - me.k : 1)); } if (me.name && of(me.name) && me.k > .01) { of(me.name)(bend, B, t, me.k * (1 - me.fm)); if (me.fm) of(me.from)(bend, B, t, me.k * me.fm); } else if (me.was && of(me.was) && me.k > .01) of(me.was)(bend, B, t, me.k); if (me.g && POSES[me.g] && me.gk > .01) POSES[me.g](bend, B, t, me.gk);
       if (sitter && me.tk > .01 && (me.name === 'sit' || me.name === 'slump')) LAP.tell(bend, B, t, me.tk);

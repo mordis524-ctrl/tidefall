@@ -28,7 +28,7 @@ export async function createNell(O, { saveNow, test = false }) {
   if (meet) meet.spirit = spirit; const board = () => G.hero?.soulBoard, mine = () => withHim(board()), powers = () => powersOf(board()), waiting = () => !!meet && !!G.hero && meet.there(G.hero) && !joining;
 
   // ---------- she comes, does one thing, and is gone ----------
-  function come(x, z, face, seconds, what) { out = { t: 0, long: seconds, what }; spirit.sit = 0; spirit.eyes = null; spirit.guard = true; spirit.put(x, z, face); spirit.show(true, COMES.in); water.light(x, 1, z, 12); for (let i = 0; i < 2; i++) water.bits.spray('drop', x, .1, z, 8, ['#e6ffff', '#8fe6f0'], { speed: 1.6, up: 5, size: .13, life: .5 }); }
+  function come(x, z, face, seconds, what) { out = { t: 0, long: seconds, what }; spirit.sit = spirit.rise = 0; spirit.eyes = null; spirit.guard = true; spirit.put(x, z, face); spirit.show(true, COMES.in); water.light(x, 1, z, 12); for (let i = 0; i < 2; i++) water.bits.spray('drop', x, .1, z, 8, ['#e6ffff', '#8fe6f0'], { speed: 1.6, up: 5, size: .13, life: .5 }); }
   function heal(alone = false) {
     if (!mine() || st.dead || out && out.what === 'surge') return false; if (rest > 0) { if (!alone) { hud.no('heal'); sfx('denied|cardTick', { volume: .5 }); } return false; } const S = powers().heal; if (st.hp >= st.maxHp * HEAL.full && !S.percent && !S.guard) { hud.no('heal'); return false; }          // he is well: she keeps it
     rest = HEAL.rest; const a = player.rotation.y, x = P.x + Math.sin(a) * HEAL.ahead + Math.cos(a) * HEAL.aside, z = P.z + Math.cos(a) * HEAL.ahead - Math.sin(a) * HEAL.aside; come(x, z, a, HEAL.out, 'heal'); spirit.play('Sweep'); spirit.cape.kick(1);
@@ -58,7 +58,12 @@ export async function createNell(O, { saveNow, test = false }) {
 
   // ---------- she gets up, turns into light and goes along with him. Then the pop-up ----------
   function joins(dt) {
-    const J = joining; if (!J.t && !O.playing) return; J.t += dt; const T0 = JOINS.wait, a = soft((J.t - T0) / JOINS.rise), g = (J.t - T0 - JOINS.rise) / JOINS.go, f = (J.t - T0 - JOINS.rise - JOINS.go) / JOINS.fly, [x0, z0] = PLACE.sit, [x1, z1] = PLACE.step; spirit.sit = 1 - a; spirit.eyes = EYES; spirit.move(x0 + (x1 - x0) * a, z0 + (z1 - z0) * a, Math.atan2(P.x - spirit.x, P.z - spirit.z));
+    const J = joining; if (!J.t && !O.playing) return; J.t += dt; const rec = spirit.body.sits, T0 = JOINS.wait, UP = rec ? JOINS.stands : JOINS.rise, a = soft((J.t - T0) / UP), g = (J.t - T0 - UP) / JOINS.go, f = (J.t - T0 - UP - JOINS.go) / JOINS.fly, [x0, z0] = rec ? PLACE.real.at : PLACE.sit; let [x1, z1] = PLACE.step; spirit.eyes = EYES;
+    if (!rec) { spirit.sit = 1 - a; spirit.move(x0 + (x1 - x0) * a, z0 + (z1 - z0) * a, Math.atan2(P.x - spirit.x, P.z - spirit.z)); }
+    else {          // BENCHES: she stands up where she sits, turns to him while she does, and becomes light there
+      const u = Math.min(1, Math.max(0, (J.t - T0) / UP)), way = J.way ??= PLACE.face + Math.max(-.9, Math.min(.9, wrap(Math.atan2(P.x - x0, P.z - z0) - PLACE.face))), face = PLACE.face + (way - PLACE.face) * soft((u - .45) / .55), on = rec.ahead; x1 = x0 + Math.sin(way) * on; z1 = z0 + Math.cos(way) * on;
+      spirit.rise = u; spirit.sit = u < 1 ? 1 : 0; if (u < 1) spirit.move(x0, z0, face); else spirit.move(x1, z1, way);
+    }
     if (g > 0 && !J.gone) { J.gone = true; spirit.show(false, JOINS.go); nellSfx('warm'); J.up = spirit.Y + 1.35; FROM.set(x1, 0, z1); water.light(x1, 1.1, z1, 26); }
     if (J.gone) { const k = soft(f), top = Math.sin(Math.min(1, Math.max(0, f)) * Math.PI) * 1.5; light.at(FROM.x + (P.x - FROM.x) * k, J.up + (O.lift.heroY - O.base + 1.25 - J.up) * k + top, FROM.z + (P.z - FROM.z) * k); light.size = FLAME.size * (1 + .5 * soft(g) - .75 * soft((f - .75) / .25)); if (dt > 0 && f > 0 && f < 1) water.light(light.m.position.x, 1.2 + top, light.m.position.z, 1); }
     if (f >= 1 && !J.in) { J.in = true; light.show(0); water.light(P.x, 1.2, P.z, 30); sfx('soulFirst|soulGet', { volume: .9 }); game.ringFx?.(P.x, P.z, .4, 3, new THREE.Color(.4, 1.3, 2.2), .7); saveNow(); }
@@ -84,7 +89,7 @@ export async function createNell(O, { saveNow, test = false }) {
   // ---------- every picture, also while a talk stands still ----------
   function frame(cam) {
     const now = frameTime.now; let dt = Math.min(.1, (now - last) / 1000); last = now; if (!water.rested && coverUp()) return; const real = dt; if (water.stopped) dt *= SURGE.land.crawl; EYES.set(P.x, O.lift.heroY - O.base + 1.62, P.z); const sits = waiting() && Math.hypot(P.x - PLACE.sit[0], P.z - PLACE.sit[1]) < 90;
-    if (sits && !out) { if (!(spirit.a > 0)) { spirit.put(...PLACE.sit, PLACE.face); spirit.seat = PLACE.seat; spirit.sit = 1; } spirit.show(true, .3); spirit.guard = false; const d = Math.hypot(P.x - spirit.x, P.z - spirit.z); spirit.eyes = d < 11 ? EYES : null; } else if (!sits && !out && !joining && spirit.a > 0) spirit.show(false, .3);
+    if (sits && !out) { if (!(spirit.a > 0)) { const on = spirit.body.sits ? PLACE.real : { at: PLACE.sit, seat: PLACE.seat }; spirit.put(...on.at, PLACE.face); spirit.seat = on.seat; spirit.sit = 1; spirit.rise = 0; } spirit.show(true, .3); spirit.guard = false; const d = Math.hypot(P.x - spirit.x, P.z - spirit.z); spirit.eyes = d < 11 ? EYES : null; } else if (!sits && !out && !joining && spirit.a > 0) spirit.show(false, .3);
     if (joining && G.running) joins(dt); spirit.frame(dt, cam);
     light.m.userData.ui = sits;/* PHOTO: a sign while she sits there, a part of her afterwards */ if (sits) { const h = spirit.head(HEADS); light.at(h.x, h.y + FLAME.up + Math.sin(now / 700) * FLAME.bob, h.z); light.size = FLAME.size; light.show(1); } else if (!joining) light.show(0); light.step(real, cam);
   }

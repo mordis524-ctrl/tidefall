@@ -2,7 +2,7 @@
 The folder is on the branch originals, heroes/nolan/part2/, with the scripts that made it out of the owner's Meshy model (nolan_meshy_locked.glb):
 fingers cut apart, slimmed to about 30,000 triangles, the cream streak, the knot, the navy collar, warmer skin, calm boots.
 The same bones as nolan.py: the heroes' 52, x_hair0 the knot, x_hair1 to 3 the right lock, the cream lock and the curl on his forehead,
-x_collar, and x_lantern, the empty spot on his left hip. Then twohands.py, dualwield.py, stances.py and runs.py, each with heroNolan2.
+x_collar, and x_lantern, the empty spot on his left hip. Then nolan2_face.py gives him his face (assets/models/hero_nolan2.glb), and twohands.py, dualwield.py, stances.py and runs.py, each with heroNolan2.
 Needs bpy, numpy, scipy, Pillow."""
 import sys, json
 from pathlib import Path
@@ -15,7 +15,7 @@ from heroes import smooth, ring, ride, share
 from nolan import frame, his
 from nolan2_hair import hair_maps
 
-H = 1.83; OUT = ROOT / 'assets/models/hero_nolan2.glb'; HAIR = ['x_hair0', 'x_hair1', 'x_hair2', 'x_hair3']
+H = 1.83; OUT = ROOT / 'assets/models/hero_nolan2_plain.glb'; HAIR = ['x_hair0', 'x_hair1', 'x_hair2', 'x_hair3']
 FOLD = (.298, .332)                       # between these heights the collar hands over from his chest to its own joint
 LANTERN = (.104, .045, .004)              # beside his left hip
 # where a loose piece turns and where it points, in model units (1 tall, soles at -.5): knot, right lock, cream lock, forehead curl

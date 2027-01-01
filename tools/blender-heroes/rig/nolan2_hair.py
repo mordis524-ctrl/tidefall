@@ -1,12 +1,12 @@
 """NOLAN, the new one: lay mended hair (texture, maps, no raised strands) over the finished file without rigging him again.
   python3 tools/blender-heroes/rig/nolan2_hair.py <folder with low1.npz, n_color.png, hair.npy>      (heroes/nolan/part2/ on the branch originals; hairfix.py there makes them)
-Skeleton, skin and clips stay byte for byte. Needs numpy, Pillow."""
+Then run nolan2_face.py again. Skeleton, skin and clips stay byte for byte. Needs numpy, Pillow."""
 import io, json, struct, sys
 from pathlib import Path
 import numpy as np
 from PIL import Image
 
-ROOT = Path(__file__).resolve().parents[3]; GLB = ROOT / 'assets/models/hero_nolan2.glb'
+ROOT = Path(__file__).resolve().parents[3]; GLB = ROOT / 'assets/models/hero_nolan2_plain.glb'
 TYPE = {5121: 'u1', 5123: '<u2', 5125: '<u4', 5126: '<f4'}; WIDE = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4, 'MAT4': 16}
 
 
@@ -20,6 +20,7 @@ def hair_maps(folder, base, size=1024):
 
 def main(folder):
     folder = Path(folder); l = np.load(folder / 'low1.npz'); d = GLB.read_bytes(); n = struct.unpack('<I', d[12:16])[0]; j = json.loads(d[20:20 + n]); b = d[28 + n:]
+    assert not any(k.get('name') == 'x_jaw' for k in j['nodes']), 'he has his face already (nolan2_face.py): lay the hair on the body without a face, then give him the face again'
     views = [b[v.get('byteOffset', 0):v.get('byteOffset', 0) + v['byteLength']] for v in j['bufferViews']]; prim = j['meshes'][0]['primitives'][0]
     count = j['accessors'][prim['attributes']['POSITION']]['count']
     if count != len(l['v']):          # the strands are still in the file: keep only the corners that are used

@@ -24,7 +24,7 @@ export function createHoist(env) {
   sunDir.set(...land.moon).normalize(); oldSky.visible = false; land.farFog0 ??= land.farFog; land.farFog = land.farFog0 * 1.5;
   const lift = createLift({ renderer, scene, heights: H, player, st }); me.hero = lift.hero; const root = new THREE.Group(); root.name = 'land'; lift.addLand(root);
   const wide = mark('soil', () => soilPicture(land, H)); shadeSun.value.copy(sunDir);
-  const own = { land, H, root, scene, sunDir, clock, lift, player, wide, noBushes: true }, sky = mark('sky', () => createSky(own)), sea = mark('water', () => createWater(own)), streets = mark('streets', () => createStreets(own)), ropes = createRopes({ ...own, sfx: env.sfx });
+  const own = { land, H, root, scene, sunDir, clock, lift, player, wide, noBushes: true }, sky = mark('sky', () => createSky({ ...own, giant: 'far' })), sea = mark('water', () => createWater(own)), streets = mark('streets', () => createStreets(own)), ropes = createRopes({ ...own, sfx: env.sfx });
   const rooms = ROOMS.map(r => createRoom(own, r, land.houses.find(h => h.id === r.id))), parts = [sky, sea, mark('ground', () => createGround(own)), mark('rock', () => createRock(own)), mark('forest', () => createForest(own)), streets, ropes, createTunnel(own), createSigns(own, SIGNS), ...rooms];
   const hours = createClock({ hour: TOWN.start }), light = createLight({ scene, air: sky.air, sea: sea.sea, leaves: own.leafPaint.dim, night(k) { streets.night(k); ropes.night(k); for (const r of rooms) r.lit(k); } });
   const near = createNear({ land, H, lift }), views = createViews({ player, st, enemies, scene, land: { ...land, overlooks: [] }, lift, toast }), kept = { p: new THREE.Vector3(), q: new THREE.Quaternion() };

@@ -14,7 +14,7 @@ What happens here: the story document, "The three days on the island" and "The N
 | Level | Height | What |
 |---|---|---|
 | Beach | 1 to 4 | Big beach in the south [10, 50], free on purpose for whoever washes up and for a boat. Raft beach right behind the lighthouse [31, -51]. Tide pool [52, 33] |
-| The cove | 2 | [-50, -9], free to 12 m for the big rock crab, open to the sea in the west. The only way in is the arch [-52, 11], 5.6 m wide |
+| The cove | 2 | [-50, -9], free to 12 m (once meant for the big rock crab, he is on the raft beach now), open to the sea in the west. The only way in is the arch [-52, 11], 5.6 m wide |
 | The long sand | 1 to 3 | Runs 100 m out to sea from the grass, east by south, between two rows of old rocks. At its end the old ring and the hole in the sand |
 | Grass | 6.5 | Around the hill. Driftwood steps down to the beach [-25, 31] |
 | Hill | 13 | The lighthouse [0, -10], door to the south. The lookout [-41, -38] over the cove |
@@ -62,7 +62,7 @@ Built one day at a time, behind a switch that is off (`threeDays`), and he plays
 | | Camp | Minnow makes the necklace. They go look for food |
 | | The cove [-50, -9] | The big rock crab stands up, they fight it together. The cove is his yes too, the older idea had it beside the camp |
 | | Big beach, dusk | Wendell's boat comes and takes them to Halfstorm. The stand-in boat and its line go (`homeStart`) |
-- **The big rock crab:** his body is done (Dec 30), his fight is not: docs/ROCKCRAB.md. Minnow (assets/models/minnow.glb, `castLook`) and small crabs are there.
+- **The big rock crab: his fight is built (Jan 1, 2027, `rockCrab`), for day two, on the raft beach:** docs/ROCKCRAB.md. The table above is older than that. Minnow (assets/models/minnow.glb, `castLook`) and small crabs are there.
 
 ## Day one (`threeDays`, off, waits for his test)
 To see it: `?evershore&new=threeDays`, New Hero. One step alone: `?play&zone=homeIsland&lvl=1&evershore&new=threeDays&day=<step>`.

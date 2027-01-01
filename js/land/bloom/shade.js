@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { breeze } from '../../graphics/materials.js';
 export const shadeT = breeze, PUFFS = 14, shadePuffs = { value: Array.from({ length: PUFFS }, () => new THREE.Vector4(0, -999, 0, 1)) }, shadeSun = { value: new THREE.Vector3(0, 1, 0) }, shadeK = { value: new Float32Array(PUFFS) };          // the big white heads near the hero: middle and radius (puffs.js), and how strong
-export const shadeUniforms = { shT: shadeT, shP: shadePuffs, shK: shadeK, shL: shadeSun, shY: { value: 0 }, shD: { value: 1 } };          // shY = how high the hero stands, shD = 1 in the game's own view, 0 in a wide one
+export const shadeUniforms = { shT: shadeT, shP: shadePuffs, shK: shadeK, shL: shadeSun, shY: { value: 0 }, shD: { value: 1 }, shO: { value: new THREE.Vector4(0, 500, 0, 1) }, shOd: { value: new THREE.Vector4(0, 1, 0, 0) }, shOk: { value: 0 } };          // shY = how high the hero stands, shD = 1 in the game's own view, 0 in a wide one, shO, shOd, shOk = the giant over Halfstorm and how strong his shadow is (js/land/newvale/orison.js)
 export const SHADE = `
 uniform float shT,shK[14]; uniform vec4 shP[14]; uniform vec3 shL; uniform float shY,shD;
 const vec3 tfAir=vec3(.42,.56,.86); float tfDeep(float y){ return shD*.30*smoothstep(4.,34.,shY-y); }          // what lies far below the hero lies in blue air, so a drop looks deep from above

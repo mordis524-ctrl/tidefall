@@ -134,6 +134,7 @@ export function createHero(player) {
     empty() { bare.empty(); }, get bare() { return bare.on; }, set bare(v) { bare.turn(!!v); },
     // the model that plays the animations and holds the gear
     get body() { return hero.mdl?.body || null; },
+    get over() { return hero.over || null; }, set over(o) { hero.over = o; },          // BENCHES: a motion laid over everything he does: { before() when his bones are to be as his clips left them, after(body, dt) } (js/town/benches.js)
     runClip() { return hero.mdl?.acts.run?.getClip() || null; },   // DODGE: the lunge is a stride of his own run
     get mixer() { return hero.mdl?.mixer || null; },   // SCENE VIEWER
     // the weapon model in the hero's hand right now (WEAPONS id), for look-alike previews (js/looks/puppet.js)
@@ -177,7 +178,7 @@ export function createHero(player) {
       tickDyes(dt);
       if (hero.pending && hero.look) hero.pending = !build();
       if (!hero.mdl) return;
-      const mdl = hero.mdl, two = hero.two?.ready && !bare.on ? hero.two : null; bare.before(mdl.body); stand(mdl, bare.on ? null : hero.gear?.weapon || hero.look?.weapon, hero.key, bare.on);
+      const mdl = hero.mdl, two = hero.two?.ready && !bare.on ? hero.two : null; hero.over?.before(); bare.before(mdl.body); stand(mdl, bare.on ? null : hero.gear?.weapon || hero.look?.weapon, hero.key, bare.on);
       const A = two ? { ...mdl.acts, idle: null, run: null, slash: null } : mdl.acts;   // TWO HANDS: its own idle, run and swings
       if (two && !hero.wasTwo) for (const k of ['idle', 'run', 'slash']) mdl.acts[k]?.setEffectiveWeight(0);
       if (hero.wasTwo && !two) for (const k of ['idle', 'run']) mdl.acts[k]?.setEffectiveWeight(hero.weights[k]);
@@ -238,6 +239,7 @@ export function createHero(player) {
       hero.poser.after();    // Pose Editor corrections on top of everything
       bare.after(mdl.body, hero.fist, hero.fistL, hero.paused ? 0 : dt);   // TOWNCALM
       if (hero.both && !bare.on) { const o = hero.oneShot, want = o?.both ? (o.t > .2 ? 1 : 0) : two && !two.dual && !busy ? 1 : 0; hero.gripT = Math.max(0, Math.min(1, (hero.gripT || 0) + (want ? dt / .08 : -dt / .2))); hero.grip = hero.gripT * hero.gripT * (3 - 2 * hero.gripT); hero.both.take(hero.grip); }
+      hero.over?.after(mdl.body, hero.paused ? 0 : dt);   // BENCHES
     },
   };
 }

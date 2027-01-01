@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'; import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'; import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { toonOf } from '../../core.js'; import { unpack } from '../unpack.js';
 import { LIGHT } from '../../data/land/northland/shape.js'; import { OLDWALLS, THINGS } from '../../data/land/northland/things.js'; import { PIECE } from '../../data/land/northland/colors.js';
-import { fallenShapes } from './fallen.js';
+import { fallenShapes } from './fallen.js'; import { NEW } from '../../data/newLooks.js';
 
 const FOLDER = new URL('../../../assets/models/blender/northland/', import.meta.url).href, D = Math.PI / 180; let once;
 export const loadNorth = () => once ??= (async () => {
@@ -32,7 +32,7 @@ export function createPieces({ root, H, player, lift, house = null }) {         
     for (const [n, x, z, deg, k, sunk, mirror] of OLDWALLS) parts[x < 25 ? 'hill' : x < 90 ? 'sand' : 'end'].push(wallOf(n, mirror).clone().applyMatrix4(place(x, low(x, z) - sunk, z, deg, k, .05 * Math.sin(x * 3 + z))));
     for (const [n, L] of Object.entries(parts)) show(mergeGeometries(L), 'oldWall ' + n);
     for (const [n, g] of fallenShapes(low)) show(g, 'fallen ' + n);
-    const arch = [], rest = []; for (const [n, x, z, deg, k, sunk] of THINGS) { const y = n === 'BeachSteps' ? 4.28 : low(x, z); (n === 'BigCrabArch' ? arch : rest).push((/^OldStep/.test(n) ? masonry(P, n) : P.shape(n, n === 'BigCrabArch' ? PIECE.arch : /^Old|^Tide/.test(n) ? PIECE.old : PIECE.all)).applyMatrix4(place(x, y - sunk, z, deg, k))); }
+    const arch = [], rest = []; for (const [n, x, z, deg, k, sunk] of THINGS) { if (NEW.rockCrab && n === 'Raft_Half') continue;          /* ROCKCRAB: js/evershore/crabFight/raft.js draws it, and breaks it */ const y = n === 'BeachSteps' ? 4.28 : low(x, z); (n === 'BigCrabArch' ? arch : rest).push((/^OldStep/.test(n) ? masonry(P, n) : P.shape(n, n === 'BigCrabArch' ? PIECE.arch : /^Old|^Tide/.test(n) ? PIECE.old : PIECE.all)).applyMatrix4(place(x, y - sunk, z, deg, k))); }
     show(mergeGeometries(arch), 'arch'); show(mergeGeometries(rest), 'things');
   }).catch(e => console.warn('home island:', e.message)).finally(() => { left = 0; });
   return { ready: () => !left, frame(cam, dt) {

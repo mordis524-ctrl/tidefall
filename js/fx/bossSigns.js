@@ -47,6 +47,11 @@ const BODY = `
     if(art==4){                                                                                                       // BELL: his bell, and the sound that leaves it
       float s=bellAt(e),q=length(e),ring=smoothstep(.13,.0,abs(fract(q*2.2-time*.9)-.5)*.5)*smoothstep(.75,.95,q);c=mix(bed,fill,full*.72+.10*nn(p*2.));c=mix(c,glow,ring*(.20+.4*k));line_=smoothstep(soft,-soft,s)*(.5+.5*k);al_=.60+.28*full;
       float second=smoothstep(w*.55,w*.2,abs(d-w*2.4));line_=max(line_,second*.85);}
+    if(art==5){                                                                                                       // ROCK: the ground breaks into slabs from the edge inward, blue light in the cracks
+      vec2 g=p*.95,ci=floor(g),cf=fract(g),best=vec2(9.);float f1=9.,id=0.;for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){vec2 q=vec2(float(i),float(j)),o=vec2(hh(ci+q),hh(ci+q+31.7));vec2 v=q+.15+.7*o-cf;float s=dot(v,v);if(s<f1){f1=s;best=v;id=hh(ci+q+5.1);}}
+      float e1=9.;for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){vec2 q=vec2(float(i),float(j)),o=vec2(hh(ci+q),hh(ci+q+31.7));vec2 v=q+.15+.7*o-cf,w2=v-best;if(dot(w2,w2)>.0005)e1=min(e1,dot(.5*(best+v),normalize(w2)));}
+      float gap=.030+.055*k,cr=smoothstep(gap+px,gap-px*.5,e1),lip=smoothstep(gap+.10,gap+.02,e1)*(1.-cr);vec3 slab=mix(bed,fill,(.30+.55*id)*(.35+.65*full))*(.90+.18*nn(p*3.1));
+      c=mix(slab,slab*1.5+.05,lip*.6);c=mix(c,mix(bed*.5,glow,full*(.55+.45*k)),cr);al_=.62+.26*full;al_=max(al_,cr*(.6+.35*full));}
     c=mix(c,line,line_); al_=max(al_,line_*.96);
     float rim=smoothstep(w*1.05,w*.55,abs(d-w*.35));c=mix(c,line*(.88+.12*beat)*(1.+lit),rim);al_=max(al_,rim);
     float out_=smoothstep(-w*1.6,-w*.5,d)*(1.-ink);c=mix(c,bed*.3,out_*(1.-rim));al_=mix(al_,.55,out_*(1.-rim));          // a dark line outside, so it reads on bright grass too
