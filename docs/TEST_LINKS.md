@@ -5,6 +5,13 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 The live game asks for the password first.
 
 
+## The button forest (Jan 1, 2027)
+Only a test page, Button Island isn't built yet. docs/BUTTONFOREST.md.
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **Walk through it with Nolan** (W A S D, arrows or a controller) | https://mordis524-ctrl.github.io/tidefall/button-forest-test.html | 1. Do the treetops feel like his picture? 2. Too many colors, too few, or right? 3. Is the forest thick enough? 4. Which FPS does it say at the top right? | 9, the moss 8.5 | |
+| From the air | https://mordis524-ctrl.github.io/tidefall/button-forest-test.html?view=air | | | |
+
 ## Orison over Halfstorm (Jan 1, 2027, evening), newest
 On in the game and the demo (`newOrison`). The links put him in the right place and turn the camera to him once. One round takes 104 seconds. docs/NEWBELLWAKE.md "Orison".
 | What | Link | Questions | Claude's score | His answer |
