@@ -15,6 +15,7 @@ import { breeze } from '../graphics/materials.js';
 import { menuOpen } from '../menus.js';
 import { finish, step as loadStep, up as coverUp, waiting as coverWaits } from '../ui/loading.js';   // LOADING SCREEN
 import { titleFrame, titleShown } from '../title/titleScene.js';
+import { waterMenus } from '../menuWater/index.js';   // WATERMENUS
 import { $, camera, renderer, rng, scene, sun, sunDir, toonOf } from '../core.js';
 import { bossMusic } from '../music.js';
 import { picked } from '../story/facts.js';
@@ -138,6 +139,7 @@ function frame(at,hidden){tick(hidden?0:G.photo?G.photo.at(at):at);/* SPEED: js/
   if((titleHolds()||coverUp())&&G.hero)G.vale?.stream?.();   // ZONE TITLES: Bellwake's ground streams in behind the title
   if(titleTick(!!G.hero&&!!G.warm&&heroModel.ready&&(!G.vale||G.vale.covered()),menuOpen()))G.saveSoon=true;   // ZONE TITLES: leaves when all is built; the first visit is saved
   G.ambience?.update(dt);bossMusic(G.hero&&G.boss?.type||null);   // VALE SOUNDS · MUSIC: a boss with a song of his own (js/data/music.js)
+  if(waterMenus.frame(renderer,dt)){requestAnimationFrame(frame);return;}   // WATERMENUS: the water covers the world
   if(titleFrame(renderer,dt)){requestAnimationFrame(frame);return;}   // TITLESCENE: the title backdrop covers the world, so skip the game's frame
   if(G.running&&G.hero){G.hero.playTime=(G.hero.playTime||0)+dt;G.saveT-=dt;if(G.saveT<=0||G.saveSoon)saveNow();}
   const w=G.nell&&!coop.on?dt*G.nell.still(dt):dt;   // NELLCALL: her big wave lands and the fight stands still for a blink. w = the fight's seconds, dt = the picture's and the camera's
@@ -217,6 +219,7 @@ function frame(at,hidden){tick(hidden?0:G.photo?G.photo.at(at):at);/* SPEED: js/
   try{
   if(!hidden)lens.render(camera,dt,()=>visuals.render(camera,dt,()=>composer.render()));   // GRAPHICS (this line stays as it is: the test bots look for it, tools/bots, tools/coop)
   }finally{if(soft)soft.on=false;}   // SPEED
+  if(!hidden)waterMenus.after(renderer);   // WATERMENUS: it spreads over the game or goes back
   back?.();(G.photo?.shoot||shoot)?.after();   // PHOTO: the camera still stands where the picture was drawn from
   boneTidy(dt);
   if(!hidden)G.film?.drawn();   // SCENE VIEWER
@@ -235,6 +238,6 @@ if(coop.on)coop.keepGoing(()=>frame(0,true));   // CO-OP
     const wait=G.vale&&!G.vale.covered()&&late<(ZONE.land?30000:10000)/* LAND: a whole city to load */ // OPENWORLD: wait for the streamed landing
       ||(ZONE.ready||G.boatTrip)&&!(ZONE.ready||G.boatTrip.ready)()&&late<15000 // ISLAND: its models first
       ||G.opening?.waiting&&late<20000 // OPENING: its crab, its pool and its effects are drawn once
-      ||!(EDIT||(G.hero?heroModel.ready&&G.warm:!G.showcase&&titleShown())||late>(G.warm||!G.hero?30000:WAIT+1000));
+      ||!(EDIT||(G.hero?heroModel.ready&&G.warm&&waterMenus.warm(renderer,ZONE.id)!==false:!G.showcase&&titleShown()&&waterMenus.shown())||late>(G.warm||!G.hero?30000:WAIT+1000));
     if(wait||++calm<2){requestAnimationFrame(lift);return;}   // one quiet picture more, so the last things are on the graphics card
     sound.then(v=>finish({sound:v,ask}));})();}

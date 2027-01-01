@@ -6,6 +6,7 @@
 // Gold corners are CSS backgrounds (always all four, even on scrolling panels), so nothing is injected for them.
 
 import { zoomOf } from './size.js';
+import { NEW } from '../data/newLooks.js';
 
 const PANELS = '.screen.on .panel, #inv.open > section, #bookAsk[open] .panel, #classMaster.on .cmTalk, #classMaster.on .cmCard, '
   + '#treasure[open] aside, #win > div, #dead > div, #evoScreen.on .evoLine';
@@ -18,6 +19,7 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const panels = new Map();   // panel -> { wrap, cv, g, img }
 let bubbles = null, bg = null, parts = [], raf = 0, last = 0, acc = 0, scanT = 0, queued = false;
 
+const WATER = !!NEW.waterMenus, mine = el => WATER && el.closest('.wmScreen');   // WATERMENUS: those screens have real water instead
 const visible = el => el.isConnected && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
 
 function addLight(p) {
@@ -57,7 +59,7 @@ function spawn(initial) {
 function placeBubbles() {
   // behind the panels of the top open menu screen (a full-screen menu or a pause-style one); none during the Bag
   const host = [...document.querySelectorAll('.screen.on')].pop();
-  if (!host || reduced.matches) { bubbles?.remove(); return; }
+  if (!host || reduced.matches || mine(host)) { bubbles?.remove(); return; }
   if (!bubbles) {
     bubbles = document.createElement('canvas'); bubbles.id = 'tgBubbles'; bubbles.setAttribute('aria-hidden', 'true'); bg = bubbles.getContext('2d');
   }
@@ -85,7 +87,7 @@ function scan() {
     if (!visible(p)) { rec.wrap.remove(); panels.delete(p); }
     else if (rec.wrap.parentNode !== p) p.prepend(rec.wrap);   // the panel's content was rebuilt (innerHTML): put the light back
   }
-  if (!reduced.matches) for (const p of document.querySelectorAll(PANELS)) if (!panels.has(p) && visible(p)) addLight(p);
+  if (!reduced.matches) for (const p of document.querySelectorAll(PANELS)) if (!panels.has(p) && !mine(p) && visible(p)) addLight(p);
   placeBubbles();
   return panels.size > 0 || !!bubbles?.isConnected;
 }
