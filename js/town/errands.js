@@ -7,14 +7,14 @@ import { DETOURS, PICK, WARES } from '../data/townMotions.js';
 import { loadVillage } from '../packs/village.js'; import { loadFurniture } from '../packs/furniture.js';
 const between = ([a, b]) => a + (b - a) * Math.random(), smooth = k => k * k * (3 - 2 * k), ease = (a, b, s) => Math.abs(b - a) <= s ? b : a + Math.sign(b - a) * s, SIDE = Math.PI / 2;
 
-// one fish out of the crate of fish: the biggest loose lump of its shape
+// one fish out of the crate of fish: a loose lump of its shape, long and not flat, and the two halves of the tail that come right after it
 function oneFish(crate) {
-  let best = null; crate.traverse(o => {
-    if (!o.isMesh || o.userData.ol) return; const g = o.geometry, P = g.attributes.position, I = g.index.array, up = new Map(), id = []; const at = Array.from({ length: P.count }, (_, i) => { const k = [P.getX(i), P.getY(i), P.getZ(i)].map(v => Math.round(v * 2000)).join(); if (!up.has(k)) { up.set(k, id.length); id.push(id.length); } return up.get(k); }), top = i => { while (id[i] !== i) i = id[i] = id[id[i]]; return i; };
+  crate.updateMatrixWorld(true); let out = null; crate.traverse(o => {
+    if (out || !o.isMesh || o.userData.ol) return; const g = o.geometry, P = g.attributes.position, I = g.index.array, up = new Map(), id = [], at = Array.from({ length: P.count }, (_, i) => { const k = [P.getX(i), P.getY(i), P.getZ(i)].map(v => Math.round(v * 2000)).join(); if (!up.has(k)) { up.set(k, id.length); id.push(id.length); } return up.get(k); }), top = i => { while (id[i] !== i) i = id[i] = id[id[i]]; return i; };
     for (let i = 0; i < I.length; i += 3) { const a = top(at[I[i]]); id[top(at[I[i + 1]])] = a; id[top(at[I[i + 2]])] = a; } const lumps = new Map(); for (let i = 0; i < I.length; i += 3) { const k = top(at[I[i]]); (lumps.get(k) || lumps.set(k, []).get(k)).push(I[i], I[i + 1], I[i + 2]); }
-    for (const list of lumps.values()) { const b = new T.Box3(), v = new T.Vector3(); for (const i of list) b.expandByPoint(v.fromBufferAttribute(P, i)); const s = b.getSize(v).clone(), long = Math.max(s.x, s.z); if (b.max.y > .25 && long > .2 && long < .6 && s.y < .2 && (!best || list.length > best.list.length)) best = { list, o, b }; }
-  });
-  if (!best) return null; const g = new T.BufferGeometry(); for (const n in best.o.geometry.attributes) g.setAttribute(n, best.o.geometry.attributes[n]); g.setIndex(best.list); const c = best.b.getCenter(new T.Vector3()), m = new T.Mesh(g, best.o.material), out = new T.Group(); m.position.set(-c.x, -best.b.min.y, -c.z); m.castShadow = true; out.add(m); return out;
+    const list = [...lumps.values()], v = new T.Vector3(), box = l => { const b = new T.Box3(); for (const i of l) b.expandByPoint(v.fromBufferAttribute(P, i)); return b; }, n = list.findIndex((l, i) => { const s = box(l).getSize(new T.Vector3()); return l.length > 120 && s.x > s.y * 3 && s.x > s.z * 1.5 && s.y > .05 && list[i + 1]?.length === 6 && list[i + 2]?.length === 6; }); if (n < 0) return;
+    const ix = [...list[n], ...list[n + 1], ...list[n + 2]], b = box(ix), c = b.getCenter(new T.Vector3()), k = o.getWorldScale(new T.Vector3()), f = new T.BufferGeometry(), m = new T.Mesh(f, o.material); for (const a in g.attributes) f.setAttribute(a, g.attributes[a]); f.setIndex(ix); f.boundingBox = b; f.boundingSphere = b.getBoundingSphere(new T.Sphere()); m.scale.copy(k); m.position.set(-c.x * k.x, -b.min.y * k.y, -c.z * k.z); out = new T.Group(); out.add(m);
+  }); return out;
 }
 
 export async function createErrands({ scene, town, bodies, places, circles }) {
@@ -29,18 +29,19 @@ export async function createErrands({ scene, town, bodies, places, circles }) {
   }
   // where his hand with the thing in it is
   const inHand = s => { s.hand.getWorldPosition(V); s.item.position.set(V.x - s.root.position.x, V.y - s.w.hang, V.z - s.root.position.z); s.item.rotation.y = s.b.root.rotation.y + s.b.body.rotation.y + (s.turn0 || 0); };
-  // seconds of the clip at which his hand is as high as the counter: his own hand, so it fits everybody
-  function layAt(s) { if (s.lay) return s.lay; const want = (s.w.top + s.w.hang) / s.b.body.scale.y; return s.lay = s.b.handTime(PICK.clip, 'middle_02_r', want, PICK.lift, PICK.high); }
   const steps = {          // each one: true when it is done
     turn: (s, dt) => { s.b.task = { yaw: s.w.side * SIDE, step: true }; return Math.abs(s.b.body.rotation.y - s.b.task.yaw) < .03; },
     down: (s, dt) => run(s, dt, 0, PICK.grab), up: (s, dt) => { const d = run(s, dt, PICK.lift, PICK.high); s.held = true; return d; },
-    front: s => { s.b.task = { clip: PICK.clip, t: PICK.high, yaw: 0, step: true }; return Math.abs(s.b.body.rotation.y) < .03; }, aside: s => { s.b.task = { clip: PICK.clip, t: PICK.high, yaw: s.w.side * SIDE, step: true }; return Math.abs(s.b.body.rotation.y - s.b.task.yaw) < .03; },
+// with a counter before them: the thing is held up over its edge, then laid down; `pose` = held still like that
+    front: s => { s.b.task = pose(s, 0, 1, 0, true); return Math.abs(s.b.body.rotation.y) < .03; }, aside: s => { s.b.task = pose(s, s.w.side * SIDE, 1, 0, true); return Math.abs(s.b.body.rotation.y - s.b.task.yaw) < .03; },
+    raise: (s, dt) => { s.t += dt; s.b.task = pose(s, s.b.task.yaw, smooth(Math.min(1, s.t / .5)), 0); return s.t > .5; }, lower: (s, dt) => { s.t += dt; s.b.task = pose(s, s.b.task.yaw, 1 - smooth(Math.min(1, s.t / .5)), 0); return s.t > .5; },
+    look: (s, dt) => { s.b.task = pose(s, 0, 1, 0); return (s.t += dt) > 1; }, lay: (s, dt) => { s.t += dt; s.b.task = pose(s, 0, 1, smooth(Math.min(1, s.t / .6))); if (s.t < .6) return false; drop(s, null); return true; }, leave: (s, dt) => { s.t += dt; s.b.task = pose(s, 0, 1 - smooth(Math.min(1, s.t / .4)), 1); return s.t > .4; },
+    reach: (s, dt) => { s.t += dt; s.b.task = pose(s, 0, smooth(Math.min(1, s.t / .6)), 1); if (s.t < .6) return false; s.held = true; return true; }, lift: (s, dt) => { s.t += dt; s.b.task = pose(s, 0, 1, 1 - smooth(Math.min(1, s.t / .6))); return s.t > .6; },
     judge: (s, dt) => { s.b.task = { clip: PICK.clip, t: PICK.high - .25 * smooth(Math.abs((s.t / 1.1) % 2 - 1)), yaw: s.w.side * SIDE }; return (s.t += dt) > 2.2; },          // he turns it a little before his eyes
-    look: (s, dt) => { s.b.task = { clip: PICK.clip, t: PICK.high, yaw: 0 }; return (s.t += dt) > 1; }, lay: (s, dt) => { const d = run(s, dt, PICK.high, layAt(s)); if (d) drop(s, null); return d; },
-    reach: (s, dt) => { s.b.task = { clip: PICK.clip, t: layAt(s), yaw: 0, soft: .55 }; const d = (s.t += dt) > .6; if (d) s.held = true; return d; }, lift: (s, dt) => run(s, dt, layAt(s), PICK.high),
     sink: (s, dt) => { const d = run(s, dt, PICK.high, PICK.lift); if (d) drop(s, s.home); return d; }, rise: (s, dt) => run(s, dt, PICK.grab, 0),
     back: s => { s.b.task = { yaw: 0, step: true }; return Math.abs(s.b.body.rotation.y) < .03; },
-  }, OUT = ['turn', 'down', 'up', 'front', 'look', 'lay'], IN = ['reach', 'lift', 'look', 'aside', 'sink', 'rise', 'back'], CHECK = ['turn', 'down', 'up', 'judge', 'sink', 'rise', 'back'];
+  }, OUT = ['turn', 'down', 'up', 'raise', 'front', 'look', 'lay', 'leave'], IN = ['reach', 'lift', 'look', 'aside', 'lower', 'sink', 'rise', 'back'], CHECK = ['turn', 'down', 'up', 'judge', 'sink', 'rise', 'back'];
+  const pose = (s, yaw, arm, low, step = false) => ({ clip: PICK.clip, t: PICK.high, yaw, arm, low, step, soft: .5 });
   function run(s, dt, a, b) { const long = Math.abs(b - a) / PICK.pace; s.t += dt; const k = Math.min(1, s.t / long), e = long > .8 ? k * .35 + smooth(k) * .65 : k; s.b.task = { clip: PICK.clip, t: a + (b - a) * e, yaw: s.b.task?.yaw ?? 0 }; return k >= 1; }
   function drop(s, to) { s.held = false; s.from = s.item.position.toArray(); s.k = 0; const p = s.item.position; s.to = to ? to : [p.x, s.w.top, p.z, s.item.rotation.y]; }
 

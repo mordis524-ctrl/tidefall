@@ -1,6 +1,7 @@
 """Many Mixamo motions put onto one of our people, all into one small file of moves (a .glb with bones and clips, no body).
   python3 tools/films/motions.py <folder with the .fbx files> <body.glb> <out.glb> [clip,clip]
   python3 tools/films/motions.py tools/films/moves.glb <body.glb> <out.glb> [clip,clip]          the same without any .fbx: moves.glb = all clips fitted to Nell, before hands and arms were mended (so each body gets its own mending)
+With [clip,clip] only these are made again, the others stay in the file.
 What each clip needs (loop, trim, pin in place) stands in motions.json beside this file, so a new body needs no new work: run it again with his .glb.
 The .fbx files never go into the repo (Adobe: no raw files handed out). A clip with "from" is read from one of our own moves instead.
 The recorded fingers are thrown away: our own poses come from js/data/handPoses.js, set by js/looks/handPose.js while a motion plays, so there are no fingers in the file.
@@ -154,6 +155,7 @@ def cut_ends(clips, info):          # "last": the second where a clip stops, whe
 def finish_one(B, name, poses, opt):
     if not opt.get('floor') and not opt.get('lying'): feet_up(B, name, poses)
     fingers(B, name, poses)
+    if name == 'GetUp': B.skirted = False          # lying down a skirt says nothing about where her legs are
     if opt.get('hands'): arms_out(B, name, poses)
     tips_up(B, name, poses); return name, poses
 def finish(B, clips, info):
@@ -190,6 +192,24 @@ def write(B, body, clips, out):
     roots = [i for i, o in enumerate(keep) if up.get(o) not in num]; j = json.dumps(dict(asset=dict(version='2.0', generator='tidefall motions.py'), scene=0, scenes=[dict(nodes=roots)], nodes=nodes, animations=anim, accessors=acc, bufferViews=views, buffers=[dict(byteLength=len(bin_))]), separators=(',', ':')).encode()
     j += b' ' * (-len(j) % 4); open(out, 'wb').write(struct.pack('<4sII', b'glTF', 2, 28 + len(j) + len(bin_)) + struct.pack('<I4s', len(j), b'JSON') + j + struct.pack('<I4s', len(bin_), b'BIN\0') + bytes(bin_)); print(out, '%.2f MB' % (Path(out).stat().st_size / 1e6))
 
+def keep_rest(old, new):
+    """only some clips were made again: the others stay in the file as they are"""
+    def read(p): b = open(p, 'rb').read(); n = struct.unpack_from('<I', b, 12)[0]; return json.loads(b[20:20 + n]), b[28 + n:]
+    (a, raw), (j, mine) = read(old), read(new); names = [x['name'] for x in j['animations']]; data = bytearray(mine[:j['buffers'][0]['byteLength']])
+    if [x.get('name') for x in a['nodes']] != [x.get('name') for x in j['nodes']]: raise SystemExit('another body in ' + str(old))
+    for x in a['animations']:
+        if x['name'] in names: continue
+        got = {}
+        def take(i):
+            if i not in got:
+                acc = dict(a['accessors'][i]); v = a['bufferViews'][acc['bufferView']]
+                while len(data) % 4: data.append(0)
+                j['bufferViews'].append(dict(buffer=0, byteOffset=len(data), byteLength=v['byteLength'])); data.extend(raw[v['byteOffset']:v['byteOffset'] + v['byteLength']]); acc['bufferView'] = len(j['bufferViews']) - 1; j['accessors'].append(acc); got[i] = len(j['accessors']) - 1
+            return got[i]
+        j['animations'].append({**x, 'samplers': [{**q, 'input': take(q['input']), 'output': take(q['output'])} for q in x['samplers']]})
+    while len(data) % 4: data.append(0)
+    j['buffers'] = [dict(byteLength=len(data))]; t = json.dumps(j, separators=(',', ':')).encode(); t += b' ' * (-len(t) % 4); open(new, 'wb').write(struct.pack('<4sII', b'glTF', 2, 28 + len(t) + len(data)) + struct.pack('<I4s', len(t), b'JSON') + t + struct.pack('<I4s', len(data), b'BIN\0') + bytes(data)); print('kept from before:', ', '.join(x['name'] for x in a['animations'] if x['name'] not in names))
+
 def body_of(moves): return REPO / json.load(open(HERE / 'motions_bodies.json'))[Path(moves).stem]
 def main(folder, body, out, only=None):
     who = json.load(open(HERE / 'motions_people.json')).get(Path(body).stem, {})          # villagers: which pieces count as body, how high their seats are
@@ -219,4 +239,8 @@ def main(folder, body, out, only=None):
         if 'seconds' in (info[name].get('into') or info[name].get('outof') or {}): join(B, clips, name, info[name])
     cut_ends(clips, info); finish(B, clips, info); write(B, body, clips, out); return B, clips
 
-if __name__ == '__main__': main(*sys.argv[1:5])
+if __name__ == '__main__':
+    out = Path(sys.argv[3]); was = out.with_suffix('.before.glb')
+    if len(sys.argv) > 4 and out.exists(): out.rename(was)
+    main(*sys.argv[1:5])
+    if was.exists(): keep_rest(was, out); was.unlink()

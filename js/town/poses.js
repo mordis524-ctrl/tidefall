@@ -41,4 +41,6 @@ export const LAP = {
   // somebody who talks while he sits: small nods, and the right hand leaves the knee now and then
   tell(b, B, t, k) { const u = Math.max(0, S(t * 1.15)) ** 2 * k; b.aim(B.arms[1], B.arms[3], -.3, -.84, .46, u); b.aim(B.arms[3], B.arms[7], -.02, .3 + .12 * S(t * 4), .95, u); b(B.head, 1, 0, 0, (2.5 * S(t * 2.3) + 1.5 * S(t * 3.7)) * D * k); },
 };
+// a thing in his right hand, held over a counter (low = 0) and laid down on it (low = 1): js/town/errands.js
+export const hold = (b, B, k, low) => { const m = (x, y) => x + (y - x) * low; b.aim(B.arms[1], B.arms[3], m(-.3, -.18), m(-.68, -.62), m(.62, .76), k); b.aim(B.arms[3], B.arms[7], m(.05, .02), m(.5, -.02), m(.84, 1), k); };
 export const SITS = new Set(['sit', 'eat', 'mend', 'slump']);

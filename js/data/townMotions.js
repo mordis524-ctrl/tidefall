@@ -12,7 +12,7 @@ export const WARES = {
   hoist: [
     { who: 'nora', place: 'stallBread', side: 1, item: 'food:loaf', size: .8, hang: .12 },
     { who: 'ruth', place: 'stallThings', side: -1, item: 'bucket', size: .62, hang: .18, alone: true /* no box: it stands on the ground */ },
-    { who: 'stan', place: 'stallFish', side: 1, item: 'fish', size: 1, hang: .07 },
+    { who: 'stan', place: 'stallFish', side: 1, item: 'fish', size: .62, hang: .07 },
     { who: 'marge', place: 'counter', side: 1, item: 'food:cheese', size: .8, hang: .1, top: 1.1 },
   ],
 };

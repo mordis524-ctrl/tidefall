@@ -8,7 +8,7 @@ import * as T from 'three';
 const SOFT = .28, STEP = .85 /* meters a second, backwards */, RUNG = .15 /* a seat that much higher than a chair: his feet rest on the rung, not on the floor */;
 const A = new T.Vector3(), B = new T.Vector3(), C = new T.Vector3(), G = new T.Vector3(), N = new T.Vector3(), Q = new T.Quaternion(), F = new T.Quaternion(), W = new T.Quaternion();
 const ease = (a, b, s) => Math.abs(b - a) <= s ? b : a + Math.sign(b - a) * s;
-export function createSeating(b, { back, high }) {
+export function createSeating(b, { back, high, skirt = false /* her hands would brush through the cloth in WalkBack: she takes her own walk backward */ }) {
   const hips = b.body.getObjectByName('pelvis'), size = b.body.scale.y, legs = ['l', 'r'].map(s => ['thigh_', 'calf_', 'foot_'].map(n => b.body.getObjectByName(n + s))), me = { off: [0, 0, 0], yaw: 0, down: 0, state: '' }; let tall = 0, lift = 0, quick = .5, side = 0;
   const height = () => A.setFromMatrixPosition(hips.matrixWorld).y - B.setFromMatrixPosition(b.body.matrixWorld).y, ended = n => { const a = b.action; return b.doing === n && a.time >= a.getClip().duration - .03; };
   const before = (at, yaw) => [at[0] + Math.sin(yaw) * back * size, at[2] + Math.cos(yaw) * back * size];          // where his feet belong, looking that way
@@ -18,7 +18,7 @@ export function createSeating(b, { back, high }) {
     let spot = before(at, me.state === 'sat' && sits ? me.yaw : side);
     if (me.state === 'back') {
       if (!sits) { me.state = ''; return false; } const dx = spot[0] - me.off[0], dz = spot[1] - me.off[2], l = Math.hypot(dx, dz), s = STEP * dt, a = Math.atan2(dx, dz); me.off[1] = 0;
-      if (l > Math.max(.03, s)) { const late = side && l < .35; me.yaw = ease(me.yaw, late || !side ? side : Math.abs(a) < 1.9 ? a : side, dt * 6); me.off[0] += dx / l * s; me.off[2] += dz / l * s; b.play(Math.cos(a - me.yaw) < -.2 ? 'WalkBack' : 'walk', .2); return true; }
+      if (l > Math.max(.03, s)) { const late = side && l < .35; me.yaw = ease(me.yaw, late || !side ? side : Math.abs(a) < 1.9 ? a : side, dt * 6); me.off[0] += dx / l * s; me.off[2] += dz / l * s; const goesBack = Math.cos(a - me.yaw) < -.2; if (goesBack && !skirt) b.play('WalkBack', .2); else b.play('walk', .2, { back: goesBack }); return true; }
       me.off[0] = spot[0]; me.off[2] = spot[1]; if (me.yaw !== side) { me.yaw = ease(me.yaw, side, dt * 6); return true; } me.state = 'down'; tall = 0; b.play('SitDown', SOFT, { once: true });
     } else if (me.state === 'down') { if (ended('SitDown')) { me.state = 'sat'; b.play('SitIdle', SOFT); } }
     else if (me.state === 'sat') { me.yaw = ease(me.yaw, sits ? 0 : side, dt * 2.4); spot = before(at, me.yaw); if (!sits && me.yaw === side) { me.state = 'up'; b.play('StandUp', SOFT, { once: true }); } }

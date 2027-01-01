@@ -97,11 +97,6 @@ export async function createPackPeople({ scene, people, ink = true, motions = fa
     if (p.head) bones[4].scale.multiplyScalar(p.head);          // TOWNS: children have bigger heads
     const me = { def, root, body, mixer, bones: { chest: bones[2], neck: bones[3], head: bones[4], legs, arms }, after: null /* TOWNS: (turn) => bends more bones after the clip, js/town/poses.js */, get doing() { return name; },
       has: n => !!clips[n], long: n => clips[n].duration, motions: !!more, get action() { return now; },
-      // how high a bone is over his feet at these seconds of a clip (meters as he stands there). Measured once, he is left as he was
-      heights(clip, bone, times) {
-        const all = []; body.traverse(o => { if (o.isBone) all.push([o, o.position.clone(), o.quaternion.clone()]); }); const probe = new T.AnimationMixer(body), o = body.getObjectByName(bone), v = new T.Vector3(), y = v.setFromMatrixPosition(body.matrixWorld).y; probe.clipAction(clips[clip].clone()).play();
-        const out = times.map(t => { probe.setTime(t); body.updateMatrixWorld(true); return v.setFromMatrixPosition(o.matrixWorld).y - y; }); probe.stopAllAction(); for (const [o, p, q] of all) { o.position.copy(p); o.quaternion.copy(q); } body.updateMatrixWorld(true); return out;
-      },
       // once: to its end and stay there. back: the other way around, from its end. from: where in it he begins (seconds)
       play(n, soft = .3, { once = false, back = false, from = 0 } = {}) {
         if (n === 'walk') n = def.walk; if (n === name && !once || !clips[n]) return me; const a = mixer.clipAction(clips[n]), was = now; if (was === a) { a.paused = false; } else a.reset(); const pace = def.pace * (p.pace || 1); a.setLoop(once ? T.LoopOnce : T.LoopRepeat); a.clampWhenFinished = once; a.setEffectiveTimeScale(back ? -pace : pace).setEffectiveWeight(1).play();
