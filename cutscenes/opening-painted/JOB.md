@@ -1,5 +1,5 @@
 # The painted opening of Evershore (the owner's idea, Dec 31, 2026)
-**State: fifth version, 75.5 s, sent to him Dec 31, about 10:30 pm. With her voice and sounds, no music yet. Not in the game.** What he said:
+**State: sixth version, 75.5 s, Dec 31, about 11:15 pm: the fifth version with music, `evershore-painted-opening-music.mp4`. Sent to him, his verdict is still open. Not in the game.** (`evershore-painted-opening.mp4` = the fifth, without music.) What he said:
 - First version (60 s): "absolutely amazing and beautiful", but "she kind of rushes through her speech", 70 seconds are fine.
 - Second version (71 s, her lines 6% slower, longer breaths inside them): worse, "she has like a weird echo about it". **Never stretch her voice.** His way: the lines stay as recorded, more room between them, let the scenes breathe.
 - Third version: the recordings untouched, 1.3 to 1.7 s between the lines, 2.5 s when the meteor hits. To change the pace, only move SPEAK and the picture's times in times.py.
@@ -29,7 +29,16 @@ Seconds of the first version, the wall's own clock. times.py (`warp`) turns them
 
 - **Checked:** every half second by eye, no sudden jumps, her voice in the film is the recording at its own speed (compared, first and last words). The giant's foot lands right before "creatures", the light on the gold with "treasures". **Claude can't hear:** the sounds are only measured. The loudest spot beside her voice is the giant's step at 46.3 s.
 - **What did not work:** moving the meteor by bending the picture on the screen (the mountains bent too); the weight of the bend belongs to the painting, see p4. Cracks with soft curves looked like twigs.
-- **Next: the music.** He makes it in Suno (pays for it, so the rights are his), one long instrumental, and a chat cuts it to the film. Soft enough that one hears her (his wish). Where it has to change, in seconds: 0 quiet and old | 17.3 dark, the Demon King | 21.8 to 27.6 it builds | **27.67 the hit: music off at once, nothing until 30** | 30 low and sad, the wave | 36.1 the paintings turn real: the theme opens up | 46.3 the giant, one heavy low note | 53 wide, at sea | 61.7 home | 68.05 the title: the biggest moment | 74.5 to 75.5 out. The chime of the title is in D (D, A, D, F sharp).
-  For music alone nothing has to be rendered again: `mkdir -p /tmp/w && python3 sound.py` makes /tmp/w/sound.wav and mix.wav, put the music under that (lower while she talks) and lay it on the picture of evershore-painted-opening.mp4 with `-c:v copy`.
+- **The music** is in: music.py, music/the-legend-of-the-sailing-sun.mp3 (his, from Suno; he chose it himself, there is no second song to compare). `mkdir -p /tmp/w && python3 music.py` mixes it and lays it on the untouched picture, about a minute. All cuts lie on the first beat of a bar:
+
+  | Film | Song | |
+  |---|---|---|
+  | 0 to 27.66 | 0 to 27.66 | as it is, dark by itself at 17.4. Off at the hit, silent until 30 |
+  | 30 to 46.21 | 35.07 to 51.28 | dull under the wave, opens at 36.1 (song 41.17, the change to D major) |
+  | 46.21 to 66.36 | 52.97 to 73.12 | one bar left out; more low end at 46.2 for the giant; sea at 52.9, the soft part at 61.3 |
+  | 66.36 to 73.1 | 39.48 to 46.2 | the lead-up and the big change once more, on the title |
+  | 73.1 to 75.5 | 84.04 on | the last chord, out from 74.3 |
+
+  14 to 21 dB under her voice, a bit up between her phrases, full only on the title. **To change the loudness:** DUCK (how far down while she talks) and LEVEL (each part) in music.py. Claude can't hear it, all of it is measured.
 - **After that:** the cut to the game, then into the game behind a switch, can be skipped.
 - Don't explain details of the pictures here, this project is public. What they mean is in the private story pages.
