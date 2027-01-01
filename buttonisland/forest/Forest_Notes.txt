@@ -1,0 +1,28 @@
+FOREST KIT   /   Blender 4.3.2
+
+Use the scene selector for the eight individual models and two forest views.
+The two views share the same grove. The stitched path, ground and 1.85 m
+gray figure are display pieces only. The eye camera is at 1.64 m.
+
+Piece              Triangles / limit    Score     Main visual compromise
+Tree_Giant             9,912 / 10,000    8.8/10   The tiers are quite regular. A cord covers part of the button's upper rim.
+Tree_Gold              6,834 /  7,000    9.0/10   The top rosette looks flatter from the side than in the island picture.
+Mushroom_Giant         5,936 /  6,000    8.9/10   Some red stitches sink into the braid at the dips between lobes.
+Mushroom_Small         2,998 /  3,000    8.7/10   Pin heads are faceted up close. The underside has fewer folds.
+Moss_Mound             2,000 /  2,000    8.8/10   Angular strand bends show most clearly when viewed end-on.
+Fern_Curls             2,500 /  2,500    8.7/10   The two shorter curls overlap the stems from the side.
+Flowers                2,422 /  2,500    9.0/10   The smallest button centers have simplified stitched details.
+Vine_Chain               984 /  1,000    9.0/10   The loop cross-sections are angular at close range.
+
+Scores are visual judgments against the supplied pictures. Each review
+covered front, back, side and standing eye height. Pieces below 9 reached
+the two-round revision limit. Counts are from the exported GLB indices.
+
+Blender uses meters, Z up, front toward -Y. The GLBs use the standard
+glTF Y-up conversion. Height includes the mushroom pins. The vine drops
+4 m from its top origin. Each crown pivots at its branch contact.
+
+The five gray surface maps and matching normal maps are packed in the
+Blender file. Each GLB embeds the maps it uses. Edit the second color
+on a material's Tint node to change its dye. The GLB equivalent is
+baseColorFactor. Lace uses a two-sided alpha mask with a 0.5 cutoff.
