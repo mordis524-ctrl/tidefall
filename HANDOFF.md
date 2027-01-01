@@ -2,6 +2,12 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2027-01-01 (1 pm) - Claude (Opus 5.6): the new Nolan is ON (`newNolan`), in the demo and wherever Nolan plays
+- **The owner, 12:56 and 12:58 pm:** "he looks significantly better", "Turn Nolan on."
+- **Off again:** `&old=newNolan`. Lands without Nolan keep their hero. `?sturdyShow` still shows the old body.
+- **Checked by script:** demo on Halfstorm and in Hoist loads him, Applebell loads as before, no errors. **Not checked:** a person playing, a controller, real FPS.
+- **Next:** he judges Nolan, Nell and the new Minnow side by side once she is done. Still open: back of the head close up (8), film face before `threeDays`.
+
 ## 2027-01-01 (afternoon) - Claude (Opus 5.6): twelve Mixamo motions on Nell, a test page only
 - **The owner, 12:19 pm:** go, on Nell first because Nolan gets a new model; everyone shall be able to use them.
 - **New:** motions-test.html, js/motionsTest/, tools/films/motions.py (+ two .json), assets/films/motions/nell.glb, docs/MOTIONS.md. Nothing in the game was changed.

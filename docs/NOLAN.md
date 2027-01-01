@@ -1,6 +1,6 @@
 # Nolan, the main hero (switch `nolan`, off)
-## The new Nolan (Jan 1, 2027, switch `newNolan`, off)
-The owner's newest Meshy model ("Young Adventurer in Blue Vest"). `&new=newNolan` turns it on, with `nolan` and `castLook`. The old Nolan below stays as he is until the owner says yes.
+## The new Nolan (Jan 1, 2027, switch `newNolan`, ON since 12:58 pm by the owner's word)
+The owner's newest Meshy model ("Young Adventurer in Blue Vest"). He is used wherever `nolan` is on (the demo). Before: `&old=newNolan`. Elsewhere `&new=newNolan` brings him, with `nolan` and `castLook`.
 
 | What | Where |
 |---|---|
