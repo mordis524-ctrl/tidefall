@@ -14,11 +14,13 @@ button{font:600 15px system-ui;background:#263753;border:1px solid #526787;color
 button[aria-pressed=true]{color:#181c37;background:#ffda8c;border-color:#ffedae}
 input[type=range]{width:min(360px,60vw);accent-color:#eabc63}
 .gap{width:10px}
+#moves,#views,#who{display:contents}
 #status{position:fixed;top:46%;left:50%;transform:translate(-50%,0);background:#0b1538cc;border-radius:8px;padding:14px;font-size:17px}
 </style>
-<nav id="moves" aria-label="Motions"></nav>
+<nav aria-label="Motions"><span id="who"></span><span class="gap"></span><span id="moves"></span></nav>
 <footer><button id="toggle">Pause</button><span id="speeds"></span><input aria-label="Where in the motion" id="time" type="range" min="0" max="1000" value="0"><span class="gap"></span><span id="views"></span></footer>
 <div id="status">Loading…</div>
+<script>{const u=new URL(location.href),p=u.searchParams;if(p.get('body')==='nolan'&&!p.has('new')){p.set('new','newNolan');p.set('zone','hoist');history.replaceState(null,'',u);}}</script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module" src="./js/motionsTest/index.js"></script>
 </html>

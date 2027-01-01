@@ -5,10 +5,9 @@
   "KneelDown": { "file": "Kneeling_Down", "cut": [0, 2.4], "floor": true, "hands": true, "into": { "clip": "KneelIdle", "hold": "RightLeg", "lift": 0.09, "seconds": 0.8 } },
   "KneelIdle": { "file": "Kneeling_Idle", "loop": true, "floor": true, "hands": true },
   "Sleep": { "file": "Sleeping_Idle", "loop": true, "floor": true, "lying": true },
-  "GetUp": { "file": "Getting_Up", "cut": [1.2, 7.0], "floor": true, "outof": { "clip": "Sleep", "at": 7.6, "hold": "Hips", "turn": true, "seconds": 0.9 } },
-  "Talk": { "file": "Talking", "loop": true },
-  "LookAround": { "file": "Looking_Around", "loop": true, "stay": true },
-  "PickUp": { "file": "Picking_Up", "cut": [0.5, 6.3] },
-  "Terrified": { "file": "Terrified" },
-  "WalkBack": { "file": "Walking_Backwards", "loop": true }
+  "GetUp": { "file": "Getting_Up", "cut": [1.2, 7.0], "floor": true, "hands": true, "outof": { "clip": "Sleep", "at": 7.6, "hold": "Hips", "turn": true, "seconds": 0.9 } },
+  "Talk": { "file": "Talking", "loop": true, "hands": true },
+  "PickUp": { "file": "Picking_Up", "cut": [0.5, 6.3], "hands": true },
+  "Terrified": { "file": "Terrified", "hands": true, "last": 19.8 },
+  "WalkBack": { "file": "Walking_Backwards", "loop": true, "hands": true }
 }

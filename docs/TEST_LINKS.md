@@ -31,11 +31,19 @@ A test page, nothing in the game. docs/BUTTONFOLK.md.
 |---|---|---|---|---|
 | **A village of 40, and every move and face** | https://mordis524-ctrl.github.io/tidefall/button-villagers-test.html | 1. Do you like how they walk? 2. Too many capes, too few, or right? 3. Are the children the right size? 4. Which FPS does it say top right? | 9 | Jan 1, 3:02 pm: yes, for Button Island |
 
+## Motions with our own hands, Nell and the new Nolan (Jan 1, 2027, afternoon), newest
+A test page and the Grip Editor, nothing in the game. docs/MOTIONS.md.
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **Nolan, 7 buttons** | https://mordis524-ctrl.github.io/tidefall/motions-test.html?body=nolan | 1. Are the hands right now? 2. Which motions go into the game? | sit, talk, walk back 9; kneel, pick up, terrified 8.5; sleep 7 | |
+| **Nell, the same** | https://mordis524-ctrl.github.io/tidefall/motions-test.html | Kneel: does her arm rest right on her leg? | the same | |
+| **The five hand poses, with sliders** | https://mordis524-ctrl.github.io/tidefall/?grip&zone=applebellGreen&new=newNolan then the button Empty hands | Does any pose look wrong? | 9 | |
+
 ## Mixamo motions on Nell (Jan 1, 2027, afternoon)
 A test page, nothing in the game. docs/MOTIONS.md.
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|
-| **All 12 motions, a button for each** | https://mordis524-ctrl.github.io/tidefall/motions-test.html | 1. Which ones do you want in the game? 2. Are the hands all right now (button Hands)? 3. Is "Terrified" too much? | sit, talk, walk back 8.5; look around, pick up, terrified 8; kneel 7.5; sleep 6.5 | Jan 1, 12:49 pm: not perfect, but they work as basic motion. Look around: no, as if she held guns. Hands are the worst part. Some clipping, kneeling most. |
+| **All 12 motions, a button for each** | https://mordis524-ctrl.github.io/tidefall/motions-test.html | 1. Which ones do you want in the game? 2. Are the hands all right now ? 3. Is "Terrified" too much? | sit, talk, walk back 8.5; look around, pick up, terrified 8; kneel 7.5; sleep 6.5 | Jan 1, 12:49 pm: not perfect, but they work as basic motion. Look around: no, as if she held guns. Hands are the worst part. Some clipping, kneeling most. |
 
 ## Nolan's hair, mended (Jan 1, 2027, 1:30 pm), newest
 | What | Link | Questions | Claude's score | His answer |

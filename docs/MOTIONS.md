@@ -1,40 +1,46 @@
 # Motions from Mixamo on our own people
-A test, nothing of the game uses it yet. Link: https://mordis524-ctrl.github.io/tidefall/motions-test.html . The owner, Jan 1, 2027: try them on Nell first, Nolan gets a new model.
+A test page, no part of the game plays them yet. Nell and the new Nolan, a button for each: https://mordis524-ctrl.github.io/tidefall/motions-test.html (Nolan right away: `?body=nolan`).
 
+## The owner's words (Jan 1, 2027)
+- 12:49 pm: "They're not perfect, but they work for what we're going for." Basic motion for the world.
+- **LookAround is out:** "like she's holding guns or something. That's really weird." A new one needs another Mixamo motion with the arms hanging down.
+- **3:02 pm (told to the planning chat): yes, use them for townspeople,** without LookAround, and without the kneel until its clipping is fixed. It is fixed now, he has to see it first. Nobody has built them in yet.
+- 1:03 pm, his go: our own hands instead of the recorded fingers, made with the Grip Editor and true to human anatomy, no clipping when kneeling, and the motions on the new Nolan. Done the same day, waits for his look.
 
-## The owner's answer (Jan 1, 2027, 12:49 pm)
-"They're not perfect, but they work for what we're going for." Good enough as basic motion for the world. **3:02 pm: yes, use them for townspeople,** without LookAround, and without the kneel until its clipping is fixed. Nobody has built them in yet.
-- **LookAround: don't use it.** "Like she's holding guns or something. That's really weird." It needs another Mixamo motion with the arms hanging down.
-- **The hands are the worst part, in most of them.** Claude's idea, not decided: throw the recorded fingers away and use hand poses of our own (relaxed, resting on a knee, holding, fist), blended per clip. One fix in tools/films/motions.py, then it is right for everybody.
-- **Clipping when she kneels down,** and in a few other places.
+## Hands: our own poses, the recorded fingers are thrown away
+- **Five poses:** relaxed, flat, pickUp, fist, scared. Numbers, limits and which motion uses which pose when: js/data/handPoses.js. Code: js/looks/handPose.js (`handsOf(body)`, then every picture after the animation `hands.Left.apply(handAt(clip, 'Left', second))`).
+- **The clips have no fingers.** Whoever plays one in the game has to call that, or the fingers stand as the body rests.
+- **Anatomy:** a finger only bends toward the palm (base 0 to 90, middle 0 to 105 degrees), the tip follows the middle joint (0.6 of it), the thumb has its own range. Counted from a flat hand, not from how a body's fingers rest, so one pose looks the same on everybody.
+- **Set them:** Grip Editor, button "Empty hands": https://mordis524-ctrl.github.io/tidefall/?grip&zone=applebellGreen&new=newNolan . Save keeps them in that browser, the test page shows them too. "Copy numbers" goes into handPoses.js. Much bigger changes: build the files again, because the arms were moved out of the legs with the old fingers. The weapon grips are not touched by any of this.
 
-## Put them on somebody else (the new Nolan, Minnow, a villager): no .fbx needed
-The body needs our usual skeleton (`mixamorig:` bones with three per finger, as in nell.glb).
-1. `pip install bpy scipy`, then `python3 tools/films/motions.py assets/films/motions/nell.glb <body.glb> assets/films/motions/<name>.glb` (2 minutes). It fits size, legs, fingers, floor and hands to the new body.
-2. A line in `BODIES`, js/motionsTest/index.js (the paint there is a soul's, a hero needs his own), then `motions-test.html?body=<name>`.
-3. Look at hands on the knees, hands near the face and loose cloth from close up. Each body differs there.
-Tried on today's Nolan: it runs through, all clips join within 2 mm. Measured only, nobody has looked at pictures of it.
+## Put them on somebody else (Minnow, a villager): no .fbx needed
+The body needs our usual skeleton (`mixamorig:` bones with three per finger).
+1. `pip install scipy`, then `python3 tools/films/motions.py tools/films/moves.glb <body.glb> assets/films/motions/<name>.glb` (6 minutes; run one at a time, in the background). It fits size, legs and floor, sets our fingers, moves hands and arms out of legs and face, and bends a wrist back where fingers would go into the floor.
+2. A line in `BODIES`, js/motionsTest/index.js, then `motions-test.html?body=<name>`. A hero: `hero: '<key in js/models.js>'`, he comes with his own paint, hair and collar.
+3. Look at the hands (buttons Left hand, Right hand) and at loose cloth from close up.
 
-## The clips (assets/films/motions/nell.glb, 1.1 MB, 30 pictures a second)
+tools/films/moves.glb = all clips fitted to Nell before hands and arms were mended. Always start from it, not from nell.glb: otherwise the new body gets Nell's mended arms, and they float.
+
+## The clips (30 pictures a second, 0.5 MB a person)
 | Clip | What | Claude's score |
 |---|---|---|
-| SitDown, SitIdle, StandUp | one chain on one spot. Nell's seat is 0.38 m high | 8.5 |
-| KneelDown, KneelIdle | down on one knee, then both. Getting up = KneelDown backwards | 7.5 |
-| Sleep, GetUp | she rolls around; GetUp starts at second 7.6 of Sleep, when she lies on her back, and ends with her fists up | 6.5 |
-| Talk, WalkBack | loops. WalkBack = 0.99 m a second | 8.5 |
-| LookAround | loop. The owner: no, see above | out |
-| PickUp | cut from 9.6 to 5.8 seconds. Something about 15 cm high | 8 |
-| Terrified | 20 seconds, once | 8 |
+| SitDown, SitIdle, StandUp | one chain on one spot. Nell's seat is 0.38 m high | 9 |
+| KneelDown, KneelIdle | down on one knee, the arm rests on the thigh, then both knees. Getting up = KneelDown backwards | 8.5 |
+| Sleep, GetUp | rolls around; GetUp starts at second 7.6 of Sleep and ends with the fists up | 7 |
+| Talk, WalkBack | loops. WalkBack = 0.99 m a second (Nell) | 9 |
+| PickUp | right hand. Something about 15 cm high | 8.5 |
+| Terrified | 19.8 seconds, once | 8.5 |
 
-Clips that belong together need no moving of the person between them.
+Clips that belong together need no moving of the person between them (0 mm apart, both people).
+
+**Measured, before and after:** Nell's forearm went about 6 cm into her thigh when kneeling, now 0.8 at most for a moment. In Talk and WalkBack her hands were up to 9 cm inside her thighs, now under 1. tools/films/hands.py prints it for every clip.
 
 ## A new Mixamo motion
-Without skin, 30 pictures a second, .fbx. A line in tools/films/motions.json (`loop`, `cut`, `stay` = comes back to its spot without sliding, `floor` = knees or back on the ground, `hands` = hands come out of the legs, `into` / `outof` = joins another clip), then the tool with the folder of .fbx files. It needs all of them again, or `only` and a file of its own.
+Without skin, 30 pictures a second, .fbx. A line in tools/films/motions.json (`loop`, `cut`, `last` = ends here, `stay` = comes back to its spot without sliding, `floor` = knees or back on the ground, `hands` = hands and arms come out of legs and face, `into` / `outof` = joins another clip) and one in `motions` of js/data/handPoses.js, then the tool with the folder of .fbx files (needs bpy too). It needs all of them again, or `only` and a file of its own.
 **The .fbx files never go into this public repo** (Adobe: no handing out of raw files). Ours hold the moves fitted to our people.
 
 ## Weak spots
-- Nell has no eyelids, so she sleeps with open eyes.
-- A hand goes into her face for a moment in Sleep.
-- The end of her rope stands up a little when she sits. Some white shirt shows through her jacket when she bends far over.
-- PickUp: nothing in the hand yet.
-- Her water cape isn't on the page.
+- Nell and Nolan have no eyelids, so they sleep with open eyes. In Sleep the head lies on a hand, and the hand sinks into hair and cheek.
+- Terrified: his hands touch his face and each other here and there. Kneel: his left thumb touches the other hand for a moment.
+- The end of Nell's rope stands up a little when she sits. Some white shirt shows through her jacket when she bends far over.
+- PickUp: nothing in the hand yet. Nell's water cape isn't on the page.

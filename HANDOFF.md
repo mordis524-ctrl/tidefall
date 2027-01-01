@@ -2,6 +2,14 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2027-01-01 (3:50 pm) - Claude (Opus 5.6): our own hands on the motions, kneeling mended, all of it on the new Nolan
+- **The owner, 1:03 pm:** go. Recorded fingers out, our poses in, set with the Grip Editor and true to anatomy; no clipping when she kneels; LookAround out.
+- **New:** js/data/handPoses.js, js/looks/handPose.js, "Empty hands" in js/gripEditor.js, tools/films/hands.py, tools/films/moves.glb, assets/films/motions/nolan.glb. Nothing in the game plays the motions.
+- **Found on the way:** in Talk and WalkBack Nell's whole hands were inside her thighs. Mended with the same tool.
+- **Checked by script:** both people, all clips: hands and arms against legs, joins 0 mm, page and tool bend fingers the same. Close pictures of both. Grip Editor: poses, limits, weapon comes back. **Not checked:** a person, other bodies, inside the game.
+- **Weak:** open eyes in Sleep, hand in hair and cheek there (7 of 10).
+- **Next:** his look at the kneel. Then the motions for townspeople (his yes, 3:02 pm), then Minnow.
+
 ## 2027-01-01 (3:30 pm) - Claude (Opus 5.6), planning chat: the owner's yes list, the new Minnow is ON (`newMinnow`)
 - **The owner, 3:02 pm:** "a yes to all". All answers in one place: message board, docs/ONE_WORLD.md.
 - **Code:** `newMinnow` true in js/data/newLooks.js and `ASKED` (js/data/evershore.js). `&old=newMinnow` gives the old one, `?castShow` keeps the old one on purpose. Nothing else was changed.
@@ -280,11 +288,3 @@
 - **Known:** nobody can join yet, so players see "No souls yet". The old soul orbs still drop and still say "Soul Altar"; he was told, not asked yet: the next chat asks whether they go.
 - **Next:** Nell joins on the road to Hoist and can be called in a fight: "Next" 3 in docs/SOUL_BOARD.md.
 
-## 2026-12-31 (after midnight) - Claude (Opus 5.6): the soul board has a third row of upgrades, on main, still OFF (`soulBoard`)
-- **New:** every upgrade leads to one more, a few to two; room for 7 circles on each power; prices 2, 3, 4 (a full soul = 15); numbers on everything that deals damage, heals or blocks. From his third test, 11:40 pm.
-- **For the fight:** `upgraded(board, 'nell', 'drag')` and `numbersOf('nell', 'rough')` in js/soulBoard/rules.js. The save has `last` beside `filled`.
-- **New pictures:** 24 marbles more in assets/icons/soul/ (tools/soulBoard/marbles.py).
-- **Changed:** memories in the first set of islands about 15, not 9 (his yes).
-- **Checked by script:** bag.mjs, save.mjs, built too late 0, letters at 150 %. **Not checked:** a person, a real controller, real FPS. **No number was tried in a fight yet.**
-- **My score:** 9.
-- **Next:** his fourth test (docs/TEST_LINKS.md, top), then "Next" in docs/SOUL_BOARD.md.

@@ -1,15 +1,19 @@
 """Many Mixamo motions put onto one of our people, all into one small file of moves (a .glb with bones and clips, no body).
   python3 tools/films/motions.py <folder with the .fbx files> <body.glb> <out.glb> [clip,clip]
-  python3 tools/films/motions.py assets/films/motions/nell.glb <body.glb> <out.glb>          the same, off Nell, without any .fbx (bodies: motions_bodies.json)
+  python3 tools/films/motions.py tools/films/moves.glb <body.glb> <out.glb> [clip,clip]          the same without any .fbx: moves.glb = all clips fitted to Nell, before hands and arms were mended (so each body gets its own mending)
 What each clip needs (loop, trim, pin in place) stands in motions.json beside this file, so a new body needs no new work: run it again with his .glb.
 The .fbx files never go into the repo (Adobe: no raw files handed out). A clip with "from" is read from one of our own moves instead.
-Uses the reader and the body of retarget_mixamo.py. Needs bpy, scipy."""
+The recorded fingers are thrown away: our own poses come from js/data/handPoses.js, set by js/looks/handPose.js while a motion plays, so there are no fingers in the file.
+Uses the reader and the body of retarget_mixamo.py, hands and arms in hands.py. Needs scipy, and bpy only for .fbx files."""
+import os; os.environ.setdefault('OMP_NUM_THREADS', '1'); os.environ.setdefault('OPENBLAS_NUM_THREADS', '1')          # many tiny sums: more threads make it slower
 import sys, json, struct, re
+from multiprocessing import get_context
 from pathlib import Path
 import numpy as np
 from scipy.spatial.transform import Rotation as Q
 HERE = Path(__file__).resolve().parent; REPO = HERE.parents[1]; sys.path.insert(0, str(HERE))
-from retarget_mixamo import read_fbx, Body, arc, unit, frame, soften, soften_turns, hands_out, smooth, sunk
+from retarget_mixamo import read_fbx, Body, arc, unit, frame, soften, smooth
+from hands import fingers, arms_out, tips_up
 FPS = 30; FINGERS = ('Thumb', 'Index', 'Middle', 'Ring', 'Pinky'); SIDES = ('Left', 'Right')
 
 def read_own(path, body):
@@ -101,7 +105,6 @@ def put(B, source, opt):
             P = B.places(W, hips[f])
             for s in SIDES: leg_to(B, W, P, s, ankle[s][f], turn['Hips'][f] @ [0, 0, 1.])
         poses.append((W, hips[f].copy()))
-    if opt.get('hands'): hands_out(B, poses)
     low = np.array([B.skin(W, B.places(W, h))[:, 1].min() for W, h in poses[::3]]); low = np.interp(np.arange(N), np.arange(0, N, 3), low)
     if opt.get('floor'):          # knees or back on the floor: nothing sinks in, nothing floats
         up = soften(-low[:, None], 3.); poses = [(W, h + [0, up[i, 0], 0]) for i, (W, h) in enumerate(poses)]
@@ -139,8 +142,21 @@ def seal(B, clips, info, n=9):
             for i in range(n): c[-1 - i] = between(B, c[0], c[-1 - i], float(smooth(i / n)), 0, True)
         J = info[name].get('into') or info[name].get('outof')
         if not J: continue
+        if J['clip'] not in clips: continue
         goal = clips[J['clip']][int(round(J.get('at', 0) * FPS))]; c = clips[name]; end = 'into' in info[name]
         for i in range(n): k = -1 - i if end else i; c[k] = between(B, goal, c[k], float(smooth(i / n)), 0, True)
+
+def cut_ends(clips, info):          # "last": the second where a clip stops, when its recording ends with a jerk
+    for n in clips:
+        if 'last' in info[n]: clips[n] = clips[n][:int(round(info[n]['last'] * FPS)) + 1]
+def finish_one(B, name, poses, opt):
+    fingers(B, name, poses)
+    if opt.get('hands'): arms_out(B, name, poses)
+    tips_up(B, name, poses); return name, poses
+def finish(B, clips, info):
+    """what every clip gets at the very end, its bridges too: our fingers, arms out of the legs, fingers out of the floor"""
+    with get_context('fork').Pool(os.cpu_count()) as pool: clips.update(pool.starmap(finish_one, [(B, name, poses, info[name]) for name, poses in clips.items()], chunksize=1))
+    seal(B, clips, info)
 
 def write(B, body, clips, out):
     """bones and clips only, turns as 16 bit, bones that never move as one key"""
@@ -161,7 +177,7 @@ def write(B, body, clips, out):
         N = len(poses); T = add((np.arange(N) / FPS).astype('<f4'), 5126, 'SCALAR', lim=True); T1 = add(np.zeros(1, '<f4'), 5126, 'SCALAR', lim=True); ch, sm = [], []
         def track(bone, path, a, t): sm.append(dict(input=t, output=a, interpolation='LINEAR')); ch.append(dict(sampler=len(sm) - 1, target=dict(node=num[joints[B.names.index(bone)]], path=path)))
         for bn in B.names:
-            if bn.startswith('x_'): continue
+            if bn.startswith('x_') or any(f in bn for f in FINGERS): continue          # hair and rope hang by themselves, fingers: js/looks/handPose.js
             q = Q.from_matrix([(B.above[:3, :3] if B.parent[bn] is None else W[B.parent[bn]]).T @ W[bn] for W, _ in poses]).as_quat()
             for i in range(1, N):
                 if q[i] @ q[i - 1] < 0: q[i] = -q[i]
@@ -175,8 +191,13 @@ def body_of(moves): return REPO / json.load(open(HERE / 'motions_bodies.json'))[
 def main(folder, body, out, only=None):
     B = Body(body); clips = {}; info = json.load(open(HERE / 'motions.json'))
     if str(folder).endswith('.glb'):          # from a person who has them already
-        for name, source in read_moves(folder, body_of(folder)).items(): print(name); clips[name] = put(B, source, {**info[name], 'stay': False, 'spread': 1})
-        seal(B, clips, info); write(B, body, clips, out); return B, clips
+        own = Path(body).resolve() == body_of(folder).resolve()
+        for name, source in read_moves(folder, body_of(folder)).items():
+            if name not in info or (only and name not in only.split(',')): continue          # a motion that was thrown out
+            print(name); clips[name] = [({n: source[0][n][i] @ B.R[n] if n in source[0] else None for n in B.order}, source[1]['Hips'][i]) for i in range(len(source[1]['Hips']))] if own else put(B, source, {**info[name], 'stay': False, 'spread': 1})
+            for W, _ in clips[name]:
+                for n in B.order: W[n] = W[B.parent[n]] @ B.R[B.parent[n]].T @ B.R[n] if W[n] is None else W[n]
+        cut_ends(clips, info); finish(B, clips, info); write(B, body, clips, out); return B, clips
     files = {re.sub(r'^[0-9a-f]{8}-', '', f.stem).replace(' ', '_'): f for f in Path(folder).glob('*.fbx')}
     for name, opt in info.items():
         if only and name not in only.split(','): continue
@@ -189,6 +210,6 @@ def main(folder, body, out, only=None):
         clips[name] = put(B, (turn, at, rest, fps, src), opt)
     for name in clips:
         if 'seconds' in (info[name].get('into') or info[name].get('outof') or {}): join(B, clips, name, info[name])
-    seal(B, clips, info); write(B, body, clips, out); return B, clips
+    cut_ends(clips, info); finish(B, clips, info); write(B, body, clips, out); return B, clips
 
 if __name__ == '__main__': main(*sys.argv[1:5])

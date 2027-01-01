@@ -2,13 +2,16 @@
 // Drag empty space to circle the camera around the hand, scroll to zoom. The arrows/rings on the item move and
 // turn it; the sliders do the same with exact numbers. "Save" keeps the edits in this browser (they apply in the
 // game right away); "Copy numbers" gives the text to paste into js/data so they become the default for everyone.
-// All numbers live in js/data/grips.js (GRIPS), which js/weapons.js and js/heroModel.js read every frame.
+// EMPTY HANDS: the finger poses without an item (js/data/handPoses.js). Their sliders end where a human hand does.
+// All other numbers live in js/data/grips.js (GRIPS), which js/weapons.js and js/heroModel.js read every frame.
 import * as THREE from 'three';
 import { TransformControls } from 'three/addons/controls/TransformControls.js';
 import { WEAPONS, setAdj } from './weapons.js';
 import { ARMOR } from './data/armor.js';
 import { CLASSES } from './data/classes.js';
 import { formOf } from './data/classLines.js';
+import { HAND_POSES, HAND_NAMES, HAND_LIMITS, handPose, handEdits, saveHands, resetHands } from './data/handPoses.js';
+import { handsOf } from './looks/handPose.js';
 import { GRIPS, GRIP_DEFAULTS, gripEdits, saveGrips, resetGrips, typeOf, TYPE_NAMES } from './data/grips.js';
 
 const FINGERS = ['Thumb', 'Index', 'Middle', 'Ring', 'Pinky'];
@@ -20,7 +23,7 @@ export function startGripEditor({ scene, camera, dom, player, heroModel, setClas
   document.body.classList.add('gripMode');   // hides the game's top and bottom bars (css/gripEditor.css)
 
   // Start on the class that actually loaded (?grip&cls=necromancer -> Summoner line, Necromancer form), not always Warrior.
-  const startCls = hero?.()?.cls, S = { cls: CLASSES[startCls] ? startCls : 'warrior', main: '', off: '', armor: '', slot: 'main', focus: 'hand', mode: 'translate', scope: 'type', shared: false };
+  const startCls = hero?.()?.cls, S = { cls: CLASSES[startCls] ? startCls : 'warrior', main: '', off: '', armor: '', slot: 'main', focus: 'hand', mode: 'translate', scope: 'type', shared: false, pose: 'relaxed', side: 'Right' };
   heroModel.paused = true;
 
   // ---- camera: circles the focus point (the hand being edited, or the whole hero) ----
@@ -95,8 +98,8 @@ export function startGripEditor({ scene, camera, dom, player, heroModel, setClas
   const bar1 = el('div', 'ge-bar');
   const slotBtn = (slot, text) => { const b = el('button', null, text); b.onclick = () => { if (slot === 'off' && !S.off) return toast('Pick an off-hand item first'); if (slot === 'armor' && !S.armor) return toast('Pick an armor piece first'); S.slot = slot; rebuild(); }; return b; };
   const bMain = slotBtn('main', 'Edit main hand'), bOff = slotBtn('off', 'Edit off hand');
-  const bArm = slotBtn('armor', 'Edit armor');
-  bar1.append(bMain, bOff, bArm); panel.append(bar1);
+  const bArm = slotBtn('armor', 'Edit armor'), bEmpty = slotBtn('empty', 'Empty hands');
+  bar1.append(bMain, bOff, bArm, bEmpty); panel.append(bar1);
 
   const bar2 = el('div', 'ge-bar');
   const bMove = el('button', null, 'Move'), bTurn = el('button', null, 'Turn'), bHide = el('button', null, 'Hide handles');
@@ -131,7 +134,7 @@ export function startGripEditor({ scene, camera, dom, player, heroModel, setClas
     const r = el('div', 'ge-row'); r.append(el('label', null, label));
     const range = el('input'); range.type = 'range'; range.min = min; range.max = max; range.step = step;
     const num = el('input'); num.type = 'number'; num.step = step;
-    const put = v => { v = +v; if (!Number.isFinite(v)) return; set(v); range.value = v; num.value = v; };
+    const put = v => { v = +v; if (!Number.isFinite(v)) return; set(v); range.value = num.value = get(); };
     range.oninput = () => put(range.value); num.onchange = () => put(num.value);
     range.value = num.value = get(); r.append(range, num); parent.append(r);
     sliders.push({ get, range, num });
@@ -140,8 +143,26 @@ export function startGripEditor({ scene, camera, dom, player, heroModel, setClas
 
   function section(title, open) { const d = el('details'); d.open = !!open; d.append(el('summary', null, title)); body.append(d); return d; }
 
+  // EMPTY HANDS: one pose at a time, both hands show it. Base and middle joint only bend toward the palm, the tip follows the middle joint
+  function emptyPanel() {
+    const P = HAND_POSES[S.pose], L = HAND_LIMITS, s = section('Empty hands', true), bound = (to, label, get, set, lo, hi, step) => row(to, label, get, v => set(THREE.MathUtils.clamp(v, lo, hi)), lo, hi, step), FOUR = FINGERS.filter(f => f !== 'Thumb');
+    s.append(sel('Pose', Object.entries(HAND_NAMES), S.pose, v => { S.pose = v; rebuild(); }).w, el('div', 'ge-hint', 'Every person uses these poses in the motions. The sliders stop where a real hand does, and each fingertip bends along with its middle joint.'));
+    const other = el('button', null, 'Look at the ' + (S.side === 'Right' ? 'left' : 'right') + ' hand'); other.onclick = () => { S.side = S.side === 'Right' ? 'Left' : 'Right'; rebuild(); }; s.append(other);
+    s.append(el('div', 'ge-sub', 'All four fingers'));
+    for (const [j, label] of [[0, 'Base'], [1, 'Middle']]) { const mid = () => Math.round(FOUR.reduce((a, f) => a + P[f][j], 0) / 4), lim = j ? L.middle : L.base; bound(s, label, mid, v => { const by = v - mid(); for (const f of FOUR) P[f][j] = THREE.MathUtils.clamp(P[f][j] + by, ...lim); syncSliders(); }, ...lim, 1); }
+    bound(s, 'Spread', () => P.spread, v => { P.spread = v; }, ...L.spread, 1);
+    s.append(el('div', 'ge-sub', 'Thumb')); ['Base', 'Middle', 'Tip'].forEach((label, j) => bound(s, label, () => P.Thumb[j], v => { P.Thumb[j] = v; }, ...L.thumb[j], 1)); bound(s, 'Across palm', () => P.across, v => { P.across = v; }, ...L.across, 1);
+    const one = section('One finger at a time'); for (const f of FOUR) { one.append(el('div', 'ge-sub', f)); bound(one, 'Base', () => P[f][0], v => { P[f][0] = v; }, ...L.base, 1); bound(one, 'Middle', () => P[f][1], v => { P[f][1] = v; }, ...L.middle, 1); }
+    const k = section('Save and share', true), bar = el('div', 'ge-bar'), bSave = el('button', 'ge-go', 'Save'), bCopy = el('button', null, 'Copy numbers'), bOne = el('button', null, 'Reset this pose'), out = el('textarea'); out.readOnly = true; out.hidden = true;
+    bSave.onclick = () => toast(saveHands() ? 'Saved. The motions page in this browser shows it too' : 'Could not save (browser storage is blocked)');
+    bCopy.onclick = () => { saveHands(); const text = 'Tidefall hand poses for js/data/handPoses.js:\n' + JSON.stringify(handEdits()); out.value = text; out.hidden = false; out.select(); navigator.clipboard?.writeText(text).then(() => toast('Numbers copied'), () => toast('Select the text below and copy it')); };
+    bOne.onclick = () => { resetHands(S.pose); saveHands(); rebuild(); toast('Back to the default'); }; bar.append(bSave, bCopy, bOne); k.append(bar, out);
+  }
+  const gearRows = [mainSel.w, offSel.w, armSel.w, barM, barS];
   function rebuild() {
-    body.textContent = ''; sliders.length = 0;
+    body.textContent = ''; sliders.length = 0; const empty = S.slot === 'empty';
+    for (const r of gearRows) r.style.display = empty ? 'none' : ''; for (const b of [bMove, bTurn, bHide]) b.style.display = empty ? 'none' : ''; bEmpty.classList.toggle('ge-on', empty);
+    if (empty) { for (const b of [bMain, bOff, bArm]) b.classList.remove('ge-on'); emptyPanel(); return; }
     const id = itemId(), itemName = WEAPONS[id]?.name || ARMOR[id]?.name || id, typeName = TYPE_NAMES[typeOf(id)] || 'Other';
     const name = S.scope === 'type' ? typeName + ' (all of them)' : itemName + ' only';
     bMain.classList.toggle('ge-on', S.slot === 'main'); bOff.classList.toggle('ge-on', S.slot === 'off'); bArm.classList.toggle('ge-on', S.slot === 'armor');
@@ -225,16 +246,23 @@ export function startGripEditor({ scene, camera, dom, player, heroModel, setClas
   applyGear(); rebuild();
   gizmo.setMode('translate');
 
+  // empty hands go on after the hero's own fingers of this picture; what he holds is hidden meanwhile
+  let hands = null, handsFor = null, bare = false;
+  function emptyHands() {
+    const b = heroModel.body, on = S.slot === 'empty'; if (!b || (!on && !bare)) return; b.traverse(o => { if (o.userData.weapon && o.parent?.isBone) o.visible = !on; }); bare = on; if (!on) return;
+    if (handsFor !== b) { handsFor = b; hands = handsOf(b); if (!hands) toast('This hero has no separate fingers. Pick the Warrior'); } if (hands) for (const s in hands) hands[s].apply(handPose(S.pose));
+  }
   const tmp = new THREE.Vector3(), want = new THREE.Vector3();
   return function tick(dt) {
     // keep the handles on the item being edited (the model loads a moment after it is picked)
     if (heroModel.modelKey !== S.key) { S.key = heroModel.modelKey; rebuild(); }   // the class model finished loading or changed
-    const a = findAdj(itemId());
+    emptyHands();
+    const a = S.slot === 'empty' ? null : findAdj(itemId());
     if (a !== gizmo.object) { if (a) gizmo.attach(a); else gizmo.detach(); syncSliders(); }
     // camera
     const b = heroModel.body;
     if (S.focus === 'hand' && b) {
-      const bone = b.getObjectByName(S.slot === 'off' ? 'mixamorigLeftHand' : S.slot === 'armor' ? ARMOR[S.armor]?.bone : 'mixamorigRightHand');
+      const bone = b.getObjectByName(S.slot === 'off' || (S.slot === 'empty' && S.side === 'Left') ? 'mixamorigLeftHand' : S.slot === 'armor' ? ARMOR[S.armor]?.bone : 'mixamorigRightHand');
       if (bone) bone.getWorldPosition(want); else want.copy(player.position).setY(player.position.y + 1);
     } else want.copy(player.position).setY(player.position.y + 1);
     cam.focus.lerp(want, 1 - Math.exp(-dt * 10));
