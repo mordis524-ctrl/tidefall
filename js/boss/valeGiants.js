@@ -128,6 +128,21 @@ export function patrolBrain(env,e,spec,time,own=null){
     const s=Math.max(0,Math.min(q.step||0,Math.hypot(h.x-pos.x,h.z-pos.z)-2.3)),[x,z]=s?firmAt(pos.x+Math.sin(face)*s,pos.z+Math.cos(face)*s,pos.x,pos.z):[pos.x,pos.z];lunge=s?{x,z,v:s/(wind*.6)}:null;   // the step: he is there well before the blow, and the blow is painted from there
     strike({name:q.clips[i],shape:'cone',face,side:q.way[i],r:q.r,half:q.half,wind,hit:q.hit,look:q.look,shake:q.shake,sound:['',q.sound+'Lands']},x,z);
   }
+  // the move he is in the middle of, one frame of it. null = he is free
+  function carry(pos,dt){
+    for(let i=queue.length-1;i>=0;i--)if((queue[i].at-=dt)<=0){const q=queue.splice(i,1)[0];strike(q.move,q.x??hero().x,q.z??hero().z);}
+    if(dive){   // down, across, and up under the mark
+      const u=Math.min(1,(dive.t+=dt)/dive.wind);
+      e.lift=-5*Math.sin(Math.PI*Math.min(1,u*1.02));if(own)e.gone=e.lift<-1.5;   // in the ground nobody can hit him (his playtest, Dec 28)
+      if(dive.from&&u<G.dig.to){   // GIANTS: he is where the hump is (same pace as giantMound in js/fx/valeGiantFx.js)
+        const k=Math.max(0,(u-G.dig.from)/(G.dig.to-G.dig.from)),s=k*k*(3-2*k)*.6+k*.4;
+        pos.x=dive.from[0]+(dive.x-dive.from[0])*s;pos.z=dive.from[1]+(dive.z-dive.from[1])*s;
+      }else if(u>(e.def.sculpt?.under??.35)){pos.x+=(dive.x-pos.x)*Math.min(1,dt*7);pos.z+=(dive.z-pos.z)*Math.min(1,dt*7);}
+      busy-=dt;return true;
+    }
+    if(busy>0){busy-=dt;if(lunge&&!stride(e,pos,lunge.x,lunge.z,lunge.v*dt))lunge=null;return !!lunge;}
+    return null;
+  }
   function think(pos,dt){
     const h=hero(),d=Math.hypot(h.x-pos.x,h.z-pos.z);
     const gone=env.st.dead||safeAt(h.x,h.z)||state!=='roam'&&dist(h.x,h.z,base())>(own?spec.leash:G.leash);
@@ -136,17 +151,7 @@ export function patrolBrain(env,e,spec,time,own=null){
       if(gone){leave();return false;}
       warn.update(dt);
       if(!fury&&e.hp<=e.max/2){fury=true;turn=0;left=0;wait=1.2;env.banner(spec.fury.line);env.sfx('boss');env.shake(.5);if(!busy){enter(e);e.roar=Math.min(e.roar,1.1);}}
-      for(let i=queue.length-1;i>=0;i--)if((queue[i].at-=dt)<=0){const q=queue.splice(i,1)[0];strike(q.move,q.x??h.x,q.z??h.z);}
-      if(dive){   // down, across, and up under the mark
-        const u=Math.min(1,(dive.t+=dt)/dive.wind);
-        e.lift=-5*Math.sin(Math.PI*Math.min(1,u*1.02));if(own)e.gone=e.lift<-1.5;   // in the ground nobody can hit him (his playtest, Dec 28)
-        if(dive.from&&u<G.dig.to){   // GIANTS: he is where the hump is (same pace as giantMound in js/fx/valeGiantFx.js)
-          const k=Math.max(0,(u-G.dig.from)/(G.dig.to-G.dig.from)),s=k*k*(3-2*k)*.6+k*.4;
-          pos.x=dive.from[0]+(dive.x-dive.from[0])*s;pos.z=dive.from[1]+(dive.z-dive.from[1])*s;
-        }else if(u>(e.def.sculpt?.under??.35)){pos.x+=(dive.x-pos.x)*Math.min(1,dt*7);pos.z+=(dive.z-pos.z)*Math.min(1,dt*7);}
-        busy-=dt;return true;
-      }
-      if(busy>0){busy-=dt;if(lunge&&!stride(e,pos,lunge.x,lunge.z,lunge.v*dt))lunge=null;return !!lunge;}
+      {const on=carry(pos,dt);if(on!==null)return on;}
       e.face=Math.atan2(h.x-pos.x,h.z-pos.z);
       if(e.stun>0)return false;
       wait-=dt;
@@ -176,7 +181,13 @@ export function patrolBrain(env,e,spec,time,own=null){
     }else seen=0;
     if(own)return own.round(e,pos,spec,dt);return stride(e,pos,...patrol(spec,time()),dt*1.62);
   }
-  return {think,dispose:calm,state:()=>state,fury:()=>fury};
+  // PHOTO (js/photo/acts/giants.js): one move by itself, with nobody to fight. The game never asks for it
+  const solo={
+    list:()=>[...spec.moves.map(m=>({m})),...(spec.fury?.moves||[]).map(m=>({m,fury:true})),...(B?B.clips.map((name,i)=>({name,swing:i})):[])],
+    play(q,pos){calm();fury=!!q.fury;if(q.m)start(q.m,pos);else{side=q.swing;swing(pos,bs());}},
+    step(pos,dt){warn.update(dt);return carry(pos,dt)??false;},get busy(){return busy>0||queue.length>0||!!dive||warn.count()>0;},stop(){calm();fury=false;stars=0;},
+  };
+  return {think,solo,dispose:calm,state:()=>state,fury:()=>fury};
 }
 
 const pick=(table,roll)=>{for(const k of ['legendary','epic','rare']){if(roll<table[k])return k;roll-=table[k];}return null;};

@@ -71,7 +71,7 @@ export const bossScene = {
     late = null; scenes.playDoor(door, !met(who()), () => { then(); if (late) { const e = late; late = null; this.enter(e); } });
   },
   // VESPERLOCK: he gets up out of his own door (js/bellwake/shutGate.js, the test panel, and again after you fell)
-  guard: GUARD, nameOf: id => BOSS_KITS[id].name, wakeOrren() { spawnBoss(false, { type: 'orren', at: ORREN_PLACE.spot }); },   // THE GUARDIAN (js/bellwake/duskGate.js)
+  guard: GUARD, nameOf: id => BOSS_KITS[id].name, wakeOrren(quiet = false) { spawnBoss(quiet, { type: 'orren', at: ORREN_PLACE.spot }); },   // THE GUARDIAN (js/bellwake/duskGate.js)
   his: HIS, wake() { spawnBoss(false, { type: 'vesperlock', at: VESPER_PLACE.door }); },
   // spawnBoss (js/game/bossFight.js): true = his act plays now, so no banner
   enter(e) {

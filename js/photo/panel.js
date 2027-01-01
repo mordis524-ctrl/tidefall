@@ -1,6 +1,6 @@
 // PHOTO MODE, what is on the screen: keys, shapes and the jump list. All html, so it is never in a picture. H hides it.
 const CSS = `
-body.photoMode>:not(canvas):not(#photo):not(#photoNote):not(#photoFrame):not(#load):not(#fpsMeter):not(script):not(style){display:none!important}
+body.photoMode>canvas:not(.photoCanvas),body.photoMode>:not(canvas):not(#photo):not(#photoNote):not(#photoFrame):not(#load):not(#fpsMeter):not(script):not(style){display:none!important}
 #photo{position:fixed;inset:0;z-index:96;pointer-events:none;color:#f4fffd;font:700 16px/1.45 Nunito,system-ui,sans-serif;display:none}body.photoMode #photo{display:block}
 #photo.off>*{display:none!important}
 #photo .box{position:absolute;background:#07122ed0;border:2px solid #7fe6dcb0;border-radius:16px;padding:12px 16px;pointer-events:auto}
@@ -9,7 +9,7 @@ body.photoMode>:not(canvas):not(#photo):not(#photoNote):not(#photoFrame):not(#lo
 #photo .go{right:16px;top:16px;bottom:16px;width:min(330px,32vw);overflow:auto;display:none}#photo.list .go{display:block}
 #photo button{display:block;width:100%;margin:0 0 4px;padding:6px 12px;border:0;border-radius:10px;background:#1b3b66;color:#f4fffd;font:inherit;text-align:left;cursor:pointer}#photo button:is(:hover,:focus-visible){background:#2d6b95}
 #photo .shapes{left:50%;top:16px;transform:translateX(-50%);display:flex;gap:8px;padding:8px}#photo .shapes button{width:auto;margin:0;white-space:nowrap}#photo .shapes button.on{background:#ffe08a;color:#1b2440}
-#photo .ice{left:16px;top:16px;color:#bfefff;display:none}#photo.ice .ice{display:block}
+#photo .ice{left:16px;top:16px;color:#bfefff;display:none}#photo.ice .ice{display:block}#photo.acts .ice{left:346px}#photo.acts .keys,#photo.acts .click{display:none}
 #photo .click{left:50%;bottom:16px;transform:translateX(-50%);pointer-events:none}#photo .click{transition:opacity .6s}#photo.looked .click{opacity:0}`;
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
 export function createPanel({ words, shapes, list, zone, zones, go, shape, shot }) {
@@ -21,5 +21,5 @@ export function createPanel({ words, shapes, list, zone, zones, go, shape, shot 
   side.append(el('h3', '', words.away)); for (const [id, z] of Object.entries(zones)) if (id !== zone) side.append(press(z.name, () => { location.search = '?photo&zone=' + id; }));
   root.append(keys, side, bar, el('div', 'box ice', words.frozen), el('div', 'box click', words.click)); document.body.append(root);
   const turn = (c, on) => root.classList.toggle(c, on);
-  return { get open() { return root.classList.contains('list'); }, jumps: () => turn('list'), hide: () => turn('off'), frozen: on => turn('ice', on), looked: () => turn('looked', true)/* once he has dragged, the line is not needed any more */, shape(k) { for (const q in picks) picks[q].classList.toggle('on', q === k); } };
+  return { root, get open() { return root.classList.contains('list'); }, jumps: () => turn('list'), hide: () => turn('off'), frozen: on => turn('ice', on), looked: () => turn('looked', true)/* once he has dragged, the line is not needed any more */, shape(k) { for (const q in picks) picks[q].classList.toggle('on', q === k); } };
 }

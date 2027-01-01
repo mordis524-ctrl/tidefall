@@ -90,7 +90,7 @@ export function duskGate(env, state, { bare = false } = {}) {
   }
   const lights = (n, now) => { light = n; panes.forEach((w, i) => { w.to = i >= 4 - n ? 1 : 0; if (now) w.k = w.to; }); };   // they go out from the gate upward: whoever does it is climbing
   function reset() { busy = false; gone = false; called = false; lights(wins() ? 0 : 4, true); }
-  function wake() { if (busy) return; busy = true; show(false); scenes.wakeOrren(); }
+  function wake(quiet) { if (busy) return; busy = true; show(false); scenes.wakeOrren(quiet === true); }          // quiet = he simply stands there, without his entrance (js/photo/acts/)
   const near = () => range(...AT.spot) < 4.2, self = { prop: true, hit() { rouse(); } };
   function update(time, dt, ready) {
     t += dt; road(dt, !!statue?.body.visible && !busy && !gone && !scenes.active && !st.dead); hand(dt); const far = range(...AT.gate), G = env.boss(), his = G?.type === 'orren', close = far < 62; if (his) state.shut = true; else if (busy) state.shut = false; root.visible = close; if (!close) { if (!his && !scenes.active) gone = false; show(false); return; }

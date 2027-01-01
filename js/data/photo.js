@@ -17,7 +17,7 @@ export const CAMPS = { place: 150, remove: 175, anywhere: true };          // fr
 export const WORDS = {
   title: 'Photo mode', click: 'Hold the mouse button and drag to look around', saving: 'Saving…', saved: 'Saved to your downloads', failed: 'That picture didn’t work. Try once more',
   smaller: 'Your graphics card couldn’t do the full size, so this one is smaller', frozen: 'Frozen', jumps: 'Jump to', away: 'Other places (the page loads again)', camps: 'Enemy camps', bosses: 'Bosses', sights: 'Places',
-  keys: [['Look', 'Click and drag'], ['Move', 'W A S D'], ['Up, down', 'E, Q'], ['Fast, slow', 'Shift, C'], ['Zoom', 'Mouse wheel'], ['Normal zoom', 'R'], ['Freeze', 'F'], ['Shape', '1, 2, 3'], ['Picture', 'F9'], ['Jump list', 'Tab'], ['Hide all this', 'H']],
+  keys: [['Look', 'Click and drag'], ['Move', 'W A S D'], ['Up, down', 'E, Q'], ['Fast, slow', 'Shift, C'], ['Zoom', 'Mouse wheel'], ['Normal zoom', 'R'], ['Freeze', 'F'], ['Slow motion', 'X'], ['An enemy’s attacks', 'Click him'], ['Shape', '1, 2, 3'], ['Picture', 'F9'], ['Jump list', 'Tab'], ['Hide all this', 'H']],
   pad: 'Controller: sticks fly and look, L2 and R2 down and up, L1 slow, R1 fast, cross up and down zoom, cross left and right shape, Square freezes, X takes the picture',
 };
 // ---------- where the jump list goes ----------

@@ -193,7 +193,7 @@ function frame(at,hidden){tick(hidden?0:G.photo?G.photo.at(at):at);/* SPEED: js/
   G.favors.update(dt); // FAVORS: after the camera has moved, before the picture
   G.demo?.update(dt);G.demo?.frame(camera); // DEMO: people, quests, the talk's camera
   G.vale?.vista(camera);
-  if(NEW.newOrren&&G.open&&bossScene.active)bossScene.camera(0);   // THE NEW ORREN: vista() put the camera back behind the hero in the middle of a boss scene (js/openCamera settle), so the scene has the last word
+  if(NEW.newOrren&&G.open&&bossScene.active&&!G.photo)bossScene.camera(0);   // THE NEW ORREN: vista() put the camera back behind the hero in the middle of a boss scene (js/openCamera settle), so the scene has the last word
   G.vale?.cull(camera); // OPENWORLD: draw only visible grove instances
   G.dangerMarks?.update(dt);   // MARKS: after the camera
   {const at=bossScene.focus||player.position;sun.position.set(at.x,0,at.z).addScaledVector(sunDir,70);sun.target.position.set(at.x,0,at.z);}

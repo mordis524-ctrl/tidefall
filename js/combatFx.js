@@ -608,7 +608,7 @@ Object.assign(drawings, crabFx);   // the Lighthouse Crab
 const defaults = Object.fromEntries(SLOTS.map(([slot,,id]) => [slot,id]));
 const library = new Map(ANIMATIONS.map(a => [a.id,a]));
 
-const WARNS = /^(bossTelegraph|icicleMark|safeCircle|sandWarn|rollLane|blackIce|unfMark|unfFlight|vesperRoad)$/;
+const WARNS = /^(bossTelegraph|icicleMark|safeCircle|sandWarn|rollLane|blackIce|unfMark|unfFlight|vesperRoad|bellMark|thread|dryStone)$/;
 export function combatFx(addFx, texture, impact=()=>{}, focus=null) {
   const choices = readAnimations();
   let shakeTime = 0, shakeLife = 0, amplitude = 0;

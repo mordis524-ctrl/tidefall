@@ -1,5 +1,5 @@
 # Photo mode and the picture key
-The owner's tool for promo pictures (Dec 31, 2026). Players never see it: it only opens with `?photo`. Step 1 (flying and pictures) is done. **Step 2 (enemy attacks) waits for his go.**
+The owner's tool for promo pictures (Dec 31, 2026). Players never see it: it only opens with `?photo`. Step 1 (flying and pictures) and step 2 (enemy attacks) are done.
 
 **Link:** `?photo` (Halfstorm), or `?photo&zone=bloomland`, `hoist`, `homeIsland`, `drownedKeep`. js/photo/link.js writes out the switches, the same as in the demo. A throwaway hero, nothing is saved.
 
@@ -17,4 +17,25 @@ The owner's tool for promo pictures (Dec 31, 2026). Players never see it: it onl
 - **A picture** is drawn again at 3840 x 2160, 2160 x 3840 or 2880 x 2880, glow and edge widths grow with it (`composer.picture`, js/graphics/dots.js). If the graphics card can't, two thirds of that.
 - **NEW SIGNS: whoever puts a name, bar, ring, arrow or quest sign into the 3D world marks it** with `uiOnly(thing)` or `thing.userData.ui = true` (js/photo/ui.js). Html needs nothing. The red warnings on the ground count as signs.
 - **Check:** `node tools/photo/check.mjs <folder> [photo|play] [zone]`.
-- **Rough:** the Keep has no enemies and no bosses in photo mode yet (they only come when a fight starts). From high up the ground is softer than close by. Trees look dotted for a few meters where the near tree changes into the far one.
+- **Rough:** from high up the ground is softer than close by. Trees look dotted for a few meters where the near tree changes into the far one.
+
+## Step 2: enemy attacks
+Click somebody: the camera locks on him (drag circles, wheel or W and S closer and farther) and the box on the left lists his moves. Click the ground: attacks go there. Keys (`KEYS`, js/data/photoActs.js): **G** play again, **T** repeat, **X** slow, **F** freeze, **,** back, **.** on, **L** let go.
+
+| File | What |
+|---|---|
+| js/data/photoActs.js | every number, word and key, nicer names for moves, which moves need the boss's own room |
+| js/photo/acts/index.js | lock, play, repeat, back, the spot. `G.photo.acts` |
+| js/photo/acts/foes.js, giants.js, bosses.js | the three families below |
+| js/photo/keep.js | fills the Keep's rooms near the camera |
+| js/photo/clock.js, pick.js, actPanel.js | the page's clock, whom a click hits, the box on the left |
+
+- **How:** the real brain runs. "The hero" stands on the spot he picked and rolls all the time, so every blow misses (`hurtPlayer` does nothing either). Nothing takes damage.
+- **New enemies show up by themselves:**
+  - ordinary ones: their brain is asked at many distances what it would do (a stand-in plays it, his camp never notices);
+  - giants: `G.moves` of js/boss/giantKit.js, or `solo` in js/boss/valeGiants.js;
+  - bosses: `BOSS_KITS` and `BRAINS[type].test.fire`.
+  - Only a nicer name or a "needs his own room" is written by hand, in js/data/photoActs.js.
+- **Back** can't run time backward: everything is reset, the same dice are thrown and the attack runs again, unseen and silent, to 1/30 s earlier.
+- **Check:** `node tools/photo/acts.mjs <folder> [zone] [only this name]`, every move of everybody in one land, then the real mouse. About 15 minutes a land. **One browser at a time**, two run out of memory.
+- **Rough:** sounds don't slow down in slow motion. Back takes longer the further a long boss move has run, and dust can fall a little differently. Another enemy can stand between the camera and a small one: circle away. Brasscap has no death to play. Clockmane's clock on the ground stays, it is part of the attack.
