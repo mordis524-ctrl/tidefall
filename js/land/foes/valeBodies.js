@@ -9,7 +9,8 @@ import { outlineSkinned, toonOf } from '../../core.js';
 import { sculpted, VALE_BODIES } from '../../data/land/newvale/foes.js';
 import { NEW } from '../../data/newLooks.js'; import { DAY_BODIES } from '../../data/dayOne/crabs.js'; import { RAIDER_BODIES } from '../../data/raiders.js';   // RAID: the Drowned Captain's crew (docs/RAIDERS.md)
 if (NEW.villageRaid || NEW.keepCrew) Object.assign(VALE_BODIES, RAIDER_BODIES); if (NEW.threeDays) Object.assign(VALE_BODIES, DAY_BODIES);   // THREEDAYS
-export const dayKinds = NEW.threeDays ? Object.keys(DAY_BODIES) : []; export const crewKinds = Object.keys(RAIDER_BODIES);          // KEEPCREW: all the Keep needs
+import { CRAB_BODIES } from '../../data/rockCrab.js'; if (NEW.rockCrab) Object.assign(VALE_BODIES, CRAB_BODIES);   // ROCKCRAB
+export const dayKinds = [...(NEW.threeDays ? Object.keys(DAY_BODIES) : []), ...(NEW.rockCrab ? Object.keys(CRAB_BODIES) : [])]; export const crewKinds = Object.keys(RAIDER_BODIES);          // KEEPCREW: all the Keep needs
 
 const here = new Map(), S = Math.sin, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), soft = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 export const valeKinds = Object.keys(VALE_BODIES), valeHere = kind => here.has(VALE_BODIES[kind].file);
@@ -25,7 +26,7 @@ function paintOf(m, how) {          // one paint for everybody of a kind: drawn 
   const id = m.uuid + JSON.stringify(how || 0); if (paints.has(id)) return paints.get(id); let t = toonOf(m).clone(); if (m.map) t.map = m.map;
   if (how?.pearl) { t.map = null; t.color.set('#f6e6f2'); t.emissive.set('#8a6ab0'); t.emissiveIntensity = .28; how = { rim: '#ffd8f4', edge: .7 }; }
   if (how) { const u = { vLift: { value: how.lift || 1 }, vRim: { value: new THREE.Color(how.rim || '#ffffff') }, vEdge: { value: how.edge || 0 }, vEyes: { value: how.eyes || 0 }, vSea: { value: how.sea || 0 } };
-    t.onBeforeCompile = sh => { Object.assign(sh.uniforms, u); sh.fragmentShader = 'uniform float vLift,vEdge,vEyes,vSea; uniform vec3 vRim;\n' + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n float vHot=smoothstep(.10,.30,diffuseColor.r-1.9*max(diffuseColor.g,diffuseColor.b)); float vGlow=smoothstep(.45,.70,min(diffuseColor.g,diffuseColor.b)-diffuseColor.r); diffuseColor.rgb*=vLift;').replace('#include <opaque_fragment>', '{ float e=1.-abs(dot(normalize(normal),normalize(vViewPosition))); outgoingLight+=vRim*smoothstep(.45,1.,e)*vEdge*.6; outgoingLight+=diffuseColor.rgb*(vHot*vEyes+vGlow*vSea); }\n#include <opaque_fragment>'); }; t.customProgramCacheKey = () => 'vale-foe'; }
+    t.onBeforeCompile = sh => { Object.assign(sh.uniforms, u); sh.fragmentShader = 'uniform float vLift,vEdge,vEyes,vSea; uniform vec3 vRim;\n' + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n float vHot=smoothstep(.10,.30,diffuseColor.r-1.9*max(diffuseColor.g,diffuseColor.b)); float vGlow=smoothstep(.45,.70,min(diffuseColor.g,diffuseColor.b)-diffuseColor.r); diffuseColor.rgb*=vLift;').replace('#include <opaque_fragment>', '{ float e=1.-abs(dot(normalize(normal),normalize(vViewPosition))); outgoingLight+=vRim*smoothstep(.45,1.,e)*vEdge*.6; outgoingLight+=diffuseColor.rgb*(vHot*vEyes+vGlow*vSea); }\n#include <opaque_fragment>'); }; t.customProgramCacheKey = () => 'vale-foe'; t.userData.vale = u; /* ROCKCRAB: the light in his crack goes up and down */ }
   t.shadowSide = THREE.DoubleSide; paints.set(id, t); return t;
 }
 export function valeBody(kind) {

@@ -25,9 +25,10 @@ import { bloomTools } from './bloomLeft.js';   // BLOOM:
 import { WANDER_BRAINS } from './wanderBrains.js';   // PEACE: Bellwake's, who only fight back
 import { WANDER_FOES } from '../../data/wanderers.js'; import { DAY_FOES } from '../../data/dayOne/crabs.js'; import { DAY_BRAINS } from '../../evershore/dayOne/crabs.js';   // THREEDAYS
 import { NEW } from '../../data/newLooks.js';
+import { CRAB_FOES } from '../../data/rockCrab.js'; const { CRAB_BRAINS = {} } = NEW.rockCrab ? await import('../../evershore/crabFight/crabs.js') : {};   // ROCKCRAB
 import { createTells } from './tells.js';   // BLOWS: clear blows for the camera behind the hero
 
-const BRAINS = { ...WILD, ...BLOOM_BRAINS, ...WANDER_BRAINS, ...VALE_BRAINS, ...RAIDER_BRAINS, ...DAY_BRAINS }, FOES = { ...REDMOON_FOES, ...BLOOM_FOES, ...WANDER_FOES, ...VALE_FOES, ...RAIDER_FOES, ...DAY_FOES }, OWN = { homeIsland: DAY_FOES, bloomland: BLOOM_FOES, bellwake: WANDER_FOES, newBellwake: NEW.villageRaid ? { ...VALE_FOES, ...RAIDER_FOES } : VALE_FOES, keepCrew: RAIDER_FOES /* KEEPCREW */ };   // BLOOM: PEACE: OWN = lands whose creatures are drawn once under the loading screen
+const BRAINS = { ...WILD, ...BLOOM_BRAINS, ...WANDER_BRAINS, ...VALE_BRAINS, ...RAIDER_BRAINS, ...DAY_BRAINS, ...CRAB_BRAINS }, FOES = { ...REDMOON_FOES, ...BLOOM_FOES, ...WANDER_FOES, ...VALE_FOES, ...RAIDER_FOES, ...DAY_FOES, ...CRAB_FOES }, OWN = { homeIsland: { ...(NEW.threeDays ? DAY_FOES : {}), ...(NEW.rockCrab ? CRAB_FOES : {}) }, bloomland: BLOOM_FOES, bellwake: WANDER_FOES, newBellwake: NEW.villageRaid ? { ...VALE_FOES, ...RAIDER_FOES } : VALE_FOES, keepCrew: RAIDER_FOES /* KEEPCREW */ };   // BLOOM: PEACE: OWN = lands whose creatures are drawn once under the loading screen
 
 const harpoonSource = () => valeScene('harpooner').catch(() => null);   // RAID:
 const COLORS = { ink: '#1a1230', danger: '#ff5a4a', edge: '#ffd2a0', safe: '#4ad0b0', safeEdge: '#c9fff0' };   // the warning colors of the whole game
@@ -36,7 +37,7 @@ const r2 = v => typeof v === 'number' ? Math.round(v * 100) / 100 : v, turn = (a
 export function createWildFoes(env, { water = () => null, land = 'redmoon' } = {}) {   // BLOOM: land = whose creatures: only their pictures are loaded
   const { scene, player, st, enemies, sfx } = env, P = player.position, live = new Map(); let I = null, clock = 0, here = false;
   import('../../game/index.js').then(m => { I = m; }); warm(land).then(() => { here = true; });
-  const loud = NEW.clearBlows && NEW.openCamera && (land === 'bloomland' || land === 'newBellwake' || land === 'keepCrew'), marks = createMarks(scene, { ...COLORS, quiet: loud /* QUIET FOES: only where the body says it */ }), bits = createBits(scene, 160), shocks = createShocks(scene), pools = createPools(scene, { deep: '#4a1470', body: '#8a35ae', foam: '#f3c4ff' });
+  const loud = NEW.clearBlows && NEW.openCamera && (land === 'bloomland' || land === 'newBellwake' || land === 'keepCrew' || NEW.rockCrab && land === 'homeIsland' /* ROCKCRAB */), marks = createMarks(scene, { ...COLORS, quiet: loud /* QUIET FOES: only where the body says it */ }), bits = createBits(scene, 160), shocks = createShocks(scene), pools = createPools(scene, { deep: '#4a1470', body: '#8a35ae', foam: '#f3c4ff' });
   const shoves = [], slows = new Map(), bows = [], strange = new Set();
   const W = { env, st, P, sfx, marks, bits, shocks, pools, enemies, scene, water, body, coop, inside, get I() { return I; }, get clock() { return clock; }, live,
     puff: (x, z) => env.puff(x, z), shake: v => env.shake(v), to, turn, go, sign, strike, blow, hurt, shove, slowHero, nudge: say, far: (f, x, z) => Math.hypot(f.e.g.position.x - x, f.e.g.position.z - z), fits,

@@ -5,7 +5,14 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 The live game asks for the password first.
 
 
-## The button houses, now with zipper doors (Jan 1, 2027, 3:05 pm), newest
+## The crab fight for day two on Nolan's island (Jan 1, 2027), newest
+Only the fight: no talking and no rain yet. docs/ROCKCRAB.md.
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **The whole way,** from the fire down to the raft | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&new=rockCrab&fps | 1. Did the sign teach you to dodge? 2. Too many crabs, too few, or right? 3. What FPS does it show? | 9 | |
+| **Only the big crab** | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&new=rockCrab&fps&crab=big | 1. Too easy, too hard, or right for a first boss? 2. Is it clear that you have to get behind him? 3. Does the end with the raft work? | 9 | |
+
+## The button houses, now with zipper doors (Jan 1, 2027, 3:05 pm)
 A test page, nothing in the game. docs/BUTTONHOUSES.md. Sound on, and one click anywhere first.
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|

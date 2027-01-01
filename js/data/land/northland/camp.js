@@ -12,7 +12,7 @@ export const CAMP = [
   // the lookout: a chair out of half a boat, and the spyglass
   at('TopSeat', -46.2, -35.6, -52, { trod: 1.2 }), at('WindSpinner', -37.2, -42.6, -40, { size: 1.1, trod: .3 }),
   // the raft beach
-  at('CrabTraps', 38.5, -52.5, 15, { sand: 1, trod: .8 }), at('CrabTraps', 39.7, -53.1, 60, { sand: 1, trod: .8, size: .92 }), at('WindSpinner', 24.6, -46.6, 10, { sand: 1, trod: .3 }), at('WashedUp_B', 41.5, -47.5, 200, { sand: 1, trod: 1 }), at('HandCart', 17.2, -47.0, 250, { sand: 1, trod: 1.1 }),
+  at('CrabTraps', ...(NEW.rockCrab ? [45.6, -43.4] : [38.5, -52.5]), 15, { sand: 1, trod: .8 }), at('CrabTraps', ...(NEW.rockCrab ? [46.8, -44.0] : [39.7, -53.1]), 60, { sand: 1, trod: .8, size: .92 }), at('WindSpinner', 24.6, -46.6, 10, { sand: 1, trod: .3 }), at('WashedUp_B', ...(NEW.rockCrab ? [47.2, -40.2] : [41.5, -47.5]) /* ROCKCRAB: out of the fight's way */, 200, { sand: 1, trod: 1 }), at('HandCart', 17.2, -47.0, 250, { sand: 1, trod: 1.1 }),
   // the big beach. Around [10, 50] nothing stands: 10 m stay free
   at('CrabTraps', 25.4, 45.6, 0, { sand: 1, trod: .8 }), at('CrabTraps', 26.6, 46.2, 40, { sand: 1, trod: .8 }), at('CrabTraps', 26.0, 45.9, 80, { sand: 1, size: .94, up: .78 }), at('FishingRod', 25.2, 51.0, 20, { sand: 1, trod: .4 }), at('BuoyPot', 28.4, 44.4, 0, { sand: 1, trod: .4 }),
   at('WashedUp_A', -13.5, 51.5, 24, { sand: 1, sunk: .10, trod: 1.3 }), at('WashedUp_C', -44.5, 38.0, 118, { sand: 1, sunk: .08, trod: 1.5 }), at('WashedUp_D', 38.8, 41.6, -30, { sand: 1, sunk: .06, trod: 1.2 }), at('WashedUp_B', 56.2, 22.5, 70, { sand: 1, sunk: .06, trod: 1 }), at('WashedUp_C', -66.0, 19.0, 40, { sand: 1, sunk: .10, trod: 1.5, size: .9 }),
