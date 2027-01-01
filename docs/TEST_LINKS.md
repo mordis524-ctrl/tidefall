@@ -11,7 +11,7 @@ Live in the game and the demo. What was done: docs/NEWKEEP.md "After his memorie
 | **Nell's big wave** (key 4 or L1) | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=6&new=evershore&noarrival&soulTest&spot=meadow&fps | 1. Does it go where Nolan faces, or at the locked enemy? 2. Do you see her run past his shoulder? | 9 by script and picture | |
 
 ## Photo mode, step 1: flying and pictures (Dec 31, night)
-Only with this link, players never see it. Asks for the password like the game. Keys: click = look with the mouse, WASD fly, E and Q up and down, Shift fast, C slow, wheel zoom, R normal zoom, F freeze, 1 2 3 shape, **F9 = picture**, Tab jump list, H hides the panel, Esc frees the mouse. In normal play F9 works too, Shift + F9 = next shape. docs/PHOTO.md.
+Only with this link, players never see it. Asks for the password like the game. Keys: click and drag = look around (his word, Dec 31, 8:31 pm), WASD fly, E and Q up and down, Shift fast, C slow, wheel zoom, R normal zoom, F freeze, 1 2 3 shape, **F9 = picture**, Tab jump list, H hides the panel. In normal play F9 works too, Shift + F9 = next shape. docs/PHOTO.md.
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|
 | **Fly over Halfstorm and take pictures** (the other places are at the end of the jump list) | https://mordis524-ctrl.github.io/tidefall/?photo | 1. Does flying feel smooth, is it too fast or too slow? 2. Are the pictures sharp, with no sign in them? 3. Does anything look bad from the air? | works by script, pictures looked at | |

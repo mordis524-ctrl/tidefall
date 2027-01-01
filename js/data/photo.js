@@ -7,7 +7,7 @@ export const SHAPES = {          // w, h = dots of the saved picture. Each one i
 export const FLY = {
   speed: 14, fast: 4, slow: .2,          // meters a second, and times that with Shift or C held
   ease: 7, stop: 9,                      // how softly it gets going and comes to rest (bigger = quicker)
-  mouse: .11, turnEase: 16, pad: 130,    // degrees per dot of the mouse, how softly the view follows, degrees a second with the stick
+  mouse: .16, turnEase: 16, pad: 130,    // degrees per dot the mouse is dragged, how softly the view follows, degrees a second with the stick
   up: 89, over: .35, roof: 260, out: 160, // steepest look up and down · never closer to the ground · highest · how far out over the sea (meters)
   fov: [8, 90], start: 50, zoom: 1.1, zoomEase: 9,          // degrees: 8 = far zoomed in, 90 = very wide
   ahead: 30,                             // everything loads around a spot up to this far in front of the camera, where it looks
@@ -15,9 +15,9 @@ export const FLY = {
 };
 export const CAMPS = { place: 150, remove: 175, anywhere: true };          // from how far enemies stand there, instead of the land's own numbers. anywhere = also when the camera jumps into the middle of them
 export const WORDS = {
-  title: 'Photo mode', click: 'Click to look around', saving: 'Saving…', saved: 'Saved to your downloads', failed: 'That picture didn’t work. Try once more',
+  title: 'Photo mode', click: 'Hold the mouse button and drag to look around', saving: 'Saving…', saved: 'Saved to your downloads', failed: 'That picture didn’t work. Try once more',
   smaller: 'Your graphics card couldn’t do the full size, so this one is smaller', frozen: 'Frozen', jumps: 'Jump to', away: 'Other places (the page loads again)', camps: 'Enemy camps', bosses: 'Bosses', sights: 'Places',
-  keys: [['Look', 'Mouse'], ['Move', 'W A S D'], ['Up, down', 'E, Q'], ['Fast, slow', 'Shift, C'], ['Zoom', 'Mouse wheel'], ['Normal zoom', 'R'], ['Freeze', 'F'], ['Shape', '1, 2, 3'], ['Picture', 'F9'], ['Jump list', 'Tab'], ['Hide all this', 'H'], ['Free the mouse', 'Esc']],
+  keys: [['Look', 'Click and drag'], ['Move', 'W A S D'], ['Up, down', 'E, Q'], ['Fast, slow', 'Shift, C'], ['Zoom', 'Mouse wheel'], ['Normal zoom', 'R'], ['Freeze', 'F'], ['Shape', '1, 2, 3'], ['Picture', 'F9'], ['Jump list', 'Tab'], ['Hide all this', 'H']],
   pad: 'Controller: sticks fly and look, L2 and R2 down and up, L1 slow, R1 fast, cross up and down zoom, cross left and right shape, Square freezes, X takes the picture',
 };
 // ---------- where the jump list goes ----------

@@ -11,6 +11,7 @@ The owner's tool for promo pictures (Dec 31, 2026). Players never see it: it onl
 | js/photo/clean.js, ui.js | what may not be in a picture |
 | js/photo/places.js, panel.js | the jump list (camps and bosses come from the land's own data), the screen |
 
+- **Looking: click and drag, the mouse is never caught** (the owner, Dec 31: catching it was overcomplicated, and the camera behind the hero let go of it again at once).
 - **How it loads:** the land loads around the hero's place. So his place goes along on the ground in front of the camera, and he is never drawn. Enemies are told he is far away (`G.photo.nobody`).
 - **Frozen:** `performance.now` of the page stands still, so everything does. Only with `?photo`. Good for slow motion in step 2.
 - **A picture** is drawn again at 3840 x 2160, 2160 x 3840 or 2880 x 2880, glow and edge widths grow with it (`composer.picture`, js/graphics/dots.js). If the graphics card can't, two thirds of that.
