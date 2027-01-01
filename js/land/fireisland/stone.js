@@ -1,0 +1,38 @@
+// THE FIRE ISLAND, its rock walls: one skin all around a middle, for the inside of the reverse volcano, the edge of the land with the pillar under it, and the pillar one hikes up. Made here from the same corners one walks on
+// (js/data/land/fireisland/spiral.js). On every way the skin lies exactly where his feet are, the walls between bulge and hang in long ripples, like stone that ran and froze.
+import * as THREE from 'three';
+import { ROCK, GROUND, LAVA } from '../../data/land/fireisland/colors.js';
+import { paint, cols, names, mouthsOf } from './paint.js';
+import { noise, ease, mix } from '../../data/land/fireisland/shape.js';
+import { grain } from '../bloom/ground.js';
+const TAU = Math.PI * 2;
+// column(a) -> [[radius, height], ...] always equally many, from the outside in. bulge(a, r, y, k) = how far the wall stands out there, k = how much of a wall it is
+export function skin({ at, columns, sectors, column, bulge, mat, root, name, outward = 1, far = 150 }) {
+  const first = column(0), R = first.length, C = columns, P = new Float32Array((C + 1) * R * 3), N = new Float32Array(P.length), put = (i, j, x, y, z) => { const k = (i * R + j) * 3; P[k] = x; P[k + 1] = y; P[k + 2] = z; };
+  for (let i = 0; i <= C; i++) { const a = (i % C) / C * TAU, L = i === C ? column(0) : i ? column(a) : first, s = Math.sin(a), c = Math.cos(a); for (let j = 0; j < R; j++) { const [r, y] = L[j], p = L[Math.max(0, j - 1)], q = L[Math.min(R - 1, j + 1)], dr = Math.abs(p[0] - q[0]), dy = Math.abs(p[1] - q[1]), wall = dy / (dr + dy + 1e-6), b = bulge(a, r, y, ease(.5, .85, wall), p, q); put(i, j, at[0] + s * (r + b * outward), y, at[1] + c * (r + b * outward)); } }
+  const n = new THREE.Vector3(), u = new THREE.Vector3(), v = new THREE.Vector3(), g = (i, j, to) => to.fromArray(P, (((i % C) + C) % C * R + Math.min(R - 1, Math.max(0, j))) * 3), t1 = new THREE.Vector3(), t2 = new THREE.Vector3();
+  for (let i = 0; i <= C; i++) for (let j = 0; j < R; j++) { u.copy(g(i + 1, j, t1)).sub(g(i - 1, j, t2)); v.copy(g(i, j + 1, t1)).sub(g(i, j - 1, t2)); n.crossVectors(u, v).multiplyScalar(-1).normalize(); if (!Number.isFinite(n.x) || n.lengthSq() < .5) n.set(0, 1, 0); N.set([n.x, n.y, n.z], (i * R + j) * 3); }
+  const per = C / sectors, W = per + 1, parts = [], make = step => { const I = [], cols_ = []; for (let i = 0; i < per; i += step) cols_.push(i); cols_.push(per); const rows = []; for (let j = 0; j < R - 1; j += step) rows.push(j); rows.push(R - 1); for (let a = 1; a < cols_.length; a++) for (let b = 1; b < rows.length; b++) { const i0 = cols_[a - 1], i1 = cols_[a], j0 = rows[b - 1], j1 = rows[b], A = i0 * R + j0, B = i1 * R + j0, c = i0 * R + j1, D = i1 * R + j1; I.push(A, c, B, B, c, D); } return new THREE.BufferAttribute(new Uint32Array(I), 1); }, ibo = [make(1), make(2)];
+  for (let s = 0; s < sectors; s++) { const geo = new THREE.BufferGeometry(), o0 = s * per * R * 3, o1 = o0 + W * R * 3; geo.setAttribute('position', new THREE.BufferAttribute(P.slice(o0, o1), 3)); geo.setAttribute('normal', new THREE.BufferAttribute(N.slice(o0, o1), 3)); geo.setIndex(ibo[1]); geo.computeBoundingSphere(); geo.computeBoundingBox(); const o = new THREE.Mesh(geo, mat); o.castShadow = o.receiveShadow = true; o.matrixAutoUpdate = false; o.userData.painted = true; o.name = 'fi:' + name; root.add(o); parts.push({ o, lod: 1, a: (s + .5) / sectors * TAU }); }
+  return { parts, frame(cam) { const B = -root.position.y; for (const p of parts) { const b = p.o.geometry.boundingBox, x = Math.max(b.min.x, Math.min(b.max.x, cam.position.x)), y = Math.max(b.min.y, Math.min(b.max.y, cam.position.y + B)), z = Math.max(b.min.z, Math.min(b.max.z, cam.position.z)), d = Math.hypot(x - cam.position.x, y - cam.position.y - B, z - cam.position.z), l = d < far ? 0 : 1; if (l !== p.lod) { p.lod = l; p.o.geometry.setIndex(ibo[l]); } } } };
+}
+// the corners of a winding way, cut into `rows` pieces: more where it is steep, and every corner keeps its place, so edges stay sharp
+export function rowsOf(S, rows, { lip = 2, from = null, until = 0 } = {}) {
+  return a => { const L = S.ring(Math.round(a / TAU * S.N)).map(p => [...p]); if (from) L.unshift([L[0][0] + lip, from(a)]); L.length -= 1; if (until !== null) L.push([until, L.at(-1)[1]]); const d = [0]; for (let i = 1; i < L.length; i++) d.push(d[i - 1] + Math.abs(L[i][0] - L[i - 1][0]) * (i === L.length - 1 && until !== null ? .45 : 1.5) + Math.abs(L[i][1] - L[i - 1][1]) * .5); const all = d.at(-1), out = []; for (let j = 0, i = 1; j < rows; j++) { const q = all * j / (rows - 1); while (i < L.length - 1 && d[i] < q) i++; const k = d[i] === d[i - 1] ? 0 : (q - d[i - 1]) / (d[i] - d[i - 1]); out.push([mix(L[i - 1][0], L[i][0], k), mix(L[i - 1][1], L[i][1], k)]); } for (let i = 1; i < L.length - 1; i++) { const j = Math.min(rows - 2, Math.max(1, Math.round(d[i] / all * (rows - 1)))); out[j] = [...L[i]]; } return out; };
+}
+// how the walls stand out: long folds that run down, here and there a fat drop. Nothing near a way, nothing that hangs over it
+export const folds = (most, seed = 0) => (a, r, y, k) => { if (k <= 0) return 0; const u = a * 26 + seed, w = a * 61 + seed, f = Math.abs(Math.sin(u + 1.6 * noise(a * 9 + seed, y * .02))) ** .7, g = .5 + .5 * Math.sin(w + 3 * noise(a * 14, y * .03 + seed)), d = noise(a * 34 + seed, y * .05); return k * most * (.55 * f + .2 * g + .5 * d - .55); };
+// the paint. top, low = between which heights the colors run, glow = { at:[x,z], y } = lava that lights it from below
+export function stonePaint(land, id, { at, top, low, glow = null, pale = 1, lamp = '' }) {
+  const C = { ...cols(ROCK), ...cols({ sand: GROUND.sand, sandLit: GROUND.sandLit, path: GROUND.path, hot: LAVA.glow }) };
+  return paint('stone-' + id, { holes: mouthsOf(land.tunnels), uniforms: { ...C, grain: { value: grain() } }, head: `uniform sampler2D grain; uniform vec3 ${names(C)}; float fFold=0.;`,
+    body: `vec2 d=p.xz-vec2(${at[0].toFixed(2)},${at[1].toFixed(2)}); float an=atan(d.x,d.y),r=length(d),flat_=smoothstep(.72,.88,n.y),h=clamp((p.y-(${low.toFixed(1)}))/${(top - low).toFixed(1)},0.,1.);
+      vec2 s=vec2(an*46.,p.y*.07); float st=ff(vec2(s.x*.9,s.y*1.2)),fine=ff(vec2(an*210.,p.y*.35)),big=ff(vec2(an*9.+3.,p.y*.03)),lay=p.y*.085+1.6*big+.25*sin(an*31.); float band=fract(lay),id=fh(vec2(floor(lay),3.)),idn=fh(vec2(floor(lay)+1.,3.)),b=mix(id,idn,smoothstep(.72,1.,band));
+      vec3 hi=mix(c_pale,c_rose,smoothstep(.35,.75,b)),lo=mix(c_body,c_deep,smoothstep(.3,.8,b)); c=mix(lo,hi,smoothstep(.45,.95,h*${pale.toFixed(2)}+.25*(big-.5))); c=mix(c,c_dark,.75*smoothstep(.55,.0,h)*smoothstep(.2,.8,b+.4*(st-.5)));
+      c*=.74+.52*st; c*=.90+.22*fine; c=mix(c,c*vec3(.62,.58,.80),smoothstep(.52,.30,st)*.6);          // the folds are dark and cool inside
+      float v=abs(ff(vec2(an*15.+7.,p.y*.055+2.))-.5); c=mix(c,c_vein,.62*smoothstep(.030,.006,v)*smoothstep(.15,.5,h)*(1.-flat_));
+      vec3 fl=mix(c_floor,c_floorDark,smoothstep(.35,.0,h)*.8); fl=mix(fl,mix(c_path,c_sandLit,.4),smoothstep(.6,1.,h)*.7); fl*=.86+.30*ff(p.xz/2.2)+.20*(texture2D(grain,p.xz/2.7).r-.5); fl*=mix(.72,1.,smoothstep(.02,.10,fc(p.xz/2.6+.3*ff(p.xz))*.8+.06)); c=mix(c,fl,flat_);
+      fFold=(st-.5)*(1.-flat_);`,
+    glow: glow ? `{ float q=max(0.,p.y-${glow.y.toFixed(1)}),dd=distance(p.xz,vec2(${glow.at[0].toFixed(1)},${glow.at[1].toFixed(1)})),k=exp(-q/${(glow.up || 30).toFixed(1)})*exp(-dd/${(glow.wide || 46).toFixed(1)}); fGlow+=c_hot*diffuseColor.rgb*k*(1.3+.9*max(0.,-n.y))*(.9+.1*fn(vec2(p.y*.3,0.))); ${lamp} }` : '',
+    normal: 'if(abs(fFold)>0.){ vec3 t=normalize(cross(vec3(0.,1.,0.),normalize(fN)+1e-4)); normal=normalize(normal+(viewMatrix*vec4(t*fFold*1.1,0.)).xyz); }' });
+}
