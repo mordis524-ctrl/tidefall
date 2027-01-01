@@ -57,7 +57,7 @@ for k,p in enumerate((293.7,392,440,587.3,784,880,1174.7)): put(REAL+.15+k*.14,b
 n=int(3.2*sr);v=np.arange(n)/n;x=nz(250,2600,n)*(v**1.5)*(1-v)**.8*3;put(REAL-.5,x,.022,to=O)
 def wav(f,cut=0): r,x=wavfile.read(f);return x[int(cut*sr):].astype(float)/32768
 add(wav(OLD+'parts/7_sound.wav',2.15),REAL,env((0,0),(REAL-.01,0),(REAL+1.6,1),(SUN-.55,1),(SUN,0),(LEN,0)))
-S8=T8+.70;add(wav(OLD+'parts/8_sound.wav'),S8,env((0,0),(S8-.01,0),(S8,.9),(S8+3.1,.9),(S8+3.3,.62),(T9,.7),(T9+.5,0),(LEN,0)))
+S8=T8+.11;add(wav(OLD+'parts/8_sound.wav'),S8,env((0,0),(S8-.01,0),(S8,.9),(S8+3.1,.9),(S8+3.3,.62),(T9,.7),(T9+.5,0),(LEN,0)))
 # shot 9 and 11: the scripts of the first opening, with their clock bent like the picture
 def again(f,s,L,out,fix):
     src=open(OLD+f).read();l=np.arange(0,12,.001);inv=lambda b:float(np.interp(b,MAP[s](l),l));src=fix(src);g={'inv':inv,'MAPT':MAP[s]};src=re.sub(r"LEN=[\d/]+;",f"LEN={L};",src,count=1);exec(src.replace("'"+out+"'","'/tmp/w/"+out+"'"),g);return wav('/tmp/w/'+out)
@@ -71,18 +71,9 @@ O+=HALL*.8+E*.75
 O*=np.interp(t,[0,.05,LEN-.45,LEN],[0,1,1,0])[:,None]
 # ---- her voice (the same handling as ../opening/voice.py)
 src=open(OLD+'voice.py').read();g={};exec('import numpy as np,subprocess\nsr=48000\n'+'\n'.join(l for l in src.split('\n') if l.startswith(('rd=','env=')))+'\n'+src[src.index('def trim'):src.index('def pauses')],g)
-def slower(x,k): return np.frombuffer(subprocess.run(['ffmpeg','-v','error','-f','f32le','-ac','2','-ar',str(sr),'-i','-','-af',f'rubberband=tempo={1/k}:pitchq=quality:formant=preserved','-f','f32le','-'],input=x.astype(np.float32).tobytes(),capture_output=True,check=True).stdout,np.float32).reshape(-1,2).astype(float)
-V=np.zeros((N,2));A=[]
+V=np.zeros((N,2));A=[]                                          # every line as it was recorded, nothing stretched, nothing cut inside
 for n_,at in SPEAK.items():
-    raw=g['rd'](OLD+f'voice/{n_}.mp3');e=g['env'](raw);k0=np.where(e>e.max()*.02)[0][0]/sr-.03;x=g['level'](g['even'](g['trim'](raw),.7 if n_ in (3,6) else .35))
-    cut=[0]+[int((c-max(k0,0))*sr) for c,_ in BREATH.get(n_,[])]+[len(x)];P=[]
-    for j in range(len(cut)-1):
-        y=x[cut[j]:cut[j+1]].copy();m=int(.02*sr)
-        if j: y[:m]*=np.linspace(0,1,m)[:,None]
-        if j<len(cut)-2: y[-m:]*=np.linspace(1,0,m)[:,None]
-        P.append(slower(y,SLOW))
-        if j<len(cut)-2: P.append(np.zeros((int(BREATH[n_][j][1]*sr),2)))
-    x=np.concatenate(P);i=int((at-.03)*sr);V[i:i+len(x)]+=x[:N-i];A.append((n_,round(at,2),round(at-.03+len(x)/sr,2)))
+    x=g['level'](g['even'](g['trim'](g['rd'](OLD+f'voice/{n_}.mp3')),.7 if n_ in (3,6) else .35));i=int((at-.03)*sr);V[i:i+len(x)]+=x[:N-i];A.append((n_,round(at,2),round(at-.03+len(x)/sr,2)))
 print('lines',A);print('quiet between',[round(A[k+1][1]-A[k][2],2) for k in range(9)])
 ev=np.sqrt(np.convolve((V**2).mean(1),np.ones(1440)/1440,'same'));talk=np.convolve(ev>.004,np.ones(int(.35*sr))/int(.35*sr),'same').clip(0,1);B=O*(1-.50*talk)[:,None];lim=lambda x:np.where(np.abs(x)>.6,np.sign(x)*(.6+.33*np.tanh((np.abs(x)-.6)/.33)),x)
 M=lim(B+V);sec=lambda a,i:20*np.log10(rms(a[i*sr:i*sr+sr])+1e-6)

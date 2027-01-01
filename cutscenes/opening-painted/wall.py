@@ -61,11 +61,12 @@ MV=None
 def mv(a,dx,dy):
     global MV
     X,Y=(xx+dx).astype(np.float32),(yy+dy).astype(np.float32);MV=(X,Y) if a.ndim==3 else MV;return cv2.remap(a,X,Y,cv2.INTER_CUBIC,borderMode=cv2.BORDER_REFLECT)
-flick=lambda t:1+.07*np.sin(t*9.1)+.05*np.sin(t*17.3+1)+.035*np.sin(t*31.7+2)
+RT=0.                                                       # the film's own time: fire, sparks, dust and water never go into slow motion when a painting is held longer
+flick=lambda t:1+.07*np.sin(RT*9.1)+.05*np.sin(RT*17.3+1)+.035*np.sin(RT*31.7+2)
 AMB,GLD,RED=C(1,.47,.12),C(1,.84,.45),C(1,.16,.08)
 Z3=lambda:np.zeros((H,W,3),np.float32)
 def flow(p,t,k=1.):                                         # painted water that starts to move
-    m=p.sea*k;return m*(2.6*np.sin(yy*.055+t*2.6+xx*.013)+1.4*np.sin(xx*.045-t*2.0)),m*(1.5*np.sin(xx*.037+t*2.2+yy*.02))
+    t=RT;m=p.sea*k;return m*(2.6*np.sin(yy*.055+t*2.6+xx*.013)+1.4*np.sin(xx*.045-t*2.0)),m*(1.5*np.sin(xx*.037+t*2.2+yy*.02))
 # p0 the old world: the ten gold circles light up one after the other
 SUNS=[(119,225),(241,185),(362,154),(486,134),(610,120),(748,120),(871,134),(981,155),(1103,185),(1225,225)]
 def p0(t):
@@ -92,7 +93,7 @@ def p2(t):
     if win3 is None: win3=blur((p.gold>.25).astype(np.float32)*(yy>365)*(yy<410)*(xx>340)*(xx<615),1.2)
     im=mv(p.a,*flow(p,t,1.2));ad=(blur(win3,7)*.9+win3*.5)[...,None]*AMB*flick(t*1.0)
     for i,(x,y) in enumerate(TWR):
-        r=np.hypot(xx[y-40 if y>40 else 0:y+40,max(0,x-40):x+40]-x,yy[y-40 if y>40 else 0:y+40,max(0,x-40):x+40]-y);ad[y-40 if y>40 else 0:y+40,max(0,x-40):x+40]+=(np.exp(-r/5.5)*.55*(.5+.5*np.sin(t*3.1+i*2.1)))[...,None]*GLD
+        r=np.hypot(xx[y-40 if y>40 else 0:y+40,max(0,x-40):x+40]-x,yy[y-40 if y>40 else 0:y+40,max(0,x-40):x+40]-y);ad[y-40 if y>40 else 0:y+40,max(0,x-40):x+40]+=(np.exp(-r/5.5)*.55*(.5+.5*np.sin(RT*3.1+i*2.1)))[...,None]*GLD
     u=(t-11.75)/1.15
     if u>0:
         e=min(u,1)**1.25;hx,hy=SA[0]+(SB[0]-SA[0])*e,SA[1]+(SB[1]-SA[1])*e;tl=np.zeros((H,W),np.float32);L=150*min(1,u*3);dx_,dy_=(SB[0]-SA[0])/225.4,(SB[1]-SA[1])/225.4
@@ -187,7 +188,7 @@ def cam(t): return path(CAM if t<HIT else CAM2 if t<AGAIN-.055 else CAM3,t)
 TOR=[(0,0,560,640,0,420),(.35,0,560,640,0,420),(.75,0,560,620,1.15,430),(2.6,0,690,540,1.2,640),(4.4,0,672,420,1.10,980),(6.7,0,900,420,1.10,1000),(7.5,1,300,470,1.12,700),(8.9,1,700,500,1.15,900),(10.2,1,1080,480,1.25,900),(10.95,2,980,430,1.15,560),(12.0,2,700,360,1.2,620),(13.2,2,480,330,1.2,640),(14.0,3,330,420,1.15,470),(15.6,3,640,420,1.35,860),(17.1,3,800,420,1.35,980),(18.0,4,420,330,1.1,560),(21.0,4,700,440,1.15,720),(HIT,4,760,470,1.15,800),(HIT+.5,4,672,470,1.0,820),(HIT+1.1,4,672,500,.7,760),(DARK,4,672,540,0,600),(AGAIN,5,300,640,0,420),(AGAIN+.35,5,360,600,1.5,560),(26.9,5,600,480,2.05,800),(28.2,5,800,430,2.0,900),(29.0,6,420,480,1.15,700),(30.2,6,672,420,1.25,900),(31.5,6,690,330,1.5,1200),(33.5,6,690,260,1.6,1500),(40,6,690,260,1.6,1500)]
 def torch(t):
     ts=[c[0] for c in TOR];i=int(np.clip(np.searchsorted(ts,t,'right')-1,0,len(ts)-2));u=S(ts[i],ts[i+1],t);a,b=[np.array([X0+c[1]*PX+c[2],MY+c[3],c[4],c[5]],float) for c in (TOR[i],TOR[i+1])];v=a*(1-u)+b*u
-    v[0]+=7*np.sin(t*5.3)+4*np.sin(t*11.9);v[1]+=6*np.sin(t*6.1+1)+4*np.sin(t*13.7);return v
+    v[0]+=7*np.sin(RT*5.3)+4*np.sin(RT*11.9);v[1]+=6*np.sin(RT*6.1+1)+4*np.sin(RT*13.7);return v
 # ---------- from the painted islands to the real ones: the same places in both pictures
 PA=np.array([(677,152),(385,216),(962,216),(0,217),(1344,217),(575,350),(470,400),(545,450),(740,462),(875,410),(785,350),(525,274),(892,268),(140,300),(110,440),(1240,340),(1062,445),(1275,500),(300,620),(1075,620),(820,685),(587,553),(0,756),(1344,756),(672,756),(0,0),(1344,0),(672,0)],float)
 RE=np.array([(620,153),(500,182),(800,182),(0,180),(1280,180),(510,305),(330,370),(495,455),(750,450),(905,385),(745,300),(325,238),(875,242),(100,312),(100,445),(1150,300),(1080,480),(1215,490),(225,570),(900,600),(620,655),(515,512),(0,720),(1280,720),(640,720),(0,0),(1280,0),(640,0)],float)
@@ -208,10 +209,12 @@ def real(j):
 RN=fbm(OH,OW,6,10,5,33)
 # ---------- sparks, dust, falling plaster
 rs=np.random.default_rng(21)
-EMB=[dict(t0=rs.uniform(.5,36),x=rs.normal(0,90),y=rs.normal(40,40),vx=rs.normal(0,16),vy=-rs.uniform(45,130),l=rs.uniform(.7,1.7),r=rs.uniform(.7,1.7),p=rs.uniform(0,6)) for _ in range(520)]
+EMB=[dict(t0=rs.uniform(.5,42),x=rs.normal(0,90),y=rs.normal(40,40),vx=rs.normal(0,16),vy=-rs.uniform(45,130),l=rs.uniform(.7,1.7),r=rs.uniform(.7,1.7),p=rs.uniform(0,6)) for _ in range(520)]
 MOT=[(rs.uniform(0,OW),rs.uniform(0,OH),rs.uniform(-9,9),rs.uniform(-10,4),rs.uniform(.6,1.5),rs.uniform(0,6)) for _ in range(90)]
 CHP=[dict(t0=HIT+rs.uniform(0,.7),x=rs.uniform(0,OW),y=rs.uniform(-60,OH*.7),vx=rs.normal(0,40),vy=rs.uniform(-60,60),r=rs.uniform(1.5,7.5),a=rs.uniform(0,6),w=rs.normal(0,6),s=rs.uniform(.25,.62)) for _ in range(150)]
-def frame(t):
+def frame(rt):
+    global RT
+    RT=rt;t=float(warp(rt))
     cx,cyy,z=cam(t);sh=0
     if t>=HIT: sh=17*np.exp(-(t-HIT)*3.0)
     elif t>21.5: sh=1.8*S(21.5,HIT,t)
@@ -251,12 +254,12 @@ def frame(t):
     s1=np.zeros((OH,OW),np.float32);sx,sy=(tx-cx)*z+OW/2,(ty-cyy)*z+OH/2
     if ti>.1 and mo<.9:
         for e in EMB:
-            u=t-e['t0']
+            u=RT-e['t0']
             if 0<u<e['l']:
                 px,py=sx+e['x']+e['vx']*u+10*np.sin(u*5+e['p']),sy+e['y']+e['vy']*u
-                if 0<px<OW and 0<py<OH: cv2.circle(s1,(int(px*8),int(py*8)),int(e['r']*8),float(np.sin(np.pi*u/e['l'])*(.7+.3*np.sin(t*21+e['p']))),-1,cv2.LINE_AA,3)
+                if 0<px<OW and 0<py<OH: cv2.circle(s1,(int(px*8),int(py*8)),int(e['r']*8),float(np.sin(np.pi*u/e['l'])*(.7+.3*np.sin(RT*21+e['p']))),-1,cv2.LINE_AA,3)
         for a in MOT:
-            px,py=(a[0]+a[2]*t-cx*z*.25)%OW,(a[1]+a[3]*t)%OH;cv2.circle(s1,(int(px*8),int(py*8)),int(a[4]*8),float(.22*(.5+.5*np.sin(t*1.7+a[5]))*min(1,D[int(py),int(px)]*ti)),-1,cv2.LINE_AA,3)
+            px,py=(a[0]+a[2]*RT-cx*z*.25)%OW,(a[1]+a[3]*RT)%OH;cv2.circle(s1,(int(px*8),int(py*8)),int(a[4]*8),float(.22*(.5+.5*np.sin(RT*1.7+a[5]))*min(1,D[int(py),int(px)]*ti)),-1,cv2.LINE_AA,3)
         g=((s1+blur(s1,3)*1.4)*(1-mo))[...,None]*C(1,.66,.28);out=1-(1-out.clip(0,1))*(1-g.clip(0,1))
     if HIT<=t<AGAIN:
         u=t-HIT;du=np.exp(-u*1.1)*S(0,.25,u)*.16*(1+.35*cv2.remap(RN,(ox*.8+t*40)%(OW-1),(oy*.8+u*60)%(OH-1),cv2.INTER_LINEAR));l=np.clip(ti*.8+np.exp(-u*1.8),0,1);out=out+(du*l)[...,None]*C(.9,.68,.45)
@@ -283,8 +286,8 @@ if __name__=='__main__':
     a=sys.argv[1:]
     if a and a[0]=='look':
         os.makedirs('/tmp/w/L',exist_ok=True)
-        for t in map(float,a[1:]): cv2.imwrite(f'/tmp/w/L/{t:06.2f}.jpg',frame(float(warp(t))))
+        for t in map(float,a[1:]): cv2.imwrite(f'/tmp/w/L/{t:06.2f}.jpg',frame(t))
     else:
         i0,i1=int(a[0]),int(a[1]);vw=cv2.VideoWriter(a[2],cv2.VideoWriter_fourcc(*'FFV1'),24,(OW,OH))
-        for i in range(i0,i1): vw.write(frame(float(warp(i/24))))
+        for i in range(i0,i1): vw.write(frame(i/24))
         vw.release()
