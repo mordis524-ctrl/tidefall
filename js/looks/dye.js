@@ -61,13 +61,15 @@ export function markHead(def) {
   });
 }
 
-const cache = new Map();
+const cache = new Map(), PLAIN = {};
+// a dye of the list, or any color written as '#rrggbb' (somebody who isn't a hero: js/data/minnowLook.js)
+const dyeOf = id => DYES[id] || (/^#[0-9a-f]{6}$/i.test(id || '') ? (PLAIN[id] ??= { hex: id }) : null);
 const dyeKey = d => [...ZONES, 'lining'].map(z => d?.[z] || '-').join(',');
 
 // mat = the model's own material; look = { hair: '#hex' | null, dye: { main, trim, metal } }; map = dyeMap(key).
 export function lookMaterial(mat, { hair = null, hair2 = null, dye = null } = {}, map = null) {
-  const ids = ZONES.map(z => (DYES[dye?.[z]] ? dye[z] : null));
-  const four = map?.state === 'ready' && map.lining && map.hair && mat.map && DYES[dye?.lining] || null;          // the fourth zone
+  const ids = ZONES.map(z => (dyeOf(dye?.[z]) ? dye[z] : null));
+  const four = map?.state === 'ready' && map.lining && map.hair && mat.map && dyeOf(dye?.lining) || null;          // the fourth zone
   const useDye = map?.state === 'ready' && !!mat.map && (ids.some(Boolean) || !!four);
   if (!map?.hairLum2) hair2 = null;   // only models with a second hair color
   const hairMap = (hair || hair2) && mat.map && map?.hair ? map.hair : null;
@@ -75,9 +77,9 @@ export function lookMaterial(mat, { hair = null, hair2 = null, dye = null } = {}
   const key = mat.uuid + '|' + (hair || '') + (hair2 ? '+' + hair2 : '') + (hairMap ? 'M' : '') + '|' + (useDye ? dyeKey(dye) : '') + (emb ? 'E' : '');
   if (cache.has(key)) return cache.get(key);
   const m = mat.clone();
-  const col = ids.map(id => new THREE.Color(DYES[id]?.hex || '#ffffff'));
-  const col2 = ids.map(id => new THREE.Color(DYES[id]?.hex2 || DYES[id]?.hex || '#ffffff'));
-  const fin = f => new THREE.Vector3(...ids.map(id => (DYES[id]?.finish === f ? 1 : 0)));
+  const col = ids.map(id => new THREE.Color(dyeOf(id)?.hex || '#ffffff'));
+  const col2 = ids.map(id => new THREE.Color(dyeOf(id)?.hex2 || dyeOf(id)?.hex || '#ffffff'));
+  const fin = f => new THREE.Vector3(...ids.map(id => (dyeOf(id)?.finish === f ? 1 : 0)));
   const uniforms = {
     uHair: { value: new THREE.Color(hair || '#000000') }, uHairOn: { value: hair ? 1 : 0 },
     uHair2: { value: new THREE.Color(hair2 || '#000000') }, uHair2On: { value: hair2 ? 1 : 0 }, uHairLum2: { value: map?.hairLum2 || .11 },

@@ -5,6 +5,12 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 The live game asks for the password first.
 
 
+## The new Minnow (Jan 1, 2027, afternoon), newest
+Off for everybody until his yes, his word. Only this link has her. docs/MINNOW.md.
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **She stands between the new Nolan and Nell in Hoist.** Key 9 = her next motion, 8 = other colors, 7 = bracelet on and off | https://mordis524-ctrl.github.io/tidefall/?play&zone=hoist&lvl=6&new=nearAll,packHits,lowBlade,hoist,hoistPieces,nolan,castLook&minnowShow&noarrival&hour=10&fps | 1. Does she still feel stiff? 2. Is it her face? 3. Do hair and skirt swing too much or too little? 4. Can you see the bracelet well enough? 5. Does she fit beside Nell? | Playing camera 9, face to face 8.5 | |
+
 ## Old Wendell, his own body (Jan 1, 2027, afternoon), newest
 On for everybody since Jan 1, 1:48 pm, his word (`newWendell`, before: `&old=newWendell`).
 | What | Link | Questions | Claude's score | His answer |

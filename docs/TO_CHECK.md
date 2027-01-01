@@ -15,6 +15,7 @@ The owner, Jan 1, 2027: finished things go on right away, he looks at them after
 ## 2. Off, and why
 | What | Why |
 |---|---|
+| **The new Minnow** (`newMinnow`, Jan 1) | His word: off until he says yes. She isn't in the demo. https://mordis524-ctrl.github.io/tidefall/?play&zone=hoist&lvl=6&new=nearAll,packHits,lowBlade,hoist,hoistPieces,nolan,castLook&minnowShow&noarrival&hour=10&fps |
 | Day one on Nolan's island (`threeDays`) | His no, Dec 30 and 31. Waits for the new way of telling scenes |
 | The fire island (`fireIsland`) | Liked it, Jan 1. His notes come first, and no way leads there from the demo yet. https://mordis524-ctrl.github.io/tidefall/?play&zone=fireFoot&lvl=1&new=fireIsland,nearAll,packHits,lowBlade&fps |
 | The button villagers | Nobody has built their island yet. https://mordis524-ctrl.github.io/tidefall/button-villagers-test.html |

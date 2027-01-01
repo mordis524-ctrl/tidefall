@@ -7,6 +7,8 @@
 - **Checked by script:** nothing through him in runs, jumps, dodges and hits (hair at most 4.2 cm at the inside of the collar in hard hits, was 3.8), hand closes on Hook and Warhammer, dyes and hair colors, Minnow at her fire, built too late 4 with and without. **Not checked:** a person, real FPS, cutscenes, the Bag's picture by eye.
 - **Weak:** at her fire Minnow's arms stand out less against the pale sand without the line. Weapons in the hand keep their ink line.
 
+**A new Minnow waits for the owner's yes (`newMinnow`, Jan 1, 2027): docs/MINNOW.md.** What this page says about Minnow is the old one.
+
 ## Broader at the same height (`sturdyNolan`, ON since Dec 31, 5:09 pm, the owner: "I definitely think 2 looks better")
 His question, Dec 30, 11:41 pm: does Nolan feel too small in our world? His height is right (1.83 m, the Warrior 1.91), he was narrow (shoulder joints 39 cm apart, the Warrior 42, and armor on top).
 - **Now:** chest 15%, arms 17%, legs 12% broader, shoulder joints 45 cm. Hands, feet, neck, head, hair and height as before. It works wherever he wears `castLook`, so in the demo.

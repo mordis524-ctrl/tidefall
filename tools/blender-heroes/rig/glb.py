@@ -112,8 +112,10 @@ def write(path, mesh, joints, parent, rest, clips, texture, name, size=1024, qua
     doc['skins'] = [dict(joints=list(range(len(joints))), inverseBindMatrices=acc(ibm.reshape(-1, 16), 'MAT4'), skeleton=ids['Hips'])]
     prim = dict(attributes=dict(POSITION=acc(mesh['v'], 'VEC3', bounds=True), NORMAL=acc(mesh['n'], 'VEC3'), TEXCOORD_0=acc(mesh['uv'], 'VEC2'),
                                 JOINTS_0=acc(mesh['J'], 'VEC4', 'u1'), WEIGHTS_0=acc(mesh['W'], 'VEC4')), indices=acc(mesh['t'].reshape(-1, 1), 'SCALAR', '<u2'), material=0)
+    for name2, m2 in mesh.get('more', {}).items():          # pieces of their own on the same bones (a bracelet): they can be switched off
+        doc['meshes'] = doc.get('meshes', []) + [dict(name=name2, primitives=[dict(attributes=dict(POSITION=acc(m2['v'], 'VEC3', bounds=True), NORMAL=acc(m2['n'], 'VEC3'), TEXCOORD_0=acc(m2['uv'], 'VEC2'), JOINTS_0=acc(m2['J'], 'VEC4', 'u1'), WEIGHTS_0=acc(m2['W'], 'VEC4')), indices=acc(m2['t'].reshape(-1, 1), 'SCALAR', '<u2'), material=0)])]; nodes.append(dict(name=name2, mesh=len(doc['meshes']), skin=0)); doc['scenes'][0]['nodes'].append(len(nodes) - 1)
     for k, a in mesh.get('extra', {}).items(): prim['attributes'][k] = acc(a, {1: 'SCALAR', 2: 'VEC2', 3: 'VEC3', 4: 'VEC4'}[a.shape[1]])          # numbers of our own for every corner, their names begin with _
-    doc['meshes'] = [dict(name=name, primitives=[prim])]
+    doc['meshes'] = [dict(name=name, primitives=[prim])] + doc.get('meshes', [])
     doc['materials'] = [dict(name=name, doubleSided=True, pbrMetallicRoughness=dict(baseColorTexture=dict(index=0), metallicFactor=0, roughnessFactor=.8))]
     buf = io.BytesIO(); texture.resize((size, size), Image.LANCZOS).save(buf, 'WEBP', quality=quality, method=6)
     doc['images'] = [dict(mimeType='image/webp', bufferView=view(buf.getvalue()))]; doc['textures'] = [dict(extensions=dict(EXT_texture_webp=dict(source=0)))]

@@ -2,6 +2,14 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2027-01-01 (afternoon) - Claude (Opus 5.6): the new Minnow, on main, OFF (`newMinnow`)
+- **The owner, 12:58 pm:** go for the plan: rig her in Blender, how she moves matters most, switched off until he says yes, old Minnow stays, no scenes.
+- **New:** assets/models/minnow2.glb, js/looks/minnowBody.js, longCloth.js (long skirt, hair, bow), face.js (blinks, looks, talks), their numbers in js/data/, tools/blender-heroes/minnow/, rig/minnow.py, docs/MINNOW.md.
+- **Shared files touched:** js/models.js (`longCloth`, `face`), js/looks/dye.js (a zone also takes '#rrggbb'), js/looks/castPaint.js (two meshes may share one paint), js/land/hoist/index.js (test row), rig/glb.py (a second mesh on the same bones).
+- **Score:** playing camera 9, face to face 8.5, beside Nell and the new Nolan in Hoist. No Meshy credits.
+- **Checked by script:** legs, skirt and hair measured in 88 pictures (docs/MINNOW.md), all seven motions, colors, bracelet off and on, the old fire scene with her, built late 0 in Hoist and 3 with the test row (the Bag), ad blockers, demo loads. **Not checked:** a person, a controller, real FPS, `threeDays` with her.
+- **Next:** his answers (top of docs/TEST_LINKS.md). On his yes: `newMinnow: true`.
+
 ## 2027-01-01 (afternoon) - Claude (Opus 5.6): Old Wendell has his own body, ON since 1:48 pm (`newWendell`)
 - **The owner, 12:59 pm:** go for the plan: mend his Meshy model, rig it in Blender, put him in Hoist switched off, score him beside Nolan and Nell.
 - **New:** assets/models/packs/people/wendell.glb, tools/atelier/packs/wendell.py and wendell_paint.py, tools/open/wendell.mjs, `?wendellShow`. Original on `originals`, people/wendell/. What was mended, how he is recolored: docs/PACKS.md "Old Wendell".
@@ -283,11 +291,3 @@
 - **Not checked:** a person, a real controller, real FPS, the sounds by ear.
 - **Scores (Claude alone, from still pictures):** 8.8, the punches 8.8, the chain 9.
 - **Next:** his yes to the lines and his test (docs/TEST_LINKS.md, top). Then the switch goes on in the demo (`ASKED`, js/data/evershore.js). After that, in a new chat: the party after the rescue, and Tess leaving.
-
-## 2026-12-30 (late night) - Claude (Opus 5.6): day one on Nolan's island, on main, OFF (`threeDays`), waits for his test
-- **New:** New Hero is Nolan at once (no name, no character maker). He wakes in his room, picks his colors in the rain barrel, sees somebody from the top of the lighthouse, finds Minnow, a crab comes, he takes the sword from a wreck, the first fight, he fishes, a small crab runs off with the fish, the fire, the promise (`hero.story.picks['dayOne.promise']`: promise or try), the next morning. The stand-in boat works all the time.
-- **Where:** js/evershore/dayOne/, js/data/dayOne/, css/dayOne.css; docs/NORTHLAND.md, "Day one".
-- **Checked by script** (`tools/evershore/dayOne.mjs`): the whole day with a saved hero, the browser closed at five places, losing the fight, both answers, the boat on the first morning and after the day. The colors with a make-believe controller. Without the switch: as before.
-- **Not checked:** a person, a controller, real FPS, the sounds by ear.
-- **Weak:** the wreck is put together from loose planks and the fishing boat, only the sword is in it. Voices: none recorded. He may give Nolan a real voice in the demo.
-- **When he says yes:** `threeDays: true` in ASKED (js/data/evershore.js) right away. **He played it, 11:16 pm: no.** Stiff, choppy. **Next:** day one again in a new chat, docs/NORTHLAND.md, "His first test".

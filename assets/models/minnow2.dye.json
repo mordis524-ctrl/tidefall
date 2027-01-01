@@ -1,0 +1,27 @@
+{
+ "model": "minnow2.glb",
+ "size": 1024,
+ "zones": {
+  "main": {
+   "lum": 0.2632,
+   "share": 0.187,
+   "color": "#459983"
+  },
+  "trim": {
+   "lum": 0.10306,
+   "share": 0.029,
+   "color": "#246053"
+  },
+  "metal": {
+   "lum": 0.19964,
+   "share": 0.002,
+   "color": "#457d6d"
+  },
+  "lining": {
+   "lum": 0.1219,
+   "share": 0.03,
+   "color": "#276657"
+  }
+ },
+ "note": "made by tools/blender-heroes/rig/minnow.py; main = dress, trim = ribbon, metal = eyes; lining = the edges at neck and hem, the blue of .hair.png"
+}

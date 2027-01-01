@@ -15,6 +15,7 @@ import {HUSH_MODEL} from './data/hush.js';
 import {dressHush,inkHush} from './fx/hushSkin.js';   // THE HUSH: the light behind her mask
 import {CRAB_MODEL} from './data/lighthouseCrab.js';import {dressCrab} from './fx/crabSkin.js';   // LIGHTHOUSE CRAB
 import {MINNOW} from './data/opening.js';   // OPENING
+import {MINNOW_BODY} from './data/minnowLook.js';import {addLongCloth} from './looks/longCloth.js';import {addFace} from './looks/face.js';   // NEWMINNOW
 import {dressToll,dressClub,dressInk} from './fx/tollSkin.js';   // TOLLKEEPER: the light in the crack of his bell
 import {UNFIN_MODEL} from './data/unfinished.js';
 import {dressUnfin} from './fx/unfinishedSkin.js';   // THE UNFINISHED: the heat in his armor, his cape and his sword
@@ -115,6 +116,7 @@ Object.assign(MODELS,{bossHush:HUSH_MODEL,bossUnfinished:UNFIN_MODEL});
 const ON_DEMAND=new Set([...(NEW.mage?[]:['heroMage']),'heroRogue','heroRanger','heroStarweaver','heroDawnguard','heroSolar','heroNolan',...Object.keys(NEW_MODELS),'bossTollkeeper','bossVesperlock','captain','iceTroll','forgeTyrant','crimsonCrab','basaltBrute','salamander','lavaBeetle','flameSkull','frostTitan','frostColossus']);
 MODELS.minnow=MINNOW.body;ON_DEMAND.add('minnow');   // OPENING
 if(NEW.newNolan){Object.assign(MODELS.heroNolan,{url:'assets/models/hero_nolan2.glb',height:1.83,flow:'nolan2'});CAST.people.heroNolan={};}   // NEWNOLAN: his paint is Nell's, without the old one's face, head and broader body
+if(NEW.newMinnow){Object.assign(MODELS.minnow,MINNOW_BODY);}   // NEWMINNOW: her body out of the owner's Meshy model, in the old one's place
 if(NEW.castLook)for(const k in CAST.people){if(NEW.castShow){MODELS['before_'+k]={...MODELS[k]};ON_DEMAND.add('before_'+k);}castDef(MODELS[k],k);}   // CAST LOOK
 ON_DEMAND.add('bossHush');ON_DEMAND.add('bossUnfinished');
 ON_DEMAND.add('bossLighthouseCrab');ON_DEMAND.add('bossOrrenDusk');
@@ -190,7 +192,7 @@ function spawnModel(key,tint){const def=MODELS[key];if(!def||!def.ready){needMod
   if(tint){const tk=tObj?JSON.stringify(tObj):tint;inst.traverse(o=>{if(o.isMesh){const ck=o.material.uuid+tk;if(!tintCache.has(ck)){const m=o.material.clone();if(tCol){m.color.set(tCol);m.emissive.set(tCol).multiplyScalar(.45);}applyLook(m,look);tintCache.set(ck,m);}o.material=tintCache.get(ck);}});}
   inst.traverse(o=>{if(o.isSkinnedMesh)actorMaterial(o.material,key.startsWith('boss')||def.height>=4||key==='forgeTyrant'?'boss':/^hero/.test(key)?'hero':'');});  // GRAPHICS
   inst.scale.setScalar(def.scale);inst.position.y=def.lift;
-  const body=new THREE.Group();body.userData.modelKey=key;if(def.both)body.userData.both=true;body.add(inst);if(!(NEW.nearFoes&&def.near2)&&!def.cast)outlineSkinned(inst,def.inkBack);if(def.host)dressCaptain(inst,body);/* NEWCAPTAIN */if(def.dress==='orrenNew')dressOrrenNew(inst,body);if(def.flow)addFlow(inst,def.flow);if(def.near)nearInk(inst,def.near);if(def.dress==='toll')dressInk(inst);if(def.dress==='hush')inkHush(inst);   // inkBack: see outlineMat in js/core.js. modelKey: per-model grips (js/data/grips.js)
+  const body=new THREE.Group();body.userData.modelKey=key;if(def.both)body.userData.both=true;body.add(inst);if(!(NEW.nearFoes&&def.near2)&&!def.cast)outlineSkinned(inst,def.inkBack);if(def.host)dressCaptain(inst,body);/* NEWCAPTAIN */if(def.dress==='orrenNew')dressOrrenNew(inst,body);if(def.flow)addFlow(inst,def.flow);if(def.longCloth)addLongCloth(inst,def.longCloth);if(def.face)addFace(inst,def.face);/* NEWMINNOW */if(def.near)nearInk(inst,def.near);if(def.dress==='toll')dressInk(inst);if(def.dress==='hush')inkHush(inst);   // inkBack: see outlineMat in js/core.js. modelKey: per-model grips (js/data/grips.js)
   if(look.glow)keepTime(inst);addSparkles(body,tObj&&tObj.sparkles?key+JSON.stringify(tObj.sparkles):key,look);   // LOOK
   const mixer=new THREE.AnimationMixer(inst);const acts={};for(const k in def.clips){acts[k]=mixer.clipAction(def.clips[k]);}
   const first=acts.run||Object.values(acts)[0];if(first){first.play();first.time=Math.random()*first.getClip().duration;}

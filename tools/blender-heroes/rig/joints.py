@@ -3,7 +3,7 @@ views. Only the hero's left side is listed; the right side is its mirror, except
 Fingers are [knuckle, middle, end, tip], or [knuckle, tip] for a straight one."""
 import numpy as np
 
-HEIGHT = {'rogue': 1.8, 'ranger': 1.8, 'mage': 1.95, 'dawnguard': 1.95, 'solar': 1.95, 'nell': 1.80, 'nolan': 1.75, 'nolan2': 1.83}      # metres in the game, hair included
+HEIGHT = {'rogue': 1.8, 'ranger': 1.8, 'mage': 1.95, 'dawnguard': 1.95, 'solar': 1.95, 'nell': 1.80, 'nolan': 1.75, 'nolan2': 1.83, 'minnow': 1.70}      # metres in the game, hair included
 JOINTS = {
     'rogue': dict(
         Hips=(0, .02, 0), Spine=(0, .07, 0), Spine1=(0, .15, 0), Spine2=(0, .235, -.01), Neck=(0, .322, -.012), Head=(0, .375, -.005),
@@ -77,6 +77,16 @@ JOINTS = {
         Ring=[(.2385, -.012, .0260), (.2412, -.037, .0275), (.2352, -.053, .0300), (.2258, -.0710, .0320)],
         Pinky=[(.2340, -.015, .0138), (.2355, -.038, .0147), (.2292, -.051, .0166), (.2217, -.0630, .0180)],
         Thumb=[(.2135, .012, .0430), (.2058, -.0080, .0575), (.2052, -.0240, .0605), (.2064, -.0440, .0608)]),
+    # MINNOW, the new one (the owner's Meshy model of Jan 1, switch `newMinnow`): measured on cuts through arms, fingers and legs, both halves are the same
+    'minnow': dict(
+        Hips=(0, .012, .018), Spine=(0, .062, .020), Spine1=(0, .132, .021), Spine2=(0, .206, .015), Neck=(0, .302, .008), Head=(0, .350, .016),
+        Shoulder=(.026, .280, .008), Arm=(.0985, .257, .006), ForeArm=(.1550, .131, .0020), Hand=(.2105, .0330, .0410),
+        UpLeg=(.056, -.002, .018), Leg=(.0745, -.220, .0080), Foot=(.0985, -.438, -.0170), ToeBase=(.1215, -.485, .0520),
+        Index=[(.2335, -.0105, .0785), (.2398, -.0345, .0875), (.2376, -.0490, .0904), (.2347, -.0645, .0932)],
+        Middle=[(.2372, -.0115, .0655), (.2412, -.0365, .0706), (.2362, -.0525, .0728), (.2286, -.0705, .0752)],
+        Ring=[(.2350, -.0120, .0510), (.2372, -.0385, .0531), (.2312, -.0520, .0544), (.2250, -.0660, .0558)],
+        Pinky=[(.2300, -.0140, .0375), (.2325, -.0370, .0374), (.2300, -.0475, .0384), (.2276, -.0560, .0400)],
+        Thumb=[(.2105, .0130, .0600), (.2085, -.0080, .0770), (.2078, -.0250, .0866), (.2094, -.0400, .0905)]),
 }
 RIGHT_ARM = {'mage': dict(ForeArm=(0, 0, .035), Hand=(0, 0, .073))}   # his right arm hangs further forward
 
