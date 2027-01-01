@@ -43,6 +43,7 @@ import { townCalm, basicAttack, bossScene, updateOffScreen, BOSS_WAVE, BRAINS, E
   st, poof, clearAim, startGame, startWave, stones, tickHits, tickStatuses, toast, travel, updBossSys, updateArrows, updateCamera, updateEnemies, updateHero, 
   toggleInv, quickDodge, gainXp, moveTo, updateHud, lookAtHud, updatePickups, updateScenery, driftMotes, keepMotes, updateStatusLooks, updateHeroMark, updateHeroShadow, updateCrowd, updateSharpness, updateWarGlow, updateWater, warWeapon, visuals, warmFight, warmShare, WAIT, folk, horde, weaponLooks, keepShaders, PARAMS } from './index.js';
 
+import { PICTURE_KEY } from '../data/controls.js';   // PHOTO
 import { boatHere } from '../data/boat.js';   // ISLAND
 import * as GAME from './index.js';import * as WORLD from '../world.js';import { createFavors } from '../favors/favors.js'; // FAVORS:
 
@@ -54,7 +55,7 @@ const atlas=EDIT||EDITING||LAB?null:createAtlas({zone:ZONE,arena:ARENA,dungeon,p
 G.vale=NEW.soulDemo&&ZONE.id==='soulArena'?await (await import('../soulDemo/index.js')).createSoulDemo({...GAME,...WORLD,scene,player,camera,sfx,atlas})/* SOULDEMO: a small arena and two souls */:ZONE.openVale?(ZONE.land?.make==="northland"?(await import("../land/northland/index.js")).createHomeIsland:/* HOMEISLAND: */ZONE.land?.make==="hoist"?(await import("../land/hoist/index.js")).createHoist:/* HOIST: */ZONE.land?.make==="newvale"?(await import("../land/newvale/index.js")).createNewVale:/* NEWVALE: */ZONE.land?.make==="bloom"?(await import("../land/bloom/index.js")).createBloomland:/* BLOOM: */ZONE.land?(await import("../land/land.js")).createLand:/* LAND: */(await import("../bellwake/vale.js")).createVale)({told:ZONE.land?await (await import("../land/story.js")).tells(ZONE.id):null,/* LAND: its people and quests */scene,player,camera,circles,st,enemies,banner,toast,sfx, // OPENWORLD:
   bossScene,boss:()=>G.boss, // VESPERLOCK: the door scene and whether he is up (js/bellwake/shutGate.js)
   atlas, // MAP: give the chart access to this journey
-  hero:()=>G.hero,save:saveNow,enter:travel.enter, // OPENWORLD: door discovery and run transfer
+  hero:()=>G.hero,save:saveNow,enter:(...a)=>G.photo?false:travel.enter(...a), // OPENWORLD: door discovery and run transfer
   walkTo(x,z){moveTo.set(x,0,z);G.moving=true;G.held=false;st.target=st.pick=null;}, // BLOOM: he goes on by himself (js/land/bloom/squeeze.js)
   travelTo(x,z){camera.position.x+=x-player.position.x;camera.position.z+=z-player.position.z;player.position.set(x,.02,z);G.moving=G.held=false;st.target=st.pick=null;}, // OPENWORLD:
   local(type,x,z,def){makeEnemy(type,x,z,def);return enemies.at(-1);}, // Bellwake named encounters
@@ -90,6 +91,7 @@ if((NEW.soulDemo||NEW.evershore)&&!EDIT)(await import('../ui/controlsPage.js')).
 if(NEW.newScreens&&G.open)G.screens=(await import('../screens/fightScreen.js')).createFightScreen({G,st,O:G.open,heroBar:GAME.heroBar,toast,menuOpen});   // SCREENS
 if(G.open)renderer.setOpaqueSort(drawOrder);   // SPEED: the ground last
 if(NEW.soulBoard&&!EDIT&&!EDITING&&!LAB)G.soulBoard=await import('../soulBoard/bagPage.js').then(m=>m.createBagPage({G,saveNow,close:()=>toggleInv(false),test:PARAMS.has('soulTest')})).catch(failedPage);   // SOULBOARD: two souls and their memories, in the Bag
+if(PARAMS.has('photo')&&!coop.on&&!EDIT&&!EDITING&&!LAB)G.photo=(await import('../photo/index.js')).createPhoto({...GAME,...WORLD,scene,camera,renderer,zone:ZONE.id});   // PHOTO: a flying camera for the owner's pictures, only with its own link (docs/PHOTO.md)
 startGame();
 heroOnIsland.at=player.position;   // ISLAND: so tall things can open a view on the hero
 
@@ -119,7 +121,10 @@ G.filmKit={step:sceneStep,clearFx(){while(fx.length)dropFx(0);fireFx.clear();len
 // SPEED (switch `softBuild`, js/graphics/softBuild.js): effects are built beside the game. Automated browsers step the game by hand and want every picture whole, so there it is off (&soft = on)
 const soft=NEW.softBuild&&(!navigator.webdriver||PARAMS.has('soft'))?softBuild(renderer,scene):null;globalThis.tfSoft=soft;
 const again=()=>{soft.on=true;try{lens.render(camera,0,()=>visuals.render(camera,0,()=>composer.render()));}finally{soft.on=false;}};
-function frame(at,hidden){tick(hidden?0:at);/* SPEED: js/graphics/frameTime.js */lookAtHud();/* SPEED: js/game/hud.js */if(!coverUp())/* OPENCAM: behind the loading screen things are being built on purpose; that is no hiccup */meter?.begin();   // FPS METER
+// PHOTO: the picture key, everywhere. Nothing of it is loaded before it is pressed the first time (js/photo/shoot.js)
+let shoot=null;addEventListener('keydown',e=>{if(e.code!==PICTURE_KEY||e.repeat||e.ctrlKey||e.altKey||e.metaKey||G.photo)return;e.preventDefault();const next=e.shiftKey;
+  import('../photo/shoot.js').then(m=>{shoot??=m.createShoot({G,scene,camera,renderer,composer,lens,visuals,enemies,player,zone:ZONE.id.toLowerCase()});if(next){shoot.next();shoot.peek();}else shoot.ask();}).catch(err=>console.warn('photo',err));});
+function frame(at,hidden){tick(hidden?0:G.photo?G.photo.at(at):at);/* SPEED: js/graphics/frameTime.js */lookAtHud();/* SPEED: js/game/hud.js */if(!coverUp())/* OPENCAM: behind the loading screen things are being built on purpose; that is no hiccup */meter?.begin();   // FPS METER
   if(coverWaits()){requestAnimationFrame(frame);return;}   // LOADING SCREEN: "Click to begin", the world stands still behind it
   if(G.film&&!hidden){const go=G.film.turn();if(go!=='step'){if(go==='draw'){lens.render(camera,0,()=>visuals.render(camera,0,()=>composer.render()));G.film.drawn();}requestAnimationFrame(frame);return;}}   // SCENE VIEWER: stopped = the picture stays as it is
   if(soft){soft.loading=coverUp()&&!!G.hero;if(!soft.loading)soft.takeMissed();
@@ -127,7 +132,7 @@ function frame(at,hidden){tick(hidden?0:at);/* SPEED: js/graphics/frameTime.js *
     else if(soft.takeMissed()){again();requestAnimationFrame(frame);return;}}   // SPEED: now it is all there: the same picture again, whole
   const dt=G.film?G.film.dt:Math.min(frameTime.dt,.05);   // CO-OP: hidden = this tab is in the background; the fight goes on, undrawn
   if((atlas?.isOpen()||G.soulBoard?.isOpen/* SOULBOARD: it covers the whole picture */)&&!coop.on){requestAnimationFrame(frame);return;} // MAP: freeze simulation and effects
-  G.t+=dt;
+  G.t+=dt;if(G.photo){if(!titleHolds()&&!coverUp()&&G.warm)G.photo.begin();G.photo.step();}   // PHOTO: the camera flies, also while the world is frozen
   if((titleHolds()||coverUp())&&G.hero)G.vale?.stream?.();   // ZONE TITLES: Bellwake's ground streams in behind the title
   if(titleTick(!!G.hero&&!!G.warm&&heroModel.ready&&(!G.vale||G.vale.covered()),menuOpen()))G.saveSoon=true;   // ZONE TITLES: leaves when all is built; the first visit is saved
   G.ambience?.update(dt);bossMusic(G.hero&&G.boss?.type||null);   // VALE SOUNDS · MUSIC: a boss with a song of his own (js/data/music.js)
@@ -142,7 +147,7 @@ function frame(at,hidden){tick(hidden?0:at);/* SPEED: js/graphics/frameTime.js *
     if(!IS_TOWN){
     const alive=enemies.filter(e=>!e.dead).length;
     if(G.vale)G.vale.update(w,G.t,G.boss,G.bossBeaten);else // OPENWORLD: camps instead of waves
-    if(dungeon){if(!coop.guest)dungeon.update(w);dungeon.looks.update(w,G.t);}   // RUNS: rooms instead of the wave loop
+    if(dungeon){if(!coop.guest&&!G.photo)dungeon.update(w);dungeon.looks.update(w,G.t);}   // RUNS: rooms instead of the wave loop
     else if(horde)horde.update(w);   // HORDES: the test room instead of the endless waves
     else if(!LAB&&G.toSpawn===0&&alive===0&&!G.boss&&!G.bossBeaten){G.waveTimer-=w;if(G.waveTimer<=0){if(G.wave===BOSS_WAVE&&!G.bossBeaten)spawnBoss();else startWave();G.waveTimer=3;}}
     updBossSys(w);
@@ -150,15 +155,15 @@ function frame(at,hidden){tick(hidden?0:at);/* SPEED: js/graphics/frameTime.js *
     if(G.toSpawn>0){G.spawnTick-=w;if(G.spawnTick<=0){const s=SPAWNS[Math.floor(rng()*SPAWNS.length)];{const sp=safeSpot(s[0],s[1],1.5,1);makeEnemy(pickType(),sp[0],sp[1]);if(!rares.maybe(enemies[enemies.length-1]))elites.maybe(enemies[enemies.length-1]);}/* RARES: 1 in 100 first (?rare: all), then the elite roll */   // ELITES: 1 in 40 wave spawns (?elite: all)
    G.toSpawn--;G.spawnTick=.35;}}
     }
-    if(!st.dead)updateHero(w);
+    if(!st.dead&&!G.photo)updateHero(w);
     if(coop.guest)coop.updateFoes(w);else updateEnemies(w);
     fireFx.update(w,G.t,enemies);   // FIRE
     tickStatuses(w);   // STATUS
     updateArrows(w);
-    if(!st.dead)updatePickups(w);
+    if(!st.dead&&!G.photo)updatePickups(w);
     // TRAVEL: collision-based arrival in the portal; paused while choosing.
-    G.vale?.pollDoors(); // OPENWORLD: check the final position after movement and combat
-    if(!coop.on||coop.gate&&IS_TOWN)travel.poll();   // TOGETHER IN TOWN: the portal asks both
+    if(G.photo);else G.vale?.pollDoors(); // OPENWORLD: check the final position after movement and combat
+    if(!G.photo&&(!coop.on||coop.gate&&IS_TOWN))travel.poll();   // TOGETHER IN TOWN: the portal asks both
   }
   if(coop.on)coop.update(dt);   // CO-OP: the friend, raising, messages
   bossScene.update(w);updateOffScreen(w);   // BOSS SCENES · FAIR FIGHTS: marks on the edge
@@ -206,10 +211,12 @@ function frame(at,hidden){tick(hidden?0:at);/* SPEED: js/graphics/frameTime.js *
   petFollow.update(dt,!!G.hero&&!G.showcase&&!G.paused);
   bossScene.clean();   // THE NEW KEEP: a dying boss is alone in the picture
   if(G.open)depthPaint(scene,dt);   // SPEED
-  if(soft)soft.on=true;
+  const back=G.photo?.before();   // PHOTO
+  if(soft)soft.on=!G.photo;
   try{
   if(!hidden)lens.render(camera,dt,()=>visuals.render(camera,dt,()=>composer.render()));   // GRAPHICS (this line stays as it is: the test bots look for it, tools/bots, tools/coop)
   }finally{if(soft)soft.on=false;}   // SPEED
+  back?.();(G.photo?.shoot||shoot)?.after();   // PHOTO: the camera still stands where the picture was drawn from
   boneTidy(dt);
   if(!hidden)G.film?.drawn();   // SCENE VIEWER
   keepShaders();   // SPEED

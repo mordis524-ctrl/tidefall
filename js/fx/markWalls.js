@@ -2,6 +2,7 @@
 // of js/fx/giantFx.js gets a low, glowing edge that stands up from the true ground and grows brighter until the blow lands.
 // SPEED: all walls are one mesh and one draw. It is built once under the loading screen, and only the corners of new warnings are worked out.
 // Numbers: WALL in js/data/blows.js.
+import { uiOnly } from '../photo/ui.js';   // PHOTO: never in a saved picture
 import * as THREE from 'three';
 import { WALL as W } from '../data/blows.js';
 import { heightOn, onLand } from '../land/lift.js';
@@ -16,7 +17,7 @@ export function createMarkWalls({ scene, player }) {
     fragmentShader: `varying vec2 v;uniform vec3 low,high;void main(){float a=v.y*(.12+.88*pow(1.-v.x,1.2));a=max(a,v.y*.9*smoothstep(.90,.96,v.x));float line=smoothstep(.90,.96,v.x);vec3 c=mix(low,high,line*.8+smoothstep(.85,1.,v.y)*.3);if(a<.01)discard;gl_FragColor=vec4(c,a);
       #include <colorspace_fragment>
     }` });
-  const mesh = new THREE.Mesh(geo, mat); mesh.name = 'markWalls'; mesh.frustumCulled = false; mesh.renderOrder = 3; mesh.userData.painted = mesh.userData.noOutline = true; const root = new THREE.Group(); root.add(mesh); if (!onLand(root)) scene.add(root);
+  const mesh = new THREE.Mesh(geo, mat); mesh.name = 'markWalls'; uiOnly(mesh); mesh.frustumCulled = false; mesh.renderOrder = 3; mesh.userData.painted = mesh.userData.noOutline = true; const root = new THREE.Group(); root.add(mesh); if (!onLand(root)) scene.add(root);
   const slots = Array(MOST).fill(null), at = [0, 0];
   // the corner points of a warning, in its own words: x to its right, z the way it faces
   function point(m, t) {

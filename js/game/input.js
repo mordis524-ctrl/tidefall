@@ -1,4 +1,5 @@
 // Mouse and keyboard: click to move, hold to attack, zoom, ability keys, menu keys.
+import { uiOnly } from '../photo/ui.js';   // PHOTO: never in a saved picture
 import { SCHEMES } from '../data/controls.js';
 import { isWasd } from '../controls/scheme.js';
 import { graphicsKey } from '../graphics/preferences.js';
@@ -26,7 +27,7 @@ export function ground(e){ndc.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeig
   gplane.constant=0;if(!ray.ray.intersectPlane(gplane,hit))return null;
   if(ZONE.relief)for(let i=0;i<5;i++){gplane.constant=-groundY(hit.x,hit.z);if(!ray.ray.intersectPlane(gplane,hit))return null;}   // ISLAND: hills and a low beach, so find the spot the cursor is really on
   return hit;}
-export const marker=new THREE.Mesh(new THREE.RingGeometry(.3,.42,32).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:'#bff0ff',transparent:true,opacity:0,depthWrite:false}));
+export const marker=uiOnly(new THREE.Mesh(new THREE.RingGeometry(.3,.42,32).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:'#bff0ff',transparent:true,opacity:0,depthWrite:false})));
 marker.position.y=.06;
 scene.add(marker);
 export function nearestTo(p,r){let best=null,bd=r;for(const e of enemies){if(e.dead||e.spawn<1||e.peace/* PEACE */)continue;const d=Math.hypot(e.g.position.x-p.x,e.g.position.z-p.z);if(d<bd){bd=d;best=e;}}return best;}

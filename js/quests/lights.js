@@ -47,7 +47,7 @@ const pool=k=>kept['pool'+k]??=tex(128,128,g=>{const q=g.createRadialGradient(64
 export function personLight(scene){
   const m=new THREE.SpriteMaterial({transparent:true,depthWrite:false,toneMapped:false,fog:false,opacity:0}),s=new THREE.Sprite(m);s.renderOrder=6;
   const f=new THREE.Mesh(new THREE.PlaneGeometry(2.9,2.9).rotateX(-Math.PI/2),flat(null,{opacity:0,blending:THREE.AdditiveBlending}));f.renderOrder=2;
-  let kind=null,shown=0,t=Math.random()*9,pop=0;s.visible=f.visible=false;scene.add(s,f);
+  let kind=null,shown=0,t=Math.random()*9,pop=0;s.visible=f.visible=false;s.userData.ui=f.userData.ui=true;scene.add(s,f);
   return {
     get kind(){return kind;},
     show(k){if(k===kind)return;if(k){m.map=mark(k);m.needsUpdate=true;f.material.map=pool(k);f.material.needsUpdate=true;pop=1;}kind=k;},
@@ -68,7 +68,7 @@ export function trail(scene){
     g.lineJoin='round';g.strokeStyle='#5a1f2c';g.lineWidth=7;g.stroke(p);const l=g.createLinearGradient(0,6,0,122);l.addColorStop(0,'#fffdf0');l.addColorStop(.45,TRAIL.color);l.addColorStop(1,TRAIL.edge);g.fillStyle=l;g.fill(p);g.shadowBlur=0;
     g.globalCompositeOperation='destination-out';g.fillStyle='#000c';g.fill(new Path2D('M48 74C55 88 60 96 60 104C60 114 55 121 48 121C41 121 36 114 36 104C36 96 41 88 48 74Z'));});
   const mat=flat(map,{side:THREE.DoubleSide}),geo=new THREE.PlaneGeometry(TRAIL.size,TRAIL.size*1.33).rotateX(-Math.PI/2),bits=[];
-  for(let i=0;i<TRAIL.count;i++){const b=new THREE.Mesh(geo,mat.clone());b.visible=false;b.renderOrder=3;scene.add(b);bits.push(b);}
+  for(let i=0;i<TRAIL.count;i++){const b=new THREE.Mesh(geo,mat.clone());b.visible=false;b.renderOrder=3;b.userData.ui=true;scene.add(b);bits.push(b);}
   let flow=0,strong=0;
   return {
     wake(){strong=TRAIL.show;},
@@ -92,7 +92,7 @@ export function placeMark(scene){
   const ring=tex(256,256,g=>{const r=seeded('ring');g.translate(128,128);for(let i=0;i<26;i++){const a=i/26*Math.PI*2,b=a+.42+r()*.2,R=92+r()*8;stroke(g,r,[Math.cos(a)*R,Math.sin(a)*R],[Math.cos(b)*R,Math.sin(b)*R],15,i%3?MARK.color:MARK.edge,.55,-7);}});
   const beam=tex(64,128,g=>{const l=g.createLinearGradient(0,0,0,128);l.addColorStop(0,MARK.color+'00');l.addColorStop(1,MARK.color+'99');g.fillStyle=l;g.fillRect(0,0,64,128);g.globalCompositeOperation='destination-in';const s=g.createLinearGradient(0,0,64,0);s.addColorStop(0,'#0000');s.addColorStop(.5,'#000');s.addColorStop(1,'#0000');g.fillStyle=s;g.fillRect(0,0,64,128);});
   const a=new THREE.Mesh(new THREE.PlaneGeometry(MARK.radius*2.7,MARK.radius*2.7).rotateX(-Math.PI/2),flat(ring,{opacity:0})),b=new THREE.Sprite(new THREE.SpriteMaterial({map:beam,transparent:true,depthWrite:false,toneMapped:false,fog:false,opacity:0,blending:THREE.AdditiveBlending}));
-  b.scale.set(2.3,3.4,1);b.center.set(.5,0);a.renderOrder=3;b.renderOrder=5;scene.add(a,b);let k=0,t=0;
+  b.scale.set(2.3,3.4,1);b.center.set(.5,0);a.renderOrder=3;b.renderOrder=5;a.userData.ui=b.userData.ui=true;scene.add(a,b);let k=0,t=0;
   return {update(dt,at){t+=dt;k+=((at?1:0)-k)*(1-Math.exp(-dt*5));a.visible=b.visible=k>.01;if(at){a.position.set(at[0],at[1]+.06,at[2]);b.position.set(at[0],at[1]+.05,at[2]);}a.rotation.y=t*.25;a.material.opacity=k*.95;b.material.opacity=k*(.5+.15*Math.sin(t*2));},
     dispose(){a.removeFromParent();b.removeFromParent();}};
 }

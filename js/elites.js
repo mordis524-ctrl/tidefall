@@ -2,6 +2,7 @@
 // main.js calls: maybe(e) after a wave spawn, blocks(e) / afterHit(e) in damageEnemy, onHitPlayer(e, dmg) when an
 // enemy's hit lands, onKill(e), update(dt, t) every frame, clear() when a run resets.
 // Game rules (traits, health, splitting, fire damage) live here next to the looks; all state sits on the enemy (e.elite).
+import { plainInk } from './photo/ui.js';   // PHOTO
 import { heightOn } from './land/lift.js';
 import * as THREE from 'three';
 import { ELITE_RULES as K, ELITE_TRAITS as TRAITS, ELITE_TITLES, TRAIT_ORDER } from './data/elites.js';
@@ -52,6 +53,7 @@ export function createElites(ctx) {
   function recolorOutline(e, hex) {
     e.g.traverse(o => {
       if (!o.userData.ol) return;
+      if (!plainInk.has(o)) plainInk.set(o, o.material);   // PHOTO: no colored rim in a saved picture
       if (o.isSkinnedMesh) o.material = skinOutline(hex);
       else if (o.material?.uniforms?.th) o.material = shapeOutline(hex, o.material.uniforms.th.value * K.outlineWidth);
     });

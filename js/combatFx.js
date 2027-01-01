@@ -608,6 +608,7 @@ Object.assign(drawings, crabFx);   // the Lighthouse Crab
 const defaults = Object.fromEntries(SLOTS.map(([slot,,id]) => [slot,id]));
 const library = new Map(ANIMATIONS.map(a => [a.id,a]));
 
+const WARNS = /^(bossTelegraph|icicleMark|safeCircle|sandWarn|rollLane|blackIce|unfMark|unfFlight|vesperRoad)$/;
 export function combatFx(addFx, texture, impact=()=>{}, focus=null) {
   const choices = readAnimations();
   let shakeTime = 0, shakeLife = 0, amplitude = 0;
@@ -662,6 +663,7 @@ export function combatFx(addFx, texture, impact=()=>{}, focus=null) {
     }
     if (s.linger) s.duration += s.linger;   // SKILLS: stays a moment after its projectile is gone (the vine whip pulls back)
     const group = new THREE.Group();
+    if (WARNS.test(animation.draw)) group.userData.ui = true;   // PHOTO: the warnings on the ground are signs for the player, not part of the scene
     group.position.copy(origin);
     group.rotation.y = facing;
     const update = drawings[animation.draw]({group,s,origin,facing,actor,texture,sparks,shake,focus,play:(other,overrides)=>play(other,{origin,overrides}),impact:(settings,at)=>{shake(settings.shake,settings.shakeDuration);impact(settings,at);}});

@@ -1,5 +1,6 @@
 // THE FIRST CLICK ONLY PICKS HIM: a peaceful creature under the cursor gets a soft ring and its name, and nothing else happens. The second click on
 // the same one is an attack. Clicking anywhere else, walking away or waiting lets go. js/game/input.js and wasd.js ask first(e) before they set a target.
+import { uiOnly } from '../photo/ui.js';   // PHOTO: never in a saved picture
 import * as THREE from 'three';
 import { PEACE } from '../data/wanderers.js';
 import { raise } from '../land/lift.js';
@@ -9,7 +10,7 @@ const CSS = `#picked{position:fixed;left:0;top:0;z-index:7;pointer-events:none;t
 export function createSelect({ scene, camera, player, groundY, sfx }) {
   document.head.append(Object.assign(document.createElement('style'), { textContent: CSS }));
   const tag = Object.assign(document.createElement('div'), { id: 'picked' }), name = document.createElement('span'), hint = Object.assign(document.createElement('small'), { textContent: PEACE.select.words }); tag.append(name, hint); document.body.append(tag);
-  const ring = new THREE.Mesh(new THREE.RingGeometry(.88, 1, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#8ff5dc', transparent: true, opacity: 0, depthWrite: false, toneMapped: false })); ring.renderOrder = 2; ring.userData.painted = true; scene.add(ring);
+  const ring = new THREE.Mesh(new THREE.RingGeometry(.88, 1, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#8ff5dc', transparent: true, opacity: 0, depthWrite: false, toneMapped: false })); ring.renderOrder = 2; ring.userData.painted = true; scene.add(uiOnly(ring));
   const v = new THREE.Vector3(); let now = null, left = 0, t = 0;
   const drop = () => { now = null; };
   return {

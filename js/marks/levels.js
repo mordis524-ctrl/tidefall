@@ -3,6 +3,7 @@
 // red = far too strong, pale = far below you. Elites, rares and bosses have it in their name. Whoever lies in hiding has none until he jumps out: it would give him away.
 // All of them are one draw, and the picture with every number is painted before the land appears. Numbers: LEVELS in js/data/bossMarks.js.
 //   const levels = createLevels({ G, scene, camera, player, enemies, raise, sight });   levels.update(dt, heroLevel)      levels.half(e) = half as wide as his line (meters), for whoever stands beside it
+import { uiOnly } from '../photo/ui.js';   // PHOTO: never in a saved picture
 import * as THREE from 'three';
 import { LEVELS as L } from '../data/bossMarks.js';
 import { dangerOf, isSecret } from './markRules.js';
@@ -24,7 +25,7 @@ export function createLevels({ G, scene, camera, player, enemies, raise, sight }
   const mesh = new THREE.Mesh(geo, new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, toneMapped: false, uniforms: { t: { value: tex }, ink: { value: new THREE.Color(L.ink) } },
     vertexShader: `attribute vec3 spot,dim,look; varying vec2 a; varying vec3 c; varying float k; void main(){ vec4 v=viewMatrix*vec4(spot,1.); v.xy+=position.xy*dim.x*vec2(${(W / H).toFixed(4)},1.); gl_Position=projectionMatrix*v; a=(vec2(mod(dim.z,${COLS}.),${ROWS - 1}.-floor(dim.z/${COLS}.))+uv)/vec2(${COLS}.,${ROWS}.); c=look; k=dim.y; }`,
     fragmentShader: 'uniform sampler2D t; uniform vec3 ink; varying vec2 a; varying vec3 c; varying float k; void main(){ vec4 q=texture2D(t,a); if(q.a*k<.01) discard; gl_FragColor=vec4(mix(ink,c,q.r),q.a*k);\n#include <colorspace_fragment>\n}' }));
-  mesh.name = 'levels'; mesh.frustumCulled = false; mesh.renderOrder = 15; mesh.userData.painted = true; geo.instanceCount = 1; scene.add(mesh);          // an empty one is drawn under the loading screen, so its program is ready
+  mesh.name = 'levels'; mesh.frustumCulled = false; mesh.renderOrder = 15; mesh.userData.painted = true; geo.instanceCount = 1; scene.add(uiOnly(mesh));          // an empty one is drawn under the loading screen, so its program is ready
   const tint = Object.fromEntries(Object.entries(L.colors).map(([k, v]) => [k, new THREE.Color(v)])), p = new THREE.Vector3(); let warm = 0, n = 0;
   const mine = e => !(e.dead || e.away || !e.g || !(e.def?.level > 0) || e.def.boss || e.def.giantPart || e.lab || e.nameTag || e.elite || e.rare || e.lurks && e.calm);
   return {

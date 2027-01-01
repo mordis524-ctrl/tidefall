@@ -1,5 +1,6 @@
 // NEW SCREENS: the sign on whoever he is locked on to: four sea green corners around the whole enemy, a boss too. One flat picture that always
 // faces the camera, one draw, made behind the loading screen. js/openCamera/fight.js calls step(). Numbers: LOCK in js/data/newScreens.js.
+import { uiOnly } from '../photo/ui.js';   // PHOTO: never in a saved picture
 import * as THREE from 'three';
 import { graphics } from '../graphics/preferences.js';
 import { LOCK as L } from '../data/newScreens.js';
@@ -15,7 +16,7 @@ function picture() {
 export function createLockFrame(scene) {
   const tex = new THREE.CanvasTexture(picture()); tex.colorSpace = THREE.SRGBColorSpace;
   const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, opacity: 0, depthTest: false, depthWrite: false, toneMapped: false }), s = new THREE.Sprite(mat);
-  s.name = 'lockFrame'; s.renderOrder = 952; s.userData.painted = s.userData.keep = s.userData.company = true; s.position.y = -60; s.frustumCulled = false; scene.add(s);
+  s.name = 'lockFrame'; s.renderOrder = 952; s.userData.painted = s.userData.keep = s.userData.company = true; s.position.y = -60; s.frustumCulled = false; scene.add(uiOnly(s));
   let who = null, t = 0, high = 2, wide = 2;
   return {
     sprite: s,
