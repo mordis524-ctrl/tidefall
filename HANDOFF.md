@@ -2,6 +2,14 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2027-01-01 (5:28 pm) - Claude (Opus 5.6): the crab fight after the owner's playtest, and two things for the whole game
+- **The owner, 4:47 pm:** go for all six.
+- **Whole game, ON:** a blue arrow over whoever he locks on to (`lockArrow`, js/screens/lockArrow.js; the turning ring on the ground is gone with it, sea green means safe). Crowds no longer shake, and a turn to strike that somebody can't use goes to the next one (`room()` in js/openCamera/fight.js, `SPREAD`, one line in js/land/foes/foes.js).
+- **Crab fight (own link only):** new: guide.js (the butterfly shows the way), throw.js (Minnow's rocks). The big one walks off through the raft into the sea. New dodge sign, the goal stays at the top. docs/ROCKCRAB.md "After his playtest".
+- **Mended on the way:** js/land/tunnels.js stopped the game when somebody without a height of his own walked into a cave mouth.
+- **Checked by script:** jerks per crab and second 20 before, 0 now; thieves on Halfstorm the same as before; the whole fight won by the bot; the end, the throw and the arrow by eye; ad blockers good. **Built too late: 1** (a MeshBasicMaterial in the first pictures), it was there before. **Not checked:** a person, a controller, real FPS, two players.
+- **Next:** his answers (top of docs/TEST_LINKS.md).
+
 ## 2027-01-01 (evening) - Claude (Opus 5.6): the forest of Button Island, a test page only
 - **The owner, 4:43 pm:** go for the plan (save ChatGPT's forest kit, mend all 8 pieces, a test forest to walk through).
 - **New:** js/packs/buttonForest.js and buttonForestPage.js, js/data/buttonForest.js, button-forest-test.html, assets/models/packs/village/buttonforest*, tools/atelier/packs/buttonforest.py + .mjs, tools/open/buttonForest.mjs, docs/BUTTONFOREST.md. No file of the game touched. Originals: branch `originals`, buttonisland/forest/.
@@ -278,11 +286,3 @@
 - **My score, alone: 8.8.** Weak: the fish is a simple shape, the crab's claw doesn't close on it.
 - **For the short one:** its float sits at `land.water`, but the open sea lies at height 0, so it is under water.
 - **Next:** his pick (docs/TEST_LINKS.md), then the other film goes. Then Minnow the same way.
-
-## 2026-12-31 (evening) - Claude (Opus 5.6): the fishing scene of day one, made in Blender, on main, still OFF (`threeDays`)
-- **The owner, 5:50 pm:** the Meshy motion looked terrible, do it in Blender, and look at the scene first. So: one move of 7.9 seconds by hand, both hands on the pole, the fish in his arms, the crab jumps for it. No credits. docs/NORTHLAND.md "The fishing is DONE in a new way".
-- **New files:** js/evershore/dayOne/acting.js, assets/models/open/nolan_fishing.json, tools/blender-heroes/film/fishing.py, tools/evershore/filmBody.mjs. Changed: `fishing()` in index.js, the rod in things.js, two places in story.js.
-- **Checked by script and picture:** the whole scene, skipping it, the chase after it, the switch off, no errors. **Not checked:** a person, the sounds by ear, real FPS.
-- **Weak:** his eyes and face don't move (the film body could do that later).
-- **My score:** 9, from pictures.
-- **Next:** his test (docs/TEST_LINKS.md, "Day one"). If he likes it, the other stiff moments of day one the same way: barrel, taking the sword, sitting by the fire, and a new skeleton for Minnow.

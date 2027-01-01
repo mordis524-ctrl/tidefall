@@ -57,7 +57,7 @@ export function createCrabFight({ env, land, H, lift, root, views, air, sea, foe
       st.invuln = Math.max(st.invuln || 0, 14); for (const e of mine) if (live(e) && e !== boss) runsAway(e);
       const [x, z] = RAFT.at, y = g(x, z), safe = [x + 10.5, z + 7]; light.to(LIGHT.sunrise, LIGHT.rise + 5); const begins = () => { const q = boss?.g.position, f = boss && rec(boss); if (q && at === 'fall' && !(f?.state === 'off' && Math.hypot(q.x - x, q.z - z) < 7.5)) return wait(.05, begins); if (at !== 'fall') return;          /* he comes into the picture, never out of the camera */
         put(...safe); player.rotation.y = yawTo([P.x, P.z], [x, z]); kid.stand(P.x + 1.6, P.z + 1.2, yawTo([P.x, P.z], [x, z]));
-        shots([{ s: 2.5, from: [x - 2.4, y + 2.3, z + 9.8], to: [x - 2.9, y + 2.5, z + 9.0], at: [x + 1.8, y + 1.5, z + 1.6], atTo: [x - .2, y + 1.3, z - 1.2] }, { s: 5.0, from: [x + 5.4, y + 3.4, z + 9.5], to: [x + 4.6, y + 3.9, z + 8.2], at: [x - 1.2, y + 1.0, z - 5], atTo: [x - 4.2, y - .2, z - 19], blend: k => k > .86 ? soft((k - .86) / .14) : 0 }], skipped => { if (skipped) { raft.break(); gone(); } view(x - 3, z - 12, 10); }); }; wait(.4, begins);
+        shots([{ s: 2.5, from: [x + .6, y + 2.5, z + 12.4], to: [x - .2, y + 2.3, z + 10.4], at: [x + 1.8, y + 1.5, z + 1.6], atTo: [x - .2, y + 1.3, z - 1.2] }, { s: 5.0, from: [x + 5.4, y + 3.4, z + 9.5], to: [x + 4.6, y + 3.9, z + 8.2], at: [x - 1.2, y + 1.0, z - 5], atTo: [x - 4.2, y - .2, z - 19], blend: k => k > .86 ? soft((k - .86) / .14) : 0 }], skipped => { if (skipped) { raft.break(); gone(); } view(x - 3, z - 12, 10); }); }; wait(.4, begins);
     },
     down() { raft.break(); }, gone,
   };

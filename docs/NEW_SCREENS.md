@@ -8,7 +8,7 @@ Switch `newScreens` (js/data/newLooks.js), on in the demo and in `nearAll` since
 | Every number, place and word | js/data/newScreens.js |
 | When what shows, buffs in words, the straight health bar | js/screens/fightScreen.js (G.screens) |
 | The skill buttons in the corner | js/screens/skillPad.js |
-| The four corners around whoever he is locked on to | js/screens/lockFrame.js, called by js/openCamera/fight.js |
+| The blue arrow over whoever he is locked on to (`lockArrow`, since Jan 1, 2027) | js/screens/lockArrow.js, numbers `ARROW`, called by js/openCamera/fight.js. Before it, four corners: js/screens/lockFrame.js (`&old=lockArrow`) |
 | Fade or always, text size, their rows in Settings | js/screens/textSize.js |
 | The Bag's cards, "More stats" | js/screens/newBag.js; the rules stay in js/stones/bagUi.js |
 | Looks | css/newScreens.css, css/newBag.css |
