@@ -62,7 +62,7 @@ The Bag's Souls page: the player sees every soul who has joined, picks two to ta
 ## Next
 1. **Done, Dec 31: it is on.** Until Nell can join (3), the page says "No souls yet".
 2. **Done, Dec 31: the old soul orbs are gone too** (`noOldSouls`, his yes). Before: they still dropped and their message still says "Put it on your Soul Altar in town: press O". What lies on an altar keeps its bonus and can't be changed. Switch them off (js/souls/souls.js) only after his yes, **the Nell chat asks him first thing**: their bonuses go too.
-3. **Built, Dec 31, off (`nellCall`), waits for his test: docs/SOUL_CALL.md.** Nell joins on the road to Hoist, and calling her in a fight. `join(hero.soulBoard, 'nell')`, then `saveNow()`. The fight asks `upgraded(hero.soulBoard, 'nell', 'tide')`, both in js/soulBoard/rules.js.
+3. **Done, Dec 31, on (`nellCall`), his yes: docs/SOUL_CALL.md.** Nell joins on the road to Hoist, and calling her in a fight. `join(hero.soulBoard, 'nell')`, then `saveNow()`. The fight asks `upgraded(hero.soulBoard, 'nell', 'tide')`, both in js/soulBoard/rules.js.
 4. **Then memories to find:** `hero.soulBoard.memories += 1`.
 5. **His boat:** whoever builds it sets `hero.ownBoat = true` and `G.onOwnBoat = () => is he standing on it`.
 6. **Open with him:** who the souls of the first set are (not too many), the powers and upgrades of the Tollkeeper, Mistralune and Orren (examples now).

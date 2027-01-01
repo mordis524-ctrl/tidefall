@@ -1,6 +1,7 @@
-# Nell joins, and comes when he calls (switch `nellCall`, OFF, waits for the owner)
+# Nell joins, and comes when he calls (switch `nellCall`, ON since Dec 31, 6:01 pm, his yes)
 
-His go: Dec 31, 2:56 pm. **Play:** `?evershore&new=nellCall`, New Hero. All links: docs/TEST_LINKS.md, top. Without the switch nothing of it loads.
+His go: Dec 31, 2:56 pm. **Play:** `?evershore`, New Hero. All links: docs/TEST_LINKS.md, top. Without her: `&old=nellCall`, then nothing of it loads.
+**His second test, Dec 31, 6:01 pm:** the big wave hits hard enough, he sees what is ready, he hears the bells, "seems like a success for me".
 
 **In one sentence:** Nell sits on her old upside-down rowboat beside the road to Hoist, he is the first one who sees her, she goes along with him, and in a fight she comes out of nowhere, does one big thing and is gone.
 

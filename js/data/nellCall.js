@@ -1,4 +1,4 @@
-// NELL JOINS, AND COMES WHEN HE CALLS (switch `nellCall`, off; docs/SOUL_CALL.md). Every place, word, second and number of it that isn't on the soul board. Pure, imports nothing.
+// NELL JOINS, AND COMES WHEN HE CALLS (switch `nellCall`, on since Dec 31; docs/SOUL_CALL.md). Every place, word, second and number of it that isn't on the soul board. Pure, imports nothing.
 // Code: js/nellCall/. What her powers do in percent stands in js/data/soulBoard.js, where players read it: the fight asks numbersOf('nell', ...).n. Never write one of those numbers here too.
 
 // ---------- where she waits: on an old upside-down rowboat beside the road from the pier to Hoist ----------

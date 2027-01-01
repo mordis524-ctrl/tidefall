@@ -8,6 +8,12 @@
 - **Checked by eye in the game:** all expressions, two old Meshy moves on him, the grip. **Not checked:** speed, ad blockers, his dyed colors on the copy.
 - **Broken:** nothing known. The old fishing film still plays as before.
 - **Next:** he hands over two Meshy motions as files (cast, wait, bite, pull; catch, happy, startled). Then tools/films/fishing.py, a new `fishing()` in js/evershore/dayOne/index.js, frame by frame, one test link and a score.
+## 2026-12-31 (6 pm) - Claude (Opus 5.6): Nell is ON, in the game and the demo (`nellCall`)
+- **The owner's word, 6:01 pm,** after her second test: the big wave hits really well, he sees what is ready, he hears the bells, "seems like a success for me". Before: `&old=nellCall`.
+- **Changed:** only the switch (js/data/newLooks.js, ASKED in js/data/evershore.js) and the notes.
+- **Checked by script:** the demo with a new hero (meeting her, the pop-up, calling her, closing and coming back), the old town, the Dandledown and the Keep load without errors. **Not checked:** real FPS with her on.
+- **Still open:** his yes to the four "too early" lines (docs/SOUL_CALL.md), her voice, a real controller's rumble.
+- **Next:** memories to find, so her upgrades can be bought: "Next" 4 in docs/SOUL_BOARD.md.
 
 ## 2026-12-31 (evening) - Claude (Opus 5.6): Nell after his first test ("felt pretty good"), on main, still OFF (`nellCall`)
 - **New:** Tidal Surge lands harder (the fight stands still .12 s, boom, shake, rumble, more water; same damage, the camera never stops). One gold outline for every ready ability, hers and Nolan's. Two bells when her flame is full. docs/SOUL_CALL.md.
