@@ -32,7 +32,7 @@ function create() {
     /** js/menus.js: screen = its id or null (back in the game), front = before a game, zone = where he stands */
     screen(id, front, where) {
       const mine = MINE.includes(id) || front; const to = !mine ? 0 : id === 'title' ? 1 : 2; zone = where || zone; screen = id; root.classList.toggle('wmFront', !!front);
-      if (to) { land = front ? 'title' : zone; grab = !front && !look.lands[land]?.picture && !b; draw.want(land, front); if (front && !draw.ready(land, true)) coverUntil(api.shown); }
+      if (to) { land = front ? 'title' : zone; grab = !front && !look.lands[land]?.picture && !b; draw.want(land, front); if (front && !draw.ready(land, true)) { painted = false; coverUntil(api.shown); } }
       doc.body.classList.toggle('wmOn', !!to); go(to, to ? M.change : M.close); words.open(MINE.includes(id) ? doc.getElementById(id) : null); if (to === 2) draw.scatter(() => words.box(), S); idle = time + .6;
     },
     back: () => screen === 'settings' && pages.back(),

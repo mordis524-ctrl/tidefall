@@ -46,7 +46,7 @@ vec3 water(vec2 c){ vec2 p=c/L, g=slope(c)*1.25;
  vec3 a=mix(pow(max(rf,0.),vec3(1.28))*vec3(.95,.99,1.05),mix(deepA,deepB,depth),.25);
  float ca=abs(noise(p*6.+w*2.+T*.12)-noise(p*6.+5.3-w*2.-T*.1)); a+=vec3(.35,.5,.42)*pow(1.-ca,6.)*.06;          // light on the bottom, soft and slow
  float up=dot(n,normalize(vec2(-.6,-1.))); a+=vec3(.85,1.,1.)*pow(max(up*1.35,0.),2.)*.7; a-=vec3(.16,.13,.08)*max(-up*1.5,0.);
- return mix(a,deepA*vec3(.5,.72,.64),smoothstep(shade+.35,shade-.4,c.x/R.x)*.38); }          // darker where the words stand
+ return mix(a,deepA*vec3(.5,.72,.64),smoothstep(shade+.35,shade-.4,c.x/R.x)*.47); }          // darker where the words stand
 void main(){ vec2 c=vec2(gl_FragCoord.x/D,R.y-gl_FragCoord.y/D); float e; int s=which(c,e); float rim=turn.w>.5?exp(-abs(e)/L*22.):0.;
  if(s==0){ float k=rim*rim*.7; o=vec4(vec3(.62,.86,.9)*k,k*.6); return; }          // premultiplied: a bright edge runs ahead over the game
  vec3 a=s==1?title(c):water(c); a+=rim*rim*vec3(.55,.8,.85)*.62; a+=(h1(gl_FragCoord.xy)-.5)/255.; o=vec4(a,1.); }`;
