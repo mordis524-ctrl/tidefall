@@ -168,10 +168,10 @@ def doorParts():
     tooth = [pad('Button_Teeth', (.012, 0, .0), (.10, .068, .07), .018, 1)]
     slider = [pad('Button_Slider', (0, 0, .045), (.20, .17, .055), .024, 2), pad('Button_Slider', (0, .02, .085), (.055, .12, .05), .018, 2)]
     B = [p for p in load('Roof_Flap') if p['dye'] in ('Button_Flap', 'Cord_Button')]; allV = np.concatenate([p['V'] for p in B]); mid = (allV.min(0) + allV.max(0)) / 2; face = next(p for p in B if p['dye'] == 'Button_Flap'); w = np.linalg.svd(face['V'] - face['V'].mean(0))[2][2]; w *= np.sign(w[2]); x = np.cross([0, 1, 0], w); x /= np.linalg.norm(x); R = np.stack([x, np.cross(w, x), w]); k = .135 / (np.abs((face['V'] - mid) @ R.T)[:, 0].max())
-    tab = [dict(p, V=((p['V'] - mid) @ R.T) * k + (0, -.27, 0), N=p['N'] @ R.T, dye=dict(Button_Flap='Button_Pull', Cord_Button='Cord_Button')[p['dye']]) for p in B]
+    tab = [dict(p, V=((p['V'] - mid) @ R.T) * k + (0, -.21, 0), N=p['N'] @ R.T, dye=dict(Button_Flap='Button_Pull', Cord_Button='Cord_Button')[p['dye']]) for p in B]
     for p in tab:
         if p['dye'] not in dyes: dyes.append(p['dye'])
-    tab.append(cordAlong('Cord_Stitch', [(0, .0, .0), (-.03, -.05, .004), (-.03, -.12, .006), (0, -.17, .01), (.03, -.12, .006), (.03, -.05, .004), (0, .0, .0)], .015, 5))
+    tab.append(cordAlong('Cord_Stitch', [(0, .0, .0), (-.028, -.035, .004), (-.028, -.08, .006), (0, -.115, .01), (.028, -.08, .006), (.028, -.035, .004), (0, .0, .0)], .015, 5))
     return dict(zip=('front', frame), nook=('front', room), tooth=('bit', tooth), slider=('bit', slider), tab=('bit', tab))
 def doorway(p):          # the hole: what lies inside is cut away, along its edges
     V, U, N, T = list(p['V']), list(p['U']), list(p['N']), []; x, y = DOOR; planes = [(np.array([1., 0, 0]), x), (np.array([-1., 0, 0]), x), (np.array([0, 1., 0]), y)]

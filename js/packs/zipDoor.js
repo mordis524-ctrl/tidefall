@@ -1,11 +1,11 @@
 // THE ZIPPER DOOR of a button house: pulled from the ground up it opens like a tent, a point at the top and wide at the bottom, and both cloths fold back and show their lining. Pulled down it shuts.
-//   const shape = doorShape(bits)      bits = { tooth, slider, tab } of the house kit      shape.pose(P, N, open 0 .. 1, tab 0 down .. 1 up)  writes places and normals, shape.parts says what gets which color
+//   const shape = doorShape(bits)      bits = { tooth, slider, tab } of the house kit      shape.pose(P, N, open 0 .. 1, swing = how far the button swings out, radians)  writes places and normals, shape.parts says what gets which color
 // Only numbers and shapes. The paint and the house: js/packs/buttonHouses.js. All measures: ZIP in js/data/buttonHouses.js
 import { ZIP as Z } from '../data/buttonHouses.js';
 const PI = Math.PI, clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 export const pullAt = open => Z.low + (Z.high - Z.low) * open;          // how high the slider stands
 // half of the way in at this height
-export function gap(y, open) { const top = pullAt(open) - Z.low * .6, k = clamp(top / Z.high, 0, 1); return y >= top || open <= 0 ? 0 : Z.wide * k ** .9 * (1 - Math.max(0, y / top) ** Z.bow); }
+export function gap(y, open) { const top = pullAt(open) - .06, k = clamp(top / Z.high, 0, 1); return y >= top || open <= 0 ? 0 : Z.wide * Math.min(1, open * 7) * k ** .9 * (1 - Math.max(0, y / top) ** Z.bow); }
 // The cloth at one height, seen from above, from the zipper (a = 0) to the frame (a = 1): out = [x, z, direction x, direction z]. Shut it is flat and a little full, open it goes in from the frame to the fold, around it and back out.
 function cloth(out, y, a, open) {
   const w = gap(y, open), r = Math.min(.05, w * .28), lap = w * Z.lapel, arc = PI * r, all = lap + arc + Z.half - w, s = a * all, full = x => .03 + .035 * Math.sin(PI * clamp(x / Z.half, 0, 1)) * clamp(1 - w * 1.2, 0, 1) * Math.min(1, (Z.high + .1 - y) * 4, y * 5 + .2);
@@ -25,9 +25,9 @@ export function doorShape(bits, fine = true) {
   if (fine) { const step = (Z.high - .12) / Z.teeth; for (const side of [1, -1]) for (let i = 0; i < Z.teeth; i++) solid(bits.tooth, 'Kit', { kind: 1, side, y: .08 + step * (i + (side > 0 ? .25 : .75)) }); solid(bits.slider, 'Kit', { kind: 2 }); solid(bits.tab, 'Kit', { kind: 3 }); }
   const c = [0, 0, 0, 0], F = new Float32Array(n * 3);
   return {
-    corners: n, index: I, uv: U, parts, dyeOf: i => list[i].q,
-    pose(P, N, open, lift = 0) {
-      const up = pullAt(open), ct = Math.cos(lift * 2.75), st = Math.sin(lift * 2.75);
+    corners: n, tab: fine ? bits.tab.P.length / 3 : 0 /* the last corners are the hanging button */, index: I, uv: U, parts, dyeOf: i => list[i].q,
+    pose(P, N, open, swing = 0) {
+      const up = pullAt(open), ct = Math.cos(swing), st = Math.sin(swing);
       for (let i = 0; i < n; i++) {
         const v = list[i], j = i * 3;
         if (v.kind === 0) { cloth(c, v.y, v.a, open); const l = Math.hypot(c[2], c[3]), nx = -c[3] / l, nz = c[2] / l; P[j] = v.side * (c[0] + nx * v.off); P[j + 1] = v.y; P[j + 2] = c[1] + nz * v.off; F[j] = F[j + 1] = F[j + 2] = 0; }

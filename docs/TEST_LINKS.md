@@ -9,7 +9,7 @@ The live game asks for the password first.
 A test page, nothing in the game. docs/BUTTONHOUSES.md. Sound on, and one click anywhere first.
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|
-| **One house and its door.** "Open and close" at the bottom | https://mordis524-ctrl.github.io/tidefall/button-houses-test.html?view=one&which=2&far=8 | 1. Is this the tent shape he meant? 2. Does the zipper noise sound right, opening and closing? 3. Too fast or too slow? | 9 | |
+| **One house and its door.** "Open and close" at the bottom | https://mordis524-ctrl.github.io/tidefall/button-houses-test.html?view=one&which=2&far=8 | 1. Is this the tent shape he meant? 2. Does the zipper noise sound right, opening and closing? 3. Too fast or too slow? | 9 | "Absolutely fantastic", sounds great. The hanging button was changed for him, 3:20 pm |
 | **The square, fifteen houses.** Villagers unzip a door, go home and come out again | https://mordis524-ctrl.github.io/tidefall/button-houses-test.html | 1. Is this the village you two had in mind? 2. Are the colors right, or too many? 3. Three floors high, yes or no? 4. What FPS does it show at the top right? | 9 | |
 
 ## The new Minnow (Jan 1, 2027, afternoon)

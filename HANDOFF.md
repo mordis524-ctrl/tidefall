@@ -6,6 +6,7 @@
 - **The owner, 2:58 and 3:00 pm:** the oval door reads wrong. A zipper from the bottom up that opens like a tent, they can go in, a zipper noise. Go.
 - **New:** js/packs/zipDoor.js, js/packs/zipSound.js, `ZIP` in js/data/buttonHouses.js. **Changed:** js/packs/buttonHouses.js, buttonHousePage.js, tools/atelier/packs/buttonhouses.py + .mjs, the kit's three files. Both old doors are out.
 - **Checked by script:** three minutes of villagers going home and coming out, nobody walks through a shut door, walls as before, pictures of every step by day and night. The noise is only measured, not heard. **Not checked:** a person, real FPS.
+- **3:16 pm, his go:** he likes doors and noise ("absolutely fantastic", "sounds great"). The button on the zipper hangs down now instead of flipping up.
 - **Open:** the hero can't go in, that needs real rooms (docs/BUTTONHOUSES.md "For the hero later").
 
 ## 2027-01-01 (2:50 pm) - Claude (Opus 5.6): the button houses, mixed by the game, a test page only

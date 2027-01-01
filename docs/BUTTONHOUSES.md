@@ -23,7 +23,7 @@ land.solids.push(...houseWalls(h, [x, z], face));          // what nobody walks 
 
 ## The zipper door (the owner, Jan 1, 2:58 pm: the sculpted oval door read wrong, he wants a tent)
 - **Out for good:** ChatGPT's `Front_Open` and `Front_Shut` (still on `originals`). Don't bring an oval slit back anywhere on this island.
-- **How it goes:** the slider runs from the ground up, the way in is a triangle that grows with it, both cloths fold back and show a lining in the roof's color. A sewing button hangs on the slider. Pulled down it shuts. 1 second open, 1.35 shut.
+- **How it goes:** the slider runs from the ground up, the way in is a triangle that grows with it, both cloths fold back and show a lining in the roof's color. A sewing button hangs on the slider, always down and never touching the ground (his word, 3:12 pm), so the slider rests .39 m up when the door is shut. Pulled down it shuts. 1 second open, 1.35 shut.
 - **js/packs/zipDoor.js** = the shape of the cloths at any moment, **js/packs/zipSound.js** = the noise, made in code, out through the game's Volume slider. All measures: `ZIP` in js/data/buttonHouses.js.
 - **Behind it:** every floor has a real hole now and a small warm room: curtain, rug, spool table, pincushion to sit on. Villagers stand there unseen once it is shut.
 - **The way in:** 1.5 m wide at the ground, .73 m at a shoulder's height (1.45), .45 m at Nolan's head (1.83). He fits.

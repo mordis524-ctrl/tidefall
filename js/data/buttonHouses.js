@@ -33,4 +33,4 @@ export const DYES = {
 export const GLOW = '#ff8f26';          // a button window at night
 // THE ZIPPER DOOR (js/packs/zipDoor.js). Meters, for a house of size 1. half = from the zipper to the frame, high = where the zipper ends, wide = half of the way in at the ground, bow = 1 is a straight tent, more is rounder,
 // lapel = how much of the cloth folds back, teeth = on each side, slow = seconds to open and to shut
-export const ZIP = { half: .815, high: 2.42, low: .1, wide: .76, bow: 1.4, lapel: .36, thick: .024, teeth: 23, slow: { open: 1, shut: 1.35 } };
+export const ZIP = { half: .815, high: 2.42, low: .39 /* where the slider rests when it is shut: high enough for the button to hang free */, wide: .76, bow: 1.4, lapel: .36, thick: .024, teeth: 23, slow: { open: 1, shut: 1.35 } };
