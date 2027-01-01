@@ -52,5 +52,5 @@ export const BOARDS = [[-9.8, 3.1, 20, 1.5], [-10.4, .2, 100, 1.1], [-8.0, 2.6, 
 export const HOUR = { morning: { h: 7.6, bright: 1.04 }, beach: { h: 9.5, bright: 1.02 }, night: { h: 3.6, bright: 1.12 } };
 // necklace and glass: the piece of glass is .5 m long as it was sculpted
 export const GLASS = { size: .24, tint: '#bff4ff' };
-// on the pier of Halfstorm: who stands there, and the boat in the water beside it
-export const PIER = { boat: { at: [35.2, 208.5], yaw: Math.PI }, wendell: { at: [32.5, 207.4], face: -1.0 }, minnow: { at: [28.3, 211.0], face: 1.9 } };
+// on the pier of Halfstorm: where Minnow stands. Wendell has gone (scene 8 in the story document: he only drops them off and never leaves his boat; his lines aren't recorded yet)
+export const PIER = { minnow: { at: [28.2, 211.4], face: 2.6 } };
