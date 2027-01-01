@@ -4,17 +4,28 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 The live game asks for the password first.
 
 
-## Mixamo motions on Nell (Jan 1, 2027, afternoon), newest
+## The button villagers (Jan 1, 2027, 1:30 pm), newest
+A test page, nothing in the game. docs/BUTTONFOLK.md.
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **A village of 40, and every move and face** | https://mordis524-ctrl.github.io/tidefall/button-villagers-test.html | 1. Do you like how they walk? 2. Too many capes, too few, or right? 3. Are the children the right size? 4. Which FPS does it say top right? | 9 | |
+
+## Mixamo motions on Nell (Jan 1, 2027, afternoon)
 A test page, nothing in the game. docs/MOTIONS.md.
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|
 | **All 12 motions, a button for each** | https://mordis524-ctrl.github.io/tidefall/motions-test.html | 1. Which ones do you want in the game? 2. Are the hands all right now (button Hands)? 3. Is "Terrified" too much? | sit, talk, walk back 8.5; look around, pick up, terrified 8; kneel 7.5; sleep 6.5 | Jan 1, 12:49 pm: not perfect, but they work as basic motion. Look around: no, as if she held guns. Hands are the worst part. Some clipping, kneeling most. |
 
-## The new Nolan (Jan 1, 2027, 12:40 pm), newest
-Off for everybody until his yes. With `new=newNolan` only this link has him.
+## Nolan's hair, mended (Jan 1, 2027, 1:30 pm), newest
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|
-| **The whole demo with the new Nolan** | https://mordis524-ctrl.github.io/tidefall/?evershore&new=newNolan&fps | 1. Does he fit beside Nell? 2. Is the back of his head good enough? 3. Anything go through him? | Front 9, sides 9, behind 9 while playing, 8 close up | |
+| **New Hero, try hair and streak colors, turn him around** | https://mordis524-ctrl.github.io/tidefall/?evershore&fps | 1. Any spot the dye misses? 2. The streak in back? 3. The bun? | 9, back 8.8 close up | |
+
+## The new Nolan (Jan 1, 2027, 12:40 pm)
+On for everybody since 12:58 pm by his word. The old one: `&old=newNolan`.
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **The whole demo with the new Nolan** | https://mordis524-ctrl.github.io/tidefall/?evershore&fps | 1. Does he fit beside Nell? 2. Is the back of his head good enough? 3. Anything go through him? | Front 9, sides 9, behind 9 while playing, 8 close up | Jan 1, 12:56 pm: "significantly better", fits the world better; turned on |
 
 ## One big test of the demo (Jan 1, 2027, 11:29 am)
 On for everybody by his word: `bossSigns`, `quietFoes`, `blueSpark`, `newChests`. The links further down that add them still work.

@@ -14,7 +14,7 @@ export const NEW = {
   nearWarrior: false,   // the Warrior made for the camera behind the hero (the owner's Meshy model, Dec 25): sun on his back, live skirt and hair, shining steel. Waits for the owner: &new=nearWarrior, together with the test: &new=openCamera,nearWarrior
   nolan: false,         // NOLAN, the main hero, in the Warrior's place (docs/NOLAN.md). Not in nearAll. In the demo since Dec 29, his yes (ASKED in js/data/evershore.js). Elsewhere: &new=nearAll,packHits,lowBlade,nolan
   noEcho: true,         // NO ECHO (the owner, Dec 29: "a weird echo around him when he's moving"): the soft contact shade no longer draws ghost edges around whoever stands close to the camera (js/graphics/post.js). Before: &old=noEcho
-  newNolan: false,      // NEWNOLAN: Nolan out of the owner's newer model (Jan 1), in the old one's place: assets/models/hero_nolan2.glb (tools/blender-heroes/rig/nolan2.py, docs/NOLAN.md). Turns nolan and castLook on. Off until his yes
+  newNolan: true,       /* on by the owner's word (Jan 1, 12:58 pm: "Turn Nolan on"), wherever Nolan plays. Before: &old=newNolan */ // NEWNOLAN: Nolan out of the owner's newer model (Jan 1), in the old one's place: assets/models/hero_nolan2.glb (tools/blender-heroes/rig/nolan2.py, docs/NOLAN.md). Only where `nolan` is on (the demo); &new=newNolan turns nolan and castLook on elsewhere
   castLook: false,      // CAST LOOK: Nell's paint on Nolan and Minnow, no ink line; Nolan 1.83 m with bigger eyes and bolder brows (js/looks/castPaint.js, castFace.js, numbers js/data/castLook.js, docs/CAST_LOOK.md). Not in nearAll. In the demo since Dec 29, his yes. Elsewhere: &new=nolan,castLook. ?castShow in Hoist = the three in a row, before and after
   sturdyNolan: true,    // on by the owner's word (Dec 31, 5:09 pm: "2 looks better"). STURDY: Nolan broader at the same height, wherever he wears castLook (js/looks/sturdy.js, numbers `sturdy` in js/data/castLook.js, docs/CAST_LOOK.md). Before: &old=sturdyNolan. ?sturdyShow = the key 9 goes back and forth
   sturdyShow: false,    // STURDY: only by ?sturdyShow, never by itself
@@ -221,7 +221,7 @@ export const NEW = {
   if (P.has('castShow') && P.get('zone') === 'hoist') NEW.castShow = NEW.castLook = NEW.nolan = true;   // CAST LOOK: the row to compare
   if (P.has('chestShow')) NEW.chestShow = NEW.newChests = true;   // NEWCHESTS
   if (P.has('sturdyShow')) NEW.sturdyShow = NEW.sturdyNolan = NEW.castLook = NEW.nolan = true;   // STURDY
-  if (NEW.newNolan) NEW.nolan = NEW.castLook = true;   // NEWNOLAN
+  if (on?.split(',').includes('newNolan')) NEW.nolan = true; if (!NEW.nolan || P.has('sturdyShow') || q?.split(',').includes('newNolan')) NEW.newNolan = false; if (NEW.newNolan) NEW.castLook = true;   // NEWNOLAN: never a Nolan where there was none; the sturdyShow row is about the old body
   if (NEW.nolan) NEW.openCamera = NEW.nearWarrior = true;   // NOLAN: he moves like the Warrior of that camera
   if (NEW.villageHomes || NEW.playerBoat || NEW.tavernRoom) NEW.newBellwake = true;   // HOMES, OWNBOAT
   if (NEW.lightRoom) NEW.homeIsland = true;   // LIGHTROOM

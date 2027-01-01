@@ -13,6 +13,7 @@ import rig
 from glb import write, ROOT
 from heroes import smooth, ring, ride, share
 from nolan import frame, his
+from nolan2_hair import hair_maps
 
 H = 1.83; OUT = ROOT / 'assets/models/hero_nolan2.glb'; HAIR = ['x_hair0', 'x_hair1', 'x_hair2', 'x_hair3']
 FOLD = (.298, .332)                       # between these heights the collar hands over from his chest to its own joint
@@ -141,6 +142,7 @@ def main(folder, out):
     np.savez('/tmp/nolan2_rig.npz', W=W, u=m['u'], T=m['T'], **info, knot=m['knot'], color=m['color'])
     write(out, mesh, names + n2, {**parent, **p2}, {**rest, **r2}, clips, m['tex'], 'nolan', size=2048, quality=90)
     maps(m, out)
+    if (Path(folder) / 'hair.npy').exists(): hair_maps(folder, str(out)[:-4])          # the hair found by color, not by boxes (hairfix.py)
 
 
 if __name__ == '__main__': main(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else str(OUT))

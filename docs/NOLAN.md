@@ -1,6 +1,6 @@
 # Nolan, the main hero (switch `nolan`, off)
-## The new Nolan (Jan 1, 2027, switch `newNolan`, off)
-The owner's newest Meshy model ("Young Adventurer in Blue Vest"). `&new=newNolan` turns it on, with `nolan` and `castLook`. The old Nolan below stays as he is until the owner says yes.
+## The new Nolan (Jan 1, 2027, switch `newNolan`, ON since 12:58 pm by the owner's word)
+The owner's newest Meshy model ("Young Adventurer in Blue Vest"). He is used wherever `nolan` is on (the demo). Before: `&old=newNolan`. Elsewhere `&new=newNolan` brings him, with `nolan` and `castLook`.
 
 | What | Where |
 |---|---|
@@ -11,8 +11,9 @@ The owner's newest Meshy model ("Young Adventurer in Blue Vest"). `&new=newNolan
 | Hair and collar | `FLOW.nolan2` in js/data/heroFlow.js |
 | Sword grip | `CLOSE` in js/data/swordHold.js |
 
-- **Done in Blender:** cream streak all the way back (5 raised strands), low knot behind the neck, navy outside of the collar with gold lining, warmer skin, boot shine spots gone, fingers apart and rigged, empty lantern spot kept. No stretching of face or body. No Meshy credits.
-- **Score beside Nell in Hoist:** front 9, sides 9, behind 9 from the playing camera and **about 8 close up**: the streak reads like a ribbon there and the bun looks flat (two tries made). Idea for the next try: copy the sculpted front lock and lay it back over the head and around the bun.
+- **Hair (Jan 1, 1:30 pm):** `hairfix.py` (branch `originals`, part2) paints hair, streak and bun and makes the soft hair map; `tools/blender-heroes/rig/nolan2_hair.py <part2 folder>` lays them over the finished file without rigging again. Never mark hair with a box: that cut the dye off across his bangs and neck. Beside each other in natural, black, white and pink: front 9, sides 9, back 8.8 close up.
+- **Done in Blender:** cream streak all the way back (painted since 1:30 pm), low knot behind the neck, navy outside of the collar with gold lining, warmer skin, boot shine spots gone, fingers apart and rigged, empty lantern spot kept. No stretching of face or body. No Meshy credits.
+- **Score beside Nell in Hoist:** front 9, sides 9, behind 9 from the playing camera close up see "Hair" above.
 - **Moves (nolan-check, Hook and Claymore):** knot at most 2.2 cm in the collar (E), hair 0.8, face 0.3.
 - **Not done:** his painted film face (js/films/filmBody.js) is for the old head, so with `newNolan` films show him without it. Redo with tools/films/face.py before `threeDays` goes on with him.
 - **Not checked:** a person, a controller, real FPS, two players.
