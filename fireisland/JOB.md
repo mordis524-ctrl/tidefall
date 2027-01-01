@@ -59,7 +59,7 @@ Two tries per piece. Still under 8: tell the owner, ChatGPT may redo that one.
 - **The bigger, stronger toad (the owner, 10:38 pm: both, this one is the stronger model):** picture creatures/magma_toad_big/picture.png, made in Flow. Toad with pincer claws and a scorpion tail. No model yet. Claude's suggestion: one or two of him in the fire dungeon, the tail is his main weapon.
 - **How the island looks from the inside: Reference/Inside.png** (Flow, the owner, 10:39 pm: "I like a lot of things going on here"). Use it together with Reference/Guide.png. Claude 9. The hand shape is fine with him. Claude's suggestions, not decided: the sand beside the lava melts to glass; Glassmaw lies hidden as one of the small waves.
 - Glassmaw's fight waits until the island gets built. The owner wants to start on the island before Sunday, Jan 3.
-- **The wave may look like a hand, but it is NOT the demon** (the owner, 10:55 pm, turned Claude's idea down). It is a wave of lava that froze to glass, nothing wakes up in it. The end boss is somebody else, open.
+- **The wave looks like a hand, and it never comes to life** (the owner, 11:04 pm). For now it is simply a wave of lava that froze to glass. It could be a demon's hand that froze long ago, or something else, or nobody ever explains it: "It's just awesome looking." Open on purpose, don't explain it in the game without his word. It is not the end boss, that one is open too.
 
 ## Missing
 - Houses to live in (idea: the village homes kit, recolored) and a dock.
