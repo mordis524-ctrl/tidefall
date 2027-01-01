@@ -14,6 +14,7 @@ import { createCover } from '../newvale/cover.js'; import { createDress } from '
 const { createHome } = NEW.homeStart ? await import('../../evershore/home.js') : {};          // HOMESTART
 const [{ createDayOne } = {}, { createWildFoes } = {}] = NEW.threeDays ? await Promise.all([import('../../evershore/dayOne/index.js'), import('../foes/foes.js')]) : [];          // THREEDAYS
 const { createCrabFight } = NEW.rockCrab ? await import('../../evershore/crabFight/index.js') : {}, { createWildFoes: wildForCrabs } = NEW.rockCrab ? await import('../foes/foes.js') : {};          // ROCKCRAB
+const { createDayThree } = NEW.dayThree ? await import('../../evershore/dayThree/index.js') : {};          // DAYTHREE
 import { createGround } from './ground.js'; import { createPieces } from './pieces.js';
 
 const mark = (name, fn) => { const t = performance.now(), r = fn(); performance.measure('land ' + name, { start: t }); return r; };
@@ -26,7 +27,8 @@ export function createHomeIsland(env) {
   if (NEW.islandBeauty) parts.push(mark('cover', () => createCover({ ...own, grows: { ...GROWS, CLIFFS, walled: rock.walled } })), mark('beauty', () => createBeauty({ ...own, hangs: { CLIFFS, look: HANGS } })), mark('dress', () => createDress({ ...own, lies: LIES })), createCritters({ ...own, grows: GROWS, gullsAt: GULLS }), own.camp = createCamp(own));          // ISLANDBEAUTY: grass, flowers, blossoms on the cliffs, the camp, shells, gulls
   const views = createViews({ player, st, enemies, scene, land: { ...land, overlooks: [] }, lift, toast }), foes = createDayOne ? createWildFoes(env, { land: 'homeIsland' }) : createCrabFight ? wildForCrabs(env, { land: 'homeIsland' }) : null, day = createDayOne?.({ env, land, H, lift, root, views, air: sky.air, sea: sea.sea, foes, camp: own.camp }) || null; if (day) parts.push(day, { waiting: () => foes.waiting(), warm: () => foes.warm(), plain: () => foes.plain() });          // THREEDAYS
   const crabs = createCrabFight?.({ env, land, H, lift, root, views, air: sky.air, sea: sea.sea, foes, camp: own.camp }) || null; if (crabs) parts.push(crabs, { waiting: () => foes.waiting(), warm: () => foes.warm(), plain: () => foes.plain() });          // ROCKCRAB: no boat and no quests beside it
-  const home = crabs ? null : createHome?.({ env, land, H, lift, root, day }) || null, town = home?.town; if (home) parts.push(...home.parts);          // HOMESTART: the demo begins here, with the boat to Halfstorm
+  const day3 = createDayThree?.({ env, land, H, lift, root, views, air: sky.air, sea: sea.sea, camp: own.camp }) || null; if (day3) parts.push(day3);          // DAYTHREE: no boat and no quests beside it
+  const home = crabs || day3 ? null : createHome?.({ env, land, H, lift, root, day }) || null, town = home?.town; if (home) parts.push(...home.parts);          // HOMESTART: the demo begins here, with the boat to Halfstorm
   if (NEW.cleanFalls) { const tops = createRoofs(H, land, { low: .3 }); let known = false; parts.push({ ready: () => known || !parts[4].ready() ? known : (root.traverse(o => { if (/^nl:(oldWall|fallen|arch|things)/.test(o.name)) tops.learn(root, o); }), tops.close(), H.roofs = tops, known = true) }); }          // CLEANFALLS: one can stand on the old walls as they are drawn
   const near = createNear({ land, H, lift }), kept = { p: new THREE.Vector3(), q: new THREE.Quaternion() };
   near.look = P => { if (crabs) return crabs.looks();          /* ROCKCRAB */ const s = land.spots.find(s => s.look !== undefined && Math.hypot(P.x - s.at[0], P.z - s.at[1]) < 3); return s ? s.look : Math.atan2(-P.x, P.z + 10) * 180 / Math.PI; };
@@ -46,7 +48,7 @@ export function createHomeIsland(env) {
       G.open?.settle(cam); kept.p.copy(cam.position); kept.q.copy(cam.quaternion); town?.lens(cam); views.frame(cam); if (sky.petals) sky.petals.value = .25; for (const p of parts) p.frame?.(cam, dt, clock.value); town?.frame(cam, dt); if (hid) sky.whale.visible = false;
     },
     restore(cam) { views.restore(cam); cam.position.copy(kept.p); cam.quaternion.copy(kept.q); cam.updateMatrixWorld(); }, cull() {}, pollDoors() {}, stream() {}, plain: () => parts.flatMap(p => p.plain?.() || []), waiting: () => parts.some(p => p.ready && !p.ready() || p.waiting?.()), warm: () => parts.flatMap(p => p.warm?.() || []), frameScale: () => 1, lookout: () => 0, sway() {},
-    reset() { views.reset(); foes?.clear(); region = null; for (const p of parts) p.reset?.(); if (review) { lift.under = !!review.under; env.travelTo(...review.at); } else crabs ? crabs.put() : home?.put(); town?.arrive(); },
+    reset() { views.reset(); foes?.clear(); region = null; for (const p of parts) p.reset?.(); if (review) { lift.under = !!review.under; env.travelTo(...review.at); } else crabs ? crabs.put() : day3 ? day3.put() : home?.put(); town?.arrive(); },
   };
   globalThis.tfLand = { ...live, player, st, renderer, scene, go: (x, z) => env.travelTo(x, z) };
   return live;

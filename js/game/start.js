@@ -1,4 +1,5 @@
 // Builds the open world if this zone is one, starts the game (js/game/boot.js) and runs the frame loop.
+import { wearNecklace } from '../looks/necklace.js';   // DAYTHREE
 import { createAtlas } from '../map/atlas.js';
 import { graphics } from '../graphics/preferences.js';
 import { failedPage } from '../soulBoard/failed.js';   // SOULBOARD
@@ -180,6 +181,7 @@ function frame(at,hidden){tick(hidden?0:G.photo?G.photo.at(at):at);/* SPEED: js/
   looks.update(dt,!!G.hero||!!G.showcase,!!G.hero&&G.running&&!G.paused&&!menuOpen());   // LOOKS: worn aura, Class Master NPC
   townCalm();   // TOWNCALM
   heroModel.update(NEW.statusLooks&&G.running&&st.frozen>0&&status.has(HERO,'freeze')?0:w/* STATUS: stiff in the ice */,{walking:G.heroWalk&&G.running&&!st.dead,speed:1.15*(1+st.ms+bonus('moveSpeed')),swing:st.swing,spin:st.spin});
+  if(NEW.dayThree)wearNecklace(heroModel.body,!!G.hero?.story?.done?.['dayThree.necklace']);   // DAYTHREE: he keeps it on, wherever he is
   G.steps?.update(G.running&&!G.paused?dt:0);   // FREESOUNDS
   quickDodge?.after(G.running&&!G.paused?w:0);   // DODGE: his body leans into it, after his own animation
   updateStatusLooks(G.running&&!G.paused?w:0);   // STATUS

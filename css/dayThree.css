@@ -1,0 +1,4 @@
+/* DAY THREE (js/evershore/dayThree/): the one small line that says what to do */
+#dayLine{position:fixed;left:50%;top:13vh;transform:translate(-50%,-8px);z-index:30;pointer-events:none;color:#fffdf2;font:700 max(20px,2.5vh) Fraunces,Georgia,serif;letter-spacing:.01em;text-shadow:0 2px 0 #14304a,0 0 14px #0b1420cc,0 1px 4px #0b1420;opacity:0;transition:opacity .6s,transform .6s}
+#dayLine.on{opacity:1;transform:translate(-50%,0)}
+.qTalking #dayLine,.landFilmOn #dayLine,.inMenu #dayLine{opacity:0}

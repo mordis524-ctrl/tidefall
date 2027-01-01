@@ -3,6 +3,7 @@
 // Only the first time a hero arrives (hero.vale.seen), and any key or click ends it. Test: &arrival on the link plays it every time, &noarrival never.
 import * as THREE from 'three';
 import { makeButterfly } from '../../fx/butterflyLook.js';
+import { NEW } from '../../data/newLooks.js';
 import { filmPose } from '../film.js';
 import { puff } from '../bloom/sounds.js';
 import { lettering, wasHere } from '../../zoneTitle/zoneTitle.js';
@@ -19,7 +20,7 @@ const CSS = `.valeLook{position:fixed;inset:0;z-index:60;cursor:pointer;color:#f
   .valeLook h1{position:absolute;left:0;right:0;bottom:10.5%;margin:0;text-align:center;font-weight:700;font-size:clamp(46px,7.4vw,118px);letter-spacing:.01em;opacity:0;color:#fffdf2;text-shadow:0 2px 0 #a8507a,0 0 34px #ffc0d0,0 6px 26px #3a1f5ab0}.valeLook.high h1{bottom:auto;top:12%}.valeLook h1 img{width:min(54vw,980px)!important}`;
 const ease = (t, a, b) => { const k = Math.min(1, Math.max(0, (t - a) / (b - a))); return k * k * (3 - 2 * k); };
 export function createArrival({ land, env, views, params, strike, root }) {
-  const F = params.get('arrival') === 'old' ? FLIGHT : TOUR, TOTAL = F.seconds, guide = F.butterfly ? makeButterfly({ size: 1.15, glow: .5 }) : null, always = params.has('arrival'), never = params.has('noarrival') || params.has('spot') || params.has('coop'); let t = -1, ui = null, css = null, done = false, gust = 0, struck = false, out = false; const at = { x: 0, y: 0, z: 0 };
+  const F = params.get('arrival') === 'old' ? FLIGHT : TOUR, TOTAL = F.seconds, guide = F.butterfly && !NEW.dayThree /* DAYTHREE: he has flown away the day before */ ? makeButterfly({ size: 1.15, glow: .5 }) : null, always = params.has('arrival'), never = params.has('noarrival') || params.has('spot') || params.has('coop'); let t = -1, ui = null, css = null, done = false, gust = 0, struck = false, out = false; const at = { x: 0, y: 0, z: 0 };
   const seen = () => { const h = env.hero(); return h ? !!h.vale?.seen : true; }, skip = e => { if (t < .4 || out) return; e.preventDefault(); e.stopPropagation(); out = true; t = Math.max(t, TOTAL - DARK); };
   function start() { done = true; t = 0; gust = 0; struck = out = false; css = document.createElement('style'); css.textContent = CSS; ui = document.createElement('div'); ui.className = 'valeLook' + (F.high ? ' high' : ''); ui.innerHTML = '<i></i><i></i><b></b><h1></h1>'; const h = ui.lastChild; h.textContent = land.name; if (!wasHere()) lettering(h, 'newBellwake'); document.head.append(css); document.body.append(ui); document.documentElement.classList.add('landFilmOn'); for (const e of ['keydown', 'pointerdown']) addEventListener(e, skip, true); views.drive(filmPose(F, 0), 0); }
   function end() { if (t < 0) return; t = -1; env.player.visible = true; if (guide) guide.root.visible = false; views.drive(null); for (const e of ['keydown', 'pointerdown']) removeEventListener(e, skip, true); document.documentElement.classList.remove('landFilmOn'); const a = ui, b = css; a.classList.add('shut'); a.style.pointerEvents = 'none'; a.lastChild.style.opacity = 0; a.children[2].style.transition = 'opacity .9s'; a.children[2].style.opacity = 0; setTimeout(() => { a.remove(); b.remove(); }, 1200); ui = css = null; const h = env.hero(); if (h) { (h.vale ??= {}).seen = 1; env.save?.(); } }
