@@ -2,6 +2,13 @@
 
 Search this file, never read it whole. Newest on top.
 
+## 2026-12-31 (evening) - Claude (Opus 5.6): the film body for the fishing scene, on main, not used by any scene yet (`threeDays` stays OFF)
+- **New:** a copy of Nolan for films: moving eyes, lids, brows, mouth, every finger, handles for hands, feet, hips, spine and head in Blender. docs/FILMS.md. The rod comes out of its stand, and both hands really close around it.
+- **Camera: decided, it stays at 8 m.** docs/CAST_LOOK.md. Don't ask again.
+- **Checked by eye in the game:** all expressions, two old Meshy moves on him, the grip. **Not checked:** speed, ad blockers, his dyed colors on the copy.
+- **Broken:** nothing known. The old fishing film still plays as before.
+- **Next:** he hands over two Meshy motions as files (cast, wait, bite, pull; catch, happy, startled). Then tools/films/fishing.py, a new `fishing()` in js/evershore/dayOne/index.js, frame by frame, one test link and a score.
+
 ## 2026-12-31 (6 pm) - Claude (Opus 5.6): Nell is ON, in the game and the demo (`nellCall`)
 - **The owner's word, 6:01 pm,** after her second test: the big wave hits really well, he sees what is ready, he hears the bells, "seems like a success for me". Before: `&old=nellCall`.
 - **Changed:** only the switch (js/data/newLooks.js, ASKED in js/data/evershore.js) and the notes.

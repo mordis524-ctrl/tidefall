@@ -2,6 +2,14 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2027-01-01 (evening) - Claude (Opus 5.6): the forest of Button Island, a test page only
+- **The owner, 4:43 pm:** go for the plan (save ChatGPT's forest kit, mend all 8 pieces, a test forest to walk through).
+- **New:** js/packs/buttonForest.js and buttonForestPage.js, js/data/buttonForest.js, button-forest-test.html, assets/models/packs/village/buttonforest*, tools/atelier/packs/buttonforest.py + .mjs, tools/open/buttonForest.mjs, docs/BUTTONFOREST.md. No file of the game touched. Originals: branch `originals`, buttonisland/forest/.
+- **Mended:** new treetops (knitted cushion with lace hanging over it, they were flat umbrellas), round cords, crosses on the braid, moss without patches. 30 MB became 1.2 MB.
+- **Checked by script:** nothing solid on the path, treetops 6.9 m over it, three minutes of running without getting into a trunk, no errors. **Not checked:** a person, real FPS, a controller.
+- **Score:** 9, the moss 8.5. **Weak:** no seeing through trees, the camera can get into a mushroom.
+- **Next:** his answers (docs/TEST_LINKS.md). Then the island itself.
+
 ## 2027-01-01 (4:15 pm) - Claude (Opus 5.6): Nolan sits on the benches, Nell sits for real on her rowboat (`benchSit`, ON)
 - **The owner, 3:31 pm:** go for the plan (the people the motions chat left out).
 - **New:** js/looks/sitMotion.js (sitting on a seat of any height), js/town/benches.js, tools/open/benches.mjs, tools/open/nellSits.mjs. **Changed:** js/town/town.js, js/heroModel.js (`over`: a motion laid over everything he does), js/soulDemo/soulBody.js, js/nellCall/index.js and spirit.js, js/data/nellCall.js.
@@ -278,10 +286,3 @@
 - **Weak:** his eyes and face don't move (the film body could do that later).
 - **My score:** 9, from pictures.
 - **Next:** his test (docs/TEST_LINKS.md, "Day one"). If he likes it, the other stiff moments of day one the same way: barrel, taking the sword, sitting by the fire, and a new skeleton for Minnow.
-
-## 2026-12-31 (evening) - Claude (Opus 5.6): the film body for the fishing scene, on main, not used by any scene yet (`threeDays` stays OFF)
-- **New:** a copy of Nolan for films: moving eyes, lids, brows, mouth, every finger, handles for hands, feet, hips, spine and head in Blender. docs/FILMS.md. The rod comes out of its stand, and both hands really close around it.
-- **Camera: decided, it stays at 8 m.** docs/CAST_LOOK.md. Don't ask again.
-- **Checked by eye in the game:** all expressions, two old Meshy moves on him, the grip. **Not checked:** speed, ad blockers, his dyed colors on the copy.
-- **Broken:** nothing known. The old fishing film still plays as before.
-- **Next:** he hands over two Meshy motions as files (cast, wait, bite, pull; catch, happy, startled). Then tools/films/fishing.py, a new `fishing()` in js/evershore/dayOne/index.js, frame by frame, one test link and a score.
