@@ -2,6 +2,13 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2027-01-01 (4:15 pm) - Claude (Opus 5.6): Nolan sits on the benches, Nell sits for real on her rowboat (`benchSit`, ON)
+- **The owner, 3:31 pm:** go for the plan (the people the motions chat left out).
+- **New:** js/looks/sitMotion.js (sitting on a seat of any height), js/town/benches.js, tools/open/benches.mjs, tools/open/nellSits.mjs. **Changed:** js/town/town.js, js/heroModel.js (`over`: a motion laid over everything he does), js/soulDemo/soulBody.js, js/nellCall/index.js and spirit.js, js/data/nellCall.js.
+- **Found on the way:** Nell floated in front of her boat, she sat on air. Now 25 cm farther back, on the planks.
+- **Checked by script:** all six benches from the front, five of six from behind, day and night, Nell sitting and getting up, built late 0 in Hoist. Pictures: 9 both. **Not checked:** a person, real FPS, co-op, the ad blocker list (its package isn't here).
+- **Next:** once the motions chat says done: Bev, Curt, Gus, Tess, the helpers on the gate, Hank in his cell.
+
 ## 2027-01-01 (6 pm) - Claude (Opus 5.6): the crab fight for day two on Nolan's island, its own link only (`rockCrab`)
 - **The owner, 3:21 pm:** go for the plan (raft beach before sunrise, small crabs down the hill, dodge sign, Minnow close behind, big crab ends on the raft). Day one's files not touched.
 - **New:** js/evershore/crabFight/ (7 files), js/boss/rockCrab.js, js/data/rockCrab.js, css/crabFight.css, tools/open/crabFight.mjs. docs/ROCKCRAB.md is new.

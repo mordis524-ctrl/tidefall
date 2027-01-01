@@ -5,6 +5,8 @@ The owner, Jan 1, 2027: finished things go on right away, he looks at them after
 ## 1. On, he hasn't said anything about it yet
 | What | Look at it | To see how it was before |
 |---|---|---|
+| **Nolan really sits down on the benches in Hoist** (`benchSit`, Jan 1, Claude's score 9). Walk up to a bench by the water, use the line "Sit until evening" | https://mordis524-ctrl.github.io/tidefall/?play&zone=hoist&lvl=6&new=evershore&noarrival&at=hoist.welcome:keep&spot=quay&hour=10&fps | https://mordis524-ctrl.github.io/tidefall/?play&zone=hoist&lvl=6&new=evershore&noarrival&at=hoist.welcome:keep&spot=quay&hour=10&old=benchSit&fps |
+| **Nell sits on her rowboat with a real sitting motion, and gets up with one** (`benchSit`, Jan 1, Claude's score 9). Walk back east along the road, then talk to her | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=4&new=evershore&noarrival&spot=raid&fps | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=4&new=evershore&noarrival&spot=raid&old=benchSit&fps |
 | **Nolan's new face** (`nolanFace`, Jan 1): eyes that look and blink, a mouth that talks, moods, and no more warped chin. Press "Next line" to hear him talk, "Turn the head" for the chin. It is on in the whole game | https://mordis524-ctrl.github.io/tidefall/faces-test.html | https://mordis524-ctrl.github.io/tidefall/?evershore&old=nolanFace&fps |
 | **The new Minnow in the game** (`newMinnow`, Jan 1, his "100% a yes" after the row in Hoist). She shows up on Nolan's island: day one, still with the old script | https://mordis524-ctrl.github.io/tidefall/?evershore&new=threeDays&fps | https://mordis524-ctrl.github.io/tidefall/?evershore&new=threeDays&old=newMinnow |
 

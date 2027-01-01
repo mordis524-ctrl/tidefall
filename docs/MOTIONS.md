@@ -1,4 +1,5 @@
 # Motions from Mixamo on our own people
+**In the game since Jan 1 (switch `benchSit`, on):** Nolan on Hoist's six benches (js/town/benches.js, for any town with `sits` and places named `bench...`), Nell on her rowboat and how she gets up (`sitOn` in js/soulDemo/soulBody.js, place: `real` in js/data/nellCall.js). Both use **js/looks/sitMotion.js: sitting for any body with `mixamorig:` bones, on a seat of any height** (feet stay on the ground, hands stay on the thighs). Nolan's motion goes over his own clips through `heroModel.over`. Checks with pictures: tools/open/benches.mjs, tools/open/nellSits.mjs. Weak: from behind the bench at the harbor steps (number 0) something stands in his way, then he waits standing, as before.
 A test page, no part of the game plays them yet. Nell and the new Nolan, a button for each: https://mordis524-ctrl.github.io/tidefall/motions-test.html (Nolan right away: `?body=nolan`).
 
 ## The owner's words (Jan 1, 2027)
