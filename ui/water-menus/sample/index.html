@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Evershore menu sample</title>
+<meta name="claude:search" content="A touchable sample of game menus for Evershore: a title screen, a pause menu and a settings page with no boxes or buttons, drawn over moving water. Touching the screen sends ripples out, and a switch changes the same menu to black volcanic glass that cracks and glows. A game menu prototype.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="font.css">
+<style>
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;background:#1d6f97;color-scheme:dark}
+body{font:400 20px/1.2 "Marko One",Georgia,serif;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}
+body.fire{background:#150d1c}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#bits{pointer-events:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:pointer;touch-action:none}
+.screen{position:fixed;inset:0;opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s .25s;pointer-events:none;
+ padding:max(5vh,env(safe-area-inset-top,0px)) max(9vw,env(safe-area-inset-right,0px)) max(7vh,env(safe-area-inset-bottom,0px)) max(9vw,env(safe-area-inset-left,0px))}
+.screen.on{opacity:1;visibility:visible;transition:opacity .45s .3s,visibility 0s .3s}
+.screen.on :is(button,input){pointer-events:auto}
+h1{margin:0;font-weight:400;font-size:clamp(50px,min(16.5vw,19vh),150px);line-height:1;letter-spacing:-.01em;text-shadow:0 2px 0 #0b4a7a55,0 6px 34px #0a3d6e88}
+h2{margin:0;font-weight:400;font-size:clamp(38px,min(11vw,13vh),84px);line-height:1.05;text-shadow:var(--sh)}
+body{--sh:0 1px 2px #05324acc,0 2px 22px #053a5ab0}
+body.fire{--sh:0 1px 2px #000,0 0 20px #0d0512}
+.list{display:flex;flex-direction:column;align-items:flex-start}
+.list button{font-size:clamp(25px,min(7.2vw,7vh),46px);line-height:1;padding:.36em .5em .36em 0;min-height:48px;opacity:.86;text-shadow:var(--sh);transform-origin:0 50%;transition:transform .22s cubic-bezier(.2,1.5,.4,1),opacity .2s}
+.list button.sel{opacity:1;transform:translateX(.35em) scale(1.17)}
+.list button:focus-visible{outline:0}
+#title .list{position:absolute;bottom:max(6vh,env(safe-area-inset-bottom,0px))}
+#pause,#settings{display:flex;flex-direction:column;justify-content:center;gap:4vh}
+#settings label{display:block;font-size:clamp(21px,min(5.6vw,6vh),32px);text-shadow:var(--sh);width:min(100%,560px)}
+#settings .rows{display:grid;gap:3.2vh}
+#settings span{float:right}
+input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:44px;margin:0;background:none;cursor:pointer;touch-action:none}
+input::-webkit-slider-runnable-track{height:5px;border-radius:5px;background:linear-gradient(90deg,#fff var(--p),#ffffff55 var(--p))}
+input::-moz-range-track{height:5px;border-radius:5px;background:linear-gradient(90deg,#fff var(--p),#ffffff55 var(--p))}
+input::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-10.5px;border-radius:50%;background:#fff;box-shadow:0 2px 12px #0006}
+input::-moz-range-thumb{width:26px;height:26px;border:0;border-radius:50%;background:#fff;box-shadow:0 2px 12px #0006}
+body.fire input::-webkit-slider-thumb{background:#ffb347;box-shadow:0 0 18px #ff6a1f}
+body.fire input::-webkit-slider-runnable-track{background:linear-gradient(90deg,#ff9a3c var(--p),#ffffff3d var(--p))}
+#look{position:fixed;z-index:3;right:max(16px,env(safe-area-inset-right,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));font:500 15px/1 system-ui,sans-serif;display:flex;gap:4px;text-shadow:0 1px 6px #000a;transition:opacity .3s}
+#look button{min-height:44px;padding:0 12px;opacity:.72}
+#look button[aria-pressed=true]{opacity:1;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
+#look[hidden]{display:none}
+@media(orientation:landscape){h1{font-size:clamp(44px,14.5vh,130px)}#title .list{flex-direction:row;gap:5vw}#title .list button{padding-right:0}#title .list button.sel{transform:translateY(-.1em) scale(1.15);transform-origin:50% 50%}}
+@media(orientation:landscape) and (max-height:560px){
+ #pause{gap:2vh}#settings{gap:1.5vh}#settings .rows{grid-template-columns:1fr 1fr;gap:0 6vw}.list button{min-height:44px;padding-block:.2em}}
+</style></head>
+<body>
+<canvas id="gl"></canvas><canvas id="bits"></canvas>
+<main>
+<section class="screen on" id="title" aria-label="Title screen"><h1>Evershore</h1>
+ <div class="list"><button id="tContinue" data-go="pause">Continue</button><button id="tNew">New game</button><button id="tSet" data-go="settings">Settings</button></div></section>
+<section class="screen" id="pause" aria-label="Pause menu"><h2>Paused</h2>
+ <div class="list"><button id="pResume">Keep playing</button><button id="pBag">Bag</button><button id="pMap">Map</button><button id="pSet" data-go="settings">Settings</button><button id="pQuit" data-go="title">Save and quit</button></div></section>
+<section class="screen" id="settings" aria-label="Settings"><h2>Settings</h2>
+ <div class="rows"><label>Music <span></span><input id="sMusic" type="range" value="70"></label><label>Sounds <span></span><input id="sSound" type="range" value="85"></label><label>Voices <span></span><input id="sVoice" type="range" value="60"></label></div>
+ <div class="list"><button id="sBack" data-go="back">Back</button></div></section>
+</main>
+<div id="look" hidden><button id="lWater" aria-pressed="true">Water</button><button id="lFire" aria-pressed="false">Volcano</button></div>
+<script src="pictures.js"></script>
+<script src="menu.js"></script>
+</body></html>
