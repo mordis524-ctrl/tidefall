@@ -24,6 +24,7 @@ export const ASKED = { newWendell: true /* Jan 1, 1:48 pm */, openingFilm: true 
   memories: true /* Dec 31, 7:30 pm: his go for three in the Keep (docs/MEMORIES.md) */,
   newNolan: true /* Jan 1, 12:58 pm: "Turn Nolan on" */,
   newMinnow: true /* Jan 1, 2:49 pm: "100% a yes" */,
+  newOrison: true /* Jan 1: his go for the whole job, "turn it on in the game and the demo when he is finished" */,
   threeDays: true /* Jan 1, 3:24 pm: day one with the new script, his go. Before: &old=threeDays */ };          // the owner said yes to all of them, Dec 28 to 30
 
 // ---------- Nolan's island comes first (switch `homeStart`, on since Dec 30, off with &old=homeStart; code: js/evershore/home.js) ----------

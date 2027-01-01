@@ -6,18 +6,20 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { createSoulPaint } from './soulPaint.js';
 import { NEW } from '../data/newLooks.js';
+import { createSit, sitClips } from '../looks/sitMotion.js';
 
 const V = () => new THREE.Vector3(), Q = () => new THREE.Quaternion(), clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), soft = k => { k = clamp(k); return k * k * (3 - 2 * k); }, turn = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a)), ease = (a, b, k) => a + (b - a) * k;
 const LEGS = ['Left', 'Right'].flatMap(k => ['UpLeg', 'Leg', 'Foot'].map(b => k + b));          // NELLCALL: sitting
 const LOWER = /(Hips|UpLeg|Leg|Foot|ToeBase)\./;
-export async function createSoulBody(def, { scene }) {
-  const load = new GLTFLoader(), [g, p] = await Promise.all([load.loadAsync(def.file), def.prop ? load.loadAsync(def.prop) : null]), root = g.scene, paint = createSoulPaint(def.paint, def.hair), bones = {}, veils = [];
+export async function createSoulBody(def, { scene, sits = null /* the name of her recorded sitting motion (js/looks/sitMotion.js, switch `benchSit`): without it only her legs are folded */ }) {
+  const load = new GLTFLoader(), [g, p, rec] = await Promise.all([load.loadAsync(def.file), def.prop ? load.loadAsync(def.prop) : null, sits && NEW.benchSit ? sitClips(sits).catch(e => { console.warn('sitting:', e.message); return null; }) : null]), root = g.scene, paint = createSoulPaint(def.paint, def.hair), bones = {}, veils = [];
   const flag = o => { o.userData.painted = o.userData.noOutline = o.userData.ol = o.userData.keep = o.userData.company = true; };
   const dress = (o, hair) => { const list = []; o.traverse(m => { if (m.isMesh) list.push(m); }); for (const m of list) {
     m.material = paint.skin(m.material.map, hair, !hair); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.renderOrder = 0; m.raycast = () => {}; flag(m); const v = m.isSkinnedMesh ? new THREE.SkinnedMesh(m.geometry, paint.veil(hair)) : new THREE.Mesh(m.geometry, paint.veil(hair)); if (m.isSkinnedMesh) v.bind(m.skeleton, m.bindMatrix); v.frustumCulled = false; v.renderOrder = -1; v.castShadow = false; v.raycast = () => {}; flag(v); m.parent.add(v); veils.push(v); } };
   dress(root, true); flag(root); root.rotation.order = 'YXZ'; scene.add(root); root.traverse(o => { if (o.isBone) bones[o.name.replace('mixamorig', '')] = o; }); root.updateMatrixWorld(true);
   const oar = new THREE.Group(); flag(oar); oar.matrixAutoUpdate = false; if (p) { dress(p.scene, false); oar.add(p.scene); } scene.add(oar);
 
+  const rec2 = rec && createSit(root, rec), REC = { k: 1, high: 0, only: n => !/^Right(Shoulder|Arm|ForeArm|Hand)/.test(n), arms: ['Left'] }, hipAt = V(); let recT = 0, sat = false;          // BENCHES: her right arm stays with the oar
   // ---------- where a shaft lies in each fist, measured on her own hands at rest ----------
   const pos = n => bones[n].getWorldPosition(V()), G = def.grip, hands = {}; for (const s of ['Left', 'Right']) {
     const w = pos(s + 'Hand'), along = pos(s + 'HandMiddle1').sub(w).normalize(), across = pos(s + 'HandIndex1').sub(pos(s + 'HandPinky1')); across.addScaledVector(along, -across.dot(along)).normalize(); const out = V().crossVectors(along, across), side = out.dot(pos(s + 'HandThumb1').sub(w)) < 0 ? -1 : 1; out.multiplyScalar(side);
@@ -28,7 +30,7 @@ export async function createSoulBody(def, { scene }) {
   // ---------- the clips: legs and the rest apart, everything runs on our own clock ----------
   const mixer = new THREE.AnimationMixer(root), acts = {}; for (const c of g.animations) { const part = (name, f) => { const a = mixer.clipAction(new THREE.AnimationClip(c.name + name, c.duration, c.tracks.filter(f))); a.play(); a.paused = true; a.enabled = false; return a; }; acts[c.name] = { long: c.duration, low: part('_low', t => LOWER.test(t.name)), up: part('_up', t => !LOWER.test(t.name)), l: 0, u: 0, t: 0, m: def.moves[c.name] || {} }; }
   const C = def.clips, over = []; let clock = Math.random() * 9, foot = 0, mix = { move: 0, run: 0, fight: 0, down: 0 }, grip = { both: 0, roll: 0, slide: 0 }, ready = false, seen = 0, glance = 2 + Math.random() * 3, nod = 9, fade = 1, bent = 0;
-  const X = V(), Y = V(), Z = V(), S = V(), E = V(), W = V(), A = V(), B = V(), P = V(), N = V(), O = V(), T = V(), q = Q(), q2 = Q(), hq = Q(), M = new THREE.Matrix4(), was = {}, BENT = ['Spine', 'Spine1', 'Neck', 'Head', 'LeftArm', 'LeftForeArm', 'LeftHand', 'x_rope0', 'x_rope1', ...LEGS /* NELLCALL */].filter(n => bones[n]), rope = [0, 0, 0, 0], drag = V(), last = V(), hands4 = [];
+  const X = V(), Y = V(), Z = V(), S = V(), E = V(), W = V(), A = V(), B = V(), P = V(), N = V(), O = V(), T = V(), q = Q(), q2 = Q(), hq = Q(), M = new THREE.Matrix4(), was = {}, BENT = ['Spine', 'Spine1', 'Neck', 'Head', 'LeftArm', 'LeftForeArm', 'LeftHand', 'x_rope0', 'x_rope1', ...LEGS /* NELLCALL */, ...(rec2 ? Object.keys(bones) : [])].filter((n, i, a) => bones[n] && a.indexOf(n) === i), rope = [0, 0, 0, 0], drag = V(), last = V(), hands4 = [];
   const world = (b, r) => { b.parent.getWorldQuaternion(q2).invert(); b.quaternion.copy(q2.multiply(r)); };          // give a bone a turn in the world
   function play(name, { rate = 1, start = 0, fade: f = .10, out = .24 } = {}) { const m = def.moves[name] || {}, a = acts[m.clip || name]; if (!a) return 0; over.push({ a, name, bow: m.bow || 0, more: m.more || 0, t: start, rate: rate * (m.rate || 1), k: 0, f, out }); if (over.length > 3) over.shift(); return (a.long - start) / (rate * (m.rate || 1)); }          // a move may borrow another one's clip (`clip`), and bend her forward on top of it (`bow`) and push the oar further out of her fist (`more`)
 
@@ -86,6 +88,11 @@ export async function createSoulBody(def, { scene }) {
     const c = Math.cos(s.face), n = Math.sin(s.face), aim = (b, to, x, y, z) => { bones[b].getWorldPosition(A); bones[to].getWorldPosition(S); q.setFromUnitVectors(V1.copy(S).sub(A).normalize(), V2.set(x * c + z * n, y, -x * n + z * c).normalize()); hq.identity().slerp(q, k).multiply(bones[b].getWorldQuaternion(q2)); world(bones[b], hq); bones[b].updateMatrixWorld(true); };
     for (const [side, o, knee] of [['Left', 1, 0], ['Right', -1, .16]]) { aim(side + 'UpLeg', side + 'Leg', o * .24, -.42 - knee, 1); aim(side + 'Leg', side + 'Foot', o * .05, -1, -.10 + knee * 1.5); aim(side + 'Foot', side + 'ToeBase', o * .22, -.42, 1); }
   }
+  // the same with the recorded motion: back, head, legs and her free hand. s.rise (0 to 1) = she gets up; at the end of it she stands rec2.ahead farther on, and there her own clips take over
+  function sitOn(dt, s) {
+    recT = (recT + dt) % rec2.long.SitIdle; const u = s.rise || 0; REC.high = s.seat - (rec2.sits.y - rec2.under) * def.size; REC.k = 1 - soft((u - .72) / .28); const o = rec2.ahead * def.size * (1 - REC.k); root.position.x += Math.sin(s.face) * o; root.position.z += Math.cos(s.face) * o; root.updateMatrixWorld(true);
+    rec2.pose(u > 0 ? 'StandUp' : 'SitIdle', u > 0 ? u * rec2.long.StandUp : recT, REC);
+  }
   // the loose end of the rope: it hangs, swings after her, and a lifted thigh pushes it ahead
   function swing(dt, s) {
     const a = bones.x_rope0, b = bones.x_rope1; if (!a) return; bones.Hips.getWorldPosition(A); bones.LeftUpLeg.getWorldPosition(S); bones.LeftLeg.getWorldPosition(E); E.sub(S).normalize(); const c = Math.cos(s.face), n = Math.sin(s.face), ahead = E.x * n + E.z * c, out = E.x * c - E.z * n, push = Math.max(0, Math.asin(clamp(ahead, -1, 1)) + .06);
@@ -93,10 +100,10 @@ export async function createSoulBody(def, { scene }) {
     AX.set(c, 0, -n); hq.setFromAxisAngle(AX, -clamp(rope[0], -.3, 1.45)); q.copy(hq).multiply(a.getWorldQuaternion(q2)); world(a, q); a.updateMatrixWorld(true); hq.setFromAxisAngle(AX, -clamp(rope[1] - rope[0] * .55, -.6, .6)); q.copy(hq).multiply(b.getWorldQuaternion(q2)); world(b, q); b.updateMatrixWorld(true);
   }
   const api = {
-    root, oar, bones, paint, veils, acts, grip, wrist: null, play, get doing() { return over.at(-1)?.name || ''; }, nod() { nod = 0; }, glance() { glance = 0; }, stop() { over.length = 0; },
+    root, oar, bones, paint, sits: rec2, veils, acts, grip, wrist: null, play, get doing() { return over.at(-1)?.name || ''; }, nod() { nod = 0; }, glance() { glance = 0; }, stop() { over.length = 0; },
     step(dt, s) {
-      for (const n of BENT) if (was[n]) bones[n].quaternion.copy(was[n]); blend(dt, s); mixer.update(0); for (const n of BENT) (was[n] ??= Q()).copy(bones[n].quaternion);
-      root.position.set(s.x, (s.y || 0) + (s.sit ? s.sit * (s.seat - .906) : 0), s.z); root.rotation.set(s.lean || 0, s.face, s.tilt || 0); root.scale.setScalar(def.size); root.updateMatrixWorld(true); if (bent > .004) for (const n of ['Spine', 'Spine1']) { AX.set(Math.cos(s.face), 0, -Math.sin(s.face)); hq.setFromAxisAngle(AX, bent * .5).multiply(bones[n].getWorldQuaternion(q2)); world(bones[n], hq); bones[n].updateMatrixWorld(true); } if (s.sit > .002) sit(s.sit, s); look(dt, s); swing(dt, s); hold(); if (grip.both > .01) join(Math.min(1, grip.both)); else kept = null; oar.updateMatrixWorld(true);
+      for (const n of BENT) if (was[n]) bones[n].quaternion.copy(was[n]); if (sat) bones.Hips.position.copy(hipAt); blend(dt, s); mixer.update(0); for (const n of BENT) (was[n] ??= Q()).copy(bones[n].quaternion); if (rec2) hipAt.copy(bones.Hips.position); sat = !!rec2 && s.sit > .002;
+      root.position.set(s.x, (s.y || 0) + (s.sit && !rec2 ? s.sit * (s.seat - .906) : 0), s.z); root.rotation.set(s.lean || 0, s.face, s.tilt || 0); root.scale.setScalar(def.size); root.updateMatrixWorld(true); if (bent > .004) for (const n of ['Spine', 'Spine1']) { AX.set(Math.cos(s.face), 0, -Math.sin(s.face)); hq.setFromAxisAngle(AX, bent * .5).multiply(bones[n].getWorldQuaternion(q2)); world(bones[n], hq); bones[n].updateMatrixWorld(true); } if (sat) sitOn(dt, s); else if (s.sit > .002) sit(s.sit, s); look(dt, s); swing(dt, s); hold(); if (grip.both > .01) join(Math.min(1, grip.both)); else kept = null; oar.updateMatrixWorld(true);
       if (NEW.calmEdge && def.paint.calm) { paint.u.sRim.value.set(def.paint.calm.rim); paint.u.sK.value = def.paint.calm.rimK; }          // CALM EDGE: never green, in a fight neither (the owner, Dec 29, 11:07 pm)
       const u = paint.u; fade = s.a; u.sA.value = fade; u.sT.value += dt * def.hair.speed; u.sHot.value += ((s.hot || 0) - u.sHot.value) * Math.min(1, dt * 12); for (const v of veils) v.visible = fade > .01 && fade < .985; root.visible = oar.visible = fade > .01;
       A.setFromMatrixPosition(bones.Head.matrixWorld); if (dt > 0) { B.copy(A).sub(last).multiplyScalar(1 / dt); if (B.lengthSq() > 400) B.set(0, 0, 0); last.copy(A); drag.lerp(B.multiplyScalar(-def.hair.drag), 1 - Math.exp(-dt * 4)); if (drag.length() > .16) drag.setLength(.16); } bones.Head.getWorldQuaternion(q).multiply(headRest).invert(); u.sDrag.value.copy(drag).applyQuaternion(q);

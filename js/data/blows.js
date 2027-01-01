@@ -19,6 +19,7 @@ export const WIND = {
   tableBoy: { wind: { back: 6, pull: .25, low: .10, swell: .04, up: 1.0 } }, cook: { wind: { back: 4, pull: .1, low: 0, swell: .06, up: 1.0 } }, harpooner: { wind: { back: 5, pull: .15, low: 0, swell: .04, up: 1.0 }, jabUp: { back: 6, pull: .15, low: 0, swell: 0, up: 1.0 } }, hauler: { wind: { back: 3, pull: .1, low: 0, swell: .05, up: 1.05 } },
   haymaker: { one: { back: 8, pull: .15, low: 0, swell: .04, up: .95 }, two: { back: 8, pull: .15, low: 0, swell: .04, up: .95 }, wind: { back: 14, pull: .25, low: .08, swell: .08, up: 1.0 } },
 };
+import { CRAB_GIVE, CRAB_WIND } from './rockCrab.js'; Object.assign(WIND, CRAB_WIND);          // ROCKCRAB
 export const STRIKE = { cook: { chop: [.16, 6, .25] }, harpooner: { jab: [.14, 10, .2], throw: [.14, 10, .15] }, pincher: { snip: [.16, 14, .2] }, snatcher: { slash: [.14, 16, .2] }, rotjaw: { lunge: [.2, 8, .2] }, cur: { land: [.18, 14, .1] }, blowball: { bump: [.12, 30, .35] }, haymaker: { hit1: [.14, 12, .25], hit2: [.14, 12, .25], swing: [.18, 10, .2] } };
 export const TIMES = { in: .38, shake: .72, tremble: 1.6 };          // leaned back after this share of the wait, trembling from here on (degrees)
 
@@ -34,6 +35,7 @@ export const GIVE = {
   kind: { rammer: .5, rotjaw: .4, cur: .55, gullet: 1.1, pincher: 1.1, tableBoy: 1.15, cook: .45, harpooner: 1, hauler: .22, haymaker: .35, looseKite: 1.25, blowball: 1, twolip: 1.15 },          // heavy ones hardly move
   elite: .5,
 };
+Object.assign(GIVE.kind, CRAB_GIVE);          // ROCKCRAB
 // a blow that was knocked out of his hands
 export const BROKEN = { rest: 1.0, bits: 9, sound: .8 };
 

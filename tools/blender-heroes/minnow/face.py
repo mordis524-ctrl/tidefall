@@ -15,6 +15,7 @@ LIPS = U([(503, 1233), (530, 1243), (590, 1256), (665, 1267), (744, 1272), (823,
 ROWS = [0, .0008, .0017, .0026, .0036, .0048, .0062]          # the new skin around an eye: so far outside that line
 BALL = .0160          # how big an eyeball is
 WIDE = .0198          # the mouth reaches this far to each side
+HOLD = .0024          # so far outside the line of the eye the lid moves as one piece
 lip = CubicSpline(LIPS[:, 0], LIPS[:, 1])
 MOUTH = lambda x: lip(np.clip(x, LIPS[0, 0], LIPS[-1, 0]))
 
@@ -55,7 +56,7 @@ def eye(v, f, rays, side):
     # closing: every place of the upper edge comes down to the lower one, turning around the middle of the ball
     low = lambda x: np.interp(x * -side, *(lambda q: (q[:, 0], q[:, 1]))(np.array(sorted((fine * [-side, 1])[(fine * [-side, 1])[:, 1] < np.interp(fine[:, 0] * -side, [EYE[10, 0], EYE[0, 0]], [EYE[10, 1], EYE[0, 1]])].tolist())))); el = lambda p: np.arctan2(p[:, 1] - C[1], p[:, 2] - C[2])
     goal = np.c_[line[:, 0], low(line[:, 0]) + .0003, on(np.c_[line[:, 0], low(line[:, 0])], BALL + .0011)]; drop = np.where(top, el(R[0]) - el(goal), 0); drop = np.maximum(drop, 0); drop = (np.roll(drop, 1) + 2 * drop + np.roll(drop, -1)) / 4 * top; most = drop.max(); lid = np.zeros(len(v))
-    for j in range(len(rows)): r = 0 if j < 2 else ROWS[j - 2]; lid[base + j * n + np.arange(n)] = drop / most * (1 - smooth(.0024, far, r))
+    for j in range(len(rows)): r = 0 if j < 2 else ROWS[j - 2]; lid[base + j * n + np.arange(n)] = drop / most * (1 - smooth(HOLD, far, r))
     F = np.vstack([keep, F]); dd = outside(v[:, :2], line); k = smooth(.0030, .0062, dd) * (1 - smooth(.0095, .0125, dd)) * (v[:, 2] > .045); w = relax(v, F, k * .6, 14); w[:, :2] = v[:, :2] + (w[:, :2] - v[:, :2]) * .5; v = w
     print('   lid turns', round(np.degrees(most), 1), 'degrees'); # her lashes: a dark fringe on the edge of the lid, straight ahead while the eye is open, over the lower lid when it is shut
     ids = base + 2 * n + np.arange(n); up_ = np.where(top & (lid[ids] > .10))[0]; up_ = up_[np.argsort(line[up_, 0] * -side)]; a = v[ids[up_]]; s = np.linspace(1, 0, len(up_)); long_ = np.interp(s, [0, .15, .55, .85, 1], [.0004, .0011, .0019, .0027, .0016])

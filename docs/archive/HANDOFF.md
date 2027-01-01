@@ -2,6 +2,41 @@
 
 Search this file, never read it whole. Newest on top.
 
+## 2026-12-31 (6 pm) - Claude (Opus 5.6): Nell is ON, in the game and the demo (`nellCall`)
+- **The owner's word, 6:01 pm,** after her second test: the big wave hits really well, he sees what is ready, he hears the bells, "seems like a success for me". Before: `&old=nellCall`.
+- **Changed:** only the switch (js/data/newLooks.js, ASKED in js/data/evershore.js) and the notes.
+- **Checked by script:** the demo with a new hero (meeting her, the pop-up, calling her, closing and coming back), the old town, the Dandledown and the Keep load without errors. **Not checked:** real FPS with her on.
+- **Still open:** his yes to the four "too early" lines (docs/SOUL_CALL.md), her voice, a real controller's rumble.
+- **Next:** memories to find, so her upgrades can be bought: "Next" 4 in docs/SOUL_BOARD.md.
+
+## 2026-12-31 (evening) - Claude (Opus 5.6): Nell after his first test ("felt pretty good"), on main, still OFF (`nellCall`)
+- **New:** Tidal Surge lands harder (the fight stands still .12 s, boom, shake, rumble, more water; same damage, the camera never stops). One gold outline for every ready ability, hers and Nolan's. Two bells when her flame is full. docs/SOUL_CALL.md.
+- **Shared files:** js/game/start.js runs the fight on `w`, the picture on `dt` (the same number unless her wave lands). `feelHit` has a third argument.
+- **Checked by script:** the freeze with the camera turning in it, damage as before, the outline on and off, her rules, no errors with the switch off, ad blockers.
+- **Not checked:** the sounds by ear, a real controller's rumble, real FPS, the Keep.
+- **Next:** his test (docs/TEST_LINKS.md, top) and his yes to the four "too early" lines. When he says yes to her: `nellCall: true` in ASKED (js/data/evershore.js).
+
+## 2026-12-31 (evening) - Claude (Opus 5.6): Nolan's broader body is ON (`sturdyNolan`), game and demo
+- **His word, 5:09 pm:** body 2. Chest 15%, arms 17%, legs 12% broader, same height, face, hands. Before: `&old=sturdyNolan`. docs/CAST_LOOK.md.
+- **Checked by script:** on in the demo and on the home island, other heroes as before, no errors. **Not checked:** real FPS, every weapon's grip, the Bag's picture.
+- **Open:** is the camera too far away? Compared with four games, docs/CAST_LOOK.md. Claude's advice 6.5 m instead of 8. Nothing changed, he tries it in Settings first.
+- **Next:** his number for the camera. Then the fishing scene of day one: docs/NORTHLAND.md, "His first test"; his go for the 26 Meshy credits (at most 39) is still open.
+
+## 2026-12-31 (afternoon) - Claude (Opus 5.6): Nell joins and comes when he calls, on main, OFF (`nellCall`), waits for his test
+- **New:** she sits on her old rowboat beside the road to Hoist. The owner's five lines, she flies to him as a flame, his pop-up, then she is on the soul board. In a fight: Healing Wave (left on the cross, 3), Tidal Surge (L1, 4), a soaked sword, a splash on his third hit. All her upgrades count, also the third row. docs/SOUL_CALL.md.
+- **ON since his yes:** the old soul orbs, boss tokens and altar bonuses are gone (`noOldSouls`).
+- **Demo copy** (tools/evershore/copy.mjs): it didn't let Nolan's island in, New Hero would never have started. Fixed. How far the copy was played: docs/EVERSHORE.md, "What is left" 4.
+- **Checked by script:** the whole demo with her, New Hero to the thank-you; meeting her with keys and with a make-believe controller; every upgrade's number on real enemies; the attack; a hall in the Keep. No errors.
+- **Not checked:** a person, a real controller, real FPS, the sounds by ear. Built too late: 0.
+- **My scores (alone, from still pictures):** meeting her 9, Tidal Surge 9, Healing Wave 8.5, splash 8.5.
+- **Next:** his test (docs/TEST_LINKS.md, top). When he says yes: `nellCall: true` in ASKED (js/data/evershore.js) right away. Then memories to find.
+
+## 2026-12-31 (12:30 am) - Claude (Opus 5.6): the soul board is ON, in the game and the demo (`soulBoard`)
+- **The owner's word, 12:10 am.** Back: `&old=soulBoard`. His test link no longer needs `&new=`: `?play&zone=homeIsland&lvl=5&soulTest`.
+- **Checked by script:** a new and an old demo save, closed and back, the old town, no errors.
+- **Known:** nobody can join yet, so players see "No souls yet". The old soul orbs still drop and still say "Soul Altar"; he was told, not asked yet: the next chat asks whether they go.
+- **Next:** Nell joins on the road to Hoist and can be called in a fight: "Next" 3 in docs/SOUL_BOARD.md.
+
 ## 2026-12-31 (after midnight) - Claude (Opus 5.6): the soul board has a third row of upgrades, on main, still OFF (`soulBoard`)
 - **New:** every upgrade leads to one more, a few to two; room for 7 circles on each power; prices 2, 3, 4 (a full soul = 15); numbers on everything that deals damage, heals or blocks. From his third test, 11:40 pm.
 - **For the fight:** `upgraded(board, 'nell', 'drag')` and `numbersOf('nell', 'rough')` in js/soulBoard/rules.js. The save has `last` beside `filled`.

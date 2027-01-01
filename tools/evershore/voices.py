@@ -27,8 +27,9 @@ for sid, L in lines:
             if i < len(v) - 1: xs.append(np.zeros(int(GAP * SR), np.float32)); t += GAP
         said = ' '.join(w[0] for w in ws)
         if plain(said) != plain(text): bad += 1; print('NOT THE SAME WORDS', sid, n, '|', text, '|', said)
-        x = np.concatenate(xs); f = OUT / f'{v[0].rstrip("ab") if len(v) > 1 else v[0]}.mp3'
-        if len(v) == 1: f.write_bytes((SRC / 'game' / f'{v[0]}.mp3').read_bytes())
+        x = np.concatenate(xs); own = len(v) > 1 or not (OUT.parent / f'threeDays/{v[0]}.mp3').exists(); f = OUT / f'{v[0].rstrip("ab") if len(v) > 1 else v[0]}.mp3'
+        if not own: pass          # it lies in assets/audio/voices/threeDays already
+        elif len(v) == 1: f.write_bytes((SRC / 'game' / f'{v[0]}.mp3').read_bytes())
         else: subprocess.run(['ffmpeg', '-y', '-v', 'error', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-b:a', '128k', str(f)], input=x.tobytes(), check=True)
         k = SR // FPS; r = np.array([np.sqrt(np.mean(x[i:i + k] ** 2)) for i in range(0, len(x), k)]); top = np.quantile(r[r > .01], .93); o = np.clip(r / top, 0, 1) ** .7; form = np.full(len(o), 5.)
         for i in range(len(o)):
@@ -36,6 +37,6 @@ for sid, L in lines:
             if not w: o[i] *= .25; continue
             sh = shape(w[0]); form[i] = sh[min(len(sh) - 1, int(max(0, (s - w[1]) / max(.05, w[2] - w[1])) * len(sh)))]
             if w[0][0].lower() in 'mbp' and s - w[1] < .05: o[i] *= .15          # lips meet
-        mouth[f'{sid}.{n}'] = [''.join(str(int(round(a * 9))) for a in o), ''.join(str(int(a)) for a in form)]; table[f'{sid}.{n}'] = [f.name, round(len(x) / SR, 2)]
+        mouth[f'{sid}.{n}'] = [''.join(str(int(round(a * 9))) for a in o), ''.join(str(int(a)) for a in form)]; table[f'{sid}.{n}'] = [f.name if own else f'../threeDays/{f.name}', round(len(x) / SR, 2)]
 json.dump(table, open(OUT / 'lines.json', 'w'), separators=(',', ':')); json.dump(mouth, open(OUT / 'mouth.json', 'w'), separators=(',', ':')); keep = {a for a, _ in table.values()}; [os.remove(p) for p in OUT.glob('*.mp3') if p.name not in keep]
 print(len(table), 'lines,', round(sum(s for _, s in table.values())), 'seconds,', bad, 'with other words')

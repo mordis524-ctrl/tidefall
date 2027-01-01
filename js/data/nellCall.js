@@ -3,7 +3,7 @@
 
 // ---------- where she waits: on an old upside-down rowboat beside the road from the pier to Hoist ----------
 // boat = [x, z], turn = where its bow points (0 = +z), seat = where her hips are: meters from the middle of the boat, and how high over the ground. face = where she looks: at whoever comes up the road
-export const PLACE = { zone: 'newBellwake', boat: { file: 'assets/models/blender/shore/upturned_boat.glb', at: [-62.5, 174.4], turn: 1.42, box: [2.5, 3.5], top: .85 }, face: 2.62, seat: .70, sit: [-62.05, 173.55], step: [-61.7, 172.3] };
+export const PLACE = { zone: 'newBellwake', boat: { file: 'assets/models/blender/shore/upturned_boat.glb', at: [-62.5, 174.4], turn: 1.42, box: [2.5, 3.5], top: .85 }, face: 2.62, seat: .70, sit: [-62.05, 173.55], real: { at: [-62.175, 173.767], seat: .61 } /* with the recorded motion (switch `benchSit`) she really sits on the planks: 25 cm farther back, where they are 50 cm high */, step: [-61.7, 172.3] };
 export const NAME = 'Nolan';          // in the demo everybody plays Nolan (the owner, Dec 30): no name to type, no character maker
 
 // ---------- the lines. The owner's, locked in on Dec 30, letter for letter. Nobody changes one without his yes ----------
@@ -27,7 +27,7 @@ export const DONE = 'soul.nell';          // remembered in hero.story.done
 
 // ---------- the flame over the head of a soul who can join ----------
 export const FLAME = { up: .66, size: .52, bob: .05, light: 1.7, glow: '#39b4ff' };
-export const JOINS = { wait: .35, rise: .8, go: .55, fly: 1.15, pop: .5 };          // seconds: she gets up, turns into light, flies to him, and then the pop-up
+export const JOINS = { wait: .35, rise: .8, stands: 1.6 /* the same with the recorded motion, switch `benchSit` */, go: .55, fly: 1.15, pop: .5 };          // seconds: she gets up, turns into light, flies to him, and then the pop-up
 
 // ---------- the buttons. L1 and left on the cross were free, so no old button moves ----------
 export const BUTTONS = { pad: { l1: 'soulUlt', left: 'soulHeal' }, keys: { Digit4: 'soulUlt', Digit3: 'soulHeal' }, actions: [['soulUlt', 'Nell: Tidal Surge'], ['soulHeal', 'Nell: Healing Wave']] };

@@ -1,14 +1,45 @@
-# The big rock crab (first boss, the cove on Nolan's island)
-**State, Dec 30, 2026: the body is done and lies in the project. Nothing in the game loads it yet. The fight is the next job, the plan has the owner's yes (Dec 30, 10:37 pm).** Best with Opus 5.6, high.
+# The crab fight on Nolan's island (switch `rockCrab`, its own link only)
+**State, Jan 1, 2027: built, waits for the owner's test.** From the fire by the lighthouse down to the raft beach, before sunrise, with the big rock crab at its end. Only the fight: no talking, no rain, nothing saved. The place is the **raft beach**, no longer the cove, and Minnow doesn't fight or throw anything.
+**In one sentence:** the boulder beside the raft stands up, and one only really hurts him in the crack on his back while his own claw holds him in the sand.
 
-**In one sentence:** the boulder one has walked past for days, and one only really hurts him from behind while Minnow keeps him looking at her.
+**To play, the whole way:** https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&new=rockCrab&fps
+**Only the beach:** https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&new=rockCrab&fps&crab=beach   **Only the big one:** https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&new=rockCrab&fps&crab=big
+When he is beaten: "Fight him again" at the raft.
+
+## What is where
+| What | Where |
+|---|---|
+| Every number, place, word and color | js/data/rockCrab.js |
+| The way, the stages, losing, the two short films | js/evershore/crabFight/index.js |
+| How the small ones think | js/evershore/crabFight/crabs.js |
+| The big one: moves, openings, stones, his end | js/boss/rockCrab.js |
+| Signs that teach, with the player's own button | js/evershore/crabFight/signs.js, css/crabFight.css |
+| Minnow close behind him | js/evershore/crabFight/kid.js |
+| The hour, from dark to sunrise | js/evershore/crabFight/light.js |
+| The raft, whole and broken | js/evershore/crabFight/raft.js |
+| His warnings: slabs that break open, orange light in the cracks | `rock` in js/data/bossSigns.js, art 5 in js/fx/bossSigns.js |
+| By script | tools/open/crabFight.mjs (steps at its top, `bot:seconds,skill` plays by itself) |
+
+## For whoever builds day two around it
+`createCrabFight(...)` in js/land/northland/index.js gives back: `start('way' | 'beach' | 'big')`, `onEnd` (the sea has him, the sun is up), `kid`, `light`, `raft`, `sign`, `at` (way, ready, rise, big, fall, after). Today it stands alone: with the switch on there is no boat, no quest and no day one. **The switch must not be turned on in the demo before that.** `&crab=` and "Fight him again" go then. With the switch on, the half raft isn't drawn by js/land/northland/pieces.js, and the sea chest and two crab traps lie a few meters to the side (js/data/land/northland/camp.js).
+
+## The fight
+- **Small ones:** three sizes of Halfstorm's beach crab, 17 on the way in six groups, 6 on the beach pulling at the raft. Claw up (a light grows, a white flash), slam, stuck for a moment. **The very first blow takes 1.9 s, and the sign "Dodge" stays until the player has dodged once.** No red shapes, as for every ordinary creature.
+- **Big one, 3,000 health:** blows from the front do 35%. **Slam:** stuck for 2.5 s, run around him, the crack takes 1.7 times (2.0, 2.4 in later phases). **Snap:** quick, small. **Rush:** sideways to his own right; if he hits nobody he is dizzy for 2.7 s, every side open. **Rock:** nothing hurts him, then he bursts open (ring of 5.3 m, a jump clears it) and is dizzy. At two thirds and one third a stone breaks off; from then on two rushes may follow each other.
+- His blows take a share of the hero's full life (12 to 20%), so he is as easy at any level. Lost to him: again at the top of the beach, without the film. Lost on the way: again at the last group. One potion lies there before he wakes.
+- **His end:** he staggers to the raft, sits down on it, it breaks in two, the other crabs run into the water, the tide takes him, the sun comes up.
+
+## Checked by script
+The whole way down to the end (a bot that dodges every second blow: 157 s, never under 78% life), losing on the way and to him, all moves and phases from behind the hero, both films, "Fight him again". **Built too late: 0,** and 245 programs before and after the whole fight. Day one (`threeDays`), the island without the switch and Halfstorm load as before.
+**Score: 9** (fight, entrance, end), small crabs 8.7. **Not checked:** a person, a controller, real FPS, the sounds (they are the Lighthouse Crab's). **Maybe too easy:** `hp`, `hurt` and `rest` in js/data/rockCrab.js.
+**Weak:** the small ones have only one blow; Minnow's run is a bit sporty (docs/MINNOW.md); nobody under his feet is pushed away while he turns.
 
 ## The body
 - **File:** assets/models/blender/bosses/rockcrab.glb (1.4 MB, 24,129 triangles, 46 bones, one mesh, one picture). 5.9 m wide, 3.6 m tall. Already in meters, faces +z.
 - **Made by:** tools/atelier/rockcrab/ (build.py says how; then tools/atelier/glassmaw/shrink.mjs). Original: branch `originals`, bosses/rockcrab/.
 - **The owner's wish:** no round soft spot low on his back end. Never bring it back. Instead a jagged crack high across the back of the shell, soft blue inside.
 - **Two stones break off:** bones `chunk1` (below the crack, first) and `chunk2` (above it). No clip moves them. The game shrinks the bone to almost 0 and throws a stone of its own. After both, the wound is wide open.
-- **Score: 9** in the browser from 8 m. Not seen yet: the game's own light and toon paint.
+- **Score: 9** in the browser from 8 m. In the game's own light and paint since Jan 1, 2027: still 9.
 
 ## Clips (seconds)
 | Clip | Length | What |
@@ -24,10 +55,3 @@
 | fall | 3.4 | the end, he sits down in the sand at 1.35. Then the tide drags him out (the game moves him) |
 
 **He goes down into the ground** in fold, folded, rise and slam. The sand must hide it, so he only folds on flat ground, with a burst of sand.
-
-## The fight (to build)
-- Claw slam, sideways rush, rock fold. Minnow throws stones: he turns to her, and she makes him open up when he is folded.
-- At two thirds and one third of his health: `crack`, a stone flies off, the wound takes more damage.
-- Easy, level 1 or 2. He can't leave the cove: the arch is 5.6 m wide.
-- **Only Minnow's approved lines,** they are in the story document (private, never copied into this project). As text, no voice yet.
-- Its own switch, off, and one test link. Day three hooks it in when that day is built (docs/NORTHLAND.md, "Step 3").
