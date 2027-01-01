@@ -14,6 +14,8 @@ from scipy.spatial.transform import Rotation as Q
 HERE = Path(__file__).resolve().parent; REPO = HERE.parents[1]; sys.path.insert(0, str(HERE))
 from retarget_mixamo import read_fbx, Body, arc, unit, frame, soften, smooth
 from hands import fingers, arms_out, tips_up
+from seats import Dressed, feet_up, raise_seat
+from villager import packed, plain
 FPS = 30; FINGERS = ('Thumb', 'Index', 'Middle', 'Ring', 'Pinky'); SIDES = ('Left', 'Right')
 
 def read_own(path, body):
@@ -44,7 +46,7 @@ def read_moves(path, body):
 def tips(B, s, f):
     """where the three joints of a finger and its tip are, at rest"""
     a = [B.P[f'{s}Hand{f}{i}'] for i in (1, 2, 3)]; v = B.V[B.main == f'{s}Hand{f}3']; way = unit(a[2] - a[1]); far = (v - a[2]) @ way
-    return a + [v[far > np.quantile(far, .85)].mean(0) if len(v) > 4 else a[2] + way * .02]
+    return a + [v[far >= np.quantile(far, .85)].mean(0) if len(v) > 4 else a[2] + way * .02]
 
 def match(B, rest, src=None):
     """C: his bones turned to point as the motion's rest pose does"""
@@ -105,7 +107,7 @@ def put(B, source, opt):
             P = B.places(W, hips[f])
             for s in SIDES: leg_to(B, W, P, s, ankle[s][f], turn['Hips'][f] @ [0, 0, 1.])
         poses.append((W, hips[f].copy()))
-    low = np.array([B.skin(W, B.places(W, h))[:, 1].min() for W, h in poses[::3]]); low = np.interp(np.arange(N), np.arange(0, N, 3), low)
+    low = np.array([B.low(W, h) for W, h in poses[::3]]); low = np.interp(np.arange(N), np.arange(0, N, 3), low)
     if opt.get('floor'):          # knees or back on the floor: nothing sinks in, nothing floats
         up = soften(-low[:, None], 3.); poses = [(W, h + [0, up[i, 0], 0]) for i, (W, h) in enumerate(poses)]
     print('   size %.3f, hips lowered %.3f, lowest skin %.3f to %.3f%s' % (k, drop.max(), low.min(), low.max(), ' (corrected)' if opt.get('floor') else '')); return poses
@@ -130,7 +132,7 @@ def join(B, clips, name, opt):
         names = ['Head', 'LeftArm', 'RightArm', 'LeftLeg', 'RightLeg']; A, Z = B.places(*mine[edge]), B.places(*goal); a, z = (np.stack([P[n] - P['Hips'] for n in names]) for P in (A, Z)); yaw = np.arctan2((a[:, 2] * z[:, 0] - a[:, 0] * z[:, 2]).sum(), (a[:, 0] * z[:, 0] + a[:, 2] * z[:, 2]).sum())
     mine = [turned(p, yaw, 0) for p in mine]; d = (spot(goal) - spot(mine[edge])) * [1, 0, 1]; mine = [(W, h + d) for W, h in mine]; n = int(round(sec * FPS)); ks = [float(smooth(i / n)) for i in range(1, n)]
     way = [between(B, mine[-1], goal, k, J.get('lift', 0)) for k in ks] + [goal] if edge else [goal] + [between(B, goal, mine[0], k, 0, opt.get('floor')) for k in ks]
-    low = np.array([B.skin(W, B.places(W, h))[:, 1].min() for W, h in way]); print('  ', name, 'joined with', other, 'turned %.0f degrees, lowest skin on the way %.3f' % (np.degrees(yaw), low.min()))
+    low = np.array([B.low(W, h) for W, h in way]); print('  ', name, 'joined with', other, 'turned %.0f degrees, lowest skin on the way %.3f' % (np.degrees(yaw), low.min()))
     if opt.get('floor'): up = soften(-low[:, None], 1.); way = [(W, h + [0, up[i, 0], 0]) for i, (W, h) in enumerate(way)]
     clips[name] = mine + way if edge else way + mine
 
@@ -150,6 +152,7 @@ def cut_ends(clips, info):          # "last": the second where a clip stops, whe
     for n in clips:
         if 'last' in info[n]: clips[n] = clips[n][:int(round(info[n]['last'] * FPS)) + 1]
 def finish_one(B, name, poses, opt):
+    if not opt.get('floor') and not opt.get('lying'): feet_up(B, name, poses)
     fingers(B, name, poses)
     if opt.get('hands'): arms_out(B, name, poses)
     tips_up(B, name, poses); return name, poses
@@ -189,7 +192,9 @@ def write(B, body, clips, out):
 
 def body_of(moves): return REPO / json.load(open(HERE / 'motions_bodies.json'))[Path(moves).stem]
 def main(folder, body, out, only=None):
-    B = Body(body); clips = {}; info = json.load(open(HERE / 'motions.json'))
+    who = json.load(open(HERE / 'motions_people.json')).get(Path(body).stem, {})          # villagers: which pieces count as body, how high their seats are
+    if packed(body): import tempfile; file = os.path.join(tempfile.mkdtemp(), Path(body).name); plain(body, file, who.get('wear')); body = file
+    B = Dressed(body); clips = {}; info = json.load(open(HERE / 'motions.json'))
     if str(folder).endswith('.glb'):          # from a person who has them already
         own = Path(body).resolve() == body_of(folder).resolve()
         for name, source in read_moves(folder, body_of(folder)).items():
@@ -197,7 +202,9 @@ def main(folder, body, out, only=None):
             print(name); clips[name] = [({n: source[0][n][i] @ B.R[n] if n in source[0] else None for n in B.order}, source[1]['Hips'][i]) for i in range(len(source[1]['Hips']))] if own else put(B, source, {**info[name], 'stay': False, 'spread': 1})
             for W, _ in clips[name]:
                 for n in B.order: W[n] = W[B.parent[n]] @ B.R[B.parent[n]].T @ B.R[n] if W[n] is None else W[n]
-        cut_ends(clips, info); finish(B, clips, info); write(B, body, clips, out); return B, clips
+        cut_ends(clips, info)
+        if who.get('seat') and 'SitIdle' in clips: raise_seat(B, clips, who['seat'])
+        finish(B, clips, info); write(B, body, clips, out); return B, clips
     files = {re.sub(r'^[0-9a-f]{8}-', '', f.stem).replace(' ', '_'): f for f in Path(folder).glob('*.fbx')}
     for name, opt in info.items():
         if only and name not in only.split(','): continue

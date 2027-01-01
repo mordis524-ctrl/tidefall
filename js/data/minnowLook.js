@@ -8,5 +8,8 @@ export const MINNOW_BRACELET = true;          // the shells on her left wrist: a
 export const MINNOW_MOVES = {
   stand: { clip: 'idle', loop: true }, walk: { clip: 'walk', loop: true, walks: .88 }, run: { clip: 'run', loop: true, walks: 4.38 }, talk: { clip: 'talk', loop: true, talk: true }, wave: { clip: 'wave', then: 'stand', mood: 'happy' },
   sitDown: { clip: 'sitdown', then: 'sit' }, sit: { clip: 'sitidle', loop: true }, standUp: { clip: 'standup', then: 'stand' }, sleep: { clip: 'sleep', loop: true, asleep: true },
+  // the Mixamo motions she didn't have (getting up from the ground is left out: lying on her back her dress falls open) (Jan 1, 2027, docs/MOTIONS.md): a file of their own, fetched the first time one of them is wanted. `await her.more()` behind the loading screen fetches it before
+  kneelDown: { clip: 'KneelDown', more: true, then: 'kneel' }, kneel: { clip: 'KneelIdle', more: true, loop: true }, pickUp: { clip: 'PickUp', more: true }, terrified: { clip: 'Terrified', more: true, mood: 'surprised' }, walkBack: { clip: 'WalkBack', more: true, loop: true, walks: .93 },
 };
+export const MINNOW_MORE = 'assets/films/motions/minnow.glb';
 export const MINNOW_SEAT = .37;          // how high the seat is that her sitting was made for (meters)

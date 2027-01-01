@@ -1,0 +1,5 @@
+{
+  "townsman2": { "wear": ["body", "arms", "sleeves", "boots", "belt"], "seat": 0.5 },
+  "townswoman": { "wear": ["body", "arms", "boots", "shirtIn", "skirt", "stockings", "apron"], "seat": 0.5 },
+  "wendell": { "wear": ["body", "sweater", "vest", "arms", "trousers", "boots", "belt"], "seat": 0.5 }
+}

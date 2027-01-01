@@ -30,4 +30,15 @@ export const POSES = {
   tumble(b, B, t, k) { arm(b, B, 'r', 130 + 20 * S(t * 13), 40, 20, k); arm(b, B, 'l', 120 - 20 * S(t * 13), 44, 20, k); for (const i of [0, 1]) { b(B.legs[i], 1, 0, 0, (-34 + 26 * S(t * 11 + i * 3)) * D * k); b(B.arms[i + 4], 1, 0, 0, 40 * D * k); } },
   duck(b, B, t, k) { b(B.chest, 1, 0, 0, 30 * D * k); arm(b, B, 'r', 60, 30, 100, k); arm(b, B, 'l', 60, 30, 100, k); b(B.head, 1, 0, 0, 22 * D * k); },
 };
+// SEATED, with the Mixamo motions (switch `townMotions`): legs, hips and back come from the clip SitIdle, these only move arms and head on top of it. Same names as above, js/town/bodies.js picks.
+export const LAP = {
+  sit() {},
+  // forearms on the table, and now and then the right hand goes to his mouth
+  eat(b, B, t, k) { const u = Math.max(0, S(t * .9)) ** 3, v = 1 - u; b.aim(B.arms[0], B.arms[2], .22, -.84, .5, k); b.aim(B.arms[2], B.arms[6], -.34, .16, .93, k); b.aim(B.arms[1], B.arms[3], -.22 - .1 * u, -.84 + .2 * u, .5 + .1 * u, k); b.aim(B.arms[3], B.arms[7], .34 * v + .42 * u, .16 * v + .86 * u, .93 * v + .1 * u, k); b(B.head, 1, 0, 0, (8 - 4 * u) * D * k); },
+// both hands over his lap with the net between them: the left one holds, the right one pulls the needle through, up and out
+  mend(b, B, t, k) { const u = .5 + .5 * S(t * 2.6); b.aim(B.arms[0], B.arms[2], .2, -.88, .36, k); b.aim(B.arms[2], B.arms[6], -.3, .06, .92, k); b.aim(B.arms[1], B.arms[3], -.2 - .12 * u, -.88, .36, k); b.aim(B.arms[3], B.arms[7], .32 - .5 * u, .1 + .3 * u, .9, k); b(B.neck, 1, 0, 0, 8 * D * k); b(B.head, 1, 0, 0, 14 * D * k); },
+  slump(b, B, t, k) { b(B.neck, 1, 0, 0, 16 * D * k); b(B.head, 1, 0, 0, 20 * D * k); },
+  // somebody who talks while he sits: small nods, and the right hand leaves the knee now and then
+  tell(b, B, t, k) { const u = Math.max(0, S(t * 1.15)) ** 2 * k; b.aim(B.arms[1], B.arms[3], -.3, -.84, .46, u); b.aim(B.arms[3], B.arms[7], -.02, .3 + .12 * S(t * 4), .95, u); b(B.head, 1, 0, 0, (2.5 * S(t * 2.3) + 1.5 * S(t * 3.7)) * D * k); },
+};
 export const SITS = new Set(['sit', 'eat', 'mend', 'slump']);

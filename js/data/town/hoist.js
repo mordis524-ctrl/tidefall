@@ -1,4 +1,5 @@
 // WHO LIVES IN HOIST, where they are at every hour, and how they talk in passing. Pure data for js/town/town.js; their stories: js/data/quests/hoist/. Grown-ups have the owner's townsman or townswoman (FOLK in js/data/packPeople.js, switch `newFolk`, finds it by `look` and `set`); the children still have the old bodies.
+// swing: -1 or 1 on a seat at a table = he sits down from its side and swings his legs under (js/town/seating.js). A seat without it needs half a meter free before it.
 // A PLACE { at, face, pose (js/town/poses.js), seat: [x, z] + y = how high the seat is (stool .5, bar stool .8, bench .5), room: inside which house, home: his own door (he goes in) }
 // A PERSON { id, name, job, look, set, manner (how they talk about you: js/data/fame.js), voice, color, day: [[from which hour, place], ...], lines }
 import { NEW } from '../newLooks.js';   // DEMO: nobody found him, he came on a boat of his own (js/data/quests/hoist/demo.js)
@@ -22,7 +23,9 @@ export const PLACES = {
   top: p(-14, 55.4, 0), topEast: p(24, 55.6, 0), topWest: p(-44, 56, 0), washing: p(41, 41.6, 170, { pose: 'plane' }), washing2: p(-52, 57, 180), sweepTavern: p(-21.5, 38.2, 0, { pose: 'sweep' }), sweepTop: p(-30, 56.2, 40, { pose: 'sweep' }), marketWest: p(-30, 37, 90), marketMid: p(2, 40, 40), marketMid2: p(5, 40.6, -110), marketEast: p(48, 41, -60), quayMid: p(-2, 25, 30), quayMid2: p(1.6, 25.6, -120), quayEast: p(40, 24, -40),
   yard: p(-86, 20.2, 90, { pose: 'plane' }), yardLook: p(-72, 19, 0, { pose: 'think' }), anvil: forge(1.4, 1.35, 180, { pose: 'hammer' }), coals: forge(2.3, -.5, 180), forgeSit: forge(SEAT[0], SEAT[1] + .75, 0, { pose: 'slump', seat: forge(SEAT[0], SEAT[1], 0).at, y: .5 }), forgeFront: forge(1.4, 3.6, 0),
   bar: inn(-5, -3.2, 0), bar2: inn(-3.6, -1.2, 20), hearth: inn(4.4, -.6, 70), armchair: stool(5.2, -1.9, 65, 'sit', -.8), stage: inn(2.4, -2.5, 0, { pose: 'play' }), stage2: inn(4.3, -2.5, -8, { pose: 'play' }), floor: inn(-.2, -.4, 60, { pose: 'dance' }), floor2: inn(.9, -1, -120, { pose: 'dance' }), door: inn(-1.9, 3.9, 160), rope: inn(-.4, -3.6, 180),
-  long1: stool(1.8, .3, 0), long2: stool(2.9, .3, 0), long3: stool(4, .3, 0), long4: stool(1.9, 2.12, 180), long5: stool(3, 2.12, 180), long6: stool(4.1, 2.12, 180), stoolA: { ...stool(-6.6, -1.45, 180, 'sit', -.6), y: .8 }, stoolB: { ...stool(-5.4, -1.45, 180, 'sit', -.6), y: .8 }, roundA: stool(-5.12, 3.48, 197, 'eat'), roundB: stool(-6.28, 2.32, 90, 'eat'),
+  long1: { ...stool(1.8, .3, 0), swing: -1 }, long2: { ...stool(2.9, .3, 0), swing: -1 }, long3: { ...stool(4, .3, 0), swing: -1 }, long4: { ...stool(1.9, 2.12, 180), swing: -1 }, long5: { ...stool(3, 2.12, 180), swing: -1 }, long6: { ...stool(4.1, 2.12, 180), swing: -1 }, stoolA: { ...stool(-6.6, -1.45, 180, 'sit', -.6), y: .8, swing: 1 }, stoolB: { ...stool(-5.4, -1.45, 180, 'sit', -.6), y: .8, swing: 1 }, roundA: { ...stool(-5.12, 3.48, 197, 'eat'), swing: 1 }, roundB: { ...stool(-6.28, 2.32, 90, 'eat'), swing: 1 },
+  // where somebody goes who gets up for a moment (DETOURS in js/data/townMotions.js)
+  barAsk: inn(-3.3, -1.35, 180), hearthWarm: inn(5.9, .15, 75), lookSea: p(-.5, 17.9, 0), lookWest: p(-40, 17.9, 0), lookMarket: p(-36, 33.6, 0), lookEast: p(36.5, 33.6, 0), lookTop: p(-4.5, 52.8, 0),
   counter: shop(1.2, -1.66, 0, { tight: true }), inShop: shop(-1, .2, 160),
   ...Object.fromEntries(HOMES_AT.map(h => ['home:' + h.id, home(h.id)])),
 };
@@ -66,7 +69,7 @@ export const PEOPLE = [
   { id: 'theo', name: 'Theo', job: 'Six', look: 'youngman', set: 2, size: .54, head: 1.42, child: true, quick: 1.45, manner: 'kid', color: '#5f7a3a', voice: V(372, .3, 8, .76, .16, 'soft', .14), day: [[20.8, 'home:u10'], [7.5, 'kids']], lines: ['I have a rock. You can’t have it. You can look at it.'] },
 ];
 export const TOWN = {
-  id: 'hoist', start: 16, arrive: 'hoist.gate' /* the street only opens to you after the fight on the beach */, places: PLACES, people: PEOPLE,
+  id: 'hoist', motions: true /* js/data/townMotions.js */, start: 16, arrive: 'hoist.gate' /* the street only opens to you after the fight on the beach */, places: PLACES, people: PEOPLE,
   kids: { around: [at(6, 41), at(-24, 38.6), at(28, 39.6), at(0, 24)], ids: ['benny', 'josie', 'theo'] },                       // where they play when they aren't after the hero
   sits: [{ at: at(3, 19.4), y: Q }, { at: at(-44, 19.6), y: Q }, { at: at(-40, 35.4), y: M }, { at: at(40, 35.3), y: M }, { at: at(-8, 54.3), y: U }, { at: at(31, 54.3), y: U }],   // benches: sit down and wait
   street: { up: 21, down: 6, ready: 20.6, crew: ['ike', 'clyde', 'cal', 'rosa'] },
