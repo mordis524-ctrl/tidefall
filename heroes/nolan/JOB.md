@@ -1,4 +1,9 @@
-# Nolan, the main hero (Dec 28, 2026)
+# Nolan, the main hero
+
+## LOCKED IN (Jan 1, 2027): `nolan_meshy_locked.glb` is the new Nolan
+The owner's Meshy model "Young Adventurer in Blue Vest" (task 01a2d252-81db-7723-b948-9d9e02197406), untouched, 809,074 triangles. Picture: `nolan_meshy_locked.png`.
+Build the next game Nolan from this file. Everything below is the history of the earlier one, its files stay.
+
 
 **His look was locked in by the owner on Dec 28, night. Use these two pictures:**
 - `nolan_v2_front.png` and `nolan_v2_back.png`: new hair and face, big collar, clean coat (ChatGPT, from Meshy's agent picture).
