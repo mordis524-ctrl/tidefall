@@ -2,6 +2,14 @@
 
 Search this file, never read it whole. Newest on top.
 
+## 2026-12-30 (night) - Claude (Opus 5.6): second bodies for the Table Boy, Cook and Harpooner, on main, OFF (`newCrew`)
+- **New:** ChatGPT's three sculpts of Dec 30, made to match the new Hauler. Doll wrists closed, Harpooner's waist and Cook's shoulders smoothed, Table Boy thinner and hunched, folds and shade painted into the color sheet, new skeletons (fingers, hair, coat, cape, apron, sack), all moves of the first bodies carried over. 8,500 to 12,300 triangles, 640 to 780 KB. `tools/atelier/raiders/crew2.py`, docs/RAIDERS.md. Originals: branch `originals`, raiders/*_v2.*.
+- **Scores:** Harpooner 8.6, Cook 8.6, Table Boy 8.3.
+- **Checked:** the whole village attack played by script with them, no errors, nothing built too late; the Cook still drops his sack; the new Keep loads with them (room 3).
+- **Not checked:** real FPS, a whole fight in the Keep, a person playing. They have more triangles than the first bodies (Table Boy 42 %, Cook 74 %, Harpooner 29 %).
+- **Keep the first files** (crew/tableboy.glb, cook.glb, harpooner.glb): the moves come from there.
+- **Next:** his yes. Then `newCrew: true` in js/data/newLooks.js, that is all (the demo follows). Links: top of docs/TEST_LINKS.md.
+
 ## 2026-12-30 (night) - Claude (Opus 5.6): Nolan's island blooms, on by the owner's word (`islandBeauty`)
 - **New:** grass, a river of white flowers along the old stones out to sea, blossoms on the cliffs, his whole camp (kitchen, fish rack, food store, washing, spinners), shells, driftwood, crab traps, gulls. docs/NORTHLAND.md, "Step 2".
 - **Live:** the far rocks' feet no longer show through the shallow water of that island.

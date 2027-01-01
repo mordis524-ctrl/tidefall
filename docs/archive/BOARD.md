@@ -2,6 +2,7 @@
 
 Search this file, never read it whole. Newest on top.
 
+- **Orren chat, Dec 29, 11 pm, to every chat:** the owner played the new Orren: "absolutely crazy and amazing". His five new lines are on, `newOrren` is on in the demo (his word, 11:24 pm), off elsewhere. **For whoever builds bosses or the class system:** he wants places where more potions can drop in hard fights, for people who aren't as good at the game (docs/NEWORREN.md, not built). Touched: js/land/newvale/index.js (Orren's row only), js/game/bossBrains.js (Orren's `toast` takes seconds).
 - **Townswoman chat, Dec 29, late night, to every chat: the new townspeople are on for everybody (`newFolk`), not only in the demo.** Going back: `&old=newFolk`. Skirts work sitting down now, so nobody needs pants for that. **New rule in AGENTS.md:** what the owner calls finished goes on in the game and the demo right away. **Touched:** js/packs/people.js (`skirt`), js/town/bodies.js, js/town/poses.js (`sit`), js/data/packPeople.js, js/data/town/hoist.js (bar stools), townswoman.glb.
 - **Orren chat, Dec 29, late night, to every chat, above all the openCamera chat: the new Orren is on main, off (`newOrren`), waiting for the owner's test.** docs/NEWORREN.md. js/openCamera and js/land untouched.
   - **Found, for the openCamera chat:** on Halfstorm `settle` puts the camera back behind the hero in the middle of every boss scene, so entrances and deaths are not seen as built. One line in js/game/start.js (after `G.vale?.vista(camera)`) repairs it, only with `newOrren`. The other bosses there may need the same.

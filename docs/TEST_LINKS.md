@@ -3,7 +3,15 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 
 The live game asks for the password first.
 
-## The opening film in the game (Dec 31, near midnight), newest
+## The fire island (Jan 1, 2027, night), newest
+Switch `fireIsland`, off for everybody. Shape and look, no creatures, people or story yet. docs/FIREISLAND.md.
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **Start at the sea.** Ride up or take the long way around the pillar, then walk down into the volcano, fix the elevator at the bottom, ride up | https://mordis524-ctrl.github.io/tidefall/?play&zone=fireFoot&lvl=1&new=fireIsland,nearAll,packHits,lowBlade&fps | 1. Does it feel high enough? 2. Is the way up too long? 3. The way down into the volcano: fun or too long? 4. Does lava hurt enough? 5. Is it "not all red"? 6. Did you find the four hidden places? 7. FPS in the first town and at the rim? | Shape 9, look 8.5 | |
+| The same, already on top | https://mordis524-ctrl.github.io/tidefall/?play&zone=fireIsland&lvl=1&new=fireIsland,nearAll,packHits,lowBlade&fps | | | |
+| Photo mode | https://mordis524-ctrl.github.io/tidefall/?photo&zone=fireIsland | | | |
+
+## The opening film in the game (Dec 31, near midnight)
 **On in the demo since Jan 1, 12:31 am, his yes.** Switch `openingFilm`. The painted film with music, between New Hero and Nolan's island.
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|

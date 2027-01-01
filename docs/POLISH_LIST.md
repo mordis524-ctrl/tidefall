@@ -82,6 +82,8 @@ Scores are from a scorer who had not seen the builder's score, from still pictur
 
 ## Not in the game yet (test links), closest first
 
+- **The fire island (builder's own score, Jan 1: shape 9, look 8.5; switch `fireIsland`, off):** the great wave shows its facets from close by; the walls of the volcano are long and alike; the hike up the pillar needs more to look at; the towns are the village kit with shut doors; no sounds of its own.
+
 | What | Score | First fix | Link |
 |---|---|---|---|
 | Finding your hero in a big crowd (new=heroMark) | 6.5 (two tries) | Another line color on lava and yellow floors, more light on dark heroes, bigger from far away, numbers and bars calmer at head height | any big fight with new=heroMark |
