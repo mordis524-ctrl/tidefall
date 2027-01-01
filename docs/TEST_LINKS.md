@@ -3,6 +3,12 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 
 The live game asks for the password first.
 
+## One big test of the demo (Jan 1, 2027, 11:29 am), newest
+On for everybody by his word: `bossSigns`, `quietFoes`, `blueSpark`, `newChests`. The links further down that add them still work.
+| What | Link | His notes |
+|---|---|---|
+| **The whole demo** | https://mordis524-ctrl.github.io/tidefall/?evershore&fps | |
+
 ## Warnings that fit the boss, no red for ordinary creatures, blue sparkles instead of the star (Jan 1, 2027, noon), newest
 Three switches, off for everybody: `bossSigns`, `quietFoes`, `blueSpark`. A yes for one of them = a line in `ASKED`, js/data/evershore.js.
 | What | Link | Questions | Claude's score | His answer |
