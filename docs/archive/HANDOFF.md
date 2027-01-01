@@ -2,6 +2,42 @@
 
 Search this file, never read it whole. Newest on top.
 
+## 2026-12-31 (night) - Claude (Opus 5.6): memories to find, on main, on in the demo since his go (`memories`)
+- **New:** three golden drops in the Drowned Keep that buy Nell's upgrades: the Captain's, one under the altar, the Tollkeeper's. The first one is explained, with a button to the Souls page. docs/MEMORIES.md.
+- **The owner, 6:56 to 7:14 pm:** characters were getting strong far too fast. 3 in the demo instead of 9, 6 in the first set of islands instead of 15, none before one has used Nell's powers.
+- **Shared files:** one line each in js/game/start.js and js/openCamera/index.js.
+- **Checked by script:** all three, the pop-up, the board, nothing twice, switch off as before, no effect built in play. **Not checked:** sounds by ear, real FPS, a controller, ad blockers.
+- **Weak:** the Captain's loot lies right beside the drop, it's busy there. Score 8.8.
+- **Next:** his test (docs/TEST_LINKS.md, top). On his yes: `memories: true` in js/data/newLooks.js. Later, a talk about every fight and secret (docs/NEXT_PLAN.md).
+
+## 2026-12-31 (7 pm) - Claude (Opus 5.6): the demo without the island story, two lines changed
+- **The owner:** no Minnow and no island story in the demo. Day one is thought through again from zero for the launch. Wendell stays in the village to talk to.
+- **Changed:** Patty and Trudy no longer say Wendell found him, in the demo only (js/data/quests/hoist/demo.js). Checked in the game: demo new, full story as before.
+- **Next:** his answers to the list in docs/EVERSHORE.md "No island story in the demo", first of all his yes to `tessSword`.
+
+## 2026-12-31 (night) - Claude (Opus 5.6): a second, longer film of the fishing, `&film=long` (`threeDays` stays OFF). He picks one of the two
+- **Two chats built the same scene in the same hour.** The short one (8 s, entry below) plays as before, nothing of it is changed. This one only with `&film=long`.
+- **New:** 15 seconds, nine cameras. He has the rod in his hands, casts, waits, fights the fish, catches it, holds it over his head, the crab jumps and takes it. His eyes, lids, mouth, brows and fingers move. docs/FILMS.md. 0 Meshy credits.
+- **Checked by script:** picture by picture, dyed colors, skipping, the whole day, ad blockers, built late 0; after the merge both films once more. **Not checked:** real FPS, sounds by ear, a person.
+- **My score, alone: 8.8.** Weak: the fish is a simple shape, the crab's claw doesn't close on it.
+- **For the short one:** its float sits at `land.water`, but the open sea lies at height 0, so it is under water.
+- **Next:** his pick (docs/TEST_LINKS.md), then the other film goes. Then Minnow the same way.
+
+## 2026-12-31 (evening) - Claude (Opus 5.6): the fishing scene of day one, made in Blender, on main, still OFF (`threeDays`)
+- **The owner, 5:50 pm:** the Meshy motion looked terrible, do it in Blender, and look at the scene first. So: one move of 7.9 seconds by hand, both hands on the pole, the fish in his arms, the crab jumps for it. No credits. docs/NORTHLAND.md "The fishing is DONE in a new way".
+- **New files:** js/evershore/dayOne/acting.js, assets/models/open/nolan_fishing.json, tools/blender-heroes/film/fishing.py, tools/evershore/filmBody.mjs. Changed: `fishing()` in index.js, the rod in things.js, two places in story.js.
+- **Checked by script and picture:** the whole scene, skipping it, the chase after it, the switch off, no errors. **Not checked:** a person, the sounds by ear, real FPS.
+- **Weak:** his eyes and face don't move (the film body could do that later).
+- **My score:** 9, from pictures.
+- **Next:** his test (docs/TEST_LINKS.md, "Day one"). If he likes it, the other stiff moments of day one the same way: barrel, taking the sword, sitting by the fire, and a new skeleton for Minnow.
+
+## 2026-12-31 (evening) - Claude (Opus 5.6): the film body for the fishing scene, on main, not used by any scene yet (`threeDays` stays OFF)
+- **New:** a copy of Nolan for films: moving eyes, lids, brows, mouth, every finger, handles for hands, feet, hips, spine and head in Blender. docs/FILMS.md. The rod comes out of its stand, and both hands really close around it.
+- **Camera: decided, it stays at 8 m.** docs/CAST_LOOK.md. Don't ask again.
+- **Checked by eye in the game:** all expressions, two old Meshy moves on him, the grip. **Not checked:** speed, ad blockers, his dyed colors on the copy.
+- **Broken:** nothing known. The old fishing film still plays as before.
+- **Next:** he hands over two Meshy motions as files (cast, wait, bite, pull; catch, happy, startled). Then tools/films/fishing.py, a new `fishing()` in js/evershore/dayOne/index.js, frame by frame, one test link and a score.
+
 ## 2026-12-31 (6 pm) - Claude (Opus 5.6): Nell is ON, in the game and the demo (`nellCall`)
 - **The owner's word, 6:01 pm,** after her second test: the big wave hits really well, he sees what is ready, he hears the bells, "seems like a success for me". Before: `&old=nellCall`.
 - **Changed:** only the switch (js/data/newLooks.js, ASKED in js/data/evershore.js) and the notes.

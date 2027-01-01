@@ -50,3 +50,5 @@ export const marble = name => `assets/icons/marble/${name}.webp`;
 
 // the sign on somebody he is locked on to: four corners around him. k = share of his height, least/most = meters
 export const LOCK = { color: '#7ff5e6', ink: '#07122e', k: 1.12, least: 1.7, most: 7, share: .72, pulse: .05, screen: .13 /* never smaller than this share of the picture's height */ };
+// the arrow that hangs over him instead (switch `lockArrow`, js/screens/lockArrow.js). share, bigShare = its height as a share of the picture's, for everybody and for giants · over = meters above his name or level · boss, least = never lower than this (meters) · edge = how far up in the picture it may go (1 = the upper edge) · bob, beat = how it hovers
+export const ARROW = { color: '#3fb4ff', light: '#c8f1ff', deep: '#1a6fe0', ink: '#07122e', share: .075, bigShare: .095, over: .28, boss: 2.6, least: 1.1, edge: .56, bob: .12, beat: 4.2 };

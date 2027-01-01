@@ -14,7 +14,7 @@ export const DEMO = {
 };
 // Which switches it turns on (js/data/newLooks.js). The ones he was asked about have a line of their own: true = in the demo
 export const IN = ['nearAll', 'packHits', 'newBellwake', 'villageRaid', 'hoist', 'hoistPieces', 'newKeep', 'abilityUnlocks', 'mistraluneNear' /* his finer body: he is 15 m tall now */];
-export const ASKED = { newWendell: true /* Jan 1, 1:48 pm */, openingFilm: true /* Jan 1, 12:31 am: "Turn it on" */, bossSigns: true, quietFoes: true, blueSpark: true, newChests: true /* Jan 1, 11:29 am: "turn all of it on ... one big demo" */, newScreens: true, stillWater: true, lowBlade: true, freeSounds: true, keepDress: true, keepCrew: true, tessAtGate: true /* Dec 29, 3:33 pm */, cleanFalls: true /* Dec 29, 5:58 pm */, homeStart: true /* Dec 30, 3:37 pm */,
+export const ASKED = { townMotions: true /* Jan 1, 3:28 pm */, newWendell: true /* Jan 1, 1:48 pm */, openingFilm: true /* Jan 1, 12:31 am: "Turn it on" */, bossSigns: true, quietFoes: true, blueSpark: true, newChests: true /* Jan 1, 11:29 am: "turn all of it on ... one big demo" */, newScreens: true, stillWater: true, lowBlade: true, freeSounds: true, keepDress: true, keepCrew: true, tessAtGate: true /* Dec 29, 3:33 pm */, cleanFalls: true /* Dec 29, 5:58 pm */, homeStart: true /* Dec 30, 3:37 pm */,
   newOrren: true /* Dec 29, 11:24 pm: "put the new Orren in the demo" */,
   newCaptain: true, nolan: true, swordHold: true, softCliffs: true /* Dec 29, 5:41 pm: "turn everything on that we have waiting for approval" */,
   giantSwings: true, castLook: true, newFolk: true /* Dec 29, 11:07 pm: "go on all of those things" */,
@@ -25,7 +25,7 @@ export const ASKED = { newWendell: true /* Jan 1, 1:48 pm */, openingFilm: true 
   newNolan: true /* Jan 1, 12:58 pm: "Turn Nolan on" */,
   newMinnow: true /* Jan 1, 2:49 pm: "100% a yes" */,
   newOrison: true /* Jan 1: his go for the whole job, "turn it on in the game and the demo when he is finished" */,
-  threeDays: false /* day one on Nolan's island: waits for his yes. &new=threeDays */ };          // the owner said yes to all of them, Dec 28 to 30
+  threeDays: true /* Jan 1, 3:24 pm: day one with the new script, his go. Before: &old=threeDays */ };          // the owner said yes to all of them, Dec 28 to 30
 
 // ---------- Nolan's island comes first (switch `homeStart`, on since Dec 30, off with &old=homeStart; code: js/evershore/home.js) ----------
 // place = how it stands among the demo's places while the switch is on. note = the line in the corner. boat = the stand-in at the big beach (meters, x east, z south; deg 0 = its bow points out to sea,

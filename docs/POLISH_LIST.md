@@ -17,6 +17,9 @@ Scores are from a scorer who had not seen the builder's score, from still pictur
 - [ ] **The lettering of the whole game** (the owner, Dec 30, 10:33 pm): "really big and kind of blocky, and it's not the easiest to read", maybe everywhere, the story text too. **Not yet, by his word:** first he plays the demo from start to end and says how it feels. The soul board's skill page is already calmer (css/soulBoard.css): a possible example.
 - [ ] **Nell's nine symbols on the soul board** are drawn stand-ins (7.5). ChatGPT's marbles replace them: "The symbols" in docs/SOUL_BOARD.md.
 
+## Motions of the townspeople (`townMotions`, Jan 1, 8.7)
+- [ ] Turning on the spot beside a box or a stool is a turn with small steps, not a real one. Skirts swing out wide when she bends down. Who mends a net has no net in the hands. In Talk everybody makes the same gesture (one clip): a second talking motion from Mixamo would help most. Somebody on the way through the tavern can brush through a dancer.
+
 ## FUN EXTRAS FOR BEFORE LAUNCH (the owner's word, not in the demo)
 
 - [ ] **The fist rumor** (the owner, Dec 30, 9:46 pm: "a fun little thing before we launch game"). Whoever beats Brasscap with only his fists, before he has Tess's new sword, starts a rumor. Only a few lines on each island, and the story gets bigger every time. The people telling it don't realize they are talking to him. It fits a deed in js/data/fame.js. Lines go to the owner first (docs/WRITING.md).
@@ -25,6 +28,7 @@ Scores are from a scorer who had not seen the builder's score, from still pictur
 
 | What | Score | What holds it back | First fix | Switch |
 |---|---|---|---|---|
+| Day one on Nolan's island (Jan 1, from rows of pictures, Claude alone) | 8.5 | Minnow sits by the fire with her hands in her lap, arms around the knees has no good motion; the recorded motions are short, with still moments between them | A sitting motion for her with the knees up; then his playtest | threeDays |
 | The Warrior's own attacks in the demo (Jan 1, from still pictures, Claude alone) | Q (the slash) 6, his plain hits 7, the spin 7.5, E (the leap) not seen landing, R (the banner) 9 | Q is one small pale sickle, hard to see on bright grass; the plain hits leave almost no trail; next to the new boss warnings they look thin | Q first: a wide, solid arc with a mark in the ground. Wait for the owner's go | - |
 | Warnings of the bosses, creatures without red, blue sparkles (Jan 1) | Mistralune and Captain 9, Orren and Tollkeeper 8.5, sparkles 8.5, creatures 8 | From still pictures; whether one reads a creature's blow without the red shape only he can say | His playtest | bossSigns, quietFoes, blueSpark |
 | The soul fight demo, step 1 (Dec 27) | 8 (Claude alone, from still pictures and a pretend player) | Nell and Wick are stand-ins, small and a little stiff; his three abilities use moves he already has; one ogre with four blows; the Bag opened in the middle of a fight builds 5 shadow paints | Bodies of their own for the two, own moves for Breaker and Late Cut, after the owner's word | soulDemo |
