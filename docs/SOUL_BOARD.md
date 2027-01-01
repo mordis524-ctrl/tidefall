@@ -6,7 +6,7 @@ The Bag's Souls page: the player sees every soul who has joined, picks two to ta
 ## Decided (Dec 30)
 - **Two upgrades in every spot, pick one.** A spot costs 1, 2, 3 memories. A soul can have prices of its own: `costs: [6, 6, 9]` for a gold one, `price: [0, 0, 9]` for one very strong ability (his thought, nobody has it yet).
 - **Memories come out for free, only on his boat,** and he does it himself. The board says so in the panel and asks once before the first memory goes in (`told`). On the boat the other upgrade can also be taken right away.
-- **About 15 memories in the first set of islands** (Halfstorm, Keep, Dandledown, crystal caves), it was 9 before the third row (his yes, Dec 30, 11:42 pm). Claude's split, not decided: 5, 4, 3, 3. That fills one soul, never all of them. Nobody maxes out on the first island.
+- **6 memories in the first set of islands, 3 of them in the demo** (the owner, Dec 31: 15 makes people strong far too fast). docs/MEMORIES.md. Before: **About 15 memories in the first set of islands** (Halfstorm, Keep, Dandledown, crystal caves), it was 9 before the third row (his yes, Dec 30, 11:42 pm). Claude's split, not decided: 5, 4, 3, 3. That fills one soul, never all of them. Nobody maxes out on the first island.
 - **Colors mean something:** green support, blue magic, red attacker, gold a very rare ultimate soul, white protector (Claude's pick). No violet and no status effects for now. The word stands under the name.
 - **Nell's six upgrades:** js/data/soulBoard.js. Every upgrade says what happens in plain words, with the number if there is one.
 
@@ -63,7 +63,7 @@ The Bag's Souls page: the player sees every soul who has joined, picks two to ta
 1. **Done, Dec 31: it is on.** Until Nell can join (3), the page says "No souls yet".
 2. **Done, Dec 31: the old soul orbs are gone too** (`noOldSouls`, his yes). Before: they still dropped and their message still says "Put it on your Soul Altar in town: press O". What lies on an altar keeps its bonus and can't be changed. Switch them off (js/souls/souls.js) only after his yes, **the Nell chat asks him first thing**: their bonuses go too.
 3. **Done, Dec 31, on (`nellCall`), his yes: docs/SOUL_CALL.md.** Nell joins on the road to Hoist, and calling her in a fight. `join(hero.soulBoard, 'nell')`, then `saveNow()`. The fight asks `upgraded(hero.soulBoard, 'nell', 'tide')`, both in js/soulBoard/rules.js.
-4. **Then memories to find:** `hero.soulBoard.memories += 1`.
+4. **Built, Dec 31, off (`memories`), waits for his test: docs/MEMORIES.md.** Three in the Keep.
 5. **His boat:** whoever builds it sets `hero.ownBoat = true` and `G.onOwnBoat = () => is he standing on it`.
 6. **Open with him:** who the souls of the first set are (not too many), the powers and upgrades of the Tollkeeper, Mistralune and Orren (examples now).
 **Keep room for, don't build:** souls that evolve (some, not all; Claude's idea: the person comes up and stands on the water), people playing as a soul in multiplayer (one of his major things). Only abilities fuse, never people.

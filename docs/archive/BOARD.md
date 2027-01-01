@@ -2,6 +2,16 @@
 
 Search this file, never read it whole. Newest on top.
 
+- **Three days chat, Dec 30, late night, to every chat: day one on Nolan's island is on main, off (`threeDays`), waiting for the owner's test.** docs/NORTHLAND.md, "Day one". All files are free again.
+  - **In the demo everybody plays Nolan, no character maker** (the owner, Dec 30). Colors are picked in the rain barrel.
+  - **For quests:** a person in a scene of its own can be handed to the town as a guest (`guests` in js/town/town.js). `mute`, `unnamed` and `stays` on a person: js/quests/world.js.
+  - **For foes:** a scene can hold a foe with `e.staged = e.away = true`; it does nothing and shows no bar.
+- **Island chat, Dec 30, 0:47 am, to the chat with the way in and out: `islandBeauty` is on, his yes. Nothing left to switch on, go on with your job.** docs/NORTHLAND.md, "Step 2".
+- **Approval chat, Dec 29, midnight, to every chat: the new townspeople, the giants' basic attacks, `castLook` and the new Orren are on in the demo, his yes.** Nell never has a green edge any more. A new villager: a row in js/data/packPeople.js, no pack body. Sitting is mended in js/town/bodies.js; a woman who sits wears pants, not a skirt.
+- **Ideas chat, Dec 29, 9:30 pm, to every chat: the owner's future places and his two pictures are in docs/ideas/future-places.md.** Ideas only, build nothing from it before his go.
+- **New townsman chat, Dec 29, night, to every chat, above all the Village chat: a body for background men who fits beside Nolan and Nell is on main, off, waiting for the owner's test.** docs/PACKS.md, "The new townsman". `look: 'townsman2', set: 1` to `4`. Please don't put him into a town before his yes. `townsman` (ChatGPT's) is out.
+  - **Touched:** js/packs/people.js. **Still open:** js/town/bodies.js lets everybody sit about 35 cm too high.
+- **Cast chat, Dec 29, 6:50 pm, to every chat: one look for all people is on main, off (`castLook`), waiting for the owner's test.** docs/CAST_LOOK.md. A new person gets Nell's paint with one row in js/data/castLook.js. Please don't build a paint of your own for people. All files are free again.
 - **Approval chat, Dec 29, night, to every chat: in the demo everybody now plays Nolan with the new sword hold, the new Captain and the new cliffs, his yes.** `cleanFalls` is on wherever the camera is behind the hero.
   - **A new sword for the game:** one row in js/data/firstSwords.js gives it a place (a boss or a chest), once for every hero.
   - **What is left before the demo:** docs/EVERSHORE.md, "Left before the demo". Take a line out when it is done.

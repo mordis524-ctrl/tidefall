@@ -39,6 +39,7 @@ Tidefall, repo mordis524-ctrl/tidefall. I want play notes in the wider release d
 
 ## START HERE (updated 2026-12-24, evening; read THE GAME NOW above first)
 **Decided by the owner, Dec 24 (evening), newest first. These win over anything older below.**
+- **Later, one talk (his wish, Dec 31, 7:14 pm): go through every fight and every secret on the islands with him, one after the other, and ask whether he likes each.** Not started.
 - **Goal: Chapter 1 ready for testers.** Mechanics first. Story and cutscenes come last.
 - **Players should not reach level 20 in Chapter 1.** The level 20 classes get a deep dive of their own later.
 - **Bellwake grows by attaching new lands,** one at a time, each about the size of the Redmoon Coast.

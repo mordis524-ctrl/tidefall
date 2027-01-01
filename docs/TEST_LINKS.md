@@ -3,7 +3,14 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 
 The live game asks for the password first.
 
-## Nell joins and comes when he calls (Dec 31, afternoon), newest
+## Memories to find (Dec 31, night), newest
+Switch `memories`, off. Nell is with you and you have no memories yet.
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **The Captain's memory: beat him, touch the gold drop, pick her first upgrade** | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=6&new=evershore,memories&memoryTest&room=6&fps | 1. Does finding it feel big enough? 2. Does the face look good or strange? 3. Is the pop-up clear? 4. Sounds? 5. FPS? | 8.8 from pictures, the sounds not heard | |
+| **The hidden one: stand by the altar in the chapel, go down, win the fight** | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=6&new=evershore,memories&memoryTest&room=7&fps | The Captain's comes to you right away here. Is the hidden one worth the fight? | 8.8 | |
+
+## Nell joins and comes when he calls (Dec 31, afternoon)
 Switch `nellCall`, **on since Dec 31, 6:01 pm, his yes.** Keyboard: 3 = Healing Wave, 4 = Tidal Surge. Controller: left on the cross, L1.
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|
@@ -27,8 +34,8 @@ Switch `threeDays`, off. The first link is the real thing: New Hero, saved betwe
 |---|---|---|---|---|
 | **The whole day** | https://mordis524-ctrl.github.io/tidefall/?evershore&new=threeDays&fps | 1. Did you always know where to go? 2. Is the first fight clear and fun? 3. How does the evening at the fire feel? 4. FPS? | 8.5, was too high | Dec 30, 11:16 pm: no. Stiff and jittery, the story is choppy. Stopped before the fire. Day one again before day two: docs/NORTHLAND.md, "His first test" |
 | The first fight | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&new=threeDays&fps&day=sword | | | |
-| The fish and the thief | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&new=threeDays&fps&day=fish | **New since Dec 31, evening, all of it made in Blender.** Press the button at the pole. 1. Does he move like a person? 2. Is anything still weird? 3. Is it too fast, too slow or right? | 9 from pictures, the sounds not heard | |
-| **The fishing, the long film** (compare it with the line above) | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&new=threeDays&fps&day=fish&film=long | 1. This one or the short one? 2. Anything that jerks? 3. FPS in the film? | 8.8 | |
+| The fish and the thief | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&new=threeDays&fps&day=fish | **New since Dec 31, evening, all of it made in Blender.** Press the button at the pole. 1. Does he move like a person? 2. Is anything still weird? 3. Is it too fast, too slow or right? | 9 from pictures, the sounds not heard | Dec 31, 7:23 pm: no, neither of the two |
+| **The fishing, the long film** (compare it with the line above) | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&new=threeDays&fps&day=fish&film=long | 1. This one or the short one? 2. Anything that jerks? 3. FPS in the film? | 8.8 | Dec 31, 7:23 pm: no, neither of the two |
 | The fire | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&new=threeDays&fps&day=back | | | |
 
 ## The soul board in the Bag (Dec 30, night), newest

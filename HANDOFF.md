@@ -2,6 +2,14 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2026-12-31 (night) - Claude (Opus 5.6): memories to find, on main, OFF (`memories`)
+- **New:** three golden drops in the Drowned Keep that buy Nell's upgrades: the Captain's, one under the altar, the Tollkeeper's. The first one is explained, with a button to the Souls page. docs/MEMORIES.md.
+- **The owner, 6:56 to 7:14 pm:** characters were getting strong far too fast. 3 in the demo instead of 9, 6 in the first set of islands instead of 15, none before one has used Nell's powers.
+- **Shared files:** one line each in js/game/start.js and js/openCamera/index.js.
+- **Checked by script:** all three, the pop-up, the board, nothing twice, switch off as before, no effect built in play. **Not checked:** sounds by ear, real FPS, a controller, ad blockers.
+- **Weak:** the Captain's loot lies right beside the drop, it's busy there. Score 8.8.
+- **Next:** his test (docs/TEST_LINKS.md, top). On his yes: `memories: true` in js/data/newLooks.js. Later, a talk about every fight and secret (docs/NEXT_PLAN.md).
+
 ## 2026-12-31 (7 pm) - Claude (Opus 5.6): the demo without the island story, two lines changed
 - **The owner:** no Minnow and no island story in the demo. Day one is thought through again from zero for the launch. Wendell stays in the village to talk to.
 - **Changed:** Patty and Trudy no longer say Wendell found him, in the demo only (js/data/quests/hoist/demo.js). Checked in the game: demo new, full story as before.
@@ -284,13 +292,4 @@
 ## 2026-12-29 (9:30 pm) - Claude (Opus 5.6): future places, ideas only, no code
 - **New:** docs/ideas/future-places.md: his cloud canyon and giant bridge (with pictures), the tower, a casino island, an island that is a tree, and seven ideas from Claude. Nothing to build yet.
 - **Decided (9:29 pm):** the tower and The Tower Nobody Finished become one tournament island with rankings. Take the Big Ring (js/ring/) out of Redmoon before it is rebuilt, don't delete it.
-
-## 2026-12-29 (6:50 pm) - Claude (Opus 5.6): Nolan and Minnow in Nell's paint, on main, off (`castLook`)
-- **New:** her paint for anybody, one row in js/data/castLook.js. No ink line, a warm edge of light (sea green stays for souls). Dyes and hair colors go on working.
-- **Nolan:** 1.83 m (was 1.75), head 7% bigger, bigger eyes, bolder and darker brows, all on the model he has. **Minnow:** her skin is no longer white outside her own scene (a light for enemies was on her).
-- **Test:** `?castShow` in Hoist: the three in a row, key 9 = before and after. Top of docs/TEST_LINKS.md. Notes: docs/CAST_LOOK.md.
-- **Shared files touched:** js/models.js, js/looks/dye.js, js/graphics/actors.js (`calm`), js/opening/minnow.js, js/land/hoist/index.js. Nothing changes with the switch off.
-- **Checked by script:** running, jumping, dodging, hitting (hair in the collar 4.2 cm at worst, was 3.8), the grip of two weapons, dyes, Minnow at her fire, built too late 4 as before, no errors.
-- **Not checked:** a person, real FPS, cutscenes.
-- **Also:** a Google Flow prompt for one plain townsman is with the owner, Nell's picture as the style photo. Next: his picture, then the body.
 

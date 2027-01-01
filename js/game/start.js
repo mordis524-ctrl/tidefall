@@ -45,6 +45,7 @@ import { townCalm, basicAttack, bossScene, updateOffScreen, BOSS_WAVE, BRAINS, E
 
 import { PICTURE_KEY } from '../data/controls.js';   // PHOTO
 import { boatHere } from '../data/boat.js';   // ISLAND
+import { MEMORIES } from '../data/memories.js';   // MEMORIES
 import * as GAME from './index.js';import * as WORLD from '../world.js';import { createFavors } from '../favors/favors.js'; // FAVORS:
 
 // Test shortcuts (?wave=N, ?boss, ?hp=N, ?play) skip the menus with a throwaway hero that is never saved.
@@ -87,6 +88,7 @@ G.ambience=G.vale&&ZONE.openVale&&!ZONE.land&&NEW.valeSounds&&!EDIT?(await impor
 if(NEW.controller)(await import('../controls/padRun.js')).padRun.join(G.pad=(await import('./pad.js')).createPadPlay());   // CONTROLLER: the buttons in the world
 if(NEW.openCamera&&(ZONE.id==='bloomland'||ZONE.id==='newBellwake'/* NEWVALE */||ZONE.id==='hoist'/* HOIST */||ZONE.id==='homeIsland'/* HOMEISLAND */||NEW.soulDemo&&ZONE.id==='soulArena'/* SOULDEMO */||NEW.openKeep&&!!ZONE.map&&ZONE.id==='drownedKeep')&&!coop.on&&!EDIT&&!EDITING&&!LAB)G.open=(await import('../openCamera/index.js')).createOpen({...GAME,...WORLD,scene,camera,renderer,sfx,coop,NEW,openPause:(await import('../menus.js')).openPause});   // OPENCAM
 if(NEW.nellCall&&NEW.soulBoard&&!NEW.soulDemo&&G.open&&ZONE.id!=='hoist'&&ZONE.id!=='homeIsland')G.nell=await (await import('../nellCall/index.js')).createNell(G.open,{saveNow,test:PARAMS.has('soulTest')});   // NELLCALL: she comes when he calls
+if(NEW.memories&&NEW.nellCall&&NEW.soulBoard&&G.open&&dungeon&&ZONE.map&&MEMORIES.some(m=>m.land===ZONE.map.id))G.memories=(await import('../memories/index.js')).createMemories(G.open,{land:ZONE.map.id,run:globalThis.tfRun,saveNow,openSouls:()=>GAME.openHub('souls'),test:PARAMS.has('memoryTest')});   // MEMORIES: what makes souls stronger, hidden or from bosses
 if((NEW.soulDemo||NEW.evershore)&&!EDIT)(await import('../ui/controlsPage.js')).addControlsPage();   // CONTROLS: a page of its own in the pause menu
 if(NEW.newScreens&&G.open)G.screens=(await import('../screens/fightScreen.js')).createFightScreen({G,st,O:G.open,heroBar:GAME.heroBar,toast,menuOpen});   // SCREENS
 if(G.open)renderer.setOpaqueSort(drawOrder);   // SPEED: the ground last
