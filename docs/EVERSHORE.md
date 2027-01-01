@@ -46,7 +46,10 @@ Halfstorm in one piece, with a real saved hero: pier and opening, the island, th
 - **Waits, combat is being worked on:** Mistralune has only two moves in his first half and no plain blow, Brasscap has none either. His rule: every boss in the game needs a basic attack.
 - **Story mistake, not fixed:** in `hw.tess` she says she hid in the coal bin and they never got her, but in the attack the Hauler pulls her off the wall. To be rewritten with him.
 
-## No island story in the demo (the owner, Dec 31, 6:55 pm)
+## The three days ARE in the demo (the owner, Jan 1, 2027, 2:23 pm)
+He feels they are close, goal Sunday, Jan 3. This beats the section below and every "not needed for the demo". The order and who waits for whom: message board in docs/ONE_WORLD.md. `threeDays` goes on once it has the new script. Then the lines in js/data/quests/hoist/demo.js have to change again: Wendell brings Nolan and Minnow to Halfstorm. New lines need his yes.
+
+## OLD: no island story in the demo (the owner, Dec 31, 6:55 pm)
 - **His word:** the storyline doesn't have to be in the demo, it is for the launch. Minnow isn't needed in the demo at all. `threeDays` stays off, and **day one gets thought through again from zero, nothing in it is sacred** ("do not be afraid to cut or rewrite the whole entire thing"). Every scene has to answer: would it really happen like that?
 - **Old Wendell stays in Hoist and one can talk to him,** on purpose: whoever plays the full story later thinks "oh, that's the fisherman from the village" and thinks no more about him. He needs a body of his own in the cast's look (docs/CAST_LOOK.md), not now.
 - **Lines that are different in the demo:** js/data/quests/hoist/demo.js. He takes the boat himself, so nobody found him. The full story's lines are untouched.
