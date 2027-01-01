@@ -3,11 +3,20 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 
 The live game asks for the password first.
 
-## The three new treasure chests (Dec 31, 10 pm), newest
+## The three new treasure chests (Dec 31, 10 pm)
 Switch `newChests`, off for everybody. Sculpted by ChatGPT, cleaned up by Claude. Traveler = the hidden chests of Halfstorm and Hoist, Sunken = the Keep's secret rooms and behind the waterfall, Grand = only the thief leader's. Boss chests of the old dungeons and the treasure screen keep the old one.
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|
 | **All three side by side.** X (the use button) opens and shuts them, as often as you like, no loot | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=6&new=evershore&noarrival&chestShow&spot=chests&fps | 1. Do they fit the world? 2. Are the sizes right beside Nolan? 3. Is the light inside strong enough? 4. FPS? | Traveler 9, Sunken 8.5, Grand 9 | |
+
+## Talking to people without a box, three versions (Dec 31, night), newest
+Switch `newTalk`, off everywhere until he picks one. Talk to **Joan on the harbor steps**, a few steps from where he starts. **V, or triangle, changes the soft sound** (the line at the top left, only on these links).
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **1. Low Sun:** words in the middle, the answer lies in gold light on water | https://mordis524-ctrl.github.io/tidefall/?play&zone=hoist&lvl=6&new=nearAll,packHits,lowBlade,hoist,hoistPieces,nolan,castLook,newScreens,stillWater,freeSounds,newTalk&talkLook=sun&noarrival&spot=quay&at=hoist.welcome:keep,hoist.joan:see&hour=23 | 1. Which of the three? 2. Which sound? 3. Easy to read from the couch? 4. Is a face ever covered? | 8.5 | |
+| **2. Wet Brush:** dark ink, the name stands under whoever speaks, a stroke of sea color | https://mordis524-ctrl.github.io/tidefall/?play&zone=hoist&lvl=6&new=nearAll,packHits,lowBlade,hoist,hoistPieces,nolan,castLook,newScreens,stillWater,freeSounds,newTalk&talkLook=brush&noarrival&spot=quay&at=hoist.welcome:keep,hoist.joan:see&hour=23 | Same | 9 | |
+| **3. Night Beam:** it gets dark on the right, a lighthouse beam swings to the answer | https://mordis524-ctrl.github.io/tidefall/?play&zone=hoist&lvl=6&new=nearAll,packHits,lowBlade,hoist,hoistPieces,nolan,castLook,newScreens,stillWater,freeSounds,newTalk&talkLook=beam&noarrival&spot=quay&at=hoist.welcome:keep,hoist.joan:see&hour=23 | Same | 8.5 | |
+| **Recorded voices and a locked answer.** Walk into the ring of light beside Marl, then ask "What’s holding the other end?" | https://mordis524-ctrl.github.io/tidefall/?play&zone=redmoon&lvl=20&new=nearAll,packHits,lowBlade,nolan,castLook,newScreens,stillWater,freeSounds,newTalk&talkLook=brush&noarrival&room=underBell&at=redmoon.knot:shaft | 1. Only the voice, nothing on top? 2. Is it clear why the last answer is locked? | 9 | |
 
 ## Glassmaw's new body from Meshy, now with clear crystals (Dec 31, 10:25 pm), newest
 A test page of its own, he is not in the game. The old body is on the same page.

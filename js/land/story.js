@@ -1,5 +1,6 @@
 // THE STORIES OF A LAND, plugged into the game: people (people.js), quests (js/quests/world.js), the way on foot (paths.js), named fights
 // (duels.js), the journal keys and the first film. js/land/land.js only calls what this gives back.
+import {testPast} from '../town/testPast.js';
 import {raise} from './lift.js';
 import {boxDist} from './heights.js';
 import {seen} from './looks.js';
@@ -111,7 +112,7 @@ export function createStory(env,land,H,views,told,rooms=null){
 
   // ---- the hero of this visit ----
   function meet(h){
-    quests?.dispose();hero=h;storyState(h).met.gambler??=h.shopSeen?.gambler===undefined?0:1;/* somebody who was at Merry's table before the game wrote that down */hero.gold=st.gold;hero.lvl=st.lvl;
+    quests?.dispose();hero=h;if(G.quickHero&&params.has('at')&&!h.townPast){h.townPast=1;testPast(h,land.id,told.quests,params);}/* only test links: &at=redmoon.knot:shaft = in the middle of this story */storyState(h).met.gambler??=h.shopSeen?.gambler===undefined?0:1;/* somebody who was at Merry's table before the game wrote that down */hero.gold=st.gold;hero.lvl=st.lvl;
     quests=createQuests({...told,scene,player,hero,camera,zone:land.id,sfx:env.sfx,toast:env.toast,banner:env.banner,raise,
       save(){hero.gold=st.gold;env.save();},walkTo,place:(x,z)=>[x,0,z],path:(a,b,who)=>who==='guide'&&between(a,b)===false?null:who==='guide'&&(b=rooms?.toward(b)||b,rooms?.here)?ledInRoom(a,b):ways.ask(who||'guide',a,b,who==='guide'&&views.lift?.hero.under),
       clear,within,apart,free:(x,z)=>H.walk(x,z,null,null,true)&&H.clearAt(x,z)>.3,through:between,fight:spec=>{G.moving=false;return duels.fight(spec);},ownBody:true,

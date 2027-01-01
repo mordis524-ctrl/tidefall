@@ -38,11 +38,12 @@ export function createPadMenu({ sfx = () => {} } = {}) {
     const r = boxOf(el), x = r.right - Math.min(6, r.width * .1), y = r.top + Math.min(6, r.height * .1);
     for (const [a, b] of on ? [['pointerover', 1], ['pointerenter', 0], ['mouseover', 1], ['mouseenter', 0]] : [['pointerout', 1], ['pointerleave', 0], ['mouseout', 1], ['mouseleave', 0]]) el.dispatchEvent(new (a.startsWith('p') ? PointerEvent : MouseEvent)(a, { bubbles: !!b, cancelable: !!b, clientX: x, clientY: y, pointerType: 'pad' }));
   }
+  const still = () => !!win?.quiet && root.matches(win.quiet);          // a window that makes its own sounds
   function choose(el, { quiet = false, scroll = true } = {}) {
     if (el === cur) return; if (cur?.isConnected && !carry) hover(cur, false); cur = el; legendKey = ''; if (!el) { ring.hidden = true; return; }
     if (scroll) into(el); last = boxOf(el);
     if (carry) { moveTo(el); } else { if (el.focus) el.focus({ preventScroll: true }); hover(el, true); }
-    if (!quiet) sfx('uiMove|cardTick', { volume: .55 });
+    if (!quiet && !still()) sfx('uiMove|cardTick', { volume: .55 });
   }
   function into(el) {   // only the boxes that are meant to be scrolled, never the page itself
     for (let p = el.parentElement; p && p !== root.parentElement; p = p.parentElement) {
@@ -92,7 +93,7 @@ export function createPadMenu({ sfx = () => {} } = {}) {
   }
   function write(el) { if (el.type === 'password') return; const from = { win, root }; board.open(el, () => { win = from.win; root = from.root; cur = null; last = boxOf(el); again.id = nameOf(el); const go = el.closest('.opName')?.querySelector('.opGo'); again(); if (go) choose(go, { quiet: true }); }); }
   function back() {
-    if (win.stay && !board.on) return; sfx('uiBack|ribbon');
+    if (win.stay && !board.on) return; if (!still()) sfx('uiBack|ribbon');
     if (board.on) return board.close();
     if (win.back) { const b = [...root.querySelectorAll(win.back)].find(e => seen(e) && !e.disabled); if (b) click(b); return; }
     if (root.localName === 'dialog') { const e = new Event('cancel', { cancelable: true }); if (root.dispatchEvent(e) && root.open) root.close(); return; }

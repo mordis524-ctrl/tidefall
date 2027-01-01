@@ -5,7 +5,7 @@
 //   recorded.play(sound, text, {onLetters, onDone}) -> {skip, stop, done}, the same shape as speak() in js/talk/mumble.js
 import {audioContext,getVolume,mixOut} from '../audio.js';
 import {duckMusic} from '../music.js';
-import {voiceLevel} from '../talk/mumble.js';
+import {voiceLevel} from '../talk/level.js';
 import {TALK} from '../data/questLook.js';
 
 const ROOT=new URL('../../assets/audio/voices/',import.meta.url).href,KEEP=48;

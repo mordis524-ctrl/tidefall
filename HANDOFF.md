@@ -2,6 +2,13 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2026-12-31 (11:55 pm) - Claude (Opus 5.6): talking without a box, three versions, off (`newTalk`), the owner picks
+- **His job:** no box, no mumble, big words at the bottom, the name in gold, answers on the right. `&new=newTalk&talkLook=sun`, `brush` or `beam`.
+- **New:** js/talk/window.js (same `createTalk` as js/quests/talk.js, which hands over when the switch is on), light.js, soft.js (three sounds made in code), level.js (the Voices slider's number, out of mumble.js), js/data/talkLook.js, css/talk.css, three free typefaces.
+- **With the switch on:** `speak()` mumbles nowhere, it makes one soft sound. One press = one sound. A recording plays alone. Menu sounds stay out (`quiet` in js/data/controller.js). `&at=` works on Redmoon too.
+- **Checked by script:** tools/talk/check.mjs (3 rows at most, size, faces free) and hands.mjs (keyboard, mouse, make-believe controller, every sound counted); the old window with the switch off. **Not checked:** his ears, a real controller, real FPS, talks on the boat, in the cell, in the opening.
+- **When he picks:** on in the game and the demo (ASKED), everywhere people talk (js/bellwake/dialogue.js, classMaster, shops, battles, opening, favors, demo finds), delete the other two with their typefaces, the old window, mumble.js and what only it used. Then ONE_WORLD "Talking to someone". Tests that look for `.qAnswer` or `.qLine` need the new names.
+
 ## 2026-12-31 (late night) - Claude (Opus 5.6): photo mode, step 2, enemy attacks, live
 - **New, only with `?photo`:** click an enemy or boss, the camera locks on him, a box lists his real attacks plus roar, entrance, walk, death. Repeat, slow, freeze, a step on and back, a spot to aim at, nothing takes damage. The Keep has its enemies and bosses there now. docs/PHOTO.md.
 - **Shared files touched:** start.js, combat.js, enemyUpdate.js, bossScene.js, valeGiants.js, captainDress.js, combatFx.js, duskGate.js, seat.js. Each only asks for photo mode, or moved code without changing it.
@@ -274,27 +281,3 @@
 - **Not checked:** a person, a controller, real FPS. From more than 15 m an apron on a lap looks torn (the light version of the body). A passer-by can stand in front of the talk camera.
 - **Next:** his test (top of docs/TEST_LINKS.md).
 
-## 2026-12-29 (late night) - Claude (Opus 5.6): the new townspeople are on for everybody (`newFolk`), skirts work sitting down
-- **His word:** "we want them both switched on", and "if I say they're finished, we want them switched on" (now a rule in AGENTS.md). Two chats did this job at once. Kept: `FOLK` and the sitting height of the demo chat. Added here: the rest.
-- **Skirts:** eight bones instead of four, so the cloth lies on her lap and falls from the knees. Trudy, Rosa and Doreen have skirts again. Hands rest on the lap (js/town/poses.js, for everybody who sits).
-- **Bar stools** are .8 m high in the data now. Curt has his own look (`OWN`, js/data/packPeople.js).
-- **Checked by script:** all 24 standing and sitting, four of them at their real places in Hoist, Halfstorm, the attack (0 built late), no errors. Hoist: 4 built late, the same with the old bodies.
-- **Not checked:** a person, real FPS. Close up, Rosa's skirt shows a small dark spot at the calf on the bench.
-- **Next:** his test (top of docs/TEST_LINKS.md). Children still have the old bodies.
-
-## 2026-12-29 (late night) - Claude (Opus 5.6): his playtest fixes on Halfstorm: fireball and cliff live, a dash one can feel, off (`dashFeel`)
-- **Fireball, live for every land:** it was the glow behind an elite (orange = Molten). It stands a step behind him, and beside a cliff the ground there is the top of the wall: it hung meters over him. Now it takes HIS height (js/elites.js, `heightOn`). Not the stonewords. Also: a campfire's flames no longer show without their logs from 120 to 140 m.
-- **Cliff on the shelf road, live:** what he saw was the old cliffs, `softCliffs` came on 20 minutes later. Still wrong were flat green tufts on every wall (out, tools/atelier/softcliffs.py), a huge rock over the road and three green steps at the wall's end (by hand, also in tools/land/bakeVale.mjs).
-- **Dash, why nobody felt it:** the camera was nailed to him, so he stayed on the same spot of the picture, and it was over in .1 to .2 s. `dashFeel`: the camera hangs back and catches up, the view opens a bit, 17 m/s instead of 24, longer trail, the first blow lands like a heavy one. Same distance and damage. Numbers `DASHFEEL`, js/data/openCombat.js.
-- **Checked by script:** dashHit.mjs 23 of 23 with and without, the ram beside the cliff before and after, pictures, no errors.
-- **Not checked:** a person, a controller, real FPS, Hoist's cliffs (same pieces). The Dandledown still has such tufts.
-- **Next:** his test (top of docs/TEST_LINKS.md). Then job 2, Nolan's island, in a new chat.
-
-## 2026-12-29 (midnight) - Claude (Opus 5.6): the owner's second batch is on in the demo
-- **His go, 11:07 pm:** new townspeople (`newFolk`, new), basic attacks of Brasscap and Mistralune (`giantSwings`), new look of Nolan and Minnow (`castLook`), the new Orren. All in `ASKED`, js/data/evershore.js.
-- **`newFolk`:** every grown-up of Hoist, Halfstorm and the village attack wears one of 25 looks out of the two new bodies (`FOLK`, js/data/packPeople.js; swapped in js/town/bodies.js). The three children keep the old bodies.
-- **Nell has no green edge any more, anywhere** (`calmEdge` on). Back: `&old=calmEdge`.
-- **Sitting mended:** everybody sat about 35 cm too high, for every body in the game. A skirt opens in front when she sits, so the three women who sit wear pants.
-- **Checked by script:** the whole demo from title to thank-you before merging with Orren's chat, no errors. After it: both giants' swings, and the castle and the arena load in the demo. Hoist draws 1.32 million triangles instead of 1.50.
-- **Not checked:** a person, real FPS, Orren's whole fight in the demo again, faces of people inside houses.
-- **Next:** docs/EVERSHORE.md, "Left before the demo".

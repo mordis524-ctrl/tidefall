@@ -50,6 +50,7 @@ import {NEW} from '../data/newLooks.js';
 import {hasNews,heard,know,lineFor} from '../story/facts.js';
 import {act,active,available,makeBook,meanwhile,questState,record,sceneFor,settle,standsAt,stepOf,topics,words} from './rules.js';
 import {createTalk} from './talk.js';
+import {TALK_NOW} from '../data/talkLook.js';
 import {recorded} from './recorded.js';
 import {personLight,placeMark,trail} from './lights.js';
 import {createMoments} from './moments.js';
@@ -138,12 +139,14 @@ export function createQuests(o){
     }
   }
   const hill=(x,z)=>o.raise?.(x,z)||0;                                        // how high the ground is drawn there (js/land/lift.js)
+  const lens=new THREE.PerspectiveCamera();let lensOn=false;                 // NEWTALK: the camera as the last talk picture was taken, so the answers know where the faces really are
+  const onShot=(x,y,z)=>{if(!TALK_NOW.on||!lensOn)return onScreen(x,y,z);v.set(x,y,z).project(lens);return [(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight,v.z<1];};
   const onScreen=(x,y,z)=>{v.set(x,y,z).project(camera);return [(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight,v.z<1];};
   const heads=id=>{if(id==='hero')return [player.position.x,player.position.y+HEAD+hill(player.position.x,player.position.z),player.position.z];const p=book.people.get(id);if(!p||!p.at&&!bodies.has(id))return null;const [x,y,z]=spot(p),s=o.lean?.(id)||[0,0,0];return [x+s[0],y+(p.head||HEAD*tall(p))+hill(x,z)+s[1],z+s[2]];};
   const speaker=id=>{
     if(id===null)return {name:'',voice:'letter',spot:()=>null};
-    if(id==='hero')return {name:hero.name,color:'#2f7fc0',voice:hero.voice??'anyone',spot:()=>onScreen(...heads('hero'))};
-    const p=book.people.get(id)||{name:id};return {...p,spot:()=>{const h=heads(id);return h&&here(p)&&dist(p)<(giant(p)?30:14)?onScreen(...h):null;}};
+    if(id==='hero')return {name:hero.name,color:'#2f7fc0',voice:hero.voice??'anyone',spot:()=>onShot(...heads('hero'))};
+    const p=book.people.get(id)||{name:id};return {...p,spot:()=>{const h=heads(id);return h&&here(p)&&dist(p)<(giant(p)?30:14)?onShot(...h):null;}};
   };
   // What this person can talk about now. A story waits until they are where they belong: nobody tells it on the way there.
   const home=p=>{const b=bodies.get(p.id),st=stand.get(p.id);return !b||!st?.at||called.has(p.id)||held.has(p.id)||Math.hypot(b.position.x-st.at[0],b.position.z-st.at[1])<6;};
@@ -168,7 +171,7 @@ export function createQuests(o){
       if(e.type==='begin'){const t=book.quests.get(hero.questsTracked);if(!t||!active(hero,t.id)||t.kind!=='main'||o.now&&!stepOf(t,record(hero,t.id))?.at/* TOWNS: the big one only waits right now */)hero.questsTracked=e.quest;}   // a new story is followed, unless he is on the big one
     }
     if(fight)waiting.push(fight);
-    if(open&&talk.on)talk.show(view(open.id));else if(open){sfx('uiOpen|turn');begin(null,{quest:open.quest,scene:open.id});}else if(ev.some(e=>e.type==='close'))stop();
+    if(open&&talk.on)talk.show(view(open.id));else if(open){opens();begin(null,{quest:open.quest,scene:open.id});}else if(ev.some(e=>e.type==='close'))stop();
     if(moved||ev.length){save();refresh();}
   }
   const view=id=>sceneFor(book,hero,id,now());
@@ -192,7 +195,7 @@ export function createQuests(o){
   const ahead=id=>{const s=book.scenes.get(id),q=book.quests.get(quest),r=q&&record(hero,q.id),n=q&&(r?stepOf(q,r)?.next:null);return s?[s.next,...(s.choices||[]).map(c=>c.to),q?.steps[typeof n==='string'?n:'']?.talk]:[];};
   // Who the camera looks at: whoever speaks, if he stands close by.
   const giant=p=>p?.head>3,nearby=id=>{const p=id&&book.people.get(id);return p&&p.at&&here(p)&&dist(p)<(giant(p)?26:9)?p:null;};   // giant: as tall as a house, seen from farther away
-  const sideOf=p=>!p||onScreen(...heads('hero'))[0]-onScreen(...heads(p.id))[0]<=innerHeight*.07?'right':'left';   // the speaker stands next to the words
+  const sideOf=p=>TALK_NOW.on/* NEWTALK: the answers are always on the right, so the people stand on the left */||!p||onScreen(...heads('hero'))[0]-onScreen(...heads(p.id))[0]<=innerHeight*.07?'right':'left';   // the speaker stands next to the words
   function options(p){
     return {who:speaker,side,look:o.look||'tide',onLeave:stop,onLine(id,l){if(id&&id!=='hero'&&!l?.off)bring(book.people.get(id));const n=nearby(id);if(n)with_=n;},
       others:id=>['hero',...(o.people||[]).filter(x=>x.at&&here(x)&&dist(x)<9).map(x=>x.id)].filter(x=>x!==(id||'hero')).map(x=>onScreen(...heads(x)))};
@@ -219,7 +222,8 @@ export function createQuests(o){
     talk.open({...options(p),scene:{id:null,lines:[{who:p.id,text:words(hello,hero)}],
       choices:[...l.slice(0,3).map((t,i)=>({i,text:t.topic,open:true,ask:null})),...(shop?[{i:-2,text:shop.ask,open:true,ask:null}]:[]),{i:-1,text:'Nothing. Take care.',open:true,ask:null}]},onChoose:i=>{if(i>=0)return begin(p,l[i]);stop();if(i===-2)shop.open();}});
   }
-  const greet=p=>{const own=o.greet?.(p);if(own){sfx('uiOpen|turn');begin(p,{scene:own});return;}const l=says(p);sfx('uiOpen|turn');const shop=sells(p);l.length>1||shop&&l[0]?.kind==='new'?openHub(p,l,shop):begin(p,l[0]);};
+  const opens=()=>{if(!TALK_NOW.on)sfx('uiOpen|turn');};                       // NEWTALK: a talk begins without a sound
+  const greet=p=>{const own=o.greet?.(p);if(own){opens();begin(p,{scene:own});return;}const l=says(p);opens();const shop=sells(p);l.length>1||shop&&l[0]?.kind==='new'?openHub(p,l,shop):begin(p,l[0]);};
 
   // ---- the next step on the ground ----
   // Between two parts of the big story: who has the next one. The tracker and the light lead there, unless he follows something else.
@@ -300,7 +304,7 @@ export function createQuests(o){
       let close=null,least=REACH+.9;if(!talk.on&&!busy)for(const x of o.people||[])if(here(x)&&!x.unnamed/* THREEDAYS: nobody has told him the name yet */&&dist(x)<least){least=dist(x);close=x;}
       if(close){const h=heads(close.id),s=onScreen(h[0],h[1]+(lights.get(close.id).kind?(LIGHTS.height-HEAD)*tall(close)+.85:.95),h[2]);moments.name(close,s);}else moments.name(null);
       talk.update(dt);moments.update(dt,{hide:talk.on||journal.on});
-      const want=talk.on?1:0;k+=(want-k)*(1-Math.exp(-dt*TALK.view.ease));if(k<.001)k=0;if(!k){settled=false;lowNow=0;peek=0;swing=lookOut=0;pickOf=null;o.sight?.end();}lag=dt;
+      const want=talk.on?1:0;k+=(want-k)*(1-Math.exp(-dt*TALK.view.ease));if(k<.001)k=0;if(!k){lensOn=false;settled=false;lowNow=0;peek=0;swing=lookOut=0;pickOf=null;o.sight?.end();}lag=dt;
     },
     camera(cam){
       if(!k)return;const f=v.set(0,0,-1).applyQuaternion(cam.quaternion),t=f.y<-.05?(1-cam.position.y)/f.y:14;gaze.copy(cam.position).addScaledVector(f,Math.min(40,Math.max(2,t)));api.frame(cam.position,gaze);cam.lookAt(gaze);
@@ -325,11 +329,13 @@ export function createQuests(o){
       lowNow+=(climb-lowNow)*(1-Math.exp(-lag*2.6));const up=off.y*V.back*lowNow,out=Math.sqrt(Math.max(.1,far*far-up*up))*.92;
       const nx=off.x/flatL*out,nz=off.z/flatL*out,wide=2*Math.hypot(out,up)*Math.tan(camera.fov*Math.PI/360)*camera.aspect*V.aside*(side==='right'?1:-1),rx=off.z/flatL,rz=-off.x/flatL;
       const tx=at.x+rx*wide,tz=at.z+rz*wide,ty=at.y+.25;
-      look.set(look.x+(tx-look.x)*a,look.y+(ty-look.y)*a,look.z+(tz-look.z)*a);cam.set(cam.x+(tx+nx-cam.x)*a,cam.y+(ty+up-cam.y)*a,cam.z+(tz+nz-cam.z)*a);o.within?.(cam);return true;
+      look.set(look.x+(tx-look.x)*a,look.y+(ty-look.y)*a,look.z+(tz-look.z)*a);cam.set(cam.x+(tx+nx-cam.x)*a,cam.y+(ty+up-cam.y)*a,cam.z+(tz+nz-cam.z)*a);o.within?.(cam);
+      if(TALK_NOW.on){lens.projectionMatrix.copy(camera.projectionMatrix);lens.projectionMatrixInverse.copy(camera.projectionMatrixInverse);lens.position.copy(cam);lens.lookAt(look);lens.updateMatrixWorld();lensOn=true;}
+      return true;
     },
     state(){const q=tracked();return {talk:talk.state,tracked:q&&{id:q.id,...record(hero,q.id)},quests:hero.quests,rep:hero.rep,guilds:hero.guilds,lights:Object.fromEntries([...lights].map(([id,l])=>[id,l.kind])),fighting,journal:journal.on};},
     // TOWNS: something to read (the story rope in a tavern): the storyteller says it line by line, nothing in a quest moves
-    tale(list){if(talk.on||!list.length)return;sfx('uiOpen|turn');with_=null;talk.open({...options(null),scene:{id:null,lines:list.map(text=>({who:null,text})),choices:[]},onOver:()=>{stop();refresh();}});},
+    tale(list){if(talk.on||!list.length)return;opens();with_=null;talk.open({...options(null),scene:{id:null,lines:list.map(text=>({who:null,text})),choices:[]},onOver:()=>{stop();refresh();}});},
     act:send,refresh,get focus(){return k>.02?at:null;},                       // what the camera looks at while people talk
     dispose(){talk.close();for(const l of lights.values())l.dispose();guide.dispose();ring.dispose();moments.dispose();journal.dispose();talk.dispose();}
   };

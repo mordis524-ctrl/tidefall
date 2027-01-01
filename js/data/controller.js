@@ -75,7 +75,7 @@ export const WINDOWS = [
   { root: '#favorPage', at: '.fvCard button', back: '.fvClose' },
   { root: '#fair:not([hidden])', at: '.body button', back: '.close' },
   { root: '#coopLobby', at: '#coHost, button', back: '#coBack' },
-  { root: 'html.qTalking #qTalk', talk: true, at: '.qAnswer' },
+  { root: 'html.qTalking #qTalk', talk: true, at: ':is(.qAnswer,.tkAnswer)', north: '.tkTry'/* NEWTALK: the other sound, only on the test links */, quiet: '.newTalk'/* makes its own one sound, nothing else is heard there */ },
   { root: '#coop .coCard:not([hidden])', at: 'button' },
   { root: '#readyAsk.on', at: '.rdYes:not([hidden]), .rdNo' },
   { root: '#travelPanel.on', at: '.travelCard:not(:disabled)' },

@@ -22,6 +22,8 @@ import {crest} from './crests.js';
 import {recorded} from './recorded.js';
 import {FACTIONS} from '../data/factions.js';
 import {GUILDS} from '../data/guilds.js';
+import {TALK_NOW} from '../data/talkLook.js';
+import {createTalk as createWords} from '../talk/window.js';
 
 const CLASS_ICON={warrior:'sword',rogue:'daggers',ranger:'bow',mage:'staff',summoner:'orb'};
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
@@ -34,6 +36,7 @@ export function badge(ask){
   return s;
 }
 export function createTalk({sfx=()=>{},root=document.body}={}){
+  if(TALK_NOW.on)return createWords({sfx,root});                          // NEWTALK
   const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const box=el('section');box.id='qTalk';box.hidden=true;box.setAttribute('aria-label','Conversation');
   const dim=el('div','qDim'),panel=el('div','qPanel'),art=el('canvas','qArt'),sea=el('canvas','qSea'),name=el('div','qName'),line=el('p','qLine'),more=el('span','qMore'),list=el('div','qAnswers');

@@ -3,12 +3,11 @@
 // The words come with the sound: letters appear as they are mumbled. Without sound (muted, or no click yet) they still do.
 import {audioContext,getVolume,mixOut} from '../audio.js';
 import {SPEECH,VOICES,VOWELS} from '../data/voices.js';
+import {setVoiceLevel,voiceLevel} from './level.js';
+import {TALK_NOW} from '../data/talkLook.js';
+import {soft} from './soft.js';
 
-const KEY='tf_voices';
-let level=SPEECH.volume;
-try{const v=parseFloat(localStorage.getItem(KEY));if(!isNaN(v))level=Math.max(0,Math.min(1,v));}catch{/* storage blocked */}
-export const voiceLevel=()=>level;
-export function setVoiceLevel(v){level=Math.max(0,Math.min(1,v));try{localStorage.setItem(KEY,String(level));}catch{/* session only */}}
+export {setVoiceLevel,voiceLevel};
 
 // ---- the plan (pure): which syllable sounds when, and how many letters are out by then ----
 const hash=t=>{let h=7;for(const c of t)h=Math.imul(h^c.charCodeAt(0),16777619);return (h>>>0)/4294967296;};
@@ -69,10 +68,11 @@ let now=null;                                                          // one vo
 export function hush(){now?.stop();now=null;}
 export function speak(text,who,{onLetters=()=>{},onDone=()=>{}}={}){
   hush();
+  if(TALK_NOW.on){soft.play();onLetters(text.length);onDone();return {skip(){},stop(){},done:true};}      // NEWTALK: nobody mumbles any more, the words are there at once
   const voice=VOICES[who]===undefined?VOICES.anyone:VOICES[who],p=plan(text,voice||VOICES.anyone),ctx=audioContext();
   let over=false,frame=0,out=null;const t0=performance.now();
-  if(ctx&&voice&&level>0&&getVolume()>0){
-    out=ctx.createGain();out.gain.value=level*getVolume()*.5;out.connect(mixOut());
+  if(ctx&&voice&&voiceLevel()>0&&getVolume()>0){
+    out=ctx.createGain();out.gain.value=voiceLevel()*getVolume()*.5;out.connect(mixOut());
     const at=ctx.currentTime+.04,step=1/voice.pace*p.squeeze;
     p.beats.forEach((b,i)=>syllable(ctx,out,voice,b,at+b.t,Math.max(.06,Math.min(.24,step*1.12)),!!b.end));
   }

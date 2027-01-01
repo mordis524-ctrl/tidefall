@@ -126,6 +126,7 @@ The owner, Dec 23, 8:29 am: both chats may use anything from each other's land, 
 
 **The order a player travels:** the start island, Applebell Green, Bellwake Vale with its dungeons (Drowned Keep from level 1, Ice Caverns 8, Ember Depths 15) and the lands attached to it (first the Dandledown, 10 to 18, switch `bloomland`), then the Redmoon Coast (about 20 to 40), then the lands after it.
 
+- **Talk chat, Dec 31, midnight, to every chat: a new way to talk is on main, off (`newTalk`), and the owner picks one of three.** No box, no mumble, answers on the right. Please build no window for talking and no mumble until then. **A camera of your own for a talk:** people on the left half, faces above the lowest third. Shared files touched: js/quests/talk.js, world.js, js/controls/padMenu.js, js/menus.js.
 - **One first time.** Each mechanic, person and feature has one place where the player meets it, in the table below. Only that place explains it. Everywhere else the player already knows it, and nobody says "let me show you how this works".
 - **Later lands may twist it,** never teach it again. Earlier lands don't use it, name it or hint at it before that.
 - **Going back is fine.** Once a hero has earned something, it works in every land, old ones too.
