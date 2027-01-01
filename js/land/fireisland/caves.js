@@ -1,7 +1,7 @@
 // THE FIRE ISLAND, inside the rock: the caves, each a skin around the line one walks (TUNNELS in shape.js and foot.js), the same arch the camera knows (js/land/newvale/solid.js). No daylight in there: light comes from the mouths, from lamps of its own (LAMPS), and a little from the hero.
 import * as THREE from 'three';
 import { arch } from '../newvale/solid.js';
-import { noise } from '../../data/land/fireisland/shape.js';
+import { noise, DRAIN } from '../../data/land/fireisland/shape.js';
 import { NOISE, END, base, hero, col, mouthsOf } from './paint.js';
 import { inWave } from '../../data/land/fireisland/wave.js';
 import { CAVES } from '../../data/land/fireisland/caves.js';
@@ -16,7 +16,7 @@ function hall(T, H) {
 }
 // a thick rim of stone around every mouth, so the hole in the wall has an edge
 function rims(M, colors) { const P = [], N = [], K = [], I = [], c = new THREE.Color(), d = new THREE.Color(); for (const m of M) { const w = m.at.w, h = m.way.z, ux = m.way.x, uz = m.way.y, A = 26, R = 7, b = P.length / 3, seed = m.at.x; c.set(colors[m.id]?.[0] || '#a08490'); d.set(colors[m.id]?.[1] || '#5c4864');
-    for (let i = 0; i <= A; i++) { const t = i / A, ang = Math.PI * (1.08 * t - .04), o = Math.cos(ang), y = h * (Math.max(0, Math.sin(ang)) ** .8) - (ang < 0 || ang > Math.PI ? .8 : 0), fat = .55 + .75 * noise(i * .9 + seed, 3) + (i % 5 === 2 ? .35 : 0); for (let k = 0; k <= R; k++) { const q = k / R * Math.PI * 2, out = Math.cos(q) * fat, along = Math.sin(q) * fat * 1.5 - .5 + .6 * (noise(i * .7, k + seed) - .5), ex = o * (w + out + .55), ey = y + Math.max(0, Math.sin(ang)) * (out + .25); P.push(m.at.x - uz * ex + ux * along, m.at.y + ey, m.at.z + ux * ex + uz * along); const nx = o * Math.cos(q), ny = Math.sin(ang) * Math.cos(q); N.push(-uz * nx + ux * Math.sin(q), ny, ux * nx + uz * Math.sin(q)); const v = noise(i * .8 + seed, k * .9); K.push(c.r + (d.r - c.r) * v, c.g + (d.g - c.g) * v, c.b + (d.b - c.b) * v); } }
+    for (let i = 0; i <= A; i++) { const t = i / A, ang = Math.PI * (1.08 * t - .04), o = Math.cos(ang), y = h * (Math.max(0, Math.sin(ang)) ** .8) - (ang < 0 || ang > Math.PI ? .8 : 0), fat = .55 + .75 * noise(i * .9 + seed, 3) + (i % 5 === 2 ? .35 : 0); for (let k = 0; k <= R; k++) { const q = k / R * Math.PI * 2, out = Math.cos(q) * fat, along = Math.sin(q) * fat * 1.5 - .5 + .6 * (noise(i * .7, k + seed) - .5), ex = o * (w + out + .55), ey = y + Math.max(0, Math.sin(ang)) * (out + .25); P.push(m.at.x - uz * ex + ux * along, m.id === 'drain' ? Math.min(m.at.y + ey, DRAIN.y - .7) : m.at.y + ey, m.at.z + ux * ex + uz * along); const nx = o * Math.cos(q), ny = Math.sin(ang) * Math.cos(q); N.push(-uz * nx + ux * Math.sin(q), ny, ux * nx + uz * Math.sin(q)); const v = noise(i * .8 + seed, k * .9); K.push(c.r + (d.r - c.r) * v, c.g + (d.g - c.g) * v, c.b + (d.b - c.b) * v); } }
     for (let i = 0; i < A; i++) for (let k = 0; k < R; k++) { const a = b + i * (R + 1) + k, e = a + R + 1; I.push(a, e, a + 1, a + 1, e, e + 1); } }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(K, 3)); g.setIndex(I); g.computeBoundingSphere(); return g; }
 export function createCaves({ root, land, lift, clock, sunDir, H }) {
