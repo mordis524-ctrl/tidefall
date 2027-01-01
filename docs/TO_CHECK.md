@@ -21,6 +21,7 @@ The owner, Jan 1, 2027: finished things go on right away, he looks at them after
 | The fire island (`fireIsland`) | Liked it, Jan 1. His notes come first, and no way leads there from the demo yet. https://mordis524-ctrl.github.io/tidefall/?play&zone=fireFoot&lvl=1&new=fireIsland,nearAll,packHits,lowBlade&fps |
 | The button villagers | His yes, Jan 1, 3:02 pm. Nobody has built their island yet. https://mordis524-ctrl.github.io/tidefall/button-villagers-test.html |
 | The button houses | Nobody has built their island yet. https://mordis524-ctrl.github.io/tidefall/button-houses-test.html |
+| The button forest (Jan 1, Claude's score 9) | Nobody has built their island yet. **FPS please**, no chat can measure it. https://mordis524-ctrl.github.io/tidefall/button-forest-test.html |
 | Eleven motions (sit, kneel, sleep, talk, pick up, terrified, walk back), now with our own hands, on Nell and Nolan | His yes for townspeople, Jan 1, 3:02 pm, the kneel too since 3:27 pm ("all really good"). Not built into the game yet. https://mordis524-ctrl.github.io/tidefall/motions-test.html?body=nolan |
 | The hero's own boat, the homes street, the test tavern, the boatbuilder's house (`playerBoat`, `villageHomes`, `tavernRoom`, `boatbuilder`) | Test pieces without a place in the demo |
 | New runs for Warrior and Rogue, gems on weapons, rare events, what Tidemarks draw (`heroRuns`, `weaponGems`, `strangeThings`, `markLooks`) | Under 8, or only partly over it, and made for the old version |
