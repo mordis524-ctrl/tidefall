@@ -37,5 +37,9 @@ export const GIVE = {
 // a blow that was knocked out of his hands
 export const BROKEN = { rest: 1.0, bits: 9, sound: .8 };
 
+// QUIET FOES (switch `quietFoes`; the owner, Jan 1, 2027: no red warnings for anybody who isn't a boss). Without the shape on the ground the body has to be louder:
+//   back, pull, swell = times what WIND says · lands = when such a blow really comes, out of its whole length (without it the white flash came too late) · glint = a light grows at his head from this share of the wait on until the white flash · far = meters it is seen from
+export const QUIET = { back: 1.45, pull: 1.5, swell: 1.5, more: .05, lands: { peck: l => l - .3, butt: l => l - .3, bite: l => l * .62 }, glint: { from: .18, size: [.22, 1.05], color: '#ffb52e', most: 6, far: 26 } };
+
 // ---------- walls around the shapes on the ground ----------
 export const WALL = { high: .42, color: '#ff3a1c', top: '#ffe2b0', soft: .34, full: .92, most: 10, points: 56, near: 26 };

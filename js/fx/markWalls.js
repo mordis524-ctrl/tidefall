@@ -8,11 +8,12 @@ import { WALL as W } from '../data/blows.js';
 import { heightOn, onLand } from '../land/lift.js';
 import { LIVE_MARKS } from './giantFx.js';
 
-export function createMarkWalls({ scene, player }) {
+// own = { live, wall: [low, high] }: only for that one list, in its own colors (BOSS SIGNS). Whoever has no own list leaves those alone
+export function createMarkWalls({ scene, player, own = null }) {
   const N = W.points, MOST = W.most, pos = new Float32Array(MOST * N * 2 * 3), way = new Float32Array(MOST * N * 2 * 2), idx = new Uint16Array(MOST * (N - 1) * 6);
   for (let m = 0; m < MOST; m++) for (let i = 0; i < N - 1; i++) { const a = (m * N + i) * 2, o = (m * (N - 1) + i) * 6; idx.set([a, a + 1, a + 2, a + 1, a + 3, a + 2], o); }
   const geo = new THREE.BufferGeometry(), P = new THREE.BufferAttribute(pos, 3), K = new THREE.BufferAttribute(way, 2); P.setUsage(THREE.DynamicDrawUsage); K.setUsage(THREE.DynamicDrawUsage); geo.setAttribute('position', P); geo.setAttribute('way', K); geo.setIndex(new THREE.BufferAttribute(idx, 1));
-  const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, uniforms: { low: { value: new THREE.Color(W.color) }, high: { value: new THREE.Color(W.top) } },
+  const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, uniforms: { low: { value: new THREE.Color(own ? own.wall[0] : W.color) }, high: { value: new THREE.Color(own ? own.wall[1] : W.top) } },
     vertexShader: 'attribute vec2 way;varying vec2 v;void main(){v=way;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',          // way: how high (0 ground, 1 top), how bright
     fragmentShader: `varying vec2 v;uniform vec3 low,high;void main(){float a=v.y*(.12+.88*pow(1.-v.x,1.2));a=max(a,v.y*.9*smoothstep(.90,.96,v.x));float line=smoothstep(.90,.96,v.x);vec3 c=mix(low,high,line*.8+smoothstep(.85,1.,v.y)*.3);if(a<.01)discard;gl_FragColor=vec4(c,a);
       #include <colorspace_fragment>
@@ -36,9 +37,9 @@ export function createMarkWalls({ scene, player }) {
     update() {
       let moved = false, lit = false; const P0 = player.position;
       for (let s = 0; s < MOST; s++) { const q = slots[s]; if (q && (q.m.gone || !q.list.includes(q.m))) { slots[s] = null; flat(s); lit = true; } }
-      for (const list of LIVE_MARKS) for (const m of list) {
+      for (const list of LIVE_MARKS) { if (own ? list !== own.live : list.own) continue; for (const m of list) {
         if (m.gone || m.shape === 'safe' || m.flat /* a lane one may stand in: js/boss/captainOwn.js */ || m.shape === 'field' || slots.some(q => q?.m === m) || Math.hypot(m.x - P0.x, m.z - P0.z) > W.near) continue; const s = slots.indexOf(null); if (s < 0) break; slots[s] = { m, list, x: m.x, z: m.z, f: m.face || 0 }; build(s, m); moved = true;
-      }
+      } }
       for (let s = 0; s < MOST; s++) { const q = slots[s]; if (!q) continue; const m = q.m; if (Math.abs(m.x - q.x) + Math.abs(m.z - q.z) + 4 * Math.abs((m.face || 0) - q.f)/* RAID: some turn while he still aims */ > .05) { q.x = m.x; q.z = m.z; q.f = m.face || 0; build(s, m); moved = true; }
         const k = Math.min(1, m.age / m.wind), soon = Math.min(1, Math.max(0, (k - .40) / .45)), a = Math.min(1, k * 9) * (W.soft + (W.full - W.soft) * soon * soon) + (k > .86 ? (k - .86) * 1.4 : 0); for (let i = 0; i < N * 2; i++) way[(s * N * 2 + i) * 2 + 1] = a; lit = true; }
       if (moved) P.needsUpdate = true; if (lit) K.needsUpdate = true; warm++; mesh.visible = warm < 400 || slots.some(Boolean);          // drawn empty for a while behind the loading screen, so its program is ready

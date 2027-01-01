@@ -19,6 +19,9 @@ export const LIGHTS={
   ...Object.fromEntries(['smith','gambler','stones','wares'].map(k=>[k,{core:'#e9f9ff',mid:'#4ab8ff',deep:'#0b3b96'}])),   // something new at the shop
   height:2.7,size:1.42,near:26                                     // meters over the ground; how far away it still shows
 };
+// BLUE SPARK (switch `blueSpark`; the owner, Jan 1, 2027, instead of the gold star): a soft swirl of blue sparkles like the trail of his butterfly, over whoever has a story or the next step of one.
+// size = meters, wide and tall · up = how much higher than the star it hangs · turns = how fast it swirls · step = the next step gets this much more of everything and a thread of light down to the head
+export const SPARK={size:[1.75,2.1],up:.12,turns:.42,step:1.18,deep:'#0c2a86',mid:'#2f8dff',light:'#8fe6ff',core:'#ffffff',pool:'#3aa0ff'};
 export const TRAIL={color:'#ffd25e',edge:'#ff7a3c',size:.58,every:.95,count:10,first:1.15,show:9};   // the soft guide on the ground, meters and seconds
 export const MARK={color:'#ffcf7a',edge:'#ff7f6b',radius:1.5};                                                // the ring at a place he should go to
 // The journal and the guild page: one sheet of the same painted water.

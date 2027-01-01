@@ -28,7 +28,7 @@ export function createCaptainNear({ env, dmg, rand, expose }) {
   const rings = [0, 1, 2].map(() => { const u = { now, a: { value: 0 }, body: { value: new THREE.Color(M.water.body) }, top: { value: new THREE.Color(M.water.top) } }, m = new THREE.Mesh(geo, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: u,
     vertexShader: 'uniform float now;varying vec2 v;varying float w;void main(){v=uv;float a=uv.x*6.28318;w=.72+.28*sin(a*9.+now*5.)*sin(a*4.-now*3.);vec3 p=position;p.y*=w;float lean=1.+.05*p.y*p.y;p.xz*=lean;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}',
     fragmentShader: 'uniform float now,a;uniform vec3 body,top;varying vec2 v;varying float w;void main(){float s=.5+.5*sin(v.x*150.+sin(v.y*5.+now*4.)*1.6);float crest=smoothstep(.66,.90,v.y+.10*s);vec3 c=mix(body*(.55+.55*v.y),top,crest);float al=mix(.42,.96,smoothstep(.0,.75,v.y))*a;gl_FragColor=vec4(c,al);\n#include <colorspace_fragment>\n}' })); m.renderOrder = 3; m.frustumCulled = false; m.position.y = -60; m.userData.painted = m.userData.noOutline = true; scene.add(m); return { m, u, r: 0, on: false, x: 0, z: 0 }; });
-  function begun() { if (!marks) { marks = createMarks(scene, M.mark); walls = createMarkWalls({ scene, player: env.player }); } }
+  function begun() { if (!marks) { marks = createMarks(scene, M.mark); walls = createMarkWalls({ scene, player: env.player, own: NEW.bossSigns ? { live: marks.live, wall: M.mark.wall } : null }); } }
   const say = k => { if (!told.has(k)) { told.add(k); toast(M[k].say); } };
 
   // ---------- a blow that may hurt ----------
@@ -114,7 +114,7 @@ export function createCaptainNear({ env, dmg, rand, expose }) {
     clear() { marks?.clear(); walls?.clear(); for (const q of rings) { q.on = false; q.m.position.y = -60; } flash.position.y = -60; flashT = 9; chain = null; },
     // everything drawn once behind the loading screen (js/game/warmFight.js)
     warm() {
-      begun(); const m = marks.add({ shape: 'circle', x: 0, z: 0, r: 2, wind: 9 }), all = [flash, m.mesh, walls.mesh, ...rings.map(q => q.m)], was = all.map(o => o.frustumCulled); for (const o of all) o.frustumCulled = false; rings[0].u.a.value = 1;
+      begun(); const m = marks.add({ shape: 'circle', x: 0, z: 0, r: 2, wind: 9 }), all = [flash, m.mesh, ...(NEW.bossSigns ? [marks.add({ shape: 'safe', x: 0, z: 0, r: 2, wind: 9 }).mesh] : [])/* BOSS SIGNS: safe ground keeps the old paint, so both are made ready */, walls.mesh, ...rings.map(q => q.m)], was = all.map(o => o.frustumCulled); for (const o of all) o.frustumCulled = false; rings[0].u.a.value = 1;
       return () => { all.forEach((o, i) => { o.frustumCulled = was[i]; }); rings[0].u.a.value = 0; marks.clear(); };
     },
     hazards: () => [...(marks?.live || []).filter(m => !m.gone).map(m => ({ kind: m.shape, t: m.wind - m.age, m })), ...rings.filter(q => q.on && !q.hit).map(q => ({ kind: 'wave', q }))],

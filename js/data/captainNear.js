@@ -20,7 +20,7 @@ export const NEAR = {
   strings: [{ sweep: [.35, 'chop'] }, { sweep: [.45, 'chop'], turn: [.35, 'sweep'] }],       // [how often, what follows]
   gap: [.55, .4],                                                 // between two blows
   grace: .9,                                                      // after a blow that hurt, nothing of his can hurt for this long: no death out of two at once
-  mark: { danger: '#ff4a26', edge: '#ffd08a', ink: '#2a0f1c', safe: '#6fe6dc', safeEdge: '#ffffff', bed: .30 },
+  mark: { danger: '#ff4a26', edge: '#ffd08a', ink: '#2a0f1c', safe: '#6fe6dc', safeEdge: '#ffffff', bed: .30, sign: 'sea' /* BOSS SIGNS */, wall: ['#3b7fd0', '#f4fbff'] },
   water: { body: '#3fc9c4', top: '#eafff8' },
 };
 // what changes in his kit while the switch is on (js/data/bossKits.js, `captain`)

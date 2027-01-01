@@ -2,21 +2,25 @@
 // and the see-through window in a giant that stands over the hero. Drawing only: nothing here hurts anybody.
 import * as T from 'three';
 import { NEW } from '../data/newLooks.js';
+import { faceViewer, signMaterial } from './bossSigns.js';          // BOSS SIGNS
 
 const C = c => c instanceof T.Color ? c : new T.Color(c);
 const flat = (w, d = w, n = 14) => new T.PlaneGeometry(w, d, n, n).rotateX(-Math.PI / 2);
 const SHAPES = { circle: 0, ring: 1, cone: 2, lane: 3, field: 4, safe: 5 };
 
 // ---- warnings on the ground: a dark ink bed that fills with color, a bright edge, and a tick of white just before it lands ----
+// colors.sign = the boss's own picture (js/data/bossSigns.js) · colors.quiet = nobody sees them, the body says it alone (QUIET FOES); a warning with a color of its own stays
 // circle {r} · ring {inner,r} · cone {r, half (radians), face} · lane {len, width, face} from its start point · field {r, hole:[w,d], face}: everywhere but a box
 export const LIVE_MARKS = new Set();          // every list of warnings there is: js/fx/markWalls.js puts walls around them
 export function createMarks(scene, colors) {
-  const live = []; LIVE_MARKS.add(live);
+  const live = [], own = NEW.bossSigns && colors.sign, quiet = NEW.quietFoes && colors.quiet; live.own = !!own; LIVE_MARKS.add(live);
   function add(m) {
     const long = m.shape === 'lane', size = long ? Math.max(m.len, m.width) : m.r * 2;
     const u = { kind: { value: SHAPES[m.shape] }, k: { value: 0 }, dim: { value: 1 }, time: { value: 0 }, r: { value: m.r || 0 }, inner: { value: m.inner || 0 }, half: { value: m.half || 0 }, len: { value: m.len || 0 }, wide: { value: (m.width || 0) / 2 },
       hole: { value: new T.Vector2(...(m.hole || [0, 0])) }, ink: { value: C(colors.ink) }, bed: { value: colors.bed ?? .34 } /* BLOOM: bright grass needs a darker bed */, fill: { value: C(m.color || (m.shape === 'safe' ? colors.safe : colors.danger)) }, edge: { value: C(m.edge || (m.shape === 'safe' ? colors.safeEdge : colors.edge)) } };
-    const mat = new T.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2,
+    const signed = own && !m.color && m.shape !== 'safe' && m.shape !== 'field' && signMaterial(own, { shape: m.shape, radius: m.r, inner: m.inner, len: m.len || m.r, half: m.half, breadth: (m.width || 0) / 2, back: long ? m.len / 2 : 0 });
+    if (signed) { u.k = signed.uniforms.progress; u.dim = signed.uniforms.dim; u.time = signed.uniforms.time; signed.uniforms.beat.value = 1; }
+    const mat = signed || new T.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2,
       vertexShader: 'varying vec2 p;void main(){p=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
       fragmentShader: `varying vec2 p;uniform int kind;uniform float k,dim,time,r,inner,half_,len,wide,bed;uniform vec2 hole;uniform vec3 ink,fill,edge;${NEW.openCamera ? 'float fill_=1.;' : ''}          // OPENCAM: from behind the hero several warnings lie over each other. The one that lands next is bright, the others wait quietly
         float h(vec2 q){return fract(sin(dot(q,vec2(12.98,78.23)))*43758.5);}float n(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
@@ -32,10 +36,10 @@ export function createMarks(scene, colors) {
           ${NEW.openCamera ? 'float soon=smoothstep(.45,.88,k); a*=mix(.30,1.,soon); fill_=soon;' : ''}
           c=mix(c,edge,rim);a=mix(a,${NEW.openCamera ? 'mix(.42,1.,fill_)' : '.96'},rim);float last=smoothstep(.86,1.,k);c=mix(c,vec3(1.,.96,.86),last*.35*(kind==5?0.:1.));
           gl_FragColor=vec4(c,a*smoothstep(-.10,.0,d)*min(1.,k*9.)*dim);}`.replace(/half_/g, 'halfA') });
-    u.halfA = u.half;
+    if (!signed) u.halfA = u.half;
     const mesh = new T.Mesh(flat(size + .4), mat); mesh.position.set(m.x, .09, m.z); mesh.rotation.y = m.face || 0; mesh.renderOrder = 2; mesh.userData.painted = true;
     if (long) { const f = m.face || 0; mesh.position.x += Math.sin(f) * m.len / 2; mesh.position.z += Math.cos(f) * m.len / 2; }
-    scene.add(mesh); const it = { ...m, mesh, u, age: 0, gone: false, stop() { it.gone = true; } }; live.push(it); return it;
+    scene.add(mesh); if (signed) faceViewer(mesh); const it = { ...m, mesh, u, age: 0, gone: false, stop() { it.gone = true; } }; if (quiet && !m.color) { mesh.visible = false; it.flat = true; } live.push(it); return it;
   }
   const drop = m => { m.mesh.removeFromParent(); m.mesh.geometry.dispose(); m.mesh.material.dispose(); };
   function update(dt) {

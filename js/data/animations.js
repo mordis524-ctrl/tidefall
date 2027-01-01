@@ -254,7 +254,7 @@ function captain(id, name, draw, options, second = {}, third = {}) {
 const brine = { mistColor: [.25, .75, .7], puffs: 40, puffSize: 1.7, drift: 1.4, opacity: .5 };
 const chips = { count: 22, spread: 2.4, lift: 1.9, shardSize: .15, thickness: .07 };
 ANIMATIONS.push(
-  captain('tideTelegraph', 'Captain ground warning', 'bossTelegraph', {
+  captain('tideTelegraph', 'Captain ground warning', 'bossTelegraph', { sign: 'sea' /* BOSS SIGNS */,
     shape: 'circle', duration: 1, radius: 3, innerRadius: 2, length: 7, width: 2.2,
     span: 1.45, thickness: .15, opacity: .86, pulse: 8, ticks: 12, hot: [1.5, .22, .07]
   }, { ticks: 16 }, { ticks: 20 }),
@@ -288,7 +288,7 @@ ANIMATIONS.push(
 // THE TOLLKEEPER (js/fx/tollFx.js + the shared warnings). Deep sea green, old brass, foam.
 const tollSea = { color: [.03, .46, .50], edge: [1.25, .92, .38], shadow: [.004, .05, .09], foam: [.82, 1, .95] };
 ANIMATIONS.push(
-  captain('tollTelegraph', 'Tollkeeper ground warning', 'bossTelegraph', { ...tollSea, color: [.02, .36, .40], edge: [1.5, 1.2, .5], shape: 'circle', duration: 1, radius: 3, innerRadius: 2, length: 7, width: 2.2, span: 1.45, thickness: .15, opacity: .88, pulse: 8, ticks: 11, hot: [1.5, .22, .07] }),
+  captain('tollTelegraph', 'Tollkeeper ground warning', 'bossTelegraph', { sign: 'bell' /* BOSS SIGNS */, ...tollSea, color: [.02, .36, .40], edge: [1.5, 1.2, .5], shape: 'circle', duration: 1, radius: 3, innerRadius: 2, length: 7, width: 2.2, span: 1.45, thickness: .15, opacity: .88, pulse: 8, ticks: 11, hot: [1.5, .22, .07] }),
   captain('tollSafe', 'Toll stone, safe', 'dryStone', { color: [1.05, .62, .12], edge: [1.5, 1.22, .55], shadow: [.10, .06, .01], duration: 3.2, radius: 2.35, lift: .72, height: 1.7 }),
   captain('tollRing', 'The bell rings', 'bellRing', { ...tollSea, duration: 1.7, radius: 15, halo: 5, height: 4.7, count: 5 }),
   captain('tollBlaze', 'Light gathers in the crack', 'blaze', { ...tollSea, color: [.02, .62, .56], edge: [.55, 1.25, 1.1], duration: 1.34, radius: 3.1, height: 4.5, count: 15 }),
@@ -364,7 +364,7 @@ const brass = { color: [.135, .060, .165], edge: [.46, .25, .37], shadow: [.030,
 const moon = { color: [.33, .17, .92], edge: [.98, .74, .42], shadow: [.045, .018, .17], foam: [1.10, 1.0, .74], turf: [.40, .40, .09], shade: [.25, .205, .06], rock: [[.035, .014, .10], [.17, .095, .33], [.52, .38, .76]], dust: [[.15, .075, .38], [.42, .27, .80], [.86, .72, 1.12]] };
 ANIMATIONS.push(
   captain('brassTelegraph', 'Brasscap ground warning', 'bossTelegraph', { color: [.62, .22, .04], edge: [1.35, .92, .30], shadow: [.05, .012, .03], hot: [1.5, .13, .05], shape: 'circle', duration: 1.3, radius: 4.6, innerRadius: 3.4, length: 7, width: 2.2, span: 1.45, thickness: .17, opacity: .78, pulse: 9, ticks: 12 }),
-  captain('moonTelegraph', 'Mistralune ground warning', 'bossTelegraph', { color: [.42, .16, .85], edge: [1.3, 1.12, .82], shadow: [.04, .012, .13], hot: [1.5, .10, .32], shape: 'circle', duration: 1.1, radius: 3.7, innerRadius: 3.2, length: 7, width: 2.2, span: 1.45, thickness: .17, opacity: .78, pulse: 9, ticks: 14 }),
+  captain('moonTelegraph', 'Mistralune ground warning', 'bossTelegraph', { sign: 'star' /* BOSS SIGNS */, color: [.42, .16, .85], edge: [1.3, 1.12, .82], shadow: [.04, .012, .13], hot: [1.5, .10, .32], shape: 'circle', duration: 1.1, radius: 3.7, innerRadius: 3.2, length: 7, width: 2.2, span: 1.45, thickness: .17, opacity: .78, pulse: 9, ticks: 14 }),
   captain('brassSpikes', 'Spikes burst out of the floor', 'giantSpikes', { ...brass, duration: 3.2, hit: 1.3, radius: 4.6, stand: .85 }),
   captain('brassMound', 'He digs toward you', 'giantMound', { ...brass, duration: 2.7, hit: 1.45, dive: .5, from: .6, to: 1.25, radius: 1.75, height: 1.35 }),
   captain('brassBreakout', 'He bursts out of the ground', 'giantBreakout', { ...brass, duration: 3.4, hit: 1.45, radius: 3.5, height: 1.7, stand: 1.1 }),
@@ -394,8 +394,8 @@ ANIMATIONS.push(
 // ORREN, the guardian of the castle gate (js/data/duskGuardian.js): the shared warnings in the colors of a sunset on a violet floor. The second
 // one belongs to the evenings he leaves behind: cold violet, so nobody mixes the two up.
 ANIMATIONS.push(
-  captain('duskTelegraph', 'Orren ground warning', 'bossTelegraph', { color: [.80, .16, .05], edge: [1.45, .92, .36], shadow: [.05, .008, .09], hot: [1.5, .10, .05], shape: 'circle', duration: 1.2, radius: 3, innerRadius: 2, length: 7, width: 2.2, span: 1.45, thickness: .15, opacity: .84, pulse: 8, ticks: 12 }),
-  captain('eveningTelegraph', 'Warning of an evening left behind', 'bossTelegraph', { color: [.34, .13, .95], edge: [1.05, .86, 1.6], shadow: [.03, .006, .12], hot: [.80, .22, 1.5], shape: 'circle', duration: 1.2, radius: 3, innerRadius: 2, length: 7, width: 2.2, span: 1.45, thickness: .15, opacity: .84, pulse: 5, ticks: 12 }),
+  captain('duskTelegraph', 'Orren ground warning', 'bossTelegraph', { sign: 'cage' /* BOSS SIGNS */, color: [.80, .16, .05], edge: [1.45, .92, .36], shadow: [.05, .008, .09], hot: [1.5, .10, .05], shape: 'circle', duration: 1.2, radius: 3, innerRadius: 2, length: 7, width: 2.2, span: 1.45, thickness: .15, opacity: .84, pulse: 8, ticks: 12 }),
+  captain('eveningTelegraph', 'Warning of an evening left behind', 'bossTelegraph', { sign: 'cageCold' /* BOSS SIGNS */, color: [.34, .13, .95], edge: [1.05, .86, 1.6], shadow: [.03, .006, .12], hot: [.80, .22, 1.5], shape: 'circle', duration: 1.2, radius: 3, innerRadius: 2, length: 7, width: 2.2, span: 1.45, thickness: .15, opacity: .84, pulse: 5, ticks: 12 }),
   captain('auraDawnChorus', 'Aura: The Dawn Chorus', 'auraLarks', { duration: 6, glow: 1, color: [1.2, .8, .3], edge: [1.3, 1.1, .7], count: 7, radius: .95, height: 1.15 })
 );
 

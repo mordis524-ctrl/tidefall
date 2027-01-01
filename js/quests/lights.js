@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import {LIGHTS,MARK,TRAIL} from '../data/questLook.js';
 import {seeded,stroke} from './paint.js';
 import {SIGNS,shopSign} from '../smith/sign.js';
+import {NEW} from '../data/newLooks.js';import {SPARK,sparkArt,sparkPool,createSpark} from './spark.js';   // BLUE SPARK
 
 const INK='#07122e',tex=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'));const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t;};
 const flat=(map,o)=>new THREE.MeshBasicMaterial({map,transparent:true,depthWrite:false,toneMapped:false,fog:false,...o});
@@ -37,27 +38,27 @@ g.fillStyle=INK;for(const [x,y] of [[98,126],[128,120],[158,126]]){g.beginPath()
 }
 // something new at this person's shop: the same round sign as over the blacksmith in town (js/smith/sign.js)
 const signArt=trade=>g=>{g.save();g.translate(128,132);g.scale(.84,.84);shopSign(g,SIGNS[trade]);g.restore();};
-const ART={gold:starArt,step:starArt,done:lanternArt,blue:bubbleArt,smith:signArt('smith'),gambler:signArt('gambler'),stones:signArt('stones'),wares:signArt('wares')},kept={};
+const ART={gold:NEW.blueSpark?sparkArt:starArt,step:NEW.blueSpark?sparkArt:starArt,done:lanternArt,blue:bubbleArt,smith:signArt('smith'),gambler:signArt('gambler'),stones:signArt('stones'),wares:signArt('wares')},kept={};
 // The same drawing for the page (the big moments).
 export function lightPicture(kind){const c=document.createElement('canvas');c.width=c.height=256;ART[kind](c.getContext('2d'),LIGHTS[kind]);return c;}
 const mark=k=>kept[k]??=tex(256,256,g=>ART[k](g,LIGHTS[k]));
-const pool=k=>kept['pool'+k]??=tex(128,128,g=>{const q=g.createRadialGradient(64,64,6,64,64,62);q.addColorStop(0,LIGHTS[k].mid+'cc');q.addColorStop(.55,LIGHTS[k].mid+'55');q.addColorStop(1,LIGHTS[k].mid+'00');g.fillStyle=q;g.fillRect(0,0,128,128);});
+const pool=k=>kept['pool'+k]??=tex(128,128,g=>{const q=g.createRadialGradient(64,64,6,64,64,62);const c=NEW.blueSpark&&sparkPool(k)||LIGHTS[k].mid;q.addColorStop(0,c+'cc');q.addColorStop(.55,c+'55');q.addColorStop(1,c+'00');g.fillStyle=q;g.fillRect(0,0,128,128);});
 
 // The light of one person: show('gold'|'blue'|'step'|a trade of js/smith/sign.js|null), then update(dt, [x,y,z], share 0..1 by distance)
 export function personLight(scene){
   const m=new THREE.SpriteMaterial({transparent:true,depthWrite:false,toneMapped:false,fog:false,opacity:0}),s=new THREE.Sprite(m);s.renderOrder=6;
   const f=new THREE.Mesh(new THREE.PlaneGeometry(2.9,2.9).rotateX(-Math.PI/2),flat(null,{opacity:0,blending:THREE.AdditiveBlending}));f.renderOrder=2;
-  let kind=null,shown=0,t=Math.random()*9,pop=0;s.visible=f.visible=false;s.userData.ui=f.userData.ui=true;scene.add(s,f);
+  const spark=NEW.blueSpark?createSpark(scene):null;let kind=null,shown=0,t=Math.random()*9,pop=0;s.visible=f.visible=false;s.userData.ui=f.userData.ui=true;scene.add(s,f);
   return {
     get kind(){return kind;},
     show(k){if(k===kind)return;if(k){m.map=mark(k);m.needsUpdate=true;f.material.map=pool(k);f.material.needsUpdate=true;pop=1;}kind=k;},
     update(dt,[x,y,z],share=1,quiet=false,tall=1,grow=1){
       t+=dt;pop=Math.max(0,pop-dt*2.2);shown+=((kind&&!quiet?share:0)-shown)*(1-Math.exp(-dt*7));
-      s.visible=f.visible=shown>.01;if(!s.visible)return;
-      const big=LIGHTS.size*grow*(1+Math.sin(pop*Math.PI)*.35);s.scale.set(big,big,1);s.position.set(x,y+LIGHTS.height*tall+Math.sin(t*1.9)*.08,z);m.rotation=Math.sin(t*1.3)*.07;m.opacity=shown;
+      s.visible=f.visible=shown>.01;const blue=spark&&!!sparkPool(kind||spark.kind);if(spark){spark.show(blue&&s.visible?kind||spark.kind:null);if(blue)s.visible=false;}if(!f.visible)return;
+      const big=LIGHTS.size*grow*(1+Math.sin(pop*Math.PI)*.35);if(blue)spark.update(t,x,y+LIGHTS.height*tall+Math.sin(t*1.9)*.06,z,grow*(1+Math.sin(pop*Math.PI)*.35),shown);s.scale.set(big,big,1);s.position.set(x,y+LIGHTS.height*tall+Math.sin(t*1.9)*.08,z);m.rotation=Math.sin(t*1.3)*.07;m.opacity=shown;
       f.position.set(x,y+.05,z);f.material.opacity=shown*(.62+.12*Math.sin(t*2.4));
     },
-    dispose(){s.removeFromParent();f.removeFromParent();m.dispose();f.geometry.dispose();f.material.dispose();}
+    dispose(){spark?.dispose();s.removeFromParent();f.removeFromParent();m.dispose();f.geometry.dispose();f.material.dispose();}
   };
 }
 

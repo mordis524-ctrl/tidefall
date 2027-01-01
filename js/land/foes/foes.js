@@ -36,7 +36,7 @@ const r2 = v => typeof v === 'number' ? Math.round(v * 100) / 100 : v, turn = (a
 export function createWildFoes(env, { water = () => null, land = 'redmoon' } = {}) {   // BLOOM: land = whose creatures: only their pictures are loaded
   const { scene, player, st, enemies, sfx } = env, P = player.position, live = new Map(); let I = null, clock = 0, here = false;
   import('../../game/index.js').then(m => { I = m; }); warm(land).then(() => { here = true; });
-  const marks = createMarks(scene, COLORS), bits = createBits(scene, 160), shocks = createShocks(scene), pools = createPools(scene, { deep: '#4a1470', body: '#8a35ae', foam: '#f3c4ff' });
+  const loud = NEW.clearBlows && NEW.openCamera && (land === 'bloomland' || land === 'newBellwake' || land === 'keepCrew'), marks = createMarks(scene, { ...COLORS, quiet: loud /* QUIET FOES: only where the body says it */ }), bits = createBits(scene, 160), shocks = createShocks(scene), pools = createPools(scene, { deep: '#4a1470', body: '#8a35ae', foam: '#f3c4ff' });
   const shoves = [], slows = new Map(), bows = [], strange = new Set();
   const W = { env, st, P, sfx, marks, bits, shocks, pools, enemies, scene, water, body, coop, inside, get I() { return I; }, get clock() { return clock; }, live,
     puff: (x, z) => env.puff(x, z), shake: v => env.shake(v), to, turn, go, sign, strike, blow, hurt, shove, slowHero, nudge: say, far: (f, x, z) => Math.hypot(f.e.g.position.x - x, f.e.g.position.z - z), fits,
@@ -45,7 +45,7 @@ export function createWildFoes(env, { water = () => null, land = 'redmoon' } = {
   if (NEW.villageRaid && land === 'newBellwake' || land === 'keepCrew') { W.height = heightOn; harpoonSource().then(s => { if (s) W.harpoons = createHarpoons(scene, s); }); }   // RAID: her harpoon is an object of its own
   const left = W.left = createLeftovers(W), more = land === 'bloomland' ? bloomTools(W) : null;   // BLOOM: seeds, and nothing new to build in the middle of a fight
 
-  const tells = NEW.clearBlows && NEW.openCamera && (land === 'bloomland' || land === 'newBellwake' || land === 'keepCrew') ? createTells(W) : null; W.eye = camera;   // BLOWS:
+  const tells = loud ? createTells(W) : null; W.eye = camera;   // BLOWS:
 
   // ---------- one creature ----------
   function rec(e) {

@@ -1,6 +1,8 @@
 // Local +Z is the aim direction. All resources belong to the effect group;
 // the normal combatFx teardown releases them, including instance buffers.
 import * as T from 'three';
+import { NEW } from '../data/newLooks.js';
+import { faceViewer, signMaterial } from './bossSigns.js';          // BOSS SIGNS
 
 const tau = 2 * Math.PI;
 const sat = x => Math.min(1, Math.max(0, x));
@@ -90,7 +92,9 @@ function footprint({group, s}, mode = 'warning') {
     beat: {value: 0}, progress: {value: 0},
     hot: {value: tint(s.hot || s.edge)}, heat: {value: s.hot ? 1 : 0}   // hot = the color a warning turns as the blow comes nearer
   };
-  const material = new T.ShaderMaterial({
+  const signed = NEW.bossSigns && s.sign && mode === 'warning' && signMaterial(s.sign, { shape, radius: s.radius, len: s.length, half: (s.span || 1) / 2, breadth: (s.width || 1) / 2, opacity: Math.min(1, s.opacity * 1.12) });
+  if (signed) for (const n of ['inner', 'progress', 'beat']) uniforms[n] = signed.uniforms[n];
+  const material = signed || new T.ShaderMaterial({
     transparent: true, depthWrite: false, uniforms,
     vertexShader: `varying vec2 p;
       void main(){
@@ -156,10 +160,10 @@ function footprint({group, s}, mode = 'warning') {
   if (s.drape) { const q = plane.geometry.attributes.position; for (let i = 0; i < q.count; i++) q.setY(i, s.drape(q.getX(i), q.getZ(i))); }
   plane.position.y = .147;
   plane.renderOrder = 2;
-  group.add(plane);
+  group.add(plane); if (signed) faceViewer(plane);
   return (k, t, inner = s.innerRadius || 0) => {
     uniforms.inner.value = inner;
-    uniforms.progress.value = k;
+    uniforms.progress.value = k; if (signed) signed.uniforms.time.value = t;
     uniforms.beat.value = .5 + .5 * Math.sin(t * (s.pulse || s.speed || 1));
   };
 }
