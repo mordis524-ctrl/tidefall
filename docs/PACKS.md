@@ -94,7 +94,7 @@ The owner's Meshy model from his Flow picture, Dec 29 (original: branch `origina
 - **Made again with:** tools/atelier/packs/townswoman.py (paint: townswoman_paint.py), then townsman2.mjs with `townswoman` at the end.
 
 ## Old Wendell
-The owner's Meshy model (Jan 1, 2027; original: branch `originals`, people/wendell/). **In Hoist behind the switch `newWendell`, off until his yes** (`WAITING` in js/data/packPeople.js says whose place he takes). One man, 1.78 m with his hat, 25,400 triangles, 4,400 from 15 m on, 1,045 KB. **Claude's score beside Nolan and Nell in Hoist: 9 from the game's distance, 8.7 face to face.** No blind second scorer yet.
+The owner's Meshy model (Jan 1, 2027; original: branch `originals`, people/wendell/). **In Hoist for everybody since Jan 1, 1:48 pm, his word (`newWendell`, before: `&old=newWendell`)** (`WAITING` in js/data/packPeople.js says whose place he takes). One man, 1.78 m with his hat, 25,400 triangles, 4,400 from 15 m on, 1,045 KB. **Claude's score beside Nolan and Nell in Hoist: 9 from the game's distance, 8.7 face to face.** No blind second scorer yet.
 - Same bones, moves and poses as all background people, Nell's paint (`cast`), blinks with real lids, mouth opens, dark inside. **The ends of his rope belt swing** on a bone of their own (`x_rope`, `rope` in js/packs/people.js; any body with that bone gets it).
 - **Every part takes another color:** hair with beard, brows, eyes, sweater, vest, trousers, socks, boots, soles, belt, hat, its clips. Unlike the townsmen his paint keeps small differences of color, so patches stay patches. The hooks keep their own.
 - **Hat and hooks come off** (`hat`, `lures` in `wear`): under it he is bald with white hair around.

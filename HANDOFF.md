@@ -2,12 +2,12 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
-## 2027-01-01 (afternoon) - Claude (Opus 5.6): Old Wendell has his own body, on main, OFF (`newWendell`)
+## 2027-01-01 (afternoon) - Claude (Opus 5.6): Old Wendell has his own body, ON since 1:48 pm (`newWendell`)
 - **The owner, 12:59 pm:** go for the plan: mend his Meshy model, rig it in Blender, put him in Hoist switched off, score him beside Nolan and Nell.
 - **New:** assets/models/packs/people/wendell.glb, tools/atelier/packs/wendell.py and wendell_paint.py, tools/open/wendell.mjs, `?wendellShow`. Original on `originals`, people/wendell/. What was mended, how he is recolored: docs/PACKS.md "Old Wendell".
 - **Shared files touched:** js/packs/people.js (`rope`: ends of a belt swing, only for a body with the bone x_rope), js/town/bodies.js and js/data/packPeople.js (`WAITING`: one person gets a new body behind his own switch).
 - **Score:** 9 from the playing distance, 8.7 face to face. **Checked by script:** standing, talking, waving, walking, sitting at the bar, blinking, mouth, built.mjs 0 as on main. **Not checked:** a person, a controller, real FPS.
-- **On his yes:** `newWendell` on in js/data/newLooks.js and in `ASKED`, js/data/evershore.js.
+- **The owner, 1:48 pm:** turned on. **New rule, his words:** finished things go on right away, he checks afterwards. AGENTS.md "Always true", the list is docs/TO_CHECK.md. Before: `&old=newWendell`.
 - **Not touched:** his stand-ins on the boat trip, in the three days and in Redmoon.
 
 ## 2027-01-01 (1:30 pm) - Claude (Opus 5.6): the new Nolan's hair mended, live
