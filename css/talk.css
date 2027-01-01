@@ -5,6 +5,7 @@
 #qTalk{--u0:min(calc(100vw/1920),calc(100vh/1080));--night:4,14,26;--word:#fffaf0;--gold:#ffd45e;--dim:#c0d2da;--shade:0 0 calc(3*var(--u)) rgb(var(--night)),0 calc(2*var(--u)) calc(5*var(--u)) rgb(var(--night)),0 0 calc(16*var(--u)) rgba(var(--night),.9);--u:max(calc(var(--u0)*var(--ws,1)),min(var(--u0),.62px));position:fixed;inset:0;z-index:20;box-sizing:border-box;font-family:Philosopher,Georgia,serif;font-weight:700;color:var(--word);overflow:hidden;cursor:pointer;user-select:none;opacity:0;transition:opacity .2s ease-out}
 #qTalk *{box-sizing:border-box}
 #qTalk.on{opacity:1}
+#qTalk.on.hush{opacity:0}
 #qTalk[hidden]{display:none}
 #qTalk :is(.qDark,.qNight,.qLight){position:absolute;inset:0;pointer-events:none}
 #qTalk .qNight{opacity:0;transition:opacity .35s ease-out}

@@ -1,6 +1,6 @@
 // DAY ONE, how the two crabs think (switch `threeDays`). Loaded by js/land/foes/foes.js like every creature's brain. Numbers: js/data/dayOne/crabs.js
 //   clawCrab   walks up, lifts its big claw high, slams it down where he stood, and is stuck in the sand for a while: that is when a blow counts in full
-//   fishThief  runs along f.route = [[x, z], ...] with the fish, until he is right behind it, has hit it, or it gets to the end. Then it turns around and fights the same way, only smaller
+//   fishThief  runs along f.route = [[x, z], ...] with the fish, a little faster than he is when he comes close. At the end of it, it stops by itself (f.there) and waits. Nobody can hurt it
 import * as THREE from 'three';
 import { CLAW, FLEE } from '../../data/dayOne/crabs.js';
 const S = Math.sin, C = Math.cos, SAND = ['#f2d9a4', '#e0bd84', '#fff0cc'], soft = k => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); };
@@ -33,8 +33,8 @@ export const DAY_BRAINS = {
   clawCrab: { breaks: [], firm: () => true, birth(f) { f.cd = .8; arm(f); shield(f, true); }, think: fight, on },
   fishThief: { breaks: [], firm: f => f.state === 'flee', birth(f) { f.cd = .5; arm(f); }, on,
     think(f, P, dt, T, d, W) {
-      if (f.state !== 'flee') return fight(f, P, dt, T, d, W); const R = f.route || []; f.run = (f.run || 0) + dt; f.near = d < FLEE.gives[0] ? (f.near || 0) + dt : 0; let g = R[f.leg ||= 0];
-      if (g && Math.hypot(g[0] - P.x, g[1] - P.z) < 1) g = R[++f.leg]; if (!g || f.near > FLEE.gives[1] || f.e.hp < f.e.max) { f.cd = .7; W.go(f, 'walk'); return false; }
+      if (f.state !== 'flee') return fight(f, P, dt, T, d, W); const R = f.route || []; f.run = (f.run || 0) + dt; let g = R[f.leg ||= 0];
+      if (g && Math.hypot(g[0] - P.x, g[1] - P.z) < 1) g = R[++f.leg]; if (f.e.hp < f.e.max) f.e.hp = f.e.max; if (!g) { f.there = true; return false; }
       const v = d > FLEE.far[0] ? FLEE.far[1] : f.run > FLEE.tired ? FLEE.slow : d < FLEE.near[0] ? FLEE.near[1] : FLEE.run; if ((f.puff = (f.puff || 0) - dt) < 0) { f.puff = .16; W.bits.spray('dust', P.x, .1, P.z, 1, SAND, { speed: 1, up: .9, size: .35, life: .45, pull: .8 }); }
       return W.to(f, P, g[0], g[1], v, dt, 9);
     } },

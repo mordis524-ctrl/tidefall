@@ -13,6 +13,18 @@ docs/ROCKCRAB.md "After his playtest".
 | **Only the big crab and his new end** | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&new=rockCrab&fps&crab=big | 5. Does it feel like he gives up and leaves? 6. The arrow on a giant: good? | 9 | |
 | **The arrow and a pack on Halfstorm** | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=4&new=evershore&noarrival&spot=meadow&fps | 7. Does the arrow fit there too? | 9 | |
 
+## Day one on Nolan's island, all new (Jan 1, 2027), newest
+On in the demo (`threeDays`). The first link is the real thing: New Hero, saved between the steps. The others jump into the middle and save nothing. docs/NORTHLAND.md "Day one".
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **The whole day, from New Hero** | https://mordis524-ctrl.github.io/tidefall/?evershore&fps | 1. Did you always know what to do? 2. Do the talks feel like the game, or like a cutscene again? 3. Anything that moves weird? 4. FPS on the beach and by the fire? | 8.5 | |
+| He finds her | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&fps&day=her | | | |
+| The crab fight | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&fps&day=sword | 5. Too easy, too hard? | | |
+| The line, the thief, the crabs | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&fps&day=line | | | |
+| Supper and the night | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&fps&day=eat | | | |
+| Without day one | https://mordis524-ctrl.github.io/tidefall/?evershore&old=threeDays&fps | | | |
+**The old day one (Dec 30 and 31): no to all of it,** stiff and jittery, both fishing films too. It is deleted.
+
 ## The button forest (Jan 1, 2027)
 Only a test page, Button Island isn't built yet. docs/BUTTONFOREST.md.
 | What | Link | Questions | Claude's score | His answer |
@@ -203,16 +215,6 @@ Switch `tessSword`, **on in the demo since Dec 31, his yes, lines as they are.**
 | **From the big raider on: the sword breaks, supper, Tess, the chain** | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&spot=raid&raid=grab&lvl=5&new=evershore,tessSword&noarrival&fps | 1. Did you notice the sword break? 2. Do the punches look right? 3. Did you always know where to go? 4. Is the chain fun to cut? 5. FPS? | 8.8 | |
 | **Hank in his cell** | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=6&new=evershore,tessSword&noarrival&gear=Tess's%20First&fps | After the Captain, behind the chapel. Do his lines work? | 8.8 | |
 | **The whole demo with it, a new hero** | https://mordis524-ctrl.github.io/tidefall/?evershore&new=tessSword&fps | Anything that got stuck? | works by script | Dec 31: combat "pretty good", turn it on as is |
-
-## Day one on Nolan's island (Dec 30, late night), newest
-Switch `threeDays`, off. The first link is the real thing: New Hero, saved between the steps. The others jump into the middle and save nothing.
-| What | Link | Questions | Claude's score | His answer |
-|---|---|---|---|---|
-| **The whole day** | https://mordis524-ctrl.github.io/tidefall/?evershore&new=threeDays&fps | 1. Did you always know where to go? 2. Is the first fight clear and fun? 3. How does the evening at the fire feel? 4. FPS? | 8.5, was too high | Dec 30, 11:16 pm: no. Stiff and jittery, the story is choppy. Stopped before the fire. Day one again before day two: docs/NORTHLAND.md, "His first test" |
-| The first fight | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&new=threeDays&fps&day=sword | | | |
-| The fish and the thief | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&new=threeDays&fps&day=fish | **New since Dec 31, evening, all of it made in Blender.** Press the button at the pole. 1. Does he move like a person? 2. Is anything still weird? 3. Is it too fast, too slow or right? | 9 from pictures, the sounds not heard | Dec 31, 7:23 pm: no, neither of the two |
-| **The fishing, the long film** (compare it with the line above) | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&new=threeDays&fps&day=fish&film=long | 1. This one or the short one? 2. Anything that jerks? 3. FPS in the film? | 8.8 | Dec 31, 7:23 pm: no, neither of the two |
-| The fire | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&new=threeDays&fps&day=back | | | |
 
 ## The soul board in the Bag (Dec 30, night), newest
 Switch `soulBoard`, on since Dec 31. With `&soulTest`: four souls, 40 memories, and you count as standing on your boat. Nothing you pick changes a fight yet. Press O, or open the Bag and press R1.

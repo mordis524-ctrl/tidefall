@@ -14,6 +14,13 @@ from scipy.spatial.transform import Rotation as Q
 HERE = Path(__file__).resolve().parent; REPO = HERE.parents[1]; sys.path.insert(0, str(HERE))
 from retarget_mixamo import read_fbx, Body, arc, unit, frame, soften, smooth
 from hands import fingers, arms_out, tips_up
+_full = Body.skin
+def _solid(self, W, P):          # a long skirt gives way by itself (bones x_...): it doesn't count when its wearer lies or kneels on the ground
+    v = _full(self, W, P)
+    if not hasattr(self, 'cloth'): self.cloth = np.array([m.startswith('x_') for m in self.main]) if sum(m.startswith('x_') for m in self.names) > 20 else None
+    if self.cloth is not None: v[self.cloth, 1] += 9
+    return v
+Body.skin = _solid
 FPS = 30; FINGERS = ('Thumb', 'Index', 'Middle', 'Ring', 'Pinky'); SIDES = ('Left', 'Right')
 
 def read_own(path, body):

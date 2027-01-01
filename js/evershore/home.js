@@ -15,8 +15,10 @@ export function createHome({ env, land, H, lift, root, day = null }) {          
   const clock = { hour: 11, day: 1, held: true, night: () => false, hold() {}, skip() {} }, town = createTown({ env, land, H, lift, clock, data: { id: HOME.id, places: {}, people: [], guests: day ? [day.who] : [], hour: 11, quiet: true }, guests: day?.guests, quests: { QUESTS: day ? [day.quest, quest] : [quest], SCENES: day?.scenes || [] }, tools: { meet: begin, still: day?.still } });
   if (day) { day.town(town); day.over = () => begin(env.hero()); }
   const mine = () => { const h = env.hero(); return h && !env.game.G.quickHero ? h : null; }, stand = createStand({ env, land, H, lift });
+  // THREEDAYS: who has a boat on his beach needs no raft. While the first day is not over there is none, and its place is free
+  const bumps = day ? [0, 1, 2].map(i => { const c = { x: 0, z: 9999, r: 1.3 }; env.circles.push(c); return [c, B.at[0], B.at[1] - 2 + i * 2]; }) : [], there = () => !day || day.finished, moor = () => { if (!day) return; const on = there(); boat.visible = on; for (const [c, x, z] of bumps) { c.x = on ? x : 0; c.z = on ? z : 9999; } };
   // the line belongs to the island only: it is begun by hand, and gone from his journal as soon as he sails
   function begin(h) { if (!h || day?.begin(h)) return; questState(h); h.quests[ID] = { step: 'boat', out: null, t: 0, was: ['boat'] }; h.questsTracked = ID; }
   function sail() { const h = env.hero(); day?.leave(); if (h) { delete h.quests?.[ID]; if (h.questsTracked === ID) h.questsTracked = null; } town.leave(U); }
-  return { town, parts: [town.part, { ready: () => !left, update: stand.update, *things() { yield { x: U.at[0], z: U.at[1], up: U.up, far: U.far, text: U.text, run: sail }; } }], put: () => !!day?.put() || !!mine() && stand.put() };
+  return { town, parts: [town.part, { ready: () => !left, update(dt) { moor(); stand.update(dt); }, *things() { if (there()) yield { x: U.at[0], z: U.at[1], up: U.up, far: U.far, text: U.text, run: sail }; } }], put: () => !!day?.put() || !!mine() && stand.put() };
 }

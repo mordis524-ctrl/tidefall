@@ -7,11 +7,12 @@ import {audioContext,getVolume,mixOut} from '../audio.js';
 import {duckMusic} from '../music.js';
 import {voiceLevel} from '../talk/level.js';
 import {TALK} from '../data/questLook.js';
+import {NEW} from '../data/newLooks.js';
 
 const ROOT=new URL('../../assets/audio/voices/',import.meta.url).href,KEEP=48;
 const lists=new Map(),sounds=new Map();                                 // land -> the list; file -> promise of {data} (then {buffer})
 const wanted=()=>voiceLevel()>0&&getVolume()>0;
-const MUTE=new Set(['hoist','newBellwake','homeIsland']);   // TOWNS: nothing recorded there yet, so nothing is asked for
+const MUTE=new Set(['hoist','newBellwake',...(NEW.threeDays?[]:['homeIsland'])]);   // TOWNS: nothing recorded there yet, so nothing is asked for
 const listOf=land=>{if(MUTE.has(land))return Promise.resolve({});if(!lists.has(land))lists.set(land,fetch(ROOT+land+'/lines.json').then(r=>r.ok?r.json():{}).catch(()=>({})));return lists.get(land);};
 function load(file){
   let s=sounds.get(file);if(s){sounds.delete(file);sounds.set(file,s);return s;}                                 // the last ones used stay
@@ -44,6 +45,6 @@ export const recorded={
     const tick=()=>{if(over)return;const t=Math.max(ctx.currentTime-t0,(performance.now()-w0)/1000-.6);onLetters(Math.min(text.length,Math.round(text.length*t/(long*.93))));
       if(t>=long)finish();else frame=requestAnimationFrame(tick);};
     frame=requestAnimationFrame(tick);
-    return {skip(){quiet();finish();},stop(){if(over){quiet();return;}over=true;cancelAnimationFrame(frame);clearInterval(slice);quiet();},get done(){return over;}};
+    return {skip(){quiet();finish();},stop(){if(over){quiet();return;}over=true;cancelAnimationFrame(frame);clearInterval(slice);quiet();},get done(){return over;},get time(){return over?null:Math.max(0,ctx.currentTime-t0);}};
   }
 };
