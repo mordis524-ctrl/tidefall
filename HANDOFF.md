@@ -2,6 +2,15 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2026-12-31 (8 pm) - Claude (Opus 5.6): seven fixes after his memories test, live in the game and the demo
+- **His yes, 7:48 pm:** "I liked the memories". `memories` is on in the whole game too. He hasn't found the hidden one yet.
+- **The invisible cone in the chapel:** the chest of the secret room below blocked on every floor. Every chest and door of the new Keep knows its own floor now (js/runs/mapDirector.js).
+- **Nell's big wave** goes where Nolan faces or at the locked enemy. She comes from behind, past his shoulder, and stops in front (`SURGE` in js/data/nellCall.js).
+- **Names of drops** hide behind walls. **Heals** are whole numbers, rounded up (js/roundUp.js), also in co-op, Undying Tide and vampiric enemies.
+- **Chapel:** candles under both floating fires, calm water on all running stairs (js/kit/deep/life.js). hallsDress, shaftDress and thingsDress built again.
+- **Checked by script:** new tools/deep/aisle.mjs, doors.mjs, memories/check.mjs, the wave, heals, the demo starts, built late 0. **Not checked:** a controller, real FPS, a real co-op game, ad blockers (that script needs a missing package).
+- **Next:** his test (docs/TEST_LINKS.md, top).
+
 ## 2026-12-31 (night) - Claude (Opus 5.6): the owner's list for the demo is in and ON
 - **His words, 7:13 to 7:30 pm:** docs/EVERSHORE.md "His answers".
 - **On in the demo:** Tess's sword (lines as they are), the three memories (built by the memories chat). I had built memories too, in the same hour: mine are thrown away, theirs is better.
@@ -281,24 +290,4 @@
 - **Originals:** branch `originals`, ui/halfstorm-title/ (Blender file, letters, two full pictures that aren't used).
 - **Checked:** the opening at 12, 14 and 16 seconds, no errors, tools/check-titles.mjs. **Not checked:** the whole demo by hand.
 - **Next:** his look. Link on top of docs/TEST_LINKS.md.
-
-## 2026-12-29 (late night) - Claude (Opus 5.6): a natural wave for everybody (live), Nell's green edge only in fights (`calmEdge`, off)
-- **The wave, live:** elbow bent beside him, palm ahead, only forearm and hand rock. js/town/poses.js `wave`. Every villager waves like that now.
-- **For any pose:** `b.aim(bone, child, x, y, z, k)` points a bone somewhere whatever the clip does, `b.palm(bone, hand, k)` turns the palm ahead (js/packs/people.js). `B.arms[6]`, `[7]` = the hands.
-- **Nell:** docs/CAST_LOOK.md. On in the townsmen's test link, top of docs/TEST_LINKS.md.
-- **Checked:** the four townsmen and Ike waving, Nell calm and fighting, pictures in Hoist, no errors. **Not checked:** a person.
-
-## 2026-12-29 (night) - Claude (Opus 5.6): the new townsman and four townspeople out of him, on main, off (`newTownsmen`)
-- **New:** the owner's Meshy townsman, 1.78 m, rigged with the pack people's bones, in Nell's paint, every part another color. He blinks and his mouth opens. Hair and beards are made out of his own, hats, scarf and apron come from ChatGPT's townsman. docs/PACKS.md, "The new townsman". No Meshy credits spent.
-- **Test:** top of docs/TEST_LINKS.md: dockhand, farmer, Nolan, Nell, baker, shopkeeper in a row in Hoist, key 9 = talk, wave, walk. Nobody of the village has changed.
-- **Score:** 8.7 beside Nolan and Nell in Hoist (9 from the game's distance, 8.3 face to face). No blind second scorer yet.
-- **Shared files touched:** js/packs/people.js (lids, `cast`), js/data/packPeople.js, js/data/newLooks.js, js/land/hoist/index.js.
-- **Checked by script:** moves, blinking, talking, no errors, the first townsman still works. Built too late: 4 in the Bag as before, with the row 3 more there (the second Nolan's, only in this test).
-- **Not checked:** a person, real FPS, sitting and working poses up close.
-- **Weak:** the vest can't come off, one face shape, a lifted arm pinches at the shoulder.
-- **Next:** his answer. Then he can take the places of the men in Hoist, and women need a body of their own.
-
-## 2026-12-29 (9:30 pm) - Claude (Opus 5.6): future places, ideas only, no code
-- **New:** docs/ideas/future-places.md: his cloud canyon and giant bridge (with pictures), the tower, a casino island, an island that is a tree, and seven ideas from Claude. Nothing to build yet.
-- **Decided (9:29 pm):** the tower and The Tower Nobody Finished become one tournament island with rankings. Take the Big Ring (js/ring/) out of Redmoon before it is rebuilt, don't delete it.
 

@@ -21,7 +21,7 @@ export async function createSpirit(O) {
       a = want > a ? Math.min(want, a + dt * pace) : Math.max(want, a - dt * pace); const on = a > .004; if (group.visible !== on) group.visible = on; if (!on) { y = null; return; }
       const g = O.ground(me.x, me.z); y = y === null || Math.abs(g - y) > 2.5 ? g : y + (g - y) * (1 - Math.exp(-dt * 14)); const Y = Y0 = y - O.base, vx = dt > 0 ? (me.x - was.x) / dt : 0, vz = dt > 0 ? (me.z - was.z) / dt : 0; was = { x: me.x, z: me.z };
       // closer to the camera than this she fades: she never stands in front of the picture
-      const far = Math.hypot(cam.position.x - me.x, cam.position.y - Y - 1.2, cam.position.z - me.z), near = soft((far - 1.5) / 1.5), seen = soft(a) * near, step = first ? 0 : Math.min(dt, .05), quick = Math.hypot(vx, vz) > 9 ? 0 : 1;
+      const far = Math.hypot(cam.position.x - me.x, cam.position.y - Y - 1.2, cam.position.z - me.z), near = soft((far - 1.5) / 1.5), seen = soft(a) * near, step = first ? 0 : Math.min(dt, .05), quick = Math.hypot(vx, vz) > 13 ? 0 : 1;          // faster than that she was put somewhere, she didn't run
       body.step(step, { x: me.x, y: Y, z: me.z, face: me.face, vx: vx * quick, vz: vz * quick, fight: me.guard, down: false, a: seen, look: me.eyes ? eyes.copy(me.eyes) : null, watch: !!me.eyes, hot: me.hot, sit: me.sit, seat: me.seat });
       body.shoulder(HANG.left, 'left'); body.shoulder(HANG.right, 'right'); body.hips(HANG.hips);
       cape.step(step, { at: body.shoulder(at), ...HANG, yaw: me.face, vx: vx * quick, vz: vz * quick, eye: cam.position, a: seen * soft((far - 2.2) / 2), down: false, clear: false, low: !graphics.high, jump: first, ground: Y + (me.sit > .5 ? me.sit * .55 : 0) }); cape.frame(cam); first = false;

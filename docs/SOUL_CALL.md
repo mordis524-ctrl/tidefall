@@ -15,11 +15,12 @@ His go: Dec 31, 2:56 pm. **Play:** `?evershore`, New Hero. All links: docs/TEST_
 | | Controller | Keyboard | What |
 |---|---|---|---|
 | Healing Wave | left on the cross | 3 | she sweeps her oar at his side, a green wave, 15%, every 20 s. When he is full she keeps it. **Once in a fight she comes by herself,** when he is under 30% |
-| Tidal Surge | L1 | 4 | her flame must be full. He lifts his sword, she jumps in front of him, it goes quiet, the sea runs. Nothing hits him meanwhile. Then his sword is soaked for 6 s and every third hit throws a small wave |
+| Tidal Surge | L1 | 4 | her flame must be full. He lifts his sword, she runs past his shoulder and stops in front of him, it goes quiet, the sea runs. Nothing hits him meanwhile. Then his sword is soaked for 6 s and every third hit throws a small wave |
 | Splash | | | his third hit throws small enemies up where they stand |
 - **The big wave lands (his test, Dec 31: it has to hit harder):** at the first enemy the fight stands still for .12 s, a deep boom, stronger shake and rumble, a crown and a column of water on everybody. Numbers: `SURGE.land` in js/data/nellCall.js. Damage unchanged. **The camera never stops:** js/game/start.js runs the fight on `w` and the picture on `dt`, `feelHit(..., false)` doesn't hold the picture.
 - **Ready = a bright gold outline** (js/ui/readyRing.js, css/readyRing.css) on her two powers and on Nolan's Q W E R: flashes once, pulses until used. The next soul uses the same one. Only with this switch.
 - **Her flame is full:** two clear bells (`nellSfx('full')`).
+- **Where the big wave goes (the owner, Dec 31, 7:48 pm):** where Nolan faces, or at the locked enemy, never where the camera looks. She comes from behind him, runs past his shoulder, stops just in front and faces the same way, half a step to the side so his body doesn't hide her. Numbers: `behind`, `past`, `ahead`, `aside`, `rush`, `throws` in `SURGE`.
 - L1 and left on the cross were free, **no old button moved.** Settings, "Your buttons" has both. L1 was kept for the butterfly.
 - Her flame fills from his hits, abilities and late dodges (`FILL`): about 40 hits, two to three camps. It stays full through doors.
 - **She never fights alone, nobody can hit her, and enemies never go for her.** Her damage counts as his, never crits, sets no stones off.

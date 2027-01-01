@@ -2,6 +2,26 @@
 
 Search this file, never read it whole. Newest on top.
 
+## 2026-12-29 (late night) - Claude (Opus 5.6): a natural wave for everybody (live), Nell's green edge only in fights (`calmEdge`, off)
+- **The wave, live:** elbow bent beside him, palm ahead, only forearm and hand rock. js/town/poses.js `wave`. Every villager waves like that now.
+- **For any pose:** `b.aim(bone, child, x, y, z, k)` points a bone somewhere whatever the clip does, `b.palm(bone, hand, k)` turns the palm ahead (js/packs/people.js). `B.arms[6]`, `[7]` = the hands.
+- **Nell:** docs/CAST_LOOK.md. On in the townsmen's test link, top of docs/TEST_LINKS.md.
+- **Checked:** the four townsmen and Ike waving, Nell calm and fighting, pictures in Hoist, no errors. **Not checked:** a person.
+
+## 2026-12-29 (night) - Claude (Opus 5.6): the new townsman and four townspeople out of him, on main, off (`newTownsmen`)
+- **New:** the owner's Meshy townsman, 1.78 m, rigged with the pack people's bones, in Nell's paint, every part another color. He blinks and his mouth opens. Hair and beards are made out of his own, hats, scarf and apron come from ChatGPT's townsman. docs/PACKS.md, "The new townsman". No Meshy credits spent.
+- **Test:** top of docs/TEST_LINKS.md: dockhand, farmer, Nolan, Nell, baker, shopkeeper in a row in Hoist, key 9 = talk, wave, walk. Nobody of the village has changed.
+- **Score:** 8.7 beside Nolan and Nell in Hoist (9 from the game's distance, 8.3 face to face). No blind second scorer yet.
+- **Shared files touched:** js/packs/people.js (lids, `cast`), js/data/packPeople.js, js/data/newLooks.js, js/land/hoist/index.js.
+- **Checked by script:** moves, blinking, talking, no errors, the first townsman still works. Built too late: 4 in the Bag as before, with the row 3 more there (the second Nolan's, only in this test).
+- **Not checked:** a person, real FPS, sitting and working poses up close.
+- **Weak:** the vest can't come off, one face shape, a lifted arm pinches at the shoulder.
+- **Next:** his answer. Then he can take the places of the men in Hoist, and women need a body of their own.
+
+## 2026-12-29 (9:30 pm) - Claude (Opus 5.6): future places, ideas only, no code
+- **New:** docs/ideas/future-places.md: his cloud canyon and giant bridge (with pictures), the tower, a casino island, an island that is a tree, and seven ideas from Claude. Nothing to build yet.
+- **Decided (9:29 pm):** the tower and The Tower Nobody Finished become one tournament island with rankings. Take the Big Ring (js/ring/) out of Redmoon before it is rebuilt, don't delete it.
+
 ## 2026-12-29 (6:50 pm) - Claude (Opus 5.6): Nolan and Minnow in Nell's paint, on main, off (`castLook`)
 - **New:** her paint for anybody, one row in js/data/castLook.js. No ink line, a warm edge of light (sea green stays for souls). Dyes and hair colors go on working.
 - **Nolan:** 1.83 m (was 1.75), head 7% bigger, bigger eyes, bolder and darker brows, all on the model he has. **Minnow:** her skin is no longer white outside her own scene (a light for enemies was on her).

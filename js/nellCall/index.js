@@ -17,6 +17,7 @@ import { createHud } from './hud.js';
 import { createFlame } from './flame.js';
 import { openPopup } from './popup.js';
 import { createFlame as createMeter, powersOf, withHim } from './rules.js';
+import { healOf } from '../roundUp.js';
 
 const soft = k => { k = Math.min(1, Math.max(0, k)); return k * k * (3 - 2 * k); }, wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 export async function createNell(O, { saveNow, test = false }) {
@@ -31,14 +32,15 @@ export async function createNell(O, { saveNow, test = false }) {
   function heal(alone = false) {
     if (!mine() || st.dead || out && out.what === 'surge') return false; if (rest > 0) { if (!alone) { hud.no('heal'); sfx('denied|cardTick', { volume: .5 }); } return false; } const S = powers().heal; if (st.hp >= st.maxHp * HEAL.full && !S.percent && !S.guard) { hud.no('heal'); return false; }          // he is well: she keeps it
     rest = HEAL.rest; const a = player.rotation.y, x = P.x + Math.sin(a) * HEAL.ahead + Math.cos(a) * HEAL.aside, z = P.z + Math.cos(a) * HEAL.ahead - Math.sin(a) * HEAL.aside; come(x, z, a, HEAL.out, 'heal'); spirit.play('Sweep'); spirit.cape.kick(1);
-    out.at = .42; out.go = () => water.heal(x, z, S, () => { if (st.dead) return; const h = Math.min(st.maxHp - st.hp, Math.round(st.maxHp * S.share)); if (h >= 1) { st.hp += h; game.num('+' + h, P, 'heal'); } if (S.guard) { guard = S.guard.sec; guardBy = S.guard.less; } }); return true;
+    out.at = .42; out.go = () => water.heal(x, z, S, () => { if (st.dead) return; const h = healOf(st.maxHp * S.share, st.hp, st.maxHp); if (h >= 1) { st.hp = Math.min(st.maxHp, st.hp + h); game.num('+' + h, P, 'heal'); } if (S.guard) { guard = S.guard.sec; guardBy = S.guard.less; } }); return true;
   }
   function surge() {
     if (!mine() || st.dead || water.giant) return false; if (!meter.use()) { hud.no('ult'); sfx('denied|cardTick', { volume: .5 }); return false; } keep();
-    const S = powers(), e = O.fight.locked, s = O.ahead(), yaw = e ? Math.atan2(e.g.position.x - P.x, e.g.position.z - P.z) : Math.atan2(s.x, s.z), U = SURGE; O.fight.breakOff(); player.rotation.y = yaw;
-    // she runs around him on her side and stands in front of him, so he doesn't hide her
-    const at = (a, l) => [P.x + Math.sin(yaw) * a + Math.cos(yaw) * l, P.z + Math.cos(yaw) * a - Math.sin(yaw) * l], [x0, z0] = at(-.3, U.aside + .7), [x1, z1] = at(U.ahead, U.aside); come(x0, z0, yaw, U.lead + U.seconds * .35 + U.out, 'surge'); Object.assign(out, { x0, z0, x1, z1, yaw, begun: false });
-    hud.says(SAYS.surge); O.body.play('light3', 2.6); out.raise = true; const px = P.x, pz = P.z;
+    const S = powers(), e = O.fight.locked, yaw = e ? Math.atan2(e.g.position.x - P.x, e.g.position.z - P.z) : player.rotation.y, U = SURGE;          // at the one he is locked on, else where he faces, never where the camera looks (the owner, Dec 31)
+    O.fight.breakOff(); player.rotation.y = yaw;
+    // she comes out of nowhere behind him, runs past his shoulder and stops right in front of him, facing the way he does. Behind him is a cliff or a wall: she starts closer
+    const px = P.x, pz = P.z, at = (a, l) => [px + Math.sin(yaw) * a + Math.cos(yaw) * l, pz + Math.cos(yaw) * a - Math.sin(yaw) * l], floor = O.ground(P.x, P.z), back = [1, .66, .33].map(k => k * U.behind).find(b => Math.abs(O.ground(...at(-b, U.past)) - floor) < 1.2) ?? 0, [x0, z0] = at(-back, U.past); come(x0, z0, yaw, U.lead + U.seconds * .35 + U.out, 'surge'); Object.assign(out, { at2: at, back, yaw, begun: false });
+    hud.says(SAYS.surge); O.body.play('light3', 2.6); out.raise = true;
     water.surge(px, pz, yaw, { ...S.surge }, () => { wet = S.wet.sec; O.body.play('light3', SWINGS.light3.long); if (O.hands.pad) G.pad?.rumble({ strong: .6, weak: .6, ms: 200 }); }); return true;
   }
   const keep = () => { try { sessionStorage.setItem(SAVED, meter.v.toFixed(3)); } catch { /* this page only */ } }, fill = kind => { if (!mine()) return; if (meter.add(kind)) { nellSfx('full'); keep(); } };
@@ -72,7 +74,7 @@ export async function createNell(O, { saveNow, test = false }) {
     // once in a fight she comes by herself, when he is about to fall
     const fight = O.near > 0 || !!G.boss && !G.boss.dead; quiet = fight ? 0 : quiet + dt; if (quiet > 4) came = false; if (fight && !came && rest <= 0 && !out && !peace.on && O.playing && !st.dead && st.hp > 0 && st.hp < st.maxHp * HEAL.alone && mine() && heal(true)) came = true; wants(dt);
     if (out) {
-      out.t += dt; if (out.what === 'surge') { const k = soft(out.t / SURGE.rush); spirit.move(out.x0 + (out.x1 - out.x0) * k, out.z0 + (out.z1 - out.z0) * k, out.yaw); if (!out.begun && out.t > .10) { out.begun = true; spirit.play('Throw', { rate: 1 }); spirit.cape.rise(SURGE.lead - .12, out.yaw, 2.4); } spirit.hot = out.t < SURGE.lead ? .8 : 0; if (out.t < SURGE.lead) { player.rotation.y += wrap(out.yaw - player.rotation.y) * Math.min(1, dt * 14); } }
+      out.t += dt; if (out.what === 'surge') { const U = SURGE, u = Math.min(1, out.t / U.rush), k = u * (1.35 - .35 * u), a = -out.back + (U.ahead + out.back) * k; spirit.move(...out.at2(a, U.past + (U.aside - U.past) * soft(a / U.ahead)), out.yaw); if (!out.begun && out.t > U.throws) { out.begun = true; spirit.play('Throw', { rate: 1.05 / (U.lead - U.throws) }); spirit.cape.rise(U.lead - U.throws - .02, out.yaw, 2.4); } spirit.hot = out.t < SURGE.lead ? .8 : 0; if (out.t < SURGE.lead) { player.rotation.y += wrap(out.yaw - player.rotation.y) * Math.min(1, dt * 14); } }
       if (out.go && out.t >= out.at) { out.go(); out.go = null; } if (!out.leaves && out.t > out.long - COMES.out) { out.leaves = true; spirit.show(false, COMES.out); water.light(spirit.x, 1, spirit.z, 14); } if (out.t >= out.long) { out = null; spirit.guard = false; spirit.hot = 0; }
     }
     water.step(dt); if (wet > 0) water.drip(blade, dt); if ((saveT -= dt) < 0) { saveT = 3; keep(); }
