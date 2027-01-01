@@ -56,6 +56,8 @@ Two tries per piece. Still under 8: tell the owner, ChatGPT may redo that one.
 - Free creatures from the Meshy community may fill the rest (check each license on its page).
 - **Magma Toadstalker, an ordinary creature for here or for the fire dungeon (found by the owner, Dec 31, 10:33 pm):** creatures/magma_toadstalker/. Full Meshy model, 832,420 triangles, no bones, mouth closed. Has to become light (6,000 to 10,000) and small. License not confirmed yet, check his page before he goes in the game.
 - **The Unfinished doesn't have to be made by the Demon King anymore** (the owner, same message, "just a thought at the time"): he can be something the smith of this world made, a dungeon boss.
+- **The bigger, stronger toad (the owner, 10:38 pm: both, this one is the stronger model):** picture creatures/magma_toad_big/picture.png, made in Flow. Toad with pincer claws and a scorpion tail. No model yet. Claude's suggestion: one or two of him in the fire dungeon, the tail is his main weapon.
+- **How the island looks from the inside: Reference/Inside.png** (Flow, the owner, 10:39 pm: "I like a lot of things going on here"). Use it together with Reference/Guide.png. Claude 9. Claude's suggestions, not decided: fewer and sharper fingers, so that one sees a wave first and a hand only from one place; the sand beside the lava melts to glass; Glassmaw lies hidden as one of the small waves.
 - Glassmaw's fight waits until the island gets built. The owner wants to start on the island before Sunday, Jan 3.
 - **Claude's idea, NOT decided:** the great wave is no wave, it is the hand of the demon who is the end boss, frozen while reaching out of the sea. The glassmakers' fire has kept the glass warm for a hundred years, and it is getting soft.
 
