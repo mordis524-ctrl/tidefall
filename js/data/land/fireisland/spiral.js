@@ -11,11 +11,11 @@ export function createSpiral({ at, out, inn, from, to, turns, a0, dir = 1, w = 7
   const passes = a => { const f0 = mod(dir * (a - a0)), L = []; if (f0 > TAU - lead) { const f = f0 - TAU; L.push([...way(f), f]); } for (let f = f0; f <= all + 1e-9; f += TAU) L.push([...way(f), f]); return L; };
   const extra = f => { let m = 0; for (const q of wide) m = Math.max(m, q.more * (1 - ease(q.long * .55, q.long, Math.abs(f - q.f)))); return m; };          // a place to stop at: the way is wider on the side of the drop
   // the steps: they start at the way at `f`, and run against it until they meet the next round
-  const G = goats.map(g => { const n = g.n, [r0, y0] = way(g.f), L = []; return { ...g, r0, y0, at(a) { const d = mod(-dir * (a - angle(g.f))); if (d > g.long) return null; const k = d / g.long, i = Math.min(n - 1, Math.floor(k * n)), f1 = g.f + TAU - d, [r1, y1] = way(f1), r = mix(r0 - (down ? 1 : -1) * (half - .4), r1 + (down ? 1 : -1) * (half + 1.8), ease(0, 1, k) * .5 + k * .5), end = way(g.f + TAU - g.long)[1]; return [r, mix(y0, end, (i + 1) / n), i]; } }; });
+  const G = goats.map(g => { const n = g.n, [r0, y0] = way(g.f), L = []; return { ...g, r0, y0, at(a) { const d = mod(-dir * (a - angle(g.f))); if (d > g.long) return null; const k = d / g.long, i = Math.min(n - 1, Math.floor(k * n)), f1 = g.f + TAU - d, [r1, y1] = way(f1), r = mix(r0 - (down ? 1 : -1) * (half - .4), r1 + (down ? 1 : -1) * (half + 1.8), ease(0, 1, k) * .5 + k * .5), end = way(g.f + TAU - g.long)[1]; return [r, mix(y0, end, (i + 1) / n), ease(0, .05, k) * ease(1, .95, k)]; } }; });
   // corners from the outside in. The hole: heights fall. The pillar: heights rise
   function corners(a) {
     const P = passes(a), L = [[out[0], out[1]]];
-    const list = P.map(([r, y, f]) => [r, y, half, f > 0 ? extra(f) : 0]); for (const g of G) { const q = g.at(a); if (q) list.push([q[0], q[1], g.w / 2, 0]); } list.sort((p, q) => q[0] - p[0]);
+    const list = P.map(([r, y, f]) => [r, y, half, f > 0 ? extra(f) : 0]); for (const g of G) { const q = g.at(a); if (q) list.push([q[0], q[1], g.w / 2 * (.35 + .65 * q[2]), 0]); } list.sort((p, q) => q[0] - p[0]);
     for (const [r, y, h, m] of list) { const e = Math.min(r + h + (down ? 0 : m), L[L.length - 1][0] - .05), i = r - h - (down ? m : 0); if (i > e - .6) continue; L.push([e, y]); L.push([i, y]); }
     const q = L[L.length - 1]; if (inn[0] < q[0] - .05) L.push([inn[0], inn[1]]); else if (Math.abs(q[1] - inn[1]) > .01) { q[1] = inn[1]; } L.push([0, inn[1]]); return L;
   }

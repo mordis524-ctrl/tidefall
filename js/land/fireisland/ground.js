@@ -15,7 +15,7 @@ export function createGround({ land, H, root, clock, kind, hole = null, edge = n
   const g = H.bedGrid || H.ground, nx = H.nx, nz = H.nz, lean = new Uint8Array(nx * nz * 4); for (let j = 0, k = 0; j < nz; j++) for (let i = 0; i < nx; i++, k++) { const a = g[k - (i ? 1 : 0)], b = g[k + (i < nx - 1 ? 1 : 0)], c = g[k - (j ? nx : 0)], d = g[k + (j < nz - 1 ? nx : 0)], u = (a - b) / (2 * H.step), v = (c - d) / (2 * H.step), l = Math.hypot(u, 1, v); lean[k * 4] = (u / l * .5 + .5) * 255; lean[k * 4 + 1] = (v / l * .5 + .5) * 255; lean[k * 4 + 3] = 255; }
   const M = mouthsOf(land.tunnels), box = { value: new THREE.Vector4(x0, z0, x1 - x0, z1 - z0) }, G = grain(), C = { ...cols(GROUND), ...cols({ rpale: ROCK.pale, rbody: ROCK.body, rdeep: ROCK.deep }) };
   const mat = paint('ground-' + land.id, { holes: M, uniforms: { ...C, what: { value: tex(px, S, S) }, more: { value: tex(more, S, S) }, lean: { value: tex(lean, nx, nz) }, grain: { value: G }, box, shT: clock, ...(light?.uniforms || {}) },
-    head: `uniform float shT; ${CLOUDS} uniform sampler2D what,more,lean,grain; uniform vec4 box; uniform vec3 ${names(C)}; vec3 fLean=vec3(0.,1.,0.); ${edge ? edge.glsl : ''} ${light?.head || ''}`,
+    head: `uniform float shT; ${CLOUDS} uniform sampler2D what,more,lean,grain; uniform vec4 box; uniform vec3 ${names(C)}; vec3 fLean=vec3(0.,1.,0.),fSheen=vec3(0.); ${edge ? edge.glsl : ''} ${light?.head || ''}`,
     body: `${hole ? `if(distance(p.xz,vec2(${hole.at[0].toFixed(2)},${hole.at[1].toFixed(2)}))<${hole.r.toFixed(2)}) discard;` : ''} ${edge ? 'if(fEdge(p.xz)<.4) discard;' : ''}
       vec2 u=(p.xz-box.xy)/box.zw; vec4 le=texture2D(lean,u); vec3 up=vec3(le.r*2.-1.,0.,le.g*2.-1.); up.y=sqrt(max(.0025,1.-dot(up.xz,up.xz))); fLean=up;
       float near=1.-smoothstep(18.,46.,reach),g1=texture2D(grain,p.xz/3.1).r,g2=texture2D(grain,p.zx/11.3).g,g0=texture2D(grain,p.xz/.9).r,a1=ff(p.xz/2.6),a2=ff(p.xz/9.+4.);
@@ -27,7 +27,7 @@ export function createGround({ land, H, root, clock, kind, hole = null, edge = n
       // the pale crust of the hot steps
       float cr=smoothstep(.35,.60,w.a); vec3 cc=mix(c_crust,c_crustDark,smoothstep(.5,.8,a1)*.5+.35*smoothstep(.93,.75,up.y)); float ripple=sin(p.y*17.+a1*5.); cc*=1.+.05*ripple*smoothstep(.995,.95,up.y); cc=mix(cc,c_crustEdge,.55*smoothstep(.55,.85,ff(p.xz/5.+p.y*.3))*smoothstep(.97,.80,up.y)); c=mix(c,cc,cr);
       // glass: where sand and lava met
-      float gl=smoothstep(.40,.56,w.b+(a1-.5)*.35); float cell=fc(p.xz/1.7); vec3 vc=mix(c_glass,c_glassLit,.5*smoothstep(.4,.8,a1)+.5*smoothstep(.92,.6,up.y)); vc*=.82+.22*smoothstep(.0,.12,cell); vec3 V=normalize(cameraPosition-fW); float fr=pow(1.-max(0.,dot(V,up)),3.); vc=mix(vc,vec3(.62,.76,1.),.45*fr); c=mix(c,vc,gl);
+      float gl=smoothstep(.40,.56,w.b+(a1-.5)*.35); float cell=fc(p.xz/1.7); vec3 vc=mix(c_glass,c_glassLit,.5*smoothstep(.4,.8,a1)+.5*smoothstep(.92,.6,up.y)); vc*=mix(.82+.22*smoothstep(.0,.12,cell),1.,smoothstep(.8,.5,up.y)); { float sw=smoothstep(.75,.45,up.y),sk=ff(vec2((p.x+p.z)*.55,p.y*.05)),sf=fn(vec2((p.x-p.z)*2.6,p.y*.12)); vc=mix(vc,mix(c_glass*.9,c_glassLit*1.25,smoothstep(.35,.72,sk))+vec3(.10,.11,.20)*smoothstep(.72,.95,sf),sw); vec3 V2=normalize(cameraPosition-fW); float f2=pow(1.-abs(dot(V2,up)),2.); fSheen=(c_glassLit*(.20+.34*smoothstep(.35,.75,sk))+vec3(.16,.20,.34)*(f2*.5+.6*smoothstep(.70,.95,sf)))*sw*smoothstep(.40,.56,w.b+(a1-.5)*.35); } vec3 V=normalize(cameraPosition-fW); float fr=pow(1.-max(0.,dot(V,up)),3.); vc=mix(vc,vec3(.62,.76,1.),.45*fr); c=mix(c,vc,gl);
       // ways: trodden, paler in the middle, with flat stones in the towns
       float pa=smoothstep(.36,.62,w.g+(a1-.5)*.35); vec3 pc=mix(c_path,c_pathLit,smoothstep(.55,.95,w.g)*.7+.3*(a1-.5)); pc=mix(pc,c_pathEdge,(1.-smoothstep(.45,.80,w.g+(a1-.5)*.3))*.16); pc*=1.+(g1-.5)*.25; c=mix(c,pc,pa*(1.-.4*cr));
       float pl=smoothstep(.45,.6,q.b); if(pl>0.){ float ce=fc(p.xz/1.45),id=fh(floor(p.xz/1.45)); vec3 st=mix(vec3(.80,.72,.66),vec3(.95,.88,.78),id)*(.86+.2*a1); st*=mix(.62,1.,smoothstep(.02,.10,ce)); c=mix(c,st,pl*.9); }
@@ -36,6 +36,7 @@ export function createGround({ land, H, root, clock, kind, hole = null, edge = n
       float steep=smoothstep(.80,.66,up.y+(a1-.5)*.12); vec3 rk=mix(c_rpale,c_rbody,smoothstep(.3,.7,ff(vec2((p.x+p.z)*.35,p.y*.5)))); rk=mix(rk,c_rdeep,.5*smoothstep(.55,.8,ff(vec2((p.x-p.z)*.8,p.y*.16)))); rk=mix(rk,c_glass*1.15,gl); c=mix(c,rk,steep*(1.-cr*.8));
       c*=mix(vec3(1.),vec3(.62,.70,.94),.75*tfCloud(p.xz));
       ${light?.body || ''}`,
+    glow: 'fGlow+=fSheen;',
     normal: 'normal=normalize((viewMatrix*vec4(normalize(fLean+vec3(fn(fP.xz*2.3)-.5,0.,fn(fP.zx*2.3+5.)-.5)*.14),0.)).xyz);' });
   const idx = LODS.map(index), ibo = idx.map(q => new THREE.BufferAttribute(new Uint16Array(q.I), 1)), rim = idx[0].rim, tiles = [], W = N + 1, bed = H.bed;
   for (let tz = z0; tz < z1; tz += SIDE) for (let tx = x0; tx < x1; tx += SIDE) { if (skip(tx, tz, SIDE)) continue; const P = new Float32Array((W * W + rim.length) * 3), Q = new Float32Array(P.length); let lo = 1e9, hi = -1e9;

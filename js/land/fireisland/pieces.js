@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'; import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { GLASS, LAVA } from '../../data/land/fireisland/colors.js';
-import { paint, cols, names, mouthsOf } from './paint.js';
+import { paint, cols, names, mouthsOf, base, hero, NOISE, END } from './paint.js';
 const DIR = new URL('../../../assets/models/blender/fireisland/', import.meta.url).href;
 let file = null; const load = () => file ??= Promise.all([new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(DIR + 'pieces.glb'), new THREE.TextureLoader().loadAsync(DIR + 'paint.webp')]).then(([g, map]) => {
   map.colorSpace = THREE.SRGBColorSpace; map.flipY = false; map.anisotropy = 4; const P = {}; g.scene.updateMatrixWorld(true);
@@ -19,6 +19,9 @@ export function glassPaint(land, clock, sun, id = '') {
       float fr=pow(1.-max(0.,dot(V,N)),3.); vec3 R=reflect(-V,N); vec3 sky=mix(c_shine,c_high,smoothstep(0.,.6,R.y)); sky=mix(c_deep*1.4,sky,smoothstep(-.25,.1,R.y)); c=mix(c,sky,clamp(.10+.62*fr,0.,.8));`,
     glow: `{ vec3 V=normalize(cameraPosition-fW),n2=normalize(fN); float thin=fF.z,back=pow(max(0.,dot(-V,sunD)),2.)*.8+.35*max(0.,-dot(n2,sunD)); float w=ff(vec2(fF.x*3.,fF.y*.9)); fGlow+=mix(c_rose,c_amber,smoothstep(.35,.7,w))*thin*(.16+back)*(.55+.6*w); vec3 R=reflect(-V,normalize(n2+.10*(ff(vec2(fF.x*5.,fF.y))-.5))); float s=max(0.,dot(R,sunD)); fGlow+=c_shine*(pow(s,60.)*.75+pow(s,9.)*.10); }` });
 }
+// the old ship in the wall of the glass hall: the way out goes through her, so nothing of her is drawn where one walks. Lit by the lamps of the cave, no sun gets there
+function shipPaint(map, clock, S) { const [a, b] = [S.a, S.b]; const m = new THREE.ShaderMaterial({ side: THREE.DoubleSide, fog: false, uniforms: { map: { value: map }, seg: { value: new THREE.Vector4(a[0], a[1], b[0], b[1]) }, tfBase: base, hero }, vertexShader: 'varying vec3 p,n; varying vec2 u; uniform float tfBase; void main(){ mat4 k=modelMatrix;\n#ifdef USE_INSTANCING\n k=k*instanceMatrix;\n#endif\n vec4 q=k*vec4(position,1.); p=q.xyz+vec3(0.,tfBase,0.); n=normalize(mat3(k)*normal); u=uv; gl_Position=projectionMatrix*viewMatrix*q; }',
+  fragmentShader: `varying vec3 p,n; varying vec2 u; uniform sampler2D map; uniform vec4 seg; uniform vec3 hero; ${NOISE} void main(){ vec2 d=seg.zw-seg.xy; float L=length(d); d/=L; vec2 q=p.xz-seg.xy; float s=dot(q,d),o=abs(dot(q,vec2(-d.y,d.x))); if(o<3.5&&p.y>290.4&&p.y<296.6-o*o*.16) discard; vec3 N=normalize(n); if(!gl_FrontFacing) N=-N; vec3 c=texture2D(map,u).rgb; c*=.70+.5*f3(p*1.4); vec3 m=vec3(-104.,301.,-188.)-p; float l=.40+.9*max(0.,dot(N,normalize(m)))*exp(-length(m)/26.); vec3 h=hero-p; l+=.5*exp(-length(h)/6.); gl_FragColor=vec4(c*mix(vec3(.62,.50,.86),vec3(1.1,.84,.62),clamp(l-.2,0.,1.))*l*1.2,1.);${END}}` }); m.name = 'fi ship'; return m; }
 export const glowPaint = clock => { const m = new THREE.MeshBasicMaterial({ color: LAVA.body }); m.color.multiplyScalar(1.7); m.name = 'fi glow'; return m; };
 // how the glass flowed: x = across the flow, y = along it, z = how thin it is there. Worked out from the shape: it turns around a middle in front of the wave
 function flow(g, name) {
@@ -29,9 +32,9 @@ function flow(g, name) {
 export function createPieces({ root, land, clock, sunDir, places, near }) {
   let ready = false; const made = {}, lists = {}; for (const p of places) (lists[p.n] ??= []).push(p);
   const job = load().then(({ P, map }) => {
-    const M = { paint: new THREE.MeshLambertMaterial({ map }), glass: glassPaint(land, clock, sunDir), glow: glowPaint(clock) }; M.paint.name = 'fi pieces'; M.paint.side = THREE.DoubleSide; Object.assign(made, { P, M, flow });
+    const M = { paint: new THREE.MeshLambertMaterial({ map }), glass: glassPaint(land, clock, sunDir), glow: glowPaint(clock) }; M.paint.name = 'fi pieces'; M.rock = new THREE.MeshLambertMaterial({ map }); M.rock.color.setRGB(2.9, 2.5, 2.7); M.rock.name = 'fi rocks'; M.paint.side = THREE.DoubleSide; Object.assign(made, { P, M, flow });
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
-    for (const [n, L] of Object.entries(lists)) { const parts = P[n]; if (!parts) { console.warn('piece', n); continue; } const big = n === 'GreatWave';
+    for (const [n, L] of Object.entries(lists)) { const parts = P[n]; if (!parts) { console.warn('piece', n); continue; } if (n === 'ShipInGlass') { M.ship = shipPaint(map, clock, L[0]); for (const q of parts) if (q.kind === 'paint') q.kind = 'ship'; parts.splice(0, 9, ...parts.filter(q => q.kind === 'ship')); } if (n.startsWith('Rock')) for (const q of parts) q.kind = 'rock'; const big = n === 'GreatWave';
       // near one another they are one drawing, far apart they are not: what stands behind the camera isn't drawn
       const groups = new Map(); for (const p of L) { const k = Math.floor((p.x + 400) / 130) + ',' + Math.floor((p.z + 400) / 130); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(p); }
       for (const { g, kind } of parts) { if (kind === 'glass' && !g.attributes.flow) flow(g, n); for (const G of groups.values()) { const o = new THREE.InstancedMesh(g, M[kind], G.length); G.forEach((p, i) => o.setMatrixAt(i, m.compose(new THREE.Vector3(p.x, p.y, p.z), q.setFromEuler(e.set(p.tx || 0, p.yaw || 0, p.tz || 0, 'YXZ')), new THREE.Vector3(p.s || 1, (p.s || 1) * (p.tall || 1), p.s || 1)))); o.castShadow = kind !== 'glow'; o.receiveShadow = true; o.matrixAutoUpdate = false; o.userData.painted = true; o.userData.far = Math.max(...G.map(p => p.far || 0)) || (big ? 1e9 : 90 + 42 * Math.max(...G.map(p => p.s || 1)) * (g.boundingSphere || (g.computeBoundingSphere(), g.boundingSphere)).radius); o.computeBoundingSphere(); o.name = 'fi:' + n; root.add(o); shown.push(o);

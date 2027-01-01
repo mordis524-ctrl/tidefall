@@ -29,9 +29,11 @@ for n in WANT:
             c = a.calc_center_median(); box.setdefault(tuple(int(v // (cell if i < 2 else cell * .7)) for i, v in enumerate(c)), []).append(c)
         pads = [[round(v, 2) for v in (sum(c[0] for c in L) / len(L), sum(c[2] for c in L) / len(L), -sum(c[1] for c in L) / len(L))] for L in box.values()]
         info[n] = pads; bmesh.ops.delete(bm, geom=list(red), context='FACES')
+    if n.startswith(('Curl', 'Arch', 'Crown', 'Gate', 'Rock')):          # their thin hot seams break when the piece gets lighter: gone
+        bmesh.ops.delete(bm, geom=[f for f in bm.faces if o.data.materials[f.material_index].name == 'glow'], context='FACES')
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=.0005); bm.to_mesh(o.data); bm.free(); keep.append(o)
     if o.data.has_custom_normals: bpy.ops.mesh.customdata_custom_splitnormals_clear()
-    keepk = {'GreatWave': .8, 'ShipInGlass': .7, 'FlameBud': .5}.get(n, .55 if len(o.data.polygons) > 2400 else .8)
+    keepk = {'GreatWave': 1, 'ShipInGlass': .7, 'FlameBud': .5}.get(n, .55 if len(o.data.polygons) > 2400 else .8)
     if all(q.name != 'paint' for q in o.data.materials):
         while o.data.uv_layers: o.data.uv_layers.remove(o.data.uv_layers[0])
     m = o.modifiers.new('d', 'DECIMATE'); m.ratio = keepk; bpy.ops.object.modifier_apply(modifier='d')

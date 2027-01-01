@@ -7,7 +7,7 @@ import { noise, ease, mix } from '../../data/land/fireisland/shape.js';
 import { grain } from '../bloom/ground.js';
 const TAU = Math.PI * 2;
 // column(a) -> [[radius, height], ...] always equally many, from the outside in. bulge(a, r, y, k) = how far the wall stands out there, k = how much of a wall it is
-export function skin({ at, columns, sectors, column, bulge, mat, root, name, outward = 1, far = 150, up = false }) {          // up = one sees it from above (the hole, the pillar), not from below
+export function skin({ at, columns, sectors, column, bulge, mat, root, name, outward = 1, far = 84, up = false }) {          // up = one sees it from above (the hole, the pillar), not from below
   const first = column(0), R = first.length, C = columns, P = new Float32Array((C + 1) * R * 3), N = new Float32Array(P.length), put = (i, j, x, y, z) => { const k = (i * R + j) * 3; P[k] = x; P[k + 1] = y; P[k + 2] = z; };
   for (let i = 0; i <= C; i++) { const a = (i % C) / C * TAU, L = i === C ? column(0) : i ? column(a) : first, s = Math.sin(a), c = Math.cos(a); for (let j = 0; j < R; j++) { const [r, y] = L[j], p = L[Math.max(0, j - 1)], q = L[Math.min(R - 1, j + 1)], dr = Math.abs(p[0] - q[0]), dy = Math.abs(p[1] - q[1]), wall = dy / (dr + dy + 1e-6), b = bulge(a, r, y, ease(.5, .85, wall), p, q); put(i, j, at[0] + s * (r + b * outward), y, at[1] + c * (r + b * outward)); } }
   const n = new THREE.Vector3(), u = new THREE.Vector3(), v = new THREE.Vector3(), g = (i, j, to) => to.fromArray(P, (((i % C) + C) % C * R + Math.min(R - 1, Math.max(0, j))) * 3), t1 = new THREE.Vector3(), t2 = new THREE.Vector3();
@@ -33,6 +33,6 @@ export function stonePaint(land, id, { at, top, low, glow = null, pale = 1, lamp
       float v=fn(vec2(an*120.+7.,p.y*.018+2.)),vk=smoothstep(.56,.74,ff(vec2(an*7.,p.y*.022+9.))); c=mix(c,c_vein,.60*smoothstep(.70,.90,v)*vk*smoothstep(.08,.4,h)*(1.-flat_));
       vec3 fl=mix(c_floor,c_floorDark,smoothstep(.35,.0,h)*.8); fl=mix(fl,mix(c_path,c_sandLit,.4),smoothstep(.6,1.,h)*.7); fl*=.86+.30*ff(p.xz/2.2)+.20*(texture2D(grain,p.xz/2.7).r-.5); fl*=mix(.72,1.,smoothstep(.02,.10,fc(p.xz/2.6+.3*ff(p.xz))*.8+.06)); c=mix(c,fl,flat_);
       fFold=(st-.5)*(1.-flat_);`,
-    glow: glow ? `{ float q=max(0.,p.y-${glow.y.toFixed(1)}),dd=distance(p.xz,vec2(${glow.at[0].toFixed(1)},${glow.at[1].toFixed(1)})),k=exp(-q/${(glow.up || 30).toFixed(1)})*exp(-dd/${(glow.wide || 46).toFixed(1)}); fGlow+=c_hot*diffuseColor.rgb*k*(1.3+.9*max(0.,-n.y))*(.9+.1*fn(vec2(p.y*.3,0.))); ${lamp} }` : '',
+    glow: glow ? `{ float q=max(0.,p.y-${glow.y.toFixed(1)}),dd=distance(p.xz,vec2(${glow.at[0].toFixed(1)},${glow.at[1].toFixed(1)})),k=exp(-q/${(glow.up || 30).toFixed(1)})*exp(-dd/${(glow.wide || 46).toFixed(1)}); fGlow+=c_hot*diffuseColor.rgb*k*(.75+.9*max(0.,-n.y))*(.9+.1*fn(vec2(p.y*.3,0.))); ${lamp} }` : '',
     normal: 'if(abs(fFold)>0.){ vec3 t=normalize(cross(vec3(0.,1.,0.),normalize(fN)+1e-4)); normal=normalize(normal+(viewMatrix*vec4(t*fFold*1.1,0.)).xyz); }' });
 }
