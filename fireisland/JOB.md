@@ -54,6 +54,10 @@ Two tries per piece. Still under 8: tell the owner, ChatGPT may redo that one.
 - **Glassmaw, the crocodile with the clear crystals, is a boss of this island, 100%.** Finished body and moves: assets/models/blender/bosses/glassmaw2.glb on main, notes in tools/atelier/glassmaw2/README.md.
 - **He is not the end boss.** That one has to fit the storyline more, "like a demon or something". Open.
 - Free creatures from the Meshy community may fill the rest (check each license on its page).
+- **Magma Toadstalker, an ordinary creature for here or for the fire dungeon (found by the owner, Dec 31, 10:33 pm):** creatures/magma_toadstalker/. Full Meshy model, 832,420 triangles, no bones, mouth closed. Has to become light (6,000 to 10,000) and small. License not confirmed yet, check his page before he goes in the game.
+- **The Unfinished doesn't have to be made by the Demon King anymore** (the owner, same message, "just a thought at the time"): he can be something the smith of this world made, a dungeon boss.
+- Glassmaw's fight waits until the island gets built. The owner wants to start on the island before Sunday, Jan 3.
+- **Claude's idea, NOT decided:** the great wave is no wave, it is the hand of the demon who is the end boss, frozen while reaching out of the sea. The glassmakers' fire has kept the glass warm for a hundred years, and it is getting soft.
 
 ## Missing
 - Houses to live in (idea: the village homes kit, recolored) and a dock.
