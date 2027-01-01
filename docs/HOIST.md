@@ -26,7 +26,7 @@ Three steps around a harbor: quay (forge, Marge's store, boatyard, two jetties, 
 - **Never shot up again:** whoever comes down inside something tall stays down (`LIFT` in jump.js, for every land).
 - **Doors:** stand open while he is outside, shut once he is in, open again when he walks up to one from inside (js/house/doors.js, for every house with real doors). The lanterns stay as decoration.
 - **Baskets:** three ropes end at a house now, at an open window or a balcony (`home`, `hook`, `window` in LINES, drawn by js/land/hoist/baskets.js). After moving a house, a line or a lamp string: `node tools/open/hoistBaskets.mjs`.
-- **The hollow, a secret:** behind the last house of the upper street in the west a cleft leads into the hill, with a chest at its end (`HOLLOW` in shape.js, its walls in cliffs.js, chests.js). Nobody points at it. His idea for later, not before the demo: tunnels under the village (a sewer) with something to fight.
+- **The hollow, a secret:** behind the last house of the upper street in the west a cleft leads into the hill, with a chest at its end (`HOLLOW` in shape.js, its walls in cliffs.js, chests.js). Nobody points at it. **Jan 1: it was shut since `softCliffs` went on** (the newer rocks are fuller), now wide open again. After any change of the cliffs: `node tools/open/hoistHollow.mjs`. His idea for later, not before the demo: tunnels under the village (a sewer) with something to fight.
 - **Checks:** hoistWalls.mjs (now also water, docks, rope, hillside), hoistDoors.mjs, hoistBaskets.mjs.
 - **Seen, his call:** Patty's and Marge's walls look flatter than ChatGPT's homes beside them.
 

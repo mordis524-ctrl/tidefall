@@ -2,6 +2,14 @@
 
 Search this file, never read it whole. Newest on top.
 
+## 2026-12-30 (midday) - Claude (Opus 5.6): the demo begins on Nolan's island, on main, ON in the demo since 4 pm (`homeStart`)
+- **New:** New Hero starts at the lighthouse door. One line in the corner ("There's a boat down on the big beach."), a stand-in boat on that beach (Redmoon's little fishing boat), button "Take the boat", the screen goes dark, Halfstorm's pier with its opening. One way only. Heroes saved before stay where they are.
+- **Where:** words and places `HOME` in js/data/evershore.js, code js/evershore/home.js. The island has the towns' corner line and journal now, with nobody in it (only with the switch).
+- **Checked by script:** `node tools/evershore/home.mjs <folder>`: the whole way on foot (14 seconds from door to boat), pushing and jumping at the boat, the browser closed on the island and on the pier, no errors. Built too late: 0. Without the switch: New Hero on Halfstorm as before.
+- **Not checked:** a person, a controller, real FPS.
+- **On since his word, 3:37 pm:** he hasn't walked it yet, he looks at it when he plays the whole demo and says then what to fix. Back: `&old=homeStart`. tools/evershore/path.mjs goes through the island now (stages new and raid checked).
+- **Next:** the three days. The plan has his yes (Dec 30, 6:03 pm): docs/NORTHLAND.md, "Step 3". One day at a time, day one first, in a new chat. Souls after that, in a chat of their own.
+
 ## 2026-12-30 (noon) - Claude (Opus 5.6): the new crew is on everywhere (`newCrew`)
 - **His word:** "The new crew is a yes." The new Table Boy, Cook and Harpooner are in the village attack and the new Keep, in the game and the demo. Back: `&old=newCrew`.
 - **Checked by script:** the demo's village attack and the new Keep load with all four new bodies, `&old=newCrew` brings the first ones back, no errors.

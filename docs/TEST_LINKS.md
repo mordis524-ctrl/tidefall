@@ -3,7 +3,18 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 
 The live game asks for the password first.
 
-## The fire island (Jan 1, 2027, night), newest
+## Warnings that fit the boss, no red for ordinary creatures, blue sparkles instead of the star (Jan 1, 2027, noon), newest
+Three switches, off for everybody: `bossSigns`, `quietFoes`, `blueSpark`. A yes for one of them = a line in `ASKED`, js/data/evershore.js.
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **The whole demo with all three** | https://mordis524-ctrl.github.io/tidefall/?evershore&new=bossSigns,quietFoes,blueSpark | 1. Do the sparkles tell you where to go as well as the star did? 2. Without red on the ground: do you still see an ordinary enemy's hit coming? | Sparkles 8.5, creatures 8 | |
+| **Mistralune,** stars that sink into the ground | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&spot=clearing&lvl=25&new=evershore,bossSigns,quietFoes,blueSpark&noarrival&fps | Can you always tell where and when? | 9 | |
+| **The Captain,** black water, a rope and his anchor | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=8&new=evershore,bossSigns,quietFoes,blueSpark&room=6&fps | | 9 | |
+| **The Tollkeeper,** a bell for his plain blows too, his ringing circles are untouched | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=8&new=evershore,bossSigns,quietFoes,blueSpark&room=8&fps | | 8.5 | |
+| **Orren,** the bars of his cage | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&spot=castle&lvl=30&new=evershore,bossSigns,quietFoes,blueSpark&noarrival&fps | | 8.5 | |
+| **The hidden chest in Hoist.** Live, no switch | https://mordis524-ctrl.github.io/tidefall/?play&zone=hoist&lvl=6&new=evershore&noarrival&at=hoist.welcome&spot=hollow&hour=10 | Can you walk in? | fixed | |
+
+## The fire island (Jan 1, 2027, night)
 Switch `fireIsland`, off for everybody. Shape and look, no creatures, people or story yet. docs/FIREISLAND.md.
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|

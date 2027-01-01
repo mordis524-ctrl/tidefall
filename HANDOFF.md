@@ -2,6 +2,13 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2027-01-01 (noon) - Claude (Opus 5.6): boss warnings with a picture of their own, no red for ordinary creatures, blue sparkles, the chest in Hoist
+- **The owner, 10:07 am:** the warnings shall fit the boss, not just get a new color; no red for anybody who isn't a boss; sparkles instead of the star; the chest beside the house can't be reached.
+- **Live now:** the chest in Hoist. `softCliffs` had shut the way since Dec 29. js/data/land/hoist/cliffs.js, check tools/open/hoistHollow.mjs.
+- **On main, OFF, wait for his yes:** `bossSigns`, `quietFoes`, `blueSpark`. What and where: docs/EVERSHORE.md "Warnings, wind-ups and the star". Links: top of docs/TEST_LINKS.md.
+- **Checked by script:** both ways into the hollow, pictures of four bosses' warnings, seven kinds of blows of Halfstorm's creatures, nothing built late on Halfstorm and in the Keep, ad blockers, all links. **Not checked:** the Captain's wide sweep in a picture, the crew in the Keep without red, a person, a controller, real FPS.
+- **Next:** his playtest. Then the Warrior's Q (6 of 10, docs/POLISH_LIST.md), and the bosses outside the demo.
+
 ## 2027-01-01 (10:11 am) - Claude (Opus 5.6): pet battles are out, the old Redmoon is reference only
 - **The owner, 9:49 am:** pet battles completely out for now, maybe back later in a better system. **9:55 am:** Redmoon gets rebuilt from the ground up, "we're not going to go back to that version".
 - **Saved first:** the whole game as it was, branch `saved-redmoon-and-pet-battles` (62a65fd9).
@@ -270,12 +277,3 @@
 - **Checked by script:** keyboard and a pretend controller, all moves, prices, no errors. **Not checked:** real FPS, a real controller, the sounds by ear.
 - **Examples, not decided:** partners, fused ultimates, the powers of the Tollkeeper, Mistralune and Orren, what the spots do.
 - **His yes to the look: Dec 30, 3:45 pm.** **Next:** "Next" in docs/SOUL_BOARD.md, in a new chat: four questions, one at a time, colors with a meaning, then step 2 and 3.
-
-## 2026-12-30 (midday) - Claude (Opus 5.6): the demo begins on Nolan's island, on main, ON in the demo since 4 pm (`homeStart`)
-- **New:** New Hero starts at the lighthouse door. One line in the corner ("There's a boat down on the big beach."), a stand-in boat on that beach (Redmoon's little fishing boat), button "Take the boat", the screen goes dark, Halfstorm's pier with its opening. One way only. Heroes saved before stay where they are.
-- **Where:** words and places `HOME` in js/data/evershore.js, code js/evershore/home.js. The island has the towns' corner line and journal now, with nobody in it (only with the switch).
-- **Checked by script:** `node tools/evershore/home.mjs <folder>`: the whole way on foot (14 seconds from door to boat), pushing and jumping at the boat, the browser closed on the island and on the pier, no errors. Built too late: 0. Without the switch: New Hero on Halfstorm as before.
-- **Not checked:** a person, a controller, real FPS.
-- **On since his word, 3:37 pm:** he hasn't walked it yet, he looks at it when he plays the whole demo and says then what to fix. Back: `&old=homeStart`. tools/evershore/path.mjs goes through the island now (stages new and raid checked).
-- **Next:** the three days. The plan has his yes (Dec 30, 6:03 pm): docs/NORTHLAND.md, "Step 3". One day at a time, day one first, in a new chat. Souls after that, in a chat of their own.
-

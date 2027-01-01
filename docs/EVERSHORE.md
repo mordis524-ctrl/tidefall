@@ -72,6 +72,13 @@ The owner's story: "Tess's sword" in the story document. **In one sentence:** hi
 - **The chain:** js/tessSword/chain.js. **Hank in the Cells:** js/tessSword/hank.js. Whoever walks past his cell misses that talk, nothing gets stuck.
 - **Check:** `Q='?evershore&new=tessSword' node tools/evershore/path.mjs <folder>`. **Not done:** voices, the party after the rescue, Tess leaving. **Not in the demo, his word:** the fist rumor (docs/POLISH_LIST.md).
 
+## Warnings, wind-ups and the star (Jan 1, 2027; three switches, off until he has seen them)
+His words: "I don't want to just recolor the boss warnings, I actually want to make them fit the boss." And: challenging, but never "just get good": whoever levels up and gears up may power through.
+- **`bossSigns`:** js/data/bossSigns.js (who has which, colors), js/fx/bossSigns.js. Mistralune stars, the Captain water, rope and anchor, Orren his cage, the Tollkeeper bells. **Brasscap stays as he is, his word.** The same for all: the bright edge is where it hits, it fills as time runs out, it goes pale just before. **Next, after his yes:** the bosses outside the demo. **Later:** a trickster boss whose warnings lie, with a pattern one can learn.
+- **`quietFoes`:** no red shapes for anybody who isn't a boss, bigger wind-ups and a light that grows at the head (`QUIET`, js/data/blows.js). Times and damage are unchanged. The white flash of pecks, butts and bites used to come after the blow, now it comes before.
+- **`blueSpark`:** `SPARK` in js/data/questLook.js, js/quests/spark.js.
+- **Saved for the big demo:** a second soul and combos, choosing a weapon or abilities at the start. No bow for now.
+
 ## Left before the demo (Dec 29, night; without voices and story)
 Made for the owner, he asked for it. Take a line out when it is done.
 **Must:**
