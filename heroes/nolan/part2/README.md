@@ -12,3 +12,7 @@ Copy this folder somewhere outside the repo, then inside it:
 Needs bpy, pymeshlab, trimesh, embreex, xatlas, numpy, scipy, Pillow, matplotlib.
 `low1.npz`, `masks.npz`, `n_color.png` are the finished results (about 30,600 triangles), so only nolan2.py is needed to rig him again.
 Tried from scratch on Jan 1: same mesh and same paint as in the game.
+
+## Hair (Jan 1, 1:30 pm)
+After bake.py: `python3 hairfix.py <this folder as bake.py left it> ../nolan_meshy_locked.glb <new folder>`, then in the game's folder `python3 tools/blender-heroes/rig/nolan2_hair.py <new folder>` (or nolan2.py to rig from scratch).
+`low1.npz`, `masks.npz`, `n_color.png`, `hair.npy` here are already hairfix.py's results. Don't run it twice on them: bake.py's own are in the commit before this one.
