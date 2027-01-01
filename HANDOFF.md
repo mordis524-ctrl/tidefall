@@ -2,6 +2,13 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2026-12-31 (night) - Claude (Opus 5.6): photo mode, step 1, and the picture key F9
+- **New:** `?photo` opens a flying camera (no hero, nobody fights, freeze, zoom, jump list). F9 saves the picture at full size in three shapes without any sign in it, also in normal play. docs/PHOTO.md, files js/photo/, js/data/photo.js.
+- **Shared files touched:** start.js, enemyUpdate.js, camps.js, post.js, and one mark on every floating sign. Nothing of it changes the normal game: same place and camera as main, built late 0.
+- **Checked by script and by eye:** pictures in photo mode and in a fight, freezing, all five places, ad blockers. **Not checked:** a real mouse, a real controller, real FPS, the full size on a real graphics card.
+- **Weak:** the Keep is empty in photo mode, its enemies only come with a fight.
+- **Next:** his test (docs/TEST_LINKS.md). Step 2 (enemy attacks) only after his go.
+
 ## 2026-12-31 (night) - Claude (Opus 5.6): memories to find, on main, OFF (`memories`)
 - **New:** three golden drops in the Drowned Keep that buy Nell's upgrades: the Captain's, one under the altar, the Tollkeeper's. The first one is explained, with a button to the Souls page. docs/MEMORIES.md.
 - **The owner, 6:56 to 7:14 pm:** characters were getting strong far too fast. 3 in the demo instead of 9, 6 in the first set of islands instead of 15, none before one has used Nell's powers.

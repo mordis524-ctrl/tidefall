@@ -102,9 +102,11 @@ export function createPhoto(game) {
   const list = findPlaces({ zone, land, O, enemies, region: game.ZONE.land?.regionAt, giants: zone === 'newBellwake' ? HALFSTORM_GIANTS : null, orren: zone === 'newBellwake' ? { name: 'Orren', at: ORREN_PLACE.spot } : null, rooms: L ? L.rooms.filter(r => !r.def.link && !r.secret) : null });
   const go = p => { put(p.go()); panel.shape(shoot.shape); };
   const panel = createPanel({ words: WORDS, shapes: SHAPES, list, zone, zones: PLACES, go, shape: k => { shoot.set(k); panel.shape(k); }, shot: () => shoot.ask() }); panel.shape(shoot.shape);
-  let begun = false;
+  let begun = false, count = -1;
   const api = {
     nobody, shoot, list, put, go, freeze, get frozen() { return still !== null; }, get at3() { return [at.x, at.y, at.z, yaw, pitch, fov]; }, key: c => DO[c]?.(), look(y, p, f) { yaw = wantYaw = y; pitch = wantPitch = p; if (f) fov = wantFov = f; },
+    // frozen: enemies who stand too close push each other apart a little in every picture, whatever the clock says. So they are left alone, except when new ones came and need their pose
+    rests() { const n = enemies.length, same = still !== null && n === count; count = still !== null ? n : -1; return same; },
     at: t => still !== null ? still : t ? t - lag : t,
     step() { if (!begun) { begun = true; go(list[0]); } step(); },
     // the game is there and the loading screen is gone: from now on only this is on the screen

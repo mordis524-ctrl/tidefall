@@ -158,7 +158,7 @@ function frame(at,hidden){tick(hidden?0:G.photo?G.photo.at(at):at);/* SPEED: js/
    G.toSpawn--;G.spawnTick=.35;}}
     }
     if(!st.dead&&!G.photo)updateHero(w);
-    if(coop.guest)coop.updateFoes(w);else updateEnemies(w);
+    if(coop.guest)coop.updateFoes(w);else if(!G.photo?.rests())updateEnemies(w);
     fireFx.update(w,G.t,enemies);   // FIRE
     tickStatuses(w);   // STATUS
     updateArrows(w);
