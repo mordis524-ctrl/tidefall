@@ -3,6 +3,12 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 
 The live game asks for the password first.
 
+## The opening film in the game (Dec 31, near midnight), newest
+Switch `openingFilm`, off for everybody. The painted film with music, between New Hero and Nolan's island.
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **Click New Hero.** Hold Space (X on a controller) to skip, Esc pauses | https://mordis524-ctrl.github.io/tidefall/?evershore&new=openingFilm | 1. Her voice and the music: loud enough, too loud? 2. Does it start right away and never stop? 3. Is the loading screen after it all right? | | |
+
 ## The three new treasure chests (Dec 31, 10 pm)
 Switch `newChests`, off for everybody. Sculpted by ChatGPT, cleaned up by Claude. Traveler = the hidden chests of Halfstorm and Hoist, Sunken = the Keep's secret rooms and behind the waterfall, Grand = only the thief leader's. Boss chests of the old dungeons and the treasure screen keep the old one.
 | What | Link | Questions | Claude's score | His answer |

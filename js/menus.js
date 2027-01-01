@@ -26,6 +26,7 @@ import { initControls } from './controls/controlsUi.js';   // WASD: the Movement
 import {CLASSES} from './data/classes.js';
 import {NEW} from './data/tonight.js';import {drawTiers} from './ui/difficulty.js';   // STORY
 import {CLASS_WORDS} from './data/demo/classes.js';   // DEMO
+import {openingFilm} from './evershore/openingFilm.js';   // OPENINGFILM
 import {DAY} from './data/dayOne/story.js'; import {DEMO} from './data/evershore.js';   // EVERSHORE: one class, no class cards, no way to another town
 import {leave} from './ui/loading.js';import {carryScheme} from './controls/scheme.js';const withScheme=p=>{carryScheme(p);return p;};   // DEMO: off to the beach
 import {openReport} from './ui/report.js';   // REPORT: "Report a problem"
@@ -52,6 +53,7 @@ function openTitle() {
   $('tContinue').style.display = last ? '' : 'none';
   if (last) $('tContinueWho').textContent = `${last.name} · Level ${last.lvl}`;
   $('tLoad').style.display = any ? '' : 'none'; if ($('tQuick')) $('tQuick').style.display = any ? '' : 'none';
+  if (NEW.openingFilm && NEW.homeStart) openingFilm.ready(!any);   // OPENINGFILM
   show('title');
 }
 
@@ -59,7 +61,7 @@ function openTitle() {
 // DEMO + OPENING: a new hero wakes on the beach (js/opening/), the way through the class cards stays for somebody who has seen it
 const beach = NEW.demo && NEW.opening;
 function newOne() {
-  if ((NEW.threeDays || NEW.nellCall && NEW.evershore) && listHeroes().length < MAX_HEROES) { const hero = newHero({ name: DAY.name, cls: DEMO.cls, body: lineOf(DEMO.cls).gender }); saveHero(hero); play(hero); return; }   // THREEDAYS: he is Nolan, and his colors are picked at the rain barrel
+  if ((NEW.threeDays || NEW.nellCall && NEW.evershore) && listHeroes().length < MAX_HEROES) { const hero = newHero({ name: DAY.name, cls: DEMO.cls, body: lineOf(DEMO.cls).gender }); const go = () => { saveHero(hero); play(hero); }; if (NEW.openingFilm && NEW.homeStart) { hideAll(); openingFilm.play(go); } else go(); return; }   // OPENINGFILM: saved after it, so who leaves in the middle sees it again. THREEDAYS: he is Nolan, and his colors are picked at the rain barrel
   if (!beach || listHeroes().length >= MAX_HEROES) return openCreate();   // full: openCreate says so
   leave('The Island'); location.assign('?' + withScheme(new URLSearchParams({ zone: 'startIsland', demo: '', new: 'opening' })));
 }

@@ -27,6 +27,9 @@ export const ASKED = { newScreens: true, stillWater: true, lowBlade: true, freeS
 // ---------- Nolan's island comes first (switch `homeStart`, on since Dec 30, off with &old=homeStart; code: js/evershore/home.js) ----------
 // place = how it stands among the demo's places while the switch is on. note = the line in the corner. boat = the stand-in at the big beach (meters, x east, z south; deg 0 = its bow points out to sea,
 // lean = its bow lies lower, in the water), use = where one stands to take it. [10, 50] on that beach stays free for whoever washes up. It goes one way
+// THE OPENING FILM (js/evershore/openingFilm.js, switch `openingFilm`). Seconds: hold = to skip, say = how long the line with the buttons stays, patience = when the film hangs; dark = milliseconds of black after it
+export const OPENING_FILM = { file: 'assets/video/opening.mp4', hold: 1, say: 6, patience: 12, dark: 700,
+  words: { paused: 'Paused', skip: { keys: 'Hold Space to skip', pad: 'Hold X to skip' }, pause: { keys: 'Esc to pause', pad: 'Menu button to pause' }, go: { keys: 'Esc to resume', pad: 'Menu button to resume' } } };
 export const HOME = {
   id: 'homeIsland', place: { name: 'Home', line: 'The broken lighthouse.', icon: 'wheel' }, quest: 'evershore.home', note: 'There’s a boat down on the big beach.',
   boat: { file: 'assets/models/blender/redmoon/fishing_boat.glb', at: [8, 68.6], y: -.42, deg: 0, lean: 7, box: [2.5, 6] }, use: { at: [8, 64.6], far: 3.4, up: 1.2, text: 'Take the boat', zone: 'newBellwake', name: 'Halfstorm' },
