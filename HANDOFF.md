@@ -2,6 +2,14 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2027-01-01 (night) - Claude (Opus 5.6): the button castle and the giant zipper, a test page only
+- **The owner, 5:15 pm:** go for the plan (save ChatGPT's castle kit, mend it, more towers, zipper door, gate, giant zipper, a page to walk on).
+- **New:** js/packs/buttonCastle.js, giantZip.js, buttonCastlePage.js, js/data/buttonCastle.js, button-castle-test.html, assets/models/packs/village/buttoncastle*, tools/atelier/packs/buttoncastle.py + .mjs, tools/open/buttonCastle.mjs, docs/BUTTONCASTLE.md. Originals: branch `originals`, buttonisland/castle/.
+- **Shared files touched:** js/packs/zipDoor.js (takes measures for another door), js/packs/zipSound.js (`deep`). The houses' page checked again: as before. No file of the game touched.
+- **Checked by script:** over the bridge, into the hall, through the gate, around the yard, under the bridge, five minutes of running without getting into a wall, camera never in a tower, zipper opens and shuts, no errors. **Not checked:** a person, real FPS, a controller, the noises.
+- **Score:** castle 9, giant zipper 8.5. **Weak:** no rooms, no waterfall yet.
+- **Next:** his answers (docs/TEST_LINKS.md). Then the island itself.
+
 ## 2027-01-01 (5:30 pm) - Claude (Opus 5.6): day one on Nolan's island, built again from zero, ON in the demo (`threeDays`)
 - **The owner, 3:24 pm:** go. His script word for word, his recorded voices, no acted scenes. The old day one and both fishing films are deleted.
 - **New:** js/evershore/dayOne/ (most files), wreck.glb, minnow.glb (two motions), tools/evershore/voices.py, tools/atelier/northland/day_wreck.py. All about it: docs/NORTHLAND.md "Day one".
