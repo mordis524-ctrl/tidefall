@@ -8,7 +8,7 @@ const shot = async n => { await G.step(1, true); await p.screenshot({ path: path
 for (const s of steps) { const i = s.indexOf(':'), k = i < 0 ? s : s.slice(0, i), a = i < 0 ? '' : s.slice(i + 1); try {
   if (k === 'shot') await shot(a); else if (k === 'run') await G.step(+a, false); else if (k === 'film') { const [n, c, f] = a.split(','); for (let j = 0; j < +c; j++) { await shot(n + String(j).padStart(2, '0')); await G.step(+f, false); } }
   else if (k === 'until') console.log('until', a, await p.evaluate(c => { const f = new Function('d', 'return ' + c); window.__draw = false; for (let i = 0; i < 1800; i++) { if (f(tfDay3)) return i; __pump(); } return -1; }, a));
-  else if (k === 'say') console.log('say', await p.evaluate(() => { window.__draw = false; for (let i = 0; i < 900; i++) { if (tfDay3.talk.on && !tfDay3.talk.state?.speaking) { tfDay3.talk.next(); __pump(); return i; } __pump(); } return -1; }));
+  else if (k === 'say') console.log('say', await p.evaluate(() => { window.__draw = false; for (let i = 0; i < 900; i++) { if (tfDay3.talk.on && (!tfDay3.talk.state?.speaking || i > 150)) { tfDay3.talk.next(); __pump(); return i; } __pump(); } return -1; }));
   else if (k === 'js') console.log(JSON.stringify(await p.evaluate(a => (0, eval)(a), a)));
   else if (k === 'lab') await p.evaluate(() => { const d = tfDay3; d.SCENES.lab = function* () { }; d.start('lab'); d.stage.end(true); d.stage.dark(0, 0); d.stuff.wrecked(true); });          // nothing happens by itself: for looking at things
   else if (k === 'cam') await p.evaluate(a => { const n = a.split(',').map(Number); tfDay3.shot(n.slice(0, 3), n.slice(3), { drift: 0 }); }, a);          // cam:x,y,z,x,y,z true heights

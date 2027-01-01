@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { AT, HOUR, LINES, NEXT, PAUSE, SIGN, STEPS, VOICES, WHO } from '../../data/dayThree/story.js'; import { LIGHTS } from '../../data/questLook.js';
 import { createTalk } from '../../talk/window.js'; import { storyState } from '../../story/facts.js'; import { createStage, lookFrom } from '../../land/newvale/raid/stage.js'; import { personLight } from '../../quests/lights.js'; import { menuOpen } from '../../menus.js'; import { up as coverUp } from '../../ui/loading.js'; import { holds as titleHolds } from '../../zoneTitle/zoneTitle.js'; import { pack, roadTo } from '../../town/carry.js';
-import { createLight } from '../crabFight/light.js'; import { makeCharm, wearNecklace } from '../../looks/necklace.js'; import { glow } from '../../land/bloom/kit.js';
+import { createLight } from '../crabFight/light.js'; import { makeGlass, wearNecklace } from '../../looks/necklace.js'; import { toonOf } from '../../core.js';
 import { createHer, createHim, createWendell } from './actors.js'; import { createBlue } from './blue.js'; import { createThings } from './things.js'; import { createRowboat, islandPaint, SEATS } from './rowboat.js';
 const S = Math.sin, C = Math.cos, soft = k => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); }, mix = (a, b, k) => a.map((v, i) => v + ((b || a)[i] - v) * k), yawTo = (a, b) => Math.atan2(b[0] - a[0], b[1] - a[1]), wrap = a => Math.atan2(S(a), C(a));
 const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = new URL('../../../css/dayThree.css', import.meta.url).href; document.head.append(css);
@@ -15,7 +15,7 @@ export function createDayThree({ env, land, H, lift, root, views, air, sea, camp
   const { scene, player, camera, st, sfx, game } = env, G = game.G, P = player.position, params = new URLSearchParams(location.search), test = params.get('day3'), g = (x, z) => H.groundAt(x, z), V = new THREE.Vector3(), W = new THREE.Vector3();
   const stage = createStage({ env, views }), talk = createTalk(), he = createHim({ env }), she = createHer({ scene, H, player }), old = createWendell({ scene }), blue = createBlue({ root, H, player }), things = createThings({ root, H, camp }), star = personLight(scene), light = createLight({ scene, air, sea, root, fireAt: [AT.fire[0], g(...AT.fire) + 1.3, AT.fire[1]] });
   const line = document.createElement('div'); line.id = 'dayLine'; document.body.append(line); const boat = new THREE.Group(); boat.name = 'day:boat'; root.add(boat); let row = null, left = 1; islandPaint().then(p => { row = createRowboat({ paint: p }); boat.add(row.root); boat.visible = false; }).catch(e => console.warn('day three, boat:', e.message)).finally(() => { left = 0; });
-  const charm = makeCharm(), lone = charm.userData.glass.clone(); scene.add(charm, lone); charm.visible = lone.visible = false; charm.name = 'day:charm'; lone.name = 'day:glass';
+  const charm = new THREE.Group(), lone = makeGlass(); scene.add(charm, lone); charm.visible = lone.visible = false; charm.name = 'day:charm'; lone.name = 'day:glass';
   let hero = null, step = null, play = null, wait = null, fast = false, cam = null, pinned = null, clock = 0, hint = 0, ride = null, button = null, leaving = false, soon = false, boatY = 0; const seaSpot = new THREE.Vector3(), blueSpot = new THREE.Vector3(), messSpot = new THREE.Vector3(6, .6, 46);
   const people = { hero: he, minnow: she, wendell: old }, done = f => { storyState(hero); hero.story.done['dayThree.' + f] = 1; }, has = f => !!hero?.story?.done?.['dayThree.' + f];
 
@@ -71,8 +71,8 @@ export function createDayThree({ env, land, H, lift, root, views, air, sea, camp
   function sail(k) { const a = AT.boat.from, b = AT.boat.to, u = Math.max(0, Math.min(1, k)), e = 1 - (1 - u) ** 1.8; boat.position.set(a[0] + (b[0] - a[0]) * e, 0, a[1] + (b[1] - a[1]) * e); boat.rotation.y = yawTo(a, b) + (AT.boat.yaw - yawTo(a, b)) * soft((u - .8) / .2); }
   function inBoat(w) { const [x, z, h, yaw] = SEATS[w], a = boat.rotation.y; V.set(x, 0, z).applyAxisAngle(new THREE.Vector3(0, 1, 0), a).add(boat.position); return { x: V.x, z: V.z, yaw: wrap(yaw + a), y: boatY - g(V.x, V.z), seat: h }; }
   function seats() {
-    boatY = -.03 + (row ? row.rock(clock, ride?.calm ?? 1) : 0); boat.position.y = boatY; if (!ride) return; const w = inBoat('wendell'); old.sit(w.x, w.z, w.yaw, w.y, w.seat);
-    if (ride.all) { const a = inBoat('hero'), b = inBoat('minnow'); P.x = a.x; P.z = a.z; pinned = { x: a.x, z: a.z, yaw: a.yaw }; player.rotation.y = a.yaw; he.up = a.y; he.seat = a.seat; she.root.position.set(b.x, b.y, b.z); she.root.rotation.y = b.yaw; }
+    boatY = .10 + (row ? row.rock(clock, ride?.calm ?? 1) : 0); boat.position.y = boatY; if (!ride) return; const w = inBoat('wendell'); old.sit(w.x, w.z, w.yaw, w.y, w.seat);
+    if (ride.all) { const a = inBoat('hero'), b = inBoat('minnow'); player.rotation.y = a.yaw; if (pinned) pinned.yaw = a.yaw; he.away = [a.x - P.x, boatY - lift.base, a.z - P.z]; he.seat = a.seat; she.root.position.set(b.x, b.y, b.z); she.root.rotation.y = b.yaw; }
   }
 
   // ---------- the day ----------
@@ -91,19 +91,19 @@ export function createDayThree({ env, land, H, lift, root, views, air, sea, camp
       yield () => blue.mode === 'there'; const y = g(...AT.glass); blue.sit(AT.glass[0] + .03, y + .17, AT.glass[1]); yield () => blue.mode === 'sits';
       button = { at: AT.glass, text: SIGN.glass }; yield () => button === null; game_(); he.on = true; she.follows = false;
       // he bends down for it: one recorded motion, from the side
-      const p = AT.pick, yaw = yawTo(p, AT.glass), h = g(...p); stage.dark(1, .22); yield .28; put(...p, yaw); she.stand(p[0] - 1.35, p[1] - .15, yawTo([p[0] - 1.35, p[1] - .15], AT.glass)); looks({ hero: null, minnow: new THREE.Vector3(AT.glass[0], .15, AT.glass[1]) }); quiet(); shot([p[0] + 2.5, h + 1.15, p[1] + 1.7], [p[0] - .1, h + .72, p[1] + .1], { to: [p[0] + 2.2, h + 1.25, p[1] + 1.5], s: 4 }); stage.dark(0, .3);
+      const p = AT.pick, yaw = yawTo(p, AT.glass), h = g(...p); stage.dark(1, .22); yield .28; put(...p, yaw); she.stand(p[0] - 1.15, p[1] + .95, yawTo([p[0] - 1.15, p[1] + .95], AT.glass)); looks({ hero: null, minnow: new THREE.Vector3(AT.glass[0], .15, AT.glass[1]) }); quiet(); shot([p[0] + 2.5, h + 1.15, p[1] + 1.7], [p[0] - .1, h + .72, p[1] + .1], { to: [p[0] + 2.2, h + 1.25, p[1] + 1.5], s: 4 }); stage.dark(0, .3);
       blue.go([[AT.glass[0] + .5, h + 1.9, AT.glass[1] + .7]], 2.4); he.play('PickUp'); yield until(() => he.time > GRAB); things.glass(false); held = 'him'; sfx('itemNew|pickup', { volume: .5 }); yield until(() => he.time > he.long('PickUp') - .15); yield* black(.35); next('gift');
     },
     *gift() {
       const a = AT.gift, yh = yawTo(a.hero, a.minnow), y = g(...a.hero); light.set(HOUR.beach); things.wrecked(true); things.glass(false); put(...a.hero, yh); she.stand(...a.minnow, yawTo(a.minnow, a.hero)); he.on = true; he.stop(); looks({ hero: 'minnow', minnow: 'hero' }); he.mood = 'calm'; she.mood = 'happy'; held = 'him'; she.her.bracelet(true); blue.at(a.hero[0] + 1.4, y + 2.35, a.hero[1] + 1.6);
       { const c = both('hero', 'minnow', { side: 1, near: 2.9 })(); shot(...c); } yield* open(.5); yield .5; yield* say('pretty', [face('minnow', 'hero', { side: 1, near: 1.4 })]);
       // never how she ties it: first both things in her hands, then her face, then it is around his neck
-      quiet(); held = 'her'; she.her.bracelet(false); she.play('talk', { soft: 0 }); she.skip = 1.0; she.rate = .32; she.hold.on = HOLD; looks({ minnow: charm.position, hero: charm.position }); yield .1; hands(); yield 2.6; held = null; she.hold.on = null; she.rate = 1; she.play('stand', { soft: 0 }); looks({ hero: 'minnow', minnow: 'hero' });
+      quiet(); held = 'her'; she.her.bracelet(false); she.play('talk', { soft: 0 }); she.skip = 1.0; she.rate = .32; she.hold.on = HOLD; looks({ minnow: charm.position, hero: charm.position }); yield .1; hands(); yield 2.8; held = null; she.hold.on = null; she.rate = 1; she.play('stand', { soft: 0 }); looks({ hero: 'minnow', minnow: 'hero' });
       yield* say('gives', [face('minnow', 'hero', { side: 1, near: 1.15, low: .10 })]); done('necklace'); env.save(); wear(true); stage.dark(1, .18); yield .3; looks({ hero: new THREE.Vector3(a.hero[0] + S(yh) * .9, 1.15, a.hero[1] + C(yh) * .9) }); { const t = top('hero'), q = yh + .35; shot([t[0] + S(q) * .95, t[1] - .26, t[2] + C(q) * .95], [t[0], t[1] - .40, t[2]], { to: [t[0] + S(q) * 1.15, t[1] - .08, t[2] + C(q) * 1.15], atTo: [t[0] + C(q) * .12, t[1] - .14, t[2] - S(q) * .12], s: 2.6 }); } quiet(); stage.dark(0, .25); yield 1.5; looks({ hero: 'minnow' }); yield 1.0;
       yield* say('thanks', [face('hero', 'minnow', { side: -1, near: 1.3, low: .2 })]);
       // once around them, then out over the sea, and he doesn't turn around
       quiet(); looks({ hero: blueSpot, minnow: blueSpot }); const m = [(a.hero[0] + a.minnow[0]) / 2, (a.hero[1] + a.minnow[1]) / 2]; shot([m[0] - 1.2, y + 2.0, m[1] - 4.6], [m[0] + .2, y + 1.75, m[1] + 2], { to: [m[0] - .9, y + 2.0, m[1] - 4.3], atTo: [m[0] - .2, y + 1.9, m[1] + 6], s: 7 }); blue.circle(new THREE.Vector3(m[0], y + 2.05, m[1]), 1.75, 3.6); yield until(() => !blue.busy);
-      blue.go(AT.out.map(([x, z], i) => [x, [2.6, 3.4, 6.5, 12, 20][i], z]), 4.6); turnTo(AT.out[1], 1.6); yield 3.0; { const b = [m[0] + .9, y + 2.9, m[1] + 30]; shot([m[0] - .9, y + 2.0, m[1] - 4.3], [m[0] - .2, y + 1.9, m[1] + 6], { to: [m[0] + .1, y + 2.35, m[1] - 2.9], atTo: [b[0] - 6, b[1], b[2]], s: 8 }); } yield 8.0; blue.hide(); seaSpot.set(AT.out[2][0], 3.5, AT.out[2][1]); looks({ hero: seaSpot, minnow: seaSpot });
+      blue.go(AT.out.map(([x, z], i) => [x, [4.2, 6.5, 11.5, 21, 34][i], z]), 4.6); turnTo(AT.out[1], 1.6); yield 3.0; { const b = [m[0] + .9, y + 5.2, m[1] + 30]; shot([m[0] - .9, y + 2.0, m[1] - 4.3], [m[0] - .2, y + 1.9, m[1] + 6], { to: [m[0] + .1, y + 2.35, m[1] - 2.9], atTo: [b[0] - 6, b[1], b[2]], s: 8 }); } yield 8.0; blue.hide(); seaSpot.set(AT.out[2][0], 3.5, AT.out[2][1]); looks({ hero: seaSpot, minnow: seaSpot });
       { const t = top('hero'); shot([m[0] - .4, t[1] - .1, m[1] + 3.0], [m[0] + .35, t[1] - .30, m[1]], { to: [m[0] - .35, t[1] - .1, m[1] + 2.7], s: 6 }); } yield 3.0;          // the quiet moment before he says something
       yield* say('gone', [null, () => { const t = top('hero'); return [[t[0] + .55, t[1], t[2] + 1.45], [t[0] + .25, t[1] - .18, t[2]]]; }], [() => looks({ minnow: 'hero' }), () => looks({ hero: 'minnow' })]); yield* black(1.3); next('night');
     },
@@ -123,21 +123,21 @@ export function createDayThree({ env, land, H, lift, root, views, air, sea, camp
       quiet(); shot([10.9, 1.45, 70.6], [13.6, .78, 69.2], { to: [11.3, 1.35, 71.8], atTo: [14.0, .80, 70.6], s: 6, drift: .02 }); yield .3; stage.dark(0, .7); yield 6.2; yield* black(1.1); end();
     },
   };
-  let held = null, first = false, move = null, turning = null, timers = []; const GRAB = 2.05, HOLD = { Left: ['flat', .6], Right: ['flat', .45] }, later = (s, f) => timers.push({ t: s, f });
+  let held = null, first = false, move = null, turning = null, timers = []; const GRAB = 1.85, HOLD = { Left: ['flat', .6], Right: ['flat', .45] }, later = (s, f) => timers.push({ t: s, f });
   const turnTo = ([x, z], s) => { turning = { t: 0, s, a: pinned.yaw, b: pinned.yaw + wrap(yawTo([P.x, P.z], [x, z]) - pinned.yaw), c: she.root.rotation.y, d: she.root.rotation.y + wrap(yawTo([she.root.position.x, she.root.position.z], [x, z]) - she.root.rotation.y) }; };
   const turnBoth = (b, d, s) => { turning = { t: 0, s, a: pinned.yaw, b: pinned.yaw + wrap(b - pinned.yaw), c: she.root.rotation.y, d: she.root.rotation.y + wrap(d - she.root.rotation.y) }; }, SIDE = 1;
-  const hands = () => { const q = charm.position.clone().add(lone.position).multiplyScalar(.5), yy = g(q.x, q.z), a = she.root.rotation.y; shot([q.x + S(a + .25) * .74, yy + q.y + .42, q.z + C(a + .25) * .74], [q.x, yy + q.y - .02, q.z], { to: [q.x + S(a + .15) * .62, yy + q.y + .38, q.z + C(a + .15) * .62], s: 2.8, drift: .006 }); };
+  const hands = () => { const q = charm.position, yy = g(q.x, q.z), a = she.root.rotation.y, c = CLOSE; shot([q.x + S(a + c[0]) * c[1], yy + q.y + c[2], q.z + C(a + c[0]) * c[1]], [q.x, yy + q.y, q.z], { to: [q.x + S(a + c[0]) * c[1] * .85, yy + q.y + c[2] * .9, q.z + C(a + c[0]) * c[1] * .85], s: 2.8, drift: .004 }); }, CLOSE = [.15, .17, .30];
   const wear = on => wearNecklace(he.body, on);
   function next(s) { later(0, () => start(s)); }
   function start(s, fresh = false) {
-    talk.close(); hush(); now = null; step = s; first = fresh; timers = []; move = turning = null; button = null; hint = 0; fast = false; she.sitting = he.sitting = false; he.up = 0; he.seat = null; ride = null; she.follows = false; she.hold.on = null; she.rate = 1; if (fresh) { stage.dark(1, 0); boat.visible = false; old.show(false); things.fire.show(false); things.glass(false); held = null; blue.hide(); game_(); light.fire = 0; he.stop(); }
+    talk.close(); hush(); now = null; step = s; first = fresh; timers = []; move = turning = null; button = null; hint = 0; fast = false; she.sitting = he.sitting = false; he.away = null; he.seat = null; ride = null; she.follows = false; she.hold.on = null; she.rate = 1; if (fresh) { stage.dark(1, 0); boat.visible = false; old.show(false); things.fire.show(false); things.glass(false); held = null; blue.hide(); game_(); light.fire = 0; he.stop(); }
     bare(); if (hero) { hero.dayThree = s; if (!test) env.save(); } play = SCENES[s](); wait = null;
   }
   function end() { done('over'); hero.dayThree = null; he.leave(); env.save(); if (me.onEnd) { step = null; game_(); stage.end(true); return me.onEnd(); } leaving = true; if (!G.quickHero) { import('../../game/index.js').then(m => m.travel.road(NEXT.zone)); return; } hero.story.done['dayThree.over'] = 1; pack(hero); import('../../game/index.js').then(m => m.travel.walkOut(NEXT.name, roadTo(NEXT.zone, 'landing', true))); }
 
   const me = {
-    onEnd: null, start, he, she, old, blue, stuff: things, light, talk, boat, charm, stage, get row() { return row; }, get step() { return step; }, get cam() { return cam; }, set cam(v) { cam = v; }, get busy() { return !!play; }, get button() { return button; }, get held() { return held; }, SCENES, shot, face, both, top,
-    ready: () => things.ready() && she.ready() && old.ready() && !left, waiting: () => !me.ready(), warm: () => [charm.clone(), lone.clone()],
+    onEnd: null, start, he, she, old, blue, stuff: things, light, talk, boat, charm, stage, get row() { return row; }, get step() { return step; }, get cam() { return cam; }, set cam(v) { cam = v; }, get busy() { return !!play; }, get button() { return button; }, get held() { return held; }, SCENES, set forceHeld(v) { held = v; }, testRide() { ride = { all: true, calm: .8 }; he.on = true; he.play('SitIdle', { loop: true, full: true }); she.play('sit', { soft: 0 }); }, shot, face, both, top,
+    ready: () => things.ready() && bracelet() && she.ready() && old.ready() && !left, waiting: () => !me.ready(), warm: () => [charm.clone(), lone.clone()],
     put() { const h = env.hero(); if (!h) return; hero = h; storyState(h); soon = true; if (!G.quickHero) hero.name ||= WHO.hero.name; const s = STEPS.includes(test) ? test : STEPS.includes(h.dayThree) ? h.dayThree : STEPS[0], a = { morning: AT.morning.hero, follow: AT.morning.hero, gift: AT.gift.hero, night: AT.seats.hero }[s]; stage.dark(1, 0); env.travelTo(...a); me.first = s; },
     reset() { stage.dark(0, 0); talk.close(); play = null; step = null; },
     *things() { if (button && !talk.on && !menuOpen()) yield { x: button.at[0], z: button.at[1], up: .55, far: 2.6, first: true, text: button.text, run() { button = null; } }; },
@@ -151,13 +151,19 @@ export function createDayThree({ env, land, H, lift, root, views, air, sea, camp
     },
     frame(_, dt) { light.frame(dt); drive(dt); hold(); },
   };
+  // her own bracelet once more, loose, to lie in her hand
+  function bracelet() {
+    if (charm.children.length) return true; if (!she.ready()) return false; let m = null; she.her.body.traverse(o => { if (o.isMesh && o.name === 'bracelet' && !o.userData.ol) m = o; }); if (!m) { charm.add(new THREE.Group()); return true; }
+    const G0 = new THREE.BufferGeometry(); for (const n of ['position', 'normal', 'uv']) if (m.geometry.attributes[n]) G0.setAttribute(n, m.geometry.attributes[n]); G0.setIndex(m.geometry.index); const o = new THREE.Mesh(G0, toonOf(new THREE.MeshStandardMaterial({ map: (m.userData.painted?.isMaterial ? m.userData.painted : m.material).map || m.material.map, side: THREE.DoubleSide }))); G0.computeBoundingBox(); const c = G0.boundingBox.getCenter(new THREE.Vector3()), d = G0.boundingBox.getSize(new THREE.Vector3()).toArray(), flat = d.indexOf(Math.min(...d));
+    const inner = new THREE.Group(); o.position.copy(c).negate(); inner.add(o); if (flat === 0) inner.rotation.z = Math.PI / 2; if (flat === 2) inner.rotation.x = Math.PI / 2; o.castShadow = true; o.userData.painted = true; charm.add(inner); return true;
+  }
   // what is in somebody's hand goes there when the hands have their place
   const X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3(), M = new THREE.Matrix4(), HQ = new THREE.Quaternion();
-  function palm(who, s, out) { const b = who.handBone(s); if (!b) return null; const m = b.children.find(o => /Middle1$/.test(o.name)), i = b.children.find(o => /Index1$/.test(o.name)), p = b.children.find(o => /Pinky1$/.test(o.name)); out.setFromMatrixPosition(b.matrixWorld); Y.setFromMatrixPosition(m.matrixWorld).sub(out).normalize(); X.setFromMatrixPosition(i.matrixWorld).sub(Z.setFromMatrixPosition(p.matrixWorld)).normalize(); Z.crossVectors(X, Y); if (s === 'Left') Z.negate(); Z.normalize(); const mid = Z.clone(); out.lerp(new THREE.Vector3().setFromMatrixPosition(m.matrixWorld), .85); return mid.negate(); }          // the middle of his palm, and the way it looks
+  function palm(who, s, out, far = .85) { const b = who.handBone(s); if (!b) return null; const m = b.children.find(o => /Middle1$/.test(o.name)), i = b.children.find(o => /Index1$/.test(o.name)), p = b.children.find(o => /Pinky1$/.test(o.name)); out.setFromMatrixPosition(b.matrixWorld); Y.setFromMatrixPosition(m.matrixWorld).sub(out).normalize(); X.setFromMatrixPosition(i.matrixWorld).sub(Z.setFromMatrixPosition(p.matrixWorld)).normalize(); Z.crossVectors(X, Y); Z.normalize(); const mid = Z.clone(); out.lerp(new THREE.Vector3().setFromMatrixPosition(m.matrixWorld), far); return mid.negate(); }          // the middle of his palm, and the way it looks
   function hold() {
-    lone.visible = !!held; charm.visible = held === 'her'; charm.userData.glass.visible = false;
+    lone.visible = !!held; charm.visible = held === 'her';
     if (held === 'him' && he.body) { he.body.updateWorldMatrix(true, true); const n = palm(he, 'Right', V); lone.position.copy(V).addScaledVector(n, .030); lone.quaternion.copy(he.handBone('Right').getWorldQuaternion(HQ)); lone.scale.setScalar(1); }
-    if (held === 'her' && she.her.body) { she.root.updateWorldMatrix(true, true); const n = palm(she, 'Left', V); charm.position.copy(V).addScaledVector(n, .022); M.lookAt(new THREE.Vector3(), n, Y); charm.quaternion.setFromRotationMatrix(M).multiply(HQ.setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2)); const k = palm(she, 'Right', V); lone.position.copy(V).addScaledVector(k, .024); lone.quaternion.setFromRotationMatrix(M.lookAt(new THREE.Vector3(), k, Y)); }
+    if (held === 'her' && she.her.body) { she.root.updateWorldMatrix(true, true); const n = palm(she, 'Left', V, .66); charm.position.copy(V).addScaledVector(n, .054); M.lookAt(new THREE.Vector3(), n, Y); charm.quaternion.setFromRotationMatrix(M).multiply(HQ.setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2)); lone.position.copy(charm.position).addScaledVector(n, .012); lone.quaternion.setFromRotationMatrix(M); }
   }
-  void glow; globalThis.tfDay3 = me; return me;
+  globalThis.tfDay3 = me; return me;
 }

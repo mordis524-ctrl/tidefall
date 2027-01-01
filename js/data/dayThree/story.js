@@ -27,7 +27,7 @@ export const VOICES = 'assets/audio/voices/threeDays/', PAUSE = .45;          //
 export const AT = {
   morning: { hero: [-7.2, 1.3], minnow: [-5.8, 2.1] },                                             // on the trodden ground between the cook spot and the food store
   way: [[-2.4, 2.6], [1.4, 3.6], [5.2, 3.9], [12.4, 7.2], [16.6, 13.6], [12, 20.6], [4, 24.4], [5.2, 31], [8.6, 39], [12.4, 46.6], [15.6, 51.4]],          // Blue's way down to the beach, along the paths
-  glass: [16.2, 53.2], pick: [16.2, 52.68],                                                       // the glass in the sand, and where he bends down for it (PickUp reaches .5 m ahead)
+  glass: [16.2, 53.2], pick: [16.2, 52.79],                                                       // the glass in the sand, and where he bends down for it (the hand of PickUp reaches .4 m ahead)
   gift: { hero: [15.0, 51.4], minnow: [16.5, 51.9] },
   out: [[17, 58], [15, 70], [8, 100], [-6, 160], [-30, 260]],                                      // and Blue's way out to sea
   fire: [10, 51.2], seats: { hero: [8.1, 52.3], minnow: [11.9, 52.3] },                            // the big fire, two logs, and the two who look at the water
@@ -36,7 +36,7 @@ export const AT = {
   mess: [['WashedUp_A', 3.2, 47.6, 40, .8], ['BuoyPot', 5.4, 49.3, 20, 1], ['CrabTraps', 15.4, 47.2, 30, .9]],
 };
 // Blue: near, wait = so many meters ahead of him he flies, and so far behind he lets him fall before he turns around and waits. high = over the ground. Meters, meters a second
-export const BLUE = { size: .42, speed: 5.2, near: 4.2, wait: 8.5, high: 1.75, sway: .5 };
+export const BLUE = { size: .42, speed: 5.2, near: 4.2, wait: 8.5, high: 2.7, sway: .5 };
 // What the storm did to the camp: [piece, x, z, degrees, size, up, pitch, roll]. Each stands in for the whole piece of the same place in js/data/land/northland/camp.js (`GONE`, not drawn there while the switch is on)
 export const GONE = ['CookSpot', 'FishRack_Whole', 'FoodStore_Whole', 'Clothesline', 'Washtub', 'HandCart'];
 export const WRECK = [
