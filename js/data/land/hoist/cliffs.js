@@ -15,7 +15,8 @@ export function build(back = BACK) {
   row(98, 132, 25, -4, 8.5, 8, 3); row(-132, -100, 25, -4, 9, 8, 3); row(100, 136, 40, 3, 15, 11, 4); row(-136, -100, 40, 3, 16, 11, 4);
   // the hollow behind the last house: its own walls, looking inward. The big ones that hung over it make room (same place in the list, so cliffsBack.js stays right)
   { const [cx, cz] = HOLLOW.heart, wall = (x, z, look, wide, hi, lo = HOLLOW.h - 1.6) => { const w = look * DEG, s = Math.sin(w), c = Math.cos(w); return [x - s * 1.4, hi, z - c * 1.4, x, lo, z, w, hi - lo, wide]; }, around = (a, r, wide, hi) => wall(cx + Math.sin(a * DEG) * r, cz + Math.cos(a * DEG) * r, a + 180, wide, hi);
-    const N = [around(0, 6, 8, 25), around(60, 5.7, 7, 21), around(-60, 5.9, 7.4, 23), around(112, 5.4, 5.6, 18), around(-116, 5.6, 6, 19), wall(-62.7, 21, 180, 4.6, 18), wall(-54.7, 21.6, 180, 4.6, 17), wall(-61.8, 22.4, 90, 4.2, 18), wall(-55.6, 22.6, -90, 4.2, 17)];
+    // OPENHOLLOW (the owner, Jan 1: "you can't walk to it"): the newer cliffs (softCliffs) are fuller and had shut the way. Everything stands farther back, wide enough to walk in and turn the camera. Check: node tools/open/hoistHollow.mjs
+    const N = [around(0, 7.6, 9.4, 25), around(60, 7.5, 9.6, 21), around(-60, 7.5, 9.6, 23), around(112, 7.2, 7.8, 18), around(-116, 7.2, 8, 19), wall(-64, 23, 180, 5.4, 18), wall(-53, 23.8, 180, 4.6, 17), wall(-64.1, 21.9, 90, 6, 18), wall(-53.6, 23, -90, 4.8, 17)];
     L.forEach((q, i) => { if (q[4] > U.h + 1 && Math.hypot(q[3] - cx, q[5] - cz) < 7) L[i] = N.shift(); }); L.push(...N); }
   return L;
 }
