@@ -3,6 +3,12 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 
 The live game asks for the password first.
 
+## The three new treasure chests (Dec 31, 10 pm), newest
+Switch `newChests`, off for everybody. Sculpted by ChatGPT, cleaned up by Claude. Traveler = the hidden chests of Halfstorm and Hoist, Sunken = the Keep's secret rooms and behind the waterfall, Grand = only the thief leader's. Boss chests of the old dungeons and the treasure screen keep the old one.
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **All three side by side.** X (the use button) opens and shuts them, as often as you like, no loot | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=6&new=evershore&noarrival&chestShow&spot=chests&fps | 1. Do they fit the world? 2. Are the sizes right beside Nolan? 3. Is the light inside strong enough? 4. FPS? | Traveler 9, Sunken 8.5, Grand 9 | |
+
 ## Glassmaw's new body from Meshy, now with clear crystals (Dec 31, 10:25 pm), newest
 A test page of its own, he is not in the game. The old body is on the same page.
 | What | Link | Questions | Claude's score | His answer |

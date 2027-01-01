@@ -53,7 +53,7 @@ export function createMapLooks({ scene, layout: L, groundY, burst, ringFx, sfx, 
     ways(open) { const now = new Set(L.paths.filter(open).map(p => p.id)); if (known) for (const p of L.paths) if (now.has(p.id) && !known.has(p.id)) trail(p); known = now; },
     chest(id, x, z, open, face) {
       let c = chests.get(id), still = false; if (open && !c && face === undefined) return; if (c) return; const mute = f => (...a) => { if (!still) f(...a); };
-      c = createLootChest({ scene, groundY, burst: mute(burst), ringFx: mute(ringFx) }); chests.set(id, c); const m = c.make(x, z, face || 0, { size: L.by[id].secret ? 1.3 : 1.5, ...(face !== undefined && { bright: .34 }) });
+      c = createLootChest({ scene, groundY, burst: mute(burst), ringFx: mute(ringFx) }); chests.set(id, c); const m = c.make(x, z, face || 0, { kind: L.by[id].secret ? 'sunken' : null /* NEWCHESTS */, size: L.by[id].secret ? 1.3 : 1.5, ...(face !== undefined && { bright: .34 }) });
       if (face !== undefined) { m.shaft.visible = m.ring.visible = false; if (open) { still = true; c.open(); still = false; m.glow.visible = false; } }          // NEWKEEP: a secret is found, not seen from the door. One he opened before stands open
     },
     // a low rail across the mouth of the last room (js/runs/mapDirector.js, shutMouth)
