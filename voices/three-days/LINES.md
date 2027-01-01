@@ -3,7 +3,7 @@
 - **Voices (all eleven_v4):** Nolan = Jerry B. `NPVegEkwslClHaSZqnyS`, Minnow = Harper 2.0 `QLAlOeRuLwKX0skeTR7R`, Wendell = Mountain Man `Q4oILuo4P8VeXtE6FMLI`. ElevenLabs flow `6n3gm3BPqzqo0QRxidbP`, each node has the name of its file.
 - **game/** = use these: trimmed, all at one loudness, two short ones cut out of a longer recording. **raw/** = as recorded. **words.json** = when each word is spoken, in the seconds of raw/ (for mouths). **reel.py** makes game/ and the listening files again.
 - **Names:** `s3_nolan_4a` = scene 3, Nolan's 4th line, its first part. Parts a and b play as one speech, about 0.45 s apart, no button between them. Already approved: `s3_minnow_1`, `s7_wendell_1`.
-- **All 53 lines of scenes 2 to 7 are recorded now.** The ones with a direction in [brackets] are from Jan 1, 3:10 pm, one take each: sent to him as a test, **his verdict on them is open**. Nobody yells, his wish. `s5_nolan_3_promise` and `_try` are cut out of a longer recording so the mood holds; words.json has the words before them too.
+- **All 53 lines of scenes 2 to 7 are recorded now.** The ones with a direction in [brackets] are from Jan 1, 3:10 pm, one take each: **he likes how they sound** (3:18 pm: "all of that sounds pretty good... well worth it"). He judges them once more in the game itself. Nobody yells, his wish. `s5_nolan_3_promise` and `_try` are cut out of a longer recording so the mood holds; words.json has the words before them too.
 - `s6_minnow_1` ("Nolan, wake up!") came out much louder than the rest. Evened out in game/, listen to it first if he finds one too loud.
 
 | File | Words |
