@@ -2,6 +2,7 @@
 // until they jump out,
 // nor those far below you, who leave you alone. It goes out when the fight begins. Only from about as close as a level is shown, never through a hill (js/marks/sight.js).
 //   const claws = createClaws({ G, scene, camera, player, enemies, raise });   claws.update(dt)
+import { uiOnly } from '../photo/ui.js';   // PHOTO: never in a saved picture
 import * as THREE from 'three';
 import { createSight } from './sight.js';
 export const CLAW = { most: 14, size: .40, least: .027, over: .42, below: 4, color: '#ff4a38', ink: '#2a0a18', ease: 7, ambush: 1.5 /* seconds it shows over somebody who jumps out of hiding */ };
@@ -14,7 +15,7 @@ function picture() {
 }
 export function createClaws({ G, scene, camera, player, enemies, raise }) {
   const map = picture(), pool = [], sight = createSight({ G, camera, player, raise });
-  for (let i = 0; i < CLAW.most; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map, transparent: true, depthTest: false, depthWrite: false, toneMapped: false, fog: false, opacity: .01 })); s.renderOrder = 16; s.userData.painted = s.userData.noOutline = s.userData.rareFx = true; s.position.y = -60; scene.add(s); pool.push(s); }
+  for (let i = 0; i < CLAW.most; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map, transparent: true, depthTest: false, depthWrite: false, toneMapped: false, fog: false, opacity: .01 })); s.renderOrder = 16; s.userData.painted = s.userData.noOutline = s.userData.rareFx = true; s.position.y = -60; scene.add(uiOnly(s)); pool.push(s); }
   return {
     update(dt, level) {
       let n = 0; const hide = G.film || document.body.classList.contains('led');

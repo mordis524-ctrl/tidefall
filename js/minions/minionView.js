@@ -139,7 +139,7 @@ export function createMinionView({ scene, spawnModel, MODELS, groundY, sfx, play
     fg.center.set(0, .5); sh.center.set(0, .5);
     bg.position.set(0, h + .35, 0); fg.position.set(-.39, h + .35, 0); sh.position.set(-.39, h + .42, 0);
     bg.renderOrder = 10; fg.renderOrder = 11; sh.renderOrder = 11;
-    const bar = new THREE.Group(); bar.add(bg, fg, sh);
+    const bar = new THREE.Group(); bar.add(bg, fg, sh); bar.userData.ui = ring.userData.ui = true;   // PHOTO
     const root = new THREE.Group(); root.add(g, ring, bar);
     root.position.set(m.x, gy(m.x, m.z), m.z); g.rotation.y = m.face;
     root.userData.company = true; scene.add(root);

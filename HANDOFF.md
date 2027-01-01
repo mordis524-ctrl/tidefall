@@ -11,6 +11,13 @@
 - **Checked by script:** new tools/deep/aisle.mjs, doors.mjs, memories/check.mjs, the wave, heals, the demo starts, built late 0. **Not checked:** a controller, real FPS, a real co-op game, ad blockers (that script needs a missing package).
 - **Next:** his test (docs/TEST_LINKS.md, top).
 
+## 2026-12-31 (night) - Claude (Opus 5.6): photo mode, step 1, and the picture key F9
+- **New:** `?photo` opens a flying camera (no hero, nobody fights, freeze, zoom, jump list). F9 saves the picture at full size in three shapes without any sign in it, also in normal play. docs/PHOTO.md, files js/photo/, js/data/photo.js.
+- **Shared files touched:** start.js, enemyUpdate.js, camps.js, post.js, and one mark on every floating sign. Nothing of it changes the normal game: same place and camera as main, built late 0.
+- **Checked by script and by eye:** pictures in photo mode and in a fight, freezing, all five places, ad blockers. **Not checked:** a real mouse, a real controller, real FPS, the full size on a real graphics card.
+- **Weak:** the Keep is empty in photo mode, its enemies only come with a fight.
+- **Next:** his test (docs/TEST_LINKS.md). Step 2 (enemy attacks) only after his go.
+
 ## 2026-12-31 (night) - Claude (Opus 5.6): the owner's list for the demo is in and ON
 - **His words, 7:13 to 7:30 pm:** docs/EVERSHORE.md "His answers".
 - **On in the demo:** Tess's sword (lines as they are), the three memories (built by the memories chat). I had built memories too, in the same hour: mine are thrown away, theirs is better.

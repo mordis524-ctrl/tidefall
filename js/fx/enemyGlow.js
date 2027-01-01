@@ -5,6 +5,7 @@
 //         breathing/shimmering by `pulse`, plus an optional faint edge light (`rim`). Keep color*strength under ~1.5
 //         or bloom turns it white.
 //   sparkles: {count:14, color:'#hex', size:.16, spread:.55}  little motes drifting up off the body (GPU-animated, no per-frame JS).
+import { dots } from '../graphics/dots.js';   // PHOTO
 import * as THREE from 'three';
 
 const LOOK_T = { value: 0 };   // shared clock for every look shader
@@ -78,14 +79,14 @@ function sparkKit(key, def) {
   geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, h / 2, 0), h);
   const mat = new THREE.ShaderMaterial({
     uniforms: { t: LOOK_T, col: { value: lin(s.color || '#bfefff') }, size: { value: s.size ?? .16 }, h: { value: h }, map: { value: dot() },
-      ph: { value: 0 } },
-    vertexShader: `attribute vec4 seed;uniform float t,size,h,ph;varying float vA;
+      ph: { value: 0 }, dots },
+    vertexShader: `attribute vec4 seed;uniform float t,size,h,ph,dots;varying float vA;
       void main(){float k=fract(t*seed.w+seed.z+ph);
         vec3 p=vec3(seed.x*(1.0+.35*k)+.08*h*sin(t*1.3+seed.z*20.0),h*(.15+1.0*k),seed.y*(1.0+.35*k)+.08*h*cos(t*1.1+seed.z*13.0));
         vA=smoothstep(0.0,.18,k)*(1.0-smoothstep(.6,1.0,k))*(.6+.4*sin(t*7.0+seed.z*40.0));
         vec4 mv=modelViewMatrix*vec4(p,1.0);gl_Position=projectionMatrix*mv;
         float sc=length(modelMatrix[0].xyz);
-        gl_PointSize=size*sc*projectionMatrix[1][1]*300.0/max(-mv.z,.1);}`,
+        gl_PointSize=dots*size*sc*projectionMatrix[1][1]*300.0/max(-mv.z,.1);}`,
     fragmentShader: `uniform vec3 col;uniform sampler2D map;varying float vA;
       void main(){vec4 d=texture2D(map,gl_PointCoord);gl_FragColor=vec4(col*d.rgb,d.a*vA);}`,
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false,

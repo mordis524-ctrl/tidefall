@@ -1,4 +1,5 @@
 // The small things around the pieces that no model holds: the red rope on its posts, the light of the lamp boats, moths at the lamps, mist low over the bay, gulls asleep. One draw call each. All at true heights, inside the land's group.
+import { dots } from '../graphics/dots.js';   // PHOTO
 import * as THREE from 'three';
 import { toonRamp } from '../core.js';
 
@@ -38,9 +39,9 @@ export function createExtras({ land, H, root }) {
   // ---------- points of light: lamp boats rock slowly, moths can't make up their minds ----------
   function glowPoints(name, P, D, { size, least, move, tint, more = '' }) {
     const m = new THREE.ShaderMaterial({
-      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { time, away },
-      vertexShader: `attribute vec4 d; uniform float time; varying vec3 c; ${more} void main(){ vec3 p=position; ${move} vec4 v=modelViewMatrix*vec4(p,1.); gl_Position=projectionMatrix*v;
-        float f=.82+.18*sin(time*(1.3+d.x)+d.x*50.); c=${tint}; gl_PointSize=max(${least.toFixed(1)},${size.toFixed(3)}*d.w*projectionMatrix[1][1]*400./-v.z); }`,
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { time, away, dots },
+      vertexShader: `attribute vec4 d; uniform float time, dots; varying vec3 c; ${more} void main(){ vec3 p=position; ${move} vec4 v=modelViewMatrix*vec4(p,1.); gl_Position=projectionMatrix*v;
+        float f=.82+.18*sin(time*(1.3+d.x)+d.x*50.); c=${tint}; gl_PointSize=dots*max(${least.toFixed(1)},${size.toFixed(3)}*d.w*projectionMatrix[1][1]*400./-v.z); }`,
       fragmentShader: `varying vec3 c; void main(){ float r=length(gl_PointCoord-.5)*2.,a=max(0.,1.-r); gl_FragColor=vec4(c*(a*a*.8+smoothstep(.34,.1,r)*1.1),1.); }`,
     });
     const o = add(new THREE.Points(buffer({ position: [P, 3], d: [D, 4] }), m), name); o.frustumCulled = false; o.renderOrder = 3;

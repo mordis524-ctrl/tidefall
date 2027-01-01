@@ -28,8 +28,8 @@ export function createTownFolk({scene,player,groundY,circles,glowTex,news,open})
   let asked=null,t=0;const tmp=new T.Vector3();
   const people=FOLK.map(f=>{
     const [x,z]=f.at,root=new T.Group(),body=createPuppet(f.look),names=[false,true].map(n=>plate(f.name,SIGNS[f.id],n)),label=new T.Group();label.add(...names);root.position.set(x,groundY(x,z),z);root.rotation.y=f.face;body.root.scale.setScalar(f.scale);root.add(body.root);
-    label.position.set(x,root.position.y+2.45,z);scene.add(root,label);circles?.push({x,z,r:.45});
-    const light=new T.Group(),shape=new T.Mesh(star,paint(PAINT)),halo=new T.Sprite(new T.SpriteMaterial({map:glowTex,color:PAINT[0],transparent:true,opacity:.6,blending:T.AdditiveBlending,depthWrite:false}));halo.scale.set(1.9,1.9,1);light.add(halo,shape);light.position.set(x,root.position.y+3.3,z);light.scale.setScalar(.001);scene.add(light);
+    label.position.set(x,root.position.y+2.45,z);label.userData.ui=true;scene.add(root,label);circles?.push({x,z,r:.45});
+    const light=new T.Group(),shape=new T.Mesh(star,paint(PAINT)),halo=new T.Sprite(new T.SpriteMaterial({map:glowTex,color:PAINT[0],transparent:true,opacity:.6,blending:T.AdditiveBlending,depthWrite:false}));halo.scale.set(1.9,1.9,1);light.add(halo,shape);light.position.set(x,root.position.y+3.3,z);light.scale.setScalar(.001);light.userData.ui=true;scene.add(light);
     // the smith: fire light on his back and on the stones around him. The Gambler: her table
     let fire=null;if(f.glow){fire=new T.Group();const pool=new T.Mesh(new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),new T.MeshBasicMaterial({map:glowTex,color:f.glow,transparent:true,opacity:.8,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false}));
       pool.position.set(x+.2,root.position.y+.06,z-.1);pool.scale.set(5,1,3.8);fire.add(pool);scene.add(fire);}

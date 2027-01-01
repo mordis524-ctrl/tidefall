@@ -15,7 +15,7 @@ const fragmentShader=`
 uniform sampler2D tDiffuse, zMap, glowMap;
 uniform vec2 planes, pixel;
 uniform vec3 shade, light;
-uniform float contrast, saturation, ao, aoFar, rays, glow;
+uniform float contrast, saturation, ao, aoFar, rays, glow, wide;
 varying vec2 vUv;
 float metres(vec2 p) {
   float d=texture2D(zMap,p).r;
@@ -44,7 +44,7 @@ void main(){
   }
   float z=metres(vUv);
   if(ao>0.){
-    vec2 tap=pixel*clamp(90./z,2.,10.);
+    vec2 tap=pixel*wide*clamp(90./z,2.,10.);   // wide: 1 on the screen, more in a saved picture with more dots (js/photo/shoot.js)
     vec2 at=(floor(vUv/pixel)+.5)*pixel;   // SHARPNESS: the middle of a dot that was really worked out, or a softer picture gets fine stripes
     float occlusion=contact(at,z,tap*vec2(1.,0.))+contact(at,z,tap*vec2(0.,1.))
       +contact(at,z,tap*vec2(1.45,1.45))+contact(at,z,tap*vec2(1.45,-1.45));
@@ -105,7 +105,7 @@ export function gamePost(renderer,scene,camera,look) {
     if(NEW.heroMark){rt.depthTexture.format=T.DepthStencilFormat;rt.depthTexture.type=T.UnsignedInt248Type;}
     grade=new ShaderPass({
       uniforms:{tDiffuse:{value:null},zMap:{value:null},glowMap:{value:bloom.renderTargetsHorizontal[0].texture},glow:{value:0},planes:{value:new T.Vector2()},pixel:{value:new T.Vector2()},
-        ao:{value:0},aoFar:{value:look.aoFar??1e6},rays:{value:0},shade:{value:new T.Color(look.grade.shadows)},
+        ao:{value:0},wide:{value:1},aoFar:{value:look.aoFar??1e6},rays:{value:0},shade:{value:new T.Color(look.grade.shadows)},
         light:{value:new T.Color(look.grade.highlights)},saturation:{value:look.grade.saturation},contrast:{value:look.grade.contrast}},
       vertexShader:'varying vec2 vUv; void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
       fragmentShader
@@ -127,7 +127,11 @@ export function gamePost(renderer,scene,camera,look) {
   }
   // closeUp (OPENING): the soft contact shade is measured for the high play camera; up close it draws ghost edges, so it rests
   // SPEED: on Low the glow is off, and its seven effects were built when somebody chose High in the middle of play. warm(true) = one picture with the glow working for nothing, behind the loading screen (js/game/warmFight.js)
-  const out={closeUp:false,warm(on){if(!high)bloom.enabled=on;},outside(v){composer.insertPass(v.pass,1);out.veil=v;},veil:null/* HOUSES: what is not in the house he is in (js/house/dark.js) */,setSize:resize,share(k){if(k!==share){share=k;resize();}},get dots(){return [composer.readBuffer.width,composer.readBuffer.height];},render(){
+  const out={closeUp:false,warm(on){if(!high)bloom.enabled=on;},outside(v){composer.insertPass(v.pass,1);out.veil=v;},veil:null/* HOUSES: what is not in the house he is in (js/house/dark.js) */,setSize:resize,
+    // PHOTO (js/photo/shoot.js): draws into w x h dots, whatever the window and the sharpness say. big = how many times more dots that is than the screen's picture: the glow and the contact shade grow with it.
+    // picture(0) = back to the window
+    picture(w,h,big=1){if(!w){if(grade)grade.uniforms.wide.value=1;resize();return;}composer.setPixelRatio(1);composer.setSize(w,h);bloom.setSize(Math.round(w/big),Math.round(h/big));
+      if(grade){grade.uniforms.pixel.value.set(1/w,1/h);grade.uniforms.wide.value=big;grade.uniforms.glowMap.value=bloom.renderTargetsHorizontal[0].texture;}},share(k){if(k!==share){share=k;resize();}},get dots(){return [composer.readBuffer.width,composer.readBuffer.height];},render(){
     if(high!==graphics.high) resize();
     if(grade) {
       grade.uniforms.planes.value.set(camera.near,camera.far);

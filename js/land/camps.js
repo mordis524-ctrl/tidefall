@@ -25,10 +25,10 @@ export function createCamps(env, land, H, regionAt, ready = () => true) {   // r
     for (const c of packs) {
       const d = Math.hypot(x - c.x, z - c.z); if (R.below) c.notice = c.group && st.lvl - (c.group[0].def?.level || 1) >= R.below ? 0 : c.sees;
       if (!c.group) { if (land.hasBody && !c.foes.every(land.hasBody)) continue;
-        if (c.coming || d < R.place && ready() && clock >= c.ready && (d > R.place - 8 || fresh > 0)) {
+        if (c.coming || d < R.place && ready() && clock >= c.ready && (d > R.place - 8 || fresh > 0 || R.anywhere/* PHOTO: one jumps into the middle of them */)) {
           // SPEED (Dec 29): one body every third picture instead of the whole camp in one, that was a hiccup at every camp. They stand far away then. Whoever begins or arrives right beside a camp gets it at once
           const level = c.coming?.level ?? levelIn(c), all = c.coming?.all || [], one = i => { const p = firm(c.x + Math.sin(i * 2.4) * 2.3, c.z + Math.cos(i * 2.4) * 2.3, c); return spawn(c.foes[i], ...p, c.tier || 1, !!c.chief && i === 0, e => tune(e, level)); };
-          if (d > R.place - 8 && !(fresh > 0)) { c.coming ??= { level, all, wait: 0 }; if (c.coming.wait-- > 0 || busy) continue; busy = true; c.coming.wait = 2; all.push(one(all.length)); if (all.length < c.foes.length) { settle(all, c); continue; } }
+          if ((d > R.place - 8 || R.anywhere && d > 60) && !(fresh > 0)) { c.coming ??= { level, all, wait: 0 }; if (c.coming.wait-- > 0 || busy) continue; busy = true; c.coming.wait = 2; all.push(one(all.length)); if (all.length < c.foes.length) { settle(all, c); continue; } }
           else while (all.length < c.foes.length) all.push(one(all.length));
           c.group = all; c.coming = null;
           if (c.pearl && !c.pearled && Math.random() < c.pearl) { const p = firm(c.x + 3, c.z - 2, c), q = spawn('pearl', ...p, 1, false, e => tune(e, level)); settle([q], { ...c, notice: 9, still: true }); c.pearled = true; }          // VALELIFE: not one of the camp, so nobody has to catch it

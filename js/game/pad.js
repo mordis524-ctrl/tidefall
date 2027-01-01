@@ -1,6 +1,7 @@
 // CONTROLLER (switch `controller`), the hero's side: what the buttons do in the world, who he goes for, the mark under that enemy, what is close
 // enough to use, the trembling in the hands. Reading and menus: js/controls/padRun.js. Rules: js/controls/padAim.js. Numbers: js/data/controller.js.
 // js/game/start.js makes it as G.pad after everything else (null without the switch). Hooks in other files are marked CONTROLLER.
+import { uiOnly } from '../photo/ui.js';   // PHOTO: never in a saved picture
 import { peace } from '../places/calm.js';   // TOWNCALM
 import { hide } from '../ui/say.js';   // SPEED
 import * as THREE from 'three';
@@ -26,7 +27,7 @@ export function createPadPlay() {
 
   // ---------- the mark under the chosen enemy: four short arcs that turn slowly ----------
   const arc = new THREE.RingGeometry(.82, 1, 14, 1, -.46, .92).rotateX(-Math.PI / 2), mat = new THREE.MeshBasicMaterial({ color: MARK.color, transparent: true, opacity: 0, depthWrite: false, toneMapped: false }), mark = new THREE.Group();
-  for (let i = 0; i < 4; i++) { const m = new THREE.Mesh(arc, mat); m.rotation.y = i * Math.PI / 2; m.renderOrder = 2; m.userData.painted = true; mark.add(m); } mark.visible = false; mark.userData.keep = true; scene.add(mark);
+  for (let i = 0; i < 4; i++) { const m = new THREE.Mesh(arc, mat); m.rotation.y = i * Math.PI / 2; m.renderOrder = 2; m.userData.painted = true; mark.add(m); } mark.visible = false; mark.userData.keep = true; scene.add(uiOnly(mark));
   function showMark(dt) {
     const e = aimer.target; if (!e || !G.running) { mark.visible = false; return; }
     const p = e.g.position, r = Math.max(.75, (e.def.size || 1) * (e.scale || 1) * (e.def.boss ? .95 : .72)); mark.visible = true; mark.position.set(p.x, groundY(p.x, p.z) + raise(p.x, p.z) + MARK.height, p.z);

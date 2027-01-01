@@ -1,6 +1,8 @@
 // CONTROLS: the two ways to move, and every key each one uses. One definition: the game's input, the ability bar labels,
 // the Skills tab, the Minions page and the Controls list in Settings all read from here. Rules: js/controls/.
 // Ability slots keep their names (Q W E R, S = dodge) in saves, data and code; only the key that casts them changes.
+// PHOTO: saves the picture on the screen as a file, without any sign in it (js/photo/shoot.js, docs/PHOTO.md). With Shift: the next shape. Works everywhere, told nowhere: it is the owner's tool.
+export const PICTURE_KEY = 'F9';
 const SHARED = [
   ['Dodge', 'Space'], ['Potion', '2'], ['Bag and gear', 'I'], ['Pick up loot', 'Click its name'], ['Zoom', 'Mouse wheel'],
   ['Map', 'Tab or M'], ['Sound volume', 'N'], ['Pause', 'Esc'],

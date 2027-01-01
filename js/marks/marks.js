@@ -3,6 +3,7 @@
 // Numbers, words, colors, who stands where: js/data/bossMarks.js. Rules: markRules.js. Drawing: markArt.js. Made in js/game/start.js,
 // update(dt) once per frame after the camera. Co-op: every browser does this for itself, with its own hero's level; nothing is sent.
 // SPEED: all marks are one instanced picture (one draw), one texture made at the start, no new objects per frame.
+import { uiOnly } from '../photo/ui.js';   // PHOTO: never in a saved picture
 import * as THREE from 'three';
 import { SIZES as Z, NEARBY as NB } from '../data/bossMarks.js';
 import { NEW } from '../data/newLooks.js';
@@ -40,7 +41,7 @@ export function createMarks({ G, st, scene, camera, renderer, enemies, player, a
       void main(){vec4 c=mix(texture2D(t,a),texture2D(t,b),k.x);c.rgb=mix(c.rgb,vec3(1.25,1.08,.62),k.y);c.a*=k.z;if(c.a<.01)discard;gl_FragColor=c;
       #include <colorspace_fragment>
       }` }));
-  mesh.name = 'dangerMarks'; mesh.frustumCulled = false; mesh.renderOrder = 15; mesh.userData.painted = true; geo.instanceCount = 1; scene.add(mesh);   // one empty mark is drawn under the loading screen, so its program and picture are ready
+  mesh.name = 'dangerMarks'; mesh.frustumCulled = false; mesh.renderOrder = 15; mesh.userData.painted = true; geo.instanceCount = 1; scene.add(uiOnly(mesh));   // one empty mark is drawn under the loading screen, so its program and picture are ready
 
   const $bar = document.getElementById('bossBar'), moment = createMoment({ sfx }), pins = createPins({ atlas, zone });
   const p = new THREE.Vector3(), sats = x => Math.max(0, Math.min(1, x));

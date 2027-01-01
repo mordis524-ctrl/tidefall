@@ -45,7 +45,7 @@ export function spawnBoss(quiet,who/* VESPERLOCK: { type, at } = somebody else t
 function teleCircle(x,z,r,time){sfx('telegraph');const grp=new THREE.Group();
   const fill=new THREE.Mesh(new THREE.CircleGeometry(1,48).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:new THREE.Color(2.4,.35,.25),transparent:true,opacity:.28,depthWrite:false,toneMapped:false}));
   const edge=new THREE.Mesh(new THREE.RingGeometry(.94,1,64).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:new THREE.Color(3,.5,.3),transparent:true,opacity:.9,depthWrite:false,toneMapped:false}));
-  edge.scale.setScalar(r);fill.scale.setScalar(.01);grp.add(fill,edge);grp.position.set(x,groundY(x,z)+.06,z);scene.add(grp);
+  edge.scale.setScalar(r);fill.scale.setScalar(.01);grp.add(fill,edge);grp.position.set(x,groundY(x,z)+.06,z);grp.userData.ui=true;/* PHOTO */scene.add(grp);
   const tl={grp,fill,edge,r,t:0,time};teles.push(tl);return tl;}
 function clearTele(tl){scene.remove(tl.grp);tl.grp.traverse(o=>{o.geometry?.dispose();o.material?.dispose();});teles.splice(teles.indexOf(tl),1);}
 function launchTides(){const axis=rng()<.5?'x':'z',dir=rng()<.5?1:-1;

@@ -27,7 +27,7 @@ function corner(e,at){const {x,z}=e.g.position,size=e.def?.size||1,r=.38*size,ri
 function roundIt(e,dt,ux,uz){if(!(e.round>0))return null;e.round-=dt;
   if(e.via){const x=e.via[0]-e.g.position.x,z=e.via[1]-e.g.position.z,l=Math.hypot(x,z);if(l<.25){e.via=null;e.round=0;return null;}return [x/l,z/l];}
   return [-uz*e.side*.97+ux*.24,ux*e.side*.97+uz*.24];}
-export function updateEnemies(dt){const pp=player.position;
+export function updateEnemies(dt){const pp=G.photo?.nobody||player.position;   // PHOTO: nobody is there
   for(let i=enemies.length-1;i>=0;i--){const e=enemies[i],g=e.g;
     if(comeAndGo(e,i,dt))continue;
     if(e.staged||e.dying)continue;   // BOSS SCENES: js/boss/entrance.js moves him

@@ -86,7 +86,7 @@ export async function createNell(O, { saveNow, test = false }) {
     const now = frameTime.now; let dt = Math.min(.1, (now - last) / 1000); last = now; if (!water.rested && coverUp()) return; const real = dt; if (water.stopped) dt *= SURGE.land.crawl; EYES.set(P.x, O.lift.heroY - O.base + 1.62, P.z); const sits = waiting() && Math.hypot(P.x - PLACE.sit[0], P.z - PLACE.sit[1]) < 90;
     if (sits && !out) { if (!(spirit.a > 0)) { spirit.put(...PLACE.sit, PLACE.face); spirit.seat = PLACE.seat; spirit.sit = 1; } spirit.show(true, .3); spirit.guard = false; const d = Math.hypot(P.x - spirit.x, P.z - spirit.z); spirit.eyes = d < 11 ? EYES : null; } else if (!sits && !out && !joining && spirit.a > 0) spirit.show(false, .3);
     if (joining && G.running) joins(dt); spirit.frame(dt, cam);
-    if (sits) { const h = spirit.head(HEADS); light.at(h.x, h.y + FLAME.up + Math.sin(now / 700) * FLAME.bob, h.z); light.size = FLAME.size; light.show(1); } else if (!joining) light.show(0); light.step(real, cam);
+    light.m.userData.ui = sits;/* PHOTO: a sign while she sits there, a part of her afterwards */ if (sits) { const h = spirit.head(HEADS); light.at(h.x, h.y + FLAME.up + Math.sin(now / 700) * FLAME.bob, h.z); light.size = FLAME.size; light.show(1); } else if (!joining) light.show(0); light.step(real, cam);
   }
   const part = { update, frame, waiting: () => false, warm() { water.warm(); spirit.warm(); return []; }, reset() { water.clear(); out = null; want = null; wet = guard = 0; spirit.guard = false; if (!waiting()) spirit.gone(); } }; O.vale.parts.push(part);
   const api = {

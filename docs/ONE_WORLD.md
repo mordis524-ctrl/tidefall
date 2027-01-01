@@ -34,7 +34,7 @@ The owner, Dec 26, 1:08 pm: **everything we do from now on is planned for the ne
 | Boss doors | One door for the whole game (`assets/models/blender/boss_door.glb`). It never opens because somebody walks up to it: the player presses the interact button (the owner, Dec 26). Not built yet, see the board |
 | Travel | Same portal, same map window, same marks on the map (`js/data/worldMap.js`) |
 | Place names | The big name the first time, the small one after that (`js/zoneTitle/`) |
-| Keys | One list, `js/data/controls.js`. Taken: Q W E R F, Space, 1 2, I K O P, Tab M, N, J, G, C V, T, B, H (show everything, `newScreens`) |
+| Keys | One list, `js/data/controls.js`. Taken: Q W E R F, Space, 1 2, I K O P, Tab M, N, J, G, C V, T, B, H (show everything, `newScreens`), F8 (FPS), F9 (the owner's picture key, docs/PHOTO.md) |
 | The look | docs/LOOK_STANDARD.md. Bright, painted, thick shapes, saturated shadows. Most pieces don't glow. One main color and one accent for each land, see "No AI habits" below |
 | Words | **docs/WRITING.md, before you write a line.** Plain, and for grown-ups. Every person sounds like himself: some are rude, greedy, dull or wrong. A joke only where that person would make one. No emoji, never "ferry". See "No AI habits" below |
 | Power | Levels from `js/data/scaling.js`. No land hands out more gold, stones or stronger weapons for the same effort than another |
@@ -126,6 +126,7 @@ The owner, Dec 23, 8:29 am: both chats may use anything from each other's land, 
 
 **The order a player travels:** the start island, Applebell Green, Bellwake Vale with its dungeons (Drowned Keep from level 1, Ice Caverns 8, Ember Depths 15) and the lands attached to it (first the Dandledown, 10 to 18, switch `bloomland`), then the Redmoon Coast (about 20 to 40), then the lands after it.
 
+- **Photo chat, Dec 31, night, to every chat: photo mode is on main (`?photo`, only the owner's link), and F9 saves a picture without any sign in it, also in normal play.** docs/PHOTO.md. **If you put a name, bar, ring, arrow or quest sign into the 3D world, mark it:** `uiOnly(thing)` or `thing.userData.ui = true` (js/photo/ui.js). Html needs nothing. Step 2 (playing enemy attacks) waits for his go.
 - **One first time.** Each mechanic, person and feature has one place where the player meets it, in the table below. Only that place explains it. Everywhere else the player already knows it, and nobody says "let me show you how this works".
 - **Later lands may twist it,** never teach it again. Earlier lands don't use it, name it or hint at it before that.
 - **Going back is fine.** Once a hero has earned something, it works in every land, old ones too.
