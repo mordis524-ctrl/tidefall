@@ -307,7 +307,7 @@ Folder: `assets/models/blender/newvale/`. Use: js/land/newvale/, numbers js/data
 | tallBfar | 1.0 x 6.4 x 1.1 | 314 |  | cliffs.glb |
 | tallC | 1.0 x 7.0 x 1.1 | 2,942 |  | cliffs.glb |
 | tallCfar | 1.0 x 6.2 x 1.1 | 290 |  | cliffs.glb |
-| cliffsSoft | 1.1 x 7.9 x 1.6 | 47,950 |  | cliffsSoft.glb |
+| cliffsSoft | 1.1 x 7.9 x 1.6 | 41,660 |  | cliffsSoft.glb |
 | crossing | 12.2 x 12.2 x 7.7 | 2,856 |  | crossing.glb |
 | gate | 31.0 x 11.7 x 29.8 | 9,197 | own | gate.glb |
 | gateFar | 30.6 x 11.6 x 29.7 | 1,368 | own | gate.glb |
@@ -527,8 +527,19 @@ Folder: `assets/models/trees/`. Use: js/kit/treeKit.js.
 | midnight_maple | 1.4 x 1.4 x 1.9 | 15,356 |  | midnight_maple.glb |
 | nebula_evergreen | 0.9 x 1.0 x 1.9 | 13,538 |  | nebula_evergreen.glb |
 
+## The three treasure chests
+Traveler = hidden out in the land, sunken = wherever the sea got in, grand = rare and guarded. They open, glow inside and share one picture (chests.webp). Behind the switch `newChests`.
+
+Folder: `assets/models/chests/`. Use: createLootChest, `make(x, z, yaw, { kind: 'traveler' })` in js/fx/lootChest.js. Data: js/data/chest.js.
+
+| Piece | Wide x deep x tall (m) | Triangles | Note | File |
+|---|---|---:|---|---|
+| grand | 1.8 x 1.1 x 1.3 | 9,796 |  | grand.glb |
+| sunken | 1.3 x 0.8 x 1.0 | 9,476 |  | sunken.glb |
+| traveler | 1.1 x 0.7 x 0.8 | 6,454 |  | traveler.glb |
+
 ## Doors and chests
-One boss door and one kind of chest for the whole game.
+One boss door for the whole game, and the older chest.
 
 Folder: `assets/models/blender/`. Use: js/boss/door.js for the door.
 

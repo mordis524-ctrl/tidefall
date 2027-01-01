@@ -2,11 +2,13 @@
 // (js/runs/runLooks.js) and the boss treasure that appears when a boss dies (js/bossChest.js). The lid swings open on a
 // hinge; a soft gold glow, a light shaft and a breathing ground ring make it easy to spot from the game camera.
 //   const c = createLootChest({ scene, groundY, burst, ringFx });
-//   c.make(x, z, yaw, { size, color });  c.open(t);  c.remove();  c.update(dt, t);  c.root (Group or null)
+//   c.make(x, z, yaw, { size, bright, kind });   kind (switch `newChests`) = traveler, sunken or grand, one of the sculpted ones in its true size. size is then only for the glow around it
+//    c.open(t);  c.remove();  c.update(dt, t);  c.root (Group or null)
 import * as THREE from 'three';
 import { glowTex } from '../core.js';
 import { loadChest, splitAtSeam, SEAM, OPEN_ANGLE } from '../chestStage.js';
-import { CHEST_PAINT as PAINT } from '../data/chest.js';
+import { CHEST_PAINT as PAINT, SCULPTED } from '../data/chest.js';
+import { NEW } from '../data/newLooks.js'; import { loadSculpt } from './sculptChest.js';   // NEWCHESTS
 
 const ease = k => k * k * (3 - 2 * k);
 const LIGHT = new THREE.Color(...PAINT.ring);
@@ -17,7 +19,7 @@ export function createLootChest({ scene, groundY, burst, ringFx }) {
     const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
     s.position.set(x, y, z); s.scale.set(sx, sy, 1); scene.add(s); return s;
   };
-  function make(x, z, yaw = 0, { size = 1.5, bright = 1 } = {}) {
+  function make(x, z, yaw = 0, { size = 1.5, bright = 1, kind = null } = {}) {
     remove();
     const y = groundY(x, z), k = size / 1.5;
     const root = new THREE.Group(); root.position.set(x, y, z); root.rotation.y = yaw; scene.add(root);
@@ -29,6 +31,13 @@ export function createLootChest({ scene, groundY, burst, ringFx }) {
     ring.position.set(x, y + .04, z); scene.add(ring);
     chest = { root, hinge, glow, shaft, ring, open: false, openT: 0, ready: false, bright, glowSize: glow.scale.x };
     const mine = chest;
+    if (kind && NEW.newChests) {          // NEWCHESTS
+      mine.loaded = loadSculpt(kind).then(c => {
+        if (chest !== mine) return;
+        hinge.position.set(...c.hinge); hinge.add(c.lid); root.add(c.box, hinge, c.pool); mine.pool = c.pool.material; mine.ready = true;
+      }).catch(err => console.warn('Sculpted chest failed:', err));
+      return chest;
+    }
     loadChest().then(src => {
       if (chest !== mine) return;
       const m = src.clone(true); m.updateMatrixWorld(true);
@@ -63,14 +72,15 @@ export function createLootChest({ scene, groundY, burst, ringFx }) {
     const b = c.bright;
     if (c.open) {
       const k = Math.min(1, (t - c.openT) / .8), lift = ease(Math.max(0, (k - .25) / .75));
-      c.hinge.rotation.x = -OPEN_ANGLE * (1 - Math.pow(1 - lift, 3)); c.root.rotation.z = k < .3 ? Math.sin(k * 80) * .04 : 0;
+      c.hinge.rotation.x = -(c.pool ? SCULPTED.open : OPEN_ANGLE) * (1 - Math.pow(1 - lift, 3)); c.root.rotation.z = k < .3 ? Math.sin(k * 80) * .04 : 0;
       c.ring.material.opacity = Math.max(0, .6 - (t - c.openT) * .3);
       // the light bursts out as the lid lifts, then fades away (owner, Dec 20: the glow hid the chest before)
       const since = t - c.openT, burst = Math.max(0, 1 - since * .6);
       c.glow.material.opacity = Math.min(1, burst * 1.1 * b); c.glow.scale.setScalar(c.glowSize * (1 + since * .8));
       c.shaft.material.opacity = Math.max(0, .9 - since * .5);
+      if (c.pool) c.pool.opacity = lift * (.55 + Math.max(0, .9 - since * .3) + .05 * Math.sin(t * 1.7));          // the light inside: bright at first, then it stays as a soft rest
     } else {
-      c.hinge.rotation.x = -.04 * (1 + Math.sin(t * 2.4)); c.ring.scale.setScalar(1 + .06 * Math.sin(t * 3));
+      c.hinge.rotation.x = c.pool ? 0 : -.04 * (1 + Math.sin(t * 2.4)); c.ring.scale.setScalar(1 + .06 * Math.sin(t * 3));
       // closed: only a soft hint of light and the ground ring, so the chest itself reads clearly
       c.glow.material.opacity = Math.min(.25, (.12 + .06 * Math.sin(t * 2.6)) * b); c.shaft.material.opacity = Math.min(.18, (.08 + .05 * Math.sin(t * 2.6)) * b);
     }

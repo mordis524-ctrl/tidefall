@@ -10,6 +10,7 @@ import { dressSolids } from './dress.js';
 import { CAMPS, NOTICE } from './camps.js';
 import { ROUTE, GIANT } from './route.js';
 import { SHADE, COVER } from '../../../land/newvale/shade.js';
+import { CHESTS, CHEST_ROW, chestSolids } from './chests.js'; import { NEW } from '../../newLooks.js';   // NEWCHESTS
 
 // ---------- roads (painted). Where they climb they follow RAMPS ----------
 const on = id => RAMPS.find(r => r.id === id).pts.map(p => [p[0], p[1]]), road = (pts, w = 4.6) => ({ skin: 'path', w, pts });
@@ -36,7 +37,7 @@ const spots = [      // `&spot=<id>` starts there
 ];
 
 // ---------- every tree: grove.js ----------
-const built = [...SOLIDS, ...thingSolids(ground), ...dressSolids(ground)], grown = growTrees({ roads, spots, SOLIDS: built, ROUTE, GIANT }), plants = grown.plants, solids = [...built, ...grown.solids];
+const built = [...SOLIDS, ...thingSolids(ground), ...dressSolids(ground)], grown = growTrees({ roads, spots, SOLIDS: built, ROUTE, GIANT }), plants = grown.plants, solids = [...built, ...grown.solids, ...NEW.newChests ? chestSolids([...CHESTS, ...NEW.chestShow ? CHEST_ROW : []], ground) : []];
 
 const box = (a, b, c, d) => [[a, b], [c, b], [c, d], [a, d]], ring = (at, r, n = 20) => Array.from({ length: n }, (_, i) => [at[0] + Math.sin(i / n * 6.2832) * r, at[1] + Math.cos(i / n * 6.2832) * r]);
 const paintAt = (x, z) => { const h = ground(x, z) + 1.4 * (dice(Math.floor(x / 2), Math.floor(z / 2)) - .5); if (Math.hypot(x - CLEARING.at[0], z - CLEARING.at[1]) < CLEARING.r) return 'clearing'; if (inForest(x, z) > 0) return h < 5.4 ? 'sand' : 'wood'; return h < 6.6 ? 'sand' : h < 31 ? 'meadow' : h < 57 ? 'shelf' : 'top'; };
