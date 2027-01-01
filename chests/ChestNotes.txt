@@ -1,0 +1,28 @@
+TREASURE CHESTS
+Closed dimensions in meters, including hardware and growth. Totals include Glow.
+
+Chest       Width x Depth x Height    Triangles   Visual score
+Traveler    1.10  x 0.70  x 0.80         5,994       9.0/10
+Sunken      1.30  x 0.80  x 0.90         5,980       8.8/10
+Grand       1.80  x 1.10  x 1.30         8,972       9.2/10
+
+The Blender file opens on a lineup of collection instances. Use the scene
+selector to edit a single chest at the origin. One unit is one meter.
+Z is up and the fronts face -Y. GLBs use the standard glTF Y-up conversion.
+
+Rotate Lid on local X from 0 to -110 degrees. Latch follows Lid. Box is
+the root. Glow rests on the floor and can be hidden to see the boards.
+Each GLB embeds the same 1024 x 1024 atlas, also packed in the blend.
+Glow uses plain teal emission. The strength of the reflected light and
+any bloom depend on the renderer.
+
+Three visual passes, with front, back and overhead checks in both poses.
+After GLB reimport, the moving parts cleared the box in quarter-degree
+steps through 110 degrees. All faces stay inside individual atlas tiles.
+No open mesh edges or disconnected ornaments were found.
+
+Remaining limits
+Traveler  The rope twist looks angular in close-up.
+Sunken    The patina breaks into sharper patches than natural corrosion.
+Grand     The tight inner curls show facets up close. The lock uses
+          opaque coated glass so the keyhole stays readable at a distance.

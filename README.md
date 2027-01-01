@@ -29,6 +29,7 @@ The owner's full quality models, exactly as they came out of Meshy. For cutscene
 | heroes/rogue_nightstride.glb | Rogue, starting hero | 13,153 |
 | heroes/ranger_verdant.glb | Ranger, starting hero | 8,107 |
 | houses/boatbuilder.blend, boatbuilder.glb | The boatbuilder's house (ChatGPT in Blender, Dec 26) | 10,386 |
+| chests/TravelerChest.glb, SunkenChest.glb, GrandChest.glb, TreasureChests.blend | The three treasure chests (ChatGPT in Blender, zip sent by the owner Dec 31). Parts: Box (root), Lid (turns on X), Latch, Glow. WalnutBrass.png = the one picture all three share. ChestNotes.txt = its own notes, Closed.png and Open.png = its pictures. Here as they came: the Grand has bits poking through its inner corners, the game copies are fixed | 5,994 / 5,980 / 8,972 |
 | raiders/Hauler.glb, Cook.glb, Harpooner.glb, TableBoy.glb | The Drowned Captain's crew, who attack Halfstorm's village (ChatGPT in Blender, Dec 27). Rigged, with their own clips. The harpoon, cleaver, fork, chair and sack are objects of their own | 11,877 / 8,064 / 9,698 / 8,224 |
 | raiders/TableBoy_v2, Cook_v2, Harpooner_v2 (.glb, .blend, _Front.jpg, _Back.jpg), Crew_v2_notes.txt | Their second bodies, sculpted by ChatGPT to match Hauler_v2 (zip sent by the owner Dec 30). Not rigged, arms spread. Fork, cleaver, sack, harpoon and rope coil are objects of their own beside them | 16,562 / 23,922 / 23,940 |
 | raiders/picture.png | The picture they were made from (Google Flow) | |
