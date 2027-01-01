@@ -25,7 +25,7 @@ export const ASKED = { newWendell: true /* Jan 1, 1:48 pm */, openingFilm: true 
   newNolan: true /* Jan 1, 12:58 pm: "Turn Nolan on" */,
   newMinnow: true /* Jan 1, 2:49 pm: "100% a yes" */,
   newOrison: true /* Jan 1: his go for the whole job, "turn it on in the game and the demo when he is finished" */,
-  threeDays: false /* day one on Nolan's island: waits for his yes. &new=threeDays */ };          // the owner said yes to all of them, Dec 28 to 30
+  threeDays: true /* Jan 1, 3:24 pm: day one with the new script, his go. Before: &old=threeDays */ };          // the owner said yes to all of them, Dec 28 to 30
 
 // ---------- Nolan's island comes first (switch `homeStart`, on since Dec 30, off with &old=homeStart; code: js/evershore/home.js) ----------
 // place = how it stands among the demo's places while the switch is on. note = the line in the corner. boat = the stand-in at the big beach (meters, x east, z south; deg 0 = its bow points out to sea,

@@ -5,7 +5,7 @@ import { NEW } from '../newLooks.js';   // DEMO: nobody found him, he came on a 
 import { at, facing, DEG, STEPS } from '../land/hoist/shape.js';
 import { HOMES_AT, WHEEL, FORGE, SEAT, place } from '../land/hoist/town.js';
 import { TAVERN, STORE, spin } from '../land/hoist/rooms.js';
-const ALONE = NEW.evershore && !NEW.threeDays;
+const ALONE = NEW.evershore && !NEW.wendellBrings /* THREEDAYS: until day three he comes by himself */;
 const M = STEPS.market.h, Q = STEPS.quay.h, U = STEPS.upper.h, PI = Math.PI;
 const p = (deg, r, turn = 0, more = {}) => ({ at: at(deg, r), face: facing(deg) + turn * DEG, ...more });          // turn 0 = looks at the harbor, 180 = away from it
 const bench = (deg, r, y, turn = 180, side = 0) => { const q = place(deg, r, turn * DEG), a = q.yaw, s = [q.at[0] + Math.cos(a) * side, q.at[1] - Math.sin(a) * side]; return { at: [s[0] + Math.sin(a) * .75, s[1] + Math.cos(a) * .75], seat: s, y: .5, face: a, pose: 'sit' }; };

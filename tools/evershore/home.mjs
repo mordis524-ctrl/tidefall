@@ -1,7 +1,7 @@
 // THE BEGINNING ON NOLAN'S ISLAND (switch `homeStart`), played by a script with a new SAVED hero: title, New Hero, the island, closing the browser on it, the boat, the first look over Halfstorm, the pier, closing the browser there.
-//   THREE_DIR=<node_modules/three> node tools/evershore/home.mjs <folder for pictures>     Q='?evershore' = without the switch in the address (when it is on for everybody)     HOLD=<file> = a hero saved before, he must stay where he is
+//   THREE_DIR=<node_modules/three> node tools/evershore/home.mjs <folder for pictures>     the island without day one; day one has its own check, dayOne.mjs     HOLD=<file> = a hero saved before, he must stay where he is
 import { open } from '../speed/harness.mjs'; import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url';
-const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'), out = path.resolve(process.argv[2] || '/tmp/home'), KEY = 'tf_evershore_v1', Q = process.env.Q ?? '?evershore&new=homeStart'; fs.mkdirSync(out, { recursive: true });
+const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'), out = path.resolve(process.argv[2] || '/tmp/home'), KEY = 'tf_evershore_v1', Q = process.env.Q ?? '?evershore&old=threeDays'; fs.mkdirSync(out, { recursive: true });
 let bad = 0, G, p; const all = new Set(), ok = (t, y, more = '') => { if (!y) bad++; console.log((y ? 'ok     ' : 'WRONG  ') + t, more); };
 const browser = async saved => { G = await open(REPO, Q, { w: 1280, h: 720, init: saved ? `if(!localStorage.getItem('${KEY}'))localStorage.setItem('${KEY}',${JSON.stringify(saved)});` : '' }); p = G.p; await G.load(300); };
 const step = (n, d = false) => G.step(n, d), shot = async n => { await step(2, true); await p.screenshot({ path: path.join(out, n + '.jpg'), type: 'jpeg', quality: 82 }); await p.evaluate(() => { window.__draw = false; }); }, kept = () => p.evaluate(k => localStorage.getItem(k), KEY), hero = async () => Object.values(JSON.parse(await kept()).heroes).at(-1);
@@ -12,7 +12,7 @@ async function close() { await save().catch(() => {}); const s = await kept(); f
 const NOTE = 'There’s a boat down on the big beach.';
 
 if (process.env.HOLD) { await browser(fs.readFileSync(process.env.HOLD, 'utf8')); await p.click('#tContinue'); await next(/zone=newBellwake/); ok('a hero saved on Halfstorm stays there', true); await close(); }
-await browser(); await p.click('#tNew'); await step(10); await p.fill('#cName', 'Robin'); await p.click('#cGo'); console.log('the island loaded in', (await next(/zone=homeIsland/)).toFixed(0) + 's'); await step(60);
+await browser(); await p.click('#tNew'); console.log('the island loaded in', (await next(/zone=homeIsland/)).toFixed(0) + 's'); await step(60);
 ok('he stands at his door', Math.hypot((await at())[0] + .6, (await at())[1] + 2.6) < 1.5, JSON.stringify(await at())); ok('the line in the corner', (await corner()).includes(NOTE)); await shot('door');
 // on foot from the door to the boat, with the stick
 const walked = await p.evaluate(async () => { const M = await import(new URL('js/controls/moveKeys.js', location.href).href), S = await import(new URL('js/data/land/northland/shape.js', location.href).href), O = tfOpen, P = O.P, on = id => S.RAMPS.find(r => r.id === id).pts.map(q => [q[0], q[1]]), up = [...on('beachWay'), ...on('hillWay')].reverse(); let n = 0;

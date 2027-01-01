@@ -2,7 +2,7 @@
 //   addFace(body, 'minnow')   once per body (js/models.js, `face`), then   faceOf(body)   has:
 //     .say('s3_nolan_1', () => audio.currentTime)   the mouth follows that recorded line (js/data/lips.js, made by tools/voices/lips.py) and stops with it. Without the clock it starts right now. false = no such line
 //     .hush()                                       stop, when the player clicks on
-//     .talk = true | false   for lines nobody recorded; a recorded one goes first      .look = Object3D | Vector3 | null (who her eyes follow)      .mood = 'calm' | 'happy' | 'sad' | 'surprised' | 'worried'      .closed = 0 .. 1 (1 = her eyes are shut, asleep)
+//     .talk = true | false | [open 0..1, shape -1 round .. 1 wide]   for lines nobody recorded, or whoever works the mouth out himself (js/evershore/dayOne/mouth.js); a recorded one goes first      .look = Object3D | Vector3 | null (who her eyes follow)      .mood = 'calm' | 'happy' | 'sad' | 'surprised' | 'worried'      .closed = 0 .. 1 (1 = her eyes are shut, asleep)
 import * as THREE from 'three';
 import { FACES } from '../data/faces.js';
 import { LIPS, LIPS_FPS } from '../data/lips.js';
@@ -27,7 +27,7 @@ export function addFace(root, name) {
     for (const s of ['L', 'R']) { set('x_eye' + s, pitch, yaw); B['x_eye' + s].o.scale.setScalar(1 - .05 * Math.max(0, lid)); B['x_eye' + s].o.updateMatrix(); B['x_eye' + s].o.matrixWorld.multiplyMatrices(B['x_eye' + s].o.parent.matrixWorld, B['x_eye' + s].o.matrix); set('x_lid' + s, F.lid * lid, 0, 0, 0, 0, .0012 * Math.max(0, lid)); }
     // talking: syllables in groups with short rests, and two shapes of the mouth, wide and round
     let heard = null; if (line) { line.from ??= t; const s = (line.clock ? +line.clock() || 0 : t - line.from) + .05, x = s * LIPS_FPS; if (x > line.open.length) line = null; else heard = [digit(line.open, x, 0) / 9, (digit(line.shape, x, 5) - 5) / 4.5]; }          // a little early: lips move before the sound
-    const say = heard ? 1 : me.talk ? (Math.sin(t * 1.9) + .6 * Math.sin(t * 3.1 + 1) > -.95 ? 1 : 0) : 0, want = heard ? heard[0] : say * Math.max(0, .30 + .42 * Math.sin(t * 15.1) + .30 * Math.sin(t * 9.3 + 1.3) + .18 * Math.sin(t * 23.7)), shape = heard ? heard[1] : say * Math.sin(t * 5.3 + .8 * Math.sin(t * 2.1)); open += (want - open) * (1 - Math.exp(-dt * (heard ? 34 : 24))); wide += (shape - wide) * (1 - Math.exp(-dt * 12)); const jaw = open + mood.jaw;
+    heard ??= Array.isArray(me.talk) ? me.talk : null; const say = heard ? 1 : me.talk ? (Math.sin(t * 1.9) + .6 * Math.sin(t * 3.1 + 1) > -.95 ? 1 : 0) : 0, want = heard ? heard[0] : say * Math.max(0, .30 + .42 * Math.sin(t * 15.1) + .30 * Math.sin(t * 9.3 + 1.3) + .18 * Math.sin(t * 23.7)), shape = heard ? heard[1] : say * Math.sin(t * 5.3 + .8 * Math.sin(t * 2.1)); open += (want - open) * (1 - Math.exp(-dt * (heard ? 34 : 24))); wide += (shape - wide) * (1 - Math.exp(-dt * 12)); const jaw = open + mood.jaw;
     set('x_jaw', F.jaw * jaw); const lip = (.0022 * wide + .0016 * mood.smile) - .0012 * open; for (const [s, m] of [['L', 1], ['R', -1]]) set('x_lip' + s, 0, 0, 0, m * lip, .0022 * mood.smile - .0030 * jaw, -.0008 * wide);
     const nod = say ? .0011 * Math.sin(t * 2.7) + .0009 * open : 0; for (const [s, m] of [['L', 1], ['R', -1]]) set('x_brow' + s, 0, 0, m * mood.tilt, 0, mood.brow * .001 + nod + .0006 * b * -1, 0);
   }

@@ -8,6 +8,7 @@
 //     onLine(id), onChoose(i), onOver(), onLeave() })      onLeave = he pressed Esc; leave it out where nobody may walk away
 //   talk.show(scene)                  the next scene of the same talk: the panel stays where it is
 //   talk.close(), talk.update(dt), talk.on
+// A line with `wait` (seconds) comes that much later: the window steps back, a move or a pause has the picture for itself, and no button hurries it (js/evershore/dayOne/). state.hush = it is waiting, state.cue = the line's `cue`, state.heard = seconds of the recording so far, or null.
 // The answers are always on the right, so a camera of your own puts the people on the left half, faces above the lowest third.
 // Numbers: js/data/talkLook.js. Brush and ink: brush.js. The sound: soft.js. Layout and type: css/talk.css. Checks: tools/talk/.
 import { TALK_NOW as NOW } from '../data/talkLook.js';
@@ -53,7 +54,7 @@ export function createTalk({ root = document.body } = {}) {
   box.id = 'qTalk'; box.hidden = true; box.setAttribute('aria-label', 'Conversation'); heard.setAttribute('aria-live', 'polite'); name.setAttribute('aria-hidden', 'true'); line.setAttribute('aria-hidden', 'true');
   const pools = [document.createElement('canvas'), document.createElement('canvas')]; dark.append(pools[0]); night.append(pools[1]);
   box.append(dark, night, behind, name, line, list, signs, heard); root.append(box); const light = createBrush(behind);
-  let o = null, scene = null, at = 0, pages = [], page = 0, person = null, voice = null, turn = 0, out = 0, later = null, asking = 0, since = 0, talks = 0, on = -1, held = '', nameX = null, look = 0, poolKey = '';
+  let o = null, scene = null, at = 0, pages = [], page = 0, person = null, voice = null, turn = 0, out = 0, later = null, asking = 0, since = 0, talks = 0, on = -1, held = '', nameX = null, look = 0, poolKey = '', hush = 0;
 
   // ---- one line ----
   // No more than three rows at a time. What is longer goes on with the next press, cut after a sentence where there is one. Not one word changes.
@@ -81,12 +82,14 @@ export function createTalk({ root = document.body } = {}) {
       voice = recorded.play(f, l.text, { onLetters(k) { if (mine === turn && page < pages.length - 1 && k > upto[page]) { page++; write(); } }, onDone() { if (mine !== turn) return; voice = null; if (lastLine()) answers(); } });
     });
   }
+  // the next line, now or after its `wait`
+  function arrive() { const l = scene.lines[at]; hush = l?.wait || 0; if (!hush) return say(); voice?.stop(); voice = null; turn++; since = 99; talks = 0; clear(); box.classList.add('hush'); heard.textContent = ''; }
   const lastLine = () => at >= scene.lines.length - 1 && scene.choices.length > 0;
   function next() {
-    if (!o || out || list.children.length || since < NOW.soon) return;
+    if (!o || out || hush || list.children.length || since < NOW.soon) return;
     if (page < pages.length - 1) { page++; write(); voice?.stop(); voice = null; turn++; if (lastLine() && page === pages.length - 1) asking = NOW.ask; return; }
     if (lastLine()) { voice?.stop(); voice = null; turn++; return answers(); }
-    if (at < scene.lines.length - 1) { at++; say(); } else { voice?.stop(); voice = null; turn++; o.onOver?.(); }
+    if (at < scene.lines.length - 1) { at++; arrive(); } else { voice?.stop(); voice = null; turn++; o.onOver?.(); }
   }
 
   // ---- the answers ----
@@ -144,21 +147,21 @@ export function createTalk({ root = document.body } = {}) {
     if (e.code === 'Escape') { if (o.onLeave && !out) o.onLeave(); return; }
     if (n) return list.children.length ? pick(n - 1) : next(); if (['Space', 'Enter', 'NumpadEnter', 'KeyX'].includes(e.code)) list.children.length ? pick(on) : next();
   };
-  const resize = () => { if (!o) return; pool(); const asks = list.children.length, l = scene.lines[at]; if (l) { const p = page; pages = cut(l.text); page = Math.min(p, pages.length - 1); line.textContent = pages[page]; stand(); } held = ''; if (asks) place(); };
+  const resize = () => { if (!o) return; pool(); const asks = list.children.length, l = scene.lines[at]; if (l && !hush) { const p = page; pages = cut(l.text); page = Math.min(p, pages.length - 1); line.textContent = pages[page]; stand(); } held = ''; if (asks) place(); };
   addEventListener('keydown', keys, true); addEventListener('resize', resize); document.fonts?.addEventListener?.('loadingdone', resize);
 
   const api = {
     get on() { return !!o; },
-    get state() { return o ? { scene: scene.id, line: at, n: scene.lines[at]?.n ?? at, speaking: !!voice || since < talks, answers: [...list.children].map(b => b.querySelector('.qWords').textContent), side: 'right' } : null; },
+    get state() { return o ? { scene: scene.id, line: at, n: scene.lines[at]?.n ?? at, speaking: !hush && (!!voice || since < talks), hush: hush > 0, cue: scene.lines[at]?.cue || null, heard: voice?.time ?? null, answers: [...list.children].map(b => b.querySelector('.qWords').textContent), side: 'right' } : null; },
     open(opts) { o = opts; later = null; out = 0; signKey = ''; box.hidden = false; pool(); document.documentElement.classList.add('qTalking'); requestAnimationFrame(() => box.classList.add('on')); api.show(opts.scene); },
-    show(s) { scene = s; at = 0; out = 0; later = null; say(); if (s.id && o) recorded.prepare(o.land, [s.id]).then(() => o && recorded.prepare(o.land, o.ahead?.(s.id) || [])); },
-    close() { if (!o) return; o = null; turn++; voice?.stop(); voice = null; out = 0; asking = 0; box.classList.remove('on'); document.documentElement.classList.remove('qTalking'); setTimeout(() => { if (!o) { box.hidden = true; clear(); name.textContent = ''; } }, 260); },
+    show(s) { scene = s; at = 0; out = 0; later = null; box.classList.remove('hush'); arrive(); if (s.id && o) recorded.prepare(o.land, [s.id]).then(() => o && recorded.prepare(o.land, o.ahead?.(s.id) || [])); },
+    close() { if (!o) return; o = null; hush = 0; turn++; voice?.stop(); voice = null; out = 0; asking = 0; box.classList.remove('on'); document.documentElement.classList.remove('qTalking'); setTimeout(() => { if (!o) { box.hidden = true; box.classList.remove('hush'); clear(); name.textContent = ''; } }, 260); },
     next, pick, dispose() { api.close(); removeEventListener('keydown', keys, true); removeEventListener('resize', resize); document.fonts?.removeEventListener?.('loadingdone', resize); box.remove(); },
     open_: () => scene?.choices.map((c, i) => c.open ? i : -1).filter(i => i >= 0) || [],     // for checks: which answers can be picked
     get voiced() { return !!voice?.skip; },                                                   // a recording is being heard right now
     faces,
     update(dt) {
-      if (!o) return; since += dt; if (out > 0 && (out -= dt) <= 0) { out = 0; const f = later; later = null; f?.(); if (!o) return; }
+      if (!o) return; if (hush) { if ((hush -= dt) > 0) return; hush = 0; box.classList.remove('hush'); say(); } since += dt; if (out > 0 && (out -= dt) <= 0) { out = 0; const f = later; later = null; f?.(); if (!o) return; }
       if (asking > 0 && (asking -= dt) <= 0) answers(); stand(dt); if ((look -= dt) < 0) { look = .2; tell(); place(); }
     },
   };

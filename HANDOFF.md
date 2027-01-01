@@ -2,6 +2,14 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2027-01-01 (5:30 pm) - Claude (Opus 5.6): day one on Nolan's island, built again from zero, ON in the demo (`threeDays`)
+- **The owner, 3:24 pm:** go. His script word for word, his recorded voices, no acted scenes. The old day one and both fishing films are deleted.
+- **New:** js/evershore/dayOne/ (most files), wreck.glb, minnow.glb (two motions), tools/evershore/voices.py, tools/atelier/northland/day_wreck.py. All about it: docs/NORTHLAND.md "Day one".
+- **Shared files touched:** js/talk/window.js (`wait` and `cue` on a line), js/quests/recorded.js, js/quests/world.js, js/looks/face.js (`.talk = [open, shape]`), js/looks/minnowBody.js (`learn`), js/evershore/home.js (the boat waits for the end of the day), js/house/. New switch `wendellBrings`, off.
+- **Checked by script:** the whole day with both answers, every line once and word for word, losing the fight, closing and opening five times, on to Halfstorm, heads never jump, built too late 0, ad blockers. By eye: every scene in rows of pictures. **Not checked:** a person, a controller in the talks, real FPS, the sound by ear.
+- **Score:** 8.5. **Weak:** docs/POLISH_LIST.md.
+- **Next:** his playtest. Day two around the crab fight is free.
+
 ## 2027-01-01 (evening) - Claude (Opus 5.6): the forest of Button Island, a test page only
 - **The owner, 4:43 pm:** go for the plan (save ChatGPT's forest kit, mend all 8 pieces, a test forest to walk through).
 - **New:** js/packs/buttonForest.js and buttonForestPage.js, js/data/buttonForest.js, button-forest-test.html, assets/models/packs/village/buttonforest*, tools/atelier/packs/buttonforest.py + .mjs, tools/open/buttonForest.mjs, docs/BUTTONFOREST.md. No file of the game touched. Originals: branch `originals`, buttonisland/forest/.
@@ -266,23 +274,3 @@
 - **Weak:** the Captain's loot lies right beside the drop, it's busy there. Score 8.8.
 - **Next:** his test (docs/TEST_LINKS.md, top). On his yes: `memories: true` in js/data/newLooks.js. Later, a talk about every fight and secret (docs/NEXT_PLAN.md).
 
-## 2026-12-31 (7 pm) - Claude (Opus 5.6): the demo without the island story, two lines changed
-- **The owner:** no Minnow and no island story in the demo. Day one is thought through again from zero for the launch. Wendell stays in the village to talk to.
-- **Changed:** Patty and Trudy no longer say Wendell found him, in the demo only (js/data/quests/hoist/demo.js). Checked in the game: demo new, full story as before.
-- **Next:** his answers to the list in docs/EVERSHORE.md "No island story in the demo", first of all his yes to `tessSword`.
-
-## 2026-12-31 (night) - Claude (Opus 5.6): a second, longer film of the fishing, `&film=long` (`threeDays` stays OFF). He picks one of the two
-- **Two chats built the same scene in the same hour.** The short one (8 s, entry below) plays as before, nothing of it is changed. This one only with `&film=long`.
-- **New:** 15 seconds, nine cameras. He has the rod in his hands, casts, waits, fights the fish, catches it, holds it over his head, the crab jumps and takes it. His eyes, lids, mouth, brows and fingers move. docs/FILMS.md. 0 Meshy credits.
-- **Checked by script:** picture by picture, dyed colors, skipping, the whole day, ad blockers, built late 0; after the merge both films once more. **Not checked:** real FPS, sounds by ear, a person.
-- **My score, alone: 8.8.** Weak: the fish is a simple shape, the crab's claw doesn't close on it.
-- **For the short one:** its float sits at `land.water`, but the open sea lies at height 0, so it is under water.
-- **Next:** his pick (docs/TEST_LINKS.md), then the other film goes. Then Minnow the same way.
-
-## 2026-12-31 (evening) - Claude (Opus 5.6): the fishing scene of day one, made in Blender, on main, still OFF (`threeDays`)
-- **The owner, 5:50 pm:** the Meshy motion looked terrible, do it in Blender, and look at the scene first. So: one move of 7.9 seconds by hand, both hands on the pole, the fish in his arms, the crab jumps for it. No credits. docs/NORTHLAND.md "The fishing is DONE in a new way".
-- **New files:** js/evershore/dayOne/acting.js, assets/models/open/nolan_fishing.json, tools/blender-heroes/film/fishing.py, tools/evershore/filmBody.mjs. Changed: `fishing()` in index.js, the rod in things.js, two places in story.js.
-- **Checked by script and picture:** the whole scene, skipping it, the chase after it, the switch off, no errors. **Not checked:** a person, the sounds by ear, real FPS.
-- **Weak:** his eyes and face don't move (the film body could do that later).
-- **My score:** 9, from pictures.
-- **Next:** his test (docs/TEST_LINKS.md, "Day one"). If he likes it, the other stiff moments of day one the same way: barrel, taking the sword, sitting by the fire, and a new skeleton for Minnow.
