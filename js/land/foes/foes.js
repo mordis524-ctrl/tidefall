@@ -81,7 +81,7 @@ export function createWildFoes(env, { water = () => null, land = 'redmoon' } = {
     if (e.stun > 0 && !f.K.firm?.(f)) { if (f.K.breaks?.includes(f.state)) { go(f, 'walk'); f.cd = Math.max(f.cd, .7); tells?.broken(f); } e.face = f.face; return false; }
     const moved = f.K.think(f, p, dt, T, Math.hypot(T.x - p.x, T.z - p.z), W); e.face = f.face; return !!moved;
   }
-  function to(f, p, x, z, s, dt, spin = 8) { const dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz); f.face = turn(f.face, Math.atan2(dx, dz) + (s < 0 ? Math.PI : 0) * 0, dt * spin); if (d < .12 || !s) return false; const q = Math.min(1, Math.abs(s) * dt / d) * Math.sign(s); p.x += dx * q; p.z += dz * q; return true; }
+  function to(f, p, x, z, s, dt, spin = 8) { const dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz); f.face = turn(f.face, Math.atan2(dx, dz) + (s < 0 ? Math.PI : 0) * 0, dt * spin); if (d < .12 || !s) return false; if (f.e.queued && s > 0 && f.state === 'walk' && Math.hypot(x - P.x, z - P.z) < .6) return false;/* he waits behind somebody: room() in js/openCamera/fight.js */ const q = Math.min(1, Math.abs(s) * dt / d) * Math.sign(s); p.x += dx * q; p.z += dz * q; return true; }
 
   // ---------- what a blow does, to the hero of this browser and (host only) to minions ----------
   function hurt(f, k = 1) { if (st.dead || !I) return false; const open = !st.dodge && !(st.invuln > 0); I.hurtPlayer(Math.max(1, Math.round(f.e.def.dmg * k)), f.e); return open; }

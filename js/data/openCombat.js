@@ -53,7 +53,8 @@ export const DASHFEEL = {
   push: { volume: .85, pitch: .92, rumble: { strong: .28, weak: .45, ms: 70 } },          // the push-off
   hit: { stop: .085, rattle: .09, kick: 1.3, dip: .9, sparks: 15, rumble: { strong: .55, weak: .4, ms: 95 } },          // the first blow after a dash lands like a heavy one
 };
-export const SPREAD = { apart: 2.4, hero: 1.0, speed: 3.6, lens: 1.5, turns: 2, wait: .35 };      // enemies keep this many times their size between them and this far from him (meters), at most `turns` of them strike at once, the others wait; `lens`: how wide the lane from the camera to him stays free; they make room this fast
+export const SPREAD = { apart: 2.4, hero: 1.0, speed: 3.6, lens: 1.5, turns: 2, wait: .35,
+  give: .94, soft: 9, ahead: .55, leave: 1.18, use: .8, skip: 1.4 };      // enemies keep this many times their size between them and this far from him (meters), at most `turns` of them strike at once, the others wait; `lens`: how wide the lane from the camera to him stays free; they make room this fast · give: pushed apart only below this share of it · soft: how quickly a push grows and fades · ahead: so straight in his way (cosine) somebody counts as in front, leave: he goes on once there is this much more room · use: so long he may keep his turn without a blow, skip: then the others go first for so long
 // how his body moves. Speeds are shares of his normal run (6.5 m a second), times in seconds, leans in degrees. Why: docs/research/21-fast-fighting-feel.md
 export const MOVE = {
   start: .12, stop: .10, first: .35,        // to full speed, to a stand, and what the very first moment already gives
