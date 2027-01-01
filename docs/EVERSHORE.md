@@ -25,7 +25,7 @@ Halfstorm in one piece, with a real saved hero: pier and opening, the island, th
 
 **The whole thing played by a script,** new hero, a new browser at every stop: `node tools/evershore/path.mjs <folder>`, with a make-believe controller `PAD=1`.
 
-**On purpose:** Trudy says "the night of the Tidefall" (the owner's words, the name of what happened, not of the game). The title card of the branch evershore-title-card is not in: ask him first. Hank being taken isn't seen in the attack, Patty and Tess tell it.
+**On purpose:** Trudy says "the night of the Tidefall" (the owner's words, the name of what happened, not of the game). The title card of the branch evershore-title-card stays out: his no, Jan 1, 2027. Hank being taken isn't seen in the attack, Patty and Tess tell it.
 
 ## After his playtest (Dec 28, night): eleven fixes
 - **Boss symbol:** a plain solid skull, white, orange or red, small, only from about 20 m (whole game; Dec 29: too close, now 55 m). The small diamond of elites has no horns or crack any more either.
@@ -96,7 +96,7 @@ Made for the owner, he asked for it. Take a line out when it is done.
 
 ## What is left (in this order, Dec 28, 4 pm; new goal, his words of Dec 29: a real demo by next week, no rush tonight)
 1. **He plays it,** then his fixes.
-2. **Done, Dec 28, his yes:** `newScreens`, `stillWater`, `lowBlade` and `freeSounds` are on in the demo (`ASKED`). **Still to ask, one question at a time:** may the title card of the branch evershore-title-card be used, and where? (It is the picture with the GAME's name, Evershore, a land broken into letters. Not Halfstorm's: Halfstorm has its own, `halfstormCard`, on since Dec 29.) Souls and Pets in the pause menu and the Bag: the Soul Altar only works in the old town, so in the demo that page leads nowhere (pick: hide Souls, keep Pets, the Captain drops an egg).
+2. **Done, Dec 28, his yes:** `newScreens`, `stillWater`, `lowBlade` and `freeSounds` are on in the demo (`ASKED`). **The title card of the branch evershore-title-card (the game's name as a broken land): no,** the owner, Jan 1, 2027, 3:21 pm: only a test, he didn't like it. Halfstorm's own card (`halfstormCard`) is on since Dec 29. **Still to ask:** Souls and Pets in the pause menu and the Bag: the Soul Altar only works in the old town, so in the demo that page leads nowhere (pick: hide Souls, keep Pets, the Captain drops an egg).
    **Dec 29:** `keepDress` (the Keep dressed) and `keepCrew` (the Captain's crew as its enemies) are on too. `softCliffs` waits for his FPS with and without it.
 3. **ChatGPT's pieces for Hoist: in** since Dec 28, late (`hoistPieces`, docs/HOIST.md, "His small pieces"). Back to the stand-ins: `&old=hoistPieces`.
 4. **The separate copy:** tools/evershore/copy.mjs, its three steps are at its top. **Built and played by a script from New Hero to the thank-you, both bosses, no errors (Dec 31, 1,787 files, 154 MB), without `nellCall`.** Before that it didn't let Nolan's island in. Build it again right before it goes up: it takes the game as it is that day. It needs a new, empty, PUBLIC project on his GitHub (for example `evershore`), he makes it himself: one step at a time. Then push the copy there, he turns on Pages (branch main, folder root), and the link is https://mordis524-ctrl.github.io/<name>/.
