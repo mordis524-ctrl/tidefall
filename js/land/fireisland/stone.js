@@ -27,10 +27,10 @@ export function stonePaint(land, id, { at, top, low, glow = null, pale = 1, lamp
   const C = { ...cols(ROCK), ...cols({ sand: GROUND.sand, sandLit: GROUND.sandLit, path: GROUND.path, hot: LAVA.glow }) };
   return paint('stone-' + id, { holes: mouthsOf(land.tunnels), uniforms: { ...C, grain: { value: grain() } }, head: `uniform sampler2D grain; uniform vec3 ${names(C)}; float fFold=0.;`,
     body: `vec2 d=p.xz-vec2(${at[0].toFixed(2)},${at[1].toFixed(2)}); float an=atan(d.x,d.y),r=length(d),flat_=smoothstep(.72,.88,n.y),h=clamp((p.y-(${low.toFixed(1)}))/${(top - low).toFixed(1)},0.,1.);
-      vec2 s=vec2(an*46.,p.y*.07); float st=ff(vec2(s.x*.9,s.y*1.2)),fine=ff(vec2(an*210.,p.y*.35)),big=ff(vec2(an*9.+3.,p.y*.03)),lay=p.y*.085+1.6*big+.25*sin(an*31.); float band=fract(lay),id=fh(vec2(floor(lay),3.)),idn=fh(vec2(floor(lay)+1.,3.)),b=mix(id,idn,smoothstep(.72,1.,band));
+      vec2 s=vec2(an*46.,p.y*.07); float st=ff(vec2(s.x*.9,s.y*1.2)),fine=ff(vec2(an*210.,p.y*.35)),big=ff(vec2(an*9.+3.,p.y*.03)),lay=p.y*.085+1.9*big+.5*ff(vec2(an*22.,p.y*.05)); float band=fract(lay),id=fh(vec2(floor(lay),3.)),idn=fh(vec2(floor(lay)+1.,3.)),b=mix(id,idn,smoothstep(.45,1.,band));
       vec3 hi=mix(c_pale,c_rose,smoothstep(.35,.75,b)),lo=mix(c_body,c_deep,smoothstep(.3,.8,b)); c=mix(lo,hi,smoothstep(.45,.95,h*${pale.toFixed(2)}+.25*(big-.5))); c=mix(c,c_dark,.75*smoothstep(.55,.0,h)*smoothstep(.2,.8,b+.4*(st-.5)));
       c*=.74+.52*st; c*=.90+.22*fine; c=mix(c,c*vec3(.62,.58,.80),smoothstep(.52,.30,st)*.6);          // the folds are dark and cool inside
-      float v=abs(ff(vec2(an*15.+7.,p.y*.055+2.))-.5); c=mix(c,c_vein,.62*smoothstep(.030,.006,v)*smoothstep(.15,.5,h)*(1.-flat_));
+      float v=fn(vec2(an*120.+7.,p.y*.018+2.)),vk=smoothstep(.56,.74,ff(vec2(an*7.,p.y*.022+9.))); c=mix(c,c_vein,.60*smoothstep(.70,.90,v)*vk*smoothstep(.08,.4,h)*(1.-flat_));
       vec3 fl=mix(c_floor,c_floorDark,smoothstep(.35,.0,h)*.8); fl=mix(fl,mix(c_path,c_sandLit,.4),smoothstep(.6,1.,h)*.7); fl*=.86+.30*ff(p.xz/2.2)+.20*(texture2D(grain,p.xz/2.7).r-.5); fl*=mix(.72,1.,smoothstep(.02,.10,fc(p.xz/2.6+.3*ff(p.xz))*.8+.06)); c=mix(c,fl,flat_);
       fFold=(st-.5)*(1.-flat_);`,
     glow: glow ? `{ float q=max(0.,p.y-${glow.y.toFixed(1)}),dd=distance(p.xz,vec2(${glow.at[0].toFixed(1)},${glow.at[1].toFixed(1)})),k=exp(-q/${(glow.up || 30).toFixed(1)})*exp(-dd/${(glow.wide || 46).toFixed(1)}); fGlow+=c_hot*diffuseColor.rgb*k*(1.3+.9*max(0.,-n.y))*(.9+.1*fn(vec2(p.y*.3,0.))); ${lamp} }` : '',

@@ -19,7 +19,7 @@ export function glassPaint(land, clock, sun, id = '') {
       float fr=pow(1.-max(0.,dot(V,N)),3.); vec3 R=reflect(-V,N); vec3 sky=mix(c_shine,c_high,smoothstep(0.,.6,R.y)); sky=mix(c_deep*1.4,sky,smoothstep(-.25,.1,R.y)); c=mix(c,sky,clamp(.10+.62*fr,0.,.8));`,
     glow: `{ vec3 V=normalize(cameraPosition-fW),n2=normalize(fN); float thin=fF.z,back=pow(max(0.,dot(-V,sunD)),2.)*.8+.35*max(0.,-dot(n2,sunD)); float w=ff(vec2(fF.x*3.,fF.y*.9)); fGlow+=mix(c_rose,c_amber,smoothstep(.35,.7,w))*thin*(.16+back)*(.55+.6*w); vec3 R=reflect(-V,normalize(n2+.10*(ff(vec2(fF.x*5.,fF.y))-.5))); float s=max(0.,dot(R,sunD)); fGlow+=c_shine*(pow(s,60.)*.75+pow(s,9.)*.10); }` });
 }
-export const glowPaint = clock => { const m = new THREE.MeshBasicMaterial({ color: LAVA.bright }); m.color.multiplyScalar(1.5); m.name = 'fi glow'; return m; };
+export const glowPaint = clock => { const m = new THREE.MeshBasicMaterial({ color: LAVA.body }); m.color.multiplyScalar(1.7); m.name = 'fi glow'; return m; };
 // how the glass flowed: x = across the flow, y = along it, z = how thin it is there. Worked out from the shape: it turns around a middle in front of the wave
 function flow(g, name) {
   const P = g.attributes.position, N = g.attributes.normal, F = new Float32Array(P.count * 3); g.computeBoundingBox(); const B = g.boundingBox, w = B.max.x - B.min.x, h = B.max.y - B.min.y, wave = /Great|Curl/.test(name), cx = wave ? B.min.x + w * .62 : (B.min.x + B.max.x) / 2, cy = wave ? h * .36 : 0;

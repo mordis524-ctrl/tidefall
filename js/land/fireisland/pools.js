@@ -22,7 +22,7 @@ export function createPools({ root, H, lift, player, env, clock, sunDir }) {
     update(dt) { T += dt; let q = T % all, k; const me = D.r + .6 - Math.hypot(P.x - D.x, P.z - D.z), y = lift.heroY; if (q < CYCLE.full) k = 1; else if ((q -= CYCLE.full) < CYCLE.down) k = 1 - ease(0, 1, q / CYCLE.down); else if ((q -= CYCLE.down) < CYCLE.empty) k = 0; else k = ease(0, 1, (q - CYCLE.empty) / CYCLE.up);
       level = low + (D.y - low) * k; spin.value += ((k > .02 && k < .98 ? 1.6 : 0) - spin.value) * Math.min(1, dt * 1.5); if (Math.abs(level - was) > .004) { was = level; pond.position.y = level; for (let i = 0; i < how.count; i++) how.setZ(i, level - floor[i]); how.needsUpdate = true; pond.visible = k > .01; }
       // it holds whoever stands in it: up on its surface, then to the rim
-      if (!carried && me > 0 && !lift.hero.under && lift.air == null && !env.st.jump && !env.st.dead && level - y > 1.15) { const a = Math.atan2(P.x - D.x, P.z - D.z); carried = { a, t: 0 }; env.sfx?.('wave', { volume: .6 }); }
+      if (!carried && me > 0 && !lift.hero.under && lift.air == null && !env.st.jump && !env.st.dead && level - y > 1.15 && level - y < 9) { const a = Math.atan2(P.x - D.x, P.z - D.z); carried = { a, t: 0 }; env.sfx?.('wave', { volume: .6 }); }
       if (carried) { carried.t += dt; const r = Math.hypot(P.x - D.x, P.z - D.z), up = Math.max(H.groundAt(P.x, P.z), level - .9); lift.air = (lift.air ?? y) + (up - (lift.air ?? y)) * Math.min(1, dt * 3); env.st.frozen = .2; if (level > D.y - 1.2) { const s = Math.min(dt * 5, D.r + 2.4 - r); P.x += Math.sin(carried.a) * s; P.z += Math.cos(carried.a) * s; if (r > D.r + 2.2) { lift.hero.h = H.groundAt(P.x, P.z); lift.air = null; env.st.frozen = 0; carried = null; } } } },
     reset() { carried = null; } };
 }

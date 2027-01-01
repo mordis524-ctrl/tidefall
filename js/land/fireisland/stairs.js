@@ -1,0 +1,12 @@
+// THE FIRE ISLAND: steps of pale stone up the black glass to the cave in the great wave, and over the hot terraces. One walks on the slope under them (WAYS in shape.js), the steps lie on it.
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { WAYS, noise } from '../../data/land/fireisland/shape.js'; import { smoothLine } from '../tunnels.js'; import { box, rod } from './lifts.js';
+const TONES = ['#e6d3bb', '#d4bda6', '#efe0c8', '#c9ae9c', '#dcc6ae'];
+export function createStairs({ root, H }) {
+  const L = [], post = []; for (const [id, wide, rise] of [['waveA', 4.2, .34], ['waveB', 4.2, .34], ['spa', 3.2, .36]]) { const P = WAYS.find(w => w.id === id).pts.map(p => [p[0], p[1]]), line = smoothLine(P, .12); let y0 = H.bed(...line[0]), from = 0, n = 0, run = 0; for (let i = 1; i < line.length; i++) { run += Math.hypot(line[i][0] - line[i - 1][0], line[i][1] - line[i - 1][1]); const y = H.bed(line[i][0], line[i][1]); if (Math.abs(y - y0) < rise && run < 1.5) continue; if (Math.abs(y - y0) < .10) { y0 = y; from = i; run = 0; continue; }
+      const a = line[from], b = line[i], x = (a[0] + b[0]) / 2, z = (a[1] + b[1]) / 2, yaw = Math.atan2(b[0] - a[0], b[1] - a[1]), q = noise(n * 3.7, n), deep = run + .16; for (const e of [0, 1]) { const w = wide * (e ? .46 : .54) * (.96 + .06 * q), o = (e ? 1 : -1) * wide * (e ? .27 : .23); L.push(box(w - .05, .62, deep, TONES[(n * 2 + e * 3) % 5], x + Math.cos(yaw) * o, Math.max(y, y0) - .33 + .03 * (q - .5), z - Math.sin(yaw) * o, 0, yaw + (q - .5) * .05, 0)); }
+      if (id !== 'spa' && n % 9 === 4) for (const e of [-1, 1]) { const px = x + Math.cos(yaw) * e * (wide / 2 + .12), pz = z - Math.sin(yaw) * e * (wide / 2 + .12), y1 = Math.max(y, y0); L.push(box(.2, 1.3, .2, '#8a5a3c', px, y1 + .5, pz, 0, yaw, 0)); (post[e > 0 ? 1 : 0] ??= []).push([px, y1 + 1.05, pz, id]); } y0 = y; from = i; run = 0; n++; } }
+  for (const P of post) for (let i = 1; i < P.length; i++) if (P[i][3] === P[i - 1][3]) { const a = P[i - 1], b = P[i], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - .22, (a[2] + b[2]) / 2]; L.push(rod(.04, a.slice(0, 3), m, '#d8c298', 5), rod(.04, m, b.slice(0, 3), '#d8c298', 5)); }
+  const o = new THREE.Mesh(mergeGeometries(L), new THREE.MeshLambertMaterial({ vertexColors: true })); o.castShadow = o.receiveShadow = true; o.matrixAutoUpdate = false; o.userData.painted = true; o.name = 'fi:stairs'; root.add(o); return {};
+}

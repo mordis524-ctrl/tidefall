@@ -17,7 +17,7 @@ const zone = land => {
     bare.bedGrid = g; bare.bed = (x, z) => { const u = Math.min(bare.nx - 1.001, Math.max(0, (x - bare.x0) / bare.step)), v = Math.min(bare.nz - 1.001, Math.max(0, (z - bare.z0) / bare.step)), i = u | 0, j = v | 0, f = u - i, q = v - j, k = j * bare.nx + i; return (g[k] * (1 - f) + g[k + 1] * f) * (1 - q) + (g[k + bare.nx] * (1 - f) + g[k + bare.nx + 1] * f) * q; };
     // below the arm the hole goes on as it is: its ways and its floor are a second layer, like the floor of a cave without a roof
     const [ax, az] = polar(ARM.deg, ARM.out), [bx, bz] = polar(ARM.deg, ARM.inn), box = [Math.min(ax, bx) - 9, Math.min(az, bz) - 9, Math.max(ax, bx) + 9, Math.max(az, bz) + 9].map((v, i) => Math.round(v / 1.25) * 1.25), deep = bakeHeights({ bounds: box, step: .5, lattice: 1.25, wild: (x, z) => ground(x, z, false), banks: land.banks });
-    more = (x, z, q) => { if (onArm(x, z) < -.9 || Math.hypot(x - HOLE.at[0], z - HOLE.at[1]) > HOLE.r - 7) return null; q.floor = deep.groundAt(x, z); q.room = Math.max(.05, deep.clearAt(x, z) + .55); q.roof = 249; q.half = 6; q.cave = ARMCAVE; return q; }; more.box = box;
+    more = (x, z, q) => { if (onArm(x, z) < -3.4 || Math.hypot(x - HOLE.at[0], z - HOLE.at[1]) > HOLE.r - 7) return null; q.floor = deep.groundAt(x, z); q.room = Math.max(.05, deep.clearAt(x, z) + .55); q.roof = 249; q.half = 6; q.cave = ARMCAVE; return q; }; more.box = box;
     // the foot of the great wave, and the edge of the land
     waveStands(bare, distances); bare.brink = (x, z) => inland(x, z) < 1.3;
     for (let j = 0, k = 0; j < bare.nz; j++) for (let i = 0; i < bare.nx; i++, k++) { const c = inland(bare.x0 + i * bare.step, bare.z0 + j * bare.step) - 1.4; if (c < bare.clear[k]) bare.clear[k] = c; }
