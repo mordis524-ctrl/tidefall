@@ -1,6 +1,6 @@
 // A FACE THAT LIVES: real lids that blink, eyes that turn, brows that answer, a mouth that opens when she talks. For a model with the bones x_eyeL/R, x_lidL/R, x_browL/R, x_jaw, x_lipL/R (tools/blender-heroes/rig/minnow.py).
 //   addFace(body, 'minnow')   once per body (js/models.js, `face`), then   faceOf(body)   has:
-//     .talk = true | false      .look = Object3D | Vector3 | null (who her eyes follow)      .mood = 'calm' | 'happy' | 'sad' | 'surprised'      .closed = 0 .. 1 (1 = her eyes are shut, asleep)
+//     .talk = true | false | [open 0..1, shape -1 round .. 1 wide] (the mouth of a recorded voice: js/evershore/dayOne/mouth.js)      .look = Object3D | Vector3 | null (who her eyes follow)      .mood = 'calm' | 'happy' | 'sad' | 'surprised'      .closed = 0 .. 1 (1 = her eyes are shut, asleep)
 import * as THREE from 'three';
 import { FACES } from '../data/faces.js';
 import { camera } from '../core.js';
@@ -21,7 +21,7 @@ export function addFace(root, name) {
     if ((wait -= dt) < -F.blink) wait = Math.random() < .14 ? .10 : 1.9 + Math.random() * 3.6; const b = wait < 0 ? Math.sin(Math.min(1, -wait / F.blink) * Math.PI) ** .7 : 0; shut += (me.closed - shut) * (1 - Math.exp(-dt * 5)); const lid = clamp(Math.max(b, shut, mood.lid + pitch * .012 * (1 - b)), -.12, 1);
     for (const s of ['L', 'R']) { set('x_eye' + s, pitch, yaw); B['x_eye' + s].o.scale.setScalar(1 - .05 * Math.max(0, lid)); B['x_eye' + s].o.updateMatrix(); B['x_eye' + s].o.matrixWorld.multiplyMatrices(B['x_eye' + s].o.parent.matrixWorld, B['x_eye' + s].o.matrix); set('x_lid' + s, F.lid * lid, 0, 0, 0, 0, .0012 * Math.max(0, lid)); }
     // talking: syllables in groups with short rests, and two shapes of the mouth, wide and round
-    const say = me.talk ? (Math.sin(t * 1.9) + .6 * Math.sin(t * 3.1 + 1) > -.95 ? 1 : 0) : 0, want = say * Math.max(0, .30 + .42 * Math.sin(t * 15.1) + .30 * Math.sin(t * 9.3 + 1.3) + .18 * Math.sin(t * 23.7)), shape = say * Math.sin(t * 5.3 + .8 * Math.sin(t * 2.1)); open += (want - open) * (1 - Math.exp(-dt * 24)); wide += (shape - wide) * (1 - Math.exp(-dt * 12)); const jaw = open + mood.jaw;
+    const voiced = Array.isArray(me.talk) ? me.talk : null, say = voiced ? 1 : me.talk ? (Math.sin(t * 1.9) + .6 * Math.sin(t * 3.1 + 1) > -.95 ? 1 : 0) : 0, want = voiced ? voiced[0] : say * Math.max(0, .30 + .42 * Math.sin(t * 15.1) + .30 * Math.sin(t * 9.3 + 1.3) + .18 * Math.sin(t * 23.7)), shape = voiced ? voiced[1] : say * Math.sin(t * 5.3 + .8 * Math.sin(t * 2.1)); open += (want - open) * (1 - Math.exp(-dt * (voiced ? 34 : 24))); wide += (shape - wide) * (1 - Math.exp(-dt * 12)); const jaw = open + mood.jaw;
     set('x_jaw', F.jaw * jaw); const lip = (.0022 * wide + .0016 * mood.smile) - .0012 * open; for (const [s, m] of [['L', 1], ['R', -1]]) set('x_lip' + s, 0, 0, 0, m * lip, .0022 * mood.smile - .0030 * jaw, -.0008 * wide);
     const nod = say ? .0011 * Math.sin(t * 2.7) + .0009 * open : 0; for (const [s, m] of [['L', 1], ['R', -1]]) set('x_brow' + s, 0, 0, m * mood.tilt, 0, mood.brow * .001 + nod + .0006 * b * -1, 0);
   }
