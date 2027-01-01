@@ -58,10 +58,10 @@ export function renderWeapon(box, ctx, { onWeapon, onTip, second } = {}) {   // 
   const info = el('div', 'wInfo');
   info.append(el('b', 'wName', w ? w.name : 'No weapon'));
   if (w) info.lastChild.style.color = w.rar === 'common' ? '#6b5560' : RAR[w.rar].c;
-  info.append(el('small', 'wLine', w ? `${RAR[w.rar].n} weapon · ${w.stats?.dmg || 0} damage · ${w.sockets} socket${w.sockets > 1 ? 's' : ''}` : 'Pick one from your Bag'));
+  info.append(el('small', 'wLine', w ? `${RAR[w.rar].n} weapon · ${w.stats?.dmg || 0} damage${NEW.noStones ? '' : ` · ${w.sockets} socket${w.sockets > 1 ? 's' : ''}`}` : 'Pick one from your Bag'));
   if (w?.ilvl) info.append(el('small', 'wLine', `Item level ${w.ilvl}`));   // SCALING: item level
   const sockets = el('div', 'sockets'), spell = wordOn(w);   // the word's stones light up together, a spare one stays apart
-  for (let i = 0; i < (w?.sockets || 0); i++) {
+  for (let i = 0; i < (NEW.noStones ? 0 : w?.sockets || 0); i++) {
     const key = w.stones[i], sung = spell && i >= spell.at && i < spell.at + spell.count, b = el('button', 'socket' + (key ? ' full' : '') + (sung ? ' sung' : '') + (sung && i > spell.at ? ' linked' : '')); b.type = 'button';
     if (key) {
       const s = parseKey(key); b.style.setProperty('--gem', STONES[s.id].color); b.append(stonePicture(key));
@@ -75,7 +75,7 @@ export function renderWeapon(box, ctx, { onWeapon, onTip, second } = {}) {   // 
     b.dataset.socket = i; dropSpot(b, ['stone']);
     sockets.append(b);
   }
-  info.append(sockets);
+  if (!NEW.noStones) info.append(sockets);
   const id = spell?.id;
   if (id) { const ww = el('div', 'wWord'); ww.innerHTML = icon('sparkle'); ww.append(STONEWORDS[id].name + ', level ' + spell.level); info.append(ww); }
   if (w?.marks?.length) { const m = el('div', 'wMarks'); for (const x of w.marks) if (TIDEMARKS[x.id]) { const s = el('span', x.deep ? 'deep' : '', markName(x, keyLabel)); s.style.setProperty('--mark', GROUPS[TIDEMARKS[x.id].group].color); m.append(s); } info.append(m); }   // TIDEMARKS

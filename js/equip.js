@@ -5,6 +5,7 @@ import {TWO_HANDED} from './data/items.js';
 import {fitSockets,moveStones,stoneStats} from './stones/stoneRules.js';
 import {DUAL} from './data/dualWield.js';   // DUAL: eq.left = the weapon in the left hand
 import {canDual,fitsLeft,holdsTwo} from './dualRules.js';
+import { NEW } from './data/newLooks.js';   // noStones
 
 const endsWith=(name,base)=>name===base||name?.endsWith(' '+base);
 export function twoHanded(it){return !!it&&it.slot==='weapon'&&(it.hands===2||(!it.hands&&TWO_HANDED.some(b=>endsWith(it.name,b))));}
@@ -19,7 +20,7 @@ export function equipWeapon(hero,eq,it){
   let note='';const next={...eq,weapon:it};
   if(eq.left&&twoHanded(it)){out.push(eq.left);delete next.left;}   // DUAL: a weapon for both hands
   if(old?.stones?.some(Boolean)){const n=old.stones.filter(Boolean).length;moveStones(hero,old,it);
-    const kept=it.stones.filter(Boolean).length;note=kept<n?`${kept} of ${n} Tidestones moved over · ${n-kept} went to your pouch`:`Your Tidestones moved to ${it.name}`;}
+    const kept=it.stones.filter(Boolean).length;note=NEW.noStones?'':kept<n?`${kept} of ${n} Tidestones moved over · ${n-kept} went to your pouch`:`Your Tidestones moved to ${it.name}`;}
   if(out.length>1)note=DUAL.words.twoOut.replace('{name}',it.name).replace('{left}',eq.left.name)+(note?' '+note+'.':'');
   return {eq:next,out,note};
 }
@@ -35,7 +36,7 @@ export function equipLeft(hero,eq,it){
 export function unequipLeft(eq){if(!eq.left)return null;const next={...eq},it=next.left;delete next.left;return {eq:next,out:[it]};}
 // The two weapons change places; the Tidestones stay in the right hand.
 export function swapHands(hero,eq){if(!eq.left||!eq.weapon)return null;const a=eq.weapon,b=eq.left;fitSockets(b);const kept=a.stones?.filter(Boolean).length||0;moveStones(hero,a,b);
-  const now=b.stones.filter(Boolean).length;return {eq:{...eq,weapon:b,left:a},out:[],note:now<kept?`${kept-now} Tidestone${kept-now>1?'s':''} went to your pouch`:''};}
+  const now=b.stones.filter(Boolean).length;return {eq:{...eq,weapon:b,left:a},out:[],note:now<kept&&!NEW.noStones?`${kept-now} Tidestone${kept-now>1?'s':''} went to your pouch`:''};}
 // A hero who has always held a pair (the Rogue) starts with a real second one, as strong as the first: once, the first time she comes with two hands.
 export function secondWeapon(hero,eq,starts){
   if(!DUAL.on||!hero||hero.twoWeapons||!starts||!eq.weapon||eq.left||twoHanded(eq.weapon))return null;

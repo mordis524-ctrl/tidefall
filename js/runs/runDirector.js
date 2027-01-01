@@ -6,6 +6,7 @@
 // only follows (follow(what, ...)): same gates, banners and chest, but no spawning and no deciding.
 import { ROOM_TEXT } from '../data/runs.js';
 import { inPoly, polyEdgeDist } from './runLayout.js';
+import { NEW } from '../data/newLooks.js';   // noStones
 
 export function createRunDirector({ run, layout, arena, hooks, looks, colliders, rng }) {
   const rooms = layout.rooms, gates = layout.gates, last = rooms.length - 1, before = last;   // rooms before the boss
@@ -47,7 +48,7 @@ export function createRunDirector({ run, layout, arena, hooks, looks, colliders,
     } else {
       const elite = R.type === 'elite';
       hooks.banner(label(i), '', elite ? 2.6 : 1.8);
-      if (elite) { hooks.toast('Champions guard this hall: elites hit harder and drop Tidestones.'); looks.eliteWarn(R.c[0], R.c[1], Math.max(R.rx, R.rz)); }
+      if (elite) { hooks.toast('Champions guard this hall: elites hit harder' + (NEW.noStones ? '.' : ' and drop Tidestones.')); looks.eliteWarn(R.c[0], R.c[1], Math.max(R.rx, R.rz)); }
       wave = -1; wait = elite ? 2.2 : 1; queue = [];
     }
     progress();

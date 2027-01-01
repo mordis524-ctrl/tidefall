@@ -2,6 +2,7 @@
 // Shapes: js/quests/rules.js. The clue stands in the first scene: Gert said "open", never "cut", and she ate lunch at the milestone.
 // It brings the Stonecutter to Applebell Green (`opens`, `opensWhen`: read by js/demo/index.js like js/data/stalls.js).
 import {AT} from './spots.js';
+import { NEW } from '../../newLooks.js';   // noStones
 const T='applebellGreen',V='bellwake',Q='demo.goodEnough',S='demo.stone',R='demo.roz',RT='demo.rozTown';
 const told={picked:[S,'told']},hint={picked:[S,'hint']},moved={any:[{quest:[Q,'town']},{quest:[Q,'done']}]},won={beat:'drownedKeep'};
 const over={any:[told,won]};
@@ -11,7 +12,7 @@ export const PEOPLE=[
   {id:R,zone:V,name:'Roz Tiller',job:'Cuts stones',when:{not:moved},at:AT.roz,face:.25,color:'#1f7f86',look,wear,build,idle:.8,voice,
     lines:[{id:'demo.roz.a',text:'Shh. I’m getting ready.'}]},
   {id:RT,zone:T,name:'Roz Tiller',job:'Stonecutter',when:moved,at:AT.rozTown,face:.2,color:'#1f7f86',look,wear,build,idle:.95,voice,
-    opens:'stones',opensWhen:{quest:[Q,'done']},ask:'Can you look at my stones?',back:'Back to town',
+    opens:NEW.noStones?null:'stones',opensWhen:{quest:[Q,'done']},ask:'Can you look at my stones?',back:'Back to town',
     shopHello:['Put them down here. Gently. The bench is level, and I’d like to keep it that way.','Three alike makes a better one. Two alike makes a sad face.','Let’s see what the grass gave you today.'],
     lines:[
       {id:'demo.roz.toldAfter',once:true,weight:4,when:{...told,...won},text:'Gert walked here. Eleven miles, at her age. She looked at the stone, and she looked at me, and she said, “Who told you?”'},

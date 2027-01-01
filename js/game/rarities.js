@@ -12,6 +12,7 @@ import { makeWeapon } from '../stones/weaponDrops.js';
 import { unlockAura } from '../looks/heroLooks.js';
 import { rollTidestone, stoneName } from '../data/tidestones.js';
 import { giveStone } from '../stones/stoneRules.js';
+import { NEW } from '../data/newLooks.js';   // noStones
 import { killGold } from '../scaling.js';
 import { createFireLooks } from '../fire/fireLooks.js';
 import { coop } from '../coop/state.js';   // CO-OP
@@ -26,12 +27,12 @@ export const elites=createElites({scene,camera,glowTex,groundY,player,st,enemies
   healed:(e,h)=>{if(coop.guest)coop.tellFoe('heal',e,h);},split:e=>{if(coop.host)coop.tellFoe('split',e,e.def.size,e.max);},   // CO-OP
   makeEnemy:(type,x,z)=>makeEnemy(type,x,z),hurt:d=>hurtPlayer(d),dropGold:(x,z,e)=>dropGold(x,z,killGold(e?.def?.level,e?.def?.tier,G.wave,rng())),/* SCALING: gold follows the enemy level */
   // ELITES + STONES: an elite kill can drop a Tidestone straight into the pouch
-  onEliteStone:(e,x,z)=>{if(!G.hero)return;const t=rollTidestone(rng,{source:'elite'});giveStone(G.hero,t);sfx('lootRare');burst(x,1.2,z,new THREE.Color(1.2,.9,1.4),18);toast('+ '+stoneName(t.stone,t.rank));G.saveSoon=true;}});
+  onEliteStone:(e,x,z)=>{if(!G.hero||NEW.noStones)return;const t=rollTidestone(rng,{source:'elite'});giveStone(G.hero,t);sfx('lootRare');burst(x,1.2,z,new THREE.Color(1.2,.9,1.4),18);toast('+ '+stoneName(t.stone,t.rank));G.saveSoon=true;}});
 // RARES: one controller (rules in js/rares/rareRules.js, looks in js/rares/rareLooks.js). ?rare: every normal wave spawn is a rare.
 export const rares=createRares({scene,glowTex,groundY,enemies,sfx,burst,ringFx,rng,addFx,toast,
   all:PARAMS.has('rare'),off:PARAMS.has('elite')&&!PARAMS.has('rare'),   // ?elite alone: every spawn an elite, so no rares
   dropGold:(x,z,e)=>dropGold(x,z,killGold(e?.def?.level,e?.def?.tier,G.wave,rng())),/* SCALING: gold follows the enemy level */
-  onRareStone:(e,x,z)=>{if(!G.hero)return;const t=rollTidestone(rng,{source:'elite'});giveStone(G.hero,t);toast('+ '+stoneName(t.stone,t.rank));G.saveSoon=true;},
+  onRareStone:(e,x,z)=>{if(!G.hero||NEW.noStones)return;const t=rollTidestone(rng,{source:'elite'});giveStone(G.hero,t);toast('+ '+stoneName(t.stone,t.rank));G.saveSoon=true;},
   onRareWeapon:(e,rar,x,z)=>swordWaits(G.hero)?(holdWeapon(G.hero,makeWeapon(rng,{rar,kinds:CLASSES[G.hero?.cls||'warrior']?.weapons,level:e.def?.level||G.wave})),null)/* TESSSWORD */:dropItem(makeWeapon(rng,{rar,kinds:CLASSES[G.hero?.cls||'warrior']?.weapons,level:e.def?.level||G.wave}),x+R(-.4,.4),z+R(-.4,.4),true),   // quiet: the rare drop has its own sound
   itemOnGround:gi=>gLoot.includes(gi)});
 globalThis.tfRares={rares,enemies,player,hero:()=>G.hero,gLoot:()=>gLoot.length,   // for automated checks

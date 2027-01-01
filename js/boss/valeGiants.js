@@ -2,7 +2,7 @@ import * as T from 'three';
 import {posts,landing,dist,paint as p,firm} from '../zones/bellwake.js';
 import {DOORS} from '../data/bellwakeDoors.js';
 import {giants,patrol,giantRules as G} from '../data/valeGiants.js';
-import {giveStone} from '../stones/stoneRules.js';
+import {dropStone} from '../stones/stoneRules.js';
 import {stoneName} from '../data/tidestones.js';
 import {square} from '../bellwake/story.js';
 import {named,retire} from '../bellwake/foes.js';
@@ -199,13 +199,13 @@ export function wanderers(env,state){
     const h=env.hero(),{x,z}=e.g.position,first=!wins(spec),got=giantSpoils(first);
     (h.worldBosses??={})[spec.id]=wins(spec)+1;
     const rank=first?spec.rank:spec.rank-1;
-    giveStone(h,{stone:spec.stone,rank});
+    dropStone(h,{stone:spec.stone,rank});
     env.paid({level:spec.level,tier:'normal'});env.reward(got,x,z);
     const drop=(dx,dz)=>firm(x+dx,z+dz,x,z);
     if(got.weapon)env.weapon(got.weapon,spec.level,...drop(1.8,1.2));
     if(got.soul)env.soul(spec.id,...drop(-1.8,1.6));
     env.save();env.sfx('victory');env.banner(spec.name+(first?' falls!':' falls again'));
-    env.toast('Added to pouch · '+stoneName(spec.stone,rank));
+    if(!NEW.noStones)env.toast('Added to pouch · '+stoneName(spec.stone,rank));
   }
   function update(dt,t=clock){
     clock+=dt;

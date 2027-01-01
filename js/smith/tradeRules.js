@@ -5,6 +5,7 @@ import { makeWeapon } from '../stones/weaponDrops.js';
 import { ensureStones, giveStone } from '../stones/stoneRules.js';
 import { know } from '../story/facts.js';
 import { waiting } from '../tessSword/rules.js';   // TESSSWORD: no weapons for him before Tess has made his
+import { NEW } from '../data/newLooks.js';   // noStones
 export const TRADE = { sell: { common: 8, magic: 16, rare: 38, epic: 55, legendary: 120, named: 160 }, perLevel: .05, markup: 4, potion: 25, most: 9, stone: 90, back: 6 };
 const dice = seed => { let a = (seed * 2654435761) >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 const book = (h, who, day) => { const all = h.trade ??= {}, b = all[who] ??= { day, had: [], back: [] }; if (b.day !== day) { b.day = day; b.had = []; b.back = []; } return b; };
@@ -14,7 +15,7 @@ export const sellPrice = (h, it) => Math.max(1, Math.round((TRADE.sell[it.rar] |
 export function shelf(h, who, day, kinds) {
   const b = book(h, who, day), r = rates(h).buy, rng = dice(day * 97 + who.length * 13 + 5), lvl = Math.max(1, h.lvl || 1), list = [{ id: 'potion', kind: 'potion', name: 'A health potion', price: Math.round(TRADE.potion * r), note: '“It tastes like pond. It works.”' }];
   if (!waiting(h)) for (const [i, rar] of ['common', rng() < .4 ? 'rare' : 'magic'].entries()) { const it = makeWeapon(rng, { rar, kinds, level: Math.max(1, lvl - (i ? 0 : 1)) }); list.push({ id: 'w' + i, kind: 'weapon', it, name: it.name, price: Math.round(TRADE.sell[rar] * TRADE.markup * (1 + TRADE.perLevel * ((it.ilvl || 1) - 1)) * r), gone: b.had.includes('w' + i) }); }
-  if (day % 2) { const id = ['fury', 'bulwark', 'swift', 'tide'][Math.floor(rng() * 4)]; list.push({ id: 's0', kind: 'stone', stone: { stone: id, rank: 1 }, price: Math.round(TRADE.stone * r), gone: b.had.includes('s0') }); }
+  if (day % 2 && !NEW.noStones) { const id = ['fury', 'bulwark', 'swift', 'tide'][Math.floor(rng() * 4)]; list.push({ id: 's0', kind: 'stone', stone: { stone: id, rank: 1 }, price: Math.round(TRADE.stone * r), gone: b.had.includes('s0') }); }
   return list;
 }
 export function buyThing(h, who, day, kinds, id) {

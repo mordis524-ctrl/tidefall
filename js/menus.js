@@ -174,7 +174,7 @@ export function difficulty() {
   if (!tierBox) { tierBox = document.createElement('div'); tierBox.id = 'pTier'; $('pResume').after(tierBox); }
   tierBox.hidden = !d; if (d) drawTiers(tierBox, { ...d, pick: d.pick && (id => { d.pick(id); sfx('uiClick|pickup'); difficulty(); }) });
 }
-export function openPause() { if (current) return; atStall = false; hooks.setPaused(true); const town = hooks.canReturnTown(); $('pTown').hidden = !town || NEW.evershore; $('pStone').hidden = town; $('pMaster').hidden = town; difficulty(); stories?.refresh(); show('pause'); }   // STONES + LOOKS: Stonecutter and Class Master in town only
+export function openPause() { if (current) return; atStall = false; hooks.setPaused(true); const town = hooks.canReturnTown(); $('pTown').hidden = !town || NEW.evershore; $('pStone').hidden = town || NEW.noStones; $('pMaster').hidden = town; difficulty(); stories?.refresh(); show('pause'); }   // STONES + LOOKS: Stonecutter and Class Master in town only
 // LOOKS: the Class Master (walk up to them in town, or Pause -> Class Master in town).
 export function openClassMaster() { if (current) return; hooks.setPaused(true); show('classMaster'); hooks.classMaster(); }
 // SHOPS: click the blacksmith or the Gambler in town.

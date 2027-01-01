@@ -31,7 +31,7 @@ export const START_ROOM=(()=>{const v=PARAMS.get('room');if(ZONE.map)return ZONE
 export function runTreasure(L,x,z){const [g0,g1]=L.gold||[60,90],n=L.coins||10,foe=G.runFoe||{level:enemyLevel(st.lvl,ZONE.id),tier:TIER()},total=chestGold(R(g0,g1),foe.level,foe.tier,G.wave);   // SCALING: was x(1 + room x 10%) only
   for(let i=0;i<n;i++){const a=i/n*6.283,d=R(.5,1.7);dropGold(x+Math.cos(a)*d,z+Math.sin(a)*d,Math.max(1,Math.round(total/n)));}
   for(let i=0;i<(L.potions||0);i++)dropPotion(x+R(-1.4,1.4),z+R(.9,1.6));
-  if(G.hero)for(let i=0;i<(L.stones||0);i++){const t=rollTidestone(rng,{source:'elite'});giveStone(G.hero,t);setTimeout(()=>{sfx('lootRare');toast('+ '+stoneName(t.stone,t.rank));},700+i*1000);}
+  if(G.hero&&!NEW.noStones)for(let i=0;i<(L.stones||0);i++){const t=rollTidestone(rng,{source:'elite'});giveStone(G.hero,t);setTimeout(()=>{sfx('lootRare');toast('+ '+stoneName(t.stone,t.rank));},700+i*1000);}
   G.saveSoon=true;}
 // ELITE ROOM: an enemy spawned in a run's elite room is a little softer than the same enemy elsewhere (numbers in js/data/runs.js).
 export function soften(e){const m=NEW.demo?DEMO_ELITES[e.elite||e.rare?'elite':'normal']/* DEMO: a first-time player's first champions */:ELITE_ROOM[e.elite||e.rare?'elite':'normal'];

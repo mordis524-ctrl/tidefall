@@ -5,7 +5,7 @@
 import { STONES, STONE_ORDER, MAX_RANK, COMBINE_COUNT, REPEAT, SONG, LIMITS, stoneKey, parseKey, stoneValue } from '../data/tidestones.js';
 import { STONEWORDS } from '../data/stonewords.js';
 import { SOCKETS } from '../data/items.js';
-import { NEW } from '../data/newLooks.js';   // noStonewords
+import { NEW } from '../data/newLooks.js';   // noStones, noStonewords
 
 export function ensureStones(h) {
   h.stones ??= {}; h.stones.pouch ??= {}; h.stones.words ??= [];
@@ -26,6 +26,8 @@ export function giveStone(h, s, n = 1) {
   if (!parseKey(key)) return null;
   const p = ensureStones(h).pouch; p[key] = (p[key] || 0) + n; return key;
 }
+// A NEW stone for the hero: from a drop, a chest, a boss or a shop. Null while stones are out of the game. (giveStone also moves the ones he has, so it always works.)
+export const dropStone = (h, s) => NEW.noStones ? null : giveStone(h, s);
 export function takeStone(h, key, n = 1) {
   const p = ensureStones(h).pouch; if ((p[key] || 0) < n) return false;
   p[key] -= n; if (!p[key]) delete p[key]; return true;
@@ -95,6 +97,7 @@ export function takeOffer(h, key) { const o = ensureStones(h).offer; if (!o?.inc
 export function stoneStats(weapon) {
   const t = { hp: 0, def: 0, ms: 0, crit: 0, cdr: 0, gold: 0, heal: 0, ember: 0, frost: 0, storm: 0, stormJumps: 0, venom: 0, leech: 0 };
   // the best of a kind first, every further one counts less (REPEAT)
+  if (NEW.noStones) return t;
   const list = (weapon?.stones || []).map(parseKey).filter(Boolean).sort((a, b) => b.rank - a.rank), seen = {};
   for (const s of list) {
     const d = STONES[s.id], n = seen[s.id] = (seen[s.id] || 0) + 1, v = stoneValue(s.id, s.rank) * (REPEAT[n - 1] ?? REPEAT.at(-1));

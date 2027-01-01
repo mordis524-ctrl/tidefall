@@ -13,6 +13,7 @@ import {createChest,sparks} from './chestStage.js';
 import {stonePicture,goldPicture} from './stones/stoneArt.js';
 import {stoneText} from './data/tidestones.js';
 import {createCardStage} from './items3d/cardStage.js';   // 3D CARDS: the real item floats out of the turned card (switch: js/data/itemShow.js)
+import { NEW } from './data/newLooks.js';   // noStones
 // Treasure cards: weapons, Tidestones (it.stone), eggs (it.egg) and the gold card (it.goldCard).
 const art=it=>it.stone?stonePicture(it):it.goldCard?goldPicture():picture(it);
 
@@ -75,7 +76,7 @@ export function openTreasure(h,bag,town){
     else if(it.goldCard)line('p','Added to your purse');
     else if(it.stone){line('p',stoneText(it.stone,it.rank));line('em','Tidestone · in your stone pouch (Bag)');}
     else{if(it.ilvl)line('p','Item level '+it.ilvl);/* SCALING: item level */for(const [k,v] of Object.entries(it.stats))line('p',STAT[k].f(v)+' '+STAT[k].n);}
-    if(it.slot==='weapon'&&it.sockets)line('p',it.sockets+' socket'+(it.sockets>1?'s':'')+(it.powerName?'. '+it.powerName+': '+it.powerText:''));
+    if(it.slot==='weapon'&&NEW.noStones){if(it.powerName)line('p',it.powerName+': '+it.powerText);}else if(it.slot==='weapon'&&it.sockets)line('p',it.sockets+' socket'+(it.sockets>1?'s':'')+(it.powerName?'. '+it.powerName+': '+it.powerText:''));
     for(const m of it.marks||[])line('p',(m.deep?'Deep ':'')+markName(m,keyLabel)+': '+markText(m,keyLabel));   // TIDEMARKS
     if(it.flavor)line('em',it.flavor);
   }

@@ -55,7 +55,7 @@ Halfstorm in one piece, with a real saved hero: pier and opening, the island, th
 ## His answers (Dec 31, 7:13 to 7:30 pm), all built
 - **Tess's sword is ON in the demo,** lines as they are (`tessSword` in ASKED). Before: `&old=tessSword`.
 - **Three memories in the whole demo, all in the Keep** (`memories`, on in the demo, built by the memories chat: docs/MEMORIES.md). "Just so people can look at them. We don't want to give people power before we ever even start anything." Don't add more.
-- **Stonewords are out of the whole game** (`noStonewords`). Single Tidestones stay.
+- **Tidestones and stonewords are out of the whole game for now** (8:21 pm): docs/NO_STONES.md.
 - **Brasscap is level 8, Mistralune level 25:** far too strong for the demo on purpose, a boss to come back for. Name, level and the red skull are readable from 55 m, and he never starts a fight.
 - **Wendell** is a fisherman in the demo and says so (js/data/town/hoist.js `ALONE`). **Arlo** says why the little boat isn't enough, nobody talks about "one boot".
 - **Nell** has four lines when he calls too early.

@@ -9,12 +9,13 @@ import {picture} from '../itemArt.js';
 import {stonePicture} from '../stones/stoneArt.js';
 import {buy,goodsOf,had} from './stallRules.js';   // LAND
 import {breakDown,spares,scrapFor,raise,raisePrice,deedOf,wake,canMove,movePower,deal,pick} from './smithRules.js';
+import { NEW } from '../data/newLooks.js';   // noStones
 
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;};
 const button=(text,act,cls='cut',off=false)=>{const b=el('button',cls,text);b.type='button';b.disabled=off;b.onclick=act;return b;};
 let chosen=null,target=null,mode='raise';
 // a weapon's sockets as a row of their own, so nothing lies over its picture
-function sockets(it){const row=el('div','shopSockets');for(let i=0;i<(it.sockets||0);i++){const s=it.stones?.[i]&&parseKey(it.stones[i]),d=el('i',s?'on':'');if(s)d.style.setProperty('--g',STONES[s.id]?.color||'#ffe08a');row.append(d);}row.setAttribute('aria-label',`${it.sockets||0} sockets`);return row;}
+function sockets(it){const row=el('div','shopSockets');if(NEW.noStones){row.hidden=true;return row;}for(let i=0;i<(it.sockets||0);i++){const s=it.stones?.[i]&&parseKey(it.stones[i]),d=el('i',s?'on':'');if(s)d.style.setProperty('--g',STONES[s.id]?.color||'#ffe08a');row.append(d);}row.setAttribute('aria-label',`${it.sockets||0} sockets`);return row;}
 // one job at the anvil: what it is and what it costs on top, its buttons always in the same line under it
 function job(title,text,buttons,cls=''){const row=el('div','smithRow '+cls),line=el('p','');line.append(el('b','',title),' ',el('span','',text));row.append(line);const b=buttons.filter(Boolean);if(b.length){const k=el('div','smithKeys');k.append(...b);row.append(k);}return row;}
 function tile(it,ctx,{on,act}={}){
@@ -32,7 +33,7 @@ export function renderSmith(box,ctx){
   right.append(el('h3','','Your weapons'));const grid=el('div','smithGrid');right.append(grid);
   for(const it of all)grid.append(tile(it,ctx,{on:it===chosen||it===target,act(){if(mode==='move'&&chosen&&it!==chosen&&canMove(chosen,it))target=it;else{chosen=it;target=null;mode='raise';}ctx.sfx('loot');again();}}));
   const plain=spares(h),worth=plain.reduce((a,it)=>a+scrapFor(it),0);
-  right.append(button(plain.length?`Break down all white and blue: ${worth} scrap`:'No white or blue ones to break',()=>{const r=breakDown(h,plain);ctx.sfx('smithBreak');ctx.toast(`${r.n} weapons became ${r.scrap} scrap. Their stones are in your pouch`);done();},'cut wide',!plain.length));
+  right.append(button(plain.length?`Break down all white and blue: ${worth} scrap`:'No white or blue ones to break',()=>{const r=breakDown(h,plain);ctx.sfx('smithBreak');ctx.toast(`${r.n} weapons became ${r.scrap} scrap${NEW.noStones?'':'. Their stones are in your pouch'}`);done();},'cut wide',!plain.length));
   if(!chosen){left.append(el('p','','Bring me a weapon first.'));return;}
   // the anvil
   const c=RAR[chosen.rar].c,plate=el('div','anvil');plate.style.setProperty('--glint',c);plate.append(picture(chosen));const top=el('div','smithTop'),about=el('div','');top.append(plate,about);left.append(top);
@@ -57,7 +58,7 @@ export function renderSmith(box,ctx){
   // break this one, keep this one
   if(chosen!==worn){
     const go=()=>{const it=chosen;chosen=null;const r=breakDown(h,[it]);ctx.sfx('smithBreak');ctx.toast(`${it.name} became ${r.scrap} scrap`);done();};
-    acts.append(job('Break down',chosen.kept?'You asked me to leave this one alone.':`Gives ${scrapFor(chosen)} scrap. Its stones go to your pouch.`,[button(chosen.kept?'Let go of it':'Keep it safe',()=>{chosen.kept=!chosen.kept;done();}),
+    acts.append(job('Break down',chosen.kept?'You asked me to leave this one alone.':`Gives ${scrapFor(chosen)} scrap.${NEW.noStones?'':' Its stones go to your pouch.'}`,[button(chosen.kept?'Let go of it':'Keep it safe',()=>{chosen.kept=!chosen.kept;done();}),
       !chosen.kept&&(chosen.power?holdButton('Hold to break it',false,go):button('Break it',go))]));}
 }
 // LAND: a market stall. The thing he looks at lies on the plate, the counter is on the right: the same window as at the smith's.
@@ -86,7 +87,7 @@ export function renderGambler(box,ctx){
   const felt=el('div','felt');box.append(felt);
   if(!table){
     const g=el('div','offers');
-    for(const [what,title,line] of [['weapon','A weapon','Of your kind, at your level.'],['stone','A Tidestone','Any of them, now and then a high rank.']]){const cost=GAMBLER.costBySlot[what],o=el('div','offer');
+    for(const [what,title,line] of [['weapon','A weapon','Of your kind, at your level.'],['stone','A Tidestone','Any of them, now and then a high rank.']].slice(0,NEW.noStones?1:2)){const cost=GAMBLER.costBySlot[what],o=el('div','offer');
       o.append(el('b','',title),el('span','',line),button(`Deal three: ${cost} Sigils`,()=>{const r=deal(h,what,ctx.rng,{kinds:ctx.kinds});if (r.error) { ctx.sfx('uiNo|'); return ctx.toast(r.error); }ctx.sfx('cardDeal');ctx.changed();again();},'cut go',have<cost));g.append(o);}
     const deck=el('div','deck');deck.setAttribute('aria-hidden','true');for(let i=0;i<3;i++){const c=el('div','back');c.innerHTML=BACK;deck.append(c);}
     felt.append(deck,g,el('p','smithLine','You pick one card, then you see all three.'));return;

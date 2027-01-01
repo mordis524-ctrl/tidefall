@@ -1,3 +1,4 @@
+import { NEW } from './newLooks.js';   // noStones
 // WHO KEEPS A SHOP IN A LAND, and what lies on the counter. The window is the one shop window of the game (js/smith/shopUi.js, css/shops.css):
 // a land brings a face, a greeting and goods, never a window. Who they are: js/data/people/. Rules: js/smith/stallRules.js.
 //   opens = 'smith' | 'gambler' | 'stones'   the same services as in town: same rules, same prices, nothing better
@@ -22,7 +23,7 @@ export const STALLS = {
     'Put it down here! Gently. Little Paul doesn’t mind, but Winifred’s asleep.',
     'You’ve been hitting things with this. GOOD. Let’s have a look at it!',
     'I did hooks all morning. Give me something with an edge on it, please.'] },
-  marl: { opens: 'stones', when: done('redmoon.knot'), ask: 'Can you look at my stones?', back: 'Back to the market', hello: [
+  marl: { opens: 'stones', when: NEW.noStones ? { done: 'never' } : done('redmoon.knot'), ask: 'Can you look at my stones?', back: 'Back to the market', hello: [
     'Stones on the table. Don’t talk over them.'] },
   merry: { opens: 'gambler', ask: 'Deal me three.', back: 'Not tonight', hello: [
     'Same three cards as always. I carried them up all those stairs, so be nice to them.',

@@ -27,7 +27,7 @@ function row(k, it, eq, compare) {
 const others = (it, eq) => [...new Set([...Object.keys(it.stats || {}), ...Object.keys(eq?.stats || {})])].filter(k => STAT[k] && k !== 'dmg' && k !== 'as');
 
 export function itemCard(it, eq, { compare, hands, sockets, marks, word, how }) {
-  const R = RAR[it.rar] || RAR.common, ds = compare ? (it.sockets || 0) - (eq?.sockets || 0) : 0;
+  const R = RAR[it.rar] || RAR.common, ds = compare && !NEW.noStones ? (it.sockets || 0) - (eq?.sockets || 0) : 0;
   return `<div class="n" style="color:${R.c}">${esc(it.name)}</div><div class="t"${STILL ? ` style="color:${R.c}"` : ''}>${[R.n + ' ' + (SLOTS[it.slot]?.n || 'Item').toLowerCase(), hands?.toLowerCase(), it.ilvl ? 'item level ' + it.ilvl : ''].filter(Boolean).join(', ')}</div>`
     + `<div class="nbNums">${row('dmg', it, eq, compare)}${row('as', it, eq, compare)}${others(it, compare ? eq : null).map(k => row(k, it, eq, compare)).join('')}</div>`
     + (it.powerName ? `<div class="pw orange">${icon('star')}<b>${esc(it.powerName)}</b> ${esc(it.powerText)}</div>` : '') + marks + word

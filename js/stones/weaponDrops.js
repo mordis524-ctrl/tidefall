@@ -7,6 +7,7 @@ import { BOSS_TABLES, BOSS_COLORS, BETTER, ORANGE_RULE, LAND_ORANGES, LAND_RULE 
 import { FIRST_SWORDS } from '../data/firstSwords.js';
 import { rollTidestone } from '../data/tidestones.js';
 import { fitSockets } from './stoneRules.js';
+import { NEW } from '../data/newLooks.js';   // noStones
 
 const pick = (rng, a) => a[Math.floor(rng() * a.length)];
 export function rollRarity(rng, legendary = .02) {
@@ -52,7 +53,7 @@ export function bossLoot(rng, { kinds, level, run, boss, book = {} }) {
   for (const o of table.oranges) {
     if (gear.length < 2 && rng() < o.chance) { gear.push(namedWeapon(o.id, level, rng)); book.dry[o.id] = 0; } else book.dry[o.id] = (book.dry[o.id] || 0) + 1;
   }
-  return { gear, stones: [0, 1].map(() => rollTidestone(rng, { source: 'boss' })) };
+  return { gear, stones: NEW.noStones ? [] : [0, 1].map(() => rollTidestone(rng, { source: 'boss' })) };
 }
 // One of a land's own weapons after a win over its boss (js/data/oranges.js LAND_ORANGES). book = hero.loot[boss]: how long it has stayed away.
 export function landOrange(land, boss, { kinds, level, book = {}, sure = false, rng = Math.random }) {

@@ -36,11 +36,11 @@ import { draggable, dropSpot } from '../ui/drag.js';   // DRAG (owner, Dec 20): 
 
 const $ = id => document.getElementById(id);
 const HINTS = {
-  bag: 'Click a weapon to see it. Drag it onto your weapon (or double-click) to equip it; your stones move with you. Right-click to drop it.',
-  glassBag: 'Drag a weapon or a stone onto your weapon, or double-click it. Right-click drops a weapon.',
+  bag: 'Click a weapon to see it. Drag it onto your weapon (or double-click) to equip it' + (NEW.noStones ? '' : '; your stones move with you') + '. Right-click to drop it.',
+  glassBag: 'Drag a weapon ' + (NEW.noStones ? '' : 'or a stone ') + 'onto your weapon, or double-click it. Right-click drops a weapon.',
   stones: 'Drag a stone onto a socket (or double-click it). Drag a set stone back here to take it out.',
   words: 'Stones set in the right order wake a stoneword. Found ones are written here.',
-  stats: 'Class = your class and level · Stones = Tidestones in your weapon · Souls = your Soul Altar',
+  stats: 'Class = your class and level' + (NEW.noStones ? '' : ' · Stones = Tidestones in your weapon') + ' · Souls = your Soul Altar',
 };
 
 export function createBag(deps) {
@@ -71,7 +71,7 @@ export function createBag(deps) {
   }
   const statRows = it => Object.entries(it.stats || {}).filter(([k]) => STAT[k]).map(([k, v], i) => `<div class="${i ? 'a' : 's'}">${STAT[k].f(v)} ${STAT[k].n}</div>`).join('');
   function socketsLine(it) {
-    if (!it.sockets) return ''; if (STILL) return socketRings(it);
+    if (NEW.noStones || !it.sockets) return ''; if (STILL) return socketRings(it);
     const gems = Array.from({ length: it.sockets }, (_, i) => { const k = it.stones?.[i]; return k ? icon('gem', { color: STONES[parseKey(k)?.id]?.color }) : icon('gemEmpty'); }).join('');
     return `<div class="sk"><span class="gems">${gems}</span> ${it.sockets} socket${it.sockets > 1 ? 's' : ''}</div>`;
   }
@@ -102,7 +102,7 @@ export function createBag(deps) {
       const keys = new Set([...Object.keys(it.stats || {}), ...Object.keys(eq?.stats || {})]); let rows = '';
       for (const k of keys) { if (!STAT[k]) continue; const d = (it.stats?.[k] || 0) - (eq?.stats?.[k] || 0); if (Math.abs(d) < 1e-6) continue; const v = Math.round(Math.abs(d) * 100) / 100;
         rows += `<div class="${d > 0 ? 'up' : 'dn'}">${icon(d > 0 ? 'up' : 'down')} ${STAT[k].f(v).replace(/^[+−]/, '')} ${STAT[k].n}</div>`; }
-      const ds = (it.sockets || 0) - (eq?.sockets || 0); if (ds) rows += `<div class="${ds > 0 ? 'up' : 'dn'}">${icon(ds > 0 ? 'up' : 'down')} ${Math.abs(ds)} socket${Math.abs(ds) > 1 ? 's' : ''}</div>`;
+      const ds = NEW.noStones ? 0 : (it.sockets || 0) - (eq?.sockets || 0); if (ds) rows += `<div class="${ds > 0 ? 'up' : 'dn'}">${icon(ds > 0 ? 'up' : 'down')} ${Math.abs(ds)} socket${Math.abs(ds) > 1 ? 's' : ''}</div>`;
       h += `<hr><div class="t">${eq ? (left?.picking ? 'Compared to your left hand' : 'Compared to your weapon') : 'You have no weapon equipped'}</div>${rows}`;
     }
     if (cmp && canDual(deps.hero()) && fitsLeft(it) && st.inv.includes(it) && !left?.picking) h += `<div class="t">Double-click: right hand. Shift + double-click: left hand.</div>`;   // DUAL
@@ -133,7 +133,7 @@ export function createBag(deps) {
   function unequip() {
     if (st.inv.length >= TREASURE.bagSize) { deps.toast('Bag is full'); return; }
     const had = st.eq.weapon?.stones?.some(Boolean); const p = unequipWeapon(deps.hero(), st.eq); if (!p) return;
-    st.eq = p.eq; st.inv.push(...p.out); if (had && !p.kept) deps.toast('Your Tidestones went to your pouch');
+    st.eq = p.eq; st.inv.push(...p.out); if (had && !p.kept && !NEW.noStones) deps.toast('Your Tidestones went to your pouch');
     hideTip(); changed();
   }
   // DUAL: the left hand in the weapon card: click it and pick a weapon, or drag one onto it
@@ -155,7 +155,7 @@ export function createBag(deps) {
   function slotBtn(it) {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'slot' + (it ? '' : ' empty');
     if (it) { b.dataset.rarity = it.rar; b.append(picture(it)); const c = RAR[it.rar]?.c || '#fff'; b.style.setProperty('--glint', c); b.style.borderColor = c; b.style.boxShadow = `inset 0 0 14px ${c}66`; b.setAttribute('aria-label', it.name);
-      if (it.sockets) b.setAttribute('aria-label', `${it.name}, ${(it.stones || []).filter(Boolean).length} of ${it.sockets} sockets filled`);   // the dots themselves come with picture() (js/itemArt.js)
+      if (NEW.noStones) b.setAttribute('aria-label', it.name); else if (it.sockets) b.setAttribute('aria-label', `${it.name}, ${(it.stones || []).filter(Boolean).length} of ${it.sockets} sockets filled`);   // the dots themselves come with picture() (js/itemArt.js)
     }
     return b;
   }
@@ -169,11 +169,11 @@ export function createBag(deps) {
     // page 2: stats (two columns), then the open tab
     if (stats) { stats.preview(null); stats.totals($('stats')); }   // STATS: totals from the real recalc (js/stats/statsPanel.js)
     for (const b of document.querySelectorAll('#packTabs button')) b.setAttribute('aria-pressed', b.dataset.tab === tab);
-    for (const p of document.querySelectorAll('#inv .tabPage')) p.hidden = p.dataset.tab !== tab && !(GLASS && tab === 'bag' && p.dataset.tab === 'stones');
+    for (const p of document.querySelectorAll('#inv .tabPage')) p.hidden = p.dataset.tab !== tab && !(!NEW.noStones && GLASS && tab === 'bag' && p.dataset.tab === 'stones');
     $('inv').dataset.page = tab; if (GLASS) { drawWho(hero, st); if (tab === 'bag' && hero) renderPouch($('pouch'), ctx); }
     $('invHint').textContent = left?.picking && tab === 'bag' ? DUAL.words.pick : FULL && (tab === 'bag' || tab === 'stones') ? (padKeys() ? BAG_WORDS.hintPad : tab === 'bag' ? STILL ? BAG_WORDS.hintStill : BAG_WORDS.hint : BAG_WORDS.stones) : GLASS && tab === 'bag' ? HINTS.glassBag : HINTS[tab].replaceAll(' · ', GLASS ? ', ' : ' · ');
     const n = hero?.stones ? Object.values(hero.stones.pouch).reduce((a, b) => a + b, 0) : 0;
-    document.querySelector('#packTabs [data-tab=stones]').textContent = 'Tidestones' + (n ? (GLASS ? ' ' : ' · ') + n : '');
+    if (!NEW.noStones) document.querySelector('#packTabs [data-tab=stones]').textContent = 'Tidestones' + (n ? (GLASS ? ' ' : ' · ') + n : '');
     if (tab === 'bag') {
       const bag = $('bag'), top = bag.scrollTop; bag.innerHTML = ''; dropSpot(bag, ['worn', 'wornLeft']); left?.mark(bag); if (STILL && st.eq.weapon) { const w = st.eq.weapon, b = inHandCell(slotBtn(w), e => showTip(w, e, false), hideTip); bag.append(b); draggable(b, { kind: 'worn', picture: () => picture(w), onStart: hideTip, onDrop: spot => { if (spot?.classList.contains('lhand')) left?.swap(); else if (spot) unequip(); } }); }   // DRAG: the worn weapon dropped on the Bag comes off
       for (let i = 0; i < TREASURE.bagSize; i++) {
@@ -200,9 +200,9 @@ export function createBag(deps) {
     if (STILL && tip.style.display !== 'block') calm(view, st.eq.weapon);
   }
   if (GLASS) $('pouch').addEventListener('wheel', e => { if (tab !== 'bag') return; e.preventDefault(); $('pouch').scrollLeft += e.deltaY || e.deltaX; }, { passive: false });   // one row of stones: the wheel moves along it
-  if (NEW.noStonewords) { document.querySelector('#packTabs [data-tab=words]')?.remove(); $('packTabs').classList.add('two'); }          // no book of stonewords any more
+  if (NEW.noStonewords) { document.querySelector('#packTabs [data-tab=words]')?.remove(); $('packTabs').classList.add('two'); } if (NEW.noStones) document.querySelector('#packTabs [data-tab=stones]')?.remove();          // no book of stonewords any more
   for (const b of document.querySelectorAll('#packTabs button')) b.addEventListener('click', () => { tab = b.dataset.tab; hideTip(); render(); });
-  dropSpot(document.querySelector('#packTabs [data-tab=bag]'), ['worn', 'wornLeft']); dropSpot(document.querySelector('#packTabs [data-tab=stones]'), ['setStone']);   // DRAG: the tab names take drops too
+  dropSpot(document.querySelector('#packTabs [data-tab=bag]'), ['worn', 'wornLeft']); if (!NEW.noStones) dropSpot(document.querySelector('#packTabs [data-tab=stones]'), ['setStone']);   // DRAG: the tab names take drops too
 
   const api = { render, showTip, hideTip, close3d: view.rest, view, settleGear, fresh, ctx, setTab(t) { tab = t; } };
   setupStill(); loadAhead(view, st, deps.hero); const more = setup(api); if (more) { const was = api.render; api.render = render = () => { was(); more(); }; }   // SCREENS

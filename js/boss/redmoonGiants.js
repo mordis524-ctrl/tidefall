@@ -10,12 +10,13 @@ import * as T from 'three';
 import { MODELS, needModel, spawnModel } from '../models.js';
 import { redmoonGiants as LIST, giantRewards, GIANT_MODELS } from '../data/land/redmoonGiants.js';
 import { collide, walkable } from '../world.js';
-import { giveStone } from '../stones/stoneRules.js';
+import { dropStone } from '../stones/stoneRules.js';
 import { stoneName } from '../data/tidestones.js';
 import { bareFoe, pick } from './giantKit.js';
 import { createLonglegs } from './longlegsArch.js';
 import { createVinegar } from './oldVinegar.js';
 import { createShepherd } from './shepherd.js';
+import { NEW } from '../data/newLooks.js';   // noStones
 
 const BRAINS = { longlegs: createLonglegs, vinegar: createVinegar, shepherd: createShepherd };
 for (const [k, m] of Object.entries(GIANT_MODELS)) MODELS['giant_' + k] ??= { url: m.url, height: m.height, alias: {} };
@@ -39,8 +40,8 @@ export function redmoonGiants(land, { only = null, at = null, list = LIST, brain
   function drop(spec) { const G = live.get(spec); if (!G) return; G.dispose(); G.e.dead = 1; const i = env.enemies.indexOf(G.e); if (i >= 0) env.enemies.splice(i, 1); G.g.removeFromParent(); live.delete(spec); }
   function reward(spec, e, G) {
     const h = env.hero(), { x, z } = e.g.position, first = !wins(spec), R = first ? rewards.first : rewards.again, rank = first ? spec.rank : Math.max(1, spec.rank - 1), [dx, dz] = G.at(5, 5); if (!h) return;
-    (h.worldBosses ??= {})[spec.id] = wins(spec) + 1; giveStone(h, { stone: spec.stone, rank }); env.paid({ level: spec.level, tier: 'normal' }); env.kill?.(bareFoe(env, spec.base, { name: spec.name, hp: 1, xp: spec.xp, level: spec.level }, 'xp')); env.reward({ gold: R.gold, potions: R.potions, stones: R.stones, weapon: null, soul: false }, dx, dz);
-    const w = pick(R.weapon, Math.random()); if (w) env.weapon(w, spec.level, dx + 1.6, dz + 1); env.landWeapon?.(id, spec.id, spec.level, dx - 1.6, dz + 1); env.save(); env.sfx('victory'); env.toast('Added to pouch · ' + stoneName(spec.stone, rank));
+    (h.worldBosses ??= {})[spec.id] = wins(spec) + 1; dropStone(h, { stone: spec.stone, rank }); env.paid({ level: spec.level, tier: 'normal' }); env.kill?.(bareFoe(env, spec.base, { name: spec.name, hp: 1, xp: spec.xp, level: spec.level }, 'xp')); env.reward({ gold: R.gold, potions: R.potions, stones: R.stones, weapon: null, soul: false }, dx, dz);
+    const w = pick(R.weapon, Math.random()); if (w) env.weapon(w, spec.level, dx + 1.6, dz + 1); env.landWeapon?.(id, spec.id, spec.level, dx - 1.6, dz + 1); env.save(); env.sfx('victory'); if (!NEW.noStones) env.toast('Added to pouch · ' + stoneName(spec.stone, rank));
   }
   function update(dt) {
     for (const spec of specs) {

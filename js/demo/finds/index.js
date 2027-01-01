@@ -63,7 +63,7 @@ export function createFinds(kit){
   function give(site){
     const h=kit.hero(),{x,z}=player.position;let got=site.got||'';
     if(site.egg){const fresh=h&&!owns(h,site.egg);if(fresh)petState(h).eggs.push(site.egg);else{kit.reward({gold:[20,30],coins:5,stones:1},x,z);got=site.gotElse||'';}}
-    if(site.dye){const fresh=h&&unlockDye(h,site.dye);if(fresh)got='New dye: '+DYES[site.dye].name;else{kit.reward({gold:[20,30],coins:5,stones:1},x,z);got='A Tidestone';}}
+    if(site.dye){const fresh=h&&unlockDye(h,site.dye);if(fresh)got='New dye: '+DYES[site.dye].name;else{kit.reward({gold:[20,30],coins:5,stones:1},x,z);got=NEW.noStones?'Some coins':'A Tidestone';}}
     if(site.weapon)kit.weapon(site.weapon,Math.max(1,st.lvl),x+(site.weaponAt?.[0]??0),z+(site.weaponAt?.[1]??1.4));
     kit.save();return got;
   }

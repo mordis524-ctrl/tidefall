@@ -12,6 +12,7 @@ import { stoneStats } from '../stones/stoneRules.js';
 import { GLASS } from '../hud/glassTide.js';
 import { statCell } from '../hud/glassBag.js';
 import { icon } from '../ui/icons.js';   // ICONS: up/down change arrows
+import { NEW } from '../data/newLooks.js';   // noStones
 
 const CRIT_MULT = 1.8;   // fallback only: the real crit multiplier is st.critMul (class, js/data/classStats.js)
 const SOURCES = [['cls', 'Class', 'Your class and level'], ['weapon', 'Weapon', 'The weapon itself'], ['stones', 'Stones', 'Tidestones set in your weapon'],
@@ -44,7 +45,7 @@ function breakdown(info, g = null) {
     { key: 'hp', label: 'Health', kind: 'num', parts: { cls: b.maxHp, stones: g.hp, souls: fromSouls('hp') }, total: st.maxHp + diff('hp') },
     { key: 'as', label: 'Attack speed', kind: 'pct', sign: true, parts: { cls: b.as, weapon: g.as }, total: (st.as ?? gb.as ?? 0) + diff('as'), note: 'Faster basic attacks' },
     { key: 'def', label: 'Defense', kind: 'pct', parts: { cls: dr, stones: g.def }, total: 1 - (1 - dr) * (1 - (g.def || 0)),
-      note: 'Less damage taken (class armor and Bulwark stones)' },
+      note: 'Less damage taken (class armor' + (NEW.noStones ? ')' : ' and Bulwark stones)') },
     { key: 'crit', label: 'Crit chance', kind: 'pct', parts: { cls: b.crit, stones: g.crit, souls: fromSouls('crit'), pet: pet('critChance') },
       total: st.crit + diff('crit') + pet('critChance') },
     { key: 'critDmg', label: 'Crit damage', kind: 'pct', parts: { cls: critMul }, total: critMul, note: 'A crit hit deals this much' },
@@ -85,7 +86,7 @@ export function createStatsPanel(info) {
 
   function table(el) {
     const i = info(); if (!i.hero) { el.innerHTML = ''; return; }
-    const rows = breakdown(i), cols = SOURCES.filter(([k]) => k !== 'pet' || rows.some(r => 'pet' in r.parts));   // Pet column only with a pet bonus
+    const rows = breakdown(i), cols = SOURCES.filter(([k]) => (k !== 'stones' || !NEW.noStones) && (k !== 'pet' || rows.some(r => 'pet' in r.parts)));   // Pet column only with a pet bonus
     const head = cols.map(([k, n, t]) => `<th scope="col" title="${t}">${n}</th>`).join('');
     const body = rows.map(r => `<tr${r.total || r.key === 'as' || r.key === 'ms' ? '' : ' class="zero"'}><th scope="row" title="${esc(r.note || '')}">${r.label}</th>${
       cols.map(([k]) => k in r.parts ? `<td>${show(r, r.parts[k], k !== 'cls' || r.sign)}</td>` : '<td class="none">·</td>').join('')

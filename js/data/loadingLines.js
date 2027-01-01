@@ -7,7 +7,7 @@ export const LOADING_LINES = [
   '{S} dodges. Works on anchors, arrows and small talk.',
   'Scroll the mouse wheel to zoom. Skeletons look cuter from far away.',
   'Press M for the map. Asking the crabs for directions has never worked.',
-  'Drag a new weapon onto your old one to swap them. Your stones move along with you.',
+  'Drag a new weapon onto your old one to swap them.',
   'Forgot to open the boss’s chest? Take the portal home and the loot comes along.',
   'Is everything too big or too small? Settings has three sizes.',
   'You can move with the mouse or with WASD. Pick one in Settings. Change your mind as often as you like.',
