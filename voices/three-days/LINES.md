@@ -1,5 +1,5 @@
 # The three days on Nolan's island: recorded voice lines (Jan 1, 2027)
-**State: the plain lines are recorded, one take each, sent to the owner to listen to, his verdict is open.** Not in the game yet. The words come from the approved scenes in the private story document.
+**State: the plain lines are recorded, one take each. The owner listened to all of them on Jan 1, 2027, 3:06 pm and had nothing to redo.** The two thank-yous of scene 5 are never heard together: `_promise` follows "I promise", `_try` follows "I'll try". Not in the game yet. The words come from the approved scenes in the private story document.
 - **Voices (all eleven_v4):** Nolan = Jerry B. `NPVegEkwslClHaSZqnyS`, Minnow = Harper 2.0 `QLAlOeRuLwKX0skeTR7R`, Wendell = Mountain Man `Q4oILuo4P8VeXtE6FMLI`. ElevenLabs flow `6n3gm3BPqzqo0QRxidbP`, each node has the name of its file.
 - **game/** = use these: trimmed, all at one loudness, two short ones cut out of a longer recording. **raw/** = as recorded. **words.json** = when each word is spoken, in the seconds of raw/ (for mouths). **reel.py** makes game/ and the listening files again.
 - **Names:** `s3_nolan_4a` = scene 3, Nolan's 4th line, its first part. Parts a and b play as one speech, about 0.45 s apart, no button between them. Already approved: `s3_minnow_1`, `s7_wendell_1`.
