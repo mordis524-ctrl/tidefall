@@ -61,4 +61,5 @@ Always, also when the repo is private: no key ever goes into the repo, the game'
 ## When you finish
 1. Add one entry at the top of `HANDOFF.md`, **at most 1,500 characters**: date, who you are, what changed, what is broken, next step. Details go into docs/handover/.
 2. Keep the notes small: **HANDOFF.md under 40 KB, the message board under 30 KB, this file under 16 KB.** Over that, move the oldest entries, word for word, to the top of `docs/archive/HANDOFF.md` or `docs/archive/BOARD.md`.
-3. Commit with a clear message like "Add health potions and potion button".
+3. **Finished a world, dungeon or town? Put it in photo mode** (the owner, Dec 31): the steps are at the end of `docs/PHOTO.md`. It isn't finished before that.
+4. Commit with a clear message like "Add health potions and potion button".

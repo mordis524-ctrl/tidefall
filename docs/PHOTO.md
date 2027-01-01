@@ -39,3 +39,12 @@ Click somebody: the camera locks on him (drag circles, wheel or W and S closer a
 - **Back** can't run time backward: everything is reset, the same dice are thrown and the attack runs again, unseen and silent, to 1/30 s earlier.
 - **Check:** `node tools/photo/acts.mjs <folder> [zone] [only this name]`, every move of everybody in one land, then the real mouse. About 15 minutes a land. **One browser at a time**, two run out of memory.
 - **Rough:** sounds don't slow down in slow motion. Back takes longer the further a long boss move has run, and dust can fall a little differently. Another enemy can stand between the camera and a small one: circle away. Brasscap has no death to play. Clockmane's clock on the ground stays, it is part of the attack.
+
+## A NEW WORLD IS DONE: put it in photo mode (the owner, Dec 31, 2026)
+Whoever finishes a world does this in the same chat. A dungeon or a town counts too.
+1. **js/data/photo.js, `PLACES`:** its zone id, its name for the jump list, and about 5 to 10 `sights` (`at` = the camera, `to` = what it looks at, heights above the ground, `true: true` = true heights).
+2. **js/photo/link.js:** the switches it needs while it is still off in the game, and a fitting level.
+3. **Camps and bosses** come from the land's own `camps` and `bosses` by themselves. If bosses are missing in the jump list, look at `findPlaces` in js/photo/index.js (Halfstorm's and the Keep's are handed in there).
+4. **Attacks** come by themselves too. A boss built in a new way needs a small actor in js/photo/acts/ (see "New enemies show up by themselves").
+5. **Check:** `node tools/photo/check.mjs <folder> photo <zone>`, then `node tools/photo/acts.mjs <folder> <zone>`.
+6. Put its link `?photo&zone=<zone>` in docs/TEST_LINKS.md.
