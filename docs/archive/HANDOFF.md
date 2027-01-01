@@ -2,6 +2,20 @@
 
 Search this file, never read it whole. Newest on top.
 
+## 2026-12-29 (night) - Claude (Opus 5.6): a basic attack for Brasscap and Mistralune, on main, off (`giantSwings`)
+- **New:** Brasscap swipes with his claws, Mistralune bows and sweeps his antlers over the grass. One or two between big moves, up to three in the second half, half the damage of a big move, a painted warning, then a pause to hit back. Big moves, health and looks are untouched. No Meshy.
+- **Where:** docs/NEWBELLWAKE.md, "Swings". Any other boss of js/boss/valeGiants.js gets one with a `basic` in its data.
+- **Hiccup gone, for everybody:** none of these two bosses' effects was built behind the loading screen (8 came in the first fight). A land hands over what its bosses bring up as `looks` (js/boss/halfstormGiants.js, js/game/warmFight.js). Now 0.
+- **Checked by script:** both fights, both halves: every swing lands where it is painted, walking out works, nobody swings at someone 12 m away, both test links, no errors. With the switch off the blows are the same as before.
+- **Not checked:** a person, a controller, real FPS.
+- **Next:** his test (top of docs/TEST_LINKS.md). On his yes: into `ASKED` in js/data/evershore.js, and line 2 out of "Left before the demo".
+
+## 2026-12-29 (10 pm) - Claude (Opus 5.6): Halfstorm's new name, live (`halfstormCard`, on by the owner's word)
+- **New:** ChatGPT's letters (storm stone above, flowers below) alone over the real land in Halfstorm's opening: assets/art/titles/halfstorm-small.webp, 205 KB. js/data/zoneTitles.js `art` and `skip`. No big painted picture for Halfstorm any more. The one before: `&old=halfstormCard`, its files stay.
+- **Originals:** branch `originals`, ui/halfstorm-title/ (Blender file, letters, two full pictures that aren't used).
+- **Checked:** the opening at 12, 14 and 16 seconds, no errors, tools/check-titles.mjs. **Not checked:** the whole demo by hand.
+- **Next:** his look. Link on top of docs/TEST_LINKS.md.
+
 ## 2026-12-29 (late night) - Claude (Opus 5.6): a natural wave for everybody (live), Nell's green edge only in fights (`calmEdge`, off)
 - **The wave, live:** elbow bent beside him, palm ahead, only forearm and hand rock. js/town/poses.js `wave`. Every villager waves like that now.
 - **For any pose:** `b.aim(bone, child, x, y, z, k)` points a bone somewhere whatever the clip does, `b.palm(bone, hand, k)` turns the palm ahead (js/packs/people.js). `B.arms[6]`, `[7]` = the hands.

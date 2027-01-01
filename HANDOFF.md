@@ -2,6 +2,13 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2026-12-31 (9:15 pm) - Claude: the screen is clean in every boss scene, live in the game and the demo
+- **The owner, 8:37 pm:** the golden circles of the abilities stayed on the screen in a boss's death scene.
+- **Cause:** the "ready" ring said `visibility:visible`, which shows it even on a hidden button. It is `inherit` now (css/readyRing.css), so every scene that hides the buttons hides the rings. **Also found:** Nell's whole panel stayed in the same scenes, and "Memory found" could. Both hide now (css/nellCall.css, css/memories.css), her panel also at the demo's thank-you, in films and on lookouts.
+- **For new signs on the fight screen:** never write `visibility:visible`, and add them to the list in css/bossScene.css.
+- **Checked by script:** new tools/screens/sceneClean.mjs, the Captain and the Tollkeeper, coming and dying, everything back after the Captain, no errors. **Not checked:** other bosses one by one (same rule), a real co-op game.
+- **Next:** his look at it (docs/TEST_LINKS.md, top).
+
 ## 2026-12-31 (9 pm) - Claude (Opus 5.6): no stones in the game for now (`noStones`, ON everywhere)
 - **The owner, 8:21 pm:** no Tidestones and no stonewords, "at least not yet", they make him too strong. Souls are the main thing. docs/NO_STONES.md, with his idea to equip souls instead.
 - **Out:** drops, shops, effects, tab, sockets, Stonecutter, stones column. All code and what a hero owns stay. New places call `dropStone`, never `giveStone`.
@@ -289,18 +296,4 @@
 - **Not checked:** a person, a controller, two players, real FPS; nobody has heard the sounds. tools/bots/bot.js knows only the old fight.
 - **Needs owner review:** five new lines wait for his yes (`ORREN_NEW_WORDS`, `SAID` in js/data/orrenNew.js), until then they are not shown.
 - **Next:** his test (top of docs/TEST_LINKS.md).
-
-## 2026-12-29 (night) - Claude (Opus 5.6): a basic attack for Brasscap and Mistralune, on main, off (`giantSwings`)
-- **New:** Brasscap swipes with his claws, Mistralune bows and sweeps his antlers over the grass. One or two between big moves, up to three in the second half, half the damage of a big move, a painted warning, then a pause to hit back. Big moves, health and looks are untouched. No Meshy.
-- **Where:** docs/NEWBELLWAKE.md, "Swings". Any other boss of js/boss/valeGiants.js gets one with a `basic` in its data.
-- **Hiccup gone, for everybody:** none of these two bosses' effects was built behind the loading screen (8 came in the first fight). A land hands over what its bosses bring up as `looks` (js/boss/halfstormGiants.js, js/game/warmFight.js). Now 0.
-- **Checked by script:** both fights, both halves: every swing lands where it is painted, walking out works, nobody swings at someone 12 m away, both test links, no errors. With the switch off the blows are the same as before.
-- **Not checked:** a person, a controller, real FPS.
-- **Next:** his test (top of docs/TEST_LINKS.md). On his yes: into `ASKED` in js/data/evershore.js, and line 2 out of "Left before the demo".
-
-## 2026-12-29 (10 pm) - Claude (Opus 5.6): Halfstorm's new name, live (`halfstormCard`, on by the owner's word)
-- **New:** ChatGPT's letters (storm stone above, flowers below) alone over the real land in Halfstorm's opening: assets/art/titles/halfstorm-small.webp, 205 KB. js/data/zoneTitles.js `art` and `skip`. No big painted picture for Halfstorm any more. The one before: `&old=halfstormCard`, its files stay.
-- **Originals:** branch `originals`, ui/halfstorm-title/ (Blender file, letters, two full pictures that aren't used).
-- **Checked:** the opening at 12, 14 and 16 seconds, no errors, tools/check-titles.mjs. **Not checked:** the whole demo by hand.
-- **Next:** his look. Link on top of docs/TEST_LINKS.md.
 

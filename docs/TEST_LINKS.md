@@ -3,7 +3,13 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 
 The live game asks for the password first.
 
-## Fixes after his memories test (Dec 31, 8 pm), newest
+## Nothing on the screen in a boss's scenes (Dec 31, 9 pm), newest
+Live in the game and the demo. His words, 8:37 pm: "when you go to the boss death scene, the golden circles of your abilities stayed on screen."
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **Beat the Captain with your abilities ready** | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=6&new=evershore&soulTest&room=6&fps | Is the screen clean when he comes and when he dies, and is everything back right after? | 9 by script and picture | |
+
+## Fixes after his memories test (Dec 31, 8 pm)
 Live in the game and the demo. What was done: docs/NEWKEEP.md "After his memories test".
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|

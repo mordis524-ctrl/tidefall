@@ -1,6 +1,6 @@
 /* THE OUTLINE OF AN ABILITY THAT IS READY (js/ui/readyRing.js), the same on Nolan's and on Nell's. Warm gold on a dark rim: nothing else on the fight screen is that color, so it reads against water, grass and night. em = a share of the button, whatever its size */
 .rdRing.rdRing{position:absolute;inset:0;z-index:2;display:block;pointer-events:none;opacity:0;visibility:hidden;container-type:size}
-.rdRing.rdRing.on{opacity:1;visibility:visible}
+.rdRing.rdRing.on{opacity:1;visibility:inherit}   /* never "visible": that shows the ring on a button that a scene has hidden (the owner, Dec 31, 8:37 pm) */
 .rdRing>i{position:absolute;display:block;border-radius:50%;box-sizing:border-box}
 .rdLine{inset:-10%;border:max(3.5px,8cqw) solid #fff0a3;box-shadow:0 0 0 max(1.5px,2.2cqw) #07122e,inset 0 0 0 max(1px,1.6cqw) #07122e}
 .rdGlow{inset:-10%;box-shadow:0 0 26cqw 12cqw #ffc83dee}
