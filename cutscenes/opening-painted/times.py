@@ -1,7 +1,7 @@
 # all times of the painted opening in one place (seconds of the whole film, 24 pictures a second)
 import numpy as np
 from scipy.interpolate import PchipInterpolator as _P
-FPS=24;LEN=69.15
+FPS=24;LEN=75.5;TITLE=66.0        # here title.py takes over (the camera tilts up)
 # ---- her voice. SPEAK: when her first word starts. The recordings stay exactly as they are (his word, Dec 31: slowing her down gave her "a weird echo"). Only the gaps between the lines change
 SPEAK={1:1.8,2:8.85,3:13.1,4:17.3,5:21.8,6:30.2,7:34.5,8:43.15,9:53.75,10:61.65}
 # ---- the wall has a clock of its own: wall.py was made for the first, faster version (60 s). Left = its time, right = the film's time

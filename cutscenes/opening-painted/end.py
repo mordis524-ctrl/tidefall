@@ -4,12 +4,12 @@ from scipy.interpolate import PchipInterpolator as PC
 from times import *
 D='../opening/parts/'
 def load(n):
-    c=cv2.VideoCapture(D+n);o=[]
+    c=cv2.VideoCapture(n if n[0]=='/' else D+n);o=[]
     while 1:
         ok,f=c.read()
         if not ok: return o
         o.append(f)
-MAP={8:PC([0,3.28,10],[0,3.17,9.9]),9:PC([0,.55,1.05,2.4,4.0,4.9],[0,.62,1.25,3.1,5.25,6.1]),10:PC([0,8.5],[.05,8.45]),11:PC([0,1,7.2,8.45],[0,1.1,8.2,9.2])}   # seconds of the new shot -> seconds of the old one
+MAP={8:PC([0,3.28,10],[0,3.17,9.9]),9:PC([0,.55,1.05,2.4,4.0,4.9],[0,.62,1.25,3.1,5.25,6.1]),10:PC([0,8.5],[.05,8.45]),11:PC([0,1,7.2,8.45,20],[0,1.1,8.2,9.2,20.75])}   # seconds of the new shot -> seconds of the old one
 if __name__=='__main__':
     V={8:load('8_giant.mp4'),9:load('9_ruin.mp4'),10:load('10_ship.mp4'),11:load('11_island.mp4')};ST={8:T8,9:T9,10:T10,11:T11};FD={8:0,9:.5,10:.55,11:.7}
     dis=cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM);yy,xx=np.mgrid[0:720,0:1280].astype(np.float32)
@@ -22,7 +22,7 @@ if __name__=='__main__':
         r=lambda I,F,k:cv2.remap(I,xx+F[...,0]*k,yy+F[...,1]*k,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE).astype(np.float32)
         return r(A,b,u)*(1-u)+r(B,f,1-u)*u
     vw=cv2.VideoWriter('/tmp/w/end.avi',cv2.VideoWriter_fourcc(*'FFV1'),24,(1280,720))
-    for i in range(int(round(T8*24)),int(LEN*24)):
+    for i in range(int(round(T8*24)),int((T11+8.5)*24)):
         t=i/24;o=None
         for s in (8,9,10,11):
             if t<ST[s]-.03 or (s<11 and t>=ST[s+1]+FD[s+1]): continue

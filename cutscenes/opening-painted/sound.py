@@ -63,7 +63,12 @@ def again(f,s,L,out,fix):
     src=open(OLD+f).read();l=np.arange(0,12,.001);inv=lambda b:float(np.interp(b,MAP[s](l),l));src=fix(src);g={'inv':inv,'MAPT':MAP[s]};src=re.sub(r"LEN=[\d/]+;",f"LEN={L};",src,count=1);exec(src.replace("'"+out+"'","'/tmp/w/"+out+"'"),g);return wav('/tmp/w/'+out)
 x9=again('ruin_sound.py',9,T10+.55-T9,'9_sound.wav',lambda q:q.replace("i=int(b*sr)","i=int(inv(b)*sr)").replace("sw=np.exp(-((t-1.35)","tt=MAPT(t);sw=np.exp(-((tt-1.35)").replace("((t-3.9)/.9)","((tt-3.9)/.9)"));add(x9,T9,np.ones(N))
 add(wav(OLD+'parts/10_sound.wav'),T10,env((0,0),(T10-.01,0),(T10+.5,1),(T11,1),(T11+.7,0),(LEN,0)))
-x11=again('island_sound.py',11,LEN-T11,'11_sound.wav',lambda q:re.sub(r"t=np\.arange\(N\)/sr;","t=MAPT(np.arange(N)/sr);",q,count=1).replace("[0,LEN-.6,LEN]","[0,8.7,9.3]"));add(x11,T11,np.ones(N))
+x11=again('island_sound.py',11,LEN-T11,'11_sound.wav',lambda q:re.sub(r"t=np\.arange\(N\)/sr;","t=MAPT(np.arange(N)/sr);",q,count=1).replace("[0,LEN-.6,LEN]",f"[0,{LEN-T11-1.6},{LEN-T11}]"));add(x11,T11,np.ones(N))
+# the title: a warm chord that opens, a shimmer along the letters, the last high note when the butterfly lands
+T0=TITLE+2.05;ti=env((0,0),(T0-1.2,0),(T0+.5,1),(T0+2.6,.8),(LEN-1.2,.35),(LEN-.1,0));pad=sum(np.sin(2*np.pi*p*t*(1+.0006*k)+k)*a*(.85+.15*np.sin(2*np.pi*t/(2.9+k*.4)+k)) for k,(p,a) in enumerate(((146.8,1),(220,.8),(293.7,.7),(370,.5),(440,.42),(587.3,.25),(740,.14))))
+O+=(pad*ti*.034)[:,None]
+for k,p in enumerate((587.3,740,880,1174.7,1480,1760,2349)): put(T0+k*.15,bell(p,1.2),.052*(1-.07*k),.15+.11*k)
+put(T0+2.35,bell(293.7,.8),.050);put(T0+3.75,bell(2349,2.2),.026,.8);put(T0+3.95,bell(2960,2.6),.017,.8)
 # the room the wall stands in
 v=np.arange(int(2.2*sr))/sr;E=np.zeros((N,2))
 for c in (0,1): ir=bp(rng.standard_normal(len(v)),220,5000)*np.exp(-v*2.9)*np.minimum(1,v/.01);ir/=np.sqrt((ir**2).sum());E[:,c]=fftconvolve(HALL[:,c],ir)[:N]
