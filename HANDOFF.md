@@ -15,7 +15,7 @@
 - **New:** assets/models/minnow2.glb, js/looks/minnowBody.js, longCloth.js (long skirt, hair, bow), face.js (blinks, looks, talks), their numbers in js/data/, tools/blender-heroes/minnow/, rig/minnow.py, docs/MINNOW.md.
 - **Shared files touched:** js/models.js (`longCloth`, `face`), js/looks/dye.js (a zone also takes '#rrggbb'), js/looks/castPaint.js (two meshes may share one paint), js/land/hoist/index.js (test row), rig/glb.py (a second mesh on the same bones).
 - **Score:** playing camera 9, face to face 8.5, beside Nell and the new Nolan in Hoist. No Meshy credits.
-- **Checked by script:** legs, skirt and hair measured in 88 pictures (docs/MINNOW.md), all seven motions, colors, bracelet off and on, the old fire scene with her, built late 0 in Hoist and 3 with the test row (the Bag), ad blockers, demo loads. **Not checked:** a person, a controller, real FPS, `threeDays` with her.
+- **Checked by script:** legs, skirt and hair measured in 88 pictures (docs/MINNOW.md), all seven motions, colors, bracelet off and on, the old fire scene with her, built late 0 in Hoist and 3 with the test row (the Bag), ad blockers, demo loads. Day one on the island with her, by script up to the morning after. **Not checked:** a person, a controller, real FPS.
 - **Next:** his answers (top of docs/TEST_LINKS.md). On his yes: `newMinnow: true`.
 
 ## 2027-01-01 (afternoon) - Claude (Opus 5.6): Old Wendell has his own body, ON since 1:48 pm (`newWendell`)
