@@ -2,6 +2,31 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2026-12-31 (10:25 pm) - Claude (Opus 5.6): Glassmaw's crystals are clear now, his teeth are free, test page only
+- **The owner, 9:57 pm:** one tooth hung on both jaws and stretched; he wanted the old body's see-through crystals with the treasures stuck inside. Go at 10 pm.
+- **Teeth:** Meshy had melted two big teeth (and some skin behind them) to both jaws. Cut apart along the creases.
+- **Crystals:** same shapes, real see-through shells now. Sword, wheel and two crowns are whole things in the middle of the glass, a glowing bed below.
+- **New:** js/boss/glassmaw/glass.js (`clearGlass`, works on any standard material). Whoever puts him in the game must use it, tools/atelier/glassmaw2/README.md says how.
+- **Checked by script and by eye:** every button, no errors, no stretched triangle left at the front teeth, roar, bite, slam and death. **Not checked:** real FPS, movement at full speed.
+- **Weak:** from his right side a small crystal hides half the wheel; ground crystals of the slam still plain (8).
+- **Next:** his look (docs/TEST_LINKS.md, top). The solid version: commit ff804b7.
+
+## 2026-12-31 (9:50 pm) - Claude (Opus 5.6): Glassmaw has his Meshy body, all nine moves, on the test page only
+- **The owner's go, 9:26 pm.** His Meshy model (992,108 triangles) is saved on branch `originals`, bosses/glassmaw/meshy/, with the finished .blend and working files beside it.
+- **New:** assets/models/blender/bosses/glassmaw2.glb (36,117 triangles, 3.8 MB, 40 bones), tools/atelier/glassmaw2/ (README.md: how to change a move, and what a fight needs). Dark rock, glowing belly, mouth and cracks, crystals lit from inside, sword, wheel and crown on both sides.
+- **Changed:** js/boss/glassmaw/testPage.js shows new body, old body or both. His fire is set by code there (dark while he hides, flares in the slam, out when he dies).
+- **Nothing in the game loads him.** No place, no story, no fight.
+- **Checked by script and by eye:** every button, both bodies, no errors; stills of all nine moves; planted feet don't slide in the walk. **Not checked:** how the moves feel at full speed, real FPS, the game's own toon paint and light.
+- **Weak:** the crystals that come out of the ground in the slam are plain (8). One front foot slides a little in the tail swipe.
+- **Next:** his look (docs/TEST_LINKS.md, top). Main boss or mini boss of the fire island is his call.
+
+## 2026-12-31 (9:15 pm) - Claude: the screen is clean in every boss scene, live in the game and the demo
+- **The owner, 8:37 pm:** the golden circles of the abilities stayed on the screen in a boss's death scene.
+- **Cause:** the "ready" ring said `visibility:visible`, which shows it even on a hidden button. It is `inherit` now (css/readyRing.css), so every scene that hides the buttons hides the rings. **Also found:** Nell's whole panel stayed in the same scenes, and "Memory found" could. Both hide now (css/nellCall.css, css/memories.css), her panel also at the demo's thank-you, in films and on lookouts.
+- **For new signs on the fight screen:** never write `visibility:visible`, and add them to the list in css/bossScene.css.
+- **Checked by script:** new tools/screens/sceneClean.mjs, the Captain and the Tollkeeper, coming and dying, everything back after the Captain, no errors. **Not checked:** other bosses one by one (same rule), a real co-op game.
+- **Next:** his look at it (docs/TEST_LINKS.md, top).
+
 ## 2026-12-31 (9 pm) - Claude (Opus 5.6): no stones in the game for now (`noStones`, ON everywhere)
 - **The owner, 8:21 pm:** no Tidestones and no stonewords, "at least not yet", they make him too strong. Souls are the main thing. docs/NO_STONES.md, with his idea to equip souls instead.
 - **Out:** drops, shops, effects, tab, sockets, Stonecutter, stones column. All code and what a hero owns stay. New places call `dropStone`, never `giveStone`.
@@ -269,38 +294,4 @@
 - **Fixed:** three of the five never showed on Halfstorm (only the old Bellwake had a box for them). Now they do, only with `newOrren`. The lines stay up 4 to 5 seconds instead of 1.6.
 - **Checked by script:** all five on Halfstorm, the old Orren unchanged without the switch. **Not checked:** a person, a controller.
 - **Waits for his yes:** potions during hard fights (docs/NEWORREN.md).
-
-## 2026-12-29 (late night) - Claude (Opus 5.6): the townswoman and four women out of her, on main, off (`newTownswomen`)
-- **New:** the owner's Meshy townswoman, 1.68 m, rigged with the pack people's bones, in Nell's paint, every part another color. Four kinds of hair, vest, skirt, apron, bib and shawl as pieces of their own. docs/PACKS.md, "The townswoman". No Meshy credits spent. Original on `originals`, people/townswoman/.
-- **Skirts:** four bones of their own, turned in js/packs/people.js `skirt`.
-- **Test:** top of docs/TEST_LINKS.md: ten in a row in Hoist, key 9 = talk, wave, walk. Nobody of the village has changed.
-- **Score:** 8.6 beside the townsmen, Nolan and Nell in Hoist (9 from the game's distance, 8.3 face to face). No blind second scorer yet.
-- **Shared files touched:** js/packs/people.js, js/data/packPeople.js, js/data/newLooks.js, js/looks/townShow.js, tools/atelier/packs/townsman2.mjs (packs both bodies).
-- **Checked by script:** moves, no errors, the townsmen's row alone still works, with the switch off nothing of her is fetched. Built too late: 7 in the Bag, the same 7 without her.
-- **Not checked:** a person, real FPS, sitting in a skirt.
-- **Weak:** one young face, stiff loose hair.
-- **Next:** his answer. Then men and women can take the places in Hoist.
-
-## 2026-12-29 (late night) - Claude (Opus 5.6): the new Orren, on main, off (`newOrren`)
-- **New:** the owner's Meshy body at the castle gate, rigged here: a real cage in his chest with sky, sun and moving birds, two swords, no legs, living robes. His own fight without a clock, entrance, death, 22 sounds in code, his name and health bar. Place, level 30, health, damage, story as before. The old Orren stays without the switch. No Meshy or ElevenLabs credits.
-- **Where:** docs/NEWORREN.md. Untouched model: branch `originals`, bosses/orren/.
-- **Found:** js/openCamera takes the camera back in every boss scene on Halfstorm. js/game/start.js repairs it for `newOrren` only; js/openCamera and js/land were not touched.
-- **Checked by script:** on Halfstorm asleep, entrance, all moves in three phases, death, losing and fighting again, 1,500 steps with his AI, no errors. Switch off: the old Orren as before. ?bossTest=orren opens and fights.
-- **Not checked:** a person, a controller, two players, real FPS; nobody has heard the sounds. tools/bots/bot.js knows only the old fight.
-- **Needs owner review:** five new lines wait for his yes (`ORREN_NEW_WORDS`, `SAID` in js/data/orrenNew.js), until then they are not shown.
-- **Next:** his test (top of docs/TEST_LINKS.md).
-
-## 2026-12-29 (night) - Claude (Opus 5.6): a basic attack for Brasscap and Mistralune, on main, off (`giantSwings`)
-- **New:** Brasscap swipes with his claws, Mistralune bows and sweeps his antlers over the grass. One or two between big moves, up to three in the second half, half the damage of a big move, a painted warning, then a pause to hit back. Big moves, health and looks are untouched. No Meshy.
-- **Where:** docs/NEWBELLWAKE.md, "Swings". Any other boss of js/boss/valeGiants.js gets one with a `basic` in its data.
-- **Hiccup gone, for everybody:** none of these two bosses' effects was built behind the loading screen (8 came in the first fight). A land hands over what its bosses bring up as `looks` (js/boss/halfstormGiants.js, js/game/warmFight.js). Now 0.
-- **Checked by script:** both fights, both halves: every swing lands where it is painted, walking out works, nobody swings at someone 12 m away, both test links, no errors. With the switch off the blows are the same as before.
-- **Not checked:** a person, a controller, real FPS.
-- **Next:** his test (top of docs/TEST_LINKS.md). On his yes: into `ASKED` in js/data/evershore.js, and line 2 out of "Left before the demo".
-
-## 2026-12-29 (10 pm) - Claude (Opus 5.6): Halfstorm's new name, live (`halfstormCard`, on by the owner's word)
-- **New:** ChatGPT's letters (storm stone above, flowers below) alone over the real land in Halfstorm's opening: assets/art/titles/halfstorm-small.webp, 205 KB. js/data/zoneTitles.js `art` and `skip`. No big painted picture for Halfstorm any more. The one before: `&old=halfstormCard`, its files stay.
-- **Originals:** branch `originals`, ui/halfstorm-title/ (Blender file, letters, two full pictures that aren't used).
-- **Checked:** the opening at 12, 14 and 16 seconds, no errors, tools/check-titles.mjs. **Not checked:** the whole demo by hand.
-- **Next:** his look. Link on top of docs/TEST_LINKS.md.
 

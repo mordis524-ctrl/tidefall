@@ -7,6 +7,7 @@ His go: Dec 31, 2:56 pm. **Play:** `?evershore`, New Hero. All links: docs/TEST_
 
 ## How it plays
 - **The first line in the corner of Halfstorm leads to her** (step `nell` in js/evershore/quests.js). A soul flame in her color floats over her head. Whoever walks past her can come back any time.
+- **In a boss's scenes nothing of hers stays (Dec 31, 9 pm):** the owner saw the gold circles in a death scene. The ring said `visibility:visible`, which beats a hidden button: it says `inherit` now (css/readyRing.css). Her panel (`.ncBox`) hides wherever the rest of the fight screen hides, list in css/nellCall.css. Check: `[WHO=tollkeeper] node tools/screens/sceneClean.mjs`.
 - **The talk:** the owner's five lines and his pop-up, letter for letter (js/data/nellCall.js `SCENE`, `POPUP`). The second page of the pop-up (which button does what), the line in the corner and the line in the journal are Claude's, he hasn't read them yet.
 - **Everybody is Nolan now** in the demo with this switch: no name, no character maker (his word, Dec 30). He says "I'm Nolan".
 - She gets up, turns into light and flies to him. Then she is on the soul board, left side.
