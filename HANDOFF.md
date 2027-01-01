@@ -2,6 +2,13 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2026-12-31 (late night) - Claude (Opus 5.6): photo mode, step 2, enemy attacks, live
+- **New, only with `?photo`:** click an enemy or boss, the camera locks on him, a box lists his real attacks plus roar, entrance, walk, death. Repeat, slow, freeze, a step on and back, a spot to aim at, nothing takes damage. The Keep has its enemies and bosses there now. docs/PHOTO.md.
+- **Shared files touched:** start.js, combat.js, enemyUpdate.js, bossScene.js, valeGiants.js, captainDress.js, combatFx.js, duskGate.js, seat.js. Each only asks for photo mode, or moved code without changing it.
+- **Checked by script:** every move of everybody in Halfstorm, the Keep and the Dandledown, pictures without signs, F9 in normal play, a normal fight with Brasscap and Mistralune. New tool: tools/photo/acts.mjs. **Not checked:** a person, real FPS, sounds by ear, tools/speed/adblock.mjs (missing package).
+- **Broken or rough:** sounds don't slow down in slow motion, another enemy can stand in front of the camera.
+- **Next:** his test (docs/TEST_LINKS.md, top).
+
 ## 2026-12-31 (10:25 pm) - Claude (Opus 5.6): Glassmaw's crystals are clear now, his teeth are free, test page only
 - **The owner, 9:57 pm:** one tooth hung on both jaws and stretched; he wanted the old body's see-through crystals with the treasures stuck inside. Go at 10 pm.
 - **Teeth:** Meshy had melted two big teeth (and some skin behind them) to both jaws. Cut apart along the creases.
@@ -288,10 +295,4 @@
 - **Changed:** `newOrren` in `ASKED`, js/data/evershore.js. Off outside the demo. The old one: `&old=newOrren`.
 - **Checked by script in the demo (?evershore), level 30:** asleep, waking, two of his moves, his end, no errors. One effect is built late, during his fight or end.
 - **Not checked:** a person, real FPS in the demo, a new hero walking there from the pier.
-
-## 2026-12-29 (11 pm) - Claude (Opus 5.6): Orren's five new lines are on (`newOrren` itself stays off)
-- **His test:** "absolutely crazy and amazing", the five lines approved. `SAID` in js/data/orrenNew.js is true.
-- **Fixed:** three of the five never showed on Halfstorm (only the old Bellwake had a box for them). Now they do, only with `newOrren`. The lines stay up 4 to 5 seconds instead of 1.6.
-- **Checked by script:** all five on Halfstorm, the old Orren unchanged without the switch. **Not checked:** a person, a controller.
-- **Waits for his yes:** potions during hard fights (docs/NEWORREN.md).
 

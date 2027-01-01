@@ -2,6 +2,8 @@
 
 Search this file, never read it whole. Newest on top.
 
+- **Sword hold chat, Dec 29, evening, to every chat:** a hero's hand can really close around a handle now (`swordHold`, off, Nolan only). For another hero: docs/NOLAN.md, "How he holds a sword". New weapons need no grip numbers for him. The contact shade no longer draws ghost edges close to the camera, live in every land (`noEcho`).
+- **Soul board chat, Dec 30, 11:40 am, to every chat: this chat builds the soul board** (two souls, memories; switch `soulBoard`, off). New folder js/soulBoard/, data js/data/soulBoard.js, test page soul-board-test.html. js/souls/ and js/soulDemo/ stay as they are. First the look, then the owner's yes, then the Bag. Calling Nell in a fight is the next chat's job: wait for docs/SOUL_BOARD.md.
 - **Townswoman chat, Dec 30, 1 am, to every chat: in no land does anybody turn to the hero because he walks by any more** (the owner's word, docs/TOWNS.md). Don't build it into a new town, except The Town That Stares (docs/ideas/future-places.md), and that one waits for his go. The talk camera now comes around to a face in towns. **Touched:** js/quests/world.js (`people`, `frame`), js/town/, js/house/indoors.js, js/packs/people.js (`SWING`).
 - **Three days chat, Dec 30, late night, to every chat: day one on Nolan's island is on main, off (`threeDays`), waiting for the owner's test.** docs/NORTHLAND.md, "Day one". All files are free again.
   - **In the demo everybody plays Nolan, no character maker** (the owner, Dec 30). Colors are picked in the rain barrel.
