@@ -2,6 +2,14 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2027-01-01 (afternoon) - Claude (Opus 5.6): Old Wendell has his own body, on main, OFF (`newWendell`)
+- **The owner, 12:59 pm:** go for the plan: mend his Meshy model, rig it in Blender, put him in Hoist switched off, score him beside Nolan and Nell.
+- **New:** assets/models/packs/people/wendell.glb, tools/atelier/packs/wendell.py and wendell_paint.py, tools/open/wendell.mjs, `?wendellShow`. Original on `originals`, people/wendell/. What was mended, how he is recolored: docs/PACKS.md "Old Wendell".
+- **Shared files touched:** js/packs/people.js (`rope`: ends of a belt swing, only for a body with the bone x_rope), js/town/bodies.js and js/data/packPeople.js (`WAITING`: one person gets a new body behind his own switch).
+- **Score:** 9 from the playing distance, 8.7 face to face. **Checked by script:** standing, talking, waving, walking, sitting at the bar, blinking, mouth, built.mjs 0 as on main. **Not checked:** a person, a controller, real FPS.
+- **On his yes:** `newWendell` on in js/data/newLooks.js and in `ASKED`, js/data/evershore.js.
+- **Not touched:** his stand-ins on the boat trip, in the three days and in Redmoon.
+
 ## 2027-01-01 (1:30 pm) - Claude (Opus 5.6): the new Nolan's hair mended, live
 - **The owner, 1:05 pm:** blocky spot, dye in the wrong place and cut out of another. **Cause:** a box around his face and a flat line at his neck had been cut out of the hair map.
 - **Now:** hair is found by color and by hanging together, no boxes: bangs, neck and streak all take dye; brows, ears and collar don't. Raised strands gone (they looked like a headband), the streak is painted in three pointed locks, the bun is repainted. Skeleton and clips unchanged.
@@ -283,10 +291,3 @@
 - **Not checked:** a person, a controller, real FPS, the sounds by ear.
 - **Weak:** the wreck is put together from loose planks and the fishing boat, only the sword is in it. Voices: none recorded. He may give Nolan a real voice in the demo.
 - **When he says yes:** `threeDays: true` in ASKED (js/data/evershore.js) right away. **He played it, 11:16 pm: no.** Stiff, choppy. **Next:** day one again in a new chat, docs/NORTHLAND.md, "His first test".
-
-## 2026-12-30 (late) - Claude (Opus 5.6): the big rock crab has bones and moves, on main, nothing in the game loads him yet
-- **New:** ChatGPT's sculpt as a game file: assets/models/blender/bosses/rockcrab.glb, 46 bones, 16 clips (entrance out of the sand, claw slam that gets stuck, sideways rush, rock fold, a stone breaking off, the end). Untouched original on `originals`, bosses/rockcrab/.
-- **Changed on the sculpt, the owner's wish:** the round blue spot low on his back end is gone. A jagged crack across the shell instead, two stones can break off (`chunk1`, `chunk2`).
-- **Checked by script:** loads in a browser, every clip there, feet stay on the ground, no leg whips around. **Not checked:** the game's own light, FPS, a person.
-- **My score:** 9.
-- **Next, his yes to the plan is given (Dec 30, 10:37 pm):** the fight in the cove, in a new chat, Opus 5.6 high. Everything for it: docs/ROCKCRAB.md.

@@ -4,6 +4,13 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 The live game asks for the password first.
 
 
+## Old Wendell, his own body (Jan 1, 2027, afternoon), newest
+Off for everybody until his yes (`newWendell`).
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **Wendell in a row** with Nolan, Nell and two villagers. Key 9 = stand, talk, wave, walk | https://mordis524-ctrl.github.io/tidefall/?play&zone=hoist&lvl=6&new=nearAll,packHits,lowBlade,hoist,hoistPieces,nolan,castLook&wendellShow&noarrival&hour=10&fps | 1. Does he look like he comes from their world? 2. His eyes: still old and kind? 3. Anything go through him while he walks? | 9 from the playing distance, 8.7 face to face | |
+| **The demo with him,** at the bar in Hoist's tavern | https://mordis524-ctrl.github.io/tidefall/?evershore&new=newWendell&fps | Does he feel like "the fisherman from the village"? | | |
+
 ## The button villagers (Jan 1, 2027, 1:30 pm), newest
 A test page, nothing in the game. docs/BUTTONFOLK.md.
 | What | Link | Questions | Claude's score | His answer |
