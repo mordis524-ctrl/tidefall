@@ -49,8 +49,7 @@ import {LIGHTS,MOMENTS,TALK} from '../data/questLook.js';
 import {NEW} from '../data/newLooks.js';
 import {hasNews,heard,know,lineFor} from '../story/facts.js';
 import {act,active,available,makeBook,meanwhile,questState,record,sceneFor,settle,standsAt,stepOf,topics,words} from './rules.js';
-import {createTalk} from './talk.js';
-import {TALK_NOW} from '../data/talkLook.js';
+import {createTalk} from '../talk/window.js';
 import {recorded} from './recorded.js';
 import {personLight,placeMark,trail} from './lights.js';
 import {createMoments} from './moments.js';
@@ -63,10 +62,10 @@ export function createQuests(o){
   const {scene,player,hero,camera,sfx=()=>{},toast=()=>{},save=()=>{},walkTo=()=>{},place=(x,z)=>[x,0,z],give=()=>{}}=o;
   questState(hero);
   const book=makeBook(o),now=()=>({zone:o.zone,t:Date.now(),coop:!!o.coop,...o.now?.()/* TOWNS: the hour of its clock */}),lines=(o.people||[]).flatMap(p=>(p.lines||[]).map((l,i)=>({who:p.id,id:p.id+'.'+i,...(typeof l==='string'?{text:l}:l)})));
-  const bodies=new Map(),lights=new Map(),guide=trail(scene),ring=placeMark(scene),talk=createTalk({sfx});
+  const bodies=new Map(),lights=new Map(),guide=trail(scene),ring=placeMark(scene),talk=createTalk();
   const journal=createJournal({book,hero,sfx,now,pause:o.pause,pages:o.pages,track(id){hero.questsTracked=id;save();refresh(true);}});
   const moments=createMoments({sfx,banner:o.banner,toast,openJournal:()=>api.openJournal()});
-  let going=null,with_=null,quest=null,waiting=[],calm=0,k=0,side='right',news=0,step='',arrived=null,fighting=false,rival=null,settled=false,lag=0,peek=0,climb=0,lowNow=0,swing=0,lookOut=0,pickAt=0,pickOf=null;const eyeAt=new THREE.Vector3();
+  let going=null,with_=null,quest=null,waiting=[],calm=0,k=0,news=0,step='',arrived=null,fighting=false,rival=null,settled=false,lag=0,peek=0,climb=0,lowNow=0,swing=0,lookOut=0,pickAt=0,pickOf=null;const eyeAt=new THREE.Vector3();
   for(const p of o.people||[])lights.set(p.id,personLight(scene));
   const v=new THREE.Vector3(),at=new THREE.Vector3(),aim=new THREE.Vector3(),gaze=new THREE.Vector3();
 
@@ -139,8 +138,8 @@ export function createQuests(o){
     }
   }
   const hill=(x,z)=>o.raise?.(x,z)||0;                                        // how high the ground is drawn there (js/land/lift.js)
-  const lens=new THREE.PerspectiveCamera();let lensOn=false;                 // NEWTALK: the camera as the last talk picture was taken, so the answers know where the faces really are
-  const onShot=(x,y,z)=>{if(!TALK_NOW.on||!lensOn)return onScreen(x,y,z);v.set(x,y,z).project(lens);return [(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight,v.z<1];};
+  const lens=new THREE.PerspectiveCamera();let lensOn=false;                 // the camera as the last talk picture was taken, so the answers know where the faces really are
+  const onShot=(x,y,z)=>{if(!lensOn)return onScreen(x,y,z);v.set(x,y,z).project(lens);return [(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight,v.z<1];};
   const onScreen=(x,y,z)=>{v.set(x,y,z).project(camera);return [(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight,v.z<1];};
   const heads=id=>{if(id==='hero')return [player.position.x,player.position.y+HEAD+hill(player.position.x,player.position.z),player.position.z];const p=book.people.get(id);if(!p||!p.at&&!bodies.has(id))return null;const [x,y,z]=spot(p),s=o.lean?.(id)||[0,0,0];return [x+s[0],y+(p.head||HEAD*tall(p))+hill(x,z)+s[1],z+s[2]];};
   const speaker=id=>{
@@ -171,7 +170,7 @@ export function createQuests(o){
       if(e.type==='begin'){const t=book.quests.get(hero.questsTracked);if(!t||!active(hero,t.id)||t.kind!=='main'||o.now&&!stepOf(t,record(hero,t.id))?.at/* TOWNS: the big one only waits right now */)hero.questsTracked=e.quest;}   // a new story is followed, unless he is on the big one
     }
     if(fight)waiting.push(fight);
-    if(open&&talk.on)talk.show(view(open.id));else if(open){opens();begin(null,{quest:open.quest,scene:open.id});}else if(ev.some(e=>e.type==='close'))stop();
+    if(open&&talk.on)talk.show(view(open.id));else if(open){begin(null,{quest:open.quest,scene:open.id});}else if(ev.some(e=>e.type==='close'))stop();
     if(moved||ev.length){save();refresh();}
   }
   const view=id=>sceneFor(book,hero,id,now());
@@ -195,15 +194,13 @@ export function createQuests(o){
   const ahead=id=>{const s=book.scenes.get(id),q=book.quests.get(quest),r=q&&record(hero,q.id),n=q&&(r?stepOf(q,r)?.next:null);return s?[s.next,...(s.choices||[]).map(c=>c.to),q?.steps[typeof n==='string'?n:'']?.talk]:[];};
   // Who the camera looks at: whoever speaks, if he stands close by.
   const giant=p=>p?.head>3,nearby=id=>{const p=id&&book.people.get(id);return p&&p.at&&here(p)&&dist(p)<(giant(p)?26:9)?p:null;};   // giant: as tall as a house, seen from farther away
-  const sideOf=p=>TALK_NOW.on/* NEWTALK: the answers are always on the right, so the people stand on the left */||!p||onScreen(...heads('hero'))[0]-onScreen(...heads(p.id))[0]<=innerHeight*.07?'right':'left';   // the speaker stands next to the words
   function options(p){
-    return {who:speaker,side,look:o.look||'tide',onLeave:stop,onLine(id,l){if(id&&id!=='hero'&&!l?.off)bring(book.people.get(id));const n=nearby(id);if(n)with_=n;},
-      others:id=>['hero',...(o.people||[]).filter(x=>x.at&&here(x)&&dist(x)<9).map(x=>x.id)].filter(x=>x!==(id||'hero')).map(x=>onScreen(...heads(x)))};
+    return {who:speaker,onLeave:stop,onLine(id,l){if(id&&id!=='hero'&&!l?.off)bring(book.people.get(id));const n=nearby(id);if(n)with_=n;}};
   }
   // p = the person he talks to, or null when a place itself has something to tell
   function begin(p,topic){
     going=null;quest=topic?.quest||null;cast=topic?castOf(topic.scene):new Set(p?[p.id]:[]);
-    const first=topic&&view(topic.scene);if(topic&&!p)call(topic.scene);p??=nearby(first?.lines.find(l=>nearby(l.who))?.who);p??=(o.people||[]).filter(x=>x.at&&here(x)&&dist(x)<5).sort((x,y)=>dist(x)-dist(y))[0]||null;with_=p;side=sideOf(p);
+    const first=topic&&view(topic.scene);if(topic&&!p)call(topic.scene);p??=nearby(first?.lines.find(l=>nearby(l.who))?.who);p??=(o.people||[]).filter(x=>x.at&&here(x)&&dist(x)<5).sort((x,y)=>dist(x)-dist(y))[0]||null;with_=p;
     const opts=options(p);
     if(topic){
       talk.open({...opts,land:book.quests.get(topic.quest)?.land||o.zone,ahead,scene:first,onChoose:i=>send({type:'choose',scene:talk.state.scene,choice:i}),onOver:()=>send({type:'over',scene:talk.state.scene})});
@@ -218,12 +215,11 @@ export function createQuests(o){
   // Someone with more than one story asks which one he means.
   function openHub(p,l,shop){
     const hello=p.hello||'Well? Which is it?';
-    side=sideOf(p);with_=p;going=null;
+    with_=p;going=null;
     talk.open({...options(p),scene:{id:null,lines:[{who:p.id,text:words(hello,hero)}],
       choices:[...l.slice(0,3).map((t,i)=>({i,text:t.topic,open:true,ask:null})),...(shop?[{i:-2,text:shop.ask,open:true,ask:null}]:[]),{i:-1,text:'Nothing. Take care.',open:true,ask:null}]},onChoose:i=>{if(i>=0)return begin(p,l[i]);stop();if(i===-2)shop.open();}});
   }
-  const opens=()=>{if(!TALK_NOW.on)sfx('uiOpen|turn');};                       // NEWTALK: a talk begins without a sound
-  const greet=p=>{const own=o.greet?.(p);if(own){opens();begin(p,{scene:own});return;}const l=says(p);opens();const shop=sells(p);l.length>1||shop&&l[0]?.kind==='new'?openHub(p,l,shop):begin(p,l[0]);};
+  const greet=p=>{const own=o.greet?.(p);if(own){begin(p,{scene:own});return;}const l=says(p);const shop=sells(p);l.length>1||shop&&l[0]?.kind==='new'?openHub(p,l,shop):begin(p,l[0]);};
 
   // ---- the next step on the ground ----
   // Between two parts of the big story: who has the next one. The tracker and the light lead there, unless he follows something else.
@@ -314,12 +310,12 @@ export function createQuests(o){
       if(w){aim.set(w[0]*m+P.x*(1-m),rise*m+hill(P.x,P.z)*(1-m)+HEAD*.6,w[2]*m+P.z*(1-m));settled?at.lerp(aim,1-Math.exp(-lag*3.4)):at.copy(aim);settled=true;}
       const off=v.copy(cam).sub(look),far=off.length()*V.back*(o.view&&!big?1+.3*Math.max(0,(with_?.look?.scale||1)-1):1)/* somebody big needs room */,flatL=Math.hypot(off.x,off.z)||1;
       if(o.sight&&w&&!big){const x0=off.x,z0=off.z,turned=t=>[x0*Math.cos(t)-z0*Math.sin(t),x0*Math.sin(t)+z0*Math.cos(t)];
-        const t=o.sight.yaw({key:with_?.id,dt:lag,heads:[w,heads('hero')],spot:t=>{const [x,z]=turned(t),up=off.y*V.back*(lowNow||V.low),out=Math.sqrt(Math.max(.1,far*far-up*up))*.92,q=2*Math.hypot(out,up)*Math.tan(camera.fov*Math.PI/360)*camera.aspect*V.aside*(side==='right'?1:-1);return [aim.x+x/flatL*out+z/flatL*q,aim.y+.25+up,aim.z+z/flatL*out-x/flatL*q];}});
+        const t=o.sight.yaw({key:with_?.id,dt:lag,heads:[w,heads('hero')],spot:t=>{const [x,z]=turned(t),up=off.y*V.back*(lowNow||V.low),out=Math.sqrt(Math.max(.1,far*far-up*up))*.92,q=2*Math.hypot(out,up)*Math.tan(camera.fov*Math.PI/360)*camera.aspect*V.aside;return [aim.x+x/flatL*out+z/flatL*q,aim.y+.25+up,aim.z+z/flatL*out-x/flatL*q];}});
         [off.x,off.z]=turned(t);}
       // he can't turn around to the camera on his bench, so the camera comes around to his face, and not where the hero hides him
       // and to where no wall, post or person stands in between (js/town/town.js seen). It picks a place, and another one only when that one gets bad.
       const face=w&&with_/* THREEDAYS: he talks and nobody stands close */&&!big&&o.gaze?o.gaze(with_.id):null;if(face!=null){const wrap=t=>Math.atan2(Math.sin(t),Math.cos(t)),c=Math.atan2(off.x,off.z),h=Math.atan2(P.x-w[0],P.z-w[2]),hero_=heads('hero');
-        const cost=t=>{const up=off.y*V.back*V.low,out=Math.sqrt(Math.max(.1,far*far-up*up))*.92,sx=Math.sin(t),cz=Math.cos(t),q=2*Math.hypot(out,up)*Math.tan(camera.fov*Math.PI/360)*camera.aspect*V.aside*(side==='right'?1:-1),e=eyeAt.set(aim.x+sx*out+cz*q,aim.y+.25+up,aim.z+cz*out-sx*q);o.within?.(e);
+        const cost=t=>{const up=off.y*V.back*V.low,out=Math.sqrt(Math.max(.1,far*far-up*up))*.92,sx=Math.sin(t),cz=Math.cos(t),q=2*Math.hypot(out,up)*Math.tan(camera.fov*Math.PI/360)*camera.aspect*V.aside,e=eyeAt.set(aim.x+sx*out+cz*q,aim.y+.25+up,aim.z+cz*out-sx*q);o.within?.(e);
           const b=Math.atan2(e.x-w[0],e.z-w[2]),C=[e.x,e.y,e.z];return Math.max(0,Math.abs(wrap(b-face))-1.1)*2+Math.max(0,.45-Math.abs(wrap(b-h)))*3+(o.seen(C,w)?0:3)+(o.seen(C,hero_)?0:1);};
         if((lookOut-=lag)<0){lookOut=.35;if(pickOf!==with_.id||cost(pickAt)>1){pickOf=with_.id;let least=cost(c);pickAt=c;for(let n=1;n<=10;n++)for(const t of [c+n*.3,c-n*.3]){const k_=cost(t)+n*.08+.2;if(k_<least){least=k_;pickAt=t;}}}}
         const to=wrap(pickAt-c-swing);swing+=to*(1-Math.exp(-lag*3.2));const x=off.x,z=off.z;off.x=x*Math.cos(swing)+z*Math.sin(swing);off.z=z*Math.cos(swing)-x*Math.sin(swing);}
@@ -327,15 +323,15 @@ export function createQuests(o){
       if((peek-=lag)<0){peek=.35;const see=l=>{const up=off.y*V.back*l,out=Math.sqrt(Math.max(.1,far*far-up*up))*.92,c=[aim.x+off.x/flatL*out,aim.y+.25+up,aim.z+off.z/flatL*out];return [w||[P.x,P.y+HEAD,P.z],heads('hero')].every(h=>o.clear(c,h));};
         climb=o.clear?[V.low,V.low*1.35,V.low*1.75,V.low*2.2].find(see)??V.low*2.2:V.low;if(!lowNow)lowNow=climb;}
       lowNow+=(climb-lowNow)*(1-Math.exp(-lag*2.6));const up=off.y*V.back*lowNow,out=Math.sqrt(Math.max(.1,far*far-up*up))*.92;
-      const nx=off.x/flatL*out,nz=off.z/flatL*out,wide=2*Math.hypot(out,up)*Math.tan(camera.fov*Math.PI/360)*camera.aspect*V.aside*(side==='right'?1:-1),rx=off.z/flatL,rz=-off.x/flatL;
+      const nx=off.x/flatL*out,nz=off.z/flatL*out,wide=2*Math.hypot(out,up)*Math.tan(camera.fov*Math.PI/360)*camera.aspect*V.aside,rx=off.z/flatL,rz=-off.x/flatL;
       const tx=at.x+rx*wide,tz=at.z+rz*wide,ty=at.y+.25;
       look.set(look.x+(tx-look.x)*a,look.y+(ty-look.y)*a,look.z+(tz-look.z)*a);cam.set(cam.x+(tx+nx-cam.x)*a,cam.y+(ty+up-cam.y)*a,cam.z+(tz+nz-cam.z)*a);o.within?.(cam);
-      if(TALK_NOW.on){lens.projectionMatrix.copy(camera.projectionMatrix);lens.projectionMatrixInverse.copy(camera.projectionMatrixInverse);lens.position.copy(cam);lens.lookAt(look);lens.updateMatrixWorld();lensOn=true;}
+      {lens.projectionMatrix.copy(camera.projectionMatrix);lens.projectionMatrixInverse.copy(camera.projectionMatrixInverse);lens.position.copy(cam);lens.lookAt(look);lens.updateMatrixWorld();lensOn=true;}
       return true;
     },
     state(){const q=tracked();return {talk:talk.state,tracked:q&&{id:q.id,...record(hero,q.id)},quests:hero.quests,rep:hero.rep,guilds:hero.guilds,lights:Object.fromEntries([...lights].map(([id,l])=>[id,l.kind])),fighting,journal:journal.on};},
     // TOWNS: something to read (the story rope in a tavern): the storyteller says it line by line, nothing in a quest moves
-    tale(list){if(talk.on||!list.length)return;opens();with_=null;talk.open({...options(null),scene:{id:null,lines:list.map(text=>({who:null,text})),choices:[]},onOver:()=>{stop();refresh();}});},
+    tale(list){if(talk.on||!list.length)return;with_=null;talk.open({...options(null),scene:{id:null,lines:list.map(text=>({who:null,text})),choices:[]},onOver:()=>{stop();refresh();}});},
     act:send,refresh,get focus(){return k>.02?at:null;},                       // what the camera looks at while people talk
     dispose(){talk.close();for(const l of lights.values())l.dispose();guide.dispose();ring.dispose();moments.dispose();journal.dispose();talk.dispose();}
   };

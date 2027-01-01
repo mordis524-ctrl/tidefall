@@ -6,7 +6,6 @@ import {act,makeBook,questState,record,sceneFor,standsAt,stepOf,topics} from '..
 import {WORDS,know} from '../../js/story/facts.js';
 import {LINES} from '../../js/data/lines/index.js';
 import {STORIES,STORY_CHOICES} from '../../js/data/demo/stories/index.js';
-import {VOICES} from '../../js/data/voices.js';
 import {stand} from '../../js/zones/bellwake.js';
 const {PEOPLE,QUESTS,SCENES}=STORIES,book=makeBook({people:PEOPLE,quests:QUESTS,scenes:SCENES}),LONGEST=170,ROW=4;
 const BANNED=/\bferry|ferryman|wendell|butterfl|vesperlock|glimmergut|redmoon|\bgods?\b|\bgoddess|orison|[\u{1F000}-\u{1FAFF}\u2600-\u27BF·*]|\bcaptain (sets|set|lays)|why the captain/iu;
@@ -22,7 +21,7 @@ const cond=(w,at)=>{for(const [k,v] of Object.entries(w||{})){if(!WORDS.includes
   if(k==='not')cond(v,at);if(k==='any')v.forEach(x=>cond(x,at));}};
 const spot=(p,zone,at)=>{if(!Array.isArray(p)||p.length!==2||!p.every(Number.isFinite))return fail(at+': not a place '+p);if(zone==='bellwake'?!stand(...p):Math.abs(p[0])>23||Math.abs(p[1])>27)fail(at+': nobody can stand at '+p);};
 for(const p of PEOPLE){if(!['applebellGreen','bellwake'].includes(p.zone))fail(p.id+': no zone');spot(p.at,p.zone,p.id);cond(p.when,p.id);for(const s of p.spots||[]){spot(s.at,p.zone,p.id);cond(s.when,p.id);}cond(p.opensWhen,p.id);
-  if(typeof p.voice==='string'?!VOICES[p.voice]:!p.voice?.pitch)fail(p.id+': no voice');for(const x of [p.name,p.job,...(p.shopHello||[]),...(p.ask?[p.ask,p.back]:[])])text(x,p.id);for(const l of p.lines){text(l.text,l.id);cond(l.when,l.id);}
+  for(const x of [p.name,p.job,...(p.shopHello||[]),...(p.ask?[p.ask,p.back]:[])])text(x,p.id);for(const l of p.lines){text(l.text,l.id);cond(l.when,l.id);}
   if(!p.lines.some(l=>!l.once&&know({...questState({}),story:{picks:{}}},l.when)||p.when))fail(p.id+': has nothing to say to a new hero');}
 for(const s of SCENES){s.lines.forEach((l,i)=>{text(l.text,s.id+' '+i);cond(l.when,s.id);if(l.who&&l.who!=='hero'&&!book.people.has(l.who))fail(s.id+': nobody is called '+l.who);});if(s.next&&!book.scenes.has(s.next))fail(s.id+': no talk '+s.next);
   for(const c of s.choices||[]){text(c.text,s.id);cond(c.when,s.id);if(c.to&&!book.scenes.has(c.to))fail(s.id+': no talk '+c.to);if(c.do?.pick&&!STORY_CHOICES[c.do.pick[0]]?.answers.includes(c.do.pick[1]))fail(s.id+': answer not listed in CHOICES '+c.do.pick);}}

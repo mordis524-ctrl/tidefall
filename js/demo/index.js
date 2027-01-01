@@ -21,7 +21,7 @@ import {createBrawls} from './brawl.js';
 import {book} from './book.js';
 import {CAVE_BACK,CAVE_OUT,FALL,SLIDE,inCave} from '../data/demo/cave.js';
 import {knocker} from './props.js';
-import {createValeTalk} from './valeTalk.js';
+import {createValeTalk} from '../bellwake/dialogue.js';
 import {createScenery} from './scenery.js';
 import {createStoryProps,STORY_BODIES} from './storyProps.js';
 import {createKeep} from './keep.js';
@@ -47,7 +47,7 @@ export function createDemo(g){
   let hero=null,quests=null,brawls=null,steps=null,tap=0;
   const folk=createPeople({scene,people:data.people.filter(p=>!p.body),dress,know:w=>!!hero&&know(hero,w,{zone})});
   const made=new Map(data.people.filter(p=>p.body).map(p=>{const m={knocker,...STORY_BODIES}[p.body]();m.root.name='person:'+p.id;scene.add(m.root);return [p.id,m];}));
-  const extra=createScenery(env,zone),tales=createStoryProps(env,zone),keep=zone===KEEP?createKeep(env):null,closing=createClosing(env),spoils=zone===VALE?createSpoils(env):null,vale=zone===VALE?createValeTalk(env):null;
+  const extra=createScenery(env,zone),tales=createStoryProps(env,zone),keep=zone===KEEP?createKeep(env):null,closing=createClosing(env),spoils=zone===VALE?createSpoils(env):null,vale=zone===VALE?createValeTalk(env,()=>G.vale?.demo&&{told:G.vale.demo.told,state:G.vale.demo.kit.trip.state}):null;
   const live=()=>G.running&&!!G.hero&&!st.dead&&G.warm,near=(e,r)=>Math.hypot(e.g.position.x-player.position.x,e.g.position.z-player.position.z)<r;
 
   // ---- on foot: around corners, up to somebody ----

@@ -112,7 +112,6 @@ export const NEW = {
   roundPaving: true,    // Bellwake: the round places where the roads meet are paved with worn stones (js/bellwake/brush.js, colors in js/data/valeGround.js)
   fineGround: true,     // the grounds of the demo's finds, the first camp and the Bosun's yard: blades, grit and pebbles, sharp up close (js/graphics/fineGround.js, numbers in js/data/fineGround.js). The Vale itself: closeGround
   softShade: true,      // shadows on High and Low with one smooth edge instead of fine stripes (js/graphics/softShade.js)
-  newTalk: false,       // NEWTALK: conversations without a box, without the mumble, with one soft sound (js/talk/window.js, css/talk.css, js/data/talkLook.js). Three versions, &talkLook=sun, brush or beam. Waits for the owner's pick
   closeTalks: true,     // DEMO talks: closer, less empty ground, and the camera steps aside when a lamp stands in front of a face (js/quests/world.js, js/demo/talkView.js)
   closeGround: true,    // on by the owner's word (Dec 24, 8:12 am). Bellwake: the ground is sharp near the camera: fine grain, real tufts, little flowers and stones (js/bellwake/closeGround.js, numbers in js/data/closeGround.js)
   // sounds

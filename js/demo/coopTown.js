@@ -2,7 +2,7 @@
 // have a word for each of them; the long story and Bellwake Vale stay for a hero on his own. The gate asks both: js/coop/gate.js.
 import * as THREE from 'three';
 import {createPeople} from '../land/people.js';
-import {createTalk} from '../quests/talk.js';
+import {createTalk} from '../talk/window.js';
 import {personLight} from '../quests/lights.js';
 import {LIGHTS} from '../data/questLook.js';
 import {heard,know,lineFor,say} from '../story/facts.js';
@@ -16,7 +16,7 @@ const REACH=2.3;
 export function createCoopTown(g){
   const {scene,camera,player,G,st,circles,sfx,moveTo,groundY,saveNow,ZONE}=g,zone=ZONE.id,now=()=>({zone,coop:true,t:Date.now()});
   const people=BOOK.people.filter(p=>p.zone===zone&&WHO.includes(p.id)),dress=Object.fromEntries(people.map(p=>[p.id,{wear:p.wear||[],build:p.build,idle:p.idle,poses:p.poses,seat:p.seat}]));
-  const folk=createPeople({scene,people,dress,know:()=>true}),talk=createTalk({sfx}),extra=createScenery({...g},zone),v=new THREE.Vector3();
+  const folk=createPeople({scene,people,dress,know:()=>true}),talk=createTalk(),extra=createScenery({...g},zone),v=new THREE.Vector3();
   const lines=Object.entries(LINES).flatMap(([who,l])=>l.map((x,i)=>({who,id:who+'.two'+i,...x}))),lights=new Map(people.map(p=>[p.id,personLight(scene)]));
   let hero=null,going=null,still=0;
   for(const p of people){const m=folk.list.find(x=>x.id===p.id);m.root.position.set(p.at[0],groundY(...p.at)||0,p.at[1]);m.root.rotation.y=p.face||0;circles.push({x:p.at[0],z:p.at[1],r:.42});}
@@ -26,7 +26,7 @@ export function createCoopTown(g){
   const hold=on=>{G.moving=G.held=false;st.target=st.pick=null;G.heroWalk=false;G.paused=on;G.running=!on&&!!G.hero;};
   function greet(p){
     going=null;const l=lineFor(lines,hero,p.id,now());if(!l)return;heard(hero,l);saveNow();hold(true);const s=px(p,1.5),done=()=>{talk.close();hold(false);};
-    talk.open({look:'tide',side:s&&s[0]>innerWidth/2?'left':'right',who:()=>({id:p.id,name:p.name,job:p.job,color:p.color,voice:p.voice,spot:()=>px(p,1.5)}),scene:{id:null,lines:[{who:p.id,text:say(l,hero)}],choices:[]},onChoose:done,onOver:done,onLeave:done});
+    talk.open({who:()=>({id:p.id,name:p.name,job:p.job,color:p.color,voice:p.voice,spot:()=>px(p,1.5)}),scene:{id:null,lines:[{who:p.id,text:say(l,hero)}],choices:[]},onChoose:done,onOver:done,onLeave:done});
   }
   const closing={on:false,update(){},close(){}};
   return {

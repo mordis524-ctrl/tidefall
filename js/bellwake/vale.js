@@ -12,7 +12,7 @@ import {doorways} from './doors.js';
 import {village,folk,letters} from './story.js';
 import {residentsWaiting,warmResidents} from './residents.js';
 import {villageLooks,clearVillage} from './villageLooks.js';
-import {dialogue} from './dialogue.js';
+import {createValeTalk} from './dialogue.js';
 import {eventLooks} from './eventLooks.js';
 import {clearStops,chorus} from './chorus.js';
 import {streamers} from './streamers.js';
@@ -285,7 +285,7 @@ export function createVale(env){
   const roam=wanderers(env,trip.state);
   const birds=aviary(env,trip.state);
   const vista=overlooks(env,trip.state);
-  const quest=village(env,trip.state),hamlet=villageLooks(env,trip.state),told={lines:()=>trip.state.note||trip.state.reading||quest.lines(),act:id=>{if(!trip.strange.act(id)&&!roam.act(id)&&!birds.act(id))quest.act(id);}},talk=NEW.demo?()=>{}/* DEMO: js/demo/valeTalk.js */:dialogue(told);
+  const quest=village(env,trip.state),hamlet=villageLooks(env,trip.state),told={lines:()=>trip.state.note||trip.state.reading||quest.lines(),act:id=>{if(!trip.strange.act(id)&&!roam.act(id)&&!birds.act(id))quest.act(id);}},talk=NEW.demo?null/* DEMO: js/demo/index.js makes it */:createValeTalk(env,()=>({told,state:trip.state})),kept={p:new T.Vector3(),q:new T.Quaternion(),on:false};   // kept: the camera as it was before a talk leaned in
   const foes=NEW.wanderers?createWildFoes(env,{land:'bellwake'}):null,herds=foes?createHerds(env):null;   // PEACE: creatures who leave you alone
   const draw=chart(env,trip),music=chorus(env,trip.state);
   const demo=trip.demo=NEW.demo?createDemoVale(env,trip,land,told):null;   // DEMO
@@ -323,8 +323,8 @@ export function createVale(env){
     sleepers:()=>birds.dusk?.stand?[birds.dusk.stand]:[],   // FLUTTER: a boss who only stands there
     gate,dusk:birds.dusk,waiting:()=>residentsWaiting()||!!foes?.waiting()||!!squeeze?.waiting(),...(squeeze?.half?{pace:()=>squeeze.pace()}:{}),...(foes?{foes,herds,plain:()=>foes.plain()}:{}),   // PEACE
     warm:()=>[...(foes?.warm()||[]),...(birds.dusk?.warm()||[]),...(warmResidents()||[]),...(demo?.warm?.()||[])]/* DEMO */, // SPEED: js/game/warmFight.js
-    vista(cam){vista.frame(cam);demo?.frame(cam);squeeze?.frame(cam);},restore(cam){squeeze?.restore(cam);demo?.restore(cam);vista.restore(cam);},
-    clickAt:(p,e)=>!!demo?.clickAt(p,e)||!!birds.dusk?.clickAt(e),demo,   // DEMO + THE GUARDIAN: a click on him while he sleeps
+    vista(cam){vista.frame(cam);demo?.frame(cam);if(talk?.focus){kept.p.copy(cam.position);kept.q.copy(cam.quaternion);kept.on=true;talk.camera(cam);}squeeze?.frame(cam);},restore(cam){squeeze?.restore(cam);if(kept.on){cam.position.copy(kept.p);cam.quaternion.copy(kept.q);kept.on=false;}demo?.restore(cam);vista.restore(cam);},
+    clickAt:(p,e)=>!!demo?.clickAt(p,e)||!!talk?.clickAt(p,e,env.game?.moveTo||(()=>{}))||!!birds.dusk?.clickAt(e),demo,   // DEMO + THE GUARDIAN: a click on him while he sleeps
     struck:()=>birds.dusk?.struck()||[],cast(slot){birds.dusk?.cast(slot);},   // THE GUARDIAN: hitting him wakes him
     pollDoors:doors.poll,
     cull(camera){demo?.cull(camera,true);land.cull(camera,trip.state.event?.kind==='sunskip'?trip.state.event:null);demo?.cull(camera,false);},   // DEMO: the hill
@@ -368,7 +368,7 @@ export function createVale(env){
     update(dt,t,boss,won){
       vista.update(dt);palace(t,vista.watching()||!!demo?.watching());if(gate){gate.update(dt);bowed=Math.max(0,Math.min(1,bowed+(boss?.type==='vesperlock'?dt*1.6:-dt*.8)));land.flowers(bowed);}
       quest.update();trip.update(dt,boss,won);if(turf)turf.group.visible=!trip.state.away;if(!trip.state.away){land.update();turf?.update();}/* DEMO: the Vale waits as it is while you are in the cave */hamlet(t,dt);doors.update(t,!!demo?.watching());
-      birds.update(t,dt);roam.update(dt,t);hidden.update(t,dt);talk();
+      birds.update(t,dt);roam.update(dt,t);hidden.update(t,dt);talk?.update(dt);
       demo?.update(t,dt);   // DEMO
       squeeze?.update(dt,t);   // BLOOM
       if(foes){herds.update(dt,!!boss||trip.state.cave||!!trip.state.crossing);foes.update(dt);}   // PEACE

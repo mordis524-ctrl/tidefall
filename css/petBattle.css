@@ -39,7 +39,7 @@
 /* ---- the handler ---- */
 #petBattle .pbSay{position:absolute;left:max(16px,1.6vw);bottom:23vh;max-width:min(400px,33vw);padding:11px 17px 13px;border-radius:22px 26px 21px 27px/25px 21px 27px 22px;background:var(--glass);box-shadow:0 0 0 2.5px var(--rim),0 0 0 5.5px var(--ink),0 10px 26px #03081866;font-size:17px;line-height:1.36;opacity:0;transform:translateY(8px);transition:opacity .22s,transform .22s;pointer-events:none}
 #petBattle .pbSay.on{opacity:1;transform:none}
-#petBattle .pbSay b{display:block;font:700 16px/1.2 Fraunces,Georgia,serif;color:var(--gold);margin-bottom:2px}#petBattle .pbSay p{margin:0}#petBattle .pbRest{opacity:0}
+#petBattle .pbSay b{display:block;font:700 16px/1.2 Fraunces,Georgia,serif;color:var(--gold);margin-bottom:2px}#petBattle .pbSay p{margin:0}
 
 #petBattle .pbSay::before{content:'';position:absolute;left:62%;top:-17px;border:9px solid #0000;border-bottom:13px solid var(--ink);border-top:0}#petBattle .pbSay::after{content:'';position:absolute;left:calc(62% + 3px);top:-10px;border:6px solid #0000;border-bottom:10px solid var(--rim);border-top:0}
 

@@ -8,7 +8,6 @@ import {CHOICES} from '../../js/data/lines/index.js';
 import {THINGS} from '../../js/data/strangeThings.js';
 import {FACTIONS,FEUDS,STANDINGS} from '../../js/data/factions.js';
 import {GUILDS,GUILD_ORDER} from '../../js/data/guilds.js';
-import {VOICES} from '../../js/data/voices.js';
 import {ENEMIES} from '../../js/data/enemies.js';
 import {CRESTS} from '../../js/quests/crests.js';
 import {FACTS} from '../../js/data/dungeons/checkroom.js';
@@ -83,7 +82,6 @@ for(const p of FEUDS)if(!p.every(f=>FACTIONS[f]))fail('FEUDS: no such faction in
 if(STANDINGS.some((s,i)=>i&&s.from<=STANDINGS[i-1].from))fail('STANDINGS must go up');
 for(const p of persons.values()){const at='person '+p.id;keys(p,'person',at);if(!p.name)fail(at+': no name');cond(p.when,at);(p.spots||[]).forEach((s,i)=>{const a=at+' spot '+(i+1);cond(s.when,a);place(s.at,p.land||landOf(p.id),a);if(!Object.keys(s.when||{}).length)warn(a+': fits always, so nothing after it is ever used');});
   const land=p.land||[...Object.keys(LANDS)].find(l=>p.id.startsWith(l+'.'))||'redmoon';if(p.at)place(p.at,land,at);
-  if(typeof p.voice==='string'&&!(p.voice in VOICES))warn(at+': no voice "'+p.voice+'" in js/data/voices.js yet (they will sound like anyone)');
   const ids=new Set();(p.lines||[]).forEach((l,i)=>{const t=typeof l==='string'?{text:l}:l;cond(t.when,at+' line '+i);text(t.text,at+' line '+i);if(t.once&&!t.id)fail(at+' line '+i+': a one-time line needs an id');if(t.id){if(ids.has(t.id))fail(at+': two lines are called '+t.id);ids.add(t.id);}});}
 for(const s of scenes.values()){const at='scene '+s.id;keys(s,'scene',at);
   if(!s.lines?.length)fail(at+': no lines');

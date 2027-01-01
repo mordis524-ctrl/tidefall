@@ -2,7 +2,7 @@
 // The boat itself is js/island/life.js. js/game/start.js makes one of these where he is (boatHere) and calls update every frame.
 import * as T from 'three';
 import { BOAT, WENDELL } from '../data/boat.js';
-import { createTalk } from '../quests/talk.js';
+import { createTalk } from '../talk/window.js';
 import { personLight } from '../quests/lights.js';
 import { LIGHTS } from '../data/questLook.js';
 import { boat, makeBoat } from './life.js';
@@ -15,8 +15,8 @@ const ease = t => t * t * (3 - 2 * t);
 
 export function createBoatTrip({ zone, scene, player, camera, G, st, moveTo, travel, sfx, coop, groundY }) {
   const S = { ...BOAT, ...BOAT[zone] }, W = WENDELL[zone], own = !!S.berth, sway = own ? makeBoat({ scene }, S.berth) : null;
-  const talk = createTalk({ sfx }), light = personLight(scene), at = new T.Vector3(), from = new T.Vector3(), v = new T.Vector3();
-  let going = false, still = 0, phase = '', t = 0, clock = 0, sent = false, base = null;
+  const talk = createTalk(), light = personLight(scene), at = new T.Vector3(), from = new T.Vector3(), v = new T.Vector3();
+  let going = false, still = 0, phase = '', t = 0, clock = 0, sent = false, base = null, lean = 0;
   const rides = () => G.hero?.boatRides || 0;
   const far = () => Math.hypot(player.position.x - S.step[0], player.position.z - S.step[1]);
   const face = () => boat.face(v);
@@ -25,7 +25,7 @@ export function createBoatTrip({ zone, scene, player, camera, G, st, moveTo, tra
 
   function say(texts, choices, then) {
     const p = spot();
-    talk.open({ look: 'tide', side: p && p[0] > innerWidth / 2 ? 'left' : 'right', who: () => ({ id: 'wendell', name: WENDELL.name, color: WENDELL.color, voice: WENDELL.voice, spot }),
+    talk.open({ who: () => ({ id: 'wendell', name: WENDELL.name, color: WENDELL.color, voice: WENDELL.voice, spot }),
       scene: { id: null, lines: texts.map(text => ({ who: 'wendell', text })), choices: choices.map((text, i) => ({ i, text, open: true, ask: null })) }, onChoose: then, onOver: () => then(-1), onLeave: () => then(-1) });
   }
   function greet() {
@@ -55,6 +55,9 @@ export function createBoatTrip({ zone, scene, player, camera, G, st, moveTo, tra
       if (going) { still = G.moving ? 0 : still + dt; if (far() < S.near) greet(); else if (still > .25) { going = false; if (far() < 1.9) greet(); } }
       if (talk.on && face()) { const w = Math.atan2(v.x - player.position.x, v.z - player.position.z); let d = w - player.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); player.rotation.y += d * (1 - Math.exp(-dt * 9)); }
       light.show(rides() || coop.on ? null : 'blue'); if (face()) light.update(dt, [v.x, v.y - 1.3, v.z], Math.min(1, Math.max(0, (24 - far()) / 6)), api.busy || !G.hero, 1 + 1.75 / LIGHTS.height);   // its glow lies on the deck, the sign floats over his hat
+      // his answers stand on the right, so the whole picture slides over until Wendell and the hero stand on the left
+      const was = lean; lean += ((talk.on ? 1 : 0) - lean) * (1 - Math.exp(-dt * 5)); if (lean < .004) lean = 0;
+      if (lean) camera.setViewOffset(innerWidth, innerHeight, Math.round(innerWidth * .22 * lean), 0, innerWidth, innerHeight); else if (was) camera.clearViewOffset();
       talk.update(dt);
       if (!phase) return; t += dt;
       boat.root.updateWorldMatrix(true, false);

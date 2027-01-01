@@ -3,8 +3,7 @@
 import { FIGHTERS, PERSONALITIES, PERSONALITY_OF, RULES } from '../data/petBattles.js';
 import { MOODS, moodSvg, signSvg } from './signs.js';
 import { preview } from './rules.js';
-import { hush, speak } from '../talk/mumble.js';
-import { VOICES } from '../data/voices.js';
+import { soft } from '../talk/soft.js';
 
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; };
 const MARKS = { warm: ['Warmed up', 'The next hit is much bigger'], soft: ['Feels bad', 'The next hit is only half'], cross: ['Annoyed', 'Can only hit back'], drowsy: ['Yawning', 'Gets more tired every round'], guard: ['Under the cap', 'The next hit does very little'] };
@@ -41,7 +40,7 @@ export function createScreen({ sfx = () => {}, calm = false }) {
   const matchOf = (a, c) => { const p = PERSONALITY_OF[a], q = PERSONALITY_OF[c]; return PERSONALITIES[p].beats === q ? 'strong' : PERSONALITIES[q].beats === p ? 'weak' : 'even'; };
   function ask(title, text, buttons) { desk.replaceChildren(); desk.className = 'pbDesk in ask'; box.classList.add('choosing', 'wide'); desk.append(el('h2', '', title)); if (text) desk.append(el('p', '', text)); const r = el('div', 'pbRow'); desk.append(r); return new Promise(ok => buttons.forEach(([t, v, soft], i) => { const c = press(el('button', soft ? 'soft' : '', t), () => { box.classList.remove('choosing'); desk.classList.add('gone'); ok(v); }); c.dataset.key = i + 1; r.append(c); })); }
   // ---- what people say, and the words on the picture ----
-  function say(who, text, voice) { says.querySelector('b').textContent = who; const p = says.querySelector('p'); p.textContent = ''; says.classList.remove('on'); void says.offsetWidth; says.classList.add('on'); live.textContent = who + ': ' + text; VOICES['pet:' + who] = voice; sayT = 2.4 + text.length * .052; const ghost = el('span', 'pbRest', ''), out = el('span'); p.append(out, ghost); ghost.textContent = text; speak(text, 'pet:' + who, { onLetters(n) { out.textContent = text.slice(0, n); ghost.textContent = text.slice(n); }, onDone() { out.textContent = text; ghost.textContent = ''; } }); }
+  function say(who, text) { says.querySelector('b').textContent = who; says.querySelector('p').textContent = text; says.classList.remove('on'); void says.offsetWidth; says.classList.add('on'); live.textContent = who + ': ' + text; sayT = 2.4 + text.length * .052; soft.play(); }
   function shout(text, small = '', cls = '') { word.className = 'pbWord'; void word.offsetWidth; word.className = 'pbWord on ' + cls; word.innerHTML = `<b>${text}</b>` + (small ? `<small>${small}</small>` : ''); live.textContent = text + ' ' + small; }
   function float(spot, text, cls = '') { const f = el('span', 'pbFloat ' + cls, text); f.style.left = spot[0] + 'px'; f.style.top = spot[1] + 'px'; box.append(f); setTimeout(() => f.remove(), 1500); }
   function think(m) { if (!m) { thought.classList.remove('on'); return; } thought.innerHTML = moodSvg(m, 54) + `<span>${MOODS[m][0]}</span>`; thought.classList.add('on'); }
@@ -52,6 +51,6 @@ export function createScreen({ sfx = () => {}, calm = false }) {
     if (where.thought) { const w = thought.offsetWidth, h = thought.offsetHeight; thought.style.transform = `translate(${clamp(where.thought[0], 10, W - w - 10)}px,${clamp(where.thought[1] - h, tall ? 140 : 10, H - h)}px)`; } else thought.classList.remove('on');
     if (sayT > 0 && (sayT -= dt) <= 0) says.classList.remove('on'); 
   }
-  return { box, plate, choose, send, ask, say, shout, float, think, lanterns, frame, stop, place(t) { place.textContent = t; place.classList.remove('on'); void place.offsetWidth; if (t) place.classList.add('on'); }, set onTap(f) { onTap = f; }, busy(on) { box.classList.toggle('playing', on); }, quiet() { hush(); says.classList.remove('on'); },
-    close() { removeEventListener('keydown', keys, true); hush(); box.remove(); } };
+  return { box, plate, choose, send, ask, say, shout, float, think, lanterns, frame, stop, place(t) { place.textContent = t; place.classList.remove('on'); void place.offsetWidth; if (t) place.classList.add('on'); }, set onTap(f) { onTap = f; }, busy(on) { box.classList.toggle('playing', on); }, quiet() { says.classList.remove('on'); },
+    close() { removeEventListener('keydown', keys, true); box.remove(); } };
 }

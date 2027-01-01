@@ -6,7 +6,6 @@
 .fvSay::before,.fvSay::after{content:'';position:absolute;left:50%;border:solid #0000;border-bottom:0}
 .fvSay::before{bottom:-17px;margin-left:-11px;border-width:15px 5px 0 14px;border-top-color:var(--ink)}
 .fvSay::after{bottom:-10px;margin-left:-6px;border-width:11px 3px 0 9px;border-top-color:var(--card)}
-.fvSay i{font-style:normal;opacity:0}
 .fvSay.loud{font:900 34px/1.05 Fraunces,Georgia,serif;letter-spacing:.01em;padding:12px 24px 14px;border-width:4px;border-radius:30px 36px 28px 38px/34px 28px 36px 30px}
 .fvSay.small{font-size:17px;padding:6px 13px 7px}
 .fvSay.note{background:none;border:0;box-shadow:none;color:#fff8e6;font:italic 700 20px/1.25 Fraunces,Georgia,serif;-webkit-text-stroke:5px #170b2a;paint-order:stroke fill}

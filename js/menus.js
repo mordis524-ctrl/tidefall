@@ -3,8 +3,7 @@
 import { CREATOR } from './data/creator.js';   // CREATOR MODE is off
 import { listHeroes, lastHero, newHero, saveHero, deleteHero, exportSaves, importSaves, MAX_HEROES } from './save.js';
 import { getVolume, setVolume, sfx } from './audio.js';
-import { setVoiceLevel, speak, voiceLevel } from './talk/mumble.js';
-import { TALK_NOW } from './data/talkLook.js';
+import { setVoiceLevel, voiceLevel } from './talk/level.js';
 import { getMusicVolume, setMusicVolume, isMusicOn, setMusicOn } from './music.js';
 import { HAIR_COLORS } from './heroModel.js';
 import { MODELS, needModel } from './models.js';
@@ -257,7 +256,7 @@ export function initMenus(h) {
   $('musR').addEventListener('input', e => { setMusicVolume(e.target.value / 100); $('musV').textContent = e.target.value + '%'; });
   $('voiR').value = Math.round(voiceLevel() * 100); $('voiV').textContent = $('voiR').value + '%';
   $('voiR').addEventListener('input', e => { setVoiceLevel(e.target.value / 100); $('voiV').textContent = e.target.value + '%'; });
-  $('voiR').addEventListener('change', async () => { if (!TALK_NOW.on) return speak('Hello there!', 'nim'); const { recorded } = await import('./quests/recorded.js'), f = await recorded.find(null, null, 0, 'redmoon/way.home.where.0.mp3'); if (f) recorded.play(f, ''); });   // NEWTALK: a real voice, Old Wendell's "Where to?"
+  $('voiR').addEventListener('change', async () => { const { recorded } = await import('./quests/recorded.js'), f = await recorded.find(null, null, 0, 'redmoon/way.home.where.0.mp3'); if (f) recorded.play(f, ''); });   // a real voice, Old Wendell's "Where to?"
   click('musMute', () => { setMusicOn(!isMusicOn()); $('musMute').setAttribute('aria-pressed',isMusicOn()); $('musMute').textContent = isMusicOn() ? 'Music: on' : 'Music: off'; });
   click('setBack', onEsc);
   click('cfNo', onEsc);

@@ -1,85 +1,54 @@
-/* TALKING TO SOMEONE, without a box (switch `newTalk`, js/talk/window.js). Three versions: .look-sun, .look-brush, .look-beam.
-   --u = one unit of a 1920 x 1080 picture with the player's Interface size in it, from css/quests.css. Words are 36 of them, nothing is under 27. */
-@font-face{font-family:Alegreya;font-weight:700;font-display:swap;src:url(../assets/fonts/Alegreya700.woff2) format('woff2')}
-@font-face{font-family:Alegreya;font-weight:900;font-display:swap;src:url(../assets/fonts/Alegreya900.woff2) format('woff2')}
+/* TALKING TO SOMEONE, the one window of the whole game (js/talk/window.js): no box, dark ink, gold name, a stroke of the brush under the chosen answer.
+   --u = one unit of a 1920 x 1080 picture with the player's Interface size in it (css/uiSize.css). Words are 38 of them, nothing is under 27. */
 @font-face{font-family:Philosopher;font-weight:700;font-display:swap;src:url(../assets/fonts/Philosopher700.woff2) format('woff2')}
-@font-face{font-family:Overlock;font-weight:700;font-display:swap;src:url(../assets/fonts/Overlock700.woff2) format('woff2')}
-@font-face{font-family:Overlock;font-weight:900;font-display:swap;src:url(../assets/fonts/Overlock900.woff2) format('woff2')}
 @font-face{font-family:Figtree;src:url(../assets/fonts/Figtree.woff2) format('woff2');font-weight:300 900;font-display:swap}
-#qTalk.newTalk{--night:6,14,30;--word:#fffaf0;--gold:#ffd67c;--dim:#c3cddd;--shade:0 0 calc(3*var(--u)) rgb(var(--night)),0 calc(2*var(--u)) calc(5*var(--u)) rgb(var(--night)),0 0 calc(16*var(--u)) rgba(var(--night),.9);--u:max(calc(var(--u0)*var(--ws,1)),min(var(--u0),.62px));color:var(--word);overflow:hidden;transition:opacity .2s ease-out}
-.newTalk :is(.tkDark,.tkNight,.tkLight){position:absolute;inset:0;pointer-events:none}
-.newTalk .tkNight{opacity:0;transition:opacity .35s ease-out}
-.newTalk.asks .tkNight{opacity:1}
-.newTalk .tkHeard{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.newTalk .tkLine{position:absolute;margin:0;bottom:calc(84*var(--u));font-size:max(19px,calc(38*var(--u)));line-height:1.3;color:var(--word);text-shadow:var(--shade);text-wrap:pretty;white-space:pre-line}
-.newTalk .tkName{position:absolute;color:var(--gold);white-space:nowrap;text-shadow:var(--shade)}
-.newTalk .tkName[hidden]{display:none}
-.newTalk :is(.tkLine,.tkName).in{animation:tkIn .2s ease-out}
-@keyframes tkIn{from{opacity:0}}
-.newTalk .tkAnswers{position:absolute;display:flex;flex-direction:column;align-items:flex-start;gap:calc(13*var(--u))}
-.newTalk .tkAnswer{position:relative;display:flex;align-items:center;gap:calc(16*var(--u));max-width:100%;margin:0;padding:calc(7*var(--u)) 0;border:0;background:none;outline:none;color:var(--dim);font:inherit;font-size:max(17px,calc(33*var(--u)));line-height:1.22;text-align:left;text-shadow:var(--shade);cursor:pointer;animation:tkAnswer .26s ease-out calc(var(--n)*.05s) backwards;transition:color .14s,opacity .2s}
-@keyframes tkAnswer{from{opacity:0}}
-.newTalk .tkAnswer.on{color:#fff}
-.newTalk .tkWords>[role=img]{width:calc(30*var(--u))!important;height:calc(38*var(--u))!important;margin:calc(-9*var(--u)) 0 calc(-6*var(--u)) calc(14*var(--u))!important}
-.newTalk .tkWords>[role=img] svg{display:block;width:100%;height:100%}
-.newTalk .tkTag{font-style:normal;color:var(--gold);margin-right:calc(12*var(--u))}
-.newTalk .qBadge{flex:none;width:calc(44*var(--u))}
-.newTalk .qBadge .ic{width:calc(44*var(--u));height:calc(44*var(--u));color:var(--gold)}
-.newTalk .tkAnswer.shut{color:#98a5ba;cursor:default}
-.newTalk .tkAnswer.shut.on{color:#dbe2ee}
-.newTalk .tkAnswer.shut .qBadge{filter:saturate(.5) brightness(.8)}
-.newTalk .tkWhy{display:block;font-size:max(15px,calc(29*var(--u)));color:#ffbd98}
-.newTalk .tkAnswer.no{animation:tkNo .3s}
-.newTalk .tkAnswer.no .tkWhy{color:#ffe0cc}
-@keyframes tkNo{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
-.newTalk .tkAnswers.picked .tkAnswer:not(.mine){opacity:0}
-.newTalk .tkSigns{position:absolute;right:calc(64*var(--u));bottom:calc(26*var(--u));display:flex;gap:calc(34*var(--u))}
-.newTalk :is(.tkSigns span,.tkTry){display:inline-flex;align-items:center;gap:calc(11*var(--u));font-size:max(15px,calc(27*var(--u)));line-height:1;color:#e8eef5;text-shadow:var(--shade)}
-.newTalk :is(.tkSigns,.tkTry) :is(img,svg,.pad-ic){width:auto;height:calc(42*var(--u));margin:0;flex:none}
-.newTalk kbd{box-sizing:border-box;display:inline-grid;place-items:center;min-width:1.6em;height:1.45em;padding:0 .42em;border-radius:.4em;font:700 .84em/1 Figtree,sans-serif;color:#1b2536;text-shadow:none;background:linear-gradient(#fffaf0,#d9d3c6);box-shadow:0 .12em 0 #7d7768,0 .2em .4em rgba(var(--night),.8)}
-.newTalk .tkTry{position:absolute;left:calc(40*var(--u));top:calc(30*var(--u));cursor:pointer}
-html.qTalking:has(.newTalk.on) :is(#padRing,#padLegend){visibility:hidden}
-
-/* ---------- 1. LOW SUN ---------- */
-#qTalk.newTalk.look-sun{--night:22,12,34;--gold:#ffcf70;--dim:#cdc3d6;font-family:Alegreya,Georgia,serif;font-weight:700}
-.look-sun .tkDark{top:38%;background:linear-gradient(to top,rgba(20,10,32,.95) 0,rgba(21,11,33,.92) 22%,rgba(23,12,35,.78) 42%,rgba(25,13,38,.5) 60%,rgba(28,14,42,.22) 78%,rgba(30,15,44,.06) 92%,transparent)}
-.look-sun .tkNight{background:radial-gradient(ellipse 52% 66% at 84% 44%,rgba(20,10,32,.84) 0,rgba(20,10,32,.72) 40%,rgba(22,11,34,.36) 70%,transparent)}
-.look-sun .tkLine{left:calc(50vw - 760*var(--u));width:calc(1520*var(--u));text-align:center;font-size:max(20px,calc(43*var(--u)));line-height:1.2;text-wrap:balance}
-.look-sun .tkName{left:0;right:0;text-align:center;font-weight:900;font-size:max(24px,calc(50*var(--u)));line-height:1.3}
-.look-sun .tkAnswers{gap:calc(27*var(--u))}
-.look-sun .tkAnswer{font-size:max(18px,calc(37*var(--u)));line-height:1.14}
-.look-sun .tkAnswer.on:not(.shut){color:#fff0c2}
-.tkSun{position:absolute;left:0;top:0;opacity:0;transition:opacity .2s;background:radial-gradient(ellipse 50% 50% at 50% 62%,#ff8a2e66 0,#ff7a2e33 45%,transparent)}
-.tkSun canvas{display:block}
-.tkSun.on{opacity:1}
-.tkSun.shut{opacity:.18;filter:saturate(.2)}
-
-/* ---------- 2. WET BRUSH ---------- */
-#qTalk.newTalk.look-brush{--night:4,14,26;--gold:#ffd45e;--dim:#c0d2da;font-family:Philosopher,Georgia,serif;font-weight:700}
-.look-brush .tkDark{inset:auto 0 0 0;height:58%}
-.look-brush .tkNight{inset:0 0 0 auto;width:66%;translate:0 -6%}
-.look-brush canvas{display:block}
-.look-brush .tkLine{left:calc(150*var(--u));width:min(calc(1480*var(--u)),calc(100vw - 300*var(--u)))}
-.look-brush .tkName{font-size:max(28px,calc(62*var(--u)));line-height:1.16;letter-spacing:.01em;rotate:-2.2deg;transform-origin:0 100%}
-.look-brush .tkAnswers{gap:calc(20*var(--u))}
-.look-brush .tkAnswer{font-size:max(17px,calc(34*var(--u)))}
-.tkStroke{position:absolute;left:0;top:0;opacity:0;clip-path:inset(0 100% 0 0)}
-.tkStroke.on{opacity:1;clip-path:inset(0);transition:clip-path .24s cubic-bezier(.2,.7,.3,1)}
-
-/* ---------- 3. NIGHT BEAM ---------- */
-#qTalk.newTalk.look-beam{--night:3,10,28;--gold:#ffdc8c;--dim:#b4c6e4;font-family:Overlock,Nunito,sans-serif;font-weight:900}
-.look-beam .tkDark{background:radial-gradient(ellipse 92% 58% at 34% 108%,rgba(3,10,28,.97) 0,rgba(3,10,28,.93) 45%,rgba(4,13,36,.66) 68%,rgba(5,16,44,.28) 86%,transparent)}
-.look-beam .tkNight{background:linear-gradient(to left,rgba(3,10,28,.9) 0,rgba(3,10,28,.84) 30%,rgba(4,13,36,.5) 46%,rgba(5,16,44,.14) 58%,transparent 66%)}
-.look-beam .tkLine{left:calc(190*var(--u));width:calc(1430*var(--u));font-size:max(20px,calc(42*var(--u)));line-height:1.2}
-.look-beam .tkName{left:calc(120*var(--u));font-size:max(27px,calc(58*var(--u)));line-height:1.28}
-.look-beam .tkAnswer{font-size:max(18px,calc(37*var(--u)));line-height:1.14}
-.look-beam .tkAnswer.on:not(.shut){color:#0c1730;text-shadow:none}
-.look-beam .tkAnswer.on [role=img]{filter:drop-shadow(0 0 1px #6b3300) drop-shadow(0 0 calc(5*var(--u)) #c8660088)!important}
-.look-beam .tkAnswer.on .tkTag{color:#8a4a00}
-.look-beam .tkAnswers{gap:calc(30*var(--u))}
-.tkBeam{position:absolute;left:0;top:0;opacity:0;transition:transform .36s cubic-bezier(.3,.9,.3,1),opacity .3s}
-.tkBeam.now{transition:opacity .3s}
-.tkBeam canvas{display:block;width:100%;height:100%}
-.tkBeam.on{opacity:.96}
-.tkBeam.shut{opacity:.2}
-@media (prefers-reduced-motion:reduce){.newTalk *{animation:none!important;transition:none!important}}
+#qTalk{--u0:min(calc(100vw/1920),calc(100vh/1080));--night:4,14,26;--word:#fffaf0;--gold:#ffd45e;--dim:#c0d2da;--shade:0 0 calc(3*var(--u)) rgb(var(--night)),0 calc(2*var(--u)) calc(5*var(--u)) rgb(var(--night)),0 0 calc(16*var(--u)) rgba(var(--night),.9);--u:max(calc(var(--u0)*var(--ws,1)),min(var(--u0),.62px));position:fixed;inset:0;z-index:20;box-sizing:border-box;font-family:Philosopher,Georgia,serif;font-weight:700;color:var(--word);overflow:hidden;cursor:pointer;user-select:none;opacity:0;transition:opacity .2s ease-out}
+#qTalk *{box-sizing:border-box}
+#qTalk.on{opacity:1}
+#qTalk[hidden]{display:none}
+#qTalk :is(.qDark,.qNight,.qLight){position:absolute;inset:0;pointer-events:none}
+#qTalk .qNight{opacity:0;transition:opacity .35s ease-out}
+#qTalk.asks .qNight{opacity:1}
+#qTalk .qHeard{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#qTalk .qLine{position:absolute;margin:0;bottom:calc(84*var(--u));font-size:max(19px,calc(38*var(--u)));line-height:1.3;color:var(--word);text-shadow:var(--shade);text-wrap:pretty;white-space:pre-line}
+#qTalk .qName{position:absolute;color:var(--gold);white-space:nowrap;text-shadow:var(--shade)}
+#qTalk .qName[hidden]{display:none}
+#qTalk :is(.qLine,.qName).in{animation:qTalkIn .2s ease-out}
+@keyframes qTalkIn{from{opacity:0}}
+#qTalk .qAnswers{position:absolute;display:flex;flex-direction:column;align-items:flex-start;gap:calc(13*var(--u))}
+#qTalk .qAnswer{position:relative;display:flex;align-items:center;gap:calc(16*var(--u));max-width:100%;margin:0;padding:calc(7*var(--u)) 0;border:0;background:none;outline:none;color:var(--dim);font:inherit;font-size:max(17px,calc(33*var(--u)));line-height:1.22;text-align:left;text-shadow:var(--shade);cursor:pointer;animation:qAnswer .26s ease-out calc(var(--n)*.05s) backwards;transition:color .14s,opacity .2s}
+@keyframes qAnswer{from{opacity:0}}
+#qTalk .qAnswer.on{color:#fff}
+#qTalk .qWords>[role=img]{width:calc(30*var(--u))!important;height:calc(38*var(--u))!important;margin:calc(-9*var(--u)) 0 calc(-6*var(--u)) calc(14*var(--u))!important}
+#qTalk .qWords>[role=img] svg{display:block;width:100%;height:100%}
+#qTalk .qTag{font-style:normal;color:var(--gold);margin-right:calc(12*var(--u))}
+#qTalk .qBadge{flex:none;width:calc(44*var(--u))}
+#qTalk .qBadge .ic{width:calc(44*var(--u));height:calc(44*var(--u));color:var(--gold)}
+#qTalk .qAnswer.shut{color:#98a5ba;cursor:default}
+#qTalk .qAnswer.shut.on{color:#dbe2ee}
+#qTalk .qAnswer.shut .qBadge{filter:saturate(.5) brightness(.8)}
+#qTalk .qWhy{display:block;font-size:max(15px,calc(29*var(--u)));color:#ffbd98}
+#qTalk .qAnswer.no{animation:qTalkNo .3s}
+#qTalk .qAnswer.no .qWhy{color:#ffe0cc}
+@keyframes qTalkNo{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+#qTalk .qAnswers.picked .qAnswer:not(.mine){opacity:0}
+#qTalk .qSigns{position:absolute;right:calc(64*var(--u));bottom:calc(26*var(--u));display:flex;gap:calc(34*var(--u))}
+#qTalk .qSigns span{display:inline-flex;align-items:center;gap:calc(11*var(--u));font-size:max(15px,calc(27*var(--u)));line-height:1;color:#e8eef5;text-shadow:var(--shade)}
+#qTalk .qSigns :is(img,svg,.pad-ic){width:auto;height:calc(42*var(--u));margin:0;flex:none}
+#qTalk kbd{box-sizing:border-box;display:inline-grid;place-items:center;min-width:1.6em;height:1.45em;padding:0 .42em;border-radius:.4em;font:700 .84em/1 Figtree,sans-serif;color:#1b2536;text-shadow:none;background:linear-gradient(#fffaf0,#d9d3c6);box-shadow:0 .12em 0 #7d7768,0 .2em .4em rgba(var(--night),.8)}
+/* the rest of the screen steps back while people talk */
+html.qTalking :is(#bottom,#top,#tfMini,#toast,#bossBar,#banner,#talkAsk){opacity:0!important;pointer-events:none!important}
+html.qTalking :is(#padRing,#padLegend){visibility:hidden}
+#qTalk .qDark{inset:auto 0 0 0;height:58%}
+#qTalk .qNight{inset:0 0 0 auto;width:66%;translate:0 -6%}
+#qTalk canvas{display:block}
+#qTalk .qLine{left:calc(150*var(--u));width:min(calc(1480*var(--u)),calc(100vw - 300*var(--u)))}
+#qTalk .qName{font-size:max(28px,calc(62*var(--u)));line-height:1.16;letter-spacing:.01em;rotate:-2.2deg;transform-origin:0 100%}
+#qTalk .qAnswers{gap:calc(20*var(--u))}
+#qTalk .qAnswer{font-size:max(17px,calc(34*var(--u)))}
+.qStroke{position:absolute;left:0;top:0;opacity:0;clip-path:inset(0 100% 0 0)}
+.qStroke.on{opacity:1;clip-path:inset(0);transition:clip-path .24s cubic-bezier(.2,.7,.3,1)}
+/* somebody, or something, he can talk to right here (js/bellwake/dialogue.js) */
+#talkAsk{--u:min(calc(100vw/1920),calc(100vh/1080));box-sizing:border-box;position:fixed;left:0;top:0;z-index:8;cursor:pointer;padding:calc(9*var(--u)) calc(24*var(--u));border-radius:calc(26*var(--u));border:max(1.5px,calc(2.5*var(--u))) solid #a8fff2;outline:calc(4*var(--u)) solid #07122e;background:linear-gradient(#1f7688,#0a1a40);color:#f4fffd;font:800 max(14px,calc(25*var(--u)))/1.2 Nunito,sans-serif;white-space:nowrap}
+#talkAsk[hidden]{display:none}#talkAsk:hover{background:linear-gradient(#ff8f7a,#b0245a)}
+@media (prefers-reduced-motion:reduce){#qTalk *{animation:none!important;transition:none!important}}

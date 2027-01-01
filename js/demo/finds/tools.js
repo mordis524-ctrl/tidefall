@@ -3,7 +3,7 @@
 import * as T from 'three';
 import {camera,glowTex,outline,toonOf} from '../../core.js';
 import {stream} from '../../zones/bellwake.js';
-import {speak} from '../../talk/mumble.js';
+import {soft as softSound} from '../../talk/soft.js';
 
 export const INK='#2a1838';
 // ---- paints: made once, drawn once behind the loading screen (everything here stands in the scene from the start, hidden) ----
@@ -116,10 +116,10 @@ export const readTime=text=>Math.max(2.6,1.5+text.split(/\s+/).length*.42);
 const at=new T.Vector3();
 export function voices(){
   const box=document.createElement('div');box.className='fdSay';box.hidden=true;const p=document.createElement('p');box.append(p);document.body.append(box);
-  let left=0,where=null,talk=null;
+  let left=0,where=null;
   return {
-    // where() -> [x,y,z] or a fixed [x,y,z]; voice = who in js/data/voices.js; quiet: no sound (a thought, a sign)
-    say(text,spot,{seconds=readTime(text),voice='nim',quiet=false}={}){talk?.stop?.();p.textContent=text;where=spot;left=seconds;box.hidden=false;box.classList.remove('in');void box.offsetWidth;box.classList.add('in');talk=quiet?null:speak(text,voice,{onLetters(){}});},
+    // where() -> [x,y,z] or a fixed [x,y,z]; quiet: no sound (a thought, a sign)
+    say(text,spot,{seconds=readTime(text),quiet=false}={}){p.textContent=text;where=spot;left=seconds;box.hidden=false;box.classList.remove('in');void box.offsetWidth;box.classList.add('in');if(!quiet)softSound.play();},
     hush(){left=0;box.hidden=true;where=null;},
     get busy(){return left>0;},
     update(dt){

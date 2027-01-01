@@ -59,7 +59,7 @@ export function createPadPlay() {
     const kid = G.opening?.pad?.kid; if (kid) yield { x: kid[0], z: kid[1], far: 3.4, text: W.talk.replace('{what}', kid[2]), run() { G.opening.pad.chat(); } };
     for (const l of globalThis.tfFinds?.live || []) if (l.part.click && !l.known && l.part.root.visible) yield { x: l.site.at[0], z: l.site.at[1], far: 3, text: W.find, run() { l.part.click({ x: l.site.at[0], z: l.site.at[1] }); } };
   }
-  const button = () => ['doorAsk', 'demoLook', 'treasureBtn'].map($).find(b => b && !b.hidden && b.checkVisibility());   // these have a sign of their own
+  const button = () => ['doorAsk', 'talkAsk', 'treasureBtn'].map($).find(b => b && !b.hidden && b.checkVisibility());   // these have a sign of their own
   const line = document.createElement('div'); line.id = 'padUse'; line.hidden = true; document.body.append(line); let said = '', lit = null;
   function lookAround(dt) {
     if ((useT -= dt) < 0) {

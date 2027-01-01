@@ -4,7 +4,7 @@ import { HAIR_COLORS } from '../heroModel.js';
 import { MODELS } from '../models.js';
 import { CLASS_WORDS } from '../data/demo/classes.js';
 import { CLASSES } from '../data/classes.js';
-import { speak } from '../talk/mumble.js';
+import { soft } from '../talk/soft.js';
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
 export function createScreen() {
@@ -28,7 +28,7 @@ export function createScreen() {
   const api = {
     root, dark(on) { dark.classList.toggle('off', !on); document.body.classList.toggle('opDeep', on); if (!on) setTimeout(() => dark.remove(), 1800); }, noDark() { dark.remove(); for (const l of [up, low]) l.remove(); },
     eyes(how, seconds) { for (const l of [up, low]) { l.style.setProperty('--t', seconds + 's'); l.classList.toggle('half', how === 'half'); l.classList.toggle('open', how === 'open'); } },
-    say(who, text, voice, low = false) { say.classList.toggle('low', low); say.replaceChildren(el('b', '', who), el('span', '', text)); say.classList.add('on'); left = 2 + text.length * .055; speak(text, voice, {}); },
+    say(who, text, voice, low = false) { say.classList.toggle('low', low); say.replaceChildren(el('b', '', who), el('span', '', text)); say.classList.add('on'); left = 2 + text.length * .055; soft.play(); },
     foe(k) { foe.classList.toggle('on', k != null); if (k != null) life.style.transform = `scaleX(${Math.max(0, k).toFixed(3)})`; },   // the crab's health
     quiet() { left = 0; say.classList.remove('on'); },
     hint(text) { if (text) hint.replaceChildren(...text.split(/\[(.+?)\]/).map((t, i) => i % 2 ? el('kbd', '', t) : t));/* [Space] = a drawn key */ hint.classList.toggle('on', !!text); },
