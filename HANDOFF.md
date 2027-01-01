@@ -2,6 +2,13 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2027-01-01 (evening) - Claude (Opus 5.6): Nolan's face, and mouths that follow the recorded lines (`nolanFace`, ON)
+- **The owner, 3:30 pm:** go. Same bones and code as Minnow's face: eyes, lids, brows, mouth with teeth, moods, new mood `worried`. Chin and jaw hang on his head, the warp is gone.
+- **New:** tools/blender-heroes/rig/nolan2_face.py, tools/voices/lips.py, js/data/lips.js, `.say()` and `.hush()` in js/looks/face.js, faces-test.html, assets/audio/voices/threeDays/ (64 files), tools/heroes/nolan-face.mjs. His body without the face: hero_nolan2_plain.glb.
+- **Checked by script:** blinks, shuts and opens his eyes, mouth stops with the line, hair and collar in every fight move as before, built too late 0 in the demo, test page plays both voices. **Not checked:** a person, real FPS, two players, his face in the day one scenes (that chat connects it).
+- **Score:** 9 close up beside Nell and Minnow.
+- **Next:** day one chat plays its lines with `.say`. Day two and three are free, except the rock crab fight.
+
 ## 2027-01-01 (3:50 pm) - Claude (Opus 5.6): our own hands on the motions, kneeling mended, all of it on the new Nolan
 - **The owner, 1:03 pm:** go. Recorded fingers out, our poses in, set with the Grip Editor and true to anatomy; no clipping when she kneels; LookAround out.
 - **New:** js/data/handPoses.js, js/looks/handPose.js, "Empty hands" in js/gripEditor.js, tools/films/hands.py, tools/films/moves.glb, assets/films/motions/nolan.glb. Nothing in the game plays the motions.

@@ -5,6 +5,11 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 The live game asks for the password first.
 
 
+## Nolan's face (Jan 1, 2027, evening), newest
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **Nolan and Minnow from close up, with their voices** | https://mordis524-ctrl.github.io/tidefall/faces-test.html | 1. Does he still look like Nolan? 2. Do the mouths fit the words? 3. Which mood needs work? | 9 | |
+
 ## The button houses, now with zipper doors (Jan 1, 2027, 3:05 pm), newest
 A test page, nothing in the game. docs/BUTTONHOUSES.md. Sound on, and one click anywhere first.
 | What | Link | Questions | Claude's score | His answer |
