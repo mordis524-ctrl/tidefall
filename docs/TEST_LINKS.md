@@ -5,7 +5,7 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 The live game asks for the password first.
 
 
-## The button houses (Jan 1, 2027, 3:30 pm), newest
+## The button houses (Jan 1, 2027, 2:50 pm), newest
 A test page, nothing in the game. docs/BUTTONHOUSES.md.
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|

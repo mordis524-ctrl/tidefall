@@ -2,7 +2,7 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
-## 2027-01-01 (3:30 pm) - Claude (Opus 5.6): the button houses, mixed by the game, a test page only
+## 2027-01-01 (2:50 pm) - Claude (Opus 5.6): the button houses, mixed by the game, a test page only
 - **The owner, 2:41 pm:** go (mend, make light, colors without Santa hats, mixer, walls, glowing windows, one test page).
 - **New:** button-houses-test.html, js/packs/buttonHouses.js + buttonHousePage.js, js/data/buttonHouses.js, tools/atelier/packs/buttonhouses.py + .mjs, tools/open/buttonHouses.mjs, docs/BUTTONHOUSES.md. Three files in assets/models/packs/village/. Nothing in the game was changed.
 - **Originals:** branch `originals`, buttonisland/houses/.
