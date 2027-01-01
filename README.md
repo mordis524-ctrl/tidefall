@@ -25,6 +25,7 @@ The owner's full quality models, exactly as they came out of Meshy. For cutscene
 | heroes/warrior_solar.glb | Warrior for the camera behind the hero ("Solar Vanguard" in Meshy, made by the owner Dec 25) | 31,228 |
 | heroes/solar_moves.glb | The same Warrior with the moves the owner put on him in Meshy (Dec 25): run, sword swings, jump, war cry | 31,228 |
 | people/minnow/minnow_meshy.glb | Minnow, the new one (made by the owner in Meshy from his Flow picture, Jan 1, 2027). Not rigged. Read people/minnow/JOB.md first | 47,051 |
+| people/wendell/wendell_meshy.glb | Old Wendell, the fisherman ("Rugged Pathfinder in a Worn Hat" in Meshy, made by the owner, Jan 1, 2027). Not rigged. Hat, head and beard are one piece, vest, sweater, trousers, belt and boots are pieces of their own. The game copy with bones: tools/atelier/packs/wendell.py on main | 46,914 |
 | heroes/nolan/nolan_meshy_locked.glb | Nolan, LOCKED IN Jan 1, 2027 (the owner's Meshy model "Young Adventurer in Blue Vest"). Not rigged, fingers pressed together. Read heroes/nolan/JOB.md | 809,074 |
 | heroes/nolan/nolan_meshy_1.glb | Nolan, the main hero (made by the owner in Meshy, Dec 28). Not rigged. The hair gets redone, read heroes/nolan/JOB.md first | 31,836 |
 | heroes/mage_starweaver.glb | Mage, starting hero | 10,482 |
