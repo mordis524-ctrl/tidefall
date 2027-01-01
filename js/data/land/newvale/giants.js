@@ -1,6 +1,6 @@
 // HALFSTORM'S TWO BOSSES OUT IN THE OPEN: Brasscap in his field and Mistralune on his walk. Moves and looks: js/data/valeGiants.js (the old Vale's), here only what is different:
 // where, how strong, and that neither of them ever starts a fight: you do, by hitting him (the owner, Dec 27). Brain and rewards: js/boss/valeGiants.js.
-// hp, dmg, xp = level 1 values, raised to `level` like everybody else's. Levels: Brasscap 6 (decided), Mistralune 10 (Claude's pick: the hardest one down here, a boss to come back for).
+// hp, dmg, xp = level 1 values, raised to `level` like everybody else's. Levels: the owner, Dec 31, 7:27 pm: Brasscap 8 (was 6), Mistralune 25 (was 10), far too strong for the demo, a boss to come back for.
 import { giants } from '../../valeGiants.js';
 import { NEW } from '../../newLooks.js';
 import { ARENA, CLEARING } from './shape.js';
@@ -32,7 +32,7 @@ export const SWINGS = {
 };
 const swings = id => NEW.giantSwings ? { basic: SWINGS[id] } : {};
 export const HALFSTORM_GIANTS = [
-  from('brasscap', { at: ARENA.at, level: 6, hp: 2900, dmg: 34, xp: 420, waits: true, pause: 1.1, roam: [7, 5], leash: 34, fury: { ...BRASS, moves: [RUMBLE, ...BRASS.moves] }, ...swings('brasscap') }),
-  from('mistralune', { at: CLEARING.at, level: 10, hp: 7000, dmg: 40, xp: 700, waits: true, pause: 1, route: ROUTE, leash: 46, ...MISTRALUNE, ...swings('mistralune') }),
+  from('brasscap', { at: ARENA.at, level: 8, hp: 2900, dmg: 34, xp: 420, waits: true, pause: 1.1, roam: [7, 5], leash: 34, fury: { ...BRASS, moves: [RUMBLE, ...BRASS.moves] }, ...swings('brasscap') }),
+  from('mistralune', { at: CLEARING.at, level: 25, hp: 7000, dmg: 40, xp: 700, waits: true, pause: 1, route: ROUTE, leash: 46, ...MISTRALUNE, ...swings('mistralune') }),
 ];
 export const GIANT_RULES = { see: 120, gone: 135, step: 1.5, rest: 26, grace: 1.1, marker: 9 };          // (a giant may have his own see, gone and step) meters he is there from, and gone at · how fast he walks · seconds he lies in his clearing between two rounds

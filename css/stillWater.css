@@ -154,6 +154,7 @@ html.still.nb.glassTide:not(#_#__#___#____#_____#______){--two:min(1,(var(--ts,1
 
 /* ---------- right: what he carries. Everything lies in a pool of its own color ---------- */
 & #inv .packTabs{left:calc(var(--X) + 1290*var(--u));top:calc(var(--Y) + 112*var(--u));width:calc(474*var(--u));justify-content:space-between;gap:0}
+& #inv .packTabs.two{justify-content:flex-start;gap:calc(52*var(--u))}
 & #inv .packTabs button{padding:calc(8*var(--u)) 0;font-size:min(var(--t),calc(29*var(--u)));font-weight:500;color:#a9cbd3}
 & #inv .packTabs button::after{left:0;right:0;height:calc(2.5*var(--u));bottom:calc(2*var(--u))}
 & #inv .packTabs button[aria-pressed=true]{color:#fff;font-weight:600}

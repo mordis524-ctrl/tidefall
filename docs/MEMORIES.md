@@ -1,4 +1,4 @@
-# Memories to find (switch `memories`, OFF, waits for the owner's yes)
+# Memories to find (switch `memories`, ON in the demo since Dec 31, 7:30 pm, his go; he hasn't tried it yet)
 
 His go: Dec 31, 7:14 pm ("that feels a lot better"). **In one sentence:** a memory is a big drop of warm golden water with a sleeping stranger's face in it; touch it, the drop opens, the person is there for a second, and then it's yours to make a soul stronger.
 

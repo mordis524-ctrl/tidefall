@@ -10,7 +10,7 @@ import { STONEWORDS, STONEWORD_ORDER, wordText } from '../data/stonewords.js';
 import { pouchList, socketStone, unsocket, canCombine, combine, activeStoneword, wordOn, canBlend, blend, takeOffer, discover, fitSockets } from './stoneRules.js';
 import { stonePicture } from './stoneArt.js';
 import { picture } from '../itemArt.js';
-import { GLASS } from '../hud/glassTide.js';
+import { GLASS } from '../hud/glassTide.js'; import { NEW } from '../data/newLooks.js';   // noStonewords
 import { full } from '../screens/newBag.js';   // SCREENS: in the full-screen Bag one click is enough
 import { icon } from '../ui/icons.js';   // ICONS: empty-slot ghost, stoneword mark
 import { draggable, dropSpot } from '../ui/drag.js';   // DRAG (owner, Dec 20): stones and weapons move by dragging
@@ -167,7 +167,7 @@ export function renderStonecutter(body, ctx) {
   body.append(el('p', 'cutIntro', `Bring me ${COMBINE_COUNT} of a kind and I cut them into one of the next rank.`));
   const cols = el('div', 'cutCols'), left = el('section', 'cutWeapon'), right = el('section', 'cutPouch');
   left.append(el('h3', '', 'Your weapon')); const card = el('div'); left.append(card); renderWeapon(card, c2, { onTip: ctx.weaponTip });
-  const book = el('div', 'book'); left.append(el('h3', '', 'Stonewords')); left.append(book); renderBook(book, ctx.hero());
+  if (!NEW.noStonewords) { const book = el('div', 'book'); left.append(el('h3', '', 'Stonewords')); left.append(book); renderBook(book, ctx.hero()); }
   right.append(el('h3', '', 'Stone pouch')); const grid = el('div', 'pouch cutter'); right.append(grid); renderPouch(grid, c2, { combine: true });
   const bench = el('section', 'blend'); right.prepend(bench); renderBlend(bench, c2, grid);
   cols.append(left, right); body.append(cols);

@@ -20,6 +20,8 @@ export const ASKED = { newScreens: true, stillWater: true, lowBlade: true, freeS
   giantSwings: true, castLook: true, newFolk: true /* Dec 29, 11:07 pm: "go on all of those things" */,
   dashFeel: true /* Dec 30, 0:11 am: "All of it feels good. Please let it go live" */,
   nellCall: true /* Dec 31, 6:01 pm: "seems like a success for me" (docs/SOUL_CALL.md) */,
+  tessSword: true /* Dec 31, 7:25 pm: "Yes, turn it on as is" (docs/EVERSHORE.md "Tess's sword") */,
+  memories: true /* Dec 31, 7:30 pm: his go for three in the Keep (docs/MEMORIES.md) */,
   threeDays: false /* day one on Nolan's island: waits for his yes. &new=threeDays */ };          // the owner said yes to all of them, Dec 28 to 30
 
 // ---------- Nolan's island comes first (switch `homeStart`, on since Dec 30, off with &old=homeStart; code: js/evershore/home.js) ----------

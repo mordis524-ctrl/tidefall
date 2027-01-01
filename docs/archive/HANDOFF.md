@@ -2,6 +2,10 @@
 
 Search this file, never read it whole. Newest on top.
 
+## 2026-12-29 (9:30 pm) - Claude (Opus 5.6): future places, ideas only, no code
+- **New:** docs/ideas/future-places.md: his cloud canyon and giant bridge (with pictures), the tower, a casino island, an island that is a tree, and seven ideas from Claude. Nothing to build yet.
+- **Decided (9:29 pm):** the tower and The Tower Nobody Finished become one tournament island with rankings. Take the Big Ring (js/ring/) out of Redmoon before it is rebuilt, don't delete it.
+
 ## 2026-12-29 (6:50 pm) - Claude (Opus 5.6): Nolan and Minnow in Nell's paint, on main, off (`castLook`)
 - **New:** her paint for anybody, one row in js/data/castLook.js. No ink line, a warm edge of light (sea green stays for souls). Dyes and hair colors go on working.
 - **Nolan:** 1.83 m (was 1.75), head 7% bigger, bigger eyes, bolder and darker brows, all on the model he has. **Minnow:** her skin is no longer white outside her own scene (a light for enemies was on her).

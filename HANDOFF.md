@@ -9,7 +9,16 @@
 - **Weak:** the Keep is empty in photo mode, its enemies only come with a fight.
 - **Next:** his test (docs/TEST_LINKS.md). Step 2 (enemy attacks) only after his go.
 
-## 2026-12-31 (night) - Claude (Opus 5.6): memories to find, on main, OFF (`memories`)
+## 2026-12-31 (night) - Claude (Opus 5.6): the owner's list for the demo is in and ON
+- **His words, 7:13 to 7:30 pm:** docs/EVERSHORE.md "His answers".
+- **On in the demo:** Tess's sword (lines as they are), the three memories (built by the memories chat). I had built memories too, in the same hour: mine are thrown away, theirs is better.
+- **Whole game:** stonewords are out (`noStonewords`, `wordOn` says null, no tab, no book; stones alone work, saves untouched). Brasscap 8, Mistralune 25 (health 12,670 to 22,120, blow 62 to 98). Nell has four "too early" lines.
+- **Demo only:** new lines for Wendell, Arlo and the old people of Hoist.
+- **Checked by script:** the whole demo from New Hero to the thank-you, both bosses, no errors (after the merge again from Hoist on); nothing built in play in the Keep (before the merge). tools/deep/walk.mjs closes the memory pop-up now.
+- **Not checked:** a person, a real controller, real FPS, ad blockers, sounds by ear.
+- **Next:** he plays it once from start to finish (docs/TEST_LINKS.md, top), his fixes, then the speed pass, then the demo's own link. A second soul is for the big demo.
+
+## 2026-12-31 (night) - Claude (Opus 5.6): memories to find, on main, on in the demo since his go (`memories`)
 - **New:** three golden drops in the Drowned Keep that buy Nell's upgrades: the Captain's, one under the altar, the Tollkeeper's. The first one is explained, with a button to the Souls page. docs/MEMORIES.md.
 - **The owner, 6:56 to 7:14 pm:** characters were getting strong far too fast. 3 in the demo instead of 9, 6 in the first set of islands instead of 15, none before one has used Nell's powers.
 - **Shared files:** one line each in js/game/start.js and js/openCamera/index.js.
@@ -295,8 +304,3 @@
 - **Not checked:** a person, real FPS, sitting and working poses up close.
 - **Weak:** the vest can't come off, one face shape, a lifted arm pinches at the shoulder.
 - **Next:** his answer. Then he can take the places of the men in Hoist, and women need a body of their own.
-
-## 2026-12-29 (9:30 pm) - Claude (Opus 5.6): future places, ideas only, no code
-- **New:** docs/ideas/future-places.md: his cloud canyon and giant bridge (with pictures), the tower, a casino island, an island that is a tree, and seven ideas from Claude. Nothing to build yet.
-- **Decided (9:29 pm):** the tower and The Tower Nobody Finished become one tournament island with rankings. Take the Big Ring (js/ring/) out of Redmoon before it is rebuilt, don't delete it.
-

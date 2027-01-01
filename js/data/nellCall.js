@@ -47,6 +47,6 @@ export const SURGE = {
 };
 export const WET = { reach: 7.5, half: 1.5, seconds: .55, high: 1.25, knock: 9, stun: .35, sec: 6 };          // the small waves of a soaked sword. sec = without the upgrade (its `was`)
 export const SPLASH = { r: 2.7, crown: 1.15, wide: 2, every: 3, quick: 2, high: 1.6, seconds: .72, stun: .75, most: 1.25, big: 2.4 };          // wide = times as far with Wide Splash. most = how big an enemy may be to be thrown, big = with Heavy Splash (never a boss)
-export const SAYS = { surge: 'Get behind me!', wait: 'Not yet!' };          // the owner's words, Dec 29. On the screen until she has a voice
+export const SAYS = { surge: 'Get behind me!', wait: ['Not yet!', 'Hang on, I’m not ready!', 'Give me a second!', 'I need a little more time!'] };          // the owner's words, Dec 29, and his yes to the last three, Dec 31, 7:25 pm. wait = one of them, never the same twice in a row. On the screen until she has a voice
 export const NUMBER = { color: '#a8f4ff', outline: '#0b3a5c', size: 17 };
 export const COMES = { in: .22, out: .38 };          // seconds

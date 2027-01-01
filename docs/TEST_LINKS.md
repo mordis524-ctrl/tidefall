@@ -11,8 +11,13 @@ Only with this link, players never see it. Asks for the password like the game. 
 | The Dandledown | https://mordis524-ctrl.github.io/tidefall/?photo&zone=bloomland | | | |
 | **F9 while fighting** | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=6&new=evershore&noarrival&spot=meadow | Is the picture clean in a big fight? | works by script | |
 
-## Memories to find (Dec 31, night), newest
-Switch `memories`, off. Nell is with you and you have no memories yet.
+## The demo with everything in it (Dec 31, night), newest
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **The whole demo, a new hero** | https://mordis524-ctrl.github.io/tidefall/?evershore&fps | 1. Anything that got stuck? 2. The three memories in the Keep? 3. Does Mistralune look far too strong before you get near? 4. Wendell's and Arlo's lines out loud? 5. FPS? | 8.7 | |
+
+## Memories to find (Dec 31, night)
+Switch `memories`, on in the demo. Nell is with you and you have no memories yet.
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|
 | **The Captain's memory: beat him, touch the gold drop, pick her first upgrade** | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=6&new=evershore,memories&memoryTest&room=6&fps | 1. Does finding it feel big enough? 2. Does the face look good or strange? 3. Is the pop-up clear? 4. Sounds? 5. FPS? | 8.8 from pictures, the sounds not heard | |
@@ -29,12 +34,12 @@ Switch `nellCall`, **on since Dec 31, 6:01 pm, his yes.** Keyboard: 3 = Healing 
 | **In the Keep** | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=6&new=evershore,nellCall&soulTest&room=3&fps | Is the big wave okay in a narrow hall? | 8.5 | |
 
 ## Tess's sword (Dec 30, night), newest
-Switch `tessSword`, off.
+Switch `tessSword`, **on in the demo since Dec 31, his yes, lines as they are.**
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|
 | **From the big raider on: the sword breaks, supper, Tess, the chain** | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&spot=raid&raid=grab&lvl=5&new=evershore,tessSword&noarrival&fps | 1. Did you notice the sword break? 2. Do the punches look right? 3. Did you always know where to go? 4. Is the chain fun to cut? 5. FPS? | 8.8 | |
 | **Hank in his cell** | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=6&new=evershore,tessSword&noarrival&gear=Tess's%20First&fps | After the Captain, behind the chapel. Do his lines work? | 8.8 | |
-| **The whole demo with it, a new hero** | https://mordis524-ctrl.github.io/tidefall/?evershore&new=tessSword&fps | Anything that got stuck? | works by script | |
+| **The whole demo with it, a new hero** | https://mordis524-ctrl.github.io/tidefall/?evershore&new=tessSword&fps | Anything that got stuck? | works by script | Dec 31: combat "pretty good", turn it on as is |
 
 ## Day one on Nolan's island (Dec 30, late night), newest
 Switch `threeDays`, off. The first link is the real thing: New Hero, saved between the steps. The others jump into the middle and save nothing.
