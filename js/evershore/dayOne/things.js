@@ -1,7 +1,7 @@
 // WHAT DAY ONE NEEDS TO HAVE AROUND (switch `threeDays`): the old wreck with the sword in it, the rod with its line, the fish. Places: AT in js/data/dayOne/story.js
 import * as T from 'three';
 import { gltfLoader } from '../../models.js'; import { toonOf } from '../../core.js'; import { unpack } from '../../land/unpack.js';
-import { loadNorth } from '../../land/northland/pieces.js'; import { AT } from '../../data/dayOne/story.js';
+import { splitRod } from '../../films/rodParts.js'; import { loadNorth } from '../../land/northland/pieces.js'; import { AT } from '../../data/dayOne/story.js';
 const S = Math.sin, C = Math.cos;
 const own = (o, name) => { o.name = name; o.userData.painted = true; o.castShadow = o.receiveShadow = true; return o; };
 // a fat little fish, as long as a forearm. Its mouth looks along +z
@@ -18,12 +18,12 @@ export function createThings({ scene, root, H }) {
   let left = 2; const W = AT.wreck, wreck = new T.Group(); wreck.position.set(W.at[0], H.groundAt(...W.at) - .16, W.at[1]); wreck.rotation.y = W.yaw; wreck.scale.setScalar(W.size); wreck.name = 'nl:wreck'; root.add(wreck);
   gltfLoader.loadAsync('assets/models/blender/newvale/raidBeach.glb').then(g => { g.scene.updateMatrixWorld(true); g.scene.traverse(o => { if (o.isMesh && /^Wreck_/.test(o.name)) wreck.add(own(new T.Mesh(unpack(o), toonOf(o.material)), 'nl:' + o.name)); }); }).catch(e => console.warn('day one, wreck:', e.message)).finally(() => { left--; });
   // the rod: ChatGPT's, stuck in the sand. Its line hangs in a soft bow, and the float dances on the water
-  const rod = new T.Group(), [rx, rz] = AT.rod; rod.position.set(rx, H.groundAt(rx, rz) - .06, rz); rod.name = 'nl:dayRod'; root.add(rod); const tip = new T.Vector3(0, 2.3, .4);
-  loadNorth().then(P => { const g = P.shape('FishingRod'); g.computeBoundingBox(); const m = own(new T.Mesh(g, P.paint), 'nl:rod'); m.rotation.y = Math.PI; rod.add(m); const p = g.attributes.position; let best = -9; for (let i = 0; i < p.count; i++) if (p.getY(i) > best) { best = p.getY(i); tip.set(-p.getX(i), p.getY(i), -p.getZ(i)); } }).catch(e => console.warn('day one, rod:', e.message)).finally(() => { left--; });
+  const rod = new T.Group(), [rx, rz] = AT.rod; rod.position.set(rx, H.groundAt(rx, rz) - .06, rz); rod.name = 'nl:dayRod'; root.add(rod); const tip = new T.Vector3(0, 2.3, .4), lifted = [], held = new T.Group(); held.name = 'nl:rodHeld'; held.visible = false; root.add(held);          // held: the rod in his hands (js/films/rodParts.js), the stand stays
+  loadNorth().then(P => { const g = P.shape('FishingRod'); g.computeBoundingBox(); const R = splitRod(g); for (const k of ['stand', 'loose', 'rod']) { const m = own(new T.Mesh(R[k], P.paint), 'nl:rod:' + k); if (k === 'rod') { m.applyMatrix4(R.turn.clone().invert()); const h = own(new T.Mesh(R.rod, P.paint), 'nl:rod:held'); h.frustumCulled = false; held.add(h); } const o = new T.Group(); o.rotation.y = Math.PI; o.add(m); rod.add(o); if (k !== 'stand') lifted.push(m); } held.userData.tip = R.tip; const p = g.attributes.position; let best = -9; for (let i = 0; i < p.count; i++) if (p.getY(i) > best) { best = p.getY(i); tip.set(-p.getX(i), p.getY(i), -p.getZ(i)); } }).catch(e => console.warn('day one, rod:', e.message)).finally(() => { left--; });
   const N = 18, line = new T.Line(new T.BufferGeometry().setAttribute('position', new T.BufferAttribute(new Float32Array(N * 3), 3)), new T.LineBasicMaterial({ color: '#fff8e6', transparent: true, opacity: .8 })); line.frustumCulled = false; line.userData.painted = true; line.name = 'nl:line'; line.visible = false; root.add(line);
   const float = new T.Group(); for (const [y, r, c] of [[.06, .085, '#e8503a'], [-.03, .08, '#fff6e2']]) { const m = own(new T.Mesh(new T.SphereGeometry(r, 14, 10), toonOf(new T.MeshStandardMaterial({ color: c }))), 'nl:float'); m.position.y = y; float.add(m); } float.visible = false; root.add(float);
   const fish = makeFish(); scene.add(fish); const a = new T.Vector3();
-  return { wreck, rod, float, line, fish, ready: () => !left,
+  return { wreck, rod, held, lift(v) { held.visible = v; for (const m of lifted) m.visible = !v; }, float, line, fish, ready: () => !left,
     // from the tip of the rod to [x, y, z] (true heights), or away
     cast(to, slack = 1) { line.visible = float.visible = !!to; if (!to) return; a.copy(tip).add(rod.position); const p = line.geometry.attributes.position; for (let i = 0; i < N; i++) { const k = i / (N - 1); p.setXYZ(i, a.x + (to[0] - a.x) * k, a.y + (to[1] - a.y) * k - slack * 4 * k * (1 - k), a.z + (to[2] - a.z) * k); } p.needsUpdate = true; float.position.set(...to); } };
 }

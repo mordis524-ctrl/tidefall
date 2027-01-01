@@ -1,0 +1,14 @@
+// THE ROD TAKEN APART: ChatGPT's fishing rod is one piece with its stand. In the film he lifts it out: the stand stays in the sand, the rod goes into his hands, and the line that is painted beside it goes, because a real one hangs on its tip.
+//   splitRod(geometry) -> { stand, rod, loose, tip, start }      rod: lies so that its own +y runs along the rod through his two hands, 0 = his upper hand. tip, start = where the line leaves it, in the same space
+import * as T from 'three';
+const MID = [[.31, -.323], [.95, -.226], [1.535, -.030], [2.04, .200], [2.38, .462]], GRIP = .87, LOW = .545, THIN = .72, REEL = [.71, .65];          // the middle of the rod [height, x], where his hands lie, how much thinner it gets (47 mm is too thick for a hand), and the reel: where it sits and how much smaller it gets, or his hands would be 60 cm apart
+const at = y => { let i = 0; while (i < MID.length - 2 && y > MID[i + 1][0]) i++; const [a, b] = [MID[i], MID[i + 1]]; return a[1] + (b[1] - a[1]) * (y - a[0]) / (b[0] - a[0]); };
+export function splitRod(g) {
+  const P = g.attributes.position, n = P.count, I = g.index ? [...g.index.array] : Array.from({ length: n }, (_, i) => i), same = new Map(), up = Array.from({ length: n }, (_, i) => i), top = i => { while (up[i] !== i) i = up[i] = up[up[i]]; return i; };
+  for (let i = 0; i < n; i++) { const k = [P.getX(i), P.getY(i), P.getZ(i)].map(v => Math.round(v * 1e4)).join(); if (same.has(k)) up[top(i)] = top(same.get(k)); else same.set(k, i); } for (let i = 0; i < I.length; i += 3) { up[top(I[i + 1])] = top(I[i]); up[top(I[i + 2])] = top(I[i]); }
+  const box = new Map(); for (let i = 0; i < n; i++) { const r = top(i), b = box.get(r) || box.set(r, new T.Box3()).get(r); b.expandByPoint(new T.Vector3().fromBufferAttribute(P, i)); }
+  const kind = i => { const b = box.get(top(i)); return b.min.y < .05 || b.max.y < .6 ? 'stand' : b.min.y > .95 || b.min.y > .7 && b.max.y > 2 ? 'loose' : b.max.y > 2 ? 'pole' : 'rod'; };
+  const part = (want, move) => { const o = g.clone(); o.setIndex(I.filter((_, k) => want.includes(kind(I[k - k % 3])))); if (move) { const p = o.attributes.position = P.clone(); for (let i = 0; i < n; i++) if (kind(i) === 'pole') { const y = P.getY(i), x = at(y); p.setXYZ(i, x + (P.getX(i) - x) * THIN, y, P.getZ(i) * THIN); } else if (kind(i) === 'rod') { const [h, k] = REEL, x = at(h); p.setXYZ(i, x + (P.getX(i) - x) * k, h + (P.getY(i) - h) * k, P.getZ(i) * k); } o.applyMatrix4(move); } o.computeBoundingSphere(); return o; };
+  const a = new T.Vector3(at(LOW), LOW, 0), b = new T.Vector3(at(GRIP), GRIP, 0), y = b.clone().sub(a).normalize(), m = new T.Matrix4().makeBasis(new T.Vector3(y.y, -y.x, 0), y, new T.Vector3(0, 0, 1)).setPosition(b).invert();
+  return { stand: part(['stand']), rod: part(['rod', 'pole'], m), loose: part(['loose']), tip: new T.Vector3(.475, 2.385, 0).applyMatrix4(m), start: new T.Vector3(at(REEL[0]) + .07, REEL[0], 0).applyMatrix4(m), turn: m };
+}

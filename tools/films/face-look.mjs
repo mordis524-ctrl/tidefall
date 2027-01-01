@@ -1,0 +1,12 @@
+// THE FILM FACE, looked at: one picture for each expression, close, in the running game.      THREE_DIR=<node_modules/three> node tools/films/face-look.mjs <folder>
+import { open } from '../speed/harness.mjs'; import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url';
+const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'), out = path.resolve(process.argv[2] || '/tmp/face'); fs.mkdirSync(out, { recursive: true });
+const g = await open(REPO, '?play&zone=homeIsland&lvl=1&evershore&new=threeDays&day=fish', { w: 960, h: 720 }), p = g.p; await g.load(600); await p.evaluate(() => { tfLand.go(23.6, 55.6); for (let i = 0; i < 12; i++) __pump(); }); await g.step(30, false);
+const L = { a_game: null, b_rest: {}, c_left: { x: 1 }, d_right: { x: -1, y: -.4 }, e_down: { y: -1, lid: .3 }, f_blink: { lid: 1 }, g_half: { lid: .5 }, h_wide: { lid: -1, brow: 1, open: .75, round: 1 }, i_happy: { low: .75, lid: .12, smile: 1, brow: .35, open: .45 }, j_smile: { smile: .8, low: .35 }, k_strain: { frown: 1, lid: .25, low: .5, open: .15, smile: -.6 } };
+const shots = await p.evaluate(async L => {
+  const T = await import('three'), { createFilmBody } = await import('/js/films/filmBody.js'), H = tfOpen.game.heroModel, P = tfLand.player, f = createFilmBody({ player: P, heroModel: H }), R = C.renderer, S = {}; for (let i = 0; i < 100 && !f.body; i++) { f.ready('fishing'); await new Promise(r => setTimeout(r, 100)); }
+  if (!f.body) throw Error('no body'); const cam = new T.PerspectiveCamera(20, 4 / 3, .02, 50), v = new T.Vector3(); for (let i = 0; i < 4; i++) __pump();
+  for (const [k, e] of Object.entries(L)) { const mine = !!e; H.body.visible = !mine; f.body.visible = mine; if (mine) f.face.set(e); const b = (mine ? f.body : H.body).getObjectByName('mixamorigHead').getWorldPosition(v), y = P.rotation.y; for (const [n, o] of [['', 0], ['_side', .62]]) { cam.position.set(b.x + Math.sin(y + o) * .8, b.y + .11, b.z + Math.cos(y + o) * .8); cam.lookAt(b.x, b.y + .085, b.z); cam.updateMatrixWorld(); window.__draw = true; R.setRenderTarget(null); R.render(C.scene, cam); S[k + n] = R.domElement.toDataURL('image/jpeg', .9); } }
+  return S;
+}, L).catch(e => { console.log('FAIL', e.message); return {}; });
+for (const [k, u] of Object.entries(shots)) fs.writeFileSync(path.join(out, k + '.jpg'), Buffer.from(u.split(',')[1], 'base64')); console.log(Object.keys(shots).length, [...new Set(g.errs)].slice(0, 6).join('\n')); await g.close();

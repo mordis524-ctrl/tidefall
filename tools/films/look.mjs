@@ -1,0 +1,15 @@
+// A FILM BODY'S MOVEMENT, looked at picture by picture in the running game, without the scene around it.
+//   THREE_DIR=<node_modules/three> node tools/films/look.mjs <name in assets/films> <folder> [every n-th picture, 6] [front|side|back|left|hands|face, with commas]
+import { open } from '../speed/harness.mjs'; import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url';
+const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'), [name, folder = '/tmp/look', every = 6, views = 'front,side'] = process.argv.slice(2), out = path.resolve(folder); fs.mkdirSync(out, { recursive: true });
+const g = await open(REPO, '?play&zone=homeIsland&lvl=1&evershore&new=threeDays&day=fish', { w: 640, h: 640 }), p = g.p; await g.load(600); await p.evaluate(() => { tfLand.go(23.6, 55.6); for (let i = 0; i < 12; i++) __pump(); }); await g.step(30, false);
+const n = await p.evaluate(async name => { const { createFilmBody } = await import('/js/films/filmBody.js'), H = tfOpen.game.heroModel; window.F = createFilmBody({ player: tfLand.player, heroModel: H }); for (let i = 0; i < 200 && !F.ready(name); i++) await new Promise(r => setTimeout(r, 50)); if (!F.begin(name)) throw Error('not there'); tfDay.stuff.lift(true); return Math.round(F.long * 30); }, name);
+for (let i = 0; i <= n; i += +every) {
+  const S = await p.evaluate(async ([i, views]) => {
+    const T = await import('three'), R = C.renderer, P = tfLand.player, h = tfDay.stuff.held, S = {}, q = [], v = new T.Vector3(); window.__draw = false; for (const k of [3, 2, 1, 0]) { __pump(); F.at((i - k) / 30); P.updateMatrixWorld(true); } P.visible = true; const r = F.track('rod'); h.visible = !!r; if (r) { q[0] = new T.Quaternion(r[3], r[4], r[5], r[6]); h.position.set(r[0], r[1], r[2]).applyMatrix4(P.matrixWorld); h.position.y += tfLand.lift.heroY - P.position.y; h.quaternion.copy(P.getWorldQuaternion(new T.Quaternion()).multiply(q[0])); h.updateMatrixWorld(true); }
+    const cam = new T.PerspectiveCamera(24, 1, .02, 200), y = P.rotation.y, b = F.point('Spine1', v).clone(), o = P.getWorldPosition(new T.Vector3()), L = { front: [.3, 5.6, .0, .1], side: [-1.5, 5.6, 0, .1], left: [1.5, 5.6, 0, .1], back: [3.6, 5.6, .3, .1], hands: [.5, 1.7, .1, 0], face: [.35, 1.3, .03, 0] };
+    for (const k of views) { const [a, d, up, c] = L[k], m = k === 'face' ? F.point('Head', v).clone().setY(v.y + .08) : k === 'hands' ? F.point('RightHand', v).clone().lerp(F.point('LeftHand', new T.Vector3()), .5) : new T.Vector3(o.x, o.y + 1.05 + c, o.z); cam.position.set(m.x + Math.sin(y + a) * d, m.y + up, m.z + Math.cos(y + a) * d); cam.lookAt(m); cam.updateMatrixWorld(); window.__draw = true; R.setRenderTarget(null); R.render(C.scene, cam); window.__draw = false; S[k] = R.domElement.toDataURL('image/jpeg', .85); } void b; return S;
+  }, [i, views.split(',')]);
+  for (const [k, u] of Object.entries(S)) fs.writeFileSync(path.join(out, `${k}_${String(i).padStart(4, '0')}.jpg`), Buffer.from(u.split(',')[1], 'base64'));
+}
+console.log(n, [...new Set(g.errs)].slice(0, 5).join('\n')); await g.close();

@@ -13,9 +13,10 @@ His question, Dec 30, 11:41 pm: does Nolan feel too small in our world? His heig
 - **How:** js/looks/sturdy.js, once at loading, no new file and no new skeleton. Numbers: `sturdy` in js/data/castLook.js. Before: `&old=sturdyNolan`; back and forth with the key 9: `?sturdyShow`.
 - **Checked by script** with the Claymore, running, jumping, dodging, fighting: nothing new goes through him, hair in the collar 2.5 cm at worst (3.7 before). Built too late: 0. **Not checked:** real FPS, every weapon's grip, the Bag's picture.
 
-## Is the camera too far away? (his question, Dec 31; nothing changed yet, waits for his number)
+## Is the camera too far away? (DECIDED, Dec 31: it stays at 8 meters. Don't ask again)
+**The owner's decision, Dec 31, evening: the camera stays at 8 meters, the default it already has. Players can change it in Settings, "Camera distance". Nothing to change, nothing to ask.** What was looked at before he decided:
 How tall the hero stands, as a share of the screen's height, measured on pictures of real play: **ours 23% (8 m, fights 9.2 m), Zelda Breath of the Wild 23%, Xenoblade 3 about 38% (camera low), Tales of Arise about 40% (camera low, feet cut off), Amalur 59%** (players ask for a way to zoom out). One or two pictures each, so rough. Looking up from low, ours comes closer too (`lowNear`).
-- **Claude's advice:** 6.5 m instead of 8 (27%), fights 7.5 m. He tries it in Settings, "Camera distance". Then `CAMERA.far` in js/data/openCamera.js, and look at `steps` and the big bosses.
+- **Claude's advice then, not taken:** 6.5 m instead of 8 (27%), fights 7.5 m. He tries it in Settings, "Camera distance". Then `CAMERA.far` in js/data/openCamera.js, and look at `steps` and the big bosses.
 
 ## What was found first
 The owner: Nell looks fantastic, Nolan doesn't quite feel like the same cast, Minnow looks roughest. He doesn't want to remake Nolan if it can be helped.

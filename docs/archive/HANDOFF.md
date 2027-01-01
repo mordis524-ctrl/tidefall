@@ -2,6 +2,20 @@
 
 Search this file, never read it whole. Newest on top.
 
+## 2026-12-29 (evening) - Claude (Opus 5.6): Glassmaw, the volcanic crocodile, model and moves done, NOT in the game (test page only)
+- **New:** assets/models/blender/bosses/glassmaw.glb (39,756 triangles, 2.8 MB, 40 bones), page glassmaw-test.html, code js/boss/glassmaw/testPage.js. ChatGPT's second sculpt, then on the owner's go: thicker legs and chest, higher off the ground, bigger spikes, purple back, softer glow, new bite and new death. How: tools/atelier/glassmaw/README.md.
+- **Moves:** Idle, Walk (0.86 m a second at his own size), Attack1 bite (2 s, the jaws shut at 0.9 s, he lunges 0.7 m), Attack2 tail swipe (hits at about 1.1 s, splinters fly), Attack3 crystal slam (lands at 1.05 s, ten crystals come out of the ground), Hit, Hidden, Entrance (roar at about 2.3 s), Death (5 s, his fire goes out from 2.7 s: the page does that, not the file).
+- **Size:** 7 m long, 2.9 m high at his own size.
+- **Checked by script:** all buttons, three places, no errors, nothing sinks into the ground by more than 0.11 m. **Not checked:** real FPS, the game's toon light, a fight.
+- **Weak:** seen from above the back is plain between the spikes.
+- **Next:** the owner's answers. Then where he lives and his fight plan, neither exists yet.
+
+## 2026-12-29 (6 pm) - Claude (Opus 5.6): Nolan's room is live on the home island
+- **His walk:** "it all looks great", 120 FPS inside and outside. His go to put it live.
+- **How:** `?play&zone=homeIsland&lvl=1` turns on what he walked with by itself (one line in js/data/newLooks.js): nearAll, packHits, lowBlade, lightRoom. `&old=lightRoom` = without the room.
+- **Checked by script:** the switches of seven other addresses are the same as before (demo, evershore, Halfstorm, Hoist, co-op); tools/open/lightRoom.mjs on the plain address, all good; the demo's title and Halfstorm load.
+- **Open:** nothing in the game leads to the island yet, the demo begins on Halfstorm. docs/NORTHLAND.md says how to hook it up.
+
 ## 2026-12-29 (evening) - Claude (Opus 5.6): Nolan's room in the broken lighthouse, on main, live since 6 pm (`lightRoom`)
 - **New:** ChatGPT's room (9 of 10) behind the real door, one walks in. The door stands open while he is outside and shuts behind him. The room lies under the platform with the lamp, the stair above works as before. docs/NORTHLAND.md, "The room".
 - **Changed on his file:** 11.6 MB to 2.2 MB, 114 pieces drawn as 2, walls a little narrower at the top so they stay in the tower, 12 scratched days became 62. Original on `originals`, startisland/room/.
