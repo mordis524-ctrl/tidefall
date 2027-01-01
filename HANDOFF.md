@@ -2,6 +2,12 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2027-01-01 (3:05 pm) - Claude (Opus 5.6): zipper doors for the button houses, still a test page only
+- **The owner, 2:58 and 3:00 pm:** the oval door reads wrong. A zipper from the bottom up that opens like a tent, they can go in, a zipper noise. Go.
+- **New:** js/packs/zipDoor.js, js/packs/zipSound.js, `ZIP` in js/data/buttonHouses.js. **Changed:** js/packs/buttonHouses.js, buttonHousePage.js, tools/atelier/packs/buttonhouses.py + .mjs, the kit's three files. Both old doors are out.
+- **Checked by script:** three minutes of villagers going home and coming out, nobody walks through a shut door, walls as before, pictures of every step by day and night. The noise is only measured, not heard. **Not checked:** a person, real FPS.
+- **Open:** the hero can't go in, that needs real rooms (docs/BUTTONHOUSES.md "For the hero later").
+
 ## 2027-01-01 (2:50 pm) - Claude (Opus 5.6): the button houses, mixed by the game, a test page only
 - **The owner, 2:41 pm:** go (mend, make light, colors without Santa hats, mixer, walls, glowing windows, one test page).
 - **New:** button-houses-test.html, js/packs/buttonHouses.js + buttonHousePage.js, js/data/buttonHouses.js, tools/atelier/packs/buttonhouses.py + .mjs, tools/open/buttonHouses.mjs, docs/BUTTONHOUSES.md. Three files in assets/models/packs/village/. Nothing in the game was changed.
@@ -282,12 +288,4 @@
 - **My scores:** the pack 8.5, the eight now 8.3 to 9. Nell's nine fit exactly. Weakest matches: the Tollkeeper's Three Chains (three linked balls) and Bigger Bell (cracked ground).
 - **Checked by script:** the skill trees of all four souls on the test page, 9 pictures each, none missing. **Not checked:** in the Bag, a person, real FPS.
 - **Next:** his third test (docs/TEST_LINKS.md, top). When he likes them: take the drawn stand-ins out of js/soulBoard/symbols.js, nobody uses them now.
-
-## 2026-12-30 (11 pm) - Claude (Opus 5.6): the soul board's skill page is a skill tree, on main, still OFF (`soulBoard`)
-- **New:** three circles with symbols, each branches into its two upgrades; only the one he is on is explained ("Now", "With this"); calmer letters; the ring only with all the souls and only on a controller. From his second test, 10:33 pm.
-- **New files:** js/soulBoard/tree.js, js/soulBoard/symbols.js.
-- **Stand-ins:** Nell's nine symbols. ChatGPT gets a job for 150 marbles; what to do with the zip: "The symbols" in docs/SOUL_BOARD.md.
-- **Checked by script:** bag.mjs (keys, mouse, pretend controller), save.mjs, built too late 0, letters at 200 %, a 1024 x 768 window. **Not checked:** a person, a real controller, real FPS.
-- **My score:** the tree 9, the stand-in symbols 7.5.
-- **Next:** his third test (docs/TEST_LINKS.md, top).
 

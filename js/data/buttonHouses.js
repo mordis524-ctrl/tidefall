@@ -4,7 +4,7 @@ export const HOUSE_KIT = {
   folder: 'assets/models/packs/village/buttonhouses', floor: 3, seat: 2.6 /* the front stands this far from the middle */, round: 2.95, near: 36 /* meters, beyond that the light version */,
   bodies: { spool: {}, pocket: {}, sweater: { chimney: [4.1, 1.5, 2.3] /* how far out, how wide, how long */ } },          // chimney = the sleeve, its cuff is open
   roofs: { hat: { high: 3.5, tip: Math.PI * 1.5 /* where the bobble hangs, 0 = front */ }, flap: { high: 2, still: true /* its button belongs to the front */ }, cushion: { high: 4.45 } },
-  fronts: { open: { door: true }, shut: { door: true }, window: {} },
+  fronts: { zip: { door: true, parts: ['zip', 'nook'] /* the frame, and the small room behind it */ }, window: {} },
 };
 // The cloths of the island
 export const CLOTH = { mustard: '#e6a03c', teal: '#107f86', crimson: '#bb2440', plum: '#964272', navy: '#33639a', coral: '#e4614d', sage: '#86a866', cream: '#efd9a6', violet: '#8863b3', sky: '#4c9cc2', rust: '#bd562c', forest: '#3a8260', rose: '#e08c90', mint: '#68b79c' };
@@ -26,6 +26,11 @@ export const DYES = {
   Knit_Sweater: 'wall', Knit_Yoke: 'trim', Knit_Stripe: 'gold', Knit_Rib: ['wall', -.11], Knit_Inside: '#2c1c30', Cord_Braid: 'gold', Cord_BraidLight: 'trim',
   Knit_Hat: 'roof', Knit_Brim: 'trim', Knit_HatBand: 'second', Knit_HatStripe: 'gold', Knit_Pom: 'trim', Cloth_Flap: 'roof', Cloth_Fold: ['roof', -.13], Cord_Flap: 'trim', Button_Flap: 'button', Cord_Button: '#57203a',
   Cloth_Cushion: 'roof', Cloth_Gores: ['roof', .09], Cord_Cinch: 'gold', Button_Shaft: '#e2a852', Button_PinSun: '#f4b32c', Button_PinBlue: '#2f95b4', Button_PinRed: '#cc2f47', Button_PinMilk: '#f6e8c8',
-  Cloth_Door: 'front', Cloth_Bound: 'front', Cloth_Window: 'front', Cord_Eyelet: 'gold', Cloth_Dark: '#241626', Cord_Stitch: 'trim', Cord_Lacing: ['front', -.2], Knit_Frame: 'gold', Glass_Window: 'glass',
+  Cloth_Window: 'front', Cord_Eyelet: 'gold', Cord_Stitch: 'trim', Knit_Frame: 'gold', Glass_Window: 'glass',
+  Cloth_Frame: ['front', -.07], Cloth_NookA: '#e9bd7c', Cloth_NookB: '#dca365', Cloth_NookFloor: '#b9794a', Cloth_Curtain: 'roof', Knit_RugA: 'wall', Knit_RugB: 'trim', Button_Teeth: 'gold', Button_Slider: ['gold', -.06], Button_Pull: 'button',
+  Door: 'front', DoorLining: ['roof', .07], DoorTape: 'trim',          // the two cloths of the door, js/packs/zipDoor.js
 };
 export const GLOW = '#ff8f26';          // a button window at night
+// THE ZIPPER DOOR (js/packs/zipDoor.js). Meters, for a house of size 1. half = from the zipper to the frame, high = where the zipper ends, wide = half of the way in at the ground, bow = 1 is a straight tent, more is rounder,
+// lapel = how much of the cloth folds back, teeth = on each side, slow = seconds to open and to shut
+export const ZIP = { half: .815, high: 2.42, low: .1, wide: .76, bow: 1.4, lapel: .36, thick: .024, teeth: 23, slow: { open: 1, shut: 1.35 } };
