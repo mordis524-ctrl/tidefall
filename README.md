@@ -19,6 +19,8 @@ The owner's full quality models, exactly as they came out of Meshy. For cutscene
 | bosses/drill_boss.glb | The boss of the crystal cavern under the Dandledown, no name yet ("Amethyst Juggernaut" in Meshy, made by the owner Dec 26). Not rigged. The drill arm is his right arm | 34,661 |
 | bosses/rainbow-unicorn/razzmatazz_body.glb | Rainbow portal boss, first form (working name Razzmatazz, made by the owner in Meshy, Dec 29). Not rigged. Read bosses/rainbow-unicorn/JOB.md first | 1,506,228 |
 | bosses/rainbow-unicorn/unwrapped_body.glb | The same boss, demon form (working name The Unwrapped, made by the owner in Meshy, Dec 29). Not rigged | 2,040,950 |
+| bosses/orison/orison_meshy.glb, picture.png | Orison, the giant who flies over Halfstorm, with one real wing and one built of wood and cloth (made by the owner in Meshy from his Flow picture, Jan 1, 2027; "Adventurous Flying Dog With Parachute" in Meshy). Not rigged. Read bosses/orison/JOB.md first | 51,058 |
+| bosses/mirth/picture_1.png | Mirth, only a picture so far (Google Flow, the owner, Jan 1, 2027). Read bosses/mirth/JOB.md | |
 | bosses/glassmaw/meshy/glassmaw_body.glb | Glassmaw, the volcanic crocodile, the body to use (made by the owner in Meshy from his picture, Dec 31). Not rigged. Read bosses/glassmaw/JOB.md first | 992,108 |
 | bosses/glassmaw/ | Glassmaw, the volcanic crocodile (ChatGPT in Blender, zip sent by the owner Dec 29). v2 = as it came, v3.blend = Claude's thicker version. Rigged, nine moves. Read bosses/glassmaw/JOB.md first | 39,756 |
 | bosses/drowse/OldDrowse_v3.glb | Old Drowse (working name), the sleeper of the Dandledown (ChatGPT in Blender, Dec 27, from the owner's picture beside it). Rigged, 50 bones, five clips. Read bosses/drowse/JOB.md first | 44,972 |
