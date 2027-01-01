@@ -16,3 +16,5 @@
 
 ## How he wants lines recorded
 At most one direction per recording. Where the mood changes, record that part by itself. A very short piece keeps the mood better when it is recorded with the words before it and then cut out.
+
+**Not in the game yet.** `js/data/dayOne/story.js` on main still has the older line, which also ends with "What's yours?". Those words are not in this recording.
