@@ -1,6 +1,6 @@
 # Glassmaw, the volcanic crocodile
 
-**The Meshy body (Dec 31, 2026): `meshy/glassmaw_body.glb`,** made by the owner in Meshy (Ultra, 4K paint, from `picture.png`; Meshy called it "Infernal Warden Dragon"), untouched: 992,108 triangles, one mesh, color + metal/rough + normal picture, no bones, 1.9 long, .61 high, faces +z. Claude's score against the picture: 9.2 (ChatGPT's sculpt 6.5). Weak in the raw model: almost no lava glow on the belly, solid crystals, on his right side the sword is only a faint mark and the wheel is missing. His go for everything else: Dec 31, 9:26 pm. How the game copy is made: tools/atelier/glassmaw2/ on main.
+**The Meshy body (Dec 31, 2026): `meshy/glassmaw_body.glb`,** made by the owner in Meshy (Ultra, 4K paint, from `picture.png`; Meshy called it "Infernal Warden Dragon"), untouched: 992,108 triangles, one mesh, color + metal/rough + normal picture, no bones, 1.9 long, .61 high, faces +z. Claude's score against the picture: 9.2 (ChatGPT's sculpt 6.5). Weak in the raw model: almost no lava glow on the belly, solid crystals, on his right side the sword is only a faint mark and the wheel is missing. His go for everything else: Dec 31, 9:26 pm. **State (Dec 31, night): body, lava, glass, 40 bones and nine moves are done, on the test page only (glassmaw-test.html), not in the game.** `meshy/Glassmaw_meshy_rig.blend` = the finished light body with bones and moves, `meshy/work/` = what the scripts need to change a move. How the game copy is made: tools/atelier/glassmaw2/ on main.
 
 **The older body, ChatGPT's, below:**
 
