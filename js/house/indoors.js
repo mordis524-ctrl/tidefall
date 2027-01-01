@@ -32,7 +32,7 @@ export function createIndoors(O, solid) {
     // after it is placed: what stands in the way
     look(d) {
       const c = O.talkEye || O.rig.out/* a talk has a camera of its own: the walls follow that one (js/town/town.js lens) */; for (const h of houses) {
-        const how = dressed(h), S = state.get(h); if (!how) continue; const on = h === open, inside = h === here; if (!on && !S.all) continue;
+        const how = dressed(h), S = state.get(h); if (!how) continue; const on = h === open && !how.whole /* THREEDAYS: seen through his own eyes nothing has to go */, inside = h === here; if (!on && !S.all) continue;
         toHouse(h, c.x, c.z, eye); eye.y = c.y - h.foot; toHouse(h, P.x, P.z, me); const parts = how.parts, t = snap ? 9 : d; let left = 0;
         h.walls.forEach((w, i) => { const q = S.walls[i]; q.go = on && wallGoes(h, w, eye, me, q.go, inside); q.k = go(q.k, q.go, V.wall, t); left += q.k; for (const id of how.walls[i]) parts.set(id, soft(q.k)); });
         S.roof = go(S.roof, on, V.roof, t); left += S.roof; for (const id of how.roof) parts.set(id, soft(S.roof));

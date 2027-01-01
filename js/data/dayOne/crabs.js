@@ -8,8 +8,8 @@ export const DAY_FOES = {
 export const dayFoes = list => foesOf(DAY_FOES, list);
 // hp, dmg = what they have on the island, whatever his level. lift = seconds the claw goes up, stuck = seconds it stays in the sand, armor = share of a blow that gets through while it isn't stuck
 export const CLAW = { clawCrab: { hp: 240, dmg: 14, near: 2.5, r: 1.75, ahead: 1.55, lift: 1.05, slam: .16, stuck: 2.5, rest: 1.0, armor: .45 }, fishThief: { hp: 70, dmg: 6, near: 1.6, r: 1.05, ahead: .95, lift: .8, slam: .14, stuck: 1.7, rest: .9, armor: 1 } };
-// the thief: how fast it runs when he is far, near, and after so many seconds, when it gets tired. gives = this close for so long and it turns around
-export const FLEE = { far: [13, 3.6], run: 5.7, near: [3.2, 6.3], tired: 7.5, slow: 4.7, gives: [1.9, .35] };
+// the thief: how fast it runs when he is far away, close behind it, and in between. It stops where its way ends
+export const FLEE = { far: [12, 3.4], run: 5.6, near: [3.4, 6.6], tired: 99, slow: 5 };
 const F = 'assets/models/blender/newvale/foes/pincher.glb', walk = { idle: ['idle'], walk: ['walking'], run: ['running'], graze: ['idle'], hit: ['hit'], death: ['death'] }, moves = { ...walk, flee: ['running', 1.5], lift: ['idle'], slam: ['idle'], stuck: ['idle'] };
 export const DAY_BODIES = {
   clawCrab: { file: F, tall: 1.35, bob: .05, roll: .08, stride: 1.35, paint: { rim: '#ffb088', edge: .30 }, moves, death: 'flip' },

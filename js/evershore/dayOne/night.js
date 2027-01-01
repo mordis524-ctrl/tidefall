@@ -12,9 +12,9 @@ export function createNight({ scene, air, sea, root, fireAt }) {
     sets = [now, ...HOURS.map((h, n) => { const tint = mix(h, d => d.sea[0]).multiplyScalar(mix(h, d => d.sea[1])); return { sun: mix(h, d => d.sun[0]), sunK: now.sunK * mix(h, d => d.sun[1]) / 2.6 * BRIGHT[n], sky: mix(h, d => d.sky), ground: mix(h, d => d.ground), fill: now.fill * mix(h, d => d.fill) / 1.18 * BRIGHT[n], fog: mix(h, d => d.fog), dome: DOME.map((_, i) => mix(h, d => d.dome[i])), clouds: CLOUD.map((_, i) => mix(h, d => d.clouds[i])), sea: now.sea.map(c => c.clone().multiply(tint)), murk: n ? 1 : .5 }; })];
   }
   const me = {
-    want: 0, pace: 9, fire: 0, get level() { return level; }, set(v) { me.want = level = v; },
+    want: 0, pace: 9, fire: 0, lamp, home: fireAt, dim: 1, get level() { return level; }, set(v) { me.want = level = v; },
     frame(dt) {
-      t += dt; if (!sets) learn(); const step = dt / me.pace; level += Math.max(-step, Math.min(step, me.want - level)); const beat = .88 + .10 * Math.sin(t * 9.1) + .06 * Math.sin(t * 14.7); lamp.intensity = Math.max(.001, me.fire * Math.min(1, level) * 26 * beat);
+      t += dt; if (!sets) learn(); const step = dt / me.pace; level += Math.max(-step, Math.min(step, me.want - level)); const beat = .88 + .10 * Math.sin(t * 9.1) + .06 * Math.sin(t * 14.7); lamp.intensity = Math.max(.001, me.fire * Math.min(1, level) * 26 * me.dim * beat);
       if (Math.abs(level - shown) < 1e-4) return; shown = level; const n = Math.min(1, Math.floor(level)), u = level - n, k = u * u * (3 - 2 * u), A = sets[n], B = sets[n + 1], c = (to, a, b) => to.lerpColors(a, b, k), v = (a, b) => a + (b - a) * k;
       c(sun.color, A.sun, B.sun); sun.intensity = v(A.sunK, B.sunK); c(hemi.color, A.sky, B.sky); c(hemi.groundColor, A.ground, B.ground); hemi.intensity = v(A.fill, B.fill); if (scene.fog) c(scene.fog.color, A.fog, B.fog);
       DOME.forEach((n, i) => c(air.dome[n].value, A.dome[i], B.dome[i])); CLOUD.forEach((n, i) => c(air.clouds[n].value, A.clouds[i], B.clouds[i])); sets[0].S.forEach((n, i) => c(sea[n].value, A.sea[i], B.sea[i])); if (sea?.murk) sea.murk.value = v(A.murk, B.murk);
