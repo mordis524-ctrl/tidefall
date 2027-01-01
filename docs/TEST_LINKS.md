@@ -5,6 +5,16 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 The live game asks for the password first.
 
 
+## Orison over Halfstorm (Jan 1, 2027, evening), newest
+On in the game and the demo (`newOrison`). The links put him in the right place and turn the camera to him once. One round takes 104 seconds. docs/NEWBELLWAKE.md "Orison".
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **The pier:** he comes straight at you and over your head | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=6&new=evershore&noarrival&spot=landing&orisonAt=94&fps | 1. Is he big and close enough? 2. Slow and heavy enough, or too slow? 3. What does the FPS number say, here and on the meadow? | 9 from the ground | |
+| **The beach:** he flies out over the bay | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=6&new=evershore&noarrival&spot=chests&orisonAt=18&fps | | | |
+| **The meadow:** his side with the built wing and the bite. His shadow comes over the meadow about 50 seconds later | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=6&new=evershore&noarrival&spot=meadow&orisonAt=10&fps | 4. Can you read the bite as a bite? 5. Is the shadow strong enough? | | |
+| **The high shelf:** he comes toward you over the edge | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=6&new=evershore&noarrival&spot=shelfRoad&orisonAt=78&fps | | | |
+| Before, with the old whale | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=6&new=evershore&noarrival&spot=landing&old=newOrison&fps | | | |
+
 ## The crab fight for day two on Nolan's island (Jan 1, 2027), newest
 Only the fight: no talking and no rain yet. docs/ROCKCRAB.md.
 | What | Link | Questions | Claude's score | His answer |

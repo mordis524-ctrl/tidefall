@@ -6,12 +6,15 @@ import { AIR as A } from '../../data/land/newvale/colors.js';
 import { bellwhale } from '../../bellwake/whale.js';
 import { rockPaint } from './rock.js';
 import { createFlowerland } from './flowerland.js';
+import { createOrison } from './orison.js'; import { ORISON as GIANT } from '../../data/land/newvale/orison.js'; import { NEW } from '../../data/newLooks.js';          // NEWORISON
 
+// the old flying whale, with the switch `newOrison` off. The new one: orison.js
 export const ORISON = { at: [-330, -330], r: 95, y: 150, seconds: 150, long: 46 };
 // islands: shape (tools/atelier/bloomland/farworld.py), x, height, z, turn, size
 const ISLES = [['horn', -430, -62, -110, .4, 1.15], ['horn', 470, -78, 150, 2.4, 1.0], ['arch', 330, -26, 430, .5, .95], ['horn', -340, -84, 420, 1.2, .9], ['horn', 160, -96, -560, 2, 1.25]];          // the floating ones with the dandelions: flowerland.js
 const FILES = new URL('../../../assets/models/blender/bloomland/', import.meta.url).href;
-export function createSky({ scene, sunDir, clock, root, land, wide }) {
+// giant = the new Orison: 'here' = he circles over this land, 'far' = he is seen far out, null = not at all (an island that doesn't know him yet)
+export function createSky({ scene, sunDir, clock, root, land, wide, giant = 'here' }) {
   const col = v => ({ value: new THREE.Color(v) }), sun = { value: sunDir.clone().normalize() }, END = '\n#include <colorspace_fragment>\n', dice = (i, k) => { const s = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return s - Math.floor(s); };
   const dome = new THREE.Mesh(new THREE.SphereGeometry(440, 32, 18), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { top: col(A.top), mid: col(A.mid), low: col(A.low), warm: col(A.warm), veil: col(A.cloud), rose: col(A.rose), t: clock, sun },
     vertexShader: 'varying vec3 d; void main(){ d=normalize(position); vec4 p=projectionMatrix*mat4(mat3(modelViewMatrix))*vec4(position,1.); gl_Position=p.xyww; }',
@@ -31,12 +34,13 @@ export function createSky({ scene, sunDir, clock, root, land, wide }) {
   // ---- islands far out, in the paint of our own rock ----
   new GLTFLoader().load(FILES + 'farworld.glb', ({ scene: S }) => { const G = {}, m = rockPaint(land, wide, 'loose'); S.traverse(o => { if (o.isMesh) G[o.name.replace(/\W.*/, '')] = o.geometry; }); for (const [n, x, y, z, turn, size] of ISLES) { const o = new THREE.Mesh(G[n], m); o.position.set(x, y, z); o.rotation.y = turn; o.scale.setScalar(size); o.updateMatrix(); const own = G[n].clone().applyMatrix4(o.matrix); own.computeBoundingSphere(); const f = new THREE.Mesh(own, m); f.userData.painted = true; f.matrixAutoUpdate = false; f.name = 'nv:isle'; root.add(f); } flowers = createFlowerland({ root, clock, sun, shapes: G, paint: m, haze: dome.material.uniforms.low }); there++; }, undefined, () => { there++; });
   // ---- Orison ----
-  const O = ORISON, whale = new THREE.Group(), W = bellwhale(); W.body.traverse(o => { if (o.isMesh) { o.userData.painted = true; o.castShadow = o.receiveShadow = false; } }); whale.add(W.body); whale.scale.setScalar(O.long / 8.2); whale.name = 'nv:orison'; root.add(whale);
+  const him = NEW.newOrison && giant ? createOrison({ root, clock, sun, round: giant === 'far' ? GIANT.far : GIANT.round, shade: giant === 'here' }) : null, old = !NEW.newOrison;
+  const O = ORISON, whale = him?.group || new THREE.Group(), W = old ? bellwhale() : null; if (old) { W.body.traverse(o => { if (o.isMesh) { o.userData.painted = true; o.castShadow = o.receiveShadow = false; } }); whale.add(W.body); whale.scale.setScalar(O.long / 8.2); whale.name = 'nv:orison'; root.add(whale); }
   // ---- petals: a box of them that travels with the camera. Pink ones from the blossom trees, a few leaves ----
   const n = 150, pg = new THREE.InstancedBufferGeometry(), ph = new Float32Array(n * 4); for (let i = 0; i < n * 4; i++) ph[i] = dice(i, 77); pg.setAttribute('position', g.attributes.position); pg.setIndex(g.index); pg.setAttribute('ph', new THREE.InstancedBufferAttribute(ph, 4)); pg.instanceCount = n; const here = { value: new THREE.Vector3() }, amount = { value: 1 };
   const petals = new THREE.Mesh(pg, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide, uniforms: { t: clock, here, amount, a: col(A.petal[0]), b: col(A.petal[1]), c: col(A.petal[2]) }, vertexShader: 'attribute vec4 ph; varying vec2 u; varying float k,l,w; uniform float t,amount; uniform vec3 here; void main(){ vec3 b=vec3(40.,13.,40.),p=ph.xyz*b; p.x+=t*(1.0+1.2*ph.w)+sin(t*.8+ph.z*20.)*1.3; p.y-=t*(.35+.3*ph.y)-sin(t*.7+ph.x*30.)*1.2; p.z+=t*.5+cos(t*.6+ph.y*25.)*1.1; p=mod(p-here+b*.5,b)-b*.5+here; float r=t*(1.2+2.*ph.w)+ph.x*40.,f=cos(t*(1.7+ph.z)+ph.y*30.); vec4 c=viewMatrix*vec4(p,1.); vec2 q=position.xy*vec2(.62,1.)*vec2(max(.25,abs(f)),1.); c.xy+=mat2(cos(r),-sin(r),sin(r),cos(r))*q*(.10+.09*ph.w); u=position.xy*2.; l=.80+.25*f; w=ph.w; k=smoothstep(20.,13.,length(p.xz-here.xz))*smoothstep(1.5,3.5,-c.z)*step(ph.y,amount); gl_Position=projectionMatrix*c; }',
     fragmentShader: `varying vec2 u; varying float k,l,w; uniform vec3 a,b,c; void main(){ float d=length(u*vec2(1.+.5*u.y,1.)); if(d>1.||k<.02) discard; gl_FragColor=vec4((w<.55?a:w<.88?b:c)*l*(.86+.2*u.y),k);${END}}` })); petals.frustumCulled = false; petals.renderOrder = 7; petals.userData.painted = true; petals.name = 'nv:petals'; scene.add(petals);
-  return { ready: () => there > 1 && (!flowers || flowers.ready()), air: { dome: dome.material.uniforms, clouds: clouds.material.uniforms, petals: petals.material.uniforms, art }, ORISON, whale, frame(cam) {
-    const t = clock.value, a = t / O.seconds * 6.2832; whale.position.set(O.at[0] + Math.sin(a) * O.r, O.y + 8 * Math.sin(t * .21), O.at[1] + Math.cos(a) * O.r); whale.rotation.set(.08 * Math.sin(t * .4), a + Math.PI / 2, -.12); W.move(t * .32, false, false); W.body.position.y = 0;
+  return { ready: () => there > 1 && (!flowers || flowers.ready()) && (!him || him.ready()), air: { dome: dome.material.uniforms, clouds: clouds.material.uniforms, petals: petals.material.uniforms, art }, ORISON, whale, orison: him, frame(cam) {
+    him?.frame(cam); if (old) { const t = clock.value, a = t / O.seconds * 6.2832; whale.position.set(O.at[0] + Math.sin(a) * O.r, O.y + 8 * Math.sin(t * .21), O.at[1] + Math.cos(a) * O.r); whale.rotation.set(.08 * Math.sin(t * .4), a + Math.PI / 2, -.12); W.move(t * .32, false, false); W.body.position.y = 0; }
     cam.getWorldDirection(here.value).multiplyScalar(9).add(cam.position); } , petals: amount };
 }

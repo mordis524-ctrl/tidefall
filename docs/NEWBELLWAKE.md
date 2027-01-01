@@ -146,6 +146,16 @@ For all: runs are stiff (the body moves only 2 cm up and down), hit and death sh
 - **The sea is murky in the evening** (`murk` in water.js), so one only sees what comes out of it.
 - **Checks:** `node tools/open/valeraid.mjs [fights] [skill]` plays it, `WALK=1` presses the hero against every piece, `BUILT=1` looks for late builds.
 
+## Orison, the giant in the sky (Jan 1, 2027, switch `newOrison`, on)
+- **Who:** the owner's own Meshy model, untouched on the branch `originals`, bosses/orison/. In the place of the old flying whale (`&old=newOrison`). He only flies: no fight, no riding, no lines. His story is private: nothing of it goes into public files.
+- **Body:** `python3 tools/atelier/orison/build.py <orison_meshy.glb>` does everything in a minute: shape.py lays both wings flat, paint.py mends the small pink scars and paints one big old bite around the root of the built wing, build.py gives him 16 bones, takes 51,058 triangles down to 24,000 (fewer taken from his face) and 30 MB down to 1.5.
+- **Moves:** js/land/newvale/orison.js, all numbers in js/data/land/newvale/orison.js. Worked out from the clock alone. One big beat about every 15 seconds, the built wing comes later and bends hardly at all, so he leans to that side and circles to that side. Every 23 seconds he turns his head, toward whoever looks up at him when that is not too far round. Ears hang straight down whatever the head does.
+- **His round:** middle [-90, 122], radius 98, low over the bay (56 m), high over the edge of the shelf (100 m), 104 seconds. **Nearest ever:** 12 m over the trees, 15 m over the village gate, 5 m beside the rim of the storm, 247 m from the floating islands. **After a change of his round, or of trees and buildings under it:** `node tools/open/orison.mjs <folder>`.
+- **Shadow:** `tfGiant` in js/land/newvale/shade.js, drawn by ground, grass, flowers and rock themselves, where the sun really throws it. Warmer under the real wing. Trees, houses and people stay bright in it, as under the clouds' shadows.
+- **Elsewhere:** from Hoist he is seen far out, without a shadow. On Nolan's island he isn't even loaded. The old Bellwake keeps its whale.
+- **Links:** `&orisonAt=<seconds>` puts him ahead on his round and turns the camera to him once.
+- **Cost:** 24,000 triangles where the whale had 2,500, about 2% of a picture, none when he is out of the picture. built.mjs 0.
+
 ## How it hangs together
 | What | Where |
 |---|---|
