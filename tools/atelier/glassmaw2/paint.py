@@ -7,8 +7,12 @@ ss=lambda a,b,q:(lambda k:k*k*(3-2*k))(np.clip((q-a)/(b-a),0,1))
 def img(a): o=np.zeros((S,S)+a.shape[1:]);o[I0,I1]=a;return o
 def blur(a,s):
     b=img(a);w=nd.gaussian_filter(used.astype(float),s);return (nd.gaussian_filter(b,s if b.ndim==2 else (s,s,0))/np.maximum(w,1e-6).reshape(w.shape+(1,)*(b.ndim-2)))[I0,I1]
-x,y,z=p.T;ax=np.abs(x);gold,cr,tooth,claw,th,ao=(m[k].astype(float) for k in('gold','cr','tooth','claw','thick','ao'))
-gold=ss(.25,.7,gold);cr=ss(.2,.75,cr)*(1-gold);bone=np.maximum(ss(.2,.7,tooth),ss(.2,.7,claw))
+x,y,z=p.T;tag=m['tag'].round().astype(int);edge=m['edge'].astype(float);flat=ss(.1,.5,m['flat'].astype(float));l=np.load('low1.npz');big=(tag>0)&(tag<5);ax=np.abs(x);gold,cr,tooth,claw,th,ao=(m[k].astype(float) for k in('gold','cr','tooth','claw','thick','ao'))
+gold=np.where(tag>=5,(tag<9)*1.,0);cr=np.where(big,1.,np.where(tag==0,ss(.2,.75,cr),0.));bone=np.maximum(ss(.2,.7,tooth),ss(.2,.7,claw));gum=(tag==0)&(z>.735)&(z<.766)&(y<-.083)&(y>-.115)&(ax<.082)&(tooth>.05);bone[gum]=0;col[gum]=[.78,.36,.08]   # a tiny tooth right on the skin between the jaws: skin now
+from scipy.spatial import cKDTree
+# the skin of the big crystals where treasures sat, and the places Meshy had left open: colors of the clean glass around them
+for g_ in(1,2,3,4):
+    me=np.where(tag==g_)[0];ok=me[(flat[me]<.05)];ok=ok[::3];t_=cKDTree(p[ok]);dd,j=t_.query(p[me],k=40);w_=np.exp(-(dd/(dd[:,:1]+.012))**2);sm=(w_[:,:,None]*col[ok][j]).sum(1)/w_.sum(1,keepdims=True);f_=np.maximum(flat[me],.72)[:,None];col[me]=col[me]*(1-f_)+sm*f_
 R,G,Bl=col.T;lum=col@[.3,.59,.11];hsv=cv2.cvtColor(col[None].astype('f4'),cv2.COLOR_RGB2HSV)[0];hue,sat=hsv[:,0],hsv[:,1]
 warm=np.clip((R-Bl)/(R+.05),0,1)*(hue<50)
 line=np.clip((lum-blur(lum,7))*7,0,1)*(1-bone)*(1-gold)*(1-cr)
@@ -35,13 +39,21 @@ lit=np.clip(.06+.50*thin+.42*foot+.60*vein,0,1.1)
 go=np.stack([1.0*lit,.27*lit**1.45,.035*lit**2],1);gg=np.stack([.05*lit**2.2,.80*lit**1.1,.30*lit**1.25],1)
 cg=go*(1-green[:,None])+gg*green[:,None];glow=glow*(1-cr[:,None])+cr[:,None]*cg*.72
 cc=c.copy();g3=cc.mean(1,keepdims=True);cc=np.clip(g3+(cc-g3)*1.5,0,1)*.95;c=c*(1-cr[:,None])+cc*cr[:,None]
+# the big ones are clear: thick and bright along the edges and where they grow out of the fire, nearly empty in the middle
+bed=l['v'][np.unique(l['t'][l['tag']==9])];root=np.zeros(len(p));root[big]=cKDTree(bed).query(p[big])[0];root=np.exp(-(root/.030)**1.3)*big
+base=np.array([.93,.24,.02])*(1-green[:,None])+np.array([.01,.52,.20])*green[:,None]
+b3=big[:,None];c=np.where(b3,cc*.45+base*.55*(.55+.45*vein[:,None]),c)
+glow=np.where(b3,base*(.030+.42*edge+.75*root+.16*vein)[:,None]+np.array([.5,.45,.35])*(edge**2*.16)[:,None],glow)
+pit=(tag==9);dark=np.array([.10,.03,.03]);gbed=(l['v'],);near=np.zeros(len(p));
+if pit.any(): gi=np.where(big)[0][::5];j=cKDTree(p[gi]).query(p[pit],k=24)[1];gr=green[gi][j].mean(1,keepdims=True);c[pit]=dark;glow[pit]=(1-gr)*np.array([1.,.34,.05])*.62+gr*np.array([.12,.85,.33])*.50
 # --- gold, bone, eyes
 au=np.stack([1.0*(lum*.75+.40),.80*(lum*.78+.33),.42*(lum*.8+.22)],1);c=c*(1-gold[:,None])+np.clip(au,0,1)*gold[:,None]
 c=c*(1-bone[:,None])+bone[:,None]*np.clip(c*1.08+np.array([.03,.02,0]),0,1)
-eye=(z>.56)&(y>-.02)&(hue>42)&(hue<75)&(sat>.45)&(lum>.35);eye=blur(eye.astype(float),1.2);glow+=eye[:,None]*np.array([1.,.66,.10])*.95;c*=1-eye[:,None]*.55;print('eye texels',(eye>.4).sum(),p[eye>.4].mean(0) if (eye>.4).any() else '')
-rough=np.clip(orm[:,1],.3,1);rough=np.clip(rough+.17,0,1)*(rock+bone)+cr*.16+gold*.30;rough=np.where(belly>.2,np.maximum(rough,.5),rough);metal=gold*.85
+glow+=gold[:,None]*np.clip(au,0,1)*np.array([.52,.42,.17]);eye=(tag==0)&(z>.56)&(y>-.02)&(hue>42)&(hue<75)&(sat>.45)&(lum>.35);eye=blur(eye.astype(float),1.2);glow+=eye[:,None]*np.array([1.,.66,.10])*.95;c*=1-eye[:,None]*.55;print('eye texels',(eye>.4).sum(),p[eye>.4].mean(0) if (eye>.4).any() else '')
+rough=np.clip(orm[:,1],.3,1);rough=np.clip(rough+.17,0,1)*(rock+bone)+cr*.16+gold*.30;rough=np.where(big,.07,rough);rough=np.where(belly>.2,np.maximum(rough,.5),rough);metal=gold*.85
 tip=np.exp(-th/.05);alpha=1-cr*np.clip(tip*1.1,0,1)*ss(.06,.16,y)*.42
-nm=np.load('g_nm.npy')*.5+.5
+alpha=np.where(big,np.clip(.33+.55*edge+.62*root+.24*vein,0,.97),alpha);alpha[pit]=1
+nm=np.load('g_nm.npy')*.5+.5;f_=np.where(big,np.maximum(flat,.35),flat*(tag==0))[:,None];nm=nm*(1-f_)+np.array([.5,.5,1.])*f_
 def fill(a,pad=10):
     o=img(a);i=nd.distance_transform_edt(~used,return_distances=False,return_indices=True);return o[i[0],i[1]]
 sv=lambda n,a:Image.fromarray((np.clip(fill(a),0,1)*255+.5).astype('u1')).save(n)
@@ -51,4 +63,4 @@ np.savez('tex_masks.npz',cr=cr.astype('f4'))
 l=np.load('low1.npz');ci=img(cr);uv=l['uv'];t=l['t'];a=np.zeros(len(t))
 for w in((1/3,1/3,1/3),(.7,.15,.15),(.15,.7,.15),(.15,.15,.7)):
     u=sum(w[k]*uv[t[:,k]] for k in range(3));a+=ci[np.clip((u[:,1]*S).astype(int),0,S-1),np.clip((u[:,0]*S).astype(int),0,S-1)]
-yy=l['v'][t][:,:,1].mean(1);glass=(a>=2.5)&(yy>.03);np.save('glass.npy',glass);print('glass triangles',glass.sum(),'of',len(t))
+yy=l['v'][t][:,:,1].mean(1);glass=(a>=2.5)&(yy>.03)&(l['tag']==0);np.save('glass.npy',glass);print('glass triangles',glass.sum(),'of',len(t))

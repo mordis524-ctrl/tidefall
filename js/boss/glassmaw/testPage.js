@@ -4,6 +4,7 @@ import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { clearGlass } from './glass.js';
 
 const MOVES = { Idle: 'Stand', Walk: 'Walk', Attack1: 'Bite', Attack2: 'Tail swipe', Attack3: 'Crystal slam', Hit: 'Hurt', Hidden: 'Lie in wait', Entrance: 'Wake up and roar', Death: 'Death' };
 const LOOPS = new Set(['Idle', 'Walk', 'Hidden']), STAYS = new Set(['Death']), HERO = 1.75;
@@ -59,7 +60,7 @@ const [fresh, prior, man] = await Promise.all([...Object.values(BODIES).map(b =>
 let heroMixer = null;
 function beast(key, file) {   // one body with its own moves and its own fire (the fire goes out when he dies)
   const B = { key, ...BODIES[key], root: file.scene, glow: [], acts: {}, now: null, level: 1, mixer: new T.AnimationMixer(file.scene) }; boss.add(file.scene);
-  file.scene.traverse(o => { if (!o.isMesh) return; o.frustumCulled = false; o.castShadow = !o.material.transparent; o.receiveShadow = true; const m = o.material; if (B.fire) m.emissiveIntensity = m.transparent ? B.fire.glass : B.fire.hide; if (m.emissiveMap) B.glow.push({ m, full: m.emissiveIntensity, gold: /gold$/i.test(m.name) && key === 'old', mouth: /firelight/i.test(m.name) }); });
+  file.scene.traverse(o => { if (!o.isMesh) return; o.frustumCulled = false; o.castShadow = !o.material.transparent; o.receiveShadow = true; const m = o.material; if (m.name === 'Clear glass') { clearGlass(m); o.renderOrder = 2; } if (B.fire) m.emissiveIntensity = /glass/i.test(m.name) ? B.fire.glass : B.fire.hide; if (m.emissiveMap) B.glow.push({ m, full: m.emissiveIntensity, gold: /gold$/i.test(m.name) && key === 'old', mouth: /firelight/i.test(m.name) }); });
   if (B.belly) { B.light = new T.PointLight('#ff7a2c', B.belly, 5, 1.6); B.light.position.set(0, .5, .7); file.scene.add(B.light); }
   for (const c of file.animations) { const a = B.acts[c.name] = B.mixer.clipAction(c); if (!LOOPS.has(c.name)) { a.setLoop(T.LoopOnce); a.clampWhenFinished = true; } }
   B.mixer.addEventListener('finished', e => { if (STAYS.has(e.action.getClip().name) || SHOTS) return; if (B.now === e.action) { B.play('Idle', .25); if (B === lead()) { state.move = 'Idle'; buttons(); } } });

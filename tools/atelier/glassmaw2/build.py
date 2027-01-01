@@ -31,15 +31,15 @@ def img(k,non=False):
     i=bpy.data.images.load(os.path.abspath(f'g_{k}.png'),check_existing=True);i.name=f'{NAME}_{k}'
     if non: i.colorspace_settings.name='Non-Color'
     i.pack();return i
-def material(nm,glass):
-    m=bpy.data.materials.new(nm);m.use_nodes=True;nt=m.node_tree;b=nt.nodes['Principled BSDF'];m.use_backface_culling=True
+def material(nm,glass,two=False):
+    m=bpy.data.materials.new(nm);m.use_nodes=True;nt=m.node_tree;b=nt.nodes['Principled BSDF'];m.use_backface_culling=not two
     def tex(i): t=nt.nodes.new('ShaderNodeTexImage');t.image=i;return t.outputs
     c=tex(img('color'));nt.links.new(c[0],b.inputs['Base Color']);s=nt.nodes.new('ShaderNodeSeparateColor');nt.links.new(tex(img('orm',True))[0],s.inputs[0]);nt.links.new(s.outputs[1],b.inputs['Roughness']);nt.links.new(s.outputs[2],b.inputs['Metallic'])
     q=nt.nodes.new('ShaderNodeNormalMap');nt.links.new(tex(img('normal',True))[0],q.inputs['Color']);nt.links.new(q.outputs[0],b.inputs['Normal']);nt.links.new(tex(img('glow'))[0],b.inputs['Emission Color']);b.inputs['Emission Strength'].default_value=1.
     if glass: nt.links.new(c[1],b.inputs['Alpha']);m.surface_render_method='BLENDED'
     return m
-mats=[material('Hide, lava and gold',False),material('Lit glass',True)]
-vv=[V];nn=[N];uu=[U];tt=[T];jj=[ji];ww=[jw];mm=[gl.astype(int)];n0=len(V)
+mats=[material('Hide and lava',False),material('Lit glass',False),material('Clear glass',True,True),material('Treasure',False,True)];tg=d['tag']
+vv=[V];nn=[N];uu=[U];tt=[T];jj=[ji];ww=[jw];mm=[np.where((tg>0)&(tg<5),2,np.where((tg>=5)&(tg<9),3,gl.astype(int)))];n0=len(V)
 for w,n,u,t,i in sv: vv.append(w);nn.append(n);uu.append(u);tt.append(t+n0);n0+=len(w);jj.append(np.tile([ix[f'shard{i+1}'],0,0,0],(len(w),1)));ww.append(np.tile([1.,0,0,0],(len(w),1)));mm.append(np.ones(len(t),int))
 V,N,U,T,ji,jw,mat=(np.concatenate(q) for q in(vv,nn,uu,tt,jj,ww,mm));V=V*BIG
 me=bpy.data.meshes.new(NAME);z=V@C.T;me.vertices.add(len(z));me.vertices.foreach_set('co',z.astype('f').ravel());me.loops.add(T.size);me.loops.foreach_set('vertex_index',T.astype('i').ravel());me.polygons.add(len(T));me.polygons.foreach_set('loop_start',np.arange(0,T.size,3,'i'));me.update(calc_edges=True);me.polygons.foreach_set('use_smooth',np.ones(len(T),bool))
@@ -72,4 +72,4 @@ for k in [k for k in M.files if not k.endswith('__g')]:
 ao.animation_data.action=bpy.data.actions['Idle'];ao.animation_data.action_slot=bpy.data.actions['Idle'].slots[0];sc.frame_end=120
 bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath('Glassmaw_meshy_rig.blend'),compress=True)
 bpy.ops.export_scene.gltf(filepath='raw.glb',export_format='GLB',export_yup=True,export_animations=True,export_animation_mode='ACTIONS',export_force_sampling=True,export_optimize_animation_size=True,export_skins=True,export_def_bones=False,export_rest_position_armature=True,export_normals=True,export_tangents=False)
-print('triangles',len(T),'glass',int(mat.sum()),os.path.getsize('raw.glb')/1e6,'MB')
+print('triangles',len(T),'by material',np.bincount(mat),os.path.getsize('raw.glb')/1e6,'MB')

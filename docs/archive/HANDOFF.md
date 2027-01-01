@@ -2,6 +2,26 @@
 
 Search this file, never read it whole. Newest on top.
 
+## 2026-12-29 (late night) - Claude (Opus 5.6): the townswoman and four women out of her, on main, off (`newTownswomen`)
+- **New:** the owner's Meshy townswoman, 1.68 m, rigged with the pack people's bones, in Nell's paint, every part another color. Four kinds of hair, vest, skirt, apron, bib and shawl as pieces of their own. docs/PACKS.md, "The townswoman". No Meshy credits spent. Original on `originals`, people/townswoman/.
+- **Skirts:** four bones of their own, turned in js/packs/people.js `skirt`.
+- **Test:** top of docs/TEST_LINKS.md: ten in a row in Hoist, key 9 = talk, wave, walk. Nobody of the village has changed.
+- **Score:** 8.6 beside the townsmen, Nolan and Nell in Hoist (9 from the game's distance, 8.3 face to face). No blind second scorer yet.
+- **Shared files touched:** js/packs/people.js, js/data/packPeople.js, js/data/newLooks.js, js/looks/townShow.js, tools/atelier/packs/townsman2.mjs (packs both bodies).
+- **Checked by script:** moves, no errors, the townsmen's row alone still works, with the switch off nothing of her is fetched. Built too late: 7 in the Bag, the same 7 without her.
+- **Not checked:** a person, real FPS, sitting in a skirt.
+- **Weak:** one young face, stiff loose hair.
+- **Next:** his answer. Then men and women can take the places in Hoist.
+
+## 2026-12-29 (late night) - Claude (Opus 5.6): the new Orren, on main, off (`newOrren`)
+- **New:** the owner's Meshy body at the castle gate, rigged here: a real cage in his chest with sky, sun and moving birds, two swords, no legs, living robes. His own fight without a clock, entrance, death, 22 sounds in code, his name and health bar. Place, level 30, health, damage, story as before. The old Orren stays without the switch. No Meshy or ElevenLabs credits.
+- **Where:** docs/NEWORREN.md. Untouched model: branch `originals`, bosses/orren/.
+- **Found:** js/openCamera takes the camera back in every boss scene on Halfstorm. js/game/start.js repairs it for `newOrren` only; js/openCamera and js/land were not touched.
+- **Checked by script:** on Halfstorm asleep, entrance, all moves in three phases, death, losing and fighting again, 1,500 steps with his AI, no errors. Switch off: the old Orren as before. ?bossTest=orren opens and fights.
+- **Not checked:** a person, a controller, two players, real FPS; nobody has heard the sounds. tools/bots/bot.js knows only the old fight.
+- **Needs owner review:** five new lines wait for his yes (`ORREN_NEW_WORDS`, `SAID` in js/data/orrenNew.js), until then they are not shown.
+- **Next:** his test (top of docs/TEST_LINKS.md).
+
 ## 2026-12-29 (night) - Claude (Opus 5.6): a basic attack for Brasscap and Mistralune, on main, off (`giantSwings`)
 - **New:** Brasscap swipes with his claws, Mistralune bows and sweeps his antlers over the grass. One or two between big moves, up to three in the second half, half the damage of a big move, a painted warning, then a pause to hit back. Big moves, health and looks are untouched. No Meshy.
 - **Where:** docs/NEWBELLWAKE.md, "Swings". Any other boss of js/boss/valeGiants.js gets one with a `basic` in its data.

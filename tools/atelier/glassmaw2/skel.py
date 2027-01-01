@@ -43,12 +43,9 @@ for a,zc,yc,rr,xi in(('F',.455,-.118,.108,.198),('H',-.005,-.125,.095,.172)):
         w_=np.zeros((nw,len(names)),'f4');w_[:,ix['up'+a+s]]=(1-e)*(1-f);w_[:,ix['lo'+a+s]]=e*(1-f);w_[:,ix['ft'+a+s]]=f*(1-t);w_[:,ix['to'+a+s]]=f*t
         W=W*(1-L[:,None])+w_*L[:,None];tot+=L;print('leg',a+s,int((L>.5).sum()),P[L>.5].min(0).round(2),P[L>.5].max(0).round(2))
 # jaw: gums are clear, every tooth goes with the gum it grows from
-lw=np.interp(z,[.655,.90,.95],[-.097,-.153,-.153]);uw=np.interp(z,[.655,.72,.90,.95],[-.088,-.062,-.064,-.07]);zone=(z>.655)&(ax<.135)&(y>-.225)
-Jw=zone&(y<lw-.004);Up=zone&(y>uw+.004);band=zone&~Jw&~Up
-q=np.where(zone)[0];inv=np.full(nw,-1);inv[q]=np.arange(len(q));e=np.r_[T[:,:2],T[:,1:],T[:,[0,2]]];e=e[zone[e].all(1)];G=sp.coo_matrix((np.linalg.norm(P[e[:,0]]-P[e[:,1]],axis=1),(inv[e[:,0]],inv[e[:,1]])),shape=(len(q),)*2).tocsr()
-dj=dijkstra(G,False,inv[np.where(Jw)[0]],min_only=True);du=dijkstra(G,False,inv[np.where(Up)[0]],min_only=True);jm=np.zeros(nw);jm[q]=dj<du;print('jaw',int(jm.sum()),'band',int(band.sum()))
+zone=(z>.655)&(ax<.135)&(y>-.225);jm=np.load('teeth.npz')['jaw'].astype(float);print('jaw',int(jm.sum()))   # teeth.py
 hinge=ss(.655,.69,z);hard=jm.copy();j_=jm*hinge
-for k in range(36): j_=R@j_;j_=np.where(tooth|(z>.72),hard,j_)
+for k in range(36): j_=R@j_;j_=np.where(tooth|(z>.735),hard,j_)
 h=W[:,ix['head']]+W[:,ix['neck']];W[:,ix['jaw']]=j_*h;W[:,ix['head']]*=1-j_;W[:,ix['neck']]*=1-j_
 # crystals are stiff: each goes with the place on the back it grows from (they all lean back the same way), the four big ones have a bone each
 yb=np.interp(z,[-.95,-.60,-.35,-.20,0,.5,.65],[-.215,-.13,-.07,-.03,.035,.05,.04]);up=np.maximum(y-yb,0);zb=z+np.interp(z,[-.6,-.3,0],[1.15,1.0,.85])*up
@@ -57,11 +54,22 @@ stiff=sm((cr|gold|(y>yb+.02))&(z<.62),6)[:,None];body_=W.copy();rig_=chain(zb);k
 for n,q,h in(('sword',(zb>.345)&(zb<.52)&(x>-.088)&(x<.07)&(y>.03),(.06,.115)),('wheel',(zb>-.01)&(zb<.20)&(x>-.018+.10*(y-.1))&(x<.13)&(y>.02),(.045,.10)),('crownL',(zb>-.19)&(zb<.01)&(x>.062)&(y>-.03),(.0,.05)),('crownR',(zb>-.19)&(zb<.01)&(x<-.062)&(y>-.03),(.0,.05))):
     q=q&(cr|gold|(sm(cr,10)>.3));pc=parts(q,60);q=np.zeros(nw,bool);q[pc[0]]=True;a=ss(.2,.8,sm(q,5))*ss(*h,y);print(n,int((a>.5).sum()),P[a>.5].min(0).round(3),P[a>.5].max(0).round(3));W*=1-a[:,None];W[:,ix[n]]+=a
 # on to the light body
-l=np.load('low1.npz');D=np.load('hi2.npz');v=l['v'];tr=cKDTree(P);dd,i=tr.query(v,k=3);w_=1/(dd+1e-4);w_/=w_.sum(1,keepdims=True);Q=np.einsum('ij,ijk->ik',w_,W[i])
-ex=D['tag']>0;ev=D['v'][ex];et=D['tag'][ex];d2,i2=cKDTree(ev).query(v);own=d2<dd[:,0]*.6
-for t,n in((1,'sword'),(2,'wheel')): k=own&(et[i2]==t);Q[k]=0;Q[k,ix[n]]=1;print('copy',n,k.sum())
+l=np.load('low1.npz');v=l['v'];tr=cKDTree(P);dd,i=tr.query(v,k=3);w_=1/(dd+1e-4);w_/=w_.sum(1,keepdims=True);Q=np.einsum('ij,ijk->ik',w_,W[i])
+ltag=l['vtag'];BIGS=('sword','wheel','crownL','crownR')
+for k,n in enumerate(BIGS): Q[:,par[ix[n]]]+=Q[:,ix[n]];Q[:,ix[n]]=0
+for k,n in enumerate(BIGS): q=(ltag==k+1)|(ltag==k+5);Q[q]=0;Q[q,ix[n]]=1
+# teeth: a point goes with the jaw it hangs on, not with the one it touches
+u_,inv_=np.unique(np.round(v,6),axis=0,return_inverse=True);inv_=inv_.ravel();lt=inv_[l['t'][l['tag']==0]];nu=len(u_);jh=hard*1.;_,nb=tr.query(u_,k=14);js=jh[nb].mean(1);sure=(js<.01)|(js>.99)|(u_[:,2]<.735);lab=js.copy();E_=np.r_[lt[:,:2],lt[:,1:],lt[:,[2,0]]];AL=sp.coo_matrix((np.ones(2*len(E_)),(np.r_[E_[:,0],E_[:,1]],np.r_[E_[:,1],E_[:,0]])),shape=(nu,nu)).tocsr();AL.data[:]=1
+cf=P[T[np.load('teeth.npz')['cutface']]].mean(1);sure&=cKDTree(cf).query(u_)[0]>.017;known=sure.copy()   # near a cut nobody asks the neighbor in space, only the neighbor on the skin
+for _ in range(60):
+    c1=AL@(known*lab);c0=AL@(known*(1-lab));new=~known&(c1+c0>0);lab=np.where(new,(c1>c0)*1.,lab);known|=new
+print('never reached',int((~known).sum()))
+lab=(lab>.5)*1.;soft=(u_[:,2]>.70)&(u_[:,2]<.785)&(np.abs(u_[:,0])<.06)&(u_[:,1]>-.125)&(u_[:,1]<-.07)   # the skin far back in the mouth stretches softly
+for _ in range(8): lab=np.where(soft,.5*lab+.5*(AL@lab)/np.maximum(np.asarray(AL.sum(1)).ravel(),1),lab)
+teeth_=(u_[:,2]>.735)&(u_[:,2]<1)&(np.abs(u_[:,0])<.135)&(u_[:,1]>-.225);print('points on the edge between the jaws',int((~sure).sum()));q=teeth_[inv_]&(ltag==0)
+hd=Q[q][:,ix['head']]+Q[q][:,ix['jaw']]+Q[q][:,ix['neck']];Q[q]=0;Q[q,ix['jaw']]=lab[inv_[q]];Q[q,ix['head']]=1-lab[inv_[q]]
 o=np.argsort(-Q,1)[:,:4];jw=np.take_along_axis(Q,o,1);jw[jw<.02]=0;jw/=jw.sum(1,keepdims=True)
-np.savez('rig.npz',names=names,parent=par,pos=(pos-[0,Y0,0])*K,v=(v-[0,Y0,0])*K,n=l['n'],uv=l['uv'],t=l['t'],ji=o,jw=jw,glass=np.load('glass.npy'));print('bones',len(names),'weights',(jw>0).sum(1).mean())
+np.savez('rig.npz',names=names,parent=par,pos=(pos-[0,Y0,0])*K,v=(v-[0,Y0,0])*K,n=l['n'],uv=l['uv'],t=l['t'],ji=o,jw=jw,glass=np.load('glass.npy'),tag=l['tag']);print('bones',len(names),'weights',(jw>0).sum(1).mean())
 # picture of who follows whom
 from PIL import Image
 pal=np.random.default_rng(4).uniform(.15,1,(len(names),3));cc=W@pal
