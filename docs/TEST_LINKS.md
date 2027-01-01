@@ -4,7 +4,7 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 The live game asks for the password first.
 
 ## The opening film in the game (Dec 31, near midnight), newest
-Switch `openingFilm`, off for everybody. The painted film with music, between New Hero and Nolan's island.
+**On in the demo since Jan 1, 12:31 am, his yes.** Switch `openingFilm`. The painted film with music, between New Hero and Nolan's island.
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|
 | **Click New Hero.** Hold Space (X on a controller) to skip, Esc pauses | https://mordis524-ctrl.github.io/tidefall/?evershore&new=openingFilm | 1. Her voice and the music: loud enough, too loud? 2. Does it start right away and never stop? 3. Is the loading screen after it all right? | | |

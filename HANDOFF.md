@@ -19,12 +19,12 @@
 - **Checked by script, lock closed:** six kinds of links, the whole practice talk, sounds counted, no errors.
 - **Next:** he likes Wet Brush best so far. Waits for his final pick and the sound (entry below).
 
-## 2026-12-31 (near midnight) - Claude (Opus 5.6): the opening film is in the demo, off (`openingFilm`)
+## 2026-12-31 (near midnight) - Claude (Opus 5.6): the opening film is in the demo, ON since Jan 1, 12:31 am, his yes (`openingFilm`)
 - **His job:** "Put the opening video in the game", the version with music. `?evershore&new=openingFilm`, New Hero.
 - **New:** js/evershore/openingFilm.js (player: streams, hold Space or X to skip, Esc, P or the menu button pauses), OPENING_FILM in js/data/evershore.js, assets/video/opening.mp4 (25 MB, made smaller from `originals`, cutscenes/opening-painted/evershore-painted-opening-music.mp4: x264, crf 24.5, maxrate 3600k, faststart). Hooked into `newOne` in js/menus.js. The hero is saved after the film.
 - **Checked by script** (tools/evershore/openingFilm.mjs): plays, pause, mashing skips nothing, skip by key and controller, whole film, file missing, Continue has no film, switch off as before. **Not checked:** loudness by ear, a slow line, a real controller.
 - **Rough:** the island's loading screen comes between the film's black and the island. Nolan opening his eyes isn't built.
-- **On his yes:** `openingFilm: true` in ASKED (js/data/evershore.js). The full game still begins in the old town with the class cards, there the film makes no sense yet, ask him. The separate demo copy must bring assets/video/opening.mp4 (run path.mjs again for its file list).
+- **Open:** the full game still begins in the old town with the class cards, there the film makes no sense yet, ask him. The separate demo copy brings the film by itself (`FILM` in copy.mjs). Scripts on tools/speed/harness.mjs skip it (`tfNoOpeningFilm`).
 
 ## 2026-12-31 (11:55 pm) - Claude (Opus 5.6): talking without a box, three versions, off (`newTalk`), the owner picks
 - **His job:** no box, no mumble, big words at the bottom, the name in gold, answers on the right. `&new=newTalk&talkLook=sun`, `brush` or `beam`.

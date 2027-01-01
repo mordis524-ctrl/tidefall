@@ -14,6 +14,7 @@ export async function open(dir,q,{w=960,h=540,seed=1,init,mbs=0}={}){let line=Pr
     const real=performance.now.bind(performance);window.__real=real;let T=1000;performance.now=()=>T;let q=[];window.requestAnimationFrame=f=>q.push(f);window.cancelAnimationFrame=()=>{};
     window.__pump=(ms=33.333)=>{T+=ms;const l=q;q=[];for(const f of l)f(T);};
   },seed);
+  await p.addInitScript(()=>{globalThis.tfNoOpeningFilm=true;});   // the opening film needs the real clock (tools/evershore/openingFilm.mjs): here New Hero goes straight to the island
   if(init)await p.addInitScript(init);
   await p.goto(`http://localhost:${port}/${q}`);
   await p.evaluate(async()=>{const c=await import(location.origin+'/js/core.js');window.C=c;const r=c.renderer,rr=r.render;window.__draw=true;r.render=function(...a){if(window.__draw)return rr.apply(r,a);};r.info.autoReset=false;});

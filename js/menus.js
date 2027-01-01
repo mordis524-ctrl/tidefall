@@ -60,7 +60,7 @@ function openTitle() {
 // DEMO + OPENING: a new hero wakes on the beach (js/opening/), the way through the class cards stays for somebody who has seen it
 const beach = NEW.demo && NEW.opening;
 function newOne() {
-  if ((NEW.threeDays || NEW.nellCall && NEW.evershore) && listHeroes().length < MAX_HEROES) { const hero = newHero({ name: DAY.name, cls: DEMO.cls, body: lineOf(DEMO.cls).gender }); const go = () => { saveHero(hero); play(hero); }; if (NEW.openingFilm && NEW.homeStart) { hideAll(); openingFilm.play(go); } else go(); return; }   // OPENINGFILM: saved after it, so who leaves in the middle sees it again. THREEDAYS: he is Nolan, and his colors are picked at the rain barrel
+  if ((NEW.threeDays || NEW.nellCall && NEW.evershore) && listHeroes().length < MAX_HEROES) { const hero = newHero({ name: DAY.name, cls: DEMO.cls, body: lineOf(DEMO.cls).gender }); const go = () => { saveHero(hero); play(hero); }; if (NEW.openingFilm && NEW.homeStart && !globalThis.tfNoOpeningFilm /* the test scripts */) { hideAll(); openingFilm.play(go); } else go(); return; }   // OPENINGFILM: saved after it, so who leaves in the middle sees it again. THREEDAYS: he is Nolan, and his colors are picked at the rain barrel
   if (!beach || listHeroes().length >= MAX_HEROES) return openCreate();   // full: openCreate says so
   leave('The Island'); location.assign('?' + withScheme(new URLSearchParams({ zone: 'startIsland', demo: '', new: 'opening' })));
 }
