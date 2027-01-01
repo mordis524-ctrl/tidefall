@@ -32,7 +32,6 @@ import { createRing } from '../ring/ring.js';
 import { createHouse } from '../games/house.js';
 import { createSnail } from '../games/snail.js';
 import { createRooms } from './rooms.js';
-import { createCorner } from '../battles/corner.js';   // PET BATTLES
 import { createStory } from './story.js';   // QUESTS: people, stories, the first film
 
 const PX = 11, RIM = 4;                      // pixels per meter of a near square · extra pixels so neighbors meet without a seam
@@ -120,7 +119,6 @@ export function createLand(env) {
   const foes = createWildFoes(env, { water: nearestWater(land) });       // the coast's own creatures (js/land/foes/)
   const camps = createCamps(env, land, H, regionAt, foes.ready), story = env.told ? createStory(env, land, H, views, env.told, rooms) : null;
   const tower = story && rooms?.room('tower') ? createTower({ env, rooms, hands, story, lift }) : null;   // the Tower Nobody Finished (js/tower/)
-  const petCorner = story ? createCorner({ env, story, renderer, scene, player, sky: () => sky }) : null; if (story) story.pets = petCorner;   // PET BATTLES: a mat on the quay
   const ring = story && rooms?.room('ring') ? createRing({ env, rooms, story }) : null;   // the Big Ring below the Count House (js/ring/)
   const giants = land.giants ? redmoonGiants({ ...env, asleep: id => !!story?.asleep(id) }) : null;
   const changes = story && dress && land.changes ? createChanges({ land, H, dress, rooms, knows: story.knows, blocksOf, onWalk: () => story.ways.forget() }) : null;
@@ -131,7 +129,7 @@ export function createLand(env) {
   const live = {
     sky, bay, rope, moon, dress, extras, rooms, house, giants, checkroom, tower, ring, foes, alone: () => !!ring?.busy, carry: hands, hands: (k, at) => !!ring?.blocks(k) || hands.key(k, at), pace: () => hands.pace() * foes.pace() * (ring?.pace() ?? 1), act: id => !!giants?.act(id), ropePull: 0, people: [], story, clickAt: (p, e) => !!story?.clickAt(p, e), fall: () => !!ring?.fall() || !!tower?.fall() || !!checkroom?.fall() || !!story?.fall(), lift, H, look: views.look, land, camps, covered, root, town, bridges,
     update(dt) {
-      camps.update(dt); foes.update(dt); story?.update(dt); changes?.update(dt); if (!rooms?.here) giants?.update(dt); rooms?.update(dt, !!story?.busy() || !!ring?.busy); snail?.update(dt); hands.update(dt); checkroom?.update(dt); tower?.update(dt); ring?.update(dt); if (!rooms?.here) petCorner?.update(dt, camera);
+      camps.update(dt); foes.update(dt); story?.update(dt); changes?.update(dt); if (!rooms?.here) giants?.update(dt); rooms?.update(dt, !!story?.busy() || !!ring?.busy); snail?.update(dt); hands.update(dt); checkroom?.update(dt); tower?.update(dt); ring?.update(dt);
       const r = rooms?.here || regionAt(player.position.x, player.position.z);                       // a new name when you have really gone in
       if (r !== region) { soon += dt; if (soon > .6) { region = r; soon = 0; banner(r.name); } } else soon = 0;
       env.hud(region?.name || land.name);

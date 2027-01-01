@@ -1,5 +1,7 @@
 # The new land: Redmoon Coast and the city of Stairwater
 
+**REFERENCE ONLY since Jan 1 2027 (the owner):** Redmoon will be rebuilt from the ground up and "we're not going to go back to that version". The storylines may come along, worked on differently, after he has gone over them. Don't fix, polish or build on anything here. It stays locked in the game until the new one starts; his key still opens it. Full copy: branch `saved-redmoon-and-pet-battles`.
+
 Branch `claude/new-land`. **On `main` since Dec 23, noon, behind a secret key** (owner, 10:54 am): `js/land/gate.js`. Nothing in the normal game leads there. The whole live game also asks for a password (`js/lock.js`, owner, 11:05 am). Neither word is in this repo: the owner has them.
 The owner's go: Dec 23 2026, 12:36 am, on Opus 5.6 high, up to 6 helpers, up to 200 Meshy credits (Blender first), up to 10,000 ElevenLabs credits.
 **A new chat picking this up:** read `docs/ONE_WORLD.md` on `main` first (the shared page of all chats: check it about once an hour and before every merge), then this page, then carry on with "Next, in this order".
@@ -85,7 +87,7 @@ On a machine of your own: `?play&zone=redmoon&lvl=20`, or `?zone=redmoon&tester`
 | 7 | World bosses | done; the camera steps back further | 9 to 9.5 | nobody has fought them by hand |
 | 8 | Dungeon Just for Now | done, played through with a stepped clock | 8.8 to 9.5 | docs/design/checkroom-models-status.md |
 | 9 | Tower: floors 1, 3, 4, 6, 7, 9, 10, 12 | done | 9.2 to 9.5 | docs/design/tower-status.md |
-| 10 | Pet battle: rules and one battle with Winnie on the quay | done. **Paused by the owner (Dec 23, 7:33 pm).** He found it too complicated and three on three too slow: later one on one, plain words, numbers on the buttons | 9 to 9.5 | docs/design/pet-battles.md, `&battle=winnie` |
+| 10 | Pet battle: rules and one battle with Winnie on the quay | **cut, Jan 1.** Paused by the owner Dec 23, 7:33 pm. He found it too complicated and three on three too slow: later one on one, plain words, numbers on the buttons | 9 to 9.5 | docs/design/pet-battles.md, `&battle=winnie` |
 | 11 | Six creatures of the land's own, in all 20 camps | done, live. A hero with every ability still clears many camps in 2 to 5 seconds | 8.8 to 9.2 | docs/design/redmoon-creatures.md, `redmoon-creatures-test.html` |
 | 12 | The Long Arm: is Blender good enough for a menacing boss? | done, live on his test page. **The owner really likes him** (3:12 pm) | 8.5 to 9 | docs/design/long-arm.md, `long-arm-test.html`, `?look` |
 | 13 | The Count's Big Ring, an arena: seven opponents, twelve rules | done, live | 8 to 9.3 | docs/design/big-ring.md, `&room=ring` |

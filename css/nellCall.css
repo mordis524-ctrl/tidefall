@@ -1,6 +1,6 @@
 /* NELL IN A FIGHT (switch nellCall): her face in her flame and her two powers, over his health at the lower left, and the pop-up after a soul has joined. Same glass as every window (css/tideglass.css) */
 .ncBox{--u:calc(var(--u0,min(100vw/1920,100vh/1080))*var(--fs,1)*var(--k,1));position:fixed;left:calc(40*var(--u));bottom:calc(214*var(--u));z-index:6;display:flex;align-items:flex-end;gap:calc(14*var(--u));pointer-events:none;transition:opacity .35s,visibility .35s}
-.ncBox[hidden]{display:none}html.fs:not(.fsSkills) .ncBox,html:is(.qTalking,.landFilmOn,.towerSits,.petBattleOn,.dayLooking,.seated) .ncBox,body:is(.inMenu,.led,.bossScene,.titleScene,.opening,.demoEnded,.lookingOut,.fdAway) .ncBox{opacity:0;visibility:hidden}
+.ncBox[hidden]{display:none}html.fs:not(.fsSkills) .ncBox,html:is(.qTalking,.landFilmOn,.towerSits,.dayLooking,.seated) .ncBox,body:is(.inMenu,.led,.bossScene,.titleScene,.opening,.demoEnded,.lookingOut,.fdAway) .ncBox{opacity:0;visibility:hidden}
 body:is(.bossScene,.demoEnded) .ncBox{transition:none}body:is(.bossScene,.demoEnded) .ncSay{visibility:hidden}   /* gone wherever the rest of the fight screen is gone, and at once when a boss's scene starts */
 .ncFace{position:relative;width:calc(150*var(--u));aspect-ratio:1}
 .ncFace>img{position:absolute;inset:15%;width:70%;height:70%;border-radius:50%;object-fit:cover;object-position:50% 12%;background:radial-gradient(circle at 50% 35%,#2f8fd0,#0b2f66);box-shadow:0 0 0 calc(3*var(--u)) #07122e}
