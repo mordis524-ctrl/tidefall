@@ -2,7 +2,7 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
-## 2027-01-01 (0:20 am) - Claude (Opus 5.6): a closed place never opens the old Keep any more, live
+## 2026-12-31 (11:42 pm) - Claude (Opus 5.6): a closed place never opens the old Keep any more, live
 - **The owner, 11:27 pm:** a test link "brings you to that keep that we shouldn't be able to go to anymore". The link asked for Redmoon, which is locked on the live site and always open on localhost, and every place the game didn't know fell back to the old Drowned Keep.
 - **Now** (js/zones/lost.js, asked by js/world.js): `?play` with a closed or unknown place = Halfstorm as in the demo; without `?play` = the demo's first page; a saved hero on his way or two players = the town. The real Keep is as it was. A bare `?play` without any place still opens the old Keep, many tools use that.
 - **New:** `&talkPractice` in Hoist, Old Wendell with recorded lines and a locked answer, for the `newTalk` test (js/talk/practice.js, goes away with the pick).
