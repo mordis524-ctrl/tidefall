@@ -14,7 +14,7 @@ Between the new Nolan and Nell. Key 9 = next motion (stand, walk, run, talk, wav
 
 ## Put her into a scene
 `const her = createMinnowBody({ scene }); her.root.position.set(...); her.play('walk', { speed: 1.1 }); her.update(dt)`. `her.face.look = player`, `her.face.talk = true` (talk does it by itself), `her.bracelet(false)` when she has given it away, `her.colors({ hair: '#6b3f22' })`. The seat she sits on is .37 m high (`MINNOW_SEAT`).
-The fire of the old opening works with her as it is (looked at once). Day one on the island too (`?evershore&new=threeDays,newMinnow`): played through by script up to the morning after, she lies, sits by the fire, stands and talks there. Her mouth doesn't move in those talks yet: `faceOf(body).talk` has to be set in js/evershore/dayOne/minnow.js.
+Day one on Nolan's island uses her (js/evershore/dayOne/minnow.js): lying, sitting up, standing, by the fire, her mouth follows the recordings. More motions for her: `her.learn(clips, moves)` with a file out of tools/films/motions.py (assets/films/motions/minnow.glb: Sleep, GetUp; example: js/evershore/dayOne/minnow.js), then `her.play('<move>', { from, to, pace })`.
 
 ## Done
 - **Bones:** the heroes' 52 with fingers, eyeballs, lids, brows, jaw, corners of the mouth, 10 x 3 for the skirt, 7 x 4 for the hair, 2 x 2 for the bow, 1 for the bracelet.

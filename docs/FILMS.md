@@ -1,5 +1,5 @@
 # Films: a body that acts (first scene: the fishing of day one)
-**Two films of the fishing, made by two chats in the same hour (Dec 31), the owner picks:** the short one (8 s, docs/NORTHLAND.md "The fishing is DONE") plays by itself, the long one here (15 s, film body, moving face) with `&film=long`. When he has picked, the other one goes: its files and `LONG` in js/evershore/dayOne/index.js.
+**No film plays in the game right now.** Dec 31, 7:23 pm, the owner: no to both fishing films and to acted scenes in general. They are deleted with the old day one (Jan 1, 2027). The body, its face and the tools below still work, for whoever needs a body that can be moved freely. Their check scripts opened the old fishing step (`day=fish`): use any other link of the home island.
 
 The owner, Dec 30: in films a copy of the person that can be moved freely, every joint, with real recorded movement under it.
 
@@ -8,7 +8,6 @@ The owner, Dec 30: in films a copy of the person that can be moved freely, every
 | The copy in the game: looks as he does right now (colors, build), hidden in play | js/films/filmBody.js |
 | His face: eyes that look, lids, mouth, brows, drawn by the material on the same model | js/films/filmFace.js, numbers js/data/films/nolanFace.js, picture assets/films/nolan_face.webp |
 | The rod taken apart: stand, rod, loose line. In his hands it is thinner and its reel smaller, or his hands would be 60 cm apart | js/films/rodParts.js |
-| **The fishing** (Dec 31): cameras, line, water, crab, sounds, all by the same seconds | js/evershore/dayOne/fishing.js |
 | What he does in it | tools/films/fishing.py -> assets/films/fishing.json |
 | Written-down movements | assets/films/<name>.json |
 

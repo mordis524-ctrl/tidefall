@@ -22,6 +22,7 @@ Folder: `assets/models/packs/village/`. Use: `V.make(name)` in js/packs/village.
 | Piece | Wide x deep x tall (m) | Triangles | Note | File |
 |---|---|---:|---|---|
 | boatbuilder | 12.5 x 10.0 x 11.0 | 10,386 | own, Bellwake's village | boatbuilder.glb |
+| buttonhouses | 1.0 x 1.0 x 0.7 | 51,719 |  | buttonhouses.glb |
 | cottage_long | 6.4 x 7.7 x 6.7 | 7,394 | body 4 m wide | cottage_long.glb |
 | cottage_small | 5.6 x 5.7 x 6.7 | 4,298 | body 4 m wide | cottage_small.glb |
 | cottage_tall | 5.7 x 7.0 x 9.7 | 7,922 | body 4 m wide | cottage_tall.glb |
@@ -270,6 +271,7 @@ Folder: `assets/models/blender/northland/`. Load by name with js/land/northland/
 | WashedUp_C | 3.0 x 1.9 x 0.7 | 1,312 |  | northland.glb |
 | WashedUp_D | 2.2 x 1.6 x 0.8 | 2,106 |  | northland.glb |
 | room | 8.4 x 8.4 x 3.9 | 68,080 | own | room.glb |
+| wreck | 7.5 x 5.7 x 5.4 | 4,635 |  | wreck.glb |
 
 ## New Bellwake
 Big stone buildings, bridges, farm things and cliffs. Cliffs are 1 m tall and get stretched by the loader. "Far" = the simple one for the distance. The caves are carved to fit this land and are not in the list. gateOpen = the village gate in parts that move. raidBeach = the merchant's stall, a wrecked fishing boat, a barricade whole and broken, nets, rocks and a basket of rocks: for any beach. More ruins and castles: the mason's kit, tools/atelier/newvale/.
@@ -321,6 +323,7 @@ Folder: `assets/models/blender/newvale/`. Use: js/land/newvale/, numbers js/data
 | mill | 27.8 x 12.6 x 21.1 | 12,134 | own, the Saffron Mill | mill.glb |
 | millFar | 27.8 x 12.2 x 21.2 | 2,812 | own | mill.glb |
 | sails | 20.0 x 1.7 x 20.0 | 2,352 | own | mill.glb |
+| orison | 1.1 x 0.4 x 0.3 | 23,999 |  | orison.glb |
 | cart | 4.0 x 2.7 x 2.0 | 1,160 |  | props.glb |
 | fence | 3.2 x 0.4 x 1.8 | 201 |  | props.glb |
 | haystack | 3.9 x 4.0 x 4.5 | 916 |  | props.glb |

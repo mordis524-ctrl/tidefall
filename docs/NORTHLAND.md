@@ -46,15 +46,13 @@ On since Dec 30, 0:47 am, the owner: "Yes, turn it on." The island as before: `&
 - **Score:** 8.8. **Weak:** the raft beach is in shadow and its cliff half bare; the camp's things can't be used yet.
 
 ## The way in and out (`homeStart`, on in the demo since Dec 30)
-The demo begins at his door, a stand-in boat on the big beach takes him to Halfstorm's pier, one way. To see it: `?evershore`, New Hero. Words, places: `HOME` in js/data/evershore.js. Code: js/evershore/home.js. Check: `node tools/evershore/home.mjs <folder>`. The boat lies at [8, 68.6], half in the water; [10, 50] stays free. When the three days are built, its line and the stand-in go.
+The demo begins at his door, a stand-in boat on the big beach takes him to Halfstorm's pier, one way. To see it: `?evershore`, New Hero. Words, places: `HOME` in js/data/evershore.js. Code: js/evershore/home.js. Check: `node tools/evershore/home.mjs <folder>`. The boat lies at [8, 68.6], half in the water; [10, 50] stays free. While day one is on, the boat is hidden until the day is over. When day three is built, its line and the stand-in go.
 
-## Step 3: the three days, the plan (his yes, Dec 30, 6:03 pm; day one is built, off)
+## Step 3: the three days (day one is built and ON in the demo since Jan 1)
 Built one day at a time, behind a switch that is off (`threeDays`), and he plays each day before the next one is begun. **The words:** only the lines he approved, exactly as they stand in the story document ("The three days on the island"; private, never copied into this project's notes). Nothing new without his yes in chat.
 | Day | Where | What happens |
 |---|---|---|
-| **1** | His room, rain barrel, lamp | He wakes up, sees his face in the barrel, the butterfly behind him. From the top he sees somebody on the beach |
-| | Big beach [10, 50] | He finds Minnow. A crab comes at her: the first fight |
-| | Beach, then the fire at the camp | A small crab steals his fish, he chases it. They sit by the fire, she asks him to help her get home (the player picks the answer) |
+| **1** | Room, lighthouse, big beach, camp | Done, "Day one" below. What happens: the owner's story document |
 | **2** | Raft beach [31, -51] | The raft is almost done. The last wood has a new kind of crab under it (`CrabWood`) |
 | | Raft beach, sunset | She gives him her bracelet. He tests the raft and it sinks |
 | | Camp, night | The storm wrecks the camp and takes the food (the `_Broken` pieces) |
@@ -64,34 +62,20 @@ Built one day at a time, behind a switch that is off (`threeDays`), and he plays
 | | Big beach, dusk | Wendell's boat comes and takes them to Halfstorm. The stand-in boat and its line go (`homeStart`) |
 - **The big rock crab: his fight is built (Jan 1, 2027, `rockCrab`), for day two, on the raft beach:** docs/ROCKCRAB.md. The table above is older than that. Minnow (assets/models/minnow.glb, `castLook`) and small crabs are there.
 
-## Day one (`threeDays`, off, waits for his test)
-To see it: `?evershore&new=threeDays`, New Hero. One step alone: `?play&zone=homeIsland&lvl=1&evershore&new=threeDays&day=<step>`.
-- **Steps** (`QUEST` in js/data/dayOne/story.js): wake, face, top, her, crab, arm, sword, claw, fight, won, fish, thief, back, sit, eat, dark, promise, night. The step is saved with the hero (`hero.quests['evershore.dayOne']`), facts in `hero.story.done['dayOne.*']`, the answer in `hero.story.picks['dayOne.promise']`. Whoever closes the browser begins at the start of the step he was in.
-- **Words, places, numbers:** js/data/dayOne/story.js (`AT` = every place) and crabs.js (`CLAW`, `FLEE`). His words only, exactly; a new one needs his yes.
-- **Code, js/evershore/dayOne/:** index.js the director (what happens in which step), barrel.js the water and the color window, minnow.js and figure.js how she and he sit, lie and hold things, film.js short films, night.js evening and night, things.js wreck, rod, line, fish, crabs.js how the two crabs think.
-- **The first crab:** lifts its claw for 1 second, slams, the claw is stuck for 2.5 seconds. Only then a blow does all its damage (`armor`). Losing costs nothing: he stands up at the wreck and it begins again.
-- **The thief:** faster when he is far, slower when he is near, tired after 7 seconds. It can't get away.
-- **The boat** works all day. Whoever sails before the day is over leaves the day behind.
-- **Off:** nothing on the island is different, js/evershore/dayOne/ isn't loaded.
-- **Check:** `node tools/evershore/dayOne.mjs <folder>` (12 minutes), `TRY=1` = the other answer.
-- **The owner, Dec 31, 7:23 pm: no to all acted scenes as they are, both fishing films too ("it looks like low quality crap", "maybe cutscenes are just not our thing").** Build no more acted scenes, not with code, not in Blender, until he has chosen a new way. Nothing is deleted. **The new way, his word, 7:30 pm, to start with:** talking in the normal game with voices; enemies simply come while one plays; **cut to black** from one place to the next; videos for the biggest moments (Flow or something better, open). Also his idea, not decided: a person walks a set path, he walks along, they talk, the camera stays free. After a cut nobody sits in a pose set by code. Story work stays on hold until the demo is done.
-- **His first test (Dec 30, 11:16 pm): not good enough. Day one gets better before day two or three begins.** What he said about the story is in the story document, "Day one, after the first test". What was found that night, nothing is fixed yet:
-  - **Stiff:** minnow.glb has 28 bones, no fingers, and only idle, walk and run. Lying, sitting up, scared, happy and by the fire are single poses set by code (`MODES` in minnow.js), so nothing in her body moves along. Nolan has no movement of his own for the barrel, taking the sword, fishing and sitting (`arms()` in index.js). Nell for comparison: 54 bones, 11 movements. The way out: a new skeleton for Minnow and real movements made in Blender for both, no poses by code.
-  - **The bouncing after the crab:** `cheer` lifts her whole body like a statue, 7 times a second in a sine. Then `call()` in js/quests/world.js brings her to him and sends her back to `AT.wait`. She is gone when the thief comes because she is simply put at the fire.
-  - **The crab** plays idle for lift, slam and stuck, only its claw is turned by code. Its file has an attack nobody uses.
-  - **Color splotch behind the jacket in the barrel:** the lining's color doesn't reach the whole lining, patches at the collar keep the old gold.
-  - **Not found yet:** the echo around Minnow (`noEcho` is on, so it is something else) and why Nolan looks rougher here than elsewhere (light, close cameras or the poses). Compare in moving pictures, not single ones.
-  - **The way he wants it (Dec 30, 11:29 pm):** in films a copy of the person that can be moved freely, every joint. So: a body for films with controls for hands, feet, hips, spine, head, eyes and fingers, and real recorded movement under it. Not a ragdoll: that is a body without muscles. Movement can come from the Meshy connector (library, 3 credits each; from words, 10 and 3 more), put onto OUR skeletons; he does nothing on Meshy's site. One scene first, the fishing, then he looks.
-  - **The fishing, looked at on Dec 30, 11:35 pm:** Nolan stands in his normal idle, only his arms are aimed (`fishing()` in index.js). He never holds the rod, it sticks in the sand, and the fish flies into his hands. He has 58 bones with fingers and toes, but none for the eyes. **Plan told to the owner, he likes it, **his go: Dec 31, 5:44 pm:** film body with controls and moving eyes; two motions from words (cast, wait, bite, pull; catch, happy, startled), 26 credits, at most 39; fingers and eyes by hand in Blender; he holds the rod. **First his broader body** (docs/CAST_LOOK.md), because the film body is copied from it.
-  - **Dec 31, evening: the film body is built** (docs/FILMS.md), nothing of the scene yet. He makes the two motions himself on Meshy's site with any human figure and hands over the files; if that fails, the connector (26 credits, at most 39).
-  - **There are two of them: a longer one with a moving face and the rod in his hands, `&film=long`, docs/FILMS.md. He picks one.**
-  - **The fishing is DONE in a new way (Dec 31, evening), waits for his test.** His word, 5:50 pm: the Meshy motion looked terrible, make it in Blender, and the pole is in the sand already, so it needn't be hard. One move of 7.9 seconds, made by hand: he waits with a hand on the pole, the float goes under, he hauls twice, the fish comes loose, he stumbles back, catches it, holds it up, the crab jumps and takes it, he looks at his empty hands and reaches after it. **No Meshy motions needed, no credits spent.**
-    - **The move:** tools/blender-heroes/film/fishing.py (every control is a row of `(second, value)` in `K`; `--frames` renders pictures, `--blend` saves the Blender file). It needs his body as the game wears it: tools/evershore/filmBody.mjs. Out comes assets/models/open/nolan_fishing.json: bones, the pole's lean and bend, the fish.
-    - **In the game:** js/evershore/dayOne/acting.js plays it on his own body, `fishing()` in index.js has the cameras, sounds, crab and fish, `bow()` in things.js bends the pole. His place, the rod's place and the slope of the sand belong to the move: whoever moves `AT.rod` moves `AT.fishing` with it.
-    - **Another scene the same way:** copy fishing.py, give `createActing` another file.
-    - **Not in it:** the film body of docs/FILMS.md (moving eyes and face). It has the same bones, so his face could be laid on top later.
-  - **The check script only looks whether things happen.** How they move was never looked at: judge every scene frame by frame before he gets it again.
-- **Weak:** the wreck is made of planks and the little fishing boat, it could be a real model one day. The first crab is the beach crab made bigger.
+## Day one (`threeDays`, ON in the demo since Jan 1, built again from zero)
+To see it: `?evershore`, New Hero. Without it: `?evershore&old=threeDays`. One step alone, saves nothing: `?play&zone=homeIsland&lvl=1&evershore&day=<step>`.
+**The script is the owner's story document, word for word.** Only the spoken lines stand in this project (js/data/dayOne/story.js), nothing else of the story goes into public files. A new or changed line needs his yes.
+**His rules for scenes (Dec 31):** no acted cutscenes. People talk in the normal game with voices, the camera stands still or drifts, recorded motions only, black between two places, nobody sits in a pose set by code. The old day one and both fishing films are deleted (last seen in git before Jan 1, 2027, evening).
+- **Steps** (`QUEST` in story.js): wake, face, rise, go, top, look, her, crab, sword, fight, won, fire, dusk, line, bite, pull, big, thief, stare, eat, promise, night, sleep. Saved with the hero (`hero.quests['evershore.dayOne']`), facts in `hero.story.done['dayOne.*']`, his answer in `hero.story.picks['dayOne.promise']`. Whoever closes the browser begins at the start of his step or just before it (`REWIND`).
+- **js/evershore/dayOne/:** index.js the director (steps, `CUES` = what happens before a line, cameras), morning.js the first minutes through his own eyes, barrel.js the water and the color window, moves.js recorded motions on Nolan, figure.js where his hands reach, minnow.js she, blue.js the butterfly, things.js wreck, boards, sword, rod, fish, logs, crabs.js and shore.js the crabs and the wave, signs.js the fight signs, night.js evening and night, mouth.js the lips.
+- **A line can wait for something:** `cue: 'name', wait: seconds` in a line (js/talk/window.js). The window steps back, the cue plays, no button hurries it, then the line comes. Free for every talk in the game. A scene with `stays: true` can't be left in the middle.
+- **Voices:** assets/audio/voices/threeDays/, two parts of one speech joined in homeIsland/. lines.json and mouth.json are made by `python3 tools/evershore/voices.py <voices/three-days of the branch originals>`. Mouths of both: `.talk = [open, shape]` in js/looks/face.js. Nolan's look at each line: `HIS` in index.js.
+- **The wreck:** assets/models/blender/northland/wreck.glb, the front half of the old start island ship, smashed and in our colors, made by tools/atelier/northland/day_wreck.py. Solid: `wreckSolids`.
+- **The boat to Halfstorm** is hidden until the day is over, then it lies there as before.
+- **`wendellBrings`** (off): Hoist's lines "they came together". Comes on with day three.
+- **The old high camera** and two players: not built for it. Day one is always played alone, from behind the hero.
+- **Check:** `node tools/evershore/dayOne.mjs <folder>` plays the whole day (15 minutes): every line once, in order, word for word; losing the fight; closing and opening five times; nobody's head jumps. `SHOTS=1` = pictures, `TRY=1` = the other answer. In the game: `tfDay` (with `&day=`).
+- **Score: 8.5** (Claude, from rows of pictures of every scene, no second scorer). **Weak:** by the fire Minnow sits on a log with her hands in her lap, there is no good motion for arms around the knees. Motions are short recordings with still moments between them.
 
 ## The room (`lightRoom`, live on this island since Dec 29, the owner: "it all looks great", 120 FPS inside and outside)
 **Done, nobody needs to work on it.** Seeing outside from in there and similar extras: the owner says not worth it.
