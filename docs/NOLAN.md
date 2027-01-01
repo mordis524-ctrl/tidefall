@@ -11,12 +11,23 @@ The owner's newest Meshy model ("Young Adventurer in Blue Vest"). He is used whe
 | Hair and collar | `FLOW.nolan2` in js/data/heroFlow.js |
 | Sword grip | `CLOSE` in js/data/swordHold.js |
 
+- **His face (Jan 1, evening, switch `nolanFace`, on; before: `&old=nolanFace`, file hero_nolan2_plain.glb):** see "His face" below. nolan2.py and nolan2_hair.py now write hero_nolan2_plain.glb, nolan2_face.py makes hero_nolan2.glb out of it.
 - **Hair (Jan 1, 1:30 pm):** `hairfix.py` (branch `originals`, part2) paints hair, streak and bun and makes the soft hair map; `tools/blender-heroes/rig/nolan2_hair.py <part2 folder>` lays them over the finished file without rigging again. Never mark hair with a box: that cut the dye off across his bangs and neck. Beside each other in natural, black, white and pink: front 9, sides 9, back 8.8 close up.
 - **Done in Blender:** cream streak all the way back (painted since 1:30 pm), low knot behind the neck, navy outside of the collar with gold lining, warmer skin, boot shine spots gone, fingers apart and rigged, empty lantern spot kept. No stretching of face or body. No Meshy credits.
 - **Score beside Nell in Hoist:** front 9, sides 9, behind 9 from the playing camera close up see "Hair" above.
 - **Moves (nolan-check, Hook and Claymore):** knot at most 2.2 cm in the collar (E), hair 0.8, face 0.3.
-- **Not done:** his painted film face (js/films/filmBody.js) is for the old head, so with `newNolan` films show him without it. Redo with tools/films/face.py before `threeDays` goes on with him.
+- **Films:** the painted film face (js/films/filmBody.js) is for the old head and isn't needed any more: he has a real one. Nobody has connected it to the films.
 - **Not checked:** a person, a controller, real FPS, two players.
+
+## His face
+Look at it, with his voice: https://mordis524-ctrl.github.io/tidefall/faces-test.html (js/faceTest/index.js). By script: `node tools/heroes/nolan-face.mjs <folder>`.
+- **Same bones and same code as Minnow's:** x_eyeL/R, x_lidL/R, x_browL/R, x_jaw, x_lipL/R; js/looks/face.js, his numbers `nolan` in js/data/faces.js. `faceOf(body)`: `.look`, `.mood` (calm, happy, sad, worried, surprised), `.closed` (1 = asleep), `.talk`.
+- **Recorded lines:** `faceOf(body).say('s3_nolan_1', () => audio.currentTime)`. The mouth follows the sound and stops with it, `.hush()` when the player clicks on. All 64 files of the three days are in js/data/lips.js, made by `python3 tools/voices/lips.py <voices folder of the branch originals>`, and the sound in assets/audio/voices/threeDays/. New lines: same tool, old ones stay.
+- **Made again:** `python3 tools/blender-heroes/rig/nolan2_face.py <part2 folder> <nolan_meshy_locked.glb>`, both on the branch `originals`, heroes/nolan/. 10 seconds. It cuts with Minnow's tools (tools/blender-heroes/minnow/face.py) along his own lines. His picture is 2048 x 2560 now, the strip below is the new face.
+- **Brows are part of his skin,** they don't change with the hair dye. His eyes can't be dyed yet.
+- **Chin and jaw hang fully on his head.** Turned 60 degrees, or 35 with a nod, his face keeps its shape. The old limit of 30 degrees is gone.
+- **Score (Claude) in Hoist beside Nell and Minnow:** face to face 9, playing camera 9. 33,000 triangles (was 29,900).
+- **Weak:** shut lids are a shade darker than his skin. Dark corners of his mouth are his model's own.
 
 ## The Nolan in the game today (switch `nolan`)
 His look is locked in by the owner (branch `originals`, heroes/nolan/, JOB.md). With the switch he stands in the Warrior's place, with the Warrior's moves, weapons and numbers.

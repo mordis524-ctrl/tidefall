@@ -6,6 +6,9 @@ A test page, no part of the game plays them yet. Nell and the new Nolan, a butto
 - **LookAround is out:** "like she's holding guns or something. That's really weird." A new one needs another Mixamo motion with the arms hanging down.
 - **3:02 pm (told to the planning chat): yes, use them for townspeople,** without LookAround, and without the kneel until its clipping is fixed. It is fixed now, he has to see it first. Nobody has built them in yet.
 - 1:03 pm, his go: our own hands instead of the recorded fingers, made with the Grip Editor and true to human anatomy, no clipping when kneeling, and the motions on the new Nolan. Done the same day, waits for his look.
+- **3:27 pm, after looking at all of it on the test page: "I think this is all really good", ready to move on.** That is his yes to the hands and the kneel too. One thing: Nolan's face warps a little when he turns his head a certain way; fine if scenes avoid it.
+
+**Nolan's head in scenes: mended** (Jan 1, evening, docs/NOLAN.md "His face"). Chin and jaw stay with his head now, he may turn it up to about 60 degrees. He has lids too: `faceOf(body).closed = 1` in Sleep.
 
 ## Hands: our own poses, the recorded fingers are thrown away
 - **Five poses:** relaxed, flat, pickUp, fist, scared. Numbers, limits and which motion uses which pose when: js/data/handPoses.js. Code: js/looks/handPose.js (`handsOf(body)`, then every picture after the animation `hands.Left.apply(handAt(clip, 'Left', second))`).
@@ -40,7 +43,7 @@ Without skin, 30 pictures a second, .fbx. A line in tools/films/motions.json (`l
 **The .fbx files never go into this public repo** (Adobe: no handing out of raw files). Ours hold the moves fitted to our people.
 
 ## Weak spots
-- Nell and Nolan have no eyelids, so they sleep with open eyes. In Sleep the head lies on a hand, and the hand sinks into hair and cheek.
+- Nell has no eyelids, so she sleeps with open eyes. Nolan has them now (`faceOf(body).closed = 1`), the test page doesn't shut them yet. In Sleep the head lies on a hand, and the hand sinks into hair and cheek.
 - Terrified: his hands touch his face and each other here and there. Kneel: his left thumb touches the other hand for a moment.
 - The end of Nell's rope stands up a little when she sits. Some white shirt shows through her jacket when she bends far over.
 - PickUp: nothing in the hand yet. Nell's water cape isn't on the page.

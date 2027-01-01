@@ -13,6 +13,13 @@ Only the fight: no talking and no rain yet. docs/ROCKCRAB.md.
 | **Only the big crab** | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&new=rockCrab&fps&crab=big | 1. Too easy, too hard, or right for a first boss? 2. Is it clear that you have to get behind him? 3. Does the end with the raft work? | 9 | |
 
 ## The button houses, now with zipper doors (Jan 1, 2027, 3:05 pm)
+
+## Nolan's face (Jan 1, 2027, evening), newest
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **Nolan and Minnow from close up, with their voices** | https://mordis524-ctrl.github.io/tidefall/faces-test.html | 1. Does he still look like Nolan? 2. Do the mouths fit the words? 3. Which mood needs work? | 9 | |
+
+## The button houses, now with zipper doors (Jan 1, 2027, 3:05 pm), newest
 A test page, nothing in the game. docs/BUTTONHOUSES.md. Sound on, and one click anywhere first.
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|
@@ -42,9 +49,9 @@ A test page, nothing in the game. docs/BUTTONFOLK.md.
 A test page and the Grip Editor, nothing in the game. docs/MOTIONS.md.
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|
-| **Nolan, 7 buttons** | https://mordis524-ctrl.github.io/tidefall/motions-test.html?body=nolan | 1. Are the hands right now? 2. Which motions go into the game? | sit, talk, walk back 9; kneel, pick up, terrified 8.5; sleep 7 | |
-| **Nell, the same** | https://mordis524-ctrl.github.io/tidefall/motions-test.html | Kneel: does her arm rest right on her leg? | the same | |
-| **The five hand poses, with sliders** | https://mordis524-ctrl.github.io/tidefall/?grip&zone=applebellGreen&new=newNolan then the button Empty hands | Does any pose look wrong? | 9 | |
+| **Nolan, 7 buttons** | https://mordis524-ctrl.github.io/tidefall/motions-test.html?body=nolan | 1. Are the hands right now? 2. Which motions go into the game? | sit, talk, walk back 9; kneel, pick up, terrified 8.5; sleep 7 | Jan 1, 3:27 pm: "all really good", ready to move on. His face warps a little when he turns his head a certain way, avoid it in scenes. |
+| **Nell, the same** | https://mordis524-ctrl.github.io/tidefall/motions-test.html | Kneel: does her arm rest right on her leg? | the same | Jan 1, 3:27 pm: "all really good", ready to move on. |
+| **The five hand poses, with sliders** | https://mordis524-ctrl.github.io/tidefall/?grip&zone=applebellGreen&new=newNolan then the button Empty hands | Does any pose look wrong? | 9 | Jan 1, 3:27 pm: "all really good", ready to move on. |
 
 ## Mixamo motions on Nell (Jan 1, 2027, afternoon)
 A test page, nothing in the game. docs/MOTIONS.md.
