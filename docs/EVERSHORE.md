@@ -50,9 +50,18 @@ Halfstorm in one piece, with a real saved hero: pier and opening, the island, th
 - **His word:** the storyline doesn't have to be in the demo, it is for the launch. Minnow isn't needed in the demo at all. `threeDays` stays off, and **day one gets thought through again from zero, nothing in it is sacred** ("do not be afraid to cut or rewrite the whole entire thing"). Every scene has to answer: would it really happen like that?
 - **Old Wendell stays in Hoist and one can talk to him,** on purpose: whoever plays the full story later thinks "oh, that's the fisherman from the village" and thinks no more about him. He needs a body of his own in the cast's look (docs/CAST_LOOK.md), not now.
 - **Lines that are different in the demo:** js/data/quests/hoist/demo.js. He takes the boat himself, so nobody found him. The full story's lines are untouched.
-- **Found while reading every line, told to him, waits for his answer:** Wendell's own two lines ("You look better than when I found you", "When you want to go somewhere"), "I remember when you washed up here with one boot" (js/data/town/reactions.js), why Arlo's boat is needed when he came on one. Without `tessSword`: "last night" though it was this afternoon, a party while Hank is gone, Tess in the coal bin and on the beach at the same time, Joan's "all week". `tessSword` mends those four.
+- **Found while reading every line:** all mended on Dec 31, see "His answers" below.
 
-## Tess's sword (Dec 30, night, switch `tessSword`, OFF, waits for his yes)
+## His answers (Dec 31, 7:13 to 7:30 pm), all built
+- **Tess's sword is ON in the demo,** lines as they are (`tessSword` in ASKED). Before: `&old=tessSword`.
+- **Three memories in the whole demo, all in the Keep** (`memories`, on in the demo, built by the memories chat: docs/MEMORIES.md). "Just so people can look at them. We don't want to give people power before we ever even start anything." Don't add more.
+- **Stonewords are out of the whole game** (`noStonewords`). Single Tidestones stay.
+- **Brasscap is level 8, Mistralune level 25:** far too strong for the demo on purpose, a boss to come back for. Name, level and the red skull are readable from 55 m, and he never starts a fight.
+- **Wendell** is a fisherman in the demo and says so (js/data/town/hoist.js `ALONE`). **Arlo** says why the little boat isn't enough, nobody talks about "one boot".
+- **Nell** has four lines when he calls too early.
+- **Left out of the demo:** a second soul (big demo).
+
+## Tess's sword (Dec 30, night, switch `tessSword`, ON since Dec 31, 7:25 pm, his yes)
 The owner's story: "Tess's sword" in the story document. **In one sentence:** his first sword breaks on the last blow against the Hauler, he has only his fists until Tess shapes a new one out of an ore from the sky, and only that sword cuts the chain on the Keep's door.
 - **Every word, place and number:** js/data/tessSword.js. **Rules:** js/tessSword/rules.js (`fists`, `waiting`, `has`). Remembered in `hero.story.done`: hoist.swordBroke, hoist.sword, hoist.chain, hoist.hankCell.
 - **The break:** `breaks()` in js/land/newvale/raid/index.js, the flying blade js/tessSword/snap.js. The beach no longer gives a sword.
@@ -66,7 +75,7 @@ The owner's story: "Tess's sword" in the story document. **In one sentence:** hi
 ## Left before the demo (Dec 29, night; without voices and story)
 Made for the owner, he asked for it. Take a line out when it is done.
 **Must:**
-1. Souls in his new way: two at a time, called and not following, the soul board, memories. Nell first. Stonewords come out with it. **Nell is on (`nellCall`), his yes, Dec 31: docs/SOUL_CALL.md. Memories to find are built, off (`memories`), docs/MEMORIES.md. Left: stonewords out, a second soul.**
+1. Souls in his new way: two at a time, called and not following, the soul board, memories. Nell first. Stonewords come out with it. **Done, Dec 31:** Nell, three memories in the Keep, stonewords out. The second soul waits for the big demo.
 2. Nolan's island: the beauty outside is done and on (`islandBeauty`, his yes, Dec 30). Left: the three days (day one is built, off, `threeDays`. **Not needed for the demo**, the owner, Dec 30, 11:29 pm: it stays off, gets fixed on the side). The way from the title to it and from it to Halfstorm is built (`homeStart`, on since Dec 30).
 3. The demo's own copy and link (step 4 below).
 4. He plays all of it once from start to finish.

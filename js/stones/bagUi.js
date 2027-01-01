@@ -28,6 +28,7 @@ import { icon } from '../ui/icons.js';   // ICONS: socket gems, stoneword mark, 
 import { STONES, parseKey } from '../data/tidestones.js';
 import { FULL, full, itemCard, nowCard, setup } from '../screens/newBag.js';   // SCREENS: the full-screen Bag
 import { BAG_WORDS } from '../data/newScreens.js';
+import { NEW } from '../data/newLooks.js';   // noStonewords
 import { STILL } from '../ui/stillSigns.js';   // STILL WATER: js/screens/stillBag.js
 import { calm, fitCard, inHandCell, loadAhead, setupStill, socketRings } from '../screens/stillBag.js';
 import { padKeys } from '../controls/scheme.js';
@@ -199,6 +200,7 @@ export function createBag(deps) {
     if (STILL && tip.style.display !== 'block') calm(view, st.eq.weapon);
   }
   if (GLASS) $('pouch').addEventListener('wheel', e => { if (tab !== 'bag') return; e.preventDefault(); $('pouch').scrollLeft += e.deltaY || e.deltaX; }, { passive: false });   // one row of stones: the wheel moves along it
+  if (NEW.noStonewords) { document.querySelector('#packTabs [data-tab=words]')?.remove(); $('packTabs').classList.add('two'); }          // no book of stonewords any more
   for (const b of document.querySelectorAll('#packTabs button')) b.addEventListener('click', () => { tab = b.dataset.tab; hideTip(); render(); });
   dropSpot(document.querySelector('#packTabs [data-tab=bag]'), ['worn', 'wornLeft']); dropSpot(document.querySelector('#packTabs [data-tab=stones]'), ['setStone']);   // DRAG: the tab names take drops too
 

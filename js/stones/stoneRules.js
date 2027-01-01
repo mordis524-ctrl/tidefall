@@ -5,6 +5,7 @@
 import { STONES, STONE_ORDER, MAX_RANK, COMBINE_COUNT, REPEAT, SONG, LIMITS, stoneKey, parseKey, stoneValue } from '../data/tidestones.js';
 import { STONEWORDS } from '../data/stonewords.js';
 import { SOCKETS } from '../data/items.js';
+import { NEW } from '../data/newLooks.js';   // noStonewords
 
 export function ensureStones(h) {
   h.stones ??= {}; h.stones.pouch ??= {}; h.stones.words ??= [];
@@ -106,6 +107,7 @@ export function stoneStats(weapon) {
 // The stoneword this weapon spells, or null: its stones next to each other in order, anywhere in the row. One word, the longest.
 // -> { id, level: its weakest stone's rank, at: first socket, count }
 export function wordOn(weapon) {
+  if (NEW.noStonewords) return null;          // out of the game since Dec 31, the owner's word
   const row = (weapon?.stones || []).map(k => k ? parseKey(k) : null); let best = null;
   for (const [id, w] of Object.entries(STONEWORDS)) for (let at = 0; at + w.stones.length <= row.length; at++) {
     if (!w.stones.every((s, i) => row[at + i]?.id === s)) continue;

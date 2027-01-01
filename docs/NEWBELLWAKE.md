@@ -82,7 +82,7 @@ Shown to him on Dec 26, 3 pm. **He gives his go by pasting the start text into a
 | Numbers, moves, bodies | js/data/land/newvale/foes.js. Brains js/land/foes/valeBrains.js, bodies with clips js/land/foes/valeBodies.js, how they announce a blow js/data/blows.js |
 | Peaceful ones graze, one has to hit them first | js/land/newvale/grazing.js, js/peace/. With the camera behind the hero a swing straight at one starts it (js/openCamera/fight.js) |
 | The level over everybody's head, the red claw | js/marks/levels.js, js/marks/claws.js (numbers: `LEVELS` in js/data/bossMarks.js, `CLAW`) |
-| Brasscap (level 6), Mistralune (level 10, Claude's pick, 15 m tall since Dec 28, walks `ROUTE`, rests in his clearing) | js/data/land/newvale/giants.js, js/boss/halfstormGiants.js. They never start. Beaten: a tombstone calls them back |
+| Brasscap (level 8), Mistralune (level 25, far too strong for the demo on purpose; both the owner's, Dec 31; 15 m tall since Dec 28, walks `ROUTE`, rests in his clearing) | js/data/land/newvale/giants.js, js/boss/halfstormGiants.js. They never start. Beaten: a tombstone calls them back |
 | Orren at the gate, level 30, only wakes if one wants it | js/data/duskGuardian.js moves his places here, js/bellwake/duskGate.js (`bare`). **The new body and fight are built: switch `newOrren`, off, docs/NEWORREN.md.** Without it his old look and fight, the new model is in the owner's Meshy account |
 | Six chests, only the thief leader's is guarded | js/data/land/newvale/chests.js, js/land/newvale/treasures.js |
 | Beauty pass: beach finds, dune grass, tents and fires, Brasscap's holes, fallen trunks, the court's paving, gulls, butterflies | js/data/land/newvale/dress.js, js/land/newvale/dress.js, critters.js, `paved` in flora.js |

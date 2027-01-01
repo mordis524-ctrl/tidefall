@@ -39,12 +39,12 @@ Everything is Nell's for now. Shared already: the flame over a head, the pop-up,
 ## The old souls are gone (switch `noOldSouls`, ON, his yes, Dec 31)
 No soul orbs, no boss tokens, no bonus from an altar. What a hero owned stays in his save. Back: `&old=noOldSouls`.
 
-## Lines when he presses too early (waiting for his yes, not in the game, not recorded)
-Shown to him Dec 31, evening. In the game it is still only "Not yet!" (`SAYS.wait`).
+## Lines when he presses too early (his yes, Dec 31, 7:25 pm: all four, in the game, not recorded)
+One of them at random, never the same twice in a row (`SAYS.wait`).
 1. Not yet!
 2. Hang on, I'm not ready!
 3. Give me a second!
 4. I need a little more time!
 
 ## Not done
-Voices (her five lines, "Get behind me!", "Not yet!", the pop-up). Memories to find, so on a real hero the upgrades can't be bought yet. Minnow running ahead (she isn't in the demo). The second soul and fused ultimates.
+Voices (her five lines, "Get behind me!", "Not yet!", the pop-up). More memories than the three in the Keep. Minnow running ahead (she isn't in the demo). The second soul and fused ultimates.

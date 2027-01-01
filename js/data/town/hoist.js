@@ -1,9 +1,11 @@
 // WHO LIVES IN HOIST, where they are at every hour, and how they talk in passing. Pure data for js/town/town.js; their stories: js/data/quests/hoist/. Grown-ups have the owner's townsman or townswoman (FOLK in js/data/packPeople.js, switch `newFolk`, finds it by `look` and `set`); the children still have the old bodies.
 // A PLACE { at, face, pose (js/town/poses.js), seat: [x, z] + y = how high the seat is (stool .5, bar stool .8, bench .5), room: inside which house, home: his own door (he goes in) }
 // A PERSON { id, name, job, look, set, manner (how they talk about you: js/data/fame.js), voice, color, day: [[from which hour, place], ...], lines }
+import { NEW } from '../newLooks.js';   // DEMO: nobody found him, he came on a boat of his own (js/data/quests/hoist/demo.js)
 import { at, facing, DEG, STEPS } from '../land/hoist/shape.js';
 import { HOMES_AT, WHEEL, FORGE, SEAT, place } from '../land/hoist/town.js';
 import { TAVERN, STORE, spin } from '../land/hoist/rooms.js';
+const ALONE = NEW.evershore && !NEW.threeDays;
 const M = STEPS.market.h, Q = STEPS.quay.h, U = STEPS.upper.h, PI = Math.PI;
 const p = (deg, r, turn = 0, more = {}) => ({ at: at(deg, r), face: facing(deg) + turn * DEG, ...more });          // turn 0 = looks at the harbor, 180 = away from it
 const bench = (deg, r, y, turn = 180, side = 0) => { const q = place(deg, r, turn * DEG), a = q.yaw, s = [q.at[0] + Math.cos(a) * side, q.at[1] - Math.sin(a) * side]; return { at: [s[0] + Math.sin(a) * .75, s[1] + Math.cos(a) * .75], seat: s, y: .5, face: a, pose: 'sit' }; };
@@ -36,8 +38,8 @@ export const PEOPLE = [
     spots: [{ when: { not: { beat: 'drownedKeep' } }, spot: 'forgeSit' }], lines: [{ when: { not: { beat: 'drownedKeep' } }, text: 'I keep thinking I hear him on the stairs. It’s always just the baskets.' }, { when: { beat: 'drownedKeep' }, text: 'He’s already complaining about how I stacked the coal. I’ve never been so happy to be yelled at.' }] },
   { id: 'hank', mute: ['captain'], name: 'Hank', job: 'The blacksmith', look: 'man', set: 1, size: 1.06, manner: 'warm', color: '#8a4a2f', voice: V(98, .12, 6, 1.28, .12, 'reed', .05), when: { beat: 'drownedKeep' }, day: [[21.5, 'home:toby'], [7, 'anvil'], [12.5, 'long2'], [13.5, 'anvil'], [19, 'long2']],
     lines: ['They made me fix their chandelier. That’s what they wanted a smith for. A chandelier.', 'Tess can do it as well as I can. Better, on the small stuff. Don’t tell her I said that. No, tell her.'] },
-  { id: 'hoist.wendell', name: 'Wendell', job: 'Runs the boat', look: 'oldman', set: 1, manner: 'old', color: '#2f5a72', voice: V(108, .14, 5.8, 1.2, .2, 'round', .04), day: [[21.2, 'home:u7'], [6.5, 'jettyMid'], [12, 'benchSea'], [13.5, 'jettyMid'], [18.5, 'stoolA']],
-    lines: ['There you are. You look better than when I found you. That’s not a high bar.', 'Weather’s holding. When you want to go somewhere, you know where I am.'] },
+  { id: 'hoist.wendell', name: 'Wendell', job: ALONE ? 'Fishes' : 'Runs the boat', look: 'oldman', set: 1, manner: 'old', color: '#2f5a72', voice: V(108, .14, 5.8, 1.2, .2, 'round', .04), day: [[21.2, 'home:u7'], [6.5, 'jettyMid'], [12, 'benchSea'], [13.5, 'jettyMid'], [18.5, 'stoolA']],
+    lines: ALONE ? ['You’re new here. I’m Wendell, I fish.', 'Weather’s holding. Should be a good morning to fish.'] : ['There you are. You look better than when I found you. That’s not a high bar.', 'Weather’s holding. When you want to go somewhere, you know where I am.'] },
   { id: 'ike', mute: ['joanMoved'], name: 'Ike', job: 'Runs the big wheel', look: 'man', set: 2, size: 1.03, manner: 'loud', color: '#6a7a2f', voice: V(122, .3, 7.8, 1.2, .1, 'reed', .12), day: [[21.6, 'home:ike'], [5.6, 'wheel'], [7, 'gate'], [12, 'atFish'], [13, 'gate'], [20.4, 'wheel']],
     lines: ['Street goes up at nine, comes down at six. If you’re on it at nine, you learn something about gravity.', { when: { hour: [21, 6] }, text: 'Street’s up. If you’ve got to go out, take the basket. I’m not lowering her until morning. Not for you, not for the king.' }] },
   { id: 'arlo', mute: ['millLie', 'woodCut'], name: 'Arlo', job: 'Builds boats', look: 'youngman', set: 2, manner: 'shy', color: '#5f7a3a', voice: V(156, .22, 8.6, 1, .14, 'soft', .1), day: [[21.5, 'home:u8'], [7, 'yard'], [10.5, 'yardLook'], [12, 'atBread'], [13, 'yard'], [19, 'roundA']],
