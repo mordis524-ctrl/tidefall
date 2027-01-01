@@ -5,7 +5,13 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 The live game asks for the password first.
 
 
-## The new Minnow (Jan 1, 2027, afternoon), newest
+## The button houses (Jan 1, 2027, 3:30 pm), newest
+A test page, nothing in the game. docs/BUTTONHOUSES.md.
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **A square with fifteen houses, every one mixed by the game.** Buttons below: in a row, one by one, mix new ones, day and night | https://mordis524-ctrl.github.io/tidefall/button-houses-test.html | 1. Is this the village you two had in mind? 2. Are the colors right, or too many? 3. Three floors high, yes or no? 4. What FPS does it show at the top right? | 9 | |
+
+## The new Minnow (Jan 1, 2027, afternoon)
 Off for everybody until his yes, his word. Only this link has her. docs/MINNOW.md.
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|

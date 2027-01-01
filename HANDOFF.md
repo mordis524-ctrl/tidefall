@@ -2,6 +2,14 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2027-01-01 (3:30 pm) - Claude (Opus 5.6): the button houses, mixed by the game, a test page only
+- **The owner, 2:41 pm:** go (mend, make light, colors without Santa hats, mixer, walls, glowing windows, one test page).
+- **New:** button-houses-test.html, js/packs/buttonHouses.js + buttonHousePage.js, js/data/buttonHouses.js, tools/atelier/packs/buttonhouses.py + .mjs, tools/open/buttonHouses.mjs, docs/BUTTONHOUSES.md. Three files in assets/models/packs/village/. Nothing in the game was changed.
+- **Originals:** branch `originals`, buttonisland/houses/.
+- **Checked by script:** 600 mixed houses (door below, no Santa hat, no twins next door), walls from every side, a minute of villagers walking, pictures by day, at night, near, far and from behind. **Not checked:** a person, a hero running into the walls, real FPS.
+- **Weak:** nobody can go in, the widest house is 5.9 m.
+- **Next:** his answers (top of docs/TEST_LINKS.md). Then the ground, paths and trees of the island from ChatGPT, in small jobs.
+
 ## 2027-01-01 (afternoon) - Claude (Opus 5.6): the new Minnow, on main, OFF (`newMinnow`)
 - **The owner, 12:58 pm:** go for the plan: rig her in Blender, how she moves matters most, switched off until he says yes, old Minnow stays, no scenes.
 - **New:** assets/models/minnow2.glb, js/looks/minnowBody.js, longCloth.js (long skirt, hair, bow), face.js (blinks, looks, talks), their numbers in js/data/, tools/blender-heroes/minnow/, rig/minnow.py, docs/MINNOW.md.
@@ -283,11 +291,3 @@
 - **My score:** the tree 9, the stand-in symbols 7.5.
 - **Next:** his third test (docs/TEST_LINKS.md, top).
 
-## 2026-12-30 (night) - Claude (Opus 5.6): Tess's sword, on main, OFF (`tessSword`)
-- **New:** his sword breaks on the last blow on the beach, only fists (three real punches, 1 damage, no skills, no other weapon) until Tess shapes a new one that night. Quiet supper, the ore, a violet sword, a chain on the Keep's door that only it cuts, Hank in his cell. docs/EVERSHORE.md "Tess's sword".
-- **Without the switch nothing changed** for players. Shared files touched in one or two places: combat.js, heroMoves.js, start.js, rarities.js, townCalm.js, bagUi.js, tradeRules.js, openCamera/fight.js, body.js, hands.js, town.js.
-- **His answers, Dec 30, 9:45 pm:** no skills and no other weapon before hers; the fist rumor is for before launch, not the demo.
-- **Checked by script:** the whole demo from New Hero to the thank-you, with the switch; without it up to the Keep. Three punches = 3 damage. Built too late on the beach: 0. No errors.
-- **Not checked:** a person, a real controller, real FPS, the sounds by ear.
-- **Scores (Claude alone, from still pictures):** 8.8, the punches 8.8, the chain 9.
-- **Next:** his yes to the lines and his test (docs/TEST_LINKS.md, top). Then the switch goes on in the demo (`ASKED`, js/data/evershore.js). After that, in a new chat: the party after the rescue, and Tess leaving.
