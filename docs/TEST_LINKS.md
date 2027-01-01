@@ -7,7 +7,7 @@ The live game asks for the password first.
 A test page of its own, he is not in the game. The old body is on the same page.
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|
-| **The new Glassmaw with all nine moves** | https://mordis524-ctrl.github.io/tidefall/glassmaw-test.html | 1. Do the crystals make him pop, or are they too clear or too dark? 2. Is the mouth right when he roars? 3. Which move needs work? 4. Size: normal or much bigger? | 9.3 from still pictures | Dec 31, 9:57 pm: a tooth stretched with the jaw, and he wanted the old body's see-through crystals with the things stuck inside. Both done |
+| **The new Glassmaw with all nine moves** | https://mordis524-ctrl.github.io/tidefall/glassmaw-test.html | 1. Do the crystals make him pop, or are they too clear or too dark? 2. Is the mouth right when he roars? 3. Which move needs work? 4. Size: normal or much bigger? | 9.3 from still pictures | Dec 31, 9:57 pm: a tooth stretched with the jaw, and he wanted the old body's see-through crystals with the things stuck inside. Both done. **10:24 pm: "Nope, he's perfect and locked in." A boss of the fire island, not the end boss** |
 | **New and old side by side** | https://mordis524-ctrl.github.io/tidefall/glassmaw-test.html?body=both&place=day | Is he clearly better? | | |
 
 ## Nothing on the screen in a boss's scenes (Dec 31, 9 pm)
