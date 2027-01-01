@@ -16,3 +16,11 @@ export const LOOK = {
   sun: { color: '#fff0d4', strength: 2.9, softness: 2.0 }, fill: { sky: '#d4e6ff', ground: '#c0a8b4', strength: 1.15, bounce: '#ffe2c0', intensity: .3 },
   grade: { shadows: '#5a58a8', highlights: '#fff2d4', saturation: 1.08, contrast: 1.05 },
 };
+// soft cloud shadows that wander over the land, and cool and warm patches in the lawn. Same names as js/land/bloom/shade.js, for the grass
+export const CLOUDS = `float tfCloud(vec2 p){ vec2 q=p+vec2(shT*1.3,shT*.5); q+=20.*vec2(sin(q.y*.015+1.),sin(q.x*.012+2.)); float s=sin(q.x*.019+.6)*sin(q.y*.023+1.9)+.45*sin(q.x*.043+q.y*.031)*sin(q.y*.052-q.x*.015); return smoothstep(.16,.50,s); }`;
+export const SHADE = `
+uniform float shT,shK[14]; uniform vec4 shP[14]; uniform vec3 shL; uniform float shY,shD;
+const vec3 tfAir=vec3(.50,.60,.92); float tfDeep(float y){ return 0.; } float tfGloom(vec3 p){ return 0.; }
+${CLOUDS}
+vec3 tfShade(vec3 at){ vec2 p=at.xz; float m=sin(p.x*.083+1.9*sin(p.y*.041+1.))*sin(p.y*.097+1.7*sin(p.x*.037+2.))+.45*sin(p.x*.23+p.y*.11+2.*sin(p.y*.13))*sin(p.y*.26-p.x*.07); vec3 lawn=mix(vec3(.84,.94,.96),vec3(1.10,1.04,.90),smoothstep(-.65,.65,m)); return lawn*mix(vec3(1.03,1.02,.98),vec3(.60,.70,.94),.75*tfCloud(p)); }
+`;

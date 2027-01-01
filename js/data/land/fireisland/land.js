@@ -3,10 +3,10 @@ import * as T from './shape.js';
 import * as F from './foot.js';
 import { solidsOfTop, solidsOfFoot } from './things.js';
 import { PAINTS, SKINS } from '../northland/colors.js';
-import { LOOK } from './colors.js';
+import { LOOK, SHADE } from './colors.js';
 const ring = (at, r, n = 24) => Array.from({ length: n }, (_, i) => [at[0] + Math.sin(i / n * 6.2832) * r, at[1] + Math.cos(i / n * 6.2832) * r]), all = [[-900, -900], [900, -900], [900, 900], [-900, 900]], down = deg => T.DOWN.spot(deg * Math.PI / 180);
 const common = { step: .5, lattice: 1.25, sea: -6, water: -.75, moon: [-.46, .74, .50], farFog: LOOK.fog.density, outline: null, stream: [], pond: null, basins: [], terraces: [], stairs: [], bridges: [], plots: [], plants: [], secrets: [], overlooks: [], camps: [], bosses: [], finds: [], rides: [], houses: [], forbidden: [], roads: [], ramps: [],
-  campRules: { place: 58, remove: 74, leash: 27, again: 260, below: 9, loot: { gold: [1, 2], stones: 0, potions: 0 } }, paints: PAINTS, skins: SKINS, shade: '#4a3a6c', curb: '#ffe0b0', sand: ['#fff3d2', '#f4e2bb', '#d8c39a', '#6cc8c0'], blooms: ['#fff6dc'], lampColor: '#ffe0a0', walls: { tint: [1, 1, 1] }, look: LOOK, paintAt: () => 'sand' };
+  campRules: { place: 58, remove: 74, leash: 27, again: 260, below: 9, loot: { gold: [1, 2], stones: 0, potions: 0 } }, paints: PAINTS, skins: SKINS, shade: '#4a3a6c', curb: '#ffe0b0', sand: ['#fff3d2', '#f4e2bb', '#d8c39a', '#6cc8c0'], blooms: ['#fff6dc'], lampColor: '#ffe0a0', walls: { tint: [1, 1, 1] }, look: LOOK, shadeGLSL: SHADE, paintAt: () => 'sand' };
 export const FIREISLAND = { ...common,
   id: 'fireIsland', name: 'The Fire Island', start: [0, 300], bounds: [-345, -345, 345, 345], mapSize: 345, wild: T.ground, coast: T.COAST, tunnels: T.TUNNELS, bossGround: T.HOLE.at, solids: solidsOfTop(T.ground),
   spots: [          // `&spot=<id>` starts there. at = x, z, look = degrees from north, under = on the floor below

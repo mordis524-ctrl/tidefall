@@ -24,6 +24,7 @@ export const onArm = (x, z) => { const dx = x - HOLE.at[0], dz = z - HOLE.at[1],
 // ---------- the river of lava: x, z, height of its surface ----------
 export const RIVER = { w: 9.5, pts: [[224, -196, 276], [214, -172, 272.5], [196, -150, 268], [194, -124, 264.5], [208, -98, 261.5], [212, -72, 258.5], [200, -46, 255.5], [186, -22, 252.6], [176, -4, 250.6], [160, 4, 249.4], [143, 4, 249]] };
 export const SPRING = { at: [226, -200], r: 12, y: 276.3 };
+export const LAKE = { at: [47, 3.5], r: 15, y: 16.18 };          // where it all runs to, in the floor of the hole. It turns slowly and goes down in its middle
 export const FALL = { deg: 90, r: 127 };
 // ---------- places ----------
 export const TOWN = { at: [0, 214], r: 47, h: TOP };                       // Volcano's Way (working name)
@@ -96,7 +97,7 @@ export function ground(x, z, built = true) {          // built = with the planks
   // the rock inside the wave
   { const d = Math.hypot((x - GLASS.at[0]) / 1.0, (z - GLASS.at[1]) / 1.32) + 2.4 * (noise(x / 7, z / 7) - .5); if (d < GLASS.r + 10) { h = mix(h, 316 - .14 * d * d * .1, ease(GLASS.r + 5, GLASS.r - 4, d)); } }
   for (const p of POOLS) { const d = Math.hypot(x - p.x, z - p.z) + .7 * Math.sin(Math.atan2(x - p.x, z - p.z) * 3 + p.x); if (d < p.r + 5) { h = mix(p.y + .28, h, ease(p.r + .8, p.r + 5, d)); h = mix(p.y - 1.15, h, ease(p.r - 3.6, p.r + .5, d)); } }
-  { const d = Math.hypot(x - DRAIN.x, z - DRAIN.z); if (d < DRAIN.r + 6) { h = mix(DRAIN.y + .4, h, ease(DRAIN.r + 1, DRAIN.r + 6, d)); const east = (x - DRAIN.x) / Math.max(1, d); h = mix(DRAIN.y - DRAIN.deep, h, ease(DRAIN.r - 8.2 + 5 * 0, DRAIN.r + .6 - (east > .93 ? 0 : 0), d)); } }
+  { const d = Math.hypot(x - DRAIN.x, z - DRAIN.z); if (d < DRAIN.r + 6) { h = mix(DRAIN.y + .4, h, ease(DRAIN.r + 1, DRAIN.r + 6, d)); h = mix(DRAIN.y - DRAIN.deep, h, Math.min(1, Math.max(0, (d - 2.4) / (DRAIN.r - 1.6)))); } }
   const k = riverAt(x, z); if (k && k.d < 9) { h = mix(k.y + .75, h, ease(.6, 9, k.d)); h = mix(k.y - .55, h, ease(-1.3, .9, k.d)); }
   { const d = Math.hypot(x - SPRING.at[0], z - SPRING.at[1]); if (d < SPRING.r + 9) { const open = k ? ease(7, 1, k.d) : 0; h = mix(mix(SPRING.y + 2.4, k ? k.y + .6 : 0, open), h, ease(SPRING.r + 1.5, SPRING.r + 9, d)); h = mix(SPRING.y - .6, h, ease(SPRING.r - 2.4, SPRING.r + .2, d)); } }
   let best = null, sum = 0, w = 0; for (let i = 0; i < WAYS.length; i++) { const b = BOXES[i]; if (x < b[0] || x > b[2] || z < b[1] || z > b[3]) continue; const r = WAYS[i]; if (!built && r.id === 'bridge') continue; const t = toPath(r.pts, x, z), s = 1 - ease(r.w / 2, r.w / 2 + (r.soft ?? 4.5), t[0]); if (s > 0) { sum += s * s * t[1]; w += s * s; best = Math.max(best || 0, s); } } if (w) h = mix(h, sum / w, best);
@@ -104,11 +105,11 @@ export function ground(x, z, built = true) {          // built = with the planks
 }
 // what the ground is, for its colors and for what grows: sand, grass, glass (black), crust (pale, hot), path
 export function kindAt(x, z) {
-  if (inHole(x, z) > -1) return 'hole'; const n = noise(x / 19 + 4, z / 19), m = noise(x / 6.5, z / 6.5 + 3), v = n + .35 * (m - .5);
+  if (inHole(x, z) > -1) return 'hole'; const n = .7 * noise(x / 52 + 4, z / 52) + .3 * noise(x / 23, z / 23 + 8), m = noise(x / 6.5, z / 6.5 + 3), v = n + .16 * (m - .5);
   if (Math.hypot((x + 212) / 62, (z - 14) / 58) < 1.02) return 'crust';
   if (Math.hypot(x - GLASS.at[0], (z - GLASS.at[1]) / 1.32) < GLASS.r + 7) return 'glass';
   const k = riverAt(x, z); if (k && k.d < 3.2 + 3 * m) return 'glass'; const q = -inHole(x, z); if (q < 7 + 6 * n) return 'sand';
-  const hot = ease(80, 30, Math.hypot(x - 196, z - 122)) + ease(60, 10, Math.hypot(x - 226, z + 200)); return v > .44 + .3 * hot ? 'grass' : 'sand';
+  const hot = ease(80, 30, Math.hypot(x - 196, z - 122)) + ease(60, 10, Math.hypot(x - 226, z + 200)); return v > .43 + .3 * hot ? 'grass' : 'sand';
 }
 export const COAST = Array.from({ length: 180 }, (_, i) => { const a = i / 180 * TAU; return [Math.sin(a) * rimAt(a), Math.cos(a) * rimAt(a)]; });
 export const AREA = (() => { let s = 0; for (let i = 0; i < 2000; i++) s += rimAt(i / 2000 * TAU) ** 2 / 2 * TAU / 2000; return s; })();

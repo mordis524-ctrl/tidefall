@@ -60,6 +60,7 @@ export const NEW = {
   tavernRoom: false,    // Also the camera inside houses (js/house/) and no weapons in towns and houses (js/places/calm.js), both waiting for the owner. FURNITURE: the furniture kit (ChatGPT's sculpt, js/data/furniture.js) in a test tavern with a store and a guest room on the meadow of the new Bellwake (js/data/land/newvale/tavernRoom.js). Not in nearAll. Turns on newBellwake. Try: ?play&zone=newBellwake&lvl=10&new=nearAll,tavernRoom&spot=tavern&noarrival
   townCalm: false,      // TOWNCALM: no weapons and no blows in towns and houses (js/places/calm.js). Comes on with tavernRoom and hoist. Waits for the owner
   hoistPieces: false,   // PIECES: the owner's eight small pieces in Hoist (ChatGPT's sculpts): big wheel, rope baskets, three stalls, flower tubs (js/data/land/hoist/pieces.js, docs/HOIST.md). On in the demo (IN in js/data/evershore.js). Off = the stand-ins. Try: ?play&zone=hoist&lvl=6&new=nearAll,packHits,lowBlade,hoist,hoistPieces&noarrival&fps
+  fireIsland: false,    // FIREISLAND: the fire island, two zones made for the camera behind the hero: fireFoot (the landing and the pillar) and fireIsland (the land on top, the reverse volcano). js/data/land/fireisland/, js/land/fireisland/, docs/FIREISLAND.md. Test: ?play&zone=fireFoot&lvl=1&new=fireIsland,nearAll,packHits,lowBlade
   homeIsland: false,    // HOMEISLAND: Nolan's island with the broken lighthouse, a zone of its own made for the camera behind the hero (js/data/land/northland/, js/land/northland/, docs/NORTHLAND.md). Not in nearAll. Live by its own address, ?play&zone=homeIsland&lvl=1 (below); false here keeps every other land as it is
   islandBeauty: true,    // ISLANDBEAUTY: step 2 of Nolan's island: grass, a river of white flowers along the old stones, blossoms on the cliffs, his camp, shells and washed up things, gulls (js/data/land/northland/flora.js, camp.js, js/land/northland/camp.js). Only on that island. On since Dec 30, 0:47 am, his yes. Before: ?play&zone=homeIsland&lvl=1&old=islandBeauty
   homeStart: false,     // HOMESTART: the demo begins on Nolan's island, and a stand-in boat on its big beach takes him to Halfstorm's pier (HOME in js/data/evershore.js, js/evershore/home.js). Only with evershore. On in the demo since Dec 30 (ASKED there). Without it: &old=homeStart
@@ -222,6 +223,7 @@ export const NEW = {
   if (!NEW.hoist || P.has('coop')) NEW.tessSword = false;   // TESSSWORD
   if (NEW.hoist) NEW.newBellwake = true;   // HOIST: its quests lead out to the mill, the forest and the castle road
   if (NEW.keepDress || NEW.keepCrew) NEW.newKeep = true;   // KEEPDRESS (stands before the line that decides about newKeep)
+  if (NEW.fireIsland) NEW.openCamera = NEW.nearBloom = true;   // FIREISLAND
   if (NEW.homeIsland) NEW.openCamera = NEW.nearBloom = true;   // HOMEISLAND
   if (NEW.softCliffs) NEW.nearBloom = true;   // SOFTCLIFFS
   if (NEW.newBellwake) NEW.valeLife = NEW.openCamera = NEW.nearBloom = true;   // NEWVALE: made for the camera behind the hero, and with the finer grass, flowers and stone

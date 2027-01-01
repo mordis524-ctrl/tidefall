@@ -156,7 +156,7 @@ function loadModel(key,def){
   },undefined,err=>{def.failed=true;console.warn('Model failed, using fallback shape:',def.url);});}
 // SPEED: the Dandledown has creatures of its own and no townspeople, so of the bodies every land used to fetch it needs one: the sailor (the Ghost Shipmate of a soul).
 // The hero's own body is asked for by js/heroModel.js. Another land may only join after a look at who calls spawnModel there without asking first (Redmoon's people do).
-const LEAN=new URLSearchParams(typeof location==='undefined'?'':location.search).get('zone')?.match(/^(bloomland|newBellwake|hoist|homeIsland)$/)?new Set(['sailor']):null;
+const LEAN=new URLSearchParams(typeof location==='undefined'?'':location.search).get('zone')?.match(/^(bloomland|newBellwake|hoist|homeIsland|fireIsland|fireFoot)$/)?new Set(['sailor']):null;
 for(const key in MODELS)if(!ON_DEMAND.has(key)&&(!LEAN||LEAN.has(key)))needModel(key);
 // Rigs made in different places can rest their bones at different angles. Apply each rotation relative to the
 // bone's resting angle (target rest * inverse(source rest) * key), so a clip from one rig plays upright on another.
