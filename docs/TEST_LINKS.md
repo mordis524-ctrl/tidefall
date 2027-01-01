@@ -3,7 +3,14 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 
 The live game asks for the password first.
 
-## Nothing on the screen in a boss's scenes (Dec 31, 9 pm), newest
+## Glassmaw's new body from Meshy (Dec 31, 9:50 pm), newest
+A test page of its own, he is not in the game. The old body is on the same page.
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **The new Glassmaw with all nine moves** | https://mordis524-ctrl.github.io/tidefall/glassmaw-test.html | 1. Does he look like your picture? 2. Which move needs work? 3. Size: normal or much bigger? | 9 from still pictures | |
+| **New and old side by side** | https://mordis524-ctrl.github.io/tidefall/glassmaw-test.html?body=both&place=day | Is he clearly better? | | |
+
+## Nothing on the screen in a boss's scenes (Dec 31, 9 pm)
 Live in the game and the demo. His words, 8:37 pm: "when you go to the boss death scene, the golden circles of your abilities stayed on screen."
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|

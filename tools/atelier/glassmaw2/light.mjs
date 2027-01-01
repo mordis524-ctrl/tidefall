@@ -1,0 +1,8 @@
+// node light.mjs raw.glb out.glb : pictures as webp, keys that change nothing dropped, numbers stored smaller. Run it where @gltf-transform (core, extensions, functions 4) and sharp are installed
+import { createRequire } from 'module'; import { pathToFileURL } from 'url'; const r = createRequire(process.cwd() + '/npm/'), im = n => import(pathToFileURL(r.resolve(n)));
+const { NodeIO, PropertyType } = await im('@gltf-transform/core'), { ALL_EXTENSIONS } = await im('@gltf-transform/extensions'), { resample, quantize, dedup, prune, textureCompress } = await im('@gltf-transform/functions'), sharp = r('sharp');
+const io = new NodeIO().registerExtensions(ALL_EXTENSIONS), d = await io.read(process.argv[2]), web = (slots, size, quality) => textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [size, size], quality, slots });
+await d.transform(dedup(), web(/baseColor/, 2048, 86), web(/normal/, 2048, 84), web(/emissive/, 1024, 88), web(/metallic|occlusion/, 1024, 80), resample({ tolerance: 2e-4 }), quantize({ quantizePosition: 14, quantizeNormal: 10, quantizeTexcoord: 14, quantizeWeight: 8 }), prune({ keepAttributes: false, keepLeaves: true, keepSolidTextures: true }));
+for (const a of d.getRoot().listAnimations()) for (const c of a.listChannels()) if (c.getTargetPath() === 'rotation') { const o = c.getSampler().getOutput(); if (o.getComponentType() === 5126) o.setArray(Int16Array.from(o.getArray(), x => Math.round(Math.max(-1, Math.min(1, x)) * 32767))).setNormalized(true); }
+for (const m of d.getRoot().listMaterials()) console.log(m.getName(), m.getAlphaMode(), m.getDoubleSided(), m.getEmissiveFactor(), !!m.getNormalTexture());
+await io.write(process.argv[3], d);
