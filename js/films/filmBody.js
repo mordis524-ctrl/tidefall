@@ -6,8 +6,9 @@ import * as THREE from 'three';
 import { spawnModel } from '../models.js';
 import { faceReady, filmFace } from './filmFace.js';
 import { FACE } from '../data/films/nolanFace.js';
+import { NEW } from '../data/newLooks.js';
 
-const FACES = { heroNolan: FACE }, clips = new Map(), LOOK = ['x', 'y', 'lid', 'low', 'open', 'smile', 'brow', 'frown', 'round'], a = new THREE.Quaternion(), b = new THREE.Quaternion();
+const FACES = NEW.newNolan ? {} : { heroNolan: FACE }, clips = new Map(), LOOK = ['x', 'y', 'lid', 'low', 'open', 'smile', 'brow', 'frown', 'round'], a = new THREE.Quaternion(), b = new THREE.Quaternion();
 const raw = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)).buffer;
 function load(name) { if (!clips.has(name)) { const e = { clip: null }; clips.set(name, e); fetch(new URL(`../../assets/films/${name}.json`, import.meta.url)).then(r => { if (!r.ok) throw Error(r.status); return r.json(); }).then(j => { e.clip = { ...j, q: new Int16Array(raw(j.q)), hips: new Float32Array(raw(j.hips)), face: new Float32Array(raw(j.face)), things: Object.fromEntries(Object.entries(j.things || {}).map(([k, v]) => [k, new Float32Array(raw(v))])) }; }).catch(x => console.warn('film', name, x.message)); } return clips.get(name).clip; }
 export function createFilmBody({ player, heroModel }) {

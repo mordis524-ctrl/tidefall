@@ -1,4 +1,23 @@
 # Nolan, the main hero (switch `nolan`, off)
+## The new Nolan (Jan 1, 2027, switch `newNolan`, off)
+The owner's newest Meshy model ("Young Adventurer in Blue Vest"). `&new=newNolan` turns it on, with `nolan` and `castLook`. The old Nolan below stays as he is until the owner says yes.
+
+| What | Where |
+|---|---|
+| Untouched model, locked in | branch `originals`, heroes/nolan/nolan_meshy_locked.glb |
+| Blender pieces and scripts, and how to run them | branch `originals`, heroes/nolan/part2/ (README.md). Built again from scratch: same mesh, same paint |
+| Skeleton, skin, maps | `tools/blender-heroes/rig/nolan2.py <part2 folder>`, then `twohands.py heroNolan2`, `dualwield_moves.py`, `stances.py`, `runs.py` |
+| Game files | assets/models/hero_nolan2.glb (2.2 MB, about 30,600 triangles, 1.83 m) with .dye and .hair maps, twohands/heroNolan2.glb, dual/heroNolan2.glb |
+| Hair and collar | `FLOW.nolan2` in js/data/heroFlow.js |
+| Sword grip | `CLOSE` in js/data/swordHold.js |
+
+- **Done in Blender:** cream streak all the way back (5 raised strands), low knot behind the neck, navy outside of the collar with gold lining, warmer skin, boot shine spots gone, fingers apart and rigged, empty lantern spot kept. No stretching of face or body. No Meshy credits.
+- **Score beside Nell in Hoist:** front 9, sides 9, behind 9 from the playing camera and **about 8 close up**: the streak reads like a ribbon there and the bun looks flat (two tries made). Idea for the next try: copy the sculpted front lock and lay it back over the head and around the bun.
+- **Moves (nolan-check, Hook and Claymore):** knot at most 2.2 cm in the collar (E), hair 0.8, face 0.3.
+- **Not done:** his painted film face (js/films/filmBody.js) is for the old head, so with `newNolan` films show him without it. Redo with tools/films/face.py before `threeDays` goes on with him.
+- **Not checked:** a person, a controller, real FPS, two players.
+
+## The Nolan in the game today (switch `nolan`)
 His look is locked in by the owner (branch `originals`, heroes/nolan/, JOB.md). With the switch he stands in the Warrior's place, with the Warrior's moves, weapons and numbers.
 
 | What | Where |

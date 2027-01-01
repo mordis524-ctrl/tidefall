@@ -3,7 +3,13 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 
 The live game asks for the password first.
 
-## One big test of the demo (Jan 1, 2027, 11:29 am), newest
+## The new Nolan (Jan 1, 2027, 12:40 pm), newest
+Off for everybody until his yes. With `new=newNolan` only this link has him.
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **The whole demo with the new Nolan** | https://mordis524-ctrl.github.io/tidefall/?evershore&new=newNolan&fps | 1. Does he fit beside Nell? 2. Is the back of his head good enough? 3. Anything go through him? | Front 9, sides 9, behind 9 while playing, 8 close up | |
+
+## One big test of the demo (Jan 1, 2027, 11:29 am)
 On for everybody by his word: `bossSigns`, `quietFoes`, `blueSpark`, `newChests`. The links further down that add them still work.
 | What | Link | His notes |
 |---|---|---|

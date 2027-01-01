@@ -26,4 +26,10 @@ export const FLOW = {
     // the tall collar leans as far as his head leans against his chest (times `lean`) and turns along by this share of the head's turn, so his head and the knot never go through it
     collar: { lean: 1.12, turn: .35 },
   },
+  // THE NEW NOLAN (switch `newNolan`): the knot, the right lock, the cream lock, the curl on his forehead
+  nolan2: {
+    panels: [], pull: [24, 17], drag: 9, fast: 2.2, soft: 24, calm: .05, weight: 0, follow: .86, turn: .55, share: 0, most: [0, 0], legs: { thigh: .1, knee: .1, shin: .1 }, air: 0,
+    hair: { pull: 46, drag: 7, most: 9, follow: .92, turn: .70, each: [{ pull: 44, most: 10 }, { pull: 46, most: 8, inward: 4 }, { pull: 46, most: 8, inward: 4 }, { pull: 52, most: 8, inward: 3 }] },
+    collar: { lean: 1.12, turn: .35 },
+  },
 };

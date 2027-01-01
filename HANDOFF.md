@@ -2,6 +2,13 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2027-01-01 (12:40 pm) - Claude: the new Nolan, on main, OFF (`newNolan`)
+- **New:** the owner's newest Meshy model, mended in Blender and rigged with fingers, 1.83 m, own files (`hero_nolan2`). Old Nolan and the demo unchanged. docs/NOLAN.md (top), build pieces on `originals` heroes/nolan/part2/.
+- **His test:** `?evershore&new=newNolan&fps`. **On his yes:** switch on in game and demo (`ASKED`).
+- **Needs owner review:** behind is 9 from the playing camera, about 8 close up (streak like a ribbon, flat bun). Two tries made.
+- **Not done:** film face for the new head (only matters for `threeDays`).
+- **Checked by script:** moves (nothing worth naming through him), built.mjs same as main (3, in the Bag), ad blockers fine, demo loads him. **Not checked:** a person, a controller, real FPS.
+
 ## 2027-01-01 (11:40 am) - Claude (Sonnet 5.6): bossSigns, quietFoes, blueSpark, newChests ON (game and demo)
 - **The owner, 11:29 am:** turn all of it on and test it as one big demo, notes come from there. This is not yet a yes that any of it is finished.
 - **Off again:** `&old=bossSigns,quietFoes,blueSpark,newChests`.

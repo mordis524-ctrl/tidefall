@@ -12,6 +12,11 @@ export const CLOSE = {
     Left: { at: [-.021, .0704, .0311], lean: 20, r: .0145, fist: { Thumb: [-9, 32.3, 13.7], Index: [5.8, 82.1, 55.7], Middle: [41.9, 78.7, 33.7], Ring: [65.5, 50.9, 45.8], Pinky: [81.8, 45.8, 35.4], thumbSpread: -22.9 } },
   },
 };
+// THE NEW NOLAN (switch `newNolan`): his fingers are longer in the palm and slimmer, his own row in the old one's place
+if (NEW.newNolan) CLOSE.heroNolan = {
+  Right: { at: [.0204, .0847, .0278], lean: 20, r: .0145, fist: { Thumb: [0, 35.6, 45], Index: [0, 63.3, 39.2], Middle: [23.7, 47.6, 29.5], Ring: [37.7, 38.5, 23.9], Pinky: [49.5, 29.1, 18], thumbSpread: 11.5 } },
+  Left: { at: [-.0193, .0845, .0258], lean: 20, r: .0145, fist: { Thumb: [-19.8, 45, 0], Index: [0, 67, 41.6], Middle: [20.2, 49.1, 30.4], Ring: [37.6, 42, 26], Pinky: [54.7, 31.4, 19.5], thumbSpread: -21.4 } },
+};
 // the closed grip of a body for a gear type, or null: the old way
 export const closeGrip = (type, body, side = 'Right') => NEW.swordHold && GRASPED.includes(type) && CLOSE[body]?.[side] || null;
 // how he stands (js/openCamera/ready.js): meters to an enemy before he raises his blade, and until he lowers it again, seconds he stays ready after the last enemy or his last blow, seconds from one stance to the other, and into and out of standing

@@ -1,0 +1,27 @@
+{
+ "model": "hero_nolan2.glb",
+ "size": 1024,
+ "zones": {
+  "main": {
+   "lum": 0.04964,
+   "share": 0.062,
+   "color": "#253f60"
+  },
+  "trim": {
+   "lum": 0.41285,
+   "share": 0.063,
+   "color": "#b9a68f"
+  },
+  "metal": {
+   "lum": 0.23308,
+   "share": 0.005,
+   "color": "#9e7d57"
+  },
+  "lining": {
+   "lum": 0.41753,
+   "share": 0.02,
+   "color": "#caa56d"
+  }
+ },
+ "note": "made by tools/blender-heroes/rig/nolan2.py; red = main, green = trim, blue = metal; the lining is the blue of the .hair.png"
+}

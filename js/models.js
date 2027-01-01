@@ -114,6 +114,7 @@ Object.assign(MODELS,{bossHush:HUSH_MODEL,bossUnfinished:UNFIN_MODEL});
 // (js/game/warmFight.js) asks for everything its zone can spawn while the loading screen is up, spawnModel asks for a missing one.
 const ON_DEMAND=new Set([...(NEW.mage?[]:['heroMage']),'heroRogue','heroRanger','heroStarweaver','heroDawnguard','heroSolar','heroNolan',...Object.keys(NEW_MODELS),'bossTollkeeper','bossVesperlock','captain','iceTroll','forgeTyrant','crimsonCrab','basaltBrute','salamander','lavaBeetle','flameSkull','frostTitan','frostColossus']);
 MODELS.minnow=MINNOW.body;ON_DEMAND.add('minnow');   // OPENING
+if(NEW.newNolan){Object.assign(MODELS.heroNolan,{url:'assets/models/hero_nolan2.glb',height:1.83,flow:'nolan2'});CAST.people.heroNolan={};}   // NEWNOLAN: his paint is Nell's, without the old one's face, head and broader body
 if(NEW.castLook)for(const k in CAST.people){if(NEW.castShow){MODELS['before_'+k]={...MODELS[k]};ON_DEMAND.add('before_'+k);}castDef(MODELS[k],k);}   // CAST LOOK
 ON_DEMAND.add('bossHush');ON_DEMAND.add('bossUnfinished');
 ON_DEMAND.add('bossLighthouseCrab');ON_DEMAND.add('bossOrrenDusk');
