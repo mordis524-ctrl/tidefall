@@ -1,0 +1,194 @@
+"""Many Mixamo motions put onto one of our people, all into one small file of moves (a .glb with bones and clips, no body).
+  python3 tools/films/motions.py <folder with the .fbx files> <body.glb> <out.glb> [clip,clip]
+  python3 tools/films/motions.py assets/films/motions/nell.glb <body.glb> <out.glb>          the same, off Nell, without any .fbx (bodies: motions_bodies.json)
+What each clip needs (loop, trim, pin in place) stands in motions.json beside this file, so a new body needs no new work: run it again with his .glb.
+The .fbx files never go into the repo (Adobe: no raw files handed out). A clip with "from" is read from one of our own moves instead.
+Uses the reader and the body of retarget_mixamo.py. Needs bpy, scipy."""
+import sys, json, struct, re
+from pathlib import Path
+import numpy as np
+from scipy.spatial.transform import Rotation as Q
+HERE = Path(__file__).resolve().parent; REPO = HERE.parents[1]; sys.path.insert(0, str(HERE))
+from retarget_mixamo import read_fbx, Body, arc, unit, frame, soften, soften_turns, hands_out, smooth, sunk
+FPS = 30; FINGERS = ('Thumb', 'Index', 'Middle', 'Ring', 'Pinky'); SIDES = ('Left', 'Right')
+
+def read_own(path, body):
+    """one of our own moves (sit_test.json) as a source: his turns away from his own rest"""
+    m = json.load(open(path)); B = Body(body); step = int(round(m['fps'] / FPS)); pick = np.arange(0, m['frames'], step); short = {v: k for k, v in B.full.items()}
+    rots = {short[n]: Q.from_quat(np.array(v).reshape(-1, 4)[pick]).as_matrix() for n, v in m['bones'].items()}; hp = np.array(m['hips']).reshape(-1, 3)[pick] @ B.above[:3, :3].T + B.above[:3, 3]; W, P = {}, {}
+    for n in B.order:
+        p = B.parent[n]; W[n] = (B.above[:3, :3] if p is None else W[p]) @ rots[n]; P[n] = hp if p is None else P[p] + W[p] @ B.off[n]
+    return {n: W[n] @ B.R[n].T for n in B.names}, P, dict(B.P), FPS, B
+
+def read_moves(path, body):
+    """every clip of a finished file of moves as a source: so a new body needs no .fbx at all"""
+    b = open(path, 'rb').read(); n = struct.unpack_from('<I', b, 12)[0]; j = json.loads(b[20:20 + n]); raw = b[28 + n:]; B = Body(body); short = {v: k for k, v in B.full.items()}; out = {}
+    def get(i):
+        a = j['accessors'][i]; v = j['bufferViews'][a['bufferView']]; w = {'SCALAR': 1, 'VEC3': 3, 'VEC4': 4}[a['type']]; kind = {5126: '<f4', 5122: '<i2'}[a['componentType']]; return np.frombuffer(raw, kind, a['count'] * w, v['byteOffset']).reshape(-1, w).astype(float)
+    for c in j['animations']:
+        q, hp = {}, None
+        for ch in c['channels']:
+            v = get(c['samplers'][ch['sampler']]['output']); name = short[j['nodes'][ch['target']['node']]['name']]
+            if ch['target']['path'] == 'translation': hp = v
+            else: q[name] = Q.from_quat(v).as_matrix()
+        N = len(hp); hp = hp @ B.above[:3, :3].T + B.above[:3, 3]; W, P = {}, {}
+        for n in B.order:
+            p = B.parent[n]; m = np.broadcast_to(q[n], (N, 3, 3)) if n in q else np.broadcast_to(B.R[p].T @ B.R[n], (N, 3, 3)); W[n] = (B.above[:3, :3] if p is None else W[p]) @ m; P[n] = hp if p is None else P[p] + np.einsum('nij,j->ni', W[p], B.off[n])
+        out[c['name']] = ({n: W[n] @ B.R[n].T for n in B.names if not n.startswith('x_')}, P, dict(B.P), FPS, B)
+    return out
+
+def tips(B, s, f):
+    """where the three joints of a finger and its tip are, at rest"""
+    a = [B.P[f'{s}Hand{f}{i}'] for i in (1, 2, 3)]; v = B.V[B.main == f'{s}Hand{f}3']; way = unit(a[2] - a[1]); far = (v - a[2]) @ way
+    return a + [v[far > np.quantile(far, .85)].mean(0) if len(v) > 4 else a[2] + way * .02]
+
+def match(B, rest, src=None):
+    """C: his bones turned to point as the motion's rest pose does"""
+    C = {n: np.eye(3) for n in B.names}; d = lambda P, a, b: P[b] - P[a]
+    for s in SIDES:
+        C[s + 'Arm'] = arc(d(B.P, s + 'Arm', s + 'ForeArm'), d(rest, s + 'Arm', s + 'ForeArm'))
+        fr = lambda P, a, b: frame(d(P, a, b), d(P, s + 'HandIndex1', s + 'HandPinky1'))
+        C[s + 'ForeArm'] = fr(rest, s + 'ForeArm', s + 'Hand') @ fr(B.P, s + 'ForeArm', s + 'Hand').T
+        C[s + 'Hand'] = fr(rest, s + 'Hand', s + 'HandMiddle1') @ fr(B.P, s + 'Hand', s + 'HandMiddle1').T
+        for f in FINGERS:
+            ours = tips(B, s, f); theirs = tips(src, s, f) if src else [rest[f'{s}Hand{f}{i}'] for i in (1, 2, 3, 4)]
+            for i in (1, 2, 3): C[f'{s}Hand{f}{i}'] = arc(C[s + 'Hand'] @ (ours[i] - ours[i - 1]), theirs[i] - theirs[i - 1]) @ C[s + 'Hand']
+        C[s + 'UpLeg'] = arc(d(B.P, s + 'UpLeg', s + 'Leg'), d(rest, s + 'UpLeg', s + 'Leg')); C[s + 'Leg'] = arc(d(B.P, s + 'Leg', s + 'Foot'), d(rest, s + 'Leg', s + 'Foot'))
+        flat = lambda P: d(P, s + 'Foot', s + 'ToeBase') * [1, 0, 1]; C[s + 'Foot'] = C[s + 'ToeBase'] = arc(flat(B.P), flat(rest))
+    return C
+
+def stay(at, fps):
+    """a motion that wanders off comes back to where it began: each foot makes up for it only while it is in the air, so none slides"""
+    N = len(at['Hips']); gone = (at['Hips'][-1] - at['Hips'][0]) * [1, 0, 1]; move = {}
+    for s in SIDES:
+        v = np.linalg.norm(np.gradient(at[s + 'Foot'], axis=0), axis=1) * fps; go = np.clip(v - .12, 0, None); move[s] = -np.cumsum(go)[:, None] / go.sum() * gone
+    mid = soften((move['Left'] + move['Right']) / 2, 4.); mid = mid - mid[0] - (mid[-1] - mid[0] + gone) * np.linspace(0, 1, N)[:, None]
+    out = {}
+    for n, a in at.items(): out[n] = a + (move['Left'] if n in ('LeftFoot', 'LeftToeBase') else move['Right'] if n in ('RightFoot', 'RightToeBase') else mid)
+    return out
+
+def leg_to(B, W, P, s, t, fwd):
+    h, kn, an = P[s + 'UpLeg'], P[s + 'Leg'], P[s + 'Foot']; l1 = np.linalg.norm(B.off[s + 'Leg']); l2 = np.linalg.norm(B.off[s + 'Foot'])
+    D = np.clip(np.linalg.norm(t - h), abs(l1 - l2) + 1e-4, l1 + l2 - 1e-4); e = unit(t - h); pole = (kn - (h + an) / 2) + .02 * fwd; pole = unit(pole - e * (pole @ e))
+    a = (l1 * l1 - l2 * l2 + D * D) / (2 * D); knee = h + e * a + pole * np.sqrt(max(0, l1 * l1 - a * a))
+    W[s + 'UpLeg'] = arc(kn - h, knee - h) @ W[s + 'UpLeg']; W[s + 'Leg'] = arc(an - kn, (h + e * D) - knee) @ W[s + 'Leg']
+
+def close(B, W, k):
+    """fingers less spread than in the recording (k = how much of it stays): spread wide they look cramped on our slimmer hands"""
+    for s in SIDES:
+        P = B.places(W, np.zeros(3)); across = unit(P[s + 'HandIndex1'] - P[s + 'HandPinky1']); mid = unit(P[s + 'HandMiddle2'] - P[s + 'HandMiddle1'])
+        for f in ('Index', 'Ring', 'Pinky'):
+            a = [f'{s}Hand{f}{i}' for i in (1, 2, 3)]; d = unit(P[a[1]] - P[a[0]]); off = (d - mid) @ across; R = arc(d, d - across * off * (1 - k))
+            for n in a: W[n] = R @ W[n]
+
+def put(B, source, opt):
+    turn, at, rest, fps, src = source; N = len(at['Hips']); C = match(B, rest, src)
+    if opt.get('stay'): at = stay(at, fps)
+    leg = lambda P: sum(np.linalg.norm(P['Left' + b] - P['Left' + a]) for a, b in (('UpLeg', 'Leg'), ('Leg', 'Foot')))
+    k = leg(B.P) / leg(rest); wide = abs(B.P['LeftUpLeg'][0]) / abs(rest['LeftUpLeg'][0]); wide = k if opt.get('floor') else wide; scale = np.array([wide, k, k])
+    hips = B.P['Hips'] + (at['Hips'] - rest['Hips']) * k; ankle = {}
+    for s in SIDES: t = at[s + 'Foot'] * scale; t[:, 1] = B.P[s + 'Foot'][1] + (at[s + 'Foot'][:, 1] - rest[s + 'Foot'][1]) * k; ankle[s] = t
+    drop = np.zeros(N)
+    for s in SIDES:          # a leg can't get longer: where a foot is out of reach the hips sink a little, smoothly
+        h = hips + turn['Hips'] @ B.off[s + 'UpLeg']; t = ankle[s]; r = .997 * (np.linalg.norm(B.off[s + 'Leg']) + np.linalg.norm(B.off[s + 'Foot'])); side = np.hypot(h[:, 0] - t[:, 0], h[:, 2] - t[:, 2])
+        if not opt.get('floor'): drop = np.maximum(drop, h[:, 1] - (t[:, 1] + np.sqrt(np.maximum(r * r - side ** 2, 0))))
+    drop = np.array([drop[max(0, i - 2):i + 3].max() for i in range(N)]); hips = hips - soften(drop[:, None], 1.5) * [0, 1, 0]; poses = []
+    for f in range(N):
+        W = {}
+        for n in B.order: p = B.parent[n]; W[n] = turn[n][f] @ C[n] @ B.R[n] if n in turn else W[p] @ B.R[p].T @ B.R[n]
+        close(B, W, opt.get('spread', .45))
+        if not opt.get('lying'):
+            P = B.places(W, hips[f])
+            for s in SIDES: leg_to(B, W, P, s, ankle[s][f], turn['Hips'][f] @ [0, 0, 1.])
+        poses.append((W, hips[f].copy()))
+    if opt.get('hands'): hands_out(B, poses)
+    low = np.array([B.skin(W, B.places(W, h))[:, 1].min() for W, h in poses[::3]]); low = np.interp(np.arange(N), np.arange(0, N, 3), low)
+    if opt.get('floor'):          # knees or back on the floor: nothing sinks in, nothing floats
+        up = soften(-low[:, None], 3.); poses = [(W, h + [0, up[i, 0], 0]) for i, (W, h) in enumerate(poses)]
+    print('   size %.3f, hips lowered %.3f, lowest skin %.3f to %.3f%s' % (k, drop.max(), low.min(), low.max(), ' (corrected)' if opt.get('floor') else '')); return poses
+
+def turned(pose, yaw, shift): R = Q.from_euler('Y', yaw).as_matrix(); W, h = pose; return {n: R @ m for n, m in W.items()}, R @ h + shift
+def between(B, a, b, k, lift=0, lying=False):
+    """a pose on the way from a to b. The feet are led along the floor, lift = how high a foot that changes its place is taken"""
+    la, lb = ({n: (np.eye(3) if B.parent[n] is None else W[B.parent[n]]).T @ W[n] for n in B.names} for W, _ in (a, b)); W = {}; mix = lambda m, n: m @ Q.from_rotvec(k * Q.from_matrix(m.T @ n).as_rotvec()).as_matrix()
+    for n in B.order: m = mix(la[n], lb[n]); W[n] = m if B.parent[n] is None else W[B.parent[n]] @ m
+    h = a[1] + (b[1] - a[1]) * k
+    if lying: return W, h
+    A, Z, P = B.places(*a), B.places(*b), B.places(W, h)
+    for s in SIDES:
+        f = s + 'Foot'; far = max(.7, min(1, np.linalg.norm((Z[f] - A[f])[[0, 2]]) / .3)); leg_to(B, W, P, s, A[f] + (Z[f] - A[f]) * k + np.array([0, lift * far * np.sin(np.pi * k), 0]), W['Hips'] @ [0, 0, 1.])
+        for n in (f, s + 'ToeBase'): W[n] = mix(a[0][n], b[0][n])
+    return W, h
+def join(B, clips, name, opt):
+    """a clip that ends as another one begins ("into"), or begins in the middle of one ("outof": [clip, second]): laid on its spot, with a soft bridge. So nobody has to move her between them"""
+    J = opt.get('into') or opt.get('outof'); other, hold, sec, at = J['clip'], J.get('hold'), J['seconds'], int(round(J.get('at', 0) * FPS)); mine, goal = clips[name], clips[other][at]; edge = -1 if 'into' in opt else 0
+    yaw = 0.; spot = lambda p: B.places(*p)[hold] if hold else sum(B.places(*p)[s + 'Foot'] for s in SIDES) / 2
+    if J.get('turn'):
+        names = ['Head', 'LeftArm', 'RightArm', 'LeftLeg', 'RightLeg']; A, Z = B.places(*mine[edge]), B.places(*goal); a, z = (np.stack([P[n] - P['Hips'] for n in names]) for P in (A, Z)); yaw = np.arctan2((a[:, 2] * z[:, 0] - a[:, 0] * z[:, 2]).sum(), (a[:, 0] * z[:, 0] + a[:, 2] * z[:, 2]).sum())
+    mine = [turned(p, yaw, 0) for p in mine]; d = (spot(goal) - spot(mine[edge])) * [1, 0, 1]; mine = [(W, h + d) for W, h in mine]; n = int(round(sec * FPS)); ks = [float(smooth(i / n)) for i in range(1, n)]
+    way = [between(B, mine[-1], goal, k, J.get('lift', 0)) for k in ks] + [goal] if edge else [goal] + [between(B, goal, mine[0], k, 0, opt.get('floor')) for k in ks]
+    low = np.array([B.skin(W, B.places(W, h))[:, 1].min() for W, h in way]); print('  ', name, 'joined with', other, 'turned %.0f degrees, lowest skin on the way %.3f' % (np.degrees(yaw), low.min()))
+    if opt.get('floor'): up = soften(-low[:, None], 1.); way = [(W, h + [0, up[i, 0], 0]) for i, (W, h) in enumerate(way)]
+    clips[name] = mine + way if edge else way + mine
+
+def seal(B, clips, info, n=9):
+    """the last few millimeters between two clips, spread over a third of a second"""
+    for name in clips:
+        if info[name].get('loop'):
+            c = clips[name]
+            for i in range(n): c[-1 - i] = between(B, c[0], c[-1 - i], float(smooth(i / n)), 0, True)
+        J = info[name].get('into') or info[name].get('outof')
+        if not J: continue
+        goal = clips[J['clip']][int(round(J.get('at', 0) * FPS))]; c = clips[name]; end = 'into' in info[name]
+        for i in range(n): k = -1 - i if end else i; c[k] = between(B, goal, c[k], float(smooth(i / n)), 0, True)
+
+def write(B, body, clips, out):
+    """bones and clips only, turns as 16 bit, bones that never move as one key"""
+    b = open(body, 'rb').read(); n = struct.unpack_from('<I', b, 12)[0]; src = json.loads(b[20:20 + n]); joints = src['skins'][0]['joints']; up = {c: i for i, x in enumerate(src['nodes']) for c in x.get('children', [])}
+    keep = list(joints); top = up.get(joints[B.names.index('Hips')])
+    while top is not None: keep.insert(0, top); top = up.get(top)
+    num = {o: i for i, o in enumerate(keep)}; nodes = []
+    for o in keep: x = {a: v for a, v in src['nodes'][o].items() if a in ('name', 'translation', 'rotation', 'scale')}; kids = [num[c] for c in src['nodes'][o].get('children', []) if c in num]; nodes.append({**x, **({'children': kids} if kids else {})})
+    bin_ = bytearray(); views, acc = [], []
+    def add(a, comp, kind, norm=False, lim=False):
+        while len(bin_) % 4: bin_.append(0)
+        views.append(dict(buffer=0, byteOffset=len(bin_), byteLength=a.nbytes)); bin_.extend(a.tobytes()); e = dict(bufferView=len(views) - 1, componentType=comp, count=len(a), type=kind)
+        if norm: e['normalized'] = True
+        if lim: e.update(min=[float(a.min())], max=[float(a.max())])
+        acc.append(e); return len(acc) - 1
+    anim = []; hinv = np.linalg.inv(B.above)
+    for name, poses in clips.items():
+        N = len(poses); T = add((np.arange(N) / FPS).astype('<f4'), 5126, 'SCALAR', lim=True); T1 = add(np.zeros(1, '<f4'), 5126, 'SCALAR', lim=True); ch, sm = [], []
+        def track(bone, path, a, t): sm.append(dict(input=t, output=a, interpolation='LINEAR')); ch.append(dict(sampler=len(sm) - 1, target=dict(node=num[joints[B.names.index(bone)]], path=path)))
+        for bn in B.names:
+            if bn.startswith('x_'): continue
+            q = Q.from_matrix([(B.above[:3, :3] if B.parent[bn] is None else W[B.parent[bn]]).T @ W[bn] for W, _ in poses]).as_quat()
+            for i in range(1, N):
+                if q[i] @ q[i - 1] < 0: q[i] = -q[i]
+            still = np.abs(q - q[0]).max() < 6e-4; track(bn, 'rotation', add(np.round((q[:1] if still else q) * 32767).astype('<i2'), 5122, 'VEC4', True), T1 if still else T)
+        h = np.stack([h for _, h in poses]) @ hinv[:3, :3].T + hinv[:3, 3]; track('Hips', 'translation', add(h.astype('<f4'), 5126, 'VEC3'), T); anim.append(dict(name=name, channels=ch, samplers=sm))
+    while len(bin_) % 4: bin_.append(0)
+    roots = [i for i, o in enumerate(keep) if up.get(o) not in num]; j = json.dumps(dict(asset=dict(version='2.0', generator='tidefall motions.py'), scene=0, scenes=[dict(nodes=roots)], nodes=nodes, animations=anim, accessors=acc, bufferViews=views, buffers=[dict(byteLength=len(bin_))]), separators=(',', ':')).encode()
+    j += b' ' * (-len(j) % 4); open(out, 'wb').write(struct.pack('<4sII', b'glTF', 2, 28 + len(j) + len(bin_)) + struct.pack('<I4s', len(j), b'JSON') + j + struct.pack('<I4s', len(bin_), b'BIN\0') + bytes(bin_)); print(out, '%.2f MB' % (Path(out).stat().st_size / 1e6))
+
+def body_of(moves): return REPO / json.load(open(HERE / 'motions_bodies.json'))[Path(moves).stem]
+def main(folder, body, out, only=None):
+    B = Body(body); clips = {}; info = json.load(open(HERE / 'motions.json'))
+    if str(folder).endswith('.glb'):          # from a person who has them already
+        for name, source in read_moves(folder, body_of(folder)).items(): print(name); clips[name] = put(B, source, {**info[name], 'stay': False, 'spread': 1})
+        seal(B, clips, info); write(B, body, clips, out); return B, clips
+    files = {re.sub(r'^[0-9a-f]{8}-', '', f.stem).replace(' ', '_'): f for f in Path(folder).glob('*.fbx')}
+    for name, opt in info.items():
+        if only and name not in only.split(','): continue
+        print(name)
+        if 'from' in opt: source = read_own(REPO / opt['from'], REPO / opt['body'])
+        else: source = (*read_fbx(str(files[opt['file']])), None)
+        turn, at, rest, fps, src = source
+        if 'cut' in opt:
+            a, b = (int(round(x * fps)) for x in opt['cut']); turn = {n: v[a:b + 1] for n, v in turn.items()}; at = {n: v[a:b + 1] for n, v in at.items()}
+        clips[name] = put(B, (turn, at, rest, fps, src), opt)
+    for name in clips:
+        if 'seconds' in (info[name].get('into') or info[name].get('outof') or {}): join(B, clips, name, info[name])
+    seal(B, clips, info); write(B, body, clips, out); return B, clips
+
+if __name__ == '__main__': main(*sys.argv[1:5])

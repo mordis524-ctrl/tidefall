@@ -2,6 +2,15 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2027-01-01 (afternoon) - Claude (Opus 5.6): twelve Mixamo motions on Nell, a test page only
+- **The owner, 12:19 pm:** go, on Nell first because Nolan gets a new model; everyone shall be able to use them.
+- **New:** motions-test.html, js/motionsTest/, tools/films/motions.py (+ two .json), assets/films/motions/nell.glb, docs/MOTIONS.md. Nothing in the game was changed.
+- **For the new Nolan:** the tool takes the motions off Nell's file, no .fbx needed. Steps in docs/MOTIONS.md.
+- **The raw .fbx files are not in the repo and must not be** (Adobe's rule, the repo is public).
+- **Checked by script:** no jumps between clips, standing feet stay put, close pictures of hands, page without errors. **Not checked:** other bodies in pictures, real FPS, inside the game.
+- **Weak:** Nell sleeps with open eyes (no eyelids), a hand in her face in Sleep, the rope's end when she sits.
+- **Next:** his pick, then the new Nolan.
+
 ## 2027-01-01 (12:40 pm) - Claude: the new Nolan, on main, OFF (`newNolan`)
 - **New:** the owner's newest Meshy model, mended in Blender and rigged with fingers, 1.83 m, own files (`hero_nolan2`). Old Nolan and the demo unchanged. docs/NOLAN.md (top), build pieces on `originals` heroes/nolan/part2/.
 - **His test:** `?evershore&new=newNolan&fps`. **On his yes:** switch on in game and demo (`ASKED`).
@@ -283,11 +292,3 @@
 - **Checked:** from all sides beside Nolan, and set up like the boat picture: from the boat it works. No holes, one shared picture. **Not checked:** the game's own light.
 - **Missing:** homes and a dock.
 - **Decided by him:** Claude cleans up and builds the island when its turn comes. **Next:** nothing now. Then: a plan, his go, the Great Wave group first.
-
-## 2026-12-30 (midday) - Claude (Opus 5.6): the soul board, step 1: the look, on a test page only
-- **New:** a page to click through with 1, 3, 12 and 40 souls: flames on black water, the person under it clearer with every memory, threads between partners, a soul joining (a star falls), a memory going in. docs/SOUL_BOARD.md. Folder js/soulBoard/, data js/data/soulBoard.js, pictures from our own models.
-- **Nothing in the game leads to it, nothing in the game was changed.**
-- **My scores:** Nell alone 9, 3 souls 9, 12 and 40 souls 8.8, joining 9, memory 9.
-- **Checked by script:** keyboard and a pretend controller, all moves, prices, no errors. **Not checked:** real FPS, a real controller, the sounds by ear.
-- **Examples, not decided:** partners, fused ultimates, the powers of the Tollkeeper, Mistralune and Orren, what the spots do.
-- **His yes to the look: Dec 30, 3:45 pm.** **Next:** "Next" in docs/SOUL_BOARD.md, in a new chat: four questions, one at a time, colors with a meaning, then step 2 and 3.
