@@ -23,6 +23,7 @@ export const ASKED = { newWendell: true /* Jan 1, 1:48 pm */, openingFilm: true 
   tessSword: true /* Dec 31, 7:25 pm: "Yes, turn it on as is" (docs/EVERSHORE.md "Tess's sword") */,
   memories: true /* Dec 31, 7:30 pm: his go for three in the Keep (docs/MEMORIES.md) */,
   newNolan: true /* Jan 1, 12:58 pm: "Turn Nolan on" */,
+  newMinnow: true /* Jan 1, 2:49 pm: "100% a yes" */,
   threeDays: false /* day one on Nolan's island: waits for his yes. &new=threeDays */ };          // the owner said yes to all of them, Dec 28 to 30
 
 // ---------- Nolan's island comes first (switch `homeStart`, on since Dec 30, off with &old=homeStart; code: js/evershore/home.js) ----------

@@ -1,5 +1,5 @@
-# The new Minnow (switch `newMinnow`, OFF until the owner says yes: his word, Jan 1, 2027)
-Out of his Meshy model (branch `originals`, people/minnow/, JOB.md there). The old Minnow (`assets/models/minnow.glb`) stays as she is without the switch. She isn't in the demo. No story on this page, the repo is public.
+# The new Minnow (switch `newMinnow`, ON since Jan 1, 2027, 3:20 pm, the owner: "100% a yes")
+Out of his Meshy model (branch `originals`, people/minnow/, JOB.md there). The old Minnow (`assets/models/minnow.glb`): `&old=newMinnow`. In the demo she shows up with the three days. No story on this page, the repo is public.
 
 **Look at her:** https://mordis524-ctrl.github.io/tidefall/?play&zone=hoist&lvl=6&new=nearAll,packHits,lowBlade,hoist,hoistPieces,nolan,castLook&minnowShow&noarrival&hour=10&fps
 Between the new Nolan and Nell. Key 9 = next motion (stand, walk, run, talk, wave, sit, sleep), 8 = other colors, 7 = bracelet on and off.

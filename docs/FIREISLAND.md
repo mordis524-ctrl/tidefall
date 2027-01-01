@@ -57,8 +57,8 @@ All numbers: js/data/land/fireisland/shape.js (the top), foot.js (the landing an
 - **The bottom:** "it's going to open up a whole new zone. And then we can create that." Later.
 - "There's a few glitches we'll definitely have to fix." He named only the elevator. Ask him for the others.
 
-**Open, ask him one at a time:** is the feud between the two towns (Claude's reading: yes, with the creatures on the land between them), or two halves of one town? Which two crafts? What other glitches did he see?
-**Claude's suggestion for the crafts, not decided:** glassmakers under the wave, metalsmiths in the first town. Two crafts, two kinds of houses, two kinds of clothes.
+**Open, ask him:** what other glitches did he see?
+**Decided (the owner, Jan 1, 2027, 3:02 pm):** glassmakers under the wave, metalsmiths in the first town, and the two feud. Two crafts, two kinds of houses, two kinds of clothes.
 
 ## Next (Claude's order, he hasn't said go)
 1. **Shape:** harbor around the foot, the elevator, many more caves on the way down, room for creatures between the towns. Then his walk.

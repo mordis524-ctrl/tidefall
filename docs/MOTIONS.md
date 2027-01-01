@@ -3,7 +3,7 @@ A test, nothing of the game uses it yet. Link: https://mordis524-ctrl.github.io/
 
 
 ## The owner's answer (Jan 1, 2027, 12:49 pm)
-"They're not perfect, but they work for what we're going for." Good enough as basic motion for the world. Not yet said: which ones go in where.
+"They're not perfect, but they work for what we're going for." Good enough as basic motion for the world. **3:02 pm: yes, use them for townspeople,** without LookAround, and without the kneel until its clipping is fixed. Nobody has built them in yet.
 - **LookAround: don't use it.** "Like she's holding guns or something. That's really weird." It needs another Mixamo motion with the arms hanging down.
 - **The hands are the worst part, in most of them.** Claude's idea, not decided: throw the recorded fingers away and use hand poses of our own (relaxed, resting on a knee, holding, fist), blended per clip. One fix in tools/films/motions.py, then it is right for everybody.
 - **Clipping when she kneels down,** and in a few other places.

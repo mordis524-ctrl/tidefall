@@ -5,22 +5,18 @@ The owner, Jan 1, 2027: finished things go on right away, he looks at them after
 ## 1. On, he hasn't said anything about it yet
 | What | Look at it | To see how it was before |
 |---|---|---|
-| **Old Wendell's own body**, at the bar in Hoist's tavern (`newWendell`, Jan 1) | https://mordis524-ctrl.github.io/tidefall/?play&zone=hoist&lvl=6&new=nearAll,packHits,lowBlade,hoist,hoistPieces,nolan,castLook&wendellShow&noarrival&hour=10&fps | https://mordis524-ctrl.github.io/tidefall/?evershore&old=newWendell |
-| **Nolan's mended hair**: dye, streak, bun (Jan 1) | https://mordis524-ctrl.github.io/tidefall/?evershore&fps | |
-| **Boss warnings with their own picture** (`bossSigns`, Jan 1) | https://mordis524-ctrl.github.io/tidefall/?evershore&fps | https://mordis524-ctrl.github.io/tidefall/?evershore&old=bossSigns |
-| **No red on the ground for ordinary enemies** (`quietFoes`, Jan 1) | https://mordis524-ctrl.github.io/tidefall/?evershore&fps | https://mordis524-ctrl.github.io/tidefall/?evershore&old=quietFoes |
-| **Blue sparkles instead of the star** (`blueSpark`, Jan 1) | https://mordis524-ctrl.github.io/tidefall/?evershore&fps | https://mordis524-ctrl.github.io/tidefall/?evershore&old=blueSpark |
-| **The three new treasure chests** (`newChests`, Jan 1) | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=6&new=evershore&noarrival&chestShow&spot=chests&fps | https://mordis524-ctrl.github.io/tidefall/?evershore&old=newChests |
+| **The new Minnow in the game** (`newMinnow`, Jan 1, his "100% a yes" after the row in Hoist). She shows up on Nolan's island: day one, still with the old script | https://mordis524-ctrl.github.io/tidefall/?evershore&new=threeDays&fps | https://mordis524-ctrl.github.io/tidefall/?evershore&new=threeDays&old=newMinnow |
+
+**He said yes to these on Jan 1, 3:02 pm, before playing them** (Wendell's body, Nolan's hair, `bossSigns`, `quietFoes`, `blueSpark`, `newChests`): don't ask again, his playtest notes come by themselves. Links: docs/TEST_LINKS.md.
 
 ## 2. Off, and why
 | What | Why |
 |---|---|
-| **The new Minnow** (`newMinnow`, Jan 1) | His word: off until he says yes. She isn't in the demo. https://mordis524-ctrl.github.io/tidefall/?play&zone=hoist&lvl=6&new=nearAll,packHits,lowBlade,hoist,hoistPieces,nolan,castLook&minnowShow&noarrival&hour=10&fps |
 | Day one on Nolan's island (`threeDays`) | His no, Dec 30 and 31. Waits for the new way of telling scenes |
 | The fire island (`fireIsland`) | Liked it, Jan 1. His notes come first, and no way leads there from the demo yet. https://mordis524-ctrl.github.io/tidefall/?play&zone=fireFoot&lvl=1&new=fireIsland,nearAll,packHits,lowBlade&fps |
-| The button villagers | Nobody has built their island yet. https://mordis524-ctrl.github.io/tidefall/button-villagers-test.html |
+| The button villagers | His yes, Jan 1, 3:02 pm. Nobody has built their island yet. https://mordis524-ctrl.github.io/tidefall/button-villagers-test.html |
 | The button houses | Nobody has built their island yet. https://mordis524-ctrl.github.io/tidefall/button-houses-test.html |
-| The twelve Mixamo motions | Only basic motion for him, hands are the weak part. https://mordis524-ctrl.github.io/tidefall/motions-test.html |
+| The twelve Mixamo motions | His yes for townspeople, Jan 1, 3:02 pm, without LookAround and the kneel. Not built into the game yet. https://mordis524-ctrl.github.io/tidefall/motions-test.html |
 | The hero's own boat, the homes street, the test tavern, the boatbuilder's house (`playerBoat`, `villageHomes`, `tavernRoom`, `boatbuilder`) | Test pieces without a place in the demo |
 | New runs for Warrior and Rogue, gems on weapons, rare events, what Tidemarks draw (`heroRuns`, `weaponGems`, `strangeThings`, `markLooks`) | Under 8, or only partly over it, and made for the old version |
 | The butterfly's warnings, peaceful creatures, boss stories, Story difficulty, fire and poison on the hero, Vesperlock's door (`butterflyFriend`, `wanderers`, `bossStories`, `storyMode`, `heroAilments`, `vesperlock`) | Made for the old Bellwake and the high camera. Nobody has looked at them in the demo. Each needs a look and maybe a fix before it can go on |

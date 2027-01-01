@@ -1,5 +1,5 @@
 # The button villagers (Button Island)
-The people of Button Island: a button with yarn arms and legs, knotted eyes, a yarn mouth, knitted boots and often a cape. Sculpted by ChatGPT (Jan 1, 2027; originals: branch `originals`, buttonisland/villagers/), given bones, colors and movement by Claude the same day. **Not in the game.** Waits for the owner's yes, and for Button Island itself.
+The people of Button Island: a button with yarn arms and legs, knotted eyes, a yarn mouth, knitted boots and often a cape. Sculpted by ChatGPT (Jan 1, 2027; originals: branch `originals`, buttonisland/villagers/), given bones, colors and movement by Claude the same day. **Not in the game.** The owner's yes: Jan 1, 2027, 3:02 pm. Waits for Button Island itself.
 
 **Look at them:** button-villagers-test.html (village life with 40, twelve in a row, face to face, Nolan beside them).
 

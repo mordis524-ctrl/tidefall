@@ -13,23 +13,23 @@ A test page, nothing in the game. docs/BUTTONHOUSES.md. Sound on, and one click 
 | **The square, fifteen houses.** Villagers unzip a door, go home and come out again | https://mordis524-ctrl.github.io/tidefall/button-houses-test.html | 1. Is this the village you two had in mind? 2. Are the colors right, or too many? 3. Three floors high, yes or no? 4. What FPS does it show at the top right? | 9 | |
 
 ## The new Minnow (Jan 1, 2027, afternoon)
-Off for everybody until his yes, his word. Only this link has her. docs/MINNOW.md.
+On since Jan 1, 3:20 pm, his word: "she looks great", "100% a yes" (2:49 pm). Before: `&old=newMinnow`. docs/MINNOW.md.
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|
-| **She stands between the new Nolan and Nell in Hoist.** Key 9 = her next motion, 8 = other colors, 7 = bracelet on and off | https://mordis524-ctrl.github.io/tidefall/?play&zone=hoist&lvl=6&new=nearAll,packHits,lowBlade,hoist,hoistPieces,nolan,castLook&minnowShow&noarrival&hour=10&fps | 1. Does she still feel stiff? 2. Is it her face? 3. Do hair and skirt swing too much or too little? 4. Can you see the bracelet well enough? 5. Does she fit beside Nell? | Playing camera 9, face to face 8.5 | |
+| **She stands between the new Nolan and Nell in Hoist.** Key 9 = her next motion, 8 = other colors, 7 = bracelet on and off | https://mordis524-ctrl.github.io/tidefall/?play&zone=hoist&lvl=6&new=nearAll,packHits,lowBlade,hoist,hoistPieces,nolan,castLook&minnowShow&noarrival&hour=10&fps | 1. Does she still feel stiff? 2. Is it her face? 3. Do hair and skirt swing too much or too little? 4. Can you see the bracelet well enough? 5. Does she fit beside Nell? | Playing camera 9, face to face 8.5 | Jan 1, 2:49 pm: "she looks great", "100% a yes" |
 
 ## Old Wendell, his own body (Jan 1, 2027, afternoon), newest
 On for everybody since Jan 1, 1:48 pm, his word (`newWendell`, before: `&old=newWendell`).
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|
-| **Wendell in a row** with Nolan, Nell and two villagers. Key 9 = stand, talk, wave, walk | https://mordis524-ctrl.github.io/tidefall/?play&zone=hoist&lvl=6&new=nearAll,packHits,lowBlade,hoist,hoistPieces,nolan,castLook&wendellShow&noarrival&hour=10&fps | 1. Does he look like he comes from their world? 2. His eyes: still old and kind? 3. Anything go through him while he walks? | 9 from the playing distance, 8.7 face to face | |
+| **Wendell in a row** with Nolan, Nell and two villagers. Key 9 = stand, talk, wave, walk | https://mordis524-ctrl.github.io/tidefall/?play&zone=hoist&lvl=6&new=nearAll,packHits,lowBlade,hoist,hoistPieces,nolan,castLook&wendellShow&noarrival&hour=10&fps | 1. Does he look like he comes from their world? 2. His eyes: still old and kind? 3. Anything go through him while he walks? | 9 from the playing distance, 8.7 face to face | Jan 1, 3:02 pm: yes, it stays (said before playing it) |
 | **The demo with him,** at the bar in Hoist's tavern | https://mordis524-ctrl.github.io/tidefall/?evershore&fps | Does he feel like "the fisherman from the village"? | | |
 
 ## The button villagers (Jan 1, 2027, 1:30 pm), newest
 A test page, nothing in the game. docs/BUTTONFOLK.md.
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|
-| **A village of 40, and every move and face** | https://mordis524-ctrl.github.io/tidefall/button-villagers-test.html | 1. Do you like how they walk? 2. Too many capes, too few, or right? 3. Are the children the right size? 4. Which FPS does it say top right? | 9 | |
+| **A village of 40, and every move and face** | https://mordis524-ctrl.github.io/tidefall/button-villagers-test.html | 1. Do you like how they walk? 2. Too many capes, too few, or right? 3. Are the children the right size? 4. Which FPS does it say top right? | 9 | Jan 1, 3:02 pm: yes, for Button Island |
 
 ## Mixamo motions on Nell (Jan 1, 2027, afternoon)
 A test page, nothing in the game. docs/MOTIONS.md.
@@ -40,7 +40,7 @@ A test page, nothing in the game. docs/MOTIONS.md.
 ## Nolan's hair, mended (Jan 1, 2027, 1:30 pm), newest
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|
-| **New Hero, try hair and streak colors, turn him around** | https://mordis524-ctrl.github.io/tidefall/?evershore&fps | 1. Any spot the dye misses? 2. The streak in back? 3. The bun? | 9, back 8.8 close up | |
+| **New Hero, try hair and streak colors, turn him around** | https://mordis524-ctrl.github.io/tidefall/?evershore&fps | 1. Any spot the dye misses? 2. The streak in back? 3. The bun? | 9, back 8.8 close up | Jan 1, 3:02 pm: yes, it stays (said before playing it) |
 
 ## The new Nolan (Jan 1, 2027, 12:40 pm)
 On for everybody since 12:58 pm by his word. The old one: `&old=newNolan`.
@@ -58,7 +58,7 @@ On for everybody by his word: `bossSigns`, `quietFoes`, `blueSpark`, `newChests`
 Three switches, off for everybody: `bossSigns`, `quietFoes`, `blueSpark`. A yes for one of them = a line in `ASKED`, js/data/evershore.js.
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|
-| **The whole demo with all three** | https://mordis524-ctrl.github.io/tidefall/?evershore&new=bossSigns,quietFoes,blueSpark | 1. Do the sparkles tell you where to go as well as the star did? 2. Without red on the ground: do you still see an ordinary enemy's hit coming? | Sparkles 8.5, creatures 8 | |
+| **The whole demo with all three** | https://mordis524-ctrl.github.io/tidefall/?evershore&new=bossSigns,quietFoes,blueSpark | 1. Do the sparkles tell you where to go as well as the star did? 2. Without red on the ground: do you still see an ordinary enemy's hit coming? | Sparkles 8.5, creatures 8 | Jan 1, 3:02 pm: yes, it stays (said before playing it) |
 | **Mistralune,** stars that sink into the ground | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&spot=clearing&lvl=25&new=evershore,bossSigns,quietFoes,blueSpark&noarrival&fps | Can you always tell where and when? | 9 | |
 | **The Captain,** black water, a rope and his anchor | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=8&new=evershore,bossSigns,quietFoes,blueSpark&room=6&fps | | 9 | |
 | **The Tollkeeper,** a bell for his plain blows too, his ringing circles are untouched | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=8&new=evershore,bossSigns,quietFoes,blueSpark&room=8&fps | | 8.5 | |

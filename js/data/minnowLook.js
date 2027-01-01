@@ -1,4 +1,4 @@
-// THE NEW MINNOW (switch `newMinnow`, off): her body, her colors, her bracelet. Code: js/looks/minnowBody.js. How she was made: docs/MINNOW.md. No story here, this project is public.
+// THE NEW MINNOW (switch `newMinnow`, on): her body, her colors, her bracelet. Code: js/looks/minnowBody.js. How she was made: docs/MINNOW.md. No story here, this project is public.
 // What changes about the model `minnow` in js/models.js. sway = her clips move her hips themselves. longCloth = skirt, hair and bow (js/data/longCloth.js), face = eyes, lids, brows, mouth (js/data/faces.js)
 export const MINNOW_BODY = { url: 'assets/models/minnow2.glb', height: 1.70, sway: true, longCloth: 'minnow', face: 'minnow' };
 // Her colors. null = as she is painted. Any '#rrggbb'. hair = hair and brows, edge = the darker rims at her neck and hem
