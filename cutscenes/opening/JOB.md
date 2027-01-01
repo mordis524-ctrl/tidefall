@@ -1,4 +1,5 @@
 # The opening movie of Evershore (Google Flow, started Dec 29, 2026)
+**There is a newer version, told on a painted wall: ../opening-painted/JOB.md (Dec 31, 9 pm, his idea). It still needs the voice, shot 7 and shots 8 to 11 from this folder, so delete nothing here.**
 **State: shots 1 to 11 are done and the voice is approved (Dec 31, 2026, 5:48 pm). About shot 11 he only said that apart from two voice lines (changed since) "it feels alright". 77.3 s together, with the voice: evershore-opening-with-voice.mp4, made by build.sh. Shots 1 to 4 have only the voice so far. Next: sound for shots 1 to 4, then soft music under everything (see "The music"), then shot 12 in the game, then into the game behind a switch.** He makes pictures and clips in Flow on his phone, Claude writes the prompts, cuts, repairs and adds the effects. Nothing is in the game yet.
 
 `evershore-opening-so-far.mp4` is the cut. `bash build.sh` puts it together again, `bash build.sh fx` also makes the parts with effects again. Tested. New shots go in at the end of build.sh.
