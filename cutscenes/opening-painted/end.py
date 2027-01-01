@@ -11,7 +11,7 @@ def load(n):
         o.append(f)
 MAP={8:PC([0,3.28,10],[0,3.17,9.9]),9:PC([0,.55,1.05,2.4,4.0,4.9],[0,.62,1.25,3.1,5.25,6.1]),10:PC([0,8.5],[.05,8.45]),11:PC([0,1,7.2,8.45,20],[0,1.1,8.2,9.2,20.75])}   # seconds of the new shot -> seconds of the old one
 if __name__=='__main__':
-    V={8:load('8_giant.mp4'),9:load('9_ruin.mp4'),10:load('10_ship.mp4'),11:load('11_island.mp4')};ST={8:T8,9:T9,10:T10,11:T11};FD={8:0,9:.5,10:.55,11:.7}
+    V={8:load('/tmp/w/8_giant_clean.avi'),9:load('9_ruin.mp4'),10:load('10_ship.mp4'),11:load('11_island.mp4')};ST={8:T8,9:T9,10:T10,11:T11};FD={8:0,9:.5,10:.55,11:.7}
     dis=cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM);yy,xx=np.mgrid[0:720,0:1280].astype(np.float32)
     def pic(s,t):
         j=float(np.clip(MAP[s](t-ST[s])*24,0,len(V[s])-1));a=int(j);u=j-a;A=V[s][a]

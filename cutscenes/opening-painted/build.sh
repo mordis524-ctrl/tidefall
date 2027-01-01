@@ -5,6 +5,7 @@ set -e
 if [ "$1" != join ]; then
   python3 prep.py
   python3 wall.py 0 528 /tmp/w/wa.avi & python3 wall.py 528 1050 /tmp/w/wb.avi & wait
+  python3 giant_clean.py   # his face without the birds that melted into it
   python3 end.py
   python3 title.py
 fi
