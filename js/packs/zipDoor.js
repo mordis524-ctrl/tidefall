@@ -1,19 +1,19 @@
 // THE ZIPPER DOOR of a button house: pulled from the ground up it opens like a tent, a point at the top and wide at the bottom, and both cloths fold back and show their lining. Pulled down it shuts.
 //   const shape = doorShape(bits)      bits = { tooth, slider, tab } of the house kit      shape.pose(P, N, open 0 .. 1, swing = how far the button swings out, radians)  writes places and normals, shape.parts says what gets which color
-// Only numbers and shapes. The paint and the house: js/packs/buttonHouses.js. All measures: ZIP in js/data/buttonHouses.js
-import { ZIP as Z } from '../data/buttonHouses.js';
+// Only numbers and shapes. The paint and the house: js/packs/buttonHouses.js. All measures: ZIP in js/data/buttonHouses.js, or a third word for a door of another size (the king's, js/data/buttonCastle.js)
+import { ZIP } from '../data/buttonHouses.js';
 const PI = Math.PI, clamp = (x, a, b) => Math.min(b, Math.max(a, x));
-export const pullAt = open => Z.low + (Z.high - Z.low) * open;          // how high the slider stands
+export const pullAt = (open, Z = ZIP) => Z.low + (Z.high - Z.low) * open;          // how high the slider stands
 // half of the way in at this height
-export function gap(y, open) { const top = pullAt(open) - .06, k = clamp(top / Z.high, 0, 1); return y >= top || open <= 0 ? 0 : Z.wide * Math.min(1, open * 7) * k ** .9 * (1 - Math.max(0, y / top) ** Z.bow); }
+export function gap(y, open, Z = ZIP) { const top = pullAt(open, Z) - .06, k = clamp(top / Z.high, 0, 1); return y >= top || open <= 0 ? 0 : Z.wide * Math.min(1, open * 7) * k ** .9 * (1 - Math.max(0, y / top) ** Z.bow); }
 // The cloth at one height, seen from above, from the zipper (a = 0) to the frame (a = 1): out = [x, z, direction x, direction z]. Shut it is flat and a little full, open it goes in from the frame to the fold, around it and back out.
-function cloth(out, y, a, open) {
-  const w = gap(y, open), r = Math.min(.05, w * .28), lap = w * Z.lapel, arc = PI * r, all = lap + arc + Z.half - w, s = a * all, full = x => .03 + .035 * Math.sin(PI * clamp(x / Z.half, 0, 1)) * clamp(1 - w * 1.2, 0, 1) * Math.min(1, (Z.high + .1 - y) * 4, y * 5 + .2);
+function cloth(out, y, a, open, Z) {
+  const w = gap(y, open, Z), r = Math.min(.05, w * .28), lap = w * Z.lapel, arc = PI * r, all = lap + arc + Z.half - w, s = a * all, full = x => .03 + .035 * Math.sin(PI * clamp(x / Z.half, 0, 1)) * clamp(1 - w * 1.2, 0, 1) * Math.min(1, (Z.high + .1 - y) * 4, y * 5 + .2);
   if (s >= lap + arc) { const x = w + s - lap - arc, e = .01; out[0] = x; out[1] = full(x); out[2] = 1; out[3] = (full(x + e) - full(x - e)) / (2 * e); return; }
   const z0 = full(w); if (s >= lap) { const t = r > 1e-5 ? (s - lap) / r : PI; out[0] = w - r * Math.sin(t); out[1] = z0 + r + r * Math.cos(t); out[2] = -Math.cos(t); out[3] = -Math.sin(t); return; }
   const e = lap - s, tilt = .50 + .25 * (1 - y / Z.high), curl = e * e * .6; out[0] = w + e * Math.cos(tilt); out[1] = z0 + 2 * r + e * Math.sin(tilt) + curl; const dx = -Math.cos(tilt), dz = -Math.sin(tilt) - 2 * e * .6, l = Math.hypot(dx, dz); out[2] = dx / l; out[3] = dz / l;
 }
-export function doorShape(bits, fine = true) {
+export function doorShape(bits, fine = true, Z = ZIP) {
   const parts = [], I = [], U = [], list = []; let n = 0;
   const begin = (dye, layer, ao) => parts.push({ dye, layer, ao, from: n, to: n }), end = () => { parts[parts.length - 1].to = n; };
   // cloths: front, lining, and the tape the teeth are sewn to. a = across, off = how far from the middle of the cloth
@@ -27,11 +27,11 @@ export function doorShape(bits, fine = true) {
   return {
     corners: n, tab: fine ? bits.tab.P.length / 3 : 0 /* the last corners are the hanging button */, index: I, uv: U, parts, dyeOf: i => list[i].q,
     pose(P, N, open, swing = 0) {
-      const up = pullAt(open), ct = Math.cos(swing), st = Math.sin(swing);
+      const up = pullAt(open, Z), ct = Math.cos(swing), st = Math.sin(swing);
       for (let i = 0; i < n; i++) {
         const v = list[i], j = i * 3;
-        if (v.kind === 0) { cloth(c, v.y, v.a, open); const l = Math.hypot(c[2], c[3]), nx = -c[3] / l, nz = c[2] / l; P[j] = v.side * (c[0] + nx * v.off); P[j + 1] = v.y; P[j + 2] = c[1] + nz * v.off; F[j] = F[j + 1] = F[j + 2] = 0; }
-        else if (v.kind === 1) { cloth(c, v.y, 0, open); const l = Math.hypot(c[2], c[3]), tx = c[2] / l, tz = c[3] / l, [x, y, z] = v.p, [a, b, d] = v.n; P[j] = v.side * (c[0] + tx * (x - .012) - tz * z); P[j + 1] = v.y + y; P[j + 2] = c[1] + tz * (x - .012) + tx * z; N[i * 4] = v.side * (tx * a - tz * d) * 127; N[i * 4 + 1] = b * 127; N[i * 4 + 2] = (tz * a + tx * d) * 127; }
+        if (v.kind === 0) { cloth(c, v.y, v.a, open, Z); const l = Math.hypot(c[2], c[3]), nx = -c[3] / l, nz = c[2] / l; P[j] = v.side * (c[0] + nx * v.off); P[j + 1] = v.y; P[j + 2] = c[1] + nz * v.off; F[j] = F[j + 1] = F[j + 2] = 0; }
+        else if (v.kind === 1) { cloth(c, v.y, 0, open, Z); const l = Math.hypot(c[2], c[3]), tx = c[2] / l, tz = c[3] / l, [x, y, z] = v.p, [a, b, d] = v.n; P[j] = v.side * (c[0] + tx * (x - .012) - tz * z); P[j + 1] = v.y + y; P[j + 2] = c[1] + tz * (x - .012) + tx * z; N[i * 4] = v.side * (tx * a - tz * d) * 127; N[i * 4 + 1] = b * 127; N[i * 4 + 2] = (tz * a + tx * d) * 127; }
         else { const tab = v.kind === 3, y = tab ? v.p[1] * ct + v.p[2] * st : v.p[1], z = tab ? v.p[2] * ct - v.p[1] * st : v.p[2], b = tab ? v.n[1] * ct + v.n[2] * st : v.n[1], d = tab ? v.n[2] * ct - v.n[1] * st : v.n[2]; P[j] = v.p[0]; P[j + 1] = up + y + (tab ? .03 : 0); P[j + 2] = z + (tab ? .165 : .035); N[i * 4] = v.n[0] * 127; N[i * 4 + 1] = b * 127; N[i * 4 + 2] = d * 127; }
       }
       // the cloths' normals come from how their little squares lie
