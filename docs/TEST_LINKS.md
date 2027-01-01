@@ -17,6 +17,14 @@ On in the demo (`threeDays`). The first link is the real thing: New Hero, saved 
 | Without day one | https://mordis524-ctrl.github.io/tidefall/?evershore&old=threeDays&fps | | | |
 **The old day one (Dec 30 and 31): no to all of it,** stiff and jittery, both fishing films too. It is deleted.
 
+## The button castle (Jan 1, 2027)
+Only a test page, Button Island isn't built yet. docs/BUTTONCASTLE.md.
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **Walk over the bridge with Nolan** (W A S D, arrows or a controller). The door unzips when he comes near, the tent gate on the left leads into the yard | https://mordis524-ctrl.github.io/tidefall/button-castle-test.html | 1. Does the castle feel like their picture? 2. Enough towers, or more? 3. Does the king's door sound big enough? 4. Which FPS does it say at the top right? | 9 | |
+| **The giant zipper**, sound on, press "Giant zipper" | https://mordis524-ctrl.github.io/tidefall/button-castle-test.html?view=zipper | 5. Fast enough, or too slow? 6. Should it open wider? | 8.5 | |
+| At night | https://mordis524-ctrl.github.io/tidefall/button-castle-test.html?night | | | |
+
 ## The button forest (Jan 1, 2027)
 Only a test page, Button Island isn't built yet. docs/BUTTONFOREST.md.
 | What | Link | Questions | Claude's score | His answer |
