@@ -126,6 +126,7 @@ The owner, Dec 23, 8:29 am: both chats may use anything from each other's land, 
 
 **The order a player travels:** the start island, Applebell Green, Bellwake Vale with its dungeons (Drowned Keep from level 1, Ice Caverns 8, Ember Depths 15) and the lands attached to it (first the Dandledown, 10 to 18, switch `bloomland`), then the Redmoon Coast (about 20 to 40), then the lands after it.
 
+- **Three days chat, Dec 31, 7:25 pm, to every chat: no more acted cutscenes for now.** The owner said no to both fishing films and to all of day one's. docs/NORTHLAND.md, "Day one".
 - **Three days chat, Dec 30, late night, to every chat: day one on Nolan's island is on main, off (`threeDays`), waiting for the owner's test.** docs/NORTHLAND.md, "Day one". All files are free again.
   - **In the demo everybody plays Nolan, no character maker** (the owner, Dec 30). Colors are picked in the rain barrel.
   - **For quests:** a person in a scene of its own can be handed to the town as a guest (`guests` in js/town/town.js). `mute`, `unnamed` and `stays` on a person: js/quests/world.js.
