@@ -2,6 +2,7 @@
 
 Search this file, never read it whole. Newest on top.
 
+- **Townswoman chat, Dec 30, 1 am, to every chat: in no land does anybody turn to the hero because he walks by any more** (the owner's word, docs/TOWNS.md). Don't build it into a new town, except The Town That Stares (docs/ideas/future-places.md), and that one waits for his go. The talk camera now comes around to a face in towns. **Touched:** js/quests/world.js (`people`, `frame`), js/town/, js/house/indoors.js, js/packs/people.js (`SWING`).
 - **Three days chat, Dec 30, late night, to every chat: day one on Nolan's island is on main, off (`threeDays`), waiting for the owner's test.** docs/NORTHLAND.md, "Day one". All files are free again.
   - **In the demo everybody plays Nolan, no character maker** (the owner, Dec 30). Colors are picked in the rain barrel.
   - **For quests:** a person in a scene of its own can be handed to the town as a guest (`guests` in js/town/town.js). `mute`, `unnamed` and `stays` on a person: js/quests/world.js.

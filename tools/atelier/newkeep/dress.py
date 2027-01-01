@@ -213,7 +213,10 @@ def chapel(k):
         for i in range(16):          # candles that people still bring, on the floor along both side walls
             sg = -1 if i % 2 else 1; x, z = sg * (13.6 + k.rnd(-.3, .5)), -8.6 + (i // 2) * .42 * (1 + .2 * k.rnd())
             if free(k, x, z): h = k.rnd(.55, 1.0); k.turn(x, z, [(.13, 0), (.10, .1), (.09, h), (0, h + .02)], 7, 'cream', PLAIN)
-        for sg in (-1, 1): k.fire(sg * 13.6, .95, -7.4, .26, .5)
+        for sg, cx, cz in ((-1, 13.5, -4.5), (1, 13.5, -6.3)):          # the two fires stood on candles that `free` refuses there (too close to the stairs): they get thick ones of their own, at the pillar's foot
+            for a, b, r, h, lit in ((0, 0, .17, .92, 1), (.34, .20, .14, .58, 1), (-.10, .36, .15, .34, 0)):
+                x, z = sg * (cx + a), cz + b; k.turn(x, z, [(r + .05, 0), (r, .10), (r * .94, h), (0, h + .02)], 9, 'cream', PLAIN)
+                if lit: k.fire(x, h, z, .26 if h > .8 else .2, .42 if h > .8 else .2)
         for x, z in ((-12.6, 10.4), (12.4, 10.2)): coral(k, x, z, 1.5, 'coral', 0, 1); coral(k, x + .8, z - .5, 1.1, 'rose', 0, 0); k.block(x, z, .8, 1)
 def end(k):          # the great scales of the last toll: on one side everybody's gold, on the other one small boot
     k.part('end'); k.name = 'end'

@@ -10,7 +10,7 @@ body.photoMode>:not(canvas):not(#photo):not(#photoNote):not(#photoFrame):not(#lo
 #photo button{display:block;width:100%;margin:0 0 4px;padding:6px 12px;border:0;border-radius:10px;background:#1b3b66;color:#f4fffd;font:inherit;text-align:left;cursor:pointer}#photo button:is(:hover,:focus-visible){background:#2d6b95}
 #photo .shapes{left:50%;top:16px;transform:translateX(-50%);display:flex;gap:8px;padding:8px}#photo .shapes button{width:auto;margin:0;white-space:nowrap}#photo .shapes button.on{background:#ffe08a;color:#1b2440}
 #photo .ice{left:16px;top:16px;color:#bfefff;display:none}#photo.ice .ice{display:block}
-#photo .click{left:50%;bottom:16px;transform:translateX(-50%);pointer-events:none}#photo.caught .click{display:none}`;
+#photo .click{left:50%;bottom:16px;transform:translateX(-50%);pointer-events:none}#photo .click{transition:opacity .6s}#photo.looked .click{opacity:0}`;
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
 export function createPanel({ words, shapes, list, zone, zones, go, shape, shot }) {
   const root = el('div', 'list'), keys = el('div', 'box keys'), table = el('table'), side = el('div', 'box go'), bar = el('div', 'box shapes'), picks = {}; root.id = 'photo'; root.append(el('style', '', CSS));
@@ -21,5 +21,5 @@ export function createPanel({ words, shapes, list, zone, zones, go, shape, shot 
   side.append(el('h3', '', words.away)); for (const [id, z] of Object.entries(zones)) if (id !== zone) side.append(press(z.name, () => { location.search = '?photo&zone=' + id; }));
   root.append(keys, side, bar, el('div', 'box ice', words.frozen), el('div', 'box click', words.click)); document.body.append(root);
   const turn = (c, on) => root.classList.toggle(c, on);
-  return { get open() { return root.classList.contains('list'); }, jumps: () => turn('list'), hide: () => turn('off'), frozen: on => turn('ice', on), caught: on => turn('caught', on), shape(k) { for (const q in picks) picks[q].classList.toggle('on', q === k); } };
+  return { get open() { return root.classList.contains('list'); }, jumps: () => turn('list'), hide: () => turn('off'), frozen: on => turn('ice', on), looked: () => turn('looked', true)/* once he has dragged, the line is not needed any more */, shape(k) { for (const q in picks) picks[q].classList.toggle('on', q === k); } };
 }

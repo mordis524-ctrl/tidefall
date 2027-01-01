@@ -3,25 +3,32 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 
 The live game asks for the password first.
 
-## Photo mode, step 1: flying and pictures (Dec 31, night), newest
-Only with this link, players never see it. Asks for the password like the game. Keys: click = look with the mouse, WASD fly, E and Q up and down, Shift fast, C slow, wheel zoom, R normal zoom, F freeze, 1 2 3 shape, **F9 = picture**, Tab jump list, H hides the panel, Esc frees the mouse. In normal play F9 works too, Shift + F9 = next shape. docs/PHOTO.md.
+## Fixes after his memories test (Dec 31, 8 pm), newest
+Live in the game and the demo. What was done: docs/NEWKEEP.md "After his memories test".
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **The chapel** | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=6&new=evershore&soulTest&room=7&fps | 1. Is the middle aisle free now? 2. Do the candles at both side stairs look right? 3. Is the water on the side stairs calm? | 9 by script and picture | |
+| **Nell's big wave** (key 4 or L1) | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=6&new=evershore&noarrival&soulTest&spot=meadow&fps | 1. Does it go where Nolan faces, or at the locked enemy? 2. Do you see her run past his shoulder? | 9 by script and picture | |
+
+## Photo mode, step 1: flying and pictures (Dec 31, night)
+Only with this link, players never see it. Asks for the password like the game. Keys: click and drag = look around (his word, Dec 31, 8:31 pm), WASD fly, E and Q up and down, Shift fast, C slow, wheel zoom, R normal zoom, F freeze, 1 2 3 shape, **F9 = picture**, Tab jump list, H hides the panel. In normal play F9 works too, Shift + F9 = next shape. docs/PHOTO.md.
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|
 | **Fly over Halfstorm and take pictures** (the other places are at the end of the jump list) | https://mordis524-ctrl.github.io/tidefall/?photo | 1. Does flying feel smooth, is it too fast or too slow? 2. Are the pictures sharp, with no sign in them? 3. Does anything look bad from the air? | works by script, pictures looked at | |
 | The Dandledown | https://mordis524-ctrl.github.io/tidefall/?photo&zone=bloomland | | | |
 | **F9 while fighting** | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=6&new=evershore&noarrival&spot=meadow | Is the picture clean in a big fight? | works by script | |
 
-## The demo with everything in it (Dec 31, night), newest
+## The demo with everything in it (Dec 31, night)
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|
 | **The whole demo, a new hero** | https://mordis524-ctrl.github.io/tidefall/?evershore&fps | 1. Anything that got stuck? 2. The three memories in the Keep? 3. Does Mistralune look far too strong before you get near? 4. Wendell's and Arlo's lines out loud? 5. FPS? | 8.7 | |
 
 ## Memories to find (Dec 31, night)
-Switch `memories`, on in the demo. Nell is with you and you have no memories yet.
+Switch `memories`, **on in the demo and the game since Dec 31, 7:48 pm, his yes.** Nell is with you and you have no memories yet.
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|
-| **The Captain's memory: beat him, touch the gold drop, pick her first upgrade** | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=6&new=evershore,memories&memoryTest&room=6&fps | 1. Does finding it feel big enough? 2. Does the face look good or strange? 3. Is the pop-up clear? 4. Sounds? 5. FPS? | 8.8 from pictures, the sounds not heard | |
-| **The hidden one: stand by the altar in the chapel, go down, win the fight** | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=6&new=evershore,memories&memoryTest&room=7&fps | The Captain's comes to you right away here. Is the hidden one worth the fight? | 8.8 | |
+| **The Captain's memory: beat him, touch the gold drop, pick her first upgrade** | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=6&new=evershore,memories&memoryTest&room=6&fps | 1. Does finding it feel big enough? 2. Does the face look good or strange? 3. Is the pop-up clear? 4. Sounds? 5. FPS? | 8.8 from pictures, the sounds not heard | Dec 31, 7:48 pm: "I liked the memories." |
+| **The hidden one: stand by the altar in the chapel, go down, win the fight** | https://mordis524-ctrl.github.io/tidefall/?play&zone=drownedKeep&lvl=6&new=evershore,memories&memoryTest&room=7&fps | The Captain's comes to you right away here. Is the hidden one worth the fight? | 8.8 | Dec 31, 7:48 pm: "I haven't found the hidden one yet." |
 
 ## Nell joins and comes when he calls (Dec 31, afternoon)
 Switch `nellCall`, **on since Dec 31, 6:01 pm, his yes.** Keyboard: 3 = Healing Wave, 4 = Tidal Surge. Controller: left on the cross, L1.

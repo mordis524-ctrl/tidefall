@@ -80,17 +80,19 @@ export function createPhoto(game) {
   }
 
   // ---------- hands ----------
-  const free = () => document.pointerLockElement !== canvas, eat = e => { e.preventDefault(); e.stopImmediatePropagation(); }, mine = e => !!e.target?.closest?.('#photo,#load'), ready = () => document.body.classList.contains('photoMode');
+  const eat = e => { e.preventDefault(); e.stopImmediatePropagation(); }, mine = e => !!e.target?.closest?.('#photo,#load'), ready = () => document.body.classList.contains('photoMode');
   const zoom = k => { wantFov = clamp(wantFov * k, ...FLY.fov); }, shapes = Object.keys(SHAPES), pick = i => { shoot.set(shapes[i]); panel.shape(shoot.shape); };
   const listen = (t, f) => addEventListener(t, f, { capture: true, passive: false });
-  const DO = { KeyF: () => freeze(still === null), KeyR: () => { wantFov = FLY.start; }, KeyH: () => panel.hide(), Tab: () => { panel.jumps(); if (panel.open) document.exitPointerLock?.(); }, Digit1: () => pick(0), Digit2: () => pick(1), Digit3: () => pick(2), [PICTURE_KEY]: () => shoot.ask() };
+  const DO = { KeyF: () => freeze(still === null), KeyR: () => { wantFov = FLY.start; }, KeyH: () => panel.hide(), Tab: () => panel.jumps(), Digit1: () => pick(0), Digit2: () => pick(1), Digit3: () => pick(2), [PICTURE_KEY]: () => shoot.ask() };
   listen('keydown', e => { if (!ready() || /^F(5|8|11|12)$/.test(e.code) || e.ctrlKey || e.metaKey) return; if (e.code === 'Escape') { e.stopImmediatePropagation(); return; } eat(e); if (e.repeat) return; if (DO[e.code]) DO[e.code](); else down.add(e.code); });
   listen('keyup', e => { down.delete(e.code); if (ready()) e.stopImmediatePropagation(); }); addEventListener('blur', () => down.clear());
-  listen('pointerdown', e => { if (!ready() || mine(e)) return; eat(e); if (free()) { try { canvas.requestPointerLock()?.catch?.(() => {}); } catch { /* the browser says no: the line stays */ } } });
+  // the mouse stays free: hold a button on the picture and drag, and the view turns the way the mouse goes
+  let drag = null; const drop = () => { drag = null; canvas.style.cursor = 'grab'; };
+  listen('pointerdown', e => { if (!ready() || mine(e)) return; eat(e); drag = { id: e.pointerId, x: e.clientX, y: e.clientY }; canvas.style.cursor = 'grabbing'; try { canvas.setPointerCapture(e.pointerId); } catch { /* it still works inside the window */ } });
+  for (const t of ['pointerup', 'pointercancel']) listen(t, e => { if (drag?.id === e.pointerId) { drop(); panel.looked(); } }); addEventListener('blur', drop);
   for (const t of ['pointerup', 'mousedown', 'mouseup', 'click', 'dblclick', 'contextmenu']) listen(t, e => { if (ready() && !mine(e)) eat(e); });
-  listen('pointermove', e => { if (!ready() || mine(e)) return; e.stopImmediatePropagation(); if (free()) return; const k = FLY.mouse * fov / FLY.start, x = e.movementX || 0, y = e.movementY || 0; if (Math.abs(x) > 400 || Math.abs(y) > 400) return; wantYaw += x * k; wantPitch = clamp(wantPitch - y * k, -FLY.up, FLY.up); });
+  listen('pointermove', e => { if (!ready() || mine(e) && !drag) return; e.stopImmediatePropagation(); if (drag?.id !== e.pointerId) return; const k = FLY.mouse * fov / FLY.start, x = e.clientX - drag.x, y = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY; wantYaw += x * k; wantPitch = clamp(wantPitch - y * k, -FLY.up, FLY.up); });
   listen('wheel', e => { if (!ready() || mine(e)) return; eat(e); zoom(e.deltaY > 0 ? FLY.zoom : 1 / FLY.zoom); });
-  document.addEventListener('pointerlockchange', () => { panel.caught(!free()); if (free()) down.clear(); });
   // the controller, read here: the game's own buttons rest while the class landFilmOn is on
   function readPad(dt) {
     const g = [...navigator.getGamepads?.() || []].find(g => g?.connected && g.mapping === 'standard'); if (!g || !ready()) { pad = null; return; } const z = a => Math.abs(a) < .14 ? 0 : (Math.abs(a) - .14) / .86 * Math.sign(a), b = g.buttons.map(b => b.value), bits = b.reduce((m, x, i) => x > .5 ? m | 1 << i : m, 0), hit = i => bits & ~was & 1 << i, k = FLY.pad * dt * fov / FLY.start;
@@ -110,7 +112,7 @@ export function createPhoto(game) {
     at: t => still !== null ? still : t ? t - lag : t,
     step() { if (!begun) { begun = true; go(list[0]); } step(); },
     // the game is there and the loading screen is gone: from now on only this is on the screen
-    begin() { if (ready()) return; document.body.classList.add('photoMode'); document.documentElement.classList.add('landFilmOn'); shoot.frame.hidden = false; },
+    begin() { if (ready()) return; document.body.classList.add('photoMode'); drop(); document.documentElement.classList.add('landFilmOn'); shoot.frame.hidden = false; },
     before() { shadows(); player.visible = false; for (const o of scene.children) if (hidden.test(o.name)) o.visible = false; return clean(game); },
   };
   globalThis.tfPhoto = api;          // for automated checks

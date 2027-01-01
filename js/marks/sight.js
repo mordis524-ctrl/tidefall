@@ -13,6 +13,7 @@ export function createSight({ G, camera, player, raise }) {
     for (let d = 4; d < L - 2.5; d += d < 40 ? 2.5 : 5) { const k = d / L; if (H.groundAt(ex + dx * k, ez + dz * k) - N.hill > ey + (y - ey) * k) return true; } return false;
   }
   return {
+    hidden,          // (x, y, z) in the picture's own heights. The names of drops ask too (js/game/hud.js)
     get bigger() { return near() ? N.bigger : 1; },
     // an ordinary enemy has no name to hang a seal on: it floats above his health bar
     plain(e) { if (!near() || e.lab || e.peace || !e.fg || !(e.def?.level > 0)) return null; return e.plainTag ??= { plain: true, visible: false, userData: {}, scale: { x: 0 }, position: { y: this.over(e) } }; },

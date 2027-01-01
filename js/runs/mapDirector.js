@@ -26,7 +26,7 @@ export function createMapDirector({ map, layout, hooks, looks, colliders, rng, s
     make: (type, x, z, o) => { hooks.setWave(o.level); const e = hooks.make(type, x, z, o); if (e) e.place = o.room; return e; } } });
 
   // ---------- gates ----------
-  const circles = gates.map(g => { const out = []; for (let s = -g.w / 2 - .5; s <= g.w / 2 + .51; s += .6) out.push({ x: g.x + g.nx * s, z: g.z + g.nz * s, r: .5, y: g.path.def.stair ? g.y : undefined /* NEWKEEP: on a stair above other floors */ }); return out; });
+  const circles = gates.map(g => { const out = []; for (let s = -g.w / 2 - .5; s <= g.w / 2 + .51; s += .6) out.push({ x: g.x + g.nx * s, z: g.z + g.nz * s, r: .5, y: layout.me ? g.y : undefined /* NEWKEEP: floors above each other, a door only stops whoever stands on its own */ }); return out; });
   const unlocked = p => !p.def.opens || !!S.open[p.id];
   const locked = p => [p.from, p.to].some(i => rooms[i].def.lock && S.st[i] === 'active');
   const byDoor = p => !!D && p === endWay;   // the real boss door: nobody walks through it, its scene takes you in
@@ -67,7 +67,7 @@ export function createMapDirector({ map, layout, hooks, looks, colliders, rng, s
 
   // ---------- chests: one per room that has `chest`, and what the room's rules add ----------
   const boxes = () => rooms.filter(r => r.def.chest);
-  function chests(quiet) { for (const r of boxes()) { const x = r.c[0] + r.def.chest[0], z = r.c[1] + r.def.chest[1]; looks.chest(r.id, x, z, !!S.flags['chest:' + r.id], r.def.face); const c = r.box0 ??= { x, z, r: .85 }; if (!colliders.includes(c)) colliders.push(c); } }
+  function chests(quiet) { for (const r of boxes()) { const x = r.c[0] + r.def.chest[0], z = r.c[1] + r.def.chest[1]; looks.chest(r.id, x, z, !!S.flags['chest:' + r.id], r.def.face); const c = r.box0 ??= { x, z, r: .85, y: layout.me ? r.y : undefined /* NEWKEEP: the chest under the altar stopped people in the chapel above it */ }; if (!colliders.includes(c)) colliders.push(c); } }
   function openChest(id) { const r = by[id], x = r.c[0] + r.def.chest[0], z = r.c[1] + r.def.chest[1]; looks.chestOpen(id); hooks.sfx('chestOpen'); hooks.treasure(r, x, z); }
 
   // ---------- a locked room ----------

@@ -6,6 +6,7 @@ import { CLEAR, FIGHT, POWERS as W, SOULS, ULTIMATES as U } from '../data/soulDe
 import { nellSfx } from '../audio/nellSounds.js';
 import { duckFor } from '../audio.js';
 import { aimAlong } from './looks.js';
+import { healOf } from '../roundUp.js';
 
 const soft = k => { k = Math.min(1, Math.max(0, k)); return k * k * (3 - 2 * k); }, out = k => 1 - (1 - Math.min(1, Math.max(0, k))) ** 2, turn = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
 export function createPowers(D) {
@@ -66,7 +67,7 @@ export function createPowers(D) {
       for (const q of left) { const p = q === 'hero' ? P : q; if (Math.hypot(p.x - x, p.z - z) > r && t < S.seconds * .8) continue; left.delete(q); better(q, p); if (!rang) { rang = true; nellSfx('warm'); } }
     }, () => { for (const q of left) better(q, q === 'hero' ? P : q); tide.off(); glow.off(); });
   }
-  function better(q, p) { const S = W.heal; if (q === 'hero') { if (st.dead) return; const h = Math.min(st.maxHp - st.hp, Math.round(st.maxHp * S.share)); if (h >= 1) { st.hp += h; game.num('+' + h, P, 'heal'); } } else { if (q.down > 0) return; q.life = Math.min(1, q.life + S.share); } bits.spray('wisp', p.x, .4, p.z, 12, [S.light, '#fffbe0', '#5df0c0'], { speed: .7, up: 2.6, size: .15, life: 1.0, pull: -.8, spread: .5 }); }
+  function better(q, p) { const S = W.heal; if (q === 'hero') { if (st.dead) return; const h = healOf(st.maxHp * S.share, st.hp, st.maxHp); if (h >= 1) { st.hp = Math.min(st.maxHp, st.hp + h); game.num('+' + h, P, 'heal'); } } else { if (q.down > 0) return; q.life = Math.min(1, q.life + S.share); } bits.spray('wisp', p.x, .4, p.z, 12, [S.light, '#fffbe0', '#5df0c0'], { speed: .7, up: 2.6, size: .15, life: 1.0, pull: -.8, spread: .5 }); }
   function beacon(target, yaw) {
     const S = U.beacon, c = target ? { x: at(target).x, z: at(target).z } : { x: P.x + Math.sin(yaw) * 5, z: P.z + Math.cos(yaw) * 5 }; let n = 0; for (const w of [pillar, heart, ground]) w.m.visible = true; pillar.u.soft.value.set(.004, .5); heart.u.soft.value.set(.004, .5); sfx('beamOn', { volume: .8, pitch: .8 }); let hum = false;
     run(S.seconds, (t, dt) => {

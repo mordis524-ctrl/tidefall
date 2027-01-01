@@ -2,6 +2,7 @@
 // main.js calls: maybe(e) after a wave spawn, blocks(e) / afterHit(e) in damageEnemy, onHitPlayer(e, dmg) when an
 // enemy's hit lands, onKill(e), update(dt, t) every frame, clear() when a run resets.
 // Game rules (traits, health, splitting, fire damage) live here next to the looks; all state sits on the enemy (e.elite).
+import { healOf } from './roundUp.js';
 import { plainInk } from './photo/ui.js';   // PHOTO
 import { heightOn } from './land/lift.js';
 import * as THREE from 'three';
@@ -179,8 +180,8 @@ export function createElites(ctx) {
       burst(pp.x, 1, pp.z, new THREE.Color('#7fdcff'), 12); sfx('freeze');
     }
     if (el.traits.includes('vampiric') && !e.dead) {
-      const h = Math.min(e.max - e.hp, Math.round(d * TRAITS.vampiric.heal));
-      if (h > 0) { e.hp += h; ctx.healed?.(e, h); num('+' + h, e.g.position, 'heal'); burst(e.g.position.x, heightOf(e) * .6, e.g.position.z, new THREE.Color(TRAITS.vampiric.color), 10); }
+      const h = healOf(d * TRAITS.vampiric.heal, e.hp, e.max);
+      if (h > 0) { e.hp = Math.min(e.max, e.hp + h); ctx.healed?.(e, h); num('+' + h, e.g.position, 'heal'); burst(e.g.position.x, heightOf(e) * .6, e.g.position.z, new THREE.Color(TRAITS.vampiric.color), 10); }
     }
   }
   // Kill: extra gold, and a Tidestone about 1 in 4 (the Tidestones system plugs in through ctx.onEliteStone).

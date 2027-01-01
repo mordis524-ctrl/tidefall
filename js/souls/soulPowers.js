@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { soulPower } from './soulState.js';
 import { status } from '../status/store.js';   // STATUS
+import { roundUp } from '../roundUp.js';
 
 export function createSoulPowers(ctx) {
   const { scene, glowTex, groundY, player, st, enemies, sfx, burst, ringFx, num, rng } = ctx;
@@ -145,7 +146,7 @@ export function createSoulPowers(ctx) {
     const F = soulPower('frostBurst'); if (F && cd.frostBurst <= 0) frostBurst(F);
     const T = soulPower('undyingTide');
     if (T && cd.undyingTide <= 0 && st.hp < st.maxHp * T.below) {
-      cd.undyingTide = T.cooldown; const h = Math.round(st.maxHp * T.heal * T.mul);
+      cd.undyingTide = T.cooldown; const h = roundUp(st.maxHp * T.heal * T.mul);
       st.hp = Math.min(st.maxHp, Math.max(st.hp, 0) + h); st.invuln = Math.max(st.invuln || 0, 1); guard = T.protect;
       const pp = player.position; num('+' + h, pp, 'heal'); sfx('soulTide'); ctx.banner?.('Undying Tide!');
       ringFx(pp.x, pp.z, .3, 4, new THREE.Color(.4, 1.3, 1.6), .8, groundY(pp.x, pp.z) + .12); burst(pp.x, 1.2, pp.z, new THREE.Color(.5, 1.5, 1.7), 30);

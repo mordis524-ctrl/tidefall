@@ -44,6 +44,7 @@ import { ZONE, collide, groundY, walkable } from '../world.js';
 import { TREASURE } from '../data/treasure.js';
 import * as THREE from 'three';
 import { holds as titleHolds } from '../zoneTitle/zoneTitle.js';
+import { healOf } from '../roundUp.js';
 import { BRAINS, G, STATUS_HEARS, TIER, bossScene, GUEST_HEARS, HOST_HEARS, PARAMS, ackHits, addFx, announceAll, applyHero, banner, bossChest, burst, clearRun, dragFoes, dungeon, engine, foePicture, freshHits, friendGathers, friendRallies, friendSound, friendWarWeapon, 
   forgetFoes, gLoot, heavyLanding, heroModel, heroSnapshot, inv, moveFoes, moveTo, petFollow, player, recalcStats, saveNow, st, travel, stones, tellAgain, toast, toggleInv, ultimateOf, updPots, visuals, aim, hasAim, refreshAim, enemies, foeOf, num } from './index.js';
 
@@ -136,7 +137,7 @@ function act(e) { const [what, ...a] = e; (HEAR[what] || (coop.host ? HOST_HEARS
 if (pings) {
   coop.team = createTeamHelp({ tell: (...a) => { if (coop.friend) coop.tell(...a); }, me: () => player.position, friendAt: () => coop.friend.at, dead: () => st.dead, say: t => panel.say(t),
     tellStatus: o => status.set(HERO, 'warCry', o),
-    heal(v) { const h = Math.min(st.maxHp - st.hp, Math.round(v * (1 + bonus('healingReceived') + stones.stat('heal') + (st.healBonus || 0)))); if (h < 1) return 0; st.hp += h; num('+' + h, player.position); visuals.play('heal', { origin: player.position, actor: player, level: 1 }); sfx('potion'); return h; } });
+    heal(v) { const h = healOf(v * (1 + bonus('healingReceived') + stones.stat('heal') + (st.healBonus || 0)), st.hp, st.maxHp); if (h < 1) return 0; st.hp = Math.min(st.maxHp, st.hp + h); num('+' + h, player.position); visuals.play('heal', { origin: player.position, actor: player, level: 1 }); sfx('potion'); return h; } });
   for (const s of Object.values(SCHEMES)) s.help.push(['Show your friend something', `${COOP.ping.label} · hold for more`]);
   const busy = e => e.repeat || e.ctrlKey || e.metaKey || e.altKey || !coop.live || !coop.friend || menuOpen() || inv.classList.contains('open') || $('treasure').open || document.querySelector('dialog[open]') || e.target.closest?.('input,textarea,[contenteditable]');
   addEventListener('keydown', e => { if (e.code === COOP.ping.key && !busy(e)) { e.preventDefault(); pings.press(); } });
