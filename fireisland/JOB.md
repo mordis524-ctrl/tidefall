@@ -50,6 +50,11 @@ Two tries per piece. Still under 8: tell the owner, ChatGPT may redo that one.
 | Rock2, Rock4 | 6, 6.5 | Rock1, 3 and 6 turned and resized |
 | Vine | 4 | not needed |
 
+## Who lives here (the owner, Dec 31, 2026)
+- **Glassmaw, the crocodile with the clear crystals, is a boss of this island, 100%.** Finished body and moves: assets/models/blender/bosses/glassmaw2.glb on main, notes in tools/atelier/glassmaw2/README.md.
+- **He is not the end boss.** That one has to fit the storyline more, "like a demon or something". Open.
+- Free creatures from the Meshy community may fill the rest (check each license on its page).
+
 ## Missing
 - Houses to live in (idea: the village homes kit, recolored) and a dock.
 - The prompt ChatGPT got was cut off in job 8 at "Inside is an empty copper". Pieces 42 to 51 are its own ideas (`Reference/Assumptions.txt`).
