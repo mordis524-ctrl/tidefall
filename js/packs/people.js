@@ -106,7 +106,7 @@ export async function createPackPeople({ scene, people, ink = true, motions = fa
         if (src.geo) { const d = EYE.setFromMatrixPosition(root.matrixWorld).distanceTo(camera.position), l = me.light ?? (light ? d > 13 : d > 15); if (l !== light) { light = l; for (const o of skins) o.geometry = l ? src.geo.far : src.geo.near; } }
         if (!light) face?.(dt, me.speaks || name === 'talk');
         for (const b of bent) if (b.userData.was) b.quaternion.copy(b.userData.was); mixer.update(dt); for (const b of bent) (b.userData.was ??= new T.Quaternion()).copy(b.quaternion);
-        body.updateMatrixWorld(true); root.getWorldQuaternion(R0); still += ((/walk|stroll/.test(name) ? 0 : 1) - still) * Math.min(1, dt * 5);
+        body.updateMatrixWorld(true); body.getWorldQuaternion(R0) /* his body, not the spot he stands on: on a stool and at a box he turns on it (js/town/) */; still += ((/walk|stroll/.test(name) ? 0 : 1) - still) * Math.min(1, dt * 5);
         straight += ((UPRIGHT.has(name) ? 1 : 0) - straight) * Math.min(1, dt * 5); if (def.stoop && straight < .99) bones.forEach((b, i) => turn(b, AX.set(1, 0, 0), def.stoop * Math.PI / 180 * LEAN[i] * (1 - straight)));
         own += ((more?.[name] ? 1 : 0) - own) * Math.min(1, dt * 6); const c = (def.legs || 0) * Math.PI / 180 * (me.sitting ? 0 : still) * (1 - own) /* in a motion of his own his feet already stand right */; legs.forEach((b, i) => turn(b, AX.set(0, 0, 1), c * (i < 2 ? 1 : -1) * (i % 2 ? 1 : -1)));
         me.after?.(bender); cloth?.(); ends?.(dt);

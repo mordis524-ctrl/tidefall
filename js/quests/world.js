@@ -123,10 +123,10 @@ export function createQuests(o){
       b.userData.along=along;
       // the other side of a door: walk to it when he can see that, then be there
       const door=o.through?.([x,z],to);if(door){if(Math.hypot(P.x-x,P.z-z)>22||Math.hypot(door[0]-x,door[1]-z)<.7||!was){b.position.x=x+=to[0]-x;b.position.z=z+=to[1]-z;b.rotation.y=st.face;}else{to=door;stop=.5;}}
-      let dx=to[0]-x,dz=to[1]-z,l=Math.hypot(dx,dz),walking=false;
+      let dx=to[0]-x,dz=to[1]-z,l=Math.hypot(dx,dz),walking=false,rises=false;
       if(l>stop&&(!inTalk()||call||p!==with_&&!cast.has(p.id))){
         const lost=l>(along?18:26)&&Math.hypot(P.x-x,P.z-z)>16;               // far away and nobody looks: simply be there
-        if(!lost&&legs.get(p.id)?.rising?.()){}                                    // TOWNMOTIONS: he sits, and gets up before he goes
+        if(!lost&&legs.get(p.id)?.rising?.())rises=true;                                  // TOWNMOTIONS: he sits, and gets up before he goes or turns
         else if(lost&&was&&!along&&!b.userData.new&&unseen(b,p,x,z,to,dt)){}
         else if(!was&&!b.userData.fromDoor/* TOWNS: he was at home and comes out of his door */||lost||b.userData.new){b.position.x=along?P.x-1.6:to[0];b.position.z=along?P.z+1.2:to[1];b.rotation.y=st.face;}
         else{const way=o.path?.([x,z],to,p.id)?.[1];if(b.userData.late)speed=Math.max(speed,4.4);if(way){dx=way[0]-x;dz=way[1]-z;l=Math.hypot(dx,dz)||1;}const s=Math.min(l,speed*dt);b.position.x+=dx/l*s;b.position.z+=dz/l*s;walking=true;}
@@ -134,7 +134,7 @@ export function createQuests(o){
       if(!walking)b.userData.late=false;b.userData.new=false;b.position.y=place(b.position.x,b.position.z)[1];
       // Nobody turns because you walk by (the owner, Dec 30). Only who talks with you, or walks along with you. still: he sits and looks at something else
       const mine=!p.still&&(along||inTalk()&&(with_===p||cast.has(p.id))),you=Math.atan2(P.x-b.position.x,P.z-b.position.z),a=walking?Math.atan2(dx,dz):mine?along||!o.faces?you:o.faces(p.id,you,st.face):st.face,turn=a-b.rotation.y;
-      b.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*(1-Math.exp(-dt*(walking?9:5)));
+      if(!rises)b.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*(1-Math.exp(-dt*(walking?9:5)));
       if(legs.get(p.id)?.on!==walking){const g=legs.get(p.id);if(g){g.on=walking;g.walk?.(walking);}}
     }
   }

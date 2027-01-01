@@ -2,6 +2,15 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2027-01-01 (6:00 pm) - Claude (Opus 5.6): the Mixamo motions on everybody in Hoist, ON (`townMotions`)
+- **The owner, 3:28 pm:** go. Every humanoid gets them from now on.
+- **New:** js/data/townMotions.js, boneNames.js, js/packs/motions.js, js/town/seating.js, errands.js, assets/films/motions/ townsman, townswoman, wendell, minnow.glb, tools/films/ names.py, villager.py, seats.py, motions_check.py, tools/open/villagersMoves.mjs.
+- **Shared files touched:** js/packs/people.js (clips, skirt when she bends), js/town/bodies.js, poses.js, town.js, js/quests/world.js (`rising`, `detour`), js/looks/handPose.js, minnowBody.js.
+- **Score, Claude's own:** 8.7 from the playing distance. No second scorer.
+- **Checked by script:** hands against legs and skirt, every seat, a whole evening with people coming and going home, talks with all, built late 0, no errors in Hoist, Halfstorm and the demo. **Not checked:** a person, real FPS (the bodies cost 0.2 ms as before).
+- **Found:** tools/check-town.mjs stops in the store rules (`pouch`), before this work too.
+- **Weak:** docs/POLISH_LIST.md, docs/MOTIONS.md "Weak spots". **Next:** his look; a second talking motion.
+
 ## 2027-01-01 (evening) - Claude (Opus 5.6): the forest of Button Island, a test page only
 - **The owner, 4:43 pm:** go for the plan (save ChatGPT's forest kit, mend all 8 pieces, a test forest to walk through).
 - **New:** js/packs/buttonForest.js and buttonForestPage.js, js/data/buttonForest.js, button-forest-test.html, assets/models/packs/village/buttonforest*, tools/atelier/packs/buttonforest.py + .mjs, tools/open/buttonForest.mjs, docs/BUTTONFOREST.md. No file of the game touched. Originals: branch `originals`, buttonisland/forest/.
@@ -278,11 +287,3 @@
 - **My score, alone: 8.8.** Weak: the fish is a simple shape, the crab's claw doesn't close on it.
 - **For the short one:** its float sits at `land.water`, but the open sea lies at height 0, so it is under water.
 - **Next:** his pick (docs/TEST_LINKS.md), then the other film goes. Then Minnow the same way.
-
-## 2026-12-31 (evening) - Claude (Opus 5.6): the fishing scene of day one, made in Blender, on main, still OFF (`threeDays`)
-- **The owner, 5:50 pm:** the Meshy motion looked terrible, do it in Blender, and look at the scene first. So: one move of 7.9 seconds by hand, both hands on the pole, the fish in his arms, the crab jumps for it. No credits. docs/NORTHLAND.md "The fishing is DONE in a new way".
-- **New files:** js/evershore/dayOne/acting.js, assets/models/open/nolan_fishing.json, tools/blender-heroes/film/fishing.py, tools/evershore/filmBody.mjs. Changed: `fishing()` in index.js, the rod in things.js, two places in story.js.
-- **Checked by script and picture:** the whole scene, skipping it, the chase after it, the switch off, no errors. **Not checked:** a person, the sounds by ear, real FPS.
-- **Weak:** his eyes and face don't move (the film body could do that later).
-- **My score:** 9, from pictures.
-- **Next:** his test (docs/TEST_LINKS.md, "Day one"). If he likes it, the other stiff moments of day one the same way: barrel, taking the sword, sitting by the fire, and a new skeleton for Minnow.

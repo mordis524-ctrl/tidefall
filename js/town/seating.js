@@ -29,7 +29,7 @@ export function createSeating(b, { back, high, skirt = false /* her hands would 
   };
   me.gone = () => { me.state = ''; me.down = me.yaw = 0; me.off = [0, 0, 0]; quick = .4; };
   me.plant = bend => {
-    const y = lift * me.down; if (Math.abs(y) < .004 || lift > RUNG) return; b.root.getWorldQuaternion(Q).invert();
+    const y = lift * me.down; if (Math.abs(y) < .004 || lift > RUNG) return; b.body.getWorldQuaternion(Q).invert();
     for (const [hip, knee, foot] of legs) {
       A.setFromMatrixPosition(hip.matrixWorld); B.setFromMatrixPosition(knee.matrixWorld); C.setFromMatrixPosition(foot.matrixWorld); foot.getWorldQuaternion(F); const a = A.distanceTo(B), c = B.distanceTo(C); G.copy(C); G.y -= y; const d = Math.min(a + c - .002, A.distanceTo(G)), x = (a * a - c * c + d * d) / (2 * d);
       N.copy(G).sub(A).normalize(); B.sub(A); B.addScaledVector(N, -B.dot(N)).normalize(); B.multiplyScalar(Math.sqrt(Math.max(0, a * a - x * x))).addScaledVector(N, x).applyQuaternion(Q); bend.aim(hip, knee, B.x, B.y, B.z);
