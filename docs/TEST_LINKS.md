@@ -12,14 +12,12 @@ Only the fight: no talking and no rain yet. docs/ROCKCRAB.md.
 | **The whole way,** from the fire down to the raft | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&new=rockCrab&fps | 1. Did the sign teach you to dodge? 2. Too many crabs, too few, or right? 3. What FPS does it show? | 9 | |
 | **Only the big crab** | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&new=rockCrab&fps&crab=big | 1. Too easy, too hard, or right for a first boss? 2. Is it clear that you have to get behind him? 3. Does the end with the raft work? | 9 | |
 
-## The button houses, now with zipper doors (Jan 1, 2027, 3:05 pm)
-
-## Nolan's face (Jan 1, 2027, evening), newest
+## Nolan's face (Jan 1, 2027, evening)
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|
 | **Nolan and Minnow from close up, with their voices** | https://mordis524-ctrl.github.io/tidefall/faces-test.html | 1. Does he still look like Nolan? 2. Do the mouths fit the words? 3. Which mood needs work? | 9 | |
 
-## The button houses, now with zipper doors (Jan 1, 2027, 3:05 pm), newest
+## The button houses, now with zipper doors (Jan 1, 2027, 3:05 pm)
 A test page, nothing in the game. docs/BUTTONHOUSES.md. Sound on, and one click anywhere first.
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|
