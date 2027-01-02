@@ -8,7 +8,7 @@ import { AT, BIG, HOUR, LINES, NEXT, PAUSE, SIGN, STEPS, VOICES, WHO } from '../
 import { createTalk } from '../../talk/window.js'; import { storyState } from '../../story/facts.js'; import { createStage, lookFrom } from '../../land/newvale/raid/stage.js'; import { personLight } from '../../quests/lights.js'; import { menuOpen } from '../../menus.js'; import { up as coverUp } from '../../ui/loading.js'; import { holds as titleHolds } from '../../zoneTitle/zoneTitle.js'; import { pack, roadTo } from '../../town/carry.js';
 import { createLight } from '../crabFight/light.js'; import { makeGlass, wearNecklace } from '../../looks/necklace.js'; import { renderer, toonOf } from '../../core.js'; import { NEW } from '../../data/newLooks.js';
 import { createHer, createHim, createWendell, ground } from './actors.js'; import { createBlue } from './blue.js'; import { createThings } from './things.js'; import { createRowboat, islandPaint, SEATS } from './rowboat.js';
-const { createTalkStage } = NEW.bigTalk ? await import('../../talk/stage/index.js') : {};          // BIGTALK: big people on the screen while they talk, a test on Wendell's arrival
+const { createTalkStage } = NEW.bigTalk ? await import('../../talk/stage/index.js') : {};          // BIGTALK: big people on the screen while they talk
 const S = Math.sin, C = Math.cos, soft = k => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); }, mix = (a, b, k) => a.map((v, i) => v + ((b || a)[i] - v) * k), yawTo = (a, b) => Math.atan2(b[0] - a[0], b[1] - a[1]), wrap = a => Math.atan2(S(a), C(a));
 const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = new URL('../../../css/dayThree.css', import.meta.url).href; document.head.append(css);
 
@@ -18,7 +18,7 @@ export function createDayThree({ env, land, H, lift, root, views, air, sea, camp
   const line = document.createElement('div'); line.id = 'dayLine'; document.body.append(line); const boat = new THREE.Group(); boat.name = 'day:boat'; root.add(boat); let row = null, left = 1; islandPaint().then(p => { row = createRowboat({ paint: p }); boat.add(row.root); boat.visible = false; if (row.lamp) root.add(row.lamp); }).catch(e => console.warn('day three, boat:', e.message)).finally(() => { left = 0; });
   const charm = new THREE.Group(), lone = makeGlass(); scene.add(charm, lone); charm.visible = lone.visible = false; charm.name = 'day:charm'; lone.name = 'day:glass';
   let hero = null, step = null, play = null, wait = null, fast = false, cam = null, pinned = null, clock = 0, hint = 0, ride = null, button = null, leaving = false, soon = false, boatY = 0; const seaSpot = new THREE.Vector3(), blueSpot = new THREE.Vector3(), messSpot = new THREE.Vector3(6, .6, 46);
-  const big = createTalkStage?.({ renderer, scene }) || null; if (big) big.need([...new Set(Object.keys(BIG).flatMap(n => [...Object.values(BIG[n].stage), ...LINES[n].flatMap(l => [l.who, l.left, l.right])]).filter(Boolean))]);
+  const big = createTalkStage?.({ renderer, scene }) || null; if (big) big.need([...new Set(Object.keys(BIG).flatMap(n => [...Object.values(BIG[n].stage).flat(), ...LINES[n].map(l => l.who)]))]);
   const people = { hero: he, minnow: she, wendell: old }, done = f => { storyState(hero); hero.story.done['dayThree.' + f] = 1; }, has = f => !!hero?.story?.done?.['dayThree.' + f];
 
   // ---------- where people are ----------
@@ -51,21 +51,27 @@ export function createDayThree({ env, land, H, lift, root, views, air, sea, camp
       onOver() { over = true; } });
     yield () => over; hush(); talk.close(); now = null;
   }
-  // BIGTALK: the same lines with big people on the screen. One calm picture behind them, nobody out there moves. The camera of that picture was set before
+  // BIGTALK: the same lines with big people on the screen. One calm picture behind them, nobody out there moves. calm(name) stands the small ones there, with their backs to us, and sets its camera (`BIG` in story.js); a talk without places there goes on over the picture that is on the screen
+  function calm(name) {
+    const w = BIG[name], at = ([x, h, z]) => [x, g(x, z) + h, z]; for (const k in w.stand || {}) { const [x, z, yaw] = w.stand[k]; if (k === 'hero') { he.stop(); put(x, z, yaw); } else { people[k].stand(x, z, yaw); if (k === 'minnow') she.play('stand', { soft: 0 }); } }
+    looks({ hero: null, minnow: null, wendell: null }); if (w.from) shot(at(w.from), w.at, { drift: .012 });
+  }
   function* sayBig(name) {
-    const list = LINES[name]; stage.end(); fast = false; over = false; let n = -1; player.visible = true; big.who('hero')?.like(he.body); wearNecklace(big.who('hero')?.body, has('necklace')); big.who('minnow')?.own.bracelet(!has('necklace')); big.open(list, BIG[name].stage); yield .55;
-    talk.open({ scene: { id: 'day3.' + name, lines: list.map((l, i) => ({ who: l.who, text: l.text, n: i, sound: VOICES + l.sound + '.mp3' })), choices: [] }, who: w => ({ ...WHO[w], far: .92, spot: () => big.spot(w) }), onLine() { n++; heard = false; now = null; large = list[n]; big.line(n); }, onOver() { over = true; } });
+    const list = LINES[name]; stage.end(); fast = false; over = false; let n = -1; player.visible = true; big.who('hero')?.like(he.body); wearNecklace(big.who('hero')?.body, has('necklace')); big.who('minnow')?.own.bracelet(!has('necklace') && name !== 'gives'); big.open(list, BIG[name].stage); yield .55;
+    talk.open({ scene: { id: 'day3.' + name, lines: list.map((l, i) => ({ who: l.who, text: l.text, n: i, sound: VOICES + l.sound + '.mp3' })), choices: [] }, who: w => ({ ...WHO[w], far: .92, spot: () => big.spot(w) }), onLine() { n++; heard = false; rest = 0; now = null; large = list[n]; big.line(n); if (large.mood) people[large.who].mood = large.mood; }, onOver() { over = true; } });
     yield () => over; talk.close(); large = null; big.close(); yield .35;
   }
-  function voiceBig() { if (!large) return; if (!heard && talk.voiced) { heard = true; big.voice(me.ownClock ? null : () => talk.state?.heard ?? 1e3); } else if (heard && !talk.voiced && !me.ownClock /* only for checks by script: pictures come slower than the sound there */) big.hush(); }
+  function voiceBig(dt) { if (!large) return; if (!heard && talk.voiced) { heard = true; big.voice(me.ownClock ? null : () => talk.state?.heard ?? 1e3); } else if (heard && !talk.voiced && !me.ownClock /* only for checks by script: pictures come slower than the sound there */) big.hush(); goesOn(large, dt); }
   let large = null;          // BIGTALK: the line that is being said there
   function talks(w, on) { if (w === 'wendell') old.talking = on; else if (w === 'hero') { if (!he.sitting) he.play(on ? 'Talk' : null, { loop: true }); } else if (!she.follows && !she.sitting) she.play(on ? 'talk' : 'stand'); }
   function hush() { if (!now) return; const f = people[now.who].face; if (f) { f.hush?.(); f.talk = false; } talks(now.who, false); }
   function voice(dt) {
     if (!now) return; const f = people[now.who].face; if (!heard && talk.voiced) { heard = true; f?.say?.(now.sound); } const s = talk.state; if (!s) return;
     if (f) f.talk = !heard && !!s.speaking; if (!s.speaking) talks(now.who, false);          // the line is over: hands come down, the mouth is shut
-    const list = Object.values(LINES).find(l => l.includes(now)), next = list[list.indexOf(now) + 1]; if (heard && next?.on && !s.speaking && (rest += dt) > PAUSE) { rest = 0; talk.next(); }          // two parts of one speech
+    goesOn(now, dt);
   }
+  // two parts of one speech: the second comes by itself
+  function goesOn(l, dt) { const list = Object.values(LINES).find(x => x.includes(l)), next = list[list.indexOf(l) + 1]; if (heard && next?.on && talk.state && !talk.state.speaking && (rest += dt) > PAUSE) { rest = 0; talk.next(); } }
 
   // ---------- quiet parts: seconds, or until something is true. Holding the button skips to the next talk ----------
   function quiet() { fast = false; stage.start(true, true); player.visible = true; }
@@ -88,13 +94,13 @@ export function createDayThree({ env, land, H, lift, root, views, air, sea, camp
   // ---------- the day ----------
   const SCENES = {
     *morning() {
-      const a = AT.morning, yh = yawTo(a.hero, a.minnow); light.set(HOUR.morning); things.wrecked(true); put(...a.hero, yawTo(a.hero, [-12, 1.4])); she.stand(...a.minnow, yawTo(a.minnow, [-12, 1.0])); he.on = true; he.play(null); he.mood = 'worried'; she.mood = 'sad'; blue.at(a.minnow[0] + .9, g(...a.minnow) + 2.0, a.minnow[1] + .3);
+      const a = AT.morning, yh = yawTo(a.hero, a.minnow); light.set(HOUR.morning); things.wrecked(true); put(...a.hero, yawTo(a.hero, [-12, 1.4])); she.stand(...a.minnow, yawTo(a.minnow, [-12, 1.0])); he.on = true; he.play(null); he.mood = 'worried'; she.mood = 'sad'; if (big) blue.at(-9.6, g(-9.6, 1) + 2.5, .7); else blue.at(a.minnow[0] + .9, g(...a.minnow) + 2.0, a.minnow[1] + .3);
       const y = g(...a.hero); const ruin = new THREE.Vector3(-12, .7, 2.0); looks({ hero: ruin, minnow: ruin }); quiet(); shot([-2.6, y + 2.1, 1.0], [-11.5, y + .6, -2.2], { to: [-3.2, y + 2.0, 3.0], atTo: [-9.6, y + .75, .9], s: 5.4, drift: 0 }); yield .4; stage.dark(0, 1.6); yield 5.0;
-      turnBoth(yh, yawTo(a.minnow, a.hero), 1.2); looks({ hero: 'minnow', minnow: 'hero' }); yield .5; yield* say('morning', [face('hero', 'minnow', { side: -1 }), both('hero', 'minnow', { side: SIDE })]);
+      if (big) yield* sayBig('morning'); /* they look at the camp, and we see it over their shoulders already */ else { turnBoth(yh, yawTo(a.minnow, a.hero), 1.2); looks({ hero: 'minnow', minnow: 'hero' }); yield .5; yield* say('morning', [face('hero', 'minnow', { side: -1 }), both('hero', 'minnow', { side: SIDE })]); }
       // he flies toward the beach, comes back, and heads that way again
       quiet(); looks({ hero: blueSpot, minnow: blueSpot }); const mid = [(a.hero[0] + a.minnow[0]) / 2, (a.hero[1] + a.minnow[1]) / 2], h = g(...mid); turnBoth(1.35, 1.3, 1.4); shot([mid[0] - 3.3, h + 1.95, mid[1] - .9], [mid[0] + 4, h + 1.45, mid[1] + .3], { to: [mid[0] - 3.0, h + 1.9, mid[1] - .8], s: 7 }); const at = (x, z, u = 2) => [x, g(x, z) + u, z];
       blue.go([at(-3.0, 2.4, 2.1), at(1.6, 3.4, 2.0)], 4.6); yield until(() => !blue.busy); blue.go([at(-1.0, 4.0, 2.3), at(-3.6, 2.9, 1.9)], 4.0); yield until(() => !blue.busy); yield .7; blue.go([at(-.6, 2.8, 2.1), at(2.6, 3.6, 2.0)], 4.6); yield until(() => !blue.busy);
-      looks({ minnow: blueSpot, hero: 'minnow' }); yield* say('blue', [front('minnow', { near: 1.45, turn: -.45 })], [() => later(1.0, () => looks({ minnow: 'hero' }))]); next('follow');
+      if (big) yield* sayBig('blue'); else { looks({ minnow: blueSpot, hero: 'minnow' }); yield* say('blue', [front('minnow', { near: 1.45, turn: -.45 })], [() => later(1.0, () => looks({ minnow: 'hero' }))]); } next('follow');
     },
     *follow() {
       const a = AT.morning; if (!blue.root.visible || first) { put(...a.hero, 1.2); she.stand(...a.minnow, 1); light.set(HOUR.morning); blue.at(-2, g(-2, 2.6) + 2, 2.6); } things.wrecked(true); things.glass(true); looks({ hero: null, minnow: he }); he.play(null); he.mood = 'calm'; she.mood = 'happy'; he.on = false; free(); game_(); toward(5, 4, 9); light.to(HOUR.beach, 40); she.follows = true; blue.lead(AT.way); stage.dark(0, .8); hint = 7;
@@ -106,16 +112,16 @@ export function createDayThree({ env, land, H, lift, root, views, air, sea, camp
     },
     *gift() {
       const a = AT.gift, yh = yawTo(a.hero, a.minnow), y = g(...a.hero); light.set(HOUR.beach); things.wrecked(true); things.glass(false); put(...a.hero, yh); she.stand(...a.minnow, yawTo(a.minnow, a.hero)); he.on = true; he.stop(); looks({ hero: 'minnow', minnow: 'hero' }); he.mood = 'calm'; she.mood = 'happy'; held = 'him'; she.her.bracelet(true); blue.at(a.hero[0] + 1.4, y + 2.35, a.hero[1] + 1.6);
-      { const c = both('hero', 'minnow', { side: 1, near: 2.9 })(); shot(...c); } yield* open(.5); yield .5; yield* say('pretty', [face('minnow', 'hero', { side: 1, near: 1.4 })]);
+      if (big) { calm('pretty'); yield* open(.5); yield .5; yield* sayBig('pretty'); put(...a.hero, yh); she.stand(...a.minnow, yawTo(a.minnow, a.hero)); } else { const c = both('hero', 'minnow', { side: 1, near: 2.9 })(); shot(...c); yield* open(.5); yield .5; yield* say('pretty', [face('minnow', 'hero', { side: 1, near: 1.4 })]); }
       // never how she ties it: first both things in her hands, then her face, then it is around his neck
       quiet(); held = 'her'; she.her.bracelet(false); she.play('talk', { soft: 0 }); she.skip = 1.0; she.rate = .32; she.hold.on = HOLD; looks({ minnow: charm.position, hero: charm.position }); yield .1; hands(); yield 2.8; held = null; she.hold.on = null; she.rate = 1; she.play('stand', { soft: 0 }); looks({ hero: 'minnow', minnow: 'hero' });
-      yield* say('gives', [face('minnow', 'hero', { side: 1, near: 1.15, low: .10 })]); done('necklace'); env.save(); wear(true); stage.dark(1, .18); yield .3; looks({ hero: new THREE.Vector3(a.hero[0] + S(yh) * .9, 1.15, a.hero[1] + C(yh) * .9) }); { const t = top('hero'), q = yh + .35; shot([t[0] + S(q) * .95, t[1] - .26, t[2] + C(q) * .95], [t[0], t[1] - .40, t[2]], { to: [t[0] + S(q) * 1.15, t[1] - .08, t[2] + C(q) * 1.15], atTo: [t[0] + C(q) * .12, t[1] - .14, t[2] - S(q) * .12], s: 2.6 }); } quiet(); stage.dark(0, .25); yield 1.5; looks({ hero: 'minnow' }); yield 1.0;
-      yield* say('thanks', [face('hero', 'minnow', { side: -1, near: 1.3, low: .2 })]);
+      if (big) { calm('pretty'); yield* sayBig('gives'); } else yield* say('gives', [face('minnow', 'hero', { side: 1, near: 1.15, low: .10 })]); done('necklace'); env.save(); wear(true); stage.dark(1, .18); yield .3; if (big) { put(...a.hero, yh); she.stand(...a.minnow, yawTo(a.minnow, a.hero)); } looks({ hero: new THREE.Vector3(a.hero[0] + S(yh) * .9, 1.15, a.hero[1] + C(yh) * .9) }); { const t = top('hero'), q = yh + .35; shot([t[0] + S(q) * .95, t[1] - .26, t[2] + C(q) * .95], [t[0], t[1] - .40, t[2]], { to: [t[0] + S(q) * 1.15, t[1] - .08, t[2] + C(q) * 1.15], atTo: [t[0] + C(q) * .12, t[1] - .14, t[2] - S(q) * .12], s: 2.6 }); } quiet(); stage.dark(0, .25); yield 1.5; looks({ hero: 'minnow' }); yield 1.0;
+      if (big) { calm('pretty'); yield* sayBig('thanks'); } else yield* say('thanks', [face('hero', 'minnow', { side: -1, near: 1.3, low: .2 })]);
       // once around them, then out over the sea, and he doesn't turn around
       quiet(); looks({ hero: blueSpot, minnow: blueSpot }); const m = [(a.hero[0] + a.minnow[0]) / 2, (a.hero[1] + a.minnow[1]) / 2]; shot([m[0] - 1.2, y + 2.0, m[1] - 4.6], [m[0] + .2, y + 1.75, m[1] + 2], { to: [m[0] - .9, y + 2.0, m[1] - 4.3], atTo: [m[0] - .2, y + 1.9, m[1] + 6], s: 7 }); blue.circle(new THREE.Vector3(m[0], y + 2.05, m[1]), 1.75, 3.6); yield until(() => !blue.busy);
       blue.go(AT.out.map(([x, z], i) => [x, [4.2, 6.5, 11.5, 21, 34][i], z]), 4.0); turnTo(AT.out[1], 1.6); yield 3.0; { const b = [m[0] + .9, y + 5.2, m[1] + 30]; shot([m[0] - .9, y + 2.0, m[1] - 4.3], [m[0] - .2, y + 1.9, m[1] + 6], { to: [m[0] + .1, y + 2.35, m[1] - 2.9], atTo: [b[0] - 6, b[1], b[2]], s: 8 }); } yield 8.0; blue.hide(); seaSpot.set(AT.out[2][0], 3.5, AT.out[2][1]); looks({ hero: seaSpot, minnow: seaSpot });
-      { const t = top('hero'); shot([m[0] - .4, t[1] - .1, m[1] + 3.0], [m[0] + .35, t[1] - .30, m[1]], { to: [m[0] - .35, t[1] - .1, m[1] + 2.7], s: 6 }); } yield 3.0;          // the quiet moment before he says something
-      yield* say('gone', [null, () => { const t = top('hero'); return [[t[0] + .55, t[1], t[2] + 1.45], [t[0] + .25, t[1] - .18, t[2]]]; }], [() => looks({ minnow: 'hero' }), () => looks({ hero: 'minnow' })]); yield* black(1.3); next('night');
+      if (big) { const c = BIG.pretty, v = cam.at, e = c.at; shot(mix(cam.from, cam.to, 1), cam.atTo || v, { to: [c.from[0], g(c.from[0], c.from[2]) + c.from[1], c.from[2]], atTo: e, s: 2.8, drift: .012 }); } else { const t = top('hero'); shot([m[0] - .4, t[1] - .1, m[1] + 3.0], [m[0] + .35, t[1] - .30, m[1]], { to: [m[0] - .35, t[1] - .1, m[1] + 2.7], s: 6 }); } yield 3.0;          // the quiet moment before he says something
+      if (big) { looks({ hero: null, minnow: null }); yield* sayBig('gone'); } else yield* say('gone', [null, () => { const t = top('hero'); return [[t[0] + .55, t[1], t[2] + 1.45], [t[0] + .25, t[1] - .18, t[2]]]; }], [() => looks({ minnow: 'hero' }), () => looks({ hero: 'minnow' })]); yield* black(1.3); next('night');
     },
     *night() {
       const a = AT.seats, f = AT.fire, y = g(...f); light.set(HOUR.night); light.fire = 1.25; things.wrecked(true); things.glass(false); things.fire.show(true); blue.hide(); held = null; she.her.bracelet(false); wear(true); he.on = true; he.mood = she.mood = 'calm';
@@ -127,7 +133,7 @@ export function createDayThree({ env, land, H, lift, root, views, air, sea, camp
       t = Math.max(t, 8.2); old.look = he; { const b = AT.boat.to; shot([b[0] - 3.0, 1.0, b[1] + 1.2], [b[0] + 2.0, .9, b[1] + 7.5], { to: [b[0] - 3.1, 1.25, b[1] + .6], atTo: [b[0] + .3, .8, b[1] + 1.0], s: 4.4 }); } yield until(() => t > 13); yield .3; yield* black(.3);
       move = null; sail(1); ride = null; he.sitting = she.sitting = false; he.seat = null; he.stop(); const s = AT.shore; put(...s.hero, yawTo(s.hero, s.wendell)); she.stand(...s.minnow, yawTo(s.minnow, s.wendell)); old.stand(...s.wendell, yawTo(s.wendell, [9.6, 57.4])); she.mood = 'calm'; looks({ hero: old, minnow: old, wendell: he }); light.fire = 1.1;
       if (big) {          // BIGTALK: the three stand small at the water with their backs to us, and nothing changes in this picture until the talk is over
-        const w = BIG.boat, at = ([x, h, z]) => [x, g(x, z) + h, z]; for (const k of ['hero', 'minnow', 'wendell']) { const [x, z, yaw] = w.stand[k]; if (k === 'hero') put(x, z, yaw); else people[k].stand(x, z, yaw); } looks({ hero: null, minnow: null, wendell: null }); shot(at(w.from), w.at, { drift: .012 }); yield* open(.6); yield .7; yield* sayBig('boat');
+        calm('boat'); yield* open(.6); yield .7; yield* sayBig('boat');
       } else {
       { const c = both('hero', 'wendell', { side: 1, near: 3.4 })(); shot(...c); } yield* open(.5); yield .6;
       const f1 = face('wendell', 'hero', { side: 1, near: 1.6 }), f2 = face('wendell', 'minnow', { side: -1, near: 1.5 });
@@ -158,8 +164,9 @@ export function createDayThree({ env, land, H, lift, root, views, air, sea, camp
     reset() { stage.dark(0, 0); talk.close(); play = null; step = null; },
     *things() { if (button && !talk.on && !menuOpen()) yield { x: button.at[0], z: button.at[1], up: .55, far: 2.6, first: true, text: button.text, run() { button = null; } }; },
     update(dt) {
+      document.documentElement.classList.toggle('dayPicture', !!cam);
       clock += dt; if (soon && G.running && !coverUp() && !titleHolds() && he.ready()) { soon = false; start(me.first, true); } if (leaving) { st.frozen = .2; seats(); return; }
-      stage.update(dt); talk.update(dt); for (const l of timers.slice()) if ((l.t -= dt) <= 0) { timers.splice(timers.indexOf(l), 1); l.f(); } run(dt); voice(dt); if (big) { voiceBig(); big.update(dt); } move?.(dt); blue.update(dt); things.update(dt); blueSpot.copy(blue.p); blueSpot.y -= g(P.x, P.z);
+      stage.update(dt); talk.update(dt); for (const l of timers.slice()) if ((l.t -= dt) <= 0) { timers.splice(timers.indexOf(l), 1); l.f(); } run(dt); voice(dt); if (big) { voiceBig(dt); big.update(dt); } move?.(dt); blue.update(dt); things.update(dt); blueSpot.copy(blue.p); blueSpot.y -= g(P.x, P.z);
       if (boat.visible) seats(); if (turning) { const k = soft((turning.t += dt) / turning.s); pinned.yaw = turning.a + (turning.b - turning.a) * k; she.root.rotation.y = turning.c + (turning.d - turning.c) * k; if (k >= 1) turning = null; }
       if (soon || cam || stage.on || talk.on || pinned) { st.frozen = Math.max(st.frozen || 0, .15); st.target = null; G.moving = G.held = false; } if (pinned) { P.x = pinned.x; P.z = pinned.z; player.rotation.y = pinned.yaw; }
       she.update(dt); old.update(dt); hint = Math.max(0, hint - dt); const q = blue.p, far = step === 'follow' && blue.mode === 'lead' ? Math.hypot(q.x - P.x, q.z - P.z) : 0; if (far > 16) hint = Math.max(hint, .5); line.textContent = SIGN.follow; line.classList.toggle('on', hint > 0 && step === 'follow');

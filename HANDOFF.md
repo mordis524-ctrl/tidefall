@@ -2,6 +2,13 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2027-01-01 (10 pm) - Claude (Opus 5.6): big people on the screen in day one and day three, two on one side (`bigTalk`, ON in the demo)
+- **The owner, 7:56 pm:** go. Short lines while something is happening stay in the normal game (told to him before).
+- **New:** js/talk/stage/follow.js (talks of the quests put their big people up by themselves), js/evershore/dayOne/big.js (the calm pictures), tools/evershore/dayOneTalks.mjs. js/talk/stage/index.js: one card a person, two on a side, Blue on a shoulder.
+- **Shared files touched, a line or two each:** js/talk/window.js (`restand`, `far` may be a function), js/quests/world.js (`quests.big`), css/talk.css.
+- **From the playtest chat's message:** Minnow never sits on the ground any more, Blue lands between her knees, the barrel talk begins where he stands.
+- **Checked by script:** day one from New Hero to Halfstorm, every line word for word, closed and opened five times; day three with keys and controller; built too late 0; the old way still works. By eye: every line. **Not checked:** a person, real FPS, lips by ear.
+- **Next, a new chat:** mouths for lines without a recording, then the quest talks, Hoist first. docs/NORTHLAND.md "The talking test".
 ## 2027-01-01 (9:30 pm) - Claude (Opus 5.6): Button Island's knitted land, a test page only
 - **The owner, 8:55 pm:** go for the plan (save ChatGPT's kit, the wave like his picture with a back one can walk up and two giant pins, rounder braids, lace without a gap and around corners, a page to walk on).
 - **New:** js/packs/buttonKnit.js, buttonKnitPage.js, js/data/buttonKnit.js, button-knit-test.html, assets/models/packs/village/buttonknit*, tools/atelier/packs/buttonknit.py + .mjs, tools/open/buttonKnit.mjs, docs/BUTTONKNIT.md. Originals: branch `originals`, buttonisland/knitwork/.
