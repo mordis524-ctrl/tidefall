@@ -16,6 +16,7 @@ for f in os.listdir('raw'):
     n=f[:-4]
     if n not in('s3_nolan_2and3','s5_nolan_1and2a'): C[n]=trim(load(n))
 C['s4_nolan_6'],C['s4_nolan_7']=cut('s4_nolan_6and7',4); C['s5_nolan_3_promise']=cut('s5_nolan_3_promise',8)[1]; C['s5_nolan_3_try']=cut('s5_nolan_3_try',9)[1]; C.pop('s4_nolan_6and7',None)
+a,b=cut('s2_nolan_4',3); C['s2_nolan_4a']=a; C['s2_nolan_4b']=b          # Jan 1, evening: two lines now, Blue flies in between
 SOFT={'s7_nolan_2','s5_minnow_4','s5_nolan_3_promise','s5_nolan_3_try','s5_minnow_2a','s5_minnow_2b','s6_nolan_3a','s6_minnow_2','s4_nolan_6'}; LOUD={'s3_nolan_6','s6_nolan_1','s6_nolan_2a','s6_nolan_2b','s6_minnow_1'}
 os.makedirs('game',exist_ok=True)
 def save(n,x): subprocess.run(['ffmpeg','-y','-v','error','-f','f32le','-ar',str(SR),'-ac','1','-i','-','-b:a','128k',n],input=x.astype(np.float32).tobytes(),check=True)
@@ -25,7 +26,7 @@ def reel(out,seq):
     for n,p in seq: o+=[C[n],np.zeros(int(p*SR))]
     x=np.concatenate(o); save(out,x); print(out,round(len(x)/SR,1),'peak',round(float(np.abs(x).max()),2))
 S,P=.45,.8; N=1.8
-reel('Day one voices.mp3',[('s2_nolan_1',N),('s2_nolan_2',N),('s2_nolan_3',1.5),('s2_nolan_4',N+.7),
+reel('Day one voices.mp3',[('s2_nolan_1',N),('s2_nolan_2',S),('s2_nolan_5',N),('s2_nolan_3',1.5),('s2_nolan_4a',N),('s2_nolan_4b',N+.7),
  ('s3_nolan_1',1.5),('s3_minnow_1',P),('s3_nolan_2',P),('s3_minnow_2',P),('s3_nolan_3',1.0),('s3_minnow_3',P),('s3_nolan_4a',S),('s3_nolan_4b',1.5),('s3_nolan_5',N),('s3_minnow_4',P),('s3_nolan_6',N+.7),('s3_minnow_5',P),('s3_nolan_7',1.5),('s3_minnow_6',N+.7),
  ('s4_nolan_1a',S),('s4_nolan_1b',P),('s4_minnow_1',N),('s4_minnow_2',P),('s4_nolan_2',P),('s4_minnow_3',P),('s4_nolan_3a',.7),('s4_nolan_3b',P),('s4_minnow_4',N),('s4_nolan_4',1.5),('s4_minnow_5',1.2),('s4_nolan_5',N+.5),('s4_minnow_6',1.0),('s4_nolan_6',N),('s4_nolan_7',N+.7),
  ('s5_nolan_1',P),('s5_minnow_1a',S),('s5_minnow_1b',P),('s5_nolan_2a',.5),('s5_nolan_2b',N),('s5_minnow_2a',.7),('s5_minnow_2b',1.2),('s5_nolan_3_promise',.9),('s5_minnow_3_promise',2.5),('s5_nolan_3_try',.9),('s5_minnow_3_try',2.5),('s5_minnow_4',.5)])

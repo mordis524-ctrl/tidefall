@@ -26,6 +26,7 @@ The owner's full quality models, exactly as they came out of Meshy. For cutscene
 | bosses/drowse/OldDrowse_v3.glb | Old Drowse (working name), the sleeper of the Dandledown (ChatGPT in Blender, Dec 27, from the owner's picture beside it). Rigged, 50 bones, five clips. Read bosses/drowse/JOB.md first | 44,972 |
 | heroes/warrior_solar.glb | Warrior for the camera behind the hero ("Solar Vanguard" in Meshy, made by the owner Dec 25) | 31,228 |
 | heroes/solar_moves.glb | The same Warrior with the moves the owner put on him in Meshy (Dec 25): run, sword swings, jump, war cry | 31,228 |
+| startisland/fish/rainbow_trout.glb | The fish Nolan catches on day one ("Rainbow Trout" from the Meshy community, free to use, checked by the owner, Jan 1, 2027). Game copy: tools/atelier/northland/day_fish.py | 26,982 |
 | people/minnow/minnow_meshy.glb | Minnow, the new one (made by the owner in Meshy from his Flow picture, Jan 1, 2027). Not rigged. Read people/minnow/JOB.md first | 47,051 |
 | people/wendell/wendell_meshy.glb | Old Wendell, the fisherman ("Rugged Pathfinder in a Worn Hat" in Meshy, made by the owner, Jan 1, 2027). Not rigged. Hat, head and beard are one piece, vest, sweater, trousers, belt and boots are pieces of their own. The game copy with bones: tools/atelier/packs/wendell.py on main | 46,914 |
 | heroes/nolan/nolan_meshy_locked.glb | Nolan, LOCKED IN Jan 1, 2027 (the owner's Meshy model "Young Adventurer in Blue Vest"). Not rigged, fingers pressed together. Read heroes/nolan/JOB.md | 809,074 |

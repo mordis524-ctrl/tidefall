@@ -11,7 +11,8 @@
 | s2_nolan_1 | Okay, okay, I’m up. |
 | s2_nolan_2 | All right, Blue, let’s see if any good wood washed up last night. |
 | s2_nolan_3 | Whoa, look at all that. That’s enough to finish the raft. |
-| s2_nolan_4 | [worried] Blue, wait. Is that somebody down there? |
+| s2_nolan_4 | [worried] Blue, wait. Is that somebody down there? In the game since Jan 1, evening as two lines, `s2_nolan_4a` and `_4b`, cut out of this recording |
+| s2_nolan_5 | Come on, let’s go up top and take a look. (new, Jan 1, 6:13 pm, he said yes to the words at 6:09 pm; plays right after s2_nolan_2 as one speech) |
 | s3_minnow_2 | I like that name. Do you live out here all by yourself? |
 | s3_minnow_3 | Oh! Hi, Blue. Did you find me? |
 | s3_minnow_4 | [scared] Nolan? Why is it looking at me? |
