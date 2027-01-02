@@ -31,9 +31,9 @@ export const WHO = { hero: { name: 'Nolan', color: '#2f7fc0' }, minnow: { name: 
 export const AT = {
   fire: [-8.8, -1.6],
   // by the fire: where he sleeps (as day one left him), where she kneels beside him, where both stand when he is up
-  sleeps: [-4.7, -2.0, 2.3], kneels: [-5.25, -1.05], up: [-4.9, -1.1], her: [-4.15, -2.35],
+  sleeps: [-4.7, -2.0, 2.3], kneels: [-5.5, -2.5], up: [-4.9, -1.1], her: [-3.7, -1.85],
   crab: { from: [-3.6, 9.6], to: [-5.6, 3.3] },                  // out of the dark, up to where the fire's light begins
-  edge: [24, -19.4], edgeHer: [22.55, -18.75],                    // on the edge of the hill: one sees the whole raft beach from there
+  edge: [23, -18.4], edgeHer: [21.55, -17.75],                    // on the edge of the hill: one sees the whole raft beach from there
   raft: [27.5, -55], dawn: [31.0, -51.6], dawnHer: [32.75, -51.0], dawnFace: -2.476, board: [30.81, -51.95],          // at the broken raft
 };
 // the crabs one sees from the hill, over the whole raft. Only for that picture: 17 of them meet him on the way down, 6 are still there when he comes (js/data/rockCrab.js)

@@ -60,8 +60,8 @@ export function createDayTwo({ env, land, H, lift, root, views, air, sea, foes, 
     *fire() {
       const [x, z, yaw] = AT.sleeps, k = AT.kneels, face = yawTo(k, [x, z]), y = g(x, z), c = AT.crab; yield* black(first ? 0 : .01); dropAll(); light(HOUR.night); rafts('whole'); follow(false); hands(false); storm.set(0); if (camp?.fire) camp.fire.level = .55; crabs.light.fire = .8;
       day.stuff.seat(0, [ONE.hers[0], ONE.hers[1]], ONE.hers[2], .02, MINNOW_SEAT); hold(x, z, yaw); he.sleep(); she.stand(...k, face); she.look = he; she.mood = 'surprised'; she.her.play('kneelDown', { soft: 0, from: .7, pace: 1.25 }); onHer();
-      quiet(); cam.shot([x + 2.35, y + 1.35, z + 2.35], [x - .55, y + .48, z + .25], { to: [x + 2.0, y + 1.15, z + 2.15], s: 5 }); yield .5; yield* open(1.3); yield 1.9; she.reach(he); yield 1.5;
-      he.wakes(); yield .5; yield* say('wake', [() => people.front(she, { near: 1.5, turn: 1.15, off: .30 })], [() => after(1.35, () => { she.reach(null); spot.set(c.from[0], .5, c.from[1]); she.look = spot; })]); she.reach(null);
+      quiet(); cam.shot([x + 1.75, y + 1.30, z + 2.9], [x - .45, y + .52, z - .2], { to: [x + 1.45, y + 1.12, z + 2.6], s: 5 }); yield .5; yield* open(1.3); yield 1.9; she.reach(he); yield 1.5;
+      he.wakes(); yield .5; yield* say('wake', [() => people.front(she, { near: 1.45, turn: -.72, off: .30 })], [() => after(1.35, () => { she.reach(null); spot.set(c.from[0], .5, c.from[1]); she.look = spot; })]); she.reach(null);
       // out of the dark, into the light of the fire
       quiet(); flies(); crab = make('hillCrab', ...c.from, true); turn(crab, yawTo(c.from, c.to)); const e = crab, q = g(...c.to); cam.shot([c.to[0] - .9, q + .75, c.to[1] - 2.9], [c.to[0] + .45, q + .55, c.to[1] + 1.4], { to: [c.to[0] - .6, q + .80, c.to[1] - 2.7], s: 3 }); sfx('clawLift|cardTick', { volume: .35, pitch: 1.5 }); moves = dt => { walkCrab(e, c.to, 2.4, dt); e.mdl?.play?.(e, dt); }; yield 2.6;
       hold(...AT.up, yawTo(AT.up, c.to)); he.stop(); hands(true); she.stand(...AT.her, yawTo(AT.her, c.to)); she.look = he.look = e.g; he.mood = 'worried';
