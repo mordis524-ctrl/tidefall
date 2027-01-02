@@ -1,0 +1,93 @@
+BUTTON CREATURES
+Blender 4.3.2  /  1 unit = 1 m  /  Z up  /  front faces -Y
+
+Model                  Triangles    Objects    Art review
+Dog                       13,800         18       9.0/10
+Cat                       13,684         21       9.2/10
+Hedgehog                  13,842         53       9.1/10
+Snake_Straight            11,724          7       9.0/10
+Snake_Rolled              11,724          7       9.0/10
+Snarl                     13,976         16       9.2/10
+
+These are my visual ratings after front, side, rear and 8 m camera checks
+in Blender. Counts include every strand, button, stitch and pin. I reopened
+the packed source and imported each standalone GLB into a fresh Blender scene.
+There are no rigs, animations, scenery or scale figures in the model files.
+
+PLACEMENT AND POSING
+
+The six source collections sit side by side for inspection. Each collection
+has an instance offset so an instance at zero centers that creature. The GLBs
+are individually centered with the contact points at zero. They follow the
+standard glTF axis conversion to Y up, with the nose toward +Z. All mesh
+objects have identity rotation and unit scale in the rest pose.
+
+Objects are separate and unparented. Move the features with their head, the
+collar with the neck, and the loops with the arms when assigning bones.
+Adjacent stuffed pieces and the plies of a cord overlap on purpose. Each
+object may contain several closed shells. Preserve them when weighting.
+
+The hedgehog is saved calm. Pin.01 through Pin.36 each contain one shaft
+and head. Each origin sits on the actual cushion triangles. To raise them,
+use the per-pin quaternion stored as lift_to_Z_wxyz in Blender or the node
+extra lift_to_Y_xyzw in the original GLB. Set this as the local rotation
+from rest. Identity returns the pin to calm. The direction_calm vector
+records the shaft direction in the file's own axes. Picture B shows both.
+After GLB reimport, all 36 origins were within 0.000001 m of the cushion.
+
+The snake is 2.40 m from snout to brass tip. The forked tongue extends about
+10 cm past the snout. The padded strip is 16 cm wide and 7 cm thick before
+trim. Body cross-sections are about 3.1 cm apart. Transfer weights to edge
+stitches and tick marks with the tape. The two poses are independent assets.
+
+RECOLORING
+
+In Blender, the creature prefix keeps similarly named materials independent.
+For textile materials, edit the color swatch on the Multiply node. For glass,
+metal or plain buttons, edit the Principled base color. In glTF, use the
+material baseColorFactor. Ten packed 512 x 512 images form five shared pairs.
+Ply, Knit, Felt, Velvet and Linen each have a grayscale color map (G) and
+a tangent-space normal map (N). Keep the normal maps in non-color space.
+
+DOG  /  0.60 m at the back, about 0.89 m from nose to rump
+YarnMain, YarnSecond, HeadKnit, Muzzle, Ears, EarWelt, Eyes, Nose, Mouth,
+Tongue, Collar, Gold
+The eye knots clear the muzzle and the four nose holes are modeled through
+the button. The collar's gold button is part of the collar. Next I would
+splay the tassel further outward so it clears the ball in a direct rear view.
+
+CAT  /  0.38 m at the back, about 0.62 m from nose to rump
+YarnMain, YarnSecond, HeadKnit, Bib, Ears, InnerEar, GlassRim, Eyes, Pupil,
+Nose, Whiskers, Mouth
+The bands are individual windings. Three whiskers on each side have their
+own roots. Next I would rotate the plane of the tail curl slightly so more
+of the question mark survives a pure side view.
+
+HEDGEHOG  /  0.55 m long, 0.35 m high in the calm pose
+Velvet, GoldCord, Button, Lace, Knit, InnerEar, Eyes, Brows, Nose,
+PinShaft, PinRed, PinBlue, PinGold, PinGreen, PinClear
+The eight cords and top button move as one trim object. Next I would use
+rounder pin heads for close-ups. Their facets show up first on bright glints.
+
+SNAKE  /  both versions
+Tape, Reverse, EdgeStitch, Marks, Tip, Smile, EyeTeal, EyePlum, Ribbon
+The two faces of the tape use separate colors. All ticks are raised pieces.
+Next I would make the folded lip more pronounced at the corners. The
+small smile gets harder to see from a high viewing angle.
+
+SNARL  /  1.00 m high, 0.80 m wide
+Stolen1 cream, Stolen2 crimson, Stolen3 teal, Stolen4 mustard,
+Stolen5 plum, Stolen6 green, Hole, Threads
+The 0.34 m recess has a closed back. Its four thread objects cross in two
+pairs. The hand loops, stumps and four loose ends have separate pivots.
+Next I would give the back strands more space between them for swinging
+when the arms pull in. Rolling clearance still needs a rig to evaluate.
+
+PICTURES
+
+A   Five creatures with 1.8 m and 1.2 m gray scale figures.
+B   Calm pins on the left, upright pins on the right.
+C   Rear views in the same creature order as A.
+D   The Snarl from the front at eye height.
+
+A and C use the rolled snake to keep all five at a common scale.
