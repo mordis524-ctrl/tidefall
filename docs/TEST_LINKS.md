@@ -5,6 +5,14 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 The live game asks for the password first.
 
 
+## The big people, everywhere on Nolan's island (Jan 1, 2027, night), newest
+docs/NORTHLAND.md "The talking test". His words, 7:52 pm: "100% better", two may stand on one side. 7:56 pm: go.
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **Day one, from New Hero** | https://mordis524-ctrl.github.io/tidefall/?evershore&fps | 1. Does every talk feel right this way? 2. Is it good that short lines like "Blue, wait" stay in the normal game? 3. FPS while they talk? | 9 | |
+| **Two on one side: Wendell** | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&new=dayThree&day3=night&fps | 4. Is the one beside the talker dim enough, or too dim? | 9 | |
+| **All of day three** (press New Hero) | https://mordis524-ctrl.github.io/tidefall/?evershore&new=dayThree&fps | 5. The necklace scene: does it still feel like she gives it to him? | 9 | |
+
 ## The second batch of Mixamo motions (Jan 1, 2027, night), newest
 docs/MOTIONS.md "The second batch". Switch `moreMotions`, on. Before: add `&old=moreMotions`.
 | What | Link | Questions | Claude's score | His answer |
@@ -66,6 +74,15 @@ On in the demo (`threeDays`). The first link is the real thing: New Hero, saved 
 | Supper and the night | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&fps&day=eat | | | |
 | Without day one | https://mordis524-ctrl.github.io/tidefall/?evershore&old=threeDays&fps | | | |
 **The old day one (Dec 30 and 31): no to all of it,** stiff and jittery, both fishing films too. It is deleted.
+
+## The knitted land: cliffs, lace, the great wave (Jan 1, 2027)
+Only a test page, Button Island isn't built yet. docs/BUTTONKNIT.md.
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **Walk along the cliffs with Nolan** (W A S D, arrows or a controller), left along the golden path, up the slope, over the back of the wave | https://mordis524-ctrl.github.io/tidefall/button-knit-test.html | 1. Is the way up the wave fun, or too long? 2. Which FPS does it show at the top right? | 9 | |
+| Up on the wave, close to the crest | https://mordis524-ctrl.github.io/tidefall/button-knit-test.html?view=top | | 9 | |
+| From the sea, as in his picture | https://mordis524-ctrl.github.io/tidefall/button-knit-test.html?view=sea | 3. Does the wave look like the one in your picture? | 9 | |
+| At night | https://mordis524-ctrl.github.io/tidefall/button-knit-test.html?view=sea&night | | | |
 
 ## The button harbor (Jan 1, 2027)
 Only a test page, Button Island isn't built yet. docs/BUTTONHARBOR.md.

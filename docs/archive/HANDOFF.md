@@ -2,6 +2,30 @@
 
 Search this file, never read it whole. Newest on top.
 
+## 2027-01-01 (2 am) - Claude (Opus 5.6): the fire island stands, shape and look, on main, OFF (`fireIsland`)
+- **The owner, midnight:** build it overnight like the Dandledown, free hand, 300,000 m², no story, no creatures. docs/FIREISLAND.md has his words, the map and the weak spots.
+- **New:** two zones. `fireFoot` = the landing in the sea, an elevator and a 1 km hike up a pillar. `fireIsland` = the top, 250 m up: two towns, a volcano one walks down into (its elevator is broken until he fixes it at the bottom), a river of lava that falls into it, a cave in the glass wave, four hidden places. No Glassmaw in it yet.
+- **Shared files touched, all behind the switch:** js/world.js, js/game/start.js, js/models.js, js/data/newLooks.js, js/photo/link.js, js/data/photo.js.
+- **Checked by script:** every way both directions, five caves, both elevators, lava, falls into the spring, everything reachable, nothing built late, the other lands as before, ad blockers. **Not checked:** a person, a controller, real FPS.
+- **Not approved by him:** names and the button words (js/data/land/fireisland/words.js).
+- **He walked it, 8:40 am, liked it. Next:** his notes and the order are in docs/FIREISLAND.md, "His first walk". No go yet.
+## 2027-01-01 (12:20 am) - Claude (Opus 5.6): one way to talk in the whole game, "Wet Brush", LIVE in the game and the demo
+- **The owner, 11:50 pm:** his pick is number 2. No sound named, so the felt tap is on (`use` in js/data/talkLook.js, page and drop are still there).
+- **On without a switch:** js/talk/window.js. `newTalk` and `&talkLook` are gone. What every chat needs to know: docs/ONE_WORLD.md, "Talking to someone".
+- **Deleted:** the other two versions, the old window (js/quests/talk.js), the mumble (mumble.js, voices.js), Bellwake's small box, the practice talk.
+- **Moved over:** all quests, old Bellwake (js/bellwake/dialogue.js, it leans in and shows gold stars like the demo), Wendell's boat (the picture slides left for his answers), Hank's cell, the opening. Greetings in shops, the Class Master, pet battles, favors and the demo's finds stay where they are: words at once, one soft sound.
+- **Checked by script:** tools/talk (check, hands, places), tools/pad (beach, talk, stories), 981 talks by tools/quests/check.mjs, the demo's first steps with the lock closed. **Not checked:** a person's ears, a real controller, two players in town, pet battles and favors on screen, real FPS.
+- **Left:** `voice` numbers in about 30 people files do nothing now, whoever edits such a file may drop them.
+- **Next:** he looks at it (docs/TEST_LINKS.md, top).
+
+## 2026-12-31 (11:42 pm) - Claude (Opus 5.6): a closed place never opens the old Keep any more, live
+- **The owner, 11:27 pm:** a test link "brings you to that keep that we shouldn't be able to go to anymore". The link asked for Redmoon, which is locked on the live site and always open on localhost, and every place the game didn't know fell back to the old Drowned Keep.
+- **Now** (js/zones/lost.js, asked by js/world.js): `?play` with a closed or unknown place = Halfstorm as in the demo; without `?play` = the demo's first page; a saved hero on his way or two players = the town. The real Keep is as it was. A bare `?play` without any place still opens the old Keep, many tools use that.
+- **New:** `&talkPractice` in Hoist, Old Wendell with recorded lines and a locked answer, for the `newTalk` test (js/talk/practice.js, goes away with the pick).
+- **Every chat: no test links to Redmoon without the owner's word for it.** Test with the lock closed: copy the repo, in js/lock.js `LOCKED = false` and `home = false`.
+- **Checked by script, lock closed:** six kinds of links, the whole practice talk, sounds counted, no errors.
+- **Next:** he likes Wet Brush best so far. Waits for his final pick and the sound (entry below).
+
 ## 2026-12-31 (near midnight) - Claude (Opus 5.6): the opening film is in the demo, ON since Jan 1, 12:31 am, his yes (`openingFilm`)
 - **His job:** "Put the opening video in the game", the version with music. `?evershore&new=openingFilm`, New Hero.
 - **New:** js/evershore/openingFilm.js (player: streams, hold Space or X to skip, Esc, P or the menu button pauses), OPENING_FILM in js/data/evershore.js, assets/video/opening.mp4 (25 MB, made smaller from `originals`, cutscenes/opening-painted/evershore-painted-opening-music.mp4: x264, crf 24.5, maxrate 3600k, faststart). Hooked into `newOne` in js/menus.js. The hero is saved after the film.

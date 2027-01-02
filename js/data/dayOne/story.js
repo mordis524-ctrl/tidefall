@@ -131,6 +131,26 @@ export const SCENES = [
   { id: 'd1.try', lines: [H('I’ll try.', ['s5_nolan_3_try'], { cue: 'toHer' }), M('Thank you. That really means a lot to me.', ['s5_minnow_3_try'])] },
   { id: 'd1.night', lines: [M('Hi, Blue. Where’d you go?', ['s5_minnow_4'], { cue: 'blueLands', wait: 7.6 })] },
 ];
+// ---------- BIG PEOPLE ON THE SCREEN WHILE THEY TALK (switch `bigTalk`, js/talk/stage/). Not one word changes here, only who is seen and what comes before a line ----------
+// stage = who stands left and right in the beginning. 0, 1, 2 ... = a line: small = said out in the land with nobody big (short words while something is happening), cue and wait = instead of the line's own (null = none), shows = they are there already while it waits,
+// left, right = who stands there from now on, moods = faces that change with this line, blue = on whose shoulder Blue sits. A scene that isn't in this list stays as it is. The cues whose names begin with `big` are in js/evershore/dayOne/big.js
+const TWO = { left: 'hero', right: 'minnow' }, gone = { cue: null, wait: 0 };
+export const BIG = {
+  'd1.wood': { stage: { left: 'hero' }, 0: { cue: 'bigBarrel', wait: .5, shows: true, blue: 'hero', moods: { hero: 'happy' } } },
+  'd1.look': { stage: { left: 'hero' }, 0: { blue: 'hero', moods: { hero: 'happy' } }, 1: { small: true }, 2: { small: true } },
+  'd1.meet': { stage: { left: 'hero' }, 0: { cue: 'bigFinds', wait: 2.1, moods: { hero: 'worried' } }, 1: { cue: 'bigWakes', wait: 3.1, right: 'minnow', blue: 'minnow', moods: { hero: 'calm', minnow: 'calm' } }, 2: { blue: 'minnow' }, 3: { blue: 'minnow', moods: { minnow: 'happy' } }, 4: { blue: 'minnow' }, 5: { ...gone, blue: 'minnow', moods: { minnow: 'happy', hero: 'happy' } }, 6: { ...gone, blue: 'minnow' }, 7: { cue: 'bigBlueUp', wait: 3.9, blue: null, moods: { hero: 'worried', minnow: 'surprised' } } },
+  'd1.crab': { stage: TWO, 0: { cue: 'bigCrab', wait: 5.5, moods: { hero: 'worried', minnow: 'surprised' } }, 1: { ...gone } },
+  'd1.won': { stage: TWO, 0: { cue: 'bigWon', wait: 2.4, moods: { minnow: 'worried' }, blue: 'hero' }, 1: { blue: 'hero' }, 2: { ...gone, blue: 'hero', moods: { hero: 'calm', minnow: 'calm' } } },
+  'd1.fire': { stage: TWO, 0: { cue: 'bigFire', wait: .9, shows: true } },
+  'd1.dusk': { stage: TWO, 0: { cue: 'bigDusk', wait: 2.4 }, 2: { moods: { minnow: 'happy' } } },
+  'd1.stare': { stage: TWO, 0: { cue: 'bigStare', wait: 11.2, moods: { hero: 'worried', minnow: 'worried' } }, 2: { cue: 'bigWave' } },
+  'd1.eat': { stage: TWO, 0: { cue: 'bigHalf', moods: { hero: 'happy' } }, 1: { moods: { minnow: 'happy' } }, 2: { ...gone, moods: { hero: 'happy' } } },
+  'd1.promise': { stage: TWO, 0: { cue: 'bigFireLow', moods: { hero: 'worried', minnow: 'sad' } } },
+  'd1.yes': { stage: TWO, 0: { ...gone, moods: { hero: 'calm' } }, 1: { moods: { minnow: 'happy', hero: 'happy' } } },
+  'd1.try': { stage: TWO, 0: { ...gone, moods: { hero: 'calm' } }, 1: { moods: { minnow: 'happy', hero: 'happy' } } },
+};
+// the same talks as the big people need them: { lines: as above, with everything from BIG, in the same places }
+export const bigScene = s => BIG[s.id] ? { ...s, big: BIG[s.id].stage, lines: s.lines.map((l, i) => { const o = { blue: null, ...l, ...BIG[s.id][i] }; if (!o.cue) delete o.cue; if (!o.wait) delete o.wait; return o; }) } : s;
 for (const s of SCENES) s.stays = true;          // nobody walks away in the middle of one of these
 export const MINNOW = { id: 'minnow', name: 'Minnow', color: '#1f8f8a', guest: true, at: AT.her, face: AT.herFace, pace: 3.6, look: { model: 'minnow' }, lines: [] };
 

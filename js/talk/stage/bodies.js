@@ -20,15 +20,16 @@ function createBreath(body, [long, deep], chin = 0) {
 const digit = (w, x) => { const i = Math.max(0, Math.floor(x)), at = k => k < w.length ? w.charCodeAt(k) - 48 : 0; return at(i) + (at(i + 1) - at(i)) * (x - i); };
 
 export function makeBody(D) {
-  const root = new THREE.Group(); root.name = 'big:' + (D.look || D.body); let body = null, face = null, breath = null, own = null, line = null, t = 0, step = 0;
+  const root = new THREE.Group(); root.name = 'big:' + (D.look || D.body); let body = null, face = null, breath = null, own = null, line = null, mouth = null, t = 0, step = 0;
   const me = {
     root, mood: 'calm', look: null, get body() { return body; }, get own() { return own; }, ready: () => !!body,
-    say(sound, clock = null) { if (!LIPS[sound]) return false; line = { w: LIPS[sound][0], clock, from: t }; if (face) { face.talk = false; face.say(sound, clock); } return true; },
-    hush() { line = null; face?.hush?.(); if (face) face.talk = false; },
+    // sound = a recorded line (js/data/lips.js), or a function that says how his mouth is right now: () => [open 0..1, shape -1 round .. 1 wide] | null
+    say(sound, clock = null) { mouth = null; if (typeof sound === 'function') { line = null; face?.hush?.(); mouth = sound; return true; } if (!LIPS[sound]) return false; line = { w: LIPS[sound][0], clock, from: t }; if (face) { face.talk = false; face.say(sound, clock); } return true; },
+    hush() { line = mouth = null; face?.hush?.(); if (face) face.talk = false; },
     like(other) { if (!other || !body || D.body !== 'nolan') return; const L = new Map(); other.traverse(o => { if (o.isSkinnedMesh && !o.userData.ol) L.set(o.name, o.material); }); body.traverse(o => { if (o.isSkinnedMesh && !o.userData.ol && L.has(o.name)) o.material = L.get(o.name); }); },
     update(dt) {
-      if (!body) return; t += dt; if (face) { face.mood = me.mood; face.look = me.look; breath.back(); body.updateMatrixWorld(true); breath.run(dt); return; }
-      let open = 0; if (line) { const s = (line.clock ? +line.clock() || 0 : t - line.from) + .05, x = s * LIPS_FPS; if (x > line.w.length) line = null; else open = digit(line.w, x) / 9; } own.speaks = open * 1.15; step = dt; breath.back(true); own.update(dt);          // a pack body: his own code blinks for him and moves his mouth as far as `speaks` says
+      if (!body) return; t += dt; if (face) { if (mouth) face.talk = mouth() || false; face.mood = me.mood; face.look = me.look; breath.back(); body.updateMatrixWorld(true); breath.run(dt); return; }
+      let open = 0; if (line) { const s = (line.clock ? +line.clock() || 0 : t - line.from) + .05, x = s * LIPS_FPS; if (x > line.w.length) line = null; else open = digit(line.w, x) / 9; } if (mouth) open = mouth()?.[0] || 0; own.speaks = open * 1.15; step = dt; breath.back(true); own.update(dt);          // a pack body: his own code blinks for him and moves his mouth as far as `speaks` says
     },
   };
   const make = {

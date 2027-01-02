@@ -2,6 +2,27 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2027-01-01 (night) - Claude (Opus 5.6): Nolan looks about 26 (`olderNolan`, ON)
+- **The owner, 9:37 pm:** go. The voice stays, his new model looked too young for it.
+- **New:** tools/blender-heroes/rig/nolan3.py, assets/models/hero_nolan3* (clean-shaven, on) and hero_nolan3s* (stubble, `nolanStubble`, off), `nolan3` in js/data/faces.js. faces-test.html shows both and the one before.
+- **Files touched:** one line in js/models.js, two switches in js/data/newLooks.js, js/faceTest/index.js, `ADD=` in tools/heroes/nolan-face.mjs.
+- **Checked by script:** blinking, shut eyes, recorded lines, hair and collar in every move, pink hair. Beside Nell and Minnow: 9, stubble 8.8. **Not checked:** a person, real FPS, the big people in day one and three.
+- **Next:** he picks clean-shaven or stubble. docs/NOLAN.md "Older".
+## 2027-01-01 (10 pm) - Claude (Opus 5.6): big people on the screen in day one and day three, two on one side (`bigTalk`, ON in the demo)
+- **The owner, 7:56 pm:** go. Short lines while something is happening stay in the normal game (told to him before).
+- **New:** js/talk/stage/follow.js (talks of the quests put their big people up by themselves), js/evershore/dayOne/big.js (the calm pictures), tools/evershore/dayOneTalks.mjs. js/talk/stage/index.js: one card a person, two on a side, Blue on a shoulder.
+- **Shared files touched, a line or two each:** js/talk/window.js (`restand`, `far` may be a function), js/quests/world.js (`quests.big`), css/talk.css.
+- **From the playtest chat's message:** Minnow never sits on the ground any more, Blue lands between her knees, the barrel talk begins where he stands.
+- **Checked by script:** day one from New Hero to Halfstorm, every line word for word, closed and opened five times; day three with keys and controller; built too late 0; the old way still works. By eye: every line. **Not checked:** a person, real FPS, lips by ear.
+- **Next, a new chat:** mouths for lines without a recording, then the quest talks, Hoist first. docs/NORTHLAND.md "The talking test".
+## 2027-01-01 (9:30 pm) - Claude (Opus 5.6): Button Island's knitted land, a test page only
+- **The owner, 8:55 pm:** go for the plan (save ChatGPT's kit, the wave like his picture with a back one can walk up and two giant pins, rounder braids, lace without a gap and around corners, a page to walk on).
+- **New:** js/packs/buttonKnit.js, buttonKnitPage.js, js/data/buttonKnit.js, button-knit-test.html, assets/models/packs/village/buttonknit*, tools/atelier/packs/buttonknit.py + .mjs, tools/open/buttonKnit.mjs, docs/BUTTONKNIT.md. Originals: branch `originals`, buttonisland/knitwork/.
+- **Shared files touched:** js/packs/buttonCastle.js, buttonForest.js, stage.js, a line each. Castle, harbor and forest pages open without errors. No file of the game touched.
+- **Checked by script:** from the meadow up to the crest and back, along the edge, under the curl, sixty times seven minutes of running about without a wall, water or a fall, two cliffs meet, no errors. **Not checked:** a person, real FPS, a controller.
+- **Score:** 9. **Weak:** corners on the biggest strands from very near, no sounds.
+- **Next:** the island itself: villagers, houses, forest, castle, harbor and land are ready.
+
 ## 2027-01-01 (night) - Claude (Opus 5.6): the second batch of Mixamo motions, ON in Hoist (`moreMotions`)
 - **The owner, 6:16 pm:** go. 31 files, 20 new motions (the rest were repeats, or wait for the big raider).
 - **New:** assets/films/motions/<name>_2.glb for every body, tools/open/moreMotions.mjs. Two hand poses (hold, point). The tool makes both files of a body by itself now (docs/MOTIONS.md "The second batch").
@@ -259,27 +280,3 @@
 - **Checked by script:** old Redmoon loads and its people talk, Halfstorm as in the demo loads, Pip, Kip and the Raven follow the hero, 981 talks by tools/quests/check.mjs, no missing imports.
 - **Also:** the talk chat's message stood in the wrong part of docs/ONE_WORLD.md, now it is on the board.
 
-## 2027-01-01 (2 am) - Claude (Opus 5.6): the fire island stands, shape and look, on main, OFF (`fireIsland`)
-- **The owner, midnight:** build it overnight like the Dandledown, free hand, 300,000 m², no story, no creatures. docs/FIREISLAND.md has his words, the map and the weak spots.
-- **New:** two zones. `fireFoot` = the landing in the sea, an elevator and a 1 km hike up a pillar. `fireIsland` = the top, 250 m up: two towns, a volcano one walks down into (its elevator is broken until he fixes it at the bottom), a river of lava that falls into it, a cave in the glass wave, four hidden places. No Glassmaw in it yet.
-- **Shared files touched, all behind the switch:** js/world.js, js/game/start.js, js/models.js, js/data/newLooks.js, js/photo/link.js, js/data/photo.js.
-- **Checked by script:** every way both directions, five caves, both elevators, lava, falls into the spring, everything reachable, nothing built late, the other lands as before, ad blockers. **Not checked:** a person, a controller, real FPS.
-- **Not approved by him:** names and the button words (js/data/land/fireisland/words.js).
-- **He walked it, 8:40 am, liked it. Next:** his notes and the order are in docs/FIREISLAND.md, "His first walk". No go yet.
-
-## 2027-01-01 (12:20 am) - Claude (Opus 5.6): one way to talk in the whole game, "Wet Brush", LIVE in the game and the demo
-- **The owner, 11:50 pm:** his pick is number 2. No sound named, so the felt tap is on (`use` in js/data/talkLook.js, page and drop are still there).
-- **On without a switch:** js/talk/window.js. `newTalk` and `&talkLook` are gone. What every chat needs to know: docs/ONE_WORLD.md, "Talking to someone".
-- **Deleted:** the other two versions, the old window (js/quests/talk.js), the mumble (mumble.js, voices.js), Bellwake's small box, the practice talk.
-- **Moved over:** all quests, old Bellwake (js/bellwake/dialogue.js, it leans in and shows gold stars like the demo), Wendell's boat (the picture slides left for his answers), Hank's cell, the opening. Greetings in shops, the Class Master, pet battles, favors and the demo's finds stay where they are: words at once, one soft sound.
-- **Checked by script:** tools/talk (check, hands, places), tools/pad (beach, talk, stories), 981 talks by tools/quests/check.mjs, the demo's first steps with the lock closed. **Not checked:** a person's ears, a real controller, two players in town, pet battles and favors on screen, real FPS.
-- **Left:** `voice` numbers in about 30 people files do nothing now, whoever edits such a file may drop them.
-- **Next:** he looks at it (docs/TEST_LINKS.md, top).
-
-## 2026-12-31 (11:42 pm) - Claude (Opus 5.6): a closed place never opens the old Keep any more, live
-- **The owner, 11:27 pm:** a test link "brings you to that keep that we shouldn't be able to go to anymore". The link asked for Redmoon, which is locked on the live site and always open on localhost, and every place the game didn't know fell back to the old Drowned Keep.
-- **Now** (js/zones/lost.js, asked by js/world.js): `?play` with a closed or unknown place = Halfstorm as in the demo; without `?play` = the demo's first page; a saved hero on his way or two players = the town. The real Keep is as it was. A bare `?play` without any place still opens the old Keep, many tools use that.
-- **New:** `&talkPractice` in Hoist, Old Wendell with recorded lines and a locked answer, for the `newTalk` test (js/talk/practice.js, goes away with the pick).
-- **Every chat: no test links to Redmoon without the owner's word for it.** Test with the lock closed: copy the repo, in js/lock.js `LOCKED = false` and `home = false`.
-- **Checked by script, lock closed:** six kinds of links, the whole practice talk, sounds counted, no errors.
-- **Next:** he likes Wet Brush best so far. Waits for his final pick and the sound (entry below).

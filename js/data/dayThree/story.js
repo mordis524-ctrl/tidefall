@@ -19,10 +19,16 @@ export const LINES = {
     L('wendell', 's7_wendell_1', 'Well, hey there! I saw your fire from way out on the water. I’ve been fishing all day and haven’t caught a thing, so I figured I’d come see who was over here.'),
     L('wendell', 's7_wendell_2', 'Boy, that storm got you good. There’s some bread in the basket, so help yourself. I live over on Halfstorm, and you’re welcome to ride along.'),
     L('hero', 's7_nolan_4', 'We’d really appreciate that. Is there room for both of us?', { mood: 'happy' }),
-    L('wendell', 's7_wendell_3', 'It’s gonna be a tight fit, so one of you is gonna have to sit on the bucket. Come on, climb in.', { left: 'minnow' })],          // left, right: who stands there from this line on, only with `bigTalk`
+    L('wendell', 's7_wendell_3', 'It’s gonna be a tight fit, so one of you is gonna have to sit on the bucket. Come on, climb in.')],
 };
-// BIG PEOPLE ON THE SCREEN (switch `bigTalk`, js/talk/stage/): which talks have it, who stands left and right in the beginning, where the small three stand with their backs to us [x, z, yaw], and the one picture: from [x, meters over the ground, z], at [x, height, z]
-export const BIG = { boat: { stage: { left: 'hero', right: 'wendell' }, stand: { hero: [11.3, 58.6, .10], minnow: [10.35, 58.3, .2], wendell: [9.0, 58.5, .40] }, from: [12.5, 2.6, 50.3], at: [10.95, 1.25, 60] } };
+// BIG PEOPLE ON THE SCREEN (switch `bigTalk`, js/talk/stage/), for every talk of this day. stage = who stands left and right: one name or two, the first nearer to the middle. stand = where the small ones stand with their backs to us [x, z, yaw], the one picture: from [x, meters over the ground, z], at [x, height, z].
+// Without `stand` and `from` the talk goes on over the picture that is there already. A line may have left: or right: of its own, those stand there from then on
+const TWO = { left: 'hero', right: 'minnow' };
+export const BIG = {
+  morning: { stage: TWO }, blue: { stage: TWO }, gives: { stage: TWO }, thanks: { stage: TWO }, gone: { stage: TWO },
+  pretty: { stage: TWO, stand: { hero: [16.2, 51.5, -.08], minnow: [14.9, 51.7, .14] }, from: [14.9, 2.0, 46.9], at: [15.75, 2.6, 58] },
+  boat: { stage: { left: ['minnow', 'hero'], right: 'wendell' }, stand: { hero: [11.3, 58.6, .10], minnow: [10.35, 58.3, .2], wendell: [9.0, 58.5, .40] }, from: [12.5, 2.6, 50.3], at: [10.95, 1.25, 60] },
+};
 export const VOICES = 'assets/audio/voices/threeDays/', PAUSE = .45;          // seconds between two parts of one speech
 
 // ---------- where ----------
