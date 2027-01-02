@@ -34,6 +34,18 @@ Tidefall, repo mordis524-ctrl/tidefall. I want a building kit for big buildings 
 ```
 Tidefall, repo mordis524-ctrl/tidefall. I want play notes in the wider release demo, so I can see how people play without being there. Record where players die, where they quit, how long they play, and which quests they start and finish. Save the notes to a small online place, and give me a simple private page where I can read them. Don't record names or personal details. Put one line on the title screen that tells players the demo records how they play. If the notes can't be saved, the game must play on as normal. Follow the keys and passwords rules in AGENTS.md. Give me the plan, any cost, and the best model and effort level, then wait for my go.
 ```
+**4. The Pluckpocket, a new creature (the owner, Jan 1, 2027: "put this on the future list").** A mouse robber in a purple coat on a stag beetle whose pincers are a harp. His own sketch. The picture is final, there is no 3D model yet. Name, place and fight are Claude's plan, shown to him on Jan 1, not confirmed yet. Pictures: branch `originals`, creatures/pluckpocket/ (`picture.png` without antennae is the one for Meshy).
+```
+Tidefall, repo mordis524-ctrl/tidefall. Put the Pluckpocket in the game: a mouse robber in a purple coat who rides a stag beetle whose pincers are a harp. It's a regular enemy, not a boss. The pictures are on the branch originals, in creatures/pluckpocket/. Use the tidefall-creature-import skill. First give me the plan, the best model and effort level, and how many Meshy credits I have, then wait for my go.
+
+THE MODEL: make it in Meshy from picture.png with my usual settings (smart topology, triangles, 30,000, texture on, 20 credits). About 1.5 meters long. You do the rigging in Blender, with the mouse and the beetle moving separately, so he plucks while the beetle walks. Check that all six legs are there, because one is hidden in the picture. Replace the strings with clean glowing gold ones that shake when plucked. Add two slim curved teal antennae (see picture_with_antenna.png) and swirly wings under the shell that open and close. Shrink it so the game stays fast.
+
+WHO HE IS: a robber. He plays travelers a song nobody asked for, then makes them pay. Suggested place: the Dandledown, about level 12, by the bridges over the brook.
+
+THE FIGHT: each pluck sends out a glowing note that curves toward the player. A big strum sends a wave straight ahead that you jump or sidestep (not a ring, the Blowball already has one). When he is nearly beaten he plays his last song: the wings open and hum, notes fall in a rhythm, and you dodge to the beat. Dodge the whole song and a string snaps. He stops to fix it, and that is your chance to hit him.
+
+Turn him on when he is finished and give me one link that starts right in front of him.
+```
 - **Danger marks that fit the boss, after the demo (the owner, Dec 29, 4:38 pm).** Instead of a plain red spot, a sign of whoever is attacking: for the Captain a pirate skull on the floor. Claude's advice: the sign goes inside the mark, its true edge and the orange red stay, so that one still sees exactly where it hurts. One picture per boss in his data, drawn by `createMarks` (js/fx/giantFx.js). **Every boss gets one of his own (the owner, 4:41 pm),** the way each has his own title card and health bar.
 - **Safe zones that can be turned off (the owner, Dec 29, 4:38 pm).** They stay on for now, because attacks come quickly and are hard to see without them. Later maybe a setting or tied to the mode one plays (off in Hard). Not decided which.
 
