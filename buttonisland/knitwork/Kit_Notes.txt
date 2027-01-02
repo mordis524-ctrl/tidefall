@@ -1,0 +1,29 @@
+BUTTON ISLAND   /   KNITTED LANDSCAPE
+
+Blender dimensions in metres, given as width × depth × height.
+Counts include trim, caps and every cord. Ratings are my visual assessment.
+
+Piece                Dimensions                  Triangles    Rating
+Cloth_Wave           60 × 30 × 50                   39,830    9.1/10
+Knit_Cliff           12 × 3 × 10                     3,996    9.2/10
+Knit_Cliff_Corner    12.684 × 4.798 × 10             4,920    9.0/10
+Lace_Edge            12 × 1.210 × 4                  3,946    9.1/10
+
+Use Blender’s Scene selector to switch between the four pieces. Each faces
+−Y and is centered in X and Y. The lace hangs from Z = 0 to Z = −4.
+The 1.9 m figure appears only in the ground view.
+
+For the pictured row, repeat cliffs every 12 m along X. Place a lace root
+at (0, −1.388, 10) relative to each cliff. The knitted return tucks into
+the top edge. The corner turns 90° along a 12 m centerline arc. With the
+corner at the origin, place the two straight cliffs at these Blender poses.
+
+Left     (−9.644538, 5.581065, 0)     Z rotation −45°
+Right    ( 9.644538, 5.581065, 0)     Z rotation +45°
+
+The wave has 12 cord objects and the lace has 6. Each pivot sits midway
+between its two anchors. Blender groups “Ends” and “Sway” mark the pins
+and falloff. The GLBs keep each cord as an individual mesh.
+
+Change the “Wool dye” color on the matching stockinette and spun cord
+materials. Fine stitches and plies use packed 1024 × 1024 normal maps.
