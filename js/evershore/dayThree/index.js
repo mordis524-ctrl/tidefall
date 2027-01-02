@@ -18,7 +18,7 @@ export function createDayThree({ env, land, H, lift, root, views, air, sea, camp
   const line = document.createElement('div'); line.id = 'dayLine'; document.body.append(line); const boat = new THREE.Group(); boat.name = 'day:boat'; root.add(boat); let row = null, left = 1; islandPaint().then(p => { row = createRowboat({ paint: p }); boat.add(row.root); boat.visible = false; if (row.lamp) root.add(row.lamp); }).catch(e => console.warn('day three, boat:', e.message)).finally(() => { left = 0; });
   const charm = new THREE.Group(), lone = makeGlass(); scene.add(charm, lone); charm.visible = lone.visible = false; charm.name = 'day:charm'; lone.name = 'day:glass';
   let hero = null, step = null, play = null, wait = null, fast = false, cam = null, pinned = null, clock = 0, hint = 0, ride = null, button = null, leaving = false, soon = false, boatY = 0; const seaSpot = new THREE.Vector3(), blueSpot = new THREE.Vector3(), messSpot = new THREE.Vector3(6, .6, 46);
-  const big = createTalkStage?.({ renderer, scene }) || null; if (big) big.need([...new Set(Object.keys(BIG).flatMap(n => [...Object.values(BIG[n].stage).flat(), ...LINES[n].map(l => l.who)]))]);
+  const big = createTalkStage?.({ renderer, scene }) || null; if (big) big.need([...new Set(Object.keys(BIG).flatMap(n => [...Object.values(BIG[n].stage).flat(), ...LINES[n].map(l => l.who)]))]); big?.prep(on => wearNecklace(big.who('hero')?.body, on));
   const people = { hero: he, minnow: she, wendell: old }, done = f => { storyState(hero); hero.story.done['dayThree.' + f] = 1; }, has = f => !!hero?.story?.done?.['dayThree.' + f];
 
   // ---------- where people are ----------

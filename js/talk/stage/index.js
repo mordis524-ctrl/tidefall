@@ -70,7 +70,9 @@ function make({ renderer, scene }) {
   let fly = null, sits = null, beat = 0; const Q = new THREE.Quaternion();
   function settle(who) { if (!fly) return; fly.root.visible = who === sits; if (!fly.root.visible) return; const o = cardOf(who), b = people[who], side = (o?.s || 'left') === 'left' ? 'Right' : 'Left'; b.shoulder ??= {}; b.shoulder[side] ??= (() => { let f = null; b.body.traverse(x => { if (!f && x.isBone && x.name.replace(/^mixamorig:?/, '') === side + 'Arm') f = x; }); return f; })(); if (!b.shoulder[side]) { fly.root.visible = false; return; } b.root.updateMatrixWorld(true); b.shoulder[side].getWorldPosition(fly.root.position); fly.root.position.y += PERCH.up; fly.root.position.z += PERCH.out; fly.root.position.x += PERCH.in * (side === 'Right' ? 1 : -1); fly.root.rotation.set(PERCH.tip, 0, PERCH.lean * (side === 'Right' ? 1 : -1)); fly.root.updateMatrixWorld(true); }
 
+  const preps = [];
   const me = {
+    prep(f) { preps.push(f); seen = false; warm = 0; },          // f(true) before everybody is drawn behind the loading screen, f(false) after it: what somebody gets on his body only later
     cast(id, def) { CAST[id] = def; },          // somebody of a town: townsman(person) in js/data/talkStage.js
     who: id => people[id], room, cards, cam, get on() { return on; }, has: id => !!people[id],
     need(ids) { for (const id of ids) if (CAST[id] && !people[id]) { people[id] = makeBody(CAST[id]); people[id].root.visible = false; room.add(people[id].root); seen = false; warm = 0; } },
@@ -78,8 +80,8 @@ function make({ renderer, scene }) {
     ready: () => !!composer && Object.values(people).every(b => b.ready()),
     // behind the loading screen: everybody once, unseen, so nothing is built when the talk begins. true = done
     warm() {
-      if (seen) return true; if (!me.ready()) return false;
-      composer.over = () => { light(); const o = seat(), was = sits; for (const s of SIDES) for (const id in people) { people[id].update(.016); o.who = id; o.s = s; if (fly) sits = id; size(); paint([o]); } o.come = .0001; lay(); o.come = 0; o.who = null; sits = was; if (++warm > 1) { seen = true; composer.over = over; } }; return false;
+      if (seen) return true; if (!me.ready()) return false; for (const f of preps) f(true);
+      composer.over = () => { light(); const o = seat(), was = sits; for (const s of SIDES) for (const id in people) { people[id].update(.016); o.who = id; o.s = s; if (fly) sits = id; size(); paint([o]); } o.come = .0001; lay(); o.come = 0; o.who = null; sits = was; if (++warm > 1) { seen = true; composer.over = over; for (const f of preps.splice(0)) f(false); } }; return false;
     },
     // at = the line it begins with. Whoever is on the screen already stays there
     open(list, start, at = 0) { lines = list; plan = sidesOf(list, start); now = null; sits = null; show(at); for (const k in people) { people[k].mood = 'calm'; people[k].hush(); } },
