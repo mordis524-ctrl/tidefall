@@ -24,7 +24,7 @@ export async function createErrands({ scene, town, bodies, places, circles }) {
     const b = bodies.get(w.who), q = places[w.place], size = b.body.scale.y, yaw = q.face + w.side * SIDE, spot = (x, z, a) => [q.at[0] + (x * Math.cos(a) + z * Math.sin(a)) * size, q.at[1] + (z * Math.cos(a) - x * Math.sin(a)) * size], item = make(w.item); if (!item) continue; item.scale.setScalar(w.size);
     const [X, Z] = spot(PICK.at[0], PICK.at[2], yaw), x = X - q.at[0], z = Z - q.at[1], low = PICK.at[1] * size - w.hang, root = new T.Group(); root.name = 'ware:' + w.who; root.position.set(q.at[0], 0, q.at[1]) /* the land lifts a thing by the ground under its middle (js/land/lift.js): the same ground he stands on */; scene.add(root);
     if (!w.alone) { const box = K.make('crate_open', { ink: 0 }); box.scale.setScalar(.85); box.position.set(x, 0, z); box.rotation.y = yaw; root.add(box); for (const [dx, dz, turn] of [[-.16, .03, .4], [.15, -.02, 1.2]]) { const m = make(w.item); m.scale.setScalar(w.size); m.position.set(x + dx * Math.cos(yaw) + dz * Math.sin(yaw), .03, z + dz * Math.cos(yaw) - dx * Math.sin(yaw)); m.rotation.y = yaw + turn; root.add(m); } }
-    root.add(item); root.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } }); circles?.push({ x: X, z: Z, r: .34 }); item.position.set(x, low, z); item.rotation.y = yaw;
+    root.add(item); root.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } }); circles?.push({ x: X, z: Z, r: .34 }); item.position.set(x, low, z); item.rotation.order = 'YXZ'; item.rotation.y = yaw;
     shops.push({ w, b, q, item, root, yaw, home: [x, low, z, yaw], out: false, step: '', t: 0, wait: between(PICK.wait) * .5, hand: b.body.getObjectByName('middle_02_r'), from: null, k: 0 });
   }
   // ---------- a mug for whoever sits with the pose `drink`: it stands upright between his fingers and his thumb, and only tips when he has it at his mouth ----------
@@ -36,7 +36,7 @@ export async function createErrands({ scene, town, bodies, places, circles }) {
     o.quaternion.setFromRotationMatrix(TURN).premultiply(B.hand.getWorldQuaternion(QH).invert()); o.position.copy(B.hand.worldToLocal(a_)); o.scale.setScalar(k / B.hand.getWorldScale(c_).x);
   }
   // where his hand with the thing in it is
-  const inHand = s => { s.hand.getWorldPosition(V); s.item.position.set(V.x - s.root.position.x, V.y - s.w.hang, V.z - s.root.position.z); s.item.rotation.y = s.b.root.rotation.y + s.b.body.rotation.y + (s.turn0 || 0); };
+  const inHand = s => { s.hand.getWorldPosition(V); const u = s.w.tips ? smooth(Math.max(0, Math.min(1, (V.y - s.w.hang - s.home[1] - .05) / .45))) : 0; s.item.position.set(V.x - s.root.position.x, V.y - s.w.hang - u * (s.w.tips || 0), V.z - s.root.position.z); s.item.rotation.x = u * SIDE; s.item.rotation.y = s.b.root.rotation.y + s.b.body.rotation.y + (s.turn0 || 0); };
   const steps = {          // each one: true when it is done
     turn: (s, dt) => { s.b.task = { yaw: s.w.side * SIDE, step: true }; return Math.abs(s.b.body.rotation.y - s.b.task.yaw) < .03; },
     down: (s, dt) => run(s, dt, 0, PICK.grab), up: (s, dt) => { const d = run(s, dt, PICK.lift, PICK.high); s.held = true; return d; },
@@ -51,7 +51,7 @@ export async function createErrands({ scene, town, bodies, places, circles }) {
   }, OUT = ['turn', 'down', 'up', 'raise', 'front', 'look', 'lay', 'leave'], IN = ['reach', 'lift', 'look', 'aside', 'lower', 'sink', 'rise', 'back'], CHECK = ['turn', 'down', 'up', 'judge', 'sink', 'rise', 'back'];
   const pose = (s, yaw, arm, low, step = false) => ({ clip: PICK.clip, t: PICK.high, yaw, arm, low, step, soft: .5 });
   function run(s, dt, a, b) { const long = Math.abs(b - a) / PICK.pace; s.t += dt; const k = Math.min(1, s.t / long), e = long > .8 ? k * .35 + smooth(k) * .65 : k; s.b.task = { clip: PICK.clip, t: a + (b - a) * e, yaw: s.b.task?.yaw ?? 0 }; return k >= 1; }
-  function drop(s, to) { s.held = false; s.from = s.item.position.toArray(); s.k = 0; const p = s.item.position; s.to = to ? to : [p.x, s.w.top, p.z, s.item.rotation.y]; }
+  function drop(s, to) { s.held = false; s.item.rotation.x = 0; s.from = s.item.position.toArray(); s.k = 0; const p = s.item.position; s.to = to ? to : [p.x, s.w.top, p.z, s.item.rotation.y]; }
 
   // ---------- getting up for a moment ----------
   let wait = D ? between(D.wait) * .6 : 0, trip = null;
@@ -69,7 +69,7 @@ export async function createErrands({ scene, town, bodies, places, circles }) {
         if (s.from) { s.k = Math.min(1, s.k + dt / .16); for (let i = 0; i < 3; i++) s.item.position.setComponent(i, s.from[i] + (s.to[i] - s.from[i]) * s.k); if (s.k === 1) { s.item.rotation.y = s.to[3]; s.from = null; } }
         const there = b.spot === s.w.place && Math.hypot(p.x - s.q.at[0], p.z - s.q.at[1]) < .3 && !b.walking && b.root.visible && b.body.visible, talks = o.talksTo === b.id || b.talking;
         if (!s.step) { if (!there || d > 24 || talks || o.quiet || b.g || !s.root.visible) continue; if ((s.wait -= dt) > 0) continue; s.list = [...(!s.w.top ? CHECK : s.out ? IN : OUT)]; s.step = s.list.shift(); s.t = 0; }
-        else if (!there) { b.task = null; s.step = ''; s.held = false; s.out = false; s.from = null; s.item.position.set(...s.home.slice(0, 3)); s.item.rotation.y = s.home[3]; s.wait = between(PICK.wait); continue; }          // he is gone: the thing lies in its box again
+        else if (!there) { b.task = null; s.step = ''; s.held = false; s.out = false; s.from = null; s.item.position.set(...s.home.slice(0, 3)); s.item.rotation.set(0, s.home[3], 0); s.wait = between(PICK.wait); continue; }          // he is gone: the thing lies in its box again
         if (talks && ['turn', 'look', 'judge', 'reach'].includes(s.step)) { if (s.held) { inHand(s); continue; } b.task = null; s.step = ''; s.wait = 6; continue; }          // somebody talks to him: he stays as he is, or doesn't start
         if (steps[s.step](s, dt)) { s.t = 0; s.step = s.list.shift() || ''; if (!s.step) { b.task = null; if (s.w.top) s.out = !s.out; s.wait = between(PICK.wait); } }
         if (s.held) inHand(s);

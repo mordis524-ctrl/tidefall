@@ -13,5 +13,5 @@ export function sparkTrail(scene, n = 46) {
       #include <colorspace_fragment>
       }` })); o.frustumCulled = false; o.renderOrder = 7; o.userData.painted = o.userData.ol = true; o.castShadow = o.receiveShadow = false; scene.add(o);
   let i = 0, wait = 0; const last = new T.Vector3(1e5, 0, 0);
-  return { mesh: o, update(dt, p, on) { now.value += dt; wait -= dt; if (!on || !p || wait > 0 || last.distanceTo(p) < .10) return; wait = .035; last.copy(p); const j = () => (Math.random() - .5) * .22; at.setXYZW(i, p.x + j(), p.y - .06 + j(), p.z + j(), now.value); at.needsUpdate = true; i = (i + 1) % n; } };
+  return { mesh: o, clear() { at.array.fill(-99); at.needsUpdate = true; } /* a cut of the camera */, update(dt, p, on) { now.value += dt; wait -= dt; if (!on || !p || wait > 0 || last.distanceTo(p) < .10) return; wait = .035; last.copy(p); const j = () => (Math.random() - .5) * .22; at.setXYZW(i, p.x + j(), p.y - .06 + j(), p.z + j(), now.value); at.needsUpdate = true; i = (i + 1) % n; } };
 }

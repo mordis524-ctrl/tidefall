@@ -10,7 +10,7 @@ import { boatSolids } from '../data/evershore.js'; import { wreckSolids } from '
 import { ZONE_LOOKS } from '../data/zoneLooks.js';
 
 land.banks = NEW.banks; if (NEW.islandBeauty) { land.solids.push(...campSolids(ground)); land.brush = brushNorth; }          // ISLANDBEAUTY
-if (NEW.homeStart && !NEW.threeDays /* js/evershore/home.js puts something in his way once the boat is there */) land.solids.push(...boatSolids()); if (NEW.threeDays) land.solids.push(...wreckSolids(ground));          // HOMESTART
+if (NEW.homeStart && !NEW.threeDays && !NEW.dayThree /* js/evershore/home.js puts something in his way once the boat is there */) land.solids.push(...boatSolids()); if (NEW.threeDays) land.solids.push(...wreckSolids(ground));          // HOMESTART
  const bare = bakeHeights(land), rocks = createRocks(bare.groundAt, { cliffs: CLIFFS, scree: SCREE, boulders: [] }), me = { hero: null };
 shutRock(bare, rocks, distances, []); towerGround(bare); bare.rocks = rocks; bare.tunnels = { at: () => null }; const H = NEW.lightRoom ? withRoom(bare, land, me) : bare;          // the tower last: its stair is nobody's cliff
 ZONE_LOOKS.homeIsland = land.look;

@@ -30,7 +30,8 @@ export const NOTES = {
 };
 
 // Hank in the middle of his cell: at = from its middle (m), face = toward the door
-export const HANK = { at: [2.15, 1.35], wide: .26, face: -2.2, view: 141, far: 2.8, head: 1.62, text: 'Talk to Hank' };
+export const HANK = { at: [2.15, 1.35], wide: .26, face: -2.2, view: 141, far: 2.8, head: 1.62, text: 'Talk to Hank',
+  crate: { back: .62, size: .585, y: .5, r: .5, up: 6.5, down: 10 } /* he waits on a crate behind him (switch `townMotions`) and gets up when Nolan is `up` meters away, sits again beyond `down` */ };
 
 // ---------- what they say. The owner reads every line before the switch goes on (docs/WRITING.md) ----------
 export const GATE = {          // out by the drawbridge, after the fight (the first two are his since Dec 29)

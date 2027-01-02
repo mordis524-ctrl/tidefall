@@ -88,7 +88,6 @@ export const SIGNS = {
   dodge: ['{dodge} Dodge right through his claw', 'Nothing can hit you while you dodge.'],
   back: ['Get behind him', 'While his claw is stuck, hit the crack in his shell.'],
   rock: ['Back off', 'Nothing hurts him while he’s a rock.'],
-  again: 'Fight him again',
 };
 export const SHOW = { go: 6, back: 7, rock: 4 };          // seconds
 

@@ -1,6 +1,8 @@
 // LONG CLOTH AND LONG HAIR: a skirt down to her calves, hair down her back, the ends of a bow. They swing by themselves, whatever clip plays, and give way before a leg, an arm or her back reaches them.
 // Looks only, no game rule reads it. Numbers: js/data/longCloth.js. Like js/looks/flow.js it runs right before the body is drawn (Skeleton.update), so it also follows bones that somebody bent after the clip.
 //   addLongCloth(body, 'minnow')   once per body (js/models.js, `longCloth`)
+//   body.userData.cloth = { fresh: true }   she is suddenly in another pose (a cut of the camera): cloth and hair begin anew, nothing stays hooked on a leg
+//   body.userData.cloth = { over: [[x, y, z], [x, y, z], r] }   what she sits on, a round log from a to b (heights as her own feet count them): the skirt lies over it. null = nothing
 import * as THREE from 'three';
 import { LONG_CLOTH } from '../data/longCloth.js';
 import { camera } from '../core.js';
@@ -32,7 +34,7 @@ function cloth(sk, D, root) {
     const K = chains.length, pairs = []; for (let c = 0; c < (C.ring ? K : K - 1); c++) { if (!C.wide) break; const A = chains[c], B = chains[(c + 1) % K]; pairs.push({ A, B, far: A.rest.map((p, r) => p.distanceTo(B.rest[r])), near: (bodies[C.hit] || []).map(Z => [0, .5].map(u => A.rest.map((p, r) => { b.lerpVectors(p, B.rest[r], .5); if (u && r) b.lerp(a.lerpVectors(A.rest[r - 1], B.rest[r - 1], .5), u); const s = along(b, Z.a.rest, Z.b.rest); return Math.min(Z.ra + (Z.rb - Z.ra) * s + C.thick * .6, e.copy(Z.a.rest).lerp(Z.b.rest, s).distanceTo(b) - .002); }))) }); }
     return { C, on, by, chains, pairs, low: V(), lift: 0 };
   });
-  const thighs = ['Left', 'Right'].map(s => [bone(s + 'UpLeg'), bone(s + 'Leg'), bone(s + 'Foot')]), head = bone('Head'), ground = V(), eye = V(); let fresh = true, left = 0, light = false;
+  const thighs = ['Left', 'Right'].map(s => [bone(s + 'UpLeg'), bone(s + 'Leg'), bone(s + 'Foot')]), head = bone('Head'), ground = V(), eye = V(); let fresh = true, left = 0, light = false, over = null;
 
   function along(p, A, B) { d.subVectors(B, A); const l = d.lengthSq(); return l ? clamp(n.subVectors(p, A).dot(d) / l, 0, 1) : 0; }
   // out of a body: -> how far it had to go (in `n`)
@@ -64,6 +66,9 @@ function cloth(sk, D, root) {
         for (const c of chains) for (let r = 1; r < c.p.length; r++) for (let t = 0; t < AT.length; t++) { const f = AT[t]; b.lerpVectors(c.p[r - 1], c.p[r], f); const o = outOf(b, B[i], c.near[i][r][t] * z, c.side); if (o) { c.p[r].addScaledVector(n, o * f * 1.15); if (t && r > 1) c.p[r - 1].addScaledVector(n, o * (1 - f) * 1.15); } }
         for (const { A, B: Z, near } of pairs) for (let r = 1; r < A.p.length; r++) for (let u = 0; u < 2; u++) { b.lerpVectors(A.p[r], Z.p[r], .5); if (u) b.lerp(a.lerpVectors(A.p[r - 1], Z.p[r - 1], .5), .5); d.copy(A.side).add(Z.side).normalize(); const o = outOf(b, B[i], near[i][u][r] * z, one.copy(d)); if (o) { A.p[r].addScaledVector(n, o * (u ? .8 : 1)); Z.p[r].addScaledVector(n, o * (u ? .8 : 1)); if (u && r > 1) { A.p[r - 1].addScaledVector(n, o * .5); Z.p[r - 1].addScaledVector(n, o * .5); } } }
       }
+      // what she sits on: the skirt lies over it
+      if (over && C.ring) { const r0 = (over.r + C.thick) * 1; for (const c of chains) for (let r = 1; r < c.p.length; r++) for (const f of AT) { b.lerpVectors(c.p[r - 1], c.p[r], f); const o = outOf(b, over, r0, c.side); if (o) { c.p[r].addScaledVector(n, o * f * 1.1); if (r > 1) c.p[r - 1].addScaledVector(n, o * (1 - f) * 1.1); } }
+        for (const { A, B: Z } of pairs) for (let r = 1; r < A.p.length; r++) { b.lerpVectors(A.p[r], Z.p[r], .5); const o = outOf(b, over, r0, one.copy(A.side).add(Z.side).normalize()); if (o) { A.p[r].addScaledVector(n, o); Z.p[r].addScaledVector(n, o); } } }
       for (const c of chains) for (let r = 1; r < c.p.length; r++) {
         if (C.front) { a.subVectors(c.p[r], c.goal[r]); const o = -a.dot(c.side) - C.front; if (o > 0) c.p[r].addScaledVector(c.side, o); }
         a.subVectors(c.p[r], c.p[r - 1]); const l = a.length() || 1e-4; c.p[r].copy(c.p[r - 1]).addScaledVector(a, c.len[r - 1] * z / l); if (C.floor && c.p[r].y < ground.y + C.floor) c.p[r].y = ground.y + C.floor;
@@ -77,6 +82,7 @@ function cloth(sk, D, root) {
       o.quaternion.copy(par).invert().multiply(q); if (!r) c.now ??= Qt(); c.now.copy(q); o.updateMatrix(); o.matrixWorld.multiplyMatrices(o.parent.matrixWorld, o.matrix); }); }
   }
   return dt => {
+    const own = root.userData.cloth ?? root.parent?.userData.cloth; if (own?.fresh) { fresh = true; own.fresh = false; } if (own?.over) { over ??= { a: { now: V() }, b: { now: V() }, r: 0 }; over.a.now.fromArray(own.over[0]); over.b.now.fromArray(own.over[1]); over.r = own.over[2]; } else over = null;
     ground.setFromMatrixPosition(root.matrixWorld); const was = light; light = eye.setFromMatrixPosition(head.matrixWorld).distanceTo(camera.position) > D.far; if (was !== light) fresh = true; for (const l of Object.values(bodies)) for (const B of l) { B.a.set(); B.b.set(); }
     for (const S of sets) {
       goals(S); const o = S.on, jump = fresh || o.at.distanceToSquared(o.old) > 2.2; if (jump || light) { for (const c of S.chains) c.p.forEach((p, r) => { p.copy(c.goal[r]); c.v[r].set(0, 0, 0); }); if (!light) for (let i = 0; i < 40; i++) step(S, STEP); pose(S); continue; }

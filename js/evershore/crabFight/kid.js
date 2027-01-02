@@ -18,7 +18,7 @@ export function createKid({ scene, player, H }) {
         // behind him, seen from whoever comes at him. Without anybody: the way he came
         const away = danger ? Math.atan2(P.x - danger[0], P.z - danger[1]) : far > .1 ? Math.atan2(p.x - P.x, p.z - P.z) : 0;
         side = S(Math.atan2(p.x - P.x, p.z - P.z) - away) >= 0 ? 1 : -1;          // on the side she is on already, so she never runs through between them
-        for (const d of [K.aside, K.aside * 1.5, .4, -K.aside, -K.aside * 1.5, -.4].map(d => d * side)) { const x = P.x + S(away + d) * gap, z = P.z + C(away + d) * gap; if (free(x, z) && !marks.some(m => !m.gone && inside(m, x, z, .6))) { want = [x, z]; break; } }
+        for (const d of [...(danger ? [] : [0] /* nobody to hide from: she stays on her side. Without it she ran around him in circles for as long as he stood still */), ...[K.aside, K.aside * 1.5, .4, -K.aside, -K.aside * 1.5, -.4].map(d => d * side)]) { const x = P.x + S(away + d) * gap, z = P.z + C(away + d) * gap; if (free(x, z) && !marks.some(m => !m.gone && inside(m, x, z, .6))) { want = [x, z]; break; } }
         if (!want || far > gap + 5 && crumbs.length > 2) { want = crumbs.find(q => Math.hypot(q[0] - p.x, q[1] - p.z) < 1.2) ? crumbs[Math.min(crumbs.length - 1, crumbs.findIndex(q => Math.hypot(q[0] - p.x, q[1] - p.z) < 1.2) + 2)] : want || crumbs[0]; }
       }
       // around him, not past whoever he fights

@@ -23,7 +23,7 @@ function shape(body, own) {
 function alive(body) {
   const eyes = body.getObjectByName('x_eyes'), lids = body.getObjectByName('x_lids') /* the new townsman: lids come down over his eyes, the first one's eyes were pressed flat */, mouth = body.getObjectByName('x_mouth'); if (!(eyes || lids) || !mouth) return null; const y = mouth.position.y; lids?.scale.setScalar(.001); let t = Math.random() * 9, wait = 1 + Math.random() * 3, open = 0;
   return (dt, talks) => { t += dt; if ((wait -= dt) < -.16) wait = Math.random() < .15 ? .12 : 1.8 + Math.random() * 3.6; const k = wait < 0 ? Math.sin(Math.min(1, -wait / .16) * Math.PI) : 0; if (lids) { lids.scale.setScalar(k ? 1 : .001); lids.scale.y = Math.max(.001, k); } else eyes.scale.y = 1 - .93 * k;
-    const want = talks ? Math.max(0, Math.sin(t * 13.1) * .5 + Math.sin(t * 7.3 + 1) * .45 + .22) * (Math.sin(t * 1.7) > -.72 ? 1 : 0) : 0; open += (want - open) * Math.min(1, dt * 22); mouth.position.y = y - .0105 * open; };
+    const want = typeof talks === 'number' ? talks /* BIGTALK: as far as the recording says */ : talks ? Math.max(0, Math.sin(t * 13.1) * .5 + Math.sin(t * 7.3 + 1) * .45 + .22) * (Math.sin(t * 1.7) > -.72 ? 1 : 0) : 0; open += (want - open) * Math.min(1, dt * 22); mouth.position.y = y - .0105 * open; };
 }
 // One body in one set of colors. Shape and paint are the same for everybody with that body; a new set of colors is only 14 numbers for the shader.
 // The file's second picture says which part of the clothes a spot belongs to (PARTS), read without smoothing.
@@ -108,7 +108,7 @@ export async function createPackPeople({ scene, people, ink = true, motions = fa
       // The mixer leaves a bone alone when its turn has not changed. So every bone we bend goes back to where the mixer had it first.
       update(dt) {
         if (src.geo) { const d = EYE.setFromMatrixPosition(root.matrixWorld).distanceTo(camera.position), l = me.light ?? (light ? d > 13 : d > 15); if (l !== light) { light = l; for (const o of skins) o.geometry = l ? src.geo.far : src.geo.near; } }
-        if (!light) face?.(dt, me.speaks || name === 'talk');
+        if (!light) face?.(dt, typeof me.speaks === 'number' ? me.speaks : me.speaks || name === 'talk');
         for (const b of bent) if (b.userData.was) b.quaternion.copy(b.userData.was); mixer.update(dt); for (const b of bent) (b.userData.was ??= new T.Quaternion()).copy(b.quaternion);
         body.updateMatrixWorld(true); body.getWorldQuaternion(R0) /* his body, not the spot he stands on: on a stool and at a box he turns on it (js/town/) */; still += ((/walk|stroll/.test(name) ? 0 : 1) - still) * Math.min(1, dt * 5);
         straight += ((UPRIGHT.has(name) ? 1 : 0) - straight) * Math.min(1, dt * 5); if (def.stoop && straight < .99) bones.forEach((b, i) => turn(b, AX.set(1, 0, 0), def.stoop * Math.PI / 180 * LEAN[i] * (1 - straight)));
