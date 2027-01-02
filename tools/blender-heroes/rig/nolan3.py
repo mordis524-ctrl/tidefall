@@ -149,6 +149,7 @@ def main(src=ROOT / 'assets/models/hero_nolan2.glb', folder=ROOT / 'assets/model
         for q, x in zip(j['bufferViews'], views): q['byteOffset'] = len(body); q['byteLength'] = len(x); body += x + b'\0' * (-len(x) % 4)
         j['buffers'][0]['byteLength'] = len(body); js = json.dumps(j, separators=(',', ':')).encode(); js += b' ' * (-len(js) % 4); out = folder / (name + '.glb'); out.write_bytes(struct.pack('<III', 0x46546C67, 2, 28 + len(js) + len(body)) + struct.pack('<II', len(js), 0x4E4F534A) + js + struct.pack('<II', len(body), 0x004E4942) + body)
         for s in ('.dye.png', '.hair.png', '.dye.json', '.hair.json'): shutil.copyfile(str(src)[:-4] + s, folder / (name + s))
+        q = folder / (name + '.dye.json'); q.write_text(q.read_text().replace('"model": "hero_nolan2.glb"', f'"model": "{name}.glb"'))
         print(out.name, round(out.stat().st_size / 1e6, 2), 'MB')
 
 
