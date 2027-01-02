@@ -164,6 +164,7 @@ export function createDayThree({ env, land, H, lift, root, views, air, sea, camp
     reset() { stage.dark(0, 0); talk.close(); play = null; step = null; },
     *things() { if (button && !talk.on && !menuOpen()) yield { x: button.at[0], z: button.at[1], up: .55, far: 2.6, first: true, text: button.text, run() { button = null; } }; },
     update(dt) {
+      document.documentElement.classList.toggle('dayPicture', !!cam);
       clock += dt; if (soon && G.running && !coverUp() && !titleHolds() && he.ready()) { soon = false; start(me.first, true); } if (leaving) { st.frozen = .2; seats(); return; }
       stage.update(dt); talk.update(dt); for (const l of timers.slice()) if ((l.t -= dt) <= 0) { timers.splice(timers.indexOf(l), 1); l.f(); } run(dt); voice(dt); if (big) { voiceBig(dt); big.update(dt); } move?.(dt); blue.update(dt); things.update(dt); blueSpot.copy(blue.p); blueSpot.y -= g(P.x, P.z);
       if (boat.visible) seats(); if (turning) { const k = soft((turning.t += dt) / turning.s); pinned.yaw = turning.a + (turning.b - turning.a) * k; she.root.rotation.y = turning.c + (turning.d - turning.c) * k; if (k >= 1) turning = null; }
