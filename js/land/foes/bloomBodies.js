@@ -13,7 +13,7 @@ export const bloomBodies = creature => ({
     const b = creature('blowball');
     const pose = (s, k, v, t) => {
       b.tick(t); const bare = s === 'blow' || s === 'bald', hold = b.ease('hold', s === 'wind' ? step(0, .75, k) : 0, 14), puff = b.ease('puff', s === 'blow' ? 1 - k : 0, 26), hit = b.ease('hit', s === 'bump' ? 1 : 0, 24), sad = b.ease('sad', s === 'bald' ? 1 : 0, 9);
-      const fl = b.ease('fl', bare ? 0 : 1, s === 'blow' ? 30 : 5), w = t * (s === 'bald' ? 21 : 13), sw = S(w) * v, hum = hold * S(t * 38) * .02;
+      const fl = b.ease('fl', bare ? 0 : 1, s === 'blow' ? 30 : 5), w = b.beats('w', s === 'bald' ? 21 : 13), sw = S(w) * v, hum = hold * S(t * 38) * .02;
       b.man.position.set(hum, Math.abs(C(w * .5)) * .07 * v - hold * .02, hit * .20 - hold * .12 + puff * .10); b.man.rotation.set(.10 * v + hit * .42 - hold * .20 + puff * .30 + sad * .10 * v, 0, sw * .10);
       b.size('ball', 1 + hold * .16 - puff * .06, 1 + hold * .14 + S(w) * .02 * v); b.turn('ball', S(t * 1.6) * .03, S(t * .8) * .10 * (1 - v) * (1 - hold), sw * .07 + sad * S(t * 26) * .05); b.move('ball', 0, S(t * 2.2) * .012 * (1 - v), 0);
       const fs = Math.max(.001, fl * (1 + hold * .12 + .02 * S(t * 3))); b.size('fluff', fs); b.turn('fluff', S(t * 1.1) * .05, 0, S(t * 1.7) * .06 + sw * .08);

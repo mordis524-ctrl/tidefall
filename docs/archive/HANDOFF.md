@@ -2,6 +2,12 @@
 
 Search this file, never read it whole. Newest on top.
 
+## 2026-12-31 (9 pm) - Claude (Opus 5.6): no stones in the game for now (`noStones`, ON everywhere)
+- **The owner, 8:21 pm:** no Tidestones and no stonewords, "at least not yet", they make him too strong. Souls are the main thing. docs/NO_STONES.md, with his idea to equip souls instead.
+- **Out:** drops, shops, effects, tab, sockets, Stonecutter, stones column. All code and what a hero owns stay. New places call `dropStone`, never `giveStone`.
+- **Checked by script:** the Keep with both bosses to the thank-you, both field bosses, 24 elites, a chest, the Bag, the Stats page: no stone, no word about one, no errors. **Not checked:** a person, how hard the Keep feels now.
+- **Next:** he plays it. If the Keep is too hard, that's the numbers of the Keep, not stones.
+
 ## 2026-12-31 (8 pm) - Claude (Opus 5.6): seven fixes after his memories test, live in the game and the demo
 - **His yes, 7:48 pm:** "I liked the memories". `memories` is on in the whole game too. He hasn't found the hidden one yet.
 - **The invisible cone in the chapel:** the chest of the secret room below blocked on every floor. Every chest and door of the new Keep knows its own floor now (js/runs/mapDirector.js).

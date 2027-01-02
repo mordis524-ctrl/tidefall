@@ -4,7 +4,7 @@
 // For whoever builds the day around it: `crabs.onEnd = () => {...}` comes when the sea has taken him and the sun is up. `crabs.start('way' | 'beach' | 'big')` begins anywhere.
 // Tests: ?play&zone=homeIsland&lvl=1&evershore&new=rockCrab, and &crab=beach or &crab=big to begin down there.
 import * as THREE from 'three'; import { ENEMIES } from '../../data/enemies.js'; import { enemyStats } from '../../scaling.js';
-import { BEACH, BIG, BIG_LOOK, KID, LIGHT, RAFT, SHOW, SIGNS, SMALL, STAR, START, TOP, WAVES } from '../../data/rockCrab.js';
+import { BEACH, BIG, BIG_LOOK, KID, LIGHT, RAFT, SHOW, SMALL, STAR, START, TOP, WAVES } from '../../data/rockCrab.js';
 import { camera } from '../../core.js'; import { shore } from '../../data/land/northland/shape.js'; import { LIGHTS } from '../../data/questLook.js'; import { personLight } from '../../quests/lights.js';
 import { createStage, lookFrom } from '../../land/newvale/raid/stage.js'; import { menuOpen } from '../../menus.js';
 import { big, BIG_BRAIN, bigClear, bigWarm } from '../../boss/rockCrab.js'; import { lesson } from './crabs.js';
@@ -84,7 +84,6 @@ export function createCrabFight({ env, land, H, lift, root, views, air, sea, foe
     onEnd: null, start, kid, light, raft, sign, big, get at() { return at; }, get boss() { return boss; }, get foes() { return mine.filter(live); }, get film() { return film; }, get wave() { return done; },
     looks: () => looking, ready: () => raft.ready() && kid.ready(), waiting: () => !me.ready() || !foes.W.I, warm: () => [...bigWarm(foes.W), ...raft.warm(), ...kid.arm.warm(), ...guide.warm()], put() { const p = begin === 'way' ? START.at : TOP.at; env.travelTo(...p); at = 'soon'; }, reset() { clear(); at = 'off'; },
     fall() { if (!['way', 'big', 'rise'].includes(at)) return false; st.hp = 1; lose(); return true; },
-    *things() { if (at === 'after' && !film) yield { x: RAFT.at[0], z: RAFT.at[1], up: 1.6, far: 5.5, first: true, text: SIGNS.again, run() { stage.dark(1, .4); at = 'soon'; wait(.5, () => start('big')); } }; },
     frame(cam, dt) { light.frame(dt); },
     update(dt) {
       for (const l of later.slice()) if ((l.t -= dt) <= 0 && later.includes(l)) { later.splice(later.indexOf(l), 1); l.f(); }

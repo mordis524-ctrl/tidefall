@@ -11,7 +11,7 @@ export const wanderBodies = creature => ({
     const b = creature('meadowback'), LEGS = [['FL', 0], ['BR', .08], ['FR', PI], ['BL', PI + .08]];
     const pose = (s, k, v, t) => {
       b.tick(t); const eat = b.ease('eat', s === 'graze' ? 1 : 0, 2.2), up = b.ease('up', s === 'look' ? 1 : 0, 4), low = b.ease('low', s === 'paw' ? 1 : 0, 9), run = b.ease('run', s === 'charge' ? 1 : 0, 14), rear = b.ease('rear', s === 'rear' ? step(0, .75, k) : 0, 12), slam = b.ease('slam', s === 'stomp' ? 1 - step(.4, 1, k) : 0, 34), puff = b.ease('puff', s === 'puffed' ? 1 : 0, 6), butt = b.ease('butt', s === 'butt' ? S(clamp(k) * PI) : 0, 22);
-      const w = t * (4.2 + run * 9), sw = S(w), m = Math.max(v, run), br = S(t * 1.25), bob = Math.abs(C(w)) * (.045 + .09 * run) * m;
+      const w = b.beats('w', 4.2 + run * 9), sw = S(w), m = Math.max(v, run), br = S(t * 1.25), bob = Math.abs(C(w)) * (.045 + .09 * run) * m;
       b.man.position.set(0, bob - .05 * low - .06 * slam, -.10 * low + .22 * butt); b.man.rotation.set(0, 0, sw * .028 * m);
       b.turn('body', -.40 * rear + .13 * slam + .05 * low + .03 * S(w * 2) * run, 0, sw * .035 * m); b.move('body', 0, .30 * rear + .012 * br, -.12 * rear); b.size('body', 1 + .010 * br + .03 * puff * S(t * 8), 1 + .014 * br);
       b.turn('tree', S(t * 1.1) * .035 - .10 * run + .20 * rear + .06 * S(w * 2 + 1) * m, 0, S(t * .83) * .045 + sw * .05 * m);
@@ -31,7 +31,7 @@ export const wanderBodies = creature => ({
     const b = creature('tiptoe');
     const pose = (s, k, v, t) => {
       b.tick(t); const eat = b.ease('eat', s === 'graze' ? step(.15, .4, k % 1) * (1 - step(.7, .95, k % 1)) : 0, 12), still = b.ease('still', s === 'freeze' ? 1 : 0, 16), up = b.ease('up', s === 'look' ? 1 : 0, 9), mad = b.ease('mad', /wind|peck|kick|fly|chase/.test(s) ? 1 : 0, 10), back = b.ease('back', s === 'wind' ? step(0, .7, k) : 0, 16), hit = b.ease('hit', s === 'peck' ? 1 : 0, 34), hop = b.ease('hop', s === 'fly' ? S(clamp(k) * PI) : 0, 26), dizzy = b.ease('dizzy', s === 'dizzy' ? 1 : 0, 10);
-      const w = t * (6.2 + mad * 5), m = v * (1 - still), sw = S(w), nod = S(w * 2 + .5) * m, live = 1 - still;
+      const w = b.beats('w', 6.2 + mad * 5), m = v * (1 - still), sw = S(w), nod = S(w * 2 + .5) * m, live = 1 - still;
       b.man.position.set(0, Math.abs(C(w)) * .05 * m + hop * .9 - eat * .10, hit * .16); b.man.rotation.set(0, dizzy * S(t * 5) * .25, dizzy * S(t * 6) * .10);
       b.turn('body', .10 * m + eat * .55 - back * .26 + hit * .42 + S(t * 1.6) * .02 * live, sw * .07 * m, sw * .06 * m); b.move('body', 0, S(t * 1.9) * .010 * live, 0);
       // the head stays where it is and the body walks under it, like every bird
