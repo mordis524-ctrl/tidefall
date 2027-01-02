@@ -8,7 +8,7 @@ import { CLEAN as C } from '../data/cleanFalls.js';
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export function createClean(B) {
   const { O, P, H, W, lift, player } = B, me = { kind: null, slope: 0, running: 0, forced: 0, log: null }; let q = null, hx = 1e9, hz = 0, hung = 0, hy = 1e9, tried = 0;
-  const floor = (x, z) => H.heightAt(x, z), can = (x, z) => B.ok(x, z) && (B.planks(x, z) !== null || H.clearAt(x, z) > .1), deep = (x, y, z) => !!W.rocks && !lift.hero.under && W.rocks.blocked(x, y, z);
+  const floor = (x, z) => H.heightAt(x, z), can = (x, z) => B.ok(x, z) && (B.planks(x, z) !== null || H.clearAt(x, z) > .1), deep = (x, y, z) => !lift.hero.under && (!!W.rocks && W.rocks.blocked(x, y, z) || !!W.wood?.(x, z, y));
   // the top of whatever he would stand on here, asked from around height y
   function surface(x, z, y) {
     const p = B.planks(x, z); if (p !== null && y > p - 1.2) return p; let s = B.bed(x, z, O.solid(x, z, lift.hero.under)); const T = B.tops(), t = T?.at(x, z) ?? null; if (t !== null) s = y > t - 1 ? t : Math.min(s, t); if (s === null || s > y + 40) s = floor(x, z);

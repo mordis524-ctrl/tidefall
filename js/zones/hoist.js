@@ -5,9 +5,10 @@ import { railed } from '../data/land/hoist/rooms.js';
 import { WATER } from '../data/land/hoist/shape.js';
 import { bakeHeights, distances, inPoly } from '../land/heights.js';
 import { CLIFFS, kindOf } from '../data/land/hoist/cliffs.js'; import { createRocks } from '../land/newvale/rockSolid.js'; import { closeTown } from '../land/hoist/edge.js';
+import { trunksOf } from '../data/land/newvale/trunk.js';
 import { ZONE_LOOKS } from '../data/zoneLooks.js';
 
-const H = bakeHeights(land), me = { hero: null }; H.railed = railed; plant(H);
+const H = bakeHeights(land), me = { hero: null }; H.railed = railed; trunksOf(H, plant(H));
 H.tunnels = { at: () => null }; H.rocks = createRocks(H.groundAt, { list: CLIFFS, kind: kindOf }); closeTown(H, H.rocks, distances, land.start, barsOf());          // the drawn rock stops hero and camera, and past the end of the village there is no way, on foot or in the air (js/land/hoist/edge.js)
 H.bay = { sea: 0, wet: (x, z) => H.heightAt(x, z) < -.6 };          // whoever lands in the harbor goes under, and climbs out where he last stood (js/openCamera/jump.js). It costs nothing
 ZONE_LOOKS.hoist = land.look;

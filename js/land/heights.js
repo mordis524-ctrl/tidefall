@@ -104,7 +104,7 @@ export function bakeHeights(land) {
   for (const p of [...(land.plots || []).flatMap(p => p.blocks || [p]), ...(land.solids || [])]) {
     if (p.open) continue;                                   // a plot you can walk under or over (stalls on posts, arcades)
     const r = 3, half = p.r || Math.hypot(p.w, p.d) / 2;
-    each([p.x - half - r, p.z - half - r, p.x + half + r, p.z + half + r], (x, z, k) => lower(k, (p.r ? Math.hypot(x - p.x, z - p.z) - p.r : boxDist(x, z, p)) - .1));
+    each([p.x - half - r, p.z - half - r, p.x + half + r, p.z + half + r], (x, z, k) => lower(k, (p.edge ? p.edge(x, z) /* a trunk as it is drawn: js/data/land/newvale/trunk.js */ : p.r ? Math.hypot(x - p.x, z - p.z) - p.r : boxDist(x, z, p)) - .1));
   }
   for (const P of land.forbidden || []) each(boxOf(P, 3), (x, z, k) => { const d = polyDist(x, z, P); lower(k, inPoly(x, z, P) ? -d : d); });
   const edge = land.outline, water = land.water ?? -FAR;

@@ -1,6 +1,7 @@
 // HOIST, what stands where. Pure data. Angles and meters as in shape.js. Drawn by js/land/hoist/. Homes: the kit of js/data/villageHomes.js.
 import { at, facing, STEPS, STREET, DEG } from './shape.js';
 import { HOMES, homeWalls, homeOf } from '../../villageHomes.js';
+import { trunkSolid } from '../newvale/trunk.js';
 import { houseWalls } from '../../../packs/houseWalls.js';
 import { NEW } from '../../newLooks.js'; import { STALL_HIGH, TUB, TUBS, WHEEL_NEW } from './pieces.js';   // PIECES
 
@@ -87,7 +88,6 @@ export const barsOf = () => { const h = SCULPTED.find(h => h.name === 'boatbuild
 
 // ---------- what nobody walks through ----------
 export const place = (deg, r, turn = 0) => ({ at: at(deg, r), yaw: facing(deg) + turn });
-const TRUNK = 1.75;          // the roots run out wide at the foot of a tree: nobody stands in them
 export function townSolids() {
   const S = [];
   for (const h of HOMES_AT) { const p = place(h.deg, h.r, h.turn); for (const w of homeWalls(h.home, p.at, p.yaw)) S.push({ ...w, top: h.y + w.high, kind: 'home' }); }
@@ -102,6 +102,6 @@ export function townSolids() {
   { // the forge: its back wall, the stone room on the left, posts, hearth and anvil
     const F = FORGE, p = place(F.deg, F.r, F.turn), c = Math.cos(p.yaw), s = Math.sin(p.yaw), put = (x, z, w, d, top, slim) => S.push({ x: p.at[0] + x * c + z * s, z: p.at[1] - x * s + z * c, w, d, yaw: p.yaw, top: F.y + top, slim, kind: 'forge' });
     put(-3.4, -.4, 4.2, 5.2, 4.2); put(-3.4, -.4, 5, 6, 4.2, true); put(2.2, -2.9, 7, .4, 4.2); put(2.2, -2.9, 7.4, 1.1, 4.2, true); put(2.6, -2, 2.6, 1.3, 2, true); put(1.4, .5, .8, .5, 1, true); put(SEAT[0], SEAT[1], .7, .6, .5, true); put(4.8, -.9, .7, 1.8, 1, true); for (const x of [-.8, 5.4]) put(x, 2.4, .4, .4, 4, true); }
-  for (const [deg, r, , s, kind] of TREES_AT.slice(0, 3)) { const [x, z] = at(deg, r); S.push({ x, z, r: TRUNK * s, slim: true, kind: 'tree', top: (r > 52 ? U : M) + 5, log: {} }); }
+  for (const [i, [deg, r, , s, kind]] of TREES_AT.slice(0, 3).entries()) { const [x, z] = at(deg, r); S.push({ ...trunkSolid({ kind, x, z, s, y: r > 52 ? U : M, turn: i * 2.4 }, () => r > 52 ? U : M), top: (r > 52 ? U : M) + 5, log: {} }); }
   return S;
 }

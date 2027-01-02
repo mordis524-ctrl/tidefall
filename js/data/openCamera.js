@@ -41,7 +41,16 @@ export const CAMERA = {
   closer: 14, farther: 1.7,             // coming closer is quick, going back is slow
   least: 1.5,                           // never closer than this
   fade: 1.15,                           // closer than this he isn't drawn, so nobody looks into his helmet
+  trunkOut: 22, trunkBack: 9, trunkAhead: 1.6,           // around the trunk of a tree (js/openCamera/aroundTrunks.js): how quickly it is beside it, and back where it belongs · it begins so many meters before
   hands: .45,                           // this long after his hand moved the view, the camera has no ideas of its own about up and down
+};
+
+// He dashed past somebody big who now covers him: the view swings around by itself until he can be seen (js/openCamera/aside.js)
+export const ASIDE = {
+  half: .7, least: .85, air: .35,       // half an enemy's width = its size times this (or `half` in its own row, in meters) · narrower ones than this never count · so much air beside it
+  eye: 1.1,                             // whoever is lower than the line from here on him to the camera doesn't cover him
+  most: 190, gain: 900, soft: 7, slow: 24,      // degrees a second at most · how fast it gets going · the last part is slow: so many times the degrees still to go, never under `slow`
+  seconds: 1.3, hand: 3,                // after this it stops, wherever it is · his own hand turned the view by more than this many degrees: it stops at once
 };
 
 // Settings the player has (Settings, "Camera"). [least, most, step, start]

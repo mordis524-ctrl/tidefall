@@ -2,9 +2,10 @@
 //   the ground, the sea, the walls of buildings, the cave (floor below, roof above, rock around), and the tops of the trees: it stays below the leaves when the
 //   hero walks under them, so nothing ever has to disappear. Trunks don't push it around, it only never stands inside one.
 import { createSolid } from '../../openCamera/solid.js';
-import { KEEP } from '../../data/openCamera.js';
+import { CAMERA, KEEP } from '../../data/openCamera.js';
 import { BRIDGES } from '../../data/land/newvale/buildings.js';
 import { TREES } from '../../data/land/newvale/trees.js';
+import { trunkOf } from '../../data/land/newvale/trunk.js';
 import { GROTTOCAPS } from '../../data/land/newvale/grottoCaps.js';          // GROTTO: the tall mushrooms
 
 // how high the roof of a cave is, across it: 0 = its middle, 1 = its wall. The same curve is drawn in cave.js
@@ -19,7 +20,7 @@ export function createNear({ land, H, lift }) {
   const put = (o, r) => { for (let i = Math.floor((o.x - r) / CELL); i <= Math.floor((o.x + r) / CELL); i++) for (let j = Math.floor((o.z - r) / CELL); j <= Math.floor((o.z + r) / CELL); j++) { const k = i * 4096 + j; if (!cells.has(k)) cells.set(k, { walls: [], tops: [] }); cells.get(k)[o.tree ? 'tops' : 'walls'].push(o); } };
   for (const s of land.solids) if (!s.slim || s.log) put({ ...s, c: Math.cos(s.yaw || 0), s: Math.sin(s.yaw || 0) }, (s.r || Math.hypot(s.w, s.d) / 2) + 1);
   for (const b of BRIDGES) for (const e of [-1, 1]) { const dx = b.b[0] - b.a[0], dz = b.b[1] - b.a[1], l = Math.hypot(dx, dz), yaw = Math.atan2(-dz, dx), o = e * (b.w / 2 - .1); put({ x: (b.a[0] + b.b[0]) / 2 - dz / l * o, z: (b.a[1] + b.b[1]) / 2 + dx / l * o, w: l, d: .4, top: Math.max(...b.h) + .85, c: Math.cos(yaw), s: Math.sin(yaw) }, l / 2 + 1); }          // the railings: only the camera minds them
-  for (const p of land.plants) { const T = TREES[p.kind]; put({ tree: true, x: p.x, z: p.z, r: T.wide * p.s, lo: p.y + T.clear * p.s - .5, hi: p.y + T.tall * p.s + .6, trunk: T.trunk * p.s + .35 }, T.wide * p.s + .5); }
+  for (const p of land.plants) { const T = TREES[p.kind]; put({ tree: true, x: p.x, z: p.z, r: T.wide * p.s, lo: p.y + T.clear * p.s - .5, hi: p.y + T.tall * p.s + .6, p }, T.wide * p.s + .5); }
   function solid(x, z, under, y = null) {
     const p = H.tunnels.at(x, z); let g = H.groundAt(x, z);
     if (p && p.room > .12) {          // in the cave, or over it: the height says which. Without a height the hero's own layer counts
@@ -37,7 +38,8 @@ export function createNear({ land, H, lift }) {
   solid.learn = base.learn; solid.stone = base.stone;
   const own = { head: true,          // numbers of the camera here: in the cave it feels walls like in the Keep, outside everything is as always
     get feel() { return lift.hero.under ? KEEP.rig.feel : undefined; }, turning: KEEP.rig.turning, wide: KEEP.rig.wide, fast: KEEP.rig.fast, get closer() { return lift.hero.under ? KEEP.rig.closer : undefined; }, get leadMore() { return lift.hero.under ? KEEP.rig.leadMore : undefined; },
-    inside(x, y, z) { const L = cells.get(key(x, z)); if (L) for (const o of L.tops) if (y < o.lo + 1 && Math.hypot(x - o.x, z - o.z) < o.trunk) return true; return false; },
+    inside(x, y, z) { const L = cells.get(key(x, z)); if (L) for (const o of L.tops) if (y < o.lo + 1 && Math.hypot(x - o.x, z - o.z) < 5) { const t = trunkOf(o.p, x, y, z, .14); if (Math.hypot(x - t.x, z - t.z) < t.r) return true; } return false; },
+    trunkAt(x, y, z) { const L = cells.get(key(x, z)); if (L) for (const o of L.tops) if (y < o.lo + 1 && Math.hypot(x - o.x, z - o.z) < 5) { const t = trunkOf(o.p, x, y, z, .3); if (Math.hypot(x - t.x, z - t.z) < t.r + CAMERA.trunkAhead) return t; } return null; },          // js/openCamera/aroundTrunks.js
   };
   return { solid, own, pitch: 3, look: P => { const s = land.spots.find(s => s.look !== undefined && Math.hypot(P.x - s.at[0], P.z - s.at[1]) < 8); return s ? s.look : Math.atan2(-P.x, P.z + 174) * 180 / Math.PI; } };          // the first look goes to the castle, whatever stands in between
 }
