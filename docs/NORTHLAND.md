@@ -95,8 +95,21 @@ From the morning after the storm to Halfstorm's far pier. It replaces every olde
 - **A light never hides.** Wendell's lantern light hangs in the land, not in the boat: another number of lights builds every paint again.
 - **Checks:** `node tools/evershore/dayThreePlay.mjs <folder>` plays all of it from the title, keys first, then a controller, closes the browser once. `tools/evershore/dayThree.mjs` = pictures of any part. Built too late: 0.
 - **Scores (Claude, looked at in motion):** morning 8.5, following Blue 8.5, picking up the glass 8.5, the necklace 8.5, Blue leaves 8.5, the night and the lantern 9, talking with Wendell 9, three in the boat 9, the pier 8.5.
+- **Fixed Jan 1, 7:30 pm:** Wendell's boat turned almost a full circle before it landed, now it comes straight in. The glass in the sand is as small as on the necklace (`NECKLACE.size`), with a small glint. Minnow ran around Nolan in circles whenever he stood still (js/evershore/crabFight/kid.js).
 - **Weak:** Wendell's boat glides in, nobody rows. In her hand the bracelet sinks a little into the palm.
 - **Not checked:** a person, real FPS, two players, the sound of the voices in the scene.
+### The talking test (`bigTalk`, off, Jan 1, the owner picks)
+Big people from the waist up while somebody talks, only in Wendell's arrival. New: https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&new=dayThree,bigTalk&day3=night . As before: the same link without `,bigTalk`.
+- **His rules:** Nolan left, Wendell right, Minnow takes Nolan's side when the line is about her. They only breathe, blink and move their mouths to the voice, no hands, no body. Whoever talks is bright and a bit bigger, the other one is dimmed. Behind them one calm wide picture, the people small with their backs turned, no cut between lines.
+- **Another scene, in js/data/dayThree/story.js:** one entry in `BIG` (who stands left and right, where the small ones stand, the one picture), and `left:` or `right:` on a line that puts somebody else there. Another land: the top of js/talk/stage/index.js. Another person: one line in `CAST`, js/data/talkStage.js. That file has every number.
+- **The owner, 7:31 pm, for the next scenes:** people don't have to stand next to each other to talk. Somebody can be across the room, and Wendell could have stayed in his boat. He left this test as it is. So: nobody is walked over or taken out of his place only for a talk.
+- **Score: 8.5** (Claude, from rows of pictures one after the other). **Weak:** Wendell's open mouth is dark inside, without teeth, and his eyes and brows don't move as Nolan's do. **Not checked:** a person, real FPS, how exactly the lips fit the sound by ear.
+
+### Later, don't build yet (the owner, Jan 1, he decides after the talking test)
+- Minnow wears the necklace from day one, instead of a bracelet. The line that says "bracelet" gets recorded again.
+- Blue flying out to sea needs a better transition, and Nolan's line there should mean that Blue wants them to go that way.
+- He may leave the island out of the demo.
+
 ### Joining the three days (whoever finishes day two)
 1. js/data/newLooks.js, line DAYTHREE: take out `NEW.threeDays = NEW.rockCrab = false`, keep `wendellBrings`. Then `dayThree: true` in `ASKED`, js/data/evershore.js.
 2. js/land/northland/index.js: today `home` is null beside day three. Make both, and in `reset()` ask day three first: `day3.put() || home.put()`. put() is true only for a hero who is in day three.

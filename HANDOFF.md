@@ -2,6 +2,14 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2027-01-01 (7:45 pm) - Claude (Opus 5.6): a test, big people on the screen while they talk (`bigTalk`, OFF, the owner picks)
+- **New:** js/talk/stage/ (index.js, bodies.js), js/data/talkStage.js. Only Wendell's arrival on day three: https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&new=dayThree,bigTalk&day3=night
+- **Shared files touched, a line or two each:** js/graphics/post.js (`over`), js/talk/window.js (`far`), css/talk.css, js/looks/face.js (`always`), js/packs/people.js (a mouth that follows a number), js/evershore/crabFight/kid.js (Minnow stands still when he does).
+- **Fixed:** Wendell's boat no longer spins before it lands, the glass in the sand has its necklace size with a small glint.
+- **Score:** 8.5, looked at picture after picture. Weak points, and what he wants later: docs/NORTHLAND.md "The talking test".
+- **Not checked:** a person, real FPS, lips against sound by ear.
+- **Next:** he picks. Yes = day one, day two and the rest of day three get it, one entry a scene. Then tell the board.
+
 ## 2027-01-01 (evening) - Claude (Opus 5.6): day three on Nolan's island, done, OFF until day two is built (`dayThree`)
 - **The owner, 4:35 pm:** go. His script word for word, his recorded voices, no acted scenes, recorded motions only.
 - **New:** js/evershore/dayThree/, js/data/dayThree/, js/looks/necklace.js, js/data/necklace.js, css/dayThree.css, tools/evershore/dayThree.mjs and dayThreePlay.mjs. All about it: docs/NORTHLAND.md "Day three".

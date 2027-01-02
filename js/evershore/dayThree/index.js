@@ -4,10 +4,11 @@
 // For whoever joins the three days: `day.begin()` begins it, `day.onEnd = () => {...}` instead of the trip to Halfstorm. It is saved as hero.dayThree = the step he is in; hero.story.done['dayThree.over'] when it is over.
 // Tests: ?evershore&new=dayThree, New Hero (saved). One step with a hero who is never saved: ?play&zone=homeIsland&lvl=1&evershore&new=dayThree&day3=morning|follow|gift|night
 import * as THREE from 'three';
-import { AT, HOUR, LINES, NEXT, PAUSE, SIGN, STEPS, VOICES, WHO } from '../../data/dayThree/story.js'; import { LIGHTS } from '../../data/questLook.js';
+import { AT, BIG, HOUR, LINES, NEXT, PAUSE, SIGN, STEPS, VOICES, WHO } from '../../data/dayThree/story.js'; import { LIGHTS } from '../../data/questLook.js';
 import { createTalk } from '../../talk/window.js'; import { storyState } from '../../story/facts.js'; import { createStage, lookFrom } from '../../land/newvale/raid/stage.js'; import { personLight } from '../../quests/lights.js'; import { menuOpen } from '../../menus.js'; import { up as coverUp } from '../../ui/loading.js'; import { holds as titleHolds } from '../../zoneTitle/zoneTitle.js'; import { pack, roadTo } from '../../town/carry.js';
-import { createLight } from '../crabFight/light.js'; import { makeGlass, wearNecklace } from '../../looks/necklace.js'; import { toonOf } from '../../core.js'; import { NEW } from '../../data/newLooks.js';
+import { createLight } from '../crabFight/light.js'; import { makeGlass, wearNecklace } from '../../looks/necklace.js'; import { renderer, toonOf } from '../../core.js'; import { NEW } from '../../data/newLooks.js';
 import { createHer, createHim, createWendell, ground } from './actors.js'; import { createBlue } from './blue.js'; import { createThings } from './things.js'; import { createRowboat, islandPaint, SEATS } from './rowboat.js';
+const { createTalkStage } = NEW.bigTalk ? await import('../../talk/stage/index.js') : {};          // BIGTALK: big people on the screen while they talk, a test on Wendell's arrival
 const S = Math.sin, C = Math.cos, soft = k => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); }, mix = (a, b, k) => a.map((v, i) => v + ((b || a)[i] - v) * k), yawTo = (a, b) => Math.atan2(b[0] - a[0], b[1] - a[1]), wrap = a => Math.atan2(S(a), C(a));
 const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = new URL('../../../css/dayThree.css', import.meta.url).href; document.head.append(css);
 
@@ -17,6 +18,7 @@ export function createDayThree({ env, land, H, lift, root, views, air, sea, camp
   const line = document.createElement('div'); line.id = 'dayLine'; document.body.append(line); const boat = new THREE.Group(); boat.name = 'day:boat'; root.add(boat); let row = null, left = 1; islandPaint().then(p => { row = createRowboat({ paint: p }); boat.add(row.root); boat.visible = false; if (row.lamp) root.add(row.lamp); }).catch(e => console.warn('day three, boat:', e.message)).finally(() => { left = 0; });
   const charm = new THREE.Group(), lone = makeGlass(); scene.add(charm, lone); charm.visible = lone.visible = false; charm.name = 'day:charm'; lone.name = 'day:glass';
   let hero = null, step = null, play = null, wait = null, fast = false, cam = null, pinned = null, clock = 0, hint = 0, ride = null, button = null, leaving = false, soon = false, boatY = 0; const seaSpot = new THREE.Vector3(), blueSpot = new THREE.Vector3(), messSpot = new THREE.Vector3(6, .6, 46);
+  const big = createTalkStage?.({ renderer, scene }) || null; if (big) big.need([...new Set(Object.keys(BIG).flatMap(n => [...Object.values(BIG[n].stage), ...LINES[n].flatMap(l => [l.who, l.left, l.right])]).filter(Boolean))]);
   const people = { hero: he, minnow: she, wendell: old }, done = f => { storyState(hero); hero.story.done['dayThree.' + f] = 1; }, has = f => !!hero?.story?.done?.['dayThree.' + f];
 
   // ---------- where people are ----------
@@ -49,6 +51,14 @@ export function createDayThree({ env, land, H, lift, root, views, air, sea, camp
       onOver() { over = true; } });
     yield () => over; hush(); talk.close(); now = null;
   }
+  // BIGTALK: the same lines with big people on the screen. One calm picture behind them, nobody out there moves. The camera of that picture was set before
+  function* sayBig(name) {
+    const list = LINES[name]; stage.end(); fast = false; over = false; let n = -1; player.visible = true; big.who('hero')?.like(he.body); wearNecklace(big.who('hero')?.body, has('necklace')); big.who('minnow')?.own.bracelet(!has('necklace')); big.open(list, BIG[name].stage); yield .55;
+    talk.open({ scene: { id: 'day3.' + name, lines: list.map((l, i) => ({ who: l.who, text: l.text, n: i, sound: VOICES + l.sound + '.mp3' })), choices: [] }, who: w => ({ ...WHO[w], far: .92, spot: () => big.spot(w) }), onLine() { n++; heard = false; now = null; large = list[n]; big.line(n); }, onOver() { over = true; } });
+    yield () => over; talk.close(); large = null; big.close(); yield .35;
+  }
+  function voiceBig() { if (!large) return; if (!heard && talk.voiced) { heard = true; big.voice(me.ownClock ? null : () => talk.state?.heard ?? 1e3); } else if (heard && !talk.voiced && !me.ownClock /* only for checks by script: pictures come slower than the sound there */) big.hush(); }
+  let large = null;          // BIGTALK: the line that is being said there
   function talks(w, on) { if (w === 'wendell') old.talking = on; else if (w === 'hero') { if (!he.sitting) he.play(on ? 'Talk' : null, { loop: true }); } else if (!she.follows && !she.sitting) she.play(on ? 'talk' : 'stand'); }
   function hush() { if (!now) return; const f = people[now.who].face; if (f) { f.hush?.(); f.talk = false; } talks(now.who, false); }
   function voice(dt) {
@@ -68,7 +78,7 @@ export function createDayThree({ env, land, H, lift, root, views, air, sea, camp
   function* open(s = 1) { yield .25; stage.dark(0, s); }
 
   // ---------- the boat on the water ----------
-  function sail(k) { const a = AT.boat.from, b = AT.boat.to, u = Math.max(0, Math.min(1, k)), e = 1 - (1 - u) ** 1.8; boat.position.set(a[0] + (b[0] - a[0]) * e, 0, a[1] + (b[1] - a[1]) * e); boat.rotation.y = yawTo(a, b) + (AT.boat.yaw - yawTo(a, b)) * soft((u - .8) / .2); }
+  function sail(k) { const a = AT.boat.from, b = AT.boat.to, u = Math.max(0, Math.min(1, k)), e = 1 - (1 - u) ** 1.8; boat.position.set(a[0] + (b[0] - a[0]) * e, 0, a[1] + (b[1] - a[1]) * e); boat.rotation.y = yawTo(a, b) + wrap(AT.boat.yaw - yawTo(a, b)) * soft((u - .8) / .2); }
   function inBoat(w) { const [x, z, h, yaw] = SEATS[w], a = boat.rotation.y; V.set(x, 0, z).applyAxisAngle(new THREE.Vector3(0, 1, 0), a).add(boat.position); return { x: V.x, z: V.z, yaw: wrap(yaw + a), y: boatY - g(V.x, V.z), seat: h }; }
   function seats() {
     boatY = .10 + (row ? row.rock(clock, ride?.calm ?? 1) : 0); boat.position.y = boatY; row?.shine(boat); if (!ride) return; const w = inBoat('wendell'); old.sit(w.x, w.z, w.yaw, w.y, w.seat);
@@ -88,7 +98,7 @@ export function createDayThree({ env, land, H, lift, root, views, air, sea, camp
     },
     *follow() {
       const a = AT.morning; if (!blue.root.visible || first) { put(...a.hero, 1.2); she.stand(...a.minnow, 1); light.set(HOUR.morning); blue.at(-2, g(-2, 2.6) + 2, 2.6); } things.wrecked(true); things.glass(true); looks({ hero: null, minnow: he }); he.play(null); he.mood = 'calm'; she.mood = 'happy'; he.on = false; free(); game_(); toward(5, 4, 9); light.to(HOUR.beach, 40); she.follows = true; blue.lead(AT.way); stage.dark(0, .8); hint = 7;
-      yield () => blue.mode === 'there'; const y = g(...AT.glass); blue.sit(AT.glass[0] + .03, y + .17, AT.glass[1]); yield () => blue.mode === 'sits';
+      yield () => blue.mode === 'there'; const y = g(...AT.glass); blue.sit(AT.glass[0] + .02, y + .075, AT.glass[1]); yield () => blue.mode === 'sits';
       button = { at: AT.glass, text: SIGN.glass }; yield () => button === null; game_(); he.on = true; she.follows = false;
       // he bends down for it: one recorded motion, from the side
       const p = AT.pick, yaw = yawTo(p, AT.glass), h = g(...p); stage.dark(1, .22); yield .28; put(...p, yaw); she.stand(p[0] - 1.15, p[1] + .95, yawTo([p[0] - 1.15, p[1] + .95], AT.glass)); looks({ hero: null, minnow: new THREE.Vector3(AT.glass[0], .15, AT.glass[1]) }); quiet(); shot([p[0] + 2.5, h + 1.15, p[1] + 1.7], [p[0] - .1, h + .72, p[1] + .1], { to: [p[0] + 2.2, h + 1.25, p[1] + 1.5], s: 4 }); stage.dark(0, .3);
@@ -116,9 +126,13 @@ export function createDayThree({ env, land, H, lift, root, views, air, sea, camp
       let t = 0; const comes = dt => { t += dt; sail(t / 13); W.copy(boat.position); seaSpot.set(W.x, 1.2, W.z); }; move = comes; shot([f[0] - 1.5, y + 1.85, f[1] - 4.2], [14, 1.6, 74], { to: [f[0] - 1.2, y + 1.85, f[1] - 3.9], s: 8 }); yield 2.2; she.mood = 'surprised'; yield 4.4;
       t = Math.max(t, 8.2); old.look = he; { const b = AT.boat.to; shot([b[0] - 3.0, 1.0, b[1] + 1.2], [b[0] + 2.0, .9, b[1] + 7.5], { to: [b[0] - 3.1, 1.25, b[1] + .6], atTo: [b[0] + .3, .8, b[1] + 1.0], s: 4.4 }); } yield until(() => t > 13); yield .3; yield* black(.3);
       move = null; sail(1); ride = null; he.sitting = she.sitting = false; he.seat = null; he.stop(); const s = AT.shore; put(...s.hero, yawTo(s.hero, s.wendell)); she.stand(...s.minnow, yawTo(s.minnow, s.wendell)); old.stand(...s.wendell, yawTo(s.wendell, [9.6, 57.4])); she.mood = 'calm'; looks({ hero: old, minnow: old, wendell: he }); light.fire = 1.1;
+      if (big) {          // BIGTALK: the three stand small at the water with their backs to us, and nothing changes in this picture until the talk is over
+        const w = BIG.boat, at = ([x, h, z]) => [x, g(x, z) + h, z]; for (const k of ['hero', 'minnow', 'wendell']) { const [x, z, yaw] = w.stand[k]; if (k === 'hero') put(x, z, yaw); else people[k].stand(x, z, yaw); } looks({ hero: null, minnow: null, wendell: null }); shot(at(w.from), w.at, { drift: .012 }); yield* open(.6); yield .7; yield* sayBig('boat');
+      } else {
       { const c = both('hero', 'wendell', { side: 1, near: 3.4 })(); shot(...c); } yield* open(.5); yield .6;
       const f1 = face('wendell', 'hero', { side: 1, near: 1.6 }), f2 = face('wendell', 'minnow', { side: -1, near: 1.5 });
       yield* say('boat', [f1, f2, face('hero', 'wendell', { side: -1, near: 1.5 }), f1], [() => looks({ hero: old, minnow: old, wendell: he }), () => { old.look = messSpot; looks({ hero: old, minnow: old }); later(2.9, () => { old.look = she; }); }, () => looks({ wendell: he, minnow: he }), () => { looks({ hero: old, minnow: old, wendell: he }); later(3, () => { old.look = she; }); }]);
+      }
       yield* black(.45); ride = { all: true, calm: .8 }; he.sitting = she.sitting = true; he.play('SitIdle', { loop: true, full: true }); she.play('sit', { soft: 0 }); she.mood = he.mood = 'happy'; boat.position.set(13.5, 0, 69); boat.rotation.y = .35; looks({ hero: old, minnow: he, wendell: she }); let u = 0; move = dt => { u += dt; boat.position.x = 13.5 + S(.35) * u * .42; boat.position.z = 69 + C(.35) * u * .42; };
       quiet(); shot([16.3, 1.45, 68.0], [13.6, .74, 69.1], { to: [16.9, 1.35, 69.9], atTo: [14.2, .76, 70.9], s: 6, drift: .02 }); yield .3; stage.dark(0, .7); yield 6.2; yield* black(1.1); end();
     },
@@ -130,14 +144,14 @@ export function createDayThree({ env, land, H, lift, root, views, air, sea, camp
   const wear = on => wearNecklace(he.body, on);
   function next(s) { later(0, () => start(s)); }
   function start(s, fresh = false) {
-    talk.close(); hush(); now = null; step = s; first = fresh; timers = []; move = turning = null; button = null; hint = 0; fast = false; she.sitting = he.sitting = false; he.away = null; he.seat = null; ride = null; she.follows = false; she.hold.on = null; she.rate = 1; if (fresh) { stage.dark(1, 0); boat.visible = false; old.show(false); things.fire.show(false); things.glass(false); held = null; blue.hide(); game_(); light.fire = 0; he.stop(); }
+    talk.close(); hush(); now = null; large = null; big?.drop(); step = s; first = fresh; timers = []; move = turning = null; button = null; hint = 0; fast = false; she.sitting = he.sitting = false; he.away = null; he.seat = null; ride = null; she.follows = false; she.hold.on = null; she.rate = 1; if (fresh) { stage.dark(1, 0); boat.visible = false; old.show(false); things.fire.show(false); things.glass(false); held = null; blue.hide(); game_(); light.fire = 0; he.stop(); }
     she.root.visible = true; bare(); if (hero) { hero.dayThree = s; if (!test) env.save(); } play = SCENES[s](); wait = null;
   }
   function end() { done('over'); hero.dayThree = null; he.leave(); env.save(); if (me.onEnd) { step = null; game_(); stage.end(true); return me.onEnd(); } leaving = true; if (!G.quickHero) { import('../../game/index.js').then(m => m.travel.road(NEXT.zone)); return; } hero.story.done['dayThree.over'] = 1; pack(hero); import('../../game/index.js').then(m => m.travel.walkOut(NEXT.name, roadTo(NEXT.zone, 'landing', true))); }
 
   const me = {
     onEnd: null, start, he, she, old, blue, stuff: things, light, talk, boat, charm, stage, get row() { return row; }, get step() { return step; }, get cam() { return cam; }, set cam(v) { cam = v; }, get busy() { return !!play; }, get button() { return button; }, get held() { return held; }, SCENES, set forceHeld(v) { held = v; }, testRide() { ride = { all: true, calm: .8 }; he.on = true; he.play('SitIdle', { loop: true, full: true }); she.play('sit', { soft: 0 }); }, shot, face, both, top,
-    ready: () => things.ready() && bracelet() && she.ready() && old.ready() && !left, waiting: () => !me.ready(), warm: () => [charm.clone(), lone.clone()],
+    ready: () => things.ready() && bracelet() && she.ready() && old.ready() && !left, waiting: () => !me.ready() || !!big && !big.warm(), big, ownClock: false, warm: () => [charm.clone(), lone.clone()],
     // alone on the island it begins by itself. Together with the other days only for a hero who is in it already: whoever ends day two calls begin()
     begin() { hero = env.hero(); storyState(hero); start('morning', true); },
     put() { const h = env.hero(); if (!h || NEW.threeDays && !h.dayThree) return false; hero = h; storyState(h); soon = true; if (!G.quickHero) hero.name ||= WHO.hero.name; const s = STEPS.includes(test) ? test : STEPS.includes(h.dayThree) ? h.dayThree : STEPS[0], a = { morning: AT.morning.hero, follow: AT.morning.hero, gift: AT.gift.hero, night: AT.seats.hero }[s]; stage.dark(1, 0); env.travelTo(...a); me.first = s; return true; },
@@ -145,7 +159,7 @@ export function createDayThree({ env, land, H, lift, root, views, air, sea, camp
     *things() { if (button && !talk.on && !menuOpen()) yield { x: button.at[0], z: button.at[1], up: .55, far: 2.6, first: true, text: button.text, run() { button = null; } }; },
     update(dt) {
       clock += dt; if (soon && G.running && !coverUp() && !titleHolds() && he.ready()) { soon = false; start(me.first, true); } if (leaving) { st.frozen = .2; seats(); return; }
-      stage.update(dt); talk.update(dt); for (const l of timers.slice()) if ((l.t -= dt) <= 0) { timers.splice(timers.indexOf(l), 1); l.f(); } run(dt); voice(dt); move?.(dt); blue.update(dt); things.update(dt); blueSpot.copy(blue.p); blueSpot.y -= g(P.x, P.z);
+      stage.update(dt); talk.update(dt); for (const l of timers.slice()) if ((l.t -= dt) <= 0) { timers.splice(timers.indexOf(l), 1); l.f(); } run(dt); voice(dt); if (big) { voiceBig(); big.update(dt); } move?.(dt); blue.update(dt); things.update(dt); blueSpot.copy(blue.p); blueSpot.y -= g(P.x, P.z);
       if (boat.visible) seats(); if (turning) { const k = soft((turning.t += dt) / turning.s); pinned.yaw = turning.a + (turning.b - turning.a) * k; she.root.rotation.y = turning.c + (turning.d - turning.c) * k; if (k >= 1) turning = null; }
       if (soon || cam || stage.on || talk.on || pinned) { st.frozen = Math.max(st.frozen || 0, .15); st.target = null; G.moving = G.held = false; } if (pinned) { P.x = pinned.x; P.z = pinned.z; player.rotation.y = pinned.yaw; }
       she.update(dt); old.update(dt); hint = Math.max(0, hint - dt); const q = blue.p, far = step === 'follow' && blue.mode === 'lead' ? Math.hypot(q.x - P.x, q.z - P.z) : 0; if (far > 16) hint = Math.max(hint, .5); line.textContent = SIGN.follow; line.classList.toggle('on', hint > 0 && step === 'follow');

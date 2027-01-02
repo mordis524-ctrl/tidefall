@@ -41,6 +41,7 @@
 html.qTalking :is(#bottom,#top,#tfMini,#toast,#bossBar,#banner,#talkAsk){opacity:0!important;pointer-events:none!important}
 html.qTalking :is(#padRing,#padLegend){visibility:hidden}
 #qTalk .qDark{inset:auto 0 0 0;height:58%}
+.bigTalk #qTalk .qDark{height:46%}          /* BIGTALK (js/talk/stage/): the big people's chests stay clear of the ink */
 #qTalk .qNight{inset:0 0 0 auto;width:66%;translate:0 -6%}
 #qTalk canvas{display:block}
 #qTalk .qLine{left:calc(150*var(--u));width:min(calc(1480*var(--u)),calc(100vw - 300*var(--u)))}
