@@ -242,7 +242,7 @@ export function createDayOne({ env, land, H, lift, root, views, air, sea, foes, 
       document.documentElement.classList.toggle('dayStill', !!step && !QUEST.steps[step].note);          // nothing to do right now: no line in the corner
       if (!hero || hero !== env.hero()) return; const r = rec(); if (fresh) { if (!town?.quests || !foes.ready() || !foes.W.I || !me.ready() || !model()?.body) return; fresh = false; enter(r.step, true); } if (!step) return; if (r && !r.out && r.step !== step) enter(r.step, false); else if (r?.out) { step = null; return; }
       if (lost) { lost += dt; st.frozen = Math.max(st.frozen || 0, .2); if (lost > .9) { lost = 0; retry(); } return; }
-      who.still = !!town.quests.talking || ['lie', 'up', 'sit'].includes(kid.mode);          // the scene says where she looks. She never turns on her log or on the ground because somebody talks (the owner, Jan 1, 2027)
+      who.still = !!town.quests.talking || ['lie', 'up', 'sit'].includes(kid.mode); who.held = who.still && !none.kid;          // the scene says where she looks. She never turns on her log or on the ground because somebody talks (the owner, Jan 1, 2027)
       const Q = town.quests, talking = !!Q.talking, open = !coverUp() && !titleHolds() && G.running; if (!open && step === 'wake' && !told) { again = 3.9; t = 0; }
       if (TOLD.has(step) && open && !talking && !film.on && !black && (again -= dt) < 0 && !st.jump) tell(QUEST.steps[step].talk);
       // a line begins, or what comes before it
