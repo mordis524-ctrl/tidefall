@@ -1,6 +1,6 @@
 // THE RAIN ON THE ISLAND (switch `dayTwo`): streaks around the camera, rings where they hit the ground, a grey sky, and its sound. Free for any land: numbers STORM in js/data/dayTwo/story.js.
 //   const storm = createStorm({ scene, root, air, sea, player, H })      storm.to(0..1, seconds) = how hard it rains      storm.set(k)      storm.thunder(k: 0 far .. 1 near)      storm.loud(0..1, seconds) = the sound alone, for the black
-//   storm.frame(dt, cam) after the light of the hour has been painted      storm.off() = everything as it was, silent
+//   storm.frame(dt, cam) after the light of the hour has been painted      storm.forget() after the hour was set anew      storm.off() = everything as it was, silent
 import * as T from 'three';
 import { sun, hemi } from '../../core.js'; import { audioContext, getVolume, mixOut } from '../../audio.js'; import { STORM as N } from '../../data/dayTwo/story.js';
 const DOME = ['top', 'mid', 'low', 'rose', 'warm', 'veil'], CLOUD = ['haze', 'rose', 'shade', 'lit', 'warm'], SEA = ['deep', 'body', 'near', 'light', 'foam', 'sky', 'high', 'sunC'], own = o => { o.userData.painted = true; o.frustumCulled = false; o.castShadow = o.receiveShadow = false; return o; };
@@ -47,6 +47,7 @@ export function createStorm({ scene, root, air, sea, player, H }) {
   const me = {
     get k() { return k; }, rings, streaks, to(v, s) { from = k; goal = v; t = 0; long = Math.max(.01, s); sound.to(v * .85, s); }, set(v) { from = goal = k = v; t = 0; long = .01; sound.to(v * .85, .6); }, loud(v, s) { sound.to(v, s); }, thunder: n => sound.thunder(n),
     warm: () => [streaks, rings].map(m => { const q = m.clone(); q.visible = true; return q; }),
+    forget() { if (was) { was = null; shown = -1; } },          // somebody has painted another hour: the grey is laid over that one
     off(s = 1.2) { from = goal = k = 0; sound.to(0, s); if (was) { paint(); was = null; } shown = -1; streaks.visible = rings.visible = false; },
     frame(dt) {
       clock += dt; u.uT.value = clock % 600; sound.update(dt, clock); if (k !== goal) { t += dt; const q = Math.min(1, t / long); k = q >= 1 ? goal : from + (goal - from) * q; } const on = k > .001; streaks.visible = rings.visible = on; if (!on && !was) return;

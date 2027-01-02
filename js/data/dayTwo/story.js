@@ -31,23 +31,24 @@ export const WHO = { hero: { name: 'Nolan', color: '#2f7fc0' }, minnow: { name: 
 export const AT = {
   fire: [-8.8, -1.6],
   // by the fire: where he sleeps (as day one left him), where she kneels beside him, where both stand when he is up
-  sleeps: [-4.7, -2.0, 2.3], kneels: [-5.35, -.55], up: [-4.9, -1.1], her: [-6.3, -1.9],
-  crab: { from: [-3.2, 11.0], to: [-3.9, 5.2] },                  // out of the dark, up to where the fire's light begins
-  edge: [22.6, -18.4], edgeHer: [21.5, -17.1],                    // on the edge of the hill: one sees the whole raft beach from there
-  raft: [27.5, -55], dawn: [31.0, -51.6], dawnHer: [32.4, -50.3], board: [30.45, -52.3],          // at the broken raft
+  sleeps: [-4.7, -2.0, 2.3], kneels: [-5.25, -1.05], up: [-4.9, -1.1], her: [-4.15, -2.35],
+  crab: { from: [-3.6, 9.6], to: [-5.6, 3.3] },                  // out of the dark, up to where the fire's light begins
+  edge: [24, -19.4], edgeHer: [22.55, -18.75],                    // on the edge of the hill: one sees the whole raft beach from there
+  raft: [27.5, -55], dawn: [31.0, -51.6], dawnHer: [32.75, -51.0], dawnFace: -2.476, board: [30.81, -51.95],          // at the broken raft
 };
 // the crabs one sees from the hill, over the whole raft. Only for that picture: 17 of them meet him on the way down, 6 are still there when he comes (js/data/rockCrab.js)
-export const SWARM = [['clawCrab2', 33.6, -50.4], ['clawCrab2', 24.0, -50.8], ['sandCrab', 30.9, -52.8], ['sandCrab', 25.4, -52.1], ['sandCrab', 36.4, -52.6], ['hillCrab', 28.6, -51.6], ['hillCrab', 31.2, -56.0], ['hillCrab', 24.4, -55.6], ['hillCrab', 29.9, -58.4], ['hillCrab', 26.2, -58.6], ['hillCrab', 34.0, -56.4], ['hillCrab', 22.2, -53.4], ['hillCrab', 32.9, -47.4], ['hillCrab', 27.2, -48.6], ['sandCrab', 21.4, -49.2]];
+// the last number: so high above the sand, on the raft itself
+export const SWARM = [['clawCrab2', 23.2, -52.4], ['clawCrab2', 31.6, -58.2], ['sandCrab', 30.9, -53.2], ['sandCrab', 26.0, -51.6], ['sandCrab', 24.3, -56.6], ['hillCrab', 28.7, -51.9], ['hillCrab', 28.1, -54.2, .42], ['hillCrab', 26.7, -55.6, .42], ['hillCrab', 29.3, -57.6], ['hillCrab', 27.0, -58.9], ['hillCrab', 32.4, -55.4], ['hillCrab', 21.2, -55.2], ['hillCrab', 20.4, -51.0], ['sandCrab', 35.4, -60.0], ['hillCrab', 24.6, -60.6]];
 
 // ---------- the hour: as in the crab fight (js/evershore/crabFight/light.js) ----------
-export const HOUR = { night: { h: 4.9, bright: 1.25 }, dawn: { h: 7.0, bright: 1.06 } };
+export const HOUR = { night: { h: 4.9, bright: 1.08 }, dawn: { h: 7.0, bright: 1.06 } };
 // ---------- the rain, and the storm in the black. Seconds; how = 0..1 ----------
 export const STORM = {
   first: .22, walk: [.25, 1, 16],                                  // how hard it rains when it begins · on the way up: from, to, in so many seconds
   black: 7.5, calm: 2.8,                                           // so long it gets louder in the black · then it dies down
   thunder: [1.2, 4.3, 6.4],                                        // in the black, at these seconds, each one nearer
-  drops: 2600, box: [34, 17, 34], long: .62, wide: .011, wind: [3.4, -17.5, 1.6], color: '#dcebf2', see: .42,          // streaks around the camera: how many, in which box, how long and wide (meters), how they fall (meters a second), how clearly one sees them
+  drops: 2600, box: [34, 17, 34], long: .62, wide: .0065, wind: [3.4, -17.5, 1.6], color: '#dcebf2', see: .5,          // streaks around the camera: how many, in which box, how long and wide (meters), how they fall (meters a second), how clearly one sees them
   rings: 110, ring: .17, ringLife: .38, ringIn: 15,                // where they hit the ground: how many at once, how wide, seconds, within so many meters of him
-  grey: '#8596a5', dim: [.34, .72],                                // what the light turns to: a color takes this grey, as bright as dim[0] + dim[1] * its own brightness
-  sun: .34, fill: .86,                                             // what is left of the sun and of the sky's light
+  grey: '#8596a5', dim: [.24, .62],                                // what the light turns to: a color takes this grey, as bright as dim[0] + dim[1] * its own brightness
+  sun: .16, fill: .84,                                             // what is left of the sun and of the sky's light
 };
