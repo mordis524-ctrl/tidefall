@@ -4,10 +4,10 @@
 
 ## 2027-01-01 (night) - Claude (Opus 5.6): Nolan looks about 26 (`olderNolan`, ON)
 - **The owner, 9:37 pm:** go. The voice stays, his new model looked too young for it.
-- **New:** tools/blender-heroes/rig/nolan3.py, assets/models/hero_nolan3* (clean-shaven, on) and hero_nolan3s* (stubble, `nolanStubble`, off), `nolan3` in js/data/faces.js. faces-test.html shows both and the one before.
+- **New:** tools/blender-heroes/rig/nolan3.py, assets/models/hero_nolan3* (clean-shaven) and hero_nolan3s* (stubble up into his sideburns, `nolanStubble`, ON, his pick at 10:04 pm), `nolan3` in js/data/faces.js. faces-test.html shows both and the one before.
 - **Files touched:** one line in js/models.js, two switches in js/data/newLooks.js, js/faceTest/index.js, `ADD=` in tools/heroes/nolan-face.mjs.
 - **Checked by script:** blinking, shut eyes, recorded lines, hair and collar in every move, pink hair. Beside Nell and Minnow: 9, stubble 8.8. **Not checked:** a person, real FPS, the big people in day one and three.
-- **Next:** he picks clean-shaven or stubble. docs/NOLAN.md "Older".
+- **Next:** nothing open. docs/NOLAN.md "Older".
 ## 2027-01-01 (10 pm) - Claude (Opus 5.6): big people on the screen in day one and day three, two on one side (`bigTalk`, ON in the demo)
 - **The owner, 7:56 pm:** go. Short lines while something is happening stay in the normal game (told to him before).
 - **New:** js/talk/stage/follow.js (talks of the quests put their big people up by themselves), js/evershore/dayOne/big.js (the calm pictures), tools/evershore/dayOneTalks.mjs. js/talk/stage/index.js: one card a person, two on a side, Blue on a shoulder.

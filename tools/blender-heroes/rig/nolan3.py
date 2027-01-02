@@ -100,8 +100,10 @@ def paint(im, pos, stubble):
     c = times(c, .10 * face * near_line(p, [(.0112, .3722), (.0150, .3685), (.0178, .3650)], [.0008, .0016, .0006]), (.86, .76, .72))          # from his nose to the corners of his mouth
     # beard: upper lip, chin, jaw, up to the ears, a little down the throat
     line = np.interp(ax, [0, .006, .014, .021, .027, .034, .041, .050], [.3685, .3680, .3660, .3615, .3560, .3575, .3650, .3820]); grow = smooth(.0035, -.0035, y - line + .0025 * (noise(p, .0042, 3) - .5)) * smooth(.311, .322, y + .30 * np.clip(z - .030, 0, .05)) * smooth(-.012, .004, z); bare = np.maximum(bump(np.c_[ax, y], (0, .3505), (.0115, .0034)), bump(np.c_[ax, y], (0, .3560), (.0185, .0032))); grow = grow * (1 - .92 * np.clip(bare * 1.25, 0, 1)) * (1 - .55 * bump(np.c_[ax, y], (0, .3655), (.0030, .0035))) * skin
+    # in front of his ears up into his hair (the owner, Jan 1, 10:04 pm): the strip's front edge seen from the side, from the tip of his sideburn down to the line on his cheek. Denser the closer it gets to the hair
+    edge = np.interp(y, [.3540, .3585, .3630, .3690, .3760, .3850], [.0400, .0310, .0225, .0165, .0138, .0125]); burn = smooth(.0026, -.0026, z - edge + .0024 * (noise(p, .0036, 4) - .5)) * smooth(-.0050, -.0005, z) * smooth(.030, .035, ax) * smooth(.346, .354, y) * smooth(.398, .392, y) * skin; grow = np.maximum(grow, burn); dense = burn * smooth(.360, .384, y)
     grow = grow * smooth(.305, .330, y - .55 * np.clip(.045 - z, 0, .05)) * (1 - smooth(200, 225, c[:, 0]) * smooth(70, 95, c[:, 0] - c[:, 2]) * (c[:, 1] > c[:, 0] * .80))          # never on the gold of his collar
-    if stubble: dots = smooth(.52, .78, noise(p, .00034, 5)); patch = .82 + .30 * noise(p, .0075, 9); k = np.clip(grow * patch, 0, 1); c = times(c, k * .80, (.800, .800, .835)); c = times(c, k * dots * .42, (.66, .63, .66))
+    if stubble: dots = smooth(.52, .78, noise(p, .00034, 5)); patch = .82 + .30 * noise(p, .0075, 9); k = np.clip(grow * patch, 0, 1); c = times(c, k * (.80 + .45 * dense), (.800, .800, .835)); c = times(c, k * dots * (.42 + .30 * dense), (.66, .63, .66))
     else: c = times(c, grow * .40, (.935, .945, .975))
     out = im.astype(float).copy(); out[on] = np.clip(c, 0, 255); return out
 
