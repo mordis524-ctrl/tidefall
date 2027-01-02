@@ -16,6 +16,14 @@
 - **Score:** 9, the crane 8.5. **Weak:** no sounds, the camera can look through a sail, the page is heavy (up to 1.1 million triangles).
 - **Next:** his answers (docs/TEST_LINKS.md). Then the island itself: villagers, houses, forest, castle and harbor are ready.
 
+## 2027-01-01 (8:30 pm) - Claude (Opus 5.6): playtest day 1, part 2, four fixes, ON
+- **The owner, 7:47 pm,** six notes; 7:57 pm: go, without the talks (the big talks chat has them).
+- **Whole game, no switch:** no bubble around the hero in talks, scenes and doors any more, only when he gets back up (`st.safeShown`, js/game/statuses.js). Grass follows the camera that is drawn, not the one behind it (js/land/views.js).
+- **Day one:** the camera after the look screen looks at him and the lighthouse from the front (morning.js). The wave pulls the crabs out to sea (shore.js `carry`).
+- **Left to the big talks chat, on the board:** her neck in the half-lying pose, Blue's place on her lap.
+- **Checked by script:** the whole day from New Hero to Halfstorm, OK; built too late 0; picture still, grass still; no bubble in a talk, one after getting up; all crabs gone under. **Not checked:** a person, a real controller, real FPS.
+- **Next:** his answers (top of docs/TEST_LINKS.md).
+
 ## 2027-01-01 (7:45 pm) - Claude (Opus 5.6): a test, big people on the screen while they talk (`bigTalk`, OFF, the owner picks)
 - **New:** js/talk/stage/ (index.js, bodies.js), js/data/talkStage.js. Only Wendell's arrival on day three: https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&new=dayThree,bigTalk&day3=night
 - **Shared files touched, a line or two each:** js/graphics/post.js (`over`), js/talk/window.js (`far`), css/talk.css, js/looks/face.js (`always`), js/packs/people.js (a mouth that follows a number), js/evershore/crabFight/kid.js (Minnow stands still when he does).

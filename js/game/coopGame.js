@@ -213,7 +213,7 @@ coop.goDown = () => { coop.team?.clear();
   const p = player.position; p.y = groundY(p.x, p.z) + .22; player.rotation.set(...LYING.turn); heroModel.paused = true; mine.show(true); sfx('death'); coop.tell('down');
 };
 function getUp(share) {
-  st.dead = false; st.hp = Math.max(1, Math.round(st.maxHp * share)); safeT = R.safeSeconds; st.invuln = safeT; standUp(); raising = 0; sfx('levelup'); coop.tell('up');
+  st.dead = false; st.hp = Math.max(1, Math.round(st.maxHp * share)); safeT = R.safeSeconds; st.invuln = safeT; st.safeShown = performance.now() + safeT * 1000; standUp(); raising = 0; sfx('levelup'); coop.tell('up');
   G.running = !menuOpen() && !inv.classList.contains('open'); G.paused = !G.running;
 }
 function standUp() { const p = player.position; p.y = groundY(p.x, p.z); if (st.dead || heroModel.paused) player.rotation.set(0, 0, 0); heroModel.paused = false; mine.show(false); panel.down(null); }

@@ -5,7 +5,14 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 The live game asks for the password first.
 
 
-## The crab fight, no more shaking (Jan 1, 2027, 6:50 pm), newest
+## Day one, playtest day 1 part 2 (Jan 1, 2027, 8:30 pm), newest
+His words, 7:47 pm: after you pick your character "the camera is stuck behind the lighthouse, so you can't see anything. The camera has to be a different angle"; looking around does nothing, "but the grass actually rotates and moves"; "Exorcist Neck is still in the game"; "When blue lands on her lap, it clicks through her hand quite a bit"; "a bubble goes around you when it's like trying to stop you from taking damage ... makes it invisible"; "When the crabs like disappear, the ocean's kind of weird ... they just disappear gone". 7:57 pm: go, big people for every talk. docs/NORTHLAND.md "Playtest day 1, part 2".
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **From New Hero** | https://mordis524-ctrl.github.io/tidefall/?evershore&fps | 1. After "That's me": can you see well, and look around once he has finished talking? 2. Does the grass stay still in the scenes? | 9 | |
+| **The crabs and the wave** | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&fps&day=stare | 3. Does it look like the wave takes them? 4. No bubble in any talk? | 8.5 | |
+
+## The crab fight, no more shaking (Jan 1, 2027, 6:50 pm)
 docs/ROCKCRAB.md "After his second playtest".
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|

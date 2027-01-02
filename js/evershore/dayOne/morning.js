@@ -41,7 +41,7 @@ export function createMorning({ H, lift, root, scene, film, stage, barrel, blue,
         document.documentElement.classList.add('dayLooking'); win = colorWindow({ hero: hero(), model: model(), sfx, done: out }); turnable(true);
       }
       function out() {          // and the camera goes behind him
-        turnable(false); win = null; document.documentElement.classList.remove('dayLooking'); save(); sfx('uiOpen|turn', { volume: .4 }); glare(1, .3); wait(.35, () => { hold(null); put(...AT.wash); player.rotation.y = 0; look(180, 8); water.hidden = drops.hidden = true; eyes('gone'); done(); glare(0, .7); wait(.8, () => { white.hidden = true; }); });
+        turnable(false); win = null; document.documentElement.classList.remove('dayLooking'); save(); sfx('uiOpen|turn', { volume: .4 }); glare(1, .3); wait(.35, () => { hold(null); put(...AT.look.at); player.rotation.y = AT.look.face; look(...AT.look.after); /* from the front, the lighthouse behind him. By the barrel the camera had the tower in its back: nothing to see, no room to turn (the owner, Jan 1, 2027, 7:47 pm) */ water.hidden = drops.hidden = true; eyes('gone'); done(); glare(0, .7); wait(.8, () => { white.hidden = true; }); });
       }
     },
     update(dt) { t += dt; if (nose) blue.flap(dt, { flap: .22 + .3 * Math.max(0, Math.sin(t * .9)), open: .42 }); if (win) { let x = 0; for (const p of navigator.getGamepads?.() || []) if (p && Math.abs(p.axes[2] || 0) > .2) x = p.axes[2]; yaw += x * dt * 2.6; player.rotation.y = yaw; } },

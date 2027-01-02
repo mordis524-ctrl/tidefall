@@ -84,7 +84,7 @@ export function createFavors(game) {
   }
   // Not Tonight: he fell. The world waits, the boat comes, he stands up.
   function rescue(id, live) { const h = hero(), F = R.favorOf(h, id, now()); clock.used(h, id); R.said(h, id); G.saveSoon = true; const p = player.position; down = { live, rot: player.rotation.y, t: 0 }; const m = R.callOf(F, p.x, p.z, player.rotation.y, st.dmg, Math.floor(Math.random() * 997)); if (coop.on) coop.tell('favor', m); if (!begin(m, true)) { down = null; if (live) { st.invuln = 1; safe = 1; st.hp = Math.round(st.maxHp * F.power.health); } return false; } if (!live) { const el = document.getElementById('dead'); if (el) el.style.display = 'none'; } sway.clear(); return true; }
-  function standUp(health, seconds) { st.dead = false; st.hp = Math.max(st.hp, Math.round(st.maxHp * health)); st.invuln = seconds; safe = seconds; if (G.run) G.run.died = false; down = down && { ...down, up: 0 }; G.moving = false; st.target = null; const el = document.getElementById('dead'); if (el) el.style.display = 'none'; }
+  function standUp(health, seconds) { st.dead = false; st.hp = Math.max(st.hp, Math.round(st.maxHp * health)); st.invuln = seconds; safe = seconds; st.safeShown = performance.now() + seconds * 1000; if (G.run) G.run.died = false; down = down && { ...down, up: 0 }; G.moving = false; st.target = null; const el = document.getElementById('dead'); if (el) el.style.display = 'none'; }
   // he lies on his side, the way a downed friend does in co-op (js/coop/friendView.js)
   function lying(dt) {
     if (!down) return; const p = player.position; let k; if (down.up === undefined) { down.t += dt; k = Math.min(1, down.t / .4) ** 2; if (down.live) st.frozen = .2; } else { down.up += dt; k = (1 - Math.min(1, down.up / .35)) ** 2; }
