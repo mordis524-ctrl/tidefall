@@ -65,7 +65,7 @@ export function createWildFoes(env, { water = () => null, land = 'redmoon' } = {
   function go(f, state, a = {}) { apply(f, state, a); if (coop.host) coop.tellFoe('does', f.e, state, plain(a)); }
   function sign(f, what, a = {}) { go(f, '+' + what, a); }                              // something besides its state: a stone more or less
   // how fast and which way he really goes, measured on the ground, and whether he stands in the sea
-  function pace(f, dt) { const p = f.e.g.position, dx = p.x - (f.wasX ?? p.x), dz = p.z - (f.wasZ ?? p.z), v = Math.min(9, Math.hypot(dx, dz) / dt); f.wasX = p.x; f.wasZ = p.z; if (v > .05) f.way = Math.atan2(dx, dz); f.way ??= f.face; f.mps = (f.mps || 0) + ((v < 8.9 && !(f.e.stun > 0) ? v : 0) - (f.mps || 0)) * Math.min(1, dt * 14); f.wet = !!W.height && W.height(p.x, p.z) < -.12; }
+  function pace(f, dt) { const p = f.e.g.position, dx = p.x - (f.wasX ?? p.x), dz = p.z - (f.wasZ ?? p.z), v = Math.min(9, Math.hypot(dx, dz) / dt); f.wasX = p.x; f.wasZ = p.z; if (v > .05) f.way = Math.atan2(dx, dz); f.way ??= f.face; f.mps = (f.mps || 0) + ((v < 8.9 && !(f.e.stun > 0) ? v : 0) - (f.mps || 0)) * Math.min(1, dt * 14); f.wet = !!W.height && W.height(p.x, p.z) < -.12 && !(land === 'keepCrew' && f.kind === 'hauler' && NEW.haulerBack)/* the halls of the Keep lie deep, but they are dry: there he walks (HAULERBACK) */; }
   // every frame it is drawn, in both browsers
   function play(e, dt) {
     const f = rec(e); if (e.calm && f.state !== 'walk') apply(f, 'walk'); if (e.calm) { f.K.calm?.(f, dt, W); f.face = e.face; }

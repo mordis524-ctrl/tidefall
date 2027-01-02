@@ -316,7 +316,7 @@ export function createQuests(o){
       if(calmAt?.still){const e=k*k*(3-2*k);look.lerp(calmAt.still[1],e);cam.lerp(calmAt.still[0],e);return seen_();}
       const a=k*k*(3-2*k),big=giant(wh),V0=big?{...TALK.view,...TALK.giant}:o.view||TALK.view,V=calm_?{...V0,back:V0.back*TALK.calm.back,low:V0.low*TALK.calm.low,aside:0}:V0,m=big?TALK.giant.near:.72,P=player.position,w=wh?heads(wh.id):talk.on?heads('hero'):null,rise=w?w[1]-HEAD:0;
       if(w){aim.set(w[0]*m+P.x*(1-m),rise*m+hill(P.x,P.z)*(1-m)+HEAD*.6,w[2]*m+P.z*(1-m));settled?at.lerp(aim,1-Math.exp(-lag*3.4)):at.copy(aim);settled=true;}
-      const off=v.copy(cam).sub(look),far=off.length()*V.back*(o.view&&!big?1+.3*Math.max(0,(wh?.look?.scale||1)-1):1)/* somebody big needs room */,flatL=Math.hypot(off.x,off.z)||1;
+      const off=v.copy(cam).sub(look),far=Math.min(calm_?TALK.calm.far:1e9,off.length()*V.back*(o.view&&!big?1+.3*Math.max(0,(wh?.look?.scale||1)-1):1))/* somebody big needs room */,flatL=Math.hypot(off.x,off.z)||1;
       if(o.sight&&w&&!big){const x0=off.x,z0=off.z,turned=t=>[x0*Math.cos(t)-z0*Math.sin(t),x0*Math.sin(t)+z0*Math.cos(t)];
         const t=o.sight.yaw({key:wh?.id,dt:lag,heads:[w,heads('hero')],spot:t=>{const [x,z]=turned(t),up=off.y*V.back*(lowNow||V.low),out=Math.sqrt(Math.max(.1,far*far-up*up))*.92,q=2*Math.hypot(out,up)*Math.tan(camera.fov*Math.PI/360)*camera.aspect*V.aside;return [aim.x+x/flatL*out+z/flatL*q,aim.y+.25+up,aim.z+z/flatL*out-x/flatL*q];}});
         [off.x,off.z]=turned(t);}

@@ -2,6 +2,28 @@
 
 Search this file, never read it whole. Newest on top.
 
+## 2027-01-01 (11:40 am) - Claude (Sonnet 5.6): bossSigns, quietFoes, blueSpark, newChests ON (game and demo)
+- **The owner, 11:29 am:** turn all of it on and test it as one big demo, notes come from there. This is not yet a yes that any of it is finished.
+- **Off again:** `&old=bossSigns,quietFoes,blueSpark,newChests`.
+- **Left off:** `threeDays` (his no, Dec 30, not fixed since), `fireIsland` (no way to it from the demo, own link), the ChatGPT test pieces (boatbuilder, playerBoat, villageHomes, tavernRoom), the townspeople rows, the old high-camera Bellwake switches.
+- **Checked by script:** demo title, Halfstorm, Hoist, the Keep, Applebell, old Bellwake load without errors. **Not checked:** a played fight, a controller, FPS.
+- **Next:** his playtest notes.
+
+## 2027-01-01 (noon) - Claude (Opus 5.6): boss warnings with a picture of their own, no red for ordinary creatures, blue sparkles, the chest in Hoist
+- **The owner, 10:07 am:** the warnings shall fit the boss, not just get a new color; no red for anybody who isn't a boss; sparkles instead of the star; the chest beside the house can't be reached.
+- **Live now:** the chest in Hoist. `softCliffs` had shut the way since Dec 29. js/data/land/hoist/cliffs.js, check tools/open/hoistHollow.mjs.
+- **On main, OFF, wait for his yes:** `bossSigns`, `quietFoes`, `blueSpark`. What and where: docs/EVERSHORE.md "Warnings, wind-ups and the star". Links: top of docs/TEST_LINKS.md.
+- **Checked by script:** both ways into the hollow, pictures of four bosses' warnings, seven kinds of blows of Halfstorm's creatures, nothing built late on Halfstorm and in the Keep, ad blockers, all links. **Not checked:** the Captain's wide sweep in a picture, the crew in the Keep without red, a person, a controller, real FPS.
+- **Next:** his playtest. Then the Warrior's Q (6 of 10, docs/POLISH_LIST.md), and the bosses outside the demo.
+
+## 2027-01-01 (10:11 am) - Claude (Opus 5.6): pet battles are out, the old Redmoon is reference only
+- **The owner, 9:49 am:** pet battles completely out for now, maybe back later in a better system. **9:55 am:** Redmoon gets rebuilt from the ground up, "we're not going to go back to that version".
+- **Saved first:** the whole game as it was, branch `saved-redmoon-and-pet-battles` (62a65fd9).
+- **Cut:** js/battles, its data, sounds, css, bodies, tools and test page, Winnie with her mat and lines, the controller row. Saved heroes may still carry `petBattles`, nothing reads it.
+- **Redmoon:** not touched otherwise, still locked, the owner's key still opens it. Don't delete its files: about 30 others import from them.
+- **Checked by script:** old Redmoon loads and its people talk, Halfstorm as in the demo loads, Pip, Kip and the Raven follow the hero, 981 talks by tools/quests/check.mjs, no missing imports.
+- **Also:** the talk chat's message stood in the wrong part of docs/ONE_WORLD.md, now it is on the board.
+
 ## 2027-01-01 (2 am) - Claude (Opus 5.6): the fire island stands, shape and look, on main, OFF (`fireIsland`)
 - **The owner, midnight:** build it overnight like the Dandledown, free hand, 300,000 m², no story, no creatures. docs/FIREISLAND.md has his words, the map and the weak spots.
 - **New:** two zones. `fireFoot` = the landing in the sea, an elevator and a 1 km hike up a pillar. `fireIsland` = the top, 250 m up: two towns, a volcano one walks down into (its elevator is broken until he fixes it at the bottom), a river of lava that falls into it, a cave in the glass wave, four hidden places. No Glassmaw in it yet.

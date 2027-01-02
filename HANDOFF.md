@@ -2,6 +2,22 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2027-01-01 (night) - Claude (Opus 5.6): the big raider has a back that bends (`haulerBack`, ON), and carries Tess (`haulerCarry`, OFF, the owner looks first)
+- **The owner, 10:30 pm:** go. Re-rig in Blender, his Mutant motions, the lift by hand, its own link before it replaces the rope.
+- **New:** crew/hauler3.glb, films/motions/tess_carried.glb, js/land/newvale/raid/carry.js, carry-test.html, js/motionsTest/carry.js, tools/atelier/raiders/hauler3.py, hauler_moves.py, hauler_carry.py, hauler_lib.py, tools/open/haulerCarry.mjs, carryPage.mjs.
+- **Shared files touched:** js/land/foes/ (valeBodies, raiderBrains, mould, `pace` in foes.js), js/data/raiders.js, js/data/land/newvale/raid.js, raid/index.js and catch.js, .gitignore (`*.fbx`).
+- **Checked by script:** the whole attack won; losing Tess and starting again; the rope version on the new rig; the Hauler in the Keep; built too late 0. By eye: every new move. **Not checked:** a person, real FPS, sounds, two players, the ad blocker list.
+- **Weak:** he roars with his mouth shut; from straight behind one sees only her feet.
+- **Next:** his yes or no to `haulerCarry`. Yes: true in js/data/newLooks.js, his line in docs/TO_CHECK.md moves to part 1.
+
+## 2027-01-01 (11:15 pm) - Claude (Opus 5.6): Button Island's creatures move, a test page only
+- **The owner, 10:53 pm:** go for the plan (save ChatGPT's five creatures, mend, bones and moves, dog and cat friendly, the other three with a fight of their own, a test page).
+- **New:** js/packs/buttonCreatures.js, js/packs/creatures/ (5 files), js/packs/buttonCreaturesPage.js, js/data/buttonCreatures.js, button-creatures-test.html, assets/models/packs/people/buttoncreatures*, tools/atelier/packs/buttoncreatures.py + .mjs, tools/open/buttonCreatures.mjs, docs/BUTTONCREATURES.md. Originals: branch `originals`, buttonisland/creatures/.
+- **No shared file and no file of the game touched.**
+- **Checked by script:** no foot slides, the snake keeps its length and its track, all 36 pins fly and come home, the Snarl catches who stands still, three minutes of running about, no errors. **Not checked:** a person, a controller, real FPS.
+- **Scores:** cat, dog, hedgehog, snake 9, the Snarl 9 (8.7 close up). **Weak:** corners on ears and paws from a meter away, no sounds.
+- **Next:** the island itself. With it, health and brains for hedgehog, snake and Snarl (js/land/foes/).
+
 ## 2027-01-01 (night) - Claude (Opus 5.6): Nolan looks about 26 (`olderNolan`, ON)
 - **The owner, 9:37 pm:** go. The voice stays, his new model looked too young for it.
 - **New:** tools/blender-heroes/rig/nolan3.py, assets/models/hero_nolan3* (clean-shaven) and hero_nolan3s* (stubble up into his sideburns, `nolanStubble`, ON, his pick at 10:04 pm), `nolan3` in js/data/faces.js. faces-test.html shows both and the one before.
@@ -257,26 +273,3 @@
 - **Needs owner review:** behind is 9 from the playing camera, about 8 close up (streak like a ribbon, flat bun). Two tries made.
 - **Not done:** film face for the new head (only matters for `threeDays`).
 - **Checked by script:** moves (nothing worth naming through him), built.mjs same as main (3, in the Bag), ad blockers fine, demo loads him. **Not checked:** a person, a controller, real FPS.
-
-## 2027-01-01 (11:40 am) - Claude (Sonnet 5.6): bossSigns, quietFoes, blueSpark, newChests ON (game and demo)
-- **The owner, 11:29 am:** turn all of it on and test it as one big demo, notes come from there. This is not yet a yes that any of it is finished.
-- **Off again:** `&old=bossSigns,quietFoes,blueSpark,newChests`.
-- **Left off:** `threeDays` (his no, Dec 30, not fixed since), `fireIsland` (no way to it from the demo, own link), the ChatGPT test pieces (boatbuilder, playerBoat, villageHomes, tavernRoom), the townspeople rows, the old high-camera Bellwake switches.
-- **Checked by script:** demo title, Halfstorm, Hoist, the Keep, Applebell, old Bellwake load without errors. **Not checked:** a played fight, a controller, FPS.
-- **Next:** his playtest notes.
-
-## 2027-01-01 (noon) - Claude (Opus 5.6): boss warnings with a picture of their own, no red for ordinary creatures, blue sparkles, the chest in Hoist
-- **The owner, 10:07 am:** the warnings shall fit the boss, not just get a new color; no red for anybody who isn't a boss; sparkles instead of the star; the chest beside the house can't be reached.
-- **Live now:** the chest in Hoist. `softCliffs` had shut the way since Dec 29. js/data/land/hoist/cliffs.js, check tools/open/hoistHollow.mjs.
-- **On main, OFF, wait for his yes:** `bossSigns`, `quietFoes`, `blueSpark`. What and where: docs/EVERSHORE.md "Warnings, wind-ups and the star". Links: top of docs/TEST_LINKS.md.
-- **Checked by script:** both ways into the hollow, pictures of four bosses' warnings, seven kinds of blows of Halfstorm's creatures, nothing built late on Halfstorm and in the Keep, ad blockers, all links. **Not checked:** the Captain's wide sweep in a picture, the crew in the Keep without red, a person, a controller, real FPS.
-- **Next:** his playtest. Then the Warrior's Q (6 of 10, docs/POLISH_LIST.md), and the bosses outside the demo.
-
-## 2027-01-01 (10:11 am) - Claude (Opus 5.6): pet battles are out, the old Redmoon is reference only
-- **The owner, 9:49 am:** pet battles completely out for now, maybe back later in a better system. **9:55 am:** Redmoon gets rebuilt from the ground up, "we're not going to go back to that version".
-- **Saved first:** the whole game as it was, branch `saved-redmoon-and-pet-battles` (62a65fd9).
-- **Cut:** js/battles, its data, sounds, css, bodies, tools and test page, Winnie with her mat and lines, the controller row. Saved heroes may still carry `petBattles`, nothing reads it.
-- **Redmoon:** not touched otherwise, still locked, the owner's key still opens it. Don't delete its files: about 30 others import from them.
-- **Checked by script:** old Redmoon loads and its people talk, Halfstorm as in the demo loads, Pip, Kip and the Raven follow the hero, 981 talks by tools/quests/check.mjs, no missing imports.
-- **Also:** the talk chat's message stood in the wrong part of docs/ONE_WORLD.md, now it is on the board.
-

@@ -2,3 +2,5 @@
 __pycache__/
 *.hair-preview.png
 dist/
+# Mixamo and other raw motion files never go into this public repo (docs/MOTIONS.md)
+*.fbx

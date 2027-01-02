@@ -47,6 +47,15 @@ export const TAKE = {
   way: [[-174.4, 169.4], [-172.4, 173.6], [-171, 193]], lost: 191,       // to the sea. Beyond this z she is gone
   safe: [2.2, 3.4],                                // where she runs afterwards (gate meters)
 };
+// HE CARRIES HER (switch `haulerCarry`, js/land/newvale/raid/carry.js): he still has to throw his rope, because the drowned can't climb. But then he drops it, walks up to her, picks her up and carries her to the sea.
+export const CARRY = {
+  file: 'assets/films/motions/tess_carried.glb',          // her half of the clips. His are in crew/hauler3.glb
+  land: [-11.4, 6.7], back: .9,                    // gate meters: where she comes down, closer to him than before. back = how far he steps back while he pulls (before: 1.45)
+  before: .72, leaves: [1.15, 1.6],                // she lies this far before his feet when he bends down (m), and is off the sand between these seconds of the clip
+  lands: [.12, 1.18], turned: -35 * Math.PI / 180, up: 1.88,          // he lets go: she lands there (to his left, before him), turned that much, and stands after so many seconds
+  drop: 4.6, walk: [4.7, 6.3], take: 6.25, lift: 2.9, seconds: 9.6,          // seconds of the scene: the rope falls, he walks up to her, he bends down (so long is the clip), it is over
+  round: 1.5,                                      // how fast he turns with her in his arms, radians a second
+};
 export const HELP = {
   rock: { every: [2.6, 4.4], fly: 1.0, r: 1.1, share: .055, most: 14, stun: .4, reach: 31 }, net: { every: [11, 15], first: 7, fly: 1.35, r: 2.3, seconds: 3.6, big: 2.2, reach: 25 },
   people: [          // the same faces as in the village (js/data/town/hoist.js). at = gate meters on top of the shoulders
