@@ -9,7 +9,7 @@ The live game asks for the password first.
 docs/ROCKCRAB.md "After his second playtest".
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|
-| **The whole way,** from the fire down to the raft | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&new=rockCrab&fps | 1. Do the crabs run smoothly now, also when they come at you? 2. Only one butterfly? 3. Nothing to press at the raft after he is gone? | 9 | |
+| **The whole way,** from the fire down to the raft | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&new=rockCrab&fps | 1. Do the crabs run smoothly now, also when they come at you? 2. Only one butterfly? 3. Nothing to press at the raft after he is gone? | 9 | Jan 1, 7:13 pm: "the crab fight felt pretty good. Only minor things": one sees Nolan through the crab after a dash to his back, a little clipping through trees. docs/ROCKCRAB.md "After his third playtest" |
 | **Halfstorm's animals,** the same fix | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=4&new=evershore&noarrival&spot=meadow&fps | 4. Do any of them still shake? | 9 | |
 
 ## The crab fight after his notes (Jan 1, 2027, 5:28 pm)
