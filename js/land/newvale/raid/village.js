@@ -5,10 +5,11 @@ import * as THREE from 'three';
 import { createBodies } from '../../../town/bodies.js';
 import { PLACES } from '../../../data/land/newvale/buildings.js';
 import { HELP, fromGate } from '../../../data/land/newvale/raid.js';
+import { NEW } from '../../../data/newLooks.js'; import { GATE_CHAT as CHAT } from '../../../data/townMotions.js';
 import { caughtBy } from '../../foes/raiderBrains.js';
 const G = PLACES.gate, rnd = (a, b) => a + Math.random() * (b - a), mix = (a, b, k) => a + (b - a) * k;
 export async function createFolk({ root, H, env, foes, beach }) {
-  const home = new THREE.Group(); home.name = 'nv:raidFolk'; root.add(home); const crew = await createBodies({ scene: home, people: HELP.people }); while (!beach.ready()) await new Promise(r => setTimeout(r, 40));
+  const home = new THREE.Group(); home.name = 'nv:raidFolk'; root.add(home); const crew = await createBodies({ scene: home, motions: true, people: HELP.people }); while (!beach.ready()) await new Promise(r => setTimeout(r, 40));
   const W = foes.W, all = HELP.people.map((p, i) => { const m = crew.get(p.id), y = G.h + beach.topAt(...p.at), [x, z] = fromGate(...p.at); m.root.position.set(x, y, z); m.root.rotation.y = G.yaw; m.idle = 'stand'; m.pose('watch'); return { p, m, y, x, z, home: true, wait: p.does === 'net' ? HELP.net.first + i * 3 : rnd(1.5, 4), act: null, t: 0 }; }), tess = all.find(a => a.p.id === 'tess');
   const own = o => { o.userData.painted = true; o.castShadow = true; o.frustumCulled = false; o.position.y = -300; root.add(o); return o; };
   const rocks = Array.from({ length: 5 }, (_, i) => { const o = own(beach.mesh(['Rock_A', 'Rock_B', 'Rock_C'][i % 3])); o.geometry = beach.parts['Loose' + i % 3] || o.geometry; o.scale.setScalar(1.5); return { o, busy: false }; }), nets = Array.from({ length: 2 }, () => ({ o: own(beach.mesh('Net_Fallen')), busy: false }));
@@ -22,6 +23,17 @@ export async function createFolk({ root, H, env, foes, beach }) {
     for (const e of S0.targets) if (!e.proof && good(e, 99, tess) && Math.hypot(e.g.position.x - x, e.g.position.z - z) < N.r + .3 * (e.def.size || 1)) { const d = Math.min(N.most, e.max * N.share); e.hp = Math.max(Math.min(e.hp, e.max * .06 + 1), e.hp - d); if (e.type !== 'hauler') e.stun = Math.max(e.stun || 0, N.stun); }
   }
   function throwNet(a, e) { const q = nets.find(r => !r.busy); if (!q) return false; const p = e.g.position; q.busy = true; q.t = 0; q.held = null; q.from = [a.m.root.position.x, a.m.root.position.y + 1.8, a.m.root.position.z]; q.to = [p.x, p.z]; q.mark = W.marks.add({ shape: 'safe', x: p.x, z: p.z, r: HELP.net.r, wind: HELP.net.fly }); env.sfx('swing', { pitch: .5, volume: .4 }); return true; }
+  // while nothing is going on they stand turned to each other and take turns talking (recorded motion, switch `townMotions`)
+  const chats = NEW.townMotions ? CHAT.pairs.map(ids => ({ two: ids.map(id => all.find(a => a.p.id === id)), on: false, n: 0, talks: false, left: rnd(0, 2) })) : [];
+  const turnTo = (a, yaw, dt) => { const r = a.m.root.rotation, d = Math.atan2(Math.sin(yaw - r.y), Math.cos(yaw - r.y)); r.y += Math.sign(d) * Math.min(Math.abs(d), dt * 1.8); };
+  function chat(dt, S) {
+    for (const c of chats) {
+      const [a, b] = c.two, ok = S.calm && !cheer && a.home && b.home && !a.act && !b.act, seen = ok && Math.hypot(W.P.x - (a.x + b.x) / 2, W.P.z - (a.z + b.z) / 2) < CHAT.near;
+      if (!ok || seen) { if (c.on) { c.on = false; for (const q of c.two) { q.m.say(false); if (!S.look) q.m.look(null); } } for (const q of c.two) if (S.calm && q.home && !q.act) turnTo(q, G.yaw, dt); else if (!S.calm && q.home && !q.act && q.turned) { q.m.root.rotation.y = G.yaw; q.turned = false; } continue; }
+      c.on = true; if ((c.left -= dt) < 0) { c.talks = !c.talks; if (c.talks) c.n = 1 - c.n; c.left = rnd(...(c.talks ? CHAT.turn : CHAT.pause)); }
+      c.two.forEach((q, i) => { const o = c.two[1 - i], w = Math.atan2(o.x - q.x, o.z - q.z), d = Math.atan2(Math.sin(w - G.yaw), Math.cos(w - G.yaw)); turnTo(q, G.yaw + d * CHAT.lean, dt); q.turned = true; q.m.look(o.x, o.z); q.m.say(c.talks && i === c.n); });
+    }
+  }
   let S0 = { targets: [], fight: false }, cheer = false, slow = 0;
   const flyTo = (q, k, high) => [mix(q.from[0], q.to[0], k), mix(q.from[1], H.groundAt(...q.to), k) + high * 4 * k * (1 - k), mix(q.from[2], q.to[1], k)];
   const me = {
@@ -44,7 +56,7 @@ export async function createFolk({ root, H, env, foes, beach }) {
         let best = null, d = N.r; for (const e of S.targets) { const L = Math.hypot(e.g.position.x - q.to[0], e.g.position.z - q.to[1]); if (good(e, 99, tess) && !e.taker && L < d) { d = L; best = e; } } q.turn = q.t * 2.4; W.bits.spray('dust', ...[q.to[0], .2, q.to[1]], 7, ['#f2d9a4', '#e0bd84'], { speed: 2.6, up: 1.2, size: .5, life: .5, pull: 1 }); env.sfx('latch', { pitch: .8, volume: .7 });
         if (best) { q.held = best; q.sink = 1; q.left = best.type === 'hauler' ? N.big : N.seconds; q.tall = best.type === 'hauler' ? 2.35 : best.type === 'tableBoy' ? 1.25 : 1.65; caughtBy(W, best, q.left); } else { q.held = { dead: true }; q.sink = 2.2; q.o.position.set(q.to[0], H.groundAt(...q.to) + .02, q.to[1]); q.o.scale.set(.92, .12, .92); }
       }
-      crew.update(dt, W.P);
+      chat(dt, S); crew.update(dt, W.P);
       // SPEED: up on the wall their shadows fall on nothing one can see, and from the sand nobody sees the ink line. Tess on the beach has both
       if ((slow -= dt) < 0) { slow = .3; for (const a of all) { const down = !a.home, d = Math.hypot(a.m.root.position.x - W.P.x, a.m.root.position.z - W.P.z); a.m.root.traverse(o => { if (o.userData.ol) o.visible = down && d < 18; else if (o.isMesh) o.castShadow = down; }); } }
     },

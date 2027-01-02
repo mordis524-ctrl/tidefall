@@ -33,7 +33,7 @@ export function createKeep(env){
       }
       if(cup&&!drunk){cup.rotation.y=Math.sin(time*.6)*.08;const d=Math.hypot(player.position.x-cup.position.x,player.position.z-cup.position.z);if(d<1.7){drunk=true;scene.remove(cup);sfx('potion');st.hp=st.maxHp;G.wards.cup={shield:Math.round(st.maxHp*CARDS.shield),time:900};banner('Hot water with a leaf in it');toast('Dabney’s cup: healed, and warm all the way down');ringFx(player.position.x,player.position.z,.4,2.6,new THREE.Color(2.2,1.3,.5),.8);}}
     },
-    fall(){if(called||!card('lookout')||st.dead)return false;called=true;st.hp=Math.round(st.maxHp*CARDS.wakeAt);st.invuln=Math.max(st.invuln,CARDS.safe);G.wards.wake=null;delete G.wards.wake;env.shout('Nettie, from very far away',['HEY! GET UP!','I SAW THAT! UP!'][Math.random()<.5?0:1]);sfx('reveal5');ringFx(player.position.x,player.position.z,.4,7,new THREE.Color(1.2,1.5,3),.9);
+    fall(){if(called||!card('lookout')||st.dead)return false;called=true;st.hp=Math.round(st.maxHp*CARDS.wakeAt);st.invuln=Math.max(st.invuln,CARDS.safe);st.safeShown=performance.now()+CARDS.safe*1000;G.wards.wake=null;delete G.wards.wake;env.shout('Nettie, from very far away',['HEY! GET UP!','I SAW THAT! UP!'][Math.random()<.5?0:1]);sfx('reveal5');ringFx(player.position.x,player.position.z,.4,7,new THREE.Color(1.2,1.5,3),.9);
       for(const e of enemies)if(!e.dead&&!e.def?.boss){const dx=e.g.position.x-player.position.x,dz=e.g.position.z-player.position.z,l=Math.hypot(dx,dz)||1;if(l<7){e.kb.set(dx/l*14,0,dz/l*14);e.stun=Math.max(e.stun,1.2);}}return true;}
   };
 }

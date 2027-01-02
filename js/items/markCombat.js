@@ -90,7 +90,7 @@ export function createMarkCombat(deps){
     onHurt(d){
       sync();if(!(d>0))return d;still=0;
       if(on.has('grudge')&&!angry&&ready('grudge')){angry=true;say('angry',deps.hero());}
-      if(on.has('notYet')&&d>=st.hp&&ready('notYet',on.get('notYet'))){st.hp=1;st.invuln=Math.max(st.invuln||0,1.5);say('notYet',deps.hero());deps.sfx('markNotYet');around(deps.hero(),4,.01,6);return 0;}
+      if(on.has('notYet')&&d>=st.hp&&ready('notYet',on.get('notYet'))){st.hp=1;st.invuln=Math.max(st.invuln||0,1.5);st.safeShown=performance.now()+1500;say('notYet',deps.hero());deps.sfx('markNotYet');around(deps.hero(),4,.01,6);return 0;}
       if(on.has('secondWind')&&st.hp-d>0&&st.hp-d<st.maxHp*M.secondWind.below&&ready('secondWind')){fast=M.secondWind.seconds;say('secondWind',deps.hero());}
       return d;
     },

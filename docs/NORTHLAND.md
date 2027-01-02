@@ -102,6 +102,15 @@ His words are in docs/TEST_LINKS.md. **"I'm not sure how you didn't catch any of
 - **Hands that hold something, for any scene:** `createGrip(body)` in js/evershore/dayOne/grip.js: a place, the direction of the thing and of the palm; arm, wrist and fingers follow.
 - **Weak:** he kneels on one knee with a rather round back. Her hands hang open while she looks at the fish and the crabs.
 
+### Playtest day 1, part 2 (Jan 1, 2027, 7:47 pm, his go 7:57 pm)
+| He said | Cause, and what was done | Where |
+|---|---|---|
+| Camera stuck behind the lighthouse after the look screen | He was put by the barrel with the camera squeezed between him and the tower. Now he stays where he stood in the look screen, seen from the front with the lighthouse behind him | morning.js `out`, `AT.look.after` in story.js |
+| Looking around does nothing, but the grass turns | The grass turned to the game's own camera while a scene's picture stood still. It follows the picture that is really drawn, in every land | js/land/views.js `frame` |
+| A bubble around him | Every talk, door and scene that kept him safe (`st.invuln`) drew the shield of "Untouchable". Now only getting back up draws it (`st.safeShown`) | js/game/statuses.js |
+| The crabs are gone at once | The wave reaches them, pulls them out rolling, and they go under. The thief too: there the wave runs farther up | shore.js `carry` |
+| Exorcist neck, Blue through her hand | Both sit inside talks: with the big talks chat, see the board | |
+
 ## Day three (`dayThree`, built Jan 1, OFF until day two is done)
 From the morning after the storm to Halfstorm's far pier. It replaces every older day three. The words stand in js/data/dayThree/story.js, the script itself is private.
 **To see it:** `?evershore&new=dayThree`, New Hero (saved). One part with a hero who is never saved: `?play&zone=homeIsland&lvl=1&evershore&new=dayThree&day3=morning|follow|gift|night`.

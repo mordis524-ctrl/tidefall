@@ -9,13 +9,28 @@
 - **Checked by script:** docs/ROCKCRAB.md "After his third playtest"; no place, camp or road cut off on Nolan's island, Hoist or Halfstorm; five zones load without errors. **Built too late: 0.** **Not checked:** a person, a controller, real FPS; 14 of Halfstorm's 436 trees walked into, the rest follow the same rule.
 - **Next:** his answers (top of docs/TEST_LINKS.md).
 
+## 2027-01-01 (8 pm) - Claude (Opus 5.6): the recorded motions on the people outside Hoist (`townMotions`, ON)
+- **The owner, 3:31 pm:** go for the plan; this part waited for the motions chat.
+- **Done:** Bev, Curt and Gus on Halfstorm, the five helpers on the gate (pairs take turns talking), Hank sits on a crate in his cell and gets up when Nolan is 6.5 m away. One can talk to him once he stands.
+- **Files:** js/data/town/halfstorm.js, js/data/townMotions.js, js/land/newvale/raid/village.js, js/tessSword/hank.js, js/data/tessSword.js, js/runs/deep/rules.js (the crate is solid). Check: tools/open/outsideHoist.mjs.
+- **Checked by script:** pictures of each, the village attack up to Tess being dragged, nothing built late on Halfstorm; in the Keep one thing, which was there before. **Not checked:** a person, real FPS, co-op, the attack to its end.
+
 ## 2027-01-01 (night) - Claude (Opus 5.6): the button harbor, a test page only
 - **The owner, 7:26 pm:** go for the plan (save ChatGPT's harbor kit, sail across the ship, rounder hull, dock without squares, full stall, moving crane, a page to walk on).
 - **New:** js/packs/buttonHarbor.js, stitchSea.js, buttonHarborPage.js, js/data/buttonHarbor.js, button-harbor-test.html, assets/models/packs/village/buttonharbor*, tools/atelier/packs/buttonharbor.py + .mjs, tools/open/buttonHarbor.mjs, docs/BUTTONHARBOR.md. Originals: branch `originals`, buttonisland/harbor/.
 - **Shared file touched:** js/packs/buttonCastle.js (`loadKit`, so another kit can use its paint). The castle's page checked again: as before. No file of the game touched.
 - **Checked by script:** pier, boardwalk, stalls, onto the ship, to the helmsman and back, five minutes of running without water or walls, the crane never jumps, no errors. **Not checked:** a person, real FPS, a controller.
 - **Score:** 9, the crane 8.5. **Weak:** no sounds, the camera can look through a sail, the page is heavy (up to 1.1 million triangles).
-- **Next:** his answers (docs/TEST_LINKS.md). Then the island itself: villagers, houses, forest, castle and harbor are ready.
+- **The owner, 8:13 pm: yes, locked in.** Only his FPS number is missing.
+- **Next:** the island itself: villagers, houses, forest, castle and harbor are ready.
+
+## 2027-01-01 (8:30 pm) - Claude (Opus 5.6): playtest day 1, part 2, four fixes, ON
+- **The owner, 7:47 pm,** six notes; 7:57 pm: go, without the talks (the big talks chat has them).
+- **Whole game, no switch:** no bubble around the hero in talks, scenes and doors any more, only when he gets back up (`st.safeShown`, js/game/statuses.js). Grass follows the camera that is drawn, not the one behind it (js/land/views.js).
+- **Day one:** the camera after the look screen looks at him and the lighthouse from the front (morning.js). The wave pulls the crabs out to sea (shore.js `carry`).
+- **Left to the big talks chat, on the board:** her neck in the half-lying pose, Blue's place on her lap.
+- **Checked by script:** the whole day from New Hero to Halfstorm, OK; built too late 0; picture still, grass still; no bubble in a talk, one after getting up; all crabs gone under. **Not checked:** a person, a real controller, real FPS.
+- **Next:** his answers (top of docs/TEST_LINKS.md).
 
 ## 2027-01-01 (7:45 pm) - Claude (Opus 5.6): a test, big people on the screen while they talk (`bigTalk`, OFF, the owner picks)
 - **New:** js/talk/stage/ (index.js, bodies.js), js/data/talkStage.js. Only Wendell's arrival on day three: https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&new=dayThree,bigTalk&day3=night
@@ -260,17 +275,3 @@
 - **Every chat: no test links to Redmoon without the owner's word for it.** Test with the lock closed: copy the repo, in js/lock.js `LOCKED = false` and `home = false`.
 - **Checked by script, lock closed:** six kinds of links, the whole practice talk, sounds counted, no errors.
 - **Next:** he likes Wet Brush best so far. Waits for his final pick and the sound (entry below).
-
-## 2026-12-31 (near midnight) - Claude (Opus 5.6): the opening film is in the demo, ON since Jan 1, 12:31 am, his yes (`openingFilm`)
-- **His job:** "Put the opening video in the game", the version with music. `?evershore&new=openingFilm`, New Hero.
-- **New:** js/evershore/openingFilm.js (player: streams, hold Space or X to skip, Esc, P or the menu button pauses), OPENING_FILM in js/data/evershore.js, assets/video/opening.mp4 (25 MB, made smaller from `originals`, cutscenes/opening-painted/evershore-painted-opening-music.mp4: x264, crf 24.5, maxrate 3600k, faststart). Hooked into `newOne` in js/menus.js. The hero is saved after the film.
-- **Checked by script** (tools/evershore/openingFilm.mjs): plays, pause, mashing skips nothing, skip by key and controller, whole film, file missing, Continue has no film, switch off as before. **Not checked:** loudness by ear, a slow line, a real controller.
-- **Rough:** the island's loading screen comes between the film's black and the island. Nolan opening his eyes isn't built.
-- **Open:** the full game still begins in the old town with the class cards, there the film makes no sense yet, ask him. The separate demo copy brings the film by itself (`FILM` in copy.mjs). Scripts on tools/speed/harness.mjs skip it (`tfNoOpeningFilm`).
-
-## 2026-12-31 (11:55 pm) - Claude (Opus 5.6): talking without a box, three versions, off (`newTalk`), the owner picks
-- **His job:** no box, no mumble, big words at the bottom, the name in gold, answers on the right. `&new=newTalk&talkLook=sun`, `brush` or `beam`.
-- **New:** js/talk/window.js (same `createTalk` as js/quests/talk.js, which hands over when the switch is on), light.js, soft.js (three sounds made in code), level.js (the Voices slider's number, out of mumble.js), js/data/talkLook.js, css/talk.css, three free typefaces.
-- **With the switch on:** `speak()` mumbles nowhere, it makes one soft sound. One press = one sound. A recording plays alone. Menu sounds stay out (`quiet` in js/data/controller.js). `&at=` works on Redmoon too.
-- **Checked by script:** tools/talk/check.mjs (3 rows at most, size, faces free) and hands.mjs (keyboard, mouse, make-believe controller, every sound counted); the old window with the switch off. **Not checked:** his ears, a real controller, real FPS, talks on the boat, in the cell, in the opening.
-- **When he picks:** on in the game and the demo (ASKED), everywhere people talk (js/bellwake/dialogue.js, classMaster, shops, battles, opening, favors, demo finds), delete the other two with their typefaces, the old window, mumble.js and what only it used. Then ONE_WORLD "Talking to someone". Tests that look for `.qAnswer` or `.qLine` need the new names.
