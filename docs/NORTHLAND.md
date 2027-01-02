@@ -111,7 +111,7 @@ His words are in docs/TEST_LINKS.md. **"I'm not sure how you didn't catch any of
 | The crabs are gone at once | The wave reaches them, pulls them out rolling, and they go under. The thief too: there the wave runs farther up | shore.js `carry` |
 | Exorcist neck, Blue through her hand | Both sit inside talks: with the big talks chat, see the board | |
 
-## Day three (`dayThree`, built Jan 1, OFF until day two is done)
+## Day three (`dayThree`, ON in the demo since Jan 2, 2027)
 From the morning after the storm to Halfstorm's far pier. It replaces every older day three. The words stand in js/data/dayThree/story.js, the script itself is private.
 **To see it:** `?evershore&new=dayThree`, New Hero (saved). One part with a hero who is never saved: `?play&zone=homeIsland&lvl=1&evershore&new=dayThree&day3=morning|follow|gift|night`.
 | What | Where |
@@ -123,7 +123,7 @@ From the morning after the storm to Halfstorm's far pier. It replaces every olde
 | Broken camp, glass, big fire | things.js. `GONE` in story.js = pieces js/land/northland/camp.js leaves to it while the switch is on |
 | Wendell's boat, 3 m, three seats (`SEATS`), lantern, bucket, bread | rowboat.js, made out of plain shapes with the island's picture |
 | **The necklace he wears from then on, in every land** | js/looks/necklace.js, where the cord lies: js/data/necklace.js. Fact `dayThree.necklace` |
-| Minnow on Halfstorm's pier | dock.js |
+| The far dock of Halfstorm (scene 8) | farDock.js, see "The far dock" below |
 - **Saved:** `hero.dayThree` = the part he is in, `hero.story.done['dayThree.over']`. Whoever closes the game begins at the start of that part.
 - **In a boat** nobody can stand: Nolan stays on the beach for the game, only his body is drawn in the boat (`he.away`).
 - **A light never hides.** Wendell's lantern light hangs in the land, not in the boat: another number of lights builds every paint again.
@@ -149,13 +149,30 @@ Before: `?evershore&old=bigTalk`.
 - Blue flying out to sea needs a better transition, and Nolan's line there should mean that Blue wants them to go that way.
 - He may leave the island out of the demo.
 
-### Joining the three days (whoever finishes day two)
-1. js/data/newLooks.js, line DAYTHREE: take out `NEW.threeDays = NEW.rockCrab = false`, keep `wendellBrings`. Then `dayThree: true` in `ASKED`, js/data/evershore.js.
-2. js/land/northland/index.js: today `home` is null beside day three. Make both, and in `reset()` ask day three first: `day3.put() || home.put()`. put() is true only for a hero who is in day three.
-3. When day two is over call `day3.begin()`. Hide the other days' Minnow first: day three brings its own. Day one's wreck may stay, its rod and the stand-in boat have to go.
-4. The camp: `day3.stuff.wrecked(true)` when the storm comes, whole before that. It is day three's to draw from the first picture on.
-5. It leaves for Halfstorm by itself. Something else instead: `day3.onEnd = () => {}`.
-6. Scene 8 on the pier isn't built and not recorded. It starts in dock.js, before js/land/newvale/arrival.js plays. Wendell's boat and body can be used as they are.
+## Day two (`dayTwo`, ON in the demo since Jan 2, 2027)
+From the night by the fire to the storm. Words, steps, places, the big people (`BIG`): js/data/dayTwo/story.js. The script itself is private.
+**To see one part, saves nothing:** `?play&zone=homeIsland&lvl=1&evershore&two=fire | first | edge | way | dawn | rain`. Without it: `?evershore&old=dayTwo`.
+| What | Where |
+|---|---|
+| The director, one generator a step in `PLAY` | js/evershore/dayTwo/index.js |
+| Nolan and Minnow, small line and big people (`say`, `sayBig`), the camera | people.js there |
+| Rain, thunder, grey sky, sound made of noise | storm.js. Free for any land |
+| The broken board | board.js |
+| Day three behind it | join.js |
+- **The crab fight is its middle** (js/evershore/crabFight/): `start('way', { from, at })` = the first groups are behind him, and he stands at `at`. After losing, the star now goes on from where he is, not from the fire.
+- **Saved:** `hero.quests['evershore.dayTwo']` = step, `wave` = groups of crabs behind him, `big`; `hero.story.done['dayTwo.over']`.
+- **Only one Minnow is ever in the land:** day one's is taken out of the scene when her day is over.
+- **One stage for the big people in the whole land:** `createTalkStage` gives everybody the same one.
+- **The three days are joined:** day one `over()` -> day2.begin -> join.js `begin()` -> day three -> Halfstorm. **Check:** `node tools/evershore/threeDays.mjs <folder>` plays from the last night of day one to the far dock: loses once, closes the browser twice, keys first, then a controller. All ok, no errors.
+- **Scores (Claude, every line looked at):** fire 8.7, hill's edge 9, fight as before, broken raft 9, rain 8.7. **Weak:** the sky over the sunrise stays rosy while it begins to rain. **Not checked:** a person, real FPS, the sound of storm and voices.
+
+## The far dock (`dayThree`, scene 8, ON since Jan 2, 2027)
+Words, places, numbers: js/data/dayThree/farDock.js. Director: js/evershore/dayThree/farDock.js. Test: `?play&zone=newBellwake&lvl=1&new=evershore&dock=far` or `&dock=blue`. Pictures: tools/evershore/farDock.mjs.
+- Wendell's boat comes in, they stand on the dock, he talks, waves and rows off around three rocks (seaRocks.js). Then the land's own opening plays: `hold` in arrival.js waits for it. Blue sits on the post where it let him land.
+- **He really rows** (rowing.js): both hands on the oars, the boat goes in pushes. Free for his arrival on day three too, not used there yet.
+- **Nothing is recorded, as the owner wants it.** The mouths go by the letters: js/talk/stage/textMouth.js, for any line without a recording.
+- After it Minnow walks along with Blue and runs ahead when the village comes into view (`AHEAD`), before Nolan meets Nell. Her line there belongs to scene 9 and isn't in the game.
+- Saved: `hero.story.done['farDock.over']`. **Score 9** (Claude). **Weak:** the climb out of the boat is a cut; the three rocks are darker than the cliffs.
 
 ## The room (`lightRoom`, live on this island since Dec 29, the owner: "it all looks great", 120 FPS inside and outside)
 **Done, nobody needs to work on it.** Seeing outside from in there and similar extras: the owner says not worth it.

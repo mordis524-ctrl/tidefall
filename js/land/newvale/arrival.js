@@ -18,7 +18,7 @@ const CSS = `.valeLook{position:fixed;inset:0;z-index:60;cursor:pointer;color:#f
   .valeLook i:first-child{top:0}.valeLook i:nth-child(2){bottom:0}.valeLook.shut i:first-child{transform:translateY(-100%)}.valeLook.shut i:nth-child(2){transform:translateY(100%)}.valeLook b{position:absolute;inset:0;background:#0b1420;opacity:0;pointer-events:none}
   .valeLook h1{position:absolute;left:0;right:0;bottom:10.5%;margin:0;text-align:center;font-weight:700;font-size:clamp(46px,7.4vw,118px);letter-spacing:.01em;opacity:0;color:#fffdf2;text-shadow:0 2px 0 #a8507a,0 0 34px #ffc0d0,0 6px 26px #3a1f5ab0}.valeLook.high h1{bottom:auto;top:12%}.valeLook h1 img{width:min(54vw,980px)!important}`;
 const ease = (t, a, b) => { const k = Math.min(1, Math.max(0, (t - a) / (b - a))); return k * k * (3 - 2 * k); };
-export function createArrival({ land, env, views, params, strike, root }) {
+export function createArrival({ land, env, views, params, strike, root, hold = null /* () => something has to be over first: js/evershore/dayThree/farDock.js */ }) {
   const F = params.get('arrival') === 'old' ? FLIGHT : TOUR, TOTAL = F.seconds, guide = F.butterfly ? makeButterfly({ size: 1.15, glow: .5 }) : null, always = params.has('arrival'), never = params.has('noarrival') || params.has('spot') || params.has('coop'); let t = -1, ui = null, css = null, done = false, gust = 0, struck = false, out = false; const at = { x: 0, y: 0, z: 0 };
   const seen = () => { const h = env.hero(); return h ? !!h.vale?.seen : true; }, skip = e => { if (t < .4 || out) return; e.preventDefault(); e.stopPropagation(); out = true; t = Math.max(t, TOTAL - DARK); };
   function start() { done = true; t = 0; gust = 0; struck = out = false; css = document.createElement('style'); css.textContent = CSS; ui = document.createElement('div'); ui.className = 'valeLook' + (F.high ? ' high' : ''); ui.innerHTML = '<i></i><i></i><b></b><h1></h1>'; const h = ui.lastChild; h.textContent = land.name; if (!wasHere()) lettering(h, 'newBellwake'); document.head.append(css); document.body.append(ui); document.documentElement.classList.add('landFilmOn'); for (const e of ['keydown', 'pointerdown']) addEventListener(e, skip, true); views.drive(filmPose(F, 0), 0); }
@@ -34,7 +34,7 @@ export function createArrival({ land, env, views, params, strike, root }) {
   return {
     get playing() { return t >= 0; }, get time() { return t; }, at, start, seek(s) { if (t < 0) start(); t = s; },
     update(dt, clock, p) {
-      if (t < 0) { if (!done && !env.st.dead) { if (!never && (always || !seen()) && Math.hypot(p.x - land.start[0], p.z - land.start[1]) < 14) start(); done = true; } return; }
+      if (t < 0) { if (!done && !env.st.dead && !hold?.()) { if (!never && (always || !seen()) && Math.hypot(p.x - land.start[0], p.z - land.start[1]) < 14) start(); done = true; } return; }
       t += dt; env.player.visible = false;          // the hero is never shown in a film (the owner, Dec 24)
       env.st.frozen = Math.max(env.st.frozen || 0, .15); env.st.target = null;
       if (gust < 2 && t > F.gusts[gust]) { puff([{ dur: 4.2, peak: .15, from: 260, to: 1200 }, { dur: 5, peak: .16, from: 900, to: 260 }][gust]); gust++; } if (!struck && t > F.strike) { struck = true; strike?.(); }          // two gusts of wind and one lightning over the castle

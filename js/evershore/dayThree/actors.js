@@ -61,7 +61,7 @@ export function createHer({ scene, H, player }) {
 export function createWendell({ scene }) {
   let b = null, left = 1, low = .4, back = 0, k = 0, want = 0, yaw = 0, nod = 0, high = 0; const at = V();
   const me = {
-    look: null, talking: false, root: new THREE.Group(), ready: () => !left, get body() { return b?.body; }, show(on) { me.root.visible = on; },
+    look: null, talking: false, root: new THREE.Group(), ready: () => !left, get body() { return b?.body; }, get arms() { const L = b?.bones.arms; return L?.length ? [L[0], L[1], L[2], L[3], L[6], L[7]] : null; } /* upper arms, lower arms, hands, left before right */, show(on) { me.root.visible = on; },
     stand(x, z, yaw_, y = 0) { me.root.position.set(x, y, z); me.root.rotation.y = yaw_; want = k = 0; if (b) { b.sitting = false; b.body.position.set(0, 0, 0); } }, sit(x, z, yaw_, y, seat) { me.root.position.set(x, y, z); me.root.rotation.y = yaw_; want = k = 1; high = seat; if (b) { b.sitting = true; b.body.position.set(0, seat - low, back); } },
     head: out => b ? out.setFromMatrixPosition(b.bones.head.matrixWorld).addScaledVector(Y, .09) : out.copy(me.root.position).setY(1.6),
     update(dt) {

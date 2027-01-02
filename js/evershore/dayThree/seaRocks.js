@@ -1,0 +1,7 @@
+// A FEW STACKS OF ROCK IN THE SEA beside Halfstorm's far pier (switch `dayThree`): Wendell rows home around them. The far world's own rock (farworld.glb) in the land's own paint, as in js/land/newvale/sky.js, only small and near. Places: AT.rocks in js/data/dayThree/farDock.js.
+import * as THREE from 'three'; import { gltfLoader } from '../../models.js'; import { rockPaint } from '../../land/newvale/rock.js';
+export async function loadRocks({ root, land, soil, at, low }) {
+  const { scene: S } = await gltfLoader.loadAsync(new URL('../../../assets/models/blender/bloomland/farworld.glb', import.meta.url).href); let g = null; S.traverse(o => { if (o.isMesh && /^horn/.test(o.name)) g ??= o.geometry; }); if (!g) return;
+  g.computeBoundingBox(); const b = g.boundingBox, m = rockPaint(land, soil, 'loose');
+  for (const [x, z, tall, turn] of at) { const k = tall / (b.max.y - b.min.y), o = new THREE.Object3D(); o.position.set(x, low - 1.2 - b.min.y * k, z); o.rotation.y = turn; o.scale.set(k * 2.1, k, k * 2.1); o.updateMatrix(); const own = g.clone().applyMatrix4(o.matrix), c = own.attributes.color; if (c) for (let i = 0; i < c.count; i++) c.setX(i, Math.max(.72, c.getX(i)));          /* far away it is painted in shadow, near it has to be our pink stone */ own.computeBoundingSphere(); const f = new THREE.Mesh(own, m); f.name = 'day:seaRock'; f.userData.painted = true; f.matrixAutoUpdate = false; root.add(f); }
+}
