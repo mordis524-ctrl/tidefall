@@ -28,6 +28,7 @@
 - **Next:** his answers (top of docs/TEST_LINKS.md).
 
 ## 2027-01-01 (night) - Claude (Opus 5.6): the button castle and the giant zipper, a test page only
+- **The owner, 6:34 pm: yes, for sure.** About 120 FPS, door and zipper stay as they are. Maybe bigger once the island stands (docs/BUTTONCASTLE.md).
 - **The owner, 5:15 pm:** go for the plan (save ChatGPT's castle kit, mend it, more towers, zipper door, gate, giant zipper, a page to walk on).
 - **New:** js/packs/buttonCastle.js, giantZip.js, buttonCastlePage.js, js/data/buttonCastle.js, button-castle-test.html, assets/models/packs/village/buttoncastle*, tools/atelier/packs/buttoncastle.py + .mjs, tools/open/buttonCastle.mjs, docs/BUTTONCASTLE.md. Originals: branch `originals`, buttonisland/castle/.
 - **Shared files touched:** js/packs/zipDoor.js (takes measures for another door), js/packs/zipSound.js (`deep`). The houses' page checked again: as before. No file of the game touched.

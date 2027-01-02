@@ -29,8 +29,8 @@ On in the demo (`threeDays`). The first link is the real thing: New Hero, saved 
 Only a test page, Button Island isn't built yet. docs/BUTTONCASTLE.md.
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|
-| **Walk over the bridge with Nolan** (W A S D, arrows or a controller). The door unzips when he comes near, the tent gate on the left leads into the yard | https://mordis524-ctrl.github.io/tidefall/button-castle-test.html | 1. Does the castle feel like their picture? 2. Enough towers, or more? 3. Does the king's door sound big enough? 4. Which FPS does it say at the top right? | 9 | |
-| **The giant zipper**, sound on, press "Giant zipper" | https://mordis524-ctrl.github.io/tidefall/button-castle-test.html?view=zipper | 5. Fast enough, or too slow? 6. Should it open wider? | 8.5 | |
+| **Walk over the bridge with Nolan** (W A S D, arrows or a controller). The door unzips when he comes near, the tent gate on the left leads into the yard | https://mordis524-ctrl.github.io/tidefall/button-castle-test.html | 1. Does the castle feel like their picture? 2. Enough towers, or more? 3. Does the king's door sound big enough? 4. Which FPS does it say at the top right? | 9 | **Yes, for sure** (Jan 1, 6:34 pm): "Loved all of it", "looks fantastic". The king's door sounds good. About 120 FPS on his PC. Size: fine as it is, maybe bigger later if the island needs it |
+| **The giant zipper**, sound on, press "Giant zipper" | https://mordis524-ctrl.github.io/tidefall/button-castle-test.html?view=zipper | 5. Fast enough, or too slow? 6. Should it open wider? | 8.5 | **Yes:** "fantastic for the sizing of it". Keep it as it is |
 | At night | https://mordis524-ctrl.github.io/tidefall/button-castle-test.html?night | | | |
 
 ## The button forest (Jan 1, 2027)
