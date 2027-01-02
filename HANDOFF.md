@@ -10,6 +10,13 @@
 - **Score, Claude's own:** 8.8. **Weak:** docs/POLISH_LIST.md "Motions of the townspeople".
 - **Next, in a chat of its own: the big raider (Hauler).** Re-rig in Blender (his back is one bone), three Mutant motions, Walking = he carries somebody, Being Carried = Tess. He needs to attach those five .fbx files. The bending down to lift her is ours to make. The owner sees it before it replaces the rope.
 
+## 2027-01-01 (9 pm) - Claude (Opus 5.6): the view after a dash, and no more clipping into trees, ON in every land
+- **The owner, 7:16 pm:** go for both. The rest of the crab fight untouched.
+- **New:** js/openCamera/aside.js (the view swings aside when he dashed past somebody big who covers him; his hand always wins), js/openCamera/aroundTrunks.js (the camera slides around a trunk), js/data/land/newvale/trunk.js (one rule for the wood, roots too: picture, feet, jumps, wide bodies, camera), tools/open/aside.mjs, tools/open/trunks.mjs.
+- **Shared files touched, a line or two each:** js/openCamera/index.js, rig.js, jump.js, clean.js, js/land/heights.js (`edge` of a solid), js/game/enemyUpdate.js (`keepOff`), js/land/newvale/solid.js, crown.js, forest.js, the zones homeIsland, newBellwake, hoist. No switch.
+- **Checked by script:** docs/ROCKCRAB.md "After his third playtest"; no place, camp or road cut off on Nolan's island, Hoist or Halfstorm; five zones load without errors. **Built too late: 0.** **Not checked:** a person, a controller, real FPS; 14 of Halfstorm's 436 trees walked into, the rest follow the same rule.
+- **Next:** his answers (top of docs/TEST_LINKS.md).
+
 ## 2027-01-01 (8 pm) - Claude (Opus 5.6): the recorded motions on the people outside Hoist (`townMotions`, ON)
 - **The owner, 3:31 pm:** go for the plan; this part waited for the motions chat.
 - **Done:** Bev, Curt and Gus on Halfstorm, the five helpers on the gate (pairs take turns talking), Hank sits on a crate in his cell and gets up when Nolan is 6.5 m away. One can talk to him once he stands.
@@ -24,6 +31,14 @@
 - **Score:** 9, the crane 8.5. **Weak:** no sounds, the camera can look through a sail, the page is heavy (up to 1.1 million triangles).
 - **The owner, 8:13 pm: yes, locked in.** Only his FPS number is missing.
 - **Next:** the island itself: villagers, houses, forest, castle and harbor are ready.
+
+## 2027-01-01 (8:30 pm) - Claude (Opus 5.6): playtest day 1, part 2, four fixes, ON
+- **The owner, 7:47 pm,** six notes; 7:57 pm: go, without the talks (the big talks chat has them).
+- **Whole game, no switch:** no bubble around the hero in talks, scenes and doors any more, only when he gets back up (`st.safeShown`, js/game/statuses.js). Grass follows the camera that is drawn, not the one behind it (js/land/views.js).
+- **Day one:** the camera after the look screen looks at him and the lighthouse from the front (morning.js). The wave pulls the crabs out to sea (shore.js `carry`).
+- **Left to the big talks chat, on the board:** her neck in the half-lying pose, Blue's place on her lap.
+- **Checked by script:** the whole day from New Hero to Halfstorm, OK; built too late 0; picture still, grass still; no bubble in a talk, one after getting up; all crabs gone under. **Not checked:** a person, a real controller, real FPS.
+- **Next:** his answers (top of docs/TEST_LINKS.md).
 
 ## 2027-01-01 (7:45 pm) - Claude (Opus 5.6): a test, big people on the screen while they talk (`bigTalk`, OFF, the owner picks)
 - **New:** js/talk/stage/ (index.js, bodies.js), js/data/talkStage.js. Only Wendell's arrival on day three: https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&new=dayThree,bigTalk&day3=night
@@ -268,4 +283,3 @@
 - **Every chat: no test links to Redmoon without the owner's word for it.** Test with the lock closed: copy the repo, in js/lock.js `LOCKED = false` and `home = false`.
 - **Checked by script, lock closed:** six kinds of links, the whole practice talk, sounds counted, no errors.
 - **Next:** he likes Wet Brush best so far. Waits for his final pick and the sound (entry below).
-

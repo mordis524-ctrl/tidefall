@@ -6,10 +6,10 @@ import { foesOf } from './land/redmoonFoes.js';
 // ---------- the small ones: three sizes of Halfstorm's beach crab ----------
 const own = { puppet: true, rig: 'puppet', ownMoves: true, steady: true, like: 'sailor', noRare: true, soft: true };
 export const CRAB_FOES = {
-  hillCrab: { ...own, name: 'Pincher', tough: 1, bite: 1, tall: .72, size: .95, kbMul: .7, spd: [3.0, 3.5], xp: 4 },
-  sandCrab: { ...own, name: 'Pincher', tough: 1, bite: 1, tall: 1.12, size: 1.35, kbMul: .35, spd: [2.5, 2.8], xp: 7 },
-  clawCrab2: { ...own, name: 'Old Pincher', tough: 1, bite: 1, tall: 1.65, size: 1.95, kbMul: .12, spd: [2.1, 2.3], xp: 14 },
-  rockCrab: { ...own, name: 'Big Rock Crab', tough: 1, bite: 1, tall: 3.6, size: 4.5, kbMul: 0, spd: [2.4, 2.4], xp: 60, giant: true, noBlood: true },
+  hillCrab: { ...own, name: 'Pincher', tough: 1, bite: 1, tall: .72, size: .95, half: .85 /* half the width in meters, claws too */, kbMul: .7, spd: [3.0, 3.5], xp: 4 },
+  sandCrab: { ...own, name: 'Pincher', tough: 1, bite: 1, tall: 1.12, size: 1.35, half: 1.5, kbMul: .35, spd: [2.5, 2.8], xp: 7 },
+  clawCrab2: { ...own, name: 'Old Pincher', tough: 1, bite: 1, tall: 1.65, size: 1.95, half: 2.2, kbMul: .12, spd: [2.1, 2.3], xp: 14 },
+  rockCrab: { ...own, name: 'Big Rock Crab', tough: 1, bite: 1, tall: 3.6, size: 4.5, half: 3.0, kbMul: 0, spd: [2.4, 2.4], xp: 60, giant: true, noBlood: true },
 };
 export const crabFoes = list => foesOf(CRAB_FOES, list);
 // hp, dmg at his level 1, whatever the table above says. near = starts a blow from here · r, ahead = where the claw lands · lift = the claw goes up (one sees it coming) · first = the same for the very first blow of all

@@ -15,6 +15,23 @@ docs/MOTIONS.md "The second batch". Switch `moreMotions`, on. Before: add `&old=
 | **Every motion alone, a button for each** | https://mordis524-ctrl.github.io/tidefall/motions-test.html?body=townsman | 8. Any one you don't want used? | 8 to 9 | |
 
 ## The crab fight, no more shaking (Jan 1, 2027, 6:50 pm), newest
+
+## After the crab fight: the view after a dash, and trees (Jan 1, 2027, 9 pm), newest
+docs/ROCKCRAB.md "After his third playtest".
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **The big crab:** dash through him to his back | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&new=rockCrab&fps&crab=big | 1. Does the view turn the way you want, or too fast, too far? | 9 | |
+| **Trees on the way down** | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&new=rockCrab&fps | 2. Run, dash and jump at a few trees: still anything inside? | 9 | |
+| **Trees on Halfstorm** | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=4&new=evershore&noarrival&spot=meadow&fps | 3. The same there? | 9 | |
+
+## Day one, playtest day 1 part 2 (Jan 1, 2027, 8:30 pm)
+His words, 7:47 pm: after you pick your character "the camera is stuck behind the lighthouse, so you can't see anything. The camera has to be a different angle"; looking around does nothing, "but the grass actually rotates and moves"; "Exorcist Neck is still in the game"; "When blue lands on her lap, it clicks through her hand quite a bit"; "a bubble goes around you when it's like trying to stop you from taking damage ... makes it invisible"; "When the crabs like disappear, the ocean's kind of weird ... they just disappear gone". 7:57 pm: go, big people for every talk. docs/NORTHLAND.md "Playtest day 1, part 2".
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **From New Hero** | https://mordis524-ctrl.github.io/tidefall/?evershore&fps | 1. After "That's me": can you see well, and look around once he has finished talking? 2. Does the grass stay still in the scenes? | 9 | |
+| **The crabs and the wave** | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&fps&day=stare | 3. Does it look like the wave takes them? 4. No bubble in any talk? | 8.5 | |
+
+## The crab fight, no more shaking (Jan 1, 2027, 6:50 pm)
 docs/ROCKCRAB.md "After his second playtest".
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|

@@ -2,6 +2,7 @@
 // One mood per place: the forest turquoise, the meadow pink with gold around the mill, the high shelf lilac and pink, the castle level pink. A big old one here and there.
 import { ground, inland, inForest, toPath, dice, ease, noise, RAMPS, STREAM, POND, BASINS, MOUTHS, COVE, CLEARING, ARENA, COURT, GROTTO, KEEPAT } from './shape.js';
 import { TREES } from './trees.js';
+import { trunkSolid } from './trunk.js';
 import { LEAF } from './route.js';
 
 const near = (at, x, z) => Math.hypot(at[0] - x, at[1] - z), steep = (x, z, e = 1) => Math.hypot(ground(x + e, z) - ground(x - e, z), ground(x, z + e) - ground(x, z - e)) / (2 * e);
@@ -12,14 +13,14 @@ function inTheView(x, z, top, wide) { const dx = GATE[0] - BOAT[0], dz = GATE[1]
 const quiet = (x, z, r) => near(ARENA.at, x, z) > ARENA.r + 8 + r && near(COURT.at, x, z) > COURT.r + 9 + r && !(Math.abs(x) < 26 + r && z > -166 && z < -96) && near(GROTTO.at, x, z) > GROTTO.r + 2 + r && MOUTHS.every(m => near(m.at, x, z) > 8 + r) && near(COVE.at, x, z) > COVE.r + 9 + r && near(KEEPAT.at, x, z) > KEEPAT.half + r;
 
 export function growTrees({ roads, spots, SOLIDS, ROUTE, GIANT }) {
-  const plants = [], solids = [], T = TREES;
+  const plants = [], T = TREES;
   const free = (x, z, r) => quiet(x, z, r) && inland(x, z) > 3 && roads.every(w => toPath(w.pts, x, z)[0] > w.w / 2 + .9 + r) && RAMPS.every(w => toPath(w.pts, x, z)[0] > w.w / 2 + 1 + r) && toPath(ROUTE, x, z)[0] > GIANT + r && spots.every(s => near(s.at, x, z) > 3.5 + r) && STREAM.every(s => toPath(s.pts, x, z)[0] > s.w / 2 + 1.5 + r) && near(POND.at, x, z) > POND.r + 2 + r && BASINS.every(b => near(b.at, x, z) > b.r + 2 + r) && SOLIDS.every(s => near([s.x, s.z], x, z) > (s.r || Math.hypot(s.w, s.d) / 2) + 3 + r);
   // the ground under a crown may rise: then the tree has to be taller, or it doesn't grow there
   const size = (x, z, s, kind) => { const K = T[kind], y = ground(x, z) - .25, most = kind === 4 ? 1.22 : 1.36; for (let again = 0; again < 4; again++) { let up = -9; for (const r of [.2, .4, .6, .8, .95, 1.05]) for (let i = 0; i < 24; i++) up = Math.max(up, ground(x + Math.sin(i * .2618) * r * K.wide * s, z + Math.cos(i * .2618) * r * K.wide * s) - y); const need = (LOW + .12 + Math.max(.25, up)) / K.clear; if (need <= s) return +s.toFixed(3); s = need + .01; if (s > most) return 0; } return 0; };
   function tree(x, z, want, kind, look, gap = 6, more = {}) {
     if (ground(x, z) > BAD) { look = dice(x, z, 71) < .5 ? 'dead' : 'ash'; if (kind !== 4) kind = dice(x, z, 72) < .62 ? 5 : 2; }          // nothing healthy grows around the castle
     const K = T[kind], s = size(x, z, want, kind); if (!s || !free(x, z, K.trunk * s * 1.7) || toPath(ROUTE, x, z)[0] < LEAF + K.wide * s || steep(x, z) > .7 || steep(x, z, 2.5) > .8) return null; const y = ground(x, z); if (inTheView(x, z, y + K.tall * s, K.wide * s) || plants.some(p => near([p.x, p.z], x, z) < gap + (kind === 4 || p.kind === 4 ? 4 : 0))) return null;
-    const p = { x: +x.toFixed(2), z: +z.toFixed(2), y, s, kind, look, turn: dice(x, z, 7) * 6.283, ...more }; plants.push(p); solids.push({ kind: 'tree', x: p.x, z: p.z, r: K.trunk * s, slim: true }); return p;
+    const p = { x: +x.toFixed(2), z: +z.toFixed(2), y, s, kind, look, turn: dice(x, z, 7) * 6.283, ...more }; plants.push(p); return p;
   }
   // the ring around the clearing: the oldest ones, open only where a path or his walk comes in
   for (let i = 0; i < 17; i++) { const a = i / 17 * 6.2832 + .1, r = CLEARING.r + 6.5 + 2.5 * dice(i, 3), x = CLEARING.at[0] + Math.sin(a) * r, z = CLEARING.at[1] + Math.cos(a) * r; if (inForest(x, z) > 1) tree(x, z, .92 + .2 * dice(i, 5), 4, i % 6 === 3 ? 'violet' : i % 2 ? 'deep' : 'sea', 7.5, { ring: true }); }
@@ -45,7 +46,7 @@ export function growTrees({ roads, spots, SOLIDS, ROUTE, GIANT }) {
     if (dice(i, j, 21) > .30) continue; const x = (i + dice(i, j, 22)) * 5.6, z = (j + dice(i, j, 23)) * 5.6, y = ground(x, z); if (y < 13 || inForest(x, z) > -4) continue; let drop = 0, way = 0; for (let k = 0; k < 12; k++) { const a = k * .5236, d = y - ground(x + Math.sin(a) * 7, z + Math.cos(a) * 7); if (d > drop) { drop = d; way = a; } } if (drop < 8) continue;
     const gold = y < 34 && (x < -36 && x > -165 || dice(i, j, 24) < .2), p = tree(x, z, .92 + .22 * dice(i, j, 25), gold ? 3 : 2, gold ? (dice(i, j, 26) < .5 ? 'gold' : 'amber') : y > 34 && y < 58 && dice(i, j, 26) < .5 ? 'lilac' : 'pink', 11); if (!p) continue; const K = T[p.kind]; let lean = .07 + .09 * dice(i, j, 27); for (const r of [.4, .7, 1.05]) for (let q = 0; q < 24; q++) { const a = q * .2618, d = r * K.wide * p.s, room = p.y - .25 + K.clear * p.s - LOW - .05 - ground(p.x + Math.sin(a) * d, p.z + Math.cos(a) * d), side = Math.cos(a - way) * d; if (side > 0) lean = Math.min(lean, Math.asin(Math.min(1, Math.max(0, room) / side))); } if (lean > .03) { p.lean = +lean.toFixed(3); p.way = way; }
   }
-  return { plants, solids };
+  return { plants, solids: plants.map(p => trunkSolid(p, ground)) };          // the wood as it is drawn, roots too: trunk.js
 }
 
 // ---------- undergrowth: { t: which (BUSHES in trees.js), x, z, y, s, turn, a, b = color rows of leaves and blossoms }. `at(x, z)` = the ground as the game has it ----------

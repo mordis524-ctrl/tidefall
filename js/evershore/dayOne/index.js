@@ -265,7 +265,7 @@ export function createDayOne({ env, land, H, lift, root, views, air, sea, foes, 
         if (step === 'thief') { carry(); if (!gathered) { shore.gather(); gathered = shore.full; } if (foes.live.get(e)?.there && Math.hypot(P.x - e.g.position.x, P.z - e.g.position.z) < 5.5 && gathered) done('caught'); }
         if (step === 'stare' && run === 3) turnCrab(e, yawTo(at2(e), R.her), 1 - Math.exp(-dt * 4));
       }
-      if (step === 'stare' && wave > 0) { wave = Math.min(1, wave + dt / waveS); shore.wave(wave, dt); if (wave > .40 && live(thief) && thief.g.visible) thief.g.visible = false; if (wave > .18 && wave < .5 && landed === 9) { const f = stuff.fish.position; f.x += dt * .15; } }
+      if (step === 'stare' && wave > 0) { wave = Math.min(1, wave + dt / waveS); shore.wave(wave, dt, live(thief) ? thief : null); if (wave > .18 && wave < .5 && landed === 9) { const f = stuff.fish.position; f.x += dt * .15; } }
       for (const e of [crab, thief, ...shore.all]) if (live(e) && e.staged && e.g.visible) { e.lift = e.hop || 0; e.mdl?.play?.(e, dt); }
     },
     frame(v, dt) {

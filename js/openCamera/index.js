@@ -27,7 +27,7 @@ import { createJump } from './jump.js';
 import { createBody } from './body.js';
 import { createHands } from './hands.js';
 import { createScreen } from './screen.js';
-import { createHide } from './hide.js';
+import { createHide } from './hide.js'; import { createAside } from './aside.js';
 import { keepPlace } from './keep.js';
 import { createIndoors } from '../house/indoors.js'; import { HOUSE_VIEW } from '../data/houses.js'; import { peace } from '../places/calm.js';          // HOUSES
 import { windowUp } from '../ui/say.js';          // SPEED
@@ -80,7 +80,7 @@ export function createOpen(game) {
   vale.lookFar = true;
 
   // DASHFEEL: while he dashes at somebody the camera stays behind a little and then catches up, so one sees him shoot forward. x, z = how far it is behind, wide = degrees the view is open
-  const hang = { x: 0, z: 0, wide: 0 };
+  const hang = { x: 0, z: 0, wide: 0 }, aside = O.aside = createAside(O);
   function hangBack(d, dx, dz, off) {
     if (!NEWKEEP.dashFeel) return; const on = O.fight.rushing && !off; if (off || graphics.reduceShake) { hang.x = hang.z = hang.wide = 0; return; }
     if (on) { hang.x += dx * DF.hang; hang.z += dz * DF.hang; const l = Math.hypot(hang.x, hang.z); if (l > DF.most) { hang.x *= DF.most / l; hang.z *= DF.most / l; } } else { const k = Math.exp(-d * DF.back); hang.x *= k; hang.z *= k; if (Math.hypot(hang.x, hang.z) < .004) hang.x = hang.z = 0; }
@@ -99,7 +99,8 @@ export function createOpen(game) {
     // his height, calmly: the ground he runs on, and only a part of a jump
     const floor = O.jump.roof ? O.jump.y : O.jump.air ? O.jump.floor + (O.jump.y - O.jump.floor) * .45 : lift.air != null ? lift.air : lift.heroY; y = y === null ? floor : y + (floor - y) * (1 - Math.exp(-d * (O.jump.air ? 12 : 9)));
     const foe = O.fight.locked, near = O.near = O.foes(13).filter(e => !e.calm && !e.lab).length, close = near > 0; calm = close ? 1.5 : Math.max(0, calm - d);
-    if (foe && rig.hand <= 0 && O.hands.rest > .12) { const p = foe.g.position, m = Math.hypot(p.x - P.x, p.z - P.z), h = O.ground(p.x, p.z) - y + (keep && foe.lift > 0 ? foe.lift * .55 : 0)/* he leaps: the view goes up with him */; rig.ease(O.yawTo(p.x, p.z), clamp(17 - Math.atan2(h + (foe.def?.view?.[0] || 0), Math.max(3, m)) * DEG * .6 - (foe.def?.boss ? 6 : 0), -8, 40), 5.5, d); }
+    if (foe) aside.reset(); if (foe && rig.hand <= 0 && O.hands.rest > .12) { const p = foe.g.position, m = Math.hypot(p.x - P.x, p.z - P.z), h = O.ground(p.x, p.z) - y + (keep && foe.lift > 0 ? foe.lift * .55 : 0)/* he leaps: the view goes up with him */; rig.ease(O.yawTo(p.x, p.z), clamp(17 - Math.atan2(h + (foe.def?.view?.[0] || 0), Math.max(3, m)) * DEG * .6 - (foe.def?.boss ? 6 : 0), -8, 40), 5.5, d); }
+    else if (aside.step(d, !!foe)) swing = 0;          // he dashed past somebody big: js/openCamera/aside.js
     else if (O.hands.pad ? O.hands.rest > C.swingWait && O.hands.side : O.screen.settings.follow && O.hands.rest > C.swingWait && O.run.dir && !O.jump.air) {          // nobody turns the view: it swings in behind him. The mouse or the stick always wins
       const u = rig.yaw / DEG, k = O.hands.pad ? O.hands.side * (O.screen.settings.follow ? 1.5 : 1) : (O.run.dir.x * Math.cos(u) + O.run.dir.z * Math.sin(u)) * O.run.pace * 1.7; swing += (k - swing) * (1 - Math.exp(-d * 5)); rig.drift(swing * C.swing * d); } else swing = 0;
     indoors?.step(d, jumped); const S = O.screen.settings, room = indoors?.room || 0; rig.step(d, { room, tilt: indoors?.pitch, x: P.x - hang.x, z: P.z - hang.z, y, vx: O.jump.air ? 0 : v.x, vz: O.jump.air ? 0 : v.z, far: S.far * (keep && foe?.def?.boss ? keep.rig.boss : 1) * (wide += ((!keep && !room && !lift.hero.under && (foe || G.barFoe)?.def?.view?.[1] || 1) - wide) * (1 - Math.exp(-d * 1.6))) /* a giant is in the fight: the view steps back until he fits */ * (1 - (1 - HOUSE_VIEW.far) * room), fov: S.fov + hang.wide, fight: calm > 0 && !(indoors?.here && peace.on), crowd: Math.min(1, Math.max(0, near - 3) / 5) }); indoors?.look(d); return true;
