@@ -77,6 +77,34 @@ To see it: `?evershore`, New Hero. Without it: `?evershore&old=threeDays`. One s
 - **Check:** `node tools/evershore/dayOne.mjs <folder>` plays the whole day (15 minutes): every line once, in order, word for word; losing the fight; closing and opening five times; nobody's head jumps. `SHOTS=1` = pictures, `TRY=1` = the other answer. In the game: `tfDay` (with `&day=`).
 - **Score: 8.5** (Claude, from rows of pictures of every scene, no second scorer). **Weak:** by the fire Minnow sits on a log with her hands in her lap, there is no good motion for arms around the knees. Motions are short recordings with still moments between them.
 
+## Day three (`dayThree`, built Jan 1, OFF until day two is done)
+From the morning after the storm to Halfstorm's far pier. It replaces every older day three. The words stand in js/data/dayThree/story.js, the script itself is private.
+**To see it:** `?evershore&new=dayThree`, New Hero (saved). One part with a hero who is never saved: `?play&zone=homeIsland&lvl=1&evershore&new=dayThree&day3=morning|follow|gift|night`.
+| What | Where |
+|---|---|
+| Words, places, hours, what the storm broke | js/data/dayThree/story.js |
+| The director: each part is one generator in `SCENES`, read from top to bottom like a script | js/evershore/dayThree/index.js |
+| Nolan (recorded motions laid over his own), Minnow, Wendell, heads that follow whoever talks (`gaze`) | actors.js there |
+| Blue: leads and waits, sits, circles, leaves | blue.js |
+| Broken camp, glass, big fire | things.js. `GONE` in story.js = pieces js/land/northland/camp.js leaves to it while the switch is on |
+| Wendell's boat, 3 m, three seats (`SEATS`), lantern, bucket, bread | rowboat.js, made out of plain shapes with the island's picture |
+| **The necklace he wears from then on, in every land** | js/looks/necklace.js, where the cord lies: js/data/necklace.js. Fact `dayThree.necklace` |
+| Minnow on Halfstorm's pier | dock.js |
+- **Saved:** `hero.dayThree` = the part he is in, `hero.story.done['dayThree.over']`. Whoever closes the game begins at the start of that part.
+- **In a boat** nobody can stand: Nolan stays on the beach for the game, only his body is drawn in the boat (`he.away`).
+- **A light never hides.** Wendell's lantern light hangs in the land, not in the boat: another number of lights builds every paint again.
+- **Checks:** `node tools/evershore/dayThreePlay.mjs <folder>` plays all of it from the title, keys first, then a controller, closes the browser once. `tools/evershore/dayThree.mjs` = pictures of any part. Built too late: 0.
+- **Scores (Claude, looked at in motion):** morning 8.5, following Blue 8.5, picking up the glass 8.5, the necklace 8.5, Blue leaves 8.5, the night and the lantern 9, talking with Wendell 8, three in the boat 9, the pier 8.5.
+- **Weak:** Wendell's hands when he talks are the free pack's, and his sitting is the townspeople's pose: take the recorded motions when they fit his bones. His boat glides in, nobody rows. In her hand the bracelet sinks a little into the palm.
+- **Not checked:** a person, real FPS, two players, the sound of the voices in the scene.
+### Joining the three days (whoever finishes day two)
+1. js/data/newLooks.js, line DAYTHREE: take out `NEW.threeDays = NEW.rockCrab = false`, keep `wendellBrings`. Then `dayThree: true` in `ASKED`, js/data/evershore.js.
+2. js/land/northland/index.js: today `home` is null beside day three. Make both, and in `reset()` ask day three first: `day3.put() || home.put()`. put() is true only for a hero who is in day three.
+3. When day two is over call `day3.begin()`. Hide the other days' Minnow first: day three brings its own. Day one's wreck may stay, its rod and the stand-in boat have to go.
+4. The camp: `day3.stuff.wrecked(true)` when the storm comes, whole before that. It is day three's to draw from the first picture on.
+5. It leaves for Halfstorm by itself. Something else instead: `day3.onEnd = () => {}`.
+6. Scene 8 on the pier isn't built and not recorded. It starts in dock.js, before js/land/newvale/arrival.js plays. Wendell's boat and body can be used as they are.
+
 ## The room (`lightRoom`, live on this island since Dec 29, the owner: "it all looks great", 120 FPS inside and outside)
 **Done, nobody needs to work on it.** Seeing outside from in there and similar extras: the owner says not worth it.
 Nolan's room behind the door of the lighthouse, sculpted by ChatGPT. Turns on `homeIsland` and `townCalm`. **9 out of 10** as a model, 8.8 in the game.

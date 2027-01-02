@@ -6,7 +6,7 @@ import { toonOf } from '../../core.js'; import { glow } from '../../land/bloom/k
 const SQ = { teal: [0, 0], red: [1, 0], ice: [2, 0], cyan: [3, 0], plum: [0, 1], sky: [1, 1], cream: [2, 1], ochre: [3, 1], green: [0, 2], rust: [1, 2], tan: [2, 2], brown: [3, 2], ivory: [0, 3], ash: [1, 3], stone: [2, 3], blue: [3, 3] };
 export const COLORS = { hull: 'green', rim: 'cream', band: 'red', inside: 'tan', floor: 'brown', bench: 'rust', bucket: 'ash', hoop: 'plum', basket: 'ochre', bread: 'rust', oar: 'tan', stick: 'brown', iron: 'plum' };
 export const LONG = 1.5;          // half its length
-export const SEATS = { wendell: [0, -.92, .36, 0], hero: [0, .86, .36, Math.PI], minnow: [-.14, -.02, .36, Math.PI / 2] };
+export const SEATS = { wendell: [0, -.92, .36, 0], hero: [0, .86, .36, Math.PI], minnow: [-.26, -.02, .36, Math.PI / 2] };
 // one square of the picture over one piece, its grain along the longest side
 export function painted(g, square, tint = '#ffffff') {
   if (g.index) g = g.toNonIndexed(); g.computeBoundingBox(); const [c, r] = SQ[square], p = g.attributes.position, n = p.count, b = g.boundingBox, s = b.getSize(new THREE.Vector3()).toArray(), lo = b.min.toArray(), order = [0, 1, 2].sort((a, b) => s[b] - s[a]), uv = new Float32Array(n * 2), col = new Float32Array(n * 3), t = new THREE.Color(tint), at = [(i) => p.getX(i), i => p.getY(i), i => p.getZ(i)], off = Math.abs(Math.sin(lo[0] * 37 + lo[1] * 91 + lo[2] * 53)) * .4;
@@ -41,7 +41,7 @@ export const islandPaint = () => new THREE.TextureLoader().loadAsync(new URL('..
 export function createRowboat({ paint, lamp = true }) {
   const root = new THREE.Group(), m = new THREE.Mesh(shape(), paint), L = [.02, 1.29, 1.72]; root.name = 'day:rowboat'; root.rotation.order = 'YXZ'; m.userData.painted = true; m.castShadow = m.receiveShadow = true; root.add(m);
   const core = new THREE.Mesh(new THREE.SphereGeometry(.045, 10, 8), new THREE.MeshBasicMaterial({ color: '#ffe6a8', toneMapped: false })); core.scale.y = 1.4; core.position.set(...L); core.userData.painted = true; root.add(core); const halo = glow('#ffb65c', 1.1, { strength: 1.1 }), far = glow('#ffcf86', 4.5, { strength: .5 }); halo.position.set(...L); far.position.set(...L); root.add(halo, far);
-  const light = lamp ? new THREE.PointLight('#ffb064', .001, 8, 1.6) : null; if (light) { light.position.set(0, 1.25, 1.3); root.add(light); } let k = 0;
-  return { root, get light() { return k; }, set light(v) { k = v; if (light) light.intensity = Math.max(.001, 3.2 * v); halo.material.opacity = v; far.material.opacity = v * .8; core.material.color.set('#ffe6a8').multiplyScalar(.45 + .75 * v); },
+  const light = lamp ? new THREE.PointLight('#ffb064', .001, 8, 1.6) : null, spot = new THREE.Vector3(0, 1.25, 1.3); let k = 0;
+  return { root, lamp: light /* never a child of something hidden: another number of lights would build every paint again. Whoever uses the boat adds it to the land and calls shine() */, shine(boat) { if (light) { light.position.copy(spot).applyAxisAngle(new THREE.Vector3(0, 1, 0), boat.rotation.y).add(boat.position); } }, get light() { return k; }, set light(v) { k = v; if (light) light.intensity = Math.max(.001, 3.2 * v); halo.material.opacity = v; far.material.opacity = v * .8; core.material.color.set('#ffe6a8').multiplyScalar(.45 + .75 * v); },
     rock(t, much = 1) { root.rotation.x = much * .022 * Math.sin(t * 1.1); root.rotation.z = much * .035 * Math.sin(t * .83 + 1); return much * .025 * Math.sin(t * 1.35); } };
 }

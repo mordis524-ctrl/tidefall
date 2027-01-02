@@ -2,6 +2,14 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2027-01-01 (evening) - Claude (Opus 5.6): day three on Nolan's island, done, OFF until day two is built (`dayThree`)
+- **The owner, 4:35 pm:** go. His script word for word, his recorded voices, no acted scenes, recorded motions only.
+- **New:** js/evershore/dayThree/, js/data/dayThree/, js/looks/necklace.js, js/data/necklace.js, css/dayThree.css, tools/evershore/dayThree.mjs and dayThreePlay.mjs. All about it: docs/NORTHLAND.md "Day three".
+- **Shared files touched, one line each, all behind the switch:** js/land/northland/index.js and camp.js, js/data/land/northland/camp.js, js/zones/homeIsland.js, js/land/newvale/index.js, js/game/start.js (the necklace), js/data/newLooks.js.
+- **Checked by script:** from the title to the pier with a saved hero, half with the keys, half with a controller, browser closed once; every scene looked at in motion; built too late 0; day one without the switch. **Not checked:** a person, real FPS, two players.
+- **Scores:** 8 to 9 (list in the notes). Weakest: the talk with Wendell, 8.
+- **Next:** day two around the crab fight, then join the three: docs/NORTHLAND.md "Joining the three days". Scene 8 on the pier waits for its recordings.
+
 ## 2027-01-01 (5:30 pm) - Claude (Opus 5.6): day one on Nolan's island, built again from zero, ON in the demo (`threeDays`)
 - **The owner, 3:24 pm:** go. His script word for word, his recorded voices, no acted scenes. The old day one and both fishing films are deleted.
 - **New:** js/evershore/dayOne/ (most files), wreck.glb, minnow.glb (two motions), tools/evershore/voices.py, tools/atelier/northland/day_wreck.py. All about it: docs/NORTHLAND.md "Day one".
