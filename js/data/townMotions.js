@@ -15,7 +15,7 @@ export const GESTURES = { wave: 'Wave', cheer: 'Cheer', laugh: 'Laugh', thanks: 
 export const STANDING = { tend: { clip: 'Bartend', rest: [5, 12] /* seconds she only stands between two rounds */ }, dance: { clip: 'Dance' }, lean: { clip: 'Lean', keeps: true /* somebody who talks to him doesn't make him stand up */ } };
 // calm = the seconds of the clip he stays in while nothing happens, slowly back and forth. Then he plays it to its end: every `wait` seconds, or while he talks (`talks`)
 export const SEATED = { drink: { clip: 'SitDrink', calm: [0, 1.5], wait: [4, 11] }, cross: { clip: 'SitTalk', calm: [0, 5.2], talks: true } };
-export const MUG = { piece: 'mug_full', size: .85, low: .09 };          // low = how far under his grip its bottom is (meters).   what whoever has the pose `drink` holds (js/packs/furniture.js)
+export const MUG = { piece: 'mug_full', size: .85, low: .09, tips: [.14, 1] };          // low = how far under his grip its bottom is (meters), tips = how far it may lean in his lap and at his mouth (radians).   what whoever has the pose `drink` holds (js/packs/furniture.js)
 export const TURNS_FROM = .7, TURN_PACE = 1.3;          // a smaller turn than that (radians) is none, and how much faster than recorded
 // The townswoman's hands were fitted to a skirt. Without one they would hover over her legs: her arms come down that much (degrees)
 export const BARE_LAP = { townswoman: { piece: 'skirt', down: 7.5 } };

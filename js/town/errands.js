@@ -27,12 +27,13 @@ export async function createErrands({ scene, town, bodies, places, circles }) {
     root.add(item); root.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } }); circles?.push({ x: X, z: Z, r: .34 }); item.position.set(x, low, z); item.rotation.y = yaw;
     shops.push({ w, b, q, item, root, yaw, home: [x, low, z, yaw], out: false, step: '', t: 0, wait: between(PICK.wait) * .5, hand: b.body.getObjectByName('middle_02_r'), from: null, k: 0 });
   }
-  // ---------- a mug for whoever sits with the pose `drink`: it hangs in the right hand, upright between fingers and thumb. Put there once, the fingers don't move in that motion ----------
-  const mugs = drinkers.map(b => { const o = F.make(MUG.piece), B = n => b.body.getObjectByName(n + '_r'); o.name = 'mug:' + b.id; o.visible = false; o.traverse(x => { if (x.isMesh) x.castShadow = true; }); B('hand').add(o); return { b, o, B, in_: false }; });
-  const G = Array.from({ length: 5 }, () => new T.Vector3()), TURN = new T.Matrix4(), QH = new T.Quaternion();
-  function grip(m) {
-    const at = (n, v) => m.B(n).getWorldPosition(v), [a, c, up, out, x] = G; at('middle_02', a).add(at('middle_03', c)).multiplyScalar(.5); a.lerp(at('thumb_03', c), .5); at('index_01', up).sub(at('pinky_01', c)).normalize(); at('hand', out).sub(a); out.addScaledVector(up, -out.dot(up)).normalize(); x.crossVectors(up, out);
-    TURN.makeBasis(x, up, out); const hand = m.B('hand'), k = MUG.size * m.b.body.scale.y; a.addScaledVector(up, -MUG.low * k); m.o.quaternion.setFromRotationMatrix(TURN).premultiply(hand.getWorldQuaternion(QH).invert()); m.o.position.copy(hand.worldToLocal(a)); m.o.scale.setScalar(k / hand.getWorldScale(c).x); m.in_ = true;
+  // ---------- a mug for whoever sits with the pose `drink`: it stands upright between his fingers and his thumb, and only tips when he has it at his mouth ----------
+  const mugs = drinkers.map(b => { const o = F.make(MUG.piece), B = Object.fromEntries(['middle_02', 'middle_03', 'thumb_03', 'index_01', 'pinky_01', 'hand'].map(n => [n, b.body.getObjectByName(n + '_r')])); o.name = 'mug:' + b.id; o.visible = false; o.traverse(x => { if (x.isMesh) x.castShadow = true; }); B.hand.add(o); return { b, o, B, head: b.body.getObjectByName('Head') }; });
+  const [a_, c_, up_, out_, x_] = Array.from({ length: 5 }, () => new T.Vector3()), UP = new T.Vector3(0, 1, 0), TURN = new T.Matrix4(), QH = new T.Quaternion(), at = (o, v) => v.setFromMatrixPosition(o.matrixWorld);
+  function grip({ b, o, B, head }) {
+    at(B.middle_02, a_).add(at(B.middle_03, c_)).multiplyScalar(.5).lerp(at(B.thumb_03, c_), .5); at(B.index_01, up_).sub(at(B.pinky_01, c_)).normalize(); const near = 1 - T.MathUtils.smoothstep(at(head, c_).distanceTo(a_), .24, .42), tip = up_.angleTo(UP), most = MUG.tips[0] + (MUG.tips[1] - MUG.tips[0]) * near; if (tip > most) up_.lerp(UP, 1 - most / tip).normalize();
+    at(B.hand, out_).sub(a_); out_.addScaledVector(up_, -out_.dot(up_)).normalize(); x_.crossVectors(up_, out_); TURN.makeBasis(x_, up_, out_); const k = MUG.size * b.body.scale.y; a_.addScaledVector(up_, -MUG.low * k);
+    o.quaternion.setFromRotationMatrix(TURN).premultiply(B.hand.getWorldQuaternion(QH).invert()); o.position.copy(B.hand.worldToLocal(a_)); o.scale.setScalar(k / B.hand.getWorldScale(c_).x);
   }
   // where his hand with the thing in it is
   const inHand = s => { s.hand.getWorldPosition(V); s.item.position.set(V.x - s.root.position.x, V.y - s.w.hang, V.z - s.root.position.z); s.item.rotation.y = s.b.root.rotation.y + s.b.body.rotation.y + (s.turn0 || 0); };
@@ -62,7 +63,7 @@ export async function createErrands({ scene, town, bodies, places, circles }) {
   return {
     shops, get trip() { return trip; }, place: id => trip && trip.id === id && !trip.home ? places[trip.w.to] : null, now(from) { wait = 0; if (from) D.ways = D.ways.filter(w => w.from === from); },
     update(dt, o) {
-      if (!dt) return; stroll(dt, o); for (const m of mugs) { m.o.visible = m.b.sips; if (m.o.visible && !m.in_) grip(m); }
+      if (!dt) return; stroll(dt, o); for (const m of mugs) { m.o.visible = m.b.sips; if (m.o.visible) grip(m); }
       for (const s of shops) {
         const b = s.b, p = b.root.position, d = Math.hypot(s.q.at[0] - o.P.x, s.q.at[1] - o.P.z); s.root.visible = d < 45 && o.sees(s.q);
         if (s.from) { s.k = Math.min(1, s.k + dt / .16); for (let i = 0; i < 3; i++) s.item.position.setComponent(i, s.from[i] + (s.to[i] - s.from[i]) * s.k); if (s.k === 1) { s.item.rotation.y = s.to[3]; s.from = null; } }

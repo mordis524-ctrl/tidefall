@@ -17,7 +17,7 @@ from scipy.spatial.transform import Rotation as Q
 HERE = Path(__file__).resolve().parent; REPO = HERE.parents[1]; sys.path.insert(0, str(HERE))
 from retarget_mixamo import read_fbx, Body, arc, unit, frame, soften, smooth
 from hands import fingers, arms_out, tips_up
-from seats import Dressed, feet_up, raise_seat, raise_one, seat_of, two
+from seats import Dressed, feet_up, modest, raise_seat, raise_one, seat_of, two
 from villager import packed, plain
 FPS = 30; FINGERS = ('Thumb', 'Index', 'Middle', 'Ring', 'Pinky'); SIDES = ('Left', 'Right')
 
@@ -184,6 +184,7 @@ def cut_ends(clips, info):          # "last": the second where a clip stops, whe
     for n in clips:
         if 'last' in info[n]: clips[n] = clips[n][:int(round(info[n]['last'] * FPS)) + 1]
 def finish_one(B, name, poses, opt):
+    if name == 'Dance' and B.skirted: modest(B, name, poses)
     if not opt.get('floor') and not opt.get('lying'): feet_up(B, name, poses)
     fingers(B, name, poses)
     if name == 'GetUp': B.skirted = False          # lying down a skirt says nothing about where her legs are

@@ -67,6 +67,16 @@ def raise_seat(B, clips, height):
                     if w > .01: two(B, W, P, s + 'Arm', s + 'ForeArm', H, P[H] + W[T] @ lie[s][1] * w); W[H] = own
     print('   seat %.3f m high, was %.3f' % (seat_of(B, *clips['SitIdle'][0]), low))
 
+def modest(B, name, poses, most=34, keeps=.2):
+    """a dancer in a skirt doesn't kick as high as one in trousers: what a leg rises ahead of her over `most` degrees is taken back, except for a fifth"""
+    top = 0
+    for W, h in poses:
+        P = B.places(W, h); H = W['Hips'] @ B.R['Hips'].T; fwd = unit((H @ [0, 0, 1.]) * [1, 0, 1]); side = np.cross([0, 1., 0], fwd)
+        for s in SIDES:
+            k = max(np.degrees(np.arctan2(d @ fwd, -d[1])) for d in (P[s + 'Leg'] - P[s + 'UpLeg'], P[s + 'Foot'] - P[s + 'UpLeg'])); top = max(top, k); over = 4 * np.log1p(np.exp((k - most) / 4)) * (1 - keeps)          # soft, so nothing jerks
+            if over > .3: R = Q.from_rotvec(side * np.radians(over)).as_matrix(); W.update({s + b: R @ W[s + b] for b in ('UpLeg', 'Leg', 'Foot', 'ToeBase')})
+    print('   %s: a leg went up to %.0f degrees, in a skirt it stays lower' % (name, top))
+
 def raise_one(B, clips, name, height, lap=False):
     """one motion of somebody who sits all the time, for a seat of this height: a foot on the floor stays there, a leg that lies over the other one comes along, and so do hands on the legs"""
     W, h = clips[name][0]; low = seat_of(B, W, h); up = height - low
@@ -86,7 +96,7 @@ def raise_one(B, clips, name, height, lap=False):
     clips[name] = [lifted(W, h, up) for W, h in clips[name]]; print('   %s: seat %.3f m high, was %.3f' % (name, seat_of(B, *clips[name][0]), low))
 
 # js/packs/people.js `skirt`, the same sums (SWING there): keep the two alike
-SWING = dict(ahead=(.40, 15), behind=(.45, 6), side=.8, sits=(42, 72), flat=.66, over=1, knee=6, wide=7, bends=(18, 40), thick=.1, hip=.02)
+SWING = dict(ahead=(.40, 15), behind=(.45, 6, 65), side=.8, sits=(42, 72), flat=.66, over=1, knee=6, wide=7, bends=(18, 40), thick=.1, hip=.02)
 class Dressed(Body):
     """a body whose skirt hangs and lies as the game lets it"""
     def __init__(self, path): super().__init__(path); self.skirted = 'x_skirt_f' in self.names; self.cloth = np.array([m.startswith('x_') for m in self.main]) if self.skirted or sum(n.startswith('x_') for n in self.names) > 20 else np.zeros(len(self.main), bool)          # a long skirt gives way by itself
@@ -95,18 +105,19 @@ class Dressed(Body):
         return super().skin(W, P)
     def low(self, W, h): v = super().skin(W, self.places(W, h)); return v[~self.cloth, 1].min()          # his lowest skin. A skirt may touch the ground, it doesn't carry her
     def skirt(self, W, P):
-        S = SWING; f = r = lap = 0.; both = 180.; out = []; deg = lambda a, b: np.degrees(np.arctan2(a, b))
+        S = SWING; f = r = lap = 0.; both = 180.; out = []; own = []; deg = lambda a, b: np.degrees(np.arctan2(a, b)); w = (W['Hips'] @ self.R['Hips'].T) @ [0, 0, 1.]; yaw = np.arctan2(w[0], w[2]) if w[0] ** 2 + w[2] ** 2 > .2 else 0.; yaw *= float(smooth((abs(yaw) - .3) / .45)); Y = Q.from_euler('Y', yaw).as_matrix()          # she dances: her skirt turns with her hips
         for s, m in (('Left', 1), ('Right', -1)):
-            for o in ('Foot', 'Leg'): d = P[s + o] - P[s + 'UpLeg']; k = deg(d[2], -d[1]); f = max(f, k); r = max(r, -k)
-            both = min(both, k); lap = max(lap, k + S['over']); d = P[s + 'Foot'] - P[s + 'UpLeg']; out.append(np.clip(deg(m * d[0], np.hypot(d[1], d[2])) - 6, -8, 40) * S['side'])
+            own.append(0.)
+            for o in ('Foot', 'Leg'): d = Y.T @ (P[s + o] - P[s + 'UpLeg']); k = deg(d[2], -d[1]); f = max(f, k); r = max(r, -k); own[-1] = max(own[-1], -k)
+            both = min(both, k); lap = max(lap, k + S['over']); d = Y.T @ (P[s + 'Foot'] - P[s + 'UpLeg']); out.append(np.clip(deg(m * d[0], np.hypot(d[1], d[2])) - 6, -8, 40) * S['side'])
         sit = np.clip((both - S['sits'][0]) / (S['sits'][1] - S['sits'][0]), 0, 1); sit *= sit * (3 - 2 * sit); mix = lambda a, b: a + (b - a) * sit
         bow = 0.; tip = np.degrees(np.arccos(np.clip((W['Hips'] @ self.R['Hips'].T)[1, 1], -1, 1))); much = np.clip((tip - S['bends'][0]) / (S['bends'][1] - S['bends'][0]), 0, 1)
         if much > 0:
             for i, (s, n, m) in enumerate((('Left', 'l', 1), ('Right', 'r', -1))):
-                d = P[s + 'Leg'] - P['x_skirt_f']; e = P[s + 'Leg'] - P['x_skirt_' + n]
+                d = Y.T @ (P[s + 'Leg'] - P['x_skirt_f']); e = Y.T @ (P[s + 'Leg'] - P['x_skirt_' + n])
                 if d[1] < -.05: bow = max(bow, deg(d[2] + S['thick'], -d[1]) * much)
                 if e[1] < -.05: out[i] = max(out[i], deg(m * e[0] + S['hip'], -e[1]) * much)
-        A, Z = max(S['ahead'][0] * f, f - S['ahead'][1], bow), max(S['behind'][0] * r, r - S['behind'][1]); m = (A - Z) / 2; up = [mix(A, lap), mix(-Z, both), mix(m, both), mix(m, both)]; side = [0, 0, mix(out[0], S['wide']), -mix(out[1], S['wide'])]; flat = np.diag([1, 1, mix(1, S['flat'])])
+        A, Z = max(S['ahead'][0] * f, f - S['ahead'][1], bow), min(S['behind'][2], max(S['behind'][0] * r, r - S['behind'][1])); m = (A - Z) / 2; up = [mix(A, lap), mix(-Z, both), *(mix(min(m, -min(S['behind'][2], o) * float(smooth((o - 28) / 14))), both) for o in own)]; side = [0, 0, mix(out[0], S['wide']), -mix(out[1], S['wide'])]; flat = np.diag([1, 1, mix(1, S['flat'])])
         for i, n in enumerate('fblr'):
-            a, b = 'x_skirt_' + n, 'x_skirt_' + n + '2'; long = np.linalg.norm(self.P[b] - self.P[a]); R = Q.from_euler('X', -up[i], degrees=True).as_matrix() @ Q.from_euler('Z', side[i], degrees=True).as_matrix()
-            W[a] = R @ flat; P[b] = P[a] + R @ [0, -long, 0]; W[b] = Q.from_euler('X', -mix(up[i], S['knee']), degrees=True).as_matrix() @ Q.from_euler('Z', side[i], degrees=True).as_matrix() @ flat
+            a, b = 'x_skirt_' + n, 'x_skirt_' + n + '2'; long = np.linalg.norm(self.P[b] - self.P[a]); R = Y @ Q.from_euler('X', -up[i], degrees=True).as_matrix() @ Q.from_euler('Z', side[i], degrees=True).as_matrix()
+            W[a] = R @ flat; P[b] = P[a] + R @ [0, -long, 0]; W[b] = Y @ Q.from_euler('X', -mix(up[i], S['knee']), degrees=True).as_matrix() @ Q.from_euler('Z', side[i], degrees=True).as_matrix() @ flat
