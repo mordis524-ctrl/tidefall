@@ -1,0 +1,34 @@
+BUTTON ISLAND    /    HARBOR
+Meters, width × depth × height. Z up, front −Y in Blender. GLBs use standard Y up.
+Scores out of 10 in order of front / back / side / standing eye height. These are visual judgments.
+Change the TINT node's color in Blender or the base color factor in glTF. All maps are packed.
+
+Ship_Patchwork    5 × 18 × 21.2    17,844 triangles    8.6 / 8.4 / 9.1 / 8.8
+Waterline at 0, keel −1.2, deck +1.2, masthead +20. The angled yard fits the sail inside the beam.
+Next I would give the sail deeper folds and make the half-button rudder clearer from directly astern.
+
+Dock_Deck    3 × 3 × 0.4    1,808 triangles    8.8 / 8.8 / 8.7 / 8.9
+Top 0, underside −0.4. Flush red cross-lacing with up to 5 mm of relief.
+Next I would add more twist to the cord where it passes between rulers.
+
+Dock_Spool    1.5 × 1.5 × 4    2,464 triangles    9.0 / 8.9 / 8.8 / 9.0
+The button reaches 4.0. Seat the wooden flange at the deck underside by recessing the button 0.1 m.
+Next I would vary the thickness of the two loose wraps near their tucked ends.
+
+Market_Stall    4 × 3 × 3.4    6,946 triangles    9.1 / 8.7 / 8.6 / 9.0
+Lace clearance 2.25 m. The two trays pivot individually about local Y. Drawers pull toward −Y.
+Next I would round the lace strands and add articulated stays to the folding trays.
+
+Pin_Crane    6.28 × 2.54 × 7 overall    4,992 triangles    9.0 / 8.8 / 8.1 / 8.9
+4.5 m reach in +X from the base axis. Rotate the upper parts around their common origin at the base.
+Next I would give the net more thickness and make the crank stand out more in the end view.
+
+Yarn_Goods    4,992 triangles combined
+Basket    1 × 1 × 0.796    1,296    8.8 / 8.8 / 8.7 / 8.9    Deepen the wicker weave.
+Bolts     1.5 × 0.882 × 0.829    1,272    8.7 / 8.7 / 8.4 / 8.8    Add spiral cloth ends.
+Crate     0.9 × 0.9 × 0.9    1,148    8.6 / 8.5 / 8.5 / 8.8    Add inset lace eyelets.
+Coil      1.2 × 1.2 × 0.158    1,276    8.6 / 8.6 / 8.7 / 8.8    Soften the cut ends.
+
+The Harbor scene uses 12 deck instances and 12 supports. Its eye camera is 1.68 m above deck level.
+In the Models scene, enable one collection at a time to work on the original parts at the origin.
+The four goods are each a single mesh. Decorative holes use dark inset faces.
