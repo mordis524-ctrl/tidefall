@@ -29,6 +29,14 @@
 - His blows take a share of the hero's full life (12 to 20%), so he is as easy at any level. Lost to him: again at the top of the beach, without the film. Lost on the way: again at the last group. One potion lies there before he wakes.
 - **His end:** he has had enough, sways, walks off sideways right through the raft (it breaks in two) and down into the sea until the water covers him. The other crabs run into the water, the sun comes up. Numbers: `BIG.leave`.
 
+## After his third playtest (Jan 1, 2027, 7:13 pm): "felt pretty good", two small things, plan waits for his go
+His words: "before he attacks, if you dash through him to attack from behind, you see a character fully through him still. That's kind of odd. I don't know if the camera should just move with you, try to keep at your back during that." / "A little bit of clipping through trees and walking through trees, nothing major there."
+**Leave alone:** everything else, he likes it. The shaking, the butterfly and the raft didn't come up again.
+| What | Cause | Plan |
+|---|---|---|
+| Nolan shines through the crab after a dash | On purpose: bosses are never see-through, so a covered hero shows through them (js/fx/heroMark.js, js/game/heroMark.js). After the dash the crab stands between him and the camera, and only a locked on camera turns by itself (`foe` in js/openCamera/index.js, line 102) | After a dash that ends on the far side of an enemy who covers him, the camera swings around by itself, **only as far as it takes until the enemy no longer covers him**, not a full half turn (that could make one dizzy). Mouse or stick always win. Numbers in js/data/openCamera.js. Only for enemies big enough to cover him, in every land. The hero still shows through for the moment in between |
+| Clipping through trees | Measured on three trees: nobody gets through the middle, walking or dashing, he stops 1.0 m (old trees) and .8 m (tall tree) from it. But the block is a straight round post, and the drawn trunk leans (`bent` in js/data/land/newvale/trees.js) and has roots. Crabs count only with their middle: .77 m from a trunk with claws wider than that | The block follows the drawn trunk at the height of a body, roots too, one rule for every tree of this kind. Whoever is wide keeps more distance. Then look at it from behind the hero at all ten trees of the island. Not looked at yet: whether the camera itself goes through a trunk |
+
 ## After his second playtest (Jan 1, 2027, 6:04 pm), mended 6:50 pm
 His words: "you have blue flying over to the spot you're supposed to go and showing it off, which is great. But then there's another blue hanging out behind you still, so you see two butterflies." / "The crabs still shake, like when they're coming towards you ... they still shake weirdly ... this is something I know is somewhat low quality. People see this and hate it already." / "you can click the raft to fight the crab again. That shouldn't be there."
 | What | Cause | Done |
