@@ -2,6 +2,14 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2027-01-01 (9:30 pm) - Claude (Opus 5.6): Button Island's knitted land, a test page only
+- **The owner, 8:55 pm:** go for the plan (save ChatGPT's kit, the wave like his picture with a back one can walk up and two giant pins, rounder braids, lace without a gap and around corners, a page to walk on).
+- **New:** js/packs/buttonKnit.js, buttonKnitPage.js, js/data/buttonKnit.js, button-knit-test.html, assets/models/packs/village/buttonknit*, tools/atelier/packs/buttonknit.py + .mjs, tools/open/buttonKnit.mjs, docs/BUTTONKNIT.md. Originals: branch `originals`, buttonisland/knitwork/.
+- **Shared files touched:** js/packs/buttonCastle.js, buttonForest.js, stage.js, a line each. Castle, harbor and forest pages open without errors. No file of the game touched.
+- **Checked by script:** from the meadow up to the crest and back, along the edge, under the curl, sixty times seven minutes of running about without a wall, water or a fall, two cliffs meet, no errors. **Not checked:** a person, real FPS, a controller.
+- **Score:** 9. **Weak:** corners on the biggest strands from very near, no sounds.
+- **Next:** the island itself: villagers, houses, forest, castle, harbor and land are ready.
+
 ## 2027-01-01 (9 pm) - Claude (Opus 5.6): the view after a dash, and no more clipping into trees, ON in every land
 - **The owner, 7:16 pm:** go for both. The rest of the crab fight untouched.
 - **New:** js/openCamera/aside.js (the view swings aside when he dashed past somebody big who covers him; his hand always wins), js/openCamera/aroundTrunks.js (the camera slides around a trunk), js/data/land/newvale/trunk.js (one rule for the wood, roots too: picture, feet, jumps, wide bodies, camera), tools/open/aside.mjs, tools/open/trunks.mjs.
@@ -268,10 +276,3 @@
 - **Left:** `voice` numbers in about 30 people files do nothing now, whoever edits such a file may drop them.
 - **Next:** he looks at it (docs/TEST_LINKS.md, top).
 
-## 2026-12-31 (11:42 pm) - Claude (Opus 5.6): a closed place never opens the old Keep any more, live
-- **The owner, 11:27 pm:** a test link "brings you to that keep that we shouldn't be able to go to anymore". The link asked for Redmoon, which is locked on the live site and always open on localhost, and every place the game didn't know fell back to the old Drowned Keep.
-- **Now** (js/zones/lost.js, asked by js/world.js): `?play` with a closed or unknown place = Halfstorm as in the demo; without `?play` = the demo's first page; a saved hero on his way or two players = the town. The real Keep is as it was. A bare `?play` without any place still opens the old Keep, many tools use that.
-- **New:** `&talkPractice` in Hoist, Old Wendell with recorded lines and a locked answer, for the `newTalk` test (js/talk/practice.js, goes away with the pick).
-- **Every chat: no test links to Redmoon without the owner's word for it.** Test with the lock closed: copy the repo, in js/lock.js `LOCKED = false` and `home = false`.
-- **Checked by script, lock closed:** six kinds of links, the whole practice talk, sounds counted, no errors.
-- **Next:** he likes Wet Brush best so far. Waits for his final pick and the sound (entry below).

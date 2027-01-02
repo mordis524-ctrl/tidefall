@@ -42,7 +42,7 @@ function live(dt) {
 // how high one stands there, for somebody who is now at height y. null = no way there: water, the face of a cliff, its edge, the thick of the wave
 function stand(x, z, y) {
   const g = ground(x, z); if (rim(x, z) > .965) return null; const w = wave.floorAt(x, z); if (w !== null && w > g - .25 && Math.abs(w - y) < 1.5) return w; if (w !== null && y > w - 1.5 && y > g + 2) return null; if (y > g + 2.5) return null; if (wave.inside(x, z, .5) && (w === null || w > g + .2)) return null;
-  const n = cliffs.near(x, z), l = low(x, z); if (n.over === 0 && TOP - l > 1) { if (n.d > -.9 && n.d < KIT.out) { if (n.d > KIT.lip || y < TOP - 1.5) return null; return TOP + .12; } if (Math.abs(g - y) > 2.5) return null; } return g + (off(x, z) < 0 ? .08 : 0) + (n.over === 0 && n.d > -2.9 && n.d <= -.9 && TOP - l > 1 ? .1 : 0);
+  const n = cliffs.near(x, z), l = low(x, z); if (n.over === 0 && TOP - l > .5) { if (n.d > -2.9 && n.d < KIT.out) { if (n.d > KIT.lip || y < TOP - .6) return null; return TOP + .12; } if (Math.abs(g - y) > 2.5) return null; } return g + (off(x, z) < 0 ? .08 : 0);
 }
 // ---- Nolan, whom one walks about ----
 const keys = new Set(), WALK = { KeyW: [0, 1], ArrowUp: [0, 1], KeyS: [0, -1], ArrowDown: [0, -1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] }; addEventListener('keydown', e => { if (WALK[e.code]) { keys.add(e.code); e.preventDefault(); } }); addEventListener('keyup', e => keys.delete(e.code)); addEventListener('blur', () => keys.clear());

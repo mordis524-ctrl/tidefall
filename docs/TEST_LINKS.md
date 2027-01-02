@@ -56,6 +56,15 @@ On in the demo (`threeDays`). The first link is the real thing: New Hero, saved 
 | Without day one | https://mordis524-ctrl.github.io/tidefall/?evershore&old=threeDays&fps | | | |
 **The old day one (Dec 30 and 31): no to all of it,** stiff and jittery, both fishing films too. It is deleted.
 
+## The knitted land: cliffs, lace, the great wave (Jan 1, 2027)
+Only a test page, Button Island isn't built yet. docs/BUTTONKNIT.md.
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **Walk along the cliffs with Nolan** (W A S D, arrows or a controller), left along the golden path, up the slope, over the back of the wave | https://mordis524-ctrl.github.io/tidefall/button-knit-test.html | 1. Is the way up the wave fun, or too long? 2. Which FPS does it show at the top right? | 9 | |
+| Up on the wave, close to the crest | https://mordis524-ctrl.github.io/tidefall/button-knit-test.html?view=top | | 9 | |
+| From the sea, as in his picture | https://mordis524-ctrl.github.io/tidefall/button-knit-test.html?view=sea | 3. Does the wave look like the one in your picture? | 9 | |
+| At night | https://mordis524-ctrl.github.io/tidefall/button-knit-test.html?view=sea&night | | | |
+
 ## The button harbor (Jan 1, 2027)
 Only a test page, Button Island isn't built yet. docs/BUTTONHARBOR.md.
 | What | Link | Questions | Claude's score | His answer |

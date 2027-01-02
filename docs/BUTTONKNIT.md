@@ -10,7 +10,7 @@ cliffs.near(x, z)          // -> { d, over, y }: how far in front of the line (b
 cliffs.land(x, z, low, high)          // the height of the ground: low in front, high behind, the step hides inside the cliff. Past a row's two ends low and high have to be the SAME height: let the low ground climb until the cliff is buried (see low() in js/packs/buttonKnitPage.js)
 land.solids.push(...cliffs.walls())          // `foot` = only for those below, `rail` = only for those on top, as on the castle's bridge
 const wave = await createKnitWave({ scene, at: [x, z], y, face });          // its foot is at `at`, it runs 97 m toward its own +x and is 50 m wide at the foot
-wave.floorAt(x, z)          // how high its back is there, or null where nobody may go (edges, needles, past the crest). Two heights lie over each other under the curl: take the wave's only for somebody who is already near it, see stand() on the page
+wave.floorAt(x, z)          // how high its back is there, or null where nobody may go (edges, needles, past the crest). Two heights lie over each other under the curl: take the wave's only for somebody who is already near it. stand() on the page shows both rules, also where a cliff is half buried
 wave.inside(x, z, room)   wave.walls()          // the thick foot, open at the back where the way up begins      wave.top = the lookout on the crest      wave.spot(x, y, z) = a place on it, in the world
 cliffs.update(dt); wave.update(dt);          // every frame      .night(0 .. 1)      .dispose()      knitPieces({ scene, things }) = single pieces
 ```
@@ -30,7 +30,7 @@ cliffs.update(dt); wave.update(dt);          // every frame      .night(0 .. 1) 
 - **Weak:** from very near one still sees corners on the outline of the wave's biggest strands. The camera can look through the hanging cords. Nobody has measured real FPS. No sounds.
 - **Shared files touched:** buttonCastle.js (`rim`; near and far now ask the middle of a piece, which matters for long ones), buttonForest.js (a path of an unlucky length stopped the page), stage.js (`cam.most`). Castle, harbor and forest pages open as before.
 - **Made again with:** `python3 -I tools/atelier/packs/buttonknit.py <originals' buttonisland folder> <raw>` (needs bpy, scipy), then `node tools/atelier/packs/buttonknit.mjs <raw> <folder with node_modules>`.
-- **By script:** `node tools/open/buttonKnit.mjs <folder>` (pictures; up over the wave, back along the edge, below and under the curl, seven minutes of running about, whether two cliffs meet).
+- **By script:** `node tools/open/buttonKnit.mjs <folder>` (pictures; up over the wave, back along the edge, below and under the curl, seven minutes of running about, `SEEDS=1,2,3` = that many different ones, whether two cliffs meet).
 
 ## Score (Claude, Jan 1, not a blind second scorer)
 ChatGPT's pieces as they came: cliff 8.5, corner 8.5, lace 8, wave 7. Now cliffs 9, lace 9, the wave 9.
