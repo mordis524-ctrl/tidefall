@@ -14,7 +14,8 @@
 - **Shared file touched:** js/packs/buttonCastle.js (`loadKit`, so another kit can use its paint). The castle's page checked again: as before. No file of the game touched.
 - **Checked by script:** pier, boardwalk, stalls, onto the ship, to the helmsman and back, five minutes of running without water or walls, the crane never jumps, no errors. **Not checked:** a person, real FPS, a controller.
 - **Score:** 9, the crane 8.5. **Weak:** no sounds, the camera can look through a sail, the page is heavy (up to 1.1 million triangles).
-- **Next:** his answers (docs/TEST_LINKS.md). Then the island itself: villagers, houses, forest, castle and harbor are ready.
+- **The owner, 8:13 pm: yes, locked in.** Only his FPS number is missing.
+- **Next:** the island itself: villagers, houses, forest, castle and harbor are ready.
 
 ## 2027-01-01 (7:45 pm) - Claude (Opus 5.6): a test, big people on the screen while they talk (`bigTalk`, OFF, the owner picks)
 - **New:** js/talk/stage/ (index.js, bodies.js), js/data/talkStage.js. Only Wendell's arrival on day three: https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&new=dayThree,bigTalk&day3=night
