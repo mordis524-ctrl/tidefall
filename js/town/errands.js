@@ -3,7 +3,7 @@
 //   DETOURS   whoever sits gets up now and then, goes somewhere close, looks around and sits down again
 //   const E = await createErrands({ scene, town: 'hoist', bodies, places, circles })      E.update(dt, { P, quiet, sees(place), talksTo })      E.place(id) = where a detour wants this person now, or null
 import * as T from 'three';
-import { DETOURS, PICK, WARES } from '../data/townMotions.js';
+import { DETOURS, MUG, PICK, WARES } from '../data/townMotions.js';
 import { loadVillage } from '../packs/village.js'; import { loadFurniture } from '../packs/furniture.js';
 const between = ([a, b]) => a + (b - a) * Math.random(), smooth = k => k * k * (3 - 2 * k), ease = (a, b, s) => Math.abs(b - a) <= s ? b : a + Math.sign(b - a) * s, SIDE = Math.PI / 2;
 
@@ -18,14 +18,21 @@ function oneFish(crate) {
 }
 
 export async function createErrands({ scene, town, bodies, places, circles }) {
-  const V = new T.Vector3(), shops = [], D = DETOURS[town], list = (WARES[town] || []).filter(w => bodies.get(w.who)?.picks && places[w.place]);
-  const [K, F] = list.length ? await Promise.all([loadVillage(['props']), loadFurniture()]) : [], make = n => n.startsWith('food:') ? F.make(n.slice(5)) : n === 'fish' ? oneFish(K.make('crate_fish', { ink: 0 })) : K.make(n, { ink: 0 });
+  const V = new T.Vector3(), shops = [], D = DETOURS[town], list = (WARES[town] || []).filter(w => bodies.get(w.who)?.picks && places[w.place]), drinkers = bodies.list.filter(b => b.drinks && Object.values(places).some(q => q.pose === 'drink' && (b.p.day || []).some(d => d[1] === q.id)));
+  const [K, F] = list.length || drinkers.length ? await Promise.all([list.length && loadVillage(['props']), loadFurniture()]) : [], make = n => n.startsWith('food:') ? F.make(n.slice(5)) : n === 'fish' ? oneFish(K.make('crate_fish', { ink: 0 })) : K.make(n, { ink: 0 });
   for (const w of list) {
     const b = bodies.get(w.who), q = places[w.place], size = b.body.scale.y, yaw = q.face + w.side * SIDE, spot = (x, z, a) => [q.at[0] + (x * Math.cos(a) + z * Math.sin(a)) * size, q.at[1] + (z * Math.cos(a) - x * Math.sin(a)) * size], item = make(w.item); if (!item) continue; item.scale.setScalar(w.size);
     const [X, Z] = spot(PICK.at[0], PICK.at[2], yaw), x = X - q.at[0], z = Z - q.at[1], low = PICK.at[1] * size - w.hang, root = new T.Group(); root.name = 'ware:' + w.who; root.position.set(q.at[0], 0, q.at[1]) /* the land lifts a thing by the ground under its middle (js/land/lift.js): the same ground he stands on */; scene.add(root);
     if (!w.alone) { const box = K.make('crate_open', { ink: 0 }); box.scale.setScalar(.85); box.position.set(x, 0, z); box.rotation.y = yaw; root.add(box); for (const [dx, dz, turn] of [[-.16, .03, .4], [.15, -.02, 1.2]]) { const m = make(w.item); m.scale.setScalar(w.size); m.position.set(x + dx * Math.cos(yaw) + dz * Math.sin(yaw), .03, z + dz * Math.cos(yaw) - dx * Math.sin(yaw)); m.rotation.y = yaw + turn; root.add(m); } }
     root.add(item); root.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } }); circles?.push({ x: X, z: Z, r: .34 }); item.position.set(x, low, z); item.rotation.y = yaw;
     shops.push({ w, b, q, item, root, yaw, home: [x, low, z, yaw], out: false, step: '', t: 0, wait: between(PICK.wait) * .5, hand: b.body.getObjectByName('middle_02_r'), from: null, k: 0 });
+  }
+  // ---------- a mug for whoever sits with the pose `drink`: it hangs in the right hand, upright between fingers and thumb. Put there once, the fingers don't move in that motion ----------
+  const mugs = drinkers.map(b => { const o = F.make(MUG.piece), B = n => b.body.getObjectByName(n + '_r'); o.name = 'mug:' + b.id; o.visible = false; o.traverse(x => { if (x.isMesh) x.castShadow = true; }); B('hand').add(o); return { b, o, B, in_: false }; });
+  const G = Array.from({ length: 5 }, () => new T.Vector3()), TURN = new T.Matrix4(), QH = new T.Quaternion();
+  function grip(m) {
+    const at = (n, v) => m.B(n).getWorldPosition(v), [a, c, up, out, x] = G; at('middle_02', a).add(at('middle_03', c)).multiplyScalar(.5); a.lerp(at('thumb_03', c), .5); at('index_01', up).sub(at('pinky_01', c)).normalize(); at('hand', out).sub(a); out.addScaledVector(up, -out.dot(up)).normalize(); x.crossVectors(up, out);
+    TURN.makeBasis(x, up, out); const hand = m.B('hand'), k = MUG.size * m.b.body.scale.y; a.addScaledVector(up, -MUG.low * k); m.o.quaternion.setFromRotationMatrix(TURN).premultiply(hand.getWorldQuaternion(QH).invert()); m.o.position.copy(hand.worldToLocal(a)); m.o.scale.setScalar(k / hand.getWorldScale(c).x); m.in_ = true;
   }
   // where his hand with the thing in it is
   const inHand = s => { s.hand.getWorldPosition(V); s.item.position.set(V.x - s.root.position.x, V.y - s.w.hang, V.z - s.root.position.z); s.item.rotation.y = s.b.root.rotation.y + s.b.body.rotation.y + (s.turn0 || 0); };
@@ -55,7 +62,7 @@ export async function createErrands({ scene, town, bodies, places, circles }) {
   return {
     shops, get trip() { return trip; }, place: id => trip && trip.id === id && !trip.home ? places[trip.w.to] : null, now(from) { wait = 0; if (from) D.ways = D.ways.filter(w => w.from === from); },
     update(dt, o) {
-      if (!dt) return; stroll(dt, o);
+      if (!dt) return; stroll(dt, o); for (const m of mugs) { m.o.visible = m.b.sips; if (m.o.visible && !m.in_) grip(m); }
       for (const s of shops) {
         const b = s.b, p = b.root.position, d = Math.hypot(s.q.at[0] - o.P.x, s.q.at[1] - o.P.z); s.root.visible = d < 45 && o.sees(s.q);
         if (s.from) { s.k = Math.min(1, s.k + dt / .16); for (let i = 0; i < 3; i++) s.item.position.setComponent(i, s.from[i] + (s.to[i] - s.from[i]) * s.k); if (s.k === 1) { s.item.rotation.y = s.to[3]; s.from = null; } }
@@ -67,6 +74,6 @@ export async function createErrands({ scene, town, bodies, places, circles }) {
         if (s.held) inHand(s);
       }
     },
-    dispose() { for (const s of shops) s.root.removeFromParent(); },
+    dispose() { for (const m of mugs) m.o.removeFromParent(); for (const s of shops) s.root.removeFromParent(); },
   };
 }

@@ -24,6 +24,8 @@ export const REACTIONS = {
   streetDown: { chance: 1, rest: 100, near: 14, lines: [m('loud', 'She’s down! Go on, get to work!'), m('sour', 'Easy. EASY. Let her down slow.')] },
 };
 // two people who talk to each other: [who, text], who = 0 or 1. They stop when you come close
+// After these last words the other one laughs (js/town/react.js, switch `moreMotions`). Jokes only
+export const FUNNY = ['He had a fish.', 'That’s how she makes it.', 'It’s a big door.', 'That’s Ike talking.', 'With a knife?'];
 export const SMALLTALK = [
   [[0, 'My cousin says it rained fish over there last week.'], [1, 'Your cousin says a lot of things.'], [0, 'He had a fish.']],
   [[0, 'Did you sleep?'], [1, 'Some. You?'], [0, 'Some.']],

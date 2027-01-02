@@ -67,6 +67,24 @@ def raise_seat(B, clips, height):
                     if w > .01: two(B, W, P, s + 'Arm', s + 'ForeArm', H, P[H] + W[T] @ lie[s][1] * w); W[H] = own
     print('   seat %.3f m high, was %.3f' % (seat_of(B, *clips['SitIdle'][0]), low))
 
+def raise_one(B, clips, name, height, lap=False):
+    """one motion of somebody who sits all the time, for a seat of this height: a foot on the floor stays there, a leg that lies over the other one comes along, and so do hands on the legs"""
+    W, h = clips[name][0]; low = seat_of(B, W, h); up = height - low
+    def lifted(W, h, up):
+        V, g, P0 = dict(W), h + [0, up, 0], B.places(W, h); ground = min(P0[s + 'Foot'][1] for s in SIDES)
+        for s in SIDES: w = float(smooth((P0[s + 'Foot'][1] - ground - .05) / .12)); two(B, V, B.places(V, g), s + 'UpLeg', s + 'Leg', s + 'Foot', P0[s + 'Foot'] + [0, up * w, 0], .02 * (W['Hips'] @ [0, 0, 1.]))
+        P = B.places(V, g)
+        for s in SIDES:
+            H = s + 'Hand'; best = None
+            for t_ in SIDES:          # the thigh this hand is closest to, his own or the other one
+                T = t_ + 'UpLeg'; a, b = P0[T], P0[t_ + 'Leg']; t = np.clip((P0[H] - a) @ (b - a) / ((b - a) @ (b - a)), 0, 1.15); far = np.linalg.norm(P0[H] - a - (b - a) * t); best = min(best, (far, T)) if best else (far, T)
+            far, T = best; w = float(1 - smooth((far - .13) / .12)); free = P0[H] + [0, up, 0]; lies = P[T] + V[T] @ W[T].T @ (P0[H] - P0[T]); own = V[H]; two(B, V, P, s + 'Arm', s + 'ForeArm', H, free + (lies - free) * w); V[H] = Q.from_rotvec(w * Q.from_matrix(V[T] @ W[T].T).as_rotvec()).as_matrix() @ W[H]
+            for n in B.order:
+                if n.startswith(H) and n != H: V[n] = V[H] @ W[H].T @ W[n]
+        return V, g
+    for _ in range(4): V, g = lifted(W, h, up); up += height - seat_of(B, V, g)
+    clips[name] = [lifted(W, h, up) for W, h in clips[name]]; print('   %s: seat %.3f m high, was %.3f' % (name, seat_of(B, *clips[name][0]), low))
+
 # js/packs/people.js `skirt`, the same sums (SWING there): keep the two alike
 SWING = dict(ahead=(.40, 15), behind=(.45, 6), side=.8, sits=(42, 72), flat=.66, over=1, knee=6, wide=7, bends=(18, 40), thick=.1, hip=.02)
 class Dressed(Body):

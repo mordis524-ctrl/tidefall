@@ -18,7 +18,7 @@ Scores are from a scorer who had not seen the builder's score, from still pictur
 - [ ] **Nell's nine symbols on the soul board** are drawn stand-ins (7.5). ChatGPT's marbles replace them: "The symbols" in docs/SOUL_BOARD.md.
 
 ## Motions of the townspeople (`townMotions`, Jan 1, 8.7)
-- [ ] Turning on the spot beside a box or a stool is a turn with small steps, not a real one. Skirts swing out wide when she bends down. Who mends a net has no net in the hands. In Talk everybody makes the same gesture (one clip): a second talking motion from Mixamo would help most. Somebody on the way through the tavern can brush through a dancer.
+- [ ] Skirts swing out wide when she bends down. Who mends a net has no net in the hands. Patty's hands are empty while she tends the bar. Cheer: the vest shows its edge at the shoulder. Somebody on the way through the tavern can brush through a dancer.
 
 ## FUN EXTRAS FOR BEFORE LAUNCH (the owner's word, not in the demo)
 
