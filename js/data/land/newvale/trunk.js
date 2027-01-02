@@ -28,7 +28,12 @@ export function trunkOf(p, x, y, z, air) { const up = Math.max(-SUNK, y - p.y); 
 const BODY = [[.12, .10], [.45, .18], [.95, .30], [1.45, .30]], N = 40, TURN = Math.PI * 2;
 export function outline(p, at, body = BODY) {          // the line the middle of a body stays outside of: N distances around the foot
   const dots = []; for (let i = 0; i < N; i++) { const a = i / N * TURN, dx = Math.cos(a), dz = Math.sin(a); for (const [h, r] of body) { const q = woodAt(p, 0, dx, dz)[2], up = at(p.x + dx * q, p.z + dz * q) - p.y + h, [x, z, w] = woodAt(p, Math.max(-SUNK, up), dx, dz), X = x + dx * w, Z = z + dz * w; dots.push([Math.atan2(Z, X), Math.hypot(X, Z), r]); } }
-  const far = new Float32Array(N); for (let i = 0; i < N; i++) { const a = i / N * TURN; let best = 0; for (const [b, d, r] of dots) { const s = d * Math.sin(a - b), c = d * Math.cos(a - b); if (c > 0 && Math.abs(s) < r) best = Math.max(best, c + Math.sqrt(r * r - s * s)); } far[i] = best; } return far;
+  const far = new Float32Array(N); for (let i = 0; i < N; i++) { const a = i / N * TURN; let best = 0; for (let q = -7 * body.length; q < 8 * body.length; q++) { const [b, d, r] = dots[(i * body.length + q + dots.length) % dots.length], s = d * Math.sin(a - b), c = d * Math.cos(a - b); if (c > 0 && Math.abs(s) < r) best = Math.max(best, c + Math.sqrt(r * r - s * s)); } far[i] = best; }
+  // no notches between the roots: whoever runs at a tree slides around it and never gets caught there. So it is the tight line around all of it
+  const pt = [...far].map((d, i) => [Math.cos(i / N * TURN) * d, Math.sin(i / N * TURN) * d, i]), turn = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]), from = far.indexOf(Math.max(...far)), ring = [], hull = Float32Array.from(far);
+  for (let q = 0; q <= N; q++) { const c = pt[(from + q) % N]; while (ring.length > 1 && turn(ring.at(-2), ring.at(-1), c) <= 0) ring.pop(); ring.push(c); }
+  for (let q = 0; q + 1 < ring.length; q++) { const [x1, z1, a] = ring[q], [x2, z2, b] = ring[q + 1]; for (let i = (a + 1) % N; i !== b; i = (i + 1) % N) { const dx = x2 - x1, dz = z2 - z1; hull[i] = (x1 * dz - z1 * dx) / (Math.cos(i / N * TURN) * dz - Math.sin(i / N * TURN) * dx); } }
+  return hull;
 }
 const around = (far, dx, dz) => { let k = Math.atan2(dz, dx) / TURN * N; if (k < 0) k += N; const i = Math.floor(k) % N, f = k - Math.floor(k); return far[i] * (1 - f) + far[(i + 1) % N] * f; };
 export function trunkSolid(p, at) { const far = p.foot = outline(p, at), edge = (x, z) => { const dx = x - p.x, dz = z - p.z; return Math.hypot(dx, dz) - around(far, dx, dz); }; return { kind: 'tree', x: p.x, z: p.z, r: Math.max(...far), edge, slim: true }; }

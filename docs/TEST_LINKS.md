@@ -5,7 +5,15 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 The live game asks for the password first.
 
 
-## The crab fight, no more shaking (Jan 1, 2027, 6:50 pm), newest
+## After the crab fight: the view after a dash, and trees (Jan 1, 2027, 9 pm), newest
+docs/ROCKCRAB.md "After his third playtest".
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **The big crab:** dash through him to his back | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&new=rockCrab&fps&crab=big | 1. Does the view turn the way you want, or too fast, too far? | 9 | |
+| **Trees on the way down** | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&new=rockCrab&fps | 2. Run, dash and jump at a few trees: still anything inside? | 9 | |
+| **Trees on Halfstorm** | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=4&new=evershore&noarrival&spot=meadow&fps | 3. The same there? | 9 | |
+
+## The crab fight, no more shaking (Jan 1, 2027, 6:50 pm)
 docs/ROCKCRAB.md "After his second playtest".
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|

@@ -2,6 +2,13 @@
 
 Search this file, never read it whole. Newest on top.
 
+## 2026-12-31 (late night) - Claude (Opus 5.6): photo mode, step 2, enemy attacks, live
+- **New, only with `?photo`:** click an enemy or boss, the camera locks on him, a box lists his real attacks plus roar, entrance, walk, death. Repeat, slow, freeze, a step on and back, a spot to aim at, nothing takes damage. The Keep has its enemies and bosses there now. docs/PHOTO.md.
+- **Shared files touched:** start.js, combat.js, enemyUpdate.js, bossScene.js, valeGiants.js, captainDress.js, combatFx.js, duskGate.js, seat.js. Each only asks for photo mode, or moved code without changing it.
+- **Checked by script:** every move of everybody in Halfstorm, the Keep and the Dandledown, pictures without signs, F9 in normal play, a normal fight with Brasscap and Mistralune. New tool: tools/photo/acts.mjs. **Not checked:** a person, real FPS, sounds by ear, tools/speed/adblock.mjs (missing package).
+- **Broken or rough:** sounds don't slow down in slow motion, another enemy can stand in front of the camera.
+- **Next:** his test (docs/TEST_LINKS.md, top).
+
 ## 2026-12-31 (10 pm) - Claude (Opus 5.6): three new treasure chests, on main, OFF (`newChests`)
 - **New:** ChatGPT's Traveler, Sunken and Grand chest, cleaned up. Traveler = hidden chests of Halfstorm and Hoist, Sunken = the Keep's secrets and behind the waterfall, Grand = only the thief leader's. Untouched originals: branch `originals`, chests/.
 - **Cleaned:** the Grand's inner corners, new seaweed, coral and barnacles on the Sunken, a light that fades up the inside, calmer wood, a soft shade on the ground. 1.4 MB each became 150 to 217 KB, one shared picture (51 KB). 6,454 / 9,476 / 9,796 triangles.

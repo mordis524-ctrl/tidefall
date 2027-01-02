@@ -15,7 +15,7 @@ for (const s of steps) {
   // he runs at whoever is nearest, hits, and dodges most blows when they are about to land. For the big one he runs around to the crack
   else if (k === 'bot') console.log(JSON.stringify(await p.evaluate(([sec, skill]) => {
     window.__draw = false; const O = tfOpen, P = O.P, st = tfLand.st, live = tfLand.foes.live, log = { hits: 0, time: 0, low: 1 }; let hp = st.hp, press = 0; const S = Math.sin, C = Math.cos;
-    const walk = (x, z, v = 5.4) => { const dx = x - P.x, dz = z - P.z, d = Math.hypot(dx, dz), s = Math.min(d, v / 30); if (d < .05) return; const X = P.x + dx / d * s, Z = P.z + dz / d * s; if (tfLand.H.walk(X, Z, null, { x: P.x, z: P.z })) { P.x = X; P.z = Z; } else if (tfLand.H.walk(X, P.z, null, { x: P.x, z: P.z })) P.x = X; else if (tfLand.H.walk(P.x, Z, null, { x: P.x, z: P.z })) P.z = Z; };
+    const walk = (x, z, v = 5.4) => { const dx = x - P.x, dz = z - P.z, d = Math.hypot(dx, dz), s = Math.min(d, v / 30); if (d < .05) return; const X = P.x + dx / d * s, Z = P.z + dz / d * s; if (tfLand.H.walk(X, Z, null, { x: P.x, z: P.z })) { P.x = X; P.z = Z; } else if (tfLand.H.walk(X, P.z, null, { x: P.x, z: P.z })) P.x = X; else if (tfLand.H.walk(P.x, Z, null, { x: P.x, z: P.z })) P.z = Z; const o = { x: P.x, z: P.z }; tfLand.H.push(o, .75); if (tfLand.H.walk(o.x, o.z)) { P.x = o.x; P.z = o.z; } };          // pushed off walls and trees a little, as the game does with him
     for (let i = 0; i < sec * 30; i++) {
       const c = tfCrab; log.time = i / 30; if (c.at === 'after') { log.won = true; break; } if (st.hp < hp - 1) { log.hits++; log.by ??= {}; } hp = st.hp; log.low = Math.min(log.low, st.hp / st.maxHp);
       if (c.film || ['rise', 'fall'].includes(c.at)) { __pump(); continue; }
