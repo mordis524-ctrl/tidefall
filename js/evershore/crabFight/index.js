@@ -15,7 +15,7 @@ export function createCrabFight({ env, land, H, lift, root, views, air, sea, foe
   const { scene, player, st, sfx, game } = env, G = game.G, P = player.position, g = (x, z) => H.groundAt(x, z), FIRE = [-8.8, -1.6], A = BIG.arena;
   const stage = createStage({ env, views }), sign = createSigns(), light = createLight({ scene, air, sea, root, fireAt: [FIRE[0], g(...FIRE) + .95, FIRE[1]] }), raft = createRaft({ root, H }), kid = createKid({ scene, player, H }), star = personLight(scene), guide = createGuide({ scene, player });
   const ask = new URLSearchParams(location.search).get('crab'), begin = ['beach', 'big'].includes(ask) ? ask : 'way';
-  let at = 'off', mine = [], done = 0, boss = null, lost = 0, film = null, later = [], taught = new Set(), starAt = 0, dodging = false, sunk = false;
+  let at = 'off', mine = [], done = 0, floor = 0, boss = null, lost = 0, film = null, later = [], taught = new Set(), starAt = 0, dodging = false, sunk = false;
   big.stand = (x, z) => Math.hypot(x - A.at[0], z - A.at[1]) < A.r && shore(x, z) > A.shore && g(x, z) < 3.6 && H.walk(x, z, null, null, true) && H.clearAt(x, z) > 1.1;
   const wait = (s, f) => later.push({ t: s, f }), live = e => e && !e.dead && !e.gone, rec = e => foes.live.get(e), from = (x, z) => Math.hypot(P.x - x, P.z - z), W = () => foes.W;
   let looking = begin === 'way' ? START.look : TOP.look; const look = (yaw, up = 9) => { looking = yaw; const r = G.open?.rig; r?.look(yaw, up); r?.reset(); }, view = (x, z, up) => look(Math.atan2(x - P.x, -(z - P.z)) / D, up);
@@ -72,11 +72,12 @@ export function createCrabFight({ env, land, H, lift, root, views, air, sea, foe
   function gone() { if (sunk) return; sunk = true; sfx('wave', { volume: .8 }); drop(boss); boss = null; at = 'after'; kid.go = [RAFT.at[0] + 3.6, RAFT.at[1] + 2.4]; game.xp?.(BIG.reward.xp); env.gold(BIG.reward.gold); light.to(LIGHT.sunrise, LIGHT.rise); wait(LIGHT.rise * .6, () => me.onEnd?.()); }
 
   // ---------- begin, lose, begin again ----------
-  function start(where, { again = false } = {}) {
-    clear(); Object.assign(big, { on: onBig }); at = where === 'way' ? 'way' : where; sunk = false; raft.break(false); lost = 0; starAt = 0; st.hp = st.maxHp; st.dead = false; kid.go = null;
-    if (where === 'way') { done = again ? Math.max(0, done - 1) : 0; const w = again && done ? WAVES[done].at : START.at; if (!again) { taught.clear(); lesson.first = true; lesson.lifted = false; light.set(LIGHT.start); wait(1, () => { if (at === 'way' && done < 2) sign.show('go', SHOW.go); }); } put(...w); look(again && done ? -Math.atan2(STAR.at(-1)[0] - w[0], STAR.at(-1)[1] - w[1]) / D + 180 : START.look); beach(); boulder(); light.to(LIGHT.beach, 75); }
+  // from: n = the first n groups are behind him already, and he never has to go back to them. at: [x, z] = he is standing there, and the picture stays (day two: js/evershore/dayTwo/)
+  function start(where, { again = false, from: n = 0, at: here = null } = {}) {
+    if (!again) floor = n; clear(); Object.assign(big, { on: onBig }); at = where === 'way' ? 'way' : where; sunk = false; raft.break(false); lost = 0; starAt = 0; st.hp = st.maxHp; st.dead = false; kid.go = null;
+    if (where === 'way') { done = again ? Math.max(floor, done - 1) : n; const w = here || (done ? WAVES[done].at : START.at); if (!again) { taught.clear(); lesson.first = !n; lesson.lifted = false; light.set(LIGHT.start); wait(1, () => { if (at === 'way' && done < Math.max(2, n + 1)) sign.show('go', SHOW.go); }); } put(...w); if (!here && done) starAt = Math.min(STAR.length - 1, STAR.findIndex(s => Math.hypot(s[0] - w[0], s[1] - w[1]) < 9) + 1);          /* the star goes on from here, not from the fire */ if (here || done) view(...STAR[starAt], 9); else look(START.look); beach(); boulder(); light.to(LIGHT.beach, 75); }
     else { done = WAVES.length; starAt = STAR.length; put(...TOP.at); look(TOP.look); light.set(where === 'big' ? LIGHT.boss : LIGHT.beach); boulder(); if (where === 'beach') { beach(); at = 'way'; } else { boss.g.position.set(BIG.at[0], 0, BIG.at[1]); if (again) { at = 'big'; boss.begins = { state: 'roar', more: { face: BIG.face, cd: .6 } }; } else at = 'ready'; } }
-    const a = yawTo([P.x, P.z], BIG.at); kid.stand(P.x - S(a) * 1.8 + 1, P.z - C(a) * 1.8, a); stage.dark(0, .7);
+    const a = yawTo([P.x, P.z], BIG.at); kid.stand(P.x - S(a) * 1.8 + 1, P.z - C(a) * 1.8, a); if (!here) stage.dark(0, .7);
   }
   function lose() { if (lost) return; lost = .001; stage.dark(1, .5); sfx('seaPull', { volume: .8 }); }
 

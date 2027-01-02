@@ -25,15 +25,23 @@ export const LINES = {
   sorry: [M('I’m so sorry, Nolan. How long have you been out here?', 'threeDays/s6_minnow_2', 'sad')],
   counting: [H('Honestly, I stopped counting a long time ago. I wanted to see what else is out there, and now we’ve got to get you home, too. I’ll figure something out.', 'dayTwo/s6_nolan_3', 'worried', ['s6_nolan_3a', 's6_nolan_3b'])],
 };
+// BIG PEOPLE (switch `bigTalk`, docs/NORTHLAND.md "The talking test"): which lines are one talk, who stands on which side, and where the small ones stand in the one calm picture behind them: their backs to us, [x, z, yaw]. from, at = the camera, [x, meters over the ground there, z] and [x, true height, z].
+// Small, said out in the land: "Nolan, wake up!" She is shaking him, and he is asleep
+const TWO = { left: 'hero', right: 'minnow' };
+export const BIG = {
+  behind: { lines: ['behind'], stage: TWO, stand: { hero: [-3.4, -1.0, .06], minnow: [-4.8, -1.7, .28] }, from: [-4.3, 2.3, -5.9], at: [-4.0, .9, 3.0] },
+  raft: { lines: ['raft'], stage: TWO, stand: { hero: [18.9, -28.4, 2.86], minnow: [20.2, -28.0, 2.92] }, from: [18.6, 2.4, -24.2], at: [24.4, 1.6, -55] },
+  sorry: { lines: ['sorry', 'counting'], stage: TWO, stand: { hero: [31.0, -51.6, -2.34], minnow: [32.3, -52.3, -2.45] }, from: [34.6, 2.1, -48.6], at: [28.0, .9, -55.2] },
+};
 export const WHO = { hero: { name: 'Nolan', color: '#2f7fc0' }, minnow: { name: 'Minnow', color: '#1f8f8a' } };
 
 // ---------- where ----------
 export const AT = {
   fire: [-8.8, -1.6],
   // by the fire: where he sleeps (as day one left him), where she kneels beside him, where both stand when he is up
-  sleeps: [-4.7, -2.0, 2.3], kneels: [-5.5, -2.5], up: [-4.9, -1.1], her: [-3.7, -1.85],
-  crab: { from: [-3.6, 9.6], to: [-5.6, 3.3] },                  // out of the dark, up to where the fire's light begins
-  edge: [23, -18.4], edgeHer: [21.55, -17.75],                    // on the edge of the hill: one sees the whole raft beach from there
+  sleeps: [-4.7, -2.0, 2.3], kneels: [-5.5, -2.5], up: [-3.4, -1.0], her: [-4.8, -1.7],
+  crab: { from: [-2.4, 9.8], to: [-3.1, 4.0] },                  // out of the dark, up to where the fire's light begins
+  edge: [18.9, -28.4], edgeHer: [20.2, -28.0], way: [3.6, 2.6], wayHer: [1.6, 1.4],                    // on the edge of the hill: one sees the whole raft beach from there
   raft: [27.5, -55], dawn: [31.0, -51.6], dawnHer: [32.75, -51.0], dawnFace: -2.476, board: [30.81, -51.95],          // at the broken raft
 };
 // the crabs one sees from the hill, over the whole raft. Only for that picture: 17 of them meet him on the way down, 6 are still there when he comes (js/data/rockCrab.js)

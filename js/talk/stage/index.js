@@ -8,10 +8,13 @@
 //   big.close()      big.spot(who) = [x, y] of his face on the window, or null        big.update(dt)        big.who(id).like(body) = the same paint as that body, big.who(id).body = to put something on him
 // Each side is drawn into a picture of its own first, with lights of its own (as many as the land has, so no paint is built twice), and laid over the finished picture after that. Nothing of it costs anything while nobody talks.
 import * as THREE from 'three';
-import { makeBody } from './bodies.js'; import { makeButterfly } from '../../fx/butterflyLook.js'; import { CAST, EASE, FRAME as F, LIGHT as L, LISTENS, PAIR, PERCH, PLACE, TALKS, VEIL, sidesOf } from '../../data/talkStage.js';
+import { frameTime } from '../../graphics/frameTime.js'; import { makeBody } from './bodies.js'; import { makeButterfly } from '../../fx/butterflyLook.js'; import { CAST, EASE, FRAME as F, LIGHT as L, LISTENS, PAIR, PERCH, PLACE, TALKS, VEIL, sidesOf } from '../../data/talkStage.js';
 const RAD = Math.PI / 180, SIDES = ['left', 'right'], soft = k => k * k * (3 - 2 * k), toward = (a, b, dt, s) => a + (b - a) * (1 - Math.exp(-dt * 3.2 / s));
 
-export function createTalkStage({ renderer, scene }) {
+// One stage for the whole land: day one, two and three ask for it one after the other and get the same one, so nobody's big body is made twice
+let shared = null;
+export function createTalkStage(o) { if (shared?.scene !== o.scene) shared = { scene: o.scene, stage: make(o) }; return shared.stage; }
+function make({ renderer, scene }) {
   let composer = null; import('../../game/view.js').then(m => { composer = m.composer; });          // the finished picture of the game: js/graphics/post.js calls `over` after it
   const people = {}, room = new THREE.Scene(), cam = new THREE.PerspectiveCamera(F.fov, F.wide, .2, 30), far = F.tall / 2 / Math.tan(F.fov / 2 * RAD); cam.position.set(0, F.low + F.tall / 2, far); cam.lookAt(0, F.low + F.tall / 2, 0); let lamps = null, key = null, fill = null;
   // ---------- two sides, each a picture, and the sheet they are laid on ----------
@@ -32,7 +35,7 @@ export function createTalkStage({ renderer, scene }) {
     for (const s of SIDES) p[s].forEach((who, i) => { if (!people[who]) return; let o = cardOf(who); if (!o) { o = seat(); o.who = who; o.come = 0; o.bright = 0; } o.want = { s, i, n: p[s].length }; if (!o.come) { o.s = s; o.i = i; o.x = placeOf(o.want); } });
   }
 
-  let on = false, plan = [], lines = [], now = null, shade = 0, seen = false, warm = 0; const A = new THREE.Vector3(), Z = new THREE.Vector2(), C = new THREE.Color();
+  let moved = -1, on = false, plan = [], lines = [], now = null, shade = 0, seen = false, warm = 0; const A = new THREE.Vector3(), Z = new THREE.Vector2(), C = new THREE.Color();
   // as many lights of every kind as the land has: then the paint of these people is the one they already wear out there
   function light() {
     const all = []; scene.traverseVisible(o => { if (o.isLight) all.push(o); }); const id = all.map(o => o.type + o.castShadow).join(); if (lamps?.id === id) return; if (lamps) for (const o of lamps.list) { o.shadow?.dispose?.(); o.removeFromParent(); } key = fill = null;
@@ -84,8 +87,8 @@ export function createTalkStage({ renderer, scene }) {
     rest() { on = false; now = null; document.documentElement.classList.remove('bigTalk'); me.hush(); want(null); },
     close() { me.rest(); }, drop() { me.rest(); shade = 0; sits = null; for (const o of cards) { o.come = 0; o.who = null; } },
     spot(id) { const o = cardOf(id); return o?.want ? [placeOf(o.want) * innerWidth, innerHeight * .32] : null; },
-    update(dt) {
-      shade = on ? Math.min(1, shade + dt / .5) : Math.max(0, shade - dt / .3); if (idle()) return; if (fly && sits) { beat += dt; fly.update(dt, { flap: .16 + .25 * Math.max(0, Math.sin(beat * .7)), open: .55 }); }
+    update(dt) {          // several may share it: it moves once in each picture
+      if (moved === frameTime.now) return; moved = frameTime.now; shade = on ? Math.min(1, shade + dt / .5) : Math.max(0, shade - dt / .3); if (idle()) return; if (fly && sits) { beat += dt; fly.update(dt, { flap: .16 + .25 * Math.max(0, Math.sin(beat * .7)), open: .55 }); }
       for (const o of cards) {
         if (!o.who) continue; const w = o.want;
         if (!w || w.s !== o.s) { o.come = Math.max(0, o.come - dt / EASE.go); if (!o.come) { if (w) { o.s = w.s; o.i = w.i; o.x = placeOf(w); o.bright = 0; } else { o.who = null; continue; } } }

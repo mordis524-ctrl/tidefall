@@ -5,7 +5,7 @@
 // A test: ?play&zone=homeIsland&lvl=1&evershore&two=<step> begins at that step with a hero who is never saved.
 import * as T from 'three';
 import { ENEMIES } from '../../data/enemies.js'; import { enemyStats } from '../../scaling.js'; import { SMALL, LIGHT } from '../../data/rockCrab.js'; import { AT as ONE } from '../../data/dayOne/story.js'; import { MINNOW_SEAT } from '../../data/minnowLook.js';
-import { AT, DAY2, HOUR, LINES, QUEST, REWIND, STEPS, STORM, SWARM, WALK } from '../../data/dayTwo/story.js';
+import { AT, BIG, DAY2, HOUR, LINES, QUEST, REWIND, STEPS, STORM, SWARM, WALK } from '../../data/dayTwo/story.js';
 import { questState } from '../../quests/rules.js'; import { personLight } from '../../quests/lights.js'; import { LIGHTS } from '../../data/questLook.js';
 import { up as coverUp } from '../../ui/loading.js'; import { holds as titleHolds } from '../../zoneTitle/zoneTitle.js'; import { menuOpen } from '../../menus.js'; import { createStage } from '../../land/newvale/raid/stage.js';
 import { loadNorth } from '../../land/northland/pieces.js'; import { lesson } from '../crabFight/crabs.js'; import { createBlue } from '../dayOne/blue.js';
@@ -52,7 +52,10 @@ export function createDayTwo({ env, land, H, lift, root, views, air, sea, foes, 
   const quiet = () => { stage.start(false, true); player.visible = true; };
   function* black(s = .55) { inBlack = true; stage.dark(1, s); yield s + .1; }
   function* open(s = .9) { inBlack = false; yield .12; stage.dark(0, s); }
-  function* say(name, shots = [], acts = []) { stage.end(); player.visible = true; people.say(name, shots, acts); yield () => people.quiet; }
+  function* say(name, acts = []) { stage.end(); player.visible = true; people.say(name, [], acts); yield () => people.quiet; }          // a short line out in the land
+  // a talk with the big people, over one calm picture: where the small ones stand and the camera are BIG in story.js
+  function calm(name) { const w = BIG[name], a = w.stand.hero, b = w.stand.minnow, at = ([x, h, z]) => [x, g(x, z) + h, z]; he.stop(); hold(...a); player.rotation.y = a[2]; she.stand(...b); he.look = she.look = null; cam.shot(at(w.from), at(w.at), { drift: .012 }); }
+  function* talkBig(name) { stage.end(); player.visible = true; if (people.big) yield* people.sayBig(name); else for (const n of BIG[name].lines) yield* say(n); }
 
   // ---------- the day. yield seconds, or yield () => is it true ----------
   const PLAY = {
@@ -61,11 +64,10 @@ export function createDayTwo({ env, land, H, lift, root, views, air, sea, foes, 
       const [x, z, yaw] = AT.sleeps, k = AT.kneels, face = yawTo(k, [x, z]), y = g(x, z), c = AT.crab; yield* black(first ? 0 : .01); dropAll(); light(HOUR.night); rafts('whole'); follow(false); hands(false); storm.set(0); if (camp?.fire) camp.fire.level = .55; crabs.light.fire = .8;
       day.stuff.seat(0, [ONE.hers[0], ONE.hers[1]], ONE.hers[2], .02, MINNOW_SEAT); hold(x, z, yaw); he.sleep(); she.stand(...k, face); she.look = he; she.mood = 'surprised'; she.her.play('kneelDown', { soft: 0, from: .7, pace: 1.25 }); onHer();
       quiet(); cam.shot([x + 1.75, y + 1.30, z + 2.9], [x - .45, y + .52, z - .2], { to: [x + 1.45, y + 1.12, z + 2.6], s: 5 }); yield .5; yield* open(1.3); yield 1.9; she.reach(he); yield 1.5;
-      he.wakes(); yield .5; yield* say('wake', [() => people.front(she, { near: 1.45, turn: -.72, off: .30 })], [() => after(1.35, () => { she.reach(null); spot.set(c.from[0], .5, c.from[1]); she.look = spot; })]); she.reach(null);
+      he.wakes(); yield .5; yield* say('wake', [() => after(1.35, () => { she.reach(null); spot.set(c.from[0], .5, c.from[1]); she.look = spot; })]); she.reach(null);
       // out of the dark, into the light of the fire
-      quiet(); flies(); crab = make('hillCrab', ...c.from, true); turn(crab, yawTo(c.from, c.to)); const e = crab, q = g(...c.to); cam.shot([c.to[0] - .9, q + .75, c.to[1] - 2.9], [c.to[0] + .45, q + .55, c.to[1] + 1.4], { to: [c.to[0] - .6, q + .80, c.to[1] - 2.7], s: 3 }); sfx('clawLift|cardTick', { volume: .35, pitch: 1.5 }); moves = dt => { walkCrab(e, c.to, 2.4, dt); e.mdl?.play?.(e, dt); }; yield 2.6;
-      hold(...AT.up, yawTo(AT.up, c.to)); he.stop(); hands(true); she.stand(...AT.her, yawTo(AT.her, c.to)); she.look = he.look = e.g; he.mood = 'worried';
-      yield* say('behind', [() => people.front(he, { near: 1.75, turn: -.35, off: .35 })]); go('first');
+      quiet(); flies(); crab = make('hillCrab', ...c.from, true); turn(crab, yawTo(c.from, c.to)); const e = crab, q = g(...c.to); cam.shot([c.to[0] - .9, q + 1.05, c.to[1] - 2.7], [c.to[0] + .1, q + .40, c.to[1] + 1.1], { to: [c.to[0] - .7, q + 1.0, c.to[1] - 2.5], s: 3 }); sfx('clawLift|cardTick', { volume: .35, pitch: 1.5 }); moves = dt => { walkCrab(e, c.to, 2.4, dt); e.mdl?.play?.(e, dt); }; yield 2.6;
+      yield* black(.3); hands(true); he.mood = 'worried'; calm('behind'); yield* open(.45); yield .5; yield* talkBig('behind'); go('first');
     },
     *first() {
       if (first) { light(HOUR.night); rafts('whole'); hands(true); put(...AT.up, yawTo(AT.up, AT.crab.to)); she.stand(...AT.her, yawTo(AT.her, AT.crab.to)); if (camp?.fire) camp.fire.level = .55; crabs.light.fire = .8; yield* open(.8); }
@@ -78,12 +80,12 @@ export function createDayTwo({ env, land, H, lift, root, views, air, sea, foes, 
       for (const [k, u, v, high = 0] of SWARM) { const e = make(k, u, v, false); e.def.level = 0; e.high = high; } moves = () => { for (const e of mine) if (e.high) e.g.position.y = e.high; }; yield () => mine.every(e => foes.live.get(e)); for (const e of mine) { tags(e, false); const p = e.g.position, f = foes.live.get(e); f.pulls = [x, z]; foes.W.go(f, 'busy'); turn(e, yawTo([p.x, p.z], [x, z])); }
       quiet(); const d = [S(face), C(face)], r = [C(face), -S(face)]; cam.shot([a[0] - d[0] * 3.1 - r[0] * .9, y + 2.15, a[1] - d[1] * 3.1 - r[1] * .9], [x, b + 2.2, z], { to: [a[0] - d[0] * 2.5 - r[0] * .8, y + 2.05, a[1] - d[1] * 2.5 - r[1] * .8], s: 4 }); yield* open(.8); yield 2.2;
       cam.shot([x + 4.2, b + 4.6, z + 8.6], [x - .2, b + .6, z - .6], { to: [x + 3.2, b + 4.0, z + 7.4], s: 4 }); sfx('crabThud|slam', { volume: .3, pitch: 1.5 }); after(1.1, () => sfx('crabThud|slam', { volume: .3, pitch: 1.3 })); after(2.0, () => sfx('crabThud|slam', { volume: .25, pitch: 1.6 })); yield 3.4;
-      yield* say('raft', [() => people.front(he, { near: 1.6, turn: -.42, off: .30 })], [() => after(5.7, () => { he.look = she; she.look = he; })]); go('way');
+      calm('raft'); yield .7; yield* talkBig('raft'); go('way');
     },
     // the crab fight, from the second group on
     *way() {
-      if (!first) yield* black(.3); dropAll(); rafts('whole'); nobody(); blue.go(null); stage.end(); cam.off(); free(); he.stop(); hands(true); if (!lit) light(LIGHT.start); const r = rec(), from = Math.max(1, r.wave || 1); raft = 'fight'; if (half) half.visible = false;
-      kid.her.root.visible = true; fighting = true; crabs.start(r.big ? 'big' : 'way', { from, at: first ? null : AT.edge }); inBlack = false; stage.dark(0, .8); if (!first) kid.stand(...AT.edgeHer, 0);
+      if (!first) yield* black(.35); dropAll(); rafts('whole'); nobody(); blue.go(null); stage.end(); cam.off(); free(); he.stop(); hands(true); if (!lit) light(LIGHT.start); const r = rec(), from = Math.max(1, r.wave || 1); raft = 'fight'; if (half) half.visible = false;
+      kid.her.root.visible = true; fighting = true; crabs.start(r.big ? 'big' : 'way', { from, at: from > 1 || r.big ? null : AT.way }); inBlack = false; stage.dark(0, .8); if (from === 1 && !r.big) kid.stand(...AT.wayHer, 1.2);
       let over = false; crabs.onEnd = () => { over = true; }; yield () => over; r.wave = r.big = 0; yield .8; go('dawn');
     },
     // sunrise at the broken raft. No jokes here
@@ -92,8 +94,7 @@ export function createDayTwo({ env, land, H, lift, root, views, air, sea, foes, 
       quiet(); cam.shot([a[0] - 1.0, y + 1.75, a[1] + 4.6], [a[0] - .9, y + .55, a[1] - 2.4], { to: [a[0] - .9, y + 1.65, a[1] + 4.1], s: 6 }); yield* open(1.4); yield 2.4;
       const side = [C(face), -S(face)]; cam.shot([a[0] + side[0] * 2.7 + S(face) * 1.2, y + 1.05, a[1] + side[1] * 2.7 + C(face) * 1.2], [a[0] + S(face) * .25, y + .80, a[1] + C(face) * .25], { to: [a[0] + side[0] * 2.3 + S(face) * 1.1, y + 1.2, a[1] + side[1] * 2.3 + C(face) * 1.1], atTo: [a[0] + S(face) * .2, y + 1.05, a[1] + C(face) * .2], s: 4.5 }); he.play('PickUp', { from: .5 }); yield () => he.time > 1.85; board.take(out => { he.hand('RH', out).y += g(P.x, P.z); return out; }, () => player.rotation.y); sfx('woodTick|block', { volume: .3, pitch: .8 }); yield () => he.time > 4.4;
       he.shows(true); he.look = board.mesh; yield 2.6; he.shows(false); board.fall(() => sfx('crabThud|block', { volume: .35, pitch: 1.3 })); yield .8; he.look = spot; yield 1.7;          // the pause
-      yield* say('sorry', [() => people.face(she, he, { near: 1.35, side: 1 })], [() => { he.stop(.6); after(1.1, () => { he.look = she; held.yaw = yawTo(a, h) - .25; }); }]);
-      yield* say('counting', [() => people.face(he, she, { near: 1.45, side: 1 })], [() => { he.look = far; after(4.2, () => { he.look = she; }); }]); go('rain');
+      yield* black(.3); calm('sorry'); yield* open(.45); yield .5; yield* talkBig('sorry'); go('rain');
     },
     // the first drops, and the walk up
     *rain() {
@@ -120,11 +121,11 @@ export function createDayTwo({ env, land, H, lift, root, views, air, sea, foes, 
   const active = () => !!step, me = {
     over: null, quest: QUEST, storm, stage, people, board, blue, crabs, get step() { return step; }, get crab() { return crab; }, get black() { return inBlack; }, get raft() { return raft; }, get line() { return people.now; }, get view() { return cam.now; },
     town(x) { town = x; }, get finished() { const h = env.hero(); return G.quickHero && !test || !!h?.story?.done?.[DAY2.over]; }, still: () => active() && (!!held || inBlack || !people.quiet || stage.on),
-    ready: () => crabs.ready() && she.ready() && !!half && board.ready(), waiting: () => !me.ready() || crabs.waiting(), warm: () => [...crabs.warm(), ...storm.warm(), ...board.warm()],
+    ready: () => crabs.ready() && she.ready() && !!half && board.ready(), waiting: () => !me.ready() || crabs.waiting() || !!people.big && !people.big.warm(), warm: () => [...crabs.warm(), ...storm.warm(), ...board.warm()],
     // a hero who has day one behind him begins it, or goes on. false = it is over too
     begin(h) {
       hero = null; step = null; if (!h || G.quickHero && !test) return false; questState(h); if (!test && !h.story.done['dayOne.over']) return false; if (h.story.done[DAY2.over]) { rafts('broken'); return false; }
-      const r = h.quests[ID]; if (!r || !QUEST.steps[r.step] || r.out) { const s = STEPS.includes(test) ? test : 'fire'; h.quests[ID] = { step: s, out: null, t: 0, was: [s] }; } else r.step = REWIND[r.step] || r.step; h.questsTracked = ID; hero = h; soon = true; stage.dark(1, 0); inBlack = true; return true;
+      const r = h.quests[ID]; if (!r || !QUEST.steps[r.step] || r.out) { const s = STEPS.includes(test) ? test : 'fire'; h.quests[ID] = { step: s, out: null, t: 0, was: [s] }; } else r.step = REWIND[r.step] || r.step; h.questsTracked = ID; hero = h; soon = true; if (!G.quickHero) env.save(); stage.dark(1, 0); inBlack = true; return true;
     },
     // where he stands when the game opens in the middle of the day
     put() { const h = env.hero(); if (!h || G.quickHero && !test || !test && !h.story?.done?.['dayOne.over'] || h.story?.done?.[DAY2.over]) return false; let s = h.quests?.[ID]?.step || (STEPS.includes(test) ? test : 'fire'); s = REWIND[s] || s; delete h.arrive; env.travelTo(...({ fire: AT.sleeps, first: AT.up, edge: AT.edge, way: AT.edge, dawn: AT.dawn, rain: AT.dawn }[s] || AT.sleeps).slice(0, 2)); return true; },
@@ -135,7 +136,6 @@ export function createDayTwo({ env, land, H, lift, root, views, air, sea, foes, 
     open(s = 1.4) { inBlack = false; stage.dark(0, s); },
     leave() { const h = env.hero(); if (h?.quests?.[ID] && !h.quests[ID].out) delete h.quests[ID]; step = play = null; hands(true); },
     fall() { if (!hero || !step) return false; if (fighting) return crabs.fall(); st.hp = 1; if (step === 'first' && !lost) lose(); else if (!lost) st.hp = st.maxHp; return true; },
-    *things() { if (fighting && crabs.at !== 'after') yield* crabs.things(); },
     reset() { crabs.reset(); dropAll(); later = []; play = null; step = null; lost = 0; },
     before() { people.before(); },          // before day one takes its motions off him again (js/land/northland/index.js)
     update(dt) {
@@ -146,13 +146,13 @@ export function createDayTwo({ env, land, H, lift, root, views, air, sea, foes, 
       people.update(dt); moves?.(dt);
       for (let i = 0, left = dt; i < 20 && play; i++) { if (typeof wait === 'number') { if ((wait -= left) > 0) break; wait = null; } else if (wait && !wait()) break; left = 0; const was = play, r = play.next(); if (r.done || play !== was) break; wait = r.value ?? null; }          // a step that ends begins the next one by itself
       const real = dt; if (held) { P.x = held.x; P.z = held.z; player.rotation.y += wrap(held.yaw - player.rotation.y) * (1 - Math.exp(-real * 8)); } if (held || inBlack || cam.now || stage.on || !people.quiet) { st.frozen = Math.max(st.frozen || 0, .15); st.target = null; G.moving = G.held = false; }
-      if (fighting) { crabs.update(real); const r = rec(); if (r) { if (crabs.at === 'way') r.wave = Math.max(1, crabs.wave); r.big = ['ready', 'ready2', 'rise', 'big'].includes(crabs.at) ? 1 : 0; } } else if (walking) { const e = live(crab) && !crab.staged ? crab : null, q = e?.g.position; kid.update(real, { danger: q && Math.hypot(q.x - P.x, q.z - P.z) < 12 ? [q.x, q.z] : null }); }
+      if (fighting) { crabs.update(real); const r = rec(); if (r) { if (crabs.at === 'way' && r.wave !== Math.max(1, crabs.wave)) { r.wave = Math.max(1, crabs.wave); if (!G.quickHero) env.save(); } r.big = ['ready', 'ready2', 'rise', 'big'].includes(crabs.at) ? 1 : 0; } } else if (walking) { const e = live(crab) && !crab.staged ? crab : null, q = e?.g.position; kid.update(real, { danger: q && Math.hypot(q.x - P.x, q.z - P.z) < 12 ? [q.x, q.z] : null }); }
       if (step === 'first' && live(crab) && !crab.staged) {          // the sign waits until he has dodged once while the claw was up
         const f = foes.live.get(crab), q = crab.g.position, now = !!st.dodge; if (now && !dodging && f && Math.hypot(q.x - P.x, q.z - P.z) < 6.5 && (f.state === 'lift' || f.state === 'slam')) { taught = true; crabs.sign.hide('dodge'); } dodging = now; if (lesson.lifted && !taught && crabs.sign.id !== 'dodge') crabs.sign.show('dodge'); crabs.sign.update(real);
       }
       const to = step === 'rain' && told ? WALK.to : null, left = to ? Math.hypot(P.x - to[0], P.z - to[1]) : 0; star.show(to ? 'step' : null); if (to) star.update(real, [to[0], lift.raise(...to) + 2.4 - LIGHTS.height, to[1]], Math.min(1, Math.max(0, (left - 3) / 3)), menuOpen(), 1, 1.6); else star.update(real, [0, -50, 0], 0, true);
     },
-    frame(v, dt) { sky.set(P.x - 4, 9, P.z + 6); far.set(P.x + 14, 1.2, P.z - 30); if (lit) { crabs.frame(v, dt); if (lamp) { one.intensity = lamp.intensity; one.position.copy(lamp.position); } } storm.frame(dt, v); people.after(dt); blue.update(dt); board.frame(dt); cam.drive(dt); document.documentElement.classList.toggle('dayTwoStill', active() && step !== 'rain' || inBlack && active()); },
+    frame(v, dt) { { const k = day.kid.root, gone = test || env.hero()?.story?.done?.['dayOne.over']; if (gone && k.parent) k.removeFromParent(); else if (!gone && !k.parent) scene.add(k); }          /* day one's Minnow stays in day one: here and on day three somebody else plays her */ sky.set(P.x - 4, 9, P.z + 6); far.set(P.x + 14, 1.2, P.z - 30); if (lit) { crabs.frame(v, dt); if (lamp) { one.intensity = lamp.intensity; one.position.copy(lamp.position); } } storm.frame(dt, v); people.after(dt); blue.update(dt); board.frame(dt); cam.drive(dt); document.documentElement.classList.toggle('dayTwoStill', active() && step !== 'rain' || inBlack && active()); },
   };
   let leaving = 0;
   me.jump = s => { const h = env.hero(); questState(h); delete h.story.done[DAY2.over]; h.quests[ID] = { step: s, out: null, t: 0, was: [s] }; h.questsTracked = ID; hero = h; people.hush(); crabs.reset(); me.put(); soon = false; begin(s, true); };          // for checks
