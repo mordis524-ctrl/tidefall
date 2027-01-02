@@ -5,7 +5,15 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 The live game asks for the password first.
 
 
-## Day one, playtest day 1 part 2 (Jan 1, 2027, 8:30 pm), newest
+## After the crab fight: the view after a dash, and trees (Jan 1, 2027, 9 pm), newest
+docs/ROCKCRAB.md "After his third playtest".
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **The big crab:** dash through him to his back | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&new=rockCrab&fps&crab=big | 1. Does the view turn the way you want, or too fast, too far? | 9 | |
+| **Trees on the way down** | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&new=rockCrab&fps | 2. Run, dash and jump at a few trees: still anything inside? | 9 | |
+| **Trees on Halfstorm** | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=4&new=evershore&noarrival&spot=meadow&fps | 3. The same there? | 9 | |
+
+## Day one, playtest day 1 part 2 (Jan 1, 2027, 8:30 pm)
 His words, 7:47 pm: after you pick your character "the camera is stuck behind the lighthouse, so you can't see anything. The camera has to be a different angle"; looking around does nothing, "but the grass actually rotates and moves"; "Exorcist Neck is still in the game"; "When blue lands on her lap, it clicks through her hand quite a bit"; "a bubble goes around you when it's like trying to stop you from taking damage ... makes it invisible"; "When the crabs like disappear, the ocean's kind of weird ... they just disappear gone". 7:57 pm: go, big people for every talk. docs/NORTHLAND.md "Playtest day 1, part 2".
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|

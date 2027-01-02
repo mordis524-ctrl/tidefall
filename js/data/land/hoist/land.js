@@ -3,7 +3,7 @@ import { at, wild, TERRACES, WAYS, SPANS, STEPS, STREET, HOLLOW } from './shape.
 import { CHESTS } from './chests.js';
 import { townSolids, TREES_AT } from './town.js';
 import { ROOMS, houseOf, roomSolids, TAVERN, STORE, spin } from './rooms.js';
-import { LOOK } from '../newvale/colors.js';
+import { LOOK } from '../newvale/colors.js'; import { outline } from '../newvale/trunk.js';
 import { SHADE, COVER } from '../../../land/newvale/shade.js';
 
 const ring = (from, to, r0, r1, n = 60) => { const P = []; for (let i = 0; i <= n; i++) P.push(at(from + (to - from) * i / n, r1)); for (let i = n; i >= 0; i--) P.push(at(from + (to - from) * i / n, r0)); return P; };
@@ -25,4 +25,4 @@ export const HOIST = {
   look: LOOK, shadeGLSL: SHADE, coverGLSL: COVER,
 };
 // the trees need to know how high their foot stands
-export function plant(H) { HOIST.plants = TREES_AT.map(([deg, r, y, s, kind, look], i) => { const [x, z] = at(deg, r); return { x, z, y: y ?? H.groundAt(x, z), s, kind, look, turn: i * 2.4 }; }); return HOIST.plants; }
+export function plant(H) { HOIST.plants = TREES_AT.map(([deg, r, y, s, kind, look], i) => { const [x, z] = at(deg, r); return { x, z, y: y ?? H.groundAt(x, z), s, kind, look, turn: i * 2.4 }; }); for (const p of HOIST.plants) p.foot = outline(p, H.groundAt); return HOIST.plants; }
