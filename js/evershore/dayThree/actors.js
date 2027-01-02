@@ -5,7 +5,7 @@
 // All: .root, .head(out), .look, .mood, .before(), .after(dt)
 import * as THREE from 'three';
 import { gltfLoader } from '../../models.js'; import { createSit } from '../../looks/sitMotion.js'; import { handsOf } from '../../looks/handPose.js'; import { handPose } from '../../data/handPoses.js'; import { faceOf } from '../../looks/face.js';
-import { createKid } from '../crabFight/kid.js'; import { createPackPeople } from '../../packs/people.js'; import { POSES } from '../../town/poses.js';
+import { createKid } from '../crabFight/kid.js'; import { createPackPeople } from '../../packs/people.js'; import { seatBack } from '../../packs/motions.js'; import { SEAT } from '../../data/townMotions.js'; import { PACK_PEOPLE } from '../../data/packPeople.js';
 const V = () => new THREE.Vector3(), Q = () => new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), a = V(), b = V(), q = Q(), q2 = Q(), wrap = x => Math.atan2(Math.sin(x), Math.cos(x)), clamp = (v, m) => Math.max(-m, Math.min(m, v)), soft = k => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); };
 const TURN = 55 * Math.PI / 180, NOD = .34;
 // Everybody lives at height 0 and is lifted to his own ground when he is drawn (js/land/lift.js): two people on different ground look at each other over that difference
@@ -59,19 +59,19 @@ export function createHer({ scene, H, player }) {
 }
 
 export function createWendell({ scene }) {
-  let b = null, left = 1, hip = .9, t = 0, k = 0, want = 0, yaw = 0, nod = 0, high = 0; const at = V();
+  let b = null, left = 1, low = .4, back = 0, k = 0, want = 0, yaw = 0, nod = 0, high = 0; const at = V();
   const me = {
     look: null, talking: false, root: new THREE.Group(), ready: () => !left, get body() { return b?.body; }, show(on) { me.root.visible = on; },
-    stand(x, z, yaw_, y = 0) { me.root.position.set(x, y, z); me.root.rotation.y = yaw_; want = k = 0; if (b) { b.sitting = false; b.body.position.set(0, 0, 0); } }, sit(x, z, yaw_, y, seat) { me.root.position.set(x, y, z); me.root.rotation.y = yaw_; want = k = 1; high = seat; if (b) { b.sitting = true; b.body.position.set(0, seat - hip, 0); } },
+    stand(x, z, yaw_, y = 0) { me.root.position.set(x, y, z); me.root.rotation.y = yaw_; want = k = 0; if (b) { b.sitting = false; b.body.position.set(0, 0, 0); } }, sit(x, z, yaw_, y, seat) { me.root.position.set(x, y, z); me.root.rotation.y = yaw_; want = k = 1; high = seat; if (b) { b.sitting = true; b.body.position.set(0, seat - low, back); } },
     head: out => b ? out.setFromMatrixPosition(b.bones.head.matrixWorld).addScaledVector(Y, .09) : out.copy(me.root.position).setY(1.6),
     update(dt) {
-      if (!b || !me.root.visible) return; t += dt; if (k > .5) { b.sitting = true; b.body.position.set(0, high - hip, 0); } b.play(me.talking && !want ? 'talk' : 'stand'); let wy = 0, wn = 0; if (me.look) { me.root.updateMatrixWorld(true); me.head(at); eyesOf(me.look, a, me.root.position).sub(at); wy = clamp(wrap(Math.atan2(a.x, a.z) - me.root.rotation.y), 1); wn = clamp(-Math.atan2(a.y, Math.hypot(a.x, a.z)), .3); } const e = 1 - Math.exp(-dt * 4.5); yaw += (wy - yaw) * e; nod += (wn - nod) * e; b.update(dt);
+      if (!b || !me.root.visible) return; if (k > .5) { b.sitting = true; b.body.position.set(0, high - low, back); } b.speaks = me.talking; b.play(k > .5 ? 'SitIdle' : me.talking ? 'Talk' : 'stand', k > .5 ? 0 : .35); let wy = 0, wn = 0; if (me.look) { me.root.updateMatrixWorld(true); me.head(at); eyesOf(me.look, a, me.root.position).sub(at); wy = clamp(wrap(Math.atan2(a.x, a.z) - me.root.rotation.y), 1); wn = clamp(-Math.atan2(a.y, Math.hypot(a.x, a.z)), .3); } const e = 1 - Math.exp(-dt * 4.5); yaw += (wy - yaw) * e; nod += (wn - nod) * e; b.update(dt);
     },
   };
   scene.add(me.root); me.root.name = 'day:wendell';
-  createPackPeople({ scene: me.root, ink: false, people: [{ look: 'wendell', set: 0, alive: true }] }).then(p => {
-    b = p.list[0]; b.light = false; b.root.updateMatrixWorld(true); hip = b.body.getObjectByName('pelvis').getWorldPosition(V()).y - b.root.getWorldPosition(V()).y - .1;
-    b.after = bend => { const B = b.bones; if (k > .01) POSES.sit(bend, B, t, k); if (Math.abs(yaw) > .01) { bend(B.chest, 0, 1, 0, yaw * .12); bend(B.neck, 0, 1, 0, yaw * .36); bend(B.head, 0, 1, 0, yaw * .52); } if (Math.abs(nod) > .01) bend(B.head, 1, 0, 0, nod); };
+  createPackPeople({ scene: me.root, ink: false, motions: true, people: [{ look: 'wendell', set: 0, alive: true, pace: 1 / PACK_PEOPLE.wendell.pace }] }).then(p => {
+    b = p.list[0]; b.light = false; b.root.updateMatrixWorld(true); back = seatBack('wendell') * b.body.scale.z; low = SEAT.wendell ?? SEAT;
+    b.after = bend => { const B = b.bones; if (Math.abs(yaw) > .01) { bend(B.chest, 0, 1, 0, yaw * .12); bend(B.neck, 0, 1, 0, yaw * .36); bend(B.head, 0, 1, 0, yaw * .52); } if (Math.abs(nod) > .01) bend(B.head, 1, 0, 0, nod); };
   }).catch(e => console.warn('day three, Wendell:', e.message)).finally(() => { left = 0; });
   return me;
 }

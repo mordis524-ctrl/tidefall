@@ -1,19 +1,19 @@
 // THE CRAB FIGHT ON NOLAN'S ISLAND (switch `rockCrab`, docs/ROCKCRAB.md), the director: from the fire by the lighthouse down to the raft beach, before sunrise. Only the fight: no talking, nothing saved.
-//   crabs.js the small ones · js/boss/rockCrab.js the big one · signs.js what is taught · kid.js Minnow · raft.js · light.js      numbers, places, words: js/data/rockCrab.js
-// Stages: way (the small ones) -> beach (he stands on it) -> rise (the boulder gets up) -> big -> fall (he sits down on the raft) -> after
+//   crabs.js the small ones · js/boss/rockCrab.js the big one · signs.js what is taught · kid.js Minnow · raft.js · light.js · guide.js the butterfly that shows the way · throw.js Minnow's rocks      numbers, places, words: js/data/rockCrab.js
+// Stages: way (the small ones) -> beach (he stands on it) -> rise (the boulder gets up) -> big -> fall (he walks off through the raft into the sea) -> after
 // For whoever builds the day around it: `crabs.onEnd = () => {...}` comes when the sea has taken him and the sun is up. `crabs.start('way' | 'beach' | 'big')` begins anywhere.
 // Tests: ?play&zone=homeIsland&lvl=1&evershore&new=rockCrab, and &crab=beach or &crab=big to begin down there.
-import { ENEMIES } from '../../data/enemies.js'; import { enemyStats } from '../../scaling.js';
-import { BEACH, BIG, KID, LIGHT, RAFT, SHOW, SIGNS, SMALL, STAR, START, TOP, WAVES } from '../../data/rockCrab.js';
-import { shore } from '../../data/land/northland/shape.js'; import { LIGHTS } from '../../data/questLook.js'; import { personLight } from '../../quests/lights.js';
+import * as THREE from 'three'; import { ENEMIES } from '../../data/enemies.js'; import { enemyStats } from '../../scaling.js';
+import { BEACH, BIG, BIG_LOOK, KID, LIGHT, RAFT, SHOW, SIGNS, SMALL, STAR, START, TOP, WAVES } from '../../data/rockCrab.js';
+import { camera } from '../../core.js'; import { shore } from '../../data/land/northland/shape.js'; import { LIGHTS } from '../../data/questLook.js'; import { personLight } from '../../quests/lights.js';
 import { createStage, lookFrom } from '../../land/newvale/raid/stage.js'; import { menuOpen } from '../../menus.js';
 import { big, BIG_BRAIN, bigClear, bigWarm } from '../../boss/rockCrab.js'; import { lesson } from './crabs.js';
-import { createSigns } from './signs.js'; import { createLight } from './light.js'; import { createRaft } from './raft.js'; import { createKid } from './kid.js';
+import { createSigns } from './signs.js'; import { createLight } from './light.js'; import { createRaft } from './raft.js'; import { createKid } from './kid.js'; import { createGuide } from './guide.js';
 
 const S = Math.sin, C = Math.cos, D = Math.PI / 180, soft = k => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); }, mix = (a, b, k) => a.map((v, i) => v + ((b || a)[i] - v) * k), yawTo = (a, b) => Math.atan2(b[0] - a[0], b[1] - a[1]);
 export function createCrabFight({ env, land, H, lift, root, views, air, sea, foes, camp }) {
   const { scene, player, st, sfx, game } = env, G = game.G, P = player.position, g = (x, z) => H.groundAt(x, z), FIRE = [-8.8, -1.6], A = BIG.arena;
-  const stage = createStage({ env, views }), sign = createSigns(), light = createLight({ scene, air, sea, root, fireAt: [FIRE[0], g(...FIRE) + .95, FIRE[1]] }), raft = createRaft({ root, H }), kid = createKid({ scene, player, H }), star = personLight(scene);
+  const stage = createStage({ env, views }), sign = createSigns(), light = createLight({ scene, air, sea, root, fireAt: [FIRE[0], g(...FIRE) + .95, FIRE[1]] }), raft = createRaft({ root, H }), kid = createKid({ scene, player, H }), star = personLight(scene), guide = createGuide({ scene, player });
   const ask = new URLSearchParams(location.search).get('crab'), begin = ['beach', 'big'].includes(ask) ? ask : 'way';
   let at = 'off', mine = [], done = 0, boss = null, lost = 0, film = null, later = [], taught = new Set(), starAt = 0, dodging = false, sunk = false;
   big.stand = (x, z) => Math.hypot(x - A.at[0], z - A.at[1]) < A.r && shore(x, z) > A.shore && g(x, z) < 3.6 && H.walk(x, z, null, null, true) && H.clearAt(x, z) > 1.1;
@@ -34,7 +34,7 @@ export function createCrabFight({ env, land, H, lift, root, views, air, sea, foe
     boss = make('rockCrab', ...BIG.at); boss.face = BIG.face; boss.g.rotation.y = BIG.face; boss.begins = { state: 'rock', more: { face: BIG.face } }; boss.valeThink = (p, dt) => foes.think(boss, p, dt, null); boss.def.view = BIG.view || undefined;
     boss.def.yields = e => { const f = rec(e); if (f) BIG_BRAIN.beat(f, W()); return true; };
   }
-  function clear() { for (const e of mine) drop(e); mine = []; down = []; boss = null; bigClear(); env.bar(null); later = []; film = null; stage.end(true); sign.hide(); }
+  function clear() { guide.hide(); for (const e of mine) drop(e); mine = []; down = []; boss = null; bigClear(); env.bar(null); later = []; film = null; stage.end(true); sign.hide(); }
 
   // ---------- films: one camera, slowly moving. Heights are true ones ----------
   const shots = (list, over, skip = true) => { film = { list, n: 0, t: 0, over, begun: false }; stage.start(skip); };
@@ -52,14 +52,23 @@ export function createCrabFight({ env, land, H, lift, root, views, air, sea, foe
   }
   const onBig = {
     stuck() { if (!taught.has('back')) { taught.add('back'); sign.show('back', SHOW.back); } }, folded() { if (!taught.has('rock')) { taught.add('rock'); sign.show('rock', SHOW.rock); } }, phase() {},
-    beaten() {          // he staggers back, sits down on the raft, the sea takes him
-      at = 'fall'; sign.hide(); env.bar(null); st.invuln = Math.max(st.invuln || 0, 14); for (const e of mine) if (live(e) && e !== boss) runsAway(e);
-      const [x, z] = BIG.fall.at, y = g(x, z), safe = [x + 9.5, z + 5.5]; light.to(LIGHT.sunrise, LIGHT.rise + 5); const begins = () => { const q = boss?.g.position; if (q && Math.hypot(q.x - x, q.z - z) > 5 && at === 'fall') return wait(.1, begins);          /* he comes into the picture, never out of the camera */ if (from(x, z) < 7 || from(...safe) > 9) put(...safe); player.rotation.y = yawTo([P.x, P.z], [x, z]); kid.stand(P.x + 1.6, P.z + 1.2, yawTo([P.x, P.z], [x, z]));
-        shots([{ s: 7.2, from: [x + 8.8, y + 4.0, z + 8.0], to: [x + 7.4, y + 3.7, z + 7.6], at: [x + 1.2, y + 1.6, z], atTo: [x, y + 1.0, z] }, { s: 4.2, from: [x + 7.4, y + 3.7, z + 7.6], to: [x + 6.0, y + 3.5, z + 6.8], at: [x, y + 1.0, z], atTo: [x, y + .6, z - .6], blend: k => k > .8 ? soft((k - .8) / .2) : 0 }], skipped => { if (skipped) { raft.break(); gone(); } view(x, z, 10); }); }; wait(.4, begins);
+    beaten() {          // he has had enough: he walks off through the raft, and the sea covers him
+      at = 'fall'; sign.hide(); env.bar(null); if (G.open?.fight.locked === boss) G.open.fight.lock();          // nobody to lock on to any more
+      st.invuln = Math.max(st.invuln || 0, 14); for (const e of mine) if (live(e) && e !== boss) runsAway(e);
+      const [x, z] = RAFT.at, y = g(x, z), safe = [x + 10.5, z + 7]; light.to(LIGHT.sunrise, LIGHT.rise + 5); const begins = () => { const q = boss?.g.position, f = boss && rec(boss); if (q && at === 'fall' && !(f?.state === 'off' && Math.hypot(q.x - x, q.z - z) < 7.5)) return wait(.05, begins); if (at !== 'fall') return;          /* he comes into the picture, never out of the camera */
+        put(...safe); player.rotation.y = yawTo([P.x, P.z], [x, z]); kid.stand(P.x + 1.6, P.z + 1.2, yawTo([P.x, P.z], [x, z]));
+        shots([{ s: 2.5, from: [x + .6, y + 2.5, z + 12.4], to: [x - .2, y + 2.3, z + 10.4], at: [x + 1.8, y + 1.5, z + 1.6], atTo: [x - .2, y + 1.3, z - 1.2] }, { s: 5.0, from: [x + 5.4, y + 3.4, z + 9.5], to: [x + 4.6, y + 3.9, z + 8.2], at: [x - 1.2, y + 1.0, z - 5], atTo: [x - 4.2, y - .2, z - 19], blend: k => k > .86 ? soft((k - .86) / .14) : 0 }], skipped => { if (skipped) { raft.break(); gone(); } view(x - 3, z - 12, 10); }); }; wait(.4, begins);
     },
     down() { raft.break(); }, gone,
   };
   const runsAway = e => { const f = rec(e), p = e.g.position; if (f && f.state !== 'flee') { f.route = [p.x + 3, -70]; e.proof = () => ''; W().go(f, 'flee'); } };
+  // one of Minnow's rocks has landed: a small bump, never the last blow
+  function pebble(e, p) { const w = W(); w.sfx('blockNew|block', { pitch: 1.5, volume: .5 }); w.bits.spray('chip', p.x, p.y, p.z, 5, BIG_LOOK.stone, { speed: 2.6, up: 2.6, size: .13, life: .5 }); if (!live(e) || e.proof?.()) return; const d = Math.min(KID.rock.hurt[e === boss ? 1 : 0], Math.ceil(e.hp) - 1); if (d > 0) { e.hp -= d; w.I.num?.(String(d), e.g.position, ''); } }
+  const crack = new THREE.Vector3();
+  function rock(e) {          // whom she could throw at: whoever is at him. The big one: the crack on his back while it is open, or she would only hit stone
+    const f = live(e) && rec(e); if (!f || at === 'fall' || ['rock', 'rise', 'fold', 'folded', 'unfold', 'up', 'flee', 'reel', 'off'].includes(f.state)) return null; const q = e.g.position, his = e === boss, open = his && !!f.open;
+    return { far: Math.hypot(q.x - kid.her.root.position.x, q.z - kid.her.root.position.z), open, landed: p => pebble(e, p), aim: v => { if (e.dead || e.gone) return; if (open && boss) { const b = f.bones.chunk1 || f.bones.chunk2; if (b) { b.getWorldPosition(crack); return v.copy(crack); } } v.set(q.x, (e.def.tall || 1) * (his ? .7 : .6), q.z); } };
+  }
   function gone() { if (sunk) return; sunk = true; sfx('wave', { volume: .8 }); drop(boss); boss = null; at = 'after'; kid.go = [RAFT.at[0] + 3.6, RAFT.at[1] + 2.4]; game.xp?.(BIG.reward.xp); env.gold(BIG.reward.gold); light.to(LIGHT.sunrise, LIGHT.rise); wait(LIGHT.rise * .6, () => me.onEnd?.()); }
 
   // ---------- begin, lose, begin again ----------
@@ -73,7 +82,7 @@ export function createCrabFight({ env, land, H, lift, root, views, air, sea, foe
 
   const me = {
     onEnd: null, start, kid, light, raft, sign, big, get at() { return at; }, get boss() { return boss; }, get foes() { return mine.filter(live); }, get film() { return film; }, get wave() { return done; },
-    looks: () => looking, ready: () => raft.ready() && kid.ready(), waiting: () => !me.ready() || !foes.W.I, warm: () => [...bigWarm(foes.W), ...raft.warm()], put() { const p = begin === 'way' ? START.at : TOP.at; env.travelTo(...p); at = 'soon'; }, reset() { clear(); at = 'off'; },
+    looks: () => looking, ready: () => raft.ready() && kid.ready(), waiting: () => !me.ready() || !foes.W.I, warm: () => [...bigWarm(foes.W), ...raft.warm(), ...kid.arm.warm(), ...guide.warm()], put() { const p = begin === 'way' ? START.at : TOP.at; env.travelTo(...p); at = 'soon'; }, reset() { clear(); at = 'off'; },
     fall() { if (!['way', 'big', 'rise'].includes(at)) return false; st.hp = 1; lose(); return true; },
     *things() { if (at === 'after' && !film) yield { x: RAFT.at[0], z: RAFT.at[1], up: 1.6, far: 5.5, first: true, text: SIGNS.again, run() { stage.dark(1, .4); at = 'soon'; wait(.5, () => start('big')); } }; },
     frame(cam, dt) { light.frame(dt); },
@@ -92,12 +101,13 @@ export function createCrabFight({ env, land, H, lift, root, views, air, sea, foe
       if (at === 'ready' && from(...BIG.at) < 12.5 && !st.jump && !st.dead && mine.every(e => !live(e) || e === boss || from(e.g.position.x, e.g.position.z) > 14)) { if (rec(boss)) { wait(.5, () => at === 'ready2' && rises()); at = 'ready2'; } }
       if (at === 'big' && live(boss)) env.bar(boss, BIG.name, BIG.phases);
       // who is the nearest danger to her
-      let near = null, least = 12; for (const e of mine) if (live(e)) { const f = rec(e), q = e.g.position, d = from(q.x, q.z); if (f && !['rock', 'busy', 'flee', 'up'].includes(f.state) && d < (e === boss ? 26 : least)) { near = [q.x, q.z]; least = e === boss ? 0 : d; } }
-      kid.update(dt, { danger: near, big: at === 'big', marks: big.marks?.live || [] });
+      let near = null, least = 12, foe = null; for (const e of mine) if (live(e)) { const f = rec(e), q = e.g.position, d = from(q.x, q.z); if (f && !['rock', 'busy', 'flee', 'up'].includes(f.state) && d < (e === boss ? 26 : least)) { near = [q.x, q.z]; foe = e; least = e === boss ? 0 : d; } }
+      kid.update(dt, { danger: near, big: at === 'big', marks: big.marks?.live || [], rock: foe && !film ? rock(foe) : null });
       // the light that shows the way
       while (starAt < STAR.length && (from(...STAR[starAt]) < 5 || starAt < STAR.length - 1 && from(...STAR[starAt + 1]) < Math.hypot(STAR[starAt][0] - STAR[starAt + 1][0], STAR[starAt][1] - STAR[starAt + 1][1]))) starAt++;
       const q = at === 'way' && !film ? STAR[starAt] : null; star.show(q ? 'step' : null); if (q) star.update(dt, [q[0], lift.raise(...q) + 2.4 - LIGHTS.height, q[1]], Math.min(1, Math.max(0, (from(...q) - 3) / 3)), menuOpen(), 1, 1.6); else star.update(dt, [0, -50, 0], 0, true);
+      guide.update(dt, q, { fight: !!near }, env.camera || camera); sign.goal(at === 'way' ? 'go' : null);
     },
   };
-  void KID; globalThis.tfCrab = me; if (camp?.fire) camp.fire.level = 1; return me;
+  globalThis.tfCrab = me; if (camp?.fire) camp.fire.level = 1; return me;
 }

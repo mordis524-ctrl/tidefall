@@ -50,7 +50,7 @@ export function withTunnels(H, tunnels, more = null) {
   const inside = (p, g, who, foe) => { if (!p || p.room < 0) return false; if (g - p.floor < PORCH) return p.room >= SIDE; return !foe && !!who && who.h !== null && Math.abs(who.h - p.floor) < Math.abs(who.h - g); };
   function walk(x, z, who, from, foe) {
     const p = at(x, z), g = groundAt(x, z); if (!inside(p, g, who, foe)) { if (who?.under && who.h !== null && Math.hypot(x - who.x, z - who.z) < 3 && Math.abs(g - who.h) > .55 + 1.1 * (from ? Math.hypot(x - from.x, z - from.z) : .5)) return false; /* from the cave nobody steps up into the hill */ return H.walk(x, z, who && { ...who, bridge: null }, from, foe); }
-    if (p.room < SIDE) return false; const h = p.floor; if (!from) return true; const here = who.h ?? groundAt(from.x, from.z); return Math.abs(h - here) <= .55 + 1.1 * Math.hypot(x - from.x, z - from.z);
+    if (p.room < SIDE) return false; const h = p.floor; if (!from) return true; const here = who?.h ?? groundAt(from.x, from.z); return Math.abs(h - here) <= .55 + 1.1 * Math.hypot(x - from.x, z - from.z);
   }
   function push(p, r, who) {
     const a = at(p.x, p.z); if (!inside(a, groundAt(p.x, p.z), who)) return H.push(p, r, who); const want = Math.max(SIDE + .02, r + .12);

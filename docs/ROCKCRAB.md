@@ -1,5 +1,5 @@
 # The crab fight on Nolan's island (switch `rockCrab`, its own link only)
-**State, Jan 1, 2027: built, waits for the owner's test.** From the fire by the lighthouse down to the raft beach, before sunrise, with the big rock crab at its end. Only the fight: no talking, no rain, nothing saved. The place is the **raft beach**, no longer the cove, and Minnow doesn't fight or throw anything.
+**State, Jan 1, 2027, evening: played by the owner once ("felt okay"), changed after his notes (see "After his playtest").** From the fire by the lighthouse down to the raft beach, before sunrise, with the big rock crab at its end. Only the fight: no talking, no rain, nothing saved. The place is the **raft beach**, no longer the cove. Minnow throws a rock now and then, nobody goes for her.
 **In one sentence:** the boulder beside the raft stands up, and one only really hurts him in the crack on his back while his own claw holds him in the sand.
 
 **To play, the whole way:** https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&new=rockCrab&fps
@@ -14,7 +14,8 @@ When he is beaten: "Fight him again" at the raft.
 | How the small ones think | js/evershore/crabFight/crabs.js |
 | The big one: moves, openings, stones, his end | js/boss/rockCrab.js |
 | Signs that teach, with the player's own button | js/evershore/crabFight/signs.js, css/crabFight.css |
-| Minnow close behind him | js/evershore/crabFight/kid.js |
+| Minnow close behind him, and her rocks | js/evershore/crabFight/kid.js (when), throw.js (her arm, the stone) |
+| The butterfly that shows the way | js/evershore/crabFight/guide.js, numbers `GUIDE` |
 | The hour, from dark to sunrise | js/evershore/crabFight/light.js |
 | The raft, whole and broken | js/evershore/crabFight/raft.js |
 | His warnings: slabs that break open, orange light in the cracks | `rock` in js/data/bossSigns.js, art 5 in js/fx/bossSigns.js |
@@ -27,7 +28,28 @@ When he is beaten: "Fight him again" at the raft.
 - **Small ones:** three sizes of Halfstorm's beach crab, 17 on the way in six groups, 6 on the beach pulling at the raft. Claw up (a light grows, a white flash), slam, stuck for a moment. **The very first blow takes 1.9 s, and the sign "Dodge" stays until the player has dodged once.** No red shapes, as for every ordinary creature.
 - **Big one, 3,000 health:** blows from the front do 35%. **Slam:** stuck for 2.5 s, run around him, the crack takes 1.7 times (2.0, 2.4 in later phases). **Snap:** quick, small. **Rush:** sideways to his own right; if he hits nobody he is dizzy for 2.7 s, every side open. **Rock:** nothing hurts him, then he bursts open (ring of 5.3 m, a jump clears it) and is dizzy. At two thirds and one third a stone breaks off; from then on two rushes may follow each other.
 - His blows take a share of the hero's full life (12 to 20%), so he is as easy at any level. Lost to him: again at the top of the beach, without the film. Lost on the way: again at the last group. One potion lies there before he wakes.
-- **His end:** he staggers to the raft, sits down on it, it breaks in two, the other crabs run into the water, the tide takes him, the sun comes up.
+- **His end:** he has had enough, sways, walks off sideways right through the raft (it breaks in two) and down into the sea until the water covers him. The other crabs run into the water, the sun comes up. Numbers: `BIG.leave`.
+
+## After his second playtest (Jan 1, 2027, 6:04 pm): to do, causes found, nothing changed yet
+His words: "you have blue flying over to the spot you're supposed to go and showing it off, which is great. But then there's another blue hanging out behind you still, so you see two butterflies." / "The crabs still shake, like when they're coming towards you ... they still shake weirdly ... this is something I know is somewhat low quality. People see this and hate it already." / "you can click the raft to fight the crab again. That shouldn't be there."
+| What | Cause | Where |
+|---|---|---|
+| Two butterflies | The guide is one. The other is most likely the old secret butterfly: a 1 in 6 chance in every fight zone, and it came up 8 m from his start with `&butterfly`. Day one's Blue (`day:blue`, flies beside him) was not in the scene by the crab link, but must never be there together with the guide either | js/secrets/blueButterfly.js, made in js/game/bagScreen.js; js/evershore/dayOne/blue.js; js/evershore/crabFight/guide.js |
+| Crabs shake on the way to him | Not their places (mended at 5:28 pm) but their bodies. `w = t * beat * (.6 + .5 * run)` in `pose`: whenever the speed changes a little, the whole clock since the start is multiplied by another number, so roll and bob jump. Measured: up to 12 degrees in one frame, 36 jumps in 464 frames, and it gets worse the longer one plays. The phase has to be added up frame by frame. **Every creature that uses this body has it, in every land** | js/land/foes/valeBodies.js, `pose` |
+| "Fight him again" at the raft | Was only for testing. Out. `&crab=big` stays for tests | `*things()` in js/evershore/crabFight/index.js, `SIGNS.again` in js/data/rockCrab.js |
+**Check afterwards:** the tilt of the body from frame to frame, early and after ten minutes, for crabs and for the other animals of Halfstorm, never only the places. One butterfly in 20 starts.
+
+## After his playtest (Jan 1, 2027, 4:42 pm)
+| He said | Done | Where |
+|---|---|---|
+| The crabs "start shaking really bad", "like they don't know what to do" | Two causes, both in the shared rules for crowds. They walked toward him while another rule pushed them back: 20 jerks a second for each crab, now 0. And only two may strike at once, but crabs that couldn't get near him kept those turns: in one place 0 attacks in 20 seconds, now 14 | `room()` in js/openCamera/fight.js, `SPREAD` in js/data/openCombat.js |
+| Minnow should throw rocks every so often | Every 6 to 8 seconds, 3 health from a small one, 8 from the big one, never the last blow. She aims at the crack when it is open | `KID.rock` |
+| Show better where to go | The blue butterfly flies ahead and waits. "Get down to the raft" stays small at the top | `GUIDE`, `sign.goal` |
+| The big blue square of the lock on looks bad | A blue arrow over the head, in the whole game (`lockArrow`, before: `&old=lockArrow`) | js/screens/lockArrow.js, `ARROW` in js/data/newScreens.js |
+| Say that one can dodge through attacks | "Dodge right through his claw. Nothing can hit you while you dodge." | `SIGNS.dodge` |
+| He shouldn't die and slide into the sea, he should walk off and smash the raft | So it is | `ending()` in js/boss/rockCrab.js |
+**Left alone:** the big one's moves and numbers ("felt okay"). **Found on the way:** the game stopped with an error when Minnow walked into a cave mouth (js/land/tunnels.js), mended.
+**Whoever builds day two:** the butterfly is in it now, as a guide only. If the story has it somewhere else that day, `guide.update(dt, null)` sends it away.
 
 ## Checked by script
 The whole way down to the end (a bot that dodges every second blow: 157 s, never under 78% life), losing on the way and to him, all moves and phases from behind the hero, both films, "Fight him again". **Built too late: 0,** and 245 programs before and after the whole fight. Day one (`threeDays`), the island without the switch and Halfstorm load as before.
@@ -52,6 +74,6 @@ The whole way down to the end (a bot that dodges every second blow: 157 s, never
 | rushWind, rush, rushEnd | .95, .46 (loop), 1.5 | sideways to **his own right**, the big claw first. 7.2 m a second. rushEnd = he sways, short opening |
 | fold, folded, unfold | .75, 2.4 (loop), .9 | he is a rock and hits bounce off. Hard from .5, open again at .45 of unfold |
 | hurt, crack | .5, 2.4 | crack = a stone breaks off, at .12 |
-| fall | 3.4 | the end, he sits down in the sand at 1.35. Then the tide drags him out (the game moves him) |
+| fall (not used any more) | 3.4 | the end, he sits down in the sand at 1.35. Then the tide drags him out (the game moves him) |
 
 **He goes down into the ground** in fold, folded, rise and slam. The sand must hide it, so he only folds on flat ground, with a burst of sand.

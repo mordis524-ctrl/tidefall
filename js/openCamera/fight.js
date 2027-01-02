@@ -2,6 +2,7 @@
 // Every hero of a later co-op keeps his own combo; what a hit does to an enemy goes through damageEnemy like every hit of the game.
 import { NEW } from '../data/newLooks.js';
 import { createLockFrame } from '../screens/lockFrame.js';          // SCREENS
+import { createLockArrow } from '../screens/lockArrow.js';          // LOCKARROW
 import * as THREE from 'three';
 import { AIM, BEHIND, DASHFEEL as DF, DASHHIT, DODGE, LAND, MOVE, PACE, SPREAD, SWINGS } from '../data/openCombat.js';
 import { MARK } from '../data/controller.js';
@@ -10,7 +11,7 @@ import { moveDir } from '../controls/moveKeys.js';
 import { createCombo } from './combo.js';
 import { FISTS } from '../data/tessSword.js';          // TESSSWORD
 
-const DEG = 180 / Math.PI, QUIET = new Set(['walk', 'idle', 'bald', 'grow', 'stuck', 'tangled', 'spent', 'back', 'rise']), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), turnTo = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
+const NONE = { x: 0, z: 0 }, DEG = 180 / Math.PI, QUIET = new Set(['walk', 'idle', 'bald', 'grow', 'stuck', 'tangled', 'spent', 'back', 'rise', 'rock', 'busy', 'flee']), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), turnTo = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
 export function createFight(O) {
   const { G, st, game, P, player, enemies } = O, { damageEnemy, marks, visuals, sfx, burst, looks, folk, stepHero, feelHit, spinHits } = game, combo = createCombo(), front = new THREE.Vector3(), to = new THREE.Vector3(), color = new THREE.Color();
   let rush = null, fresh = false;          // DASHHIT: on his way to somebody · DASHFEEL fresh = the blow that comes out of a dash
@@ -94,17 +95,22 @@ export function createFight(O) {
   // light, sound and the controller. The stop itself is not in here: visuals.impact would hold the whole picture and let it jump afterward, which looks like a stutter
   function feel(S, p, hard) { if (!p) return; const k = S.big || hard ? 1 : S.feel === 'medium' ? .6 : .35; visuals.impact({ paint: { glow: '#bfe9ff', intensity: 1 }, hold: 0, punch: 0, light: 14 + 30 * k, flash: 0, shake: S.big ? .10 : .02, shakeDuration: S.big ? .2 : .08, rank: S.big ? 3 : 1 }, new THREE.Vector3(p.x, P.y, p.z)); sfx('hitHeavy', S.big ? {} : hard ? { volume: .62, pitch: 1.1 } : { volume: .30, pitch: 1.28 + Math.random() * .12 }); if (O.hands.pad) G.pad?.rumble(hard ? DF.hit.rumble : S.big ? { strong: .5, weak: .4, ms: 110 } : { strong: .12, weak: .3, ms: 45 }); }
 
-  // room to see: enemies who only walk about don't stand inside each other or inside him. Whoever is in the middle of a blow stays where he aimed from
+  // room to see: enemies who only walk about don't stand inside each other or inside him. Whoever is in the middle of a blow stays where he aimed from.
+  // The push and his own walk must never pull at each other (that shook whole crowds, the owner, Jan 1, 2027): the push grows and fades softly, and `e.queued` (js/land/foes/foes.js, to) = somebody
+  // stands in his way or he is as near as he may come, so he stands and waits
   function room(dt) {
-    const L = O.foes(9).filter(e => !e.calm && !e.lab && !e.def?.boss && !e.valeThink), at2 = new Map(), move = (e, x, z) => { const q = at2.get(e) || { x: 0, z: 0 }; q.x += x; q.z += z; at2.set(e, q); }, free = e => { const f = O.vale.foes?.live?.get(e); return !f || f.state === 'walk' || f.state === 'bald' || e.stun > 0; };
-    for (let i = 0; i < L.length; i++) { const a = L[i], A = at(a), dh = far(a), hold = SPREAD.hero + size(a); if (dh < hold && !O.jump.air) { const u = dh > .05 ? (A.x - P.x) / dh : 1, w = dh > .05 ? (A.z - P.z) / dh : 0, k = Math.min(hold - dh, SPREAD.speed * 2 * dt); move(a, u * k, w * k); }
-      for (let j = i + 1; j < L.length; j++) { const b = L[j], B = at(b), dx = A.x - B.x, dz = A.z - B.z, d = Math.hypot(dx, dz) || .01, want = (size(a) + size(b)) * SPREAD.apart; if (d < want) { const k = Math.min((want - d) / 2, SPREAD.speed * dt); if (free(a)) move(a, dx / d * k, dz / d * k); if (free(b)) move(b, -dx / d * k, -dz / d * k); } } }
+    const L = O.foes(9).filter(e => !e.calm && !e.lab && !e.def?.boss && !e.valeThink), at2 = new Map(), move = (e, x, z) => { const q = at2.get(e) || { x: 0, z: 0 }; q.x += x; q.z += z; at2.set(e, q); }, free = e => { const f = O.vale.foes?.live?.get(e); return !f || f.state === 'walk' || f.state === 'bald' || e.stun > 0; }, more = Math.min(1, dt * SPREAD.soft), line = new Set();
+    for (let i = 0; i < L.length; i++) { const a = L[i], A = at(a), dh = far(a), hold = SPREAD.hero + size(a), loose = a.queued ? SPREAD.leave : 1; if (dh < hold && !O.jump.air) { const u = dh > .05 ? (A.x - P.x) / dh : 1, w = dh > .05 ? (A.z - P.z) / dh : 0, k = Math.min(hold - dh, SPREAD.speed * 2 * dt); move(a, u * k, w * k); } if (dh < hold * loose) line.add(a);
+      for (let j = i + 1; j < L.length; j++) { const b = L[j], B = at(b), dx = A.x - B.x, dz = A.z - B.z, d = Math.hypot(dx, dz) || .01, want = (size(a) + size(b)) * SPREAD.apart; if (d < want * SPREAD.give) { const k = Math.min((want * SPREAD.give - d) / 2, SPREAD.speed * dt); if (free(a)) move(a, dx / d * k, dz / d * k); if (free(b)) move(b, -dx / d * k, -dz / d * k); }
+        // the one farther away waits behind the nearer one
+        const db = far(b), back = dh > db ? a : b, D = Math.max(dh, db), F = back === a ? B : A, H = at(back), ahead = ((F.x - H.x) * (P.x - H.x) + (F.z - H.z) * (P.z - H.z)) / (d * (D || 1)); if (ahead > SPREAD.ahead && d < want * (back.queued ? SPREAD.leave : 1)) line.add(back); } }
     // nobody waits between the camera and him: whoever only walks about goes around to a side
     { const c = O.rig.out, ex = c.x - P.x, ez = c.z - P.z, l = Math.hypot(ex, ez); if (l > 1.5) for (const a of L) { if (!free(a)) continue; const x = at(a).x - P.x, z = at(a).z - P.z, t = (x * ex + z * ez) / l, s = (x * ez - z * ex) / l, want = SPREAD.lens + size(a); if (t > .2 && t < l + 1.5 && Math.abs(s) < want) { const k = Math.min(want - Math.abs(s), SPREAD.speed * 1.4 * dt) * (s < 0 ? -1 : 1) / l; move(a, ez * k, -ex * k); } } }
-    // taking turns: two may strike at once, whoever else wants to waits for a moment. So every warning on the ground can be read
-    let busy = 0; const eager = []; for (const [e, f] of O.vale.foes?.live || []) { if (e.dead || e.calm || far(e) > 14) continue; if (!QUIET.has(f.state)) busy++; else if (f.state === 'walk' && (f.cd ?? 0) < SPREAD.wait) eager.push(f); }
-    eager.sort((a, b) => (a.cd ?? 0) - (b.cd ?? 0)); for (let i = Math.max(0, SPREAD.turns - busy); i < eager.length; i++) eager[i].cd = SPREAD.wait;
-    for (const [e, q] of at2) { const p = at(e), n = { x: p.x + q.x, z: p.z + q.z }; game.collide(n, .35 * (e.def?.size || 1)); if (game.walkable(n.x, n.z, p.x, p.z, 1)) { p.x = n.x; p.z = n.z; } }
+    // taking turns: two may strike at once, whoever else wants to waits for a moment. So every warning on the ground can be read. Whoever has his turn and can't use it (somebody stands in his way) gives it to the next one
+    let busy = 0; const eager = []; for (const [e, f] of O.vale.foes?.live || []) { if (e.dead || e.calm || far(e) > 14) continue; if (!QUIET.has(f.state)) busy++; else if (f.state === 'walk' && (f.cd ?? 0) < SPREAD.wait) { f.skip = Math.max(0, (f.skip || 0) - dt); if ((f.cd ?? 0) >= 0) f.idle = 0; else if ((f.idle = (f.idle || 0) + dt) > SPREAD.use) { f.idle = 0; f.skip = SPREAD.skip; } eager.push(f); } else f.idle = 0; }
+    eager.sort((a, b) => (a.skip > 0) - (b.skip > 0) || (a.cd ?? 0) - (b.cd ?? 0)); for (let i = Math.max(0, SPREAD.turns - busy); i < eager.length; i++) eager[i].cd = SPREAD.wait;
+    for (const e of L) { const q = at2.get(e) || NONE, v = e.pushed ??= { x: 0, z: 0 }, p = at(e); e.queued = line.has(e); if (!free(e)) { v.x = v.z = 0; if (!at2.has(e)) continue; v.x = q.x / dt; v.z = q.z / dt; } else { v.x += (q.x / dt - v.x) * more; v.z += (q.z / dt - v.z) * more; } if (Math.hypot(v.x, v.z) < .06) continue;
+      const n = { x: p.x + v.x * dt, z: p.z + v.z * dt }; game.collide(n, .35 * (e.def?.size || 1)); if (game.walkable(n.x, n.z, p.x, p.z, 1)) { p.x = n.x; p.z = n.z; } else v.x = v.z = 0; }
   }
   const me = {
     combo, get locked() { return lock; }, get target() { return mine; }, get aiming() { return left > 0 && aim !== null && !(gone > 1 && moveDir()) || !!lock && O.playing && !moveDir(); }, get late() { return late; }, get rushing() { return !!rush; },
@@ -144,8 +150,8 @@ export function createFight(O) {
   for (let i = 0; i < 4; i++) { const m = new THREE.Mesh(arc, mat); m.rotation.y = i * Math.PI / 2; m.renderOrder = 2; m.userData.painted = true; ring.add(m); } ring.userData.keep = ring.userData.company = true; ring.position.set(0, -60, 0); ring.userData.ui = true;/* PHOTO */ O.scene.add(ring);
   // and a golden pointer over his head: seen from everywhere, always about the same size on the screen
   const point = new THREE.Mesh(new THREE.OctahedronGeometry(.2, 0).scale(.8, 1.5, .8), new THREE.MeshBasicMaterial({ color: '#ffd23e', transparent: true, depthTest: false, depthWrite: false, toneMapped: false })), rim = new THREE.Mesh(point.geometry, new THREE.MeshBasicMaterial({ color: '#1c1030', transparent: true, depthTest: false, depthWrite: false, toneMapped: false, side: THREE.BackSide })); rim.scale.setScalar(1.35); point.renderOrder = 951; rim.renderOrder = 950; const over = new THREE.Group(); over.add(rim, point); over.position.y = -60; over.userData.company = over.userData.ui = true; O.scene.add(over);
-  const frame = NEW.newScreens ? createLockFrame(O.scene) : null;          // SCREENS: four corners around him instead, bosses too
+  const frame = NEW.lockArrow ? createLockArrow(O.scene) : NEW.newScreens ? createLockFrame(O.scene) : null;          // LOCKARROW: a blue arrow over his head, bosses too. Before, SCREENS: four corners around him
   function pointer() { if (frame) { frame.step(lock, O.dt, O.eye); over.position.y = -60; return; } if (!lock || lock.def?.boss/* it would sit right in his face, and he has a bar of his own */) { over.position.y = -60; return; } const p = at(lock), high = lock.barTop ??= Math.max(1.2, lock.fg?.position.y || 2.2), d = Math.hypot(p.x - O.eye.position.x, p.z - O.eye.position.z); over.position.set(p.x, high + .45 + .10 * Math.sin(G.t * 4), p.z); over.rotation.y += O.dt * 2.4; over.scale.setScalar(Math.max(.8, Math.min(2, d / 8))); }
-  function draw() { show(O.dt); pointer(); mat.opacity += ((lock ? .95 : 0) - mat.opacity) * .25; if (!lock) { if (mat.opacity < .02) ring.position.y = -60; return; } const p = at(lock); ring.position.set(p.x, .09, p.z); ring.scale.setScalar(Math.max(.8, (lock.def?.size || 1) * .8)); ring.rotation.y += O.dt * MARK.turn * 2; }
+  function draw() { show(O.dt); pointer(); mat.opacity += ((lock ? .95 : 0) - mat.opacity) * .25; if (!lock) { if (mat.opacity < .02) ring.position.y = -60; return; } if (NEW.lockArrow) { ring.position.y = -60; return; }/* sea green on the ground means: safe here */ const p = at(lock); ring.position.set(p.x, .09, p.z); ring.scale.setScalar(Math.max(.8, (lock.def?.size || 1) * .8)); ring.rotation.y += O.dt * MARK.turn * 2; }
   return me;
 }

@@ -3,17 +3,18 @@
 //   const hands = handsOf(body); hands.Left.apply(handPose('relaxed'));   every frame, after the animation
 import * as THREE from 'three';
 import { TIP } from '../data/handPoses.js';
+import { usualName } from '../data/boneNames.js';          // heroes and villagers name their bones differently
 
 const FOUR = ['Index', 'Middle', 'Ring', 'Pinky'], RAD = Math.PI / 180, V = (...a) => new THREE.Vector3(...a), Q = () => new THREE.Quaternion();
 const NEXT = { Index: 1, Middle: 0, Ring: -1, Pinky: -2 };          // places from the middle finger: how often `spread` counts
 const sub = (a, b) => a.clone().sub(b), cross = (a, b) => V().crossVectors(a, b).normalize();
 
 export function handsOf(root) {
-  let skin = null; root.traverse(o => { if (!skin && o.isSkinnedMesh && o.skeleton.bones.some(b => /HandIndex3$/.test(b.name))) skin = o; }); if (!skin) return null;
+  let skin = null; root.traverse(o => { if (!skin && o.isSkinnedMesh && o.skeleton.bones.some(b => /HandIndex3$/.test(usualName(b.name)))) skin = o; }); if (!skin) return null;
   const Left = handOf(skin, 'Left'), Right = handOf(skin, 'Right'); return Left && Right ? { Left, Right } : null;
 }
 function handOf(skin, side) {
-  const { bones, boneInverses } = skin.skeleton, H = side + 'Hand', num = {}; bones.forEach((b, i) => { num[b.name.replace(/^mixamorig:?/, '')] = i; }); if ([...FOUR, 'Thumb'].some(f => [1, 2, 3].some(j => num[H + f + j] === undefined))) return null;
+  const { bones, boneInverses } = skin.skeleton, H = side + 'Hand', num = {}; bones.forEach((b, i) => { num[usualName(b.name)] = i; }); if ([...FOUR, 'Thumb'].some(f => [1, 2, 3].some(j => num[H + f + j] === undefined))) return null;
   const P = {}, R = {}, m = new THREE.Matrix4();          // where every bone is at rest, and how it is turned: from the skin itself, so it doesn't matter what the body is doing now
   for (const n in num) { m.copy(boneInverses[num[n]]).invert(); m.decompose(P[n] = V(), R[n] = Q(), V()); }
   const along = sub(P[H + 'Middle1'], P[H]).normalize(), across = sub(P[H + 'Index1'], P[H + 'Pinky1']).normalize(), palm = cross(along, across); if (side === 'Right') palm.negate();
@@ -36,7 +37,7 @@ function handOf(skin, side) {
     add('Thumb', j, { hinge: local(n, cross(d, fold)), own: 0, side: j === 1 ? local(n, up) : null });
   }
   const a = Q(), b = Q();
-  return { side, hand: bones[num[H]], apply(pose) {
+  return { side, hand: bones[num[H]], joints: joints.map(J => J.b), apply(pose) {
     for (const J of joints) {
       const t = J.f === 'Thumb' ? pose.Thumb[J.j - 1] : J.j === 3 ? pose[J.f][1] * TIP : pose[J.f][J.j - 1]; J.b.quaternion.copy(J.rest);
       if (J.side) J.b.quaternion.multiply(b.setFromAxisAngle(J.side, J.f === 'Thumb' ? -pose.across * RAD : NEXT[J.f] * pose.spread * RAD - J.yaw));

@@ -1,7 +1,7 @@
 // THE BIG ROCK CRAB (switch `rockCrab`, docs/ROCKCRAB.md): the boulder beside the raft. His brain, his warnings and what flies off him. Numbers, colors: js/data/rockCrab.js. Body: js/land/foes/valeBodies.js.
 // In one sentence: the boulder one has walked past for days, and one only really hurts him in the crack on his back, while his own claw holds him in the sand.
 //   rock   he sleeps · rise   he stands up · wait, go   · slam   claw down, stuck · snap   small claw, quick · rushWind, rush, rushEnd   sideways to his own right · dizzy   the rush met nobody, or he burst open
-//   fold, folded, unfold   a rock: blows bounce off, then he bursts open · crack   a stone breaks off · roar · home, fall, lie, drag   the end, on the raft
+//   fold, folded, unfold   a rock: blows bounce off, then he bursts open · crack   a stone breaks off · roar · reel, off   the end: he walks away through the raft
 // He is a creature of js/land/foes/foes.js like the small ones, so aiming, lock on and hits find him by themselves. `valeThink` marks him as a giant for the rest of the game.
 // The director (js/evershore/crabFight/index.js) listens: big.on = { stuck(), folded(), phase(n), beaten(), down(), gone() }
 import * as THREE from 'three';
@@ -104,12 +104,18 @@ const think = (f, P, dt, T, d, W) => {
   }
   return false;
 };
-// the end: he goes where the director wants him to sit down, whatever stands there. tick moves him, after the game has worked out where he may stand
+// the end: he has had enough, and walks off sideways, left side first and his eyes on the hero, through the raft and into the sea. tick moves him, after the game has worked out where he may stand
 function ending(f, dt, W) {
-  const p = f.e.g.position, F = N.fall, [x, z] = F.at; if (!f.path) return;
-  if (f.state === 'home') { const dx = x - f.path[0], dz = z - f.path[1], d = Math.hypot(dx, dz), s = Math.min(d, F.speed * (.55 + .45 * Math.abs(S(f.t * 5))) * dt); if (d > .05) { f.path[0] += dx / d * s; f.path[1] += dz / d * s; } f.face = W.turn(f.face, d > 2.2 ? Math.atan2(dx, dz) : F.face, dt * 4.5); f.B.man.rotation.z += .09 * S(f.t * 7); if ((f.puff = (f.puff || 0) - dt) < 0) { f.puff = .12; W.bits.spray('dust', p.x, .2, p.z, 3, L.sand, { speed: 2, up: 1.2, size: .9, life: .6, pull: .6, spread: 1.8 }); W.shake(.12); } if (d < .1 && Math.abs(off(f.face, F.face)) < .1 || f.t > F.most) { f.path = [x, z]; f.face = F.face; W.go(f, 'fall'); W.sfx('crabHurt|slam'); } }
-  else if (f.state === 'fall') { if (!f.did && f.t >= F.down) { f.did = true; W.sfx('clubSlam|slam'); W.sfx('crabThud|slam'); W.shake(1); W.shocks.add(x, z, 1.5, 8, .7, L.marks.edge, .7); W.bits.spray('dust', x, .4, z, 24, L.sand, { speed: 7, up: 3, size: 1.4, life: 1, pull: .8, spread: 2.4 }); W.bits.spray('chip', x, .6, z, 34, L.wood, { speed: 7, up: 8, size: .34, life: 1.6, spread: 2.4 }); big.on.down?.(); } if (f.t > F.long) W.go(f, 'lie'); }
-  else if (f.state === 'lie' && f.t > F.lie) { const k = soft((f.t - F.lie) / F.drag); f.path = [x + (F.to[0] - x) * k, z + (F.to[1] - z) * k]; f.low = k * 1.6; if (!f.wave) { f.wave = true; W.sfx('seaPull'); } if ((f.puff = (f.puff || 0) - dt) < 0 && k > .1 && k < .8) { f.puff = .07; W.bits.spray('dust', p.x, .5, p.z + 1.5, 4, L.water, { speed: 2.6, up: 2.6, size: 1, life: .7, pull: 3, spread: 2.6 }); } if (k >= 1 && !f.left) { f.left = true; big.on.gone?.(); } }
+  const p = f.e.g.position, E = N.leave; if (!f.path) return;
+  if (f.state === 'reel') { if ((f.puff = (f.puff || 0) - dt) < 0) { f.puff = .2; W.bits.spray('dust', p.x, .2, p.z, 3, L.sand, { speed: 1.6, up: 1, size: .8, life: .6, pull: .6, spread: 1.8 }); } if (f.t > E.reel) { const [rx, rz] = E.way[1]; f.leg = Math.hypot(rx - f.path[0], rz - f.path[1]) < E.from ? 1 : 0; f.broke = 0; W.go(f, 'off'); } }
+  else if (f.state === 'off') {
+    const [x, z] = E.way[f.leg], [rx, rz] = E.way[1], dx = x - f.path[0], dz = z - f.path[1], d = Math.hypot(dx, dz), want = Math.atan2(dx, dz), last = f.leg === E.way.length - 1, wet = f.path[1] < -60; f.way = f.face + PI / 2;
+    f.face = W.turn(f.face, want - PI / 2, dt * E.turn); const s = (wet ? E.wet : E.speed) * Math.min(1, .25 + f.t * 1.6) * Math.max(.12, C(off(f.way, want))) * dt; f.path[0] += S(f.way) * s; f.path[1] += C(f.way) * s; if (!last && d < 1.1) f.leg++;
+    const near = Math.hypot(rx - f.path[0], rz - f.path[1]); if (f.broke < 2 && near < E.hits[f.broke]) { f.broke++; W.sfx('clubSlam|slam', { pitch: f.broke > 1 ? .8 : 1 }); W.sfx('crabThud|slam'); W.shake(f.broke > 1 ? .9 : .7); W.bits.spray('chip', rx, .7, rz, f.broke > 1 ? 30 : 24, L.wood, { speed: 7, up: 8, size: .34, life: 1.6, spread: 2.2 }); W.bits.spray('dust', rx, .4, rz, 14, L.sand, { speed: 6, up: 2.4, size: 1.2, life: .9, pull: .8, spread: 2.2 }); if (f.broke === 1) big.on.down?.(); }
+    const down = clamp((E.deep[0] - f.path[1]) / (E.deep[0] - E.gone)); f.low = down * E.deep[1] - E.climb * soft(1 - near / 3.4); f.B.man.rotation.z += .05 * S(f.t * 9);
+    if (f.path[1] < -61.5 && !f.wave) { f.wave = true; W.sfx('seaPull'); } if ((f.puff = (f.puff || 0) - dt) < 0) { f.puff = wet ? .06 : .09; if (!wet) { W.bits.spray('dust', p.x, .2, p.z, 3, L.sand, { speed: 2.4, up: 1.5, size: 1, life: .6, pull: .6, spread: 2 }); W.shake(.1); } else if (f.path[1] < -61.5 && down < .9) W.bits.spray('dust', p.x + S(f.way) * 1.6, Math.max(.3, 3.4 - 2.6 * (1 - down)) * .5, p.z + C(f.way) * 1.6, 4, L.water, { speed: 2.8, up: 2.8, size: 1, life: .7, pull: 3, spread: 2.4 }); }
+    if ((f.step = (f.step || 0) - dt) < 0 && !wet) { f.step = .24; W.sfx('crabScrape|cardTick', { volume: .35 }); } if (f.path[1] < E.gone && !f.left) { f.left = true; big.on.gone?.(); }
+  }
   p.x = f.path[0]; p.z = f.path[1]; f.e.g.rotation.y = f.face;
 }
 export const BIG_BRAIN = {
@@ -136,8 +142,8 @@ export const BIG_BRAIN = {
     rush(f, a, W) { f.did = false; f.gone2 = 0; f.hit = null; W.sfx('crabRoll|boss'); }, rushEnd(f) { f.long = N.rush.end; }, dizzy(f, a) { f.hit = null; f.long = a.s || 2; f.did = false; },
     fold(f, a, W) { f.did = false; f.hit = null; f.long = N.fold.in; W.sfx('crabTuck|block'); const p = f.e.g.position; W.bits.spray('dust', p.x, .2, p.z, 18, L.sand, { speed: 4.5, up: 1.6, size: 1.1, life: .8, pull: .6, spread: 2.4 }); big.on.folded?.(); },
     folded(f) { f.long = N.fold.hold; }, unfold(f) { f.did = false; f.long = N.fold.out; }, crack(f) { f.did = false; f.hit = null; f.long = N.crack; }, roar(f) { f.did = false; f.long = N.roar; },
-    home(f) { f.long = N.fall.most; f.hit = null; }, fall(f) { f.did = false; f.long = N.fall.long; }, lie(f) { f.long = 9; },
+reel(f) { f.long = 9; f.hit = null; }, off(f) { f.long = 99; },
   },
-  // his last blow: nobody dies here, he staggers to the raft
-  beat(f, W) { if (f.over) return; f.over = true; f.open = 0; big.marks.clear(); const p = f.e.g.position; f.path = [p.x, p.z]; f.e.hp = 1; while (f.stones < 2) breakOff(f, W); W.go(f, 'home'); big.on.beaten?.(); },
+  // his last blow: nobody dies here, he has had enough and leaves
+  beat(f, W) { if (f.over) return; f.over = true; f.open = 0; big.marks.clear(); const p = f.e.g.position; f.path = [p.x, p.z]; f.e.hp = 1; while (f.stones < 2) breakOff(f, W); W.sfx('crabHurt|slam'); W.go(f, 'reel'); big.on.beaten?.(); },
 };

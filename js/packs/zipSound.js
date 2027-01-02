@@ -1,4 +1,4 @@
-// The noise of a zipper, made in code, nothing to load. zip('open' | 'shut', seconds, loud 0 .. 1)
+// The noise of a zipper, made in code, nothing to load. zip('open' | 'shut', seconds, loud 0 .. 1, deep = 1 or less for a bigger, lower zipper)
 // Every tooth is a tiny hard click, so the noise gets higher the faster the slider runs. It goes out through the game's one mixer (js/audio.js): the Volume slider counts for it.
 import { audioContext, softOut } from '../audio.js';
 export const pullEase = x => x * x * (3 - 2 * x);          // the slider starts slow, runs, and stops slow, also in js/packs/buttonHouses.js
@@ -15,7 +15,7 @@ export function zipSamples(way, seconds, rate) {
   const end = Math.floor((was + .012) * rate), body = open ? 420 : 260; for (let i = 0; i < .12 * rate && end + i < n; i++) { const s = i / rate; d[end + i] += Math.sin(6.283 * body * s) * .34 * Math.exp(-s * 45) + (r() * 2 - 1) * .22 * Math.exp(-s * 240); }          // the slider hits its stop
   let top = 0; for (const v of d) top = Math.max(top, Math.abs(v)); for (let i = 0; i < n; i++) d[i] *= .8 / top; return d;
 }
-export function zip(way, seconds, loud = 1) {
-  const c = audioContext(), to = softOut(); if (!c || !to || loud < .02) return; const key = way + seconds; let b = made.get(key); if (!b) { const s = zipSamples(way, seconds, c.sampleRate); b = c.createBuffer(1, s.length, c.sampleRate); b.copyToChannel(s, 0); made.set(key, b); }
-  const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; s.playbackRate.value = 1; g.gain.value = .55 * loud; s.connect(g); g.connect(to); s.start();
+export function zip(way, seconds, loud = 1, deep = 1) {
+  const c = audioContext(), to = softOut(); if (!c || !to || loud < .02) return; seconds = +(seconds * deep).toFixed(2); const key = way + seconds; let b = made.get(key); if (!b) { const s = zipSamples(way, seconds, c.sampleRate); b = c.createBuffer(1, s.length, c.sampleRate); b.copyToChannel(s, 0); made.set(key, b); }
+  const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; s.playbackRate.value = deep; g.gain.value = .55 * loud; s.connect(g); g.connect(to); s.start();
 }

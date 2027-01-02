@@ -28,7 +28,7 @@ export const CRAB_BODIES = {
   // the big one. [clip, from, to] = the clip follows the clock of the state (share of its length) · [clip, speed] = it runs by itself
   rockCrab: { file: R, have: true, tall: 3.6, paint: { rim: '#9fd6ff', edge: .30, lift: 1.12 }, moves: {
     rock: ['rise', 0, .0001], rise: ['rise', 0, 1], wait: ['idle', 1], go: ['walk', 1.45], turn: ['walk', 1.2], roar: ['roar', 0, 1], slam: ['slam', 0, 1], snap: ['snap', 0, 1], rushWind: ['rushWind', 0, 1], rush: ['rush', 1.25], rushEnd: ['rushEnd', 0, 1], dizzy: ['stunned', 1],
-    fold: ['fold', 0, 1], folded: ['folded', 1], unfold: ['unfold', 0, 1], crack: ['crack', 0, 1], home: ['walk', 2.2], fall: ['fall', 0, 1], lie: ['fall', .999, 1] } },
+    fold: ['fold', 0, 1], folded: ['folded', 1], unfold: ['unfold', 0, 1], crack: ['crack', 0, 1], reel: ['stunned', 1.25], off: ['rush', -.62] } },
 };
 // what the bodies say before a blow (js/land/foes/tells.js; the words are those of js/data/blows.js)
 export const CRAB_WIND = { hillCrab: { lift: { back: 12, pull: .22, low: .06, swell: .10, up: 1.0 } }, sandCrab: { lift: { back: 9, pull: .22, low: .05, swell: .08, up: 1.0 } }, clawCrab2: { lift: { back: 6, pull: .2, low: .04, swell: .05, up: 1.0 } } };
@@ -52,7 +52,9 @@ export const BIG = {
   crack: 2.4, roar: 1.7, rise: 4.6, roarAt: 3.3,
   turns: [['slam', 'snap', 'slam', 'rush', 'slam', 'fold'], ['rush', 'slam', 'fold', 'snap', 'rush', 'rush', 'slam'], ['slam', 'snap', 'rush', 'rush', 'fold', 'slam', 'rush']],
   far: 8.5,                                                    // somebody who stays farther away than this gets the rush
-  fall: { at: [27.5, -54.2], face: 1.35, speed: 6.2, most: 3.6, long: 3.4, down: 1.35, lie: 1.5, drag: 4.2, to: [26.5, -75] },          // he staggers to the raft, sits down on it, and the tide takes him
+// the end (the owner, Jan 1, 2027): he has had enough. He sways, then he walks off sideways like a crab, his eyes on the hero, right through the raft and down into the sea. way = from spot to spot, the second is the raft · from = nearer to the raft than this he leaves out the first
+  // speed on the sand, wet in the water · hits = so near (meters) the raft breaks, and breaks again · climb = so much higher he walks over it · deep = from here on (z) he also goes down by himself, so much
+  leave: { reel: 1.5, way: [[32.4, -49.4], [27.5, -55], [25.4, -62], [21.6, -83]], from: 6.2, speed: 4.3, wet: 3.7, turn: 2.8, hits: [3.1, .9], climb: .5, deep: [-68, 1.5], gone: -80 },
   reward: { xp: 40, gold: 30 },
 };
 export const BIG_LOOK = {
@@ -82,16 +84,20 @@ export const STAR = [[6, 3], [16.5, 14], [20, 21], [30, 9], [38, -6], [39.5, -30
 
 // ---------- words on the screen. {dodge} = the button, as he has set it ----------
 export const SIGNS = {
-  go: ['Get down to the raft'],
-  dodge: ['{dodge} Dodge', 'Dodge when the claw goes up.'],
+  go: ['Get down to the raft'],          // after a moment it goes small and stays at the top of the picture
+  dodge: ['{dodge} Dodge right through his claw', 'Nothing can hit you while you dodge.'],
   back: ['Get behind him', 'While his claw is stuck, hit the crack in his shell.'],
   rock: ['Back off', 'Nothing hurts him while he’s a rock.'],
   again: 'Fight him again',
 };
 export const SHOW = { go: 6, back: 7, rock: 4 };          // seconds
 
-// ---------- Minnow: she never fights, nothing can hurt her ----------
-export const KID = { aside: .95, behind: 2.5, boss: 4.2, slack: .7, walk: 1.2, most: 7.5, lost: 26 };          // aside = so far around from straight behind him (radians), or she stands in the picture · meters behind him, and behind him while he fights the big one · so much she lets him go before she follows · meters a second · farther than this she is put behind him
+// ---------- Minnow: nobody goes for her, nothing can hurt her. Now and then she throws a rock ----------
+export const KID = { aside: .95, behind: 2.5, boss: 4.2, slack: .7, walk: 1.2, most: 7.5, lost: 26,          // aside = so far around from straight behind him (radians), or she stands in the picture · meters behind him, and behind him while he fights the big one · so much she lets him go before she follows · meters a second · farther than this she is put behind him
+  // every = seconds between two throws · first = before the first one of a fight · crack = she throws at the open crack on the big one's back as soon as this long has passed since the last · hurt = what it does to a small one and to the big one, never the last blow · far = from so near to so far · long = seconds of one throw · arc = how high it flies: so much, and so much for each meter
+  rock: { every: [6, 8], first: 2.2, crack: 3.2, hurt: [3, 8], far: [2, 15], long: 1.05, speed: 12.5, least: .34, arc: [.75, .09], size: .13, color: '#a9b2bd', stones: 3 } };
+// ---------- the blue butterfly that shows the way: how big, how bright, its glow, how far it tips up so one sees its wings from behind · never farther ahead of him than this, so high · meters a second · out of his sight for so long it comes back, for so long ----------
+export const GUIDE = { size: 1.5, glow: 1.5, halo: 1.35, tip: .85, ahead: 8.5, up: 2.3, speed: 11, lost: 2.2, back: 1.5 };
 
 // ---------- the light: hours of js/data/land/hoist/look.js. bright = sun and sky a little stronger than at night in the village, or nobody sees the crabs ----------
 export const LIGHT = { start: { h: 5.15, bright: 1.22 }, beach: { h: 5.75, bright: 1.16 }, boss: { h: 5.95, bright: 1.12 }, sunrise: { h: 7.1, bright: 1.06 }, pace: 14, rise: 9 };

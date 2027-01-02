@@ -20,7 +20,7 @@ input[type=range]{width:min(360px,60vw);accent-color:#eabc63}
 <nav aria-label="Motions"><span id="who"></span><span class="gap"></span><span id="moves"></span></nav>
 <footer><button id="toggle">Pause</button><span id="speeds"></span><input aria-label="Where in the motion" id="time" type="range" min="0" max="1000" value="0"><span class="gap"></span><span id="views"></span></footer>
 <div id="status">Loading…</div>
-<script>{const u=new URL(location.href),p=u.searchParams;if(p.get('body')==='nolan'&&!p.has('new')){p.set('new','newNolan');p.set('zone','hoist');history.replaceState(null,'',u);}}</script>
+<script>{const u=new URL(location.href),p=u.searchParams;if(/nolan|minnow/.test(p.get('body'))&&!p.has('new')){p.set('new',p.get('body')==='nolan'?'newNolan':'newMinnow');p.set('zone','hoist');history.replaceState(null,'',u);}}</script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module" src="./js/motionsTest/index.js"></script>
 </html>

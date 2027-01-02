@@ -84,7 +84,7 @@ From the morning after the storm to Halfstorm's far pier. It replaces every olde
 |---|---|
 | Words, places, hours, what the storm broke | js/data/dayThree/story.js |
 | The director: each part is one generator in `SCENES`, read from top to bottom like a script | js/evershore/dayThree/index.js |
-| Nolan (recorded motions laid over his own), Minnow, Wendell, heads that follow whoever talks (`gaze`) | actors.js there |
+| Nolan (recorded motions laid over his own), Minnow, Wendell, heads that follow whoever talks (`gaze`) | actors.js there. Wendell talks and sits with his own recorded motions |
 | Blue: leads and waits, sits, circles, leaves | blue.js |
 | Broken camp, glass, big fire | things.js. `GONE` in story.js = pieces js/land/northland/camp.js leaves to it while the switch is on |
 | Wendell's boat, 3 m, three seats (`SEATS`), lantern, bucket, bread | rowboat.js, made out of plain shapes with the island's picture |
@@ -94,8 +94,8 @@ From the morning after the storm to Halfstorm's far pier. It replaces every olde
 - **In a boat** nobody can stand: Nolan stays on the beach for the game, only his body is drawn in the boat (`he.away`).
 - **A light never hides.** Wendell's lantern light hangs in the land, not in the boat: another number of lights builds every paint again.
 - **Checks:** `node tools/evershore/dayThreePlay.mjs <folder>` plays all of it from the title, keys first, then a controller, closes the browser once. `tools/evershore/dayThree.mjs` = pictures of any part. Built too late: 0.
-- **Scores (Claude, looked at in motion):** morning 8.5, following Blue 8.5, picking up the glass 8.5, the necklace 8.5, Blue leaves 8.5, the night and the lantern 9, talking with Wendell 8, three in the boat 9, the pier 8.5.
-- **Weak:** Wendell's hands when he talks are the free pack's, and his sitting is the townspeople's pose: take the recorded motions when they fit his bones. His boat glides in, nobody rows. In her hand the bracelet sinks a little into the palm.
+- **Scores (Claude, looked at in motion):** morning 8.5, following Blue 8.5, picking up the glass 8.5, the necklace 8.5, Blue leaves 8.5, the night and the lantern 9, talking with Wendell 9, three in the boat 9, the pier 8.5.
+- **Weak:** Wendell's boat glides in, nobody rows. In her hand the bracelet sinks a little into the palm.
 - **Not checked:** a person, real FPS, two players, the sound of the voices in the scene.
 ### Joining the three days (whoever finishes day two)
 1. js/data/newLooks.js, line DAYTHREE: take out `NEW.threeDays = NEW.rockCrab = false`, keep `wendellBrings`. Then `dayThree: true` in `ASKED`, js/data/evershore.js.

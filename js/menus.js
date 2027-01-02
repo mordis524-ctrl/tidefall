@@ -11,6 +11,7 @@ import { DYES, STARTING_DYES } from './data/dyes.js';
 import { CLASS_LINES, lineOf, formOf } from './data/classLines.js';
 import { initTideGlass, tideGlassRefresh } from './ui/tideGlass.js';   // TIDEGLASS: water light, bubbles, ripples
 import { titleBackdrop, disposeTitleScene } from './title/titleScene.js';   // TITLESCENE: living 3D backdrop
+import { waterMenus } from './menuWater/index.js';   // WATERMENUS: title, pause and settings on water
 
 const $ = id => document.getElementById(id);
 const SCREENS = ['title', 'classPick', 'create', 'select', 'pause', 'skills', 'wardrobe', 'classMaster', 'pets', 'settings', 'confirm', 'stonecutter', 'souls', 'smith', 'gambler'];   // STONES + SOULS + LOOKS
@@ -41,9 +42,10 @@ function show(id) {
   document.body.classList.toggle('inMenu', FULL.has(id));
   hooks.preview(id === 'create' ? draft : null);
   tideGlassRefresh();   // TIDEGLASS: light up the new screen's glass
+  if (waterMenus.on) return waterMenus.screen(id, BACKDROP.has(id) || ((id === 'settings' || id === 'confirm') && back !== 'pause'));   // WATERMENUS
   titleBackdrop(BACKDROP.has(id) || ((id === 'settings' || id === 'confirm') && back !== 'pause'));   // TITLESCENE: the 3D dusk scene behind the front menus
 }
-function hideAll() { for (const s of SCREENS) $(s).classList.remove('on'); current = null; document.body.classList.remove('inMenu'); hooks.preview(null); tideGlassRefresh(); disposeTitleScene(); }   // TIDEGLASS + TITLESCENE: a game is starting, free the backdrop
+function hideAll() { for (const s of SCREENS) $(s).classList.remove('on'); current = null; document.body.classList.remove('inMenu'); hooks.preview(null); tideGlassRefresh(); waterMenus.screen(null); disposeTitleScene(); }   // TIDEGLASS + TITLESCENE: a game is starting, free the backdrop
 const click = (id, fn) => $(id).addEventListener('click', () => { fn(); });
 
 // ---------- title ----------
@@ -190,6 +192,7 @@ export function toTitle() { openTitle(); }
 
 // Esc inside menus: step back one screen.
 function onEsc() {
+  if (current === 'settings' && waterMenus.back()) return;   // WATERMENUS: from his buttons back to the page Controls
   if (current === 'pause' || current === 'classMaster' || current === 'smith' || current === 'gambler' || atStall && current === 'stonecutter') resume();
   else if (current === 'pets' || current === 'skills' || current === 'wardrobe' || current === 'stonecutter' || current === 'souls' || current === 'bossStories') show('pause');   // STONES + SOULS + LOOKS
   else if (current === 'settings' || current === 'confirm') (back === 'pause' ? show('pause') : back === 'select' ? openSelect() : openTitle());

@@ -5,6 +5,14 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 The live game asks for the password first.
 
 
+## The crab fight after his notes (Jan 1, 2027, 5:28 pm), newest
+docs/ROCKCRAB.md "After his playtest".
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **The whole way,** from the fire down to the raft | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&new=rockCrab&fps | 1. Do any crabs still shake? 2. Can you always tell where to go? 3. Does Minnow throw often enough? 4. Is the blue arrow easy to see? | 9 | |
+| **Only the big crab and his new end** | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&new=rockCrab&fps&crab=big | 5. Does it feel like he gives up and leaves? 6. The arrow on a giant: good? | 9 | |
+| **The arrow and a pack on Halfstorm** | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=4&new=evershore&noarrival&spot=meadow&fps | 7. Does the arrow fit there too? | 9 | |
+
 ## Day one on Nolan's island, all new (Jan 1, 2027), newest
 On in the demo (`threeDays`). The first link is the real thing: New Hero, saved between the steps. The others jump into the middle and save nothing. docs/NORTHLAND.md "Day one".
 | What | Link | Questions | Claude's score | His answer |
@@ -16,6 +24,14 @@ On in the demo (`threeDays`). The first link is the real thing: New Hero, saved 
 | Supper and the night | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&fps&day=eat | | | |
 | Without day one | https://mordis524-ctrl.github.io/tidefall/?evershore&old=threeDays&fps | | | |
 **The old day one (Dec 30 and 31): no to all of it,** stiff and jittery, both fishing films too. It is deleted.
+
+## The button castle (Jan 1, 2027)
+Only a test page, Button Island isn't built yet. docs/BUTTONCASTLE.md.
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **Walk over the bridge with Nolan** (W A S D, arrows or a controller). The door unzips when he comes near, the tent gate on the left leads into the yard | https://mordis524-ctrl.github.io/tidefall/button-castle-test.html | 1. Does the castle feel like their picture? 2. Enough towers, or more? 3. Does the king's door sound big enough? 4. Which FPS does it say at the top right? | 9 | |
+| **The giant zipper**, sound on, press "Giant zipper" | https://mordis524-ctrl.github.io/tidefall/button-castle-test.html?view=zipper | 5. Fast enough, or too slow? 6. Should it open wider? | 8.5 | |
+| At night | https://mordis524-ctrl.github.io/tidefall/button-castle-test.html?night | | | |
 
 ## The button forest (Jan 1, 2027)
 Only a test page, Button Island isn't built yet. docs/BUTTONFOREST.md.
@@ -38,8 +54,8 @@ On in the game and the demo (`newOrison`). The links put him in the right place 
 Only the fight: no talking and no rain yet. docs/ROCKCRAB.md.
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|
-| **The whole way,** from the fire down to the raft | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&new=rockCrab&fps | 1. Did the sign teach you to dodge? 2. Too many crabs, too few, or right? 3. What FPS does it show? | 9 | |
-| **Only the big crab** | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&new=rockCrab&fps&crab=big | 1. Too easy, too hard, or right for a first boss? 2. Is it clear that you have to get behind him? 3. Does the end with the raft work? | 9 | |
+| **The whole way,** from the fire down to the raft | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&new=rockCrab&fps | 1. Did the sign teach you to dodge? 2. Too many crabs, too few, or right? 3. What FPS does it show? | 9 | Jan 1, 4:42 pm: "crabs get a little glitchy and start like shaking really bad", "a little bit better job showing us where to go", no big blue square for the lock on, "little blue arrow above their head", the dodge sign should say one can dodge through attacks, Minnow "just throwing rocks every so often" |
+| **Only the big crab** | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&new=rockCrab&fps&crab=big | 1. Too easy, too hard, or right for a first boss? 2. Is it clear that you have to get behind him? 3. Does the end with the raft work? | 9 | Jan 1, 4:42 pm: "The giant crab fight felt okay." The end: sliding into the ocean is "really kind of a weird thing", he should walk off through the boat and smash it, "it's not like he dies, but he just walks off" |
 
 ## Nolan's face (Jan 1, 2027, evening)
 | What | Link | Questions | Claude's score | His answer |
