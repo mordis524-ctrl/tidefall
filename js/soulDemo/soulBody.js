@@ -6,16 +6,17 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { createSoulPaint } from './soulPaint.js';
 import { NEW } from '../data/newLooks.js';
-import { createSit, sitClips } from '../looks/sitMotion.js';
+import { createSit, sitClips } from '../looks/sitMotion.js'; import { addFace } from '../looks/face.js';
 
 const V = () => new THREE.Vector3(), Q = () => new THREE.Quaternion(), clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), soft = k => { k = clamp(k); return k * k * (3 - 2 * k); }, turn = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a)), ease = (a, b, k) => a + (b - a) * k;
 const LEGS = ['Left', 'Right'].flatMap(k => ['UpLeg', 'Leg', 'Foot'].map(b => k + b));          // NELLCALL: sitting
 const LOWER = /(Hips|UpLeg|Leg|Foot|ToeBase)\./;
 export async function createSoulBody(def, { scene, sits = null /* the name of her recorded sitting motion (js/looks/sitMotion.js, switch `benchSit`): without it only her legs are folded */ }) {
-  const load = new GLTFLoader(), [g, p, rec] = await Promise.all([load.loadAsync(def.file), def.prop ? load.loadAsync(def.prop) : null, sits && NEW.benchSit ? sitClips(sits).catch(e => { console.warn('sitting:', e.message); return null; }) : null]), root = g.scene, paint = createSoulPaint(def.paint, def.hair), bones = {}, veils = [];
+  const load = new GLTFLoader(), [g, p, rec] = await Promise.all([load.loadAsync(def.faced && NEW.nellFace ? def.faced : def.file), def.prop ? load.loadAsync(def.prop) : null, sits && NEW.benchSit ? sitClips(sits).catch(e => { console.warn('sitting:', e.message); return null; }) : null]), root = g.scene, paint = createSoulPaint(def.paint, def.hair), bones = {}, veils = [];
   const flag = o => { o.userData.painted = o.userData.noOutline = o.userData.ol = o.userData.keep = o.userData.company = true; };
   const dress = (o, hair) => { const list = []; o.traverse(m => { if (m.isMesh) list.push(m); }); for (const m of list) {
     m.material = paint.skin(m.material.map, hair, !hair); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.renderOrder = 0; m.raycast = () => {}; flag(m); const v = m.isSkinnedMesh ? new THREE.SkinnedMesh(m.geometry, paint.veil(hair)) : new THREE.Mesh(m.geometry, paint.veil(hair)); if (m.isSkinnedMesh) v.bind(m.skeleton, m.bindMatrix); v.frustumCulled = false; v.renderOrder = -1; v.castShadow = false; v.raycast = () => {}; flag(v); m.parent.add(v); veils.push(v); } };
+  root.updateMatrixWorld(true); const face = def.face && NEW.nellFace ? addFace(root, def.face) : null;          // FACEKIT: lids, eyes, brows and a mouth
   dress(root, true); flag(root); root.rotation.order = 'YXZ'; scene.add(root); root.traverse(o => { if (o.isBone) bones[o.name.replace('mixamorig', '')] = o; }); root.updateMatrixWorld(true);
   const oar = new THREE.Group(); flag(oar); oar.matrixAutoUpdate = false; if (p) { dress(p.scene, false); oar.add(p.scene); } scene.add(oar);
 

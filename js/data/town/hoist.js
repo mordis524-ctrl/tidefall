@@ -70,6 +70,8 @@ export const PEOPLE = [
   { id: 'theo', name: 'Theo', job: 'Six', look: 'youngman', set: 2, size: .54, head: 1.42, child: true, quick: 1.45, manner: 'kid', color: '#5f7a3a', voice: V(372, .3, 8, .76, .16, 'soft', .14), day: [[20.8, 'home:u10'], [7.5, 'kids']], lines: ['I have a rock. You can’t have it. You can look at it.'] },
 ];
 export const TOWN = {
+  bigTalk: true,          // TOWNTALK: who talks stands big on the screen, in every talk of Hoist (js/talk/stage/town.js)
+ 
   id: 'hoist', motions: true /* js/data/townMotions.js */, start: 16, arrive: 'hoist.gate' /* the street only opens to you after the fight on the beach */, places: PLACES, people: PEOPLE,
   kids: { around: [at(6, 41), at(-24, 38.6), at(28, 39.6), at(0, 24)], ids: ['benny', 'josie', 'theo'] },                       // where they play when they aren't after the hero
   sits: [{ at: at(3, 19.4), y: Q }, { at: at(-44, 19.6), y: Q }, { at: at(-40, 35.4), y: M }, { at: at(40, 35.3), y: M }, { at: at(-8, 54.3), y: U }, { at: at(31, 54.3), y: U }],   // benches: sit down and wait

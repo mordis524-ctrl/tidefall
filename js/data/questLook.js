@@ -10,6 +10,7 @@ export const TALK={
   voice:{volume:1.15,music:.5,wait:1.2},   // recorded lines: loudness, how much of the music stays (.5 = 6 dB less), longest wait for a file in seconds
   // the camera while people talk (world.js `view`): share of the usual distance, how low it comes, how far the two stand off the middle (share of the window)
   view:{back:.47,low:.46,aside:.165,ease:3.2},
+  calm:{back:1.75,low:1.15,settle:1.1},                       // behind the big people (js/talk/stage/town.js): so many times as far, as high, and after so many seconds it stands still
   giant:{back:1.15,low:.42,near:.42}                         // the same for somebody as tall as a house; near: how close to him the camera looks (0 the hero, 1 him)
 };
 export const LIGHTS={

@@ -75,7 +75,7 @@ export function createDock({ env, land, H, lift, root, soil, views, arrival }) {
   }
 
   return globalThis.tfDock = {
-    her: she, he, old, blue, boat, talk, get part() { return part; }, get line() { return line ? part + '.' + n : null; }, get rowing() { return rowing; }, get cam() { return cam; }, jump(s) { ended = false; begin(s); },
+    her: she, he, old, blue, boat, talk, get part() { return part; }, get line() { return line && talk.state ? talk.state.scene.slice(8) + '.' + n : null; }, get rowing() { return rowing; }, get cam() { return cam; }, jump(s) { ended = false; begin(s); },
     ready: () => she.ready() && old.ready() && !left, waiting: () => !(she.ready() && old.ready()) || !!left || !!big && !big.warm(), holds: () => part === 'far' || part === 'blue' || !part && !!due(),
     reset() { play = null; part = null; talk.close(); stage.end(true); stage.dark(0, 0); cam = null; pinned = null; boat.visible = false; old.show(false); blue.hide(); gone = true; she.root.visible = false; ended = false; asked = false; ahead = -1; he.leave(); empty(false); },
     update(dt) {

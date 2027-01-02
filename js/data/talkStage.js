@@ -6,6 +6,10 @@ export const CAST = {
   minnow: { body: 'minnow', pose: 0, breath: [3.5, .85], turn: 24, up: .03, size: 1 },
   wendell: { body: 'pack', look: 'wendell', set: 0, clip: 'stand', pose: 0, breath: [4.6, 1.1], turn: 26, up: .02, size: 1, chin: 11 },
 };
+// NELLFACE: her own soul body, her hair floats and she glows a little, as out in the land. The oar stays out there
+CAST.nell = { body: 'soul', soul: 'nell', pose: 0, breath: [3.8, 0], turn: 24, up: 0, size: 1 };
+// Anybody of a town (js/talk/stage/town.js): person = his entry in the town's list, out of which his second body is made. fit = he stands so that his eyes are about as high as everybody's, small people too
+export const townsman = person => ({ body: 'pack', person, clip: 'stand', pose: 0, breath: [3.6 + (person.id.length * 7 % 10) / 8, 1], turn: 25, up: 0, size: 1, fit: [1.54, .85] });
 // The picture of one person: from `low` meters over his soles, `tall` meters high, `wide` times as wide as it is high. fov = degrees: small = no bent faces
 export const FRAME = { low: .90, tall: 1.14, wide: 1.12, fov: 17 };
 // Two people on one side: the first one stands nearer to the middle and in front, the second behind him, farther out. dim = the one beside whoever talks (he is nearer to him than anybody, so he must not go too dark)

@@ -65,7 +65,7 @@ export function createQuests(o){
   const bodies=new Map(),lights=new Map(),guide=trail(scene),ring=placeMark(scene),talk=createTalk();
   const journal=createJournal({book,hero,sfx,now,pause:o.pause,pages:o.pages,track(id){hero.questsTracked=id;save();refresh(true);}});
   const moments=createMoments({sfx,banner:o.banner,toast,openJournal:()=>api.openJournal()});
-  let going=null,with_=null,quest=null,waiting=[],calm=0,k=0,news=0,step='',arrived=null,fighting=false,rival=null,settled=false,lag=0,peek=0,climb=0,lowNow=0,swing=0,lookOut=0,pickAt=0,pickOf=null;const eyeAt=new THREE.Vector3();
+  let going=null,with_=null,quest=null,waiting=[],calm=0,k=0,news=0,step='',arrived=null,fighting=false,rival=null,settled=false,lag=0,peek=0,climb=0,lowNow=0,swing=0,lookOut=0,pickAt=0,pickOf=null,calmAt=null;const eyeAt=new THREE.Vector3();
   for(const p of o.people||[])lights.set(p.id,personLight(scene));
   const v=new THREE.Vector3(),at=new THREE.Vector3(),aim=new THREE.Vector3(),gaze=new THREE.Vector3();
 
@@ -278,6 +278,7 @@ export function createQuests(o){
     },
     // CONTROLLER: the closest one within r meters who would answer a click {id,name,x,z}, or null (js/game/pad.js)
     near(r){if(!hero||talk.on||o.busy?.())return null;let best=null,least=r;for(const p of o.people||[]){if(!p.at&&!bodies.has(p.id)||!here(p)||(comes(p.id)||p.mute)&&!topics(book,hero,p.id,now()).length)continue;const d=dist(p);if(d<least){least=d;best=p;}}if(!best)return null;const [x,z]=flat(best);return {id:best.id,name:best.name,x,z};},
+    show(scene,id=null){const p=id&&book.people.get(id)||null;if(!talk.on)begin(p,{scene,quest:null});},          // for checks by script (tools/evershore/townTalks.mjs): one talk, whether it is its time or not
     talkTo(id){const p=book.people.get(id);if(p&&!talk.on)greet(p);},
     goal:()=>goal(tracked()),                                                // {at:[x,z], person} of the next step, or null
     where(id){return flat(book.people.get(id));},                             // [x,z] of a person right now
@@ -308,18 +309,23 @@ export function createQuests(o){
       if(!k)return;const f=v.set(0,0,-1).applyQuaternion(cam.quaternion),t=f.y<-.05?(1-cam.position.y)/f.y:14;gaze.copy(cam.position).addScaledVector(f,Math.min(40,Math.max(2,t)));api.frame(cam.position,gaze);cam.lookAt(gaze);
     },
     frame(cam,look){
-      if(!k)return false;const a=k*k*(3-2*k),big=giant(with_),V=big?{...TALK.view,...TALK.giant}:o.view||TALK.view,m=big?TALK.giant.near:.72,P=player.position,w=with_?heads(with_.id):talk.on?heads('hero'):null,rise=w?w[1]-HEAD:0;
+      if(!k){calmAt=null;return false;}
+      // TOWNTALK: big people are on the screen. Behind them one calm picture: the camera finds its place when the talk begins, a little farther away, and stays there whoever speaks
+      const calm_=!!api.big?.calm&&(!!calmAt||talk.on&&api.big.covers(talk.state?.scene));if(calm_){calmAt??={who:with_,t:0,still:null};calmAt.who??=with_;calmAt.t+=lag;}const wh=calm_?calmAt.who:with_;
+      const seen_=()=>{lens.projectionMatrix.copy(camera.projectionMatrix);lens.projectionMatrixInverse.copy(camera.projectionMatrixInverse);lens.position.copy(cam);lens.lookAt(look);lens.updateMatrixWorld();lensOn=true;return true;};
+      if(calmAt?.still){const e=k*k*(3-2*k);look.lerp(calmAt.still[1],e);cam.lerp(calmAt.still[0],e);return seen_();}
+      const a=k*k*(3-2*k),big=giant(wh),V0=big?{...TALK.view,...TALK.giant}:o.view||TALK.view,V=calm_?{...V0,back:V0.back*TALK.calm.back,low:V0.low*TALK.calm.low,aside:0}:V0,m=big?TALK.giant.near:.72,P=player.position,w=wh?heads(wh.id):talk.on?heads('hero'):null,rise=w?w[1]-HEAD:0;
       if(w){aim.set(w[0]*m+P.x*(1-m),rise*m+hill(P.x,P.z)*(1-m)+HEAD*.6,w[2]*m+P.z*(1-m));settled?at.lerp(aim,1-Math.exp(-lag*3.4)):at.copy(aim);settled=true;}
-      const off=v.copy(cam).sub(look),far=off.length()*V.back*(o.view&&!big?1+.3*Math.max(0,(with_?.look?.scale||1)-1):1)/* somebody big needs room */,flatL=Math.hypot(off.x,off.z)||1;
+      const off=v.copy(cam).sub(look),far=off.length()*V.back*(o.view&&!big?1+.3*Math.max(0,(wh?.look?.scale||1)-1):1)/* somebody big needs room */,flatL=Math.hypot(off.x,off.z)||1;
       if(o.sight&&w&&!big){const x0=off.x,z0=off.z,turned=t=>[x0*Math.cos(t)-z0*Math.sin(t),x0*Math.sin(t)+z0*Math.cos(t)];
-        const t=o.sight.yaw({key:with_?.id,dt:lag,heads:[w,heads('hero')],spot:t=>{const [x,z]=turned(t),up=off.y*V.back*(lowNow||V.low),out=Math.sqrt(Math.max(.1,far*far-up*up))*.92,q=2*Math.hypot(out,up)*Math.tan(camera.fov*Math.PI/360)*camera.aspect*V.aside;return [aim.x+x/flatL*out+z/flatL*q,aim.y+.25+up,aim.z+z/flatL*out-x/flatL*q];}});
+        const t=o.sight.yaw({key:wh?.id,dt:lag,heads:[w,heads('hero')],spot:t=>{const [x,z]=turned(t),up=off.y*V.back*(lowNow||V.low),out=Math.sqrt(Math.max(.1,far*far-up*up))*.92,q=2*Math.hypot(out,up)*Math.tan(camera.fov*Math.PI/360)*camera.aspect*V.aside;return [aim.x+x/flatL*out+z/flatL*q,aim.y+.25+up,aim.z+z/flatL*out-x/flatL*q];}});
         [off.x,off.z]=turned(t);}
       // he can't turn around to the camera on his bench, so the camera comes around to his face, and not where the hero hides him
       // and to where no wall, post or person stands in between (js/town/town.js seen). It picks a place, and another one only when that one gets bad.
-      const face=w&&with_/* THREEDAYS: he talks and nobody stands close */&&!big&&o.gaze?o.gaze(with_.id):null;if(face!=null){const wrap=t=>Math.atan2(Math.sin(t),Math.cos(t)),c=Math.atan2(off.x,off.z),h=Math.atan2(P.x-w[0],P.z-w[2]),hero_=heads('hero');
+      const face=w&&wh/* THREEDAYS: he talks and nobody stands close */&&!big&&o.gaze?o.gaze(wh.id):null;if(face!=null){const wrap=t=>Math.atan2(Math.sin(t),Math.cos(t)),c=Math.atan2(off.x,off.z),h=Math.atan2(P.x-w[0],P.z-w[2]),hero_=heads('hero');
         const cost=t=>{const up=off.y*V.back*V.low,out=Math.sqrt(Math.max(.1,far*far-up*up))*.92,sx=Math.sin(t),cz=Math.cos(t),q=2*Math.hypot(out,up)*Math.tan(camera.fov*Math.PI/360)*camera.aspect*V.aside,e=eyeAt.set(aim.x+sx*out+cz*q,aim.y+.25+up,aim.z+cz*out-sx*q);o.within?.(e);
           const b=Math.atan2(e.x-w[0],e.z-w[2]),C=[e.x,e.y,e.z];return Math.max(0,Math.abs(wrap(b-face))-1.1)*2+Math.max(0,.45-Math.abs(wrap(b-h)))*3+(o.seen(C,w)?0:3)+(o.seen(C,hero_)?0:1);};
-        if((lookOut-=lag)<0){lookOut=.35;if(pickOf!==with_.id||cost(pickAt)>1){pickOf=with_.id;let least=cost(c);pickAt=c;for(let n=1;n<=10;n++)for(const t of [c+n*.3,c-n*.3]){const k_=cost(t)+n*.08+.2;if(k_<least){least=k_;pickAt=t;}}}}
+        if((lookOut-=lag)<0){lookOut=.35;if(pickOf!==wh.id||cost(pickAt)>1){pickOf=wh.id;let least=cost(c);pickAt=c;for(let n=1;n<=10;n++)for(const t of [c+n*.3,c-n*.3]){const k_=cost(t)+n*.08+.2;if(k_<least){least=k_;pickAt=t;}}}}
         const to=wrap(pickAt-c-swing);swing+=to*(1-Math.exp(-lag*3.2));const x=off.x,z=off.z;off.x=x*Math.cos(swing)+z*Math.sin(swing);off.z=z*Math.cos(swing)-x*Math.sin(swing);}
       // low is beautiful, but not when a house stands between: then the camera climbs until it sees both of them
       if((peek-=lag)<0){peek=.35;const see=l=>{const up=off.y*V.back*l,out=Math.sqrt(Math.max(.1,far*far-up*up))*.92,c=[aim.x+off.x/flatL*out,aim.y+.25+up,aim.z+off.z/flatL*out];return [w||[P.x,P.y+HEAD,P.z],heads('hero')].every(h=>o.clear(c,h));};
@@ -327,9 +333,9 @@ export function createQuests(o){
       lowNow+=(climb-lowNow)*(1-Math.exp(-lag*2.6));const up=off.y*V.back*lowNow,out=Math.sqrt(Math.max(.1,far*far-up*up))*.92;
       const nx=off.x/flatL*out,nz=off.z/flatL*out,wide=2*Math.hypot(out,up)*Math.tan(camera.fov*Math.PI/360)*camera.aspect*V.aside,rx=off.z/flatL,rz=-off.x/flatL;
       const tx=at.x+rx*wide,tz=at.z+rz*wide,ty=at.y+.25;
+      if(calm_&&calmAt.t>TALK.calm.settle){const C=new THREE.Vector3(tx+nx,ty+up,tz+nz);o.within?.(C);calmAt.still=[C,new THREE.Vector3(tx,ty,tz)];}
       look.set(look.x+(tx-look.x)*a,look.y+(ty-look.y)*a,look.z+(tz-look.z)*a);cam.set(cam.x+(tx+nx-cam.x)*a,cam.y+(ty+up-cam.y)*a,cam.z+(tz+nz-cam.z)*a);o.within?.(cam);
-      {lens.projectionMatrix.copy(camera.projectionMatrix);lens.projectionMatrixInverse.copy(camera.projectionMatrixInverse);lens.position.copy(cam);lens.lookAt(look);lens.updateMatrixWorld();lensOn=true;}
-      return true;
+      return seen_();
     },
     // THREEDAYS: the picture was taken by somebody else's camera (js/evershore/dayOne/): the name and the answers have to know where the faces are in it
     shot(cam){lens.copy(cam);lens.updateMatrixWorld();lensOn=true;},

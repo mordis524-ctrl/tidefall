@@ -9,6 +9,11 @@ export const FACES = {
     // brow = millimeters up, tilt = inner ends up (degrees), smile = corners of her mouth, lid = a little closed, jaw = a little open
     moods: { calm: { brow: 0, tilt: 0, smile: 0, lid: 0, jaw: 0 }, happy: { brow: 1.6, tilt: 0, smile: 1, lid: .10, jaw: 0 }, sad: { brow: .6, tilt: -9, smile: -.8, lid: .12, jaw: 0 }, surprised: { brow: 3.6, tilt: 0, smile: -.2, lid: -.10, jaw: .28 }, worried: { brow: 1.8, tilt: -7, smile: -.7, lid: -.04, jaw: 0 } },
   },
+  // NELL: fitted with the face kit (tools/blender-heroes/facekit/). Bold low brows: they need a little less than Minnow's
+  nell: {
+    far: 18, lid: 42.7, blink: .16, look: [19, 11], jaw: 8.5,
+    moods: { calm: { brow: 0, tilt: 0, smile: 0, lid: .02, jaw: 0 }, happy: { brow: 1.8, tilt: -3, smile: 1.1, lid: .09, jaw: 0 }, sad: { brow: .8, tilt: -13, smile: -1.1, lid: .14, jaw: 0 }, surprised: { brow: 3.6, tilt: -3, smile: -.3, lid: -.10, jaw: .28 }, worried: { brow: 2.0, tilt: -11, smile: -.9, lid: -.02, jaw: 0 } },
+  },
   // NOLAN, the new one. His brows are part of his skin and lean inward by nature, and his mouth rests in a small smile: his sad and worried faces need bigger numbers than hers
   nolan: {
     far: 18, lid: 37.4,    // worked out by tools/blender-heroes/rig/nolan2_face.py

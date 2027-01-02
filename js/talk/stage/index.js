@@ -71,6 +71,7 @@ function make({ renderer, scene }) {
   function settle(who) { if (!fly) return; fly.root.visible = who === sits; if (!fly.root.visible) return; const o = cardOf(who), b = people[who], side = (o?.s || 'left') === 'left' ? 'Right' : 'Left'; b.shoulder ??= {}; b.shoulder[side] ??= (() => { let f = null; b.body.traverse(x => { if (!f && x.isBone && x.name.replace(/^mixamorig:?/, '') === side + 'Arm') f = x; }); return f; })(); if (!b.shoulder[side]) { fly.root.visible = false; return; } b.root.updateMatrixWorld(true); b.shoulder[side].getWorldPosition(fly.root.position); fly.root.position.y += PERCH.up; fly.root.position.z += PERCH.out; fly.root.position.x += PERCH.in * (side === 'Right' ? 1 : -1); fly.root.rotation.set(PERCH.tip, 0, PERCH.lean * (side === 'Right' ? 1 : -1)); fly.root.updateMatrixWorld(true); }
 
   const me = {
+    cast(id, def) { CAST[id] = def; },          // somebody of a town: townsman(person) in js/data/talkStage.js
     who: id => people[id], room, cards, cam, get on() { return on; }, has: id => !!people[id],
     need(ids) { for (const id of ids) if (CAST[id] && !people[id]) { people[id] = makeBody(CAST[id]); people[id].root.visible = false; room.add(people[id].root); seen = false; warm = 0; } },
     perch(who) { sits = who; if (who && !fly) { fly = makeButterfly(PERCH.look); fly.root.visible = false; room.add(fly.root); } },
