@@ -2,6 +2,14 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2027-01-01 (evening) - Claude (Opus 5.6): the water menus, finished, OFF until the owner's yes to the logo (`waterMenus`)
+- **The owner, 4:42 pm:** go. Title, pause, settings on water, no boxes; ripple on moving, splash on choosing; mouse, keys, controller; the old menus stay.
+- **New:** js/menuWater/ (8 files), js/data/menuLooks.js, css/menuWater.css, assets/art/menus/ (6 pictures), assets/art/logo-water*.svg, tools/atelier/title/logoWater.py, tools/menuWater/check.mjs, docs/WATER_MENUS.md.
+- **Shared files touched:** js/menus.js, js/game/start.js (two lines in the frame), js/ui/tideGlass.js, js/controls/padMenu.js (`tfNext`: a window that knows its own lines), js/data/controller.js (L1 R1 = pages in Settings), index.html (loading logo).
+- **Score:** 9, my own. **Checked by script:** every button and setting, arrow keys, pretend controller, giving a button a new place, 5 window sizes, text at 200%, nothing built late when the water opens, a land without a picture, quit to title, the old menus. **Not checked:** a person, a real controller, real FPS, two players (built in, never run), ad blocker list (can't be fetched here).
+- **Left out:** Old Wendell's boat and the big lighthouse of the old title; he knows.
+- **Next:** his yes, then "Turning it on" in docs/WATER_MENUS.md. Then sounds (ui/water-menus/JOB.md "Later").
+
 ## 2027-01-01 (5:28 pm) - Claude (Opus 5.6): the crab fight after the owner's playtest, and two things for the whole game
 - **The owner, 4:47 pm:** go for all six.
 - **Whole game, ON:** a blue arrow over whoever he locks on to (`lockArrow`, js/screens/lockArrow.js; the turning ring on the ground is gone with it, sea green means safe). Crowds no longer shake, and a turn to strike that somebody can't use goes to the next one (`room()` in js/openCamera/fight.js, `SPREAD`, one line in js/land/foes/foes.js).
@@ -265,28 +273,3 @@
 - **Out:** drops, shops, effects, tab, sockets, Stonecutter, stones column. All code and what a hero owns stay. New places call `dropStone`, never `giveStone`.
 - **Checked by script:** the Keep with both bosses to the thank-you, both field bosses, 24 elites, a chest, the Bag, the Stats page: no stone, no word about one, no errors. **Not checked:** a person, how hard the Keep feels now.
 - **Next:** he plays it. If the Keep is too hard, that's the numbers of the Keep, not stones.
-
-## 2026-12-31 (8 pm) - Claude (Opus 5.6): seven fixes after his memories test, live in the game and the demo
-- **His yes, 7:48 pm:** "I liked the memories". `memories` is on in the whole game too. He hasn't found the hidden one yet.
-- **The invisible cone in the chapel:** the chest of the secret room below blocked on every floor. Every chest and door of the new Keep knows its own floor now (js/runs/mapDirector.js).
-- **Nell's big wave** goes where Nolan faces or at the locked enemy. She comes from behind, past his shoulder, and stops in front (`SURGE` in js/data/nellCall.js).
-- **Names of drops** hide behind walls. **Heals** are whole numbers, rounded up (js/roundUp.js), also in co-op, Undying Tide and vampiric enemies.
-- **Chapel:** candles under both floating fires, calm water on all running stairs (js/kit/deep/life.js). hallsDress, shaftDress and thingsDress built again.
-- **Checked by script:** new tools/deep/aisle.mjs, doors.mjs, memories/check.mjs, the wave, heals, the demo starts, built late 0. **Not checked:** a controller, real FPS, a real co-op game, ad blockers (that script needs a missing package).
-- **Next:** his test (docs/TEST_LINKS.md, top).
-
-## 2026-12-31 (night) - Claude (Opus 5.6): photo mode, step 1, and the picture key F9
-- **New:** `?photo` opens a flying camera (no hero, nobody fights, freeze, zoom, jump list). F9 saves the picture at full size in three shapes without any sign in it, also in normal play. docs/PHOTO.md, files js/photo/, js/data/photo.js.
-- **Shared files touched:** start.js, enemyUpdate.js, camps.js, post.js, and one mark on every floating sign. Nothing of it changes the normal game: same place and camera as main, built late 0.
-- **Checked by script and by eye:** pictures in photo mode and in a fight, freezing, all five places, ad blockers. **Not checked:** a real mouse, a real controller, real FPS, the full size on a real graphics card.
-- **Weak:** the Keep is empty in photo mode, its enemies only come with a fight.
-- **Next:** his test (docs/TEST_LINKS.md). Step 2 (enemy attacks) only after his go.
-
-## 2026-12-31 (night) - Claude (Opus 5.6): the owner's list for the demo is in and ON
-- **His words, 7:13 to 7:30 pm:** docs/EVERSHORE.md "His answers".
-- **On in the demo:** Tess's sword (lines as they are), the three memories (built by the memories chat). I had built memories too, in the same hour: mine are thrown away, theirs is better.
-- **Whole game:** stonewords are out (`noStonewords`, `wordOn` says null, no tab, no book; stones alone work, saves untouched). Brasscap 8, Mistralune 25 (health 12,670 to 22,120, blow 62 to 98). Nell has four "too early" lines.
-- **Demo only:** new lines for Wendell, Arlo and the old people of Hoist.
-- **Checked by script:** the whole demo from New Hero to the thank-you, both bosses, no errors (after the merge again from Hoist on); nothing built in play in the Keep (before the merge). tools/deep/walk.mjs closes the memory pop-up now.
-- **Not checked:** a person, a real controller, real FPS, ad blockers, sounds by ear.
-- **Next:** he plays it once from start to finish (docs/TEST_LINKS.md, top), his fixes, then the speed pass, then the demo's own link. A second soul is for the big demo.

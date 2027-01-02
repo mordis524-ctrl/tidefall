@@ -2,6 +2,31 @@
 
 Search this file, never read it whole. Newest on top.
 
+## 2026-12-31 (8 pm) - Claude (Opus 5.6): seven fixes after his memories test, live in the game and the demo
+- **His yes, 7:48 pm:** "I liked the memories". `memories` is on in the whole game too. He hasn't found the hidden one yet.
+- **The invisible cone in the chapel:** the chest of the secret room below blocked on every floor. Every chest and door of the new Keep knows its own floor now (js/runs/mapDirector.js).
+- **Nell's big wave** goes where Nolan faces or at the locked enemy. She comes from behind, past his shoulder, and stops in front (`SURGE` in js/data/nellCall.js).
+- **Names of drops** hide behind walls. **Heals** are whole numbers, rounded up (js/roundUp.js), also in co-op, Undying Tide and vampiric enemies.
+- **Chapel:** candles under both floating fires, calm water on all running stairs (js/kit/deep/life.js). hallsDress, shaftDress and thingsDress built again.
+- **Checked by script:** new tools/deep/aisle.mjs, doors.mjs, memories/check.mjs, the wave, heals, the demo starts, built late 0. **Not checked:** a controller, real FPS, a real co-op game, ad blockers (that script needs a missing package).
+- **Next:** his test (docs/TEST_LINKS.md, top).
+
+## 2026-12-31 (night) - Claude (Opus 5.6): photo mode, step 1, and the picture key F9
+- **New:** `?photo` opens a flying camera (no hero, nobody fights, freeze, zoom, jump list). F9 saves the picture at full size in three shapes without any sign in it, also in normal play. docs/PHOTO.md, files js/photo/, js/data/photo.js.
+- **Shared files touched:** start.js, enemyUpdate.js, camps.js, post.js, and one mark on every floating sign. Nothing of it changes the normal game: same place and camera as main, built late 0.
+- **Checked by script and by eye:** pictures in photo mode and in a fight, freezing, all five places, ad blockers. **Not checked:** a real mouse, a real controller, real FPS, the full size on a real graphics card.
+- **Weak:** the Keep is empty in photo mode, its enemies only come with a fight.
+- **Next:** his test (docs/TEST_LINKS.md). Step 2 (enemy attacks) only after his go.
+
+## 2026-12-31 (night) - Claude (Opus 5.6): the owner's list for the demo is in and ON
+- **His words, 7:13 to 7:30 pm:** docs/EVERSHORE.md "His answers".
+- **On in the demo:** Tess's sword (lines as they are), the three memories (built by the memories chat). I had built memories too, in the same hour: mine are thrown away, theirs is better.
+- **Whole game:** stonewords are out (`noStonewords`, `wordOn` says null, no tab, no book; stones alone work, saves untouched). Brasscap 8, Mistralune 25 (health 12,670 to 22,120, blow 62 to 98). Nell has four "too early" lines.
+- **Demo only:** new lines for Wendell, Arlo and the old people of Hoist.
+- **Checked by script:** the whole demo from New Hero to the thank-you, both bosses, no errors (after the merge again from Hoist on); nothing built in play in the Keep (before the merge). tools/deep/walk.mjs closes the memory pop-up now.
+- **Not checked:** a person, a real controller, real FPS, ad blockers, sounds by ear.
+- **Next:** he plays it once from start to finish (docs/TEST_LINKS.md, top), his fixes, then the speed pass, then the demo's own link. A second soul is for the big demo.
+
 ## 2026-12-31 (night) - Claude (Opus 5.6): memories to find, on main, on in the demo since his go (`memories`)
 - **New:** three golden drops in the Drowned Keep that buy Nell's upgrades: the Captain's, one under the altar, the Tollkeeper's. The first one is explained, with a button to the Souls page. docs/MEMORIES.md.
 - **The owner, 6:56 to 7:14 pm:** characters were getting strong far too fast. 3 in the demo instead of 9, 6 in the first set of islands instead of 15, none before one has used Nell's powers.
