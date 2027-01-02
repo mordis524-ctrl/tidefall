@@ -5,7 +5,14 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 The live game asks for the password first.
 
 
-## The big people, everywhere on Nolan's island (Jan 1, 2027, night), newest
+## Button Island's creatures, a test page (Jan 1, 2027, 11:15 pm), newest
+Only a test page, Button Island isn't built yet. docs/BUTTONCREATURES.md.
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **Walk among them with Nolan** (W A S D, arrows or a controller): pets in the middle, hedgehogs left, snakes ahead, Snarls right | https://mordis524-ctrl.github.io/tidefall/button-creatures-test.html | 1. Which one do you like least? 2. The Snarl's lasso: fair, or too fast to run from? 3. Which FPS does it show at the top right? | 9 | |
+| All five beside a villager and Nolan | https://mordis524-ctrl.github.io/tidefall/button-creatures-test.html?view=all | 4. Are the sizes right? | 9 | |
+
+## The big people, everywhere on Nolan's island (Jan 1, 2027, night)
 docs/NORTHLAND.md "The talking test". His words, 7:52 pm: "100% better", two may stand on one side. 7:56 pm: go.
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|
