@@ -1,0 +1,48 @@
+Combat studies   /   Sword and Necromancer
+==========================================
+Extract the ZIP. Double-click either included HTML demo. An offline copy of Three.js r170 from jsDelivr is embedded. Use a WebGL2 browser with hardware acceleration.
+Drag to orbit, double-click to reset the view, press Space to replay, or use 1 through 6 on either page. Slow motion runs at 22 percent. The sequence stops after its sixth cast.
+Numbers below cover the effect alone, including its summoned characters. They exclude the demo stage, actors and UI. Peak submitted triangles and draw calls are counted from visible draw ranges and instance counts at 120 simulation samples per second with the supplied target layouts. Values are per cast. Scores are subjective after review at three times on grass and in the cave.
+
+Effect           Score  Passes   Calls    Tris   Hits   Next improvement
+01 Level 1       8.6      3       1      682     2    Broaden the visible ground seam between the front feet.
+02 Level 2       9.0      2       1     1808     6    Vary the returning edge angle with sword stance.
+03 Flying slash  9.1      2       1     1334     6    The hero partly hides the trench when viewed straight from behind.
+04 Water         8.7      3       1     3056     6    Add moving reflections to the wet patch and less regular foam tongues.
+05 Bell          9.0      2       1     1560     6    Improve readability on armor that is already dark red.
+06 Death         8.6      3       1      890     6    Match the spirit silhouette to each future enemy rig. The demo echoes the practice guard.
+07 Raise         9.0      2       1     2008     0    Keep the second hand braced against the moving lip longer.
+08 Fall apart    8.3      3       1      878     0    Add skull roll and preserve the rib spacing through the first few frames.
+09 Charge        8.6      3       1     2944     2    Bank the runners toward off-axis targets and blend into the game attack cycle.
+10 Many enemies  8.9      3       7    15204    24    Separate the densest crossings and give the dog a longer muzzle in profile.
+11 One boss      8.8      3       7    15204    73    Shorten tails near the boss’s face and test the finale with the real boss silhouette.
+12 Grave hands   8.7      3       1     3720     6    Fit the finger positions to the eventual leg bones of each enemy.
+
+Integration
+-----------
+The separate JS files are ES modules for a web server. Import their named factory with Three.js r170. Each factory owns a reusable pool. Call update(dt) once per frame with seconds, and dispose() on scene teardown. All positions are in metres, Y up. Facing is a horizontal direction vector or yaw in radians. The test floor is flat at origin.y.
+
+const sword = createSlash(scene)
+sword.play(1, {origin: hero.position, facing: forward, targets: enemies, onHit})
+// In the animation loop
+sword.update(deltaSeconds)
+
+Targets are world-space Vector3s or objects with a world-space .position. The callback can also be set on scene.userData.onHit. It runs synchronously on the simulation step crossing contact. Strength is a suggested relative multiplier. Hosts own health, knockback, kill reactions and the continued behavior of summoned allies. The demo provides example reactions. Initial positions determine slash eligibility. Contact marks follow the live positions. Death reads .dead, .userData.dead or hp <= 0 immediately after the callback. The echo turns and advances, then gives way to game AI. Bell is visual only. The second edge on Level 2 is a follow-through on a single damage event.
+
+The first table in each module holds the cast timings, principal dimensions, palette and capacities. Small mesh proportions and easing details are local to the shape routines. Each factory accepts up to 16 target references per cast. play returns false on an unknown number or a full pool. All render objects, vertex buffers, colors and scratch vectors are allocated at creation. Warm up shader programs in the host loading screen if first-use compilation matters. Replaying from the demo buttons clears the previous demonstration for comparison. The module supports concurrent casts.
+
+Necromancer
+-----------
+Use createNecro(scene) with the same arguments and global numbers 7 through 12. Six slash slots and four Necromancer slots are reserved. The demo uses a 55-degree vertical field of view, eight metres of horizontal camera setback and automatic upward framing for the ghost column. Dragging still works. All artwork, including the tails and landscape, is procedural. The JPEGs are review stills only.
+
+7   Raise uses a pair at fixed lateral offsets. The 1.6 m code skeleton is isolated in the replaceable body section of necro.js. Its joints are in cast space. Pass keepPose:true to leave the last pose visible until that slot is reused, as the demo does. In a game you can spawn the persistent actors at 1.2 s.
+8   Fall apart is the right-hand stand-in. It is a visual release with zero damage events.
+9   Pass the commanded enemy first. Both demo skeletons strike at 1.05 s if the target starts within 14 m. Use those events to start the four-second buff. The skeletons are a fixed pair, so a host with a larger army would need to extend the runner loop.
+10  The 24 spirits distribute themselves round-robin over the supplied enemies. Each has a separate route and contact time. Five instanced meshes draw the busts and one instanced shader bends the tails through five recent positions. A seventh batch draws the ground and scraps. Opaque tapered tips keep overlapping strands stable.
+11  Pass the boss first. Expect 72 small callbacks, one for each of three crossings per ghost, followed by one shared strength-9 callback at 4.29 s. The last burst ends at 4.50 s. Both ghost attacks aim at positions recorded at cast time. Fast moving targets would need predictive tracking.
+12  The supplied radius is interpreted as four metres. Each eligible target receives one contact at 0.28 s. Apply a two-second root in the host. Fingers open at 2.28 s. The demo stages targets in an arc so each grip can be seen.
+
+Checks and boundaries
+---------------------
+I reviewed each effect at the beginning, middle and end in both environments, with up to three design passes per effect. The steel cuts leave a readable broken edge, though the hero hides the centre of the trench. The mass escape reads most clearly just before the column splits. Routes are distinct, with some intentional overlap at the opening and the boss finish.
+I tested local HTML loading in headless Chromium using software WebGL2, exercised all effect buttons and the lighting, sequence, slow-motion and drag controls, and rendered three overlapping casts in each module. In a separate 16-target stress test, Grave Hands used 9,920 triangles. I did not profile the game or measure hardware frame rates. The timings are simulation seconds. Hit callbacks run on the first update crossing their time, including steps that skip over a hit.
