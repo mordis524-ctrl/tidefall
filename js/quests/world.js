@@ -201,7 +201,7 @@ export function createQuests(o){
   }
   // p = the person he talks to, or null when a place itself has something to tell
   function begin(p,topic){
-    going=null;quest=topic?.quest||null;cast=topic?castOf(topic.scene):new Set(p?[p.id]:[]);
+    calmAt=null;going=null;quest=topic?.quest||null;cast=topic?castOf(topic.scene):new Set(p?[p.id]:[]);
     const first=topic&&view(topic.scene);if(topic&&!p)call(topic.scene);p??=nearby(first?.lines.find(l=>nearby(l.who))?.who);p??=(o.people||[]).filter(x=>x.at&&here(x)&&dist(x)<5).sort((x,y)=>dist(x)-dist(y))[0]||null;with_=p;
     const opts=options(p);
     if(topic){
@@ -306,7 +306,7 @@ export function createQuests(o){
       const want=talk.on?1:0;k+=(want-k)*(1-Math.exp(-dt*TALK.view.ease));if(k<.001)k=0;if(!k){lensOn=false;settled=false;lowNow=0;peek=0;swing=lookOut=0;pickOf=null;o.sight?.end();}lag=dt;
     },
     camera(cam){
-      if(!k)return;const f=v.set(0,0,-1).applyQuaternion(cam.quaternion),t=f.y<-.05?(1-cam.position.y)/f.y:14;gaze.copy(cam.position).addScaledVector(f,Math.min(40,Math.max(2,t)));api.frame(cam.position,gaze);cam.lookAt(gaze);
+      if(!k){calmAt=null;return;}const f=v.set(0,0,-1).applyQuaternion(cam.quaternion),t=f.y<-.05?(1-cam.position.y)/f.y:14;gaze.copy(cam.position).addScaledVector(f,Math.min(40,Math.max(2,t)));api.frame(cam.position,gaze);cam.lookAt(gaze);
     },
     frame(cam,look){
       if(!k){calmAt=null;return false;}
@@ -314,7 +314,7 @@ export function createQuests(o){
       const calm_=!!api.big?.calm&&(!!calmAt||talk.on&&api.big.covers(talk.state?.scene));if(calm_){calmAt??={who:with_,t:0,still:null};calmAt.who??=with_;calmAt.t+=lag;}const wh=calm_?calmAt.who:with_;
       const seen_=()=>{lens.projectionMatrix.copy(camera.projectionMatrix);lens.projectionMatrixInverse.copy(camera.projectionMatrixInverse);lens.position.copy(cam);lens.lookAt(look);lens.updateMatrixWorld();lensOn=true;return true;};
       if(calmAt?.still){const e=k*k*(3-2*k);look.lerp(calmAt.still[1],e);cam.lerp(calmAt.still[0],e);return seen_();}
-      const a=k*k*(3-2*k),big=giant(wh),V0=big?{...TALK.view,...TALK.giant}:o.view||TALK.view,V=calm_?{...V0,back:V0.back*TALK.calm.back,low:V0.low*TALK.calm.low,aside:0}:V0,m=big?TALK.giant.near:.72,P=player.position,w=wh?heads(wh.id):talk.on?heads('hero'):null,rise=w?w[1]-HEAD:0;
+      const a=k*k*(3-2*k),big=giant(wh),V0=big?{...TALK.view,...TALK.giant}:o.view||TALK.view,V=calm_?{...V0,back:V0.back*TALK.calm.back,low:V0.low*TALK.calm.low,aside:V0.aside*TALK.calm.aside}:V0,m=big?TALK.giant.near:.72,P=player.position,w=wh?heads(wh.id):talk.on?heads('hero'):null,rise=w?w[1]-HEAD:0;
       if(w){aim.set(w[0]*m+P.x*(1-m),rise*m+hill(P.x,P.z)*(1-m)+HEAD*.6,w[2]*m+P.z*(1-m));settled?at.lerp(aim,1-Math.exp(-lag*3.4)):at.copy(aim);settled=true;}
       const off=v.copy(cam).sub(look),far=Math.min(calm_?TALK.calm.far:1e9,off.length()*V.back*(o.view&&!big?1+.3*Math.max(0,(wh?.look?.scale||1)-1):1))/* somebody big needs room */,flatL=Math.hypot(off.x,off.z)||1;
       if(o.sight&&w&&!big){const x0=off.x,z0=off.z,turned=t=>[x0*Math.cos(t)-z0*Math.sin(t),x0*Math.sin(t)+z0*Math.cos(t)];
