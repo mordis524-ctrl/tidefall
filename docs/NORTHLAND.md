@@ -144,6 +144,13 @@ Before: `?evershore&old=bigTalk`.
 - **Checks:** `node tools/evershore/dayOneTalks.mjs <folder> <steps>` = a picture of every line, `CUES=1` also of what comes before it. tools/evershore/dayOne.mjs and dayThreePlay.mjs play both days to the end.
 - **Score: 9** (Claude, every line looked at). **Weak:** in "Here, take half" the big Nolan holds nothing. Wendell's eyes and brows don't move as Nolan's do. **Not checked:** a person, real FPS (three big people at night is the heaviest), lips by ear.
 
+### Quest talks with the big people (`townTalk`, ON in the demo since Jan 2, 2027)
+- **Hoist, every talk, no line changed.** js/talk/stage/town.js reads the talks a town already has: Nolan left, whoever speaks right, two if two are talking. Turned on for a town with `bigTalk: true` in its data (js/data/town/hoist.js). One land only for some scenes: `bigTalk: [scene ids]`, as Halfstorm does for Nell's meeting. Short greetings and bubbles stay small.
+- **Mouths without a recording:** js/talk/stage/textMouth.js goes along the letters while the line is written. A recording wins as soon as there is one.
+- **The picture behind:** one calm one (`calm` in js/data/questLook.js), the small ones just stand there.
+- Everybody looks as he does in the town (`wears` in js/town/bodies.js), the necklace too. `node tools/evershore/townTalks.mjs` = every talk of Hoist, is everybody there.
+- **Score 9.** Only Tess has a face that lives there; the others blink and move their mouths.
+
 ### Later, don't build yet (the owner, Jan 1, he decides after the talking test)
 - Minnow wears the necklace from day one, instead of a bracelet. The line that says "bracelet" gets recorded again.
 - Blue flying out to sea needs a better transition, and Nolan's line there should mean that Blue wants them to go that way.
