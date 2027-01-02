@@ -59,7 +59,7 @@ export async function openLobby() {
   if (!pick) $('#coName').value = params.get('name') || store.get('tf_coop_name') || '';
   if (given) { $('#coCode').value = given; box.classList.add('invited'); $('.coOr').textContent = 'or'; say(DEMO ? 'Your friend is waiting. Pick your hero and press Join.' : 'Your friend is waiting. Type your name and press Join.'); }
   tierRow(); if (pick) box.addEventListener('click', () => setTimeout(tierRow));   // another hero, another choice
-  $('#coBack').onclick = () => { coop.link?.close(); location.href = pick ? pick.back() : location.pathname; };
+  $('#coBack').onclick = () => { coop.link?.close(); location.replace(pick ? pick.back() : location.pathname); };
 
   return new Promise(done => {
     let busy = false, tries = 0;

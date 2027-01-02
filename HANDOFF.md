@@ -2,6 +2,15 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2027-01-02 (morning) - Claude (Opus 5.6): trips no longer leave the old island in memory (a fix, no switch)
+- **The owner, 8:56 am:** go. `location.assign` kept every old island alive in Chrome's back/forward cache.
+- **Changed:** every trip is `location.replace` now: js/travel.js (js/town/town.js goes through it), js/menus.js, js/game/coopGame.js, js/land/fireisland/lifts.js, js/evershore/ending.js, js/demo/coopButtons.js, js/coop/lobby.js. The level editor and test tools keep `location.href`.
+- **New:** tools/speed/trips.mjs, the cache ON. Before: 3063 -> 4493 MB after one trip, out of memory on the second. After: Halfstorm 3739, 3729, 3209 MB over six trips.
+- **Checked by script:** gold and place after each trip, pause -> title -> Continue, all fire island lifts and tunnels, two players Applebell -> Keep -> Applebell.
+- **Back button:** leaves the game for the page before it. Forward wakes the game as it was.
+- **Not checked:** a person, a real graphics card, the thank-you page's button, the two-player lobby's buttons.
+- **Next:** nothing open.
+
 ## 2027-01-02 (night) - Claude (Opus 5.6): the night list, eight jobs, all ON in the demo
 - **The owner, Jan 1, 11:07 pm:** his go for the whole list, no questions, safest option, write it down.
 - **ON:** the three days in one go (`dayTwo`, `dayThree`) and the far dock; Nell's living face and her meeting with big people (`nellFace`, `townTalk`); Hoist's quest talks with big people (`townTalk`); Tess's new body (`newTess`); Nolan's flying crescent and bigger spin (`flySlash`).

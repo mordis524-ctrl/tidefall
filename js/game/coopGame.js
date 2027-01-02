@@ -328,18 +328,18 @@ function keepTreasure() { const t = G.hero?.treasure; if (!t) return; claimOverf
 // DEMO: each goes home to their own Applebell with everything they earned. title = to the title screen instead
 function goHome(title) {
   try { out.push(['bye']); flush(); } catch (e) { /* gone */ } endTrip(); keepTreasure(); saveNow(); coop.left = true;
-  if (title !== true && ZONE.id === TOWN_ID) { cover(ZONE.name); setTimeout(() => { coop.link?.close(); location.assign(location.pathname + travelURL(TOWN_ID, G.hero.id)); }, 400); return; }   // TOGETHER IN TOWN: the same town, on his own
-  if (title !== true && travel.go(TOWN_ID)) return; setTimeout(() => { coop.link?.close(); location.href = location.pathname + '?demo'; }, 150);
+  if (title !== true && ZONE.id === TOWN_ID) { cover(ZONE.name); setTimeout(() => { coop.link?.close(); location.replace(location.pathname + travelURL(TOWN_ID, G.hero.id)); }, 400); return; }   // TOGETHER IN TOWN: the same town, on his own
+  if (title !== true && travel.go(TOWN_ID)) return; setTimeout(() => { coop.link?.close(); location.replace(location.pathname + '?demo'); }, 150);
 }
 // TOGETHER IN TOWN: both save, both load the next place, both find each other again there (js/coop/trip.js)
 function goTogether(zone, seed) {
   if (coop.moving) return; if (ZONE.id !== TOWN_ID) keepTreasure(); saveNow(); const url = startTrip(zone, seed); if (!url) { panel.say('This browser can’t save right now, so you can’t travel.'); return; }
   flush(); coop.moving = true; G.running = false; G.paused = true; G.moving = false; cover(destinationOf(zone)?.name || ''); sfx('pickup'); dispatchEvent(new Event('tf-leave'));
-  setTimeout(() => { coop.link?.close(); location.assign(url); }, 700);
+  setTimeout(() => { coop.link?.close(); location.replace(url); }, 700);
 }
 coop.leave = title => {
   if (coop.demo) { goHome(title); return; }
-  try { out.push(['bye']); flush(); } catch (e) { /* gone */ } sessionStorage.removeItem(KEEP); setTimeout(() => { coop.link?.close(); location.href = location.pathname + '?coop'; }, 150); };
+  try { out.push(['bye']); flush(); } catch (e) { /* gone */ } sessionStorage.removeItem(KEEP); setTimeout(() => { coop.link?.close(); location.replace(location.pathname + '?coop'); }, 150); };
 
 // ================= DEMO: real heroes =================
 function demoFrame(dt, f) {

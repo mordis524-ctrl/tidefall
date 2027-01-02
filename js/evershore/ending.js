@@ -15,7 +15,7 @@ export function createEnding({ G, st, save, sfx, quiet }) {
     page = el('section'); page.id = 'evershoreEnd'; page.setAttribute('role', 'dialog'); page.setAttribute('aria-label', END.title); page.append(el('style', '', CSS)); const box = el('div'); page.append(box);
     box.append(el('small', '', END.small), el('h2', '', END.title), ...END.lines.map(l => el('p', '', l)), el('div', 'who', `${h.name}, level ${st.lvl}. ${time(h.playTime || 0)} on Halfstorm.`));
     const stay = el('button', 'main', END.stay), out = el('button', '', END.leave); stay.type = out.type = 'button'; box.append(stay, out); document.body.append(page); requestAnimationFrame(() => page?.classList.add('on')); setTimeout(() => page?.classList.add('on'), 60); setTimeout(() => stay.focus({ preventScroll: true }), 900); sfx('soulChime', { volume: .7 });
-    stay.onclick = close; out.onclick = () => { save(); leave(DEMO.title); location.assign('?' + DEMO.param); };
+    stay.onclick = close; out.onclick = () => { save(); leave(DEMO.title); location.replace('?' + DEMO.param); };
     page.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') { e.preventDefault(); close(); } });
   }
   function close() { const p = page; if (!p) return; page = null; p.classList.remove('on'); p.style.pointerEvents = 'none'; setTimeout(() => p.remove(), 1200); G.paused = false; G.running = !!G.hero && !st.dead; }

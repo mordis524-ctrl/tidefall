@@ -12,3 +12,4 @@ Headless speed checks (not part of the game). Setup in an empty folder: `npm i t
 - `node soft.mjs [repo] ['<link>']`: `softBuild` with a stand-in for the graphics driver.
 - `node page.mjs ['<link>']`: does the page over the game (bars, labels) make the browser work out its style in every picture, and what does a number, a bar, a hidden thing cost?
 - `[LATE=3] node jerk.mjs '<link>' 'x,z,yaw;...'`: he runs, bends, turns and stops while the pictures come unevenly. How much do he, his height, the camera and the view jump from one picture to the next?
+- `node trips.mjs [trips]`: a saved hero goes from island to island with Chrome's back/forward cache ON (Playwright turns it off). Memory, history, gold, arrival, Back button. **Must say all good.** Needs about 5 GB free.
