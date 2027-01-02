@@ -24,6 +24,8 @@ export function puppet(id, colors, dress) {
     tick(t) { dt = last == null ? .016 : clamp(t - last, 0, .1); last = t; }, get dt() { return dt; },
     turn(n, x = 0, y = 0, z = 0) { bones[n]?.o.rotation.set(x, y, z); }, axis(n, a, v) { bones[n]?.o.quaternion.setFromAxisAngle(a, v); },
     move(n, x = 0, y = 0, z = 0) { const b = bones[n]; b?.o.position.set(b.p.x + x, b.p.y + y, b.p.z + z); }, size(n, s, y = s) { bones[n]?.o.scale.set(s, y, s); },
+    // a beat whose speed may change: added up frame by frame. Never t * speed, or the body jumps with every change (docs/ROCKCRAB.md)
+    beats(k, rate) { return soft['~' + k] = (soft['~' + k] ?? (last || 0) * rate) + dt * rate; },
     ease(k, to, rate = 9) { return soft[k] = soft[k] == null ? to : soft[k] + (to - soft[k]) * Math.min(1, dt * rate); } };
 }
 const legs = (b, t, v, w = 4, reach = .5) => { for (const [n, o] of [['L', 0], ['R', Math.PI]]) { const s = S(t * w + o); b.turn('leg' + n, -s * reach * v, 0, 0); b.turn('leg' + n + '2', Math.max(0, C(t * w + o)) * reach * 1.7 * v, 0, 0); } };
