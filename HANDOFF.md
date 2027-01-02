@@ -2,6 +2,14 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2027-01-01 (night) - Claude (Opus 5.6): the big raider has a back that bends (`haulerBack`, ON), and carries Tess (`haulerCarry`, OFF, the owner looks first)
+- **The owner, 10:30 pm:** go. Re-rig in Blender, his Mutant motions, the lift by hand, its own link before it replaces the rope.
+- **New:** crew/hauler3.glb, films/motions/tess_carried.glb, js/land/newvale/raid/carry.js, carry-test.html, js/motionsTest/carry.js, tools/atelier/raiders/hauler3.py, hauler_moves.py, hauler_carry.py, hauler_lib.py, tools/open/haulerCarry.mjs, carryPage.mjs.
+- **Shared files touched:** js/land/foes/ (valeBodies, raiderBrains, mould, `pace` in foes.js), js/data/raiders.js, js/data/land/newvale/raid.js, raid/index.js and catch.js, .gitignore (`*.fbx`).
+- **Checked by script:** the whole attack won; losing Tess and starting again; the rope version on the new rig; the Hauler in the Keep; built too late 0. By eye: every new move. **Not checked:** a person, real FPS, sounds, two players, the ad blocker list.
+- **Weak:** he roars with his mouth shut; from straight behind one sees only her feet.
+- **Next:** his yes or no to `haulerCarry`. Yes: true in js/data/newLooks.js, his line in docs/TO_CHECK.md moves to part 1.
+
 ## 2027-01-01 (11:15 pm) - Claude (Opus 5.6): Button Island's creatures move, a test page only
 - **The owner, 10:53 pm:** go for the plan (save ChatGPT's five creatures, mend, bones and moves, dog and cat friendly, the other three with a fight of their own, a test page).
 - **New:** js/packs/buttonCreatures.js, js/packs/creatures/ (5 files), js/packs/buttonCreaturesPage.js, js/data/buttonCreatures.js, button-creatures-test.html, assets/models/packs/people/buttoncreatures*, tools/atelier/packs/buttoncreatures.py + .mjs, tools/open/buttonCreatures.mjs, docs/BUTTONCREATURES.md. Originals: branch `originals`, buttonisland/creatures/.
@@ -265,10 +273,3 @@
 - **Needs owner review:** behind is 9 from the playing camera, about 8 close up (streak like a ribbon, flat bun). Two tries made.
 - **Not done:** film face for the new head (only matters for `threeDays`).
 - **Checked by script:** moves (nothing worth naming through him), built.mjs same as main (3, in the Bag), ad blockers fine, demo loads him. **Not checked:** a person, a controller, real FPS.
-
-## 2027-01-01 (11:40 am) - Claude (Sonnet 5.6): bossSigns, quietFoes, blueSpark, newChests ON (game and demo)
-- **The owner, 11:29 am:** turn all of it on and test it as one big demo, notes come from there. This is not yet a yes that any of it is finished.
-- **Off again:** `&old=bossSigns,quietFoes,blueSpark,newChests`.
-- **Left off:** `threeDays` (his no, Dec 30, not fixed since), `fireIsland` (no way to it from the demo, own link), the ChatGPT test pieces (boatbuilder, playerBoat, villageHomes, tavernRoom), the townspeople rows, the old high-camera Bellwake switches.
-- **Checked by script:** demo title, Halfstorm, Hoist, the Keep, Applebell, old Bellwake load without errors. **Not checked:** a played fight, a controller, FPS.
-- **Next:** his playtest notes.

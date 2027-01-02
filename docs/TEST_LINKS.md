@@ -5,7 +5,15 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 The live game asks for the password first.
 
 
-## Button Island's creatures, a test page (Jan 1, 2027, 11:15 pm), newest
+## The big raider's new back, and how he carries Tess (Jan 1, 2027, night), newest
+His go: 10:30 pm. `haulerBack` is on, `haulerCarry` waits for his yes. docs/RAIDERS.md "The third rig".
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **He picks Tess up and carries her,** in the village attack | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&spot=raid&raid=grab&lvl=8&new=evershore,haulerCarry&noarrival&fps | 1. Is the carrying a yes? 2. Does the scene feel too long (9.6 seconds, before 5.5)? 3. Can you always tell he has her? 4. FPS? | 9 | |
+| **All his moves, from every side** | https://mordis524-ctrl.github.io/tidefall/carry-test.html | Anything that looks wrong up close? | 9 | |
+| The rope, as it is now, with the new back | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&spot=raid&raid=grab&lvl=8&new=evershore&noarrival&fps | Does he still hit as hard? | 9 | |
+
+## Button Island's creatures, a test page (Jan 1, 2027, 11:15 pm)
 Only a test page, Button Island isn't built yet. docs/BUTTONCREATURES.md.
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|

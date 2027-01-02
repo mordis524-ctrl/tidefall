@@ -156,7 +156,9 @@ Drying Room and Lookout 8, stone right beside the camera is smooth, no sounds of
 ## The attack on Halfstorm's village (switch `villageRaid`, Dec 28)
 - [ ] The villagers and Tess are bodies from the free pack: 7.5. Tess needs her own, she is carried through the most important moment.
 - [ ] From far off the crew is dark against the evening sea: 8.5. More light on their edges, if he says he can't tell them apart.
-- [ ] The Hauler drags Tess by both her hands, she slides rather than stumbles: 8.5.
+- [ ] The Hauler drags Tess by both her hands, she slides rather than stumbles: 8.5. Gone with `haulerCarry`, if the owner says yes.
+- [ ] The Hauler roars with his mouth shut: his sculpt has no jaw. 8.
+- [ ] In the dry halls of the Keep the Table Boys, Cook and Harpooner still wade as if in water (the halls lie below the sea's height). The Hauler walks there since `haulerBack`, one line in `pace`, js/land/foes/foes.js.
 - [ ] The Table Boys' feet still slip a little when they turn quickly around him: 8.5.
 - [ ] No sounds of their own yet: water running off them, wet steps, the harpoon's rope: 7.
 

@@ -47,7 +47,7 @@ The owner's Mixamo files, Jan 1, 5:57 pm, his go 6:16 pm. Talking_1 was the same
 - **Turning with real steps:** every turn on the spot of more than 40 degrees, also toward you when you talk to somebody. The clips hold only the steps, `TURNS` in js/data/townMotions.js says how far he is turned at each moment (the tool prints it). js/town/bodies.js `turning`.
 - **Ready, used nowhere yet** (for scenes): Point, Sad, Thanks, React, TakeItem, Dig (needs a shovel in his hands), Hostage, StopWalk (walks 1.2 m and stops: whoever plays it must move him afterward).
 - **Minnow:** SitDrink sits with the knees apart, not for her dress. Take SitTalk or her own sitting.
-- **Waits for the raider's chat:** the three Mutant files, Walking (the carrier) and Being Carried. They need the owner's .fbx files again.
+- **The raider's five** (three Mutant files, Walking, Being Carried): done Jan 1, night, on the Hauler's new rig. docs/RAIDERS.md "The third rig".
 
 | Clip | What | Claude's score |
 |---|---|---|

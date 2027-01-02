@@ -13,7 +13,7 @@ export function createMould(man) {
   function aim(o, child, dir, k) { spot(o, a); spot(child, b).sub(a).normalize(); qb.setFromUnitVectors(b, c.copy(dir).normalize()); if (k < 1) qb.slerp(new THREE.Quaternion(), 1 - k); turn(o, qb.clone()); }
   return {
     ok, back() { for (const [o, q] of kept) o.quaternion.copy(q); kept.clear(); },
-    lean(x, y, k = 1) { if (!ok) return; man.updateMatrixWorld(true); turn(bone.Spine, qb.setFromAxisAngle(Y, y * k).clone()); turn(bone.Spine, qb.setFromAxisAngle(X, x * k).clone()); },
+    lean(x, y, k = 1) { if (!ok) return; man.updateMatrixWorld(true); for (const [n, part] of bone.Spine2 && bone.Spine1 ? [['Spine', .4], ['Spine1', .35], ['Spine2', .25]] : [['Spine', 1]]) { turn(bone[n], qb.setFromAxisAngle(Y, y * k * part).clone()); turn(bone[n], qb.setFromAxisAngle(X, x * k * part).clone()); } },          // HAULERBACK: a back of three bones bends bit by bit
     reach(side, p, bend, k = 1) {
       if (!ok || k <= 0) return; const A = bone['Arm' + side], F = bone['Fore' + side], H = bone['Hand' + side]; man.updateMatrixWorld(true); spot(A, a); const u = spot(F, b).distanceTo(a), v = spot(H, c).distanceTo(b), at = a.clone(); to.fromArray(p).sub(at); const L = Math.min(to.length(), (u + v) * .985); to.normalize();
       const s = Math.min(1, Math.max(-1, (u * u + L * L - v * v) / (2 * u * L))), side2 = el.fromArray(bend); side2.addScaledVector(to, -side2.dot(to)).normalize(); const up = to.clone().multiplyScalar(s).addScaledVector(side2, Math.sqrt(1 - s * s)), end = to.clone().multiplyScalar(L).add(at); aim(A, F, up, k); aim(F, H, end.sub(spot(F, new THREE.Vector3())), k);

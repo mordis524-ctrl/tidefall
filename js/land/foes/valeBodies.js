@@ -48,11 +48,11 @@ export function valeBody(kind) {
     const D = a.getClip().duration; if (at !== undefined) a.time = clamp(at, 0, .999) * D; mixer.update(dt);
   }
   // STEPS (the Drowned Captain's crew): the clip follows the meters he really goes, and he turns toward where he is going while chest and head keep looking where he looks. f.mps, f.way = speed and direction measured in foes.js
-  const STEPPING = new Set(['walk', 'idle', 'wade', 'leave', 'haul', 'back']), spine = src && B.steps ? man.getObjectByName('Spine') : null, laid = { base: null, mine: new THREE.Quaternion() }, UPY = new THREE.Vector3(0, 1, 0); let twist = 0, back = false;
+  const STEPPING = new Set(['walk', 'idle', 'wade', 'leave', 'haul', 'carry', 'back']), spine = src && B.steps ? man.getObjectByName('Spine') : null, laid = { base: null, mine: new THREE.Quaternion() }, UPY = new THREE.Vector3(0, 1, 0); let twist = 0, back = false;
   function stepping(s, f, dt) {
-    const v = f.mps || 0, wet = f.wet && s !== 'haul', go = v > .12; let off = go ? Math.atan2(S(f.way - f.face), Math.cos(f.way - f.face)) : 0, dir = 1; back = s === 'back' || v < B.steps.fast && Math.abs(off) > (back ? 1.3 : 2); if (back) { off -= Math.sign(off) * Math.PI; dir = -1; off = clamp(off, -1.2, 1.2); }          // a runner always runs forward, whoever walks may step back
-    if (s === 'haul') off = 0; twist += Math.atan2(S(off - twist), Math.cos(off - twist)) * Math.min(1, dt * 15); twist = Math.atan2(S(twist), Math.cos(twist)); const id = !go ? 'idle' : s === 'haul' || s === 'leave' ? s : wet ? 'wade' : v > B.steps.fast ? 'running' : 'walking', D = acts[id]?.getClip().duration || 1;
-    clip(id, dt, { rate: go ? -dir * Math.min(3.4, v * D / B.steps[id]) : 1, blend: 9 });
+    const v = f.mps || 0, arms = s === 'haul' || s === 'carry' /* he has somebody */, wet = f.wet && !arms, go = v > .12; let off = go ? Math.atan2(S(f.way - f.face), Math.cos(f.way - f.face)) : 0, dir = 1; back = s === 'back' || v < B.steps.fast && Math.abs(off) > (back ? 1.3 : 2); if (back) { off -= Math.sign(off) * Math.PI; dir = -1; off = clamp(off, -1.2, 1.2); }          // a runner always runs forward, whoever walks may step back
+    if (arms) off = 0; twist += Math.atan2(S(off - twist), Math.cos(off - twist)) * Math.min(1, dt * 15); twist = Math.atan2(S(twist), Math.cos(twist)); const id = !go ? (s === 'carry' ? 'hold' : 'idle') : arms || s === 'leave' ? s : wet ? 'wade' : v > B.steps.fast ? 'running' : 'walking', D = acts[id]?.getClip().duration || 1;
+    clip(id, dt, { rate: go ? (B.steps.ahead?.includes(id) ? dir : -dir) * Math.min(3.4, v * D / B.steps[id]) : 1, blend: 9 });
   }
   function untwist() {          // the clip may leave the bone as it is: then it still holds what was put on it last time
     if (!spine) return; if (laid.base && spine.quaternion.equals(laid.mine)) spine.quaternion.copy(laid.base); (laid.base ??= new THREE.Quaternion()).copy(spine.quaternion); qa.identity(); for (let o = spine.parent; o && o !== man; o = o.parent) qa.premultiply(o.quaternion);
@@ -72,7 +72,7 @@ export function valeBody(kind) {
     if (B.steps) untwist(); man.position.set(0, Math.abs(S(w)) * (B.bob || 0) * run - sink * B.tall - (f.low || 0), 0); man.rotation.set((B.lean || 0) * run + (B.pitch || 0) * S(w * 2) * run, twist, (B.roll || 0) * S(w) * run + sway * S(t * 9) + dug * S(t * 40));
     f.shape?.(dt); return b;
   }
-  const b = { root, man, bones: {}, hand, pose, steady: true /* no trembling before a blow (tells.js): on these it only looks like a fault */, glow() {}, free() { mixer?.stopAllAction(); },
+  const b = { root, man, bones: {}, hand, pose, acts /* CARRY: whoever he carries plays the same clips at the same second (js/land/newvale/raid/carry.js) */, steady: true /* no trembling before a blow (tells.js): on these it only looks like a fault */, glow() {}, free() { mixer?.stopAllAction(); },
     show(on) { for (const o of stones) o.visible = on; for (const o of held) o.visible = on; },
     fall(t) {          // he goes down with his own clip; a crab ends on its back. Then he is gone, small, in a second
       if (!t) { gone = 0; last = null; } const dt = clamp(t - gone, 0, .1); gone = t; if (!mixer) return false; unswing(); const D = acts.death?.getClip().duration || .8, k = Math.min(1, t / D); clip('death', dt || .016, { at: k, blend: 20 });

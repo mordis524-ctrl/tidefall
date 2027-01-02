@@ -22,8 +22,9 @@ const crew = K => ({
     const o = f.e.orders; if (o) {
       if (o.wait > 0) { o.wait -= dt; return K.think(f, p, dt, T, d, W); }          // first he finishes what he is doing
       o.age = (o.age || 0) + dt; const L = Math.hypot(o.to[0] - p.x, o.to[1] - p.z), pose = o.pose || 'wade'; if (f.state !== pose) W.go(f, pose);
-      if (L < (o.near || .4) || o.until?.(d) || o.pose !== 'haul' && !o.firm && o.age > 16) { f.e.orders = null; W.go(f, 'walk'); f.cd = rnd(.2, .7); o.done?.(f); return false; }
-      f.slowed = Math.max(0, (f.slowed || 0) - dt); if (f.e.hp < (f.hpWas ?? f.e.hp) - .5) f.slowed = o.stagger || 0; f.hpWas = f.e.hp; const s = (o.speed || 1) * (f.slowed > 0 ? .22 : 1); return o.straight ? W.to(f, p, ...o.to, s, dt, 4) : go(W, f, p, ...o.to, s, dt, 4);
+      if (L < (o.near || .4) || o.until?.(d) || o.pose !== 'haul' && o.pose !== 'carry' && !o.firm && o.age > 16) { f.e.orders = null; W.go(f, 'walk'); f.cd = rnd(.2, .7); o.done?.(f); return false; }
+      f.slowed = Math.max(0, (f.slowed || 0) - dt); if (f.e.hp < (f.hpWas ?? f.e.hp) - .5) f.slowed = o.stagger || 0; f.hpWas = f.e.hp; const s = (o.speed || 1) * (f.slowed > 0 ? .22 : 1); if (o.round) { const w = aim(p, { x: o.to[0], z: o.to[1] }), off = Math.abs(wrap(w - f.face)), q = s * dt * Math.max(.45, C(Math.min(1.2, off))); f.face = W.turn(f.face, w, dt * o.round); p.x += S(f.face) * q; p.z += C(f.face) * q; return true; }          // CARRY: with somebody in his arms he walks a bend, he doesn't spin on the spot
+      return o.straight ? W.to(f, p, ...o.to, s, dt, 4) : go(W, f, p, ...o.to, s, dt, 4);
     }
     return K.think(f, p, dt, T, d, W);
   },
@@ -149,14 +150,16 @@ const hauler = crew({
     if (f.state === 'slam') { if (f.t > .22) W.go(f, 'spent'); return false; }
     if (f.state === 'spent') { if (f.t > H1.spent.seconds) W.go(f, 'up'); return false; }
     if (f.state === 'up') { if (f.t > .4) { f.cd = slot(f) * N.rest * .6; W.go(f, 'walk'); } return false; }
-    if (f.state === 'grab' || f.state === 'lift') { if (f.t > f.long && !f.a.stay) W.go(f, 'walk'); return false; } return false;
+    if (f.state === 'letgo' && f.t > 1.1) shut(f);          // he stands still until she is on her feet, but isn't open that long
+    if (f.state === 'grab' || f.state === 'lift' || f.state === 'roar' || f.state === 'take' || f.state === 'letgo') { if (f.t > f.long && !f.a.stay) W.go(f, 'walk'); return false; } return false;
   },
   on: {
     wind(f, a, W) { f.long = H1.slam.wind; f.face = a.face; const p = at(f); f.m = f.hit = W.marks.add({ shape: 'circle', x: p.x + S(a.face) * H1.slam.at, z: p.z + C(a.face) * H1.slam.at, r: H1.slam.r * Math.sqrt(f.big), wind: H1.slam.wind }); say(W, f, 'clubLift', { pitch: .85, volume: .8 }); },
     slam(f, a, W) { f.long = .22; const m = f.hit || { x: at(f).x + S(f.face) * H1.slam.at, z: at(f).z + C(f.face) * H1.slam.at, r: H1.slam.r }; if (f.hit) W.strike(f, f.hit, H1.slam.hurt, { push: H1.slam.push }); W.shake(.42); W.shocks.add(m.x, m.z, .5, m.r * 1.35, .42, '#ffe6b4', .8); W.bits.spray('dust', m.x, .2, m.z, 14, SAND, { speed: 4.2, up: 2.6, size: .9, life: .7, pull: 1 }); W.bits.spray('chip', m.x, .2, m.z, 12, SAND, { speed: 4.6, up: 5, size: .16, life: .8 }); say(W, f, 'giantStep', { volume: 1 }); say(W, f, 'clubSlam', { volume: .9 }); f.e.onSlam?.(m); },
     spent(f) { f.long = H1.spent.seconds; open(f, H1.spent.mul); }, up(f) { f.long = .4; }, grab(f, a) { f.long = a.s || 1.38; }, lift(f, a) { f.long = a.s || .5; },
+    roar(f, a, W) { f.long = a.s || 3.9; say(W, f, 'crabHeave', { pitch: .62, volume: .9 }); }, take(f, a) { f.long = a.s || 2.9; }, carry(f) { f.long = 1; }, letgo(f, a) { f.long = a.s || 1.9; open(f, V.caught.mul); },
   },
-  off: { spent: shut },
+  off: { spent: shut, letgo: shut },
   tick(f, dt, W) { if (!(f.v > .1)) return; if ((f.foot = (f.foot || 0) - dt * Math.max(.5, f.v)) < 0) { f.foot = .52; const p = at(f), d = W.far(f, W.P.x, W.P.z); if (d < 16) { W.shake(.05 * (1 - d / 16)); W.bits.spray('dust', p.x, .1, p.z, 2, SAND, { speed: .9, up: .7, size: .5, life: .45, pull: .8 }); W.sfx('giantStep', { volume: .28 * (1 - d / 18), pitch: 1.5 }); } } },
 });
 export const RAIDER_BRAINS = { tableBoy, cook, harpooner, hauler };

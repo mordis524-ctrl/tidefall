@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Tidefall · The Hauler carries Tess (test)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;background:#12162a;color:#fff8dc;font:15px system-ui}
+canvas{display:block;cursor:grab;touch-action:none}
+nav,footer{position:fixed;left:50%;transform:translateX(-50%);display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center;width:max-content;max-width:98%;background:#101930ee;border:1px solid #b48e4eab;border-radius:13px;padding:8px}
+nav{top:10px}footer{bottom:10px}
+button{font:600 15px system-ui;background:#263753;border:1px solid #526787;color:#e7f4ff;padding:9px 13px;border-radius:7px;cursor:pointer}
+button[aria-pressed=true]{color:#181c37;background:#ffda8c;border-color:#ffedae}
+#status{position:fixed;top:46%;left:50%;transform:translate(-50%,0);background:#0b1538cc;border-radius:8px;padding:14px;font-size:17px}
+</style>
+<nav aria-label="What he does" id="moves"></nav>
+<footer><button id="toggle">Pause</button><span id="speeds"></span><span id="views"></span></footer>
+<div id="status">Loading…</div>
+<script>{const u=new URL(location.href),p=u.searchParams;if(!p.has('new')){p.set('new','nearAll,villageRaid');history.replaceState(null,'',u);}}</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module" src="./js/motionsTest/carry.js"></script>
+</html>
