@@ -2,13 +2,14 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
-## 2027-01-01 (evening) - Claude (Opus 5.6): the water menus, finished, OFF until the owner's yes to the logo (`waterMenus`)
+## 2027-01-01 (evening) - Claude (Opus 5.6): the water menus, ON (`waterMenus`)
 - **The owner, 4:42 pm:** go. Title, pause, settings on water, no boxes; ripple on moving, splash on choosing; mouse, keys, controller; the old menus stay.
 - **New:** js/menuWater/ (8 files), js/data/menuLooks.js, css/menuWater.css, assets/art/menus/ (6 pictures), assets/art/logo-water*.svg, tools/atelier/title/logoWater.py, tools/menuWater/check.mjs, docs/WATER_MENUS.md.
 - **Shared files touched:** js/menus.js, js/game/start.js (two lines in the frame), js/ui/tideGlass.js, js/controls/padMenu.js (`tfNext`: a window that knows its own lines), js/data/controller.js (L1 R1 = pages in Settings), index.html (loading logo).
 - **Score:** 9, my own. **Checked by script:** every button and setting, arrow keys, pretend controller, giving a button a new place, 5 window sizes, text at 200%, nothing built late when the water opens, a land without a picture, quit to title, the old menus. **Not checked:** a person, a real controller, real FPS, two players (built in, never run), ad blocker list (can't be fetched here).
 - **Left out:** Old Wendell's boat and the big lighthouse of the old title; he knows.
-- **Next:** his yes, then "Turning it on" in docs/WATER_MENUS.md. Then sounds (ui/water-menus/JOB.md "Later").
+- **6:15 pm, the owner:** "Yes, turn them on. They look beautiful." On in the game and the demo, before: `&old=waterMenus`.
+- **Next:** his FPS. Then sounds (ui/water-menus/JOB.md "Later").
 
 ## 2027-01-01 (5:28 pm) - Claude (Opus 5.6): the crab fight after the owner's playtest, and two things for the whole game
 - **The owner, 4:47 pm:** go for all six.

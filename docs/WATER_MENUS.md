@@ -1,5 +1,5 @@
 # The water menus (switch `waterMenus`)
-The owner, Jan 1, 2027: title, pause and settings as words on water, no boxes, no gold frames, no rounded buttons. His words, the rules of the look and the sample: branch `originals`, ui/water-menus/JOB.md. **Off until he says yes to the new logo**, then on (see "Turning it on").
+The owner, Jan 1, 2027: title, pause and settings as words on water, no boxes, no gold frames, no rounded buttons. His words, the rules of the look and the sample: branch `originals`, ui/water-menus/JOB.md. **On since Jan 1, 2027, 6:15 pm** ("Yes, turn them on. They look beautiful."). The old ones: `&old=waterMenus`.
 
 | File | What |
 |---|---|
@@ -19,7 +19,6 @@ The owner, Jan 1, 2027: title, pause and settings as words on water, no boxes, n
 - **Settings, pages Controls and Your buttons:** the world goes on being drawn behind the water there, because they watch the controller in the game's own frame. Everywhere else in the pause the world isn't drawn at all.
 - **The hero list and "Delete hero?"** have the look too, they open right from the title. Bag, skills, souls, shops, the Controls page, Report a problem: later, each in its own chat (JOB.md "Later").
 
-## Turning it on (after his yes to the logo)
-1. `waterMenus: true` in js/data/newLooks.js and in `ASKED` (js/data/evershore.js). 2. `water=false` to `water=true` in index.html (the logo of the loading screen). 3. Line in docs/TO_CHECK.md from part 2 to part 1, before: `&old=waterMenus`.
+**To switch them off for everybody:** `waterMenus` to false in js/data/newLooks.js and in `ASKED` (js/data/evershore.js), `water=true` to `water=false` in index.html (twice: the logo of the loading screen).
 
 **Check:** `BOT_MODULES=<folder with playwright and three> BOT_CHROME=<browser> node tools/menuWater/check.mjs <pictures folder>`: every button and setting, arrow keys, a pretend controller, five window sizes.
