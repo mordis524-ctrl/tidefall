@@ -46,6 +46,7 @@ The owner's Mixamo files, Jan 1, 5:57 pm, his go 6:16 pm. Talking_1 was the same
 - **For any town with `motions: true`:** a place gets `pose: 'tend' | 'dance' | 'lean'` (standing) or `'drink' | 'cross'` (on a seat). Names and times: js/data/townMotions.js. A mug comes by itself (js/town/errands.js). `lean`: his feet .4 m before the wall, `tight: true`.
 - **Turning with real steps:** every turn on the spot of more than 40 degrees, also toward you when you talk to somebody. The clips hold only the steps, `TURNS` in js/data/townMotions.js says how far he is turned at each moment (the tool prints it). js/town/bodies.js `turning`.
 - **Ready, used nowhere yet** (for scenes): Point, Sad, Thanks, React, TakeItem, Dig (needs a shovel in his hands), Hostage, StopWalk (walks 1.2 m and stops: whoever plays it must move him afterward).
+- **Minnow:** SitDrink sits with the knees apart, not for her dress. Take SitTalk or her own sitting.
 - **Waits for the raider's chat:** the three Mutant files, Walking (the carrier) and Being Carried. They need the owner's .fbx files again.
 
 | Clip | What | Claude's score |
