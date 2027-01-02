@@ -7,11 +7,11 @@ const S = Math.sin, C = Math.cos, SAND = ['#f2d9a4', '#e0bd84', '#fff0cc'], soft
 const X = new THREE.Vector3(1, 0, 0), q = new THREE.Quaternion(), p = new THREE.Quaternion(), r = new THREE.Quaternion();
 // The claw: its bone is turned in the body's own space after the clip has moved it. The clip doesn't write a bone again that stands still, so what was added comes off first
 function arm(f) {
-  const man = f.B.man, B = ['Crusher', 'Nipper'].map(n => ({ o: man.getObjectByName(n), base: null, mine: new THREE.Quaternion() })), body = man.getObjectByName('Body'); let up = 0, low = 0;
+  const man = f.B.man, B = ['Crusher', 'Nipper'].map(n => ({ o: man.getObjectByName(n), base: null, mine: new THREE.Quaternion() })), body = man.getObjectByName('Body'); let up = 0, low = 0, tug = 0, beat = 0;
   const bend = (b, a) => { if (!b.o) return; if (b.base && b.o.quaternion.equals(b.mine)) b.o.quaternion.copy(b.base); (b.base ??= new THREE.Quaternion()).copy(b.o.quaternion); p.identity(); for (let o = b.o.parent; o && o !== man; o = o.parent) p.premultiply(o.quaternion); q.setFromAxisAngle(X, a); b.o.quaternion.premultiply(r.copy(p).invert().multiply(q).multiply(p)); b.mine.copy(b.o.quaternion); };
   f.shape = dt => { const s = f.state, k = f.k, want = s === 'lift' ? soft(k * 1.5) : 0, down = s === 'slam' || s === 'stuck' ? 1 : 0; up += (want - up) * Math.min(1, dt * (s === 'slam' ? 40 : 9)); low += (down - low) * Math.min(1, dt * (down ? 34 : 6));
     const pull = s === 'stuck' ? Math.max(0, S(f.t * 13)) * .16 * (k > .25 ? 1 : 0) : 0, shake = s === 'lift' && k > .6 ? S(f.t * 46) * .05 : 0; bend(B[0], -1.75 * up + .62 * low - pull + shake); bend(B[1], -.35 * up);
-    if (body) { man.rotation.x += -.20 * up + .24 * low - pull * .5; man.position.y += .06 * up - .05 * low; if (s === 'stuck') man.rotation.z += S(f.t * 13) * .05; } };
+    if (body) { man.rotation.x += -.20 * up + .24 * low - pull * .5; man.position.y += .06 * up - .05 * low; tug += ((s === 'stuck' ? 1 : 0) - tug) * Math.min(1, dt * 9); if (tug > .01) man.rotation.z += S(beat += dt * 13) * .05 * tug; } };
 }
 const aim = (a, b) => Math.atan2(b.x - a.x, b.z - a.z), at = f => f.e.g.position;
 const shield = (f, on) => { if (!f.e.def) return; const A = CLAW[f.kind].armor; f.e.def.frontArmor = on && A < 1 ? A : undefined; };

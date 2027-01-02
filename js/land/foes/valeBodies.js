@@ -46,7 +46,7 @@ export function valeBody(kind) {
     const D = a.getClip().duration; if (at !== undefined) a.time = clamp(at, 0, .999) * D; mixer.update(dt);
   }
   // STEPS (the Drowned Captain's crew): the clip follows the meters he really goes, and he turns toward where he is going while chest and head keep looking where he looks. f.mps, f.way = speed and direction measured in foes.js
-  const STEPPING = new Set(['walk', 'idle', 'wade', 'leave', 'haul', 'back']), spine = src && B.steps ? man.getObjectByName('Spine') : null, laid = { base: null, mine: new THREE.Quaternion() }, UPY = new THREE.Vector3(0, 1, 0); let twist = 0, back = false;
+  const STEPPING = new Set(['walk', 'idle', 'wade', 'leave', 'haul', 'back']), spine = src && B.steps ? man.getObjectByName('Spine') : null, laid = { base: null, mine: new THREE.Quaternion() }, UPY = new THREE.Vector3(0, 1, 0); let twist = 0, back = false, phase = Math.random() * 6;
   function stepping(s, f, dt) {
     const v = f.mps || 0, wet = f.wet && s !== 'haul', go = v > .12; let off = go ? Math.atan2(S(f.way - f.face), Math.cos(f.way - f.face)) : 0, dir = 1; back = s === 'back' || v < B.steps.fast && Math.abs(off) > (back ? 1.3 : 2); if (back) { off -= Math.sign(off) * Math.PI; dir = -1; off = clamp(off, -1.2, 1.2); }          // a runner always runs forward, whoever walks may step back
     if (s === 'haul') off = 0; twist += Math.atan2(S(off - twist), Math.cos(off - twist)) * Math.min(1, dt * 15); twist = Math.atan2(S(twist), Math.cos(twist)); const id = !go ? 'idle' : s === 'haul' || s === 'leave' ? s : wet ? 'wade' : v > B.steps.fast ? 'running' : 'walking', D = acts[id]?.getClip().duration || 1;
@@ -63,10 +63,10 @@ export function valeBody(kind) {
     if (B.steps && STEPPING.has(s)); else if (walks || s === 'graze') { const fast = v > .72 && acts.running; clip(v < .06 ? 'idle' : fast ? 'running' : 'walking', dt, { rate: v < .06 ? 1 : Math.max(.55, v * (fast ? 1.05 : 1.5)) }); }
     else if (M.length > 2) clip(M[0], dt, { at: M[1] + (M[2] - M[1]) * k, blend: 24 }); else clip(M[0], dt, { rate: M[1] ?? 1 });
     // what the clips leave out: weight. A step pushes him up, he leans into a run and rolls from foot to foot
-    const run = go('run', s === 'charge' || s === 'leap' ? 1.25 : walks ? v : 0, dt), w = t * (B.beat || 11) * (.6 + .5 * run), sink = go('sink', s === 'hidden' ? f.sink || 0 : s === 'dig' ? k * .9 : 0, dt, s === 'hidden' ? 5 : 16);
+    const run = go('run', s === 'charge' || s === 'leap' ? 1.25 : walks ? v : 0, dt), w = (phase += dt * (B.beat || 11) * (.6 + .5 * run)) /* added up frame by frame: the clock times a changing speed made every body jump */, sink = go('sink', s === 'hidden' ? f.sink || 0 : s === 'dig' ? k * .9 : 0, dt, s === 'hidden' ? 5 : 16);
     if (limbs.length && run > .05 && (walks || s === 'charge' || s === 'leap')) swing(1 + (B.stride - 1) * Math.min(1, run));          // the clips take small steps: legs swing farther the faster he goes
     if (tucked.length) { const h = go('tuck', s === 'hidden' ? 0.02 : 1, dt, s === 'hidden' ? 5 : 13); for (const { o, s: z } of tucked) o.scale.copy(z).multiplyScalar(h); }
-    if (B.steps) untwist(); man.position.set(0, Math.abs(S(w)) * (B.bob || 0) * run - sink * B.tall - (f.low || 0), 0); man.rotation.set((B.lean || 0) * run + (B.pitch || 0) * S(w * 2) * run, twist, (B.roll || 0) * S(w) * run + (s === 'dizzy' || s === 'stuck' ? .10 * S(t * 9) : 0) + (s === 'dig' ? .12 * S(t * 40) : 0));
+    if (B.steps) untwist(); man.position.set(0, Math.abs(S(w)) * (B.bob || 0) * run - sink * B.tall - (f.low || 0), 0); man.rotation.set((B.lean || 0) * run + (B.pitch || 0) * S(w * 2) * run, twist, (B.roll || 0) * S(w) * run + .10 * S(t * 9) * go('sway', s === 'dizzy' || s === 'stuck' ? 1 : 0, dt, 9) + (s === 'dig' ? .12 * S(t * 40) : 0));
     f.shape?.(dt); return b;
   }
   const b = { root, man, bones: {}, hand, pose, glow() {}, free() { mixer?.stopAllAction(); },

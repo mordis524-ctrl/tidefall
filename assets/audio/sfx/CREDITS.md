@@ -125,3 +125,5 @@ Cut, layered and leveled for Tidefall with `tools/free-sounds/build.py`, Decembe
 | free/dodge_2.mp3 | cloth2 (RPG Audio), knifeSlice2 (RPG Audio) | CC0 |
 | free/jump_1.mp3 | cloth3 (RPG Audio), footstep_grass_002 (Impact Sounds) | CC0 |
 | free/jump_2.mp3 | cloth1 (RPG Audio), footstep_grass_004 (Impact Sounds) | CC0 |
+
+`blue_alarm.mp3` (Jan 1, 2027): Blue in alarm on day one. Made by Claude with numbers (noise and three sine tones), nobody's recording.
