@@ -31,4 +31,4 @@ He hasn't decided the points under "Open" yet. **Plan with him first:** one ques
 2. Answered: on the beach below the street, the villagers help from above, and Tess speaks for the village. **Still open: her words, and everybody else's. He writes them together with Claude.**
 3. Which one or two special things does this town get first (shops, crafting shown for the first time, fun things going on)? What goes on the boat later?
 4. What happens to the old town, Applebell Green? He said on Dec 22 it goes to Bellwake, on Dec 24 he opened that again.
-Look into the story document before you ask, some of it may be written there already: https://claude.ai/artifact/8x7gjs8bn9aREVpqRVaepU
+Look into the story document before you ask, some of it may be written there already: (private, he gives you the link; it never stands in this public repo)

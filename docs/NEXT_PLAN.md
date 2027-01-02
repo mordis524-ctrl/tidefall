@@ -81,7 +81,7 @@ Turn him on when he is finished and give me one link that starts right in front 
 **The big build is planned: docs/TONIGHT.md.** 23 jobs in three waves, with what "done" means, the files each one touches and the questions still open. Anyone building works from that page. This page keeps the decisions.
 
 **Next step: one planning chat.** The owner is closing his other chats. In the new one he talks everything through with Claude, then the two of them decide what can really be built and in what order. No building in that chat until he says go.
-Read first: this section, the top three entries of HANDOFF.md, and the owner's story document: https://claude.ai/artifact/8x7gjs8bn9aREVpqRVaepU
+Read first: this section, the top three entries of HANDOFF.md, and the owner's story document: (private, he gives you the link; it never stands in this public repo)
 
 **Decided Dec 22 (night): the island and the boat**
 - An island is the main hub of the whole game. You wash up there. It starts almost empty, and story quests every player finishes add its people and places. No upgrade can be missed.
@@ -337,7 +337,7 @@ A place people come to with friends to explore, build strong characters, fight w
 
 | Subject | Where |
 |---|---|
-| Story, characters, chapters, island, co-op rules, open questions | https://claude.ai/artifact/8x7gjs8bn9aREVpqRVaepU |
+| Story, characters, chapters, island, co-op rules, open questions | (private, he gives you the link; it never stands in this public repo) |
 | Game direction: dungeon runs, horde mode, endgame, Steam | https://claude.ai/artifact/AV4EkKCkwtKkkr3XbxHUFF |
 | World, choices and replay research | https://claude.ai/artifact/TDC4iw8WTw8YrESDfd2Mih (copy: docs/design/rpg-world-design.md) |
 | Leveling and scaling | https://claude.ai/artifact/B3uKLbDtJNsv8Ah6iRmKsR (live numbers: js/data/scaling.js) |

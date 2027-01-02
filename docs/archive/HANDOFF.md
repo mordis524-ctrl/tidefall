@@ -2,6 +2,23 @@
 
 Search this file, never read it whole. Newest on top.
 
+## 2027-01-01 (afternoon) - Claude (Opus 5.6): twelve Mixamo motions on Nell, a test page only
+- **The owner, 12:19 pm:** go, on Nell first because Nolan gets a new model; everyone shall be able to use them.
+- **New:** motions-test.html, js/motionsTest/, tools/films/motions.py (+ two .json), assets/films/motions/nell.glb, docs/MOTIONS.md. Nothing in the game was changed.
+- **For the new Nolan:** the tool takes the motions off Nell's file, no .fbx needed. Steps in docs/MOTIONS.md.
+- **The raw .fbx files are not in the repo and must not be** (Adobe's rule, the repo is public).
+- **Checked by script:** no jumps between clips, standing feet stay put, close pictures of hands, page without errors. **Not checked:** other bodies in pictures, real FPS, inside the game.
+- **Weak:** Nell sleeps with open eyes (no eyelids), a hand in her face in Sleep, the rope's end when she sits.
+- **His answer, 12:49 pm:** good enough as basic motion; LookAround is out; the hands are the worst part. docs/MOTIONS.md.
+- **Next:** hands, then the new Nolan.
+
+## 2027-01-01 (12:40 pm) - Claude: the new Nolan, on main, OFF (`newNolan`)
+- **New:** the owner's newest Meshy model, mended in Blender and rigged with fingers, 1.83 m, own files (`hero_nolan2`). Old Nolan and the demo unchanged. docs/NOLAN.md (top), build pieces on `originals` heroes/nolan/part2/.
+- **His test:** `?evershore&new=newNolan&fps`. **On his yes:** switch on in game and demo (`ASKED`).
+- **Needs owner review:** behind is 9 from the playing camera, about 8 close up (streak like a ribbon, flat bun). Two tries made.
+- **Not done:** film face for the new head (only matters for `threeDays`).
+- **Checked by script:** moves (nothing worth naming through him), built.mjs same as main (3, in the Bag), ad blockers fine, demo loads him. **Not checked:** a person, a controller, real FPS.
+
 ## 2027-01-01 (11:40 am) - Claude (Sonnet 5.6): bossSigns, quietFoes, blueSpark, newChests ON (game and demo)
 - **The owner, 11:29 am:** turn all of it on and test it as one big demo, notes come from there. This is not yet a yes that any of it is finished.
 - **Off again:** `&old=bossSigns,quietFoes,blueSpark,newChests`.

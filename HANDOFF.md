@@ -2,6 +2,15 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2027-01-02 (night) - Claude (Opus 5.6): the night list, eight jobs, all ON in the demo
+- **The owner, Jan 1, 11:07 pm:** his go for the whole list, no questions, safest option, write it down.
+- **ON:** the three days in one go (`dayTwo`, `dayThree`) and the far dock; Nell's living face and her meeting with big people (`nellFace`, `townTalk`); Hoist's quest talks with big people (`townTalk`); Tess's new body (`newTess`); Nolan's flying crescent and bigger spin (`flySlash`).
+- **New:** js/evershore/dayTwo/, dayThree/farDock.js, js/talk/stage/town.js and textMouth.js, tools/blender-heroes/facekit/ (docs/FACEKIT.md), tools/atelier/packs/tess.py, js/fx/flySlashFx.js, js/data/flySlash.js.
+- **Checked by script:** the whole demo from New Hero to the thank-you, once with the keys, once with a controller, each part closed and continued: nothing was stuck, no errors (day one once more, `dayOne.mjs`; `threeDays.mjs`; `path.mjs`: they hand their saves on now). Nolan is put near each place, the long walks across Halfstorm were not walked.
+- **Not checked:** a person, real FPS, sounds by ear, two players.
+- **Chosen without asking:** the slash's hits are `heavy` now, so normal enemies flinch for a moment; the spin's hits grew with its light; in co-op the slash is the old one; Halfstorm's other talks stay small.
+- **Next:** his notes (docs/TO_CHECK.md part 1). Then: recorded voices for the far dock, faces for Hoist's other people, the other lands' talks.
+
 ## 2027-01-01 (night) - Claude (Opus 5.6): the big raider has a back that bends (`haulerBack`, ON), and carries Tess (`haulerCarry`, OFF, the owner looks first)
 - **The owner, 10:30 pm:** go. Re-rig in Blender, his Mutant motions, the lift by hand, its own link before it replaces the rope.
 - **New:** crew/hauler3.glb, films/motions/tess_carried.glb, js/land/newvale/raid/carry.js, carry-test.html, js/motionsTest/carry.js, tools/atelier/raiders/hauler3.py, hauler_moves.py, hauler_carry.py, hauler_lib.py, tools/open/haulerCarry.mjs, carryPage.mjs.
@@ -257,19 +266,3 @@
 - **Checked by script:** demo on Halfstorm and in Hoist loads him, Applebell loads as before, no errors. **Not checked:** a person playing, a controller, real FPS.
 - **Next:** he judges Nolan, Nell and the new Minnow side by side once she is done. Still open: back of the head close up (8), film face before `threeDays`.
 
-## 2027-01-01 (afternoon) - Claude (Opus 5.6): twelve Mixamo motions on Nell, a test page only
-- **The owner, 12:19 pm:** go, on Nell first because Nolan gets a new model; everyone shall be able to use them.
-- **New:** motions-test.html, js/motionsTest/, tools/films/motions.py (+ two .json), assets/films/motions/nell.glb, docs/MOTIONS.md. Nothing in the game was changed.
-- **For the new Nolan:** the tool takes the motions off Nell's file, no .fbx needed. Steps in docs/MOTIONS.md.
-- **The raw .fbx files are not in the repo and must not be** (Adobe's rule, the repo is public).
-- **Checked by script:** no jumps between clips, standing feet stay put, close pictures of hands, page without errors. **Not checked:** other bodies in pictures, real FPS, inside the game.
-- **Weak:** Nell sleeps with open eyes (no eyelids), a hand in her face in Sleep, the rope's end when she sits.
-- **His answer, 12:49 pm:** good enough as basic motion; LookAround is out; the hands are the worst part. docs/MOTIONS.md.
-- **Next:** hands, then the new Nolan.
-
-## 2027-01-01 (12:40 pm) - Claude: the new Nolan, on main, OFF (`newNolan`)
-- **New:** the owner's newest Meshy model, mended in Blender and rigged with fingers, 1.83 m, own files (`hero_nolan2`). Old Nolan and the demo unchanged. docs/NOLAN.md (top), build pieces on `originals` heroes/nolan/part2/.
-- **His test:** `?evershore&new=newNolan&fps`. **On his yes:** switch on in game and demo (`ASKED`).
-- **Needs owner review:** behind is 9 from the playing camera, about 8 close up (streak like a ribbon, flat bun). Two tries made.
-- **Not done:** film face for the new head (only matters for `threeDays`).
-- **Checked by script:** moves (nothing worth naming through him), built.mjs same as main (3, in the Bag), ad blockers fine, demo loads him. **Not checked:** a person, a controller, real FPS.
