@@ -1,6 +1,8 @@
 # The button harbor (Button Island)
 Docks out of ruler boards on giant spools, a patchwork ship, a crane that is an open safety pin, stalls full of yarn and buttons, a sea with running stitches. Sculpted by ChatGPT (Jan 1, 2027; originals: branch `originals`, buttonisland/harbor/, his island picture in buttonisland/pictures/), mended, made light and put together by Claude the same day. **Not in the game:** its island isn't built yet.
 
+**The owner's yes, Jan 1, 8:13 pm: "Perfect", locked in.** Ship, docks, crane, stalls and the stitched sea stay as they are for the island. His FPS number is still missing.
+
 **Look at it:** button-harbor-test.html (along the pier with Nolan, over the ruler onto the ship, from the water, from the air, every piece by itself, day and night).
 
 ## Use it

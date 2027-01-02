@@ -14,7 +14,8 @@
 - **Shared file touched:** js/packs/buttonCastle.js (`loadKit`, so another kit can use its paint). The castle's page checked again: as before. No file of the game touched.
 - **Checked by script:** pier, boardwalk, stalls, onto the ship, to the helmsman and back, five minutes of running without water or walls, the crane never jumps, no errors. **Not checked:** a person, real FPS, a controller.
 - **Score:** 9, the crane 8.5. **Weak:** no sounds, the camera can look through a sail, the page is heavy (up to 1.1 million triangles).
-- **Next:** his answers (docs/TEST_LINKS.md). Then the island itself: villagers, houses, forest, castle and harbor are ready.
+- **The owner, 8:13 pm: yes, locked in.** Only his FPS number is missing.
+- **Next:** the island itself: villagers, houses, forest, castle and harbor are ready.
 
 ## 2027-01-01 (8:30 pm) - Claude (Opus 5.6): playtest day 1, part 2, four fixes, ON
 - **The owner, 7:47 pm,** six notes; 7:57 pm: go, without the talks (the big talks chat has them).

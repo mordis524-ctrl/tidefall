@@ -52,8 +52,8 @@ On in the demo (`threeDays`). The first link is the real thing: New Hero, saved 
 Only a test page, Button Island isn't built yet. docs/BUTTONHARBOR.md.
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|
-| **Walk along the pier with Nolan** (W A S D, arrows or a controller), over the ruler onto the ship, up to the stalls and the houses | https://mordis524-ctrl.github.io/tidefall/button-harbor-test.html | 1. Is the ship the right size? 2. Does the crane feel right, or too slow? 3. Which FPS does it show at the top right? | 9 | |
-| From the water | https://mordis524-ctrl.github.io/tidefall/button-harbor-test.html?view=water | 4. Do you like the sea with the white stitches for this island? | 9 | |
+| **Walk along the pier with Nolan** (W A S D, arrows or a controller), over the ruler onto the ship, up to the stalls and the houses | https://mordis524-ctrl.github.io/tidefall/button-harbor-test.html | 1. Is the ship the right size? 2. Does the crane feel right, or too slow? 3. Which FPS does it show at the top right? | 9 | **His yes, Jan 1, 8:13 pm: "Perfect", lock it in.** FPS not told yet |
+| From the water | https://mordis524-ctrl.github.io/tidefall/button-harbor-test.html?view=water | 4. Do you like the sea with the white stitches for this island? | 9 | Yes, with the rest |
 | At night | https://mordis524-ctrl.github.io/tidefall/button-harbor-test.html?view=water&night | | | |
 
 ## The button castle (Jan 1, 2027)
