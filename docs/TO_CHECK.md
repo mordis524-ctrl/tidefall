@@ -25,12 +25,13 @@ The owner, Jan 1, 2027: finished things go on right away, he looks at them after
 ## 2. Off, and why
 | What | Why |
 |---|---|
-| **Big people on the screen while they talk** (`bigTalk`, Jan 1): a test, only Wendell's arrival | He picks between new and old. New: https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&new=dayThree,bigTalk&day3=night&fps . Old: https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&new=dayThree&day3=night&fps |
+| **Big people on the screen while they talk** (`bigTalk`, Jan 1): a test, only Wendell's arrival | Picked, Jan 1, 7:52 pm: the new way. Goes on when days one to three and the quests have it. New: https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&new=dayThree,bigTalk&day3=night&fps . Old: https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&new=dayThree&day3=night&fps |
 | **Day three on Nolan's island** (`dayThree`, Jan 1): done and ready to play, from the morning after the storm to the dock on Halfstorm. Press New Hero | Waits for day two, then all three days get joined. https://mordis524-ctrl.github.io/tidefall/?evershore&new=dayThree&fps |
 | **The crab fight for day two** (`rockCrab`, Jan 1, changed after his playtest the same evening) | Finished, but day two isn't built around it yet, so it has a link of its own: https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&new=rockCrab&fps |
 | The fire island (`fireIsland`) | Liked it, Jan 1. His notes come first, and no way leads there from the demo yet. https://mordis524-ctrl.github.io/tidefall/?play&zone=fireFoot&lvl=1&new=fireIsland,nearAll,packHits,lowBlade&fps |
 | The button villagers | His yes, Jan 1, 3:02 pm. Nobody has built their island yet. https://mordis524-ctrl.github.io/tidefall/button-villagers-test.html |
 | The button houses | Nobody has built their island yet. https://mordis524-ctrl.github.io/tidefall/button-houses-test.html |
+| The button harbor (Jan 1, Claude's score 9): docks, the ship one can walk on, the working crane, stalls | Nobody has built their island yet. **FPS please**, no chat can measure it, and it is the heaviest of the button pages. https://mordis524-ctrl.github.io/tidefall/button-harbor-test.html |
 | The button castle and the giant zipper (Jan 1, Claude's score 9 and 8.5) | His yes, Jan 1, 6:34 pm, about 120 FPS. Nobody has built their island yet. https://mordis524-ctrl.github.io/tidefall/button-castle-test.html |
 | The button forest (Jan 1, Claude's score 9) | Nobody has built their island yet. **FPS please**, no chat can measure it. https://mordis524-ctrl.github.io/tidefall/button-forest-test.html |
 | Kneel, sleep, get up and terrified on the townspeople, Wendell and Minnow | Fitted and ready, waiting for a scene that needs them. In a long skirt the cloth hangs through the ground. https://mordis524-ctrl.github.io/tidefall/motions-test.html?body=wendell |
