@@ -131,11 +131,15 @@ def main(name, rawfile, body, out):
     # ---------- put the drawn corners together ----------
     old_ = np.zeros(len(t), bool)          # the painted eyes and the torn crease of the lips lay there as pieces of their own: they would shine through
     for e in E: old_ |= (Fa.outside(c[:, :2], e['line']) < .0022) & (np.abs(c[:, 2] - e['C'][2] - Fa.BALL) < .010)
+    wing = np.minimum(*[Fa.outside(c[:, :2], q) for q in (np.vstack([M.lash, M.under[1:]]), mir(np.vstack([M.lash, M.under[1:]])))]); sh_ = shells(u, T); small = np.bincount(sh_)[sh_] < 600; old_ |= (wing < D.get('wing', .0012)) & (small | (tex[:, 1] < D['skin_g'] * .8)) & (np.abs(c[:, 2] - E[0]['C'][2] - Fa.BALL * .6) < .024) & (c[:, 2] < depth_of(rays, c) + .004)
     old_ |= (np.hypot(np.maximum(np.abs(c[:, 0]) - wide * .96, 0), np.where(c[:, 1] > Fa.MOUTH(c[:, 0]), 2.3, 1) * (c[:, 1] - Fa.MOUTH(c[:, 0]))) < .013) & (c[:, 2] > .040); old_ &= ~on; print('old pieces taken out', int(old_.sum()))
     V, NO, U, WT, F, O = [l.copy()], [Nn.astype(float)], [uv], [WW[inv].copy()], [], [np.arange(len(P))]; mv = moved[:N0][inv]; V[0][mv] = v[:N0][inv][mv]; NO[0][mv] = n[:N0][inv][mv]; F += [t[~on & ~old_], t[src[~mine]]]; base = len(P)
     def piece(p, no, u_, w_, tri, o_=None):
         nonlocal base; a, i = np.unique(tri, return_inverse=True); V.append(p[a]); NO.append(no[a]); U.append(u_[a]); WT.append(w_[a]); F.append(i.reshape(-1, 3) + base); O.append(first[near1[a]] if o_ is None else np.full(len(a), o_)); base += len(a)
-    K_ = WW.shape[1]; col = {q: nb + i for i, q in enumerate(new)}; high = v[f].mean(1)[:, 1] > CUT; piece(v, n, up_uv(v), WW, f[mine & high]); piece(v, n, low_uv(v), WW, f[mine & ~high]); nose = first[edge[0]]
+    K_ = WW.shape[1]; col = {q: nb + i for i, q in enumerate(new)}
+    for s, sg in (('L', 1), ('R', -1)):          # brows that are raised pieces of their own move as one
+        b_ = ~on & ~old_ & (Fa.outside(c[:, :2], browL * [sg, 1]) < .0024) & (c[:, 2] < depth_of(rays, c) + .004) & (c[:, 2] > .05) & D.get('brow_piece', False); ids_ = np.unique(t[b_]); WT[0][ids_] = 0; WT[0][ids_, col['x_brow' + s]] = 1
+    col = {q: nb + i for i, q in enumerate(new)}; high = v[f].mean(1)[:, 1] > CUT; piece(v, n, up_uv(v), WW, f[mine & high]); piece(v, n, low_uv(v), WW, f[mine & ~high]); nose = first[edge[0]]
     for q_, s in ((0, 'R'), (1, 'L')): e, ef, r = ball(E[q_]['C'], 2 * q_ - 1); w_ = np.zeros((len(e), K_)); w_[:, col['x_eye' + s]] = 1; piece(e, unit(e - E[q_]['C']), at_(X3 + SZ / 2 * (1 + r[:, 0]), 2 + SZ / 2 * (1 - r[:, 1])), w_, ef, nose)
     iv = inside['v']; w_ = np.zeros((len(iv), K_)); w_[:, col['x_jaw']] = inside['follow']; w_[:, I('Head')] = 1 - inside['follow']; g_ = np.clip((iv[:, 2] - iv[:, 2].min()) / np.ptp(iv[:, 2]), 0, 1); iu = np.where((inside['part'] == 0)[:, None], at_(10 + 188 * (iv[:, 0] / wide * .5 + .5), Y4 + 5 + 48 * g_), at_(230 + 188 * (iv[:, 0] / wide * .5 + .5), Y4 + 5 + 48 * np.clip((Fa.MOUTH(iv[:, 0]) + .0036 - iv[:, 1]) / .0052, 0, 1))); piece(iv, normals(iv, inside['f']), iu, w_, inside['f'], nose)
     a = v[cap]; wa = WW[cap]; mid, wm = a.mean(0), wa.mean(0); cv_ = np.vstack([a, mid + (a - mid) * [.9, 1, 1] - [0, 0, .008], (mid - [0, 0, .022])[None]]); cw = np.vstack([wa, wa, wm[None]]); q = np.arange(60); q1 = np.roll(q, -1); cf = np.vstack([np.c_[q, q1, q + 60], np.c_[q1, q1 + 60, q + 60], np.c_[q + 60, q1 + 60, 0 * q + 120]]); cf = toward(cv_, cf, mid + [0, 0, .004] - cv_[cf].mean(1)); piece(cv_, np.tile([0, 0, 1.], (121, 1)), at_(10 + 188 * (cv_[:, 0] / wide * .5 + .5), Y4 + 5 + 48 * np.repeat([.55, .25, 0], [60, 60, 1])), cw, cf, nose)
@@ -160,6 +164,9 @@ def main(name, rawfile, body, out):
         f_ = Path(str(body)[:-4] + s)
         if f_.exists() and str(body) != str(out): Path(str(out)[:-4] + s).write_bytes(f_.read_bytes())
     print('file', round(Path(out).stat().st_size / 1e6, 2), 'MB. For js/data/faces.js: lid', round(float(np.mean([np.degrees(e['turn']) for e in E])), 1), 'move', round(H / 1.70 / M.k, 2))
+
+
+def depth_of(rays, c): return np.nan_to_num(rays.front(c[:, 0], c[:, 1]), nan=-9)
 
 
 def tex_at(old, UV, first, n, N0): return np.r_[samp(old, UV[first])[:, 1], np.full(n - N0, 255.)]
