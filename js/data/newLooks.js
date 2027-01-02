@@ -4,6 +4,7 @@
 // To compare without changing anything: add &old=captain,crab (or &old=all) to a game link.
 import { CREATOR } from './creator.js';   // CREATOR MODE is off
 import { ASKED, DEMO, HOME, IN } from './evershore.js';   // EVERSHORE
+import { KEEP_DEMO, OFF } from './keepDemo.js';   // KEEPDEMO
 export const NEW = {
   // heroes
   mage: false,          // the Comet Mage. OFF until the owner says yes; try him with &new=mage on a game link
@@ -93,6 +94,7 @@ export const NEW = {
   villageRaid: false,   // RAID: the Drowned Captain's crew comes out of the sea and attacks Halfstorm's village, with the pieces on the beach and the street that comes down (js/data/land/newvale/raid.js, js/land/newvale/raid/, docs/NEWBELLWAKE.md "The attack"). Not in nearAll. Turns on newBellwake. Waits for the owner. Try: ?play&zone=newBellwake&lvl=5&new=nearAll,villageRaid&spot=raid&raid=now&noarrival
   tessAtGate: false,    // TESSGATE: after the attack on the beach Tess stands by the drawbridge, thanks him and sends him in to Ike (TESS in js/data/evershore.js). On in the demo since Dec 29, his yes (ASKED in js/data/evershore.js). Off (?evershore&old=tessAtGate) = only the line in the corner and the light lead him in
   tessSword: false,     // TESSSWORD: his sword breaks on the last blow on the beach, nothing but fists until Tess has made him a new one at the cold forge, a chain on the Keep's door only that sword cuts, Hank in his cell (js/data/tessSword.js, js/tessSword/, docs/EVERSHORE.md "Tess's sword"). Only with hoist and villageRaid. Waits for the owner. Try: ?evershore&new=tessSword
+  keepDemo: false,      // KEEPDEMO: the small demo, only the Drowned Keep with its two bosses (js/keepDemo/, js/data/keepDemo.js, docs/KEEPDEMO.md). Only by its own address, ?keepdemo
   evershore: false,     // EVERSHORE: the demo of Halfstorm in one piece, pier to lit forge, with heroes of its own (js/evershore/, js/data/evershore.js, docs/EVERSHORE.md). Alone, only the Warrior. Its own address: ?evershore. Waits for the owner
   valeLife: false,      // VALELIFE: Halfstorm's monsters, bosses and chests (js/data/land/newvale/camps.js, docs/NEWBELLWAKE.md "Step 3"). Comes on with newBellwake. Without them: &old=valeLife
   newBellwake: false,   // NEWVALE: the redesigned Bellwake Vale for the camera behind the hero, a land of its own beside the old one (docs/NEWBELLWAKE.md). Waits for the owner. Try: ?play&zone=newBellwake&lvl=10&new=nearAll,newBellwake
@@ -231,6 +233,7 @@ export const NEW = {
   if (P.has('opening')) NEW.opening = NEW.abilityUnlocks = true;   // OPENING
   if (on) for (const k of on.split(',')) if (k in NEW) NEW[k] = true;
   if (globalThis.tfOnlyEvershore) NEW.evershore = true; else if (P.has(DEMO.param) && !P.has('coop') && !P.has('demo') && !P.has('edit')) NEW.evershore = true; if (NEW.evershore) { for (const k of IN) NEW[k] = true; for (const k in ASKED) if (ASKED[k]) NEW[k] = true; }   // EVERSHORE
+  if (NEW.keepDemo = NEW.evershore && P.has(KEEP_DEMO.param)) for (const k of OFF) NEW[k] = false;   // KEEPDEMO: stands right behind the line of the big demo
   if (!NEW.evershore || q?.split(',').includes('homeStart')) NEW.homeStart = false; if (NEW.homeStart) { DEMO.zones[HOME.id] = HOME.place; if (P.get('zone') === HOME.id) NEW.lightRoom = true; }   // HOMESTART: his room too, and only on that island
   if (!NEW.homeStart || q?.split(',').includes('threeDays')) NEW.threeDays = false;   // THREEDAYS: it needs the way in and out of the island
   if (NEW.dayThree && (!NEW.homeStart || q?.split(',').includes('dayThree'))) NEW.dayThree = false; if (NEW.dayThree) { if (!NEW.dayTwo) NEW.threeDays = NEW.rockCrab = false; NEW.wendellBrings = true; }   // DAYTHREE: with day two the three days follow each other, without it day three stands alone on the island

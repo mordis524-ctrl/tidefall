@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>/* KEEPDEMO (js/data/keepDemo.js): ?keepdemo is the small demo, only the Drowned Keep. Written out here, before anybody reads the address */
+if(globalThis.tfOnlyKeep||/[?&]keepdemo\b/.test(location.search)){const q=new URLSearchParams(location.search);if(globalThis.tfOnlyKeep)for(const k of[...q.keys()])if(!['fps'].includes(k))q.delete(k);for(const[k,v]of[['keepdemo',''],['evershore',''],['play',''],['zone','drownedKeep'],['lvl','6']])if(!q.has(k))q.set(k,v);q.set('zone','drownedKeep');history.replaceState(null,'','?'+q.toString().replace(/=(?=&|$)/g,''));}</script>
 <meta charset="utf-8">
 <script>/[?&]photo\b/.test(location.search)&&document.write('<script src="js/photo/link.js"><\/script>')/* PHOTO: docs/PHOTO.md */</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">

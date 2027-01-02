@@ -52,7 +52,7 @@ import * as GAME from './index.js';import * as WORLD from '../world.js';import {
 
 // Test shortcuts (?wave=N, ?boss, ?hp=N, ?play) skip the menus with a throwaway hero that is never saved.
 // Creator mode: the builder takes over the camera and builds the zone itself.
-const atlas=EDIT||EDITING||LAB?null:createAtlas({zone:ZONE,arena:ARENA,dungeon,player,hero:()=>G.hero, // MAP:
+const atlas=EDIT||EDITING||LAB||NEW.keepDemo/* KEEPDEMO: no map */?null:createAtlas({zone:ZONE,arena:ARENA,dungeon,player,hero:()=>G.hero, // MAP:
   ready:()=>G.running&&!!G.hero&&!st.dead&&!menuOpen()&&!$('treasure').open&&!$('hatch').classList.contains('on'), // MAP:
   pause:on=>{G.paused=on;G.running=!on&&!!G.hero&&!st.dead;if(on)saveNow();}}); // MAP:
 G.vale=NEW.soulDemo&&ZONE.id==='soulArena'?await (await import('../soulDemo/index.js')).createSoulDemo({...GAME,...WORLD,scene,player,camera,sfx,atlas})/* SOULDEMO: a small arena and two souls */:ZONE.openVale?(ZONE.land?.make==="northland"?(await import("../land/northland/index.js")).createHomeIsland:/* HOMEISLAND: */ZONE.land?.make==="fireisland"?(await import("../land/fireisland/index.js")).createFireIsland:/* FIREISLAND: */ZONE.land?.make==="hoist"?(await import("../land/hoist/index.js")).createHoist:/* HOIST: */ZONE.land?.make==="newvale"?(await import("../land/newvale/index.js")).createNewVale:/* NEWVALE: */ZONE.land?.make==="bloom"?(await import("../land/bloom/index.js")).createBloomland:/* BLOOM: */ZONE.land?(await import("../land/land.js")).createLand:/* LAND: */(await import("../bellwake/vale.js")).createVale)({told:ZONE.land?await (await import("../land/story.js")).tells(ZONE.id):null,/* LAND: its people and quests */scene,player,camera,circles,st,enemies,banner,toast,sfx, // OPENWORLD:
@@ -97,6 +97,7 @@ if(G.open)renderer.setOpaqueSort(drawOrder);   // SPEED: the ground last
 if(NEW.soulBoard&&!EDIT&&!EDITING&&!LAB)G.soulBoard=await import('../soulBoard/bagPage.js').then(m=>m.createBagPage({G,saveNow,close:()=>toggleInv(false),test:PARAMS.has('soulTest')})).catch(failedPage);   // SOULBOARD: two souls and their memories, in the Bag
 if(PARAMS.has('photo')&&!coop.on&&!EDIT&&!EDITING&&!LAB)G.photo=(await import('../photo/index.js')).createPhoto({...GAME,...WORLD,scene,camera,renderer,zone:ZONE.id});   // PHOTO: a flying camera for the owner's pictures, only with its own link (docs/PHOTO.md)
 startGame();
+if(NEW.keepDemo)G.keepDemo=(await import('../keepDemo/index.js')).createKeepDemo({game:{...GAME,sfxOf:sfx},zone:ZONE,params:PARAMS,covered:()=>coverUp()||titleHolds()});   // KEEPDEMO
 heroOnIsland.at=player.position;   // ISLAND: so tall things can open a view on the hero
 
 scene.traverse(o=>{if(o.isMesh&&o!==water&&!o.userData.ol&&!o.userData.painted)o.material=toonOf(o.material);});
@@ -215,6 +216,7 @@ function frame(at,hidden){tick(hidden?0:G.photo?G.photo.at(at):at);/* SPEED: js/
   G.screens?.step(dt);updateHud(dt);
   petFollow.update(dt,!!G.hero&&!G.showcase&&!G.paused);
   bossScene.clean();   // THE NEW KEEP: a dying boss is alone in the picture
+  G.keepDemo?.update(dt);   // KEEPDEMO
   if(G.open)depthPaint(scene,dt);   // SPEED
   const back=G.photo?.before();   // PHOTO
   if(soft)soft.on=!G.photo;

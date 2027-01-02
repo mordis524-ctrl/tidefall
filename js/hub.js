@@ -12,10 +12,11 @@
 // Later: the skill tree replaces the Skills page (docs/design: skill tree design doc).
 import { GLASS } from './hud/glassTide.js';
 import { TAB_ICONS } from './hud/glassBag.js';
+import { NEW } from './data/newLooks.js';
 import { icon } from './ui/icons.js';
 import { STILL } from './ui/stillSigns.js';   // STILL WATER: no Pets page for now (the owner, Dec 28)
 
-export const HUB_TABS = [
+const TABS = [
   { id: 'bag', name: 'Bag', key: 'i' },
   { id: 'skills', name: 'Skills', key: 'k' },
   { id: 'souls', name: 'Souls', key: 'o' },
@@ -23,6 +24,7 @@ export const HUB_TABS = [
   { id: 'minions', name: 'Minions' },
   { id: 'looks', name: 'Looks' },
 ];
+export const HUB_TABS = NEW.keepDemo ? TABS.slice(0, 1) : TABS;   // KEEPDEMO: only the Bag
 
 export function createHub({ inv, pages, onTab }) {
   const nav = document.createElement('nav');

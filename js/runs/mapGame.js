@@ -9,7 +9,7 @@ import { unlockAura, unlockDye } from '../looks/heroLooks.js';
 import { DYES } from '../data/dyes.js';
 import { AURAS } from '../data/auras.js';
 import { ZONE_TITLES } from '../data/zoneTitles.js';
-import { CLASSES } from '../data/classes.js'; import { makeWeapon } from '../stones/weaponDrops.js'; import { BOSS_KITS } from '../data/bossKits.js'; import { NEW } from '../data/newLooks.js';
+import { CLASSES } from '../data/classes.js'; import { firstSword, makeWeapon } from '../stones/weaponDrops.js'; import { BOSS_KITS } from '../data/bossKits.js'; import { NEW } from '../data/newLooks.js';
 import { RETRY } from '../data/bossEntrances.js';
 import { createMapDirector } from './mapDirector.js';
 import { createMapLooks } from './mapLooks.js';
@@ -20,6 +20,7 @@ import { emberRules } from './emberRooms.js';
 import { createIceLooks } from './iceLooks.js';
 import { iceRules } from './iceRooms.js';
 import { duckMusic } from '../music.js';
+const KEEP = NEW.keepDemo ? await import('../keepDemo/hero.js') : null;   // KEEPDEMO
 import { owns, petState } from '../pets/eggs.js';
 // what the rooms of a map do, and how that looks (`rules` in the map file)
 const DEEP = ZONE.deep ? await import('./deep/rules.js') : null;   // NEWKEEP
@@ -29,7 +30,7 @@ const RULES = { keep: [createKeepLooks, keepRules], ember: [createEmberLooks, em
 export function mapBook(hero, id) { const all = hero.dungeonMaps ??= {}, b = all[id] ??= { v: 1, open: [], secrets: [] }; return b; }
 
 export function playMap(game) {
-  const { map, layout, runSeed: seed } = ZONE;
+  const { map, layout, runSeed: seed } = ZONE, runOf = S => ({ at: layout.rooms[S.cur].id, st: Object.fromEntries(layout.rooms.map((r, i) => [r.id, S.st[i]])), open: { ...S.open }, flags: { ...S.flags } });
   const { G, st, player, enemies } = game, P = new URLSearchParams(location.search), hyp = Math.hypot, book = () => map.test ? { open: [], secrets: [] } : mapBook(G.hero, map.id);
   ZONE.size = 400;   // the portal home may open anywhere on the map (js/travel.js keeps it inside the zone's size)
   // NEWKEEP: gates and chests stand at their true height, as a part of the building (js/zones/maps/newKeep.js)
@@ -45,9 +46,9 @@ export function playMap(game) {
     hold: () => coop.on && coop.hold(), waiting: (...a) => { if (coop.on) coop.waiting(...a); }, tell: (...a) => { if (coop.host) coop.tell('room', ...a); }, say,
     kept: () => [...new Set([...book().open, ...(visit2 ? map.paths.filter(p => p.keep).map(p => p.id) : [])])], keep(id) { const b = book(); if (!b.open.includes(id)) { b.open.push(id); G.saveSoon = true; } },
     // EVERSHORE: a saved hero finds the dungeon as he left it, until he has walked out through the big gate. Rooms by their names, so a changed map breaks no save
-    keepRun: S => { if (!NEW.evershore || G.quickHero || !G.hero) return; book().run = { at: layout.rooms[S.cur].id, st: Object.fromEntries(layout.rooms.map((r, i) => [r.id, S.st[i]])), open: { ...S.open }, flags: { ...S.flags } }; G.saveSoon = true; },
-    lastRun: () => { if (!NEW.evershore || G.quickHero || !G.hero) return null; const r = book().run; if (G.hero.arrive === 'top') { delete G.hero.arrive; return r ? { ...r, at: 'tower' } : null; } delete G.hero.arrive; return r || null; },
-    leave: NEW.evershore ? () => game.travel.road('newBellwake', 'keep') : null,
+    keepRun: S => { if (NEW.keepDemo) return KEEP.keepRun(runOf(S)); /* KEEPDEMO */ if (!NEW.evershore || G.quickHero || !G.hero) return; book().run = runOf(S); G.saveSoon = true; },
+    lastRun: () => { if (NEW.keepDemo) return KEEP.lastRun(); if (!NEW.evershore || G.quickHero || !G.hero) return null; const r = book().run; if (G.hero.arrive === 'top') { delete G.hero.arrive; return r ? { ...r, at: 'tower' } : null; } delete G.hero.arrive; return r || null; },
+    leave: NEW.evershore && !NEW.keepDemo ? () => game.travel.road('newBellwake', 'keep') : null,
     secret(id) { const b = book(); if (!b.secrets.includes(id)) { b.secrets.push(id); G.saveSoon = true; } },
     banner: (t, c, d) => game.banner(t, c, d), toast: t => game.toast(t), sfx: (n, o) => sfx(n, o), hud: t => { $('wave').textContent = t; }, setWave: n => { G.wave = n; },
     make(type, x, z, o = {}) { game.makeEnemy(type, x, z); const e = enemies[enemies.length - 1], s = map.share?.[type]; if (s) { const d = e.def; d.hp = Math.max(1, Math.round(d.hp * s.hp)); d.dmg = Math.max(1, Math.round(d.dmg * s.dmg)); d.xp = Math.round(d.xp * s.xp); e.hp = e.max = d.hp; } /* KEEPCREW: they come in crowds here */ if (o.elite) game.elites.makeElite(e, { quiet: !o.rare }); else if (o.rare && (e.def.noRare || !game.rares.maybe(e))) game.elites.maybe(e); if (o.softer) game.soften(e); return e; },
@@ -59,7 +60,7 @@ export function playMap(game) {
     door: realDoor ? { near: h => game.bossScene.near(h), outside: () => game.bossScene.outside(), yaw: () => game.bossScene.yaw(), ready: on => game.bossScene.ready(on), hide: () => game.bossScene.hide(), open: f => game.bossScene.openDoor(f) } : null,
     coin(v) { G.run.coin = v; },   // a coin lies in the stone hand: the one behind the great door will know
     treasure(r, x, z) {
-      const L = r.def.loot || {}; if (r.def.face !== undefined) { x += Math.sin(r.def.face) * 1.7; z += Math.cos(r.def.face) * 1.7; } game.runTreasure(L, x, z);
+      const L = r.def.loot || {}; if (r.def.face !== undefined) { x += Math.sin(r.def.face) * 1.7; z += Math.cos(r.def.face) * 1.7; } if (!NEW.keepDemo) game.runTreasure(L, x, z); else { for (let i = 0; i < (L.potions || 0); i++) game.dropPotion(x + (i - .5) * 1.1, z + .5); const it = L.sword && firstSword(L.sword, G.hero, { level: L.level || st.lvl, rng }); if (it) game.dropItem(it, x, z); } /* KEEPDEMO */
       if (L.weapon && !book().secrets.includes(r.id)) { hooks.secret(r.id); const it = makeWeapon(rng, { rar: L.weapon[0], kinds: CLASSES[G.hero?.cls || 'warrior']?.weapons, level: L.weapon[1] }); if (it) game.dropItem(it, x, z); }
     },
     teleport(x, z, yaw, y) { if (deep) deep.hint = y !== undefined ? { x, z, y } : null; const ox = camera.position.x - player.position.x, oz = camera.position.z - player.position.z; if (coop.on) [x, z] = coop.place(x, z, yaw); player.position.set(x, groundY(x, z), z); player.rotation.set(0, yaw, 0); if (hyp(ox, oz) > 24) camera.position.copy(game.gameCam().pos); else { camera.position.x = x + ox; camera.position.z = z + oz; } G.moving = false; st.target = null; },
@@ -77,7 +78,7 @@ export function playMap(game) {
     bossChest(x, z) { if (G.hero?.treasure && !G.hero.treasure.seen && !game.bossChest.waiting) game.bossChest.spawn(x, z); },
     home(x, z) { G.bossBeaten = true; if (coop.on) coop.won(); else game.travel.addArena(x, z); },
     // NEWKEEP: out through the big gate, down to the water in front of the Keep. The test hero of a link goes into the new Bellwake, a saved hero into the Vale he knows
-    wayOut() { if (NEW.evershore && !G.quickHero) { delete book().run; return game.travel.road('newBellwake', 'keepShore'); } if (!G.quickHero) return game.travel.go('bellwake'); const q = new URLSearchParams(location.search); for (const k of ['room', 'seed', 'map', 'boss', 'fell']) q.delete(k); q.set('zone', 'newBellwake'); q.set('spot', 'keepShore'); q.set('new', [...new Set([...(q.get('new') || '').split(','), 'newBellwake'])].filter(Boolean).join(',')); return game.travel.walkOut(ZONE_TITLES.newBellwake.name, '?' + q.toString().replace('play=&', 'play&')); },
+    wayOut() { if (NEW.keepDemo) return G.keepDemo?.wayOut(); if (NEW.evershore && !G.quickHero) { delete book().run; return game.travel.road('newBellwake', 'keepShore'); } if (!G.quickHero) return game.travel.go('bellwake'); const q = new URLSearchParams(location.search); for (const k of ['room', 'seed', 'map', 'boss', 'fell']) q.delete(k); q.set('zone', 'newBellwake'); q.set('spot', 'keepShore'); q.set('new', [...new Set([...(q.get('new') || '').split(','), 'newBellwake'])].filter(Boolean).join(',')); return game.travel.walkOut(ZONE_TITLES.newBellwake.name, '?' + q.toString().replace('play=&', 'play&')); },
     flooded: () => { const b = G.boss; return !!b && !b.dead && b.type === 'captain' && game.BRAINS.captain.props.inFlood(player.position.x, player.position.z); }, slow: () => BOSS_KITS.captain.flood.playerSpeed,
   };
   // THE LAST FIGHT STARTS HERE and nowhere else. Host only: everybody is inside, the door is shut. (The friend gets the boss like any other.)

@@ -3,6 +3,7 @@
 //   the buttons         js/screens/skillPad.js          the choices in Settings   js/screens/textSize.js
 //   the hero's health   the same living water, straight and in the corner (js/hud/heroBar.js shape)
 //   what is on him      the row of pearls by his health, and with everything shown a list that says what each one does
+import { NEW } from '../data/newLooks.js';   // KEEPDEMO
 import { BAR, SHOW, TOLD, WORDS } from '../data/newScreens.js';
 import { status, HERO } from '../status/store.js';
 import { keyLabel, onPad, onScheme, padKeys } from '../controls/scheme.js';
@@ -24,7 +25,7 @@ export function createFightScreen({ G, st, O, heroBar, toast, menuOpen }) {
   const again = () => pad.refresh(); addEventListener('tf-signs', again); onPad(again); onScheme(again); onChoice(again);
 
   let fight = 0, cast = 0, look = 0, hp = st.hp, shown = { h: null, s: null, l: null }, told = false, wait = 0, was = '', begun = false, buffT = 0; const cds = {};
-  try { told = localStorage.getItem(TOLD) === '1'; } catch { /* storage blocked */ }
+  try { told = !!NEW.keepDemo || localStorage.getItem(TOLD) === '1'; } catch { /* storage blocked */ }
   const flag = (k, cls, on) => { if (shown[k] !== on) { shown[k] = on; root.classList.toggle(cls, on); } };
 
   // what is on him right now, in words. Only worked out while it can be read

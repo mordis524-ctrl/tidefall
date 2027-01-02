@@ -253,7 +253,7 @@ export function initMenus(h) {
   click('soulsBack', () => show('pause'));
   click('pSettings', () => openSettings('pause'));
   click('pReport', () => openReport()); click('setReport', () => openReport());   // REPORT
-  click('pQuit', () => { if (NEW.evershore) { hooks.keep?.(); leave(DEMO.title); location.assign('?' + DEMO.param); return; } hooks.quit(); openTitle(); });   // EVERSHORE: its title has a page of its own
+  click('pQuit', () => { if (NEW.keepDemo) { import('./keepDemo/hero.js').then(m => m.startOver()); return; } if (NEW.evershore) { hooks.keep?.(); leave(DEMO.title); location.assign('?' + DEMO.param); return; } hooks.quit(); openTitle(); });   // EVERSHORE: its title has a page of its own
   $('volR').addEventListener('input', e => { setVolume(e.target.value / 100); $('volV').textContent = e.target.value + '%'; hooks.volumeChanged(); });
   $('volR').addEventListener('change', () => sfx('coinNew|coin'));
   $('musR').addEventListener('input', e => { setMusicVolume(e.target.value / 100); $('musV').textContent = e.target.value + '%'; });

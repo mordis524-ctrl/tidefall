@@ -1,4 +1,5 @@
 // The inventory hub tabs: skills, pets, souls, minions.
+import { NEW } from '../data/newLooks.js';   // KEEPDEMO
 import { $ } from '../core.js';
 import { GLASS } from '../hud/glassTide.js';
 import { minionPads } from '../hud/glassBag.js';
@@ -36,7 +37,7 @@ export const soulUi=createSoulUi({getHero:()=>G.hero,inTown:()=>IS_TOWN,toast:t=
 export function soulDot(){G.hub?.alert('souls',!G.soulBoard/* SOULBOARD: no altar there */&&IS_TOWN&&!!G.hero&&altarHint(G.hero));}   // SOULS: dot on the Souls tab in town while a soul waits for the altar
 // HUB (Dec 20): the Bag screen is the inventory hub. Tabs: Bag, Skills, Souls, Pets, Minions, Looks (js/hub.js).
 // The old screens are moved into it while their tab is open; the hero window stays on the left for every tab.
-export const HUB_KEYS={i:'bag',k:'skills',o:'souls',p:'pets'};
+export const HUB_KEYS=NEW.keepDemo?{i:'bag'}/* KEEPDEMO */:{i:'bag',k:'skills',o:'souls',p:'pets'};
 G.hub=createHub({inv,pages:{
   skills:{screen:'skills',open:showSkills},
   get souls(){return G.soulBoard?{screen:'soulBoardPage',open:()=>G.soulBoard.open()}/* SOULBOARD */:{screen:'souls',open:()=>soulUi.open()};},

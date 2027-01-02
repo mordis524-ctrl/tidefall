@@ -5,6 +5,7 @@
 //   active: petId | null    the one that follows you
 //   pity:  { petId: n }     eligible chances missed in a row (for the pity guarantee)
 import {normalizePet, stages} from './petProgress.js';
+import { NEW } from '../data/newLooks.js';   // KEEPDEMO
 import { getDrops, PET_NAMES } from '../data/eggDrops.js';
 
 export function petState(hero) {
@@ -28,7 +29,7 @@ function matches(src, ev) {
 
 // ev = { kind: 'boss' | 'mob' | 'spin', zone, enemy }. Returns the pet ids whose eggs dropped (already added to hero.pets.eggs).
 export function rollEggs(hero, ev, rnd = Math.random, rows = getDrops()) {
-  const p = petState(hero), found = [];
+  const p = petState(hero), found = []; if (NEW.keepDemo) return found;   // KEEPDEMO: no pets there
   for (const row of rows) {
     if (owns(hero, row.pet) || found.includes(row.pet)) continue;
     if (!row.sources.some(s => matches(s, ev))) continue;

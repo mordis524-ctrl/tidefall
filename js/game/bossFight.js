@@ -11,6 +11,7 @@ import { attachToBone } from '../models.js';
 import { ZONE, collide, groundY, walkable } from '../world.js';
 import { RULES } from '../data/creatorStats.js';
 import { CLASSES } from '../data/classes.js';
+import { NEW } from '../data/newLooks.js'; import { KEEP_DEMO } from '../data/keepDemo.js';   // KEEPDEMO
 import { bossLoot, firstSword } from '../stones/weaponDrops.js';
 import { award } from '../treasure.js';
 import { unlockAura } from '../looks/heroLooks.js';   // VESPERLOCK
@@ -85,7 +86,7 @@ export function onBossDeath(e){G.stories?.won(e.type);   // STORIES: who he was,
   // STONES: weapons for the hero's class + 1-2 Tidestones (js/stones/weaponDrops.js)
   if(e.type==='orren'&&ORREN_LOOT.orangeFirst&&G.hero&&!G.hero.worldBosses?.orren)((G.hero.loot??={}).orren??={}).dry=Object.fromEntries((BOSS_TABLES.orren?.oranges||[]).map(id=>[id,99]));   // THE GUARDIAN: the first win gives one of his orange weapons for sure
   const loot=bossLoot(rng,{kinds:CLASSES[G.hero?.cls||'warrior']?.weapons,level:e.def.level||G.wave,/* SCALING: gear at the boss's level */run:G.run,boss:e.type,book:(G.hero?((G.hero.loot??={})[e.type]??={}):{})});
-  const own=firstSword(e.type,G.hero,{kinds:CLASSES[G.hero?.cls||'warrior']?.weapons,level:e.def.level||G.wave,rng});if(own)loot.gear[0]=own;   // FIRST SWORDS: the first win gives his own sword
+  const own=firstSword(e.type,G.hero,{kinds:CLASSES[G.hero?.cls||'warrior']?.weapons,level:NEW.keepDemo&&KEEP_DEMO.gifts[e.type]||e.def.level||G.wave,rng});if(own)loot.gear[0]=own;if(NEW.keepDemo)loot.gear.length=1;/* KEEPDEMO: his own sword and nothing else */   // FIRST SWORDS: the first win gives his own sword
   const won=award(heroSnapshot(),G.run,{zone:ZONE.id,zoneName:ZONE.name,enemy:e.type,level:e.def.level,tier:e.def.tier/* SCALING: treasure gold at the boss's level and tier */},loot.gear,!G.quickHero&&firstBoss(e.type),rng,loot.stones);
   st.inv=G.hero.inv;st.gold=G.hero.gold;$('gold').textContent=st.gold+' gold';
   if(ZONE.map?.drops&&won)spoils.drop(x,z,won);   // NEWKEEP: he drops it all, no chest and no portal afterwards

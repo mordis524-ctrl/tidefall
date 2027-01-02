@@ -1,6 +1,7 @@
 // WHAT THE ROOMS OF THE NEW DROWNED KEEP DO (switch `newKeep`): which door opens when, the altar, the Captain at his table, and the big gate behind which one is outside again. The director is
 // js/runs/mapDirector.js, the map js/data/dungeons/newKeep.js. The riddles, the blacksmith and the stories come in step 3. The same outside as js/runs/keepRooms.js.
 import { createSeaGate } from './seaGate.js';
+import { NEW } from '../../data/newLooks.js';
 import { createSeat } from './seat.js';
 import { ON as SWORD } from '../../tessSword/rules.js'; import { createHank } from '../../tessSword/hank.js';   // TESSSWORD: Hank in his cell
 
@@ -22,7 +23,7 @@ export function deepRules(D, looks, game) {
   }
   function frame(dt, t, S) {
     looks?.frame?.(dt, t, S); game?.spoils.update(dt); hank?.update(dt, S); const h = D.me(); if (left || !looks || hooks.busy()) return; told -= dt;
-    if (looks.out(h)) { left = true; hooks.wayOut(); } else if (!S.flags.home && told <= 0 && looks.atGate(h)) { told = 8; hooks.toast(say.gateShut); }
+    if (looks.out(h)) { left = true; hooks.wayOut(); if (NEW.keepDemo) left = false; /* KEEPDEMO: only a page, he may stay */ } else if (!S.flags.home && told <= 0 && looks.atGate(h)) { told = 8; hooks.toast(say.gateShut); }
   }
   // what one can use here: the doors of the two bosses, and with a saved hero the way back outside, up in the tower
   const may = (S, id) => id !== 'final' || done(S, 'lock') && done(S, 'table') && done(S, 'ropes') && !!D.last();

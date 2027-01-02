@@ -10,6 +10,7 @@
 // Loaded before everything else: it may import nothing big.
 import { CREATOR } from '../data/creator.js';   // CREATOR MODE is off
 import { LOADING_LINES as ALL_LINES, DEMO_LINES } from '../data/loadingLines.js';
+import { LINES as KEEP_LINES } from '../data/keepDemo.js';
 import { ZONE_TITLES } from '../data/zoneTitles.js';
 import { keyLabel } from '../controls/scheme.js';
 
@@ -40,7 +41,7 @@ if (el) {
 }
 export function place(name) { if (el && !TITLE && state === 'up' && !part('.ldPlace').textContent) part('.ldPlace').textContent = name || ''; }
 
-const LOADING_LINES = doc.documentElement.classList.contains('evershore') ? DEMO_LINES : ALL_LINES;   // EVERSHORE
+const LOADING_LINES = doc.documentElement.classList.contains('evershore') ? /[?&]keepdemo\b/.test(location.search) ? KEEP_LINES /* KEEPDEMO */ : DEMO_LINES : ALL_LINES;   // EVERSHORE
 const line = i => LOADING_LINES[i].replace(/\{([QWERS])\}/g, (_, s) => keyLabel(s));
 function nextLine() { const i = ((+get('tf_line') || Date.now() % LOADING_LINES.length) + 1) % LOADING_LINES.length; put('tf_line', i); return line(i); }
 

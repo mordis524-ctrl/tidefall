@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { groundY } from '../world.js';
 import { RAR } from '../data/items.js';
 import { TREASURE } from '../data/treasure.js';
+import { NEW } from '../data/newLooks.js';   // KEEPDEMO
 import { coop } from '../coop/state.js';   // CO-OP
 import { G, hideTip, marks, moveTo, num, player, renderInv, showTip, st, stones, toast, visuals } from './index.js';
 import { roundUp } from '../roundUp.js';
@@ -39,4 +40,4 @@ export function drink(){if(st.dead||st.pots<=0||st.potCd>0||st.hp>=st.maxHp)retu
 export function updPots(){$('potN').textContent=st.pots;}
 export const coins=[];
 const coinG=new THREE.CylinderGeometry(.18,.18,.06,12),coinM=new THREE.MeshToonMaterial({color:'#ffc650',gradientMap:toonRamp,emissive:'#6a4500'});
-export function dropGold(x,z,v){const m=new THREE.Mesh(coinG,coinM);m.rotation.x=Math.PI/2;m.position.set(x,.5,z);scene.add(m);coins.push({m,v,t:0,vy:3});}
+export function dropGold(x,z,v){if(NEW.keepDemo)return;/* KEEPDEMO: nothing to buy there */const m=new THREE.Mesh(coinG,coinM);m.rotation.x=Math.PI/2;m.position.set(x,.5,z);scene.add(m);coins.push({m,v,t:0,vy:3});}

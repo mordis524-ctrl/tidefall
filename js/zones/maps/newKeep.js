@@ -4,8 +4,10 @@
 import * as T from 'three';
 import { KIT } from '../../kit.js';
 import { hemi, sky, sun } from '../../core.js';
-import { CREW, NEWKEEP_MAP as PLAIN } from '../../data/dungeons/newKeep.js'; import { NEW } from '../../data/newLooks.js';
-const NEWKEEP_MAP = NEW.keepCrew ? { ...PLAIN, share: CREW.share, places: PLAIN.places.map(p => ({ ...p, ...CREW.halls[p.id] })) } : PLAIN;          // KEEPCREW: the Captain's crew in his own halls
+import { CREW, NEWKEEP_MAP as PLAIN } from '../../data/dungeons/newKeep.js'; import { NEW } from '../../data/newLooks.js'; import { HALLS, SECRETS } from '../../data/keepDemo.js';
+const NEWKEEP_MAP = NEW.keepCrew ? { ...PLAIN, share: CREW.share, places: PLAIN.places.map(p => ({ ...p, ...CREW.halls[p.id], ...NEW.keepDemo && mine(p) })) } : PLAIN;          // KEEPCREW: the Captain's crew in his own halls
+// KEEPDEMO: more of them in the same halls, and other things in the three chests (js/data/keepDemo.js)
+function mine(p) { if (p.id === 'tower') return { yaw: Math.atan2(Math.sin(160 * Math.PI / 180), -Math.cos(160 * Math.PI / 180)) }; /* he looks down the first stair */ const h = HALLS[p.id], loot = SECRETS[p.id]; return { ...Array.isArray(h) && { waves: h }, ...typeof h === 'number' && { groups: CREW.halls[p.id].groups.map(g => ({ ...g, count: h, ...g.spots && { spots: [...g.spots, [-g.spots[0][0], g.spots[0][1]], [-g.spots[2][0], -g.spots[2][1]]].slice(0, h) } })) }, ...loot && { loot } }; }
 import { deepLayout, SIDE } from '../../runs/deep/floors.js';
 import { solids } from '../../kit/deep/solids.js';
 import { loadKeep, stones } from '../../kit/deep/stone.js';
