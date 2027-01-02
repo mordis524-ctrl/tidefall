@@ -1,0 +1,1 @@
+export const FIRST_SWORDS={raid:["Tess's First","rare"],brasscap:["Drillhead","rare"],mistralune:["Moon Antler","rare"],captain:["The Carving Knife","rare"],tollkeeper:["Unpaid Toll","legendary"],"chest:falls":["Struck Twice","rare"],"chest:north":["Stolen Morning","legendary"]};

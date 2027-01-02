@@ -1,0 +1,1 @@
+export const UNDER=1.2;export const behindHill=H=>(ex,ey,ez,x,y,z,stop)=>{const dx=x-ex,dz=z-ez,L=Math.hypot(dx,dz),end=L-stop;for(let d=4;d<end;d+=d<40?2.5:5){const k=d/L;if(H.groundAt(ex+dx*k,ez+dz*k)-UNDER>ey+(y-ey)*k)return true}return false};

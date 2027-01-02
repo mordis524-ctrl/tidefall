@@ -1,0 +1,1 @@
+export const frameTime={now:performance.now(),dt:0};export function tick(t){const real=performance.now(),was=frameTime.now,now=t>0&&real-t<250&&real-t>-50?Math.max(t,was):Math.max(real,was);frameTime.dt=(now-was)/1e3;frameTime.now=now}

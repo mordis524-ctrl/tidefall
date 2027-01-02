@@ -1,0 +1,124 @@
+
+@font-face{font-family:'Marko One';src:url(../assets/fonts/MarkoOne.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Figtree;src:url(../assets/fonts/Figtree.woff2) format('woff2');font-weight:300 900;font-display:swap}
+html.wm:not(#_#_#_#_#_#_){
+  --w:min(1vw,1.78vh);                                   
+  --big:calc(1 + (var(--ts,1) - 1)*.45);                 
+  --sh:0 1px 2px #042c44e0,0 2px 10px #053a5ab8,0 2px 26px #053a5a90;
+  
+  & body.wmOn>:not(canvas,script,style,.screen,dialog,#load,#padLayer,#toast,#toasts,#coopLobby,#bookAsk,#fpsMeter,#padBoard,#spoken){opacity:0!important;pointer-events:none!important;transition:opacity .15s}
+  & .wmScreen{background:none!important;backdrop-filter:none;-webkit-backdrop-filter:none;padding:0;overflow:hidden;place-items:stretch;color:#fff;cursor:default}
+  & .wmScreen::before,& .wmScreen::after{content:none}
+  & .wmScreen.on .panel{animation:wmIn .5s .16s cubic-bezier(.2,.7,.2,1) both}
+  
+  & .wmScreen :where(.panel,nav,h1,h2,p,div,span,b,small,label,button,input){all:unset;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  & .wmScreen :where(*)::before,& .wmScreen :where(*)::after{all:unset;content:none}
+  & .wmScreen :where(.panel,nav,h1,h2,p,div){display:block}
+  & .wmScreen [hidden],& .wmScreen .tgLight{display:none!important}
+  & .wmScreen .panel{position:absolute;inset:0;padding:6vh 7vw 9vh;font:600 calc(var(--w)*1.25*var(--big))/1.3 Figtree,Nunito,padKeysStill,padKeys,sans-serif;text-shadow:var(--sh)}
+  & .wmScreen h2{font:400 calc(var(--w)*4.6)/1.05 'Marko One',Georgia,serif;color:#fff}
+
+  
+  & .wmScreen button{position:relative;cursor:pointer;color:#fff;opacity:.9;font:400 calc(var(--w)*2*var(--big))/1.1 'Marko One',Georgia,serif;text-shadow:var(--sh);white-space:nowrap;transform-origin:0 55%;transition:transform .24s cubic-bezier(.2,1.6,.4,1),opacity .2s;-webkit-user-select:none;user-select:none}
+  & .wmScreen button:disabled{opacity:.42;cursor:default}
+  & .wmScreen button.sel{opacity:1;transform:translateX(.3em) scale(1.16)}
+  & .wmScreen button:active{transform:translateX(.3em) scale(1.08)}
+
+  
+  & #title h1{position:absolute;left:4.4vw;top:3.6vh;width:min(40vw,74vh);aspect-ratio:2142/523;font-size:0;background:url(../assets/art/logo-water-tidefall.svg) 0 50%/contain no-repeat}
+  &.evershore #title h1{background-image:url(../assets/art/logo-water.svg)}
+  & #title .menu{position:absolute;left:5vw;right:5vw;top:70vh;bottom:0;display:flex;flex-wrap:wrap;align-content:center;align-items:flex-start;justify-content:flex-start;gap:3vh calc(var(--w)*5.2);padding-bottom:3vh}
+  & #title .menu button{font-size:calc(var(--w)*3.1*var(--big));transform-origin:50% 60%;text-align:left}
+  & #title .menu button.sel{transform:translateY(-.06em) scale(1.14)}
+  & #title .menu small{display:block;margin-top:.35em;font:600 calc(var(--w)*1.25*var(--big))/1.2 Figtree,Nunito,sans-serif;letter-spacing:.01em}
+
+  
+  & #pause .panel{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:0}
+  & #pause h2{margin-bottom:2.6vh}
+  & #pause button{--f:min(calc(var(--w)*2.9*var(--big)),calc(64vh/var(--n,9)/1.62));font-size:var(--f);padding:.31em .6em .31em 0}
+  & #pause #pauseClose{display:none}
+  & #pause :is(#pControls,#pFull,#pReport,#pQuit){font-size:calc(var(--f)*.82)}
+  & #pause #pControls{margin-top:.35em}
+  & #pause #pTier{display:flex;flex-wrap:wrap;align-items:baseline;gap:.2em 1.6em;margin:.3em 0 .5em;max-width:70vw}
+  & #pause #pTier button{font-size:calc(var(--w)*1.6*var(--big));padding:.25em 0}
+  & #pause #pTier :is(p,.tierNote){flex-basis:100%;opacity:.92}
+
+  
+  & #settings .panel{display:grid;grid-template-columns:min(36vw,calc(var(--w)*25*var(--big))) minmax(0,1fr);grid-auto-rows:max-content;align-items:center;align-content:start;gap:calc(1.9vh*var(--big)) calc(var(--w)*3.4);overflow-y:auto;scrollbar-width:none;padding-top:5.5vh;padding-right:10vw}
+  & #settings :is(h2,#wmTabs){grid-column:1/-1;order:-9}
+  & #settings #wmTabs{display:flex;flex-wrap:wrap;gap:1vh calc(var(--w)*3.6);margin:2vh 0 4vh}
+  & #settings #wmTabs button{font-size:calc(var(--w)*2.3*var(--big));transform-origin:50% 60%}
+  & #settings #wmTabs button.sel{transform:scale(1.12)}
+  & #settings :is(#scSet,.setPair,#ocSet,.ocRow,.setLast){display:contents}
+  
+  & #settings [data-wm]{display:none}
+  & #settings[data-page=sound] [data-wm=sound]{display:block;order:var(--o)}& #settings[data-page=sound] div[data-wm=sound]:not(.wmWide){display:contents}
+  & #settings[data-page=picture] [data-wm=picture]{display:block;order:var(--o)}& #settings[data-page=picture] div[data-wm=picture]:not(.wmWide){display:contents}
+  & #settings[data-page=controls] [data-wm=controls]{display:block;order:var(--o)}& #settings[data-page=controls] div[data-wm=controls]:not(.wmWide){display:contents}
+  & #settings[data-page=screen] [data-wm=screen]{display:block;order:var(--o)}& #settings[data-page=screen] div[data-wm=screen]:not(.wmWide){display:contents}
+  & #settings[data-page=keys] [data-wm=keys]{display:block;order:var(--o)}& #settings[data-page=keys] div[data-wm=keys]:not(.wmWide){display:contents}
+  & #settings #padBox .keys,& #settings #padBox:has(#padRumble[hidden]){display:none!important}
+  & #settings [data-wm]>:is(.lbl,.row,input){order:var(--o)}
+  & #settings .wmWide,& #settings button[data-wm],& #settings p[data-wm]{grid-column:1/-1;justify-self:start}
+  & #settings .lbl{font:400 calc(var(--w)*1.75*var(--big))/1.15 'Marko One',Georgia,serif;max-width:100%;text-wrap:balance}
+  & #settings .lbl span{font:600 calc(var(--w)*1.3*var(--big))/1 Figtree,Nunito,sans-serif;margin-left:.9em;opacity:.95;font-variant-numeric:tabular-nums}
+  & #settings .wmWide.lbl{font:600 calc(var(--w)*1.25*var(--big))/1.35 Figtree,Nunito,sans-serif;max-width:60vw;opacity:.94}
+  & #settings .row{display:flex;flex-wrap:wrap;align-items:center;gap:.9vh calc(var(--w)*2.8)}
+  & #settings .row button,& #settings button[data-wm]{font-size:calc(var(--w)*1.75*var(--big));padding:.16em 0 .3em;transform-origin:50% 60%}
+  & #settings .row button{opacity:.76}& #settings .row button:only-child{opacity:.94}
+  & #settings .row button.sel{opacity:1;transform:scale(1.1)}
+  
+  & #settings :is(.row,#wmTabs) button[aria-pressed=true]{opacity:1}
+  & #settings :is(.row,#wmTabs) button[aria-pressed=true]::after{content:'';position:absolute;left:50%;bottom:-.34em;width:calc(100% + 1.1em);height:.72em;transform:translateX(-50%);border-radius:50%;z-index:-1;pointer-events:none;
+    border:max(1.5px,.07em) solid #fffffff0;border-top-color:#ffffff38;border-left-color:#ffffffa0;border-right-color:#ffffffa0;box-shadow:0 .1em .3em #053a5a70,inset 0 .1em .25em #053a5a50}
+  & #settings button[data-wm]{transform-origin:0 60%}
+  & #settings #setReport{font-size:calc(var(--w)*1.5*var(--big))}
+  & #settings .credit{font-size:calc(var(--w)*1.1*var(--big));opacity:.9}
+  & #settings #setBack{grid-column:1/-1;justify-self:start;order:99;margin-top:2.6vh;font-size:calc(var(--w)*2.3*var(--big))}
+  
+  & #settings input[type=range]{-webkit-appearance:none;appearance:none;width:min(100%,calc(var(--w)*40));height:calc(var(--w)*2.6);cursor:pointer;touch-action:none}
+  & #settings input::-webkit-slider-runnable-track{height:max(4px,calc(var(--w)*.34));border-radius:9px;background:linear-gradient(90deg,#fff var(--p),#ffffff4d var(--p));box-shadow:0 1px 8px #053a5a80}
+  & #settings input::-moz-range-track{height:max(4px,calc(var(--w)*.34));border-radius:9px;background:linear-gradient(90deg,#fff var(--p),#ffffff4d var(--p));box-shadow:0 1px 8px #053a5a80}
+  & #settings input::-webkit-slider-thumb{-webkit-appearance:none;border:0;width:calc(var(--w)*1.7);height:calc(var(--w)*1.7);margin-top:calc(var(--w)*-.68);border-radius:50%;background:#fff;box-shadow:0 2px 12px #042c4499;transition:scale .2s}
+  & #settings input::-moz-range-thumb{width:calc(var(--w)*1.7);height:calc(var(--w)*1.7);border:0;border-radius:50%;background:#fff;box-shadow:0 2px 12px #042c4499}
+  & #settings input.sel::-webkit-slider-thumb{scale:1.35}& #settings input.sel::-moz-range-thumb{scale:1.35}
+  
+  & #settings #ocMap{width:100%}
+  & #settings #ocMap>.lbl{display:none}
+  & #settings .ocTip{font-size:calc(var(--w)*1.2*var(--big));margin-bottom:.7vh;max-width:70em}
+  & #settings .ocMapRows{display:grid;grid-template-columns:max-content minmax(6em,auto) minmax(6em,1fr) max-content minmax(6em,auto) minmax(6em,1fr);gap:1.25vh calc(var(--w)*1.8);align-items:center;margin:2vh 0}
+  & #settings .ocMapRows button{font:700 calc(var(--w)*1.3*var(--big))/1.2 Figtree,Nunito,padKeysStill,padKeys,sans-serif;min-width:2em;padding:.1em 0;justify-self:start;display:inline-flex;align-items:center;gap:.25em}
+  & #settings .ocMapRows button:empty::before{content:'–'}
+  & #settings #ocMap>button{font-size:calc(var(--w)*1.6*var(--big));margin-top:1.4vh}
+  & #settings .ocAsk{opacity:1;outline:0;animation:none}& #settings .ocAsk::after{content:'';position:absolute;inset:-.3em -.7em -.45em;border:max(1.5px,.08em) solid #fff;border-radius:50%}          
+  & #settings[data-page=keys] #wmTabs{display:none}& #settings[data-page=keys] h2{margin-bottom:1.6vh}
+  & #settings[data-page=keys] .keys[data-wm=keys]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.1vh calc(var(--w)*5);width:min(100%,calc(var(--w)*70))}
+  & #settings .keys>div{display:flex;justify-content:space-between;gap:1em}
+  & #settings .keys b{font-weight:800}
+  & .wmScreen .pad-ic{width:1.8em;height:1.8em;vertical-align:middle}
+
+  
+  & #select .panel,& #confirm .panel{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3vh}
+  & #sList{width:min(100%,calc(var(--w)*64));max-height:56vh;overflow-y:auto;scrollbar-width:none;padding-left:.6em}
+  & #sList .hero{display:grid;grid-template-columns:max-content 1fr max-content;align-items:center;gap:calc(var(--w)*1.4);padding:1.6vh 0}
+  & #sList .hero b{display:block;font:400 calc(var(--w)*2.1*var(--big))/1.15 'Marko One',Georgia,serif}
+  & #sList .hero .dot{width:calc(var(--w)*1.5);height:calc(var(--w)*1.5);border-radius:50%;box-shadow:0 2px 12px #042c4499}
+  & #sList .acts{display:flex;gap:calc(var(--w)*3);flex-direction:row-reverse}
+  & #sList .acts button{font-size:calc(var(--w)*1.8*var(--big))}& #sList .acts .del{font-size:calc(var(--w)*1.35*var(--big))}
+  & #sList .acts button.sel{transform:scale(1.14);transform-origin:50% 60%}
+  & :is(#select,#confirm) .row{display:flex;flex-wrap:wrap;gap:1.4vh calc(var(--w)*4)}
+  & :is(#select,#confirm) .row.small button{font:600 calc(var(--w)*1.15*var(--big))/1.3 Figtree,Nunito,sans-serif}
+  & #confirm p{font-size:calc(var(--w)*1.7*var(--big));max-width:34em}
+
+  
+  & body.wmOn #padRing{display:none}
+  & body.wmOn #padLegend{left:auto;right:4vw;bottom:3.4vh;transform:none;background:none;border:0;box-shadow:none;color:#fff;font:600 calc(var(--w)*1.2*var(--big))/1.2 Figtree,Nunito,sans-serif;text-shadow:var(--sh)}
+  & body.wmOn #tgBubbles{display:none}
+  
+  &.evershore .ldLogo{aspect-ratio:2142/523}
+}
+@keyframes wmIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (max-aspect-ratio:12/10){html.wm:not(#_#_#_#_#_#_){--w:min(1.9vw,1.1vh);
+  & #title h1{width:88vw;left:6vw}& #title .menu{top:60vh;flex-direction:column;flex-wrap:nowrap;justify-content:center}
+  & #settings .panel{grid-template-columns:minmax(0,1fr);gap:1vh}& #settings .ocMapRows{grid-template-columns:max-content minmax(5em,auto) 1fr}& #settings .keys{grid-template-columns:1fr}}}
+@media (prefers-reduced-motion:reduce){html.wm:not(#_#_#_#_#_#_) .wmScreen :is(button,.panel){transition:none;animation:none}}

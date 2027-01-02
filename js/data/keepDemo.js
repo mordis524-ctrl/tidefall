@@ -40,6 +40,8 @@ export const GOALS = [
 // ---------- the card at the start ----------
 export const START = {
   title: 'The Drowned Keep', text: 'Fight your way to the bottom. Two bosses are waiting for you.', list: 'Your controls',
+  pad: 'Playing with a controller? Press any button on it to see its buttons here.',          // gone as soon as one is in use
+  words: [['Talk, pick up, open', 'Pick up, open doors'], ['Next enemy while locked on', 'Switch to another enemy'], ['Move the mouse quickly', 'Flick the mouse']],          // shorter on this card
   go: 'Have fun!', more: 'Controls again any time: open the pause menu.', again: 'Start over', back: 'Welcome back. You’re right where you left off.',
 };
 export const SWORD_NOTE = { bag: 'New sword! Open your Bag and equip it.' };

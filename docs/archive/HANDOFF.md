@@ -2,6 +2,26 @@
 
 Search this file, never read it whole. Newest on top.
 
+## 2027-01-01 (1:30 pm) - Claude (Opus 5.6): the new Nolan's hair mended, live
+- **The owner, 1:05 pm:** blocky spot, dye in the wrong place and cut out of another. **Cause:** a box around his face and a flat line at his neck had been cut out of the hair map.
+- **Now:** hair is found by color and by hanging together, no boxes: bangs, neck and streak all take dye; brows, ears and collar don't. Raised strands gone (they looked like a headband), the streak is painted in three pointed locks, the bun is repainted. Skeleton and clips unchanged.
+- **Made with:** `originals` heroes/nolan/part2/hairfix.py, then tools/blender-heroes/rig/nolan2_hair.py. docs/NOLAN.md.
+- **Checked by script:** pictures from 10 sides in 5 colors, the demo loads, nolan-check as good as before. **Not checked:** a person, real FPS.
+
+## 2027-01-01 (1:30 pm) - Claude (Opus 5.6): the button villagers can walk, wave and talk, a test page only
+- **The owner, 1:04 pm:** go (bones, lighter version, heights, no-cape option, mixer, one test link).
+- **New:** button-villagers-test.html, js/packs/buttonFolk.js + buttonPage.js, js/data/buttonFolk.js, tools/atelier/packs/buttonfolk.py + .mjs, tools/open/buttonFolk.mjs, docs/BUTTONFOLK.md. Three files in assets/models/packs/people/. Nothing in the game was changed.
+- **Originals:** branch `originals`, buttonisland/villagers/.
+- **Checked by script:** feet don't slide or sink, no twins in thirty villages of 40, every button of the page, ad blockers, pictures in Hoist beside Nolan and Nell. **Not checked:** a person, real FPS.
+- **Weak:** they can't hold things or sit yet.
+- **Next:** his answers (top of docs/TEST_LINKS.md). Then hats, aprons and scarves from ChatGPT, or the island itself.
+
+## 2027-01-01 (1 pm) - Claude (Opus 5.6): the new Nolan is ON (`newNolan`), in the demo and wherever Nolan plays
+- **The owner, 12:56 and 12:58 pm:** "he looks significantly better", "Turn Nolan on."
+- **Off again:** `&old=newNolan`. Lands without Nolan keep their hero. `?sturdyShow` still shows the old body.
+- **Checked by script:** demo on Halfstorm and in Hoist loads him, Applebell loads as before, no errors. **Not checked:** a person playing, a controller, real FPS.
+- **Next:** he judges Nolan, Nell and the new Minnow side by side once she is done. Still open: back of the head close up (8), film face before `threeDays`.
+
 ## 2027-01-01 (afternoon) - Claude (Opus 5.6): twelve Mixamo motions on Nell, a test page only
 - **The owner, 12:19 pm:** go, on Nell first because Nolan gets a new model; everyone shall be able to use them.
 - **New:** motions-test.html, js/motionsTest/, tools/films/motions.py (+ two .json), assets/films/motions/nell.glb, docs/MOTIONS.md. Nothing in the game was changed.

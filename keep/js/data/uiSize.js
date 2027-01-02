@@ -1,0 +1,1 @@
+export const UI_SIZES={small:{name:"Small",fight:.7,boss:.85,window:.84,panel:.81},medium:{name:"Medium",fight:.8,boss:.94,window:1,panel:.87},large:{name:"Large",fight:1,boss:1,window:1,panel:1}};export const UI_SIZE_FIRST="medium";export const UI_FLOOR=.62;export const UI_GROW=1.1;

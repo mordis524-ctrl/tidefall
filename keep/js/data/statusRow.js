@@ -1,0 +1,1 @@
+export const STATUS_ROW={most:8,every:.08,blink:2,goldFrom:94,ink:"#07122e",gold:"#ffd970",rest:"#6f93b5",good:{rim:"#9dfff0",empty:"#12445c",glass:["#14566e","#0a2347"]},bad:{rim:"#ff5468",empty:"#5b1531",glass:["#7a1f45","#340a2c"]}};

@@ -1,0 +1,1 @@
+export const HOLD={oneSided:["hook","cutlass","sabre","cleaver","walkingKiln","moonAntler","honeyStinger","carvingKnife","tessFirst"],wrist:{little:28,thumb:20,fold:58,from:.7},slant:27,apart:.15,ground:{sink:.015,give:60,tries:4,ease:150,wall:1.1},in:.07,out:.2};

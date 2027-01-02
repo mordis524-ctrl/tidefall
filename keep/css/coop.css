@@ -1,0 +1,107 @@
+
+#coopLobby{background:#1a1330 url(../assets/art/title-dusk.jpg) center/cover no-repeat;z-index:30}
+#coopLobby .panel{width:min(440px,calc(100vw - 24px));text-align:center;display:grid;gap:12px}
+#coopLobby h2,#coopLobby p{margin:0}
+#coopLobby .coSub{color:var(--tg-ink-2);font-size:15px}
+#coopLobby input{width:100%;min-height:46px;text-align:center;font:700 18px Nunito,Inter,sans-serif;color:var(--tg-ink);background:var(--tg-well);border:1px solid var(--tg-btn-edge);border-radius:var(--tg-r-s);padding:0 12px;user-select:text;-webkit-user-select:text}
+#coopLobby input:focus{outline:2px solid var(--tg-aqua)}
+#coopLobby .coStart{display:grid;gap:10px}
+#coopLobby .coStart[hidden],#coopLobby .coWait[hidden]{display:none}
+#coopLobby .coOr{color:var(--tg-ink-3);font-size:14px}
+#coopLobby .coJoin{display:grid;grid-template-columns:1fr auto;gap:8px}
+#coopLobby .coJoin input{letter-spacing:.28em;text-transform:uppercase}
+#coopLobby .coJoin input::placeholder{letter-spacing:0;text-transform:none;opacity:.6}
+#coopLobby .coJoin button{margin:0;width:auto;padding:0 24px}
+#coopLobby.invited .coStart{display:flex;flex-direction:column-reverse}
+#coopLobby .coWait{display:grid;gap:8px}
+#coopLobby .coCode{font:700 clamp(40px,12vw,58px)/1.1 Fraunces,Georgia,serif;letter-spacing:.16em;padding-left:.16em;color:var(--tg-gold);user-select:all;-webkit-user-select:all}
+#coopLobby .coSay{min-height:42px;color:var(--tg-ink-2);font-size:15px;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
+#coopLobby .coSay.bad{color:#ffc2b4}
+#coopLobby button:disabled{opacity:.5}
+
+
+#coopLobby.demo{overflow:auto;background-position:center 30%}
+#coopLobby.demo .panel{width:min(660px,calc(100vw - 24px));gap:10px;margin:auto}
+#coopLobby.demo [hidden]{display:none}
+#coopLobby .coHeroes{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;grid-auto-rows:max-content;max-height:206px;overflow:auto;padding:3px}
+#coopLobby .coHeroes button,#coopLobby .coClasses button{margin:0;width:auto;height:auto;min-height:0;color:var(--tg-ink);background:var(--tg-well);border:1.5px solid var(--tg-btn-edge);border-radius:14px;box-shadow:none;cursor:pointer}
+#coopLobby .coHeroes button{display:grid;grid-template-columns:40px 1fr;column-gap:10px;align-items:center;text-align:left;padding:8px 12px}
+#coopLobby .coHeroes i{grid-row:span 2;width:40px;height:40px}
+#coopLobby .coHeroes b{font:700 18px/1.2 Fraunces,Georgia,serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#coopLobby.waiting :is(.coHeroes button:not(.on),.coFresh>:not(.coClasses,input),.coClasses button:not(.on)){display:none}
+#coopLobby.waiting .coClasses{grid-template-columns:120px;justify-content:center}
+#coopLobby.waiting .coHeroes{grid-template-columns:minmax(0,260px);justify-content:center}
+#coopLobby .coHeroes span{white-space:nowrap;font:700 14px/1.2 Nunito,Inter,sans-serif;color:var(--tg-ink-2)}
+#coopLobby .coFresh{display:grid;gap:9px}
+#coopLobby .coClasses{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+#coopLobby .coClasses button{display:grid;justify-items:center;gap:3px;padding:9px 4px 8px}
+#coopLobby .coClasses i{width:38px;height:38px}
+#coopLobby .coClasses b{font:700 15px/1.15 Nunito,Inter,sans-serif}
+#coopLobby i .ic{width:100%;height:100%}
+#coopLobby :is(.coHeroes,.coClasses) button.on{border-color:var(--tg-gold);background:linear-gradient(#1d6f86,#17466f);box-shadow:0 0 0 2px var(--tg-gold)}
+#coopLobby :is(.coHeroes,.coClasses,.coDyes) button:focus-visible{outline:3px solid var(--tg-aqua);outline-offset:2px}
+#coopLobby .coSays{min-height:20px;font-size:15px;color:var(--tg-ink-2);text-wrap:balance}
+#coopLobby .coDyes{display:flex;justify-content:center;gap:9px}
+#coopLobby .coDyes button{margin:0;padding:0;width:32px;height:32px;min-height:0;border-radius:50%;border:2px solid #fff6;box-shadow:none;cursor:pointer;display:grid;place-items:center}
+#coopLobby .coDyes button.on{border-color:var(--tg-gold);box-shadow:0 0 0 3px var(--tg-gold)}
+#coopLobby.demo .coSay{min-height:22px}
+#coopLobby .coRule{font-size:14px;line-height:1.35;color:var(--tg-ink-2);text-wrap:pretty}
+@media (max-width:560px){#coopLobby .coClasses{grid-template-columns:repeat(3,1fr)}}
+
+#coop{position:fixed;inset:0;pointer-events:none;z-index:7}
+#coop [hidden]{display:none!important}
+#coop .bar i{transition:width .15s}
+.coFriend{position:absolute;left:12px;top:60px;width:210px;padding:8px 12px 7px;border-radius:14px;background:rgba(9,29,54,.72);border:1px solid #b9fff344}
+.coFriend .coWho{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:5px}
+.coFriend b{font:700 16px Fraunces,Georgia,serif;color:#bfe9ff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.coFriend .coWho span{font-size:13px;color:#c5e6ea;white-space:nowrap}
+.coFriend .bar{height:14px}
+.coFriend .bar i{background:linear-gradient(#7ff0e0,#2aa59a)}
+.coFriend .bar em{position:absolute;inset:0;font:700 11px/13px Nunito,Inter,sans-serif;font-style:normal;text-align:center;text-shadow:0 1px 2px #000}
+.coFriend small{display:block;margin-top:4px;font-size:12px;color:#9fc4cc}
+.coFriend.down{border-color:#ff9a88;animation:coPulse 1s ease-in-out infinite alternate}
+.coFriend.down b{color:#ffb3a8}
+@keyframes coPulse{to{box-shadow:0 0 18px 2px #ff7a6688}}
+.coFeed{position:absolute;left:12px;bottom:18px;width:min(330px,calc(50vw - 300px));min-width:220px;display:grid;gap:5px;justify-items:start}
+.coFeed p{margin:0;padding:5px 11px;border-radius:10px;background:rgba(9,20,40,.78);font-size:14px;line-height:1.35;transition:opacity .9s;animation:coIn .25s ease-out}
+.coFeed p.old{opacity:0}
+.coFeed .it{font-weight:800}
+@keyframes coIn{from{opacity:0;transform:translateX(-14px)}}
+.coDown{position:absolute;left:50%;bottom:158px;transform:translateX(-50%);width:min(420px,88vw);text-align:center;padding:14px 20px 16px;border-radius:18px;background:rgba(9,20,40,.72);border:1px solid #b9fff355}
+.coDown h3{margin:0 0 4px;font:700 28px Fraunces,Georgia,serif;color:#ffd98a}
+.coDown p{margin:0;font-size:16px;color:#eafffb}
+.coDown .bar{margin-top:10px;height:14px}
+.coDown .bar i{background:linear-gradient(#fffdf0,#bfeff0)}
+#coop .coCard{pointer-events:auto;background:#04102299}
+#coop .coCard .panel{width:min(430px,calc(100vw - 24px));text-align:center}
+#coop .coCard p{font-size:16px;margin:0 0 14px}
+#coop .coCard.small{inset:auto auto 150px 50%;transform:translateX(-50%);background:none;display:block}
+#coop .coCard.small .panel{padding:16px 22px}
+
+body.coop #treasure [data-town],body.coop #pEdit{display:none!important}
+
+#coop.demo .coCard.small .panel{width:min(520px,calc(100vw - 24px));padding:12px 26px 10px}
+#coop.demo .coCard.small h2{font-size:26px;margin:0 0 4px;white-space:nowrap}
+#coop.demo .coCard.small p{font-size:15px;margin:0 0 6px}
+#coop.demo .coCard.small button{min-height:0;padding-block:9px}
+body.demoEnded #coop{opacity:0;pointer-events:none}
+
+#coPings,#coWheel{position:fixed;inset:0;z-index:6;pointer-events:none;overflow:hidden}
+#coWheel{inset:auto;left:0;top:0;width:0;height:0;overflow:visible;z-index:30}
+#coWheel[hidden],.cping[hidden]{display:none}
+.cping{--c:#ffd98a;position:absolute;left:0;top:0;display:grid;justify-items:center;gap:3px;will-change:transform}
+.cping.theirs,.cping.pal{--c:#5fe6b4}.cping.pal.down,.cping.k-careful,.cping.k-help{--c:#ff9a88}
+.cpFace,#coWheel>div{box-sizing:border-box;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 36% 28%,#1f6076,#0a2740 72%);border:3px solid var(--c,#b9fff344);color:var(--c,#eafffb);box-shadow:0 0 0 3px #04162a,0 3px 10px #0008}
+.cpFace{width:46px;height:46px}.cpFace svg{width:28px;height:28px}.cpSign{font:800 30px/1 Fraunces,Georgia,serif}
+.cping em{font:800 14px/1 Nunito,Inter,sans-serif;font-style:normal;white-space:nowrap;padding:4px 9px;border-radius:9px;background:#04162acc;color:#fff}
+.cping.pal .cpFace{width:38px;height:38px}.cping.pal .cpFace svg{width:22px;height:22px}
+.cpHead{position:relative;display:block}.cping.low em{order:-1}.cping.low{gap:7px}
+.cpArrow{position:absolute;left:50%;top:50%;width:0;height:0;visibility:hidden}
+.cpArrow::after{content:'';position:absolute;left:25px;top:-12px;border:12px solid transparent;border-left:17px solid var(--c);filter:drop-shadow(0 0 2px #04162a)}
+.cping.pal .cpArrow::after{left:21px}.cping.edge .cpArrow{visibility:visible}
+#coWheel>div{position:absolute;width:82px;height:82px;margin:-41px;--c:#b9fff3;align-content:center;gap:2px;transition:transform .08s}
+#coWheel>div svg{width:28px;height:28px}#coWheel>div em{font:800 12px/1 Nunito,Inter,sans-serif;font-style:normal;color:#fff;white-space:nowrap;text-shadow:0 1px 3px #000,0 0 3px #000}
+#coWheel [data-at="0"]{left:0;top:-80px}#coWheel [data-at="1"]{left:80px;top:0}#coWheel [data-at="2"]{left:0;top:80px}#coWheel [data-at="3"]{left:-80px;top:0}
+#coWheel>div.on{--c:#ffd98a;transform:scale(1.14)}
+#coWheel u{position:absolute;width:12px;height:12px;margin:-6px;border-radius:50%;background:#ffd98a;box-shadow:0 0 0 3px #04162a}
+body.demoEnded #coPings{visibility:hidden}

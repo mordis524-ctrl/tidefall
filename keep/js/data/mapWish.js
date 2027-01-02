@@ -1,0 +1,1 @@
+import{NEW}from"./newLooks.js";const P=new URLSearchParams(typeof location!=="undefined"?location.search:"");export const mapFor=zone=>NEW.newKeep&&zone==="drownedKeep"&&!P.has("horde")?"deep":P.get("map")||((NEW.demo&&NEW.demoKeep||NEW.openKeep)&&zone==="drownedKeep"&&!P.has("horde")?"new":null);

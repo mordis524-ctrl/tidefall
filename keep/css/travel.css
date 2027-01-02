@@ -1,0 +1,48 @@
+
+#travelPanel{z-index:24}
+#travelPanel .panel{width:min(550px,92vw);padding:24px 26px;gap:16px}
+#travelPanel h2{font-size:27px}
+#travelCards{display:grid;gap:10px}
+#travelPanel .travelCard{
+  display:flex;align-items:center;text-align:left;gap:14px;min-height:98px;padding:12px 15px;
+  background:linear-gradient(110deg,#3a345d,#251d41);color:var(--ink);
+  border:1px solid #8e81bc;box-shadow:0 3px 0 #150e2a,inset 0 0 0 1px #ffffff12;
+}
+#travelPanel .travelCard:not(:disabled):hover{border-color:#ffdf8d;filter:brightness(1.12)}
+#travelPanel .travelCard:focus-visible{outline:2px solid #ffe6a3;outline-offset:3px}
+#travelPanel .travelCard:disabled{opacity:.61;filter:saturate(.65)}
+.travelIcon{display:grid;place-items:center;flex:0 0 54px;height:54px;border-radius:14px;font:700 34px Georgia,serif;
+  color:#ffeca5;background:radial-gradient(circle at 40% 25%,#73ac79,#31534d 80%);border:1px solid #e5d49b;text-shadow:0 2px 3px #1a1734}
+.drownedKeep .travelIcon{color:#c5f4ec;background:radial-gradient(circle at 45% 20%,#538eaa,#31405e 80%)}
+.iceCaverns .travelIcon{color:#e2faff;background:radial-gradient(circle at 45% 20%,#91c8e9,#43518b 80%)}
+.emberDepths .travelIcon{color:#ffd08a;background:radial-gradient(circle at 45% 20%,#c8683a,#55222e 80%)}
+.travelText{display:grid;gap:4px;min-width:0}
+.travelText b{font:700 19px Cinzel,serif;color:#ffe2a5}
+.travelText small{font:400 13px Inter,sans-serif;color:#d9cfe8}
+.travelState{font:700 11px Inter,sans-serif;letter-spacing:.025em;color:#a7e9cb}
+.travelCard:disabled .travelState{color:#e3bdba}
+#travelCancel{justify-self:center;min-width:160px}
+#win .travelWin{display:block;margin:14px auto 0}
+#win .travelHint{font-size:12px;margin:11px 0 0;color:#c7b7dc}
+
+#travelTier{display:flex;align-items:center;justify-content:center;gap:8px;font:700 12px Inter,sans-serif;letter-spacing:.04em;color:#d9cfe8}
+#travelTier span{margin-right:4px;text-transform:uppercase}
+#travelTier button{min-width:84px;padding:6px 14px;font:700 14px Inter,sans-serif;border-radius:999px;background:#ffffff10;color:#d9cfe8;border:1px solid #ffffff33;box-shadow:none}
+#travelTier button.on{background:linear-gradient(180deg,#ffe3a0,#d9a64e);color:#2a1d08;border-color:#ffe9b8}
+#travelTier button:disabled{opacity:.45;cursor:not-allowed}
+
+
+.tierRow{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 8px}
+.tierRow .tierName{font:700 13px Nunito,Inter,sans-serif;letter-spacing:.02em;color:var(--tg-ink-2,#d9cfe8);text-transform:none}
+html body:not(#_) .tierRow button{width:auto;min-width:88px;min-height:0;margin:0;padding:7px 16px;font:700 15px Nunito,Inter,sans-serif;border-radius:999px;background:var(--tg-well,#ffffff10);color:var(--tg-ink-2,#d9cfe8);border:1px solid var(--tg-btn-edge,#ffffff33);box-shadow:none;opacity:.85}
+html body:not(#_) .tierRow button.on{background:var(--tg-primary,#d9a64e);border-color:var(--tg-gold,#ffe9b8);color:#fff;opacity:1}
+html body:not(#_) .tierRow button:disabled:not(.on){opacity:.45;cursor:not-allowed}
+html body:not(#_) .tierRow button.on:disabled{cursor:default;opacity:1}
+.tierRow .tierLine{flex-basis:100%;text-align:center;font:600 14px/1.35 Nunito,Inter,sans-serif;color:var(--tg-ink-2,#d9cfe8)}
+.tierRow .tierLine:empty{display:none}
+#pTier[hidden],#coTier[hidden]{display:none}
+
+
+body.led :is(#top,#bottom,#bossBar,#lootL,#treasureBtn,#runPips,#tfMini,.coFriend,.coFeed){opacity:0;pointer-events:none;transition:opacity .5s}
+.comingOut{position:fixed;inset:0;z-index:60;pointer-events:none}.comingOut i{position:absolute;left:0;right:0;height:8vh;background:#0b1420;transition:transform 1s cubic-bezier(.6,0,.2,1)}.comingOut i:first-child{top:0;transform:translateY(-100%)}.comingOut i:nth-child(2){bottom:0;transform:translateY(100%)}.comingOut.on i{transform:none}
+.comingOut h1{position:absolute;left:6vw;right:6vw;bottom:12%;margin:0;text-align:left;font:700 clamp(38px,4.9vw,84px)/1.1 Fraunces,Georgia,serif;color:#fffdf2;text-shadow:0 2px 0 #c98a2c,0 0 34px #ffd98a,0 6px 26px #0d3a6cb0;opacity:0;transform:translateY(10px);transition:opacity 1.2s,transform 1.6s ease-out}.comingOut h1.on{opacity:1;transform:none}

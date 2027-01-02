@@ -1,0 +1,1 @@
+export const DRAG={above:.02,touch:.1,give:.42,dust:{count:24,every:.045,seconds:.5,size:.26,grow:1.6,up:.5,follow:5,color:"#a8906c",glow:.8,opacity:.55,near:[1.9,3.3],most:.12},spark:{count:18,burst:3,rest:[.28,.75],size:.03,color:"#ffb85a",glow:1.5}};

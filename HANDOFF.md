@@ -2,6 +2,13 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2027-01-02 (late morning) - Claude (Opus 5.6): the small demo, only the Drowned Keep (`keepDemo`), with a link of its own
+- **The owner, 9:07 to 9:12 am:** go. No people, no story, controls first, lights down to the bottom, a good sword from the Captain, for testers this evening.
+- **New:** docs/KEEPDEMO.md (start there), js/keepDemo/, js/data/keepDemo.js, tools/keepDemo/, and `keep/`, the separate copy: https://mordis524-ctrl.github.io/tidefall/keep/ . **Nobody changes anything in keep/ by hand, and it stays out of searches.**
+- **Shared files touched, a line or two each, all behind the switch:** index.html, newLooks.js, boot.js, start.js, loot.js, bossFight.js, hubScreens.js, hub.js, menus.js, eggs.js, fightScreen.js, loading.js, controller.js, mapGame.js, deep/rules.js, maps/newKeep.js, tools/deep/walk.mjs (`Q`).
+- **Checked by script:** both ways through the Keep with both bosses, falling in a room and at both bosses, closing and coming back, the end, walking out, Start over, a controller on the card; the copy too; built too late 0. **Not checked:** a person, how hard it is, real FPS.
+- **Next:** his playthrough, his fixes, then the copy again. He makes GitHub private (Pro first) before links go out.
+
 ## 2027-01-02 (morning) - Claude (Opus 5.6): trips no longer leave the old island in memory (a fix, no switch)
 - **The owner, 8:56 am:** go. `location.assign` kept every old island alive in Chrome's back/forward cache.
 - **Changed:** every trip is `location.replace` now: js/travel.js (js/town/town.js goes through it), js/menus.js, js/game/coopGame.js, js/land/fireisland/lifts.js, js/evershore/ending.js, js/demo/coopButtons.js, js/coop/lobby.js. The level editor and test tools keep `location.href`.
@@ -254,24 +261,3 @@
 - **Score:** 9 from the playing distance, 8.7 face to face. **Checked by script:** standing, talking, waving, walking, sitting at the bar, blinking, mouth, built.mjs 0 as on main. **Not checked:** a person, a controller, real FPS.
 - **The owner, 1:48 pm:** turned on. **New rule, his words:** finished things go on right away, he checks afterwards. AGENTS.md "Always true", the list is docs/TO_CHECK.md. Before: `&old=newWendell`.
 - **Not touched:** his stand-ins on the boat trip, in the three days and in Redmoon.
-
-## 2027-01-01 (1:30 pm) - Claude (Opus 5.6): the new Nolan's hair mended, live
-- **The owner, 1:05 pm:** blocky spot, dye in the wrong place and cut out of another. **Cause:** a box around his face and a flat line at his neck had been cut out of the hair map.
-- **Now:** hair is found by color and by hanging together, no boxes: bangs, neck and streak all take dye; brows, ears and collar don't. Raised strands gone (they looked like a headband), the streak is painted in three pointed locks, the bun is repainted. Skeleton and clips unchanged.
-- **Made with:** `originals` heroes/nolan/part2/hairfix.py, then tools/blender-heroes/rig/nolan2_hair.py. docs/NOLAN.md.
-- **Checked by script:** pictures from 10 sides in 5 colors, the demo loads, nolan-check as good as before. **Not checked:** a person, real FPS.
-
-## 2027-01-01 (1:30 pm) - Claude (Opus 5.6): the button villagers can walk, wave and talk, a test page only
-- **The owner, 1:04 pm:** go (bones, lighter version, heights, no-cape option, mixer, one test link).
-- **New:** button-villagers-test.html, js/packs/buttonFolk.js + buttonPage.js, js/data/buttonFolk.js, tools/atelier/packs/buttonfolk.py + .mjs, tools/open/buttonFolk.mjs, docs/BUTTONFOLK.md. Three files in assets/models/packs/people/. Nothing in the game was changed.
-- **Originals:** branch `originals`, buttonisland/villagers/.
-- **Checked by script:** feet don't slide or sink, no twins in thirty villages of 40, every button of the page, ad blockers, pictures in Hoist beside Nolan and Nell. **Not checked:** a person, real FPS.
-- **Weak:** they can't hold things or sit yet.
-- **Next:** his answers (top of docs/TEST_LINKS.md). Then hats, aprons and scarves from ChatGPT, or the island itself.
-
-## 2027-01-01 (1 pm) - Claude (Opus 5.6): the new Nolan is ON (`newNolan`), in the demo and wherever Nolan plays
-- **The owner, 12:56 and 12:58 pm:** "he looks significantly better", "Turn Nolan on."
-- **Off again:** `&old=newNolan`. Lands without Nolan keep their hero. `?sturdyShow` still shows the old body.
-- **Checked by script:** demo on Halfstorm and in Hoist loads him, Applebell loads as before, no errors. **Not checked:** a person playing, a controller, real FPS.
-- **Next:** he judges Nolan, Nell and the new Minnow side by side once she is done. Still open: back of the head close up (8), film face before `threeDays`.
-

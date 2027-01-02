@@ -1,0 +1,1 @@
+import{TWICEWELCOME}from"./twicewelcome.js";import{APPLEBELL}from"./applebell.js";import{STORY_CHOICES,STORY_LINES}from"../demo/stories/index.js";export const LINES=[...TWICEWELCOME,...APPLEBELL,...STORY_LINES];export const CHOICES={"bellwake.else":{answers:["inn","road"],at:"js/bellwake/story.js"},...STORY_CHOICES};

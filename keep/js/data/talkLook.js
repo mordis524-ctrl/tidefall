@@ -1,0 +1,1 @@
+export const TALK_INK={ink:["#04101f","#071a2e","#0a2238"],stroke:["#0b5563","#14808a","#2ba6a4","#8ff0e2"]};export const TALK_NOW={lines:3,ask:.35,guard:.4,soon:.18,picked:.3,counts:.62};export const SOFT={use:"tap",volume:.5};

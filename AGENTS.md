@@ -8,6 +8,7 @@ Reading everything used to cost more than the work itself.
 - **Max 2 attempts per problem.** Still not right after 2 tries: stop, write it in HANDOFF.md under "Needs owner review", go on.
 - **Test only what you changed,** plus a quick check that the game loads with no console errors. The owner does the real playtesting.
 - **Few pictures.** Look at one or two that answer your question. No videos unless he asks.
+- **Leave the folder `keep/` out of every search** (`--exclude-dir=keep`): a finished copy of the small demo, docs/KEEPDEMO.md.
 - **Short output.** Cut long command output (`| head`, `| cut -c1-300`).
 - **One job per chat.** When it is done, tell him to start a new chat for the next one.
 

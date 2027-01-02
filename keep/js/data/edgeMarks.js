@@ -1,0 +1,1 @@
+export const EDGE_MARKS={ink:"#1c0a1e",rim:"#fff0b8",body:["#ffd76a","#ff9a2c","#e2521c"],sign:"#fffbe9",halo:"#ffb648",most:5,inset:{side:72,top:128,bottom:205,bottomShare:.285},lane:1.8,sound:{name:"edgeWarn",volume:1},soundEvery:.35};

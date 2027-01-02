@@ -1,0 +1,1 @@
+export const ONE={most:1.2,spot:[-.035,-.235,.215],elbow:[.55,-.45,-1],thumb:[-.25,1,.15],fist:{Thumb:[6,34,30],Index:[62,82,52],Middle:[64,84,54],Ring:[66,84,54],Pinky:[68,84,54],thumbSpread:34},wind:[-.03,.015,.045],pull:[.05,.015,-.15],beat:{wind:-.055,pull:.055,stay:.1,home:.3},big:1.2,step:.055,spring:{beats:5.5,loose:.8},in:.12,out:.2};

@@ -1,0 +1,1 @@
+import{NEW}from"./newLooks.js";const MINE={storyMode:false,dualWield:false,controller:false};const P=new URLSearchParams(typeof location!=="undefined"?location.search:""),list=k=>(P.get(k)||"").split(",");for(const[k,v]of Object.entries(MINE))if(!(k in NEW))NEW[k]=(v||list("new").includes(k))&&!list("old").includes(k)&&P.get("old")!=="all";export{NEW};

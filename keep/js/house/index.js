@@ -1,0 +1,1 @@
+const drawn=new Map;export const dress=(house,how)=>{drawn.set(house,how);return how};export const dressed=house=>drawn.get(house)||null;export{createParts}from"./parts.js";export{doorLight}from"./doorLight.js";

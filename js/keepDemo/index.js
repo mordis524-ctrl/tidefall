@@ -22,7 +22,7 @@ export function createKeepDemo({ game, zone, params, covered }) {
     wayOut() { const p = bye(), shut = p.close; p.close = () => { const g = by.seaGate.c; globalThis.tfRun.teleport(g[0], g[1], Math.PI / 2, 1); shut(); }; },
     update(dt) {
       const S = dungeon.info().S; if (!S || !G.hero) return; const free = G.running && !G.paused && !st.dead && !bossScene.active;
-      if (!shown && free && !covered()) { shown = true; startPage({ hold, go, back: returning, startOver }); return; }
+      if (!shown && free && !covered()) { shown = true; G.bannerT = .001; startPage({ hold, go, back: returning, startOver }); return; }
       if (st.dead && !was) { score.falls++; owed = []; } was = st.dead; line.classList.toggle('on', free && !!now && !G.boss);          // a boss has his bar up there
       const busy = S.st.includes('active'), g = goal(S); if (g?.text !== now && !st.dead) { now = g?.text || ''; if (now) line.textContent = now; }
       lights.update(Math.min(dt, .05), player.position, free && g && !busy ? g.room : -1);

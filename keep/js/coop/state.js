@@ -1,0 +1,1 @@
+export const coop={on:false,host:false,guest:false,live:false,code:"",name:"Hero",seed:0,strong:false,link:null,friend:null,demo:false,heroId:null,lift:0,token:"",moving:false,tier:null};globalThis.tfCoop=coop;

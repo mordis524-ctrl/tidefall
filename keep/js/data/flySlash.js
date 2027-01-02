@@ -1,0 +1,1 @@
+export const FLY_SLASH={range:9,wide:2.6,speed:25,weight:"heavy",sounds:[["nightDash",{volume:1.5,pitch:.82}],["slam",{volume:.5,pitch:1.25}]]};export const BIG_SPIN={radius:1.14,glow:1.3,thickness:1.2};

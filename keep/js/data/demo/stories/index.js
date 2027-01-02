@@ -1,0 +1,1 @@
+import*as A from"./goodEnough.js";import*as B from"./grandfather.js";import*as C from"./indoorVoice.js";const all=k=>[A,B,C].flatMap(s=>s[k]);export const STORIES={PEOPLE:all("PEOPLE"),QUESTS:all("QUESTS"),SCENES:all("SCENES")};export const STORY_CHOICES=Object.assign({},A.CHOICES,B.CHOICES,C.CHOICES);export const STORY_LINES=all("LINES");

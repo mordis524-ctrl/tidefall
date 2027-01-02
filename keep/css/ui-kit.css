@@ -1,0 +1,49 @@
+
+.screen .panel,#inv,#tip{max-height:94vh;overflow:auto}
+#inv{width:416px;max-height:calc(100vh - 68px)}
+#title .logo{max-height:39vh;object-fit:contain}
+#title .menu{gap:6px;margin-top:2vh}
+#title{overflow:auto}
+.screen button:focus-visible,.slot:focus-visible{outline:3px solid #8ff3ff;outline-offset:1px}
+.screen button[hidden]{display:none}
+#select .panel{width:min(680px,94vw)}
+#create .panel{width:min(430px,46vw)}
+.screen .row{flex-wrap:wrap}
+#pets{place-items:center start;background:linear-gradient(90deg,#150d2daa,transparent 65%);backdrop-filter:none;padding-left:2vw}
+#pets .panel{width:min(610px,52vw)}
+#pets .petGrid{grid-template-columns:repeat(5,1fr);gap:5px}
+#pets .petCard{min-width:0;padding:3px;overflow-wrap:anywhere}
+#pets .petCard:not(.locked){cursor:pointer}
+#pets .petCard button[data-id]{font-size:14px;padding:0}
+.petDetail{line-height:1.5;text-align:center;color:#ffe7b0}
+.petDetail progress{display:block;width:100%;accent-color:#52e3cc}
+body:has(#inv.open) canvas{cursor:grab}
+.petJoy{position:fixed;left:81%;top:52%;pointer-events:none;font-size:26px;color:#ffcada;text-shadow:0 0 9px #ff539d;animation:petJoy 1.2s both}
+@keyframes petJoy{to{transform:translateY(-95px) scale(1.35);opacity:0}}
+#skills{place-items:center start;padding-left:2vw;backdrop-filter:none;background:linear-gradient(90deg,#160c26ad,transparent)}
+#skills .panel{width:min(600px,53vw)}
+#skillBody small{display:block;color:#d9d0fa;line-height:1.55;font-size:14px}
+#skillBody b,#skillBody h3{color:#ffdb90}
+.skillRow{display:grid;grid-template-columns:1fr 120px;align-items:center;border-bottom:1px solid #ffcf7840;padding:6px 0}
+#skillBody p{text-transform:capitalize;margin:8px 0}
+#skillBody section button{margin:4px 0}
+#skillsBack{position:sticky;bottom:0}
+#classPick .panel{width:min(1040px,95vw)}
+#cClass{margin:12px 0;grid-template-columns:repeat(3,1fr)}
+#cClass button{display:flex;flex-direction:column;gap:6px;text-align:left;padding:9px;line-height:1.45}
+#cClass button:first-child{grid-row:span 2;justify-content:center;background:radial-gradient(ellipse,#2b796c55,transparent)}
+#cClass b{font:700 18px Cinzel,serif;color:#ffdb95}
+#cClass span{color:#83efdf}
+#cClass p{margin:0;font-weight:400}
+#cClass button:disabled{opacity:.8}
+#cClass small{opacity:1;font-size:13px;color:#e4cdff}
+#wallet{color:#ffc976;text-align:center}
+#treasureBtn,#pastTreasure{color:#ffe4a3;background:#301b4a;border:2px solid #efb86c;border-radius:10px;padding:10px 16px;font:bold 16px Inter;cursor:pointer}
+#treasureBtn{position:fixed;top:18%;left:50%;transform:translateX(-50%);z-index:12}
+#treasure[open]{display:grid;margin:auto;padding:0;border:0;background:transparent;color:#fff3ce;text-align:center}
+#treasure::backdrop{background:#170e2abf}
+#treasure .rewards{display:grid;gap:5px;max-height:34vh;overflow:auto}
+.chest{width:115px;height:68px;margin:34px auto 10px;background:linear-gradient(#74408e,#361c58);border:5px solid #ffc669;color:#ffdf71;font-size:28px;text-shadow:0 0 15px gold}
+.chest:before{content:'';display:block;height:30px;margin:-30px -7px 5px;background:#774085;border:5px solid #ffc669;border-radius:24px 24px 0 0;transform-origin:bottom;transition:transform .5s}
+.chest.opened:before{transform:perspective(160px) rotateX(76deg);box-shadow:0 0 36px gold}
+@media(prefers-reduced-motion:reduce){.chest{display:none}}

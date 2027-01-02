@@ -1,0 +1,1 @@
+export const HERO_MARK={openInTowns:true,shapeInTowns:false,far:{from:17,body:1.4},crowd:{near:3.3,from:2,full:8},cover:{side:.55,front:.78},ease:5,dim:{by:.6,tint:[.86,.92,1.1],gray:.3,reach:3},lift:1,bars:{most:3,near:4.5,hurt:1.4},numbers:{join:.34,reach:1.1,clear:.85,size:14}};export const HERO_SHADOW={color:"#120a26",dark:.5,wide:1.5,long:1.25,up:{gone:7,small:.6}};
