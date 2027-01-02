@@ -4,7 +4,7 @@ import { ground, RAMPS, COAST, COVE, LIGHT, out, along, shore } from './shape.js
 import { solidsOf, TREES_AT } from './things.js';
 import { PAINTS, SKINS } from './colors.js';
 import { LOOK } from '../newvale/colors.js';
-import { TREES } from '../newvale/trees.js';
+import { trunkSolid } from '../newvale/trunk.js';
 import { SHADE, COVER } from '../../../land/newvale/shade.js';
 
 const road = (pts, w) => ({ skin: 'path', w, pts: pts.map(p => [p[0], p[1]]) }), on = id => RAMPS.find(r => r.id === id).pts;
@@ -13,7 +13,7 @@ const roads = [
   road([[4, 23.5], [20, 21], [30, 9], ...on('tongueWay')], 2.2), road([[30, 9], [38, -6], ...on('raftWay'), [28, -51]], 2),
   road([[3, 24], [-12, 22.5], ...[...on('steps')].reverse()], 1.8), road([[5, 0], [9, -10], [3, -20], [-12, -30], [-26, -36], [-38, -37]], 1.8),
 ];
-const plants = TREES_AT.map(([kind, x, z, s, look], i) => ({ kind, x, z, s, look, y: ground(x, z), turn: i * 2.4 })), trunks = plants.map(p => ({ x: p.x, z: p.z, r: TREES[p.kind].trunk * p.s + .15, slim: true }));
+const plants = TREES_AT.map(([kind, x, z, s, look], i) => ({ kind, x, z, s, look, y: ground(x, z), turn: i * 2.4 })), trunks = plants.map(p => trunkSolid(p, ground));
 const ring = (at, r, n = 24) => Array.from({ length: n }, (_, i) => [at[0] + Math.sin(i / n * 6.2832) * r, at[1] + Math.cos(i / n * 6.2832) * r]);
 const paintAt = (x, z) => { const h = ground(x, z); return h < 5.3 ? 'sand' : h < 10.4 ? 'meadow' : 'hill'; };
 export const NORTHLAND = {

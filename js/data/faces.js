@@ -15,4 +15,9 @@ export const FACES = {
     blink: .16, look: [18, 10], jaw: 8.5,
     moods: { calm: { brow: 0, tilt: 0, smile: 0, lid: 0, jaw: 0 }, happy: { brow: 1.8, tilt: -3, smile: 1.3, lid: .08, jaw: 0 }, sad: { brow: .4, tilt: -17, smile: -2.2, lid: .16, jaw: 0 }, surprised: { brow: 2.4, tilt: -4, smile: -.8, lid: -.10, jaw: .28 }, worried: { brow: 1.4, tilt: -15, smile: -1.5, lid: 0, jaw: 0 } },
   },
+  // the older Nolan (switch olderNolan): calmer, his lids a little heavier, and his mouth no longer rests in a smile
+  nolan3: {
+    far: 18, lid: 37.4, blink: .17, look: [18, 10], jaw: 8.5,
+    moods: { calm: { brow: 0, tilt: 0, smile: 0, lid: .05, jaw: 0 }, happy: { brow: 1.4, tilt: -3, smile: 1.9, lid: .11, jaw: 0 }, sad: { brow: .4, tilt: -16, smile: -1.4, lid: .18, jaw: 0 }, surprised: { brow: 2.6, tilt: -4, smile: -.3, lid: -.08, jaw: .28 }, worried: { brow: 1.4, tilt: -14, smile: -.9, lid: .04, jaw: 0 } },
+  },
 };

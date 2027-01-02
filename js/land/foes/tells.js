@@ -44,7 +44,7 @@ export function createTells(W) {
       // ---------- winding up ----------
       q.k += ((w ? soft(f.t / L / TIMES.in) : 0) - q.k) * Math.min(1, dt * (w ? 30 : 16)); if (w) q.w = w;
       if (q.k > .004 && q.w) {
-        const a = q.w, k = q.k, near = w ? soft((f.t / L - TIMES.shake) / (1 - TIMES.shake)) : 0, tr = near * TIMES.tremble * RAD * (Math.floor(f.t * 60) % 2 ? 1 : -1);
+        const a = q.w, k = q.k, near = w ? soft((f.t / L - TIMES.shake) / (1 - TIMES.shake)) : 0, tr = f.B.steady ? 0 : near * TIMES.tremble * RAD * (Math.floor(f.t * 60) % 2 ? 1 : -1);
         m.rotation.x -= a.back * (Q ? Q.back : 1) * RAD * k; m.rotation.z += tr; m.position.z -= a.pull * (Q ? Q.pull : 1) * k; const g = 1 + (Q ? a.swell * Q.swell + Q.more : a.swell) * k; m.scale.set(m.scale.x * g, m.scale.y * g * (1 - a.low * k), m.scale.z * g);
       }
       if (hit && f.t < hit[0]) { const k = Math.sin(Math.min(1, f.t / hit[0]) * Math.PI); m.rotation.x += hit[1] * RAD * k; m.position.z += hit[2] * k; }

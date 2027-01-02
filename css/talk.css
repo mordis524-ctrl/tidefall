@@ -41,6 +41,7 @@
 html.qTalking :is(#bottom,#top,#tfMini,#toast,#bossBar,#banner,#talkAsk){opacity:0!important;pointer-events:none!important}
 html.qTalking :is(#padRing,#padLegend){visibility:hidden}
 #qTalk .qDark{inset:auto 0 0 0;height:58%}
+.bigTalk #qTalk .qDark{height:46%}          /* BIGTALK (js/talk/stage/): the big people's chests stay clear of the ink */
 #qTalk .qNight{inset:0 0 0 auto;width:66%;translate:0 -6%}
 #qTalk canvas{display:block}
 #qTalk .qLine{left:calc(150*var(--u));width:min(calc(1480*var(--u)),calc(100vw - 300*var(--u)))}
@@ -53,3 +54,4 @@ html.qTalking :is(#padRing,#padLegend){visibility:hidden}
 #talkAsk{--u:min(calc(100vw/1920),calc(100vh/1080));box-sizing:border-box;position:fixed;left:0;top:0;z-index:8;cursor:pointer;padding:calc(9*var(--u)) calc(24*var(--u));border-radius:calc(26*var(--u));border:max(1.5px,calc(2.5*var(--u))) solid #a8fff2;outline:calc(4*var(--u)) solid #07122e;background:linear-gradient(#1f7688,#0a1a40);color:#f4fffd;font:800 max(14px,calc(25*var(--u)))/1.2 Nunito,sans-serif;white-space:nowrap}
 #talkAsk[hidden]{display:none}#talkAsk:hover{background:linear-gradient(#ff8f7a,#b0245a)}
 @media (prefers-reduced-motion:reduce){#qTalk *{animation:none!important;transition:none!important}}
+.bigTalk #qTalk.asks .qNight{opacity:.55}          /* and whoever stands on the right can still be seen behind the answers */

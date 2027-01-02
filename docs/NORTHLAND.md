@@ -65,9 +65,9 @@ Built one day at a time, behind a switch that is off (`threeDays`), and he plays
 ## Day one (`threeDays`, ON in the demo since Jan 1, built again from zero)
 To see it: `?evershore`, New Hero. Without it: `?evershore&old=threeDays`. One step alone, saves nothing: `?play&zone=homeIsland&lvl=1&evershore&day=<step>`.
 **The script is the owner's story document, word for word.** Only the spoken lines stand in this project (js/data/dayOne/story.js), nothing else of the story goes into public files. A new or changed line needs his yes.
-**His rules for scenes (Dec 31):** no acted cutscenes. People talk in the normal game with voices, the camera stands still or drifts, recorded motions only, black between two places, nobody sits in a pose set by code. The old day one and both fishing films are deleted (last seen in git before Jan 1, 2027, evening).
+**His rules for scenes (Dec 31):** no acted cutscenes. People talk in the normal game with voices, the camera stands still or drifts, recorded motions only, black between two places, nobody sits in a pose set by code. Hands that hold something are the exception (grip.js). The old day one and both fishing films are deleted (last seen in git before Jan 1, 2027, evening).
 - **Steps** (`QUEST` in story.js): wake, face, rise, go, top, look, her, crab, sword, fight, won, fire, dusk, line, bite, pull, big, thief, stare, eat, promise, night, sleep. Saved with the hero (`hero.quests['evershore.dayOne']`), facts in `hero.story.done['dayOne.*']`, his answer in `hero.story.picks['dayOne.promise']`. Whoever closes the browser begins at the start of his step or just before it (`REWIND`).
-- **js/evershore/dayOne/:** index.js the director (steps, `CUES` = what happens before a line, cameras), morning.js the first minutes through his own eyes, barrel.js the water and the color window, moves.js recorded motions on Nolan, figure.js where his hands reach, minnow.js she, blue.js the butterfly, things.js wreck, boards, sword, rod, fish, logs, crabs.js and shore.js the crabs and the wave, signs.js the fight signs, night.js evening and night, mouth.js the lips.
+- **js/evershore/dayOne/:** index.js the director (steps, `CUES` = what happens before a line, cameras), morning.js the first minutes through his own eyes, barrel.js the water and the color window, grip.js hands that hold something, moves.js recorded motions on Nolan, figure.js where his hands reach, minnow.js she, blue.js the butterfly, things.js wreck, boards, sword, rod, fish, logs, crabs.js and shore.js the crabs and the wave, signs.js the fight signs, night.js evening and night, mouth.js the lips.
 - **A line can wait for something:** `cue: 'name', wait: seconds` in a line (js/talk/window.js). The window steps back, the cue plays, no button hurries it, then the line comes. Free for every talk in the game. A scene with `stays: true` can't be left in the middle.
 - **Voices:** assets/audio/voices/threeDays/, two parts of one speech joined in homeIsland/. lines.json and mouth.json are made by `python3 tools/evershore/voices.py <voices/three-days of the branch originals>`. Mouths of both: `.talk = [open, shape]` in js/looks/face.js. Nolan's look at each line: `HIS` in index.js.
 - **The wreck:** assets/models/blender/northland/wreck.glb, the front half of the old start island ship, smashed and in our colors, made by tools/atelier/northland/day_wreck.py. Solid: `wreckSolids`.
@@ -75,7 +75,41 @@ To see it: `?evershore`, New Hero. Without it: `?evershore&old=threeDays`. One s
 - **`wendellBrings`** (off): Hoist's lines "they came together". Comes on with day three.
 - **The old high camera** and two players: not built for it. Day one is always played alone, from behind the hero.
 - **Check:** `node tools/evershore/dayOne.mjs <folder>` plays the whole day (15 minutes): every line once, in order, word for word; losing the fight; closing and opening five times; nobody's head jumps. `SHOTS=1` = pictures, `TRY=1` = the other answer. In the game: `tfDay` (with `&day=`).
-- **Score: 8.5** (Claude, from rows of pictures of every scene, no second scorer). **Weak:** by the fire Minnow sits on a log with her hands in her lap, there is no good motion for arms around the knees. Motions are short recordings with still moments between them.
+- **Score: 9** (Claude, every line from close up after his playtest, no second scorer).
+
+### After his playtest (Jan 1, 2027, 5:51 pm; his yes to the plan, the fish and the new line 6:09 pm)
+His words are in docs/TEST_LINKS.md. **"I'm not sure how you didn't catch any of these": the chat before had only measured that lines come in order and nobody jumps.** Whoever builds a scene looks at every line from close up: hands, feet, head, dress, what somebody holds.
+| He said | Done | Where |
+|---|---|---|
+| A weird ring, his face in the water, a towel over him | The dunk stays, nothing is mirrored in the barrel. Then he stands there himself, one drags him around (arrow keys, right stick) | morning.js `pick`, places: `AT.look` |
+| Nothing says "go up to the top", Blue should fly that way | New line (`s2_nolan_5`, one speech with the line before). Blue leads up the stairs, a few steps ahead, and waits | `leads` in index.js |
+| Blue flies down before Nolan talks | Three lines: "Whoa...", "Blue, wait." while he takes off, and "Is that somebody down there?" after the picture has followed him down | `takesOff`, `circles` |
+| She lies there stiff, arms up | That was the first picture of GetUp. Now her own recorded `sleep`; the ground's slope under her, her hand on the sand | minnow.js |
+| She turns to him while lying and sitting | js/quests/world.js turns everybody who talks. `who.still` is true in every talk here | index.js, `update` |
+| Head like in The Exorcist | A fixed tilt lay on top of the whole motion. It is only there in the one pose that needs it | minnow.js |
+| Her dress when she stands up, and one line later | **Nobody sees her lie down, sit up or stand up any more:** the picture is on Nolan or Blue, or it is black. And cloth begins anew after such a cut (`body.userData.cloth = { fresh: true }`): it had stayed hooked on a leg | `snap()`, js/looks/longCloth.js |
+| She tries to sit down again when she has walked | After every walk GetUp began again. Gone with that motion | minnow.js |
+| Dress through the log | The skirt lies over a log: `cloth.over = [a, b, r]`. For anybody with long cloth | js/looks/longCloth.js |
+| "Did they always do that": her arm | Her hands lie in each other (`kid.folded`) | grip.js `FOLDED` |
+| Blue has to do something before "What's wrong?" | He races around Nolan's head, sound `blueAlarm` (made with numbers, no credits) | `blueUp` |
+| Nolan doesn't touch the rod | Both hands on the pole, it leans back with him | grip.js, `pullIn` |
+| His arm held out, twice | Gone, she just stands behind him | `inFront`, `stares` |
+| His hand in the fish | The owner's own fish. It hangs from his fist by the line in its mouth, two points on strings (`hang`) | tools/atelier/northland/day_fish.py |
+| A raw fish for supper (found by Claude) | Roasted, in two halves on sticks: "Here, take half" is a half now | `supper`, `holdMeal` |
+| Blue suddenly in her lap | One sees him come down over the grass and land | `blueLands` |
+| The crab shakes | His walk was clock times speed: every change of speed made the body jump. Jerks over 4 degrees in 30 seconds of walking: 24 before, 0 now. The crab fight chat mended the same thing at the same time, its version is the one in the game (docs/ROCKCRAB.md) | js/land/foes/valeBodies.js; the crab's tug in the sand: crabs.js |
+- **The owner picked the big people (7:52 pm), and day one has them:** "The talking test" below. Gone with that: her turning, her arm, his arm held out, the close-ups between lines, and the pose in which she sat on the ground ("Exorcist Neck"). She lies, sits on her log or stands.
+- **Hands that hold something, for any scene:** `createGrip(body)` in js/evershore/dayOne/grip.js: a place, the direction of the thing and of the palm; arm, wrist and fingers follow.
+- **Weak:** he kneels on one knee with a rather round back. Her hands hang open while she looks at the fish and the crabs.
+
+### Playtest day 1, part 2 (Jan 1, 2027, 7:47 pm, his go 7:57 pm)
+| He said | Cause, and what was done | Where |
+|---|---|---|
+| Camera stuck behind the lighthouse after the look screen | He was put by the barrel with the camera squeezed between him and the tower. Now he stays where he stood in the look screen, seen from the front with the lighthouse behind him | morning.js `out`, `AT.look.after` in story.js |
+| Looking around does nothing, but the grass turns | The grass turned to the game's own camera while a scene's picture stood still. It follows the picture that is really drawn, in every land | js/land/views.js `frame` |
+| A bubble around him | Every talk, door and scene that kept him safe (`st.invuln`) drew the shield of "Untouchable". Now only getting back up draws it (`st.safeShown`) | js/game/statuses.js |
+| The crabs are gone at once | The wave reaches them, pulls them out rolling, and they go under. The thief too: there the wave runs farther up | shore.js `carry` |
+| Exorcist neck, Blue through her hand | Both sit inside talks: with the big talks chat, see the board | |
 
 ## Day three (`dayThree`, built Jan 1, OFF until day two is done)
 From the morning after the storm to Halfstorm's far pier. It replaces every older day three. The words stand in js/data/dayThree/story.js, the script itself is private.
@@ -95,8 +129,26 @@ From the morning after the storm to Halfstorm's far pier. It replaces every olde
 - **A light never hides.** Wendell's lantern light hangs in the land, not in the boat: another number of lights builds every paint again.
 - **Checks:** `node tools/evershore/dayThreePlay.mjs <folder>` plays all of it from the title, keys first, then a controller, closes the browser once. `tools/evershore/dayThree.mjs` = pictures of any part. Built too late: 0.
 - **Scores (Claude, looked at in motion):** morning 8.5, following Blue 8.5, picking up the glass 8.5, the necklace 8.5, Blue leaves 8.5, the night and the lantern 9, talking with Wendell 9, three in the boat 9, the pier 8.5.
+- **Fixed Jan 1, 7:30 pm:** Wendell's boat turned almost a full circle before it landed, now it comes straight in. The glass in the sand is as small as on the necklace (`NECKLACE.size`), with a small glint. Minnow ran around Nolan in circles whenever he stood still (js/evershore/crabFight/kid.js).
 - **Weak:** Wendell's boat glides in, nobody rows. In her hand the bracelet sinks a little into the palm.
 - **Not checked:** a person, real FPS, two players, the sound of the voices in the scene.
+### The talking test (`bigTalk`, ON in the demo since Jan 1, night)
+**PICKED by the owner, Jan 1, 7:52 pm: "100% better", "the way to go for conversations".** His go for all of it 7:56 pm. Done: two on one side, day three, day one. **Next: mouths for lines without a recording, then the quest talks, Hoist first.** He also finds that Nolan looks too young for his voice (the voice stays); not decided yet.
+Before: `?evershore&old=bigTalk`.
+- **His rules:** whoever talks is bright and a bit bigger, everybody else dims, also the one beside him. They only breathe, blink and move their mouths to the voice, no hands, no body. Behind them one calm wide picture, the people small with their backs turned, no cut between lines. Nobody is walked over or taken out of his place only for a talk.
+- **Two on one side:** `left: ['minnow', 'hero']` = she nearer to the middle and in front, he beside her, farther out. In the stage of a scene or on a line.
+- **Stays in the normal game, nobody big** (told to the owner before his go): short words while something is happening. Day one: "Okay, okay, I'm up", "Blue, wait", "Is that somebody down there?", "Oh, there's something on there!", the two lines at the fish, "Hi, Blue. Where'd you go?" with Blue in her lap.
+- **The pieces:** js/data/talkStage.js every number, who can stand there (`CAST`), places (`PLACE`, `PAIR`), Blue on a shoulder (`PERCH`). js/talk/stage/index.js draws them. **js/talk/stage/follow.js = for talks that run through the quests:** it watches the talk window by itself, `town.quests.big = follow`. js/talk/stage/bodies.js: `say(function)` = the mouth does what the function says, made for lines without a recording too.
+- **Day three:** `BIG` in js/data/dayThree/story.js, one entry a talk; `calm(name)` and `sayBig(name)` in the director. **Day one:** `BIG` in js/data/dayOne/story.js (per line: small, cue, wait, moods, blue), the pictures behind it in js/evershore/dayOne/big.js. **Day two:** copy day three's way, or day one's if your talks go through the quests.
+- **Small ones stand as the big ones do:** Nolan left, Minnow right. Looking at the sea (south) left on the screen is the bigger x.
+- **Checks:** `node tools/evershore/dayOneTalks.mjs <folder> <steps>` = a picture of every line, `CUES=1` also of what comes before it. tools/evershore/dayOne.mjs and dayThreePlay.mjs play both days to the end.
+- **Score: 9** (Claude, every line looked at). **Weak:** in "Here, take half" the big Nolan holds nothing. Wendell's eyes and brows don't move as Nolan's do. **Not checked:** a person, real FPS (three big people at night is the heaviest), lips by ear.
+
+### Later, don't build yet (the owner, Jan 1, he decides after the talking test)
+- Minnow wears the necklace from day one, instead of a bracelet. The line that says "bracelet" gets recorded again.
+- Blue flying out to sea needs a better transition, and Nolan's line there should mean that Blue wants them to go that way.
+- He may leave the island out of the demo.
+
 ### Joining the three days (whoever finishes day two)
 1. js/data/newLooks.js, line DAYTHREE: take out `NEW.threeDays = NEW.rockCrab = false`, keep `wendellBrings`. Then `dayThree: true` in `ASKED`, js/data/evershore.js.
 2. js/land/northland/index.js: today `home` is null beside day three. Make both, and in `reset()` ask day three first: `day3.put() || home.put()`. put() is true only for a hero who is in day three.

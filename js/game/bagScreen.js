@@ -65,7 +65,7 @@ $('treasureBtn').onclick=$('pastTreasure').onclick=revealTreasure;
 // BOSSCHEST: the chest a boss leaves (js/bossChest.js); opening it plays the treasure reveal
 // BUTTERFLY: always somewhere quiet in town, sometimes in a combat zone (?butterfly forces one). It does nothing yet:
 // clicking it only startles it; touched() is the hook for the secret the owner will decide later.
-export const butterfly=EDIT||NEW.butterflyFriend/* FLUTTER: it comes along, so nobody else sits in town */?null:createBlueButterfly({scene,groundY,walkable,zone:ZONE,isTown:IS_TOWN,hooks:{touched(){}}});
+export const butterfly=EDIT||NEW.butterflyFriend/* FLUTTER: it comes along, so nobody else sits in town */||ZONE.id==='homeIsland'/* the island's story has a butterfly of its own: Blue, or the guide of the crab fight. Never two */?null:createBlueButterfly({scene,groundY,walkable,zone:ZONE,isTown:IS_TOWN,hooks:{touched(){}}});
 globalThis.tfButterfly=butterfly;
 export const bossChest=createBossChest({scene,groundY,burst,ringFx,sfx,walkable,collide,onOpen:()=>revealTreasure()});
 globalThis.tfBossChest=bossChest;   // for automated checks

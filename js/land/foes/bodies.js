@@ -66,7 +66,7 @@ const MAKE = {
   downspout() {
     const b = creature('downspout');
     const pose = (s, k, v, t, f = {}) => {
-      b.tick(t); const full = b.ease('full', f.full ?? 1, 5), fill = b.ease('fill', s === 'wind' ? k : 0, 14), spit = b.ease('spit', s === 'spit' ? 1 : 0, 20), dry = b.ease('dry', s === 'cough' ? 1 : 0, 9), sip = b.ease('sip', s === 'drink' ? 1 : 0, 6), w = t * (6 - 1.5 * full), sw = S(w) * v, shake = s === 'spit' ? S(t * 60) * .02 : 0;
+      b.tick(t); const full = b.ease('full', f.full ?? 1, 5), fill = b.ease('fill', s === 'wind' ? k : 0, 14), spit = b.ease('spit', s === 'spit' ? 1 : 0, 20), dry = b.ease('dry', s === 'cough' ? 1 : 0, 9), sip = b.ease('sip', s === 'drink' ? 1 : 0, 6), w = b.beats('w', 6 - 1.5 * full), sw = S(w) * v, shake = s === 'spit' ? S(t * 60) * .02 : 0;
       b.man.position.set(0, Math.abs(C(w)) * .05 * v, -.10 * fill + .06 * spit); b.man.rotation.set(0, sw * .10, sw * .10);
       b.turn('body', -.22 * fill + .14 * spit + .62 * sip + dry * (.12 + .22 * Math.max(0, S(t * 11))), S(t * .5) * .10 * (1 - v) * (1 - fill), 0); b.move('body', 0, -.05 * fill - .06 * sip + S(t * 1.5) * .012, 0); b.size('body', 1 + .15 * fill - .05 * spit, 1 + .10 * fill - .06 * dry);
       b.turn('head', -.10 - .34 * fill - .50 * spit - .2 * sip - dry * .25 + S(t * 1.5) * .025 + shake, 0, 0); b.turn('jaw', .16 + .20 * fill + .62 * spit + .25 * sip + dry * (.35 + .2 * S(t * 11)) + S(t * 1.5) * .03 - shake, 0, 0);
@@ -92,7 +92,7 @@ const MAKE = {
   stack() {
     const b = creature('stack'), Y = [0, .47, .92, 1.31, 1.74, 2.09, 2.46], H = [.44, .42, .36, .40, .32, .34, .44], N = 7, at = Y.map(() => null);
     const pose = (s, k, v, t, f = {}) => {
-      b.tick(t); const n = f.stones ?? N, reach = b.ease('reach', s === 'reach' ? k : 0, 16), lean = b.ease('lean', s === 'lean' ? k : 0, 14), w = t * (3.2 + (N - n) * .55), flat = b.ease('flat', s === 'fallen' ? 1 : s === 'pile' ? 1 - step(0, 1, k) : 0, s === 'fallen' ? 20 : 24), top = n - 1, hold = f.away ? 1 : 0;
+      b.tick(t); const n = f.stones ?? N, reach = b.ease('reach', s === 'reach' ? k : 0, 16), lean = b.ease('lean', s === 'lean' ? k : 0, 14), w = b.beats('w', 3.2 + (N - n) * .55), flat = b.ease('flat', s === 'fallen' ? 1 : s === 'pile' ? 1 - step(0, 1, k) : 0, s === 'fallen' ? 20 : 24), top = n - 1, hold = f.away ? 1 : 0;
       b.man.position.set(0, 0, 0); b.man.rotation.set(0, 0, 0);
       // the seven that are left: the top one always sits on top, whichever stones it has lost
       let y = 0; for (let j = 0; j < N; j++) {

@@ -6,6 +6,8 @@
 //     who(id) -> {name, job, color, voice, spot()->[x,y] on the window or null},       id 'hero' and null (the storyteller) too
 //     land:'redmoon',                 where to look for recorded lines (js/quests/recorded.js); ahead(scene id) -> ids of the talks that may follow
 //     onLine(id), onChoose(i), onOver(), onLeave() })      onLeave = he pressed Esc; leave it out where nobody may walk away
+//   far in what who() gives = how far to the right his name may stand, as a share of the line (.62), or a function that says so
+//   talk.restand()                  the one who speaks has just appeared somewhere else: his name stands there at once and doesn't slide
 //   talk.show(scene)                  the next scene of the same talk: the panel stays where it is
 //   talk.close(), talk.update(dt), talk.on
 // A line with `wait` (seconds) comes that much later: the window steps back, a move or a pause has the picture for itself, and no button hurries it (js/evershore/dayOne/). state.hush = it is waiting, state.cue = the line's `cue`, state.heard = seconds of the recording so far, or null.
@@ -126,7 +128,7 @@ export function createTalk({ root = document.body } = {}) {
   // The name stands under whoever speaks.
   function stand(dt = 0) {
     name.style.top = line.offsetTop - name.offsetHeight + 'px'; if (name.hidden) return;
-    const u = unit(), s = person?.spot?.(), from = line.offsetLeft, to = from + line.offsetWidth * .62 - name.offsetWidth, want = inside(s) ? Math.max(from, Math.min(to, s[0] - name.offsetWidth / 2)) : from;
+    const u = unit(), s = person?.spot?.(), from = line.offsetLeft, to = from + line.offsetWidth * ((typeof person?.far === 'function' ? person.far() : person?.far) || .62) - name.offsetWidth, want = inside(s) ? Math.max(from, Math.min(to, s[0] - name.offsetWidth / 2)) : from;
     nameX = nameX === null || !dt ? want : Math.abs(want - nameX) < 3 * u ? nameX : nameX + (want - nameX) * (1 - Math.exp(-dt * 4)); name.style.left = nameX + 'px';
   }
   function pool() { const k = innerWidth + 'x' + innerHeight; if (k === poolKey) return; poolKey = k; ink(pools[0], innerWidth, innerHeight * .58, 'foot'); ink(pools[1], innerWidth * .66, innerHeight, 'night'); }
@@ -158,6 +160,7 @@ export function createTalk({ root = document.body } = {}) {
     close() { if (!o) return; o = null; hush = 0; turn++; voice?.stop(); voice = null; out = 0; asking = 0; box.classList.remove('on'); document.documentElement.classList.remove('qTalking'); setTimeout(() => { if (!o) { box.hidden = true; box.classList.remove('hush'); clear(); name.textContent = ''; } }, 260); },
     next, pick, dispose() { api.close(); removeEventListener('keydown', keys, true); removeEventListener('resize', resize); document.fonts?.removeEventListener?.('loadingdone', resize); box.remove(); },
     open_: () => scene?.choices.map((c, i) => c.open ? i : -1).filter(i => i >= 0) || [],     // for checks: which answers can be picked
+    restand() { if (o && !hush) { nameX = null; stand(); } },
     get voiced() { return !!voice?.skip; },                                                   // a recording is being heard right now
     faces,
     update(dt) {

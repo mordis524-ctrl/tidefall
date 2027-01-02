@@ -19,6 +19,17 @@ The owner's newest Meshy model ("Young Adventurer in Blue Vest"). He is used whe
 - **Films:** the painted film face (js/films/filmBody.js) is for the old head and isn't needed any more: he has a real one. Nobody has connected it to the films.
 - **Not checked:** a person, a controller, real FPS, two players.
 
+## Older, about 26 (Jan 1, 2027, switch `olderNolan`, ON; before: `&old=olderNolan`)
+The owner: the voice stays, but Nolan looks too young for it. Same man, same clothes, body, rig, moves, dyes and lips, only his head is older. No Meshy credits.
+- **Look at it, with his voice:** https://mordis524-ctrl.github.io/tidefall/faces-test.html has Clean-shaven, Stubble, Before. "Again" says the same line with the next face.
+- **The owner's pick, Jan 1, 10:04 pm: with stubble** (`nolanStubble`, ON, assets/models/hero_nolan3s.glb), and it runs up in front of his ears into his hair (his wish: it used to stop at the jaw). Clean-shaven: hero_nolan3.glb, `&old=nolanStubble`.
+- **Made with:** `python3 tools/blender-heroes/rig/nolan3.py`, 6 seconds, out of hero_nolan2.glb. **After any change to hero_nolan2.glb run it again.** All numbers stand in `OLD` at its top: eyes 8% smaller, chin 9 mm longer, flatter cheeks, lower brows, corners of his mouth down, head 3% smaller, bangs closer to his head.
+- **How old he looks sits in very small numbers.** The first try had twice as much and drawn wrinkles and was 45 at once. Don't draw lines in his face.
+- **Eyes** may only be made smaller evenly around the middle of the eyeball, or the lids don't close any more.
+- **His moods:** `nolan3` in js/data/faces.js.
+- **Checked:** nolan-face.mjs all good for both (blinks, shuts his eyes, follows a recorded line), nolan-check with the Claymore as good as before or a little better, hair dye in pink.
+- **Score (Claude) in Hoist beside Nell and Minnow:** clean-shaven 9, stubble 9.2 since it reaches his sideburns. **Not checked:** a person, real FPS (same triangles as before).
+
 ## His face
 Look at it, with his voice: https://mordis524-ctrl.github.io/tidefall/faces-test.html (js/faceTest/index.js). By script: `node tools/heroes/nolan-face.mjs <folder>`.
 - **Same bones and same code as Minnow's:** x_eyeL/R, x_lidL/R, x_browL/R, x_jaw, x_lipL/R; js/looks/face.js, his numbers `nolan` in js/data/faces.js. `faceOf(body)`: `.look`, `.mood` (calm, happy, sad, worried, surprised), `.closed` (1 = asleep), `.talk`.

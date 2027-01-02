@@ -96,7 +96,7 @@ export function createQuests(o){
   // Somebody who walks along is always near the mouse: a click there means the ground, unless they have a story to tell.
   const comes=id=>Object.keys(hero.quests).some(k=>{const q=book.quests.get(k),s=q&&stepOf(q,record(hero,k));return s?.with===id;});
   // Someone who comes along with him on this step.
-  function follows(p){
+  function follows(p){if(p.waits)return false;                                // THREEDAYS: she doesn't come along before the picture is black (js/evershore/dayOne/)
     for(const id in hero.quests){const q=book.quests.get(id),s=q&&stepOf(q,record(hero,id));if(s?.with!==p.id)continue;
       return !Array.isArray(s.at)||Math.hypot(player.position.x-s.at[0],player.position.z-s.at[1])>7;}
     return false;
@@ -133,8 +133,8 @@ export function createQuests(o){
       }
       if(!walking)b.userData.late=false;b.userData.new=false;b.position.y=place(b.position.x,b.position.z)[1];
       // Nobody turns because you walk by (the owner, Dec 30). Only who talks with you, or walks along with you. still: he sits and looks at something else
-      const mine=!p.still&&(along||inTalk()&&(with_===p||cast.has(p.id))),you=Math.atan2(P.x-b.position.x,P.z-b.position.z),a=walking?Math.atan2(dx,dz):mine?along||!o.faces?you:o.faces(p.id,you,st.face):st.face,turn=a-b.rotation.y;
-      if(!rises)b.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*(1-Math.exp(-dt*(walking?9:5)));
+      const mine=!p.still&&(along||inTalk()&&(with_===p||cast.has(p.id))),you=Math.atan2(P.x-b.position.x,P.z-b.position.z),a=walking?Math.atan2(dx,dz):mine?along||!o.faces?you:o.faces(p.id,you,st.face):st.face,turn=a-b.rotation.y;b.userData.wants=walking?undefined:a/* he turns with real steps (js/town/bodies.js) */;
+      if(!rises&&!(p.held&&!walking)/* BIGTALK: a scene says which way he faces (js/evershore/dayOne/) */)b.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*(1-Math.exp(-dt*(walking?9:5)));
       if(legs.get(p.id)?.on!==walking){const g=legs.get(p.id);if(g){g.on=walking;g.walk?.(walking);}}
     }
   }
@@ -143,10 +143,11 @@ export function createQuests(o){
   const onShot=(x,y,z)=>{if(!lensOn)return onScreen(x,y,z);v.set(x,y,z).project(lens);return [(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight,v.z<1];};
   const onScreen=(x,y,z)=>{v.set(x,y,z).project(camera);return [(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight,v.z<1];};
   const heads=id=>{if(id==='hero')return [player.position.x,player.position.y+HEAD+hill(player.position.x,player.position.z),player.position.z];const p=book.people.get(id);if(!p||!p.at&&!bodies.has(id))return null;const [x,y,z]=spot(p),s=o.lean?.(id)||[0,0,0];return [x+s[0],y+(p.head||HEAD*tall(p))+hill(x,z)+s[1],z+s[2]];};
+  const wide=()=>({far:()=>api.big?.on?.92:0});                               // BIGTALK: whoever speaks is big on the screen (js/talk/stage/follow.js, `big` below), his name may stand farther to the right
   const speaker=id=>{
     if(id===null)return {name:'',voice:'letter',spot:()=>null};
-    if(id==='hero')return {name:hero.name,color:'#2f7fc0',voice:hero.voice??'anyone',spot:()=>onShot(...heads('hero'))};
-    const p=book.people.get(id)||{name:id};return {...p,spot:()=>{const h=heads(id);return h&&here(p)&&dist(p)<(giant(p)?30:14)?onShot(...h):null;}};
+    if(id==='hero')return {name:hero.name,color:'#2f7fc0',voice:hero.voice??'anyone',...wide(),spot:()=>api.big?.spot('hero')||onShot(...heads('hero'))};
+    const p=book.people.get(id)||{name:id};return {...p,...wide(),spot:()=>{const b=api.big?.spot(id);if(b)return b;const h=heads(id);return h&&here(p)&&dist(p)<(giant(p)?30:14)?onShot(...h):null;}};
   };
   // What this person can talk about now. A story waits until they are where they belong: nobody tells it on the way there.
   const home=p=>{const b=bodies.get(p.id),st=stand.get(p.id);return !b||!st?.at||called.has(p.id)||held.has(p.id)||Math.hypot(b.position.x-st.at[0],b.position.z-st.at[1])<6;};
@@ -253,7 +254,7 @@ export function createQuests(o){
     if(hides(going)||o.low?.(px+dx/l*to,pz+dz/l*to))for(const [r,u] of [[to,.8],[to+.55,.8],[to+.6,.6],[to+.65,.7]])for(const s of dx<0?[-1,1]:[1,-1]){const x=px+s*u*r,z=pz+(dz<0?-1:1)*Math.sqrt(1-u*u)*r;if(!beside&&o.free(x,z)&&!o.low?.(x,z))beside=[x,z];}
     walkTo(...(beside||[px+dx/l*to,pz+dz/l*to]));}
   const api={
-    get talking(){return talk.on;},talk,book,
+    get talking(){return talk.on;},talk,book,big:null,                       // big = createFollow(...) of js/talk/stage/follow.js: the big people of this land's talks. Whoever makes it also calls its update
     get focusOn(){return talk.on&&with_?with_.id:null;},                       // who the hero talks with right now (js/town/town.js)
     body(id,b,{walk,rising}={}){bodies.set(id,b);legs.set(id,{on:false,walk,rising});b.userData.new=true;people(0);refresh();},
     // CURSOR: who a click there would reach, or null. Nothing happens

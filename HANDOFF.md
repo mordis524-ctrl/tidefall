@@ -2,6 +2,88 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2027-01-01 (night) - Claude (Opus 5.6): Nolan looks about 26 (`olderNolan`, ON)
+- **The owner, 9:37 pm:** go. The voice stays, his new model looked too young for it.
+- **New:** tools/blender-heroes/rig/nolan3.py, assets/models/hero_nolan3* (clean-shaven) and hero_nolan3s* (stubble up into his sideburns, `nolanStubble`, ON, his pick at 10:04 pm), `nolan3` in js/data/faces.js. faces-test.html shows both and the one before.
+- **Files touched:** one line in js/models.js, two switches in js/data/newLooks.js, js/faceTest/index.js, `ADD=` in tools/heroes/nolan-face.mjs.
+- **Checked by script:** blinking, shut eyes, recorded lines, hair and collar in every move, pink hair. Beside Nell and Minnow: 9, stubble 8.8. **Not checked:** a person, real FPS, the big people in day one and three.
+- **Next:** nothing open. docs/NOLAN.md "Older".
+## 2027-01-01 (10 pm) - Claude (Opus 5.6): big people on the screen in day one and day three, two on one side (`bigTalk`, ON in the demo)
+- **The owner, 7:56 pm:** go. Short lines while something is happening stay in the normal game (told to him before).
+- **New:** js/talk/stage/follow.js (talks of the quests put their big people up by themselves), js/evershore/dayOne/big.js (the calm pictures), tools/evershore/dayOneTalks.mjs. js/talk/stage/index.js: one card a person, two on a side, Blue on a shoulder.
+- **Shared files touched, a line or two each:** js/talk/window.js (`restand`, `far` may be a function), js/quests/world.js (`quests.big`), css/talk.css.
+- **From the playtest chat's message:** Minnow never sits on the ground any more, Blue lands between her knees, the barrel talk begins where he stands.
+- **Checked by script:** day one from New Hero to Halfstorm, every line word for word, closed and opened five times; day three with keys and controller; built too late 0; the old way still works. By eye: every line. **Not checked:** a person, real FPS, lips by ear.
+- **Next, a new chat:** mouths for lines without a recording, then the quest talks, Hoist first. docs/NORTHLAND.md "The talking test".
+## 2027-01-01 (9:30 pm) - Claude (Opus 5.6): Button Island's knitted land, a test page only
+- **The owner, 8:55 pm:** go for the plan (save ChatGPT's kit, the wave like his picture with a back one can walk up and two giant pins, rounder braids, lace without a gap and around corners, a page to walk on).
+- **New:** js/packs/buttonKnit.js, buttonKnitPage.js, js/data/buttonKnit.js, button-knit-test.html, assets/models/packs/village/buttonknit*, tools/atelier/packs/buttonknit.py + .mjs, tools/open/buttonKnit.mjs, docs/BUTTONKNIT.md. Originals: branch `originals`, buttonisland/knitwork/.
+- **Shared files touched:** js/packs/buttonCastle.js, buttonForest.js, stage.js, a line each. Castle, harbor and forest pages open without errors. No file of the game touched.
+- **Checked by script:** from the meadow up to the crest and back, along the edge, under the curl, sixty times seven minutes of running about without a wall, water or a fall, two cliffs meet, no errors. **Not checked:** a person, real FPS, a controller.
+- **Score:** 9. **Weak:** corners on the biggest strands from very near, no sounds.
+- **Next:** the island itself: villagers, houses, forest, castle, harbor and land are ready.
+
+## 2027-01-01 (night) - Claude (Opus 5.6): the second batch of Mixamo motions, ON in Hoist (`moreMotions`)
+- **The owner, 6:16 pm:** go. 31 files, 20 new motions (the rest were repeats, or wait for the big raider).
+- **New:** assets/films/motions/<name>_2.glb for every body, tools/open/moreMotions.mjs. Two hand poses (hold, point). The tool makes both files of a body by itself now (docs/MOTIONS.md "The second batch").
+- **Shared files touched:** js/town/ (bodies, poses, seating, errands, react, town), js/packs/people.js (a skirt turns with a dancer's hips and follows a back kick), js/packs/motions.js, js/quests/world.js (one line: `wants`), js/data/town/hoist.js (bar stools look into the room, Patty a step back, a place to lean).
+- **Checked by script:** every seat at 10 and 20 o'clock, built too late 0, ad blockers good, no errors; talking, turning, laughing, waving, drinking, the bar, the dance by eye. **Not checked:** a person, real FPS.
+- **Score, Claude's own:** 8.8. **Weak:** docs/POLISH_LIST.md "Motions of the townspeople".
+- **Next, in a chat of its own: the big raider (Hauler).** Re-rig in Blender (his back is one bone), three Mutant motions, Walking = he carries somebody, Being Carried = Tess. He needs to attach those five .fbx files. The bending down to lift her is ours to make. The owner sees it before it replaces the rope.
+
+## 2027-01-01 (9 pm) - Claude (Opus 5.6): the view after a dash, and no more clipping into trees, ON in every land
+- **The owner, 7:16 pm:** go for both. The rest of the crab fight untouched.
+- **New:** js/openCamera/aside.js (the view swings aside when he dashed past somebody big who covers him; his hand always wins), js/openCamera/aroundTrunks.js (the camera slides around a trunk), js/data/land/newvale/trunk.js (one rule for the wood, roots too: picture, feet, jumps, wide bodies, camera), tools/open/aside.mjs, tools/open/trunks.mjs.
+- **Shared files touched, a line or two each:** js/openCamera/index.js, rig.js, jump.js, clean.js, js/land/heights.js (`edge` of a solid), js/game/enemyUpdate.js (`keepOff`), js/land/newvale/solid.js, crown.js, forest.js, the zones homeIsland, newBellwake, hoist. No switch.
+- **Checked by script:** docs/ROCKCRAB.md "After his third playtest"; no place, camp or road cut off on Nolan's island, Hoist or Halfstorm; five zones load without errors. **Built too late: 0.** **Not checked:** a person, a controller, real FPS; 14 of Halfstorm's 436 trees walked into, the rest follow the same rule.
+- **Next:** his answers (top of docs/TEST_LINKS.md).
+
+## 2027-01-01 (8 pm) - Claude (Opus 5.6): the recorded motions on the people outside Hoist (`townMotions`, ON)
+- **The owner, 3:31 pm:** go for the plan; this part waited for the motions chat.
+- **Done:** Bev, Curt and Gus on Halfstorm, the five helpers on the gate (pairs take turns talking), Hank sits on a crate in his cell and gets up when Nolan is 6.5 m away. One can talk to him once he stands.
+- **Files:** js/data/town/halfstorm.js, js/data/townMotions.js, js/land/newvale/raid/village.js, js/tessSword/hank.js, js/data/tessSword.js, js/runs/deep/rules.js (the crate is solid). Check: tools/open/outsideHoist.mjs.
+- **Checked by script:** pictures of each, the village attack up to Tess being dragged, nothing built late on Halfstorm; in the Keep one thing, which was there before. **Not checked:** a person, real FPS, co-op, the attack to its end.
+
+## 2027-01-01 (night) - Claude (Opus 5.6): the button harbor, a test page only
+- **The owner, 7:26 pm:** go for the plan (save ChatGPT's harbor kit, sail across the ship, rounder hull, dock without squares, full stall, moving crane, a page to walk on).
+- **New:** js/packs/buttonHarbor.js, stitchSea.js, buttonHarborPage.js, js/data/buttonHarbor.js, button-harbor-test.html, assets/models/packs/village/buttonharbor*, tools/atelier/packs/buttonharbor.py + .mjs, tools/open/buttonHarbor.mjs, docs/BUTTONHARBOR.md. Originals: branch `originals`, buttonisland/harbor/.
+- **Shared file touched:** js/packs/buttonCastle.js (`loadKit`, so another kit can use its paint). The castle's page checked again: as before. No file of the game touched.
+- **Checked by script:** pier, boardwalk, stalls, onto the ship, to the helmsman and back, five minutes of running without water or walls, the crane never jumps, no errors. **Not checked:** a person, real FPS, a controller.
+- **Score:** 9, the crane 8.5. **Weak:** no sounds, the camera can look through a sail, the page is heavy (up to 1.1 million triangles).
+- **The owner, 8:13 pm: yes, locked in.** Only his FPS number is missing.
+- **Next:** the island itself: villagers, houses, forest, castle and harbor are ready.
+
+## 2027-01-01 (8:30 pm) - Claude (Opus 5.6): playtest day 1, part 2, four fixes, ON
+- **The owner, 7:47 pm,** six notes; 7:57 pm: go, without the talks (the big talks chat has them).
+- **Whole game, no switch:** no bubble around the hero in talks, scenes and doors any more, only when he gets back up (`st.safeShown`, js/game/statuses.js). Grass follows the camera that is drawn, not the one behind it (js/land/views.js).
+- **Day one:** the camera after the look screen looks at him and the lighthouse from the front (morning.js). The wave pulls the crabs out to sea (shore.js `carry`).
+- **Left to the big talks chat, on the board:** her neck in the half-lying pose, Blue's place on her lap.
+- **Checked by script:** the whole day from New Hero to Halfstorm, OK; built too late 0; picture still, grass still; no bubble in a talk, one after getting up; all crabs gone under. **Not checked:** a person, a real controller, real FPS.
+- **Next:** his answers (top of docs/TEST_LINKS.md).
+
+## 2027-01-01 (7:45 pm) - Claude (Opus 5.6): a test, big people on the screen while they talk (`bigTalk`, OFF, the owner picks)
+- **New:** js/talk/stage/ (index.js, bodies.js), js/data/talkStage.js. Only Wendell's arrival on day three: https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&new=dayThree,bigTalk&day3=night
+- **Shared files touched, a line or two each:** js/graphics/post.js (`over`), js/talk/window.js (`far`), css/talk.css, js/looks/face.js (`always`), js/packs/people.js (a mouth that follows a number), js/evershore/crabFight/kid.js (Minnow stands still when he does).
+- **Fixed:** Wendell's boat no longer spins before it lands, the glass in the sand has its necklace size with a small glint.
+- **Score:** 8.5, looked at picture after picture. Weak points, and what he wants later: docs/NORTHLAND.md "The talking test".
+- **Not checked:** a person, real FPS, lips against sound by ear.
+- **Next:** he picks. Yes = day one, day two and the rest of day three get it, one entry a scene. Then tell the board.
+
+## 2027-01-01 (late evening) - Claude (Opus 5.6): day one after the owner's playtest, ON (`threeDays`)
+- **The owner, 5:51 pm:** 23 notes; 6:09 pm: go, his fish, yes to Nolan's new line. **6:55 pm: how the talks look is paused until he picks (talking test chat).** That part was finished already, works, and stays as it is.
+- **New:** js/evershore/dayOne/grip.js, assets/models/blender/northland/dayfish.glb, tools/atelier/northland/day_fish.py, sound `blueAlarm`, three voice files. All points: docs/NORTHLAND.md "After his playtest".
+- **Shared files touched:** js/looks/longCloth.js (a log under the skirt, a fresh start after a cut), js/opening/trail.js (`clear`), js/audio.js, js/data/sounds.js. valeBodies.js is the crab fight chat's version.
+- **Checked by script:** the whole day on the merged game, closing and opening five times, every line word for word; new: she never turns while she lies or sits, no head bent too far; the crab's jerks 24 before, 0 now; nothing built late. By eye: every scene from close up. **Not checked:** a person, a controller (right stick on the look screen), real FPS, sounds and the new line by ear, the ad blocker list (can't be fetched here).
+- **Next:** his pick. Nothing new on the island before it.
+
+## 2027-01-01 (6:50 pm) - Claude (Opus 5.6): the crab fight after his second playtest, and no more shaking animals in any land
+- **The owner, 6:17 pm:** go for all three: one butterfly, no shaking bodies, no "Fight him again".
+- **Whole game, ON, no switch:** bodies with clips of their own (js/land/foes/valeBodies.js) had a wrong clock, legs that were swung twice, and a tremble before a blow. All three gone. The wrong clock also sat in Meadowback, Tiptoe, Downspout, Stack and Blowball (`b.beats()` in js/dungeons/checkBodies.js).
+- **Crab fight (own link only):** the secret butterfly never comes to Nolan's island any more (js/game/bagScreen.js), the button at the raft is gone.
+- **New:** tools/open/shake.mjs measures whether bodies shake, in the crab fight or on Halfstorm, after as many minutes of play as you like.
+- **Checked by script:** jerks while walking 1,043 before, 0 now; after ten real minutes 1,516 before, 0 now; Halfstorm's six kinds 0; the whole fight won by the bot; one butterfly in 20 starts of 20; day one's crab fight and the demo start without errors. **Built too late: 1,** as before. **Not checked:** a person, a controller, real FPS, two players.
+- **Next:** his answers (top of docs/TEST_LINKS.md). Day two hooks the fight in, the files are free.
+
 ## 2027-01-01 (evening) - Claude (Opus 5.6): day three on Nolan's island, done, OFF until day two is built (`dayThree`)
 - **The owner, 4:35 pm:** go. His script word for word, his recorded voices, no acted scenes, recorded motions only.
 - **New:** js/evershore/dayThree/, js/data/dayThree/, js/looks/necklace.js, js/data/necklace.js, css/dayThree.css, tools/evershore/dayThree.mjs and dayThreePlay.mjs. All about it: docs/NORTHLAND.md "Day three".
@@ -198,88 +280,3 @@
 - **Checked by script:** old Redmoon loads and its people talk, Halfstorm as in the demo loads, Pip, Kip and the Raven follow the hero, 981 talks by tools/quests/check.mjs, no missing imports.
 - **Also:** the talk chat's message stood in the wrong part of docs/ONE_WORLD.md, now it is on the board.
 
-## 2027-01-01 (2 am) - Claude (Opus 5.6): the fire island stands, shape and look, on main, OFF (`fireIsland`)
-- **The owner, midnight:** build it overnight like the Dandledown, free hand, 300,000 m², no story, no creatures. docs/FIREISLAND.md has his words, the map and the weak spots.
-- **New:** two zones. `fireFoot` = the landing in the sea, an elevator and a 1 km hike up a pillar. `fireIsland` = the top, 250 m up: two towns, a volcano one walks down into (its elevator is broken until he fixes it at the bottom), a river of lava that falls into it, a cave in the glass wave, four hidden places. No Glassmaw in it yet.
-- **Shared files touched, all behind the switch:** js/world.js, js/game/start.js, js/models.js, js/data/newLooks.js, js/photo/link.js, js/data/photo.js.
-- **Checked by script:** every way both directions, five caves, both elevators, lava, falls into the spring, everything reachable, nothing built late, the other lands as before, ad blockers. **Not checked:** a person, a controller, real FPS.
-- **Not approved by him:** names and the button words (js/data/land/fireisland/words.js).
-- **He walked it, 8:40 am, liked it. Next:** his notes and the order are in docs/FIREISLAND.md, "His first walk". No go yet.
-
-## 2027-01-01 (12:20 am) - Claude (Opus 5.6): one way to talk in the whole game, "Wet Brush", LIVE in the game and the demo
-- **The owner, 11:50 pm:** his pick is number 2. No sound named, so the felt tap is on (`use` in js/data/talkLook.js, page and drop are still there).
-- **On without a switch:** js/talk/window.js. `newTalk` and `&talkLook` are gone. What every chat needs to know: docs/ONE_WORLD.md, "Talking to someone".
-- **Deleted:** the other two versions, the old window (js/quests/talk.js), the mumble (mumble.js, voices.js), Bellwake's small box, the practice talk.
-- **Moved over:** all quests, old Bellwake (js/bellwake/dialogue.js, it leans in and shows gold stars like the demo), Wendell's boat (the picture slides left for his answers), Hank's cell, the opening. Greetings in shops, the Class Master, pet battles, favors and the demo's finds stay where they are: words at once, one soft sound.
-- **Checked by script:** tools/talk (check, hands, places), tools/pad (beach, talk, stories), 981 talks by tools/quests/check.mjs, the demo's first steps with the lock closed. **Not checked:** a person's ears, a real controller, two players in town, pet battles and favors on screen, real FPS.
-- **Left:** `voice` numbers in about 30 people files do nothing now, whoever edits such a file may drop them.
-- **Next:** he looks at it (docs/TEST_LINKS.md, top).
-
-## 2026-12-31 (11:42 pm) - Claude (Opus 5.6): a closed place never opens the old Keep any more, live
-- **The owner, 11:27 pm:** a test link "brings you to that keep that we shouldn't be able to go to anymore". The link asked for Redmoon, which is locked on the live site and always open on localhost, and every place the game didn't know fell back to the old Drowned Keep.
-- **Now** (js/zones/lost.js, asked by js/world.js): `?play` with a closed or unknown place = Halfstorm as in the demo; without `?play` = the demo's first page; a saved hero on his way or two players = the town. The real Keep is as it was. A bare `?play` without any place still opens the old Keep, many tools use that.
-- **New:** `&talkPractice` in Hoist, Old Wendell with recorded lines and a locked answer, for the `newTalk` test (js/talk/practice.js, goes away with the pick).
-- **Every chat: no test links to Redmoon without the owner's word for it.** Test with the lock closed: copy the repo, in js/lock.js `LOCKED = false` and `home = false`.
-- **Checked by script, lock closed:** six kinds of links, the whole practice talk, sounds counted, no errors.
-- **Next:** he likes Wet Brush best so far. Waits for his final pick and the sound (entry below).
-
-## 2026-12-31 (near midnight) - Claude (Opus 5.6): the opening film is in the demo, ON since Jan 1, 12:31 am, his yes (`openingFilm`)
-- **His job:** "Put the opening video in the game", the version with music. `?evershore&new=openingFilm`, New Hero.
-- **New:** js/evershore/openingFilm.js (player: streams, hold Space or X to skip, Esc, P or the menu button pauses), OPENING_FILM in js/data/evershore.js, assets/video/opening.mp4 (25 MB, made smaller from `originals`, cutscenes/opening-painted/evershore-painted-opening-music.mp4: x264, crf 24.5, maxrate 3600k, faststart). Hooked into `newOne` in js/menus.js. The hero is saved after the film.
-- **Checked by script** (tools/evershore/openingFilm.mjs): plays, pause, mashing skips nothing, skip by key and controller, whole film, file missing, Continue has no film, switch off as before. **Not checked:** loudness by ear, a slow line, a real controller.
-- **Rough:** the island's loading screen comes between the film's black and the island. Nolan opening his eyes isn't built.
-- **Open:** the full game still begins in the old town with the class cards, there the film makes no sense yet, ask him. The separate demo copy brings the film by itself (`FILM` in copy.mjs). Scripts on tools/speed/harness.mjs skip it (`tfNoOpeningFilm`).
-
-## 2026-12-31 (11:55 pm) - Claude (Opus 5.6): talking without a box, three versions, off (`newTalk`), the owner picks
-- **His job:** no box, no mumble, big words at the bottom, the name in gold, answers on the right. `&new=newTalk&talkLook=sun`, `brush` or `beam`.
-- **New:** js/talk/window.js (same `createTalk` as js/quests/talk.js, which hands over when the switch is on), light.js, soft.js (three sounds made in code), level.js (the Voices slider's number, out of mumble.js), js/data/talkLook.js, css/talk.css, three free typefaces.
-- **With the switch on:** `speak()` mumbles nowhere, it makes one soft sound. One press = one sound. A recording plays alone. Menu sounds stay out (`quiet` in js/data/controller.js). `&at=` works on Redmoon too.
-- **Checked by script:** tools/talk/check.mjs (3 rows at most, size, faces free) and hands.mjs (keyboard, mouse, make-believe controller, every sound counted); the old window with the switch off. **Not checked:** his ears, a real controller, real FPS, talks on the boat, in the cell, in the opening.
-- **When he picks:** on in the game and the demo (ASKED), everywhere people talk (js/bellwake/dialogue.js, classMaster, shops, battles, opening, favors, demo finds), delete the other two with their typefaces, the old window, mumble.js and what only it used. Then ONE_WORLD "Talking to someone". Tests that look for `.qAnswer` or `.qLine` need the new names.
-
-## 2026-12-31 (late night) - Claude (Opus 5.6): photo mode, step 2, enemy attacks, live
-- **New, only with `?photo`:** click an enemy or boss, the camera locks on him, a box lists his real attacks plus roar, entrance, walk, death. Repeat, slow, freeze, a step on and back, a spot to aim at, nothing takes damage. The Keep has its enemies and bosses there now. docs/PHOTO.md.
-- **Shared files touched:** start.js, combat.js, enemyUpdate.js, bossScene.js, valeGiants.js, captainDress.js, combatFx.js, duskGate.js, seat.js. Each only asks for photo mode, or moved code without changing it.
-- **Checked by script:** every move of everybody in Halfstorm, the Keep and the Dandledown, pictures without signs, F9 in normal play, a normal fight with Brasscap and Mistralune. New tool: tools/photo/acts.mjs. **Not checked:** a person, real FPS, sounds by ear, tools/speed/adblock.mjs (missing package).
-- **Broken or rough:** sounds don't slow down in slow motion, another enemy can stand in front of the camera.
-- **Next:** his test (docs/TEST_LINKS.md, top).
-
-## 2026-12-31 (10 pm) - Claude (Opus 5.6): three new treasure chests, on main, OFF (`newChests`)
-- **New:** ChatGPT's Traveler, Sunken and Grand chest, cleaned up. Traveler = hidden chests of Halfstorm and Hoist, Sunken = the Keep's secrets and behind the waterfall, Grand = only the thief leader's. Untouched originals: branch `originals`, chests/.
-- **Cleaned:** the Grand's inner corners, new seaweed, coral and barnacles on the Sunken, a light that fades up the inside, calmer wood, a soft shade on the ground. 1.4 MB each became 150 to 217 KB, one shared picture (51 KB). 6,454 / 9,476 / 9,796 triangles.
-- **Where:** js/fx/sculptChest.js, js/fx/lootChest.js (`kind`), js/data/chest.js. New lands: `kind` in their chest list. With the switch on, Halfstorm's outdoor chests are solid.
-- **Checked by script and by eye:** all three shut and open, a real hidden chest gives its loot once, behind the waterfall, the thieves' camp, built late 0 on Halfstorm and in the Keep, no errors. Switch off: as before.
-- **Not checked:** a person, a controller, real FPS, the Keep's three rooms from close up, co-op.
-- **Next:** his test (docs/TEST_LINKS.md, top). On his yes: `newChests: true` in js/data/newLooks.js, that covers the demo too.
-
-## 2026-12-31 (10:25 pm) - Claude (Opus 5.6): Glassmaw's crystals are clear now, his teeth are free, test page only
-- **The owner, 9:57 pm:** one tooth hung on both jaws and stretched; he wanted the old body's see-through crystals with the treasures stuck inside. Go at 10 pm.
-- **Teeth:** Meshy had melted two big teeth (and some skin behind them) to both jaws. Cut apart along the creases.
-- **Crystals:** same shapes, real see-through shells now. Sword, wheel and two crowns are whole things in the middle of the glass, a glowing bed below.
-- **New:** js/boss/glassmaw/glass.js (`clearGlass`, works on any standard material). Whoever puts him in the game must use it, tools/atelier/glassmaw2/README.md says how.
-- **Checked by script and by eye:** every button, no errors, no stretched triangle left at the front teeth, roar, bite, slam and death. **Not checked:** real FPS, movement at full speed.
-- **Weak:** from his right side a small crystal hides half the wheel; ground crystals of the slam still plain (8).
-- **The owner, 10:24 pm: "perfect and locked in", 100% in the game, a boss of the fire island, not its end boss.** The island isn't built yet.
-- **Next, after his go:** his fight on a test arena (times and sizes: tools/atelier/glassmaw2/README.md), then his place when the island is built.
-
-## 2026-12-31 (9:50 pm) - Claude (Opus 5.6): Glassmaw has his Meshy body, all nine moves, on the test page only
-- **The owner's go, 9:26 pm.** His Meshy model (992,108 triangles) is saved on branch `originals`, bosses/glassmaw/meshy/, with the finished .blend and working files beside it.
-- **New:** assets/models/blender/bosses/glassmaw2.glb (36,117 triangles, 3.8 MB, 40 bones), tools/atelier/glassmaw2/ (README.md: how to change a move, and what a fight needs). Dark rock, glowing belly, mouth and cracks, crystals lit from inside, sword, wheel and crown on both sides.
-- **Changed:** js/boss/glassmaw/testPage.js shows new body, old body or both. His fire is set by code there (dark while he hides, flares in the slam, out when he dies).
-- **Nothing in the game loads him.** No place, no story, no fight.
-- **Checked by script and by eye:** every button, both bodies, no errors; stills of all nine moves; planted feet don't slide in the walk. **Not checked:** how the moves feel at full speed, real FPS, the game's own toon paint and light.
-- **Weak:** the crystals that come out of the ground in the slam are plain (8). One front foot slides a little in the tail swipe.
-- **Next:** his look (docs/TEST_LINKS.md, top). Main boss or mini boss of the fire island is his call.
-
-## 2026-12-31 (9:15 pm) - Claude: the screen is clean in every boss scene, live in the game and the demo
-- **The owner, 8:37 pm:** the golden circles of the abilities stayed on the screen in a boss's death scene.
-- **Cause:** the "ready" ring said `visibility:visible`, which shows it even on a hidden button. It is `inherit` now (css/readyRing.css), so every scene that hides the buttons hides the rings. **Also found:** Nell's whole panel stayed in the same scenes, and "Memory found" could. Both hide now (css/nellCall.css, css/memories.css), her panel also at the demo's thank-you, in films and on lookouts.
-- **For new signs on the fight screen:** never write `visibility:visible`, and add them to the list in css/bossScene.css.
-- **Checked by script:** new tools/screens/sceneClean.mjs, the Captain and the Tollkeeper, coming and dying, everything back after the Captain, no errors. **Not checked:** other bosses one by one (same rule), a real co-op game.
-- **Next:** his look at it (docs/TEST_LINKS.md, top).
-
-## 2026-12-31 (9 pm) - Claude (Opus 5.6): no stones in the game for now (`noStones`, ON everywhere)
-- **The owner, 8:21 pm:** no Tidestones and no stonewords, "at least not yet", they make him too strong. Souls are the main thing. docs/NO_STONES.md, with his idea to equip souls instead.
-- **Out:** drops, shops, effects, tab, sockets, Stonecutter, stones column. All code and what a hero owns stay. New places call `dropStone`, never `giveStone`.
-- **Checked by script:** the Keep with both bosses to the thank-you, both field bosses, 24 elites, a chest, the Bag, the Stats page: no stone, no word about one, no errors. **Not checked:** a person, how hard the Keep feels now.
-- **Next:** he plays it. If the Keep is too hard, that's the numbers of the Keep, not stones.

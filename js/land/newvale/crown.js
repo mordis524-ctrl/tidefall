@@ -4,6 +4,7 @@
 //   far, farther    everything in one, with few big pictures
 //   shade  a rough copy that only throws the shadow
 import * as THREE from 'three';
+import { stemOf } from '../../data/land/newvale/trunk.js';
 
 const TAU = Math.PI * 2, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ease = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); }, mix = (a, b, t) => a + (b - a) * t;
 export const ROLE = { bloom: 0, leaf: 1, flat: 2, solid: 3, bark: 4 };
@@ -48,9 +49,9 @@ function dress(M, T, lum, count, size, seed, dim = 1) {          // the pictures
 }
 // A dead one: a crooked trunk, boughs like claws, each with three arms and their fingers, and a few rags of leaves that nobody has picked. Same five shapes as makeTree
 function makeBare(T) {
-  const lum = lumps(T), V = new THREE.Vector3(), ph = T.seed * 1.7, high = T.tall - T.clear, top = T.clear + high * .62, mid = y => { const k = ease(2, T.clear, y) * T.bent * (1 + .5 * y / T.tall); return V.set(k * (Math.sin(y * .62 + ph) + .35 * Math.sin(y * 1.3)), y, k * (Math.cos(y * .55 + ph * 1.3) - .2)).clone(); };
+  const lum = lumps(T), high = T.tall - T.clear, top = T.clear + high * .62, stem = stemOf(T), mid = y => { const [x, z] = stem.mid(y); return new THREE.Vector3(x, y, z); };          // trunk.js
   const wood = (M, sides, rings, bs, br, arms, fingers) => { const R = stream(T.seed + 5), y0 = -.9, len = top - y0, at = t => mid(y0 + len * t ** 1.15);
-    tube(M, at, (t, a) => { const y = Math.max(0, y0 + len * t ** 1.15), peak = .5 + .5 * Math.cos((a + y * .3) * 5); return T.trunk * mix(1, .16, ease(0, top, y)) * (1 + .14 * Math.cos((a + y * .3) * 5) + .08 * Math.sin(y * 2.1 + a)) + T.trunk * (1.5 * Math.exp(-y / (T.trunk * .8)) * (.12 + .88 * peak * peak) + .18 * Math.exp(-y / 1.9) * peak); }, sides, rings, len, ROLE.bark, 0, [0, .3]);
+    tube(M, at, (t, a) => stem.thick(Math.max(0, y0 + len * t ** 1.15), a), sides, rings, len, ROLE.bark, 0, [0, .3]);
     const limb = (a, b, r0, s, n, sag) => { const k = a.clone().lerp(b, .5); k.x += (R() - .5) * 1.8; k.z += (R() - .5) * 1.8; k.y += sag; const c = new THREE.QuadraticBezierCurve3(a, k, b), l = a.distanceTo(b); tube(M, t => c.getPoint(t), t => Math.max(.018, mix(r0, r0 * .16, t ** .8)), s, n, l, ROLE.bark, R(), [0, .3]); return c; };
     lum.forEach((L, i) => { const y = Math.min(top - .6, T.clear * (.66 + .05 * (i % 3)) + (L.y - T.clear) * .62), a = mid(y), out = Math.hypot(L.x, L.z) || 1, e = new THREE.Vector3(L.x / out * T.wide * (.55 + .4 * R()), L.y + 1.2, L.z / out * T.wide * (.55 + .4 * R())), c = limb(a, e, T.trunk * mix(.34, .46, R()), bs, br, -.4 + 1.2 * R());
       for (let q = 0; q < 3; q++) { const t = .42 + .24 * q, p = c.getPoint(t), w = Math.atan2(L.x, L.z) + (q % 2 ? 1 : -1) * (.7 + .5 * R()), l = 1.5 + 1.5 * R(), f = new THREE.Vector3(p.x + Math.sin(w) * l, Math.max(T.clear, p.y + .3 + 1.6 * R()), p.z + Math.cos(w) * l), m = Math.hypot(f.x, f.z); if (m > T.wide) { f.x *= T.wide / m; f.z *= T.wide / m; } if (!arms) { R(); R(); R(); continue; } const d = limb(p, f, T.trunk * .13, 4 - (arms < 2), arms, .3);
@@ -60,11 +61,11 @@ function makeBare(T) {
 }
 export function makeTree(T) {
   if (T.bare) return makeBare(T);
-  const lum = lumps(T), high = T.tall - T.clear, value = (y, up) => clamp(.46 * (y - T.clear) / high + .20 * (up * .5 + .5) - .10), V = new THREE.Vector3(), R = stream(T.seed + 5), ph = T.seed * 1.7, top = T.clear + high * .28;
-  const mid = y => { const k = ease(2, T.clear * .95, y) * T.bent; /* straight up to the height of the camera */ return V.set(k * (Math.sin(y * .52 + ph) + .35 * Math.sin(y * 1.1)), y, k * (Math.cos(y * .47 + ph * 1.3) - .2)).clone(); };
+  const lum = lumps(T), high = T.tall - T.clear, value = (y, up) => clamp(.46 * (y - T.clear) / high + .20 * (up * .5 + .5) - .10), V = new THREE.Vector3(), R = stream(T.seed + 5), top = T.clear + high * .28;
+  const stem = stemOf(T), mid = y => { const [x, z] = stem.mid(y); return new THREE.Vector3(x, y, z); };          // how the trunk runs and how thick it is: trunk.js, the walking and the camera ask the same
   const wood = (M, sides, rings, bs, br, many, role) => {
-    const y0 = -.9, len = top - y0, roots = 5, at = t => mid(y0 + len * t ** 1.25);
-    tube(M, at, (t, a) => { const y = Math.max(0, y0 + len * t ** 1.25), twist = a + y * .16, r = T.trunk * mix(1, .50, ease(0, top, y)), peak = .5 + .5 * Math.cos(twist * roots); return r * (1 + .10 * Math.cos(twist * roots) + .05 * Math.cos(a * 3 + y * .9) + .06 * Math.sin(y * 2.1 + a)) + T.trunk * (1.35 * Math.exp(-y / (T.trunk * .8)) * (.12 + .88 * peak * peak) + .16 * Math.exp(-y / 1.9) * peak); }, sides, rings, len, role);
+    const y0 = -.9, len = top - y0, at = t => mid(y0 + len * t ** 1.25);
+    tube(M, at, (t, a) => stem.thick(Math.max(0, y0 + len * t ** 1.25), a), sides, rings, len, role);
     const order = [...lum].map((L, i) => ({ L, i })).sort((p, q) => p.L.y - q.L.y).slice(0, many);
     for (const { L, i } of order) { const s = clamp(.60 + .30 * (L.y - T.clear) / high + (i % 3) * .05, .5, .95), y = T.clear * s + (top - T.clear) * .35 * s, a = mid(y), e = V.set(L.x * .92, L.y - L.h * .15, L.z * .92).clone(), k = a.clone().lerp(e, .5); k.y = Math.max(mix(a.y, e.y, .5) - .45, a.y + .2); k.x += (R() - .5) * 1.0; k.z += (R() - .5) * 1.0; const c = new THREE.QuadraticBezierCurve3(a, k, e), l = a.distanceTo(e), r0 = T.trunk * mix(.40, .52, R()); tube(M, t => c.getPoint(t), (t, q) => mix(r0, r0 * .14, t ** .8) * (1 + .10 * Math.cos(q * 3 + t * 5)), bs, br, l, role, R(), [.58, 1.2]); }          // they sink into the dark under the leaves
   };

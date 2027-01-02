@@ -5,25 +5,92 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 The live game asks for the password first.
 
 
-## The crab fight after his notes (Jan 1, 2027, 5:28 pm), newest
+## The big people, everywhere on Nolan's island (Jan 1, 2027, night), newest
+docs/NORTHLAND.md "The talking test". His words, 7:52 pm: "100% better", two may stand on one side. 7:56 pm: go.
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **Day one, from New Hero** | https://mordis524-ctrl.github.io/tidefall/?evershore&fps | 1. Does every talk feel right this way? 2. Is it good that short lines like "Blue, wait" stay in the normal game? 3. FPS while they talk? | 9 | |
+| **Two on one side: Wendell** | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&new=dayThree&day3=night&fps | 4. Is the one beside the talker dim enough, or too dim? | 9 | |
+| **All of day three** (press New Hero) | https://mordis524-ctrl.github.io/tidefall/?evershore&new=dayThree&fps | 5. The necklace scene: does it still feel like she gives it to him? | 9 | |
+
+## The second batch of Mixamo motions (Jan 1, 2027, night), newest
+docs/MOTIONS.md "The second batch". Switch `moreMotions`, on. Before: add `&old=moreMotions`.
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **The tavern in the evening** | https://mordis524-ctrl.github.io/tidefall/?play&zone=hoist&lvl=6&new=evershore&noarrival&at=hoist.welcome:keep&spot=tavern&hour=19.5&fps | 1. Patty behind the bar: does it look like work? 2. Wendell and Doreen with their mugs? 3. Nora's dance? 4. FPS? | 8.8 | |
+| **The market by day** | https://mordis524-ctrl.github.io/tidefall/?play&zone=hoist&lvl=6&new=evershore&noarrival&at=hoist.welcome:keep&spot=tavern&hour=10&fps | 5. When you talk to somebody, does he turn to you naturally? 6. Do they still all make the same gesture? | 9 | |
+| **Cal leans on the tavern's front wall** (6 pm to 8 pm) | https://mordis524-ctrl.github.io/tidefall/?play&zone=hoist&lvl=6&new=evershore&noarrival&at=hoist.welcome:keep&spot=tavern&hour=18.3&fps | 7. Does he look relaxed there? | 9 | |
+| **Every motion alone, a button for each** | https://mordis524-ctrl.github.io/tidefall/motions-test.html?body=townsman | 8. Any one you don't want used? | 8 to 9 | |
+
+## The crab fight, no more shaking (Jan 1, 2027, 6:50 pm), newest
+
+## After the crab fight: the view after a dash, and trees (Jan 1, 2027, 9 pm), newest
+docs/ROCKCRAB.md "After his third playtest".
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **The big crab:** dash through him to his back | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&new=rockCrab&fps&crab=big | 1. Does the view turn the way you want, or too fast, too far? | 9 | |
+| **Trees on the way down** | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&new=rockCrab&fps | 2. Run, dash and jump at a few trees: still anything inside? | 9 | |
+| **Trees on Halfstorm** | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=4&new=evershore&noarrival&spot=meadow&fps | 3. The same there? | 9 | |
+
+## Day one, playtest day 1 part 2 (Jan 1, 2027, 8:30 pm)
+His words, 7:47 pm: after you pick your character "the camera is stuck behind the lighthouse, so you can't see anything. The camera has to be a different angle"; looking around does nothing, "but the grass actually rotates and moves"; "Exorcist Neck is still in the game"; "When blue lands on her lap, it clicks through her hand quite a bit"; "a bubble goes around you when it's like trying to stop you from taking damage ... makes it invisible"; "When the crabs like disappear, the ocean's kind of weird ... they just disappear gone". 7:57 pm: go, big people for every talk. docs/NORTHLAND.md "Playtest day 1, part 2".
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **From New Hero** | https://mordis524-ctrl.github.io/tidefall/?evershore&fps | 1. After "That's me": can you see well, and look around once he has finished talking? 2. Does the grass stay still in the scenes? | 9 | |
+| **The crabs and the wave** | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&fps&day=stare | 3. Does it look like the wave takes them? 4. No bubble in any talk? | 8.5 | |
+
+## The crab fight, no more shaking (Jan 1, 2027, 6:50 pm)
+docs/ROCKCRAB.md "After his second playtest".
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **The whole way,** from the fire down to the raft | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&new=rockCrab&fps | 1. Do the crabs run smoothly now, also when they come at you? 2. Only one butterfly? 3. Nothing to press at the raft after he is gone? | 9 | Jan 1, 7:13 pm: "the crab fight felt pretty good. Only minor things": one sees Nolan through the crab after a dash to his back, a little clipping through trees. docs/ROCKCRAB.md "After his third playtest" |
+| **Halfstorm's animals,** the same fix | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=4&new=evershore&noarrival&spot=meadow&fps | 4. Do any of them still shake? | 9 | |
+
+## The crab fight after his notes (Jan 1, 2027, 5:28 pm)
 docs/ROCKCRAB.md "After his playtest".
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|
-| **The whole way,** from the fire down to the raft | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&new=rockCrab&fps | 1. Do any crabs still shake? 2. Can you always tell where to go? 3. Does Minnow throw often enough? 4. Is the blue arrow easy to see? | 9 | |
+| **The whole way,** from the fire down to the raft | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&new=rockCrab&fps | 1. Do any crabs still shake? 2. Can you always tell where to go? 3. Does Minnow throw often enough? 4. Is the blue arrow easy to see? | 9 |  Jan 1, 6:04 pm: 1. "The crabs still shake, like when they're coming towards you". 2. The butterfly shows it, "which is great", but there are two. And: no fighting him again at the raft |
 | **Only the big crab and his new end** | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&new=rockCrab&fps&crab=big | 5. Does it feel like he gives up and leaves? 6. The arrow on a giant: good? | 9 | |
 | **The arrow and a pack on Halfstorm** | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=4&new=evershore&noarrival&spot=meadow&fps | 7. Does the arrow fit there too? | 9 | |
 
-## Day one on Nolan's island, all new (Jan 1, 2027), newest
+## Day one after his playtest (Jan 1, 2027, evening), newest
+On in the demo. What was done, point by point: docs/NORTHLAND.md "After his playtest".
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **The whole day, from New Hero** | https://mordis524-ctrl.github.io/tidefall/?evershore&fps | 1. Is the look screen what you meant? 2. Does Blue show you the way up? 3. Does the new line sound like Nolan? 4. Does any crab still shake? | 9 | |
+| He finds her | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&fps&day=her | 5. Sleeping, sitting up, her dress: good now? 6. Is it clear that something scares Blue? | 9 | |
+| She wakes up by the fire, then the fishing | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&fps&day=dusk | 7. His hands on the rod? 8. Your fish? | 9 | |
+| The crabs along the water, supper, the night | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&fps&day=stare | 9. How he holds the fish, and the roasted halves? 10. Blue landing on her knee? | 9 | |
+
+## Day one on Nolan's island, all new (Jan 1, 2027)
 On in the demo (`threeDays`). The first link is the real thing: New Hero, saved between the steps. The others jump into the middle and save nothing. docs/NORTHLAND.md "Day one".
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|
-| **The whole day, from New Hero** | https://mordis524-ctrl.github.io/tidefall/?evershore&fps | 1. Did you always know what to do? 2. Do the talks feel like the game, or like a cutscene again? 3. Anything that moves weird? 4. FPS on the beach and by the fire? | 8.5 | |
+| **The whole day, from New Hero** | https://mordis524-ctrl.github.io/tidefall/?evershore&fps | 1. Did you always know what to do? 2. Do the talks feel like the game, or like a cutscene again? 3. Anything that moves weird? 4. FPS on the beach and by the fire? | 8.5 | Jan 1, 5:51 pm: "weird ring on your picking your character look screen", "dunk your head into the water ... and then you pick your character", "you don't need the seeing your face in the water thing"; "you don't say anything about going up to the top of the lighthouse", Blue should fly that way; from the top Blue flies down "but then you start talking"; she is "stiff and frozen with her hand straight up", "she shouldn't rotate, turn to you at all"; her head "like something out of The Exorcist"; "her dress gets all clumpy", twice; "Blue needs to do something before Nolan says, Blue, what's wrong?"; "the crab shakes a little bit"; "her arm is weirdly curved"; "sitting on the log clips through her dress"; the sleeping pose "looks terrible", "rotates in a weird direction"; "she keeps trying to sit back down"; "he doesn't even touch the rod at all"; the arm held out "looks like it's a glitch"; "his hand clips all the way through" the fish; "her foot clipped through the log"; Blue "randomly appears in her lap". "Lots of fixes for sure." |
 | He finds her | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&fps&day=her | | | |
 | The crab fight | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&fps&day=sword | 5. Too easy, too hard? | | |
 | The line, the thief, the crabs | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&fps&day=line | | | |
 | Supper and the night | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&fps&day=eat | | | |
 | Without day one | https://mordis524-ctrl.github.io/tidefall/?evershore&old=threeDays&fps | | | |
 **The old day one (Dec 30 and 31): no to all of it,** stiff and jittery, both fishing films too. It is deleted.
+
+## The knitted land: cliffs, lace, the great wave (Jan 1, 2027)
+Only a test page, Button Island isn't built yet. docs/BUTTONKNIT.md.
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **Walk along the cliffs with Nolan** (W A S D, arrows or a controller), left along the golden path, up the slope, over the back of the wave | https://mordis524-ctrl.github.io/tidefall/button-knit-test.html | 1. Is the way up the wave fun, or too long? 2. Which FPS does it show at the top right? | 9 | |
+| Up on the wave, close to the crest | https://mordis524-ctrl.github.io/tidefall/button-knit-test.html?view=top | | 9 | |
+| From the sea, as in his picture | https://mordis524-ctrl.github.io/tidefall/button-knit-test.html?view=sea | 3. Does the wave look like the one in your picture? | 9 | |
+| At night | https://mordis524-ctrl.github.io/tidefall/button-knit-test.html?view=sea&night | | | |
+
+## The button harbor (Jan 1, 2027)
+Only a test page, Button Island isn't built yet. docs/BUTTONHARBOR.md.
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **Walk along the pier with Nolan** (W A S D, arrows or a controller), over the ruler onto the ship, up to the stalls and the houses | https://mordis524-ctrl.github.io/tidefall/button-harbor-test.html | 1. Is the ship the right size? 2. Does the crane feel right, or too slow? 3. Which FPS does it show at the top right? | 9 | **His yes, Jan 1, 8:13 pm: "Perfect", lock it in.** FPS not told yet |
+| From the water | https://mordis524-ctrl.github.io/tidefall/button-harbor-test.html?view=water | 4. Do you like the sea with the white stitches for this island? | 9 | Yes, with the rest |
+| At night | https://mordis524-ctrl.github.io/tidefall/button-harbor-test.html?view=water&night | | | |
 
 ## The button castle (Jan 1, 2027)
 Only a test page, Button Island isn't built yet. docs/BUTTONCASTLE.md.

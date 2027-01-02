@@ -31,6 +31,6 @@ export function addFace(root, name) {
     set('x_jaw', F.jaw * jaw); const lip = (.0022 * wide + .0016 * mood.smile) - .0012 * open; for (const [s, m] of [['L', 1], ['R', -1]]) set('x_lip' + s, 0, 0, 0, m * lip, .0022 * mood.smile - .0030 * jaw, -.0008 * wide);
     const nod = say ? .0011 * Math.sin(t * 2.7) + .0009 * open : 0; for (const [s, m] of [['L', 1], ['R', -1]]) set('x_brow' + s, 0, 0, m * mood.tilt, 0, mood.brow * .001 + nod + .0006 * b * -1, 0);
   }
-  const update = sk.update; sk.update = function () { const now = performance.now() / 1000, dt = now - last; if (dt > .0005) { last = now; if (a.setFromMatrixPosition(head.matrixWorld).distanceTo(camera.position) < F.far) run(clamp(dt, .001, .1)); } update.call(sk); };
+  const update = sk.update; sk.update = function () { const now = performance.now() / 1000, dt = now - last; if (dt > .0005) { last = now; if (me.always /* BIGTALK: he stands in a picture of his own */ || a.setFromMatrixPosition(head.matrixWorld).distanceTo(camera.position) < F.far) run(clamp(dt, .001, .1)); } update.call(sk); };
   return me;
 }
