@@ -14,6 +14,8 @@ export const POSES = {
   mend(b, B, t, k) { POSES.sit(b, B, t, k); const u = S(t * 2.6); arm(b, B, 'r', 10 + 8 * u, 6 + 10 * u, 24 + 10 * u, k); arm(b, B, 'l', 14, 2, 22, k); b(B.head, 1, 0, 0, 18 * D * k); },
   plane(b, B, t, k) { const u = S(t * 2.2); b(B.chest, 1, 0, 0, (30 + 6 * u) * D * k); arm(b, B, 'r', 56 + 16 * u, 4, 26 - 12 * u, k); arm(b, B, 'l', 60 + 14 * u, -2, 22 - 10 * u, k); },
   sweep(b, B, t, k) { const u = S(t * 2.4); b(B.chest, 0, 1, 0, 14 * u * D * k); b(B.chest, 1, 0, 0, 10 * D * k); arm(b, B, 'r', 44, -6, 50, k); arm(b, B, 'l', 30, -4, 30, k); },
+  drink(b, B, t, k) { POSES.eat(b, B, t, k); }, cross(b, B, t, k) { POSES.sit(b, B, t, k); }, tend() {},
+  lean(b, B, t, k) { b(B.head, 1, 0, 0, -12 * D * k); /* the recording looks at its shoes */ },
   think(b, B, t, k) { arm(b, B, 'r', 28, -8, 118, k); b(B.head, 1, 0, 0, 8 * D * k); },
   slump(b, B, t, k) { POSES.sit(b, B, t, k); b(B.chest, 1, 0, 0, 22 * D * k); b(B.neck, 1, 0, 0, 14 * D * k); b(B.head, 1, 0, 0, 16 * D * k); },
   play(b, B, t, k) { arm(b, B, 'l', 46, 10, 74, k); arm(b, B, 'r', 34 + 8 * S(t * 12), 4, 62 + 12 * S(t * 12), k); b(B.head, 0, 0, 1, 6 * S(t * 3) * D * k); },
@@ -32,7 +34,7 @@ export const POSES = {
 };
 // SEATED, with the Mixamo motions (switch `townMotions`): legs, hips and back come from the clip SitIdle, these only move arms and head on top of it. Same names as above, js/town/bodies.js picks.
 export const LAP = {
-  sit() {},
+  sit() {}, drink() {}, cross() {},          // whole motions of their own (SEATED in js/data/townMotions.js)
   // forearms on the table, and now and then the right hand goes to his mouth
   eat(b, B, t, k) { const u = Math.max(0, S(t * .9)) ** 3, v = 1 - u; b.aim(B.arms[0], B.arms[2], .22, -.84, .5, k); b.aim(B.arms[2], B.arms[6], -.34, .16, .93, k); b.aim(B.arms[1], B.arms[3], -.22 - .1 * u, -.84 + .2 * u, .5 + .1 * u, k); b.aim(B.arms[3], B.arms[7], .34 * v + .42 * u, .16 * v + .86 * u, .93 * v + .1 * u, k); b(B.head, 1, 0, 0, (8 - 4 * u) * D * k); },
 // both hands over his lap with the net between them: the left one holds, the right one pulls the needle through, up and out
@@ -43,4 +45,4 @@ export const LAP = {
 };
 // a thing in his right hand, held over a counter (low = 0) and laid down on it (low = 1): js/town/errands.js
 export const hold = (b, B, k, low) => { const m = (x, y) => x + (y - x) * low; b.aim(B.arms[1], B.arms[3], m(-.3, -.18), m(-.68, -.62), m(.62, .76), k); b.aim(B.arms[3], B.arms[7], m(.05, .02), m(.5, -.02), m(.84, 1), k); };
-export const SITS = new Set(['sit', 'eat', 'mend', 'slump']);
+export const SITS = new Set(['sit', 'eat', 'mend', 'slump', 'drink', 'cross']);

@@ -2,7 +2,7 @@
 // Words: js/data/town/reactions.js (what you do in front of them), js/data/fame.js (what they have heard). Notes: docs/TOWNS.md.
 //   const react = createReact({ G, st, player, town: 'hoist', bodies, bubbles, quests: () => quests, clock, manner, height(x, z), lift })
 //   react.update(dt, quiet)      react.shout('streetUp')      react.tells(person) = a story about you they say when you talk to them
-import { REACTIONS, SMALLTALK } from '../data/town/reactions.js';
+import { FUNNY, REACTIONS, SMALLTALK } from '../data/town/reactions.js';
 import { cold, count, fill, fameOf, hear, known, linesFor, rankIn, rename, settleDeeds, CREW_WORDS } from '../fame/rules.js';
 const pick = l => l[Math.floor(Math.random() * l.length)];
 export function createReact({ G, st, player, town, people, bodies, bubbles, clock, lift, H, gossip = [], sfx, onNews }) {
@@ -32,7 +32,7 @@ export function createReact({ G, st, player, town, people, bodies, bubbles, cloc
     if (talk) {
       const [a, b] = talk.two; talk.t -= dt; if (!out(a) || !out(b) || a.walking || b.walking || quiet) { talk = null; wait = 8; return; } a.look(b.root.position.x, b.root.position.z); b.look(a.root.position.x, a.root.position.z);
       if (Math.min(far(a), far(b)) < 3.1) { bubbles.hush(a.id); bubbles.hush(b.id); a.look(P.x, P.z, 4); b.look(P.x, P.z, 4); a.busyWith = b.busyWith = null; if (talk.about && Math.random() < .7) speak(b, pick(['Shh. Behind you.', 'Oh! Hey. We were just talking about nets.', 'Nothing. We weren’t saying anything.']), { loud: true }); talk = null; wait = 22; return; }          // they stop, and look at you
-      if (talk.t > 0) return; const l = talk.lines.shift(); if (!l) { a.busyWith = b.busyWith = null; talk = null; wait = 9 + Math.random() * 8; return; } speak(talk.two[l[0]], l[1], { loud: true }); talk.t = 2 + l[1].length * .055; return;
+      if (talk.t > 0) return; const l = talk.lines.shift(); if (!l) { if (FUNNY.includes(talk.last?.[1]) && talk.two[1 - talk.last[0]].p.manner !== 'sour') talk.two[1 - talk.last[0]].gesture('laugh'); a.busyWith = b.busyWith = null; talk = null; wait = 9 + Math.random() * 8; return; } talk.last = l; speak(talk.two[l[0]], l[1], { loud: true }); talk.t = 2 + l[1].length * .055; return;
     }
     if ((wait -= dt) > 0 || quiet || bubbles.size) return; wait = 3; const list = bodies.list.filter(b => out(b) && !b.walking && far(b) > 4 && far(b) < 17 && b.p.manner && b.p.manner !== 'kid'); for (const a of list) for (const b of list) { if (a === b || Math.hypot(a.root.position.x - b.root.position.x, a.root.position.z - b.root.position.z) > 3.4) continue; const say = about(a, b); if (say.lines.some(([who, t]) => !fitsIn(who ? b : a, t)) || say.about && [a, b].some(x => (x.p.mute || []).includes(say.about))) return; talk = { two: [a, b], t: 0, ...say }; a.busyWith = b.busyWith = talk; return; }
   }
