@@ -5,19 +5,27 @@ import { loadNorth } from '../../land/northland/pieces.js'; import { AT, WOOD } 
 import { loadWeaponModel } from '../../weapons.js'; import { dice } from '../../data/land/northland/shape.js';
 const S = Math.sin, C = Math.cos;
 const own = (o, name) => { o.name = name; o.userData.painted = true; o.castShadow = o.receiveShadow = true; return o; };
-// a fat little fish, as long as a forearm. Its mouth looks along +z
-export function makeFish() {
-  const g = new T.Group(), b = new T.SphereGeometry(1, 22, 14), P = b.attributes.position, col = new Float32Array(P.count * 3), top = new T.Color('#2f7fa8'), side = new T.Color('#f08a5a'), low = new T.Color('#fff0d2'), c = new T.Color();
-  for (let i = 0; i < P.count; i++) { let x = P.getX(i), y = P.getY(i), z = P.getZ(i); const k = 1 - .62 * Math.max(0, -z) ** 1.4 - .16 * Math.max(0, z) ** 3; c.copy(low).lerp(side, Math.min(1, Math.max(0, (y + .45) * 2.4))).lerp(top, Math.min(1, Math.max(0, (y - .12) * 3))); if (z < .52 && z > .44) c.multiplyScalar(.72); col.set([c.r, c.g, c.b], i * 3); P.setXYZ(i, x * .058 * k, y * .092 * k, z * .17); }
-  b.setAttribute('color', new T.BufferAttribute(col, 3)); b.computeVertexNormals(); g.add(own(new T.Mesh(b, toonOf(new T.MeshStandardMaterial({ vertexColors: true }))), 'day:fish'));
-  const fin = (pts, color) => { const s = new T.Shape(pts.map(p => new T.Vector2(...p))), m = own(new T.Mesh(new T.ExtrudeGeometry(s, { depth: .008, bevelEnabled: false }).translate(0, 0, -.004), toonOf(new T.MeshStandardMaterial({ color, side: T.DoubleSide }))), 'day:fin'); m.rotation.y = -Math.PI / 2; g.add(m); return m; };
-  fin([[-.15, 0], [-.27, .085], [-.245, 0], [-.27, -.085]], '#f08a5a'); fin([[.06, .078], [-.02, .145], [-.09, .125], [-.08, .062]], '#2f7fa8'); fin([[.02, -.075], [-.05, -.125], [-.06, -.06]], '#f08a5a');
-  for (const x of [-1, 1]) { const e = own(new T.Mesh(new T.SphereGeometry(.0165, 10, 8), toonOf(new T.MeshStandardMaterial({ color: '#fffdf4' }))), 'day:eye'), p = own(new T.Mesh(new T.SphereGeometry(.0092, 8, 6), new T.MeshBasicMaterial({ color: '#14202c' })), 'day:pupil'); e.position.set(x * .043, .026, .105); p.position.set(x * .055, .027, .110); g.add(e, p); }
-  g.name = 'day:catch'; g.visible = false; return g;
+// ---------- the fish (the owner's trout, tools/atelier/northland/day_fish.py): whole, and roasted in two halves on sticks. Its mouth looks along +z ----------
+export const FISH = .70;          // how long it is, meters
+const wood = (r, l, color) => own(new T.Mesh(new T.CylinderGeometry(r, r * .8, l, 8).rotateX(Math.PI / 2), toonOf(new T.MeshStandardMaterial({ color }))), 'day:stick');
+function makeFish() {
+  const fish = new T.Group(), cord = own(new T.Mesh(new T.CylinderGeometry(.0045, .0045, 1, 6).rotateX(Math.PI / 2), toonOf(new T.MeshStandardMaterial({ color: '#f3ead2' }))), 'day:cord'), mine = new T.Group(), hers = new T.Group(); let mesh = null, rest = null, bent = false; const V = new T.Vector3(), Z = new T.Vector3(0, 0, 1);
+  fish.name = 'day:catch'; mine.name = 'day:mine'; hers.name = 'day:hers'; cord.castShadow = false; fish.add(cord); for (const o of [fish, mine, hers]) o.visible = false; cord.visible = false;
+  const done = new GLTFLoader().loadAsync(new URL('../../../assets/models/blender/northland/dayfish.glb', import.meta.url).href).then(G => {
+    const map = G.scene.getObjectByName('Fish').material.map, paint = toonOf(new T.MeshStandardMaterial({ map, side: T.DoubleSide })), one = n => { const o = own(new T.Mesh(G.scene.getObjectByName(n).geometry, paint), 'day:' + n); o.frustumCulled = false; return o; };
+    mesh = one('Fish'); mesh.scale.setScalar(FISH); fish.add(mesh); rest = mesh.geometry.attributes.position.clone();
+    // each half sits on a stick: the hand is at 0, the fish begins a hand's width above it. Front half: its cut end is below
+    for (const [g, n, at, turn] of [[mine, 'HalfA', .22, 0], [hers, 'HalfB', .24, Math.PI]]) { const h = one(n); h.scale.setScalar(.62); h.rotation.y = turn; h.position.set(0, -.02, at); const k = wood(.0085, .62, '#8a6038'); k.position.z = .19; g.add(h, k); }
+  }).catch(e => console.warn('day one, fish:', e.message));
+  return { fish, mine, hers, done,
+    // it beats with its body: k = how much, 0 = it hangs straight
+    beat(t, k) { if (!mesh || !k && !bent) return; bent = !!k; const P = mesh.geometry.attributes.position; for (let i = 0; i < P.count; i++) { const z = rest.getZ(i), u = .5 - z; P.setX(i, rest.getX(i) + k * .16 * u * u * S(t * 15 - z * 3)); } P.needsUpdate = true; },
+    // the line from its mouth to his hand, both in the scene's places. null = no line
+    line(hand) { cord.visible = !!hand; if (!hand) return; fish.updateMatrixWorld(true); V.copy(hand); fish.worldToLocal(V); const m = [0, .012 * FISH, .485 * FISH]; V.x -= m[0]; V.y -= m[1]; V.z -= m[2]; const l = V.length() || .001; cord.scale.set(1, 1, l); cord.quaternion.setFromUnitVectors(Z, V.clone().divideScalar(l)); cord.position.set(m[0], m[1], m[2]).addScaledVector(V, .5); } };
 }
 const Y = new T.Vector3(0, 1, 0);
 export function createThings({ root, H }) {
-  let left = 2; const g = (x, z) => H.groundAt(x, z), a = new T.Vector3(), M = new T.Matrix4(), Q = new T.Quaternion(), K = new T.Quaternion(), N = new T.Vector3(), E = new T.Euler(0, 0, 0, 'YXZ'), V = new T.Vector3(), Z = new T.Vector3();
+  let left = 3; const g = (x, z) => H.groundAt(x, z), a = new T.Vector3(), M = new T.Matrix4(), Q = new T.Quaternion(), K = new T.Quaternion(), N = new T.Vector3(), E = new T.Euler(0, 0, 0, 'YXZ'), V = new T.Vector3(), Z = new T.Vector3();
   // how the sand lies there, for what lies on it
   const lie = (x, z, e = .5) => Q.setFromUnitVectors(Y, N.set(g(x - e, z) - g(x + e, z), 2 * e, g(x, z - e) - g(x, z + e)).normalize());
   // ---------- the wreck, and the boards (tools/atelier/northland/day_wreck.py) ----------
@@ -36,19 +44,25 @@ export function createThings({ root, H }) {
   // ---------- the fishing line: his rod in its stand, and the line out into the water ----------
   const rod = new T.Group(), [rx, rz] = AT.rod; rod.position.set(rx, g(rx, rz) - .06, rz); rod.name = 'nl:dayRod'; root.add(rod); let pole = null, rest = null, top = 0; const tip = new T.Vector3(), tip0 = new T.Vector3();
   loadNorth().then(P => { const G = P.shape('FishingRod').clone().applyMatrix4(new T.Matrix4().makeRotationY(-Math.PI / 2)); pole = own(new T.Mesh(G, P.paint), 'nl:rod'); pole.frustumCulled = false; rod.add(pole); rest = G.attributes.position.clone(); for (let i = 0; i < rest.count; i++) if (rest.getY(i) > top) { top = rest.getY(i); tip0.fromBufferAttribute(rest, i); } tip.copy(tip0); }).catch(e => console.warn('day one, rod:', e.message)).finally(() => { left--; });
+  // the middle of the pole at that height, as it is bent now
+  const spots = high => { const o = new T.Vector3(0, high, 0); if (!pole) return o; const P = pole.geometry.attributes.position; let n = 0, x = 0, z = 0; for (let i = 0; i < P.count; i++) if (Math.abs(rest.getY(i) - high) < .16 && Math.hypot(rest.getX(i) - tip0.x * high / top, rest.getZ(i) - tip0.z * high / top) < .10) { x += P.getX(i); z += P.getZ(i); n++; } return n ? o.set(x / n, high, z / n) : o; };
   const N_ = 26, line = new T.Line(new T.BufferGeometry().setAttribute('position', new T.BufferAttribute(new Float32Array(N_ * 3), 3)), new T.LineBasicMaterial({ color: '#f4f0e2', transparent: true, opacity: .8 })); line.frustumCulled = false; line.visible = false; line.name = 'nl:dayLine'; line.userData.painted = true; root.add(line);
-  const fish = makeFish(); fish.scale.setScalar(1.9);
+  const caught = makeFish(), { fish, mine, hers } = caught; caught.done.finally(() => { left--; });
   // ---------- two logs by the fire ----------
   const bark = toonOf(new T.MeshStandardMaterial({ vertexColors: true })); const logs = [[AT.hers, .5], [AT.his, .1]].map(([at, yaw], n) => {
     const G = new T.CylinderGeometry(.20, .22, 1.25, 14, 5).rotateZ(Math.PI / 2), P = G.attributes.position, c = new T.Color(), col = []; for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), w = Math.atan2(y, z), end = Math.abs(x) > .62 && Math.hypot(y, z) < .19, k = 1 + .10 * S(w * 5 + n * 2 + x * 3) * S(x * 4 + n); P.setXYZ(i, x + (end ? 0 : .03 * S(w * 3)), y * k, z * k); c.set(end ? '#c99a66' : ['#5d4230', '#6e4f38', '#4f3829'][Math.abs(Math.round(w * 4 + x * 5)) % 3]); col.push(c.r, c.g, c.b); }
     G.setAttribute('color', new T.Float32BufferAttribute(col, 3)); G.computeVertexNormals(); const o = own(new T.Mesh(G, bark), 'nl:log'); o.rotation.y = yaw; root.add(o); return o; });
   const me = {
-    wreck, sword, blade, rod, line, fish, logs, ready: () => !left,
+    wreck, sword, blade, rod, line, fish, mine, hers, caught, logs, ready: () => !left,
     // a log goes under whoever sits at [x, z] looking along `face`; high = how high his seat is
     seat(n, [x, z], face, back, high) { const o = logs[n], u = x - S(face) * back, w = z - C(face) * back; o.position.set(u, g(x, z) + high - .20, w); o.rotation.y = face; },
+    // the pole leans back toward him, k = 0..1
+    lean(k) { rod.rotation.x = -.20 * k; },
+    // a place on the pole, `high` meters over its foot (true heights), and which way the pole goes there
+    onPole(high, out, way = null) { const p = spots(high); out.copy(p).applyQuaternion(rod.quaternion).add(rod.position); if (way) way.copy(spots(high + .12)).sub(p).normalize().applyQuaternion(rod.quaternion); return out; },
     // the pole bends toward the water, 0 = not at all, 1 = as far as it goes, and the line goes from its tip to [x, y, z] (true heights), or away
     bend(k, side = 0) { if (!pole) return; const P = pole.geometry.attributes.position, by = y => Math.max(0, (y - .9) / (top - .9)) ** 2; for (let i = 0; i < P.count; i++) { const y = rest.getY(i), d = by(y); P.setXYZ(i, rest.getX(i) + d * side * .25, y - d * k * .42, rest.getZ(i) + d * k * .62); } P.needsUpdate = true; tip.set(tip0.x + side * .25, tip0.y - k * .42, tip0.z + k * .62); },
-    cast(to, slack = .3) { line.visible = !!to; if (!to) return; a.copy(tip).applyQuaternion(rod.quaternion).add(rod.position); const p = line.geometry.attributes.position; for (let i = 0; i < N_; i++) { const k = i / (N_ - 1); p.setXYZ(i, a.x + (to[0] - a.x) * k, a.y + (to[1] - a.y) * k - slack * 4 * k * (1 - k), a.z + (to[2] - a.z) * k); } p.needsUpdate = true; },
+    cast(to, slack = .3) { line.visible = !!to; if (!to) return; rod.updateMatrix(); a.copy(tip).applyQuaternion(rod.quaternion).add(rod.position); const p = line.geometry.attributes.position; for (let i = 0; i < N_; i++) { const k = i / (N_ - 1); p.setXYZ(i, a.x + (to[0] - a.x) * k, a.y + (to[1] - a.y) * k - slack * 4 * k * (1 - k), a.z + (to[2] - a.z) * k); } p.needsUpdate = true; },
   };
   return me;
 }

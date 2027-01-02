@@ -10,6 +10,21 @@
 - **Not checked:** a person, real FPS, lips against sound by ear.
 - **Next:** he picks. Yes = day one, day two and the rest of day three get it, one entry a scene. Then tell the board.
 
+## 2027-01-01 (late evening) - Claude (Opus 5.6): day one after the owner's playtest, ON (`threeDays`)
+- **The owner, 5:51 pm:** 23 notes; 6:09 pm: go, his fish, yes to Nolan's new line. **6:55 pm: how the talks look is paused until he picks (talking test chat).** That part was finished already, works, and stays as it is.
+- **New:** js/evershore/dayOne/grip.js, assets/models/blender/northland/dayfish.glb, tools/atelier/northland/day_fish.py, sound `blueAlarm`, three voice files. All points: docs/NORTHLAND.md "After his playtest".
+- **Shared files touched:** js/looks/longCloth.js (a log under the skirt, a fresh start after a cut), js/opening/trail.js (`clear`), js/audio.js, js/data/sounds.js. valeBodies.js is the crab fight chat's version.
+- **Checked by script:** the whole day on the merged game, closing and opening five times, every line word for word; new: she never turns while she lies or sits, no head bent too far; the crab's jerks 24 before, 0 now; nothing built late. By eye: every scene from close up. **Not checked:** a person, a controller (right stick on the look screen), real FPS, sounds and the new line by ear, the ad blocker list (can't be fetched here).
+- **Next:** his pick. Nothing new on the island before it.
+
+## 2027-01-01 (6:50 pm) - Claude (Opus 5.6): the crab fight after his second playtest, and no more shaking animals in any land
+- **The owner, 6:17 pm:** go for all three: one butterfly, no shaking bodies, no "Fight him again".
+- **Whole game, ON, no switch:** bodies with clips of their own (js/land/foes/valeBodies.js) had a wrong clock, legs that were swung twice, and a tremble before a blow. All three gone. The wrong clock also sat in Meadowback, Tiptoe, Downspout, Stack and Blowball (`b.beats()` in js/dungeons/checkBodies.js).
+- **Crab fight (own link only):** the secret butterfly never comes to Nolan's island any more (js/game/bagScreen.js), the button at the raft is gone.
+- **New:** tools/open/shake.mjs measures whether bodies shake, in the crab fight or on Halfstorm, after as many minutes of play as you like.
+- **Checked by script:** jerks while walking 1,043 before, 0 now; after ten real minutes 1,516 before, 0 now; Halfstorm's six kinds 0; the whole fight won by the bot; one butterfly in 20 starts of 20; day one's crab fight and the demo start without errors. **Built too late: 1,** as before. **Not checked:** a person, a controller, real FPS, two players.
+- **Next:** his answers (top of docs/TEST_LINKS.md). Day two hooks the fight in, the files are free.
+
 ## 2027-01-01 (evening) - Claude (Opus 5.6): day three on Nolan's island, done, OFF until day two is built (`dayThree`)
 - **The owner, 4:35 pm:** go. His script word for word, his recorded voices, no acted scenes, recorded motions only.
 - **New:** js/evershore/dayThree/, js/data/dayThree/, js/looks/necklace.js, js/data/necklace.js, css/dayThree.css, tools/evershore/dayThree.mjs and dayThreePlay.mjs. All about it: docs/NORTHLAND.md "Day three".
@@ -260,34 +275,3 @@
 - **Not checked:** a person, a controller, real FPS, the Keep's three rooms from close up, co-op.
 - **Next:** his test (docs/TEST_LINKS.md, top). On his yes: `newChests: true` in js/data/newLooks.js, that covers the demo too.
 
-## 2026-12-31 (10:25 pm) - Claude (Opus 5.6): Glassmaw's crystals are clear now, his teeth are free, test page only
-- **The owner, 9:57 pm:** one tooth hung on both jaws and stretched; he wanted the old body's see-through crystals with the treasures stuck inside. Go at 10 pm.
-- **Teeth:** Meshy had melted two big teeth (and some skin behind them) to both jaws. Cut apart along the creases.
-- **Crystals:** same shapes, real see-through shells now. Sword, wheel and two crowns are whole things in the middle of the glass, a glowing bed below.
-- **New:** js/boss/glassmaw/glass.js (`clearGlass`, works on any standard material). Whoever puts him in the game must use it, tools/atelier/glassmaw2/README.md says how.
-- **Checked by script and by eye:** every button, no errors, no stretched triangle left at the front teeth, roar, bite, slam and death. **Not checked:** real FPS, movement at full speed.
-- **Weak:** from his right side a small crystal hides half the wheel; ground crystals of the slam still plain (8).
-- **The owner, 10:24 pm: "perfect and locked in", 100% in the game, a boss of the fire island, not its end boss.** The island isn't built yet.
-- **Next, after his go:** his fight on a test arena (times and sizes: tools/atelier/glassmaw2/README.md), then his place when the island is built.
-
-## 2026-12-31 (9:50 pm) - Claude (Opus 5.6): Glassmaw has his Meshy body, all nine moves, on the test page only
-- **The owner's go, 9:26 pm.** His Meshy model (992,108 triangles) is saved on branch `originals`, bosses/glassmaw/meshy/, with the finished .blend and working files beside it.
-- **New:** assets/models/blender/bosses/glassmaw2.glb (36,117 triangles, 3.8 MB, 40 bones), tools/atelier/glassmaw2/ (README.md: how to change a move, and what a fight needs). Dark rock, glowing belly, mouth and cracks, crystals lit from inside, sword, wheel and crown on both sides.
-- **Changed:** js/boss/glassmaw/testPage.js shows new body, old body or both. His fire is set by code there (dark while he hides, flares in the slam, out when he dies).
-- **Nothing in the game loads him.** No place, no story, no fight.
-- **Checked by script and by eye:** every button, both bodies, no errors; stills of all nine moves; planted feet don't slide in the walk. **Not checked:** how the moves feel at full speed, real FPS, the game's own toon paint and light.
-- **Weak:** the crystals that come out of the ground in the slam are plain (8). One front foot slides a little in the tail swipe.
-- **Next:** his look (docs/TEST_LINKS.md, top). Main boss or mini boss of the fire island is his call.
-
-## 2026-12-31 (9:15 pm) - Claude: the screen is clean in every boss scene, live in the game and the demo
-- **The owner, 8:37 pm:** the golden circles of the abilities stayed on the screen in a boss's death scene.
-- **Cause:** the "ready" ring said `visibility:visible`, which shows it even on a hidden button. It is `inherit` now (css/readyRing.css), so every scene that hides the buttons hides the rings. **Also found:** Nell's whole panel stayed in the same scenes, and "Memory found" could. Both hide now (css/nellCall.css, css/memories.css), her panel also at the demo's thank-you, in films and on lookouts.
-- **For new signs on the fight screen:** never write `visibility:visible`, and add them to the list in css/bossScene.css.
-- **Checked by script:** new tools/screens/sceneClean.mjs, the Captain and the Tollkeeper, coming and dying, everything back after the Captain, no errors. **Not checked:** other bosses one by one (same rule), a real co-op game.
-- **Next:** his look at it (docs/TEST_LINKS.md, top).
-
-## 2026-12-31 (9 pm) - Claude (Opus 5.6): no stones in the game for now (`noStones`, ON everywhere)
-- **The owner, 8:21 pm:** no Tidestones and no stonewords, "at least not yet", they make him too strong. Souls are the main thing. docs/NO_STONES.md, with his idea to equip souls instead.
-- **Out:** drops, shops, effects, tab, sockets, Stonecutter, stones column. All code and what a hero owns stay. New places call `dropStone`, never `giveStone`.
-- **Checked by script:** the Keep with both bosses to the thank-you, both field bosses, 24 elites, a chest, the Bag, the Stats page: no stone, no word about one, no errors. **Not checked:** a person, how hard the Keep feels now.
-- **Next:** he plays it. If the Keep is too hard, that's the numbers of the Keep, not stones.

@@ -7,7 +7,7 @@ import json, os, subprocess, sys
 from pathlib import Path
 import numpy as np
 SRC, REPO = Path(sys.argv[1]), Path(__file__).resolve().parents[2]; OUT = REPO / 'assets/audio/voices/homeIsland'; OUT.mkdir(parents=True, exist_ok=True); SR, FPS, GAP = 44100, 25, .45
-W = json.load(open(SRC / 'words.json')); SPLIT = {'s3_nolan_2': ('s3_nolan_2and3', 0, 2), 's3_nolan_3': ('s3_nolan_2and3', 2, None), 's5_nolan_1': ('s5_nolan_1and2a', 0, 3), 's5_nolan_2a': ('s5_nolan_1and2a', 3, None), 's4_nolan_6': ('s4_nolan_6and7', 0, 4), 's4_nolan_7': ('s4_nolan_6and7', 4, None), 's5_nolan_3_promise': ('s5_nolan_3_promise', 8, None), 's5_nolan_3_try': ('s5_nolan_3_try', 9, None)}          # as in reel.py there
+W = json.load(open(SRC / 'words.json')); SPLIT = {'s2_nolan_4a': ('s2_nolan_4', 0, 3), 's2_nolan_4b': ('s2_nolan_4', 3, None), 's3_nolan_2': ('s3_nolan_2and3', 0, 2), 's3_nolan_3': ('s3_nolan_2and3', 2, None), 's5_nolan_1': ('s5_nolan_1and2a', 0, 3), 's5_nolan_2a': ('s5_nolan_1and2a', 3, None), 's4_nolan_6': ('s4_nolan_6and7', 0, 4), 's4_nolan_7': ('s4_nolan_6and7', 4, None), 's5_nolan_3_promise': ('s5_nolan_3_promise', 8, None), 's5_nolan_3_try': ('s5_nolan_3_try', 9, None)}          # as in reel.py there
 def read(p): return np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', str(p), '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout, np.float32).copy()
 def shape(word):
     v = [c for c in word.lower() if c in 'aeiouwy']; wide = {'o': 0, 'u': 1, 'w': 0, 'a': 5, 'e': 8, 'i': 8, 'y': 8}; return [wide[c] for c in v] or [5]

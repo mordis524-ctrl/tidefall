@@ -152,6 +152,7 @@ export const SOUNDS_DATA = {
   doorOpen:  have('door_open', 1.8, 1, 'A giant ancient double door with brass fittings swinging open: deep groaning hinges, stone grinding, air rushing into a dark hall.', { echo: .6, big: true }),
   bossName:  have('boss_name', 2, 1, 'One huge cinematic hit for a title: deep drum, low brass, long dark tail. No melody, no voice.', { echo: .55, big: true, duck: 1.4 }),
   bossFall:  have('boss_fall', 1.8, 1, 'The last blow on a giant: one enormous deep impact, then everything falls quiet with a long echo.', { echo: .6, big: true, duck: 5 }),
+  blueAlarm: have('blue_alarm', 1.5, .8, 'A small butterfly in alarm: very fast soft wing beats with a faint glassy tremble.', { echo: .15, pitch: .03, code: 1 }),
   seaPull:   have('sea_pull', 1.4, .9, 'The sea being sucked back off stone: a long hissing drag of water and pebbles, getting quieter.', { echo: .35, big: true }),
   handSlam:  have('hand_slam', .9, 1, 'A giant wet hand slamming down on a stone wall, small stones falling after it.', { echo: .5, big: true }),
   climb:     have('climb', 1.2, .8, 'Something huge and soaked hauling itself over a stone wall: wet leather, barnacles scraping, a deep strained breath.', { echo: .4, big: true }),

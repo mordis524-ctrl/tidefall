@@ -5,19 +5,35 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 The live game asks for the password first.
 
 
-## The crab fight after his notes (Jan 1, 2027, 5:28 pm), newest
+## The crab fight, no more shaking (Jan 1, 2027, 6:50 pm), newest
+docs/ROCKCRAB.md "After his second playtest".
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **The whole way,** from the fire down to the raft | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&new=rockCrab&fps | 1. Do the crabs run smoothly now, also when they come at you? 2. Only one butterfly? 3. Nothing to press at the raft after he is gone? | 9 | Jan 1, 7:13 pm: "the crab fight felt pretty good. Only minor things": one sees Nolan through the crab after a dash to his back, a little clipping through trees. docs/ROCKCRAB.md "After his third playtest" |
+| **Halfstorm's animals,** the same fix | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=4&new=evershore&noarrival&spot=meadow&fps | 4. Do any of them still shake? | 9 | |
+
+## The crab fight after his notes (Jan 1, 2027, 5:28 pm)
 docs/ROCKCRAB.md "After his playtest".
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|
-| **The whole way,** from the fire down to the raft | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&new=rockCrab&fps | 1. Do any crabs still shake? 2. Can you always tell where to go? 3. Does Minnow throw often enough? 4. Is the blue arrow easy to see? | 9 | |
+| **The whole way,** from the fire down to the raft | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&new=rockCrab&fps | 1. Do any crabs still shake? 2. Can you always tell where to go? 3. Does Minnow throw often enough? 4. Is the blue arrow easy to see? | 9 |  Jan 1, 6:04 pm: 1. "The crabs still shake, like when they're coming towards you". 2. The butterfly shows it, "which is great", but there are two. And: no fighting him again at the raft |
 | **Only the big crab and his new end** | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&new=rockCrab&fps&crab=big | 5. Does it feel like he gives up and leaves? 6. The arrow on a giant: good? | 9 | |
 | **The arrow and a pack on Halfstorm** | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=4&new=evershore&noarrival&spot=meadow&fps | 7. Does the arrow fit there too? | 9 | |
 
-## Day one on Nolan's island, all new (Jan 1, 2027), newest
+## Day one after his playtest (Jan 1, 2027, evening), newest
+On in the demo. What was done, point by point: docs/NORTHLAND.md "After his playtest".
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **The whole day, from New Hero** | https://mordis524-ctrl.github.io/tidefall/?evershore&fps | 1. Is the look screen what you meant? 2. Does Blue show you the way up? 3. Does the new line sound like Nolan? 4. Does any crab still shake? | 9 | |
+| He finds her | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&fps&day=her | 5. Sleeping, sitting up, her dress: good now? 6. Is it clear that something scares Blue? | 9 | |
+| She wakes up by the fire, then the fishing | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&fps&day=dusk | 7. His hands on the rod? 8. Your fish? | 9 | |
+| The crabs along the water, supper, the night | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&fps&day=stare | 9. How he holds the fish, and the roasted halves? 10. Blue landing on her knee? | 9 | |
+
+## Day one on Nolan's island, all new (Jan 1, 2027)
 On in the demo (`threeDays`). The first link is the real thing: New Hero, saved between the steps. The others jump into the middle and save nothing. docs/NORTHLAND.md "Day one".
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|
-| **The whole day, from New Hero** | https://mordis524-ctrl.github.io/tidefall/?evershore&fps | 1. Did you always know what to do? 2. Do the talks feel like the game, or like a cutscene again? 3. Anything that moves weird? 4. FPS on the beach and by the fire? | 8.5 | |
+| **The whole day, from New Hero** | https://mordis524-ctrl.github.io/tidefall/?evershore&fps | 1. Did you always know what to do? 2. Do the talks feel like the game, or like a cutscene again? 3. Anything that moves weird? 4. FPS on the beach and by the fire? | 8.5 | Jan 1, 5:51 pm: "weird ring on your picking your character look screen", "dunk your head into the water ... and then you pick your character", "you don't need the seeing your face in the water thing"; "you don't say anything about going up to the top of the lighthouse", Blue should fly that way; from the top Blue flies down "but then you start talking"; she is "stiff and frozen with her hand straight up", "she shouldn't rotate, turn to you at all"; her head "like something out of The Exorcist"; "her dress gets all clumpy", twice; "Blue needs to do something before Nolan says, Blue, what's wrong?"; "the crab shakes a little bit"; "her arm is weirdly curved"; "sitting on the log clips through her dress"; the sleeping pose "looks terrible", "rotates in a weird direction"; "she keeps trying to sit back down"; "he doesn't even touch the rod at all"; the arm held out "looks like it's a glitch"; "his hand clips all the way through" the fish; "her foot clipped through the log"; Blue "randomly appears in her lap". "Lots of fixes for sure." |
 | He finds her | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&fps&day=her | | | |
 | The crab fight | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&fps&day=sword | 5. Too easy, too hard? | | |
 | The line, the thief, the crabs | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&fps&day=line | | | |
