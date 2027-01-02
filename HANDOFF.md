@@ -2,6 +2,14 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2027-01-01 (6:50 pm) - Claude (Opus 5.6): the crab fight after his second playtest, and no more shaking animals in any land
+- **The owner, 6:17 pm:** go for all three: one butterfly, no shaking bodies, no "Fight him again".
+- **Whole game, ON, no switch:** bodies with clips of their own (js/land/foes/valeBodies.js) had a wrong clock, legs that were swung twice, and a tremble before a blow. All three gone. The wrong clock also sat in Meadowback, Tiptoe, Downspout, Stack and Blowball (`b.beats()` in js/dungeons/checkBodies.js).
+- **Crab fight (own link only):** the secret butterfly never comes to Nolan's island any more (js/game/bagScreen.js), the button at the raft is gone.
+- **New:** tools/open/shake.mjs measures whether bodies shake, in the crab fight or on Halfstorm, after as many minutes of play as you like.
+- **Checked by script:** jerks while walking 1,043 before, 0 now; after ten real minutes 1,516 before, 0 now; Halfstorm's six kinds 0; the whole fight won by the bot; one butterfly in 20 starts of 20; day one's crab fight and the demo start without errors. **Built too late: 1,** as before. **Not checked:** a person, a controller, real FPS, two players.
+- **Next:** his answers (top of docs/TEST_LINKS.md). Day two hooks the fight in, the files are free.
+
 ## 2027-01-01 (evening) - Claude (Opus 5.6): day three on Nolan's island, done, OFF until day two is built (`dayThree`)
 - **The owner, 4:35 pm:** go. His script word for word, his recorded voices, no acted scenes, recorded motions only.
 - **New:** js/evershore/dayThree/, js/data/dayThree/, js/looks/necklace.js, js/data/necklace.js, css/dayThree.css, tools/evershore/dayThree.mjs and dayThreePlay.mjs. All about it: docs/NORTHLAND.md "Day three".
@@ -277,9 +285,3 @@
 - **For new signs on the fight screen:** never write `visibility:visible`, and add them to the list in css/bossScene.css.
 - **Checked by script:** new tools/screens/sceneClean.mjs, the Captain and the Tollkeeper, coming and dying, everything back after the Captain, no errors. **Not checked:** other bosses one by one (same rule), a real co-op game.
 - **Next:** his look at it (docs/TEST_LINKS.md, top).
-
-## 2026-12-31 (9 pm) - Claude (Opus 5.6): no stones in the game for now (`noStones`, ON everywhere)
-- **The owner, 8:21 pm:** no Tidestones and no stonewords, "at least not yet", they make him too strong. Souls are the main thing. docs/NO_STONES.md, with his idea to equip souls instead.
-- **Out:** drops, shops, effects, tab, sockets, Stonecutter, stones column. All code and what a hero owns stay. New places call `dropStone`, never `giveStone`.
-- **Checked by script:** the Keep with both bosses to the thank-you, both field bosses, 24 elites, a chest, the Bag, the Stats page: no stone, no word about one, no errors. **Not checked:** a person, how hard the Keep feels now.
-- **Next:** he plays it. If the Keep is too hard, that's the numbers of the Keep, not stones.

@@ -5,11 +5,18 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 The live game asks for the password first.
 
 
-## The crab fight after his notes (Jan 1, 2027, 5:28 pm), newest
+## The crab fight, no more shaking (Jan 1, 2027, 6:50 pm), newest
+docs/ROCKCRAB.md "After his second playtest".
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **The whole way,** from the fire down to the raft | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&new=rockCrab&fps | 1. Do the crabs run smoothly now, also when they come at you? 2. Only one butterfly? 3. Nothing to press at the raft after he is gone? | 9 | |
+| **Halfstorm's animals,** the same fix | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=4&new=evershore&noarrival&spot=meadow&fps | 4. Do any of them still shake? | 9 | |
+
+## The crab fight after his notes (Jan 1, 2027, 5:28 pm)
 docs/ROCKCRAB.md "After his playtest".
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|
-| **The whole way,** from the fire down to the raft | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&new=rockCrab&fps | 1. Do any crabs still shake? 2. Can you always tell where to go? 3. Does Minnow throw often enough? 4. Is the blue arrow easy to see? | 9 | |
+| **The whole way,** from the fire down to the raft | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&new=rockCrab&fps | 1. Do any crabs still shake? 2. Can you always tell where to go? 3. Does Minnow throw often enough? 4. Is the blue arrow easy to see? | 9 |  Jan 1, 6:04 pm: 1. "The crabs still shake, like when they're coming towards you". 2. The butterfly shows it, "which is great", but there are two. And: no fighting him again at the raft |
 | **Only the big crab and his new end** | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&new=rockCrab&fps&crab=big | 5. Does it feel like he gives up and leaves? 6. The arrow on a giant: good? | 9 | |
 | **The arrow and a pack on Halfstorm** | https://mordis524-ctrl.github.io/tidefall/?play&zone=newBellwake&lvl=4&new=evershore&noarrival&spot=meadow&fps | 7. Does the arrow fit there too? | 9 | |
 

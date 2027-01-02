@@ -1,10 +1,9 @@
 # The crab fight on Nolan's island (switch `rockCrab`, its own link only)
-**State, Jan 1, 2027, evening: played by the owner once ("felt okay"), changed after his notes (see "After his playtest").** From the fire by the lighthouse down to the raft beach, before sunrise, with the big rock crab at its end. Only the fight: no talking, no rain, nothing saved. The place is the **raft beach**, no longer the cove. Minnow throws a rock now and then, nobody goes for her.
+**State, Jan 1, 2027, evening: played by the owner once ("felt okay"), changed after his notes, played again, and mended again the same evening (see "After his second playtest").** From the fire by the lighthouse down to the raft beach, before sunrise, with the big rock crab at its end. Only the fight: no talking, no rain, nothing saved. The place is the **raft beach**, no longer the cove. Minnow throws a rock now and then, nobody goes for her.
 **In one sentence:** the boulder beside the raft stands up, and one only really hurts him in the crack on his back while his own claw holds him in the sand.
 
 **To play, the whole way:** https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&new=rockCrab&fps
 **Only the beach:** https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&new=rockCrab&fps&crab=beach   **Only the big one:** https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&new=rockCrab&fps&crab=big
-When he is beaten: "Fight him again" at the raft.
 
 ## What is where
 | What | Where |
@@ -22,7 +21,7 @@ When he is beaten: "Fight him again" at the raft.
 | By script | tools/open/crabFight.mjs (steps at its top, `bot:seconds,skill` plays by itself) |
 
 ## For whoever builds day two around it
-`createCrabFight(...)` in js/land/northland/index.js gives back: `start('way' | 'beach' | 'big')`, `onEnd` (the sea has him, the sun is up), `kid`, `light`, `raft`, `sign`, `at` (way, ready, rise, big, fall, after). Today it stands alone: with the switch on there is no boat, no quest and no day one. **The switch must not be turned on in the demo before that.** `&crab=` and "Fight him again" go then. With the switch on, the half raft isn't drawn by js/land/northland/pieces.js, and the sea chest and two crab traps lie a few meters to the side (js/data/land/northland/camp.js).
+`createCrabFight(...)` in js/land/northland/index.js gives back: `start('way' | 'beach' | 'big')`, `onEnd` (the sea has him, the sun is up), `kid`, `light`, `raft`, `sign`, `at` (way, ready, rise, big, fall, after). Today it stands alone: with the switch on there is no boat, no quest and no day one. **The switch must not be turned on in the demo before that.** `&crab=` goes then. With the switch on, the half raft isn't drawn by js/land/northland/pieces.js, and the sea chest and two crab traps lie a few meters to the side (js/data/land/northland/camp.js).
 
 ## The fight
 - **Small ones:** three sizes of Halfstorm's beach crab, 17 on the way in six groups, 6 on the beach pulling at the raft. Claw up (a light grows, a white flash), slam, stuck for a moment. **The very first blow takes 1.9 s, and the sign "Dodge" stays until the player has dodged once.** No red shapes, as for every ordinary creature.
@@ -30,14 +29,18 @@ When he is beaten: "Fight him again" at the raft.
 - His blows take a share of the hero's full life (12 to 20%), so he is as easy at any level. Lost to him: again at the top of the beach, without the film. Lost on the way: again at the last group. One potion lies there before he wakes.
 - **His end:** he has had enough, sways, walks off sideways right through the raft (it breaks in two) and down into the sea until the water covers him. The other crabs run into the water, the sun comes up. Numbers: `BIG.leave`.
 
-## After his second playtest (Jan 1, 2027, 6:04 pm): to do, causes found, nothing changed yet
+## After his second playtest (Jan 1, 2027, 6:04 pm), mended 6:50 pm
 His words: "you have blue flying over to the spot you're supposed to go and showing it off, which is great. But then there's another blue hanging out behind you still, so you see two butterflies." / "The crabs still shake, like when they're coming towards you ... they still shake weirdly ... this is something I know is somewhat low quality. People see this and hate it already." / "you can click the raft to fight the crab again. That shouldn't be there."
-| What | Cause | Where |
+| What | Cause | Done |
 |---|---|---|
-| Two butterflies | The guide is one. The other is most likely the old secret butterfly: a 1 in 6 chance in every fight zone, and it came up 8 m from his start with `&butterfly`. Day one's Blue (`day:blue`, flies beside him) was not in the scene by the crab link, but must never be there together with the guide either | js/secrets/blueButterfly.js, made in js/game/bagScreen.js; js/evershore/dayOne/blue.js; js/evershore/crabFight/guide.js |
-| Crabs shake on the way to him | Not their places (mended at 5:28 pm) but their bodies. `w = t * beat * (.6 + .5 * run)` in `pose`: whenever the speed changes a little, the whole clock since the start is multiplied by another number, so roll and bob jump. Measured: up to 12 degrees in one frame, 36 jumps in 464 frames, and it gets worse the longer one plays. The phase has to be added up frame by frame. **Every creature that uses this body has it, in every land** | js/land/foes/valeBodies.js, `pose` |
-| "Fight him again" at the raft | Was only for testing. Out. `&crab=big` stays for tests | `*things()` in js/evershore/crabFight/index.js, `SIGNS.again` in js/data/rockCrab.js |
-**Check afterwards:** the tilt of the body from frame to frame, early and after ten minutes, for crabs and for the other animals of Halfstorm, never only the places. One butterfly in 20 starts.
+| Two butterflies | The old secret butterfly of fight zones, 1 in 6 starts | It never comes to Nolan's island any more (js/game/bagScreen.js), the story there has its own. **For day two:** Blue of day one (`day:blue`) and the guide must never be seen together. Today they can't be, `rockCrab` switches day one off |
+| Crabs shake, 1: the body | `t * speed`: whenever the speed changed a little, all the time since the start was counted again | The beat is added up frame by frame (`beat` in js/land/foes/valeBodies.js). The same mistake sat in five other animals (Meadowback, Tiptoe, Downspout, Stack, Blowball): `b.beats()` in js/dungeons/checkBodies.js |
+| Crabs shake, 2: the legs, found while measuring | `swing()` makes the steps wider. Where a clip holds a bone still, the mixer doesn't write it again, and the swing was counted twice | `unswing()` takes it back before every frame |
+| Crabs shake, 3: before a blow | A tremble of 1.6 degrees, left and right from frame to frame (js/land/foes/tells.js) | Off for these bodies (`steady`). Leaning back, growing, glint and flash still warn |
+| "Fight him again" | Only for testing | Out. `&crab=big` stays for tests |
+
+**Measured** with `tools/open/shake.mjs` (`crab` or `vale`, minutes to play first). Frames in which the body jerked while a small crab walked, in 30 s: 1,043 before, **0** now. After ten real minutes of play: 1,516 before, **0** now. Most tilt in one frame 14 degrees before, 2.6 now. Most a leg turned in one frame at a steady speed: 77 before, 16 now (a fast run). Halfstorm's crabs, gullets, rams, thieves, rotjaws and curs: 0 while walking. Quick jerks are left only in the blows themselves. One butterfly in 20 starts of 20.
+**Rule for every new body: never `time * speed` inside a sine.** Add it up frame by frame.
 
 ## After his playtest (Jan 1, 2027, 4:42 pm)
 | He said | Done | Where |
@@ -52,7 +55,7 @@ His words: "you have blue flying over to the spot you're supposed to go and show
 **Whoever builds day two:** the butterfly is in it now, as a guide only. If the story has it somewhere else that day, `guide.update(dt, null)` sends it away.
 
 ## Checked by script
-The whole way down to the end (a bot that dodges every second blow: 157 s, never under 78% life), losing on the way and to him, all moves and phases from behind the hero, both films, "Fight him again". **Built too late: 0,** and 245 programs before and after the whole fight. Day one (`threeDays`), the island without the switch and Halfstorm load as before.
+The whole way down to the end (a bot that dodges every second blow: 157 s, never under 78% life), losing on the way and to him, all moves and phases from behind the hero, both films. **Built too late: 0,** and 245 programs before and after the whole fight. Day one (`threeDays`), the island without the switch and Halfstorm load as before.
 **Score: 9** (fight, entrance, end), small crabs 8.7. **Not checked:** a person, a controller, real FPS, the sounds (they are the Lighthouse Crab's). **Maybe too easy:** `hp`, `hurt` and `rest` in js/data/rockCrab.js.
 **Weak:** the small ones have only one blow; Minnow's run is a bit sporty (docs/MINNOW.md); nobody under his feet is pushed away while he turns.
 
