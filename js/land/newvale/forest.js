@@ -3,6 +3,7 @@
 // The change happens over a few meters, dot by dot, so no tree pops. What stands behind the camera or behind a hill isn't drawn.
 import * as THREE from 'three';
 import { TREES } from '../../data/land/newvale/trees.js';
+import { SUNK } from '../../data/land/newvale/trunk.js';
 import { TREE } from '../../data/land/newvale/colors.js';
 import { dice } from '../../data/land/newvale/shape.js';
 import { behindHill } from '../behind.js';
@@ -18,7 +19,7 @@ export function createForest(own) {
   const { root, land, H, lift } = own, paint = own.leafPaint = createLeafPaint({ sun: land.moon }), eye = paint.eye, UP = new THREE.Vector3(0, 1, 0), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), S = new THREE.Vector3(), V = new THREE.Vector3();
   const still = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }); still.name = 'treesShade';
   const kinds = TREES.map((T, k) => { const list = land.plants.filter(p => p.kind === k), edge = T.near || NEAR; if (!list.length) return null; const G = makeTree(T), n = list.length;
-    const m4 = list.map(p => { Q.setFromAxisAngle(UP, p.turn); if (p.lean) Q.premultiply(Q2.setFromAxisAngle(V.set(Math.cos(p.way), 0, -Math.sin(p.way)), p.lean)); return new THREE.Matrix4().compose(V.set(p.x, H.groundAt(p.x, p.z) - .25, p.z), Q, S.set(p.s * (.94 + .12 * dice(p.x, 1)), p.s, p.s * (.94 + .12 * dice(p.z, 2)))); }), looks = list.map(p => lookOf(p.look, MIX[p.look] || p.look, p.x, p.z));
+    const m4 = list.map(p => { Q.setFromAxisAngle(UP, p.turn); if (p.lean) Q.premultiply(Q2.setFromAxisAngle(V.set(Math.cos(p.way), 0, -Math.sin(p.way)), p.lean)); return new THREE.Matrix4().compose(V.set(p.x, H.groundAt(p.x, p.z) - SUNK, p.z), Q, S.set(p.s * (.94 + .12 * dice(p.x, 1)), p.s, p.s * (.94 + .12 * dice(p.z, 2)))); }), looks = list.map(p => lookOf(p.look, MIX[p.look] || p.look, p.x, p.z));
     const make = (g, m, name) => { const o = new THREE.InstancedMesh(g, m, n), look = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4); look.setUsage(THREE.DynamicDrawUsage); o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); g.setAttribute('look', look); o.name = 'nv:' + name; o.userData.painted = true; o.frustumCulled = false; o.count = 0; root.add(o); return { o, n: 0, put(i) { m4[i].toArray(o.instanceMatrix.array, this.n * 16); look.array.set(looks[i], this.n * 4); this.n++; }, done() { o.count = this.n; o.visible = this.n > 0; if (!this.n) return; for (const [a, s] of [[o.instanceMatrix, 16], [look, 4]]) { a.clearUpdateRanges(); a.addUpdateRange(0, this.n * s); a.needsUpdate = true; } } }; };
     const wood = make(G.wood, paint.wood({ edge, melting: MELT, tall: T.tall }), 'treesWood'), crown = make(G.crown, paint.leaves({ edge, melting: MELT, tall: T.tall }), 'treesCrown'), far = make(G.far, paint.leaves({ from: edge, edge: FAR, melting: MELT, tall: T.tall }), 'treesFar'), farther = make(G.farther, paint.leaves({ from: FAR, edge: 1e6, melting: MELT, tall: T.tall }), 'treesFarther');
     const shade = make(G.shade, still, 'treesShade'); wood.o.receiveShadow = shade.o.castShadow = true; shade.o.customDepthMaterial = paint.shade; shade.o.onBeforeShadow = () => { shade.o.count = shade.n; }; shade.o.onBeforeRender = () => { shade.o.count = 0; };          // the rough copy is only drawn into the shadows

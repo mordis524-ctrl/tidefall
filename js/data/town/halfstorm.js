@@ -13,4 +13,4 @@ export const PEOPLE = [
   { id: 'gus', mute: ['woodStorm', 'woodCut', 'mistralune'], name: 'Gus', job: 'Cuts wood', look: 'man', set: 3, size: 1.05, manner: 'sour', color: '#5a4a3e', voice: V(106, .1, 6.6, 1.24, .14, 'reed', .03), when: { not: { picked: ['hoist.wood', 'gone'] } }, day: [[0, 'forest']],
     lines: ['Hey there. Haven’t seen you around. I’m Gus, I cut wood for the village. If you’re heading into the forest, watch the logs on the ground. Some of them are lizards, and they bite.', { when: { picked: ['hoist.wood', 'cut'] }, text: 'Best wood I ever cut. He came by the next morning. Walked around the stumps all day. Didn’t even look at me.' }, { when: { picked: ['hoist.wood', 'share'] }, text: 'Partner! Nothing new yet. He’s getting careful.' }, { when: { picked: ['hoist.wood', 'storm'] }, text: 'You did all right in there. I mean it. I’d have quit at two.' }] },
 ];
-export const OUTPOST = { id: 'newBellwake', places: PLACES, people: PEOPLE, hour: 11, quiet: true };
+export const OUTPOST = { id: 'newBellwake', places: PLACES, people: PEOPLE, hour: 11, quiet: true, motions: true /* js/data/townMotions.js */ };

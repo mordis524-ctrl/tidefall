@@ -4,6 +4,7 @@
 //               Call it again for the next shot. look(null, { seconds }) gives the camera back. cut:true jumps.
 // The usual camera is put back after every drawn frame, so the mouse, the walk and the shake never notice.
 import * as THREE from 'three';
+import { NEW } from '../data/newLooks.js'; import { cardYaw } from './bloom/cover.js'; const OPEN = NEW.openCamera;
 
 const smooth = k => k * k * k * (k * (k * 6 - 15) + 10);
 export function createViews({ player, st, enemies, scene, land, lift, toast }) {
@@ -47,8 +48,11 @@ export function createViews({ player, st, enemies, scene, land, lift, toast }) {
     camera.position.lerpVectors(goal.p, start.p, k); turn(camera, goal, start, k); if (scene.fog) scene.fog.density = land.farFog + (fog - land.farFog) * k;
   }
   const mix = (camera, A, B, k) => { camera.position.lerpVectors(A.p, B.p, k); turn(camera, A, B, k); };
+  // grass turns its flat side to the camera that is really drawn. It followed the game's own one, so it spun under a picture that stood still (the owner, Jan 1, 2027)
   function frame(camera) {
-    if (!blend && !shot && !driven) return;
+    if (!blend && !shot && !driven) return; framed(camera); if (OPEN) { const e = ea.setFromQuaternion(camera.quaternion, 'YXZ'); cardYaw.value = -e.y; }
+  }
+  function framed(camera) {
     pos.copy(camera.position); rot.copy(camera.quaternion); fog = scene.fog?.density;
     start.p.copy(pos); start.q.copy(rot);
     if (driven) return drove(camera);

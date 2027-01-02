@@ -23,7 +23,7 @@ export const SIGNS = [{ when: 'lift', key: 'dodge', text: 'Its claw is up. Get o
 export const AT = {
   bed: [0, -11.1], up: [.2, -9.2],                          // in his room: where his head lies, where he stands when he is up
   barrel: [3.15, -4.55], wash: [3.55, -3.35],               // the barrel, and where he stands to use it
-  look: { at: [4.6, -1.2], face: .35, from: [5.45, 1.18, 1.25], aim: [5.28, .90, -1.2] },          // his look: where he stands, where the camera stands and looks. The window is on the right
+  look: { at: [4.6, -1.2], face: .35, from: [5.45, 1.18, 1.25], aim: [5.28, .90, -1.2], after: [-27, 6] },          // his look: where he stands, where the camera stands and looks. The window is on the right
   top: [2.95, -9.4], over: 10,                              // up at the lamp. over = so many meters above the tower's foot
   her: [11, 55.4], herFace: .28,                           // where the sea left her
   kneel: [9.62, 55.75],                                      // where he kneels beside her

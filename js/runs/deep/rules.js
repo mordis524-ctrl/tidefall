@@ -6,7 +6,7 @@ import { ON as SWORD } from '../../tessSword/rules.js'; import { createHank } fr
 
 export function deepRules(D, looks, game) {
   const { map: M, layout: L, hooks, by, say } = D, hyp = Math.hypot, near = (h, [x, z], d) => hyp(h.x - x, h.z - z) < d, done = (S, id) => S.st[by[id].i] === 'cleared';
-  let stood = 0, told = 0, left = false; const hank = SWORD && looks?.deep ? createHank({ deep: looks.deep, layout: L, game, sfx: (n, o) => hooks.sfx(n, o) }) : null; if (hank) looks.deep.solids.push(hank.solid);
+  let stood = 0, told = 0, left = false; const hank = SWORD && looks?.deep ? createHank({ deep: looks.deep, layout: L, game, sfx: (n, o) => hooks.sfx(n, o) }) : null; if (hank) looks.deep.solids.push(hank.solid, ...hank.box ? [hank.box] : []);
   function host(dt, S, heroes) {
     const lock = done(S, 'lock'), table = done(S, 'table');
     if (lock || table) S.open.way4 = 1;                    // who came down past the Lookout finds the gate open and can go up to the Lock

@@ -6,6 +6,7 @@
 // Its rules, from docs/research/19-open-camera.md: the hand always wins · over a hill it rises, at a wall it comes closer · closer is quick, back is slow ·
 // thin things don't count (nobody tells it about them) · distance, height and width of view change together.
 import { CAMERA as C } from '../data/openCamera.js';
+import { createSlide } from './aroundTrunks.js';
 
 const RAD = Math.PI / 180, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, k) => a + (b - a) * k, soft = k => k * k * (3 - 2 * k), toward = (a, b, rate, dt) => a + (b - a) * (1 - Math.exp(-dt * rate));
 const wrap = a => { a %= 360; return a > 180 ? a - 360 : a < -180 ? a + 360 : a; };
@@ -13,6 +14,7 @@ const wrap = a => { a %= 360; return a > 180 ? a - 360 : a < -180 ? a + 360 : a;
 export function createRig(height, ceiling = () => 1e9, own = {}) {          // ceiling(x, z) = the underside of a bridge he walks below · own = numbers of this place instead of CAMERA's
   const LIFT = own.lift ?? C.lift;
   let yaw = 0, aim = C.start, lift = 0, dist = C.far, back = C.far, fight = 1, hand = 0, fresh = true, was = 0, rate = 0, tight = 0;
+  const slide = own.trunkAt ? createSlide(own.trunkAt) : null;
   const out = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0, dist: 0, fov: C.fov, blocked: false };
   // how far a line of sight from (x, y, z) backward gets before it comes too near to the ground or a rock
   function reach(x, y, z, p, most, aside = 0) {
@@ -60,13 +62,14 @@ export function createRig(height, ceiling = () => 1e9, own = {}) {          // c
       if (vx || vz) { const nx = x + vx * C.lead, nz = z + vz * C.lead; need = Math.max(need, rise(nx, py + clamp(height(nx, nz) - height(x, z), -1, 1), nz, pitch, want)); }
       if (hand > 0) need = Math.min(need, lift);
       lift = fresh ? need : toward(lift, need, need > lift ? C.liftUp : C.liftDown, dt);
-      const p = Math.min(C.down + 10, pitch + lift), free = Math.max(C.least, own.feel ? feel(x, py, z, p, want, vx, vz) : reach(x, py, z, p, want)); out.blocked = free < want * .97;
+      const p = Math.min(C.down + 10, pitch + lift), free = Math.max(C.least, own.feel ? feel(x, py, z, p, want, vx, vz) : reach(x, py, z, p, want)); out.blocked = free < want * .97; if (fresh) slide?.reset();
       // a rise that is already on its way deserves a moment before it comes closer, or it would pump at every bump
       const coming = need > lift + 2 ? .45 : 1;
       dist = fresh ? free : free < dist ? Math.max(toward(dist, free, (own.closer ?? C.closer) * coming, dt), dist - (own.fast ?? 1e9) * dt) : toward(dist, free, C.farther, dt); fresh = false;
       const a = yaw * RAD, f = Math.cos(p * RAD), put = d => { out.x = x - Math.sin(a) * f * d; out.z = z + Math.cos(a) * f * d; out.y = py + Math.sin(p * RAD) * d; return Math.max(height(out.x, out.z, out.y), height(out.x + .3, out.z, out.y), height(out.x - .3, out.z, out.y), height(out.x, out.z + .3, out.y), height(out.x, out.z - .3, out.y)) + .32 - out.y; };
       let deep = put(dist); while (deep > .7 && dist > .05) deep = put(dist = Math.max(.05, dist - .2)); if (deep > 0 && own.head && dist < .15) { for (let u = 0; u <= 2.4; u += .2) for (const [a, b] of u ? [[0, 0]] : [[0, 0], [.3, 0], [-.3, 0], [0, .3], [0, -.3]]) { const Y = out.y + u, X = out.x + a, Z = out.z + b; if ([[0, 0], [.2, 0], [-.2, 0], [0, .2], [0, -.2]].every(([c, d]) => height(X + c, Z + d, Y) <= Y - .1)) { out.x = X; out.y = Y; out.z = Z; u = 9; break; } } } else if (deep > 0) out.y += Math.min(deep, 2);          // NEWVALE own.head: squeezed in between rocks it takes the nearest free spot at his head, higher up may be rock again
 
+      if (slide && dist > C.least) { const o = slide.step(dt, out.x, out.y, out.z); if ((o.x || o.z) && height(out.x + o.x, out.z + o.z, out.y) + .25 < out.y) { out.x += o.x; out.z += o.z; } }          // around the trunks of trees
       if (own.inside) for (let d = dist; d > C.least + .3 && own.inside(out.x, out.y, out.z);) put(d -= .25);          // a post or a tree top right in the lens: this picture is taken from in front of it      // whatever happens, never inside a hill or a wall
       out.yaw = yaw; out.pitch = p; out.dist = dist; out.lift = lift; out.fov = fov + C.fovLow * low; if (own.wide) { tight = toward(tight, soft(clamp((own.wide[0] - dist) / (own.wide[0] - C.least), 0, 1)), 5, dt); out.fov = Math.max(out.fov, fov + own.wide[1] * tight); } return out;
     },
