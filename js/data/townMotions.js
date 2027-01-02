@@ -1,6 +1,6 @@
 // MIXAMO MOTIONS IN TOWN (switch `townMotions`): which body has a file of moves, and who does what where. Pure data. Code: js/packs/motions.js, js/town/seating.js, js/town/errands.js. Notes: docs/MOTIONS.md.
 export const MOTION_FOLDER = 'assets/films/motions/';
-export const MOTION_BODIES = { townsman2: 'townsman', townswoman: 'townswoman', wendell: 'wendell' };          // body (js/data/packPeople.js): file
+export const MOTION_BODIES = { townsman2: 'townsman', townswoman: 'townswoman', wendell: 'wendell', tess: 'townswoman' };          // body (js/data/packPeople.js): file
 export const SEAT = .5;          // how high the seat of SitDown, SitIdle and StandUp is in those files (meters, `seat` in tools/films/motions_people.json). Other seats: js/town/seating.js
 // TURNING ON THE SPOT: the clips hold the steps only, the whole person is turned by this much of the way at each thirteenth of the clip (tools/films/motions.py prints it as TURNS)
 export const TURNS = {
@@ -18,7 +18,7 @@ export const SEATED = { drink: { clip: 'SitDrink', calm: [0, 1.5], wait: [4, 11]
 export const MUG = { piece: 'mug_full', size: .85, low: .09, tips: [.14, 1] };          // low = how far under his grip its bottom is (meters), tips = how far it may lean in his lap and at his mouth (radians).   what whoever has the pose `drink` holds (js/packs/furniture.js)
 export const TURNS_FROM = .7, TURN_PACE = 1.3;          // a smaller turn than that (radians) is none, and how much faster than recorded
 // The townswoman's hands were fitted to a skirt. Without one they would hover over her legs: her arms come down that much (degrees)
-export const BARE_LAP = { townswoman: { piece: 'skirt', down: 7.5 } };
+export const BARE_LAP = { townswoman: { piece: 'skirt', down: 7.5 }, tess: { piece: 'skirt', down: 7.5 } };
 
 // ---------- shops: what somebody takes out of a box beside them (js/town/errands.js). All with the one clip PickUp ----------
 // who, place = only while they stand there   side: 1 = the box is on their left, -1 = on their right (he turns that way)   box, item: pieces of the free packs (js/packs/village.js) or 'food:<piece>' (js/packs/furniture.js), 'fish' = one out of the fish crate

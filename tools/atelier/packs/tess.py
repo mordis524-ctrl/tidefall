@@ -33,6 +33,12 @@ for t in ('body', 'arms', 'top', 'strap', 'trousers', 'boots', 'glove', 'buckle'
     m = np.zeros((H, S), np.uint8)
     for tri in U[F[tag == t]] * [S, H]: cv2.fillPoly(m, [np.round(tri * 16).astype(np.int32)], 1, cv2.LINE_8, 4)
     lab[m > 0] = PI[MAIN[t]]
+# dark crumbs of the strap's shadow on her shirt and her neck: painted over with what lies around them
+def spots(mask, most):
+    n_, l_, st, _ = cv2.connectedComponentsWithStats(mask.astype(np.uint8), connectivity=8); small_ = np.zeros(n_, bool); small_[1:] = st[1:, 4] < most; return small_[l_]
+def drawn(f): m = np.zeros((H, S), np.uint8); [cv2.fillPoly(m, [np.round(t * 16).astype(np.int32)], 1, cv2.LINE_8, 4) for t in U[f] * [S, H]]; return m > 0
+bm = cv2.GaussianBlur(PIC, (0, 0), 1.2).min(-1); upper = drawn(F[(tag == 'top') & (c[:, 1] > .640 * TALL)]); crumbs = spots((lab == PI['apron']) & upper & (bm <= 118), 2600) | spots((lab == PI['apron']) & upper & (bm <= 150), 500); chest = drawn(F[(tag == 'body') & (c[:, 1] < 1.415)]); shade = PIC[..., 1] < 142; crumbs |= chest & shade
+PIC = cv2.inpaint(PIC, cv2.dilate(crumbs.astype(np.uint8), np.ones((7, 7), np.uint8)), 6, cv2.INPAINT_TELEA); print('crumbs painted over', int(crumbs.sum()))
 srgb2 = lambda v: np.where(v <= .04045, v / 12.92, ((v + .055) / 1.055) ** 2.4); lin = srgb2(PIC / 255.); back = lambda v: np.where(v <= .0031308, v * 12.92, 1.055 * np.maximum(v, 1e-9) ** (1 / 2.4) - .055)
 light = cv2.GaussianBlur(PIC, (0, 0), 1.2).min(-1) > 118; top_ = lab == PI['apron']; cream = cv2.morphologyEx((top_ & light).astype(np.uint8), cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8)) > 0; lab[top_ & cream] = PI['shirt']          # shirt and apron are one piece of hers
 sk = lab == PI['skin']; shirtish = sk & (PIC.min(-1) > 150) & (PIC[..., 0].astype(int) - PIC[..., 2] < 45) & False; lab[shirtish] = PI['shirt']

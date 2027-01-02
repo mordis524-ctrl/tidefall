@@ -43,7 +43,7 @@ export function makeBody(D) {
     },
     async minnow() { const her = createMinnowBody({ scene: root }); own = her; while (!her.ready()) await wait(60); her.play('stand', { soft: 0, from: D.pose }); her.update(0); her.root.updateMatrixWorld(true); return her.body; },
     async pack() {
-      const P = await createPackPeople({ scene: root, ink: false, motions: !!D.motions, people: [D.person ? { ...D.person, at: [0, 0], y: 0, face: 0, alive: true } : { look: D.look, set: D.set, alive: true }] }); own = P.list[0]; own.light = false; own.play(D.clip, 0); own.action.time = D.pose; own.action.setEffectiveTimeScale(0); return own.body;
+      const P = await createPackPeople({ scene: root, ink: false, motions: !!D.motions, people: [D.person ? { ...D.person, at: [0, 0], y: 0, face: 0, alive: true } : { look: D.look, set: D.set, alive: true }] }); own = P.list[0]; own.light = false; own.play(D.clip, 0); own.action.time = D.pose; own.action.setEffectiveTimeScale(0); if (faceOf(own.body)) own.update(0); /* a face of her own: from here on only her face and her breath move */ return own.body;
     },
   };
   make[D.body]().then(b => {
