@@ -10,6 +10,7 @@ import { status, HERO } from '../status/store.js';   // STATUS
 import { coop } from '../coop/state.js';   // CO-OP
 import { peace } from '../places/calm.js';   // TOWNCALM
 import { noSword } from './swordless.js';   // TESSSWORD
+import { NEW } from '../data/newLooks.js'; import { FLY_SLASH } from '../data/flySlash.js';   // FLYSLASH
 import { G, afterBlow, aim, banner, beginUltimate, damageEnemy, enemies, engine, feelHit, hasAim, heroModel, marks, minions, moveTo, nightStep, player, refreshAim, souls, st, stones, tmpV, 
   quickDodge, toast, treeCombat, ultimateOf, visuals, learning } from './index.js';
 
@@ -47,14 +48,18 @@ export function cast(k,at){if(G.vale?.hands?.(k,at||facePoint()))return;/* LAND:
 // TIDEMARKS: Echoing Q. The same ability once more, weaker, without touching its cooldown.
 export function castAgain(k,a,to,share){const cd=st.cd[k],dmg=st.dmg,fp=new THREE.Vector3(to.x,0,to.z),ang=Math.atan2(to.x-player.position.x,to.z-player.position.z);
   st.dmg=Math.max(1,Math.round(dmg*share));try{landAbility(k,a,fp,ang);}finally{st.dmg=dmg;st.cd[k]=cd;}}
+// FLYSLASH: the crescent off his blade. Who the swing has hit already it flies past; everybody else on its way takes the same hit once (js/data/flySlash.js)
+function throwCrescent(a,ang,hits){const F=FLY_SLASH,p=player.position;for(const [n,how] of F.sounds)sfx(n,how);
+  engine.cast({id:a.id,effect:'lineProjectile',rangeM:F.range,widthM:F.wide,maxTargets:99,speedMps:F.speed,damageMultiplier:a.damageMultiplier,knockback:a.knockback,weight:F.weight,skip:hits,onHit:e=>{if(a.tree?.bleedFraction)treeCombat.afterCleave([e],{...a,tree:{...a.tree,waveDamageMultiplier:0}},null);},
+    look:{travel:'flyCrescent',sound:'',more:{flies:F.range/F.speed,duration:F.range/F.speed}}},{x:p.x,z:p.z,dmg:st.dmg,level:(a.rank||0)+1},{x:p.x+Math.sin(ang)*F.range,z:p.z+Math.cos(ang)*F.range});}
 export function landAbility(k,a,fp,ang){const eff=a.effect;
-  if(eff==='arcDamage'){const wait=coop.on?0:heroModel.blowIn?.(a.id)||0,dmg=st.dmg;player.rotation.y=ang;st.swing=.25;if(!wait){sfx('cleave');visuals.cast('Q',player,a,ang);}
+  if(eff==='arcDamage'){const flies=NEW.flySlash&&!coop.on,heft=flies?FLY_SLASH.weight:a.weight,wait=coop.on?0:heroModel.blowIn?.(a.id)||0,dmg=st.dmg;player.rotation.y=ang;st.swing=.25;if(!wait){sfx('cleave');visuals.cast('Q',player,a,ang);}
     // NEAR: the new Warrior goes down first and rips the blade up: the same hit, the moment the blade is there, with a small wave in front of him
     const blow=()=>{if(wait){if(st.dead)return;sfx('cleave');visuals.play('riseWave',{origin:player.position,facing:ang,level:(a.rank||0)+1,overrides:{radius:a.rangeM,span:a.arcDegrees*Math.PI/180}});}
       const was=st.dmg,echo=wait&&dmg<was*.99;if(echo)st.dmg=dmg;/* TIDEMARKS: Echoing Q is weaker */
-      try{const hits=[];for(const e of enemies)if(!e.dead&&inArc(e,ang,a.rangeM,a.arcDegrees*Math.PI/360)){hits.push(e);damageEnemy(e,st.dmg*a.damageMultiplier,player.position,a.knockback,0,false,null,a.weight);}
-      if(hits.length)feelHit(a.weight,hits[0].g.position);   // HITFEEL
-      treeCombat.afterCleave(hits,a,fp);}finally{if(echo&&st.dmg===dmg)st.dmg=was;}};
+      try{const hits=[];for(const e of enemies)if(!e.dead&&inArc(e,ang,a.rangeM,a.arcDegrees*Math.PI/360)){hits.push(e);damageEnemy(e,st.dmg*a.damageMultiplier,player.position,a.knockback,0,false,null,heft);}
+      if(hits.length)feelHit(heft,hits[0].g.position);   // HITFEEL
+      if(flies)throwCrescent(a,ang,hits);treeCombat.afterCleave(hits,a,fp);}finally{if(echo&&st.dmg===dmg)st.dmg=was;}};
     afterBlow(wait,blow);}   // SKILLTREE: Rending Cleave bleed, Tidal Cleave wave
   else if(eff==='movingPulseDamage'){st.spinA=a;sfx('spin');st.spin=a.durationSeconds;st.spinTick=0;st.spinFelt=false;visuals.cast('W',player,a);}
   else if(eff==='leapImpact'){st.jumpA=a;const from=player.position.clone();const to=fp.clone();const d=Math.hypot(to.x-from.x,to.z-from.z);if(d>a.rangeM){to.x=from.x+(to.x-from.x)/d*a.rangeM;to.z=from.z+(to.z-from.z)/d*a.rangeM;}

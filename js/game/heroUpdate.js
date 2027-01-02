@@ -10,6 +10,7 @@ import { attackScale } from '../data/creatorStats.js';
 import { tickWards } from '../skills.js';
 import { coop } from '../coop/state.js';   // CO-OP
 import { nextHand, nextHandCombo } from '../dualRules.js';   // DUAL
+import { NEW } from '../data/newLooks.js'; import { BIG_SPIN } from '../data/flySlash.js';   // FLYSLASH
 import { BRAINS, G, IS_TOWN, P, aim, basicAttack, basicHit, bigNext, burst, coins, companion, damageEnemy, dir, dungeon, enemies, engine, feelHit, 
   ground, hasAim, heroFence, heroModel, marks, moveTo, nearestTo, num, player, st, steer, stepHero, stones, stuck, 
   hasCombo, tickCombo, tickUltimate, treeCombat, visuals, warSwing, wasdStep, quickDodge } from './index.js';
@@ -33,6 +34,7 @@ function stepAside(pp,e,dt,out){
       spot.e=e;spot.x=x;spot.z=z;spot.left=.8;break search;}}
   const to=spot.e?spot:at,d=Math.hypot(to.x-pp.x,to.z-pp.z)||1;out.set((to.x-pp.x)/d,0,(to.z-pp.z)/d);}
 
+const SPIN_WIDE=NEW.flySlash?BIG_SPIN.radius:1;   // FLYSLASH
 const WAR_SLASH='#ffb33a';   // TWO HANDS: the slash is gold while War Cry lasts
 // One frame of the hero: wards, companion, frozen / jump / dodge / walk, the basic attack, spin, stuck check.
 export function updateHero(dt){const pp=player.position;
@@ -79,7 +81,7 @@ export function updateHero(dt){const pp=player.position;
   if(st.hit){st.hit.t-=dt;if(st.hit.swoosh&&st.hit.t<=.09){st.hit.swoosh=0;sfx('swingNew|swing');}if(st.hit.t<=0){const e=st.hit.e,hand=st.hit.hand;st.hit=null;if(!e.dead&&e.g.position.distanceTo(pp)<basicAttack().hitRangeM)basicHit(e,hand);}}   // COMBO: the hit itself is in js/game/heroCombo.js
   tickCombo(dt);
   if(st.spin>0){st.spin-=dt;player.rotation.y+=dt*18;st.spinTick-=dt;treeCombat.spinFrame(dt);/* SKILLTREE: Cyclone */if(st.spinTick<=0){st.spinTick=(st.spinA||G.kit.W).tickSeconds;sfx('swingNew|swing');let n=0;const last=st.spin<=st.spinTick,w=last?'heavy':'light';   // HITFEEL: the last turn lands heavy
-      for(const e of enemies)if(!e.dead&&e.g.position.distanceTo(pp)<(st.spinA||G.kit.W).radiusM){n++;damageEnemy(e,st.dmg*(st.spinA||G.kit.W).damageMultiplierPerTick,pp,(st.spinA||G.kit.W).knockback,0,false,null,w);}if(n&&(last||!st.spinFelt)){st.spinFelt=true;feelHit(last?'heavy':(st.spinA||G.kit.W).weight,pp);}treeCombat.spinHits(n);}}   // SKILLTREE: Iron Whirl heal
+      for(const e of enemies)if(!e.dead&&e.g.position.distanceTo(pp)<(st.spinA||G.kit.W).radiusM*SPIN_WIDE){n++;damageEnemy(e,st.dmg*(st.spinA||G.kit.W).damageMultiplierPerTick,pp,(st.spinA||G.kit.W).knockback,0,false,null,w);}if(n&&(last||!st.spinFelt)){st.spinFelt=true;feelHit(last?'heavy':(st.spinA||G.kit.W).weight,pp);}treeCombat.spinHits(n);}}   // SKILLTREE: Iron Whirl heal
   marks.tick(dt,walking);   // TIDEMARKS
   treeCombat.tick(dt);   // SKILLTREE: bleeds, Aftershock, Eye of the Storm, dodge charges, Momentum
   const sw=walking?Math.sin(G.walkT):0;P.legL.rotation.x=sw*.6;P.legR.rotation.x=-sw*.6;P.cape.rotation.x=.12+(walking?.35:0)+Math.sin(G.t*3)*.05;

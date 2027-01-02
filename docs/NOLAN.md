@@ -69,3 +69,11 @@ His look is locked in by the owner (branch `originals`, heroes/nolan/, JOB.md). 
 - **The stances:** `ready` (enemy within 13 m, or a blow in the last 4 s) and `calm`, out of the free pack's Sword_Idle and Idle_Loop: tools/heroes/ready_moves.py, js/openCamera/ready.js, numbers `STAND`. Very big weapons stay low in both. Two weapons at once: the old way. In the Bag he still stands the old way, with the new hand.
 - **Check:** `node tools/heroes/hold-check.mjs` (every weapon, how far each finger is from the handle: all 21 touch) and `node tools/heroes/hold-flow.mjs` (nothing jerks between stances, hits, run, dodge).
 - **Weak:** the Warhammer's handle bulges just beyond his fist. Two weapons at once weren't looked at.
+
+## His slash throws a crescent (`flySlash`, ON in the demo since Jan 2, 2027)
+The owner, Jan 1, 11:07 pm: the slash feels weak. Now the swing hits at once as before, and a slanted blade of light flies off it, 9 m far and 2.6 m wide. Whoever the swing has hit it flies past; everybody else on its way takes the same hit once. Walls stop it.
+- **Heavier:** both hits feel `heavy` (js/data/hitFeel.js) instead of `medium`. That also makes normal enemies flinch for a third of a second, never an elite or a boss. Two recorded sounds lie over the old one.
+- **The spin:** 14% bigger, 30% brighter, thicker, and its hits reach as far as its light.
+- **Not changed:** normal hits, leap, ultimate, buttons, damage. With a friend (co-op) the slash is the old one, because his screen wouldn't show the crescent.
+- **Files:** numbers js/data/flySlash.js, rules js/game/heroMoves.js (`throwCrescent`, it flies as a `lineProjectile` of js/abilityEngine.js, `skip` and `onHit` are new there), look js/fx/flySlashFx.js and `flyCrescent` in js/data/animations.js. Check: `node tools/open/flySlash.mjs <folder>`.
+- **Score 9** (Claude, from pictures). **Not checked:** by ear, a person, FPS. Before: `&old=flySlash`.

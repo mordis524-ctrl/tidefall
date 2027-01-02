@@ -34,9 +34,9 @@ export function createAbilityEngine(world) {
       a, c, ux, uz, pierce, aim: { x: aim.x, z: aim.z }, x: c.x + ux * .6, z: c.z + uz * .6, travelled: 0,
       range: a.rangeM ?? 10, speed: a.speedMps ?? DEFAULT_SPEED,
       r: pierce ? (a.widthM ?? 1) / 2 : (a.hitRadiusM ?? DEFAULT_HIT),
-      left: pierce ? (a.maxTargets ?? 1) : 1, hits: new Set(), done: false,
+      left: pierce ? (a.maxTargets ?? 1) : 1, hits: new Set(a.skip), done: false, n: 0,
     };
-    world.look(a.look?.travel, { x: p.x, z: p.z, follow: p, level: c.level, overrides: { duration: p.range / p.speed + .25 } });
+    world.look(a.look?.travel, { x: p.x, z: p.z, follow: p, level: c.level, overrides: { duration: p.range / p.speed + .25, ...a.look?.more } });
     world.sound(a.look?.sound ?? 'arrow');
     live.push({ update: dt => moveBolt(p, dt), stop: () => { p.done = true; } });
     return true;
@@ -55,7 +55,7 @@ export function createAbilityEngine(world) {
         p.hits.add(t.ref);
         if (!p.pierce) { burst(p, t.ref); p.done = true; break; }
         world.hit(t.ref, c.dmg * (a.damageMultiplier ?? 1), { x: p.x - p.ux, z: p.z - p.uz }, a.knockback ?? 1.5, a.stunSeconds ?? 0, a.weight, a.id);
-        if (p.hits.size === 1) world.feel?.(a.weight, t.x, t.z);
+        if (!p.n++) world.feel?.(a.weight, t.x, t.z); a.onHit?.(t.ref);
         world.look(a.look?.impact, { x: t.x, z: t.z, level: c.level });
         if (--p.left <= 0) { p.done = true; break; }
       }

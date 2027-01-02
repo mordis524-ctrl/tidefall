@@ -3,6 +3,8 @@ import { COMBOS } from './combos.js';
 import { ULTIMATE_ANIMATIONS } from './animationsUltimates.js';
 import { SKILL_ANIMATIONS } from './animationsSkills.js';   // SKILLS
 
+import { BIG_SPIN } from './flySlash.js'; import { NEW } from './newLooks.js'; const B = NEW.flySlash ? BIG_SPIN : { radius: 1, glow: 1, thickness: 1 };          // FLYSLASH
+
 // RGB in linear light (values above one catch bloom). Dimensions in metres, time in seconds.
 const ice = [.16, 1.3, 2.9];
 const white = [2.4, 2.6, 3];
@@ -30,12 +32,15 @@ export const ANIMATIONS = [
   // NEAR (switch `nearWarrior`): the small wave in front of the new Warrior when his slash comes up. radius and span come from the ability itself
   { id: 'riseWave', name: 'Rising slash wave', draw: 'riseWave', levels: { 2: { glow: 1.08 }, 3: { glow: 1.16, tall: 1.05 }, 4: { glow: 1.26, tall: 1.15, edge: [2.6, 2.4, 1.9] } }, settings: {
     color: ice, edge: [1.9, 2.2, 2.6], glow: 1, radius: 3.4, span: 2.09, start: .7, tall: .95, dust: [.80, .70, .52], dustCount: 14, dustSize: .62, dustOpacity: .5, duration: .42 } },
+  // FLYSLASH: the crescent off his blade. wide, slant, height in meters and radians; `flies` and `duration` come from js/game/heroMoves.js
+  { id: 'flyCrescent', name: 'Flying crescent', draw: 'flyCrescent', levels: { 2: { glow: 1.08 }, 3: { glow: 1.16, wide: 4.1 }, 4: { glow: 1.25, wide: 4.3, edge: [3, 2.7, 2] } }, settings: {
+    color: [.10, 1.15, 2.9], edge: [2.6, 2.9, 3.2], glow: 1.1, wide: 3.9, span: 2.3, deep: 1.25, thick: .24, slant: .62, nose: .16, height: 1.15, apart: .55, tail: 1.9, streaks: 15, flies: .36, linger: .17, dust: [.80, .70, .52], dustCount: 9, dustSize: .55, dustOpacity: .45, duration: .36 } },
   { id: 'spin', name: 'Spinning blades', draw: 'spin', levels: {
-    2: { glow: 1.15, thickness: .46 },
-    3: { glow: 1.3, thickness: .48, count: 4 },
-    4: { glow: 1.5, thickness: .5, count: 5, edge: [3, 2.7, 2],
+    2: { glow: 1.15 * B.glow, thickness: .46 * B.thickness },
+    3: { glow: 1.3 * B.glow, thickness: .48 * B.thickness, count: 4 },
+    4: { glow: 1.5 * B.glow, thickness: .5 * B.thickness, count: 5, edge: [3, 2.7, 2],
       extraSparks: { ...sparks, color: [.6, 1.7, 3], height: .8, count: 18, size: .3, duration: 1.3, gravity: -.5, speed: [1, 2.5] } } }, settings: {
-    color: ice, edge: white, glow: 1, radius: 3, count: 3, span: 2.6, thickness: .42,
+    color: ice, edge: white, glow: B.glow, radius: 3 * B.radius, count: 3, span: 2.6, thickness: .42 * B.thickness,
     rise: .48, height: .42, spacing: .29, inset: .16, opacity: .84,
     duration: ABILITIES.spinAttack.base.durationSeconds, speed: 18
   } },

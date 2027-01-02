@@ -42,7 +42,7 @@ function wanted() {
 
 // Looks that can turn up in any land, whoever plays: stones, marks, combos, souls, rares. In a land with creatures of its own (`visitors`) only these and the hero's
 // abilities are drawn under the loading screen: the other 100 belong to bosses and classes who are not there, and every one of them took its time
-const ANYWHERE = ['impact', 'bolt', 'fire', 'ice', 'smoke', 'heal', 'wave', 'tideWave', 'potion', 'dodge', 'comboGlint', 'comboFinisher', 'riseWave', 'boneCage', 'boneBurst'];
+const ANYWHERE = ['impact', 'bolt', 'fire', 'ice', 'smoke', 'heal', 'wave', 'tideWave', 'potion', 'dodge', 'comboGlint', 'comboFinisher', 'riseWave', 'flyCrescent', 'boneCage', 'boneBurst'];
 // NEW LOOKS: named foes of the open world wear models of their own: drawn once like the rest, then let go
 const NAMED = ZONE.visitors ? [] : ZONE.openVale ? NAMED_MODELS : ZONE.boss === 'hush' ? ['bossTroll'] /* THE HUSH: the Ice Giant falls in her entrance */ : [];
 let acts = null, room = null, left = null, state = EDITING || PARAMS.has('nowarm') ? 'done' : 'wait', clear = null, list = null, warmed = null, tried = null;

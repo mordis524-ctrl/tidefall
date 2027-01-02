@@ -1,7 +1,7 @@
 // THE WAVE OF THE NEW WARRIOR'S SLASH: he rips the blade up from the ground, and a low, bright crest runs out in front of him as far as the hit reaches, with a
 // little dust at its foot. Small on purpose (the owner, Dec 25: "a little bit of a shockwave ... just a little bit, like in front"). Drawing only.
 // Colors and sizes: `riseWave` in js/data/animations.js.
-import * as T from 'three';
+import * as T from 'three'; import { flySlashFx } from './flySlashFx.js';
 
 const clamp = k => Math.min(1, Math.max(0, k)), out = k => 1 - (1 - clamp(k)) ** 2.6, tint = (c, g = 1) => new T.Color(...c).multiplyScalar(g);
 // a curved wall, 1 m from its middle: bright at the foot, thin at the top, pointed at both ends. rows = [height, how far in, color, how solid]
@@ -22,4 +22,4 @@ function riseWave({ group, s, texture }) {
     dust.instanceMatrix.needsUpdate = true;
   };
 }
-export const riseFx = { riseWave };
+export const riseFx = { riseWave, ...flySlashFx };
