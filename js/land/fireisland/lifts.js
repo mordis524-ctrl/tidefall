@@ -36,7 +36,7 @@ export function createLifts({ root, H, lift, env, clock, top, near }) {
   // ---------- riding ----------
   const cover = Object.assign(document.createElement('div'), { id: 'fiDark' }); cover.style.cssText = 'position:fixed;inset:0;background:#0b1020;opacity:0;pointer-events:none;z-index:40'; document.body.append(cover); let on = null, dark = 0, left = false, creak = 0;
   const gate = () => { for (const l of all) H.block?.('lift_' + l.id, top && Math.abs(l.y - l.high) > .6 && on?.l !== l ? [{ x: l.at[0], z: l.at[1], w: l.r * 2 - .2, d: l.r * 2 - .2, yaw: 0 }] : null); };
-  function go(zone, from) { if (left) return; left = true; const q = new URLSearchParams(location.search); q.set('zone', zone); q.set('from', from); q.delete('spot'); dispatchEvent(new Event('tf-leave')); setTimeout(() => location.assign(location.pathname + '?' + q), 60); }
+  function go(zone, from) { if (left) return; left = true; const q = new URLSearchParams(location.search); q.set('zone', zone); q.set('from', from); q.delete('spot'); dispatchEvent(new Event('tf-leave')); setTimeout(() => location.replace(location.pathname + '?' + q), 60); }
   const ride = (l, to) => { if (on || !l.works() || lift.air != null) return; on = { l, to, v: 0 }; sfx('lockGroan', { volume: .4 }); gate(); };
   const call = l => { if (!on && !l.to) { l.to = Math.abs(l.y - l.high) < 1 ? l.low : l.high; sfx('lockGroan', { volume: .3 }); } };
   function land_(l) { const low = Math.abs(l.y - l.low) < .1; lift.hero.h = l.y; lift.hero.under = top && l.id === 'hole' && low; lift.air = null; st.frozen = 0; on = null; sfx('landSoft|land', { volume: .5 }); gate(); }

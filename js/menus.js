@@ -64,7 +64,7 @@ const beach = NEW.demo && NEW.opening;
 function newOne() {
   if ((NEW.threeDays || NEW.nellCall && NEW.evershore) && listHeroes().length < MAX_HEROES) { const hero = newHero({ name: DAY.name, cls: DEMO.cls, body: lineOf(DEMO.cls).gender }); const go = () => { saveHero(hero); play(hero); }; if (NEW.openingFilm && NEW.homeStart && !globalThis.tfNoOpeningFilm /* the test scripts */) { hideAll(); openingFilm.play(go); } else go(); return; }   // OPENINGFILM: saved after it, so who leaves in the middle sees it again. THREEDAYS: he is Nolan, and his colors are picked at the rain barrel
   if (!beach || listHeroes().length >= MAX_HEROES) return openCreate();   // full: openCreate says so
-  leave('The Island'); location.assign('?' + withScheme(new URLSearchParams({ zone: 'startIsland', demo: '', new: 'opening' })));
+  leave('The Island'); location.replace('?' + withScheme(new URLSearchParams({ zone: 'startIsland', demo: '', new: 'opening' })));
 }
 function openCreate() {
   if (listHeroes().length >= MAX_HEROES) { openSelect(); hooks.toast(`You can have up to ${MAX_HEROES} heroes. Delete one to make room.`); return; }
@@ -253,7 +253,7 @@ export function initMenus(h) {
   click('soulsBack', () => show('pause'));
   click('pSettings', () => openSettings('pause'));
   click('pReport', () => openReport()); click('setReport', () => openReport());   // REPORT
-  click('pQuit', () => { if (NEW.keepDemo) { import('./keepDemo/hero.js').then(m => m.startOver()); return; } if (NEW.evershore) { hooks.keep?.(); leave(DEMO.title); location.assign('?' + DEMO.param); return; } hooks.quit(); openTitle(); });   // EVERSHORE: its title has a page of its own
+  click('pQuit', () => { if (NEW.keepDemo) { import('./keepDemo/hero.js').then(m => m.startOver()); return; } if (NEW.evershore) { hooks.keep?.(); leave(DEMO.title); location.replace('?' + DEMO.param); return; } hooks.quit(); openTitle(); });   // EVERSHORE: its title has a page of its own
   $('volR').addEventListener('input', e => { setVolume(e.target.value / 100); $('volV').textContent = e.target.value + '%'; hooks.volumeChanged(); });
   $('volR').addEventListener('change', () => sfx('coinNew|coin'));
   $('musR').addEventListener('input', e => { setMusicVolume(e.target.value / 100); $('musV').textContent = e.target.value + '%'; });

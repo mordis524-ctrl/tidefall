@@ -1,4 +1,5 @@
 // Travel routing, arrival handoff, destination menu and portal proximity.
+// EVERY TRIP IS location.replace, never assign or href: those put the old island into the browser's history, and Chrome keeps it there alive, 1.4 GB each (check: tools/speed/trips.mjs)
 // The game passes its save/pause hooks; this module never owns hero combat state.
 import * as THREE from 'three';
 import { buildPiece, newZoneContext } from './kit.js';
@@ -64,7 +65,7 @@ export function routeHero(h,zoneId){
   if(dest===zoneId)return 'here';
   h.zone=dest;
   if(!saveHero(h))return 'failed';
-  leave(destinationOf(dest)?.name);location.assign(travelURL(dest,h.id));return 'leaving';
+  leave(destinationOf(dest)?.name);location.replace(travelURL(dest,h.id));return 'leaving';
 }
 
 const demo=()=>globalThis.tfDemo?.();   // DEMO: G.demo (js/demo/index.js)
@@ -149,18 +150,18 @@ export function createTravel({zone,base,circles,walkable,collide,groundY,player,
     {const t=id===TOWN_ID||destinationOf(id).boat?DEFAULT_TIER:tierFor(hero(),id);leave(destinationOf(id).name+(t!==DEFAULT_TIER?', '+TIERS[t].name:''));}   // SCALING · LOADING SCREEN: comes back here and stays until the new place is ready
     sfx('pickup');dispatchEvent(new Event('tf-leave'));
     const url=travelURL(id,quickHero()?null:hero().id);
-    setTimeout(()=>location.assign(url),650);
+    setTimeout(()=>location.replace(url),650);
     return true;
   }
   // on foot out of a place, to an address of its own (NEWKEEP: through the big gate)
   function walkOut(name,url){
-    if(leaving)return false;leaving=true;stop();pause();leave(name);dispatchEvent(new Event('tf-leave'));setTimeout(()=>location.assign(url),650);return true;
+    if(leaving)return false;leaving=true;stop();pause();leave(name);dispatchEvent(new Event('tf-leave'));setTimeout(()=>location.replace(url),650);return true;
   }
   // EVERSHORE: a saved hero walks from one place into the next and comes out at a spot of its land (js/evershore/stand.js reads hero.arrive)
   function road(id,spot=null){
     const h=hero(),d=destinationOf(id);if(leaving||!h||!d||id===zone.id)return false;const was=h.arrive;h.arrive=spot;
     if(!saveTo(id)){h.arrive=was;toast('Could not save your hero.');return false;}
-    leaving=true;stop();pause();leave(d.name);dispatchEvent(new Event('tf-leave'));setTimeout(()=>location.assign(travelURL(id,h.id)),650);return true;
+    leaving=true;stop();pause();leave(d.name);dispatchEvent(new Event('tf-leave'));setTimeout(()=>location.replace(travelURL(id,h.id)),650);return true;
   }
   function poll(){
     if(NEW.evershore)return;
