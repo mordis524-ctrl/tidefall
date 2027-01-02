@@ -15,7 +15,9 @@ export const HAND_DEFAULTS = /*json*/{
     "flat": { "Index": [4, 6], "Middle": [4, 7], "Ring": [5, 8], "Pinky": [5, 9], "spread": 4, "Thumb": [-4, 4, 4], "across": -4 },
     "pickUp": { "Index": [46, 42], "Middle": [50, 46], "Ring": [52, 50], "Pinky": [52, 52], "spread": 2, "Thumb": [14, 14, 16], "across": 24 },
     "fist": { "Index": [62, 78], "Middle": [68, 82], "Ring": [72, 82], "Pinky": [74, 78], "spread": 1, "Thumb": [14, 30, 34], "across": 26 },
-    "scared": { "Index": [8, 50], "Middle": [12, 56], "Ring": [16, 58], "Pinky": [18, 54], "spread": 7, "Thumb": [4, 20, 24], "across": 2 }
+    "scared": { "Index": [8, 50], "Middle": [12, 56], "Ring": [16, 58], "Pinky": [18, 54], "spread": 7, "Thumb": [4, 20, 24], "across": 2 },
+    "hold": { "Index": [42, 52], "Middle": [46, 54], "Ring": [48, 56], "Pinky": [50, 56], "spread": 2, "Thumb": [10, 22, 24], "across": 30 },
+    "point": { "Index": [2, 4], "Middle": [60, 76], "Ring": [66, 78], "Pinky": [68, 74], "spread": 1, "Thumb": [10, 24, 26], "across": 22 }
   },
   "motions": {
     "SitDown": { "Left": [[0, "relaxed"], [1.5, "flat", 0.3], [2.5, "flat", 0.35]], "Right": [[0, "relaxed"], [1.5, "flat", 0.3], [2.5, "flat", 0.35]] },
@@ -28,10 +30,30 @@ export const HAND_DEFAULTS = /*json*/{
     "Talk": { "Left": [[0, "relaxed"], [1.0, "flat", 0.6], [2.4, "relaxed"]], "Right": [[0, "relaxed"], [1.0, "flat", 0.6], [2.4, "relaxed"]] },
     "PickUp": { "Left": [[0, "relaxed"]], "Right": [[0, "relaxed"], [1.5, "flat", 0.6], [2.1, "pickUp"]] },
     "Terrified": { "Left": [[0, "relaxed"], [1.6, "scared"]], "Right": [[0, "relaxed"], [1.6, "scared"]] },
-    "WalkBack": { "Left": [[0, "relaxed"]], "Right": [[0, "relaxed"]] }
+    "WalkBack": { "Left": [[0, "relaxed"]], "Right": [[0, "relaxed"]] },
+    "Talk2": { "Left": [[0, "relaxed"]], "Right": [[0, "relaxed"], [1.0, "flat", 0.6], [2.4, "relaxed"]] },
+    "Laugh": { "Left": [[0, "relaxed"]], "Right": [[0, "relaxed"]] },
+    "Wave": { "Left": [[0, "relaxed"]], "Right": [[0, "relaxed"], [0.5, "flat", 0.9], [3.1, "relaxed"]] },
+    "Cheer": { "Left": [[0, "relaxed"], [0.5, "fist"], [3.8, "relaxed"]], "Right": [[0, "relaxed"], [0.5, "fist"], [3.8, "relaxed"]] },
+    "Thanks": { "Left": [[0, "relaxed"], [0.9, "flat", 0.5], [2.4, "relaxed"]], "Right": [[0, "relaxed"], [0.8, "flat", 0.8], [2.4, "relaxed"]] },
+    "Point": { "Left": [[0, "relaxed"], [1.8, "point"], [2.8, "relaxed"]], "Right": [[0, "relaxed"]] },
+    "React": { "Left": [[0, "relaxed"], [0.9, "flat", 0.6], [4.2, "relaxed"]], "Right": [[0, "relaxed"], [0.9, "flat", 0.6], [4.2, "relaxed"]] },
+    "Sad": { "Left": [[0, "relaxed"]], "Right": [[0, "relaxed"]] },
+    "Lean": { "Left": [[0, "relaxed"]], "Right": [[0, "relaxed"]] },
+    "Bartend": { "Left": [[0, "relaxed"]], "Right": [[0, "relaxed"], [2.1, "hold"], [5.5, "relaxed"]] },
+    "Dance": { "Left": [[0, "relaxed"]], "Right": [[0, "relaxed"]] },
+    "SitDrink": { "Left": [[0, "flat", 0.35]], "Right": [[0, "hold"]] },
+    "SitTalk": { "Left": [[0, "relaxed"]], "Right": [[0, "relaxed"]] },
+    "TakeItem": { "Left": [[0, "relaxed"]], "Right": [[0, "relaxed"], [1.5, "pickUp"]] },
+    "Dig": { "Left": [[0, "fist"]], "Right": [[0, "fist"]] },
+    "Hostage": { "Left": [[0, "relaxed"], [1.2, "scared", 0.7]], "Right": [[0, "relaxed"], [1.2, "scared", 0.7]] },
+    "TurnLeft": { "Left": [[0, "relaxed"]], "Right": [[0, "relaxed"]] },
+    "TurnRight": { "Left": [[0, "relaxed"]], "Right": [[0, "relaxed"]] },
+    "TurnBack": { "Left": [[0, "relaxed"]], "Right": [[0, "relaxed"]] },
+    "StopWalk": { "Left": [[0, "relaxed"]], "Right": [[0, "relaxed"]] }
   }
 }/*end*/;
-export const HAND_NAMES = { relaxed: 'Relaxed', flat: 'Flat (on a knee or the ground)', pickUp: 'Picking up', fist: 'Loose fist', scared: 'Scared' };
+export const HAND_NAMES = { relaxed: 'Relaxed', flat: 'Flat (on a knee or the ground)', pickUp: 'Picking up', fist: 'Loose fist', scared: 'Scared', hold: 'Around a mug or a handle', point: 'Pointing' };
 
 const KEY = 'tf_hands_v1', clone = o => JSON.parse(JSON.stringify(o));
 const saved = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };

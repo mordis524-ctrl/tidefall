@@ -9,6 +9,21 @@
 - **From the playtest chat's message:** Minnow never sits on the ground any more, Blue lands between her knees, the barrel talk begins where he stands.
 - **Checked by script:** day one from New Hero to Halfstorm, every line word for word, closed and opened five times; day three with keys and controller; built too late 0; the old way still works. By eye: every line. **Not checked:** a person, real FPS, lips by ear.
 - **Next, a new chat:** mouths for lines without a recording, then the quest talks, Hoist first. docs/NORTHLAND.md "The talking test".
+## 2027-01-01 (9:30 pm) - Claude (Opus 5.6): Button Island's knitted land, a test page only
+- **The owner, 8:55 pm:** go for the plan (save ChatGPT's kit, the wave like his picture with a back one can walk up and two giant pins, rounder braids, lace without a gap and around corners, a page to walk on).
+- **New:** js/packs/buttonKnit.js, buttonKnitPage.js, js/data/buttonKnit.js, button-knit-test.html, assets/models/packs/village/buttonknit*, tools/atelier/packs/buttonknit.py + .mjs, tools/open/buttonKnit.mjs, docs/BUTTONKNIT.md. Originals: branch `originals`, buttonisland/knitwork/.
+- **Shared files touched:** js/packs/buttonCastle.js, buttonForest.js, stage.js, a line each. Castle, harbor and forest pages open without errors. No file of the game touched.
+- **Checked by script:** from the meadow up to the crest and back, along the edge, under the curl, sixty times seven minutes of running about without a wall, water or a fall, two cliffs meet, no errors. **Not checked:** a person, real FPS, a controller.
+- **Score:** 9. **Weak:** corners on the biggest strands from very near, no sounds.
+- **Next:** the island itself: villagers, houses, forest, castle, harbor and land are ready.
+
+## 2027-01-01 (night) - Claude (Opus 5.6): the second batch of Mixamo motions, ON in Hoist (`moreMotions`)
+- **The owner, 6:16 pm:** go. 31 files, 20 new motions (the rest were repeats, or wait for the big raider).
+- **New:** assets/films/motions/<name>_2.glb for every body, tools/open/moreMotions.mjs. Two hand poses (hold, point). The tool makes both files of a body by itself now (docs/MOTIONS.md "The second batch").
+- **Shared files touched:** js/town/ (bodies, poses, seating, errands, react, town), js/packs/people.js (a skirt turns with a dancer's hips and follows a back kick), js/packs/motions.js, js/quests/world.js (one line: `wants`), js/data/town/hoist.js (bar stools look into the room, Patty a step back, a place to lean).
+- **Checked by script:** every seat at 10 and 20 o'clock, built too late 0, ad blockers good, no errors; talking, turning, laughing, waving, drinking, the bar, the dance by eye. **Not checked:** a person, real FPS.
+- **Score, Claude's own:** 8.8. **Weak:** docs/POLISH_LIST.md "Motions of the townspeople".
+- **Next, in a chat of its own: the big raider (Hauler).** Re-rig in Blender (his back is one bone), three Mutant motions, Walking = he carries somebody, Being Carried = Tess. He needs to attach those five .fbx files. The bending down to lift her is ours to make. The owner sees it before it replaces the rope.
 
 ## 2027-01-01 (9 pm) - Claude (Opus 5.6): the view after a dash, and no more clipping into trees, ON in every land
 - **The owner, 7:16 pm:** go for both. The rest of the crab fight untouched.
@@ -266,13 +281,4 @@
 - **Checked by script:** every way both directions, five caves, both elevators, lava, falls into the spring, everything reachable, nothing built late, the other lands as before, ad blockers. **Not checked:** a person, a controller, real FPS.
 - **Not approved by him:** names and the button words (js/data/land/fireisland/words.js).
 - **He walked it, 8:40 am, liked it. Next:** his notes and the order are in docs/FIREISLAND.md, "His first walk". No go yet.
-
-## 2027-01-01 (12:20 am) - Claude (Opus 5.6): one way to talk in the whole game, "Wet Brush", LIVE in the game and the demo
-- **The owner, 11:50 pm:** his pick is number 2. No sound named, so the felt tap is on (`use` in js/data/talkLook.js, page and drop are still there).
-- **On without a switch:** js/talk/window.js. `newTalk` and `&talkLook` are gone. What every chat needs to know: docs/ONE_WORLD.md, "Talking to someone".
-- **Deleted:** the other two versions, the old window (js/quests/talk.js), the mumble (mumble.js, voices.js), Bellwake's small box, the practice talk.
-- **Moved over:** all quests, old Bellwake (js/bellwake/dialogue.js, it leans in and shows gold stars like the demo), Wendell's boat (the picture slides left for his answers), Hank's cell, the opening. Greetings in shops, the Class Master, pet battles, favors and the demo's finds stay where they are: words at once, one soft sound.
-- **Checked by script:** tools/talk (check, hands, places), tools/pad (beach, talk, stories), 981 talks by tools/quests/check.mjs, the demo's first steps with the lock closed. **Not checked:** a person's ears, a real controller, two players in town, pet battles and favors on screen, real FPS.
-- **Left:** `voice` numbers in about 30 people files do nothing now, whoever edits such a file may drop them.
-- **Next:** he looks at it (docs/TEST_LINKS.md, top).
 

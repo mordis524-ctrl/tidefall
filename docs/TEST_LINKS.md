@@ -13,7 +13,18 @@ docs/NORTHLAND.md "The talking test". His words, 7:52 pm: "100% better", two may
 | **Two on one side: Wendell** | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&new=dayThree&day3=night&fps | 4. Is the one beside the talker dim enough, or too dim? | 9 | |
 | **All of day three** (press New Hero) | https://mordis524-ctrl.github.io/tidefall/?evershore&new=dayThree&fps | 5. The necklace scene: does it still feel like she gives it to him? | 9 | |
 
-## After the crab fight: the view after a dash, and trees (Jan 1, 2027, 9 pm)
+## The second batch of Mixamo motions (Jan 1, 2027, night), newest
+docs/MOTIONS.md "The second batch". Switch `moreMotions`, on. Before: add `&old=moreMotions`.
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **The tavern in the evening** | https://mordis524-ctrl.github.io/tidefall/?play&zone=hoist&lvl=6&new=evershore&noarrival&at=hoist.welcome:keep&spot=tavern&hour=19.5&fps | 1. Patty behind the bar: does it look like work? 2. Wendell and Doreen with their mugs? 3. Nora's dance? 4. FPS? | 8.8 | |
+| **The market by day** | https://mordis524-ctrl.github.io/tidefall/?play&zone=hoist&lvl=6&new=evershore&noarrival&at=hoist.welcome:keep&spot=tavern&hour=10&fps | 5. When you talk to somebody, does he turn to you naturally? 6. Do they still all make the same gesture? | 9 | |
+| **Cal leans on the tavern's front wall** (6 pm to 8 pm) | https://mordis524-ctrl.github.io/tidefall/?play&zone=hoist&lvl=6&new=evershore&noarrival&at=hoist.welcome:keep&spot=tavern&hour=18.3&fps | 7. Does he look relaxed there? | 9 | |
+| **Every motion alone, a button for each** | https://mordis524-ctrl.github.io/tidefall/motions-test.html?body=townsman | 8. Any one you don't want used? | 8 to 9 | |
+
+## The crab fight, no more shaking (Jan 1, 2027, 6:50 pm), newest
+
+## After the crab fight: the view after a dash, and trees (Jan 1, 2027, 9 pm), newest
 docs/ROCKCRAB.md "After his third playtest".
 | What | Link | Questions | Claude's score | His answer |
 |---|---|---|---|---|
@@ -63,6 +74,15 @@ On in the demo (`threeDays`). The first link is the real thing: New Hero, saved 
 | Supper and the night | https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&fps&day=eat | | | |
 | Without day one | https://mordis524-ctrl.github.io/tidefall/?evershore&old=threeDays&fps | | | |
 **The old day one (Dec 30 and 31): no to all of it,** stiff and jittery, both fishing films too. It is deleted.
+
+## The knitted land: cliffs, lace, the great wave (Jan 1, 2027)
+Only a test page, Button Island isn't built yet. docs/BUTTONKNIT.md.
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **Walk along the cliffs with Nolan** (W A S D, arrows or a controller), left along the golden path, up the slope, over the back of the wave | https://mordis524-ctrl.github.io/tidefall/button-knit-test.html | 1. Is the way up the wave fun, or too long? 2. Which FPS does it show at the top right? | 9 | |
+| Up on the wave, close to the crest | https://mordis524-ctrl.github.io/tidefall/button-knit-test.html?view=top | | 9 | |
+| From the sea, as in his picture | https://mordis524-ctrl.github.io/tidefall/button-knit-test.html?view=sea | 3. Does the wave look like the one in your picture? | 9 | |
+| At night | https://mordis524-ctrl.github.io/tidefall/button-knit-test.html?view=sea&night | | | |
 
 ## The button harbor (Jan 1, 2027)
 Only a test page, Button Island isn't built yet. docs/BUTTONHARBOR.md.

@@ -133,7 +133,7 @@ export function createQuests(o){
       }
       if(!walking)b.userData.late=false;b.userData.new=false;b.position.y=place(b.position.x,b.position.z)[1];
       // Nobody turns because you walk by (the owner, Dec 30). Only who talks with you, or walks along with you. still: he sits and looks at something else
-      const mine=!p.still&&(along||inTalk()&&(with_===p||cast.has(p.id))),you=Math.atan2(P.x-b.position.x,P.z-b.position.z),a=walking?Math.atan2(dx,dz):mine?along||!o.faces?you:o.faces(p.id,you,st.face):st.face,turn=a-b.rotation.y;
+      const mine=!p.still&&(along||inTalk()&&(with_===p||cast.has(p.id))),you=Math.atan2(P.x-b.position.x,P.z-b.position.z),a=walking?Math.atan2(dx,dz):mine?along||!o.faces?you:o.faces(p.id,you,st.face):st.face,turn=a-b.rotation.y;b.userData.wants=walking?undefined:a/* he turns with real steps (js/town/bodies.js) */;
       if(!rises&&!(p.held&&!walking)/* BIGTALK: a scene says which way he faces (js/evershore/dayOne/) */)b.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*(1-Math.exp(-dt*(walking?9:5)));
       if(legs.get(p.id)?.on!==walking){const g=legs.get(p.id);if(g){g.on=walking;g.walk?.(walking);}}
     }
