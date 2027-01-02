@@ -2,6 +2,14 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2027-01-01 (night) - Claude (Opus 5.6): the second batch of Mixamo motions, ON in Hoist (`moreMotions`)
+- **The owner, 6:16 pm:** go. 31 files, 20 new motions (the rest were repeats, or wait for the big raider).
+- **New:** assets/films/motions/<name>_2.glb for every body, tools/open/moreMotions.mjs. Two hand poses (hold, point). The tool makes both files of a body by itself now (docs/MOTIONS.md "The second batch").
+- **Shared files touched:** js/town/ (bodies, poses, seating, errands, react, town), js/packs/people.js (a skirt turns with a dancer's hips and follows a back kick), js/packs/motions.js, js/quests/world.js (one line: `wants`), js/data/town/hoist.js (bar stools look into the room, Patty a step back, a place to lean).
+- **Checked by script:** every seat at 10 and 20 o'clock, built too late 0, ad blockers good, no errors; talking, turning, laughing, waving, drinking, the bar, the dance by eye. **Not checked:** a person, real FPS.
+- **Score, Claude's own:** 8.8. **Weak:** docs/POLISH_LIST.md "Motions of the townspeople".
+- **Next, in a chat of its own: the big raider (Hauler).** Re-rig in Blender (his back is one bone), three Mutant motions, Walking = he carries somebody, Being Carried = Tess. He needs to attach those five .fbx files. The bending down to lift her is ours to make. The owner sees it before it replaces the rope.
+
 ## 2027-01-01 (8 pm) - Claude (Opus 5.6): the recorded motions on the people outside Hoist (`townMotions`, ON)
 - **The owner, 3:31 pm:** go for the plan; this part waited for the motions chat.
 - **Done:** Bev, Curt and Gus on Halfstorm, the five helpers on the gate (pairs take turns talking), Hank sits on a crate in his cell and gets up when Nolan is 6.5 m away. One can talk to him once he stands.
@@ -260,25 +268,4 @@
 - **Every chat: no test links to Redmoon without the owner's word for it.** Test with the lock closed: copy the repo, in js/lock.js `LOCKED = false` and `home = false`.
 - **Checked by script, lock closed:** six kinds of links, the whole practice talk, sounds counted, no errors.
 - **Next:** he likes Wet Brush best so far. Waits for his final pick and the sound (entry below).
-
-## 2026-12-31 (near midnight) - Claude (Opus 5.6): the opening film is in the demo, ON since Jan 1, 12:31 am, his yes (`openingFilm`)
-- **His job:** "Put the opening video in the game", the version with music. `?evershore&new=openingFilm`, New Hero.
-- **New:** js/evershore/openingFilm.js (player: streams, hold Space or X to skip, Esc, P or the menu button pauses), OPENING_FILM in js/data/evershore.js, assets/video/opening.mp4 (25 MB, made smaller from `originals`, cutscenes/opening-painted/evershore-painted-opening-music.mp4: x264, crf 24.5, maxrate 3600k, faststart). Hooked into `newOne` in js/menus.js. The hero is saved after the film.
-- **Checked by script** (tools/evershore/openingFilm.mjs): plays, pause, mashing skips nothing, skip by key and controller, whole film, file missing, Continue has no film, switch off as before. **Not checked:** loudness by ear, a slow line, a real controller.
-- **Rough:** the island's loading screen comes between the film's black and the island. Nolan opening his eyes isn't built.
-- **Open:** the full game still begins in the old town with the class cards, there the film makes no sense yet, ask him. The separate demo copy brings the film by itself (`FILM` in copy.mjs). Scripts on tools/speed/harness.mjs skip it (`tfNoOpeningFilm`).
-
-## 2026-12-31 (11:55 pm) - Claude (Opus 5.6): talking without a box, three versions, off (`newTalk`), the owner picks
-- **His job:** no box, no mumble, big words at the bottom, the name in gold, answers on the right. `&new=newTalk&talkLook=sun`, `brush` or `beam`.
-- **New:** js/talk/window.js (same `createTalk` as js/quests/talk.js, which hands over when the switch is on), light.js, soft.js (three sounds made in code), level.js (the Voices slider's number, out of mumble.js), js/data/talkLook.js, css/talk.css, three free typefaces.
-- **With the switch on:** `speak()` mumbles nowhere, it makes one soft sound. One press = one sound. A recording plays alone. Menu sounds stay out (`quiet` in js/data/controller.js). `&at=` works on Redmoon too.
-- **Checked by script:** tools/talk/check.mjs (3 rows at most, size, faces free) and hands.mjs (keyboard, mouse, make-believe controller, every sound counted); the old window with the switch off. **Not checked:** his ears, a real controller, real FPS, talks on the boat, in the cell, in the opening.
-- **When he picks:** on in the game and the demo (ASKED), everywhere people talk (js/bellwake/dialogue.js, classMaster, shops, battles, opening, favors, demo finds), delete the other two with their typefaces, the old window, mumble.js and what only it used. Then ONE_WORLD "Talking to someone". Tests that look for `.qAnswer` or `.qLine` need the new names.
-
-## 2026-12-31 (late night) - Claude (Opus 5.6): photo mode, step 2, enemy attacks, live
-- **New, only with `?photo`:** click an enemy or boss, the camera locks on him, a box lists his real attacks plus roar, entrance, walk, death. Repeat, slow, freeze, a step on and back, a spot to aim at, nothing takes damage. The Keep has its enemies and bosses there now. docs/PHOTO.md.
-- **Shared files touched:** start.js, combat.js, enemyUpdate.js, bossScene.js, valeGiants.js, captainDress.js, combatFx.js, duskGate.js, seat.js. Each only asks for photo mode, or moved code without changing it.
-- **Checked by script:** every move of everybody in Halfstorm, the Keep and the Dandledown, pictures without signs, F9 in normal play, a normal fight with Brasscap and Mistralune. New tool: tools/photo/acts.mjs. **Not checked:** a person, real FPS, sounds by ear, tools/speed/adblock.mjs (missing package).
-- **Broken or rough:** sounds don't slow down in slow motion, another enemy can stand in front of the camera.
-- **Next:** his test (docs/TEST_LINKS.md, top).
 

@@ -5,6 +5,15 @@ The owner, Dec 23, 12:47 pm: he will ask for all links later. Don't send links i
 The live game asks for the password first.
 
 
+## The second batch of Mixamo motions (Jan 1, 2027, night), newest
+docs/MOTIONS.md "The second batch". Switch `moreMotions`, on. Before: add `&old=moreMotions`.
+| What | Link | Questions | Claude's score | His answer |
+|---|---|---|---|---|
+| **The tavern in the evening** | https://mordis524-ctrl.github.io/tidefall/?play&zone=hoist&lvl=6&new=evershore&noarrival&at=hoist.welcome:keep&spot=tavern&hour=19.5&fps | 1. Patty behind the bar: does it look like work? 2. Wendell and Doreen with their mugs? 3. Nora's dance? 4. FPS? | 8.8 | |
+| **The market by day** | https://mordis524-ctrl.github.io/tidefall/?play&zone=hoist&lvl=6&new=evershore&noarrival&at=hoist.welcome:keep&spot=tavern&hour=10&fps | 5. When you talk to somebody, does he turn to you naturally? 6. Do they still all make the same gesture? | 9 | |
+| **Cal leans on the tavern's front wall** (6 pm to 8 pm) | https://mordis524-ctrl.github.io/tidefall/?play&zone=hoist&lvl=6&new=evershore&noarrival&at=hoist.welcome:keep&spot=tavern&hour=18.3&fps | 7. Does he look relaxed there? | 9 | |
+| **Every motion alone, a button for each** | https://mordis524-ctrl.github.io/tidefall/motions-test.html?body=townsman | 8. Any one you don't want used? | 8 to 9 | |
+
 ## The crab fight, no more shaking (Jan 1, 2027, 6:50 pm), newest
 docs/ROCKCRAB.md "After his second playtest".
 | What | Link | Questions | Claude's score | His answer |
