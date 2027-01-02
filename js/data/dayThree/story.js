@@ -19,8 +19,10 @@ export const LINES = {
     L('wendell', 's7_wendell_1', 'Well, hey there! I saw your fire from way out on the water. I’ve been fishing all day and haven’t caught a thing, so I figured I’d come see who was over here.'),
     L('wendell', 's7_wendell_2', 'Boy, that storm got you good. There’s some bread in the basket, so help yourself. I live over on Halfstorm, and you’re welcome to ride along.'),
     L('hero', 's7_nolan_4', 'We’d really appreciate that. Is there room for both of us?', { mood: 'happy' }),
-    L('wendell', 's7_wendell_3', 'It’s gonna be a tight fit, so one of you is gonna have to sit on the bucket. Come on, climb in.')],
+    L('wendell', 's7_wendell_3', 'It’s gonna be a tight fit, so one of you is gonna have to sit on the bucket. Come on, climb in.', { left: 'minnow' })],          // left, right: who stands there from this line on, only with `bigTalk`
 };
+// BIG PEOPLE ON THE SCREEN (switch `bigTalk`, js/talk/stage/): which talks have it, who stands left and right in the beginning, where the small three stand with their backs to us [x, z, yaw], and the one picture: from [x, meters over the ground, z], at [x, height, z]
+export const BIG = { boat: { stage: { left: 'hero', right: 'wendell' }, stand: { hero: [11.3, 58.6, .10], minnow: [10.35, 58.3, .2], wendell: [9.0, 58.5, .40] }, from: [12.5, 2.6, 50.3], at: [10.95, 1.25, 60] } };
 export const VOICES = 'assets/audio/voices/threeDays/', PAUSE = .45;          // seconds between two parts of one speech
 
 // ---------- where ----------
@@ -50,7 +52,5 @@ export const BOARDS = [[-9.8, 3.1, 20, 1.5], [-10.4, .2, 100, 1.1], [-8.0, 2.6, 
   [5.6, 47.9, 30, 1.3], [7.1, 46.9, 110, 1.0], [12.9, 46.4, 70, 1.5], [14.0, 49.2, 150, .9], [3.2, 50.4, 60, 1.4]];
 // the hours (DAY in js/data/land/hoist/look.js)
 export const HOUR = { morning: { h: 7.6, bright: 1.04 }, beach: { h: 9.5, bright: 1.02 }, night: { h: 3.6, bright: 1.12 } };
-// necklace and glass: the piece of glass is .5 m long as it was sculpted
-export const GLASS = { size: .24, tint: '#bff4ff' };
 // on the pier of Halfstorm: where Minnow stands. Wendell has gone (scene 8 in the story document: he only drops them off and never leaves his boat; his lines aren't recorded yet)
 export const PIER = { minnow: { at: [28.2, 211.4], face: 2.6 } };

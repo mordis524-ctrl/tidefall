@@ -2,6 +2,29 @@
 
 **Read the newest 3 entries, not more.** Older: `grep -n -i "<topic>" docs/archive/HANDOFF.md | cut -c1-300`. A new entry goes on top, at most 1,500 characters.
 
+## 2027-01-01 (night) - Claude (Opus 5.6): the button harbor, a test page only
+- **The owner, 7:26 pm:** go for the plan (save ChatGPT's harbor kit, sail across the ship, rounder hull, dock without squares, full stall, moving crane, a page to walk on).
+- **New:** js/packs/buttonHarbor.js, stitchSea.js, buttonHarborPage.js, js/data/buttonHarbor.js, button-harbor-test.html, assets/models/packs/village/buttonharbor*, tools/atelier/packs/buttonharbor.py + .mjs, tools/open/buttonHarbor.mjs, docs/BUTTONHARBOR.md. Originals: branch `originals`, buttonisland/harbor/.
+- **Shared file touched:** js/packs/buttonCastle.js (`loadKit`, so another kit can use its paint). The castle's page checked again: as before. No file of the game touched.
+- **Checked by script:** pier, boardwalk, stalls, onto the ship, to the helmsman and back, five minutes of running without water or walls, the crane never jumps, no errors. **Not checked:** a person, real FPS, a controller.
+- **Score:** 9, the crane 8.5. **Weak:** no sounds, the camera can look through a sail, the page is heavy (up to 1.1 million triangles).
+- **Next:** his answers (docs/TEST_LINKS.md). Then the island itself: villagers, houses, forest, castle and harbor are ready.
+
+## 2027-01-01 (7:45 pm) - Claude (Opus 5.6): a test, big people on the screen while they talk (`bigTalk`, OFF, the owner picks)
+- **New:** js/talk/stage/ (index.js, bodies.js), js/data/talkStage.js. Only Wendell's arrival on day three: https://mordis524-ctrl.github.io/tidefall/?play&zone=homeIsland&lvl=1&evershore&new=dayThree,bigTalk&day3=night
+- **Shared files touched, a line or two each:** js/graphics/post.js (`over`), js/talk/window.js (`far`), css/talk.css, js/looks/face.js (`always`), js/packs/people.js (a mouth that follows a number), js/evershore/crabFight/kid.js (Minnow stands still when he does).
+- **Fixed:** Wendell's boat no longer spins before it lands, the glass in the sand has its necklace size with a small glint.
+- **Score:** 8.5, looked at picture after picture. Weak points, and what he wants later: docs/NORTHLAND.md "The talking test".
+- **Not checked:** a person, real FPS, lips against sound by ear.
+- **Next:** he picks. Yes = day one, day two and the rest of day three get it, one entry a scene. Then tell the board.
+
+## 2027-01-01 (late evening) - Claude (Opus 5.6): day one after the owner's playtest, ON (`threeDays`)
+- **The owner, 5:51 pm:** 23 notes; 6:09 pm: go, his fish, yes to Nolan's new line. **6:55 pm: how the talks look is paused until he picks (talking test chat).** That part was finished already, works, and stays as it is.
+- **New:** js/evershore/dayOne/grip.js, assets/models/blender/northland/dayfish.glb, tools/atelier/northland/day_fish.py, sound `blueAlarm`, three voice files. All points: docs/NORTHLAND.md "After his playtest".
+- **Shared files touched:** js/looks/longCloth.js (a log under the skirt, a fresh start after a cut), js/opening/trail.js (`clear`), js/audio.js, js/data/sounds.js. valeBodies.js is the crab fight chat's version.
+- **Checked by script:** the whole day on the merged game, closing and opening five times, every line word for word; new: she never turns while she lies or sits, no head bent too far; the crab's jerks 24 before, 0 now; nothing built late. By eye: every scene from close up. **Not checked:** a person, a controller (right stick on the look screen), real FPS, sounds and the new line by ear, the ad blocker list (can't be fetched here).
+- **Next:** his pick. Nothing new on the island before it.
+
 ## 2027-01-01 (6:50 pm) - Claude (Opus 5.6): the crab fight after his second playtest, and no more shaking animals in any land
 - **The owner, 6:17 pm:** go for all three: one butterfly, no shaking bodies, no "Fight him again".
 - **Whole game, ON, no switch:** bodies with clips of their own (js/land/foes/valeBodies.js) had a wrong clock, legs that were swung twice, and a tremble before a blow. All three gone. The wrong clock also sat in Meadowback, Tiptoe, Downspout, Stack and Blowball (`b.beats()` in js/dungeons/checkBodies.js).
@@ -252,36 +275,3 @@
 - **Broken or rough:** sounds don't slow down in slow motion, another enemy can stand in front of the camera.
 - **Next:** his test (docs/TEST_LINKS.md, top).
 
-## 2026-12-31 (10 pm) - Claude (Opus 5.6): three new treasure chests, on main, OFF (`newChests`)
-- **New:** ChatGPT's Traveler, Sunken and Grand chest, cleaned up. Traveler = hidden chests of Halfstorm and Hoist, Sunken = the Keep's secrets and behind the waterfall, Grand = only the thief leader's. Untouched originals: branch `originals`, chests/.
-- **Cleaned:** the Grand's inner corners, new seaweed, coral and barnacles on the Sunken, a light that fades up the inside, calmer wood, a soft shade on the ground. 1.4 MB each became 150 to 217 KB, one shared picture (51 KB). 6,454 / 9,476 / 9,796 triangles.
-- **Where:** js/fx/sculptChest.js, js/fx/lootChest.js (`kind`), js/data/chest.js. New lands: `kind` in their chest list. With the switch on, Halfstorm's outdoor chests are solid.
-- **Checked by script and by eye:** all three shut and open, a real hidden chest gives its loot once, behind the waterfall, the thieves' camp, built late 0 on Halfstorm and in the Keep, no errors. Switch off: as before.
-- **Not checked:** a person, a controller, real FPS, the Keep's three rooms from close up, co-op.
-- **Next:** his test (docs/TEST_LINKS.md, top). On his yes: `newChests: true` in js/data/newLooks.js, that covers the demo too.
-
-## 2026-12-31 (10:25 pm) - Claude (Opus 5.6): Glassmaw's crystals are clear now, his teeth are free, test page only
-- **The owner, 9:57 pm:** one tooth hung on both jaws and stretched; he wanted the old body's see-through crystals with the treasures stuck inside. Go at 10 pm.
-- **Teeth:** Meshy had melted two big teeth (and some skin behind them) to both jaws. Cut apart along the creases.
-- **Crystals:** same shapes, real see-through shells now. Sword, wheel and two crowns are whole things in the middle of the glass, a glowing bed below.
-- **New:** js/boss/glassmaw/glass.js (`clearGlass`, works on any standard material). Whoever puts him in the game must use it, tools/atelier/glassmaw2/README.md says how.
-- **Checked by script and by eye:** every button, no errors, no stretched triangle left at the front teeth, roar, bite, slam and death. **Not checked:** real FPS, movement at full speed.
-- **Weak:** from his right side a small crystal hides half the wheel; ground crystals of the slam still plain (8).
-- **The owner, 10:24 pm: "perfect and locked in", 100% in the game, a boss of the fire island, not its end boss.** The island isn't built yet.
-- **Next, after his go:** his fight on a test arena (times and sizes: tools/atelier/glassmaw2/README.md), then his place when the island is built.
-
-## 2026-12-31 (9:50 pm) - Claude (Opus 5.6): Glassmaw has his Meshy body, all nine moves, on the test page only
-- **The owner's go, 9:26 pm.** His Meshy model (992,108 triangles) is saved on branch `originals`, bosses/glassmaw/meshy/, with the finished .blend and working files beside it.
-- **New:** assets/models/blender/bosses/glassmaw2.glb (36,117 triangles, 3.8 MB, 40 bones), tools/atelier/glassmaw2/ (README.md: how to change a move, and what a fight needs). Dark rock, glowing belly, mouth and cracks, crystals lit from inside, sword, wheel and crown on both sides.
-- **Changed:** js/boss/glassmaw/testPage.js shows new body, old body or both. His fire is set by code there (dark while he hides, flares in the slam, out when he dies).
-- **Nothing in the game loads him.** No place, no story, no fight.
-- **Checked by script and by eye:** every button, both bodies, no errors; stills of all nine moves; planted feet don't slide in the walk. **Not checked:** how the moves feel at full speed, real FPS, the game's own toon paint and light.
-- **Weak:** the crystals that come out of the ground in the slam are plain (8). One front foot slides a little in the tail swipe.
-- **Next:** his look (docs/TEST_LINKS.md, top). Main boss or mini boss of the fire island is his call.
-
-## 2026-12-31 (9:15 pm) - Claude: the screen is clean in every boss scene, live in the game and the demo
-- **The owner, 8:37 pm:** the golden circles of the abilities stayed on the screen in a boss's death scene.
-- **Cause:** the "ready" ring said `visibility:visible`, which shows it even on a hidden button. It is `inherit` now (css/readyRing.css), so every scene that hides the buttons hides the rings. **Also found:** Nell's whole panel stayed in the same scenes, and "Memory found" could. Both hide now (css/nellCall.css, css/memories.css), her panel also at the demo's thank-you, in films and on lookouts.
-- **For new signs on the fight screen:** never write `visibility:visible`, and add them to the list in css/bossScene.css.
-- **Checked by script:** new tools/screens/sceneClean.mjs, the Captain and the Tollkeeper, coming and dying, everything back after the Captain, no errors. **Not checked:** other bosses one by one (same rule), a real co-op game.
-- **Next:** his look at it (docs/TEST_LINKS.md, top).

@@ -2,6 +2,40 @@
 
 Search this file, never read it whole. Newest on top.
 
+## 2026-12-31 (10 pm) - Claude (Opus 5.6): three new treasure chests, on main, OFF (`newChests`)
+- **New:** ChatGPT's Traveler, Sunken and Grand chest, cleaned up. Traveler = hidden chests of Halfstorm and Hoist, Sunken = the Keep's secrets and behind the waterfall, Grand = only the thief leader's. Untouched originals: branch `originals`, chests/.
+- **Cleaned:** the Grand's inner corners, new seaweed, coral and barnacles on the Sunken, a light that fades up the inside, calmer wood, a soft shade on the ground. 1.4 MB each became 150 to 217 KB, one shared picture (51 KB). 6,454 / 9,476 / 9,796 triangles.
+- **Where:** js/fx/sculptChest.js, js/fx/lootChest.js (`kind`), js/data/chest.js. New lands: `kind` in their chest list. With the switch on, Halfstorm's outdoor chests are solid.
+- **Checked by script and by eye:** all three shut and open, a real hidden chest gives its loot once, behind the waterfall, the thieves' camp, built late 0 on Halfstorm and in the Keep, no errors. Switch off: as before.
+- **Not checked:** a person, a controller, real FPS, the Keep's three rooms from close up, co-op.
+- **Next:** his test (docs/TEST_LINKS.md, top). On his yes: `newChests: true` in js/data/newLooks.js, that covers the demo too.
+
+## 2026-12-31 (10:25 pm) - Claude (Opus 5.6): Glassmaw's crystals are clear now, his teeth are free, test page only
+- **The owner, 9:57 pm:** one tooth hung on both jaws and stretched; he wanted the old body's see-through crystals with the treasures stuck inside. Go at 10 pm.
+- **Teeth:** Meshy had melted two big teeth (and some skin behind them) to both jaws. Cut apart along the creases.
+- **Crystals:** same shapes, real see-through shells now. Sword, wheel and two crowns are whole things in the middle of the glass, a glowing bed below.
+- **New:** js/boss/glassmaw/glass.js (`clearGlass`, works on any standard material). Whoever puts him in the game must use it, tools/atelier/glassmaw2/README.md says how.
+- **Checked by script and by eye:** every button, no errors, no stretched triangle left at the front teeth, roar, bite, slam and death. **Not checked:** real FPS, movement at full speed.
+- **Weak:** from his right side a small crystal hides half the wheel; ground crystals of the slam still plain (8).
+- **The owner, 10:24 pm: "perfect and locked in", 100% in the game, a boss of the fire island, not its end boss.** The island isn't built yet.
+- **Next, after his go:** his fight on a test arena (times and sizes: tools/atelier/glassmaw2/README.md), then his place when the island is built.
+
+## 2026-12-31 (9:50 pm) - Claude (Opus 5.6): Glassmaw has his Meshy body, all nine moves, on the test page only
+- **The owner's go, 9:26 pm.** His Meshy model (992,108 triangles) is saved on branch `originals`, bosses/glassmaw/meshy/, with the finished .blend and working files beside it.
+- **New:** assets/models/blender/bosses/glassmaw2.glb (36,117 triangles, 3.8 MB, 40 bones), tools/atelier/glassmaw2/ (README.md: how to change a move, and what a fight needs). Dark rock, glowing belly, mouth and cracks, crystals lit from inside, sword, wheel and crown on both sides.
+- **Changed:** js/boss/glassmaw/testPage.js shows new body, old body or both. His fire is set by code there (dark while he hides, flares in the slam, out when he dies).
+- **Nothing in the game loads him.** No place, no story, no fight.
+- **Checked by script and by eye:** every button, both bodies, no errors; stills of all nine moves; planted feet don't slide in the walk. **Not checked:** how the moves feel at full speed, real FPS, the game's own toon paint and light.
+- **Weak:** the crystals that come out of the ground in the slam are plain (8). One front foot slides a little in the tail swipe.
+- **Next:** his look (docs/TEST_LINKS.md, top). Main boss or mini boss of the fire island is his call.
+
+## 2026-12-31 (9:15 pm) - Claude: the screen is clean in every boss scene, live in the game and the demo
+- **The owner, 8:37 pm:** the golden circles of the abilities stayed on the screen in a boss's death scene.
+- **Cause:** the "ready" ring said `visibility:visible`, which shows it even on a hidden button. It is `inherit` now (css/readyRing.css), so every scene that hides the buttons hides the rings. **Also found:** Nell's whole panel stayed in the same scenes, and "Memory found" could. Both hide now (css/nellCall.css, css/memories.css), her panel also at the demo's thank-you, in films and on lookouts.
+- **For new signs on the fight screen:** never write `visibility:visible`, and add them to the list in css/bossScene.css.
+- **Checked by script:** new tools/screens/sceneClean.mjs, the Captain and the Tollkeeper, coming and dying, everything back after the Captain, no errors. **Not checked:** other bosses one by one (same rule), a real co-op game.
+- **Next:** his look at it (docs/TEST_LINKS.md, top).
+
 ## 2026-12-31 (9 pm) - Claude (Opus 5.6): no stones in the game for now (`noStones`, ON everywhere)
 - **The owner, 8:21 pm:** no Tidestones and no stonewords, "at least not yet", they make him too strong. Souls are the main thing. docs/NO_STONES.md, with his idea to equip souls instead.
 - **Out:** drops, shops, effects, tab, sockets, Stonecutter, stones column. All code and what a hero owns stay. New places call `dropStone`, never `giveStone`.

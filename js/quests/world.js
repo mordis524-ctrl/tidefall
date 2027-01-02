@@ -96,7 +96,7 @@ export function createQuests(o){
   // Somebody who walks along is always near the mouse: a click there means the ground, unless they have a story to tell.
   const comes=id=>Object.keys(hero.quests).some(k=>{const q=book.quests.get(k),s=q&&stepOf(q,record(hero,k));return s?.with===id;});
   // Someone who comes along with him on this step.
-  function follows(p){
+  function follows(p){if(p.waits)return false;                                // THREEDAYS: she doesn't come along before the picture is black (js/evershore/dayOne/)
     for(const id in hero.quests){const q=book.quests.get(id),s=q&&stepOf(q,record(hero,id));if(s?.with!==p.id)continue;
       return !Array.isArray(s.at)||Math.hypot(player.position.x-s.at[0],player.position.z-s.at[1])>7;}
     return false;

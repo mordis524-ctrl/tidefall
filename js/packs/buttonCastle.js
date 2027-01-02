@@ -11,7 +11,9 @@ import { CASTLE, CASTLE_KIT as KIT, DYE, DYES, GLOW, KING, KNOBS, OWN } from '..
 // ---- the kit, loaded once ---------------------------------------------------------------------------------------------
 let kit = null; const ROWS = 64;
 async function pixels(url) { const b = await createImageBitmap(await (await fetch(url)).blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }), c = new OffscreenCanvas(b.width, b.height), x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(b, 0, 0); return x.getImageData(0, 0, b.width, b.height); }
-async function load() {
+// Another kit of the same make (the harbor) brings its own book: { KIT, DYE, DYES, OWN, GROW, WAVE, name }
+export async function loadKit(book) {
+  const { KIT, DYES } = book;
   const [g, paint, lean] = await Promise.all([new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(KIT.folder + '.glb'), pixels(KIT.folder + '_paint.webp'), pixels(KIT.folder + '_lean.webp')]); let mesh; g.scene.traverse(o => { if (o.isMesh) mesh = o; });
   const { near, far, kit: K } = { ...mesh.parent?.userData, ...mesh.userData }, A = mesh.geometry.attributes, index = mesh.geometry.index.array, cut = R => Object.fromEntries(Object.entries(R).map(([name, [from, n]]) => {
     const to = new Map(), I = new Uint16Array(n), fit = K.fit[name]; for (let i = 0; i < n; i++) { const v = index[from + i]; let k = to.get(v); if (k === undefined) to.set(v, k = to.size); I[i] = k; } const m = to.size, P = new Float32Array(m * 3), N = new Int8Array(m * 4), U = new Float32Array(m * 2), Q = new Uint8Array(m * 4);
@@ -21,11 +23,11 @@ async function load() {
   const pics = new T.DataArrayTexture(D, w, w, layers); pics.wrapS = pics.wrapT = T.RepeatWrapping; pics.magFilter = T.LinearFilter; pics.minFilter = T.LinearMipmapLinearFilter; pics.generateMipmaps = true; pics.anisotropy = 4; pics.needsUpdate = true;
   const names = [...new Set([...K.dyes, ...Object.keys(DYES)])], dyed = new Uint8Array(names.length * ROWS * 4), table = new T.DataTexture(dyed, names.length, ROWS); table.needsUpdate = true;          // every mix of colors is a row
   const k = { near: cut(near), far: cut(far), K, pics, names, dyed, table, rows: new Map(), time: { value: 0 }, night: { value: 0 } }, bit = p => ({ I: p.I, P: p.P, U: p.U, N: Float32Array.from({ length: p.P.length }, (_, i) => p.N[Math.floor(i / 3) * 4 + i % 3] / 127), Q: Uint8Array.from({ length: p.P.length }, (_, i) => p.Q[Math.floor(i / 3) * 4 + i % 3]) });
-  const bits = { tooth: bit(k.far.doorTooth), slider: bit(k.near.doorSlider), tab: bit(k.near.tab) }; k.king = { near: doorShape(bits, true, KING), far: doorShape(bits, false, KING) }; k.paint = paintOf(k); k.shadow = shadowOf(k); return k;
+  k.book = book; k.paint = paintOf(k); k.shadow = shadowOf(k); if (!k.far.doorTooth) return k; const bits = { tooth: bit(k.far.doorTooth), slider: bit(k.near.doorSlider), tab: bit(k.near.tab) }; k.king = { near: doorShape(bits, true, KING), far: doorShape(bits, false, KING) }; return k;
 }
-export const castleKit = () => kit ||= load();
+export const castleKit = () => kit ||= loadKit({ KIT, DYE, DYES, OWN, GROW, WAVE, name: 'buttonCastle' });
 const col = new T.Color(), rgb = {}, DEEP = [.17, .06, .20], PALE = [1, .95, .84];          // darker goes toward plum, lighter toward cream, so no color turns loud
-export function rowOf(k, colors = {}) {          // -> which row of the table these colors are
+export function rowOf(k, colors = {}) { const { DYE, DYES, OWN } = k.book;          // -> which row of the table these colors are
   const key = JSON.stringify(colors); if (k.rows.has(key)) return k.rows.get(key); const row = k.rows.size; if (row >= ROWS) { console.warn('buttonCastle: more than', ROWS, 'mixes of colors'); return 0; } k.rows.set(key, row);
   k.names.forEach((n, i) => { const [role, by = 0] = [].concat(DYES[n] || '#ff00ff'), own = colors[role] || OWN[role] || role; col.set(own[0] === '#' ? own : DYE[own]).getRGB(rgb, T.SRGBColorSpace); const to = by < 0 ? DEEP : PALE, f = Math.abs(by) * 2, o = (row * k.names.length + i) * 4; k.dyed[o] = (rgb.r + (to[0] - rgb.r) * f) * 255; k.dyed[o + 1] = (rgb.g + (to[1] - rgb.g) * f) * 255; k.dyed[o + 2] = (rgb.b + (to[2] - rgb.b) * f) * 255; k.dyed[o + 3] = 255; });
   k.table.needsUpdate = true; return row;
@@ -34,7 +36,7 @@ export function rowOf(k, colors = {}) {          // -> which row of the table th
 const [FROM, LONG] = KIT.wound, GROW = `if (look.y != 0.) transformed.y += look.y * clamp((transformed.y - ${FROM.toFixed(2)}) / ${LONG.toFixed(2)}, 0., 1.);
   if (cloth.w > .5) { float u = cloth.w / 255., a = u * 6.5 - kitTime * 4.2 + look.z; transformed.z += (sin(a) * .62 + .18 * sin(a * 2.3 + look.z)) * pow(u, .85); transformed.y += .16 * u * sin(a * .8 + 1.) - .55 * u * u; transformed.x -= .5 * u * u; }`;
 const WAVE = 'if (cloth.w > .5) { float u = cloth.w / 255., a = u * 6.5 - kitTime * 4.2 + look.z, side = sign(objectNormal.z); objectNormal = normalize(vec3(-(cos(a) * .62 + .41 * cos(a * 2.3 + look.z)) * pow(u, .85) * 1.05 * side, 0., side)); }';
-function paintOf(k) {
+function paintOf(k) { const { GROW, WAVE, name } = k.book;
   const white = new T.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); white.needsUpdate = true; const m = new T.MeshToonMaterial({ map: white, normalMap: white, side: T.DoubleSide }), glow = new T.Color(GLOW);
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, { kitPics: { value: k.pics }, kitDyes: { value: k.table }, kitTime: k.time, kitNight: k.night, kitGlow: { value: glow } });
@@ -51,9 +53,9 @@ function paintOf(k) {
         if (vLayer > 3.5) { float hi = dot(normal, normalize(directionalLights[0].direction + normalize(vViewPosition))), brass = step(4.5, vLayer) * step(vLayer, 5.5); totalEmissiveRadiance += directionalLights[0].color * mix(vec3(.10), vTint * .55, brass) * (smoothstep(.86, 1., hi) * .5 + smoothstep(.975, .99, hi)) * vKitAo; }
         #endif`);
   };
-  m.customProgramCacheKey = () => 'buttonCastle'; castPaint(m, 'buttonCastle'); m.emissive.setScalar(.14); m.name = 'buttonCastle'; return m;
+  m.customProgramCacheKey = () => name; castPaint(m, name); m.emissive.setScalar(.14); m.name = name; return m;
 }
-function shadowOf(k) { const m = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, side: T.DoubleSide }); m.onBeforeCompile = s => { s.uniforms.kitTime = k.time; s.vertexShader = 'attribute vec4 cloth; attribute vec3 look; uniform float kitTime;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n' + GROW); }; m.customProgramCacheKey = () => 'buttonCastleShadow'; return m; }          // higher towers and waving flags throw the right shadow
+function shadowOf(k) { const { GROW, name } = k.book, m = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, side: T.DoubleSide }); m.onBeforeCompile = s => { s.uniforms.kitTime = k.time; s.vertexShader = 'attribute vec4 cloth; attribute vec3 look; uniform float kitTime;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n' + GROW); }; m.customProgramCacheKey = () => name + 'Shadow'; return m; }          // higher towers and waving flags throw the right shadow
 export function shapeOf({ I, P, N, U, Q }, looks) { const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setAttribute('normal', new T.BufferAttribute(N, 4, true)); g.setAttribute('uv', new T.BufferAttribute(U, 2)); g.setAttribute('cloth', new T.BufferAttribute(Q, 4)); g.setIndex(new T.BufferAttribute(I, 1)); g.setAttribute('look', looks); return g; }
 export const single = (k, shape, row = 0, name = '') => { const m = new T.InstancedMesh(shapeOf(shape, new T.InstancedBufferAttribute(new Float32Array([row, 0, 0]), 3)), k.paint, 1); m.setMatrixAt(0, new T.Matrix4()); m.frustumCulled = false; m.castShadow = m.receiveShadow = true; m.customDepthMaterial = k.shadow; m.name = name; return m; };          // one thing by itself in the same paint
 
@@ -91,8 +93,8 @@ function kingDoor(k, root, sound) {
 
 // ---- pieces, as many as one likes -------------------------------------------------------------------------------------------
 const M = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler(), v = new T.Vector3(), one = new T.Vector3(), cone = new T.Frustum(), ball = new T.Sphere();
-export async function createButtonPieces({ scene, things, at = [0, 0], y = 0, face = 0 }) {
-  const k = await castleKit(), root = new T.Group(), lots = new Map(); root.name = 'buttonCastle'; root.position.set(at[0], y, at[1]); root.rotation.y = face; scene.add(root); root.updateMatrixWorld(true);
+export async function createButtonPieces({ scene, things, at = [0, 0], y = 0, face = 0, from = castleKit() }) {
+  const k = await from, { KIT } = k.book, root = new T.Group(), lots = new Map(); root.name = 'buttonCastle'; root.position.set(at[0], y, at[1]); root.rotation.y = face; scene.add(root); root.updateMatrixWorld(true);
   for (const p of things) { const s = p.size || 1, B = k.K.boxes[p.piece], grow = p.high ? p.high - KIT.wound[2] : 0; e.set(p.tilt?.[0] || 0, p.face || 0, p.tilt?.[1] || 0, 'YXZ'); M.compose(v.set(p.at[0], p.y || 0, p.at[1]), q.setFromEuler(e), one.set(s * (p.wide || 1), s, s)); const mid = v.set(0, (B[0][1] + B[1][1] + grow) / 2, 0).applyMatrix4(M).applyMatrix4(root.matrixWorld), r = Math.hypot(...[0, 1, 2].map(c => (B[1][c] - B[0][c] + (c === 1 ? grow : 0)) / 2)) * s * (p.wide || 1); (lots.get(p.piece) || lots.set(p.piece, []).get(p.piece)).push({ m: M.clone(), row: rowOf(k, p.colors), grow, phase: p.phase || 0, hall: p.hall, x: mid.x, y: mid.y, z: mid.z, r, near: KIT.near[p.piece], far: undefined }); }
   const meshes = []; for (const [piece, all] of lots) for (const light of [false, true]) { const looks = new T.InstancedBufferAttribute(new Float32Array(all.length * 3), 3), mesh = new T.InstancedMesh(shapeOf((light ? k.far : k.near)[piece], looks), k.paint, all.length); mesh.count = 0; mesh.frustumCulled = false; mesh.castShadow = !KIT.still.includes(piece) && piece !== 'nook'; mesh.receiveShadow = true; mesh.customDepthMaterial = k.shadow; mesh.name = piece + (light ? 'Light' : ''); root.add(mesh); meshes.push({ mesh, looks, all, light }); }
   const was = new T.Matrix4(); let t = 0, hall = true; was.elements[0] = 9;

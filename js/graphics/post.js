@@ -127,7 +127,7 @@ export function gamePost(renderer,scene,camera,look) {
   }
   // closeUp (OPENING): the soft contact shade is measured for the high play camera; up close it draws ghost edges, so it rests
   // SPEED: on Low the glow is off, and its seven effects were built when somebody chose High in the middle of play. warm(true) = one picture with the glow working for nothing, behind the loading screen (js/game/warmFight.js)
-  const out={closeUp:false,warm(on){if(!high)bloom.enabled=on;},outside(v){composer.insertPass(v.pass,1);out.veil=v;},veil:null/* HOUSES: what is not in the house he is in (js/house/dark.js) */,setSize:resize,
+  const out={closeUp:false,warm(on){if(!high)bloom.enabled=on;},outside(v){composer.insertPass(v.pass,1);out.veil=v;},over:null/* BIGTALK: what is drawn over the finished picture (js/talk/stage/index.js) */,veil:null/* HOUSES: what is not in the house he is in (js/house/dark.js) */,setSize:resize,
     // PHOTO (js/photo/shoot.js): draws into w x h dots, whatever the window and the sharpness say. big = how many times more dots that is than the screen's picture: the glow and the contact shade grow with it.
     // picture(0) = back to the window
     picture(w,h,big=1){if(!w){if(grade)grade.uniforms.wide.value=1;resize();return;}composer.setPixelRatio(1);composer.setSize(w,h);bloom.setSize(Math.round(w/big),Math.round(h/big));
@@ -140,7 +140,7 @@ export function gamePost(renderer,scene,camera,look) {
     }
     const shadow=renderer.shadowMap.type;
     if(look) renderer.shadowMap.type=T.PCFShadowMap;
-    try { out.veil?.before();composer.render(); } finally { out.veil?.after();renderer.shadowMap.type=shadow; }
+    try { out.veil?.before();composer.render();out.over?.(); } finally { out.veil?.after();renderer.shadowMap.type=shadow; }
   }};
   return out;
 }

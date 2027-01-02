@@ -15,7 +15,7 @@ const N = {
   thief: 'That crab took your fish! Go get it back.',
 };
 export const BUTTONS = { top: 'Look at the beach', sword: 'Take the sword', fish: 'Pull it in' };
-export const LOOKS = { title: 'Your look', hair: 'Hair', done: 'That’s me' };          // the words of the color window (barrel.js), the zones are named in js/data/dyes.js
+export const LOOKS = { title: 'Your look', hair: 'Hair', done: 'That’s me', turn: 'Drag to turn him around' };          // the words of the color window (barrel.js), the zones are named in js/data/dyes.js
 // the signs of the first fight (signs.js). when = what the crab does, key = the button
 export const SIGNS = [{ when: 'lift', key: 'dodge', text: 'Its claw is up. Get out of the way!' }, { when: 'stuck', key: 'light', text: 'Its claw is stuck. Hit it!' }, { when: 'walk', key: 'dodge', text: 'Dodge when it lifts its claw' }];
 
@@ -23,9 +23,10 @@ export const SIGNS = [{ when: 'lift', key: 'dodge', text: 'Its claw is up. Get o
 export const AT = {
   bed: [0, -11.1], up: [.2, -9.2],                          // in his room: where his head lies, where he stands when he is up
   barrel: [3.15, -4.55], wash: [3.55, -3.35],               // the barrel, and where he stands to use it
+  look: { at: [4.6, -1.2], face: .35, from: [5.45, 1.18, 1.25], aim: [5.28, .90, -1.2] },          // his look: where he stands, where the camera stands and looks. The window is on the right
   top: [2.95, -9.4], over: 10,                              // up at the lamp. over = so many meters above the tower's foot
   her: [11, 55.4], herFace: .28,                           // where the sea left her
-  kneel: [12.35, 54.6],                                      // where he kneels beside her
+  kneel: [9.62, 55.75],                                      // where he kneels beside her
   hide: [-3.6, 52.4],                                       // behind the wreck while he fights
   wreck: { at: [.6, 55.6], yaw: 1.18, sunk: .10 }, sword: [5.3, 52.7],
   crab: { sea: [16.8, 70.5], sand: [14.6, 60.2] },
@@ -34,6 +35,7 @@ export const AT = {
   run: [[16.5, 51.6], [9, 47.6], [0, 46.6], [-9, 47.4], [-16.5, 49.6], [-20.5, 53.0]],          // the way the thief takes along the beach. It stops at the last one
   stare: { her: [-16.4, 48.6], him: [-18.9, 51.0], line: [-34, -7], n: 17 },          // who stands where when it stops; the others stand along the water from x to x
   fire: [-8.8, -1.6], hers: [-7.20, .51, 1.20], his: [-6.26, -.79, .66], stands: [-4.7, -1.15], lies: [-6.0, .82, .94], sleeps: [-4.7, -2.0, 2.3],          // the cook spot, and beside it: her seat, his seat (third number = where they look), where he stands, where she sleeps, where he sleeps
+  goes: { him: [-4.4, -.6], her: [-5.6, .5] }, stick: [-7.75, -1.05],          // where the two stand when they are about to go fishing; where her half of the fish stands by the fire
   door: [-.6, -2.6], morning: [-6.4, 1.6],
 };
 // loose boards on the sand, more and more toward the wreck: how many, and what stays free (x, z, meters)
@@ -77,20 +79,21 @@ const M = (text, v, more) => ({ who: 'minnow', text, v, ...more }), H = (text, v
 export const SCENES = [
   // scene 2
   { id: 'd1.up', lines: [H('Okay, okay, I’m up.', ['s2_nolan_1'])] },
-  { id: 'd1.wood', lines: [H('All right, Blue, let’s see if any good wood washed up last night.', ['s2_nolan_2'])] },
+  { id: 'd1.wood', lines: [H('All right, Blue, let’s see if any good wood washed up last night. Come on, let’s go up top and take a look.', ['s2_nolan_2', 's2_nolan_5'])] },
   { id: 'd1.look', lines: [
     H('Whoa, look at all that. That’s enough to finish the raft.', ['s2_nolan_3'], { cue: 'beach', wait: 3.0 }),
-    H('Blue, wait. Is that somebody down there?', ['s2_nolan_4'], { cue: 'circles', wait: 3.6 })] },
+    H('Blue, wait.', ['s2_nolan_4a'], { cue: 'takesOff', wait: .7 }),
+    H('Is that somebody down there?', ['s2_nolan_4b'], { cue: 'circles', wait: 4.0 })] },
   // scene 3
   { id: 'd1.meet', lines: [
     H('Hey, are you okay? Can you hear me?', ['s3_nolan_1'], { cue: 'kneels', wait: 1.9 }),
-    M('Oh. Hi. I think I’m okay. Where am I? I don’t remember getting here. I don’t really remember anything, just my name. It’s Minnow.', ['s3_minnow_1'], { cue: 'wakes', wait: 5.4 }),
+    M('Oh. Hi. I think I’m okay. Where am I? I don’t remember getting here. I don’t really remember anything, just my name. It’s Minnow.', ['s3_minnow_1'], { cue: 'wakes', wait: 5.0 }),
     H('I’m Nolan.', ['s3_nolan_2']),
     M('I like that name. Do you live out here all by yourself?', ['s3_minnow_2']),
     H('No, I live here with Blue. He’s the one on your shoulder.', ['s3_nolan_3']),
     M('Oh! Hi, Blue. Did you find me?', ['s3_minnow_3'], { cue: 'turnsToBlue', wait: 1.5 }),
     H('Yeah, he saw you before I did. You’re soaked. Let’s get you up to the lighthouse, and I’ll start a fire.', ['s3_nolan_4a', 's3_nolan_4b'], { cue: 'backToHim' }),
-    H('Blue? What’s wrong?', ['s3_nolan_5'], { cue: 'blueUp', wait: 3.4 })] },
+    H('Blue? What’s wrong?', ['s3_nolan_5'], { cue: 'blueUp', wait: 4.4 })] },
   { id: 'd1.crab', lines: [
     M('Nolan? Why is it looking at me?', ['s3_minnow_4'], { cue: 'crabComes', wait: 6.6 }),
     H('Get behind me! There’s got to be something in that wreck I can use.', ['s3_nolan_6'], { cue: 'inFront', wait: 1.9 })] },
@@ -103,14 +106,14 @@ export const SCENES = [
     H('I keep dry wood inside, so this should last a while. Get some sleep if you want. Nothing ever comes up here.', ['s4_nolan_1a', 's4_nolan_1b'], { cue: 'byTheFire', wait: .9 }),
     M('Okay. I’m just gonna close my eyes for a minute.', ['s4_minnow_1'])] },
   { id: 'd1.dusk', lines: [
-    M('How long was I asleep?', ['s4_minnow_2'], { cue: 'sitsUp', wait: 5.2 }),
+    M('How long was I asleep?', ['s4_minnow_2'], { cue: 'sitsUp', wait: 4.6 }),
     H('Pretty much all day. Are you feeling any better?', ['s4_nolan_2']),
     M('Yeah, a lot better. Where’d Blue go?', ['s4_minnow_3']),
     H('He wanders off sometimes. I don’t know where he goes, but he always comes back. Hey, I left a fishing line out last night. You want to go see if we caught dinner?', ['s4_nolan_3a', 's4_nolan_3b']),
     M('Sure. I don’t really want to stay up here by myself.', ['s4_minnow_4'])] },
   { id: 'd1.bite', lines: [H('Oh, there’s something on there!', ['s4_nolan_4'])] },
   { id: 'd1.big', lines: [
-    M('Look at the size of that thing!', ['s4_minnow_5'], { cue: 'flops', wait: .5 }),
+    M('Look at the size of that thing!', ['s4_minnow_5'], { cue: 'flops', wait: 2.3 }),
     H('Hey! That’s our dinner!', ['s4_nolan_5'], { cue: 'steals', wait: 2.3 })] },
   { id: 'd1.stare', lines: [
     M('What do they want?', ['s4_minnow_6'], { cue: 'stares', wait: 11.4 }),
@@ -126,7 +129,7 @@ export const SCENES = [
     choices: [{ text: 'I promise.', to: 'd1.yes', do: { pick: ['dayOne.promise', 'promise'] } }, { text: 'I’ll try.', to: 'd1.try', do: { pick: ['dayOne.promise', 'try'] } }] },
   { id: 'd1.yes', lines: [H('I promise.', ['s5_nolan_3_promise'], { cue: 'toHer' }), M('Thank you, Nolan. I feel a lot better now.', ['s5_minnow_3_promise'])] },
   { id: 'd1.try', lines: [H('I’ll try.', ['s5_nolan_3_try'], { cue: 'toHer' }), M('Thank you. That really means a lot to me.', ['s5_minnow_3_try'])] },
-  { id: 'd1.night', lines: [M('Hi, Blue. Where’d you go?', ['s5_minnow_4'], { cue: 'blueLands', wait: 7.0 })] },
+  { id: 'd1.night', lines: [M('Hi, Blue. Where’d you go?', ['s5_minnow_4'], { cue: 'blueLands', wait: 7.6 })] },
 ];
 for (const s of SCENES) s.stays = true;          // nobody walks away in the middle of one of these
 export const MINNOW = { id: 'minnow', name: 'Minnow', color: '#1f8f8a', guest: true, at: AT.her, face: AT.herFace, pace: 3.6, look: { model: 'minnow' }, lines: [] };
