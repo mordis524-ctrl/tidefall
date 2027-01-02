@@ -30,6 +30,15 @@ When he is beaten: "Fight him again" at the raft.
 - His blows take a share of the hero's full life (12 to 20%), so he is as easy at any level. Lost to him: again at the top of the beach, without the film. Lost on the way: again at the last group. One potion lies there before he wakes.
 - **His end:** he has had enough, sways, walks off sideways right through the raft (it breaks in two) and down into the sea until the water covers him. The other crabs run into the water, the sun comes up. Numbers: `BIG.leave`.
 
+## After his second playtest (Jan 1, 2027, 6:04 pm): to do, causes found, nothing changed yet
+His words: "you have blue flying over to the spot you're supposed to go and showing it off, which is great. But then there's another blue hanging out behind you still, so you see two butterflies." / "The crabs still shake, like when they're coming towards you ... they still shake weirdly ... this is something I know is somewhat low quality. People see this and hate it already." / "you can click the raft to fight the crab again. That shouldn't be there."
+| What | Cause | Where |
+|---|---|---|
+| Two butterflies | The guide is one. The other is most likely the old secret butterfly: a 1 in 6 chance in every fight zone, and it came up 8 m from his start with `&butterfly`. Day one's Blue (`day:blue`, flies beside him) was not in the scene by the crab link, but must never be there together with the guide either | js/secrets/blueButterfly.js, made in js/game/bagScreen.js; js/evershore/dayOne/blue.js; js/evershore/crabFight/guide.js |
+| Crabs shake on the way to him | Not their places (mended at 5:28 pm) but their bodies. `w = t * beat * (.6 + .5 * run)` in `pose`: whenever the speed changes a little, the whole clock since the start is multiplied by another number, so roll and bob jump. Measured: up to 12 degrees in one frame, 36 jumps in 464 frames, and it gets worse the longer one plays. The phase has to be added up frame by frame. **Every creature that uses this body has it, in every land** | js/land/foes/valeBodies.js, `pose` |
+| "Fight him again" at the raft | Was only for testing. Out. `&crab=big` stays for tests | `*things()` in js/evershore/crabFight/index.js, `SIGNS.again` in js/data/rockCrab.js |
+**Check afterwards:** the tilt of the body from frame to frame, early and after ten minutes, for crabs and for the other animals of Halfstorm, never only the places. One butterfly in 20 starts.
+
 ## After his playtest (Jan 1, 2027, 4:42 pm)
 | He said | Done | Where |
 |---|---|---|
